@@ -858,13 +858,14 @@ void guest_fn_8748(ef_addr32 data, ef_addr32 pos, uint32_t owner, int32_t side);
 
 /* group_flights.c */
 void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg); /* 0x4a210 */
-uint32_t guest_fn_2ab54(uint32_t aircraft, uint32_t side_class, uint32_t side_kind, uint32_t flight_kind,
-	uint32_t start_kind, uint32_t tag, uint32_t mission_class, ef_addr32 loadout, uint32_t index, ef_addr32 block,
-	ef_addr32 pos, uint32_t param_b, uint32_t param_c, uint32_t waypoints, uint32_t side_kind2, uint32_t param_a,
-	uint32_t param_d); /* 0x2ab54, ret 0x34 */
 void guest_fn_4ae5c(ef_addr32 group, uint32_t flag, uint32_t index); /* 0x4ae5c EAX/DL/BL */
-#pragma aux guest_fn_2ab54 modify [eax ebx ecx edx]
 #pragma aux guest_fn_4ae5c modify [eax ebx edx]
+
+/* unit_spawn.c */
+uint32_t create_unit_2ab54(uint8_t aircraft, uint8_t side_class, uint8_t side_kind, uint8_t flight_kind,
+	uint8_t start_kind, uint8_t tag, uint8_t mission_class, ef_addr32 loadout, int16_t index, ef_addr32 block,
+	ef_addr32 pos, uint32_t unused_b, uint32_t unused_c, uint8_t entry_count, uint8_t side_kind2,
+	ef_addr32 slot_recs, ef_addr32 slot_table); /* 0x2ab54, pops 13 stack arguments */
 
 /* mid_helpers.c */
 uint32_t code_is_0_1_5_6_7(uint8_t code); /* 0x41ea0 AL -> EAX */

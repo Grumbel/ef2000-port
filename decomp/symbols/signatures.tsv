@@ -3956,3 +3956,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0007ef14	update_view_sound_7ef14			ebx,ecx,edx,esi,edi,ebp	0	Pushes EBX, ECX, EDX, ESI and EDI; EAX is clobbered.
 0x00049228	setup_mission_world_49228			ebx,ecx,edx,esi,edi,ebp	0	Pushes EBX, ECX, EDX, ESI, EDI and EBP; EAX is clobbered.
 0x0004a210	spawn_group_flights_4a210	EAX:ef_addr32,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Pushes EBX, ECX, ESI, EDI and EBP; EAX and EDX are clobbered.
+0x0002ab54	create_unit_2ab54	AL:uint8_t,DL:uint8_t,BL:uint8_t,CL:uint8_t,[ESP+4]:uint8_t,[ESP+8]:uint8_t,[ESP+12]:uint8_t,[ESP+16]:ef_addr32,[ESP+20]:int16_t,[ESP+24]:ef_addr32,[ESP+28]:ef_addr32,[ESP+32]:uint32_t,[ESP+36]:uint32_t,[ESP+40]:uint8_t,[ESP+44]:uint8_t,[ESP+48]:ef_addr32,[ESP+52]:ef_addr32	EAX:uint32_t	esi,edi,ebp	52	Pushes ESI, EDI and EBP; EBX, ECX and EDX are clobbered; pops 13 stack arguments.

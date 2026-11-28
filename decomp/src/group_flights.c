@@ -253,7 +253,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		start_kind = EF_U16(flight + FLIGHT_EXTRA_UNITS) == 0 ? 0xc : 1;
 		flight_position(flight, pos);
 
-		unit = (int16_t)guest_fn_2ab54(EF_U8(flight + FLIGHT_AIRCRAFT), side_class, side_kind, flight_kind,
+		unit = (int16_t)create_unit_2ab54(EF_U8(flight + FLIGHT_AIRCRAFT), side_class, side_kind, flight_kind,
 			start_kind, EF_U8(group + GROUP_TAG), mission_class, (ef_addr32)(uintptr_t)loadout, index, block,
 			(ef_addr32)(uintptr_t)pos, (uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_B),
 			(uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_C), EF_U8(flight + FLIGHT_WAYPOINT_COUNT),
