@@ -308,7 +308,7 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
 
 def compare_case(original, patched, signature, scenario, guest_size, stack,
                  sentinel, scratch, budget, function_size, flags_mask=0,
-                 patched_scenario=None, flat_segments=False):
+                 patched_scenario=None, flat_segments=False, dead_arg_bytes=0):
     name = scenario[0]
     left, left_regs, left_writes, blocks = execute(
         original, signature, scenario, guest_size, stack, sentinel, budget, function_size, flat_segments)
@@ -331,6 +331,12 @@ def compare_case(original, patched, signature, scenario, guest_size, stack,
     if flags_mask and ((left_regs['eflags'] ^ right_regs['eflags']) & flags_mask):
         diffs.append(f'EFLAGS differ under mask 0x{flags_mask:x}')
     outside_stack = visible_ranges(merged_ranges(left_writes + right_writes), stack, scratch)
+    if dead_arg_bytes:
+        # The reviewed prefix belongs to the callee and is discarded by RET n.
+        dead_begin, dead_end = stack + 4, stack + 4 + dead_arg_bytes
+        outside_stack = [(a, b) for begin, end in outside_stack
+                         for a, b in ((begin, min(end, dead_begin)),
+                                      (max(begin, dead_end), end)) if a < b]
     for begin, end in outside_stack:
         a = bytes(left.mem_read(begin, end - begin))
         b = bytes(right.mem_read(begin, end - begin))
@@ -387,6 +393,7 @@ def main():
             raise ValueError('use either --captured inputs or an explicit --spec')
         original = load_image(executable=args.executable, payload_path=args.payload)
         patched, hashes = apply_patches(original, args.patch, 0x4000000)
+        dead_arg_bytes = 0
         if args.captured:
             if args.max_instructions <= 0:
                 raise ValueError('captured-call instruction budget must be positive')
@@ -414,6 +421,9 @@ def main():
             if function_size != tracked_size:
                 raise ValueError('spec function extent differs from reviewed functions.tsv boundary')
             flags_mask = number(spec.get('eflags_mask', 0), 'eflags mask')
+            dead_arg_bytes = number(spec.get('dead_arg_bytes', 0), 'dead argument bytes')
+            if dead_arg_bytes % 4 or dead_arg_bytes > signature.stack_bytes:
+                raise ValueError('dead argument prefix must fit in callee-popped arguments')
             cases = [(case, None, stack) for case in generated]
         failures = 0
         observed = set()
@@ -425,7 +435,8 @@ def main():
                                                  guest_size, case_stack, sentinel, scratch,
                                                  budget, function_size, flags_mask,
                                                  patched_scenario=replacement,
-                                                 flat_segments=args.flat_segments)
+                                                 flat_segments=args.flat_segments,
+                                                 dead_arg_bytes=dead_arg_bytes)
             print(f'{scenario[0]}: {"FAIL" if diffs else "PASS"} '
                   f'original_blocks={len(blocks)} compared_ram_bytes={written}')
             for diff in diffs:

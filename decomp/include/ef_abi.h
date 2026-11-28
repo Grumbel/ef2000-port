@@ -1465,6 +1465,11 @@ void guest_fn_fa8a0(ef_addr32 stream); /* 0xfa8a0 EAX */
 
 /* runtime_libc.c */
 void call_11d258_default(void);
+int32_t round_at_decimal_exponent(int32_t exponent, volatile double value,
+                                  int32_t requested, ef_addr32 destination);
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux round_at_decimal_exponent parm routine [eax] value [eax] modify exact [eax]
+#endif
 int32_t adjust_decimal_exponent(int32_t exponent, ef_addr32 value);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux adjust_decimal_exponent parm [eax] [edx] value [eax] modify exact [eax edx]

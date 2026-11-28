@@ -102,3 +102,24 @@ void x87_unmask_exceptions(void)
     }
 }
 #endif
+
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent);
+void guest_fn_10e28a(ef_addr32 source, ef_addr32 destination);
+#pragma aux guest_fn_ebee4 parm routine [] value [8087] modify exact []
+#pragma aux guest_fn_10e28a parm [eax] [edx] modify exact []
+
+/* 0xebea3, 65 bytes. Scale to the requested exponent, round into the
+ * destination, then return the correction required by the rounded value. */
+int32_t round_at_decimal_exponent(int32_t exponent, volatile double value,
+                                  int32_t requested, ef_addr32 destination)
+{
+    ef_addr32 bits = (ef_addr32)&value;
+
+    if (exponent != requested)
+        value = guest_fn_ebee4(EF_U32(bits), EF_U32(bits + 4u), requested - exponent);
+
+    guest_fn_10e28a(bits, destination);
+    return adjust_decimal_exponent(requested, destination);
+}
+#endif
