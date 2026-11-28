@@ -5373,7 +5373,7 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 					if (EF_U16(0x00198438u) != 0u && EF_U8(0x001a364au) != 0u &&
 					    (uint16_t)o == EF_U16(0x0019bb5eu))
 						continue;
-					if (guest_fn_d0470(HI(obj + 0x1eu) , (int32_t)EF_U32(obj) >> 8,
+					if (segment_hits_object_d0470(HI(obj + 0x1eu) , (int32_t)EF_U32(obj) >> 8,
 					                   (int32_t)EF_U32(obj + 4u) >> 8,
 					                   (int32_t)EF_U32(obj + 8u) >> 8) == 0u)
 						continue;

@@ -2425,7 +2425,7 @@ void store_scaled_vector_831a4(ef_addr32 out, int32_t x, int32_t y, int32_t z);
 uint32_t page_row_85c90(int16_t index);
 void flag_first_hit_887d0(void);
 uint32_t guest_fn_a1a40_key(ef_addr32 key); /* 0xa1a40 EAX -> EAX (older no-argument guest_fn_a1a40 omits the EAX input) */
-uint32_t guest_fn_d0470(int32_t a, int32_t x, int32_t y, int32_t z); /* 0xd0470 EAX/EDX/EBX/ECX -> EAX */
+int32_t segment_hits_object_d0470(int16_t id, int32_t x, int32_t y, int32_t z); /* 0xd0470 AX/EDX/EBX/ECX -> EAX */
 
 /* game_helpers21.c */
 uint8_t period_elapsed_89bf0(void);

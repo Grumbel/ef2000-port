@@ -3228,7 +3228,7 @@ uint32_t lookup_plane_cell_7ae88(uint32_t mode, int32_t x, uint32_t y, int32_t z
     if ((uint16_t)v == 0xffffu)
         return 0u;
     EF_U16(0x001f8ec2u) = (uint16_t)v;
-    return guest_fn_d0470((int16_t)v, (int32_t)((uint32_t)(gx * 2 + 1) << 10), (int32_t)y, (int32_t)((uint32_t)((0x18f - gz) * 2 + 1) << 10));
+    return segment_hits_object_d0470((int16_t)v, (int32_t)((uint32_t)(gx * 2 + 1) << 10), (int32_t)y, (int32_t)((uint32_t)((0x18f - gz) * 2 + 1) << 10));
 }
 
 /* 0x28aa8, 214 bytes. Set up the line-of-sight query between the fixed point positions A and B (both 24.8) for an object of KIND: the clearance depends on the kind (0x3c for 5 and 0x12, 0x1e for 4 and 0x13, else 5). When both positions exist the endpoints (B raised by the clearance, A raised by 2) are stored at 0x420904..0x42093a and 0x7b7d8 decides; otherwise the result is 1. Returns the result byte. */
@@ -6032,7 +6032,7 @@ uint32_t check_position_hit_777f4(uint32_t pos)
                                (int16_t)EF_U16(e + 0xeu), (uint32_t)(int32_t)(int16_t)EF_U16(e + 0x10u));
             }
         }
-        if (guest_fn_d0470((int16_t)EF_U16(0x001f891eu), (int32_t)EF_U32(e) >> 8, (int32_t)EF_U32(e + 4u) >> 8,
+        if (segment_hits_object_d0470((int16_t)EF_U16(0x001f891eu), (int32_t)EF_U32(e) >> 8, (int32_t)EF_U32(e + 4u) >> 8,
                            (int32_t)EF_U32(e + 8u) >> 8) != 0u) {
             found = 1u;
             guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(e) >> 8), (uint32_t)((int32_t)EF_U32(e + 4u) >> 8),
@@ -10743,7 +10743,7 @@ uint32_t find_object_near_90940(ef_addr32 pos)
                 continue;
             if ((int32_t)abs_a28f2(EF_U32(obj + 8u) - EF_U32(pos + 8u)) >= 0x40000)
                 continue;
-            if (guest_fn_d0470((int32_t)EF_U32(obj + 0x1eu) >> 16, (int32_t)EF_U32(obj) >> 8,
+            if (segment_hits_object_d0470((int32_t)EF_U32(obj + 0x1eu) >> 16, (int32_t)EF_U32(obj) >> 8,
                                (int32_t)EF_U32(obj + 4u) >> 8, (int32_t)EF_U32(obj + 8u) >> 8) != 0u)
                 return EF_U16(obj + 0x16u);
         }
@@ -14051,7 +14051,7 @@ uint8_t hit_map_entry_910f4(uint32_t u0, int32_t x, uint32_t u2, int32_t y, uint
             continue;
         if ((int32_t)abs_cf94a(EF_U32(e + 8u) - (uint32_t)y) > 0x80000)
             continue;
-        if (guest_fn_d0470((int32_t)EF_U32(e + 0x1eu) >> 16, (int32_t)EF_U32(e) >> 8, (int32_t)EF_U32(e + 4u) >> 8, (int32_t)EF_U32(e + 8u) >> 8) == 0u)
+        if (segment_hits_object_d0470((int32_t)EF_U32(e + 0x1eu) >> 16, (int32_t)EF_U32(e) >> 8, (int32_t)EF_U32(e + 4u) >> 8, (int32_t)EF_U32(e + 8u) >> 8) == 0u)
             continue;
         open_entry_cd150((int32_t)EF_U32(e + 0x1eu) >> 16);
         EF_U8(e + 0x24u) = (uint8_t)(EF_U8(e + 0x24u) | 4u);
@@ -16671,7 +16671,7 @@ void latch_box_69540(ef_addr32 first, ef_addr32 second)
 	EF_U16(0x00420938u) = (uint16_t)b1;
 	EF_U16(0x0042093au) = (uint16_t)b2;
 	EF_U32(0x00420904u) = (uint32_t)a1;
-	if (guest_fn_d0470((int32_t)g_object_pair_root_packed >> 16, 0, 0, 0) != 1u)
+	if (segment_hits_object_d0470((int32_t)g_object_pair_root_packed >> 16, 0, 0, 0) != 1u)
 		return;
 	idx = (int16_t)cursor_word_at_2();
 	EF_U32(0x001282e0u) = (uint32_t)idx;
@@ -16791,7 +16791,7 @@ void apply_selection_69374(ef_addr32 first, ef_addr32 second)
 	EF_U16(0x00420938u) = (uint16_t)b1;
 	EF_U16(0x0042093au) = (uint16_t)b2;
 	EF_U32(0x00420904u) = (uint32_t)a1;
-	if (guest_fn_d0470((int32_t)g_object_pair_root_packed >> 16, 0, 0, 0) != 1u)
+	if (segment_hits_object_d0470((int32_t)g_object_pair_root_packed >> 16, 0, 0, 0) != 1u)
 		return;
 	idx = (int16_t)cursor_word_at_2();
 	EF_U32(0x001282e0u) = (uint32_t)idx;

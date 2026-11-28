@@ -79,7 +79,7 @@ void flag_first_hit_887d0(void)
         uint8_t kind = EF_U8(record + 0x18u);
 
         if (kind == 0x20 || kind == 0x1f) {
-            if (guest_fn_d0470((int16_t)EF_U16(record + 0x2eu), (int32_t)EF_U32(record) >> 8,
+            if (segment_hits_object_d0470((int16_t)EF_U16(record + 0x2eu), (int32_t)EF_U32(record) >> 8,
                                (int32_t)EF_U32(record + 4u) >> 8, (int32_t)EF_U32(record + 8u) >> 8) != 0) {
                 EF_U8(record + 0x42u) = 1;
                 guest_fn_cd2e8(0x64);
