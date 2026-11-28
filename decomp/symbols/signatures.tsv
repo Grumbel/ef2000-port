@@ -40,6 +40,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008c0f0	allocate_unit_slot_8c0f0	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Template record or 0; returns the slot or -1
 0x0008c49c	create_unit_8c49c	AX:int16_t,EDX:ef_addr32,BL:uint8_t,[ESP+4]:uint32_t,[ESP+8]:uint16_t		esi,edi,ebp	8	Unit creation; ECX and the first stack argument are ignored, EAX is not returned
 0x0008d11c	restart_object_8d11c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008d11c (531 bytes); Restart an object: flag other sides, reset view, pages and scene for the controlled side; caller 8d6c5; docs/compiler-abi.md
+0x000aaa50	load_flow_stream_aaa50	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Stream handle; caller 0xa99c0 saved-state load
 0x000afc5c	create_defence_sites_afc5c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ecx,esi,edi,ebp	0	Head and tail pointers of the site list, pointer to the first source unit; callers 0xafc3c, 0xb116c, 0xb1525
 0x000b0018	allocate_weighted_node_records	EAX:ef_addr32,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,esi,edi,ebp	0	0xb0018..0xb00cf; callers 0xb28c/0xbb5e store EAX; docs/compiler-abi.md
 0x000b00d0	alloc_completion_array_b00d0	EAX:ef_addr32,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	0xb00d0..0xb0136; callers 0xbb7c/0xc4c8 pass EDX=0x1379ac and store EAX; EDX preserved because the cdecl allocator 0xcc6c0 saves it; docs/compiler-abi.md
@@ -462,7 +463,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000a7b8c	latch_b3f48			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7b8c (11 bytes); dword 0x4191c8 = 0xb3f48(); callers a9bfc@a9c9d; docs/compiler-abi.md
 0x000a7b98	menu_allocate_a7b98	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	0xa7b98 MOV EAX,[0x4191c8], add input via LEA/store; return old cursor; EBX/EDX saved; parser callers store EAX as allocation.
 0x000a7bb0	latch_b3f50			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7bb0 (11 bytes); Dword 0x4191c4 = 0xb3f50().; callers a98d0@a98d0; docs/compiler-abi.md
-0x000a7bbc	add_to_counter_4191c4	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7bbc (21 bytes); Dword 0x4191c4 += EAX.; callers aaa50@aaada,aaa50@aab28,aaa50@aab59; docs/compiler-abi.md
+0x000a7bbc	state_allocate_a7bbc	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7bbc (21 bytes); return the old dword 0x4191c4 and add EAX; callers aaa50@aaada,aaa50@aab28,aaa50@aab59; docs/compiler-abi.md
 0x000a7bd4	set_latches_1371fc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7bd4 (19 bytes); Byte 0x1371fc = 1, byte 0x1371ee = 0.; callers 19a80@19aff,f2ac0@f2b49; docs/compiler-abi.md
 0x000a7df4	save_table_418e38			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7df4 (41 bytes); Copy 100 dwords from 0x418e38 to 0x418fc8.; callers a9d48@a9da1; docs/compiler-abi.md
 0x000a7e20	restore_table_418e38			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7e20 (41 bytes); Copy 100 dwords from 0x418fc8 back to 0x418e38.; callers a9d48@a9dff; docs/compiler-abi.md

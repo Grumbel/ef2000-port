@@ -11,3 +11,11 @@ ef_addr32 menu_allocate_a7b98(uint32_t size)
     EF_U32(0x004191c8u) = result + size;
     return result;
 }
+
+/* 0xa7bbc, 21 bytes. The same bump allocator over the cursor at 0x4191c4. */
+ef_addr32 state_allocate_a7bbc(uint32_t size)
+{
+    ef_addr32 result = EF_U32(0x004191c4u);
+    EF_U32(0x004191c4u) = result + size;
+    return result;
+}

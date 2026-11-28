@@ -1005,7 +1005,7 @@ uint32_t guest_fn_b3f48(void); /* 0xb3f48 -> EAX */
 /* list_helpers.c */
 ef_addr32 add_to_counter_4191c8(uint32_t delta); /* 0xa7b98 returns previous cursor */
 void latch_b3f50(void);
-void add_to_counter_4191c4(uint32_t delta);
+ef_addr32 state_allocate_a7bbc(uint32_t size); /* 0xa7bbc EAX */
 void set_latches_1371fc(void);
 void save_table_418e38(void);
 void restore_table_418e38(void);
@@ -6749,7 +6749,7 @@ void guest_fn_42a4_x(void); /* 0x42a4 */
 
 
 void load_saved_state_a99c0(uint32_t number);
-void guest_fn_aaa50_x(uint32_t handle); /* 0xaaa50 EAX */
+void load_flow_stream_aaa50(uint32_t handle);
 
 uint32_t load_named_state_aad7c(ef_addr32 name);
 void guest_fn_aa5c4_x(uint32_t handle); /* 0xaa5c4 EAX */

@@ -16577,7 +16577,7 @@ void load_saved_state_a99c0(uint32_t number)
 		if (h == 0xffffffffu)
 			guest_callptr2_x(g_gui_error_hook, 0x0018d7f0u, (uint32_t)(uintptr_t)name);
 	}
-	guest_fn_aaa50_x(h);
+	load_flow_stream_aaa50(h);
 	close_request_9ce84(h);
 	EF_U32(0x004191f8u) = g_parser_group_head;
 	g_parser_state_1371ed = 2u;
