@@ -3904,6 +3904,7 @@ void guest_fn_a4c84_w(void); /* 0xa4c84 */
 void guest_fn_cbc9b_w(uint32_t a); /* 0xcbc9b EAX */
 void guest_fn_ac7a8_w(uint32_t a); /* 0xac7a8 EAX */
 void show_flight_info_421c0(void);
+void create_defence_sites_afc5c(ef_addr32 head, ef_addr32 tail, ef_addr32 sources);
 void guest_fn_aca88_w(void); /* 0xaca88 */
 void guest_fn_d290_w(void); /* 0xd290 */
 void return_to_campaign_ba5c(void);

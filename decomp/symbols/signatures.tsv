@@ -39,6 +39,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008c0f0	allocate_unit_slot_8c0f0	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Template record or 0; returns the slot or -1
 0x0008c49c	create_unit_8c49c	AX:int16_t,EDX:ef_addr32,BL:uint8_t,[ESP+4]:uint32_t,[ESP+8]:uint16_t		esi,edi,ebp	8	Unit creation; ECX and the first stack argument are ignored, EAX is not returned
 0x0008d11c	restart_object_8d11c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008d11c (531 bytes); Restart an object: flag other sides, reset view, pages and scene for the controlled side; caller 8d6c5; docs/compiler-abi.md
+0x000afc5c	create_defence_sites_afc5c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ecx,esi,edi,ebp	0	Head and tail pointers of the site list, pointer to the first source unit; callers 0xafc3c, 0xb116c, 0xb1525
 0x000b0018	allocate_weighted_node_records	EAX:ef_addr32,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,esi,edi,ebp	0	0xb0018..0xb00cf; callers 0xb28c/0xbb5e store EAX; docs/compiler-abi.md
 0x000b00d0	alloc_completion_array_b00d0	EAX:ef_addr32,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	0xb00d0..0xb0136; callers 0xbb7c/0xc4c8 pass EDX=0x1379ac and store EAX; EDX preserved because the cdecl allocator 0xcc6c0 saves it; docs/compiler-abi.md
 0x000b0208	list_has_matching_node	EAX:ef_addr32,DL:uint8_t,BL:uint8_t	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	0xb0208..0xb0236; callers 0xb0258/0xc149d; docs/compiler-abi.md
