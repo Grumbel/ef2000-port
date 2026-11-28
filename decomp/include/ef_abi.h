@@ -874,6 +874,11 @@ void update_unit_2d488(int16_t n, double rate);
 /* unit_damage.c */
 void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t weapon);
 
+/* awacs_route.c */
+void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type, int16_t start);
+uint32_t guest_fn_cc6c0_3(uint32_t size, ef_addr32 fmt, uint32_t arg); /* 0xcc6c0 cdecl, three stack args */
+#pragma aux guest_fn_cc6c0_3 parm caller [] modify [eax ebx ecx edx esi edi ebp]
+
 /* mid_helpers.c */
 uint32_t code_is_0_1_5_6_7(uint8_t code); /* 0x41ea0 AL -> EAX */
 uint32_t code_is_2_3_18_19(uint8_t code); /* 0x41f00 AL -> EAX */
