@@ -1424,6 +1424,7 @@ uint32_t guest_fn_c3f70(uint32_t size); /* 0xc3f70 EAX */
 uint32_t guest_fn_101f88(uint32_t handle, uint32_t message, uint32_t a, uint32_t b); /* 0x101f88 cdecl */
 void guest_fn_10535c(ef_addr32 object); /* 0x10535c cdecl */
 void guest_fn_1052f0(uint32_t handle); /* 0x1052f0 cdecl */
+#pragma aux guest_fn_1052f0 parm caller [] modify [eax ebx ecx edx]
 uint32_t guest_fn_f8248(void); /* 0xf8248 */
 void guest_fn_118290(uint32_t object); /* 0x118290 EAX */
 void guest_fn_fa9d2(uint32_t object); /* 0xfa9d2 EAX */
@@ -1871,6 +1872,8 @@ void set_owner_slot_114994(ef_addr32 owner, uint32_t slot, uint32_t index);
 #pragma aux install_dig_driver_105e38 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux apply_defaults_105c94 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_10585c parm caller [] value [eax] modify [eax ebx ecx edx]
+uint32_t configure_dig_format_10585c(ef_addr32 state);
+#pragma aux configure_dig_format_10585c parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux trace_call_101f44 parm caller [] modify [eax ebx ecx edx]
 void clear_buffered_record_117ea8(ef_addr32 record);
 uint32_t alloc_serial_state_117f14(ef_addr32 record);
