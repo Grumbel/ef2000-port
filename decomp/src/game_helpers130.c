@@ -164,7 +164,7 @@ uint32_t loop_objects_c1034(int32_t di, uint32_t bp, ef_addr32 list, uint32_t ar
 
     for (i = 0; i < count; i++) {
         if ((uint16_t)find_node_matching_cc51c((uint32_t)(int32_t)i, list, 0x19u) != 0u)
-            value = guest_fn_c1210((int16_t)value, (uint8_t)i, bp, list, arg4, s1, s2, s3, s4, s5);
+            value = create_group_requests_c1210((int16_t)value, (uint8_t)i, bp, list, arg4, s1, s2, s3, s4, s5);
     }
     return value;
 }
