@@ -6986,7 +6986,7 @@ void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32
 void check_row_target_85604(uint32_t id, double scale);
 #pragma aux check_row_target_85604 parm routine [eax]
 void refresh_row_target_857bc(int16_t row); /* 0x857bc AX */
-void guest_fn_d9e50(ef_addr32 name); /* 0xd9e50 EAX */
+void load_level_text_d9e50(ef_addr32 name);
 int16_t load_mission_init_52164(void); /* 0x52164 -> AX */
 void reset_view_97064(void); /* 0x97064 */
 void spawn_route_events_e490(void); /* 0xe490 */

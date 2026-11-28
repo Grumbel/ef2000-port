@@ -120,6 +120,6 @@ int16_t load_mission_init_52164(void)
     g_mission_start_y = g_player_y;
     build_default_path_9c980(ADDR_LEVEL_PATH);
     strcat_9ca57(ADDR_LEVEL_PATH, STR_LEVEL_DIRECTORY);
-    guest_fn_d9e50(ADDR_LEVEL_NAME);
+    load_level_text_d9e50(ADDR_LEVEL_NAME);
     return 1;
 }
