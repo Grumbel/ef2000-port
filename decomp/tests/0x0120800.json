@@ -1,0 +1,28 @@
+{
+  "address": "0x00120800",
+  "function_size": 21,
+  "fpu_control": "0x0b7f",
+  "cases": [
+    {
+      "name": "round_up_all_exceptions_masked",
+      "registers": {
+        "eax": "0x12345678",
+        "ebx": "0xabcdef01",
+        "ecx": "0x11223344",
+        "edx": "0xaabbccdd"
+      }
+    },
+    {
+      "name": "game_control_word",
+      "fpu_control": "0x127f"
+    },
+    {
+      "name": "already_unmasked_single_precision",
+      "fpu_control": "0x0472"
+    },
+    {
+      "name": "round_toward_zero_partial_mask",
+      "fpu_control": "0x0e57"
+    }
+  ]
+}

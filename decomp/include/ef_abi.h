@@ -4244,6 +4244,10 @@ uint32_t guest_fn_bc450_x(uint32_t a, uint32_t b); /* 0xbc450 EAX/EDX */
 void guest_fn_a60a8_x(uint32_t a); /* 0xa60a8 EAX */
 void guest_fn_120746_x(void); /* 0x120746 */
 void guest_fn_120800_x(void); /* 0x120800 */
+void x87_unmask_exceptions(void); /* 0x120800 */
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux x87_unmask_exceptions modify exact []
+#endif
 
 /* game_helpers79.c */
 void merge_pending_flags2_f7518(void);

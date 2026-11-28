@@ -51,6 +51,8 @@ def number(value, label):
 def register_part(part):
     """Return the parent GPR, shift and width of a reviewed ABI operand."""
     raw = part.lower()
+    if raw == 'fpcw':
+        return raw, 0, 16
     if raw in GENERAL_REGS:
         return raw, 0, 32
     aliases = {'al': ('eax', 0, 8), 'ah': ('eax', 8, 8),
@@ -144,11 +146,7 @@ def validate_spec(spec, signature, image_size, default_guest_size=0x4000000):
         raise ValueError('invalid guest memory, stack, sentinel or instruction budget')
     # The live x87 control word of the game (0x127f: 53-bit precision, round
     # to nearest) when the spec gives one; Unicorn otherwise starts at 0x37f.
-    fpu_control = spec.get('fpu_control')
-    if fpu_control is not None:
-        fpu_control = number(fpu_control, 'fpu control word')
-        if not 0 <= fpu_control < 0x10000:
-            raise ValueError('invalid fpu control word')
+    default_fpu_control = spec.get('fpu_control')
     cases = spec.get('cases')
     if not isinstance(cases, list) or not cases:
         raise ValueError('spec must contain at least one case')
@@ -162,7 +160,11 @@ def validate_spec(spec, signature, image_size, default_guest_size=0x4000000):
             if key not in INITIAL_REGS:
                 raise ValueError(f'case {name}: only full input GPRs are supported: {key}')
             registers[key] = number(value, key)
+        fpu_control = case.get('fpu_control', default_fpu_control)
         if fpu_control is not None:
+            fpu_control = number(fpu_control, 'fpu control word')
+            if fpu_control >= 0x10000:
+                raise ValueError(f'case {name}: invalid fpu control word')
             registers['fpu_control'] = fpu_control
         args = [number(item, 'stack argument') for item in case.get('stack_args', [])]
         if len(args) != signature.stack_args_bytes // 4:
@@ -290,6 +292,8 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
     regs = {reg: cpu.reg_read(getattr(x86_const, 'UC_X86_REG_' + reg.upper()))
             for reg in GENERAL_REGS}
     regs['eflags'] = cpu.reg_read(UC_X86_REG_EFLAGS)
+    if 'FPCW' in signature.outputs:
+        regs['fpcw'] = cpu.reg_read(x86_const.UC_X86_REG_FPCW)
     if 'ST0' in signature.outputs:
         # Store ST0 as a double through a stub at the sentinel (reg_read drops the
         # exponent): fstp qword [esp-8].

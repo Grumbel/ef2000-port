@@ -83,3 +83,22 @@ void double_to_extended_effb4(uint32_t lo, uint32_t hi, ef_addr32 out)
 	EF_U32(out + 4u) = mant_hi;
 	EF_U16(out + 8u) = (uint16_t)(sign | exponent);
 }
+
+/* 0x120800, 21 bytes. Keep the caller's rounding and precision modes
+ * while enabling invalid operation, divide-by-zero and overflow traps. */
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+void x87_unmask_exceptions(void)
+{
+    volatile uint16_t control = 0u;
+
+    __asm {
+        fstcw control
+        fwait
+    }
+    control &= (uint16_t)~0x000du;
+    __asm {
+        fldcw control
+        fwait
+    }
+}
+#endif
