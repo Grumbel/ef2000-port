@@ -14,6 +14,6 @@ void sync_selected_view_state_6b608(void)
 {
     if (g_view_state_sync_enabled == 0u)
         return;
-    guest_fn_72944();
+    update_player_unit_72944();
     copy_view_state_6b620((uint32_t)(int32_t)(g_grid_secondary_selector >> 16));
 }
