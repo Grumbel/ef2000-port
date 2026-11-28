@@ -124,7 +124,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     uint8_t role;
 
     (void)unused;
-    slot = (int16_t)guest_fn_8c0f0(0);
+    slot = (int16_t)allocate_unit_slot_8c0f0(0);
     if (slot == -1)
         return;
     unit = indexed_object_direct_slot(slot);

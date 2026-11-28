@@ -954,6 +954,7 @@ void guest_fn_83708(ef_addr32 destination, uint32_t x, uint32_t y, uint32_t z); 
 void guest_fn_dc832(uint32_t first, uint32_t second, uint32_t count); /* 0xdc832 EAX/EDX/EBX */
 void guest_fn_8a318(ef_addr32 record); /* 0x8a318 EAX */
 uint32_t guest_fn_8c0f0(uint32_t value); /* 0x8c0f0 EAX -> EAX */
+int32_t allocate_unit_slot_8c0f0(ef_addr32 template_unit);
 ef_addr32 guest_fn_8c0bc(int32_t value); /* 0x8c0bc EAX -> EAX */
 void guest_fn_b3fb0(uint32_t destination, uint32_t value, uint32_t count); /* 0xb3fb0 EAX/EDX/EBX */
 void guest_fn_91df4(void); /* 0x91df4 */

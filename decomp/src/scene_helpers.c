@@ -89,7 +89,7 @@ void select_object_8cd48(void)
 {
     int16_t value;
     EF_U16(0x0012db60u) = 1;
-    value = (int16_t)guest_fn_8c0f0(0);
+    value = (int16_t)allocate_unit_slot_8c0f0(0);
     if ((int32_t)value != -1) {
         ef_addr32 object = guest_fn_8c0bc((int32_t)value);
         EF_U16(0x001f71d0u) = (uint16_t)value;
