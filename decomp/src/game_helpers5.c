@@ -378,7 +378,7 @@ void process_entries_62504(void)
     for (i = 0; i < EF_S16(0x001a81c2u); i++) {
         uint32_t record = (uint32_t)(int32_t)i * 0x17u;
 
-        guest_fn_65030(EF_U8(0x001a7d33u + record), EF_S16(0x001a7d34u + record), 0xff);
+        add_to_rwr_65030(EF_U8(0x001a7d33u + record), EF_S16(0x001a7d34u + record), 0xff);
     }
 }
 

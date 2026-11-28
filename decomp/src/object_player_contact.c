@@ -80,11 +80,11 @@ void check_object_contact_88134(ef_addr32 object)
 	switch (type_byte(object, TYPE_HIT_KIND)) {
 	case 1:
 		EF_U8(HIT_KIND1) = 1;
-		guest_fn_65030(3, object_id(object), 0);
+		add_to_rwr_65030(3, object_id(object), 0);
 		break;
 	case 2:
 		EF_U8(HIT_KIND2) = 1;
-		guest_fn_65030(4, object_id(object), 0);
+		add_to_rwr_65030(4, object_id(object), 0);
 		break;
 	}
 }

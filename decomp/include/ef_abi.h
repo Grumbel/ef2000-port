@@ -2131,7 +2131,7 @@ void guest_fn_56d40(uint32_t value); /* 0x56d40 EAX */
 void guest_fn_789d0(uint32_t a, ef_addr32 b); /* 0x789d0 EAX/EDX */
 void guest_fn_56ed0(void); /* 0x56ed0 */
 void guest_fn_cd2e8(int32_t value); /* 0xcd2e8 EAX */
-void guest_fn_65030(uint32_t a, int32_t b, uint32_t c); /* 0x65030 EAX/EDX/EBX */
+void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter);
 void guest_fn_e7c50(int32_t a, int32_t b, uint32_t c); /* 0xe7c50 EAX/EDX/EBX */
 uint16_t guest_fn_631bc(void); /* 0x631bc -> AX */
 

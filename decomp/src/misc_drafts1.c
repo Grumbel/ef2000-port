@@ -4291,7 +4291,7 @@ void set_unit_target_73734(int32_t a, int32_t b)
         return;
     if ((uint16_t)ia == EF_U16(0x001f71cau)) {
         uint32_t cls = EF_U8(rb + 0xe9u) * 0xe5u;
-        guest_fn_65030(1u, (int32_t)ib, EF_U8(0x00128636u + cls));
+        add_to_rwr_65030(1u, (int32_t)ib, EF_U8(0x00128636u + cls));
     } else {
         t = EF_U8(ra + 0x16cu);
         if ((t == 1u || t == 3u || t == 4u || t == 6u) && EF_U16(ra + 0x143u) != 0u) {

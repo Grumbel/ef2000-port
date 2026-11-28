@@ -5870,7 +5870,7 @@ void report_contact_73964(int16_t a, int16_t b)
 		uint32_t k = EF_U8(q + 0x3au);
 		ef_addr32 rec;
 		uint32_t t;
-		guest_fn_65030(2u, di, EF_U8(0x00123810u + k * 164u) == 0 ? 3u : 4u);
+		add_to_rwr_65030(2u, di, EF_U8(0x00123810u + k * 164u) == 0 ? 3u : 4u);
 		rec = RECB(obj);
 		t = EF_U8(rec + 0x1bu);
 		if (t == 0xbu) {
