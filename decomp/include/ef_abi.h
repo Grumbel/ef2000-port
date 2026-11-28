@@ -3229,6 +3229,9 @@ void guest_fn_91afc(int32_t a, uint32_t b); /* 0x91afc EAX/EDX */
 void guest_fn_c4654(uint32_t a, uint32_t b, uint32_t c); /* 0xc4654 cdecl */
 void guest_fn_c5d8f(uint32_t id); /* 0xc5d8f stack word, callee pops 4 */
 void guest_fn_6d38c(int32_t index, ef_addr32 pos, double heading, double a, double b, double c, double d, uint32_t mode); /* 0x6d38c EAX/EDX + 0x2c stack bytes, callee pops */
+void guest_fn_6d38c_w(int32_t index, ef_addr32 pos, uint32_t heading_lo, uint32_t heading_hi, uint32_t a_lo, uint32_t a_hi,
+                      uint32_t b_lo, uint32_t b_hi, uint32_t c_lo, uint32_t c_hi, uint32_t d_lo, uint32_t d_hi, uint32_t mode); /* 0x6d38c doubles as dword pairs, 0x2c stack bytes, callee pops */
+#pragma aux guest_fn_6d38c_w parm [eax] [edx] modify [eax ebx ecx edx]
 void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table); /* 0x7e44, game_helpers7.c */
 void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table); /* 0x7ee8, game_helpers7.c */
 void tilt_page_matrix_8e494(int16_t page); /* 0x8e494, object_restart.c */
@@ -6672,6 +6675,8 @@ void pack_key_state_bits_1c16c(void);
 
 void populate_slots_2aa34(uint32_t ax, uint32_t dl, uint32_t bl, ef_addr32 recs, ef_addr32 table);
 void guest_fn_8c49c_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1); /* 0x8c49c EAX/EDX/EBX/ECX + 2 stack */
+void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unused, uint16_t order);
+#pragma aux create_unit_8c49c parm routine [eax] [edx] [ebx] modify [eax ebx ecx edx]
 
 uint32_t run_frame_step_ac5f8(uint32_t al);
 void guest_fn_acbe4_x(uint32_t a); /* 0xacbe4 EAX */

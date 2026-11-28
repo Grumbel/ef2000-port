@@ -15392,15 +15392,14 @@ void populate_slots_2aa34(uint32_t ax, uint32_t dl, uint32_t bl, ef_addr32 recs,
 		w = table != 0u ? (int16_t)EF_U16(table + (uint32_t)(int32_t)si * 2u) : si;
 		if (recs != 0u) {
 			row = recs + (uint32_t)((int32_t)si * 0x16);
-			guest_fn_8c49c_x((uint32_t)(int32_t)idx, EF_U32(row), bl & 0xffu,
-				(uint32_t)((int32_t)EF_U32(row + 0xeu) >> 16),
-				(uint32_t)((int32_t)EF_U32(row + 0x10u) >> 16), (uint32_t)(int32_t)w);
+			create_unit_8c49c(idx, EF_U32(row), (uint8_t)bl,
+				(uint32_t)((int32_t)EF_U32(row + 0x10u) >> 16), (uint16_t)w);
 		} else {
 			t = guest_random_word();
 			rem1 = (uint32_t)(int32_t)(int16_t)(t % 5u);
 			t = guest_random_word();
 			rem2 = (uint32_t)(int32_t)(int16_t)(t % 5u);
-			guest_fn_8c49c_x((uint32_t)(int32_t)idx, (uint32_t)(uintptr_t)buf, bl & 0xffu, rem2, rem1, (uint32_t)(int32_t)w);
+			create_unit_8c49c(idx, (ef_addr32)(uintptr_t)buf, (uint8_t)bl, rem1, (uint16_t)w);
 		}
 	}
 }
