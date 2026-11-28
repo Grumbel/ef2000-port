@@ -583,7 +583,7 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x28:
-		guest_fn_95020();
+		update_flyby_view_95020();
 		request_scene_refresh();
 		break;
 	case 0x31:
