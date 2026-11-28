@@ -268,7 +268,7 @@ void reset_world_state_410d0(void)
     guest_fn_53270();
     EF_U8(0x00125847u) = 0;
     guest_fn_8bd58(0x001a58b4u, 0x001a5a1cu);
-    guest_fn_49228();
+    setup_mission_world_49228();
 }
 
 /* 0x41df4, 24 bytes. AL is 0x0b or 0x0c. */

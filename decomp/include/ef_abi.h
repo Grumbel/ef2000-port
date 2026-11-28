@@ -847,7 +847,16 @@ void guest_fn_8846c(void); /* 0x8846c */
 void guest_fn_888cc(void); /* 0x888cc tail */
 void guest_fn_53270(void); /* 0x53270 */
 void guest_fn_8bd58(ef_addr32 first, ef_addr32 second); /* 0x8bd58 EAX/EDX */
-void guest_fn_49228(void); /* 0x49228 */
+void setup_mission_world_49228(void); /* 0x49228 */
+
+/* mission_world.c */
+void guest_fn_1001c(ef_addr32 out_a, ef_addr32 nodes, ef_addr32 out_b, ef_addr32 list, ef_addr32 s0, ef_addr32 s1,
+	ef_addr32 s2, ef_addr32 grids, ef_addr32 name, uint32_t flag); /* 0x1001c, ret 0x18 */
+void guest_fn_8748(ef_addr32 data, ef_addr32 pos, uint32_t owner, int32_t side); /* 0x8748 */
+void guest_fn_4a210(ef_addr32 group, int32_t index); /* 0x4a210 */
+#pragma aux guest_fn_1001c modify [eax ebx ecx edx]
+#pragma aux guest_fn_8748 modify [eax ebx ecx edx]
+#pragma aux guest_fn_4a210 modify [eax edx]
 
 /* mid_helpers.c */
 uint32_t code_is_0_1_5_6_7(uint8_t code); /* 0x41ea0 AL -> EAX */
