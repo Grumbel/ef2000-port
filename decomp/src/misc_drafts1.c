@@ -19971,7 +19971,7 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 		EF_U32(dst + 0x3bu) = EF_U32(src3 + 0xcu);
 		for (i = 0; i < 18u; i++)
 			EF_U8(dst + 0x3fu + i) = EF_U8(src3 + 0x16u + i);
-		kind = guest_fn_bdeec_x(src3, dst, s0, EF_U32(src3 + 0xcu)) & 0xffu;
+		kind = fill_matches_bdeec(src3, dst, s0, (uint8_t)EF_U32(src3 + 0xcu));
 	} else if (type == 1u) {
 		EF_U8(dst + 0x3au) = EF_U8(src3 + 0xbu);
 		for (i = 0; i < 18u; i++)
