@@ -853,10 +853,18 @@ void setup_mission_world_49228(void); /* 0x49228 */
 void guest_fn_1001c(ef_addr32 out_a, ef_addr32 nodes, ef_addr32 out_b, ef_addr32 list, ef_addr32 s0, ef_addr32 s1,
 	ef_addr32 s2, ef_addr32 grids, ef_addr32 name, uint32_t flag); /* 0x1001c, ret 0x18 */
 void guest_fn_8748(ef_addr32 data, ef_addr32 pos, uint32_t owner, int32_t side); /* 0x8748 */
-void guest_fn_4a210(ef_addr32 group, int32_t index); /* 0x4a210 */
 #pragma aux guest_fn_1001c modify [eax ebx ecx edx]
 #pragma aux guest_fn_8748 modify [eax ebx ecx edx]
-#pragma aux guest_fn_4a210 modify [eax edx]
+
+/* group_flights.c */
+void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg); /* 0x4a210 */
+uint32_t guest_fn_2ab54(uint32_t aircraft, uint32_t side_class, uint32_t side_kind, uint32_t flight_kind,
+	uint32_t start_kind, uint32_t tag, uint32_t mission_class, ef_addr32 loadout, uint32_t index, ef_addr32 block,
+	ef_addr32 pos, uint32_t param_b, uint32_t param_c, uint32_t waypoints, uint32_t side_kind2, uint32_t param_a,
+	uint32_t param_d); /* 0x2ab54, ret 0x34 */
+void guest_fn_4ae5c(ef_addr32 group, uint32_t flag, uint32_t index); /* 0x4ae5c EAX/DL/BL */
+#pragma aux guest_fn_2ab54 modify [eax ebx ecx edx]
+#pragma aux guest_fn_4ae5c modify [eax ebx edx]
 
 /* mid_helpers.c */
 uint32_t code_is_0_1_5_6_7(uint8_t code); /* 0x41ea0 AL -> EAX */

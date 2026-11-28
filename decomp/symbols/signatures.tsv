@@ -3955,3 +3955,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000b1e0	launch_group_mission_b1e0			ebx,ecx,edx,esi,edi,ebp	0	Pushes every register but EAX; EAX is not returned
 0x0007ef14	update_view_sound_7ef14			ebx,ecx,edx,esi,edi,ebp	0	Pushes EBX, ECX, EDX, ESI and EDI; EAX is clobbered.
 0x00049228	setup_mission_world_49228			ebx,ecx,edx,esi,edi,ebp	0	Pushes EBX, ECX, EDX, ESI, EDI and EBP; EAX is clobbered.
+0x0004a210	spawn_group_flights_4a210	EAX:ef_addr32,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Pushes EBX, ECX, ESI, EDI and EBP; EAX and EDX are clobbered.

@@ -241,7 +241,7 @@ void setup_mission_world_49228(void)
 		if (rec == 0)
 			continue;
 		if (EF_U8(rec + REC_OWNER) == 0)
-			guest_fn_4a210(rec, (int16_t)i);
+			spawn_group_flights_4a210(rec, (int16_t)i);
 		else
 			spawn_record_flights_4aa4c(rec);
 		rec = EF_U32(rec + REC_NEXT);
