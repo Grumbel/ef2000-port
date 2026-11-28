@@ -4879,6 +4879,8 @@ void draw_hotspots_450f4(ef_addr32 head, ef_addr32 holder);
 void draw_hotspots_45274(ef_addr32 head, ef_addr32 holder);
 void draw_hotspots_453f4(ef_addr32 head, ef_addr32 holder);
 void guest_fn_440f4_x(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t s0, uint32_t s1); /* 0x440f4 EAX/EDX/EBX/ECX + 2 stack */
+void guest_fn_440f4_s(uint32_t sel, int32_t x, int32_t y, uint32_t w, ef_addr32 sprite, uint32_t s0, uint32_t s1); /* 0x440f4 EAX/EDX/EBX/ECX, ESI sprite for selectors above 5, 2 stack */
+#pragma aux guest_fn_440f4_s parm [eax] [edx] [ebx] [ecx] [esi] modify [eax ebx ecx edx]
 
 /* box_rows.c */
 void draw_box_rows_99ee4(void);
@@ -5758,6 +5760,7 @@ void guest_fn_43df4_x(uint32_t a, uint32_t b); /* 0x43df4 EAX/EDX */
 void guest_fn_43f48_x(uint32_t a, uint32_t b); /* 0x43f48 EAX/EDX */
 void guest_fn_441fc_x(uint32_t a, uint32_t b); /* 0x441fc EAX/EDX */
 void guest_fn_443fc_x(uint32_t a, uint32_t b); /* 0x443fc EAX/EDX */
+void draw_air_icons_443fc(ef_addr32 view, ef_addr32 list);
 void guest_fn_447ec_x(uint32_t a, uint32_t b); /* 0x447ec EAX/EDX */
 void guest_fn_4496c_x(uint32_t a, uint32_t b); /* 0x4496c EAX/EDX */
 void guest_fn_44aec_x(uint32_t a, uint32_t b); /* 0x44aec EAX/EDX */
