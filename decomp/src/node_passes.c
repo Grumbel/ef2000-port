@@ -21,7 +21,7 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
     acc = (int16_t)scan_nodes_bfa58((uint16_t)value, list, arg_b, arg_c, s1, s2, s5);
     acc = (int16_t)process_pending_nodes_bf81c((uint16_t)acc, list, arg_b, arg_c, s1, s2, s3, 0xf, s5);
     if (!objects_first)
-        acc = (int16_t)guest_fn_bf444(acc, list, arg_b, arg_c, s1, s2, s5);
+        acc = (int16_t)plan_request_pairs_bf444((uint16_t)acc, list, arg_b, arg_c, s1, s2, s5);
     else
         acc = (int16_t)loop_objects_c1034(acc, s4, s5, list, arg_b, arg_c, s1, s2, s3);
     acc = (int16_t)process_pending_nodes_bf81c((uint16_t)acc, list, arg_b, arg_c, s1, s2, s3, 0x10, s5);
@@ -31,5 +31,5 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
     acc = (int16_t)for_each_entry_beebc(s4, acc, s5, list, arg_b, arg_c, s1, s2, s3);
     if (!objects_first)
         return (uint16_t)loop_objects_c1034(acc, s4, s5, list, arg_b, arg_c, s1, s2, s3);
-    return (uint16_t)guest_fn_bf444(acc, list, arg_b, arg_c, s1, s2, s5);
+    return (uint16_t)plan_request_pairs_bf444((uint16_t)acc, list, arg_b, arg_c, s1, s2, s5);
 }

@@ -7867,6 +7867,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_b59a8 modify [eax ebx ecx edx]
 uint16_t guest_fn_bf444(int32_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3); /* 0xbf444, ret 0xc, result AX */
 #pragma aux guest_fn_bf444 modify [eax ebx ecx edx]
+uint16_t plan_request_pairs_bf444(uint16_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3);
 void guest_fn_7ee8(int32_t index, uint32_t value); /* 0x7ee8 AX/DL */
 #pragma aux guest_fn_7ee8 modify [eax ebx ecx edx]
 void guest_fn_913dc(uint32_t mode, uint32_t value); /* 0x913dc AL/DL */
