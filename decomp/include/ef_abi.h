@@ -996,6 +996,7 @@ void position_widget_child_a6438(ef_addr32 parent, ef_addr32 child); /* 0xa6438 
 void guest_fn_a6438(ef_addr32 parent, ef_addr32 child); /* 0xa6438 alias */
 void guest_fn_a69d0(ef_addr32 parent, ef_addr32 child); /* 0xa69d0 EAX/EDX */
 void guest_fn_a6d00(ef_addr32 widget); /* 0xa6d00 EAX */
+void draw_widget_a6d00(ef_addr32 widget);
 void guest_fn_a5ef8(uint32_t value); /* 0xa5ef8 EAX */
 uint32_t guest_fn_9c858_arg(uint32_t value); /* 0x9c858 EAX tail */
 uint32_t guest_fn_b3f48(void); /* 0xb3f48 -> EAX */
