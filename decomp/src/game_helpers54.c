@@ -27,7 +27,7 @@ void update_panel_pages_42e8c(void)
     if (EF_U8(0x00126577u) == 0) {
         ((void (*)(void))EF_U32(0x00126620u + (uint32_t)EF_U8(0x00126576u) * 4u))();
         if ((EF_S32(0x00126572u) >> 16) != -1)
-            guest_fn_421c0_w();
+            show_flight_info_421c0();
     }
     if (EF_U16(0x001379a0u) == EF_U16(0x00126580u) && EF_U16(0x001379a2u) == EF_U16(0x00126582u)) {
         EF_U16(0x00126574u) = 0xffff;

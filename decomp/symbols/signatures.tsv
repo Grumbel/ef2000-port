@@ -24,6 +24,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0002e910	grid_event_matches	AL:uint8_t,DL:uint8_t	AL:uint8_t	ebx,ecx,esi,edi,ebp	0	0x2e910..0x2e948; caller functions 0x270d0 and 0x65da1; AH and EDX scratch; docs/compiler-abi.md
 0x000263e0	reset_spatial_slot_count			eax,ebx,ecx,edx,esi,edi,ebp	0	0x263e0..0x263eb; callers 0x1f624/0x3ab19; docs/compiler-abi.md
 0x000263ec	append_spatial_slot	AX:int16_t,DX:int16_t,BL:uint8_t		ebx,ecx,esi,edi,ebp	0	0x263ec..0x26422; callers 0x1f6ef/0x2ef50/0x2f0fa/0x3ac33; EDX clobbered on append; docs/compiler-abi.md
+0x000421c0	show_flight_info_421c0			ebx,ecx,edx,esi,edi,ebp	0	Flight information window fill; EAX is not returned
 0x0005aa64	draw_tactical_status_5aa64	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	0x5aa64..0x5acee; caller 0x5a8fb passes byte 0x1a6d1c
 0x00062b84	collect_view_contacts_62b84			ebx,ecx,edx,esi,edi,ebp	0	Pushes every register but EAX; EAX is not returned
 0x00066548	select_panel_target_66548			ebx,ecx,edx,esi,edi,ebp	0	Panel-mode target selection; pushes every register but EAX, EAX is not returned

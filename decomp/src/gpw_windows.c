@@ -217,7 +217,7 @@ void gpwCampAccepted(ef_addr32 widget)
         g_adjacency_selected_value =
             (int16_t)EF_U16(g_grid_adjacency_base + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                             (uint32_t)((int32_t)g_target_member_index * 2));
-        guest_fn_421c0_w();
+        show_flight_info_421c0();
     }
     ui_emit_selected_message();
     guest_fn_9820();
@@ -308,7 +308,7 @@ void gpwClosePilots(void)
     g_adjacency_selected_value =
         (int16_t)EF_U16(g_grid_adjacency_base + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                         (uint32_t)((int32_t)g_target_member_index * 2));
-    guest_fn_421c0_w();
+    show_flight_info_421c0();
     apply_a4b80_a4db0(0x0018457cu);                         /* "timeadjust" */
     set_word_41eeda();
     if (g_performance_display == 0u)
@@ -428,7 +428,7 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
     if (g_frontend_network_active == 0u)
         return;
     step_selected_unit(delta);
-    guest_fn_421c0_w();
+    show_flight_info_421c0();
     ui_emit_selected_message();
 }
 

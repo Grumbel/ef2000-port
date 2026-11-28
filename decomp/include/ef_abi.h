@@ -3903,7 +3903,7 @@ void apply_orientation_input_91f30(void);
 void guest_fn_a4c84_w(void); /* 0xa4c84 */
 void guest_fn_cbc9b_w(uint32_t a); /* 0xcbc9b EAX */
 void guest_fn_ac7a8_w(uint32_t a); /* 0xac7a8 EAX */
-void guest_fn_421c0_w(void); /* 0x421c0 */
+void show_flight_info_421c0(void);
 void guest_fn_aca88_w(void); /* 0xaca88 */
 void guest_fn_d290_w(void); /* 0xd290 */
 void return_to_campaign_ba5c(void);
