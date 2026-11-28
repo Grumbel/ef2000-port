@@ -2161,7 +2161,7 @@ void select_handlers_982a0(void);
 ef_addr32 alloc_zeroed_984f0(uint32_t size);
 void shift_tables_9bb64(ef_addr32 record);
 void guest_fn_6454c(void); /* 0x6454c */
-void guest_fn_62edc(void); /* 0x62edc */
+void collect_node_contacts_62edc(void); /* 0x62edc */
 void guest_fn_62b84(void); /* 0x62b84 */
 void collect_view_contacts_62b84(void);
 void guest_fn_7a480(void); /* 0x7a480 */

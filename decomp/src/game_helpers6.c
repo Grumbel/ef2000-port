@@ -11,7 +11,7 @@
 void refresh_all_624f4(void)
 {
     guest_fn_6454c();
-    guest_fn_62edc();
+    collect_node_contacts_62edc();
     collect_view_contacts_62b84();
 }
 
