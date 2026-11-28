@@ -123,7 +123,7 @@ void start_screen_357a4(void)
     recompute_total_a4030();
     EF_U16(0x001357b2u) = 0;
     if (EF_U8(0x00125846u) == 3u)
-        guest_fn_b1e0();
+        launch_group_mission_b1e0();
     guest_fn_abe44(0x00182f24u);
 }
 

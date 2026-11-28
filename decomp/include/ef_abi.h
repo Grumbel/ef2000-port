@@ -2120,6 +2120,8 @@ void reset_slots_77be0(void);
 uint8_t guest_fn_1d8e8(ef_addr32 object); /* 0x1d8e8 EAX -> AL */
 void guest_fn_a42f4(void); /* 0xa42f4 */
 void guest_fn_b1e0(void); /* 0xb1e0 */
+void launch_group_mission_b1e0(void);
+void guest_fn_ab74(void); /* 0xab74 */
 void guest_fn_413b0(void); /* 0x413b0 */
 void guest_fn_45ba0(void); /* 0x45ba0 */
 void guest_fn_4ce4c(uint32_t a, uint32_t b); /* 0x4ce4c EAX/EDX */

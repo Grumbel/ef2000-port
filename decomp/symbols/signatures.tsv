@@ -3931,3 +3931,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000a6d00	draw_widget_a6d00	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a6d00 (1025 bytes); pushes EBX/ECX/EDX/ESI/EDI/EBP, clobbers EAX; EAX widget; callers redraw_children_a7104 and 0xa7204, 0xa7260, 0xa72d8
 0x000443fc	draw_air_icons_443fc	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original 0x000443fc (1007 bytes); pushes EBX/ECX/ESI/EDI/EBP, clobbers EAX/EDX; EAX view, EDX list head pointer; caller update_view_stages_45574
 0x000bf444	plan_request_pairs_bf444	AX:uint16_t,EDX:ef_addr32,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:ef_addr32,[ESP+12]:uint32_t	AX:uint16_t	esi,edi,ebp	12	Request-pair node pass; S2 is the entry list renumbered after each fitted pair
+0x0000b1e0	launch_group_mission_b1e0			ebx,ecx,edx,esi,edi,ebp	0	Pushes every register but EAX; EAX is not returned

@@ -20,7 +20,7 @@ void gui_open_credits_37260(void)
         }
     } else if (EF_U8(0x00126576u) == 0u) {
         if ((EF_S32(0x0019769eu) >> 16) != -1)
-            guest_fn_b1e0();
+            launch_group_mission_b1e0();
     }
 }
 
