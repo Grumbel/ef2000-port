@@ -867,6 +867,13 @@ uint32_t create_unit_2ab54(uint8_t aircraft, uint8_t side_class, uint8_t side_ki
 	ef_addr32 pos, uint32_t unused_b, uint32_t unused_c, uint8_t entry_count, uint8_t side_kind2,
 	ef_addr32 slot_recs, ef_addr32 slot_table); /* 0x2ab54, pops 13 stack arguments */
 
+/* unit_tick.c */
+void update_unit_2d488(int16_t n, double rate);
+#pragma aux update_unit_2d488 parm routine [eax]
+
+/* unit_damage.c */
+void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t weapon);
+
 /* mid_helpers.c */
 uint32_t code_is_0_1_5_6_7(uint8_t code); /* 0x41ea0 AL -> EAX */
 uint32_t code_is_2_3_18_19(uint8_t code); /* 0x41f00 AL -> EAX */
@@ -2812,7 +2819,6 @@ void step_camera_chain_974b8(void); /* 0x974b8 */
 void read_camera_record_97ca8(ef_addr32 out_x, ef_addr32 out_y, ef_addr32 out_z, ef_addr32 out_a,
                               ef_addr32 stack_b, ef_addr32 stack_c);
 void guest_fn_5b2f0(void); /* 0x5b2f0 */
-void guest_fn_74970(int32_t unit, uint32_t b, uint32_t c, uint32_t kind); /* 0x74970 EAX/EDX/EBX/ECX */
 void guest_fn_8f07c(ef_addr32 object); /* 0x8f07c EAX */
 uint8_t guest_fn_906b4(int32_t id); /* 0x906b4 EAX -> AL */
 
@@ -6382,7 +6388,6 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate); 
 #pragma aux step_grid_cell_2e740 parm routine [eax]
 #endif
 void guest_fn_2ced4(int32_t cell, double rate); /* 0x2ced4 EAX + stack double, ret 8 */
-void guest_fn_2d488(int32_t cell, double rate); /* 0x2d488 EAX + stack double, ret 8 */
 void guest_fn_2e184(int32_t cell); /* 0x2e184 EAX */
 void guest_fn_2c778(int32_t cell); /* 0x2c778 EAX */
 void update_follower_37eac(int16_t index, double value, uint32_t immediate); /* 0x37eac AX + stack double and dword, ret 0xc */

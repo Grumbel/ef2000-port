@@ -17698,7 +17698,7 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 	EF_U16(0x00197c24u) = EF_U16(rec + 0xbu);
 	EF_U16(0x00197c26u) = EF_U16(rec + 0xdu);
 	g_runtime_coordinate_latch = EF_U8(rec + 0xfu);
-	guest_fn_74970(id, 0u, 0u, EF_U8(rec + 3u));
+	apply_unit_damage_74970(id, 0u, 0u, EF_U8(rec + 3u));
 	if (EF_U8(0x00127da8u) == 0u)
 		return;
 	if (g_world_grid_marker != EF_U16(unit + 0x18u))

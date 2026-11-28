@@ -45,7 +45,7 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
     if ((uint8_t)immediate == 1u) {
         EF_U8(cell + offsetof(ef_world_grid_cell, reset_state)) = 0u;
         guest_fn_2ced4(index, rate);
-        guest_fn_2d488(index, rate);
+        update_unit_2d488(index, rate);
         return;
     }
 
@@ -71,7 +71,7 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
     } else {
         guest_fn_2ced4(index, rate);
     }
-    guest_fn_2d488(index, rate);
+    update_unit_2d488(index, rate);
 
     if (g_world_grid_mode == 0u || (uint8_t)immediate != 0u)
         return;

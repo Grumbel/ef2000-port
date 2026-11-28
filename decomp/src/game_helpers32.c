@@ -93,7 +93,7 @@ void send_or_defer_748f4(int16_t unit_id, uint32_t b, uint32_t c, uint8_t kind)
         send_unit_params_55e94(unit_id, kind);
         return;
     }
-    guest_fn_74970((int32_t)unit_id, b, c, kind);
+    apply_unit_damage_74970(unit_id, b, c, kind);
 }
 
 /* 0x8cae8, 120 bytes. Fill an object's 20 slot entries from the defaults table and reset its cursor. */
