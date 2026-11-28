@@ -41,6 +41,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008c0f0	allocate_unit_slot_8c0f0	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Template record or 0; returns the slot or -1
 0x0008c49c	create_unit_8c49c	AX:int16_t,EDX:ef_addr32,BL:uint8_t,[ESP+4]:uint32_t,[ESP+8]:uint16_t		esi,edi,ebp	8	Unit creation; ECX and the first stack argument are ignored, EAX is not returned
 0x0008d11c	restart_object_8d11c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008d11c (531 bytes); Restart an object: flag other sides, reset view, pages and scene for the controlled side; caller 8d6c5; docs/compiler-abi.md
+0x00092c28	load_object_view_92c28	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Tracked object or 0; caller scene view dispatch
 0x00095020	update_flyby_view_95020			ebx,ecx,edx,esi,edi,ebp	0	Scene mode 0x28 camera; caller scene view dispatch
 0x000aaa50	load_flow_stream_aaa50	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Stream handle; caller 0xa99c0 saved-state load
 0x000afc5c	create_defence_sites_afc5c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ecx,esi,edi,ebp	0	Head and tail pointers of the site list, pointer to the first source unit; callers 0xafc3c, 0xb116c, 0xb1525

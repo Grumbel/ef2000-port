@@ -347,11 +347,11 @@ static void tracked_camera_load_view(void)
 	if (high_word(TRACKED_UNIT) != NO_UNIT)
 		load_camera_92e30((uint32_t)(int32_t)high_word(TRACKED_UNIT));
 	else if (TRACKED_OBJECT != 0u)
-		guest_fn_92c28(TRACKED_OBJECT);
+		load_object_view_92c28(TRACKED_OBJECT);
 	else if (TRACKED_OTHER != 0u)
-		guest_fn_92c28(TRACKED_OTHER);
+		load_object_view_92c28(TRACKED_OTHER);
 	else if (REPLAY_FLAG != 0u)
-		guest_fn_92c28(0u);
+		load_object_view_92c28(0u);
 	else
 		return_to_saved_mode();
 	request_scene_refresh();
