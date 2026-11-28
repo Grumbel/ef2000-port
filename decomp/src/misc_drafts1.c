@@ -15455,7 +15455,7 @@ uint32_t run_frame_step_ac5f8(uint32_t al)
 			run_entry_callbacks_abde4();
 		if (EF_U16(0x0041eed2u) != 0u)
 			show_status_ac780();
-		guest_fn_c9fc4();
+		present_frame_c9fc4();
 		if (g_frontend_pending_latch != 0u)
 			result = g_frontend_pending_latch;
 		g_ui_state_byte_41f2e4 = 0u;

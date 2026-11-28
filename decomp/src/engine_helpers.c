@@ -37,7 +37,7 @@ void redraw_ca17c(void)
     EF_U8(0x0013725du) = 0;
     EF_U8(0x0013725cu) = 0;
     guest_fn_abde4();
-    guest_fn_c9fc4();
+    present_frame_c9fc4();
 }
 
 /* 0xca7e0, 88 bytes. */

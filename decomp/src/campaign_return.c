@@ -38,7 +38,7 @@ void return_to_campaign_ba5c(void)
     map = find_named_or_abort_a46cc(NAME_MAP);
     generator = find_named_or_abort_a46cc(NAME_GENERATE_CAMP);
     activate_widget_a4cb4((uint16_t)WIDGET_INDEX(generator));
-    guest_fn_c9fc4();
+    present_frame_c9fc4();
     release_parser_buffers();
     rebuild_tables_ca7e0();
     guest_fn_b0f5c();

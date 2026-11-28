@@ -52,7 +52,7 @@ void gc_load_old_campaign_40ee4(void)
 {
     refresh_all_widgets_a4c84();
     apply_a4cb4_a4d90(0x18438cu);
-    refresh_campaign_view_c9fc4();
+    present_frame_c9fc4();
     EF_U16(0x137992u) = 1u;
     copy_campaign_key(0x184358u);
 }
@@ -66,7 +66,7 @@ void gc_loadfile_accepted_40f18(void)
     copy_campaign_key(0x18439cu);
     set_pending_name_ac7a8(0x184364u);
     clear_word_41eeda();
-    refresh_campaign_view_c9fc4();
+    present_frame_c9fc4();
 }
 
 /* 0x40f64, 53 bytes: initialize menu with the current campaign key. */
@@ -93,6 +93,6 @@ void gc_set_campaign_difficulty_40f9c(void)
         EF_U8(0x1a364cu) = 1u;
         apply_a4cb4_a4d90(0x184374u);
         select_campaign_dialog();
-        refresh_campaign_view_c9fc4();
+        present_frame_c9fc4();
     }
 }

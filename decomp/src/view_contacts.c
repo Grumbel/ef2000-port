@@ -2,8 +2,9 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 /* Projecting the world objects near the camera into view space and
- * recording the visible ones as contacts (0x62b84), and the same for
- * the active scene nodes (0x62edc). */
+ * recording the visible ones as contacts (0x62b84), the same for the
+ * active scene nodes (0x62edc), and ranking the aircraft contacts
+ * (0x633ac). */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
@@ -220,5 +221,90 @@ void collect_node_contacts_62edc(void)
         EF_U8(record + 0x0bu) = 2;
         push_history_6319c(EF_U16(node + NODE_ID));
         CONTACT_COUNT++;
+    }
+}
+
+#define CONTACT_RANK         0x0au  /* byte: place in the ranked list */
+#define CONTACT_KIND         0x0bu  /* byte */
+#define CONTACT_ID           0x0cu  /* word */
+#define CONTACT_SCORE        0x12u  /* int32 */
+#define CONTACT_CLASS        0x16u  /* byte */
+#define KIND_AIRCRAFT        1u
+#define CLASS_PRIORITY       2u
+#define PRIORITY_ONLY        EF_U8(0x001a81e4u)
+#define RANKED               0x001a7c00u  /* 8-byte entries: kind, contact, id word, score */
+#define RANKED_MAX           6
+#define RANKED_COUNT         EF_S16(0x001a81d6u)
+#define RANKED_TOP_ID        EF_U16(0x001a81acu)
+#define RANKED_CHANGED       EF_U8(0x001a81e3u)
+
+static void rank_contact(int16_t place, int16_t contact)
+{
+    ef_addr32 entry = RANKED + (uint32_t)((int32_t)place * 8);
+    ef_addr32 record = CONTACT_RECORDS + (uint32_t)(int32_t)contact * CONTACT_RECORD_SIZE;
+
+    EF_U8(entry + 1u) = (uint8_t)contact;
+    EF_U16(entry + 2u) = EF_U16(record + CONTACT_ID);
+    EF_U8(entry + 0u) = EF_U8(record + CONTACT_KIND);
+    EF_S32(entry + 4u) = EF_S32(record + CONTACT_SCORE);
+}
+
+/* 0x633ac, 528 bytes. Rebuild the list of the six aircraft contacts with
+ * the highest score, walking the contacts from the last; with the
+ * priority filter set only class 2 contacts count. A contact goes before
+ * the first entry it beats (pushing the rest down, the sixth falls off)
+ * or, if it beats none, at the end while there is room. Each listed
+ * contact records its place. The list is flagged changed when it is
+ * empty or its first contact differs from the last one. */
+void rank_air_contacts_633ac(void)
+{
+    int16_t contact = CONTACT_COUNT;
+    int16_t place, m, i, n;
+    ef_addr32 record;
+    int placed;
+
+    RANKED_COUNT = 0;
+    while (contact != 0) {
+        contact--;
+        record = CONTACT_RECORDS + (uint32_t)(int32_t)contact * CONTACT_RECORD_SIZE;
+        if (EF_U8(record + CONTACT_KIND) != KIND_AIRCRAFT)
+            continue;
+        if (PRIORITY_ONLY != 0u && EF_U8(record + CONTACT_CLASS) != CLASS_PRIORITY)
+            continue;
+        placed = 0;
+        place = 0;
+        if (RANKED_COUNT > 0) {
+            for (; place < RANKED_COUNT && !placed; place++) {
+                if (EF_S32(record + CONTACT_SCORE) <= EF_S32(RANKED + (uint32_t)((int32_t)place * 8) + 4u))
+                    continue;
+                placed = 1;
+                for (m = RANKED_COUNT; m != 0 && m > place; m--) {
+                    if (m < RANKED_MAX) {
+                        EF_U32(RANKED + (uint32_t)((int32_t)m * 8)) = EF_U32(RANKED + (uint32_t)((int32_t)m * 8) - 8u);
+                        EF_U32(RANKED + (uint32_t)((int32_t)m * 8) + 4u) = EF_U32(RANKED + (uint32_t)((int32_t)m * 8) - 4u);
+                    }
+                }
+                rank_contact(place, contact);
+                if (RANKED_COUNT < RANKED_MAX)
+                    RANKED_COUNT++;
+            }
+        }
+        if (!placed && place < RANKED_MAX) {
+            rank_contact(place, contact);
+            RANKED_COUNT++;
+        }
+    }
+
+    n = RANKED_COUNT;
+    for (i = 0; i < n; i++)
+        EF_U8(CONTACT_RECORDS + (uint32_t)EF_U8(RANKED + (uint32_t)((int32_t)i * 8) + 1u) * CONTACT_RECORD_SIZE +
+              CONTACT_RANK) = (uint8_t)i;
+    if (RANKED_COUNT == 0) {
+        RANKED_CHANGED = 1;
+        RANKED_TOP_ID = 0xffffu;
+    } else {
+        if (EF_U16(RANKED + 2u) != RANKED_TOP_ID)
+            RANKED_CHANGED = 1;
+        RANKED_TOP_ID = EF_U16(RANKED + 2u);
     }
 }

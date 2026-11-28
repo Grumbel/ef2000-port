@@ -28,6 +28,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0005aa64	draw_tactical_status_5aa64	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	0x5aa64..0x5acee; caller 0x5a8fb passes byte 0x1a6d1c
 0x00062b84	collect_view_contacts_62b84			ebx,ecx,edx,esi,edi,ebp	0	Pushes every register but EAX; EAX is not returned
 0x00062edc	collect_node_contacts_62edc			ebx,ecx,edx,esi,edi,ebp	0	Pushes every register but EAX; EAX is not returned
+0x000633ac	rank_air_contacts_633ac			ebx,ecx,edx,esi,edi,ebp	0	Pushes every register but EAX; EAX is not returned
 0x00065030	add_to_rwr_65030	AL:uint8_t,DX:int16_t,BL:uint8_t		ecx,esi,edi,ebp	0	Emitter kind 1-4, id (kinds 3/4: tag in bits 12-15), emitter byte (0xff keeps it); callers include 0x73734 and the player contact checks
 0x00066548	select_panel_target_66548			ebx,ecx,edx,esi,edi,ebp	0	Panel-mode target selection; pushes every register but EAX, EAX is not returned
 0x0006a1b4	lookup_indexed_object	AX:int16_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	0x6a1b4..0x6a1cd; callers 0x24087/0x247af consume EAX; docs/compiler-abi.md
@@ -57,6 +58,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000bdeec	fill_matches_bdeec	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CL:uint8_t	AL:uint8_t	ecx,esi,edi,ebp	0	Source, destination record, target list head, fallback result; caller 0xbe480
 0x000be59c	create_request_mission_be59c	EAX:ef_addr32,EDX:uint32_t,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t,[ESP+32]:uint32_t,[ESP+36]:uint32_t,[ESP+40]:uint32_t,[ESP+44]:uint32_t	AX:uint16_t	esi,edi,ebp	44	Original 0xbe59c (477 bytes): request template EAX, EDX, escort EBX, owner ECX, 11 stack args, ret 0x2c; AX = id or id + 1; callers 0xbfa58 and three request helpers in game_helpers130.c
 0x000c1210	create_group_requests_c1210	AX:int16_t,DL:uint8_t,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t	AX:uint16_t	esi,edi,ebp	24	Value, group index, record list, list, six stack arguments; caller 0xc1034
+0x000c9fc4	present_frame_c9fc4			ebx,ecx,edx,esi,edi,ebp	0	No arguments; callers 0xca17c, campaign callbacks
 0x000d0278	hit_tile_shape_d0278	AX:int16_t,EDX:int32_t,EBX:int32_t,ECX:int32_t	EAX:uint32_t	esi,edi,ebp	0	Tile shape, tile origin X, Y, Z; callers 0x7af60, 0x7b3fc
 0x000d0470	segment_hits_object_d0470	AX:int16_t,EDX:int32_t,EBX:int32_t,ECX:int32_t	EAX:int32_t	esi,edi,ebp	0	Object id and position (16-bit); segment at 0x420930; returns 1 on a box hit; callers include 0x7ae88
 0x000d9e50	load_level_text_d9e50	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Level name; reads \lev\NAME.txt and runs its lines

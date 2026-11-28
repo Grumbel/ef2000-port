@@ -24,7 +24,7 @@ void mpToggleIcons(void); /* 0x4eec0, route_summary.c */
 void route_fuel_4f0d4(void); /* 0x4f0d4, route_summary.c */
 void open_hiscores_a870(ef_addr32 map); /* 0xa870 EAX, float_helpers5.c */
 void generate_gui_help_4595c(ef_addr32 widget); /* 0x4595c */
-void refresh_campaign_view_c9fc4(void); /* 0xc9fc4 */
+void present_frame_c9fc4(void); /* 0xc9fc4 */
 uint8_t hiscore_load_41fc(void); /* 0x41fc */
 uint8_t hiscore_save_42a4(void); /* 0x42a4 */
 void hiscore_refresh_display_40dc(ef_addr32 window); /* 0x40dc */
@@ -1804,7 +1804,6 @@ uint32_t guest_fn_a45b3(void); /* 0xa45b3 */
 void guest_fn_abde4(void); /* 0xabde4 */
 uint32_t guest_fn_c3f50(int32_t x, int32_t y); /* 0xc3f50 */
 void guest_fn_c4a50(ef_addr32 a); /* 0xc4a50 */
-void guest_fn_c9fc4(void); /* 0xc9fc4 */
 void guest_fn_ca874(ef_addr32 a, ef_addr32 b); /* 0xca874 */
 void purge_groups_cb9f4(ef_addr32 head, ef_addr32 tail, ef_addr32 list, uint32_t extra, ef_addr32 updates, int32_t update_count); /* 0xcb9f4 EAX/EDX/EBX/ECX + 2 stack, ret 8 */
 void guest_fn_d663c(ef_addr32 a); /* 0xd663c */
@@ -2162,6 +2161,7 @@ ef_addr32 alloc_zeroed_984f0(uint32_t size);
 void shift_tables_9bb64(ef_addr32 record);
 void guest_fn_6454c(void); /* 0x6454c */
 void collect_node_contacts_62edc(void); /* 0x62edc */
+void rank_air_contacts_633ac(void); /* 0x633ac */
 void guest_fn_62b84(void); /* 0x62b84 */
 void collect_view_contacts_62b84(void);
 void guest_fn_7a480(void); /* 0x7a480 */

@@ -15,7 +15,6 @@ addr	reason
 0x00000e20	initialize_x32_services_e20 is a Linux-startup-probe reconstruction; as a hybrid redirect it faults on an unmapped read in the cockpit replay (bisect m2-bisect-002). Keep original pre-main X-32 setup.
 0x0000081c	Hybrid redirect breaks cockpit replay (bisect m2-bisect-003); keep original bytes.
 0x000fc534	Hybrid redirect breaks cockpit replay (bisect m2-bisect-004); keep original bytes.
-0x000c9fc4	Mechanical body has uninitialised stack locals and guessed call args (bisect m2-bisect-010); keep original.
 0x00160255	Mechanical body mis-scales uint32_t* array indices (bisect m2-bisect-011); keep original.
 0x0011b1b0	Hand wrapper forwards 11b134 without EAX object pointer and discards the st0 double result (bisect m2-bisect-013); fix signature, then re-enable.
 0x000ebea3	Mechanical body guesses a uint64_t stack parameter and call args (bisect m2-bisect-014); keep original.
@@ -102,7 +101,6 @@ addr	reason
 0x0005b080	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0005df08	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0005e87c	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x000633ac	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x00068f40	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x00068f6c	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x00068f98	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
