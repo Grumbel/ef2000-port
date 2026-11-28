@@ -3782,7 +3782,7 @@ uint32_t draw_tile_cross_7b3fc(int32_t x, int32_t y)
 		store_bytes_46437d(0xf, 0x88);
 		draw_entry_boxes_e8484(tile16, esi, 0u, edi);
 	}
-	if (guest_fn_d0278_x((uint32_t)tile16, esi, 0u, edi) == 0u)
+	if (hit_tile_shape_d0278(tile16, (int32_t)esi, 0, (int32_t)edi) == 0u)
 		return 0;
 	EF_U32(0x001f8eb0u) = EF_U32(0x0042090cu) + esi;
 	EF_U32(0x001f8eacu) = EF_U32(0x004208fcu);
