@@ -825,6 +825,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0006a090	any_special_slot_6a090		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006a090 (90 bytes); True when any of the twenty slots refers to a record whose type byte is 10 or 11.; callers 68a60@68a76,68a60@68ad3; docs/compiler-abi.md
 0x0006b444	notify_unit_6b444	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006b444 (104 bytes); ; callers 242b8@2439d; docs/compiler-abi.md
 0x0006c3d0	notify_player_unit_6c3d0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006c3d0 (99 bytes); ; callers 6b6c8@6bbbd; docs/compiler-abi.md
+0x0006c488	step_player_unit_6c488			ebx,ecx,edx,esi,edi,ebp	0	Pushes EBX and EDX; EAX is clobbered by the callees.
 0x0006c8e0	refresh_player_6c8e0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006c8e0 (73 bytes); ; callers 6c488@6c520; docs/compiler-abi.md
 0x0007104c	advance_state_7104c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007104c (87 bytes); Advance the state byte +0x16e of the player record.; callers 6c488@6c500,6c488@6c5b3; docs/compiler-abi.md
 0x0007baa4	adjust_zoom_7baa4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007baa4 (91 bytes); ; callers 3dd30@3e255; docs/compiler-abi.md

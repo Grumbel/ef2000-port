@@ -6914,6 +6914,14 @@ void copy_view_state_6b620(uint32_t ax);
 void sync_selected_view_state_6b608(void); /* 0x6b608 */
 void update_player_unit_72944(void); /* 0x72944 */
 void guest_fn_74fb4(int32_t slot); /* 0x74fb4 */
+void step_player_unit_6c488(void); /* 0x6c488 */
+void guest_fn_712e8(void); /* 0x712e8 */
+void guest_fn_7156c(void); /* 0x7156c */
+void guest_fn_70a58(void); /* 0x70a58 */
+void guest_fn_6e59c(void); /* 0x6e59c */
+void guest_fn_6f15c(void); /* 0x6f15c */
+void guest_fn_770d4(int16_t slot); /* 0x770d4 */
+void guest_fn_6c710(void); /* 0x6c710 */
 
 void age_effect_nodes_288c8(void);
 
@@ -7851,6 +7859,13 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_b45a2 parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b427c_x modify exact []
 #pragma aux guest_fn_74fb4 modify [eax]
+#pragma aux guest_fn_712e8 modify [eax]
+#pragma aux guest_fn_7156c modify [eax]
+#pragma aux guest_fn_70a58 modify [eax]
+#pragma aux guest_fn_6e59c modify [eax]
+#pragma aux guest_fn_6f15c modify [eax]
+#pragma aux guest_fn_770d4 modify [eax]
+#pragma aux guest_fn_6c710 modify [eax]
 #pragma aux guest_fn_2479c_x modify [eax ebx edx]
 #pragma aux guest_fn_e86f7_x modify exact [ecx]
 #pragma aux guest_fn_b42b0_x modify exact []
