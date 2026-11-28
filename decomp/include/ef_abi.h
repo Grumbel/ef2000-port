@@ -2162,6 +2162,7 @@ void shift_tables_9bb64(ef_addr32 record);
 void guest_fn_6454c(void); /* 0x6454c */
 void guest_fn_62edc(void); /* 0x62edc */
 void guest_fn_62b84(void); /* 0x62b84 */
+void collect_view_contacts_62b84(void);
 void guest_fn_7a480(void); /* 0x7a480 */
 void guest_fn_7a3b0(ef_addr32 text, uint32_t start, uint32_t length); /* 0x7a3b0 EAX/EDX/EBX */
 void guest_fn_b3d00(void); /* 0xb3d00 */

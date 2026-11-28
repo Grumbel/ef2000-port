@@ -49,7 +49,7 @@ void update_flight_62454(void)
         EF_U8(0x001a81e1u) = 0;
     EF_U16(0x001a81ceu) = 0;
     guest_fn_625d8();
-    guest_fn_62b84();
+    collect_view_contacts_62b84();
     guest_fn_6322c();
     process_entries_62504();
 }

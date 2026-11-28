@@ -12,7 +12,7 @@ void refresh_all_624f4(void)
 {
     guest_fn_6454c();
     guest_fn_62edc();
-    guest_fn_62b84();
+    collect_view_contacts_62b84();
 }
 
 /* 0x7556c, 90 bytes. Return the pointer or value associated with the unit's slot. */
