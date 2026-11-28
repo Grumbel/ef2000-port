@@ -1,0 +1,175 @@
+{
+  "address": "0x10e250",
+  "function_size": 58,
+  "cases": [
+    {
+      "name": "zero",
+      "registers": {
+        "eax": "0xffffffff",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "0000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "one",
+      "registers": {
+        "eax": "0x4",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "0100000000000000"
+        }
+      ]
+    },
+    {
+      "name": "walk_down",
+      "registers": {
+        "eax": "0x13",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "3930000000000000"
+        }
+      ]
+    },
+    {
+      "name": "walk_up",
+      "registers": {
+        "eax": "0x0",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "3930000000000000"
+        }
+      ]
+    },
+    {
+      "name": "before_ten",
+      "registers": {
+        "eax": "0x0",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "0900000000000000"
+        }
+      ]
+    },
+    {
+      "name": "at_ten",
+      "registers": {
+        "eax": "0x0",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "0a00000000000000"
+        }
+      ]
+    },
+    {
+      "name": "before_billion",
+      "registers": {
+        "eax": "0xa",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "ffc99a3b00000000"
+        }
+      ]
+    },
+    {
+      "name": "at_billion",
+      "registers": {
+        "eax": "0xa",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "00ca9a3b00000000"
+        }
+      ]
+    },
+    {
+      "name": "before_ten_billion",
+      "registers": {
+        "eax": "0x0",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "ffe30b5402000000"
+        }
+      ]
+    },
+    {
+      "name": "at_ten_billion",
+      "registers": {
+        "eax": "0x0",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "00e40b5402000000"
+        }
+      ]
+    },
+    {
+      "name": "before_10_to_19",
+      "registers": {
+        "eax": "0x13",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "ffffe7890423c78a"
+        }
+      ]
+    },
+    {
+      "name": "at_10_to_19",
+      "registers": {
+        "eax": "0x13",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "0000e8890423c78a"
+        }
+      ]
+    },
+    {
+      "name": "above_largest_power",
+      "registers": {
+        "eax": "0x0",
+        "edx": "0x1e5000"
+      },
+      "memory": [
+        {
+          "address": "0x1e5000",
+          "hex": "feffffffffffffff"
+        }
+      ]
+    }
+  ]
+}

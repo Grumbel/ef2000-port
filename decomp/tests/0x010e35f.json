@@ -1,0 +1,14 @@
+{
+  "address": "0x10e35f",
+  "function_size": 5,
+  "cases": [
+    {
+      "name": "return_inline_table_in_edi",
+      "registers": {
+        "edi": "0x12345678",
+        "eax": "0x87654321"
+      }
+    }
+  ],
+  "eflags_mask": "0x8d5"
+}

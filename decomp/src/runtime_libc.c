@@ -248,3 +248,49 @@ void EF_CDECL set_period_111527(uint32_t slot, uint32_t value)
     trace_call_1021f4(slot, scaled);
     guest_fn_101e78();
 }
+
+/* The inline table stores the high dword first, unlike the input value. */
+typedef struct ef_decimal_threshold {
+    uint32_t high;
+    uint32_t low;
+} ef_decimal_threshold;
+
+typedef char decimal_threshold_size[(sizeof(ef_decimal_threshold) == 8) ? 1 : -1];
+
+extern const ef_decimal_threshold g_decimal_thresholds[22];
+
+const ef_decimal_threshold *decimal_threshold_table(void);
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux decimal_threshold_table value [edi] modify exact [edi]
+#endif
+
+/* 0x10e35f, 5 bytes. The original CALL/POP returns its inline data
+ * address in EDI. Its temporary return address is in dead stack space. */
+const ef_decimal_threshold *decimal_threshold_table(void)
+{
+    return g_decimal_thresholds;
+}
+
+/* 0x10e250, 58 bytes. Walk from the supplied decimal exponent until
+ * the integer lies between two consecutive powers of ten. */
+int32_t adjust_decimal_exponent(int32_t exponent, ef_addr32 value)
+{
+    const ef_decimal_threshold *threshold = decimal_threshold_table() + (exponent + 1);
+    uint32_t low = EF_U32(value);
+    uint32_t high = EF_U32(value + 4u);
+    int32_t adjustment = 0;
+
+    while (high > threshold->high ||
+           (high == threshold->high && low >= threshold->low)) {
+        ++threshold;
+        ++adjustment;
+    }
+
+    --threshold;
+    while (high < threshold->high ||
+           (high == threshold->high && low < threshold->low)) {
+        --threshold;
+        --adjustment;
+    }
+    return adjustment;
+}

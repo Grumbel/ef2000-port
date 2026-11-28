@@ -885,3 +885,4 @@ addr	size	type	name	evidence	notes
 0x004643b7	129	uint8_t[129]	g_cfg_text	original e882c ASM	text value of the current line
 0x00464438	1	uint8_t	g_cfg_language	original e882c ASM	language of the current text line
 0x00464439	1	uint8_t	g_cfg_current_language	original e882c ASM	language whose text lines are kept
+0x0010e364	176	ef_decimal_threshold[22]	g_decimal_thresholds	0x10e35f returns inline table address	High dword first; zero, powers of ten and upper sentinel.
