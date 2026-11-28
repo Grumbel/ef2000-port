@@ -375,7 +375,7 @@ void mission_loop_3dd30(void)
 			check_unit_leaves_map_3dbf0();
 			age_timers_1e684();
 			check_base_contact_9114();
-			guest_fn_7ef14_x();
+			update_view_sound_7ef14();
 			forward_sound_state_982d4();
 			update_sound_mode_98198();
 		}

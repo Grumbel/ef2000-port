@@ -19404,7 +19404,7 @@ void destroy_unit_8cf10(int32_t unit)
 	EF_U32(u + 0x91u) = 0u;
 	EF_U32(u + 0x95u) = 0u;
 	EF_U8(u + 0x26u) = (uint8_t)(EF_U8(u + 0x26u) & 0xf7u);
-	guest_fn_7ef14_x();
+	update_view_sound_7ef14();
 	pack_runtime_position(-1, (int32_t)EF_U32(u) >> 8, (int32_t)EF_U32(u + 8u) >> 8, 0u);
 	send_or_defer_748f4((int16_t)unit, 0u, 0u, 0x64u);
 	if (EF_U8(u + 0x22fu) != 0u)

@@ -4854,7 +4854,7 @@ void reset_object_position_8cd78(int16_t id)
 	EF_U32(0x001a3609u) = (uint32_t)x;
 	EF_U32(0x001a360du) = (uint32_t)y;
 	EF_U32(0x001a3611u) = (uint32_t)z;
-	guest_fn_7ef14_x();
+	update_view_sound_7ef14();
 	guest_fn_106b0_x(0xffffffffu, (uint32_t)x, (uint32_t)y, (uint32_t)z, 0);
 	send_or_defer_748f4(id, 0, 0, 100);
 	if (EF_U8(obj + 0x22fu) != 0)
