@@ -595,7 +595,7 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x34:
-		guest_fn_93170();
+		update_follow_camera_93170();
 		request_scene_refresh();
 		break;
 	case 0x33:

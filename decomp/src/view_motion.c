@@ -5,6 +5,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
 /* Chase-camera state around 0x12db9e and 0x214370..0x2144b6. */
 #define VIEW_MODE            0x0012db9eu /* byte: current view code */
 #define VIEW_DISTANCE        0x0012dba0u /* int16, zoomed in steps of 5 */
@@ -60,12 +62,63 @@ static uint32_t view_forward(uint32_t row, int32_t back)
     return EF_U32(VIEW_COMBINED_MATRIX + row * 12u + 8u) * (uint32_t)back;
 }
 
-/* Move a smoothed angle a quarter of the way to TARGET (16-bit wrap). */
-static void view_smooth_angle(ef_addr32 angle, uint32_t target)
+/* Move a smoothed angle 1/2^SHIFT of the way to TARGET (16-bit wrap). */
+static void view_smooth_angle(ef_addr32 angle, uint32_t target, unsigned shift)
 {
     int32_t delta = (int16_t)(uint16_t)(target - EF_U16(angle));
 
-    EF_U16(angle) = (uint16_t)(view_s16(angle) + (delta >> 2));
+    EF_U16(angle) = (uint16_t)(view_s16(angle) + (delta >> shift));
+}
+
+/* The world position (integer part, 0x21444c/48/50) and the 24.8 eye
+ * position (0x214370/6c/74) from the camera base and smoothed position. */
+static void view_set_world_position(void)
+{
+    EF_U32(0x0021444cu) = (uint32_t)((view_s32(VIEW_BASE) >> 8) + (view_s32(VIEW_POSITION) >> 16));
+    EF_U32(0x00214448u) = (uint32_t)((view_s32(VIEW_BASE + 4u) >> 8) + (view_s32(VIEW_POSITION + 4u) >> 16));
+    EF_U32(0x00214450u) = (uint32_t)((view_s32(VIEW_BASE + 8u) >> 8) + (view_s32(VIEW_POSITION + 8u) >> 16));
+    EF_U32(0x00214370u) = (EF_U32(VIEW_BASE) << 8) + EF_U32(VIEW_POSITION);
+    EF_U32(0x0021436cu) = (EF_U32(VIEW_BASE + 4u) << 8) + EF_U32(VIEW_POSITION + 4u);
+    EF_U32(0x00214374u) = (EF_U32(VIEW_BASE + 8u) << 8) + EF_U32(VIEW_POSITION + 8u);
+}
+
+/* A camera below the ground metric is lifted onto it; the subject matrix
+ * is restored unless the camera climbed since the last lift. */
+static void view_keep_above_ground(void)
+{
+    int32_t ground = scene_metric_remaining();
+
+    EF_U32(0x00214448u) = (uint32_t)ground;
+    EF_U32(0x0021436cu) = (uint32_t)ground << 16;
+    if (view_s32(VIEW_GROUND_Y) <= view_s32(VIEW_POSITION + 4u))
+        copy_record9_d0858(VIEW_SUBJECT_MATRIX, VIEW_SAVED_MATRIX);
+    EF_U32(VIEW_GROUND_Y) = EF_U32(VIEW_POSITION + 4u);
+}
+
+/* Hand the smoothed angles and eye position to the scene and raise 0x21454a. */
+static void view_publish(void)
+{
+    request_scene_pair((int16_t)-view_s16(VIEW_ANGLE_B6), (int16_t)-view_s16(VIEW_ANGLE_B0));
+    set_scene_angles((int16_t)-view_s16(VIEW_ANGLE_B6), (int16_t)-view_s16(VIEW_ANGLE_B4),
+                     (int16_t)-view_s16(VIEW_ANGLE_B0));
+    configure_scene_angle_triplet(view_s16(VIEW_ANGLE_B6), view_s16(VIEW_ANGLE_B4), view_s16(VIEW_ANGLE_B0));
+    set_scene_input_triplet(view_s32(0x00214370u), view_s32(0x0021436cu), view_s32(0x00214374u));
+    EF_U8(0x0021454au) = 1;
+}
+
+/* Camera offset rotated by the camera matrix, quartered (0x214460/3fc/45c). */
+static void view_set_target_offset(int32_t target[3])
+{
+    int16_t x = view_s16(VIEW_OFFSET);
+    int16_t y = view_s16(VIEW_OFFSET + 2u);
+    int16_t z = view_s16(VIEW_OFFSET + 4u);
+    uint32_t i;
+
+    for (i = 0; i < 3u; ++i)
+        target[i] = view_row_dot(i, x, y, z) / 4;
+    EF_U32(0x00214460u) = (uint32_t)target[0];
+    EF_U32(0x002143fcu) = (uint32_t)target[1];
+    EF_U32(0x0021445cu) = (uint32_t)target[2];
 }
 
 static int view_mode_in(uint8_t mode, int with_41, int with_24)
@@ -88,7 +141,6 @@ static int view_mode_in(uint8_t mode, int with_41, int with_24)
  * triplet are set and byte 0x21454a raised. */
 void update_chase_camera_9357c(void)
 {
-    int32_t x, y, z;
     int32_t target[3];
     int32_t back;
     int16_t distance;
@@ -113,14 +165,7 @@ void update_chase_camera_9357c(void)
     if (EF_U8(VIEW_MODE) != 0x24u && (EF_U8(VIEW_ZOOM_KEYS) & 0x20u))
         EF_U16(VIEW_DISTANCE) = (uint16_t)(EF_U16(VIEW_DISTANCE) + 5u);
 
-    x = view_s16(VIEW_OFFSET);
-    y = view_s16(VIEW_OFFSET + 2u);
-    z = view_s16(VIEW_OFFSET + 4u);
-    for (i = 0; i < 3u; ++i)
-        target[i] = view_row_dot(i, (int16_t)x, (int16_t)y, (int16_t)z) / 4;
-    EF_U32(0x00214460u) = (uint32_t)target[0];
-    EF_U32(0x002143fcu) = (uint32_t)target[1];
-    EF_U32(0x0021445cu) = (uint32_t)target[2];
+    view_set_target_offset(target);
 
     distance = view_s16(VIEW_DISTANCE);
     back = -(int32_t)distance;
@@ -142,36 +187,79 @@ void update_chase_camera_9357c(void)
         EF_U16(VIEW_ANGLE_B0) = (uint16_t)angle_d13ec(VIEW_COMBINED_MATRIX);
         EF_U16(VIEW_SNAP_FRAMES) = (uint16_t)(EF_U16(VIEW_SNAP_FRAMES) - 1u);
     } else {
-        view_smooth_angle(VIEW_ANGLE_B6, (uint32_t)angle_d13ac(VIEW_COMBINED_MATRIX));
-        view_smooth_angle(VIEW_ANGLE_B4, forward_pair_d13dc(VIEW_COMBINED_MATRIX));
-        view_smooth_angle(VIEW_ANGLE_B0, (uint32_t)angle_d13ec(VIEW_COMBINED_MATRIX));
+        view_smooth_angle(VIEW_ANGLE_B6, (uint32_t)angle_d13ac(VIEW_COMBINED_MATRIX), 2);
+        view_smooth_angle(VIEW_ANGLE_B4, forward_pair_d13dc(VIEW_COMBINED_MATRIX), 2);
+        view_smooth_angle(VIEW_ANGLE_B0, (uint32_t)angle_d13ec(VIEW_COMBINED_MATRIX), 2);
     }
 
-    EF_U32(0x0021444cu) = (uint32_t)((view_s32(VIEW_BASE) >> 8) + (view_s32(VIEW_POSITION) >> 16));
-    EF_U32(0x00214448u) = (uint32_t)((view_s32(VIEW_BASE + 4u) >> 8) + (view_s32(VIEW_POSITION + 4u) >> 16));
-    EF_U32(0x00214450u) = (uint32_t)((view_s32(VIEW_BASE + 8u) >> 8) + (view_s32(VIEW_POSITION + 8u) >> 16));
-    EF_U32(0x00214370u) = (EF_U32(VIEW_BASE) << 8) + EF_U32(VIEW_POSITION);
-    EF_U32(0x0021436cu) = (EF_U32(VIEW_BASE + 4u) << 8) + EF_U32(VIEW_POSITION + 4u);
-    EF_U32(0x00214374u) = (EF_U32(VIEW_BASE + 8u) << 8) + EF_U32(VIEW_POSITION + 8u);
-
+    view_set_world_position();
     mode = EF_U8(VIEW_MODE);
     if (!view_mode_in(mode, 0, 1)
-        && !scene_metric_reaches_threshold(view_s32(0x0021444cu), view_s32(0x00214448u))) {
-        int32_t ground = scene_metric_remaining();
+        && !scene_metric_reaches_threshold(view_s32(0x0021444cu), view_s32(0x00214448u)))
+        view_keep_above_ground();
+    view_publish();
+}
 
-        EF_U32(0x00214448u) = (uint32_t)ground;
-        EF_U32(0x0021436cu) = (uint32_t)ground << 16;
-        if (view_s32(VIEW_GROUND_Y) <= view_s32(VIEW_POSITION + 4u))
-            copy_record9_d0858(VIEW_SUBJECT_MATRIX, VIEW_SAVED_MATRIX);
-        EF_U32(VIEW_GROUND_Y) = EF_U32(VIEW_POSITION + 4u);
+#define VIEW_START_MATRIX 0x00433f08u /* 9 dwords, start orientation */
+
+/* 0x93170, 1036 bytes, all registers but EAX preserved: one step of the
+ * zero-offset follow camera. The camera base is the subject's position and
+ * the camera matrix restarts from the fixed start orientation after the
+ * rotated offset is applied; the subject's named word, when nonzero, is
+ * the minimum distance. As in 0x9357c the subject matrix is saved and the
+ * combined matrix built and given its third angle. The distance is
+ * trunc(2 * 0x1a2f58 + 35) (constants 0x18ab44, 0x18ab4c), at least the
+ * minimum; the
+ * position moves a sixteenth of the way to the distance along the forward
+ * axis plus the (zero) rotated offset, and the angles follow by 1/16, 1/16
+ * and 1/8. The camera is kept above the ground and the scene updated. */
+void update_follow_camera_93170(void)
+{
+    ef_addr32 subject = g_scene_subject;
+    int32_t target[3];
+    int32_t back;
+    int16_t distance;
+    uint32_t i;
+
+    EF_U16(VIEW_OFFSET + 4u) = 0;
+    EF_U16(VIEW_OFFSET + 2u) = 0;
+    EF_U16(VIEW_OFFSET) = 0;
+    EF_U32(VIEW_BASE) = EF_U32(subject);
+    EF_U32(VIEW_BASE + 4u) = EF_U32(subject + 4u);
+    EF_U32(VIEW_BASE + 8u) = EF_U32(subject + 8u);
+    apply_rotated_offset_95bf4();
+    copy_record9_d0858(VIEW_CAMERA_MATRIX, VIEW_START_MATRIX);
+    if (scene_lookup_named_word((int32_t)EF_U32(g_scene_subject + 0x1eu) >> 16) != 0)
+        EF_U16(VIEW_MIN_DISTANCE)
+            = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(g_scene_subject + 0x1eu) >> 16);
+
+    copy_record9_d0858(VIEW_SAVED_MATRIX, VIEW_SUBJECT_MATRIX);
+    copy_dwords_9357c(VIEW_COMBINED_MATRIX, VIEW_CAMERA_MATRIX, 9u);
+    copy_dwords_9357c(VIEW_PREVIOUS_MATRIX, VIEW_COMBINED_MATRIX, 9u);
+    matrix_multiply_d08fc(VIEW_COMBINED_MATRIX, VIEW_PREVIOUS_MATRIX, VIEW_SUBJECT_MATRIX);
+    update_scene_angle_third(VIEW_COMBINED_MATRIX, EF_U16(0x0012db96u));
+
+    distance = (int16_t)(int32_t)truncate_9d72c(EF_F64(0x001a2f58u) * EF_F64(0x0018ab44u) + EF_F64(0x0018ab4cu));
+    EF_U16(VIEW_DISTANCE) = (uint16_t)distance;
+    if (distance < view_s16(VIEW_MIN_DISTANCE))
+        EF_U16(VIEW_DISTANCE) = EF_U16(VIEW_MIN_DISTANCE);
+
+    view_set_target_offset(target);
+    back = -(int32_t)view_s16(VIEW_DISTANCE);
+    for (i = 0; i < 3u; ++i) {
+        ef_addr32 p = VIEW_POSITION + i * 4u;
+        uint32_t step = view_forward(i, back) - EF_U32(p) + (uint32_t)target[i];
+
+        EF_U32(p) += (uint32_t)((int32_t)step >> 4);
     }
+    view_smooth_angle(VIEW_ANGLE_B6, (uint32_t)angle_d13ac(VIEW_COMBINED_MATRIX), 4);
+    view_smooth_angle(VIEW_ANGLE_B4, forward_pair_d13dc(VIEW_COMBINED_MATRIX), 4);
+    view_smooth_angle(VIEW_ANGLE_B0, (uint32_t)angle_d13ec(VIEW_COMBINED_MATRIX), 3);
 
-    request_scene_pair((int16_t)-view_s16(VIEW_ANGLE_B6), (int16_t)-view_s16(VIEW_ANGLE_B0));
-    set_scene_angles((int16_t)-view_s16(VIEW_ANGLE_B6), (int16_t)-view_s16(VIEW_ANGLE_B4),
-                     (int16_t)-view_s16(VIEW_ANGLE_B0));
-    configure_scene_angle_triplet(view_s16(VIEW_ANGLE_B6), view_s16(VIEW_ANGLE_B4), view_s16(VIEW_ANGLE_B0));
-    set_scene_input_triplet(view_s32(0x00214370u), view_s32(0x0021436cu), view_s32(0x00214374u));
-    EF_U8(0x0021454au) = 1;
+    view_set_world_position();
+    if (!scene_metric_reaches_threshold(view_s32(0x0021444cu), view_s32(0x00214448u)))
+        view_keep_above_ground();
+    view_publish();
 }
 
 /* View transitions of 0x913dc: a progress 0..15 at 0x12dc70 blends the
