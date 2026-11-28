@@ -4055,6 +4055,8 @@ uint16_t guest_fn_85d00_w(int32_t a); /* 0x85d00 EAX -> AX */
 /* game_helpers67.c */
 void snapshot_unit_state_7222c(int16_t unit);
 void select_cursor_mode_6697c(void);
+void select_panel_target_66548(void);
+void guest_fn_65e10(void); /* 0x65e10: blocked ground pick, preserves all but EAX */
 void guest_fn_73d50_w(int32_t a); /* 0x73d50 EAX */
 
 /* game_helpers68.c */
