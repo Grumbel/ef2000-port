@@ -5103,7 +5103,7 @@ void draw_tactical_header_3b58(void)
     uint32_t b = (uint32_t)(uintptr_t)buf;
     uint32_t w;
     uint8_t live;
-    guest_fn_3ea8_x();
+    draw_aid_filter_banner_3ea8();
     EF_U8(0x00127b1au) = 1u;
     draw_shadowed_text_48c90(12u, 0x112, 1, 0x001320d7u);
     live = object_uses_secondary_grid((int32_t)(int16_t)EF_U16(EF_U32(0x00197061u) + 0x16u)) != 0u ? 1u : 0u;

@@ -5797,7 +5797,7 @@ int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number);
 uint32_t guest_callptr3_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c); /* indirect cdecl call with three stack arguments and a result */
 
 void draw_tactical_header_3b58(void);
-void guest_fn_3ea8_x(void); /* 0x3ea8 */
+void draw_aid_filter_banner_3ea8(void); /* 0x3ea8 */
 void guest_fn_a4342_va(ef_addr32 dest, ef_addr32 format, ...); /* 0xa4342 cdecl, variadic */
 
 void update_view_stages_45574(uint32_t a, uint32_t s, uint32_t b);
