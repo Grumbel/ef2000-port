@@ -99,7 +99,7 @@ void step_player_unit_6c488(void)
         guest_fn_6e59c();
         break;
     case 2:
-        guest_fn_6f15c();
+        update_target_view_6f15c();
         break;
     case 3:
         aim_chase_camera_6f2bc();
