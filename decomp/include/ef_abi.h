@@ -6873,7 +6873,7 @@ void draw_map_row_41b98(int16_t row);
 void guest_fn_4110c(int32_t color, int32_t symbol, int32_t x, int32_t y, uint32_t flags); /* 0x4110c EAX/EDX/EBX/ECX + 1 stack, callee cleanup */
 void draw_map_unit_41998(int16_t unit);
 void guest_fn_c9cac(int32_t color, int32_t x, int32_t y, int32_t w, uint32_t h); /* 0xc9cac EAX/EDX/EBX/ECX + 1 stack, callee cleanup */
-void guest_fn_42004(void); /* 0x42004 */
+void draw_map_event_markers_42004(void); /* 0x42004 */
 void guest_fn_9820(void); /* 0x9820 */
 void guest_fn_9ea0(void); /* 0x9ea0 */
 void mpSamCoverage(ef_addr32 widget); /* 0x4d920 */

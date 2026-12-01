@@ -499,7 +499,7 @@ void gpwUpdateMap(ef_addr32 widget)
             if (i == 0xff)
                 ++i;
         }
-        guest_fn_42004();
+        draw_map_event_markers_42004();
     }
     guest_fn_4c120_x(0x00137980u, 0x00137960u);
     draw_map_nodes_4c3bc(0x00137980u, 0x00137988u);

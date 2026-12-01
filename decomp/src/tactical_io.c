@@ -69,7 +69,7 @@ void append_tactical_ring_event(int16_t x, int16_t y, uint8_t code)
     entry->x = x;
     entry->y = y;
     entry->kind = code;
-    entry->reserved = 0;
+    entry->frame = 0;
     ++g_tactical_ring_cursor;
     if (g_tactical_ring_cursor == 20) { g_tactical_ring_cursor = 0; }
 }

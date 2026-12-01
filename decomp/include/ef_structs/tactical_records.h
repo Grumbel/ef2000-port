@@ -6,20 +6,21 @@
 
 #include "ef_types.h"
 
-/* 0x1a4a0c: a 20-entry, seven-byte event ring. The final byte is cleared
- * on every append, not retained from the previous entry. */
+/* 0x1a4a0c: a 20-entry, seven-byte ring of campaign-map event markers.
+ * Appending starts the marker's animation at frame 0; 0x42004 advances
+ * it and clears ENABLED after frame 7. */
 typedef struct EF_PACKED ef_tactical_ring_entry {
     uint8_t enabled;
     int16_t x;
     int16_t y;
     uint8_t kind;
-    uint8_t reserved;
+    uint8_t frame;    /* animation frame 0..7, see map_event_markers.c */
 } ef_tactical_ring_entry;
 EF_STATIC_ASSERT(ef_ring_size, sizeof(ef_tactical_ring_entry) == 7);
 EF_STATIC_ASSERT(ef_ring_x_off, offsetof(ef_tactical_ring_entry, x) == 1);
 EF_STATIC_ASSERT(ef_ring_y_off, offsetof(ef_tactical_ring_entry, y) == 3);
 EF_STATIC_ASSERT(ef_ring_kind_off, offsetof(ef_tactical_ring_entry, kind) == 5);
-EF_STATIC_ASSERT(ef_ring_reserved_off, offsetof(ef_tactical_ring_entry, reserved) == 6);
+EF_STATIC_ASSERT(ef_ring_frame_off, offsetof(ef_tactical_ring_entry, frame) == 6);
 
 /* An object has 20 three-byte activity slots at +0x19b. The category
  * selector is the byte immediately after the twentieth slot (+0x1d7).
