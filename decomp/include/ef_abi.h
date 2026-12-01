@@ -3863,8 +3863,15 @@ uint32_t create_mission_f8e44(ef_addr32 template_, uint32_t arg_edx, ef_addr32 o
                               ef_addr32 formation, uint32_t id, ef_addr32 head, ef_addr32 tail,
                               uint32_t arg_s4, ef_addr32 ships, uint32_t weights, uint32_t arg_s7,
                               uint32_t arg_s8, uint32_t arg_s9); /* 0xf8e44, ret 0x28 */
-void guest_fn_b47e4(ef_addr32 mission, uint32_t a, uint32_t b, uint32_t c, uint32_t s0, uint32_t s1,
-                    uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6); /* 0xb47e4, ret 0x1c */
+uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t value,
+		ef_addr32 weights, ef_addr32 anchor, ef_addr32 owner, uint32_t area,
+		uint32_t target, uint32_t kind, uint32_t mask, ef_addr32 head); /* 0xb47e4, ret 0x1c */
+void guest_fn_b5fe8(ef_addr32 mission, ef_addr32 owner, int32_t kind); /* 0xb5fe8 EAX/EDX/BX, preserves ECX */
+void guest_fn_b8510(ef_addr32 mission, uint32_t escort, ef_addr32 owner, uint32_t target,
+		int32_t kind, uint32_t value, ef_addr32 head); /* 0xb8510, ret 0xc */
+void guest_fn_b7d4c(ef_addr32 mission, ef_addr32 owner, uint32_t target, int32_t kind, uint32_t value); /* 0xb7d4c, ret 4 */
+void guest_fn_b80ac(ef_addr32 mission, ef_addr32 owner, uint32_t target, int32_t kind,
+		uint32_t value, ef_addr32 weights, ef_addr32 head); /* 0xb80ac, ret 0xc */
 uint8_t guest_fn_e93dc_r(uint32_t a, uint32_t b); /* 0xe93dc EAX/EDX -> AL */
 uint32_t guest_fn_106be8_w(uint32_t a, uint32_t b, uint32_t c); /* 0x106be8 EAX/EDX/EBX -> EAX */
 uint8_t guest_fn_107004_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x107004 EAX/EDX/EBX/ECX -> AL */
@@ -7949,7 +7956,10 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_1123a4_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_cc6c0_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_cc6c0_z parm caller [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_b47e4 modify [eax ebx ecx edx]
+#pragma aux guest_fn_b5fe8 modify [eax ebx edx]
+#pragma aux guest_fn_b8510 modify [eax ebx ecx edx]
+#pragma aux guest_fn_b7d4c modify [eax ebx ecx edx]
+#pragma aux guest_fn_b80ac modify [eax ebx ecx edx]
 #pragma aux guest_fn_b59a8 modify [eax ebx ecx edx]
 uint16_t guest_fn_bf444(int32_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3); /* 0xbf444, ret 0xc, result AX */
 #pragma aux guest_fn_bf444 modify [eax ebx ecx edx]

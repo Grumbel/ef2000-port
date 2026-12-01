@@ -113,7 +113,7 @@ uint32_t create_mission_f8e44(ef_addr32 template_, uint32_t arg_edx, ef_addr32 o
         index++;
     }
 
-    guest_fn_b47e4(mission, 0, arg_s4, weights, arg_s7, (uint32_t)owner, arg_ecx, arg_edx,
+    setup_mission_type_b47e4(mission, 0, arg_s4, weights, arg_s7, (uint32_t)owner, arg_ecx, arg_edx,
                    (uint32_t)(int32_t)(int16_t)arg_s8, arg_s9, head);
     transfer_entry_weights_be77c(mission, weights);
     guest_fn_bc570_x(mission, head, tail);
@@ -186,7 +186,7 @@ uint16_t create_request_mission_be59c(ef_addr32 template_, uint32_t arg_edx, ef_
         index++;
     }
 
-    guest_fn_b47e4(mission, (uint32_t)escort, arg_s5, weights, arg_s8, (uint32_t)owner, 0, arg_edx,
+    setup_mission_type_b47e4(mission, (uint32_t)escort, arg_s5, weights, arg_s8, (uint32_t)owner, 0, arg_edx,
                    (uint32_t)(int32_t)(int16_t)arg_s9, arg_s10, head);
     collect_group_nodes_be7e4(mission, node_head, (uint32_t)(int32_t)(int16_t)node_value, (uint8_t)node_limit);
     transfer_entry_weights_be77c(mission, weights);
