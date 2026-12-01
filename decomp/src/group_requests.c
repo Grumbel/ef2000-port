@@ -58,8 +58,8 @@ uint16_t create_group_requests_c1210(int16_t value, uint8_t index, ef_addr32 rec
 			if (slot != 0u) {
 				ef_addr32 target;
 
-				owner = guest_fn_bdd64_x(slot, p0, p1, EF_U32(node + NODE_POS_A), EF_U32(node + NODE_POS_B),
-				                         (uint32_t)(int32_t)value, p4, list, p2);
+				owner = find_contact_bdd64(slot, p0, p1, EF_U32(node + NODE_POS_A), EF_U32(node + NODE_POS_B),
+				                         (int16_t)value, p4, list, p2);
 				target = find_node_by_record_a(node, records);
 				if (owner != 0u) {
 					uint16_t i;

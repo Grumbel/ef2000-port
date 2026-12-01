@@ -51,8 +51,8 @@ uint16_t fold_slot_nodes_c03b4(int16_t cur, uint8_t kind, uint8_t j, ef_addr32 l
             slot_kind = slot_kind_for(kind, slot_kind);
             record = create_slot_record_fc0ec(j, slot_kind);
             trying = 1u;
-            found = guest_fn_bdd64_x(record, p0, p1, EF_U32(target + 8u), EF_U32(target + 0xcu),
-                                     (uint32_t)(int32_t)cur, p4, list, head);
+            found = find_contact_bdd64(record, p0, p1, EF_U32(target + 8u), EF_U32(target + 0xcu),
+                                     cur, p4, list, head);
             if (found != 0u) {
                 cur = (int16_t)guest_fn_be59c(record, 0u, node, found, (uint32_t)(int32_t)cur, 0u, 1u, head, p3,
                                               p5, p4, p0, p1, 0u, list);

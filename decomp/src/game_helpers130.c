@@ -3564,7 +3564,7 @@ uint16_t process_group_nodes_c0624(uint16_t value, uint8_t type, uint8_t group, 
                         sel = 0x17;
                     rec = guest_fn_fbad8_x(0u, group, list, node, sel);
                     val = (int32_t)(int16_t)value;
-                    hit = guest_fn_bdd64_x(rec, p0, p1, (uint32_t)a, (uint32_t)b, (uint32_t)val, p4, head, list);
+                    hit = find_contact_bdd64(rec, p0, p1, (int32_t)a, (int32_t)b, (int16_t)val, p4, head, list);
                     if (hit != 0u)
                         value = create_request_mission_be59c(rec, 0u, node, hit, (uint32_t)val, 0u, 1u, list, p3, p5, p4, p0, p1, 0u, head);
                     free_entry_array_b16c0(rec);
@@ -4962,8 +4962,8 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 					break;
 				esi = guest_fn_fbad8_x(cur, kind, a2, 0, 0);
 				i16 = (int32_t)(int16_t)value;
-				ebp = guest_fn_bdd64_x(esi, a0, a1, EF_U32(cur + 0x16u), EF_U32(cur + 0x1au),
-				                       (uint32_t)i16, a4, ctx, a2);
+				ebp = find_contact_bdd64(esi, a0, a1, EF_U32(cur + 0x16u), EF_U32(cur + 0x1au),
+				                       (int16_t)i16, a4, ctx, a2);
 				if (ebp != 0 &&
 				    (uint16_t)find_node_matching_cc51c(EF_U8(ebp + 0xbu), ctx, EF_U8(esi + 1u)) != 0) {
 					int32_t n;
