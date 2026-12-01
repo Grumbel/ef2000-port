@@ -5798,6 +5798,7 @@ uint32_t guest_callptr3_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c);
 
 void draw_tactical_header_3b58(void);
 void draw_aid_filter_banner_3ea8(void); /* 0x3ea8 */
+void run_flight_menu_19a80(void); /* 0x19a80 */
 void guest_fn_a4342_va(ef_addr32 dest, ef_addr32 format, ...); /* 0xa4342 cdecl, variadic */
 
 void update_view_stages_45574(uint32_t a, uint32_t s, uint32_t b);

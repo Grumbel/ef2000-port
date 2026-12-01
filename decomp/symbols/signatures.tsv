@@ -3964,3 +3964,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0010e35f	decimal_threshold_table		EDI:ef_addr32	eax,ebx,ecx,edx,esi,ebp	0	Single caller 0x10e252 uses EDI and never consumes incoming flags or nested CALL scratch.
 0x000ebea3	round_at_decimal_exponent	EAX:int32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:int32_t,[ESP+16]:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	16	Scale result in ST0 rounded to binary64; callers 0x12066e and 0x1206b0 test EAX.
 0x00003ea8	draw_aid_filter_banner_3ea8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00003ea8 (360 bytes); pushes EBX/ECX/EDX/ESI, clobbers EAX; reads no registers; caller 3b58@3b5d calls it without arguments; docs/compiler-abi.md
+0x00019a80	run_flight_menu_19a80			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019a80 (312 bytes); pushes EDX, clobbers EAX; reads no registers; callers 11820@11cee, 8d829 and the menu table at 1a911; docs/compiler-abi.md
