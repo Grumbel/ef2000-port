@@ -19617,7 +19617,7 @@ ef_addr32 terrain_slope_at_7bb00(ef_addr32 pos)
 	select_plane_source(0);
 	m = map_value_7ae0c(x, z);
 	if ((uint16_t)m != 0xffffu) {
-		rec = guest_fn_cfc68_x((int32_t)(int16_t)m, (x >> 11) * 2 + 1 << 10, (0x18f - row) * 2 + 1 << 10, x, z);
+		rec = collision_surface_cfc68((int16_t)m, (x >> 11) * 2 + 1 << 10, (0x18f - row) * 2 + 1 << 10, x, z);
 	}
 	if (rec != 0u) {
 		double v = (double)(int16_t)EF_U16(rec + 2u) * 3.0517578125e-05;
