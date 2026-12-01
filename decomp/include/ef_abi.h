@@ -2709,7 +2709,7 @@ void set_pending_name_ac7a8(ef_addr32 name);
 uint32_t ratio_lookup_b3ae0(uint32_t a, uint32_t b);
 void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b);
 void load_sincos_dc7bc(uint32_t angle);
-void guest_fn_8f22c(int32_t unit, uint32_t index); /* 0x8f22c EAX/EDX */
+void update_station_part_8f22c(int16_t unit, uint8_t slot); /* 0x8f22c AX/DL */
 void guest_fn_57820(ef_addr32 message); /* 0x57820 EAX */
 
 /* game_helpers28.c */
@@ -2733,7 +2733,7 @@ void set_pending_name_ac7a8(ef_addr32 name);
 uint32_t ratio_lookup_b3ae0(uint32_t a, uint32_t b);
 void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b);
 void load_sincos_dc7bc(uint32_t angle);
-void guest_fn_8f22c(int32_t unit, uint32_t index); /* 0x8f22c EAX/EDX */
+void update_station_part_8f22c(int16_t unit, uint8_t slot); /* 0x8f22c AX/DL */
 void guest_fn_57820(ef_addr32 message); /* 0x57820 EAX */
 
 /* game_helpers29.c */

@@ -47,7 +47,7 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
             if (EF_U8(0x00125847u) != 0) {
                 type = (int32_t)EF_U32(slot + 0x198u) >> 24;
                 if (type != 9 && type != 0x14) {
-                    guest_fn_8f22c((int32_t)EF_U32(base + 0x14u) >> 16, (uint32_t)i);
+                    update_station_part_8f22c((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                     if (EF_U8(0x00127da9u) != 0)
                         send_object_state_packet((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                 }
@@ -61,7 +61,7 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
                 int32_t type = (int32_t)EF_U32(slot + 0x198u) >> 24;
 
                 if (type != 9 && type != 0x14) {
-                    guest_fn_8f22c((int32_t)EF_U32(base + 0x14u) >> 16, (uint32_t)i);
+                    update_station_part_8f22c((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                     if (EF_U8(0x00127da9u) != 0)
                         send_object_state_packet((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                 }

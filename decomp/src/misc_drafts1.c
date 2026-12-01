@@ -11654,7 +11654,7 @@ void clear_missile_slots_16c7c(uint32_t a)
                     continue;
             }
             if (g_tactical_action_enabled != 0u && t != 9 && t != 0x14) {
-                guest_fn_8f22c((int32_t)EF_U32(obj + 0x14u) >> 16, (uint32_t)(uint8_t)counter);
+                update_station_part_8f22c((int16_t)((int32_t)EF_U32(obj + 0x14u) >> 16), (uint8_t)counter);
                 if (g_world_grid_mode != 0u)
                     guest_fn_56f0c_x((int32_t)EF_U32(obj + 0x14u) >> 16, (uint32_t)(uint8_t)counter);
             }

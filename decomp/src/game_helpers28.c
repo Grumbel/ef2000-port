@@ -43,7 +43,7 @@ void forward_slot_message_56f30(ef_addr32 message)
     slot = EF_U8(message + 3u);
     if (EF_U16(unit + slot * 3u + 0x19cu) == 0)
         return;
-    guest_fn_8f22c((int16_t)EF_U16(message + 1u), slot);
+    update_station_part_8f22c((int16_t)EF_U16(message + 1u), (uint8_t)slot);
 }
 
 /* 0x56ffc, 52 bytes. True when every ready word in table 0x1a5de0 is nonzero. */

@@ -4482,7 +4482,7 @@ void fire_object_slot_2a1fc(int16_t id, uint8_t slot, uint32_t arg)
 	k = EF_S32(ent + 0x198u) >> 24;
 	if (k == 9 || k == 0x14)
 		return;
-	guest_fn_8f22c((int32_t)id, (uint32_t)slot);
+	update_station_part_8f22c((int16_t)id, (uint8_t)slot);
 	if (g_world_grid_mode != 0u)
 		send_object_state_packet(id, slot);
 }
@@ -6857,7 +6857,7 @@ void update_player_weapon_86110(void)
                          EF_U32(0x001a8210u), p);
         kind = KIND_86110(p);
         if (kind != 9 && kind != 0x14) {
-            guest_fn_8f22c((int32_t)g_grid_secondary_selector >> 16, EF_U8(p + 0x1d7u));
+            update_station_part_8f22c((int16_t)((int32_t)g_grid_secondary_selector >> 16), EF_U8(p + 0x1d7u));
             if (g_world_grid_mode != 0u)
                 guest_fn_56f0c_x((int32_t)g_grid_secondary_selector >> 16, EF_U8(p + 0x1d7u));
         }
