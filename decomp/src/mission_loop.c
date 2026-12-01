@@ -55,7 +55,6 @@ void guest_fn_3d4b0_x(void);
 void guest_fn_3f7fc_x(void);
 void guest_fn_3f370_x(void);
 void guest_fn_3efa8_x(void);
-void guest_fn_3d37c_x(void);
 void guest_fn_48e7c_x(void);
 void guest_fn_5795c_x(uint8_t paused);
 void guest_fn_11820_x(void);
@@ -164,7 +163,7 @@ static void draw_debug_page(void)
 	case 6: draw_debug_overlay_58714(); break;
 	case 7: draw_ratio_text_40624(); break;
 	case 8: draw_grid_3d904(); break;
-	case 10: guest_fn_3d37c_x(); break;
+	case 10: draw_input_page_3d37c(); break;
 	case 11: draw_debug_counters_404bc(); break;
 	}
 }

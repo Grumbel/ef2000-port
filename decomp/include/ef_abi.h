@@ -2257,6 +2257,7 @@ void guest_fn_a520c(ef_addr32 button, int32_t value, uint32_t mode, uint32_t fla
 void read_line_3c558(void);
 void store_plane_pixel_3c94c(int16_t row, int16_t column, int16_t value);
 void draw_grid_3d904(void);
+void draw_input_page_3d37c(void); /* 0x3d37c */
 uint8_t all_entries_ready_3da24(void);
 void reset_words_45694(void);
 void reset_tables_45ba0(void);
