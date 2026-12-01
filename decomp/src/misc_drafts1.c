@@ -16887,7 +16887,7 @@ void refresh_slot_list_69d10(void)
 				if (EF_U8(0x001f6ef4u + k * 3u) == 0u)
 					EF_U8(row + k + 0x55u) = 0u;
 				else
-					EF_U8(row + k + 0x55u) = (uint8_t)guest_fn_8ac64_x((int32_t)EF_U32(0x001f6ef1u + k * 3u) >> 24);
+					EF_U8(row + k + 0x55u) = (uint8_t)tfx2_weapon_type_8ac64((int32_t)EF_U32(0x001f6ef1u + k * 3u) >> 24);
 			}
 		}
 		guest_fn_b3168_x(0x00186284u, 0x00137960u, 0x00137970u, 0x00137958u, mode == 1u ? 2u : 1u, w32, w2e, w30, w34);
@@ -16906,7 +16906,7 @@ void refresh_slot_list_69d10(void)
 		if (EF_U8(0x001f6ef4u + k * 3u) == 0u)
 			EF_U8(row + k + 0x55u) = 0u;
 		else
-			EF_U8(row + k + 0x55u) = (uint8_t)guest_fn_8ac64_x((int32_t)EF_U32(0x001f6ef1u + k * 3u) >> 24);
+			EF_U8(row + k + 0x55u) = (uint8_t)tfx2_weapon_type_8ac64((int32_t)EF_U32(0x001f6ef1u + k * 3u) >> 24);
 	}
 	guest_fn_b3168_x(0x00186348u, 0x00137960u, 0x00137970u, 0x00137958u, (uint32_t)((int32_t)EF_U32(0x0041f31eu) >> 16), w32, w2e, w30, w34);
 }
@@ -18925,7 +18925,7 @@ void classify_radio_target_8883c(ef_addr32 rec, ef_addr32 out1, ef_addr32 out2)
 		return;
 	}
 	dl = EF_U8(entry);
-	bl = guest_fn_8ac64_x(EF_U8(rec + 0x18u)) & 0xffu;
+	bl = tfx2_weapon_type_8ac64(EF_U8(rec + 0x18u)) & 0xffu;
 	EF_U8(out2) = (uint8_t)lookup_mapped_code_bbdc4(3u, dl, bl);
 	add_progress_cd2e8(EF_U8(out2));
 	EF_U8(out1) = (uint8_t)classify_object_percentage((uint8_t)(cursor_table_word() & 0xffu));
@@ -19467,7 +19467,7 @@ void fire_object_effects_882b0(ef_addr32 obj, int32_t arg)
 	}
 	e = mark_entry_at_point_82b8((int32_t)EF_U32(obj), (int32_t)EF_U32(obj + 8u));
 	if (e != 0u) {
-		uint32_t b = guest_fn_8ac64_x((int32_t)kind) & 0xffu;
+		uint32_t b = tfx2_weapon_type_8ac64((int32_t)kind) & 0xffu;
 		store_params_10710((uint16_t)((int32_t)EF_U32(EF_U32(obj + 0x4bu) + 0x14u) >> 16),
 		                   (uint16_t)(int16_t)EF_U16(e),
 		                   (uint16_t)((int32_t)EF_U32(e + 2u) >> 16),

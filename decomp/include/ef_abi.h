@@ -6947,7 +6947,7 @@ void scene_view_dispatch_95e58(void); /* 0x95e58 */
 uint32_t mpMission3Click(ef_addr32 widget); /* 0x4f494 */
 uint32_t mpMission4Click(ef_addr32 widget); /* 0x4f548 */
 uint32_t mpClickATC(ef_addr32 widget); /* 0x4f608 */
-uint8_t guest_fn_8ac64_x(int32_t a); /* 0x8ac64 EAX -> AL */
+uint8_t tfx2_weapon_type_8ac64(int32_t type); /* 0x8ac64 EAX -> AL */
 void guest_fn_b3168_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4); /* 0xb3168 EAX/EDX/EBX/ECX + 5 stack, callee cleanup */
 
 void assign_slot_68a60(int32_t slot, int32_t value);
