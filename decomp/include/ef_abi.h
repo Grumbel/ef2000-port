@@ -1975,6 +1975,7 @@ void fill_level_table_ba40c(ef_addr32 table, uint8_t mode);
 void unlink_node_bc594(ef_addr32 node, ef_addr32 head_a, ef_addr32 head_b);
 uint32_t is_kind_bcbc0(uint32_t kind);
 uint32_t find_kind10_bd344(ef_addr32 ref, ef_addr32 list);
+uint32_t contact_in_range_bd39c(ef_addr32 check, ef_addr32 contact, int32_t x, int32_t y, ef_addr32 list); /* 0xbd39c */
 uint32_t is_active_bec84(ef_addr32 object);
 
 /* engine_helpers3.c */
