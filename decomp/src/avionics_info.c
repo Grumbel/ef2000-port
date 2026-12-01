@@ -66,7 +66,7 @@ static int32_t displayed_altitude(void)
  * value for that waypoint's kind (reporting an invalid previous number).
  * Track cockpit-mode changes, then set the displayed altitude, the
  * percentage readout (0..100, nonzero values rounded up), the heading,
- * the range (0x67d4) and the remaining readouts (0x6924). */
+ * the range (0x67d4) and the target readouts (0x6924). */
 void get_standard_info_6460(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
@@ -104,5 +104,5 @@ void get_standard_info_6460(void)
 
     g_info_heading = (int16_t)heading_to_current_object_66fc();
     measure_view_range_67d4();
-    guest_fn_6924();
+    update_target_info_6924();
 }

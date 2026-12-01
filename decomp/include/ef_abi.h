@@ -4278,7 +4278,8 @@ uint8_t formation_offset_6e1c4(ef_addr32 station); /* 0x6e1c4 EAX -> AL */
 void check_link_contact_772d0(int16_t object, int16_t unit); /* 0x772d0 AX/DX */
 void place_link_point_70438(void); /* 0x70438 */
 void update_g_vision_75ca0(void); /* 0x75ca0 */
-void guest_fn_6924(void); /* 0x6924 */
+void update_target_info_6924(void); /* 0x6924, clobbers EAX */
+#pragma aux update_target_info_6924 modify [eax]
 void get_standard_info_6460(void); /* 0x6460 */
 void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s); /* 0x106b0 EAX/EDX/EBX/ECX + stack */
 void guest_fn_10750_x(int32_t a, int32_t b, int32_t c); /* 0x10750 EAX/EDX/EBX */
