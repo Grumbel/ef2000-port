@@ -1245,7 +1245,8 @@ ef_addr32 guest_fn_e2fd5(void); /* 0xe2fd5 -> EAX */
 void guest_fn_e52a4(uint32_t value, uint32_t mode); /* 0xe52a4 EAX/EDX */
 void guest_fn_e5960(ef_addr32 record); /* 0xe5960 EAX */
 void guest_fn_e67a0(ef_addr32 object, int32_t x, int32_t y, int32_t z); /* 0xe67a0 EAX/EDX/EBX/ECX */
-void guest_fn_e81b0(uint32_t a, uint32_t b); /* 0xe81b0 EAX/EDX */
+void draw_shape_line_e81b0(ef_addr32 from, ef_addr32 to); /* 0xe81b0 EAX/EDX, clobbers EDX */
+#pragma aux draw_shape_line_e81b0 modify [eax edx]
 ef_addr32 guest_fn_fc795(uint32_t size); /* 0xfc795 EAX -> EAX */
 
 /* misc_helpers2.c */

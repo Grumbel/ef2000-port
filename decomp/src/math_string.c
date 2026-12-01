@@ -221,9 +221,9 @@ void install_handler_e7fa4(uint32_t value)
 /* 0xe8348, 32 bytes. 0xe81b0 on (A,B), (B,C), (C,A) for EAX, EDX, EBX. */
 void rotate_calls_e8348(uint32_t a, uint32_t b, uint32_t c)
 {
-    guest_fn_e81b0(a, b);
-    guest_fn_e81b0(b, c);
-    guest_fn_e81b0(c, a);
+    draw_shape_line_e81b0(a, b);
+    draw_shape_line_e81b0(b, c);
+    draw_shape_line_e81b0(c, a);
 }
 
 /* 0xe85e4, 12 bytes. Byte 0x46437e = AL, byte 0x46437d = DL. */

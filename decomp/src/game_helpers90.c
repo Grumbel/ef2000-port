@@ -5,7 +5,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Wireframe box drawing through the 3D line routine e81b0. */
+/* Wireframe box drawing through the shape line routine 0xe81b0. */
 
 /* 0xe83d8, 169 bytes. Draw the four edges of the rectangle spanned by two 3-word points in the plane of the first point's y. */
 void draw_rect_outline_e83d8(ef_addr32 p, ef_addr32 q)
@@ -21,18 +21,18 @@ void draw_rect_outline_e83d8(ef_addr32 p, ef_addr32 q)
     a[2] = EF_S16(p + 4u);
     b[0] = EF_S16(q);
     b[2] = EF_S16(p + 4u);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
     a[2] = EF_S16(q + 4u);
     b[2] = EF_S16(q + 4u);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
     a[0] = EF_S16(p);
     a[2] = EF_S16(p + 4u);
     b[0] = EF_S16(p);
     b[2] = EF_S16(q + 4u);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
     a[0] = EF_S16(q);
     b[0] = EF_S16(q);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
 }
 
 /* 0xe853c, 167 bytes. Draw a wireframe box: both rectangle outlines plus the four vertical edges. */
@@ -51,16 +51,16 @@ void draw_box_outline_e853c(ef_addr32 p, ef_addr32 q)
     b[2] = EF_S16(p + 4u);
     a[0] = EF_S16(p);
     b[0] = EF_S16(p);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
     a[0] = EF_S16(q);
     b[0] = EF_S16(q);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
     a[2] = EF_S16(q + 4u);
     b[2] = EF_S16(q + 4u);
     a[0] = EF_S16(p);
     b[0] = EF_S16(p);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
     a[0] = EF_S16(q);
     b[0] = EF_S16(q);
-    guest_fn_e81b0(pa, pb);
+    draw_shape_line_e81b0(pa, pb);
 }
