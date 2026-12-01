@@ -1124,6 +1124,7 @@ ef_addr32 find_node_by_record_a(ef_addr32 record, ef_addr32 head);
 ef_addr32 find_node_by_record_b(ef_addr32 head, ef_addr32 record);
 ef_addr32 find_node_by_word_c1b8c(uint16_t key, ef_addr32 head);
 ef_addr32 find_node_by_word_cb5f8(uint16_t key, ef_addr32 head);
+void mark_side_nodes_cb800(ef_addr32 nodes, ef_addr32 targets, ef_addr32 entries, ef_addr32 records, int32_t count); /* 0xcb800 */
 ef_addr32 list_nth_word(uint16_t index, ef_addr32 head);
 void call_e9a24_c3834(void);
 void call_e9a24_c3850(void);
