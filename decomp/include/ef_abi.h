@@ -3168,10 +3168,7 @@ uint32_t read_point_list_fb10(ef_addr32 list);
 uint32_t read_polyline_list_fbcc(ef_addr32 record);
 uint32_t read_group_header_fc54(ef_addr32 group);
 ef_addr32 find_unique_node_ffb4(ef_addr32 name, ef_addr32 head);
-#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux guest_fn_9be38 parm caller [] value [eax] modify [eax ebx ecx edx esi edi ebp]
-#endif
-uint32_t guest_fn_9be38(uint32_t size); /* 0x9be38 stack argument, EAX result */
+uint32_t EF_CDECL allocate_conventional_block_9be38(uint32_t size);
 uint32_t EF_CDECL guest_fn_9c220(uint32_t a, uint32_t b, uint32_t c); /* 0x9c220 cdecl */
 uint32_t EF_CDECL guest_fn_9c23d(uint32_t a, uint32_t b, uint32_t c); /* 0x9c23d cdecl */
 uint32_t guest_fn_324(uint32_t a); /* 0x324 EAX */
@@ -4261,7 +4258,7 @@ uint8_t map_code_flag_bbbe4(uint8_t code);
 uint8_t map_code_class_bbd8c(uint8_t code);
 uint8_t scene_record_unset_940e0(void);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux real_mode_to_linear_9c1bb parm caller [] value [eax]
+#pragma aux real_mode_to_linear_9c1bb parm caller [] value [eax] modify [eax ecx edx]
 #endif
 uint32_t real_mode_to_linear_9c1bb(uint32_t seg_off);
 void apply_stream_value_5ca60(void);
@@ -4317,7 +4314,7 @@ void guest_fn_dedde_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xdedd
 ef_addr32 format_number_commas_8b328(ef_addr32 dest, int32_t width, int32_t value);
 uint8_t scan_directory_entry_8b684(int16_t mode, ef_addr32 name, ef_addr32 suffix, ef_addr32 buf);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux add_far_offset_9bfe3 parm caller [] value [eax]
+#pragma aux add_far_offset_9bfe3 parm caller [] value [eax] modify [eax ecx edx]
 #endif
 uint32_t add_far_offset_9bfe3(uint32_t far_ptr, int32_t delta);
 int32_t select_lowest_rated_entry_9fdd4(void);
@@ -5984,7 +5981,7 @@ uint32_t delete_file_fe541(uint32_t name);
 uint32_t dos_read_10f0e8(uint32_t handle, uint32_t buffer, uint32_t count);
 uint32_t set_and_check_video_mode_fe710(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t mode);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux dos_alloc_eb288 parm caller [] value [eax]
+#pragma aux dos_alloc_eb288 parm caller [] value [eax] modify [eax ecx edx]
 #endif
 uint32_t dos_alloc_eb288(uint32_t paragraphs);
 void copy_dta_out_ded1a(uint32_t u0, uint32_t dst);

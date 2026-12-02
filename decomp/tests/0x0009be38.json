@@ -1,0 +1,335 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0009be38",
+  "function_size": 427,
+  "notes": "The DOS allocation stub records the requested paragraph count and returns a case-specific segment. The original far-pointer helpers run against a flat guest-memory fixture.",
+  "cases": [
+    {
+      "name": "zero_size",
+      "stack_args": [
+        0
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000000055000000"
+        }
+      ]
+    },
+    {
+      "name": "exact_head",
+      "stack_args": [
+        80
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000001350000000"
+        },
+        {
+          "address": "0x1f3000",
+          "hex": "000000005a000000"
+        }
+      ]
+    },
+    {
+      "name": "exact_after_small_block",
+      "stack_args": [
+        80
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000001338000000"
+        },
+        {
+          "address": "0x1f3000",
+          "hex": "0000001650000000"
+        },
+        {
+          "address": "0x1f6000",
+          "hex": "0000000028000000"
+        }
+      ]
+    },
+    {
+      "name": "split_larger_block",
+      "stack_args": [
+        80
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000001355000000"
+        },
+        {
+          "address": "0x1f3000",
+          "hex": "00000000c8000000"
+        }
+      ]
+    },
+    {
+      "name": "split_without_payload_remainder",
+      "stack_args": [
+        80
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000000058000000"
+        }
+      ]
+    },
+    {
+      "name": "split_normalizes_far_offset",
+      "stack_args": [
+        20
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000000038000100"
+        }
+      ]
+    },
+    {
+      "name": "out_of_dos_memory",
+      "stack_args": [
+        4090
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000001308000000"
+        },
+        {
+          "address": "0x1f3000",
+          "hex": "0000000028000000"
+        }
+      ]
+    },
+    {
+      "name": "grow_empty_list",
+      "stack_args": [
+        4088
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00500000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        }
+      ]
+    },
+    {
+      "name": "grow_past_existing_nodes",
+      "stack_args": [
+        4097
+      ],
+      "registers": {
+        "ebx": 100,
+        "esi": 101,
+        "edi": 102,
+        "ebp": 103
+      },
+      "memory": [
+        {
+          "address": "0x120cc6",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x132a70",
+          "hex": "00000010"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "00500000"
+        },
+        {
+          "address": "0xeb288",
+          "hex": "8b442404a304101e00a100101e00c3"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0000001331000000"
+        },
+        {
+          "address": "0x1f3000",
+          "hex": "00000000d2000000"
+        }
+      ]
+    }
+  ]
+}
