@@ -2674,7 +2674,9 @@ void match_default_key_aae6c(void);
 uint32_t assign_page_words_68e84(uint32_t object);
 void record_word_7a5f0(uint32_t index);
 void match_default_key_aae6c(void);
-uint8_t guest_fn_68ccc(int16_t object, uint16_t index); /* 0x68ccc AX/DX -> AL */
+uint8_t test_indexed_object_bit(int16_t index, uint16_t bit); /* 0x68ccc AX/DX -> AL, object_flags.c */
+void initialize_packed_vector_record(ef_addr32 dst, ef_addr32 src); /* 0x11c0b4, packed_vector.c */
+#pragma aux initialize_packed_vector_record parm [eax] [edx] modify exact []
 
 /* runtime_helpers18.c */
 uint32_t find_node_position_aafe8(ef_addr32 out_index, ef_addr32 out_group, ef_addr32 target);

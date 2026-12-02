@@ -16676,7 +16676,7 @@ void latch_box_69540(ef_addr32 first, ef_addr32 second)
 	idx = (int16_t)cursor_word_at_2();
 	EF_U32(0x001282e0u) = (uint32_t)idx;
 	if (idx != -1
-	    && (guest_fn_68ccc((int16_t)((int32_t)EF_U32(0x001f6f48u) >> 16), (uint16_t)((int32_t)EF_U32(0x001282deu) >> 16)) & 0xffu) != 0u
+	    && (test_indexed_object_bit((int16_t)((int32_t)EF_U32(0x001f6f48u) >> 16), (uint16_t)((int32_t)EF_U32(0x001282deu) >> 16)) & 0xffu) != 0u
 	    && EF_U16(0x001f6ef5u + (uint32_t)(idx * 3)) == 0u)
 		set_page_word_e7c50((int32_t)g_object_pair_root_packed >> 16, (int32_t)EF_U32(0x001f6f40u) >> 16, (uint32_t)((int32_t)EF_U32(0x001282deu) >> 16));
 	EF_U32(0x001282e0u) = 0xffffffffu;
@@ -16799,9 +16799,9 @@ void apply_selection_69374(ef_addr32 first, ef_addr32 second)
 		return;
 	slot = (int32_t)EF_U32(0x001f6f48u) >> 16;
 	tgt = (int32_t)EF_U32(0x001282deu) >> 16;
-	if ((guest_fn_68ccc((int16_t)slot, (uint16_t)tgt) & 0xffu) != 0u) {
+	if ((test_indexed_object_bit((int16_t)slot, (uint16_t)tgt) & 0xffu) != 0u) {
 		if (EF_U16(0x001282d8u) != 0u) {
-			if (slot == 0x1d && (guest_fn_68ccc(0x1e, (uint16_t)tgt) & 0xffu) != 0u) {
+			if (slot == 0x1d && (test_indexed_object_bit(0x1e, (uint16_t)tgt) & 0xffu) != 0u) {
 				EF_U16(0x001f6f4au) = 0x1eu;
 				assign_slot_68a60(tgt, (int32_t)EF_U32(0x0012cd86u) >> 16);
 				EF_U16(0x001f6f4au) = 0x1du;

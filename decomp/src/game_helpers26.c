@@ -21,7 +21,7 @@ uint32_t assign_page_words_68e84(uint32_t object)
 
         if ((int16_t)word != -1 && word != EF_U16(0x001f6f42u))
             continue;
-        if ((guest_fn_68ccc((int16_t)object, (uint16_t)i) & 0xffu) != 0) {
+        if ((test_indexed_object_bit((int16_t)object, (uint16_t)i) & 0xffu) != 0) {
             count++;
             set_page_word_e7c50(page, (uint16_t)(EF_U32(0x001f6f36u) >> 16), i);
         } else {
