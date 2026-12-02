@@ -4277,7 +4277,18 @@ void guest_fn_dc2c0_x(uint32_t a, uint32_t i); /* 0xdc2c0 EDX */
 void guest_fn_dc280_x(uint32_t a, uint32_t i); /* 0xdc280 EDX */
 uint32_t guest_fn_bc450_x(uint32_t a, uint32_t b); /* 0xbc450 EAX/EDX */
 void guest_fn_a60a8_x(uint32_t a); /* 0xa60a8 EAX */
-void guest_fn_120746_x(void); /* 0x120746 */
+void initialize_x87_runtime_120746(void); /* 0x120746 */
+void install_dos_x87_vector_mode0(void); /* 0x120c06 */
+void install_dos_x87_vector_mode1(void); /* 0x120bc0 */
+void install_extender_x87_vector(void); /* 0x120ad0 */
+void install_dpmi_x87_vector(void); /* 0x120c5e */
+#ifdef __WATCOMC__
+#pragma aux initialize_x87_runtime_120746 modify exact []
+#pragma aux install_dos_x87_vector_mode0 modify exact [eax ebx ecx edx]
+#pragma aux install_dos_x87_vector_mode1 modify exact [eax ebx ecx edx]
+#pragma aux install_extender_x87_vector modify exact [eax ebx ecx edx]
+#pragma aux install_dpmi_x87_vector modify exact [eax ebx ecx edx]
+#endif
 void guest_fn_120800_x(void); /* 0x120800 */
 void x87_unmask_exceptions(void); /* 0x120800 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)

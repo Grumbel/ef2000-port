@@ -1004,3 +1004,6 @@ addr	size	type	name	evidence	notes
 0x0017e2b4	4	uint32_t	g_serial_buffer_lock	117f68 and 118290 original ASM	Locked range associated with the allocated buffer
 0x0017e2b8	4	uint32_t	g_serial_context_lock	117f68 and 118290 original ASM	Locked range containing the UART slot table
 0x0017e290	8	uint16_t[4]	g_serial_port_bases	117f68 original ASM	UART I/O base addresses indexed by COM port
+0x00132a5e	1	uint8_t	g_dos_extender_mode	0x120762 dispatches by mode	DOS interrupt and memory service backend
+0x0013719c	1	uint8_t	g_x87_hardware_type	0xf108b and 0xf10bc detect and cache the type	zero disables x87 exception vector installation
+0x0017ee34	2	uint16_t	g_saved_x87_vector_selector	0x120b2c and 0x120bd0 save the old selector	nonzero indicates an installed x87 vector
