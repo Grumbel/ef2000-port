@@ -20,6 +20,8 @@ typedef struct EF_PACKED ef_widget_link {
     ef_addr32 parent;
     uint8_t unknown_55[0x12];
     uint16_t content_height;
+    uint8_t unknown_69[0x6d];
+    uint16_t summary_state;
 } ef_widget_link;
 EF_STATIC_ASSERT(ef_widget_id_off, offsetof(ef_widget_link, id) == 0x10);
 EF_STATIC_ASSERT(ef_widget_next_off, offsetof(ef_widget_link, next) == 0x21);
@@ -29,5 +31,7 @@ EF_STATIC_ASSERT(ef_widget_number_label_off, offsetof(ef_widget_link, number_lab
 EF_STATIC_ASSERT(ef_widget_parent_off, offsetof(ef_widget_link, parent) == 0x51);
 
 EF_STATIC_ASSERT(ef_widget_content_height_off, offsetof(ef_widget_link, content_height) == 0x67);
+
+EF_STATIC_ASSERT(ef_widget_summary_state_off, offsetof(ef_widget_link, summary_state) == 0xd6);
 
 #endif

@@ -7,6 +7,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "ef_structs/widget_links.h"
 
 /* 0x4c50, 162 bytes. Accept the high-score name: copy the text of
  * "nametext" in the "entername" dialog into the name of the new entry
@@ -172,7 +173,61 @@ void select_arcade_level_494c(void)
         }
     } else {
         ++g_arcade_mission;
-        guest_fn_4aa0();
+        show_next_arcade_mission();
     }
     release_pointer_b1a10(0x001379bcu);
+}
+
+/* 0x4aa0, 299 bytes. Refresh the summary and select the arcade score file. */
+void show_next_arcade_mission(void)
+{
+    char title[40];
+    ef_addr32 title_addr = (ef_addr32)(uintptr_t)title;
+    ef_addr32 summary, mission_text, difficulty_text, score_file = 0;
+    unsigned i;
+
+    load_ui_mission_list_7bee8((ef_addr32)(uintptr_t)&g_difficulty_row_pool);
+    summary = apply_a4cb4_a4d90(0x0017f7a4u);  /* "summary" */
+    ((ef_widget_link *)ef_guest_memory_ptr(summary))->summary_state = 0;
+    set_session_text_7c4fc(g_difficulty_row_pool + 0x28u +
+                        (uint32_t)(((int32_t)g_arcade_mission - 1) * 76),
+                        summary);
+    redraw_item_a5ef8(((ef_widget_link *)ef_guest_memory_ptr(summary))->id);
+    apply_a4cb4_a4d90(0x0017f734u);  /* "Arcadewin" */
+    mission_text = find_widget_checked_a78bc(apply_a4cb4_a4d90(0x0017f728u),
+                                            0x0017f7acu);  /* "missiontext" */
+    guest_sprintf_a4342(title_addr, 0x0012f670u, (int32_t)g_arcade_mission);
+
+    switch (g_difficulty_word) {
+    case 1:
+        difficulty_text = 0x0012f631u;  /* "Rookie" */
+        score_file = 0x0017f7b8u;
+        break;
+    case 2:
+        difficulty_text = 0x0012f638u;  /* "Profi" */
+        score_file = 0x0017f7c4u;
+        break;
+    case 3:
+        difficulty_text = 0x0012f63eu;  /* "Topgun" */
+        score_file = 0x0017f7d0u;
+        break;
+    default:
+        difficulty_text = 0x0012f645u;  /* Unknown difficulty */
+        break;
+    }
+    strcat_9ca57(title_addr, difficulty_text);
+    if (score_file != 0) {
+        for (i = 0; i < 11u; ++i)
+            g_score_file_name[i] = EF_U8(score_file + i);
+    }
+    show_widget_a7588(mission_text, title_addr);
+}
+
+/* 0x4a90, 16 bytes. Close the endgame dialog, then continue at 0x4aa0. */
+void arcEndgameAccept(ef_addr32 widget)
+{
+    const ef_widget_link *button = ef_guest_memory_ptr(widget);
+    const ef_widget_link *dialog = ef_guest_memory_ptr(button->parent);
+    close_widget_a4b80(dialog->id);
+    show_next_arcade_mission();
 }

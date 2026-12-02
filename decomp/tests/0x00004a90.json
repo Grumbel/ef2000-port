@@ -1,0 +1,116 @@
+{
+  "address": "0x4a90",
+  "function_size": 16,
+  "cases": [
+    {
+      "name": "difficulty_1_stage_1",
+      "registers": {
+        "eax": "0x1e0300"
+      },
+      "memory": [
+        {"address": "0x7bee8", "hex": "a300101e00c3"},
+        {"address": "0xa4d90", "hex": "518b0d04101e0089048d08101e0041890d04101e0059b800051e00c3"},
+        {"address": "0x7c4fc", "hex": "a314101e00891518101e00c3"},
+        {"address": "0xa5ef8", "hex": "a31c101e00c3"},
+        {"address": "0xa78bc", "hex": "a320101e00891524101e00b800061e00c3"},
+        {"address": "0xa4342", "hex": "8b442408a328101e008b44240ca32c101e008b442404c70041202d20c6400400c3"},
+        {"address": "0xa7588", "hex": "a330101e006089d6bf40101e00acaa84c075fa61c3"},
+        {"address": "0xa4b80", "hex": "a334101e00c3"},
+        {"address": "0x121e40", "hex": "00081e0001000100"},
+        {"address": "0x1e0351", "hex": "00041e00"},
+        {"address": "0x1e0410", "hex": "81"},
+        {"address": "0x1e0510", "hex": "80"},
+        {"address": "0x1e05d6", "hex": "ffff"},
+        {"address": "0x1f8fc8", "hex": "ffffffffffffffffffffffffff"}
+      ]
+    },
+    {
+      "name": "difficulty_2_stage_6",
+      "registers": {
+        "eax": "0x1e0300"
+      },
+      "memory": [
+        {"address": "0x7bee8", "hex": "a300101e00c3"},
+        {"address": "0xa4d90", "hex": "518b0d04101e0089048d08101e0041890d04101e0059b800051e00c3"},
+        {"address": "0x7c4fc", "hex": "a314101e00891518101e00c3"},
+        {"address": "0xa5ef8", "hex": "a31c101e00c3"},
+        {"address": "0xa78bc", "hex": "a320101e00891524101e00b800061e00c3"},
+        {"address": "0xa4342", "hex": "8b442408a328101e008b44240ca32c101e008b442404c70041202d20c6400400c3"},
+        {"address": "0xa7588", "hex": "a330101e006089d6bf40101e00acaa84c075fa61c3"},
+        {"address": "0xa4b80", "hex": "a334101e00c3"},
+        {"address": "0x121e40", "hex": "00081e0002000600"},
+        {"address": "0x1e0351", "hex": "00041e00"},
+        {"address": "0x1e0410", "hex": "81"},
+        {"address": "0x1e0510", "hex": "80"},
+        {"address": "0x1e05d6", "hex": "ffff"},
+        {"address": "0x1f8fc8", "hex": "ffffffffffffffffffffffffff"}
+      ]
+    },
+    {
+      "name": "difficulty_3_stage_12",
+      "registers": {
+        "eax": "0x1e0300"
+      },
+      "memory": [
+        {"address": "0x7bee8", "hex": "a300101e00c3"},
+        {"address": "0xa4d90", "hex": "518b0d04101e0089048d08101e0041890d04101e0059b800051e00c3"},
+        {"address": "0x7c4fc", "hex": "a314101e00891518101e00c3"},
+        {"address": "0xa5ef8", "hex": "a31c101e00c3"},
+        {"address": "0xa78bc", "hex": "a320101e00891524101e00b800061e00c3"},
+        {"address": "0xa4342", "hex": "8b442408a328101e008b44240ca32c101e008b442404c70041202d20c6400400c3"},
+        {"address": "0xa7588", "hex": "a330101e006089d6bf40101e00acaa84c075fa61c3"},
+        {"address": "0xa4b80", "hex": "a334101e00c3"},
+        {"address": "0x121e40", "hex": "00081e0003000c00"},
+        {"address": "0x1e0351", "hex": "00041e00"},
+        {"address": "0x1e0410", "hex": "81"},
+        {"address": "0x1e0510", "hex": "80"},
+        {"address": "0x1e05d6", "hex": "ffff"},
+        {"address": "0x1f8fc8", "hex": "ffffffffffffffffffffffffff"}
+      ]
+    },
+    {
+      "name": "difficulty_0_stage_1",
+      "registers": {
+        "eax": "0x1e0300"
+      },
+      "memory": [
+        {"address": "0x7bee8", "hex": "a300101e00c3"},
+        {"address": "0xa4d90", "hex": "518b0d04101e0089048d08101e0041890d04101e0059b800051e00c3"},
+        {"address": "0x7c4fc", "hex": "a314101e00891518101e00c3"},
+        {"address": "0xa5ef8", "hex": "a31c101e00c3"},
+        {"address": "0xa78bc", "hex": "a320101e00891524101e00b800061e00c3"},
+        {"address": "0xa4342", "hex": "8b442408a328101e008b44240ca32c101e008b442404c70041202d20c6400400c3"},
+        {"address": "0xa7588", "hex": "a330101e006089d6bf40101e00acaa84c075fa61c3"},
+        {"address": "0xa4b80", "hex": "a334101e00c3"},
+        {"address": "0x121e40", "hex": "00081e0000000100"},
+        {"address": "0x1e0351", "hex": "00041e00"},
+        {"address": "0x1e0410", "hex": "81"},
+        {"address": "0x1e0510", "hex": "80"},
+        {"address": "0x1e05d6", "hex": "ffff"},
+        {"address": "0x1f8fc8", "hex": "ffffffffffffffffffffffffff"}
+      ]
+    },
+    {
+      "name": "difficulty_65535_stage_-1",
+      "registers": {
+        "eax": "0x1e0300"
+      },
+      "memory": [
+        {"address": "0x7bee8", "hex": "a300101e00c3"},
+        {"address": "0xa4d90", "hex": "518b0d04101e0089048d08101e0041890d04101e0059b800051e00c3"},
+        {"address": "0x7c4fc", "hex": "a314101e00891518101e00c3"},
+        {"address": "0xa5ef8", "hex": "a31c101e00c3"},
+        {"address": "0xa78bc", "hex": "a320101e00891524101e00b800061e00c3"},
+        {"address": "0xa4342", "hex": "8b442408a328101e008b44240ca32c101e008b442404c70041202d20c6400400c3"},
+        {"address": "0xa7588", "hex": "a330101e006089d6bf40101e00acaa84c075fa61c3"},
+        {"address": "0xa4b80", "hex": "a334101e00c3"},
+        {"address": "0x121e40", "hex": "00081e00ffffffff"},
+        {"address": "0x1e0351", "hex": "00041e00"},
+        {"address": "0x1e0410", "hex": "81"},
+        {"address": "0x1e0510", "hex": "80"},
+        {"address": "0x1e05d6", "hex": "ffff"},
+        {"address": "0x1f8fc8", "hex": "ffffffffffffffffffffffffff"}
+      ]
+    }
+  ]
+}
