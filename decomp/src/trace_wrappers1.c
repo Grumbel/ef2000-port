@@ -292,7 +292,7 @@ uint32_t trace_call_103b08(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
     (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x001946b0u, a0);
-    result = guest_fn_1146ec_t(a0);
+    result = lock_midi_channel_1146ec(a0);
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193914u, result);
     return result;

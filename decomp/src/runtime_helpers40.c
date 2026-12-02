@@ -157,21 +157,58 @@ void EF_CDECL restore_midi_channel_1128e4(ef_addr32 sequence, uint32_t channel)
     }
 }
 
-/* 0x114878. Release a locked MIDI channel, stop its active notes,
- * then restore the controller values of the sequence that owned it. */
-void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel)
+/* 0x1121e0. Cache the latest program, pitch bend, and recognized
+ * controller values for each of the 16 MIDI channels. */
+void EF_CDECL cache_midi_channel_event_1121e0(ef_addr32 cache, uint32_t status,
+                                              uint32_t data1, uint32_t data2)
 {
-    uint32_t index = channel - 1u;
-    ef_addr32 channel_fields = driver + index * 4u;
+    ef_addr32 channel = cache + (status & 0x0fu) * 4u;
+    unsigned offset;
+
+    switch (status & 0xf0u) {
+    case 0xc0:
+        EF_U32(channel) = (uint8_t)data1;
+        return;
+
+    case 0xe0:
+        EF_U32(channel + 0x40u) = (uint8_t)data1;
+        EF_U32(channel + 0x80u) = (uint8_t)data2;
+        return;
+
+    case 0xb0:
+        break;
+
+    default:
+        return;
+    }
+
+    switch (data1) {
+    case 0x6e: offset = 0x0c0; break;
+    case 0x6f: offset = 0x100; break;
+    case 0x6b: offset = 0x140; break;
+    case 0x70: offset = 0x180; break;
+    case 0x72: offset = 0x1c0; break;
+    case 0x73: offset = 0x200; break;
+    case 0x77: offset = 0x240; break;
+    case 0x01: offset = 0x280; break;
+    case 0x07: offset = 0x2c0; break;
+    case 0x0a: offset = 0x300; break;
+    case 0x0b: offset = 0x340; break;
+    case 0x40: offset = 0x380; break;
+    case 0x5b: offset = 0x3c0; break;
+    case 0x5d: offset = 0x400; break;
+    case 0x06: offset = 0x440; break;
+    default: return;
+    }
+    EF_U32(channel + offset) = (uint8_t)data2;
+}
+
+/* Release sustain and stop notes mapped to the physical MIDI channel. */
+static void stop_midi_channel_notes(ef_addr32 driver, uint32_t index)
+{
     ef_addr32 sequence;
     uint32_t remaining;
 
-    if (EF_U32(channel_fields + 0x20u) != 1u)
-        return;
-
-    ++EF_U32(driver + 0x14u);
-    EF_U32(channel_fields + 0x20u) = EF_U32(channel_fields + 0x120u);
-    EF_U32(channel_fields + 0xe0u) = EF_U32(channel_fields + 0xa0u);
     append_midi_event_111e40(0, 0, 0, 0, driver, index | 0xb0u, 0x40u, 0);
 
     sequence = EF_U32(driver + 0x18u);
@@ -193,9 +230,80 @@ void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel)
         }
         sequence += 0x718u;
     }
+}
+
+/* 0x114878. Release a locked MIDI channel, stop its active notes,
+ * then restore the controller values of the sequence that owned it. */
+void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel)
+{
+    uint32_t index = channel - 1u;
+    ef_addr32 channel_fields = driver + index * 4u;
+    ef_addr32 sequence;
+
+    if (EF_U32(channel_fields + 0x20u) != 1u)
+        return;
+
+    ++EF_U32(driver + 0x14u);
+    EF_U32(channel_fields + 0x20u) = EF_U32(channel_fields + 0x120u);
+    EF_U32(channel_fields + 0xe0u) = EF_U32(channel_fields + 0xa0u);
+    stop_midi_channel_notes(driver, index);
 
     sequence = EF_U32(channel_fields + 0xa0u);
     if (sequence != 0 && EF_U32(sequence + 4u) != 1u)
         restore_midi_channel_1128e4(sequence, index);
     --EF_U32(driver + 0x14u);
+}
+
+/* Search from channel 9 down to channel 2 so ties keep the highest
+ * channel. Protected channels are considered only as a fallback. */
+static unsigned find_midi_channel_to_lock(ef_addr32 driver, int allow_protected)
+{
+    int32_t fewest_notes = INT32_MAX;
+    unsigned channel;
+    unsigned selected = 0;
+
+    for (channel = 8; channel != 0; --channel) {
+        ef_addr32 fields = driver + channel * 4u;
+        uint32_t lock = EF_U32(fields + 0x20u);
+        int32_t notes;
+
+        if (lock == 1u || (lock == 2u && !allow_protected))
+            continue;
+
+        notes = EF_S32(fields + 0x160u);
+        if (notes < fewest_notes) {
+            selected = channel;
+            fewest_notes = notes;
+        }
+    }
+    return selected;
+}
+
+/* 0x1146ec. Reserve one MIDI channel and return its one-based number,
+ * or zero when no channel is eligible. */
+uint32_t EF_CDECL lock_midi_channel_1146ec(ef_addr32 driver)
+{
+    unsigned selected;
+    ef_addr32 fields;
+
+    ++EF_U32(driver + 0x14u);
+    selected = find_midi_channel_to_lock(driver, 0);
+    if (selected == 0)
+        selected = find_midi_channel_to_lock(driver, 1);
+
+    if (selected != 0) {
+        uint32_t previous_lock;
+
+        stop_midi_channel_notes(driver, selected);
+        fields = driver + selected * 4u;
+        EF_U32(fields + 0x60u) = 0;
+        previous_lock = EF_U32(fields + 0x20u);
+        EF_U32(fields + 0x20u) = 1u;
+        EF_U32(fields + 0x120u) = previous_lock;
+        EF_U32(fields + 0xa0u) = EF_U32(fields + 0xe0u);
+        ++selected;
+    }
+
+    --EF_U32(driver + 0x14u);
+    return selected;
 }

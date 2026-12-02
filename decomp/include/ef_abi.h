@@ -4846,6 +4846,8 @@ ef_addr32 find_chunk_111f84(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 ef_addr32 break_down_time_10ec62(uint32_t days, uint32_t secs, int32_t offset, ef_addr32 tm);
 
 /* runtime_helpers40.c */
+void EF_CDECL cache_midi_channel_event_1121e0(ef_addr32 cache, uint32_t status,
+                                              uint32_t data1, uint32_t data2);
 void EF_CDECL restore_midi_channel_1128e4(ef_addr32 sequence, uint32_t channel);
 void clear_buffer_117aa2(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
 void destroy_sound_object_105da0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
@@ -4953,7 +4955,7 @@ uint32_t guest_fn_113d10_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x113d10 c
 uint32_t guest_fn_1141b0_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x1141b0 cdecl */
 uint32_t guest_fn_113b78_t(uint32_t a0); /* 0x113b78 cdecl */
 uint32_t guest_fn_11451c_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x11451c cdecl */
-uint32_t guest_fn_1146ec_t(uint32_t a0); /* 0x1146ec cdecl */
+uint32_t EF_CDECL lock_midi_channel_1146ec(ef_addr32 driver);
 uint32_t guest_fn_1149e0_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4); /* 0x1149e0 cdecl */
 uint32_t guest_fn_1113fb_t(void); /* 0x1113fb cdecl */
 

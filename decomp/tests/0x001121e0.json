@@ -1,0 +1,309 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x001121e0",
+  "function_size": 449,
+  "notes": "Exercise all cached controllers with separate channel indices and over-wide data bytes.",
+  "cases": [
+    {
+      "name": "program_change",
+      "stack_args": [
+        1990656,
+        6351,
+        5513,
+        0
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "pitch_bend",
+      "stack_args": [
+        1990656,
+        231,
+        9269,
+        5050
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "ignore_note_on",
+      "stack_args": [
+        1990656,
+        147,
+        1,
+        254
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "ignore_unknown_controller",
+      "stack_args": [
+        1990656,
+        179,
+        113,
+        257
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_number_uses_full_dword",
+      "stack_args": [
+        1990656,
+        176,
+        257,
+        271
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_6e",
+      "stack_args": [
+        1990656,
+        176,
+        110,
+        288
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_6f",
+      "stack_args": [
+        1990656,
+        177,
+        111,
+        289
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_6b",
+      "stack_args": [
+        1990656,
+        178,
+        107,
+        290
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_70",
+      "stack_args": [
+        1990656,
+        179,
+        112,
+        291
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_72",
+      "stack_args": [
+        1990656,
+        180,
+        114,
+        292
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_73",
+      "stack_args": [
+        1990656,
+        181,
+        115,
+        293
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_77",
+      "stack_args": [
+        1990656,
+        182,
+        119,
+        294
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_01",
+      "stack_args": [
+        1990656,
+        183,
+        1,
+        295
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_07",
+      "stack_args": [
+        1990656,
+        184,
+        7,
+        296
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_0a",
+      "stack_args": [
+        1990656,
+        185,
+        10,
+        297
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_0b",
+      "stack_args": [
+        1990656,
+        186,
+        11,
+        298
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_40",
+      "stack_args": [
+        1990656,
+        187,
+        64,
+        299
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_5b",
+      "stack_args": [
+        1990656,
+        188,
+        91,
+        300
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_5d",
+      "stack_args": [
+        1990656,
+        189,
+        93,
+        301
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    },
+    {
+      "name": "controller_06",
+      "stack_args": [
+        1990656,
+        190,
+        6,
+        302
+      ],
+      "registers": {
+        "esi": 3735928559,
+        "edi": 2271560481,
+        "ebp": 305419896
+      },
+      "memory": []
+    }
+  ]
+}
