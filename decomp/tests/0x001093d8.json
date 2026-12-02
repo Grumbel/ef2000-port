@@ -1,6 +1,8 @@
 {
   "address": "0x001093d8",
   "function_size": 95,
+  "dead_stack_string": "0x1e0108",
+  "notes": "The reviewed selector writes the terminal keyword name before any scan; its pointer is dead after the script returns. The test compares the final string in the two expired frames when that slot is written.",
   "max_instructions": 180000,
   "cases": [
     {
@@ -172,6 +174,9 @@
           "hex": "31c0c3"
         }
       ]
-    }
+    },
+    {"name":"switch_actual_sections","registers":{"eax":"0x1e0200","edx":"0x1e00f8","ebx":"0x3"},"memory":[{"address":"0x1e00f8","hex":"00031e0000041e0010031e0040041e000000000000000000"},{"address":"0x1e0200","hex":"5b52494748545d0d0a626574610d0a3b20736b69700d0a67616d6d610d0a5b4c4546545d0d0a616c7068610d0a00"},{"address":"0x1e0300","hex":"5b6c6566745d00"},{"address":"0x1e0310","hex":"5b72696768745d00"},{"address":"0x1e0400","hex":"51528b0d00001e008a106689144d10001e0088144d11001e00c6044d11001e000141890d00001e005a59c3"},{"address":"0x1e0440","hex":"51528b0d00001e008a106689144d10001e0088144d11001e00c6044d11001e000241890d00001e005a59c3"}]},
+    {"name":"unknown_section_resets","registers":{"eax":"0x1e0200","edx":"0x1e00f8","ebx":"0x3"},"memory":[{"address":"0x1e00f8","hex":"00031e0000041e0010031e0040041e000000000000000000"},{"address":"0x1e0200","hex":"5b72696768745d0a626574610a5b696e76616c69645d0a6e657665720a5b6c6566745d0a616c70686100"},{"address":"0x1e0300","hex":"5b6c6566745d00"},{"address":"0x1e0310","hex":"5b72696768745d00"},{"address":"0x1e0400","hex":"51528b0d00001e008a106689144d10001e0088144d11001e00c6044d11001e000141890d00001e005a59c3"},{"address":"0x1e0440","hex":"51528b0d00001e008a106689144d10001e0088144d11001e00c6044d11001e000241890d00001e005a59c3"}]},
+    {"name":"data_before_section","registers":{"eax":"0x1e0200","edx":"0x1e00f8","ebx":"0x3"},"memory":[{"address":"0x1e00f8","hex":"00031e0000041e0010031e0040041e000000000000000000"},{"address":"0x1e0200","hex":"69676e6f7265640a5b6c6566745d0a616c7068610a5b52494748545d0a6f6d6567610a00"},{"address":"0x1e0300","hex":"5b6c6566745d00"},{"address":"0x1e0310","hex":"5b72696768745d00"},{"address":"0x1e0400","hex":"51528b0d00001e008a106689144d10001e0088144d11001e00c6044d11001e000141890d00001e005a59c3"},{"address":"0x1e0440","hex":"51528b0d00001e008a106689144d10001e0088144d11001e00c6044d11001e000241890d00001e005a59c3"}]}
   ]
 }

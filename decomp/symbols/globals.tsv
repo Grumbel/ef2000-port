@@ -946,3 +946,6 @@ addr	size	type	name	evidence	notes
 0x00420eae	2	uint16_t	g_terrain_previous_quad_index	d8214 stores	Saved terrain quad index for the next shade pair.
 0x0015baee	2	uint16_t	g_terrain_current_quad_index	d820e reads	Index in the main terrain quad input record.
 0x0015bad8	22	ef_terrain_colour_quad	g_terrain_colour_quad	d81e8 submits	Shaded terrain stream with four vertex shades.
+0x004dd890	4	ef_addr32	g_text_script_handler	1093fc resets	Current section callback.
+0x004dd894	4	uint32_t	g_text_script_keyword_count	1093e4 sets	Count includes the terminal lookup entry.
+0x004dd898	4	ef_addr32	g_text_script_keywords	1093de sets	Keyword and handler lookup table.

@@ -7,24 +7,38 @@
 
 /* Text script helpers. */
 
-/* 0x1093d8, 95 bytes. Run a line-oriented text script: each non-empty line not starting with ';' is passed to the current handler (0x4dd890), which a '[' line resets to the default selector 0x10922c. */
+extern ef_addr32 g_text_script_handler;
+extern uint32_t g_text_script_keyword_count;
+extern ef_addr32 g_text_script_keywords;
+
+#define TEXT_SCRIPT_SELECTOR 0x0010922cu
+
+#ifdef __WATCOMC__
+typedef void (__watcall *TextScriptHandler)(ef_addr32 line);
+#else
+typedef void (*TextScriptHandler)(ef_addr32 line);
+#endif
+
+/* 0x1093d8, 95 bytes. Strip CR, skip comments and blank lines, then
+ * dispatch each line. A new section always goes through the selector. */
 void run_text_script_1093d8(ef_addr32 text, uint32_t table, uint32_t count)
 {
     uint8_t line[0x50];
-    /* Keep the cursor across callbacks with guest-specific register clobbers. */
-    volatile uint32_t p = text;
-    EF_U32(0x004dd898u) = table;
-    EF_U32(0x004dd894u) = count;
+    ef_addr32 line_address = (ef_addr32)(uintptr_t)line;
+    ef_addr32 cursor = text;
+
+    g_text_script_keywords = table;
+    g_text_script_keyword_count = count;
     strip_cr_inplace(text);
-    EF_U32(0x004dd890u) = 0x0010922cu;
+    g_text_script_handler = TEXT_SCRIPT_SELECTOR;
     do {
-        p = copy_line((uint32_t)(uintptr_t)line, p);
-        if (line[0] != 0u && line[0] != 0x3bu) {
-            if (line[0] == 0x5bu)
-                EF_U32(0x004dd890u) = 0x0010922cu;
-            guest_callptr_eax_x(EF_U32(0x004dd890u), (uint32_t)(uintptr_t)line);
+        cursor = copy_line(line_address, cursor);
+        if (line[0] != 0u && line[0] != ';') {
+            if (line[0] == '[')
+                g_text_script_handler = TEXT_SCRIPT_SELECTOR;
+            ((TextScriptHandler)(uintptr_t)g_text_script_handler)(line_address);
         }
-    } while (EF_U8(p) != 0u);
+    } while (EF_U8(cursor) != 0u);
 }
 
 /* 0x9cbc4, 98 bytes. Try the two optional handlers (0x40d1f0 gated by bit 0 and 0x40d1f4 gated by bit 1 of 0x132ab0); return 1 if one accepts, else fall back to 0xb3c04. */

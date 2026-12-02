@@ -357,17 +357,21 @@ def compare_case(original, patched, signature, scenario, guest_size, stack,
                                       (max(begin, dead_end), end)) if a < b]
     if dead_stack_string is not None:
         slot = dead_stack_string
-        if not all(any(begin <= byte < end for begin, end in writes)
-                   for writes in (left_writes, right_writes)
-                   for byte in range(slot, slot + 4)):
-            diffs.append(f'guest RAM 0x{slot:x}: both functions must write the pointer')
-        else:
-            difference = compare_dead_stack_string(left, right, slot, stack, scratch)
-            if difference:
-                diffs.append(difference)
-        outside_stack = [(a, b) for begin, end in outside_stack
-                         for a, b in ((begin, min(end, slot)),
-                                      (max(begin, slot + 4), end)) if a < b]
+        touches = [
+            {byte for byte in range(slot, slot + 4)
+             if any(begin <= byte < end for begin, end in writes)}
+            for writes in (left_writes, right_writes)
+        ]
+        if any(touches):
+            if touches != [set(range(slot, slot + 4))] * 2:
+                diffs.append(f'guest RAM 0x{slot:x}: both functions must write the pointer')
+            else:
+                difference = compare_dead_stack_string(left, right, slot, stack, scratch)
+                if difference:
+                    diffs.append(difference)
+            outside_stack = [(a, b) for begin, end in outside_stack
+                             for a, b in ((begin, min(end, slot)),
+                                          (max(begin, slot + 4), end)) if a < b]
     for begin, end in outside_stack:
         a = bytes(left.mem_read(begin, end - begin))
         b = bytes(right.mem_read(begin, end - begin))

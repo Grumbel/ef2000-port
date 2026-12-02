@@ -188,6 +188,23 @@ class FunctionDifferentialTests(unittest.TestCase):
         self.assertTrue(any('guest RAM' in issue for issue in differences))
 
     @unittest.skipUnless(importlib.util.find_spec('unicorn'), 'requires Python Unicorn')
+    def test_dead_stack_string_slot_can_be_untouched_by_both(self):
+        signature, spec, original, patched = fixture()
+        guest, stack, sentinel, scratch, budget, size, cases = differential.validate_spec(
+            spec, signature, len(original))
+
+        def compare(replacement):
+            return differential.compare_case(
+                original, replacement, signature, cases[0], guest, stack,
+                sentinel, scratch, budget, size, dead_stack_string=0x1900)[0]
+
+        self.assertEqual(compare(patched), [])
+        changed = bytearray(patched)
+        changed[0x10d:0x113] = bytes.fromhex('a300190000c3')
+        self.assertEqual(compare(bytes(changed)),
+                         ['guest RAM 0x1900: both functions must write the pointer'])
+
+    @unittest.skipUnless(importlib.util.find_spec('unicorn'), 'requires Python Unicorn')
     def test_flat_segments_allow_original_es_save_restore(self):
         signature, spec, original, _ = fixture()
         guest, stack, sentinel, scratch, budget, size, cases = differential.validate_spec(
