@@ -4007,3 +4007,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001b4a4	start_selected_scene_transition			ecx,edx,esi,edi,ebp	0	Caller 0x96ad0 ignores EAX; blocks 0x1b4a4..0x1b52b and 0x1b556..0x1b687 preserve the embedded entry at 0x1b52c.
 0x00105648	service_digital_audio_105648	[ESP+4]:ef_addr32		esi,edi,ebp	0	Original 0x105648..0x10583a; caller-clean driver callback installed by 0x105e38.
 0x00160255	append_positioned_script_entry_160255			esi,edi,ebp	0	Original 0x160255..0x160328; callers at 0x9fbf3 and 0xa0476 read no result.
+0x00117a0f	convert_dig_output_buffer_117a0f	[ESP+4]:ef_addr32,[ESP+8]:uint32_t		ebx,esi,edi,ebp	0	Caller cleanup at 0x105798 and 0x1058be; converters take EAX, EBX, ECX, ESI and EDI.

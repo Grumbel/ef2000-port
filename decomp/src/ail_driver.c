@@ -551,8 +551,8 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_24) = DIG_RELEASE;
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_28) = state;
     clear_buffer_117aa2(0, 0, 0, 0, state);
-    guest_fn_117a0f_x(state, 0);
-    guest_fn_117a0f_x(state, 1);
+    convert_dig_output_buffer_117a0f(state, 0);
+    convert_dig_output_buffer_117a0f(state, 1);
     return state;
 }
 

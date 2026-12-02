@@ -21,28 +21,29 @@ void *ef_guest_memory_ptr(ef_addr32 address)
     return &ram[address];
 }
 
-void renderer_scene_error_c4db4(ef_addr32 message) { scene_error = message; }
-void renderer_scene_zero_c4db4(ef_addr32 location) { scene_zero = location; }
-void renderer_scene_record_c4db4(ef_addr32 record)
+void guest_callptr1_x(ef_addr32 target, uint32_t message)
 {
+    assert(target == EF_U32(0x00132a74u));
+    scene_error = message;
+}
+void guest_fn_e3cac(ef_addr32 location) { scene_zero = location; }
+void guest_callptr_esi_frame_x(ef_addr32 target, ef_addr32 record, ef_addr32 scene)
+{
+    assert(target == 0xc4e3bu && scene == 0x200u);
     assert(record == 0x202u || record == 0x204u);
     ++scene_calls;
 }
 
-uint8_t renderer_viewport_check_c8ccc(ef_addr32 addr)
+uint8_t guest_callptr_esi_carry_x(ef_addr32 target, uint32_t rectangle)
 {
-    check_addr = addr;
-    return (uint8_t)(addr == 0x4208e6u ? 0u : 1u);
+    assert(target == 0xfd518u);
+    check_addr = rectangle;
+    return (uint8_t)(rectangle != 0x4208e6u);
 }
-void renderer_viewport_flush_c8ccc(void) { flushed = 1; }
-uint8_t renderer_viewport_check_e7a34(ef_addr32 addr)
+void forward_record_cf78c(void) { flushed = 1; }
+void guest_callptr_esi_x(ef_addr32 target, uint32_t rectangle)
 {
-    check_addr = addr;
-    return 1u;
-}
-void renderer_viewport_flush_e7a34(ef_addr32 addr)
-{
-    assert(addr == 0x15908cu);
+    assert(target == 0x10d188u && rectangle == 0x15908cu);
     ++flushed;
 }
 
@@ -65,7 +66,7 @@ void audio_wait_e0bcc(uint32_t ticks)
 void audio_open_e0bcc(ef_addr32 name) { audio_opened = name; }
 void audio_device_e0bcc(ef_addr32 name) { audio_devices = name; }
 
-void video_scanline_callback_117a0f(ef_addr32 target, uint32_t ebx,
+void dig_output_converter_host(ef_addr32 target, uint32_t ebx,
                                     uint32_t ecx, uint32_t esi, uint32_t edi)
 {
     draw_addr = target;
@@ -141,7 +142,7 @@ static void test_audio(void)
     assert(audio_opened == 0x1905fcu && audio_devices == 0x15f57du);
 }
 
-static void test_video_dispatch(void)
+static void test_dig_output_dispatch(void)
 {
     reset();
     EF_U32(0x200u + 0x1cu) = 0x28u;
@@ -152,7 +153,7 @@ static void test_video_dispatch(void)
     EF_U32(0x200u + 0x48u) = 120u;
     EF_U32(0x200u + 0x50u) = 0x900u;
     EF_U32(0x1159c8u + 0x78u * 4u) = 0xabcdefu;
-    video_dispatch_scanline_117a0f(0x200u, 3u);
+    convert_dig_output_buffer_117a0f(0x200u, 3u);
     assert(EF_U32(0x17e270u) == 0x78u);
     assert(draw_addr == 0xabcdefu && draw_extra == 0x83cu);
     assert(draw_dest == 0x824u && draw_pitch == 120u && draw_source == 0x900u);
@@ -161,7 +162,7 @@ static void test_video_dispatch(void)
     EF_U32(0x200u + 0x18u) = 0;
     EF_U32(0x200u + 0x64u) = 0;
     EF_U32(0x200u + 0x34u) = 0x1230u; /* row index 2 */
-    video_dispatch_scanline_117a0f(0x200u, 2u);
+    convert_dig_output_buffer_117a0f(0x200u, 2u);
     assert(EF_U32(0x17e270u) == 0u && draw_dest == 0x1230u);
 }
 
@@ -170,6 +171,6 @@ int main(void)
     test_scene_header();
     test_viewports();
     test_audio();
-    test_video_dispatch();
+    test_dig_output_dispatch();
     return 0;
 }

@@ -27,37 +27,3 @@ void audio_maybe_restart_device_e0bcc(void)
         audio_device_e0bcc(0x15f57du);
     }
 }
-
-/* 117a0f, 147 bytes: select an indexed pixel converter based on source
- * layout, plane count, and flags. The original indirect call depends on an
- * extensive video-mode table, supplied via the host callback here. */
-void video_dispatch_scanline_117a0f(ef_addr32 record, uint32_t row)
-{
-    uint32_t opts = EF_U32(record + 0x1cu);
-    uint32_t mode = EF_U32(record + 0x18u);
-    uint32_t flags = opts & 0x0fu;
-    uint32_t source = EF_U32(record + 0x50u);
-    uint32_t pitch = EF_U32(record + 0x48u);
-    uint32_t dest, extra = record;
-    if (mode == 2u || mode == 3u)
-        flags |= 0x10u;
-    if (mode == 1u || mode == 3u)
-        flags |= 0x20u;
-    if (EF_U32(record + 0x64u) > 1u)
-        flags |= 0x40u;
-    EF_U32(0x17e270u) = flags;
-    if (opts & 0x20u) {
-        uint32_t stride = EF_U32(record + 0x10u);
-        uint32_t offset = (stride >> 1) * row;
-        flags |= 0x08u;
-        EF_U32(0x17e270u) = flags;
-        dest = EF_U32(record + 0x2cu) + offset;
-        extra = EF_U32(record + 0x2cu) + stride + offset;
-    } else {
-        dest = EF_U32(record + 0x2cu + row * 4u);
-        if (opts & 8u)
-            extra = dest + (EF_U32(record + 0x10u) >> 1);
-    }
-    video_scanline_callback_117a0f(EF_U32(0x1159c8u + flags * 4u),
-                                  extra, pitch, source, dest);
-}

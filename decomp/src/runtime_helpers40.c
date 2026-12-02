@@ -25,8 +25,8 @@ void destroy_sound_object_105da0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t
     if (EF_U32(rec + 0x54u) != 0) {
         stop_object_105334(rec);
         clear_buffer_117aa2(0, 0, 0, 0, rec);
-        guest_fn_117a0f_x(rec, 0);
-        guest_fn_117a0f_x(rec, 1);
+        convert_dig_output_buffer_117a0f(rec, 0);
+        convert_dig_output_buffer_117a0f(rec, 1);
         trace_call_101ff4(0xa);
     }
     trace_call_102384(EF_U32(rec + 0xcu));
@@ -354,7 +354,7 @@ void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
 
             state = g_dig_service_driver;
             EF_U32(state + 0x64u) = g_dig_service_mixed_samples;
-            guest_fn_117a0f_x(state, (uint32_t)g_dig_service_buffer_index ^ 1u);
+            convert_dig_output_buffer_117a0f(state, (uint32_t)g_dig_service_buffer_index ^ 1u);
 
             state = g_dig_service_driver;
             if ((EF_U8(state + 0x1cu) & 0x10u) != 0) {

@@ -986,3 +986,5 @@ addr	size	type	name	evidence	notes
 0x001600bc	4	uint32_t	g_script_record_page	render_page and 160255 ASM	Low word copied to the queued record parameter
 0x004208a8	4	int32_t	g_view_minimum_plane_distance	ceb40 and 160255 ASM	Minimum distance after the view test, initially 0x7d00
 0x00132a70	4	uint32_t	g_conventional_free_list	9be38 and 9c1e0 original ASM	Head of the segment:offset DOS free list
+0x0017e270	4	uint32_t	g_dig_output_converter	117a0f original ASM	PCM converter selector for the current output buffer
+0x001159c8	512	ef_addr32[128]	g_dig_output_converters	117a0f original ASM	First half of the mixer table, indexed by the output converter selector

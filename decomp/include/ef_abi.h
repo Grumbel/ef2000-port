@@ -264,8 +264,8 @@ void audio_port_write_e0bcc(uint32_t port, uint8_t value);
 void audio_wait_e0bcc(uint32_t ticks);
 void audio_open_e0bcc(ef_addr32 name);
 void audio_device_e0bcc(ef_addr32 name);
-void video_dispatch_scanline_117a0f(ef_addr32 record, uint32_t row);
-void video_scanline_callback_117a0f(ef_addr32 target, uint32_t ebx,
+void EF_CDECL convert_dig_output_buffer_117a0f(ef_addr32 driver, uint32_t buffer);
+void dig_output_converter_host(ef_addr32 target, uint32_t ebx,
                                     uint32_t ecx, uint32_t esi, uint32_t edi);
 
 /* Distinct threaded renderer opcode entries (the interpreters remain guest). */
@@ -4870,7 +4870,6 @@ void clear_buffer_117aa2(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_
 void destroy_sound_object_105da0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
 void reset_controllers_114058(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
 int32_t stream_refill_10f1bf(ef_addr32 stream);
-void guest_fn_117a0f_x(ef_addr32 rec, uint32_t flag); /* 0x117a0f cdecl */
 void guest_fn_112808_x(ef_addr32 rec); /* 0x112808 cdecl */
 uint32_t guest_fn_11d63f_x(void); /* 0x11d63f: console getch with pushback (DOS int 21h) */
 int32_t guest_fn_10f0e8_x(uint32_t handle, ef_addr32 buf, uint32_t count); /* 0x10f0e8 EAX/EDX/EBX: DOS read */
@@ -8018,7 +8017,6 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c,
                                uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5); /* 0xbc610, ret 0x14 */
 #pragma aux build_waypoint_route_b5d8c modify [eax ebx ecx edx]
-#pragma aux guest_fn_117a0f_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_112808_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux write_handle_10f26a parm [eax] [edx] [ebx] value [eax] modify [eax ebx edx]
 #pragma aux open_shared_fa4a9 parm caller [] value [eax] modify [eax]

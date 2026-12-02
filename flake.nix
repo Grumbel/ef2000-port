@@ -933,11 +933,13 @@
             ${source}/decomp/src/bitstream_extended.c \
             -o work/bitstream_extended_host_test
           work/bitstream_extended_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+          $CC -std=c11 -O2 -Wall -Wextra -Werror -Wno-unknown-pragmas -DEF_DECOMP_HOST_TEST=1 \
             -I${source}/decomp/include \
             ${source}/tests/decomp_graphics_driver_entries_test.c \
             ${source}/decomp/src/graphics_driver_entries.c \
+            ${source}/decomp/src/scene_stream.c \
             ${source}/decomp/src/driver_aux_entries.c \
+            ${source}/decomp/src/dig_output.c \
             -o work/graphics_driver_entries_host_test
           work/graphics_driver_entries_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
