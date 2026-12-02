@@ -5517,6 +5517,7 @@ uint8_t classify_cell_85bc8(ef_addr32 pos);
 
 uint8_t init_mouse_ddbe0(void);
 void read_cd_track_table_ddce8(void); /* 0xddce8, cd_track_table.c */
+void round_extended_f023f(ef_addr32 x, uint32_t control); /* 0xf023f EAX/DX, extended_round.c */
 
 void init_once_101a90(void);
 ef_addr32 alloc_stream_slot_fa6d3(void);
