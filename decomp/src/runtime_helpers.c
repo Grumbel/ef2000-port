@@ -314,7 +314,7 @@ void release_object_10703c(ef_addr32 slot)
 {
     uint32_t object = EF_U32(slot);
     if (object != 0) {
-        guest_fn_118290(object);
+        close_serial_driver_118290(object);
         guest_fn_fa9d2(EF_U32(slot));
         EF_U32(slot) = 0;
     }

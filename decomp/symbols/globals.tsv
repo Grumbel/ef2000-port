@@ -997,3 +997,9 @@ addr	size	type	name	evidence	notes
 0x0017e28c	4	uint32_t	g_dig_resample_next_step	1177f4 original ASM	Byte advance with phase carry
 0x004dd7e4	4	uint32_t	g_dig_resample_tolerance	1177f4 original ASM	Maximum deviation from unity before resampling
 0x0017d2dc	128	uint8_t[128]	g_dig_pan_curve	10535c original ASM	Pan curve indexed by pan for right and 127 minus pan for left
+0x0017e298	16	ef_addr32[4]	g_serial_port_owners	117f68 and 118290 original ASM	Open port records indexed by UART slot
+0x0017e2a8	4	uint32_t	g_serial_irq_code_lock	117f68 and 118290 original ASM	Locked IRQ routine range
+0x0017e2ac	4	uint32_t	g_serial_receive_lock	117f68 and 118290 original ASM	Locked range associated with the second buffered record
+0x0017e2b0	4	uint32_t	g_serial_transmit_lock	117f68 and 118290 original ASM	Locked range associated with the first buffered record
+0x0017e2b4	4	uint32_t	g_serial_buffer_lock	117f68 and 118290 original ASM	Locked range associated with the allocated buffer
+0x0017e2b8	4	uint32_t	g_serial_context_lock	117f68 and 118290 original ASM	Locked range containing the UART slot table

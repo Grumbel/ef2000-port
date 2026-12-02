@@ -1461,7 +1461,7 @@ void EF_CDECL update_dig_sample_gain_10535c(ef_addr32 sample);
 void guest_fn_1052f0(uint32_t handle); /* 0x1052f0 cdecl */
 #pragma aux guest_fn_1052f0 parm caller [] modify [eax ebx ecx edx]
 uint32_t guest_fn_f8248(void); /* 0xf8248 */
-void guest_fn_118290(uint32_t object); /* 0x118290 EAX */
+void close_serial_driver_118290(ef_addr32 port);
 void guest_fn_fa9d2(uint32_t object); /* 0xfa9d2 EAX */
 void guest_fn_118428(uint32_t object, uint32_t command); /* 0x118428 EAX/EDX */
 void guest_fn_fa8a0(ef_addr32 stream); /* 0xfa8a0 EAX */
