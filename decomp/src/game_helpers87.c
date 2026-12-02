@@ -68,7 +68,7 @@ uint8_t dispatch_code_table_a_dcc98(uint8_t code, int16_t dx_val, int16_t bx_val
 
     if (idx == -1)
         return 0;
-    guest_fn_cf7c4_x(EF_U32(0x0015e350u + (uint32_t)(int32_t)idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
+    draw_mono_glyph_cf7c4(EF_U32(0x0015e350u + (uint32_t)(int32_t)idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
     return (uint8_t)(EF_U8(0x0015e1feu + (uint32_t)(int32_t)idx) + 1u);
 }
 
@@ -82,6 +82,6 @@ uint8_t dispatch_code_table_b_dd164(uint8_t code, int16_t dx_val, int16_t bx_val
     idx = (int8_t)EF_U8(0x0015e1beu + (uint32_t)(code & 0x3fu));
     if (idx == -1)
         return 0;
-    guest_fn_cf7c4_x(EF_U32(0x0015e5b4u + (uint32_t)(int32_t)idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
+    draw_mono_glyph_cf7c4(EF_U32(0x0015e5b4u + (uint32_t)(int32_t)idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
     return (uint8_t)(EF_U8(0x0015e264u + (uint32_t)(int32_t)idx) + 1u);
 }

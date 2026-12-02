@@ -1214,7 +1214,7 @@ static void draw_text_glyphs(uint32_t colour, uint32_t x, uint32_t y, uint32_t s
         idx = (int32_t)(int8_t)EF_U8(0x0015e1beu + (uint32_t)(c & 0x3fu));
         if (idx == -1)
             continue;
-        guest_fn_cf7c4_x(EF_U32(glyph_tbl + (uint32_t)idx * 4u), (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, colour & 0xffu);
+        draw_mono_glyph_cf7c4(EF_U32(glyph_tbl + (uint32_t)idx * 4u), (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, colour & 0xffu);
         x += EF_U8(width_tbl + (uint32_t)idx) + extra;
     }
 }
@@ -3414,13 +3414,13 @@ static void draw_text_ext_glyphs(uint32_t colour, uint32_t x, uint32_t y, uint32
             w = EF_U8(ext_w + idx);
             if (w == 0u)
                 continue;
-            guest_fn_cf7c4_x(EF_U32(ext_glyph + idx * 4u), (uint32_t)(int32_t)(int16_t)y - ext_dy, (uint32_t)(int32_t)(int16_t)x, colour & 0xffu);
+            draw_mono_glyph_cf7c4(EF_U32(ext_glyph + idx * 4u), (uint32_t)(int32_t)(int16_t)y - ext_dy, (uint32_t)(int32_t)(int16_t)x, colour & 0xffu);
         } else {
             int32_t m = (int32_t)(int8_t)EF_U8(0x0015e1beu + (uint32_t)(c & 0x3fu));
             if (m == -1)
                 continue;
             idx = (uint32_t)m;
-            guest_fn_cf7c4_x(EF_U32(reg_glyph + idx * 4u), (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, colour & 0xffu);
+            draw_mono_glyph_cf7c4(EF_U32(reg_glyph + idx * 4u), (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, colour & 0xffu);
             w = EF_U8(reg_w + idx);
         }
         x += w + extra;
@@ -4160,12 +4160,12 @@ void draw_prop_text_15a14(uint32_t color, int32_t x, int32_t y, uint32_t str)
             idx = (int8_t)EF_U8(0x00122b08u + (c & 0x1fu));
             if (idx == -1)
                 continue;
-            guest_fn_cf7c4_x(EF_U32(0x00122b64u + (uint32_t)idx * 4u), (uint32_t)((int32_t)(int16_t)y - 2), (uint32_t)(int32_t)px, color & 0xffu);
+            draw_mono_glyph_cf7c4(EF_U32(0x00122b64u + (uint32_t)idx * 4u), (uint32_t)((int32_t)(int16_t)y - 2), (uint32_t)(int32_t)px, color & 0xffu);
         } else {
             idx = (int8_t)EF_U8(0x00122ac8u + (c & 0x3fu));
             if (idx == -1)
                 continue;
-            guest_fn_cf7c4_x(EF_U32(0x00122b64u + (uint32_t)idx * 4u), (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)px, color & 0xffu);
+            draw_mono_glyph_cf7c4(EF_U32(0x00122b64u + (uint32_t)idx * 4u), (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)px, color & 0xffu);
         }
         px = (int16_t)(px + EF_U8(0x00122b28u + (uint32_t)idx) + 1);
     }
@@ -7309,13 +7309,13 @@ void draw_icon_1e6f0(uint32_t color, uint32_t shadow, uint32_t idx, uint32_t kin
     s--;
     off = (uint32_t)(int32_t)s * 4u;
     spr = EF_U32(0x00123640u + off);
-    guest_fn_cf7c4_x(spr, (uint32_t)((int32_t)py - ((int32_t)EF_U8(spr + 1u) >> 1)),
+    draw_mono_glyph_cf7c4(spr, (uint32_t)((int32_t)py - ((int32_t)EF_U8(spr + 1u) >> 1)),
                      (uint32_t)((int32_t)px - ((int32_t)EF_U8(spr) >> 1)),
                      (shadow & 0xffffu) == 0u ? (uint32_t)(int32_t)(int16_t)color : 3u);
     if ((shadow & 0xffffu) == 0u)
         return;
     spr = EF_U32(0x00123664u + off);
-    guest_fn_cf7c4_x(spr, (uint32_t)((int32_t)py - ((int32_t)EF_U8(spr + 1u) >> 1)),
+    draw_mono_glyph_cf7c4(spr, (uint32_t)((int32_t)py - ((int32_t)EF_U8(spr + 1u) >> 1)),
                      (uint32_t)((int32_t)px - ((int32_t)EF_U8(spr) >> 1)),
                      (uint32_t)(int32_t)(int16_t)color);
 }
@@ -9950,7 +9950,7 @@ void draw_framed_panel_38be8(uint32_t id, uint32_t y, uint32_t x)
     hi_c4 = (int32_t)EF_U32(0x00125ac4u) >> 16;
     hi_c8 = (int32_t)EF_U32(0x00125ac8u) >> 16;
     hi_c6 = (int32_t)EF_U32(0x00125ac6u) >> 16;
-    guest_fn_cf7c4_x(0x00125a24u, (uint32_t)(hi_c6 - hi_c8), (uint32_t)(hi_c4 - hi_c8), 0u);
+    draw_mono_glyph_cf7c4(0x00125a24u, (uint32_t)(hi_c6 - hi_c8), (uint32_t)(hi_c4 - hi_c8), 0u);
     t = get_text_slot_cd7f0((int16_t)id);
     if (t != 0u) {
         enter_scroll_mode_c39f0(t, 0x100u, 0xc0u);

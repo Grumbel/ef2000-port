@@ -17,7 +17,7 @@ uint8_t draw_glyph_dcf28(uint8_t code, int16_t dx_val, int16_t bx_val, int16_t c
         uint8_t width = 0;
 
         if (EF_U8(0x0015ec0cu + idx) != 0) {
-            guest_fn_cf7c4_x(EF_U32(0x0015ea84u + idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
+            draw_mono_glyph_cf7c4(EF_U32(0x0015ea84u + idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
             width = EF_U8(0x0015ec0cu + idx);
         }
         return (uint8_t)(width + 2u);
@@ -26,7 +26,7 @@ uint8_t draw_glyph_dcf28(uint8_t code, int16_t dx_val, int16_t bx_val, int16_t c
 
         if (idx == -1)
             return 0;
-        guest_fn_cf7c4_x(EF_U32(0x0015e41cu + (uint32_t)(int32_t)idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
+        draw_mono_glyph_cf7c4(EF_U32(0x0015e41cu + (uint32_t)(int32_t)idx * 4u), (uint32_t)(int32_t)bx_val, (uint32_t)(int32_t)dx_val, (uint32_t)(int32_t)cx_val);
         return (uint8_t)(EF_U8(0x0015e231u + (uint32_t)(int32_t)idx) + 2u);
     }
 }

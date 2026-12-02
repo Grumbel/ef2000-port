@@ -4354,7 +4354,17 @@ uint8_t nearest_entry_index_d642c(int32_t value, ef_addr32 table, int32_t count)
 void midi_reset_channels_d6024(void);
 uint8_t dispatch_code_table_a_dcc98(uint8_t code, int16_t dx_val, int16_t bx_val, int16_t cx_val);
 uint8_t dispatch_code_table_b_dd164(uint8_t code, int16_t dx_val, int16_t bx_val, int16_t cx_val);
-void guest_fn_cf7c4_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xcf7c4 4 stack, callee cleanup */
+/* mono_glyph.c */
+typedef struct ef_mono_glyph_clip {
+	ef_addr32 src;   /* first source byte of the visible part */
+	int32_t x, y;    /* top left visible pixel */
+	uint32_t width;  /* visible width and height (bytes, 0 means 256) */
+	uint32_t height;
+	uint32_t shift;  /* leading bits to skip in each row's first byte */
+	uint32_t skip;   /* source bytes to skip after each row */
+} ef_mono_glyph_clip;
+int32_t clip_mono_glyph_cf83c(ef_mono_glyph_clip *clip);
+void draw_mono_glyph_cf7c4(ef_addr32 glyph, uint32_t y, uint32_t x, uint32_t colour); /* 0xcf7c4, ret 0x10 */
 void guest_fn_d605c_x(uint32_t a, uint32_t b, uint32_t c); /* 0xd605c EAX EDX EBX */
 
 /* game_helpers88.c */
@@ -7952,7 +7962,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 /* Pure stack-argument guest functions: the default register convention would pass the first four arguments in registers. */
-#pragma aux guest_fn_cf7c4_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
+#pragma aux draw_mono_glyph_cf7c4 parm routine [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_1123a4_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_cc6c0_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_cc6c0_z parm caller [] modify [eax ebx ecx edx esi edi ebp]

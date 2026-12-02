@@ -592,3 +592,4 @@ addr	reason
 0x000a7990	default-watcall stack link (four dummy registers + handle): alone it faults the main-menu startup at IP 4; keep original until the close path is checked
 0x000cfa9c	default-watcall stack link: alone it breaks quick-fight-flight (0x80a18 later gets a null page pair from 0xa1a90); keep original until checked with a differential
 0x0010d9e3	default-watcall stack link: alone it breaks quick-fight-flight (same 0x80a18 fault as 0xcfa9c); keep original until checked with a differential
+0x000cf83c	Clip step of 0xcf7c4 only: the original returns CF, EAX, EBX and ESI to its single caller 0xcf7c4, which is C now and calls the C version with a struct out-parameter; no original caller remains.
