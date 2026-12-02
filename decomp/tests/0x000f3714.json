@@ -1,0 +1,451 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f3714",
+  "function_size": 495,
+  "notes": "The original parameter setter runs in both versions. Its display callbacks are disabled via the -1 selector, so all eight parameter stores are observable.",
+  "cases": [
+    {
+      "name": "enter_animated_at_corner",
+      "registers": {
+        "eax": 4294967256,
+        "edx": 4294967276,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "00"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "ff"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "46001e005f0078000000000000000000000000000300"
+        }
+      ]
+    },
+    {
+      "name": "enter_plain",
+      "registers": {
+        "eax": 95,
+        "edx": 120,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "00"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "ff"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "46001e005f0078000000000000000000000000000300"
+        }
+      ]
+    },
+    {
+      "name": "stay_on_same_animated_rectangle",
+      "registers": {
+        "eax": 60,
+        "edx": 100,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "01"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "00"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "46001e005f0078000000000000000000000000000300"
+        }
+      ]
+    },
+    {
+      "name": "enter_other_animated_rectangle",
+      "registers": {
+        "eax": 10,
+        "edx": 10,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "02"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "01"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "46001e005f0078000000000000000000000000000300"
+        }
+      ]
+    },
+    {
+      "name": "leave_animated_rectangle",
+      "registers": {
+        "eax": 4294967255,
+        "edx": 0,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "01"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "00"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "46001e005f0078000000000000000000000000000300"
+        }
+      ]
+    },
+    {
+      "name": "leave_plain_rectangle",
+      "registers": {
+        "eax": 96,
+        "edx": 120,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "02"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "01"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "46001e005f0078000000000000000000000000000300"
+        }
+      ]
+    },
+    {
+      "name": "leave_without_active_animation",
+      "registers": {
+        "eax": 96,
+        "edx": 120,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "02"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "ff"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "46001e005f0078000000000000000000000000000300"
+        }
+      ]
+    },
+    {
+      "name": "no_records",
+      "registers": {
+        "eax": 0,
+        "edx": 0,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "00"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "0100000007005500ffff"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "ff"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161d84",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161dc0",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        }
+      ]
+    },
+    {
+      "name": "first_overlapping_rectangle_wins",
+      "registers": {
+        "eax": 4294967295,
+        "edx": 0,
+        "ebx": 3735928559,
+        "ecx": 2271560481,
+        "esi": 305463004,
+        "edi": 324478056,
+        "ebp": 4275878654
+      },
+      "memory": [
+        {
+          "address": "0x1616e6",
+          "hex": "0200"
+        },
+        {
+          "address": "0x1616ed",
+          "hex": "00"
+        },
+        {
+          "address": "0x161e16",
+          "hex": "01000000070055000100"
+        },
+        {
+          "address": "0x161e21",
+          "hex": "ff"
+        },
+        {
+          "address": "0x15ee94",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x161dac",
+          "hex": "280c40001300c800feff2900f7ff3c00f5ff5000"
+        },
+        {
+          "address": "0x161de8",
+          "hex": "01001e00cb0013000300eeff1e00d8ff3200c4ff"
+        },
+        {
+          "address": "0x485400",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        },
+        {
+          "address": "0x485416",
+          "hex": "d8ffecff3c0064000000000000000000000000010bff"
+        }
+      ]
+    }
+  ]
+}

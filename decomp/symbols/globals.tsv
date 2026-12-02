@@ -417,6 +417,10 @@ addr	size	type	name	evidence	notes
 0x00137201	1	uint8_t	g_parser_state_137201	a9bfc original ASM	Separate byte reset, not a wider clear
 0x00417250	40	ef_addr32[10]	g_parser_option_buffers	a9bfc original ASM	Ten pointers installed in nonsequential order; overlaps menu animation option0
 0x004194c6	150	char[10][15]	g_parser_option_storage	a9bfc original ASM	Ten consecutive option buffers; contents left unchanged
+0x001616e6	2	int16_t	g_overlay_rectangle_count	f3214 and f3714 original ASM	Number of 22-byte overlay rectangles
+0x001616ed	1	uint8_t	g_overlay_previous_hit	f3714 original ASM	Previous one-based pointer hit, zero outside the rectangles
+0x00161e1e	2	int16_t	g_overlay_parameter_index	f3714 original ASM	Selects a display parameter block on pointer enter or leave
+0x00161e21	1	int8_t	g_overlay_animated_rectangle	f3714 original ASM	Zero-based animated rectangle, or -1
 0x00161e16	2	int16_t	g_path_animation_stage	f36a4 original ASM	Low-word addition; negative resets to zero, exactly five refreshes then becomes four
 0x00161e18	2	int16_t	g_path_animation_delta	f36a4 original ASM	Cleared on either stop condition
 0x00161e1a	2	int16_t	g_path_animation_path_index	f36a4 original ASM	Read as signed high word of dword161e18 before drawing

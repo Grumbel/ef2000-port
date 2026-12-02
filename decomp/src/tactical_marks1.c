@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_gui_cursor_097.h"
 #include "ef_mem.h"
 
 /* Tactical map markers. */
@@ -39,14 +40,32 @@ void relink_random_objects_8873c(int32_t chance, ef_addr32 link, uint32_t kind, 
     }
 }
 
-/* The remaining words in each 22-byte overlay record hold text data. */
+/* Overlay geometry and its per-entry text and animation metadata. */
 typedef struct {
-    uint16_t top;
-    uint16_t left;
-    uint16_t bottom;
-    uint16_t right;
-    uint8_t text_data[14];
+    int16_t top;
+    int16_t left;
+    int16_t bottom;
+    int16_t right;
+    uint8_t text_data[11];
+    uint8_t animated;
+    uint16_t path_index;
 } ef_overlay_rectangle;
+EF_STATIC_ASSERT(ef_overlay_rectangle_size, sizeof(ef_overlay_rectangle) == 22);
+EF_STATIC_ASSERT(ef_overlay_animation_offset, offsetof(ef_overlay_rectangle, animated) == 19);
+EF_STATIC_ASSERT(ef_overlay_path_offset, offsetof(ef_overlay_rectangle, path_index) == 20);
+
+extern int16_t g_overlay_rectangle_count;
+extern uint8_t g_overlay_previous_hit;
+extern int8_t g_overlay_animated_rectangle;
+extern int16_t g_overlay_parameter_index;
+extern int16_t g_path_animation_stage;
+extern int16_t g_path_animation_delta;
+extern int16_t g_path_animation_path_index;
+
+static const ef_overlay_rectangle *overlay_rectangle(int index)
+{
+    return ef_guest_memory_ptr(0x00485400u + index * sizeof(ef_overlay_rectangle));
+}
 
 /* 0xf3214. Draw the overlay outlines on four successive display pages. */
 void draw_overlay_pages_f3214(void)
@@ -62,9 +81,8 @@ void draw_overlay_pages_f3214(void)
         int index;
 
         call_e9a24_c386c();
-        for (index = 0; index < EF_S16(0x001616e6u); ++index) {
-            const ef_overlay_rectangle *rect =
-                ef_guest_memory_ptr(0x00485400u + index * sizeof(*rect));
+        for (index = 0; index < g_overlay_rectangle_count; ++index) {
+            const ef_overlay_rectangle *rect = overlay_rectangle(index);
 
             renderer_viewport_six_e7a34(rect->left, rect->bottom,
                                       rect->left, rect->top,
@@ -83,6 +101,79 @@ void draw_overlay_pages_f3214(void)
     }
 }
 
+typedef struct {
+    uint32_t first;
+    uint32_t second;
+    int16_t params[6];
+} ef_hover_parameter_block;
+EF_STATIC_ASSERT(ef_hover_parameter_size, sizeof(ef_hover_parameter_block) == 20);
+EF_STATIC_ASSERT(ef_hover_parameter_words_offset, offsetof(ef_hover_parameter_block, params) == 8);
+
+enum {
+    OVERLAY_ENTER_PARAMETERS = 0x00161dd4u,
+    OVERLAY_LEAVE_PARAMETERS = 0x00161d98u
+};
+
+static void apply_hover_parameters(ef_addr32 table)
+{
+    int16_t index = g_overlay_parameter_index;
+    const ef_hover_parameter_block *block =
+        ef_guest_memory_ptr(table + (int32_t)index * sizeof(*block));
+
+    set_param_block_dd9e4(block->first, block->second,
+                          (uint32_t)(int32_t)block->params[0],
+                          (uint32_t)(int32_t)block->params[1],
+                          (uint32_t)(int32_t)block->params[2],
+                          (uint32_t)(int32_t)block->params[3],
+                          (uint32_t)(int32_t)block->params[4],
+                          (uint32_t)(int32_t)block->params[5]);
+}
+
+/* 0xf3714. Update the overlay animation on a pointer enter or leave
+ * and return the one-based index of the first matching rectangle. */
+uint32_t gui_display_hit_test_097(int32_t x, int32_t y)
+{
+    int16_t count = g_overlay_rectangle_count;
+    uint8_t hit = 0;
+    int index;
+
+    for (index = 0; index < count; ++index) {
+        const ef_overlay_rectangle *rect = overlay_rectangle(index);
+
+        if ((int16_t)x < rect->top ||
+            (int16_t)x > rect->bottom ||
+            (int16_t)y < rect->left ||
+            (int16_t)y > rect->right)
+            continue;
+
+        hit = (uint8_t)(index + 1);
+        if (index != g_overlay_animated_rectangle && rect->animated != 0) {
+            g_overlay_animated_rectangle = (int8_t)index;
+            g_path_animation_delta = -1;
+            g_path_animation_stage = 4;
+            g_path_animation_path_index = (int16_t)rect->path_index;
+        }
+        break;
+    }
+
+    g_overlay_rectangle_count = count;
+    if (hit != 0 && g_overlay_previous_hit == 0) {
+        apply_hover_parameters(OVERLAY_ENTER_PARAMETERS);
+    } else if (hit == 0 && g_overlay_previous_hit != 0) {
+        int8_t animated_index;
+
+        apply_hover_parameters(OVERLAY_LEAVE_PARAMETERS);
+        animated_index = g_overlay_animated_rectangle;
+
+        if (animated_index != -1 && overlay_rectangle(animated_index)->animated != 0) {
+            g_path_animation_delta = 1;
+            g_overlay_animated_rectangle = -1;
+        }
+    }
+    g_overlay_previous_hit = hit;
+    return hit;
+}
+
 /* 0xf3610, 148 bytes. Draw the segments of path record index (42-byte records at 0x484be0, count in the first word): one 0xe7a34 call per segment but the last, with the colour byte selected from 0x161e10. */
 void draw_path_segments_f3610(uint32_t index)
 {
@@ -96,7 +187,7 @@ void draw_path_segments_f3610(uint32_t index)
                          (uint32_t)(int32_t)EF_S16(p + 0x484be6u),
                          (uint32_t)(int32_t)EF_S16(p + 0x484be4u),
                          (uint32_t)(int32_t)EF_S16(p + 0x484be2u),
-                         EF_U8(0x00161e10u + (uint32_t)(int32_t)EF_S16(0x00161e16u)),
+                         EF_U8(0x00161e10u + (uint32_t)(int32_t)g_path_animation_stage),
                          (uint32_t)(int32_t)EF_S16(0x00161e1cu));
     }
     guest_fn_dc250();
