@@ -94,3 +94,15 @@ uint32_t append_projected_global_record(void)
 	renderer_enqueue_c41b0(key);
 	return 1;
 }
+
+/* 0x15c0c4, 38 bytes (ret 0x10). Stack arguments Z, Y, X (world units)
+   and OUT: transform the point to camera space as above and project it
+   with 0x15c071 into the two screen words at OUT. Returns 1, or 0 with
+   0xffffffff stored when the depth is outside 16..20000. */
+uint32_t project_fixedpoint_pair_from_stack(uint32_t z, uint32_t y, uint32_t x, ef_addr32 out)
+{
+	int32_t cam[3];
+
+	to_camera_space(x, y, z, cam);
+	return project_point_15c071((uint32_t)cam[2], cam[0], cam[1], out);
+}

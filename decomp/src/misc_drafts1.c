@@ -4758,7 +4758,7 @@ void find_letter_entry_11de0(uint32_t key)
     }
     if (!found)
         return;
-    guest_fn_12d90((uint32_t)(int32_t)i, (uint32_t)(int32_t)table);
+    toggle_page_button((int16_t)i, (int16_t)table);
     g_runtime_slot_generation = 1u;
     step_letter_table_11d44();
 }

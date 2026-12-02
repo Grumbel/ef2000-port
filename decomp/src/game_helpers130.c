@@ -3200,12 +3200,12 @@ void draw_outline_segments_3d7b0(uint8_t a, uint8_t d, uint16_t b)
         e10 = t8 + ((int32_t)p6 >> 16) + 0x400;
         cl = (c0 >> 16) + t12 + 0x400;
         loc_wr32_3d7b0(loc, 0x10, (uint32_t)e10);
-        if (guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)cl,
+        if (project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)cl,
                               (uint32_t)(loc_rd32_3d7b0(loc, 6) >> 16),
                               (uint32_t)(int32_t)(int16_t)(x0 + 0x400),
                               (ef_addr32)(uintptr_t)&loc[4]) == 0u)
             continue;
-        if (guest_fn_15c0c4_x((uint32_t)(loc_rd32_3d7b0(loc, 0x12) >> 16),
+        if (project_fixedpoint_pair_from_stack((uint32_t)(loc_rd32_3d7b0(loc, 0x12) >> 16),
                               (uint32_t)(loc_rd32_3d7b0(loc, 0xa) >> 16),
                               (uint32_t)(loc_rd32_3d7b0(loc, 0xe) >> 16),
                               (ef_addr32)(uintptr_t)&loc[0]) == 0u)
@@ -5968,7 +5968,7 @@ void compute_view_marker_75f00(void)
 		if (((int32_t)g_scene_gate_target_packed >> 16) <= (int32_t)g_scene_gate_limit)
 			return;
 	}
-	if (guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)(uint16_t)(EF_U16(0x00214450u) - EF_U16(0x00425bb0u)),
+	if (project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(uint16_t)(EF_U16(0x00214450u) - EF_U16(0x00425bb0u)),
 			      (uint32_t)(int32_t)(int16_t)(uint16_t)(EF_U16(0x00214448u) - EF_U16(0x00425bb4u)),
 			      (uint32_t)(((int32_t)EF_U32(0x0021444au)) >> 16), L + 0x54u) == 0u)
 		return;
@@ -6462,16 +6462,16 @@ void draw_waypoint_boxes_5f220(void)
 				a = (int32_t)((uint32_t)(int32_t)(EF_U32(bp) - (uint32_t)t0) * (uint32_t)jj) / 5 + t0;
 				b = (int32_t)((uint32_t)(int32_t)(EF_U32(bp + 4u) - (uint32_t)t1) * (uint32_t)jj) / 5 + t1;
 				c = (int32_t)((uint32_t)(int32_t)(EF_U32(bp + 8u) - (uint32_t)t2) * (uint32_t)jj) / 5 + t2;
-				if (guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)(c - w1a), (uint32_t)(int32_t)(int16_t)(b - 10),
+				if (project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(c - w1a), (uint32_t)(int32_t)(int16_t)(b - 10),
 						      (uint32_t)(int32_t)(int16_t)(a - w18), lb + 12u) == 0u)
 					continue;
-				if (guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)(c + w1a), (uint32_t)(int32_t)(int16_t)(b - 10),
+				if (project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(c + w1a), (uint32_t)(int32_t)(int16_t)(b - 10),
 						      (uint32_t)(int32_t)(int16_t)(a + w18), lb + 8u) == 0u)
 					continue;
-				if (guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)(c - w1a), (uint32_t)(int32_t)(int16_t)(b + 10),
+				if (project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(c - w1a), (uint32_t)(int32_t)(int16_t)(b + 10),
 						      (uint32_t)(int32_t)(int16_t)(a - w18), lb + 4u) == 0u)
 					continue;
-				if (guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)(c + w1a), (uint32_t)(int32_t)(int16_t)(b + 10),
+				if (project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(c + w1a), (uint32_t)(int32_t)(int16_t)(b + 10),
 						      (uint32_t)(int32_t)(int16_t)(a + w18), lb) == 0u)
 					continue;
 				if ((int8_t)guest_fn_5f588(lb + 12u, lb + 8u, lb + 4u) != -1)

@@ -1601,7 +1601,7 @@ void redraw_screen_39204(void);
 void apply_pending_394e0(void);
 void reset_table_39dc4(void);
 uint32_t guest_fn_121cc(uint32_t a, uint32_t b); /* 0x121cc */
-void guest_fn_12d90(uint32_t a, uint32_t b); /* 0x12d90 */
+void toggle_page_button(int16_t slot, int16_t page); /* 0x12d90, button_toggle.c */
 void guest_fn_1d5cc(ef_addr32 p, int32_t v); /* 0x1d5cc */
 void guest_fn_1d778(ef_addr32 record); /* 0x1d778 */
 void guest_fn_1d7a4(ef_addr32 record); /* 0x1d7a4 */
@@ -5323,7 +5323,7 @@ void unit_owner_update_6b344(uint32_t unit);
 
 uint32_t close_stream_record_bc4da(uint32_t rec, uint32_t extra);
 void project_position_5ca88(uint32_t pos, uint32_t arg);
-uint32_t guest_fn_15c0c4_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3); /* 0x15c0c4 4 stack, callee cleanup */
+uint32_t project_fixedpoint_pair_from_stack(uint32_t z, uint32_t y, uint32_t x, ef_addr32 out); /* 0x15c0c4, projected_sprite.c */
 
 uint8_t load_resource_9cc28(uint32_t key, uint32_t buffer);
 void run_script_conditions_a9694(uint32_t rec);
@@ -8003,7 +8003,7 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
 #pragma aux guest_fn_105e38_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_1133f8_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_35de0_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_15c0c4_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
+#pragma aux project_fixedpoint_pair_from_stack parm routine [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_d86e0_x modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_d68c_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_ca620_e value [ecx] modify [eax ebx edx]

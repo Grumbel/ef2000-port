@@ -30,11 +30,11 @@ static ef_addr32 grid_record(int16_t index)
 static void enter_cockpit_mode(void)
 {
     if (read_runtime_slot_flag(7, 0))
-        guest_fn_12d90(7, 0);
+        toggle_page_button(7, 0);
     if (!read_runtime_slot_flag(12, 1))
-        guest_fn_12d90(12, 1);
+        toggle_page_button(12, 1);
     if (!read_runtime_slot_flag(1, 2))
-        guest_fn_12d90(1, 2);
+        toggle_page_button(1, 2);
 }
 
 /* Radar altitude while it is at most 5000, otherwise the barometric

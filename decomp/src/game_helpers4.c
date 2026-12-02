@@ -71,8 +71,8 @@ void run_12d90_pair_13950(void)
     uint8_t saved = EF_U8(0x0012b4c4u);
 
     EF_U8(0x0012b4c4u) = 0;
-    guest_fn_12d90(3, 1);
-    guest_fn_12d90(4, 1);
+    toggle_page_button(3, 1);
+    toggle_page_button(4, 1);
     EF_U8(0x0012b4c4u) = saved;
 }
 

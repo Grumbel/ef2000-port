@@ -36,7 +36,7 @@ void push_event_1f878(uint32_t entry)
     EF_U32(0x0019b0d0u + (uint32_t)index * 4u) = entry;
     EF_U16(0x0019b114u) = (uint16_t)(EF_U16(0x0019b114u) + 1u);
     if ((uint8_t)guest_fn_121cc(9, 2) == 0)
-        guest_fn_12d90(9, 2);
+        toggle_page_button(9, 2);
 }
 
 /* 0x27858, 104 bytes. Show two panels and wait for key 0x15 or 0x31; true for 0x15. */
