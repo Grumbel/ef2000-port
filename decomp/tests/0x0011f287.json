@@ -1,0 +1,102 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0011f287",
+  "function_size": 76,
+  "interrupt_stubs": {
+    "0x21": "0x1e2000"
+  },
+  "notes": "The DOS stub records the input registers and carry, then returns six distinct register values. The status stub records the context and carry mask.",
+  "cases": [
+    {
+      "name": "separate_clear",
+      "registers": {
+        "eax": 1970176,
+        "edx": 1970208,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "010000000200000003000000040000000500000006000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "9c8f051c001e00a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e00892d18001e00b840302010bb41312111b942322212ba43332313be44342414bf45352515f8c3"},
+        {"address": "0x1101e3", "hex": "a320001e00891524001e0031c0c3"}
+      ]
+    },
+    {
+      "name": "separate_set",
+      "registers": {
+        "eax": 1970176,
+        "edx": 1970208,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "010000000200000003000000040000000500000006000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "9c8f051c001e00a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e00892d18001e00b840302010bb41312111b942322212ba43332313be44342414bf45352515f9c3"},
+        {"address": "0x1101e3", "hex": "a320001e00891524001e0031c0c3"}
+      ]
+    },
+    {
+      "name": "aliased_clear",
+      "registers": {
+        "eax": 1970176,
+        "edx": 1970176,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "010000000200000003000000040000000500000006000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "9c8f051c001e00a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e00892d18001e00b840302010bb41312111b942322212ba43332313be44342414bf45352515f8c3"},
+        {"address": "0x1101e3", "hex": "a320001e00891524001e0031c0c3"}
+      ]
+    },
+    {
+      "name": "aliased_set",
+      "registers": {
+        "eax": 1970176,
+        "edx": 1970176,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "010000000200000003000000040000000500000006000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "9c8f051c001e00a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e00892d18001e00b840302010bb41312111b942322212ba43332313be44342414bf45352515f9c3"},
+        {"address": "0x1101e3", "hex": "a320001e00891524001e0031c0c3"}
+      ]
+    },
+    {
+      "name": "overlapping_set",
+      "registers": {
+        "eax": 1970176,
+        "edx": 1970180,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "010000000200000003000000040000000500000006000000a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "9c8f051c001e00a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e00892d18001e00b840302010bb41312111b942322212ba43332313be44342414bf45352515f9c3"},
+        {"address": "0x1101e3", "hex": "a320001e00891524001e0031c0c3"}
+      ]
+    }
+  ]
+}

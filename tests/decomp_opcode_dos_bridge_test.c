@@ -20,19 +20,19 @@ void *ef_guest_memory_ptr(ef_addr32 address)
     return &ram[address];
 }
 
-void renderer_opcode_setup_c54xx(uint32_t code)
+void setup_renderer_tables_c4412(uint32_t code)
 {
     assert(code == 0x0fu && n < 3u);
     sequence[n++] = 'S';
 }
-void renderer_opcode_dispatch_c54xx(ef_addr32 entry, uint32_t index)
+void guest_callptr_esi_x(ef_addr32 entry, uint32_t index)
 {
     entry_seen = entry;
     index_seen = index;
     assert(n < 3u);
     sequence[n++] = 'D';
 }
-void renderer_opcode_install_c54xx(void)
+void install_graphics_dispatch_c448b(void)
 {
     assert(n < 3u);
     sequence[n++] = 'I';
@@ -94,13 +94,15 @@ static void test_dos(void)
     reset();
     for (i = 0; i < 6u; ++i)
         EF_U32(0x200u + i * 4u) = i + 1u;
-    EF_U32(0x400u) = 0xabcdefu;
     next_carry = 1u;
-    assert(dos_regblock_int21_11f287(0x200u, 0x400u) == 0xabcdefu);
+    assert(dos_regblock_int21_11f287(0x200u, 0x400u) == 10u);
     for (i = 0; i < 6u; ++i)
-        assert(EF_U32(0x200u + i * 4u) == (i + 1u) * 10u);
+        {
+        assert(EF_U32(0x200u + i * 4u) == i + 1u);
+        assert(EF_U32(0x400u + i * 4u) == (i + 1u) * 10u);
+    }
     assert(EF_U32(0x418u) == 0xffffffffu);
-    assert(context_seen == 0xabcdefu && mask_seen == 0xffffffffu);
+    assert(context_seen == 10u && mask_seen == 0xffffffffu);
 
     for (i = 0; i < 6u; ++i)
         EF_U32(0x200u + i * 4u) = i + 1u;
