@@ -898,3 +898,8 @@ addr	size	type	name	evidence	notes
 0x001fcae4	2	int16_t	g_flash_world_z	0x7674e projects the signed Z	Frame display update.
 0x00127d3c	2	int16_t	g_palette_index_x	0x767ae extracts the high word	Frame display update.
 0x00127d40	2	int16_t	g_palette_index_y	0x767a8 extracts the high word	Frame display update.
+0x001f88e0	4	int32_t	g_palette_last_position	759c7 caches	Last negated scene position for palette selection.
+0x001f88e4	4	uint32_t	g_palette_selected_bank	75b5c selects	Palette bank selected by the midpoint.
+0x001f88e8	2	uint16_t	g_palette_in_cloud	75ac0 sets	Whether the current camera is inside a cloud level.
+0x001f88ec	2	int16_t	g_cloud_marker_ticks	75a13 decrements	Positive values force a palette refresh while counting down.
+0x001f74e0	0x300	uint8_t[0x300]	g_frame_palette	75c15 blends into	Frame palette before its display upload.

@@ -1390,7 +1390,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000757bc	260	blend_palette_757bc	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000757bc.json	docs/compiler-abi.md; Blend COUNT palette triples starting at triple START between the palettes FROM and TO into DEST: each 6-bit component be; callers 759b8@75c19,76370@76407; guest pending
 0x000758c0	186	blend_palette_758c0	game_helpers39	compiles	game	confirmed	decomp/tests/0x000758c0.json	docs/compiler-abi.md; Blend a 256-entry RGB palette towards a target colour by factor/50.; callers 76370@7642a,76370@764f2; guest pending
 0x0007597c	58	reset_selection_7597c	game_helpers5	compiles	game	confirmed	decomp/tests/0x0007597c.json	docs/compiler-abi.md; ; callers 3dd30@3dd65; guest pending
-0x000759b8	714			blocked	game	unverified		Skipped as too difficult: assembly-style routine with implicit register inputs (reads edi on entry) or carry-flag results that the C ABI cannot express.
+0x000759b8	714	select_frame_palette	frame_display	compiles	game	confirmed	decomp/tests/0x000759b8.json	Select and blend scene palettes, then apply the cloud remap.
 0x00075c84	27	reset_object_link_controls	scene_indexed	compiles	game	confirmed	decomp/tests/0x00075c84.json	docs/compiler-abi.md
 0x00075ca0	608	update_g_vision_75ca0	g_vision	spliced	game	confirmed	decomp/tests/0x00075ca0.json	docs/compiler-abi.md; Turn loads outside -2..9 G into vision stress that recovers by the tick step, clamp it to -50..50 and set the red-out or black-out level, the fade mode and the tint-changed flag.; callers 76704@76726
 0x00075f00	1065	compute_view_marker_75f00	game_helpers130	compiles	game	confirmed	decomp/tests/0x00075f00.json	Original 0x75f00 (1065 bytes)

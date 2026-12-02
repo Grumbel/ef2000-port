@@ -21,7 +21,11 @@ extern uint8_t g_palette_flash_level;
 extern int16_t g_flash_world_x, g_flash_world_z;
 extern int16_t g_palette_index_x, g_palette_index_y;
 
-extern void guest_fn_759b8(void);
+extern int32_t g_palette_last_position;
+extern uint32_t g_palette_selected_bank;
+extern uint16_t g_palette_in_cloud;
+extern int16_t g_cloud_marker_ticks;
+extern uint8_t g_frame_palette[0x300];
 extern void guest_fn_601c(uint32_t palette_result, uint32_t zero);
 
 /* 0x76704, 239 bytes. Update view effects and draw the frame overlays. */
@@ -50,7 +54,7 @@ void update_frame_display(void)
         }
     }
 
-    guest_fn_759b8();
+    select_frame_palette();
     guest_fn_601c((uint32_t)update_screen_palette_76370(
                      (uint32_t)(int32_t)g_palette_index_x,
                      (uint32_t)(int32_t)g_palette_index_y), 0u);
@@ -58,4 +62,88 @@ void update_frame_display(void)
     if (draw != 0u)
         guest_callptr0_x(draw);
     guest_callptr0_x(g_frame_overlay_hook);
+}
+
+static int32_t palette_midpoint(int32_t lower, int32_t upper)
+{
+    int32_t width = (int32_t)((uint32_t)upper - (uint32_t)lower);
+
+    return (int32_t)((uint32_t)lower + (uint32_t)(width / 2));
+}
+
+/* 0x759b8, 714 bytes. Select the scene palette and apply the cloud remap. */
+void select_frame_palette(void)
+{
+    int32_t position = (int32_t)(0u - (uint32_t)g_scene_gate_limit);
+    int32_t upper = 1;
+    int32_t lower, midpoint, cloud;
+    int32_t intensity = 0;
+    uint32_t shade = 0;
+    ef_addr32 frame_palette = (ef_addr32)(uintptr_t)g_frame_palette;
+
+    if (position == g_palette_last_position && g_cloud_marker_ticks == 0)
+        return;
+
+    g_palette_last_position = position;
+    g_palette_in_cloud = 0;
+    if (g_cloud_marker_ticks > 0)
+        --g_cloud_marker_ticks;
+
+    while (upper < g_palette_count && position > g_palette_values[upper])
+        ++upper;
+    lower = upper - 1;
+    midpoint = palette_midpoint(g_palette_values[lower], g_palette_values[upper]);
+
+    for (cloud = 0; cloud < g_cloud_level_count; ++cloud) {
+        const ef_cloud_level *level = &g_cloud_levels[cloud];
+        int32_t entry = level->values[0];
+        int32_t fade_in_end = level->values[1];
+        int32_t fade_out_start = level->values[2];
+        int32_t exit = level->values[3];
+
+        if (position <= entry || position >= exit)
+            continue;
+
+        g_palette_in_cloud = 1;
+        midpoint = palette_midpoint(entry, exit);
+        shade = level->bytes[0];
+        intensity = 31;
+        if (position < fade_in_end) {
+            intensity = (int32_t)(((uint32_t)position - (uint32_t)entry) * 31u) /
+                (int32_t)((uint32_t)fade_in_end - (uint32_t)entry);
+        } else if (position > fade_out_start) {
+            int32_t falloff =
+                (int32_t)(((uint32_t)position - (uint32_t)fade_out_start) * 31u) /
+                (int32_t)((uint32_t)exit - (uint32_t)fade_out_start);
+            intensity = (int32_t)(31u - (uint32_t)falloff);
+        }
+        if (intensity > 31)
+            intensity = 31;
+        if (intensity < 0)
+            intensity = 0;
+        break;
+    }
+
+    g_palette_selected_bank = (uint32_t)(position < midpoint ? lower : upper);
+    g_texture_atlas_page_index = g_palette_selected_bank;
+    if (position < g_palette_values[0]) {
+        memcpy_dc832(frame_palette, (ef_addr32)(uintptr_t)g_palette_banks[0],
+                     sizeof(g_frame_palette));
+    } else if (position > g_palette_values[g_palette_count - 1]) {
+        memcpy_dc832(frame_palette,
+                     (ef_addr32)(uintptr_t)g_palette_banks[g_palette_count - 1],
+                     sizeof(g_frame_palette));
+    } else {
+        int32_t base = g_palette_values[lower];
+        int32_t span = (int32_t)((uint32_t)g_palette_values[upper] - (uint32_t)base);
+        int32_t step = (int32_t)nonzero_or_one((uint32_t)(span / 50));
+        int32_t progress = (int32_t)((uint32_t)position - (uint32_t)base) / step;
+        int32_t weight = (int16_t)(50u - (uint32_t)progress);
+
+        blend_palette_757bc(weight, (ef_addr32)(uintptr_t)g_palette_banks[lower],
+                            (ef_addr32)(uintptr_t)g_palette_banks[upper],
+                            frame_palette, 256, 0);
+    }
+    rebuild_remap_table_e7e30((uint32_t)intensity, g_texture_atlas_page_index, shade);
+    g_vision_tint_changed = 1;
 }
