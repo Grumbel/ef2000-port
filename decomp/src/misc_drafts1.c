@@ -12401,7 +12401,7 @@ void check_target_range_2d9a4(uint32_t id)
     memcpy(&limit, ef_guest_memory_ptr(lim + 4u), sizeof limit);
     if (d >= limit)
         return;
-    guest_fn_2b1f4_x(sid, 6u);
+    set_grid_link_state((int16_t)sid, 6);
     if ((uint8_t)grid_is_current_or_external(sid) != 0u)
         EF_U8(0x001f9011u) = 1u;
 }

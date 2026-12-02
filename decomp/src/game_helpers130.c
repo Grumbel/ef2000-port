@@ -5913,7 +5913,7 @@ void report_contact_73964(int16_t a, int16_t b)
 				}
 				EF_U16(RECB(obj) + 0xb9u) = EF_U16(q + 0x38u);
 				EF_U8(RECB(obj) + 0xbbu) = 1u;
-				guest_fn_2b1f4_x(((int32_t)EF_U32(obj + 0x26u)) >> 16, 6u);
+				set_grid_link_state((int16_t)(((int32_t)EF_U32(obj + 0x26u)) >> 16), 6);
 				return;
 			}
 		}

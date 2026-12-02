@@ -1,0 +1,72 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0002b1f4",
+  "function_size": 443,
+  "max_instructions": 200000,
+  "notes": "Command and bearing callees are RET stubs so the case checks the mode byte, the mode-4 flag and the mode-6 early return. The missing-target hook is a RET.",
+  "cases": [
+    {
+      "name": "mode_0_records_only",
+      "registers": {"eax": 0, "edx": 0, "ebx": 17, "ecx": 18, "esi": 19, "edi": 20, "ebp": 21},
+      "memory": [
+        {"address": "0x19bb58", "hex": "00002800"},
+        {"address": "0x280000", "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x2afcc", "hex": "c3"},
+        {"address": "0x2b444", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "mode_4_sets_flag",
+      "registers": {"eax": 0, "edx": 4, "ebx": 17, "ecx": 18, "esi": 19, "edi": 20, "ebp": 21},
+      "memory": [
+        {"address": "0x19bb58", "hex": "00002800"},
+        {"address": "0x28004e", "hex": "00001200"},
+        {"address": "0x2afcc", "hex": "c3"},
+        {"address": "0x2b444", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "mode_6_absent_link",
+      "registers": {"eax": 0, "edx": 6, "ebx": 17, "ecx": 18, "esi": 19, "edi": 20, "ebp": 21},
+      "memory": [
+        {"address": "0x19bb58", "hex": "00002800"},
+        {"address": "0x2800b7", "hex": "0000ff00"},
+        {"address": "0x2afcc", "hex": "c3"},
+        {"address": "0x2b444", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "mode_14_sends_0f",
+      "registers": {"eax": 0, "edx": 14, "ebx": 17, "ecx": 18, "esi": 19, "edi": 20, "ebp": 21},
+      "memory": [
+        {"address": "0x19bb58", "hex": "00002800"},
+        {"address": "0x28004e", "hex": "00000700"},
+        {"address": "0x2afcc", "hex": "c3"},
+        {"address": "0x2b444", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "mode_15_sends_itself",
+      "registers": {"eax": 0, "edx": 15, "ebx": 17, "ecx": 18, "esi": 19, "edi": 20, "ebp": 21},
+      "memory": [
+        {"address": "0x19bb58", "hex": "00002800"},
+        {"address": "0x28004e", "hex": "00000300"},
+        {"address": "0x2afcc", "hex": "c3"},
+        {"address": "0x2b444", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "mode_5_missing_target",
+      "registers": {"eax": 2, "edx": 5, "ebx": 17, "ecx": 18, "esi": 19, "edi": 20, "ebp": 21},
+      "memory": [
+        {"address": "0x19bb58", "hex": "00002800"},
+        {"address": "0x280194", "hex": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x132a74", "hex": "00002900"},
+        {"address": "0x290000", "hex": "c3"},
+        {"address": "0x2afcc", "hex": "c3"},
+        {"address": "0x2b444", "hex": "c3"}
+      ]
+    }
+  ]
+}

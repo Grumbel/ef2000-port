@@ -104,7 +104,7 @@ void update_unit_2d488(int16_t n, double rate)
 		break;
 	case 3:
 		if (!(distance_2d_b415c(unit + U_POS, unit + U_TARGET) >= 1500.0))
-			guest_fn_2b1f4_x(n, 1);
+			set_grid_link_state(n, 1);
 		break;
 	case 11:
 		if (EF_U8(unit + U_SLOT_EVENT) != 0)

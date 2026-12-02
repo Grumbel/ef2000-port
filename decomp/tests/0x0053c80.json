@@ -1,0 +1,101 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00053c80",
+  "function_size": 446,
+  "max_instructions": 400000,
+  "notes": "Integrator, plane, record and angle callees are RET stubs. truncate_9d72c runs so the player position stores are checked. Cases vary the mode byte, the mission-done word and the altitude compare.",
+  "cases": [
+    {
+      "name": "mode_0_below_limit",
+      "registers": {"ebx": 17, "ecx": 18, "edx": 19, "esi": 20, "edi": 21, "ebp": 22},
+      "memory": [
+        {"address": "0x1a364e", "hex": "00"},
+        {"address": "0x126518", "hex": "0000"},
+        {"address": "0x1a363a", "hex": "00"},
+        {"address": "0x1a5b38", "hex": "00000000"},
+        {"address": "0x1a5bb8", "hex": "00000000"},
+        {"address": "0x1a5bbc", "hex": "0000803f"},
+        {"address": "0x1a5c00", "hex": "00000040"},
+        {"address": "0x53618", "hex": "c3"},
+        {"address": "0x5375c", "hex": "c3"},
+        {"address": "0x538e4", "hex": "c3"},
+        {"address": "0x539e0", "hex": "c3"},
+        {"address": "0x53aec", "hex": "c3"},
+        {"address": "0x53c10", "hex": "c3"},
+        {"address": "0x7b2f4", "hex": "c3"},
+        {"address": "0xa17e8", "hex": "c3"},
+        {"address": "0xd13ac", "hex": "c3"},
+        {"address": "0xd13dc", "hex": "c3"},
+        {"address": "0xd13ec", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "mode_1_above_limit",
+      "registers": {"ebx": 17, "ecx": 18, "edx": 19, "esi": 20, "edi": 21, "ebp": 22},
+      "memory": [
+        {"address": "0x1a364e", "hex": "01"},
+        {"address": "0x126518", "hex": "0000"},
+        {"address": "0x1a363a", "hex": "00"},
+        {"address": "0x1a5b38", "hex": "01000000"},
+        {"address": "0x425bc4", "hex": "4000"},
+        {"address": "0x1a5bb8", "hex": "0000c842"},
+        {"address": "0x53618", "hex": "c3"},
+        {"address": "0x5375c", "hex": "c3"},
+        {"address": "0x538e4", "hex": "c3"},
+        {"address": "0x539e0", "hex": "c3"},
+        {"address": "0x53aec", "hex": "c3"},
+        {"address": "0x53c10", "hex": "c3"},
+        {"address": "0x7b2f4", "hex": "c3"},
+        {"address": "0xa17e8", "hex": "c3"},
+        {"address": "0xd13ac", "hex": "c3"},
+        {"address": "0xd13dc", "hex": "c3"},
+        {"address": "0xd13ec", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "marker_already_set",
+      "registers": {"ebx": 17, "ecx": 18, "edx": 19, "esi": 20, "edi": 21, "ebp": 22},
+      "memory": [
+        {"address": "0x1a364e", "hex": "06"},
+        {"address": "0x126518", "hex": "0000"},
+        {"address": "0x1a363a", "hex": "01"},
+        {"address": "0x1a5b38", "hex": "00000000"},
+        {"address": "0x1a5bb8", "hex": "00000000"},
+        {"address": "0x53618", "hex": "c3"},
+        {"address": "0x5375c", "hex": "c3"},
+        {"address": "0x538e4", "hex": "c3"},
+        {"address": "0x539e0", "hex": "c3"},
+        {"address": "0x53aec", "hex": "c3"},
+        {"address": "0x53c10", "hex": "c3"},
+        {"address": "0x7b2f4", "hex": "c3"},
+        {"address": "0xa17e8", "hex": "c3"},
+        {"address": "0xd13ac", "hex": "c3"},
+        {"address": "0xd13dc", "hex": "c3"},
+        {"address": "0xd13ec", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "mode_10_ticks",
+      "registers": {"ebx": 17, "ecx": 18, "edx": 19, "esi": 20, "edi": 21, "ebp": 22},
+      "memory": [
+        {"address": "0x1a364e", "hex": "0a"},
+        {"address": "0x126518", "hex": "0100"},
+        {"address": "0x1a363a", "hex": "00"},
+        {"address": "0x1a5bb8", "hex": "0000c842"},
+        {"address": "0x425bc4", "hex": "0000"},
+        {"address": "0x53618", "hex": "c3"},
+        {"address": "0x5375c", "hex": "c3"},
+        {"address": "0x538e4", "hex": "c3"},
+        {"address": "0x539e0", "hex": "c3"},
+        {"address": "0x53aec", "hex": "c3"},
+        {"address": "0x53c10", "hex": "c3"},
+        {"address": "0x7b2f4", "hex": "c3"},
+        {"address": "0xa17e8", "hex": "c3"},
+        {"address": "0xd13ac", "hex": "c3"},
+        {"address": "0xd13dc", "hex": "c3"},
+        {"address": "0xd13ec", "hex": "c3"}
+      ]
+    }
+  ]
+}

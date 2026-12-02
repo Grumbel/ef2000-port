@@ -555,7 +555,8 @@ void reset_grid_cell_state(int16_t cell); /* 0x0002e030 */
 uint8_t grid_event_matches(uint8_t code, uint8_t mode); /* 0x0002e910: AL,DL; AL */
 
 /* Unrecovered original dependencies, typed at these particular call sites. */
-void set_grid_link_state(int16_t cell, int16_t mode); /* 0x0002b1f4 */
+void set_grid_link_state(int16_t cell, int16_t mode); /* 0x0002b1f4 AX, DL */
+#pragma aux set_grid_link_state parm [eax] [edx] modify exact [eax edx gs]
 uint8_t external_grid_link_matches(int16_t cell, uint8_t external_index); /* 0x0002db64 */
 void reset_grid_cell_derived(int16_t cell); /* 0x0002e08c */
 void update_grid_visual_state(int16_t cell); /* 0x00054c10 */
@@ -4155,12 +4156,12 @@ void guest_fn_791e0_x(void); /* 0x791e0 */
 void advance_player_frame_53ecc(void); /* 0x53ecc */
 void guest_fn_819b0_x(void); /* 0x819b0 */
 double guest_fn_82478(int16_t unit, double depth); /* 0x82478 AX, [ESP+4] double -> ST0 */
-void guest_fn_53c80_x(void); /* 0x53c80 */
+void step_replay_drift(void); /* 0x53c80 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux advance_player_frame_53ecc modify [eax]
 #pragma aux guest_fn_819b0_x modify [eax]
 #pragma aux guest_fn_82478 parm routine [eax] value [8087] modify [eax]
-#pragma aux guest_fn_53c80_x modify [eax esi edi ebp]
+#pragma aux step_replay_drift modify exact [eax]
 #endif
 void guest_fn_7957c_x(void); /* 0x7957c */
 void guest_fn_1cd90_x(void); /* 0x1cd90 */

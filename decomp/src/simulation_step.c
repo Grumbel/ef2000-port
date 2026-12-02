@@ -45,7 +45,7 @@ void advance_player_frame_53ecc(void)
 	EF_F64(GROUND_HEIGHT) = guest_fn_82478(EF_S16(PLAYER_UNIT_WORD), HEIGHT_PROBE_DEPTH);
 
 	if (EF_U8(REPLAY_ACTIVE) != 0) {
-		guest_fn_53c80_x();
+		step_replay_drift();
 	} else if (EF_U8(TIME_SKIP_ALLOWED) != 0 && EF_U8(TIME_SKIP_ACTIVE) != 0) {
 		int32_t ticks_per_second = 50;
 		int32_t ticks = EF_U16(TIME_SKIP_TICKS);
@@ -70,4 +70,64 @@ void advance_player_frame_53ecc(void)
 	}
 
 	EF_S32(AIRSPEED_KNOTS) = (int32_t)truncate_9d72c(EF_F64(AIRSPEED) * EF_F64(KNOTS_PER_METRE_SECOND));
+}
+
+/* 0x53c80, 446 bytes. One replay frame. Byte 0x1a364e selects the
+   integrator (1 camera, 2..5 the drift steps, 10 the tick accumulator;
+   6..9 and anything else do nothing), then the player cell is read from
+   the map position divided by 2048. The mission-done word 0x126518 and
+   marker 0x1a363a update when the marker is already set, or when the
+   altitude float 0x1a5bb8 is above 0x185b80 and the cell kind is 1 or
+   view flag bit 6 is set. The nine dwords at 0x1a5bc0 are copied to
+   0x433f08, the three position floats are truncated into the player
+   position, and the view angles are taken from that same record. The
+   mode byte ends as 10 and dword 0x1a5b5c is cleared. */
+void step_replay_drift(void)
+{
+	uint8_t mode = EF_U8(REPLAY_ACTIVE);
+	int32_t cell;
+	int32_t kind;
+	float altitude;
+	float limit;
+	int direct;
+	int i;
+
+	switch (mode) {
+	case 1: integrate_camera_motion_53618(); break;
+	case 2: integrate_drift_5375c(); break;
+	case 3: integrate_drift_538e4(); break;
+	case 4: integrate_drift_539e0(); break;
+	case 5: integrate_drift_53aec(); break;
+	case 10: accumulate_ticks_53c10(); break;
+	default: break;
+	}
+
+	cell = (int32_t)(int16_t)read_plane_cell(0, EF_S32(POSITION + 4) / 2048,
+	                                         EF_S32(POSITION) / 2048);
+	if (cell == -1)
+		kind = -1;
+	else
+		kind = record_type_value_a17e8((int16_t)cell);
+
+	altitude = *(float *)ef_guest_memory_ptr(0x001a5bb8u);
+	limit = *(float *)ef_guest_memory_ptr(0x00185b80u);
+	direct = EF_S16(0x00126518u) == 0 && EF_U8(0x001a363au) != 0;
+	if (direct || (altitude > limit && ((int16_t)kind == 1 ||
+	                                    (EF_U8(0x00425bc4u) & 0x40u) != 0))) {
+		EF_U16(0x00126518u) = 1;
+		EF_U8(0x001a363au) = (uint8_t)(EF_U32(0x001a5b38u) == 0);
+	}
+	if (EF_U32(0x001a5b38u) == 0)
+		EF_U8(0x001a5c0cu) = 1;
+
+	for (i = 0; i < 9; i++)
+		EF_U32(0x00433f08u + (ef_addr32)i * 4u) = EF_U32(0x001a5bc0u + (ef_addr32)i * 4u);
+	EF_U8(REPLAY_ACTIVE) = 10;
+	EF_U32(0x001a5b5cu) = 0;
+	EF_S32(POSITION + 4) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5c00u));
+	EF_S32(POSITION + 8) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bb8u));
+	EF_S32(POSITION) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bbcu));
+	EF_U16(0x00127d3cu) = (uint16_t)angle_d13ac(0x001a5bc0u);
+	EF_U16(0x00127d3eu) = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
+	EF_U16(0x00127d40u) = (uint16_t)angle_d13ec(0x001a5bc0u);
 }

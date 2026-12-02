@@ -67,7 +67,7 @@ void refresh_row_target_857bc(int16_t row)
     entry = current_entry(rec);
     switch (EF_U8(entry + ENTRY_KIND)) {
     case KIND_LAND:
-        guest_fn_2b1f4_x(row, 5);
+        set_grid_link_state((int16_t)row, 5);
         guest_fn_8516c_x(row);
         return;
     case KIND_LAUNCH:
