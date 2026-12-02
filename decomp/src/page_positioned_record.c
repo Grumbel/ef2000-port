@@ -47,7 +47,7 @@ void start_positioned_page_record_a04b4(uint32_t record_index, uint32_t point_in
         EF_U32(0x001600b8u) = flag != 0u ? EF_U8(record + 0x1cu) : 1u;
         EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
             EF_U32(0x00132b14u), (uint32_t)(int32_t)EF_S16(record));
-        guest_fn_160255_x();
+        append_positioned_script_entry_160255();
     }
     guest_callptr4_x(EF_U32(0x00132ad8u),
         (uint32_t)(EF_S32(world) >> 16),
@@ -161,7 +161,7 @@ void start_offset_page_record_a0704(uint32_t record_index, uint32_t point_index)
         }
         EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
             EF_U32(0x00132b14u), (uint32_t)(int32_t)EF_S16(record));
-        guest_fn_160255_x();
+        append_positioned_script_entry_160255();
     }
     guest_callptr4_x(EF_U32(0x00132ad8u),
         (uint32_t)(EF_S32(world) >> 16),
@@ -216,7 +216,7 @@ void start_coordinate_page_record_a2728(uint32_t record_index, uint32_t point_x,
         EF_U32(0x001600b8u) = flag != 0u ? EF_U8(record + 0x1cu) : 1u;
         EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
             EF_U32(0x00132b14u), (uint32_t)(int32_t)EF_S16(record));
-        guest_fn_160255_x();
+        append_positioned_script_entry_160255();
     }
     guest_callptr4_x(EF_U32(0x00132ad8u),
         (uint32_t)(EF_S32(world) >> 16),
@@ -314,7 +314,7 @@ void start_chain_page_record_a0228(uint32_t record_index, uint32_t point_index)
         }
         EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
             EF_U32(0x00132b14u), (uint32_t)(int32_t)EF_S16(record));
-        guest_fn_160255_x();
+        append_positioned_script_entry_160255();
     }
     guest_callptr4_x(EF_U32(0x00132ad8u),
         (uint32_t)(EF_S32(world) >> 16),
@@ -440,7 +440,7 @@ void start_biased_page_record_9fc00(uint32_t record_index, uint32_t point_index)
         }
         EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
             EF_U32(0x00132b14u), (uint32_t)(int32_t)EF_S16(record));
-        guest_fn_160255_x();
+        append_positioned_script_entry_160255();
     }
     guest_callptr4_x(EF_U32(0x00132ad8u),
         (uint32_t)(EF_S32(world) >> 16),

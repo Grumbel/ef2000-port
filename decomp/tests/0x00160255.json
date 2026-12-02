@@ -1,0 +1,199 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00160255",
+  "function_size": 212,
+  "notes": "The renderer enqueue stub records the AX sort key. The probe compares that key and each written queue table entry.",
+  "cases": [
+    {
+      "name": "zero_vector_and_default_distance",
+      "registers": {
+        "esi": 12345,
+        "edi": 67890,
+        "ebp": 98765
+      },
+      "memory": [
+        {
+          "address": "0x1600a8",
+          "hex": "03efcdab00311e0000321e0000331e00021200009b37000000000000"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "13"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "000000000000000000000000"
+        },
+        {
+          "address": "0x1e3300",
+          "hex": "5a74230109ff"
+        },
+        {
+          "address": "0x146e52",
+          "hex": "0000"
+        },
+        {
+          "address": "0x4208a8",
+          "hex": "007d0000"
+        },
+        {
+          "address": "0xc41b0",
+          "hex": "66a300341e00c390"
+        }
+      ]
+    },
+    {
+      "name": "negative_plane_distance",
+      "registers": {
+        "esi": 12345,
+        "edi": 67890,
+        "ebp": 98765
+      },
+      "memory": [
+        {
+          "address": "0x1600a8",
+          "hex": "03efcdab00311e0000321e0000331e00021200009b37000044550000"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "13"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "000001000000020000000300"
+        },
+        {
+          "address": "0x1e3300",
+          "hex": "5a74230109ff"
+        },
+        {
+          "address": "0x146e52",
+          "hex": "0300"
+        },
+        {
+          "address": "0x4208a8",
+          "hex": "ffffffff"
+        },
+        {
+          "address": "0xc41b0",
+          "hex": "66a300341e00c390"
+        }
+      ]
+    },
+    {
+      "name": "negative_z_and_wrapping_key",
+      "registers": {
+        "esi": 12345,
+        "edi": 67890,
+        "ebp": 98765
+      },
+      "memory": [
+        {
+          "address": "0x1600a8",
+          "hex": "03efcdab00311e0000321e0000331e00021200009b370000ffffffff"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "13"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "0080feff008002000080f6ff"
+        },
+        {
+          "address": "0x1e3300",
+          "hex": "5a74230109ff"
+        },
+        {
+          "address": "0x146e52",
+          "hex": "1100"
+        },
+        {
+          "address": "0x4208a8",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xc41b0",
+          "hex": "66a300341e00c390"
+        }
+      ]
+    },
+    {
+      "name": "extreme_vector_and_last_regular_slot",
+      "registers": {
+        "esi": 12345,
+        "edi": 67890,
+        "ebp": 98765
+      },
+      "memory": [
+        {
+          "address": "0x1600a8",
+          "hex": "03efcdab00311e0000321e0000331e00021200009b37000000000080"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "13"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "00000080ffffff7f0080ffff"
+        },
+        {
+          "address": "0x1e3300",
+          "hex": "5a74230109ff"
+        },
+        {
+          "address": "0x146e52",
+          "hex": "ff07"
+        },
+        {
+          "address": "0x4208a8",
+          "hex": "7b000000"
+        },
+        {
+          "address": "0xc41b0",
+          "hex": "66a300341e00c390"
+        }
+      ]
+    },
+    {
+      "name": "non_default_positive_distance",
+      "registers": {
+        "esi": 12345,
+        "edi": 67890,
+        "ebp": 98765
+      },
+      "memory": [
+        {
+          "address": "0x1600a8",
+          "hex": "03efcdab00311e0000321e0000331e00021200009b37000090785634"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "13"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "ff7f00000080000001800000"
+        },
+        {
+          "address": "0x1e3300",
+          "hex": "5a74230109ff"
+        },
+        {
+          "address": "0x146e52",
+          "hex": "2d01"
+        },
+        {
+          "address": "0x4208a8",
+          "hex": "017d0000"
+        },
+        {
+          "address": "0xc41b0",
+          "hex": "66a300341e00c390"
+        }
+      ]
+    }
+  ]
+}

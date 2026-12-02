@@ -983,3 +983,5 @@ addr	size	type	name	evidence	notes
 0x004dd838	4	int32_t	g_dig_service_buffer_index	105648 original ASM	Current buffer index read as a signed word from the driver
 0x004dd83c	4	uint32_t	g_dig_service_mixed_samples	105648 original ASM	Number of active samples mixed this service call
 0x004dd840	8	uint16_t[4]	g_dig_service_buffer_message	105648 original ASM	Buffer completion request; words at +4 and +6 set by the service
+0x001600bc	4	uint32_t	g_script_record_page	render_page and 160255 ASM	Low word copied to the queued record parameter
+0x004208a8	4	int32_t	g_view_minimum_plane_distance	ceb40 and 160255 ASM	Minimum distance after the view test, initially 0x7d00

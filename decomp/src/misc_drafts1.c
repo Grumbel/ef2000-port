@@ -4647,7 +4647,7 @@ static void start_script_record(int32_t n, uint32_t extra)
     }
     g_script_record_lookup_result = guest_callptr_stack1_ret_x(
         g_script_record_lookup_hook, (uint32_t)(int32_t)(int16_t)EF_U16(rec));
-    guest_fn_160255_x();
+    append_positioned_script_entry_160255();
 }
 
 /* 0xa060c, 245 bytes. Start the script record number N of the current page. */

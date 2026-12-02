@@ -179,7 +179,7 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
         source = EF_U32(frame + 16u);
         EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
             EF_U32(0x00132b14u), (uint32_t)(int32_t)EF_S16(source));
-        guest_fn_160255_x();
+        append_positioned_script_entry_160255();
         state = page_history_state(frame);
         count = EF_S16(state + 20u);
         if (count != 0) {
@@ -207,7 +207,7 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
                         EF_U32(0x001600b8u) = 1u;
                         EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
                             EF_U32(0x00132b14u), identifier);
-                        guest_fn_160255_x();
+                        append_positioned_script_entry_160255();
                     }
                     state = page_history_state(frame);
                     count = EF_S16(frame + 24u);
