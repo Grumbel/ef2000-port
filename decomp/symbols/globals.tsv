@@ -886,3 +886,5 @@ addr	size	type	name	evidence	notes
 0x00464438	1	uint8_t	g_cfg_language	original e882c ASM	language of the current text line
 0x00464439	1	uint8_t	g_cfg_current_language	original e882c ASM	language whose text lines are kept
 0x0010e364	176	ef_decimal_threshold[22]	g_decimal_thresholds	0x10e35f returns inline table address	High dword first; zero, powers of ten and upper sentinel.
+0x00132a78	4	ef_addr32	g_tactcom_error_path	8b437	Path passed to the startup log handler.
+0x00464472	2	uint16_t	g_tactcom_hardware_mode	8b4ce	Video probe selector, remapped to a character on startup.
