@@ -276,11 +276,13 @@ void renderer_reset_opcode_b_c54d6(uint32_t index);
 
 /* DOS INT 21 register-block adapter. */
 void dos_int21_register_gate(void); /* 0x9c5bb */
+uint64_t dos_call_2502_348(uint32_t vector); /* 0x348 */
 uint32_t dos_regblock_int21_11f287(ef_addr32 regs, ef_addr32 environment);
 uint8_t dos_dispatch_int21_11f287(uint32_t *a, uint32_t *b, uint32_t *c,
                                   uint32_t *d, uint32_t *s, uint32_t *i);
 void dos_status_bridge_11f287(uint32_t context, uint32_t carry_mask); /* 0x1101e3 */
 #ifdef __WATCOMC__
+#pragma aux dos_call_2502_348 parm [eax] value [edx eax] modify exact [eax edx]
 #pragma aux dos_regblock_int21_11f287 parm [eax] [edx] value [eax] modify exact [eax edx]
 #pragma aux dos_status_bridge_11f287 parm [eax] [edx] modify exact [eax]
 #endif

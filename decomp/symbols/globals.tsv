@@ -1012,3 +1012,5 @@ addr	size	type	name	evidence	notes
 0x0017f05c	1	uint8_t	g_x87_vector_number	0x120c62 reads the interrupt number	used by the DOS and DPMI x87 vector services
 0x0017f05f	1	uint8_t	g_x87_delivery_mode	0x120c92 selects the handler entry	0x20 selects the alternate x87 entry
 0x0017ee40	10	uint8_t[10]	g_x87_overflow_operand	0x1209f4 selects the extended replacement operand	80-bit x87 format
+0x00196148	24	uint32_t[6]	g_x32_dos_registers	0x348 and 0x324 prepare the DOS register block	EAX EBX ECX EDX ESI EDI
+0x00196164	12	uint16_t[6]	g_x32_dos_segments	0x365 loads DS and ES for DOS	ES CS SS DS FS GS

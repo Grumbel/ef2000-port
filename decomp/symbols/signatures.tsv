@@ -4017,3 +4017,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x001209b5	handle_x87_overflow_1209b5	EBX:uint32_t,EDI:ef_addr32,EBP:ef_addr32,ST0:float10	ST0:float10	eax,ebx,ecx,edi,ebp	0	Caller 1208a0 restores EDX and ESI from its interrupt frame. BX selects the operation, EBP points to the saved environment, and destination is ES:EDI.
 0x00120928	handle_invalid_x87_120928	EAX:uint32_t,EBX:uint32_t,EDI:ef_addr32,EBP:ef_addr32,ST0:float10	CL:uint8_t	eax,ebx,esi,edi,ebp	0	Caller 12088b consumes CL; all GP registers restored by interrupt epilogue. AH supplies TOP, EBP points to the saved x87 environment.
 0x0011f287	dos_regblock_int21_11f287	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Caller at 110059 reads the aliased register block and discards EDX. Carries the DOS status to 1101e3.
+0x00000348	dos_call_2502_348	EAX:uint32_t	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	Caller sites 788 and 840 store EAX as offset and DX as selector.

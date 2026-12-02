@@ -1,0 +1,66 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00000348",
+  "function_size": 135,
+  "interrupt_stubs": {
+    "0x21": "0x1e2000"
+  },
+  "notes": "Use --flat-segments. The stub logs the DOS input registers and selectors, then returns distinct registers and changes DS and ES.",
+  "cases": [
+    {
+      "name": "timer",
+      "registers": {
+        "eax": 8,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x196148", "hex": "010000000200000003000000040000000500000006000000"},
+        {"address": "0x196164", "hex": "100034125634100000000000"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e008c0518001e008c1d1a001e00bbcefaaddeb942322212ba43332313be44342414bf4535251566b808008ec08ed8b840302010f8c3"}
+      ]
+    },
+    {
+      "name": "x87",
+      "registers": {
+        "eax": 117,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x196148", "hex": "785634122143658700000000050000000800000010000000"},
+        {"address": "0x196164", "hex": "080034125634100000000000"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e008c0518001e008c1d1a001e00bbcefaaddeb942322212ba43332313be44342414bf4535251566b808008ec08ed8b840302010f8c3"}
+      ]
+    },
+    {
+      "name": "full_vector_argument",
+      "registers": {
+        "eax": 2557891634,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x196148", "hex": "000000000000000000000000000000000000000000000000"},
+        {"address": "0x196164", "hex": "000034125634100000000000"},
+        {"address": "0x1e0000", "hex": "00000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e2000", "hex": "a300001e00891d04001e00890d08001e0089150c001e00893510001e00893d14001e008c0518001e008c1d1a001e00bbcefaaddeb942322212ba43332313be44342414bf4535251566b808008ec08ed8b840302010f8c3"}
+      ]
+    }
+  ]
+}
