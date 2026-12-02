@@ -151,3 +151,65 @@ void EF_CDECL mix_digital_sample_1177f4(ef_addr32 sample)
         EF_U32(sample + 0x18u + slot) = 0;
     } while (cursors.destination < g_dig_mix_buffer_end);
 }
+
+extern uint8_t g_dig_pan_curve[128];
+
+static int32_t clamp_sample_control(int32_t value)
+{
+    if (value < 0)
+        return 0;
+    if (value > 127)
+        return 127;
+    return value;
+}
+
+/* 0x10535c. Update per-channel gains or rebuild the 8-bit PCM gain tables. */
+void EF_CDECL update_dig_sample_gain_10535c(ef_addr32 sample)
+{
+    int32_t volume = EF_S32(sample + 0x40u);
+    int32_t pan = EF_S32(sample + 0x44u);
+    ef_addr32 driver;
+    uint32_t format, output_format;
+    int32_t effective, gain;
+    unsigned left, right, i;
+    int split_channels;
+    int signed_pcm;
+
+    if (volume < 0 || volume > 127) {
+        volume = clamp_sample_control(volume);
+        EF_S32(sample + 0x40u) = volume;
+    }
+    if (pan < 0 || pan > 127) {
+        pan = clamp_sample_control(pan);
+        EF_S32(sample + 0x44u) = pan;
+    }
+
+    driver = EF_U32(sample);
+    effective = (int32_t)((uint32_t)volume * EF_U32(driver + 0x68u)) / 127;
+    effective = clamp_sample_control(effective);
+    format = EF_U32(sample + 0x34u);
+    if (format == 1 || format == 3) {
+        EF_S32(sample + 0x48u) = effective * g_dig_pan_curve[127 - pan] / 127;
+        EF_S32(sample + 0x448u) = effective * g_dig_pan_curve[pan] / 127;
+        return;
+    }
+
+    gain = effective == 0 ? 0 : effective + 1;
+    output_format = EF_U32(driver + 0x18u);
+    split_channels = output_format == 2 || output_format == 3 ||
+        (output_format <= 1 && (format == 2 || format == 3));
+    left = split_channels ? g_dig_pan_curve[127 - pan] : 0;
+    right = split_channels ? g_dig_pan_curve[pan] : 0;
+    signed_pcm = (EF_U8(sample + 0x38u) & 1u) != 0;
+    for (i = 0; i < 256; ++i) {
+        int32_t input = signed_pcm ? (int8_t)i : (int32_t)i - 128;
+        int32_t scaled = input * gain * 2;
+
+        if (split_channels) {
+            EF_S32(sample + 0x48u + i * 4u) = (scaled * (int32_t)left) >> 7;
+            EF_S32(sample + 0x448u + i * 4u) = (scaled * (int32_t)right) >> 7;
+        } else {
+            EF_S32(sample + 0x48u + i * 4u) = scaled;
+        }
+    }
+}

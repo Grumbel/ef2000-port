@@ -1457,7 +1457,7 @@ void guest_fn_1023b0(void); /* 0x1023b0 */
 void guest_fn_1110c5(void); /* 0x1110c5 */
 uint32_t guest_fn_c3f70(uint32_t size); /* 0xc3f70 EAX */
 uint32_t guest_fn_101f88(uint32_t handle, uint32_t message, uint32_t a, uint32_t b); /* 0x101f88 cdecl */
-void guest_fn_10535c(ef_addr32 object); /* 0x10535c cdecl */
+void EF_CDECL update_dig_sample_gain_10535c(ef_addr32 sample);
 void guest_fn_1052f0(uint32_t handle); /* 0x1052f0 cdecl */
 #pragma aux guest_fn_1052f0 parm caller [] modify [eax ebx ecx edx]
 uint32_t guest_fn_f8248(void); /* 0xf8248 */

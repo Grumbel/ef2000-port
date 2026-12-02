@@ -996,3 +996,4 @@ addr	size	type	name	evidence	notes
 0x0017e288	4	uint32_t	g_dig_resample_step	1177f4 original ASM	Byte advance without phase carry
 0x0017e28c	4	uint32_t	g_dig_resample_next_step	1177f4 original ASM	Byte advance with phase carry
 0x004dd7e4	4	uint32_t	g_dig_resample_tolerance	1177f4 original ASM	Maximum deviation from unity before resampling
+0x0017d2dc	128	uint8_t[128]	g_dig_pan_curve	10535c original ASM	Pan curve indexed by pan for right and 127 minus pan for left

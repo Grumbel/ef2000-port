@@ -175,7 +175,7 @@ void set_pair_106740(ef_addr32 object, uint32_t first, uint32_t second)
         return;
     EF_U32(object + 0x34u) = first;
     EF_U32(object + 0x38u) = second;
-    guest_fn_10535c(object);
+    update_dig_sample_gain_10535c(object);
 }
 
 /* 0x10677c, 16 bytes. Dword +0x3c = value. */
@@ -204,7 +204,7 @@ void set_field_10679c(ef_addr32 object, uint32_t value)
     if (object == 0 || value == EF_U32(object + 0x40u))
         return;
     EF_U32(object + 0x40u) = value;
-    guest_fn_10535c(object);
+    update_dig_sample_gain_10535c(object);
 }
 
 /* 0x1067cc, 30 bytes. As 0x10679c for +0x44. */
@@ -213,7 +213,7 @@ void set_field_1067cc(ef_addr32 object, uint32_t value)
     if (object == 0 || value == EF_U32(object + 0x44u))
         return;
     EF_U32(object + 0x44u) = value;
-    guest_fn_10535c(object);
+    update_dig_sample_gain_10535c(object);
 }
 
 /* 0x10682c, 16 bytes. Dword +0x30 = value. */
@@ -286,7 +286,7 @@ void set_and_notify_106988(ef_addr32 object, uint32_t value)
     for (i = 0; i < EF_S32(object + 0x60u); ++i) {
         ef_addr32 entry = EF_U32(object + 0x5cu) + (uint32_t)i * 0x894u;
         if (EF_U32(entry + 4u) != 1)
-            guest_fn_10535c(entry);
+            update_dig_sample_gain_10535c(entry);
     }
 }
 

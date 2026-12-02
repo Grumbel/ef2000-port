@@ -3990,7 +3990,7 @@ void reset_stream_block_106644(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u
     EF_U32(p + 0x848u) = 0u;
     EF_U32(p + 0x84cu) = 0u;
     EF_U32(p + 0x850u) = 0u;
-    guest_fn_10535c(p);
+    update_dig_sample_gain_10535c(p);
 }
 
 /* 0x7fc34, 166 bytes. Remaining share of entry INDEX in the table at 0x1f9078: when the record's size (0xd7730) is 1 the value is the record's own 0xd771c result; with a nonzero SCALE and a positive size the value is the own result minus SCALE * own / size (clamped at 0), otherwise the plain own result. */

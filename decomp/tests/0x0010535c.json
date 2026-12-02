@@ -1,0 +1,207 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0010535c",
+  "function_size": 747,
+  "notes": "The nonlinear synthetic pan curve makes channel placement observable. The probe compares control clamping and all gain-table writes.",
+  "cases": [
+    {
+      "name": "mono_unsigned",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "0000000000000000000000004e00000040000000"},
+        {"address": "0x1e4018", "hex": "00000000"},
+        {"address": "0x1e4068", "hex": "7f000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "mono_signed_overdriven_volume",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "000000000100000000000000c800000046000000"},
+        {"address": "0x1e4018", "hex": "01000000"},
+        {"address": "0x1e4068", "hex": "c8000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "mono_signed_silent",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "0000000001000000000000000000000040000000"},
+        {"address": "0x1e4018", "hex": "00000000"},
+        {"address": "0x1e4068", "hex": "6e000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "unsigned_split_output",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "0000000000000000000000007f0000003c000000"},
+        {"address": "0x1e4018", "hex": "02000000"},
+        {"address": "0x1e4068", "hex": "25000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "signed_split_output",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "0000000001000000000000005000000046000000"},
+        {"address": "0x1e4018", "hex": "03000000"},
+        {"address": "0x1e4068", "hex": "77000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "wide_input_selects_split",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "02000000010000000000000023000000baffffff"},
+        {"address": "0x1e4018", "hex": "00000000"},
+        {"address": "0x1e4068", "hex": "7f000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "channel_gains_format_one",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "0100000000000000000000006000000051000000"},
+        {"address": "0x1e4018", "hex": "01000000"},
+        {"address": "0x1e4068", "hex": "68000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "channel_gains_format_three",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "03000000010000000000000040000000f4010000"},
+        {"address": "0x1e4018", "hex": "03000000"},
+        {"address": "0x1e4068", "hex": "7d000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "negative_volume",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "000000000000000000000000ffffffff2d000000"},
+        {"address": "0x1e4018", "hex": "02000000"},
+        {"address": "0x1e4068", "hex": "78000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "wrapped_master_gain",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "0200000000000000000000007f0000002d000000"},
+        {"address": "0x1e4018", "hex": "00000000"},
+        {"address": "0x1e4068", "hex": "00000080"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    },
+    {
+      "name": "unrecognized_driver_format",
+      "registers": {
+        "esi": 44,
+        "edi": 55,
+        "ebp": 66
+      },
+      "stack_args": [
+        1978368
+      ],
+      "memory": [
+        {"address": "0x1e3000", "hex": "00401e00"},
+        {"address": "0x1e3034", "hex": "0200000000000000000000004b0000005f000000"},
+        {"address": "0x1e4018", "hex": "04000000"},
+        {"address": "0x1e4068", "hex": "7f000000"},
+        {"address": "0x17d2dc", "hex": "192b3f556d87a3c1e103274d759fcbf9295b8fc5fd3773b1f13377bd054f9be9398bdf358de743a10163c72d95ff6bd949bb2fa51d9713911193179d25af3bc959eb7f15ad47e38121c3670db55f0bb9691bcf853df7b37131f3b77d450fdba9794b1ff5cda78361412307edd5bfab99897b6f655d5753515153575d656f7b89"}
+      ]
+    }
+  ]
+}
