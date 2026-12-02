@@ -1,0 +1,105 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00120a52",
+  "function_size": 14,
+  "notes": "Use --flat-segments. The input is an 80-bit x87 value. Compare the entire live ST0 after the store and the bytes written at the unaligned destination.",
+  "cases": [
+    {
+      "name": "float_nearest",
+      "registers": {
+        "ebx": 2779054080,
+        "edi": 1966083
+      },
+      "x87_input": "0000000080000080ff3f",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    },
+    {
+      "name": "double_nearest",
+      "registers": {
+        "ebx": 2779054084,
+        "edi": 1966083
+      },
+      "x87_input": "0004000000000080ff3f",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    },
+    {
+      "name": "float_round_down",
+      "registers": {
+        "ebx": 2779054323,
+        "edi": 1966083
+      },
+      "x87_input": "0100000080000080ffbf",
+      "fpu_control": 1919,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    },
+    {
+      "name": "double_round_up",
+      "registers": {
+        "ebx": 2779054335,
+        "edi": 1966083
+      },
+      "x87_input": "0104000000000080ff3f",
+      "fpu_control": 2943,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    },
+    {
+      "name": "float_negative_zero",
+      "registers": {
+        "ebx": 2779054080,
+        "edi": 1966083
+      },
+      "x87_input": "00000000000000000080",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    },
+    {
+      "name": "double_infinity",
+      "registers": {
+        "ebx": 2779054084,
+        "edi": 1966083
+      },
+      "x87_input": "0000000000000080ff7f",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    },
+    {
+      "name": "float_overflow",
+      "registers": {
+        "ebx": 2779054080,
+        "edi": 1966083
+      },
+      "x87_input": "0000000000000080ff43",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    },
+    {
+      "name": "double_underflow",
+      "registers": {
+        "ebx": 2779054084,
+        "edi": 1966083
+      },
+      "x87_input": "0000000000000080ff37",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"}
+      ]
+    }
+  ]
+}

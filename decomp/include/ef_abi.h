@@ -4293,8 +4293,10 @@ void install_dpmi_x87_vector(void); /* 0x120c5e */
 #endif
 void guest_fn_120800_x(void); /* 0x120800 */
 void x87_unmask_exceptions(void); /* 0x120800 */
+void store_x87_st0_via_es(uint32_t format, ef_addr32 destination); /* 0x120a52 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux x87_unmask_exceptions modify exact []
+#pragma aux store_x87_st0_via_es parm [ebx] [edi] modify exact []
 #endif
 
 /* game_helpers79.c */

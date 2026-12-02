@@ -168,6 +168,11 @@ def validate_spec(spec, signature, image_size, default_guest_size=0x4000000):
             if fpu_control >= 0x10000:
                 raise ValueError(f'case {name}: invalid fpu control word')
             registers['fpu_control'] = fpu_control
+        if 'x87_input' in case:
+            value = bytes.fromhex(case['x87_input'])
+            if len(value) != 10 or sentinel + 16 > guest_size:
+                raise ValueError(f'case {name}: invalid 80-bit x87 input')
+            registers['x87_input'] = value
         args = [number(item, 'stack argument') for item in case.get('stack_args', [])]
         if len(args) != signature.stack_args_bytes // 4:
             raise ValueError(f'case {name}: expected {signature.stack_args_bytes // 4} stack arguments')
@@ -258,6 +263,12 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
         for segment in ('DS', 'ES', 'SS'):
             cpu.reg_write(getattr(x86_const, 'UC_X86_REG_' + segment), 16)
 
+    x87_input = inputs.get('x87_input')
+    if x87_input is not None:
+        # FLD m80real from the bytes that follow this six-byte instruction.
+        cpu.mem_write(sentinel, b'\xdb\x2d' + struct.pack('<I', sentinel + 6) + x87_input)
+        cpu.emu_start(sentinel, sentinel + 6, count=1)
+
     writes = []
     blocks = set()
 
@@ -310,12 +321,16 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
     if 'FPCW' in signature.outputs:
         regs['fpcw'] = cpu.reg_read(x86_const.UC_X86_REG_FPCW)
     if 'ST0' in signature.outputs:
-        # Store ST0 as a double through a stub at the sentinel (reg_read drops the
-        # exponent): fstp qword [esp-8].
-        cpu.mem_write(sentinel, b'\xdd\x5c\x24\xf8')
+        # Read ST0 through a store because Unicorn's register read drops the
+        # exponent. Keep all 80 bits when the fixture provides an x87 input.
+        if x87_input is None:
+            store, width = b'\xdd\x5c\x24\xf8', 8
+        else:
+            store, width = b'\xdb\x7c\x24\xf6', 10
+        cpu.mem_write(sentinel, store)
         try:
-            cpu.emu_start(sentinel, sentinel + 4, count=1)
-            regs['st0'] = bytes(cpu.mem_read(regs['esp'] - 8, 8))
+            cpu.emu_start(sentinel, sentinel + len(store), count=1)
+            regs['st0'] = bytes(cpu.mem_read(regs['esp'] - width, width))
         except Exception:
             regs['st0'] = None
     return cpu, regs, writes, blocks
