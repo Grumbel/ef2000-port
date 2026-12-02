@@ -1,0 +1,97 @@
+{
+  "address": "0x000f0cb6",
+  "function_size": 13,
+  "max_instructions": 100000,
+  "cases": [
+    {
+      "name": "positive_zero",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "00000000000000000000"}
+      ]
+    },
+    {
+      "name": "negative_zero",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "00000000000000000080"}
+      ]
+    },
+    {
+      "name": "positive_one",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "0000000000000080ff3f"}
+      ]
+    },
+    {
+      "name": "negative_one",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "0000000000000080ffbf"}
+      ]
+    },
+    {
+      "name": "quarter",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "0000000000000080fd3f"}
+      ]
+    },
+    {
+      "name": "pi_over_four",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "35c26821a2da0fc9fe3f"}
+      ]
+    },
+    {
+      "name": "pi_over_two",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "35c26821a2da0fc9ff3f"}
+      ]
+    },
+    {
+      "name": "three",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "00000000000000c00040"}
+      ]
+    },
+    {
+      "name": "negative_large",
+      "registers": {
+        "eax": "0x1e0000",
+        "esi": "0x12345678"
+      },
+      "memory": [
+        {"address": "0x1e0000", "hex": "1032547698badcfe08c0"}
+      ]
+    }
+  ]
+}
