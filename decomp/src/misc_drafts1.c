@@ -11508,7 +11508,7 @@ void dump_list_b2d04(ef_addr32 list, uint32_t e, uint32_t file, ef_addr32 fmt, u
     print_to_handle_b1bb0(file, 0x0018e3c8u, (uint32_t)(int32_t)(int16_t)s0, (uint32_t)(int32_t)(int16_t)s1,
                    (uint32_t)(int32_t)(int16_t)s2, (uint32_t)(int32_t)(int16_t)s3);
     while (node != 0u) {
-        guest_fn_b2b00_x(node, e, file);
+        dump_mission_node_b2b00(node, e, file);
         node = EF_U32(node + 4u);
     }
 }
