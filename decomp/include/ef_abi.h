@@ -5516,7 +5516,7 @@ int32_t parse_number_103e5c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 uint8_t classify_cell_85bc8(ef_addr32 pos);
 
 uint8_t init_mouse_ddbe0(void);
-void guest_fn_ddce8_x(void); /* 0xddce8 unknown, no arguments */
+void read_cd_track_table_ddce8(void); /* 0xddce8, cd_track_table.c */
 
 void init_once_101a90(void);
 ef_addr32 alloc_stream_slot_fa6d3(void);

@@ -1854,7 +1854,7 @@ uint8_t init_mouse_ddbe0(void)
         if (EF_U32(0x004260b0u) == 0u || EF_U32(0x00426098u) == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x0019053cu);
         if (query_mouse_ddc88() != 0u)
-            guest_fn_ddce8_x();
+            read_cd_track_table_ddce8();
         push_handler_9c3cf(0x000de374u);
     }
     return EF_U8(0x0015ee99u);
