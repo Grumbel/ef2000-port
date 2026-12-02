@@ -5590,9 +5590,10 @@ uint32_t hash_and_run_ea20c(ef_addr32 obj, ef_addr32 text);
 uint32_t guest_fn_d66c2_x(void); /* 0xd66c2 unknown, no arguments, result in EAX */
 uint8_t guest_fn_106f10_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x106f10 EAX/EDX/EBX/ECX -> AL */
 uint8_t open_tracker_106f10(ef_addr32 slot, uint8_t port, uint32_t rate, uint32_t duration);
-int32_t guest_fn_117f68(ef_addr32 record, uint32_t port, uint32_t a, uint32_t b, uint32_t c); /* 0x117f68 EAX/EDX/EBX/ECX + 1 stack, ret 4 */
+int32_t open_serial_driver_117f68(ef_addr32 record, uint32_t port,
+                                 uint32_t options, uint32_t tx_size, uint32_t rx_size);
+#pragma aux open_serial_driver_117f68 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify [eax ebx ecx edx]
 /* Head tracker open: EBX/ECX/EDX are not preserved. */
-#pragma aux guest_fn_117f68 value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_106f10_x parm [eax] [edx] [ebx] [ecx] value [al] modify [eax ebx ecx edx]
 #pragma aux open_tracker_106f10 parm [eax] [edx] [ebx] [ecx] value [al] modify [eax ebx ecx edx]
 void draw_quad_curve_fd164(uint32_t shift, uint32_t control, uint32_t end, uint32_t start);

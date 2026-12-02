@@ -1003,3 +1003,4 @@ addr	size	type	name	evidence	notes
 0x0017e2b0	4	uint32_t	g_serial_transmit_lock	117f68 and 118290 original ASM	Locked range associated with the first buffered record
 0x0017e2b4	4	uint32_t	g_serial_buffer_lock	117f68 and 118290 original ASM	Locked range associated with the allocated buffer
 0x0017e2b8	4	uint32_t	g_serial_context_lock	117f68 and 118290 original ASM	Locked range containing the UART slot table
+0x0017e290	8	uint16_t[4]	g_serial_port_bases	117f68 original ASM	UART I/O base addresses indexed by COM port

@@ -2278,7 +2278,7 @@ uint8_t open_tracker_106f10(ef_addr32 slot, uint8_t port, uint32_t rate, uint32_
         stdout_printf_cd12e(0x00194abcu); /* "No memory for serial data.\n" */
         return 1u;
     }
-    result = guest_fn_117f68(EF_U32(slot), port, 1u, TRACKER_FIFO_SIZE, TRACKER_FIFO_SIZE);
+    result = open_serial_driver_117f68(EF_U32(slot), port, 1u, TRACKER_FIFO_SIZE, TRACKER_FIFO_SIZE);
     if (result == -1)
         return 1u;
     if (result != 0)
