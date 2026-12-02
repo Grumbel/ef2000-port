@@ -17177,7 +17177,7 @@ void update_threat_value_24074(uint32_t ax, uint32_t dx)
 
 	if (ua == 0u)
 		return;
-	guest_fn_243ac_x(a);
+	update_indexed_object_relation((int16_t)a);
 	if ((int16_t)a == (int16_t)b)
 		return;
 	if (ub == 0u) {

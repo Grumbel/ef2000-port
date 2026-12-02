@@ -7003,7 +7003,7 @@ uint8_t row_needs_attention_2c224(uint32_t ax);
 
 uint8_t row_has_active_unit_2bfcc(uint32_t ax);
 void update_threat_value_24074(uint32_t ax, uint32_t dx);
-void guest_fn_243ac_x(int32_t unit); /* 0x243ac EAX */
+void update_indexed_object_relation(int16_t index); /* 0x243ac AX, object_target_share.c */
 
 void dump_state_block_a_9ac84(ef_addr32 stream);
 void dump_state_block_b_9ae44(ef_addr32 stream);
