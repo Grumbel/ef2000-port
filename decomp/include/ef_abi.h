@@ -4780,6 +4780,7 @@ uint32_t guest_fn_2bb64(int32_t id); /* 0x2bb64 AX -> AX */
 void compute_view_marker_75f00(void);
 void update_frame_display(void);
 void update_cockpit_frame(void);
+void prepare_cockpit_geometry(void);
 void update_warning_lamps(ef_addr32 previous_unit);
 #ifdef __WATCOMC__
 #pragma aux update_warning_lamps parm [ecx] modify exact [eax]

@@ -21,7 +21,6 @@ extern double g_cockpit_tracking_range;
 extern double g_cockpit_track_delta_x;
 extern double g_cockpit_track_delta_z;
 
-extern void guest_fn_5fefc(void);
 extern void guest_fn_5cbc8(void);
 
 /* Horizontal separation in cockpit mode 6, with the two type offsets. */
@@ -90,7 +89,7 @@ void update_cockpit_frame(void)
     }
 
     get_standard_info_6460();
-    guest_fn_5fefc();
+    prepare_cockpit_geometry();
     if (EF_U8(0x00122886u) != 0u) {
         if (EF_U8(0x001a81e2u) == 0u)
             update_flight_62454();

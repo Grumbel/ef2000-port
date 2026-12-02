@@ -923,3 +923,21 @@ addr	size	type	name	evidence	notes
 0x001f909a	1	uint8_t	g_unit_warning_latched	0x58add reads and sets	Watched-unit warning has played.
 0x001a30a0	8	double	g_warning_value	0x58a6b compares	Input to the one-shot low-value warning.
 0x00185e22	8	double	g_warning_value_minimum	0x58a71 compares	Threshold for the one-shot low-value warning.
+0x001a81ae	40	ef_cockpit_geometry	g_cockpit_geometry	0x5fefc	Cockpit geometry.
+0x001a7d20	4	int32_t	g_cockpit_extent_left	0x5fefc	Cockpit geometry.
+0x001a7d1c	4	int32_t	g_cockpit_extent_right	0x5fefc	Cockpit geometry.
+0x001a7d24	4	uint32_t	g_cockpit_range	0x5fefc	Cockpit geometry.
+0x001a7d10	4	uint32_t	g_cockpit_range_squared	0x5fefc	Cockpit geometry.
+0x0012821e	1	int8_t	g_cockpit_range_index	0x5fefc	Cockpit geometry.
+0x001a81e2	1	uint8_t	g_cockpit_alternate_geometry	0x5fefc	Cockpit geometry.
+0x00128214	2	int16_t	g_cockpit_aperture_x	0x5fefc	Cockpit geometry.
+0x00128216	2	int16_t	g_cockpit_aperture_y	0x5fefc	Cockpit geometry.
+0x0012823f	1	uint8_t	g_cockpit_tilt_index	0x5fefc	Cockpit geometry.
+0x00128240	20	int32_t[]	g_cockpit_range_table	0x5fefc	Cockpit geometry.
+0x00128254	16	int32_t[]	g_cockpit_alternate_range_table	0x5fefc	Cockpit geometry.
+0x00128264	20	int32_t[]	g_cockpit_aperture_table	0x5fefc	Cockpit geometry.
+0x00128278	4	int32_t[]	g_cockpit_tilt_table	0x5fefc	Cockpit geometry.
+0x00128224	8	double	g_cockpit_angle_x	0x5fefc	Cockpit geometry.
+0x0012822c	8	double	g_cockpit_angle_y	0x5fefc	Cockpit geometry.
+0x00186085	8	double	g_cockpit_angle_scale_a	0x5fefc	Cockpit geometry.
+0x0018608d	8	double	g_cockpit_angle_scale_b	0x5fefc	Cockpit geometry.
