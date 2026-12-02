@@ -3984,3 +3984,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000f0cb6	extended_tangent_f0cb6	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0xf0cb6 saves ESI, selects operation 1 and calls 0xf0aa8; caller 0xef1c0.
 0x00004a90	arcEndgameAccept	EAX:ef_addr32		ebx,edx,esi,edi,ebp	0	Close the parent widget before falling through to 0x4aa0; widget callback.
 0x00004aa0	show_next_arcade_mission			ebx,edx,esi,edi,ebp	0	Original 0x4aa0 saves EBX, EDX, ESI and EDI; callers at 0x4a79 and 0x4a90.
+0x0008b274	candidate_game_main	EAX:uint32_t,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Caller watcom_cmain at 0x9bd60; saves EBX and ECX, EDX scratch.
