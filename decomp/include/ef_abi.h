@@ -1831,7 +1831,7 @@ void init_keys_cd430(void);
 void install_handlers_d1f10(void);
 void count_hit_d37f4(ef_addr32 object);
 void copy_block_d7c40(void);
-uint32_t permute_block_d7e94(void);
+void permute_block_d7e94(void);
 void advance_position_d8358(int16_t delta);
 void reset_scale_dc3d5(void);
 uint32_t query_mouse_ddc88(void);
@@ -1849,7 +1849,7 @@ void guest_fn_ca874(ef_addr32 a, ef_addr32 b); /* 0xca874 */
 void purge_groups_cb9f4(ef_addr32 head, ef_addr32 tail, ef_addr32 list, uint32_t extra, ef_addr32 updates, int32_t update_count); /* 0xcb9f4 EAX/EDX/EBX/ECX + 2 stack, ret 8 */
 void guest_fn_d663c(ef_addr32 a); /* 0xd663c */
 void guest_fn_d7bf0(void); /* 0xd7bf0 */
-uint32_t guest_fn_d8170(ef_addr32 a); /* 0xd8170 */
+void render_terrain_quad(ef_addr32 stream); /* 0xd8170 */
 void guest_fn_dc2c0(void); /* 0xdc2c0 */
 
 /* runtime_helpers2.c */

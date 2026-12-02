@@ -5431,7 +5431,7 @@ void build_clip_records_d7f0c(void)
 	W(0x0015bb10u) = W(0x0015baf8u);
 	W(0x0015bb12u) = W(0x0015baf2u);
 	W(0x0015bb14u) = W(0x0015baf4u);
-	guest_fn_d8170(0x0015bb02u);
+	render_terrain_quad(0x0015bb02u);
 	a = S16W(0x0015bb08u);
 	b = S16W(0x0015bb0cu);
 	if (!(a > b))
@@ -5465,7 +5465,7 @@ void build_clip_records_d7f0c(void)
 		if (a > b)
 			a = b;
 		W(0x0015bb28u) = (uint16_t)a;
-		guest_fn_d8170(0x0015bb16u);
+		render_terrain_quad(0x0015bb16u);
 		return;
 	}
 	W(0x0015bb16u) = W(0x0015bb02u);
@@ -5499,7 +5499,7 @@ void build_clip_records_d7f0c(void)
 		W(0x0015bb18u) = 5u;
 		W(0x0015bb2cu) = W(0x0015bdc8u);
 	}
-	guest_fn_d8170(0x0015bb16u);
+	render_terrain_quad(0x0015bb16u);
 #undef W
 #undef S16W
 }

@@ -941,3 +941,8 @@ addr	size	type	name	evidence	notes
 0x0012822c	8	double	g_cockpit_angle_y	0x5fefc	Cockpit geometry.
 0x00186085	8	double	g_cockpit_angle_scale_a	0x5fefc	Cockpit geometry.
 0x0018608d	8	double	g_cockpit_angle_scale_b	0x5fefc	Cockpit geometry.
+0x0015bb48	1	uint8_t	g_terrain_use_quad_shades	d8173 checks	Selects the terrain colour-stream path.
+0x00420eb1	1	uint8_t	g_terrain_reverse_quad_shades	d8180 checks	Swap the current and previous shade pairs.
+0x00420eae	2	uint16_t	g_terrain_previous_quad_index	d8214 stores	Saved terrain quad index for the next shade pair.
+0x0015baee	2	uint16_t	g_terrain_current_quad_index	d820e reads	Index in the main terrain quad input record.
+0x0015bad8	22	ef_terrain_colour_quad	g_terrain_colour_quad	d81e8 submits	Shaded terrain stream with four vertex shades.

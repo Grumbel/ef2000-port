@@ -905,7 +905,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000d1f10	install_handlers_d1f10			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d1f10 (73 bytes); Install the four handler pairs.; callers 69fac@69fbd; docs/compiler-abi.md
 0x000d37f4	count_hit_d37f4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d37f4 (80 bytes); Count a hit when the cell under the object equals dword 0x159144 + 0xe0.; callers none direct; docs/compiler-abi.md
 0x000d7c40	copy_block_d7c40			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d7c40 (118 bytes); ; callers none direct; docs/compiler-abi.md
-0x000d7e94	permute_block_d7e94		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d7e94 (118 bytes); ; callers d86e0@d8993,d86e0@d89cb,d86e0@d8cd2; docs/compiler-abi.md
+0x000d7e94	permute_block_d7e94			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d7e94 (118 bytes); ; callers d86e0@d8993,d86e0@d89cb,d86e0@d8cd2; docs/compiler-abi.md
 0x000d8358	advance_position_d8358	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d8358 (96 bytes); Advance the wrapping position at word 0x15bb3c by delta/4.; callers 95e58@97033; docs/compiler-abi.md
 0x000dc3d5	reset_scale_dc3d5			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000dc3d5 (91 bytes); Reset the scale factors and the patched shift counts to 8.; callers dc314@dc329; docs/compiler-abi.md
 0x000ddc88	query_mouse_ddc88		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ddc88 (96 bytes); ; callers ddbe0@ddc69; docs/compiler-abi.md
@@ -3991,3 +3991,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000601c	update_cockpit_frame			ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x767c0; EAX scratch, AH cleared, restores EBX ECX EDX ESI.
 0x000589c0	update_warning_lamps	ECX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x62cf; ECX supplies the previous cue if the first entry has no signal; EAX scratch.
 0x0005fefc	prepare_cockpit_geometry			ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x605f; no register inputs; saves all except EAX.
+0x000d8170	render_terrain_quad	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Direct callers d7f83, d822b, d8067, d815c, d834c; tail entry d7f05. No caller reads EAX before overwriting it.

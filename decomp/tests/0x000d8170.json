@@ -1,0 +1,114 @@
+{
+  "address": "0x000d8170",
+  "function_size": 329,
+  "cases": [
+    {
+      "name": "indexed",
+      "registers": {
+        "eax": "0x15bb02",
+        "ebx": "0xf1234567",
+        "ecx": "0x87654321",
+        "edx": "0x88776655"
+      },
+      "memory": [
+        {"address": "0xc4d43", "hex": "8b442404a300011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0xc49c4", "hex": "8b442404a304011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0x15bb48", "hex": "00"},
+        {"address": "0x420eb1", "hex": "01"},
+        {"address": "0x420eae", "hex": "e241"},
+        {"address": "0x15bb02", "hex": "0400906734120b00dcfeff00010000800700ffff"},
+        {"address": "0x15baee", "hex": "33ce"}
+      ]
+    },
+    {
+      "name": "shaded_current_first",
+      "registers": {
+        "eax": "0x15bb02",
+        "ebx": "0xf1234567",
+        "ecx": "0x87654321",
+        "edx": "0x88776655"
+      },
+      "memory": [
+        {"address": "0xc4d43", "hex": "8b442404a300011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0xc49c4", "hex": "8b442404a304011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0x15bb48", "hex": "01"},
+        {"address": "0x420eb1", "hex": "00"},
+        {"address": "0x420eae", "hex": "e241"},
+        {"address": "0x15bb02", "hex": "31c7906734120b00dcfeff00010000800700ffff"},
+        {"address": "0x15baee", "hex": "33ce"}
+      ]
+    },
+    {
+      "name": "shaded_previous_first",
+      "registers": {
+        "eax": "0x15bb16",
+        "ebx": "0xf1234567",
+        "ecx": "0x87654321",
+        "edx": "0x88776655"
+      },
+      "memory": [
+        {"address": "0xc4d43", "hex": "8b442404a300011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0xc49c4", "hex": "8b442404a304011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0x15bb48", "hex": "ff"},
+        {"address": "0x420eb1", "hex": "ff"},
+        {"address": "0x420eae", "hex": "e241"},
+        {"address": "0x15bb16", "hex": "31c79067ffff070000800100ff00dcfe0b003412"},
+        {"address": "0x15baee", "hex": "33ce"}
+      ]
+    },
+    {
+      "name": "main_input_record",
+      "registers": {
+        "eax": "0x15baee",
+        "ebx": "0xf1234567",
+        "ecx": "0x87654321",
+        "edx": "0x88776655"
+      },
+      "memory": [
+        {"address": "0xc4d43", "hex": "8b442404a300011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0xc49c4", "hex": "8b442404a304011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0x15bb48", "hex": "01"},
+        {"address": "0x420eb1", "hex": "00"},
+        {"address": "0x420eae", "hex": "3412"},
+        {"address": "0x15baee", "hex": "7856906734120b00dcfeff00010000800700ffff"}
+      ]
+    },
+    {
+      "name": "read_index_after_render",
+      "registers": {
+        "eax": "0x15baee",
+        "ebx": "0xf1234567",
+        "ecx": "0x87654321",
+        "edx": "0x88776655"
+      },
+      "memory": [
+        {"address": "0xc4d43", "hex": "8b442404a300011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0xc49c4", "hex": "8b442404a304011e0066c705eeba1500bc9abb11223344b966554433ba55667788c20400"},
+        {"address": "0x15bb48", "hex": "01"},
+        {"address": "0x420eb1", "hex": "01"},
+        {"address": "0x420eae", "hex": "3412"},
+        {"address": "0x15baee", "hex": "7856906734120b00dcfeff00010000800700ffff"}
+      ]
+    },
+    {
+      "name": "unaligned_input",
+      "registers": {
+        "eax": "0x1e0915",
+        "ebx": "0xf1234567",
+        "ecx": "0x87654321",
+        "edx": "0x88776655"
+      },
+      "memory": [
+        {"address": "0xc4d43", "hex": "8b442404a300011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0xc49c4", "hex": "8b442404a304011e00bb11223344b966554433ba55667788c20400"},
+        {"address": "0x15bb48", "hex": "01"},
+        {"address": "0x420eb1", "hex": "00"},
+        {"address": "0x420eae", "hex": "ffff"},
+        {"address": "0x1e0915", "hex": "00ff9067ffff070000800100ff00dcfe0b003412"},
+        {"address": "0x15baee", "hex": "3412"}
+      ]
+    }
+  ],
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived"
+}

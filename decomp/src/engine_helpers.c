@@ -157,7 +157,7 @@ void copy_block_d7c40(void)
 }
 
 /* 0xd7e94, 118 bytes. */
-uint32_t permute_block_d7e94(void)
+void permute_block_d7e94(void)
 {
     EF_U16(0x0015bb02u) = EF_U16(0x0015baeeu);
     EF_U16(0x0015bb06u) = EF_U16(0x0015bafeu);
@@ -168,7 +168,7 @@ uint32_t permute_block_d7e94(void)
     EF_U16(0x0015bb10u) = EF_U16(0x0015baf8u);
     EF_U16(0x0015bb12u) = EF_U16(0x0015baf2u);
     EF_U16(0x0015bb14u) = EF_U16(0x0015baf4u);
-    return guest_fn_d8170(0x0015bb02u);
+    render_terrain_quad(0x0015bb02u);
 }
 
 /* 0xd8358, 96 bytes. Advance the wrapping position at word 0x15bb3c by delta/4. */
