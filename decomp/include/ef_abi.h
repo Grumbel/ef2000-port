@@ -4297,11 +4297,14 @@ void store_x87_st0_via_es(uint32_t format, ef_addr32 destination); /* 0x120a52 *
 void substitute_signed_x87_limit(uint32_t opcode); /* 0x120a07 */
 void substitute_extended_x87_operand(uint32_t opcode, ef_addr32 source); /* 0x120a2d */
 void handle_x87_overflow_1209b5(uint32_t opcode, ef_addr32 destination); /* 0x1209b5 */
+uint8_t handle_invalid_x87_120928(uint32_t status, uint32_t opcode,
+                                  ef_addr32 destination); /* 0x120928 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux x87_unmask_exceptions modify exact []
 #pragma aux store_x87_st0_via_es parm [ebx] [edi] modify exact []
 #pragma aux substitute_signed_x87_limit parm [ebx] modify exact []
 #pragma aux substitute_extended_x87_operand parm [ebx] [esi] modify exact [edx]
+#pragma aux handle_invalid_x87_120928 parm [eax] [ebx] [edi] value [cl] modify exact [ecx edx]
 #pragma aux handle_x87_overflow_1209b5 parm [ebx] [edi] modify exact [edx esi]
 #endif
 
