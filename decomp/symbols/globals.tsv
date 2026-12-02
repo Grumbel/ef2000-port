@@ -974,3 +974,12 @@ addr	size	type	name	evidence	notes
 0x00122c54	2	uint16_t	g_scene_transition_ticks	1b4a4 original ASM	Duration selected by the transition mode
 0x00122c9c	2	uint16_t	g_scene_requested_mode	1b4a4 original ASM	Requested camera mode; can cycle through three modes
 0x001a8236	2	int16_t	g_scene_alternate_target	1b4a4 original ASM	A value of 255 suppresses the alternate camera mode
+0x0017d35c	4	uint32_t	g_dig_service_active	105648 original ASM	Guards against entering the audio buffer service twice
+0x004dd7f4	4	uint32_t	g_dig_service_irq_enabled	105648 original ASM	Enables saving and restoring interrupt state during audio service
+0x004dd850	4	uint32_t	g_dig_service_irq_state	105648 original ASM	Interrupt state saved for the duration of a service call
+0x004dd84c	4	ef_addr32	g_dig_service_driver	105648 original ASM	Driver record serviced by the timer callback
+0x004dd830	4	ef_addr32	g_dig_service_sample	105648 original ASM	Current record in the digital driver sample array
+0x004dd834	4	uint32_t	g_dig_service_samples_left	105648 original ASM	Number of sample records left to check
+0x004dd838	4	int32_t	g_dig_service_buffer_index	105648 original ASM	Current buffer index read as a signed word from the driver
+0x004dd83c	4	uint32_t	g_dig_service_mixed_samples	105648 original ASM	Number of active samples mixed this service call
+0x004dd840	8	uint16_t[4]	g_dig_service_buffer_message	105648 original ASM	Buffer completion request; words at +4 and +6 set by the service

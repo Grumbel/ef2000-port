@@ -4003,3 +4003,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000f9448	create_site_pair_missions_f9448	AX:int16_t,EDX:ef_addr32,EBX:uint32_t,ECX:ef_addr32,[ESP+4]:ef_addr32,[ESP+8]:ef_addr32,[ESP+12]:uint32_t,[ESP+16]:ef_addr32	AX:int16_t	esi,edi,ebp	16	Original 0xf9448..0xf959e; walk both site lists and return the latest mission ID in AX.
 0x000abf8c	initialize_title_bitmaps_abf8c	AL:uint8_t,EDX:ef_addr32,EBX:ef_addr32		ecx,esi,edi,ebp	0	Original 0xabf8c..0xac0dd; early return on initialization latch; caller 0x84da7.
 0x0001b4a4	start_selected_scene_transition			ecx,edx,esi,edi,ebp	0	Caller 0x96ad0 ignores EAX; blocks 0x1b4a4..0x1b52b and 0x1b556..0x1b687 preserve the embedded entry at 0x1b52c.
+0x00105648	service_digital_audio_105648	[ESP+4]:ef_addr32		esi,edi,ebp	0	Original 0x105648..0x10583a; caller-clean driver callback installed by 0x105e38.

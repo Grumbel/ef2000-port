@@ -4863,6 +4863,8 @@ ef_addr32 find_chunk_111f84(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 ef_addr32 break_down_time_10ec62(uint32_t days, uint32_t secs, int32_t offset, ef_addr32 tm);
 
 /* runtime_helpers40.c */
+void EF_CDECL service_digital_audio_105648(ef_addr32 driver);
+void EF_CDECL mix_digital_sample_1177f4(ef_addr32 sample); /* 0x1177f4: existing sample mixer */
 void EF_CDECL cache_midi_channel_event_1121e0(ef_addr32 cache, uint32_t status,
                                               uint32_t data1, uint32_t data2);
 void EF_CDECL restore_midi_channel_1128e4(ef_addr32 sequence, uint32_t channel);

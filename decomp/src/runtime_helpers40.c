@@ -307,3 +307,76 @@ uint32_t EF_CDECL lock_midi_channel_1146ec(ef_addr32 driver)
     --EF_U32(driver + 0x14u);
     return selected;
 }
+
+extern uint32_t g_dig_service_active;
+extern uint32_t g_dig_service_irq_enabled;
+extern uint32_t g_dig_service_irq_state;
+extern ef_addr32 g_dig_service_driver;
+extern ef_addr32 g_dig_service_sample;
+extern uint32_t g_dig_service_samples_left;
+extern int32_t g_dig_service_buffer_index;
+extern uint32_t g_dig_service_mixed_samples;
+extern uint16_t g_dig_service_buffer_message[4];
+
+/* 0x105648. Mix into the newly available digital-audio buffer. */
+void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
+{
+    ef_addr32 state;
+
+    if (g_dig_service_active != 0)
+        return;
+
+    g_dig_service_active = 1;
+    g_dig_service_driver = driver;
+    if (g_dig_service_irq_enabled != 0)
+        g_dig_service_irq_state = tail_jump_101f70(0);
+
+    state = g_dig_service_driver;
+    if (EF_U32(state + 0x54u) != 0) {
+        g_dig_service_buffer_index = EF_S16(EF_U32(state + 0x34u));
+        if (g_dig_service_buffer_index != -1 &&
+            (uint32_t)g_dig_service_buffer_index != EF_U32(state + 0x38u)) {
+            EF_U32(state + 0x38u) = (uint32_t)g_dig_service_buffer_index;
+            clear_buffer_117aa2(0, 0, 0, 0, state);
+
+            state = g_dig_service_driver;
+            g_dig_service_mixed_samples = 0;
+            g_dig_service_samples_left = EF_U32(state + 0x60u);
+            g_dig_service_sample = EF_U32(state + 0x5cu);
+            while (g_dig_service_samples_left != 0) {
+                if (EF_U32(g_dig_service_sample + 4u) == 4u) {
+                    ++g_dig_service_mixed_samples;
+                    mix_digital_sample_1177f4(g_dig_service_sample);
+                }
+                --g_dig_service_samples_left;
+                g_dig_service_sample += 0x894u;
+            }
+
+            state = g_dig_service_driver;
+            EF_U32(state + 0x64u) = g_dig_service_mixed_samples;
+            guest_fn_117a0f_x(state, (uint32_t)g_dig_service_buffer_index ^ 1u);
+
+            state = g_dig_service_driver;
+            if ((EF_U8(state + 0x1cu) & 0x10u) != 0) {
+                g_dig_service_buffer_message[2] = 0;
+                g_dig_service_buffer_message[3] = (uint16_t)g_dig_service_buffer_index ^ 1u;
+                guest_fn_101f88(EF_U32(state), 0x405u,
+                                (ef_addr32)(uintptr_t)g_dig_service_buffer_message, 0);
+            }
+
+            state = g_dig_service_driver;
+            if (EF_U32(state + 0x64u) != 0) {
+                EF_U32(state + 0x58u) = 0;
+            } else {
+                uint32_t idle_count = EF_U32(state + 0x58u);
+
+                EF_U32(state + 0x58u) = idle_count + 1u;
+                if (idle_count == 2u)
+                    stop_object_105334(state);
+            }
+        }
+    }
+    if (g_dig_service_irq_enabled != 0)
+        forward_to_1111e5_101f78(0, 0, 0, 0, g_dig_service_irq_state);
+    g_dig_service_active = 0;
+}
