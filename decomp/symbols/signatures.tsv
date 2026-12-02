@@ -3986,3 +3986,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00004aa0	show_next_arcade_mission			ebx,edx,esi,edi,ebp	0	Original 0x4aa0 saves EBX, EDX, ESI and EDI; callers at 0x4a79 and 0x4a90.
 0x0008b274	candidate_game_main	EAX:uint32_t,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Caller watcom_cmain at 0x9bd60; saves EBX and ECX, EDX scratch.
 0x0008b39c	tactcom_init			ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x8b29f; no register inputs, saves EBX ECX EDX ESI, EAX scratch.
+0x00076704	update_frame_display			ebx,ecx,edx,esi,edi,ebp	0	Caller mission loop at 0x3e35d; no inputs; saves EBX ECX EDX, EAX scratch.

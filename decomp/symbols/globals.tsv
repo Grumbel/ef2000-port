@@ -888,3 +888,13 @@ addr	size	type	name	evidence	notes
 0x0010e364	176	ef_decimal_threshold[22]	g_decimal_thresholds	0x10e35f returns inline table address	High dword first; zero, powers of ten and upper sentinel.
 0x00132a78	4	ef_addr32	g_tactcom_error_path	8b437	Path passed to the startup log handler.
 0x00464472	2	uint16_t	g_tactcom_hardware_mode	8b4ce	Video probe selector, remapped to a character on startup.
+0x00125ad0	28	ef_scene_display_entry[]	g_scene_display_entries	0x767d7 fetches the draw hook at +0x18	Frame display update.
+0x00128558	4	ef_addr32	g_frame_overlay_hook	0x767e6 calls unconditionally	Frame display update.
+0x00425bc4	2	uint16_t	g_environment_view_flags	0x7670a reads bit 0	Frame display update.
+0x0015bb5f	1	uint8_t	g_view_marker_enabled	0x7672b gates 0x75f00	Frame display update.
+0x00128549	1	uint8_t	g_palette_flash_request	0x76739 projects and consumes request 2	Frame display update.
+0x001f88fa	1	uint8_t	g_palette_flash_level	0x76794 starts the blend at level 12	Frame display update.
+0x001fcae0	2	int16_t	g_flash_world_x	0x76745 projects the signed X	Frame display update.
+0x001fcae4	2	int16_t	g_flash_world_z	0x7674e projects the signed Z	Frame display update.
+0x00127d3c	2	int16_t	g_palette_index_x	0x767ae extracts the high word	Frame display update.
+0x00127d40	2	int16_t	g_palette_index_y	0x767a8 extracts the high word	Frame display update.

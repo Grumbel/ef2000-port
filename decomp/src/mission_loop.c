@@ -50,7 +50,6 @@ void guest_fn_52f38_x(void);
 void guest_fn_90c6c_x(void);
 uint8_t guest_fn_7e8c0_x(uint32_t peer);
 void guest_fn_1cd8_x(void);
-void guest_fn_76704_x(void);
 void guest_fn_3d4b0_x(void);
 void guest_fn_3f7fc_x(void);
 void guest_fn_3f370_x(void);
@@ -238,7 +237,7 @@ static void run_frame(uint8_t *last_sent)
 	draw_pending_message_912b8(message);
 	store_runtime_control_word(0xc);
 	store_runtime_control_word(0xd);
-	guest_fn_76704_x();
+	update_frame_display();
 	store_runtime_control_word(0xe);
 	run_timed_events_3cf08();
 	if (EF_U32(0x001a35acu) != 0xffffffffu)
