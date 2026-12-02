@@ -957,3 +957,15 @@ addr	size	type	name	evidence	notes
 0x0012b24c	4	ef_addr32	g_combined_speech_sample	81448 original ASM	Descriptor created for the combined voice sample
 0x001fc980	40	int16_t[20]	g_speech_sample_queue	81308 and 81448 original ASM	Zero-terminated queue of sample indices, capped at 20 entries
 0x001fca00	4	ef_addr32	g_speech_sample_table	81394 and 81448 original ASM	Table of source voice sample descriptors
+0x0041ec20	4	ef_addr32	g_title_lookup_hook	abf8c original ASM	Lookup callback supplied by the caller
+0x0041ec10	4	uint32_t	g_title_bitmap_bytes	abf8c original ASM	Width times height for the latest bitmap allocation
+0x0041f2df	1	uint8_t	g_title_theme	abf8c original ASM	Title theme byte supplied by the caller
+0x00137254	1	uint8_t	g_title_initialized	abf8c original ASM	Guards one-time initialization
+0x00137255	1	uint8_t	g_title_state_flag	abf8c original ASM	Title initialization clears the state byte
+0x0013727d	1	uint8_t	g_title_redraw_pending	abf8c original ASM	Title initialization clears the display state
+0x0041f2e3	1	uint8_t	g_title_selection_flag	abf8c original ASM	Selection state cleared during title initialization
+0x00137258	4	uint32_t	g_title_frame_state	abf8c original ASM	Title initialization clears the frame state
+0x0041eeb4	2	int16_t	g_selected_title_width	abf8c original ASM	First frame IFF width
+0x0041eebe	2	int16_t	g_selected_title_height	abf8c original ASM	First frame IFF height
+0x0041eeb8	2	int16_t	g_unselected_title_width	abf8c original ASM	Second frame IFF width
+0x0041eebc	2	int16_t	g_unselected_title_height	abf8c original ASM	Second frame IFF height

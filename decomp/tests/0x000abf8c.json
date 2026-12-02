@@ -1,0 +1,121 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000abf8c",
+  "function_size": 338,
+  "notes": "Stubs record both bitmap queries, their allocation and draw arguments, diagnostics and the teardown handler in order at 0x1e2100. The real reset helpers still run.",
+  "cases": [
+    {
+      "name": "already_initialized",
+      "registers": {
+        "eax": 1538066951,
+        "edx": 1987584,
+        "ebx": 1505888,
+        "ecx": 2882399982,
+        "esi": 305463004,
+        "edi": 1985242725,
+        "ebp": 4919
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "a104201e00c3578b3d00201e00c70701000000894704895708895f0c0fb6055472130089471083c714893d00201e005f66c702220066c703f5ff0fb60508201e00c3578b3d00201e00c7070200000089470483c708893d00201e005fa10c201e0081050c201e0000010000c3578b3d00201e00c70703000000894704895708895f0c894f108b4424088947148b44240c89471883c71c893d00201e005fc20800578b3d00201e00c707040000008b44240889470483c708893d00201e005fc3578b3d00201e00c7070500000089470483c708893d00201e005fc3"},
+        {"address": "0x1e2000", "hex": "00211e00030000000100000000401e00"},
+        {"address": "0x137254", "hex": "0166"},
+        {"address": "0x13727d", "hex": "08"},
+        {"address": "0x137258", "hex": "26688200"},
+        {"address": "0x41ed80", "hex": "67452300"},
+        {"address": "0x41f2e3", "hex": "78"},
+        {"address": "0x41eecc", "hex": "0850"},
+        {"address": "0x132a74", "hex": "a0101e00"},
+        {"address": "0xcdf60", "hex": "e99b301100"},
+        {"address": "0xc3714", "hex": "e9edd81100"},
+        {"address": "0xc3f70", "hex": "e9cdd01100"},
+        {"address": "0xc36b4", "hex": "e9b3d91100"},
+        {"address": "0x9c3cf", "hex": "e9eb4c1400"}
+      ]
+    },
+    {
+      "name": "load_both_title_frames",
+      "registers": {
+        "eax": 1538066951,
+        "edx": 1987584,
+        "ebx": 1505888,
+        "ecx": 2882399982,
+        "esi": 305463004,
+        "edi": 1985242725,
+        "ebp": 4919
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "a104201e00c3578b3d00201e00c70701000000894704895708895f0c0fb6055472130089471083c714893d00201e005f66c702220066c703f5ff0fb60508201e00c3578b3d00201e00c7070200000089470483c708893d00201e005fa10c201e0081050c201e0000010000c3578b3d00201e00c70703000000894704895708895f0c894f108b4424088947148b44240c89471883c71c893d00201e005fc20800578b3d00201e00c707040000008b44240889470483c708893d00201e005fc3578b3d00201e00c7070500000089470483c708893d00201e005fc3"},
+        {"address": "0x1e2000", "hex": "00211e00030000000100000000401e00"},
+        {"address": "0x137254", "hex": "0066"},
+        {"address": "0x13727d", "hex": "08"},
+        {"address": "0x137258", "hex": "26688200"},
+        {"address": "0x41ed80", "hex": "67452300"},
+        {"address": "0x41f2e3", "hex": "78"},
+        {"address": "0x41eecc", "hex": "0850"},
+        {"address": "0x132a74", "hex": "a0101e00"},
+        {"address": "0xcdf60", "hex": "e99b301100"},
+        {"address": "0xc3714", "hex": "e9edd81100"},
+        {"address": "0xc3f70", "hex": "e9cdd01100"},
+        {"address": "0xc36b4", "hex": "e9b3d91100"},
+        {"address": "0x9c3cf", "hex": "e9eb4c1400"}
+      ]
+    },
+    {
+      "name": "no_mouse_buttons_in_low_word",
+      "registers": {
+        "eax": 1538066951,
+        "edx": 0,
+        "ebx": 1505888,
+        "ecx": 2882399982,
+        "esi": 305463004,
+        "edi": 1985242725,
+        "ebp": 4919
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "a104201e00c3578b3d00201e00c70701000000894704895708895f0c0fb6055472130089471083c714893d00201e005f66c702220066c703f5ff0fb60508201e00c3578b3d00201e00c7070200000089470483c708893d00201e005fa10c201e0081050c201e0000010000c3578b3d00201e00c70703000000894704895708895f0c894f108b4424088947148b44240c89471883c71c893d00201e005fc20800578b3d00201e00c707040000008b44240889470483c708893d00201e005fc3578b3d00201e00c7070500000089470483c708893d00201e005fc3"},
+        {"address": "0x1e2000", "hex": "00211e00000001000100000000401e00"},
+        {"address": "0x137254", "hex": "0066"},
+        {"address": "0x13727d", "hex": "08"},
+        {"address": "0x137258", "hex": "26688200"},
+        {"address": "0x41ed80", "hex": "67452300"},
+        {"address": "0x41f2e3", "hex": "78"},
+        {"address": "0x41eecc", "hex": "0850"},
+        {"address": "0x132a74", "hex": "a0101e00"},
+        {"address": "0xcdf60", "hex": "e99b301100"},
+        {"address": "0xc3714", "hex": "e9edd81100"},
+        {"address": "0xc3f70", "hex": "e9cdd01100"},
+        {"address": "0xc36b4", "hex": "e9b3d91100"},
+        {"address": "0x9c3cf", "hex": "e9eb4c1400"}
+      ]
+    },
+    {
+      "name": "reports_missing_frames_and_continues",
+      "registers": {
+        "eax": 1538066951,
+        "edx": 1987584,
+        "ebx": 1505888,
+        "ecx": 2882399982,
+        "esi": 305463004,
+        "edi": 1985242725,
+        "ebp": 4919
+      },
+      "memory": [
+        {"address": "0x1e1000", "hex": "a104201e00c3578b3d00201e00c70701000000894704895708895f0c0fb6055472130089471083c714893d00201e005f66c702220066c703f5ff0fb60508201e00c3578b3d00201e00c7070200000089470483c708893d00201e005fa10c201e0081050c201e0000010000c3578b3d00201e00c70703000000894704895708895f0c894f108b4424088947148b44240c89471883c71c893d00201e005fc20800578b3d00201e00c707040000008b44240889470483c708893d00201e005fc3578b3d00201e00c7070500000089470483c708893d00201e005fc3"},
+        {"address": "0x1e2000", "hex": "00211e00030000000000000000401e00"},
+        {"address": "0x137254", "hex": "0066"},
+        {"address": "0x13727d", "hex": "08"},
+        {"address": "0x137258", "hex": "26688200"},
+        {"address": "0x41ed80", "hex": "67452300"},
+        {"address": "0x41f2e3", "hex": "78"},
+        {"address": "0x41eecc", "hex": "0850"},
+        {"address": "0x132a74", "hex": "a0101e00"},
+        {"address": "0xcdf60", "hex": "e99b301100"},
+        {"address": "0xc3714", "hex": "e9edd81100"},
+        {"address": "0xc3f70", "hex": "e9cdd01100"},
+        {"address": "0xc36b4", "hex": "e9b3d91100"},
+        {"address": "0x9c3cf", "hex": "e9eb4c1400"}
+      ]
+    }
+  ]
+}

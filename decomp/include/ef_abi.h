@@ -3757,7 +3757,7 @@ void store_derived_pair_11f538(ef_addr32 out, uint32_t value);
 void guest_fn_c868_w(ef_addr32 widget); /* 0xc868 EAX */
 void guest_fn_c768_w(uint32_t value); /* 0xc768 EAX */
 void show_debrief_status_7bc40(ef_addr32 widget); /* 0x7bc40 EAX, debrief_status.c */
-void guest_fn_abf8c_w(uint32_t a, uint32_t b, uint32_t c); /* 0xabf8c EAX/EDX/EBX */
+void initialize_title_bitmaps_abf8c(uint8_t theme, ef_addr32 shared_pointers, ef_addr32 lookup);
 void guest_fn_ab838_w(uint32_t callback); /* 0xab838 EAX */
 void guest_fn_cdc38_w(void); /* 0xcdc38 */
 uint16_t guest_fn_fe700_w(void); /* 0xfe700 -> AX */

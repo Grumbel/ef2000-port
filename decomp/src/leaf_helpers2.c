@@ -47,10 +47,72 @@ void run_named_widget_7cc38(void)
     show_debrief_status_7bc40(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187c90u), 0x00187c98u));
 }
 
+extern ef_addr32 g_title_lookup_hook;
+extern uint32_t g_title_bitmap_bytes;
+extern uint8_t g_title_theme;
+extern uint8_t g_title_initialized;
+extern uint8_t g_title_state_flag;
+extern uint8_t g_title_redraw_pending;
+extern uint8_t g_title_selection_flag;
+extern uint32_t g_title_frame_state;
+extern int16_t g_selected_title_width;
+extern int16_t g_selected_title_height;
+extern int16_t g_unselected_title_width;
+extern int16_t g_unselected_title_height;
+
+extern ef_addr32 g_optional_word_callback;
+extern ef_addr32 g_selected_title_bitmap;
+extern ef_addr32 g_unselected_title_bitmap;
+
+typedef void (EF_CDECL *TitleErrorHandler)(ef_addr32);
+
+static void load_title_bitmap(ef_addr32 name, ef_addr32 missing_message,
+                              int16_t *width, int16_t *height, ef_addr32 *bitmap)
+{
+    if (!query_driver_words_c3714(name, (ef_addr32)(uintptr_t)width,
+                                 (ef_addr32)(uintptr_t)height))
+        ((TitleErrorHandler)(uintptr_t)g_gui_error_hook)(missing_message);
+
+    g_title_bitmap_bytes = (uint32_t)((int32_t)*width * (int32_t)*height);
+    *bitmap = tail_jump_c3f70(g_title_bitmap_bytes);
+    draw_iff_to_buffer_c36b4(name, 0, 0, (uint32_t)(int32_t)*width,
+                             (uint32_t)(int32_t)*height, *bitmap);
+}
+
+/* 0xabf8c. Initialize the title controls and load both frame bitmaps. */
+void initialize_title_bitmaps_abf8c(uint8_t theme, ef_addr32 shared_pointers,
+                                     ef_addr32 lookup)
+{
+    if (g_title_initialized != 0)
+        return;
+
+    g_title_lookup_hook = lookup;
+    g_title_theme = theme;
+    g_optional_word_callback = 0;
+    set_eight_pointers(shared_pointers);
+    g_ui_pointer_device_enabled = (uint16_t)mouse_button_count_cdf60() != 0;
+    clear_block_e17a0();
+
+    g_title_redraw_pending = 0;
+    g_title_state_flag = 0;
+    g_title_frame_state = 0;
+    clear_block_abe24();
+
+    g_title_selection_flag = 0;
+    g_registered_callback_count = 0;
+    g_title_initialized = 1;
+
+    load_title_bitmap(0x0018db18u, 0x0018db28u, &g_selected_title_width,
+                      &g_selected_title_height, &g_selected_title_bitmap);
+    load_title_bitmap(0x0018db54u, 0x0018db64u, &g_unselected_title_width,
+                      &g_unselected_title_height, &g_unselected_title_bitmap);
+    push_handler_9c3cf(0x000abf54u);
+}
+
 /* 0x84d94, 37 bytes. Register the 0x84dbc callback through 0xab838 after 0xabf8c. */
 void register_callback_84d94(void)
 {
-    guest_fn_abf8c_w(EF_U8(0x0012ddacu), 0x0012b4ccu, 0x000a7ec4u);
+    initialize_title_bitmaps_abf8c(EF_U8(0x0012ddacu), 0x0012b4ccu, 0x000a7ec4u);
     guest_fn_ab838_w(0x00084dbcu);
 }
 
