@@ -1007,3 +1007,7 @@ addr	size	type	name	evidence	notes
 0x00132a5e	1	uint8_t	g_dos_extender_mode	0x120762 dispatches by mode	DOS interrupt and memory service backend
 0x0013719c	1	uint8_t	g_x87_hardware_type	0xf108b and 0xf10bc detect and cache the type	zero disables x87 exception vector installation
 0x0017ee34	2	uint16_t	g_saved_x87_vector_selector	0x120b2c and 0x120bd0 save the old selector	nonzero indicates an installed x87 vector
+0x0017ee36	4	uint32_t	g_saved_x87_vector_offset	0x120c6a stores the protected-mode offset	paired with g_saved_x87_vector_selector
+0x0017ee3a	4	uint32_t	g_saved_x87_real_vector	0x120c89 stores CX:DX	packed real-mode segment and offset
+0x0017f05c	1	uint8_t	g_x87_vector_number	0x120c62 reads the interrupt number	used by the DOS and DPMI x87 vector services
+0x0017f05f	1	uint8_t	g_x87_delivery_mode	0x120c92 selects the handler entry	0x20 selects the alternate x87 entry

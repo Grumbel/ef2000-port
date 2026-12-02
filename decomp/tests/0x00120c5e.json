@@ -1,0 +1,61 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00120c5e",
+  "function_size": 88,
+  "interrupt_stubs": {
+    "0x31": "0x1e1000"
+  },
+  "eflags_mask": 1,
+  "notes": "The DPMI stub returns synthetic protected and real vectors, and logs service inputs and the installed protected handler.",
+  "cases": [
+    {
+      "name": "alternate_handler",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 2882400016,
+        "ecx": 4275878588,
+        "edx": 3133149748
+      },
+      "memory": [
+        {"address": "0x17f05c", "hex": "1b000020"},
+        {"address": "0x17ee34", "hex": "00000000000000000000"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000000000000000"},
+        {"address": "0x1e0020", "hex": "bc5a34127856341268245713ffdebc9a"},
+        {"address": "0x1e1000", "hex": "663d04027427663d0002743b663d0502754f881d08001e0066890d0a001e0089150c001e0066a310001e00f8c3881d00001e0066a302001e008b0d20001e008b1524001e00f8c3881d04001e0066a306001e008b0d28001e008b152c001e00f8c30f0b"}
+      ]
+    },
+    {
+      "name": "standard_handler",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 2882400016,
+        "ecx": 4275878588,
+        "edx": 3133149748
+      },
+      "memory": [
+        {"address": "0x17f05c", "hex": "ff000021"},
+        {"address": "0x17ee34", "hex": "00000000000000000000"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000000000000000"},
+        {"address": "0x1e0020", "hex": "ab90571398badcfeefbeafdeefbeadde"},
+        {"address": "0x1e1000", "hex": "663d04027427663d0002743b663d0502754f881d08001e0066890d0a001e0089150c001e0066a310001e00f8c3881d00001e0066a302001e008b0d20001e008b1524001e00f8c3881d04001e0066a306001e008b0d28001e008b152c001e00f8c30f0b"}
+      ]
+    },
+    {
+      "name": "zero_vectors",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 2882400016,
+        "ecx": 4275878588,
+        "edx": 3133149748
+      },
+      "memory": [
+        {"address": "0x17f05c", "hex": "00000000"},
+        {"address": "0x17ee34", "hex": "00000000000000000000"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000000000000000"},
+        {"address": "0x1e0020", "hex": "00000000000000000000000000000000"},
+        {"address": "0x1e1000", "hex": "663d04027427663d0002743b663d0502754f881d08001e0066890d0a001e0089150c001e0066a310001e00f8c3881d00001e0066a302001e008b0d20001e008b1524001e00f8c3881d04001e0066a306001e008b0d28001e008b152c001e00f8c30f0b"}
+      ]
+    }
+  ]
+}
