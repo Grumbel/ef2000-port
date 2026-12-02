@@ -969,3 +969,8 @@ addr	size	type	name	evidence	notes
 0x0041eebe	2	int16_t	g_selected_title_height	abf8c original ASM	First frame IFF height
 0x0041eeb8	2	int16_t	g_unselected_title_width	abf8c original ASM	Second frame IFF width
 0x0041eebc	2	int16_t	g_unselected_title_height	abf8c original ASM	Second frame IFF height
+0x00127d43	1	uint8_t	g_scene_selection_inhibited	1b4a4 original ASM	Suppresses the camera transition
+0x00122c53	1	uint8_t	g_scene_transition_flags	1b4a4 original ASM	Cleared when starting camera selection
+0x00122c54	2	uint16_t	g_scene_transition_ticks	1b4a4 original ASM	Duration selected by the transition mode
+0x00122c9c	2	uint16_t	g_scene_requested_mode	1b4a4 original ASM	Requested camera mode; can cycle through three modes
+0x001a8236	2	int16_t	g_scene_alternate_target	1b4a4 original ASM	A value of 255 suppresses the alternate camera mode

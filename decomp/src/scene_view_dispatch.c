@@ -302,7 +302,7 @@ static void position_bin_navigation_view(void)
 	if (navigate)
 		update_navigation_target_94954(high_word(g_position_bin_packed));
 	else
-		guest_fn_1b4a4();
+		start_selected_scene_transition();
 	SUBJECT_LOCKED = 1;
 	request_scene_refresh();
 }
@@ -697,4 +697,80 @@ void scene_view_dispatch_95e58(void)
 	if (VIEW_TRANSITION != 0u)
 		step_view_transition_913dc(0xff, 4);
 	g_scene_event_armed = 0;
+}
+
+enum {
+    SCENE_MODE_FIXED = 0x3e,
+    SCENE_MODE_ALTERNATE = 0x3f,
+    SCENE_MODE_TRACKED = 0x40
+};
+
+extern uint8_t g_scene_selection_inhibited;
+extern uint8_t g_scene_transition_flags;
+extern uint16_t g_scene_transition_ticks;
+extern uint16_t g_scene_requested_mode;
+extern int16_t g_scene_alternate_target;
+
+/* 0x1b4a4. Cycle the selected camera mode and start its transition. */
+void start_selected_scene_transition(void)
+{
+    ef_addr32 watched = lookup_filtered_indexed_object(g_watched_unit);
+    uint16_t delay;
+    uint16_t mode;
+
+    if (g_scene_selection_inhibited != 0)
+        return;
+
+    g_scene_transition_flags = 0;
+    if ((uint16_t)selected_unit_visible_1b52c() == 0)
+        update_position_bin();
+    if ((uint16_t)selected_unit_visible_1b52c() == 0 ||
+        (g_linked_session != 0 && g_kots_lock == 3))
+        return;
+
+    mode = g_scene_requested_mode;
+    if ((uint8_t)mode == g_scene_control_code) {
+        switch (mode) {
+        case SCENE_MODE_FIXED:
+            g_scene_requested_mode = SCENE_MODE_TRACKED;
+            break;
+        case SCENE_MODE_ALTERNATE:
+            g_scene_requested_mode = SCENE_MODE_FIXED;
+            break;
+        case SCENE_MODE_TRACKED:
+            g_scene_requested_mode = g_scene_alternate_target == 0xff ?
+                SCENE_MODE_FIXED : SCENE_MODE_ALTERNATE;
+            break;
+        }
+    }
+
+    mode = g_scene_requested_mode;
+    delay = 40;
+    switch (mode) {
+    case SCENE_MODE_FIXED:
+    case SCENE_MODE_ALTERNATE:
+        break;
+    case SCENE_MODE_TRACKED:
+        g_scene_update_latch = 20;
+        if (watched != 0)
+            g_scene_update_latch = (uint16_t)scene_lookup_named_word(EF_S16(watched + 0x20u));
+        if (g_scene_update_latch == 0)
+            g_scene_update_latch = 20;
+        delay = g_scene_update_latch;
+        break;
+    default:
+        return;
+    }
+
+    g_scene_update_latch = delay;
+    g_scene_transition_ticks = delay;
+    g_scene_event_armed = 1;
+    record_scene_event(mode);
+    if (mode == SCENE_MODE_FIXED) {
+        ef_addr32 matrix = VIEW_MATRIX;
+
+        init_bounds_d0b68(matrix);
+        update_scene_angle_first(matrix, 0x500u);
+        update_scene_angle_second(matrix, 0x500u);
+    }
 }

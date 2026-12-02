@@ -6988,14 +6988,14 @@ void guest_fn_3122c(void); /* 0x3122c, preserves all but EAX */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux guest_fn_3122c parm [] modify [eax]
 #endif
-void guest_fn_1b4a4(void); /* 0x1b4a4 */
+void start_selected_scene_transition(void);
 void load_object_view_92c28(ef_addr32 object); /* 0x92c28 */
 void update_follow_camera_93170(void); /* 0x93170 */
 void guest_fn_94d08(void); /* 0x94d08 */
 void update_flyby_view_95020(void); /* 0x95020 */
 void scene_view_dispatch_95e58(void); /* 0x95e58 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux guest_fn_1b4a4 parm [] modify [eax ebx]
+#pragma aux start_selected_scene_transition parm [] modify [eax ebx]
 #pragma aux update_follow_camera_93170 parm [] modify [eax]
 #pragma aux guest_fn_94d08 parm [] modify [eax esi]
 #pragma aux shift_triples_to_1590c0_c4680 parm routine [] modify [eax ebx ecx edx] /* 0xc4680, ret 4 */
