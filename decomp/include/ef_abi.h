@@ -6666,7 +6666,7 @@ uint8_t point_in_window_10f70(ef_addr32 base, uint32_t index);
 uint32_t cell_distance_at_7b16c(uint32_t mode, int32_t x, int32_t y);
 
 void update_view_target_817a8(void);
-void guest_fn_15be10_x(void); /* 0x15be10, works on globals 0x15bddc.. */
+uint32_t append_projected_global_record(void); /* 0x15be10, call block 0x15bddc.., projected_sprite.c */
 void guest_fn_81680_x(void); /* 0x81680 */
 void spawn_zone_burst_2a4c8(void); /* 0x2a4c8 */
 

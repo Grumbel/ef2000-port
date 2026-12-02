@@ -14222,7 +14222,7 @@ void update_view_target_817a8(void)
             EF_U32(0x0015bde4u) = 0u;
             EF_U32(0x0015bdf0u) = EF_U32(0x00214450u) - (uint32_t)((int32_t)EF_U32(0x00425baeu) >> 16);
             EF_U32(0x0015be0cu) = 0xfa0u;
-            guest_fn_15be10_x();
+            append_projected_global_record();
         }
     } else if ((EF_U8(0x00425bc4u) & 0x80u) != 0u) {
         update_random_effect_81680();
@@ -16989,7 +16989,7 @@ void age_effect_nodes_288c8(void)
 			EF_U32(0x0015bdf0u) = (uint32_t)(int32_t)(int16_t)EF_U16(node + 4u);
 			EF_U32(0x0015bddcu) = 0u;
 			EF_U32(0x0015be0cu) = 100u;
-			guest_fn_15be10_x();
+			append_projected_global_record();
 		}
 		node = EF_U32(node + 0xau);
 	} while (node != 0u);
@@ -19601,7 +19601,7 @@ void update_random_effect_81680(void)
 	EF_U32(0x0015bde8u) = EF_U32(0x001fcae0u);
 	EF_U32(0x0015bdecu) = 0u;
 	EF_U32(0x0015bdf0u) = EF_U32(0x001fcae4u);
-	guest_fn_15be10_x();
+	append_projected_global_record();
 	EF_U8(0x00128549u) = 2u;
 }
 
