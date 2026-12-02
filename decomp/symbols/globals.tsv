@@ -1014,3 +1014,8 @@ addr	size	type	name	evidence	notes
 0x0017ee40	10	uint8_t[10]	g_x87_overflow_operand	0x1209f4 selects the extended replacement operand	80-bit x87 format
 0x00196148	24	uint32_t[6]	g_x32_dos_registers	0x348 and 0x324 prepare the DOS register block	EAX EBX ECX EDX ESI EDI
 0x00196164	12	uint16_t[6]	g_x32_dos_segments	0x365 loads DS and ES for DOS	ES CS SS DS FS GS
+0x00120d28	4	int32_t	g_x32_fpe_hook_slot	0x81f checks and 0x86b stores	-1 before the hook is installed
+0x00132a88	4	uint32_t	g_previous_fpe_offset	0x84c saves previous x87 IRQ offset	far vector offset
+0x00132a8c	2	uint16_t	g_previous_fpe_selector	0x845 saves previous x87 IRQ selector	far vector segment
+0x00132a94	2	uint16_t	g_fpe_handler_data_selector	0x85f saves DS and 0x9c370 reloads it	data selector at IRQ entry
+0x0017f110	23	char[23]	g_fpe_double_hook_message	0x828 passes the literal to the error hook	duplicate floating-point hook diagnostic

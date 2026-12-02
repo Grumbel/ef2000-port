@@ -1,0 +1,81 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0000081c",
+  "function_size": 98,
+  "notes": "Use --flat-segments. Stubs record the duplicate-hook diagnostic, vector query, timer registration and cleanup registration, and return synthetic results.",
+  "cases": [
+    {
+      "name": "first_install",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x120d28", "hex": "ffffffff"},
+        {"address": "0x132a74", "hex": "00101e00"},
+        {"address": "0x132a88", "hex": "0100000002000000"},
+        {"address": "0x132a94", "hex": "1155"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e0020", "hex": "785634128899bbaa0400000000000000"},
+        {"address": "0x1e1000", "hex": "8b442404a300001e00c3a304001e00a120001e008b1524001e00c3a308001e0089150c001e00891d10001e00890d14001e00a128001e00c3a318001e00a12c001e00c3"},
+        {"address": "0x348", "hex": "e9bd0c1e00"},
+        {"address": "0x734", "hex": "e9e2081e00"},
+        {"address": "0x9c3cf", "hex": "e9644c1400"}
+      ]
+    },
+    {
+      "name": "duplicate_hook",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x120d28", "hex": "00000000"},
+        {"address": "0x132a74", "hex": "00101e00"},
+        {"address": "0x132a88", "hex": "0100000002000000"},
+        {"address": "0x132a94", "hex": "1155"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e0020", "hex": "403020101122334407000000ffffffff"},
+        {"address": "0x1e1000", "hex": "8b442404a300001e00c3a304001e00a120001e008b1524001e00c3a308001e0089150c001e00891d10001e00890d14001e00a128001e00c3a318001e00a12c001e00c3"},
+        {"address": "0x348", "hex": "e9bd0c1e00"},
+        {"address": "0x734", "hex": "e9e2081e00"},
+        {"address": "0x9c3cf", "hex": "e9644c1400"}
+      ]
+    },
+    {
+      "name": "cleanup_table_full",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x120d28", "hex": "ffffffff"},
+        {"address": "0x132a74", "hex": "00101e00"},
+        {"address": "0x132a88", "hex": "0100000002000000"},
+        {"address": "0x132a94", "hex": "1155"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x1e0020", "hex": "000000000000000000000000ffffffff"},
+        {"address": "0x1e1000", "hex": "8b442404a300001e00c3a304001e00a120001e008b1524001e00c3a308001e0089150c001e00891d10001e00890d14001e00a128001e00c3a318001e00a12c001e00c3"},
+        {"address": "0x348", "hex": "e9bd0c1e00"},
+        {"address": "0x734", "hex": "e9e2081e00"},
+        {"address": "0x9c3cf", "hex": "e9644c1400"}
+      ]
+    }
+  ]
+}

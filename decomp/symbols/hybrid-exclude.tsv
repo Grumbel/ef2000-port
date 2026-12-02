@@ -10,7 +10,6 @@ addr	reason
 0x0000023b	M1 replay bisector isolates this replacement as sufficient for startup failure at INT 0 (IP 0x9c55a); keep the original flag-dependent interrupt-vector fragment until its DOS interrupt bridge is recovered.
 0x000c4e3b	This is a threaded-dispatch tail-jump, not a returning helper: it selects and jumps to a record handler that returns to the caller. The C draft returns the handler address instead, so normalization skips the handler and corrupts the stream. Keep original dispatch bytes.
 0x00000e20	initialize_x32_services_e20 is a Linux-startup-probe reconstruction; as a hybrid redirect it faults on an unmapped read in the cockpit replay (bisect m2-bisect-002). Keep original pre-main X-32 setup.
-0x0000081c	Hybrid redirect breaks cockpit replay (bisect m2-bisect-003); keep original bytes.
 0x000fc534	Hybrid redirect breaks cockpit replay (bisect m2-bisect-004); keep original bytes.
 0x0011b1b0	Hand wrapper forwards 11b134 without EAX object pointer and discards the st0 double result (bisect m2-bisect-013); fix signature, then re-enable.
 0x000e5830	Member of an unresolved six-function cluster that fails the cockpit replay (bisect m2-bisect-016); excluded together, narrow later.
