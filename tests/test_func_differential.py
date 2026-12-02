@@ -36,6 +36,27 @@ def fixture():
 
 
 class FunctionDifferentialTests(unittest.TestCase):
+    def test_dead_stack_string_checks_location_and_content(self):
+        class Memory:
+            def __init__(self, pointer, content):
+                self.data = bytearray(0x100)
+                struct.pack_into('<I', self.data, 0x10, pointer)
+                self.data[pointer:pointer + len(content)] = content
+
+            def mem_read(self, start, size):
+                return self.data[start:start + size]
+
+        original = Memory(0x84, b'keyword\0')
+        check = differential.compare_dead_stack_string
+        self.assertIsNone(check(original, Memory(0x90, b'keyword\0'),
+                                0x10, 0xa0, 0x20))
+        self.assertIn('strings differ', check(original, Memory(0x90, b'other\0'),
+                                             0x10, 0xa0, 0x20))
+        self.assertIn('outside dead stack', check(original, Memory(0x78, b'keyword\0'),
+                                                  0x10, 0xa0, 0x20))
+        self.assertIn('unterminated', check(original, Memory(0x9c, b'word'),
+                                           0x10, 0xa0, 0x20))
+
     def test_hiscore_candidate_spec_covers_signed_boundaries(self):
         path = ROOT / 'decomp/tests/0x000432c.json'
         signature = differential.read_signature(ROOT / 'decomp/symbols/signatures.tsv',

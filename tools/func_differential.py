@@ -306,9 +306,27 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
     return cpu, regs, writes, blocks
 
 
+def compare_dead_stack_string(left, right, slot, stack, scratch):
+    """Compare the expired frame's string without comparing its address."""
+    strings = []
+    for cpu in (left, right):
+        pointer, = struct.unpack('<I', cpu.mem_read(slot, 4))
+        if not stack - scratch <= pointer < stack:
+            return f'guest RAM 0x{slot:x}: pointer 0x{pointer:x} outside dead stack'
+        content = bytes(cpu.mem_read(pointer, stack - pointer))
+        terminator = content.find(b'\0')
+        if terminator < 0:
+            return f'guest RAM 0x{slot:x}: unterminated dead stack string'
+        strings.append(content[:terminator])
+    if strings[0] != strings[1]:
+        return f'guest RAM 0x{slot:x}: dead stack strings differ'
+    return None
+
+
 def compare_case(original, patched, signature, scenario, guest_size, stack,
                  sentinel, scratch, budget, function_size, flags_mask=0,
-                 patched_scenario=None, flat_segments=False, dead_arg_bytes=0):
+                 patched_scenario=None, flat_segments=False, dead_arg_bytes=0,
+                 dead_stack_string=None):
     name = scenario[0]
     left, left_regs, left_writes, blocks = execute(
         original, signature, scenario, guest_size, stack, sentinel, budget, function_size, flat_segments)
@@ -337,6 +355,19 @@ def compare_case(original, patched, signature, scenario, guest_size, stack,
         outside_stack = [(a, b) for begin, end in outside_stack
                          for a, b in ((begin, min(end, dead_begin)),
                                       (max(begin, dead_end), end)) if a < b]
+    if dead_stack_string is not None:
+        slot = dead_stack_string
+        if not all(any(begin <= byte < end for begin, end in writes)
+                   for writes in (left_writes, right_writes)
+                   for byte in range(slot, slot + 4)):
+            diffs.append(f'guest RAM 0x{slot:x}: both functions must write the pointer')
+        else:
+            difference = compare_dead_stack_string(left, right, slot, stack, scratch)
+            if difference:
+                diffs.append(difference)
+        outside_stack = [(a, b) for begin, end in outside_stack
+                         for a, b in ((begin, min(end, slot)),
+                                      (max(begin, slot + 4), end)) if a < b]
     for begin, end in outside_stack:
         a = bytes(left.mem_read(begin, end - begin))
         b = bytes(right.mem_read(begin, end - begin))
@@ -394,6 +425,7 @@ def main():
         original = load_image(executable=args.executable, payload_path=args.payload)
         patched, hashes = apply_patches(original, args.patch, 0x4000000)
         dead_arg_bytes = 0
+        dead_stack_string = None
         if args.captured:
             if args.max_instructions <= 0:
                 raise ValueError('captured-call instruction budget must be positive')
@@ -424,6 +456,10 @@ def main():
             dead_arg_bytes = number(spec.get('dead_arg_bytes', 0), 'dead argument bytes')
             if dead_arg_bytes % 4 or dead_arg_bytes > signature.stack_bytes:
                 raise ValueError('dead argument prefix must fit in callee-popped arguments')
+            if 'dead_stack_string' in spec:
+                dead_stack_string = number(spec['dead_stack_string'], 'dead stack string slot')
+                if dead_stack_string + 4 > min(guest_size, stack - scratch):
+                    raise ValueError('dead stack string pointer slot must be below stack scratch')
             cases = [(case, None, stack) for case in generated]
         failures = 0
         observed = set()
@@ -436,7 +472,8 @@ def main():
                                                  budget, function_size, flags_mask,
                                                  patched_scenario=replacement,
                                                  flat_segments=args.flat_segments,
-                                                 dead_arg_bytes=dead_arg_bytes)
+                                                 dead_arg_bytes=dead_arg_bytes,
+                                                 dead_stack_string=dead_stack_string)
             print(f'{scenario[0]}: {"FAIL" if diffs else "PASS"} '
                   f'original_blocks={len(blocks)} compared_ram_bytes={written}')
             for diff in diffs:

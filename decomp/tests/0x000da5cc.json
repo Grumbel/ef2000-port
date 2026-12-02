@@ -3,6 +3,7 @@
   "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
   "address": "0xda5cc",
   "function_size": 119,
+  "dead_stack_string": "0x15bdb0",
   "max_instructions": 600000,
   "notes": "Synthetic environment script lines with CRLF and LF endings: each of the fourteen game-type names, unknown names and a wrong-case name; the game-type handlers and the sentinel handler 0xdbf2c run as original. The error hook at 0x132a74 points at a stack-argument logger; the allocator 0xe29e8, 0x2a7ac and 0x9ddfc are redirected by JMP to register loggers (0x2a7ac logs its EDX slot, both name callees log the first eight name bytes); the sscanf 0xdf26f runs as original.",
   "cases": [

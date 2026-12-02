@@ -243,8 +243,8 @@ void env_east_west_palettes_dc124(void)
 /* 0xda5cc, 119 bytes, "game_type". Point the sentinel entry after the
  * fourteen game types at the name just read, so the scan always ends;
  * an unknown name reaches the sentinel's handler, which reports it. The
- * sentinel keeps pointing at this stack buffer afterwards, as in the
- * original. */
+ * sentinel keeps pointing at this stack buffer afterwards. Only this scan
+ * reads the entry, and it always writes a fresh pointer first. */
 void env_game_type_da5cc(void)
 {
     char name[80];
