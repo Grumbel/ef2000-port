@@ -3861,6 +3861,21 @@ void mpWPZoomToggle(void); /* 0x4eb8c */
 void guest_fn_4f0d4(void); /* 0x4f0d4 */
 void WarWonLostStartup(uint32_t arg); /* 0x42b04 EAX */
 void draw_war_replay_456e8(void); /* 0x456e8 */
+ef_addr32 create_route_slots_fc1e8(uint8_t side, uint8_t kind);
+int16_t create_site_pair_missions_f9448(int16_t next_id, ef_addr32 site_list,
+                                        uint32_t weights, ef_addr32 head,
+                                        ef_addr32 tail, ef_addr32 ships,
+                                        uint32_t claim_context, ef_addr32 group);
+uint32_t validate_entry_slots_f8b14(ef_addr32 list, ef_addr32 object,
+                                    ef_addr32 key, uint32_t packed,
+                                    uint32_t claim_context,
+                                    ef_addr32 group_head,
+                                    ef_addr32 find_key);
+#ifdef __WATCOMC__
+#pragma aux validate_entry_slots_f8b14 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify [eax ebx ecx edx]
+#pragma aux create_site_pair_missions_f9448 parm routine [eax] [edx] [ebx] [ecx] value [ax] modify [eax ebx ecx edx]
+#pragma aux forward_word_args_f8600 parm routine [eax] [edx] [ebx] [ecx] value [ax] modify [eax ebx ecx edx]
+#endif
 uint32_t create_mission_f8e44(ef_addr32 template_, uint32_t arg_edx, ef_addr32 owner, uint32_t arg_ecx,
                               ef_addr32 formation, uint32_t id, ef_addr32 head, ef_addr32 tail,
                               uint32_t arg_s4, ef_addr32 ships, uint32_t weights, uint32_t arg_s7,
@@ -4487,9 +4502,11 @@ uint32_t get_channel_value_112048(uint32_t u0, uint32_t u1, uint32_t u2, uint32_
 /* game_helpers106.c */
 void set_black_palette_d65e8(void);
 void forward_word_args_cc7d0(int16_t a, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1);
-void forward_word_args_f8600(int16_t a, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3);
+int16_t forward_word_args_f8600(int16_t next_id, ef_addr32 site_list,
+                                 uint32_t weights, ef_addr32 head,
+                                 ef_addr32 tail, ef_addr32 ships,
+                                 uint32_t claim_context, ef_addr32 group);
 void guest_fn_cc90c_x(int32_t a, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1); /* 0xcc90c EAX + 2 stack, callee cleanup */
-void guest_fn_f9448_x(int32_t a, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3); /* 0xf9448 EAX + 4 stack, callee cleanup */
 
 /* game_helpers107.c */
 void copy_screen_lines_110b30(ef_addr32 src, ef_addr32 dst, int16_t stride);

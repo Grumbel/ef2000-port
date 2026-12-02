@@ -193,3 +193,67 @@ uint16_t create_request_mission_be59c(ef_addr32 template_, uint32_t arg_edx, ef_
     list_insert_head(mission, head, tail);
     return (uint16_t)(id + 1u);
 }
+
+typedef struct EF_PACKED {
+    uint8_t side;
+    uint8_t kind;
+    uint8_t minimum_slots;
+    uint8_t desired_slots;
+    uint8_t count;
+    ef_addr32 slots;
+} ef_route_slot_set;
+
+typedef struct EF_PACKED {
+    uint16_t active;
+    uint8_t minimum_ships;
+    uint8_t desired_ships;
+    ef_addr32 route;
+    uint8_t reserved;
+    uint8_t mode;
+} ef_route_slot;
+
+EF_STATIC_ASSERT(ef_route_slot_set_size, sizeof(ef_route_slot_set) == 9);
+EF_STATIC_ASSERT(ef_route_slot_size, sizeof(ef_route_slot) == 10);
+EF_STATIC_ASSERT(ef_route_slot_pointer_offset, offsetof(ef_route_slot, route) == 4);
+
+/* Set up a route slot before the allocator is called for its route record. */
+static void fill_route_slot(ef_route_slot_set *set, int index, uint8_t side,
+                            uint8_t mode, uint8_t ships)
+{
+    ef_route_slot *slots = ef_guest_memory_ptr(set->slots);
+    ef_addr32 route;
+
+    slots[index].active = 1;
+    slots[index].mode = mode;
+    slots[index].desired_ships = ships;
+    slots[index].minimum_ships = ships;
+    slots[index].route = 0;
+    route = make_route_record_fb954(set->kind, mode, side);
+    slots = ef_guest_memory_ptr(set->slots);
+    slots[index].route = route;
+}
+
+/* 0xfc1e8. Create the route slot set used when assembling a mission. */
+ef_addr32 create_route_slots_fc1e8(uint8_t side, uint8_t kind)
+{
+    int paired = kind == 0x0e;
+    ef_addr32 address = guest_alloc_fmt_cc6c0(sizeof(ef_route_slot_set), 0x0019364cu);
+    ef_route_slot_set *set = ef_guest_memory_ptr(address);
+    int index;
+
+    set->kind = kind;
+    set->side = side;
+    set->count = classify_kind_fc050(kind);
+    set->minimum_slots = set->count;
+    set->desired_slots = set->count;
+    set->slots = guest_alloc_fmt_cc6c0(set->count * sizeof(ef_route_slot), 0x00193668u);
+
+    for (index = 0; index < (int)set->count - paired; ++index)
+        fill_route_slot(set, index, side, paired ? 9 : 2, 3);
+
+    if (paired) {
+        for (index = (int)set->count - 1; index < set->count; ++index)
+            fill_route_slot(set, index, side, 0, 2);
+    }
+    return address;
+}

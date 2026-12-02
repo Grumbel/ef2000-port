@@ -5,7 +5,6 @@
 #include "ef_mem.h"
 
 /* 0xf8b14, 387 bytes. Maintain the requested entry's group and free slots. */
-#pragma aux validate_entry_slots_f8b14 parm [eax] [edx] [ebx] [ecx] routine value [eax] modify [eax ebx ecx edx]
 uint32_t validate_entry_slots_f8b14(ef_addr32 list, ef_addr32 object,
                                     ef_addr32 key, uint32_t packed,
                                     uint32_t claim_context,
