@@ -1,0 +1,199 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x001209b5",
+  "function_size": 82,
+  "notes": "Use --flat-segments. The signed-limit and extended-operand primitives execute in the original executable. Memory includes the interrupt frame, ES destination and replacement constants.",
+  "cases": [
+    {
+      "name": "fscale",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687700989,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "89674523010000900040",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "signed_positive",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687700488,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "89674523010000900040",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "signed_negative",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687701512,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "896745230100009000c0",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "store_float_no_pop",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687700752,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "89674523010000900040",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "store_double_no_pop",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687701780,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "896745230100009000c0",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "store_float_and_pop",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687700760,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "89674523010000900040",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "store_double_and_pop",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687701788,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "896745230100009000c0",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "register_store_and_pop",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687701976,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "89674523010000900040",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "register_replace_st0",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687700672,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "89674523010000900040",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    },
+    {
+      "name": "register_replace_st3",
+      "registers": {
+        "eax": 305419896,
+        "ebx": 3687701699,
+        "ecx": 3405678728,
+        "edx": 2881115768,
+        "esi": 305419896,
+        "edi": 1966083,
+        "ebp": 1966336
+      },
+      "x87_input": "89674523010000900040",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0x1e0000", "hex": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"},
+        {"address": "0x1e0100", "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"},
+        {"address": "0x17ee40", "hex": "bc7a5634020000a00040000000000000f43f00001040"}
+      ]
+    }
+  ]
+}

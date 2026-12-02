@@ -1011,3 +1011,4 @@ addr	size	type	name	evidence	notes
 0x0017ee3a	4	uint32_t	g_saved_x87_real_vector	0x120c89 stores CX:DX	packed real-mode segment and offset
 0x0017f05c	1	uint8_t	g_x87_vector_number	0x120c62 reads the interrupt number	used by the DOS and DPMI x87 vector services
 0x0017f05f	1	uint8_t	g_x87_delivery_mode	0x120c92 selects the handler entry	0x20 selects the alternate x87 entry
+0x0017ee40	10	uint8_t[10]	g_x87_overflow_operand	0x1209f4 selects the extended replacement operand	80-bit x87 format
