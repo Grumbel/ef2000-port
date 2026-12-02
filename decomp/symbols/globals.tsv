@@ -953,3 +953,7 @@ addr	size	type	name	evidence	notes
 0x004dd890	4	ef_addr32	g_text_script_handler	1093fc resets	Current section callback.
 0x004dd894	4	uint32_t	g_text_script_keyword_count	1093e4 sets	Count includes the terminal lookup entry.
 0x004dd898	4	ef_addr32	g_text_script_keywords	1093de sets	Keyword and handler lookup table.
+0x0012b118	4	uint32_t	g_speech_buffer_remaining	81308, 81394 and 81448 original ASM	Remaining space in the combined speech buffer
+0x0012b24c	4	ef_addr32	g_combined_speech_sample	81448 original ASM	Descriptor created for the combined voice sample
+0x001fc980	40	int16_t[20]	g_speech_sample_queue	81308 and 81448 original ASM	Zero-terminated queue of sample indices, capped at 20 entries
+0x001fca00	4	ef_addr32	g_speech_sample_table	81394 and 81448 original ASM	Table of source voice sample descriptors

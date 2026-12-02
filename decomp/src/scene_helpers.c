@@ -5,11 +5,11 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x815f4, 22 bytes. When byte 0x12b104 is set tail-call 0xd72b4(AL), else 0. */
-uint32_t forward_if_flag_12b104(uint8_t value)
+/* 0x815f4. Forward all three playback arguments when speech is enabled. */
+uint32_t play_voice_if_enabled_815f4(uint8_t channel, ef_addr32 sample, uint32_t length)
 {
-    if (EF_U8(0x0012b104u) != 0)
-        return guest_fn_d72b4(value);
+    if (g_mode_output_b != 0)
+        return start_voice_sample_d72b4(channel, sample, length);
     return 0;
 }
 

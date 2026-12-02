@@ -117,6 +117,66 @@ uint32_t prepare_block_81308(void)
     return 0x00188994u;
 }
 
+enum {
+    SPEECH_CHANNEL = 11,
+    SPEECH_BUFFER_CAPACITY = 0x32000,
+    MAX_QUEUED_SPEECH = 20
+};
+
+extern uint32_t g_speech_buffer_remaining;
+extern ef_addr32 g_combined_speech_sample;
+extern int16_t g_speech_sample_queue[MAX_QUEUED_SPEECH];
+extern ef_addr32 g_speech_sample_table;
+
+typedef void (EF_CDECL *SpeechErrorHandler)(ef_addr32);
+
+static ef_addr32 queued_speech_sample(unsigned index)
+{
+    return EF_U32(g_speech_sample_table + (int32_t)g_speech_sample_queue[index] * 4u);
+}
+
+/* 0x81448. Combine the queued speech samples and start playback. */
+uint32_t play_queued_speech_81448(void)
+{
+    ef_addr32 destination;
+    unsigned i;
+
+    if (g_mode_output_b == 0 || !device_state_is_2(SPEECH_CHANNEL))
+        return 1;
+
+    if (g_combined_speech_sample != 0)
+        nop_d7760();
+    g_combined_speech_sample =
+        create_entry_d7764(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
+    if (g_combined_speech_sample == 0)
+        ((SpeechErrorHandler)(uintptr_t)g_gui_error_hook)(0x00188998u);
+
+    set_dword_d7758(g_combined_speech_sample,
+                    SPEECH_BUFFER_CAPACITY - g_speech_buffer_remaining);
+    alloc_object_text_d6fa8(g_combined_speech_sample);
+    destination = get_dword_d775c(g_combined_speech_sample);
+    if (destination == 0) {
+        ((SpeechErrorHandler)(uintptr_t)g_gui_error_hook)(0x001889b8u);
+        return 1;
+    }
+
+    for (i = 0; i < MAX_QUEUED_SPEECH && g_speech_sample_queue[i] != 0; ++i) {
+        ef_addr32 source = get_dword_d775c(queued_speech_sample(i));
+
+        if (source != 0) {
+            uint32_t length = get_dword_d7754(queued_speech_sample(i));
+
+            copy_blocks_e9a24(length, source, destination);
+            destination += get_dword_d7754(queued_speech_sample(i));
+            nop_d7760();
+        }
+    }
+
+    nop_d7760();
+    return play_voice_if_enabled_815f4(SPEECH_CHANNEL, g_combined_speech_sample,
+                                       SPEECH_BUFFER_CAPACITY - g_speech_buffer_remaining);
+}
+
 /* 0x8160c, 111 bytes. */
 void trigger_sound_8160c(uint16_t index)
 {

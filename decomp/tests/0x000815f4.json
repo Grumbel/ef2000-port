@@ -1,1 +1,53 @@
-{"address":"0x000815f4","function_size":22,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000815f4",
+  "function_size": 22,
+  "notes": "The voice driver stub logs the channel, sample and length and returns a distinct result.",
+  "cases": [
+    {
+      "name": "speech_disabled",
+      "registers": {
+        "eax": "0x9876540b",
+        "edx": "0x1e3800",
+        "ebx": "0x813",
+        "ecx": "0x1ee5",
+        "esi": "0xabcdef",
+        "edi": "0x1234fedc",
+        "ebp": "0x8fedcba9"
+      },
+      "memory": [
+        {"address": "0x12b104", "hex": "00"},
+        {"address": "0x132a74", "hex": "57301e00"},
+        {"address": "0x1e3100", "hex": "0100000000381e001903000000000000"},
+        {"address": "0x1e3000", "hex": "a100311e00c3a300321e00891504321e00891d08321e00890d0c321e008b442404a310321e008b442408a314321e008b44240ca318321e00a104311e00c20c00a320321e00891524321e00891d28321e00a108311e00c38b442404a330321e00a10c311e0085c07405a34cb21200c3"},
+        {"address": "0xd7594", "hex": "e967ba1000"},
+        {"address": "0xd7764", "hex": "e99db81000"},
+        {"address": "0xd72b4", "hex": "e987bd1000"},
+        {"address": "0xd6fa8", "hex": "c3"}
+      ]
+    },
+    {
+      "name": "all_arguments_forwarded",
+      "registers": {
+        "eax": "0x9876540b",
+        "edx": "0x1e3800",
+        "ebx": "0x813",
+        "ecx": "0x1ee5",
+        "esi": "0xabcdef",
+        "edi": "0x1234fedc",
+        "ebp": "0x8fedcba9"
+      },
+      "memory": [
+        {"address": "0x12b104", "hex": "01"},
+        {"address": "0x132a74", "hex": "57301e00"},
+        {"address": "0x1e3100", "hex": "0100000000381e001903000000000000"},
+        {"address": "0x1e3000", "hex": "a100311e00c3a300321e00891504321e00891d08321e00890d0c321e008b442404a310321e008b442408a314321e008b44240ca318321e00a104311e00c20c00a320321e00891524321e00891d28321e00a108311e00c38b442404a330321e00a10c311e0085c07405a34cb21200c3"},
+        {"address": "0xd7594", "hex": "e967ba1000"},
+        {"address": "0xd7764", "hex": "e99db81000"},
+        {"address": "0xd72b4", "hex": "e987bd1000"},
+        {"address": "0xd6fa8", "hex": "c3"}
+      ]
+    }
+  ]
+}
