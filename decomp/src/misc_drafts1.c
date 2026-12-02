@@ -11815,7 +11815,7 @@ void follow_target_6be28(void)
     vec[0] = (double)(int32_t)EF_U32(obj + 8u) * c1 * c2;
     vec[1] = (double)(int32_t)EF_U32(obj) * c1 * c2;
     vec[2] = (double)(int32_t)EF_U32(obj + 4u) * c1 * c2;
-    guest_fn_2461c_x(target, (ef_addr32)(uintptr_t)vec);
+    update_indexed_projection_globals((int16_t)target, (ef_addr32)(uintptr_t)vec);
 }
 
 /* 0x5414c, 195 bytes. Frame tick of the first cycling list: when the signed count word 0x19bb5c is nonzero, add the step byte 0x127d92 to the accumulator byte 0x127da0; once it exceeds 5 subtract 5 and run up to 1 (5 when byte 0x1a3647 is set) steps, each advancing the cursor word 0x1a5c18 (wrapping to 0 at the count), storing it as a double at 0x1a3148 and calling 0x2e740 with the cursor, count * double 0x185bac and 0. */

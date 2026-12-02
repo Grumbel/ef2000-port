@@ -6423,7 +6423,8 @@ void pack_settings_record_35c08(void);
 
 void follow_target_6be28(void);
 uint8_t guest_fn_6ae30_x(int32_t a); /* 0x6ae30 EAX -> AL */
-void guest_fn_2461c_x(int32_t a, ef_addr32 vec); /* 0x2461c EAX/EDX */
+void update_indexed_projection_globals(int16_t index, ef_addr32 point); /* 0x2461c AX/EDX, object_bearing.c */
+uint8_t test_indexed_spatial_overlap(int16_t index, ef_addr32 point, double limit); /* 0x24480 AX/EDX, [ESP+4] double, ret 8, object_bearing.c */
 
 void tick_cycle_list_5414c(void);
 void tick_cycle_list_54274(void);
@@ -7900,6 +7901,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux sin_scaled_f8278 modify exact []
 #pragma aux cos_scaled_f8298 modify exact []
 #pragma aux degrees_to_radians_f8250 parm routine [] value [8087] modify exact []
+#pragma aux test_indexed_spatial_overlap parm routine [eax] [edx] modify [eax edx]
 #pragma aux divide_by_scaled_word_f8314 modify exact []
 #pragma aux fill_record_f8da8 modify exact []
 #pragma aux build_row_table_fc39c parm routine [] modify exact [eax ecx]
