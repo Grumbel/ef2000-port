@@ -23,7 +23,6 @@ extern double g_cockpit_track_delta_z;
 
 extern void guest_fn_5fefc(void);
 extern void guest_fn_5cbc8(void);
-extern void guest_fn_589c0(void);
 
 /* Horizontal separation in cockpit mode 6, with the two type offsets. */
 static void update_tracking_range(ef_addr32 watched, ef_addr32 tracked)
@@ -125,7 +124,7 @@ void update_cockpit_frame(void)
     if (g_cockpit_update_view_target != 0u)
         update_view_target(watched);
 
-    guest_fn_589c0();
+    update_warning_lamps(watched);
     update_damage_flags_6c1c();
     scan_nearest_record_5eaa4();
     tick_object_timer_6330(watched);

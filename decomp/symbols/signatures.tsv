@@ -3989,3 +3989,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00076704	update_frame_display			ebx,ecx,edx,esi,edi,ebp	0	Caller mission loop at 0x3e35d; no inputs; saves EBX ECX EDX, EAX scratch.
 0x000759b8	select_frame_palette			ebx,ecx,edx,esi,edi,ebp	0	Caller 0x767a3; no inputs, saves EBX ECX EDX ESI EDI EBP; EAX scratch.
 0x0000601c	update_cockpit_frame			ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x767c0; EAX scratch, AH cleared, restores EBX ECX EDX ESI.
+0x000589c0	update_warning_lamps	ECX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x62cf; ECX supplies the previous cue if the first entry has no signal; EAX scratch.

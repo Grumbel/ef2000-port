@@ -916,3 +916,10 @@ addr	size	type	name	evidence	notes
 0x001a3130	8	double	g_cockpit_tracking_range	0x601c	Offset-adjusted tracking range.
 0x001971a8	8	double	g_cockpit_track_delta_x	0x601c	Tracked horizontal X displacement.
 0x001971a0	8	double	g_cockpit_track_delta_z	0x601c	Tracked horizontal Z displacement.
+0x00127dc8	0x1c0	ef_warning_lamp[28]	g_warning_lamps	0x58af9 scans	Warning lamp descriptors through the slot-34 sentinel.
+0x00127f88	0x1b0	ef_warning_lamp_sounds[27]	g_warning_lamp_sounds	0x58be4 reads	Transition cues for warning lamp descriptors.
+0x00128138	2	int16_t	g_master_warning_delay	0x589e0 counts down	Minimum spacing for slot-zero warning cues.
+0x001f9099	1	uint8_t	g_low_value_warning_latched	0x58a7c reads and sets	Low-value warning has played.
+0x001f909a	1	uint8_t	g_unit_warning_latched	0x58add reads and sets	Watched-unit warning has played.
+0x001a30a0	8	double	g_warning_value	0x58a6b compares	Input to the one-shot low-value warning.
+0x00185e22	8	double	g_warning_value_minimum	0x58a71 compares	Threshold for the one-shot low-value warning.

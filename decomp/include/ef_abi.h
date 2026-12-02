@@ -4780,6 +4780,10 @@ uint32_t guest_fn_2bb64(int32_t id); /* 0x2bb64 AX -> AX */
 void compute_view_marker_75f00(void);
 void update_frame_display(void);
 void update_cockpit_frame(void);
+void update_warning_lamps(ef_addr32 previous_unit);
+#ifdef __WATCOMC__
+#pragma aux update_warning_lamps parm [ecx] modify exact [eax]
+#endif
 void select_frame_palette(void);
 uint32_t guest_fn_dec4c(int32_t x, int32_t y); /* 0xdec4c EAX/EDX */
 void draw_object_marker_5d520(int32_t a, int32_t b, ef_addr32 obj);
