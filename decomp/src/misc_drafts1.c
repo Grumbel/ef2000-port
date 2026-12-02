@@ -13546,7 +13546,7 @@ void draw_overlay_polys_f3378(void)
     int16_t i;
     int16_t n;
     if (EF_U16(0x001616e8u) != 0u && EF_U8(0x004859dcu) != 0u)
-        guest_fn_f3214_x();
+        draw_overlay_pages_f3214();
     select_buffer_146e40();
     n = (int16_t)EF_U16(0x001616e6u);
     for (i = 0; n > 0 && i < (int16_t)EF_U16(0x001616e6u); i++) {

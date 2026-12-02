@@ -39,6 +39,50 @@ void relink_random_objects_8873c(int32_t chance, ef_addr32 link, uint32_t kind, 
     }
 }
 
+/* The remaining words in each 22-byte overlay record hold text data. */
+typedef struct {
+    uint16_t top;
+    uint16_t left;
+    uint16_t bottom;
+    uint16_t right;
+    uint8_t text_data[14];
+} ef_overlay_rectangle;
+
+/* 0xf3214. Draw the overlay outlines on four successive display pages. */
+void draw_overlay_pages_f3214(void)
+{
+    int page;
+
+    call_e9a24_c386c();
+    toggle_page_dc250();
+    apply_palette_d663c(0x00425c8cu);
+
+    for (page = 4; page > 0; --page) {
+        const ef_addr32 color = 0x00161e10u + page;
+        int index;
+
+        call_e9a24_c386c();
+        for (index = 0; index < EF_S16(0x001616e6u); ++index) {
+            const ef_overlay_rectangle *rect =
+                ef_guest_memory_ptr(0x00485400u + index * sizeof(*rect));
+
+            renderer_viewport_six_e7a34(rect->left, rect->bottom,
+                                      rect->left, rect->top,
+                                      EF_U8(color), EF_U16(0x00161e1cu));
+            renderer_viewport_six_e7a34(rect->right, rect->bottom,
+                                      rect->left, rect->bottom,
+                                      EF_U8(color), EF_U16(0x00161e1cu));
+            renderer_viewport_six_e7a34(rect->right, rect->top,
+                                      rect->right, rect->bottom,
+                                      EF_U8(color), EF_U16(0x00161e1cu));
+            renderer_viewport_six_e7a34(rect->left, rect->top,
+                                      rect->right, rect->top,
+                                      EF_U8(color), EF_U16(0x00161e1cu));
+        }
+        toggle_page_dc250();
+    }
+}
+
 /* 0xf3610, 148 bytes. Draw the segments of path record index (42-byte records at 0x484be0, count in the first word): one 0xe7a34 call per segment but the last, with the colour byte selected from 0x161e10. */
 void draw_path_segments_f3610(uint32_t index)
 {
