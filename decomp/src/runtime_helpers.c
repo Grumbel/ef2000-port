@@ -44,7 +44,7 @@ void trace_call_103b5c(uint32_t a, uint32_t b)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x001946c8u, a, b);
-    guest_fn_114878(a, b);
+    release_midi_channel_114878(a, b);
 }
 
 /* 0x103b90, 58 bytes. Trace wrapper for 0x114994. */

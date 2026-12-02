@@ -111,3 +111,91 @@ void start_record_11402c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_
         EF_U32(rec + 4u) = 4;
     }
 }
+
+/* 0x1128e4. Replay the cached program, pitch bend, and controller
+ * values when a MIDI channel is reassigned to a sequence. */
+void EF_CDECL restore_midi_channel_1128e4(ef_addr32 sequence, uint32_t channel)
+{
+    static const struct {
+        uint16_t offset;
+        uint8_t controller;
+    } controllers[] = {
+        { 0x214, 0x6b },
+        { 0x1d4, 0x6f },
+        { 0x254, 0x70 },
+        { 0x354, 0x01 },
+        { 0x394, 0x07 },
+        { 0x3d4, 0x0a },
+        { 0x414, 0x0b },
+        { 0x454, 0x40 },
+        { 0x494, 0x5b },
+        { 0x4d4, 0x5d },
+        { 0x514, 0x06 }
+    };
+    ef_addr32 cache = sequence + channel * 4u;
+    uint32_t value;
+    unsigned i;
+
+    value = EF_U32(cache + 0x294u);
+    if (value != UINT32_MAX)
+        guest_fn_1123a4_x(sequence, channel | 0xb0u, 0x72u, value, 0);
+
+    value = EF_U32(cache + 0xd4u);
+    if (value != UINT32_MAX)
+        guest_fn_1123a4_x(sequence, channel | 0xc0u, value, 0, 0);
+
+    value = EF_U32(cache + 0x154u);
+    if (value != UINT32_MAX)
+        guest_fn_1123a4_x(sequence, channel | 0xe0u, EF_U32(cache + 0x114u),
+                         value, 0);
+
+    for (i = 0; i < sizeof(controllers) / sizeof(controllers[0]); ++i) {
+        value = EF_U32(cache + controllers[i].offset);
+        if (value != UINT32_MAX)
+            guest_fn_1123a4_x(sequence, channel | 0xb0u,
+                             controllers[i].controller, value, 0);
+    }
+}
+
+/* 0x114878. Release a locked MIDI channel, stop its active notes,
+ * then restore the controller values of the sequence that owned it. */
+void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel)
+{
+    uint32_t index = channel - 1u;
+    ef_addr32 channel_fields = driver + index * 4u;
+    ef_addr32 sequence;
+    uint32_t remaining;
+
+    if (EF_U32(channel_fields + 0x20u) != 1u)
+        return;
+
+    ++EF_U32(driver + 0x14u);
+    EF_U32(channel_fields + 0x20u) = EF_U32(channel_fields + 0x120u);
+    EF_U32(channel_fields + 0xe0u) = EF_U32(channel_fields + 0xa0u);
+    append_midi_event_111e40(0, 0, 0, 0, driver, index | 0xb0u, 0x40u, 0);
+
+    sequence = EF_U32(driver + 0x18u);
+    for (remaining = EF_U32(driver + 0x1cu); remaining != 0; --remaining) {
+        if (EF_U32(sequence + 4u) != 1u) {
+            unsigned i;
+
+            for (i = 0; i < 32; ++i) {
+                ef_addr32 note_slot = sequence + i * 4u;
+                uint32_t note_channel = EF_U32(note_slot + 0x558u);
+
+                if (note_channel != UINT32_MAX &&
+                    EF_U32(sequence + 0x94u + note_channel * 4u) == index) {
+                    guest_fn_1123a4_x(sequence, note_channel | 0x80u,
+                                     EF_U32(note_slot + 0x5d8u), 0, 0);
+                    EF_U32(note_slot + 0x558u) = UINT32_MAX;
+                }
+            }
+        }
+        sequence += 0x718u;
+    }
+
+    sequence = EF_U32(channel_fields + 0xa0u);
+    if (sequence != 0 && EF_U32(sequence + 4u) != 1u)
+        restore_midi_channel_1128e4(sequence, index);
+    --EF_U32(driver + 0x14u);
+}

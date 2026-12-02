@@ -1429,7 +1429,7 @@ void guest_fn_1141a0(uint32_t a, uint32_t b); /* 0x1141a0 cdecl */
 void guest_fn_1142cc(uint32_t a, uint32_t b); /* 0x1142cc cdecl */
 void guest_fn_113c24(uint32_t a); /* 0x113c24 cdecl */
 void guest_fn_11458c(uint32_t a, uint32_t b); /* 0x11458c cdecl */
-void guest_fn_114878(uint32_t a, uint32_t b); /* 0x114878 cdecl */
+void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel);
 void guest_fn_114994(uint32_t a, uint32_t b, uint32_t c); /* 0x114994 cdecl */
 /* AIL trace wrappers and their targets: cdecl, EBX not preserved. */
 #pragma aux trace_call_10311c parm caller [] modify [eax ebx ecx edx]
@@ -1448,7 +1448,7 @@ void guest_fn_114994(uint32_t a, uint32_t b, uint32_t c); /* 0x114994 cdecl */
 #pragma aux guest_fn_1142cc parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_113c24 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_11458c parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_114878 parm caller [] modify [eax ebx ecx edx]
+#pragma aux release_midi_channel_114878 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_114994 parm caller [] modify [eax ebx ecx edx]
 void guest_fn_1048b4(uint32_t first, uint32_t last); /* 0x1048b4 cdecl */
 void guest_fn_104840(uint32_t first, uint32_t last); /* 0x104840 cdecl */
@@ -4846,6 +4846,7 @@ ef_addr32 find_chunk_111f84(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 ef_addr32 break_down_time_10ec62(uint32_t days, uint32_t secs, int32_t offset, ef_addr32 tm);
 
 /* runtime_helpers40.c */
+void EF_CDECL restore_midi_channel_1128e4(ef_addr32 sequence, uint32_t channel);
 void clear_buffer_117aa2(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
 void destroy_sound_object_105da0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
 void reset_controllers_114058(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);

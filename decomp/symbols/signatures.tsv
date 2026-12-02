@@ -3994,3 +3994,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000589c0	update_warning_lamps	ECX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x62cf; ECX supplies the previous cue if the first entry has no signal; EAX scratch.
 0x0005fefc	prepare_cockpit_geometry			ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x605f; no register inputs; saves all except EAX.
 0x000d8170	render_terrain_quad	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Direct callers d7f83, d822b, d8067, d815c, d834c; tail entry d7f05. No caller reads EAX before overwriting it.
+0x001128e4	restore_midi_channel_1128e4	[ESP+4]:ef_addr32,[ESP+8]:uint32_t		esi,edi,ebp	0	Original 0x1128e4..0x112b1a; sequence and channel on stack, caller cleanup at 0x114152 and 0x11497e.
+0x00114878	release_midi_channel_114878	[ESP+4]:ef_addr32,[ESP+8]:uint32_t		esi,edi,ebp	0	Original 0x114878..0x114993; driver and channel on stack, caller cleanup at 0x103b86.
