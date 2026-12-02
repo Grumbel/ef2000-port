@@ -26,7 +26,6 @@ extern uint32_t g_palette_selected_bank;
 extern uint16_t g_palette_in_cloud;
 extern int16_t g_cloud_marker_ticks;
 extern uint8_t g_frame_palette[0x300];
-extern void guest_fn_601c(uint32_t palette_result, uint32_t zero);
 
 /* 0x76704, 239 bytes. Update view effects and draw the frame overlays. */
 void update_frame_display(void)
@@ -55,9 +54,9 @@ void update_frame_display(void)
     }
 
     select_frame_palette();
-    guest_fn_601c((uint32_t)update_screen_palette_76370(
-                     (uint32_t)(int32_t)g_palette_index_x,
-                     (uint32_t)(int32_t)g_palette_index_y), 0u);
+    (void)update_screen_palette_76370((uint32_t)(int32_t)g_palette_index_x,
+                                     (uint32_t)(int32_t)g_palette_index_y);
+    update_cockpit_frame();
     draw = g_scene_display_entries[g_scene_control_code].draw;
     if (draw != 0u)
         guest_callptr0_x(draw);

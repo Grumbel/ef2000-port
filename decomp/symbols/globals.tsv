@@ -903,3 +903,16 @@ addr	size	type	name	evidence	notes
 0x001f88e8	2	uint16_t	g_palette_in_cloud	75ac0 sets	Whether the current camera is inside a cloud level.
 0x001f88ec	2	int16_t	g_cloud_marker_ticks	75a13 decrements	Positive values force a palette refresh while counting down.
 0x001f74e0	0x300	uint8_t[0x300]	g_frame_palette	75c15 blends into	Frame palette before its display upload.
+0x001a8242	2	int16_t	g_cockpit_tracked_unit	0x601c	Mode-six tracking unit.
+0x001a363c	1	uint8_t	g_cockpit_view_target_mode	0x601c	Coordinate source for the view target.
+0x001802d8	8	double	g_cockpit_view_scale	0x601c	Scale for cockpit view distances.
+0x00197253	1	uint8_t	g_watched_unit_matches_grid	0x601c	Whether the active row owns the watched unit.
+0x00197252	1	uint8_t	g_cockpit_mode_initialized	0x601c	Set after the first mode switch.
+0x001a3637	1	uint8_t	g_cockpit_tracking_active	0x601c	Set in cockpit mode six.
+0x001a363b	1	uint8_t	g_cockpit_update_view_target	0x601c	Enables view target refresh.
+0x001a30e0	8	double	g_cockpit_view_target_x	0x601c	View target X coordinate.
+0x001a30e8	8	double	g_cockpit_view_target_y	0x601c	View target Y coordinate.
+0x001a30f0	8	double	g_cockpit_view_target_z	0x601c	View target Z coordinate.
+0x001a3130	8	double	g_cockpit_tracking_range	0x601c	Offset-adjusted tracking range.
+0x001971a8	8	double	g_cockpit_track_delta_x	0x601c	Tracked horizontal X displacement.
+0x001971a0	8	double	g_cockpit_track_delta_z	0x601c	Tracked horizontal Z displacement.

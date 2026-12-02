@@ -4779,6 +4779,7 @@ void report_contact_73964(int16_t a, int16_t b); /* 0x73964 AX/DX */
 uint32_t guest_fn_2bb64(int32_t id); /* 0x2bb64 AX -> AX */
 void compute_view_marker_75f00(void);
 void update_frame_display(void);
+void update_cockpit_frame(void);
 void select_frame_palette(void);
 uint32_t guest_fn_dec4c(int32_t x, int32_t y); /* 0xdec4c EAX/EDX */
 void draw_object_marker_5d520(int32_t a, int32_t b, ef_addr32 obj);
