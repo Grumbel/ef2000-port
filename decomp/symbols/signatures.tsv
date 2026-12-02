@@ -4012,3 +4012,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0010535c	update_dig_sample_gain_10535c	[ESP+4]:ef_addr32		esi,edi,ebp	0	Caller cleanup at 0x1066ff and 0x106761; ECX retains sample or loop scratch, EBX/EDX scratch.
 0x00118290	close_serial_driver_118290	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Single record pointer at callers 0x107048 and 0x117f79; caller ignores EAX.
 0x00117f68	open_serial_driver_117f68	EAX:ef_addr32,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t	EAX:int32_t	esi,edi,ebp	4	Original 0x117f68..0x11828e; sole direct caller 0x106fa9.
+0x00120451	dos_int21_vector_bridge	EAX:uint32_t	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	AL selects the vector; result offset in EAX and selector in EDX. ES restored. Callers 11d01c@11d0e6 and 11d135@11d1ff.

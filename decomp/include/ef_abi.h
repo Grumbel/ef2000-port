@@ -4277,12 +4277,14 @@ void guest_fn_dc2c0_x(uint32_t a, uint32_t i); /* 0xdc2c0 EDX */
 void guest_fn_dc280_x(uint32_t a, uint32_t i); /* 0xdc280 EDX */
 uint32_t guest_fn_bc450_x(uint32_t a, uint32_t b); /* 0xbc450 EAX/EDX */
 void guest_fn_a60a8_x(uint32_t a); /* 0xa60a8 EAX */
+uint64_t dos_int21_vector_bridge(uint32_t vector); /* 0x120451 */
 void initialize_x87_runtime_120746(void); /* 0x120746 */
 void install_dos_x87_vector_mode0(void); /* 0x120c06 */
 void install_dos_x87_vector_mode1(void); /* 0x120bc0 */
 void install_extender_x87_vector(void); /* 0x120ad0 */
 void install_dpmi_x87_vector(void); /* 0x120c5e */
 #ifdef __WATCOMC__
+#pragma aux dos_int21_vector_bridge parm [eax] value [edx eax] modify exact [eax edx]
 #pragma aux initialize_x87_runtime_120746 modify exact []
 #pragma aux install_dos_x87_vector_mode0 modify exact [eax ebx ecx edx]
 #pragma aux install_dos_x87_vector_mode1 modify exact [eax ebx ecx edx]

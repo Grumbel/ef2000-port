@@ -99,6 +99,8 @@ def read_signature(path, address):
     outputs = tuple('ST0' if x.partition(':')[2] == 'double' else x.split(':', 1)[0]
                     for x in row['outputs'].split(',') if x)
     preserved = tuple(x for x in row['preserved'].split(',') if x)
+    if row['outputs'] == 'EAX:uint64_t':
+        outputs += ('EDX',)
     for register in outputs + preserved:
         if register != 'ST0':
             register_part(register)
@@ -223,7 +225,7 @@ def visible_ranges(writes, stack, scratch):
 
 
 def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
-            function_size, flat_segments=False):
+            function_size, flat_segments=False, interrupt_stubs=None):
     # Deferred so pure unit tests do not require Python Unicorn installed.
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ, UC_HOOK_BLOCK
     from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_EFLAGS
@@ -251,7 +253,7 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
         gdt = 0x10000000
         cpu.mem_map(gdt, 0x1000)
         cpu.mem_write(gdt, bytes(8) + struct.pack('<QQ',
-                      0x00cf9a000000ffff, 0x00cf92000000ffff))
+                      0x00cf9b000000ffff, 0x00cf93000000ffff))
         cpu.reg_write(x86_const.UC_X86_REG_GDTR, (0, gdt, 23, 0))
         for segment in ('DS', 'ES', 'SS'):
             cpu.reg_write(getattr(x86_const, 'UC_X86_REG_' + segment), 16)
@@ -270,6 +272,19 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
         if signature.address <= address < signature.address + function_size:
             blocks.add(address)
 
+    if interrupt_stubs:
+        from unicorn import UC_HOOK_INTR
+
+        def interrupt_hook(uc, vector, unused):
+            target = interrupt_stubs.get(vector)
+            if target is None:
+                raise RuntimeError(f'{name}: unexpected interrupt 0x{vector:x}')
+            sp = uc.reg_read(x86_const.UC_X86_REG_ESP) - 4
+            uc.mem_write(sp, struct.pack('<I', uc.reg_read(UC_X86_REG_EIP)))
+            uc.reg_write(x86_const.UC_X86_REG_ESP, sp)
+            uc.reg_write(UC_X86_REG_EIP, target)
+
+        cpu.hook_add(UC_HOOK_INTR, interrupt_hook)
     cpu.hook_add(UC_HOOK_MEM_WRITE, write_hook)
     cpu.hook_add(UC_HOOK_BLOCK, block_hook)
     if feed is not None:
@@ -326,14 +341,18 @@ def compare_dead_stack_string(left, right, slot, stack, scratch):
 def compare_case(original, patched, signature, scenario, guest_size, stack,
                  sentinel, scratch, budget, function_size, flags_mask=0,
                  patched_scenario=None, flat_segments=False, dead_arg_bytes=0,
-                 dead_stack_string=None):
+                 dead_stack_string=None, interrupt_stubs=None):
     name = scenario[0]
     left, left_regs, left_writes, blocks = execute(
-        original, signature, scenario, guest_size, stack, sentinel, budget, function_size, flat_segments)
+        original, signature, scenario, guest_size, stack, sentinel, budget, function_size, flat_segments, interrupt_stubs)
     right, right_regs, right_writes, _ = execute(
         patched, signature, patched_scenario or scenario, guest_size, stack,
-        sentinel, budget, function_size, flat_segments)
+        sentinel, budget, function_size, flat_segments, interrupt_stubs)
     diffs = []
+    if interrupt_stubs and flat_segments:
+        from unicorn.x86_const import UC_X86_REG_ES
+        if left.reg_read(UC_X86_REG_ES) != right.reg_read(UC_X86_REG_ES):
+            diffs.append('ES differs after interrupt stub')
     expected_sp = stack + 4 + signature.stack_bytes
     if left_regs['esp'] != expected_sp or right_regs['esp'] != expected_sp:
         diffs.append(f'ESP cleanup expected 0x{expected_sp:x}, got '
@@ -430,6 +449,7 @@ def main():
         patched, hashes = apply_patches(original, args.patch, 0x4000000)
         dead_arg_bytes = 0
         dead_stack_string = None
+        interrupt_stubs = {}
         if args.captured:
             if args.max_instructions <= 0:
                 raise ValueError('captured-call instruction budget must be positive')
@@ -456,6 +476,12 @@ def main():
                 spec, signature, len(original))
             if function_size != tracked_size:
                 raise ValueError('spec function extent differs from reviewed functions.tsv boundary')
+            for vector, address_text in spec.get('interrupt_stubs', {}).items():
+                vector = number(vector, 'interrupt vector')
+                target = number(address_text, 'interrupt stub address')
+                if vector > 0xff or target >= guest_size:
+                    raise ValueError('invalid interrupt stub')
+                interrupt_stubs[vector] = target
             flags_mask = number(spec.get('eflags_mask', 0), 'eflags mask')
             dead_arg_bytes = number(spec.get('dead_arg_bytes', 0), 'dead argument bytes')
             if dead_arg_bytes % 4 or dead_arg_bytes > signature.stack_bytes:
@@ -477,7 +503,8 @@ def main():
                                                  patched_scenario=replacement,
                                                  flat_segments=args.flat_segments,
                                                  dead_arg_bytes=dead_arg_bytes,
-                                                 dead_stack_string=dead_stack_string)
+                                                 dead_stack_string=dead_stack_string,
+                                                 interrupt_stubs=interrupt_stubs)
             print(f'{scenario[0]}: {"FAIL" if diffs else "PASS"} '
                   f'original_blocks={len(blocks)} compared_ram_bytes={written}')
             for diff in diffs:
