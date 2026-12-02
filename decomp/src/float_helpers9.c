@@ -188,3 +188,15 @@ void project_triple_11c484(uint32_t dst, uint32_t src)
     EF_F64(dst + 8u) = (-v) * tan_b45fa(EF_F64(src + 0x58u)) - EF_F64(0x00433078u);
     EF_F64(dst) = EF_F64(src + 0x40u) - EF_F64(0x00433070u);
 }
+
+/* 0xf8250, 19 bytes (ret 8). Degrees to radians with the game's constants
+   pi (3.141592654 at 0x1932a4) and 1/180 (0x1932ac); the scaled sin/cos
+   wrappers above use the same product. The result is left in ST0; both
+   products stay in the x87 register, so 1e308 degrees does not overflow. */
+double degrees_to_radians_f8250(double degrees)
+{
+    const double *pi = &EF_F64(0x001932a4u);
+    const double *per_180 = &EF_F64(0x001932acu);
+
+    return degrees * *pi * *per_180;
+}

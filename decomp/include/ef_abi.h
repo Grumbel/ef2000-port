@@ -5337,6 +5337,7 @@ void rotate_offset_shift_c8d10(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 /* float_helpers9.c */
 double sin_scaled_f8278(double angle);
 double cos_scaled_f8298(double angle);
+double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 */
 
 void combine_records_ef950(uint32_t a, uint32_t b, uint32_t out);
 void combine_records_efbaf(uint32_t a, uint32_t b, uint32_t out);
@@ -7898,6 +7899,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux combine_record_value_ef97a modify exact []
 #pragma aux sin_scaled_f8278 modify exact []
 #pragma aux cos_scaled_f8298 modify exact []
+#pragma aux degrees_to_radians_f8250 parm routine [] value [8087] modify exact []
 #pragma aux divide_by_scaled_word_f8314 modify exact []
 #pragma aux fill_record_f8da8 modify exact []
 #pragma aux build_row_table_fc39c parm routine [] modify exact [eax ecx]
