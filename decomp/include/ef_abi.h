@@ -7595,6 +7595,11 @@ void render_object_stream_a_c5551(uint32_t index);
 void render_object_stream_b_c5681(uint32_t index);
 #pragma aux render_object_stream_b_c5681 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 void guest_fn_c54ef_x(void);
+void prepare_renderer_line_c6370(ef_addr32 cursor);
+#pragma aux prepare_renderer_line_c6370 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+void guest_fn_c6428_x(void);
+void guest_fn_d299c_x(void);
+void guest_fn_fd518_x(void);
 void select_renderer_detail_c5e02(ef_addr32 cursor);
 #pragma aux select_renderer_detail_c5e02 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 #endif

@@ -301,4 +301,74 @@ uint32_t render_global_shape_opcode_c74bc(uint32_t operand)
 {
     return dispatch_global_shape_opcode(operand);
 }
+
+typedef struct renderer_line_inputs {
+    uint32_t first;
+    uint32_t second;
+    uint32_t flags;
+    ef_addr32 vertices;
+} renderer_line_inputs;
+
+typedef char renderer_line_inputs_layout[
+    sizeof(renderer_line_inputs) == 16
+    && offsetof(renderer_line_inputs, first) == 0
+    && offsetof(renderer_line_inputs, second) == 4
+    && offsetof(renderer_line_inputs, flags) == 8
+    && offsetof(renderer_line_inputs, vertices) == 12 ? 1 : -1];
+
+static uint32_t renderer_screen_point(ef_addr32 vertex)
+{
+    uint32_t y = EF_U32(vertex + 0x1cu);
+    return (y & 0xffff0000u) | EF_U16(vertex + 0x1au);
+}
+
+static uint32_t prepare_line_inputs(ef_addr32 cursor, uint32_t flags,
+                                    renderer_line_inputs *inputs);
+#pragma aux prepare_line_inputs parm [esi] [ecx] [eax] value [eax] \
+    modify exact [eax ebx ecx edx]
+
+static uint32_t prepare_line_inputs(ef_addr32 cursor, uint32_t flags,
+                                    renderer_line_inputs *inputs)
+{
+    ef_addr32 vertices = g_renderer_vertex_base;
+    uint32_t first = EF_U16(cursor);
+    uint32_t second = EF_U16(cursor + 2u);
+    uint8_t shared = EF_U8(vertices + first + 0x20u) & EF_U8(vertices + second + 0x20u);
+
+    inputs->first = first;
+    inputs->second = second;
+    inputs->flags = (flags & 0xffffff00u) | shared;
+    inputs->vertices = vertices;
+    if ((shared & 1u) == 0u)
+        return 0u;
+
+    /* With both points projected, bypass the 3D clipper. Preserve the
+     * scratch writes and the values each projected point leaves in ECX/EAX. */
+    inputs->flags = renderer_screen_point(vertices + first);
+    g_renderer_line_points[0] = inputs->flags;
+    inputs->first = renderer_screen_point(vertices + second);
+    g_renderer_line_points[1] = inputs->first;
+    return 1u;
+}
+
+static void dispatch_renderer_line(ef_addr32 cursor);
+/* The line clipper and viewport clipper share a scratch record. Both
+ * receive the interpreter registers, and the final carry controls drawing. */
+#pragma aux dispatch_renderer_line = \
+    "call guest_fn_c6428_x" "sub esp,16" "mov eax,esp" "call prepare_line_inputs" \
+    "test eax,eax" "mov eax,[esp]" "mov edx,[esp+4]" \
+    "mov ecx,[esp+8]" "mov ebx,[esp+12]" "lea esp,[esp+16]" \
+    "mov edi,offset g_renderer_line_points" "jnz short projected_line" \
+    "test cl,1" "mov ebx,edi" "call guest_fn_d299c_x" "or al,al" \
+    "jnz short clip_viewport_line" "lea edi,[esi+4]" "stc" "jmp short done_line" \
+    "projected_line:" "add edi,8" \
+    "clip_viewport_line:" "lea edi,[esi+4]" "mov esi,offset g_renderer_line_points" \
+    "call guest_fn_fd518_x" "done_line:" \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc6370. Read the line opcode and prepare its clipped screen endpoints. */
+void prepare_renderer_line_c6370(ef_addr32 cursor)
+{
+    dispatch_renderer_line(cursor);
+}
 #endif

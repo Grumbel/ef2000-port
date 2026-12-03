@@ -1102,3 +1102,4 @@ addr	size	type	name	evidence	notes
 0x00164604	4	ef_addr32	g_texture_remap_base	0xc751b	base of the active colour remap table
 0x000c558b	16	ef_addr32[4]	g_renderer_object_dispatch_a	0xc5585	object stream type A continuation table
 0x000c56bb	16	ef_addr32[4]	g_renderer_object_dispatch_b	0xc56b5	object stream type B continuation table
+0x0015908c	8	uint32_t[2]	g_renderer_line_points	0xc6370	two packed screen points shared by line clippers

@@ -904,4 +904,5 @@ extern ef_addr32 g_texture_remap_base; /* 0x00164604 */
 extern ef_addr32 g_renderer_object_dispatch_a[4]; /* 0x000c558b */
 extern ef_addr32 g_renderer_object_dispatch_b[4]; /* 0x000c56bb */
 extern uint16_t g_script_queue_identifier; /* 0x0014ae58 */
+extern uint32_t g_renderer_line_points[2]; /* 0x0015908c */
 #endif

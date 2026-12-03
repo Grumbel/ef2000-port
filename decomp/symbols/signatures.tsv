@@ -4057,3 +4057,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c74bc	render_global_shape_opcode_c74bc	EAX:uint32_t,ESI:ef_addr32	EAX:uint32_t		0	Caller c7496 reads a word operand into AX. ESI is the enclosing stream, and the nested dispatcher and error continuation receive the live interpreter state.
 0x000c5551	render_object_stream_a_c5551	ESI:uint32_t			0	Entry from the object dispatcher and scale handler. The selected continuation receives the original frame and live object registers.
 0x000c5681	render_object_stream_b_c5681	ESI:uint32_t			0	Entry from the object dispatcher and scale handler. The selected continuation receives the original frame and live object registers.
+0x000c6370	prepare_renderer_line_c6370	ESI:ef_addr32			0	Callers c63ec and c6408 branch on carry before drawing. EDI returns the next opcode and the viewport clipper supplies the other live registers.
