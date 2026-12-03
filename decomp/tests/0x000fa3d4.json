@@ -1,0 +1,65 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000fa3d4",
+  "function_size": 177,
+  "notes": "The inputs include native FPTAN fallbacks and sine/cosine paths. Two fixtures force nonzero scaling entries so that control-word changes are exercised.",
+  "cases": [
+    {
+      "name": "zero",
+      "x87_input": "00000000000000000000",
+      "fpu_control": 895
+    },
+    {
+      "name": "negative_zero",
+      "x87_input": "00000000000000000080",
+      "fpu_control": 895
+    },
+    {
+      "name": "infinity",
+      "x87_input": "0000000000000080ff7f",
+      "fpu_control": 895
+    },
+    {
+      "name": "regular_positive",
+      "x87_input": "00303333333333b3fe3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "regular_negative",
+      "x87_input": "0000000000000080004000000000000000c000400000000000000080014000303333333333b3febf",
+      "fpu_control": 895
+    },
+    {
+      "name": "near_pi_over_two",
+      "x87_input": "00c06821a2da0fc9ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "above_hardware_range",
+      "x87_input": "00000000000000804040",
+      "fpu_control": 895
+    },
+    {
+      "name": "forced_scale_round_down",
+      "x87_input": "0000000000000080f13f",
+      "fpu_control": 1919,
+      "memory": [
+        {"address": "0x195ce4", "hex": "01010101010101010101010101010101"}
+      ]
+    },
+    {
+      "name": "forced_scale_round_up",
+      "x87_input": "0000000000000080f1bf",
+      "fpu_control": 2943,
+      "memory": [
+        {"address": "0x195ce4", "hex": "01010101010101010101010101010101"}
+      ]
+    },
+    {
+      "name": "unnormal",
+      "x87_input": "0000000000000040ff3f",
+      "fpu_control": 895
+    }
+  ]
+}

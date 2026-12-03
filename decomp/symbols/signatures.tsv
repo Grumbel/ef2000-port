@@ -4024,3 +4024,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0010d235	resize_heap_extent_10d235	EAX:uint32_t,EDX:ef_addr32,EBX:uint32_t,ECX:ef_addr32	EAX:uint32_t	esi,edi,ebp	0	Sole caller 10d21f passes current DS, block, size, and deficit pointer. EAX returns 0 success, 1 blocked, or 2 at heap end.
 0x0010d4c4	resize_heap_backing_10d4c4	EAX:ef_addr32,EDX:uint32_t	EAX:ef_addr32	ebx,ecx,esi,edi,ebp	0	Caller e86a1 passes block header and requested extent including the header. EAX returns the new header or zero.
 0x00120ad0	install_extender_x87_vector			esi,edi,ebp	0	Caller 120792 protects the scratch GPRs and restores ES. This routine restores DS.
+0x000fa3d4	evaluate_x87_tangent_fa3d4	ST0:float10	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	Caller b4607 consumes the FPTAN-style stack result, normally 1 in ST0 and tangent in ST1.

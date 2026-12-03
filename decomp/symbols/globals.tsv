@@ -1023,3 +1023,6 @@ addr	size	type	name	evidence	notes
 0x0016464c	4	ef_addr32	g_heap_list_head	0x10d2ac starts the owner lookup	address-sorted heap list
 0x004dd8a0	1	uint8_t	g_heap_resize_latch	0x10d305 and 0x10d346 clear it	invalidated when the resize modifies the free list
 0x0017f05d	1	uint8_t	g_x87_irq_number	0x120b17 adds the x87 IRQ to the PIC remap delta	legacy PIC IRQ used by the X-32 installer
+0x00195ce4	16	uint8_t[16]	g_x87_tangent_scale_table	0xfa436 tests the cosine significand nibble	nonzero entries select the scaling path
+0x00195cf4	4	float	g_x87_tangent_scale	0xfa45e and 0xfa466 multiply both operands	scale applied before division
+0x00195cf8	4	float	g_x87_tangent_range	0xfa402 compares the input magnitude	FPTAN used at and beyond this threshold
