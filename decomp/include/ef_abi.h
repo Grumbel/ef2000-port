@@ -248,6 +248,14 @@ uint16_t renderer_index_absolute_c53cf(ef_addr32 cursor);
 void bitstream_refill_fa332(uint32_t *esi, int32_t *edx);
 uint32_t bitstream_decode_extended_fa16e(uint8_t *buffer,
                                           ef_addr32 *source, int32_t *remaining);
+#ifdef __WATCOMC__
+uint64_t decode_huffman_symbol_fa16e(uint32_t accumulator, uint32_t remaining,
+                                     ef_addr32 source);
+#pragma aux decode_huffman_symbol_fa16e parm [eax] [edx] [esi] \
+    value [edx eax] modify exact [eax ebx ecx edx esi]
+void guest_fn_fa332_x(void);
+#pragma aux guest_fn_fa332_x parm [] modify exact [edx esi]
+#endif
 void bitstream_decode_pair_streams_fa251(uint8_t *buffer,
                                         ef_addr32 *source, int32_t *remaining,
                                         ef_addr32 out_a, ef_addr32 out_b);

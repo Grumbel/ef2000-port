@@ -876,4 +876,6 @@ extern uint32_t g_ail_irq_depth; /* 0x0017d7b6 */
 extern uint32_t g_ail_timer_lock_depth; /* 0x0017d7ba */
 extern uint16_t g_ail_timer_data_selector; /* 0x0017d7be */
 extern uint32_t g_ail_timer_divisor; /* 0x0017d7c0 */
+extern uint8_t g_huffman_extended_links[512]; /* 0x00162ba0 */
+extern uint8_t g_huffman_extended_symbols[512]; /* 0x00162da0 */
 #endif

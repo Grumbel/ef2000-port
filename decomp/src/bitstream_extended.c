@@ -3,6 +3,30 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
+
+#ifdef __WATCOMC__
+static void refill_bitstream(ef_addr32 *source, int32_t *remaining);
+#pragma aux refill_bitstream = \
+    "call guest_fn_fa332_x" "mov [eax],esi" "mov [ecx],edx" \
+    parm [eax] [ecx] modify exact [edx esi]
+#else
+#define refill_bitstream bitstream_refill_fa332
+#define g_huffman_extended_links ((volatile uint8_t *)ef_guest_memory_ptr(0x162ba0u))
+#define g_huffman_extended_symbols ((volatile uint8_t *)ef_guest_memory_ptr(0x162da0u))
+#endif
+
+/* DEC on the signed guest count wraps even at INT32_MIN. A refill
+ * sets carry, which supplies the sentinel when the next byte is loaded. */
+static uint8_t consume_stream_byte(ef_addr32 *source, int32_t *remaining)
+{
+    *remaining = (int32_t)((uint32_t)*remaining - 1u);
+    if (*remaining < 0) {
+        refill_bitstream(source, remaining);
+        return 1u;
+    }
+    return 0u;
+}
 
 /* The bit accumulator's low bit is a sentinel. A zero after shifting AL
  * causes a buffered-byte refill and preserves the carry flag into ADC.
@@ -13,11 +37,10 @@ static uint8_t next_bit(uint8_t *buffer, ef_addr32 *source, int32_t *remaining)
     uint8_t bit = value >> 7;
     value <<= 1;
     if (value == 0u) {
-        if (--*remaining < 0)
-            bitstream_refill_fa332(source, remaining);
+        uint8_t carry = bit | consume_stream_byte(source, remaining);
         value = EF_U8((*source)++);
         bit = value >> 7;
-        value = (uint8_t)((value << 1) | 1u);
+        value = (uint8_t)((value << 1) | carry);
     }
     *buffer = value;
     return bit;
@@ -33,21 +56,40 @@ uint32_t bitstream_decode_extended_fa16e(uint8_t *buffer,
     uint8_t link;
     do {
         node = 2u * node + next_bit(buffer, source, remaining);
-        link = EF_U8(0x162ba0u + node);
+        link = g_huffman_extended_links[node];
         if (link)
             node = link;
     } while (link);
-    link = EF_U8(0x162da0u + node);
+    link = g_huffman_extended_symbols[node];
     if (link != 0xffu)
         return link;
     {
         uint32_t high = (uint32_t)next_bit(buffer, source, remaining) << 1;
         high |= next_bit(buffer, source, remaining);
-        if (--*remaining < 0)
-            bitstream_refill_fa332(source, remaining);
+        consume_stream_byte(source, remaining);
         return ((high << 8) | EF_U8((*source)++)) + 0xffu;
     }
 }
+
+#ifdef __WATCOMC__
+static uint64_t decode_huffman_register_stream(uint32_t accumulator,
+                                               uint32_t remaining,
+                                               ef_addr32 source);
+#pragma aux decode_huffman_register_stream = \
+    "push esi" "push edx" "push eax" \
+    "mov eax,esp" "lea edx,[esp+8]" "lea ebx,[esp+4]" \
+    "call bitstream_decode_extended_fa16e" "mov ecx,eax" \
+    "pop eax" "pop edx" "pop esi" "xor ebx,ebx" \
+    parm [eax] [edx] [esi] value [edx eax] modify exact [eax ebx ecx edx esi]
+
+/* 0xfa16e. The decompressor clears DF before decoding the stream.
+ * EDX:EAX and ESI carry the updated stream state. ECX holds the symbol. */
+uint64_t decode_huffman_symbol_fa16e(uint32_t accumulator, uint32_t remaining,
+                                     ef_addr32 source)
+{
+    return decode_huffman_register_stream(accumulator, remaining, source);
+}
+#endif
 
 static uint8_t read_bits(uint8_t count, uint8_t *buffer,
                          ef_addr32 *source, int32_t *remaining)
@@ -67,8 +109,7 @@ void bitstream_decode_pair_streams_fa251(uint8_t *buffer,
 {
     uint32_t count;
     uint8_t width_a, width_b;
-    if (--*remaining < 0)
-        bitstream_refill_fa332(source, remaining);
+    consume_stream_byte(source, remaining);
     count = (uint32_t)EF_U8((*source)++) * 2u;
     EF_U32(0x1631e6u) = count;
     width_a = (uint8_t)(read_bits(3, buffer, source, remaining) + 1u);

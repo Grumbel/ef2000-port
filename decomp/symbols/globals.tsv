@@ -1075,3 +1075,5 @@ addr	size	type	name	evidence	notes
 0x0017d7ba	4	uint32_t	g_ail_timer_lock_depth	0x110fd4	clears timer lock depth
 0x0017d7be	2	uint16_t	g_ail_timer_data_selector	0x110fd4	saves the data selector
 0x0017d7c0	4	uint32_t	g_ail_timer_divisor	0x110fd4	initializes the PIT divisor
+0x00162ba0	512	uint8_t[512]	g_huffman_extended_links	0xfa188	child node for each branch, zero for leaf
+0x00162da0	512	uint8_t[512]	g_huffman_extended_symbols	0xfa192	leaf symbol, 0xff introduces an extended symbol
