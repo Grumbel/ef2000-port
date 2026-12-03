@@ -1161,3 +1161,6 @@ addr	size	type	name	evidence	notes
 0x00195ea8	4	const float	g_x87_divide_scale_up	0x11f75b	FDIV pair scale 17/16
 0x00195eac	4	const float	g_x87_divide_denormal_scale	0x11f7ce	FDIV denormal divisor normalization by 2^63
 0x0018b0e4	11	const char[11]	g_dead_object_tally_dialog	0x98c01	deadobjtxt GUI tally dialog name
+0x000c8df0	64	struct arc_stream	g_renderer_arc_template	c976d copies 16 dwords	initial index stream for each arc
+0x0018f04e	8	double	g_renderer_arc_x_scale	c982e scales the cosine displacement	horizontal sign inversion
+0x0041eea0	4	ef_addr32	g_renderer_view_context	c9782 and c9829 read the context pointer	contains two pairs of screen offsets
