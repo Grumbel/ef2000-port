@@ -1,0 +1,165 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000dcb96",
+  "function_size": 100,
+  "notes": "The overflow stub records the rounded argument and code, then pushes a synthetic result. Cases exercise the exact range thresholds and several rounding modes.",
+  "cases": [
+    {
+      "name": "zero",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "00000000000000000000",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "positive",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0000000000000080ff3f",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "negative",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0000000000000080004000000000000000c000400000000000000080ffbf",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "upper_equal",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0070cfd1f71772b10840",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "upper_next",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0078cfd1f71772b10840",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "lower_equal",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0070cfd1f71772b108c0",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "lower_next",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0068cfd1f71772b108c0",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "positive_infinity",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0000000000000080ff7f",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "negative_infinity",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0000000000000080ffff",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "unordered",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "11010000000000c0ff7f",
+      "fpu_control": 895,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "round_up",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0098999999999999fd3f",
+      "fpu_control": 2943,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "round_down",
+      "registers": {
+        "eax": 2882338823,
+        "edx": 305419896
+      },
+      "x87_input": "0098999999999999fdbf",
+      "fpu_control": 1919,
+      "memory": [
+        {"address": "0xedb2d", "hex": "8b442404a300001e008b442408a304001e008a44240ca208001e00d9e8c20c00"},
+        {"address": "0x1e0000", "hex": "000000000000000000000000"}
+      ]
+    }
+  ]
+}

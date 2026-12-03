@@ -1026,3 +1026,5 @@ addr	size	type	name	evidence	notes
 0x00195ce4	16	uint8_t[16]	g_x87_tangent_scale_table	0xfa436 tests the cosine significand nibble	nonzero entries select the scaling path
 0x00195cf4	4	float	g_x87_tangent_scale	0xfa45e and 0xfa466 multiply both operands	scale applied before division
 0x00195cf8	4	float	g_x87_tangent_range	0xfa402 compares the input magnitude	FPTAN used at and beyond this threshold
+0x000dcb7e	8	double	g_x87_exp_upper_limit	0xdcb9e compares the argument against the upper limit	x87 exponential overflow threshold
+0x000dcb86	8	double	g_x87_exp_lower_limit	0xdcbc8 compares the argument against the lower limit	x87 exponential zero threshold

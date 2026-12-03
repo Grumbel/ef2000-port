@@ -7406,9 +7406,11 @@ double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, doub
 double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code); /* 0xedb2d */
 
 uint8_t sqrt_checked_a4472(uint32_t code); /* 0xa4472 */
+uint8_t evaluate_x87_exp_dcb96(void); /* 0xdcb96 */
 void x87_math_error_entry(void); /* 0xedb2d */
 #ifdef __WATCOMC__
 #pragma aux sqrt_checked_a4472 parm [eax] value [al] modify exact [eax]
+#pragma aux evaluate_x87_exp_dcb96 value [al] modify exact [eax]
 #endif
 
 double acos_neg_e7df4(double x);
