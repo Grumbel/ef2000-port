@@ -1,6 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
+#include <stddef.h>
+
 #include "ef_abi.h"
 
 extern uint32_t g_x32_dos_registers[6];
@@ -68,11 +70,20 @@ uint64_t dos_call_2502_348(uint32_t vector)
 
 #ifdef __WATCOMC__
 extern uint8_t g_dos_extender_mode;
-extern ef_addr32 g_int23_cleanup;
-extern ef_addr32 g_saved_int1b_offset;
-extern uint16_t g_saved_int1b_selector;
-extern ef_addr32 g_saved_protected_int1b_offset;
-extern uint16_t g_saved_protected_int1b_selector;
+extern ef_addr32 g_break_vector_cleanup;
+
+typedef struct EF_PACKED dos_saved_vector {
+    ef_addr32 offset;
+    uint16_t selector;
+} dos_saved_vector;
+
+EF_STATIC_ASSERT(dos_saved_vector_selector, offsetof(dos_saved_vector, selector) == 4);
+EF_STATIC_ASSERT(dos_saved_vector_size, sizeof(dos_saved_vector) == 6);
+
+enum break_vector_slot { CTRL_C_VECTOR, CTRL_BREAK_VECTOR };
+
+extern dos_saved_vector g_saved_dos_break_vectors[2];
+extern dos_saved_vector g_saved_protected_break_vectors[2];
 
 static void restore_x32_real_vector(uint32_t vector, uint32_t packed_handler);
 static void restore_x32_protected_vector(uint32_t vector, ef_addr32 offset,
@@ -93,7 +104,7 @@ static void restore_dos_vector(uint32_t vector, ef_addr32 offset, uint32_t selec
     "call dpmi_int31_register_gate" \
     parm [eax] [ebx] [ecx] [edx] modify exact [eax ebx ecx edx]
 
-enum int1b_cleanup_entry {
+enum break_cleanup_entry {
     RESTORE_INT23_ONLY = 0x11ce30,
     RESTORE_INT23_THEN_INT1B = 0x11cfdf,
     RESTORE_INT1B_ONLY = 0x11cfe4,
@@ -103,29 +114,103 @@ enum int1b_cleanup_entry {
 /* 0x11cfe4. Restore the saved Ctrl-Break vectors and unlink their cleanup. */
 void restore_int1b_11cfe4(void)
 {
+    const dos_saved_vector *protected_vector = &g_saved_protected_break_vectors[CTRL_BREAK_VECTOR];
+    dos_saved_vector *dos_vector = &g_saved_dos_break_vectors[CTRL_BREAK_VECTOR];
     uint8_t mode;
 
-    if (g_saved_int1b_offset == 0u && g_saved_int1b_selector == 0u)
+    if (dos_vector->offset == 0u && dos_vector->selector == 0u)
         return;
 
-    if (g_int23_cleanup == RESTORE_INT23_THEN_INT1B)
-        g_int23_cleanup = RESTORE_INT23_ONLY;
-    else if (g_int23_cleanup == RESTORE_INT1B_ONLY)
-        g_int23_cleanup = RESTORE_NO_VECTORS;
+    if (g_break_vector_cleanup == RESTORE_INT23_THEN_INT1B)
+        g_break_vector_cleanup = RESTORE_INT23_ONLY;
+    else if (g_break_vector_cleanup == RESTORE_INT1B_ONLY)
+        g_break_vector_cleanup = RESTORE_NO_VECTORS;
 
     mode = g_dos_extender_mode;
     if (mode >= 2u && mode <= 8u) {
-        restore_x32_real_vector(0x1bu, (g_saved_int1b_offset << 16) | g_saved_int1b_selector);
-        restore_x32_protected_vector(0x1bu, g_saved_protected_int1b_offset,
-                                      g_saved_protected_int1b_selector);
+        restore_x32_real_vector(0x1bu, (dos_vector->offset << 16) | dos_vector->selector);
+        restore_x32_protected_vector(0x1bu, protected_vector->offset,
+                                      protected_vector->selector);
     } else if (dpmi_present_11cda5() == 1u) {
-        restore_dpmi_vector(0x0201u, 0x1bu, g_saved_int1b_selector, g_saved_int1b_offset);
+        restore_dpmi_vector(0x0201u, 0x1bu, dos_vector->selector, dos_vector->offset);
         restore_dpmi_vector(0x0205u, 0x1bu,
-                            g_saved_protected_int1b_selector, g_saved_protected_int1b_offset);
+                            protected_vector->selector, protected_vector->offset);
     } else {
-        restore_dos_vector(0x1bu, g_saved_int1b_offset, g_saved_int1b_selector);
+        restore_dos_vector(0x1bu, dos_vector->offset, dos_vector->selector);
     }
-    g_saved_int1b_selector = 0u;
-    g_saved_int1b_offset = 0u;
+    dos_vector->selector = 0u;
+    dos_vector->offset = 0u;
+}
+
+static uint32_t query_x32_real_vector(uint32_t vector);
+static uint64_t query_dpmi_break_vector(uint32_t service, uint32_t vector);
+static void install_x32_break_vector(uint32_t vector, ef_addr32 handler);
+static uint32_t break_handler_code_selector(void);
+#pragma aux query_x32_real_vector = \
+    "mov ax,2503h" "call dos_int21_register_gate" "mov eax,ebx" \
+    parm [ecx] value [eax] modify exact [eax ebx ecx edx]
+#pragma aux query_dpmi_break_vector = \
+    "call dpmi_int31_register_gate" "mov eax,edx" "movzx edx,cx" \
+    parm [eax] [ebx] value [edx eax] modify exact [eax ebx ecx edx]
+#pragma aux install_x32_break_vector = \
+    "push ds" "push cs" "pop ds" "mov ax,2506h" "call dos_int21_register_gate" "pop ds" \
+    parm [ecx] [edx] modify exact [eax ebx ecx edx]
+#pragma aux break_handler_code_selector = "xor eax,eax" "mov ax,cs" \
+    value [eax] modify exact [eax]
+
+static void install_break_vector(enum break_vector_slot slot, uint32_t vector,
+                                 ef_addr32 handler, ef_addr32 install_single,
+                                 ef_addr32 other_cleanup)
+{
+    dos_saved_vector *dos_vector = &g_saved_dos_break_vectors[slot];
+    dos_saved_vector *protected_vector = &g_saved_protected_break_vectors[slot];
+    uint32_t mode;
+    uint64_t saved;
+
+    if (dos_vector->offset != 0u || dos_vector->selector != 0u)
+        return;
+
+    mode = g_dos_extender_mode;
+    if (mode >= 2u && mode <= 8u) {
+        uint32_t real = query_x32_real_vector(vector);
+        dos_vector->selector = (uint16_t)real;
+        dos_vector->offset = real >> 16;
+        saved = dos_int21_vector_bridge(vector);
+        protected_vector->selector = (uint16_t)(saved >> 32);
+        protected_vector->offset = (ef_addr32)saved;
+        install_x32_break_vector(vector, handler);
+    } else if (dpmi_present_11cda5() == 1u) {
+        saved = query_dpmi_break_vector(0x0200u, vector);
+        dos_vector->selector = (uint16_t)(saved >> 32);
+        dos_vector->offset = (ef_addr32)saved;
+        saved = query_dpmi_break_vector(0x0204u, vector);
+        protected_vector->selector = (uint16_t)(saved >> 32);
+        protected_vector->offset = (ef_addr32)saved;
+        restore_dpmi_vector(0x0205u, vector, break_handler_code_selector(), handler);
+    } else {
+        saved = dos_int21_vector_bridge(vector);
+        dos_vector->offset = (ef_addr32)saved;
+        dos_vector->selector = (uint16_t)(saved >> 32);
+        restore_dos_vector(vector, handler, break_handler_code_selector());
+    }
+
+    if (g_break_vector_cleanup == RESTORE_NO_VECTORS)
+        g_break_vector_cleanup = install_single;
+    else if (g_break_vector_cleanup == other_cleanup)
+        g_break_vector_cleanup = RESTORE_INT23_THEN_INT1B;
+}
+
+/* 0x11d01c. Install the Ctrl-C handler and chain its cleanup. */
+void install_int23_11d01c(void)
+{
+    install_break_vector(CTRL_C_VECTOR, 0x23u, 0x11cc9bu,
+                         RESTORE_INT23_ONLY, RESTORE_INT1B_ONLY);
+}
+
+/* 0x11d135. Install the Ctrl-Break handler and chain its cleanup. */
+void install_int1b_11d135(void)
+{
+    install_break_vector(CTRL_BREAK_VECTOR, 0x1bu, 0x11cd2eu,
+                         RESTORE_INT1B_ONLY, RESTORE_INT23_ONLY);
 }
 #endif

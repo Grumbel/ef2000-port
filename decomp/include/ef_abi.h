@@ -7927,6 +7927,12 @@ void restore_int1b_11cfe4(void); /* 0x11cfe4 */
 #ifdef __WATCOMC__
 #pragma aux restore_int1b_11cfe4 parm [] modify exact [eax]
 #endif
+void install_int23_11d01c(void); /* 0x11d01c */
+void install_int1b_11d135(void); /* 0x11d135 */
+#ifdef __WATCOMC__
+#pragma aux install_int23_11d01c parm [] modify exact [eax]
+#pragma aux install_int1b_11d135 parm [] modify exact [eax]
+#endif
 void restore_int23_11ce30(void); /* 0x11ce30 */
 
 void midpoint_offset_a2500(ef_addr32 p);

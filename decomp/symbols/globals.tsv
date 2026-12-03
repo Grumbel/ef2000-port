@@ -1153,8 +1153,6 @@ addr	size	type	name	evidence	notes
 0x000ede2e	2	const uint16_t	g_soft_x87_stack_top_bits	0xee407	first interleaved TOP status value in CS
 0x0015eed0	4	uint32_t	g_serial_io_base	0xe0bd6	serial UART base port
 0x001905fc	4	const char[4]	g_modem_escape_command	0xe0c1e	modem escape sequence
-0x0016078c	4	ef_addr32	g_int23_cleanup	0x11cffb	cleanup callback for DOS Ctrl-C and Ctrl-Break vectors
-0x0017e5ea	4	ef_addr32	g_saved_int1b_offset	0x11cf4d	saved DOS Ctrl-Break vector offset
-0x0017e5ee	2	uint16_t	g_saved_int1b_selector	0x11cf46	saved DOS Ctrl-Break vector selector
-0x0017e5f6	4	ef_addr32	g_saved_protected_int1b_offset	0x11cf69	saved protected Ctrl-Break vector offset
-0x0017e5fa	2	uint16_t	g_saved_protected_int1b_selector	0x11cf62	saved protected Ctrl-Break vector selector
+0x0016078c	4	ef_addr32	g_break_vector_cleanup	0x11cffb	cleanup callback for DOS Ctrl-C and Ctrl-Break vectors
+0x0017e5e4	12	dos_saved_vector[2]	g_saved_dos_break_vectors	0x11d05a	saved DOS Ctrl-C and Ctrl-Break vectors
+0x0017e5f0	12	dos_saved_vector[2]	g_saved_protected_break_vectors	0x11d07a	saved protected Ctrl-C and Ctrl-Break vectors
