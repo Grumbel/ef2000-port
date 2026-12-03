@@ -276,6 +276,7 @@ void renderer_reset_opcode_b_c54d6(uint32_t index);
 
 /* DOS INT 21 register-block adapter. */
 void dos_int21_register_gate(void); /* 0x9c5bb */
+void dos_int2f_register_gate(void); /* 0x9c5e5 */
 void dpmi_int31_register_gate(void); /* 0x9c5eb */
 uint64_t dos_call_2502_348(uint32_t vector); /* 0x348 */
 int32_t install_x32_fpe_hook_81c(void); /* 0x81c */
