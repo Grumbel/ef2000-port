@@ -1019,3 +1019,4 @@ addr	size	type	name	evidence	notes
 0x00132a8c	2	uint16_t	g_previous_fpe_selector	0x845 saves previous x87 IRQ selector	far vector segment
 0x00132a94	2	uint16_t	g_fpe_handler_data_selector	0x85f saves DS and 0x9c370 reloads it	data selector at IRQ entry
 0x0017f110	23	char[23]	g_fpe_double_hook_message	0x828 passes the literal to the error hook	duplicate floating-point hook diagnostic
+0x00132a5f	1	uint8_t	g_x32_dpmi_submode	0x10d3d2 and 0x10d817 choose heap growth path	mode-1 flag paired with g_dos_extender_mode

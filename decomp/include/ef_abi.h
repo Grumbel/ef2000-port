@@ -6959,6 +6959,8 @@ void env_ref_point_dac2c(void); /* 0xdac2c */
 void env_load_craters_daef4(void); /* 0xdaef4 */
 ef_addr32 reallocate_heap_e8651(ef_addr32 block, uint32_t size); /* 0xe8651 EAX/EDX -> EAX */
 ef_addr32 resize_heap_block_10d1fd(ef_addr32 block, uint32_t size); /* 0x10d1fd */
+uint32_t resize_heap_extent_10d235(uint32_t selector, ef_addr32 block,
+                                 uint32_t size, uint32_t *extra); /* 0x10d235 */
 ef_addr32 resize_heap_backing_10d4c4(ef_addr32 header, uint32_t size); /* 0x10d4c4 */
 int32_t find_env_entry_f44b6(ef_addr32 assignment, int32_t remove); /* 0xf44b6 */
 int32_t putenv_f4347(ef_addr32 assignment); /* 0xf4347 */
