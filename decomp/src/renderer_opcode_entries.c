@@ -474,4 +474,76 @@ void draw_renderer_curve_c75d4(ef_addr32 cursor)
 {
     dispatch_renderer_curve(cursor);
 }
+
+static uint32_t copy_renderer_transform(uint32_t *destination, const uint32_t *source)
+{
+    uint32_t i;
+    uint32_t value = 0u;
+    for (i = 0u; i < 9u; ++i) {
+        value = source[i];
+        destination[i] = value;
+    }
+    return value;
+}
+
+static uint32_t save_renderer_transform(uint32_t *frame);
+#pragma aux save_renderer_transform parm [eax] value [eax] modify exact [eax]
+
+static uint32_t save_renderer_transform(uint32_t *frame)
+{
+    return copy_renderer_transform(frame, g_renderer_transform);
+}
+
+static uint32_t apply_renderer_transform_product(void);
+#pragma aux apply_renderer_transform_product parm [] value [eax] modify exact [eax]
+
+static uint32_t apply_renderer_transform_product(void)
+{
+    return copy_renderer_transform(g_renderer_transform, g_renderer_transform_product);
+}
+
+static uint32_t restore_renderer_transform(const uint32_t *frame);
+#pragma aux restore_renderer_transform parm [eax] value [eax] modify exact [eax]
+
+static uint32_t restore_renderer_transform(const uint32_t *frame)
+{
+    return copy_renderer_transform(g_renderer_transform, frame);
+}
+
+static uint32_t set_renderer_translation(ef_addr32 vertex);
+#pragma aux set_renderer_translation parm [ebx] value [eax] modify exact [eax]
+
+static uint32_t set_renderer_translation(ef_addr32 vertex)
+{
+    g_renderer_translate_x_operand = EF_U32(vertex);
+    g_renderer_translate_y_operand = EF_U32(vertex + 4u);
+    g_renderer_detail_operand = EF_U32(vertex + 8u);
+    return g_renderer_detail_operand;
+}
+
+static void dispatch_transformed_substream(ef_addr32 cursor);
+/* The interpreter uses the saved matrix as its EBP frame while dispatching
+ * the relative substream. Preserve that frame at both guest call sites. */
+#pragma aux dispatch_transformed_substream = \
+    "sub esp,24h" "mov ebp,esp" "pushfd" "mov eax,ebp" \
+    "call save_renderer_transform" "popfd" \
+    "push esi" "mov ebx,[esi]" "mov esi,offset g_renderer_transform" \
+    "mov edi,offset g_renderer_transform_product" "call matrix_mul_transposed_fceb4" \
+    "call apply_renderer_transform_product" "pop esi" \
+    "add esi,12h" "lodsw" "movzx ebx,ax" "add ebx,g_renderer_vertex_base" \
+    "push g_renderer_translate_x_operand" "push g_renderer_translate_y_operand" \
+    "push g_renderer_detail_operand" "call set_renderer_translation" \
+    "push esi" "call guest_fn_c5f08_x" "pop esi" \
+    "pop g_renderer_detail_operand" "pop g_renderer_translate_y_operand" \
+    "pop g_renderer_translate_x_operand" \
+    "mov ebp,esp" "mov eax,ebp" "call restore_renderer_transform" \
+    "add esp,24h" "lodsw" "call read_renderer_opcode" "add esi,2" \
+    "jmp dword ptr g_renderer_stream_dispatch[eax]" \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc6b80. Apply a local transform for the duration of a relative substream. */
+void render_transformed_substream_c6b80(ef_addr32 cursor)
+{
+    dispatch_transformed_substream(cursor);
+}
 #endif

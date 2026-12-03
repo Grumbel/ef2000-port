@@ -7582,6 +7582,8 @@ uint32_t dispatch_word_c5e56(uint32_t *esi);
 void run_renderer_substream_c5f1c(ef_addr32 cursor);
 #pragma aux run_renderer_substream_c5f1c parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 void guest_fn_c5f08_x(void);
+void render_transformed_substream_c6b80(ef_addr32 cursor);
+#pragma aux render_transformed_substream_c6b80 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 uint32_t render_global_shape_opcode_c74bc(uint32_t operand);
 #pragma aux render_global_shape_opcode_c74bc parm [eax] value [eax] \
     modify exact [eax ebx ecx edx esi edi ebp]

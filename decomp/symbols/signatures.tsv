@@ -4059,3 +4059,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c5681	render_object_stream_b_c5681	ESI:uint32_t			0	Entry from the object dispatcher and scale handler. The selected continuation receives the original frame and live object registers.
 0x000c6370	prepare_renderer_line_c6370	ESI:ef_addr32			0	Callers c63ec and c6408 branch on carry before drawing. EDI returns the next opcode and the viewport clipper supplies the other live registers.
 0x000c75d4	draw_renderer_curve_c75d4	ESI:ef_addr32			0	Caller c75a7 and c75c0 resume from ESI in the threaded interpreter. Projection returns ZF and the curve rasterizer consumes packed coordinate words.
+0x000c6b80	render_transformed_substream_c6b80	ESI:ef_addr32			0	Relative dispatch at c6c72 inherits the local matrix frame in EBP. The final dispatch at c6cdf inherits the original return frame.

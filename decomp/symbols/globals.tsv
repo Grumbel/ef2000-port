@@ -1106,3 +1106,7 @@ addr	size	type	name	evidence	notes
 0x00159158	4	ef_addr32	g_renderer_vertex_hook	0xc75d9	prepares the requested number of stream vertices
 0x0015b558	12	ef_addr32[3]	g_renderer_projection_vertices	0xc7654	three guest vertices passed to the projection helper
 0x000c4e62	16	ef_addr32[4]	g_swapped_renderer_dispatch	0xc4e5c	threaded handlers selected by the normalized scene record
+0x00159108	36	uint32_t[9]	g_renderer_transform	0xc6b85	active renderer transform matrix
+0x0015b234	36	uint32_t[9]	g_renderer_transform_product	0xc6bd5	scratch output for the nested transform product
+0x000c8c3f	4	uint32_t	g_renderer_translate_x_operand	0xc8c3d	live X translation operand
+0x000c8c4b	4	uint32_t	g_renderer_translate_y_operand	0xc8c49	live Y translation operand
