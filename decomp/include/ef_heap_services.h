@@ -19,6 +19,15 @@ void ef_heap_allocate_dpmi(uint32_t size, ef_heap_dpmi_result *result);
  * bits 0..30 are returned EAX. Do not substitute an X-32 linear pointer. */
 uint32_t ef_heap_allocate_dos(uint32_t paragraphs);
 void ef_heap_release_dos(uint32_t selector); /* ES restored afterward */
+#ifdef __WATCOMC__
+#pragma aux ef_heap_release_dos = \
+    "push es" \
+    "mov es,ax" \
+    "mov ah,49h" \
+    "call dos_int21_register_gate" \
+    "pop es" \
+    parm [eax] modify exact [eax ebx ecx edx esi edi]
+#endif
 /* INT31 AX0006: combine returned CX:DX even if service carry is set. */
 ef_addr32 ef_heap_selector_base(uint32_t selector);
 

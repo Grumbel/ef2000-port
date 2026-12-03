@@ -14,13 +14,6 @@ void release_dpmi_heap(uint32_t handle);
     "mov eax,502h" \
     "call dpmi_int31_register_gate" \
     parm [edi] modify exact [eax ebx ecx edx esi edi]
-#pragma aux ef_heap_release_dos = \
-    "push es" \
-    "mov es,ax" \
-    "mov ah,49h" \
-    "call dos_int21_register_gate" \
-    "pop es" \
-    parm [eax] modify exact [eax ebx ecx edx esi edi]
 #else
 void ef_heap_release_dpmi(uint16_t handle_low, uint16_t handle_high);
 
