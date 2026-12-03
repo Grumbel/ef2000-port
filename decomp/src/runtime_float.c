@@ -123,3 +123,29 @@ int32_t round_at_decimal_exponent(int32_t exponent, volatile double value,
     return adjust_decimal_exponent(requested, destination);
 }
 #endif
+
+static void store_extended_product(ef_addr32 record, uint32_t left_low,
+                                   uint32_t left_high, uint32_t right_low,
+                                   uint32_t right_high, uint32_t exponents);
+#pragma aux store_extended_product = \
+    "call soft_extended_product_registers" \
+    "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],si" \
+    parm [edi] [eax] [edx] [ebx] [ecx] [esi] modify exact [eax ebx ecx edx esi]
+
+/* 0xf07cd. The software x87 FYL2X path reduces the first operand in
+ * place to ln(x), multiplies the second operand by it, then converts
+ * the product to base 2 at the emulator's 80-bit precision. */
+void log_times_extended_f07cd(ef_addr32 operand, ef_addr32 result)
+{
+    uint32_t low, high, exponents;
+
+    soft_extended_ln_in_place(operand);
+    soft_extended_product_record(operand, result, result);
+
+    low = EF_U32(result);
+    high = EF_U32(result + 4u);
+    exponents = ((uint32_t)EF_U16(result + 8u) << 16) | 0x3fffu;
+    /* Mantissa of log2(e), with its biased exponent in the low word. */
+    store_extended_product(result, 0x5c17f0bdu, 0xb8aa3b29u,
+                           low, high, exponents);
+}

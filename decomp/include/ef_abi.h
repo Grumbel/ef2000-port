@@ -5416,6 +5416,15 @@ double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 
 
 void combine_records_ef950(uint32_t a, uint32_t b, uint32_t out);
 void combine_records_efbaf(uint32_t a, uint32_t b, uint32_t out);
+void log_times_extended_f07cd(ef_addr32 operand, ef_addr32 result); /* 0xf07cd */
+void soft_extended_ln_in_place(ef_addr32 operand); /* 0xf0810 */
+void soft_extended_product_record(ef_addr32 left, ef_addr32 right,
+                                  ef_addr32 result); /* 0xefd84 */
+void soft_extended_product_registers(void); /* 0xefdae */
+#ifdef __WATCOMC__
+#pragma aux soft_extended_ln_in_place parm [eax] modify exact [eax]
+#pragma aux soft_extended_product_record parm [eax] [edx] [ebx] modify exact [eax edx]
+#endif
 void combine_records_efd84(uint32_t a, uint32_t b, uint32_t out);
 void combine_record_value_ef97a(uint32_t a, uint32_t edx, uint32_t out, uint32_t ecx, uint32_t y0, uint32_t y1, uint32_t y2);
 void feed_string_106d00(uint32_t obj, uint32_t str);
