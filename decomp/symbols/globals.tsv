@@ -1103,3 +1103,5 @@ addr	size	type	name	evidence	notes
 0x000c558b	16	ef_addr32[4]	g_renderer_object_dispatch_a	0xc5585	object stream type A continuation table
 0x000c56bb	16	ef_addr32[4]	g_renderer_object_dispatch_b	0xc56b5	object stream type B continuation table
 0x0015908c	8	uint32_t[2]	g_renderer_line_points	0xc6370	two packed screen points shared by line clippers
+0x00159158	4	ef_addr32	g_renderer_vertex_hook	0xc75d9	prepares the requested number of stream vertices
+0x0015b558	12	ef_addr32[3]	g_renderer_projection_vertices	0xc7654	three guest vertices passed to the projection helper

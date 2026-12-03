@@ -371,4 +371,107 @@ void prepare_renderer_line_c6370(ef_addr32 cursor)
 {
     dispatch_renderer_line(cursor);
 }
+
+typedef struct renderer_curve_vertices {
+    ef_addr32 base;
+    ef_addr32 first;
+    ef_addr32 second;
+    ef_addr32 third;
+    ef_addr32 cursor;
+    uint32_t last_word;
+} renderer_curve_vertices;
+
+typedef char renderer_curve_vertices_layout[
+    sizeof(renderer_curve_vertices) == 24
+    && offsetof(renderer_curve_vertices, base) == 0
+    && offsetof(renderer_curve_vertices, first) == 4
+    && offsetof(renderer_curve_vertices, second) == 8
+    && offsetof(renderer_curve_vertices, third) == 12
+    && offsetof(renderer_curve_vertices, cursor) == 16
+    && offsetof(renderer_curve_vertices, last_word) == 20 ? 1 : -1];
+
+static void read_renderer_curve(ef_addr32 cursor, renderer_curve_vertices *curve,
+                                uint32_t flags);
+#pragma aux read_renderer_curve parm [esi] [eax] [edx] modify exact [eax edx]
+
+static void read_renderer_curve(ef_addr32 cursor, renderer_curve_vertices *curve,
+                                uint32_t flags)
+{
+    ef_addr32 base = g_renderer_vertex_base;
+    uint32_t step = (flags & 0x400u) != 0u ? -2u : 2u;
+    uint16_t last;
+    uint8_t shared;
+
+    curve->first = base + EF_U16(cursor);
+    cursor += step;
+    curve->second = base + EF_U16(cursor);
+    cursor += step;
+    last = EF_U16(cursor);
+    curve->third = base + last;
+    shared = EF_U8(curve->first + 0x20u) & EF_U8(curve->second + 0x20u)
+             & EF_U8(curve->third + 0x20u);
+    curve->last_word = (last & 0xff00u) | shared;
+    curve->base = base;
+    curve->cursor = cursor + step;
+}
+
+typedef struct renderer_curve_winding {
+    uint32_t first_product;
+    uint32_t second_product;
+    int32_t x_delta;
+} renderer_curve_winding;
+
+typedef char renderer_curve_winding_layout[
+    sizeof(renderer_curve_winding) == 12
+    && offsetof(renderer_curve_winding, first_product) == 0
+    && offsetof(renderer_curve_winding, second_product) == 4
+    && offsetof(renderer_curve_winding, x_delta) == 8 ? 1 : -1];
+
+static void renderer_curve_products(ef_addr32 first, ef_addr32 second,
+                                    ef_addr32 third, renderer_curve_winding *winding);
+#pragma aux renderer_curve_products parm [ebx] [edi] [ecx] [eax] \
+    modify exact [eax ecx edx]
+
+static void renderer_curve_products(ef_addr32 first, ef_addr32 second,
+                                    ef_addr32 third, renderer_curve_winding *winding)
+{
+    int32_t x0 = (int16_t)EF_U16(first + 0x1au);
+    int32_t y0 = (int16_t)EF_U16(first + 0x1eu);
+    int32_t x1 = (int16_t)EF_U16(second + 0x1au);
+    int32_t y1 = (int16_t)EF_U16(second + 0x1eu);
+    int32_t x2 = (int16_t)EF_U16(third + 0x1au);
+    /* Only the third vertex's Y difference wraps to a signed word. */
+    int32_t y_delta = (int16_t)(EF_U16(third + 0x1eu) - (uint16_t)y0);
+
+    winding->x_delta = x1 - x0;
+    winding->first_product = (uint32_t)(y1 - y0) * (uint32_t)(x2 - x0);
+    winding->second_product = (uint32_t)y_delta * (uint32_t)winding->x_delta;
+}
+
+static void dispatch_renderer_curve(ef_addr32 cursor);
+/* Projection reports success in ZF. The curve rasterizer consumes six
+ * packed words on the original stack, preceded by the subdivision count. */
+#pragma aux dispatch_renderer_curve = \
+    "mov ecx,3" "call dword ptr g_renderer_vertex_hook" \
+    "sub esp,24" "pushfd" "pop edx" "mov eax,esp" "call read_renderer_curve" \
+    "mov edx,[esp]" "mov ebx,[esp+4]" "mov edi,[esp+8]" \
+    "mov ebp,[esp+12]" "mov esi,[esp+16]" "mov eax,[esp+20]" \
+    "lea esp,[esp+24]" "test al,1" "jnz short curve_winding" \
+    "mov g_renderer_projection_vertices,ebx" "mov g_renderer_projection_vertices+4,edi" \
+    "mov g_renderer_projection_vertices+8,ebp" "call guest_fn_c7408_x" \
+    "jz short curve_done" \
+    "curve_winding:" "sub esp,12" "mov eax,esp" "mov ecx,ebp" "call renderer_curve_products" \
+    "mov ecx,[esp]" "mov eax,[esp+4]" "mov edx,[esp+8]" "lea esp,[esp+12]" \
+    "sub eax,ecx" "js short curve_done" \
+    "push word ptr [ebx+1eh]" "push word ptr [ebx+1ah]" \
+    "push word ptr [ebp+1eh]" "push word ptr [ebp+1ah]" \
+    "push word ptr [edi+1eh]" "push word ptr [edi+1ah]" \
+    "push 3" "call guest_fn_fd164_x" "curve_done:" \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc75d4. Resolve and project three vertices, then draw a front-facing curve. */
+void draw_renderer_curve_c75d4(ef_addr32 cursor)
+{
+    dispatch_renderer_curve(cursor);
+}
 #endif
