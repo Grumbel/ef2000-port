@@ -4046,3 +4046,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ee43c	raise_soft_float_exception	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,EBP:ef_addr32	EAX:uint64_t,EBX:uint32_t	ecx,esi,edi,ebp	0	Caller f0170 uses EDX after signaling. The masked path preserves its input registers; the unmasked path returns the callback registers.
 0x000fc534	initialize_vesa_fc534			ebx,ecx,edx,esi,edi,ebp	0	Callers d1dab and d1e0f use EBX or EDX after initialization and overwrite EAX.
 0x000c5261	append_renderer_rotation_c5261	EBX:ef_addr32,EDI:ef_addr32,EDX:ef_addr32	EAX:uint64_t,EBX:ef_addr32	esi,edi,ebp	0	Caller c52de jumps through EDX; caller c52e5 reuses EDI and the returned EBX cursor. EAX is the last matrix entry.
+0x0010eda1	initialize_time_zone_10eda1			ebx,ecx,edx,esi,edi,ebp	0	mktime and localtime consume the timezone globals and ignore the incidental EAX value. Shared body runs at 10efe2.

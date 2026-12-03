@@ -56,6 +56,45 @@ ef_addr32 parse_tz_rule_10eef0(ef_addr32 text, ef_addr32 out)
     return p;
 }
 
+extern char g_time_zone_environment_key;
+extern uint32_t g_time_zone_standard_offset;
+extern uint32_t g_time_zone_daylight_shift;
+extern uint32_t g_time_zone_has_daylight;
+extern char g_time_zone_standard_name;
+extern char g_time_zone_daylight_name;
+extern uint32_t g_time_zone_daylight_start;
+extern uint32_t g_time_zone_daylight_end;
+
+/* 0x10eda1. Load TZ when set. An omitted daylight offset defaults to
+ * one hour ahead of standard time. Missing rules retain their old values. */
+void initialize_time_zone_10eda1(void)
+{
+    ef_addr32 text = getenv_9c858((ef_addr32)&g_time_zone_environment_key);
+    uint32_t daylight_offset;
+
+    if (text == 0u)
+        return;
+
+    g_time_zone_has_daylight = 0u;
+    text = parse_time_string_10edda(text, (ef_addr32)&g_time_zone_standard_name,
+                                    (ef_addr32)&g_time_zone_standard_offset);
+    if (EF_U8(text) == 0u) {
+        g_time_zone_daylight_name = 0;
+        return;
+    }
+
+    g_time_zone_has_daylight = 1u;
+    daylight_offset = g_time_zone_standard_offset - 3600u;
+    text = parse_time_string_10edda(text, (ef_addr32)&g_time_zone_daylight_name,
+                                    (ef_addr32)&daylight_offset);
+    g_time_zone_daylight_shift = g_time_zone_standard_offset - daylight_offset;
+
+    if (EF_U8(text) == ',')
+        text = parse_tz_rule_10eef0(text + 1u, (ef_addr32)&g_time_zone_daylight_start);
+    if (EF_U8(text) == ',')
+        parse_tz_rule_10eef0(text + 1u, (ef_addr32)&g_time_zone_daylight_end);
+}
+
 /* 0x111f84, 196 bytes. Walk a chunk stream (4-byte tags, big-endian sizes): skip chunks until one with tag 0x1953b8 or 0x1953c0 whose sub-tag at +8 is 0x1953c8. A 0x1953b8 chunk is returned when n == 0; a 0x1953c0 container is searched for its n-th sub-chunk with the 0x1953c8 sub-tag. Returns 0 when absent (cdecl: data, n). */
 ef_addr32 find_chunk_111f84(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 data, int32_t n)
 {

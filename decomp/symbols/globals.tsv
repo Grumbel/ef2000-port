@@ -1055,3 +1055,11 @@ addr	size	type	name	evidence	notes
 0x00164618	36	struct vesa_bios_registers	g_vesa_bios_registers	fc597 passes the real-mode register block to the BIOS bridge
 0x00193684	19	char[]	g_vesa_unsupported_message	fc5a5 passes the controller failure diagnostic
 0x001590c0	36	uint32_t[9]	g_renderer_rotation_matrix	e7a7c writes the matrix, c5292 through c52d1 copy it
+0x00195208	3	char[]	g_time_zone_environment_key	10eda1 passes the TZ key to getenv
+0x0017d554	4	uint32_t	g_time_zone_standard_offset	10effa parses seconds west of UTC
+0x0017d558	4	uint32_t	g_time_zone_daylight_shift	10f040 stores the offset difference
+0x0017d55c	4	uint32_t	g_time_zone_has_daylight	10efef and 10f019 set daylight presence
+0x0017d560	31	char[]	g_time_zone_standard_name	10eff5 selects the standard name
+0x0017d57f	31	char[]	g_time_zone_daylight_name	10f02b selects the daylight name
+0x0017d50c	36	uint32_t[9]	g_time_zone_daylight_start	10f055 parses the start rule
+0x0017d530	36	uint32_t[9]	g_time_zone_daylight_end	10f065 parses the end rule

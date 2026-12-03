@@ -11013,7 +11013,7 @@ uint32_t mktime_f118d(ef_addr32 tm)
         secs += 0x15180;
     }
     (void)break_down_time_10ec62((uint32_t)days, (uint32_t)secs, 0, tm);
-    guest_fn_10eda1_x();
+    initialize_time_zone_10eda1();
     secs += (int32_t)EF_U32(0x0017d554u);
     if ((int32_t)EF_U32(tm + 0x20u) < 0)
         guest_fn_10e97f_x(tm);
@@ -11461,7 +11461,7 @@ void init_serial_port_e0930(void)
 ef_addr32 localtime_1100d2(ef_addr32 timep, ef_addr32 tm)
 {
     uint32_t secs;
-    guest_fn_10eda1_x();
+    initialize_time_zone_10eda1();
     secs = EF_U32(timep);
     (void)break_down_time_10ec62(0x63dfu, secs, (int32_t)EF_U32(0x0017d554u), tm);
     if (guest_fn_10e97f_ret_x(tm) != 0u)
