@@ -7540,6 +7540,7 @@ void install_int35_eddfe(void);
 void init_record_ef41f(uint32_t ebp);
 void set_record_flags_ee420(uint32_t eax, uint32_t ebp); /* 0xee420 */
 void install_int35_eddfe(void); /* 0xeddfe */
+void restore_x87_emulator_eddc3(void); /* 0xeddc3 */
 void init_record_ef41f(uint32_t ebp); /* 0xef41f */
 
 uint32_t decode_distance_10db7e(uint32_t *esi, uint32_t *eax, uint32_t ebp, uint32_t ecx);

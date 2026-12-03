@@ -1,0 +1,107 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000eddc3",
+  "function_size": 59,
+  "interrupt_stubs": {
+    "0x21": "0x1e1000"
+  },
+  "notes": "Use --flat-segments. The DOS stub records the interrupt, handler offset and DS selector. The modern extender helper is stubbed.",
+  "cases": [
+    {
+      "name": "legacy_clear",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x132a5e", "hex": "00"},
+        {"address": "0x160a7c", "hex": "7618feca08000000"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000006000000"},
+        {"address": "0x1e1000", "hex": "3666a300001e0036880d02001e00368c1d04001e0036891508001e000f20c0360b0510001e000f22c0c3c7050c001e0001000000c3"},
+        {"address": "0xeddfe", "hex": "e927320f00"}
+      ]
+    },
+    {
+      "name": "legacy_restore_em",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x132a5e", "hex": "02"},
+        {"address": "0x160a7c", "hex": "7618feca10000400"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000002000000"},
+        {"address": "0x1e1000", "hex": "3666a300001e0036880d02001e00368c1d04001e0036891508001e000f20c0360b0510001e000f22c0c3c7050c001e0001000000c3"},
+        {"address": "0xeddfe", "hex": "e927320f00"}
+      ]
+    },
+    {
+      "name": "legacy_restore_mp",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x132a5e", "hex": "02"},
+        {"address": "0x160a7c", "hex": "7618feca08000200"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000004000000"},
+        {"address": "0x1e1000", "hex": "3666a300001e0036880d02001e00368c1d04001e0036891508001e000f20c0360b0510001e000f22c0c3c7050c001e0001000000c3"},
+        {"address": "0xeddfe", "hex": "e927320f00"}
+      ]
+    },
+    {
+      "name": "modern_extender",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x132a5e", "hex": "03"},
+        {"address": "0x160a7c", "hex": "7618feca08000000"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000006000000"},
+        {"address": "0x1e1000", "hex": "3666a300001e0036880d02001e00368c1d04001e0036891508001e000f20c0360b0510001e000f22c0c3c7050c001e0001000000c3"},
+        {"address": "0xeddfe", "hex": "e927320f00"}
+      ]
+    },
+    {
+      "name": "signed_mode_byte",
+      "registers": {
+        "eax": 2882409012,
+        "edx": 2271560481,
+        "ebx": 1985229328,
+        "ecx": 19,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x132a5e", "hex": "ff"},
+        {"address": "0x160a7c", "hex": "7618feca10000600"},
+        {"address": "0x1e0000", "hex": "0000000000000000000000000000000000000000"},
+        {"address": "0x1e1000", "hex": "3666a300001e0036880d02001e00368c1d04001e0036891508001e000f20c0360b0510001e000f22c0c3c7050c001e0001000000c3"},
+        {"address": "0xeddfe", "hex": "e927320f00"}
+      ]
+    }
+  ]
+}

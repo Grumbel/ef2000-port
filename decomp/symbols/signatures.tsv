@@ -4026,3 +4026,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00120ad0	install_extender_x87_vector			esi,edi,ebp	0	Caller 120792 protects the scratch GPRs and restores ES. This routine restores DS.
 0x000fa3d4	evaluate_x87_tangent_fa3d4	ST0:float10	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	Caller b4607 consumes the FPTAN-style stack result, normally 1 in ST0 and tangent in ST1.
 0x000dcb96	evaluate_x87_exp_dcb96	ST0:float10	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Live x87 result, with AL=1 on overflow. Callers 2487a and 2564a consume ST0.
+0x000eddc3	restore_x87_emulator_eddc3			esi,edi,ebp	0	Caller eddb3 restores EBX, ECX and EDX. The saved handler selector is used in DS during the DOS call.

@@ -1028,3 +1028,6 @@ addr	size	type	name	evidence	notes
 0x00195cf8	4	float	g_x87_tangent_range	0xfa402 compares the input magnitude	FPTAN used at and beyond this threshold
 0x000dcb7e	8	double	g_x87_exp_upper_limit	0xdcb9e compares the argument against the upper limit	x87 exponential overflow threshold
 0x000dcb86	8	double	g_x87_exp_lower_limit	0xdcbc8 compares the argument against the lower limit	x87 exponential zero threshold
+0x00160a7c	4	ef_addr32	g_saved_x87_emulation_offset	0xeddc9 loads the prior vector offset	protected-mode interrupt 7 handler
+0x00160a80	2	uint16_t	g_saved_x87_emulation_selector	0xeddd0 loads the prior vector segment	protected-mode interrupt 7 selector
+0x00160a82	2	uint16_t	g_saved_x87_machine_status	0xeddf0 reloads the saved machine bits	also consumed by the DOS extender restore service
