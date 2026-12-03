@@ -1077,3 +1077,6 @@ addr	size	type	name	evidence	notes
 0x0017d7c0	4	uint32_t	g_ail_timer_divisor	0x110fd4	initializes the PIT divisor
 0x00162ba0	512	uint8_t[512]	g_huffman_extended_links	0xfa188	child node for each branch, zero for leaf
 0x00162da0	512	uint8_t[512]	g_huffman_extended_symbols	0xfa192	leaf symbol, 0xff introduces an extended symbol
+0x001631e4	1	uint8_t	g_ra_branch_bit_width	0xfa272	bits in an encoded child node
+0x001631e5	1	uint8_t	g_ra_symbol_bit_width	0xfa281	bits in an encoded leaf symbol
+0x001631e6	4	uint32_t	g_ra_table_entries_remaining	0xfa260	entries left to decode in the current table

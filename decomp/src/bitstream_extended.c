@@ -14,6 +14,9 @@ static void refill_bitstream(ef_addr32 *source, int32_t *remaining);
 #define refill_bitstream bitstream_refill_fa332
 #define g_huffman_extended_links ((volatile uint8_t *)ef_guest_memory_ptr(0x162ba0u))
 #define g_huffman_extended_symbols ((volatile uint8_t *)ef_guest_memory_ptr(0x162da0u))
+#define g_ra_branch_bit_width EF_U8(0x1631e4u)
+#define g_ra_symbol_bit_width EF_U8(0x1631e5u)
+#define g_ra_table_entries_remaining EF_U32(0x1631e6u)
 #endif
 
 /* DEC on the signed guest count wraps even at INT32_MIN. A refill
@@ -91,40 +94,77 @@ uint64_t decode_huffman_symbol_fa16e(uint32_t accumulator, uint32_t remaining,
 }
 #endif
 
-static uint8_t read_bits(uint8_t count, uint8_t *buffer,
+static uint8_t read_bits(uint32_t count, uint8_t *buffer,
                          ef_addr32 *source, int32_t *remaining)
 {
-    uint8_t acc = 0;
-    while (count--)
-        acc = (uint8_t)((acc << 1) | next_bit(buffer, source, remaining));
-    return acc;
+    uint8_t value = 0u;
+    do {
+        value = (uint8_t)((value << 1) | next_bit(buffer, source, remaining));
+    } while (--count != 0u);
+    return value;
 }
 
-/* fa251, 112 bytes. The first literal byte is a PAIR count; then two
- * 3-bit lengths (plus one) govern the values written to parallel byte
- * streams. One output is zero when the bit chooses the other stream. */
+static uint8_t decode_ra_table(uint8_t *buffer, ef_addr32 *source,
+                               int32_t *remaining, ef_addr32 *branches,
+                               ef_addr32 *symbols);
+#ifdef __WATCOMC__
+#pragma aux decode_ra_table parm [eax] [edx] [ebx] [ecx] [edi] value [al]
+#endif
+
+/* 0xfa251. Each encoded pair contributes two table entries. A symbol
+ * entry clears its branch; a branch entry leaves the old symbol intact. */
+static uint8_t decode_ra_table(uint8_t *buffer, ef_addr32 *source,
+                               int32_t *remaining, ef_addr32 *branches,
+                               ef_addr32 *symbols)
+{
+    uint8_t branch;
+    consume_stream_byte(source, remaining);
+    g_ra_table_entries_remaining = (uint32_t)EF_U8((*source)++) * 2u;
+    g_ra_branch_bit_width = (uint8_t)(read_bits(3, buffer, source, remaining) + 1u);
+    g_ra_symbol_bit_width = (uint8_t)(read_bits(3, buffer, source, remaining) + 1u);
+    /* The original executes at least one entry, then decrements the
+     * guest counter. Keep the order when an output overlaps that state. */
+    do {
+        if (next_bit(buffer, source, remaining)) {
+            EF_U8(*symbols) = read_bits(g_ra_symbol_bit_width, buffer, source, remaining);
+            branch = 0u;
+        } else {
+            branch = read_bits(g_ra_branch_bit_width, buffer, source, remaining);
+        }
+        EF_U8(*branches) = branch;
+        ++*branches;
+        ++*symbols;
+    } while (--g_ra_table_entries_remaining != 0u);
+    return branch;
+}
+
+#ifndef __WATCOMC__
 void bitstream_decode_pair_streams_fa251(uint8_t *buffer,
                                         ef_addr32 *source, int32_t *remaining,
                                         ef_addr32 out_a, ef_addr32 out_b)
 {
-    uint32_t count;
-    uint8_t width_a, width_b;
-    consume_stream_byte(source, remaining);
-    count = (uint32_t)EF_U8((*source)++) * 2u;
-    EF_U32(0x1631e6u) = count;
-    width_a = (uint8_t)(read_bits(3, buffer, source, remaining) + 1u);
-    EF_U8(0x1631e4u) = width_a;
-    width_b = (uint8_t)(read_bits(3, buffer, source, remaining) + 1u);
-    EF_U8(0x1631e5u) = width_b;
-    while (count--) {
-        if (next_bit(buffer, source, remaining)) {
-            EF_U8(out_b) = read_bits(width_b, buffer, source, remaining);
-            EF_U8(out_a) = 0;
-        } else {
-            EF_U8(out_a) = read_bits(width_a, buffer, source, remaining);
-        }
-        ++out_a;
-        ++out_b;
-        --EF_U32(0x1631e6u);
-    }
+    decode_ra_table(buffer, source, remaining, &out_a, &out_b);
 }
+#else
+static uint64_t decode_ra_table_register_stream(uint32_t accumulator,
+                                                uint32_t remaining,
+                                                ef_addr32 source,
+                                                ef_addr32 branches,
+                                                ef_addr32 symbols);
+#pragma aux decode_ra_table_register_stream = \
+    "push ebx" "push edi" "push esi" "push edx" "push eax" \
+    "mov eax,esp" "lea edx,[esp+8]" "lea ebx,[esp+4]" \
+    "lea ecx,[esp+12]" "lea edi,[esp+16]" \
+    "call decode_ra_table" "mov ecx,eax" \
+    "pop eax" "mov ah,cl" "pop edx" "pop esi" "pop edi" "pop ebx" "xor ecx,ecx" \
+    parm [eax] [edx] [esi] [edi] [ebx] value [edx eax] \
+    modify exact [eax ebx ecx edx esi edi]
+
+uint64_t decode_ra_table_fa251(uint32_t accumulator, uint32_t remaining,
+                               ef_addr32 source, ef_addr32 branches,
+                               ef_addr32 symbols)
+{
+    return decode_ra_table_register_stream(accumulator, remaining, source,
+                                           branches, symbols);
+}
+#endif

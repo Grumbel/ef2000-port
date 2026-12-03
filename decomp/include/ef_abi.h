@@ -255,10 +255,16 @@ uint64_t decode_huffman_symbol_fa16e(uint32_t accumulator, uint32_t remaining,
     value [edx eax] modify exact [eax ebx ecx edx esi]
 void guest_fn_fa332_x(void);
 #pragma aux guest_fn_fa332_x parm [] modify exact [edx esi]
-#endif
+uint64_t decode_ra_table_fa251(uint32_t accumulator, uint32_t remaining,
+                               ef_addr32 source, ef_addr32 branches,
+                               ef_addr32 symbols);
+#pragma aux decode_ra_table_fa251 parm [eax] [edx] [esi] [edi] [ebx] \
+    value [edx eax] modify exact [eax ebx ecx edx esi edi]
+#else
 void bitstream_decode_pair_streams_fa251(uint8_t *buffer,
                                         ef_addr32 *source, int32_t *remaining,
                                         ef_addr32 out_a, ef_addr32 out_b);
+#endif
 
 /* BE graphics stream / video driver entry points with injected guest calls. */
 void renderer_normalize_scene_c4db4(ef_addr32 scene);

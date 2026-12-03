@@ -878,4 +878,7 @@ extern uint16_t g_ail_timer_data_selector; /* 0x0017d7be */
 extern uint32_t g_ail_timer_divisor; /* 0x0017d7c0 */
 extern uint8_t g_huffman_extended_links[512]; /* 0x00162ba0 */
 extern uint8_t g_huffman_extended_symbols[512]; /* 0x00162da0 */
+extern volatile uint8_t g_ra_branch_bit_width; /* 0x001631e4 */
+extern volatile uint8_t g_ra_symbol_bit_width; /* 0x001631e5 */
+extern volatile uint32_t g_ra_table_entries_remaining; /* 0x001631e6 */
 #endif
