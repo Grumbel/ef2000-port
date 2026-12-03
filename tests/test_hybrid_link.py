@@ -145,6 +145,51 @@ class EnglishLinkTests(unittest.TestCase):
                                      signatures=signatures, allow_english=True)
 
 
+class ShortEntryTests(unittest.TestCase):
+    def test_short_prefix_uses_relay_only_when_shared_body_is_redirected(self):
+        prefix, body = next(iter(hybrid_link.SHORT_ENTRY_RELAYS.items()))
+        image = bytes(body + 16)
+        module = Module(segments=[None, Segment('text', 'CODE', 2, 1, True)])
+        module.segments[1].data[:] = b'\xc3\xc3'
+        module.publics = [Public('domain_', 1, 0), Public('body_', 1, 1)]
+        rows = [dict(addr=hex(address), name=name, size=str(size),
+                     state='compiles', sig_status='confirmed')
+                for address, name, size in [(prefix, 'domain', 2), (body, 'body', 16)]]
+        signatures = [dict(addr=row['addr'], inputs='ST0:float10',
+                           outputs='AL:uint8_t,ST0:float10', preserved='', stack_bytes='0')
+                      for row in rows]
+        result_abis = {row['name']: (('al',), {'eax'}) for row in rows}
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'sqrt.obj'
+            path.touch()
+            with patch.object(hybrid_link, 'read_module', return_value=module), \
+                    patch.object(hybrid_link, 'IMAGE_SHA256',
+                                 hashlib.sha256(image).hexdigest()):
+                def link(excludes):
+                    blob, report = hybrid_link.link(
+                        [(path, 'hand')], rows, [], {}, image, {},
+                        explicit_excludes=excludes, signatures=signatures,
+                        explicit_register_results=result_abis)
+                    return dict(efpatch.decode(blob, image, hybrid_link.GUEST_SIZE)), report
+
+                writes, report = link({})
+                self.assertEqual(report['functions_redirected'], 2)
+                self.assertEqual(report['redirect_bytes'], 12)
+                self.assertEqual(writes[prefix], b'\xeb\x05')
+                for address, offset in [(body + 5, 0), (body, 1)]:
+                    self.assertEqual(writes[address][0], 0xe9)
+                    target = address + 5 + struct.unpack_from('<i', writes[address], 1)[0]
+                    self.assertEqual(target, hybrid_link.DEFAULT_ARENA + offset)
+
+                writes, report = link({body: 'excluded in isolation'})
+                self.assertEqual(set(writes), {hybrid_link.DEFAULT_ARENA})
+                self.assertEqual(report['functions_redirected'], 0)
+                self.assertIn({'addr': f'0x{prefix:08x}',
+                               'reason': 'short entry needs its recovered shared body'},
+                              report['excluded'])
+
+
 class ImageByteAliasTests(unittest.TestCase):
     def test_code_data_alias_reads_the_payload_before_entry_redirect(self):
         image = bytes(range(128))

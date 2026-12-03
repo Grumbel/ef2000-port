@@ -6,12 +6,6 @@
 
 /* Tiny helpers. */
 
-/* 0xa4470, 2 bytes. Return the constant 3. */
-uint8_t return_three_a4470(void)
-{
-    return 3;
-}
-
 /* 0x7aa2c, 15 bytes. Register the status description built for the string at 0x187c00. */
 void register_status_description_7aa2c(void)
 {

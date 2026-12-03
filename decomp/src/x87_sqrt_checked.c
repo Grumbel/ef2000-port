@@ -36,3 +36,9 @@ uint8_t sqrt_checked_a4472(uint32_t code)
     dispatch_square_root_error(&argument, code);
     return 1u;
 }
+
+/* 0xa4470. The domain-entry prefix supplies the single-operand error code. */
+uint8_t sqrt_checked_domain_a4470(void)
+{
+    return sqrt_checked_a4472(3u);
+}

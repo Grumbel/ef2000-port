@@ -39,6 +39,9 @@ IMAGE_SHA256 = '3fd26b189efe289feb9e6ac701d592a5d48d7c1e152527aa00c01611e87e0fdb
 ENGLISH_IMAGE_SHA256 = '83db9908009f7866885a9f2e170b808620dadf22ca5e5bedcd8a762a7b29c979'
 # Reviewed position-independent leaves with the same entry and ABI in both editions.
 ENGLISH_LEAVES = {0x0ddbc8: 'to_upper_ascii', 0x0e7835: 'to_lower_ascii'}
+# The square-root prefix shares its body with the next entry. The five
+# bytes after that entry's own jump are unreachable when both are linked.
+SHORT_ENTRY_RELAYS = {0xa4470: 0xa4472}
 ABI_HEADER = ROOT / 'decomp/include/ef_abi.h'
 MAX_PATCH_BYTES = 16 * 1024 * 1024
 MAX_PATCH_WRITES = 4096
@@ -337,8 +340,7 @@ def link(objects, functions, globals_, mechanical_selected, image,
     for address, definitions in mech_entry_candidates.items():
         selected_entries.setdefault(address, definitions)
 
-    # Exclude short entries before layout. These must remain original because
-    # a near jump is five bytes and no generic safe trampoline island exists.
+    # Short entries need a reviewed relay inside a jointly replaced body.
     excluded = []
     excluded.extend((address, reason) for address, reason in explicit_excludes.items())
     eligible_entries = {}
@@ -352,7 +354,7 @@ def link(objects, functions, globals_, mechanical_selected, image,
             excluded.append((address, 'mechanical ok object has no public definition'))
     for address, definitions in selected_entries.items():
         row = function_by_addr[address]
-        if int(row['size']) < 5:
+        if int(row['size']) < 5 and address not in SHORT_ENTRY_RELAYS:
             excluded.append((address, 'entry slot is shorter than the five-byte rel32 jump'))
             continue
         unique = {(id(record), public.segment, public.offset)
@@ -415,9 +417,12 @@ def link(objects, functions, globals_, mechanical_selected, image,
             signature_skip_reasons[address] = 'unsupported preserved-register set'
             continue
         outputs = [item.strip() for item in signature['outputs'].split(',') if item.strip()]
-        if len(outputs) > 1:
-            name = function_by_addr[address]['name']
-            native, modified = (explicit_register_results or {}).get(name, ((), set()))
+        name = function_by_addr[address]['name']
+        native, modified = (explicit_register_results or {}).get(name, ((), set()))
+        implicit_x87 = (record['origin'] == 'hand' and native == ('al',)
+                        and outputs == ['AL:uint8_t', 'ST0:float10']
+                        and 'ST0:float10' in signature.get('inputs', '').split(','))
+        if len(outputs) > 1 and not implicit_x87:
             extra_results = {item.split(':', 1)[0].lower() for item in outputs[1:]}
             if (record['origin'] != 'hand' or outputs[0] != 'EAX:uint64_t'
                     or native != ('edx', 'eax')
@@ -487,6 +492,21 @@ def link(objects, functions, globals_, mechanical_selected, image,
     for address, reason in signature_skip_reasons.items():
         del eligible_entries[address]
         excluded.append((address, reason))
+
+    short_relays = {}
+    for address, successor in SHORT_ENTRY_RELAYS.items():
+        entry = eligible_entries.get(address)
+        body = eligible_entries.get(successor)
+        if entry is None:
+            continue
+        relay = successor + 5
+        if (body is None or entry[0] is not body[0] or entry[0]['origin'] != 'hand'
+                or int(function_by_addr[address]['size']) != 2 or successor != address + 2
+                or int(function_by_addr[successor]['size']) < 10):
+            del eligible_entries[address]
+            excluded.append((address, 'short entry needs its recovered shared body'))
+        else:
+            short_relays[address] = relay
 
     # Some original tables are read into adjoining code. Give the
     # recovered data reader a copy so entry redirects do not alter its bytes.
@@ -657,15 +677,19 @@ def link(objects, functions, globals_, mechanical_selected, image,
             continue
         target = trampoline_targets.get(
             address, record['addresses'][public.segment] + public.offset)
-        displacement = target - (address + 5)
+        jump_address = short_relays.get(address, address)
+        displacement = target - (jump_address + 5)
         if not -(1 << 31) <= displacement < (1 << 31):
             excluded.append((address, 'rel32 target is out of range'))
             continue
-        patch_writes.append((address, b'\xe9' + (displacement & 0xffffffff).to_bytes(4, 'little')))
+        if jump_address != address:
+            patch_writes.append((address, bytes((0xeb, jump_address - address - 2))))
+        patch_writes.append((jump_address, b'\xe9' + struct.pack('<i', displacement)))
         redirect_count += 1
 
     if english and {address for address, _ in patch_writes} != set(ENGLISH_LEAVES):
         raise OMFError('English hybrid requires both verified ASCII case routines')
+    redirect_bytes = sum(len(data) for _, data in patch_writes)
     patch_writes.append((arena_base, bytes(arena)))
     if len(patch_writes) > MAX_PATCH_WRITES:
         raise OMFError('hybrid needs %d patch writes; limit is %d' %
@@ -709,7 +733,7 @@ def link(objects, functions, globals_, mechanical_selected, image,
         'object_modules': len(modules),
         'linked_modules': len(active_modules),
         'functions_redirected': redirect_count,
-        'redirect_bytes': redirect_count * 5,
+        'redirect_bytes': redirect_bytes,
         'bytes_patched_total': total_patch_bytes,
         'mechanical_ok_available': len(mechanical_selected),
         'mechanical_ok_patched': sum(

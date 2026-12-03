@@ -4632,7 +4632,6 @@ void refresh_player_channels_1142cc(uint32_t u0, uint32_t u1, uint32_t u2, uint3
 int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need);
 
 /* game_helpers119.c */
-uint8_t return_three_a4470(void);
 void register_status_description_7aa2c(void);
 uint32_t remap_address_d5c84(int32_t addr);
 
@@ -7505,10 +7504,12 @@ uint32_t extender_range_9c2d3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3
 double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code);
 double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code); /* 0xedb2d */
 
+uint8_t sqrt_checked_domain_a4470(void); /* 0xa4470 */
 uint8_t sqrt_checked_a4472(uint32_t code); /* 0xa4472 */
 uint8_t evaluate_x87_exp_dcb96(void); /* 0xdcb96 */
 void x87_math_error_entry(void); /* 0xedb2d */
 #ifdef __WATCOMC__
+#pragma aux sqrt_checked_domain_a4470 parm [] value [al] modify exact [eax]
 #pragma aux sqrt_checked_a4472 parm [eax] value [al] modify exact [eax]
 #pragma aux evaluate_x87_exp_dcb96 value [al] modify exact [eax]
 #endif
