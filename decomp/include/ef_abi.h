@@ -5417,6 +5417,8 @@ double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 
 void combine_records_ef950(uint32_t a, uint32_t b, uint32_t out);
 void combine_records_efbaf(uint32_t a, uint32_t b, uint32_t out);
 void log_times_extended_f07cd(ef_addr32 operand, ef_addr32 result); /* 0xf07cd */
+uint32_t evaluate_soft_extended_trig_f0aa8(ef_addr32 operand,
+                                           uint32_t operation); /* 0xf0aa8 */
 void soft_extended_atan2(ef_addr32 y, ef_addr32 x,
                          ef_addr32 result); /* 0xf03cc */
 void soft_extended_atan_in_place(ef_addr32 operand); /* 0xf0482 */
@@ -5450,6 +5452,8 @@ uint64_t multiply_soft_extended_efdae(uint32_t left_low, uint32_t left_high,
     value [edx eax] modify exact [eax ebx edx esi]
 #pragma aux evaluate_odd_extended_polynomial_f0ffe parm [eax] [edx] [ebx] \
     value [edx eax] modify exact [eax ebx edx]
+#pragma aux evaluate_soft_extended_trig_f0aa8 parm [eax] [esi] frame \
+    value [eax] modify exact [eax esi]
 #pragma aux soft_extended_atan2 parm [eax] [edx] [ebx] frame modify exact [eax edx]
 #pragma aux soft_extended_atan_in_place parm [eax] frame modify exact [eax]
 #pragma aux soft_extended_ln_in_place parm [eax] frame modify exact [eax]
@@ -7729,6 +7733,7 @@ void heap_free_1104b8(uint32_t ptr, uint32_t seg, uint32_t heap); /* 0x1104b8 */
 void heap_free_find_fa9d2(uint32_t ptr);
 void heap_free_find_fa9d2(uint32_t ptr); /* 0xfa9d2 */
 
+void divide_soft_mantissa_with_remainder(uint32_t *words);
 void mantissa_div_f064b(uint32_t *r);
 void mantissa_div_f064b(uint32_t *r); /* 0xf064b */
 

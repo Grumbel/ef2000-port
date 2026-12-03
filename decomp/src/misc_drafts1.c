@@ -23218,7 +23218,7 @@ void setup_rotation_args_16000c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t 
 /* 0xf064b, 123 bytes. Software mantissa division fragment. r[] holds
  * eax,edx,ebx,ecx,esi,edi in and out (dividend edx:eax, divisor ecx:ebx,
  * esi/edi = sign|exponent words). */
-void mantissa_div_f064b(uint32_t *r)
+void divide_soft_mantissa_with_remainder(uint32_t *r)
 {
 	uint32_t eax = r[0], edx = r[1], ebx = r[2], ecx = r[3], esi = r[4], edi = r[5];
 	uint32_t esi_o = esi, edi_o = edi;
@@ -23227,7 +23227,6 @@ void mantissa_div_f064b(uint32_t *r)
 	edi &= 0x7fff;
 	d = (int32_t)(esi - edi);
 	if (d < 0) {
-		esi = esi + edi;
 		edi = 0;
 	} else {
 		uint32_t cf;
@@ -23284,8 +23283,13 @@ normalize:
 		esi = 0;
 	ebx = (ebx & 0xffff0000u) | ((ebx ^ ecx) & 0xffff);
 	if (ebx & 0x8000)
-		edi = (uint32_t)(-(int32_t)edi);
+		edi = 0u - edi;
 	r[0] = eax; r[1] = edx; r[2] = ebx; r[3] = ecx; r[4] = esi; r[5] = edi;
+}
+
+void mantissa_div_f064b(uint32_t *r)
+{
+    divide_soft_mantissa_with_remainder(r);
 }
 
 /* 0xf05e5, 102 bytes. 80-bit extended divide in place: [a] /= [b].

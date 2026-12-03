@@ -760,3 +760,97 @@ void soft_extended_ln_in_place(ef_addr32 operand)
     }
     write_soft_record(operand, &result);
 }
+
+extern uint8_t g_soft_sine_coefficients;
+extern uint8_t g_soft_cosine_coefficients;
+extern uint16_t g_soft_trig_coefficient_skip;
+
+static int soft_trig_uses_cosine(unsigned octant)
+{
+    return ((octant + 1u) & 2u) != 0u;
+}
+
+/* 0xf0aa8. Reduce modulo pi/4, reflect odd octants, then select the
+ * sine or cosine approximation and apply the sign for the output octant.
+ * Tangent evaluates both components and divides them. */
+uint32_t evaluate_soft_extended_trig_f0aa8(ef_addr32 operand, uint32_t operation)
+{
+    static const soft_extended_accumulator pi_over_four = {0x2168c235u, 0xc90fdaa2u, 0x3ffeu};
+    static const soft_extended_accumulator minus_pi_over_four = {0x2168c235u, 0xc90fdaa2u, 0xbffeu};
+    static const soft_extended_accumulator one = {0, 0x80000000u, 0x3fffu};
+    ef_addr32 context = soft_float_context();
+    uint32_t reduction[6];
+    soft_extended_accumulator remainder, cosine = one, result;
+    unsigned octant;
+    int16_t exponent_delta;
+    int tangent = (uint8_t)operation == 1u;
+
+    read_soft_record(&remainder, operand);
+    reduction[0] = remainder.low;
+    reduction[1] = remainder.high;
+    reduction[2] = pi_over_four.low;
+    reduction[3] = pi_over_four.high;
+    reduction[4] = remainder.exponent;
+    reduction[5] = pi_over_four.exponent;
+    divide_soft_mantissa_with_remainder(reduction);
+    remainder.low = reduction[0];
+    remainder.high = reduction[1];
+    remainder.exponent = (uint16_t)reduction[4];
+    write_soft_record(operand, &remainder);
+
+    octant = reduction[5];
+    if ((remainder.exponent & 0x8000u) != 0u) {
+        add_soft_records(&remainder, &pi_over_four);
+        write_soft_record(operand, &remainder);
+        --octant;
+    }
+    octant = (octant + (operation & 2u)) & 7u;
+    if ((octant & 1u) != 0u) {
+        add_soft_records(&remainder, &minus_pi_over_four);
+        remainder.exponent ^= 0x8000u;
+        write_soft_record(operand, &remainder);
+    }
+
+    exponent_delta = (int16_t)(remainder.exponent - 0x3ffeu);
+    if (exponent_delta >= -32) {
+        unsigned index = exponent_delta < 0 ? (unsigned)-exponent_delta : 0u;
+        unsigned skip, degree;
+
+        if (index > 8u)
+            index = 8u;
+        skip = read_soft_coefficient_word((ef_addr32)&g_soft_trig_coefficient_skip + 2u * index);
+        degree = 8u - skip;
+        if (soft_trig_uses_cosine(octant) || tangent) {
+            cosine = remainder;
+            multiply_soft_records(&cosine, &remainder);
+            evaluate_extended_polynomial((ef_addr32)&cosine,
+                (ef_addr32)&g_soft_cosine_coefficients + 10u * skip, degree);
+        }
+        if (!soft_trig_uses_cosine(octant) || tangent) {
+            evaluate_odd_extended_polynomial_f0ffe(operand,
+                (ef_addr32)&g_soft_sine_coefficients + 10u * skip, degree);
+            read_soft_record(&remainder, operand);
+        }
+    }
+
+    result = soft_trig_uses_cosine(octant) ? cosine : remainder;
+    if ((octant & 4u) != 0u)
+        result.exponent ^= 0x8000u;
+    if (tangent) {
+        unsigned cosine_octant = octant + 2u;
+        soft_extended_accumulator divisor =
+            soft_trig_uses_cosine(cosine_octant) ? cosine : remainder;
+
+        if ((cosine_octant & 4u) != 0u)
+            divisor.exponent ^= 0x8000u;
+        if ((divisor.low | divisor.high | (divisor.exponent & 0x7fffu)) == 0u) {
+            result.low = 0u;
+            result.high = 0x80000000u;
+            result.exponent |= 0x7fffu;
+        } else {
+            divide_soft_records(&result, &divisor, context);
+        }
+    }
+    write_soft_record(operand, &result);
+    return result.low;
+}

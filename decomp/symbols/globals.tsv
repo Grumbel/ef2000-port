@@ -1043,3 +1043,6 @@ addr	size	type	name	evidence	notes
 0x000f076e	30	uint8_t	g_soft_log_numerator_coefficients	f08fa evaluates degree 2	Three packed 80-bit coefficients in CS
 0x000f078c	40	uint8_t	g_soft_log_denominator_coefficients	f08e3 evaluates degree 3	Four packed 80-bit coefficients in CS
 0x000f0372	90	uint8_t	g_soft_atan_coefficients	f058a and f0590 select degree 8	Nine packed 80-bit coefficients in CS
+0x000f09e2	90	uint8_t	g_soft_sine_coefficients	f0bf9 selects the odd polynomial	Nine packed 80-bit coefficients in CS
+0x000f0a3c	90	uint8_t	g_soft_cosine_coefficients	f0bc6 selects the even polynomial	Nine packed 80-bit coefficients in CS
+0x000f0a96	18	uint16_t	g_soft_trig_coefficient_skip	f0b85 indexes by the clamped reduced exponent	Number of leading coefficients to skip in both tables
