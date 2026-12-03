@@ -1,0 +1,23 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f06c6",
+  "function_size": 167,
+  "notes": "Run with --flat-segments. Checks the condition byte, saved status and tags for all classes, including empty slots with unreadable record pointers.",
+  "cases": [
+    {"name": "empty", "registers": {"eax": "0xc0000000", "edi": 0, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "a57acefa3fa5"}]},
+    {"name": "positive_zero", "registers": {"eax": "0x1e2026", "edi": 10, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "ffffcefa38a5"}, {"address": "0x1e2026", "hex": "00000000000000000000"}]},
+    {"name": "negative_zero", "registers": {"eax": "0x1e2030", "edi": 20, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "a57acefa0ca5"}, {"address": "0x1e2030", "hex": "00000000000000000080"}]},
+    {"name": "smallest_denormal", "registers": {"eax": "0x1e203a", "edi": 30, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "ffffcefa7ca5"}, {"address": "0x1e203a", "hex": "01000000000000000000"}]},
+    {"name": "negative_denormal", "registers": {"eax": "0x1e2044", "edi": 40, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "a57acefa3ca6"}, {"address": "0x1e2044", "hex": "ffffffffffffff7f0080"}]},
+    {"name": "normal", "registers": {"eax": "0x1e204e", "edi": 50, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "ffffcefa3ca5"}, {"address": "0x1e204e", "hex": "0000000000000080ff3f"}]},
+    {"name": "negative_normal", "registers": {"eax": "0x1e2058", "edi": 60, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "a57acefa3ca5"}, {"address": "0x1e2058", "hex": "0100000000000080ffbf"}]},
+    {"name": "unnormal", "registers": {"eax": "0x1e2062", "edi": 70, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "ffffcefa3c25"}, {"address": "0x1e2062", "hex": "0000000000000040ffbf"}]},
+    {"name": "positive_infinity", "registers": {"eax": "0x1e201c", "edi": 0, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "a57acefa3ca5"}, {"address": "0x1e201c", "hex": "0000000000000080ff7f"}]},
+    {"name": "negative_infinity", "registers": {"eax": "0x1e2026", "edi": 10, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "ffffcefa34a5"}, {"address": "0x1e2026", "hex": "0000000000000080ffff"}]},
+    {"name": "quiet_nan", "registers": {"eax": "0x1e2030", "edi": 20, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "a57acefa0ca5"}, {"address": "0x1e2030", "hex": "00000000000000c0ffff"}]},
+    {"name": "signalling_nan", "registers": {"eax": "0x1e203a", "edi": 30, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "ffffcefa7ca5"}, {"address": "0x1e203a", "hex": "0100000000000080ff7f"}]},
+    {"name": "pseudo_infinite", "registers": {"eax": "0x1e2044", "edi": 40, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "a57acefa3ca6"}, {"address": "0x1e2044", "hex": "0000000000000000ff7f"}]},
+    {"name": "pseudo_denormal", "registers": {"eax": "0x1e204e", "edi": 50, "ebp": "0x1e2000"}, "memory": [{"address": "0x1e2004", "hex": "ffffcefa3ca5"}, {"address": "0x1e204e", "hex": "00000000000000800000"}]}
+  ]
+}

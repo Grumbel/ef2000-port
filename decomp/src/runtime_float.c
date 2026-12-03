@@ -172,15 +172,15 @@ typedef struct soft_extended_accumulator {
 typedef char soft_accumulator_high_offset[(offsetof(soft_extended_accumulator, high) == 4) ? 1 : -1];
 typedef char soft_accumulator_exponent_offset[(offsetof(soft_extended_accumulator, exponent) == 8) ? 1 : -1];
 
-static uint32_t read_soft_coefficient_word(ef_addr32 address);
-static uint32_t read_soft_coefficient_dword(ef_addr32 address);
+static uint32_t read_soft_code_word(ef_addr32 address);
+static uint32_t read_soft_code_dword(ef_addr32 address);
 static void add_soft_coefficient(soft_extended_accumulator *acc,
                                  uint32_t low, uint32_t high,
                                  uint32_t exponents);
 static uint64_t return_soft_accumulator(const soft_extended_accumulator *acc);
-#pragma aux read_soft_coefficient_word = "movzx eax,word ptr cs:[eax]" \
+#pragma aux read_soft_code_word = "movzx eax,word ptr cs:[eax]" \
     parm [eax] value [eax] modify exact [eax]
-#pragma aux read_soft_coefficient_dword = "mov eax,cs:[eax]" \
+#pragma aux read_soft_code_dword = "mov eax,cs:[eax]" \
     parm [eax] value [eax] modify exact [eax]
 #pragma aux add_soft_coefficient = \
     "mov eax,[edi]" "mov edx,[edi+4]" \
@@ -486,18 +486,18 @@ uint64_t evaluate_soft_extended_polynomial_f0fac(uint32_t low, uint32_t high,
     soft_extended_accumulator acc;
     uint32_t argument_exponent = (exponent & 0xffffu) << 16;
 
-    acc.low = read_soft_coefficient_dword(coefficients);
-    acc.high = read_soft_coefficient_dword(coefficients + 4u);
-    acc.exponent = read_soft_coefficient_word(coefficients + 8u);
+    acc.low = read_soft_code_dword(coefficients);
+    acc.high = read_soft_code_dword(coefficients + 4u);
+    acc.exponent = read_soft_code_word(coefficients + 8u);
     do {
         uint32_t coefficient_low, coefficient_high, coefficient_exponent;
 
         store_extended_product((ef_addr32)&acc, acc.low, acc.high, low, high,
                                argument_exponent | (uint16_t)acc.exponent);
         coefficients += 10u;
-        coefficient_low = read_soft_coefficient_dword(coefficients);
-        coefficient_high = read_soft_coefficient_dword(coefficients + 4u);
-        coefficient_exponent = read_soft_coefficient_word(coefficients + 8u);
+        coefficient_low = read_soft_code_dword(coefficients);
+        coefficient_high = read_soft_code_dword(coefficients + 4u);
+        coefficient_exponent = read_soft_code_word(coefficients + 8u);
         add_soft_coefficient(&acc, coefficient_low, coefficient_high,
                              (coefficient_exponent << 16) | (uint16_t)acc.exponent);
     } while (--degree != 0u);
@@ -818,7 +818,7 @@ uint32_t evaluate_soft_extended_trig_f0aa8(ef_addr32 operand, uint32_t operation
 
         if (index > 8u)
             index = 8u;
-        skip = read_soft_coefficient_word((ef_addr32)&g_soft_trig_coefficient_skip + 2u * index);
+        skip = read_soft_code_word((ef_addr32)&g_soft_trig_coefficient_skip + 2u * index);
         degree = 8u - skip;
         if (soft_trig_uses_cosine(octant) || tangent) {
             cosine = remainder;
@@ -937,9 +937,9 @@ void soft_extended_exp2_minus_one(ef_addr32 operand)
         if ((fraction_bits & 1u) != 0u) {
             soft_extended_accumulator factor;
 
-            factor.low = read_soft_coefficient_dword(factor_address);
-            factor.high = read_soft_coefficient_dword(factor_address + 4u);
-            factor.exponent = read_soft_coefficient_word(factor_address + 8u);
+            factor.low = read_soft_code_dword(factor_address);
+            factor.high = read_soft_code_dword(factor_address + 4u);
+            factor.exponent = read_soft_code_word(factor_address + 8u);
             multiply_soft_records(&factor, &odd);
             odd = factor;
             write_soft_record(operand, &odd);
@@ -951,4 +951,68 @@ void soft_extended_exp2_minus_one(ef_addr32 operand)
     EF_U16(operand + 8u) = (uint16_t)odd.exponent;
     add_soft_records(&odd, &minus_one);
     write_soft_record(operand, &odd);
+}
+
+extern uint16_t g_soft_x87_tag_masks;
+
+enum soft_x87_conditions {
+    SOFT_X87_C0 = 0x01u,
+    SOFT_X87_C1 = 0x02u,
+    SOFT_X87_C2 = 0x04u,
+    SOFT_X87_C3 = 0x40u
+};
+
+enum soft_x87_tag_mask_offsets {
+    SOFT_X87_ZERO_TAG = 0,
+    SOFT_X87_SPECIAL_TAG = 4,
+    SOFT_X87_EMPTY_TAG = 6
+};
+
+/* 0xf06c6. Examine the selected x87 record, refresh its tag, and
+ * report the class and sign in the saved condition codes. */
+uint8_t examine_soft_extended_f06c6(ef_addr32 operand, uint32_t stack_offset)
+{
+    ef_addr32 context = soft_float_context();
+    ef_addr32 masks = (ef_addr32)&g_soft_x87_tag_masks + stack_offset;
+    uint16_t tags = EF_U16(context + 8u);
+    uint16_t empty_mask = (uint16_t)read_soft_code_word(masks + SOFT_X87_EMPTY_TAG);
+    uint8_t conditions = SOFT_X87_C3 | SOFT_X87_C0;
+
+    if ((tags & empty_mask) != empty_mask) {
+        uint16_t exponent;
+        uint32_t low, high;
+        uint16_t tag = 0u;
+
+        tags &= (uint16_t)~empty_mask;
+        EF_U16(context + 8u) = tags;
+        exponent = EF_U16(operand + 8u);
+        conditions = (exponent & 0x8000u) != 0u ? SOFT_X87_C1 : 0u;
+        exponent &= 0x7fffu;
+        if (exponent == 0u) {
+            low = EF_U32(operand);
+            high = EF_U32(operand + 4u);
+            conditions |= SOFT_X87_C3;
+            if ((low | high) == 0u) {
+                tag = (uint16_t)read_soft_code_word(masks + SOFT_X87_ZERO_TAG);
+            } else {
+                conditions |= SOFT_X87_C2;
+            }
+        } else if (exponent == 0x7fffu) {
+            EF_U16(context + 8u) |=
+                (uint16_t)read_soft_code_word(masks + SOFT_X87_SPECIAL_TAG);
+            conditions |= SOFT_X87_C0;
+            if (EF_U32(operand) == 0u && EF_U32(operand + 4u) == 0x80000000u)
+                conditions |= SOFT_X87_C2;
+        } else {
+            conditions |= SOFT_X87_C2;
+            if ((EF_U8(operand + 7u) & 0x80u) == 0u) {
+                conditions |= SOFT_X87_C3;
+                tag = (uint16_t)read_soft_code_word(masks + SOFT_X87_SPECIAL_TAG);
+            }
+        }
+        EF_U16(context + 8u) |= tag;
+    }
+    EF_U16(context + 4u) = (EF_U16(context + 4u) & 0xb8ffu) |
+                          ((uint16_t)conditions << 8);
+    return conditions;
 }
