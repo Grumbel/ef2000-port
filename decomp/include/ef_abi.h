@@ -7607,6 +7607,11 @@ void guest_fn_d299c_x(void);
 void guest_fn_fd518_x(void);
 void draw_renderer_curve_c75d4(ef_addr32 cursor);
 #pragma aux draw_renderer_curve_c75d4 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+void guest_fn_c737c_x(void);
+void guest_fn_c73b0_x(void);
+void guest_fn_c8c78_x(void);
+void draw_renderer_quad_curves_c71dc(ef_addr32 cursor);
+#pragma aux draw_renderer_quad_curves_c71dc parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 void guest_fn_c7408_x(void);
 void guest_fn_fd164_x(void);
 void select_renderer_detail_c5e02(ef_addr32 cursor);

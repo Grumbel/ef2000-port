@@ -1104,7 +1104,7 @@ addr	size	type	name	evidence	notes
 0x000c56bb	16	ef_addr32[4]	g_renderer_object_dispatch_b	0xc56b5	object stream type B continuation table
 0x0015908c	8	uint32_t[2]	g_renderer_line_points	0xc6370	two packed screen points shared by line clippers
 0x00159158	4	ef_addr32	g_renderer_vertex_hook	0xc75d9	prepares the requested number of stream vertices
-0x0015b558	12	ef_addr32[3]	g_renderer_projection_vertices	0xc7654	three guest vertices passed to the projection helper
+0x0015b558	16	ef_addr32[4]	g_renderer_projection_vertices	0xc7654	guest vertices passed to the triangle and quad projectors
 0x000c4e62	16	ef_addr32[4]	g_swapped_renderer_dispatch	0xc4e5c	threaded handlers selected by the normalized scene record
 0x00159108	36	uint32_t[9]	g_renderer_transform	0xc6b85	active renderer transform matrix
 0x0015b234	36	uint32_t[9]	g_renderer_transform_product	0xc6bd5	scratch output for the nested transform product
@@ -1112,3 +1112,5 @@ addr	size	type	name	evidence	notes
 0x000c8c4b	4	uint32_t	g_renderer_translate_y_operand	0xc8c49	live Y translation operand
 0x00158f48	4	uint32_t	g_renderer_page_selector	0xc55b0	object handler page selector
 0x00158f4c	256	ef_addr32[64]	g_renderer_object_handlers	0xc42c3	object handler table selected by unsigned stream byte offset
+0x0015b568	16	uint32_t[4]	g_renderer_quad_corners	0xc7238	packed projected quad corners
+0x0015b578	16	uint32_t[4]	g_renderer_quad_controls	0xc72b2	packed projected edge control points
