@@ -1164,3 +1164,17 @@ addr	size	type	name	evidence	notes
 0x000c8df0	64	struct arc_stream	g_renderer_arc_template	c976d copies 16 dwords	initial index stream for each arc
 0x0018f04e	8	double	g_renderer_arc_x_scale	c982e scales the cosine displacement	horizontal sign inversion
 0x0041eea0	4	ef_addr32	g_renderer_view_context	c9782 and c9829 read the context pointer	contains two pairs of screen offsets
+0x001f8d60	80	char[]	g_scenery_source_path	7ab45 copies the source path	rejoined with the shortened basename
+0x001f8db0	80	char[]	g_scenery_save_path	7ab95 builds the save path	basename and SAV extension only
+0x001f8e98	4	uint32_t	g_scenery_name_slot	7ab27 resets and 9de08 increments	next scenery name slot
+0x001f8ea0	4	uint32_t	g_scenery_stream_slot	7ac49 and 7ac57 consume a slot	active count of scenery streams
+0x0012afd0	4	uint32_t	g_scenery_initialized	7ab13 checks and 7ac61 sets	initialization gate for the variant table
+0x001a2e78	4	ef_addr32	g_scenery_name_table	7abb2 reads the loaded table	first word is the signed count
+0x001a2e74	4	int32_t	g_scenery_name_count	7abba stores the signed count	used by the scenery map builder
+0x00187be8	1	const char[]	g_scenery_empty_component	7ab89 and 7abe3 use the empty string	empty drive and directory or extension
+0x00187c04	5	const char[]	g_scenery_save_extension	7ab80 makes the state filename	save file extension
+0x00187c0c	4	const char[]	g_scenery_low_extension	7abc9 builds the resource path	low plane extension
+0x00187c2c	4	const char[]	g_scenery_high_extension	7abfc builds the resource path	high plane extension
+0x00187c4c	4	const char[]	g_scenery_trigger_extension	7ac3a builds the trigger path	trigger resource extension
+0x00187c10	26	const char[]	g_scenery_low_load_error	7abee calls the error hook	low plane failure format
+0x00187c30	26	const char[]	g_scenery_high_load_error	7ac16 calls the error hook	high plane failure message

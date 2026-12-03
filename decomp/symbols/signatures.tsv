@@ -4076,3 +4076,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0011f6d8	divide_x87_stack_11f6d8	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t,[ESP+32]:uint32_t	ST0:float10		0	Caller-owned divisor, numerator and control scratch. Calls at 11f82e and 11f848 consume the x87 result.
 0x00098bec	open_directplay_settings_98bec		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	GUI thunk at 84c24 enters the callback. EAX is the terminal row count.
 0x000c9734	draw_indexed_arc_c9734	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t		esi,edi,ebp	12	Original indexed arc generator; low byte index, low words signed angles and radii, callee pops three dwords.
+0x0007ab00	load_scenery_stream_7ab00	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original scenery stream setup; both callers at 3d279 and 3d2a6 save the returned slot from AX.
