@@ -44,3 +44,37 @@ void guest_dos_intdos_x(uint32_t in, uint32_t out, uint32_t sregs)
     intdos_2b0(in, out);
     (void)sregs;
 }
+
+static uint32_t read_display_io_base(void);
+#pragma aux read_display_io_base = \
+    "mov bx,63h" "push ds" "push ebx" \
+    "mov eax,3501h" "call dos_int21_register_gate" \
+    "mov ds,bx" \
+    "mov ecx,400h" "mov eax,3503h" "call dos_int21_register_gate" \
+    "mov bx,ds" "mov ecx,0ffffffffh" \
+    "mov eax,3505h" "call dos_int21_register_gate" \
+    "pop ebx" "movzx ebx,bx" "mov eax,[ebx]" "mov bx,ds" "pop ds" \
+    "push ds" "push eax" \
+    "mov eax,3502h" "call dos_int21_register_gate" \
+    "pop eax" "pop ds" \
+    value [eax] modify exact [eax ebx ecx edx]
+
+/* 0x1112ed. Discover the display I/O base through the extender probe,
+ * then wait for the requested number of complete retrace intervals. */
+uint32_t wait_display_retrace_1112ed(uint32_t count)
+{
+    uint32_t base = read_display_io_base();
+    uint32_t port = base + 6u;
+    uint8_t sample = (uint8_t)base;
+
+    while (count != 0u) {
+        do {
+            sample = (uint8_t)input_port(port);
+        } while ((sample & 8u) == 0u);
+        do {
+            sample = (uint8_t)input_port(port);
+        } while ((sample & 8u) != 0u);
+        --count;
+    }
+    return (base & 0xffffff00u) | sample;
+}

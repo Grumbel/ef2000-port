@@ -173,6 +173,12 @@ def validate_spec(spec, signature, image_size, default_guest_size=0x4000000):
             if not 0 < len(value) <= 80 or len(value) % 10 or sentinel + 6 + len(value) > guest_size:
                 raise ValueError(f'case {name}: invalid sequence of 80-bit x87 inputs')
             registers['x87_input'] = value
+        if 'port_reads' in case:
+            reads = [(number(item['port'], 'I/O port'), number(item['value'], 'port byte'))
+                     for item in case['port_reads']]
+            if any(port >= 0x10000 or value >= 0x100 for port, value in reads):
+                raise ValueError(f'case {name}: invalid byte port read')
+            registers['port_reads'] = reads
         args = [number(item, 'stack argument') for item in case.get('stack_args', [])]
         if len(args) != signature.stack_args_bytes // 4:
             raise ValueError(f'case {name}: expected {signature.stack_args_bytes // 4} stack arguments')
@@ -311,6 +317,19 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
                 writes.append((feed_address, feed_address + 1))
 
         cpu.hook_add(UC_HOOK_MEM_READ, feed_hook, begin=feed_address, end=feed_address)
+    if 'port_reads' in inputs:
+        from collections import deque
+        from unicorn import UC_HOOK_INSN
+        from unicorn.x86_const import UC_X86_INS_IN
+
+        pending_reads = deque(inputs['port_reads'])
+
+        def port_read(uc, port, size, unused):
+            if not pending_reads or pending_reads[0][0] != port or size != 1:
+                raise RuntimeError(f'{name}: unexpected {size}-byte read from port 0x{port:x}')
+            return pending_reads.popleft()[1]
+
+        cpu.hook_add(UC_HOOK_INSN, port_read, None, 1, 0, UC_X86_INS_IN)
     try:
         cpu.emu_start(signature.address, sentinel, count=budget)
     except Exception as error:
@@ -319,6 +338,8 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
     ip = cpu.reg_read(UC_X86_REG_EIP)
     if ip != sentinel:
         raise RuntimeError(f'{name}: instruction budget {budget} exceeded (ip=0x{ip:x})')
+    if 'port_reads' in inputs and pending_reads:
+        raise RuntimeError(f'{name}: {len(pending_reads)} expected port reads were not consumed')
     regs = {reg: cpu.reg_read(getattr(x86_const, 'UC_X86_REG_' + reg.upper()))
             for reg in GENERAL_REGS}
     regs['eflags'] = cpu.reg_read(UC_X86_REG_EFLAGS)

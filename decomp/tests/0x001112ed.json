@@ -1,0 +1,18 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x001112ed",
+  "function_size": 108,
+  "interrupt_stubs": {
+    "0x21": "0x1e1000"
+  },
+  "notes": "Run with --flat-segments. Checks the DOS vector probe and exact byte-port polling sequence.",
+  "cases": [
+    {"name": "vga_port_base", "registers": {"ebx": 305419896}, "stack_args": [0], "memory": [{"address": "0x63", "hex": "d4030000"}, {"address": "0x1e0100", "hex": "1000"}, {"address": "0x1e1000", "hex": "663d0135750f66891d00001e00668b1d00011e00c3663d0335750d890d04001e008c1d08001e00c3663d0535750e890d0c001e0066891d10001e00c38c1d14001e00b8bebadcfebb10325476c3"}]},
+    {"name": "full_width_probe_word", "registers": {"ebx": 4278058235}, "stack_args": [0], "memory": [{"address": "0x63", "hex": "b403bca5"}, {"address": "0x1e0100", "hex": "1000"}, {"address": "0x1e1000", "hex": "663d0135750f66891d00001e00668b1d00011e00c3663d0335750d890d04001e008c1d08001e00c3663d0535750e890d0c001e0066891d10001e00c38c1d14001e00b8bebadcfebb10325476c3"}]},
+    {"name": "port_wraparound", "registers": {"ebx": 448585456}, "stack_args": [0], "memory": [{"address": "0x63", "hex": "fcff5476"}, {"address": "0x1e0100", "hex": "1000"}, {"address": "0x1e1000", "hex": "663d0135750f66891d00001e00668b1d00011e00c3663d0335750d890d04001e008c1d08001e00c3663d0535750e890d0c001e0066891d10001e00c38c1d14001e00b8bebadcfebb10325476c3"}]},
+    {"name": "one_interval", "registers": {"ebx": 305419896}, "stack_args": [1], "memory": [{"address": "0x63", "hex": "d4030000"}, {"address": "0x1e0100", "hex": "1000"}, {"address": "0x1e1000", "hex": "663d0135750f66891d00001e00668b1d00011e00c3663d0335750d890d04001e008c1d08001e00c3663d0535750e890d0c001e0066891d10001e00c38c1d14001e00b8bebadcfebb10325476c3"}], "port_reads": [{"port": 986, "value": 0}, {"port": 986, "value": 1}, {"port": 986, "value": 8}, {"port": 986, "value": 9}, {"port": 986, "value": 68}]},
+    {"name": "two_intervals", "registers": {"ebx": 4278058235}, "stack_args": [2], "memory": [{"address": "0x63", "hex": "b403bca5"}, {"address": "0x1e0100", "hex": "1000"}, {"address": "0x1e1000", "hex": "663d0135750f66891d00001e00668b1d00011e00c3663d0335750d890d04001e008c1d08001e00c3663d0535750e890d0c001e0066891d10001e00c38c1d14001e00b8bebadcfebb10325476c3"}], "port_reads": [{"port": 954, "value": 8}, {"port": 954, "value": 0}, {"port": 954, "value": 0}, {"port": 954, "value": 1}, {"port": 954, "value": 140}, {"port": 954, "value": 8}, {"port": 954, "value": 119}]},
+    {"name": "wrapped_port", "registers": {"ebx": 448585456}, "stack_args": [1], "memory": [{"address": "0x63", "hex": "fcff5476"}, {"address": "0x1e0100", "hex": "1000"}, {"address": "0x1e1000", "hex": "663d0135750f66891d00001e00668b1d00011e00c3663d0335750d890d04001e008c1d08001e00c3663d0535750e890d0c001e0066891d10001e00c38c1d14001e00b8bebadcfebb10325476c3"}], "port_reads": [{"port": 2, "value": 129}, {"port": 2, "value": 169}, {"port": 2, "value": 16}]}
+  ]
+}

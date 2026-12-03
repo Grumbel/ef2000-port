@@ -276,6 +276,10 @@ void renderer_reset_opcode_b_c54d6(uint32_t index);
 
 /* DOS INT 21 register-block adapter. */
 void dos_int21_register_gate(void); /* 0x9c5bb */
+uint32_t wait_display_retrace_1112ed(uint32_t count); /* 0x1112ed */
+#ifdef __WATCOMC__
+#pragma aux wait_display_retrace_1112ed parm caller [] value [eax] modify exact [eax ecx edx]
+#endif
 void dos_int2f_register_gate(void); /* 0x9c5e5 */
 void dpmi_int31_register_gate(void); /* 0x9c5eb */
 uint64_t dos_call_2502_348(uint32_t vector); /* 0x348 */
@@ -1329,7 +1333,6 @@ void trace_call_10288c(uint32_t a, uint32_t b);
 void EF_CDECL trace_call_1028c0(uint32_t a, uint32_t b);
 void trace_call_102a98(uint32_t a, uint32_t b);
 void guest_fn_1111ca(uint32_t a); /* 0x1111ca cdecl */
-void guest_fn_1112ed(uint32_t a); /* 0x1112ed cdecl */
 void EF_CDECL guest_fn_11141f(uint32_t a); /* 0x11141f cdecl */
 void EF_CDECL guest_fn_111473(uint32_t a); /* 0x111473 cdecl */
 void EF_CDECL guest_fn_1113d4(uint32_t a); /* 0x1113d4 cdecl */
@@ -1914,7 +1917,6 @@ void set_owner_slot_114994(ef_addr32 owner, uint32_t slot, uint32_t index);
 #pragma aux guest_fn_104840 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_1048b4 parm caller [] modify [eax ebx ecx edx]
 #pragma aux trace_call_101ff4 parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_1112ed parm caller [] modify [eax ebx ecx edx]
 /* AIL timer trace wrappers: cdecl, EBX/ECX/EDX not preserved. */
 #pragma aux trace_call_102144 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux trace_call_102198 parm caller [] value [eax] modify [eax ebx ecx edx]

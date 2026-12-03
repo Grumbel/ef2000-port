@@ -36,6 +36,24 @@ def fixture():
 
 
 class FunctionDifferentialTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('unicorn'), 'requires Unicorn')
+    def test_byte_port_reads_are_consumed_in_order(self):
+        signature, spec, original, _ = fixture()
+        code = bytearray(original)
+        code[0x100:0x107] = bytes.fromhex('ba da 03 00 00 ec c3')
+        case = spec['cases'][0]
+        case['port_reads'] = [{'port': 0x3da, 'value': 0x9}]
+        guest_size, stack, sentinel, _, budget, function_size, cases = differential.validate_spec(
+            spec, signature, len(code))
+        _, registers, _, _ = differential.execute(
+            bytes(code), signature, cases[0], guest_size, stack, sentinel, budget, function_size)
+        self.assertEqual(registers['eax'] & 0xff, 9)
+        case['port_reads'].append({'port': 0x3da, 'value': 0})
+        *_, cases = differential.validate_spec(spec, signature, len(code))
+        with self.assertRaisesRegex(RuntimeError, 'expected port reads were not consumed'):
+            differential.execute(
+                bytes(code), signature, cases[0], guest_size, stack, sentinel, budget, function_size)
+
     def test_dead_stack_string_checks_location_and_content(self):
         class Memory:
             def __init__(self, pointer, content):

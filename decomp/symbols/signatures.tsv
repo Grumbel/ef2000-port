@@ -4047,3 +4047,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000fc534	initialize_vesa_fc534			ebx,ecx,edx,esi,edi,ebp	0	Callers d1dab and d1e0f use EBX or EDX after initialization and overwrite EAX.
 0x000c5261	append_renderer_rotation_c5261	EBX:ef_addr32,EDI:ef_addr32,EDX:ef_addr32	EAX:uint64_t,EBX:ef_addr32	esi,edi,ebp	0	Caller c52de jumps through EDX; caller c52e5 reuses EDI and the returned EBX cursor. EAX is the last matrix entry.
 0x0010eda1	initialize_time_zone_10eda1			ebx,ecx,edx,esi,edi,ebp	0	mktime and localtime consume the timezone globals and ignore the incidental EAX value. Shared body runs at 10efe2.
+0x001112ed	wait_display_retrace_1112ed	[ESP+4]:uint32_t	EAX:uint32_t	ebx,esi,edi,ebp	0	Caller 102017 passes the retrace count and removes it. EAX returns the probe value with AL replaced by the last sample when the count is nonzero.
