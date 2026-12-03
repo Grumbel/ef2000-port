@@ -1151,3 +1151,5 @@ addr	size	type	name	evidence	notes
 0x000ede82	2	const uint16_t	g_soft_x87_tag_empty	0xee3f2	first interleaved empty-tag bits in CS
 0x000ede2a	2	const uint16_t	g_soft_x87_next_stack_slot	0xee3ff	first interleaved pop offset in CS
 0x000ede2e	2	const uint16_t	g_soft_x87_stack_top_bits	0xee407	first interleaved TOP status value in CS
+0x0015eed0	4	uint32_t	g_serial_io_base	0xe0bd6	serial UART base port
+0x001905fc	4	const char[4]	g_modem_escape_command	0xe0c1e	modem escape sequence

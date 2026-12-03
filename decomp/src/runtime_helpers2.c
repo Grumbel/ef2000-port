@@ -34,7 +34,7 @@ uint8_t setup_sound_e1194(void)
     guest_fn_e0b88(0x0015f5bdu);
     if (guest_fn_e0b88(0x0019063cu) != 0)
         return 1;
-    guest_fn_e0bcc();
+    restart_modem_if_carrier_e0bcc();
     guest_fn_e0b88(0x0015f5bdu);
     return guest_fn_e0b88(0x0019063cu) != 0;
 }

@@ -2,28 +2,31 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
-#include "ef_mem.h"
+#include "ef_globals.h"
 
-/* e0bcc, 114 bytes: reset an active hardware device only when status bit
- * 7 is set, then optionally reopen the second device. The port and timer
- * operations remain explicit host callbacks. */
-void audio_maybe_restart_device_e0bcc(void)
+/* 0xe0bcc. Drop and reassert DTR when the modem reports a carrier.
+ * If the carrier survives the reset, enter command mode and reopen the connection. */
+void restart_modem_if_carrier_e0bcc(void)
 {
-    uint32_t base;
-    uint8_t value;
-    if (EF_U8(0x13578cu) == 0u)
+    uint32_t control_port;
+    uint8_t control;
+
+    if (g_comms_initialized == 0u || (guest_inp_x(g_serial_io_base + 6u) & 0x80u) == 0u)
         return;
-    base = EF_U32(0x15eed0u);
-    if (!(audio_port_read_e0bcc(base + 6u) & 0x80u))
-        return;
-    value = audio_port_read_e0bcc(base + 4u);
-    audio_port_write_e0bcc(base + 4u, (uint8_t)(value & ~1u));
-    audio_wait_e0bcc(0x46u);
-    value = audio_port_read_e0bcc(base + 4u);
-    audio_port_write_e0bcc(base + 4u, (uint8_t)(value | 1u));
-    if (audio_port_read_e0bcc(base + 6u) & 0x80u) {
-        audio_open_e0bcc(0x1905fcu);
-        audio_wait_e0bcc(0x46u);
-        audio_device_e0bcc(0x15f57du);
+
+    control_port = g_serial_io_base + 4u;
+    control = (uint8_t)guest_inp_x(control_port);
+    guest_outp_x(control_port, control & 0xfeu);
+
+    wait_ticks_e1110(0x46u);
+
+    control_port = g_serial_io_base + 4u;
+    control = (uint8_t)guest_inp_x(control_port);
+    guest_outp_x(control_port, control | 1u);
+
+    if ((guest_inp_x(g_serial_io_base + 6u) & 0x80u) != 0u) {
+        send_serial_text_e10a0((ef_addr32)(uintptr_t)g_modem_escape_command);
+        wait_ticks_e1110(0x46u);
+        open_device_e0b88((ef_addr32)(uintptr_t)g_modem_number);
     }
 }

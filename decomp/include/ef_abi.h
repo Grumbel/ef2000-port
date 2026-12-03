@@ -281,12 +281,10 @@ void renderer_viewport_five_c8ccc(uint16_t a, uint16_t b, uint16_t c,
                                  uint16_t d, uint16_t e);
 void renderer_viewport_six_e7a34(uint16_t a, uint16_t b, uint16_t c,
                                 uint16_t d, uint16_t e, uint16_t f);
-void audio_maybe_restart_device_e0bcc(void);
-uint8_t audio_port_read_e0bcc(uint32_t port);
-void audio_port_write_e0bcc(uint32_t port, uint8_t value);
-void audio_wait_e0bcc(uint32_t ticks);
-void audio_open_e0bcc(ef_addr32 name);
-void audio_device_e0bcc(ef_addr32 name);
+void restart_modem_if_carrier_e0bcc(void); /* 0xe0bcc */
+#ifdef __WATCOMC__
+#pragma aux restart_modem_if_carrier_e0bcc parm [] modify exact [eax]
+#endif
 void EF_CDECL convert_dig_output_buffer_117a0f(ef_addr32 driver, uint32_t buffer);
 void dig_output_converter_host(ef_addr32 target, uint32_t ebx,
                                     uint32_t ecx, uint32_t esi, uint32_t edi);
@@ -1913,7 +1911,6 @@ uint32_t guest_fn_b3db0(uint32_t a); /* 0xb3db0 */
 void guest_fn_e06ac(void); /* 0xe06ac */
 uint32_t guest_fn_e0b10(ef_addr32 a); /* 0xe0b10 */
 uint32_t guest_fn_e0b88(ef_addr32 a); /* 0xe0b88 */
-void guest_fn_e0bcc(void); /* 0xe0bcc */
 void guest_fn_e10a0(ef_addr32 a); /* 0xe10a0 */
 void guest_fn_e1110(uint32_t a); /* 0xe1110 */
 void guest_fn_e115c(uint32_t a); /* 0xe115c */

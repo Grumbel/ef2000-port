@@ -957,4 +957,8 @@ extern uint16_t g_parser_saved_order_target; /* 0x00137202 */
 extern const char g_parser_return_save_error; /* 0x0018d994 */
 extern const char g_parser_position_save_error; /* 0x0018d9b0 */
 
+extern uint32_t g_serial_io_base; /* 0x0015eed0 */
+extern const char g_modem_escape_command[4]; /* 0x001905fc */
+extern char g_modem_number[]; /* 0x0015f57d */
+
 #endif
