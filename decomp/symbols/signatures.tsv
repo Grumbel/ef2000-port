@@ -4068,3 +4068,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ab324	save_parser_state_ab324	EAX:uint32_t,EDX:uint32_t,EBP:ef_addr32	EAX:uint32_t		0	Callers 28627 and 287a6 pass handle and mode. Invalid modes use incoming EBP. Native adapter preserves EBX, ECX, ESI, EDI and EBP.
 0x000ee589	add_soft_x87_single_ee589	EBP:ef_addr32,EDI:uint32_t,ESI:uint32_t			0	Widen the ES single operand, add it to the stack slot and dispatch the precision continuation. Continuation inherits the original interpreter stack.
 0x000eed92	add_soft_x87_stack_eed92	EBP:ef_addr32,EDI:uint32_t,ESI:uint32_t			0	Add two software x87 slots and dispatch the precision continuation. Continuation inherits the original interpreter stack.
+0x000ee3ce	pop_soft_x87_compare_ee3ce	EAX:uint32_t,EBP:ef_addr32,EDI:uint32_t			0	Compare wrappers ee5e3 and eedce tail-dispatch here. EAX, BX, DX, EDI and flags flow to the decoder.

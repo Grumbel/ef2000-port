@@ -1146,3 +1146,8 @@ addr	size	type	name	evidence	notes
 0x00137202	2	uint16_t	g_parser_saved_order_target	0xab463	trailing order target in parser snapshots
 0x0018d994	1	const char	g_parser_return_save_error	0xab3a5	missing return-stack position while saving parser state
 0x0018d9b0	1	const char	g_parser_position_save_error	0xab428	missing resume position while saving parser state
+0x000edeca	4	const uint8_t[]	g_soft_x87_compare_flags	0xee3d9	comparison-result condition bits in CS
+0x000ede7a	2	const uint16_t	g_soft_x87_tag_clear	0xee3e5	first interleaved clear mask in CS
+0x000ede82	2	const uint16_t	g_soft_x87_tag_empty	0xee3f2	first interleaved empty-tag bits in CS
+0x000ede2a	2	const uint16_t	g_soft_x87_next_stack_slot	0xee3ff	first interleaved pop offset in CS
+0x000ede2e	2	const uint16_t	g_soft_x87_stack_top_bits	0xee407	first interleaved TOP status value in CS

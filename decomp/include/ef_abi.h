@@ -5450,6 +5450,11 @@ double sin_scaled_f8278(double angle);
 double cos_scaled_f8298(double angle);
 double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 */
 
+void decode_soft_x87_next_ee22c(void); /* 0xee22c */
+void pop_soft_x87_compare_ee3ce(void); /* 0xee3ce */
+#ifdef __WATCOMC__
+#pragma aux pop_soft_x87_compare_ee3ce parm [] modify exact [eax ebx edx edi]
+#endif
 void add_soft_x87_single_ee589(void); /* 0xee589 */
 void add_soft_x87_stack_eed92(void); /* 0xeed92 */
 #ifdef __WATCOMC__

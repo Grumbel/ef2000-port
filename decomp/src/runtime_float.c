@@ -191,6 +191,72 @@ static uint64_t return_soft_accumulator(const soft_extended_accumulator *acc);
     "mov eax,[edi]" "mov edx,[edi+4]" "mov esi,[edi+8]" \
     parm [edi] value [edx eax] modify exact [eax edx esi]
 
+typedef struct soft_x87_compare_environment {
+    uint8_t reserved[4];
+    uint16_t status;
+    uint16_t reserved6;
+    uint16_t tags;
+} soft_x87_compare_environment;
+
+typedef struct soft_x87_pop_result {
+    uint32_t status_after_compare;
+    uint32_t next_slot;
+    uint32_t top_bits;
+} soft_x87_pop_result;
+
+EF_STATIC_ASSERT(soft_x87_compare_status, offsetof(soft_x87_compare_environment, status) == 4);
+EF_STATIC_ASSERT(soft_x87_compare_tags, offsetof(soft_x87_compare_environment, tags) == 8);
+EF_STATIC_ASSERT(soft_x87_pop_status, offsetof(soft_x87_pop_result, status_after_compare) == 0);
+EF_STATIC_ASSERT(soft_x87_pop_slot, offsetof(soft_x87_pop_result, next_slot) == 4);
+EF_STATIC_ASSERT(soft_x87_pop_top, offsetof(soft_x87_pop_result, top_bits) == 8);
+
+extern const uint8_t g_soft_x87_compare_flags[];
+extern const uint16_t g_soft_x87_tag_clear;
+extern const uint16_t g_soft_x87_tag_empty;
+extern const uint16_t g_soft_x87_next_stack_slot;
+extern const uint16_t g_soft_x87_stack_top_bits;
+
+static uint32_t read_soft_code_byte(ef_addr32 address);
+#pragma aux read_soft_code_byte = "movzx eax,byte ptr cs:[eax]" \
+    parm [eax] value [eax] modify exact [eax]
+
+static void pop_soft_x87_comparison(soft_x87_compare_environment *environment,
+                                   uint32_t slot, uint32_t condition_index,
+                                   soft_x87_pop_result *result);
+#pragma aux pop_soft_x87_comparison parm [eax] [edi] [edx] [ecx] \
+    modify exact [eax ecx edx]
+
+static void pop_soft_x87_comparison(soft_x87_compare_environment *environment,
+                                   uint32_t slot, uint32_t condition_index,
+                                   soft_x87_pop_result *result)
+{
+    uint16_t status = (environment->status & 0xb8ffu)
+        | (uint16_t)(read_soft_code_byte((ef_addr32)&g_soft_x87_compare_flags + condition_index) << 8);
+
+    environment->status = status;
+    environment->tags &= (uint16_t)read_soft_code_word((ef_addr32)&g_soft_x87_tag_clear + slot);
+    environment->tags |= (uint16_t)read_soft_code_word((ef_addr32)&g_soft_x87_tag_empty + slot);
+    result->status_after_compare = status;
+    result->next_slot = read_soft_code_word((ef_addr32)&g_soft_x87_next_stack_slot + slot);
+    result->top_bits = read_soft_code_word((ef_addr32)&g_soft_x87_stack_top_bits + result->next_slot);
+    environment->status &= 0xc7ffu;
+}
+
+static void resume_soft_x87_after_compare(void);
+/* Keep the intermediate status in DX and the final OR flags live at dispatch. */
+#pragma aux resume_soft_x87_after_compare = \
+    "inc eax" "push eax" "push ecx" "push edx" "sub esp,12" \
+    "mov edx,eax" "mov eax,ebp" "mov ecx,esp" "call pop_soft_x87_comparison" \
+    "mov edi,[esp+4]" "mov bx,[esp+8]" "mov edx,[esp+12]" "mov dx,[esp]" \
+    "lea esp,[esp+16]" "pop ecx" "pop eax" "or word ptr ds:[ebp+4],bx" \
+    "jmp decode_soft_x87_next_ee22c" parm [] modify exact [eax ebx edx edi]
+
+/* 0xee3ce. Record comparison flags, mark the old top empty and pop it. */
+void pop_soft_x87_compare_ee3ce(void)
+{
+    resume_soft_x87_after_compare();
+}
+
 /* Keep the guard and following bits from aligning the smaller operand.
  * The 32-bit boundary records only whether the low dword was nonzero. */
 static uint32_t soft_alignment_tail(uint64_t mantissa, unsigned gap)
