@@ -4,15 +4,33 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 
-/* Platform boundaries, deliberately unresolved until the extender services
- * are implemented. DPMI takes DI:SI handle words; DOS takes a selector in ES
- * and must restore ES afterward. Neither service result is consumed here. */
-extern void ef_heap_release_dpmi(uint16_t handle_low, uint16_t handle_high);
-extern void ef_heap_release_dos(uint32_t selector);
+#include "ef_heap_services.h"
 
-/* 0x10d466, 94 bytes plus the shared register-restore tail at 0x10d756.
- * Draft: memory/control flow recovered; guest register/flag equivalence and
- * release-service integration remain pending. */
+#ifdef __WATCOMC__
+void release_dpmi_heap(uint32_t handle);
+#pragma aux release_dpmi_heap = \
+    "mov esi,edi" \
+    "shr esi,16" \
+    "mov eax,502h" \
+    "call dpmi_int31_register_gate" \
+    parm [edi] modify exact [eax ebx ecx edx esi edi]
+#pragma aux ef_heap_release_dos = \
+    "push es" \
+    "mov es,ax" \
+    "mov ah,49h" \
+    "call dos_int21_register_gate" \
+    "pop es" \
+    parm [eax] modify exact [eax ebx ecx edx esi edi]
+#else
+void ef_heap_release_dpmi(uint16_t handle_low, uint16_t handle_high);
+
+static void release_dpmi_heap(uint32_t handle)
+{
+    ef_heap_release_dpmi((uint16_t)handle, (uint16_t)(handle >> 16));
+}
+#endif
+
+/* 0x10d466, 94 bytes plus the shared register-restore tail at 0x10d756. */
 void heap_release_empty_10d466(void)
 {
     ef_addr32 heap = EF_U32(0x16464cu);
@@ -26,8 +44,7 @@ void heap_release_empty_10d466(void)
             /* Read the backing header after unlinking, as in the original. */
             selector = EF_U32(backing + 4u);
             if (selector == 0u) {
-                uint32_t handle = EF_U32(backing);
-                ef_heap_release_dpmi((uint16_t)handle, (uint16_t)(handle >> 16));
+                release_dpmi_heap(EF_U32(backing));
             } else {
                 ef_heap_release_dos(selector);
             }
