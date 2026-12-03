@@ -1016,3 +1016,68 @@ uint8_t examine_soft_extended_f06c6(ef_addr32 operand, uint32_t stack_offset)
                           ((uint16_t)conditions << 8);
     return conditions;
 }
+
+static uint32_t signal_double_overflow(uint32_t high, ef_addr32 context);
+#pragma aux signal_double_overflow = \
+    "push ebp" "mov ebp,ebx" "mov eax,8408h" \
+    "call raise_soft_float_exception" "pop ebp" \
+    parm [edx] [ebx] value [edx] modify exact [eax ebx ecx edx esi edi]
+
+/* 0xf00b3. Round the extended significand before rebiasing its exponent.
+ * Preserve the emulator's second rounding for subnormals and the status
+ * update and callback used for overflow. */
+uint64_t soft_extended_to_double_bits_f00b3(ef_addr32 operand)
+{
+    const uint64_t integer_bit = (uint64_t)1 << 63;
+    soft_extended_accumulator value;
+    uint64_t mantissa, fraction, sign;
+    uint16_t exponent;
+
+    read_soft_record(&value, operand);
+    mantissa = ((uint64_t)value.high << 32) | value.low;
+    exponent = (uint16_t)value.exponent;
+
+    if ((mantissa & 0x400u) != 0u) {
+        uint32_t discarded = (uint32_t)mantissa & 0x3ffu;
+
+        mantissa += 0x800u;
+        if (mantissa < 0x800u) {
+            mantissa = integer_bit;
+            ++exponent;
+        }
+        if (discarded == 0u)
+            mantissa &= ~(uint64_t)0xfffu;
+    }
+    mantissa &= ~(uint64_t)0x7ffu;
+    sign = ((uint64_t)exponent & 0x8000u) << 48;
+    exponent = (uint16_t)((exponent & 0x7fffu) - 0x3c00u);
+    fraction = mantissa & (integer_bit - 1u);
+
+    if (exponent < 0x7ffu) {
+        if (exponent == 0u)
+            return sign | (fraction >> 12);
+        return sign | ((uint64_t)exponent << 52) | (fraction >> 11);
+    }
+    if (exponent >= 0xc400u) {
+        if ((int16_t)exponent < -52)
+            return 0u;
+        {
+            unsigned shift = 12 - (int16_t)exponent;
+            uint64_t guard = (mantissa >> (shift - 1u)) & 1u;
+
+            return (shift == 64u ? 0u : mantissa >> shift) + guard;
+        }
+    }
+
+    {
+        uint64_t result = sign | ((uint64_t)0x7ffu << 52) | (fraction >> 11);
+
+        if (exponent != 0x43ffu) {
+            uint32_t high = signal_double_overflow((uint32_t)(result >> 32),
+                                                   soft_float_context());
+
+            result = ((uint64_t)high << 32) | (uint32_t)result;
+        }
+        return result;
+    }
+}
