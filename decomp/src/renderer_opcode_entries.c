@@ -203,4 +203,51 @@ uint32_t render_global_shape_c5d8f(uint32_t incoming_eax, uint32_t object_index)
     (void)object_index;
     return dispatch_global_shape();
 }
+
+static uint64_t global_shape_slot_registers(uint32_t shape_id, ef_addr32 slot);
+#pragma aux global_shape_slot_registers = "nop" \
+    parm [eax] [edx] value [edx eax] modify exact [eax edx]
+
+static uint64_t read_global_shape_slot(uint32_t operand);
+#pragma aux read_global_shape_slot parm [eax] value [edx eax] modify exact [eax edx]
+
+static uint64_t read_global_shape_slot(uint32_t operand)
+{
+    ef_addr32 slot = g_renderer_global_shape_ids + (uint16_t)operand;
+    uint32_t shape_id = (operand & 0xffff0000u) | EF_U16(slot);
+    return global_shape_slot_registers(shape_id, slot);
+}
+
+static int32_t resume_global_shape_error(ef_addr32 cursor);
+#pragma aux resume_global_shape_error parm [esi] value [eax] modify exact [eax]
+
+static int32_t resume_global_shape_error(ef_addr32 cursor)
+{
+    g_texture_shade_page = g_texture_remap_base;
+    return read_renderer_opcode(cursor);
+}
+
+static uint32_t dispatch_global_shape_opcode(uint32_t operand);
+/* Keep ESI and the enclosing mode saved on the renderer's stack while
+ * the nested detail stream can unwind to its own call frame. */
+#pragma aux dispatch_global_shape_opcode = \
+    "push edx" "call read_global_shape_slot" "mov ebx,edx" "pop edx" \
+    "cmp ax,0ffffh" "je short finish_shape_opcode" \
+    "push esi" "push g_renderer_stream_stack" "push g_renderer_global_shape_active" \
+    "mov dword ptr g_renderer_global_shape_active,1" "call guest_fn_b3f58" \
+    "mov esi,eax" "call renderer_shape_detail_flag" "test al,al" "mov eax,esi" \
+    "jz short invalid_shape_opcode" "call select_renderer_detail_c5e02" \
+    "pop g_renderer_global_shape_active" "pop g_renderer_stream_stack" \
+    "pop esi" "finish_shape_opcode:" "jmp short done_shape_opcode" \
+    "invalid_shape_opcode:" "movzx eax,word ptr [ebx]" "push eax" \
+    "call guest_fn_dead0_x" "push eax" "push offset g_renderer_not_global_shape_message" \
+    "call dword ptr g_gui_error_hook" "call resume_global_shape_error" "add esi,2" \
+    "jmp dword ptr g_renderer_stream_dispatch[eax]" \
+    "done_shape_opcode:" parm [eax] value [eax] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc74bc. The opcode operand is the byte displacement of a shape ID. */
+uint32_t render_global_shape_opcode_c74bc(uint32_t operand)
+{
+    return dispatch_global_shape_opcode(operand);
+}
 #endif
