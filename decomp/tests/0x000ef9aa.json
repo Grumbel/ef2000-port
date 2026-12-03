@@ -1,0 +1,33 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000ef9aa",
+  "function_size": 364,
+  "notes": "Run with --flat-segments. Checks the full EDX:EAX and ESI results, including exact cancellation, exponent alignment boundaries and signed zeros.",
+  "cases": [
+    {"name": "one_plus_one", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 1073692671}},
+    {"name": "exact_cancellation", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 3221176319}},
+    {"name": "positive_residual", "registers": {"eax": 1, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 3221176319}},
+    {"name": "negative_residual", "registers": {"eax": 0, "edx": 2147483648, "ebx": 1, "ecx": 2147483648, "esi": 3221176319}},
+    {"name": "left_negative_zero", "registers": {"eax": 0, "edx": 0, "ebx": 0, "ecx": 2147483648, "esi": 1092845568}},
+    {"name": "both_negative_zero", "registers": {"eax": 0, "edx": 0, "ebx": 0, "ecx": 0, "esi": 2147516416}},
+    {"name": "right_negative_zero_keeps_pair", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 0, "esi": 2147532799}},
+    {"name": "denormals", "registers": {"eax": 4660, "edx": 0, "ebx": 17767, "ecx": 0, "esi": 0}},
+    {"name": "saturation", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 2147385342}},
+    {"name": "normalization_reaches_exponent_zero", "registers": {"eax": 0, "edx": 2147483648, "ebx": 4294967295, "ecx": 2147483647, "esi": 2147614722}},
+    {"name": "gap_1_add", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 1073692670}},
+    {"name": "gap_1_subtract", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 3221176318}},
+    {"name": "gap_31_add", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 1073692640}},
+    {"name": "gap_31_subtract", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 3221176288}},
+    {"name": "gap_32_add", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 1073692639}},
+    {"name": "gap_32_subtract", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 3221176287}},
+    {"name": "gap_33_add", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 1073692638}},
+    {"name": "gap_33_subtract", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 3221176286}},
+    {"name": "gap_63_add", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 1073692608}},
+    {"name": "gap_63_subtract", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 3221176256}},
+    {"name": "gap_64_add", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 1073692607}},
+    {"name": "gap_64_subtract", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 3221176255}},
+    {"name": "gap_65_add", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 1073692606}},
+    {"name": "gap_65_subtract", "registers": {"eax": 2882400255, "edx": 3245672329, "ebx": 2271560481, "ecx": 4275878649, "esi": 3221176254}}
+  ]
+}

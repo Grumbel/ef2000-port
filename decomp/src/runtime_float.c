@@ -183,12 +183,128 @@ static uint64_t return_soft_accumulator(const soft_extended_accumulator *acc);
     parm [eax] value [eax] modify exact [eax]
 #pragma aux add_soft_coefficient = \
     "mov eax,[edi]" "mov edx,[edi+4]" \
-    "call soft_extended_sum_registers" \
+    "call add_soft_extended_ef9aa" \
     "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],esi" \
     parm [edi] [ebx] [ecx] [esi] modify exact [eax ebx ecx edx esi]
 #pragma aux return_soft_accumulator = \
     "mov eax,[edi]" "mov edx,[edi+4]" "mov esi,[edi+8]" \
     parm [edi] value [edx eax] modify exact [eax edx esi]
+
+/* Keep the guard and following bits from aligning the smaller operand.
+ * The 32-bit boundary records only whether the low dword was nonzero. */
+static uint32_t soft_alignment_tail(uint64_t mantissa, unsigned gap)
+{
+    uint32_t low = (uint32_t)mantissa;
+    uint32_t high = (uint32_t)(mantissa >> 32);
+
+    if (gap < 32u)
+        return gap == 0u ? 0u : low << (32u - gap);
+    if (gap == 32u)
+        return low != 0u;
+    return (high << (64u - gap)) | (low != 0u);
+}
+
+/* 0xef9aa. Align the smaller significand, combine signed magnitudes,
+ * and normalize using the emulator's guard and sticky bits. */
+uint64_t add_soft_extended_ef9aa(uint32_t left_low, uint32_t left_high,
+                                uint32_t right_low, uint32_t right_high,
+                                uint32_t exponents)
+{
+    const uint64_t integer_bit = (uint64_t)1 << 63;
+    soft_extended_accumulator result;
+    uint64_t smaller = ((uint64_t)left_high << 32) | left_low;
+    uint64_t larger = ((uint64_t)right_high << 32) | right_low;
+    uint16_t left = (uint16_t)exponents;
+    uint16_t right = (uint16_t)(exponents >> 16);
+    uint16_t left_exponent = left & 0x7fffu;
+    uint16_t right_exponent = right & 0x7fffu;
+    uint16_t exponent = right_exponent;
+    uint16_t sign = right & 0x8000u;
+    uint64_t mantissa;
+
+    if (smaller == 0u && left_exponent == 0u) {
+        mantissa = larger;
+        result.exponent = (larger == 0u && right_exponent == 0u)
+            ? (uint32_t)right << 1 : right;
+    } else if (larger == 0u && right_exponent == 0u) {
+        mantissa = smaller;
+        result.exponent = exponents;
+    } else {
+        unsigned gap;
+        uint32_t tail;
+        int carry;
+
+        if (left_exponent > right_exponent) {
+            uint64_t swap = larger;
+
+            larger = smaller;
+            smaller = swap;
+            exponent = left_exponent;
+            sign = left & 0x8000u;
+        }
+        gap = left_exponent > right_exponent
+            ? left_exponent - right_exponent : right_exponent - left_exponent;
+        if (gap > 64u) {
+            mantissa = larger;
+        } else {
+            tail = soft_alignment_tail(smaller, gap);
+            smaller = gap == 64u ? 0u : smaller >> gap;
+            if (((left ^ right) & 0x8000u) != 0u) {
+                mantissa = smaller - larger;
+                carry = 0;
+                sign ^= 0x8000u;
+                if (smaller < larger || larger == 0u) {
+                    if (gap == 64u && (tail & 0x7fffffffu) != 0u)
+                        ++mantissa;
+                    mantissa = 0u - mantissa;
+                    sign ^= 0x8000u;
+                }
+            } else {
+                mantissa = smaller + larger;
+                carry = mantissa < larger;
+            }
+
+            if (mantissa == 0u && !carry) {
+                exponent = 0u;
+                sign = 0u;
+            } else if (exponent != 0u) {
+                if (!carry) {
+                    unsigned incoming = tail >> 31;
+
+                    do {
+                        if (--exponent == 0u)
+                            break;
+                        carry = (mantissa & integer_bit) != 0u;
+                        mantissa = (mantissa << 1) | incoming;
+                        incoming = 0u;
+                    } while (!carry);
+                }
+                if (carry) {
+                    int round = (mantissa & 1u) != 0u;
+
+                    ++exponent;
+                    mantissa = (mantissa >> 1) | integer_bit;
+                    if (exponent == 0x7fffu) {
+                        mantissa = integer_bit;
+                    } else if (round) {
+                        int increment = (tail & 0x7fffffffu) != 0u
+                            ? (tail >> 31) != 0u : (mantissa & 1u) != 0u;
+
+                        if (increment && ++mantissa == 0u) {
+                            mantissa = integer_bit;
+                            ++exponent;
+                        }
+                    }
+                }
+            }
+        }
+        result.exponent = ((uint32_t)(exponent & 0x8000u) << 1) |
+                          (exponent & 0x7fffu) | sign;
+    }
+    result.low = (uint32_t)mantissa;
+    result.high = (uint32_t)(mantissa >> 32);
+    return return_soft_accumulator(&result);
+}
 
 /* 0xefdae. Multiply the integer significands, normalize and round to
  * nearest even before denormalizing. ESI carries both input sign/exponents

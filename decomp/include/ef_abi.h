@@ -5427,11 +5427,15 @@ uint64_t evaluate_soft_extended_polynomial_f0fac(uint32_t low, uint32_t high,
 uint64_t evaluate_odd_extended_polynomial_f0ffe(ef_addr32 operand,
                                                ef_addr32 coefficients,
                                                uint32_t degree); /* 0xf0ffe */
-void soft_extended_sum_registers(void); /* 0xef9aa */
+uint64_t add_soft_extended_ef9aa(uint32_t left_low, uint32_t left_high,
+                                uint32_t right_low, uint32_t right_high,
+                                uint32_t exponents); /* 0xef9aa */
 uint64_t multiply_soft_extended_efdae(uint32_t left_low, uint32_t left_high,
                                      uint32_t right_low, uint32_t right_high,
                                      uint32_t exponents); /* 0xefdae */
 #ifdef __WATCOMC__
+#pragma aux add_soft_extended_ef9aa parm [eax] [edx] [ebx] [ecx] [esi] \
+    value [edx eax] modify exact [eax ebx ecx edx esi]
 #pragma aux multiply_soft_extended_efdae parm [eax] [edx] [ebx] [ecx] [esi] \
     value [edx eax] modify exact [eax ebx ecx edx esi]
 #pragma aux evaluate_soft_extended_polynomial_f0fac parm [eax] [edx] [ebx] [ecx] [esi] \
