@@ -65,3 +65,67 @@ uint64_t dos_call_2502_348(uint32_t vector)
                g_x32_dos_segments[0];
     return ((uint64_t)selector << 32) | g_x32_dos_registers[1];
 }
+
+#ifdef __WATCOMC__
+extern uint8_t g_dos_extender_mode;
+extern ef_addr32 g_int23_cleanup;
+extern ef_addr32 g_saved_int1b_offset;
+extern uint16_t g_saved_int1b_selector;
+extern ef_addr32 g_saved_protected_int1b_offset;
+extern uint16_t g_saved_protected_int1b_selector;
+
+static void restore_x32_real_vector(uint32_t vector, uint32_t packed_handler);
+static void restore_x32_protected_vector(uint32_t vector, ef_addr32 offset,
+                                        uint32_t selector);
+static void restore_dpmi_vector(uint32_t service, uint32_t vector,
+                                uint32_t selector, ef_addr32 offset);
+static void restore_dos_vector(uint32_t vector, ef_addr32 offset, uint32_t selector);
+#pragma aux restore_dos_vector = \
+    "push ds" "mov ds,cx" "mov ah,25h" "call dos_int21_register_gate" "pop ds" \
+    parm [eax] [edx] [ecx] modify exact [eax ebx ecx edx]
+#pragma aux restore_x32_real_vector = \
+    "mov ax,2505h" "call dos_int21_register_gate" \
+    parm [ecx] [ebx] modify exact [eax ebx ecx edx]
+#pragma aux restore_x32_protected_vector = \
+    "push ds" "mov ds,ax" "mov ax,2504h" "call dos_int21_register_gate" "pop ds" \
+    parm [ecx] [edx] [eax] modify exact [eax ebx ecx edx]
+#pragma aux restore_dpmi_vector = \
+    "call dpmi_int31_register_gate" \
+    parm [eax] [ebx] [ecx] [edx] modify exact [eax ebx ecx edx]
+
+enum int1b_cleanup_entry {
+    RESTORE_INT23_ONLY = 0x11ce30,
+    RESTORE_INT23_THEN_INT1B = 0x11cfdf,
+    RESTORE_INT1B_ONLY = 0x11cfe4,
+    RESTORE_NO_VECTORS = 0xeb259
+};
+
+/* 0x11cfe4. Restore the saved Ctrl-Break vectors and unlink their cleanup. */
+void restore_int1b_11cfe4(void)
+{
+    uint8_t mode;
+
+    if (g_saved_int1b_offset == 0u && g_saved_int1b_selector == 0u)
+        return;
+
+    if (g_int23_cleanup == RESTORE_INT23_THEN_INT1B)
+        g_int23_cleanup = RESTORE_INT23_ONLY;
+    else if (g_int23_cleanup == RESTORE_INT1B_ONLY)
+        g_int23_cleanup = RESTORE_NO_VECTORS;
+
+    mode = g_dos_extender_mode;
+    if (mode >= 2u && mode <= 8u) {
+        restore_x32_real_vector(0x1bu, (g_saved_int1b_offset << 16) | g_saved_int1b_selector);
+        restore_x32_protected_vector(0x1bu, g_saved_protected_int1b_offset,
+                                      g_saved_protected_int1b_selector);
+    } else if (dpmi_present_11cda5() == 1u) {
+        restore_dpmi_vector(0x0201u, 0x1bu, g_saved_int1b_selector, g_saved_int1b_offset);
+        restore_dpmi_vector(0x0205u, 0x1bu,
+                            g_saved_protected_int1b_selector, g_saved_protected_int1b_offset);
+    } else {
+        restore_dos_vector(0x1bu, g_saved_int1b_offset, g_saved_int1b_selector);
+    }
+    g_saved_int1b_selector = 0u;
+    g_saved_int1b_offset = 0u;
+}
+#endif

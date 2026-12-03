@@ -4070,3 +4070,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000eed92	add_soft_x87_stack_eed92	EBP:ef_addr32,EDI:uint32_t,ESI:uint32_t			0	Add two software x87 slots and dispatch the precision continuation. Continuation inherits the original interpreter stack.
 0x000ee3ce	pop_soft_x87_compare_ee3ce	EAX:uint32_t,EBP:ef_addr32,EDI:uint32_t			0	Compare wrappers ee5e3 and eedce tail-dispatch here. EAX, BX, DX, EDI and flags flow to the decoder.
 0x000e0bcc	restart_modem_if_carrier_e0bcc			ebx,ecx,edx,esi,edi,ebp	0	Caller e0a7b continues opening devices, and e11d9 reloads the device argument.
+0x0011cfe4	restore_int1b_11cfe4			ebx,ecx,edx,esi,edi,ebp	0	Cleanup callers 10dcce and 10ddc4 continue without consuming EAX.
