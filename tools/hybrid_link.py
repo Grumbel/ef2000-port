@@ -488,6 +488,29 @@ def link(objects, functions, globals_, mechanical_selected, image,
         del eligible_entries[address]
         excluded.append((address, reason))
 
+    # Some original tables are read into adjoining code. Give the
+    # recovered data reader a copy so entry redirects do not alter its bytes.
+    external_names = {spelling for record in modules
+                      for symbol in record['module'].externs if symbol
+                      for spelling in symbol_spellings(symbol)}
+    image_alias_addresses = {}
+    image_alias_copies = []
+    for row in globals_:
+        if row.get('type') != 'image_bytes':
+            continue
+        names = symbol_spellings(row['name'])
+        if not names & external_names:
+            continue
+        start = int(row['addr'], 16)
+        size = int(row['size'], 0)
+        if not (0 <= start < start + size <= len(image)):
+            raise OMFError(f"image byte alias {row['name']} is outside the payload")
+        copy_address = trampoline_cursor
+        for name in names:
+            image_alias_addresses[name] = copy_address
+        image_alias_copies.append((copy_address, image[start:start + size]))
+        trampoline_cursor += size
+
     arena_end = trampoline_cursor
     if arena_end >= STACK_TOP:
         raise OMFError('linked arena overlaps the guest stack region')
@@ -502,6 +525,10 @@ def link(objects, functions, globals_, mechanical_selected, image,
     for address, code, _guest_address in trampoline_records:
         offset = address - arena_base
         arena[offset:offset + len(code)] = code
+
+    for address, data in image_alias_copies:
+        offset = address - arena_base
+        arena[offset:offset + len(data)] = data
 
     def original_symbol(symbol):
         guest_entry = parse_guest_entry(symbol)
@@ -524,6 +551,9 @@ def link(objects, functions, globals_, mechanical_selected, image,
         return None
 
     def resolve_external(symbol, current_record):
+        for spelling in symbol_spellings(symbol):
+            if spelling in image_alias_addresses:
+                return image_alias_addresses[spelling]
         address = original_symbol(symbol)
         if address is not None:
             if address in eligible_entries:

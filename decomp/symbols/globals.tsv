@@ -1046,3 +1046,4 @@ addr	size	type	name	evidence	notes
 0x000f09e2	90	uint8_t	g_soft_sine_coefficients	f0bf9 selects the odd polynomial	Nine packed 80-bit coefficients in CS
 0x000f0a3c	90	uint8_t	g_soft_cosine_coefficients	f0bc6 selects the even polynomial	Nine packed 80-bit coefficients in CS
 0x000f0a96	18	uint16_t	g_soft_trig_coefficient_skip	f0b85 indexes by the clamped reduced exponent	Number of leading coefficients to skip in both tables
+0x000f0cc4	320	image_bytes	g_soft_exp2_fraction_factors	f0e61 selects packed factors by the 32 reduction bits	Four coefficients followed by code read for arguments outside the four-bit table

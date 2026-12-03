@@ -854,3 +854,101 @@ uint32_t evaluate_soft_extended_trig_f0aa8(ef_addr32 operand, uint32_t operation
     write_soft_record(operand, &result);
     return result.low;
 }
+
+extern uint8_t g_soft_exp2_fraction_factors;
+
+/* 0xf0cec. Split the argument into sixteenths and a remainder. The
+ * rational approximation evaluates 2^remainder; the factor table restores
+ * the removed bits before the final subtraction. */
+void soft_extended_exp2_minus_one(ef_addr32 operand)
+{
+    static const soft_extended_accumulator minus_one = {0, 0x80000000u, 0xbfffu};
+    static const soft_extended_accumulator even_constant = {0x1bf21f8cu, 0xa6829a79u, 0x4003u};
+    static const soft_extended_accumulator odd_linear = {0x09d7bfdbu, 0xec96f0d6u, 0x3ffau};
+    static const soft_extended_accumulator odd_constant = {0xe536e187u, 0xe6d5051au, 0x4001u};
+    ef_addr32 context = soft_float_context();
+    ef_addr32 factor_address = (ef_addr32)&g_soft_exp2_fraction_factors;
+    soft_extended_accumulator remainder, odd, even, denominator;
+    uint32_t fraction_bits = 0u;
+    unsigned negate_exponent = 0u;
+    uint16_t sign;
+
+    read_soft_record(&remainder, operand);
+    sign = (uint16_t)remainder.exponent & 0x8000u;
+    remainder.exponent &= 0x7fffu;
+    EF_U8(operand + 9u) &= 0x7fu;
+    if ((remainder.low | remainder.high | remainder.exponent) != 0u) {
+        uint64_t mantissa;
+        uint16_t exponent;
+
+        if (sign != 0u) {
+            add_soft_records(&remainder, &minus_one);
+            remainder.exponent ^= 0x8000u;
+            write_soft_record(operand, &remainder);
+            negate_exponent = 1u;
+        }
+        mantissa = ((uint64_t)remainder.high << 32) | remainder.low;
+        exponent = (uint16_t)(remainder.exponent + 4u);
+        if (exponent >= 0x3fffu) {
+            unsigned shift = exponent - 0x3ffeu;
+
+            /* The reduction shifts a 96-bit register pair and discards
+             * any bits above its 32-bit factor mask. */
+            if (shift >= 64u) {
+                if (shift < 96u)
+                    fraction_bits = (uint32_t)(mantissa << (shift - 64u));
+                mantissa = 0u;
+            } else {
+                fraction_bits = (uint32_t)(mantissa >> (64u - shift));
+                mantissa <<= shift;
+            }
+            exponent = 0x3ffeu;
+        }
+        if (mantissa == 0u) {
+            exponent = 0u;
+        } else {
+            while ((mantissa >> 63) == 0u) {
+                mantissa <<= 1;
+                --exponent;
+            }
+            exponent -= 4u;
+        }
+        remainder.low = (uint32_t)mantissa;
+        remainder.high = (uint32_t)(mantissa >> 32);
+        remainder.exponent = exponent;
+        write_soft_record(operand, &remainder);
+    }
+
+    odd = remainder;
+    multiply_soft_records(&odd, &remainder);
+    even = odd;
+    add_soft_records(&even, &even_constant);
+    multiply_soft_records(&odd, &odd_linear);
+    add_soft_records(&odd, &odd_constant);
+    multiply_soft_records(&odd, &remainder);
+    denominator = odd;
+    denominator.exponent ^= 0x8000u;
+    add_soft_records(&denominator, &even);
+    add_soft_records(&odd, &even);
+    divide_soft_records(&odd, &denominator, context);
+    write_soft_record(operand, &odd);
+
+    while (fraction_bits != 0u) {
+        if ((fraction_bits & 1u) != 0u) {
+            soft_extended_accumulator factor;
+
+            factor.low = read_soft_coefficient_dword(factor_address);
+            factor.high = read_soft_coefficient_dword(factor_address + 4u);
+            factor.exponent = read_soft_coefficient_word(factor_address + 8u);
+            multiply_soft_records(&factor, &odd);
+            odd = factor;
+            write_soft_record(operand, &odd);
+        }
+        fraction_bits >>= 1;
+        factor_address += 10u;
+    }
+    odd.exponent = (uint16_t)(odd.exponent - negate_exponent);
+    EF_U16(operand + 8u) = (uint16_t)odd.exponent;
+    add_soft_records(&odd, &minus_one);
+    write_soft_record(operand, &odd);
+}

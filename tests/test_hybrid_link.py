@@ -145,6 +145,36 @@ class EnglishLinkTests(unittest.TestCase):
                                      signatures=signatures, allow_english=True)
 
 
+class ImageByteAliasTests(unittest.TestCase):
+    def test_code_data_alias_reads_the_payload_before_entry_redirect(self):
+        image = bytes(range(128))
+        code = bytes.fromhex('a100000000c3')
+        module = Module(segments=[None, Segment('text', 'CODE', len(code), 1, True)],
+                        publics=[Public('read_entry_', 1, 0)],
+                        externs=['', 'original_entry_'],
+                        fixups=[Fixup(1, 1, 9, 'segment', 5, None, 2, 1, 0)])
+        module.segments[1].data[:] = code
+        functions = [dict(addr='0x20', size='10', name='read_entry',
+                          state='compiles', sig_status='confirmed')]
+        globals_ = [dict(addr='0x20', size='10', name='original_entry',
+                         type='image_bytes')]
+        signatures = [dict(addr='0x20', inputs='', outputs='EAX:uint32_t',
+                           preserved='', stack_bytes='0')]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'entry.obj'
+            path.touch()
+            with (patch.object(hybrid_link, 'read_module', return_value=module),
+                  patch.object(hybrid_link, 'IMAGE_SHA256', hashlib.sha256(image).hexdigest())):
+                blob, _ = hybrid_link.link([(path, 'hand')], functions, globals_,
+                                           {}, image, {}, signatures=signatures)
+
+        writes = dict(efpatch.decode(blob, image, hybrid_link.GUEST_SIZE))
+        self.assertEqual(writes[0x20][0], 0xe9)
+        arena = writes[hybrid_link.DEFAULT_ARENA]
+        offset = struct.unpack_from('<I', arena, 1)[0] - hybrid_link.DEFAULT_ARENA
+        self.assertEqual(arena[offset:offset + 10], image[0x20:0x2a])
+
+
 class SignatureExclusionTests(unittest.TestCase):
     def test_variadic_entry_keeps_the_complete_caller_argument_frame(self):
         try:

@@ -4040,3 +4040,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000f0482	soft_extended_atan_in_place	EAX:ef_addr32,EBP:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Caller f043c passes its result record and continues using EBX and CH; EBP is the emulator exception context.
 0x000f03cc	soft_extended_atan2	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,EBP:ef_addr32		ebx,ecx,esi,edi,ebp	0	Caller ef811 supplies y, x and the output slot, then resumes through the interpreter table in EBP.
 0x000f0aa8	evaluate_soft_extended_trig_f0aa8	EAX:ef_addr32,ESI:uint32_t	EAX:uint32_t	ebx,ecx,edx,edi,ebp	0	Wrappers f0c9f, f0ca9 and f0cb6 select sine, cosine and tangent and restore ESI. EAX returns the low mantissa word also stored in the operand.
+0x000f0cec	soft_extended_exp2_minus_one	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Caller ef16c supplies the x87 record and resumes the threaded interpreter through EBP. Updates the record in place.
