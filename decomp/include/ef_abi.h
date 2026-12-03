@@ -6175,6 +6175,8 @@ void render_index_stream_c4d43(ef_addr32 stream);
 uint32_t load_scenery_stream_7ab00(ef_addr32 filename);
 void draw_scaled_outline_c9a98(uint32_t color, uint32_t first_y, uint32_t first_x,
                               uint32_t second_y, uint32_t second_x);
+void draw_centered_outline_c9cac(uint32_t color, uint32_t center_y, uint32_t center_x,
+                                uint32_t height, uint32_t width);
 void draw_indexed_arc_c9734(uint32_t index, uint32_t y, uint32_t x, uint32_t start,
                            uint32_t end, uint32_t y_radius, uint32_t x_radius);
 
@@ -8363,6 +8365,7 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
 #pragma aux render_index_stream_c4d43 parm routine [] frame modify [eax ebx ecx edx]
 #pragma aux load_scenery_stream_7ab00 parm [eax] value [eax] modify exact [eax]
 #pragma aux draw_scaled_outline_c9a98 parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
+#pragma aux draw_centered_outline_c9cac parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux draw_indexed_arc_c9734 parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_c48dc parm [esi] [ecx] modify [eax ecx esi edi]
 #pragma aux guest_fn_d2500 parm [esi] [ecx] modify [ecx esi]

@@ -91,4 +91,73 @@ void draw_scaled_outline_c9a98(uint32_t color, uint32_t first_y, uint32_t first_
     near_y = project_outline((int16_t)first_y, y_offset, view);
     draw_tactical_line(near_x, near_y, near_x, far_y, marker);
 }
+typedef struct centered_projection {
+    int32_t coordinate;
+    int32_t offset;
+    int32_t half_extent;
+    int32_t result;
+} centered_projection;
+
+static void project_centered_coordinate(centered_projection *projection, const double *scale);
+#pragma aux project_centered_coordinate = \
+    "fild dword ptr ss:[eax]" "fmul qword ptr [edx]" \
+    "fiadd dword ptr ss:[eax+4]" "fiadd dword ptr ss:[eax+8]" \
+    "call truncate_9d72c" "fistp dword ptr ss:[eax+12]" \
+    parm [eax] [edx] modify exact []
+
+static int32_t project_centered(int16_t coordinate, int16_t offset, int32_t half_extent,
+                                const outline_view *view)
+{
+    centered_projection projection;
+    projection.coordinate = coordinate;
+    projection.offset = offset;
+    projection.half_extent = half_extent;
+    project_centered_coordinate(&projection, &view->scale);
+    return projection.result;
+}
+
+/* 0xc9cac. Project the center, then apply the screen-space half extents. */
+void draw_centered_outline_c9cac(uint32_t color, uint32_t center_y, uint32_t center_x,
+                                uint32_t height, uint32_t width)
+{
+    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    uint32_t marker = (uint8_t)color;
+    int32_t half_height = (int16_t)height / 2;
+    int32_t half_width = (int16_t)width / 2;
+    int16_t y_offset;
+    int16_t x_offset;
+    int32_t top;
+    int32_t bottom;
+    int32_t left;
+    int32_t right;
+
+    if (!view)
+        return;
+
+    y_offset = (int16_t)(view->y_origin + view->y_translation - view->y_clip_origin);
+    x_offset = (int16_t)(view->x_origin + view->x_translation - view->x_clip_origin);
+
+    top = project_centered((int16_t)center_y, y_offset, -half_height, view);
+    left = project_centered((int16_t)center_x, x_offset, -half_width, view);
+    right = project_centered((int16_t)center_x, x_offset, half_width, view);
+    draw_tactical_line(right, top, left, top, marker);
+
+    view = ef_guest_memory_ptr(g_renderer_view_context);
+    top = project_centered((int16_t)center_y, y_offset, -half_height, view);
+    right = project_centered((int16_t)center_x, x_offset, half_width, view);
+    bottom = project_centered((int16_t)center_y, y_offset, half_height, view);
+    draw_tactical_line(right, bottom, right, top, marker);
+
+    view = ef_guest_memory_ptr(g_renderer_view_context);
+    bottom = project_centered((int16_t)center_y, y_offset, half_height, view);
+    right = project_centered((int16_t)center_x, x_offset, half_width, view);
+    left = project_centered((int16_t)center_x, x_offset, -half_width, view);
+    draw_tactical_line(left, bottom, right, bottom, marker);
+
+    view = ef_guest_memory_ptr(g_renderer_view_context);
+    bottom = project_centered((int16_t)center_y, y_offset, half_height, view);
+    left = project_centered((int16_t)center_x, x_offset, -half_width, view);
+    top = project_centered((int16_t)center_y, y_offset, -half_height, view);
+    draw_tactical_line(left, top, left, bottom, marker);
+}
 #endif
