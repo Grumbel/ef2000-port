@@ -1156,3 +1156,7 @@ addr	size	type	name	evidence	notes
 0x0016078c	4	ef_addr32	g_break_vector_cleanup	0x11cffb	cleanup callback for DOS Ctrl-C and Ctrl-Break vectors
 0x0017e5e4	12	dos_saved_vector[2]	g_saved_dos_break_vectors	0x11d05a	saved DOS Ctrl-C and Ctrl-Break vectors
 0x0017e5f0	12	dos_saved_vector[2]	g_saved_protected_break_vectors	0x11d07a	saved protected Ctrl-C and Ctrl-Break vectors
+0x00195e94	16	const uint8_t[16]	g_x87_divide_risk_patterns	0x11f6fe	Pentium FDIV divisor patterns requiring scaling
+0x00195ea4	4	const float	g_x87_divide_scale_down	0x11f744	FDIV pair scale 15/16
+0x00195ea8	4	const float	g_x87_divide_scale_up	0x11f75b	FDIV pair scale 17/16
+0x00195eac	4	const float	g_x87_divide_denormal_scale	0x11f7ce	FDIV denormal divisor normalization by 2^63

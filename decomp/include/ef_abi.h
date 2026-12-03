@@ -7923,6 +7923,10 @@ uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer);
 uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer); /* 0x105070 */
 
 void restore_int23_11ce30(void);
+void divide_x87_stack_11f6d8(void); /* 0x11f6d8 */
+#ifdef __WATCOMC__
+#pragma aux divide_x87_stack_11f6d8 parm [] modify exact [eax]
+#endif
 void restore_int1b_11cfe4(void); /* 0x11cfe4 */
 #ifdef __WATCOMC__
 #pragma aux restore_int1b_11cfe4 parm [] modify exact [eax]
