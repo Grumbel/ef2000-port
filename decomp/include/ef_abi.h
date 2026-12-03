@@ -5450,6 +5450,12 @@ double sin_scaled_f8278(double angle);
 double cos_scaled_f8298(double angle);
 double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 */
 
+void add_soft_x87_single_ee589(void); /* 0xee589 */
+void add_soft_x87_stack_eed92(void); /* 0xeed92 */
+#ifdef __WATCOMC__
+#pragma aux add_soft_x87_single_ee589 parm [] modify exact [eax ebx edx]
+#pragma aux add_soft_x87_stack_eed92 parm [] modify exact [eax ebx edx]
+#endif
 void combine_records_ef950(uint32_t a, uint32_t b, uint32_t out);
 void combine_records_efbaf(uint32_t a, uint32_t b, uint32_t out);
 void log_times_extended_f07cd(ef_addr32 operand, ef_addr32 result); /* 0xf07cd */
