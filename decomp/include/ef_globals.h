@@ -864,4 +864,16 @@ extern int16_t g_tactical_cursor_y; /* 0x001a6cda */
 extern int16_t g_tactical_cursor_x; /* 0x001a6cdc */
 extern ef_addr32 g_tactical_target; /* 0x001a820c */
 extern ef_addr32 g_tactical_tracked; /* 0x001a8224 */
+extern uint32_t g_ail_timer_states[16]; /* 0x0017d664 */
+extern uint32_t g_ail_timer_elapsed[16]; /* 0x0017d6a4 */
+extern uint32_t g_ail_timer_periods[16]; /* 0x0017d6e4 */
+extern uint32_t g_ail_timer_pending[16]; /* 0x0017d724 */
+extern uint32_t g_ail_saved_irq_offset; /* 0x0017d7a4 */
+extern uint16_t g_ail_saved_irq_selector; /* 0x0017d7a8 */
+extern uint32_t g_ail_saved_realmode_irq; /* 0x0017d7aa */
+extern uint32_t g_ail_timer_minimum; /* 0x0017d7b2 */
+extern uint32_t g_ail_irq_depth; /* 0x0017d7b6 */
+extern uint32_t g_ail_timer_lock_depth; /* 0x0017d7ba */
+extern uint16_t g_ail_timer_data_selector; /* 0x0017d7be */
+extern uint32_t g_ail_timer_divisor; /* 0x0017d7c0 */
 #endif

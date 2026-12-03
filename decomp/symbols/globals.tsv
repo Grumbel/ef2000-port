@@ -1063,3 +1063,15 @@ addr	size	type	name	evidence	notes
 0x0017d57f	31	char[]	g_time_zone_daylight_name	10f02b selects the daylight name
 0x0017d50c	36	uint32_t[9]	g_time_zone_daylight_start	10f055 parses the start rule
 0x0017d530	36	uint32_t[9]	g_time_zone_daylight_end	10f065 parses the end rule
+0x0017d664	64	uint32_t[16]	g_ail_timer_states	0x110fd4	clears timer states and enables slot 15
+0x0017d6a4	64	uint32_t[16]	g_ail_timer_elapsed	0x110fd4	clears timer elapsed counts
+0x0017d6e4	64	uint32_t[16]	g_ail_timer_periods	0x110fd4	clears timer periods
+0x0017d724	64	uint32_t[16]	g_ail_timer_pending	0x110fd4	clears pending callback counts
+0x0017d7a4	4	uint32_t	g_ail_saved_irq_offset	0x110fd4	saves protected IRQ 8 offset
+0x0017d7a8	2	uint16_t	g_ail_saved_irq_selector	0x110fd4	saves protected IRQ 8 selector
+0x0017d7aa	4	uint32_t	g_ail_saved_realmode_irq	0x110fd4	saves real-mode IRQ 8 vector
+0x0017d7b2	4	uint32_t	g_ail_timer_minimum	0x110fd4	initializes minimum period
+0x0017d7b6	4	uint32_t	g_ail_irq_depth	0x110fd4	clears IRQ nesting depth
+0x0017d7ba	4	uint32_t	g_ail_timer_lock_depth	0x110fd4	clears timer lock depth
+0x0017d7be	2	uint16_t	g_ail_timer_data_selector	0x110fd4	saves the data selector
+0x0017d7c0	4	uint32_t	g_ail_timer_divisor	0x110fd4	initializes the PIT divisor
