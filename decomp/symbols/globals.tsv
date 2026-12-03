@@ -1178,3 +1178,18 @@ addr	size	type	name	evidence	notes
 0x00187c4c	4	const char[]	g_scenery_trigger_extension	7ac3a builds the trigger path	trigger resource extension
 0x00187c10	26	const char[]	g_scenery_low_load_error	7abee calls the error hook	low plane failure format
 0x00187c30	26	const char[]	g_scenery_high_load_error	7ac16 calls the error hook	high plane failure message
+0x00486da8	4	ef_addr32	g_polygon_setup_edge	1017ba and 1017f4 call it	edge interpolation setup
+0x00486da0	4	ef_addr32	g_polygon_advance_edges	101688 calls it	scanline edge advance
+0x00486da4	4	ef_addr32	g_polygon_draw_span	101887 calls it	scanline draw callback
+0x00486d70	48	uint8_t[]	g_polygon_left_step	1017ab passes it	left edge interpolation increments
+0x00486d40	48	uint8_t[]	g_polygon_right_step	1017e4 passes it	right edge interpolation increments
+0x00485fe8	4	uint32_t	g_polygon_left_x	1017b0 passes it	left fixed-point edge X
+0x00485fd0	4	uint32_t	g_polygon_right_x	1017e9 passes it	right fixed-point edge X
+0x00485fec	4	int32_t	g_polygon_left_y	10182b compares it	left fixed-point edge Y
+0x00485fd4	4	int32_t	g_polygon_right_y	101838 compares it	right fixed-point edge Y
+0x0010157c	1	const uint8_t[]	g_affine_edge_setup	101713 installs its guest address	affine setup routine
+0x00101040	1	const uint8_t[]	g_affine_edge_advance	101718 installs its guest address	affine advance routine
+0x00101370	1	const uint8_t[]	g_depth_edge_setup	101738 installs its guest address	depth setup routine
+0x001011f8	1	const uint8_t[]	g_depth_edge_advance	101745 installs its guest address	depth advance routine
+0x001014a4	1	const uint8_t[]	g_flat_depth_edge_setup	101765 installs its guest address	flat-depth setup routine
+0x001010f4	1	const uint8_t[]	g_flat_depth_edge_advance	101760 installs its guest address	flat-depth advance routine

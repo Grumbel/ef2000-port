@@ -4079,3 +4079,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0007ab00	load_scenery_stream_7ab00	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original scenery stream setup; both callers at 3d279 and 3d2a6 save the returned slot from AX.
 0x000c9a98	draw_scaled_outline_c9a98	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t		esi,edi,ebp	4	Original scaled outline, low-byte color and signed coordinate words, callee pops one dword.
 0x000c9cac	draw_centered_outline_c9cac	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t		esi,edi,ebp	4	Original centered viewport outline, low-byte color and signed coordinate and extent words.
+0x001016e0	draw_polygon_spans_1016e0	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Polygon scanline callback installed by 0xd2500 and related stream builders.

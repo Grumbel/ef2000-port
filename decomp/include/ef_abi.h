@@ -5328,6 +5328,7 @@ uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, ui
 void guest_callptr0_x(ef_addr32 fn); /* indirect call, no arguments */
 uint32_t guest_callptr0_ret_x(ef_addr32 fn); /* indirect call, no arguments, result in EAX */
 #if defined(__WATCOMC__)
+#pragma aux draw_polygon_spans_1016e0 parm [eax] modify exact [eax]
 #pragma aux guest_callptr0_x parm [eax] modify [eax ebx ecx edx esi edi]
 #pragma aux guest_callptr0_ret_x parm [eax] modify [eax ebx ecx edx esi edi]
 #endif
@@ -5539,6 +5540,7 @@ void format_state_bytes_82b6c(uint32_t buf);
 void init_sound_entries_80374(uint32_t eax);
 
 void enable_state_widget_362c4(void);
+void draw_polygon_spans_1016e0(ef_addr32 job);
 void pulse_delay_101688(int32_t n);
 void append_entry_7ff0c(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t s2);
 void write_node_position_ab060(uint32_t handle);
