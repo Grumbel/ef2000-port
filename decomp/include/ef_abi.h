@@ -5447,7 +5447,7 @@ uint64_t multiply_soft_extended_efdae(uint32_t left_low, uint32_t left_high,
     value [edx eax] modify exact [eax ebx edx esi]
 #pragma aux evaluate_odd_extended_polynomial_f0ffe parm [eax] [edx] [ebx] \
     value [edx eax] modify exact [eax ebx edx]
-#pragma aux soft_extended_ln_in_place parm [eax] modify exact [eax]
+#pragma aux soft_extended_ln_in_place parm [eax] frame modify exact [eax]
 #pragma aux soft_extended_product_record parm [eax] [edx] [ebx] modify exact [eax edx]
 #endif
 void combine_records_efd84(uint32_t a, uint32_t b, uint32_t out);

@@ -1040,3 +1040,5 @@ addr	size	type	name	evidence	notes
 0x00146e50	2	uint16_t	g_renderer_handler_count	c425a loads the word count
 0x00147e56	2	uint16_t	g_renderer_handler_stack	c425a and c4281 use this as the word stack base
 0x000c3f88	4	ef_addr32	g_renderer_handler_table	c427a indexes the table by the slot kind byte
+0x000f076e	30	uint8_t	g_soft_log_numerator_coefficients	f08fa evaluates degree 2	Three packed 80-bit coefficients in CS
+0x000f078c	40	uint8_t	g_soft_log_denominator_coefficients	f08e3 evaluates degree 3	Four packed 80-bit coefficients in CS

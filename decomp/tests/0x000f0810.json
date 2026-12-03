@@ -1,0 +1,24 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f0810",
+  "function_size": 465,
+  "notes": "Run with --flat-segments. Checks the complete in-place record and the preserved registers, including the reduction boundary and split exponent correction.",
+  "cases": [
+    {"name": "unity", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000080ff3f"}]},
+    {"name": "below_unity", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000e0fe3f"}]},
+    {"name": "above_unity", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000090ff3f"}]},
+    {"name": "half", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000080fe3f"}]},
+    {"name": "twice", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000800040"}]},
+    {"name": "small", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000080df3c"}]},
+    {"name": "large", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000801f43"}]},
+    {"name": "negative_encoding", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "000000000000008000c0"}]},
+    {"name": "reduction_boundary_0", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "8364def933f304b5fe3f"}]},
+    {"name": "reduction_boundary_1", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "8464def933f304b5fe3f"}]},
+    {"name": "reduction_boundary_2", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "8564def933f304b5fe3f"}]},
+    {"name": "zero_encoding", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000000000"}]},
+    {"name": "minimum_normal", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000800100"}]},
+    {"name": "maximum_normal", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "fffffffffffffffffe7f"}]},
+    {"name": "denormal_encoding", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000", "edx": "0x1e0016"}, "memory": [{"address": "0x1e0002", "hex": "ffffffffffffff7f0000"}]}
+  ]
+}

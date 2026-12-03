@@ -532,3 +532,107 @@ uint64_t evaluate_odd_extended_polynomial_f0ffe(ef_addr32 operand,
     return store_extended_product(operand, temporary.low, temporary.high,
                                   low, high, exponent);
 }
+
+extern uint8_t g_soft_log_numerator_coefficients;
+extern uint8_t g_soft_log_denominator_coefficients;
+
+static void divide_soft_records(soft_extended_accumulator *left,
+                                const soft_extended_accumulator *right,
+                                ef_addr32 context);
+#pragma aux divide_soft_records = \
+    "push ebp" "mov ebp,esi" \
+    "movzx esi,word ptr [edx+8]" "shl esi,16" "mov si,[edi+8]" \
+    "mov ebx,[edx]" "mov ecx,[edx+4]" "mov eax,[edi]" "mov edx,[edi+4]" \
+    "call divide_soft_extended_efbd9" "pop ebp" \
+    "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],esi" \
+    parm [edi] [edx] [esi] modify exact [eax ebx ecx edx esi]
+
+static void multiply_soft_records(soft_extended_accumulator *left,
+                                  const soft_extended_accumulator *right)
+{
+    uint32_t exponents = (right->exponent << 16) | (uint16_t)left->exponent;
+
+    store_extended_product((ef_addr32)left, left->low, left->high,
+                           right->low, right->high, exponents);
+}
+
+static void add_soft_records(soft_extended_accumulator *left,
+                             const soft_extended_accumulator *right)
+{
+    uint32_t exponents = (right->exponent << 16) | (uint16_t)left->exponent;
+
+    add_soft_coefficient(left, right->low, right->high, exponents);
+}
+
+static void write_soft_log_record(ef_addr32 operand,
+                                  const soft_extended_accumulator *value)
+{
+    EF_U32(operand) = value->low;
+    EF_U32(operand + 4u) = value->high;
+    EF_U16(operand + 8u) = (uint16_t)value->exponent;
+}
+
+/* 0xf0810. Reduce the significand around sqrt(1/2), evaluate the
+ * rational approximation in the squared ratio, then restore the exponent's
+ * contribution with the two original split log(2) constants. */
+void soft_extended_ln_in_place(ef_addr32 operand)
+{
+    static const soft_extended_accumulator half = {0, 0x80000000u, 0x3ffeu};
+    static const soft_extended_accumulator minus_half = {0, 0x80000000u, 0xbffeu};
+    static const soft_extended_accumulator log2_correction = {0x0865435cu, 0xde8082e3u, 0xbff2u};
+    static const soft_extended_accumulator log2_main = {0, 0xb1800000u, 0x3ffeu};
+    ef_addr32 context = soft_float_context();
+    int32_t exponent_delta = (int32_t)EF_U16(operand + 8u) - 0x3ffe;
+    soft_extended_accumulator reduced, ratio, denominator, square, result;
+
+    EF_U16(operand + 8u) = 0x3ffeu;
+    reduced.low = EF_U32(operand);
+    reduced.high = EF_U32(operand + 4u);
+    reduced.exponent = 0x3ffeu;
+    ratio = reduced;
+    add_soft_records(&ratio, &minus_half);
+
+    if (reduced.high > 0xb504f333u ||
+        (reduced.high == 0xb504f333u && reduced.low > 0xf9de6484u)) {
+        add_soft_records(&ratio, &minus_half);
+    } else {
+        reduced = ratio;
+        write_soft_log_record(operand, &reduced);
+        --exponent_delta;
+    }
+
+    denominator = reduced;
+    denominator.exponent = (uint16_t)(denominator.exponent - 1u);
+    add_soft_records(&denominator, &half);
+    divide_soft_records(&ratio, &denominator, context);
+
+    square = ratio;
+    multiply_soft_records(&square, &ratio);
+    write_soft_log_record(operand, &square);
+    denominator = square;
+    evaluate_extended_polynomial((ef_addr32)&denominator,
+                                 (ef_addr32)&g_soft_log_denominator_coefficients, 3u);
+    result = square;
+    evaluate_extended_polynomial((ef_addr32)&result,
+                                 (ef_addr32)&g_soft_log_numerator_coefficients, 2u);
+    divide_soft_records(&result, &denominator, context);
+    multiply_soft_records(&result, &square);
+    multiply_soft_records(&result, &ratio);
+    add_soft_records(&result, &ratio);
+
+    if (exponent_delta != 0) {
+        soft_extended_accumulator delta, term;
+
+        int_to_extended_eff6e(exponent_delta, operand);
+        delta.low = EF_U32(operand);
+        delta.high = EF_U32(operand + 4u);
+        delta.exponent = EF_U16(operand + 8u);
+        term = delta;
+        multiply_soft_records(&term, &log2_correction);
+        add_soft_records(&term, &result);
+        result = delta;
+        multiply_soft_records(&result, &log2_main);
+        add_soft_records(&result, &term);
+    }
+    write_soft_log_record(operand, &result);
+}
