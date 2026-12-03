@@ -1,0 +1,31 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000efbd9",
+  "function_size": 427,
+  "notes": "Run with --flat-segments. Checks the complete quotient and ESI, including divide exceptions with masked status and an unmasked signal callback.",
+  "cases": [
+    {"name": "unit_ratio", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 1073692671, "ebp": 1974272}},
+    {"name": "fractional_ratio", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 3221225472, "esi": 1073692671, "ebp": 1974272}},
+    {"name": "integer_bit_with_fraction", "registers": {"eax": 0, "edx": 3221225472, "ebx": 0, "ecx": 2147483648, "esi": 1073692671, "ebp": 1974272}},
+    {"name": "negative_quotient", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 1073725439, "ebp": 1974272}},
+    {"name": "zero_numerator_keeps_high_esi", "registers": {"eax": 0, "edx": 0, "ebx": 0, "ecx": 2147483648, "esi": 3240329216, "ebp": 1974272}},
+    {"name": "denormal_numerator", "registers": {"eax": 0, "edx": 1073741824, "ebx": 0, "ecx": 2147483648, "esi": 1073610752, "ebp": 1974272}},
+    {"name": "denormal_denominator", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 1073741824, "esi": 16382, "ebp": 1974272}},
+    {"name": "overflow_retains_denominator_sign", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 3221127166, "ebp": 1974272}},
+    {"name": "exponent_0", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1342115840, "ebp": 1974272}},
+    {"name": "exponent_minus_1", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1342181376, "ebp": 1974272}},
+    {"name": "exponent_minus_31", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1344147456, "ebp": 1974272}},
+    {"name": "exponent_minus_32", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1344212992, "ebp": 1974272}},
+    {"name": "exponent_minus_33", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1344278528, "ebp": 1974272}},
+    {"name": "exponent_minus_63", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1346244608, "ebp": 1974272}},
+    {"name": "exponent_minus_64", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1346310144, "ebp": 1974272}},
+    {"name": "exponent_minus_65", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 2396830457, "esi": 1346375680, "ebp": 1974272}},
+    {"name": "zero_over_zero_callback", "registers": {"eax": 0, "edx": 0, "ebx": 0, "ecx": 0, "esi": 2147516416, "ebp": 1974272}, "memory": [{"address": "0x1e2000", "hex": "000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, {"address": "0x132a69", "hex": "00301e00"}, {"address": "0x1e3000", "hex": "a300401e00c3"}]},
+    {"name": "zero_over_zero_masked", "registers": {"eax": 0, "edx": 0, "ebx": 0, "ecx": 0, "esi": 2147516416, "ebp": 1974272}, "memory": [{"address": "0x1e2000", "hex": "3f0000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, {"address": "0x132a69", "hex": "00301e00"}, {"address": "0x1e3000", "hex": "a300401e00c3"}]},
+    {"name": "finite_over_zero_callback", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 0, "esi": 49151, "ebp": 1974272}, "memory": [{"address": "0x1e2000", "hex": "000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, {"address": "0x132a69", "hex": "00301e00"}, {"address": "0x1e3000", "hex": "a300401e00c3"}]},
+    {"name": "finite_over_zero_masked", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 0, "esi": 49151, "ebp": 1974272}, "memory": [{"address": "0x1e2000", "hex": "3f0000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, {"address": "0x132a69", "hex": "00301e00"}, {"address": "0x1e3000", "hex": "a300401e00c3"}]},
+    {"name": "finite_over_negative_zero_callback", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 0, "esi": 2147500031, "ebp": 1974272}, "memory": [{"address": "0x1e2000", "hex": "000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, {"address": "0x132a69", "hex": "00301e00"}, {"address": "0x1e3000", "hex": "a300401e00c3"}]},
+    {"name": "finite_over_negative_zero_masked", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 0, "esi": 2147500031, "ebp": 1974272}, "memory": [{"address": "0x1e2000", "hex": "3f0000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}, {"address": "0x132a69", "hex": "00301e00"}, {"address": "0x1e3000", "hex": "a300401e00c3"}]}
+  ]
+}

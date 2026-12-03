@@ -33,6 +33,7 @@ uint32_t format_nonfinite_double(uint32_t lo, uint32_t hi, ef_addr32 out)
 }
 
 #define EXTENDED_BIAS_SHIFT 0x3c00u /* 16383 - 1023 */
+#define FPU_ZERO_DIVIDE     0x8304u
 #define FPU_INVALID         0x8101u /* AL: invalid-operation flag, AH: signal code */
 #define FPU_RAISE           0x000ee43cu /* set status, signal unless masked; EBP = context */
 
@@ -363,6 +364,115 @@ uint64_t multiply_soft_extended_efdae(uint32_t left_low, uint32_t left_high,
     }
     result.low = (uint32_t)mantissa;
     result.high = (uint32_t)(mantissa >> 32);
+    return return_soft_accumulator(&result);
+}
+
+/* A denormal significand must be shifted before dividing. The exponent
+ * wraps in its original 16-bit field while the sign stays separate. */
+static uint16_t normalize_soft_division_operand(uint64_t *mantissa, uint16_t exponent)
+{
+    if (exponent == 0u) {
+        do {
+            *mantissa <<= 1;
+            --exponent;
+        } while ((*mantissa >> 63) == 0u);
+    }
+    return exponent;
+}
+
+/* Return the high 64 quotient bits, truncating as the software divider
+ * does. The extra leading bit is present when the ratio is at least one. */
+static uint64_t divide_soft_significands(uint64_t numerator, uint64_t denominator,
+                                         int has_integer_bit)
+{
+    uint64_t remainder = numerator;
+    uint64_t quotient = 0;
+    unsigned bits = 64;
+
+    if (has_integer_bit) {
+        remainder -= denominator;
+        quotient = 1u;
+        --bits;
+    }
+    while (bits-- != 0u) {
+        int carry = (remainder >> 63) != 0u;
+
+        remainder <<= 1;
+        quotient <<= 1;
+        if (carry || remainder >= denominator) {
+            remainder -= denominator;
+            quotient |= 1u;
+        }
+    }
+    return quotient;
+}
+
+static uint32_t pack_soft_division_exponent(uint32_t exponent)
+{
+    uint32_t shifted = exponent << 1;
+
+    return (shifted & 0xffff0000u) | (exponent & 0x7fffu) |
+           ((exponent >> 31) << 15);
+}
+
+/* 0xefbd9. Divide the extended significands and preserve the emulated
+ * x87 exception status and the original exponent arithmetic. */
+uint64_t divide_soft_extended_efbd9(uint32_t left_low, uint32_t left_high,
+                                   uint32_t right_low, uint32_t right_high,
+                                   uint32_t exponents)
+{
+    const uint64_t integer_bit = (uint64_t)1 << 63;
+    soft_extended_accumulator result;
+    uint64_t numerator = ((uint64_t)left_high << 32) | left_low;
+    uint64_t denominator = ((uint64_t)right_high << 32) | right_low;
+    uint16_t left_exponent = (uint16_t)exponents & 0x7fffu;
+    uint16_t right_exponent = (uint16_t)(exponents >> 16) & 0x7fffu;
+    uint32_t sign = ((exponents << 16) ^ exponents) & 0x80000000u;
+    uint64_t quotient = 0;
+
+    if (denominator == 0u && right_exponent == 0u) {
+        ef_addr32 context = soft_float_context();
+
+        if (numerator == 0u && left_exponent == 0u) {
+            guest_callptr_ebp_x(FPU_RAISE, FPU_INVALID, context);
+            quotient = integer_bit | (integer_bit >> 1);
+            result.exponent = (exponents & 0xffff0000u) | 0xffffu;
+        } else {
+            guest_callptr_ebp_x(FPU_RAISE, FPU_ZERO_DIVIDE, context);
+            quotient = integer_bit;
+            result.exponent = exponents | 0x7fffu;
+        }
+    } else if (numerator == 0u && left_exponent == 0u) {
+        result.exponent = exponents & 0xffff0000u;
+    } else {
+        int16_t exponent;
+
+        left_exponent = normalize_soft_division_operand(&numerator, left_exponent);
+        right_exponent = normalize_soft_division_operand(&denominator, right_exponent);
+        exponent = (int16_t)(left_exponent - right_exponent + 0x3fff);
+        if (exponent == 0x7fff) {
+            quotient = integer_bit;
+            result.exponent = (exponents >> 16) | 0x7fffu;
+        } else if (exponent < -64) {
+            result.exponent = 0u;
+        } else {
+            int has_integer_bit = numerator >= denominator;
+            uint32_t exponent_word = sign | (uint16_t)(exponent - 1);
+
+            quotient = divide_soft_significands(numerator, denominator, has_integer_bit);
+            exponent_word += has_integer_bit;
+            exponent = (int16_t)exponent_word;
+            if (exponent <= 0) {
+                unsigned shift = exponent == 0 ? 1u : (unsigned)-exponent & 31u;
+
+                quotient >>= shift;
+                exponent_word &= 0xffff0000u;
+            }
+            result.exponent = pack_soft_division_exponent(exponent_word);
+        }
+    }
+    result.low = (uint32_t)quotient;
+    result.high = (uint32_t)(quotient >> 32);
     return return_soft_accumulator(&result);
 }
 
