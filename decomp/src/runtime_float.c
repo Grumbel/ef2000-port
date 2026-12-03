@@ -1063,9 +1063,11 @@ uint64_t soft_extended_to_double_bits_f00b3(ef_addr32 operand)
             return 0u;
         {
             unsigned shift = 12 - (int16_t)exponent;
-            uint64_t guard = (mantissa >> (shift - 1u)) & 1u;
-
-            return (shift == 64u ? 0u : mantissa >> shift) + guard;
+            /* The last denormal shift reaches a masked x86 count of zero
+             * after moving the high dword into the low result register. */
+            if (shift == 64u)
+                shift = 32u;
+            return (mantissa >> shift) + ((mantissa >> (shift - 1u)) & 1u);
         }
     }
 
@@ -1080,4 +1082,37 @@ uint64_t soft_extended_to_double_bits_f00b3(ef_addr32 operand)
         }
         return result;
     }
+}
+
+extern ef_addr32 g_soft_float_signal_callback;
+
+uint64_t call_segmented_soft_float_signal(uint32_t signal, uint32_t high,
+                                          ef_addr32 context, uint32_t saved_bx);
+static uint64_t return_soft_signal_registers(uint32_t signal, uint32_t high, uint32_t saved_bx);
+#pragma aux return_soft_signal_registers = \
+    "nop" parm [eax] [edx] [ebx] value [edx eax] modify exact [eax ebx edx]
+#pragma aux call_segmented_soft_float_signal = \
+    "push ebp" "mov ebp,ecx" \
+    "push esi" "push edi" "push ecx" "push es" "push ds" \
+    "sub esp,108" \
+    "mov cx,ss" "mov es,cx" \
+    "mov esi,ebp" "mov edi,esp" "mov ecx,27" "cld" "rep movsd" \
+    "call dword ptr g_soft_float_signal_callback" \
+    "mov cx,ds" "mov es,cx" "mov cx,ss" "mov ds,cx" \
+    "mov esi,esp" "mov edi,ebp" "mov ecx,27" "cld" "rep movsd" \
+    "add esp,108" \
+    "pop ds" "pop es" "pop ecx" "pop edi" "pop esi" "pop ebp" \
+    parm [eax] [edx] [ecx] [ebx] value [edx eax] modify exact [eax ebx edx]
+
+/* 0xee43c. Record the exception before checking its mask. The segmented
+ * callback sees an editable stack copy of the complete x87 environment. */
+uint64_t raise_soft_float_exception(uint32_t signal, uint32_t high, uint32_t saved_bx)
+{
+    ef_addr32 context = soft_float_context();
+    uint8_t exceptions = (uint8_t)signal;
+
+    EF_U8(context + 4u) |= exceptions;
+    if ((EF_U8(context) & exceptions) == 0u)
+        return call_segmented_soft_float_signal((signal >> 8) & 0xffu, high, context, saved_bx);
+    return return_soft_signal_registers(signal, high, saved_bx);
 }

@@ -5422,7 +5422,7 @@ uint32_t evaluate_soft_extended_trig_f0aa8(ef_addr32 operand,
 void soft_extended_atan2(ef_addr32 y, ef_addr32 x,
                          ef_addr32 result); /* 0xf03cc */
 void soft_extended_atan_in_place(ef_addr32 operand); /* 0xf0482 */
-void raise_soft_float_exception(void); /* 0xee43c */
+uint64_t raise_soft_float_exception(uint32_t signal, uint32_t high, uint32_t saved_bx); /* 0xee43c */
 uint64_t soft_extended_to_double_bits_f00b3(ef_addr32 operand); /* 0xf00b3 */
 uint8_t examine_soft_extended_f06c6(ef_addr32 operand,
                                    uint32_t stack_offset); /* 0xf06c6 */
@@ -5462,6 +5462,8 @@ uint64_t multiply_soft_extended_efdae(uint32_t left_low, uint32_t left_high,
 #pragma aux soft_extended_atan2 parm [eax] [edx] [ebx] frame modify exact [eax edx]
 #pragma aux soft_extended_atan_in_place parm [eax] frame modify exact [eax]
 #pragma aux soft_extended_exp2_minus_one parm [eax] frame modify exact [eax]
+#pragma aux raise_soft_float_exception parm [eax] [edx] [ebx] frame \
+    value [edx eax] modify exact [eax ebx edx]
 #pragma aux soft_extended_to_double_bits_f00b3 parm [eax] frame \
     value [edx eax] modify exact [eax edx]
 #pragma aux examine_soft_extended_f06c6 parm [eax] [edi] frame \
