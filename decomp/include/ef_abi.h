@@ -1880,6 +1880,8 @@ void reset_slots_f8938(ef_addr32 object);
 uint32_t decrement_f8a78(ef_addr32 object);
 uint32_t map_mode_fc08c(uint8_t mode, uint16_t flag);
 uint8_t query_video_mode_fc478(uint32_t mode);
+void initialize_vesa_fc534(void);
+void release_vesa_buffers(void); /* 0xfc440 */
 uint32_t find_linear_mode_fc4e4(void);
 uint32_t guest_fn_b3db0(uint32_t a); /* 0xb3db0 */
 void guest_fn_e06ac(void); /* 0xe06ac */

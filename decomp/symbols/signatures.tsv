@@ -4044,3 +4044,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000f06c6	examine_soft_extended_f06c6	EAX:ef_addr32,EDI:uint32_t,EBP:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Caller eef1b passes the record, byte offset into the physical x87 stack and the context in EBP. AL contains the condition-code byte; the interpreter reads the saved status.
 0x000f00b3	soft_extended_to_double_bits_f00b3	EAX:ef_addr32,EBP:ef_addr32	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	Caller sites eea7e and eeab1 store EDX:EAX via ES. EBP supplies the emulator exception context.
 0x000ee43c	raise_soft_float_exception	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,EBP:ef_addr32	EAX:uint64_t,EBX:uint32_t	ecx,esi,edi,ebp	0	Caller f0170 uses EDX after signaling. The masked path preserves its input registers; the unmasked path returns the callback registers.
+0x000fc534	initialize_vesa_fc534			ebx,ecx,edx,esi,edi,ebp	0	Callers d1dab and d1e0f use EBX or EDX after initialization and overwrite EAX.

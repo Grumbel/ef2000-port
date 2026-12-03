@@ -1,6 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
+#include <stddef.h>
+
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
@@ -265,28 +267,45 @@ uint32_t map_mode_fc08c(uint8_t mode, uint16_t flag)
     return 3;
 }
 
+typedef struct vesa_bios_registers {
+    uint32_t edi;
+    uint32_t reserved[6];
+    uint32_t eax;
+    uint16_t flags;
+    uint16_t es;
+} vesa_bios_registers;
+
+typedef char vesa_eax_offset[(offsetof(vesa_bios_registers, eax) == 0x1c) ? 1 : -1];
+typedef char vesa_es_offset[(offsetof(vesa_bios_registers, es) == 0x22) ? 1 : -1];
+
+extern ef_addr32 g_vesa_controller_info;
+extern ef_addr32 g_vesa_mode_info;
+extern ef_addr32 g_vesa_linear_mapping;
+extern vesa_bios_registers g_vesa_bios_registers;
+extern char g_vesa_unsupported_message;
+
 /* 0xfc478, 106 bytes. VESA call 0x4f01 for mode ECX; true when the BIOS answers 0x4f. */
 uint8_t query_video_mode_fc478(uint32_t mode)
 {
     uint32_t regs;
-    guest_fn_b3fb0(EF_U32(0x00164610u), 0, 0x100);
+    guest_fn_b3fb0(g_vesa_mode_info, 0, 0x100);
     EF_U32(0x00164630u) = mode;
-    EF_U32(0x00164634u) = 0x4f01;
-    regs = guest_fn_604_x(EF_U32(0x00164610u));
-    EF_U32(0x00164618u) = regs & 0xffffu;
-    EF_U16(0x0016463au) = (uint16_t)(regs >> 16);
-    guest_fn_8b8(0x10, 0x00164618u);
-    return (EF_U32(0x00164634u) & 0xffffu) == 0x4f;
+    g_vesa_bios_registers.eax = 0x4f01;
+    regs = guest_fn_604_x(g_vesa_mode_info);
+    g_vesa_bios_registers.edi = regs & 0xffffu;
+    g_vesa_bios_registers.es = (uint16_t)(regs >> 16);
+    guest_fn_8b8(0x10u, (ef_addr32)&g_vesa_bios_registers);
+    return (g_vesa_bios_registers.eax & 0xffffu) == 0x4f;
 }
 
 /* 0xfc4e4, 80 bytes. Find the first VESA mode in the list whose info has bit 7 set; returns dword +0x28 of its info. */
 uint32_t find_linear_mode_fc4e4(void)
 {
-    ef_addr32 mode = EF_U32(EF_U32(0x0016460cu) + 0xeu);
+    ef_addr32 mode = EF_U32(g_vesa_controller_info + 0xeu);
     while (EF_U16(mode) != 0 && EF_U16(mode) != 0xffffu) {
         ef_addr32 info;
         query_video_mode_fc478(EF_U16(mode));
-        info = EF_U32(0x00164610u);
+        info = g_vesa_mode_info;
         if ((EF_U16(info) & 0x80u) != 0)
             return EF_U32(info + 0x28u);
         mode += 2u;
@@ -294,4 +313,34 @@ uint32_t find_linear_mode_fc4e4(void)
             break;
     }
     return 0;
+}
+
+/* 0xfc534. Allocate the DOS buffers on the first request, query the
+ * VESA controller, and make its far mode-list pointer usable in X-32. */
+void initialize_vesa_fc534(void)
+{
+    uint32_t dos_pointer, modes;
+    ef_addr32 physical_base;
+
+    if (g_vesa_controller_info != 0u)
+        return;
+
+    g_vesa_controller_info = alloc_aligned_510(0x200u);
+    g_vesa_mode_info = alloc_aligned_510(0x100u);
+    dos_pointer = encode_runtime_segment_offset(g_vesa_controller_info);
+    g_vesa_bios_registers.es = (uint16_t)(dos_pointer >> 16);
+    g_vesa_bios_registers.edi = dos_pointer & 0xffffu;
+    g_vesa_bios_registers.eax = 0x4f00u;
+    guest_fn_8b8(0x10u, (ef_addr32)&g_vesa_bios_registers);
+
+    if ((g_vesa_bios_registers.eax & 0xff00u) != 0u)
+        guest_callptr1_x(g_gui_error_hook, (ef_addr32)&g_vesa_unsupported_message);
+
+    modes = EF_U32(g_vesa_controller_info + 0x0eu);
+    EF_U32(g_vesa_controller_info + 0x0eu) =
+        (modes >> 16 << 4) + (modes & 0xffffu) + g_runtime_segment_base;
+    physical_base = find_linear_mode_fc4e4();
+    if (physical_base != 0u)
+        g_vesa_linear_mapping = open_checked_cac(physical_base, 0x400000u);
+    push_handler_9c3cf((ef_addr32)release_vesa_buffers);
 }

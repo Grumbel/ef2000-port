@@ -1049,3 +1049,8 @@ addr	size	type	name	evidence	notes
 0x000f0cc4	320	image_bytes	g_soft_exp2_fraction_factors	f0e61 selects packed factors by the 32 reduction bits	Four coefficients followed by code read for arguments outside the four-bit table
 0x000ede7c	80	uint16_t	g_soft_x87_tag_masks	f06ca, f0707, f071e index by the ten-byte stack offset	Zero, special and empty tag masks in CS
 0x00132a69	4	ef_addr32	g_soft_float_signal_callback	ee463 indirect exception callback	Receives signal in EAX and the environment copy on SS
+0x0016460c	4	ef_addr32	g_vesa_controller_info	fc54e stores the controller allocation
+0x00164610	4	ef_addr32	g_vesa_mode_info	fc55d stores the mode info allocation
+0x00164614	4	ef_addr32	g_vesa_linear_mapping	fc5ed stores the mapping
+0x00164618	36	struct vesa_bios_registers	g_vesa_bios_registers	fc597 passes the real-mode register block to the BIOS bridge
+0x00193684	19	char[]	g_vesa_unsupported_message	fc5a5 passes the controller failure diagnostic
