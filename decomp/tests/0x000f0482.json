@@ -1,0 +1,24 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f0482",
+  "function_size": 355,
+  "notes": "Run with --flat-segments. Checks the complete atan result and preserved registers across both reductions and their boundaries.",
+  "cases": [
+    {"name": "zero", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000000000"}]},
+    {"name": "negative_zero", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000000080"}]},
+    {"name": "small", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000080df3c"}]},
+    {"name": "octant_no_reduction", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000080fc3f"}]},
+    {"name": "octant_reduced", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000a0fe3f"}]},
+    {"name": "minus_one", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000080ffbf"}]},
+    {"name": "one", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "0000000000000080ff3f"}]},
+    {"name": "reciprocal_small", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000a0ff3f"}]},
+    {"name": "reciprocal_large", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000801f43"}]},
+    {"name": "negative_reciprocal", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "000000000000008000c0"}]},
+    {"name": "threshold_0", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "9ab06af6f4a23089fd3f"}]},
+    {"name": "threshold_1", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "9bb06af6f4a23089fd3f"}]},
+    {"name": "threshold_2", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "9cb06af6f4a23089fd3f"}]},
+    {"name": "maximum_finite", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "fffffffffffffffffe7f"}]},
+    {"name": "denormal", "registers": {"eax": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "ffffffffffffff7f0000"}]}
+  ]
+}

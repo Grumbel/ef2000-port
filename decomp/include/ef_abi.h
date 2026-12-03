@@ -5417,6 +5417,9 @@ double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 
 void combine_records_ef950(uint32_t a, uint32_t b, uint32_t out);
 void combine_records_efbaf(uint32_t a, uint32_t b, uint32_t out);
 void log_times_extended_f07cd(ef_addr32 operand, ef_addr32 result); /* 0xf07cd */
+void soft_extended_atan2(ef_addr32 y, ef_addr32 x,
+                         ef_addr32 result); /* 0xf03cc */
+void soft_extended_atan_in_place(ef_addr32 operand); /* 0xf0482 */
 void soft_extended_ln_in_place(ef_addr32 operand); /* 0xf0810 */
 void soft_extended_product_record(ef_addr32 left, ef_addr32 right,
                                   ef_addr32 result); /* 0xefd84 */
@@ -5447,6 +5450,8 @@ uint64_t multiply_soft_extended_efdae(uint32_t left_low, uint32_t left_high,
     value [edx eax] modify exact [eax ebx edx esi]
 #pragma aux evaluate_odd_extended_polynomial_f0ffe parm [eax] [edx] [ebx] \
     value [edx eax] modify exact [eax ebx edx]
+#pragma aux soft_extended_atan2 parm [eax] [edx] [ebx] frame modify exact [eax edx]
+#pragma aux soft_extended_atan_in_place parm [eax] frame modify exact [eax]
 #pragma aux soft_extended_ln_in_place parm [eax] frame modify exact [eax]
 #pragma aux soft_extended_product_record parm [eax] [edx] [ebx] modify exact [eax edx]
 #endif

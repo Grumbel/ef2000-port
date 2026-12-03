@@ -1,0 +1,22 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f03cc",
+  "function_size": 182,
+  "max_instructions": 100000,
+  "notes": "Run with --flat-segments. Checks FPATAN quadrant correction, exponent-zero axes, and results aliased to either input.",
+  "cases": [
+    {"name": "quadrant_one", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000c00040"}, {"address": "0x1e0016", "hex": "00000000000000800040"}]},
+    {"name": "quadrant_two", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000c00040"}, {"address": "0x1e0016", "hex": "000000000000008000c0"}]},
+    {"name": "quadrant_three", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000c000c0"}, {"address": "0x1e0016", "hex": "000000000000008000c0"}]},
+    {"name": "quadrant_four", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000c000c0"}, {"address": "0x1e0016", "hex": "00000000000000800040"}]},
+    {"name": "positive_y_axis", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000800040"}, {"address": "0x1e0016", "hex": "00000000000000000000"}]},
+    {"name": "negative_y_axis", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "000000000000008000c0"}, {"address": "0x1e0016", "hex": "00000000000000000000"}]},
+    {"name": "positive_x_axis", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000000000"}, {"address": "0x1e0016", "hex": "00000000000000800040"}]},
+    {"name": "negative_x_axis", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000000080"}, {"address": "0x1e0016", "hex": "000000000000008000c0"}]},
+    {"name": "two_signed_zeros", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000000080"}, {"address": "0x1e0016", "hex": "00000000000000000080"}]},
+    {"name": "output_aliases_y", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e0002", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000c00040"}, {"address": "0x1e0016", "hex": "000000000000008000c0"}]},
+    {"name": "output_aliases_x", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e0016", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00000000000000c000c0"}, {"address": "0x1e0016", "hex": "000000000000008000c0"}]},
+    {"name": "denormal_axis_uses_exponent", "registers": {"eax": "0x1e0002", "edx": "0x1e0016", "ebx": "0x1e002a", "ebp": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "ffffffffffffff7f0000"}, {"address": "0x1e0016", "hex": "000000000000008000c0"}]}
+  ]
+}

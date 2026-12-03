@@ -564,12 +564,136 @@ static void add_soft_records(soft_extended_accumulator *left,
     add_soft_coefficient(left, right->low, right->high, exponents);
 }
 
-static void write_soft_log_record(ef_addr32 operand,
+static void write_soft_record(ef_addr32 operand,
                                   const soft_extended_accumulator *value)
 {
     EF_U32(operand) = value->low;
     EF_U32(operand + 4u) = value->high;
     EF_U16(operand + 8u) = (uint16_t)value->exponent;
+}
+
+static void read_soft_record(soft_extended_accumulator *value, ef_addr32 operand)
+{
+    value->low = EF_U32(operand);
+    value->high = EF_U32(operand + 4u);
+    value->exponent = EF_U16(operand + 8u);
+}
+
+extern uint8_t g_soft_atan_coefficients;
+
+static const soft_extended_accumulator pi_over_two = {0x2168c235u, 0xc90fdaa2u, 0x3fffu};
+
+/* 0xf03cc. The software FPATAN entry handles axes before dividing. Its
+ * zero tests inspect only the exponent, as does its negative-angle fixup. */
+void soft_extended_atan2(ef_addr32 y, ef_addr32 x, ef_addr32 result)
+{
+    ef_addr32 context = soft_float_context();
+    uint16_t y_exponent = EF_U16(y + 8u);
+    uint16_t x_exponent = EF_U16(x + 8u);
+    soft_extended_accumulator angle;
+
+    if ((y_exponent & 0x7fffu) == 0u) {
+        if ((x_exponent & 0x8000u) != 0u) {
+            angle = pi_over_two;
+            angle.exponent = 0x4000u;
+        } else {
+            angle.low = 0u;
+            angle.high = 0u;
+            angle.exponent = 0u;
+        }
+        write_soft_record(result, &angle);
+    } else if ((x_exponent & 0x7fffu) == 0u) {
+        angle = pi_over_two;
+        angle.exponent |= y_exponent & 0x8000u;
+        write_soft_record(result, &angle);
+    } else {
+        soft_extended_accumulator denominator, adjustment = pi_over_two;
+        int8_t angle_exponent_high;
+
+        read_soft_record(&angle, y);
+        read_soft_record(&denominator, x);
+        divide_soft_records(&angle, &denominator, context);
+        write_soft_record(result, &angle);
+        soft_extended_atan_in_place(result);
+        angle_exponent_high = (int8_t)EF_U8(result + 9u);
+
+        if ((y_exponent & 0x8000u) == 0u && angle_exponent_high < 0) {
+            adjustment.exponent = 0x4000u;
+        } else if ((y_exponent & 0x8000u) != 0u && angle_exponent_high > 0) {
+            adjustment.exponent = 0xc000u;
+        } else {
+            return;
+        }
+        read_soft_record(&angle, result);
+        add_soft_records(&angle, &adjustment);
+        write_soft_record(result, &angle);
+    }
+}
+
+/* 0xf0482. Use the reciprocal above unity and the tangent subtraction
+ * identity above tan(pi/12) before evaluating the odd atan polynomial. */
+void soft_extended_atan_in_place(ef_addr32 operand)
+{
+    static const soft_extended_accumulator one = {0, 0x80000000u, 0x3fffu};
+    static const soft_extended_accumulator minus_one = {0, 0x80000000u, 0xbfffu};
+    static const soft_extended_accumulator sqrt_three = {0xc265539eu, 0xddb3d742u, 0x3fffu};
+    static const soft_extended_accumulator pi_over_six = {0x6b9b2c23u, 0x860a91c1u, 0x3ffeu};
+
+    ef_addr32 context = soft_float_context();
+    uint16_t sign = EF_U16(operand + 8u) & 0x8000u;
+    soft_extended_accumulator reduced;
+    int use_reciprocal;
+    int reduce_by_pi_over_six;
+
+    EF_U8(operand + 9u) &= 0x7fu;
+    read_soft_record(&reduced, operand);
+    if (reduced.exponent == one.exponent && reduced.high == one.high && reduced.low == 0u) {
+        reduced = pi_over_two;
+        reduced.exponent = 0x3ffeu | sign;
+        write_soft_record(operand, &reduced);
+        return;
+    }
+    use_reciprocal = reduced.exponent >= one.exponent;
+    if (use_reciprocal) {
+        soft_extended_accumulator reciprocal = one;
+
+        divide_soft_records(&reciprocal, &reduced, context);
+        reduced = reciprocal;
+        write_soft_record(operand, &reduced);
+    }
+
+    /* The original compares the reduced exponent as an unsigned word. */
+    reduce_by_pi_over_six = (uint16_t)reduced.exponent > 0x3ffdu ||
+        ((uint16_t)reduced.exponent == 0x3ffdu &&
+         (reduced.high > 0x8930a2f4u ||
+          (reduced.high == 0x8930a2f4u && reduced.low > 0xf66ab09bu)));
+    if (reduce_by_pi_over_six) {
+        soft_extended_accumulator denominator = reduced;
+
+        add_soft_records(&denominator, &sqrt_three);
+        multiply_soft_records(&reduced, &sqrt_three);
+        add_soft_records(&reduced, &minus_one);
+        divide_soft_records(&reduced, &denominator, context);
+        write_soft_record(operand, &reduced);
+    }
+
+    evaluate_odd_extended_polynomial_f0ffe(operand, (ef_addr32)&g_soft_atan_coefficients, 8u);
+    if (reduce_by_pi_over_six) {
+        read_soft_record(&reduced, operand);
+        add_soft_records(&reduced, &pi_over_six);
+        write_soft_record(operand, &reduced);
+    }
+    if (use_reciprocal) {
+        soft_extended_accumulator minus_pi_over_two = pi_over_two;
+
+        minus_pi_over_two.exponent |= 0x8000u;
+        read_soft_record(&reduced, operand);
+        add_soft_records(&reduced, &minus_pi_over_two);
+        reduced.exponent ^= 0x8000u;
+        write_soft_record(operand, &reduced);
+    }
+    if (sign != 0u)
+        EF_U8(operand + 9u) ^= 0x80u;
 }
 
 /* 0xf0810. Reduce the significand around sqrt(1/2), evaluate the
@@ -597,7 +721,7 @@ void soft_extended_ln_in_place(ef_addr32 operand)
         add_soft_records(&ratio, &minus_half);
     } else {
         reduced = ratio;
-        write_soft_log_record(operand, &reduced);
+        write_soft_record(operand, &reduced);
         --exponent_delta;
     }
 
@@ -608,7 +732,7 @@ void soft_extended_ln_in_place(ef_addr32 operand)
 
     square = ratio;
     multiply_soft_records(&square, &ratio);
-    write_soft_log_record(operand, &square);
+    write_soft_record(operand, &square);
     denominator = square;
     evaluate_extended_polynomial((ef_addr32)&denominator,
                                  (ef_addr32)&g_soft_log_denominator_coefficients, 3u);
@@ -634,5 +758,5 @@ void soft_extended_ln_in_place(ef_addr32 operand)
         multiply_soft_records(&result, &log2_main);
         add_soft_records(&result, &term);
     }
-    write_soft_log_record(operand, &result);
+    write_soft_record(operand, &result);
 }
