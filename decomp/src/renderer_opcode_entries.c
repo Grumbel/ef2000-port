@@ -546,4 +546,28 @@ void render_transformed_substream_c6b80(ef_addr32 cursor)
 {
     dispatch_transformed_substream(cursor);
 }
+static void dispatch_translated_object(ef_addr32 cursor);
+/* The object handler sees the current matrix frame and may switch DS.
+ * Restore DS before touching the enclosing object's transform. */
+#pragma aux dispatch_translated_object = \
+    "sub esp,24h" "mov ebp,esp" "pushfd" "mov eax,ebp" \
+    "call save_renderer_transform" "popfd" \
+    "lodsw" "movzx ebx,ax" "add ebx,g_renderer_vertex_base" \
+    "push g_renderer_translate_x_operand" "push g_renderer_translate_y_operand" \
+    "push g_renderer_detail_operand" "pushfd" "call set_renderer_translation" "popfd" \
+    "lodsw" "movzx ebx,ax" "push ds" "push esi" \
+    "mov eax,g_renderer_page_selector" "call dword ptr g_renderer_object_handlers[ebx]" \
+    "pop esi" "pop ds" \
+    "pop g_renderer_detail_operand" "pop g_renderer_translate_y_operand" \
+    "pop g_renderer_translate_x_operand" \
+    "mov ebp,esp" "mov eax,ebp" "call restore_renderer_transform" \
+    "add esp,24h" "call read_renderer_opcode" "add esi,2" \
+    "jmp dword ptr g_renderer_stream_dispatch[eax]" \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc7f0c. Render an object at a stream vertex, then resume the outer stream. */
+void render_translated_object_c7f0c(ef_addr32 cursor)
+{
+    dispatch_translated_object(cursor);
+}
 #endif

@@ -910,6 +910,8 @@ extern ef_addr32 g_renderer_projection_vertices[3]; /* 0x0015b558 */
 extern ef_addr32 g_swapped_renderer_dispatch[4]; /* 0x000c4e62 */
 extern uint32_t g_renderer_transform[9]; /* 0x00159108 */
 extern uint32_t g_renderer_transform_product[9]; /* 0x0015b234 */
+extern uint32_t g_renderer_page_selector; /* 0x00158f48 */
+extern ef_addr32 g_renderer_object_handlers[64]; /* 0x00158f4c */
 extern uint32_t g_renderer_translate_x_operand; /* 0x000c8c3f */
 extern uint32_t g_renderer_translate_y_operand; /* 0x000c8c4b */
 #endif

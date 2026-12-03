@@ -1110,3 +1110,5 @@ addr	size	type	name	evidence	notes
 0x0015b234	36	uint32_t[9]	g_renderer_transform_product	0xc6bd5	scratch output for the nested transform product
 0x000c8c3f	4	uint32_t	g_renderer_translate_x_operand	0xc8c3d	live X translation operand
 0x000c8c4b	4	uint32_t	g_renderer_translate_y_operand	0xc8c49	live Y translation operand
+0x00158f48	4	uint32_t	g_renderer_page_selector	0xc55b0	object handler page selector
+0x00158f4c	256	ef_addr32[64]	g_renderer_object_handlers	0xc42c3	object handler table selected by unsigned stream byte offset
