@@ -881,4 +881,16 @@ extern uint8_t g_huffman_extended_symbols[512]; /* 0x00162da0 */
 extern volatile uint8_t g_ra_branch_bit_width; /* 0x001631e4 */
 extern volatile uint8_t g_ra_symbol_bit_width; /* 0x001631e5 */
 extern volatile uint32_t g_ra_table_entries_remaining; /* 0x001631e6 */
+extern volatile uint32_t g_ra_file_handle; /* 0x0016278c */
+extern volatile uint16_t g_ra_output_size_low; /* 0x00162790 */
+extern volatile uint16_t g_ra_output_size_high; /* 0x00162792 */
+extern volatile ef_addr32 g_ra_output_start; /* 0x00162794 */
+extern volatile uint32_t g_ra_matches_remaining; /* 0x00162798 */
+extern volatile uint16_t g_ra_header_word; /* 0x0016279c */
+extern volatile uint16_t g_ra_expected_checksum; /* 0x0016279e */
+extern uint8_t g_ra_literal_links[512]; /* 0x001627a0 */
+extern uint8_t g_ra_literal_symbols[512]; /* 0x001629a0 */
+extern uint8_t g_ra_distance_links[32]; /* 0x00162fa0 */
+extern uint8_t g_ra_distance_symbols[32]; /* 0x00162fc0 */
+extern volatile uint32_t g_ra_refill_size; /* 0x001631e0 */
 #endif

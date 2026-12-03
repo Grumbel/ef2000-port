@@ -253,6 +253,10 @@ uint64_t decode_huffman_symbol_fa16e(uint32_t accumulator, uint32_t remaining,
                                      ef_addr32 source);
 #pragma aux decode_huffman_symbol_fa16e parm [eax] [edx] [esi] \
     value [edx eax] modify exact [eax ebx ecx edx esi]
+uint32_t decompress_ra_stream(uint32_t handle, ef_addr32 destination);
+#pragma aux decompress_ra_stream parm routine [] value [eax] modify exact [eax]
+uint32_t guest_fn_fa2e4_x(ef_addr32 source, uint32_t count);
+#pragma aux guest_fn_fa2e4_x parm [esi] [edx] value [eax] modify exact [eax ebx ecx esi]
 void guest_fn_fa332_x(void);
 #pragma aux guest_fn_fa332_x parm [] modify exact [edx esi]
 uint64_t decode_ra_table_fa251(uint32_t accumulator, uint32_t remaining,

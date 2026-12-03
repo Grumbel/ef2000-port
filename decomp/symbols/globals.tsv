@@ -1080,3 +1080,15 @@ addr	size	type	name	evidence	notes
 0x001631e4	1	uint8_t	g_ra_branch_bit_width	0xfa272	bits in an encoded child node
 0x001631e5	1	uint8_t	g_ra_symbol_bit_width	0xfa281	bits in an encoded leaf symbol
 0x001631e6	4	uint32_t	g_ra_table_entries_remaining	0xfa260	entries left to decode in the current table
+0x0016278c	4	uint32_t	g_ra_file_handle	0xfa02c	source DOS handle
+0x00162790	2	uint16_t	g_ra_output_size_low	0xfa02c	low word of the unpacked size
+0x00162792	2	uint16_t	g_ra_output_size_high	0xfa02c	high word of the unpacked size
+0x00162794	4	ef_addr32	g_ra_output_start	0xfa02c	start of the unpacked output
+0x00162798	4	uint32_t	g_ra_matches_remaining	0xfa02c	literal and match groups remaining in this block
+0x0016279c	2	uint16_t	g_ra_header_word	0xfa02c	header word at offset 8
+0x0016279e	2	uint16_t	g_ra_expected_checksum	0xfa02c	checksum word from the header
+0x001627a0	512	uint8_t[512]	g_ra_literal_links	0xfa02c	literal run child nodes
+0x001629a0	512	uint8_t[512]	g_ra_literal_symbols	0xfa02c	literal run leaf symbols
+0x00162fa0	32	uint8_t[32]	g_ra_distance_links	0xfa02c	match distance child nodes
+0x00162fc0	32	uint8_t[32]	g_ra_distance_symbols	0xfa02c	match distance leaf symbols
+0x001631e0	4	uint32_t	g_ra_refill_size	0xfa02c	refill request length

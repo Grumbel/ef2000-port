@@ -49,21 +49,28 @@ static uint8_t next_bit(uint8_t *buffer, ef_addr32 *source, int32_t *remaining)
     return bit;
 }
 
+static uint8_t decode_ra_symbol(uint8_t *buffer, ef_addr32 *source,
+                                int32_t *remaining, const volatile uint8_t *links,
+                                const volatile uint8_t *symbols)
+{
+    uint32_t entry;
+    uint8_t node = 0u;
+    do {
+        entry = 2u * node + next_bit(buffer, source, remaining);
+        node = links[entry];
+    } while (node != 0u);
+    return symbols[entry];
+}
+
 /* fa16e, 102 bytes: first Huffman tree with the 0xff extended-symbol escape.
  * The escape appends two bits in CH and a literal byte in CL, then adds 255
  * to the entire ECX result (not just CL). */
 uint32_t bitstream_decode_extended_fa16e(uint8_t *buffer,
                                           ef_addr32 *source, int32_t *remaining)
 {
-    uint32_t node = 0u;
-    uint8_t link;
-    do {
-        node = 2u * node + next_bit(buffer, source, remaining);
-        link = g_huffman_extended_links[node];
-        if (link)
-            node = link;
-    } while (link);
-    link = g_huffman_extended_symbols[node];
+    uint8_t link = decode_ra_symbol(buffer, source, remaining,
+                                    g_huffman_extended_links,
+                                    g_huffman_extended_symbols);
     if (link != 0xffu)
         return link;
     {
@@ -166,5 +173,124 @@ uint64_t decode_ra_table_fa251(uint32_t accumulator, uint32_t remaining,
 {
     return decode_ra_table_register_stream(accumulator, remaining, source,
                                            branches, symbols);
+}
+
+static void clear_ra_direction(void);
+#pragma aux clear_ra_direction = "cld" modify exact []
+
+/* The guest writes through ES and copies overlapping matches forwards. */
+static void copy_ra_bytes(ef_addr32 source, ef_addr32 destination,
+                          uint32_t count);
+#pragma aux copy_ra_bytes = "rep movsb" parm [esi] [edi] [ecx] \
+    modify exact [esi edi ecx]
+
+static uint16_t read_ra_word(ef_addr32 *source, int32_t *remaining)
+{
+    uint16_t low;
+    consume_stream_byte(source, remaining);
+    low = EF_U8((*source)++);
+    consume_stream_byte(source, remaining);
+    return low | ((uint16_t)EF_U8((*source)++) << 8);
+}
+
+static uint32_t ra_output_size(void)
+{
+    return (uint32_t)g_ra_output_size_low | ((uint32_t)g_ra_output_size_high << 16);
+}
+
+static void read_ra_tables(uint8_t *buffer, ef_addr32 *source, int32_t *remaining)
+{
+    ef_addr32 branches = (ef_addr32)g_huffman_extended_links;
+    ef_addr32 symbols = (ef_addr32)g_huffman_extended_symbols;
+    decode_ra_table(buffer, source, remaining, &branches, &symbols);
+    branches = (ef_addr32)g_ra_literal_links;
+    symbols = (ef_addr32)g_ra_literal_symbols;
+    decode_ra_table(buffer, source, remaining, &branches, &symbols);
+    branches = (ef_addr32)g_ra_distance_links;
+    symbols = (ef_addr32)g_ra_distance_symbols;
+    decode_ra_table(buffer, source, remaining, &branches, &symbols);
+}
+
+static uint32_t read_ra_distance(uint8_t *buffer, ef_addr32 *source,
+                                 int32_t *remaining)
+{
+    uint8_t code = decode_ra_symbol(buffer, source, remaining,
+                                    g_ra_distance_links, g_ra_distance_symbols);
+    uint32_t distance = code;
+    uint32_t bits;
+    if ((int8_t)code >= 2) {
+        distance = 1u;
+        for (bits = (uint32_t)code - 1u; bits != 0u; --bits)
+            distance = (distance << 1) | next_bit(buffer, source, remaining);
+    }
+    return distance + 1u;
+}
+
+static uint32_t decompress_ra_body(uint32_t handle, ef_addr32 destination);
+#pragma aux decompress_ra_body parm [eax] [edx] value [eax]
+
+static uint32_t decompress_ra_body(uint32_t handle, ef_addr32 destination)
+{
+    ef_addr32 source = 0u;
+    int32_t remaining = 0;
+    uint8_t buffer = 0x80u;
+    uint32_t size;
+
+    g_ra_file_handle = handle;
+    clear_ra_direction();
+    g_ra_refill_size = 12u;
+    read_ra_word(&source, &remaining);
+    read_ra_word(&source, &remaining);
+    g_ra_output_size_low = read_ra_word(&source, &remaining);
+    g_ra_output_size_high = read_ra_word(&source, &remaining);
+    g_ra_header_word = read_ra_word(&source, &remaining);
+    g_ra_expected_checksum = read_ra_word(&source, &remaining);
+    size = ra_output_size();
+    g_ra_refill_size = size < 512u ? size : 512u;
+    g_ra_output_start = destination;
+    if (next_bit(&buffer, &source, &remaining) == 0u)
+        return 0u;
+
+    do {
+        g_ra_matches_remaining = read_ra_word(&source, &remaining);
+        read_ra_tables(&buffer, &source, &remaining);
+        do {
+            uint32_t literals = decode_ra_symbol(&buffer, &source, &remaining,
+                                                 g_ra_literal_links,
+                                                 g_ra_literal_symbols);
+            uint32_t match_length;
+            while (literals-- != 0u) {
+                consume_stream_byte(&source, &remaining);
+                copy_ra_bytes(source++, destination++, 1u);
+            }
+            match_length = bitstream_decode_extended_fa16e(&buffer, &source,
+                                                           &remaining);
+            if (match_length != 0u) {
+                uint32_t distance = read_ra_distance(&buffer, &source, &remaining);
+                copy_ra_bytes(destination - distance, destination, match_length);
+                destination += match_length;
+            }
+        } while (--g_ra_matches_remaining != 0u);
+    } while (next_bit(&buffer, &source, &remaining) != 0u);
+
+    return (uint16_t)guest_fn_fa2e4_x(g_ra_output_start, ra_output_size())
+           == g_ra_expected_checksum;
+}
+
+static uint32_t enter_ra_decompressor(void);
+/* The original restores the caller's GPRs before its error breakpoint. */
+#pragma aux enter_ra_decompressor = \
+    "pushad" "mov eax,[esp+36]" "mov edx,[esp+40]" \
+    "call decompress_ra_body" "test eax,eax" "popad" "jz short invalid_ra" \
+    "mov eax,1" "jmp short done_ra" \
+    "invalid_ra:" "int 3" "xor eax,eax" "done_ra:" \
+    parm [] value [eax] modify exact [eax]
+
+/* 0xfa02c. Load the next member from the handle's current file position. */
+uint32_t decompress_ra_stream(uint32_t handle, ef_addr32 destination)
+{
+    (void)handle;
+    (void)destination;
+    return enter_ra_decompressor();
 }
 #endif
