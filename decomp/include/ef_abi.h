@@ -5837,6 +5837,9 @@ uint32_t inp_9c430(uint32_t port);
 ef_addr32 memcpy_dc832(ef_addr32 dst, ef_addr32 src, uint32_t count);
 ef_addr32 getenv_9c858(ef_addr32 name);
 void transpose_matrix3_d099c(ef_addr32 dst, ef_addr32 src);
+void guest_outpw_x(uint32_t port, uint32_t value);
+ef_addr32 configure_vesa_framebuffer_c3ae8(void);
+#pragma aux configure_vesa_framebuffer_c3ae8 parm [] value [eax] modify exact [eax]
 void guest_outp_x(uint32_t port, uint32_t value); /* OUT DX, AL */
 uint32_t guest_inp_x(uint32_t port); /* IN AL, DX */
 

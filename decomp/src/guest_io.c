@@ -15,6 +15,14 @@ void guest_outp_x(uint32_t port, uint32_t value)
     output_port(port, value);
 }
 
+static void output_port_word(uint32_t port, uint32_t value);
+#pragma aux output_port_word parm [edx] [eax] modify [] = "out dx,ax"
+
+void guest_outpw_x(uint32_t port, uint32_t value)
+{
+    output_port_word(port, value);
+}
+
 static uint32_t input_port(uint32_t port);
 #pragma aux input_port parm [edx] value [eax] modify [eax] = "in al,dx"
 

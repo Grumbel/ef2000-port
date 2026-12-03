@@ -1116,3 +1116,17 @@ addr	size	type	name	evidence	notes
 0x0015b578	16	uint32_t[4]	g_renderer_quad_controls	0xc72b2	packed end and control points for quad edge rasterization
 0x0015b590	12	uint32_t[3]	g_renderer_quad_displacement	0xc8910	displacement between the second and fourth vertices
 0x0015b59c	12	uint32_t[3]	g_renderer_quad_offset_point	0xc8926	scratch 3D point for offset projection
+0x00164600	4	uint32_t	g_video_frame_bytes	0xc3c1b	frame buffer allocation size before padding
+0x00146e48	1	uint8_t	g_video_use_sequencer	0xc3bb7	use the VGA sequencer presentation path
+0x00146e49	1	uint8_t	g_video_use_alternate_copy	0xc3b46	select the alternate frame copy routine
+0x00146e4a	1	uint8_t	g_video_direct_render	0xc3bd7	render directly to linear video memory
+0x00146e4c	4	ef_addr32	g_video_frame_target	0xc3c49	frame destination published to rendering code
+0x0015b758	4	ef_addr32	g_video_frame_buffer	0xc3c2d	owned screen buffer or direct VESA mapping
+0x0041f3d0	4	ef_addr32	g_video_copy_callback	0xc3b5d	callback used to copy a frame or bank
+0x0041f3d8	4	uint32_t	g_vesa_bank_chunk_bytes	0xc3b4c	bank window rounded down to whole granularity units
+0x0041f3dc	4	uint32_t	g_vesa_window_bytes	0xc3b1b	VESA window size in bytes
+0x0041f3e0	4	uint32_t	g_vesa_scanline_bytes	0xc3b3e	VESA scanline stride in bytes
+0x0041f3e4	4	ef_addr32	g_vesa_window_base	0xc3b04	guest address of the bank window
+0x0041f3e8	4	uint32_t	g_vesa_bank_step	0xc3b27	bank advance in granularity units
+0x0018eeb4	1	const char	g_video_missing_linear_message	0xc3bec	direct framebuffer requires linear video
+0x0018eec8	1	const char	g_video_buffer_allocation_message	0xc3c36	screen buffer allocation failed

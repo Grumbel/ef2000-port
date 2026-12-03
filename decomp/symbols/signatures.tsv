@@ -4063,3 +4063,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c7f0c	render_translated_object_c7f0c	ESI:ef_addr32			0	Threaded entry in slot 0x15b488. The object callback inherits the matrix frame in EBP and the page selector in EAX.
 0x000c71dc	draw_renderer_quad_curves_c71dc	ESI:ef_addr32	ESI:ef_addr32		0	Opcode callers c71a0 and c71c8 pass the cursor. Projector returns ZF and vertex registers; rasterizers inherit the original stack.
 0x000c8820	draw_renderer_offset_quad_curves_c8820	ESI:ef_addr32	ESI:ef_addr32		0	Opcode callers c87f3 and c880c pass the cursor. Projector returns ZF and vertex registers; rasterizers inherit the original stack.
+0x000c3ae8	configure_vesa_framebuffer_c3ae8		EAX:ef_addr32		0	Caller d1d40 invokes setup after the VESA query and row-table initialization. Preserves non-EAX registers.

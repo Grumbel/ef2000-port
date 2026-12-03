@@ -918,4 +918,21 @@ extern uint32_t g_renderer_page_selector; /* 0x00158f48 */
 extern ef_addr32 g_renderer_object_handlers[64]; /* 0x00158f4c */
 extern uint32_t g_renderer_translate_x_operand; /* 0x000c8c3f */
 extern uint32_t g_renderer_translate_y_operand; /* 0x000c8c4b */
+extern ef_addr32 g_vesa_mode_info; /* 0x00164610 */
+extern ef_addr32 g_vesa_linear_mapping; /* 0x00164614 */
+extern uint32_t g_video_frame_bytes; /* 0x00164600 */
+extern uint8_t g_video_use_sequencer; /* 0x00146e48 */
+extern uint8_t g_video_use_alternate_copy; /* 0x00146e49 */
+extern uint8_t g_video_direct_render; /* 0x00146e4a */
+extern ef_addr32 g_video_frame_target; /* 0x00146e4c */
+extern ef_addr32 g_video_frame_buffer; /* 0x0015b758 */
+extern ef_addr32 g_video_copy_callback; /* 0x0041f3d0 */
+extern uint32_t g_vesa_bank_chunk_bytes; /* 0x0041f3d8 */
+extern uint32_t g_vesa_window_bytes; /* 0x0041f3dc */
+extern uint32_t g_vesa_scanline_bytes; /* 0x0041f3e0 */
+extern ef_addr32 g_vesa_window_base; /* 0x0041f3e4 */
+extern uint32_t g_vesa_bank_step; /* 0x0041f3e8 */
+extern const char g_video_missing_linear_message; /* 0x0018eeb4 */
+extern const char g_video_buffer_allocation_message; /* 0x0018eec8 */
+
 #endif
