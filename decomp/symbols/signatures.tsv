@@ -111,7 +111,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000b0954	count_positive_filtered_node_matches	AL:uint8_t,EBX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ecx,esi,edi,ebp	0	0xb0954..0xb0afe; callers 0xb0cbe/0xcb78f use EAX/AX; docs/compiler-abi.md
 0x000b0f5c	initialize_global_node_state		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	0xb0f5c..0xb16bb; callers 0xbab4/0xc0f6 use globals, EAX cleared on exit; DS/ES movsd; docs/compiler-abi.md
 0x000f3b78	process_command_dispatch_loop			ebx,ecx,edx	0	0xf3b78..0xf3d53; callers 0xf40a3/0xf41a0 ignore return; command-buffer dispatch loop; docs/compiler-abi.md
-0x000f9ee0	decompress_bitstream_backrefs	[ESP+4]:ef_addr32,[ESP+8]:ef_addr32		ebx,edx,esi,edi,ebp	8	0xf9ee0..0xfa02a; caller sites 0xb3c8e/0xeab7c; DS input ES output, CLD; docs/compiler-abi.md
+0x000f9ee0	decompress_rj_stream	[ESP+4]:ef_addr32,[ESP+8]:ef_addr32	AX:uint16_t	ebx,edx,esi,edi,ebp	8	Caller b3c8e and eab7c pass output and packed input and ignore AX. DS supplies input and ES receives forward copies.
 0x000fa02c	decompress_ra_stream	[ESP+4]:ef_addr32,[ESP+8]:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	8	0xfa02c..0xfa16b; caller sites 0xb3cc2/0xebadf; PUSHA/POPA and INT3 failure; docs/compiler-abi.md
 0x001204dc	format_nonfinite_double	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	12	0x1204dc..0x12055d; caller sites 0x11d40c/0x12058c test EAX; docs/compiler-abi.md
 0x00120a52	store_x87_st0_via_es	BL:uint8_t,EDI:ef_addr32,ST0:float10	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	0x120a52..0x120a5f; caller sites 0x12097d/0x1209dc, ES-specific FST without pop; docs/compiler-abi.md
