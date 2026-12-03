@@ -7405,8 +7405,11 @@ uint32_t extender_range_9c2d3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3
 double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code);
 double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code); /* 0xedb2d */
 
-double sqrt_checked_a4472(double x, uint32_t code, uint32_t *flag);
-double sqrt_checked_a4472(double x, uint32_t code, uint32_t *flag); /* 0xa4472 */
+uint8_t sqrt_checked_a4472(uint32_t code); /* 0xa4472 */
+void x87_math_error_entry(void); /* 0xedb2d */
+#ifdef __WATCOMC__
+#pragma aux sqrt_checked_a4472 parm [eax] value [al] modify exact [eax]
+#endif
 
 double acos_neg_e7df4(double x);
 double one_minus_pow_11b4bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg);

@@ -21030,8 +21030,8 @@ double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, doub
 }
 
 double sqrt(double);
-/* 0xa4472, 53 bytes. Implicit-register fragment (x87 ST0 = X, AL = math error code on entry). Checked square root: for X >= 0 returns sqrt(X) with AL=0 (*flag = 0). For X < 0 reports through 0xedb2d with the incoming AL as error code, returns its result and sets AL=1 (*flag = 1). When AL is 3 the ST0 operand is left on the x87 stack in the original; that stack imbalance is not modelled. */
-double sqrt_checked_a4472(double x, uint32_t code, uint32_t *flag)
+/* Value adapter used by the C trigonometry drafts. */
+static double sqrt_checked_value(double x, uint32_t code, uint32_t *flag)
 {
 	if (x >= 0.0) {
 		if (flag) *flag = 0u;
@@ -21045,7 +21045,7 @@ double sqrt_checked_a4472(double x, uint32_t code, uint32_t *flag)
 double acos_neg_e7df4(double x)
 {
 	uint32_t flag = 0u;
-	double s = sqrt_checked_a4472(1.0 - x * x, 1u, &flag);
+	double s = sqrt_checked_value(1.0 - x * x, 1u, &flag);
 	if (flag != 0u)
 		return s;
 	return atan2_dc1e9(x, s) - 1.5707963267948966;
@@ -21110,7 +21110,7 @@ double ln_checked_fa362(double x, uint32_t *flag)
 double asin_deb1a(double x)
 {
 	uint32_t flag = 0u;
-	double s = sqrt_checked_a4472(1.0 - x * x, 2u, &flag);
+	double s = sqrt_checked_value(1.0 - x * x, 2u, &flag);
 	if (flag != 0u)
 		return s;
 	return atan2_dc1e9(x, s);
@@ -21126,7 +21126,7 @@ void plane_from_points_ce0e8(uint32_t dst, float x1, float y1, float z1, float x
 	float ny = az * bx - bz * ax;
 	float nz = ax * by - bx * ay;
 	uint32_t flag = 0u;
-	double inv = 1.0 / sqrt_checked_a4472((double)ny * ny + (double)nx * nx + (double)nz * nz, 3u, &flag);
+	double inv = 1.0 / sqrt_checked_value((double)ny * ny + (double)nx * nx + (double)nz * nz, 3u, &flag);
 	double k = (double)*(float *)ef_guest_memory_ptr(0x18f664u);
 	double d;
 	nx = (float)(nx * inv);
@@ -21269,7 +21269,7 @@ double profile_term_11b73c(uint32_t a, double p1, double p2)
 	if (!(0.0 < t)) {
 		return 0.0;
 	}
-	t = sqrt_checked_a4472(t, a, &flag);
+	t = sqrt_checked_value(t, a, &flag);
 	inv = 1.0 / md_rd_f64(a + 0x10u);
 	m = d1 * md_rd_f64(0x1958ccu) * inv;
 	s = square_double_b3fd0(d1 * inv);
