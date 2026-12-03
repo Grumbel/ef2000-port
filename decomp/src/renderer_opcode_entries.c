@@ -157,4 +157,50 @@ void select_renderer_detail_c5e02(ef_addr32 cursor)
 {
     dispatch_renderer_detail(cursor);
 }
+
+static uint32_t lookup_global_shape_id(uint32_t incoming_eax,
+                                       ef_addr32 table, uint32_t index);
+#pragma aux lookup_global_shape_id parm [eax] [edi] [ebx] value [eax] modify exact [eax]
+
+static uint32_t lookup_global_shape_id(uint32_t incoming_eax,
+                                       ef_addr32 table, uint32_t index)
+{
+    return (incoming_eax & 0xffff0000u) | EF_U16(table + index * 2u);
+}
+
+static uint8_t renderer_shape_detail_flag(ef_addr32 shape);
+#pragma aux renderer_shape_detail_flag parm [esi] value [al] modify exact [eax]
+
+static uint8_t renderer_shape_detail_flag(ef_addr32 shape)
+{
+    return EF_U8(shape + 0x20u) & 4u;
+}
+
+static uint32_t dispatch_global_shape(void);
+/* The detail interpreter can unwind directly to its caller's saved ESP.
+ * Keep that frame live across both dispatch and the returning error hook. */
+#pragma aux dispatch_global_shape = \
+    "push ebp" "mov ebp,esp" "push ebp" "push esi" "push edi" \
+    "push ebx" "push ecx" "push edx" \
+    "movzx ebx,word ptr [ebp+8]" "mov edi,g_renderer_global_shape_ids" \
+    "call lookup_global_shape_id" "cmp ax,0ffffh" "je short finish_global_shape" \
+    "push g_renderer_stream_stack" "push g_renderer_global_shape_active" \
+    "mov dword ptr g_renderer_global_shape_active,1" "call guest_fn_b3f58" \
+    "mov esi,eax" "call renderer_shape_detail_flag" "test al,al" "mov eax,esi" \
+    "jz short invalid_global_shape" "call select_renderer_detail_c5e02" \
+    "pop g_renderer_global_shape_active" "pop g_renderer_stream_stack" \
+    "finish_global_shape:" "pop edx" "pop ecx" "pop ebx" "pop edi" \
+    "pop esi" "pop ebp" "leave" "jmp short done_global_shape" \
+    "invalid_global_shape:" "movzx eax,word ptr [edi+ebx*2]" "push eax" \
+    "call guest_fn_dead0_x" "push eax" "push offset g_renderer_not_global_shape_message" \
+    "call dword ptr g_gui_error_hook" "jmp select_renderer_detail_c5e02" \
+    "done_global_shape:" parm [] value [eax] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc5d8f. Resolve the shape and render its detail stream in global mode. */
+uint32_t render_global_shape_c5d8f(uint32_t incoming_eax, uint32_t object_index)
+{
+    (void)incoming_eax;
+    (void)object_index;
+    return dispatch_global_shape();
+}
 #endif

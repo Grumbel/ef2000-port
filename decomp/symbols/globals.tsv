@@ -1096,3 +1096,6 @@ addr	size	type	name	evidence	notes
 0x00159064	4	ef_addr32	g_renderer_stream_stack	0xc5e02	stack position saved upon interpreter entry
 0x000c8c56	4	uint32_t	g_renderer_detail_operand	0xc5e08	detail level is the signed upper byte of the live operand
 0x000c5e45	16	ef_addr32[4]	g_renderer_detail_dispatch	0xc5e2d	continuation and return slots for selected records
+0x00159134	4	ef_addr32	g_renderer_global_shape_ids	0xc5d9d	pointer to the table of global shape IDs
+0x0015b554	4	uint32_t	g_renderer_global_shape_active	0xc5db9	global shape mode during nested rendering
+0x00158eb9	23	char[]	g_renderer_not_global_shape_message	0xc5df6	error format for a non-global shape

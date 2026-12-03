@@ -897,4 +897,7 @@ extern ef_addr32 g_renderer_stream_dispatch[]; /* 0x0015b270 */
 extern ef_addr32 g_renderer_stream_stack; /* 0x00159064 */
 extern uint32_t g_renderer_detail_operand; /* 0x000c8c56 */
 extern ef_addr32 g_renderer_detail_dispatch[4]; /* 0x000c5e45 */
+extern ef_addr32 g_renderer_global_shape_ids; /* 0x00159134 */
+extern uint32_t g_renderer_global_shape_active; /* 0x0015b554 */
+extern char g_renderer_not_global_shape_message[]; /* 0x00158eb9 */
 #endif

@@ -7582,6 +7582,11 @@ uint32_t dispatch_word_c5e56(uint32_t *esi);
 void run_renderer_substream_c5f1c(ef_addr32 cursor);
 #pragma aux run_renderer_substream_c5f1c parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 void guest_fn_c5f08_x(void);
+uint32_t render_global_shape_c5d8f(uint32_t incoming_eax, uint32_t object_index);
+#pragma aux render_global_shape_c5d8f parm routine [eax] value [eax] \
+    modify exact [eax ebx ecx edx esi edi ebp]
+ef_addr32 guest_fn_dead0_x(uint32_t key);
+#pragma aux guest_fn_dead0_x parm routine [] value [eax] modify exact [eax ebx ecx edx]
 void select_renderer_detail_c5e02(ef_addr32 cursor);
 #pragma aux select_renderer_detail_c5e02 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 #endif
