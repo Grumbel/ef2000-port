@@ -227,6 +227,30 @@ class SignatureExclusionTests(unittest.TestCase):
                     for reg, value in saved.items():
                         self.assertEqual(cpu.reg_read(getattr(x86, 'UC_X86_REG_' + reg)), value)
 
+    def test_register_entry_without_saves_keeps_the_caller_return_frame(self):
+        code = bytes.fromhex('ffe6')  # jmp esi
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'dispatch.obj'
+            path.write_bytes(b'fixture')
+            module = Module(segments=[None, Segment('text', 'CODE', len(code), 1, True)],
+                            publics=[Public('dispatch_', 1, 0)])
+            module.segments[1].data[:] = code
+            functions = [dict(addr='0x20', size='5', name='dispatch',
+                              state='compiles', sig_status='confirmed')]
+            signatures = [dict(addr='0x20', name='dispatch', inputs='ESI:ef_addr32',
+                               outputs='', preserved='', stack_bytes='0')]
+            source = bytes(128)
+            with patch.object(hybrid_link, 'read_module', return_value=module), \
+                    patch.object(hybrid_link, 'IMAGE_SHA256', hashlib.sha256(source).hexdigest()):
+                blob, report = hybrid_link.link(
+                    [(path, 'hand')], functions, [], {}, source, {}, signatures=signatures)
+
+        writes = dict(efpatch.decode(blob, source, hybrid_link.GUEST_SIZE))
+        self.assertEqual(report['abi_trampolines'], 0)
+        self.assertEqual(writes[0x20][0], 0xe9)
+        target = 0x25 + struct.unpack_from('<i', writes[0x20], 1)[0]
+        self.assertEqual(writes[target][:len(code)], code)
+
     def test_routine_trampoline_forwards_and_removes_stack_arguments(self):
         try:
             import unicorn as uc

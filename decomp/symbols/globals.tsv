@@ -1092,3 +1092,4 @@ addr	size	type	name	evidence	notes
 0x00162fa0	32	uint8_t[32]	g_ra_distance_links	0xfa02c	match distance child nodes
 0x00162fc0	32	uint8_t[32]	g_ra_distance_symbols	0xfa02c	match distance leaf symbols
 0x001631e0	4	uint32_t	g_ra_refill_size	0xfa02c	refill request length
+0x0015b270	4	ef_addr32[]	g_renderer_stream_dispatch	0xc5f2b	base of dispatch slots indexed by a signed byte displacement

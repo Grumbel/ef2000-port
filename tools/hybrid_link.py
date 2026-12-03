@@ -454,9 +454,9 @@ def link(objects, functions, globals_, mechanical_selected, image,
         # see them at the same offsets, so re-push them after the saves. With
         # nothing to save, a direct jump to the body is already correct.
         stack_arg_count = len(re.findall(r'\[ESP\+\d+\]', signature['inputs'], re.I))
-        if stack_arg_count and not regs:
-            # The body removes or leaves its stack arguments exactly as the
-            # original did, so the entry can jump to it directly.
+        if not regs and (stack_arg_count or not callee_pop):
+            # A call/return wrapper with no registers to restore adds a
+            # return address that tail-dispatched code would observe.
             continue
         start = trampoline_cursor
         code = bytearray(0x50 + register_codes[reg] for reg in regs)

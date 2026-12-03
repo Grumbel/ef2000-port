@@ -7578,6 +7578,11 @@ void combine_records_negated_ef942(uint32_t a, uint32_t b, uint32_t out);
 uint32_t run_handler_stack_c425a(void);
 uint32_t store_selector_fe610(void);
 uint32_t dispatch_word_c5e56(uint32_t *esi);
+#ifdef __WATCOMC__
+void run_renderer_substream_c5f1c(ef_addr32 cursor);
+#pragma aux run_renderer_substream_c5f1c parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+void guest_fn_c5f08_x(void);
+#endif
 uint32_t dispatch_relative_c5f08(uint32_t *esi);
 uint32_t jump_target_11f7ef(uint32_t index);
 uint32_t poll_device_ready_a42c4(void);

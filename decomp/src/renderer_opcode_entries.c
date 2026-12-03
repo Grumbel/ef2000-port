@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 /* Four handlers of the renderer object dispatcher 0xc4270, which calls
@@ -63,3 +64,28 @@ void renderer_reset_opcode_b_c54d6(uint32_t index)
     EF_U8(OBJECT_TYPE + index) = TYPE_B;
     rerun(INTERPRET_B, index);
 }
+
+#ifdef __WATCOMC__
+/* Opcode values are signed byte offsets into the dispatch table. */
+static int32_t read_renderer_opcode(ef_addr32 stream);
+#pragma aux read_renderer_opcode parm [esi] value [eax] modify exact [eax]
+
+static int32_t read_renderer_opcode(ef_addr32 stream)
+{
+    return (int16_t)EF_U16(stream);
+}
+
+static void resume_renderer_substream(ef_addr32 stream);
+#pragma aux resume_renderer_substream = \
+    "push esi" "call guest_fn_c5f08_x" "pop esi" "lodsw" \
+    "call read_renderer_opcode" "add esi,2" \
+    "jmp dword ptr g_renderer_stream_dispatch[eax]" \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc5f1c. Run the relative substream, then continue after its operand.
+ * The final handler receives the interpreter's live registers and stack. */
+void run_renderer_substream_c5f1c(ef_addr32 cursor)
+{
+    resume_renderer_substream(cursor);
+}
+#endif
