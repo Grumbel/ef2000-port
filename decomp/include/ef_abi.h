@@ -7582,6 +7582,8 @@ uint32_t dispatch_word_c5e56(uint32_t *esi);
 void run_renderer_substream_c5f1c(ef_addr32 cursor);
 #pragma aux run_renderer_substream_c5f1c parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 void guest_fn_c5f08_x(void);
+void select_renderer_detail_c5e02(ef_addr32 cursor);
+#pragma aux select_renderer_detail_c5e02 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 #endif
 uint32_t dispatch_relative_c5f08(uint32_t *esi);
 uint32_t jump_target_11f7ef(uint32_t index);

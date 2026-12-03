@@ -1,6 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
+#include <stddef.h>
+
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
@@ -87,5 +89,72 @@ static void resume_renderer_substream(ef_addr32 stream);
 void run_renderer_substream_c5f1c(ef_addr32 cursor)
 {
     resume_renderer_substream(cursor);
+}
+
+typedef struct renderer_detail_entry {
+    ef_addr32 cursor;
+    int32_t detail;
+    uint32_t limit;
+    uint32_t dispatch_offset;
+    uint32_t skip;
+} renderer_detail_entry;
+
+typedef char renderer_detail_entry_layout[
+    sizeof(renderer_detail_entry) == 20
+    && offsetof(renderer_detail_entry, cursor) == 0
+    && offsetof(renderer_detail_entry, detail) == 4
+    && offsetof(renderer_detail_entry, limit) == 8
+    && offsetof(renderer_detail_entry, dispatch_offset) == 12
+    && offsetof(renderer_detail_entry, skip) == 16 ? 1 : -1];
+
+static uint32_t scan_renderer_detail(ef_addr32 cursor, uint32_t flags,
+                                     renderer_detail_entry *entry);
+#pragma aux scan_renderer_detail parm [eax] [edx] [ebx] value [eax] \
+    modify exact [eax edx ebx]
+
+static uint32_t scan_renderer_detail(ef_addr32 cursor, uint32_t flags,
+                                     renderer_detail_entry *entry)
+{
+    uint32_t stride = (flags & 0x400u) != 0u ? -2u : 2u;
+    int32_t detail = (int8_t)(g_renderer_detail_operand >> 24);
+    uint16_t limit = EF_U16(cursor);
+    cursor += stride;
+
+    entry->detail = detail;
+    if (detail < (int16_t)limit) {
+        entry->cursor = cursor;
+        entry->limit = limit;
+        return 0u;
+    }
+
+    do {
+        limit = EF_U16(cursor);
+        cursor += stride;
+    } while (detail > (int16_t)limit);
+
+    entry->limit = limit;
+    entry->dispatch_offset = EF_U16(cursor + 0x0eu);
+    entry->skip = EF_U16(cursor + 0x1eu);
+    entry->cursor = cursor + entry->skip + 0x1eu;
+    return 1u;
+}
+
+static void dispatch_renderer_detail(ef_addr32 cursor);
+#pragma aux dispatch_renderer_detail = \
+    "mov g_renderer_stream_stack,esp" "push ebx" "sub esp,20" \
+    "pushfd" "pop edx" "mov eax,esi" "mov ebx,esp" \
+    "call scan_renderer_detail" "test eax,eax" "jz short outside_detail" \
+    "mov esi,[esp]" "mov edx,[esp+4]" "mov ebx,[esp+12]" "mov eax,[esp+16]" \
+    "cmp dx,[esp+8]" "lea esp,[esp+24]" \
+    "jmp dword ptr g_renderer_detail_dispatch[ebx]" \
+    "outside_detail:" "mov esi,[esp]" "mov edx,[esp+4]" "mov eax,[esp+8]" \
+    "mov ebx,[esp+20]" "cmp dx,ax" "lea esp,[esp+24]" \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc5e02. Select the first eligible detail limit and pass its record
+ * to the renderer dispatcher with the original interpreter frame. */
+void select_renderer_detail_c5e02(ef_addr32 cursor)
+{
+    dispatch_renderer_detail(cursor);
 }
 #endif

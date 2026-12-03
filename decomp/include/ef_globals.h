@@ -894,4 +894,7 @@ extern uint8_t g_ra_distance_links[32]; /* 0x00162fa0 */
 extern uint8_t g_ra_distance_symbols[32]; /* 0x00162fc0 */
 extern volatile uint32_t g_ra_refill_size; /* 0x001631e0 */
 extern ef_addr32 g_renderer_stream_dispatch[]; /* 0x0015b270 */
+extern ef_addr32 g_renderer_stream_stack; /* 0x00159064 */
+extern uint32_t g_renderer_detail_operand; /* 0x000c8c56 */
+extern ef_addr32 g_renderer_detail_dispatch[4]; /* 0x000c5e45 */
 #endif
