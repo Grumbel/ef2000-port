@@ -5000,6 +5000,13 @@ uint32_t guest_fn_104694_t(void); /* 0x104694 cdecl */
 uint32_t EF_CDECL guest_fn_1041e4_t(uint32_t a0, uint32_t a1); /* 0x1041e4 cdecl */
 uint32_t guest_fn_111118_t(uint32_t a0); /* 0x111118 cdecl */
 uint32_t guest_fn_1111b1_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x1111b1 cdecl */
+int32_t call_ail_driver_11124c(uint32_t initial_si, uint32_t initial_dx,
+                             ef_addr32 driver, uint32_t command,
+                             ef_addr32 input, ef_addr32 output);
+#ifdef __WATCOMC__
+#pragma aux call_ail_driver_11124c parm caller [esi] [edx] value [eax] modify exact [eax ecx edx]
+#pragma aux guest_fn_11124c_t parm caller [] value [eax] modify exact [eax ecx edx]
+#endif
 uint32_t guest_fn_11124c_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3); /* 0x11124c cdecl */
 uint32_t EF_CDECL guest_fn_111365_t(uint32_t a0); /* 0x111365 cdecl */
 uint32_t EF_CDECL guest_fn_1113ac_t(uint32_t a0, uint32_t a1); /* 0x1113ac cdecl */
