@@ -511,13 +511,15 @@ static void read_renderer_quad(ef_addr32 cursor, uint32_t flags,
 
 typedef struct renderer_quad_winding {
     renderer_curve_winding products;
-    int32_t first_y;
+    uint32_t result_ebx;
+    uint32_t *points;
 } renderer_quad_winding;
 
 typedef char renderer_quad_winding_layout[
-    sizeof(renderer_quad_winding) == 16
+    sizeof(renderer_quad_winding) == 20
     && offsetof(renderer_quad_winding, products) == 0
-    && offsetof(renderer_quad_winding, first_y) == 12 ? 1 : -1];
+    && offsetof(renderer_quad_winding, result_ebx) == 12
+    && offsetof(renderer_quad_winding, points) == 16 ? 1 : -1];
 
 static void pack_renderer_quad(ef_addr32 first, ef_addr32 second,
                                ef_addr32 third, ef_addr32 fourth,
@@ -529,56 +531,72 @@ static void pack_renderer_quad(ef_addr32 first, ef_addr32 second,
                                ef_addr32 third, ef_addr32 fourth,
                                renderer_quad_winding *winding)
 {
-    int32_t x0, y0, x1, y1, x2, y2;
+    uint32_t *points = winding->points;
+    int32_t x0, y0, x1, y1, x2, y_delta;
 
-    g_renderer_quad_corners[0] = (EF_U32(first + 0x1cu) & 0xffff0000u)
-                               | EF_U16(first + 0x1au);
-    g_renderer_quad_corners[1] = (EF_U32(second + 0x1cu) & 0xffff0000u)
-                               | EF_U16(second + 0x1au);
-    g_renderer_quad_corners[2] = (EF_U32(third + 0x1cu) & 0xffff0000u)
-                               | EF_U16(third + 0x1au);
-    g_renderer_quad_corners[3] = (EF_U32(fourth + 0x1cu) & 0xffff0000u)
-                               | EF_U16(fourth + 0x1au);
-    x0 = (int16_t)g_renderer_quad_corners[0];
-    y0 = (int16_t)(g_renderer_quad_corners[0] >> 16);
-    x1 = (int16_t)g_renderer_quad_corners[1];
-    y1 = (int16_t)(g_renderer_quad_corners[1] >> 16);
-    x2 = (int16_t)g_renderer_quad_corners[2];
-    y2 = (int16_t)(g_renderer_quad_corners[2] >> 16);
+    points[0] = (EF_U32(first + 0x1cu) & 0xffff0000u)
+                | EF_U16(first + 0x1au);
+    points[1] = (EF_U32(second + 0x1cu) & 0xffff0000u)
+                | EF_U16(second + 0x1au);
+    points[2] = (EF_U32(third + 0x1cu) & 0xffff0000u)
+                | EF_U16(third + 0x1au);
+    points[3] = (EF_U32(fourth + 0x1cu) & 0xffff0000u)
+                | EF_U16(fourth + 0x1au);
+    x0 = (int16_t)points[0];
+    y0 = (int16_t)(points[0] >> 16);
+    x1 = (int16_t)points[1];
+    y1 = (int16_t)(points[1] >> 16);
+    x2 = (int16_t)points[2];
+    y_delta = (int16_t)(points[2] >> 16) - y0;
+    winding->result_ebx = (uint32_t)y0;
+    if (points == g_renderer_quad_controls) {
+        /* Offset curves subtract the third Y coordinate as a 16-bit word. */
+        y_delta = (int16_t)y_delta;
+        winding->result_ebx = points[3];
+    }
     winding->products.x_delta = x1 - x0;
     winding->products.first_product = (uint32_t)(y1 - y0) * (uint32_t)(x2 - x0);
-    winding->products.second_product = (uint32_t)(y2 - y0) * (uint32_t)(x1 - x0);
-    winding->first_y = y0;
+    winding->products.second_product = (uint32_t)y_delta * (uint32_t)(x1 - x0);
 }
 
 #define DRAW_QUAD_EDGE(control, end, start) \
     #control #end #start "push 2" "call guest_fn_fd164_x"
 
-static void dispatch_quad_curves(ef_addr32 cursor);
-/* The projector returns ZF and the four guest vertex registers. Keep the
- * rasterizer's packed stack arguments and the point-pair cursor in their
- * original guest ABI. */
-#pragma aux dispatch_quad_curves = \
+#define READ_QUAD_FOR_PROJECTION \
     "mov ecx,4" "call dword ptr g_renderer_vertex_hook" \
     "sub esp,8" "pushfd" "pop edx" "mov eax,esp" "call read_renderer_quad" \
     "mov esi,[esp]" "mov eax,[esp+4]" "lea esp,[esp+8]" \
     "mov ebx,g_renderer_projection_vertices" "mov edi,g_renderer_projection_vertices+4" \
     "mov ebp,g_renderer_projection_vertices+8" "mov edx,g_renderer_projection_vertices+12" \
     "test al,1" "jnz short quad_winding" "call guest_fn_c73b0_x" \
-    "jz near ptr quad_done" \
-    "quad_winding:" "sub esp,16" "mov eax,esp" "mov ecx,ebp" "call pack_renderer_quad" \
+    "jz near ptr quad_done"
+
+#define CHECK_QUAD_WINDING(points) \
+    "quad_winding:" "sub esp,20" points \
+    "mov eax,esp" "mov ecx,ebp" "call pack_renderer_quad" \
     "mov ecx,[esp]" "mov eax,[esp+4]" "mov edx,[esp+8]" "mov ebx,[esp+12]" \
-    "lea esp,[esp+16]" "sub eax,ecx" "js near ptr quad_done" \
+    "lea esp,[esp+20]" "sub eax,ecx" "js near ptr quad_done"
+
+#define DRAW_PROJECTED_QUAD \
+    "mov ecx,4" "mov esi,offset g_renderer_quad_controls" "call guest_fn_c8c78_x" \
+    DRAW_QUAD_EDGE(push g_renderer_quad_controls+12, push g_renderer_quad_controls, push g_renderer_quad_corners) \
+    DRAW_QUAD_EDGE(push g_renderer_quad_controls, push g_renderer_quad_controls+4, push g_renderer_quad_corners+4) \
+    DRAW_QUAD_EDGE(push g_renderer_quad_controls+4, push g_renderer_quad_controls+8, push g_renderer_quad_corners+8) \
+    DRAW_QUAD_EDGE(push g_renderer_quad_controls+8, push g_renderer_quad_controls+12, push g_renderer_quad_corners+12)
+
+static void dispatch_quad_curves(ef_addr32 cursor);
+/* The projector returns ZF and the four guest vertex registers. Keep the
+ * rasterizer's packed stack arguments and the point-pair cursor in their
+ * original guest ABI. */
+#pragma aux dispatch_quad_curves = \
+    READ_QUAD_FOR_PROJECTION \
+    CHECK_QUAD_WINDING("mov dword ptr [esp+16],offset g_renderer_quad_corners") \
     "push esi" "mov edi,offset g_renderer_quad_controls" \
     "mov ebx,g_renderer_projection_vertices" "mov esi,g_renderer_projection_vertices+4" "call guest_fn_c737c_x" \
     "mov ebx,g_renderer_projection_vertices+4" "mov esi,g_renderer_projection_vertices+8" "call guest_fn_c737c_x" \
     "mov ebx,g_renderer_projection_vertices+8" "mov esi,g_renderer_projection_vertices+12" "call guest_fn_c737c_x" \
     "mov ebx,g_renderer_projection_vertices+12" "mov esi,g_renderer_projection_vertices" "call guest_fn_c737c_x" \
-    "mov ecx,4" "mov esi,offset g_renderer_quad_controls" "call guest_fn_c8c78_x" \
-    DRAW_QUAD_EDGE(push g_renderer_quad_controls+12, push g_renderer_quad_controls, push g_renderer_quad_corners) \
-    DRAW_QUAD_EDGE(push g_renderer_quad_controls, push g_renderer_quad_controls+4, push g_renderer_quad_corners+4) \
-    DRAW_QUAD_EDGE(push g_renderer_quad_controls+4, push g_renderer_quad_controls+8, push g_renderer_quad_corners+8) \
-    DRAW_QUAD_EDGE(push g_renderer_quad_controls+8, push g_renderer_quad_controls+12, push g_renderer_quad_corners+12) \
+    DRAW_PROJECTED_QUAD \
     "pop esi" "quad_done:" parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 
 /* 0xc71dc. Project a front-facing quad and draw its four curved edges. */
@@ -587,6 +605,44 @@ void draw_renderer_quad_curves_c71dc(ef_addr32 cursor)
     dispatch_quad_curves(cursor);
 }
 
+static void set_renderer_quad_displacement(void);
+#pragma aux set_renderer_quad_displacement parm [] modify exact [eax ecx edx]
+
+static void set_renderer_quad_displacement(void)
+{
+    ef_addr32 second = g_renderer_projection_vertices[1];
+    ef_addr32 fourth = g_renderer_projection_vertices[3];
+
+    g_renderer_quad_displacement[0] = EF_U32(second) - EF_U32(fourth);
+    g_renderer_quad_displacement[1] = EF_U32(second + 4u) - EF_U32(fourth + 4u);
+    g_renderer_quad_displacement[2] = EF_U32(second + 8u) - EF_U32(fourth + 8u);
+}
+
+static void dispatch_offset_quad_curves(ef_addr32 cursor);
+/* The point projectors consume EBX and the ESI/EDI scratch cursors.
+ * They fill the rasterizer's start points, two for each opposite vertex. */
+#pragma aux dispatch_offset_quad_curves = \
+    READ_QUAD_FOR_PROJECTION \
+    CHECK_QUAD_WINDING("mov dword ptr [esp+16],offset g_renderer_quad_controls") \
+    "push esi" "call set_renderer_quad_displacement" \
+    "mov edi,offset g_renderer_quad_corners" "mov esi,offset g_renderer_quad_offset_point" \
+    "mov ebx,g_renderer_projection_vertices" \
+    "call guest_fn_c89cc_x" "call guest_fn_c89f4_x" \
+    "mov ebx,g_renderer_projection_vertices+8" \
+    "call guest_fn_c89f4_x" "call guest_fn_c89cc_x" \
+    DRAW_PROJECTED_QUAD \
+    "pop esi" "quad_done:" parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc8820. Draw a front-facing quad with edge start points projected along
+ * the displacement between its second and fourth vertices. */
+void draw_renderer_offset_quad_curves_c8820(ef_addr32 cursor)
+{
+    dispatch_offset_quad_curves(cursor);
+}
+
+#undef DRAW_PROJECTED_QUAD
+#undef CHECK_QUAD_WINDING
+#undef READ_QUAD_FOR_PROJECTION
 #undef DRAW_QUAD_EDGE
 
 static uint32_t copy_renderer_transform(uint32_t *destination, const uint32_t *source)

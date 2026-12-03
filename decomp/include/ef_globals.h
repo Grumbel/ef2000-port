@@ -909,6 +909,8 @@ extern ef_addr32 g_renderer_vertex_hook; /* 0x00159158 */
 extern ef_addr32 g_renderer_projection_vertices[4]; /* 0x0015b558 */
 extern uint32_t g_renderer_quad_corners[4]; /* 0x0015b568 */
 extern uint32_t g_renderer_quad_controls[4]; /* 0x0015b578 */
+extern uint32_t g_renderer_quad_displacement[3]; /* 0x0015b590 */
+extern uint32_t g_renderer_quad_offset_point[3]; /* 0x0015b59c */
 extern ef_addr32 g_swapped_renderer_dispatch[4]; /* 0x000c4e62 */
 extern uint32_t g_renderer_transform[9]; /* 0x00159108 */
 extern uint32_t g_renderer_transform_product[9]; /* 0x0015b234 */

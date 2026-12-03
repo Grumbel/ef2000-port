@@ -1112,5 +1112,7 @@ addr	size	type	name	evidence	notes
 0x000c8c4b	4	uint32_t	g_renderer_translate_y_operand	0xc8c49	live Y translation operand
 0x00158f48	4	uint32_t	g_renderer_page_selector	0xc55b0	object handler page selector
 0x00158f4c	256	ef_addr32[64]	g_renderer_object_handlers	0xc42c3	object handler table selected by unsigned stream byte offset
-0x0015b568	16	uint32_t[4]	g_renderer_quad_corners	0xc7238	packed projected quad corners
-0x0015b578	16	uint32_t[4]	g_renderer_quad_controls	0xc72b2	packed projected edge control points
+0x0015b568	16	uint32_t[4]	g_renderer_quad_corners	0xc7238	packed start points for quad edge rasterization
+0x0015b578	16	uint32_t[4]	g_renderer_quad_controls	0xc72b2	packed end and control points for quad edge rasterization
+0x0015b590	12	uint32_t[3]	g_renderer_quad_displacement	0xc8910	displacement between the second and fourth vertices
+0x0015b59c	12	uint32_t[3]	g_renderer_quad_offset_point	0xc8926	scratch 3D point for offset projection
