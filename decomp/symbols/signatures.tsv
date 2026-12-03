@@ -4021,3 +4021,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000081c	install_x32_fpe_hook_81c		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Caller ea493 returns the handler-stack result. Saves EBX, ECX and EDX.
 0x0010848c	emulate_x87_atan_10848c	ST0:float10,ST1:float10	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	Two x87 operands become one result. Callers dc1e3 and dc1f8.
 0x0010d1fd	resize_heap_block_10d1fd	EAX:ef_addr32,EDX:uint32_t	EAX:ef_addr32	ebx,ecx,esi,edi,ebp	0	Caller e8686 tests the block pointer; rollback call e86e6 ignores result. Body uses the separate tail at 10d3c4.
+0x0010d235	resize_heap_extent_10d235	EAX:uint32_t,EDX:ef_addr32,EBX:uint32_t,ECX:ef_addr32	EAX:uint32_t	esi,edi,ebp	0	Sole caller 10d21f passes current DS, block, size, and deficit pointer. EAX returns 0 success, 1 blocked, or 2 at heap end.

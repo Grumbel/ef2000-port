@@ -1,0 +1,293 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0010d235",
+  "function_size": 399,
+  "notes": "Use --flat-segments. Fixtures provide the current DS, an address-sorted heap list and neighboring block headers. The shrink-tail free routine is stubbed to record the pointer.",
+  "cases": [
+    {
+      "name": "same_size",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 28,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "24002100"},
+        {"address": "0x1e1104", "hex": "24002100"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "20000000"},
+        {"address": "0x210028", "hex": "00101e00"},
+        {"address": "0x21002c", "hex": "00111e00"},
+        {"address": "0x210044", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "shrink_without_split",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 24,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "24002100"},
+        {"address": "0x1e1104", "hex": "24002100"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "20000000"},
+        {"address": "0x210028", "hex": "00101e00"},
+        {"address": "0x21002c", "hex": "00111e00"},
+        {"address": "0x210044", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "shrink_split",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 1,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "24002100"},
+        {"address": "0x1e1104", "hex": "24002100"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "20000000"},
+        {"address": "0x210028", "hex": "00101e00"},
+        {"address": "0x21002c", "hex": "00111e00"},
+        {"address": "0x210044", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "allocated_neighbor",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 45,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "00111e00"},
+        {"address": "0x1e1104", "hex": "00101e00"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "21000000"}
+      ]
+    },
+    {
+      "name": "heap_end",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 45,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "00111e00"},
+        {"address": "0x1e1104", "hex": "00101e00"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "split_free_neighbor",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 45,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "0000000000000000000000002400210000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "24002100"},
+        {"address": "0x1e1104", "hex": "24002100"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "40000000"},
+        {"address": "0x210028", "hex": "00101e00"},
+        {"address": "0x21002c", "hex": "00111e00"},
+        {"address": "0x210064", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "consume_free_neighbor",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 45,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "24002100"},
+        {"address": "0x1e1104", "hex": "24002100"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "18000000"},
+        {"address": "0x210028", "hex": "00101e00"},
+        {"address": "0x21002c", "hex": "00111e00"},
+        {"address": "0x21003c", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "consume_two_neighbors",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 80,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "0000000000000000008020000000000000000000000000000000000000000000"},
+        {"address": "0x208000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "24002100"},
+        {"address": "0x1e1104", "hex": "38002100"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "14000000"},
+        {"address": "0x210028", "hex": "00101e00"},
+        {"address": "0x21002c", "hex": "38002100"},
+        {"address": "0x210038", "hex": "26000000"},
+        {"address": "0x21003c", "hex": "24002100"},
+        {"address": "0x210040", "hex": "00111e00"},
+        {"address": "0x21005e", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "partial_growth_then_heap_end",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 128,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "0000000000000000000000002400210000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "24002100"},
+        {"address": "0x1e1104", "hex": "24002100"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "14000000"},
+        {"address": "0x210028", "hex": "00101e00"},
+        {"address": "0x21002c", "hex": "00111e00"},
+        {"address": "0x210038", "hex": "ffffffff"}
+      ]
+    },
+    {
+      "name": "size_wrap",
+      "registers": {
+        "eax": 16,
+        "edx": 2162696,
+        "ebx": 4294967295,
+        "ecx": 1966080,
+        "esi": 22,
+        "edi": 28,
+        "ebp": 89
+      },
+      "memory": [
+        {"address": "0x16464c", "hex": "00002000"},
+        {"address": "0x200000", "hex": "00000000000000000000000000101e0000000000000000001300000017000000"},
+        {"address": "0x208000", "hex": "0000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x4dd8a0", "hex": "a5"},
+        {"address": "0x1e0000", "hex": "cdab000000000000"},
+        {"address": "0xfa9d2", "hex": "a304001e00c3"},
+        {"address": "0x1e1004", "hex": "00000000"},
+        {"address": "0x1e1008", "hex": "00111e00"},
+        {"address": "0x1e1104", "hex": "00101e00"},
+        {"address": "0x1e1108", "hex": "00000000"},
+        {"address": "0x210004", "hex": "21000000"},
+        {"address": "0x210024", "hex": "ffffffff"}
+      ]
+    }
+  ]
+}
