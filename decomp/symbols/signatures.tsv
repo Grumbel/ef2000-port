@@ -4065,3 +4065,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c8820	draw_renderer_offset_quad_curves_c8820	ESI:ef_addr32	ESI:ef_addr32		0	Opcode callers c87f3 and c880c pass the cursor. Projector returns ZF and vertex registers; rasterizers inherit the original stack.
 0x000c3ae8	configure_vesa_framebuffer_c3ae8		EAX:ef_addr32		0	Caller d1d40 invokes setup after the VESA query and row-table initialization. Preserves non-EAX registers.
 0x00004f18	select_kots_team_4f18			ebx,ecx,edx,esi,edi,ebp	0	Lobby callback reached through kotsClickTeam at 0x84bcc. Preserves non-EAX registers.
+0x000ab324	save_parser_state_ab324	EAX:uint32_t,EDX:uint32_t,EBP:ef_addr32	EAX:uint32_t		0	Callers 28627 and 287a6 pass handle and mode. Invalid modes use incoming EBP. Native adapter preserves EBX, ECX, ESI, EDI and EBP.

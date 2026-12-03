@@ -3242,7 +3242,10 @@ void claim_unit_slot_39e0c(int16_t unit_id);
 uint32_t guest_fn_cd150(int32_t cell); /* 0xcd150 EAX */
 uint32_t guest_fn_1e214(int32_t a, int32_t b, int32_t c, int32_t d); /* 0x1e214 EAX/EDX/EBX/ECX */
 uint16_t guest_fn_cd258(void); /* 0xcd258 -> AX */
-void guest_fn_ab324(uint32_t a, uint32_t b); /* 0xab324 EAX/EDX */
+uint32_t save_parser_state_ab324(uint32_t handle, uint32_t mode); /* 0xab324 */
+#ifdef __WATCOMC__
+#pragma aux save_parser_state_ab324 parm [eax] [edx] value [eax] modify exact [eax edx]
+#endif
 void guest_fn_ab47c(uint32_t a); /* 0xab47c EAX */
 void guest_fn_a29f8(void); /* 0xa29f8 */
 void guest_fn_a2bdc(void); /* 0xa2bdc */

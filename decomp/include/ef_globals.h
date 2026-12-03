@@ -948,4 +948,13 @@ extern uint32_t g_vesa_bank_step; /* 0x0041f3e8 */
 extern const char g_video_missing_linear_message; /* 0x0018eeb4 */
 extern const char g_video_buffer_allocation_message; /* 0x0018eec8 */
 
+extern uint32_t g_parser_variable_slots[30]; /* 0x00418708 */
+extern uint8_t g_parser_variable_record_flags[30]; /* 0x0041948e */
+extern int16_t g_script_return_count; /* 0x004194ac */
+extern ef_addr32 g_script_return_table[]; /* 0x00418e38 */
+extern ef_addr32 g_script_current_instruction; /* 0x004191dc */
+extern uint16_t g_parser_saved_order_target; /* 0x00137202 */
+extern const char g_parser_return_save_error; /* 0x0018d994 */
+extern const char g_parser_position_save_error; /* 0x0018d9b0 */
+
 #endif

@@ -65,7 +65,7 @@ void write_save_header_285b8(void)
     handle = guest_fn_a7948((ef_addr32)(uintptr_t)name);
     if (handle == 0xffffffffu)
         ui_report_missing_record(0x00182378u);
-    guest_fn_ab324(handle, 0);
+    save_parser_state_ab324(handle, 0);
     guest_fn_a7990(handle);
 }
 

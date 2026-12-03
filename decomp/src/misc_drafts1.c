@@ -30,7 +30,7 @@ void open_named_file_28744(void)
         guest_sprintf_a4342(buf, 0x001823c8u, 0x00125208u);
     handle = open_slot_a7948(0u, 0u, 0u, 0u, buf);
     if (handle != -1) {
-        guest_fn_ab324((uint32_t)handle, 2u);
+        save_parser_state_ab324((uint32_t)handle, 2u);
         close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
     }
 }
