@@ -1022,3 +1022,4 @@ addr	size	type	name	evidence	notes
 0x00132a5f	1	uint8_t	g_x32_dpmi_submode	0x10d3d2 and 0x10d817 choose heap growth path	mode-1 flag paired with g_dos_extender_mode
 0x0016464c	4	ef_addr32	g_heap_list_head	0x10d2ac starts the owner lookup	address-sorted heap list
 0x004dd8a0	1	uint8_t	g_heap_resize_latch	0x10d305 and 0x10d346 clear it	invalidated when the resize modifies the free list
+0x0017f05d	1	uint8_t	g_x87_irq_number	0x120b17 adds the x87 IRQ to the PIC remap delta	legacy PIC IRQ used by the X-32 installer
