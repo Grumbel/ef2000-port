@@ -299,5 +299,37 @@ class SignatureExclusionTests(unittest.TestCase):
                                     for item in report['excluded']))
 
 
+    def test_explicit_native_return_leaves_extra_result_register_live(self):
+        image = bytes(128)
+        with tempfile.TemporaryDirectory() as directory:
+            header = Path(directory) / 'abi.h'
+            header.write_text(
+                '#pragma aux evaluate parm [eax] ' + chr(92) + '\n'
+                '    value [edx eax] modify exact [eax edx esi]\n')
+            abi = hybrid_link.load_explicit_register_results(header)
+            self.assertEqual(abi, {'evaluate': (('edx', 'eax'), {'eax', 'edx', 'esi'})})
+            path = Path(directory) / 'evaluate.obj'
+            path.write_bytes(b'')
+            module = Module(segments=[None, Segment('text', 'CODE', 1, 1, True)],
+                            publics=[Public('evaluate_', 1, 0)])
+            module.segments[1].data[:] = b'\xc3'
+            functions = [dict(addr='0x20', size='8', name='evaluate',
+                              state='compiles', sig_status='confirmed')]
+            signatures = [dict(addr='0x20', inputs='EAX:uint32_t',
+                               outputs='EAX:uint64_t,ESI:uint32_t',
+                               preserved='ecx,edi,ebp', stack_bytes='0')]
+            with (patch.object(hybrid_link, 'read_module', return_value=module),
+                  patch.object(hybrid_link, 'IMAGE_SHA256', hashlib.sha256(image).hexdigest())):
+                blob, report = hybrid_link.link(
+                    [(path, 'hand')], functions, [], {}, image, {},
+                    signatures=signatures, explicit_register_results=abi)
+
+        writes = dict(efpatch.decode(blob, image, hybrid_link.GUEST_SIZE))
+        self.assertEqual(report['functions_redirected'], 1)
+        arena = writes[hybrid_link.DEFAULT_ARENA]
+        self.assertEqual(arena[1:5], b'\x51\x55\x57\xe8')
+        self.assertEqual(arena[9:], b'\x5f\x5d\x59\xc3')
+
+
 if __name__ == '__main__':
     unittest.main()

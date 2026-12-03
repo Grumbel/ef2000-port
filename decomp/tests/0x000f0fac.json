@@ -1,0 +1,49 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f0fac",
+  "function_size": 82,
+  "notes": "Run with --flat-segments. Checks the mantissa return and full ESI from the final sum.",
+  "cases": [
+    {
+      "name": "linear",
+      "registers": {"eax": 0, "edx": 2147483648, "ebx": 1, "ecx": "0x1e1000", "esi": 2775597056},
+      "memory": [{"address": "0x1e1000", "hex": "0000000000000000000000000000000000c00040"}]
+    },
+    {
+      "name": "cubic",
+      "registers": {"eax": 0, "edx": 2147483648, "ebx": 1, "ecx": "0x1e1000", "esi": 2775597056},
+      "memory": [{"address": "0x1e1000", "hex": "00000000000000c0004000000000000000a00140"}]
+    },
+    {
+      "name": "negative",
+      "registers": {"eax": 0, "edx": 2147483648, "ebx": 1, "ecx": "0x1e1000", "esi": 2775629824},
+      "memory": [{"address": "0x1e1000", "hex": "00000000000000c0004000000000000000a00140"}]
+    },
+    {
+      "name": "zero",
+      "registers": {"eax": 0, "edx": 0, "ebx": 1, "ecx": "0x1e1000", "esi": 2775580672},
+      "memory": [{"address": "0x1e1000", "hex": "00000000000000c0004000000000000000a00140"}]
+    },
+    {
+      "name": "mixed_sign",
+      "registers": {"eax": 0, "edx": 2684354560, "ebx": 2, "ecx": "0x1e1000", "esi": 2775597055},
+      "memory": [{"address": "0x1e1000", "hex": "0000000000000080ffbf0000000000000080fc3f00000000000000c00040"}]
+    },
+    {
+      "name": "zero_coefficients",
+      "registers": {"eax": 0, "edx": 2147483648, "ebx": 3, "ecx": "0x1e1000", "esi": 2775629822},
+      "memory": [{"address": "0x1e1000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"}]
+    },
+    {
+      "name": "original_table_f0372",
+      "registers": {"eax": 0, "edx": 2684354560, "ebx": 8, "ecx": "0xf0372", "esi": 2775597054},
+      "memory": []
+    },
+    {
+      "name": "original_table_f09e2",
+      "registers": {"eax": 0, "edx": 3221225472, "ebx": 8, "ecx": "0xf09e2", "esi": 2775629821},
+      "memory": []
+    }
+  ]
+}

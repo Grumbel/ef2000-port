@@ -162,11 +162,67 @@ void log_times_extended_f07cd(ef_addr32 operand, ef_addr32 result)
                            low, high, exponents);
 }
 
+typedef struct soft_extended_accumulator {
+    uint32_t low;
+    uint32_t high;
+    uint32_t exponent;
+} soft_extended_accumulator;
+
+typedef char soft_accumulator_high_offset[(offsetof(soft_extended_accumulator, high) == 4) ? 1 : -1];
+typedef char soft_accumulator_exponent_offset[(offsetof(soft_extended_accumulator, exponent) == 8) ? 1 : -1];
+
+static uint32_t read_soft_coefficient_word(ef_addr32 address);
+static uint32_t read_soft_coefficient_dword(ef_addr32 address);
+static void add_soft_coefficient(soft_extended_accumulator *acc,
+                                 uint32_t low, uint32_t high,
+                                 uint32_t exponents);
+static uint64_t return_soft_accumulator(const soft_extended_accumulator *acc);
+#pragma aux read_soft_coefficient_word = "movzx eax,word ptr cs:[eax]" \
+    parm [eax] value [eax] modify exact [eax]
+#pragma aux read_soft_coefficient_dword = "mov eax,cs:[eax]" \
+    parm [eax] value [eax] modify exact [eax]
+#pragma aux add_soft_coefficient = \
+    "mov eax,[edi]" "mov edx,[edi+4]" \
+    "call soft_extended_sum_registers" \
+    "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],esi" \
+    parm [edi] [ebx] [ecx] [esi] modify exact [eax ebx ecx edx esi]
+#pragma aux return_soft_accumulator = \
+    "mov eax,[edi]" "mov edx,[edi+4]" "mov esi,[edi+8]" \
+    parm [edi] value [edx eax] modify exact [eax edx esi]
+
+/* 0xf0fac. Evaluate a highest-degree-first coefficient table in CS
+ * using the software extended multiply and add for every Horner step. */
+uint64_t evaluate_soft_extended_polynomial_f0fac(uint32_t low, uint32_t high,
+                                                uint32_t degree,
+                                                ef_addr32 coefficients,
+                                                uint32_t exponent)
+{
+    soft_extended_accumulator acc;
+    uint32_t argument_exponent = (exponent & 0xffffu) << 16;
+
+    acc.low = read_soft_coefficient_dword(coefficients);
+    acc.high = read_soft_coefficient_dword(coefficients + 4u);
+    acc.exponent = read_soft_coefficient_word(coefficients + 8u);
+    do {
+        uint32_t coefficient_low, coefficient_high, coefficient_exponent;
+
+        store_extended_product((ef_addr32)&acc, acc.low, acc.high, low, high,
+                               argument_exponent | (uint16_t)acc.exponent);
+        coefficients += 10u;
+        coefficient_low = read_soft_coefficient_dword(coefficients);
+        coefficient_high = read_soft_coefficient_dword(coefficients + 4u);
+        coefficient_exponent = read_soft_coefficient_word(coefficients + 8u);
+        add_soft_coefficient(&acc, coefficient_low, coefficient_high,
+                             (coefficient_exponent << 16) | (uint16_t)acc.exponent);
+    } while (--degree != 0u);
+    return return_soft_accumulator(&acc);
+}
+
 static void evaluate_extended_polynomial(ef_addr32 record, ef_addr32 coefficients,
                                          uint32_t degree);
 #pragma aux evaluate_extended_polynomial = \
     "mov eax,[edi]" "mov edx,[edi+4]" "movzx esi,word ptr [edi+8]" \
-    "call soft_extended_polynomial_registers" \
+    "call evaluate_soft_extended_polynomial_f0fac" \
     "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],si" \
     parm [edi] [ecx] [ebx] modify exact [eax ebx edx esi]
 

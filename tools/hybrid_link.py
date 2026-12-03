@@ -207,6 +207,17 @@ def load_routine_pragmas(path):
     return pragmas
 
 
+def load_explicit_register_results(path):
+    """Read body ABIs that declare native results and exact extra clobbers."""
+    text = path.read_text().replace("\\\n", " ")
+    matches = re.finditer(
+        r'(?m)^\s*#pragma\s+aux\s+(\w+)\s+parm[^\n]*?'
+        r'\bvalue\s*\[([^\]]+)\]\s+modify\s+exact\s*\[([^\]]*)\]',
+        text)
+    return {match[1]: (tuple(match[2].lower().split()), set(match[3].lower().split()))
+            for match in matches}
+
+
 def align(value, boundary):
     return (value + boundary - 1) // boundary * boundary
 
@@ -247,7 +258,7 @@ def load_objects(hand_dirs, mechanical_dir, report_path):
 def link(objects, functions, globals_, mechanical_selected, image,
          abi_aliases, arena_base=DEFAULT_ARENA, explicit_excludes=None,
          signatures=None, variadic_names=(), *, allow_english=False,
-         routine_pragmas=None):
+         routine_pragmas=None, explicit_register_results=None):
     digest = hashlib.sha256(image).digest()
     english = allow_english and digest.hex() == ENGLISH_IMAGE_SHA256
     if digest.hex() != IMAGE_SHA256 and not english:
@@ -405,8 +416,16 @@ def link(objects, functions, globals_, mechanical_selected, image,
             continue
         outputs = [item.strip() for item in signature['outputs'].split(',') if item.strip()]
         if len(outputs) > 1:
-            signature_skip_reasons[address] = 'multiple return registers need a custom trampoline'
-            continue
+            name = function_by_addr[address]['name']
+            native, modified = (explicit_register_results or {}).get(name, ((), set()))
+            extra_results = {item.split(':', 1)[0].lower() for item in outputs[1:]}
+            if (record['origin'] != 'hand' or outputs[0] != 'EAX:uint64_t'
+                    or native != ('edx', 'eax')
+                    or extra_results & (set(native) | preserved)
+                    or not extra_results <= (modified & register_codes.keys())):
+                signature_skip_reasons[address] = 'multiple return registers need a custom trampoline'
+                continue
+            preserved.difference_update(native)
         if signature.get('name', function_by_addr[address]['name']) in variadic_names:
             # A finite argument-copy wrapper cannot forward the unknown suffix.
             # Handwritten C variadic definitions use Watcom's caller-cleaned
@@ -738,7 +757,8 @@ def main(argv=None):
                             load_abi_aliases(args.abi_header), args.arena_base,
                             explicit_excludes, read_tsv(args.signatures),
                             load_variadic_names(args.abi_header),
-                            routine_pragmas=load_routine_pragmas(args.abi_header))
+                            routine_pragmas=load_routine_pragmas(args.abi_header),
+                            explicit_register_results=load_explicit_register_results(args.abi_header))
         args.output.parent.mkdir(parents=True, exist_ok=True)
         with args.output.open('xb') as stream:
             stream.write(blob)

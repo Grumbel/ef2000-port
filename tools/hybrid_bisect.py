@@ -233,6 +233,7 @@ def main(argv=None):
         source = load_image(executable=args.executable) if args.native else image.read_bytes()
         aliases = hybrid_link.load_abi_aliases(args.abi_header)
         variadic_names = hybrid_link.load_variadic_names(args.abi_header)
+        register_results = hybrid_link.load_explicit_register_results(args.abi_header)
         persistent_excludes = hybrid_link.load_exclusions(args.exclude_list, len(source))
         for item in args.exclude_address:
             address_text, separator, reason = item.partition(':')
@@ -245,7 +246,8 @@ def main(argv=None):
                                            source, aliases,
                                            explicit_excludes=persistent_excludes,
                                            signatures=signatures,
-                                           variadic_names=variadic_names)
+                                           variadic_names=variadic_names,
+                                           explicit_register_results=register_results)
         initial_writes = decode_patch(initial_blob, source, hybrid_link.GUEST_SIZE)
         initial_addresses = {address for address, _ in initial_writes
                              if address < len(source)}
@@ -321,7 +323,8 @@ def main(argv=None):
             blob, report = hybrid_link.link(
                 objects, functions, globals_, selected, source, aliases,
                 explicit_excludes=excluded_map, signatures=signatures,
-                variadic_names=variadic_names)
+                variadic_names=variadic_names,
+                explicit_register_results=register_results)
             patch_path.write_bytes(blob)
             trial_output = output / f'trial-{run_number:02d}'
             if args.native:

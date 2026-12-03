@@ -99,7 +99,7 @@ def read_signature(path, address):
     outputs = tuple('ST0' if x.partition(':')[2] == 'double' else x.split(':', 1)[0]
                     for x in row['outputs'].split(',') if x)
     preserved = tuple(x for x in row['preserved'].split(',') if x)
-    if row['outputs'] == 'EAX:uint64_t':
+    if row['outputs'].split(',')[0] == 'EAX:uint64_t':
         outputs += ('EDX',)
     for register in outputs + preserved:
         if register != 'ST0':
