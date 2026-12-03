@@ -1,0 +1,73 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000c4281",
+  "function_size": 30,
+  "max_instructions": 10000,
+  "notes": "The cursor in EBX selects the drain range independently of the global count. Callbacks log ESI and EBX in order and clobber all general registers.",
+  "cases": [
+    {
+      "name": "empty",
+      "registers": {"ebx": 1343062},
+      "memory": [
+        {"address": "0x146e50", "hex": "0700"},
+        {"address": "0x147e56", "hex": "a5a5a5a5"},
+        {"address": "0x530000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x550000", "hex": "a1000053008934c504005300891cc508005300ff0500005300b8ffffffffbbffffffffb9ffffffffbaffffffffbeffffffffbfffffffffbdffffffffc3"},
+        {"address": "0x148e5b", "hex": "00"},
+        {"address": "0x148e69", "hex": "04"},
+        {"address": "0x148e82", "hex": "08"},
+        {"address": "0xc3f88", "hex": "00005500"},
+        {"address": "0xc3f8c", "hex": "00005500"},
+        {"address": "0xc3f90", "hex": "00005500"}
+      ]
+    },
+    {
+      "name": "unaligned_handler_offset",
+      "registers": {"ebx": 1343064},
+      "memory": [
+        {"address": "0x146e50", "hex": "0700"},
+        {"address": "0x147e56", "hex": "1100a5a5a5a5"},
+        {"address": "0x530000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x550000", "hex": "a1000053008934c504005300891cc508005300ff0500005300b8ffffffffbbffffffffb9ffffffffbaffffffffbeffffffffbfffffffffbdffffffffc3"},
+        {"address": "0x148e5b", "hex": "00"},
+        {"address": "0x148e69", "hex": "05"},
+        {"address": "0x148e82", "hex": "08"},
+        {"address": "0xc3f88", "hex": "00005500"},
+        {"address": "0xc3f8d", "hex": "00005500"}
+      ]
+    },
+    {
+      "name": "reverse",
+      "registers": {"ebx": 1343068},
+      "memory": [
+        {"address": "0x146e50", "hex": "0700"},
+        {"address": "0x147e56", "hex": "030011002a00a5a5a5a5"},
+        {"address": "0x530000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x550000", "hex": "a1000053008934c504005300891cc508005300ff0500005300b8ffffffffbbffffffffb9ffffffffbaffffffffbeffffffffbfffffffffbdffffffffc3"},
+        {"address": "0x148e5b", "hex": "00"},
+        {"address": "0x148e69", "hex": "04"},
+        {"address": "0x148e82", "hex": "08"},
+        {"address": "0xc3f88", "hex": "00005500"},
+        {"address": "0xc3f8c", "hex": "00005500"},
+        {"address": "0xc3f90", "hex": "00005500"}
+      ]
+    },
+    {
+      "name": "repeated",
+      "registers": {"ebx": 1343066},
+      "memory": [
+        {"address": "0x146e50", "hex": "0700"},
+        {"address": "0x147e56", "hex": "11001100a5a5a5a5"},
+        {"address": "0x530000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"},
+        {"address": "0x550000", "hex": "a1000053008934c504005300891cc508005300ff0500005300b8ffffffffbbffffffffb9ffffffffbaffffffffbeffffffffbfffffffffbdffffffffc3"},
+        {"address": "0x148e5b", "hex": "00"},
+        {"address": "0x148e69", "hex": "04"},
+        {"address": "0x148e82", "hex": "08"},
+        {"address": "0xc3f88", "hex": "00005500"},
+        {"address": "0xc3f8c", "hex": "00005500"},
+        {"address": "0xc3f90", "hex": "00005500"}
+      ]
+    }
+  ]
+}

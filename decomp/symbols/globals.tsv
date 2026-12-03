@@ -1037,3 +1037,6 @@ addr	size	type	name	evidence	notes
 0x00120cce	2	uint16_t	g_x87_mode1_restore_selector	0xedd98 supplies the selector to the disable routine	mode-1 selector
 0x0017d4fc	1	uint8_t	g_x87_context_installed	0x10e7a3 sets it and 0x10e7e4 tests it	segmented x87 emulation enabled
 0x0017d4fd	1	uint8_t	g_x87_multiplex_installed	0x10e72d sets it and 0x10e7ba tests it	DOS multiplex x87 emulation enabled
+0x00146e50	2	uint16_t	g_renderer_handler_count	c425a loads the word count
+0x00147e56	2	uint16_t	g_renderer_handler_stack	c425a and c4281 use this as the word stack base
+0x000c3f88	4	ef_addr32	g_renderer_handler_table	c427a indexes the table by the slot kind byte

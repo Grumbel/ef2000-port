@@ -7494,6 +7494,7 @@ void int_to_extended_eff6e(int32_t value, uint32_t out); /* 0xeff6e */
 int32_t extended_to_int_efeff(uint32_t rec); /* 0xefeff */
 void combine_records_negated_ef942(uint32_t a, uint32_t b, uint32_t out); /* 0xef942 */
 uint32_t run_handler_stack_c425a(void); /* 0xc425a */
+ef_addr32 drain_renderer_handler_stack_c4281(ef_addr32 cursor); /* 0xc4281 */
 uint32_t store_selector_fe610(void); /* 0xfe610 */
 uint32_t dispatch_word_c5e56(uint32_t *esi); /* 0xc5e56 */
 uint32_t dispatch_relative_c5f08(uint32_t *esi); /* 0xc5f08 */

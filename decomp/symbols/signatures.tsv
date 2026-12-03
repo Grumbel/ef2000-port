@@ -4029,3 +4029,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000eddc3	restore_x87_emulator_eddc3			esi,edi,ebp	0	Caller eddb3 restores EBX, ECX and EDX. The saved handler selector is used in DS during the DOS call.
 0x000edd49	uninstall_x87_emulation_edd49	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Caller a4568 forwards incoming EAX. The callback caller restores saved EDX and does not consume EAX.
 0x0010e7b5	disable_x87_emulator_10e7b5	EAX:ef_addr32,DX:uint16_t	AL:uint8_t	ebx,ecx,esi,edi,ebp	0	Caller edda1 supplies mode-1 selector; eddaa supplies retained EAX and zero selector and tests AL. Restores ES.
+0x000c4281	drain_renderer_handler_stack_c4281	EBX:ef_addr32	EBX:ef_addr32		0	Shared entry via c4269; EBX is the cursor, returns the stack base. Callbacks take ESI=index, EBX=kind and can clobber other GPR. Caller c4167 wraps the entire dispatch in PUSHA/POPA.
