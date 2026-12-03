@@ -1,0 +1,15 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000c5261",
+  "function_size": 120,
+  "notes": "Checks the original decoders, matrix builder and pool allocator, including the cursor, continuation, and final matrix word.",
+  "cases": [
+    {"name": "three_angles", "registers": {"ebx": "0x1e0002", "edi": "0xc5384", "edx": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "123456789abcdeadbeef1234567843218765"}, {"address": "0x15f938", "hex": "00000000"}]},
+    {"name": "zero_angles", "registers": {"ebx": "0x1e0002", "edi": "0xc5384", "edx": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "000000000000deadbeef1234567843218765"}, {"address": "0x15f938", "hex": "05000000"}]},
+    {"name": "sign_and_alignment_bits", "registers": {"ebx": "0x1e0002", "edi": "0xc5390", "edx": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "80017fffffffdeadbeef1234567843218765"}, {"address": "0x15f938", "hex": "0c000000"}]},
+    {"name": "decoder_remaps_c0", "registers": {"ebx": "0x1e0002", "edi": "0xc5372", "edx": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "00c0002200c0deadbeef1234567843218765"}, {"address": "0x15f938", "hex": "02000000"}]},
+    {"name": "scaled_decoder", "registers": {"ebx": "0x1e0002", "edi": "0xc53cf", "edx": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "02d09999c000deadbeef1234567843218765"}, {"address": "0x15f938", "hex": "40000000"}]},
+    {"name": "matrix_copy_order_and_angle_registers", "registers": {"ebx": "0x1e0002", "edi": "0xc5384", "edx": "0x1e2000"}, "memory": [{"address": "0x1e0002", "hex": "123456789abcdeadbeef1234567843218765"}, {"address": "0x15f938", "hex": "00000000"}, {"address": "0xe7a7c", "hex": "e97f950f00"}, {"address": "0x1e1000", "hex": "66891d00111e0066893504111e0066893d08111e00c3"}, {"address": "0x1590c0", "hex": "341200001032547698efcdabbadcfe00efbeadde444444447f7f7f7f0000000154637281"}]}
+  ]
+}

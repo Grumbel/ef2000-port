@@ -21488,6 +21488,39 @@ ef_addr32 drain_renderer_handler_stack_c4281(ef_addr32 cursor)
     return cursor;
 }
 
+extern uint32_t g_renderer_rotation_matrix;
+
+static ef_addr32 decode_renderer_angles(ef_addr32 cursor, ef_addr32 decode_word);
+static uint64_t return_renderer_rotation(uint32_t last, ef_addr32 continuation,
+                                         ef_addr32 cursor);
+#pragma aux decode_renderer_angles = \
+    "call edi" "call edi" "call edi" \
+    parm [ebx] [edi] value [ebx] modify exact [eax ebx]
+#pragma aux return_renderer_rotation = \
+    "nop" parm [eax] [edx] [ebx] value [edx eax] modify exact [eax edx ebx]
+
+/* 0xc5261. Decode three angle words, replace them with a pointer to the
+ * generated matrix, and advance over the original command's operand area. */
+uint64_t append_renderer_rotation_c5261(ef_addr32 cursor, ef_addr32 decode_word,
+                                        ef_addr32 continuation)
+{
+    ef_addr32 angles = decode_renderer_angles(cursor, decode_word);
+    ef_addr32 matrix = (ef_addr32)&g_renderer_rotation_matrix;
+    ef_addr32 destination;
+    uint32_t entry, last = 0u;
+
+    angles -= 6u;
+    build_rotation_matrix_e7a7c(EF_U16(angles), EF_U16(angles + 2u),
+                               EF_U16(angles + 4u));
+    destination = next_pool_record_e3c20();
+    EF_U32(angles) = destination;
+    for (entry = 0; entry < 9u; ++entry) {
+        last = EF_U32(matrix + 4u * entry);
+        EF_U32(destination + 4u * entry) = last;
+    }
+    return return_renderer_rotation(last, continuation, angles + 0x12u);
+}
+
 /* 0xc425a. Start the shared drain at the current top of the stack. */
 uint32_t run_handler_stack_c425a(void)
 {

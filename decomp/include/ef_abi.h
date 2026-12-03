@@ -7253,6 +7253,12 @@ void build_rotation_matrix_e95c0(uint32_t a, uint32_t b, uint32_t c);
 
 void build_rotation_matrix_e977c(uint32_t a, uint32_t b, uint32_t c);
 
+uint64_t append_renderer_rotation_c5261(ef_addr32 cursor, ef_addr32 decode_word,
+                                        ef_addr32 continuation); /* 0xc5261 */
+#ifdef __WATCOMC__
+#pragma aux append_renderer_rotation_c5261 parm [ebx] [edi] [edx] \
+    value [edx eax] modify exact [eax ebx ecx edx]
+#endif
 void build_rotation_matrix_e7a7c(uint32_t ebx, uint32_t esi, uint32_t edi);
 
 void mix_word_block_d7cb8(void);
