@@ -170,8 +170,8 @@ def validate_spec(spec, signature, image_size, default_guest_size=0x4000000):
             registers['fpu_control'] = fpu_control
         if 'x87_input' in case:
             value = bytes.fromhex(case['x87_input'])
-            if len(value) != 10 or sentinel + 16 > guest_size:
-                raise ValueError(f'case {name}: invalid 80-bit x87 input')
+            if not 0 < len(value) <= 80 or len(value) % 10 or sentinel + 6 + len(value) > guest_size:
+                raise ValueError(f'case {name}: invalid sequence of 80-bit x87 inputs')
             registers['x87_input'] = value
         args = [number(item, 'stack argument') for item in case.get('stack_args', [])]
         if len(args) != signature.stack_args_bytes // 4:
@@ -265,9 +265,13 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
 
     x87_input = inputs.get('x87_input')
     if x87_input is not None:
-        # FLD m80real from the bytes that follow this six-byte instruction.
-        cpu.mem_write(sentinel, b'\xdb\x2d' + struct.pack('<I', sentinel + 6) + x87_input)
-        cpu.emu_start(sentinel, sentinel + 6, count=1)
+        # Load the supplied values from bottom to top using FLD m80real.
+        cpu.mem_write(sentinel + 6, x87_input)
+        for offset in range(0, len(x87_input), 10):
+            operand = sentinel + 6 + offset
+            cpu.mem_write(sentinel, b'\xdb\x2d' + struct.pack('<I', operand))
+            cpu.ctl_remove_cache(sentinel, sentinel + 6)
+            cpu.emu_start(sentinel, sentinel + 6, count=1)
 
     writes = []
     blocks = set()

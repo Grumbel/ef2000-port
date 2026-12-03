@@ -1,0 +1,44 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0010848c",
+  "function_size": 52,
+  "notes": "The remaining original arctangent primitive runs with two live 80-bit operands. Stack inputs are listed bottom to top.",
+  "cases": [
+    {
+      "name": "first_quadrant",
+      "x87_input": "0000000000000080ff3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "negative_x",
+      "x87_input": "0000000000000080ff3f0000000000000080ffbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "negative_y",
+      "x87_input": "0000000000000080ffbf0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "third_quadrant",
+      "x87_input": "0000000000000080ffbf0000000000000080ffbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "zero_y",
+      "x87_input": "000000000000000000000000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "zero_x",
+      "x87_input": "0000000000000080ff3f00000000000000000000",
+      "fpu_control": 895
+    },
+    {
+      "name": "deeper_stack",
+      "x87_input": "00000000000000800140000000000000008000c00000000000000080fd3f000000000000008002400000000000000080004000000000000000c0ff3f",
+      "fpu_control": 1919
+    }
+  ]
+}
