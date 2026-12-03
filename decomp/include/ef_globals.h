@@ -907,4 +907,5 @@ extern uint16_t g_script_queue_identifier; /* 0x0014ae58 */
 extern uint32_t g_renderer_line_points[2]; /* 0x0015908c */
 extern ef_addr32 g_renderer_vertex_hook; /* 0x00159158 */
 extern ef_addr32 g_renderer_projection_vertices[3]; /* 0x0015b558 */
+extern ef_addr32 g_swapped_renderer_dispatch[4]; /* 0x000c4e62 */
 #endif

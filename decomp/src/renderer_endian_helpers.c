@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 static uint16_t swap16(uint16_t value)
@@ -70,3 +71,35 @@ uint16_t renderer_index_absolute_c53cf(ef_addr32 cursor)
 #endif
     return value;
 }
+
+#ifdef __WATCOMC__
+static uint64_t swapped_record_registers(uint32_t offset, uint32_t slot);
+#pragma aux swapped_record_registers = "nop" \
+    parm [eax] [edx] value [edx eax] modify exact [eax edx]
+
+static uint64_t normalize_swapped_record(ef_addr32 record);
+#pragma aux normalize_swapped_record parm [esi] value [edx eax] modify exact [eax edx]
+
+static uint64_t normalize_swapped_record(ef_addr32 record)
+{
+    uint16_t slot = (uint16_t)(swap16(EF_U16(record + 0x10u)) << 2);
+    uint16_t offset;
+    EF_U16(record + 0x10u) = slot;
+    offset = swap16(EF_U16(record + 0x20u));
+    EF_U16(record + 0x20u) = offset;
+    return swapped_record_registers(offset, slot);
+}
+
+static void tail_swapped_record(ef_addr32 record);
+#pragma aux tail_swapped_record = \
+    "push edx" "call normalize_swapped_record" "mov edi,edx" "pop edx" \
+    "lea ebx,[esi+20h]" "add ebx,eax" \
+    "jmp dword ptr g_swapped_renderer_dispatch[edi]" \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0xc4e3b. The selected handler returns directly to the scene interpreter. */
+void dispatch_swapped_c4e3b(ef_addr32 record)
+{
+    tail_swapped_record(record);
+}
+#endif

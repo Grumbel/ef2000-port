@@ -21675,21 +21675,6 @@ void scale_entry_c565e(uint32_t index)
         guest_callptr_ebxesi_x(0xc5681u, 0x24u, index);
 }
 
-/* 0xc4e3b, 39 bytes. Implicit-register fragment (ESI = record, EBX is an out value): byte-swap the word at ESI+0x10, shift it left by two, store it and use it as the handler index; byte-swap the word at ESI+0x20 in place, add it to the pointer (EBX = ESI+0x20+word) and return the address of the handler, the dword at 0xc4e62 plus the index. */
-uint32_t dispatch_swapped_c4e3b(uint32_t esi, uint32_t *ebx)
-{
-	uint32_t p = esi + 0x10u;
-	uint32_t index = ((((EF_U16(p) & 0xffu) << 8) | (EF_U16(p) >> 8)) << 2) & 0xffffu;
-	uint32_t w;
-
-	EF_U16(p) = (uint16_t)index;
-	p += 0x10u;
-	w = ((EF_U16(p) & 0xffu) << 8) | (EF_U16(p) >> 8);
-	EF_U16(p) = (uint16_t)w;
-	*ebx = p + w;
-	return EF_U32(0xc4e62u + index);
-}
-
 /* 0x23b, 44 bytes. X-32 break fragment: EAX is the requested logical break; SKIP represents incoming CF|ZF. Unless skipped, INT 21h AX=0x3508 receives the request in ECX. Save returned EAX at 0x132a40 and returned ECX (the committed rounded break) at 0x120cd0. Exchange the requested logical break with 0x132a30. Carry indicates service failure. Historical function name retained. */
 uint32_t set_timer_vector_23b(uint32_t requested, uint32_t skip, uint32_t *carry)
 {
