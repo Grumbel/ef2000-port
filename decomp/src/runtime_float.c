@@ -1,6 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
+#include <stddef.h>
+
 #include "ef_abi.h"
 #include "ef_mem.h"
 
@@ -124,13 +126,23 @@ int32_t round_at_decimal_exponent(int32_t exponent, volatile double value,
 }
 #endif
 
-static void store_extended_product(ef_addr32 record, uint32_t left_low,
+typedef struct soft_extended_record {
+    uint32_t low;
+    uint32_t high;
+    uint16_t exponent;
+} soft_extended_record;
+
+typedef char soft_extended_high_offset[(offsetof(soft_extended_record, high) == 4) ? 1 : -1];
+typedef char soft_extended_exponent_offset[(offsetof(soft_extended_record, exponent) == 8) ? 1 : -1];
+
+static uint64_t store_extended_product(ef_addr32 record, uint32_t left_low,
                                    uint32_t left_high, uint32_t right_low,
                                    uint32_t right_high, uint32_t exponents);
 #pragma aux store_extended_product = \
     "call soft_extended_product_registers" \
     "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],si" \
-    parm [edi] [eax] [edx] [ebx] [ecx] [esi] modify exact [eax ebx ecx edx esi]
+    parm [edi] [eax] [edx] [ebx] [ecx] [esi] value [edx eax] \
+    modify exact [eax ebx ecx edx esi]
 
 /* 0xf07cd. The software x87 FYL2X path reduces the first operand in
  * place to ln(x), multiplies the second operand by it, then converts
@@ -148,4 +160,33 @@ void log_times_extended_f07cd(ef_addr32 operand, ef_addr32 result)
     /* Mantissa of log2(e), with its biased exponent in the low word. */
     store_extended_product(result, 0x5c17f0bdu, 0xb8aa3b29u,
                            low, high, exponents);
+}
+
+static void evaluate_extended_polynomial(ef_addr32 record, ef_addr32 coefficients,
+                                         uint32_t degree);
+#pragma aux evaluate_extended_polynomial = \
+    "mov eax,[edi]" "mov edx,[edi+4]" "movzx esi,word ptr [edi+8]" \
+    "call soft_extended_polynomial_registers" \
+    "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],si" \
+    parm [edi] [ecx] [ebx] modify exact [eax ebx edx esi]
+
+/* 0xf0ffe. Evaluate x * P(x*x), with each operation rounded to the
+ * software extended format. Keep x intact until the final product. */
+uint64_t evaluate_odd_extended_polynomial_f0ffe(ef_addr32 operand,
+                                               ef_addr32 coefficients,
+                                               uint32_t degree)
+{
+    soft_extended_record temporary;
+    ef_addr32 square = (ef_addr32)&temporary;
+    uint32_t low = EF_U32(operand);
+    uint32_t high = EF_U32(operand + 4u);
+    uint32_t exponent = EF_U16(operand + 8u);
+
+    store_extended_product(square, low, high, low, high,
+                           (exponent << 16) | exponent);
+    evaluate_extended_polynomial(square, coefficients, degree);
+
+    exponent = (exponent << 16) | temporary.exponent;
+    return store_extended_product(operand, temporary.low, temporary.high,
+                                  low, high, exponent);
 }

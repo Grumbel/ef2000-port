@@ -1,0 +1,71 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f0ffe",
+  "function_size": 72,
+  "notes": "Run with --flat-segments. Checks the returned mantissa and the complete 80-bit record, including calls with the original coefficient tables.",
+  "cases": [
+    {
+      "name": "linear",
+      "registers": {"eax": "0x1e0002", "edx": "0x1e1000", "ebx": 1},
+      "memory": [
+        {"address": "0x1e0002", "hex": "00000000000000800040"},
+        {"address": "0x1e1000", "hex": "0000000000000000000000000000000000c00040"}
+      ]
+    },
+    {
+      "name": "cubic",
+      "registers": {"eax": "0x1e0002", "edx": "0x1e1000", "ebx": 1},
+      "memory": [
+        {"address": "0x1e0002", "hex": "00000000000000800040"},
+        {"address": "0x1e1000", "hex": "00000000000000c0004000000000000000a00140"}
+      ]
+    },
+    {
+      "name": "negative",
+      "registers": {"eax": "0x1e0002", "edx": "0x1e1000", "ebx": 1},
+      "memory": [
+        {"address": "0x1e0002", "hex": "000000000000008000c0"},
+        {"address": "0x1e1000", "hex": "00000000000000c0004000000000000000a00140"}
+      ]
+    },
+    {
+      "name": "zero",
+      "registers": {"eax": "0x1e0002", "edx": "0x1e1000", "ebx": 1},
+      "memory": [
+        {"address": "0x1e0002", "hex": "00000000000000000000"},
+        {"address": "0x1e1000", "hex": "00000000000000c0004000000000000000a00140"}
+      ]
+    },
+    {
+      "name": "mixed_sign",
+      "registers": {"eax": "0x1e0002", "edx": "0x1e1000", "ebx": 2},
+      "memory": [
+        {"address": "0x1e0002", "hex": "00000000000000a0ff3f"},
+        {"address": "0x1e1000", "hex": "0000000000000080ffbf0000000000000080fc3f00000000000000c00040"}
+      ]
+    },
+    {
+      "name": "zero_coefficients",
+      "registers": {"eax": "0x1e0002", "edx": "0x1e1000", "ebx": 3},
+      "memory": [
+        {"address": "0x1e0002", "hex": "0000000000000080febf"},
+        {"address": "0x1e1000", "hex": "00000000000000000000000000000000000000000000000000000000000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "original_table_f0372",
+      "registers": {"eax": "0x1e0002", "edx": "0xf0372", "ebx": 8},
+      "memory": [
+        {"address": "0x1e0002", "hex": "00000000000000a0fe3f"}
+      ]
+    },
+    {
+      "name": "original_table_f09e2",
+      "registers": {"eax": "0x1e0002", "edx": "0xf09e2", "ebx": 8},
+      "memory": [
+        {"address": "0x1e0002", "hex": "00000000000000c0fdbf"}
+      ]
+    }
+  ]
+}
