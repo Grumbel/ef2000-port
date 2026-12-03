@@ -1130,3 +1130,16 @@ addr	size	type	name	evidence	notes
 0x0041f3e8	4	uint32_t	g_vesa_bank_step	0xc3b27	bank advance in granularity units
 0x0018eeb4	1	const char	g_video_missing_linear_message	0xc3bec	direct framebuffer requires linear video
 0x0018eec8	1	const char	g_video_buffer_allocation_message	0xc3c36	screen buffer allocation failed
+0x0017f7f8	5	const char[5]	g_kots_dialog_name	0x4f18	kots dialog name
+0x0017f800	9	const char[9]	g_kots_solo_name	0x4f18	solo play control name
+0x0017f80c	4	const char[4]	g_kots_day_name	0x4f18	day control name
+0x0017f810	5	const char[5]	g_kots_good_name	0x4f18	good-weather control name
+0x0017f818	11	const char[11]	g_kots_custom_config	0x4f18	custom mission configuration file name
+0x0017f824	6	const char[6]	g_kots_team_widget_name	0x4f18	first team label name
+0x0017f82c	6	const char[6]	g_kots_base_widget_name	0x4f18	first base label name
+0x0017f834	8	const char[8]	g_kots_player_widget_name	0x4f18	first player label name
+0x0017f83c	7	const char[7]	g_kots_assigned_team_widget_name	0x4f18	first assigned-team widget name
+0x0017f844	7	const char[7]	g_kots_assigned_base_widget_name	0x4f18	first assigned-base widget name
+0x0012f69d	14	const char[14]	g_kots_unspecified_text	0x4f18	localized unspecified team label
+0x001368bc	32	ef_addr32[8]	g_session_roster_entries	0x5090	pointers to roster names and player records
+0x00197090	8	uint8_t[8]	g_kots_home_base_choice	0x506c	home-base label choice per lobby row

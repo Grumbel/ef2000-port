@@ -12,6 +12,9 @@ void close_simulator_7d2f8(void); /* 0x7d2f8 */
 void open_simulator_parameters_7c770(void); /* 0x7c770 */
 void select_arcade_level_494c(void); /* 0x494c */
 void select_kots_team_4f18(void); /* 0x4f18 */
+#ifdef __WATCOMC__
+#pragma aux select_kots_team_4f18 parm [] modify exact [eax]
+#endif
 void initialize_campaign_5630(void); /* 0x5630 */
 void load_saved_campaign_bfcc(void); /* 0xbfcc */
 void exit_campaign_b1e0(void); /* 0xb1e0 */

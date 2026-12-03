@@ -61,6 +61,67 @@ void gpwAcceptHiscore(ef_addr32 widget)
     redraw_item_a5ef8(EF_U8(dialog + 0x10u));
 }
 
+/* The DOS copy uses ES for the configuration destination and retains DF. */
+#ifdef __WATCOMC__
+static void copy_kots_config(ef_addr32 destination, ef_addr32 source);
+#pragma aux copy_kots_config = "movsd" "movsd" "movsw" "movsb" \
+    parm [edi] [esi] modify exact [edi esi]
+#endif
+
+/* 0x4f18. Set up solo play and populate the eight lobby rows. */
+void select_kots_team_4f18(void)
+{
+    enum kots_widget_column {
+        TEAM, BASE, PLAYER, ASSIGNED_TEAM, ASSIGNED_BASE, COLUMN_COUNT
+    };
+    ef_addr32 columns[COLUMN_COUNT];
+    ef_addr32 root;
+    unsigned row, column;
+
+    g_kots_lock = 1u;
+    root = find_named_or_abort_a46cc((ef_addr32)(uintptr_t)g_kots_dialog_name);
+    enable_widget_a72d8(find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_solo_name));
+    enable_widget_a72d8(find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_day_name));
+    enable_widget_a72d8(find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_good_name));
+#ifdef __WATCOMC__
+    copy_kots_config((ef_addr32)(uintptr_t)g_config_file_name,
+                     (ef_addr32)(uintptr_t)g_kots_custom_config);
+#else
+    for (row = 0; row < sizeof(g_kots_custom_config); ++row)
+        g_config_file_name[row] = g_kots_custom_config[row];
+#endif
+
+    columns[TEAM] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_team_widget_name);
+    columns[BASE] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_base_widget_name);
+    columns[PLAYER] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_player_widget_name);
+    columns[ASSIGNED_TEAM] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_assigned_team_widget_name);
+    columns[ASSIGNED_BASE] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_assigned_base_widget_name);
+
+    for (row = 0; row < 8u; ++row) {
+        if ((int)row < g_tactical_lookup_count) {
+            set_widget_bit6(columns[TEAM], 1u);
+            set_widget_bit6(columns[BASE], 0u);
+            set_widget_bit6(columns[PLAYER], 0u);
+            set_widget_bit6(columns[ASSIGNED_TEAM], 0u);
+            set_widget_bit6(columns[ASSIGNED_BASE], 1u);
+            show_widget_a7588(columns[ASSIGNED_TEAM], (ef_addr32)(uintptr_t)g_kots_unspecified_text);
+            g_kots_base_side[row] = (uint8_t)(g_tactical_lookup_count / 2 <= (int)row);
+            g_kots_base_side_mirror[row] = (uint8_t)(g_tactical_lookup_count / 2 <= (int)row);
+            g_kots_home_base_choice[row] = 0u;
+            show_widget_a7588(columns[BASE], g_kots_side_bases[g_kots_home_base_choice[row]].name);
+            show_widget_a7588(columns[PLAYER], g_session_roster_entries[row]);
+        } else {
+            for (column = 0; column < COLUMN_COUNT; ++column)
+                set_widget_bit6(columns[column], 1u);
+        }
+
+        for (column = 0; column < COLUMN_COUNT; ++column) {
+            const ef_widget_link *widget = ef_guest_memory_ptr(columns[column]);
+            columns[column] = widget->next;
+        }
+    }
+}
+
 /* 0x5110, 194 bytes, click callback of the base buttons of the "kots"
  * dialog; the WIDGET name (+0x43) holds the base number from 1. Unless
  * the dialog is locked (mode byte 1), advance the base's side and its

@@ -606,6 +606,19 @@ extern uint8_t g_kots_base_side[]; /* 0x197098, 0/1 per base */
 extern uint8_t g_kots_base_side_mirror[]; /* 0x12584c, advanced and reset with the side */
 extern ef_addr32 g_kots_side_labels[2]; /* 0x121e28, "GRUN" (0x9a umlaut) / "ROT" */
 extern ef_kots_side_base g_kots_side_bases[2]; /* 0x121e30 */
+extern const char g_kots_dialog_name[5]; /* 0x0017f7f8 */
+extern const char g_kots_solo_name[9]; /* 0x0017f800 */
+extern const char g_kots_day_name[4]; /* 0x0017f80c */
+extern const char g_kots_good_name[5]; /* 0x0017f810 */
+extern const char g_kots_custom_config[11]; /* 0x0017f818 */
+extern const char g_kots_team_widget_name[6]; /* 0x0017f824 */
+extern const char g_kots_base_widget_name[6]; /* 0x0017f82c */
+extern const char g_kots_player_widget_name[8]; /* 0x0017f834 */
+extern const char g_kots_assigned_team_widget_name[7]; /* 0x0017f83c */
+extern const char g_kots_assigned_base_widget_name[7]; /* 0x0017f844 */
+extern const char g_kots_unspecified_text[14]; /* 0x0012f69d */
+extern ef_addr32 g_session_roster_entries[8]; /* 0x1368bc */
+extern uint8_t g_kots_home_base_choice[8]; /* 0x197090 */
 
 /* Target window, 0xb5d0. */
 extern ef_addr32 g_group_list_head; /* 0x137960, next link +4, record +0x13 */
