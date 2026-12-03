@@ -4055,3 +4055,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c5e02	select_renderer_detail_c5e02	ESI:ef_addr32			0	Calls c5dd0 and c74f2 pass a detail stream. The branch at c5e2d inherits live interpreter registers and the saved entry ESP.
 0x000c5d8f	render_global_shape_c5d8f	EAX:uint32_t,[ESP+4]:uint32_t	EAX:uint32_t		4	Callers 8e19f and 8e1ef pass a 16-bit index in a stack slot. The register frame restores non-EAX registers on normal return and must remain visible for interpreter unwinding.
 0x000c74bc	render_global_shape_opcode_c74bc	EAX:uint32_t,ESI:ef_addr32	EAX:uint32_t		0	Caller c7496 reads a word operand into AX. ESI is the enclosing stream, and the nested dispatcher and error continuation receive the live interpreter state.
+0x000c5551	render_object_stream_a_c5551	ESI:uint32_t			0	Entry from the object dispatcher and scale handler. The selected continuation receives the original frame and live object registers.
+0x000c5681	render_object_stream_b_c5681	ESI:uint32_t			0	Entry from the object dispatcher and scale handler. The selected continuation receives the original frame and live object registers.

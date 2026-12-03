@@ -116,14 +116,13 @@ static uint32_t scan_renderer_detail(ef_addr32 cursor, uint32_t flags,
                                      renderer_detail_entry *entry)
 {
     uint32_t stride = (flags & 0x400u) != 0u ? -2u : 2u;
-    int32_t detail = (int8_t)(g_renderer_detail_operand >> 24);
+    int16_t detail = (int16_t)entry->detail;
     uint16_t limit = EF_U16(cursor);
     cursor += stride;
 
-    entry->detail = detail;
     if (detail < (int16_t)limit) {
         entry->cursor = cursor;
-        entry->limit = limit;
+        entry->limit = (entry->limit & 0xffff0000u) | limit;
         return 0u;
     }
 
@@ -132,24 +131,76 @@ static uint32_t scan_renderer_detail(ef_addr32 cursor, uint32_t flags,
         cursor += stride;
     } while (detail > (int16_t)limit);
 
-    entry->limit = limit;
+    entry->limit = (entry->limit & 0xffff0000u) | limit;
     entry->dispatch_offset = EF_U16(cursor + 0x0eu);
     entry->skip = EF_U16(cursor + 0x1eu);
     entry->cursor = cursor + entry->skip + 0x1eu;
     return 1u;
 }
 
+/* Restore the interpreter ABI before either the tail jump or the return.
+ * CMP must be the last flag-changing instruction before the continuation. */
+#define FIND_RENDERER_DETAIL \
+    "pushfd" "pop edx" "mov eax,esi" "mov ebx,esp" \
+    "call scan_renderer_detail" "test eax,eax" "jz short outside_detail"
+
+#define FINISH_RENDERER_DETAIL(tail_jump) \
+    "mov esi,[esp]" "mov edx,[esp+4]" "mov ebx,[esp+12]" "mov eax,[esp+16]" \
+    "cmp dx,[esp+8]" "lea esp,[esp+24]" \
+    tail_jump \
+    "outside_detail:" "mov esi,[esp]" "mov edx,[esp+4]" "mov eax,[esp+8]" \
+    "mov ebx,[esp+20]" "cmp dx,ax" "lea esp,[esp+24]"
+
 static void dispatch_renderer_detail(ef_addr32 cursor);
 #pragma aux dispatch_renderer_detail = \
     "mov g_renderer_stream_stack,esp" "push ebx" "sub esp,20" \
-    "pushfd" "pop edx" "mov eax,esi" "mov ebx,esp" \
-    "call scan_renderer_detail" "test eax,eax" "jz short outside_detail" \
-    "mov esi,[esp]" "mov edx,[esp+4]" "mov ebx,[esp+12]" "mov eax,[esp+16]" \
-    "cmp dx,[esp+8]" "lea esp,[esp+24]" \
-    "jmp dword ptr g_renderer_detail_dispatch[ebx]" \
-    "outside_detail:" "mov esi,[esp]" "mov edx,[esp+4]" "mov eax,[esp+8]" \
-    "mov ebx,[esp+20]" "cmp dx,ax" "lea esp,[esp+24]" \
+    "mov edx,g_renderer_detail_operand" "sar edx,24" \
+    "mov [esp+4],edx" "mov dword ptr [esp+8],0" \
+    FIND_RENDERER_DETAIL FINISH_RENDERER_DETAIL("jmp dword ptr g_renderer_detail_dispatch[ebx]") \
     parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+static uint32_t read_object_stream_id(uint32_t index);
+#pragma aux read_object_stream_id parm [esi] value [eax] modify exact [eax]
+
+static uint32_t read_object_stream_id(uint32_t index)
+{
+    ef_addr32 table = (ef_addr32)&g_script_queue_identifier;
+    return EF_U16(table + index * 2u);
+}
+
+/* Both object types resolve the same shape and scale before selecting
+ * detail. They differ in the continuation table used for the record. */
+#define PREPARE_OBJECT_DETAIL \
+    "pushfd" "call read_object_stream_id" "popfd" "call guest_fn_b3f58" \
+    "mov edi,esi" "mov esi,eax" "call guest_fn_c54ef_x" \
+    "push ebx" "sub esp,20" "mov [esp+4],edx" "mov [esp+8],eax"
+
+static void dispatch_object_stream_a(uint32_t index);
+#pragma aux dispatch_object_stream_a = \
+    PREPARE_OBJECT_DETAIL FIND_RENDERER_DETAIL \
+    FINISH_RENDERER_DETAIL("jmp dword ptr g_renderer_object_dispatch_a[ebx]") \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+static void dispatch_object_stream_b(uint32_t index);
+#pragma aux dispatch_object_stream_b = \
+    PREPARE_OBJECT_DETAIL FIND_RENDERER_DETAIL \
+    FINISH_RENDERER_DETAIL("jmp dword ptr g_renderer_object_dispatch_b[ebx]") \
+    parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
+
+#undef PREPARE_OBJECT_DETAIL
+#undef FIND_RENDERER_DETAIL
+#undef FINISH_RENDERER_DETAIL
+
+/* 0xc5551 and 0xc5681. Resolve an object and enter its detail stream. */
+void render_object_stream_a_c5551(uint32_t index)
+{
+    dispatch_object_stream_a(index);
+}
+
+void render_object_stream_b_c5681(uint32_t index)
+{
+    dispatch_object_stream_b(index);
+}
 
 /* 0xc5e02. Select the first eligible detail limit and pass its record
  * to the renderer dispatcher with the original interpreter frame. */

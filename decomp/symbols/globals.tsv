@@ -1100,3 +1100,5 @@ addr	size	type	name	evidence	notes
 0x0015b554	4	uint32_t	g_renderer_global_shape_active	0xc5db9	global shape mode during nested rendering
 0x00158eb9	23	char[]	g_renderer_not_global_shape_message	0xc5df6	error format for a non-global shape
 0x00164604	4	ef_addr32	g_texture_remap_base	0xc751b	base of the active colour remap table
+0x000c558b	16	ef_addr32[4]	g_renderer_object_dispatch_a	0xc5585	object stream type A continuation table
+0x000c56bb	16	ef_addr32[4]	g_renderer_object_dispatch_b	0xc56b5	object stream type B continuation table

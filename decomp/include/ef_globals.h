@@ -901,4 +901,7 @@ extern ef_addr32 g_renderer_global_shape_ids; /* 0x00159134 */
 extern uint32_t g_renderer_global_shape_active; /* 0x0015b554 */
 extern char g_renderer_not_global_shape_message[]; /* 0x00158eb9 */
 extern ef_addr32 g_texture_remap_base; /* 0x00164604 */
+extern ef_addr32 g_renderer_object_dispatch_a[4]; /* 0x000c558b */
+extern ef_addr32 g_renderer_object_dispatch_b[4]; /* 0x000c56bb */
+extern uint16_t g_script_queue_identifier; /* 0x0014ae58 */
 #endif
