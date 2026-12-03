@@ -1,0 +1,27 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000efdae",
+  "function_size": 249,
+  "notes": "Run with --flat-segments. Checks the full EDX:EAX and ESI results for zero, ties, normalization, saturation and masked denormal shifts.",
+  "cases": [
+    {"name": "one_times_one", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 1073692671}},
+    {"name": "negative_times_positive", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 1073725439}},
+    {"name": "left_negative_zero_retains_right_exponent", "registers": {"eax": 0, "edx": 0, "ebx": 0, "ecx": 2147483648, "esi": 3240329216}},
+    {"name": "right_negative_zero_clears_all", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 0, "esi": 2147532799}},
+    {"name": "unnormal_zero_significand", "registers": {"eax": 0, "edx": 0, "ebx": 0, "ecx": 2147483648, "esi": 2147385345}},
+    {"name": "tie_rounds_odd_up", "registers": {"eax": 1, "edx": 2147483648, "ebx": 0, "ecx": 3221225472, "esi": 1073692671}},
+    {"name": "tie_keeps_even", "registers": {"eax": 3, "edx": 2147483648, "ebx": 0, "ecx": 3221225472, "esi": 1073692671}},
+    {"name": "largest_significands", "registers": {"eax": 4294967295, "edx": 4294967295, "ebx": 4294967295, "ecx": 4294967295, "esi": 1073692671}},
+    {"name": "initial_exponent_overflow", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 3221258238}},
+    {"name": "normalization_avoids_overflow", "registers": {"eax": 0, "edx": 2147483648, "ebx": 0, "ecx": 2147483648, "esi": 1073643518}},
+    {"name": "exponent_0", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 805179392}},
+    {"name": "exponent_minus_1", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 805113856}},
+    {"name": "exponent_minus_31", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 803147776}},
+    {"name": "exponent_minus_32", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 803082240}},
+    {"name": "exponent_minus_33", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 803016704}},
+    {"name": "exponent_minus_63", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 801050624}},
+    {"name": "exponent_minus_64", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 800985088}},
+    {"name": "exponent_minus_65", "registers": {"eax": 2882400255, "edx": 4050978697, "ebx": 2271560481, "ecx": 4275878649, "esi": 800919552}}
+  ]
+}

@@ -139,7 +139,7 @@ static uint64_t store_extended_product(ef_addr32 record, uint32_t left_low,
                                    uint32_t left_high, uint32_t right_low,
                                    uint32_t right_high, uint32_t exponents);
 #pragma aux store_extended_product = \
-    "call soft_extended_product_registers" \
+    "call multiply_soft_extended_efdae" \
     "mov [edi],eax" "mov [edi+4],edx" "mov [edi+8],si" \
     parm [edi] [eax] [edx] [ebx] [ecx] [esi] value [edx eax] \
     modify exact [eax ebx ecx edx esi]
@@ -189,6 +189,66 @@ static uint64_t return_soft_accumulator(const soft_extended_accumulator *acc);
 #pragma aux return_soft_accumulator = \
     "mov eax,[edi]" "mov edx,[edi+4]" "mov esi,[edi+8]" \
     parm [edi] value [edx eax] modify exact [eax edx esi]
+
+/* 0xefdae. Multiply the integer significands, normalize and round to
+ * nearest even before denormalizing. ESI carries both input sign/exponents
+ * and the result sign/exponent. */
+uint64_t multiply_soft_extended_efdae(uint32_t left_low, uint32_t left_high,
+                                     uint32_t right_low, uint32_t right_high,
+                                     uint32_t exponents)
+{
+    soft_extended_accumulator result;
+    uint16_t left_exponent = (uint16_t)exponents & 0x7fffu;
+    uint16_t right_exponent = (uint16_t)(exponents >> 16) & 0x7fffu;
+    uint16_t sign = (uint16_t)(exponents ^ (exponents >> 16)) & 0x8000u;
+    int32_t exponent = (int32_t)left_exponent + right_exponent - 0x3ffe;
+    uint64_t mantissa = 0;
+
+    if ((left_low | left_high | left_exponent) == 0u) {
+        /* The left-zero fast path leaves the other exponent in high ESI. */
+        result.exponent = exponents & 0xffff0000u;
+    } else if ((right_low | right_high | right_exponent) == 0u ||
+               exponent < -64) {
+        result.exponent = 0;
+    } else {
+        const uint64_t integer_bit = (uint64_t)1 << 63;
+
+        if (exponent < 0x7fff) {
+            uint64_t bottom = (uint64_t)left_low * right_low;
+            uint64_t cross = (uint64_t)left_high * right_low + (bottom >> 32);
+            uint64_t middle = (uint64_t)left_low * right_high + (uint32_t)cross;
+            uint64_t discarded = ((uint64_t)(uint32_t)middle << 32) | (uint32_t)bottom;
+
+            mantissa = (uint64_t)left_high * right_high + (cross >> 32) + (middle >> 32);
+            if ((mantissa & integer_bit) == 0u) {
+                mantissa = (mantissa << 1) | (discarded >> 63);
+                discarded <<= 1;
+                --exponent;
+            }
+            if (discarded > integer_bit || (discarded == integer_bit && (mantissa & 1u))) {
+                if (++mantissa == 0u) {
+                    mantissa = integer_bit;
+                    ++exponent;
+                }
+            }
+        }
+        if (exponent >= 0x7fff) {
+            mantissa = integer_bit;
+            exponent = 0x7fff;
+        } else if (exponent <= 0) {
+            /* The paired SHRDs mask CL to five bits, including for counts
+             * of 32 and 64. Exponent zero uses a one-bit shift. */
+            unsigned shift = exponent == 0 ? 1u : (unsigned)-exponent & 31u;
+
+            mantissa >>= shift;
+            exponent = 0;
+        }
+        result.exponent = sign | (uint16_t)exponent;
+    }
+    result.low = (uint32_t)mantissa;
+    result.high = (uint32_t)(mantissa >> 32);
+    return return_soft_accumulator(&result);
+}
 
 /* 0xf0fac. Evaluate a highest-degree-first coefficient table in CS
  * using the software extended multiply and add for every Horner step. */
