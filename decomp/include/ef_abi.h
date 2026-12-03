@@ -2061,7 +2061,7 @@ void set_axis_9d794(uint32_t a, uint32_t b);
 uint16_t store_table_entry_9dde0(ef_addr32 destination, uint32_t index);
 void set_flag_a41c8(void);
 void clear_flag_a41d0(void);
-void call_edd49_a455b(void);
+void call_edd49_a455b(uint32_t incoming);
 ef_addr32 apply_a4cb4_a4d90(ef_addr32 key);
 ef_addr32 apply_a4b80_a4db0(ef_addr32 key);
 ef_addr32 apply_a5ef8_a6018(ef_addr32 key);
@@ -2085,7 +2085,11 @@ void append_two_e7cd0(ef_addr32 first, ef_addr32 second);
 uint32_t read_link_ea414(void);
 void store_triple_ea864(ef_addr32 destination, uint32_t a, uint32_t b, uint32_t c);
 void refresh_object_f13ac(ef_addr32 object);
-void guest_fn_edd49(void); /* 0xedd49 */
+void uninstall_x87_emulation_edd49(uint32_t incoming); /* 0xedd49 */
+uint8_t disable_x87_emulator_10e7b5(uint32_t offset, uint32_t selector); /* 0x10e7b5 */
+#ifdef __WATCOMC__
+#pragma aux disable_x87_emulator_10e7b5 parm [eax] [edx] value [al] modify exact [eax edx]
+#endif
 ef_addr32 guest_fn_a78bc(ef_addr32 key); /* 0xa78bc EAX -> EAX */
 uint32_t guest_fn_bc4da(ef_addr32 key, uint32_t extra); /* 0xbc4da EAX/EDX -> EAX */
 void guest_fn_cbcc5(uint32_t value, ef_addr32 buffer, uint32_t base); /* 0xcbcc5 EAX/EDX/EBX */

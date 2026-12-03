@@ -1024,7 +1024,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0009dde0	store_table_entry_9dde0	EAX:ef_addr32,EDX:uint32_t	AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009dde0 (27 bytes); Store the converted table entry index into the 16-bit slot at destination.; callers 9e7bc@9f5d5,9f7d0@9f7f7,9f808@9f83d; docs/compiler-abi.md
 0x000a41c8	set_flag_a41c8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a41c8 (8 bytes); ; callers 33750@33759,34e18@34e20; docs/compiler-abi.md
 0x000a41d0	clear_flag_a41d0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a41d0 (9 bytes); ; callers 34ca4@34d34; docs/compiler-abi.md
-0x000a455b	call_edd49_a455b			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a455b (25 bytes); Run edd49 with the byte at 0x132a60 cleared, then restore the dword.; callers 9bdbb@9bdfd; docs/compiler-abi.md
+0x000a455b	call_edd49_a455b	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a455b (25 bytes); Run edd49 with the byte at 0x132a60 cleared, then restore the dword.; callers 9bdbb@9bdfd; docs/compiler-abi.md
 0x000a4d90	apply_a4cb4_a4d90	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a4d90 (29 bytes); ; callers 4738@4856,487c@48d7,487c@48e1; docs/compiler-abi.md
 0x000a4db0	apply_a4b80_a4db0	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a4db0 (29 bytes); ; callers 487c@4917,487c@4921,494c@49e8; docs/compiler-abi.md
 0x000a6018	apply_a5ef8_a6018	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a6018 (29 bytes); ; callers 5110@51c6,ba5c@bbab,bfcc@c4aa; docs/compiler-abi.md
@@ -4027,3 +4027,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000fa3d4	evaluate_x87_tangent_fa3d4	ST0:float10	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	Caller b4607 consumes the FPTAN-style stack result, normally 1 in ST0 and tangent in ST1.
 0x000dcb96	evaluate_x87_exp_dcb96	ST0:float10	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Live x87 result, with AL=1 on overflow. Callers 2487a and 2564a consume ST0.
 0x000eddc3	restore_x87_emulator_eddc3			esi,edi,ebp	0	Caller eddb3 restores EBX, ECX and EDX. The saved handler selector is used in DS during the DOS call.
+0x000edd49	uninstall_x87_emulation_edd49	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Caller a4568 forwards incoming EAX. The callback caller restores saved EDX and does not consume EAX.

@@ -71,12 +71,12 @@ void clear_flag_a41d0(void)
 }
 
 /* 0xa455b, 25 bytes. Run edd49 with the byte at 0x132a60 cleared, then restore the dword. */
-void call_edd49_a455b(void)
+void call_edd49_a455b(uint32_t incoming)
 {
     uint32_t saved = EF_U32(0x00132a60u);
 
     EF_U8(0x00132a60u) = 0;
-    guest_fn_edd49();
+    uninstall_x87_emulation_edd49(incoming);
     EF_U32(0x00132a60u) = saved;
 }
 
