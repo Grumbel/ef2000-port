@@ -18,7 +18,10 @@ void select_kots_team_4f18(void); /* 0x4f18 */
 void initialize_campaign_5630(void); /* 0x5630 */
 void load_saved_campaign_bfcc(void); /* 0xbfcc */
 void exit_campaign_b1e0(void); /* 0xb1e0 */
-void open_directplay_settings_98bec(void); /* 0x98bec */
+uint32_t open_directplay_settings_98bec(void); /* 0x98bec */
+#ifdef __WATCOMC__
+#pragma aux open_directplay_settings_98bec parm [] value [eax] modify exact [eax]
+#endif
 
 /* Named original implementations used by the map and menu callbacks. */
 void adjust_route_view_4dcd8(ef_addr32 widget); /* 0x4dcd8 */

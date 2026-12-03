@@ -44,3 +44,34 @@ void update_records_9a624(void)
     uncount_side_tallies_9b780();
     guest_fn_9b8a0();
 }
+
+extern uint16_t g_event_tally_rows[3][4];
+extern const char g_dead_object_tally_dialog[11];
+
+/* 0x98bec. Refresh the dead-object tallies displayed by the dialog. */
+uint32_t open_directplay_settings_98bec(void)
+{
+    char value[8];
+    char widget_name[4];
+    ef_addr32 value_buffer = (ef_addr32)(uintptr_t)value;
+    ef_addr32 widget_buffer = (ef_addr32)(uintptr_t)widget_name;
+    ef_addr32 root;
+    uint32_t row, category;
+
+    clear_tables_9a4d8();
+    update_records_9a624();
+    root = find_named_or_abort_a46cc((ef_addr32)(uintptr_t)g_dead_object_tally_dialog);
+    for (row = 0u; row < 4u; ++row) {
+        for (category = 0u; category < 3u; ++category) {
+            ef_addr32 widget;
+
+            signed_to_digits_cbd0f((int16_t)g_event_tally_rows[category][row],
+                                   value_buffer, 10u);
+            signed_to_digits_cbd0f((int32_t)(category * 4u + row + 1u),
+                                   widget_buffer, 10u);
+            widget = find_widget_checked_a78bc(root, widget_buffer);
+            show_widget_a7588(widget, value_buffer);
+        }
+    }
+    return row;
+}

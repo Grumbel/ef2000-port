@@ -1994,7 +1994,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00098658	1126	draw_progress_panel_98658	game_helpers130	compiles	game	confirmed	decomp/tests/0x00098658.json	Original 0x98658 (1126 bytes)
 0x00098ac0	166	restore_strip_98ac0	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00098ac0.json	docs/compiler-abi.md; Restore the screen strip saved at 0x40cd72/0x40cd74: when a saved position exists, put the 0x23x0x1e strip at 0x12dda4 b; callers 98658@98666; guest pending
 0x00098b68	104	save_and_draw_strip_98b68	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00098b68.json	docs/compiler-abi.md; Save the 0x23x0x1e screen strip at (X, Y) (negative values clamp to 0) into 0x12dda4, remember the position at 0x40cd74/; callers 98658@987f2,98658@98a19; guest pending
-0x00098bec	160			blocked	unclassified	unverified		Skipped as too difficult: mid-function entry/x87 region reached by jmp; not a clean function
+0x00098bec	160	open_directplay_settings_98bec	record_update	compiles	game	confirmed	decomp/tests/0x00098bec.json	Refresh the twelve dead-object tally labels. Original body spans 0x98bec..0x98c19 and 0x9a2d3..0x9a346.
 0x00098c1c	654	sumgengraph	summary_screen	spliced	game	confirmed	decomp/tests/0x00098c1c.json	Share pie: NATO/neutral/enemy totals as truncated whole-degree slices of the 16-bit sum, three framed legend squares, printed percentages read back and enemy as 100 minus their sum; targeted differential
 0x00098eac	878	draw_class_summary_98eac	summary_screen	spliced	game	confirmed	decomp/tests/0x00098eac.json	
 0x0009921c	1091	draw_air_summary_9921c	summary_screen	spliced	game	confirmed	decomp/tests/0x0009921c.json	
