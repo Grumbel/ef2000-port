@@ -4283,6 +4283,7 @@ void guest_fn_34ea4_x(void); /* 0x34ea4 */
 /* float_helpers10.c */
 double truncate_9d72c(double value);
 void smooth_camera_view_angles_32068(void);
+void smooth_camera_view_position_31e2c(void);
 void fill_group_slot_b513c(ef_addr32 owner, int16_t slot, ef_addr32 key, ef_addr32 head); /* 0xb513c EAX/DX/EBX/ECX */
 void plan_group_route_b914c(ef_addr32 target, int32_t home_x, int32_t home_y,
 	uint16_t home_altitude, uint16_t home_heading, ef_addr32 group,
@@ -8217,6 +8218,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_a4470 parm [8087] value [8087] modify [eax]
 #pragma aux truncate_9d72c parm [8087] value [8087] modify exact []
 #pragma aux smooth_camera_view_angles_32068 parm [] modify exact [eax]
+#pragma aux smooth_camera_view_position_31e2c parm [] modify exact [eax]
 #pragma aux guest_fn_9d72c_x parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b45fa parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b45ac parm [8087] value [8087] modify [eax]

@@ -569,6 +569,16 @@ extern uint8_t g_camera_view_blend_percent;
 extern uint8_t g_camera_view_mode;
 extern uint8_t g_camera_view_keep_target_yaw;
 extern const float g_camera_view_percent_scale;
+#include "ef_structs/camera_view_smoothing.h"
+extern ef_camera_view_smoothing g_camera_view_smoothing;
+extern int32_t g_camera_view_target[3];
+extern ef_addr32 g_camera_view_subject;
+extern ef_addr32 g_camera_view_previous_subject;
+extern uint8_t g_camera_view_position_percent;
+extern const float g_camera_view_tick_weight;
+extern const float g_camera_view_response_weight;
+extern const float g_camera_view_response_scale;
+extern const double g_camera_view_position_scale;
 extern ef_camera_chain_record g_camera_chain_records[]; /* 0x212270, extent unknown */
 extern int16_t g_camera_chain_head; /* 0x12dc74 */
 extern float g_camera_chain_clock; /* 0x12dc78 */

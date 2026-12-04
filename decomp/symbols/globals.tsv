@@ -1250,3 +1250,12 @@ addr	size	type	name	evidence	notes
 0x0019e55f	1	uint8_t	g_camera_view_mode	32130 tests mode 2	camera mode
 0x0019e5df	1	uint8_t	g_camera_view_keep_target_yaw	320ef tests for zero	suppress the default yaw correction
 0x00182a2d	4	const float	g_camera_view_percent_scale	321a5 scales the interpolation percentage	0.01 as a single-precision constant
+0x001258bc	32	ef_camera_view_smoothing	g_camera_view_smoothing	31e2c	previous target, target displacement, track and position response
+0x0019e5c1	12	int32_t[3]	g_camera_view_target	31e2c	target camera position
+0x0019e54d	4	ef_addr32	g_camera_view_subject	31e2c	current tracked object
+0x0019e5e8	4	ef_addr32	g_camera_view_previous_subject	31e2c	previous tracked object
+0x0019e559	1	uint8_t	g_camera_view_position_percent	31e2c	position interpolation percentage
+0x00182a19	4	const float	g_camera_view_tick_weight	31e2c	weight for the elapsed tick count
+0x00182a1d	4	const float	g_camera_view_response_weight	31e2c	weight for the previous response
+0x00182a21	4	const float	g_camera_view_response_scale	31e2c	normalization for the new response
+0x00182a25	8	const double	g_camera_view_position_scale	31e2c	percentage scale for position interpolation
