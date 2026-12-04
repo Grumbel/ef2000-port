@@ -791,6 +791,13 @@ extern int32_t g_cursor_repeat_y; /* 0x161e28 */
 extern int32_t g_directplay_selected_game; /* 0x42920c, zero-based row of g_directplay_rows */
 extern char g_directplay_rows[][64]; /* 0x4288f0, one 64-byte name per DirectPlay game */
 extern uint8_t g_mouse_button_down; /* 0x15ba2c */
+#include "ef_structs/gameport.h"
+extern uint8_t g_gameport_extra_buttons[3];
+extern ef_gameport_axis g_gameport_axes[4];
+extern uint32_t g_gameport_axis_four_first_sample;
+extern uint32_t g_gameport_sample_offset;
+extern uint32_t g_gameport_sample_limit;
+extern uint32_t g_gameport_control;
 extern ef_addr32 g_input_poll_hook; /* 0x15bab8, called without arguments before reading the motion */
 
 extern int16_t g_watched_unit; /* 0x1f71ca, unit whose events raise alerts and player messages */

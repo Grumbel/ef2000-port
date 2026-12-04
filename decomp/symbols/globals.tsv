@@ -1265,3 +1265,9 @@ addr	size	type	name	evidence	notes
 0x0019e5e3	1	uint8_t	g_key_view_save_requested	3122c	one requests a camera snapshot
 0x0019e56c	6	int16_t[3]	g_key_view_focus_angles	3122c	latched focus angles
 0x0019e5a7	2	int16_t	g_key_view_coverage_offset	3122c	second coverage word cached in the track
+0x0015ba2d	3	uint8_t[3]	g_gameport_extra_buttons	d66c2	active-low button states two through four
+0x0015ba30	96	ef_gameport_axis[4]	g_gameport_axes	d66c2	averages and circular samples for four channels
+0x0015ba90	4	uint32_t	g_gameport_axis_four_first_sample	d66c2	channel four sample from slot zero
+0x0015baa8	4	uint32_t	g_gameport_sample_offset	d66c2	four-byte offset into the circular samples
+0x0015baac	4	uint32_t	g_gameport_sample_limit	d66c2	32-bit polling loop limit
+0x0015bab0	4	uint32_t	g_gameport_control	d66c2	port trigger byte and enabled axis mask
