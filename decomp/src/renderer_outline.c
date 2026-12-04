@@ -160,4 +160,54 @@ void draw_centered_outline_c9cac(uint32_t color, uint32_t center_y, uint32_t cen
     top = project_centered((int16_t)center_y, y_offset, -half_height, view);
     draw_tactical_line(left, top, left, bottom, marker);
 }
+typedef struct marker_vertex {
+    int16_t y;
+    int16_t x;
+} marker_vertex;
+
+EF_STATIC_ASSERT(marker_vertex_size, sizeof(marker_vertex) == 4);
+
+extern const marker_vertex g_map_triangle[], g_map_pentagon[], g_map_hexagon[];
+extern const marker_vertex g_map_rectangle[], g_map_octagon[], g_map_dodecagon[];
+extern ef_addr32 g_map_marker_outline;
+extern int16_t g_map_marker_y_offset, g_map_marker_x_offset;
+
+/* 0x4110c. Rotate and close a map marker's outline around its center. */
+void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, int16_t x,
+                                 int16_t fallback_count, uint32_t angle)
+{
+    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    const marker_vertex *outline;
+    int16_t center_y = (int16_t)project_outline(y, g_map_marker_y_offset, view);
+    int16_t center_x = (int16_t)project_outline(x, g_map_marker_x_offset, view);
+    int count;
+    int i;
+
+    switch ((uint16_t)shape) {
+    case 1: outline = g_map_triangle; count = 3; break;
+    case 2: outline = g_map_pentagon; count = 5; break;
+    case 3: outline = g_map_hexagon; count = 6; break;
+    case 4: outline = g_map_rectangle; count = 4; break;
+    case 5: outline = g_map_octagon; count = 8; break;
+    case 6: outline = g_map_dodecagon; count = 12; break;
+    default:
+        outline = g_map_triangle;
+        count = fallback_count > 1 ? fallback_count : 1;
+        break;
+    }
+
+    g_map_marker_outline = (ef_addr32)(uintptr_t)outline;
+    load_sincos_dc7bc((uint16_t)angle);
+    for (i = 0; i < count; ++i) {
+        marker_vertex first;
+        marker_vertex second;
+        const marker_vertex *vertices = ef_guest_memory_ptr(g_map_marker_outline);
+        rotate_point_dc7e4((ef_addr32)(uintptr_t)&first, vertices[i].y, vertices[i].x);
+        vertices = ef_guest_memory_ptr(g_map_marker_outline);
+        vertices += i + 1 == count ? 0 : i + 1;
+        rotate_point_dc7e4((ef_addr32)(uintptr_t)&second, vertices->y, vertices->x);
+        draw_tactical_line(center_x + second.x, center_y + second.y,
+                           center_x + first.x, center_y + first.y, marker);
+    }
+}
 #endif

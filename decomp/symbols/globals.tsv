@@ -1199,3 +1199,12 @@ addr	size	type	name	evidence	notes
 0x0018e908	8	const double	g_route_seconds_per_hour	b544c multiplies by 3600.0	whole-hour conversion to seconds
 0x0018e910	8	const double	g_route_action8_delay_numerator	b5395 divides 30.0 by scaled speed	action 8 delay numerator
 0x0018e918	8	const double	g_route_action5_delay_minutes	b5367 adds 3.0 minutes	action 5 delay in minutes
+0x00126584	12	const marker_vertex[]	g_map_triangle	411ab selects it	three marker vertices
+0x00126590	20	const marker_vertex[]	g_map_pentagon	411bc selects it	five marker vertices
+0x001265a4	24	const marker_vertex[]	g_map_hexagon	411ce selects it	six marker vertices
+0x001265bc	16	const marker_vertex[]	g_map_rectangle	411df selects it	four marker vertices
+0x001265cc	32	const marker_vertex[]	g_map_octagon	41187 selects it	eight marker vertices
+0x001265ec	48	const marker_vertex[]	g_map_dodecagon	41199 selects it	twelve marker vertices
+0x001a4a08	4	ef_addr32	g_map_marker_outline	41191 stores it	active marker vertex table
+0x0041eee6	2	int16_t	g_map_marker_y_offset	41131 adds it	map marker vertical projection offset
+0x0041eee8	2	int16_t	g_map_marker_x_offset	4114d adds it	map marker horizontal projection offset
