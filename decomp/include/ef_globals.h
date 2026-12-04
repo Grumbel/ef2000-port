@@ -47,6 +47,16 @@ extern double g_chase_mass_scale; /* 0x001f7160 */
 extern double g_chase_area_scale; /* 0x001f7158 */
 extern double g_chase_shake; /* 0x001f7050 */
 extern double g_chase_air_density; /* 0x0012849c */
+typedef struct EF_PACKED ef_chase_pitch_profile {
+    uint8_t follow_speed;
+    uint8_t reserved[0xe4];
+} ef_chase_pitch_profile;
+EF_STATIC_ASSERT(chase_pitch_profile_stride, sizeof(ef_chase_pitch_profile) == 0xe5);
+extern ef_chase_pitch_profile g_chase_pitch_profiles[]; /* 0x1285a1 */
+extern double g_chase_bank_angle; /* 0x1f70e0 */
+extern double g_chase_speed_pitch_integral; /* 0x1f6f68 */
+extern double g_chase_attitude_bias; /* 0x1284cc */
+extern double g_chase_distance; /* 0x1f7100 */
 extern uint8_t g_difficulty;          /* 0x00121e44 */
 extern ef_addr32 g_tactcom_error_path; /* 0x00132a78 */
 extern uint16_t g_tactcom_hardware_mode; /* 0x00464472 */

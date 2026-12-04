@@ -20,8 +20,6 @@
 #define CAM_ROLL          0x001f7060u          /* double passed by halves */
 #define CAM_TARGET_HEIGHT EF_F64(0x001f7088u)
 #define CAM_FAR_PLANE     EF_F64(0x001f70a0u)
-#define CAM_DISTANCE      EF_F64(0x001f7100u)
-#define CAM_BANK_ANGLE    EF_F64(0x001f70e0u)
 #define CAM_HEIGHT_DELTA  EF_F64(0x001f70a8u)
 #define GROUND_HEIGHT     EF_F64(0x001284d4u)
 
@@ -57,23 +55,23 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
 	uint32_t bank_bits[2];
 
 	CAM_TARGET_HEIGHT = EF_F64(unit + OBJ_Y) + CAM_HEIGHT_OFFSET;
-	CAM_DISTANCE = CAM_BASE_DISTANCE;
+	g_chase_distance = CAM_BASE_DISTANCE;
 	rate = CAM_DISTANCE_RATE;
 	if (!(0.0 >= rate)) {
-		CAM_DISTANCE = rate * grow_in + CAM_DISTANCE;
+		g_chase_distance = rate * grow_in + g_chase_distance;
 		if (EF_U8(unit + OBJ_MODE) == MODE_HOVER) {
 			limit = 1.0 + CAM_BASE_DISTANCE;
-			if (!(CAM_DISTANCE >= limit))
-				CAM_DISTANCE = limit;
+			if (!(g_chase_distance >= limit))
+				g_chase_distance = limit;
 		}
 	} else {
-		CAM_DISTANCE = rate * grow_out + CAM_DISTANCE;
+		g_chase_distance = rate * grow_out + g_chase_distance;
 	}
 	g_chase_heading = atan2_b4620(CAM_BEARING_Y, g_chase_forward_speed * 15.0) + CAM_HEADING_BIAS;
 
 	limit = EF_F64(AIRCRAFT_TYPES + EF_U8(g_current_object + OBJ_TYPE) * AIRCRAFT_TYPE_SIZE);
-	if (!(CAM_DISTANCE < limit))
-		CAM_DISTANCE = limit;
+	if (!(g_chase_distance < limit))
+		g_chase_distance = limit;
 	CAM_FAR_PLANE = 2000.0;
 	g_chase_shake = 1.0;
 
@@ -157,10 +155,10 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 			g_chase_bank_target = g_chase_bank_limit;
 		if (!(g_chase_bank_target >= -g_chase_bank_limit))
 			g_chase_bank_target = -g_chase_bank_limit;
-		guest_fn_6e8d8_x(0u, 0u, 0u, 0u, damp_rate);
+		damp_chase_bank_6e8d8(damp_rate);
 	} else {
 		g_chase_bank_target = 0.0;
-		CAM_BANK_ANGLE = -g_chase_turn_limit * (1.0 / 3.0);
+		g_chase_bank_angle = -g_chase_turn_limit * (1.0 / 3.0);
 	}
 	compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, turn_rate);
 }
@@ -200,6 +198,93 @@ void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate)
 	if (!(g_chase_bank_target >= lower_limit))
 		g_chase_bank_target = lower_limit;
 
-	guest_fn_6e8d8_x(0u, 0u, 0u, 0u, damp_rate);
+	damp_chase_bank_6e8d8(damp_rate);
 	compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, turn_rate);
+}
+
+/* Keep the left operand in the x87 format while a trig call produces
+   the right operand. Watcom otherwise spills the left operand as binary64. */
+#ifdef __WATCOMC__
+typedef struct chase_extended {
+	uint8_t bytes[10];
+} chase_extended;
+
+static void save_chase_extended(chase_extended *saved, double value);
+static double multiply_chase_extended(const chase_extended *saved, double value);
+static double divide_chase_extended(const chase_extended *saved, double value);
+#pragma aux save_chase_extended = "fstp tbyte ptr ss:[eax]" \
+	parm [eax] [8087] modify exact []
+#pragma aux multiply_chase_extended = "fld tbyte ptr ss:[eax]" "fxch st(1)" "fmulp st(1),st" \
+	parm [eax] [8087] value [8087] modify exact []
+#pragma aux divide_chase_extended = "fld tbyte ptr ss:[eax]" "fxch st(1)" "fdivp st(1),st" \
+	parm [eax] [8087] value [8087] modify exact []
+#else
+typedef long double chase_extended;
+
+static void save_chase_extended(chase_extended *saved, long double value)
+{
+	*saved = value;
+}
+
+static long double multiply_chase_extended(const chase_extended *saved, double value)
+{
+	return *saved * value;
+}
+
+static long double divide_chase_extended(const chase_extended *saved, double value)
+{
+	return *saved / value;
+}
+#endif
+
+/* 0x6e8d8, 537 bytes. Damp bank against the object's pitch and roll.
+   Aircraft profiles can also update pitch from the current speed. */
+void damp_chase_bank_6e8d8(double damp_rate)
+{
+	const ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
+	volatile double lower_limit;
+	volatile double one = 1.0;
+	chase_extended term;
+
+	if (0.0 > object->vertical_alignment) {
+		g_chase_bank_angle = 0.0;
+		g_chase_bank_target = 0.0;
+		return;
+	}
+
+	if (!(one >= g_chase_forward_speed)) {
+		save_chase_extended(&term, sin_b45ac(object->roll_angle) * GRAVITY);
+		g_chase_bank_angle = multiply_chase_extended(&term, guest_fn_b45fa(object->roll_angle)) /
+		                     g_chase_forward_speed;
+	} else {
+		g_chase_bank_angle = 0.0;
+	}
+	if (0.0 > g_chase_bank_angle)
+		g_chase_bank_angle = -g_chase_bank_angle;
+
+	if (object->flight_state == 0 && g_chase_pitch_profiles[object->class_code].follow_speed == 1) {
+		save_chase_extended(&term, (guest_fn_b45fa(g_chase_pitch) * g_chase_forward_speed) * damp_rate);
+		g_chase_speed_pitch_integral = g_chase_speed_pitch_integral -
+			divide_chase_extended(&term, cos_b45a2(object->roll_angle));
+		g_chase_pitch = atan2_b4620(g_chase_forward_speed - g_chase_distance, 100.0);
+		if (g_chase_pitch > 0.436332313)
+			g_chase_pitch = 0.436332313;
+		lower_limit = -0.1745329252;
+		if (!(g_chase_pitch >= lower_limit))
+			g_chase_pitch = lower_limit;
+	}
+
+	save_chase_extended(&term, (g_chase_pitch - object->minimum_pitch) * damp_rate);
+	if (g_chase_pitch > object->minimum_pitch)
+		g_chase_bank_angle = divide_chase_extended(&term, cos_b45a2(object->roll_angle)) +
+		                     g_chase_bank_angle;
+	else
+		g_chase_bank_angle = multiply_chase_extended(&term, cos_b45a2(object->roll_angle)) +
+		                     g_chase_bank_angle;
+	g_chase_bank_angle = g_chase_bank_angle - g_chase_attitude_bias * 0.5;
+	if (g_chase_bank_angle > g_chase_turn_limit)
+		g_chase_bank_angle = g_chase_turn_limit;
+	lower_limit = -g_chase_turn_limit * (1.0 / 3.0);
+	if (!(g_chase_bank_angle >= lower_limit))
+		g_chase_bank_angle = lower_limit;
 }

@@ -1310,3 +1310,8 @@ addr	size	type	name	evidence	notes
 0x001f7158	8	double	g_chase_area_scale	6ef74 chase bank update	area scale
 0x001f7050	8	double	g_chase_shake	6ef74 chase bank update	shake
 0x0012849c	8	double	g_chase_air_density	6ef74 chase bank update	air density
+0x001285a1	variable	ef_chase_pitch_profile[]	g_chase_pitch_profiles	6e96c reads a byte by aircraft class	0xe5-byte aircraft profile stride
+0x001f70e0	8	double	g_chase_bank_angle	6ea76 writes the damped correction	chase bank
+0x001f6f68	8	double	g_chase_speed_pitch_integral	6e9b0 subtracts the speed-dependent pitch term	chase pitch integral
+0x001284cc	8	double	g_chase_attitude_bias	6ea64 reads the source of the bank offset	chase bank bias source
+0x001f7100	8	double	g_chase_distance	6e9b6 subtracts it from forward speed	chase distance

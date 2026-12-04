@@ -4107,3 +4107,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00048e7c	update_tactical_text_entry_48e7c		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Tactical text editor update; returns the active byte. Direct caller 3e717 ignores it.
 0x000ce5f8	intersect_clip_edge_ce5f8	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32	EAX:ef_addr32	ecx,esi,edi,ebp	0	Clip-plane intersection returns a scratch vertex; callers ce8d1, cea25 and cea36.
 0x0006ef74	update_chase_bank_6ef74	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t		ebx,ecx,edx,esi,edi,ebp	24	Three stack doubles (pitch, damping rate, turn rate); ret 24; caller 6ff59.
+0x0006e8d8	damp_chase_bank_6e8d8	[ESP+4]:uint32_t,[ESP+8]:uint32_t		ebx,ecx,edx,esi,edi,ebp	8	One damp-rate stack double; callers 6ef30, 6f11c and 706b9.

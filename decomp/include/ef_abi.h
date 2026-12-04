@@ -7320,6 +7320,8 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate, double bank_b
 #pragma aux update_camera_pitch_6ebe0 parm routine [] modify [eax] /* 0x6ebe0, ret 0x28 */
 void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate);
 #pragma aux update_chase_bank_6ef74 parm routine [] modify [eax] /* 0x6ef74, ret 0x18 */
+void damp_chase_bank_6e8d8(double damp_rate);
+#pragma aux damp_chase_bank_6e8d8 parm routine [] modify exact [eax] /* 0x6e8d8, ret 8 */
 
 void focus_camera_on_unit_24c40(uint32_t ax);
 
