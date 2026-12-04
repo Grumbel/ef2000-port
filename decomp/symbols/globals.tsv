@@ -1417,3 +1417,22 @@ addr	size	type	name	evidence	notes
 0x001fcf58	24	double[3]	g_flight_world_position	0x8a318	Integrated flight position
 0x001fcf88	24	double[3]	g_flight_target_position	0x8a318	Target position for aim vector calculation
 0x0012bc94	145	uint8_t[]	g_flight_model_rows	0x8a318	145-byte flight model rows with a mode byte at offset zero
+0x001f7188	8	double	g_player_frame_seconds	0x6cc5c	Frame time used by the player flight model
+0x0012848c	8	double	g_player_speed_bias	0x6cc5c	Speed response bias
+0x0012850c	8	double	g_player_speed_response	0x6cc5c	Damped speed response
+0x00128514	8	double	g_player_speed_response_limit	0x6cc5c	Nominal speed response limit
+0x0012851c	8	double	g_player_speed_response_reserve	0x6cc5c	Additional speed response reserve
+0x001f6f50	8	double	g_player_response_limited	0x6cc5c	Set when the response crosses the nominal limit
+0x001f6fa0	8	double	g_player_speed_drag	0x6cc5c	Extra drag when above the speed demand
+0x001864cc	8	double	g_player_height_response_scale	0x6cc5c	Height term in the speed response
+0x001864d4	8	double	g_player_speed_bias_threshold	0x6cc5c	Offset in the speed bias threshold
+0x001864dc	8	double	g_player_speed_bias_density_scale	0x6cc5c	Density scale for the speed bias
+0x001864e4	8	double	g_player_speed_bias_gain	0x6cc5c	Speed bias gain
+0x001864ec	8	double	g_player_speed_response_gain	0x6cc5c	Speed error gain
+0x001864f4	8	double	g_player_speed_damping	0x6cc5c	Speed response damping
+0x001864fc	8	double	g_player_current_limit_step	0x6cc5c	Per-update current limit change
+0x00186504	8	double	g_player_acceleration_scale	0x6cc5c	Scale for the forward acceleration
+0x0018650c	8	double	g_player_pitch_response_damping	0x6cc5c	Pitch response filter rate
+0x00186514	8	double	g_player_base_speed_drag	0x6cc5c	Base forward drag per second
+0x0018651c	8	double	g_player_forward_speed_limit	0x6cc5c	Upper clamp for forward speed
+0x001285a1	229	uint8_t[]	g_player_class_pitch_filter	0x6cc5c	Pitch filter enable byte in each 229-byte class row

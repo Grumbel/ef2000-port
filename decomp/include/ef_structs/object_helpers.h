@@ -15,7 +15,8 @@ typedef struct EF_PACKED ef_motion_object {
     int16_t network_player;           /* +0x18 */
     uint8_t unknown_1a[0x0a];
     uint8_t flags;                    /* +0x24 */
-    uint8_t unknown_25[3];
+    uint8_t motion_flags;             /* +0x25 */
+    uint8_t unknown_26[2];
     int16_t world_grid_row;            /* +0x28 */
     uint8_t step_level;               /* +0x2a */
     char tactical_label;               /* +0x2b, start of the label */
@@ -26,7 +27,10 @@ typedef struct EF_PACKED ef_motion_object {
     double roll_angle;                /* +0x71 */
     uint8_t unknown_79[0x18];
     double reference_axis_offset;     /* +0x91 */
-    uint8_t unknown_99[0x48];
+    double filtered_pitch_response;   /* +0x99 */
+    uint8_t unknown_a1[0x30];
+    double forward_acceleration;      /* +0xd1 */
+    uint8_t unknown_d9[8];
     double vertical_alignment;        /* +0xe1 */
     uint8_t class_code;               /* +0xe9 */
     uint8_t unknown_ea[0x8d];
@@ -39,6 +43,9 @@ EF_STATIC_ASSERT(ef_motion_object_index_off, offsetof(ef_motion_object, index_pa
 EF_STATIC_ASSERT(ef_motion_object_network_player_off, offsetof(ef_motion_object, network_player) == 0x18);
 EF_STATIC_ASSERT(ef_motion_object_tactical_label_off, offsetof(ef_motion_object, tactical_label) == 0x2b);
 EF_STATIC_ASSERT(ef_motion_object_flags_off, offsetof(ef_motion_object, flags) == 0x24);
+EF_STATIC_ASSERT(ef_motion_object_motion_flags_off, offsetof(ef_motion_object, motion_flags) == 0x25);
+EF_STATIC_ASSERT(ef_motion_object_pitch_response_off, offsetof(ef_motion_object, filtered_pitch_response) == 0x99);
+EF_STATIC_ASSERT(ef_motion_object_acceleration_off, offsetof(ef_motion_object, forward_acceleration) == 0xd1);
 EF_STATIC_ASSERT(ef_motion_object_grid_row_off, offsetof(ef_motion_object, world_grid_row) == 0x28);
 EF_STATIC_ASSERT(ef_motion_object_step_off, offsetof(ef_motion_object, step_level) == 0x2a);
 EF_STATIC_ASSERT(ef_motion_object_position_off, offsetof(ef_motion_object, position) == 0x49);
