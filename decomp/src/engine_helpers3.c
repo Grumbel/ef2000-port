@@ -190,7 +190,7 @@ ef_addr32 apply_pending_events_ce944(ef_addr32 object)
     uint32_t i;
 
     EF_U32(0x004208b0u) = 0x004201f0u;
-    EF_U32(0x004208acu) = 0x00420508u;
+    g_clip_vertex_cursor = (ef_addr32)(uintptr_t)g_clip_vertices;
     for (i = 0; i < 0x28u; i += 8u) {
         uint32_t mask = EF_U32(0x0015b798u + i);
 

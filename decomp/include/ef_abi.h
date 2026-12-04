@@ -2600,6 +2600,7 @@ uint32_t get_address_ebd30(void);
 uint32_t get_address_ebd36(void);
 uint32_t get_global_fa89a(void);
 int32_t muldiv_fddb0(int32_t a, int32_t b, int32_t c);
+#pragma aux muldiv_fddb0 parm [eax] [edx] [ebx] value [eax] modify exact [eax]
 uint32_t return_zero_109e6c(void);
 uint32_t return_zero_10d9e0(void);
 uint32_t block_start_10d1f4(ef_addr32 block);
@@ -6685,7 +6686,7 @@ void mirror_record_floats_1debc(ef_addr32 r);
 
 uint32_t clip_segment_ce9a4(ef_addr32 r);
 uint32_t guest_callptr4_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* indirect call: EAX/EDX/EBX/ECX register arguments, result in EAX */
-ef_addr32 guest_fn_ce5f8_x(ef_addr32 plane, ef_addr32 inside, ef_addr32 outside); /* 0xce5f8 EAX/EDX/EBX -> EAX */
+ef_addr32 intersect_clip_edge_ce5f8(ef_addr32 plane, ef_addr32 first, ef_addr32 second); /* 0xce5f8 EAX/EDX/EBX -> EAX */
 
 void draw_scaled_rect_c95ac(uint32_t colour, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
 

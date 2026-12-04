@@ -1294,3 +1294,6 @@ addr	size	type	name	evidence	notes
 0x0020f194	2	uint16_t	g_preview_initializing	873a4 and 872c8 set around 87a20	scratch record initialization flag
 0x0020f22f	1	uint8_t	g_preview_approach_phase	873a4 clears and 897c4 tests	approach controller phase
 0x001f71c4	4	ef_addr32	g_preview_fallback_owner	87461 forwards to record initialization	owner used by preview fallback
+0x00420508	variable	ef_clip_vertex[]	g_clip_vertices	ce944 and ce9a4 reset the cursor to this pool	scratch vertices from clipping
+0x004208ac	4	ef_addr32	g_clip_vertex_cursor	ce5f8 advances by one vertex	next scratch vertex address
+0x0018f670	variable	char[]	g_clip_parallel_message	ce6ef passes format to the error hook	diagnostic for a parallel clipping edge

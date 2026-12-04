@@ -12100,7 +12100,7 @@ uint32_t clip_segment_ce9a4(ef_addr32 r)
     ef_addr32 p0 = EF_U32(seg + 4u);
     ef_addr32 p1 = EF_U32(seg + 8u);
     uint32_t i;
-    EF_U32(0x004208acu) = 0x00420508u;
+    g_clip_vertex_cursor = (ef_addr32)(uintptr_t)g_clip_vertices;
     for (i = 0u; i < 0x28u; i += 8u) {
         if ((EF_U32(i + 0x0015b798u) & EF_U32(r + 0x2cu)) != 0u) {
             ef_addr32 plane = EF_U32(i + 0x0015b79cu);
@@ -12109,9 +12109,9 @@ uint32_t clip_segment_ce9a4(ef_addr32 r)
             if (out0 != 0u && out1 != 0u)
                 return 0u;
             if (out0 != 0u)
-                p0 = guest_fn_ce5f8_x(plane, p0, p1);
+                p0 = intersect_clip_edge_ce5f8(plane, p0, p1);
             if (out1 != 0u)
-                p1 = guest_fn_ce5f8_x(plane, p0, p1);
+                p1 = intersect_clip_edge_ce5f8(plane, p0, p1);
         }
     }
     EF_U32(EF_U32(r + 0x4cu) + 4u) = p0;
@@ -19846,7 +19846,7 @@ void clip_polygon_ce830(ef_addr32 obj, ef_addr32 ctx)
 		if ((state ^ newstate) != 0u) {
 			if (newstate != 0u)
 				counted_array_append(out, prev);
-			counted_array_append(out, guest_fn_ce5f8_x(ctx, prev, cur));
+			counted_array_append(out, intersect_clip_edge_ce5f8(ctx, prev, cur));
 			changed = 1u;
 		} else if (state == 0u) {
 			counted_array_append(out, prev);

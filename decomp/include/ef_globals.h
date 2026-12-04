@@ -18,6 +18,11 @@ extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
 #include "ef_structs/link_resolution.h"
 #include "ef_structs/tactical_records.h"
 #include "ef_structs/tactical_text_entry.h"
+#include "ef_structs/clip_geometry.h"
+
+extern ef_clip_vertex g_clip_vertices[]; /* 0x420508 */
+extern ef_addr32 g_clip_vertex_cursor; /* 0x4208ac */
+extern char g_clip_parallel_message[]; /* 0x18f670 */
 
 /* These describe guest addresses, not linked host storage. The patch linker
  * must resolve each symbol to its original address (symbols/globals.tsv).

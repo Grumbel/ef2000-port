@@ -297,10 +297,21 @@ uint32_t get_global_fa89a(void)
     return EF_U32(0x00132a3cu);
 }
 
-/* 0xfddb0, 7 bytes. (a * b) / c with a 64-bit intermediate; EDX is preserved. */
+#ifdef __WATCOMC__
+/* The guest needs the signed divide's zero and quotient overflow traps. */
+static int32_t divide_signed_product(int32_t a, int32_t b, int32_t divisor);
+#pragma aux divide_signed_product = "imul edx" "idiv ebx" \
+    parm [eax] [edx] [ebx] value [eax] modify exact [eax edx]
+#endif
+
+/* 0xfddb0, 7 bytes. (a * b) / c with a signed 64-bit intermediate. */
 int32_t muldiv_fddb0(int32_t a, int32_t b, int32_t c)
 {
+#ifdef __WATCOMC__
+    return divide_signed_product(a, b, c);
+#else
     return (int32_t)(((int64_t)a * (int64_t)b) / (int64_t)c);
+#endif
 }
 
 /* 0x109e6c, 3 bytes. */
