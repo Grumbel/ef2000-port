@@ -4083,3 +4083,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0009d55d	parse_decimal_9d55d	EAX:ef_addr32,EDX:ef_addr32	ST0:double	ebx,ecx,esi,edi,ebp	0	Runtime decimal parser. EDX points to the optional four-byte end pointer. Callers at 0x14e0, 0x151a and 0x155b consume ST0.
 0x000b52bc	update_route_point_times_b52bc	EAX:ef_addr32,DX:int16_t,BX:uint16_t		ecx,esi,edi,ebp	0	Route timing; BX selects identical action 8 branches and leaves results independent of the mode.
 0x0004110c	draw_map_marker_outline_4110c	EAX:uint32_t,DX:int16_t,BX:int16_t,CX:int16_t,DI:int16_t,[ESP+4]:uint32_t		esi,edi,ebp	4	Rotated map marker outline; DI supplies the legacy vertex count for an unrecognized selector.
+0x0004161c	draw_map_cursor_4161c	AL:uint8_t,DX:int16_t,BL:uint8_t,CX:int16_t,[ESP+4]:uint32_t		esi,edi,ebp	4	Draw a map endpoint and connecting segment, then store the new endpoint.

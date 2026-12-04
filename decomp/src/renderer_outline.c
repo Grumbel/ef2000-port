@@ -210,4 +210,104 @@ void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, in
                            center_x + first.x, center_y + first.y, marker);
     }
 }
+extern const char g_campaign_map_filename[];
+extern const char g_norway_map_filename[], g_map03_filename[], g_strike_target_label[];
+extern const ef_addr32 g_map_cursor_labels[];
+extern ef_addr32 g_map_sprite_sheet;
+extern int16_t g_map_cursor_previous_y, g_map_cursor_previous_x;
+extern int16_t g_map_cursor_sheet_column, g_map_cursor_sheet_row;
+extern const double g_map_cursor_top, g_map_cursor_right;
+extern const double g_map_cursor_bottom, g_map_cursor_left;
+
+static void load_cursor_axis(const double *scale, int16_t coordinate, int16_t offset);
+#pragma aux load_cursor_axis = \
+    "push ebx" "push edx" "fild word ptr [esp]" "fmul qword ptr [eax]" \
+    "fild word ptr [esp+4]" "faddp st(1),st" "add esp,8" \
+    parm [eax] [edx] [ebx] modify exact []
+
+static void copy_cursor_axis(void);
+#pragma aux copy_cursor_axis = "fld st(0)" modify exact []
+static void swap_cursor_axes(void);
+#pragma aux swap_cursor_axes = "fxch st(1)" modify exact []
+static void displace_cursor_axis(const double *delta);
+#pragma aux displace_cursor_axis = "fadd qword ptr [eax]" parm [eax] modify exact []
+static int32_t round_cursor_axis(void);
+#pragma aux round_cursor_axis = "call truncate_9d72c" \
+    "push eax" "fistp dword ptr [esp]" "pop eax" value [eax] modify exact [eax]
+
+/* Each stroke shares the projected axes across multiple integer conversions. */
+static void draw_cursor_vertical(void)
+{
+    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    int32_t top;
+    int32_t bottom;
+    int32_t right;
+
+    load_cursor_axis(&view->scale, g_map_cursor_previous_y, g_map_marker_y_offset);
+    copy_cursor_axis();
+    displace_cursor_axis(&g_map_cursor_top);
+    top = round_cursor_axis();
+
+    load_cursor_axis(&view->scale, g_map_cursor_previous_x, g_map_marker_x_offset);
+    displace_cursor_axis(&g_map_cursor_right);
+    right = round_cursor_axis();
+    displace_cursor_axis(&g_map_cursor_bottom);
+    bottom = round_cursor_axis();
+
+    draw_tactical_line(right, bottom, right, top, 1);
+}
+
+static void draw_cursor_diagonal(const double *end_y_offset)
+{
+    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    int32_t start_y;
+    int32_t start_x;
+    int32_t end_y;
+    int32_t end_x;
+
+    load_cursor_axis(&view->scale, g_map_cursor_previous_y, g_map_marker_y_offset);
+    copy_cursor_axis();
+    start_y = round_cursor_axis();
+
+    load_cursor_axis(&view->scale, g_map_cursor_previous_x, g_map_marker_x_offset);
+    copy_cursor_axis();
+    displace_cursor_axis(&g_map_cursor_left);
+    start_x = round_cursor_axis();
+    swap_cursor_axes();
+    displace_cursor_axis(end_y_offset);
+    end_y = round_cursor_axis();
+    displace_cursor_axis(&g_map_cursor_right);
+    end_x = round_cursor_axis();
+
+    draw_tactical_line(end_x, end_y, start_x, start_y, 1);
+}
+
+/* 0x4161c. Draw the marker at the previous endpoint, then save the next one. */
+void draw_map_cursor_4161c(uint32_t color, int16_t index, uint8_t label, int16_t next_y,
+                          uint32_t next_x)
+{
+    if (index > 0) {
+        ef_addr32 filename = (ef_addr32)(uintptr_t)g_campaign_map_filename;
+        uint32_t line_color = (uint8_t)color;
+        if (guest_strcmp(filename, (ef_addr32)(uintptr_t)g_norway_map_filename) == 0 ||
+            guest_strcmp(filename, (ef_addr32)(uintptr_t)g_map03_filename) == 0)
+            line_color = 15;
+        draw_scaled_rect_c95ac(line_color, g_map_cursor_previous_y, g_map_cursor_previous_x,
+                               next_y, (int16_t)next_x);
+    }
+
+    if (guest_strcmp(g_map_cursor_labels[label], (ef_addr32)(uintptr_t)g_strike_target_label) == 0) {
+        draw_cursor_vertical();
+        draw_cursor_diagonal(&g_map_cursor_top);
+        draw_cursor_diagonal(&g_map_cursor_bottom);
+    } else {
+        ef_addr32 sprite = g_map_sprite_sheet + g_map_cursor_sheet_column +
+            (uint32_t)(index - 1) * 20u + (uint32_t)g_map_cursor_sheet_row * 640u;
+        draw_scaled_sprite_ca620(sprite, (int16_t)(g_map_cursor_previous_y - 10),
+                                 (int16_t)(g_map_cursor_previous_x - 7), 20, 13, 640);
+    }
+
+    g_map_cursor_previous_y = next_y;
+    g_map_cursor_previous_x = (int16_t)next_x;
+}
 #endif

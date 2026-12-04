@@ -1208,3 +1208,16 @@ addr	size	type	name	evidence	notes
 0x001a4a08	4	ef_addr32	g_map_marker_outline	41191 stores it	active marker vertex table
 0x0041eee6	2	int16_t	g_map_marker_y_offset	41131 adds it	map marker vertical projection offset
 0x0041eee8	2	int16_t	g_map_marker_x_offset	4114d adds it	map marker horizontal projection offset
+0x001a49d8	1	char[]	g_campaign_map_filename	41634 through 41651 compare it	active campaign map filename
+0x00184424	12	const char[]	g_norway_map_filename	41634 selects alternate segment color	file name used by map cursor
+0x00184430	10	const char[]	g_map03_filename	41647 selects alternate segment color	file name used by map cursor
+0x0018443c	14	const char[]	g_strike_target_label	416ac distinguishes the stroke marker	label compared by the map cursor
+0x00132c78	4	ef_addr32[]	g_map_cursor_labels	416b1 indexes it by label byte	pointers to labels
+0x001a4ba8	2	int16_t	g_map_cursor_previous_y	418ac saves this coordinate	next segment vertical start
+0x001a4ba6	2	int16_t	g_map_cursor_previous_x	418b3 saves this coordinate	next segment horizontal start
+0x001345ad	2	int16_t	g_map_cursor_sheet_column	416d0 reads this word	sprite sheet column
+0x001345af	2	int16_t	g_map_cursor_sheet_row	416de reads this word	sprite sheet row
+0x0018444a	8	const double	g_map_cursor_top	41748 adds -5.0	upper stroke displacement
+0x00184452	8	const double	g_map_cursor_right	41771 adds 3.0	right stroke displacement
+0x0018445a	8	const double	g_map_cursor_bottom	41785 adds 5.0	lower stroke displacement
+0x00184462	8	const double	g_map_cursor_left	417e0 adds -6.0	left stroke displacement
