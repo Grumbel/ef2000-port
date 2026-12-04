@@ -159,7 +159,6 @@ addr	reason
 0x15c0ea	abi_check: stack/x87 convention differs from the original (original 16, compiled 0  ); declare before linking
 0x160122	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.
 0x160156	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.
-0x00001cd8	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x0000759c	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x00009ea0	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x0000b69c	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)

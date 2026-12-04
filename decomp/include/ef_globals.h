@@ -296,6 +296,25 @@ extern ef_addr32 g_grid_adjacency_base; /* 0x001fcb40, 17-byte lists */
 extern uint32_t g_grid_secondary_selector; /* 0x001f71c8, signed high index */
 extern ef_grid_category_type g_grid_category_types[]; /* 0x0012bc94, stride 0x91 */
 extern ef_grid_external_probe g_grid_external_probes[]; /* 0x001a5c2e, stride 0x1b */
+extern uint16_t g_aid_reference_override; /* 0x00126516 */
+extern ef_addr32 g_aid_player; /* 0x00197061 */
+extern double g_aid_reference_scale; /* 0x0017f5cd */
+extern ef_addr32 g_aid_camera_object; /* 0x0019e551 */
+extern ef_addr32 g_aid_subject; /* 0x00196ff3 */
+extern ef_addr32 g_aid_object; /* 0x00196ff7 */
+extern uint16_t g_aid_selector_ticks; /* 0x00196fec */
+extern uint16_t g_aid_group_ticks; /* 0x00196fee */
+extern uint8_t g_aid_reset_pending; /* 0x00196ff0 */
+extern uint8_t g_aid_group_timer_hold; /* 0x00196ff1 */
+extern uint8_t g_aid_slow_clock; /* 0x001a3649 */
+extern ef_addr32 g_aid_weapon; /* 0x00197065 */
+extern ef_addr32 g_aid_target; /* 0x00197069 */
+extern uint8_t g_aid_target_switch_blocked; /* 0x00120d30 */
+extern uint8_t g_aid_subject_kind; /* 0x0019707d */
+extern uint8_t g_aid_object_kind; /* 0x0019707e */
+extern uint16_t g_aid_selector_interval; /* 0x00197089 */
+extern uint32_t g_aid_group_interval; /* 0x0019708b */
+extern uint8_t g_aid_selection_changes; /* 0x00121194 */
 extern double g_grid_reference_position[2]; /* 0x001a3020 */
 extern double g_grid_visibility_distance; /* 0x001252a4 */
 extern double g_grid_distance_scale; /* 0x0018251a, 2D distance conversion */

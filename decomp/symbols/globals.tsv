@@ -1465,3 +1465,22 @@ addr	size	type	name	evidence	notes
 0x0012a6cc	73	ef_object_link_profile[]	g_object_link_profiles	0x770d4 reads	Link profile records with a slot count and model parameters
 0x00186d6c	8	double	g_linked_unit_limit_factor	0x770d4 reads	Scale for the linked unit limit check
 0x00186d74	8	double	g_linked_unit_transition_gauge	0x770d4 reads	Gauge threshold for linked unit transition
+0x00126516	2	uint16_t	g_aid_reference_override	0x1cd8 accesses	aid reference override
+0x00197061	4	ef_addr32	g_aid_player	0x1cd8 accesses	aid player
+0x0017f5cd	8	double	g_aid_reference_scale	0x1cd8 accesses	aid reference scale
+0x0019e551	4	ef_addr32	g_aid_camera_object	0x1cd8 accesses	camera view target
+0x00196ff3	4	ef_addr32	g_aid_subject	0x1cd8 accesses	aid subject
+0x00196ff7	4	ef_addr32	g_aid_object	0x1cd8 accesses	aid object
+0x00196fec	2	uint16_t	g_aid_selector_ticks	0x1cd8 accesses	aid selector ticks
+0x00196fee	2	uint16_t	g_aid_group_ticks	0x1cd8 accesses	aid group ticks
+0x00196ff0	1	uint8_t	g_aid_reset_pending	0x1cd8 accesses	aid reset pending
+0x00196ff1	1	uint8_t	g_aid_group_timer_hold	0x1cd8 accesses	aid group timer hold
+0x001a3649	1	uint8_t	g_aid_slow_clock	0x1cd8 accesses	aid slow clock
+0x00197065	4	ef_addr32	g_aid_weapon	0x1cd8 accesses	aid weapon
+0x00197069	4	ef_addr32	g_aid_target	0x1cd8 accesses	aid target
+0x00120d30	1	uint8_t	g_aid_target_switch_blocked	0x1cd8 accesses	aid target switch blocked
+0x0019707d	1	uint8_t	g_aid_subject_kind	0x1cd8 accesses	aid subject kind
+0x0019707e	1	uint8_t	g_aid_object_kind	0x1cd8 accesses	aid object kind
+0x00197089	2	uint16_t	g_aid_selector_interval	0x1cd8 accesses	aid selector interval
+0x0019708b	4	uint32_t	g_aid_group_interval	0x1cd8 accesses	aid group interval
+0x00121194	1	uint8_t	g_aid_selection_changes	0x1cd8 accesses	aid selection changes

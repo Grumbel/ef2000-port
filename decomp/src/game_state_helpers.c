@@ -382,3 +382,102 @@ void select_tables_1d3c4(uint16_t code)
     EF_U32(0x00198410u) = second;
     EF_U32(0x0019840cu) = first;
 }
+
+typedef struct EF_PACKED ef_aid_reference_record {
+    int32_t x;
+    uint8_t reserved[4];
+    int32_t y;
+} ef_aid_reference_record;
+
+typedef struct EF_PACKED ef_aid_weapon_record {
+    uint8_t reserved_00[0x18];
+    uint8_t kind;
+    uint8_t reserved_19[0x29];
+    uint8_t target_switch_enabled;
+} ef_aid_weapon_record;
+
+EF_STATIC_ASSERT(aid_reference_y_off, offsetof(ef_aid_reference_record, y) == 8);
+EF_STATIC_ASSERT(aid_weapon_kind_off, offsetof(ef_aid_weapon_record, kind) == 0x18);
+EF_STATIC_ASSERT(aid_weapon_switch_off, offsetof(ef_aid_weapon_record, target_switch_enabled) == 0x42);
+
+#ifdef __WATCOMC__
+static int32_t truncate_aid_coordinate(double value);
+#pragma aux truncate_aid_coordinate = \
+    "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
+    parm [8087] value [eax] modify exact [eax]
+#else
+static int32_t truncate_aid_coordinate(double value)
+{
+    if (!(value >= -2147483648.0 && value < 2147483648.0))
+        return (-2147483647 - 1);
+    return (int32_t)value;
+}
+#endif
+
+static void retarget_aid_weapon(void)
+{
+    const ef_aid_weapon_record *weapon = ef_guest_memory_ptr(g_aid_weapon);
+
+    if (g_aid_weapon == 0 || g_aid_target_switch_blocked != 0)
+        return;
+
+    if (weapon->kind != 0x20 && weapon->kind != 0x1f && weapon->kind != 1 &&
+        weapon->target_switch_enabled == 0)
+        return;
+
+    /* ORIGINAL BUG: the situation guard can never equal both 3 and 4. */
+    if (g_aid_weapon == g_aid_subject) {
+        g_aid_weapon = g_aid_target;
+        g_aid_subject = g_aid_target;
+        g_aid_subject_kind = 3;
+    }
+    if (g_aid_weapon == g_aid_object) {
+        g_aid_weapon = g_aid_target;
+        g_aid_object = g_aid_target;
+        g_aid_object_kind = 3;
+    }
+}
+
+/* 0x1cd8, 543 bytes. Advance the aid clocks and refresh the selection when due. */
+void update_aid_selection_1cd8(void)
+{
+    uint16_t ticks = g_simulation_tick_step;
+
+    if (g_aid_reference_override != 0 && g_world_grid_mode == 0) {
+        const ef_aid_reference_record *player = ef_guest_memory_ptr(g_aid_player);
+
+        g_grid_reference_position[1] = (double)(truncate_aid_coordinate(
+            player->x * g_aid_reference_scale) >> 8);
+        g_tactical_gear_height = 0.0;
+        g_grid_reference_position[0] = (double)(truncate_aid_coordinate(
+            player->y * g_aid_reference_scale) >> 8);
+    }
+
+    g_camera_view_subject = g_aid_subject;
+    g_aid_camera_object = g_aid_object;
+    if (g_aid_slow_clock != 0)
+        ticks /= 5;
+    if (g_aid_group_timer_hold == 0)
+        g_aid_group_ticks = (uint16_t)(g_aid_group_ticks + ticks);
+    g_aid_selector_ticks = (uint16_t)(g_aid_selector_ticks + ticks);
+    retarget_aid_weapon();
+
+    if (g_aid_group_ticks >= g_aid_group_interval) {
+        select_aid_group_2e04();
+        select_active_entry_1f64();
+        select_aid_message_20ec();
+        if (g_aid_reset_pending != 0)
+            reset_selection_3cf0();
+    } else if (g_aid_selector_ticks > g_aid_selector_interval) {
+        g_aid_selection_changes += refresh_selection_3d74();
+        g_aid_selection_changes += update_aid_situation_3668();
+        if (g_aid_selection_changes == 0) {
+            tick_selector_1ef8();
+        } else {
+            select_active_entry_1f64();
+            select_aid_message_20ec();
+            g_aid_selection_changes = 0;
+        }
+        select_aid_message_20ec();
+    }
+}
