@@ -3611,6 +3611,7 @@ void guest_fn_6be28(void); /* 0x6be28 */
 void store_scaled_angles_88ddc(ef_addr32 out, double a0, double a1, double a2);
 void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch); /* 0x88fb4 */
 void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed); /* 0x88ddc */
+void update_player_speed_response_6cf00(void); /* 0x6cf00 */
 void update_player_speed_response_6cc5c(void); /* 0x6cc5c */
 void steer_flight_vector_89fbc(void); /* 0x89fbc */
 void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out); /* 0x88e98 */

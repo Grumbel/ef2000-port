@@ -1436,3 +1436,18 @@ addr	size	type	name	evidence	notes
 0x00186514	8	double	g_player_base_speed_drag	0x6cc5c	Base forward drag per second
 0x0018651c	8	double	g_player_forward_speed_limit	0x6cc5c	Upper clamp for forward speed
 0x001285a1	229	uint8_t[]	g_player_class_pitch_filter	0x6cc5c	Pitch filter enable byte in each 229-byte class row
+0x001f7010	8	double	g_player_minimum_ground_speed_demand	0x6cf00	Minimum speed demand with flight state zero
+0x00186524	8	double	g_player_standard_height_response_scale	0x6cf00	Height response scale for the standard speed model
+0x0018652c	8	double	g_player_standard_speed_bias_threshold	0x6cf00	Offset in the standard speed bias threshold
+0x00186534	8	double	g_player_standard_speed_bias_density_scale	0x6cf00	Density scale for the standard speed bias
+0x0018653c	8	double	g_player_standard_speed_bias_gain	0x6cf00	Standard speed bias gain
+0x00186544	8	double	g_player_standard_speed_response_gain	0x6cf00	Standard speed error gain
+0x0018654c	8	double	g_player_standard_speed_damping	0x6cf00	Standard speed response damping
+0x00186554	8	double	g_player_damaged_speed_response_factor	0x6cf00	Response reduction with one damaged propulsion channel
+0x0018655c	8	double	g_player_current_limit_response_scale	0x6cf00	Response scale for the current limit consumption
+0x00186564	8	double	g_player_standard_acceleration_scale	0x6cf00	Scale for the standard forward acceleration
+0x0018656c	8	double	g_player_standard_pitch_response_damping	0x6cf00	Pitch response filter rate
+0x00186574	8	double	g_player_standard_base_speed_drag	0x6cf00	Base forward drag per second
+0x0018657c	8	double	g_player_drag_flag_clear_speed	0x6cf00	Clear the drag flag below this speed
+0x00186584	8	double	g_player_drag_flag_set_speed	0x6cf00	Minimum speed to set the drag flag
+0x0018658c	8	double	g_player_drag_flag_demand_offset	0x6cf00	Speed offset in the drag flag check

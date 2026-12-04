@@ -37,6 +37,9 @@ typedef struct EF_PACKED ef_motion_object {
     double current_limit;             /* +0x177 */
     uint8_t unknown_17f[0x0e];
     uint8_t flight_state;             /* +0x18d */
+    uint8_t unknown_18e[2];
+    uint8_t propulsion_damage[2];      /* +0x190 */
+    uint8_t reserve_damage[2];         /* +0x192 */
 } ef_motion_object;
 EF_STATIC_ASSERT(ef_motion_object_heading_off, offsetof(ef_motion_object, heading_word) == 0x0e);
 EF_STATIC_ASSERT(ef_motion_object_index_off, offsetof(ef_motion_object, index_packed) == 0x14);
@@ -52,6 +55,8 @@ EF_STATIC_ASSERT(ef_motion_object_position_off, offsetof(ef_motion_object, posit
 EF_STATIC_ASSERT(ef_motion_object_min_pitch_off, offsetof(ef_motion_object, minimum_pitch) == 0x69);
 EF_STATIC_ASSERT(ef_motion_object_roll_off, offsetof(ef_motion_object, roll_angle) == 0x71);
 EF_STATIC_ASSERT(ef_motion_object_vertical_off, offsetof(ef_motion_object, vertical_alignment) == 0xe1);
+EF_STATIC_ASSERT(ef_motion_object_propulsion_damage_off, offsetof(ef_motion_object, propulsion_damage) == 0x190);
+EF_STATIC_ASSERT(ef_motion_object_reserve_damage_off, offsetof(ef_motion_object, reserve_damage) == 0x192);
 EF_STATIC_ASSERT(ef_motion_object_flight_state_off, offsetof(ef_motion_object, flight_state) == 0x18d);
 EF_STATIC_ASSERT(ef_motion_object_axis_off, offsetof(ef_motion_object, reference_axis_offset) == 0x91);
 EF_STATIC_ASSERT(ef_motion_object_class_off, offsetof(ef_motion_object, class_code) == 0xe9);

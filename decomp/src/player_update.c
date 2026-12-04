@@ -295,9 +295,9 @@ void update_player_unit_72944(void)
 	guest_fn_74fb4(PLAYER_SLOT);
 }
 
-static double player_height_response(const ef_motion_object *object)
+static double player_height_response(const ef_motion_object *object, double scale)
 {
-    volatile double height = -object->position[2] * g_player_height_response_scale;
+    volatile double height = -object->position[2] * scale;
     double response = 1.0 - pow_b3fec(height, 3.0);
 
     if (response < 0.0)
@@ -307,11 +307,36 @@ static double player_height_response(const ef_motion_object *object)
     return response;
 }
 
+#ifdef __WATCOMC__
+/* Keep the exponential and pitch delta in x87 precision until the store. */
+static void blend_player_pitch(double *filtered, const double *target, double decay);
+#pragma aux blend_player_pitch = \
+    "fld1" "fsubrp st(1),st" \
+    "fld qword ptr [edx]" "fsub qword ptr [eax]" "fxch st(1)" \
+    "fmulp st(1),st" "fadd qword ptr [eax]" "fstp qword ptr [eax]" \
+    parm [eax] [edx] [8087] modify exact []
+#endif
+
+static void filter_player_pitch_response(ef_motion_object *object, double damping)
+{
+    if (g_player_class_pitch_filter[(uint32_t)object->class_code * 229u] != 0) {
+        double exponent = -g_player_frame_seconds * damping;
+
+#ifdef __WATCOMC__
+        blend_player_pitch(&object->filtered_pitch_response, &g_chase_speed_pitch_integral,
+                           guest_fn_dcb96_x(exponent));
+#else
+        object->filtered_pitch_response += (1.0 - guest_fn_dcb96_x(exponent)) *
+            (g_chase_speed_pitch_integral - object->filtered_pitch_response);
+#endif
+    }
+}
+
 /* 0x6cc5c, 675 bytes. Apply the player's speed response, damping and drag. */
 void update_player_speed_response_6cc5c(void)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
-    double height_response = player_height_response(object);
+    double height_response = player_height_response(object, g_player_height_response_scale);
 
     if (g_chase_forward_speed + g_player_speed_bias_threshold > g_chase_distance) {
         g_player_speed_bias += g_chase_air_density * g_player_speed_bias_density_scale *
@@ -336,12 +361,7 @@ void update_player_speed_response_6cc5c(void)
 
     g_chase_forward_speed += ((g_player_speed_response - g_player_speed_bias) / g_chase_lift +
         object->forward_acceleration * g_player_acceleration_scale) * g_player_frame_seconds;
-    if (g_player_class_pitch_filter[(uint32_t)object->class_code * 229u] != 0) {
-        double delta = g_chase_speed_pitch_integral - object->filtered_pitch_response;
-        double exponent = -g_player_frame_seconds * g_player_pitch_response_damping;
-
-        object->filtered_pitch_response += delta * (1.0 - guest_fn_dcb96_x(exponent));
-    }
+    filter_player_pitch_response(object, g_player_pitch_response_damping);
 
     if (object->flight_state != 0) {
         g_chase_forward_speed -= g_player_frame_seconds * g_player_base_speed_drag;
@@ -356,4 +376,92 @@ void update_player_speed_response_6cc5c(void)
         g_chase_forward_speed = 0.0;
     if (g_chase_forward_speed > g_player_forward_speed_limit)
         g_chase_forward_speed = 200.0;
+}
+
+static void limit_standard_speed_response(const ef_motion_object *object, double height_response)
+{
+    if (g_player_speed_response < 0.0)
+        g_player_speed_response = 0.0;
+    if (!(g_player_speed_response_limit * height_response >= g_player_speed_response)) {
+        if (object->reserve_damage[0] > 40 || object->reserve_damage[1] > 40) {
+            g_player_response_limited = 0.0;
+            g_player_speed_response = g_player_speed_response_limit * height_response;
+        } else {
+            volatile double limit = (g_player_speed_response_limit + g_player_speed_response_reserve) *
+                                    height_response;
+            g_player_response_limited = 1.0;
+            if (g_player_speed_response > limit)
+                g_player_speed_response = limit;
+        }
+    }
+
+    if (object->propulsion_damage[0] > 80 || object->propulsion_damage[1] > 80) {
+        volatile double limit = g_player_speed_response_limit * height_response *
+                                g_player_damaged_speed_response_factor;
+        g_player_response_limited = 0.0;
+        if (g_player_speed_response > limit)
+            g_player_speed_response = limit;
+        if (object->propulsion_damage[0] > 80 && object->propulsion_damage[1] > 80)
+            g_player_speed_response = 0.0;
+    }
+}
+
+static void apply_standard_speed_drag(ef_motion_object *object)
+{
+    if (object->flight_state == 0)
+        return;
+
+    g_chase_forward_speed -= g_player_frame_seconds * g_player_standard_base_speed_drag;
+    if (g_chase_distance >= g_chase_forward_speed) {
+        if (!(g_chase_forward_speed >= g_player_drag_flag_clear_speed))
+            object->motion_flags &= (uint8_t)~0x10u;
+    } else {
+        double speed = g_chase_forward_speed -
+                       (g_player_speed_drag / g_chase_lift) * g_player_frame_seconds;
+        g_chase_forward_speed = speed;
+        if (speed > g_player_drag_flag_set_speed &&
+            g_chase_forward_speed + g_player_drag_flag_demand_offset > g_chase_distance &&
+            (object->motion_flags & 0x20u) != 0)
+            object->motion_flags |= 0x10u;
+    }
+}
+
+/* 0x6cf00, 1044 bytes. Update standard speed response and its damage limits. */
+void update_player_speed_response_6cf00(void)
+{
+    ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
+    double height_response = player_height_response(object, g_player_standard_height_response_scale);
+    volatile double consumption;
+
+    object = ef_guest_memory_ptr(g_current_object);
+    if (object->flight_state == 0 && !(g_chase_distance >= g_player_minimum_ground_speed_demand))
+        g_chase_distance = g_player_minimum_ground_speed_demand;
+
+    if (g_chase_forward_speed + g_player_standard_speed_bias_threshold > g_chase_distance) {
+        g_player_speed_bias += g_chase_air_density * g_player_standard_speed_bias_density_scale *
+                               g_chase_forward_speed * g_chase_forward_speed *
+                               g_player_standard_speed_bias_gain;
+        object->motion_flags |= 1u;
+    }
+
+    g_player_speed_response += (g_chase_distance - g_chase_forward_speed) *
+        g_player_standard_speed_response_gain * g_player_speed_response_limit * height_response -
+        (g_player_speed_response - g_player_speed_bias) * g_player_standard_speed_damping;
+    limit_standard_speed_response(object, height_response);
+
+    consumption = g_player_speed_response * g_player_current_limit_response_scale;
+    g_current_object = (ef_addr32)(uintptr_t)object;
+    object->current_limit -= (consumption / pow_b3fec(10.0, 6.0)) * g_player_frame_seconds;
+    object = ef_guest_memory_ptr(g_current_object);
+    if (object->current_limit < 0.0)
+        object->current_limit = 0.0;
+
+    g_chase_forward_speed += ((g_player_speed_response - g_player_speed_bias) / g_chase_lift +
+        object->forward_acceleration * g_player_standard_acceleration_scale) * g_player_frame_seconds;
+    filter_player_pitch_response(object, g_player_standard_pitch_response_damping);
+    apply_standard_speed_drag(object);
+
+    if (g_chase_forward_speed < 0.0)
+        g_chase_forward_speed = 0.0;
+    g_current_object = (ef_addr32)(uintptr_t)object;
 }

@@ -1315,7 +1315,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0006c8e0	73	refresh_player_6c8e0	unit_flags	compiles	game	confirmed	decomp/tests/0x0006c8e0.json	docs/compiler-abi.md; ; callers 6c488@6c520; guest pending
 0x0006c92c	814			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
 0x0006cc5c	675	update_player_speed_response_6cc5c	player_update	spliced	game	confirmed	decomp/tests/0x0006cc5c.json	Update player speed response, damping, and drag limits.
-0x0006cf00	1044			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
+0x0006cf00	1044	update_player_speed_response_6cf00	player_update	spliced	game	confirmed	decomp/tests/0x0006cf00.json	Update player speed response, damage limits, damping, and drag.
 0x0006d38c	879			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
 0x0006d948	1894			blocked	game	unverified		Re-triaged 2026-11-26: the old "segment registers/DOS interrupts" note was wrong; objdump scan finds no segment-register, interrupt or port instructions; 1 cs: jump table(s), i.e. a plain C switch, 142 x87 instructions. Not yet attempted: x87 code (rev 5 B4).
 0x0006e0b0	273	offset_in_unit_frame_6e0b0	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0006e0b0.json	docs/compiler-abi.md; Place a table offset in the frame of unit B (EBX): both units A (EDX) and B must exist. Copy B's dwords +0x71, +0x75, +0; callers 2e184@2e316; guest pending
