@@ -4090,3 +4090,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0004c120	draw_ewr_coverage_4c120	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Render the selected map site overlay for the supplied group and list-head pointer.
 0x000f1d90	read_stream_elements_f1d90	EAX:ef_addr32,EDX:uint32_t,EBX:uint32_t,ECX:ef_addr32	EAX:uint32_t	esi,edi,ebp	0	Runtime block read. Return the number of complete elements copied to the destination.
 0x000f1f5a	write_stream_elements_f1f5a	EAX:ef_addr32,EDX:uint32_t,EBX:uint32_t,ECX:ef_addr32	EAX:uint32_t	esi,edi,ebp	0	Runtime block write. Return the number of complete elements written.
+0x00032068	smooth_camera_view_angles_32068			ebx,ecx,edx,esi,edi,ebp	0	Camera angle interpolation; called at 31289 and 31307.

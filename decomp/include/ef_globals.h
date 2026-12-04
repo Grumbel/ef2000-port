@@ -563,6 +563,12 @@ extern uint8_t g_key_view_track_selected[2]; /* 0x19e5e1 */
 
 /* Camera chain, 0x97b18. */
 #include "ef_structs/camera_chain.h"
+#include "ef_structs/camera_view_angles.h"
+extern ef_camera_view_angles g_camera_view_angles;
+extern uint8_t g_camera_view_blend_percent;
+extern uint8_t g_camera_view_mode;
+extern uint8_t g_camera_view_keep_target_yaw;
+extern const float g_camera_view_percent_scale;
 extern ef_camera_chain_record g_camera_chain_records[]; /* 0x212270, extent unknown */
 extern int16_t g_camera_chain_head; /* 0x12dc74 */
 extern float g_camera_chain_clock; /* 0x12dc78 */

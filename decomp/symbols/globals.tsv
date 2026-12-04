@@ -1245,3 +1245,8 @@ addr	size	type	name	evidence	notes
 0x0018d008	50	const char[]	g_window_layout_type_error	a5774 passes it to the error hook	diagnostic for a component without the window flag
 0x001a559d	1	uint8_t	g_ewr_overlay_mode	4c135 tests it and the map callback cycles it	off, circle, or stacked bars
 0x0004b190	20	const int16_t[]	g_ewr_overlay_half_widths	4c12e copies ten words	half-widths used by the bar overlay
+0x0019e5cd	12	ef_camera_view_angles	g_camera_view_angles	32068 reads and updates angle words	displayed and target camera angles
+0x0019e55a	1	uint8_t	g_camera_view_blend_percent	32076 tests for 100 and 3219f converts to x87	camera angle interpolation percentage
+0x0019e55f	1	uint8_t	g_camera_view_mode	32130 tests mode 2	camera mode
+0x0019e5df	1	uint8_t	g_camera_view_keep_target_yaw	320ef tests for zero	suppress the default yaw correction
+0x00182a2d	4	const float	g_camera_view_percent_scale	321a5 scales the interpolation percentage	0.01 as a single-precision constant
