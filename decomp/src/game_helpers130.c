@@ -5691,7 +5691,7 @@ void draw_contact_labels_5d1c4(void)
 					x = LS(0);
 					y = LS(2);
 					LS(0x14) = (int16_t)x;
-					guest_fn_5d87c((uint32_t)x, (uint32_t)y, obj);
+					draw_dashed_tactical_marker_5d87c((int16_t)x, (int16_t)y, obj);
 					ex = (int16_t)(((uint32_t)g_tactical_cross_radius + 2u) << (g_tactical_display_mode & 31));
 					*(int32_t *)(L + 4) = x;
 					guest_fn_5de14((uint32_t)x, (uint32_t)y, (uint32_t)ex, obj);

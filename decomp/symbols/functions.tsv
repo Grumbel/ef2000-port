@@ -1160,7 +1160,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0005d1c4	712	draw_contact_labels_5d1c4	game_helpers130	compiles	game	confirmed	decomp/tests/0x0005d1c4.json	Original 0x5d1c4 (712 bytes)
 0x0005d48c	148	draw_diamond_5d48c	tactical_marks1	compiles	game	confirmed	decomp/tests/0x0005d48c.json	docs/compiler-abi.md; Draw a diamond of four lines around (x, y); the half-size is the word at 0x1a6ce8 shifted by the zoom byte 0x12b369 and ; callers 5cff0@5d074,5d1c4@5d30e,5d1c4@5d47d; guest pending
 0x0005d520	859	draw_object_marker_5d520	game_helpers130	compiles	game	confirmed	decomp/tests/0x0005d520.json	Original 0x5d520 (859 bytes)
-0x0005d87c	843			blocked	game	unverified		Skipped as too difficult: assembly-style routine with implicit register inputs (reads di on entry) or carry-flag results that the C ABI cannot express.
+0x0005d87c	843	draw_dashed_tactical_marker_5d87c	renderer_outline	spliced	game	confirmed	decomp/tests/0x0005d87c.json	Draw the dashed tactical marker, selection diagonals and object label.
 0x0005dbc8	87	draw_tactical_cross	ui_operations	compiles	game	confirmed	decomp/tests/0x0005dbc8.json	docs/compiler-abi.md; host model; guest differential pending
 0x0005dc20	497	draw_tactical_bearing_5dc20	renderer_outline	spliced	game	confirmed	decomp/tests/0x0005dc20.json	Rotate a two-segment tactical marker toward the watched unit and draw it.
 0x0005de14	243	draw_heading_marker_5de14	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0005de14.json	docs/compiler-abi.md; Draw a small direction marker: with SIZE (EBX, signed word) the two points (0, 2 * SIZE) and (0, SIZE * 4 / 3) are rotat; callers 5d1c4@5d2d4,5d1c4@5d430; guest pending

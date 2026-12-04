@@ -360,3 +360,86 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
     draw_tactical_line(screen[1][1], screen[1][0], screen[0][1], screen[0][0], g_tactical_marker_code);
     draw_tactical_line(screen[2][1], screen[2][0], screen[1][1], screen[1][0], g_tactical_marker_code);
 }
+
+#define TACTICAL_LABELS_ENABLED 0x001a6636u
+#define TACTICAL_WATCHED_ROW 0x001f71ccu
+#define TACTICAL_PLAYER_IDS 0x001a63b0u
+#define TACTICAL_PLAYER_NAMES 0x001a62f0u
+#define TACTICAL_PLAYER_NAME_LENGTH 17u
+
+static void draw_tactical_dashes(int32_t y0, int32_t x0, int32_t y1, int32_t x1)
+{
+    guest_fn_e7a34_x(y0, x0, y1, x1, 0xaaaau, g_tactical_marker_code);
+}
+
+static uint16_t tactical_marker_locator(const ef_motion_object *object)
+{
+    const ef_world_grid_cell *cell = ef_guest_memory_ptr(
+        g_world_grid_base + (int32_t)object->world_grid_row * sizeof(*cell));
+    return (uint32_t)cell->locator_packed >> 16;
+}
+
+static void draw_centered_tactical_label(ef_addr32 label, uint32_t color,
+                                         int32_t center, int16_t y)
+{
+    /* The original width call sees y and the label after the format. */
+    int16_t width = (int16_t)formatted_width_48da0(label, (int32_t)y, label);
+
+    draw_formatted_text_mode_48bb0(color, (uint8_t)(1 - g_tactical_display_mode),
+                                   (int16_t)(center - (width >> 1)), y, label);
+}
+
+/* 0x5d87c, 843 bytes. Draw a dashed marker and the associated object label. */
+void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 address)
+{
+    const ef_motion_object *object = ef_guest_memory_ptr(address);
+    int16_t size = (int16_t)((uint32_t)g_tactical_cross_radius
+                            << (g_tactical_display_mode & 31u));
+    int32_t left = (int32_t)x - size;
+    int32_t right = (int32_t)x + size;
+    int32_t top = (int32_t)y - size;
+    int32_t bottom = (int32_t)y + size;
+    int32_t label_y = (int32_t)y + 2 * size;
+    ef_addr32 label;
+
+    draw_tactical_dashes(top, right, top, left);
+    draw_tactical_dashes(bottom, right, top, right);
+    draw_tactical_dashes(bottom, left, bottom, right);
+    draw_tactical_dashes(top, left, bottom, left);
+    if (address != 0)
+        draw_tactical_bearing_5dc20(x, y, size, address);
+
+    if (tactical_marker_locator(object) == g_info_target_id) {
+        draw_tactical_dashes(bottom, right, top, left);
+        draw_tactical_dashes(top, right, bottom, left);
+    }
+
+    if (EF_U16(TACTICAL_LABELS_ENABLED) == 0)
+        return;
+
+    if (g_world_grid_mode != 0) {
+        int32_t player = object->network_player;
+        uint32_t color = 2u;
+        uint16_t object_id = (uint32_t)object->index_packed >> 16;
+
+        if (player >= 8 || EF_U16(TACTICAL_PLAYER_IDS + player * 2) != object_id)
+            return;
+        label = TACTICAL_PLAYER_NAMES + player * TACTICAL_PLAYER_NAME_LENGTH;
+        if (label == 0)
+            return;
+        draw_centered_tactical_label(label, 3u, x + 1, (int16_t)(label_y + 1));
+        if (g_kots_lock == 1 || tactical_marker_locator(object) == 0)
+            color = 12u;
+        draw_centered_tactical_label(label, color, x, (int16_t)label_y);
+        return;
+    }
+
+    if (object->world_grid_row != EF_S16(TACTICAL_WATCHED_ROW) ||
+        (object->flags & 4u) != 0)
+        return;
+    label = address + offsetof(ef_motion_object, tactical_label);
+    if (label == 0)
+        return;
+    draw_centered_tactical_label(label, 3u, x + 1, (int16_t)(label_y + 1));
+    draw_centered_tactical_label(label, 2u, x, (int16_t)label_y);
+}

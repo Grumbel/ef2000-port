@@ -4879,7 +4879,7 @@ int32_t guest_fn_48da0(ef_addr32 fmt); /* 0x48da0 1 stack, caller cleanup -> EAX
 void guest_fn_48bb0(uint32_t color, uint32_t mode, int32_t x, int32_t y, ef_addr32 fmt); /* 0x48bb0 5 stack, caller cleanup */
 void draw_range_marker_5df08(void); /* 0x5df08 */
 void draw_contact_labels_5d1c4(void); /* 0x5d1c4 */
-void guest_fn_5d87c(uint32_t x, uint32_t y, ef_addr32 obj); /* 0x5d87c EAX/EDX/EBX */
+void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 object); /* 0x5d87c AX/DX/EBX */
 void guest_fn_5de14(uint32_t a, uint32_t b, uint32_t c, ef_addr32 obj); /* 0x5de14 EAX/EDX/EBX/ECX */
 uint8_t guest_fn_62548(int32_t unit); /* 0x62548 AX -> AL */
 void update_player_target_6bee8(void); /* 0x6bee8 */
