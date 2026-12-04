@@ -3625,7 +3625,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000f180c	51	process_words_f180c	misc_helpers2	compiles	game	confirmed	decomp/tests/0x000f180c.json	docs/compiler-abi.md; As 0xf17d8 with words at +0x63 and 0xa4b80.; callers f18a4@f18e2,f18a4@f197f,f1a70@f1b4d; guest pending
 0x000f1850	81	select_entry_kind_f1850	runtime_helpers26	compiles	game	confirmed	decomp/tests/0x000f1850.json	docs/compiler-abi.md; Copy an entry's name when its kind is 1 and publish the kind.; callers f18a4@f1912,f18a4@f1a13,f1a70@f1b94; guest pending
 0x000f18a4	457	dispatch_view_entry_transition_f18a4	view_entry_transition	spliced	game	confirmed	decomp/tests/0x000f18a4.json	Dispatch previous and active view entries and their word and event callbacks.
-0x000f1a70	488			blocked	game	unverified		Skipped as too difficult: dispatches through indirect calls whose targets and register conventions are unrecovered.
+0x000f1a70	488	dispatch_view_shortcut_f1a70	view_entry_transition	spliced	game	confirmed	decomp/tests/0x000f1a70.json	Find a shortcut in reverse widget display order and dispatch its entry.
 0x000f1c58	249	switch_active_object_f1c58	game_helpers75	compiles	game	confirmed	decomp/tests/0x000f1c58.json	docs/compiler-abi.md; Run the leave callback of the old object and the refresh steps of the new one.; callers ac5f8@ac69b; guest pending
 0x000f1d54	60	apply_selection_f1d54	game_helpers57	compiles	game	confirmed	decomp/tests/0x000f1d54.json	docs/compiler-abi.md; Apply the stored selection when the pending-input bit is set.; callers ac5f8@ac6f8; guest pending
 0x000f1d90	458	read_stream_elements_f1d90	stream_block_io	spliced	game	confirmed	decomp/tests/0x000f1d90.json	Read binary or DOS text elements through a buffered runtime stream.

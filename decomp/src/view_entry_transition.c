@@ -2,8 +2,10 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 #include "ef_structs/view_entry_transition.h"
+#include "ef_structs/widget_links.h"
 
 #ifdef __WATCOMC__
 typedef void (*view_entry_callback)(ef_addr32);
@@ -89,6 +91,100 @@ ef_addr32 dispatch_view_entry_transition_f18a4(ef_addr32 address)
     } else if (processed_words) {
         run_word_callback_ab820(5);
     }
+    return result;
+}
+
+static ef_addr32 find_view_shortcut(uint16_t count, ef_addr32 active_widget,
+                                    uint8_t shortcut)
+{
+    while (count != 0) {
+        uint16_t id = g_widget_display_order[--count];
+        ef_addr32 widget_address;
+        const ef_widget_link *widget;
+        ef_addr32 entry_address;
+
+        if (id == 0)
+            continue;
+        widget_address = g_widget_pointer_table[id];
+        if (widget_address == 0)
+            continue;
+        widget = ef_guest_memory_ptr(widget_address);
+        if (!(widget->flags & 4))
+            continue;
+
+        entry_address = widget->first_entry;
+        while (entry_address != 0) {
+            const ef_view_entry *entry = view_entry_at(entry_address);
+            if (entry->shortcut == shortcut && !(entry->flags & 0x40) &&
+                (active_widget == 0 || widget_address == active_widget))
+                return entry_address;
+            entry_address = entry->next;
+        }
+    }
+    return 0;
+}
+
+static void announce_view_shortcut(int *announced)
+{
+    if (!*announced) {
+        run_word_callback_ab820(5);
+        *announced = 1;
+    }
+}
+
+/* 0xf1a70, 488 bytes. Dispatch the first eligible entry for the pending key. */
+ef_addr32 dispatch_view_shortcut_f1a70(void)
+{
+    uint16_t count = g_ui_state_word_41eed8;
+    ef_addr32 address;
+    const ef_view_entry *entry;
+    int announced = 0;
+    ef_addr32 result = 0;
+
+    if (count == 0)
+        return 0;
+    address = find_view_shortcut(count, g_ui_state_dword_41ec18,
+                                 g_ui_state_flag_41f2e6);
+    if (address == 0)
+        return 0;
+    entry = view_entry_at(address);
+
+    enable_widget_a72d8(address);
+    while (g_keyboard_held_keys[g_ui_state_flag_41f2e6] != 0)
+        present_frame_c9fc4();
+    g_ui_state_flag_41f2e6 = 0;
+    g_key_scancode = 0;
+
+    if (entry->second_word_mask != 0) {
+        announce_view_shortcut(&announced);
+        process_words_f180c(address);
+    }
+    if (entry->first_word_mask != 0) {
+        announce_view_shortcut(&announced);
+        process_words_f17d8(address);
+    }
+    if (entry->kind & 0x0f) {
+        announce_view_shortcut(&announced);
+        select_entry_kind_f1850(address);
+    }
+    if (entry->result_destination != 0) {
+        announce_view_shortcut(&announced);
+        EF_U32(entry->result_destination) = entry->result_value;
+    }
+    if (entry->flags & 0x10) {
+        announce_view_shortcut(&announced);
+        dispatch_extended_view_entry_e1958(address);
+    } else if (entry->callback != 0) {
+        announce_view_shortcut(&announced);
+        ((view_entry_callback)entry->callback)(address);
+    }
+
+    if (g_ui_state_byte_41f2e4 == 0 && entry->result != 0) {
+        announce_view_shortcut(&announced);
+        result = entry->result;
+    }
+    if (!(entry->mode & 0x20))
+        clear_widget_dirty(address);
     return result;
 }
 #endif

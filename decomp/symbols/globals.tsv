@@ -1274,3 +1274,5 @@ addr	size	type	name	evidence	notes
 0x00420d96	10	ef_gameport_cursor_calibration	g_gameport_cursor_calibration	d6960	signed centers and spans for axes X and Y
 0x00425fcc	1	uint8_t	g_gameport_cursor_primary_button	d6960	GUI cursor primary button state
 0x00425fca	1	uint8_t	g_gameport_cursor_secondary_button	d6960	GUI cursor secondary button state
+0x0041eda8	84	uint16_t[42]	g_widget_display_order	f1aa5 scans entries in reverse	ordered widget IDs
+0x0041f790	128	uint8_t[128]	g_keyboard_held_keys	cd554 scans indices 1 through 127	per-scancode keyboard hold state

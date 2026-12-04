@@ -15,7 +15,9 @@ typedef struct EF_PACKED ef_view_entry {
     uint16_t second_word_mask;
     uint8_t reserved_18[5];
     uint8_t flags;
-    uint8_t reserved_1e[0x4f];
+    uint8_t reserved_1e[3];
+    ef_addr32 next;
+    uint8_t reserved_25[0x48];
     ef_addr32 result;
     ef_addr32 callback;
     ef_addr32 result_destination;
@@ -23,6 +25,8 @@ typedef struct EF_PACKED ef_view_entry {
     uint8_t reserved_7d[0x0e];
     uint8_t kind;
     uint8_t mode;
+    uint8_t reserved_8d[0x0c];
+    uint8_t shortcut;
 } ef_view_entry;
 
 EF_STATIC_ASSERT(view_entry_selection_off, offsetof(ef_view_entry, selection) == 0x0a);
@@ -30,6 +34,8 @@ EF_STATIC_ASSERT(view_entry_event_flags_off, offsetof(ef_view_entry, event_flags
 EF_STATIC_ASSERT(view_entry_first_mask_off, offsetof(ef_view_entry, first_word_mask) == 0x14);
 EF_STATIC_ASSERT(view_entry_second_mask_off, offsetof(ef_view_entry, second_word_mask) == 0x16);
 EF_STATIC_ASSERT(view_entry_flags_off, offsetof(ef_view_entry, flags) == 0x1d);
+EF_STATIC_ASSERT(view_entry_next_off, offsetof(ef_view_entry, next) == 0x21);
+EF_STATIC_ASSERT(view_entry_shortcut_off, offsetof(ef_view_entry, shortcut) == 0x99);
 EF_STATIC_ASSERT(view_entry_result_off, offsetof(ef_view_entry, result) == 0x6d);
 EF_STATIC_ASSERT(view_entry_callback_off, offsetof(ef_view_entry, callback) == 0x71);
 EF_STATIC_ASSERT(view_entry_destination_off, offsetof(ef_view_entry, result_destination) == 0x75);

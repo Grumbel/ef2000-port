@@ -82,6 +82,10 @@ extern uint8_t g_ui_reset_flag; /* 0x0041f2e7 */
 extern uint8_t g_key_scancode; /* 0x0041f833 */
 extern uint8_t g_ui_state_flag_41f2e6; /* 0x0041f2e6 */
 extern uint16_t g_ui_state_word_41eed8; /* 0x0041eed8 */
+extern ef_addr32 g_ui_state_dword_41ec18;
+extern ef_addr32 g_widget_pointer_table[];
+extern uint16_t g_widget_display_order[];
+extern volatile uint8_t g_keyboard_held_keys[];
 extern uint8_t g_ui_pointer_device_enabled; /* 0x0041f2e1 */
 extern uint8_t g_ui_state_byte_13725d; /* 0x0013725d */
 extern uint8_t g_ui_state_byte_13725c; /* 0x0013725c */

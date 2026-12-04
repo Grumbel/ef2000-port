@@ -6966,6 +6966,7 @@ void guest_fn_acbe4_x(uint32_t a); /* 0xacbe4 EAX */
 void guest_fn_acfb8_x(uint32_t a); /* 0xacfb8 EAX */
 uint32_t guest_fn_f18a4_x(uint32_t a); /* 0xf18a4 EAX -> EAX */
 ef_addr32 dispatch_view_entry_transition_f18a4(ef_addr32 transition);
+ef_addr32 dispatch_view_shortcut_f1a70(void);
 void dispatch_extended_view_entry_e1958(ef_addr32 entry); /* 0xe1958 EAX */
 uint32_t guest_fn_f1a70_x(void); /* 0xf1a70 -> EAX */
 void guest_fn_ac780_x(void); /* 0xac780 */
@@ -8228,6 +8229,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux poll_gameport_d66c2 parm [] value [eax] modify exact [eax ecx edx]
 #pragma aux poll_gameport_cursor_d6960 parm [] modify exact [eax]
 #pragma aux dispatch_view_entry_transition_f18a4 parm [eax] value [eax] modify exact [eax]
+#pragma aux dispatch_view_shortcut_f1a70 parm [] value [eax] modify exact [eax]
 #pragma aux dispatch_extended_view_entry_e1958 parm [eax] modify exact [eax]
 #pragma aux update_key_view_3122c parm [] modify exact [eax]
 #pragma aux guest_fn_9d72c_x parm [8087] value [8087] modify [eax]

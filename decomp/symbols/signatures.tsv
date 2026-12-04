@@ -4097,3 +4097,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000d6960	poll_gameport_cursor_d6960			ebx,ecx,edx,esi,edi,ebp	0	GUI input callback through the poll hook at 15bab8.
 0x000f18a4	dispatch_view_entry_transition_f18a4	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Dispatch previous and current view entries; caller ac6a2.
 0x000e1958	dispatch_extended_view_entry_e1958	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Extended view entry dispatch; callers f1930 and f1a30 supply the entry.
+0x000f1a70	dispatch_view_shortcut_f1a70		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Dispatch pending keyboard shortcut; caller ac6db keeps EDX live and uses EAX as fallback.
