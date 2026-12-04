@@ -7318,6 +7318,8 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in);
 #pragma aux update_chase_camera_6e3e0 parm routine [] modify [eax] /* 0x6e3e0, ret 0x10 */
 void update_camera_pitch_6ebe0(double damp_rate, double turn_rate, double bank_bias, double pitch_bias, double range);
 #pragma aux update_camera_pitch_6ebe0 parm routine [] modify [eax] /* 0x6ebe0, ret 0x28 */
+void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate);
+#pragma aux update_chase_bank_6ef74 parm routine [] modify [eax] /* 0x6ef74, ret 0x18 */
 
 void focus_camera_on_unit_24c40(uint32_t ax);
 

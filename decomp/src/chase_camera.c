@@ -17,26 +17,13 @@
 #define CAM_BANK          EF_F64(0x001f6fd0u)
 #define CAM_BASE_DISTANCE EF_F64(0x001f6fe0u)
 #define CAM_HEADING_BIAS  EF_F64(0x001f6ff0u)
-#define CAM_SHAKE         EF_F64(0x001f7050u)
 #define CAM_ROLL          0x001f7060u          /* double passed by halves */
 #define CAM_TARGET_HEIGHT EF_F64(0x001f7088u)
 #define CAM_FAR_PLANE     EF_F64(0x001f70a0u)
-#define CAM_HEADING       EF_F64(0x001f70f8u)
 #define CAM_DISTANCE      EF_F64(0x001f7100u)
-#define CAM_BEARING_X     EF_F64(0x001f71b0u)
 #define CAM_BANK_ANGLE    EF_F64(0x001f70e0u)
-#define CAM_HEADING_DELTA EF_F64(0x001f70f0u)
-#define CAM_HEADING_REF   EF_F64(0x001f7130u)
 #define CAM_HEIGHT_DELTA  EF_F64(0x001f70a8u)
-#define CAM_PITCH         EF_F64(0x001f70b0u)
-#define CAM_BANK_LIMIT    EF_F64(0x001f7098u)
-#define CAM_BANK_TARGET   EF_F64(0x001f7110u)
-#define CAM_TURN_LIMIT    EF_F64(0x001f7138u)
-#define CAM_LIFT          EF_F64(0x001f71a0u)
-#define CAM_MASS_SCALE    EF_F64(0x001f7160u)
-#define CAM_AREA_SCALE    EF_F64(0x001f7158u)
 #define GROUND_HEIGHT     EF_F64(0x001284d4u)
-#define AIR_DENSITY       EF_F64(0x0012849cu)
 
 #define AIRCRAFT_TYPES     0x00128599u         /* 0xe5-byte rows */
 #define AIRCRAFT_TYPE_SIZE 0xe5u
@@ -82,13 +69,13 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
 	} else {
 		CAM_DISTANCE = rate * grow_out + CAM_DISTANCE;
 	}
-	CAM_HEADING = atan2_b4620(CAM_BEARING_Y, CAM_BEARING_X * 15.0) + CAM_HEADING_BIAS;
+	g_chase_heading = atan2_b4620(CAM_BEARING_Y, g_chase_forward_speed * 15.0) + CAM_HEADING_BIAS;
 
 	limit = EF_F64(AIRCRAFT_TYPES + EF_U8(g_current_object + OBJ_TYPE) * AIRCRAFT_TYPE_SIZE);
 	if (!(CAM_DISTANCE < limit))
 		CAM_DISTANCE = limit;
 	CAM_FAR_PLANE = 2000.0;
-	CAM_SHAKE = 1.0;
+	g_chase_shake = 1.0;
 
 	if (1.0 < CAM_BASE_DISTANCE)
 		bank = guest_fn_b45fa(CAM_BANK) * GRAVITY / CAM_BASE_DISTANCE;
@@ -119,12 +106,12 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 	double ratio;
 	double bank;
 
-	if (1.0 > CAM_BEARING_X)
+	if (1.0 > g_chase_forward_speed)
 		return;
-	CAM_HEADING_DELTA = wrap_angle_b42f0(CAM_HEADING - CAM_HEADING_REF);
+	g_chase_heading_delta = wrap_angle_b42f0(g_chase_heading - g_chase_heading_reference);
 	obj = g_current_object;
 	CAM_HEIGHT_DELTA = CAM_TARGET_HEIGHT - EF_F64(obj + OBJ_Y);
-	CAM_PITCH = pitch_bias - atan2_b4620(CAM_HEIGHT_DELTA, range);
+	g_chase_pitch = pitch_bias - atan2_b4620(CAM_HEIGHT_DELTA, range);
 	if (EF_F64(obj + OBJ_Y) > -3000.0) {
 		unit = (int16_t)g_grid_secondary_selector;  /* low word at 0x1f71c8 */
 		if (EF_U8(obj + OBJ_MODE) == 9 && EF_U8(obj + OBJ_SUBMODE) == 3) {
@@ -133,9 +120,9 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 			else
 				limit = -0.175;
 		} else if (!(GROUND_HEIGHT + -20.0 >= EF_F64(obj + OBJ_Y))) {
-			CAM_PITCH = CAM_PITCH_MAX;
+			g_chase_pitch = CAM_PITCH_MAX;
 			limit = 0.0;
-			CAM_HEADING_DELTA = 0.0;
+			g_chase_heading_delta = 0.0;
 		} else {
 			int16_t row = EF_U16(obj + OBJ_ROW);
 			uint16_t secondary = EF_U16(g_world_grid_base
@@ -143,37 +130,76 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 			limit = guest_fn_82478(unit,
 				(int32_t)unit == (int32_t)secondary ? -200.0 : -50.0);
 		}
-		if (!(CAM_PITCH >= limit)) {
-			CAM_PITCH = limit;
+		if (!(g_chase_pitch >= limit)) {
+			g_chase_pitch = limit;
 			if (limit > EF_F64(obj + OBJ_MIN_PITCH))
 				damp_rate *= 2.0;
 		}
 	}
-	if (CAM_PITCH > CAM_PITCH_MAX)
-		CAM_PITCH = CAM_PITCH_MAX;
-	if (!(CAM_PITCH >= -CAM_PITCH_MAX))
-		CAM_PITCH = -CAM_PITCH_MAX;
+	if (g_chase_pitch > CAM_PITCH_MAX)
+		g_chase_pitch = CAM_PITCH_MAX;
+	if (!(g_chase_pitch >= -CAM_PITCH_MAX))
+		g_chase_pitch = -CAM_PITCH_MAX;
 
-	ratio = (CAM_LIFT * 2.0 * GRAVITY)
-		/ (((CAM_BEARING_X * (AIR_DENSITY * CAM_BEARING_X)) * CAM_MASS_SCALE)
-			* CAM_AREA_SCALE);
+	ratio = (g_chase_lift * 2.0 * GRAVITY)
+		/ (((g_chase_forward_speed * (g_chase_air_density * g_chase_forward_speed)) * g_chase_mass_scale)
+			* g_chase_area_scale);
 	if (1.0 > abs_double_b427c(ratio)) {
-		CAM_BANK_LIMIT = acos_neg_e7df4(ratio) * 0.95;
-		bank = sin_b45ac(CAM_HEADING_DELTA * 0.5) * CAM_TURN_LIMIT * CAM_SHAKE
+		g_chase_bank_limit = acos_neg_e7df4(ratio) * 0.95;
+		bank = sin_b45ac(g_chase_heading_delta * 0.5) * g_chase_turn_limit * g_chase_shake
 			+ bank_bias;
-		if (bank > CAM_TURN_LIMIT)
-			bank = CAM_TURN_LIMIT;
-		if (!(bank >= -CAM_TURN_LIMIT))
-			bank = -CAM_TURN_LIMIT;
-		CAM_BANK_TARGET = atan2_b4620(bank * CAM_BEARING_X, GRAVITY);
-		if (CAM_BANK_TARGET > CAM_BANK_LIMIT)
-			CAM_BANK_TARGET = CAM_BANK_LIMIT;
-		if (!(CAM_BANK_TARGET >= -CAM_BANK_LIMIT))
-			CAM_BANK_TARGET = -CAM_BANK_LIMIT;
+		if (bank > g_chase_turn_limit)
+			bank = g_chase_turn_limit;
+		if (!(bank >= -g_chase_turn_limit))
+			bank = -g_chase_turn_limit;
+		g_chase_bank_target = atan2_b4620(bank * g_chase_forward_speed, GRAVITY);
+		if (g_chase_bank_target > g_chase_bank_limit)
+			g_chase_bank_target = g_chase_bank_limit;
+		if (!(g_chase_bank_target >= -g_chase_bank_limit))
+			g_chase_bank_target = -g_chase_bank_limit;
 		guest_fn_6e8d8_x(0u, 0u, 0u, 0u, damp_rate);
 	} else {
-		CAM_BANK_TARGET = 0.0;
-		CAM_BANK_ANGLE = -CAM_TURN_LIMIT * (1.0 / 3.0);
+		g_chase_bank_target = 0.0;
+		CAM_BANK_ANGLE = -g_chase_turn_limit * (1.0 / 3.0);
 	}
+	compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, turn_rate);
+}
+
+/* 0x6ef74, 450 bytes. Update chase bank from the heading and lift ratio,
+   then apply the damping and turn rate supplied by the caller. */
+void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate)
+{
+	volatile double ratio;
+	volatile double lower_limit;
+	volatile double zero = 0.0;
+	double bank;
+
+	if (1.0 > g_chase_forward_speed)
+		return;
+
+	g_chase_pitch = pitch;
+	g_chase_heading_delta = wrap_angle_b42f0(g_chase_heading - g_chase_heading_reference);
+	ratio = (g_chase_lift * 2.0 * GRAVITY)
+		/ (((g_chase_air_density * g_chase_forward_speed) * g_chase_forward_speed) * g_chase_mass_scale * g_chase_area_scale);
+	if (1.0 > abs_double_b427c(ratio))
+		g_chase_bank_limit = acos_neg_e7df4(ratio) * 0.9;
+	else
+		g_chase_bank_limit = 0.0;
+
+	bank = sin_b45ac(g_chase_heading_delta * 0.5) * g_chase_turn_limit * g_chase_shake + zero;
+	if (bank > g_chase_turn_limit)
+		bank = g_chase_turn_limit;
+	lower_limit = -g_chase_turn_limit;
+	if (!(bank >= lower_limit))
+		bank = lower_limit;
+
+	g_chase_bank_target = atan2_b4620(bank * g_chase_forward_speed, GRAVITY);
+	if (g_chase_bank_target > g_chase_bank_limit)
+		g_chase_bank_target = g_chase_bank_limit;
+	lower_limit = -g_chase_bank_limit;
+	if (!(g_chase_bank_target >= lower_limit))
+		g_chase_bank_target = lower_limit;
+
+	guest_fn_6e8d8_x(0u, 0u, 0u, 0u, damp_rate);
 	compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, turn_rate);
 }

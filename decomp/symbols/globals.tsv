@@ -1297,3 +1297,16 @@ addr	size	type	name	evidence	notes
 0x00420508	variable	ef_clip_vertex[]	g_clip_vertices	ce944 and ce9a4 reset the cursor to this pool	scratch vertices from clipping
 0x004208ac	4	ef_addr32	g_clip_vertex_cursor	ce5f8 advances by one vertex	next scratch vertex address
 0x0018f670	variable	char[]	g_clip_parallel_message	ce6ef passes format to the error hook	diagnostic for a parallel clipping edge
+0x001f70b0	8	double	g_chase_pitch	6ef74 chase bank update	pitch
+0x001f7098	8	double	g_chase_bank_limit	6ef74 chase bank update	bank limit
+0x001f7110	8	double	g_chase_bank_target	6ef74 chase bank update	bank target
+0x001f7138	8	double	g_chase_turn_limit	6ef74 chase bank update	turn limit
+0x001f70f0	8	double	g_chase_heading_delta	6ef74 chase bank update	heading delta
+0x001f70f8	8	double	g_chase_heading	6ef74 chase bank update	heading
+0x001f7130	8	double	g_chase_heading_reference	6ef74 chase bank update	heading reference
+0x001f71b0	8	double	g_chase_forward_speed	6ef74 chase bank update	forward speed
+0x001f71a0	8	double	g_chase_lift	6ef74 chase bank update	lift
+0x001f7160	8	double	g_chase_mass_scale	6ef74 chase bank update	mass scale
+0x001f7158	8	double	g_chase_area_scale	6ef74 chase bank update	area scale
+0x001f7050	8	double	g_chase_shake	6ef74 chase bank update	shake
+0x0012849c	8	double	g_chase_air_density	6ef74 chase bank update	air density

@@ -34,6 +34,19 @@ extern uint16_t g_preview_initializing;         /* 0x20f194 */
 extern uint8_t g_preview_approach_phase;        /* 0x20f22f */
 extern ef_addr32 g_preview_fallback_owner;      /* 0x1f71c4 */
 
+extern double g_chase_pitch; /* 0x001f70b0 */
+extern double g_chase_bank_limit; /* 0x001f7098 */
+extern double g_chase_bank_target; /* 0x001f7110 */
+extern double g_chase_turn_limit; /* 0x001f7138 */
+extern double g_chase_heading_delta; /* 0x001f70f0 */
+extern double g_chase_heading; /* 0x001f70f8 */
+extern double g_chase_heading_reference; /* 0x001f7130 */
+extern double g_chase_forward_speed; /* 0x001f71b0 */
+extern double g_chase_lift; /* 0x001f71a0 */
+extern double g_chase_mass_scale; /* 0x001f7160 */
+extern double g_chase_area_scale; /* 0x001f7158 */
+extern double g_chase_shake; /* 0x001f7050 */
+extern double g_chase_air_density; /* 0x0012849c */
 extern uint8_t g_difficulty;          /* 0x00121e44 */
 extern ef_addr32 g_tactcom_error_path; /* 0x00132a78 */
 extern uint16_t g_tactcom_hardware_mode; /* 0x00464472 */
