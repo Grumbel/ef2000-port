@@ -4128,3 +4128,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00001cd8	update_aid_selection_1cd8			ebx,ecx,edx,esi,edi,ebp	0	Sole direct caller: 3e137 in the mission loop.
 0x00003668	update_aid_situation_3668		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Return change byte to the aid selection driver at 1e9d.
 0x000078c0	select_nearest_route_point_78c0	AX:int16_t,DL:uint8_t,BL:uint8_t,CL:int8_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		esi,edi,ebp	8	Route-point selection; low bytes of stack arguments are used. Callers 469e1 and 719f5.
+0x00007030	report_escort_contact_7030	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Escort contact reporting; caller 73ec at 7576.

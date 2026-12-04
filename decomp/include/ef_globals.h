@@ -292,6 +292,9 @@ extern double g_grid_limit_scale; /* 0x00182605, type-adjusted limit factor */
 extern ef_addr32 g_grid_node_tail; /* 0x0019bb38, linked pool queue tail */
 extern ef_addr32 g_grid_node_head; /* 0x0019bb3c, linked pool queue head */
 extern ef_addr32 g_grid_node_free; /* 0x0019bb40, linked free-node list */
+extern int16_t g_contact_player_cell; /* 0x00197264 */
+extern uint8_t g_contact_reply_odds; /* 0x00197269 */
+extern double g_escort_report_distance_scale; /* 0x001803a4 */
 extern ef_addr32 g_grid_adjacency_base; /* 0x001fcb40, 17-byte lists */
 extern uint32_t g_grid_secondary_selector; /* 0x001f71c8, signed high index */
 extern ef_grid_category_type g_grid_category_types[]; /* 0x0012bc94, stride 0x91 */

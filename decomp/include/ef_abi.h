@@ -627,6 +627,7 @@ uint8_t lower_object_limit(ef_addr32 object); /* 0x6b54c, EAX -> AL */
 void reset_object_limit(int16_t object); /* 0x6b58c, AX */
 double object_speed_from_clock(ef_addr32 a, ef_addr32 b, ef_addr32 clock); /* 0x6b5a8, EAX/EDX/EBX -> ST0 */
 double indexed_object_distance(int16_t a, int16_t b); /* 0x6a5f0, AX/DX -> ST0 */
+void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact);
 double grid_distance_to_point(ef_addr32 point, int16_t cell); /* 0x2bab0, EAX/DX -> ST0 */
 double scaled_grid_distance_to_point(ef_addr32 point, int16_t cell); /* 0x2bae0, EAX/DX -> ST0 */
 

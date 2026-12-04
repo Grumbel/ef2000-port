@@ -1495,3 +1495,6 @@ addr	size	type	name	evidence	notes
 0x0017f617	8	double	g_aid_priority_target_threshold	0x3668 accesses	aid priority target threshold
 0x00211af0	48	ef_map_entry[]	g_aid_map_entries	0x3668 accesses	aid map entries
 0x001803cc	8	double	g_route_search_offset_scale	0x78c0 reads	Scale for route-point offsets in the proximity search
+0x00197264	2	int16_t	g_contact_player_cell	0x7030 reads	Player grid index used for contact reports
+0x00197269	1	uint8_t	g_contact_reply_odds	0x7030 reads	Divisor for probabilistic contact reports
+0x001803a4	8	double	g_escort_report_distance_scale	0x7030 reads	Scale for the reported escort distance
