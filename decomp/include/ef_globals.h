@@ -431,6 +431,7 @@ extern uint8_t g_tactical_indicator_latch; /* 0x00127d9d */
 extern int16_t g_tactical_coordinate_offset_y; /* 0x001a6cfa */
 extern int16_t g_tactical_coordinate_offset_x; /* 0x001a6cfc */
 extern uint8_t g_tactical_marker_code; /* 0x00128148 */
+extern int16_t g_tactical_bearing_vertices[3][2]; /* 0x1281fa, y then x */
 extern uint32_t g_position_bin_packed; /* 0x001a823a, high word rewritten */
 extern uint8_t g_tactical_action_enabled; /* 0x00125847 */
 extern ef_addr32 g_ui_record_head; /* 0x0020f158 */

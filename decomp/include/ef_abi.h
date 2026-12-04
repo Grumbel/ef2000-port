@@ -4896,7 +4896,7 @@ void update_warning_lamps(ef_addr32 previous_unit);
 void select_frame_palette(void);
 uint32_t guest_fn_dec4c(int32_t x, int32_t y); /* 0xdec4c EAX/EDX */
 void draw_object_marker_5d520(int32_t a, int32_t b, ef_addr32 obj);
-void guest_fn_5dc20(int32_t a, int32_t b, int32_t s, uint32_t obj); /* 0x5dc20 EAX/EDX/EBX/ECX */
+void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 object); /* 0x5dc20 AX/DX/BX/ECX */
 void update_flight_options_widgets_7e2a8(void);
 void guest_fn_7e0a4(uint32_t widget); /* 0x7e0a4 EAX */
 void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint32_t cxin, uint32_t arg);

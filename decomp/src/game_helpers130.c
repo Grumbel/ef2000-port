@@ -6102,7 +6102,7 @@ void draw_object_marker_5d520(int32_t a0, int32_t b0, ef_addr32 obj)
 			}
 		} else {
 			uint32_t r;
-			guest_fn_5dc20(a, b, S, esi);
+			draw_tactical_bearing_5dc20((int16_t)a, (int16_t)b, (int16_t)S, esi);
 			r = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(esi + 0x26u)) >> 16) * 0xcau;
 			if (EF_U16(0x00197250u) == EF_U16(r + 0x15u)) {
 				guest_fn_c8ccc_x((uint32_t)yb, (uint32_t)xr, (uint32_t)yt, (uint32_t)xl, g_tactical_marker_code);

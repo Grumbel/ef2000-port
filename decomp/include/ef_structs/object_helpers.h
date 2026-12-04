@@ -8,7 +8,9 @@
 
 /* Partial packed layout. Unobserved regions remain opaque. */
 typedef struct EF_PACKED ef_motion_object {
-    uint8_t unknown_00[0x14];
+    uint8_t unknown_00[0x0e];
+    int16_t heading_word;             /* +0x0e */
+    uint8_t unknown_10[4];
     int32_t index_packed;             /* +0x14, signed high word */
     uint8_t unknown_18[0x0c];
     uint8_t flags;                    /* +0x24 */
@@ -30,6 +32,7 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_17f[0x0e];
     uint8_t flight_state;             /* +0x18d */
 } ef_motion_object;
+EF_STATIC_ASSERT(ef_motion_object_heading_off, offsetof(ef_motion_object, heading_word) == 0x0e);
 EF_STATIC_ASSERT(ef_motion_object_index_off, offsetof(ef_motion_object, index_packed) == 0x14);
 EF_STATIC_ASSERT(ef_motion_object_flags_off, offsetof(ef_motion_object, flags) == 0x24);
 EF_STATIC_ASSERT(ef_motion_object_grid_row_off, offsetof(ef_motion_object, world_grid_row) == 0x28);

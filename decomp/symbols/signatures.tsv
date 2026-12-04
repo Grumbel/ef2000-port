@@ -4110,3 +4110,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0006e8d8	damp_chase_bank_6e8d8	[ESP+4]:uint32_t,[ESP+8]:uint32_t		ebx,ecx,edx,esi,edi,ebp	8	One damp-rate stack double; callers 6ef30, 6f11c and 706b9.
 0x0006e59c	update_chase_grid_view_6e59c			ebx,ecx,edx,esi,edi,ebp	0	Grid chase view; no explicit inputs; callers 6c549 and 6f180.
 0x0008516c	advance_grid_clock_point_8516c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Advance a grid row slot; callers 2bd39, 858cb, 8593b and others.
+0x0005dc20	draw_tactical_bearing_5dc20	AX:int16_t,DX:int16_t,BX:int16_t,ECX:ef_addr32		esi,edi,ebp	0	Draw two bearing-marker segments; callers 5d660 and 5d978.

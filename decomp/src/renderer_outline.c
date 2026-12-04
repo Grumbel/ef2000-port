@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 #ifdef __WATCOMC__
@@ -311,3 +312,51 @@ void draw_map_cursor_4161c(uint32_t color, int16_t index, uint8_t label, int16_t
     g_map_cursor_previous_x = (int16_t)next_x;
 }
 #endif
+
+/* The guest truncation helper selects the x87 rounding mode for FISTP. */
+#ifdef __WATCOMC__
+static int32_t store_bearing_integer(double angle);
+#pragma aux store_bearing_integer = "push eax" "fistp dword ptr [esp]" "pop eax"     parm [8087] value [eax] modify exact [eax]
+#else
+static int32_t store_bearing_integer(double angle)
+{
+    return (int32_t)angle;
+}
+#endif
+
+/* 0x5dc20, 497 bytes. Draw a two-segment bearing marker for an object. */
+void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 address)
+{
+    const ef_motion_object *object = ef_guest_memory_ptr(address);
+    const ef_motion_object *watched = ef_guest_memory_ptr(
+        lookup_filtered_indexed_object((int16_t)(g_grid_secondary_selector >> 16)));
+    int16_t screen[3][2];
+    volatile double dx;
+    volatile double dy;
+    int32_t bearing;
+    unsigned index;
+
+    g_tactical_bearing_vertices[0][0] = (int16_t)(-(int32_t)size / 3);
+    g_tactical_bearing_vertices[0][1] = (int16_t)((int32_t)size * 2);
+    g_tactical_bearing_vertices[1][1] = (int16_t)((int32_t)size * 4 / 3);
+    dx = object->position[0] - watched->position[0];
+    dy = object->position[1] - watched->position[1];
+    g_tactical_bearing_vertices[2][0] = (int16_t)((int32_t)size / 3);
+    g_tactical_bearing_vertices[2][1] = g_tactical_bearing_vertices[0][1];
+
+    bearing = store_bearing_integer(truncate_9d72c(
+        atan2_b4620(dy, dx) * 32767.0 * 0.3183098861827565));
+    load_sincos_dc7bc((uint16_t)((uint32_t)(int32_t)object->heading_word - (uint32_t)bearing));
+
+    for (index = 0; index < 3; ++index)
+        rotate_point_dc7e4((ef_addr32)(uintptr_t)&screen[index],
+                           g_tactical_bearing_vertices[index][0],
+                           g_tactical_bearing_vertices[index][1]);
+
+    for (index = 0; index < 3; ++index) {
+        screen[index][0] = (int16_t)(screen[index][0] + x);
+        screen[index][1] = (int16_t)(screen[index][1] + y);
+    }
+    draw_tactical_line(screen[1][1], screen[1][0], screen[0][1], screen[0][0], g_tactical_marker_code);
+    draw_tactical_line(screen[2][1], screen[2][0], screen[1][1], screen[1][0], g_tactical_marker_code);
+}
