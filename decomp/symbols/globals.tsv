@@ -1501,3 +1501,8 @@ addr	size	type	name	evidence	notes
 0x0018a4e8	8	double	g_scene_scatter_pi	0x89164 reads	Pi for scene heading conversion
 0x0018a4f0	8	double	g_scene_scatter_heading_scale	0x89164 reads	Heading word scale in half turns
 0x0018a4f8	8	double	g_scene_scatter_horizontal_bias	0x89164 reads	Recenters horizontal jitter
+0x00182039	8	double	g_child_target_grid_scale	0x270d0 reads	child target grid scale
+0x00182041	8	double	g_child_target_extent_scale	0x270d0 reads	child target extent scale
+0x00182049	8	double	g_child_target_category_one_extent_scale	0x270d0 reads	child target category one extent scale
+0x00182051	8	double	g_child_target_trace_scale	0x270d0 reads	child target trace scale
+0x00182059	8	double	g_child_target_trace_height_offset	0x270d0 reads	child target trace height offset

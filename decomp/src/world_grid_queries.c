@@ -5,6 +5,8 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
+#include <math.h>
+
 static uint8_t *row_bytes(int16_t cell)
 {
     return (uint8_t *)ef_guest_memory_ptr(g_world_grid_base) + (int32_t)cell * 0xca;
@@ -98,4 +100,76 @@ uint8_t grid_event_matches(uint8_t code, uint8_t mode)
     if (code == 1) return (uint8_t)(mode == 0);
     if (code == 2) return (uint8_t)(mode != 2);
     return 0;
+}
+
+static ef_scene_child *scene_target_child(const ef_scene_node *node, uint8_t child_index)
+{
+    return ef_guest_memory_ptr(node->child_slots + (uint32_t)child_index * sizeof(ef_scene_child));
+}
+
+static uint8_t scene_child_trace_blocked(const ef_scene_node *node, const ef_motion_object *unit)
+{
+    double point[3];
+
+    point[0] = (int32_t)node->position[2] * g_child_target_grid_scale * g_child_target_trace_scale;
+    point[1] = (int32_t)node->position[0] * g_child_target_grid_scale * g_child_target_trace_scale;
+    point[2] = (int32_t)node->position[1] * g_child_target_grid_scale * g_child_target_trace_scale +
+        g_child_target_trace_height_offset;
+    return (uint8_t)store_scaled_vectors_7b08c((ef_addr32)(uintptr_t)point,
+        (ef_addr32)(uintptr_t)unit->position);
+}
+
+/* 0x270d0, 631 bytes. Select the first eligible attached unit in range. */
+void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index)
+{
+    ef_addr32 node_address = lookup_scene_node(scene_index);
+    const ef_scene_node *node = ef_guest_memory_ptr(node_address);
+    ef_scene_child *child = scene_target_child(node, child_index);
+    uint8_t category = child->category;
+    double radius = g_grid_category_types[category].selection_range * g_child_target_grid_scale;
+    volatile double range = radius;
+    volatile double extent = radius * (category == 1 ? g_child_target_category_one_extent_scale :
+                                       g_child_target_extent_scale);
+    volatile double x = ((int32_t)node->position[2] >> 8) * g_child_target_grid_scale;
+    volatile double y = ((int32_t)node->position[0] >> 8) * g_child_target_grid_scale;
+    int16_t cell_index;
+
+    child->target_index = 0xff;
+    for (cell_index = 0; cell_index < g_unit_count; ++cell_index) {
+        const uint8_t *row = row_bytes(cell_index);
+        const ef_world_grid_cell *cell = (const ef_world_grid_cell *)row;
+        const ef_external_grid_node *group;
+        uint16_t slot;
+
+        if (cell->reset_state != 1 ||
+            fabs(cell->position_a - x) > extent ||
+            fabs(cell->position_b - y) > extent)
+            continue;
+        group = ef_guest_memory_ptr(g_external_grid_base +
+            (node->owner_packed >> 16) * (int32_t)sizeof(ef_external_grid_node));
+        if (grid_event_matches((uint8_t)(cell->locator_packed >> 16), group->event_mode) == 0)
+            continue;
+
+        for (slot = 0; slot < 6; ++slot) {
+            int16_t index = attached_index(row, slot);
+            ef_addr32 unit_address = lookup_filtered_indexed_object(index);
+            const ef_motion_object *unit;
+
+            if (unit_address == 0)
+                continue;
+            unit = ef_guest_memory_ptr(unit_address);
+            if ((unit->flags & 0x0cu) != 0 ||
+                (unit->association != 0 && scene_target_child(node, child_index)->category != 1))
+                continue;
+            if ((double)unit_vector_distance_8bf58(index, node_address) >= range ||
+                scene_child_trace_blocked(node, unit) != 0)
+                continue;
+
+            index = attached_index(row, slot);
+            child = scene_target_child(node, child_index);
+            child->target_index = index;
+            dispatch_unit_event_46254(0x089au, index, 0x82u, (uint32_t)(int32_t)scene_index, 0u, 0u);
+            return;
+        }
+    }
 }

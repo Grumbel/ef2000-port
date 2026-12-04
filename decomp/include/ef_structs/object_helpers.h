@@ -13,7 +13,8 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_10[4];
     int32_t index_packed;             /* +0x14, signed high word */
     int16_t network_player;           /* +0x18 */
-    uint8_t unknown_1a[6];
+    uint8_t unknown_1a[2];
+    ef_addr32 association;            /* +0x1c */
     int16_t tactical_text_page;       /* +0x20 */
     uint8_t unknown_22[2];
     uint8_t flags;                    /* +0x24 */
@@ -52,6 +53,7 @@ EF_STATIC_ASSERT(ef_motion_object_heading_off, offsetof(ef_motion_object, headin
 EF_STATIC_ASSERT(ef_motion_object_index_off, offsetof(ef_motion_object, index_packed) == 0x14);
 EF_STATIC_ASSERT(ef_motion_object_network_player_off, offsetof(ef_motion_object, network_player) == 0x18);
 EF_STATIC_ASSERT(ef_motion_object_tactical_text_page_off, offsetof(ef_motion_object, tactical_text_page) == 0x20);
+EF_STATIC_ASSERT(ef_motion_object_association_off, offsetof(ef_motion_object, association) == 0x1c);
 EF_STATIC_ASSERT(ef_motion_object_tactical_label_off, offsetof(ef_motion_object, tactical_label) == 0x2b);
 EF_STATIC_ASSERT(ef_motion_object_flags_off, offsetof(ef_motion_object, flags) == 0x24);
 EF_STATIC_ASSERT(ef_motion_object_motion_flags_off, offsetof(ef_motion_object, motion_flags) == 0x25);
@@ -104,11 +106,15 @@ EF_STATIC_ASSERT(ef_scene_next_off, offsetof(ef_scene_node, next) == 0x50);
 typedef struct EF_PACKED ef_scene_child {
     uint8_t unknown_00[0x16];
     uint8_t flags;                    /* +0x16 */
-    uint8_t unknown_17[0x29];
-    int32_t index_packed;             /* +0x40 */
+    uint8_t unknown_17[2];
+    uint8_t category;                /* +0x19 */
+    uint8_t unknown_1a[0x26];
+    uint16_t unknown_40;
+    int16_t target_index;             /* +0x42 */
 } ef_scene_child;
+EF_STATIC_ASSERT(ef_scene_child_category_off, offsetof(ef_scene_child, category) == 0x19);
 EF_STATIC_ASSERT(ef_scene_child_size, sizeof(ef_scene_child) == 0x44);
 EF_STATIC_ASSERT(ef_scene_child_flags_off, offsetof(ef_scene_child, flags) == 0x16);
-EF_STATIC_ASSERT(ef_scene_child_index_off, offsetof(ef_scene_child, index_packed) == 0x40);
+EF_STATIC_ASSERT(ef_scene_child_index_off, offsetof(ef_scene_child, target_index) == 0x42);
 
 #endif

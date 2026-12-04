@@ -595,6 +595,7 @@ uint8_t grid_has_active_link(int16_t cell); /* 0x0002beb0: AL result */
 uint8_t grid_has_object_mode(int16_t cell, uint8_t mode); /* 0x0002bf08: AX,DL; AL */
 uint8_t grid_is_current_or_external(int16_t cell); /* 0x0002dba4: AL */
 void reset_grid_cell_state(int16_t cell); /* 0x0002e030 */
+void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index);
 uint8_t grid_event_matches(uint8_t code, uint8_t mode); /* 0x0002e910: AL,DL; AL */
 
 /* Unrecovered original dependencies, typed at these particular call sites. */

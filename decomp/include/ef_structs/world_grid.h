@@ -122,9 +122,12 @@ typedef struct EF_PACKED ef_grid_category_type {
     uint8_t allowed_kind;
     uint8_t unknown_01[2];
     uint8_t engagement_kind;         /* +3, 1=attack, 2=damage */
-    uint8_t unknown_04[0x8d];
+    uint8_t unknown_04[0x0b];
+    int32_t selection_range;        /* +0x0f */
+    uint8_t unknown_13[0x7e];
 } ef_grid_category_type;
 EF_STATIC_ASSERT(ef_grid_category_engagement_off, offsetof(ef_grid_category_type, engagement_kind) == 3);
+EF_STATIC_ASSERT(ef_grid_category_range_off, offsetof(ef_grid_category_type, selection_range) == 0x0f);
 EF_STATIC_ASSERT(ef_grid_category_type_size, sizeof(ef_grid_category_type) == 0x91);
 
 /* 0x1a5c2e: fixed external probes, 27 bytes each; the point at +5 has
@@ -154,9 +157,12 @@ typedef struct EF_PACKED ef_external_grid_node {
     int32_t component_a;             /* +0x07 */
     int32_t component_b;             /* +0x0b */
     int32_t component_c;             /* +0x0f */
-    uint8_t unknown_13[0x31];
+    uint8_t unknown_13[0x0a];
+    uint8_t event_mode;              /* +0x1d */
+    uint8_t unknown_1e[0x26];
     uint8_t marker;                  /* +0x44 */
 } ef_external_grid_node;
+EF_STATIC_ASSERT(ef_external_grid_event_off, offsetof(ef_external_grid_node, event_mode) == 0x1d);
 EF_STATIC_ASSERT(ef_external_grid_node_size, sizeof(ef_external_grid_node) == 0x45);
 EF_STATIC_ASSERT(ef_external_backref_off, offsetof(ef_external_grid_node, back_reference) == 0x01);
 EF_STATIC_ASSERT(ef_external_a_off, offsetof(ef_external_grid_node, component_a) == 0x07);

@@ -98,7 +98,7 @@ uint8_t scene_node_has_active_children(int16_t index)
         uint8_t count = g_scene_kind_child_counts[(uint32_t)node->kind * 0xa4u];
         uint16_t i;
         for (i = 0; i < count; ++i) {
-            if (lookup_filtered_indexed_object(high_word(children[i].index_packed)) != 0) {
+            if (lookup_filtered_indexed_object(children[i].target_index) != 0) {
                 return 1;
             }
         }

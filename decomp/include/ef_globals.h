@@ -287,6 +287,11 @@ extern int16_t g_active_grid_index; /* 0x0019bb5e, current selected grid row */
 extern double g_grid_remembered_slot_height; /* 0x12379c */
 extern double g_grid_displayed_slot_height; /* 0x1a3108 */
 extern uint8_t g_cockpit_view_target_mode; /* 0x1a363c */
+extern double g_child_target_grid_scale; /* 0x00182039 */
+extern double g_child_target_extent_scale; /* 0x00182041 */
+extern double g_child_target_category_one_extent_scale; /* 0x00182049 */
+extern double g_child_target_trace_scale; /* 0x00182051 */
+extern double g_child_target_trace_height_offset; /* 0x00182059 */
 extern ef_addr32 g_external_grid_base; /* 0x001a14f8, pointer to 0x45-byte nodes */
 extern int32_t g_follower_clock; /* 0x001a14f0, reference time in seconds */
 extern int16_t g_grid_event_pending; /* 0x00127dc4, set when 0x73210 succeeds, cleared by the grid unit passes */
