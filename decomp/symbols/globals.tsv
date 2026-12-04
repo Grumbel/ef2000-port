@@ -1357,3 +1357,5 @@ addr	size	type	name	evidence	notes
 0x00185fea	8	double	g_tactical_feature_heading_scale	0x5ebb8	Radians to tactical heading units
 0x00185ff2	8	double	g_tactical_feature_distance_scale	0x5ebb8	Source length and width conversion
 0x00185ffa	8	double	g_tactical_feature_half_scale	0x5ebb8	Half extent multiplier
+0x0018f318	8	double	g_campaign_record_blend	0xcafc8	Blend factor for campaign record statistics
+0x0018f320	8	double	g_campaign_event_weight	0xcafc8	Scale from event share to campaign record statistic

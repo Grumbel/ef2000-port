@@ -4116,3 +4116,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0005ba10	draw_tactical_altitude_scale_5ba10	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Draw altitude dots and climb scale; sole direct caller 5bd8c at 5be4e.
 0x0005bd8c	draw_tactical_flight_readout_5bd8c			ebx,ecx,edx,esi,edi,ebp	0	Draw flight readout; sole direct call at 597bf.
 0x0005ebb8	rebuild_tactical_feature_segments_5ebb8			ebx,ecx,edx,esi,edi,ebp	0	Build feature segments; sole direct caller 5eaa4 at 5eb90.
+0x000cafc8	apply_campaign_record_events_cafc8	EAX:ef_addr32,EDX:ef_addr32,EBX:int32_t		ecx,esi,edi,ebp	0	Apply campaign event records; sole direct caller b0f5c at b1311.

@@ -481,6 +481,8 @@ extern ef_tactical_feature_segment g_tactical_feature_segments[]; /* 0x001a6b20 
 extern double g_tactical_feature_heading_scale; /* 0x00185fea */
 extern double g_tactical_feature_distance_scale; /* 0x00185ff2 */
 extern double g_tactical_feature_half_scale; /* 0x00185ffa */
+extern double g_campaign_record_blend; /* 0x0018f318 */
+extern double g_campaign_event_weight; /* 0x0018f320 */
 extern uint16_t g_tactical_cross_radius; /* 0x001a6ce2 */
 extern uint32_t g_cursor_ray_to_x; /* 0x001fcc2c */
 extern uint32_t g_cursor_ray_to_y; /* 0x001fcc30 */
