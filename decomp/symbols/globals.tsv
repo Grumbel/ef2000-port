@@ -1271,3 +1271,6 @@ addr	size	type	name	evidence	notes
 0x0015baa8	4	uint32_t	g_gameport_sample_offset	d66c2	four-byte offset into the circular samples
 0x0015baac	4	uint32_t	g_gameport_sample_limit	d66c2	32-bit polling loop limit
 0x0015bab0	4	uint32_t	g_gameport_control	d66c2	port trigger byte and enabled axis mask
+0x00420d96	10	ef_gameport_cursor_calibration	g_gameport_cursor_calibration	d6960	signed centers and spans for axes X and Y
+0x00425fcc	1	uint8_t	g_gameport_cursor_primary_button	d6960	GUI cursor primary button state
+0x00425fca	1	uint8_t	g_gameport_cursor_secondary_button	d6960	GUI cursor secondary button state

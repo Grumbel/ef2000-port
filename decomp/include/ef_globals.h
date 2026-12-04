@@ -798,6 +798,9 @@ extern uint32_t g_gameport_axis_four_first_sample;
 extern uint32_t g_gameport_sample_offset;
 extern uint32_t g_gameport_sample_limit;
 extern uint32_t g_gameport_control;
+extern ef_gameport_cursor_calibration g_gameport_cursor_calibration;
+extern uint8_t g_gameport_cursor_primary_button;
+extern uint8_t g_gameport_cursor_secondary_button;
 extern ef_addr32 g_input_poll_hook; /* 0x15bab8, called without arguments before reading the motion */
 
 extern int16_t g_watched_unit; /* 0x1f71ca, unit whose events raise alerts and player messages */

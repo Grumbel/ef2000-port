@@ -5749,6 +5749,7 @@ uint32_t run_steps_d6694(void);
 uint8_t try_open_slot_107004(ef_addr32 a, ef_addr32 out, uint32_t rate, uint32_t duration);
 uint32_t hash_and_run_ea20c(ef_addr32 obj, ef_addr32 text);
 uint32_t poll_gameport_d66c2(void);
+void poll_gameport_cursor_d6960(void);
 uint32_t guest_fn_d66c2_x(void); /* 0xd66c2 unknown, no arguments, result in EAX */
 uint8_t guest_fn_106f10_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x106f10 EAX/EDX/EBX/ECX -> AL */
 uint8_t open_tracker_106f10(ef_addr32 slot, uint8_t port, uint32_t rate, uint32_t duration);
@@ -8223,6 +8224,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux smooth_camera_view_angles_32068 parm [] modify exact [eax]
 #pragma aux smooth_camera_view_position_31e2c parm [] modify exact [eax]
 #pragma aux poll_gameport_d66c2 parm [] value [eax] modify exact [eax ecx edx]
+#pragma aux poll_gameport_cursor_d6960 parm [] modify exact [eax]
 #pragma aux update_key_view_3122c parm [] modify exact [eax]
 #pragma aux guest_fn_9d72c_x parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b45fa parm [8087] value [8087] modify [eax]
