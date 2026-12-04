@@ -1338,3 +1338,16 @@ addr	size	type	name	evidence	notes
 0x00185f10	8	double	g_tactical_climb_ft_per_meter	0x5ba10	Climb-rate conversion factor
 0x00185f18	8	double	g_tactical_climb_scale	0x5ba10	Climb-rate scale factor
 0x00185f20	8	double	g_tactical_climb_step	0x5ba10	Climb-rate step factor
+0x001a30a8	8	double	g_tactical_mach	0x5bd8c	Mach number for the flight readout
+0x001a3078	8	double	g_tactical_airspeed	0x5bd8c	Player airspeed
+0x00185f5a	8	double	g_tactical_airspeed_scale	0x5bd8c	Airspeed display conversion
+0x00185f62	8	double	g_tactical_bingo_limit	0x5bd8c	Fuel warning threshold
+0x0012814a	2	int16_t	g_tactical_warning_phase	0x5bd8c	Fuel warning blink counter
+0x001a3627	1	uint8_t	g_tactical_cross_visible	0x5bd8c	Enable diagonal lines over the tactical viewport
+0x00185f28	5	char[5]	g_tactical_radar_altitude_format	0x5bd8c	Radar altitude format
+0x00185f30	4	char[4]	g_tactical_barometric_altitude_format	0x5bd8c	Barometric altitude format
+0x00185f34	5	char[5]	g_tactical_airspeed_format	0x5bd8c	Airspeed format
+0x00185f3c	8	char[8]	g_tactical_mach_format	0x5bd8c	Mach number format
+0x00185f44	4	char[4]	g_tactical_mach_prefix	0x5bd8c	Mach readout prefix
+0x00185f48	12	char[12]	g_tactical_fuel_low_text	0x5bd8c	Low fuel label
+0x00185f54	6	char[6]	g_tactical_bingo_text	0x5bd8c	Bingo fuel label

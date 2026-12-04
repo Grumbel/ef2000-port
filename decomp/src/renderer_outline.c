@@ -584,3 +584,77 @@ void draw_tactical_altitude_scale_5ba10(int16_t x, int16_t y)
     arm = tactical_scaled_offset(2, g_tactical_display_mode);
     draw_tactical_line((uint32_t)y + arm, (uint32_t)x + arm, y, x, g_tactical_marker_code);
 }
+
+static void latch_tactical_readout_clip(void)
+{
+    latch_values_ce328(g_tactical_min_x, g_tactical_max_x,
+                       g_tactical_min_y, g_tactical_max_y);
+    store_four_dwords_17cf9c(g_tactical_min_x, g_tactical_max_x,
+                             g_tactical_min_y, g_tactical_max_y);
+}
+
+static void draw_tactical_readout_diagonal(int16_t y0, int16_t y1)
+{
+    g_tactical_pending_line.color = g_tactical_marker_code;
+    g_tactical_pending_line.x0 = g_tactical_min_x;
+    g_tactical_pending_line.y0 = y0;
+    g_tactical_pending_line.x1 = g_tactical_max_x;
+    g_tactical_pending_line.y1 = y1;
+    forward_record_cf78c();
+}
+
+/* 0x5bd8c, 750 bytes. Draw the flight readout and advance its warning blink. */
+void draw_tactical_flight_readout_5bd8c(void)
+{
+    char text[12];
+    ef_addr32 buffer = (ef_addr32)(uintptr_t)text;
+    ef_addr32 format;
+    int16_t half_width;
+    int16_t phase;
+
+    latch_tactical_readout_clip();
+    format = (ef_addr32)(uintptr_t)(g_info_radar_altitude ?
+        g_tactical_radar_altitude_format : g_tactical_barometric_altitude_format);
+    guest_sprintf_a4342(buffer, format, g_info_altitude);
+    half_width = (int16_t)draw_tactical_item_metric(buffer) >> 1;
+    draw_tactical_coordinates((int16_t)(48 - half_width), -40, buffer);
+    draw_tactical_altitude_scale_5ba10(48, g_tactical_display_mode == 0 ? -38 : -39);
+
+    if (g_tactical_mach < 1.0) {
+        guest_sprintf_a4342(buffer, (ef_addr32)(uintptr_t)g_tactical_airspeed_format,
+                            g_tactical_airspeed * g_tactical_airspeed_scale);
+        draw_tactical_coordinates(-60, -40, buffer);
+    } else {
+        guest_sprintf_a4342(buffer, (ef_addr32)(uintptr_t)g_tactical_mach_format,
+                            g_tactical_mach);
+        draw_cell_text_5e1b0(-60, -40, (ef_addr32)(uintptr_t)g_tactical_mach_prefix,
+                              (int32_t)buffer);
+    }
+    draw_heading_tape_5b2f0();
+
+    if (g_scene_direction_changed == 0) {
+        latch_tactical_readout_clip();
+        draw_compass_strip_3bf44(g_tactical_marker_code,
+                                 (int16_t)-(int32_t)g_palette_index_x,
+                                 (int16_t)-(int32_t)g_palette_index_y);
+        draw_offset_frame_5b080();
+    }
+
+    /* The original x87 comparisons also enter the warning path on NaN. */
+    if (!(g_warning_value >= g_tactical_bingo_limit) && g_tactical_warning_phase < 30) {
+        format = (ef_addr32)(uintptr_t)(g_warning_value <= 1.0 ?
+            g_tactical_bingo_text : g_tactical_fuel_low_text);
+        half_width = (int16_t)draw_tactical_item_metric(format) >> 1;
+        draw_tactical_coordinates((int16_t)-half_width, -40, format);
+    }
+
+    if (g_tactical_cross_visible != 0) {
+        draw_tactical_readout_diagonal(g_tactical_min_y, g_tactical_max_y);
+        draw_tactical_readout_diagonal(g_tactical_max_y, g_tactical_min_y);
+    }
+
+    phase = (int16_t)(g_tactical_warning_phase + g_simulation_tick_step);
+    g_tactical_warning_phase = phase;
+    if (phase > 60)
+        g_tactical_warning_phase = (int16_t)(phase - 60);
+}
