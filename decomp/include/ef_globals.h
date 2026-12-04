@@ -475,6 +475,12 @@ extern char g_tactical_mach_format[8]; /* 0x00185f3c */
 extern char g_tactical_mach_prefix[4]; /* 0x00185f44 */
 extern char g_tactical_fuel_low_text[12]; /* 0x00185f48 */
 extern char g_tactical_bingo_text[6]; /* 0x00185f54 */
+extern ef_addr32 g_tactical_feature_source; /* 0x001a6b04 */
+extern int16_t g_tactical_feature_count; /* 0x001a6cca */
+extern ef_tactical_feature_segment g_tactical_feature_segments[]; /* 0x001a6b20 */
+extern double g_tactical_feature_heading_scale; /* 0x00185fea */
+extern double g_tactical_feature_distance_scale; /* 0x00185ff2 */
+extern double g_tactical_feature_half_scale; /* 0x00185ffa */
 extern uint16_t g_tactical_cross_radius; /* 0x001a6ce2 */
 extern uint32_t g_cursor_ray_to_x; /* 0x001fcc2c */
 extern uint32_t g_cursor_ray_to_y; /* 0x001fcc30 */

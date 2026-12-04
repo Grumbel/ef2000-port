@@ -658,3 +658,70 @@ void draw_tactical_flight_readout_5bd8c(void)
     if (phase > 60)
         g_tactical_warning_phase = (int16_t)(phase - 60);
 }
+
+static int16_t tactical_feature_half_extent(int32_t extent)
+{
+    return (int16_t)store_tactical_integer(truncate_9d72c(
+        extent * g_tactical_feature_distance_scale * g_tactical_feature_half_scale));
+}
+
+static int16_t tactical_feature_heading(const ef_tactical_feature_source *source)
+{
+    return (int16_t)store_tactical_integer(truncate_9d72c(
+        source->heading * g_tactical_feature_heading_scale));
+}
+
+static void build_tactical_feature_segment(ef_tactical_feature_segment *segment,
+                                            int32_t origin_x, int32_t origin_y,
+                                            int16_t length, int32_t height)
+{
+    int16_t offset[2];
+    ef_addr32 offset_address = (ef_addr32)(uintptr_t)offset;
+
+    rotate_point_dc7e4(offset_address, 0, length);
+    segment->end_x = (uint32_t)origin_x + offset[0];
+    segment->end_y = (uint32_t)origin_y + offset[1];
+    rotate_point_dc7e4(offset_address, 0, (int16_t)(length * 4));
+    segment->start_x = (uint32_t)segment->end_x + offset[0];
+    segment->start_y = (uint32_t)segment->end_y + offset[1];
+    segment->start_z = height;
+    rotate_point_dc7e4((ef_addr32)(uintptr_t)&segment->side_x, 20, 0);
+}
+
+/* 0x5ebb8, 711 bytes. Build two opposite segments for each active feature. */
+void rebuild_tactical_feature_segments_5ebb8(void)
+{
+    int32_t index;
+
+    if (g_tactical_feature_source == 0)
+        return;
+
+    g_tactical_feature_count = EF_U8(g_active_coordinate_source + 0x13u);
+    for (index = 0; index < g_tactical_feature_count; ++index) {
+        const ef_tactical_feature_source *source = ef_guest_memory_ptr(
+            g_tactical_feature_source + index * sizeof(*source));
+        ef_tactical_feature_segment *outbound = &g_tactical_feature_segments[2 * index];
+        ef_tactical_feature_segment *inbound = outbound + 1;
+        int32_t length = source->length / 6;
+        int32_t height = (int32_t)((uint32_t)length * (uint32_t)-0x1ad4) >> 15;
+
+        outbound->half_length = tactical_feature_half_extent(source->length);
+        outbound->half_width = tactical_feature_half_extent(source->width);
+        outbound->origin_y = ((uint32_t)source->tile_y << 11) + source->offset_y + 1024u;
+        outbound->end_z = 0;
+        outbound->origin_x = ((uint32_t)source->tile_x << 11) + source->offset_x + 1024u;
+        outbound->heading = tactical_feature_heading(source);
+        load_sincos_dc7bc((uint16_t)-(int32_t)outbound->heading);
+        build_tactical_feature_segment(outbound, outbound->origin_x, outbound->origin_y,
+                                        length, height);
+
+        source = ef_guest_memory_ptr(g_tactical_feature_source + index * sizeof(*source));
+        inbound->half_length = length;
+        inbound->half_width = (int16_t)(source->width / 6);
+        inbound->end_z = 0;
+        inbound->heading = tactical_feature_heading(source);
+        load_sincos_dc7bc((uint16_t)(0x8000u - inbound->heading));
+        build_tactical_feature_segment(inbound, outbound->origin_x, outbound->origin_y,
+                                        length, height);
+    }
+}

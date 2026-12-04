@@ -1351,3 +1351,9 @@ addr	size	type	name	evidence	notes
 0x00185f44	4	char[4]	g_tactical_mach_prefix	0x5bd8c	Mach readout prefix
 0x00185f48	12	char[12]	g_tactical_fuel_low_text	0x5bd8c	Low fuel label
 0x00185f54	6	char[6]	g_tactical_bingo_text	0x5bd8c	Bingo fuel label
+0x001a6b04	4	ef_addr32	g_tactical_feature_source	0x5ebb8	Active tactical feature record array
+0x001a6cca	2	int16_t	g_tactical_feature_count	0x5ebb8	Number of active tactical features
+0x001a6b20	42	ef_tactical_feature_segment[]	g_tactical_feature_segments	0x5ebb8	Two directional segments per feature
+0x00185fea	8	double	g_tactical_feature_heading_scale	0x5ebb8	Radians to tactical heading units
+0x00185ff2	8	double	g_tactical_feature_distance_scale	0x5ebb8	Source length and width conversion
+0x00185ffa	8	double	g_tactical_feature_half_scale	0x5ebb8	Half extent multiplier

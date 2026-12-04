@@ -19888,8 +19888,8 @@ void scan_nearest_record_5eaa4(void)
 			EF_U16(0x001a6cccu) = (uint16_t)cx;
 			EF_U16(0x001a6cceu) = (uint16_t)cx;
 			g_active_coordinate_source = rec;
-			EF_U32(0x001a6b04u) = EF_U32(rec + 0x16u);
-			guest_fn_5ebb8_x();
+			g_tactical_feature_source = EF_U32(rec + 0x16u);
+			rebuild_tactical_feature_segments_5ebb8();
 			di = (int16_t)EF_U16(0x001a6cceu);
 			cx = (int16_t)EF_U16(0x001a6cccu);
 		}

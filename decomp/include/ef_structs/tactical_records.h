@@ -81,4 +81,51 @@ typedef struct EF_PACKED ef_tactical_ring_offset {
 EF_STATIC_ASSERT(ef_tactical_ring_offset_size, sizeof(ef_tactical_ring_offset) == 4);
 EF_STATIC_ASSERT(ef_tactical_ring_offset_y, offsetof(ef_tactical_ring_offset, y) == 2);
 
+typedef struct EF_PACKED ef_tactical_feature_source {
+    int32_t tile_x;
+    int32_t tile_y;
+    int32_t offset_x;
+    int32_t offset_y;
+    int32_t length;
+    int32_t width;
+    double heading;
+    uint8_t reserved[24];
+} ef_tactical_feature_source;
+EF_STATIC_ASSERT(ef_tactical_feature_source_size, sizeof(ef_tactical_feature_source) == 56);
+EF_STATIC_ASSERT(ef_tactical_feature_tile_y_off, offsetof(ef_tactical_feature_source, tile_y) == 4);
+EF_STATIC_ASSERT(ef_tactical_feature_offset_x_off, offsetof(ef_tactical_feature_source, offset_x) == 8);
+EF_STATIC_ASSERT(ef_tactical_feature_offset_y_off, offsetof(ef_tactical_feature_source, offset_y) == 12);
+EF_STATIC_ASSERT(ef_tactical_feature_length_off, offsetof(ef_tactical_feature_source, length) == 16);
+EF_STATIC_ASSERT(ef_tactical_feature_width_off, offsetof(ef_tactical_feature_source, width) == 20);
+EF_STATIC_ASSERT(ef_tactical_feature_heading_off, offsetof(ef_tactical_feature_source, heading) == 24);
+
+typedef struct EF_PACKED ef_tactical_feature_segment {
+    int32_t start_x;
+    int32_t start_z;
+    int32_t start_y;
+    int32_t end_x;
+    int32_t end_z;
+    int32_t end_y;
+    int16_t side_x;
+    int16_t side_y;
+    int32_t origin_x;
+    int32_t origin_y;
+    int16_t half_width;
+    int16_t half_length;
+    int16_t heading;
+} ef_tactical_feature_segment;
+EF_STATIC_ASSERT(ef_tactical_feature_segment_size, sizeof(ef_tactical_feature_segment) == 42);
+EF_STATIC_ASSERT(ef_tactical_feature_start_z_off, offsetof(ef_tactical_feature_segment, start_z) == 4);
+EF_STATIC_ASSERT(ef_tactical_feature_start_y_off, offsetof(ef_tactical_feature_segment, start_y) == 8);
+EF_STATIC_ASSERT(ef_tactical_feature_end_x_off, offsetof(ef_tactical_feature_segment, end_x) == 12);
+EF_STATIC_ASSERT(ef_tactical_feature_end_z_off, offsetof(ef_tactical_feature_segment, end_z) == 16);
+EF_STATIC_ASSERT(ef_tactical_feature_end_y_off, offsetof(ef_tactical_feature_segment, end_y) == 20);
+EF_STATIC_ASSERT(ef_tactical_feature_side_x_off, offsetof(ef_tactical_feature_segment, side_x) == 24);
+EF_STATIC_ASSERT(ef_tactical_feature_side_y_off, offsetof(ef_tactical_feature_segment, side_y) == 26);
+EF_STATIC_ASSERT(ef_tactical_feature_origin_x_off, offsetof(ef_tactical_feature_segment, origin_x) == 28);
+EF_STATIC_ASSERT(ef_tactical_feature_origin_y_off, offsetof(ef_tactical_feature_segment, origin_y) == 32);
+EF_STATIC_ASSERT(ef_tactical_feature_half_width_off, offsetof(ef_tactical_feature_segment, half_width) == 36);
+EF_STATIC_ASSERT(ef_tactical_feature_half_length_off, offsetof(ef_tactical_feature_segment, half_length) == 38);
+EF_STATIC_ASSERT(ef_tactical_feature_segment_heading_off, offsetof(ef_tactical_feature_segment, heading) == 40);
+
 #endif

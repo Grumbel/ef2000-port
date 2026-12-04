@@ -4115,3 +4115,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0005c0cc	draw_tactical_gear_indicator_5c0cc			ebx,ecx,edx,esi,edi,ebp	0	Draw the gear indicator; sole direct caller 5f220 at 5f578.
 0x0005ba10	draw_tactical_altitude_scale_5ba10	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Draw altitude dots and climb scale; sole direct caller 5bd8c at 5be4e.
 0x0005bd8c	draw_tactical_flight_readout_5bd8c			ebx,ecx,edx,esi,edi,ebp	0	Draw flight readout; sole direct call at 597bf.
+0x0005ebb8	rebuild_tactical_feature_segments_5ebb8			ebx,ecx,edx,esi,edi,ebp	0	Build feature segments; sole direct caller 5eaa4 at 5eb90.
