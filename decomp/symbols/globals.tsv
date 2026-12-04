@@ -1227,3 +1227,18 @@ addr	size	type	name	evidence	notes
 0x001841f8	46	const char[]	g_flight_debug_waypoint_format	40311 passes it to sprintf	waypoint row format
 0x00184228	33	const char[]	g_flight_debug_fuel_format	4038d passes it to sprintf	fuel diagnostics row format
 0x0018424c	33	const char[]	g_flight_debug_intercept_format	403f7 passes it to sprintf	intercept row format
+0x00432198	8	double	g_sink_height_now	109753 and 1098a9	current altitude temporarily substituted by sink warning
+0x00432218	8	double	g_sink_height_before	109757 compares it	previous altitude
+0x00432800	8	double	g_sink_drive_a	10970d tests its bits	first drive input to the warning calculation
+0x00432810	8	double	g_sink_drive_b	109725 tests its bits	second drive input to the warning calculation
+0x004327c0	8	double	g_sink_factor	1097a4 stores it	sink warning factor
+0x004327f8	8	double	g_sink_hold_counter	109774 tests its bits	warning hold counter
+0x00433050	8	double	g_sink_factor_load	1097aa loads it	load divisor input
+0x00432a90	8	double	g_sink_factor_base	1097b6 divides it	factor correction numerator
+0x00433991	1	uint8_t	g_sink_warning_active	1098bb tests and 1098d7 clears it	sink warning latch
+0x00195040	8	const double	g_sink_minimum_height_multiplier	109768 multiplies by 2.0	substitute when current height is below previous height
+0x00195048	8	const double	g_sink_height_factor_scale	109798 multiplies by 0.01	altitude difference contribution
+0x00195050	8	const double	g_sink_load_scale	1097b0 multiplies by 25.0	load divisor scale
+0x00195058	8	const double	g_sink_factor_minimum	1097ce compares it	minimum factor threshold
+0x00195060	8	const double	g_sink_hold_threshold	10980a scales it	remaining hold threshold per step
+0x00195068	8	const double	g_sink_hold_step	10989d adds it	hold countdown step

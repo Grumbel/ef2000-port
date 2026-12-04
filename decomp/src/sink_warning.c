@@ -5,26 +5,26 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+extern double g_sink_height_now, g_sink_height_before;
+extern double g_sink_drive_a, g_sink_drive_b;
+extern double g_sink_factor, g_sink_hold_counter;
+extern double g_sink_factor_load, g_sink_factor_base;
+extern uint8_t g_sink_warning_active;
 
-#define HEIGHT_NOW 0x432198u     /* double */
-#define HEIGHT_BEFORE 0x432218u  /* double */
-#define DRIVE_A 0x432800u        /* double, tested for non-zero */
-#define DRIVE_B 0x432810u        /* double, tested for non-zero */
-#define FACTOR 0x4327c0u         /* double */
-#define HOLD_COUNTER 0x4327f8u   /* double */
-#define FACTOR_LOAD 0x433050u    /* double */
-#define FACTOR_BASE 0x432a90u    /* double */
+extern const double g_sink_minimum_height_multiplier;
+extern const double g_sink_height_factor_scale, g_sink_load_scale;
+extern const double g_sink_factor_minimum, g_sink_hold_threshold, g_sink_hold_step;
+
 #define WARNING_ENABLED 0x433993u
-#define WARNING_ACTIVE 0x433991u
 
 #define WARNING_CONTROL 0x2d
 
 /* The original tests the bits of the double, so -0.0 counts as zero and
    a NaN as non-zero. */
-static int is_nonzero(ef_addr32 value)
+static int is_nonzero(const double *value)
 {
-	return (EF_U32(value + 4u) & 0x7fffffffu) != 0 || EF_U32(value) != 0;
+	ef_addr32 address = (ef_addr32)(uintptr_t)value;
+	return (EF_U32(address + 4u) & 0x7fffffffu) != 0 || EF_U32(address) != 0;
 }
 
 /* Update the factor from the height change while driven, and switch the
@@ -32,27 +32,68 @@ static int is_nonzero(ef_addr32 value)
    (when enabled) and off otherwise. */
 void update_sink_warning_10958c(void)
 {
-	if (is_nonzero(DRIVE_A) || is_nonzero(DRIVE_B)) {
-		if (!is_nonzero(HOLD_COUNTER)) {
-			EF_F64(FACTOR) = (EF_F64(HEIGHT_NOW) - EF_F64(HEIGHT_BEFORE)) * 0.01 + EF_F64(FACTOR);
-			EF_F64(FACTOR) = EF_F64(FACTOR) - EF_F64(FACTOR_BASE) / (EF_F64(FACTOR_LOAD) * 25.0);
+	if (is_nonzero(&g_sink_drive_a) || is_nonzero(&g_sink_drive_b)) {
+		if (!is_nonzero(&g_sink_hold_counter)) {
+			g_sink_factor = (g_sink_height_now - g_sink_height_before) * 0.01 + g_sink_factor;
+			g_sink_factor = g_sink_factor - g_sink_factor_base / (g_sink_factor_load * 25.0);
 		}
-		if (EF_F64(FACTOR) < 0.6)
-			EF_F64(FACTOR) = 0.6;
-		if (is_nonzero(HOLD_COUNTER)) {
-			EF_F64(FACTOR) = 1.0;
-			if (EF_F64(HEIGHT_NOW) - EF_F64(HEIGHT_BEFORE) < -5.0)
-				EF_F64(HOLD_COUNTER) = EF_F64(HOLD_COUNTER) + -1.0;
+		if (g_sink_factor < 0.6)
+			g_sink_factor = 0.6;
+		if (is_nonzero(&g_sink_hold_counter)) {
+			g_sink_factor = 1.0;
+			if (g_sink_height_now - g_sink_height_before < -5.0)
+				g_sink_hold_counter = g_sink_hold_counter + -1.0;
 		}
 	}
 
-	if (EF_F64(HEIGHT_NOW) - EF_F64(HEIGHT_BEFORE) < -5.0 && EF_U8(WARNING_ENABLED) != 0) {
-		if (EF_U8(WARNING_ACTIVE) != 1)
+	if (g_sink_height_now - g_sink_height_before < -5.0 && EF_U8(WARNING_ENABLED) != 0) {
+		if (g_sink_warning_active != 1)
 			claim_ui_slot_801e4(WARNING_CONTROL, 1, 0);
-		EF_U8(WARNING_ACTIVE) = 1;
+		g_sink_warning_active = 1;
 	} else {
-		if (EF_U8(WARNING_ACTIVE) != 0)
+		if (g_sink_warning_active != 0)
 			claim_ui_slot_801e4(WARNING_CONTROL, 1, 0);
-		EF_U8(WARNING_ACTIVE) = 0;
+		g_sink_warning_active = 0;
 	}
+}
+
+
+/* 0x109704. Update the hold state and release the active warning control. */
+void release_sink_warning_109704(void)
+{
+	if (is_nonzero(&g_sink_drive_a) || is_nonzero(&g_sink_drive_b)) {
+		double saved_height = g_sink_height_now;
+
+		/* The original x87 comparisons also take these branches for an
+		   unordered height or factor. */
+		if (!(g_sink_height_now >= g_sink_height_before))
+			g_sink_height_now = g_sink_height_before * g_sink_minimum_height_multiplier;
+
+		if (!is_nonzero(&g_sink_hold_counter)) {
+			g_sink_factor = (g_sink_height_now - g_sink_height_before) *
+				g_sink_height_factor_scale + g_sink_factor;
+			g_sink_factor = g_sink_factor -
+				g_sink_factor_base / (g_sink_factor_load * g_sink_load_scale);
+		}
+		if (!(g_sink_factor >= g_sink_factor_minimum))
+			g_sink_factor = 0.6;
+		if (g_sink_factor >= 1.0) {
+			g_sink_factor = 1.0;
+			if (g_sink_height_now - g_sink_height_before >
+			    (1.0 + g_sink_hold_counter) * g_sink_hold_threshold &&
+			    !is_nonzero(&g_sink_hold_counter)) {
+				g_sink_hold_counter = 1.0 + g_sink_hold_counter;
+			} else if (g_sink_height_now - g_sink_height_before <
+			           g_sink_hold_counter * g_sink_hold_threshold &&
+			           is_nonzero(&g_sink_hold_counter)) {
+				g_sink_hold_counter = g_sink_hold_counter + g_sink_hold_step;
+			}
+		}
+
+		g_sink_height_now = saved_height;
+	}
+
+	if (g_sink_warning_active != 0)
+		claim_ui_slot_801e4(WARNING_CONTROL, 1, 0);
+	g_sink_warning_active = 0;
 }
