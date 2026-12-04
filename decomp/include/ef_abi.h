@@ -2367,6 +2367,7 @@ void guest_fn_50d9c(void); /* 0x50d9c */
 void send_unit_pending_54688(int16_t unit_id, uint8_t value);
 void send_owner_pending_546e8(int16_t owner, uint8_t value);
 void send_object_block_54720(int16_t object_id);
+void refresh_scene_formation_37934(ef_addr32 group);
 void send_object_part_54784(int16_t object_id, int16_t part);
 void send_vector_55dac(ef_addr32 vector, uint16_t value);
 void send_record_word_55dec(ef_addr32 record);
@@ -8255,6 +8256,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_25c98 modify [eax]
 #pragma aux guest_fn_770d4 modify [eax]
 #pragma aux update_current_object_engagement_6c710 parm [] modify exact [eax]
+#pragma aux refresh_scene_formation_37934 parm [eax] modify exact [eax]
 #pragma aux guest_fn_2479c_x modify [eax ebx edx]
 #pragma aux register_view_target_2479c parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux guest_fn_e86f7_x modify exact [ecx]

@@ -1284,3 +1284,5 @@ addr	size	type	name	evidence	notes
 0x00186484	8	const double	g_engagement_notice_threshold	6c7ee compares target score	engagement threshold
 0x0018648c	8	const double	g_engagement_default_threshold	6c8b1 compares target score	engagement threshold
 0x00186494	8	const double	g_engagement_eligible_grid_threshold	6c898 compares target score	engagement threshold
+0x00125990	variable	ef_scene_formation_slot[][10]	g_scene_formation_slots	37a90 reads placement and offsets	ten member entries per formation
+0x00183374	52	const char[]	g_scene_formation_type_error	37af1 sends this diagnostic	unknown placement type

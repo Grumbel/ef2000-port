@@ -213,6 +213,9 @@ extern uint32_t g_view_latched_width; /* 0x0015b76c */
 extern uint32_t g_view_latched_height; /* 0x0015b770 */
 extern uint8_t g_world_grid_mode; /* 0x00127da9, gates alternate grid lookup */
 extern uint8_t g_world_grid_marker; /* 0x001a666b, compares neighboring rows */
+#include "ef_structs/scene_formation.h"
+extern ef_scene_formation_slot g_scene_formation_slots[][EF_SCENE_FORMATION_MEMBERS];
+extern const char g_scene_formation_type_error[];
 extern int16_t g_menu_ring_points[0x8c]; /* 0x1a6670, x/y pairs at the ring radius */
 extern int16_t g_menu_ring_inner[0x8c]; /* 0x1a6788, x/y pairs at radius - width */
 extern int16_t g_menu_ring_outer[0x8c]; /* 0x1a68a0, x/y pairs at radius + width */
