@@ -1242,3 +1242,4 @@ addr	size	type	name	evidence	notes
 0x00195058	8	const double	g_sink_factor_minimum	1097ce compares it	minimum factor threshold
 0x00195060	8	const double	g_sink_hold_threshold	10980a scales it	remaining hold threshold per step
 0x00195068	8	const double	g_sink_hold_step	10989d adds it	hold countdown step
+0x0018d008	50	const char[]	g_window_layout_type_error	a5774 passes it to the error hook	diagnostic for a component without the window flag
