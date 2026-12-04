@@ -1221,3 +1221,9 @@ addr	size	type	name	evidence	notes
 0x00184452	8	const double	g_map_cursor_right	41771 adds 3.0	right stroke displacement
 0x0018445a	8	const double	g_map_cursor_bottom	41785 adds 5.0	lower stroke displacement
 0x00184462	8	const double	g_map_cursor_left	417e0 adds -6.0	left stroke displacement
+0x001841d0	11	const char[]	g_flight_debug_status_format	401d2 passes it to sprintf	flight status row format
+0x001841dc	11	const char[]	g_flight_debug_position_format	4022a passes it to sprintf	grid position row format
+0x001841e8	16	const char[]	g_flight_debug_mode_format	40268 passes it to sprintf	flight mode row format
+0x001841f8	46	const char[]	g_flight_debug_waypoint_format	40311 passes it to sprintf	waypoint row format
+0x00184228	33	const char[]	g_flight_debug_fuel_format	4038d passes it to sprintf	fuel diagnostics row format
+0x0018424c	33	const char[]	g_flight_debug_intercept_format	403f7 passes it to sprintf	intercept row format
