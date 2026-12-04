@@ -1494,3 +1494,4 @@ addr	size	type	name	evidence	notes
 0x00196fb4	12	uint32_t[3]	g_aid_grid_reference_point	0x3668 accesses	aid grid reference point
 0x0017f617	8	double	g_aid_priority_target_threshold	0x3668 accesses	aid priority target threshold
 0x00211af0	48	ef_map_entry[]	g_aid_map_entries	0x3668 accesses	aid map entries
+0x001803cc	8	double	g_route_search_offset_scale	0x78c0 reads	Scale for route-point offsets in the proximity search

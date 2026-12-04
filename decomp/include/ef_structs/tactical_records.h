@@ -89,8 +89,11 @@ typedef struct EF_PACKED ef_tactical_feature_source {
     int32_t length;
     int32_t width;
     double heading;
-    uint8_t reserved[24];
+    uint8_t reserved_20[4];
+    int8_t route_direction;            /* +0x24 */
+    uint8_t reserved_25[19];
 } ef_tactical_feature_source;
+EF_STATIC_ASSERT(ef_tactical_feature_route_direction_off, offsetof(ef_tactical_feature_source, route_direction) == 0x24);
 EF_STATIC_ASSERT(ef_tactical_feature_source_size, sizeof(ef_tactical_feature_source) == 56);
 EF_STATIC_ASSERT(ef_tactical_feature_tile_y_off, offsetof(ef_tactical_feature_source, tile_y) == 4);
 EF_STATIC_ASSERT(ef_tactical_feature_offset_x_off, offsetof(ef_tactical_feature_source, offset_x) == 8);
@@ -136,7 +139,7 @@ typedef struct EF_PACKED ef_route_roster_entry {
     uint8_t reserved_0e[8];
     ef_addr32 features;
     ef_addr32 paths;
-    uint8_t reserved_1e[4];
+    ef_addr32 path_lists;
 } ef_route_roster_entry;
 EF_STATIC_ASSERT(ef_route_roster_size, sizeof(ef_route_roster_entry) == 34);
 EF_STATIC_ASSERT(ef_route_roster_y_off, offsetof(ef_route_roster_entry, origin_y) == 8);
@@ -144,18 +147,28 @@ EF_STATIC_ASSERT(ef_route_roster_x_off, offsetof(ef_route_roster_entry, origin_x
 EF_STATIC_ASSERT(ef_route_roster_features_off, offsetof(ef_route_roster_entry, features) == 22);
 EF_STATIC_ASSERT(ef_route_roster_paths_off, offsetof(ef_route_roster_entry, paths) == 26);
 
+EF_STATIC_ASSERT(ef_route_roster_lists_off, offsetof(ef_route_roster_entry, path_lists) == 30);
+
+typedef struct EF_PACKED ef_route_path_list {
+    uint8_t reserved_00[15];
+    uint8_t path_numbers[10];          /* One-based, zero means absent */
+} ef_route_path_list;
+EF_STATIC_ASSERT(ef_route_path_list_size, sizeof(ef_route_path_list) == 25);
+EF_STATIC_ASSERT(ef_route_path_list_paths_off, offsetof(ef_route_path_list, path_numbers) == 15);
+
 typedef struct EF_PACKED ef_route_point {
     int16_t x;
     int16_t y;
 } ef_route_point;
 typedef struct EF_PACKED ef_route_path {
     uint8_t feature_index;
-    uint8_t reserved_01;
+    int8_t direction;
     ef_route_point points[10];
 } ef_route_path;
 EF_STATIC_ASSERT(ef_route_point_size, sizeof(ef_route_point) == 4);
 EF_STATIC_ASSERT(ef_route_point_y_off, offsetof(ef_route_point, y) == 2);
 EF_STATIC_ASSERT(ef_route_path_size, sizeof(ef_route_path) == 42);
+EF_STATIC_ASSERT(ef_route_path_direction_off, offsetof(ef_route_path, direction) == 1);
 EF_STATIC_ASSERT(ef_route_path_points_off, offsetof(ef_route_path, points) == 2);
 
 #endif

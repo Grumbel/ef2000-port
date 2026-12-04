@@ -42,7 +42,12 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_18e[2];
     uint8_t propulsion_damage[2];      /* +0x190 */
     uint8_t reserve_damage[2];         /* +0x192 */
+    uint8_t unknown_194[0x75];
+    uint8_t route_path;               /* +0x209 */
+    uint8_t route_point;              /* +0x20a */
 } ef_motion_object;
+EF_STATIC_ASSERT(ef_motion_object_route_path_off, offsetof(ef_motion_object, route_path) == 0x209);
+EF_STATIC_ASSERT(ef_motion_object_route_point_off, offsetof(ef_motion_object, route_point) == 0x20a);
 EF_STATIC_ASSERT(ef_motion_object_heading_off, offsetof(ef_motion_object, heading_word) == 0x0e);
 EF_STATIC_ASSERT(ef_motion_object_index_off, offsetof(ef_motion_object, index_packed) == 0x14);
 EF_STATIC_ASSERT(ef_motion_object_network_player_off, offsetof(ef_motion_object, network_player) == 0x18);

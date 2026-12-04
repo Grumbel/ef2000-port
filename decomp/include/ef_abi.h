@@ -3556,6 +3556,11 @@ double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index);
 double guest_fn_a4470(double value); /* 0xa4470 ST0 -> ST0 */
 double guest_fn_9d72c_x(double value); /* 0x9d72c ST0 truncate, ST0 -> ST0 */
 double guest_fn_6a760(int32_t a, int32_t b); /* 0x6a760 EAX/EDX -> ST0 */
+void select_nearest_route_point_78c0(uint32_t unit, uint32_t roster, uint32_t feature,
+                                    uint32_t direction, uint32_t first_point, uint32_t path_list);
+#ifdef __WATCOMC__
+#pragma aux select_nearest_route_point_78c0 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax edx ebx ecx]
+#endif
 double guest_fn_b4230(int32_t value); /* 0xb4230 EAX -> ST0 */
 double guest_fn_80f4(ef_addr32 context, uint32_t index); /* 0x80f4 EAX/EDX -> ST0 */
 double guest_fn_b42f0(double value); /* 0xb42f0 stack -> ST0 */

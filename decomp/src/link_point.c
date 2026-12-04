@@ -144,3 +144,56 @@ void calculate_route_point_706dc(ef_addr32 out, uint8_t roster, uint8_t point)
                      guest_fn_b45a2(feature->heading) *
                      g_route_feature_offsets[current_route_step_level(g_current_object)][1];
 }
+
+/* 0x78c0, 465 bytes. Select the nearest route point for the given feature
+ * and direction, retaining the first qualifying point at equal distance. */
+void select_nearest_route_point_78c0(uint32_t unit, uint32_t roster, uint32_t feature,
+                                    uint32_t direction, uint32_t first_point, uint32_t path_list)
+{
+    ef_addr32 object_address = lookup_filtered_indexed_object((int16_t)unit);
+    ef_motion_object *object;
+    const ef_route_roster_entry *entry;
+    const ef_route_path_list *list;
+    volatile double origin_x;
+    volatile double origin_y;
+    double best_distance = 0.0;
+    uint8_t best_path = 0xffu;
+    uint8_t slot;
+
+    if (object_address == 0)
+        return;
+
+    object = ef_guest_memory_ptr(object_address);
+    entry = route_roster_entry((uint8_t)roster);
+    origin_x = word_to_scaled_b4230(entry->origin_x);
+    origin_y = word_to_scaled_b4230(entry->origin_y);
+    list = ef_guest_memory_ptr(entry->path_lists + (uint8_t)path_list * sizeof(*list));
+
+    for (slot = 0; slot < sizeof(list->path_numbers); ++slot) {
+        uint8_t path_index = (uint8_t)(list->path_numbers[slot] - 1u);
+        const ef_route_path *path;
+        uint8_t point;
+
+        if (path_index >= 200u)
+            continue;
+        path = ef_guest_memory_ptr(entry->paths + path_index * sizeof(*path));
+        for (point = (uint8_t)first_point; point < 10u; ++point) {
+            double coordinates[2];
+            volatile double distance;
+
+            coordinates[0] = path->points[point].x * g_route_search_offset_scale + origin_x;
+            coordinates[1] = path->points[point].y * g_route_search_offset_scale + origin_y;
+            distance = distance_2d_b415c((ef_addr32)(uintptr_t)coordinates,
+                                         (ef_addr32)(uintptr_t)object->position);
+            if (path->direction != 0 && (!(distance >= best_distance) || best_path == 0xffu) &&
+                path->feature_index == (uint8_t)feature &&
+                path->direction == route_feature(entry, (uint8_t)feature)->route_direction *
+                    (int8_t)direction) {
+                best_path = path_index;
+                best_distance = distance;
+                object->route_path = path_index;
+                object->route_point = point;
+            }
+        }
+    }
+}
