@@ -9,6 +9,8 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "ef_structs/map_entry.h"
+#include "ef_structs/object_relation.h"
 
 #define AID_PRIORITIES    0x00196fcau /* 27 bytes, priority per situation */
 #define AID_FILTER        0x00196fe9u /* which groups the scan considers, see below */
@@ -234,4 +236,183 @@ void select_aid_group_2e04(void)
         EF_U32(AID_NEXT_CHECK) = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 10 * 50 + 500);
     else
         EF_U32(AID_NEXT_CHECK) = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 30 * 50 + 1500);
+}
+
+typedef struct EF_PACKED ef_aid_group_record {
+    uint8_t reserved_00[0x20];
+    uint8_t active;
+    uint8_t reserved_21[0x2e];
+    uint8_t member_count;
+    uint16_t leader;
+    int16_t second_member;
+    uint8_t reserved_54[0x61];
+    ef_addr32 reference;
+} ef_aid_group_record;
+
+typedef struct EF_PACKED ef_aid_scene_entry {
+    uint8_t reserved_00[0x18];
+    uint8_t kind;
+    uint8_t reserved_19[0x17];
+    ef_addr32 reference;
+    ef_addr32 next;
+    uint8_t reserved_38[0x13];
+    ef_addr32 owner;
+    uint8_t reserved_4f[7];
+    int16_t target_index;
+} ef_aid_scene_entry;
+
+typedef struct EF_PACKED ef_aid_reference_block {
+    int16_t cell_z;
+    int16_t cell_x;
+    uint8_t reserved_04[0x14];
+    struct EF_PACKED {
+        int16_t z;
+        int16_t x;
+        int16_t height;
+    } waypoints[1];
+} ef_aid_reference_block;
+
+EF_STATIC_ASSERT(aid_group_member_count_off, offsetof(ef_aid_group_record, member_count) == 0x4f);
+EF_STATIC_ASSERT(aid_group_leader_off, offsetof(ef_aid_group_record, leader) == 0x50);
+EF_STATIC_ASSERT(aid_group_second_member_off, offsetof(ef_aid_group_record, second_member) == 0x52);
+EF_STATIC_ASSERT(aid_group_active_off, offsetof(ef_aid_group_record, active) == 0x20);
+EF_STATIC_ASSERT(aid_group_reference_off, offsetof(ef_aid_group_record, reference) == 0xb5);
+EF_STATIC_ASSERT(aid_scene_kind_off, offsetof(ef_aid_scene_entry, kind) == 0x18);
+EF_STATIC_ASSERT(aid_scene_reference_off, offsetof(ef_aid_scene_entry, reference) == 0x30);
+EF_STATIC_ASSERT(aid_scene_next_off, offsetof(ef_aid_scene_entry, next) == 0x34);
+EF_STATIC_ASSERT(aid_scene_owner_off, offsetof(ef_aid_scene_entry, owner) == 0x4b);
+EF_STATIC_ASSERT(aid_scene_target_off, offsetof(ef_aid_scene_entry, target_index) == 0x56);
+EF_STATIC_ASSERT(aid_waypoints_off, offsetof(ef_aid_reference_block, waypoints) == 0x18);
+EF_STATIC_ASSERT(aid_waypoint_stride, sizeof(((ef_aid_reference_block *)0)->waypoints[0]) == 6);
+
+extern ef_map_entry g_aid_map_entries[EF_MAP_ENTRY_COUNT];
+
+static const ef_aid_group_record *current_aid_group(void)
+{
+    return ef_guest_memory_ptr(group_record(g_aid_group_index));
+}
+
+static ef_addr32 find_aid_map_contact(void)
+{
+    uint8_t index;
+
+    for (index = 0; index < EF_MAP_ENTRY_COUNT; ++index) {
+        ef_addr32 contact;
+
+        if ((g_aid_map_entries[index].flags & 3u) != 0)
+            continue;
+        contact = (ef_addr32)(uintptr_t)&g_aid_map_entries[index];
+        drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&contact, 10000u);
+        if (contact != 0)
+            g_aid_target_switch_blocked = 1;
+        return contact;
+    }
+    return 0;
+}
+
+static ef_addr32 build_aid_grid_reference(ef_addr32 address)
+{
+    const ef_aid_reference_block *reference = ef_guest_memory_ptr(address);
+    const int16_t *offset = ef_guest_memory_ptr(address + offsetof(ef_aid_reference_block, waypoints) +
+        (int32_t)g_aid_reference_index * (int32_t)sizeof(reference->waypoints[0]));
+    ef_addr32 point = (ef_addr32)(uintptr_t)g_aid_grid_reference_point;
+
+    g_aid_grid_reference_point[0] = ((uint32_t)reference->cell_x << 19) +
+        ((uint32_t)offset[1] << 8) + 0x40000u;
+    g_aid_grid_reference_point[1] = (uint32_t)(-(int32_t)offset[2]) << 8;
+    g_aid_grid_reference_point[2] = ((uint32_t)reference->cell_z << 19) +
+        ((uint32_t)offset[0] << 8) + 0x40000u;
+    drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&point, 20000u);
+    return point;
+}
+
+/* 0x3668, 1022 bytes. Refresh aid contacts from the player, map and scene. */
+uint8_t update_aid_situation_3668(void)
+{
+    const ef_aid_scene_entry *head = ef_guest_memory_ptr(g_ui_linked_list_head);
+    ef_addr32 scene_address = head->next;
+    const ef_object_relation_fields *player = ef_guest_memory_ptr(g_aid_player);
+    const ef_aid_group_record *group = current_aid_group();
+    ef_addr32 target = 0;
+    ef_addr32 reference = 0;
+    ef_addr32 threat = 0;
+    ef_addr32 weapon = 0;
+    ef_addr32 priority = 0;
+    ef_addr32 companion = 0;
+    ef_addr32 map_contact;
+    uint8_t changed;
+
+    if (player->active_slot != group->leader) {
+        target = lookup_filtered_indexed_object((int16_t)player->active_slot);
+        drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&target, 80000u);
+    }
+
+    g_aid_target_switch_blocked = 0;
+    map_contact = find_aid_map_contact();
+    while (scene_address != g_ui_linked_list_sentinel) {
+        const ef_aid_scene_entry *scene = ef_guest_memory_ptr(scene_address);
+
+        if (scene->kind != 0x20 && scene->kind != 0x1f && scene->kind != 1 && scene->owner != 0) {
+            const ef_linked_object *owner = ef_guest_memory_ptr(scene->owner);
+
+            if (owner->parent_identifier == g_aid_player_index) {
+                weapon = scene_address;
+                if (g_grid_category_types[scene->kind].allowed_kind == 1) {
+                    target = lookup_filtered_indexed_object(scene->target_index);
+                    drop_target_if_far_3df8(scene_address, (ef_addr32)(uintptr_t)&target, 50000u);
+                } else {
+                    reference = scene->reference;
+                    drop_target_if_far_3df8(scene_address, (ef_addr32)(uintptr_t)&reference, 50000u);
+                    target = 0;
+                }
+            }
+            if (scene->target_index == g_aid_player_index) {
+                threat = scene_address;
+                drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&threat, 50000u);
+            }
+        }
+        scene_address = scene->next;
+    }
+    if (weapon != 0)
+        g_aid_target_switch_blocked = 0;
+    else
+        weapon = map_contact;
+
+    if (reference == 0) {
+        if (player->scene_reference != 0xff) {
+            reference = lookup_scene_node(player->scene_reference);
+            drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&reference, 50000u);
+        }
+        group = current_aid_group();
+        if (group->reference != 0)
+            reference = build_aid_grid_reference(group->reference);
+    }
+
+    player = ef_guest_memory_ptr(g_aid_player);
+    if (player->target_score > g_aid_priority_target_threshold) {
+        priority = lookup_filtered_indexed_object((int16_t)player->pending_slot);
+        drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&priority, 10000u);
+    }
+
+    group = current_aid_group();
+    if (group->member_count > 1) {
+        int16_t other = g_aid_player_index == (int32_t)group->leader ?
+            group->second_member : (int16_t)group->leader;
+        companion = lookup_filtered_indexed_object(other);
+    }
+    changed = target != g_aid_target || reference != g_aid_reference_target ||
+        weapon != g_aid_weapon || priority != g_aid_priority_target ||
+        companion != g_aid_group_companion || threat != g_aid_threat;
+
+    player = ef_guest_memory_ptr(g_aid_player);
+    if ((player->flags & 0x0cu) != 0 || current_aid_group()->active == 0)
+        g_aid_group_ticks = (uint16_t)(g_aid_group_interval + 1u);
+
+    g_aid_target = target;
+    g_aid_reference_target = reference;
+    g_aid_weapon = weapon;
+    g_aid_priority_target = priority;
+    g_aid_group_companion = companion;
+    g_aid_threat = threat;
+    return changed;
 }

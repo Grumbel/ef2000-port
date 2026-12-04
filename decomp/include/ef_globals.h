@@ -296,6 +296,15 @@ extern ef_addr32 g_grid_adjacency_base; /* 0x001fcb40, 17-byte lists */
 extern uint32_t g_grid_secondary_selector; /* 0x001f71c8, signed high index */
 extern ef_grid_category_type g_grid_category_types[]; /* 0x0012bc94, stride 0x91 */
 extern ef_grid_external_probe g_grid_external_probes[]; /* 0x001a5c2e, stride 0x1b */
+extern int16_t g_aid_player_index; /* 0x0019705f */
+extern int16_t g_aid_group_index; /* 0x00197081 */
+extern int16_t g_aid_reference_index; /* 0x00197083 */
+extern ef_addr32 g_aid_reference_target; /* 0x0019706d */
+extern ef_addr32 g_aid_priority_target; /* 0x00197071 */
+extern ef_addr32 g_aid_threat; /* 0x00197075 */
+extern ef_addr32 g_aid_group_companion; /* 0x00197079 */
+extern uint32_t g_aid_grid_reference_point[3]; /* 0x00196fb4 */
+extern double g_aid_priority_target_threshold; /* 0x0017f617 */
 extern uint16_t g_aid_reference_override; /* 0x00126516 */
 extern ef_addr32 g_aid_player; /* 0x00197061 */
 extern double g_aid_reference_scale; /* 0x0017f5cd */
