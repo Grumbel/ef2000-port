@@ -1193,3 +1193,4 @@ addr	size	type	name	evidence	notes
 0x001011f8	1	const uint8_t[]	g_depth_edge_advance	101745 installs its guest address	depth advance routine
 0x001014a4	1	const uint8_t[]	g_flat_depth_edge_setup	101765 installs its guest address	flat-depth setup routine
 0x001010f4	1	const uint8_t[]	g_flat_depth_edge_advance	101760 installs its guest address	flat-depth advance routine
+0x00195bf4	8	const double	g_decimal_overflow_value	9d6c2 and 9d6cf load it	binary64 positive infinity for decimal range overflow

@@ -5718,6 +5718,8 @@ void load_ui_mission_list_7bee8(ef_addr32 rows);
 void write_log_d1c54(ef_addr32 name, ef_addr32 src, int32_t mode);
 void classify_double_110130(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1, uint32_t s2);
 void float_to_extended_f017a(uint32_t bits, ef_addr32 out);
+double parse_decimal_9d55d(ef_addr32 text, ef_addr32 end_pointer);
+double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent);
 void decimal_string_to_double_ebdcc(ef_addr32 text, ef_addr32 out);
 void guest_fn_d1afc_x(void); /* 0xd1afc unknown, no arguments */
 
@@ -8164,6 +8166,8 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux floor_e86f7 modify exact []
 #pragma aux rotate_add_words_e9b38 modify exact []
 #pragma aux scale_vector3_ea8cc modify exact []
+#pragma aux parse_decimal_9d55d parm [eax] [edx] value [8087] modify exact [eax edx]
+#pragma aux guest_fn_ebee4 parm routine [] value [8087] modify exact []
 #pragma aux scale_by_table_ebee4 modify exact []
 #pragma aux math_error_edb2d modify exact []
 #pragma aux combine_record_value_ef97a modify exact []
