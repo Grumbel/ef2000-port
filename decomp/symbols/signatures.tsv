@@ -4087,3 +4087,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000401ac	draw_flight_diagnostics_401ac	AX:int16_t,DX:int16_t,BX:int16_t		ecx,esi,edi,ebp	0	Render the flight diagnostic rows at the signed screen origin.
 0x00109704	release_sink_warning_109704			ebx,ecx,edx,esi,edi,ebp	0	Release the warning control and adjust the sink-warning hold state.
 0x000a5764	layout_window_scrollbars_a5764	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Lay out scrollbars in the window record. On returning from the error hook, use its EDX window address.
+0x0004c120	draw_ewr_coverage_4c120	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Render the selected map site overlay for the supplied group and list-head pointer.

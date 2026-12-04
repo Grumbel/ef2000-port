@@ -6181,6 +6181,7 @@ void render_index_stream_c4d43(ef_addr32 stream);
 uint32_t load_scenery_stream_7ab00(ef_addr32 filename);
 void layout_window_scrollbars_a5764(ef_addr32 window);
 void draw_flight_diagnostics_401ac(int16_t index, int16_t x, int16_t y);
+void draw_ewr_coverage_4c120(ef_addr32 groups, ef_addr32 list);
 void draw_map_cursor_4161c(uint32_t color, int16_t index, uint8_t label, int16_t next_y,
                           uint32_t next_x);
 void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, int16_t x,
@@ -8381,6 +8382,7 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
 #pragma aux load_scenery_stream_7ab00 parm [eax] value [eax] modify exact [eax]
 #pragma aux layout_window_scrollbars_a5764 parm [eax] modify exact [eax]
 #pragma aux draw_flight_diagnostics_401ac parm [eax] [edx] [ebx] modify exact [eax ebx edx]
+#pragma aux draw_ewr_coverage_4c120 parm [eax] [edx] modify exact [eax edx]
 #pragma aux draw_map_cursor_4161c parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux draw_map_marker_outline_4110c parm routine [eax] [edx] [ebx] [ecx] [edi] [] modify exact [eax ebx ecx edx]
 #pragma aux draw_scaled_outline_c9a98 parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]

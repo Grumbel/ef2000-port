@@ -1243,3 +1243,5 @@ addr	size	type	name	evidence	notes
 0x00195060	8	const double	g_sink_hold_threshold	10980a scales it	remaining hold threshold per step
 0x00195068	8	const double	g_sink_hold_step	10989d adds it	hold countdown step
 0x0018d008	50	const char[]	g_window_layout_type_error	a5774 passes it to the error hook	diagnostic for a component without the window flag
+0x001a559d	1	uint8_t	g_ewr_overlay_mode	4c135 tests it and the map callback cycles it	off, circle, or stacked bars
+0x0004b190	20	const int16_t[]	g_ewr_overlay_half_widths	4c12e copies ten words	half-widths used by the bar overlay
