@@ -17,6 +17,7 @@ extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
 #include "ef_structs/buffer_state.h"
 #include "ef_structs/link_resolution.h"
 #include "ef_structs/tactical_records.h"
+#include "ef_structs/tactical_text_entry.h"
 
 /* These describe guest addresses, not linked host storage. The patch linker
  * must resolve each symbol to its original address (symbols/globals.tsv).
@@ -315,10 +316,11 @@ extern uint8_t g_mode_output_b; /* 0x0012b104 */
 extern uint8_t g_mode_output_c; /* 0x0012b105 */
 
 /* Short tactical-control, clock and coordinate helpers, 0x40820..0x5f1ec. */
-extern uint32_t g_tactical_accumulators[3]; /* 0x001a5240 */
-extern uint16_t g_tactical_status_words[2]; /* 0x001a527a */
-extern uint8_t g_tactical_status_byte; /* 0x001a527e */
-extern uint32_t g_tactical_runtime_count; /* 0x00127b20 */
+extern ef_tactical_text_entry g_tactical_text_entry; /* 0x001a5240 */
+extern uint32_t g_tactical_text_caret; /* 0x00127b20 */
+extern uint32_t g_tactical_text_insert_mode; /* 0x00127b24 */
+extern int16_t g_tactical_text_caret_ticks; /* 0x00127b28 */
+extern uint8_t g_tactical_text_shadow; /* 0x00127b1a */
 extern uint8_t g_tactical_slots[16]; /* 0x001a5544 */
 extern uint8_t g_tactical_reset_mode; /* 0x001a5532 */
 extern uint8_t g_tactical_low_flag; /* 0x001a5598 */

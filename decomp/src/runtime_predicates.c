@@ -32,13 +32,13 @@ uint32_t command_code_is_group_1b(uint8_t code)
 /* 0x49054, 0x3d bytes. Zero only these known fields, not surrounding bytes. */
 void clear_tactical_accumulators(void)
 {
-    g_tactical_accumulators[0] = 0;
-    g_tactical_accumulators[1] = 0;
-    g_tactical_accumulators[2] = 0;
-    g_tactical_status_words[0] = 0;
-    g_tactical_status_words[1] = 0;
-    g_tactical_status_byte = 0;
-    g_tactical_runtime_count = 0;
+    g_tactical_text_entry.destination = 0;
+    g_tactical_text_entry.prompt_pointer = 0;
+    g_tactical_text_entry.active = 0;
+    g_tactical_text_entry.submit_callback = 0;
+    g_tactical_text_entry.y = 0;
+    g_tactical_text_caret = 0;
+    g_tactical_text_entry.x = 0;
 }
 
 /* 0x4d8f4, 0x2a bytes. The original stores indices 0..15 (not 1..16). */

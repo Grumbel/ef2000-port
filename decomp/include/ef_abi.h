@@ -525,6 +525,8 @@ void guest_report_parser_enum_error(ef_addr32 format, ef_addr32 token,
 /* Short clock, tactical state and coordinate helpers (host drafts). */
 uint8_t reference_clock_reaches(ef_addr32 guest_clock); /* 0x40820 EAX -> AL */
 uint32_t command_code_is_group_1b(uint8_t code); /* 0x41da4 AL -> EAX */
+uint8_t update_tactical_text_entry_48e7c(void); /* 0x48e7c */
+#pragma aux update_tactical_text_entry_48e7c value [al] modify exact [eax]
 void clear_tactical_accumulators(void); /* 0x49054 */
 void reset_tactical_slots(void); /* 0x4d8f4 */
 void advance_first_tactical_status(void); /* 0x4dc98 */

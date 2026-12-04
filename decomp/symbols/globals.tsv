@@ -96,10 +96,11 @@ addr	size	type	name	evidence	notes
 0x0012b070	1	uint8_t	g_mode_output_a	0x7eeb1 writes	Mode A latch
 0x0012b104	1	uint8_t	g_mode_output_b	0x810e1 writes	Mode B latch
 0x0012b105	1	uint8_t	g_mode_output_c	0x81105 writes	Mode C latch
-0x001a5240	12	uint32_t[3]	g_tactical_accumulators	0x4905f/0x49065/0x49071 writes	Reset only three consecutive words
-0x001a527a	4	uint16_t[2]	g_tactical_status_words	0x49077/0x49086 writes	Zero status pair
-0x001a527e	1	uint8_t	g_tactical_status_byte	0x4906b writes	Separate byte latch
-0x00127b20	4	uint32_t	g_tactical_runtime_count	0x49080 writes	Reset count
+0x001a5240	63	ef_tactical_text_entry	g_tactical_text_entry	49094 sets up the text prompt; 48e7c processes a frame	destination, prompt, completion callback and current text
+0x00127b20	4	uint32_t	g_tactical_text_caret	490ee clears; e6144 updates through a pointer	caret offset in the tactical text buffer
+0x00127b24	4	uint32_t	g_tactical_text_insert_mode	490e8 initializes; e6144 toggles through a pointer	insert mode and caret height toggle
+0x00127b28	2	int16_t	g_tactical_text_caret_ticks	48fa2 advances by the simulation tick	signed caret blink phase
+0x00127b1a	1	uint8_t	g_tactical_text_shadow	48eda sets; 48c90 consumes	one-shot text drawing shadow
 0x001a5544	16	uint8_t[16]	g_tactical_slots	0x4d8fd writes	Indexes zero through fifteen
 0x001a5532	1	uint8_t	g_tactical_reset_mode	0x4d90b reads	Low-flag reset gate
 0x001a5598	1	uint8_t	g_tactical_low_flag	0x4d915 writes	Conditional clear

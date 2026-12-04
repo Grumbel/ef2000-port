@@ -54,7 +54,6 @@ void guest_fn_3d4b0_x(void);
 void guest_fn_3f7fc_x(void);
 void guest_fn_3f370_x(void);
 void guest_fn_3efa8_x(void);
-void guest_fn_48e7c_x(void);
 void guest_fn_5795c_x(uint8_t paused);
 void guest_fn_11820_x(void);
 
@@ -261,7 +260,7 @@ static void run_frame(uint8_t *last_sent)
 	if (NETWORK_GAME)
 		tick_broadcast_ring_56318();
 	update_timers_48064();
-	guest_fn_48e7c_x();
+	update_tactical_text_entry_48e7c();
 	update_hud_79128();
 	if (EF_U16(0x001a35f2u) != 0) {
 		draw_text_e30e0(0, 0x137, 1, EF_U32(0x00126544u));
