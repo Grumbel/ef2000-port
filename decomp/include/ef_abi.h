@@ -3096,6 +3096,8 @@ void alloc_work_block_c32dc(int32_t size);
 uint32_t start_driver_c34cc(uint32_t request);
 ef_addr32 guest_fn_a788c(ef_addr32 root, ef_addr32 name); /* 0xa788c EAX/EDX */
 void guest_fn_bc421(uint32_t a, uint32_t b, uint32_t c); /* 0xbc421 EAX/EDX/EBX */
+uint32_t read_stream_elements_f1d90(ef_addr32 destination, uint32_t element_size,
+                                  uint32_t count, ef_addr32 stream);
 uint32_t guest_fn_f1d90(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xf1d90 EAX/EDX/EBX/ECX */
 uint32_t guest_fn_f1f5a(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xf1f5a EAX/EDX/EBX/ECX */
 void guest_fn_f2183(uint32_t a, uint32_t b, uint32_t c); /* 0xf2183 EAX/EDX/EBX */
@@ -8382,6 +8384,7 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
 #pragma aux load_scenery_stream_7ab00 parm [eax] value [eax] modify exact [eax]
 #pragma aux layout_window_scrollbars_a5764 parm [eax] modify exact [eax]
 #pragma aux draw_flight_diagnostics_401ac parm [eax] [edx] [ebx] modify exact [eax ebx edx]
+#pragma aux read_stream_elements_f1d90 parm [eax] [edx] [ebx] [ecx] value [eax] modify [eax ebx ecx edx]
 #pragma aux draw_ewr_coverage_4c120 parm [eax] [edx] modify exact [eax edx]
 #pragma aux draw_map_cursor_4161c parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux draw_map_marker_outline_4110c parm routine [eax] [edx] [ebx] [ecx] [edi] [] modify exact [eax ebx ecx edx]
