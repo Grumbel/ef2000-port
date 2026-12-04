@@ -559,6 +559,12 @@ extern int32_t g_key_view_eye[3]; /* 0x19e5b5 */
 extern uint8_t g_key_view_from_preset; /* 0x19e5e4, cleared before 0x2fbc4 in 0x31514 */
 extern uint32_t g_key_view_stepped_in_scene_8; /* 0x198408, set when a step ends in scene code 8 */
 extern int16_t g_key_view_track_cursor; /* 0x19e549 */
+extern uint16_t g_key_view_elapsed;
+extern uint8_t g_key_view_position_mode;
+extern uint8_t g_key_view_orbit_mode;
+extern uint8_t g_key_view_save_requested;
+extern int16_t g_key_view_focus_angles[3];
+extern int16_t g_key_view_coverage_offset;
 extern uint8_t g_key_view_track_selected[2]; /* 0x19e5e1 */
 
 /* Camera chain, 0x97b18. */
