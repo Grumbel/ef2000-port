@@ -21,6 +21,13 @@ extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
 /* These describe guest addresses, not linked host storage. The patch linker
  * must resolve each symbol to its original address (symbols/globals.tsv).
  * An unresolved struct layout is deliberately represented as raw bytes. */
+#include "ef_structs/preview_record.h"
+
+extern ef_preview_record g_preview_record;      /* 0x20f1a0 */
+extern uint16_t g_preview_initializing;         /* 0x20f194 */
+extern uint8_t g_preview_approach_phase;        /* 0x20f22f */
+extern ef_addr32 g_preview_fallback_owner;      /* 0x1f71c4 */
+
 extern uint8_t g_difficulty;          /* 0x00121e44 */
 extern ef_addr32 g_tactcom_error_path; /* 0x00132a78 */
 extern uint16_t g_tactcom_hardware_mode; /* 0x00464472 */

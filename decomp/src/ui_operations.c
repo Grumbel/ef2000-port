@@ -140,3 +140,56 @@ ef_addr32 find_matching_ui_fragment(ef_addr32 list, ef_addr32 needle)
         if (*(uint8_t *)ef_guest_memory_ptr(current) == 0) { return 0; }
     }
 }
+
+static uint8_t step_preview_record(ef_addr32 address)
+{
+    uint8_t finished = 0;
+    int32_t altitude;
+    uint32_t ground;
+
+    do {
+        g_preview_approach_phase = 0;
+        if (ui_record_current_is_active(address) == 1)
+            finished = EF_PREVIEW_CALLBACK(g_preview_record.step)(address, finished);
+
+        altitude = g_preview_record.altitude;
+        if (altitude > 0) {
+            finished = 1;
+        } else {
+            ground = cell_distance_at_7b16c(0, g_preview_record.x >> 8, g_preview_record.y >> 8);
+            if ((int32_t)(ground + (uint32_t)(altitude >> 8)) >= 0)
+                finished = 1;
+        }
+    } while (g_preview_record.step != 0 && finished == 0);
+    return finished;
+}
+
+/* 0x873a4, 432 bytes. Step and project a scratch record for the target box. */
+void project_preview_record_873a4(int16_t kind, ef_addr32 out)
+{
+    ef_addr32 address = (ef_addr32)(uintptr_t)&g_preview_record;
+    uint16_t tick_step;
+
+    if (kind == 15)
+        kind = 45;
+    if (kind == 27)
+        kind = 46;
+    spawn_at_selected_872c8(kind, 0);
+    tick_step = g_simulation_tick_step;
+    g_simulation_tick_step = 10;
+
+    if (step_preview_record(address) == 0 && (kind == 45 || kind == 46)) {
+        g_preview_initializing = 1;
+        guest_fn_87a20_x(address, g_preview_record.x, g_preview_record.altitude, g_preview_record.y,
+                         g_preview_record.orientation[0], g_preview_record.orientation[1],
+                         g_preview_record.orientation[2], g_preview_record.step_parameter,
+                         16, 0, g_preview_fallback_owner);
+        g_preview_initializing = 0;
+        step_preview_record(address);
+    }
+
+    g_simulation_tick_step = tick_step;
+    project_fixedpoint_pair_from_stack((int16_t)(g_preview_record.y >> 8),
+                                       (int16_t)(g_preview_record.altitude >> 8),
+                                       (int16_t)(g_preview_record.x >> 8), out);
+}

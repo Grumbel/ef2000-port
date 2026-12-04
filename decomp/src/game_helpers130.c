@@ -6635,7 +6635,7 @@ void draw_target_box_5a468(void)
 			 (uint32_t)EF_U8(g_world_grid_base + eax + 0x8eu));
 	eax = (uint32_t)((int32_t)EF_U32(obj + 0x1d4u) >> 24);
 	if ((int32_t)eax != 0x14)
-		guest_fn_873a4((uint32_t)((int32_t)EF_U32(obj + 0x198u + eax * 3u) >> 24), (uint32_t)(uintptr_t)(L + 0x24));
+		project_preview_record_873a4((int16_t)((int32_t)EF_U32(obj + 0x198u + eax * 3u) >> 24), (uint32_t)(uintptr_t)(L + 0x24));
 	load_sincos_dc7bc((uint32_t)EF_U16(obj + 0x10u));
 	guest_fn_dc7e4((uint32_t)(uintptr_t)(L + 0x10), 0u,
 		       (uint32_t)(int32_t)(int16_t)(uint16_t)(g_tactical_min_y - (uint16_t)LW(0x26)));

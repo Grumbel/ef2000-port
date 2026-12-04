@@ -1289,3 +1289,7 @@ addr	size	type	name	evidence	notes
 0x00128637	variable	ef_unit_link_range[]	g_unit_link_ranges	73210 and 73500 use range parameters by aircraft class	0xe5-byte aircraft profile stride
 0x001f71d4	1	uint8_t	g_unit_link_notice_enabled	73646 gates event 0x80	contact link notification flag
 0x00186b1c	8	double	g_unit_link_axis_tolerance	734b1 compares the source axis offset difference	near-axis tolerance for mode 1 contact checks
+0x0020f1a0	64	ef_preview_record	g_preview_record	873a4 updates and projects the preview	scratch scene record with per-frame callback
+0x0020f194	2	uint16_t	g_preview_initializing	873a4 and 872c8 set around 87a20	scratch record initialization flag
+0x0020f22f	1	uint8_t	g_preview_approach_phase	873a4 clears and 897c4 tests	approach controller phase
+0x001f71c4	4	ef_addr32	g_preview_fallback_owner	87461 forwards to record initialization	owner used by preview fallback
