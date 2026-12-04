@@ -1194,3 +1194,8 @@ addr	size	type	name	evidence	notes
 0x001014a4	1	const uint8_t[]	g_flat_depth_edge_setup	101765 installs its guest address	flat-depth setup routine
 0x001010f4	1	const uint8_t[]	g_flat_depth_edge_advance	101760 installs its guest address	flat-depth advance routine
 0x00195bf4	8	const double	g_decimal_overflow_value	9d6c2 and 9d6cf load it	binary64 positive infinity for decimal range overflow
+0x0018e8f8	8	const double	g_route_seconds_per_minute	b53b5 loads the 60.0 factor	route leg and whole-minute conversion to seconds
+0x0018e900	8	const double	g_route_minutes_to_hours	b538f and b53c8 scale by 1/60	conversion used in arrival hours and action 8 delay
+0x0018e908	8	const double	g_route_seconds_per_hour	b544c multiplies by 3600.0	whole-hour conversion to seconds
+0x0018e910	8	const double	g_route_action8_delay_numerator	b5395 divides 30.0 by scaled speed	action 8 delay numerator
+0x0018e918	8	const double	g_route_action5_delay_minutes	b5367 adds 3.0 minutes	action 5 delay in minutes

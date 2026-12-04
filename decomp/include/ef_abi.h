@@ -4066,6 +4066,7 @@ void reset_table_record_112b1c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u
 
 /* float_helpers7.c */
 double divide_by_scaled_word_f8314(int16_t n, uint32_t u1, uint32_t u2, uint32_t u3, double value);
+void update_route_point_times_b52bc(ef_addr32 route, int16_t speed);
 double int_distance_2d_f83d0(int32_t x1, int32_t x2, int32_t y1, int32_t y2);
 
 /* float_helpers8.c */
@@ -8175,6 +8176,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux cos_scaled_f8298 modify exact []
 #pragma aux degrees_to_radians_f8250 parm routine [] value [8087] modify exact []
 #pragma aux test_indexed_spatial_overlap parm routine [eax] [edx] modify [eax edx]
+#pragma aux update_route_point_times_b52bc parm [eax] [edx] modify exact [eax ebx edx]
 #pragma aux divide_by_scaled_word_f8314 modify exact []
 #pragma aux fill_record_f8da8 modify exact []
 #pragma aux build_row_table_fc39c parm routine [] modify exact [eax ecx]
