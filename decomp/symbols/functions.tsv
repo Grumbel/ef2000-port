@@ -1684,7 +1684,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00084ff0	180	fill_unit_entry_84ff0	game_helpers47	compiles	game	confirmed	decomp/tests/0x00084ff0.json	docs/compiler-abi.md; Fill one 25-byte entry of a unit's table (stack arguments).; callers 4a210@4a93f; guest pending
 0x000850a4	157	alloc_unit_entries_850a4	game_helpers47	compiles	game	confirmed	decomp/tests/0x000850a4.json	docs/compiler-abi.md; Allocate a unit's table of 25-byte entries.; callers 2ab54@2abd2; guest pending
 0x00085144	37	clock_triplet_is_present	ui_grid_helpers	compiles	game	confirmed	decomp/tests/0x00085144.json	docs/compiler-abi.md; host model pass; Watcom, splice and guest differential pending
-0x0008516c	489			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
+0x0008516c	489	advance_grid_clock_point_8516c	grid_clock_advance	spliced	game	confirmed	decomp/tests/0x0008516c.json	Advance a row clock point, refresh the active slot height and update the clock gate.
 0x00085358	38	decrement_grid_activity	ui_grid_helpers	compiles	game	confirmed	decomp/tests/0x00085358.json	docs/compiler-abi.md; host model pass; Watcom, splice and guest differential pending
 0x00085380	104	drain_kind_two_chain_85380	search_helpers1	compiles	game	confirmed	decomp/tests/0x00085380.json	docs/compiler-abi.md; While the owner record has an active chain (byte +0x8e) whose last 0x19-byte entry has kind 2, run 0x85358.; callers 857bc@85883; guest pending
 0x00085400	31	decrement_grid_row_link	misc_state	compiles	game	confirmed	decomp/tests/0x00085400.json	docs/compiler-abi.md; row[0x8e]=row[0x8f]-1 for grid row AX; callers 857bc@85954,857bc@8599a; guest pending

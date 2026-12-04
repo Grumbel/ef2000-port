@@ -68,16 +68,16 @@ void refresh_row_target_857bc(int16_t row)
     switch (EF_U8(entry + ENTRY_KIND)) {
     case KIND_LAND:
         set_grid_link_state((int16_t)row, 5);
-        guest_fn_8516c_x(row);
+        advance_grid_clock_point_8516c(row);
         return;
     case KIND_LAUNCH:
         set_record_state_2b0b4((uint32_t)(int32_t)row, 1);
-        guest_fn_8516c_x(row);
+        advance_grid_clock_point_8516c(row);
         return;
     case KIND_WAIT:
         if (clock_triplet_is_present(entry + ENTRY_CLOCK) && grid_clock_reaches_reference(row)) {
             EF_U8(row_record(row) + ROW_TARGET_DONE) = 0;
-            guest_fn_8516c_x(row);
+            advance_grid_clock_point_8516c(row);
         } else {
             drain_kind_two_chain_85380((uint32_t)(int32_t)row);
         }
@@ -88,7 +88,7 @@ void refresh_row_target_857bc(int16_t row)
         ef_addr32 own = row_record(g_active_grid_index);
 
         if ((int32_t)EF_U16(own + ROW_WATCHED_UNIT) == (int32_t)g_watched_unit && EF_U8(own + ROW_PLAYER_FLAG) == 1) {
-            guest_fn_8516c_x(g_active_grid_index);
+            advance_grid_clock_point_8516c(g_active_grid_index);
             return;
         }
     }
@@ -104,7 +104,7 @@ void refresh_row_target_857bc(int16_t row)
             decrement_grid_row_link(row);
         } else if (row_within_reach_85420(row)) {
             EF_U8(row_record(row) + ROW_TARGET_DONE) = 0;
-            guest_fn_8516c_x(row);
+            advance_grid_clock_point_8516c(row);
             guest_fn_2b95c_x(row);
         } else if (!try_assign_2b508(row)) {
             decrement_grid_row_link(row);
@@ -118,5 +118,5 @@ void refresh_row_target_857bc(int16_t row)
         try_assign_2b508(row);
         break;
     }
-    guest_fn_8516c_x(row);
+    advance_grid_clock_point_8516c(row);
 }

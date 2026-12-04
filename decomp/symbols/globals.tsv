@@ -1316,3 +1316,5 @@ addr	size	type	name	evidence	notes
 0x001284cc	8	double	g_chase_attitude_bias	6ea64 reads the source of the bank offset	chase bank bias source
 0x001f7100	8	double	g_chase_distance	6e9b6 subtracts it from forward speed	chase distance
 0x001f70d0	8	double	g_chase_grid_distance	6e59c uses it as the base chase distance	default distance for the grid chase view
+0x0012379c	8	double	g_grid_remembered_slot_height	8516c compares the previous slot value and records the next	remembered height of the active grid slot
+0x001a3108	8	double	g_grid_displayed_slot_height	8516c updates when the target mode permits it	displayed height of the active grid slot

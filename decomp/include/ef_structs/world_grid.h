@@ -42,7 +42,7 @@ typedef struct EF_PACKED ef_world_grid_cell {
     uint8_t use_activity_clock;       /* +0x89 */
     ef_addr32 clock_base;              /* +0x8a, 25-byte clock records */
     uint8_t activity_countdown;       /* +0x8e: decremented only if positive */
-    uint8_t unknown_8f;
+    uint8_t activity_count;           /* +0x8f */
     uint8_t event_value;              /* +0x90 */
     uint32_t retained_a;              /* +0x91 */
     uint32_t retained_b;              /* +0x95 */
@@ -79,6 +79,7 @@ EF_STATIC_ASSERT(ef_grid_position_b_off, offsetof(ef_world_grid_cell, position_b
 EF_STATIC_ASSERT(ef_grid_position_c_off, offsetof(ef_world_grid_cell, position_c) == 0x71);
 EF_STATIC_ASSERT(ef_grid_event_off, offsetof(ef_world_grid_cell, event_value) == 0x90);
 EF_STATIC_ASSERT(ef_grid_countdown_off, offsetof(ef_world_grid_cell, activity_countdown) == 0x8e);
+EF_STATIC_ASSERT(ef_grid_activity_count_off, offsetof(ef_world_grid_cell, activity_count) == 0x8f);
 EF_STATIC_ASSERT(ef_grid_clock_base_off, offsetof(ef_world_grid_cell, clock_base) == 0x8a);
 EF_STATIC_ASSERT(ef_grid_retained_a_off, offsetof(ef_world_grid_cell, retained_a) == 0x91);
 EF_STATIC_ASSERT(ef_grid_retained_b_off, offsetof(ef_world_grid_cell, retained_b) == 0x95);
@@ -87,6 +88,21 @@ EF_STATIC_ASSERT(ef_grid_pending_b_off, offsetof(ef_world_grid_cell, pending_b) 
 EF_STATIC_ASSERT(ef_grid_row_link_off, offsetof(ef_world_grid_cell, row_link_packed) == 0xb7);
 EF_STATIC_ASSERT(ef_grid_link_pending_off, offsetof(ef_world_grid_cell, link_pending_marker) == 0xbb);
 EF_STATIC_ASSERT(ef_grid_category_off, offsetof(ef_world_grid_cell, category_code) == 0xbc);
+
+/* The row clock table stores planar coordinates, height and event kind. */
+typedef struct EF_PACKED ef_grid_clock_point {
+    int32_t x;
+    int32_t y;
+    double height;
+    int16_t clock[3];
+    uint8_t reserved[2];
+    uint8_t kind;
+} ef_grid_clock_point;
+
+EF_STATIC_ASSERT(grid_clock_point_height_off, offsetof(ef_grid_clock_point, height) == 8);
+EF_STATIC_ASSERT(grid_clock_point_clock_off, offsetof(ef_grid_clock_point, clock) == 0x10);
+EF_STATIC_ASSERT(grid_clock_point_kind_off, offsetof(ef_grid_clock_point, kind) == 0x18);
+EF_STATIC_ASSERT(grid_clock_point_size, sizeof(ef_grid_clock_point) == 25);
 
 /* 0x1fcb40 points at 17-byte neighbor lists. The zeroth byte is not
  * consulted by the 0x2bbd0 query. Each index is a signed word. */

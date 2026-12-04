@@ -286,27 +286,15 @@ void damp_chase_bank_6e8d8(double damp_rate)
 		g_chase_bank_angle = lower_limit;
 }
 
-typedef struct EF_PACKED chase_grid_point {
-	int32_t x;
-	int32_t y;
-	double height;
-	int16_t clock[3];
-	uint8_t reserved[3];
-} chase_grid_point;
-
-EF_STATIC_ASSERT(chase_grid_point_height_off, offsetof(chase_grid_point, height) == 8);
-EF_STATIC_ASSERT(chase_grid_point_clock_off, offsetof(chase_grid_point, clock) == 0x10);
-EF_STATIC_ASSERT(chase_grid_point_size, sizeof(chase_grid_point) == 25);
-
 static const ef_world_grid_cell *chase_grid_cell(const ef_motion_object *object)
 {
 	return ef_guest_memory_ptr(g_world_grid_base + (int32_t)object->world_grid_row *
 	                           (int32_t)sizeof(ef_world_grid_cell));
 }
 
-static const chase_grid_point *chase_grid_position(const ef_world_grid_cell *cell)
+static const ef_grid_clock_point *chase_grid_position(const ef_world_grid_cell *cell)
 {
-	const chase_grid_point *points = ef_guest_memory_ptr(cell->clock_base);
+	const ef_grid_clock_point *points = ef_guest_memory_ptr(cell->clock_base);
 	return &points[cell->activity_countdown];
 }
 
@@ -315,7 +303,7 @@ void update_chase_grid_view_6e59c(void)
 {
 	const ef_motion_object *object;
 	const ef_world_grid_cell *cell;
-	const chase_grid_point *point;
+	const ef_grid_clock_point *point;
 	const ef_chase_pitch_profile *profile;
 	double target[3];
 	double threshold;
