@@ -1498,3 +1498,6 @@ addr	size	type	name	evidence	notes
 0x00197264	2	int16_t	g_contact_player_cell	0x7030 reads	Player grid index used for contact reports
 0x00197269	1	uint8_t	g_contact_reply_odds	0x7030 reads	Divisor for probabilistic contact reports
 0x001803a4	8	double	g_escort_report_distance_scale	0x7030 reads	Scale for the reported escort distance
+0x0018a4e8	8	double	g_scene_scatter_pi	0x89164 reads	Pi for scene heading conversion
+0x0018a4f0	8	double	g_scene_scatter_heading_scale	0x89164 reads	Heading word scale in half turns
+0x0018a4f8	8	double	g_scene_scatter_horizontal_bias	0x89164 reads	Recenters horizontal jitter

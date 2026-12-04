@@ -397,6 +397,7 @@ void notify_tactical_action(int32_t index, uint32_t action); /* 0x9e508 EAX/EDX 
 ef_addr32 build_status_description(ef_addr32 suffix); /* 0x7a3b0 EAX */
 void guest_string_copy(ef_addr32 dest, ef_addr32 src); /* 0x9d749 EAX/EDX */
 void guest_string_append(ef_addr32 dest, ef_addr32 src); /* 0x9ca57 EAX/EDX */
+void scatter_scene_records_89164(ef_addr32 source);
 void refresh_record_selection(ef_addr32 record); /* 0x87970 EAX */
 uint32_t original_record_selection_check(ef_addr32 record); /* 0x866e0 EAX */
 void rotate_ui_record_ring(void); /* 0x879c4 */

@@ -46,6 +46,10 @@ extern double g_player_departure_initial_demand_scale; /* 0x00186919 */
 extern double g_player_departure_accelerated_demand_scale; /* 0x00186921 */
 extern double g_player_departure_release_height_scale; /* 0x00186929 */
 
+extern double g_scene_scatter_pi; /* 0x0018a4e8 */
+extern double g_scene_scatter_heading_scale; /* 0x0018a4f0 */
+extern double g_scene_scatter_horizontal_bias; /* 0x0018a4f8 */
+
 extern double g_chase_pitch; /* 0x001f70b0 */
 extern double g_chase_bank_limit; /* 0x001f7098 */
 extern double g_chase_bank_target; /* 0x001f7110 */

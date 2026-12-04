@@ -153,3 +153,74 @@ void install_allocator_hooks(void)
     EF_U32(0x0012dd9cu) = 0x0009850cu;
     EF_U32(0x00408580u) = 0x001f4000u;
 }
+
+typedef struct EF_PACKED ef_scene_scatter_source {
+    ef_scene_subject pose;
+    uint8_t reserved_12[6];
+    uint8_t kind;
+    uint8_t reserved_19[0x0d];
+    uint32_t scalar;
+    uint8_t reserved_2a[0x21];
+    ef_addr32 owner;
+} ef_scene_scatter_source;
+
+EF_STATIC_ASSERT(scene_scatter_kind_off, offsetof(ef_scene_scatter_source, kind) == 0x18);
+EF_STATIC_ASSERT(scene_scatter_scalar_off, offsetof(ef_scene_scatter_source, scalar) == 0x26);
+EF_STATIC_ASSERT(scene_scatter_owner_off, offsetof(ef_scene_scatter_source, owner) == 0x4b);
+
+#ifdef __WATCOMC__
+static int32_t truncate_scene_coordinate(double value);
+#pragma aux truncate_scene_coordinate = \
+    "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
+    parm [8087] value [eax] modify exact [eax]
+#else
+static int32_t truncate_scene_coordinate(double value)
+{
+    if (!(value >= -2147483648.0 && value < 2147483648.0))
+        return INT32_MIN;
+    return (int32_t)value;
+}
+#endif
+
+/* 0x89164, 473 bytes. Scatter type-16 scene records around the source. */
+void scatter_scene_records_89164(ef_addr32 source)
+{
+    const ef_scene_scatter_source *record;
+    volatile double heading;
+    uint32_t ground;
+    int32_t spread;
+    unsigned count;
+    unsigned index;
+
+    if (source == 0)
+        return;
+
+    refresh_record_selection(source);
+    record = ef_guest_memory_ptr(source);
+    count = record->kind == 0x0fu ? 70u : 14u;
+    heading = (int16_t)record->pose.yaw * g_scene_scatter_pi * g_scene_scatter_heading_scale;
+    ground = cell_distance_at_7b16c(0u, record->pose.position[0] >> 8,
+                                   record->pose.position[2] >> 8);
+    spread = ((int32_t)(0u - ground) / 150 + 2000) * 9;
+
+    for (index = 0; index < count; ++index) {
+        ef_addr32 owner = record->owner;
+        uint32_t scalar = record->scalar;
+        int32_t roll = (int16_t)record->pose.roll;
+        int32_t yaw = (int16_t)record->pose.yaw;
+        int32_t pitch = (int16_t)record->pose.pitch;
+        int32_t radial_y = (int32_t)(uint16_t)guest_random_word() % (spread * 2) - spread;
+        volatile double base_y = radial_y * cos_b45a2(heading) + record->pose.position[2];
+        volatile double sine = sin_b45ac(heading);
+        int32_t jitter_y = (uint16_t)guest_random_word() % 8000;
+        int32_t y = truncate_scene_coordinate(jitter_y + base_y + g_scene_scatter_horizontal_bias);
+        uint32_t z = (uint32_t)record->pose.position[1] + (uint16_t)guest_random_word() % 5000 - 2500u;
+        int32_t radial_x = (int32_t)(uint16_t)guest_random_word() % (spread * 2) - spread;
+        volatile double base_x = radial_x * sine + record->pose.position[0];
+        int32_t jitter_x = (uint16_t)guest_random_word() % 8000;
+        int32_t x = truncate_scene_coordinate(jitter_x + base_x + g_scene_scatter_horizontal_bias);
+
+        create_unit_87db8((uint32_t)x, z, (uint32_t)y, (uint32_t)pitch,
+                          (uint32_t)yaw, (uint32_t)roll, scalar, 0x10u, 0u, owner);
+    }
+}
