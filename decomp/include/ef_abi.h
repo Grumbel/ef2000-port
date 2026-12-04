@@ -4394,6 +4394,7 @@ ef_addr32 rebuild_child_dialog_34a98(ef_addr32 text);
 int32_t list_directory_names_32de8(ef_addr32 path, ef_addr32 mask);
 uint8_t formation_offset_6e1c4(ef_addr32 station); /* 0x6e1c4 EAX -> AL */
 void check_link_contact_772d0(int16_t object, int16_t unit); /* 0x772d0 AX/DX */
+void calculate_route_point_706dc(ef_addr32 out, uint8_t roster, uint8_t point); /* 0x706dc EAX/DL/BL */
 void place_link_point_70438(void); /* 0x70438 */
 void update_g_vision_75ca0(void); /* 0x75ca0 */
 void update_target_info_6924(void); /* 0x6924, clobbers EAX */

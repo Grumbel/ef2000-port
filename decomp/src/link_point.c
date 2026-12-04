@@ -59,3 +59,88 @@ void place_link_point_70438(void)
         update_chase_camera_6e3e0(0.2, 0.05);
     check_link_contact_772d0((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), (int16_t)g_grid_secondary_selector);
 }
+
+#define CURRENT_ROUTE_PATH_INDEX 0x209u
+
+static const ef_route_roster_entry *route_roster_entry(uint8_t roster)
+{
+    return ef_guest_memory_ptr(g_route_roster + (uint32_t)roster * sizeof(ef_route_roster_entry));
+}
+
+static const ef_route_path *current_route_path(const ef_route_roster_entry *roster)
+{
+    uint8_t index = EF_U8(g_current_object + CURRENT_ROUTE_PATH_INDEX);
+    return ef_guest_memory_ptr(roster->paths + index * sizeof(ef_route_path));
+}
+
+static const ef_tactical_feature_source *route_feature(const ef_route_roster_entry *roster,
+                                                        uint8_t feature)
+{
+    return ef_guest_memory_ptr(roster->features + feature * sizeof(ef_tactical_feature_source));
+}
+
+static uint8_t current_route_step_level(ef_addr32 object)
+{
+    const ef_motion_object *motion = ef_guest_memory_ptr(object);
+    return motion->step_level;
+}
+
+static int32_t route_endpoint_distance(int32_t length)
+{
+    int32_t negative_length = (int32_t)(0u - (uint32_t)length);
+    return (int32_t)((uint32_t)(negative_length / 2) * 3u) / 4;
+}
+
+/* 0x706dc, 568 bytes. Resolve the current path point or feature endpoint. */
+void calculate_route_point_706dc(ef_addr32 out, uint8_t roster, uint8_t point)
+{
+    double *coordinates = ef_guest_memory_ptr(out);
+    const ef_route_roster_entry *entry = route_roster_entry(roster);
+    const ef_route_path *path = current_route_path(entry);
+    volatile double scaled_offset;
+    volatile double feature_offset;
+    const ef_tactical_feature_source *feature;
+    uint8_t feature_index;
+    ef_addr32 object;
+
+    if (point != 10) {
+        const ef_route_point *offset = ef_guest_memory_ptr(
+            (ef_addr32)(uintptr_t)path + offsetof(ef_route_path, points) +
+            (uint32_t)point * sizeof(*offset));
+
+        scaled_offset = offset->x * g_route_coordinate_scale;
+        coordinates[0] = guest_fn_b4230(entry->origin_x) + scaled_offset;
+        entry = route_roster_entry(roster);
+        path = current_route_path(entry);
+        offset = ef_guest_memory_ptr(
+            (ef_addr32)(uintptr_t)path + offsetof(ef_route_path, points) +
+            (uint32_t)point * sizeof(*offset));
+        scaled_offset = offset->y * g_route_coordinate_scale;
+        coordinates[1] = guest_fn_b4230(entry->origin_y) + scaled_offset;
+        return;
+    }
+
+    feature_index = path->feature_index;
+    feature = route_feature(entry, feature_index);
+    feature_offset = (route_endpoint_distance(feature->length) +
+                     g_route_feature_offsets[current_route_step_level(g_current_object)][0]) *
+                     guest_fn_b45a2(feature->heading);
+    scaled_offset = feature->offset_y * g_route_coordinate_scale;
+    entry = route_roster_entry(roster);
+    feature = route_feature(entry, feature_index);
+    object = g_current_object;
+    coordinates[0] = (guest_fn_b4230(entry->origin_x) + scaled_offset + feature_offset) -
+                     guest_fn_b45ac(feature->heading) *
+                     g_route_feature_offsets[current_route_step_level(object)][1];
+
+    feature = route_feature(entry, feature_index);
+    feature_offset = (route_endpoint_distance(feature->length) +
+                     g_route_feature_offsets[current_route_step_level(object)][0]) *
+                     guest_fn_b45ac(feature->heading);
+    scaled_offset = feature->offset_x * g_route_coordinate_scale;
+    entry = route_roster_entry(roster);
+    feature = route_feature(entry, feature_index);
+    coordinates[1] = (guest_fn_b4230(entry->origin_y) + scaled_offset + feature_offset) +
+                     guest_fn_b45a2(feature->heading) *
+                     g_route_feature_offsets[current_route_step_level(g_current_object)][1];
+}

@@ -503,6 +503,9 @@ extern double g_tactical_target_angle; /* 0x001f7018 */
 extern double g_tactical_target_angle_limit; /* 0x00185fc2 */
 extern double g_tactical_target_alt_angle_limit; /* 0x00185fca */
 extern int16_t g_tactical_cosine_table[0x2000]; /* 0x00142e08 */
+extern ef_addr32 g_route_roster; /* 0x001972e0 */
+extern double g_route_coordinate_scale; /* 0x0018682a */
+extern double g_route_feature_offsets[][2]; /* 0x00197270 */
 extern uint16_t g_tactical_cross_radius; /* 0x001a6ce2 */
 extern uint32_t g_cursor_ray_to_x; /* 0x001fcc2c */
 extern uint32_t g_cursor_ray_to_y; /* 0x001fcc30 */

@@ -1378,3 +1378,6 @@ addr	size	type	name	evidence	notes
 0x00185fc2	8	double	g_tactical_target_angle_limit	0x5cbc8	Default target angle limit
 0x00185fca	8	double	g_tactical_target_alt_angle_limit	0x5cbc8	Target angle limit for station code 2
 0x00142e08	16384	int16_t[0x2000]	g_tactical_cosine_table	0x5cbc8	Q15 cosine samples indexed by unsigned heading
+0x001972e0	4	ef_addr32	g_route_roster	0x706dc	Pointer to 34-byte roster entries
+0x0018682a	8	double	g_route_coordinate_scale	0x706dc	Fixed route-point coordinate scale
+0x00197270	16	double[][2]	g_route_feature_offsets	0x706dc	Longitudinal and lateral offsets by step level

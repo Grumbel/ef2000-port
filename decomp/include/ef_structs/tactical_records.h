@@ -128,4 +128,34 @@ EF_STATIC_ASSERT(ef_tactical_feature_half_width_off, offsetof(ef_tactical_featur
 EF_STATIC_ASSERT(ef_tactical_feature_half_length_off, offsetof(ef_tactical_feature_segment, half_length) == 38);
 EF_STATIC_ASSERT(ef_tactical_feature_segment_heading_off, offsetof(ef_tactical_feature_segment, heading) == 40);
 
+typedef struct EF_PACKED ef_route_roster_entry {
+    uint8_t reserved_00[8];
+    int16_t origin_y;
+    uint8_t reserved_0a[2];
+    int16_t origin_x;
+    uint8_t reserved_0e[8];
+    ef_addr32 features;
+    ef_addr32 paths;
+    uint8_t reserved_1e[4];
+} ef_route_roster_entry;
+EF_STATIC_ASSERT(ef_route_roster_size, sizeof(ef_route_roster_entry) == 34);
+EF_STATIC_ASSERT(ef_route_roster_y_off, offsetof(ef_route_roster_entry, origin_y) == 8);
+EF_STATIC_ASSERT(ef_route_roster_x_off, offsetof(ef_route_roster_entry, origin_x) == 12);
+EF_STATIC_ASSERT(ef_route_roster_features_off, offsetof(ef_route_roster_entry, features) == 22);
+EF_STATIC_ASSERT(ef_route_roster_paths_off, offsetof(ef_route_roster_entry, paths) == 26);
+
+typedef struct EF_PACKED ef_route_point {
+    int16_t x;
+    int16_t y;
+} ef_route_point;
+typedef struct EF_PACKED ef_route_path {
+    uint8_t feature_index;
+    uint8_t reserved_01;
+    ef_route_point points[10];
+} ef_route_path;
+EF_STATIC_ASSERT(ef_route_point_size, sizeof(ef_route_point) == 4);
+EF_STATIC_ASSERT(ef_route_point_y_off, offsetof(ef_route_point, y) == 2);
+EF_STATIC_ASSERT(ef_route_path_size, sizeof(ef_route_path) == 42);
+EF_STATIC_ASSERT(ef_route_path_points_off, offsetof(ef_route_path, points) == 2);
+
 #endif
