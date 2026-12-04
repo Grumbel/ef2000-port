@@ -7224,7 +7224,7 @@ void sync_selected_view_state_6b608(void); /* 0x6b608 */
 void update_player_unit_72944(void); /* 0x72944 */
 void guest_fn_74fb4(int32_t slot); /* 0x74fb4 */
 void step_player_unit_6c488(void); /* 0x6c488 */
-void guest_fn_712e8(void); /* 0x712e8 */
+void update_player_departure_712e8(void); /* 0x712e8 */
 void guest_fn_7156c(void); /* 0x7156c */
 void guest_fn_70a58(void); /* 0x70a58 */
 void update_chase_grid_view_6e59c(void); /* 0x6e59c */
@@ -8272,7 +8272,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_b45a2 parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b427c_x modify exact []
 #pragma aux guest_fn_74fb4 modify [eax]
-#pragma aux guest_fn_712e8 modify [eax]
+#pragma aux update_player_departure_712e8 modify exact [eax]
 #pragma aux guest_fn_7156c modify [eax]
 #pragma aux guest_fn_70a58 modify [eax]
 #pragma aux update_chase_grid_view_6e59c modify exact [eax]

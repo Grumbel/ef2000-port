@@ -13,7 +13,9 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_10[4];
     int32_t index_packed;             /* +0x14, signed high word */
     int16_t network_player;           /* +0x18 */
-    uint8_t unknown_1a[0x0a];
+    uint8_t unknown_1a[6];
+    int16_t tactical_text_page;       /* +0x20 */
+    uint8_t unknown_22[2];
     uint8_t flags;                    /* +0x24 */
     uint8_t motion_flags;             /* +0x25 */
     uint8_t unknown_26[2];
@@ -44,6 +46,7 @@ typedef struct EF_PACKED ef_motion_object {
 EF_STATIC_ASSERT(ef_motion_object_heading_off, offsetof(ef_motion_object, heading_word) == 0x0e);
 EF_STATIC_ASSERT(ef_motion_object_index_off, offsetof(ef_motion_object, index_packed) == 0x14);
 EF_STATIC_ASSERT(ef_motion_object_network_player_off, offsetof(ef_motion_object, network_player) == 0x18);
+EF_STATIC_ASSERT(ef_motion_object_tactical_text_page_off, offsetof(ef_motion_object, tactical_text_page) == 0x20);
 EF_STATIC_ASSERT(ef_motion_object_tactical_label_off, offsetof(ef_motion_object, tactical_label) == 0x2b);
 EF_STATIC_ASSERT(ef_motion_object_flags_off, offsetof(ef_motion_object, flags) == 0x24);
 EF_STATIC_ASSERT(ef_motion_object_motion_flags_off, offsetof(ef_motion_object, motion_flags) == 0x25);

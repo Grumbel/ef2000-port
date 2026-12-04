@@ -1451,3 +1451,14 @@ addr	size	type	name	evidence	notes
 0x0018657c	8	double	g_player_drag_flag_clear_speed	0x6cf00	Clear the drag flag below this speed
 0x00186584	8	double	g_player_drag_flag_set_speed	0x6cf00	Minimum speed to set the drag flag
 0x0018658c	8	double	g_player_drag_flag_demand_offset	0x6cf00	Speed offset in the drag flag check
+0x0012847c	8	double	g_player_departure_clearance	0x712e8 reads	departure clearance
+0x001284fc	8	double	g_player_departure_reference_height	0x712e8 reads	departure reference height
+0x001868e9	8	double	g_player_departure_pitch_height_factor	0x712e8 reads	departure pitch height factor
+0x001868f1	8	double	g_player_departure_pitch_height_gain	0x712e8 reads	departure pitch height gain
+0x001868f9	8	double	g_player_departure_pitch_bias_degrees	0x712e8 reads	departure pitch bias degrees
+0x00186901	8	double	g_player_departure_pitch_pi	0x712e8 reads	departure pitch pi
+0x00186909	8	double	g_player_departure_pitch_half_turn_scale	0x712e8 reads	departure pitch half turn scale
+0x00186911	8	double	g_player_departure_transition_height	0x712e8 reads	departure transition height
+0x00186919	8	double	g_player_departure_initial_demand_scale	0x712e8 reads	departure initial demand scale
+0x00186921	8	double	g_player_departure_accelerated_demand_scale	0x712e8 reads	departure accelerated demand scale
+0x00186929	8	double	g_player_departure_release_height_scale	0x712e8 reads	departure release height scale

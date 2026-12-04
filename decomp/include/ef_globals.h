@@ -34,6 +34,18 @@ extern uint16_t g_preview_initializing;         /* 0x20f194 */
 extern uint8_t g_preview_approach_phase;        /* 0x20f22f */
 extern ef_addr32 g_preview_fallback_owner;      /* 0x1f71c4 */
 
+extern double g_player_departure_clearance; /* 0x0012847c */
+extern double g_player_departure_reference_height; /* 0x001284fc */
+extern double g_player_departure_pitch_height_factor; /* 0x001868e9 */
+extern double g_player_departure_pitch_height_gain; /* 0x001868f1 */
+extern double g_player_departure_pitch_bias_degrees; /* 0x001868f9 */
+extern double g_player_departure_pitch_pi; /* 0x00186901 */
+extern double g_player_departure_pitch_half_turn_scale; /* 0x00186909 */
+extern double g_player_departure_transition_height; /* 0x00186911 */
+extern double g_player_departure_initial_demand_scale; /* 0x00186919 */
+extern double g_player_departure_accelerated_demand_scale; /* 0x00186921 */
+extern double g_player_departure_release_height_scale; /* 0x00186929 */
+
 extern double g_chase_pitch; /* 0x001f70b0 */
 extern double g_chase_bank_limit; /* 0x001f7098 */
 extern double g_chase_bank_target; /* 0x001f7110 */

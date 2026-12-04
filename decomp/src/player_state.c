@@ -43,7 +43,7 @@ static void run_state_7(ef_addr32 unit)
     if (kind_flag_39_6c488(unit))
         check_player_altitude_711f0();
     else
-        guest_fn_712e8();
+        update_player_departure_712e8();
 }
 
 static void run_state_9(ef_addr32 unit)
@@ -149,4 +149,73 @@ void step_player_unit_6c488(void)
         break;
     }
     update_current_object_engagement_6c710();
+}
+
+static double departure_pitch(double height)
+{
+    return (height * g_player_departure_pitch_height_factor *
+        g_player_departure_pitch_height_gain + g_player_departure_pitch_bias_degrees) *
+        g_player_departure_pitch_pi * g_player_departure_pitch_half_turn_scale;
+}
+
+/* 0x712e8, 641 bytes. Hold the departure height until the speed threshold,
+ * then update pitch and report the transition to the next state. */
+void update_player_departure_712e8(void)
+{
+    ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
+
+    if (object->flight_state != 0) {
+        const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_world_grid_base +
+            (int32_t)object->world_grid_row * (int32_t)sizeof(ef_world_grid_cell));
+        volatile double heading = sub_entry_value_81ec(cell->heading_entry, cell->heading_subentry);
+
+        g_chase_distance = g_player_minimum_ground_speed_demand * g_player_departure_initial_demand_scale;
+        g_chase_bank_target = 0.0;
+        object = ef_guest_memory_ptr(g_current_object);
+        object->flags |= 0x40u;
+        compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, 1.3);
+        g_chase_pitch = 0.0;
+        object = ef_guest_memory_ptr(g_current_object);
+        if (g_chase_forward_speed > g_player_minimum_ground_speed_demand) {
+            g_chase_distance = g_player_minimum_ground_speed_demand * g_player_departure_accelerated_demand_scale;
+            g_chase_pitch = departure_pitch(object->position[2]);
+            if (g_player_departure_reference_height * g_player_departure_release_height_scale >
+                object->position[2])
+                object->flight_state = 0;
+        } else {
+            object->position[2] = g_player_departure_reference_height;
+        }
+        damp_chase_bank_6e8d8(2.5);
+        g_chase_heading = heading;
+        store_scaled_angle_difference_6ebbc();
+        return;
+    }
+
+    g_chase_bank_target = 0.0;
+    compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, 1.3);
+    object = ef_guest_memory_ptr(g_current_object);
+    g_chase_pitch = departure_pitch(object->position[2]);
+    damp_chase_bank_6e8d8(2.5);
+    object = ef_guest_memory_ptr(g_current_object);
+    if ((object->flags & 0x40u) != 0 &&
+        g_player_departure_reference_height - g_player_departure_clearance > object->position[2] &&
+        (object->flags & 0x10u) == 0) {
+        draw_object_entries_46168((uint32_t)(int32_t)(int16_t)g_grid_secondary_selector, 0x5bu, 0u, 0u, 0u);
+        object = ef_guest_memory_ptr(g_current_object);
+        object->flags &= (uint8_t)~0x40u;
+    }
+    if (!(object->position[2] >= g_player_departure_transition_height)) {
+        transition_indexed_object_state((int16_t)g_grid_secondary_selector, 1u);
+        g_chase_distance = g_chase_grid_distance;
+
+        object = ef_guest_memory_ptr(g_current_object);
+        if ((object->class_code == 0x20u || object->class_code == 0x21u) &&
+            g_tactical_action_enabled != 0) {
+            run_page_text_9e508(object->tactical_text_page, 0x29u);
+            object = ef_guest_memory_ptr(g_current_object);
+            if (g_world_grid_mode != 0 &&
+                (object->network_player == g_world_grid_marker || object->network_player == 0xff))
+                send_object_code_39((int16_t)(object->index_packed >> 16));
+        }
+    }
 }

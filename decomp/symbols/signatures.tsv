@@ -4123,3 +4123,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008a318	step_flight_object_8a318	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Advance a flight object; callers 895bc at 895f5 and 8960c at 89647.
 0x0006cc5c	update_player_speed_response_6cc5c			ebx,ecx,edx,esi,edi,ebp	0	Update player speed response; sole direct caller 6b6c8 at 6bbf2.
 0x0006cf00	update_player_speed_response_6cf00			ebx,ecx,edx,esi,edi,ebp	0	Update the standard player speed model; sole direct caller 6b6c8 at 6bbf9.
+0x000712e8	update_player_departure_712e8			ebx,ecx,edx,esi,edi,ebp	0	State-7 handler; callers 6c488 at 6c4de and 6c592.
