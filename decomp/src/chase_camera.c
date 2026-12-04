@@ -23,9 +23,6 @@
 #define CAM_HEIGHT_DELTA  EF_F64(0x001f70a8u)
 #define GROUND_HEIGHT     EF_F64(0x001284d4u)
 
-#define AIRCRAFT_TYPES     0x00128599u         /* 0xe5-byte rows */
-#define AIRCRAFT_TYPE_SIZE 0xe5u
-
 #define OBJ_Y              0x59
 #define OBJ_TYPE           0xe9                /* uint8 aircraft type */
 #define OBJ_MODE           0x16c               /* uint8 */
@@ -69,7 +66,7 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
 	}
 	g_chase_heading = atan2_b4620(CAM_BEARING_Y, g_chase_forward_speed * 15.0) + CAM_HEADING_BIAS;
 
-	limit = EF_F64(AIRCRAFT_TYPES + EF_U8(g_current_object + OBJ_TYPE) * AIRCRAFT_TYPE_SIZE);
+	limit = g_chase_pitch_profiles[EF_U8(g_current_object + OBJ_TYPE)].maximum_distance;
 	if (!(g_chase_distance < limit))
 		g_chase_distance = limit;
 	CAM_FAR_PLANE = 2000.0;
@@ -287,4 +284,96 @@ void damp_chase_bank_6e8d8(double damp_rate)
 	lower_limit = -g_chase_turn_limit * (1.0 / 3.0);
 	if (!(g_chase_bank_angle >= lower_limit))
 		g_chase_bank_angle = lower_limit;
+}
+
+typedef struct EF_PACKED chase_grid_point {
+	int32_t x;
+	int32_t y;
+	double height;
+	int16_t clock[3];
+	uint8_t reserved[3];
+} chase_grid_point;
+
+EF_STATIC_ASSERT(chase_grid_point_height_off, offsetof(chase_grid_point, height) == 8);
+EF_STATIC_ASSERT(chase_grid_point_clock_off, offsetof(chase_grid_point, clock) == 0x10);
+EF_STATIC_ASSERT(chase_grid_point_size, sizeof(chase_grid_point) == 25);
+
+static const ef_world_grid_cell *chase_grid_cell(const ef_motion_object *object)
+{
+	return ef_guest_memory_ptr(g_world_grid_base + (int32_t)object->world_grid_row *
+	                           (int32_t)sizeof(ef_world_grid_cell));
+}
+
+static const chase_grid_point *chase_grid_position(const ef_world_grid_cell *cell)
+{
+	const chase_grid_point *points = ef_guest_memory_ptr(cell->clock_base);
+	return &points[cell->activity_countdown];
+}
+
+/* 0x6e59c, 828 bytes. Follow the active position of the current grid row. */
+void update_chase_grid_view_6e59c(void)
+{
+	const ef_motion_object *object;
+	const ef_world_grid_cell *cell;
+	const chase_grid_point *point;
+	const ef_chase_pitch_profile *profile;
+	double target[3];
+	double threshold;
+	volatile double distance_floor;
+	int16_t row;
+
+	g_chase_distance = g_chase_grid_distance;
+	if (1.0 > g_chase_forward_speed)
+		return;
+
+	object = ef_guest_memory_ptr(g_current_object);
+	cell = chase_grid_cell(object);
+	point = chase_grid_position(cell);
+	target[0] = point->x * 2.4384;
+	target[1] = point->y * 2.4384;
+	target[2] = 0.0;
+	if (cell->use_activity_clock != 0)
+		g_chase_distance = object_speed_from_clock((ef_addr32)(uintptr_t)object->position,
+		                      (ef_addr32)(uintptr_t)target, (ef_addr32)(uintptr_t)point->clock);
+	else
+		g_chase_distance = g_chase_grid_distance;
+
+	object = ef_guest_memory_ptr(g_current_object);
+	cell = chase_grid_cell(object);
+	row = object->world_grid_row;
+	if (cell->detail_mode == 2 || cell->detail_mode == 11) {
+		threshold = cell->detail_mode == 2 ? 7000.0 : 14000.0;
+		if (grid_neighbor_distance(row) > threshold) {
+			object = ef_guest_memory_ptr(g_current_object);
+			if (row_wins_over_neighbour_2bcb8(object->world_grid_row) != 0)
+				g_chase_distance *= 0.5;
+			else {
+				object = ef_guest_memory_ptr(g_current_object);
+				g_chase_distance = g_chase_pitch_profiles[object->class_code].maximum_distance;
+			}
+		}
+	}
+
+	object = ef_guest_memory_ptr(g_current_object);
+	profile = &g_chase_pitch_profiles[object->class_code];
+	if (g_chase_distance >= profile->maximum_distance)
+		g_chase_distance = profile->maximum_distance;
+	distance_floor = g_chase_grid_distance - 100.0;
+	if (!(g_chase_distance > distance_floor))
+		g_chase_distance = distance_floor;
+	if (0.0 > g_chase_distance)
+		g_chase_distance = 0.0;
+
+	cell = chase_grid_cell(object);
+	if (apply_step_6e390(object->step_level, cell->step_mode) == 0) {
+		object = ef_guest_memory_ptr(g_current_object);
+		g_chase_heading = atan2_b4620(target[1] - object->position[1],
+		                             target[0] - object->position[0]);
+		object = ef_guest_memory_ptr(g_current_object);
+		point = chase_grid_position(chase_grid_cell(object));
+		CAM_TARGET_HEIGHT = point->height;
+		CAM_FAR_PLANE = distance_2d_b415c((ef_addr32)(uintptr_t)object->position,
+		                                (ef_addr32)(uintptr_t)target);
+		update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
+	}
 }

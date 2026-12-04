@@ -27,7 +27,7 @@ void update_target_view_6f15c(void)
 	uint8_t mode = EF_U8(unit + UNIT_CAMERA_MODE);
 
 	if (EF_U16(unit + UNIT_TARGET) == NO_TARGET && mode != MODE_WITHOUT_TARGET) {
-		guest_fn_6e59c();
+		update_chase_grid_view_6e59c();
 		return;
 	}
 

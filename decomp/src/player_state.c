@@ -96,7 +96,7 @@ void step_player_unit_6c488(void)
     unit = PLAYER_UNIT;
     switch (EF_U8(unit + UNIT_STATE)) {
     case 1:
-        guest_fn_6e59c();
+        update_chase_grid_view_6e59c();
         break;
     case 2:
         update_target_view_6f15c();

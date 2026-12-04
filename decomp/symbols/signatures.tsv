@@ -131,7 +131,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0006b4ac	object_type_limit	EAX:ef_addr32	ST0:float10	ebx,ecx,edx,esi,edi,ebp	0	0x6b4ac..0x6b54a; callers 0x1851c/0x770d4/0x6b54c/0x6b58c; docs/compiler-abi.md
 0x0006b54c	lower_object_limit	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	0x6b54c..0x6b588; callers 0x2a168/0x2a1c4/0x6d38c; docs/compiler-abi.md
 0x0006b58c	reset_object_limit	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	0x6b58c..0x6b5a5; callers 0x2ce18/0x6d38c/0x8c49c/0x8cb60; docs/compiler-abi.md
-0x0006b5a8	object_speed_from_clock	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32	ST0:float10	ebx,ecx,edx,esi,edi,ebp	0	0x6b5a8..0x6b604; callers 0x2ced4 at 0x2d1c7 and 0x6e59c at 0x6e688; docs/compiler-abi.md
+0x0006b5a8	object_speed_from_clock	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32	ST0:double	ecx,esi,edi,ebp	0	Divide 2D distance by waypoint clock minus reference clock, with a minimum of one second; callers 2d1c7 and 6e688.
 0x00090050	scene_node_is_registered	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	0x90050..0x90071; callers 0x90880/0x90924 test AL; docs/compiler-abi.md
 0x00090074	clear_scene_node_children	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	0x90074..0x900bd; callers 0x56890/0x90124; docs/compiler-abi.md
 0x000900c0	dispatch_scene_node_event	AX:int16_t,BX:int16_t,DL:uint8_t		ecx,esi,edi,ebp	0	0x900c0..0x90120; callers 0x566b4/0x90438; EBX/EDX scratch; docs/compiler-abi.md
@@ -4108,3 +4108,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ce5f8	intersect_clip_edge_ce5f8	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32	EAX:ef_addr32	ecx,esi,edi,ebp	0	Clip-plane intersection returns a scratch vertex; callers ce8d1, cea25 and cea36.
 0x0006ef74	update_chase_bank_6ef74	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t		ebx,ecx,edx,esi,edi,ebp	24	Three stack doubles (pitch, damping rate, turn rate); ret 24; caller 6ff59.
 0x0006e8d8	damp_chase_bank_6e8d8	[ESP+4]:uint32_t,[ESP+8]:uint32_t		ebx,ecx,edx,esi,edi,ebp	8	One damp-rate stack double; callers 6ef30, 6f11c and 706b9.
+0x0006e59c	update_chase_grid_view_6e59c			ebx,ecx,edx,esi,edi,ebp	0	Grid chase view; no explicit inputs; callers 6c549 and 6f180.

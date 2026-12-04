@@ -32,11 +32,14 @@ typedef struct EF_PACKED ef_world_grid_cell {
     uint8_t activation_requested;     /* +0x4c */
     uint8_t unknown_4d;
     int32_t indexed_object_packed;    /* +0x4e: signed high word */
-    uint8_t unknown_52[0x0f];
+    uint8_t unknown_52[0x0c];
+    uint8_t step_mode;                /* +0x5e */
+    uint8_t unknown_5f[2];
     double position_a;               /* +0x61 */
     double position_b;               /* +0x69 */
     double position_c;               /* +0x71 */
-    uint8_t unknown_79[0x11];
+    uint8_t unknown_79[0x10];
+    uint8_t use_activity_clock;       /* +0x89 */
     ef_addr32 clock_base;              /* +0x8a, 25-byte clock records */
     uint8_t activity_countdown;       /* +0x8e: decremented only if positive */
     uint8_t unknown_8f;
@@ -69,6 +72,8 @@ EF_STATIC_ASSERT(ef_grid_state_off, offsetof(ef_world_grid_cell, state_enabled) 
 EF_STATIC_ASSERT(ef_grid_active_off, offsetof(ef_world_grid_cell, activation_active) == 0x4a);
 EF_STATIC_ASSERT(ef_grid_request_off, offsetof(ef_world_grid_cell, activation_requested) == 0x4c);
 EF_STATIC_ASSERT(ef_grid_index_off, offsetof(ef_world_grid_cell, indexed_object_packed) == 0x4e);
+EF_STATIC_ASSERT(ef_grid_step_mode_off, offsetof(ef_world_grid_cell, step_mode) == 0x5e);
+EF_STATIC_ASSERT(ef_grid_activity_clock_off, offsetof(ef_world_grid_cell, use_activity_clock) == 0x89);
 EF_STATIC_ASSERT(ef_grid_position_a_off, offsetof(ef_world_grid_cell, position_a) == 0x61);
 EF_STATIC_ASSERT(ef_grid_position_b_off, offsetof(ef_world_grid_cell, position_b) == 0x69);
 EF_STATIC_ASSERT(ef_grid_position_c_off, offsetof(ef_world_grid_cell, position_c) == 0x71);

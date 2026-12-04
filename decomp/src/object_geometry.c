@@ -73,30 +73,16 @@ void reset_object_limit(int16_t object)
     }
 }
 
-static int32_t clock_seconds(const uint8_t *clock)
-{
-    const uint16_t *word = (const uint16_t *)clock;
-    return (int32_t)(int16_t)word[0] * 3600 +
-           (int32_t)(int16_t)word[1] * 60 + (int16_t)word[2];
-}
-
-/* 0x0006b5a8, size 0x5d. Original callers 0x2ced4 and 0x6e59c
- * pass EAX/EDX as two-point pointers and EBX as a 6-byte clock.
- * 0x40774 converts three signed clock words to seconds. The elapsed
- * time is clamped to at least one second before the 2D distance divide. */
+/* 0x0006b5a8, size 0x5d. Divide the 2D distance by the remaining
+ * waypoint time, with a minimum interval of one second. */
 double object_speed_from_clock(ef_addr32 a, ef_addr32 b, ef_addr32 clock)
 {
-    const double *point_a = (const double *)ef_guest_memory_ptr(a);
-    const double *point_b = (const double *)ef_guest_memory_ptr(b);
-    int32_t elapsed = clock_seconds(g_reference_clock) -
-                      clock_seconds((const uint8_t *)ef_guest_memory_ptr(clock));
-    double dx = (double)((long double)point_a[0] - point_b[0]);
-    double dy = (double)((long double)point_a[1] - point_b[1]);
-    if (elapsed < 1) {
-        elapsed = 1;
-    }
-    return (double)(sqrt((double)((long double)dx * dx + (long double)dy * dy)) /
-                    (long double)elapsed);
+    int32_t now = clock_words_to_seconds((ef_addr32)(uintptr_t)g_reference_clock);
+    int32_t remaining = clock_words_to_seconds(clock) - now;
+
+    if (remaining < 1)
+        remaining = 1;
+    return distance_2d_b415c(a, b) / remaining;
 }
 
 /* 0x0006a5f0, size 0x79. Nine distinct caller functions. Both indexed

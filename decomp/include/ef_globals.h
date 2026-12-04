@@ -48,11 +48,14 @@ extern double g_chase_area_scale; /* 0x001f7158 */
 extern double g_chase_shake; /* 0x001f7050 */
 extern double g_chase_air_density; /* 0x0012849c */
 typedef struct EF_PACKED ef_chase_pitch_profile {
+    double maximum_distance;
     uint8_t follow_speed;
-    uint8_t reserved[0xe4];
+    uint8_t reserved[0xdc];
 } ef_chase_pitch_profile;
 EF_STATIC_ASSERT(chase_pitch_profile_stride, sizeof(ef_chase_pitch_profile) == 0xe5);
-extern ef_chase_pitch_profile g_chase_pitch_profiles[]; /* 0x1285a1 */
+EF_STATIC_ASSERT(chase_profile_follow_speed_off, offsetof(ef_chase_pitch_profile, follow_speed) == 8);
+extern ef_chase_pitch_profile g_chase_pitch_profiles[]; /* 0x128599 */
+extern double g_chase_grid_distance; /* 0x1f70d0 */
 extern double g_chase_bank_angle; /* 0x1f70e0 */
 extern double g_chase_speed_pitch_integral; /* 0x1f6f68 */
 extern double g_chase_attitude_bias; /* 0x1284cc */
