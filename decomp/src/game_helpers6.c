@@ -197,7 +197,7 @@ void activate_8965c(ef_addr32 object)
     EF_U8(object + 0x58u) = 1;
     if (EF_U8(0x00125847u) != 0)
         guest_fn_9e508(EF_S16(object + 0x2eu), 3);
-    guest_fn_8a318(object);
+    step_flight_object_8a318(object);
 }
 
 /* 0x89990, 69 bytes. */
@@ -212,7 +212,7 @@ void activate_89990(ef_addr32 object)
         EF_U8(object + 0x58u) = 0;
     if (EF_U8(0x00125847u) != 0)
         guest_fn_9e508(EF_S16(object + 0x2eu), 3);
-    guest_fn_8a318(object);
+    step_flight_object_8a318(object);
 }
 
 /* 0x8c064, 55 bytes. Is value present in the 0x898-entry table at 0x20f550? */

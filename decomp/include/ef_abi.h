@@ -441,7 +441,8 @@ uint8_t initialize_ui_component(void); /* 0x84514 -> AL=0 */
 void guest_copy_ui_component(ef_addr32 dest, ef_addr32 src,
                              uint32_t length); /* 0xdc832 EAX/EDX/EBX */
 void recalculate_object_temporarily(ef_addr32 object); /* 0x89924 EAX */
-void guest_recalculate_object(ef_addr32 object); /* 0x8a318 EAX */
+void step_flight_object_8a318(ef_addr32 object); /* 0x8a318 EAX */
+#define guest_recalculate_object step_flight_object_8a318
 void update_object_remove_link(ef_addr32 object, ef_addr32 link); /* 0x8be3c EAX/EDX */
 void guest_object_prepare_unlink(ef_addr32 object, ef_addr32 link); /* 0x8f3f4 */
 void guest_object_apply_unlink(ef_addr32 object, ef_addr32 link); /* 0x90880 */
@@ -1024,7 +1025,7 @@ void latch_b3f48(void); /* 0xa7b8c */
 void guest_fn_e99b8(ef_addr32 vector, int32_t x, int32_t y, int32_t z); /* 0xe99b8 EAX/EDX/EBX/ECX */
 void guest_fn_83708(ef_addr32 destination, uint32_t x, uint32_t y, uint32_t z); /* 0x83708 EAX/EDX/EBX/ECX */
 void guest_fn_dc832(uint32_t first, uint32_t second, uint32_t count); /* 0xdc832 EAX/EDX/EBX */
-void guest_fn_8a318(ef_addr32 record); /* 0x8a318 EAX */
+
 uint32_t guest_fn_8c0f0(uint32_t value); /* 0x8c0f0 EAX -> EAX */
 int32_t allocate_unit_slot_8c0f0(ef_addr32 template_unit);
 ef_addr32 guest_fn_8c0bc(int32_t value); /* 0x8c0bc EAX -> EAX */
@@ -3608,6 +3609,8 @@ void guest_fn_6be28(void); /* 0x6be28 */
 
 /* float_helpers4.c */
 void store_scaled_angles_88ddc(ef_addr32 out, double a0, double a1, double a2);
+void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch); /* 0x88fb4 */
+void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed); /* 0x88ddc */
 void steer_flight_vector_89fbc(void); /* 0x89fbc */
 void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out); /* 0x88e98 */
 void matrix_vector_88e50(ef_addr32 out, ef_addr32 vec, ef_addr32 m);
@@ -8183,6 +8186,8 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux make_record_17_82000 modify exact []
 #pragma aux fill_unit_entry_84ff0 modify exact []
 #pragma aux store_scaled_angles_88ddc modify exact []
+#pragma aux build_flight_direction_88fb4 parm routine [eax] modify [eax]
+#pragma aux write_flight_angles_88ddc parm routine [eax] modify [eax]
 #pragma aux build_flight_rotation_88e98 parm routine [] modify [eax]
 #pragma aux rotation_matrix_88e98 modify exact []
 #pragma aux direction_vector_88fb4 modify exact []

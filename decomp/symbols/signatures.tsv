@@ -4120,3 +4120,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0005cbc8	update_tactical_cursor_5cbc8			ebx,ecx,edx,esi,edi,ebp	0	Update target cursor; sole direct caller 601c at 60b4.
 0x000706dc	calculate_route_point_706dc	EAX:ef_addr32,DL:uint8_t,BL:uint8_t		ecx,esi,edi,ebp	0	Calculate route point; caller 70a58 at 70dde, 70e2a, 70e63 and 70eed.
 0x00089fbc	steer_flight_vector_89fbc			ebx,ecx,edx,esi,edi,ebp	0	Steer the flight vector; sole direct caller 8a318 at 8a5b2.
+0x0008a318	step_flight_object_8a318	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Advance a flight object; callers 895bc at 895f5 and 8960c at 89647.

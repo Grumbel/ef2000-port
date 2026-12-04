@@ -202,7 +202,7 @@ void select_object_895bc(ef_addr32 object)
     EF_U8(object + 0x58u) = 1;
     if (EF_U8(0x00125847u) != 0)
         guest_fn_9e508(EF_S32(object + 0x2cu) >> 16, 3);
-    guest_fn_8a318(object);
+    step_flight_object_8a318(object);
 }
 
 /* 0x8960c, 79 bytes. */
@@ -217,7 +217,7 @@ void select_object_8960c(ef_addr32 object)
     EF_U8(object + 0x58u) = 0;
     if (EF_U8(0x00125847u) != 0)
         guest_fn_9e508(EF_S32(object + 0x2cu) >> 16, 4);
-    guest_fn_8a318(object);
+    step_flight_object_8a318(object);
 }
 
 /* 0x898d4, 80 bytes. */
@@ -233,7 +233,7 @@ void force_select_898d4(ef_addr32 object)
         EF_U8(object + 0x58u) = 0;
     if (EF_U8(0x00125847u) != 0)
         guest_fn_9e508(EF_S32(object + 0x2cu) >> 16, 3);
-    guest_fn_8a318(object);
+    step_flight_object_8a318(object);
     EF_U8(object + 0x5au) = saved;
 }
 

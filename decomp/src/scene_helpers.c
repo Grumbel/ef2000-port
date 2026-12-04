@@ -67,7 +67,7 @@ void finish_record_89960(ef_addr32 record)
     EF_U8(0x0012d7b3u) = 0;
     if (EF_U8(0x00125847u) != 0)
         guest_fn_9e508(EF_S32(record + 0x2cu) >> 16, 4);
-    guest_fn_8a318(record);
+    step_flight_object_8a318(record);
 }
 
 /* 0x8b530, 38 bytes. Copy 0x8e dwords from the filtered object selected by

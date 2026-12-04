@@ -1405,3 +1405,15 @@ addr	size	type	name	evidence	notes
 0x001fd040	72	double[9]	g_flight_turn_matrix	0x89fbc	Rotation from flight to world coordinates
 0x001fd090	8	double	g_flight_bank	0x89fbc	Bank computed from the steering axis
 0x0018a5f0	8	double	g_flight_turn_scale	0x89fbc	Constant multiplier for turn rate
+0x0018a5f8	8	double	g_flight_climb_pitch_threshold	0x8a318	Pitch threshold for the type 14 speed branch
+0x0018a600	8	double	g_flight_drag_scale	0x8a318	Density scale for forward drag
+0x0018a608	8	double	g_flight_climb_speed_threshold	0x8a318	Speed threshold for the type 14 speed branch
+0x0018a610	8	double	g_flight_climb_speed_adjustment	0x8a318	Fixed speed increment for type 14
+0x0018a618	8	double	g_flight_min_steering_angle	0x8a318	Smallest angle that calls the turn routine
+0x0018a620	8	double	g_flight_min_pitch_ratio	0x8a318	Lower bound of the pitch sine
+0x001fcc80	8	double	g_flight_drag_coefficient	0x8a318	Flight model drag coefficient
+0x001fcca8	8	double	g_flight_acceleration	0x8a318	Computed forward acceleration
+0x001fcef8	8	double	g_flight_thrust	0x8a318	Flight model thrust coefficient
+0x001fcf58	24	double[3]	g_flight_world_position	0x8a318	Integrated flight position
+0x001fcf88	24	double[3]	g_flight_target_position	0x8a318	Target position for aim vector calculation
+0x0012bc94	145	uint8_t[]	g_flight_model_rows	0x8a318	145-byte flight model rows with a mode byte at offset zero
