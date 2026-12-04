@@ -504,3 +504,83 @@ void draw_tactical_gear_indicator_5c0cc(void)
                                    (uint8_t)(1 - g_tactical_display_mode),
                                    (int16_t)(x - half_width), text_y, label);
 }
+
+/* The guest uses a 32-bit shift count and wraps its unsigned offsets. */
+static uint32_t tactical_scaled_offset(int32_t value, uint8_t zoom)
+{
+    return (uint32_t)value << (zoom & 31u);
+}
+
+static void draw_tactical_climb_tick(int16_t x, int16_t base_y, int32_t offset,
+                                      ef_addr32 label)
+{
+    uint8_t zoom = g_tactical_display_mode;
+    uint32_t y = (uint32_t)base_y + tactical_scaled_offset(offset, zoom);
+    int16_t label_y;
+    int32_t width;
+
+    draw_tactical_line(y, x, y, (uint32_t)x - tactical_scaled_offset(2, zoom),
+                        g_tactical_marker_code);
+    zoom = g_tactical_display_mode;
+    if (zoom == 0)
+        return;
+
+    label_y = (int16_t)((uint32_t)base_y + tactical_scaled_offset(offset, zoom) - 2u);
+    width = formatted_text_width_48c34(1u, label, (int32_t)label_y, label);
+    draw_formatted_text_mode_48bb0(g_tactical_marker_code, 1u,
+        (int16_t)((uint32_t)x - width - tactical_scaled_offset(3, g_tactical_display_mode)),
+        label_y, label);
+}
+
+/* 0x5ba10, 891 bytes. Draw the altitude dots and the climb-rate pointer. */
+void draw_tactical_altitude_scale_5ba10(int16_t x, int16_t y)
+{
+    int32_t last_dot;
+    int32_t dot;
+    uint8_t zoom;
+    int16_t climb;
+    uint32_t arm;
+
+    if (g_tactical_altitude_ring_ready == 0)
+        build_ring_table_5b9a8();
+
+    last_dot = (g_info_altitude % 1000) / 100;
+    zoom = g_tactical_display_mode;
+    x = (int16_t)(tactical_scaled_offset(x, zoom) + g_tactical_coordinate_offset_x);
+    y = (int16_t)(tactical_scaled_offset(y, zoom) + g_tactical_coordinate_offset_y);
+    for (dot = 0; dot <= last_dot; ++dot) {
+        zoom = g_tactical_display_mode;
+        plot_byte_clipped(g_tactical_marker_code,
+            (int32_t)((uint32_t)x + tactical_scaled_offset(g_tactical_altitude_ring[dot].x, zoom)),
+            (int32_t)((uint32_t)y - tactical_scaled_offset(g_tactical_altitude_ring[dot].y, zoom)));
+    }
+
+    if (g_cockpit_mode != 2 && g_cockpit_mode != 6)
+        return;
+
+    zoom = g_tactical_display_mode;
+    y = (int16_t)((uint32_t)y + tactical_scaled_offset(16, zoom));
+    draw_tactical_line((uint32_t)y + tactical_scaled_offset(20, zoom), x,
+                        (uint32_t)y - tactical_scaled_offset(2, zoom), x,
+                        g_tactical_marker_code);
+    draw_tactical_climb_tick(x, y, 0, (ef_addr32)(uintptr_t)g_tactical_climb_top_text);
+    draw_tactical_climb_tick(x, y, 10, (ef_addr32)(uintptr_t)g_tactical_climb_middle_text);
+    draw_tactical_climb_tick(x, y, 20, (ef_addr32)(uintptr_t)g_tactical_climb_bottom_text);
+
+    climb = (int16_t)store_tactical_integer(truncate_9d72c(
+        g_tactical_climb_rate * g_tactical_climb_ft_per_meter *
+        g_tactical_climb_scale * g_tactical_climb_step));
+    if (climb > 20)
+        climb = 20;
+    if (climb < -20)
+        climb = -20;
+
+    zoom = g_tactical_display_mode;
+    arm = tactical_scaled_offset(2, zoom);
+    y = (int16_t)((uint32_t)y + tactical_scaled_offset(10, zoom) +
+                  tactical_scaled_offset(climb >> 1, zoom));
+    x = (int16_t)((uint32_t)x + arm);
+    draw_tactical_line((uint32_t)y - arm, (uint32_t)x + arm, y, x, g_tactical_marker_code);
+    arm = tactical_scaled_offset(2, g_tactical_display_mode);
+    draw_tactical_line((uint32_t)y + arm, (uint32_t)x + arm, y, x, g_tactical_marker_code);
+}

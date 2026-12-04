@@ -74,4 +74,11 @@ EF_STATIC_ASSERT(ef_tactical_line_y0_off, offsetof(ef_tactical_line, y0) == 4);
 EF_STATIC_ASSERT(ef_tactical_line_x1_off, offsetof(ef_tactical_line, x1) == 6);
 EF_STATIC_ASSERT(ef_tactical_line_y1_off, offsetof(ef_tactical_line, y1) == 8);
 
+typedef struct EF_PACKED ef_tactical_ring_offset {
+    int16_t x;
+    int16_t y;
+} ef_tactical_ring_offset;
+EF_STATIC_ASSERT(ef_tactical_ring_offset_size, sizeof(ef_tactical_ring_offset) == 4);
+EF_STATIC_ASSERT(ef_tactical_ring_offset_y, offsetof(ef_tactical_ring_offset, y) == 2);
+
 #endif

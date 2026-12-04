@@ -450,6 +450,15 @@ extern char g_tactical_gear_transition_text[6]; /* 0x00185f6c */
 extern char g_tactical_gear_deployed_text[6]; /* 0x00185f74 */
 extern char g_tactical_gear_retracting_text[6]; /* 0x00185f7c */
 extern ef_tactical_line g_tactical_pending_line; /* 0x004208e4 */
+extern ef_tactical_ring_offset g_tactical_altitude_ring[10]; /* 0x001a69b8 */
+extern uint8_t g_tactical_altitude_ring_ready; /* 0x001281f4 */
+extern char g_tactical_climb_top_text[4]; /* 0x00185f04 */
+extern char g_tactical_climb_middle_text[2]; /* 0x00185f08 */
+extern char g_tactical_climb_bottom_text[4]; /* 0x00185f0c */
+extern double g_tactical_climb_rate; /* 0x001a30c8 */
+extern double g_tactical_climb_ft_per_meter; /* 0x00185f10 */
+extern double g_tactical_climb_scale; /* 0x00185f18 */
+extern double g_tactical_climb_step; /* 0x00185f20 */
 extern uint16_t g_tactical_cross_radius; /* 0x001a6ce2 */
 extern uint32_t g_cursor_ray_to_x; /* 0x001fcc2c */
 extern uint32_t g_cursor_ray_to_y; /* 0x001fcc30 */

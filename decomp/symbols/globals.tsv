@@ -1329,3 +1329,12 @@ addr	size	type	name	evidence	notes
 0x00185f74	6	char[6]	g_tactical_gear_deployed_text	0x5c0cc	Gear level zero label
 0x00185f7c	6	char[6]	g_tactical_gear_retracting_text	0x5c0cc	Gear bottom of travel label
 0x004208e4	10	ef_tactical_line	g_tactical_pending_line	0x5c0cc	Five-word renderer line record
+0x001a69b8	40	ef_tactical_ring_offset[10]	g_tactical_altitude_ring	0x5ba10	Ten sine/cosine offsets for the altitude dots
+0x001281f4	1	uint8_t	g_tactical_altitude_ring_ready	0x5ba10	Set after building the altitude ring
+0x00185f04	4	char[4]	g_tactical_climb_top_text	0x5ba10	Top label of the climb scale
+0x00185f08	2	char[2]	g_tactical_climb_middle_text	0x5ba10	Center label of the climb scale
+0x00185f0c	4	char[4]	g_tactical_climb_bottom_text	0x5ba10	Bottom label of the climb scale
+0x001a30c8	8	double	g_tactical_climb_rate	0x5ba10	Input to the climb pointer
+0x00185f10	8	double	g_tactical_climb_ft_per_meter	0x5ba10	Climb-rate conversion factor
+0x00185f18	8	double	g_tactical_climb_scale	0x5ba10	Climb-rate scale factor
+0x00185f20	8	double	g_tactical_climb_step	0x5ba10	Climb-rate step factor

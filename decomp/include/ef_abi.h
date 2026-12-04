@@ -2878,6 +2878,7 @@ void guest_fn_43020(void); /* 0x43020 */
 void clear_counters_56208(void);
 void run_with_temp_state_5b288(uint8_t a, uint16_t b, uint16_t c, uint8_t d);
 void build_ring_table_5b9a8(void);
+void draw_tactical_altitude_scale_5ba10(int16_t x, int16_t y); /* 0x5ba10 AX/DX */
 void build_ring_table_64498(void);
 void send_or_defer_748f4(int16_t unit_id, uint32_t b, uint32_t c, uint8_t kind);
 void reset_slot_entries_8cae8(ef_addr32 object);

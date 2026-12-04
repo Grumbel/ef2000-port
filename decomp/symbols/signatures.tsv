@@ -4113,3 +4113,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0005dc20	draw_tactical_bearing_5dc20	AX:int16_t,DX:int16_t,BX:int16_t,ECX:ef_addr32		esi,edi,ebp	0	Draw two bearing-marker segments; callers 5d660 and 5d978.
 0x0005d87c	draw_dashed_tactical_marker_5d87c	AX:int16_t,DX:int16_t,EBX:ef_addr32		ecx,esi,edi,ebp	0	Draw a dashed tactical marker; caller 5d1c4 at 5d2a7.
 0x0005c0cc	draw_tactical_gear_indicator_5c0cc			ebx,ecx,edx,esi,edi,ebp	0	Draw the gear indicator; sole direct caller 5f220 at 5f578.
+0x0005ba10	draw_tactical_altitude_scale_5ba10	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Draw altitude dots and climb scale; sole direct caller 5bd8c at 5be4e.

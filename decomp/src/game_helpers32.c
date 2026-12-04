@@ -56,10 +56,10 @@ void build_ring_table_5b9a8(void)
         int32_t sine = (int16_t)EF_U16(0x00141e08u + index * 2u);
         int32_t cosine = (int16_t)EF_U16(0x00142e08u + index * 2u);
 
-        EF_U16(0x001a69b8u + (uint32_t)i * 4u) = (uint16_t)((sine * 0xc) >> 15);
-        EF_U16(0x001a69bau + (uint32_t)i * 4u) = (uint16_t)((cosine * 0xc) >> 15);
+        g_tactical_altitude_ring[i].x = (int16_t)((sine * 0xc) >> 15);
+        g_tactical_altitude_ring[i].y = (int16_t)((cosine * 0xc) >> 15);
     }
-    EF_U8(0x001281f4u) = 1;
+    g_tactical_altitude_ring_ready = 1;
 }
 
 /* 0x64498, 140 bytes. Build a 36-entry table of scaled sine/cosine pairs (radius 50, truncating). */
