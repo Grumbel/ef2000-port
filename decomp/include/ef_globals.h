@@ -440,6 +440,16 @@ extern ef_addr32 g_ui_record_end; /* 0x0020f164 */
 extern ef_addr32 g_ui_record_cursor; /* 0x0020f168 */
 extern uint16_t g_ui_record_pool_count; /* 0x002119f4 */
 extern uint32_t g_ui_record_pool_pointer; /* 0x002119e8 */
+extern ef_tactical_layout g_tactical_layouts[]; /* 0x00128170 */
+extern uint8_t g_tactical_layout_index; /* 0x001a6d1b */
+extern double g_tactical_gear_height; /* 0x001a3030 */
+extern double g_tactical_feet_per_meter; /* 0x00185f82 */
+extern uint8_t g_landing_gear_down; /* 0x00126528 */
+extern int16_t g_tactical_gear_level; /* 0x001281f6 */
+extern char g_tactical_gear_transition_text[6]; /* 0x00185f6c */
+extern char g_tactical_gear_deployed_text[6]; /* 0x00185f74 */
+extern char g_tactical_gear_retracting_text[6]; /* 0x00185f7c */
+extern ef_tactical_line g_tactical_pending_line; /* 0x004208e4 */
 extern uint16_t g_tactical_cross_radius; /* 0x001a6ce2 */
 extern uint32_t g_cursor_ray_to_x; /* 0x001fcc2c */
 extern uint32_t g_cursor_ray_to_y; /* 0x001fcc30 */

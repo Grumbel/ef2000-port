@@ -51,4 +51,27 @@ typedef struct EF_PACKED ef_unit_scan_record {
 EF_STATIC_ASSERT(ef_unit_record_size, sizeof(ef_unit_scan_record) == 0x17);
 EF_STATIC_ASSERT(ef_unit_record_index_off, offsetof(ef_unit_scan_record, index) == 1);
 
+/* Tactical map layout row and pending renderer line. */
+typedef struct EF_PACKED ef_tactical_layout {
+    uint8_t prefix[6];
+    int16_t indicator_y;
+    uint8_t suffix[7];
+} ef_tactical_layout;
+EF_STATIC_ASSERT(ef_tactical_layout_size, sizeof(ef_tactical_layout) == 15);
+EF_STATIC_ASSERT(ef_tactical_layout_indicator_off, offsetof(ef_tactical_layout, indicator_y) == 6);
+
+typedef struct EF_PACKED ef_tactical_line {
+    uint16_t color;
+    int16_t x0;
+    int16_t y0;
+    int16_t x1;
+    int16_t y1;
+} ef_tactical_line;
+EF_STATIC_ASSERT(ef_tactical_line_size, sizeof(ef_tactical_line) == 10);
+EF_STATIC_ASSERT(ef_tactical_line_color_off, offsetof(ef_tactical_line, color) == 0);
+EF_STATIC_ASSERT(ef_tactical_line_x0_off, offsetof(ef_tactical_line, x0) == 2);
+EF_STATIC_ASSERT(ef_tactical_line_y0_off, offsetof(ef_tactical_line, y0) == 4);
+EF_STATIC_ASSERT(ef_tactical_line_x1_off, offsetof(ef_tactical_line, x1) == 6);
+EF_STATIC_ASSERT(ef_tactical_line_y1_off, offsetof(ef_tactical_line, y1) == 8);
+
 #endif

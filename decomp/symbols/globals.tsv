@@ -1319,3 +1319,13 @@ addr	size	type	name	evidence	notes
 0x0012379c	8	double	g_grid_remembered_slot_height	8516c compares the previous slot value and records the next	remembered height of the active grid slot
 0x001a3108	8	double	g_grid_displayed_slot_height	8516c updates when the target mode permits it	displayed height of the active grid slot
 0x001281fa	12	int16_t[3][2]	g_tactical_bearing_vertices	5dc20 updates the size-dependent vertices	tactical bearing marker template
+0x00128170	15	ef_tactical_layout[]	g_tactical_layouts	0x5c0cc	15-byte map layouts
+0x001a6d1b	1	uint8_t	g_tactical_layout_index	0x5c0cc	Active tactical layout index
+0x001a3030	8	double	g_tactical_gear_height	0x5c0cc	Height input to gear indicator
+0x00185f82	8	double	g_tactical_feet_per_meter	0x5c0cc	Height conversion factor
+0x00126528	1	uint8_t	g_landing_gear_down	0x5c0cc	Player landing gear command
+0x001281f6	2	int16_t	g_tactical_gear_level	0x5c0cc	Gear travel from 0 deployed to 100 retracted
+0x00185f6c	6	char[6]	g_tactical_gear_transition_text	0x5c0cc	Gear in transit label
+0x00185f74	6	char[6]	g_tactical_gear_deployed_text	0x5c0cc	Gear level zero label
+0x00185f7c	6	char[6]	g_tactical_gear_retracting_text	0x5c0cc	Gear bottom of travel label
+0x004208e4	10	ef_tactical_line	g_tactical_pending_line	0x5c0cc	Five-word renderer line record

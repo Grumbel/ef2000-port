@@ -4924,7 +4924,7 @@ void guest_fn_5fc80(uint32_t a); /* 0x5fc80 EAX */
 void draw_waypoint_boxes_5f220(void);
 uint32_t guest_fn_5f588(uint32_t a, uint32_t b, uint32_t c); /* 0x5f588 EAX/EDX/EBX -> AL */
 void guest_fn_59420_w(uint32_t a, uint32_t b, uint32_t c); /* 0x59420 EAX/EDX/EBX */
-void guest_fn_5c0cc(void); /* 0x5c0cc */
+void draw_tactical_gear_indicator_5c0cc(void); /* 0x5c0cc */
 void show_next_arcade_mission(void);
 void arcEndgameAccept(ef_addr32 widget);
 void select_view_target_92290(uint32_t edxin);
@@ -8339,7 +8339,6 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
 #pragma aux guest_fn_92668 modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_5f588 modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_59420_w modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_5c0cc modify [eax ebx ecx edx esi edi ebp]
 #pragma aux show_next_arcade_mission modify exact [eax ecx]
 #pragma aux arcEndgameAccept modify exact [eax ecx]
 #pragma aux update_follower_37eac parm routine [eax] /* AX + 12 stack bytes, ret 0xc */

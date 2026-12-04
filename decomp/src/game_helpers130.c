@@ -6488,7 +6488,7 @@ void draw_waypoint_boxes_5f220(void)
 		}
 	}
 	guest_fn_59420_w((uint32_t)(int32_t)w1c, (uint32_t)(int32_t)w20, 0x00186014u);
-	guest_fn_5c0cc();
+	draw_tactical_gear_indicator_5c0cc();
 }
 
 /* 0x92290, 928 bytes. Choose the current view target (0x214454) -- the

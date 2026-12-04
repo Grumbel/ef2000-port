@@ -313,12 +313,12 @@ void draw_map_cursor_4161c(uint32_t color, int16_t index, uint8_t label, int16_t
 }
 #endif
 
-/* The guest truncation helper selects the x87 rounding mode for FISTP. */
+/* Store the integral x87 result without an intermediate double rounding. */
 #ifdef __WATCOMC__
-static int32_t store_bearing_integer(double angle);
-#pragma aux store_bearing_integer = "push eax" "fistp dword ptr [esp]" "pop eax"     parm [8087] value [eax] modify exact [eax]
+static int32_t store_tactical_integer(double angle);
+#pragma aux store_tactical_integer = "push eax" "fistp dword ptr [esp]" "pop eax"     parm [8087] value [eax] modify exact [eax]
 #else
-static int32_t store_bearing_integer(double angle)
+static int32_t store_tactical_integer(double angle)
 {
     return (int32_t)angle;
 }
@@ -344,7 +344,7 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
     g_tactical_bearing_vertices[2][0] = (int16_t)((int32_t)size / 3);
     g_tactical_bearing_vertices[2][1] = g_tactical_bearing_vertices[0][1];
 
-    bearing = store_bearing_integer(truncate_9d72c(
+    bearing = store_tactical_integer(truncate_9d72c(
         atan2_b4620(dy, dx) * 32767.0 * 0.3183098861827565));
     load_sincos_dc7bc((uint16_t)((uint32_t)(int32_t)object->heading_word - (uint32_t)bearing));
 
@@ -442,4 +442,65 @@ void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 address)
         return;
     draw_centered_tactical_label(label, 3u, x + 1, (int16_t)(label_y + 1));
     draw_centered_tactical_label(label, 2u, x, (int16_t)label_y);
+}
+
+static int32_t tactical_gear_label_half_width(ef_addr32 label)
+{
+    int16_t width = (int16_t)formatted_text_width_48c34(
+        g_tactical_display_mode == 1 ? 0u : 1u, label);
+    return ((int32_t)width - 1) >> 1;
+}
+
+static void latch_tactical_gear_clip(void)
+{
+    store_four_dwords_17cf9c(g_tactical_min_x, g_tactical_max_x,
+                             g_tactical_min_y, g_tactical_max_y);
+    latch_values_ce328(g_tactical_min_x, g_tactical_max_x,
+                       g_tactical_min_y, g_tactical_max_y);
+}
+
+/* 0x5c0cc, 521 bytes. Draw the gear-status bar and its travel label. */
+void draw_tactical_gear_indicator_5c0cc(void)
+{
+    int32_t offset = 3 * g_tactical_layouts[g_tactical_layout_index].indicator_y / 4;
+    int16_t x = g_tactical_coordinate_offset_x;
+    uint8_t zoom = g_tactical_display_mode;
+    int32_t gap = zoom == 0 ? 5 : 7;
+    int16_t y = (int16_t)(((uint32_t)offset << (zoom & 31u))
+                          + g_tactical_coordinate_offset_y);
+    int32_t height = store_tactical_integer(truncate_9d72c(
+        -g_tactical_gear_height * g_tactical_feet_per_meter));
+    ef_addr32 label = (ef_addr32)(uintptr_t)g_tactical_gear_transition_text;
+    int32_t half_width = tactical_gear_label_half_width(label);
+    int16_t text_y;
+    int16_t level;
+
+    if (height > 1000 && g_landing_gear_down == 0)
+        return;
+
+    latch_tactical_gear_clip();
+    g_tactical_pending_line.color = g_tactical_marker_code;
+    g_tactical_pending_line.x0 = (int16_t)(x - half_width);
+    g_tactical_pending_line.y0 = y;
+    g_tactical_pending_line.x1 = (int16_t)(x + half_width);
+    g_tactical_pending_line.y1 = y;
+    forward_record_cf78c();
+
+    level = g_tactical_gear_level;
+    if (level == 0) {
+        label = (ef_addr32)(uintptr_t)g_tactical_gear_deployed_text;
+        text_y = (int16_t)(y + (gap >> 1));
+        half_width = tactical_gear_label_half_width(label);
+    } else if (level <= 80) {
+        text_y = (int16_t)(y - (gap >> 1));
+    } else if (level == 100) {
+        return;
+    } else {
+        label = (ef_addr32)(uintptr_t)g_tactical_gear_retracting_text;
+        text_y = (int16_t)(y - gap);
+        half_width = tactical_gear_label_half_width(label);
+    }
+    draw_formatted_text_mode_48bb0(g_tactical_marker_code,
+                                   (uint8_t)(1 - g_tactical_display_mode),
+                                   (int16_t)(x - half_width), text_y, label);
 }
