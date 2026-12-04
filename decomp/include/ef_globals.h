@@ -317,6 +317,9 @@ extern ef_addr32 g_scene_node_table; /* 0x00211ad0, index table pointer */
 extern int16_t g_scene_node_count; /* 0x00211ae0, signed count */
 extern float g_g_stress; /* 0x00128550, G-load vision stress */
 extern int16_t g_vision_fade[2]; /* 0x001f88ee black-out, 0x1f88f0 red-out */
+extern ef_object_link_profile g_object_link_profiles[]; /* 0x0012a6cc */
+extern double g_linked_unit_limit_factor; /* 0x00186d6c */
+extern double g_linked_unit_transition_gauge; /* 0x00186d74 */
 extern ef_addr32 g_object_link_record_base; /* 0x001f8918, 25-byte rows */
 extern ef_navigation_record g_navigation_record; /* 0x001f8d00 */
 extern ef_object_pair_mark g_object_pair_marks[]; /* 0x001f6ef4, 3-byte rows */

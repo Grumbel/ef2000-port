@@ -1462,3 +1462,6 @@ addr	size	type	name	evidence	notes
 0x00186919	8	double	g_player_departure_initial_demand_scale	0x712e8 reads	departure initial demand scale
 0x00186921	8	double	g_player_departure_accelerated_demand_scale	0x712e8 reads	departure accelerated demand scale
 0x00186929	8	double	g_player_departure_release_height_scale	0x712e8 reads	departure release height scale
+0x0012a6cc	73	ef_object_link_profile[]	g_object_link_profiles	0x770d4 reads	Link profile records with a slot count and model parameters
+0x00186d6c	8	double	g_linked_unit_limit_factor	0x770d4 reads	Scale for the linked unit limit check
+0x00186d74	8	double	g_linked_unit_transition_gauge	0x770d4 reads	Gauge threshold for linked unit transition

@@ -135,7 +135,7 @@ void step_player_unit_6c488(void)
             unit_owner_update_6b344((uint32_t)(int32_t)PLAYER_SLOT);
         break;
     case CLASS_RUN_770D4:
-        guest_fn_770d4(PLAYER_SLOT);
+        update_linked_unit_slots_770d4(PLAYER_SLOT);
         break;
     case CLASS_TARGET_TYPE:
         if (state_may_hand_over() && guest_fn_6aeb4(PLAYER_SLOT)) {
@@ -216,6 +216,67 @@ void update_player_departure_712e8(void)
             if (g_world_grid_mode != 0 &&
                 (object->network_player == g_world_grid_marker || object->network_player == 0xff))
                 send_object_code_39((int16_t)(object->index_packed >> 16));
+        }
+    }
+}
+
+/* 0x770d4, 505 bytes. Check each linked unit and reassign invalid or
+ * inactive links after dispatching the appropriate state events. */
+void update_linked_unit_slots_770d4(int16_t unit_index)
+{
+    ef_addr32 unit_address = lookup_filtered_indexed_object(unit_index);
+    const ef_linked_object *unit;
+    ef_addr32 record_address;
+    const ef_object_link_record *record;
+    uint8_t count;
+    uint8_t slot;
+
+    if (unit_address == 0)
+        return;
+
+    unit = ef_guest_memory_ptr(unit_address);
+    record_address = g_object_link_record_base +
+        (uint32_t)unit->link_owner_slot * sizeof(ef_object_link_record);
+    record = ef_guest_memory_ptr(record_address);
+    count = g_object_link_profiles[record->profile].slot_count;
+    for (slot = 0; slot < count; ++slot) {
+        int16_t linked_index = EF_S16(record_address + offsetof(ef_object_link_record, slots) +
+                                     (uint32_t)slot * sizeof(int16_t));
+        ef_addr32 linked_address = lookup_filtered_indexed_object(linked_index);
+        const ef_linked_object *linked;
+        const ef_world_grid_cell *cell;
+
+        if (linked_address == 0) {
+            assign_slot_77088(unit_address, slot);
+            continue;
+        }
+        linked = ef_guest_memory_ptr(linked_address);
+        cell = ef_guest_memory_ptr(g_world_grid_base +
+            (linked->grid_index_packed >> 16) * (int32_t)sizeof(ef_world_grid_cell));
+        if (cell->reset_state != 1) {
+            assign_slot_77088(unit_address, slot);
+            continue;
+        }
+        if (linked->linked_state == 0)
+            continue;
+
+        if ((uint16_t)half_word_9c960() % 10u == 0u &&
+            !(object_type_limit(linked_address) * g_linked_unit_limit_factor >= linked->current_limit)) {
+            int16_t selected;
+
+            dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x4bu, 0u, 0u, 0u);
+            dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x46u, 0u, 0u, 0u);
+            selected = (int16_t)(g_grid_secondary_selector >> 16);
+            if (selected == linked->parent_identifier && linked->state == 0x0e &&
+                !(g_gauge_fraction >= g_linked_unit_transition_gauge))
+                transition_indexed_object_state(selected, 1u);
+        }
+
+        if (unit->state == 2)
+            dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x4cu, 0u, 0u, 0u);
+        if (linked->state != 0x0e) {
+            reset_unit_slot_775f0((uint32_t)(int32_t)unit_index, (uint32_t)(int32_t)linked_index);
+            assign_slot_77088(unit_address, slot);
         }
     }
 }

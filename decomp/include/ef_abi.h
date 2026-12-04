@@ -7234,7 +7234,7 @@ void guest_fn_294ec(int16_t unit); /* 0x294ec AX */
 void guest_fn_24f08(void); /* 0x24f08 */
 void guest_fn_257d0(uint8_t flag); /* 0x257d0 AL */
 void guest_fn_25c98(uint8_t flag); /* 0x25c98 AL */
-void guest_fn_770d4(int16_t slot); /* 0x770d4 */
+void update_linked_unit_slots_770d4(int16_t slot); /* 0x770d4 */
 void update_current_object_engagement_6c710(void);
 
 void age_effect_nodes_288c8(void);
@@ -8282,7 +8282,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_24f08 modify [eax]
 #pragma aux guest_fn_257d0 modify [eax]
 #pragma aux guest_fn_25c98 modify [eax]
-#pragma aux guest_fn_770d4 modify [eax]
+#pragma aux update_linked_unit_slots_770d4 parm [eax] modify exact [eax]
 #pragma aux update_current_object_engagement_6c710 parm [] modify exact [eax]
 #pragma aux refresh_scene_formation_37934 parm [eax] modify exact [eax]
 #pragma aux scan_unit_contact_links_73500 parm [eax] modify exact [eax]
