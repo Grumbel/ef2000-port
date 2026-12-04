@@ -1884,7 +1884,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ea4a7	forward_or_clear_ea4a7	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ea4a7 (16 bytes); Forward a non-zero value to 0xfa8a0, else clear via 0x10ddf7.; callers 8b39c@8b3dd; docs/compiler-abi.md
 0x000ebe79	report_error_14_ebe79			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ebe79 (7 bytes); Report error code 14.; callers 9d55d@9d6b8,9d55d@9d6ea; docs/compiler-abi.md
 0x000f9ecd	call_110123_f9ecd			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f9ecd (5 bytes); Call 0x110123.; callers b33ac@b33bd; docs/compiler-abi.md
-0x00109070	reset_with_saved_byte_109070			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00109070 (19 bytes); Reset via 0xe6120 then continue with the saved byte.; callers e1958@e1b2d; docs/compiler-abi.md
+0x00109070	reset_with_saved_byte_109070	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Set text, caret pointer, insert mode pointer and limit; tail-dispatch saved key.
 0x00109440	run_pair_109440			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00109440 (10 bytes); Run 0x10944c then 0x118b60.; callers e474c@e4763; docs/compiler-abi.md
 0x0010ddf7	return_minus_one_10ddf7		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0010ddf7 (5 bytes); Return -1.; callers ea4a7@ea4af; docs/compiler-abi.md
 0x0010e4d3	run_with_ebx_10e4d3	EAX:uint32_t,EDX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0010e4d3 (10 bytes); Run 0x10e4dd with the second argument also in EBX.; callers edb2d@edb92,110130@110160; docs/compiler-abi.md

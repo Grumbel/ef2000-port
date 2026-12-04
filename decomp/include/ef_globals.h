@@ -734,6 +734,11 @@ extern int16_t g_active_area_y; /* 0x41eef8 */
 extern int16_t g_active_area_width; /* 0x41eefa */
 extern int16_t g_pointer_y; /* 0x41eefc, stored by the hit test */
 extern int16_t g_pointer_x; /* 0x41eefe, stored by the hit test */
+extern int16_t g_ui_cursor_x;
+extern int16_t g_ui_cursor_y;
+extern uint16_t g_selected_entry_field21;
+extern const char g_view_edit_overwrite_mode[];
+extern const char g_view_edit_insert_mode[];
 extern int16_t g_active_area_height; /* 0x41ef00 */
 extern uint16_t g_magnifier_zoom; /* 0x137210 */
 

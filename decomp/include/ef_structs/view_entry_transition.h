@@ -7,7 +7,9 @@
 #include "ef_types.h"
 
 typedef struct EF_PACKED ef_view_entry {
-    uint8_t reserved_00[0x0a];
+    uint8_t reserved_00[4];
+    uint16_t width;
+    uint8_t reserved_06[4];
     uint16_t selection;
     uint16_t event_flags;
     uint8_t reserved_0e[6];
@@ -17,7 +19,16 @@ typedef struct EF_PACKED ef_view_entry {
     uint8_t flags;
     uint8_t reserved_1e[3];
     ef_addr32 next;
-    uint8_t reserved_25[0x48];
+    uint8_t reserved_25[2];
+    ef_addr32 edit_text;
+    uint16_t edit_x;
+    int16_t edit_y;
+    uint16_t edit_inner_width;
+    uint8_t reserved_31[12];
+    uint16_t edit_limit;
+    uint8_t reserved_3f[0x11];
+    uint8_t owner_id;
+    uint8_t reserved_51[0x1c];
     ef_addr32 result;
     ef_addr32 callback;
     ef_addr32 result_destination;
@@ -29,6 +40,13 @@ typedef struct EF_PACKED ef_view_entry {
     uint8_t shortcut;
 } ef_view_entry;
 
+EF_STATIC_ASSERT(view_entry_width_off, offsetof(ef_view_entry, width) == 4);
+EF_STATIC_ASSERT(view_entry_edit_text_off, offsetof(ef_view_entry, edit_text) == 0x27);
+EF_STATIC_ASSERT(view_entry_edit_x_off, offsetof(ef_view_entry, edit_x) == 0x2b);
+EF_STATIC_ASSERT(view_entry_edit_y_off, offsetof(ef_view_entry, edit_y) == 0x2d);
+EF_STATIC_ASSERT(view_entry_edit_inner_width_off, offsetof(ef_view_entry, edit_inner_width) == 0x2f);
+EF_STATIC_ASSERT(view_entry_edit_limit_off, offsetof(ef_view_entry, edit_limit) == 0x3d);
+EF_STATIC_ASSERT(view_entry_owner_off, offsetof(ef_view_entry, owner_id) == 0x50);
 EF_STATIC_ASSERT(view_entry_selection_off, offsetof(ef_view_entry, selection) == 0x0a);
 EF_STATIC_ASSERT(view_entry_event_flags_off, offsetof(ef_view_entry, event_flags) == 0x0c);
 EF_STATIC_ASSERT(view_entry_first_mask_off, offsetof(ef_view_entry, first_word_mask) == 0x14);

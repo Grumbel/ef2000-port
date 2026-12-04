@@ -258,11 +258,12 @@ void call_110123_f9ecd(void)
     guest_fn_110123_s();
 }
 
-/* 0x109070, 19 bytes. Reset via 0xe6120 then continue with the saved byte. */
-void reset_with_saved_byte_109070(void)
+/* 0x109070, 19 bytes. Set editor operands and dispatch the saved key. */
+uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
+                                      ef_addr32 insert_mode, uint32_t limit)
 {
-    guest_fn_e6120_s(0);
-    guest_fn_e6144_s(EF_U8(0x0041f833u));
+    set_settings_e6120(text, caret, insert_mode, limit, 0);
+    return edit_buffer_key_e6144(EF_U8(0x0041f833u));
 }
 
 /* 0x109440, 10 bytes. Run 0x10944c then 0x118b60. */

@@ -3698,7 +3698,9 @@ void set_scratch_name_e3ffc(ef_addr32 name);
 uint32_t forward_or_clear_ea4a7(uint32_t value);
 void report_error_14_ebe79(void);
 void call_110123_f9ecd(void);
-void reset_with_saved_byte_109070(void);
+uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
+                                      ef_addr32 insert_mode, uint32_t limit);
+uint32_t edit_buffer_key_e6144(uint32_t key); /* 0xe6144 EAX */
 void run_pair_109440(void);
 uint32_t return_minus_one_10ddf7(void);
 void run_with_ebx_10e4d3(uint32_t a, uint32_t b);
@@ -8231,6 +8233,8 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux dispatch_view_entry_transition_f18a4 parm [eax] value [eax] modify exact [eax]
 #pragma aux dispatch_view_shortcut_f1a70 parm [] value [eax] modify exact [eax]
 #pragma aux dispatch_extended_view_entry_e1958 parm [eax] modify exact [eax]
+#pragma aux reset_with_saved_byte_109070 parm [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax]
+#pragma aux edit_buffer_key_e6144 parm [eax] value [eax] modify exact [eax]
 #pragma aux update_key_view_3122c parm [] modify exact [eax]
 #pragma aux guest_fn_9d72c_x parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b45fa parm [8087] value [8087] modify [eax]

@@ -1,1 +1,18 @@
-{"address":"0x00109070","function_size":19,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x109070",
+  "function_size": 19,
+  "cases": [
+    {"name":"key_01_mode_0","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"01"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000000000000"}]},
+    {"name":"key_01_mode_1","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"01"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000001000000"}]},
+    {"name":"key_1c_mode_0","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"1c"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000000000000"}]},
+    {"name":"key_1c_mode_1","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"1c"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000001000000"}]},
+    {"name":"key_1d_mode_0","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"1d"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000000000000"}]},
+    {"name":"key_1d_mode_1","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"1d"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000001000000"}]},
+    {"name":"key_74_mode_0","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"74"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000000000000"}]},
+    {"name":"key_74_mode_1","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"74"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000001000000"}]},
+    {"name":"key_0e_mode_0","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"0e"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000000000000"}]},
+    {"name":"key_0e_mode_1","registers":{"eax":"0x1e7000","edx":"0x1e7100","ebx":"0x1e7104","ecx":"0x20","esi":"0x12345678","edi":"0x43215678","ebp":"0xabcdef98"},"memory":[{"address":"0x41f833","hex":"0e"},{"address":"0x1e7000","hex":"7465737400"},{"address":"0x1e7100","hex":"0400000001000000"}]}
+  ]
+}
