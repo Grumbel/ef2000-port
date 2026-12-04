@@ -1286,5 +1286,6 @@ addr	size	type	name	evidence	notes
 0x00186494	8	const double	g_engagement_eligible_grid_threshold	6c898 compares target score	engagement threshold
 0x00125990	variable	ef_scene_formation_slot[][10]	g_scene_formation_slots	37a90 reads placement and offsets	ten member entries per formation
 0x00183374	52	const char[]	g_scene_formation_type_error	37af1 sends this diagnostic	unknown placement type
-0x0012863f	variable	ef_unit_link_range[]	g_unit_link_ranges	735a1 reads the range using aircraft class	0xe5-byte aircraft profile stride
+0x00128637	variable	ef_unit_link_range[]	g_unit_link_ranges	73210 and 73500 use range parameters by aircraft class	0xe5-byte aircraft profile stride
 0x001f71d4	1	uint8_t	g_unit_link_notice_enabled	73646 gates event 0x80	contact link notification flag
+0x00186b1c	8	double	g_unit_link_axis_tolerance	734b1 compares the source axis offset difference	near-axis tolerance for mode 1 contact checks

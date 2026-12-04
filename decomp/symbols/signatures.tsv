@@ -4102,3 +4102,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0006c710	update_current_object_engagement_6c710			ebx,ecx,edx,esi,edi,ebp	0	Current object engagement update; caller 6c707 ignores EAX.
 0x00037934	refresh_scene_formation_37934	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Refresh formation positions; callers 37f9a and 38163.
 0x00073500	scan_unit_contact_links_73500	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Scan one contact link slot; caller 6c8ef.
+0x00073210	check_unit_link_candidate_73210	AX:int16_t,DX:int16_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t,[ESP+32]:uint32_t,[ESP+36]:uint32_t,[ESP+40]:uint32_t,[ESP+44]:uint32_t	AL:uint8_t	ebx,ecx,esi,edi,ebp	44	Contact candidate test; only the low byte of mode is used.

@@ -8261,7 +8261,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux update_current_object_engagement_6c710 parm [] modify exact [eax]
 #pragma aux refresh_scene_formation_37934 parm [eax] modify exact [eax]
 #pragma aux scan_unit_contact_links_73500 parm [eax] modify exact [eax]
-#pragma aux check_unit_link_candidate_73210 parm [eax] [edx] value [al] modify exact [eax edx]
+#pragma aux check_unit_link_candidate_73210 parm routine [eax] [edx] value [al] modify exact [eax edx]
 #pragma aux guest_fn_2479c_x modify [eax ebx edx]
 #pragma aux register_view_target_2479c parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux guest_fn_e86f7_x modify exact [ecx]

@@ -10,12 +10,21 @@
 typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_00[0x14];
     int32_t index_packed;             /* +0x14, signed high word */
-    uint8_t unknown_18[0xd1];
+    uint8_t unknown_18[0x0c];
+    uint8_t flags;                    /* +0x24 */
+    uint8_t unknown_25[0x24];
+    double position[3];               /* +0x49 */
+    uint8_t unknown_61[0x30];
+    double reference_axis_offset;     /* +0x91 */
+    uint8_t unknown_99[0x50];
     uint8_t class_code;               /* +0xe9 */
     uint8_t unknown_ea[0x8d];
     double current_limit;             /* +0x177 */
 } ef_motion_object;
 EF_STATIC_ASSERT(ef_motion_object_index_off, offsetof(ef_motion_object, index_packed) == 0x14);
+EF_STATIC_ASSERT(ef_motion_object_flags_off, offsetof(ef_motion_object, flags) == 0x24);
+EF_STATIC_ASSERT(ef_motion_object_position_off, offsetof(ef_motion_object, position) == 0x49);
+EF_STATIC_ASSERT(ef_motion_object_axis_off, offsetof(ef_motion_object, reference_axis_offset) == 0x91);
 EF_STATIC_ASSERT(ef_motion_object_class_off, offsetof(ef_motion_object, class_code) == 0xe9);
 EF_STATIC_ASSERT(ef_motion_object_limit_off, offsetof(ef_motion_object, current_limit) == 0x177);
 

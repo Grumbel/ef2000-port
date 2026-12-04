@@ -81,3 +81,70 @@ void scan_unit_contact_links_73500(int16_t index)
         break;
     }
 }
+
+/* 0x73210, 749 bytes. Check whether a unit qualifies as a contact. */
+uint8_t check_unit_link_candidate_73210(int16_t source, int16_t target, double range,
+                                        double azimuth, double elevation, double azimuth_limit,
+                                        double elevation_limit, uint32_t mode)
+{
+    const ef_motion_object *source_unit;
+    const ef_motion_object *target_unit;
+    const ef_unit_link_scan *scan;
+    ef_addr32 source_addr;
+    ef_addr32 target_addr;
+    double displacement[3];
+    double local[3];
+    volatile double bearing;
+    volatile double pitch;
+    volatile double distance_limit;
+
+    source_addr = lookup_filtered_indexed_object(source);
+    if (source_addr == 0)
+        return 0;
+    target_addr = lookup_filtered_indexed_object(target);
+    if (target_addr == 0)
+        return 0;
+
+    source_unit = ef_guest_memory_ptr(source_addr);
+    target_unit = ef_guest_memory_ptr(target_addr);
+    scan = ef_guest_memory_ptr(source_addr);
+    if (source != g_watched_unit && scan->throttle_link_checks != 0) {
+        uint16_t sample = (uint16_t)half_word_9c960();
+        if (sample % (75 / g_simulation_tick_step) != 0)
+            return 0;
+    }
+    if (source == target || (target_unit->flags & 8) != 0)
+        return 0;
+
+    if ((uint8_t)mode != 1 && g_unit_link_ranges[source_unit->class_code].candidate_range == 0)
+        return 0;
+
+    displacement[0] = target_unit->position[0] - source_unit->position[0];
+    displacement[1] = target_unit->position[1] - source_unit->position[1];
+    displacement[2] = target_unit->position[2] - source_unit->position[2];
+    mul_object_matrix_transpose_vector((ef_addr32)displacement, (ef_addr32)local, source);
+    bearing = atan2_b4620(local[2], local[0]);
+    pitch = atan2_b4620(local[1], local[0]);
+
+    if ((uint8_t)mode != 1) {
+        distance_limit = g_unit_link_ranges[source_unit->class_code].candidate_range;
+        if (indexed_object_distance(source, target) > distance_limit)
+            return 0;
+    }
+    if (abs_double_b427c(bearing - azimuth) > azimuth_limit ||
+        abs_double_b427c(pitch - elevation) > elevation_limit)
+        return 0;
+
+    if ((uint8_t)mode == 1) {
+        distance_limit = pow_b3fec(g_unit_link_ranges[target_unit->class_code].range_factor, 0.25) * range;
+        if (indexed_object_distance(source, target) > distance_limit)
+            return 0;
+        if (!(abs_double_b427c(axis_offset_6a760(source, target) -
+                               source_unit->reference_axis_offset) >= g_unit_link_axis_tolerance) &&
+            target_unit->position[2] > source_unit->position[2])
+            return 0;
+    }
+
+    return (uint8_t)store_scaled_vectors_7b08c((ef_addr32)source_unit->position,
+                                             (ef_addr32)target_unit->position) == 0;
+}

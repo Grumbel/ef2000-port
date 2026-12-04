@@ -181,6 +181,7 @@ extern ef_addr32 g_current_object; /* 0x001f71bc, pointer to active object */
 extern ef_addr32 g_current_object_target;
 #include "ef_structs/unit_link_scan.h"
 extern ef_unit_link_range g_unit_link_ranges[];
+extern double g_unit_link_axis_tolerance; /* 0x186b1c */
 extern uint8_t g_unit_link_notice_enabled;
 extern const double g_engagement_notice_threshold;
 extern const double g_engagement_default_threshold;
