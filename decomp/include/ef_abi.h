@@ -1739,7 +1739,10 @@ void update_approach_710a4(void); /* 0x710a4 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux update_approach_710a4 modify [eax]
 #endif
-void guest_fn_73500(int32_t a); /* 0x73500 */
+void scan_unit_contact_links_73500(int16_t index);
+uint8_t check_unit_link_candidate_73210(int16_t source, int16_t target, double range,
+                                        double azimuth, double elevation, double azimuth_limit,
+                                        double elevation_limit, uint32_t mode); /* 0x73210 */
 void guest_fn_73c38(int32_t a); /* 0x73c38 */
 void guest_fn_73d1c(int32_t a); /* 0x73d1c */
 void guest_fn_7bc0(int32_t a, uint32_t b); /* 0x7bc0 */
@@ -8257,6 +8260,8 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_770d4 modify [eax]
 #pragma aux update_current_object_engagement_6c710 parm [] modify exact [eax]
 #pragma aux refresh_scene_formation_37934 parm [eax] modify exact [eax]
+#pragma aux scan_unit_contact_links_73500 parm [eax] modify exact [eax]
+#pragma aux check_unit_link_candidate_73210 parm [eax] [edx] value [al] modify exact [eax edx]
 #pragma aux guest_fn_2479c_x modify [eax ebx edx]
 #pragma aux register_view_target_2479c parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux guest_fn_e86f7_x modify exact [ecx]

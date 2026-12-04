@@ -179,6 +179,9 @@ extern double g_grid_cell_step_rate; /* 0x1a3140, rate of the current 0x2e740 st
 extern ef_addr32 g_world_grid_base; /* 0x0019bb58, pointer to 0xca-byte records */
 extern ef_addr32 g_current_object; /* 0x001f71bc, pointer to active object */
 extern ef_addr32 g_current_object_target;
+#include "ef_structs/unit_link_scan.h"
+extern ef_unit_link_range g_unit_link_ranges[];
+extern uint8_t g_unit_link_notice_enabled;
 extern const double g_engagement_notice_threshold;
 extern const double g_engagement_default_threshold;
 extern const double g_engagement_eligible_grid_threshold;

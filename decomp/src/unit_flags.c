@@ -38,7 +38,7 @@ void refresh_player_6c8e0(void)
 {
     uint8_t i;
     for (i = 0; i < 8; ++i)
-        guest_fn_73500(EF_S32(0x001f71c6u) >> 16);
+        scan_unit_contact_links_73500((int16_t)g_grid_secondary_selector);
     if (EF_U8(EF_U32(0x001f71bcu) + 0x141u) != 0)
         guest_fn_73c38(EF_S32(0x001f71c6u) >> 16);
     guest_fn_73d1c(EF_S32(0x001f71c6u) >> 16);

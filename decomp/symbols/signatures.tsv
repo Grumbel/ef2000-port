@@ -4101,3 +4101,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e6144	edit_buffer_key_e6144	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Handle a key in the configured text editor; callers 48ff2, 10907e and 1091bb.
 0x0006c710	update_current_object_engagement_6c710			ebx,ecx,edx,esi,edi,ebp	0	Current object engagement update; caller 6c707 ignores EAX.
 0x00037934	refresh_scene_formation_37934	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Refresh formation positions; callers 37f9a and 38163.
+0x00073500	scan_unit_contact_links_73500	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Scan one contact link slot; caller 6c8ef.
