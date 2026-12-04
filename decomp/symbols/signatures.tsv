@@ -4117,3 +4117,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0005bd8c	draw_tactical_flight_readout_5bd8c			ebx,ecx,edx,esi,edi,ebp	0	Draw flight readout; sole direct call at 597bf.
 0x0005ebb8	rebuild_tactical_feature_segments_5ebb8			ebx,ecx,edx,esi,edi,ebp	0	Build feature segments; sole direct caller 5eaa4 at 5eb90.
 0x000cafc8	apply_campaign_record_events_cafc8	EAX:ef_addr32,EDX:ef_addr32,EBX:int32_t		ecx,esi,edi,ebp	0	Apply campaign event records; sole direct caller b0f5c at b1311.
+0x0005cbc8	update_tactical_cursor_5cbc8			ebx,ecx,edx,esi,edi,ebp	0	Update target cursor; sole direct caller 601c at 60b4.

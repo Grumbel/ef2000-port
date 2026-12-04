@@ -4890,6 +4890,7 @@ void report_contact_73964(int16_t a, int16_t b); /* 0x73964 AX/DX */
 uint32_t guest_fn_2bb64(int32_t id); /* 0x2bb64 AX -> AX */
 void compute_view_marker_75f00(void);
 void update_frame_display(void);
+void update_tactical_cursor_5cbc8(void); /* 0x5cbc8 */
 void update_cockpit_frame(void);
 void prepare_cockpit_geometry(void);
 void update_warning_lamps(ef_addr32 previous_unit);

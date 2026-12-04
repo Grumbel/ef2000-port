@@ -1359,3 +1359,22 @@ addr	size	type	name	evidence	notes
 0x00185ffa	8	double	g_tactical_feature_half_scale	0x5ebb8	Half extent multiplier
 0x0018f318	8	double	g_campaign_record_blend	0xcafc8	Blend factor for campaign record statistics
 0x0018f320	8	double	g_campaign_event_weight	0xcafc8	Scale from event share to campaign record statistic
+0x00214549	1	uint8_t	g_tactical_angles_locked	0x5cbc8	Select the saved camera orientation and origin
+0x002117b0	12	int32_t[3]	g_tactical_view_origin	0x5cbc8	Three tactical camera coordinates
+0x00127d3e	2	int16_t	g_tactical_view_yaw	0x5cbc8	Tactical camera yaw word
+0x001a821c	4	ef_addr32	g_tactical_selected_object	0x5cbc8	Selected object position
+0x001a8210	4	ef_addr32	g_tactical_cursor_lock	0x5cbc8	Target reached by the cursor
+0x001282c5	1	uint8_t	g_tactical_panel_mode	0x5cbc8	Active tactical panel mode
+0x0012b4c4	1	uint8_t	g_tactical_entry_retains_lock	0x5cbc8	Keep lock for the entry panel
+0x001a6d19	1	uint8_t	g_tactical_cursor_visible	0x5cbc8	Cursor projection and range gate
+0x001a6d1a	1	uint8_t	g_tactical_cursor_offscreen	0x5cbc8	Projection lies outside tactical bounds
+0x001a6b0c	4	int16_t[2]	g_tactical_projected_cursor	0x5cbc8	Projected X and Y coordinates
+0x001a6cd8	2	int16_t	g_tactical_target_cursor_x	0x5cbc8	Animated cursor X coordinate
+0x001a6cd6	2	int16_t	g_tactical_target_cursor_y	0x5cbc8	Animated cursor Y coordinate
+0x001281f8	2	uint16_t	g_tactical_cursor_lock_timer	0x5cbc8	Timer set when the cursor reaches the target
+0x00185fb2	8	double	g_tactical_position_scale	0x5cbc8	First position conversion multiplier
+0x00185fba	8	double	g_tactical_position_factor	0x5cbc8	Second position conversion multiplier
+0x001f7018	8	double	g_tactical_target_angle	0x5cbc8	Absolute target angle from the indexed projection
+0x00185fc2	8	double	g_tactical_target_angle_limit	0x5cbc8	Default target angle limit
+0x00185fca	8	double	g_tactical_target_alt_angle_limit	0x5cbc8	Target angle limit for station code 2
+0x00142e08	16384	int16_t[0x2000]	g_tactical_cosine_table	0x5cbc8	Q15 cosine samples indexed by unsigned heading
