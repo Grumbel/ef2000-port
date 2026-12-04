@@ -4095,3 +4095,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0003122c	update_key_view_3122c			ebx,ecx,edx,esi,edi,ebp	0	Update active camera mode and publish its view; callers 4d4a4, 95f8e, 95fab.
 0x000d66c2	poll_gameport_d66c2		EAX:uint32_t	ebx,esi,edi,ebp	0	Gameport poll; calls at d6697 and d6985 test the result for zero.
 0x000d6960	poll_gameport_cursor_d6960			ebx,ecx,edx,esi,edi,ebp	0	GUI input callback through the poll hook at 15bab8.
+0x000f18a4	dispatch_view_entry_transition_f18a4	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Dispatch previous and current view entries; caller ac6a2.
+0x000e1958	dispatch_extended_view_entry_e1958	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Extended view entry dispatch; callers f1930 and f1a30 supply the entry.
