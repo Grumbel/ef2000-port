@@ -1,1 +1,45 @@
-{"address":"0x000e6120","function_size":35,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000","ecx":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0xe6120",
+  "function_size": 35,
+  "notes": "Verify the register and stack arguments are stored at the five editor state offsets and the callee pops the stack option.",
+  "cases": [
+    {
+      "name": "editor_settings_0",
+      "registers": {
+        "eax": "0x0",
+        "edx": "0x0",
+        "ebx": "0x0",
+        "ecx": "0x0"
+      },
+      "stack_args": [
+        "0x0"
+      ]
+    },
+    {
+      "name": "editor_settings_1",
+      "registers": {
+        "eax": "0x1e7000",
+        "edx": "0x1e7100",
+        "ebx": "0x1e7104",
+        "ecx": "0x78"
+      },
+      "stack_args": [
+        "0x7"
+      ]
+    },
+    {
+      "name": "editor_settings_2",
+      "registers": {
+        "eax": "0xabcdef98",
+        "edx": "0xfffe12",
+        "ebx": "0x1234",
+        "ecx": "0xffffffff"
+      },
+      "stack_args": [
+        "0x43215678"
+      ]
+    }
+  ]
+}

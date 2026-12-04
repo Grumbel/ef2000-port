@@ -894,6 +894,9 @@ extern int16_t g_element_clip_y; /* 0x41ec0a */
 extern int16_t g_element_clip_w; /* 0x41ec0c */
 extern int16_t g_element_clip_h; /* 0x41ec0e */
 extern uint8_t g_scancode_ascii[256]; /* 0x15b62c */
+extern uint8_t g_shifted_scancode_ascii[];
+#include "ef_structs/text_edit.h"
+extern ef_text_edit_state g_text_edit_state;
 
 extern uint32_t g_ail_drivers[16]; /* 0x004dd670 */
 extern ef_addr32 g_map_sprite_sheet; /* 0x00126570 */

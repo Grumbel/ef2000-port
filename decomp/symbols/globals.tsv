@@ -1278,3 +1278,5 @@ addr	size	type	name	evidence	notes
 0x0041f790	128	uint8_t[128]	g_keyboard_held_keys	cd554 scans indices 1 through 127	per-scancode keyboard hold state
 0x00190850	7	const char[]	g_view_edit_overwrite_mode	e19ee selects this mode	caret mode name at editor entry
 0x00190858	7	const char[]	g_view_edit_insert_mode	e1b45 selects this mode	caret mode name for nonzero editor state
+0x00433ed0	20	ef_text_edit_state	g_text_edit_state	e6120 writes and e6144 reads	text buffer, caret, limit and editor options
+0x0015b6ad	129	uint8_t[129]	g_shifted_scancode_ascii	e6326 indexes by saved scan code	shifted view of the scan code translation table

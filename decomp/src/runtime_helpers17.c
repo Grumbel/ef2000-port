@@ -28,11 +28,11 @@ void select_page_e3c6c(uint32_t stack_page)
 /* 0xe6120, 35 bytes. Store five scalar settings. */
 void set_settings_e6120(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t stack_e)
 {
-    EF_U32(0x00433ed4u) = a;
-    EF_U32(0x00433ed8u) = b;
-    EF_U32(0x00433ee0u) = c;
-    EF_U32(0x00433edcu) = d;
-    EF_U32(0x00433ed0u) = stack_e;
+    g_text_edit_state.text = a;
+    g_text_edit_state.caret = b;
+    g_text_edit_state.insert_mode = c;
+    g_text_edit_state.limit = d;
+    g_text_edit_state.options = stack_e;
 }
 
 /* 0xe7c50, 63 bytes. Store a word into the 0x190c3c page table entry. */
