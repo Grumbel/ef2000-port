@@ -49,3 +49,63 @@ void fly_to_target_waypoint_6f504(void)
 	cell = current_cell_record();
 	guest_fn_6f758((ef_addr32)(uintptr_t)point, EF_U8(cell + CELL_FLIGHT_MODE), EF_F64(cell + CELL_FLIGHT_SPEED));
 }
+
+#define FLIGHT_ADDRESS(object) ((ef_addr32)(uintptr_t)(object))
+
+static void build_flight_turn_frame(void)
+{
+    cross_product_doubles(FLIGHT_ADDRESS(g_flight_turn_cross),
+                          FLIGHT_ADDRESS(g_flight_forward_direction),
+                          FLIGHT_ADDRESS(g_flight_target_direction));
+    normalize_vector_b4424(FLIGHT_ADDRESS(g_flight_turn_axis),
+                           FLIGHT_ADDRESS(g_flight_turn_cross));
+    cross_product_doubles(FLIGHT_ADDRESS(g_flight_bank_axis),
+                          FLIGHT_ADDRESS(g_flight_turn_axis),
+                          FLIGHT_ADDRESS(g_flight_forward_direction));
+    g_flight_bank = atan2_b4620(g_flight_bank_axis[2], g_flight_turn_axis[2]);
+    build_flight_rotation_88e98(g_flight_heading, g_flight_pitch, g_flight_bank,
+                                FLIGHT_ADDRESS(g_flight_turn_matrix));
+    matrix_vector_88e50(FLIGHT_ADDRESS(g_flight_local_target_delta),
+                        FLIGHT_ADDRESS(g_flight_target_delta),
+                        FLIGHT_ADDRESS(g_flight_turn_matrix));
+}
+
+/* 0x89fbc, 542 bytes. Turn the flight vector toward the target. */
+void steer_flight_vector_89fbc(void)
+{
+    volatile double density_scale;
+    volatile double load;
+    double direction;
+    double available_turn;
+
+    build_flight_turn_frame();
+    direction = g_flight_local_target_delta[1] < 0.0 ? -1.0 : 1.0;
+
+    density_scale = g_flight_density * g_flight_turn_scale;
+    /* The initial rate uses the unrounded density product. The load
+     * comparison below uses the copy the guest stores as a double. */
+    g_flight_turn_rate = (g_flight_density * g_flight_turn_scale) *
+                        g_flight_speed * g_flight_turn_coefficient / g_flight_mass;
+    available_turn = square_double_b3fd0(g_flight_speed) * density_scale *
+                     g_flight_turn_coefficient;
+    load = g_flight_load_limit * g_flight_gravity;
+    /* Unordered x87 comparisons also select the load-limited rate. */
+    if (!((g_flight_load_limit * g_flight_gravity) * g_flight_mass > available_turn))
+        g_flight_turn_rate = load / g_flight_speed;
+
+    g_flight_turn_step = g_flight_turn_rate * g_flight_frame_time;
+    if (g_flight_turn_step > g_flight_turn_limit)
+        g_flight_turn_step = g_flight_turn_limit;
+
+    g_flight_local_velocity[0] = guest_fn_b45a2(g_flight_turn_step) * g_flight_speed;
+    g_flight_local_velocity[2] = 0.0;
+    g_flight_local_velocity[1] = guest_fn_b45ac(g_flight_turn_step) * direction * g_flight_speed;
+    matrix_vector_88f6c(FLIGHT_ADDRESS(g_flight_world_velocity),
+                        FLIGHT_ADDRESS(g_flight_local_velocity),
+                        FLIGHT_ADDRESS(g_flight_turn_matrix));
+
+    if (g_ui_active_record_scan_latch == 0)
+        g_flight_world_velocity[2] = g_flight_gravity * g_flight_frame_time +
+                                     g_flight_world_velocity[2];
+    g_flight_heading = atan2_b4620(g_flight_world_velocity[1], g_flight_world_velocity[0]);
+}

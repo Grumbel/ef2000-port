@@ -1381,3 +1381,27 @@ addr	size	type	name	evidence	notes
 0x001972e0	4	ef_addr32	g_route_roster	0x706dc	Pointer to 34-byte roster entries
 0x0018682a	8	double	g_route_coordinate_scale	0x706dc	Fixed route-point coordinate scale
 0x00197270	16	double[][2]	g_route_feature_offsets	0x706dc	Longitudinal and lateral offsets by step level
+0x001fcc88	8	double	g_flight_turn_coefficient	0x89fbc	Aircraft turn coefficient
+0x001fcc90	8	double	g_flight_density	0x89fbc	Atmospheric density coefficient
+0x001fcc98	8	double	g_flight_turn_limit	0x89fbc	Maximum steering angle for this update
+0x001fcca0	8	double	g_flight_frame_time	0x89fbc	Flight integration frame time
+0x001fcef0	8	double	g_flight_turn_rate	0x89fbc	Current steering rate
+0x001fcf00	8	double	g_flight_turn_step	0x89fbc	Steering angle applied this frame
+0x001fcf08	8	double	g_flight_load_limit	0x89fbc	Flight model load limit
+0x001fcf10	8	double	g_flight_gravity	0x89fbc	Gravity used by the flight model
+0x001fcf18	24	double[3]	g_flight_local_velocity	0x89fbc	Turned velocity in local coordinates
+0x001fcf30	24	double[3]	g_flight_target_direction	0x89fbc	Normalized direction toward the target
+0x001fcf48	8	double	g_flight_speed	0x89fbc	Current flight speed
+0x001fcf50	8	double	g_flight_mass	0x89fbc	Mass from the flight model row
+0x001fcf70	24	double[3]	g_flight_turn_axis	0x89fbc	Normalized cross product for steering
+0x001fcfa0	24	double[3]	g_flight_target_delta	0x89fbc	Offset toward the target
+0x001fcfb8	24	double[3]	g_flight_turn_cross	0x89fbc	Cross product before normalization
+0x001fcfd0	8	double	g_flight_heading	0x89fbc	Heading derived from flight velocity
+0x001fcfd8	24	double[3]	g_flight_forward_direction	0x89fbc	Forward flight direction
+0x001fcff0	24	double[3]	g_flight_world_velocity	0x89fbc	World-space velocity
+0x001fd008	24	double[3]	g_flight_bank_axis	0x89fbc	Cross product used to derive bank
+0x001fd020	8	double	g_flight_pitch	0x89fbc	Current trajectory pitch
+0x001fd028	24	double[3]	g_flight_local_target_delta	0x89fbc	Target offset in flight coordinates
+0x001fd040	72	double[9]	g_flight_turn_matrix	0x89fbc	Rotation from flight to world coordinates
+0x001fd090	8	double	g_flight_bank	0x89fbc	Bank computed from the steering axis
+0x0018a5f0	8	double	g_flight_turn_scale	0x89fbc	Constant multiplier for turn rate

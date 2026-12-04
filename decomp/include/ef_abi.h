@@ -3608,6 +3608,8 @@ void guest_fn_6be28(void); /* 0x6be28 */
 
 /* float_helpers4.c */
 void store_scaled_angles_88ddc(ef_addr32 out, double a0, double a1, double a2);
+void steer_flight_vector_89fbc(void); /* 0x89fbc */
+void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out); /* 0x88e98 */
 void matrix_vector_88e50(ef_addr32 out, ef_addr32 vec, ef_addr32 m);
 void matrix_vector_88f6c(ef_addr32 out, ef_addr32 vec, ef_addr32 m);
 int32_t unit_vector_distance_8bf58(int16_t unit, ef_addr32 vec);
@@ -8181,6 +8183,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux make_record_17_82000 modify exact []
 #pragma aux fill_unit_entry_84ff0 modify exact []
 #pragma aux store_scaled_angles_88ddc modify exact []
+#pragma aux build_flight_rotation_88e98 parm routine [] modify [eax]
 #pragma aux rotation_matrix_88e98 modify exact []
 #pragma aux direction_vector_88fb4 modify exact []
 #pragma aux setup_camera_955c0 modify exact []
