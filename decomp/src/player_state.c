@@ -68,7 +68,7 @@ static int state_may_hand_over(void)
  * 13 hand over (0x6b344) when a random word is a multiple of 100, class 5
  * runs 0x770d4, and class 9 hands over when its configured target type
  * matches the target's while its byte 0xbb is clear; handing over needs states 1, 3, 4
- * and 0x6aeb4's consent. 0x6c710 ends the ground step. */
+ * and 0x6aeb4's consent. Finish by updating the current object's engagement. */
 void step_player_unit_6c488(void)
 {
     ef_addr32 unit = PLAYER_UNIT;
@@ -148,5 +148,5 @@ void step_player_unit_6c488(void)
         }
         break;
     }
-    guest_fn_6c710();
+    update_current_object_engagement_6c710();
 }

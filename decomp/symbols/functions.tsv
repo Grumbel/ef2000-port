@@ -1311,7 +1311,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0006c2a4	297	update_drag_terms_6c2a4	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0006c2a4.json	docs/compiler-abi.md; Derive the flight-model drag terms from the player's double at [0x1f71bc]+0x59 (v). g = -v * K(0x18644c) is stored at 0x; callers 6bd88@6be04; guest pending
 0x0006c3d0	99	notify_player_unit_6c3d0	unit_flags	compiles	game	confirmed	decomp/tests/0x0006c3d0.json	docs/compiler-abi.md; ; callers 6b6c8@6bbbd; guest pending
 0x0006c488	647	step_player_unit_6c488	player_state	compiles	game	confirmed	decomp/tests/0x0006c488.json	Player unit state dispatch: airborne states 7/9/10/11, ground refresh then states 1..7/9/15/16, type-class hand-over checks and the 0x6c710 tail.
-0x0006c710	463			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
+0x0006c710	463	update_current_object_engagement_6c710	object_engagement	spliced	game	confirmed	decomp/tests/0x0006c710.json	Update engagement and select a state transition from the target and grid score.
 0x0006c8e0	73	refresh_player_6c8e0	unit_flags	compiles	game	confirmed	decomp/tests/0x0006c8e0.json	docs/compiler-abi.md; ; callers 6c488@6c520; guest pending
 0x0006c92c	814			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
 0x0006cc5c	675			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.

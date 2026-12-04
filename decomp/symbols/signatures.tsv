@@ -4099,3 +4099,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e1958	dispatch_extended_view_entry_e1958	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Extended view entry dispatch; callers f1930 and f1a30 supply the entry.
 0x000f1a70	dispatch_view_shortcut_f1a70		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Dispatch pending keyboard shortcut; caller ac6db keeps EDX live and uses EAX as fallback.
 0x000e6144	edit_buffer_key_e6144	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Handle a key in the configured text editor; callers 48ff2, 10907e and 1091bb.
+0x0006c710	update_current_object_engagement_6c710			ebx,ecx,edx,esi,edi,ebp	0	Current object engagement update; caller 6c707 ignores EAX.
