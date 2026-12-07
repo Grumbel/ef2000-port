@@ -640,6 +640,8 @@ uint8_t query_indexed_object_feature(int16_t object, uint8_t code);
 uint8_t scene_node_is_registered(ef_addr32 node); /* 0x90050, EAX -> AL */
 void clear_scene_node_children(int16_t index); /* 0x90074, AX */
 void dispatch_scene_node_event(int16_t index, int16_t event, uint8_t code); /* 0x900c0, AX/BX/DL */
+int32_t scan_external_scene_weapons(uint32_t unused, int32_t x, int32_t scale,
+                                    int32_t z, int16_t weapon); /* 0x90438 */
 void visit_all_scene_nodes(void); /* 0x901ec, no arguments */
 ef_addr32 next_scene_node(ef_addr32 node); /* 0x9065c, EAX -> EAX */
 uint8_t scene_node_has_active_children(int16_t index); /* 0x906b4, AX -> AL */

@@ -1,0 +1,119 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x90438",
+  "function_size": 547,
+  "fpu_control": "0x127f",
+  "dead_arg_bytes": 4,
+  "notes": "Weapon type 0, empty or non-matching external rows, and a scale below the floor.",
+  "cases": [
+    {
+      "name": "scale_below_floor",
+      "registers": {
+        "eax": "0x11111111",
+        "ebx": "0xfffb6c20",
+        "ecx": "0x200",
+        "edx": "0x300",
+        "esi": "0x10",
+        "edi": "0x20",
+        "ebp": "0x30"
+      },
+      "stack_args": ["0"]
+    },
+    {
+      "name": "no_rows",
+      "registers": {
+        "eax": "0x11111111",
+        "ebx": "0",
+        "ecx": "0x200",
+        "edx": "0x300",
+        "esi": "0x10",
+        "edi": "0x20",
+        "ebp": "0x30"
+      },
+      "stack_args": ["0"],
+      "memory": [
+        {"address": "0x1a1506", "hex": "0000"}
+      ]
+    },
+    {
+      "name": "row_not_active",
+      "registers": {
+        "eax": "0x11111111",
+        "ebx": "0",
+        "ecx": "0x200",
+        "edx": "0x300",
+        "esi": "0x10",
+        "edi": "0x20",
+        "ebp": "0x30"
+      },
+      "stack_args": ["0"],
+      "memory": [
+        {"address": "0x1a1506", "hex": "0100"},
+        {"address": "0x1a14f8", "hex": "00004000"},
+        {"address": "0x400000", "hex": "00"}
+      ]
+    },
+    {
+      "name": "empty_slots",
+      "registers": {
+        "eax": "0x11111111",
+        "ebx": "0",
+        "ecx": "0x200",
+        "edx": "0x300",
+        "esi": "0x10",
+        "edi": "0x20",
+        "ebp": "0x30"
+      },
+      "stack_args": ["1"],
+      "memory": [
+        {"address": "0x1a1506", "hex": "0100"},
+        {"address": "0x1a14f8", "hex": "00004000"},
+        {"address": "0x400000", "hex": "01"},
+        {"address": "0x400028", "hex": "0000000000000000000000000000000000000000"}
+      ]
+    },
+    {
+      "name": "missing_node",
+      "registers": {
+        "eax": "0x11111111",
+        "ebx": "0x1000",
+        "ecx": "0x800",
+        "edx": "0x400",
+        "esi": "0x41",
+        "edi": "0x42",
+        "ebp": "0x43"
+      },
+      "stack_args": ["2"],
+      "memory": [
+        {"address": "0x1a1506", "hex": "0100"},
+        {"address": "0x1a14f8", "hex": "00004000"},
+        {"address": "0x400000", "hex": "01"},
+        {"address": "0x400028", "hex": "0100"}
+      ]
+    },
+    {
+      "name": "near_node",
+      "registers": {
+        "eax": "0x11111111",
+        "ebx": "0x10000",
+        "ecx": "0x800",
+        "edx": "0x400",
+        "esi": "0x41",
+        "edi": "0x42",
+        "ebp": "0x43"
+      },
+      "stack_args": ["0"],
+      "memory": [
+        {"address": "0x1a1506", "hex": "0100"},
+        {"address": "0x1a14f8", "hex": "00004000"},
+        {"address": "0x400000", "hex": "01"},
+        {"address": "0x400028", "hex": "0120"},
+        {"address": "0x211ae0", "hex": "0200"},
+        {"address": "0x211ad0", "hex": "00004100"},
+        {"address": "0x410000", "hex": "00004200"},
+        {"address": "0x420000", "hex": "000400000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"}
+      ]
+    }
+  ]
+}

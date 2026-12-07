@@ -976,6 +976,13 @@ extern uint8_t g_custom_player_mode; /* 0x125839, 1 numbers the first custom slo
 /* Campaign map update, 0x426a4. */
 extern int16_t g_map_row_count; /* 0x1a1506 */
 
+/* External-grid weapon scan, 0x90438. */
+extern double g_weapon_scan_scale; /* 0x18ab08 */
+extern double g_weapon_scan_step; /* 0x18ab10, 1/256 */
+extern double g_weapon_scan_floor; /* 0x18ab18 */
+extern double g_weapon_scan_shift_floor; /* 0x18ab20 */
+extern ef_addr32 g_current_scene_node; /* 0x20f430 */
+
 /* Active widget area and pointer, 0xab95c. */
 extern int16_t g_active_area_x; /* 0x41eef6 */
 extern int16_t g_active_area_y; /* 0x41eef8 */

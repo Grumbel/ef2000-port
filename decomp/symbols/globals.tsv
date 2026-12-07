@@ -1,5 +1,10 @@
 addr	size	type	name	evidence	notes
 0x00121e44	1	uint8_t	g_difficulty	0x43dd reads it on high-score insertion	active difficulty 1..3; see docs/highscores-reconstruction.md
+0x0018ab08	8	double	g_weapon_scan_scale	0x90438 fmul	scale applied to the EBX integer before the floor test
+0x0018ab10	8	double	g_weapon_scan_step	0x90438 fmul	exact 1/256
+0x0018ab18	8	double	g_weapon_scan_floor	0x90438 fcomp	-2200; below returns zero
+0x0018ab20	8	double	g_weapon_scan_shift_floor	0x90438 fcomp	shifted scale must reach this floor
+0x0020f430	4	ef_addr32	g_current_scene_node	0x90438 pointer compare	scene node skipped by the weapon scan
 0x001252a4	8	double	g_grid_visibility_distance	0x2dcac and 0x2dc56 x87 comparisons	threshold for reference/external distance predicates
 0x0012583a	1	uint8_t	g_external_grid_count	0x2dba4 reads count	upper bound for external grid link predicate loop
 0x00127da9	1	uint8_t	g_world_grid_mode	0x2b558/0x2dba4/0x2e030 read	conditional grid update and external search mode

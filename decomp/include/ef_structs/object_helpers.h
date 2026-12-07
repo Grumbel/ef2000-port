@@ -80,7 +80,9 @@ typedef struct EF_PACKED ef_scene_node {
     uint8_t unknown_10[4];
     int32_t index_packed;             /* +0x14 */
     uint16_t subkind;                 /* +0x18 */
-    uint8_t unknown_1a[8];
+    uint8_t unknown_1a[4];
+    int16_t segment_id;               /* +0x1e, passed to the segment test */
+    uint8_t unknown_20[2];
     uint16_t event_state;             /* +0x22 */
     uint8_t unknown_24[0x0c];
     uint8_t state_bits;               /* +0x30 */
@@ -96,6 +98,7 @@ EF_STATIC_ASSERT(ef_scene_position_off, offsetof(ef_scene_node, position) == 0);
 EF_STATIC_ASSERT(ef_scene_formation_heading_off, offsetof(ef_scene_node, formation_heading) == 0x0e);
 EF_STATIC_ASSERT(ef_scene_index_off, offsetof(ef_scene_node, index_packed) == 0x14);
 EF_STATIC_ASSERT(ef_scene_subkind_off, offsetof(ef_scene_node, subkind) == 0x18);
+EF_STATIC_ASSERT(ef_scene_segment_id_off, offsetof(ef_scene_node, segment_id) == 0x1e);
 EF_STATIC_ASSERT(ef_scene_state_off, offsetof(ef_scene_node, event_state) == 0x22);
 EF_STATIC_ASSERT(ef_scene_bits_off, offsetof(ef_scene_node, state_bits) == 0x30);
 EF_STATIC_ASSERT(ef_scene_owner_off, offsetof(ef_scene_node, owner_packed) == 0x36);
