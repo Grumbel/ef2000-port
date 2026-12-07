@@ -173,7 +173,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0000ca40	25	gui_alter_size_ca40	gui_callbacks_088	compiles	game	confirmed		gpwAlterSize. Copy the two size words in order, replacing AX with the last word and retaining high EAX.
 0x0000ca5c	573	print_page_entries_ca5c	game_helpers130	compiles	game	confirmed	decomp/tests/0x0000ca5c.json	Original 0xca5c (573 bytes)
 0x0000cccc	1475	gpwRedrawRoute		blocked	game	unverified		Triage classification, not yet individually attempted (GUI/UI event or drawing handler using Watcom register ABI and host-side widget/draw calls; no confirmed signature or differential).
-0x0000d290	671			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
+0x0000d290	671	fill_completion_events_d290	completion_events	compiles	game	confirmed	decomp/tests/0x0000d290.json	Fill 27-byte completion records from world-grid and external-grid rows. Index 0xff is skipped.
 0x0000d530	29	copy_runtime_input_state	runtime_small_ops	compiles	game	confirmed	decomp/tests/0x000d530.json	Three independent packed input fields; callers 418c4@418dd/45a54@45a79; guest pending
 0x0000d550	216	refresh_status_widgets_d550	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0000d550.json	docs/compiler-abi.md; Refresh the two status widgets (0x180850, 0x180728) while word 0x1f71d2 is set and byte 0x126576 is clear: refresh the f; callers none direct; guest pending
 0x0000d628	99	emit_and_advance_d628	game_helpers31	compiles	game	confirmed	decomp/tests/0x0000d628.json	docs/compiler-abi.md; Emit the pending message and, when idle, open the dialog and advance the page.; callers none direct; guest pending

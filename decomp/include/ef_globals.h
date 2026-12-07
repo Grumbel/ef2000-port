@@ -795,6 +795,10 @@ extern uint8_t g_scene_direction_changed; /* 0x1a6d1f */
 
 /* Completion array, 0xb00d0. */
 extern uint32_t g_completion_entry_count; /* 0x1379b4 */
+extern int32_t g_completion_entry_limit; /* 0x1379ac */
+extern ef_addr32 g_completion_entries; /* 0x1379c0, 0x1b-byte records */
+extern const char g_too_many_completion_events[]; /* 0x180b54 */
+extern double g_completion_height_divisor; /* 0x180b70 */
 
 /* Selected view-state sync, 0x6b608. */
 extern uint8_t g_view_state_sync_enabled; /* 0x122c50 */

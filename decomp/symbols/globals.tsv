@@ -640,7 +640,11 @@ addr	size	type	name	evidence	notes
 0x0015ba2c	1	uint8_t	g_mouse_button_down	f3f6c reads	nonzero while the button is held
 0x0015bab8	4	ef_addr32	g_input_poll_hook	f3d6a calls	input poll called before the motion is read
 0x0042920c	4	int32_t	g_directplay_selected_game	34226 stores, 3423a reads	zero-based game row chosen by opengamesell
+0x001379ac	4	int32_t	g_completion_entry_limit	0xd290 compares the running count	signed cap; above it calls the GUI error hook
 0x001379b4	4	uint32_t	g_completion_entry_count	b012c clears after allocating the completion array; d520 and b1a5c store, ca7e8 passes it to cb9f4	entry count of the 27-byte completion array (provisional)
+0x001379c0	4	ef_addr32	g_completion_entries	0xd290 writes 0x1b-byte records	completion record array
+0x00180b54	29	char[]	g_too_many_completion_events	0xd290 pushes this text	Too many completion events!
+0x00180b70	8	double	g_completion_height_divisor	0xd290 fdiv	exact -30.48
 0x001379b8	2	uint16_t	g_record_pool_state_word	b01fb clears after active count	meaning otherwise unknown
 0x001379bc	4	ef_addr32	g_active_record_pool	9a630 reads per iteration	54-byte records; allocated by b0138 caller
 0x0040d008	6	uint16_t[3]	g_event_totals	9a69a..9a6da ordered word additions	three wrapping totals

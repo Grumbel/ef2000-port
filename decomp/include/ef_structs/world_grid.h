@@ -16,7 +16,7 @@ typedef struct EF_PACKED ef_world_grid_cell {
     uint8_t current_mode;             /* +0x1a */
     uint8_t detail_mode;              /* +0x1b */
     int16_t adjacency_group;          /* +0x1c, selects 17-byte neighbor list */
-    uint8_t unknown_1e[2];
+    int16_t companion_mark;           /* +0x1e */
     uint8_t reset_state;              /* +0x20 */
     uint8_t unknown_21;
     int16_t reverse_link;             /* +0x22 */
@@ -61,6 +61,7 @@ EF_STATIC_ASSERT(ef_grid_type_off, offsetof(ef_world_grid_cell, object_type) == 
 EF_STATIC_ASSERT(ef_grid_mode_off, offsetof(ef_world_grid_cell, current_mode) == 0x1a);
 EF_STATIC_ASSERT(ef_grid_detail_off, offsetof(ef_world_grid_cell, detail_mode) == 0x1b);
 EF_STATIC_ASSERT(ef_grid_adjacency_off, offsetof(ef_world_grid_cell, adjacency_group) == 0x1c);
+EF_STATIC_ASSERT(ef_grid_companion_off, offsetof(ef_world_grid_cell, companion_mark) == 0x1e);
 EF_STATIC_ASSERT(ef_grid_locator_off, offsetof(ef_world_grid_cell, locator_packed) == 0x13);
 EF_STATIC_ASSERT(ef_grid_reset_off, offsetof(ef_world_grid_cell, reset_state) == 0x20);
 EF_STATIC_ASSERT(ef_grid_reverse_off, offsetof(ef_world_grid_cell, reverse_link) == 0x22);

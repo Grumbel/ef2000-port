@@ -3658,6 +3658,7 @@ double word_to_scaled_b4230(int16_t value);
 void fly_to_target_waypoint_6f504(void); /* 0x6f504 */
 void guest_fn_6f758(ef_addr32 point, uint8_t mode, double speed); /* 0x6f758 EAX/DL + stack double, callee cleanup */
 int32_t double_to_scaled_b4250(double value);
+int32_t fill_completion_events_d290(void); /* 0xd290, EAX = entry count */
 double abs_double_b427c(double value);
 double sign_double_b42b0(double value);
 double wrap_angle_b42f0(double value);
