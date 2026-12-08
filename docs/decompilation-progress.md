@@ -484,3 +484,4 @@ History before rev 5: `docs/decompilation-log-archive.md`.
 2026-12-08  B4  Recovered debug view page 0x3d4b0 (debug_page_view.c; 50/50 isolated differential cases); blocked 129 → 128, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered AI fire decision 0x28ed8 (weapon_launch.c; 500/500 isolated differential cases); blocked 128 → 127, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered trigger-zone scan 0x8e664 (effect_triggers.c; 300/300 isolated differential cases); blocked 127 → 126, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
+2026-12-08  B4  Recovered tally history push 0x9b8a0 (tally_history.c; 300/300 isolated differential cases); blocked 126 → 125, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun

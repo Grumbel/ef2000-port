@@ -2260,6 +2260,7 @@ void reset_mode_98280(void);
 void select_handlers_982a0(void);
 ef_addr32 alloc_zeroed_984f0(uint32_t size);
 void shift_tables_9bb64(ef_addr32 record);
+void record_tally_history_9b8a0(void);
 void guest_fn_6454c(void); /* 0x6454c */
 void collect_node_contacts_62edc(void); /* 0x62edc */
 void rank_air_contacts_633ac(void); /* 0x633ac */
