@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0010a220	update_flight_coefficients_10a220			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0010a220 (849 bytes); Refresh the derived flight-model coefficient doubles for the current Mach number.; docs/compiler-abi.md
 0x0002ff44	read_sequence_lists_2ff44			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002ff44 (720 bytes); Parse views\seq2.dat into the twenty sequence-list records at 0x19bf80.; docs/compiler-abi.md
 0x00094d08	update_flyby_camera_94d08			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00094d08 (756 bytes); Ease and apply the fly-by camera tracking 0x214458; pass and hand-over events.; callers misc_state, scene_view_dispatch; docs/compiler-abi.md
 0x00090c6c	move_targets_90c6c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00090c6c (739 bytes); Move, swing and ground-test the 40 practice targets.; callers mission_loop; docs/compiler-abi.md
