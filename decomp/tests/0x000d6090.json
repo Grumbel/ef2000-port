@@ -1,0 +1,6727 @@
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0xd6090",
+ "function_size": 679,
+ "fpu_control": "0x127f",
+ "max_instructions": 200000,
+ "notes": "Mode update 0xe9c00 is a counter stub; sin/cos/tan 0xb45ac/0xb45a2/0xb45fa are the original code.",
+ "cases": [
+  {
+   "name": "random_0",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "c96e5878c623c73f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "50d4aec67cc3f83f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "30870e9e2180debf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "87176aa8dc24f7bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "40514c9d6651b13f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "4c5ef661ad40e2bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "e04ef555a23efb3f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "1eeb6254c9e1f2bf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "3094a0dd39f9c1bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "f05c66dd6402e03f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "2c874f21e4960340"
+    },
+    {
+     "address": "0x432340",
+     "hex": "0053f66ac9cb9c3f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "74b3529a8df1f4bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "f05123e5a48ef83f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "84872fab12bae63f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "c72327608ef3f7bf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "8a043245f6aa0340"
+    },
+    {
+     "address": "0x432288",
+     "hex": "02253bca772c0740"
+    },
+    {
+     "address": "0x432220",
+     "hex": "0c0b3917e6c7fd3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "92bbe1b0d04d0340"
+    },
+    {
+     "address": "0x432298",
+     "hex": "5b99d036d039f2bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "6889e2545810f63f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "7c8cf137627e0a40"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "a083b147b90be0bf"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "62ddd015e0bf1cc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "68ee9d0061f5f2bf"
+    },
+    {
+     "address": "0x432250",
+     "hex": "58240e8b79efff3f"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "e01dd7a69ebc1d40"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_1",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "0d88cc5fbf1ec83f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "7447d00844ad0040"
+    },
+    {
+     "address": "0x432368",
+     "hex": "38ddc1688652f93f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "f6c095726c83f7bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "00b294b7fc0b9cbf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "f00c55f93a65d3bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "1c5b1c09191bed3f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "2cfb8442aab7fb3f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "f5a61245a77e03c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "74dda38caaa306c0"
+    },
+    {
+     "address": "0x432338",
+     "hex": "10bf56b0e11d0040"
+    },
+    {
+     "address": "0x432340",
+     "hex": "50cdd72244d1d9bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "50b53499cb2df93f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "6233d3ed1ee607c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "80543743a8f8d4bf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "e8359f5d9144f53f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "07fae78cf009fabf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "5a059d7e7c5f0540"
+    },
+    {
+     "address": "0x432220",
+     "hex": "6892e797bd440340"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "98b6dd3b1c8806c0"
+    },
+    {
+     "address": "0x432298",
+     "hex": "124c1a3e52c706c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "6038e20006cecf3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "b4aea477491b01c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "925447d1a36714c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "e08ade69306ef6bf"
+    },
+    {
+     "address": "0x432280",
+     "hex": "c22ba02f5cf420c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "d46e207ac70914c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "08a3306a6ce3f1bf"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_2",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "73b862dc242cb93f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "1e261877e77e0540"
+    },
+    {
+     "address": "0x432368",
+     "hex": "665373c7184905c0"
+    },
+    {
+     "address": "0x432370",
+     "hex": "6e6ad5c917ed03c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "62b603379c1a0040"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "a021b5cd32a7f63f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "acfa3e5a4b4bf03f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "d922fb083d6bf2bf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "50df171d5e57e43f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "688ddbd08481e43f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "3027b300ae2edf3f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "946e0092ca6500c0"
+    },
+    {
+     "address": "0x432348",
+     "hex": "d8765aa1739fdabf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "4841b6bc1f71e4bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "7cab52b2be68f53f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "78ed0dc157c00740"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "0e7c3bec2b920540"
+    },
+    {
+     "address": "0x432288",
+     "hex": "7006eaccc7f6d03f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "e098e6c70d2dd5bf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "5b7d2f2db73ff6bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "e617c6d48f4606c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "b5dfd0f1c1ae06c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "6816a9fd19240ac0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "30006042214701c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "80e2f49976351c40"
+    },
+    {
+     "address": "0x432280",
+     "hex": "80b3aff7ccaadd3f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "104163d24e6df13f"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "03b1ecfac5ff12c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_3",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "7ca4fd605cb8c33f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "a0a242e6e8fbd03f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "686f04b2f6f7e8bf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "bc9560b3e0f3e33f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "50c1f0856723e83f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "94cc5d08c8da04c0"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "110e8c14315e07c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "aabdd0f0d1320040"
+    },
+    {
+     "address": "0x432328",
+     "hex": "57fd63a11d1af7bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "50f6b2111581f9bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "148a4dd67bca0740"
+    },
+    {
+     "address": "0x432340",
+     "hex": "b00611ac6ed6c6bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "c43b4c3570260040"
+    },
+    {
+     "address": "0x432398",
+     "hex": "5005e0f92529c2bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "a81eaa2c7ab3ea3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "8fc49bb239c500c0"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "6091a3cbabe4e93f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "50158e6d8aaa0140"
+    },
+    {
+     "address": "0x432220",
+     "hex": "b0156f859ccdc13f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "e0872e700129f73f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "38aa53c19b74f03f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "66290b832eed04c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "f8578a0d973cfa3f"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "5468f5a9119e0cc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "2d3f4b1932e220c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "44c56ce565511a40"
+    },
+    {
+     "address": "0x432250",
+     "hex": "80275bea9e64dfbf"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "e81490a2b9820f40"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_4",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "c94429dd6514c33f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "fa35acb74b0c03c0"
+    },
+    {
+     "address": "0x432368",
+     "hex": "68c581fcf1f4e3bf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "249b7563b38f00c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "928fe199a9ce04c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "a079d09affe4e2bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "2c7bbce1d40f0440"
+    },
+    {
+     "address": "0x432320",
+     "hex": "345be1bfead7fc3f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "34c7b4d8a274f93f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "8d84c1a5e4b1fabf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "f0609542952bcc3f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "269fa4523f70f5bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a7d913b6986cffbf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "aeff6d3e38e702c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "973aaf1ce56afbbf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "ee612710d2840440"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "0832b0038a93ff3f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "30801fbf4970fd3f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "20cf425bced7fc3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "a6ad0552206efdbf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "4d3986a02041f2bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "fcd2d0d41a61e83f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "ec02a3e7e0881940"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "62fe596f185d1b40"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "0b9b65f29bc11dc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "488025683f7cfe3f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "0497fb3c9ab90840"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "00e5590f5c6fbb3f"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_5",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "b9c70445a7aac43f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "c86b4d342836f73f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "7c0d4954ad56fc3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "928f0c3fd43c0540"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "980ad353bf07f73f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "26242e9187450440"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "ae39f570959b06c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "e00a8275dc66cabf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "7c8b7ea3f7470540"
+    },
+    {
+     "address": "0x432330",
+     "hex": "18963eb1659aec3f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "74ecf0e6433e0340"
+    },
+    {
+     "address": "0x432340",
+     "hex": "e8ecc4d3ec9002c0"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a015a1cc45c1c7bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "cb4f6edf3954f8bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "b80fe514decdd03f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "a0c6f7ebb664dc3f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "dee69c53da5e07c0"
+    },
+    {
+     "address": "0x432288",
+     "hex": "f5281affa531fbbf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "e2a9d0fd702bf5bf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "cc6a344b0dfc0340"
+    },
+    {
+     "address": "0x432298",
+     "hex": "f459acfc7782f93f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "bcae6d8fc85600c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "4f4c702b3d021ac0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "84cd010cc5e90040"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "2d51cf03aee01ac0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "12de1f93a4ef21c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "d03d0c75bbbd1a40"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "e0a309ca4ceb14c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_6",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "1799f83c1dd0c53f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "8082f7b057e8fe3f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "c084a7ad9ffcb6bf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "6ce18ef363e2f6bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "6664200773fa07c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "385c13a6db42ef3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "806f4f4340d8c6bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "c06ad1dc23eff83f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "c8b155e06b5ae8bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "d43e43e4f4eef93f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "964722fe2bd2f5bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "a09560fadffbfc3f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a45778d22c10f63f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "00712562c182e0bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "609ec4d31c6bcd3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "ec6921851a7af13f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "ff2d3d253479fdbf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "50bf93d19596d43f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "cc24bf88ba4afd3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "2e920bf88d82f6bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "8010527f811ffd3f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "c8ab0eb983d3f13f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "bcfd2cc01aad07c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "cba0bddb574b1dc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "5283b0a3cf9e1540"
+    },
+    {
+     "address": "0x432280",
+     "hex": "0a1f419cbbf11540"
+    },
+    {
+     "address": "0x432250",
+     "hex": "3096a01dc28eefbf"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "5c2b33ad703f1dc0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_7",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "7729539a6f28c63f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "168da1875dc200c0"
+    },
+    {
+     "address": "0x432368",
+     "hex": "f8ab2831bbfaec3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "d0851225e78504c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "00570969b08ecb3f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "b859038aa8c9e9bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "cfb18a284f3705c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "80b071d2b2d7a63f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "2cfc7bdb403306c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "2880ed0be57ad9bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "76578ed69da504c0"
+    },
+    {
+     "address": "0x432340",
+     "hex": "6897b18851a503c0"
+    },
+    {
+     "address": "0x432348",
+     "hex": "78a629cd10fcdcbf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "e012c9c2b760ff3f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "9eb750b4b80e02c0"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "9cb76ee0ad91fabf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "d0eefd059977e83f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "24055f8e727d0540"
+    },
+    {
+     "address": "0x432220",
+     "hex": "00221b3c879bdd3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "c452cf7e5cd6e3bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "e894530539dc0640"
+    },
+    {
+     "address": "0x432230",
+     "hex": "76f6a88e97c305c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "789b74e0d74b0ec0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "7e42221e179d19c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "689ddc7cda841bc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "a255ea4320940bc0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "8e55234fd7c21640"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "468f12f3d9fc16c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_8",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "68ff19b3c040ae3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "46914070ae300640"
+    },
+    {
+     "address": "0x432368",
+     "hex": "735fd75aa5ef01c0"
+    },
+    {
+     "address": "0x432370",
+     "hex": "c87c86a894a9f33f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "24cf2d513ee903c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "00cc43eee33ef8bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "00c5099f4af50740"
+    },
+    {
+     "address": "0x432320",
+     "hex": "a8043103d8e5fbbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "e81fba081e3deb3f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "609b3511a162cfbf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "78ce41fd44ffd1bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "800ed7478ad39ebf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "b85f3b1dbc8bfdbf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "680bd50ce4baff3f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "20e316e96ab303c0"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "0247e436b884f9bf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "f603cbc9580a07c0"
+    },
+    {
+     "address": "0x432288",
+     "hex": "8603c241ec63f6bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "68c29d7c81bae1bf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "fe8977ed904c0340"
+    },
+    {
+     "address": "0x432298",
+     "hex": "b0719356af37e7bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "aab00570798a02c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "f6fea9919bb22140"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "2ace854126751fc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "0c7cee2adf4d0140"
+    },
+    {
+     "address": "0x432280",
+     "hex": "ce950fbeb5ae01c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "94830b9b52290740"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "e2cbc7c7cc4307c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_9",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "e9c99979b138b53f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "e8b996d1f852e8bf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "d414e2b0a05901c0"
+    },
+    {
+     "address": "0x432370",
+     "hex": "14530fe04f980140"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "0055f811edb007c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "005d2364d517913f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "40d1a013491e0340"
+    },
+    {
+     "address": "0x432320",
+     "hex": "6cf0fe19f31e04c0"
+    },
+    {
+     "address": "0x432328",
+     "hex": "304ff20c01d7d43f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "6867cd389565e63f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "2a7fa10b790906c0"
+    },
+    {
+     "address": "0x432340",
+     "hex": "841eefab6d3ae7bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "18c65aefbb88f33f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "90c75612896cd2bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "b02f12dd349bf53f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "6d4bfd50da7400c0"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "484d62b39c26f9bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "26983441adac02c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "4018bece2e42a33f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "9826f23905580440"
+    },
+    {
+     "address": "0x432298",
+     "hex": "a8158551bd5ce13f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "d4e342ccf852fa3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "9441fceb06b81140"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "0ababa6707ae1cc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "388b4fe402120ec0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "5094093409170940"
+    },
+    {
+     "address": "0x432250",
+     "hex": "de0f233038401040"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "c8aaf977d188f6bf"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_10",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "bbf5507b5d0ea23f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "4048d6887d4edbbf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "d042b6f0affcdd3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "e4f3720aee36fcbf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "3843e5dd2e14fe3f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "208b54278510ff3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "1c7174637b77ed3f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "f827cb65194f00c0"
+    },
+    {
+     "address": "0x432328",
+     "hex": "a0af18de85bfbf3f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "e94016c7a788f0bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "c63a92e81400f8bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "e22879d436bc0540"
+    },
+    {
+     "address": "0x432348",
+     "hex": "5abd2a3cb1d50740"
+    },
+    {
+     "address": "0x432398",
+     "hex": "7e457abd7ddc05c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "d606d5a8a8490140"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "309f856006d0e33f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "08c1e3754dbbe6bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "19ec1376ccc5f4bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "b4d925a3efcbf03f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "e0a59da7ab93d0bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "8c23a35bbbd7f13f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "b0bcb3001213ef3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "9e8dbd5dc9481340"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "1ec413a6eb5d2140"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "6679fa9be1e52040"
+    },
+    {
+     "address": "0x432280",
+     "hex": "a41ec10eae510040"
+    },
+    {
+     "address": "0x432250",
+     "hex": "7e76e010186820c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "d586f0b6a0da21c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_11",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "39eafbd1ad42bc3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "e8212159ddf3d63f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "70f3af1cb35c0440"
+    },
+    {
+     "address": "0x432370",
+     "hex": "e0c49f947861cabf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "006856c8a016a83f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "10c28e9c23c7e03f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "146b5a92c945febf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "e0b658dbaa4ab23f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "b829bcd6feefe83f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "f0ec3b1a3320fc3f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "6e085235697b03c0"
+    },
+    {
+     "address": "0x432340",
+     "hex": "c6674c4e9cdff2bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "1891c426d7a503c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "b43faff6d2b9fd3f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "f8099db3f191f23f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "d8686dda5ffd05c0"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "7080605831250740"
+    },
+    {
+     "address": "0x432288",
+     "hex": "d4ccb790f14e0640"
+    },
+    {
+     "address": "0x432220",
+     "hex": "30e6bbb1998ded3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "38099a572330e63f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "eddf426ab67000c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "9e8102c3ab4707c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "24dbada15ab61fc0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "787b15d0144e16c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "de7a9aa1819412c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "7f9e7f44c2ea20c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "d0c2818014c6e4bf"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "c8b7b9968520f1bf"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_12",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "16b3627d6ac4c53f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "c0fab2a4163cee3f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "d014655068f3ef3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "a6ccb513ba2701c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "323005008c7a07c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "18486b34110ce8bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "c6724730feb0f5bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "60ca851d1dcbfd3f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "34445f4a014cf23f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "9ca576fdd07ae33f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "607814805058d63f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "6849fb0641f9ee3f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "daba21ee840601c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "40405a8eda04d7bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "5340f6230f3600c0"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "50f24293987c0340"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "36ef8aaa2a2d05c0"
+    },
+    {
+     "address": "0x432288",
+     "hex": "384665ce529bfe3f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "c73beb62326b04c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "50bcd4695ff2f13f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "8041a5c7cb4befbf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "88d9d9146650e2bf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "636bddf28a5421c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "9a849fd19d9f1fc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "2c5af56de6e11d40"
+    },
+    {
+     "address": "0x432280",
+     "hex": "c0544b40b890c43f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "844d18fd17731dc0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "763a68466d892140"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_13",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "34a3f8829060c53f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "781bea82e6c8f13f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "20c29f49ffabf13f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "5c09578ba4c40040"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "b0062d88a42bfebf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "5c7a01a8caddf9bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "7bdcc8ecb2ef00c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "c7fa4e4c6562fabf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "089d3f325d77f63f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "bf35933ff1bf01c0"
+    },
+    {
+     "address": "0x432338",
+     "hex": "50263211bb0cc83f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "414e102f0277fbbf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "83eba3ff83b6f3bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "0811f069ed45dabf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "fade1a8a1f350040"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "e0c0f3af2ed0e43f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "48ca0a9ea74e07c0"
+    },
+    {
+     "address": "0x432288",
+     "hex": "b8c7fc910885f5bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "04847d3b39f500c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "b4c0c3c458d20140"
+    },
+    {
+     "address": "0x432298",
+     "hex": "5804a92229bcfd3f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "583f26376861fd3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "904eee1c3c9f1140"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "54b6a0f0f62c2040"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "58a4e45ec7261540"
+    },
+    {
+     "address": "0x432280",
+     "hex": "b361cccb5b8411c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "3c331b6d13321940"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "c0804ebd3b72cebf"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_14",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "b55fb0d2892aa53f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "90fd0fe9bd72f33f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "5093a65c2b31ed3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "e44a7bd70c230540"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "ceac2d7b12f9f5bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "b5ff819c0f72f7bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "4c1bdf303e78f63f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "4036cba2226cee3f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "678c667ec4e9f2bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "204f799eb6aff13f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "086f8c6eb2d6e3bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "4836e8663fa4fa3f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "203d6b281b5102c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "1adc8c0d0391fabf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "ccd9e4ab2d450340"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "90909c4cfa41ebbf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "7d05ac2f5a00f7bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "e0bd974f0436fd3f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "74f4638c8b47e93f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "60a0085571d000c0"
+    },
+    {
+     "address": "0x432298",
+     "hex": "40d4f0ff34b6d33f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "a8a09ba6e17cef3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "c84442b134d80540"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "4286a5de60241bc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "90f47f01647607c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "fe9388604f021ec0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "ab335069194815c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "eeec37633e352140"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_15",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "71c3896214a1ab3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "dc41df80c97007c0"
+    },
+    {
+     "address": "0x432368",
+     "hex": "50226fe4baa7f63f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "5a9c85f2566a00c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "f4066fa123580740"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "7c99ab0d923007c0"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "7a49d44e30370240"
+    },
+    {
+     "address": "0x432320",
+     "hex": "d058c4b9df68f13f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "8a2d2bf005270140"
+    },
+    {
+     "address": "0x432330",
+     "hex": "4c2934ecbdfd0740"
+    },
+    {
+     "address": "0x432338",
+     "hex": "5a2d987ac2fcf8bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "b0dece54cd16efbf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "c4d4447c95fcf33f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "e1ed4aab6c10f5bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "0e30deefc9b8f6bf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "2192c7f8af0dfabf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "bcfa3c2d1a2d0140"
+    },
+    {
+     "address": "0x432288",
+     "hex": "b88921b441fa0140"
+    },
+    {
+     "address": "0x432220",
+     "hex": "d0acc2eb3592fc3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "1f14550cf08dfabf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "ea175cac69640440"
+    },
+    {
+     "address": "0x432230",
+     "hex": "c0ceba50d876b13f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "a0a3782b5d9ce9bf"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "40a65f8e6e13f7bf"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "1d9cd9539f501ec0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "c8f1c3d094a1f23f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "c0b11744452a04c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "30785883a00cf43f"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_16",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "81b95681c485c03f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "c0f34a8950fbbdbf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "80fd1e95e3e3dfbf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "4012b83fc771d4bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "442f809b7b5fe1bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "986410898e47ee3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "584c25c15e26f7bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "449c56d551ebe93f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "2c6d38e48a8307c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "ca973852f900f3bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "e4b3ff57f7aaefbf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "be374a48b62f01c0"
+    },
+    {
+     "address": "0x432348",
+     "hex": "f0ac390b265ef73f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "93dbbb93c73af2bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "d0eaa44669c4fb3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "44e39df5d8e50540"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "cf69c11fd6a9f7bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "767bec02d4e30240"
+    },
+    {
+     "address": "0x432220",
+     "hex": "a0c7458b7b88fd3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "fc4b92137d12f03f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "222d3675afaf06c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "f8534353e197d0bf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "94234304f0570dc0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "6cc5f43e0cd913c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "e8e77cfbe4630bc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "09ac372b366811c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "bc01c6be31b91440"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "7e4c1a036beb05c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_17",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "2069bd667e70c23f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "f01da4873b71fd3f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "0099314e8f1a0640"
+    },
+    {
+     "address": "0x432370",
+     "hex": "8c5be7ad2a32f4bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "a832763cdb8bf93f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "10737b4ee89af33f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "18bbadce4cfcee3f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "10bb7e2854b602c0"
+    },
+    {
+     "address": "0x432328",
+     "hex": "52af813800b506c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "287f6fcc383de6bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "78e8088968a7f73f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "95fcaea16ac5f7bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "004872d090b1833f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "cc4e5018b786f1bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "b04a1b16ad9f0040"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "887b58f68a5e0540"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "18f2b29400e5e2bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "869e4eb3eaec0740"
+    },
+    {
+     "address": "0x432220",
+     "hex": "4a242965c60305c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "f0de7fc5ad02fe3f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "80ec2da1e3030240"
+    },
+    {
+     "address": "0x432230",
+     "hex": "eb02b4f28cc100c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "5055ddccfaf5f03f"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "b81316e702632040"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "fa4a057318e114c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "f05be4f8d504e73f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "9cb770536e891b40"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "48c63e0bbcfb0340"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "random_18",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "b4f237507784c63f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "8095c562a2feee3f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "f48840b2b8c3efbf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "49b993b06ffffcbf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "e0506387bc1ab0bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "40e9bcb95153a2bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "c0ee44c7c211bfbf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "b0626ed53700d0bf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "9486a53de79af6bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "f08d359596a2f7bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "f47e6a35a56bf23f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "3617bcb19bdaf0bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "fc3a26ed63c8f03f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "508c17de9791fb3f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "9c89cd27bd900140"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "dad1dd9c38500540"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "debef87d817bf9bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "1be898e5bc35f9bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "f8ec6288138bf63f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "98205f483202dd3f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "221a46eada9efcbf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "3c7db326d20cf13f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "d867711e372d1840"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "b4aa8d47ea7014c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "34e63a1587f30cc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "c828f52c98c221c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "b203d31add1f2140"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "01c90d0ed72014c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_19",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "1fc5d1e376cfc43f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "d8b3be42fb59fb3f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "00142cd79e6fbf3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "20b14da6b8a6b13f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "a4feaaf7fb70e4bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "7cd92cf3e2d80740"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "6dc8fb2c9138f4bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "a4146e042fe200c0"
+    },
+    {
+     "address": "0x432328",
+     "hex": "953eb5a2bbeff6bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "febe0edb7efff6bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "c54762d4a092f0bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "5f63fcb5d247f6bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "03365c7345d502c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "15cc3bb184c0f0bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "aec5b9cb4323f2bf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "b01ca50d9296da3f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "db4373d9b7a4fcbf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "da437a16299a04c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "0620a2d2148efcbf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "987fded5464cd03f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "f0b636e36865e5bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "4c69e2d8c569f63f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "b425655f58a4f8bf"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "88c2c92ea0d81cc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "a401cfd6666a1040"
+    },
+    {
+     "address": "0x432280",
+     "hex": "ded7ac0c62681240"
+    },
+    {
+     "address": "0x432250",
+     "hex": "cc2e26f00aeffdbf"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "2c4ace3b2dcb0640"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_20",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "2829eb2d30dfc43f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "bcad70d561e1f13f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "943f8f42bb95f93f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "5440e8a0ec6b0340"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "2371e90b7b0ef7bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "805862ac320fea3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "eaed9b02f96f0340"
+    },
+    {
+     "address": "0x432320",
+     "hex": "68edf6efbcdc0140"
+    },
+    {
+     "address": "0x432328",
+     "hex": "90ec750b5c02dc3f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "081ead375dbdffbf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "e8fc3c86d1fce0bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "6836731048b40740"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a8e13f814a0b03c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "59a04e16d65cf1bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "fae67b9f149a0540"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "409139ac1b6ed3bf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "2f2a9a8527f8fbbf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "39da7e88c493f1bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "9c801638519d0340"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "d8361c301f92efbf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "a09a8caba4e3dbbf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "fcaa6d7cea83e83f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "c01961ab982bc2bf"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "c69524436b221ec0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "3031bc689f15f53f"
+    },
+    {
+     "address": "0x432280",
+     "hex": "0082176d8bbc20c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "62093f38b7311dc0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "1a1db8cdb24b16c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_21",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "1c63b53461de903f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "38300441b637f23f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "040bc05e84ebe93f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "e0950baf030dc0bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "8f931f3c3b43fbbf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "c81db2e5c117fc3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "20ff8ecbd38dfd3f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "40633f23fe21b33f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "80362895ae3c9f3f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "40068ac6ad56f9bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "444fea99ead807c0"
+    },
+    {
+     "address": "0x432340",
+     "hex": "e0029d2150c2e8bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "60ce46cabc63e03f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "506621e5dfac04c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "400e04a13933fc3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "d72af14028b4f9bf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "4748acf349a9f9bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "44fd604bc8f705c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "98e4f83908e20740"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "48983f7dfde9f63f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "1ccc70527c000240"
+    },
+    {
+     "address": "0x432230",
+     "hex": "a4aa9aca3a40e63f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "e8fd463c59a208c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "00069c60ce8ea6bf"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "a52029c164a91bc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "207938224d452040"
+    },
+    {
+     "address": "0x432250",
+     "hex": "b0fb944195f102c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "94af54597cda18c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "random_22",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "94d3560485f2c53f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "18578b98264301c0"
+    },
+    {
+     "address": "0x432368",
+     "hex": "704c5206cedd06c0"
+    },
+    {
+     "address": "0x432370",
+     "hex": "06ccae682cef0740"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "fd98934bc84ffebf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "15fc8f2b2a3602c0"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "40461625a812ed3f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "8c68fa6cdda2edbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "965a7a4ccdb20240"
+    },
+    {
+     "address": "0x432330",
+     "hex": "b3d0c49cb8c0f9bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "a0474c06270e0640"
+    },
+    {
+     "address": "0x432340",
+     "hex": "826749d02655f1bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "b09b4c84586be33f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "8cde4f137ebd0440"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "a02bcc74f5c8f13f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "347f943242580440"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "ac5f9a3ea2faf33f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "9b8189e2c3ac05c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "ccbe20103e4e0240"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "d4d855f6d831e13f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "4718f1deb22cf2bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "8e68d5c54bbffdbf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "983e1c9b70daf73f"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "b8598ff102891f40"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "e8edd8617cb91340"
+    },
+    {
+     "address": "0x432280",
+     "hex": "34ab468e589a2040"
+    },
+    {
+     "address": "0x432250",
+     "hex": "a0c233661e19f33f"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "f034e0a746910c40"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_23",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "7b71f6b9ca47c13f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "dc4fbdc177880540"
+    },
+    {
+     "address": "0x432368",
+     "hex": "c254fa8e38d60240"
+    },
+    {
+     "address": "0x432370",
+     "hex": "36c5e54b54fd03c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "70a25c7f52abe13f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "2093cc4def47ddbf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "802b60228b1bc73f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "25efa463d6be01c0"
+    },
+    {
+     "address": "0x432328",
+     "hex": "4a9aca547a91fdbf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "d80853afa348d5bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "e9dd8ec4bdc7fabf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "306db8a47044d1bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "86565ddba9cf06c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "34c31c0e02e203c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "9098fa592929f43f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "10680fdf993ddebf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "80078378dc67b33f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "38ef2c1dec7bf63f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "e05c80659c12ebbf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "4628c41ac53c05c0"
+    },
+    {
+     "address": "0x432298",
+     "hex": "a8786c04862dfb3f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "f8c8dbf0981ce13f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "6089e39f3a6c0140"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "6cf64ebd4bf22040"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "fc09d23f04c203c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "66c5bd0763b41240"
+    },
+    {
+     "address": "0x432250",
+     "hex": "4cde9000d7e802c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "88382076ddbff43f"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "random_24",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "52eb976bf6cc9a3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "ec257f8b754f0040"
+    },
+    {
+     "address": "0x432368",
+     "hex": "ed7a612d9f78febf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "b004019de5ea0740"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "16aff7d5e85dfdbf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "44082e58b667f03f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "a0c2c347209803c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "8423fcdf24bef83f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "0a65298bd2bc00c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "708466a788d4f33f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "b0ef1013118cf53f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "d80c2750cf87f93f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "58298c19cd82d6bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "0c8053769c8e0140"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "bca1cfd76c6b0740"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "fabad477957302c0"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "008e61a02df3b93f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "f8a6f25ee1fd0540"
+    },
+    {
+     "address": "0x432220",
+     "hex": "408024fe56f5f63f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "4065453fa56cd5bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "9fbd005620c2f2bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "bc84f803d9be0540"
+    },
+    {
+     "address": "0x432190",
+     "hex": "6601493591c21240"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "78988026dfb61840"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "b981de8b43a518c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "8440b7d03dee08c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "c0b8a88846070cc0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "000cbabeda3de83f"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "random_25",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "fa6d7b759d789e3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "54ac0f8f607c0440"
+    },
+    {
+     "address": "0x432368",
+     "hex": "3e8f1706467c0040"
+    },
+    {
+     "address": "0x432370",
+     "hex": "4f0cd4749c73fbbf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "3419d49d8cd70140"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "889f5d235e33ea3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "bc0bdae615f705c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "9c578be41ebe0540"
+    },
+    {
+     "address": "0x432328",
+     "hex": "0e5795735174f7bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "472039712da2f2bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "b080626b3927ddbf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "f06c9b0ca4fee03f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "bc6b8bb4790702c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "546cbf0cc8ebf13f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "3c995da224e5ff3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "0013fd380cecb23f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "a4c55747ab44fc3f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "387492d703ffe73f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "20e305b3972eff3f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "5d216a993fa1febf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "4890abb34a22ebbf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "9027a22d4f81c7bf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "f841402c26082140"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "ac7c34a697960340"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "ce54989080ed1cc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "989dd398ebd6f73f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "b4c5488f33a5f8bf"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "4432eab00b5d16c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_26",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "63afd86159aec53f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "140e16bc2689fcbf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "4f7dcf5a054efcbf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "a06c0e0d6a58e33f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "82963b03914605c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "d8fe693b0d87fa3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "b41fba192b62f93f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "fe749e0325ff05c0"
+    },
+    {
+     "address": "0x432328",
+     "hex": "301d7b371d9bf13f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "005ecd83a8d1903f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "58734f3a5401ea3f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "2067747f77c70540"
+    },
+    {
+     "address": "0x432348",
+     "hex": "64867cca465d0740"
+    },
+    {
+     "address": "0x432398",
+     "hex": "c864c9feea71e1bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "802f36b1d5840040"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "2c5b4fc0377cfb3f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "d8b622f3eca40640"
+    },
+    {
+     "address": "0x432288",
+     "hex": "9a020066359e06c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "6615200fd9040540"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "f101457e34a9fabf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "4277b30ccbc901c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "58a898db3fb6e23f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "70c23fb2b4702040"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "16489d793a8b03c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "6ce141d2f8971740"
+    },
+    {
+     "address": "0x432280",
+     "hex": "d7ff5cb53be420c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "f20ad18ec0dd2040"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "f0c0cb5ce5bd0dc0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "random_27",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "244aaedd68fac83f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "749d539bdb54f33f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "4642b78d31f00540"
+    },
+    {
+     "address": "0x432370",
+     "hex": "1fd41c7b3225fdbf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "f83b792abedc04c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "308a795af320ff3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "560df7d08d06f0bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "a0f8faab0981e8bf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "c8b6d578243afe3f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "a1a3065d5d66febf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "e46070672aaa0340"
+    },
+    {
+     "address": "0x432340",
+     "hex": "00d09a449720abbf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "2c1f9f87689304c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "ac4cd30f140e0440"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "f03d67bf0b08dc3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "48d155288a3804c0"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "94208dd476400040"
+    },
+    {
+     "address": "0x432288",
+     "hex": "38cf03d5da61fa3f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "80eea180660ef73f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "fc2d8c82d33eee3f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "ea2719a25ca60740"
+    },
+    {
+     "address": "0x432230",
+     "hex": "970dee8c456b07c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "44fa9cee438e0440"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "7422c342d4c911c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "7079ec8e22310040"
+    },
+    {
+     "address": "0x432280",
+     "hex": "6c050581265a07c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "403018982fa50540"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "084ba9305d690d40"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "random_28",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "320958f49762c13f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "86dfb9ac16b801c0"
+    },
+    {
+     "address": "0x432368",
+     "hex": "7017173991ace23f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "9a7a480d5be8febf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "01222c5ce1a301c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "405bb0d68292cbbf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "f831e0f565a7dfbf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "53a944123985fbbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "704d172448cce4bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "ac34bb3fbd6d0040"
+    },
+    {
+     "address": "0x432338",
+     "hex": "e6905cfe03b501c0"
+    },
+    {
+     "address": "0x432340",
+     "hex": "edd395a5e1fdfdbf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "4ed98e0570aa06c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "7a5c2ae388f8f8bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "b1467a7fd27003c0"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "842563337c440740"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "7744a41b7ecdf1bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "2eadf3ccf5780740"
+    },
+    {
+     "address": "0x432220",
+     "hex": "4e10f13a76c901c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "74e3983f5a640340"
+    },
+    {
+     "address": "0x432298",
+     "hex": "c02f93c73dd3a33f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "dcb3ac748a4bf23f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "01107df9af8210c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "27f0bd31924113c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "e8bf147c97d70940"
+    },
+    {
+     "address": "0x432280",
+     "hex": "721333ae90891ac0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "f35b4b86098621c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "ca078ff709841340"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_29",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "52e5dc72d8ecbd3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "fc9fa299ac99edbf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "7a6aa2b9878d0040"
+    },
+    {
+     "address": "0x432370",
+     "hex": "3d8ff5ee6d4bf4bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "006d11e4a8c7af3f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "60ed912ed7fcedbf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "b0668d77a439e0bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "34ae31e2c6be0640"
+    },
+    {
+     "address": "0x432328",
+     "hex": "c65cea2c550503c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "90cdb160e33bd5bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "bbf45c16216bfabf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "888ff2ad1ae2ecbf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "4ec2fcba84f00740"
+    },
+    {
+     "address": "0x432398",
+     "hex": "9d94fd0c2663f0bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "30b203657eb1e43f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "a03fdeb7fbdddebf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "b46064cea01ff63f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "908a1951b645d4bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "72db5dbd5ea3ffbf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "d0965c8aa560d9bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "4443d15f07a7e1bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "f89634d4d319fc3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "df791b7eeedb15c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "608f9a41a1080940"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "44b5fd4eb0080dc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "80f123787c65cb3f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "6b99a1019c2b14c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "284d7d85e4b3f9bf"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_30",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "581ca70ed4a08d3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "6cffaa4cb53cf4bf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "64cc440ee88e06c0"
+    },
+    {
+     "address": "0x432370",
+     "hex": "e86ad92b817fed3f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "12e04688d3d6fbbf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "ed146b3b294df7bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "78c1f836e9bce3bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "c4bb3773d92eeb3f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "54e77c1c83760740"
+    },
+    {
+     "address": "0x432330",
+     "hex": "000f45ffea8acdbf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "cc57229bf1af0740"
+    },
+    {
+     "address": "0x432340",
+     "hex": "b82a9883b9a40740"
+    },
+    {
+     "address": "0x432348",
+     "hex": "2996b08b01b4f8bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "4a29003c568304c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "c97c8ce0225300c0"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "6287e5fe4c690040"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "f061bd64501de33f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "f02169fec7090440"
+    },
+    {
+     "address": "0x432220",
+     "hex": "38c6fd9403aa0640"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "98925c583da6ed3f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "40c0adb48a09cb3f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "996e972bf3c004c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "76bb102e2ffb1540"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "b05109d57dc30840"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "5a02dc19d5ef1240"
+    },
+    {
+     "address": "0x432280",
+     "hex": "b00170d76ce8f23f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "240103676b0a0940"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "58011fc4e0f90340"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_31",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "99f4c97ff84eb43f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "12886ac1d79a02c0"
+    },
+    {
+     "address": "0x432368",
+     "hex": "e4959e0c4293e4bf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "80eb84fca5a6f13f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "a0634c0cc45701c0"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "06eac9224b9a02c0"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "823d76ab39bff9bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "54d3acc997baf83f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "22161cdabbec00c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "30bb6598571af73f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "c46e74c1d022ef3f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "92ec9c1cb97101c0"
+    },
+    {
+     "address": "0x432348",
+     "hex": "60d14e866263cb3f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "d0a8bfe64a10d4bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "98ea14f35ac9e0bf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "1ef98e3f12d30740"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "3e864ae5d88703c0"
+    },
+    {
+     "address": "0x432288",
+     "hex": "34e660a9bc0507c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "ac755333491c0540"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "b09ecd4f68a2e2bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "e16387e1b8f1fcbf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "1df64be3504af0bf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "7c0a1ceb51622040"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "8af67bc927db14c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "00c2408d9e6114c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "70a9dba39373f83f"
+    },
+    {
+     "address": "0x432250",
+     "hex": "70e55244ae4aeb3f"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "b066bb31b2552040"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_32",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "afec0123c7189a3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "7ea6435e277efbbf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "19a89e6751e6f2bf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "c8406d63d3350340"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "802e52ed510697bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "2c6d76dca124f53f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "c23a0dcc4e3003c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "80d9d9fe856cab3f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "e0a5571eae770040"
+    },
+    {
+     "address": "0x432330",
+     "hex": "b0614be28682c13f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "08baf49d7b580540"
+    },
+    {
+     "address": "0x432340",
+     "hex": "3c08d05e8f530240"
+    },
+    {
+     "address": "0x432348",
+     "hex": "e02692818ac6e8bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "e1dbbefad4f607c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "04e060457281f83f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "1c1fda04afee01c0"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "a251160f5c8c07c0"
+    },
+    {
+     "address": "0x432288",
+     "hex": "14a346314b25f63f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "18c13789d7740040"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "601bba5bdd270040"
+    },
+    {
+     "address": "0x432298",
+     "hex": "5cef8c0bd2c30540"
+    },
+    {
+     "address": "0x432230",
+     "hex": "0219a582c0a3fcbf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "b3feaeb8554e1bc0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "c655dd77e7322140"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "326f73b5fdf01bc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "87df0c5e508318c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "5c0a8f1dc34621c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "a913da9c5a3920c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_33",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "ac76b7129c49b73f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "b8e398258463e93f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "2cd316d6af6efe3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "f29c40ca4c61f5bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "9057209d3828ed3f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "9a3032f748c20240"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "a4062a55af9f0340"
+    },
+    {
+     "address": "0x432320",
+     "hex": "b6cd3f704418febf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "d08cb9ddb021ed3f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "f8e7a4668c7ce63f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "003b86f60bda943f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "a8451ffea3600640"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a0322cae5db5c53f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "404574c2bd05d5bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "309a09c07a4a0540"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "80d3b259fc09ea3f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "a9e6082f6313f3bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "27f6c7f9a34ff2bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "80c0ad4d47f597bf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "4a9f8addac7905c0"
+    },
+    {
+     "address": "0x432298",
+     "hex": "40dea204dba7e43f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "b46f20e45ca4f63f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "183b86be4ef41840"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "240ae0739cd01e40"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "30098857dd03f03f"
+    },
+    {
+     "address": "0x432280",
+     "hex": "d0cf6be0611d0a40"
+    },
+    {
+     "address": "0x432250",
+     "hex": "30083897b68e1bc0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "c84d209472f71fc0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "random_34",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "5d173a0722fdc73f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "fc04aa20a176e03f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "3c3960dbca7a0040"
+    },
+    {
+     "address": "0x432370",
+     "hex": "98f02d9c8b220340"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "ce9655dc4e580240"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "b01b17d178fae9bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "8e2d63f0598b0540"
+    },
+    {
+     "address": "0x432320",
+     "hex": "e8e92202c727ddbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "6109e84f3a9bf2bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "b4e67e38617603c0"
+    },
+    {
+     "address": "0x432338",
+     "hex": "003bed1d06f0b13f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "26c96bdb879100c0"
+    },
+    {
+     "address": "0x432348",
+     "hex": "3ec9d5bf88acf5bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "380509b07d3be53f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "a802dca54088fa3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "e04049966741f83f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "5250311747da03c0"
+    },
+    {
+     "address": "0x432288",
+     "hex": "7ce7c8e1900f05c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "b7471f47ca7ff7bf"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "106ed6c1e8f3d33f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "3cbf5b0eb6430040"
+    },
+    {
+     "address": "0x432230",
+     "hex": "1410a4403bd8fc3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "c08372477a92f93f"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "d0829407edae0340"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "349221bd49f50dc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "88762bd027ce0ac0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "1b05ec3ef22a15c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "6013e7740152e43f"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_35",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "cdbd9bf76246943f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "1ca9945d4b0df83f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "d0ea1568cfbdf73f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "6c9eecaaac850140"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "4cbdd1fa8d8df4bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "d84c8355f4580640"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "6089f7d2cfa0d93f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "7c1d4f9ed5bff73f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "64845a8a6178f83f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "babfccbe009a0440"
+    },
+    {
+     "address": "0x432338",
+     "hex": "5b4c2a046baff5bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "208cabfccd9be9bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "ec8b086775ddf43f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "ec9a565e8060e03f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "181a29750a09f83f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "9c08cbd7620eeabf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "8ea41549f1d90540"
+    },
+    {
+     "address": "0x432288",
+     "hex": "64856be3707507c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "e87df1f10d48f53f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "4c8474d64016e8bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "0a55f4a71aca06c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "603ef4b5dccef03f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "fd932ee5e61a13c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "088795a2b73309c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "86d9eef25db118c0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "fadee9f1852e18c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "859bb15321b31ec0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "444540a30deb1840"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_36",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "3dce045b5ee0c33f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "6206208cbb310740"
+    },
+    {
+     "address": "0x432368",
+     "hex": "06e7ced43b0b0640"
+    },
+    {
+     "address": "0x432370",
+     "hex": "40d174e75e140440"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "4ceb6987b8d4fb3f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "90b87894d1000240"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "ae21fcfa0cfb07c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "8c243c14c461e83f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "b35bc430ef39f8bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "d008d42b671ff63f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "f0da800e63f6d9bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "8841de3ce812d73f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "4061bbc3f56cd03f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "b0a89313073fdd3f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "284fe17dbc6cff3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "00fa568e3f1d0740"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "a035d96da2a7edbf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "8465bf44be62fd3f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "92b975f546af0240"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "c0e6f93befb8e4bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "4c48eaf4f41202c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "00bf2be5b00c90bf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "20ac61ea95dfdb3f"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "611393ddf1b716c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "a8e9ad1c73960d40"
+    },
+    {
+     "address": "0x432280",
+     "hex": "4a392979764409c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "7676f1442fcf1b40"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "dbb6f85c52de17c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_37",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "9bd66bb0ce1fb43f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "c45b631c639a03c0"
+    },
+    {
+     "address": "0x432368",
+     "hex": "506bf8bfe89ee63f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "26187b0483690040"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "e67ace35f40e0040"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "800acec63511b73f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "3c079c2fc728e93f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "78837e7d9d1be9bf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "d031c16baf84c53f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "0dde1a36a8d202c0"
+    },
+    {
+     "address": "0x432338",
+     "hex": "b0757b752d90f13f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "64c817230d54e33f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "7991e5446ceff4bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "807aa5386350e7bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "d828142d2babf63f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "e8a31159128dd5bf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "6213cd1ec30f0640"
+    },
+    {
+     "address": "0x432288",
+     "hex": "f8dd6a15cb9e0640"
+    },
+    {
+     "address": "0x432220",
+     "hex": "b00c4cb8cc3d0040"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "bd77853d74a103c0"
+    },
+    {
+     "address": "0x432298",
+     "hex": "abecbc42866404c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "0ff4d7fcb54bf4bf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "7846c82562830d40"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "3e454adb2b891740"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "38892ef12a09f23f"
+    },
+    {
+     "address": "0x432280",
+     "hex": "0c7bb1b4230b0440"
+    },
+    {
+     "address": "0x432250",
+     "hex": "b87aef5e060cf53f"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "ad3a5e6922c620c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "random_38",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "8861219f5ca6bc3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "c099c86b8541dbbf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "380338295e88f53f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "a636cdcf25d204c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "c8658fcdadfef23f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "08a0f3ee5a03e8bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "20faf57734bee43f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "3fa5e920d6abffbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "d88720f8d6d7edbf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "938e7a0b1c5ff6bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "05f88894bb5ef0bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "e0bdb1f7d7c0f53f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a0d0eba074b2c4bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "9e519566c9360640"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "104a3c73a4cfdf3f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "2022cca45990fabf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "945d06723ba8e53f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "6097e56eb08ac53f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "7c5561e97c3d01c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "90aca8d72f9ec43f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "d2b6b76b737007c0"
+    },
+    {
+     "address": "0x432230",
+     "hex": "e4e4a8f6221de8bf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "ac9b8a8fe8d00a40"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "1a1f784af5892040"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "2c8f14a5ee820040"
+    },
+    {
+     "address": "0x432280",
+     "hex": "08c557aa7d1d21c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "c0453f71582fdcbf"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "cc32f8134cfc11c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "random_39",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "68ee1a451e2bae3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "fca060ffeb00e6bf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "a77f5a9d3246fdbf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "3016829e6f0be4bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "80704180c511d83f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "68962c23e4feeb3f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "fe25e1e3d58cf7bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "7859f3ee57a1ebbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "21457ed025e2febf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "f4465334d235fe3f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "ec07e7778ac6f3bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "f8a515d3835f0240"
+    },
+    {
+     "address": "0x432348",
+     "hex": "5a78cdad317604c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "202c5a4b1e9607c0"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "c8d34d5fb63dddbf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "30e713ea49e2ddbf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "ec502a45f937f83f"
+    },
+    {
+     "address": "0x432288",
+     "hex": "fc8759468aa10140"
+    },
+    {
+     "address": "0x432220",
+     "hex": "60ce736fd087b43f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "14b4cb2c2d38f3bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "0098cc48c9c1f43f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "2073a4565596cebf"
+    },
+    {
+     "address": "0x432190",
+     "hex": "46f0d25bafd309c0"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "8650bd5125fb21c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "48658f8f6a150e40"
+    },
+    {
+     "address": "0x432280",
+     "hex": "c6311140c25c20c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "1cc3bd58517616c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "1cc72df6f03b0140"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "02"
+    }
+   ]
+  },
+  {
+   "name": "clamp_mode0",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "2ef4fe992923c23f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "037ea1bb8372f6bf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "5028618d0862ea3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "ee81b04bd1b8f8bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "a09a6096459bc4bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "74f4fa977d930640"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "38e0c48435e903c0"
+    },
+    {
+     "address": "0x432320",
+     "hex": "40aa4e811888f1bf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "a82bae5e49f0f03f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "00000000006a08c1"
+    },
+    {
+     "address": "0x432338",
+     "hex": "e2bbeac108a400c0"
+    },
+    {
+     "address": "0x432340",
+     "hex": "b09f2e1dee39ff3f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a0c9159cd5060740"
+    },
+    {
+     "address": "0x432398",
+     "hex": "f0d554f9ee57f1bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "c5d52cefe5dbfdbf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "f6812f0d8cac0640"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "b478245c7b6cf0bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "30b56f8537ede33f"
+    },
+    {
+     "address": "0x432220",
+     "hex": "b8f54a2a8ea3e43f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "dc8c22a2f7eae93f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "904190bf56f00340"
+    },
+    {
+     "address": "0x432230",
+     "hex": "ca4f6208a0320640"
+    },
+    {
+     "address": "0x432190",
+     "hex": "00220211a0641740"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "40183729d9271540"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "d092fda21b9c0440"
+    },
+    {
+     "address": "0x432280",
+     "hex": "083bcbb76b13f4bf"
+    },
+    {
+     "address": "0x432250",
+     "hex": "5a84f650dca313c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "97a5cf5fc4d510c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "clamp_mode1",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "b1874d226666a63f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "000c5150e1248b3f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "9a0586a01c3a00c0"
+    },
+    {
+     "address": "0x432370",
+     "hex": "585fec6f5bd6fe3f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "8441022620c9f9bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "a8bb475c1d18d43f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "4c1f347d14770440"
+    },
+    {
+     "address": "0x432320",
+     "hex": "d04ed71a0ab4e3bf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "301fc82029750640"
+    },
+    {
+     "address": "0x432330",
+     "hex": "00000000006a08c1"
+    },
+    {
+     "address": "0x432338",
+     "hex": "b0da2059e879d23f"
+    },
+    {
+     "address": "0x432340",
+     "hex": "d0ca3790d7c0e83f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "c4fcda6f3c86e03f"
+    },
+    {
+     "address": "0x432398",
+     "hex": "c0afb78669d6eabf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "948aaa8dabd70740"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "50374437ce73e2bf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "9ead0b6e7d390740"
+    },
+    {
+     "address": "0x432288",
+     "hex": "82f0aec46bec0040"
+    },
+    {
+     "address": "0x432220",
+     "hex": "fc32c494b3a306c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "87e09b6f6c36f7bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "20501b3fc113c1bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "944b525b8533fe3f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "3cf664ed58ae0040"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "a0cdea63311f03c0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "6cf52346a2911440"
+    },
+    {
+     "address": "0x432280",
+     "hex": "0846b483deb31e40"
+    },
+    {
+     "address": "0x432250",
+     "hex": "1892d66d5adf1240"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "a7191f38441516c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "frozen_mode0",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "064af9071434bf3f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "8008663792efdd3f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "0b833ed12b80f6bf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "5855cd75da8efd3f"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "70c6034b5b2dc9bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "3be54b44fe13f0bf"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "243e3fc04b0b0340"
+    },
+    {
+     "address": "0x432320",
+     "hex": "b0ff0a2b5112fc3f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "949a8ddeee420140"
+    },
+    {
+     "address": "0x432330",
+     "hex": "585a95a413d6ef3f"
+    },
+    {
+     "address": "0x432338",
+     "hex": "2fc726ba2332febf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "48ace2be3b22e5bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "1b6455acc803f9bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "743ecbdeee23fc3f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "90728649258f07c0"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "20edb6f47fe4fb3f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "29b86ed24dfdffbf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "8b858120419cf2bf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "50581523ceb4e83f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "d8a9c951b3caf03f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "c0588472820ab33f"
+    },
+    {
+     "address": "0x432230",
+     "hex": "10c8fbb62d96d53f"
+    },
+    {
+     "address": "0x432190",
+     "hex": "586746b858e3fc3f"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "677c23fccb331cc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "c0d44e39d4870cc0"
+    },
+    {
+     "address": "0x432280",
+     "hex": "b1d6b4b9144321c0"
+    },
+    {
+     "address": "0x432250",
+     "hex": "3009e2d3313df33f"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "04e6e66771970dc0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "frozen_mode1",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "986299fc331db33f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "f0b4671a06c5d53f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "cc69e2ea3cbcfd3f"
+    },
+    {
+     "address": "0x432370",
+     "hex": "44e77a408d38f1bf"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "932e5a3ae72ff1bf"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "102955a8448bf23f"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "80c65ffb493fb5bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "08e06f1e7b01ebbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "78a5eda4dc24e2bf"
+    },
+    {
+     "address": "0x432330",
+     "hex": "5b764fa8d856f0bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "68f1fbb359e9ffbf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "98d42608184ee93f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "266804c5c2e60240"
+    },
+    {
+     "address": "0x432398",
+     "hex": "70f719594820f23f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "78ce2eecb0e0e93f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "a8ed5d3fdf30efbf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "48e649e95d87d9bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "b08e3b9f761401c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "e885d6ec27f5f53f"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "17ab2111f289f3bf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "402924b380fdf3bf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "ec5810dd7e130740"
+    },
+    {
+     "address": "0x432190",
+     "hex": "02e7ee0ceb3b2140"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "90dcb31265fc0040"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "6a0c60dca4cd1240"
+    },
+    {
+     "address": "0x432280",
+     "hex": "081a4089f86d0240"
+    },
+    {
+     "address": "0x432250",
+     "hex": "8685f63e7a2217c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "e4c811f11ca80e40"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  },
+  {
+   "name": "paused_mode0",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "a594b1e10e7cb83f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "973b90a7b6c4f3bf"
+    },
+    {
+     "address": "0x432368",
+     "hex": "0044cbb49f27cfbf"
+    },
+    {
+     "address": "0x432370",
+     "hex": "022711966c7401c0"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "883aa45e4ec30740"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "98c2140dbc9300c0"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "c0761a0cbdb2f03f"
+    },
+    {
+     "address": "0x432320",
+     "hex": "905332ed26d2e23f"
+    },
+    {
+     "address": "0x432328",
+     "hex": "40af07ac979af43f"
+    },
+    {
+     "address": "0x432330",
+     "hex": "8070a86cd42de1bf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "a86d5ecad905e7bf"
+    },
+    {
+     "address": "0x432340",
+     "hex": "b05a6ca04938e3bf"
+    },
+    {
+     "address": "0x432348",
+     "hex": "a8c0f8627c8404c0"
+    },
+    {
+     "address": "0x432398",
+     "hex": "50c3bc46754df1bf"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "bed37be31f85f5bf"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "fc0eac7e7ef5fa3f"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "c0a4de36ddcbd4bf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "803270f7f75f03c0"
+    },
+    {
+     "address": "0x432220",
+     "hex": "1af10d9d7d7a06c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "282c37598c92edbf"
+    },
+    {
+     "address": "0x432298",
+     "hex": "089fce5c36440740"
+    },
+    {
+     "address": "0x432230",
+     "hex": "ba53684a8ac706c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "8668822d99601340"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "9e9782904e491bc0"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "b49f951ae9d81540"
+    },
+    {
+     "address": "0x432280",
+     "hex": "2efa5f27f2a31b40"
+    },
+    {
+     "address": "0x432250",
+     "hex": "3a839506cb801740"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "88e7c4f1475d1ac0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "00"
+    }
+   ]
+  },
+  {
+   "name": "paused_mode1",
+   "registers": {
+    "eax": "0x11",
+    "ebx": "0x22",
+    "ecx": "0x33",
+    "edx": "0x44",
+    "esi": "0x55",
+    "edi": "0x66",
+    "ebp": "0x77"
+   },
+   "memory": [
+    {
+     "address": "0xe9c00",
+     "hex": "fe0500401e00c3"
+    },
+    {
+     "address": "0x1e4000",
+     "hex": "00"
+    },
+    {
+     "address": "0x4330d0",
+     "hex": "8c28028fcee2c63f"
+    },
+    {
+     "address": "0x432360",
+     "hex": "18d82a73b00be73f"
+    },
+    {
+     "address": "0x432368",
+     "hex": "ea10693acc9707c0"
+    },
+    {
+     "address": "0x432370",
+     "hex": "1cc0ed425b2d0740"
+    },
+    {
+     "address": "0x4322a8",
+     "hex": "747714115eedfe3f"
+    },
+    {
+     "address": "0x4322b0",
+     "hex": "9c133285f4f30740"
+    },
+    {
+     "address": "0x4322b8",
+     "hex": "a485f52ae7b7f6bf"
+    },
+    {
+     "address": "0x432320",
+     "hex": "086cdaed5dd9fcbf"
+    },
+    {
+     "address": "0x432328",
+     "hex": "62e76e38615f05c0"
+    },
+    {
+     "address": "0x432330",
+     "hex": "cd65f1e11c65fdbf"
+    },
+    {
+     "address": "0x432338",
+     "hex": "f8f01f4bced606c0"
+    },
+    {
+     "address": "0x432340",
+     "hex": "7c1f525e2768f23f"
+    },
+    {
+     "address": "0x432348",
+     "hex": "50d3a7619acae9bf"
+    },
+    {
+     "address": "0x432398",
+     "hex": "40407c2d3e4bfe3f"
+    },
+    {
+     "address": "0x4323a0",
+     "hex": "6c938f954606f93f"
+    },
+    {
+     "address": "0x4323a8",
+     "hex": "f0307ba002eeecbf"
+    },
+    {
+     "address": "0x4321f0",
+     "hex": "56bb8e03bbfcffbf"
+    },
+    {
+     "address": "0x432288",
+     "hex": "68d671f1183fedbf"
+    },
+    {
+     "address": "0x432220",
+     "hex": "ea49ab9fbb8b06c0"
+    },
+    {
+     "address": "0x4321f8",
+     "hex": "d856ff65837aec3f"
+    },
+    {
+     "address": "0x432298",
+     "hex": "b0a369dcb3c7fdbf"
+    },
+    {
+     "address": "0x432230",
+     "hex": "d87e12425fdc00c0"
+    },
+    {
+     "address": "0x432190",
+     "hex": "f868f2270c22f2bf"
+    },
+    {
+     "address": "0x4321a0",
+     "hex": "cc2ef08fda0e2040"
+    },
+    {
+     "address": "0x4321e0",
+     "hex": "b0ef9efc2e4a2140"
+    },
+    {
+     "address": "0x432280",
+     "hex": "746a60ae709c0740"
+    },
+    {
+     "address": "0x432250",
+     "hex": "0656904a0e0512c0"
+    },
+    {
+     "address": "0x4322a0",
+     "hex": "d29f98f46b5d19c0"
+    },
+    {
+     "address": "0x420a80",
+     "hex": "01"
+    },
+    {
+     "address": "0x43399c",
+     "hex": "00"
+    },
+    {
+     "address": "0x43399d",
+     "hex": "01"
+    }
+   ]
+  }
+ ]
+}

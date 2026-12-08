@@ -3905,6 +3905,7 @@ void guest_fn_11a6e4(void); /* 0x11a6e4 */
 void guest_fn_109a80_w(void); /* 0x109a80 */
 void guest_fn_109b20_w(void); /* 0x109b20 */
 void guest_fn_d6090_w(void); /* 0xd6090 */
+void integrate_attitude_d6090(void); /* 0xd6090, attitude_rates.c */
 void guest_fn_e4340_w(void); /* 0xe4340 */
 
 /* leaf_helpers4.c */
