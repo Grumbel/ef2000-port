@@ -4082,6 +4082,8 @@ void start_page_7feb0(void);
 void leave_scroll_mode_c39ac(void);
 void enter_scroll_mode_c39f0(uint32_t value, uint32_t width, uint32_t height);
 void guest_fn_53350_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, float s1, uint32_t s2); /* 0x53350 stack */
+void build_view_basis_53350(float x, float y, float z); /* 0x53350, view_basis.c */
+#pragma aux build_view_basis_53350 parm routine [] modify [eax]
 void guest_fn_6e8d8_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double v); /* 0x6e8d8 stack */
 void guest_fn_6eaf4_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double v); /* 0x6eaf4 stack */
 void guest_fn_80120_w(void); /* 0x80120 */
