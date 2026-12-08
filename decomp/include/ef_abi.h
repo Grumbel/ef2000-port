@@ -2961,6 +2961,9 @@ uint32_t text_width_5_dd55c(ef_addr32 text);
 uint32_t text_width_6_dd728(ef_addr32 text);
 void init_time_constants_e7850(void);
 void guest_fn_10c1b0(void); /* 0x10c1b0 */
+void guest_fn_10a580(void); /* 0x10a580, preserves all but EAX */
+void guest_fn_10b4e0(void); /* 0x10b4e0, preserves all but EAX */
+void restore_flight_state_e740c(void); /* 0xe740c, flight_restore.c */
 void reset_flight_model_e78b4(void); /* 0xe78b4 */
 void derive_geometry_records_109ec0(void); /* 0x109ec0 */
 void guest_fn_10a220(void); /* 0x10a220, preserves all but EAX */
