@@ -4260,6 +4260,7 @@ void guest_fn_53270_x(void); /* 0x53270 */
 void guest_fn_5331c_x(void); /* 0x5331c */
 void guest_fn_1cfd8_x(void); /* 0x1cfd8 */
 void guest_fn_791e0_x(void); /* 0x791e0 */
+void record_flight_snapshot_791e0(void); /* 0x791e0, flight_snapshot.c */
 void advance_player_frame_53ecc(void); /* 0x53ecc */
 void guest_fn_819b0_x(void); /* 0x819b0 */
 double guest_fn_82478(int16_t unit, double depth); /* 0x82478 AX, [ESP+4] double -> ST0 */

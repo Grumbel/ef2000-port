@@ -1441,7 +1441,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00078e1c	288	draw_mission_clock_78e1c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00078e1c.json	docs/compiler-abi.md; Draw the mission clock at (10, 0xbe) in colour 15: in mode 1 (byte 0x125846) the time is taken from the record at 0x1379; callers 78b4c@78dc3; guest pending
 0x00078f3c	489	draw_unit_info_78f3c	game_helpers130	compiles	game	confirmed	decomp/tests/0x00078f3c.json	Original 0x78f3c (489 bytes)
 0x00079128	169	update_hud_79128	game_helpers35	compiles	game	confirmed	decomp/tests/0x00079128.json	docs/compiler-abi.md; Per-frame HUD pass: latch the screen rectangle and run the overlay updates.; callers 3dd30@3e71c; guest pending
-0x000791e0	835			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
+0x000791e0	835	record_flight_snapshot_791e0	flight_snapshot	compiles	game	confirmed	decomp/tests/0x000791e0.json	Record the flight state into the packed snapshot at 0x433840 (controls unless frozen, forces copied then cleared); flight_snapshot.c
 0x00079524	87	clear_runtime_transient_counters	tactical_io	compiles	game	confirmed	decomp/tests/0x00079524.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
 0x0007957c	1111			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
 0x000799d4	835	publish_view_799d4	view_matrix	compiles	game	confirmed	decomp/tests/0x000799d4.json	Publish the cockpit view: fixed-point attitude matrix, eye position with the model cockpit offset, scaled attitude angles; view_matrix.c
