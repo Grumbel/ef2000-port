@@ -2942,6 +2942,7 @@ void guest_fn_78934(void); /* 0x78934 */
 void guest_fn_78a0c(void); /* 0x78a0c */
 void guest_fn_78ac0(void); /* 0x78ac0 */
 void guest_fn_78b4c(void); /* 0x78b4c */
+void draw_cockpit_messages_78b4c(void); /* 0x78b4c, cockpit_messages.c */
 void guest_fn_78f3c(void); /* 0x78f3c */
 void guest_fn_a1770(void); /* 0xa1770 */
 

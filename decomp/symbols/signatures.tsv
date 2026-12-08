@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x00078b4c	draw_cockpit_messages_78b4c			ebx,ecx,esi,edi,ebp	0	Original 0x00078b4c (717 bytes); pushes ebx,ecx,edx; EAX clobbered. EDX not preserved: sprintf of the 24-byte approach and score texts into the 0x14-byte buffer overwrites the saved EDX; the sole caller 0x791bb ignores it (0x78f3c saves EDX on entry)
 0x000bc7ec	group_knocked_out_bc7ec	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bc7ec (711 bytes); pushes ebx..edi; EAX = 0/1
 0x000e6990	update_air_data_e6990			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e6990 (706 bytes); pushes ebx,ecx,edx,esi,edi; EAX clobbered
 0x000e70fc	load_flight_inputs_e70fc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e70fc (784 bytes); pushes ebx,ecx,edx; EAX clobbered
