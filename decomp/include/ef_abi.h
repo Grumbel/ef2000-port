@@ -6481,6 +6481,14 @@ void assign_group_slots_49fd4(uint32_t p);
 void insert_midpoint_4e5bc(void);
 
 void advance_position_cef3c(uint32_t v, uint32_t ang, uint32_t scale);
+void draw_line_double_step_cf050(int32_t y0, int32_t x0, int32_t y1, int32_t x1, uint8_t color); /* 0xcf050 EAX/EDX/EBX/ECX + 1 stack, ret 4 */
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux draw_line_double_step_cf050 parm routine [eax] [edx] [ebx] [ecx]
+#endif
+void draw_line_cf3a4(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t color); /* 0xcf3a4 EAX/EDX/EBX/ECX + 1 stack, ret 4 */
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux draw_line_cf3a4 parm routine [eax] [edx] [ebx] [ecx]
+#endif
 void advance_projectile_8de9c(int32_t id);
 
 void draw_displaced_span_ffe78(void);
@@ -6734,6 +6742,17 @@ void guest_fn_37934(ef_addr32 record); /* 0x37934 EAX, preserves all */
 void create_unit_87db8(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5);
 ef_addr32 guest_fn_879c4_x(void); /* 0x879c4 -> EAX */
 void guest_fn_87a20_x(ef_addr32 obj, uint32_t a, uint32_t b, uint32_t c, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6); /* 0x87a20 EAX/EDX/EBX/ECX + 7 stack, ret 0x1c */
+void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
+                            uint32_t a0, uint32_t a1, uint32_t a2, uint32_t s,
+                            uint32_t kind, ef_addr32 route, ef_addr32 owner); /* 0x87a20 EAX/EDX/EBX/ECX + 7 stack, ret 0x1c */
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux init_unit_record_87a20 parm routine [eax] [edx] [ebx] [ecx]
+#endif
+void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
+                                uint32_t unused0, uint32_t unused1); /* 0x8af68 EAX/DX/BX + 2 stack, ret 8 */
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux spawn_unit_at_object_8af68 parm routine [eax] [edx] [ebx]
+#endif
 uint16_t guest_fn_80abc_x(void); /* 0x80abc -> AX */
 void guest_fn_88100_x(ef_addr32 obj); /* 0x88100 EAX */
 
