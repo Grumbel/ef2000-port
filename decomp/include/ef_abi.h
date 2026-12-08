@@ -726,6 +726,7 @@ void convert_navigation_vector(ef_addr32 source, ef_addr32 output); /* 0x8fa58, 
 ef_addr32 resolve_link_pointer(int16_t index, ef_addr32 candidate); /* 0x38658, AX/EDX -> EAX */
 ef_addr32 refresh_link_pointer(ef_addr32 reference); /* 0x3856c, EAX -> EAX */
 void store_runtime_control_word(uint32_t value); /* 0x3cd64, EAX */
+void setup_level_3cfc0(ef_addr32 scenery); /* 0x3cfc0 */
 void set_runtime_phase_five(void); /* 0x3dcc0 */
 void initialize_mode_limits(void); /* 0x58d24 */
 void reset_unit_counter(void); /* 0x5e658 */
@@ -1638,6 +1639,7 @@ void refresh_object_2a168(ef_addr32 object);
 void init_entries_2a720(void);
 void init_entries_2a7ac(ef_addr32 text, uint32_t slot);
 void advance_position_316b8(void);
+void set_general_view_2fbc4(ef_addr32 name); /* 0x2fbc4 */
 void advance_position_31aec(void);
 void update_angles_31d10(void);
 void save_position_32260(void);
@@ -2466,6 +2468,7 @@ uint8_t guest_fn_3b1c(uint32_t value); /* 0x3b1c EAX -> AL */
 
 /* game_helpers14.c */
 void sort_pairs_946c(void);
+void fill_mission_list_94fc(void); /* 0x94fc */
 uint8_t find_kind8_entry_9e38(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c);
 uint32_t read_record_ed80(ef_addr32 dest);
 uint32_t text_width_159a0(ef_addr32 text);
