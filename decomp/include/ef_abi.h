@@ -2942,6 +2942,11 @@ void guest_fn_78934(void); /* 0x78934 */
 void guest_fn_78a0c(void); /* 0x78a0c */
 void guest_fn_78ac0(void); /* 0x78ac0 */
 void guest_fn_78b4c(void); /* 0x78b4c */
+void guest_fn_799d4(void); /* 0x799d4, preserves all but EAX */
+void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, double angle_z,
+                        double accel_scale, double altitude, uint32_t trimmed, uint32_t mode,
+                        uint32_t keep_engines); /* 0x79d18, flight_setup.c */
+#pragma aux start_flight_79d18 parm routine [eax]
 void draw_cockpit_messages_78b4c(void); /* 0x78b4c, cockpit_messages.c */
 void guest_fn_78f3c(void); /* 0x78f3c */
 void guest_fn_a1770(void); /* 0xa1770 */
