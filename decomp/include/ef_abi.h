@@ -321,6 +321,7 @@ void dos_status_bridge_11f287(uint32_t context, uint32_t carry_mask); /* 0x1101e
 
 /* Parser and tactical-activity helpers, host drafts pending guest proof. */
 uint32_t mirror_reference_state(void); /* 0x37294 */
+void show_campaign_briefing_357ec(ef_addr32 root); /* 0x357ec EAX */
 void normalize_script_line_endings(ef_addr32 text); /* 0x3cc28 */
 void append_tactical_ring_event(int16_t x, int16_t y, uint8_t code); /* 0x41f64 AX/DX/BL */
 void copy_next_text_line(void); /* 0x50ca4 */
