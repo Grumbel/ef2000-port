@@ -583,6 +583,8 @@ void set_indexed_object_mode(int16_t index, uint8_t mode); /* 0x0002541c: AX,DL 
 /* These are original guest dependencies. Calls are typed from the specific
  * original call sites, not independent recovered implementations. */
 uint8_t check_current_object_relation(void); /* 0x00023800, AL */
+void update_object_mode_239ac(void); /* 0x239ac */
+void run_attack_stage_25c98(uint8_t side); /* 0x25c98, AL */
 void dispatch_indexed_object_event(int16_t index, int16_t event,
                                     int32_t aux_b, int32_t aux_c,
                                     int32_t stack_arg); /* 0x00046168, ret 4 */
