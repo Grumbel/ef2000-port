@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x000725dc	park_on_carrier_725dc	EAX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000725dc (787 bytes); AX object; EAX clobbered
 0x0007957c	load_saved_flight_7957c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007957c (1111 bytes); no register inputs; EAX clobbered
 0x000791e0	record_flight_snapshot_791e0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000791e0 (835 bytes); no register inputs; EAX clobbered
 0x000799d4	publish_view_799d4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000799d4 (835 bytes); no register inputs; EAX clobbered

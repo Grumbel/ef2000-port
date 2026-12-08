@@ -2274,6 +2274,7 @@ uint32_t guest_fn_d771c(uint32_t value); /* 0xd771c EAX -> EAX */
 void guest_fn_7fbec(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x7fbec EAX/EDX/EBX/ECX */
 void guest_fn_878c8(ef_addr32 node); /* 0x878c8 EAX */
 void guest_fn_725dc(int32_t unit); /* 0x725dc EAX */
+void park_on_carrier_725dc(int16_t object); /* 0x725dc, carrier_deck.c */
 void guest_fn_980e8(uint32_t value); /* 0x980e8 EAX */
 uint8_t guest_fn_ddbe0(void); /* 0xddbe0 -> AL */
 
