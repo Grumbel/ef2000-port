@@ -3185,6 +3185,7 @@ void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text);
 void set_text_slot_cd724(int16_t slot, ef_addr32 text);
 uint32_t add_text_slot_cd754(ef_addr32 text);
 uint32_t get_text_slot_cd7f0(int16_t slot);
+void wave_image_region_233c4(int16_t index, int16_t flags); /* 0x233c4 AX/DX */
 void write_log_d16d0(uint32_t buffer, uint32_t count);
 void open_log_d1774(ef_addr32 name);
 void set_mode_640x400_d1da8(uint32_t first, uint32_t second);
