@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0007c770	open_simulator_parameters_7c770			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007c770 (775 bytes); Read the simulator-type dialog selections and open the follow-up page.; callers onopenParams; docs/compiler-abi.md
 0x0009b8a0	record_tally_history_9b8a0			ebx,ecx,edx,esi,edi	0	Original 0x0009b8a0 (707 bytes); Append current-minus-baseline tallies to the 20-entry histories.; callers record_update; docs/compiler-abi.md
 0x0008e664	scan_trigger_zones_8e664	EAX:int32_t,EDX:int32_t,EBX:int32_t		ecx,esi,edi,ebp	0	Original 0x0008e664 (729 bytes); Advance and draw the objects of active trigger zones near a 24.8 position.; callers 8bb18; docs/compiler-abi.md
 0x00028ed8	should_fire_weapon_28ed8	AL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00028ed8 (803 bytes); AL weapon; returns AL 0/1
