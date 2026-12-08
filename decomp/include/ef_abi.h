@@ -1724,6 +1724,7 @@ ef_addr32 guest_fn_7489c(int32_t unit); /* 0x7489c */
 void guest_fn_759c(int32_t v); /* 0x759c */
 ef_addr32 guest_fn_87f9c(uint32_t a, uint32_t b); /* 0x87f9c */
 void guest_fn_8f644(uint32_t v); /* 0x8f644 */
+void take_control_8f644(int16_t object); /* 0x8f644, player_aircraft.c */
 void guest_fn_9e0c4(int32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x9e0c4 */
 void guest_fn_ca620(int32_t address, int32_t y, int32_t x, uint32_t a, uint32_t b, uint32_t c); /* 0xca620 */
 
