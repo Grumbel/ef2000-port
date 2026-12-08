@@ -1001,7 +1001,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00054784	125	send_object_part_54784	game_helpers12	compiles	game	confirmed	decomp/tests/0x00054784.json	docs/compiler-abi.md; Send one 0x44-byte sub-record of the object (command 0x22).; callers 26b60@270bc; guest pending
 0x00054804	159	apply_part_message_54804	game_helpers18	compiles	game	confirmed	decomp/tests/0x00054804.json	docs/compiler-abi.md; Apply a part-update message to the object.; callers 581b0@58327; guest pending
 0x000548a4	60	send_packet_15	packet_status	compiles	game	confirmed	decomp/tests/0x000548a4.json	docs/compiler-abi.md; host model; guest differential pending
-0x000548e0	700			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
+0x000548e0	700	send_unit_state_548e0	unit_packet	compiles	game	confirmed	decomp/tests/0x000548e0.json	Build and append the 42-byte unit state packet 0x0b (position, flag bits, scaled speeds, target id, player bit); unit_packet.c
 0x00054b9c	1	nop_54b9c	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00054b9c.json	docs/compiler-abi.md; Empty stub (single ret).; callers 37eac@37fd4; guest pending
 0x00054ba0	109	copy_message_54ba0	game_state_helpers3	compiles	game	confirmed	decomp/tests/0x00054ba0.json	docs/compiler-abi.md; Copy three dwords and a byte from a message into record +7/+0xb/+0xf/+0x13.; callers 581b0@582fa; guest pending
 0x00054c10	426	send_unit_state_packet_54c10	unit_state_packet	spliced	game	confirmed	decomp/tests/0x00054c10.json	original ASM; owner gate, x87 truncations of unit position/velocity/heading/throttle into 0x39-byte packet 0x14 via 0xa3f74

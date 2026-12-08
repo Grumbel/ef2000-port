@@ -2512,6 +2512,7 @@ void apply_unit_message_54f4c(ef_addr32 message);
 void send_record_state_55aac(ef_addr32 record);
 void send_unit_options_56444(int16_t unit_id, uint16_t word_a, uint16_t word_b);
 void guest_fn_548e0(int32_t unit); /* 0x548e0 EAX */
+void send_unit_state_548e0(int32_t index); /* 0x548e0, unit_packet.c */
 
 /* game_helpers19.c */
 void apply_params_message_566b4(ef_addr32 message);
