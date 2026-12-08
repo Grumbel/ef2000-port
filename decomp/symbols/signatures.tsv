@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x00069094	load_pylon_config_69094	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00069094 (645 bytes); pushes ebx..ebp; EAX is left as the last callee result; caller 0x69fac ignores it
 0x000f8624	assign_flight_types_f8624	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t	EAX:uint32_t	esi,edi,ebp	0	Original 0x000f8624 (633 bytes); saves CX as a word, passes EBX on to 0xf8c98, returns 0/1 in EAX; pushes esi/edi/ebp only; caller f8b14@f8c48 (menu_runtime.c) tests AX
 0x00082478	terrain_pitch_limit_82478	AX:int16_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t	ST0:double	ebx,ecx,edx,esi,edi,ebp	8	Original 0x00082478 (628 bytes); cwde of AX, depth double at [esp+4] (fadd [esp+0x90]), ret 8, result fld; pushes ebx/ecx/edx/esi/ebp and never writes edi; callers 53ecc, 6d948, 6ebe0 (chase_camera.c)
 0x0004ae5c	build_flight_route_4ae5c	EAX:ef_addr32,EDX:uint32_t,BL:uint8_t		ecx,esi,edi,ebp	0	Original 0x0004ae5c (625 bytes); pushes ecx/esi/edi/ebp, clears EDX before use, returns no value; caller 4a210@4a999 (group_flights.c) passes EAX group and BL flight index

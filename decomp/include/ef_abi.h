@@ -7088,6 +7088,7 @@ void load_page_palette_f2660(ef_addr32 name);
 void rebuild_tactical_screen_69fac(void);
 void guest_fn_68fe0_x(uint32_t a, uint32_t b); /* 0x68fe0 EAX/EBX */
 void guest_fn_69094_x(uint32_t name); /* 0x69094 EAX */
+void load_pylon_config_69094(ef_addr32 name); /* 0x69094, pylon_config.c */
 
 void latch_box_69540(ef_addr32 first, ef_addr32 second);
 uint16_t guest_fn_cd24c_x(void); /* 0xcd24c -> AX */

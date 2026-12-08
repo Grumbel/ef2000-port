@@ -1250,7 +1250,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00068fe0	43	gpw_place_missile_68fe0	weapons_panel_callbacks	compiles	game	confirmed		Original disassembly; missile-placement view presets; host-tested batch 085
 0x0006900c	115	reset_view_6900c	game_helpers9	compiles	game	confirmed	decomp/tests/0x0006900c.json	docs/compiler-abi.md; ; callers 69fac@69fcf; guest pending
 0x00069080	17	load_word_0x1282dc	marker_packets	compiles	game	confirmed	decomp/tests/0x00069080.json	docs/compiler-abi.md; Word 0x1282dc from low word of 0x9ddfc(0x186278); sole direct caller 69fac@69fd4; guest pending
-0x00069094	645			blocked	game	unverified		Skipped as too difficult: dispatches through indirect calls whose targets and register conventions are unrecovered.
+0x00069094	645	load_pylon_config_69094	pylon_config	compiles	game	confirmed	decomp/tests/0x00069094.json	Load the twenty pylon store records (0x1f6eac) from the selected aircraft, custom.cfg or PYLON lines of a config file; indirect calls are the file size/load/error hooks; pylon_config.c
 0x0006931c	26	gpw_set_clear_missile_6931c	weapons_panel_callbacks	compiles	game	confirmed		Original disassembly; missile-select flag pair 1 0; host-tested batch 085
 0x00069338	26	gpw_set_clear_all_missiles_69338	weapons_panel_callbacks	compiles	game	confirmed		Original disassembly; missile-select flag pair 0 1; host-tested batch 085
 0x00069354	29	gpw_check_hit_pylon_69354	weapons_panel_actions	compiles	game	confirmed		gpwCheckHitPylon. Clear thirteen pylon marks through the AX-indexed helper and return thirteen.
