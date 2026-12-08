@@ -3137,6 +3137,11 @@ void guest_callptr_esi_x(ef_addr32 fn, uint32_t esi); /* indirect call, ESI in; 
 void guest_callptr_esi_frame_x(ef_addr32 fn, uint32_t esi, uint32_t frame_arg); /* indirect call, ESI in, [EBP+8] = frame_arg */
 void guest_callptr_ebp_x(ef_addr32 fn, uint32_t eax, uint32_t ebp); /* indirect call, EAX in, EBP = context */
 uint32_t format_nonfinite_double(uint32_t lo, uint32_t hi, ef_addr32 out); /* 0x1204dc, runtime_float.c */
+char *convert_double_digits_120560(double value, int32_t ndigits, int32_t *dec,
+                                   int32_t *sign, int32_t fmt, char *buf); /* 0x120560, float_format.c */
+char *format_float_field_11d3f0(char *out, const double *value, int32_t precision,
+                                uint8_t plus, int32_t width, int32_t scale,
+                                int32_t exp_width, uint8_t exp_char, uint8_t fmt); /* 0x11d3f0 */
 void double_to_extended_effb4(uint32_t lo, uint32_t hi, ef_addr32 out); /* 0xeffb4, runtime_float.c */
 void guest_fn_c3328(void); /* 0xc3328 */
 
@@ -8431,6 +8436,7 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
 #pragma aux guest_callptr_esi_frame_x parm [eax] [esi] [edx] modify [eax ebx ecx edx esi edi]
 #pragma aux guest_callptr_ebp_x parm [eax] [edx] [ebx] modify [eax ebx ecx edx esi edi]
 #pragma aux format_nonfinite_double parm routine [] modify [eax]
+#pragma aux convert_double_digits_120560 parm routine [] modify [eax]
 #pragma aux double_to_extended_effb4 frame parm [eax] [edx] [ebx] modify [eax edx]
 #pragma aux renderer_viewport_five_c8ccc parm routine [] modify [eax ebx ecx edx]
 #pragma aux pair_word_dc5a9 parm routine []

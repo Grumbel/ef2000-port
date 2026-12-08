@@ -1,0 +1,4709 @@
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x11d3f0",
+ "function_size": 548,
+ "fpu_control": "0x127f",
+ "max_instructions": 400000,
+ "notes": "E, F and G fields with plus flag, kP scale factors, exponent characters and too-narrow widths over finite, zero, denormal, huge and non-finite values.",
+ "cases": [
+  {
+   "name": "v0_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v0_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v1_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "77be9f1a2fdd5ec0"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v2_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v3_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000080"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v4_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "f168e388b5f8e43e"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v5_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f07f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v6_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f0ff"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v7_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000f87f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v8_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "87585aa4022db544"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v9_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "000000000000e03f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v10_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "a85bf357346f9d41"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v11_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0100000000000000"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v12_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "ffffffffffffef7f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v13_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "817c09151c5e503f"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v14_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "cdccccccccfc5840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v15_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "3f38233ac6e29fbd"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v16_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0080e03779c34143"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_F6_14_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_E4_12_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xc",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_E5_13_1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x5",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xd",
+    "0x1",
+    "0x3",
+    "0x44",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_E3_10_-1_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xa",
+    "0xffffffff",
+    "0x2",
+    "0x0",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_G6_14_0_1",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x6",
+    "ecx": "0x33333301",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0xe",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_G3_6_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x3",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x6",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x47"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_F2_8_2_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x2",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x8",
+    "0x2",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_E4_9_5_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0x4",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x9",
+    "0x5",
+    "0x2",
+    "0x45",
+    "0x45"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "v17_F10_4_0_0",
+   "registers": {
+    "eax": "0x400100",
+    "ebx": "0xa",
+    "ecx": "0x33333300",
+    "edx": "0x400000",
+    "esi": "0x10",
+    "edi": "0x20",
+    "ebp": "0x30"
+   },
+   "stack_args": [
+    "0x4",
+    "0x0",
+    "0x2",
+    "0x45",
+    "0x46"
+   ],
+   "memory": [
+    {
+     "address": "0x400000",
+     "hex": "0000000000000840"
+    },
+    {
+     "address": "0x400100",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  }
+ ]
+}

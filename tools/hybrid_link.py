@@ -169,11 +169,12 @@ def default_watcall_stack_bytes(parameters):
     if len(parts) < 5 or '...' in parameters:
         return None
     for part in parts[:4]:
-        if 'double' in part or 'float' in part or not REGISTER_SIZED_TYPE.fullmatch(part):
+        if (('double' in part or 'float' in part) and '*' not in part) or \
+                not REGISTER_SIZED_TYPE.fullmatch(part):
             return None
     total = 0
     for part in parts[4:]:
-        if 'double' in part:
+        if 'double' in part and '*' not in part:
             total += 8
         elif 'float' in part or REGISTER_SIZED_TYPE.fullmatch(part):
             total += 4
