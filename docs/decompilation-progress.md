@@ -486,3 +486,4 @@ History before rev 5: `docs/decompilation-log-archive.md`.
 2026-12-08  B4  Recovered trigger-zone scan 0x8e664 (effect_triggers.c; 300/300 isolated differential cases); blocked 127 → 126, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered tally history push 0x9b8a0 (tally_history.c; 300/300 isolated differential cases); blocked 126 → 125, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered simulator-type dialog accept 0x7c770 (sim_params_open.c; 300/300 isolated differential cases); blocked 125 → 124, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
+2026-12-08  B4  Recovered practice-target motion 0x90c6c (target_motion.c; 340/340 isolated differential cases); blocked 124 → 123, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun

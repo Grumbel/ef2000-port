@@ -2814,6 +2814,7 @@ void send_chat_line_56ccc(void);
 void release_pending_73924(int16_t unit_id, int16_t slot_id);
 void fill_random_pairs_81868(void);
 void raise_gauge_90c2c(int16_t index);
+void move_targets_90c6c(void);
 void copy_page_byte_a0b98(int16_t from, int16_t row, int16_t to);
 void refresh_flagged_object_a4b08(ef_addr32 object);
 int32_t rate_divisor_df2b0(void);
