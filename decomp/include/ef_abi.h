@@ -2963,6 +2963,8 @@ void init_time_constants_e7850(void);
 void guest_fn_10c1b0(void); /* 0x10c1b0 */
 void reset_flight_model_e78b4(void); /* 0xe78b4 */
 void derive_geometry_records_109ec0(void); /* 0x109ec0 */
+void guest_fn_10a220(void); /* 0x10a220, preserves all but EAX */
+void update_aero_scales_e6e58(void); /* 0xe6e58, aero_scales.c */
 void release_sink_warning_109704(void);
 void update_sink_warning_10958c(void); /* 0x10958c */
 void update_group_weights_cbff0(ef_addr32 list_holder, ef_addr32 groups); /* 0xcbff0 */
