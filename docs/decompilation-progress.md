@@ -488,3 +488,4 @@ History before rev 5: `docs/decompilation-log-archive.md`.
 2026-12-08  B4  Recovered simulator-type dialog accept 0x7c770 (sim_params_open.c; 300/300 isolated differential cases); blocked 125 → 124, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered practice-target motion 0x90c6c (target_motion.c; 340/340 isolated differential cases); blocked 124 → 123, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered fly-by camera update 0x94d08 (flyby_camera.c; 340/340 isolated differential cases); blocked 123 → 122, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
+2026-12-08  B4  Recovered seq2.dat sequence-list reader 0x2ff44 (seq_lists.c; 150/150 isolated differential cases, original tokenizer/stricmp/decimal reader running); blocked 122 → 121, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
