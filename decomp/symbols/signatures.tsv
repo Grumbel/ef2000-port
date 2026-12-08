@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0003d4b0	draw_debug_view_page_3d4b0			ebx,ecx,edx,esi,ebp	0	Original 0x0003d4b0 (765 bytes); no inputs; EAX clobbered; EDI is not saved
 0x00052f38	reset_cockpit_view_52f38			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00052f38 (781 bytes); no inputs; EAX clobbered
 0x00074fb4	progress_damage_74fb4	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00074fb4 (794 bytes); AX object slot; EAX clobbered
 0x0006d38c	place_object_6d38c	EAX:int16_t,EDX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t,[ESP+32]:uint32_t,[ESP+36]:uint32_t,[ESP+40]:uint32_t,[ESP+44]:uint32_t		ebx,ecx,esi,edi,ebp	44	Original 0x0006d38c (879 bytes); AX object, EDX position, five stack doubles and a state dword; RET 0x2c; EAX and EDX clobbered (EDX not saved)

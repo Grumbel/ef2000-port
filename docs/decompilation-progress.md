@@ -481,3 +481,4 @@ History before rev 5: `docs/decompilation-log-archive.md`.
 2026-12-08  B4  Recovered object placement 0x6d38c (object_place.c; 93/93 isolated differential cases, --flat-segments); blocked 132 → 131, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered damage progression 0x74fb4 (damage_progress.c; 140/140 isolated differential cases); blocked 131 → 130, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
 2026-12-08  B4  Recovered cockpit view reset 0x52f38 (cockpit_reset.c; 40/40 isolated differential cases); blocked 130 → 129, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
+2026-12-08  B4  Recovered debug view page 0x3d4b0 (debug_page_view.c; 50/50 isolated differential cases); blocked 129 → 128, compiles +1; OpenWatcom 0 warnings; hybrid relink and regression not rerun
