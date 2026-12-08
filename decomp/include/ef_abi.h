@@ -6692,6 +6692,7 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate); 
 #endif
 void guest_fn_2ced4(int32_t cell, double rate); /* 0x2ced4 EAX + stack double, ret 8 */
 void guest_fn_2e184(int32_t cell); /* 0x2e184 EAX */
+void place_group_members_2e184(int16_t group); /* 0x2e184, group_spawn.c */
 void guest_fn_2c778(int32_t cell); /* 0x2c778 EAX */
 void update_follower_37eac(int16_t index, double value, uint32_t immediate); /* 0x37eac AX + stack double and dword, ret 0xc */
 void advance_follower_37fe4(int16_t index, double value);

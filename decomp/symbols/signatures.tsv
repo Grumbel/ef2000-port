@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0002e184	place_group_members_2e184	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002e184 (783 bytes); pushes ebx..ebp; EAX clobbered; callers 0x2e740, 0x4a210, 0x7e8c0
 0x00053350	build_view_basis_53350	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t		ebx,ecx,edx,esi,edi,ebp	12	Original 0x00053350 (709 bytes); three stack floats, ret 12; reuses the argument slots as scratch; EAX holds the last fnstsw
 0x000474b8	report_unit_contact_474b8	AX:int16_t,DX:int16_t,BL:uint8_t		ecx,esi,edi,ebp	0	Original 0x000474b8 (683 bytes); pushes ecx/esi/edi/ebp; EBX and EDX are clobbered; caller 0x2b444
 0x00069094	load_pylon_config_69094	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00069094 (645 bytes); pushes ebx..ebp; EAX is left as the last callee result; caller 0x69fac ignores it
