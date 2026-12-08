@@ -23,6 +23,15 @@
 #define OBJECT_DAMAGE 0x15au   /* double */
 #define OBJECT_MODE 0x16du     /* byte */
 
+/* The original's fcomp/jne equality: an unordered (NaN) VALUE counts as
+ * equal. A plain == against a constant becomes an integer bit compare. */
+static int x87_equals(double value, double constant)
+{
+    volatile double other = constant;
+
+    return value == other;
+}
+
 static uint8_t grid_byte(ef_addr32 object, uint32_t field)
 {
     return EF_U8(g_world_grid_base + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + field);
@@ -135,6 +144,6 @@ void update_object_mode_239ac(void)
         break;
     }
 
-    if (EF_F64(0x001f6fe8u) == 5.0 && EF_F64(g_current_object + OBJECT_DAMAGE) > 0.6)
+    if (x87_equals(EF_F64(0x001f6fe8u), 5.0) && EF_F64(g_current_object + OBJECT_DAMAGE) > 0.6)
         dispatch_event(0x10u);
 }
