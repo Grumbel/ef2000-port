@@ -908,6 +908,7 @@ void guest_fn_8748(ef_addr32 data, ef_addr32 pos, uint32_t owner, int32_t side);
 void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg); /* 0x4a210 */
 void guest_fn_4ae5c(ef_addr32 group, uint32_t flag, uint32_t index); /* 0x4ae5c EAX/DL/BL */
 #pragma aux guest_fn_4ae5c modify [eax ebx edx]
+void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index); /* 0x4ae5c, route_nodes.c */
 
 /* unit_spawn.c */
 uint32_t create_unit_2ab54(uint8_t aircraft, uint8_t side_class, uint8_t side_kind, uint8_t flight_kind,
@@ -8203,7 +8204,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux estimate_coefficient_6c1f0 modify exact []
 #pragma aux compute_turn_rate_6eaf4 modify exact []
 #pragma aux append_entry_7ff0c modify exact []
-#pragma aux make_record_17_82000 modify exact []
+#pragma aux make_record_17_82000 value [eax] modify exact [eax]
 #pragma aux fill_unit_entry_84ff0 modify exact []
 #pragma aux store_scaled_angles_88ddc modify exact []
 #pragma aux build_flight_direction_88fb4 parm routine [eax] modify [eax]

@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0004ae5c	build_flight_route_4ae5c	EAX:ef_addr32,EDX:uint32_t,BL:uint8_t		ecx,esi,edi,ebp	0	Original 0x0004ae5c (625 bytes); pushes ecx/esi/edi/ebp, clears EDX before use, returns no value; caller 4a210@4a999 (group_flights.c) passes EAX group and BL flight index
 0x0011d3f0	format_float_field_11d3f0	EAX:ef_addr32,EDX:ef_addr32,EBX:int32_t,CL:uint8_t,[ESP+4]:int32_t,[ESP+8]:int32_t,[ESP+12]:int32_t,[ESP+16]:uint8_t,[ESP+20]:uint8_t	EAX:ef_addr32	esi,edi,ebp	20	0x11d3f0..0x11d611 ret 0x14; reached only through a function pointer; EAX is OUT on every exit (0xb3fb0 and 0x11d385 keep it).
 0x00120560	convert_double_digits_120560	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:int32_t,[ESP+16]:ef_addr32,[ESP+20]:ef_addr32,[ESP+24]:int32_t,[ESP+28]:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	28	0x120560..0x120743 ret 0x1c; sole caller 0x11d3f0@0x11d550 ignores EAX and keeps EDX across the call.
 0x0000d290	fill_completion_events_d290		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	0xd290..0xd52e; no inputs; EAX and 0x1379b4 receive the written entry count.
