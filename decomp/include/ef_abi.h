@@ -585,6 +585,7 @@ void set_indexed_object_mode(int16_t index, uint8_t mode); /* 0x0002541c: AX,DL 
 uint8_t check_current_object_relation(void); /* 0x00023800, AL */
 void update_object_mode_239ac(void); /* 0x239ac */
 void run_attack_stage_25c98(uint8_t side); /* 0x25c98, AL */
+void update_engine_thrust_119be0(void); /* 0x119be0 */
 void save_flight_e4340(void); /* 0xe4340 */
 void update_lift_and_drag_6c92c(void); /* 0x6c92c */
 void adjust_view_1cfd8(void); /* 0x1cfd8 */
