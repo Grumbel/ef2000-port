@@ -2977,6 +2977,7 @@ void restore_flight_state_e740c(void); /* 0xe740c, flight_restore.c */
 void load_flight_inputs_e70fc(void); /* 0xe70fc, flight_inputs.c */
 void update_air_data_e6990(void); /* 0xe6990, flight_step.c */
 void reset_flight_model_e78b4(void); /* 0xe78b4 */
+void reset_cockpit_view_52f38(void); /* 0x52f38, cockpit_reset.c */
 void derive_geometry_records_109ec0(void); /* 0x109ec0 */
 void guest_fn_10a220(void); /* 0x10a220, preserves all but EAX */
 void update_aero_scales_e6e58(void); /* 0xe6e58, aero_scales.c */
