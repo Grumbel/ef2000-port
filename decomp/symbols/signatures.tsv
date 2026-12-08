@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x00038284	steer_formation_member_38284	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00038284 (743 bytes); Compute the formation slot target of a scene node and pass it to 0x26670.; docs/compiler-abi.md
 0x000357ec	show_campaign_briefing_357ec	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000357ec (715 bytes); Fill the campaign briefing dialog fields and write campbrf.brf.; docs/compiler-abi.md
 0x000387e0	draw_dial_387e0	AX:uint16_t,DX:uint16_t		ebx,ecx,esi,edi,ebp	0	Original 0x000387e0 (1030 bytes); Draw the dial gauge set up at 0x125ac4 into its text-slot block.; docs/compiler-abi.md
 0x000233c4	wave_image_region_233c4	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Original 0x000233c4 (920 bytes); Roll and shear an image region of a text-slot block.; docs/compiler-abi.md

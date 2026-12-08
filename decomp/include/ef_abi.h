@@ -650,6 +650,7 @@ ef_addr32 next_scene_node_with_active_children(ef_addr32 node); /* 0x907f0, EAX 
 
 /* 0x8ffe8: signed AX scene-node slot, recovered in scene_indexed.c. */
 ef_addr32 lookup_scene_node(int16_t index);
+void steer_formation_member_38284(int16_t index); /* 0x38284 AX */
 void notify_scene_owner(int16_t index); /* 0x3739c, signed AX */
 void dispatch_scene_node_direct(int16_t index, int16_t event, uint8_t code); /* 0x90124 */
 void dispatch_scene_node_external(int16_t index, int16_t event, uint8_t code); /* 0x55e1c */
