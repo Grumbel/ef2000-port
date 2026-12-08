@@ -3366,6 +3366,9 @@ void guest_fn_6d38c(int32_t index, ef_addr32 pos, double heading, double a, doub
 void guest_fn_6d38c_w(int32_t index, ef_addr32 pos, uint32_t heading_lo, uint32_t heading_hi, uint32_t a_lo, uint32_t a_hi,
                       uint32_t b_lo, uint32_t b_hi, uint32_t c_lo, uint32_t c_hi, uint32_t d_lo, uint32_t d_hi, uint32_t mode); /* 0x6d38c doubles as dword pairs, 0x2c stack bytes, callee pops */
 #pragma aux guest_fn_6d38c_w parm [eax] [edx] modify [eax ebx ecx edx]
+void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, double angle_y,
+                        double angle_z, double accel_scale, double altitude, uint32_t state); /* 0x6d38c, object_place.c */
+#pragma aux place_object_6d38c parm routine [eax] [edx]
 void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table); /* 0x7e44, game_helpers7.c */
 void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table); /* 0x7ee8, game_helpers7.c */
 void tilt_page_matrix_8e494(int16_t page); /* 0x8e494, object_restart.c */
