@@ -1193,6 +1193,7 @@ uint32_t guest_fn_fa6d3(uint32_t value); /* 0xfa6d3 EAX -> EAX */
 uint32_t guest_fn_bc287(ef_addr32 name, ef_addr32 mode, uint32_t flags,
                         ef_addr32 stream); /* 0xbc287 EAX,EDX,EBX,ECX -> EAX */
 uint16_t guest_fn_bc7ec(ef_addr32 record); /* 0xbc7ec EAX -> AX */
+uint32_t group_knocked_out_bc7ec(ef_addr32 group); /* 0xbc7ec, group_strength.c */
 uint16_t guest_fn_becc0(ef_addr32 record); /* 0xbecc0 EAX -> AX */
 void guest_fn_c3f80(uint32_t buffer); /* 0xc3f80 EAX */
 void guest_fn_e3c20(void); /* 0xe3c20 */
