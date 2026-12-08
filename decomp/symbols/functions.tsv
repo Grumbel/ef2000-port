@@ -1444,7 +1444,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000791e0	835			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
 0x00079524	87	clear_runtime_transient_counters	tactical_io	compiles	game	confirmed	decomp/tests/0x00079524.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
 0x0007957c	1111			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
-0x000799d4	835			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
+0x000799d4	835	publish_view_799d4	view_matrix	compiles	game	confirmed	decomp/tests/0x000799d4.json	Publish the cockpit view: fixed-point attitude matrix, eye position with the model cockpit offset, scaled attitude angles; view_matrix.c
 0x00079d18	719	start_flight_79d18	flight_setup	compiles	game	confirmed	decomp/tests/0x00079d18.json	Start a flight: position/attitude/altitude into the flight start and saved state, engine/throttle by mode, model and flags from the player aircraft; flight_setup.c
 0x00079ff0	420	draw_menu_box_79ff0	game_helpers130	compiles	game	confirmed	decomp/tests/0x00079ff0.json	Original 0x79ff0 (420 bytes)
 0x0007a194	251	run_choice_prompt_7a194	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0007a194.json	docs/compiler-abi.md; Full-screen choice prompt: clip to the screen (0xce328, 0xcdf48), draw the page chosen by byte 0x125846 (1: 0x12aeb8, 2:; callers 7a290@7a290; guest pending

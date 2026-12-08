@@ -132,7 +132,7 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
         EF_U8(WHEEL_BRAKE) = (EF_U8(aircraft + 0x25u) & 1u) != 0u ? 1u : 0u;
         EF_U8(ON_GROUND) = (EF_U8(aircraft + 0x24u) & 0x40u) != 0u ? 1u : 0u;
     }
-    guest_fn_799d4();
+    publish_view_799d4();
     clear_doubles(FORCES, 3u);
     clear_doubles(MOMENTS, 3u);
     EF_U8(SAVED_FLAPS) = EF_U8(GEAR_DOWN);

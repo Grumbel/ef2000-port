@@ -2943,7 +2943,7 @@ void guest_fn_78934(void); /* 0x78934 */
 void guest_fn_78a0c(void); /* 0x78a0c */
 void guest_fn_78ac0(void); /* 0x78ac0 */
 void guest_fn_78b4c(void); /* 0x78b4c */
-void guest_fn_799d4(void); /* 0x799d4, preserves all but EAX */
+void publish_view_799d4(void); /* 0x799d4, view_matrix.c */
 void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, double angle_z,
                         double accel_scale, double altitude, uint32_t trimmed, uint32_t mode,
                         uint32_t keep_engines); /* 0x79d18, flight_setup.c */
