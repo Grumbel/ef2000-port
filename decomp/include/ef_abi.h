@@ -837,6 +837,7 @@ uint32_t guest_square_root_of(int32_t value); /* 0xe2b60 EAX -> EAX */
 uint32_t guest_record_field_30(ef_addr32 record, uint32_t field); /* 0x9457c EAX/EDX -> EAX */
 void update_tracked_camera_94a74(void); /* 0x94a74 */
 void guest_scene_apply(void); /* 0x94d08 */
+void update_flyby_camera_94d08(void);
 void guest_record_tail(ef_addr32 record); /* 0x975f0 EAX */
 void guest_tick_sample(void); /* 0x10640 */
 uint32_t guest_current_pointer(void); /* 0x9c858 -> EAX */
