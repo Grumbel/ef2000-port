@@ -2485,6 +2485,7 @@ uint8_t owner_check_fails_2c6dc(int16_t owner);
 void guest_fn_dd370(uint32_t a, uint32_t b, uint32_t c, ef_addr32 d); /* 0xdd370 EAX/EDX/EBX/ECX */
 void guest_fn_dc250(void); /* 0xdc250 */
 void guest_fn_474b8(int32_t a, int32_t b, uint32_t c); /* 0x474b8 EAX/EDX/EBX */
+void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind); /* 0x474b8, contact_report.c */
 uint8_t guest_fn_2c0ec(int32_t a); /* 0x2c0ec EAX -> AL */
 uint16_t guest_fn_2bbd0(int32_t a); /* 0x2bbd0 EAX -> AX */
 uint8_t guest_fn_2bfcc(int32_t a); /* 0x2bfcc EAX -> AL */
