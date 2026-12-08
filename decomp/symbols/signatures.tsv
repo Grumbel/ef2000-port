@@ -1,4 +1,8 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0002ced4	move_flight_2ced4	AX:int16_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		ebx,ecx,edx,esi,edi,ebp	8	Original 0x0002ced4 (1387 bytes); move an inactive flight along its waypoints by DT seconds; docs/compiler-abi.md
+0x0002c778	track_flight_2c778	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002c778 (1398 bytes); average an active flight's position and speed from its members and advance its state; docs/compiler-abi.md
+0x000257d0	run_break_stage_257d0	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000257d0 (1207 bytes); staged break-away of the current object from its target, side in AL; docs/compiler-abi.md
+0x00024f94	update_bank_demand_24f94			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00024f94 (1159 bytes); heading error and bank demand of the current object following its leader, with the random weave of skilled pilots; docs/compiler-abi.md
 0x00025c98	run_attack_stage_25c98	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00025c98 (1156 bytes); staged attack run of the current object (+0x16e), side in AL
 0x000239ac	update_object_mode_239ac			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000239ac (1128 bytes); advance the current object's AI mode (+0x16d) with attack events
 0x0002fbc4	set_general_view_2fbc4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	SetGenView: match the name against the 20 presets at 0x19bf80 (view type +0x4c) or, via the page table, the 40 view types at 0x19cbb0; copy the type fields, labels and jittered offsets into 0x19e4d8..; type 3 takes the alternative offsets and calls 0x316b8; the indirect call is only the unknown-type diagnostic; general_view.c

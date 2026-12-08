@@ -585,6 +585,11 @@ void set_indexed_object_mode(int16_t index, uint8_t mode); /* 0x0002541c: AX,DL 
 uint8_t check_current_object_relation(void); /* 0x00023800, AL */
 void update_object_mode_239ac(void); /* 0x239ac */
 void run_attack_stage_25c98(uint8_t side); /* 0x25c98, AL */
+void move_flight_2ced4(int16_t index, double dt); /* 0x2ced4, AX + stack double, ret 8 */
+#pragma aux move_flight_2ced4 parm routine [eax]
+void track_flight_2c778(int16_t index); /* 0x2c778, AX */
+void run_break_stage_257d0(uint8_t side); /* 0x257d0, AL */
+void update_bank_demand_24f94(void); /* 0x24f94 */
 void dispatch_indexed_object_event(int16_t index, int16_t event,
                                     int32_t aux_b, int32_t aux_c,
                                     int32_t stack_arg); /* 0x00046168, ret 4 */
