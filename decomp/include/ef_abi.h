@@ -8062,6 +8062,8 @@ uint32_t guest_fn_f8624(ef_addr32 object, ef_addr32 list,
                         ef_addr32 claim_context, int32_t packed_index); /* 0x000f8624 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux guest_fn_f8624 parm [eax] [edx] [ebx] [ecx] value [eax] modify [eax ebx ecx edx]
+uint32_t assign_flight_types_f8624(ef_addr32 squadron, ef_addr32 request, ef_addr32 list,
+                                   int16_t owner); /* 0xf8624, flight_types.c */
 #endif
 
 /* views_sequences.c: recovered prefix of Views.c ReadGenSeqs at 0x30214. */
