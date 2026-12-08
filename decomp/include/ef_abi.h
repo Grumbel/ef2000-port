@@ -4274,6 +4274,7 @@ double terrain_pitch_limit_82478(int16_t unit, double depth); /* 0x82478, terrai
 #pragma aux step_replay_drift modify exact [eax]
 #endif
 void guest_fn_7957c_x(void); /* 0x7957c */
+void load_saved_flight_7957c(void); /* 0x7957c, saved_flight.c */
 void guest_fn_1cd90_x(void); /* 0x1cd90 */
 
 /* game_helpers70.c */
