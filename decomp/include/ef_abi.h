@@ -4887,6 +4887,7 @@ uint32_t guest_fn_fbad8_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32
 ef_addr32 find_contact_bdd64(ef_addr32 record, ef_addr32 first, ef_addr32 second, int32_t x, int32_t y,
 		int16_t limit, ef_addr32 requirements, ef_addr32 group, ef_addr32 references); /* 0xbdd64 */
 void release_object_74584(int16_t id);
+void progress_damage_74fb4(int16_t slot); /* 0x74fb4, damage_progress.c */
 void draw_tile_window_7ac74(int32_t mode, int32_t x, uint32_t unused_ebx, int32_t y, uint32_t s0); /* EAX, EDX, (EBX unused), ECX + 1 stack, ret 4 */
 void draw_menu_box_79ff0(ef_addr32 menu);
 uint32_t draw_tile_cross_7b3fc(int32_t x, int32_t y); /* 0x7b3fc */
