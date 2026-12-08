@@ -2540,6 +2540,7 @@ void link_effect_8ba30(ef_addr32 effect);
 void draw_effects_at_camera_8bb18(void);
 uint32_t select_slot_8c930(int16_t page_id);
 void draw_record_8e5f0(ef_addr32 record);
+void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z); /* EAX/EDX/EBX */
 void install_handlers_8f9e8(void);
 uint32_t guest_fn_8fdf0(int32_t value); /* 0x8fdf0 EAX -> EAX */
 void guest_fn_8e664(uint32_t x, uint32_t y, uint32_t z); /* 0x8e664 EAX/EDX/EBX */
