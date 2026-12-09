@@ -4230,6 +4230,7 @@ void guest_fn_a1b54_w(uint32_t a, uint32_t b, uint32_t c); /* 0xa1b54 EAX/EDX/EB
 void guest_fn_a1d00_w(int32_t a); /* 0xa1d00 EAX */
 void guest_fn_5c7dc_w(uint32_t a); /* 0x5c7dc EAX */
 void guest_fn_59adc_w(void); /* 0x59adc */
+void draw_tactical_readout_59adc(void); /* 0x59adc, tactical_readout.c */
 
 /* game_helpers64.c */
 void request_status_for_a32e8(uint16_t key);
