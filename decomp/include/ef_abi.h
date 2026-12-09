@@ -6221,6 +6221,7 @@ void start_sample_d7158(uint32_t chan, uint32_t pan, uint32_t rec, uint32_t vol)
 
 void projectile_ground_test_1df90(uint32_t rec);
 void record_ground_result_110ec(int16_t outcome, int16_t damage); /* 0x110ec AX/DX, combat_result.c */
+void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damage); /* 0x10a9c AX/DX/BX, combat_result.c */
 
 
 

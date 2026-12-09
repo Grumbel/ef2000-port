@@ -1,5 +1,6 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00010750	record_combat_result_10750	AX:int16_t,DX:int16_t,BX:int16_t		ecx,esi,edi,ebp	0	0x10750..0x10a9a; append a combat result record
+0x00010a9c	record_node_result_10a9c	AX:int16_t,DX:int16_t,BX:int16_t		ecx,esi,edi,ebp	0	0x10a9c..0x10f26; append a scene-node hit combat result record
 0x000110ec	record_ground_result_110ec	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	0x110ec..0x1155f; append a ground hit combat result record
 0x00015b7c	resolve_ground_engagement_15b7c	EAX:uint32_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	0x15b7c..0x16031; flight versus ground defences
 0x000161d4	resolve_waypoint_strike_161d4	EAX:uint32_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	0x161d4..0x16586; waypoint strike resolution
