@@ -63,7 +63,7 @@ void apply_position_record_569b4(ef_addr32 rec)
         EF_U8(obj + 0x24u) = (uint8_t)(EF_U8(obj + 0x24u) | 0x10u);
     guest_fn_106b0_x((uint32_t)(EF_S32(rec + 5u) >> 16), (uint32_t)(EF_S32(obj) >> 8),
                      (uint32_t)(EF_S32(obj + 4u) >> 8), (uint32_t)(EF_S32(obj + 8u) >> 8), EF_U8(rec + 9u));
-    guest_fn_10750_x((int16_t)EF_U16(rec + 1u), EF_S32(rec + 3u) >> 16, EF_S32(rec + 1u) >> 16);
+    record_combat_result_10750((int16_t)EF_U16(rec + 1u), EF_S32(rec + 3u) >> 16, EF_S32(rec + 1u) >> 16);
 }
 
 /* 0x4f388, 88 bytes. Bind two values into the named dialog's widgets, then emit its flag and close it. */

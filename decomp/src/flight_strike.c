@@ -499,7 +499,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		if (lost == NO_AIRCRAFT)
 			EF_U8(FLIGHT(flight) + FLIGHT_COUNT) = 0u;
 		pack_runtime_position(-1, x, z, type);
-		guest_fn_10750_x((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
+		record_combat_result_10750((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
 		if (NETWORK_GAME != 0u)
 			send_packet_2b((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
 		take_charge_17538((int16_t)index);

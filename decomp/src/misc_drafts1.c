@@ -14572,7 +14572,7 @@ void destroy_unit_74718(uint32_t id)
         return;
     if (object_uses_secondary_grid((int16_t)uid) != 0u) {
         guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(u) >> 8), (uint32_t)((int32_t)EF_U32(u + 4u) >> 8), (uint32_t)((int32_t)EF_U32(u + 8u) >> 8), 0u);
-        guest_fn_10750_x(uid, 2, 0x5f);
+        record_combat_result_10750(uid, 2, 0x5f);
         if (g_world_grid_mode != 0u)
             send_packet_2b((int16_t)uid, 2, 0x5f);
     } else {
@@ -14587,7 +14587,7 @@ void destroy_unit_74718(uint32_t id)
         if ((EF_U8(u + 0x24u) & 0x10u) == 0u) {
             guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(u) >> 8), (uint32_t)((int32_t)EF_U32(u + 4u) >> 8), (uint32_t)((int32_t)EF_U32(u + 8u) >> 8), 0u);
             EF_U8(u + 0x24u) = (uint8_t)(EF_U8(u + 0x24u) | 0x10u);
-            guest_fn_10750_x(uid, 1, 0x64);
+            record_combat_result_10750(uid, 1, 0x64);
             if (g_world_grid_mode != 0u)
                 send_packet_2b((int16_t)uid, 1, 0x64);
         }

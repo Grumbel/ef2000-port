@@ -72,5 +72,5 @@ void check_base_contact_9114(void)
         return;
     EF_U16(0x00126518u) = 1u;
     pack_runtime_position(-1, EF_S32(obj) >> 8, EF_S32(obj + 8u) >> 8, 0u);
-    guest_fn_10750_x(EF_S32(obj + 0x14u) >> 16, 1, 0x64);
+    record_combat_result_10750(EF_S32(obj + 0x14u) >> 16, 1, 0x64);
 }

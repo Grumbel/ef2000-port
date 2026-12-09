@@ -4482,7 +4482,7 @@ void update_target_info_6924(void); /* 0x6924, clobbers EAX */
 #pragma aux update_target_info_6924 modify [eax]
 void get_standard_info_6460(void); /* 0x6460 */
 void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s); /* 0x106b0 EAX/EDX/EBX/ECX + stack */
-void guest_fn_10750_x(int32_t a, int32_t b, int32_t c); /* 0x10750 EAX/EDX/EBX */
+void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage); /* 0x10750 AX/DX/BX, combat_result.c */
 void guest_fn_a4dd0_x(uint32_t a); /* 0xa4dd0 EAX */
 uint32_t guest_fn_decde_x(uint32_t a, uint32_t b, uint32_t c); /* 0xdecde EAX/EDX/EBX */
 uint32_t guest_fn_decfb_x(uint32_t a); /* 0xdecfb EAX */

@@ -42,7 +42,7 @@ static void credit_hit(ef_addr32 object, int16_t id)
 
 static void report_state(int16_t id, int16_t state, uint8_t weapon)
 {
-	guest_fn_10750_x(id, state, weapon);
+	record_combat_result_10750(id, state, weapon);
 	if (EF_U8(NETWORK_GAME) != 0)
 		send_packet_2b(id, state, weapon);
 }

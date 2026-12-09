@@ -234,7 +234,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000106a8	1	nop_106a8	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x000106a8.json	docs/compiler-abi.md; Empty stub (single ret).; callers none direct; guest pending
 0x000106b0	94	pack_runtime_position	runtime_small_ops	compiles	game	confirmed	decomp/tests/0x00106b0.json	Floor /2048 and signed 16-bit centered residuals, stack byte; callers 9114@92a6/15b7c@15fbc; guest pending
 0x00010710	61	store_params_10710	runtime_helpers9	compiles	game	confirmed	decomp/tests/0x00010710.json	docs/compiler-abi.md; Store six parameters in the 0x197c24 block and mark it valid.; callers 882b0@8833e; guest pending
-0x00010750	843			blocked	game	unverified		Skipped as too difficult: assembly-style routine with implicit register inputs (reads si on entry) or carry-flag results that the C ABI cannot express.
+0x00010750	843	record_combat_result_10750	combat_result	compiles	game	confirmed	decomp/tests/0x00010750.json	Combat result record for a hit; the entry si/esi reads were dead (esi set before use)
 0x00010a9c	1163			blocked	game	unverified		Skipped as too difficult: branches directly on CPU flags set by a callee (flag-returning assembly helper).
 0x00010f28	71	transform_runtime_word_pair	runtime_small_ops	compiles	game	confirmed	decomp/tests/0x0010f28.json	AX mode 1/2/3 rotates and negates two words; callers 10f70@10fb5/11014@11092; guest pending
 0x00010f70	164	point_in_window_10f70	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00010f70.json	docs/compiler-abi.md; Is the point INDEX (DL) of the 6-byte point list at BASE (EAX; words at +0x18, +0x1a hold y and x) inside the current sc; callers 110ec@112a3,110ec@114ad; guest pending
