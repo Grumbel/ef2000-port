@@ -2897,6 +2897,7 @@ void guest_fn_16588(uint32_t slot, uint32_t extra); /* 0x16588 EAX/EDX */
 void guest_fn_1d420(void); /* 0x1d420 */
 void guest_fn_801e4(uint32_t a, uint32_t b, uint32_t c); /* 0x801e4 EAX/EDX/EBX */
 uint8_t guest_fn_6aeb4(int32_t index); /* 0x6aeb4 EAX -> AL */
+uint8_t choose_fighter_target_6aeb4(int16_t index); /* 0x6aeb4 AX -> AL, fighter_target.c */
 void guest_fn_abe44(ef_addr32 text); /* 0xabe44 EAX */
 void guest_fn_a42f4(void); /* 0xa42f4 */
 void guest_fn_a4030(void); /* 0xa4030 */
