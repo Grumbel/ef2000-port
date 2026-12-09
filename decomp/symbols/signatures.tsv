@@ -859,6 +859,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001d700	update_record_1d700	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001d700 (120 bytes); Dispatch on the kind byte +0x41 of the 0x171-byte record number AX.; callers 5437c@543d0; docs/compiler-abi.md
 0x0001f878	push_event_1f878	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001f878 (74 bytes); Push an entry onto the ten-entry stack at 0x19b0d0 and request an event.; callers 14c5c@14d33,1a3cc@1a448,1a3cc@1a466; docs/compiler-abi.md
 0x00027858	confirm_dialog_27858		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00027858 (104 bytes); Show two panels and wait for key 0x15 or 0x31; true for 0x15.; callers 278c0@27adb; docs/compiler-abi.md
+0x00027d18	run_choice_menu_27d18	EAX:ef_addr32	AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Start-up choice menu
 0x00028830	init_chain_28830			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00028830 (90 bytes); Reset the ten 14-byte entries at 0x19b8d0 and chain them.; callers 3cfc0@3d1bb; docs/compiler-abi.md
 0x0002a168	refresh_object_2a168	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002a168 (92 bytes); ; callers 2541c@25450; docs/compiler-abi.md
 0x0002a720	init_entries_2a720			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002a720 (113 bytes); Reset counters and link the twenty 22-byte entries at 0x19b980.; callers 3cfc0@3d1c5; docs/compiler-abi.md
