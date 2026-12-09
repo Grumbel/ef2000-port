@@ -6321,7 +6321,7 @@ void set_rm_vector_111142(uint32_t num, uint32_t value)
 void poll_serial_dff4c(void)
 {
     if (inp_9c430(EF_U32(0x0015eed0u) + 5u) & 1u)
-        guest_fn_dfac8_x();
+        receive_serial_dfac8();
 }
 
 /* 0xcd3c0, 83 bytes. Send the byte VALUE to the keyboard controller (port 0x60) and wait for the 0xfa acknowledge, retrying up to three times: wait for the input buffer to empty (port 0x64 bit 1 clear), write, wait for output data (bit 0 set) and read the answer. */

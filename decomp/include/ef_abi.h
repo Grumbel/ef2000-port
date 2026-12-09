@@ -6236,7 +6236,7 @@ void check_marker_1111b1(void);
 uint32_t largest_free_block_eb2a8(void);
 void set_rm_vector_111142(uint32_t num, uint32_t value);
 void poll_serial_dff4c(void);
-void guest_fn_dfac8_x(void); /* 0xdfac8 */
+void receive_serial_dfac8(void); /* 0xdfac8, serial_receive.c */
 
 void send_keyboard_byte_cd3c0(uint32_t value);
 void set_keyboard_leds_cd414(uint32_t mask);
