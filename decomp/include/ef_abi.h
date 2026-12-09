@@ -594,6 +594,8 @@ void move_flight_2ced4(int16_t index, double dt); /* 0x2ced4, AX + stack double,
 void track_flight_2c778(int16_t index); /* 0x2c778, AX */
 void run_break_stage_257d0(uint8_t side); /* 0x257d0, AL */
 void update_bank_demand_24f94(void); /* 0x24f94 */
+void update_speed_demand_24f24(void); /* 0x24f24 */
+void update_steering_24f08(void); /* 0x24f08 */
 void dispatch_indexed_object_event(int16_t index, int16_t event,
                                     int32_t aux_b, int32_t aux_c,
                                     int32_t stack_arg); /* 0x00046168, ret 4 */
