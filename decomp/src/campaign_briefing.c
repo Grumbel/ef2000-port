@@ -461,3 +461,137 @@ void fill_mission_overview_9820(void)
 	show_number(find_widget_checked_a78bc(dialog, 0x001805dcu /* "wildweasel" */), wild_weasel);
 	show_number(find_widget_checked_a78bc(dialog, 0x001805e8u /* "escort" */), escort);
 }
+
+/* The target zoom window: the target object rendered at the window's
+ * centre, either still with a cross hair or slowly turning with corner
+ * brackets. */
+#define ZOOM_MODE EF_U8(0x00121e95u) /* 0 still, 1 zoom, 2 turning */
+#define ZOOM_TURN 0x00121ea2u        /* int16 turntable angle */
+#define ZOOM_ORIGIN_X EF_U16(0x0041eee8u)
+#define ZOOM_ORIGIN_Y EF_U16(0x0041eee6u)
+#define WIDGET_FLAGS 0x1du
+#define WIDGET_SET 0x01u
+#define TARGET_OBJECT_X 0x07u /* target record: int16 position and heading */
+#define TARGET_OBJECT_Z 0x09u
+#define TARGET_OBJECT_Y 0x0bu
+#define TARGET_HEADING 0x11u
+#define LINE_COLOUR 15u
+
+/* Camera placement for the target render (0xc4654 reads these). */
+#define CAMERA_X EF_U32(0x000c4756u)
+#define CAMERA_Y EF_U32(0x000c475cu)
+#define CAMERA_Z EF_U32(0x000c4762u)
+#define CAMERA_Z_WORD EF_U16(0x0015909cu)
+#define STILL_CAMERA_Y 0xf8c10000u
+
+static void zoom_line(int32_t x1, int32_t y1, int32_t x2, int32_t y2)
+{
+	renderer_viewport_five_c8ccc((uint16_t)x1, (uint16_t)y1, (uint16_t)x2, (uint16_t)y2, LINE_COLOUR);
+}
+
+static void render_target(void)
+{
+	render_page_9e0c4((uint32_t)(int32_t)(int16_t)TARGET_PAGE, 0u, 0u, 0u);
+	renderer_finish_queue_c4167();
+}
+
+/* 0xb69c, 959 bytes. Draw the target zoom window for the picked flight's
+ * target once its description page is loaded: the "zoom" button gives a
+ * close view from the target's own position with a cross hair, "targ"
+ * a view that turns the target a little every frame inside corner
+ * brackets, otherwise a fixed view from above. The target's heading (90,
+ * 180 or 270 degrees) rotates the camera with it. */
+void draw_target_zoom_b69c(void)
+{
+	ef_addr32 group;
+	ef_addr32 target;
+	int16_t i;
+	int16_t x, z, angle;
+	int32_t cx, cy;
+	uint16_t heading;
+
+	cy = ZOOM_ORIGIN_Y;
+	cx = ZOOM_ORIGIN_X;
+	reset_view_c4105();
+	if ((EF_U8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */),
+	                                     0x00180834u /* "zoom" */) + WIDGET_FLAGS) & WIDGET_SET) != 0u)
+		ZOOM_MODE = 1u;
+	else if ((EF_U8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */),
+	                                          0x00180848u /* "targ" */) + WIDGET_FLAGS) & WIDGET_SET) != 0u)
+		ZOOM_MODE = 2u;
+	else
+		ZOOM_MODE = 0;
+
+	group = EF_U32(GROUP_LIST);
+	if (group == 0u)
+		return;
+	for (i = 0; group != 0u && i < EF_S16(PICKED_GROUP); i++)
+		group = EF_U32(group + 4u);
+	if (group == 0u || TARGET_ZOOMED == 0u)
+		return;
+	if ((int16_t)EF_U8(group + GROUP_FLIGHTS) <= EF_S16(PICKED_FLIGHT))
+		return;
+	target = EF_U32(picked_flight(group) + FLIGHT_TARGET);
+	if (target == 0u)
+		return;
+
+	/* Turn the view with the target's heading. */
+	x = EF_S16(target + TARGET_OBJECT_X);
+	z = EF_S16(target + TARGET_OBJECT_Z);
+	heading = EF_U16(target + TARGET_HEADING);
+	if (heading == 90u) {
+		angle = 0x3fff;
+		x = (int16_t)-EF_S16(target + TARGET_OBJECT_Z);
+		z = EF_S16(target + TARGET_OBJECT_X);
+	} else if (heading == 180u) {
+		angle = 0x7fff;
+		x = (int16_t)-x;
+		z = (int16_t)-z;
+	} else if (heading == 270u) {
+		angle = (int16_t)0xc001;
+		x = EF_S16(target + TARGET_OBJECT_Z);
+		z = (int16_t)-EF_S16(target + TARGET_OBJECT_X);
+	} else {
+		angle = 0;
+	}
+
+	if (ZOOM_MODE == 0u) {
+		CAMERA_X = 0;
+		CAMERA_Y = STILL_CAMERA_Y;
+		CAMERA_Z = 0;
+		CAMERA_Z_WORD = 0;
+		set_params_and_run_c4654(0u, 0u, 0u, 0u, 0u, (uint32_t)(int32_t)angle, 0xbffbu);
+		render_target();
+		return;
+	}
+
+	if (ZOOM_MODE == 1u) {
+		CAMERA_X = (uint32_t)(int32_t)x << 16;
+		CAMERA_Z = (uint32_t)(int32_t)z << 16;
+		CAMERA_Z_WORD = (uint16_t)z;
+		CAMERA_Y = (uint32_t)(EF_S16(target + TARGET_OBJECT_Y) - 0x15e) << 16;
+		set_params_and_run_c4654(0u, 0u, 0u, 0u, 0u, (uint32_t)(int32_t)angle, 0xbffbu);
+		render_target();
+		cx = (int16_t)(cx + 0x8a);
+		cy = (int16_t)(cy + 0x8d);
+		zoom_line(cx + 10, cy, cx - 10, cy);
+		zoom_line(cx, cy + 10, cx, cy - 10);
+		return;
+	}
+
+	rotate_offset_shift_c8d10((uint32_t)(int32_t)x, (uint32_t)(int32_t)EF_S16(target + TARGET_OBJECT_Y),
+	                          (uint32_t)(int32_t)z, 0x6804u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), (uint32_t)-120);
+	set_params_and_run_c4654(0u, 0u, 0u, 0u, 0u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), 0xe802u);
+	EF_U8(ZOOM_TURN + 1u) += 2u;
+	render_target();
+	cx = (int16_t)(cx + 0x84);
+	cy = (int16_t)(cy + 0x8d);
+	zoom_line(cx - 20, cy - 15, cx - 20, cy - 20);
+	zoom_line(cx - 20, cy + 20, cx - 20, cy + 15);
+	zoom_line(cx - 15, cy - 20, cx - 20, cy - 20);
+	zoom_line(cx - 15, cy + 20, cx - 20, cy + 20);
+	zoom_line(cx + 15, cy - 20, cx + 20, cy - 20);
+	zoom_line(cx + 15, cy + 20, cx + 20, cy + 20);
+	zoom_line(cx + 20, cy - 15, cx + 20, cy - 20);
+	zoom_line(cx + 20, cy + 20, cx + 20, cy + 15);
+}

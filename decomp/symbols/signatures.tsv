@@ -3854,6 +3854,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0004595c	GenGUIHelp	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI click callback
 0x0000a5d8	gpwCampAccepted	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes all six; EAX widget; callees 0x421c0/0x9820/0x9ea0 take no register inputs (ESI/EDI written before use); GUI click callback
 0x00009820	fill_mission_overview_9820			ebx,ecx,edx,esi,edi,ebp	0	0x9820..0x9e38; fill the mission overview dialog for the picked flight and open or close the target window; no register inputs
+0x0000b69c	draw_target_zoom_b69c			ebx,ecx,edx,esi,edi,ebp	0	0xb69c..0xba5b; draw the target zoom window; no register inputs
 0x00009ea0	fill_mission_brief_9ea0			ebx,ecx,edx,esi,edi,ebp	0	0x9ea0..0xa3d8; fill the mission briefing dialog for the picked flight and write campbrf.brf; no register inputs
 0x00069bdc	gpwRedrawCurrentWeaponWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI; EAX widget; GUI redraw callback
 0x00043020	gpwClosePilots			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; 0x34-byte local text; GUI close callback
