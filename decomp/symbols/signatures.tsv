@@ -853,6 +853,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000efe8	read_record_efe8	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000efe8 (79 bytes); ; callers f038@f078; docs/compiler-abi.md
 0x0000f13c	read_record_f13c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f13c (91 bytes); ; callers f198@f247; docs/compiler-abi.md
 0x000117d4	has_free_entry_117d4		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000117d4 (75 bytes); Is there an entry (0x2c bytes each, count word +4, array dword +0xa) with byte 0 clear * and byte +0x2b not 100?; callers 7bc40@7bd94; docs/compiler-abi.md
+0x00011820	check_mission_goals_11820			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00011820 (1265 bytes); EAX clobbered; per-frame mission goal check
 0x00012ec8	sync_flag_12ec8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00012ec8 (80 bytes); Mirror byte 0x123790 with the flag at 0x121fb4 + 29*index.; callers 12160@12188; docs/compiler-abi.md
 0x000169b4	unit_in_state_169b4	EAX:int32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000169b4 (79 bytes); ; callers 15af0@15b33,16034@16055; docs/compiler-abi.md
 0x00016ab4	record_kind_matches_16ab4	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00016ab4 (87 bytes); Active record whose kind byte +0x1c is one of a fixed set.; callers 15b7c@15c5d; docs/compiler-abi.md

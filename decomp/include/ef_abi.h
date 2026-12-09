@@ -1740,6 +1740,7 @@ void guest_fn_54600(void); /* 0x54600 */
 void guest_fn_546e8(int32_t unit, uint32_t v); /* 0x546e8 */
 void guest_fn_54c10(int32_t unit); /* 0x54c10 */
 ef_addr32 guest_fn_7489c(int32_t unit); /* 0x7489c */
+void check_mission_goals_11820(void); /* 0x11820, mission_goals.c */
 void guest_fn_759c(int32_t v); /* 0x759c */
 ef_addr32 guest_fn_87f9c(uint32_t a, uint32_t b); /* 0x87f9c */
 void guest_fn_8f644(uint32_t v); /* 0x8f644 */
