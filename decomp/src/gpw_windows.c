@@ -220,7 +220,7 @@ void gpwCampAccepted(ef_addr32 widget)
         show_flight_info_421c0();
     }
     ui_emit_selected_message();
-    guest_fn_9820();
+    fill_mission_overview_9820();
     fill_mission_brief_9ea0();
     for (i = 0; i < (int32_t)(int16_t)EF_U16(g_current_map_record + 0x1cu); ++i) {
         g_saved_marker_positions[i].x = EF_U32(EF_U32(g_current_map_record + 0x20u) + (uint32_t)i * 25u);

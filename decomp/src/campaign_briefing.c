@@ -269,3 +269,195 @@ void fill_mission_brief_9ea0(void)
 	if (file != 0u)
 		open_list_node_bc421(file);
 }
+
+/* Mission overview state shared with the target window. */
+#define TARGET_WINDOW EF_U8(0x00121e97u)  /* 1 while the target window is open */
+#define TARGET_ZOOMED EF_U8(0x00121e96u)
+#define OVERVIEW_ROLE EF_U16(0x00121e90u)
+#define OVERVIEW_CODE EF_U16(0x00121e8au)
+#define TARGET_X EF_U16(0x0019768cu)
+#define TARGET_Z EF_U16(0x0019768eu)
+#define STRIKE_X EF_U16(0x00197692u) /* last strike waypoint, 0/0 none */
+#define STRIKE_Z EF_U16(0x00197694u)
+#define TARGET_PAGE EF_U16(0x00197690u)
+#define TARGET_TEXT EF_U16(0x0019768au)
+
+#define STATIC_LIST EF_U32(0x00137988u) /* static objects, next at +4 */
+#define STATIC_NAME 0x10u
+#define STATIC_X 0x16u
+#define STATIC_Z 0x1au
+#define BASE_LIST EF_U32(0x00137958u) /* bases, next at +4, name at +0xd */
+
+#define GROUP_WEAPON 0x0bu  /* byte */
+#define GROUP_BASE 0x0eu    /* int16 */
+#define GROUP_FLIGHTS 0x12u /* byte */
+#define FLIGHT_ROLE 0x02u   /* byte */
+#define FLIGHT_DIVERSION 0x24u
+#define FLIGHT_LOCATION 0x3bu
+#define FLIGHT_TARGET_X 0x3fu
+#define FLIGHT_TARGET_Z 0x43u
+#define FLIGHT_CODE 0x78u
+#define KIND_STRIKE 3u
+
+#define WINDOW_OPEN 0x04u /* dialog byte +0x3b */
+#define WINDOW_ID 0x10u   /* dialog byte */
+#define WEAPON_NAMES 0x00133634u
+
+static void show_number(ef_addr32 widget, int32_t value)
+{
+	char text[0x28];
+
+	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00180608u /* "%d" */, value);
+	show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+}
+
+/* Open the target window and its zoom for the picked flight's target, find
+ * the static object at the target position and run its description page. */
+static void open_target_window(ef_addr32 group)
+{
+	ef_addr32 window;
+	ef_addr32 flight;
+	ef_addr32 node;
+	ef_addr32 waypoint;
+	int16_t count;
+	int16_t i;
+	uint8_t found;
+
+	TARGET_WINDOW = 1u;
+	window = find_named_or_abort_a46cc(0x001805f0u /* "targetwin" */);
+	if ((EF_U8(window + 0x3bu) & WINDOW_OPEN) == 0u) {
+		activate_widget_a4cb4(EF_U8(window + WINDOW_ID));
+		activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
+	}
+
+	flight = picked_flight(group);
+	STRIKE_X = 0;
+	TARGET_X = EF_U16(flight + FLIGHT_TARGET_X);
+	TARGET_Z = EF_U16(flight + FLIGHT_TARGET_Z);
+	STRIKE_Z = 0;
+	count = EF_S16(flight + WAYPOINT_COUNT);
+	for (i = 0; i < count; i++) {
+		waypoint = EF_U32(picked_flight(group) + WAYPOINTS) + (uint32_t)((int32_t)i * WAYPOINT_SIZE);
+		if (EF_U8(waypoint + WAYPOINT_KIND) == KIND_STRIKE) {
+			STRIKE_X = EF_U16(waypoint);
+			STRIKE_Z = EF_U16(waypoint + 4u);
+		}
+	}
+	if (STRIKE_X == 0u && STRIKE_Z == 0u)
+		TARGET_WINDOW = 0;
+
+	found = 0;
+	for (node = STATIC_LIST; node != 0u; node = EF_U32(node + 4u)) {
+		flight = picked_flight(group);
+		if (EF_U32(node + STATIC_X) == EF_U32(flight + FLIGHT_TARGET_X) &&
+		    EF_U32(node + STATIC_Z) == EF_U32(flight + FLIGHT_TARGET_Z)) {
+			found = 1;
+			break;
+		}
+	}
+	if (found) {
+		TARGET_PAGE = (uint16_t)call_9de08_9ddfc(EF_U32(node + STATIC_NAME));
+		TARGET_TEXT = 0;
+		run_page_text_9e508((int16_t)TARGET_PAGE, 5u);
+		TARGET_ZOOMED = 1u;
+	}
+}
+
+/* 0x9820, 1560 bytes. Fill in the mission overview dialog for the flight
+ * picked on the campaign map: location, target, weapon, base, diversion,
+ * role and planes, and the number of the group's flights flying strike
+ * (roles 2, 10, 11), wild weasel (1) and escort (5, 0). With a target the
+ * target window and its zoom are opened on it, otherwise both are closed.
+ * Without a picked flight every field reads "Keine Angaben". */
+void fill_mission_overview_9820(void)
+{
+	static const ef_addr32 fields[] = {
+		0x00180594u /* "location" */, 0x001805a0u /* "target1" */, 0x001805a8u /* "weapon" */,
+		0x001805b0u /* "base" */,     0x001805b8u /* "diversion" */, 0x001805c4u /* "role" */,
+		0x001805ccu /* "planes" */,   0x001805d4u /* "strike" */, 0x001805dcu /* "wildweasel" */,
+		0x001805e8u /* "escort" */,
+	};
+	ef_addr32 dialog;
+	ef_addr32 group;
+	ef_addr32 widget;
+	ef_addr32 flight;
+	ef_addr32 target;
+	ef_addr32 base;
+	int16_t strike;
+	int16_t wild_weasel;
+	int16_t escort;
+	int16_t i;
+	uint8_t role;
+	unsigned k;
+
+	i = 0;
+	strike = 0;
+	wild_weasel = 0;
+	escort = 0;
+	if (EF_S16(PICKED_GROUP) == -1 || EF_U16(PICKED_VALID) == 0u) {
+		dialog = find_named_or_abort_a46cc(0x00180584u /* "missionoverview" */);
+		for (k = 0; k < sizeof fields / sizeof fields[0]; k++)
+			show_widget_a7588(find_widget_checked_a78bc(dialog, fields[k]), NO_DATA);
+		return;
+	}
+
+	for (group = EF_U32(GROUP_LIST); group != 0u && i < EF_S16(PICKED_GROUP); i++)
+		group = EF_U32(group + 4u);
+	if (group == 0u)
+		return;
+
+	if (EF_U32(picked_flight(group) + FLIGHT_TARGET) != 0u) {
+		open_target_window(group);
+	} else {
+		close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805f0u /* "targetwin" */) + WINDOW_ID));
+		close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
+		TARGET_WINDOW = 0;
+	}
+
+	dialog = find_named_or_abort_a46cc(0x00180584u /* "missionoverview" */);
+	widget = find_widget_checked_a78bc(dialog, 0x00180594u /* "location" */);
+	if (widget != 0u) {
+		flight = picked_flight(group);
+		show_widget_a7588(widget, EF_U32(flight + FLIGHT_LOCATION) != 0u ? EF_U32(flight + FLIGHT_LOCATION) : NO_DATA);
+	}
+	widget = find_widget_checked_a78bc(dialog, 0x001805a0u /* "target1" */);
+	if (widget != 0u) {
+		target = EF_U32(picked_flight(group) + FLIGHT_TARGET);
+		show_widget_a7588(widget, target != 0u ? EF_U32(TARGET_NAMES + EF_U8(target) * 4u) : 0x0012f6abu /* "Null" */);
+	}
+
+	widget = find_widget_checked_a78bc(dialog, 0x001805a8u /* "weapon" */);
+	show_widget_a7588(widget, EF_U32(WEAPON_NAMES + class_selector_code_b9e9c(picked_flight(group),
+	                                                                          EF_U8(group + GROUP_WEAPON)) * 4u));
+
+	widget = find_widget_checked_a78bc(dialog, 0x001805b0u /* "base" */);
+	base = BASE_LIST;
+	for (i = 0; i < EF_S16(group + GROUP_BASE); i++)
+		base = EF_U32(base + 4u);
+	show_widget_a7588(widget, EF_U32(base + 0xdu));
+
+	widget = find_widget_checked_a78bc(dialog, 0x001805b8u /* "diversion" */);
+	show_widget_a7588(widget, EF_U32(picked_flight(group) + FLIGHT_DIVERSION));
+
+	widget = find_widget_checked_a78bc(dialog, 0x001805c4u /* "role" */);
+	show_widget_a7588(widget, EF_U32(ROLE_NAMES + EF_U8(picked_flight(group) + FLIGHT_ROLE) * 4u));
+	flight = picked_flight(group);
+	OVERVIEW_ROLE = EF_U8(flight + FLIGHT_ROLE);
+	OVERVIEW_CODE = EF_U16(EF_U32(flight + FLIGHT_CODE));
+
+	show_number(find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */),
+	            (int32_t)EF_U8(picked_flight(group) + FLIGHT_PLANES));
+
+	for (i = 0; i < (int16_t)EF_U8(group + GROUP_FLIGHTS); i++) {
+		role = EF_U8(EF_U32(group + 0x13u) + (uint32_t)((int32_t)i * FLIGHT_SIZE) + FLIGHT_ROLE);
+		if (role == 2u || role == 10u || role == 11u)
+			strike++;
+		else if (role == 1u)
+			wild_weasel++;
+		else if (role == 5u || role == 0u)
+			escort++;
+	}
+	show_number(find_widget_checked_a78bc(dialog, 0x001805d4u /* "strike" */), strike);
+	show_number(find_widget_checked_a78bc(dialog, 0x001805dcu /* "wildweasel" */), wild_weasel);
+	show_number(find_widget_checked_a78bc(dialog, 0x001805e8u /* "escort" */), escort);
+}
