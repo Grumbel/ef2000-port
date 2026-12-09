@@ -7306,6 +7306,9 @@ uint32_t guest_fn_37498(int32_t x, int32_t y, int32_t z, uint32_t ecx, int32_t s
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux guest_fn_37498 modify [eax ebx ecx edx]
 #endif
+uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int32_t slot, uint32_t formation,
+	uint32_t side, uint32_t kind, uint32_t count, uint32_t site, uint32_t data, uint32_t flight,
+	int32_t owner); /* 0x37498, make_group.c */
 void apply_unit_status_packet_5674c(ef_addr32 packet); /* 0x5674c */
 uint32_t step_scene_script_975f0(ef_addr32 record); /* 0x975f0 */
 void set_pylon_shapes_8f07c(ef_addr32 unit); /* 0x8f07c */
