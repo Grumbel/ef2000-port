@@ -6,6 +6,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000888cc	update_round_impacts_888cc			ebx,ecx,edx,esi,edi,ebp	0	0x888cc..0x88c52; tail of 0x3dcb0; docs/compiler-abi.md
 0x0008e940	hit_unit_with_round_8e940	AX:int16_t,EDX:ef_addr32,EBX:int32_t,ECX:int32_t,[ESP+4]:int32_t		esi,edi,ebp	4	0x8e940..0x8ecdb ret 4; damage a unit hit by a round
 0x000b7d4c	build_random_route_slots_b7d4c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t		esi,edi,ebp	4	0xb7d4c..0xb80a9 ret 4; per-slot routes along two random paths
+0x000b80ac	build_ferry_route_slots_b80ac	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32		esi,edi,ebp	12	0xb80ac..0xb850a ret 0xc; ferry route slots from a node path or the group planner
 0x00119be0	update_engine_thrust_119be0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00119be0 (813 bytes); EAX clobbered; engine spool, thrust and vectored thrust force/moments; square 0xb3fd0, pow 0xb3fec, cos/sin 0xb45a2/0xb45ac
 0x000e4340	save_flight_e4340			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e4340 (1034 bytes); EAX clobbered; saves the flight model into the record at 0x4330d9 (loader 0x7957c); checked sqrt 0xa4470
 0x0006c92c	update_lift_and_drag_6c92c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006c92c (814 bytes); EAX clobbered; AI lift demand, pitch-rate limits and drag

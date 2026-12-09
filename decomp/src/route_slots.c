@@ -143,3 +143,133 @@ void build_random_route_slots_b7d4c(ef_addr32 mission, ef_addr32 owner, ef_addr3
 		}
 	}
 }
+
+#define SLOT_HOME 0x08u   /* 18 bytes copied from the owner */
+#define OWNER_HOME 0x11u
+#define HOME_SIZE 18u
+#define POINT_VISITED 0x18u /* byte */
+
+#define PATH_POINTS 2u /* dword, points of the path */
+#define FERRY_EXTRA_POINTS 4
+
+#define FERRY_MESSAGE 0x0018ea3cu /* "Unable to alloc [%hd] wps in SetFerryWP" */
+#define ROUTE_MESSAGE 0x0018ea64u /* "Unable to alloc mem %d no:%d wp route" */
+
+#define SLOT(mission, i) (EF_U32((mission) + MISSION_SLOTS) + (uint32_t)((int32_t)(i) * (int32_t)SLOT_SIZE))
+
+static ef_addr32 first_path(ef_addr32 node)
+{
+	return EF_U32(EF_U32(node + NODE_GROUPS) + GROUP_PATHS);
+}
+
+static void copy_bytes(ef_addr32 to, ef_addr32 from, uint32_t size)
+{
+	uint32_t n;
+
+	for (n = 0; n < size; n++)
+		EF_U8(to + n) = EF_U8(from + n);
+}
+
+/* Speed, start and end registration shared by both kinds of ferry slot. */
+static void finish_ferry_slot(ef_addr32 mission, ef_addr32 owner, ef_addr32 record, int16_t i)
+{
+	ef_addr32 slot;
+	ef_addr32 points;
+	int16_t speed;
+
+	slot = SLOT(mission, i);
+	guest_fn_b570c(slot, record, 2u);
+	slot = SLOT(mission, i);
+	EF_U32(slot + SLOT_TIMER) = 0u;
+	speed = (int16_t)(int32_t)truncate_9d72c(TYPE_CRUISE(EF_U8(SLOT(mission, i) + SLOT_TYPE)) * CRUISE_SCALE);
+	guest_fn_b52bc_x(SLOT(mission, i), (uint32_t)(int32_t)speed, 0u);
+	guest_fn_b5800(SLOT(mission, i), record, EF_U8(mission + MISSION_COUNT));
+
+	points = EF_U32(SLOT(mission, i) + SLOT_PATH);
+	guest_fn_b4e74(EF_S16(points + POINT_ID), EF_U8(mission + MISSION_SIDE), 1u, (uint16_t)i,
+	               (uint32_t)(int32_t)EF_S16(mission + MISSION_GROUP), owner);
+	slot = SLOT(mission, i);
+	points = EF_U32(slot + SLOT_PATH) + (uint32_t)(((int32_t)EF_S16(slot + SLOT_POINTS) - 1) * (int32_t)POINT_SIZE);
+	guest_fn_b4e74(EF_S16(points + POINT_ID), EF_U8(mission + MISSION_SIDE), 2u, (uint16_t)i,
+	               (uint32_t)(int32_t)EF_S16(mission + MISSION_GROUP), record);
+}
+
+/* 0xb80ac, 1121 bytes. Set up the slots of a ferry MISSION (EAX). With a
+ * route node for TARGET's key, VALUE (stack) and OWNER (EDX) each slot gets
+ * the node's first path copied in after MISSION_SKIP leading points (left
+ * to the group slot filler 0xb513c) and two more; without one the group
+ * route planner 0xb914c lays out a short route towards TARGET (EBX). Every
+ * slot is initialised for KIND (CX), flies at its type's cruise speed and
+ * registers its first point for OWNER and its last point for the record
+ * of TARGET in RECORDS (stack); HEAD (stack) is the slot list head. */
+void build_ferry_route_slots_b80ac(ef_addr32 mission, ef_addr32 owner, ef_addr32 target, int16_t kind,
+                                   uint32_t value, ef_addr32 records, ef_addr32 head)
+{
+	ef_addr32 node;
+	ef_addr32 slot;
+	ef_addr32 path;
+	ef_addr32 points;
+	ef_addr32 record;
+	int16_t i;
+	int16_t j;
+	int16_t count;
+	uint8_t skip;
+
+	node = find_node_by_key(value, owner, (uint16_t)(int16_t)EF_S16(target + TARGET_KEY), 0u);
+	if (node != 0u) {
+		for (i = 0; (int16_t)EF_U8(mission + MISSION_COUNT) > i; i++) {
+			count = EF_S16(first_path(node));
+			points = guest_fn_cc6c0_z((uint32_t)(((int32_t)count + 2 + (int32_t)EF_U8(mission + MISSION_SKIP)) *
+			                                     (int32_t)POINT_SIZE),
+			                          FERRY_MESSAGE, (uint32_t)(int32_t)count);
+			EF_U32(SLOT(mission, i) + SLOT_PATH) = points;
+			EF_U16(SLOT(mission, i) + SLOT_POINTS) =
+				(uint16_t)(EF_U16(first_path(node)) + 2u + EF_U8(mission + MISSION_SKIP));
+			EF_U16(SLOT(mission, i) + SLOT_POINT) = 0u;
+			EF_U16(SLOT(mission, i) + SLOT_LEG) = 0u;
+			copy_bytes(SLOT(mission, i) + SLOT_HOME, owner + OWNER_HOME, HOME_SIZE);
+			init_slot_record_b5640(SLOT(mission, i), owner, (uint32_t)(int32_t)kind, 1u,
+			                       EF_U8(mission + MISSION_COUNT));
+			if (EF_U8(mission + MISSION_SKIP) != 0u)
+				fill_group_slot_b513c(SLOT(mission, i), 1, owner, head);
+
+			for (j = (int16_t)(EF_U8(mission + MISSION_SKIP) + 1u);
+			     (int32_t)j < (int32_t)EF_S16(first_path(node)) + 1 + (int32_t)EF_U8(mission + MISSION_SKIP); j++) {
+				skip = EF_U8(mission + MISSION_SKIP);
+				path = first_path(node);
+				copy_bytes(EF_U32(SLOT(mission, i) + SLOT_PATH) + (uint32_t)((int32_t)j * (int32_t)POINT_SIZE),
+				           EF_U32(path + PATH_POINTS) +
+				                   (uint32_t)(((int32_t)j - 1 - (int32_t)skip) * (int32_t)POINT_SIZE),
+				           POINT_SIZE);
+				EF_U8(EF_U32(SLOT(mission, i) + SLOT_PATH) + (uint32_t)((int32_t)j * (int32_t)POINT_SIZE) +
+				      POINT_VISITED) = 0u;
+			}
+
+			record = guest_fn_bfcfc(records, target);
+			finish_ferry_slot(mission, owner, record, i);
+		}
+		return;
+	}
+
+	for (i = 0; (int16_t)EF_U8(mission + MISSION_COUNT) > i; i++) {
+		slot = SLOT(mission, i);
+		EF_U16(slot + SLOT_POINTS) = (uint16_t)(EF_U8(mission + MISSION_SKIP) + FERRY_EXTRA_POINTS);
+		EF_U16(SLOT(mission, i) + SLOT_POINT) = 0u;
+		EF_U16(SLOT(mission, i) + SLOT_LEG) = 0u;
+		copy_bytes(SLOT(mission, i) + SLOT_HOME, owner + OWNER_HOME, HOME_SIZE);
+		count = EF_S16(SLOT(mission, i) + SLOT_POINTS);
+		points = guest_fn_cc6c0_q((uint32_t)((int32_t)count * (int32_t)POINT_SIZE), ROUTE_MESSAGE,
+		                          (uint32_t)((int32_t)count * (int32_t)POINT_SIZE), (uint32_t)(int32_t)count);
+		EF_U32(SLOT(mission, i) + SLOT_PATH) = points;
+		if (EF_U8(mission + MISSION_SKIP) != 0u)
+			fill_group_slot_b513c(SLOT(mission, i), 1, owner, head);
+
+		/* The heading word goes out sign-extended. */
+		guest_fn_b914c_x(owner, EF_U32(target + TARGET_X), EF_U32(target + TARGET_Y),
+		                 (uint32_t)(int32_t)EF_S16(target + TARGET_W8), (uint32_t)(int32_t)EF_S16(target + TARGET_WA),
+		                 SLOT(mission, i), (uint32_t)(int32_t)kind, EF_U8(mission + MISSION_SKIP), head);
+		init_slot_record_b5640(SLOT(mission, i), owner, (uint32_t)(int32_t)kind, 1u, EF_U8(mission + MISSION_COUNT));
+		record = guest_fn_bfcfc(records, target);
+		finish_ferry_slot(mission, owner, record, i);
+	}
+}

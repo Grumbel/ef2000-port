@@ -50,7 +50,7 @@ uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t v
 		build_path_slot_records_b9aa4(mission, owner, area, (uint32_t)kind16, value);
 		return 1;
 	case 25:
-		guest_fn_b80ac(mission, owner, target, kind16, value, weights, head);
+		build_ferry_route_slots_b80ac(mission, owner, target, (int16_t)kind16, value, weights, head);
 		slots = find_node_by_record_b(weights, target);
 		break;
 	default:
