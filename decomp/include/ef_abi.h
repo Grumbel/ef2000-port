@@ -2330,6 +2330,7 @@ void guest_fn_b39ec(uint32_t a, uint32_t b, uint32_t c); /* 0xb39ec EAX/EDX/EBX 
 void guest_fn_26744(ef_addr32 object); /* 0x26744 EAX */
 void guest_fn_26960(ef_addr32 object); /* 0x26960 EAX */
 void guest_fn_26b60(int32_t value); /* 0x26b60 EAX */
+void update_scene_weapon_26b60(int16_t index, uint8_t part); /* 0x26b60, scene_turret.c */
 uint16_t guest_fn_2c454(ef_addr32 a, int32_t b, uint32_t c, uint32_t d); /* 0x2c454 EAX/EDX/EBX/ECX -> AX */
 void guest_fn_2b558(int32_t unit); /* 0x2b558 EAX */
 void guest_fn_33630(void); /* 0x33630 */

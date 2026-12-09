@@ -345,7 +345,7 @@ void clear_part_flags_266f8(ef_addr32 object)
     guest_fn_26960(object);
     for (i = 0; i < EF_U8(0x00123819u + (uint32_t)EF_U8(object + 0x3au) * 0xa4u); i++) {
         EF_U8(EF_U32(object + 0x48u) + (uint32_t)i * 0x44u + 0x16u) &= 0xfbu;
-        guest_fn_26b60(EF_S16(object + 0x16u));
+        update_scene_weapon_26b60(EF_S16(object + 0x16u), i);
     }
 }
 
