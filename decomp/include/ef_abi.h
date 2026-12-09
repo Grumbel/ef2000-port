@@ -6508,6 +6508,7 @@ void draw_line_double_step_cf050(int32_t y0, int32_t x0, int32_t y1, int32_t x1,
 #endif
 void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_t z, int32_t x); /* 0x8e940 AX/EDX/EBX/ECX + 1 stack, ret 4, round_damage.c */
 #pragma aux hit_unit_with_round_8e940 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
+void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet); /* 0x16588 EAX/DL, flight_strike.c */
 void build_random_route_slots_b7d4c(ef_addr32 mission, ef_addr32 owner, ef_addr32 target, int16_t kind, uint32_t value); /* 0xb7d4c EAX/EDX/EBX/CX + 1 stack, ret 4, route_slots.c */
 #pragma aux build_random_route_slots_b7d4c parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 void build_ferry_route_slots_b80ac(ef_addr32 mission, ef_addr32 owner, ef_addr32 target, int16_t kind,
