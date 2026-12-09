@@ -6174,7 +6174,7 @@ void projectile_ground_test_1df90(uint32_t rec)
         EF_U16(0x001a6634u) = cursor_word_at_2();
         guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(rec + 9u) >> 8), 0u,
                          (uint32_t)((int32_t)EF_U32(rec + 0x11u) >> 8), 0x26u);
-        guest_fn_110ec_x(1u, 0x64u);
+        record_ground_result_110ec(1u, 0x64u);
         event = 3u;
     }
     if (lookup_plane_cell_7af60(0u, (uint32_t)((int32_t)EF_U32(rec + 9u) >> 8), 0u,
@@ -19473,7 +19473,7 @@ void fire_object_effects_882b0(ef_addr32 obj, int32_t arg)
 		                   (uint16_t)((int32_t)EF_U32(e + 2u) >> 16),
 		                   (uint16_t)((int32_t)EF_U32(e + 6u) >> 16),
 		                   (uint16_t)((int32_t)EF_U32(e + 0xau) >> 16), (uint8_t)b);
-		guest_fn_110ec_x(1u, 0x64u);
+		record_ground_result_110ec(1u, 0x64u);
 	}
 	k = EF_U8(0x0012bc94u + kind * 145u);
 	if (k == 1u || k == 2u || k == 3u) {

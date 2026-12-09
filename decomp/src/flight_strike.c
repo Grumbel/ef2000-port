@@ -309,7 +309,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 			refresh_grid_category((int16_t)flight);
 			pack_runtime_position(EF_S16(FLIGHT(flight) + FLIGHT_MEMBERS + (uint32_t)(i * 2)), x, z,
 			                      tfx2_weapon_type_8ac64(EF_U8(FLIGHT(flight) + FLIGHT_STORES)));
-			guest_fn_110ec_x((uint32_t)impact_level(strength), (uint32_t)(int32_t)strength);
+			record_ground_result_110ec((uint32_t)impact_level(strength), (uint32_t)(int32_t)strength);
 		}
 	}
 	clear_missile_slots_16c7c(flight);

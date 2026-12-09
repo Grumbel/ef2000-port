@@ -15,11 +15,14 @@
 #define RESULT_WEAPON           0x09u /* byte */
 #define RESULT_OUTCOME          0x0cu
 #define RESULT_DAMAGE           0x0eu
-#define RESULT_TARGET_CATEGORY  0x10u /* 0 plane */
+#define RESULT_TARGET_CATEGORY  0x10u /* 0 plane, 3 static */
+#define RESULT_TARGET_STATIC    0x12u /* index in STATIC_LIST */
+#define RESULT_TARGET_PART      0x14u
 #define RESULT_TARGET_MISSION   0x16u
 #define RESULT_TARGET_GROUP     0x18u
 #define RESULT_TARGET           0x1au
 #define RESULT_TARGET_SLOT      0x1cu
+#define RESULT_IN_ZONE          0x1eu /* hit inside the shooter's target zone */
 #define RESULT_X                0x20u
 #define RESULT_Z                0x22u
 #define RESULT_HOUR             0x2cu
@@ -30,6 +33,7 @@
 
 #define OUTCOME_HIT     1
 #define OUTCOME_NONE    5
+#define CATEGORY_STATIC 3
 #define NO_SHOOTER_MISSION 0xffffu
 
 /* The pending hit, filled in by 0x106b0. */
@@ -45,9 +49,33 @@
 #define CLOCK_MINUTE    EF_U16(0x0012583eu)
 #define GAME_MODE       EF_U8(0x00125846u)
 #define MODE_SINGLE     1u
+#define MODE_CAMPAIGN   3u
+#define TARGETS_ACTIVE  EF_U8(0x00125847u)
+#define PLAYER_INDEX    EF_S16(0x001f71cau) /* high word of 0x1f71c8 */
+
+/* Team scoring of network games: a hit on the team's own target scores
+ * 5, any other hit costs 10. */
+#define SCORE_RULE      EF_U8(0x0012584bu)
+#define SCORE_LOSSES    3u
+#define SCORING_OFF     EF_U8(0x00121ec6u)
+#define TEAM(side)      EF_U8(0x0012584cu + (uint32_t)(side))
+#define SCORE(side)     EF_U16(0x001a6398u + (uint32_t)(side) * 2u)
+#define TARGET0_X       EF_S16(0x00121e3cu)
+#define TARGET0_Z       EF_S16(0x00121e3eu)
+#define TARGET1_X       EF_S16(0x00121e34u)
+#define TARGET1_Z       EF_S16(0x00121e36u)
+#define TARGET_BONUS    5
+#define WRONG_TARGET    10
+
+/* Static objects of the campaign, linked through +4. */
+#define STATIC_LIST     EF_U32(0x00137988u)
+#define STATIC_NEXT     0x04u
+#define STATIC_X        0x16u /* int32 */
+#define STATIC_Z        0x1au
 #define REPLAY_ACTIVE   EF_U8(0x00127da8u)
 
 /* Object fields. */
+#define OBJECT_SIDE     0x18u /* byte, word in scoring */
 #define OBJECT_STATE    0x24u /* byte */
 #define STATE_DEAD      0x04u
 #define STATE_DAMAGED   0x02u
@@ -62,6 +90,7 @@
 #define FLIGHT_SIDE     0x19u /* byte */
 #define FLIGHT_MISSION  0x1cu
 #define FLIGHT_SIZE     0x4eu /* byte, aircraft in the flight */
+#define FLIGHT_ZONE     0xb5u /* pointer to the target zone points */
 
 /* Mission objectives: CURRENT_MISSION +4 count, +0xa pointer to 0x2c-byte
  * objectives (byte kind, word mission, word slot, byte +0x2b percent done). */
@@ -74,6 +103,8 @@
 #define GOAL_SLOT       0x03u
 #define GOAL_DONE       0x2bu
 #define KIND_KILL_FLIGHT 2u
+#define KIND_DESTROY_TARGET 3u
+#define ADJUST_TARGET   3u
 #define DONE_NEARLY     0x5f
 #define DONE_FULL       100u
 
@@ -192,4 +223,140 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	index = RESULT_COUNT;
 	if (RESULT_CAPACITY - 1 > index)
 		RESULT_COUNT = index + 1;
+}
+
+/* Whether the hit at X, Z lies in the target zone of OBJECT's flight. */
+static int hit_in_zone(ef_addr32 object, int32_t x, int32_t z)
+{
+	ef_addr32 zone = EF_U32(FLIGHT(EF_S16(object + OBJECT_FLIGHT)) + FLIGHT_ZONE);
+
+	return zone != 0u && EF_S16(zone) == z && EF_S16(zone + 2u) == x &&
+	       point_in_window_10f70(zone, EF_U8(object + OBJECT_COMPUTER)) != 0u;
+}
+
+/* Network team scoring of a hit by SHOOTER at X, Z. */
+static void score_team_hit(ef_addr32 shooter, int32_t x, int32_t z)
+{
+	int16_t side = EF_S16(shooter + OBJECT_SIDE);
+	int on_target;
+
+	if (TEAM(side) == 0u)
+		on_target = TARGET0_X == x && TARGET0_Z == z;
+	else
+		on_target = TARGET1_X == x && TARGET1_Z == z;
+	if (on_target) {
+		SCORE(side) = (uint16_t)(SCORE(side) + TARGET_BONUS);
+		send_packet_2c(EF_U8(shooter + OBJECT_SIDE), 0, 0, 1, 0);
+	} else {
+		SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) - WRONG_TARGET);
+	}
+	send_owner_summary_56a4c();
+}
+
+/* Credit the destroy-target objectives of the current mission with DAMAGE. */
+static void credit_target_goals(int16_t outcome, int16_t damage)
+{
+	int16_t i;
+	ef_addr32 goal;
+
+	for (i = 0; i < EF_S16(CURRENT_MISSION + MISSION_COUNT); i++) {
+		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		if (EF_U8(goal + GOAL_KIND) != KIND_DESTROY_TARGET)
+			continue;
+		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + (uint8_t)damage);
+		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		if (EF_U8(goal + GOAL_DONE) < DONE_FULL)
+			continue;
+		EF_U8(goal + GOAL_DONE) = DONE_FULL;
+		if (GAME_MODE == MODE_SINGLE && outcome == OUTCOME_HIT && REPLAY_ACTIVE == 0u)
+			apply_total_adjustment_4430(ADJUST_TARGET, 0u, HIT_UNGUIDED, 0u);
+	}
+}
+
+/* 0x110ec, 1140 bytes. Record OUTCOME (AX) with DAMAGE (DX) for a hit on
+ * the ground at the pending hit position. In the campaign the hit must lie
+ * on a static object (else nothing is recorded); its index and part go into
+ * the record. With targets active, a network hit on a team's target scores
+ * (any other hit costs), and a hit in the target zone of the player's flight
+ * credits the destroy-target objectives. With tactical events on, the
+ * position is also added to the event ring. */
+void record_ground_result_110ec(int16_t outcome, int16_t damage)
+{
+	int32_t x;
+	int32_t z;
+	ef_addr32 node;
+	ef_addr32 shooter;
+	ef_addr32 player;
+	ef_addr32 result;
+	int16_t found;
+	uint16_t index;
+	int32_t count;
+
+	x = HIT_X;
+	z = HIT_Z;
+	found = 0;
+	index = 0;
+	if (TACTICAL_EVENTS != 0u)
+		append_tactical_ring_event((int16_t)x, (int16_t)z, 1);
+
+	if (GAME_MODE == MODE_CAMPAIGN) {
+		for (node = STATIC_LIST; found == 0 && node != 0u;) {
+			if (EF_S32(node + STATIC_X) == x && EF_S32(node + STATIC_Z) == z) {
+				found = 1;
+				if (RESULT_CAPACITY != 0)
+					EF_U16(result_at(RESULT_COUNT) + RESULT_TARGET_PART) =
+						(uint16_t)find_entry_at_cursor_11014(node);
+			} else {
+				index++;
+				node = EF_U32(node + STATIC_NEXT);
+			}
+		}
+		if (found == 0)
+			return;
+	}
+
+	if (HIT_SHOOTER != NO_SHOOTER)
+		shooter = lookup_filtered_indexed_object(HIT_SHOOTER);
+	else
+		shooter = 0;
+	if (RESULT_CAPACITY == 0)
+		return;
+
+	result = result_at(RESULT_COUNT);
+	EF_U16(result + RESULT_TARGET_MISSION) = 0xffffu;
+	EF_U16(result + RESULT_TARGET_CATEGORY) = CATEGORY_STATIC;
+	EF_U16(result + RESULT_TARGET_STATIC) = index;
+	EF_U16(result + RESULT_OUTCOME) = (uint16_t)outcome;
+	EF_U16(result + RESULT_DAMAGE) = (uint16_t)damage;
+	EF_U16(result + RESULT_X) = (uint16_t)x;
+	EF_U16(result + RESULT_Z) = (uint16_t)z;
+	EF_U16(result + RESULT_HOUR) = CLOCK_HOUR;
+	EF_U16(result + RESULT_MINUTE) = CLOCK_MINUTE;
+	EF_U8(result + RESULT_WEAPON) = HIT_WEAPON;
+	if (shooter != 0u) {
+		if (TARGETS_ACTIVE != 0u && hit_in_zone(shooter, x, z))
+			EF_U16(result_at(RESULT_COUNT) + RESULT_IN_ZONE) = 1;
+		result = result_at(RESULT_COUNT);
+		EF_U16(result + RESULT_SHOOTER_MISSION) = EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_MISSION);
+		EF_U16(result + RESULT_SHOOTER_GROUP) = EF_U16(shooter + OBJECT_FLIGHT);
+		if (GAME_MODE == MODE_CAMPAIGN)
+			EF_U16(result + RESULT_SHOOTER) = EF_U16(shooter + OBJECT_ID);
+		else
+			EF_U16(result + RESULT_SHOOTER) = EF_U8(shooter + OBJECT_COMPUTER);
+	} else {
+		EF_U16(result + RESULT_SHOOTER_MISSION) = NO_SHOOTER_MISSION;
+	}
+
+	if (TARGETS_ACTIVE != 0u) {
+		if (outcome == OUTCOME_HIT && SCORING_OFF == 0u && REPLAY_ACTIVE != 0u && SCORE_RULE == SCORE_LOSSES &&
+		    shooter != 0u)
+			score_team_hit(shooter, x, z);
+		player = lookup_filtered_indexed_object(PLAYER_INDEX);
+		if (player != 0u && hit_in_zone(player, x, z) && CURRENT_MISSION != 0u)
+			credit_target_goals(outcome, damage);
+	}
+
+	count = RESULT_COUNT;
+	if (RESULT_CAPACITY - 1 > count)
+		RESULT_COUNT = count + 1;
 }

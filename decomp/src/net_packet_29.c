@@ -46,7 +46,7 @@ void net_packet_29_56084(ef_addr32 data)
 		g_page_value_updates_enabled = 1;
 		pack_runtime_position(EF_S16(data + 0x1b), EF_S32(data + 0x0d),
 		                      EF_S32(data + 0x15), 0);
-		guest_fn_110ec_x((uint32_t)(int32_t)EF_S16(data + 0x1f),
+		record_ground_result_110ec((uint32_t)(int32_t)EF_S16(data + 0x1f),
 		                 (uint32_t)(int32_t)EF_S16(data + 0x1d));
 		add_progress_cd2e8((uint32_t)(int32_t)EF_S16(data + 0x1d));
 		for (i = 0; i < NET_PROJECTILE_SIZE; i++)
