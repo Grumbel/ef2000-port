@@ -176,20 +176,21 @@ uint32_t nonzero_or_one(uint32_t value)
     return value == 0 ? 1u : value;
 }
 
-/* 0x77950, 41 bytes. 0xa1a40 gives a base; for a nonzero, non-0xffff word
- * in DX return 0xa1a90(sign-extended DX, base), else 0. */
-uint32_t lookup_by_word_checked(uint16_t word)
+/* 0x77950, 41 bytes. 0xa1a40 looks the value NAME (EAX) up; for a found
+ * value and a nonzero, non-0xffff WORD (DX) return 0xa1a90(sign-extended
+ * WORD, value), else 0. */
+uint32_t lookup_by_word_checked(ef_addr32 name, uint16_t word)
 {
-    uint32_t base = guest_fn_a1a40();
+    uint32_t base = guest_fn_a1a40_key(name);
     if (base != 0 && word != 0 && word != 0xffffu)
         return guest_fn_a1a90((int32_t)(int16_t)word, base);
     return 0;
 }
 
 /* 0x80d20, 30 bytes. As 0x77950 without the zero and 0xffff exclusions. */
-uint32_t lookup_by_word(int16_t word)
+uint32_t lookup_by_word(ef_addr32 name, int16_t word)
 {
-    uint32_t base = guest_fn_a1a40();
+    uint32_t base = guest_fn_a1a40_key(name);
     if (base == 0)
         return 0;
     return guest_fn_a1a90((int32_t)word, base);

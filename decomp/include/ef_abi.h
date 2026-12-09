@@ -966,8 +966,8 @@ void notify_selected_object(void); /* 0x5f8a8 */
 uint32_t record_field_16_or_default(ef_addr32 record); /* 0x65498 EAX */
 uint32_t forward_object_level(void); /* 0x70418 */
 uint32_t nonzero_or_one(uint32_t value); /* 0x757b0 EAX */
-uint32_t lookup_by_word_checked(uint16_t word); /* 0x77950 DX */
-uint32_t lookup_by_word(int16_t word); /* 0x80d20 DX */
+uint32_t lookup_by_word_checked(ef_addr32 name, uint16_t word); /* 0x77950 EAX, DX */
+uint32_t lookup_by_word(ef_addr32 name, int16_t word); /* 0x80d20 EAX, DX */
 uint32_t random_table_77b20(void); /* 0x77b20 */
 uint32_t random_table_77b44(void); /* 0x77b44 */
 uint32_t random_table_77b68(void); /* 0x77b68 */

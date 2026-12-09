@@ -490,8 +490,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00065498	record_field_16_or_default	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00065498 (14 bytes); dword +0x16 or dword 0x1a7c54 when null; callers 646d4@64d88; docs/compiler-abi.md
 0x00070418	forward_object_level		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00070418 (31 bytes); 0x6e390(byte obj+0x18c +2, 3) with obj dword 0x1f71bc; callers 6c488@6c5cf; docs/compiler-abi.md
 0x000757b0	nonzero_or_one	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000757b0 (10 bytes); zero becomes 1; callers 759b8@75bbf; docs/compiler-abi.md
-0x00077950	lookup_by_word_checked	DX:uint16_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00077950 (41 bytes); 0xa1a90(sx DX, 0xa1a40()) unless null, 0 or 0xffff; callers 8748@8823,8748@8855,8748@88ec; docs/compiler-abi.md
-0x00080d20	lookup_by_word	DX:int16_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00080d20 (30 bytes); 0xa1a90(sx DX, 0xa1a40()) or 0; callers 80d40@80d4b; docs/compiler-abi.md
+0x00077950	lookup_by_word_checked	EAX:ef_addr32,DX:uint16_t	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00077950 (41 bytes); 0xa1a90(sx DX, 0xa1a40(name EAX)) unless null, 0 or 0xffff; callers 8748@8823,8748@8855,8748@88ec; EDX clobbered (the value when found); docs/compiler-abi.md
+0x00080d20	lookup_by_word	EAX:ef_addr32,DX:int16_t	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00080d20 (30 bytes); 0xa1a90(sx DX, 0xa1a40(name EAX)) or 0; callers 80d40@80d4b; EDX clobbered (the value when found); docs/compiler-abi.md
 0x00077b20	random_table_77b20		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00077b20 (36 bytes); dword table 0x12a934[selector word / 0x666]; callers 779f4@77a1c; docs/compiler-abi.md
 0x00077b44	random_table_77b44		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00077b44 (36 bytes); dword table 0x12a9d4[selector word / 0x333]; callers 779f4@77a51; docs/compiler-abi.md
 0x00077b68	random_table_77b68		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00077b68 (36 bytes); dword table 0x12ab14[selector word / 0x1c3]; callers 779f4@77a60; docs/compiler-abi.md
