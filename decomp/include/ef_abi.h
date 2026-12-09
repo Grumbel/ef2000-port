@@ -2941,6 +2941,7 @@ void collect_marked_objects_7775c(void);
 void install_input_tables_97f90(void);
 uint8_t read_stream_char_9d170(ef_addr32 stream);
 void guest_fn_625d8(void); /* 0x625d8 */
+void collect_radar_contacts_625d8(void); /* 0x625d8, view_contacts.c */
 void guest_fn_6322c(void); /* 0x6322c */
 uint32_t guest_fn_d5d18(ef_addr32 name); /* 0xd5d18 EAX -> EAX */
 uint32_t guest_fn_9cde8(ef_addr32 buffer, uint32_t count, uint32_t owner); /* 0x9cde8 EAX/EDX/EBX -> EAX */

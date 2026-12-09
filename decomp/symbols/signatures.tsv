@@ -287,6 +287,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00050ca4	copy_next_text_line			ebx,ecx,edx,esi,edi,ebp	0	Original 0x50ca4 (95 bytes); Skip leading space/tabs and retain LF; callers 50e84@50e84/50fcc@50fe9; docs/compiler-abi.md
 0x0005aa10	count_matching_activity_slots	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x5aa10 (82 bytes); 20 3-byte slots, signed category code comparison; callers 59998@59a97/5aa64@5ab05; docs/compiler-abi.md
 0x00062548	active_unit_record_contains	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x62548 (61 bytes); Reverse scan of 23-byte active records; callers 5d1c4@5d44c/65a88@65b9f; docs/compiler-abi.md
+0x000625d8	collect_radar_contacts_625d8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000625d8 (1449 bytes); EAX clobbered; callers 62454
 0x000631bc	next_round_robin_record		AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x631bc (61 bytes); 16-bit wrap and ffff sentinel; callers 65d18@65d18/66548@66785; docs/compiler-abi.md
 0x00079524	clear_runtime_transient_counters			ebx,ecx,edx,esi,edi,ebp	0	Original 0x79524 (87 bytes); Four byte flags plus six dword counters; callers 3dd30@3ddcd/52f38@53141; docs/compiler-abi.md
 0x0002949c	query_indexed_object_feature	AX:int16_t,DL:uint8_t	AL:uint8_t	ebx,ecx,esi,edi,ebp	0	Original 0x2949c (79 bytes); Signed slot code vs zero-extended DL, high-bit never matches; callers 298f0@29968/2a168@2a178; docs/compiler-abi.md

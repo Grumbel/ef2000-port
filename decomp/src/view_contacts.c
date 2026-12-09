@@ -308,3 +308,186 @@ void rank_air_contacts_633ac(void)
         RANKED_TOP_ID = EF_U16(RANKED + 2u);
     }
 }
+
+#define FLIGHTS              EF_U32(0x0019bb58u)
+#define FLIGHT_COUNT         EF_S16(0x0019bb5cu)
+#define FLIGHT_SIZE          0xcau
+#define FLIGHT_SIDE          0x15u  /* word */
+#define FLIGHT_ACTIVE        0x20u  /* byte */
+#define FLIGHT_SLOTS         0x50u  /* six unit index words */
+#define FLIGHT_X             0x61u  /* double */
+#define FLIGHT_Z             0x69u  /* double */
+#define SLOTS_PER_FLIGHT     6
+#define NO_FLIGHT            0xff
+#define FLIGHT_NEAR          0x5a870
+
+#define PLAYER_INDEX         EF_S16(0x001f71cau)
+#define IGNORED_INDEX        EF_U16(0x001f71d0u)
+#define LOCKED_OBJECT        EF_U32(0x001a8210u)
+#define HOSTILE_CONTACTS     EF_U16(0x001a81ceu)
+#define VIEW_MATRIX          0x001a5bc0u  /* 3x3 int32, 1.15 fixed point */
+
+/* The player's radar: range per aircraft type in km, the azimuth of
+ * each view and the scan window. */
+#define RADAR_RANGE(type)    EF_S32(0x0012863fu + (uint32_t)(type) * 0xe5u)
+#define VIEW_AZIMUTH(view)   (*(double *)ef_guest_memory_ptr(0x00128284u + (uint32_t)(view) * 8u))
+#define SCAN_WIDTH           (*(double *)ef_guest_memory_ptr(0x00128224u))
+#define SCAN_HEIGHT          (*(double *)ef_guest_memory_ptr(0x0012822cu))
+#define RADAR_MODE_SEARCH    1u
+
+#define UNIT_POS             0x00u  /* three int32, 24.8 fixed point */
+#define UNIT_ID              0x12u  /* word */
+#define UNIT_INDEX           0x16u  /* word */
+#define UNIT_TARGET          0x1cu  /* dword */
+#define UNIT_FLAGS           0x24u  /* byte */
+#define UNIT_FLIGHT          0x28u  /* word */
+#define UNIT_TYPE            0xe9u  /* byte */
+#define UNIT_DYING           0x04u
+#define UNIT_DEAD            0x08u
+#define UNIT_HEADING(i)      (*(double *)ef_guest_memory_ptr(unit + 0xa1u + (uint32_t)(i) * 8u))
+
+#define CONTACT_FLAGS        0x08u  /* byte */
+#define CONTACT_FRIENDLY     0x09u  /* byte */
+#define CONTACT_DISTANCE     0x0eu  /* int32, squared view distance */
+#define CONTACT_SELECTED     0x01u
+#define CONTACT_ATTACKING    0x02u
+#define CONTACT_LOCKED       0x04u
+
+static ef_addr32 flight_record(int16_t flight)
+{
+    return FLIGHTS + (uint32_t)((int32_t)flight * (int32_t)FLIGHT_SIZE);
+}
+
+static int32_t flight_offset(ef_addr32 a, ef_addr32 b, uint32_t field)
+{
+    return (int32_t)abs_a28f2((int32_t)truncate_9d72c(*(double *)ef_guest_memory_ptr(a + field) -
+                                                      *(double *)ef_guest_memory_ptr(b + field)));
+}
+
+static int in_radar_scan(ef_addr32 player, int16_t index)
+{
+    return check_unit_link_candidate_73210(PLAYER_INDEX, index,
+                                           (double)(int32_t)(RADAR_RANGE(EF_U8(player + UNIT_TYPE)) * 1000),
+                                           VIEW_AZIMUTH(ROLL_INDEX), 0.0, SCAN_WIDTH * 0.5, SCAN_HEIGHT * 0.5,
+                                           RADAR_MODE_SEARCH) != 0u;
+}
+
+/* The unit's heading vector in view space, three words in 1/100. */
+static void store_heading(ef_addr32 record, ef_addr32 unit)
+{
+    int32_t a = (int32_t)truncate_9d72c(UNIT_HEADING(3) * 100.0);
+    int32_t b = (int32_t)truncate_9d72c(UNIT_HEADING(6) * 100.0);
+    int32_t c = (int32_t)truncate_9d72c(100.0 * UNIT_HEADING(0));
+    int i;
+
+    for (i = 0; i < 3; i++)
+        EF_U16(record + 2u + (uint32_t)i * 2u) =
+            (uint16_t)((a * EF_S32(VIEW_MATRIX + (uint32_t)i * 4u) + b * EF_S32(VIEW_MATRIX + 12u + (uint32_t)i * 4u) +
+                        c * EF_S32(VIEW_MATRIX + 24u + (uint32_t)i * 4u)) >> 15);
+}
+
+/* Record UNIT as the next contact with its view vector VIEW. */
+static void add_unit_contact(ef_addr32 unit, const int32_t *view)
+{
+    uint32_t n = (uint32_t)(int32_t)CONTACT_COUNT;
+    ef_addr32 record = CONTACT_RECORDS + n * CONTACT_RECORD_SIZE;
+    int32_t distance;
+    int32_t scale;
+
+    EF_S32(CONTACT_VIEW + n * 12u) = view[0];
+    EF_S32(CONTACT_VIEW + n * 12u + 4u) = view[1];
+    EF_S32(CONTACT_VIEW + n * 12u + 8u) = view[2];
+    EF_U8(record + CONTACT_FLAGS) = unit == SELECTED_OBJECT;
+    if (EF_U32(unit + UNIT_TARGET) != 0u)
+        EF_U8(record + CONTACT_FLAGS) = (uint8_t)((unit == SELECTED_OBJECT) | CONTACT_ATTACKING);
+    if (unit == SELECTED_OBJECT && SELECTED_OBJECT == LOCKED_OBJECT)
+        EF_U8(record + CONTACT_FLAGS) |= CONTACT_LOCKED;
+    if (PLAYER_SIDE == EF_U16(flight_record(EF_S16(unit + UNIT_FLIGHT)) + FLIGHT_SIDE))
+        EF_U8(record + CONTACT_FRIENDLY) = (int16_t)PLAYER_SIDE != SIDE_NEUTRAL;
+    else
+        EF_U8(record + CONTACT_FRIENDLY) = 0;
+    if (EF_U8(record + CONTACT_FRIENDLY) == 0u)
+        HOSTILE_CONTACTS++;
+
+    distance = (int32_t)((uint32_t)(view[1] * view[1]) + (uint32_t)(view[0] * view[0]) + (uint32_t)(view[2] * view[2]));
+    EF_S32(record + CONTACT_DISTANCE) = distance;
+    EF_U8(record + CONTACT_RANK) = 0xff;
+    if (EF_U8(record + CONTACT_FRIENDLY) == 0u) {
+        /* ORIGINAL QUIRK: 0x66c4 measures the selected object, not this
+         * contact, so every hostile contact shares that score. */
+        EF_S32(record + CONTACT_SCORE) = current_object_metric_66c4() << 16;
+        scale = distance / 80;
+        if (scale == 0)
+            scale = 1;
+        EF_S32(record + CONTACT_SCORE) = EF_S32(record + CONTACT_SCORE) / scale;
+    }
+    EF_U16(record + 0x00u) = EF_U16(unit + UNIT_ID);
+    store_heading(record, unit);
+    EF_U16(record + CONTACT_ID) = EF_U16(unit + UNIT_INDEX);
+    EF_U8(record + CONTACT_KIND) = KIND_AIRCRAFT;
+    EF_U8(record + CONTACT_CLASS) = object_category(unit);
+    CONTACT_COUNT++;
+}
+
+/* 0x625d8, 1449 bytes. Record the aircraft the player's radar sees as
+ * contacts: for every flight within 0x5a870 feet of the player's flight
+ * on both axes, every live member of an active flight (other than the
+ * player and the ignored unit) that the radar scan (0x73210) finds,
+ * up to 49 contacts and within range of the camera, is rotated into view
+ * space like 0x62b84 and recorded with its selection and lock flags, its
+ * side, its squared view distance, a score for hostile contacts, its
+ * heading in view space and its category. Hostile contacts are
+ * counted. */
+void collect_radar_contacts_625d8(void)
+{
+    ef_addr32 player;
+    ef_addr32 flight;
+    ef_addr32 unit;
+    int32_t rel[3], view[3];
+    int16_t turned[2];
+    int16_t i, j;
+    uint16_t member;
+
+    player = guest_fn_7489c(PLAYER_INDEX);
+    for (i = 0; i < FLIGHT_COUNT; i++) {
+        if (i == NO_FLIGHT)
+            continue;
+        flight = flight_record(i);
+        if (flight_offset(flight_record(EF_S16(player + UNIT_FLIGHT)), flight, FLIGHT_X) >= FLIGHT_NEAR)
+            continue;
+        if (flight_offset(flight_record(EF_S16(player + UNIT_FLIGHT)), flight, FLIGHT_Z) >= FLIGHT_NEAR)
+            continue;
+        for (j = 0; j < SLOTS_PER_FLIGHT; j++) {
+            member = EF_U16(flight_record(i) + FLIGHT_SLOTS + (uint32_t)((int32_t)j * 2));
+            if (member == IGNORED_INDEX || member == (uint16_t)PLAYER_INDEX)
+                continue;
+            unit = guest_fn_7489c((int16_t)member);
+            if (unit == 0u)
+                continue;
+            if ((EF_U8(unit + UNIT_FLAGS) & UNIT_DEAD) != 0u || (EF_U8(unit + UNIT_FLAGS) & UNIT_DYING) != 0u)
+                continue;
+            if (EF_U8(flight_record(EF_S16(unit + UNIT_FLIGHT)) + FLIGHT_ACTIVE) != 1u)
+                continue;
+            if (!in_radar_scan(player, (int16_t)member))
+                continue;
+            if (CONTACT_COUNT >= MAX_CONTACTS)
+                continue;
+
+            rel[0] = ((EF_S32(unit + UNIT_POS) >> 8) - CAMERA_X) / 64;
+            rel[1] = ((EF_S32(unit + UNIT_POS + 4u) >> 8) - CAMERA_Y) / 64;
+            rel[2] = ((EF_S32(unit + UNIT_POS + 8u) >> 8) - CAMERA_Z) / 64;
+            if ((int32_t)((uint32_t)(rel[0] * rel[0]) + (uint32_t)(rel[1] * rel[1]) + (uint32_t)(rel[2] * rel[2])) >=
+                RANGE_SQUARED)
+                continue;
+            rotate_vector_64618((ef_addr32)(uintptr_t)rel);
+            view[0] = rel[0];
+            view[1] = rel[1];
+            view[2] = rel[2];
+            load_sincos_dc7bc(EF_U16(ROLL_ANGLES + (uint32_t)ROLL_INDEX * 4u));
+            rotate_point_dc7e4((ef_addr32)(uintptr_t)turned, (int16_t)view[1], (int16_t)view[2]);
+            view[1] = turned[0];
+            view[2] = turned[1];
+            add_unit_contact(unit, view);
+        }
+    }
+}
