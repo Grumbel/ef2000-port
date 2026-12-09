@@ -258,7 +258,7 @@ void run_reset_sequence_3dcb0(void)
 {
     guest_fn_394e0();
     guest_fn_8846c();
-    guest_fn_888cc();
+    update_round_impacts_888cc();
 }
 
 /* 0x410d0, 36 bytes. Run 0x53270, clear byte 0x125847, 0x8bd58(0x1a58b4,

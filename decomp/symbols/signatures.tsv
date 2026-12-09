@@ -3,6 +3,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0002479c	register_view_target_2479c	AX:int16_t,DX:int16_t,BL:uint8_t	AL:uint8_t	ecx,esi,edi,ebp	0	Original 0x0002479c (1187 bytes); EBX/EDX clobbered; pursuit geometry of target DX by source AX in mode BL; AL 0 when either object is missing
 0x00024f24	update_speed_demand_24f24			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00024f24 (entry 79 bytes, body 0x23e14..0x24073); EAX clobbered; speed demand 0x1f7100 from the flight state; pick_weapon_slot 0x293b0
 0x00024f08	update_steering_24f08			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00024f08 (28 bytes, falls through into 0x24f24); EAX clobbered; bank demand 0x24f94, throttle decay, speed demand
+0x000888cc	update_round_impacts_888cc			ebx,ecx,edx,esi,edi,ebp	0	0x888cc..0x88c52; tail of 0x3dcb0; docs/compiler-abi.md
 0x00119be0	update_engine_thrust_119be0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00119be0 (813 bytes); EAX clobbered; engine spool, thrust and vectored thrust force/moments; square 0xb3fd0, pow 0xb3fec, cos/sin 0xb45a2/0xb45ac
 0x000e4340	save_flight_e4340			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e4340 (1034 bytes); EAX clobbered; saves the flight model into the record at 0x4330d9 (loader 0x7957c); checked sqrt 0xa4470
 0x0006c92c	update_lift_and_drag_6c92c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006c92c (814 bytes); EAX clobbered; AI lift demand, pitch-rate limits and drag
