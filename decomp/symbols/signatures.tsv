@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x00015b7c	resolve_ground_engagement_15b7c	EAX:uint32_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	0x15b7c..0x16031; flight versus ground defences
 0x000161d4	resolve_waypoint_strike_161d4	EAX:uint32_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	0x161d4..0x16586; waypoint strike resolution
 0x00016588	resolve_flight_strike_16588	EAX:uint32_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	0x16588..0x168d5; strike flight resolution
 0x00028b80	weapon_effective_range_28b80	AX:int16_t,DX:int16_t	ST0:double	ebx,ecx,esi,edi,ebp	0	Original 0x00028b80 (854 bytes); EAX/EDX clobbered; reach of weapon type DX fired by unit AX at its target: nominal range, or the missile reach against the target track along the line of sight; weapon_reach.c

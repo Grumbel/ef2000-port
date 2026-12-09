@@ -31,7 +31,7 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
         return;
     if (EF_U8(0x001a666bu) != 0)
         return;
-    guest_fn_15b7c(slot, extra);
+    resolve_ground_engagement_15b7c(slot, (uint8_t)extra);
     if (EF_U8(EF_U32(0x0019bb58u) + slot * 0xcau + 0x4fu) != 0) {
         if ((guest_fn_169b4(slot) & 0xffffu) != 0)
             guest_fn_16034(slot, extra);

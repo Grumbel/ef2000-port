@@ -1,8 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Resolve a strike flight's attack on its target group or target point
- * without flying it. */
+/* Resolve a flight's attacks on target groups and target points, and the
+ * fire of the ground defences around it, without flying it. */
 
 #include "ef_abi.h"
 #include "ef_mem.h"
@@ -12,11 +12,13 @@
 /* Flight records of 0xca bytes at *0x19bb58. */
 #define FLIGHT(index) (EF_U32(0x0019bb58u) + (uint32_t)(index) * 0xcau)
 #define FLIGHT_STATE 0x1au   /* byte */
+#define FLIGHT_SIDE 0x1cu    /* word */
 #define FLIGHT_TYPE 0x1bu    /* byte */
 #define FLIGHT_COUNT 0x4fu   /* byte, aircraft in the flight */
 #define FLIGHT_MEMBERS 0x50u /* s16 object indices */
 #define FLIGHT_Y 0x61u       /* doubles */
 #define FLIGHT_X 0x69u
+#define FLIGHT_ALTITUDE 0x71u
 #define FLIGHT_WAYPOINTS 0x8au /* pointer to 25-byte waypoints */
 #define FLIGHT_WAYPOINT 0x8eu  /* byte, current waypoint */
 #define FLIGHT_POINT 0xb5u     /* pointer to the target point */
@@ -55,11 +57,12 @@
 #define TALLY_LENGTHS 0x001a53b0u
 #define TALLY_LISTS EF_S16(0x001a53c0u)
 #define TALLY_HITS 0x0019b966u
+#define TALLY_LOSSES 0x0019b960u
 
 #define NO_DEFERRAL EF_U16(0x00126518u)
 #define STRIKE_PENDING EF_U8(0x001f9011u)
 
-static void tally_special_hit(ef_addr32 object)
+static void tally_hit(ef_addr32 object, ef_addr32 counters)
 {
 	int16_t list;
 	int16_t n;
@@ -68,7 +71,7 @@ static void tally_special_hit(ef_addr32 object)
 		for (n = 0; n < EF_S16(TALLY_LENGTHS + (uint32_t)((int32_t)list * 2)); n++)
 			if (EF_U16(TALLY_IDS + (uint32_t)((int32_t)list * 16) + (uint32_t)((int32_t)n * 2)) ==
 			    EF_U16(object + OBJECT_ID))
-				EF_U8(TALLY_HITS + (uint32_t)(int32_t)n)++;
+				EF_U8(counters + (uint32_t)(int32_t)n)++;
 }
 
 /* 0x16588, 846 bytes. When FLIGHT (EAX) is a strike flight in its attack
@@ -165,7 +168,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 		if (EF_U8(FLIGHT(EF_S16(object + OBJECT_FLIGHT)) + FLIGHT_TYPE) == TYPE_SPECIAL) {
 			page = object + (uint32_t)((EF_S32(object + OBJECT_PAGE) >> 24) * 3);
 			if ((EF_S32(page + OBJECT_WEAPONS) >> 24) == WEAPON_SPECIAL)
-				tally_special_hit(object);
+				tally_hit(object, TALLY_HITS);
 		}
 		stores = EF_U8(FLIGHT(flight) + FLIGHT_STORES);
 		count_down_slots_16d60(object, stores, stores == STORES_CLUSTER ? 6 : 1);
@@ -310,4 +313,195 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 		}
 	}
 	clear_missile_slots_16c7c(flight);
+}
+
+/* Target groups: position dwords, the site type and two s16 owners. */
+#define GROUP(index) (EF_U32(0x001a14f8u) + (uint32_t)((int32_t)(index) * 0x45))
+#define GROUP_COUNT EF_S16(0x001a1506u)
+#define GROUP_X 0x07u
+#define GROUP_ALTITUDE 0x0bu
+#define GROUP_Z 0x0fu
+#define GROUP_SITE 0x1cu      /* byte */
+#define GROUP_OWNER 0x1du     /* s16 */
+#define GROUP_CAMPAIGN_OWNER 0x1fu /* s16 */
+#define GROUP_LIST 0x28u      /* ten scene node ids */
+#define GROUP_LIST_LAST 10
+#define SKIPPED_GROUP 0xff
+
+/* Site types of 0xa4 bytes at 0x12380c with their weapon type. */
+#define SITE_WEAPON(site) EF_U8(0x0012380cu + (uint32_t)(site) * 0xa4u + 0x0eu)
+#define WEAPON_RANGE(type) EF_S32(0x0012bc94u + (uint32_t)(type) * 0x91u + 0x0fu)
+
+#define TO_UNITS EF_F64(0x001817cbu) /* 1 / 2.4384 */
+#define LOWEST_ALTITUDE (-1250)
+#define SEARCH_RANGE 0x591a
+#define FLIGHT_SLOTS 7
+#define NO_MEMBER 0xffu
+#define KILL_DAMAGE 100
+#define CAMPAIGN_MODE 3u
+#define TYPE_RECON 0x0bu
+#define NO_AIRCRAFT 0xffu
+#define LOSS_COUNT 1
+#define LOSS_DAMAGE 100
+
+#define GAME_MODE EF_U8(0x00125846u)
+#define PLAYER_SIDE EF_U16(0x00125835u)
+#define NETWORK_GAME EF_U8(0x00127da9u)
+#define ERROR_HOOK EF_U32(0x00132a74u)
+#define NOT_ENOUGH_UNITS 0x00181790u /* "combat: v_KillGBased: Not enough units found ..." */
+
+static int32_t distance_to(int32_t from, int32_t to)
+{
+	return (int32_t)abs_cf94a(from - to);
+}
+
+/* First nonzero element of GROUP's list; complains once past its end. */
+static int16_t first_element(ef_addr32 group)
+{
+	int32_t k;
+	int16_t element;
+
+	k = 0;
+	element = EF_S16(group + GROUP_LIST);
+	while (element == 0) {
+		k++;
+		if (k > GROUP_LIST_LAST)
+			guest_callptr1_x(ERROR_HOOK, NOT_ENOUGH_UNITS);
+		element = EF_S16(group + GROUP_LIST + (uint32_t)(k * 2));
+	}
+	return element;
+}
+
+/* Is GROUP hostile to FLIGHT and still has units to fight with? */
+static uint8_t group_engages(uint32_t flight, ef_addr32 group, int16_t index)
+{
+	if (GAME_MODE == CAMPAIGN_MODE) {
+		if (!(uint8_t)cell_blocked_17480(flight, EF_S16(group + GROUP_CAMPAIGN_OWNER)))
+			return 0;
+	} else {
+		if (!(uint8_t)unit_target_differs_174c8(flight, EF_S16(group + GROUP_OWNER)))
+			return 0;
+	}
+	return count_live_38674(index) > 0;
+}
+
+/* 0x15b7c, 1206 bytes. Fight out the encounters of FLIGHT (EAX) with the
+ * target groups around it (unless it flies below -1250): each group within
+ * 0x591a units on the ground, of the right kind (0x16ab4), hostile and with
+ * live units whose site weapon reaches the flight engages it. Unless
+ * 0x126518 is set the check 0x17474 can defer this (setting 0x1f9011);
+ * QUIET (DL) skips it. An attacking flight (0x16a74) lets each member with
+ * a weapon fire on the group while it has units left, killing the first
+ * element on a successful roll and spending its stores (counting recon
+ * losses in campaign mode); then the group's weapon fires back and on a
+ * successful roll the flight loses an aircraft (all of them when none is
+ * left to release), reported over the network, and the group spends its
+ * charge. */
+void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
+{
+	ef_addr32 group;
+	ef_addr32 object;
+	ef_addr32 wing;
+	int32_t altitude;
+	int32_t x;
+	int32_t z;
+	int32_t group_x;
+	int32_t group_z;
+	int32_t dx;
+	int32_t dy;
+	int32_t dz;
+	int32_t range;
+	int32_t index;
+	int32_t j;
+	int32_t k;
+	int32_t shots;
+	int32_t attacking;
+	int16_t element;
+	uint16_t member;
+	uint16_t kind;
+	uint16_t lost;
+	uint8_t site_weapon;
+	uint8_t type;
+
+	altitude = (int32_t)truncate_9d72c(EF_F64(FLIGHT(flight) + FLIGHT_ALTITUDE) * TO_UNITS);
+	if (altitude < LOWEST_ALTITUDE)
+		return;
+	x = (int32_t)truncate_9d72c(EF_F64(FLIGHT(flight) + FLIGHT_X) * TO_UNITS);
+	z = (int32_t)truncate_9d72c(TO_UNITS * EF_F64(FLIGHT(flight) + FLIGHT_Y));
+	index = -1;
+	attacking = (int16_t)unit_kind_b_or_flag_16a74(flight);
+
+	for (j = 0; GROUP_COUNT > j; j += (j == SKIPPED_GROUP) + 1) {
+		index++;
+		group = GROUP(index);
+		group_x = EF_S32(group + GROUP_X);
+		dx = distance_to(group_x, x);
+		if (dx > SEARCH_RANGE)
+			continue;
+		group_z = EF_S32(group + GROUP_Z);
+		dz = distance_to(group_z, z);
+		if (dz > SEARCH_RANGE)
+			continue;
+		if ((uint16_t)record_kind_matches_16ab4((uint32_t)index) == 0u)
+			continue;
+		if (!group_engages(flight, group, (int16_t)index))
+			continue;
+
+		group = GROUP(index);
+		dy = distance_to(EF_S32(group + GROUP_ALTITUDE), altitude);
+		site_weapon = SITE_WEAPON(EF_U8(group + GROUP_SITE));
+		range = WEAPON_RANGE(site_weapon);
+		if (dx >= range || dy >= range || dz >= range)
+			continue;
+		if (dy * dy + dx * dx + dz * dz >= range * range)
+			continue;
+
+		if (NO_DEFERRAL == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
+			STRIKE_PENDING = 1u;
+			return;
+		}
+		if (quiet != 0u)
+			return;
+
+		if (attacking != 0) {
+			shots = count_live_38674((int16_t)index);
+			for (k = 0; k < FLIGHT_SLOTS && shots != 0; k++) {
+				member = EF_U16(FLIGHT(flight) + FLIGHT_MEMBERS + (uint32_t)(k * 2));
+				if (member == NO_MEMBER)
+					continue;
+				kind = (uint16_t)find_slot_kind_17434((int16_t)member);
+				if (kind == 0u)
+					continue;
+				type = tfx2_weapon_type_8ac64((int16_t)kind);
+				if ((uint16_t)roll_code_chance_bbf1c(type) != 0u) {
+					element = first_element(GROUP(index));
+					pack_runtime_position((int16_t)member, group_x, group_z, type);
+					apply_slot_result_90124(element, KILL_DAMAGE, type);
+					shots--;
+				}
+				object = lookup_filtered_indexed_object((int16_t)member);
+				if (object == 0u)
+					continue;
+				count_down_slots_16d60(object, (uint8_t)kind, 1);
+				wing = FLIGHT(EF_S16(object + OBJECT_FLIGHT));
+				if (PLAYER_SIDE == EF_U16(wing + FLIGHT_SIDE) && GAME_MODE == CAMPAIGN_MODE &&
+				    EF_U8(wing + FLIGHT_TYPE) == TYPE_RECON)
+					tally_hit(object, TALLY_LOSSES);
+			}
+		}
+
+		type = tfx2_weapon_type_8ac64(site_weapon);
+		if (count_live_38674((int16_t)index) == 0)
+			continue;
+		if ((uint16_t)roll_code_chance_bbf1c(type) == 0u)
+			continue;
+		lost = (uint16_t)release_pending_item_172b4(flight);
+		if (lost == NO_AIRCRAFT)
+			EF_U8(FLIGHT(flight) + FLIGHT_COUNT) = 0u;
+		pack_runtime_position(-1, x, z, type);
+		guest_fn_10750_x((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
+		if (NETWORK_GAME != 0u)
+			send_packet_2b((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
+		take_charge_17538((int16_t)index);
+	}
 }
