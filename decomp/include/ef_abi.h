@@ -4194,6 +4194,7 @@ void update_unit_pass_8d3d4(int16_t unit);
 void guest_fn_90828_w(void); /* 0x90828 */
 void guest_fn_7eccc_w(void); /* 0x7eccc */
 void guest_fn_7e8c0_w(uint32_t a); /* 0x7e8c0 EAX */
+uint8_t skip_time_7e8c0(int32_t limit);
 void guest_fn_7e7e0_w(uint32_t a, uint32_t b); /* 0x7e7e0 EAX/EDX */
 void guest_fn_92ffc_w(void); /* 0x92ffc */
 void guest_fn_957c8_w(uint32_t a); /* 0x957c8 EAX */

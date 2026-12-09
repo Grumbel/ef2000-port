@@ -501,6 +501,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0007a510	forward_value_1f8e90		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007a510 (10 bytes); tail 0xe2af4(dword 0x1f8e90); callers 7a738@7a832; docs/compiler-abi.md
 0x0007ccd0	call_b1a10_1379bc		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007ccd0 (10 bytes); tail 0xb1a10 with EAX=0x1379bc; callers none direct; docs/compiler-abi.md
 0x0007e89c	scene_slot_valid		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007e89c (33 bytes); slot=high word 0x19bb5c; valid unless 0xff and 0x2c358 nonzero; callers 7e8c0@7e953,7e8c0@7eb1d; docs/compiler-abi.md
+0x0007e8c0	skip_time_7e8c0	EAX:int32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0
 0x0007f6ac	record_mismatches_marker	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007f6ac (43 bytes); 0 when high word +0x16 > 7 or word +0x18 equals marker; callers 7f6d8@7f744; docs/compiler-abi.md
 0x000803e8	wait_for_event_803e8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000803e8 (21 bytes); poll 0xd7594(0) until nonzero low byte when byte 0x15bac6; callers a8bd4@a8e5c; docs/compiler-abi.md
 0x000815f4	play_voice_if_enabled_815f4	AL:uint8_t,EDX:ef_addr32,EBX:uint32_t	EAX:uint32_t	ecx,esi,edi,ebp	0	Original 0x815f4..0x81609; forwards all three playback arguments in the tail jump to 0xd72b4.
