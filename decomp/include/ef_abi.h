@@ -921,6 +921,7 @@ void guest_fn_1001c(ef_addr32 out_a, ef_addr32 nodes, ef_addr32 out_b, ef_addr32
 void guest_fn_8748(ef_addr32 data, ef_addr32 pos, uint32_t owner, int32_t side); /* 0x8748 */
 #pragma aux guest_fn_1001c modify [eax ebx ecx edx]
 #pragma aux guest_fn_8748 modify [eax ebx ecx edx]
+void load_airbase_8748(ef_addr32 data, ef_addr32 pos, uint8_t owner, int16_t side); /* 0x8748, airbase_load.c */
 
 /* group_flights.c */
 void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg); /* 0x4a210 */
