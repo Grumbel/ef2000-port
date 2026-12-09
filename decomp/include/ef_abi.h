@@ -7129,6 +7129,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
 uint32_t run_frame_step_ac5f8(uint32_t al);
 void guest_fn_acbe4_x(uint32_t a); /* 0xacbe4 EAX */
 void guest_fn_acfb8_x(uint32_t a); /* 0xacfb8 EAX */
+void update_pointer_acfb8(ef_addr32 pt); /* 0xacfb8, pointer_state.c */
 uint32_t guest_fn_f18a4_x(uint32_t a); /* 0xf18a4 EAX -> EAX */
 ef_addr32 dispatch_view_entry_transition_f18a4(ef_addr32 transition);
 ef_addr32 dispatch_view_shortcut_f1a70(void);
