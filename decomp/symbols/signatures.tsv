@@ -1203,6 +1203,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00089990	activate_89990	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00089990 (69 bytes); ; callers 8935c@89428,8935c@89469; docs/compiler-abi.md
 0x0008c064	table_contains_8c064	EAX:uint32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008c064 (55 bytes); Is value present in the 0x898-entry table at 0x20f550?; callers 9596c@95a0d; docs/compiler-abi.md
 0x0008d554	maybe_retarget_8d554	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008d554 (70 bytes); ; callers 8dd48@8de76; docs/compiler-abi.md
+0x0008d59c	update_unit_frame_8d59c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Per-frame unit update
 0x00094880	update_view_94880	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00094880 (68 bytes); ; callers 95e58@96887,95e58@9689f; docs/compiler-abi.md
 0x00098280	reset_mode_98280			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098280 (31 bytes); ; callers 3ea0c@3eede; docs/compiler-abi.md
 0x000982a0	select_handlers_982a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000982a0 (50 bytes); ; callers 8b39c@8b4b5; docs/compiler-abi.md
