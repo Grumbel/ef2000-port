@@ -6721,6 +6721,7 @@ void guest_fn_2479c_x(int32_t a, int32_t b, uint32_t c); /* 0x2479c EAX/EDX/EBX 
 uint8_t register_view_target_2479c(int32_t source, int32_t target, uint32_t mode); /* 0x2479c AX/DX/BL, AL 0 when an object is missing, target_geometry.c */
 double weapon_effective_range_28b80(int16_t unit, int16_t weapon); /* 0x28b80 AX/DX -> ST0, weapon_reach.c */
 int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t steps); /* 0x86f7c AX/EDX/BX -> EAX, probe_path.c */
+uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out); /* 0x86968 EAX/EDX -> AL, probe_impact.c */
 void guest_fn_24f94_x(void); /* 0x24f94 */
 double guest_fn_6a5f0_x(int32_t a, int32_t b); /* 0x6a5f0 EAX/EDX -> ST0 */
 void guest_fn_2541c_x(int32_t a, uint32_t b); /* 0x2541c EAX/EDX */
@@ -8395,6 +8396,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux register_view_target_2479c parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux weapon_effective_range_28b80 parm [eax] [edx] modify exact [eax edx]
 #pragma aux query_projected_object_position parm [eax] [edx] [ebx] value [eax] modify exact [eax ebx edx]
+#pragma aux project_gun_impact_86968 parm [eax] [edx] value [al] modify exact [eax edx]
 #pragma aux guest_fn_e86f7_x modify exact [ecx]
 #pragma aux guest_fn_b42b0_x modify exact []
 /* Fixed-point matrix products take a in ESI, b in EBX, out in EDI and clobber

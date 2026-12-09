@@ -4413,7 +4413,7 @@ void compute_unit_distance_39cb4(uint32_t out, uint32_t out_pct)
     EF_U16(out_pct) = (uint16_t)((root * 100) / 0x444);
     if (d2 > 0x123210 || d2 < 0)
         d2 = 0x123210;
-    if ((guest_fn_86968_x((uint32_t)d2, out) & 0xffu) == 0u) {
+    if (project_gun_impact_86968(d2, out) == 0u) {
         EF_U16(out) = 0xffffu;
         EF_U16(out + 2u) = 0xffffu;
     }
