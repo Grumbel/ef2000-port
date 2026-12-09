@@ -36,7 +36,7 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
         if ((guest_fn_169b4(slot) & 0xffffu) != 0)
             guest_fn_16034(slot, extra);
         else if ((guest_fn_16a04(slot) & 0xffffu) != 0)
-            guest_fn_161d4(slot, extra);
+            resolve_waypoint_strike_161d4(slot, (uint8_t)extra);
         else if ((guest_fn_16a3c(slot) & 0xffffu) != 0)
             resolve_flight_strike_16588(slot, (uint8_t)extra);
     }
