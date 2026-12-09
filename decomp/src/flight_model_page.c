@@ -121,3 +121,104 @@ void draw_flight_model_page_3efa8(void)
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 0x4c, TEXT_TURN_RATE, deg(turn_rate));
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 0x52, TEXT_TURN_RADIUS, turn_radius * FEET);
 }
+
+/* The inputs and aerodynamic coefficients of page 4, named by their labels. */
+#define STICK_X EF_S32(0x00420dc4u)
+#define STICK_Y EF_S32(0x00420dc8u)
+#define STICK2_X EF_S32(0x0015ba60u)
+#define STICK2_Y EF_S32(0x0015ba78u)
+#define RUDDER_Y EF_S32(0x0015ba90u)
+#define ALPHA_MAX F64(0x00432830u)
+#define PILOT_AILERON F64(0x00432928u)
+#define AILERON F64(0x00432998u)
+#define ROLL_RATE_DEMAND F64(0x00432338u)
+#define FLAP F64(0x00432828u)
+#define CL_FLAP F64(0x00432c10u)
+#define LE_FLAP F64(0x00432850u)
+#define TRIM F64(0x004322e0u)
+#define STALLED EF_U8(0x00433996u)
+#define LIFT_PART_1 F64(0x00432fa0u)
+#define LIFT_PART_2 F64(0x00432fa8u)
+#define ALPHA_PAGE F64(0x00432df0u)
+#define ENGINE_LOSS_1 F64(0x00432770u)
+#define ENGINE_LOSS_2 F64(0x004327b8u)
+#define DRAG_COEFF F64(0x00432cc8u)
+#define ALPHA_RATE F64(0x00432c90u)
+#define AREA_FACTOR F64(0x00432ed8u)
+#define FREE_STREAM F64(0x00432278u)
+#define G_PAGE F64(0x001a3040u)
+#define CD0 F64(0x00432c60u)
+#define CL_MAX F64(0x00432c40u)
+#define CN F64(0x00432a48u)
+#define CN_BETA F64(0x00432a40u)
+#define CN_R F64(0x00432ac0u)
+#define CN_RUDDER F64(0x00432b28u)
+#define CL_RUDDER F64(0x00432ae8u)
+#define CL_BETA F64(0x00432be0u)
+#define CM_E F64(0x00432c08u)
+#define CR_A F64(0x00432ab0u)
+#define CY_BETA F64(0x00432ac8u)
+#define CY F64(0x00432a70u)
+#define CD_CL2 F64(0x00432bc8u)
+#define CL F64(0x00432c18u)
+#define CM_Q F64(0x00432b80u)
+#define CL_ALPHA F64(0x00432c68u)
+#define CL_ALPHA_RATE F64(0x00432c80u)
+#define CM_ALPHA F64(0x00432ba8u)
+#define X_AC F64(0x00432f00u)
+#define CG F64(0x00433070u)
+#define T_X_AC F64(0x00432eb0u)
+#define T_L_QC F64(0x00432e50u)
+#define PEDAL F64(0x00432908u)
+#define PEDAL_ROLL F64(0x00432900u)
+#define PEDAL_RUDDER F64(0x00432948u)
+#define ELEVATOR F64(0x00432990u)
+#define PITCH_RATE_MAX F64(0x004328c0u)
+#define PITCH_DEMAND F64(0x00432940u)
+
+#define TEXT_STICKS 0x00183cc4u      /* "JX %d JY %d 2 JX %d JY %d RJY %d" */
+#define TEXT_AILERONS 0x00183ce8u    /* "AMAX %6.4f PL AIL %6.4f AIL %6.4f RR %6.4f" */
+#define TEXT_FLAPS 0x00183d14u       /* "FLAP %6.4f CL FLAP ... L %6.4f A %6.4f" */
+#define TEXT_DRAG 0x00183d60u        /* "THR %6.4f D %6.4f CD ... VFS %6.4f" */
+#define TEXT_LIMITS 0x00183da4u      /* "G %6.4f CD0 %6.4f THRUST %6.4f KN CLMAX %6.4f" */
+#define TEXT_YAWING 0x00183dd4u      /* "CN %6.4f CN B %6.4f CN R %6.4f" */
+#define TEXT_RUDDER 0x00183df4u      /* "CN RUD %6.4f CL RUD %6.4f CL B %6.4f" */
+#define TEXT_MOMENTS 0x00183e1cu     /* "CM E %6.4f CR B ... CY %6.4f" */
+#define TEXT_LIFT 0x00183e54u        /* "CD0 %6.4f CDCL2 ... CLA %6.4f" */
+#define TEXT_BALANCE 0x00183e90u     /* "CLADOT %6.4f CMA ... TLQC %6.4f" */
+#define TEXT_PEDALS 0x00183ed4u      /* "PL RD %6.4f RUD %6.4f" */
+#define TEXT_PITCH_LIMIT 0x00183eecu /* "ELEV %6.4f PITCH RATE MAX %6.4f DEMAND %6.4f" */
+
+#define COEFF_COLUMN 0x0a
+#define COLOUR_INPUT 0x14u
+#define COLOUR_COEFF 0x0cu
+#define COLOUR_FORCE 0u
+
+/* 0x3f370, 1126 bytes. Clear the 320x200 screen and print the control
+ * inputs and aerodynamic coefficients of the flight model. */
+void draw_flight_coefficients_page_3f370(void)
+{
+	latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
+	guest_fn_cdf48(0u, 0x13fu, 0u, 0xc7u);
+	draw_shadowed_text_48c90(COLOUR_INPUT, COEFF_COLUMN, 0x7c, TEXT_STICKS, STICK_X, STICK_Y, STICK2_X, STICK2_Y,
+	                         RUDDER_Y);
+	draw_shadowed_text_48c90(COLOUR_INPUT, COEFF_COLUMN, 0x82, TEXT_AILERONS, ALPHA_MAX, PILOT_AILERON, AILERON,
+	                         deg(ROLL_RATE_DEMAND));
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0x88, TEXT_FLAPS, FLAP, CL_FLAP, LE_FLAP, TRIM,
+	                         (uint32_t)STALLED, LIFT_PART_1 + LIFT_PART_2, ALPHA_PAGE);
+	draw_shadowed_text_48c90(COLOUR_FORCE, COEFF_COLUMN, 0x8e, TEXT_DRAG,
+	                         THRUST / (ENGINE_LOSS_1 + ENGINE_LOSS_2), DRAG, DRAG_COEFF, ALPHA_RATE,
+	                         AIR_DENSITY * 0.5 * FREE_STREAM * LIFT_COEFF, AREA_FACTOR, FREE_STREAM);
+	draw_shadowed_text_48c90(COLOUR_FORCE, COEFF_COLUMN, 0x94, TEXT_LIMITS, G_PAGE, CD0, THRUST * KILO, CL_MAX);
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0x9a, TEXT_YAWING, CN, CN_BETA, CN_R);
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xa0, TEXT_RUDDER, CN_RUDDER, CL_RUDDER, CL_BETA);
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xa8, TEXT_MOMENTS, CM_E, CL_BETA, CR_A, CY_BETA, CY);
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xae, TEXT_LIFT, CD0, CD_CL2, CL, DRAG_COEFF, CM_Q,
+	                         CL_ALPHA);
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xb4, TEXT_BALANCE, CL_ALPHA_RATE, CM_ALPHA, X_AC,
+	                         X_AC - CG, T_X_AC, T_L_QC);
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xba, TEXT_PEDALS, deg(PEDAL * PEDAL_ROLL),
+	                         deg(PEDAL_RUDDER * PEDAL));
+	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xc0, TEXT_PITCH_LIMIT, ELEVATOR, deg(PITCH_RATE_MAX),
+	                         deg(PITCH_DEMAND));
+}

@@ -1391,6 +1391,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0003ce2c	return_true_3ce2c		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003ce2c (3 bytes); ; callers a9bfc@a9ca2; docs/compiler-abi.md
 0x0003efa0	get_byte_3efa0		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003efa0 (6 bytes); ; callers f3f84@f40bd; docs/compiler-abi.md
 0x0003efa8	draw_flight_model_page_3efa8			ebx,ecx,edx,esi,edi,ebp	0	Flight model debug page
+0x0003f370	draw_flight_coefficients_page_3f370			ebx,ecx,edx,esi,edi,ebp	0	Flight model coefficient debug page
 0x0004904c	get_byte_4904c		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004904c (6 bytes); ; callers 1cde8@1ce2f,1cde8@1cef7; docs/compiler-abi.md
 0x0004b188	return_false_4b188		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004b188 (3 bytes); ; callers 4a210@4a990; docs/compiler-abi.md
 0x00054efc	set_flag_54efc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00054efc (8 bytes); ; callers 581b0@583f2; docs/compiler-abi.md
