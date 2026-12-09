@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x00028b80	weapon_effective_range_28b80	AX:int16_t,DX:int16_t	ST0:double	ebx,ecx,esi,edi,ebp	0	Original 0x00028b80 (854 bytes); EAX/EDX clobbered; reach of weapon type DX fired by unit AX at its target: nominal range, or the missile reach against the target track along the line of sight; weapon_reach.c
 0x0002479c	register_view_target_2479c	AX:int16_t,DX:int16_t,BL:uint8_t	AL:uint8_t	ecx,esi,edi,ebp	0	Original 0x0002479c (1187 bytes); EBX/EDX clobbered; pursuit geometry of target DX by source AX in mode BL; AL 0 when either object is missing
 0x00024f24	update_speed_demand_24f24			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00024f24 (entry 79 bytes, body 0x23e14..0x24073); EAX clobbered; speed demand 0x1f7100 from the flight state; pick_weapon_slot 0x293b0
 0x00024f08	update_steering_24f08			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00024f08 (28 bytes, falls through into 0x24f24); EAX clobbered; bank demand 0x24f94, throttle decay, speed demand

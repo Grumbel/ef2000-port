@@ -37,8 +37,6 @@
 #define WEAPON_SHORT_A 3u
 #define WEAPON_SHORT_B 0x13u
 
-double guest_fn_28b80(int16_t unit, uint32_t weapon); /* 0x28b80 AX/EDX -> ST0 */
-#pragma aux guest_fn_28b80 modify [eax edx]
 
 static int32_t random_below(int32_t limit)
 {
@@ -109,7 +107,7 @@ uint8_t should_fire_weapon_28ed8(uint8_t weapon)
     target = lookup_filtered_indexed_object(EF_S16(shooter + OBJ_TARGET));
     if (target != 0u && setup_line_query_28aa8(target, EF_U32(SHOOTER), weapon) != 0u)
         return 0;
-    if (guest_fn_28b80(EF_S16(EF_U32(SHOOTER) + OBJ_UNIT), weapon) < EF_F64(TARGET_RANGE))
+    if (weapon_effective_range_28b80(EF_S16(EF_U32(SHOOTER) + OBJ_UNIT), (int16_t)weapon) < EF_F64(TARGET_RANGE))
         return 0;
     return 1;
 }
