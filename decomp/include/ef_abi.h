@@ -3951,6 +3951,10 @@ void guest_fn_109440_w(void); /* 0x109440 */
 void total_forces_1098f0(void); /* 0x1098f0 */
 void guest_fn_119be0(void); /* 0x119be0 */
 void guest_fn_11a6e4(void); /* 0x11a6e4 */
+void apply_ground_forces_11a6e4(void); /* 0x11a6e4, ground_forces.c */
+#pragma aux apply_ground_forces_11a6e4 modify [eax]
+void guest_fn_119f88_x(ef_addr32 wheel, double a, double b, int32_t index); /* 0x119f88 EAX + 0x14 stack bytes, callee pops */
+#pragma aux guest_fn_119f88_x parm routine [eax] modify [eax]
 void guest_fn_109a80_w(void); /* 0x109a80 */
 void guest_fn_109b20_w(void); /* 0x109b20 */
 void integrate_angular_rates_109b20(void); /* 0x109b20, rate_damping.c */
