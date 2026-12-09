@@ -330,6 +330,14 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
             return pending_reads.popleft()[1]
 
         cpu.hook_add(UC_HOOK_INSN, port_read, None, 1, 0, UC_X86_INS_IN)
+    from unicorn import UC_HOOK_INSN as _UC_HOOK_INSN
+    from unicorn.x86_const import UC_X86_INS_OUT
+    port_writes = []
+
+    def port_write(uc, port, size, value, unused):
+        port_writes.append((port, size, value & ((1 << (8 * size)) - 1)))
+
+    cpu.hook_add(_UC_HOOK_INSN, port_write, None, 1, 0, UC_X86_INS_OUT)
     try:
         cpu.emu_start(signature.address, sentinel, count=budget)
     except Exception as error:
@@ -343,6 +351,7 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
     regs = {reg: cpu.reg_read(getattr(x86_const, 'UC_X86_REG_' + reg.upper()))
             for reg in GENERAL_REGS}
     regs['eflags'] = cpu.reg_read(UC_X86_REG_EFLAGS)
+    regs['port_writes'] = port_writes
     if 'FPCW' in signature.outputs:
         regs['fpcw'] = cpu.reg_read(x86_const.UC_X86_REG_FPCW)
     if 'ST0' in signature.outputs:
@@ -405,6 +414,8 @@ def compare_case(original, patched, signature, scenario, guest_size, stack,
         a, b = get_part(left_regs, part), get_part(right_regs, part)
         if a != b:
             diffs.append(f'{part}: original 0x{a:x}, patched 0x{b:x}')
+    if left_regs['port_writes'] != right_regs['port_writes']:
+        diffs.append(f'port writes: original {left_regs["port_writes"]}, patched {right_regs["port_writes"]}')
     if flags_mask and ((left_regs['eflags'] ^ right_regs['eflags']) & flags_mask):
         diffs.append(f'EFLAGS differ under mask 0x{flags_mask:x}')
     outside_stack = visible_ranges(merged_ranges(left_writes + right_writes), stack, scratch)
