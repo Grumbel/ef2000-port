@@ -360,7 +360,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001fd88	195	build_circle_1fd88	game_helpers15	compiles	game	confirmed	decomp/tests/0x0001fd88.json	docs/compiler-abi.md; Build the 0x19b030/0x19b080 circle tables (full turn is 0xc000 steps).; callers 2065c@2067b; guest pending
 0x0001fe4c	192	build_circle_1fe4c	game_helpers15	compiles	game	confirmed	decomp/tests/0x0001fe4c.json	docs/compiler-abi.md; Build the 0x19afe0/0x19af90 circle tables from the two radius bytes.; callers 1ff0c@1ff6b; guest pending
 0x0001ff0c	1871			blocked	game	unverified		Skipped as too difficult: x87 floating-point code whose register-stack and precision behaviour needs hand-checked double/pragma conventions; deferred.
-0x0002065c	1185			blocked	game	unverified		Skipped as too difficult: branches directly on CPU flags set by a callee (flag-returning assembly helper). Recovered omitted terminal return; tools/ghidra/EF2000RecoverReturnTails.java. Whole-body verification remains pending.
+0x0002065c	1185	draw_engine_gauge_2065c	engine_gauge	compiles	game	confirmed	decomp/tests/0x0002065c.json	Engine RPM dial; the flag-returning note was wrong
 0x00020b10	2881			blocked	unclassified	unverified		Skipped as too difficult: dispatches through an indirect jump (interpreter-style handler with implicit registers).
 0x00021654	1967			blocked	unclassified	unverified		Skipped as too difficult: x87 floating-point code (fld/fmul/fcomp/fistp) that the differential harness cannot execute
 0x00021e04	616	draw_marker_box_21e04	game_helpers130	compiles	game	confirmed	decomp/tests/0x00021e04.json	Original 0x21e04 (616 bytes)
