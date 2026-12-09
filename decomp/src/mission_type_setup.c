@@ -44,7 +44,7 @@ uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t v
 			(uint16_t)find_paired_node_b49b4(weights, anchor, EF_U8(owner + OWNER_GROUP), mask), 0);
 		break;
 	case 21:
-		guest_fn_b7d4c(mission, owner, target, kind16, value);
+		build_random_route_slots_b7d4c(mission, owner, target, (int16_t)kind16, value);
 		break;
 	case 23:
 		build_path_slot_records_b9aa4(mission, owner, area, (uint32_t)kind16, value);
