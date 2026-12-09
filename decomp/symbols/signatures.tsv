@@ -4220,3 +4220,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00007030	report_escort_contact_7030	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Escort contact reporting; caller 73ec at 7576.
 0x00089164	scatter_scene_records_89164	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Indirect scene callback; references at 12d7b4, 12d978 and 12da54.
 0x000270d0	select_scene_child_target_270d0	AX:int16_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	Resolve a child target; callers 26b60 at 26bfd and 26cce.
+0x00071cb8	integrate_ai_attitude_71cb8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00071cb8 (1188 bytes); EAX clobbered; AI attitude integration

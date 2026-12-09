@@ -588,6 +588,7 @@ void run_attack_stage_25c98(uint8_t side); /* 0x25c98, AL */
 void update_engine_thrust_119be0(void); /* 0x119be0 */
 void save_flight_e4340(void); /* 0xe4340 */
 void update_lift_and_drag_6c92c(void); /* 0x6c92c */
+void integrate_ai_attitude_71cb8(void); /* 0x71cb8 */
 void adjust_view_1cfd8(void); /* 0x1cfd8 */
 void move_flight_2ced4(int16_t index, double dt); /* 0x2ced4, AX + stack double, ret 8 */
 #pragma aux move_flight_2ced4 parm routine [eax]
