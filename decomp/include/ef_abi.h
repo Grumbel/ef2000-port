@@ -7255,7 +7255,7 @@ void draw_map_unit_41998(int16_t unit);
 void guest_fn_c9cac(int32_t color, int32_t x, int32_t y, int32_t w, uint32_t h); /* 0xc9cac EAX/EDX/EBX/ECX + 1 stack, callee cleanup */
 void draw_map_event_markers_42004(void); /* 0x42004 */
 void guest_fn_9820(void); /* 0x9820 */
-void guest_fn_9ea0(void); /* 0x9ea0 */
+void fill_mission_brief_9ea0(void); /* 0x9ea0, campaign_briefing.c */
 void mpSamCoverage(ef_addr32 widget); /* 0x4d920 */
 ef_addr32 show_named_widget_a7318(ef_addr32 root, ef_addr32 name); /* 0xa7318 EAX/EDX, EAX widget, EDX clobbered */
 uint32_t set_widget_bit6_r(ef_addr32 widget, uint8_t value); /* 0xa739c EAX/DL, EAX result, EDX clobbered */

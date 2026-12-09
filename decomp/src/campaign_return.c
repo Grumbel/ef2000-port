@@ -62,7 +62,7 @@ void return_to_campaign_ba5c(void)
     g_reference_mirror[3] = 0u;
     run_named_widget_a5bc();
     guest_fn_9820();
-    guest_fn_9ea0();
+    fill_mission_brief_9ea0();
     release_pointer_b1a10(0x001379bcu);
     g_active_record_pool = allocate_weighted_node_records(0x00137970u, 0x001379a8u);
     release_pointer_b1a3c(0x001379c0u);
