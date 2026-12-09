@@ -7354,6 +7354,7 @@ void update_chase_grid_view_6e59c(void); /* 0x6e59c */
 void update_target_view_6f15c(void); /* 0x6f15c */
 void guest_fn_239ac(void); /* 0x239ac */
 void guest_fn_294ec(int16_t unit); /* 0x294ec AX */
+void fire_unit_weapons_294ec(int16_t index); /* 0x294ec AX */
 void guest_fn_24f08(void); /* 0x24f08 */
 void guest_fn_257d0(uint8_t flag); /* 0x257d0 AL */
 void guest_fn_25c98(uint8_t flag); /* 0x25c98 AL */

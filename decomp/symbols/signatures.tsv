@@ -289,6 +289,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000631bc	next_round_robin_record		AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x631bc (61 bytes); 16-bit wrap and ffff sentinel; callers 65d18@65d18/66548@66785; docs/compiler-abi.md
 0x00079524	clear_runtime_transient_counters			ebx,ecx,edx,esi,edi,ebp	0	Original 0x79524 (87 bytes); Four byte flags plus six dword counters; callers 3dd30@3ddcd/52f38@53141; docs/compiler-abi.md
 0x0002949c	query_indexed_object_feature	AX:int16_t,DL:uint8_t	AL:uint8_t	ebx,ecx,esi,edi,ebp	0	Original 0x2949c (79 bytes); Signed slot code vs zero-extended DL, high-bit never matches; callers 298f0@29968/2a168@2a178; docs/compiler-abi.md
+0x000294ec	fire_unit_weapons_294ec	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Unit weapon release
 0x00053308	convert_signed_short_scale	AX:int16_t	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	Original 0x53308 (19 bytes); FILD signed AX then multiply float32 scale; callers 53350@533c6/53618@53633; docs/compiler-abi.md
 0x00080abc	advance_panel_strip		AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x80abc (87 bytes); Signed IDIV remainder, clear strip then cursor metadata; callers 55928@55a92/87db8@87e50; docs/compiler-abi.md
 0x000855c8	grid_clock_reaches_reference	EAX:int32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x855c8 (57 bytes); 0xca grid row, +0x8a clock pointer and +0x8e count; callers 2d488@2d635/857bc@85863; docs/compiler-abi.md
