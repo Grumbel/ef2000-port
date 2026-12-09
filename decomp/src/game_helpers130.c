@@ -5381,8 +5381,8 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 					if (cur != 0u)
 						EF_U16(0x00197c28u) = EF_U16(cur + 0x16u);
 					rec = g_world_grid_base + (uint32_t)((int32_t)o * 0xca);
-					guest_fn_8e940_x((uint32_t)HI(rec + 0x4eu + (uint32_t)((int32_t)j * 2)),
-					                 p0, p1, p2, p3);
+					hit_unit_with_round_8e940((int16_t)HI(rec + 0x4eu + (uint32_t)((int32_t)j * 2)),
+					                          p0, (int32_t)p1, (int32_t)p2, (int32_t)p3);
 					if (!(EF_U8(obj + 0x24u) & 4u))
 						continue;
 					if (cur == 0u)

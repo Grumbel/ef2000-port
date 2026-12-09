@@ -6505,6 +6505,8 @@ void draw_line_double_step_cf050(int32_t y0, int32_t x0, int32_t y1, int32_t x1,
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux draw_line_double_step_cf050 parm routine [eax] [edx] [ebx] [ecx]
 #endif
+void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_t z, int32_t x); /* 0x8e940 AX/EDX/EBX/ECX + 1 stack, ret 4, round_damage.c */
+#pragma aux hit_unit_with_round_8e940 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 void draw_line_cf3a4(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t color); /* 0xcf3a4 EAX/EDX/EBX/ECX + 1 stack, ret 4 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux draw_line_cf3a4 parm routine [eax] [edx] [ebx] [ecx]
