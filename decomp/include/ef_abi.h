@@ -5035,6 +5035,9 @@ void build_waypoint_route_b5d8c(ef_addr32 object, int16_t x, int16_t y, int16_t 
 void guest_fn_b59a8(ef_addr32 flight, int32_t x, int32_t y, uint32_t c, uint32_t s0, uint32_t s1,
                     uint32_t s2, uint32_t s3, ef_addr32 s4, ef_addr32 s5, uint32_t s6, uint32_t s7,
                     uint32_t s8); /* 0xb59a8, ret 0x24 */
+void plan_orbit_route_b59a8(ef_addr32 flight, int16_t x, int16_t y, int16_t centre_x, int32_t centre_y,
+                            int32_t speed, double heading, ef_addr32 shape_x, ef_addr32 shape_y, int32_t last,
+                            int32_t first, int32_t end); /* 0xb59a8, orbit_route.c */
 void update_player_weapon_86110(void); /* 0x86110, no inputs */
 void draw_heading_tape_5b2f0(void);
 uint32_t loop_objects_c1034(int32_t di, uint32_t bp, ef_addr32 list, uint32_t arg4, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5);
@@ -8453,6 +8456,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_b7d4c modify [eax ebx ecx edx]
 #pragma aux guest_fn_b80ac modify [eax ebx ecx edx]
 #pragma aux guest_fn_b59a8 modify [eax ebx ecx edx]
+#pragma aux plan_orbit_route_b59a8 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx] /* ret 0x24 */
 uint16_t guest_fn_bf444(int32_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3); /* 0xbf444, ret 0xc, result AX */
 #pragma aux guest_fn_bf444 modify [eax ebx ecx edx]
 uint16_t plan_request_pairs_bf444(uint16_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3);
