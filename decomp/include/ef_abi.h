@@ -5,6 +5,32 @@
 #define EF_ABI_H
 
 #include "ef_types.h"
+uint8_t clip_line_to_viewport(ef_addr32 endpoints);
+#ifdef __WATCOMC__
+void clip_line_to_viewport_fd518(ef_addr32 endpoints);
+#pragma aux clip_line_to_viewport_fd518 parm [esi] modify exact [eax ebx ecx edx ebp]
+#endif
+
+ef_addr32 draw_byte_mask_11dab0(ef_addr32 bitmap);
+#if defined(__WATCOMC__)
+#pragma aux draw_byte_mask_11dab0 parm [eax] value [eax] modify exact [eax]
+#endif
+
+void update_player_controls_819b0(void);
+#ifdef __WATCOMC__
+#pragma aux update_player_controls_819b0 parm [] modify exact [eax]
+#endif
+
+void dispatch_midi_event_1123a4(ef_addr32 sequence, uint32_t status,
+                               uint32_t data1, int32_t value, uint32_t use_override);
+#ifdef __WATCOMC__
+#pragma aux dispatch_midi_event_1123a4 parm caller [] modify [eax ebx ecx edx]
+#endif
+
+void initialize_key_bindings_1a580(void);
+#ifdef __WATCOMC__
+#pragma aux initialize_key_bindings_1a580 parm [] modify exact [eax]
+#endif
 
 /* Original GUI callback implementations used by the hybrid thunks. */
 void finish_enemy_selection_7ccdc(void); /* 0x7ccdc */

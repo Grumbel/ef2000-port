@@ -4232,3 +4232,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00089164	scatter_scene_records_89164	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Indirect scene callback; references at 12d7b4, 12d978 and 12da54.
 0x000270d0	select_scene_child_target_270d0	AX:int16_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	Resolve a child target; callers 26b60 at 26bfd and 26cce.
 0x00071cb8	integrate_ai_attitude_71cb8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00071cb8 (1188 bytes); EAX clobbered; AI attitude integration
+0x0011dab0	draw_byte_mask_11dab0	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Font blit callback installed at 10fa0d; returns final framebuffer cursor.
+0x000fd518	clip_line_to_viewport_fd518	ESI:ef_addr32		esi,edi	0	Carry reports rejection. Callers c63c6, c8cc0, c8cf3, e7a63 and fd352.
+0x000819b0	update_player_controls_819b0			ebx,ecx,edx,esi,edi,ebp	0	No input registers. Sole caller at 53ef3 overwrites EAX.
+0x001123a4	dispatch_midi_event_1123a4	[ESP+4]:ef_addr32,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:int32_t,[ESP+20]:uint32_t		esi,edi,ebp	0	Caller cleanup at recursive calls 112518,11252e,112544.
+0x0001a580	initialize_key_bindings_1a580			ebx,ecx,edx,esi,edi,ebp	0	Sole caller 1d31c clears AH; assembly saves all non-EAX general registers.

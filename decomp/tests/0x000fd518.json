@@ -1,0 +1,4009 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0xfd518",
+  "function_size": 2197,
+  "eflags_mask": "0x1",
+  "cases": [
+    {
+      "name": "line 0",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "340082003400d7ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 1",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "f3ff99ffd90099ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 2",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "78008200b2fff000"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 3",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "abffb90070005600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 4",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7000b6ff30004f00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 5",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b800dcff7b0064ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 6",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5e006affe4ff54ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 7",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ed006d005c002c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 8",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9a001a001d00a500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 9",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "72ff9100ffffcf00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 10",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "4f0029004f004eff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 11",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e3004a00b7ff4a00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 12",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ef008affe1007800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 13",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "0a00e6ffb300e800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 14",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3e00b6005aff0600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 15",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "baff1100e0ff7600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 16",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ea00cb00e500efff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 17",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c800d200bdff5d00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 18",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "0e0054ffc5ffec00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 19",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b90071ffe0ffa300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 20",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "2f0032002f00c200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 21",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "0500a9006cffa900"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 22",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e3ffc500d8ff9700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 23",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e3ffee004cffa800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 24",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5f00de00d20077ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 25",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5700b00052ff6bff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 26",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "fdffaeff1800cfff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 27",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ceffb1006f009300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 28",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "1000ccff37004cff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 29",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "bfffe6ffcd00b200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 30",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "f6ffa0fff6ff8700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 31",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "91ffdf006f00df00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 32",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "cf007800e5009b00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 33",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "56ffb90062009200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 34",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b4ffec00d7ff3d00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 35",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d000ba00ef003500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 36",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "2600a7ff13008300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 37",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7b005fff1b00a800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 38",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "6afff0009d00d1ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 39",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b7ffc000dc000300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 40",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "fdff8efffdffb500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 41",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "df004efff1ff4eff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 42",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7800910078ff3c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 43",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b7ff4300850094ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 44",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "6b003f00cd003e00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 45",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "67ff86ff2b009fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 46",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "dc005fff50ffc200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 47",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a70007005400a9ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 48",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8f00e4ff63ff0f00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 49",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d0009d00d7ff9bff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 50",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "620079ff6200b9ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 51",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7f00100038001000"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 52",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7700780062ffe6ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 53",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a9ff2a001d0087ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 54",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "f7ff8d00f2ff78ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 55",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "1700d1ffa5ff59ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 56",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e4ff8e00acff7300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 57",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5700dd004effeeff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 58",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8f0066002a001600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 59",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "81001d007a0073ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 60",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c9001200c900a6ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 61",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b200e7002200e700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 62",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d900d8ff69007000"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 63",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a3ffdd00bc002c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 64",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d2ffd5ff55ff3800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 65",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "f8ff93ff79006b00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 66",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9400e20071ff0400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 67",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "82ff8600640055ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 68",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9d0063ff14003900"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 69",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "99006bff60ffe0ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 70",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d6003c00d600b500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 71",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b1003800c9003800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 72",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d8ffef008800c700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 73",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "65007f00bbff0500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 74",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a900cdff5c008500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 75",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c1005400cbff97ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 76",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3300b3fffbff3c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 77",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c1ff6c005d004300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 78",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7d0050ff92ff52ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 79",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "51005e00d3005fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 80",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "f2ff6900f2ff4fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 81",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ea0067ffd9ff67ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 82",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7800ffffa8005e00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 83",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8f00e90098ff2400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 84",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5d007900b2ff7700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 85",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "87007f00faffc300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 86",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c8ffce00e200c6ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 87",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a500ac0073002c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 88",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "1300cbff1a009400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 89",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8200a6ff7b00bd00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 90",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e6ff7300e6ffacff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 91",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "400085ff7bff85ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 92",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d8ffe5ff9c00ce00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 93",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "28004c00e9008600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 94",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "810004002500f8ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 95",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7bffc20086006600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 96",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d4ff0100bfff9bff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 97",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a80099ff6c009800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 98",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "cd00dcff83ff1900"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 99",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "83ff9800e900bcff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 100",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8cffddff8cff6cff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 101",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b9000700e4000700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 102",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d100d8ff690096ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 103",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "1500a2000e00e400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 104",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "650072ff64ff5e00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 105",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "94008b0093ff8600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 106",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "deffa8ffa6ffa3ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 107",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "6c00bcff94008800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 108",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "beff8c00d9ffd6ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 109",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7e009000d1ff81ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 110",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d500ecffd5000c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 111",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "38008400c3ff8400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 112",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "78007300b10073ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 113",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "61007e0057ff8500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 114",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8affcdfffdff9fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 115",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5dffb200e700e6ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 116",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c5007f00aeffcb00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 117",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "dfff76003b006100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 118",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9e0085ffe6009300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 119",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a4ff7900d400a300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 120",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a8ffea00a8ffac00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 121",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "0400a600eb00a600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 122",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5f00caffd8ff6a00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 123",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c0005dffa4000000"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 124",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "1500cc009cff1200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 125",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b3006effb6009cff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 126",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "73ffbdffc9ff66ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 127",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b4ffaaff9800bb00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 128",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ee00ae00190061ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 129",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "1600fbff6200a5ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 130",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5a0098ff5a00abff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 131",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "77ff15001e001500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 132",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "55ff3600d8ffb9ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 133",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "4fffb2006c00bc00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 134",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "4800e600aaffd5ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 135",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8600430085fffdff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 136",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "45009cff60003200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 137",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3f00ab005700aeff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 138",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "6a0075ffd0ffedff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 139",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "71009d006200e600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 140",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ccff0400ccffc1ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 141",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d600a8005dffa800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 142",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "4cff96ffc7007800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 143",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "86ff3900c30098ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 144",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "84ff98ffeb006800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 145",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "6dffedff1e00d300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 146",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d20064ffbe009fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 147",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3d00a2ffa2ff6cff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 148",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "0400e10008004100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 149",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "2b002d004a00a6ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 150",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7cff9f007cff6bff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 151",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "cd00460036004600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 152",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7800ba006900a7ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 153",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "f6ffb8ff9bffd800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 154",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "4b006900d2009800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 155",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "84ff4400c4ff90ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 156",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3d0087ffb600d900"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 157",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c900c4ff74ffaaff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 158",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "cfff9b008500e700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 159",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b2008700c8ff5eff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 160",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "96ff6dff96ffd700"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 161",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5200030086000300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 162",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "71ff2f00d8ffa100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 163",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "69008400dcffd7ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 164",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "de00370090003400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 165",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "720093008900b8ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 166",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "fcff96ffc1005e00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 167",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d2ff64005cff61ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 168",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "94ffafff86ff2300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 169",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ebffb8ff79004d00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 170",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d3ff4900d3ff8300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 171",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "be004f00c1ff4f00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 172",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "dcff780069ff5c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 173",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "6b0066006effe100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 174",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c3fff000a2ff7cff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 175",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "330072ff7d005eff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 176",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "efffe700070053ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 177",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e00059ff4c007fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 178",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "93ffad00c6ff3c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 179",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "2500c0ff61ffc0ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 180",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "af004c00af002e00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 181",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "deffe2008affe200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 182",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9e00d8ff7700e2ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 183",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "da00dd00d400ffff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 184",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d600a8ff87007600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 185",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "81ffe000e6ff8b00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 186",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a200deffab00ebff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 187",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ec00930093ff6a00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 188",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3000deff1b003500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 189",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e3ff92006800ea00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 190",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9d00c7009d002800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 191",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "dc00dcff6200dcff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 192",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "730063007b00d8ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 193",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3900b5ffceffe2ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 194",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "35005f004e003900"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 195",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c100bbffd7ff7000"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 196",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "bd00b9ffb4002b00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 197",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3d00ceffc6004800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 198",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ceff70ff9fffaf00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 199",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "73fff0009600e3ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 200",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3e00af003e004fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 201",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5d0050ffb60050ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 202",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7800b100cf002f00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 203",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7300f3ff24006500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 204",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8affe3ff70ff3f00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 205",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "1f0038005a000200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 206",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "0600aeffd0ff6800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 207",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "7a006c0067003600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 208",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "70ffca00cf00c900"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 209",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "46006f00e7ff7800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 210",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3c0095ff3c0070ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 211",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9dffb7ff71ffb7ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 212",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "78002800a9ffd8ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 213",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "78ff990056007fff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 214",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ac00d2ff7c00e400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 215",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "4cff65008cffd1ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 216",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a7ffd4ff190061ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 217",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "a5ffe500b6004100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 218",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b50066005cffdaff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 219",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "acff5300a2ff8a00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 220",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "6fff7bff6fff9a00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 221",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "80ff89ff62ff89ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 222",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "fcffd8ffd000c300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 223",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "af00a500d4ff6100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 224",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "5700d00075005e00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 225",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "61006900a2006000"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 226",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "65ffccffcb0083ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 227",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "81009eff43005f00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 228",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "88ffa200a7ffc200"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 229",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "86ff990096ffc6ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 230",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "410095ff4100ddff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 231",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ec00df0091ffdf00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 232",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d8ffdeff1a005d00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 233",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c4ffcb0091ff70ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 234",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b1ff65ff44002100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 235",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "ce00feffe700af00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 236",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "9cffd4ffd400feff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 237",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b8000e008d0060ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 238",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "edff1400cdffb4ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 239",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "d8ffb5ff5000f9ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 240",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c1004400c100a8ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 241",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "c70064ff1a0064ff"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 242",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "93ffd5004e007800"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 243",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "b0ffc60008000300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 244",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "8d0077ff40001300"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 245",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "3d00bb0065003400"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 246",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "0100c4002000a500"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 247",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "97ffc6001a000c00"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 248",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "aeff83ff80000600"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    },
+    {
+      "name": "line 249",
+      "registers": {
+        "esi": "0x240000"
+      },
+      "memory": [
+        {
+          "address": "0x240000",
+          "hex": "e1ffaaff28000100"
+        },
+        {
+          "address": "0x15bdc0",
+          "hex": "d8ffffff78000000d8ffffff78000000"
+        }
+      ]
+    }
+  ]
+}

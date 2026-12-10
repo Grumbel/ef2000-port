@@ -242,7 +242,7 @@ addr	size	type	name	evidence	notes
 0x00159b7c	4	int32_t	g_texture_reciprocal_table_first	original d3cb0..d3e41 disassembly	base of width-indexed reciprocal table; this row names its first dword
 0x0015b920	4	int32_t	g_texture_span_blocks	original d3cb0..d3e41 disassembly	remaining groups of eight; decrements to -1
 0x0015b754	4	ef_addr32	g_raster_framebuffer	original d3cb0..d3e41 disassembly	current frame base
-0x00163200	4	int32_t	g_raster_row_table_first	original d3cb0..d3e41 disassembly	base of signed-y-indexed row offsets; this row names its first dword
+0x00163200	4	int32_t	g_raster_row_offsets	original d3cb0..d3e41 disassembly	base of signed-y-indexed row offsets
 0x00485fd2	2	int16_t	g_texture_right_x	original d3cb0..d3e41 disassembly	inclusive right endpoint x
 0x00485fea	2	int16_t	g_texture_left_x	original d3cb0..d3e41 disassembly	left endpoint x
 0x00485fee	2	int16_t	g_texture_span_y	original d3cb0..d3e41 disassembly	scanline y
@@ -1515,3 +1515,49 @@ addr	size	type	name	evidence	notes
 0x00182049	8	double	g_child_target_category_one_extent_scale	0x270d0 reads	child target category one extent scale
 0x00182051	8	double	g_child_target_trace_scale	0x270d0 reads	child target trace scale
 0x00182059	8	double	g_child_target_trace_height_offset	0x270d0 reads	child target trace height offset
+0x004dd96c	4	ef_addr32	g_byte_mask_font	11dab0 disassembly	selected font descriptor
+0x004dd970	1	uint8_t	g_byte_mask_colour	11dab0 disassembly	foreground palette index
+0x004dd972	2	int16_t	g_byte_mask_y	11dab0 disassembly	integer part of vertical pen position
+0x004dd974	2	int16_t	g_byte_mask_x	11dab0 disassembly	integer part of horizontal pen position
+0x001a363f	1	uint8_t	g_left_engine_running	819b0 disassembly	left engine running
+0x001a3638	1	uint8_t	g_right_engine_running	819b0 disassembly	right engine running
+0x001a3100	8	double	g_player_afterburner	819b0 disassembly	player afterburner
+0x001a2fe0	8	double	g_player_throttle	819b0 disassembly	player throttle
+0x0012b259	1	uint8_t	g_throttle_keys_inhibited	819b0 disassembly	throttle keys inhibited
+0x00198454	2	uint16_t	g_key_throttle_increase	819b0 disassembly	key throttle increase
+0x00198456	2	uint16_t	g_key_throttle_decrease	819b0 disassembly	key throttle decrease
+0x00198440	2	uint16_t	g_key_afterburner_increase	819b0 disassembly	key afterburner increase
+0x00198436	2	uint16_t	g_key_afterburner_decrease	819b0 disassembly	key afterburner decrease
+0x0012b258	1	uint8_t	g_rudder_hold_mode	819b0 disassembly	rudder hold mode
+0x0019842c	2	uint16_t	g_key_rudder_left	819b0 disassembly	key rudder left
+0x0019842a	2	uint16_t	g_key_rudder_right	819b0 disassembly	key rudder right
+0x001fcb28	8	double	g_player_rudder	819b0 disassembly	player rudder
+0x001fcb10	8	double	g_keyboard_rudder_gain	819b0 disassembly	keyboard rudder gain
+0x001a2f98	8	double	g_saved_player_rudder	819b0 disassembly	saved player rudder
+0x0012b25a	1	uint8_t	g_control_failure_kick	819b0 disassembly	control failure kick
+0x001fcb20	8	double	g_player_pitch_input	819b0 disassembly	player pitch input
+0x001fcb18	8	double	g_player_roll_input	819b0 disassembly	player roll input
+0x001fcb08	8	double	g_keyboard_pitch_gain	819b0 disassembly	keyboard pitch gain
+0x001fcb00	8	double	g_keyboard_roll_gain	819b0 disassembly	keyboard roll gain
+0x001fcb30	1	uint8_t	g_flight_control_mode	819b0 disassembly	flight control mode
+0x001a5c10	8	double	g_control_elapsed	819b0 disassembly	control elapsed
+0x00198452	2	uint16_t	g_key_pitch_down	819b0 disassembly	key pitch down
+0x0019845a	2	uint16_t	g_key_pitch_up	819b0 disassembly	key pitch up
+0x0019845c	2	uint16_t	g_key_roll_left	819b0 disassembly	key roll left
+0x00198458	2	uint16_t	g_key_roll_right	819b0 disassembly	key roll right
+0x001a2fd0	8	double	g_player_left_brake	819b0 disassembly	player left brake
+0x001a2fa8	8	double	g_player_right_brake	819b0 disassembly	player right brake
+0x0019843a	2	uint16_t	g_key_left_brake	819b0 disassembly	key left brake
+0x0019843e	2	uint16_t	g_key_right_brake	819b0 disassembly	key right brake
+0x001a362e	1	uint8_t	g_brakes_forced	819b0 disassembly	brakes forced
+0x001a3110	8	double	g_player_trim_state	819b0 disassembly	player trim state
+0x001a3647	1	uint8_t	g_control_damping	819b0 disassembly	control damping
+0x00198200	512	ef_addr32	g_default_key_handlers	1a580 disassembly	default key handlers
+0x00198000	512	ef_addr32	g_alternate_key_handlers	1a580 disassembly	alternate key handlers
+0x00197e00	512	ef_addr32	g_modifier_key_handlers	1a580 disassembly	modifier key handlers
+0x0019840c	4	ef_addr32	g_modifier_f1_handler	1a580 disassembly	modifier f1 handler
+0x00198410	4	ef_addr32	g_modifier_f5_handler	1a580 disassembly	modifier f5 handler
+0x00122c7a	2	uint16_t	g_pending_view_entry_count	1a580 disassembly	pending view entry count
+0x00122c7c	2	uint16_t	g_pending_view_entry_timer	1a580 disassembly	pending view entry timer
+0x00214578	2	uint16_t	g_key_binding_reset_word	1a580 disassembly	key binding reset word
+0x00128162	1	uint8_t	g_key_bindings_ready	1a580 disassembly	key bindings ready

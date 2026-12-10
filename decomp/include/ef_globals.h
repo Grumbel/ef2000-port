@@ -1264,4 +1264,55 @@ extern uint32_t g_serial_io_base; /* 0x0015eed0 */
 extern const char g_modem_escape_command[4]; /* 0x001905fc */
 extern char g_modem_number[]; /* 0x0015f57d */
 
+extern ef_addr32 g_byte_mask_font; /* 0x004dd96c */
+extern uint8_t g_byte_mask_colour; /* 0x004dd970 */
+extern int16_t g_byte_mask_y; /* 0x004dd972 */
+extern int16_t g_byte_mask_x; /* 0x004dd974 */
+extern int32_t g_raster_row_offsets[]; /* 0x00163200 */
+
+extern uint8_t g_left_engine_running; /* 0x001a363f */
+extern uint8_t g_right_engine_running; /* 0x001a3638 */
+extern double g_player_afterburner; /* 0x001a3100 */
+extern double g_player_throttle; /* 0x001a2fe0 */
+extern uint8_t g_throttle_keys_inhibited; /* 0x0012b259 */
+extern uint16_t g_key_throttle_increase; /* 0x00198454 */
+extern uint16_t g_key_throttle_decrease; /* 0x00198456 */
+extern uint16_t g_key_afterburner_increase; /* 0x00198440 */
+extern uint16_t g_key_afterburner_decrease; /* 0x00198436 */
+extern uint8_t g_rudder_hold_mode; /* 0x0012b258 */
+extern uint16_t g_key_rudder_left; /* 0x0019842c */
+extern uint16_t g_key_rudder_right; /* 0x0019842a */
+extern double g_player_rudder; /* 0x001fcb28 */
+extern double g_keyboard_rudder_gain; /* 0x001fcb10 */
+extern double g_saved_player_rudder; /* 0x001a2f98 */
+extern uint8_t g_control_failure_kick; /* 0x0012b25a */
+extern double g_player_pitch_input; /* 0x001fcb20 */
+extern double g_player_roll_input; /* 0x001fcb18 */
+extern double g_keyboard_pitch_gain; /* 0x001fcb08 */
+extern double g_keyboard_roll_gain; /* 0x001fcb00 */
+extern uint8_t g_flight_control_mode; /* 0x001fcb30 */
+extern double g_control_elapsed; /* 0x001a5c10 */
+extern uint16_t g_key_pitch_down; /* 0x00198452 */
+extern uint16_t g_key_pitch_up; /* 0x0019845a */
+extern uint16_t g_key_roll_left; /* 0x0019845c */
+extern uint16_t g_key_roll_right; /* 0x00198458 */
+extern double g_player_left_brake; /* 0x001a2fd0 */
+extern double g_player_right_brake; /* 0x001a2fa8 */
+extern uint16_t g_key_left_brake; /* 0x0019843a */
+extern uint16_t g_key_right_brake; /* 0x0019843e */
+extern uint8_t g_brakes_forced; /* 0x001a362e */
+extern double g_player_trim_state; /* 0x001a3110 */
+extern uint8_t g_control_damping; /* 0x001a3647 */
+
+extern ef_addr32 g_default_key_handlers[128]; /* 0x00198200 */
+extern ef_addr32 g_alternate_key_handlers[128]; /* 0x00198000 */
+extern ef_addr32 g_modifier_key_handlers[128]; /* 0x00197e00 */
+extern ef_addr32 g_modifier_f1_handler; /* 0x0019840c */
+extern ef_addr32 g_modifier_f5_handler; /* 0x00198410 */
+extern uint16_t g_scene_transition_ticks; /* 0x00122c54 */
+extern uint16_t g_pending_view_entry_count; /* 0x00122c7a */
+extern uint16_t g_pending_view_entry_timer; /* 0x00122c7c */
+extern uint16_t g_key_binding_reset_word; /* 0x00214578 */
+extern uint8_t g_key_bindings_ready; /* 0x00128162 */
+
 #endif
