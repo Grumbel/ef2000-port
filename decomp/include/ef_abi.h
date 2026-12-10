@@ -4851,6 +4851,8 @@ void register_code_ranges_111575(void);
 
 /* game_helpers125.c */
 void draw_tactical_rect_1f7d4(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e);
+void draw_fuel_panel_21654(uint32_t panel_arg);
+void draw_fuel_gauges_1ff0c(uint32_t large_arg, uint32_t x_arg, uint32_t y_arg);
 void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, uint8_t large); /* 0x2065c AX/DL/BX/CX + stack, engine_gauge.c */
 void upload_vga_palette_feec8(ef_addr32 palette);
 void send_record_size_message_1052f0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);

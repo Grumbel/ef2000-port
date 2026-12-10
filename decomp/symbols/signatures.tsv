@@ -4249,3 +4249,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000dedde	sort_records_dedde	EAX:ef_addr32,EDX:uint32_t,EBX:uint32_t,ECX:ef_addr32		esi,edi,ebp	0	Original 0xdedde..0xdf21a, common exit at 0xdedd5. Comparator reads EAX and EDX, returns EAX.
 0x0000ab74	spawn_selected_mission_events_ab74			ebx,ecx,edx,esi,edi,ebp	0	Original 0xab74..0xafbb. No register or stack inputs.
 0x0004fe50	launch_campaign_from_planner_4fe50			ebx,ecx,edx,esi,edi,ebp	0	Original 0x4fe50..0x505e1. No input arguments. The success path includes the recovered tail.
+0x0001ff0c	draw_fuel_gauges_1ff0c	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t		ecx,esi,edi,ebp	0	Original reads AL large flag, DX centre X, and BX centre Y.
+0x00021654	draw_fuel_panel_21654	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original reads signed panel index in AX.
