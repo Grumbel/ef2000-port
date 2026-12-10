@@ -1611,3 +1611,7 @@ addr	size	type	name	evidence	notes
 0x00132ac2	1	uint8_t	g_campaign_ended	cccc	campaign end flag
 0x001f71d2	2	uint16_t	g_player_landed	cccc	landing flag
 0x00126515	1	uint8_t	g_debrief_performance_pending	cccc	consume one performance update
+0x001251b0	variable	uint8_t[]	g_save_menu_cursor_sprite	27926	Mouse cursor image drawn over the save menu
+0x0019b3a0	variable	uint8_t[]	g_save_menu_cursor_background	2791f	Screen pixels saved beneath the mouse cursor
+0x0019b438	1150	ef_save_slot[10]	g_save_slots	27981, 28224	Save file summaries
+0x0041f7ba	1	uint8_t	g_save_menu_report_quit	27cd6	Enables quit callback in the save slot menu

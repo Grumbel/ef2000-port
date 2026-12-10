@@ -1385,4 +1385,8 @@ extern uint16_t g_player_landed; /* 0x001f71d2 */
 extern uint8_t g_debrief_performance_pending; /* 0x00126515 */
 extern uint16_t g_debrief_roles[]; /* 0x00197320 */
 
+extern uint8_t g_save_menu_cursor_sprite[]; /* 0x001251b0 */
+extern uint8_t g_save_menu_cursor_background[]; /* 0x0019b3a0 */
+extern uint8_t g_save_menu_report_quit; /* 0x0041f7ba */
+
 #endif

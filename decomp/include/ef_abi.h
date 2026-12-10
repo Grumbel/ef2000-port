@@ -6899,6 +6899,7 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu); /* 0x27d18 EAX -> AX */
 void draw_flight_model_page_3efa8(void); /* 0x3efa8 */
 void draw_flight_coefficients_page_3f370(void); /* 0x3f370 */
 int16_t scan_save_slots_28224(uint8_t mode);
+uint16_t choose_save_slot_278c0(uint8_t load); /* 0x278c0 AL -> AX */
 uint16_t guest_fn_278c0(uint8_t mode); /* 0x278c0 AL -> AX */
 
 void load_directory_list_7a66c(ef_addr32 path);
