@@ -4552,6 +4552,8 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage); 
 void guest_fn_a4dd0_x(uint32_t a); /* 0xa4dd0 EAX */
 uint32_t guest_fn_decde_x(uint32_t a, uint32_t b, uint32_t c); /* 0xdecde EAX/EDX/EBX */
 uint32_t guest_fn_decfb_x(uint32_t a); /* 0xdecfb EAX */
+void sort_records_dedde(ef_addr32 first, uint32_t count, uint32_t width,
+                        ef_addr32 compare);
 void guest_fn_dedde_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xdedde EAX/EDX/EBX/ECX */
 
 /* game_helpers81.c */
@@ -4975,6 +4977,9 @@ void claim_map_cells_cb3c4(int32_t x, int32_t y, uint8_t group, ef_addr32 cells,
 void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head);
 void draw_group_markers4_43b14(ef_addr32 head, ef_addr32 list);
 uint16_t process_group_nodes_c0624(uint16_t value, uint8_t type, uint8_t group, ef_addr32 head, uint32_t p0, uint32_t p1, ef_addr32 list, uint32_t p3, uint32_t p4, uint32_t p5);
+ef_addr32 alloc_plane_formation_fbad8(ef_addr32 group, uint32_t variant,
+                                      ef_addr32 grid, ef_addr32 alternate_group,
+                                      uint32_t type);
 uint32_t guest_fn_fbad8_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0); /* 0xfbad8 EAX/EDX/EBX/ECX + 1 stack, ret 4, result EAX */
 ef_addr32 find_contact_bdd64(ef_addr32 record, ef_addr32 first, ef_addr32 second, int32_t x, int32_t y,
 		int16_t limit, ef_addr32 requirements, ef_addr32 group, ef_addr32 references); /* 0xbdd64 */

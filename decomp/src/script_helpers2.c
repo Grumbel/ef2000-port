@@ -48,10 +48,14 @@ static uint32_t select_slot_count_common(uint32_t sel, uint32_t cls, uint32_t di
     uint8_t c = (uint8_t)cls;
     int32_t q;
     int16_t div = (int16_t)divisor;
-    if (c == 0x15u || c == 0x19u || c == 2u)
+    if (c == 0x19u)
+        return max;
+    if (c == 0x15u || c == 2u)
         return 4u;
     switch ((uint8_t)sel) {
-    case 0: case 11:
+    case 0:
+        return 4u;
+    case 11:
         return max;
     case 2:
         q = (int32_t)(int16_t)count_valid_entries_becc0(list) / div;
@@ -64,7 +68,9 @@ static uint32_t select_slot_count_common(uint32_t sel, uint32_t cls, uint32_t di
         if ((int32_t)(int16_t)count_valid_entries_becc0(list) / div < 2)
             return 2u;
         return (uint32_t)((int32_t)(int16_t)count_valid_entries_becc0(list) / div);
-    case 1: case 3: case 4: case 5:
+    case 1:
+        return max == 6u ? 4u : 2u;
+    case 3: case 4: case 5:
         return 2u;
     case 6: case 7: case 8:
         return 1u;
