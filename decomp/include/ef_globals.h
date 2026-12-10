@@ -1360,4 +1360,29 @@ extern uint32_t g_polygon_left_x; /* 0x00485fe8 */
 extern uint32_t g_polygon_right_x; /* 0x00485fd0 */
 extern int32_t g_polygon_left_y; /* 0x00485fec */
 
+/* Campaign debrief scorecard. */
+extern uint16_t g_debrief_player_slot; /* 0x00121e9a */
+extern uint16_t g_debrief_first_slot; /* 0x00121e9c */
+extern int16_t g_debrief_aircraft[]; /* 0x00197310 */
+extern int16_t g_debrief_enemy_count[]; /* 0x00197330 */
+extern int16_t g_debrief_destroyed_percent[]; /* 0x00197340 */
+extern int16_t g_debrief_missing[]; /* 0x00197350 */
+extern int16_t g_debrief_additional[]; /* 0x00197360 */
+extern float g_match_ratio; /* 0x00197670 */
+extern uint8_t g_debrief_role11_completed[]; /* 0x00197678 */
+extern uint8_t g_debrief_role1_completed[]; /* 0x0019767e */
+extern uint8_t g_debrief_role35_completed[]; /* 0x00197684 */
+extern uint16_t g_debrief_player_group; /* 0x00197698 */
+extern uint8_t g_debrief_role1_total[]; /* 0x0019b960 */
+extern uint8_t g_debrief_role11_total[]; /* 0x0019b966 */
+extern uint8_t g_debrief_role35_total[]; /* 0x0019b96c */
+extern int16_t g_debrief_custom_player[]; /* 0x001a5290 */
+extern char g_custom_player_names[][17]; /* 0x001a62f0 */
+extern ef_addr32 g_debrief_role_strings[]; /* 0x00133338 */
+extern uint8_t g_player_airborne; /* 0x001a3634 */
+extern uint8_t g_campaign_ended; /* 0x00132ac2 */
+extern uint16_t g_player_landed; /* 0x001f71d2 */
+extern uint8_t g_debrief_performance_pending; /* 0x00126515 */
+extern uint16_t g_debrief_roles[]; /* 0x00197320 */
+
 #endif

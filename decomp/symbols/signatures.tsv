@@ -4253,3 +4253,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00021654	draw_fuel_panel_21654	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original reads signed panel index in AX.
 0x0001c780	dispatch_flight_input_1c780			ebx,ecx,edx,esi,edi,ebp	0	Original 0x1c780..0x1cd8c, no input arguments. The repeat callbacks return the byte index in EDX and secondary latch in CH.
 0x00020b10	draw_autopilot_panel_20b10	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original reads signed panel index in AX. Computed jump is the four-mode display switch.
+0x0000cccc	gpwRedrawRoute	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Caller c868@c8d7 and the callback entry at 0x12b948 use the numbered widget. EAX reads widget + 0x3f and returns the final a7588 result.

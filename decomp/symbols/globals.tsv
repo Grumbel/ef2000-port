@@ -652,7 +652,7 @@ addr	size	type	name	evidence	notes
 0x0012bca3	4	int32_t	g_weapon_rating_first	16bac signed comparisons	first rating in 145-byte records; table extent unresolved
 0x001817f3	8	double	g_weapon_rating_scale	16bac final x87 multiply	loaded after output stores
 0x001a53c0	2	int16_t	g_match_group_count	c964 captured loop bound and final writeback	signed low-word iteration
-0x00197320	2	uint16_t	g_match_enabled_first	c964 enabled-word table reads	word-stride table; extent unresolved
+0x00197320	16	uint16_t[]	g_debrief_roles	cccc role lookup; c964 tests nonzero	role index by group
 0x001a53b0	2	uint16_t	g_match_total_first	c964 denominator accumulation	word-stride table; extent unresolved
 0x001a5280	2	uint16_t	g_match_group_id_first	c964 record group comparisons	word-stride table; extent unresolved
 0x001809b3	8	double	g_match_ratio_scale	c964 x87 ratio calculation	loaded once after division
@@ -1590,3 +1590,24 @@ addr	size	type	name	evidence	notes
 0x0048600c	4	uint32_t	g_affine_texture_u_step	ff498 and ff81c disassembly	affine texture u step
 0x00486008	4	uint32_t	g_affine_texture_v_step	ff498 and ff81c disassembly	affine texture v step
 0x00486010	4	ef_addr32	g_affine_texture_end	ff498 and ff81c disassembly	affine texture end
+0x00121e9a	2	uint16_t	g_debrief_player_slot	cccc	absolute slot on the debrief page
+0x00121e9c	2	uint16_t	g_debrief_first_slot	cccc	number of slots in preceding groups
+0x00197310	16	int16_t[]	g_debrief_aircraft	cccc	aircraft text index by group
+0x00197330	16	int16_t[]	g_debrief_enemy_count	cccc	enemy count by member
+0x00197340	16	int16_t[]	g_debrief_destroyed_percent	cccc	destruction percentage by member
+0x00197350	16	int16_t[]	g_debrief_missing	cccc	missing status by member
+0x00197360	16	int16_t[]	g_debrief_additional	cccc	additional count by member
+0x00197678	6	uint8_t[]	g_debrief_role11_completed	cccc	role 11 score numerator by member
+0x0019767e	6	uint8_t[]	g_debrief_role1_completed	cccc	role 1 score numerator by member
+0x00197684	6	uint8_t[]	g_debrief_role35_completed	cccc	roles 3 and 5 score numerator by member
+0x00197698	2	uint16_t	g_debrief_player_group	cccc	local player group saved by group_launch
+0x0019b960	6	uint8_t[]	g_debrief_role1_total	cccc	role 1 score denominator by member
+0x0019b966	6	uint8_t[]	g_debrief_role11_total	cccc	role 11 score denominator by member
+0x0019b96c	6	uint8_t[]	g_debrief_role35_total	cccc	roles 3 and 5 score denominator by member
+0x001a5290	32	int16_t[]	g_debrief_custom_player	cccc	one-based custom player index by absolute slot
+0x001a62f0	17 * count	char[][17]	g_custom_player_names	cccc	fixed-width custom player names
+0x00133338	4 * count	ef_addr32[]	g_debrief_role_strings	cccc	localized role formats
+0x001a3634	1	uint8_t	g_player_airborne	cccc	player airborne flag
+0x00132ac2	1	uint8_t	g_campaign_ended	cccc	campaign end flag
+0x001f71d2	2	uint16_t	g_player_landed	cccc	landing flag
+0x00126515	1	uint8_t	g_debrief_performance_pending	cccc	consume one performance update
