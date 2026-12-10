@@ -6068,6 +6068,11 @@ void format_and_enter_eb2c0(ef_addr32 fmt, ...);
 void copy_rows_eb174(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
                      uint32_t x, uint32_t y, uint32_t len, uint32_t count,
                      uint32_t step, uint32_t x0, uint32_t rows, uint32_t base);
+ef_addr32 alloc_plane_priority_fb87c(uint32_t plane_class, uint32_t subclass,
+                                    uint32_t variant);
+#ifdef __WATCOMC__
+#pragma aux alloc_plane_priority_fb87c parm routine [eax] [edx] [ebx] value [eax] modify exact [eax ebx edx]
+#endif
 uint32_t guest_fn_fb87c_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xfb87c EAX/EDX/EBX/ECX */
 
 void draw_cursor_ticks_5c9d4(uint32_t obj, uint32_t arg);
