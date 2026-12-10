@@ -318,7 +318,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001c3d0	361	latch_input_state_1c3d0	game_helpers41	compiles	game	confirmed	decomp/tests/0x0001c3d0.json	docs/compiler-abi.md; Latch the raw input state, clearing it when a menu or pause is active.; callers 1cde8@1ce50; guest pending
 0x0001c53c	9	dispatch_clear_latch_1c53c		unknown	asm	unverified		Reviewed indexed callback at 0x1c902 through slot 0x122d34; recovered nine-byte leaf in disposable Ghidra inventory. See docs/decompilation-plan.md.
 0x0001c60c	210	scale_words_1c60c	line_of_sight	compiles	game	confirmed	decomp/tests/0x0001c60c.json	docs/compiler-abi.md; Scale six signed words by the percentage in dword 0x122dc4.; callers 8b39c@8b51e; guest pending
-0x0001c780	1549			blocked	game	unverified		Re-triaged 2026-11-26: the old "segment registers/DOS interrupts" note was wrong; objdump scan finds no segment-register, interrupt or port instructions; 1 cs: jump table(s), i.e. a plain C switch, 39 x87 instructions. Not yet attempted: x87 code (rev 5 B4).
+0x0001c780	1549	dispatch_flight_input_1c780	flight_input_dispatch	spliced	game	confirmed	decomp/tests/0x0001c780.json	Dispatch held buttons on their repeat timers; update throttle, rudder, and the view hat.
 0x0001cd90	85	adjust_level_1cd90	game_state_helpers	compiles	game	confirmed	decomp/tests/0x0001cd90.json	docs/compiler-abi.md; Adjust word 0x12b366 by the key flags and clamp it to 0x5a..0x7f.; callers 1cde8@1cfd0; guest pending
 0x0001cde8	496	simulation_frame_1cde8	game_helpers69	compiles	game	confirmed	decomp/tests/0x0001cde8.json	docs/compiler-abi.md; One simulation frame: input latch, unit updates and the sub-step loop.; callers 3dd30@3dfdb; guest pending
 0x0001cfd8	829	adjust_view_1cfd8	view_adjust	compiles	game	confirmed	decomp/tests/0x0001cfd8.json	Original 0x0001cfd8 (829 bytes); EAX clobbered; held view keys move the external view height, orbit angle and distance per view mode
@@ -361,7 +361,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001fe4c	192	build_circle_1fe4c	game_helpers15	compiles	game	confirmed	decomp/tests/0x0001fe4c.json	docs/compiler-abi.md; Build the 0x19afe0/0x19af90 circle tables from the two radius bytes.; callers 1ff0c@1ff6b; guest pending
 0x0001ff0c	1871	draw_fuel_gauges_1ff0c	engine_gauge	spliced	game	confirmed	decomp/tests/0x0001ff0c.json	Draw the cockpit fuel level and flow-rate dial segments, labels, and outlines.
 0x0002065c	1185	draw_engine_gauge_2065c	engine_gauge	compiles	game	confirmed	decomp/tests/0x0002065c.json	Engine RPM dial; the flag-returning note was wrong
-0x00020b10	2881			blocked	unclassified	unverified		Skipped as too difficult: dispatches through an indirect jump (interpreter-style handler with implicit registers).
+0x00020b10	2881	draw_autopilot_panel_20b10	autopilot_panel	spliced	game	confirmed	decomp/tests/0x00020b10.json	Draw the autopilot mode tabs and requested heading, waypoint, altitude, or airspeed.
 0x00021654	1967	draw_fuel_panel_21654	fuel_panel	spliced	game	confirmed	decomp/tests/0x00021654.json	Draw remaining and estimated route fuel in a cockpit panel, with optional text labels.
 0x00021e04	616	draw_marker_box_21e04	game_helpers130	compiles	game	confirmed	decomp/tests/0x00021e04.json	Original 0x21e04 (616 bytes)
 0x00022e98	142	highlight_widget_22e98	game_helpers110	compiles	game	confirmed	decomp/tests/0x00022e98.json	docs/compiler-abi.md; Highlight widget record idx: when its slot byte is set, look the text slot up and enter scroll mode, then draw the recta; callers 1f960@1f968; guest pending

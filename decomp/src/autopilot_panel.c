@@ -1,0 +1,156 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+
+#define AUTOPILOT_TITLE 0x0012f8e1u
+#define WAYPOINT_TITLE 0x0012f8ebu
+#define HEADING_TITLE 0x0012f8f4u
+#define TRACKING_TITLE 0x0012f8fcu
+#define THROTTLE_TITLE 0x0012f905u
+#define HEIGHT_TITLE 0x0012f90eu
+#define AIRSPEED_TITLE 0x0012f915u
+#define AUTOPILOT_EDIT_FIELD EF_U8(0x0019b119u)
+#define F64(a) (*(const double *)ef_guest_memory_ptr(a))
+
+static void autopilot_panel_text(uint32_t colour, int x, int y, ef_addr32 title)
+{
+    draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)x, (int16_t)y, title);
+}
+
+static void autopilot_panel_divider(int x, int top)
+{
+    g_tactical_pending_line.color = 7u;
+    g_tactical_pending_line.x0 = (int16_t)x;
+    g_tactical_pending_line.y0 = (int16_t)(top + 31);
+    g_tactical_pending_line.x1 = (int16_t)x;
+    g_tactical_pending_line.y1 = (int16_t)(top + 39);
+    forward_record_cf78c();
+}
+
+static void autopilot_panel_height(int left, int top, ef_addr32 value)
+{
+    unsigned colour = AUTOPILOT_EDIT_FIELD == 3u ? 2u : 1u;
+    autopilot_panel_text(colour, left + 15, top + 65, HEIGHT_TITLE);
+    draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
+                                 (int16_t)(top + 65), 0x00181b2cu,
+                                 -F64(value) * F64(0x00181b52u));
+}
+
+static void autopilot_panel_speed(int left, int row, uint32_t colour, ef_addr32 value)
+{
+    autopilot_panel_text(colour, left + 15, row, AIRSPEED_TITLE);
+    draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50), (int16_t)row,
+                                 0x00181b2cu, F64(value) * F64(0x00181b32u));
+}
+
+void draw_autopilot_panel_20b10(uint32_t panel_arg)
+{
+    int16_t panel_index = (int16_t)panel_arg;
+    ef_addr32 panel = 0x00127a98u + (uint32_t)((int32_t)panel_index * 10);
+    int centre_x = EF_S16(panel);
+    int centre_y = EF_S16(panel + 2u);
+    int width = EF_S16(panel + 4u);
+    int height = EF_S16(panel + 6u);
+    int16_t slot = (int8_t)EF_U8(panel + 8u);
+    int left = centre_x - (width >> 1);
+    int right = centre_x + (width >> 1);
+    int top = centre_y - (height >> 1);
+    int bottom = centre_y + (height >> 1);
+    int heading_column = centre_x - (width >> 2);
+    int throttle_column = centre_x + (width >> 2);
+    int labels;
+    uint32_t colour;
+
+    if (slot != -1) {
+        uint32_t text = get_text_slot_cd7f0(slot);
+        if (text == 0u)
+            return;
+        enter_scroll_mode_c39f0(text, 256u, 192u);
+    }
+
+    fill_rect_ceccc(3u, left, top, right, bottom);
+    latch_values_ce328((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+    store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+    autopilot_panel_text(7u, centre_x - 17, top + 19, AUTOPILOT_TITLE);
+    draw_tactical_rect_1f7d4(7, (int16_t)(left + 3), (int16_t)(top + 30),
+                           (int16_t)(right - 3), (int16_t)(top + 40));
+    autopilot_panel_divider(heading_column + 2, top);
+    autopilot_panel_divider(centre_x, top);
+    autopilot_panel_divider(throttle_column - 2, top);
+
+    labels = EF_U8(panel + 9u) != 0u;
+    if (labels) {
+        autopilot_panel_text(7u, left + 7, top + 33, WAYPOINT_TITLE);
+        autopilot_panel_text(7u, heading_column + 7, top + 33, HEADING_TITLE);
+        autopilot_panel_text(7u, centre_x + 4, top + 33, TRACKING_TITLE);
+        autopilot_panel_text(7u, throttle_column + 2, top + 33, THROTTLE_TITLE);
+    } else {
+        draw_tactical_rect_1f7d4(7, (int16_t)(left + 2), (int16_t)(top + 29),
+                               (int16_t)(right - 2), (int16_t)(top + 41));
+        autopilot_panel_divider(heading_column + 3, top);
+        autopilot_panel_divider(centre_x + 1, top);
+        autopilot_panel_divider(throttle_column - 3, top);
+    }
+
+    switch (g_cockpit_view_target_mode) {
+    case 0: {
+        ef_addr32 row;
+        fill_rect_ceccc(2u, left + 4, top + 31, heading_column + 1, top + 39);
+        if (labels) {
+            autopilot_panel_text(3u, left + 5, top + 33, WAYPOINT_TITLE);
+            draw_formatted_text_mode_48bb0(7u, 1u, (int16_t)(centre_x + 49),
+                                         (int16_t)(top + 52), 0x00181b24u,
+                                         (unsigned)EF_U16(0x0019724au) / 182u);
+        }
+        autopilot_panel_text(7u, centre_x + 7, top + 52, HEADING_TITLE);
+        colour = AUTOPILOT_EDIT_FIELD == 1u ? 2u : 1u;
+        autopilot_panel_text(colour, left + 15, top + 52, WAYPOINT_TITLE);
+        row = g_world_grid_base + (uint32_t)((int32_t)EF_S16(0x0019bb5eu) * 202);
+        draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
+                                     (int16_t)(top + 52), 0x00181b28u,
+                                     (unsigned)EF_U8(row + 0x8eu) + 1u);
+        autopilot_panel_height(left, top, 0x0012379cu);
+        colour = AUTOPILOT_EDIT_FIELD == 4u ? 2u : 1u;
+        autopilot_panel_speed(left, top + 78, colour, 0x001237a4u);
+        break;
+    }
+    case 1: {
+        volatile double degrees;
+        fill_rect_ceccc(2u, heading_column + 3, top + 31, centre_x - 1, top + 39);
+        if (labels)
+            autopilot_panel_text(3u, heading_column + 7, top + 33, HEADING_TITLE);
+        degrees = F64(0x001237b4u) * F64(0x00181b3au) * F64(0x00181b42u);
+        if (degrees < 0.0)
+            degrees += F64(0x00181b4au);
+        colour = AUTOPILOT_EDIT_FIELD == 2u ? 2u : 1u;
+        autopilot_panel_text(colour, left + 15, top + 52, HEADING_TITLE);
+        draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
+                                     (int16_t)(top + 52), 0x00181b2cu, degrees);
+        autopilot_panel_height(left, top, 0x001237bcu);
+        colour = AUTOPILOT_EDIT_FIELD == 4u ? 2u : 1u;
+        autopilot_panel_speed(left, top + 78, colour, 0x001237c4u);
+        break;
+    }
+    case 2: {
+        ef_addr32 watched = lookup_filtered_indexed_object(EF_S16(0x001f71cau));
+        lookup_filtered_indexed_object(EF_S16(watched + 0x146u));
+        fill_rect_ceccc(2u, centre_x + 1, top + 31, throttle_column - 3, top + 39);
+        if (labels)
+            autopilot_panel_text(3u, centre_x + 4, top + 33, TRACKING_TITLE);
+        autopilot_panel_speed(left, top + 52, 2u, 0x001237ccu);
+        break;
+    }
+    case 3:
+        fill_rect_ceccc(2u, throttle_column - 1, top + 31, right - 4, top + 39);
+        if (labels)
+            autopilot_panel_text(3u, throttle_column + 2, top + 33, THROTTLE_TITLE);
+        autopilot_panel_speed(left, top + 52, 2u, 0x001237d4u);
+        break;
+    }
+
+    if (EF_U8(panel + 9u) != 0u)
+        label_box_5fc80((uint32_t)(int32_t)panel_index);
+}

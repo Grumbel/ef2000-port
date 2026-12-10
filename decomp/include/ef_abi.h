@@ -16,6 +16,7 @@ ef_addr32 draw_byte_mask_11dab0(ef_addr32 bitmap);
 #pragma aux draw_byte_mask_11dab0 parm [eax] value [eax] modify exact [eax]
 #endif
 
+void dispatch_flight_input_1c780(void);
 void update_player_controls_819b0(void);
 #ifdef __WATCOMC__
 #pragma aux update_player_controls_819b0 parm [] modify exact [eax]
@@ -4851,6 +4852,7 @@ void register_code_ranges_111575(void);
 
 /* game_helpers125.c */
 void draw_tactical_rect_1f7d4(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e);
+void draw_autopilot_panel_20b10(uint32_t panel_arg);
 void draw_fuel_panel_21654(uint32_t panel_arg);
 void draw_fuel_gauges_1ff0c(uint32_t large_arg, uint32_t x_arg, uint32_t y_arg);
 void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, uint8_t large); /* 0x2065c AX/DL/BX/CX + stack, engine_gauge.c */

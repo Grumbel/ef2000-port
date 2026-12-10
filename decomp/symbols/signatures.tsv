@@ -4251,3 +4251,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0004fe50	launch_campaign_from_planner_4fe50			ebx,ecx,edx,esi,edi,ebp	0	Original 0x4fe50..0x505e1. No input arguments. The success path includes the recovered tail.
 0x0001ff0c	draw_fuel_gauges_1ff0c	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t		ecx,esi,edi,ebp	0	Original reads AL large flag, DX centre X, and BX centre Y.
 0x00021654	draw_fuel_panel_21654	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original reads signed panel index in AX.
+0x0001c780	dispatch_flight_input_1c780			ebx,ecx,edx,esi,edi,ebp	0	Original 0x1c780..0x1cd8c, no input arguments. The repeat callbacks return the byte index in EDX and secondary latch in CH.
+0x00020b10	draw_autopilot_panel_20b10	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original reads signed panel index in AX. Computed jump is the four-mode display switch.
