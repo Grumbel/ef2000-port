@@ -7085,6 +7085,7 @@ void step_approach_897c4(ef_addr32 u);
 uint32_t in_kind_range_b04e8(ef_addr32 a, ef_addr32 b);
 void show_scaled_value_5c2d8(void);
 
+void draw_cockpit_moving_map(int16_t index); /* 0x1f0fc, AX */
 void label_box_5fc80(uint32_t entry);
 
 void to_camera_space_83200(ef_addr32 out, int32_t x, int32_t y, int32_t z);
