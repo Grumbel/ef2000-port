@@ -211,7 +211,6 @@ void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, in
                            center_x + first.x, center_y + first.y, marker);
     }
 }
-extern const char g_campaign_map_filename[];
 extern const char g_norway_map_filename[], g_map03_filename[], g_strike_target_label[];
 extern const ef_addr32 g_map_cursor_labels[];
 extern ef_addr32 g_map_sprite_sheet;
