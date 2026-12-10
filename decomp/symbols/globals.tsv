@@ -653,7 +653,6 @@ addr	size	type	name	evidence	notes
 0x001817f3	8	double	g_weapon_rating_scale	16bac final x87 multiply	loaded after output stores
 0x001a53c0	2	int16_t	g_match_group_count	c964 captured loop bound and final writeback	signed low-word iteration
 0x00197320	16	uint16_t[]	g_debrief_roles	cccc role lookup; c964 tests nonzero	role index by group
-0x001a53b0	2	uint16_t	g_match_total_first	c964 denominator accumulation	word-stride table; extent unresolved
 0x001a5280	2	uint16_t	g_match_group_id_first	c964 record group comparisons	word-stride table; extent unresolved
 0x001809b3	8	double	g_match_ratio_scale	c964 x87 ratio calculation	loaded once after division
 0x00197670	4	float	g_match_ratio	c964 final x87 store	single precision result
@@ -1625,3 +1624,20 @@ addr	size	type	name	evidence	notes
 0x001a6388	16	int16_t[8]	g_scoreboard_kills	5795c	Player kills
 0x001a6398	16	int16_t[8]	g_scoreboard_bonus	5795c	Player bonus points
 0x001a63a8	8	uint8_t[8]	g_player_pause_timer	5795c	Pause message countdown per player
+0x001a5535	1	uint8_t	g_campaign_launch_group_count	bfcc	Number of planned launch groups
+0x001a57c9	4	ef_addr32	g_campaign_launch_group	bfcc	Current launch group record
+0x00159130	1	uint8_t	g_campaign_render_flags	bfcc	Low byte of render flags
+0x00121e96	1	uint8_t	g_campaign_target_refresh_mode	bfcc	Secondary target view state
+0x00197690	2	int16_t	g_route_target_slot	bfcc	Route target selector, -1 when clear
+0x00137992	2	uint16_t	g_campaign_conflict	bfcc	Selects the conflict initialization path
+0x00137994	2	uint16_t	g_campaign_load_mode	bfcc	Low campaign load mode word
+0x00121e9e	2	uint16_t	g_campaign_previous_slots	bfcc	Accumulated slots before the player group
+0x00121ea0	2	uint16_t	g_campaign_external_slot	bfcc	Slot after the external player count
+0x0019766c	4	uint32_t	g_campaign_start_minutes	bfcc	Time of mission start in minutes
+0x00197674	4	uint32_t	g_campaign_session_time	bfcc	Odd timestamp passed to the timer patch
+0x001a53b0	variable	uint16_t[]	g_match_group_sizes	bfcc	Member count by debrief group
+0x001379a0	2	int16_t	g_campaign_hour	bfcc	Campaign clock hours
+0x001379a2	2	int16_t	g_campaign_minute	bfcc	Campaign clock minutes
+0x0018098a	8	double	g_campaign_map_index_bias	bfcc	Map index coordinate bias
+0x00180992	8	double	g_campaign_map_index_scale	bfcc	Map index coordinate scale
+0x001a3650	variable	ef_war_track_point[]	g_war_track	bfcc	Front line points used by the war replay

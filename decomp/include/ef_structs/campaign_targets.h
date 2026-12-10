@@ -21,4 +21,24 @@ typedef struct EF_PACKED ef_saved_marker_position {
 } ef_saved_marker_position;
 EF_STATIC_ASSERT(ef_saved_marker_position_size, sizeof(ef_saved_marker_position) == 12);
 
+/* Front line position and recording time in the war replay. */
+typedef struct EF_PACKED ef_war_track_point {
+    int16_t x;
+    int16_t y;
+    int16_t hour;
+    int16_t minute;
+    uint8_t unknown_08[2];
+} ef_war_track_point;
+EF_STATIC_ASSERT(ef_war_track_point_size, sizeof(ef_war_track_point) == 10);
+EF_STATIC_ASSERT(ef_war_track_point_hour_off, offsetof(ef_war_track_point, hour) == 4);
+EF_STATIC_ASSERT(ef_war_track_point_minute_off, offsetof(ef_war_track_point, minute) == 6);
+
+typedef struct EF_PACKED ef_campaign_map_marker {
+    uint32_t x;
+    uint32_t y;
+    uint8_t unknown_08[17];
+} ef_campaign_map_marker;
+EF_STATIC_ASSERT(ef_campaign_map_marker_size, sizeof(ef_campaign_map_marker) == 25);
+EF_STATIC_ASSERT(ef_campaign_map_marker_y_off, offsetof(ef_campaign_map_marker, y) == 4);
+
 #endif

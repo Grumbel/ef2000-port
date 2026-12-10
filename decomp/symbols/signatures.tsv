@@ -4256,3 +4256,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000cccc	gpwRedrawRoute	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Caller c868@c8d7 and the callback entry at 0x12b948 use the numbered widget. EAX reads widget + 0x3f and returns the final a7588 result.
 0x000278c0	choose_save_slot_278c0	AL:uint8_t	AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	2838d supplies mode in AL and sign-extends returned slot from AX.
 0x0005795c	draw_multiplayer_scoreboard_5795c	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Caller 3dd30@3e765 passes the pause flag. SI is assigned before use and all six saved registers are restored.
+0x0000bfcc	load_saved_campaign_bfcc			ebx,ecx,edx,esi,edi,ebp	0	GUI thunk 84bdc tail-jumps here. All branch predicates come from explicit comparisons. EAX scratch.

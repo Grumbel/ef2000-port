@@ -1401,4 +1401,27 @@ extern int16_t g_scoreboard_kills[8]; /* 0x001a6388 */
 extern int16_t g_scoreboard_bonus[8]; /* 0x001a6398 */
 extern uint8_t g_player_pause_timer[8]; /* 0x001a63a8 */
 
+/* Campaign load state. */
+extern uint8_t g_campaign_launch_group_count; /* 0x001a5535 */
+extern ef_addr32 g_campaign_launch_group; /* 0x001a57c9 */
+extern uint8_t g_campaign_render_flags; /* 0x00159130 */
+extern uint8_t g_campaign_target_refresh_mode; /* 0x00121e96 */
+extern int16_t g_route_target_slot; /* 0x00197690 */
+extern uint16_t g_campaign_conflict; /* 0x00137992 */
+extern uint16_t g_campaign_load_mode; /* 0x00137994 */
+extern uint16_t g_campaign_previous_slots; /* 0x00121e9e */
+extern uint16_t g_campaign_external_slot; /* 0x00121ea0 */
+extern uint32_t g_campaign_start_minutes; /* 0x0019766c */
+extern uint32_t g_campaign_session_time; /* 0x00197674 */
+extern uint16_t g_match_group_sizes[]; /* 0x001a53b0 */
+extern int16_t g_campaign_hour; /* 0x001379a0 */
+extern int16_t g_campaign_minute; /* 0x001379a2 */
+extern double g_campaign_map_index_bias; /* 0x0018098a */
+extern double g_campaign_map_index_scale; /* 0x00180992 */
+extern ef_war_track_point g_war_track[]; /* 0x001a3650 */
+extern uint16_t g_map_zoom_mode; /* 0x00121e8e */
+extern uint8_t g_target_view_mode; /* 0x00121e95 */
+extern char g_campaign_map_filename[]; /* 0x001a49d8 */
+extern int32_t g_frontend_selected_pair; /* 0x0019769e */
+
 #endif
