@@ -4259,3 +4259,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000bfcc	load_saved_campaign_bfcc			ebx,ecx,edx,esi,edi,ebp	0	GUI thunk 84bdc tail-jumps here. All branch predicates come from explicit comparisons. EAX scratch.
 0x0001001c	load_campaign_variables_1001c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:ef_addr32,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32,[ESP+16]:ef_addr32,[ESP+20]:ef_addr32,[ESP+24]:uint32_t	EAX:uint32_t	esi,edi,ebp	24	Callers b0f5c@b1073 and @b1278 pass four registers and six stack arguments. RET 0x18.
 0x0001f0fc	draw_cockpit_moving_map	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Draw the cockpit moving map, speed ticks, route and position in the indexed display box.
+0x0003ea0c	handle_mission_command	EAX:int32_t,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Command dispatch and mission lifecycle, sole direct caller a9724 at a97f8 ignores scratch EAX and EDX.

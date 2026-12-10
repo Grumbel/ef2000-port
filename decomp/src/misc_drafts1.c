@@ -19361,7 +19361,7 @@ void parse_command_line_a9724(ef_addr32 text)
 		} while (*p != 0u);
 	}
 	EF_U8(0x0041955du) = 0u;
-	guest_fn_3ea0c_x(argc, (ef_addr32)(uintptr_t)argv);
+	handle_mission_command((int32_t)argc, (ef_addr32)(uintptr_t)argv);
 	if (EF_U8(0x0041955du) != 0u) {
 		set_black_palette_d65e8();
 		toggle_page_dc250();

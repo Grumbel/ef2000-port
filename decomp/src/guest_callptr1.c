@@ -15,7 +15,6 @@ static void call_register0(uint32_t fn);
 
 /* Preserve the original cdecl callback contract: one stack argument and
  * caller cleanup.  The callback's EAX/ECX/EDX clobbers pass through. */
-#pragma aux guest_callptr1_x parm [eax] [edx] modify [eax ecx edx]
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg)
 {
     call_cdecl_stack1(fn, arg);

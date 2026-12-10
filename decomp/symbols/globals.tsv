@@ -1684,3 +1684,44 @@ addr	size	type	name	evidence	notes
 0x00181ad0	8	double	g_cockpit_tick_speed_factor	0x1f0fc	speed tick speed multiplier
 0x00181ad8	8	double	g_cockpit_tick_scale_factor	0x1f0fc	speed tick scale multiplier
 0x001a3048	8	double	g_player_horizontal_speed	0x1f0fc	horizontal component of player speed
+0x001a361c	1	uint8_t	g_command_enrol	0x3ea0c	enrol option
+0x001a3624	1	uint8_t	g_command_vscore	0x3ea0c	vscore option
+0x001a3626	1	uint8_t	g_command_sscore	0x3ea0c	sscore option
+0x001a3619	1	uint8_t	g_command_save_log	0x3ea0c	slog option
+0x001a361a	1	uint8_t	g_command_read_log	0x3ea0c	rlog option
+0x001a361d	1	uint8_t	g_command_save_position	0x3ea0c	spos option
+0x001a3621	1	uint8_t	g_command_save_training	0x3ea0c	strain option
+0x001a3622	1	uint8_t	g_command_gui	0x3ea0c	gui option
+0x001a3617	1	uint8_t	g_command_campaign	0x3ea0c	cg option
+0x001a3620	1	uint8_t	g_command_mission_name	0x3ea0c	missname option
+0x001a361f	1	uint8_t	g_command_load_effects	0x3ea0c	loadsfx option
+0x001a3618	1	uint8_t	g_command_play_midi	0x3ea0c	playmidi option
+0x001a364d	1	uint8_t	g_mission_ended	0x3ea0c	mission ended during setup
+0x001a35fe	2	int16_t	g_numeric_mission_argument	0x3ea0c	last numeric command argument
+0x001a5a88	2	int16_t	g_mission_argument_value	0x3ea0c	numeric or percent-prefixed command value
+0x001a35d0	4	ef_addr32	g_mission_dispatch_context	0x3ea0c	command context initialized to the default
+0x001a35cc	4	ef_addr32	g_default_mission_dispatch_context	0x3ea0c	default command context
+0x001a5c0c	1	uint8_t	g_flight_exited_early	0x3ea0c	flight-loop early exit flag
+0x001a35f6	2	uint16_t	g_mission_success	0x3ea0c	selects outcome 2 instead of 3
+0x001a35f2	2	uint16_t	g_mission_recording_open	0x3ea0c	resource closed on return to title
+0x0012afc8	4	int32_t	g_quick_mission_flag	0x3ea0c	numeric quick_flag override
+0x00183a04	6	char[]	g_option_enrol	0x3ea0c	Mission command string
+0x00183a0c	7	char[]	g_option_vscore	0x3ea0c	Mission command string
+0x00183a14	7	char[]	g_option_sscore	0x3ea0c	Mission command string
+0x00183a1c	5	char[]	g_option_slog	0x3ea0c	Mission command string
+0x00183a24	5	char[]	g_option_rlog	0x3ea0c	Mission command string
+0x00183a2c	5	char[]	g_option_spos	0x3ea0c	Mission command string
+0x00183a34	7	char[]	g_option_strain	0x3ea0c	Mission command string
+0x00183a3c	4	char[]	g_option_gui	0x3ea0c	Mission command string
+0x00183a40	3	char[]	g_option_cg	0x3ea0c	Mission command string
+0x00183a44	9	char[]	g_option_missname	0x3ea0c	Mission command string
+0x00183a50	8	char[]	g_option_loadsfx	0x3ea0c	Mission command string
+0x00183a58	9	char[]	g_option_playmidi	0x3ea0c	Mission command string
+0x00183a64	11	char[]	g_quick_flag_env_key	0x3ea0c	Mission command string
+0x0018acb0	1	char[]	g_quick_flag_default	0x3ea0c	Mission command string
+0x00183a70	2	char[]	g_quick_flag_enabled	0x3ea0c	Mission command string
+0x0018397c	7	char[]	g_mission_status_key	0x3ea0c	Mission command string
+0x001839fc	8	char[]	g_mission_outcome_key	0x3ea0c	Mission command string
+0x00183a74	6	char[]	g_mission_level_directory	0x3ea0c	Mission command string
+0x001a58dc	variable	char[]	g_mission_level_name	0x3ea0c	Mission command string
+0x00183a7c	25	char[]	g_no_mouse_message	0x3ea0c	Mission command string

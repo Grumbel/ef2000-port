@@ -4827,6 +4827,7 @@ void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg); /* indirect cdecl call with 
 uint32_t guest_callptr_stack1_ret_x(ef_addr32 fn, uint32_t arg); /* one callee-cleaned stack argument, EAX result */
 void guest_callptr_ebxesi_x(ef_addr32 fn, uint32_t kind, uint32_t index);
 #if defined(__WATCOMC__)
+#pragma aux guest_callptr1_x parm [eax] [edx] modify [eax ecx edx]
 #pragma aux guest_callptr_stack1_ret_x parm [eax] [edx] value [eax] modify [eax ebx ecx edx esi edi]
 #pragma aux guest_callptr_ebxesi_x parm [eax] [edx] [ebx] modify [eax ebx ecx edx esi edi ebp]
 #endif
@@ -7105,6 +7106,7 @@ uint8_t hit_map_entry_910f4(uint32_t u0, int32_t x, uint32_t u2, int32_t y, uint
 
 uint8_t parse_script_text_e93dc(ef_addr32 text, uint32_t flag);
 uint8_t parse_config_line_e882c(void); /* 0xe882c -> AL, settings line at 0x464384 */
+void handle_mission_command(int32_t count, ef_addr32 args); /* 0x3ea0c */
 void mission_loop_3dd30(void); /* 0x3dd30 */
 void draw_unit_debug_page_3f7fc(void); /* 0x3f7fc */
 
@@ -7615,7 +7617,6 @@ void slew_aim_angles_1db08(ef_addr32 ctx);
 
 
 void parse_command_line_a9724(ef_addr32 text);
-void guest_fn_3ea0c_x(uint32_t argc, ef_addr32 argv); /* 0x3ea0c EAX=argc, EDX=argv */
 
 void destroy_unit_8cf10(int32_t unit);
 void update_view_sound_7ef14(void); /* 0x7ef14 */
