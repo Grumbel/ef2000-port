@@ -916,6 +916,7 @@ extern ef_addr32 g_current_map_record; /* 0x1a4a9c, markers: count word +0x1c, 2
 extern uint8_t g_map_markers_changed; /* 0x12654c */
 
 /* Campaign target acceptance, 0xa5d8. */
+#include "ef_structs/campaign_nodes.h"
 #include "ef_structs/campaign_targets.h"
 extern ef_campaign_target_choice g_campaign_target_choices[]; /* 0x197370 */
 extern ef_saved_marker_position g_saved_marker_positions[]; /* 0x197500 */
@@ -1434,5 +1435,29 @@ extern int16_t g_campaign_orientation_kind; /* 0x0041f32e */
 extern uint16_t g_campaign_mobile_index; /* 0x00121ea6 */
 extern ef_addr32 g_parser_text_allocator; /* 0x00121ebc */
 extern char g_parser_token_text[81]; /* 0x00197abe */
+
+/* Campaign node setup. */
+extern ef_campaign_node_list g_campaign_ports; /* 0x00137958 */
+extern ef_campaign_node_list g_campaign_groups; /* 0x00137960 */
+extern ef_campaign_node_list g_campaign_mobiles; /* 0x00137970 */
+extern ef_addr32 g_campaign_ships; /* 0x00137978 */
+extern ef_campaign_node_list g_campaign_sides; /* 0x00137980 */
+extern ef_campaign_node_list g_campaign_targets; /* 0x00137988 */
+extern int16_t g_campaign_selected_side; /* 0x00137996 */
+extern uint16_t g_campaign_goal_one; /* 0x00137998 */
+extern uint16_t g_campaign_goal_two; /* 0x0013799a */
+extern int16_t g_campaign_clock_aux; /* 0x0013799c */
+extern ef_addr32 g_campaign_saved_sides; /* 0x001379c8 */
+extern uint16_t g_campaign_saved_side_count; /* 0x001379cc */
+extern uint16_t g_campaign_node_order[24]; /* 0x001379ce */
+extern uint8_t g_campaign_grid_template[1600]; /* 0x0013474a */
+extern uint8_t g_campaign_territory[1600]; /* 0x00134d8a */
+extern uint32_t g_campaign_target_count; /* 0x0041f300 */
+extern uint32_t g_campaign_mobile_count; /* 0x0041f304 */
+extern uint32_t g_campaign_navigation_count; /* 0x0041f308 */
+extern char g_campaign_input_filename[12]; /* 0x0041f30c */
+extern int32_t g_campaign_port_index; /* 0x0041f320 */
+extern ef_addr32 g_campaign_node_scratch; /* 0x0041f324 */
+extern uint16_t g_campaign_team_slots; /* 0x0041f350 */
 
 #endif

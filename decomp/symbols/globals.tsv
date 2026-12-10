@@ -1648,3 +1648,25 @@ addr	size	type	name	evidence	notes
 0x0041f32c	2	int16_t	g_campaign_orientation_heading	1001c	Orientation value randomized modulo 360
 0x0041f32e	2	int16_t	g_campaign_orientation_kind	1001c	Orientation value randomized modulo 3
 0x00121ea6	2	uint16_t	g_campaign_mobile_index	1001c	Index assigned while parsing mobile records
+0x00137958	8	ef_campaign_node_list	g_campaign_ports	b0f5c	Campaign ports and virtual port list
+0x00137960	8	ef_campaign_node_list	g_campaign_groups	b0f5c	Campaign mission group list
+0x00137970	8	ef_campaign_node_list	g_campaign_mobiles	b0f5c	Campaign mobile unit list
+0x00137978	4	ef_addr32	g_campaign_ships	b0f5c	Campaign ships list
+0x00137980	8	ef_campaign_node_list	g_campaign_sides	b0f5c	Campaign allegiance list
+0x00137988	8	ef_campaign_node_list	g_campaign_targets	b0f5c	Campaign target area list
+0x00137996	2	int16_t	g_campaign_selected_side	b0f5c	Side chosen for map cell claims
+0x00137998	2	uint16_t	g_campaign_goal_one	b0f5c	First campaign goal met
+0x0013799a	2	uint16_t	g_campaign_goal_two	b0f5c	Second campaign goal met
+0x0013799c	2	int16_t	g_campaign_clock_aux	b0f5c	Word preceding the day, cleared for a new conflict
+0x001379c8	4	ef_addr32	g_campaign_saved_sides	b0f5c	Saved blocks from the allegiance list
+0x001379cc	2	uint16_t	g_campaign_saved_side_count	b0f5c	Count output for the saved side blocks
+0x001379ce	48	uint16_t[24]	g_campaign_node_order	b0f5c	Ordering table for target records
+0x0013474a	1600	uint8_t[1600]	g_campaign_grid_template	b0f5c	Map cell template used to initialize nodes
+0x00134d8a	1600	uint8_t[1600]	g_campaign_territory	b0f5c	Campaign territory grid
+0x0041f300	4	uint32_t	g_campaign_target_count	b0f5c	Count read from NUM_TARGET_AREAS
+0x0041f304	4	uint32_t	g_campaign_mobile_count	b0f5c	Count read from MOBILES
+0x0041f308	4	uint32_t	g_campaign_navigation_count	b0f5c	Number of navigation records
+0x0041f30c	12	char[12]	g_campaign_input_filename	b0f5c	Campaign input filename
+0x0041f320	4	int32_t	g_campaign_port_index	b0f5c	Next ID after the port passes
+0x0041f324	4	ef_addr32	g_campaign_node_scratch	b0f5c	Temporary allocation cleared on return
+0x0041f350	2	uint16_t	g_campaign_team_slots	b0f5c	Number of conflict team slots

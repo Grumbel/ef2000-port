@@ -57,4 +57,23 @@ EF_STATIC_ASSERT(ef_campaign_side_types_off, offsetof(ef_campaign_side, types) =
 EF_STATIC_ASSERT(ef_campaign_side_words_off, offsetof(ef_campaign_side, words) == 0x1c);
 EF_STATIC_ASSERT(ef_campaign_side_flags_off, offsetof(ef_campaign_side, flags) == 0x2e);
 
+typedef struct EF_PACKED ef_campaign_node_list {
+    ef_addr32 head;
+    ef_addr32 tail;
+} ef_campaign_node_list;
+EF_STATIC_ASSERT(ef_campaign_node_list_size, sizeof(ef_campaign_node_list) == 8);
+EF_STATIC_ASSERT(ef_campaign_node_list_tail_off, offsetof(ef_campaign_node_list, tail) == 4);
+
+/* Position fields of a campaign port returned by find_group_node_b4aec. */
+typedef struct EF_PACKED ef_campaign_port {
+    uint8_t unknown_00[0xb];
+    uint8_t group;
+    uint8_t unknown_0c[5];
+    int32_t x;
+    int32_t y;
+} ef_campaign_port;
+EF_STATIC_ASSERT(ef_campaign_port_group_off, offsetof(ef_campaign_port, group) == 0xb);
+EF_STATIC_ASSERT(ef_campaign_port_x_off, offsetof(ef_campaign_port, x) == 0x11);
+EF_STATIC_ASSERT(ef_campaign_port_y_off, offsetof(ef_campaign_port, y) == 0x15);
+
 #endif

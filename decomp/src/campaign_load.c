@@ -79,7 +79,7 @@ static void prepare_loaded_campaign(void)
     }
     g_campaign_session_time = get_time_seconds_a4574(0) | 1u;
     set_patch_dword_a45e4(0, 0, 0, 0, g_campaign_session_time);
-    guest_fn_b0f5c();
+    initialize_global_node_state();
 }
 
 static void refresh_loaded_missions(void)

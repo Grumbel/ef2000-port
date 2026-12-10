@@ -4165,7 +4165,9 @@ void guest_fn_aca88_w(void); /* 0xaca88 */
 void guest_fn_d290_w(void); /* 0xd290 */
 void return_to_campaign_ba5c(void);
 void guest_fn_94fc(void); /* 0x94fc */
-void guest_fn_b0f5c(void); /* 0xb0f5c, EAX result unused */
+uint32_t initialize_global_node_state(void); /* 0xb0f5c, returns zero */
+uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c,
+                               uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5); /* 0xbc610, ret 0x14 */
 void guest_fn_a6018_w(uint32_t a); /* 0xa6018 EAX */
 void guest_fn_aca94_w(void); /* 0xaca94 */
 void guest_fn_a4d90_w(uint32_t a); /* 0xa4d90 EAX */
@@ -8563,8 +8565,6 @@ void guest_fn_7ee8(int32_t index, uint32_t value); /* 0x7ee8 AX/DL */
 void guest_fn_913dc(uint32_t mode, uint32_t value); /* 0x913dc AL/DL */
 #pragma aux guest_fn_913dc modify [eax ebx ecx edx]
 void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
-uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c,
-                               uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5); /* 0xbc610, ret 0x14 */
 #pragma aux build_waypoint_route_b5d8c modify [eax ebx ecx edx]
 #pragma aux guest_fn_112808_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux write_handle_10f26a parm [eax] [edx] [ebx] value [eax] modify [eax ebx edx]

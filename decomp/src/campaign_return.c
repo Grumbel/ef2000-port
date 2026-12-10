@@ -41,7 +41,7 @@ void return_to_campaign_ba5c(void)
     present_frame_c9fc4();
     release_parser_buffers();
     rebuild_tables_ca7e0();
-    guest_fn_b0f5c();
+    initialize_global_node_state();
 
     if (EF_U16(0x00137998u) != 0u) {
         set_pending_name_ac7a8(NAME_WAR_WON);
