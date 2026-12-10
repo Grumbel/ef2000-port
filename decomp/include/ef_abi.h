@@ -4295,6 +4295,12 @@ void draw_textured_span_d3cb0(void);
 void draw_blended_texture_span_d5a90(void);
 void draw_perspective_transparent_span_d3e50(void);
 void draw_perspective_span_d3900(void);
+void draw_masked_perspective_span_ff498(void);
+void draw_masked_perspective_span_ff81c(void);
+#ifdef __WATCOMC__
+#pragma aux draw_masked_perspective_span_ff498 parm [] modify exact [eax ebx ecx edx esi edi]
+#pragma aux draw_masked_perspective_span_ff81c parm [] modify exact [eax ebx ecx edx esi edi]
+#endif
 void draw_masked_transparent_span_d4370(void);
 void draw_transparent_span_d4250(void);
 #ifdef __WATCOMC__
@@ -4984,6 +4990,14 @@ void guest_fn_73ec_x(uint32_t a, uint32_t b); /* 0x73ec EAX/EDX */
 int16_t classify_view_sample_39548(ef_addr32 p, int16_t d, int16_t m); /* 0x39548 */
 void init_angle_tables_3bd50(void); /* 0x3bd50 */
 void draw_compass_strip_3bf44(int16_t col, int16_t dy, int16_t ang); /* 0x3bf44 */
+void draw_horizon_d86e0(uint32_t pitch_bits, uint32_t heading_bits);
+#ifdef __WATCOMC__
+#pragma aux draw_horizon_d86e0 parm [eax] [edx] modify exact [eax edx]
+#endif
+void draw_terrain_horizon_d8fd8(uint32_t pitch_bits, uint32_t heading_bits);
+#ifdef __WATCOMC__
+#pragma aux draw_terrain_horizon_d8fd8 parm [eax] [edx] modify exact [eax edx]
+#endif
 void pair_word_dc5a9(int32_t x, int32_t y, ef_addr32 dst); /* 0xdc5a9 stack-only, ret 0xc */
 void assign_object_sub_entry_84b8(int16_t obj, uint32_t esi_in); /* 0x84b8 */
 #ifdef __WATCOMC__
@@ -8407,7 +8421,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux set_record_links_ca1c8 modify exact []
 #pragma aux build_curve_tables_d6340 modify exact []
 #pragma aux set_view_shift_dc334 modify exact []
-#pragma aux patch_rotation_immediates_dc519 modify exact []
+#pragma aux patch_rotation_immediates_dc519 modify exact [eax ebx ecx edx]
 #pragma aux patch_span_dc71b modify exact []
 #pragma aux find_table_entry_dead0 modify exact []
 #pragma aux store_args_and_shutdown_e474c modify exact []
@@ -8622,7 +8636,7 @@ uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, ui
 #pragma aux convert_double_digits_120560 parm routine [] modify [eax]
 #pragma aux double_to_extended_effb4 frame parm [eax] [edx] [ebx] modify [eax edx]
 #pragma aux renderer_viewport_five_c8ccc parm routine [] modify [eax ebx ecx edx]
-#pragma aux pair_word_dc5a9 parm routine []
+#pragma aux pair_word_dc5a9 parm routine [] modify [eax ecx edx]
 #pragma aux renderer_viewport_six_e7a34 parm routine [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_c3364 modify [eax ebx ecx edx]
 #pragma aux setup_renderer_tables_c4412 parm routine [] modify [eax]

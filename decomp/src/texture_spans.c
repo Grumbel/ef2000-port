@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 /* FS is the guest texture segment, not a flat host pointer. This one-load
@@ -460,4 +461,172 @@ void draw_blended_texture_span_d5a90(void)
         EF_U32(0x0015b920u) = EF_U32(0x0015b920u) - 1u;
         count = 8u;
     } while ((int32_t)EF_U32(0x0015b920u) >= 0);
+}
+
+typedef struct {
+    int32_t width;
+    ef_addr32 destination;
+    uint32_t u;
+    uint32_t v;
+    float left_inverse_depth;
+    float right_inverse_depth;
+} ef_masked_span;
+
+static void start_masked_span(ef_masked_span *span)
+{
+    int32_t left = (int32_t)g_polygon_left_x >> 16;
+    int32_t row = g_polygon_left_y >> 16;
+    volatile float left_inverse = 65536.0 / g_texture_left_depth_fixed;
+    volatile float right_inverse = 65536.0 / g_texture_right_depth_fixed;
+
+    g_masked_left_inverse_depth = span->left_inverse_depth = left_inverse;
+    g_masked_right_inverse_depth = span->right_inverse_depth = right_inverse;
+    g_masked_left_depth = g_texture_left_depth_fixed;
+    g_masked_right_depth = g_texture_right_depth_fixed;
+
+    span->width = ((int32_t)g_polygon_right_x >> 16) - left;
+    if (span->width > 0)
+        span->destination = g_raster_framebuffer + g_raster_row_offsets[row] + left;
+    span->u = g_texture_left_u;
+    span->v = g_texture_left_v;
+}
+
+static int use_masked_perspective(const ef_masked_span *span)
+{
+    double difference;
+    volatile float delta;
+
+    if (!(span->left_inverse_depth > 0.002 && span->right_inverse_depth > 0.002))
+        return 0;
+    difference = 1.0 / span->right_inverse_depth - 1.0 / span->left_inverse_depth;
+    delta = difference < 0.0 ? -difference : difference;
+    return delta > 8.0f && span->width > 16;
+}
+
+/* The transparent callback uses the low word of a biased double to obtain
+ * a rounded integer. Its sign-adjusted SAR divides that value by sixteen. */
+static int32_t step_transparent_span(double difference)
+{
+    union {
+        double value;
+        uint32_t word[2];
+    } rounded;
+
+    rounded.value = difference + 4503603922337792.0;
+    return (int32_t)rounded.word[0] / 16;
+}
+
+static void draw_masked_perspective(ef_masked_span *span, int transparent)
+{
+    double left_depth = 1.0 / span->left_inverse_depth;
+    double slope_scale = 1.0 / (1.0 / span->right_inverse_depth - left_depth);
+    volatile float inverse_step = ((double)span->right_inverse_depth -
+                                  span->left_inverse_depth) * 16.0 / span->width;
+    volatile float u_slope = (int32_t)(g_texture_right_u - span->u) * slope_scale;
+    volatile float v_slope = (int32_t)(g_texture_right_v - span->v) * slope_scale;
+    volatile float u_base = (int32_t)span->u - left_depth * u_slope;
+    volatile float v_base = (int32_t)span->v - left_depth * v_slope;
+    volatile float inverse_depth = span->left_inverse_depth;
+    uint32_t v_mask = (g_masked_texture_v_mask >> 8) & 0xff00u;
+    int32_t u_step = 0;
+    int32_t v_step = 0;
+    int32_t pixel;
+
+    for (pixel = 0; pixel <= span->width; ++pixel) {
+        uint32_t u_index = (uint32_t)((int32_t)(span->u & g_masked_texture_u_mask) >> 16);
+        uint32_t v_index = (span->v >> 8) & v_mask;
+        uint8_t texel = texture_byte_fs(u_index + v_index);
+
+        if (texel || !transparent)
+            EF_U8(span->destination) = EF_U8(g_texture_shade_page + texel);
+
+        if ((pixel & 15) == 0) {
+            double depth;
+            double u_difference;
+            double v_difference;
+
+            inverse_depth += inverse_step;
+            depth = 1.0 / inverse_depth;
+            u_difference = (u_slope * depth + u_base) - (int32_t)span->u;
+            v_difference = (v_slope * depth + v_base) - (int32_t)span->v;
+            if (transparent) {
+                u_step = step_transparent_span(u_difference);
+                v_step = step_transparent_span(v_difference);
+            } else {
+                u_step = (int32_t)(u_difference * 0.0625);
+                v_step = (int32_t)(v_difference * 0.0625);
+            }
+        }
+        ++span->destination;
+        span->u += (uint32_t)u_step;
+        span->v += (uint32_t)v_step;
+    }
+}
+
+static uint32_t nonnegative_coordinate(uint32_t coordinate)
+{
+    return (int32_t)coordinate > 0 ? coordinate : 0;
+}
+
+/* The affine path clamps both endpoint coordinates to zero and combines
+ * the high bytes of the running U and V in the masked texture index. */
+static void draw_masked_opaque_affine(ef_masked_span *span)
+{
+    uint32_t right_u = nonnegative_coordinate(g_texture_right_u);
+    uint32_t right_v = nonnegative_coordinate(g_texture_right_v);
+    uint32_t index = right_v;
+    uint32_t u;
+    uint32_t v;
+    uint32_t u_step;
+    uint32_t v_step;
+
+    g_affine_texture_u = nonnegative_coordinate(span->u);
+    g_affine_texture_v = nonnegative_coordinate(span->v);
+    g_affine_texture_u_step = texture_divide(right_u - g_affine_texture_u, span->width);
+    g_affine_texture_v_step = texture_divide(right_v - g_affine_texture_v, span->width);
+    g_affine_texture_end = span->destination + span->width;
+    u = g_affine_texture_u << 8;
+    v = g_affine_texture_v << 8;
+    u_step = g_affine_texture_u_step << 8;
+    v_step = g_affine_texture_v_step << 8;
+
+    do {
+        index = ((index << 16) | ((v >> 24) << 8) | (u >> 24)) &
+                g_affine_texture_index_mask;
+        EF_U8(span->destination++) = texture_pixel(g_texture_shade_page, index);
+        u += u_step;
+        v += v_step;
+    } while ((int32_t)span->destination <= (int32_t)g_affine_texture_end);
+}
+
+/* 0xff498, 900 bytes. Opaque masked span with affine or perspective
+ * interpolation. The last pixel is included in either path. */
+void draw_masked_perspective_span_ff498(void)
+{
+    ef_masked_span span;
+
+    start_masked_span(&span);
+    if (span.width <= 0)
+        return;
+
+    if (use_masked_perspective(&span))
+        draw_masked_perspective(&span, 0);
+    else
+        draw_masked_opaque_affine(&span);
+}
+
+/* 0xff81c, 686 bytes. Transparent masked span. The perspective path
+ * skips texel zero and uses the original biased rounding rule. */
+void draw_masked_perspective_span_ff81c(void)
+{
+    ef_masked_span span;
+
+    start_masked_span(&span);
+    if (span.width <= 0)
+        return;
+
+    if (use_masked_perspective(&span))
+        draw_masked_perspective(&span, 1);
+    else
+        draw_masked_transparent_span_d4370();
 }

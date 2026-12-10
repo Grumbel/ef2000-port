@@ -1565,3 +1565,28 @@ addr	size	type	name	evidence	notes
 0x0017d5a2	4	ef_addr32	g_time_zone_daylight_label	10e98a reads the configured label	Pointer to the daylight name
 0x00195cb0	26	int16_t[13]	g_calendar_month_offsets	10e9f3 indexes by month	Cumulative common-year month lengths
 0x00195cca	26	int16_t[13]	g_calendar_leap_month_offsets	10e9e5 indexes by month	Cumulative leap-year month lengths
+0x0015bb30	4	ef_addr32	g_horizon_draw_quad	d8fd8 disassembly	horizon draw quad
+0x0015bb34	4	ef_addr32	g_horizon_draw_last_quad	d8fd8 disassembly	horizon draw last quad
+0x0015bb38	4	ef_addr32	g_horizon_clip_quad	d8fd8 disassembly	horizon clip quad
+0x0015bb3c	2	int16_t	g_horizon_clip_distance	d8fd8 disassembly	horizon clip distance
+0x0015bb44	4	ef_addr32	g_horizon_overlay	d8fd8 disassembly	horizon overlay
+0x00159098	2	int16_t	g_horizon_height	d8fd8 disassembly	horizon height
+0x00420e70	4	ef_addr32	g_horizon_rescale_corners	d8fd8 disassembly	horizon rescale corners
+0x00420e74	4	ef_addr32	g_horizon_project_corners	d8fd8 disassembly	horizon project corners
+0x00420e78	4	int16_t[2]	g_horizon_far_point	d8fd8 disassembly	horizon far point
+0x00420e7c	4	int16_t[2]	g_horizon_near_point	d8fd8 disassembly	horizon near point
+0x00420eaa	2	int16_t	g_horizon_slope_sine	d8fd8 disassembly	horizon slope sine
+0x00420eac	2	int16_t	g_horizon_slope_cosine	d8fd8 disassembly	horizon slope cosine
+0x00420eb0	1	uint8_t	g_horizon_band_flag	d8fd8 disassembly	horizon band flag
+0x00486d20	4	float	g_masked_left_inverse_depth	ff498 and ff81c disassembly	masked left inverse depth
+0x00486d24	4	float	g_masked_right_inverse_depth	ff498 and ff81c disassembly	masked right inverse depth
+0x00486d38	4	int32_t	g_masked_left_depth	ff498 and ff81c disassembly	masked left depth
+0x00486d34	4	int32_t	g_masked_right_depth	ff498 and ff81c disassembly	masked right depth
+0x00158f18	4	uint32_t	g_masked_texture_u_mask	ff498 and ff81c disassembly	masked texture u mask
+0x00158f1c	4	uint32_t	g_masked_texture_v_mask	ff498 and ff81c disassembly	masked texture v mask
+0x00158f20	4	uint32_t	g_affine_texture_index_mask	ff498 and ff81c disassembly	affine texture index mask
+0x00486000	4	uint32_t	g_affine_texture_u	ff498 and ff81c disassembly	affine texture u
+0x00486004	4	uint32_t	g_affine_texture_v	ff498 and ff81c disassembly	affine texture v
+0x0048600c	4	uint32_t	g_affine_texture_u_step	ff498 and ff81c disassembly	affine texture u step
+0x00486008	4	uint32_t	g_affine_texture_v_step	ff498 and ff81c disassembly	affine texture v step
+0x00486010	4	ef_addr32	g_affine_texture_end	ff498 and ff81c disassembly	affine texture end

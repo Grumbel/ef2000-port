@@ -4240,3 +4240,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ed133	format_output_ed133	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:uint32_t	esi,edi,ebp	0	Callback in ECX, cursor pointer in EBX; callers a4342, e3022 and fa815.
 0x000ed6cc	convert_output_field_ed6cc	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:uint64_t	esi,edi,ebp	0	Caller ed264 loads ES from DX; near payload is returned with DS selector.
 0x0010e97f	apply_daylight_time_10e97f	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Stores and returns tm_isdst. mktime uses the store; localtime reads EAX.
+0x000d8fd8	draw_terrain_horizon_d8fd8	AX:int16_t,DX:uint16_t		ebx,ecx,esi,edi,ebp	0	Caller d8704 supplies pitch in AX and heading in DX; callbacks use global records.
+0x000d86e0	draw_horizon_d86e0	AX:int16_t,DX:uint16_t		ebx,ecx,esi,edi,ebp	0	Pitch and heading are low register halves; selects shading path before normalizing.
+0x000ff498	draw_masked_perspective_span_ff498			ebp	0	Span state in renderer globals, FS texture segment. Callback installed by d1f88.
+0x000ff81c	draw_masked_perspective_span_ff81c			ebp	0	Span state in renderer globals, FS texture segment. Callback installed by d1f88.

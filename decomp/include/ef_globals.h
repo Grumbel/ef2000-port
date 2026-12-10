@@ -1324,4 +1324,40 @@ extern ef_addr32 g_time_zone_daylight_label; /* 0x0017d5a2 */
 extern const int16_t g_calendar_month_offsets[13]; /* 0x00195cb0 */
 extern const int16_t g_calendar_leap_month_offsets[13]; /* 0x00195cca */
 
+extern ef_addr32 g_horizon_draw_quad; /* 0x0015bb30 */
+extern ef_addr32 g_horizon_draw_last_quad; /* 0x0015bb34 */
+extern ef_addr32 g_horizon_clip_quad; /* 0x0015bb38 */
+extern int16_t g_horizon_clip_distance; /* 0x0015bb3c */
+extern ef_addr32 g_horizon_overlay; /* 0x0015bb44 */
+extern int16_t g_horizon_height; /* 0x00159098 */
+extern ef_addr32 g_horizon_rescale_corners; /* 0x00420e70 */
+extern ef_addr32 g_horizon_project_corners; /* 0x00420e74 */
+extern int16_t g_horizon_far_point[2]; /* 0x00420e78 */
+extern int16_t g_horizon_near_point[2]; /* 0x00420e7c */
+extern int16_t g_horizon_slope_sine; /* 0x00420eaa */
+extern int16_t g_horizon_slope_cosine; /* 0x00420eac */
+extern uint8_t g_horizon_band_flag; /* 0x00420eb0 */
+extern uint8_t g_terrain_use_quad_shades; /* 0x0015bb48 */
+extern uint8_t g_terrain_reverse_quad_shades; /* 0x00420eb1 */
+extern uint16_t g_terrain_previous_quad_index; /* 0x00420eae */
+extern uint16_t g_terrain_current_quad_index; /* 0x0015baee */
+
+extern int32_t g_texture_left_depth_fixed; /* 0x00485ffc */
+extern int32_t g_texture_right_depth_fixed; /* 0x00485fe4 */
+extern float g_masked_left_inverse_depth; /* 0x00486d20 */
+extern float g_masked_right_inverse_depth; /* 0x00486d24 */
+extern int32_t g_masked_left_depth; /* 0x00486d38 */
+extern int32_t g_masked_right_depth; /* 0x00486d34 */
+extern uint32_t g_masked_texture_u_mask; /* 0x00158f18 */
+extern uint32_t g_masked_texture_v_mask; /* 0x00158f1c */
+extern uint32_t g_affine_texture_index_mask; /* 0x00158f20 */
+extern uint32_t g_affine_texture_u; /* 0x00486000 */
+extern uint32_t g_affine_texture_v; /* 0x00486004 */
+extern uint32_t g_affine_texture_u_step; /* 0x0048600c */
+extern uint32_t g_affine_texture_v_step; /* 0x00486008 */
+extern ef_addr32 g_affine_texture_end; /* 0x00486010 */
+extern uint32_t g_polygon_left_x; /* 0x00485fe8 */
+extern uint32_t g_polygon_right_x; /* 0x00485fd0 */
+extern int32_t g_polygon_left_y; /* 0x00485fec */
+
 #endif
