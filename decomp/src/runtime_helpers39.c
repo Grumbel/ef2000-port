@@ -62,8 +62,6 @@ extern uint32_t g_time_zone_daylight_shift;
 extern uint32_t g_time_zone_has_daylight;
 extern char g_time_zone_standard_name;
 extern char g_time_zone_daylight_name;
-extern uint32_t g_time_zone_daylight_start;
-extern uint32_t g_time_zone_daylight_end;
 
 /* 0x10eda1. Load TZ when set. An omitted daylight offset defaults to
  * one hour ahead of standard time. Missing rules retain their old values. */

@@ -1572,6 +1572,10 @@ int32_t adjust_decimal_exponent(int32_t exponent, ef_addr32 value);
 #endif
 ef_addr32 unsigned_to_text(uint32_t value, ef_addr32 destination, uint32_t radix);
 ef_addr32 signed_to_text(int32_t value, ef_addr32 destination, uint32_t radix);
+uint32_t apply_daylight_time_10e97f(ef_addr32 time_address);
+#ifdef __WATCOMC__
+#pragma aux apply_daylight_time_10e97f parm [eax] value [eax] modify exact [eax]
+#endif
 uint32_t is_leap_year(int32_t year);
 uint32_t compare_dates_10e957(uint32_t first, uint32_t second, uint32_t third);
 uint32_t triple_less_than(ef_addr32 first, ef_addr32 second);
@@ -3889,6 +3893,18 @@ uint32_t guest_fn_a7a64_r(uint32_t handle, uint32_t mode, uint32_t offset); /* 0
 void guest_fn_deb50_f(ef_addr32 dst, uint32_t value, uint32_t count); /* 0xdeb50 EAX/EDX/ECX */
 void guest_fn_dd870_s(void); /* 0xdd870 */
 void guest_fn_ddae0_s(void); /* 0xddae0 */
+uint32_t format_output_ed133(ef_addr32 destination, ef_addr32 format,
+                             ef_addr32 args, ef_addr32 emit);
+#ifdef __WATCOMC__
+#pragma aux format_output_ed133 parm [eax] [edx] [ebx] [ecx] value [eax] \
+    modify exact [eax ebx ecx edx]
+#endif
+uint64_t convert_output_field_ed6cc(ef_addr32 scratch, ef_addr32 args,
+                                    ef_addr32 spec, ef_addr32 float_state);
+#ifdef __WATCOMC__
+#pragma aux convert_output_field_ed6cc parm [eax] [edx] [ebx] [ecx] \
+    value [edx eax] modify exact [eax ebx ecx edx]
+#endif
 uint32_t guest_fn_ed133_f(ef_addr32 buffer, ef_addr32 format, ef_addr32 args, uint32_t callback); /* 0xed133 EAX/EDX/EBX/ECX */
 void guest_fn_107310_s(void); /* 0x107310 */
 uint32_t guest_tail_fa8a0(uint32_t a); /* 0xfa8a0 EAX */

@@ -4237,3 +4237,6 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000819b0	update_player_controls_819b0			ebx,ecx,edx,esi,edi,ebp	0	No input registers. Sole caller at 53ef3 overwrites EAX.
 0x001123a4	dispatch_midi_event_1123a4	[ESP+4]:ef_addr32,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:int32_t,[ESP+20]:uint32_t		esi,edi,ebp	0	Caller cleanup at recursive calls 112518,11252e,112544.
 0x0001a580	initialize_key_bindings_1a580			ebx,ecx,edx,esi,edi,ebp	0	Sole caller 1d31c clears AH; assembly saves all non-EAX general registers.
+0x000ed133	format_output_ed133	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:uint32_t	esi,edi,ebp	0	Callback in ECX, cursor pointer in EBX; callers a4342, e3022 and fa815.
+0x000ed6cc	convert_output_field_ed6cc	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:uint64_t	esi,edi,ebp	0	Caller ed264 loads ES from DX; near payload is returned with DS selector.
+0x0010e97f	apply_daylight_time_10e97f	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Stores and returns tm_isdst. mktime uses the store; localtime reads EAX.

@@ -1315,4 +1315,13 @@ extern uint16_t g_pending_view_entry_timer; /* 0x00122c7c */
 extern uint16_t g_key_binding_reset_word; /* 0x00214578 */
 extern uint8_t g_key_bindings_ready; /* 0x00128162 */
 
+extern ef_addr32 g_float_output_conversion; /* 0x0017d498 */
+
+#include "ef_structs/time_zone.h"
+extern ef_time_zone_rule g_time_zone_daylight_start; /* 0x0017d50c */
+extern ef_time_zone_rule g_time_zone_daylight_end; /* 0x0017d530 */
+extern ef_addr32 g_time_zone_daylight_label; /* 0x0017d5a2 */
+extern const int16_t g_calendar_month_offsets[13]; /* 0x00195cb0 */
+extern const int16_t g_calendar_leap_month_offsets[13]; /* 0x00195cca */
+
 #endif

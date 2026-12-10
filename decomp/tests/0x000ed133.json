@@ -1,0 +1,3406 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0xed133",
+  "function_size": 641,
+  "fpu_control": "0x127f",
+  "cases": [
+    {
+      "name": "empty",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "00"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "literal and incomplete conversion",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "68656c6c6f20776f726c64202500"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "percent",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "78202525205b2538255d00"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "near count",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "78797a256e61626325686e787878256c6e00"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "000126000401260008012600"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "far count",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "78797a25466e61626300"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0001260010000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "far string",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "5b25313546735d00"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000260010000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "wide string",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "5b252e336c735d00"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "50002600"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "near text",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "5b25735d5b252d31382e35735d5b25635d00"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "000026000000260041000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "null text",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "5b25735d00"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 0",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0b9e4f89d5b736df10715485"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 1",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "85c2314eb0e8248e3cff33aa"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 2",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "e979b07f8ef0dddb8569e740"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 3",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "be85c9b195e7678b654d753f"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 4",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "239cc5a6304a19f208cc10a9"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 5",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "08d61638e14fd81970d6a89c"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 6",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "ea6d6aa6e22ea58c7c61c133"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 7",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "030000009ac95c577718d9ab"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 8",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "e36d8bd064fc2894170a012a"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 9",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0800000067fa56aa0d8277bf"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 10",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "5ee17cd8491a1b04515a4538"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 11",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "f5ffffff6244b0724712bbfe"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 12",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "4a142178eae3b57912d87242"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 13",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "8c0da4afbffc635d396b3249"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 14",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "08000000903db27ee9011bcc"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 15",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "6350f403910a779196fcf616"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 16",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "5445b45c1e43cc2b38384e29"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 17",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "4155d9fb97d3a1bc9d3c44ef"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 18",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "5186e042496dd2e34f4564cc"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 19",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "fffa26843c359393ed6424de"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 20",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "68985ab8324f2bf3fbb9bf20"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 21",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "47e1bfcb204d05a0066ddc54"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 22",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "f7ffffffd7ca221aeb1804c3"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 23",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0b000000ea4a5dcc2f4acd68"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 24",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "4e32db23a5d1dc58917095f8"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 25",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "bf9c6ce99f73ed50588c4e12"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 26",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "78b820527ab1bbd1865ecb20"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 27",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "fcffffffac6166c5b3fd04b3"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 28",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "166c89d803f3441af6b5ad2a"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 29",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "8c61a1509d5aa93f02493b77"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 30",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "feffffff64706b89b797cb67"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 31",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0b0000000ae5388b9a263230"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 32",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "12b6d5559a9efc523a43a4fd"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 33",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "e5479f60c577f1e749e57bd2"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 34",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "b4b266d3b22ccecf49ac99e0"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 35",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "7ace52d6fa2e40f533821c17"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 36",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "7129b575705750a0090fc2db"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 37",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "010000005510b1d561217929"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 38",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "f9ffffff1f87ad38dba0d4e1"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 39",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "f6ffffff00060ba164f0b994"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 40",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "a40c0e264b75d0038bfce68f"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 41",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "3197427fc7060d1366f3a25e"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 42",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2534686420252d303135692025232e307800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "420234f37e1f684a2ee3b6fc"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 43",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "1a8f26f5d69484de637fd1cb"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 44",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "1b0d9b2a136f7657ab131e3c"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 45",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "fcffffff3d9d67c6b0fdf410"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 46",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252a2e37643a252d395800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "f6ffffff35063b56e674d8a8"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 47",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "8ceacce1b6aba7e2624ffd36"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 48",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "7820252b30396420253675202523303978202100"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "2e68965460d407bcacb74c35"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "integer formatting 49",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d3130647c25232e326f7c252d2331345800"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "dcde7246bec19b1becd6bb4d"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 0 value 0",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252e336600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 0 value 1",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252e336600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000802ac0"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 0 value 2",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252e336600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000a46740"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 0 value 3",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252e336600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "95d626e80b2e813e"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 1 value 0",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252b2e346500"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 1 value 1",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252b2e346500"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000802ac0"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 1 value 2",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252b2e346500"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000a46740"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 1 value 3",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252b2e346500"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "95d626e80b2e813e"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 2 value 0",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2531322e366700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 2 value 1",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2531322e366700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000802ac0"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 2 value 2",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2531322e366700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000a46740"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 2 value 3",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "2531322e366700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "95d626e80b2e813e"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 3 value 0",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "253032302e346600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 3 value 1",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "253032302e346600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000802ac0"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 3 value 2",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "253032302e346600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000a46740"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 3 value 3",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "253032302e346600"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "95d626e80b2e813e"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 4 value 0",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d31322e346700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000000000"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 4 value 1",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d31322e346700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000802ac0"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 4 value 2",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d31322e346700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "0000000000a46740"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    },
+    {
+      "name": "floating format 4 value 3",
+      "registers": {
+        "eax": "0x250000",
+        "edx": "0x230000",
+        "ebx": "0x240000",
+        "ecx": "0xa432f"
+      },
+      "memory": [
+        {
+          "address": "0x230000",
+          "hex": "252d31322e346700"
+        },
+        {
+          "address": "0x240000",
+          "hex": "10002400"
+        },
+        {
+          "address": "0x240010",
+          "hex": "95d626e80b2e813e"
+        },
+        {
+          "address": "0x250000",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        },
+        {
+          "address": "0x260000",
+          "hex": "7175697665722062756666657200"
+        },
+        {
+          "address": "0x17d498",
+          "hex": "b8e51000"
+        },
+        {
+          "address": "0x260050",
+          "hex": "7700690064006500200074006500780074000000"
+        },
+        {
+          "address": "0x260100",
+          "hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5"
+        }
+      ]
+    }
+  ]
+}

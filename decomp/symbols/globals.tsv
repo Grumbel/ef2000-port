@@ -1071,8 +1071,8 @@ addr	size	type	name	evidence	notes
 0x0017d55c	4	uint32_t	g_time_zone_has_daylight	10efef and 10f019 set daylight presence
 0x0017d560	31	char[]	g_time_zone_standard_name	10eff5 selects the standard name
 0x0017d57f	31	char[]	g_time_zone_daylight_name	10f02b selects the daylight name
-0x0017d50c	36	uint32_t[9]	g_time_zone_daylight_start	10f055 parses the start rule
-0x0017d530	36	uint32_t[9]	g_time_zone_daylight_end	10f065 parses the end rule
+0x0017d50c	36	ef_time_zone_rule	g_time_zone_daylight_start	10f055 parses the start rule
+0x0017d530	36	ef_time_zone_rule	g_time_zone_daylight_end	10f065 parses the end rule
 0x0017d664	64	uint32_t[16]	g_ail_timer_states	0x110fd4	clears timer states and enables slot 15
 0x0017d6a4	64	uint32_t[16]	g_ail_timer_elapsed	0x110fd4	clears timer elapsed counts
 0x0017d6e4	64	uint32_t[16]	g_ail_timer_periods	0x110fd4	clears timer periods
@@ -1561,3 +1561,7 @@ addr	size	type	name	evidence	notes
 0x00122c7c	2	uint16_t	g_pending_view_entry_timer	1a580 disassembly	pending view entry timer
 0x00214578	2	uint16_t	g_key_binding_reset_word	1a580 disassembly	key binding reset word
 0x00128162	1	uint8_t	g_key_bindings_ready	1a580 disassembly	key bindings ready
+0x0017d498	4	ef_addr32	g_float_output_conversion	0xed6c5 and 0xedbb4	Floating-point printf conversion callback
+0x0017d5a2	4	ef_addr32	g_time_zone_daylight_label	10e98a reads the configured label	Pointer to the daylight name
+0x00195cb0	26	int16_t[13]	g_calendar_month_offsets	10e9f3 indexes by month	Cumulative common-year month lengths
+0x00195cca	26	int16_t[13]	g_calendar_leap_month_offsets	10e9e5 indexes by month	Cumulative leap-year month lengths
