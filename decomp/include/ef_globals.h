@@ -1424,4 +1424,15 @@ extern uint8_t g_target_view_mode; /* 0x00121e95 */
 extern char g_campaign_map_filename[]; /* 0x001a49d8 */
 extern int32_t g_frontend_selected_pair; /* 0x0019769e */
 
+/* Campaign variable parser. */
+extern uint32_t g_campaign_variable_handle; /* 0x00197ab0 */
+extern uint8_t g_campaign_difficulty; /* 0x0012584a */
+extern int16_t g_campaign_day; /* 0x0013799e */
+extern int16_t g_campaign_orientation_spread; /* 0x0041f32a */
+extern int16_t g_campaign_orientation_heading; /* 0x0041f32c */
+extern int16_t g_campaign_orientation_kind; /* 0x0041f32e */
+extern uint16_t g_campaign_mobile_index; /* 0x00121ea6 */
+extern ef_addr32 g_parser_text_allocator; /* 0x00121ebc */
+extern char g_parser_token_text[81]; /* 0x00197abe */
+
 #endif

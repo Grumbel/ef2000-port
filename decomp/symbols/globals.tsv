@@ -1641,3 +1641,10 @@ addr	size	type	name	evidence	notes
 0x0018098a	8	double	g_campaign_map_index_bias	bfcc	Map index coordinate bias
 0x00180992	8	double	g_campaign_map_index_scale	bfcc	Map index coordinate scale
 0x001a3650	variable	ef_war_track_point[]	g_war_track	bfcc	Front line points used by the war replay
+0x00197ab0	4	uint32_t	g_campaign_variable_handle	1001c	Handle read by the campaign text parser
+0x0012584a	1	uint8_t	g_campaign_difficulty	1001c	Difficulty loaded from the campaign profile
+0x0013799e	2	int16_t	g_campaign_day	1001c	Campaign day read from WORLD_STATUS
+0x0041f32a	2	int16_t	g_campaign_orientation_spread	1001c	Orientation value randomized modulo 46
+0x0041f32c	2	int16_t	g_campaign_orientation_heading	1001c	Orientation value randomized modulo 360
+0x0041f32e	2	int16_t	g_campaign_orientation_kind	1001c	Orientation value randomized modulo 3
+0x00121ea6	2	uint16_t	g_campaign_mobile_index	1001c	Index assigned while parsing mobile records

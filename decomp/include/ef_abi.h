@@ -7222,6 +7222,11 @@ uint16_t guest_fn_ce064_x(void); /* 0xce064 -> AX */
 uint32_t parse_record_f260(ef_addr32 rec);
 
 uint32_t parse_record_fcf4(ef_addr32 rec);
+uint32_t load_campaign_variables_1001c(uint32_t *target_count, ef_addr32 areas,
+                                      uint32_t *mobile_count, ef_addr32 mobiles,
+                                      ef_addr32 mobile_tail, ef_addr32 sides,
+                                      ef_addr32 side_tail, uint8_t *territory,
+                                      ef_addr32 filename, uint32_t load_profile);
 
 uint32_t parse_component_record_f314(ef_addr32 rec, uint32_t parent);
 
