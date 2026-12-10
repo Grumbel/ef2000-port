@@ -1389,4 +1389,16 @@ extern uint8_t g_save_menu_cursor_sprite[]; /* 0x001251b0 */
 extern uint8_t g_save_menu_cursor_background[]; /* 0x0019b3a0 */
 extern uint8_t g_save_menu_report_quit; /* 0x0041f7ba */
 
+/* Multiplayer score table. */
+extern char g_scoreboard_caption[]; /* 0x001a5d20 */
+extern uint8_t g_scoreboard_red_caption; /* 0x001a6667 */
+extern int16_t g_scoreboard_y; /* 0x001a662c */
+extern int16_t g_scoreboard_timer; /* 0x00127dac */
+extern int16_t g_scoreboard_cooldown; /* 0x001a6632 */
+extern uint16_t g_scoreboard_team_points[2]; /* 0x001a6638 */
+extern int16_t g_scoreboard_losses[8]; /* 0x001a6378 */
+extern int16_t g_scoreboard_kills[8]; /* 0x001a6388 */
+extern int16_t g_scoreboard_bonus[8]; /* 0x001a6398 */
+extern uint8_t g_player_pause_timer[8]; /* 0x001a63a8 */
+
 #endif

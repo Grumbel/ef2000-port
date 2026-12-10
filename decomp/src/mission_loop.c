@@ -53,7 +53,6 @@ void guest_fn_3d4b0_x(void);
 void guest_fn_3f7fc_x(void);
 void guest_fn_3f370_x(void);
 void guest_fn_3efa8_x(void);
-void guest_fn_5795c_x(uint8_t paused);
 void guest_fn_11820_x(void);
 
 static int16_t high_word(uint32_t value)
@@ -266,7 +265,7 @@ static void run_frame(uint8_t *last_sent)
 		draw_text_e30e0(6, 0x136, 0, EF_U32(0x00126544u));
 	}
 	draw_status_counter_48df8();
-	guest_fn_5795c_x(FRAME_PAUSED);
+	draw_multiplayer_scoreboard_5795c(FRAME_PAUSED);
 	guest_fn_11820_x();
 	if (NETWORK_GAME && !SPLIT_SCREEN && LOCAL_PLAYER == 0)
 		check_all_landed();

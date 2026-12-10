@@ -1615,3 +1615,13 @@ addr	size	type	name	evidence	notes
 0x0019b3a0	variable	uint8_t[]	g_save_menu_cursor_background	2791f	Screen pixels saved beneath the mouse cursor
 0x0019b438	1150	ef_save_slot[10]	g_save_slots	27981, 28224	Save file summaries
 0x0041f7ba	1	uint8_t	g_save_menu_report_quit	27cd6	Enables quit callback in the save slot menu
+0x001a5d20	variable	char[]	g_scoreboard_caption	5795c	Temporary score table caption
+0x001a6667	1	uint8_t	g_scoreboard_red_caption	5795c	Nonzero selects the red caption color
+0x001a662c	2	int16_t	g_scoreboard_y	5795c	Animated vertical position of the score table
+0x00127dac	2	int16_t	g_scoreboard_timer	5795c	Remaining score table display time
+0x001a6632	2	int16_t	g_scoreboard_cooldown	5795c	Countdown reduced when play resumes
+0x001a6638	4	uint16_t[2]	g_scoreboard_team_points	5795c	Green and red team totals
+0x001a6378	16	int16_t[8]	g_scoreboard_losses	5795c	Player losses
+0x001a6388	16	int16_t[8]	g_scoreboard_kills	5795c	Player kills
+0x001a6398	16	int16_t[8]	g_scoreboard_bonus	5795c	Player bonus points
+0x001a63a8	8	uint8_t[8]	g_player_pause_timer	5795c	Pause message countdown per player
