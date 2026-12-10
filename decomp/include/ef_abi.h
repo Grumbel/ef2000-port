@@ -6081,7 +6081,6 @@ ef_addr32 alloc_plane_priority_fb87c(uint32_t plane_class, uint32_t subclass,
 #ifdef __WATCOMC__
 #pragma aux alloc_plane_priority_fb87c parm routine [eax] [edx] [ebx] value [eax] modify exact [eax ebx edx]
 #endif
-uint32_t guest_fn_fb87c_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xfb87c EAX/EDX/EBX/ECX */
 
 void draw_cursor_ticks_5c9d4(uint32_t obj, uint32_t arg);
 void load_record_file_ca200(uint32_t name);

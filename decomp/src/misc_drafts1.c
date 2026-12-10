@@ -3651,7 +3651,7 @@ void run_page_text_9e508(int32_t page, uint32_t index)
 int32_t sum_char_table_diff_bef2c(uint32_t a, uint32_t b, uint32_t obj)
 {
     uint32_t kind = EF_U8(obj + 0xbu);
-    uint32_t str = guest_fn_fb87c_x(a & 0xffu, b & 0xffu, kind, obj);
+    uint32_t str = alloc_plane_priority_fb87c(a & 0xffu, b & 0xffu, kind);
     uint32_t sum = 0u;
     int16_t i;
     for (i = 0; i < 8; i++) {
@@ -10634,7 +10634,7 @@ uint32_t start_voice_sample_d72b4(uint32_t idx, ef_addr32 obj, uint32_t size)
     return 1u;
 }
 
-/* 0xfc0ec, 250 bytes. Allocate the slot-set record for the pair (A = AL, B = DL): a 10-byte header (a at +0, b at +1, the slot count from 0xfc050 at +2, +3 and +5, the 10-byte slot array pointer at +6; allocated through 0xcc6c0 with the tags 0x193614 and 0x193630) and fill every slot: word +0 = 1, byte +9 the mapped mode (0xfc08c), bytes +3/+2 the slot count for the variant A (0xfb1a0 with divisor 0 and list 0) and dword +4 the result of 0xfb87c for the 1-based slot number. Returns the record. */
+/* 0xfc0ec, 250 bytes. Allocate the slot-set record for the pair (A = AL, B = DL): a 10-byte header (a at +0, b at +1, the slot count from 0xfc050 at +2, +3 and +5, the 10-byte slot array pointer at +6; allocated through 0xcc6c0 with the tags 0x193614 and 0x193630) and fill every slot: word +0 = 1, byte +9 the mapped mode (0xfc08c), bytes +3/+2 the slot count for the variant A (0xfb1a0 with divisor 0 and list 0) and dword +4 the plane priority list from 0xfb87c (class B, the slot mode, variant A). Returns the record. */
 ef_addr32 create_slot_record_fc0ec(uint32_t a, uint32_t b)
 {
     uint8_t av = (uint8_t)a;
@@ -10659,8 +10659,8 @@ ef_addr32 create_slot_record_fc0ec(uint32_t a, uint32_t b)
         EF_U8(EF_U32(rec + 6u) + off + 3u) = (uint8_t)select_slot_count_by_variant_fb1a0(
             EF_U8(EF_U32(rec + 6u) + off + 9u), EF_U8(rec + 1u), EF_U8(rec), 0u, 0u);
         EF_U8(EF_U32(rec + 6u) + off + 2u) = EF_U8(EF_U32(rec + 6u) + off + 3u);
-        EF_U32(EF_U32(rec + 6u) + off + 4u) = guest_fn_fb87c_x(
-            EF_U8(rec + 1u), EF_U8(EF_U32(rec + 6u) + off + 9u), av, (uint32_t)(uint16_t)(i + 1));
+        EF_U32(EF_U32(rec + 6u) + off + 4u) = alloc_plane_priority_fb87c(
+            EF_U8(rec + 1u), EF_U8(EF_U32(rec + 6u) + off + 9u), av);
     }
     return rec;
 }
