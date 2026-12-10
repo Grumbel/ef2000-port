@@ -1725,3 +1725,44 @@ addr	size	type	name	evidence	notes
 0x00183a74	6	char[]	g_mission_level_directory	0x3ea0c	Mission command string
 0x001a58dc	variable	char[]	g_mission_level_name	0x3ea0c	Mission command string
 0x00183a7c	25	char[]	g_no_mouse_message	0x3ea0c	Mission command string
+0x00126690	20	radio_message	g_radio_message	0x77c90	Latest record in the message history
+0x00126a5c	variable	radio_phrase[]	g_radio_phrases	0x77c90	Seven-byte message code records
+0x00126518	2	uint16_t	g_flight_finished	0x77c90	Flight completion flag
+0x0012adf8	4	uint32_t	g_radio_previous_sequence	0x77c90	Last processed sequence
+0x0012aeb0	4	uint32_t	g_radio_language	0x77c90	Selected speech language
+0x0012ad94	100	char[]	g_radio_previous_text	0x77c90	Last nonempty display line
+0x0012adfc	100	char[]	g_radio_message_text	0x77c90	Current display line
+0x0012ae60	80	char[]	g_radio_message_part	0x77c90	Formatting scratch
+0x0012679c	variable	uint16_t[]	g_radio_unit_row_speech	0x77c90	Row voice entries for the sender
+0x001267e4	variable	uint16_t[]	g_radio_active_row_speech	0x77c90	Row voice entries for the active grid
+0x0012b11c	variable	uint16_t[]	g_radio_tower_speech	0x77c90	Tower voice entries
+0x0012b164	variable	uint16_t[]	g_radio_distance_speech	0x77c90	Distance suffix voice entries
+0x001a5218	4	ef_addr32	g_radio_code_speech	0x77c90	Speech table indexed by message code
+0x001a51f8	4	ef_addr32	g_radio_clock_speech	0x77c90	Clock suffix speech list
+0x001a51fc	4	ef_addr32	g_radio_degrees_speech	0x77c90	Bearing suffix speech list
+0x001a5200	4	ef_addr32	g_radio_business_speech	0x77c90	Conditional grid report speech list
+0x001a5210	4	ef_addr32	g_radio_altitude_speech	0x77c90	Altitude suffix speech list
+0x001a5214	4	ef_addr32	g_radio_speed_speech	0x77c90	Speed suffix speech list
+0x00126848	80	ef_addr32[]	g_radio_grid_units	0x77c90	Grid number text, 0 to 19
+0x00126898	variable	ef_addr32[]	g_radio_grid_tens	0x77c90	Grid tens text indexed by quotient
+0x00132dd0	variable	ef_addr32[]	g_radio_aircraft_names	0x77c90	Aircraft names for score messages
+0x001334f4	variable	ef_addr32[]	g_radio_ground_names	0x77c90	First ground score name table
+0x001333d4	variable	ef_addr32[]	g_radio_ground_names_extended	0x77c90	Extended ground score name table
+0x00187ad8	1	char[]	g_radio_no_callsign	0x77c90	Radio message text or format
+0x00187adc	3	char[]	g_radio_callsign_separator	0x77c90	Radio message text or format
+0x0012f5ce	8	char[]	g_radio_tower_text	0x77c90	Radio message text or format
+0x00187ae0	9	char[]	g_radio_speed_format	0x77c90	Radio message text or format
+0x00130d45	9	char[]	g_radio_degrees_format	0x77c90	Radio message text or format
+0x00187aec	4	char[]	g_radio_clock_number_format	0x77c90	Radio message text or format
+0x00130d40	5	char[]	g_radio_clock_suffix	0x77c90	Radio message text or format
+0x0012f45b	6	char[]	g_radio_clock_high	0x77c90	Radio message text or format
+0x0012f461	9	char[]	g_radio_clock_low	0x77c90	Radio message text or format
+0x0012f5d6	11	char[]	g_radio_group_at	0x77c90	Radio message text or format
+0x00187af0	6	char[]	g_radio_distance_format	0x77c90	Radio message text or format
+0x00130d68	16	char[]	g_radio_range_altitude_format	0x77c90	Radio message text or format
+0x00187af8	3	char[]	g_radio_number_format	0x77c90	Radio message text or format
+0x00187afc	9	char[]	g_radio_three_values_format	0x77c90	Radio message text or format
+0x00130b9d	15	char[]	g_radio_score_format	0x77c90	Radio message text or format
+0x00187b08	2	char[]	g_radio_space	0x77c90	Radio message text or format
+0x00130d78	10	char[]	g_radio_business	0x77c90	Radio message text or format
+0x00187b0c	2	char[]	g_radio_exclamation	0x77c90	Radio message text or format

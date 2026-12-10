@@ -132,7 +132,8 @@ EF_STATIC_ASSERT(ef_tactical_feature_half_length_off, offsetof(ef_tactical_featu
 EF_STATIC_ASSERT(ef_tactical_feature_segment_heading_off, offsetof(ef_tactical_feature_segment, heading) == 40);
 
 typedef struct EF_PACKED ef_route_roster_entry {
-    uint8_t reserved_00[8];
+    ef_addr32 callsign;
+    ef_addr32 callsign_speech;
     int16_t origin_y;
     uint8_t reserved_0a[2];
     int16_t origin_x;
@@ -142,6 +143,8 @@ typedef struct EF_PACKED ef_route_roster_entry {
     ef_addr32 path_lists;
 } ef_route_roster_entry;
 EF_STATIC_ASSERT(ef_route_roster_size, sizeof(ef_route_roster_entry) == 34);
+EF_STATIC_ASSERT(ef_route_roster_callsign_off, offsetof(ef_route_roster_entry, callsign) == 0);
+EF_STATIC_ASSERT(ef_route_roster_callsign_speech_off, offsetof(ef_route_roster_entry, callsign_speech) == 4);
 EF_STATIC_ASSERT(ef_route_roster_y_off, offsetof(ef_route_roster_entry, origin_y) == 8);
 EF_STATIC_ASSERT(ef_route_roster_x_off, offsetof(ef_route_roster_entry, origin_x) == 12);
 EF_STATIC_ASSERT(ef_route_roster_features_off, offsetof(ef_route_roster_entry, features) == 22);

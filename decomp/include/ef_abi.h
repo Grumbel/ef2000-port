@@ -1002,6 +1002,7 @@ uint32_t random_table_77b44(void); /* 0x77b44 */
 uint32_t random_table_77b68(void); /* 0x77b68 */
 uint32_t random_table_77b8c(void); /* 0x77b8c */
 uint32_t random_table_77bb0(void); /* 0x77bb0 */
+void update_radio_message(void); /* 0x77c90 */
 void copy_and_sync_scene_marker(void); /* 0x77c18 */
 uint32_t call_79ff0_12af60(void); /* 0x7a298 */
 void reset_sound_state_7a454(void); /* 0x7a454 */
@@ -2999,7 +3000,6 @@ void release_object_878c8(ef_addr32 object);
 void update_nearest_link_90880(ef_addr32 object, ef_addr32 candidate);
 void guest_fn_78848(void); /* 0x78848 */
 void guest_fn_77c34(void); /* 0x77c34 */
-void guest_fn_77c90(void); /* 0x77c90 */
 void guest_fn_78934(void); /* 0x78934 */
 void guest_fn_78a0c(void); /* 0x78a0c */
 void guest_fn_78ac0(void); /* 0x78ac0 */

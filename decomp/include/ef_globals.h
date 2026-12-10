@@ -1517,4 +1517,45 @@ extern char g_mission_level_directory[]; /* 0x00183a74 */
 extern char g_mission_level_name[]; /* 0x001a58dc */
 extern char g_no_mouse_message[]; /* 0x00183a7c */
 
+/* Cockpit radio message (0x77c90). */
+extern uint16_t g_flight_finished; /* 0x00126518 */
+extern uint32_t g_radio_previous_sequence; /* 0x0012adf8 */
+extern uint32_t g_radio_language; /* 0x0012aeb0 */
+extern char g_radio_previous_text[]; /* 0x0012ad94 */
+extern char g_radio_message_text[]; /* 0x0012adfc */
+extern char g_radio_message_part[]; /* 0x0012ae60 */
+extern uint16_t g_radio_unit_row_speech[]; /* 0x0012679c */
+extern uint16_t g_radio_active_row_speech[]; /* 0x001267e4 */
+extern uint16_t g_radio_tower_speech[]; /* 0x0012b11c */
+extern uint16_t g_radio_distance_speech[]; /* 0x0012b164 */
+extern ef_addr32 g_radio_code_speech; /* 0x001a5218 */
+extern ef_addr32 g_radio_clock_speech; /* 0x001a51f8 */
+extern ef_addr32 g_radio_degrees_speech; /* 0x001a51fc */
+extern ef_addr32 g_radio_business_speech; /* 0x001a5200 */
+extern ef_addr32 g_radio_altitude_speech; /* 0x001a5210 */
+extern ef_addr32 g_radio_speed_speech; /* 0x001a5214 */
+extern ef_addr32 g_radio_grid_units[]; /* 0x00126848 */
+extern ef_addr32 g_radio_grid_tens[]; /* 0x00126898 */
+extern ef_addr32 g_radio_aircraft_names[]; /* 0x00132dd0 */
+extern ef_addr32 g_radio_ground_names[]; /* 0x001334f4 */
+extern ef_addr32 g_radio_ground_names_extended[]; /* 0x001333d4 */
+extern char g_radio_no_callsign[]; /* 0x00187ad8 */
+extern char g_radio_callsign_separator[]; /* 0x00187adc */
+extern char g_radio_tower_text[]; /* 0x0012f5ce */
+extern char g_radio_speed_format[]; /* 0x00187ae0 */
+extern char g_radio_degrees_format[]; /* 0x00130d45 */
+extern char g_radio_clock_number_format[]; /* 0x00187aec */
+extern char g_radio_clock_suffix[]; /* 0x00130d40 */
+extern char g_radio_clock_high[]; /* 0x0012f45b */
+extern char g_radio_clock_low[]; /* 0x0012f461 */
+extern char g_radio_group_at[]; /* 0x0012f5d6 */
+extern char g_radio_distance_format[]; /* 0x00187af0 */
+extern char g_radio_range_altitude_format[]; /* 0x00130d68 */
+extern char g_radio_number_format[]; /* 0x00187af8 */
+extern char g_radio_three_values_format[]; /* 0x00187afc */
+extern char g_radio_score_format[]; /* 0x00130b9d */
+extern char g_radio_space[]; /* 0x00187b08 */
+extern char g_radio_business[]; /* 0x00130d78 */
+extern char g_radio_exclamation[]; /* 0x00187b0c */
+
 #endif

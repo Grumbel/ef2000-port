@@ -108,7 +108,7 @@ void update_hud_79128(void)
     if ((int16_t)EF_U16(0x001f8d52u) > 0)
         guest_fn_77c34();
     else if (EF_U8(0x00126655u) != 0)
-        guest_fn_77c90();
+        update_radio_message();
     if (EF_U8(0x001f8d58u) != 0)
         guest_fn_78934();
     guest_fn_78a0c();
