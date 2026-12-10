@@ -75,3 +75,102 @@ void spawn_route_events_e490(void)
         spawn_route_event(random_code(), g_route_side, x, y);
     }
 }
+
+static void spawn_mission_events_near(const int16_t *x, const int16_t *y,
+                                       int16_t spread_x, int16_t spread_y,
+                                       int count_adjustment)
+{
+    uint16_t random = (uint16_t)half_word_9c960();
+    int count = (g_tactical_lookup_count + 4) / 6 + random % 3 + count_adjustment;
+    int i;
+
+    for (i = 0; i < count; ++i) {
+        int16_t event_x = (int16_t)random_clamped_ab2c(*x, spread_x);
+        int16_t event_y = (int16_t)random_clamped_ab2c(*y, spread_y);
+        spawn_route_event(random_code_aa6c(), DEFAULT_ROUTE_SIDE, event_x, event_y);
+    }
+}
+
+static void scatter_events_along_route(ef_addr32 route, int stage)
+{
+    int first = stage > 3 ? stage - 2 : 1;
+    int i;
+
+    for (i = first; i < stage + 2 && i < EF_S16(route + 0x1cu); ++i) {
+        ef_addr32 previous = EF_U32(route + 0x20u) + (uint32_t)(i - 1) * 25u;
+        ef_addr32 next = previous + 25u;
+        int32_t x = (int32_t)(EF_U32(previous) + EF_U32(next)) / 2;
+        int32_t y = (int32_t)(EF_U32(previous + 4u) + EF_U32(next + 4u)) / 2;
+        int count = EF_S16(route + 0x1cu) / 2 - 4;
+
+        scatter_probe_afbc((int16_t)x, (int16_t)y,
+                           (int16_t)(count < 2 ? 2 : count), 40, 40);
+    }
+}
+
+void spawn_selected_mission_events_ab74(void)
+{
+    int16_t mission_index = EF_S16(0x001976a0u);
+    ef_addr32 mission, route;
+    int i, route_stage = 0;
+    int16_t alternate_mission = 0;
+    int has_route = 0, has_alternate = 0, found_stage = 0;
+
+    if (mission_index == -1 || g_target_window_open == 0)
+        return;
+
+    EF_U16(0x00121e88u) = EF_U16(0x00121e8au);
+    EF_U16(0x00121e92u) = EF_U16(0x00121e90u);
+    mission = list_nth(EVENT_LIST_A, S16ARG(mission_index));
+    if (mission == 0u) {
+        guest_callptr1_x(g_gui_error_hook, 0x001807f8u);
+        return;
+    }
+
+    route = EF_U32(mission + 0x13u);
+    for (i = 0; i < EF_U8(mission + 0x12u); ++i) {
+        ef_addr32 member = route + (uint32_t)i * 124u;
+        uint8_t kind = EF_U8(member + 2u);
+        if (kind == 2u) {
+            has_route = 1;
+            if (EF_U8(0x00121e97u) == 0u) {
+                g_route_target_x = EF_S16(member + 0x3fu);
+                g_route_target_y = EF_S16(member + 0x43u);
+            }
+            route_stage = 0;
+            found_stage = 0;
+            while (route_stage < EF_S16(route + 0x1cu) - 1 && !found_stage) {
+                ++route_stage;
+                found_stage = EF_U8(EF_U32(route + 0x20u)
+                    + (uint32_t)route_stage * 25u + 24u) == 3u;
+            }
+        } else if (kind == 11u) {
+            has_alternate = 1;
+            alternate_mission = EF_S16(member + 0x6eu);
+        }
+    }
+
+    if (has_route) {
+        spawn_mission_events_near(&g_route_origin_x, &g_route_origin_y, 8, 14, 0);
+        spawn_mission_events_near(&g_route_target_x, &g_route_target_y, 4, 4, -1);
+        guest_fn_c34cc(0x0018080cu);
+        guest_fn_c3974();
+        if (found_stage)
+            scatter_events_along_route(EF_U32(mission + 0x13u), route_stage);
+        guest_fn_c39ac();
+    } else if (has_alternate) {
+        uint32_t code, delay;
+        int32_t count;
+
+        mission = list_nth(EVENT_LIST_A, S16ARG(alternate_mission));
+        code = random_code_aa6c();
+        delay = random_delay_a9fc();
+        count = pick_count_a9a8();
+        route = EF_U32(mission + 0x13u);
+        g_last_route_event = (uint16_t)spawn_event_record_befb8(
+            EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
+            EVENT_ROUTE_SPAWN, code & 0xffu, DEFAULT_ROUTE_SIDE, EVENT_ARG_3, EVENT_ARG_4,
+            S16ARG(count), S16ARG(EF_S16(route + 8u)), S16ARG(EF_S16(route + 12u)),
+            S16ARG(delay), S16ARG(g_last_route_event));
+    }
+}

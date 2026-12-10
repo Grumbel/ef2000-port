@@ -530,6 +530,7 @@ void guest_refresh_event_slot(int16_t index); /* 0x14d58 EAX */
 void dispatch_two_object_events(ef_addr32 object, int16_t index); /* 0x1d5cc EAX/DX */
 void guest_dispatch_object_event_optional(ef_addr32 object, int16_t index); /* 0x55dac */
 void guest_dispatch_object_event_required(ef_addr32 object, int16_t index); /* 0x1d5f4 */
+void launch_campaign_from_planner_4fe50(void);
 void update_dialog_bindings(ef_addr32 first, ef_addr32 second); /* 0x4f314 EAX/EDX */
 uint32_t flush_active_dialog_slots(void); /* 0x4f6bc */
 ef_addr32 guest_open_named_dialog(ef_addr32 name, ef_addr32 root); /* 0xa46cc */
@@ -7525,6 +7526,7 @@ void refresh_row_target_857bc(int16_t row); /* 0x857bc AX */
 void load_level_text_d9e50(ef_addr32 name);
 int16_t load_mission_init_52164(void); /* 0x52164 -> AX */
 void reset_view_97064(void); /* 0x97064 */
+void spawn_selected_mission_events_ab74(void);
 void spawn_route_events_e490(void); /* 0xe490 */
 
 void load_flight_model_89c64(ef_addr32 rec);
