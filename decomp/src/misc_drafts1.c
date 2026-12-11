@@ -12368,7 +12368,7 @@ void select_view_object_24e58(uint32_t id)
             memcpy(ef_guest_memory_ptr(0x001f7088u), &limit, sizeof limit);
         guest_fn_24f24_x();
     }
-    guest_fn_6d948_x();
+    update_pursuit_controls();
 }
 
 /* 0x2d9a4, 176 bytes. Check whether the record ID (AX; table 0xca byte records at [0x19bb58]) is in range of its target: skipped for ID 0xff, a target word (+0xb9) of 0xff or a kind byte (+0xbb) of 0xff. The distance comes from 0x37bc8 (kind 1) or 0x2bae0 of the target block at +0x61 (EDX is the target word, left over in the original); when the record's state byte +0x1b is 6 or 7 and the distance is below the double at (+0xbd)->+4, run 0x2b1f4(ID, 6) and, if 0x2dba4 then reports true, set byte 0x1f9011. */

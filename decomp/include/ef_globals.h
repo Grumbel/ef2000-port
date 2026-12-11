@@ -1637,4 +1637,32 @@ extern char g_sim_transmit_page[]; /* 0x00187f1c */
 extern char g_sim_weapons_page[]; /* 0x00187f24 */
 extern char g_sim_loading_page[]; /* 0x00187f2c */
 
+/* Pursuit controls (0x6d948). */
+extern double g_pursuit_flight_state; /* 0x001f6fe8 */
+extern double g_pursuit_relative_turn; /* 0x001f6ff8 */
+extern double g_pursuit_vertical_angle; /* 0x001f7008 */
+extern double g_pursuit_target_x; /* 0x001f7020 */
+extern double g_pursuit_target_y; /* 0x001f7028 */
+extern double g_pursuit_skill_weight; /* 0x001f7068 */
+extern double g_pursuit_prediction_divisor; /* 0x001f6f88 */
+extern double g_pursuit_ground_height; /* 0x001284d4 */
+extern double g_pursuit_maneuver_state; /* 0x001865dc */
+extern double g_pursuit_minimum_density; /* 0x001865e4 */
+extern double g_pursuit_lift_scale; /* 0x001865ec */
+extern double g_pursuit_gravity; /* 0x001865f4 */
+extern double g_pursuit_half_heading; /* 0x001865fc */
+extern double g_pursuit_eligible_bank_scale; /* 0x00186604 */
+extern double g_pursuit_other_bank_scale; /* 0x0018660c */
+extern double g_pursuit_maneuver_pitch_limit; /* 0x00186614 */
+extern double g_pursuit_heading_limit; /* 0x0018661c */
+extern double g_pursuit_demand_angle; /* 0x00186624 */
+extern double g_pursuit_demand_scale; /* 0x0018662c */
+extern double g_pursuit_bias_scale; /* 0x00186634 */
+extern double g_pursuit_match_roll_limit; /* 0x0018663c */
+extern double g_pursuit_negative_bank_scale; /* 0x00186644 */
+extern double g_pursuit_prediction_scale; /* 0x0018664c */
+extern double g_pursuit_ground_margin; /* 0x00186654 */
+extern double g_pursuit_deep_margin; /* 0x0018665c */
+extern double g_pursuit_shallow_margin; /* 0x00186664 */
+
 #endif

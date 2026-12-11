@@ -1843,3 +1843,29 @@ addr	size	type	name	evidence	notes
 0x00187f1c	7	char[]	g_sim_transmit_page	0x7d2f8	Simulator dialog name or configuration format
 0x00187f24	8	char[]	g_sim_weapons_page	0x7d2f8	Simulator dialog name or configuration format
 0x00187f2c	11	char[]	g_sim_loading_page	0x7d2f8	Simulator dialog name or configuration format
+0x001f6fe8	8	double	g_pursuit_flight_state	0x6d948	Current pursuit state
+0x001f6ff8	8	double	g_pursuit_relative_turn	0x6d948	Relative turn measure for copying tracked roll
+0x001f7008	8	double	g_pursuit_vertical_angle	0x6d948	Vertical angle used to derive demand
+0x001f7020	8	double	g_pursuit_target_x	0x6d948	Target x coordinate
+0x001f7028	8	double	g_pursuit_target_y	0x6d948	Target y coordinate
+0x001f7068	8	double	g_pursuit_skill_weight	0x6d948	Integer skill weight converted to double
+0x001f6f88	8	double	g_pursuit_prediction_divisor	0x6d948	Divisor for the forward altitude prediction
+0x001284d4	8	double	g_pursuit_ground_height	0x6d948	Ground-height reference for the chase controls
+0x001865dc	8	double	g_pursuit_maneuver_state	0x6d948	Pursuit state which enables maneuver commands
+0x001865e4	8	double	g_pursuit_minimum_density	0x6d948	Minimum air density for the lift ratio
+0x001865ec	8	double	g_pursuit_lift_scale	0x6d948	Lift ratio numerator scale
+0x001865f4	8	double	g_pursuit_gravity	0x6d948	Gravity used by the lift ratio
+0x001865fc	8	double	g_pursuit_half_heading	0x6d948	Scale for heading delta into the sine
+0x00186604	8	double	g_pursuit_eligible_bank_scale	0x6d948	Bank limit multiplier for eligible object types
+0x0018660c	8	double	g_pursuit_other_bank_scale	0x6d948	Bank limit multiplier for other object types
+0x00186614	8	double	g_pursuit_maneuver_pitch_limit	0x6d948	Maximum pitch magnitude for a maneuver
+0x0018661c	8	double	g_pursuit_heading_limit	0x6d948	Heading difference that selects the full bank limit
+0x00186624	8	double	g_pursuit_demand_angle	0x6d948	Angle floor for bank demand from the vertical angle
+0x0018662c	8	double	g_pursuit_demand_scale	0x6d948	Vertical angle multiplier
+0x00186634	8	double	g_pursuit_bias_scale	0x6d948	Attitude bias multiplier
+0x0018663c	8	double	g_pursuit_match_roll_limit	0x6d948	Relative turn threshold for copying tracked roll
+0x00186644	8	double	g_pursuit_negative_bank_scale	0x6d948	Negative bank demand multiplier
+0x0018664c	8	double	g_pursuit_prediction_scale	0x6d948	Distance scale for predicting altitude
+0x00186654	8	double	g_pursuit_ground_margin	0x6d948	Ground-height margin for altitude prediction
+0x0018665c	8	double	g_pursuit_deep_margin	0x6d948	Ground-height margin for querying terrain pitch
+0x00186664	8	double	g_pursuit_shallow_margin	0x6d948	Ground-height margin for leveling bank

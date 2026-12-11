@@ -20,6 +20,8 @@ typedef struct EF_PACKED ef_object_relation_fields {
     uint8_t unknown_162[8];
     int16_t scene_reference; /* +0x16a */
     uint8_t state;           /* +0x16c */
+    uint8_t maneuver_enabled; /* +0x16d */
+    uint8_t maneuver;         /* +0x16e */
 } ef_object_relation_fields;
 
 EF_STATIC_ASSERT(ef_relation_flags_off, offsetof(ef_object_relation_fields, flags) == 0x24);
@@ -32,5 +34,8 @@ EF_STATIC_ASSERT(ef_relation_pending_off,
 EF_STATIC_ASSERT(ef_relation_grid_off, offsetof(ef_object_relation_fields, grid_index) == 0x28);
 EF_STATIC_ASSERT(ef_relation_target_score_off, offsetof(ef_object_relation_fields, target_score) == 0x15a);
 EF_STATIC_ASSERT(ef_relation_state_off, offsetof(ef_object_relation_fields, state) == 0x16c);
+
+EF_STATIC_ASSERT(ef_relation_maneuver_enabled_off, offsetof(ef_object_relation_fields, maneuver_enabled) == 0x16d);
+EF_STATIC_ASSERT(ef_relation_maneuver_off, offsetof(ef_object_relation_fields, maneuver) == 0x16e);
 
 #endif

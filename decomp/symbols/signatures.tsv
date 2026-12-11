@@ -4262,3 +4262,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0003ea0c	handle_mission_command	EAX:int32_t,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Command dispatch and mission lifecycle, sole direct caller a9724 at a97f8 ignores scratch EAX and EDX.
 0x00077c90	update_radio_message			ebx,ecx,edx,esi,edi,ebp	0	Caller at 79181 ignores scratch EAX. Message code remains in CX across callees; branches use explicit predicates.
 0x0007d2f8	close_simulator_7d2f8			ebx,ecx,edx,esi,edi,ebp	0	GUI tail callback at 84b94. Reads dialog and slot state, writes the custom scenario, and dispatches the next page.
+0x0006d948	update_pursuit_controls			ebx,ecx,edx,esi,edi,ebp	0	Caller at 24efa ignores scratch EAX. Four-entry jump table in CS contains instructions within the function.
