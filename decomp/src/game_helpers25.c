@@ -4,22 +4,9 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "ef_structs/scan_string.h"
 
 /* Stream, glyph and column-scan helpers, 0xdf21b..0xe3908. */
-
-typedef struct {
-    ef_addr32 read;
-    ef_addr32 unget;
-    ef_addr32 cursor;
-    uint32_t width;
-    uint8_t flags;
-    uint8_t reserved[3];
-} ef_scan_string;
-
-EF_STATIC_ASSERT(scan_string_read_offset, offsetof(ef_scan_string, read) == 0);
-EF_STATIC_ASSERT(scan_string_unget_offset, offsetof(ef_scan_string, unget) == 4);
-EF_STATIC_ASSERT(scan_string_cursor_offset, offsetof(ef_scan_string, cursor) == 8);
-EF_STATIC_ASSERT(scan_string_flags_offset, offsetof(ef_scan_string, flags) == 0x10);
 
 /* 0xdf21b, 41 bytes. Read the next byte or set the end-of-input flag. */
 int32_t read_stream_byte_df21b(ef_addr32 stream)
