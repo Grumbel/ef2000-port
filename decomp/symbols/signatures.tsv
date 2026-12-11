@@ -4292,3 +4292,11 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000d8220	draw_horizon_clipped_quad			ebx,ecx,edx,esi,edi,ebp	0	Draw the current band and its viewport-edge fill polygon. Observed callback through slot 0x15bb38, with internal conditional branches and direct calls to 0xd8170.
 0x000d83b8	project_horizon_corners		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Project the near and far edges of a horizon band. Observed indirect position callback through slot 0x420e74.
 0x000d849c	rescale_horizon_corners		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Carry forward the last edge and project the next far edge. Observed indirect position callback through slot 0x420e70.
+0x000122a0	select_runtime_slot_group	AX:uint16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Clear the page secondary highlights and redraw the selected group. Direct callee shared by the observed group callbacks at 0x12f18 and 0x13a50.
+0x00012f18	select_cockpit_stores_panel			ebx,ecx,edx,esi,edi,ebp	0	Restore or apply the stores panel selection. Observed indexed callback through slot 0x121fea at 0x12188.
+0x0001303c	step_cockpit_range			ebx,edx,esi,edi,ebp	0	Step the cockpit range and release the momentary button. Observed indexed group callback through slot 0x122007.
+0x00013510	select_entry_lock_mode			ebx,ecx,edx,esi,edi,ebp	0	Apply the cockpit entry lock mode. Observed indexed group callback through slot 0x12222e.
+0x00013a50	select_cockpit_map_centering			ebx,ecx,edx,esi,edi,ebp	0	Apply map centering and the control panel selection. Observed indexed callback through slot 0x122333 at 0x12dfd.
+0x00013d8c	select_cockpit_text_panel			ebx,ecx,edx,esi,edi,ebp	0	Restore the scrolling text panel. Observed indexed group callback through slot 0x1224e6.
+0x00013e14	select_cockpit_radar_panel			ebx,ecx,edx,esi,edi,ebp	0	Toggle or restore the radar page controls. Observed indexed group callback through slot 0x1223fe.
+0x0001f910	reset_cockpit_scroll_text			ebx,ecx,edx,esi,edi,ebp	0	Reset the text cursor and restore the last message if the queue is empty. Direct callee of observed callback 0x13d8c.

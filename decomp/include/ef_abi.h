@@ -1711,6 +1711,15 @@ void apply_pending_394e0(void);
 void reset_table_39dc4(void);
 uint32_t guest_fn_121cc(uint32_t a, uint32_t b); /* 0x121cc */
 void toggle_page_button(int16_t slot, int16_t page); /* 0x12d90, button_toggle.c */
+void select_runtime_slot_group(uint16_t group, int16_t page); /* 0x122a0 */
+void select_cockpit_stores_panel(void); /* 0x12f18 */
+void step_cockpit_range(void); /* 0x1303c */
+void select_entry_lock_mode(void); /* 0x13510 */
+void select_cockpit_map_centering(void); /* 0x13a50 */
+void select_cockpit_text_panel(void); /* 0x13d8c */
+void select_cockpit_radar_panel(void); /* 0x13e14 */
+void reset_cockpit_scroll_text(void); /* 0x1f910 */
+
 void guest_fn_1d5cc(ef_addr32 p, int32_t v); /* 0x1d5cc */
 void guest_fn_1d778(ef_addr32 record); /* 0x1d778 */
 void guest_fn_1d7a4(ef_addr32 record); /* 0x1d7a4 */

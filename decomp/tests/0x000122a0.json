@@ -1,0 +1,24 @@
+{
+  "address": "0x122a0",
+  "function_size": 120,
+  "cases": [
+    {"name": "refresh_0_state_0_variant_0", "registers": {"eax": "0xabc00000", "edx": "0xdaef0001"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_0_variant_1", "registers": {"eax": "0xabc00000", "edx": "0xdaef0002"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_0_variant_2", "registers": {"eax": "0xabc00000", "edx": "0xdaef0003"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_1_variant_0", "registers": {"eax": "0xabc00001", "edx": "0xdaef0001"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_1_variant_1", "registers": {"eax": "0xabc00001", "edx": "0xdaef0002"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_1_variant_2", "registers": {"eax": "0xabc00001", "edx": "0xdaef0003"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_2_variant_0", "registers": {"eax": "0xabc00002", "edx": "0xdaef0001"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_2_variant_1", "registers": {"eax": "0xabc00002", "edx": "0xdaef0002"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_2_variant_2", "registers": {"eax": "0xabc00002", "edx": "0xdaef0003"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_3_variant_0", "registers": {"eax": "0xabc00003", "edx": "0xdaef0001"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_3_variant_1", "registers": {"eax": "0xabc00003", "edx": "0xdaef0002"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_3_variant_2", "registers": {"eax": "0xabc00003", "edx": "0xdaef0003"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_4_variant_0", "registers": {"eax": "0xabc00004", "edx": "0xdaef0001"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_4_variant_1", "registers": {"eax": "0xabc00004", "edx": "0xdaef0002"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_4_variant_2", "registers": {"eax": "0xabc00004", "edx": "0xdaef0003"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_5_variant_0", "registers": {"eax": "0xabc00005", "edx": "0xdaef0001"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_5_variant_1", "registers": {"eax": "0xabc00005", "edx": "0xdaef0002"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]},
+    {"name": "refresh_0_state_5_variant_2", "registers": {"eax": "0xabc00005", "edx": "0xdaef0003"}, "memory": [{"address": "0x11e7c", "hex": "0fbfc0ff048500001e00c3"}]}
+  ]
+}

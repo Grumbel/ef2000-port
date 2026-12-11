@@ -2195,3 +2195,18 @@ addr	size	type	name	evidence	notes
 0x00198464	1	uint8_t	g_input_button_was_held	0x1c53c clears it; 0x1c8f9 writes the previous action state	Input repeat latch
 0x0015baf2	16	ef_horizon_vertex[4]	g_horizon_corners	d83b8 and d849c	Projected terrain horizon band vertices.
 0x0015bb16	24	ef_horizon_clip_polygon	g_horizon_clip_polygon	d8220	Polygon filling the gap at the clipped horizon edge.
+0x00121f7c	56	int16_t[28]	g_runtime_slot_groups	cockpit slot callback disassembly	Sentinel-separated button slots for secondary highlights.
+0x00122886	1	uint8_t	g_cockpit_alert_enabled	cockpit slot callback disassembly	Cockpit alert and stores display toggle.
+0x00122885	1	uint8_t	g_cockpit_radar_page_enabled	cockpit slot callback disassembly	Toggle for the radar page controls.
+0x00122894	1	uint8_t	g_entry_lock_mode	cockpit slot callback disassembly	Selected lock mode for the active entry.
+0x00123791	1	uint8_t	g_cockpit_stores_panel	cockpit slot callback disassembly	Stores panel selection.
+0x00123793	1	uint8_t	g_cockpit_map_panel	cockpit slot callback disassembly	Moving-map panel selection.
+0x00123795	1	uint8_t	g_cockpit_radar_panel	cockpit slot callback disassembly	Shared radar and scrolling-text panel selection.
+0x001a81e6	1	uint8_t	g_cockpit_range_toggle_enabled	cockpit slot callback disassembly	Enable updating the paired cockpit range button.
+0x000831a0	4	ef_addr32	g_active_entry_block	cockpit slot callback disassembly	Pointer to the active entry with lock flags.
+0x001237ec	2	uint16_t	g_scroll_text_column	cockpit slot callback disassembly	Scrolling text column.
+0x001237ee	2	uint16_t	g_scroll_text_row	cockpit slot callback disassembly	Scrolling text row.
+0x001237f0	4	ef_addr32	g_scroll_text_cursor	cockpit slot callback disassembly	Current character of the scrolling text.
+0x001237f4	4	ef_addr32	g_scroll_last_text	cockpit slot callback disassembly	Most recently dequeued scrolling text.
+0x0019b114	2	uint16_t	g_scroll_text_queue_count	cockpit slot callback disassembly	Number of queued scroll text entries.
+0x00130e46	17	uint8_t[17]	g_scroll_default_text	cockpit slot callback disassembly	Default scrolling text message.
