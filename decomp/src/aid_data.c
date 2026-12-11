@@ -4,6 +4,34 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 
+#if defined(__WATCOMC__)
+#include "ef_globals.h"
+
+/* Convert at x87 precision, preserving the original integer store width. */
+static uint32_t store_aid_long(double value);
+#pragma aux store_aid_long = \
+    "call truncate_9d72c" "sub esp,8" "fistp qword ptr [esp]" \
+    "pop eax" "add esp,4" parm [8087] value [eax] modify exact [eax]
+
+static uint32_t store_aid_word(double value);
+#pragma aux store_aid_word = \
+    "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" \
+    "pop eax" parm [8087] value [eax] modify exact [eax]
+#endif
+
+/* The bounded native startup probe stops when the original would step
+ * outside its supported stream or tables. The guest parser uses the
+ * unchecked original indices. */
+#if defined(__WATCOMC__)
+#define AID_ROW_GUARD(stream, site) ((void)0)
+#define AID_NAME_GUARD(stream, site) ((void)0)
+#define AID_COUNT_GUARD(stream, object, row, column, site) ((void)0)
+#else
+#define AID_ROW_GUARD guest_tactcom_aid_row_guard_f80
+#define AID_NAME_GUARD guest_tactcom_aid_name_guard_f80
+#define AID_COUNT_GUARD guest_tactcom_aid_count_guard_f80
+#endif
+
 /* Aid.c ReadAidData(), 0x00000f80..0x00001119. The original initializes
  * four unrelated tables before attempting to open views/aid2.dat. Keep the
  * original record strides and the five-byte default identifier copy. */
@@ -54,8 +82,8 @@ void init_aid_data_tables_f80(void)
 /* 0x1269..0x14bd and 0x16f3..0x1947: the two relationship fields use the same source labels
  * but the second permits NONE. Keep the non-numeric order of the original
  * enum (WINGMAN=5, THREAT=6, MTHREAT=7). */
-static uint8_t aid_relationship_f80(ef_addr32 stream, uint32_t second,
-                                    uint32_t special_group)
+static void read_aid_relationship(ef_addr32 stream, uint8_t *relationship,
+                                  uint32_t second, uint32_t special_group)
 {
     static const struct { ef_addr32 name; uint8_t value; } labels[] = {
         { 0x0017f3fcu, 1u }, { 0x0017f404u, 2u },
@@ -64,15 +92,26 @@ static uint8_t aid_relationship_f80(ef_addr32 stream, uint32_t second,
         { 0x0017f42cu, 5u }
     };
     uint32_t i;
-    for (i = 0u; i < sizeof(labels) / sizeof(labels[0]); ++i)
-        if (ascii_stricmp_9d524(stream + 0x400u, labels[i].name) == 0)
-            return labels[i].value;
-    if (second && ascii_stricmp_9d524(stream + 0x400u, 0x0017f3bcu) == 0)
-        return 0u;
+    for (i = 0u; i < sizeof(labels) / sizeof(labels[0]); ++i) {
+        if (ascii_stricmp_9d524(labels[i].name, stream + 0x400u) == 0) {
+            *relationship = labels[i].value;
+            return;
+        }
+    }
+    if (second && ascii_stricmp_9d524(0x0017f3bcu, stream + 0x400u) == 0) {
+        *relationship = 0u;
+        return;
+    }
+#if defined(__WATCOMC__)
+    guest_callptr3_x(g_gui_error_hook, special_group ?
+        (second ? 0x0017f56cu : 0x0017f51cu) :
+        (second ? 0x0017f484u : 0x0017f434u),
+        stream + 0x400u, EF_U32(stream + 0x552u));
+#else
     guest_tactcom_aid_enum_boundary_f80(stream, special_group ?
         (second ? 0x00001931u : 0x000017efu) :
         (second ? 0x000014a7u : 0x00001365u));
-    return 0u; /* boundary does not return */
+#endif
 }
 
 /* 0x14de..0x1573: 0x9d55d loads a decimal; source constants at 0x17f5b9
@@ -84,6 +123,10 @@ static uint32_t aid_scaled_integer_f80(ef_addr32 stream,
                                        ef_addr32 scale_address, uint32_t word)
 {
     float scale = *(const float *)ef_guest_memory_ptr(scale_address);
+#if defined(__WATCOMC__)
+    double value = parse_decimal_9d55d(stream + 0x400u, 0u) * scale;
+    return word ? store_aid_word(value) : store_aid_long(value);
+#else
     long double value = (long double)guest_tactcom_view_decimal_9d55d(stream)
                       * (long double)scale;
     if (word) {
@@ -94,6 +137,7 @@ static uint32_t aid_scaled_integer_f80(ef_addr32 stream,
     if (value < -0x1p63L || value >= 0x1p63L)
         return (uint32_t)INT64_MIN;
     return (uint32_t)(int64_t)value;
+#endif
 }
 
 /* Both loops decode the same 0x3e-byte association objects. The original
@@ -107,15 +151,15 @@ static void read_aid_association_object_f80(ef_addr32 stream,
     uint32_t value;
 
     read_text_line_9d1e8(stream); /* relation: keyword, source, target */
-    guest_tactcom_aid_row_guard_f80(stream, special_group ? 0x000016deu : 0x00001254u);
+    AID_ROW_GUARD(stream, special_group ? 0x000016deu : 0x00001254u);
     read_next_token_9d278(stream);
     read_next_token_9d278(stream);
-    EF_U8(rec + 0x32u) = aid_relationship_f80(stream, 0u, special_group);
+    read_aid_relationship(stream, &EF_U8(rec + 0x32u), 0u, special_group);
     read_next_token_9d278(stream);
-    EF_U8(rec + 0x33u) = aid_relationship_f80(stream, 1u, special_group);
+    read_aid_relationship(stream, &EF_U8(rec + 0x33u), 1u, special_group);
 
     read_text_line_9d1e8(stream); /* two fixed-point values, ~ means zero */
-    guest_tactcom_aid_row_guard_f80(stream, special_group ? 0x00001953u : 0x000014c9u);
+    AID_ROW_GUARD(stream, special_group ? 0x00001953u : 0x000014c9u);
     read_next_token_9d278(stream);
     read_next_token_9d278(stream);
     EF_U32(rec + 0x36u) = aid_scaled_integer_f80(stream, 0x0017f5b9u, 0u);
@@ -125,16 +169,16 @@ static void read_aid_association_object_f80(ef_addr32 stream,
     EF_U32(rec + 0x3au) = value;
 
     read_text_line_9d1e8(stream); /* scaled 16-bit value */
-    guest_tactcom_aid_row_guard_f80(stream, special_group ? 0x000019d4u : 0x00001544u);
+    AID_ROW_GUARD(stream, special_group ? 0x000019d4u : 0x00001544u);
     read_next_token_9d278(stream);
     read_next_token_9d278(stream);
     EF_U16(rec + 0x34u) = (uint16_t)aid_scaled_integer_f80(stream, 0x0017f5bdu, 1u);
 
     read_text_line_9d1e8(stream); /* identifier, copied without padding */
-    guest_tactcom_aid_row_guard_f80(stream, special_group ? 0x00001a0cu : 0x0000157cu);
+    AID_ROW_GUARD(stream, special_group ? 0x00001a0cu : 0x0000157cu);
     read_next_token_9d278(stream);
     read_next_token_9d278(stream);
-    guest_tactcom_aid_name_guard_f80(stream, special_group ? 0x00001a32u : 0x000015a5u);
+    AID_NAME_GUARD(stream, special_group ? 0x00001a32u : 0x000015a5u);
     copy_string_9d749(rec, stream + 0x400u);
 }
 
@@ -148,27 +192,27 @@ static uint32_t read_aid_regular_groups_f80(ef_addr32 stream)
     ef_addr32 token = stream + 0x400u;
 
     read_text_line_9d1e8(stream);
-    guest_tactcom_aid_row_guard_f80(stream, 0x0000120eu);
+    AID_ROW_GUARD(stream, 0x0000120eu);
     read_text_line_9d1e8(stream);
-    guest_tactcom_aid_row_guard_f80(stream, 0x00001217u);
+    AID_ROW_GUARD(stream, 0x00001217u);
     for (group = 1u; group < 8u; ++group) {
         ef_addr32 grid = 0x001961f8u + group * 0x33u;
         read_text_line_9d1e8(stream); /* group heading */
-        guest_tactcom_aid_row_guard_f80(stream, 0x00001238u);
+        AID_ROW_GUARD(stream, 0x00001238u);
         row = 0u;
         do {
             read_text_line_9d1e8(stream); /* option heading */
-            guest_tactcom_aid_row_guard_f80(stream, 0x00001244u);
+            AID_ROW_GUARD(stream, 0x00001244u);
             read_next_token_9d278(stream);
             column = 0u;
             do {
-                guest_tactcom_aid_count_guard_f80(stream, object_index, row,
+                AID_COUNT_GUARD(stream, object_index, row,
                                                   column, 0x00001252u);
                 read_aid_association_object_f80(stream, object_index, 0u);
                 EF_U8(grid + 1u + row * 10u + column) = (uint8_t)object_index;
                 ++object_index;
                 read_text_line_9d1e8(stream);
-                guest_tactcom_aid_row_guard_f80(stream, 0x000015cbu);
+                AID_ROW_GUARD(stream, 0x000015cbu);
                 read_next_token_9d278(stream);
                 ++column;
             } while (ascii_stricmp_9d524(token, 0x0017f4d4u) == 0);
@@ -185,39 +229,47 @@ static uint32_t read_aid_regular_groups_f80(ef_addr32 stream)
  * 0x34-byte record (key + count instead of a single count byte). */
 static void read_aid_special_groups_f80(ef_addr32 stream, uint32_t object_index)
 {
-    uint32_t group, row, column, name_index;
+    uint32_t group, row, column;
+    int16_t name_index;
     ef_addr32 token = stream + 0x400u;
 
     read_text_line_9d1e8(stream);
-    guest_tactcom_aid_row_guard_f80(stream, 0x00001633u);
+    AID_ROW_GUARD(stream, 0x00001633u);
     read_next_token_9d278(stream);
     for (group = 0u; group < 2u; ++group) {
         ef_addr32 grid = 0x00196190u + group * 0x34u;
         read_next_token_9d278(stream);
-        for (name_index = 0u; name_index < 27u; ++name_index)
-            if (ascii_stricmp_9d524(token,
-                  0x00120d31u + name_index * 0x1eu) == 0)
+        for (name_index = 0; ; ++name_index) {
+            if (ascii_stricmp_9d524(
+                  0x00120d31u + (uint32_t)name_index * 0x1eu, token) == 0)
                 break;
-        if (name_index == 27u)
-            guest_tactcom_aid_unknown_special_f80(stream);
+            if (name_index == 27) {
+#if defined(__WATCOMC__)
+                guest_callptr3_x(g_gui_error_hook, 0x0017f4e4u,
+                                 token, EF_U32(stream + 0x552u));
+#else
+                guest_tactcom_aid_unknown_special_f80(stream);
+#endif
+            }
+        }
         EF_U8(grid) = (uint8_t)name_index;
 
         read_text_line_9d1e8(stream); /* special group heading */
-        guest_tactcom_aid_row_guard_f80(stream, 0x000016c2u);
+        AID_ROW_GUARD(stream, 0x000016c2u);
         row = 0u;
         do {
             read_text_line_9d1e8(stream); /* option heading */
-            guest_tactcom_aid_row_guard_f80(stream, 0x000016ceu);
+            AID_ROW_GUARD(stream, 0x000016ceu);
             read_next_token_9d278(stream);
             column = 0u;
             do {
-                guest_tactcom_aid_count_guard_f80(stream, object_index, row,
+                AID_COUNT_GUARD(stream, object_index, row,
                                                   column, 0x000016dcu);
                 read_aid_association_object_f80(stream, object_index, 1u);
                 EF_U8(grid + 2u + row * 10u + column) = (uint8_t)object_index;
                 ++object_index;
                 read_text_line_9d1e8(stream);
-                guest_tactcom_aid_row_guard_f80(stream, 0x00001a58u);
+                AID_ROW_GUARD(stream, 0x00001a58u);
                 read_next_token_9d278(stream);
                 ++column;
             } while (ascii_stricmp_9d524(token, 0x0017f4d4u) == 0);
@@ -226,24 +278,30 @@ static void read_aid_special_groups_f80(ef_addr32 stream, uint32_t object_index)
     }
 }
 
-void read_aid_data_prefix_f80(ef_addr32 frame)
+static void read_aid_data(ef_addr32 frame, ef_addr32 stream)
 {
     uint32_t handle, i;
-    ef_addr32 stream;
 
     init_aid_data_tables_f80();
     build_default_path_9c980(frame);
     strcat_9ca57(frame, 0x0017f3c4u);
+#if defined(__WATCOMC__)
+    handle = open_resource_9ccb8(frame);
+    if (handle == UINT32_MAX)
+        guest_callptr2_x(g_gui_error_hook, 0x0017f3d4u, frame);
+    else
+        stream = new_stream_9d114(handle);
+#else
     handle = guest_fn_9ccb8(frame);
     EF_U32(frame + 0x70u) = handle;
     if (handle == UINT32_MAX)
         guest_callptr2_x(EF_U32(0x00132a74u), 0x0017f3d4u, frame);
-
     stream = new_stream_9d114(handle);
+#endif
     read_text_line_9d1e8(stream); /* first mapping block heading */
     for (i = 0; i < 27u; ++i) {
         read_text_line_9d1e8(stream);
-        guest_tactcom_aid_row_guard_f80(stream, 0x00001171u);
+        AID_ROW_GUARD(stream, 0x00001171u);
         read_next_token_9d278(stream);
         read_next_token_9d278(stream);
         EF_U8(0x00196fcau + i) = (uint8_t)parse_int(stream + 0x400u);
@@ -252,14 +310,35 @@ void read_aid_data_prefix_f80(ef_addr32 frame)
     read_text_line_9d1e8(stream); /* second mapping block heading */
     for (i = 0; i < 8u; ++i) {
         read_text_line_9d1e8(stream);
-        guest_tactcom_aid_row_guard_f80(stream, 0x000011cbu);
+        AID_ROW_GUARD(stream, 0x000011cbu);
         read_next_token_9d278(stream);
         read_next_token_9d278(stream);
         EF_U8(0x00196390u + i) = (uint8_t)parse_int(stream + 0x400u);
     }
     i = read_aid_regular_groups_f80(stream);
     read_aid_special_groups_f80(stream, i);
+#if defined(__WATCOMC__)
+    tail_jump_9d088(stream);
+    close_request_9ce84(handle);
+#else
     guest_tactcom_view_release_stream_9d088(stream);
     guest_tactcom_view_close_handle_9ce84(handle);
+#endif
     reset_selection_state_1ad8();
 }
+
+
+#if defined(__WATCOMC__)
+/* 0x00000f80: load views/aid2.dat and reset the selector. EBX supplies
+ * the stream only if the resource-open error callback returns. */
+void read_aid_data_f80(ef_addr32 fallback_stream)
+{
+    char path[100];
+    read_aid_data((ef_addr32)(uintptr_t)path, fallback_stream);
+}
+#else
+void read_aid_data_prefix_f80(ef_addr32 frame)
+{
+    read_aid_data(frame, 0u);
+}
+#endif

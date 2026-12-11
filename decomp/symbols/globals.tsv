@@ -2150,3 +2150,10 @@ addr	size	type	name	evidence	notes
 0x001959d4	8	double	g_contact_density_scale	original 11c584 ASM	Scale applied to contact force density
 0x0018ea94	38	char[]	g_mission_path_alloc_error	original b8510 ASM	Waypoint allocation diagnostic
 0x0018eabc	38	char[]	g_mission_group_alloc_error	original b8510 ASM	Waypoint allocation diagnostic
+0x001a7850	144	ef_tactical_ring_offset[]	g_radar_ring	646d4	36 pairs of screen offsets
+0x001282b0	1	uint8_t	g_radar_ring_ready	646d4	Nonzero once ring offsets have been built
+0x001a81e7	1	uint8_t	g_radar_range_index	646d4	Selects the current radar range
+0x0012829c	16	int32_t[]	g_radar_ranges	646d4	Range presets used by contact and label calculations
+0x001a81be	2	int16_t	g_radar_altitude_filter	646d4	Radar altitude filter threshold
+0x0012dd0e	1	uint8_t	g_map_marker_alternate	646d4	Set by the radar for marker kinds other than 1
+0x001860ac	8	char[]	g_radar_range_label	646d4	Range label format string

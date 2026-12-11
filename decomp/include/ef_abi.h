@@ -4120,8 +4120,18 @@ void guest_fn_5d48c_w(int32_t a, int32_t b); /* 0x5d48c EAX/EDX */
 void guest_fn_5d080_w(uint32_t a); /* 0x5d080 EAX */
 void guest_fn_9cfdc_w(uint32_t a); /* 0x9cfdc EAX */
 void guest_fn_30214_w(void); /* 0x30214 */
+void read_gen_sequences_30214(void);
+#if defined(__WATCOMC__)
+#pragma aux read_gen_sequences_30214 modify exact [eax]
+#pragma aux guest_fn_30214_w modify exact [eax]
+#endif
 void guest_fn_2ff44_w(void); /* 0x2ff44 */
 void guest_fn_f80_w(void); /* 0xf80 */
+void read_aid_data_f80(ef_addr32 fallback_stream);
+#if defined(__WATCOMC__)
+#pragma aux read_aid_data_f80 parm [ebx] modify exact [eax]
+#pragma aux guest_fn_f80_w modify exact [eax]
+#endif
 void init_aid_data_tables_f80(void);
 void read_aid_data_prefix_f80(ef_addr32 frame);
 void guest_tactcom_aid_row_guard_f80(ef_addr32 stream, uint32_t site);
@@ -7414,6 +7424,7 @@ void set_pylon_shapes_8f07c(ef_addr32 unit); /* 0x8f07c */
 void detect_cpu_f2819(void); /* 0xf2819, ebx/ecx/ebp preserved */
 uint32_t unpack_ra_10da50(ef_addr32 packed, ef_addr32 out); /* 0x10da50, callee pops both */
 void fill_colour_record_ba13c(ef_addr32 rec, uint8_t key); /* 0xba13c */
+void draw_radar_display_646d4(int16_t index);
 void draw_map_marker_640b8(int16_t x, int16_t y, uint16_t kind, uint8_t label); /* 0x640b8 */
 uint32_t roll_code_chance_bbf1c(uint8_t code); /* 0xbbf1c */
 uint32_t record_class_code_bb7c0(ef_addr32 rec); /* 0xbb7c0 */

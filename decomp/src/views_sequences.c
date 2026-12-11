@@ -4,6 +4,32 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 
+#if defined(__WATCOMC__)
+#include "ef_globals.h"
+
+static int32_t view_fistp_305e1(double value);
+#pragma aux view_fistp_305e1 = \
+    "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" \
+    "pop eax" parm [8087] value [eax] modify exact [eax]
+
+#define VIEW_DECIMAL(stream) parse_decimal_9d55d((stream) + 0x400u, 0u)
+#define VIEW_COPY_GUARD(stream, length) ((void)0)
+#else
+#define VIEW_DECIMAL guest_tactcom_view_decimal_9d55d
+
+static void view_copy_guard(ef_addr32 stream, uint32_t length)
+{
+    if (length == 0x20u)
+        guest_tactcom_view_name_guard_30407(stream);
+    else if (length == 0x1eu)
+        guest_tactcom_view_string_guard_3053d(stream, length);
+    else
+        guest_tactcom_view_string_guard_30577(stream, length);
+}
+
+#define VIEW_COPY_GUARD view_copy_guard
+#endif
+
 /* 0x30214..0x3024e: Initialize the 40 generic sequence slots in Views.c.
  * The original copies exactly five bytes (including the name terminator)
  * from the default sequence name, then writes the default index word. */
@@ -86,12 +112,14 @@ static void set_view_camera_mode_30423(ef_addr32 rec, ef_addr32 token)
  * 0x9d55d decimal reader (bounded by a host adapter for this GCC probe),
  * 0x9d72c truncation and x87 FISTP. Keep the original float constants
  * resident in the loaded image rather than duplicating them here. */
+#if !defined(__WATCOMC__)
 static int32_t view_fistp_305e1(long double value)
 {
     if (!(value >= -2147483648.0L && value < 2147483648.0L))
         return INT32_MIN;
     return (int32_t)value;
 }
+#endif
 
 static void read_view_numeric_token_305e1(ef_addr32 stream, ef_addr32 rec,
                                           uint32_t option)
@@ -101,7 +129,7 @@ static void read_view_numeric_token_305e1(ef_addr32 stream, ef_addr32 rec,
     int32_t result;
 
     read_next_token_9d278(stream);
-    value = guest_tactcom_view_decimal_9d55d(stream);
+    value = VIEW_DECIMAL(stream);
     if (option == 0u || option == 1u) {
         scale = *(const float *)ef_guest_memory_ptr(0x00182a0du);
         result = view_fistp_305e1((long double)scale - (long double)value);
@@ -147,7 +175,7 @@ static void read_view_vector_307f2(ef_addr32 stream, ef_addr32 rec,
     for (i = 0; i < 3u; ++i) {
         double value;
         read_next_token_9d278(stream);
-        value = guest_tactcom_view_decimal_9d55d(stream);
+        value = VIEW_DECIMAL(stream);
         EF_U32(rec + field + 4u * i) =
             (uint32_t)view_fistp_305e1((long double)value * (long double)scale);
     }
@@ -168,7 +196,7 @@ static void read_view_word_vector_30b0f(ef_addr32 stream, ef_addr32 rec,
     for (i = 0; i < count; ++i) {
         double value;
         read_next_token_9d278(stream);
-        value = guest_tactcom_view_decimal_9d55d(stream);
+        value = VIEW_DECIMAL(stream);
         EF_U16(rec + field + 2u * i) =
             (uint16_t)view_fistp_305e1((long double)value * (long double)scale);
     }
@@ -190,7 +218,7 @@ static void read_view_hud_word_30ead(ef_addr32 stream, ef_addr32 rec,
 {
     double value;
     read_next_token_9d278(stream);
-    value = guest_tactcom_view_decimal_9d55d(stream);
+    value = VIEW_DECIMAL(stream);
     EF_U16(rec + field) = (uint16_t)view_fistp_305e1((long double)value);
 }
 
@@ -232,8 +260,14 @@ static void finish_view_record_310f7(ef_addr32 frame, ef_addr32 stream,
 {
     uint32_t i;
     uint32_t count = EF_U32(rec + 0x78u);
+    (void)stream;
     if (count != 0u && count != 3u)
+#if defined(__WATCOMC__)
+        guest_callptr3_x(g_gui_error_hook, 0x001829acu,
+                         count, (uint32_t)(int32_t)EF_S16(frame + 0x90u));
+#else
         guest_tactcom_view_count_boundary_31116(stream);
+#endif
     if (EF_U8(rec + 0x3cu) == 2u) {
         uint32_t distances[3];
         for (i = 0; i < 3u; ++i) {
@@ -263,11 +297,11 @@ static void read_view_text_options_304fc(ef_addr32 frame, ef_addr32 stream,
         read_next_token_9d278(stream);
         if (ascii_stricmp_9d524(stream + 0x400u, 0x00182828u) == 0) {
             read_next_token_9d278(stream);
-            guest_tactcom_view_string_guard_3053d(stream, 0x1eu);
+            VIEW_COPY_GUARD(stream, 0x1eu);
             copy_string_9d749(rec + 0x1eu, stream + 0x400u);
         } else if (ascii_stricmp_9d524(stream + 0x400u, 0x00182830u) == 0) {
             read_next_token_9d278(stream);
-            guest_tactcom_view_string_guard_30577(stream, 0x0fu);
+            VIEW_COPY_GUARD(stream, 0x0fu);
             copy_string_9d749(rec + 0x40u, stream + 0x400u);
         } else if (ascii_stricmp_9d524(stream + 0x400u, 0x00182834u) == 0) {
             read_next_token_9d278(stream);
@@ -311,67 +345,93 @@ static void read_view_text_options_304fc(ef_addr32 frame, ef_addr32 stream,
             finish_view_record_310f7(frame, stream, rec);
             return;
         } else {
+#if defined(__WATCOMC__)
+            guest_callptr3_x(g_gui_error_hook, 0x0018297cu,
+                stream + 0x400u, (uint32_t)(int32_t)EF_S16(frame + 0x90u));
+#else
             guest_tactcom_view_unknown_option_boundary_310d8(stream);
+#endif
         }
     }
 }
 
-/* 0x30214..0x3122b: Bounded ReadGenSeqs() prefix. The original opens the
- * constructed BG\\views\\views2.dat path at 0x9ccb8, reports a missing file
- * through the two-argument fatal callback at 0x132a74, or passes a successful
- * resource handle to the recovered 0x9d114 stream constructor. Its recovered
- * line/token helpers identify a '#' record start; this prefix initializes
- * that record, copies its bounded name, decodes its camera mode and handles
- * text, scalar, vector, look-at, clamp, HUD, instrument and cockpit options.
- * END validates and advances the slot index; non-'#' lines are skipped.
- * EOF calls the 0x9d088 stream release then the 0x9ce84 handle close,
- * returning to the next reader in apply_options_82cec. */
-void read_gen_sequences_prefix_30214(ef_addr32 frame)
+/* 0x30214..0x3122b: Load generic camera records from views2.dat. */
+static void read_gen_sequences(ef_addr32 frame, ef_addr32 stream)
 {
     uint32_t handle;
-    ef_addr32 stream;
 
     init_gen_sequence_slots_30214();
     build_default_path_9c980(frame);
     EF_U16(frame + 0x90u) = 0u;
     strcat_9ca57(frame, 0x00182794u);
+#if defined(__WATCOMC__)
+    handle = open_resource_9ccb8(frame);
+    if (handle == UINT32_MAX)
+        guest_callptr2_x(g_gui_error_hook, 0x001827a8u, frame);
+    else
+        stream = new_stream_9d114(handle);
+#else
     handle = guest_fn_9ccb8(frame);
     EF_U32(frame + 0x84u) = handle;
-    if (handle == UINT32_MAX)
+    if (handle == UINT32_MAX) {
         guest_callptr2_x(EF_U32(0x00132a74u), 0x001827a8u, frame);
-    else {
-        stream = new_stream_9d114(handle);
-        EF_U8(stream) = 0x63u;
-        for (;;) {
-            int32_t index = EF_S16(frame + 0x90u);
-            ef_addr32 rec;
-            if (index >= 40)
-                guest_tactcom_view_invalid_index_boundary_3120b(stream);
-            read_text_line_9d1e8(stream);
-            read_next_token_9d278(stream);
-            if (ascii_stricmp_9d524(stream + 0x400u, 0x0018274cu) != 0) {
-                if (EF_U8(stream) == 0u) {
-                    guest_tactcom_view_release_stream_9d088(stream);
-                    guest_tactcom_view_close_handle_9ce84(handle);
-                    return;
-                }
-                continue;
-            }
-            if (index < 0 || index >= 40)
-                guest_tactcom_view_invalid_index_boundary_3120b(stream);
-            init_view_record_302e1((uint32_t)index);
-            rec = 0x0019cbb0u + (uint32_t)index * 0xa1u;
-            read_next_token_9d278(stream);
-            guest_tactcom_view_name_guard_30407(stream);
-            copy_string_9d749(rec, stream + 0x400u);
-            read_text_line_9d1e8(stream);
-            read_next_token_9d278(stream);
-            read_next_token_9d278(stream);
-            set_view_camera_mode_30423(rec, stream + 0x400u);
-            read_view_text_options_304fc(frame, stream, rec);
-            EF_U16(frame + 0x90u) = (uint16_t)(index + 1);
-        }
+        return;
     }
+    stream = new_stream_9d114(handle);
+#endif
+    EF_U8(stream) = 0x63u;
+    while (EF_U8(stream) != 0u) {
+        int32_t index = EF_S16(frame + 0x90u);
+        ef_addr32 rec;
+        if (index >= 40) {
+#if !defined(__WATCOMC__)
+            guest_tactcom_view_invalid_index_boundary_3120b(stream);
+#endif
+            break;
+        }
+        read_text_line_9d1e8(stream);
+        read_next_token_9d278(stream);
+        if (ascii_stricmp_9d524(0x0018274cu, stream + 0x400u) != 0)
+            continue;
+        init_view_record_302e1((uint32_t)index);
+        rec = 0x0019cbb0u + (uint32_t)index * 0xa1u;
+        read_next_token_9d278(stream);
+        VIEW_COPY_GUARD(stream, 0x20u);
+        copy_string_9d749(rec, stream + 0x400u);
+        read_text_line_9d1e8(stream);
+        read_next_token_9d278(stream);
+        read_next_token_9d278(stream);
+        set_view_camera_mode_30423(rec, stream + 0x400u);
+        read_view_text_options_304fc(frame, stream, rec);
+        EF_U16(frame + 0x90u) = (uint16_t)(index + 1);
+    }
+#if defined(__WATCOMC__)
+    tail_jump_9d088(stream);
+    close_request_9ce84(handle);
+#else
+    guest_tactcom_view_release_stream_9d088(stream);
+    guest_tactcom_view_close_handle_9ce84(handle);
+#endif
+}
+
+#if defined(__WATCOMC__)
+static ef_addr32 view_fallback_stream(void);
+#pragma aux view_fallback_stream = "mov eax,ebp" value [eax] modify exact [eax]
+
+static void load_gen_sequences(ef_addr32 fallback_stream)
+{
+    char frame[0x94];
+    read_gen_sequences((ef_addr32)(uintptr_t)frame, fallback_stream);
+}
+
+void read_gen_sequences_30214(void)
+{
+    load_gen_sequences(view_fallback_stream());
+}
+#else
+void read_gen_sequences_prefix_30214(ef_addr32 frame)
+{
+    read_gen_sequences(frame, 0u);
 }
 
 /* 0x2ff44..0x2ff7b: Initialize the twenty 0x9c-byte sequence-list slots.
@@ -497,3 +557,5 @@ void read_sequence_lists_prefix_2ff44(ef_addr32 frame)
     EF_U8(0x001a53dcu) = 0u;
     EF_U16(0x0019e5e5u) = EF_U16(0x001f71cau);
 }
+
+#endif

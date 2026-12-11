@@ -1,4 +1,7 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x000646d4	draw_radar_display_646d4	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x2334f passes the signed widget index.
+0x00030214	read_gen_sequences_30214	EBP:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	EBP is consumed only if the resource-open error callback returns.
+0x00000f80	read_aid_data_f80	EBX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	EBX is consumed only if the resource-open error callback returns.
 0x00010750	record_combat_result_10750	AX:int16_t,DX:int16_t,BX:int16_t		ecx,esi,edi,ebp	0	0x10750..0x10a9a; append a combat result record
 0x00010a9c	record_node_result_10a9c	AX:int16_t,DX:int16_t,BX:int16_t		ecx,esi,edi,ebp	0	0x10a9c..0x10f26; append a scene-node hit combat result record
 0x000110ec	record_ground_result_110ec	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	0x110ec..0x1155f; append a ground hit combat result record

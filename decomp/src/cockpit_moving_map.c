@@ -7,22 +7,13 @@
 #include "ef_structs/object_relation.h"
 #include "ef_structs/world_grid.h"
 
-typedef struct EF_PACKED map_display_box {
-    int16_t x, y, width, height;
-    int8_t background_slot;
-    uint8_t overlays;
-} map_display_box;
-
 typedef struct EF_PACKED map_quad {
     uint16_t count;
     ef_route_point texture[4];
     ef_route_point screen[4];
 } map_quad;
 
-EF_STATIC_ASSERT(map_display_box_size, sizeof(map_display_box) == 10);
 EF_STATIC_ASSERT(map_quad_screen_offset, offsetof(map_quad, screen) == 18);
-
-extern map_display_box g_map_display_boxes[];
 
 static int32_t truncate_map_value(double value);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)

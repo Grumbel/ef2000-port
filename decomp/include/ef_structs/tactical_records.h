@@ -74,6 +74,15 @@ EF_STATIC_ASSERT(ef_tactical_line_y0_off, offsetof(ef_tactical_line, y0) == 4);
 EF_STATIC_ASSERT(ef_tactical_line_x1_off, offsetof(ef_tactical_line, x1) == 6);
 EF_STATIC_ASSERT(ef_tactical_line_y1_off, offsetof(ef_tactical_line, y1) == 8);
 
+typedef struct EF_PACKED map_display_box {
+    int16_t x, y, width, height;
+    int8_t background_slot;
+    uint8_t overlays;
+} map_display_box;
+EF_STATIC_ASSERT(map_display_box_size, sizeof(map_display_box) == 10);
+EF_STATIC_ASSERT(map_display_box_slot, offsetof(map_display_box, background_slot) == 8);
+EF_STATIC_ASSERT(map_display_box_overlays, offsetof(map_display_box, overlays) == 9);
+
 typedef struct EF_PACKED ef_tactical_ring_offset {
     int16_t x;
     int16_t y;
