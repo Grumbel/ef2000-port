@@ -6492,7 +6492,7 @@ uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count)
     }
     available = stack_used_dcb74();
     if (available < 0xb0u)
-        guest_fn_11d695();
+        stack_overflow_11d695();
     capacity = available < 0x230u ? 0x80u : 0x200u;
 #ifdef __WATCOMC__
     buffer = (uint8_t *)__alloca(capacity);

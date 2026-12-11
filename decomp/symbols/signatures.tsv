@@ -4265,3 +4265,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0006d948	update_pursuit_controls			ebx,ecx,edx,esi,edi,ebp	0	Caller at 24efa ignores scratch EAX. Four-entry jump table in CS contains instructions within the function.
 0x00070a58	steer_taxi_route_70a58			ebx,ecx,edx,esi,edi,ebp	0	Caller 6c488 at 6c518; global route state, no register or stack inputs.
 0x00118910	calculate_x87_atan	ST0:float10,ST1:float10	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	FPATAN replacement: ST1=y, ST0=x become atan2(y,x); FPCW restored; exception flags in the low FPSW byte are merged by caller 0x10848c.
+0x0011d695	stack_overflow_11d695			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0011d695 (15 bytes); loads EAX=0x17e606 message and EDX=1 for 0x11d258; no return in the original (padding and table data follow)

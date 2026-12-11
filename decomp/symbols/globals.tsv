@@ -1886,3 +1886,4 @@ addr	size	type	name	evidence	notes
 0x00195d44	4	float	g_x87_atan_segment_width	0x1189c3 fmul after fild	0.0625
 0x00195d48	60	X87Extended[6]	g_x87_atan_series	0x1189f1..0x118a27 fld tbyte	arctangent series coefficients of u^2..u^12 (10-byte stride, ascending power)
 0x00195d84	272	X87AtanSegment[17]	g_x87_atan_segment_angles	0x118a61 fld tbyte [ecx+0x195d84] with ecx=k*16	atan(k/16) for k=0..16
+0x0017e606	18	char[18]	g_stack_overflow_message	0x11d695 mov eax	"Stack Overflow!\r\n" for the fatal exit

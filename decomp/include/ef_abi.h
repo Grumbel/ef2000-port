@@ -5159,7 +5159,6 @@ int32_t stdout_printf_cd12e(ef_addr32 fmt, ...);
 int32_t open_file_fa485(ef_addr32 name, uint32_t flags, ...);
 int32_t file_size_a7b3c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 name);
 uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count);
-void guest_fn_11d695(void); /* 0x11d695 stack exhaustion path */
 int32_t open_shared_fa4a9(ef_addr32 name, uint32_t flags, uint32_t share, uint32_t mode);
 int32_t guest_fn_fa4a9_x(ef_addr32 name, uint32_t oflag, uint32_t shflag, uint32_t pmode); /* 0xfa4a9 cdecl (open/sopen) */
 
@@ -7738,6 +7737,7 @@ void report_error_11d258(ef_addr32 message, uint32_t code);
 void run_exit_handlers_9bdbb(uint32_t eax, uint32_t edx);
 void fatal_exit_1e9(ef_addr32 message, uint32_t code);
 void report_error_11d258(ef_addr32 message, uint32_t code);
+void stack_overflow_11d695(void);
 
 void show_status_ac780(void);
 void show_status_ac780(void);

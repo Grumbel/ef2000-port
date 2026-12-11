@@ -1083,3 +1083,10 @@ not establish that all bytes already claimed as instructions are code.
 Private reports: `local/11d695-body-holes-20261117.tsv` and
 `local/11d695-flow-gaps-20261117.tsv`. Keep the tracker size and blocked
 state unchanged until a reviewed repair also handles the returning path.
+
+Resolved 2026-12-11: the tracker now gives `0x11d695` its 15-byte code
+body (`stack_overflow_11d695`, `decomp/src/stack_overflow.c`). No game code
+writes the debugger flag `0x17ee30`, so the call returns only after a
+debugger has resumed the INT3. The original then executes padding and table
+data, which has no defined behavior. The C ends that path with an explicit
+second call to the fatal exit `0x1e9`.

@@ -581,6 +581,7 @@ extern double g_taxi_cross_track_limit; /* 0x001868a1 */
 extern double g_taxi_heading_limit; /* 0x001868a9 */
 extern double g_taxi_along_track_limit; /* 0x001868b1 */
 extern char g_taxi_manoeuvre_error[]; /* 0x00186854 */
+extern char g_stack_overflow_message[]; /* 0x0017e606 */
 extern ef_addr32 g_route_roster; /* 0x001972e0 */
 extern double g_route_search_offset_scale; /* 0x001803cc */
 extern double g_route_coordinate_scale; /* 0x0018682a */
