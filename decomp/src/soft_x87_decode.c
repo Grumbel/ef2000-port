@@ -65,6 +65,29 @@ static uint32_t read_soft_x87_instruction_dword(ef_addr32 addr, uint16_t selecto
     "push es" "mov es,dx" "mov eax,dword ptr es:[eax]" "pop es" \
     parm [eax] [edx] value [eax] modify exact [eax]
 
+/* The interpreter keeps the last memory operand selector in ES. */
+static void select_soft_x87_operand_segment(uint16_t selector);
+#pragma aux select_soft_x87_operand_segment = "mov es,ax" parm [eax] modify exact []
+
+static uint32_t read_soft_x87_operand_dword(ef_addr32 addr);
+#pragma aux read_soft_x87_operand_dword = "mov eax,dword ptr es:[eax]" \
+    parm [eax] value [eax] modify exact [eax]
+
+static uint16_t read_soft_x87_operand_word(ef_addr32 addr);
+#pragma aux read_soft_x87_operand_word = "mov ax,word ptr es:[eax]" \
+    parm [eax] value [ax] modify exact [eax]
+
+static void write_soft_x87_operand_dword(ef_addr32 addr, uint32_t value);
+#pragma aux write_soft_x87_operand_dword = "mov dword ptr es:[eax],edx" \
+    parm [eax] [edx] modify exact []
+
+static void write_soft_x87_operand_word(ef_addr32 addr, uint16_t value);
+#pragma aux write_soft_x87_operand_word = "mov word ptr es:[eax],dx" \
+    parm [eax] [edx] modify exact []
+
+static uint32_t soft_x87_string_flags(void);
+#pragma aux soft_x87_string_flags = "pushfd" "pop eax" value [eax] modify exact [eax]
+
 static uint32_t read_soft_x87_handler(const ef_addr32 *entry);
 #pragma aux read_soft_x87_handler = "mov eax,dword ptr cs:[eax]" \
     parm [eax] value [eax] modify exact [eax]
@@ -196,6 +219,57 @@ typedef enum soft_x87_arithmetic {
     SOFT_X87_ADD, SOFT_X87_MUL, SOFT_X87_SUB, SOFT_X87_DIV
 } soft_x87_arithmetic;
 
+/* These leaves can raise a software x87 exception. The original exception
+ * entry takes the live environment in EBP even when the exception is masked. */
+static void divide_soft_x87_records(ef_addr32 left, ef_addr32 right,
+                                    ef_addr32 result, ef_addr32 context);
+#pragma aux divide_soft_x87_records = \
+    "push ebp" "mov ebp,ecx" "call combine_records_efbaf" "pop ebp" \
+    parm [eax] [edx] [ebx] [ecx] modify exact [eax edx]
+
+static void widen_soft_x87_double(uint32_t low, uint32_t high, ef_addr32 result,
+                                  ef_addr32 context);
+#pragma aux widen_soft_x87_double = \
+    "push ebp" "mov ebp,ecx" "call double_to_extended_effb4" "pop ebp" \
+    parm [eax] [edx] [ebx] [ecx] modify exact [eax edx]
+
+static uint64_t narrow_soft_x87_double(ef_addr32 value, ef_addr32 context);
+#pragma aux narrow_soft_x87_double = \
+    "push ebp" "mov ebp,ecx" "call soft_extended_to_double_bits_f00b3" "pop ebp" \
+    parm [eax] [ecx] value [edx eax] modify exact [eax edx]
+
+static void calculate_soft_x87(soft_x87_arithmetic operation,
+                                const soft_x87_value *left,
+                                const soft_x87_value *right, soft_x87_value *result)
+{
+    ef_addr32 a = (ef_addr32)(uintptr_t)left;
+    ef_addr32 b = (ef_addr32)(uintptr_t)right;
+    ef_addr32 out = (ef_addr32)(uintptr_t)result;
+
+    switch (operation) {
+    case SOFT_X87_ADD: combine_records_ef950(a, b, out); break;
+    case SOFT_X87_MUL: combine_records_efd84(a, b, out); break;
+    case SOFT_X87_SUB: combine_records_negated_ef942(a, b, out); break;
+    case SOFT_X87_DIV:
+        divide_soft_x87_records(a, b, out,
+            (ef_addr32)(uintptr_t)&g_soft_x87_decode_environment);
+        break;
+    }
+}
+
+static int known_soft_x87_precision(ef_addr32 resume)
+{
+    return resume == 0xee22c || resume == 0xee360 || resume == 0xee39c;
+}
+
+static void round_soft_x87_result(soft_x87_decode_environment *env, uint32_t top)
+{
+    if (env->precision_resume == 0xee360)
+        round_soft_x87_slot(&env->slots[top], 40);
+    else if (env->precision_resume == 0xee39c)
+        round_soft_x87_slot(&env->slots[top], 11);
+}
+
 static int apply_soft_x87_arithmetic(soft_x87_decode_environment *env,
                                     ef_addr32 handler, uint32_t top, uint32_t source)
 {
@@ -203,10 +277,8 @@ static int apply_soft_x87_arithmetic(soft_x87_decode_environment *env,
     uint32_t left = top, right = source;
     int pop = 0;
     soft_x87_arithmetic operation;
-    ef_addr32 a, b, out;
-    ef_addr32 resume = env->precision_resume;
 
-    if (resume != 0xee22c && resume != 0xee360 && resume != 0xee39c)
+    if (!known_soft_x87_precision(env->precision_resume))
         return 0;
 
     /* The original pop variants round the new ST(0), regardless of the
@@ -244,23 +316,13 @@ static int apply_soft_x87_arithmetic(soft_x87_decode_environment *env,
         break;
     }
 
-    a = (ef_addr32)(uintptr_t)&env->slots[left];
-    b = (ef_addr32)(uintptr_t)&env->slots[right];
-    out = (ef_addr32)(uintptr_t)&env->slots[destination];
-    switch (operation) {
-    case SOFT_X87_ADD: combine_records_ef950(a, b, out); break;
-    case SOFT_X87_MUL: combine_records_efd84(a, b, out); break;
-    case SOFT_X87_SUB: combine_records_negated_ef942(a, b, out); break;
-    case SOFT_X87_DIV: combine_records_efbaf(a, b, out); break;
-    }
+    calculate_soft_x87(operation, &env->slots[left], &env->slots[right],
+                       &env->slots[destination]);
     if (pop) {
         pop_soft_x87_slot(env, top);
         top = (top + 1u) & 7u;
     }
-    if (resume == 0xee360)
-        round_soft_x87_slot(&env->slots[top], 40);
-    else if (resume == 0xee39c)
-        round_soft_x87_slot(&env->slots[top], 11);
+    round_soft_x87_result(env, top);
     return 1;
 }
 
@@ -364,6 +426,259 @@ static int apply_soft_x87_stack_operation(soft_x87_interrupt_frame *frame,
     return 1;
 }
 
+typedef enum soft_x87_memory_format {
+    SOFT_X87_SINGLE, SOFT_X87_INT32, SOFT_X87_DOUBLE, SOFT_X87_INT16,
+    SOFT_X87_EXTENDED, SOFT_X87_UINT32
+} soft_x87_memory_format;
+
+static void load_soft_x87_value(soft_x87_value *value, ef_addr32 source,
+                                soft_x87_memory_format format)
+{
+    ef_addr32 out = (ef_addr32)(uintptr_t)value;
+    uint32_t low, high;
+
+    switch (format) {
+    case SOFT_X87_SINGLE:
+        float_to_extended_f017a(read_soft_x87_operand_dword(source), out);
+        break;
+    case SOFT_X87_INT32:
+        int_to_extended_eff6e((int32_t)read_soft_x87_operand_dword(source), out);
+        break;
+    case SOFT_X87_DOUBLE:
+        low = read_soft_x87_operand_dword(source);
+        high = read_soft_x87_operand_dword(source + 4);
+        widen_soft_x87_double(low, high, out,
+            (ef_addr32)(uintptr_t)&g_soft_x87_decode_environment);
+        break;
+    case SOFT_X87_INT16:
+        int_to_extended_eff6e((int16_t)read_soft_x87_operand_word(source), out);
+        break;
+    case SOFT_X87_EXTENDED:
+        value->low = read_soft_x87_operand_dword(source);
+        value->high = read_soft_x87_operand_dword(source + 4);
+        value->exponent = read_soft_x87_operand_word(source + 8);
+        break;
+    case SOFT_X87_UINT32:
+        uint_to_extended_eff7f(read_soft_x87_operand_dword(source), out);
+        break;
+    }
+}
+
+static int apply_soft_x87_memory_arithmetic(soft_x87_decode_environment *env,
+                                           const soft_x87_dispatch *dispatch,
+                                           uint32_t top, uint32_t opcode)
+{
+    static const ef_addr32 handlers[4][8] = {
+        { 0xee589, 0xee5a8, 0xee5c7, 0xee5e3, 0xee5ff, 0xee61e, 0xee63d, 0xee65c },
+        { 0xee757, 0xee776, 0xee795, 0xee7b1, 0xee7cd, 0xee7ec, 0xee80b, 0xee82a },
+        { 0xee8e3, 0xee906, 0xee929, 0xee949, 0xee969, 0xee98c, 0xee9af, 0xee9d2 },
+        { 0xeeb42, 0xeeb63, 0xeeb84, 0xeeba2, 0xeebc0, 0xeebe1, 0xeec02, 0xeec23 }
+    };
+    static const soft_x87_arithmetic operations[8] = {
+        SOFT_X87_ADD, SOFT_X87_MUL, SOFT_X87_ADD, SOFT_X87_ADD,
+        SOFT_X87_SUB, SOFT_X87_SUB, SOFT_X87_DIV, SOFT_X87_DIV
+    };
+    uint32_t operation = dispatch->ebx >> 3;
+    int compare = operation == 2 || operation == 3;
+    soft_x87_memory_format format = (soft_x87_memory_format)(opcode >> 1);
+    soft_x87_value *st0 = &env->slots[top];
+    soft_x87_value *operand = &env->scratch;
+
+    if (dispatch->handler != handlers[format][operation] ||
+        (!compare && !known_soft_x87_precision(env->precision_resume)))
+        return 0;
+
+    select_soft_x87_operand_segment(dispatch->operand_segment);
+    load_soft_x87_value(operand, dispatch->esi, format);
+    if (compare) {
+        compare_soft_x87_slots(env, st0, operand);
+        if (operation == 3)
+            pop_soft_x87_slot(env, top);
+    } else {
+        if (operation == 5 || operation == 7)
+            calculate_soft_x87(operations[operation], operand, st0, st0);
+        else
+            calculate_soft_x87(operations[operation], st0, operand, st0);
+        round_soft_x87_result(env, top);
+    }
+    return 1;
+}
+
+static void store_soft_x87_value(soft_x87_decode_environment *env,
+                                 soft_x87_value *value, ef_addr32 destination,
+                                 soft_x87_memory_format format, int pop)
+{
+    ef_addr32 addr = (ef_addr32)(uintptr_t)value;
+    soft_x87_value saved;
+    uint64_t bits;
+    int32_t integer;
+
+    switch (format) {
+    case SOFT_X87_SINGLE:
+        write_soft_x87_operand_dword(destination, extended_to_float_f0034(addr));
+        break;
+    case SOFT_X87_DOUBLE:
+        bits = narrow_soft_x87_double(addr, (ef_addr32)(uintptr_t)env);
+        write_soft_x87_operand_dword(destination, (uint32_t)bits);
+        write_soft_x87_operand_dword(destination + 4, (uint32_t)(bits >> 32));
+        break;
+    case SOFT_X87_EXTENDED:
+        write_soft_x87_operand_dword(destination, value->low);
+        write_soft_x87_operand_dword(destination + 4, value->high);
+        write_soft_x87_operand_word(destination + 8, value->exponent);
+        break;
+    case SOFT_X87_INT16:
+    case SOFT_X87_INT32:
+    case SOFT_X87_UINT32:
+        if (!pop)
+            copy_soft_x87_value(&saved, value);
+        round_extended_f023f(addr, env->control & 0x0c00u);
+        integer = format == SOFT_X87_UINT32 ? (int32_t)extended_to_int_eff04(addr)
+                                           : extended_to_int_efeff(addr);
+        if (format == SOFT_X87_INT16) {
+            if (integer != (int16_t)integer)
+                integer = 0x8000;
+            write_soft_x87_operand_word(destination, (uint16_t)integer);
+        } else {
+            write_soft_x87_operand_dword(destination, (uint32_t)integer);
+        }
+        if (!pop)
+            copy_soft_x87_value(value, &saved);
+        break;
+    }
+}
+
+/* The environment image is seven dwords, including its reserved words.
+ * FSAVE and FRSTOR serialize the physical slots starting at TOP. */
+static void transfer_soft_x87_environment(soft_x87_decode_environment *env,
+                                          ef_addr32 operand, int load, int slots)
+{
+    volatile uint32_t *header = (volatile uint32_t *)env;
+    int32_t direction = (soft_x87_string_flags() & 0x0400u) ? -1 : 1;
+    uint32_t i, top;
+
+    for (i = 0; i < 7; ++i) {
+        if (load)
+            *header = read_soft_x87_operand_dword(operand);
+        else
+            write_soft_x87_operand_dword(operand, *header);
+        header += direction;
+        operand += direction * 4;
+    }
+    if (!slots)
+        return;
+
+    top = (env->status >> 11) & 7u;
+    for (i = 0; i < 8; ++i) {
+        soft_x87_value *slot = &env->slots[(top + i) & 7u];
+
+        if (direction > 0) {
+            if (load)
+                load_soft_x87_value(slot, operand, SOFT_X87_EXTENDED);
+            else
+                store_soft_x87_value(env, slot, operand, SOFT_X87_EXTENDED, 0);
+        } else {
+            /* The original uses two MOVSD and one MOVSW with the live DF.
+             * With DF set, accesses continue below the start of this slot. */
+            volatile uint32_t *word = (volatile uint32_t *)slot;
+            volatile uint16_t *tail = (volatile uint16_t *)(word - 2);
+            if (load) {
+                word[0] = read_soft_x87_operand_dword(operand);
+                word[-1] = read_soft_x87_operand_dword(operand - 4);
+                *tail = read_soft_x87_operand_word(operand - 8);
+            } else {
+                write_soft_x87_operand_dword(operand, word[0]);
+                write_soft_x87_operand_dword(operand - 4, word[-1]);
+                write_soft_x87_operand_word(operand - 8, *tail);
+            }
+        }
+        operand += direction * 10;
+    }
+    if (!load) {
+        env->control = 0x033fu;
+        env->status = 0;
+        env->tags = 0xffffu;
+        env->precision_resume = 0xee22c;
+    }
+}
+
+static int apply_soft_x87_memory_operation(const soft_x87_dispatch *dispatch,
+                                          uint32_t top, uint32_t opcode)
+{
+    soft_x87_decode_environment *env = &g_soft_x87_decode_environment;
+    ef_addr32 operand = dispatch->esi;
+    soft_x87_memory_format format;
+    int pop = 0;
+    uint32_t pushed;
+
+    if ((opcode & 1u) == 0)
+        return apply_soft_x87_memory_arithmetic(env, dispatch, top, opcode);
+
+    switch (dispatch->handler) {
+    case 0xee584: case 0xeecf8:
+        select_soft_x87_operand_segment(dispatch->operand_segment);
+        return 1;
+    case 0xeed37:
+        select_soft_x87_operand_segment(dispatch->operand_segment);
+        pop_soft_x87_slot(env, top);
+        return 1;
+    case 0xee6d7: case 0xee735: case 0xeeac2: case 0xeeb09:
+        select_soft_x87_operand_segment(dispatch->operand_segment);
+        transfer_soft_x87_environment(env, operand,
+            dispatch->handler == 0xee6d7 || dispatch->handler == 0xeeac2,
+            dispatch->handler == 0xeeac2 || dispatch->handler == 0xeeb09);
+        return 1;
+    case 0xee6f5:
+        select_soft_x87_operand_segment(dispatch->operand_segment);
+        env->control = read_soft_x87_operand_word(operand);
+        switch (env->control & 0x0300u) {
+        case 0x0300: env->precision_resume = 0xee22c; break;
+        case 0x0200: env->precision_resume = 0xee39c; break;
+        default: env->precision_resume = 0xee360; break;
+        }
+        return 1;
+    case 0xee749: case 0xeeb34:
+        select_soft_x87_operand_segment(dispatch->operand_segment);
+        write_soft_x87_operand_word(operand,
+            dispatch->handler == 0xee749 ? env->control : env->status);
+        return 1;
+    case 0xee67b: format = SOFT_X87_SINGLE; break;
+    case 0xee849: format = SOFT_X87_INT32; break;
+    case 0xeea3c: format = SOFT_X87_DOUBLE; break;
+    case 0xeec44: format = SOFT_X87_INT16; break;
+    case 0xee9f5: format = SOFT_X87_EXTENDED; break;
+    case 0xeecfd: format = SOFT_X87_UINT32; break;
+    default:
+        goto store;
+    }
+    pushed = (top + 7u) & 7u;
+    select_soft_x87_operand_segment(dispatch->operand_segment);
+    set_soft_x87_top(env, pushed);
+    set_soft_x87_tag(env, pushed, 0);
+    load_soft_x87_value(&env->slots[pushed], operand, format);
+    return 1;
+
+store:
+    switch (dispatch->handler) {
+    case 0xee6c6: pop = 1; /* fall through */
+    case 0xee6b5: format = SOFT_X87_SINGLE; break;
+    case 0xee8bf: pop = 1; /* fall through */
+    case 0xee883: format = SOFT_X87_INT32; break;
+    case 0xeeaad: pop = 1; /* fall through */
+    case 0xeea7a: format = SOFT_X87_DOUBLE; break;
+    case 0xeecc8: pop = 1; /* fall through */
+    case 0xeec80: format = SOFT_X87_INT16; break;
+    case 0xeea8f: pop = 1; format = SOFT_X87_EXTENDED; break;
+    case 0xeed3c: pop = 1; format = SOFT_X87_UINT32; break;
+    default: return 0;
+    }
+    select_soft_x87_operand_segment(dispatch->operand_segment);
+    store_soft_x87_value(env, &env->slots[top], operand, format, pop);
+    if (pop)
+        pop_soft_x87_slot(env, top);
+    return 1;
+}
+
 static void plan_soft_x87_dispatch(soft_x87_interrupt_frame *frame,
                                    soft_x87_dispatch *dispatch);
 #pragma aux plan_soft_x87_dispatch parm [eax] [edx] modify exact [eax ecx edx]
@@ -423,6 +738,11 @@ opcode_found:
         dispatch->ebx = key;
         dispatch->handler = read_soft_x87_handler(&g_soft_x87_memory_handlers[key]);
         dispatch->form = SOFT_X87_MEMORY;
+        frame->instruction = cursor;
+        if (apply_soft_x87_memory_operation(dispatch, top, opcode)) {
+            cursor = frame->instruction;
+            goto next_instruction;
+        }
     } else {
         uint32_t reg = modrm == 0xf8 && opcode == 1 ? 1u : modrm & 7u;
         dispatch->ebx = modrm & 7u;
