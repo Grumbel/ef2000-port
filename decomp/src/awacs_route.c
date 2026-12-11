@@ -222,3 +222,132 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 			EF_U8(group + GROUP_KIND), 2, (uint16_t)i, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
 	}
 }
+
+/* CAP and AWACS use the same eight-point layout with different orbit shapes. */
+static double cap_base_heading(uint8_t region, int16_t area)
+{
+	switch (region) {
+	case 0:
+		if (area < 10)
+			return 30.0;
+		return area < 13 ? 185.0 : 270.0;
+	case 1:
+		if (area < 12)
+			return 60.0;
+		if (area < 15)
+			return 10.0;
+		if (area < 17)
+			return 350.0;
+		return area < 22 ? 315.0 : 330.0;
+	case 4:
+		return 320.0;
+	case 5:
+		return 350.0;
+	default:
+		/* Regions 2 and 3 set zero. Other values have no heading
+		 * assignment in the original and are outside the region table. */
+		return 0.0;
+	}
+}
+
+static int16_t cap_random_offset(int16_t base, int negative)
+{
+	int offset = (int)(uint16_t)step_generator_a45b3() % 5 + 10 + base;
+
+	return (int16_t)(negative ? -offset : offset);
+}
+
+static void stamp_cap_recovery(ef_addr32 flight, ef_addr32 station, int16_t rate,
+                               uint8_t flight_count)
+{
+	int32_t interval = (int32_t)truncate_9d72c(g_cap_slot_interval / (double)rate);
+	ef_addr32 last = route_point(flight, EF_S16(flight + FLIGHT_POINTS) - 1);
+	ef_addr32 preceding;
+	int32_t slot_minutes;
+
+	EF_U16(last + POINT_SLOT) = (uint16_t)find_free_slot_run_b58a8(station,
+		(int16_t)(EF_S16(route_point(flight, 0) + POINT_SLOT) + interval),
+		flight_count);
+	slot_minutes = EF_S16(last + POINT_SLOT) * rate;
+	EF_U16(last + POINT_HOUR) = (uint16_t)(int32_t)truncate_9d72c(
+		(double)slot_minutes * g_cap_minutes_to_hours + (double)g_campaign_hour);
+	EF_U16(last + POINT_MINUTE) = (uint16_t)(slot_minutes % 60 + g_campaign_minute);
+	EF_U16(last + POINT_FIELD_14) = 0u;
+	EF_U8(last + POINT_KIND) = 2u;
+	EF_U16(last + POINT_SPEED) = 0u;
+	EF_U16(last + POINT_TIME) = 0u;
+	EF_U32(last + POINT_X) = EF_U32(station + STATION_X);
+	EF_U32(last + POINT_Y) = EF_U32(station + STATION_Y);
+	EF_U16(last + POINT_HEADING) = EF_U16(station + STATION_HEADING);
+	EF_U16(last + POINT_PITCH) = EF_U16(station + STATION_PITCH);
+
+	preceding = route_point(flight, EF_S16(flight + FLIGHT_POINTS) - 2);
+	slot_minutes = EF_S16(last + POINT_HOUR) * 60 + EF_S16(last + POINT_MINUTE) - 12;
+	EF_U16(preceding + POINT_HOUR) = (uint16_t)(slot_minutes / 60);
+	EF_U16(preceding + POINT_MINUTE) = (uint16_t)(slot_minutes % 60);
+	EF_U16(preceding + POINT_FIELD_14) = 0u;
+}
+
+/* 0xb5fe8, 2179 bytes. Choose the CAP orbit for the first flight,
+ * allocate and build its waypoints, then reserve the departure and
+ * recovery station slots. */
+void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slot)
+{
+	double shape_x[6];
+	double shape_y[6];
+	int16_t sector = g_cap_orbit_sector;
+	int16_t offset = (int16_t)((sector / 4) * 10);
+	double heading;
+	int16_t centre_x;
+	int16_t centre_y;
+	int16_t cruise;
+	ef_addr32 flight;
+	ef_addr32 waypoints;
+	uint8_t flight_count;
+	int16_t speed;
+	int16_t rate;
+	int first_negative;
+	int second_negative;
+
+	memcpy(shape_x, g_cap_orbit_shape_x, sizeof shape_x);
+	memcpy(shape_y, g_cap_orbit_shape_y, sizeof shape_y);
+	heading = cap_base_heading(EF_U8(station + STATION_VARIANT),
+		EF_S16(station + STATION_AREA)) + (double)(sector * 90 +
+		(sector >= 4 && sector < 8 ? 45 : 0));
+	heading = (double)(((int32_t)truncate_9d72c(heading) + random_below_10()) % 360);
+
+	first_negative = heading > 0.0 && heading <= g_cap_quadrant_limits[1];
+	second_negative = heading > g_cap_quadrant_limits[0] &&
+		heading <= g_cap_quadrant_limits[2];
+	centre_x = cap_random_offset(offset, first_negative);
+	centre_y = cap_random_offset(offset, second_negative);
+	cruise = random_coin() ? 120 : 90;
+
+	waypoints = guest_fn_cc6c0_3(ROUTE_ALLOC_SIZE, (ef_addr32)(uintptr_t)g_cap_route_error,
+		ROUTE_ALLOC_SIZE);
+	flight = EF_U32(group + GROUP_FLIGHTS);
+	EF_U32(flight + FLIGHT_ROUTE) = waypoints;
+	plan_orbit_route_b59a8(flight, EF_S16(station + STATION_X), EF_S16(station + STATION_Y),
+		centre_x, centre_y, cruise, heading, (ef_addr32)(uintptr_t)shape_x,
+		(ef_addr32)(uintptr_t)shape_y, 6, 1, 7);
+
+	flight = EF_U32(group + GROUP_FLIGHTS);
+	speed = (int16_t)(int32_t)truncate_9d72c(
+		EF_F64(TYPE_SPEED + TYPE_RECORD_SIZE * EF_U8(flight)) * g_cap_speed_to_knots);
+	EF_U16(flight + FLIGHT_SPEED) = (uint16_t)(int32_t)truncate_9d72c(
+		g_cap_speed_scale / (g_cap_speed_divisor / ((double)speed * g_cap_minutes_to_hours)));
+	EF_U16(flight + FLIGHT_POINTS) = ROUTE_POINTS;
+	EF_U16(flight + FLIGHT_MODE) = 0u;
+	EF_U32(flight + FLIGHT_FIELD_74) = 0u;
+	flight_count = EF_U8(group + GROUP_COUNT);
+	guest_fn_b5640(flight, station, (uint32_t)(int32_t)(int16_t)start_slot, 1u,
+		flight_count);
+	rate = (int16_t)divisor_for_rate(EF_S16(station + STATION_RATE));
+	stamp_cap_recovery(flight, station, rate, EF_U8(group + GROUP_COUNT));
+
+	set_table_entry_b4e74(EF_S16(route_point(flight, 0) + POINT_SLOT),
+		EF_U8(group + GROUP_KIND), 1, 0, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
+	flight = EF_U32(group + GROUP_FLIGHTS);
+	set_table_entry_b4e74(EF_S16(route_point(flight, 7) + POINT_SLOT),
+		EF_U8(group + GROUP_KIND), 2, 0, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
+}

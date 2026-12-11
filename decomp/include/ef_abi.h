@@ -4086,7 +4086,7 @@ uint32_t create_mission_f8e44(ef_addr32 template_, uint32_t arg_edx, ef_addr32 o
 uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t value,
 		ef_addr32 weights, ef_addr32 anchor, ef_addr32 owner, uint32_t area,
 		uint32_t target, uint32_t kind, uint32_t mask, ef_addr32 head); /* 0xb47e4, ret 0x1c */
-void guest_fn_b5fe8(ef_addr32 mission, ef_addr32 owner, int32_t kind); /* 0xb5fe8 EAX/EDX/BX, preserves ECX */
+void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slot);
 void guest_fn_b8510(ef_addr32 mission, uint32_t escort, ef_addr32 owner, uint32_t target,
 		int32_t kind, uint32_t value, ef_addr32 head); /* 0xb8510, ret 0xc */
 void guest_fn_b7d4c(ef_addr32 mission, ef_addr32 owner, uint32_t target, int32_t kind, uint32_t value); /* 0xb7d4c, ret 4 */
@@ -8569,7 +8569,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_1123a4_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_cc6c0_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_cc6c0_z parm caller [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_b5fe8 modify [eax ebx edx]
+#pragma aux build_cap_route_b5fe8 parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux guest_fn_b8510 modify [eax ebx ecx edx]
 #pragma aux guest_fn_b7d4c modify [eax ebx ecx edx]
 #pragma aux guest_fn_b80ac modify [eax ebx ecx edx]

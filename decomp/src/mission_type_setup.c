@@ -28,7 +28,7 @@ uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t v
 		init_sub_records_b4fb4(mission, owner);
 		break;
 	case 2:
-		guest_fn_b5fe8(mission, owner, kind16);
+		build_cap_route_b5fe8(mission, owner, kind16);
 		break;
 	case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
 	case 18: case 19:

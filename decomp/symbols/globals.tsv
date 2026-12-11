@@ -2026,3 +2026,13 @@ addr	size	type	name	evidence	notes
 0x00432358	8	double	g_control_sink_angle	original control response 118b60	control sink angle
 0x00432d98	8	double	g_control_sink_scale	original control response 118b60	control sink scale
 0x00195694	8	const double	g_control_sink_height_scale	original control response 118b60	control sink height scale
+0x000b46c0	48	const double[6]	g_cap_orbit_shape_x	original CAP route b5fe8	CAP orbit longitudinal shape
+0x000b46f0	48	const double[6]	g_cap_orbit_shape_y	original CAP route b5fe8	CAP orbit lateral shape
+0x0041f390	2	int16_t	g_cap_orbit_sector	original CAP route b5fe8	sector for CAP orbit rotation and offsets
+0x0018e954	1	const char[]	g_cap_route_error	original CAP route b5fe8	format for CAP waypoint allocation failure
+0x0018e979	24	const double[3]	g_cap_quadrant_limits	original CAP route b5fe8	three CAP heading boundaries
+0x0018e991	8	const double	g_cap_speed_to_knots	original CAP route b5fe8	aircraft type speed conversion
+0x0018e999	8	const double	g_cap_minutes_to_hours	original CAP route b5fe8	CAP time conversion
+0x0018e9a1	8	const double	g_cap_speed_divisor	original CAP route b5fe8	CAP speed denominator
+0x0018e9a9	8	const double	g_cap_speed_scale	original CAP route b5fe8	CAP speed numerator
+0x0018e9b1	8	const double	g_cap_slot_interval	original CAP route b5fe8	CAP arrival slots distance

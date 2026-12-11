@@ -1824,4 +1824,15 @@ extern double g_control_sink_angle; /* 0x00432358 */
 extern double g_control_sink_scale; /* 0x00432d98 */
 extern const double g_control_sink_height_scale; /* 0x00195694 */
 
+extern const double g_cap_orbit_shape_x[6]; /* 0x000b46c0 */
+extern const double g_cap_orbit_shape_y[6]; /* 0x000b46f0 */
+extern int16_t g_cap_orbit_sector; /* 0x0041f390 */
+extern const char g_cap_route_error[]; /* 0x0018e954 */
+extern const double g_cap_quadrant_limits[3]; /* 0x0018e979 */
+extern const double g_cap_speed_to_knots; /* 0x0018e991 */
+extern const double g_cap_minutes_to_hours; /* 0x0018e999 */
+extern const double g_cap_speed_divisor; /* 0x0018e9a1 */
+extern const double g_cap_speed_scale; /* 0x0018e9a9 */
+extern const double g_cap_slot_interval; /* 0x0018e9b1 */
+
 #endif
