@@ -372,39 +372,6 @@ void add_scaled_vector_97914(uint32_t obj)
     add_vector3(obj + 0x24u, t);
 }
 
-/* 0x8ba98, 60 bytes. Walk a list of length-prefixed records (word length at +0, zero ends); type byte at +2 of 0x11 links an effect via 0x8ba30 and 0x12 latches the mode word via 0x8b5f0. */
-void walk_effect_records_8ba98(uint32_t rec)
-{
-    for (;;) {
-        int16_t len = (int16_t)EF_U16(rec);
-        uint8_t type;
-        if (len == 0)
-            return;
-        type = (uint8_t)(EF_U8(rec + 2u) - 0xeu);
-        rec += 2u;
-        if (type == 3u)
-            link_effect_8ba30(rec);
-        else if (type == 4u)
-            latch_mode_word_8b5f0(rec);
-        rec += (uint32_t)(int32_t)len;
-    }
-}
-
-/* 0x8bad4, 68 bytes. Build the default path with suffix 0x18a86c, append the two names, look up the UI record for it and process its effect list. */
-void load_effect_list_8bad4(uint32_t first, uint32_t second)
-{
-    uint8_t buf[0x78];
-    ef_addr32 b = (uint32_t)(uintptr_t)buf;
-    ef_addr32 rec;
-    build_default_path_9c980(b);
-    strcat_9ca57(b, 0x0018a86cu);
-    strcat_9ca57(b, first);
-    strcat_9ca57(b, second);
-    rec = select_validated_ui_record(b);
-    if (rec != 0u)
-        walk_effect_records_8ba98(rec);
-}
-
 /* 0xa7dac, 70 bytes. Map the mode byte at [[0x4191d0]+0x10] (0..9) to a code through a jump table; out of range gives 0. */
 uint32_t mode_code_a7dac(void)
 {
