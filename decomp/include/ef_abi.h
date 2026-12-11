@@ -1014,6 +1014,11 @@ void wait_for_event_803e8(void); /* 0x803e8 */
 void guest_fn_46070(void); /* 0x46070 */
 uint32_t guest_fn_e7835(uint32_t value); /* 0xe7835 EAX */
 void guest_fn_46454(int32_t a, int32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t f); /* 0x46454 EAX/EDX/EBX/ECX + 2 stack, callee cleanup */
+void apply_unit_event_46454(uint32_t source_arg, int32_t target_arg, uint32_t kind_arg,
+                            uint32_t arg, uint32_t extra_a, uint32_t extra_b);
+#if defined(__WATCOMC__)
+#pragma aux apply_unit_event_46454 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
+#endif
 void guest_dispatch_event_triple(const uint32_t *triple, int32_t high_word); /* 0x1d5f4 EAX/EDX */
 void guest_fn_a3f30(void); /* 0xa3f30 */
 uint32_t guest_fn_741f0(ef_addr32 object); /* 0x741f0 EAX tail */
@@ -4064,6 +4069,7 @@ void draw_active_marker_e5088(void);
 void mpWPZoomToggle(void); /* 0x4eb8c */
 void guest_fn_4f0d4(void); /* 0x4f0d4 */
 void WarWonLostStartup(uint32_t arg); /* 0x42b04 EAX */
+void build_war_replay_events_d68c(void);
 void draw_war_replay_456e8(void); /* 0x456e8 */
 ef_addr32 create_route_slots_fc1e8(uint8_t side, uint8_t kind);
 int16_t create_site_pair_missions_f9448(int16_t next_id, ef_addr32 site_list,

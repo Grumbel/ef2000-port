@@ -653,7 +653,7 @@ addr	size	type	name	evidence	notes
 0x001817f3	8	double	g_weapon_rating_scale	16bac final x87 multiply	loaded after output stores
 0x001a53c0	2	int16_t	g_match_group_count	c964 captured loop bound and final writeback	signed low-word iteration
 0x00197320	16	uint16_t[]	g_debrief_roles	cccc role lookup; c964 tests nonzero	role index by group
-0x001a5280	2	uint16_t	g_match_group_id_first	c964 record group comparisons	word-stride table; extent unresolved
+0x001a5280	2 * count	int16_t[]	g_match_group_ids	c964 and d68c group comparisons	Group id by row
 0x001809b3	8	double	g_match_ratio_scale	c964 x87 ratio calculation	loaded once after division
 0x00197670	4	float	g_match_ratio	c964 final x87 store	single precision result
 0x00125846	1	uint8_t	g_frontend_connection_mode	37260 branch and 37254 store	mode one socket, mode three alternate path
@@ -2157,3 +2157,13 @@ addr	size	type	name	evidence	notes
 0x001a81be	2	int16_t	g_radar_altitude_filter	646d4	Radar altitude filter threshold
 0x0012dd0e	1	uint8_t	g_map_marker_alternate	646d4	Set by the radar for marker kinds other than 1
 0x001860ac	8	char[]	g_radar_range_label	646d4	Range label format string
+0x001a52b0	16 * count	uint16_t[][8]	g_match_group_member_ids	49bdc/d68c	Object identifier by roster row and member
+0x001a5330	16 * count	int16_t[][8]	g_match_group_object_slots	49bdc/d68c	Object slot by roster row and member
+0x001a4bb0	1600	uint16_t[][200]	g_unit_event_cooldowns	46454	Per-unit repeat-alert timers
+0x001a5228	1	uint8_t	g_unit_event_cooldown_active	46454	Set when a timer starts
+0x0012665a	2	uint16_t	g_unit_event_entry_delay	46454	Watched-grid roster draw delay
+0x001846de	8	double	g_unit_event_roster_distance	46454	Range for roster refresh
+0x001846e6	8	double	g_unit_event_grid_link_distance	46454	Maximum requested grid link distance
+0x001846ee	8	double	g_unit_event_node_distance	46454	Range for scene node link
+0x001846f6	8	double	g_unit_event_minimum_height	46454	Height gate for linked pages
+0x001846fe	8	double	g_unit_event_message_distance_scale	46454	Scale for queued distance argument
