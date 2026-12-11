@@ -1720,4 +1720,108 @@ extern uint8_t g_model_contact_count; /* 0x004ddee4 */
 extern double g_default_inertia_factors[7]; /* 0x00195130 */
 extern double g_model3_contact_reference[2]; /* 0x001950e8 */
 
+extern uint8_t g_approach_control_enabled; /* 0x00433979 */
+extern const double g_approach_minimum_command; /* 0x0019562c */
+extern double g_control_measured_command; /* 0x004644c0 */
+extern double g_control_sample_angle; /* 0x004644b8 */
+extern const double g_approach_angle_limit; /* 0x00195634 */
+extern const double g_approach_minimum_angle; /* 0x0019564c */
+extern double g_control_dynamic_pressure; /* 0x00432da0 */
+extern double g_control_air_density; /* 0x00432278 */
+extern double g_control_reference_area; /* 0x00433058 */
+extern const double g_control_speed_scale; /* 0x0019563c */
+extern const double g_control_load_scale; /* 0x00195644 */
+extern double g_control_upper_bound; /* 0x00432c40 */
+extern double g_control_upper_force; /* 0x004328c8 */
+extern uint8_t g_cancel_pitch_requested; /* 0x00433978 */
+extern double g_control_cancel_speed; /* 0x00432170 */
+extern const double g_control_cancel_speed_limit; /* 0x00195654 */
+extern double g_control_pitch_command; /* 0x00432940 */
+extern const double g_control_neutral_band; /* 0x0019565c */
+extern double g_control_pitch_angle; /* 0x00432298 */
+extern const double g_control_pitch_capture_limit; /* 0x00195664 */
+extern double g_control_roll_command; /* 0x00432890 */
+extern double g_control_roll_angle; /* 0x004321f8 */
+extern const double g_control_roll_capture_limit; /* 0x0019566c */
+extern const double g_control_roll_scale; /* 0x00195674 */
+extern uint8_t g_cancel_roll_requested; /* 0x00433975 */
+extern double g_control_filtered_lift; /* 0x00432828 */
+extern double g_control_lift_command; /* 0x004323b0 */
+extern double g_flight_control_time_step; /* 0x004330d0 */
+extern double g_control_filtered_warning; /* 0x004328b8 */
+extern uint8_t g_control_height_limit_enabled; /* 0x0043397c */
+extern double g_control_height_limit; /* 0x00432468 */
+extern uint8_t g_control_below_height_limit; /* 0x0043398a */
+extern const double g_control_minimum_speed; /* 0x0019567c */
+extern double g_control_speed; /* 0x00432200 */
+extern double g_control_saved_directional_demand; /* 0x004328e8 */
+extern double g_control_directional_demand; /* 0x00432998 */
+extern double g_control_saved_pitch_demand; /* 0x004328f0 */
+extern double g_control_pitch_demand; /* 0x00432990 */
+extern double g_control_saved_lateral_demand; /* 0x004328f8 */
+extern double g_control_lateral_demand; /* 0x00432948 */
+extern uint8_t g_control_dynamic_mode; /* 0x0043397f */
+extern uint8_t g_control_lift_enabled; /* 0x00433981 */
+extern double g_control_lift_gain; /* 0x00432c10 */
+extern double g_control_lift_gain_scale; /* 0x00432818 */
+extern double g_control_lift_offset; /* 0x00432ca0 */
+extern double g_control_lift_response; /* 0x00432c38 */
+extern double g_control_measured_lift; /* 0x00432cb0 */
+extern double g_control_target_lift; /* 0x00432c68 */
+extern double g_control_lift_feedback; /* 0x00432c28 */
+extern const double g_control_height_lift_scale; /* 0x00195684 */
+extern double g_control_lateral_gain; /* 0x00432b28 */
+extern double g_control_lateral_response; /* 0x00432908 */
+extern double g_control_directional_response; /* 0x004328e0 */
+extern double g_control_directional_gain; /* 0x00432ab0 */
+extern double g_control_trim_gain; /* 0x00432c08 */
+extern double g_control_trim_response; /* 0x00432968 */
+extern double g_control_pitch_arm; /* 0x00433068 */
+extern double g_control_pitch_moment; /* 0x00432980 */
+extern double g_control_lateral_base; /* 0x00432b20 */
+extern double g_control_lateral_reference; /* 0x00432a40 */
+extern double g_control_coupling; /* 0x00432c48 */
+extern double g_control_lateral_derivative; /* 0x00432b40 */
+extern double g_control_lateral_trim; /* 0x00432ac0 */
+extern double g_control_yaw_rate; /* 0x00432348 */
+extern double g_control_yaw_arm; /* 0x00433040 */
+extern double g_control_directional_derivative; /* 0x00432b30 */
+extern double g_control_cross_gain; /* 0x00432ae8 */
+extern double g_control_cross_feedback; /* 0x00432be0 */
+extern double g_control_directional_trim; /* 0x00432af0 */
+extern double g_control_roll_rate; /* 0x00432338 */
+extern double g_control_pitch_bias; /* 0x00432c00 */
+extern double g_control_pitch_bias_copy; /* 0x00432b48 */
+extern double g_control_pitch_feedback; /* 0x00432b78 */
+extern double g_control_pitch_rate; /* 0x00432340 */
+extern double g_control_pitch_derivative; /* 0x00432b80 */
+extern double g_control_trim_feedback; /* 0x00432ba8 */
+extern double g_control_pitch_offset; /* 0x00432938 */
+extern double g_control_pitch_coupling; /* 0x004329c8 */
+extern double g_control_lower_position; /* 0x00432880 */
+extern double g_control_upper_position; /* 0x00432840 */
+extern double g_control_upper_offset; /* 0x00432c30 */
+extern double g_control_lower_bound; /* 0x00432ca8 */
+extern double g_control_lower_force; /* 0x00432858 */
+extern double g_control_lower_pitch_limit; /* 0x00432838 */
+extern double g_control_upper_pitch_limit; /* 0x00432888 */
+extern double g_control_roll_scale_input; /* 0x00432318 */
+extern double g_control_roll_response; /* 0x00432830 */
+extern double g_control_yaw_response; /* 0x00432820 */
+extern double g_control_yaw_input; /* 0x004322c0 */
+extern double g_control_upper_position_error; /* 0x004328c0 */
+extern double g_control_lower_position_error; /* 0x00432848 */
+extern double g_control_roll_reference; /* 0x00432878 */
+extern double g_control_fixed_pitch; /* 0x004322e0 */
+extern double g_control_fixed_pitch_bias; /* 0x00432970 */
+extern double g_control_force_reference; /* 0x00432cc0 */
+extern uint8_t g_control_attitude_held; /* 0x00433983 */
+extern uint8_t g_control_previous_dynamic_mode; /* 0x0043397e */
+extern const double g_control_minimum_demand; /* 0x0019568c */
+extern uint8_t g_control_sink_check; /* 0x0043397d */
+extern double g_control_sink_angle_limit; /* 0x00432ad8 */
+extern double g_control_sink_angle; /* 0x00432358 */
+extern double g_control_sink_scale; /* 0x00432d98 */
+extern const double g_control_sink_height_scale; /* 0x00195694 */
+
 #endif

@@ -1923,3 +1923,106 @@ addr	size	type	name	evidence	notes
 0x004ddee4	1	uint8_t	g_model_contact_count	original flight model initializers	number of packed contact records
 0x00195130	56	double[7]	g_default_inertia_factors	original flight model initializers	default model inertia inputs and scaling constants
 0x001950e8	16	double[2]	g_model3_contact_reference	original flight model initializers	two model 3 contact spring reference positions
+0x00433979	1	uint8_t	g_approach_control_enabled	original control response 118b60	approach control enabled
+0x0019562c	8	const double	g_approach_minimum_command	original control response 118b60	approach minimum command
+0x004644c0	8	double	g_control_measured_command	original control response 118b60	control measured command
+0x004644b8	8	double	g_control_sample_angle	original control response 118b60	control sample angle
+0x00195634	8	const double	g_approach_angle_limit	original control response 118b60	approach angle limit
+0x0019564c	8	const double	g_approach_minimum_angle	original control response 118b60	approach minimum angle
+0x00432da0	8	double	g_control_dynamic_pressure	original control response 118b60	control dynamic pressure
+0x00432278	8	double	g_control_air_density	original control response 118b60	control air density
+0x00433058	8	double	g_control_reference_area	original control response 118b60	control reference area
+0x0019563c	8	const double	g_control_speed_scale	original control response 118b60	control speed scale
+0x00195644	8	const double	g_control_load_scale	original control response 118b60	control load scale
+0x00432c40	8	double	g_control_upper_bound	original control response 118b60	control upper bound
+0x004328c8	8	double	g_control_upper_force	original control response 118b60	control upper force
+0x00433978	1	uint8_t	g_cancel_pitch_requested	original control response 118b60	cancel pitch requested
+0x00432170	8	double	g_control_cancel_speed	original control response 118b60	control cancel speed
+0x00195654	8	const double	g_control_cancel_speed_limit	original control response 118b60	control cancel speed limit
+0x00432940	8	double	g_control_pitch_command	original control response 118b60	control pitch command
+0x0019565c	8	const double	g_control_neutral_band	original control response 118b60	control neutral band
+0x00432298	8	double	g_control_pitch_angle	original control response 118b60	control pitch angle
+0x00195664	8	const double	g_control_pitch_capture_limit	original control response 118b60	control pitch capture limit
+0x00432890	8	double	g_control_roll_command	original control response 118b60	control roll command
+0x004321f8	8	double	g_control_roll_angle	original control response 118b60	control roll angle
+0x0019566c	8	const double	g_control_roll_capture_limit	original control response 118b60	control roll capture limit
+0x00195674	8	const double	g_control_roll_scale	original control response 118b60	control roll scale
+0x00433975	1	uint8_t	g_cancel_roll_requested	original control response 118b60	cancel roll requested
+0x00432828	8	double	g_control_filtered_lift	original control response 118b60	control filtered lift
+0x004323b0	8	double	g_control_lift_command	original control response 118b60	control lift command
+0x004330d0	8	double	g_flight_control_time_step	original control response 118b60	flight control time step
+0x004328b8	8	double	g_control_filtered_warning	original control response 118b60	control filtered warning
+0x0043397c	1	uint8_t	g_control_height_limit_enabled	original control response 118b60	control height limit enabled
+0x00432468	8	double	g_control_height_limit	original control response 118b60	control height limit
+0x0043398a	1	uint8_t	g_control_below_height_limit	original control response 118b60	control below height limit
+0x0019567c	8	const double	g_control_minimum_speed	original control response 118b60	control minimum speed
+0x00432200	8	double	g_control_speed	original control response 118b60	control speed
+0x004328e8	8	double	g_control_saved_directional_demand	original control response 118b60	control saved directional demand
+0x00432998	8	double	g_control_directional_demand	original control response 118b60	control directional demand
+0x004328f0	8	double	g_control_saved_pitch_demand	original control response 118b60	control saved pitch demand
+0x00432990	8	double	g_control_pitch_demand	original control response 118b60	control pitch demand
+0x004328f8	8	double	g_control_saved_lateral_demand	original control response 118b60	control saved lateral demand
+0x00432948	8	double	g_control_lateral_demand	original control response 118b60	control lateral demand
+0x0043397f	1	uint8_t	g_control_dynamic_mode	original control response 118b60	control dynamic mode
+0x00433981	1	uint8_t	g_control_lift_enabled	original control response 118b60	control lift enabled
+0x00432c10	8	double	g_control_lift_gain	original control response 118b60	control lift gain
+0x00432818	8	double	g_control_lift_gain_scale	original control response 118b60	control lift gain scale
+0x00432ca0	8	double	g_control_lift_offset	original control response 118b60	control lift offset
+0x00432c38	8	double	g_control_lift_response	original control response 118b60	control lift response
+0x00432cb0	8	double	g_control_measured_lift	original control response 118b60	control measured lift
+0x00432c68	8	double	g_control_target_lift	original control response 118b60	control target lift
+0x00432c28	8	double	g_control_lift_feedback	original control response 118b60	control lift feedback
+0x00195684	8	const double	g_control_height_lift_scale	original control response 118b60	control height lift scale
+0x00432b28	8	double	g_control_lateral_gain	original control response 118b60	control lateral gain
+0x00432908	8	double	g_control_lateral_response	original control response 118b60	control lateral response
+0x004328e0	8	double	g_control_directional_response	original control response 118b60	control directional response
+0x00432ab0	8	double	g_control_directional_gain	original control response 118b60	control directional gain
+0x00432c08	8	double	g_control_trim_gain	original control response 118b60	control trim gain
+0x00432968	8	double	g_control_trim_response	original control response 118b60	control trim response
+0x00433068	8	double	g_control_pitch_arm	original control response 118b60	control pitch arm
+0x00432980	8	double	g_control_pitch_moment	original control response 118b60	control pitch moment
+0x00432b20	8	double	g_control_lateral_base	original control response 118b60	control lateral base
+0x00432a40	8	double	g_control_lateral_reference	original control response 118b60	control lateral reference
+0x00432c48	8	double	g_control_coupling	original control response 118b60	control coupling
+0x00432b40	8	double	g_control_lateral_derivative	original control response 118b60	control lateral derivative
+0x00432ac0	8	double	g_control_lateral_trim	original control response 118b60	control lateral trim
+0x00432348	8	double	g_control_yaw_rate	original control response 118b60	control yaw rate
+0x00433040	8	double	g_control_yaw_arm	original control response 118b60	control yaw arm
+0x00432b30	8	double	g_control_directional_derivative	original control response 118b60	control directional derivative
+0x00432ae8	8	double	g_control_cross_gain	original control response 118b60	control cross gain
+0x00432be0	8	double	g_control_cross_feedback	original control response 118b60	control cross feedback
+0x00432af0	8	double	g_control_directional_trim	original control response 118b60	control directional trim
+0x00432338	8	double	g_control_roll_rate	original control response 118b60	control roll rate
+0x00432c00	8	double	g_control_pitch_bias	original control response 118b60	control pitch bias
+0x00432b48	8	double	g_control_pitch_bias_copy	original control response 118b60	control pitch bias copy
+0x00432b78	8	double	g_control_pitch_feedback	original control response 118b60	control pitch feedback
+0x00432340	8	double	g_control_pitch_rate	original control response 118b60	control pitch rate
+0x00432b80	8	double	g_control_pitch_derivative	original control response 118b60	control pitch derivative
+0x00432ba8	8	double	g_control_trim_feedback	original control response 118b60	control trim feedback
+0x00432938	8	double	g_control_pitch_offset	original control response 118b60	control pitch offset
+0x004329c8	8	double	g_control_pitch_coupling	original control response 118b60	control pitch coupling
+0x00432880	8	double	g_control_lower_position	original control response 118b60	control lower position
+0x00432840	8	double	g_control_upper_position	original control response 118b60	control upper position
+0x00432c30	8	double	g_control_upper_offset	original control response 118b60	control upper offset
+0x00432ca8	8	double	g_control_lower_bound	original control response 118b60	control lower bound
+0x00432858	8	double	g_control_lower_force	original control response 118b60	control lower force
+0x00432838	8	double	g_control_lower_pitch_limit	original control response 118b60	control lower pitch limit
+0x00432888	8	double	g_control_upper_pitch_limit	original control response 118b60	control upper pitch limit
+0x00432318	8	double	g_control_roll_scale_input	original control response 118b60	control roll scale input
+0x00432830	8	double	g_control_roll_response	original control response 118b60	control roll response
+0x00432820	8	double	g_control_yaw_response	original control response 118b60	control yaw response
+0x004322c0	8	double	g_control_yaw_input	original control response 118b60	control yaw input
+0x004328c0	8	double	g_control_upper_position_error	original control response 118b60	control upper position error
+0x00432848	8	double	g_control_lower_position_error	original control response 118b60	control lower position error
+0x00432878	8	double	g_control_roll_reference	original control response 118b60	control roll reference
+0x004322e0	8	double	g_control_fixed_pitch	original control response 118b60	control fixed pitch
+0x00432970	8	double	g_control_fixed_pitch_bias	original control response 118b60	control fixed pitch bias
+0x00432cc0	8	double	g_control_force_reference	original control response 118b60	control force reference
+0x00433983	1	uint8_t	g_control_attitude_held	original control response 118b60	control attitude held
+0x0043397e	1	uint8_t	g_control_previous_dynamic_mode	original control response 118b60	control previous dynamic mode
+0x0019568c	8	const double	g_control_minimum_demand	original control response 118b60	control minimum demand
+0x0043397d	1	uint8_t	g_control_sink_check	original control response 118b60	control sink check
+0x00432ad8	8	double	g_control_sink_angle_limit	original control response 118b60	control sink angle limit
+0x00432358	8	double	g_control_sink_angle	original control response 118b60	control sink angle
+0x00432d98	8	double	g_control_sink_scale	original control response 118b60	control sink scale
+0x00195694	8	const double	g_control_sink_height_scale	original control response 118b60	control sink height scale

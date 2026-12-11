@@ -3924,7 +3924,12 @@ void guest_fn_110123_s(void); /* 0x110123 */
 void guest_fn_e6120_s(uint32_t a); /* 0xe6120 EAX */
 void guest_fn_e6144_s(uint32_t a); /* 0xe6144 EAX */
 void guest_fn_10944c_s(void); /* 0x10944c */
-void guest_fn_118b60_s(void); /* 0x118b60 */
+void update_flight_control_response_118b60(void);
+void guest_fn_11fd90_control(void); /* 0x11fd90 */
+#ifdef __WATCOMC__
+#pragma aux update_flight_control_response_118b60 parm [] modify exact [eax]
+#pragma aux guest_fn_11fd90_control parm [] modify exact [eax]
+#endif
 void guest_fn_10e4dd_s(uint32_t a, uint32_t b, uint32_t c); /* 0x10e4dd EAX/EDX/EBX */
 ef_addr32 guest_fn_b3f58_id(uint32_t id); /* 0xb3f58 EAX */
 

@@ -270,7 +270,7 @@ uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
 void run_pair_109440(void)
 {
     guest_fn_10944c_s();
-    guest_fn_118b60_s();
+    update_flight_control_response_118b60();
 }
 
 /* 0x10ddf7, 5 bytes. Return -1. */

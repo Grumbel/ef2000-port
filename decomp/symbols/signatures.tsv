@@ -4270,3 +4270,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0010b4e0	initialize_flight_model4_10b4e0			ebx,ecx,edx,esi,edi,ebp	0	Model 4 geometry and flight defaults. Caller e740c@e7438.
 0x0010a580	initialize_flight_model3_10a580			ebx,ecx,edx,esi,edi,ebp	0	Initialize flight geometry and contact records; no entry inputs.
 0x0010c1b0	initialize_default_flight_geometry_10c1b0			ebx,ecx,edx,esi,edi,ebp	0	Initialize flight geometry and contact records; no entry inputs.
+0x00118b60	update_flight_control_response_118b60			ebx,ecx,edx,esi,edi,ebp	0	Caller 109440. Flight inputs and output state are in guest globals.
