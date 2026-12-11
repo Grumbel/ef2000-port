@@ -5,7 +5,7 @@
   "function_size": 308,
   "max_instructions": 100000,
   "eflags_mask": "0x8d5",
-  "notes": "Synthetic interrupt frames exercise prefix overrides, all ModRM and register opcode groups, SIB scales and absent bases, dispatch register state, and execution through original x87 handlers.",
+  "notes": "Synthetic interrupt frames exercise prefix overrides, all ModRM and register opcode groups, SIB scales and absent bases, dispatch register state, and execution through original x87 handlers. Stack cases exercise live arithmetic, precision continuations, comparisons, tags, constants and saved AX.",
   "cases": [
     {
       "name": "end-90",
@@ -10031,6 +10031,1346 @@
           "address": "0x561000",
           "hex": "890500205600890d04205600891508205600891d0c205600892d14205600893518205600893d1c205600668c0520205600668c1d22205600c3"
         }
+      ]
+    },
+    {
+      "name": "stack-d8c8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8c890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000005b5bcb51a5cad4d3ff3f8dc3df3d0bf17f8601c0281a1153c4f237a2fd3fbd497df71621ca90044080e8aa963cfbc18f014059b653fcef5b18c002406b13bc037290a8a4ff3fecde8d7418e474c60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d8c9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8c990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000b854a8d45d53f8a3ff3f557f7b15f427e5e301c04f14ecdd0175f9cefd3fad5d48cc4ded8c8804407174c51894e8a29f014081c58410058530b80240dd75f3910e6094a3ff3f5b5844658722708504400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8ca-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8ca90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000095e5b29ebbf5abfff3f7bc5a10d964adadf01c055fb9ec9dfcc5beefd3f1b341c4a34bdb4940440eb8e919df82791db01406da8b0c3fa7b1a840240c6b30be92c3f00dbff3fdde7ba453cc2ad900440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8d0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8d090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000003e5960534387bba7ff3fe4ec342b957dd1dc01c03a0d0285686b5bb5fd3ff8bb1c57f83b3caa04408b1bb09b0fff4698014098abb2600e534cc102400f430a43ced61ce8ff3fa19254f3f7129ba60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d8d1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8d190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000d96702325f61d9e6ff3f1e0139faa7e7a9aa01c0e7de71ae331f4c80fd3f37a2ac496184d7d1044041a456cab71c76da0140a99d8ee330a040d9024000e6dda2a02717b8ff3f5c0e25b4a59958f204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8d2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8d290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c9078649200000000000000000000000000000000000063c6634ffa3b049eff3f2dba8c713bc16aa001c04de1390c8a17eff5fd3f09674015cfeffeff04409937bfc2ee4982ec0140b84e755e04a052810240d31b8479aac33bb5ff3f14de4db932225d800440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8d8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8d890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000005fa8a19a9d6ce6d0ff3f5445402f863690f901c08f5b6777dc2855e3fd3f1dadbfd3425f65c704406b96b8b28e614c9a0140d280a098fdfb309e02409490412f341d1cb6ff3f09720fc7550491d30440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d8d9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8d990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000a9034f0e3d935cb6ff3faed9a24aa973c6c801c0567570a3ff261fa6fd3fe1db34765a6f81d404409a7ec1814db4f9ed0140896abb240fb62ef50240ce72d9539ce506afff3f46f9dd1047c40efe04400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8da-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8da90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c907864920000000000000000000000000000000000008482ba9b44bcecf3ff3f0dac1a76639bf5b201c02d7b30c7504814effd3f764a20958ed977a40440e3fbffc3731a87ae0140b4d542edae4fa1b90240ddc6489a31c80ba3ff3f1a82fd6c2c55db890440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8e0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8e090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000003395487c7c81adacff3f9c7cf7e6b22d9fdd01c0dc43f33980bbe7d9fd3f95209d4fc12a8af20440a7d02fda359a25e30140fe5f7e5d1beb35c30240efce44ea77027bc8ff3fef865e64f796c6ec0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d8e1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8e190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000f1ba15168b1c02c7ff3f7d664ea02ae70be601c039edeaa597eec1c6fd3f857e4ad12154cddd0440b9d7f5217457e4c8014061a4fbdcffa502cf0240bc5a0586e8a8e1d4ff3f9fef4cf4ff966ca704400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8e2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8e290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000ea46de78a5715d96ff3fc6857775c023a6be01c0dfe7438faeee9ac2fd3f7b6b804d6d6329a00440894a32e415030e9c0140e50c289cb880c2d90240952158e0638d7feaff3ff9b0b4ca618e4ce40440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8e8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8e890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000e60278e0b72dfb95ff3f5cf88dc6b77f53f801c0e45ae5161630caa9fd3fb70216a00e3c8b850440e87914a753f9f2a80140e539b9020ac416ed024024ea7441dd6598dfff3f0919637ee0f34ba80440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d8e9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8e990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c9078649200000000000000000000000000000000000027753d05017ed4d8ff3f48ce363e08be14e501c014508bfe0b2b3ecbfd3f1902d093e09ad8f1044061b40b89be5e9e8101400abd074d4cc3e2cc02408018e717b9e1e983ff3f933eb22352ef549204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8ea-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8ea90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c907864920000000000000000000000000000000000000ca73b37a957db80ff3f30ef07082b431f8d01c0b768c1e0bf0f6a99fd3fc792a98feb86a0ae04401f32c15d0687f9c401402737d3065ece23ca024047fda1a0188cdeddff3f6d22257a4938b29a0440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8f0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8f090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000a3a8e5c0c78edcfaff3fbc5d281967b9ac8d01c0d42bedaf0c1ee3affd3f70eb2c573f3a078f04407738d09c4668ae8a0140b4312c50f48a9af30240dc4a3ff9662d6686ff3f6099fa3dfa5075c80440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d8f1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8f190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000009fb7e8ea8597b0c2ff3f8b8e649c0d022ae201c04fb19bbfa23538d2fd3f1b45dc3df5d3d6b4044065c4472b033e0caf01406bdc33a0b7c988d402404601c766f443c88bff3fa8493966d663c5e604400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8f2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8f290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000a14e6ba126c66ab4ff3f04887f0e1a4783c901c0846bb483ad343acbfd3fd5fd7392f4fc43d80440c0444f702f812af00140d7d2d3623a9b52ba0240efa79d6ee295c0d2ff3f967d2e36949f90a50440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8f8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8f890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000004a1748dbf495393ff3fe6d9b61e42ec28d201c04aa690e1f6f0adccfd3f8b62dbc8ae2be78404402ebcd2a3038137be014059a3b47152c71d890240a46c22e993c8f79cff3f641f393703b136fb0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d8f9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8f990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000edfa1f153cd76faaff3f7a26bf94a3f4898f01c0152194cc2d7af1b6fd3f9127ebfda79528c704407033e16252d871ee01400e9c768740506aa70240f8f2aacfb5c551aeff3fa42f21f56bf0fc9404400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-d8fa-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d8fa90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c9078649200000000000000000000000000000000000046319895f91a4181ff3f0aff0594399906b901c0cc88d2f40fa96ddefd3fac43f94a79df4fd2044068fc9bb3b428e2ee0140aa3b87606895f0f20240b838f7f2a5f59c99ff3fb1a26de30413398b0440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcc0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcc090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000312e52ff0f974fd2ff3f941b6ec555bd1cdc01c017ea2e4ad9428f8bfd3f95331554bd39e0c6044011045cf8f4a51dbb01403962e22429dfe8d00240057159fabf8ed3b1ff3f58b68637ec65ac8d0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dcc1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcc190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000a1ba8bc126a2bee6ff3f6d4d9999bb0c85ab01c07039551db9c2a2e4fd3f659e11ead3d0cbdf04408135e404af04b5be01402ccd38a9184329b80240271f1e41a9a7dba4ff3f369ddbc0eb7216e004400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcc2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcc290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000106954f9c5f560efff3fc313b56c867bd3c701c049b7e1dba30de4dbfd3f859090443b3200b4044065eff1e298ed5a9801403872cb4660dee388024081ba79884cf095aaff3fe8d3f52e2708f3e30440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcc8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcc890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000ee5d44fef06123c9ff3f41c3d4108d7be08901c07b754d01623832c8fd3fd52af42d3c7b93c40440b20aae42738122d10140c8cc48c7582215e802400ae29c796e11538bff3f3f973cede32ca8df0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dcc9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcc990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000583ce6ff86bba79eff3f835b477e445d4ad701c0a3f73e98628a85c4fd3f8c2f8d5f07a0179c04407cf1eef70af1e7830140cff5e38dd1d562ea02403efc0f715bec01cbff3fc7cef53d59d034a904400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcca-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcca90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000973d332f839aeeb5ff3f317947f5a6fc019b01c0c632d73ecacf4dfafd3f7da8f840c7d05a850440ff185ab9fd8ed3ed0140bfcd78762e0026b6024062b08ffbf823e8c9ff3f2e23debbf0019fd90440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dce0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dce090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000049505306130f5fdfff3f6bf2e5af85b2dff101c08b2b742c8073f482fd3f00705cf33c1787be044015e5442162c7578f01407fa0215cca33a1890240cf9bddb4b78759ebff3ffbaa2f8398c5c3c30440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dce1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dce190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000780ca4fe59543da1ff3f727c8cf108955dfb01c005661e5e5b9a9598fd3f016ef36130f55ea70440db7483102d8560db01408f387e72d6e33ed6024047343c20aa3f3782ff3f415c8e69ff52769404400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dce2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dce290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000a764bac72c917bfbff3f32da90209833a0a901c00ea4f8a79aef78b6fd3f0a23403eab81f9950440a6b49df92676f8f90140878e43b7f96ad8b8024055d8c04fbf35ee9bff3fec96a57bbcfbc6b60440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dce8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dce890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000000b211df983233db0ff3f8a9fb62f2f19b5f901c019a221b1053116eefd3f0153c0f282efc6af0440ee491265538d2982014012975fb7792805af0240f8c2e50d00a00deaff3f12769de5903dfbe50440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dce9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dce990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000005722fd93e1c2b3e8ff3ff7c722acea49ff9a01c032b650c69b1092c1fd3f79e4852240dd44c1044036a460ef46ab328301403b683072a61cd794024069f1bf6c42bad1c8ff3fced810ccb5dab8c504400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcea-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcea90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c907864920000000000000000000000000000000000003ed15923c1613a8fff3f9fc6171659ca8ac801c0326a431279dbcfb8fd3f5d1c7ea7da7b8cfe04402e2a04b4ad18a8c201405caa739212ca3fbf024048c9818a23882ec8ff3f0816ac612ae8f5d40440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcf0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcf090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000028d6676a2703dbbfff3f835466afe70596c801c05dcbca502e4a06c3fd3f8b5b594f4290cec6044069b9ad748949d6ab014005f093b61f02e6c7024031765c1ee65a75a1ff3f3b6d76c68f07c7d20440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dcf1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcf190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000e4e527faf804d3a2ff3f03e7e1298a09ca8e01c0db48ba743d2350c2fd3fc49b8276fe88abba0440d4037965db59a4e00140972fac1ac54256880240df8ee50b7a0943cbff3fe315922f689032b204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcf2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcf290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000b7e3d5903fc08af3ff3f11213fe7abf3bdd701c0232f2a1b4a91ccc3fd3fc473445852d4d2fc04401386d92f787e1da50140abd8bdb23f5cb4a702405b00f3d4bdd667d6ff3f5be4e7168ad935ba0440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcf8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcf890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000b5f867ea88759680ff3f4044ec4705ea51cc01c0b78d144639cbe8d9fd3fac35bfbeffe8d5d90440b3c14246c4a672df014014b1bd64b91fbd930240116e0145ca0015dbff3fc24610d7503e69980440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dcf9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcf990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000683f7cf3c2db72ccff3fe1a58351f6ccc4df01c0cdc034f581bb6becfd3f8e97b50519fcb98d044014124a44df0b40bf0140bfe6bf303c8662bf02406b0ac878bf373db1ff3fdaf79f605123f1f404400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dcfa-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dcfa90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c907864920000000000000000000000000000000000006c6e7bb041ad6ab0ff3f9045e59f4a5374c201c04684294d96dd94dafd3fa24cb1eb972764bb04400313b6caf894b5f80140dd7737100b55e9bd0240cb808b33bfc92795ff3fb6cdf8fb9462b2c70440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dec0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000140ce7a0b2534189ff3fa4ea8f11e0df2e8401c0bab7b444f2061ffcfd3f3476d31d590e87ec0440dcb05eeb1138c4d1014030717380353fcf9e0240e95d5b2df630fa8eff3f0cdf4c060a29d0e60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dec1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000b4c6824738cc8ea2ff3fd97bd505cfd72fa001c0ba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c739204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dec2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c907864920000000000000000000000000000000000008fd0de7c9395fee8ff3ff05dfe7e19d37e9501c0cde1338ec28020f6fd3fece747bbe034309204409edbe5032dfd88df0140ecea8f2108282db10240e6ce93e8b26e14bbff3f12880493f2854cee0440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dec8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000dee3c60c56040199ff3f3273295bdd7e3ea301c0f0e88e2e4997baa8fd3f98d661f32a954af904401f2bd74bc351d0e80140d57b3ae238975bcc0240c0b48bedeaacfdefff3f4a11816d25b7dda70440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dec9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c9078649200000000000000000000000000000000000057b9e4780053d6b7ff3fe767bb86677ff7db01c06f2ca973d0d731e1fd3fdb2298f0a568a3c50440ae2a15937382b3d401402f829137f937529f0240f17fb08d61df6dd8ff3f4256bb8cdf509db204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-deca-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "deca90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000f796301270658580ff3ff4cb18ac8d0fffa901c0f3126dfec74409b1fd3f300f33f3d2b6dddb04408faa2474f93fb3810140268d60639bff19a90240aea2e29ec13448b5ff3f1eaf08bfd4ebb6b30440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dee0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dee090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000007f8e521a0fddc0ccff3f6b165798043986ae01c00264615066b195fcfd3fc457f3fd740148b80440e0590e4f142b8b80014040876c335b99f5e3024081f0bf6ef528e0c2ff3f82a670a231c9e1c30440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dee1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dee190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000003e8ae0c4059916d1ff3f0e8783f431360edd01c055dacd34f14a9ed9fd3f0ed7090305102b980440e2d232eff37dedec014018ae996231bb31b60240bf339751ac7452e0ff3f88e4fe06f8585aa104400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-dee2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dee290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c9078649200000000000000000000000000000000000011cbfc88df87b0b3ff3fdd2db1356f1d2dbc01c06ec645c7e1649fb3fd3f546f2d32612545ea044004c822952e6b768a0140e5fd22af8e7d70bd0240113c6e8f15cf20e6ff3f9db10f6425fdeae70440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-dee8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dee890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000066f73913ebc9428bff3fd241e95687e5f59701c08df1b7604d81b1d5fd3fe6c2f291535f8aa20440a39b31082ac443c40140ae5764f3a9d95cb60240167f48b4b478c1fdff3f325f51c9e0e62bac0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dee9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dee990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000004be5743f950e37fbff3f3b744fc8a95360e401c0916a3777768e32e9fd3fbf75b0184828a6e504403360338b6465e6a60140c805e863662cee8b02409cf8ee5932554dacff3f29f18182419895f904400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-deea-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "deea90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000f5e039af8509c9f4ff3f8892bb10719d13f601c0f517989b9721b19cfd3f16b04b630f715e8d0440619cc42ef4d62bdd014061e1d06ef04c868b0240eb4ebb49d17765a7ff3ff65682ec4054cac70440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-def0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "def090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000db4435928b03cfb0ff3fe95d78757a1bcbf501c0f54d900d8257bbcefd3f8981acfb4a1d14a60440e974e71854a15df001406c2e32a930d8a4ce0240fe5b6df11fd2deb9ff3f15649889bf4e27d60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-def1-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "def190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000b21e9e65edf50aebff3f98171f760ed868d001c029f44c697dc3d9f7fd3fb07c235372cee1fa04400496e9c8cd5160e40140e6b43a38051322c00240f9cd4362a65756deff3fd31ddf0c1c33e29f04400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-def2-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "def290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c90786492000000000000000000000000000000000000c048ec79a2a4aac1ff3fc95f7060ffb330fe01c06f281f1f53ddfee1fd3f33089ee5d0a5828c0440828241ed599864960140cd81aefa846978be024061dd3b2c857ea996ff3f3e3b5e90412b70fb0440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-def8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "def890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000ca398f8985dbdff3ff3f5b068f31c5bf128201c0d5d65c490c7dc1ccfd3f652a6a11bd473be3044047b5718355513ecc01404c3934c86b6fa2e30240c2c4bb943c51abeaff3fb5fdafe2128e1c8b0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-def9-top7-resumeee360-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "def990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000942d64b9aab592dcff3fa6be1b86136787a701c00729c98c1da285f4fd3f6bf0be5c1868c49a0440e4afe0d6667794e20140abc29a58a2b230df02404e627f0b97216580ff3f701246c5b3cda2aa04400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-defa-top5-resumeee39c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "defa90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f6c9078649200000000000000000000000000000000000025cbf926d188faf8ff3fd9548501ce400ff901c076c0c41b6f8e16e1fd3f0281288af7bc2bc40440ecba1d3613f7be99014041265f95270192c10240ac0a415589de9fecff3f2ad41dcac6e386fa0440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-d9c7-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9c790"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000076d9f8ea413d98deff3fa32218db030c6cd901c02cfc4aeeb012fea6fd3f1394c0114632cad50440ea8d54b188677dac0140e53fa9863c7659ca0240347db0f01675f5a2ff3f7fa6adb2faf87af40440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9c7-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9c790"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000aceed815da28f78aff3f449cf619de4dbf9901c0b1f2091c23b9038cfd3fe5bcb09ed414d8e804403a1dfeabe21e23880140694ee4eb26c586b30240d0434adcab772fbfff3f1b00d55a474913ab0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9c0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9c090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000062c49231413234d3ff3f1c765d4cffd7d38301c0b5517eeda218f4f0fd3fd1c6c6f495307d9b0440bb4cc51d7552acba0140672ddf9d4c70f2930240e212140ca034dceeff3fb7a5e09c0f3f94a30440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9c0-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9c090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000ed498c0fb85592c3ff3f53fd6963ea74389701c0394f0f22f27b95dffd3f66af3b41667750ca044089e57f6c6ea332a30140fcd2c7707e19b4f10240cbf76321bcae25deff3f38a13379989907a80440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9c9-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9c990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000006f145e4936163cb8ff3fa4948e7a004969b001c0998abbbe96ff58abfd3f5b33ec5511e181870440a0029d37afb660cb01401bdf87472d37dc930240c730f8834bbe76f8ff3f991d6cca8cb162cc0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9c9-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9c990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000005aacd05b101b93c6ff3f4041103b3651299001c0d15bd33b28a650a1fd3f8e0b23f2ea5b22e904400fa60c83c08abfc401408d85fe3dd93925c702406e24ce807e31538bff3f8aedb7e218be97c50440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9d1-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9d190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000001a0f8ae998c948abff3f3729781a4ee3ae9701c0e8ccfe18ee8142fafd3f2a1f6065372dff880440a44f8f69e226b5880140764da56ede166bd00240c68e1a6719cce3b4ff3ffe4330047b2691fd0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9d1-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9d190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000009514e20538c170c0ff3f67f7c73e35009cbf01c091aff6712d1617befd3f079ebb661f3d5ed904407c3dc335b54cf88401401d1290f4bdd838fd02408823b9cec93b3782ff3f9cbd8f9bbc97b0920440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000e931021932059791ff3f835404d390b38fe001c00629987bd2eb74ddfd3f6895a401665801f004402584f420ce7f5c810140c38fca3debb19e860240100b528568a8b98cff3f27d30de90d31b3da0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e0-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000ed2ec5ee2f9f59caff3f534d32b3148e6cdc01c043948517a306e7e9fd3f90d19276d6efeaac04408ec898f71e99ecd20140e62d64e6f3a34989024050016bf4ee43cac2ff3f35c3199166d91ad40440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e1-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000161fbdfd837cc5edff3f2278f38bea75cee001c09b20f075b47286c9fd3fb720fb009e5f51e804407e856a457d66ddfd01408a58ea6b072161c10240ec3f2dab0cd9dccdff3f9e0302f07ea57ca60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e1-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000004e2e8a3a5cb335aaff3f1130686b7273f9a501c0338368ea176527cffd3f5bae3673d4f087ca0440175ff9c82c5a1bfc01403b626ea2754ec5cb0240356a35233ae1eed8ff3f5bec639274f2d49d0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e4-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e490"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000f416727d91310d81ff3fa2042f6c8b7d659701c0bfedacdc95ea26e3fd3f9ec004d6f3ff9fc00440fb774bf6c10dc9e10140ec8b19a438fccaaf02407b21fc1730852d88ff3fd3e8a29a34ed58a30440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e4-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e490"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c9078649200000000000000000000000000000000000078cfa5c049db8bd6ff3f1501fff61468c0f101c04999857213c9e489fd3fc04528748b155c9d0440332195daa0c5a6be0140393641f7c55617d60240e385928cdb998aebff3fec9dc1642e2f38800440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000002112efaeac3ff1f9ff3f6dee45907d4c56e301c0dd82609d39b3af90fd3f27979d3940394394044070f282625b54fab501400430e20966140f890240b646c0c79a97169dff3fc4c43b30a2d78a880440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000001e4644b064706082ff3f3441df244a99e0b401c063a92a1e977e61c6fd3fcc875ff2ae879ff004400c31dd6916677acd014092b9e0cebda0d8cf0240f7cc41bdd1d75193ff3fc87bc04d857b7dae0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000006930b477562e6eaaff3fc6a5e0d3b043b9f101c001e5e3e82a90dabefd3f00e429c4178d93900440993b55291b3e0096014045bd23b1675b2ee50240f0f19e1b5183e2c4ff3f7839f472f45f9fda0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e8-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000008030ebaf211b449aff3ffa728838fd7012e401c02b4dac6a68bb74c3fd3f463aa308187f70cc04404e6b5f323e3aaee00140582a982028906bfb02408da6b20ad1223e86ff3fe51631fd69643f940440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e9-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000006841bbc9951417caff3f202d293aa0da52c901c0ed2f54d8c29f85b0fd3fffda27f8dc69bdec0440428c483a676266b40140de2c88a954fe0df00240634a0bc537592f89ff3f20737c27c348dab10440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e9-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000d3e2821ec5d012acff3f359c680ede43a4c701c0b8230f3a0a5241f0fd3f824230398372d0ca044072b831c1797f79b10140666a1e43df583e9202403dbd6df015f85c8aff3f1e514daec12b5cf60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ea-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ea90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000cf1c2609c1a3a2b7ff3fac5e02a8b9c21bf501c0159febf818d57cdefd3fc0d114435cbce1bc04405be7c8efa00124bb014078cd4012d74b78d80240dbf6ceab875c7ba6ff3f6b7668f2940bfcf60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ea-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ea90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000487d802a9bb65db8ff3f47cf4bd92da67a9e01c0532a99f01bef10b6fd3f9e16098197149ed404400316c8e40b46c2fe01402e0be290ec2806a4024055ba2ed847ae70b2ff3f9c3333937e85e2c80440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9eb-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9eb90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000005c24183aeaf268ffff3f3e694b96e4500ddb01c0c8db44bab3e0e2c8fd3fbc0f5ef38982fadd044019c888888e02539d014047c0cc5460ee13f00240c4e124016c604eeaff3fa15318ddac7c129b0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9eb-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9eb90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000002a750c34d6f75dacff3f82931b2f4781f5a701c09699bc6bb188d4d8fd3f0109cdfddcf841c20440575794d3491b4294014033098441107ac3bd0240b29c1b2d29c99ba3ff3fcad6a5ed1243238d0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ec-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ec90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000c2419365c57a9b92ff3fb52dbffd1df4c4b001c0fc85dcce90d1bcb9fd3f7564faa30317bbc504409129123c01ce5ef90140a20e66d3f49d3a810240a75b9d58e999ffd2ff3fc296bc8ed8eed0af0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ec-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ec90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000004d953d9f912e20c9ff3f18aa240899dfbb8d01c0c3c1f4c76d60cedafd3ff0e59532b81658d60440e766124739e511f5014044f7095c26cf449a02401d45ceec7f56d18bff3ffb1f0ecede6ae3af0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ed-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ed90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000f4be9a742f2f5a9eff3fa6427a046765a79b01c037a47cea1d144a8cfd3fb15bc76ea11eb891044026882c6eade074860140cc76e0c0bc42a4ba0240d7788b8e648a0bacff3f11c6d29c9ab60baa0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ed-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ed90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000993263e89cc8699fff3f799e67dea148af8f01c00c16611019ad1bd7fd3f782c7c3fa54ce4a204401496dbcb78356ce6014040275b1cb02253f70240c65b4698b12a0bb8ff3f0c1a1387d3d7c4aa0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ee-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ee90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000bfbe31561e577ed6ff3fc8b8c8aedda3b7b201c08f9dc07ba2da2fe1fd3f8dab4845bfbb4af50440a7422c3808d08db50140059d613ebe7411e30240d0be8871bc1abcb0ff3f15e6e6eb71a066950440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ee-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ee90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000966c4b2bb0a467bbff3fc683882ac91e96e901c004b1eee7a055da8efd3fb7aca9dad0ad4f8f0440b00e52d77c1778850140f9eec1dc0bcf83be0240a362ba40d42998d0ff3fc8ed0489b447a5d00440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ef-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ef90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000105884a2049599cbff3f2e0982d186cdb2d401c012c9a71063fb6ae0fd3f8d47258976db17f30440bb13c6c775a8a5b10140e105c32f7cefffa402400987cc0b452168f9ff3f4b1be09ed4257af20440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9ef-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9ef90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000da2646f956306af6ff3f9eaa262977ee76d201c09f7a32f77d0b56aefd3f08134dd0466964f304408b99d66fb9b408a601402b4ddf087a9d3de702405bda6416a55560c3ff3ff5aad005d70ba4f50440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddc0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddc090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000502c6e1ebc1495eeff3fd82385e495775aea01c04b7f4021910744b9fd3f6101606e4d0f15f104401dab95c025552ccd0140be7d012efaf0dcb202405a5e983e6f2d13beff3f8f116d732d7ca2cd0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddc0-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddc090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000281c80b033479598ff3fb355662ea58df19001c0e2d530c983b3a1d5fd3fc10ba4afd344e8d30440bb3634d90aae94b50140e86d782b36dc10bf0240c0f7bd3369dc8491ff3fece2eae0a6e483bd0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddc4-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddc490"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000005f16d4e6b3e74aaaff3f2d487556c22d7fdd01c0ea20eccb9f09cdb5fd3fa6344bfa50d2b29e044081504e038bc3cdc60140e97bb5eb47a1a49902403f7e7fe5e8d10592ff3f1713a7e44480e9dc0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddc4-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddc490"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000c8bced4dd67c7da1ff3f499bb30a89d75ece01c02c8263885ec304e4fd3f03aa55de153efcae0440cec7e0a9577e11b201404c87fc68b286d5cb0240812d47947d44e0aaff3fa5d6ad657b54eae80440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddd2-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddd290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000002da8a54fdeb372d9ff3f8a6d3aa73225ffc401c099693152ca465fddfd3f2f246d6f0ad3139004405c776120af3cabff01404edbabce7bd8e58c02404f01b4a01133b3a8ff3f64ccc6e7d43394870440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddd2-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddd290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000005ff69c44fb0390e3ff3f4127afc56109f0af01c0d175b83c2cc37ef9fd3f26eace50b6ee758c04407ec4f108b8a408a801407f9a033fd80f84ba02408ca0e3b757a35bccff3f0b214305ac51d2880440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddd8-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddd890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000308d25e2e145eaeaff3fd498b788c1f7df8101c0a37e3f840e6496fcfd3f59edd3649ce99ea60440b25cc3b8a5a207b10140bb388d93531009c302400ef7124978e7389dff3ffec8b0fd6eb570cd0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddd8-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddd890"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000008c441e94dd3bdbc9ff3fbdfef10a14c5eaed01c06ea76c54e6675aaefd3f5d7838af8405c2e604406df61afbeb34c9fc01404ffbc1675c082f860240b139a651bf0ba48eff3f18f36e839bd879b60440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddda-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddda90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000036583b7f4c51eaf5ff3f5fdf89b93d1061eb01c0a318e95d8d238cf2fd3f7d7a2adeb68c5eb00440b07a107467a70ca10140b4a5b760bac670a802403949c1d82efffdb4ff3fc695ba3ffb72939c0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ddda-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ddda90"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c9078649200000000000000000000000000000000000024a0b2d5a61b5a88ff3fb49d3b5d2bf6d4f801c088f868bc6fa10cf7fd3f527913a7b31abfce0440067f9c7cf4cd8ef201402142874efe7c58980240abb9c84ef2d7fab4ff3f8dfd9ad2444022990440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dde0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dde090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000036c31558e62090bbff3fec0016397bdba28f01c0b5d882611e6b348ffd3fb7b9b33acbc3d7960440a85c640e6a3a58f0014078b8e530faf1a1a802409e17f6b24e61e48fff3f9737e9c1d5239afe0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dde0-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dde090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c9078649200000000000000000000000000000000000032c197f71c562da8ff3f23db84b1251a3af001c01d6e1a6ae2aff0b1fd3ff59e75be01b53da9044018c828b2e42e52b80140410b76a76a0fd98302401157281c92d7dac3ff3ff2a4e269fb7acbcd0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dde9-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dde990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f449078649200000000000000000000000000000000000031d1a43510cad7baff3fdf3c429fcc42f6ed01c0aaa24dfced6b2de1fd3febbf76f93fb3d798044091eb10d8c8f8c9f101407f6d055df5019ead02407328851b3936f3e8ff3fb3b4017bf3ea42ad0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dde9-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dde990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000d3aa9d4b4d2efbffff3f1039a7222c29f3f401c08ec8a1c53bbaa2bcfd3f7ff48caaf95306b704404fb2619e3741b5b70140d5679c6ce1db79fc0240d4b20ae5515c1efeff3ff836372c6aacd1830440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dae9-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dae990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000007c4e88970cd575baff3f5743e7235e0d02a301c01f8936be7c4c2893fd3f131d51747d8e5fcf04404d2b1fc315271fde014037b45130e519c0d20240aba6cfc4e6fa18e7ff3f8d6819adc288d8a70440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dae9-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dae990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000166258bd8c8fdbe5ff3fbf3d1a44e4cbf1a201c000e1aebcb3d68999fd3f087471491d5332870440f8b0fe6d174dadc60140032e72e9a91b0fe7024094f131f4cd05ada8ff3fd4c3404c2cf822830440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ded9-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ded990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000cb618e82bd5d47a9ff3fe68eb142a3b168f301c007755a2f32610ec3fd3f7f348513b1008ce30440b1d43401001496ab0140e548f4484dead8940240baef5d536318e5d7ff3fc567c683ce1391b30440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-ded9-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "ded990"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000009a67ca9aa82393c1ff3f59cbd4478e763b8b01c0ccfa2cefaae9f89ffd3f208d5b97ea0374e30440c709eed187b1d1ad01407d9cfb7b6079d8d20240731fbbb59e6e01f4ff3f2d2d2a32936e12d30440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dbe2-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dbe290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f44907864920000000000000000000000000000000000009f6d1585faf73dcbff3f07170683bacd49e801c0a48ada3c5fe1f1defd3f44a1a9cfde3768b20440fc3a9572fae133c801400f825843d01aa0a50240d0614d976a1d20cdff3f9844759f3b5810c10440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dbe2-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dbe290"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c9078649200000000000000000000000000000000000077fe5d06b870728cff3f2bcf4b3c01ca62f601c0e2d702fe1cfb2bd4fd3f7b4772c25107c0f804400400608e75f486d401407ca5a167866b1bc40240992c7c7976725ed5ff3f6d43d481bd87cf930440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dbe3-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dbe390"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000fb1c6cc809a8a8a7ff3f4dda66e4ff66f4af01c057542d5256c460ddfd3f83b9cf2185a64bd30440a11dfe14c682a8d801405f90a24c599525b50240e80946fac4687cf5ff3fe6f6b7f7467586c50440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dbe3-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dbe390"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000f7952871c280529cff3f44a106e32652188601c0a4ee820f644241e2fd3f40b93447dbfd559104406045b10528c969a101405b0e5943e7231ee00240bf666e648e0d8fdaff3ffe766196e0792cbf0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dfe0-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dfe090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000f3cdab908f54aad6ff3f5ccbb76505e51daf01c0b2e9426d35c7e786fd3fa4e89989ef0d67d0044063c8fbcc5705989501402455975f38003f950240e5bba0d8db2477f2ff3fb003beca010f90ad0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dfe0-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dfe090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907864920000000000000000000000000000000000003e52648c493ed8edff3f0d2a97985166fd9e01c0e2f178c535892be5fd3fb26af3a8659e7d85044079e5cb7cd912569301404d5c64e095cb10f802404cc70cd8bdee21b4ff3f916069832db1fdb20440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dfe1-top0-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dfe190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f4490786492000000000000000000000000000000000000ea1f2ceabc607c84ff3f60b7023902337edb01c01d5393a5c8b78de3fd3f62c90751c87f439b0440792e09006448d9d60140d645677af7778dbf02408f6fa3b4974f64c5ff3f3ca0fd1fcf747dd50440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-dfe1-top7-resumeee22c-0",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dfe190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000c525caef1a0e89efff3fe220e1f6732d0a8701c02984b12ca0e862f9fd3f251900789d1f91fd0440a536980e5dad89a10140e2bca7a7c49597b5024073c29847a695dfd2ff3f0b151ad9b746898c0440001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top7-resumeee22c-1",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c9078000000000000000000000000000000000000000058da60ea5cc54ae4ff3f1c71c4f36c83bac101c085db51c6829fd8e7fd3fed12c2b4f2d416d10440b2524508ed3d6ab40140c8ee14971c5decf70240218d792b7f618c89ff3f00000000000000000000001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top7-resumeee22c-2",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907800000000000000000000000000000000000000008e03955030351b8cff3f2977415872890ca701c0342f74688be349c4fd3fc700287a73d32bf20440cd620f4d569f98d30140b7b23a5fe6781e84024050e4f791b63b4fe5ff3f01000000000000000080001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top7-resumeee22c-3",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90780000000000000000000000000000000000000000dd65f57b8f2ad1c8ff3f40661f487f0fa7ac01c077df09c91c8960c5fd3f6b5d9a3f3b95e9c40440a9baffbffbb1f7e3014060a14268b9553cec0240f68123be6d29a2eaff3f0000000000000080ff7f001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top7-resumeee22c-4",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907800000000000000000000000000000000000000006b2c6b7cea0500a4ff3fb6a9c0a4dc392be001c0b28130ec8bafb6a5fd3ff08efdc5aa5746f10440c6eeff9e45dc5af801403d48ef3e2fddbec0024094be49830787c7e3ff3f0300000000000080ffff001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top7-resumeee22c-5",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90780000000000000000000000000000000000000000176c4a6ac8e17cb6ff3f7b3325dd10c8f9f301c027b2cf582d64c289fd3f15748bdfcdf9b58a04409809afb6cc42cff00140515b51ba10d1ddaa0240588872c61d9d7597ff3f01000000000000000040001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-d9e5-top7-resumeee22c-6",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e590"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c907800c0000000000000000000000000000000000000335a923be70cbdecff3fe50855bedd00eed601c0ba3852a00ee669e0fd3f27cc2bd8f76ec49504401703a61a54acd48901400811524b4e76c1af0240e42970b49fbe0592ff3f030000000000008000c0001122334455667788992ce20e00"}
+      ]
+    },
+    {
+      "name": "stack-register-memory-chain",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9e8d9eed9c9dec1d91d20005600dfe090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000b854a8d45d53f8a3ff3f557f7b15f427e5e301c04f14ecdd0175f9cefd3fad5d48cc4ded8c8804407174c51894e8a29f014081c58410058530b80240dd75f3910e6094a3ff3f5b5844658722708504400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-save-clear-inspect-chain",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dbe3d9ebd9e1d9e5dbe2dfe090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000b854a8d45d53f8a3ff3f557f7b15f427e5e301c04f14ecdd0175f9cefd3fad5d48cc4ded8c8804407174c51894e8a29f014081c58410058530b80240dd75f3910e6094a3ff3f5b5844658722708504400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-compare-copy-chain",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "d9c7d9c9ded9ddc2dddadfe090"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f7c90786492000000000000000000000000000000000000b854a8d45d53f8a3ff3f557f7b15f427e5e301c04f14ecdd0175f9cefd3fad5d48cc4ded8c8804407174c51894e8a29f014081c58410058530b80240dd75f3910e6094a3ff3f5b5844658722708504400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-40-below-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f049078649200000000000000000000000000000000000000000000000000000000ffffffff7f000080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c739204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-40-even-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f0490786492000000000000000000000000000000000000000000000000000000000000000080000080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c739204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-40-odd-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f0490786492000000000000000000000000000000000000000000000000000000000000000080010080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c739204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-40-above-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f0490786492000000000000000000000000000000000000000000000000000000000100000080000080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c739204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-40-carry",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f049078649200000000000000000000000000000000000000000000000000000000ffffffffffffffffff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c739204400011223344556677889960e30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-11-below-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f049078649200000000000000000000000000000000000000000000000000000000ff03000000000080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c73920440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-11-even-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f0490786492000000000000000000000000000000000000000000000000000000000004000000000080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c73920440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-11-odd-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f049078649200000000000000000000000000000000000000000000000000000000000c000000000080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c73920440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-11-above-half",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f0490786492000000000000000000000000000000000000000000000000000000000104000000000080ff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c73920440001122334455667788999ce30e00"}
+      ]
+    },
+    {
+      "name": "stack-round-11-carry",
+      "registers": {"eax": "0x84294756", "ebx": "0x1234bbcc", "ecx": "0x5678abcd", "edx": "0x9900abcd", "esi": "0x456789ab", "edi": "0xdef01234", "ebp": "0x240000"},
+      "stack_args": ["0x100010", "0x10", "0x560220", "0x560240", "0x560260", "0x560280", "0x5602a0", "0x5602c0", "0x5602e0", "0x560300", "0x0", "0x0", "0x0", "0x560000", "0x10"],
+      "memory": [
+        {"address": "0x560000", "hex": "dec190"},
+        {"address": "0x120cd4", "hex": "1000"},
+        {"address": "0x160a88", "hex": "7f1221432f049078649200000000000000000000000000000000000000000000000000000000ffffffffffffffffff3fba26d3c95d268ae4fd3f2be807ce6a319dc70440877d27b049a892ea01405f34d1e2c816c2dd024008e8e12c74a10acfff3fe8b9d6672b8c73920440001122334455667788999ce30e00"}
       ]
     }
   ]

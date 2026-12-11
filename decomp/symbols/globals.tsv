@@ -2189,6 +2189,6 @@ addr	size	type	name	evidence	notes
 0x00183574	7	char[]	g_tactical_jstars_label	3a3a8	JSTARS coverage label
 0x0018357c	7	char[]	g_tactical_contact_range_label	3a3a8	Range label format string
 0x00120cd4	2	uint16_t	g_soft_x87_game_data_selector	ee22c	Runtime data selector read through CS
-0x00160a88	6	soft_x87_decode_environment	g_soft_x87_decode_environment	ee22c	Software x87 environment header
+0x00160a88	122	soft_x87_decode_environment	g_soft_x87_decode_environment	ee22c	Software x87 environment, physical register stack, scratch and precision continuation
 0x000edf98	256	ef_addr32[]	g_soft_x87_memory_handlers	ee22c	Memory-form opcode table read through CS
 0x000ee098	256	ef_addr32[]	g_soft_x87_register_handlers	ee22c	Register-form opcode table read through CS
