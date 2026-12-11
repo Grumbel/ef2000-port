@@ -7791,6 +7791,13 @@ void set_dos_vector_11d614(uint32_t vector, uint32_t offset, uint32_t selector);
 
 uint8_t bitstream_read_bits_10dc0d(uint8_t count, uint8_t *buf, uint32_t *esi);
 void shift_left16_three_c474c(uint32_t *eax, uint32_t *ebx, uint32_t *ecx);
+void rotate_camera_vector(int32_t x, int32_t y, int32_t z, int32_t *out);
+#ifdef __WATCOMC__
+uint64_t rotate_camera_relative(uint32_t x, uint32_t y, uint32_t z);
+#pragma aux rotate_camera_relative parm [eax] [ebx] [ecx] value [edx eax] \
+    modify exact [eax edx esi edi ebp]
+#endif
+
 uint8_t bitstream_read_bits_10dc0d(uint8_t count, uint8_t *buf, uint32_t *esi);
 void shift_left16_three_c474c(uint32_t *eax, uint32_t *ebx, uint32_t *ecx);
 
@@ -7818,8 +7825,6 @@ void stack_overflow_11d695(void);
 void show_status_ac780(void);
 void show_status_ac780(void);
 
-void rotate_vector_c4755(int32_t x, int32_t y, int32_t z, int32_t *out);
-void rotate_vector_c4755(int32_t x, int32_t y, int32_t z, int32_t *out);
 
 int32_t translate_key_if_1101e3(uint32_t code, uint32_t flag);
 int32_t translate_key_if_1101e3(uint32_t code, uint32_t flag);

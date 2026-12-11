@@ -190,6 +190,36 @@ class ShortEntryTests(unittest.TestCase):
             self.assertEqual(report['functions_redirected'], 0)
             self.assertEqual(set(writes), {hybrid_link.DEFAULT_ARENA})
 
+    def test_camera_entry_keeps_the_writable_origin_prefix(self):
+        address = 0xc4755
+        prefix_size = hybrid_link.ENTRY_PREFIX_BYTES[address]
+        image = bytes(address + prefix_size + 5)
+        module = Module(segments=[None, Segment('text', 'CODE', 1, 1, True)])
+        module.segments[1].data[:] = b'\xc3'
+        module.publics = [Public('rotate_', 1, 0)]
+        row = dict(addr=hex(address), name='rotate', size=str(prefix_size + 5),
+                   state='compiles', sig_status='confirmed')
+        signature = dict(addr=row['addr'], inputs='', outputs='', preserved='',
+                         stack_bytes='0')
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'rotate.obj'
+            path.touch()
+            with patch.object(hybrid_link, 'read_module', return_value=module), \
+                    patch.object(hybrid_link, 'IMAGE_SHA256',
+                                 hashlib.sha256(image).hexdigest()):
+                blob, report = hybrid_link.link(
+                    [(path, 'hand')], [row], [], {}, image, {},
+                    signatures=[signature])
+
+        writes = dict(efpatch.decode(blob, image, hybrid_link.GUEST_SIZE))
+        redirect = address + prefix_size
+        self.assertEqual(report['functions_redirected'], 1)
+        self.assertEqual(set(writes), {redirect, hybrid_link.DEFAULT_ARENA})
+        self.assertEqual(writes[redirect][0], 0xe9)
+        displacement, = struct.unpack_from('<i', writes[redirect], 1)
+        self.assertEqual(redirect + 5 + displacement, hybrid_link.DEFAULT_ARENA)
+
     def check_short_relay(self, prefix, body):
         image = bytes(body + 16)
         module = Module(segments=[None, Segment('text', 'CODE', 2, 1, True)])

@@ -45,6 +45,9 @@ SHORT_ENTRY_RELAYS = {0xa4470: 0xa4472, 0xdf244: 0xdf248}
 # Some entries are reachable only through pointer slots and are too short
 # for a branch. Rebind the reviewed slots without touching adjacent code.
 SHORT_ENTRY_POINTERS = {0xc5e65: (0x15b26c, 0x15b270)}
+# The camera renderer writes origin values into the operand bytes in its
+# entry prefix. Start the recovered matrix operation after the live prefix.
+ENTRY_PREFIX_BYTES = {0xc4755: 17}
 ABI_HEADER = ROOT / 'decomp/include/ef_abi.h'
 MAX_PATCH_BYTES = 16 * 1024 * 1024
 MAX_PATCH_WRITES = 4096
@@ -364,7 +367,7 @@ def link(objects, functions, globals_, mechanical_selected, image,
             if any(image[slot:slot + 4] != expected for slot in slots):
                 excluded.append((address, 'short entry pointer slots differ from the original'))
                 continue
-        elif int(row['size']) < 5 and address not in SHORT_ENTRY_RELAYS:
+        elif int(row['size']) - ENTRY_PREFIX_BYTES.get(address, 0) < 5 and address not in SHORT_ENTRY_RELAYS:
             excluded.append((address, 'entry slot is shorter than the five-byte rel32 jump'))
             continue
         unique = {(id(record), public.segment, public.offset)
@@ -587,7 +590,7 @@ def link(objects, functions, globals_, mechanical_selected, image,
                 return image_alias_addresses[spelling]
         address = original_symbol(symbol)
         if address is not None:
-            if address in eligible_entries:
+            if address in eligible_entries and address not in ENTRY_PREFIX_BYTES:
                 record, public = eligible_entries[address]
                 if record in active_modules:
                     return trampoline_targets.get(
@@ -693,12 +696,12 @@ def link(objects, functions, globals_, mechanical_selected, image,
                                 for slot in SHORT_ENTRY_POINTERS[address])
             redirect_count += 1
             continue
-        jump_address = short_relays.get(address, address)
+        jump_address = short_relays.get(address, address + ENTRY_PREFIX_BYTES.get(address, 0))
         displacement = target - (jump_address + 5)
         if not -(1 << 31) <= displacement < (1 << 31):
             excluded.append((address, 'rel32 target is out of range'))
             continue
-        if jump_address != address:
+        if address in short_relays:
             patch_writes.append((address, bytes((0xeb, jump_address - address - 2))))
         patch_writes.append((jump_address, b'\xe9' + struct.pack('<i', displacement)))
         redirect_count += 1

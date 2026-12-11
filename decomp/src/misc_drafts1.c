@@ -20486,22 +20486,6 @@ void show_status_ac780(void)
 	redraw_ca17c();
 }
 
-/* 0xc4755, 136 bytes. Implicit-register fragment (in: EAX, EBX, ECX; out: ESI, EDI, EBP via out[0..2]): subtract the self-modified camera origin immediates (0xc4756/0xc475c/0xc4762) from the vector, then multiply by the 3x3 fixed-point matrix at 0x1590c0 (64-bit accumulate, >>25). */
-void rotate_vector_c4755(int32_t x, int32_t y, int32_t z, int32_t *out)
-{
-    int32_t v[3];
-    int i;
-    v[0] = x - (int32_t)EF_U32(0x000c4756u);
-    v[1] = y - (int32_t)EF_U32(0x000c475cu);
-    v[2] = z - (int32_t)EF_U32(0x000c4762u);
-    for (i = 0; i < 3; i++) {
-        int64_t s = (int64_t)(int32_t)EF_S32(0x1590c0u + 12u * i) * v[0]
-                  + (int64_t)(int32_t)EF_S32(0x1590c4u + 12u * i) * v[1]
-                  + (int64_t)(int32_t)EF_S32(0x1590c8u + 12u * i) * v[2];
-        out[i] = (int32_t)(uint32_t)(((uint64_t)s >> 25) | ((uint64_t)s >> 32 << 7));
-    }
-}
-
 /* 0x1101e3, 5 bytes. Implicit-register fragment (EAX, EDX): returns immediately when EDX is zero, otherwise falls into the key translator 0x1101e8 with EAX; the result (EAX, -1 after translation) is returned. When EDX is zero EAX is passed through unchanged. */
 int32_t translate_key_if_1101e3(uint32_t code, uint32_t flag)
 {
@@ -20582,7 +20566,7 @@ uint32_t project_point_15c071(uint32_t depth, int32_t x, int32_t y, ef_addr32 ou
 uint32_t rotate_project_15c0ea(uint32_t a, uint32_t b, uint32_t c, ef_addr32 outp)
 {
     int32_t r[3];
-    rotate_vector_c4755((int32_t)c, (int32_t)b, (int32_t)a, r);
+    rotate_camera_vector((int32_t)c, (int32_t)b, (int32_t)a, r);
     return project_point_15c071((uint32_t)r[2], r[0], r[1], outp);
 }
 
@@ -20601,7 +20585,7 @@ int32_t rotate_view_test_160122(uint32_t margin, uint32_t z, uint32_t y, uint32_
 {
     int32_t r[3];
     uint32_t t;
-    rotate_vector_c4755((int32_t)(x << 16), (int32_t)(y << 16), (int32_t)(z << 16), r);
+    rotate_camera_vector((int32_t)(x << 16), (int32_t)(y << 16), (int32_t)(z << 16), r);
     EF_U32(out) = (uint32_t)r[0];
     EF_U32(out + 4u) = (uint32_t)r[1];
     EF_U32(out + 8u) = (uint32_t)r[2];
@@ -20614,7 +20598,7 @@ int32_t rotate_view_test_160156(uint32_t margin, uint32_t z, uint32_t y, uint32_
 {
     int32_t r[3];
     uint32_t t;
-    rotate_vector_c4755((int32_t)x, (int32_t)y, (int32_t)z, r);
+    rotate_camera_vector((int32_t)x, (int32_t)y, (int32_t)z, r);
     EF_U32(out) = (uint32_t)r[0];
     EF_U32(out + 4u) = (uint32_t)r[1];
     EF_U32(out + 8u) = (uint32_t)r[2];
@@ -22868,7 +22852,7 @@ uint32_t setup_rotation_c4565(uint32_t *esi)
 	for (i = 0; i < 9u; i++) {
 		EF_U32(0x159108u + 4u * i) = EF_U32(0x1590c0u + 4u * i);
 	}
-	rotate_vector_c4755(0, 0, 0, out);
+	rotate_camera_vector(0, 0, 0, out);
 	EF_U32(0xc8c3fu) = (uint32_t)out[0];
 	EF_U32(0xc8c4bu) = (uint32_t)out[1];
 	EF_U32(0xc8c56u) = (uint32_t)out[2];
