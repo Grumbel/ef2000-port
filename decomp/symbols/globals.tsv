@@ -2193,3 +2193,5 @@ addr	size	type	name	evidence	notes
 0x000edf98	256	ef_addr32[]	g_soft_x87_memory_handlers	ee22c	Memory-form opcode table read through CS
 0x000ee098	256	ef_addr32[]	g_soft_x87_register_handlers	ee22c	Register-form opcode table read through CS
 0x00198464	1	uint8_t	g_input_button_was_held	0x1c53c clears it; 0x1c8f9 writes the previous action state	Input repeat latch
+0x0015baf2	16	ef_horizon_vertex[4]	g_horizon_corners	d83b8 and d849c	Projected terrain horizon band vertices.
+0x0015bb16	24	ef_horizon_clip_polygon	g_horizon_clip_polygon	d8220	Polygon filling the gap at the clipped horizon edge.

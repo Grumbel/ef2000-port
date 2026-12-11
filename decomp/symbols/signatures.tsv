@@ -4288,3 +4288,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001c53c	dispatch_clear_latch_1c53c	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Flags are dead at the indexed call at 0x1c902.
 0x000df244	scan_stream_unget_df244	EAX:uint32_t,EDX:ef_addr32		eax,ebx,ecx,edx,esi,edi,ebp	0	The callback at scanner object +4 takes the character and the object. Only the object is used.
 0x000fa804	format_stream_putc_fa804	EAX:ef_addr32,EDX:uint32_t	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	Formatter call at 0xed1d2 supplies the format context and the character.
+0x000d8168	draw_horizon_last_quad			ebx,ecx,edx,esi,edi,ebp	0	Draw the current horizon polygon through the terrain quad renderer. Observed callback through slot 0x15bb34, falling through to 0xd8170.
+0x000d8220	draw_horizon_clipped_quad			ebx,ecx,edx,esi,edi,ebp	0	Draw the current band and its viewport-edge fill polygon. Observed callback through slot 0x15bb38, with internal conditional branches and direct calls to 0xd8170.
+0x000d83b8	project_horizon_corners		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Project the near and far edges of a horizon band. Observed indirect position callback through slot 0x420e74.
+0x000d849c	rescale_horizon_corners		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Carry forward the last edge and project the next far edge. Observed indirect position callback through slot 0x420e70.

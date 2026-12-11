@@ -1964,6 +1964,17 @@ void purge_groups_cb9f4(ef_addr32 head, ef_addr32 tail, ef_addr32 list, uint32_t
 void guest_fn_d663c(ef_addr32 a); /* 0xd663c */
 void guest_fn_d7bf0(void); /* 0xd7bf0 */
 void render_terrain_quad(ef_addr32 stream); /* 0xd8170 */
+void draw_horizon_last_quad(void);
+void draw_horizon_clipped_quad(void);
+int32_t project_horizon_corners(void);
+int32_t rescale_horizon_corners(void);
+#ifdef __WATCOMC__
+#pragma aux draw_horizon_last_quad parm [] modify exact [eax]
+#pragma aux draw_horizon_clipped_quad parm [] modify exact [eax]
+#pragma aux project_horizon_corners parm [] value [eax] modify exact [eax]
+#pragma aux rescale_horizon_corners parm [] value [eax] modify exact [eax]
+#endif
+
 void guest_fn_dc2c0(void); /* 0xdc2c0 */
 
 /* runtime_helpers2.c */

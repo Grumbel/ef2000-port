@@ -18,6 +18,121 @@ enum {
     RESCALE_SWAPPED_CORNERS = 0xd8610
 };
 
+typedef struct {
+    int16_t x;
+    int16_t y;
+} ef_horizon_vertex;
+
+typedef struct {
+    uint16_t index;
+    uint16_t count;
+    ef_horizon_vertex vertices[5];
+} ef_horizon_clip_polygon;
+
+EF_STATIC_ASSERT(horizon_vertex_y, offsetof(ef_horizon_vertex, y) == 2);
+EF_STATIC_ASSERT(horizon_vertex_size, sizeof(ef_horizon_vertex) == 4);
+EF_STATIC_ASSERT(horizon_clip_count, offsetof(ef_horizon_clip_polygon, count) == 2);
+EF_STATIC_ASSERT(horizon_clip_vertices, offsetof(ef_horizon_clip_polygon, vertices) == 4);
+EF_STATIC_ASSERT(horizon_clip_size, sizeof(ef_horizon_clip_polygon) == 24);
+
+extern ef_horizon_vertex g_horizon_corners[4];
+extern ef_horizon_clip_polygon g_horizon_clip_polygon;
+
+static int32_t project_horizon_rise(int32_t x)
+{
+    /* The original IMUL keeps the low 32 bits before signed division. */
+    return (int32_t)((uint32_t)x * (uint32_t)g_horizon_slope_sine) /
+           g_horizon_slope_cosine;
+}
+
+/* 0xd83b8. Build the near and far edges of the horizon polygon. */
+int32_t project_horizon_corners(void)
+{
+    int32_t right = (int32_t)g_view_clip_right;
+    int32_t edge = (int32_t)(g_view_clip_right + 1u);
+    int32_t bias = (5 * (int32_t)g_horizon_slope_cosine) >> 15;
+    int32_t far_x = g_horizon_far_point[0];
+    int32_t far_y = g_horizon_far_point[1];
+    int32_t near_x = g_horizon_near_point[0];
+    int32_t near_y = g_horizon_near_point[1];
+    int32_t last_y;
+
+    g_horizon_corners[0].x = 0;
+    g_horizon_corners[1].x = (int16_t)right;
+    g_horizon_corners[2].x = (int16_t)right;
+    g_horizon_corners[3].x = 0;
+    g_horizon_corners[0].y = (int16_t)(far_y + project_horizon_rise(far_x) - bias);
+    g_horizon_corners[1].y = (int16_t)(far_y -
+        project_horizon_rise((int32_t)((uint32_t)edge - far_x)) - bias);
+    g_horizon_corners[2].y = (int16_t)(near_y -
+        project_horizon_rise((int32_t)((uint32_t)edge - near_x)) - bias);
+    last_y = near_y + project_horizon_rise(near_x) - bias;
+    g_horizon_corners[3].y = (int16_t)last_y;
+    return last_y;
+}
+
+/* 0xd849c. Reuse the preceding far edge as the next band's near edge. */
+int32_t rescale_horizon_corners(void)
+{
+    int32_t far_x = g_horizon_far_point[0];
+    int32_t far_y = g_horizon_far_point[1];
+    int32_t bias = (5 * (int32_t)g_horizon_slope_cosine) >> 15;
+    int32_t right_rise;
+
+    g_horizon_corners[3].y = g_horizon_corners[0].y;
+    g_horizon_corners[2].y = g_horizon_corners[1].y;
+    g_horizon_corners[0].y = (int16_t)(far_y + project_horizon_rise(far_x) - bias);
+    right_rise = project_horizon_rise((int32_t)(g_view_clip_right + 1u - far_x));
+    g_horizon_corners[1].y = (int16_t)(far_y - right_rise - bias);
+    return right_rise;
+}
+
+/* 0xd8168. Submit the current horizon polygon. */
+void draw_horizon_last_quad(void)
+{
+    render_terrain_quad((ef_addr32)(uintptr_t)&g_terrain_current_quad_index);
+}
+
+/* 0xd8220. Submit the band and fill the gap down to the viewport edge. */
+void draw_horizon_clipped_quad(void)
+{
+    ef_horizon_vertex right;
+    ef_horizon_vertex left;
+    int32_t bottom;
+    int32_t top;
+    int32_t clip_right;
+    int32_t clip_left;
+
+    draw_horizon_last_quad();
+    bottom = (int32_t)g_view_clip_bottom;
+    right = g_horizon_corners[2];
+    left = g_horizon_corners[3];
+    if (right.y > bottom && left.y > bottom)
+        return;
+
+    top = (int32_t)g_view_clip_top;
+    clip_right = (int32_t)g_view_clip_right;
+    clip_left = (int32_t)g_view_clip_left;
+    g_horizon_clip_polygon.index = g_terrain_current_quad_index;
+    g_horizon_clip_polygon.count = 4;
+    g_horizon_clip_polygon.vertices[0] = left;
+    g_horizon_clip_polygon.vertices[1] = right;
+    g_horizon_clip_polygon.vertices[2].x = (int16_t)(right.x < clip_right ?
+                                                    right.x : clip_right);
+    g_horizon_clip_polygon.vertices[2].y = (int16_t)(right.y > bottom ?
+                                                    right.y : bottom);
+    g_horizon_clip_polygon.vertices[3].x = (int16_t)(left.x < clip_left ?
+                                                    left.x : clip_left);
+    g_horizon_clip_polygon.vertices[3].y = (int16_t)(left.y > bottom ?
+                                                    left.y : bottom);
+    if (left.x > clip_left) {
+        g_horizon_clip_polygon.vertices[4].x = (int16_t)clip_left;
+        g_horizon_clip_polygon.vertices[4].y = (int16_t)(left.y < top ? left.y : top);
+        g_horizon_clip_polygon.count = 5;
+    }
+    render_terrain_quad((ef_addr32)(uintptr_t)&g_horizon_clip_polygon);
+}
+
 static int32_t prepare_horizon(uint16_t heading, int quad_shades)
 {
     uint16_t index = heading >> 3;
