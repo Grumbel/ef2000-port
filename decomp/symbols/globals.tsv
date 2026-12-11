@@ -2167,3 +2167,24 @@ addr	size	type	name	evidence	notes
 0x001846ee	8	double	g_unit_event_node_distance	46454	Range for scene node link
 0x001846f6	8	double	g_unit_event_minimum_height	46454	Height gate for linked pages
 0x001846fe	8	double	g_unit_event_message_distance_scale	46454	Scale for queued distance argument
+0x001a1870	144	ef_tactical_ring_offset[]	g_contact_range_ring	3a3a8	36 pairs of screen offsets
+0x0012635e	1	uint8_t	g_contact_range_ring_ready	3a3a8	Nonzero once ring offsets have been built
+0x0012635f	1	uint8_t	g_tactical_contact_style	3a3a8	Active widget overlay style
+0x0012635c	1	uint8_t	g_tactical_show_ground_contacts	3a3a8	Enable ground markers
+0x0012635d	1	uint8_t	g_tactical_show_air_contacts	3a3a8	Enable aircraft markers
+0x001a1900	1	uint8_t	g_tactical_range_index	3a3a8	Selects range and projection divisor
+0x00126360	14	int16_t[]	g_tactical_range_divisors	3a3a8	Signed projection divisors
+0x0012636e	14	int16_t[]	g_tactical_range_nm	3a3a8	Signed range presets in nautical miles
+0x00122888	1	uint8_t	g_tactical_compact_display	3a3a8	Use the moving-map projection
+0x00198438	2	int16_t	g_tactical_full_picture	3a3a8	Show contacts without coverage
+0x00122c52	1	uint8_t	g_tactical_highlight_unresolved	3a3a8	Mark contacts using grid positions
+0x00127da8	1	uint8_t	g_tactical_air_coverage_override	3a3a8	Allow air markers without AWACS coverage
+0x001fcc63	3	uint8_t[]	g_tactical_awacs_by_side	3a3a8	AWACS coverage indexed by side
+0x001fcc66	3	uint8_t[]	g_tactical_jstars_by_side	3a3a8	JSTARS coverage indexed by side
+0x00183583	8	double	g_tactical_grid_to_world	3a3a8	Ground range coordinate conversion
+0x0018358b	8	double	g_tactical_range_to_world	3a3a8	Range threshold conversion
+0x00183593	8	double	g_tactical_world_to_grid	3a3a8	Air marker projection coordinate conversion
+0x0018359b	8	double	g_tactical_contact_heading_scale	3a3a8	Scale for heading from grid state
+0x0018356c	6	char[]	g_tactical_awacs_label	3a3a8	AWACS coverage label
+0x00183574	7	char[]	g_tactical_jstars_label	3a3a8	JSTARS coverage label
+0x0018357c	7	char[]	g_tactical_contact_range_label	3a3a8	Range label format string

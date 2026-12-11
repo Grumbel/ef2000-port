@@ -1,4 +1,5 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0003a3a8	draw_tactical_contact_display_3a3a8	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x231f2 passes the signed widget index.
 0x00046454	apply_unit_event_46454	AX:int16_t,DX:int16_t,BX:uint16_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		esi,edi,ebp	8	The dispatch wrapper and network record handler both pass two callee-cleaned dwords.
 0x0000d68c	build_war_replay_events_d68c			ebx,ecx,edx,esi,edi,ebp	0	Caller at 0xc75c passes no arguments.
 0x000646d4	draw_radar_display_646d4	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x2334f passes the signed widget index.

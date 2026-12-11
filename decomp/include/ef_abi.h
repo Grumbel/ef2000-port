@@ -7430,6 +7430,13 @@ void set_pylon_shapes_8f07c(ef_addr32 unit); /* 0x8f07c */
 void detect_cpu_f2819(void); /* 0xf2819, ebx/ecx/ebp preserved */
 uint32_t unpack_ra_10da50(ef_addr32 packed, ef_addr32 out); /* 0x10da50, callee pops both */
 void fill_colour_record_ba13c(ef_addr32 rec, uint8_t key); /* 0xba13c */
+struct ef_tactical_ring_offset;
+void draw_tactical_range_line(uint16_t color, int32_t x0, int32_t y0,
+                              int32_t x1, int32_t y1);
+void draw_tactical_range_rings(const struct ef_tactical_ring_offset *ring,
+                               int32_t x, int32_t y, uint16_t color,
+                               int thick, int radial_ticks);
+void draw_tactical_contact_display_3a3a8(int16_t widget);
 void draw_radar_display_646d4(int16_t index);
 void draw_map_marker_640b8(int16_t x, int16_t y, uint16_t kind, uint8_t label); /* 0x640b8 */
 uint32_t roll_code_chance_bbf1c(uint8_t code); /* 0xbbf1c */

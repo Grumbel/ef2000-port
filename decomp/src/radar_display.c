@@ -26,9 +26,10 @@ extern int16_t g_radar_altitude_filter;
 extern uint8_t g_map_marker_alternate;
 extern char g_radar_range_label[];
 
-static void draw_radar_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
+void draw_tactical_range_line(uint16_t color, int32_t x0, int32_t y0,
+                              int32_t x1, int32_t y1)
 {
-    g_tactical_pending_line.color = 7;
+    g_tactical_pending_line.color = color;
     g_tactical_pending_line.x0 = (int16_t)x0;
     g_tactical_pending_line.y0 = (int16_t)y0;
     g_tactical_pending_line.x1 = (int16_t)x1;
@@ -36,47 +37,53 @@ static void draw_radar_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
     forward_record_cf78c();
 }
 
-static void draw_radar_rings(const map_display_box *widget, int32_t x, int32_t y)
+void draw_tactical_range_rings(const ef_tactical_ring_offset ring[36],
+                               int32_t x, int32_t y, uint16_t color,
+                               int thick, int radial_ticks)
 {
     int32_t i;
     for (i = 0; i < 35; ++i) {
-        const ef_tactical_ring_offset *first = &g_radar_ring[i];
-        const ef_tactical_ring_offset *second = &g_radar_ring[i + 1];
+        const ef_tactical_ring_offset *first = &ring[i];
+        const ef_tactical_ring_offset *second = &ring[i + 1];
         int32_t half_x0 = first->x >> 1;
         int32_t half_y0 = first->y >> 1;
         int32_t half_x1 = second->x >> 1;
         int32_t half_y1 = second->y >> 1;
-        draw_radar_line(x + first->x, y + first->y, x + second->x, y + second->y);
-        draw_radar_line(x + half_x0, y + half_y0, x + half_x1, y + half_y1);
-        if (widget->overlays == 3) {
-            draw_radar_line(x + first->x + 1, y + first->y,
+        draw_tactical_range_line(color, x + first->x, y + first->y, x + second->x, y + second->y);
+        draw_tactical_range_line(color, x + half_x0, y + half_y0, x + half_x1, y + half_y1);
+        if (thick) {
+            draw_tactical_range_line(color, x + first->x + 1, y + first->y,
                             x + second->x + 1, y + second->y);
-            draw_radar_line(x + half_x0 + 1, y + half_y0,
+            draw_tactical_range_line(color, x + half_x0 + 1, y + half_y0,
                             x + half_x1 + 1, y + half_y1);
-            draw_radar_line(x + first->x, y + first->y + 1,
+            draw_tactical_range_line(color, x + first->x, y + first->y + 1,
                             x + second->x, y + second->y + 1);
-            draw_radar_line(x + half_x0, y + half_y0 + 1,
+            draw_tactical_range_line(color, x + half_x0, y + half_y0 + 1,
                             x + half_x1, y + half_y1 + 1);
         }
     }
 
     /* Close the rings before the radial ticks. Style 3 then duplicates
      * those four lines, offsetting the closing segments diagonally. */
-    draw_radar_line(x + g_radar_ring[35].x, y + g_radar_ring[35].y,
-                    x + g_radar_ring[0].x, y + g_radar_ring[0].y);
-    draw_radar_line(x + (g_radar_ring[35].x >> 1), y + (g_radar_ring[35].y >> 1),
-                    x + (g_radar_ring[0].x >> 1), y + (g_radar_ring[0].y >> 1));
-    draw_radar_line(x, y, x + g_radar_ring[6].x, y + g_radar_ring[6].y);
-    draw_radar_line(x, y, x + g_radar_ring[30].x, y + g_radar_ring[30].y);
-    if (widget->overlays == 3) {
-        draw_radar_line(x + g_radar_ring[35].x + 1, y + g_radar_ring[35].y + 1,
-                        x + g_radar_ring[0].x + 1, y + g_radar_ring[0].y + 1);
-        draw_radar_line(x + (g_radar_ring[35].x >> 1) + 1,
-                        y + (g_radar_ring[35].y >> 1) + 1,
-                        x + (g_radar_ring[0].x >> 1) + 1,
-                        y + (g_radar_ring[0].y >> 1) + 1);
-        draw_radar_line(x + 1, y, x + 1 + g_radar_ring[6].x, y + g_radar_ring[6].y);
-        draw_radar_line(x + 1, y, x + 1 + g_radar_ring[30].x, y + g_radar_ring[30].y);
+    draw_tactical_range_line(color, x + ring[35].x, y + ring[35].y,
+                    x + ring[0].x, y + ring[0].y);
+    draw_tactical_range_line(color, x + (ring[35].x >> 1), y + (ring[35].y >> 1),
+                    x + (ring[0].x >> 1), y + (ring[0].y >> 1));
+    if (radial_ticks) {
+        draw_tactical_range_line(color, x, y, x + ring[6].x, y + ring[6].y);
+        draw_tactical_range_line(color, x, y, x + ring[30].x, y + ring[30].y);
+    }
+    if (thick) {
+        draw_tactical_range_line(color, x + ring[35].x + 1, y + ring[35].y + 1,
+                        x + ring[0].x + 1, y + ring[0].y + 1);
+        draw_tactical_range_line(color, x + (ring[35].x >> 1) + 1,
+                        y + (ring[35].y >> 1) + 1,
+                        x + (ring[0].x >> 1) + 1,
+                        y + (ring[0].y >> 1) + 1);
+        if (radial_ticks) {
+            draw_tactical_range_line(color, x + 1, y, x + 1 + ring[6].x, y + ring[6].y);
+            draw_tactical_range_line(color, x + 1, y, x + 1 + ring[30].x, y + ring[30].y);
+        }
     }
 }
 
@@ -146,7 +153,7 @@ void draw_radar_display_646d4(int16_t index)
     store_four_dwords_17cf9c(x - half_width, x + half_width,
                              y - half_height, y + half_height);
     draw_widget_rect_49144(index);
-    draw_radar_rings(widget, x, y);
+    draw_tactical_range_rings(g_radar_ring, x, y, 7, widget->overlays == 3, 1);
     if (widget->overlays == 2) {
         draw_formatted_text_mode_48bb0(7, 1, (int16_t)(x + 51), y,
             (ef_addr32)(uintptr_t)g_radar_range_label,
