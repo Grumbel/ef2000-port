@@ -1,0 +1,1349 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00118910",
+  "function_size": 512,
+  "notes": "Software FPATAN. Stack inputs are listed bottom to top: y (ST1) then x (ST0). Covers all eight octants, segment boundaries and rounding halves, the FPATAN fallback for zero, infinity, NaN, denormal, pseudo-denormal and unnormal operands, extreme exponents, and precision/rounding/mask control words.",
+  "cases": [
+    {
+      "name": "below_yp_xp",
+      "x87_input": "0000000000000080fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "above_yp_xp",
+      "x87_input": "0000000000000080ff3f0000000000000080fd3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "equal_yp_xp",
+      "x87_input": "0000000000000080ff3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "mid_yp_xp",
+      "x87_input": "00000000000000c0004000000000000000e00140",
+      "fpu_control": 895
+    },
+    {
+      "name": "below_yp_xn",
+      "x87_input": "0000000000000080fd3f0000000000000080ffbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "above_yp_xn",
+      "x87_input": "0000000000000080ff3f0000000000000080fdbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "equal_yp_xn",
+      "x87_input": "0000000000000080ff3f0000000000000080ffbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "mid_yp_xn",
+      "x87_input": "00000000000000c0004000000000000000e001c0",
+      "fpu_control": 895
+    },
+    {
+      "name": "below_yn_xp",
+      "x87_input": "0000000000000080fdbf0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "above_yn_xp",
+      "x87_input": "0000000000000080ffbf0000000000000080fd3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "equal_yn_xp",
+      "x87_input": "0000000000000080ffbf0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "mid_yn_xp",
+      "x87_input": "00000000000000c000c000000000000000e00140",
+      "fpu_control": 895
+    },
+    {
+      "name": "below_yn_xn",
+      "x87_input": "0000000000000080fdbf0000000000000080ffbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "above_yn_xn",
+      "x87_input": "0000000000000080ffbf0000000000000080fdbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "equal_yn_xn",
+      "x87_input": "0000000000000080ffbf0000000000000080ffbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "mid_yn_xn",
+      "x87_input": "00000000000000c000c000000000000000e001c0",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_0_1e-12",
+      "x87_input": "0088506f09ccbc8cd73f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_1_-1e-12",
+      "x87_input": "006868eefffffffffa3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_1_0.0",
+      "x87_input": "0000000000000080fb3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_1_1e-12",
+      "x87_input": "00d0cb0800000080fb3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_2_-1e-12",
+      "x87_input": "003034f7fffffffffb3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_2_0.0",
+      "x87_input": "0000000000000080fc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_2_1e-12",
+      "x87_input": "00e8650400000080fc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_3_-1e-12",
+      "x87_input": "00189afbffffffbffc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_3_0.0",
+      "x87_input": "00000000000000c0fc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_3_1e-12",
+      "x87_input": "00e86504000000c0fc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_4_-1e-12",
+      "x87_input": "00189afbfffffffffc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_4_0.0",
+      "x87_input": "0000000000000080fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_4_1e-12",
+      "x87_input": "00f0320200000080fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_5_-1e-12",
+      "x87_input": "0010cdfdffffff9ffd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_5_0.0",
+      "x87_input": "00000000000000a0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_5_1e-12",
+      "x87_input": "00f03202000000a0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_6_-1e-12",
+      "x87_input": "0010cdfdffffffbffd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_6_0.0",
+      "x87_input": "00000000000000c0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_6_1e-12",
+      "x87_input": "00f03202000000c0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_7_-1e-12",
+      "x87_input": "0010cdfdffffffdffd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_7_0.0",
+      "x87_input": "00000000000000e0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_7_1e-12",
+      "x87_input": "00f03202000000e0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_8_-1e-12",
+      "x87_input": "0010cdfdfffffffffd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_8_0.0",
+      "x87_input": "0000000000000080fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_8_1e-12",
+      "x87_input": "0078190100000080fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_9_-1e-12",
+      "x87_input": "0088e6feffffff8ffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_9_0.0",
+      "x87_input": "0000000000000090fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_9_1e-12",
+      "x87_input": "0078190100000090fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_10_-1e-12",
+      "x87_input": "0088e6feffffff9ffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_10_0.0",
+      "x87_input": "00000000000000a0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_10_1e-12",
+      "x87_input": "00781901000000a0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_11_-1e-12",
+      "x87_input": "0088e6feffffffaffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_11_0.0",
+      "x87_input": "00000000000000b0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_11_1e-12",
+      "x87_input": "00781901000000b0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_12_-1e-12",
+      "x87_input": "0088e6feffffffbffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_12_0.0",
+      "x87_input": "00000000000000c0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_12_1e-12",
+      "x87_input": "00781901000000c0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_13_-1e-12",
+      "x87_input": "0088e6feffffffcffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_13_0.0",
+      "x87_input": "00000000000000d0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_13_1e-12",
+      "x87_input": "00781901000000d0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_14_-1e-12",
+      "x87_input": "0088e6feffffffdffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_14_0.0",
+      "x87_input": "00000000000000e0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_14_1e-12",
+      "x87_input": "00781901000000e0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_15_-1e-12",
+      "x87_input": "0088e6feffffffeffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_15_0.0",
+      "x87_input": "00000000000000f0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_15_1e-12",
+      "x87_input": "00781901000000f0fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_16_-1e-12",
+      "x87_input": "0088e6fefffffffffe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_16_0.0",
+      "x87_input": "0000000000000080ff3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "segment_16_1e-12",
+      "x87_input": "0000000000000080ff3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_0",
+      "x87_input": "0000000000000080fa3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_1",
+      "x87_input": "00000000000000c0fb3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_2",
+      "x87_input": "00000000000000a0fc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_3",
+      "x87_input": "00000000000000e0fc3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_4",
+      "x87_input": "0000000000000090fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_5",
+      "x87_input": "00000000000000b0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_6",
+      "x87_input": "00000000000000d0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_7",
+      "x87_input": "00000000000000f0fd3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_8",
+      "x87_input": "0000000000000088fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_9",
+      "x87_input": "0000000000000098fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_10",
+      "x87_input": "00000000000000a8fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_11",
+      "x87_input": "00000000000000b8fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_12",
+      "x87_input": "00000000000000c8fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_13",
+      "x87_input": "00000000000000d8fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_14",
+      "x87_input": "00000000000000e8fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "half_15",
+      "x87_input": "00000000000000f8fe3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_y_zero",
+      "x87_input": "000000000000000000000000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_x_zero",
+      "x87_input": "0000000000000080ff3f00000000000000000000",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_y_negzero",
+      "x87_input": "000000000000000000800000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_x_negzero",
+      "x87_input": "0000000000000080ff3f00000000000000000080",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_y_inf",
+      "x87_input": "0000000000000080ff7f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_x_inf",
+      "x87_input": "0000000000000080ff3f0000000000000080ff7f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_y_nan",
+      "x87_input": "00000000000000c0ff7f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_x_nan",
+      "x87_input": "0000000000000080ff3f00000000000000c0ff7f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_y_denormal",
+      "x87_input": "000000000001000000000000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_x_denormal",
+      "x87_input": "0000000000000080ff3f00000000000100000000",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_y_unnormal",
+      "x87_input": "0000000000010000ff3f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "fallback_x_unnormal",
+      "x87_input": "0000000000000080ff3f0000000000010000ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "tiny_ratio",
+      "x87_input": "393000000000008001006300000000000080fe7f",
+      "fpu_control": 895
+    },
+    {
+      "name": "huge_both",
+      "x87_input": "0500000000000080fe7f0700000000000080fe7f",
+      "fpu_control": 895
+    },
+    {
+      "name": "tiny_both",
+      "x87_input": "0500000000000080010007000000000000800200",
+      "fpu_control": 895
+    },
+    {
+      "name": "underflow_u",
+      "x87_input": "0000000000000080d73f0000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "cw_027f_0",
+      "x87_input": "a8d78f2a9fa7a1c9f73f8f701a9e08b8388c04c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "cw_027f_1",
+      "x87_input": "0b948ec9858f098707c02eec6729320c0ee0f83f",
+      "fpu_control": 639
+    },
+    {
+      "name": "cw_027f_2",
+      "x87_input": "a5e9a4ac8811e9b7f23f672a43193fc11d8a02c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "cw_027f_3",
+      "x87_input": "9c41396f067389f90dc06a9a5b7949aaf9cdedbf",
+      "fpu_control": 639
+    },
+    {
+      "name": "cw_127f_0",
+      "x87_input": "5e09ae5bee6e7bc5f13fa0609326c2c64dfa04c0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "cw_127f_1",
+      "x87_input": "8a82bd7480b0d8f40ac08d20979140170dc9f8bf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "cw_127f_2",
+      "x87_input": "a4563f0bf44f67880a408acf76efeacd08a5f0bf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "cw_127f_3",
+      "x87_input": "e5e08c9e1c72fef606c07df6b64fc7c230a306c0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "cw_0f7f_0",
+      "x87_input": "12b120a6edec1bac04c054e194356ebcee8513c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "cw_0f7f_1",
+      "x87_input": "9b4be2d849ef82b1f13f05670671b89dbccb05c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "cw_0f7f_2",
+      "x87_input": "ea01b90f24933eb0fc3fab315edb3dd08cc5f0bf",
+      "fpu_control": 3967
+    },
+    {
+      "name": "cw_0f7f_3",
+      "x87_input": "c2ce354fe43113a7ee3f959be9e952c657de0940",
+      "fpu_control": 3967
+    },
+    {
+      "name": "cw_077f_0",
+      "x87_input": "78195325bd85148dffbf2cf720c7fc3aeaaef2bf",
+      "fpu_control": 1919
+    },
+    {
+      "name": "cw_077f_1",
+      "x87_input": "94fda234161b10ff0c4006e5de51b9ab47b4f1bf",
+      "fpu_control": 1919
+    },
+    {
+      "name": "cw_077f_2",
+      "x87_input": "cd91c1b2232dd88dfc3f276fdca0549336a5fd3f",
+      "fpu_control": 1919
+    },
+    {
+      "name": "cw_077f_3",
+      "x87_input": "34378375117b538d0f40c5cc611d88405ec112c0",
+      "fpu_control": 1919
+    },
+    {
+      "name": "cw_0b7f_0",
+      "x87_input": "77a48aadfbee1cda01c0be42a8cb5289cc89f9bf",
+      "fpu_control": 2943
+    },
+    {
+      "name": "cw_0b7f_1",
+      "x87_input": "65720c76f08be6b004c00754876458e869db0940",
+      "fpu_control": 2943
+    },
+    {
+      "name": "cw_0b7f_2",
+      "x87_input": "f33b6288e977bb960fc0fff7cf194f1c3193f83f",
+      "fpu_control": 2943
+    },
+    {
+      "name": "cw_0b7f_3",
+      "x87_input": "c705c7adb8ebf1e010402cdd83d750a761e4fa3f",
+      "fpu_control": 2943
+    },
+    {
+      "name": "cw_0372_0",
+      "x87_input": "57c87c34a26d08cf03c0f1238d47c7d984d7ffbf",
+      "fpu_control": 882
+    },
+    {
+      "name": "cw_0372_1",
+      "x87_input": "de7292b1ed4070f8eb3ffc072d5a6cb5a8f504c0",
+      "fpu_control": 882
+    },
+    {
+      "name": "cw_0372_2",
+      "x87_input": "af4e2087514207c50040a28a8d5db4dcd08301c0",
+      "fpu_control": 882
+    },
+    {
+      "name": "cw_0372_3",
+      "x87_input": "72fd349c636e20c20740ada08d792d79a3fe0cc0",
+      "fpu_control": 882
+    },
+    {
+      "name": "cw_037e_0",
+      "x87_input": "e57b1ac078764181f03f60e71abd7847a9cd07c0",
+      "fpu_control": 894
+    },
+    {
+      "name": "cw_037e_1",
+      "x87_input": "3c9a3b633ae6cd99f2bf0b4e6f57c23f53d9ef3f",
+      "fpu_control": 894
+    },
+    {
+      "name": "cw_037e_2",
+      "x87_input": "bbb2966e6c7818fcfcbff402f1ebfbe1bdc30bc0",
+      "fpu_control": 894
+    },
+    {
+      "name": "cw_037e_3",
+      "x87_input": "cc07c8f1986951ea0ac0d8454adc3e2fedb5f93f",
+      "fpu_control": 894
+    },
+    {
+      "name": "pseudo_denormal_y",
+      "x87_input": "050000000000008000000000000000000080ff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "pseudo_denormal_x",
+      "x87_input": "0000000000000080ff3f05000000000000800000",
+      "fpu_control": 895
+    },
+    {
+      "name": "pseudo_denormal_negative_x",
+      "x87_input": "0000000000000080ff3f05000000000000800080",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_0",
+      "x87_input": "924cf0ded6794bfa02c0bf1457bae7c576ceedbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_1",
+      "x87_input": "604fc571cb68fed10bc0efb5f9d0bfbc23c1f63f",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_2",
+      "x87_input": "d5185f37d082369af23f55f2b35b7f2dcfc4febf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_3",
+      "x87_input": "7b65f8ed1c57bbe0febf59d31b0241e97efe1340",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_4",
+      "x87_input": "0d212ec2a8e201c70cc0d7de9a1da383caaf0540",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_5",
+      "x87_input": "70ed5b538f1d1ccfff3fb453962ee89eaed3edbf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_6",
+      "x87_input": "595a20125cc419db0c40521031f83ee155fbed3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_7",
+      "x87_input": "351fdc7776711e8e1040165ef55aa38a81eaff3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_8",
+      "x87_input": "2d8195715f2f0a9c10c090fe0ccee31f1ad3f73f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_9",
+      "x87_input": "913d6e911d16cbb10f40b82f8e3dce9f03a6edbf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_10",
+      "x87_input": "ab32a57b9184d7d7eb3fb46b7e04e174ddce0140",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_11",
+      "x87_input": "e0d5ca36e71735de0e401ac59c3b59fe34b409c0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_12",
+      "x87_input": "b5c1f03fe399e2eaed3fa2fe002a18e98ed501c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_13",
+      "x87_input": "76114d7507131880f7bf3972e122763ba6b80c40",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_14",
+      "x87_input": "5dddd4c3cc88be93fc3f96d80835ccbf5db80bc0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_15",
+      "x87_input": "bcbcce11b7bce883fc3f03724c8bd95382e0fcbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_16",
+      "x87_input": "83f5ac3553ee0fb602c0493e2c340429b194f1bf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_17",
+      "x87_input": "af3810849a084d9af53f41d71b7bf45fdce812c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_18",
+      "x87_input": "b292e8f67bfa1ab20440083b782dedbdb5a0eebf",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_19",
+      "x87_input": "f2c860847f3425a7f33f7d1d9cd2d3ee05a7efbf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_20",
+      "x87_input": "2e9bbfdff8424ca6ee3f7032c06c95a76be8f03f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_21",
+      "x87_input": "5d3f1600e3596af207c0afcae772eaf26d86fd3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_22",
+      "x87_input": "371d65679fa52abc0e4096b3001ee2c5d6b210c0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_23",
+      "x87_input": "ba0f55630d84e4940fc0ec8432b5284acf8bfdbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_24",
+      "x87_input": "a8811c1ed98485da09c0879e041049aabae004c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_25",
+      "x87_input": "d3c2d3d14daef4a800c02c00708ad3f2fdcf0440",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_26",
+      "x87_input": "80e4ea5bdc37b3cb03c09019724600b54debefbf",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_27",
+      "x87_input": "ba4c747b8fcbb9feefbf2f562e71485d73aa06c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_28",
+      "x87_input": "7ed9ffaaf3cfbbe304c06d1d2c2da973ffbc0dc0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_29",
+      "x87_input": "7fc33d32207432acf03f1110378c16a3c1e3fabf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_30",
+      "x87_input": "76ecfe6798aa32a2fa3f9b49550c9e1cefd3ec3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_31",
+      "x87_input": "8b563ed48b9230f0f93f6d62b8be8361f1f1efbf",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_32",
+      "x87_input": "4bb0c68d5cf77be013406eb98bd1311f7485f1bf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_33",
+      "x87_input": "0a9ac418850d62b005401272e030e9b2ae8afe3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_34",
+      "x87_input": "42d0e3be38ef179a10c0ff9e5f31963bc3fc0840",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_35",
+      "x87_input": "3b0c75e0cff351dbf8bff66ed7da486f4f8deebf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_36",
+      "x87_input": "b830fbeae967d68105c017bc2647a73d5dce10c0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_37",
+      "x87_input": "74e6da7340764d9013402088601c892513d2f4bf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_38",
+      "x87_input": "e5fddc85902873e313c04661bdad9586bb8b11c0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_39",
+      "x87_input": "06bb0190be05cec613c0d0b7c2fdb30d51c8f8bf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_40",
+      "x87_input": "c369ca3b08dd57810bc0e3300c8de9d320aefb3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_41",
+      "x87_input": "eba6ce7b0742c0eb0a40629c2b5b7df31884eb3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_42",
+      "x87_input": "b44361db0246d4e8ebbf9d5b6d841bd387f510c0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_43",
+      "x87_input": "ca190d611c6cf7d4ee3fcc24cbf3907a91baec3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_44",
+      "x87_input": "b22c5c3c922f23f4fe3f46b43317f3fc8c97f63f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_45",
+      "x87_input": "9e2196437a8540a0f1bfdeea8044b1d0ecfaefbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_46",
+      "x87_input": "8186f65c873f639e1140126bb1ad26cad7b5f23f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_47",
+      "x87_input": "6946f726170686e50bc04d55b2f412b5a2f1eebf",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_48",
+      "x87_input": "2a53a0b3d59fcfedeebfedc8246656631cebfbbf",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_49",
+      "x87_input": "20e4c6dfc2df3de2ff3fcca6c2f96e70a1af03c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_50",
+      "x87_input": "22c6e6064ed3e8ac0e40c3cac4b76ffc7c9b1240",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_51",
+      "x87_input": "79a2b2ebafa806e30640fb39db0400168a85fd3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_52",
+      "x87_input": "66e914796d3021f90540dcb9c394f6b3478d01c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_53",
+      "x87_input": "169fa8dc1c255d9fecbf75ecbae0876138b5fdbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_54",
+      "x87_input": "0870e7b26badc7b6f33f3cc21883ff604afa0440",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_55",
+      "x87_input": "d83b9d7b0305b998efbf70c135268a2c49cffd3f",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_56",
+      "x87_input": "6caf2c23993627b603c05aad18dc1bd84782fcbf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_57",
+      "x87_input": "b52edd7a17cf7fe2124020683f684a8be0ad0a40",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_58",
+      "x87_input": "1747b2138af8ecc802402610887466474e8fffbf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_59",
+      "x87_input": "ca534027a1237bfb1340c932d8af55be01a7f7bf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_60",
+      "x87_input": "1d40f7ae4d9396f503c095de4461762b12e601c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_61",
+      "x87_input": "5d5f18ddaeedaebe0ec0d54fe8234728719bfcbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_62",
+      "x87_input": "eb8992a8f67088c6094069921c0c99db82bbff3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_63",
+      "x87_input": "23c659f9e29cd1f30e408dbfc2ac5e6bf6d70140",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_64",
+      "x87_input": "36f5fa45324bfbc4fd3f6f68b0298e9929a200c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_65",
+      "x87_input": "91cbc77553e9eac2ff3f5272c270ea1b24a90dc0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_66",
+      "x87_input": "4a2022ce719b04a3134058b126758e94a99a0440",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_67",
+      "x87_input": "cb9408fb3462ca8009c0c06617d6425ee6dffbbf",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_68",
+      "x87_input": "fa5f424c9e41dc890a4084386006ee7231bff53f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_69",
+      "x87_input": "f88f653752979dd30ec0195b82eb040335f50c40",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_70",
+      "x87_input": "f8163e69cd887ae30540bc05b875d668edb407c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_71",
+      "x87_input": "4668331ddb97f38b11c04a8550a72764b3f3f73f",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_72",
+      "x87_input": "5c8867fc218f05ab0c40522f9d16f9b7a3e6f0bf",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_73",
+      "x87_input": "e52542044e6717d70f404130d2d90012aea80bc0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_74",
+      "x87_input": "d25900d9ec6e3ae0edbfcd82bc1cd6e9ecec0f40",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_75",
+      "x87_input": "00eac028746ed2fef3bf10af3e95fefb32cffb3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_76",
+      "x87_input": "33535c0ef069fbc502c01578421d6c32e3a4ef3f",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_77",
+      "x87_input": "3121b6716c6017af12c040796e7305b686b402c0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_78",
+      "x87_input": "b4b553b806029198ebbfd21988505ec03ca7fbbf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_79",
+      "x87_input": "1d32b8b64ff303dbfcbf59abcc40f4480191ef3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_80",
+      "x87_input": "61c3f73469955df10c40f727547901dcf7a909c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_81",
+      "x87_input": "1c37f161f6280eea13400804c88f57b25abeef3f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_82",
+      "x87_input": "63ef69a5e2fa21f1fe3fda453289caa149e0ecbf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_83",
+      "x87_input": "04f390127d1ac4d807c0b9a418fba5a0339bf23f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_84",
+      "x87_input": "f03cf9e35c2118c10f40aa06bba772261abaf3bf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_85",
+      "x87_input": "e35f800873c0dfd50ac0b6ef6fa9d798f7a7fbbf",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_86",
+      "x87_input": "0f08a4cfe4eb34fa0ec00ed9b90e4bde9cfc00c0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_87",
+      "x87_input": "7f3999ec02e89c86febf40a8d1c8147aa6dcf2bf",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_88",
+      "x87_input": "90dc8fc3d9b3c9bcf03f9993db5abe98658cedbf",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_89",
+      "x87_input": "6cae7ee79e0fe9caf9bf32d3f0bda21b7ce8ee3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_90",
+      "x87_input": "fcc41460da9b32a3ffbfe0c4f9467668d3ed0dc0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_91",
+      "x87_input": "c8ca47ea0ea61782f9bfb9e6516178b4d5c50640",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_92",
+      "x87_input": "5fc3ce6478d2ded3f7bf5167aa69e948a8990a40",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_93",
+      "x87_input": "e8bd891f9327fcb712c0c97d1e6733ed5d84ff3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_94",
+      "x87_input": "593aaf842adcb395f53f27d1ca003e07b9b7ff3f",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_95",
+      "x87_input": "6cd9912bb87b719f0ec013147354fc3ab4e60ec0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_96",
+      "x87_input": "08994e988f873fc0fbbfdc720c3f34be0da0f53f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_97",
+      "x87_input": "ac0ef21cf213f998f83f91f9be83523939c9f43f",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_98",
+      "x87_input": "e40eb4019cef3af9fc3f530840dd942de8be07c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_99",
+      "x87_input": "a05c01cb680979da10c071ec65dab56128aa0ec0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_100",
+      "x87_input": "6161c10c83fd3a8512c02d7a550a886c18c4fd3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_101",
+      "x87_input": "112258b096d5508d06c079e37ac17b9a119b10c0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_102",
+      "x87_input": "fea09c1a93431b9807c023ba07db44c022940dc0",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_103",
+      "x87_input": "9458e6d91ebea5eeecbf296386ac59fdbcf7fabf",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_104",
+      "x87_input": "0701d3b61e4f6acefd3fcbe8f7a9779059e90140",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_105",
+      "x87_input": "04e1a255590af3daf63f13d53668863197ecf0bf",
+      "fpu_control": 895
+    },
+    {
+      "name": "random_106",
+      "x87_input": "4bca3067b920ebacfbbf42397ac0f96230c412c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_107",
+      "x87_input": "402c4b8e62a287930fc05345cf04008c59f412c0",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_108",
+      "x87_input": "e8a982f54bb695efef3f7ad263cc3964c29305c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_109",
+      "x87_input": "dda79c2012f559f9f43f6218ff0eb41f6fde0c40",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_110",
+      "x87_input": "14336270d5e2bebbfbbf5f8b4bf37cdbe1df08c0",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_111",
+      "x87_input": "d9c85e3be49519db09401ceaf727d9e694d0f83f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_112",
+      "x87_input": "dda01871702b90baf53fafc80eb445db3dbdfb3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_113",
+      "x87_input": "8e2e92e78895ea85f93fa92ce2670312a7def73f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "random_114",
+      "x87_input": "8479d9cf16270d8601c0906e9de4059d21f9fc3f",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_115",
+      "x87_input": "37323cbca0b9a5ea0040fb1131c9a76873a001c0",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_116",
+      "x87_input": "10e02657ddcba2dffb3f31f1244bc2f7dbc30740",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_117",
+      "x87_input": "37f64f1691d7e8abfcbf7f944116887045dff7bf",
+      "fpu_control": 639
+    },
+    {
+      "name": "random_118",
+      "x87_input": "f7c1e2c9c0ae758512401ede2945684f509ffd3f",
+      "fpu_control": 4735
+    },
+    {
+      "name": "random_119",
+      "x87_input": "dee9189bfc9aeddaffbf0ad2b834c6bd7bb0fd3f",
+      "fpu_control": 3967
+    },
+    {
+      "name": "wide_0",
+      "x87_input": "3bdde345ddb159e4b904b92e71d61e28b9bb46f9",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_1",
+      "x87_input": "a15c5b9cc56711da5e5792d5663ae20cb49ee4a5",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_2",
+      "x87_input": "a4ba62fc4c15c29beb9e0e33d8f88fcda6fdc24d",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_3",
+      "x87_input": "236844a68a983fb38f30d62c452ff5e4afbdb4fa",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_4",
+      "x87_input": "be9415ffdfbe9a9d0b8c84ccf6a5b3d52984c182",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_5",
+      "x87_input": "589bb30bf341b68847d0daa336b3448579dc548c",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_6",
+      "x87_input": "15d8d581ef3999d5b603f0606154b4f528a07e04",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_7",
+      "x87_input": "0caea593d020d087d4eb6d6befeb838fa7899ba4",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_8",
+      "x87_input": "af3cb8bcf234f7e4bf259a04a541912156ebc56d",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_9",
+      "x87_input": "d5a4fcf45794939b76d8cab6884cf86c2ac8b4aa",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_10",
+      "x87_input": "8e04ae08662ec6919be0b8d9aa9acec3f8a869a1",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_11",
+      "x87_input": "deb36af35550d6c046944719c754353dbbcf6c84",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_12",
+      "x87_input": "b6793cc0ae418bd3d2499f1956121d8875ac5a9d",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_13",
+      "x87_input": "ea74017b4cfa1de627a59f83ffb45938a2d94bfe",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_14",
+      "x87_input": "6e5e2ad1fda97ae69b1b9d1d0c9b3701d9effa3d",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_15",
+      "x87_input": "0e9e44a3e42d0dd4a1189dd41d07edeb2e80c694",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_16",
+      "x87_input": "8a6d2718b0224fe0ec4203177fc3e57e37fd56d4",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_17",
+      "x87_input": "b144e78646601e9994b1caecdbf3c54bbe91572c",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_18",
+      "x87_input": "e49333b7c79ce4cfadbfed2a724c5d4d12b57877",
+      "fpu_control": 895
+    },
+    {
+      "name": "wide_19",
+      "x87_input": "cc8174c4fcf13a8eea73d8ec0fe8d799b8f6d5c7",
+      "fpu_control": 895
+    }
+  ]
+}

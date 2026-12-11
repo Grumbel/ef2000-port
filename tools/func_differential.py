@@ -53,6 +53,10 @@ def register_part(part):
     raw = part.lower()
     if raw == 'fpcw':
         return raw, 0, 16
+    if raw == 'fpsw':
+        # Exception, stack-fault and summary bits only; condition codes and
+        # TOP are not part of any recorded contract.
+        return raw, 0, 8
     if raw in GENERAL_REGS:
         return raw, 0, 32
     aliases = {'al': ('eax', 0, 8), 'ah': ('eax', 8, 8),
@@ -354,6 +358,8 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
     regs['port_writes'] = port_writes
     if 'FPCW' in signature.outputs:
         regs['fpcw'] = cpu.reg_read(x86_const.UC_X86_REG_FPCW)
+    if 'FPSW' in signature.outputs:
+        regs['fpsw'] = cpu.reg_read(x86_const.UC_X86_REG_FPSW)
     if 'ST0' in signature.outputs:
         # Read ST0 through a store because Unicorn's register read drops the
         # exponent. Keep all 80 bits when the fixture provides an x87 input.

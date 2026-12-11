@@ -1879,3 +1879,10 @@ addr	size	type	name	evidence	notes
 0x001868a9	8	double	g_taxi_heading_limit	0x70a58	Heading error limit for advancing
 0x001868b1	8	double	g_taxi_along_track_limit	0x70a58	Along-track limit for advancing
 0x00186854	45	char[45]	g_taxi_manoeuvre_error	0x70a58	Invalid taxi manoeuvre diagnostic
+0x00195cfc	8	double	g_x87_atan_one	0x1189d1 fld qword	1 + t c denominator term
+0x00195d2c	10	X87Extended	g_x87_atan_pi	0x118a88/0x118a9b fld tbyte	pi for octants with negative x
+0x00195d36	10	X87Extended	g_x87_atan_half_pi	0x118ab0..0x118aeb fld tbyte	pi/2 for octants with |y| >= |x|
+0x00195d40	4	float	g_x87_atan_segments_per_unit	0x1189ac fmul before fistp	16.0
+0x00195d44	4	float	g_x87_atan_segment_width	0x1189c3 fmul after fild	0.0625
+0x00195d48	60	X87Extended[6]	g_x87_atan_series	0x1189f1..0x118a27 fld tbyte	arctangent series coefficients of u^2..u^12 (10-byte stride, ascending power)
+0x00195d84	272	X87AtanSegment[17]	g_x87_atan_segment_angles	0x118a61 fld tbyte [ecx+0x195d84] with ecx=k*16	atan(k/16) for k=0..16
