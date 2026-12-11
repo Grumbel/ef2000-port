@@ -115,4 +115,136 @@ void divide_x87_stack_11f6d8(void)
 {
     dispatch_x87_stack_divide();
 }
+
+enum x87_divide_form {
+    DIVIDE_TOP_BY_REGISTER = 0,
+    DIVIDE_REGISTER_BY_TOP = 2,
+    DIVIDE_REGISTER_BY_TOP_IN_REGISTER = 4,
+    DIVIDE_REGISTER_BY_TOP_AND_POP = 5,
+    DIVIDE_TOP_BY_REGISTER_IN_REGISTER = 6,
+    DIVIDE_TOP_BY_REGISTER_AND_POP = 7
+};
+
+static void store_divide_operand(x87_divide_operand *operand);
+static void load_divide_operand(const x87_divide_operand *operand);
+static void exchange_st1(void);
+static void exchange_st2(void);
+static void exchange_st3(void);
+static void exchange_st4(void);
+static void exchange_st5(void);
+static void exchange_st6(void);
+static void exchange_st7(void);
+static void divide_st0(void);
+static void divide_reverse_st0(void);
+static void divide_pop_st0(void);
+static void divide_reverse_pop_st0(void);
+
+#pragma aux store_divide_operand = "fstp tbyte ptr ss:[eax]" parm [eax] modify exact []
+#pragma aux load_divide_operand = "fld tbyte ptr ss:[eax]" parm [eax] modify exact []
+#pragma aux exchange_st1 = "fxch st(1)" modify exact []
+#pragma aux exchange_st2 = "fxch st(2)" modify exact []
+#pragma aux exchange_st3 = "fxch st(3)" modify exact []
+#pragma aux exchange_st4 = "fxch st(4)" modify exact []
+#pragma aux exchange_st5 = "fxch st(5)" modify exact []
+#pragma aux exchange_st6 = "fxch st(6)" modify exact []
+#pragma aux exchange_st7 = "fxch st(7)" modify exact []
+#pragma aux divide_st0 = "fdiv st,st(0)" modify exact []
+#pragma aux divide_reverse_st0 = "fdivr st,st(0)" modify exact []
+#pragma aux divide_pop_st0 = "fdivp st(0),st" modify exact []
+#pragma aux divide_reverse_pop_st0 = "fdivrp st(0),st" modify exact []
+
+static void exchange_stack_register(unsigned depth)
+{
+    switch (depth) {
+    case 1: exchange_st1(); break;
+    case 2: exchange_st2(); break;
+    case 3: exchange_st3(); break;
+    case 4: exchange_st4(); break;
+    case 5: exchange_st5(); break;
+    case 6: exchange_st6(); break;
+    case 7: exchange_st7(); break;
+    }
+}
+
+static void divide_top_against_itself(unsigned form)
+{
+    switch (form) {
+    case DIVIDE_TOP_BY_REGISTER:
+    case DIVIDE_REGISTER_BY_TOP_IN_REGISTER:
+        divide_st0();
+        break;
+    case DIVIDE_REGISTER_BY_TOP:
+    case DIVIDE_TOP_BY_REGISTER_IN_REGISTER:
+        divide_reverse_st0();
+        break;
+    case DIVIDE_REGISTER_BY_TOP_AND_POP:
+        divide_pop_st0();
+        break;
+    case DIVIDE_TOP_BY_REGISTER_AND_POP:
+        divide_reverse_pop_st0();
+        break;
+    }
+}
+
+/* 0x11f7ef. The high three bits select ST(i). The low three select
+ * numerator, destination and whether to pop ST(0). For distinct
+ * operands, put the quotient back where the original x87 opcode would
+ * leave it, preserving the order of every other stack element. */
+static void dispatch_x87_divide_body(uint32_t opcode);
+#pragma aux dispatch_x87_divide_body parm [eax] modify exact [eax]
+
+static void dispatch_x87_divide_body(uint32_t opcode)
+{
+    unsigned form = opcode & 7u;
+    unsigned depth = opcode >> 3;
+    int top_is_numerator;
+    x87_divide_frame frame;
+    x87_divide_operand *top;
+    x87_divide_operand *other;
+
+    if (depth == 0u) {
+        divide_top_against_itself(form);
+        return;
+    }
+
+    top_is_numerator = form == DIVIDE_TOP_BY_REGISTER ||
+                       form == DIVIDE_TOP_BY_REGISTER_IN_REGISTER ||
+                       form == DIVIDE_TOP_BY_REGISTER_AND_POP;
+    top = top_is_numerator ? &frame.numerator : &frame.divisor;
+    other = top_is_numerator ? &frame.divisor : &frame.numerator;
+
+    store_divide_operand(top);
+    exchange_stack_register(depth - 1u);
+    store_divide_operand(other);
+    divide_x87_frame(&frame);
+    exchange_stack_register(depth - 1u);
+
+    switch (form) {
+    case DIVIDE_TOP_BY_REGISTER:
+    case DIVIDE_REGISTER_BY_TOP:
+        load_divide_operand(other);
+        exchange_stack_register(depth);
+        break;
+    case DIVIDE_REGISTER_BY_TOP_IN_REGISTER:
+    case DIVIDE_TOP_BY_REGISTER_IN_REGISTER:
+        load_divide_operand(top);
+        break;
+    }
+}
+
+static void enter_x87_divide_dispatch(uint32_t opcode);
+/* Faulting forms enter INT 6 with the caller's stack and register state. */
+#pragma aux enter_x87_divide_dispatch = \
+    "cmp eax,64" "jae short invalid_x87_divide" \
+    "test al,1" "jz short valid_x87_divide" \
+    "test al,4" "jnz short valid_x87_divide" \
+    "invalid_x87_divide:" "int 6" "jmp short done_x87_divide" \
+    "valid_x87_divide:" "call dispatch_x87_divide_body" "done_x87_divide:" \
+    parm [eax] modify exact [eax]
+
+void dispatch_x87_divide(uint32_t opcode)
+{
+    enter_x87_divide_dispatch(opcode);
+}
+
 #endif

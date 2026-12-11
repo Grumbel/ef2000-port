@@ -239,8 +239,23 @@ def visible_ranges(writes, stack, scratch):
     return merged_ranges((a, b) for a, b in visible if a < b)
 
 
+def read_x87_state(cpu, sentinel, stack):
+    # FNSAVE stores 80-bit registers along with status, tags and control.
+    # Restrict the comparison to live stack entries and architectural state.
+    state_address = stack - 108
+    store = b'\xdd\x35' + struct.pack('<I', state_address)
+    cpu.mem_write(sentinel, store)
+    cpu.emu_start(sentinel, sentinel + len(store), count=1)
+    frame = bytes(cpu.mem_read(state_address, 108))
+    control, status, tags = struct.unpack_from('<HxxHxxH', frame)
+    top = (status >> 11) & 7
+    values = tuple(frame[28 + 10 * i:38 + 10 * i] for i in range(8)
+                   if (tags >> (2 * ((i + top) & 7))) & 3 != 3)
+    return control, status, tags, values
+
+
 def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
-            function_size, flat_segments=False, interrupt_stubs=None):
+            function_size, flat_segments=False, interrupt_stubs=None, compare_x87_stack=False):
     # Deferred so pure unit tests do not require Python Unicorn installed.
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ, UC_HOOK_BLOCK
     from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_EFLAGS
@@ -360,7 +375,9 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
         regs['fpcw'] = cpu.reg_read(x86_const.UC_X86_REG_FPCW)
     if 'FPSW' in signature.outputs:
         regs['fpsw'] = cpu.reg_read(x86_const.UC_X86_REG_FPSW)
-    if 'ST0' in signature.outputs:
+    if compare_x87_stack:
+        regs['x87_state'] = read_x87_state(cpu, sentinel, regs['esp'])
+    elif 'ST0' in signature.outputs:
         # Read ST0 through a store because Unicorn's register read drops the
         # exponent. Keep all 80 bits when the fixture provides an x87 input.
         if x87_input is None:
@@ -396,13 +413,13 @@ def compare_dead_stack_string(left, right, slot, stack, scratch):
 def compare_case(original, patched, signature, scenario, guest_size, stack,
                  sentinel, scratch, budget, function_size, flags_mask=0,
                  patched_scenario=None, flat_segments=False, dead_arg_bytes=0,
-                 dead_stack_string=None, interrupt_stubs=None):
+                 dead_stack_string=None, interrupt_stubs=None, compare_x87_stack=False):
     name = scenario[0]
     left, left_regs, left_writes, blocks = execute(
-        original, signature, scenario, guest_size, stack, sentinel, budget, function_size, flat_segments, interrupt_stubs)
+        original, signature, scenario, guest_size, stack, sentinel, budget, function_size, flat_segments, interrupt_stubs, compare_x87_stack)
     right, right_regs, right_writes, _ = execute(
         patched, signature, patched_scenario or scenario, guest_size, stack,
-        sentinel, budget, function_size, flat_segments, interrupt_stubs)
+        sentinel, budget, function_size, flat_segments, interrupt_stubs, compare_x87_stack)
     diffs = []
     if interrupt_stubs and flat_segments:
         from unicorn.x86_const import UC_X86_REG_ES
@@ -412,6 +429,8 @@ def compare_case(original, patched, signature, scenario, guest_size, stack,
     if left_regs['esp'] != expected_sp or right_regs['esp'] != expected_sp:
         diffs.append(f'ESP cleanup expected 0x{expected_sp:x}, got '
                      f'0x{left_regs["esp"]:x}/0x{right_regs["esp"]:x}')
+    if compare_x87_stack and left_regs['x87_state'] != right_regs['x87_state']:
+        diffs.append('x87 control, status, tags or live register stack differ')
     for part in dict.fromkeys(signature.outputs + signature.preserved):
         if part == 'ST0':
             if left_regs.get('st0') != right_regs.get('st0'):
@@ -507,6 +526,7 @@ def main():
         dead_arg_bytes = 0
         dead_stack_string = None
         interrupt_stubs = {}
+        compare_x87_stack = False
         if args.captured:
             if args.max_instructions <= 0:
                 raise ValueError('captured-call instruction budget must be positive')
@@ -539,6 +559,9 @@ def main():
                 if vector > 0xff or target >= guest_size:
                     raise ValueError('invalid interrupt stub')
                 interrupt_stubs[vector] = target
+            compare_x87_stack = spec.get('compare_x87_stack', False)
+            if type(compare_x87_stack) is not bool:
+                raise ValueError('compare_x87_stack must be a boolean')
             flags_mask = number(spec.get('eflags_mask', 0), 'eflags mask')
             dead_arg_bytes = number(spec.get('dead_arg_bytes', 0), 'dead argument bytes')
             if dead_arg_bytes % 4 or dead_arg_bytes > signature.stack_bytes:
@@ -561,7 +584,8 @@ def main():
                                                  flat_segments=args.flat_segments,
                                                  dead_arg_bytes=dead_arg_bytes,
                                                  dead_stack_string=dead_stack_string,
-                                                 interrupt_stubs=interrupt_stubs)
+                                                 interrupt_stubs=interrupt_stubs,
+                                                 compare_x87_stack=compare_x87_stack)
             print(f'{scenario[0]}: {"FAIL" if diffs else "PASS"} '
                   f'original_blocks={len(blocks)} compared_ram_bytes={written}')
             for diff in diffs:

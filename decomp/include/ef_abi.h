@@ -8027,7 +8027,6 @@ void select_renderer_detail_c5e02(ef_addr32 cursor);
 #pragma aux select_renderer_detail_c5e02 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 #endif
 uint32_t dispatch_relative_c5f08(uint32_t *esi);
-uint32_t jump_target_11f7ef(uint32_t index);
 uint32_t poll_device_ready_a42c4(void);
 uint32_t translate_key_masked_1084c0(uint32_t value, uint32_t carry);
 void int_to_extended_eff6e(int32_t value, uint32_t out); /* 0xeff6e */
@@ -8038,7 +8037,6 @@ ef_addr32 drain_renderer_handler_stack_c4281(ef_addr32 cursor); /* 0xc4281 */
 uint32_t store_selector_fe610(void); /* 0xfe610 */
 uint32_t dispatch_word_c5e56(uint32_t *esi); /* 0xc5e56 */
 uint32_t dispatch_relative_c5f08(uint32_t *esi); /* 0xc5f08 */
-uint32_t jump_target_11f7ef(uint32_t index); /* 0x11f7ef */
 uint32_t poll_device_ready_a42c4(void); /* 0xa42c4 */
 uint32_t translate_key_masked_1084c0(uint32_t value, uint32_t carry); /* 0x1084c0 */
 
@@ -8309,6 +8307,11 @@ uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer); /* 0x105070 */
 
 void restore_int23_11ce30(void);
 void divide_x87_stack_11f6d8(void); /* 0x11f6d8 */
+void dispatch_x87_divide(uint32_t opcode); /* 0x11f7ef */
+#ifdef __WATCOMC__
+#pragma aux dispatch_x87_divide parm [eax] modify exact [eax]
+#endif
+
 #ifdef __WATCOMC__
 #pragma aux divide_x87_stack_11f6d8 parm [] modify exact [eax]
 #endif

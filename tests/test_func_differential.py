@@ -37,6 +37,24 @@ def fixture():
 
 class FunctionDifferentialTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec('unicorn'), 'requires Unicorn')
+    def test_x87_stack_comparison_checks_values_below_st0(self):
+        _, spec, image, _ = fixture()
+        signature = differential.Signature(0x100, 'x87', ('ST0',), (), 0)
+        case = spec['cases'][0]
+        case['x87_input'] = '0000000000000080ff3f' * 2
+        original = bytearray(image)
+        original[0x100] = 0xc3
+        patched = bytearray(original)
+        patched[0x100:0x107] = bytes.fromhex('d9c9d9e0d9c9c3')
+        guest_size, stack, sentinel, scratch, budget, extent, cases = differential.validate_spec(
+            spec, signature, len(original))
+        args = (bytes(original), bytes(patched), signature, cases[0], guest_size,
+                stack, sentinel, scratch, budget, extent)
+        self.assertEqual(differential.compare_case(*args)[0], [])
+        diffs, _, _ = differential.compare_case(*args, compare_x87_stack=True)
+        self.assertEqual(diffs, ['x87 control, status, tags or live register stack differ'])
+
+    @unittest.skipUnless(importlib.util.find_spec('unicorn'), 'requires Unicorn')
     def test_byte_port_reads_are_consumed_in_order(self):
         signature, spec, original, _ = fixture()
         code = bytearray(original)

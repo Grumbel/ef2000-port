@@ -161,7 +161,7 @@ static void atan_safe_divide(X87Extended *result, const X87Extended *numerator,
 {
     x87_push_extended((const uint8_t *)denominator);
     x87_push_extended((const uint8_t *)numerator);
-    jump_target_11f7ef(X87_SAFE_DIVIDE_TOP_BY_NEXT);
+    dispatch_x87_divide(X87_SAFE_DIVIDE_TOP_BY_NEXT);
     x87_store_pop_extended((uint8_t *)result);
 }
 

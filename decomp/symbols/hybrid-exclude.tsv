@@ -492,7 +492,6 @@ addr	reason
 0x0011bf28	tools/func_fuzz.py isolated run (only this redirect): 1: ESP cleanup expected 0x3fff014, got 0x3fff028/0x3fff028; keep original pending triage
 0x0011c484	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0xb2: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0011c4ec	tools/func_fuzz.py isolated run (only this redirect): 3: patched: fuzz3: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 6: patched: fuzz6: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
-0x0011f7ef	tools/func_fuzz.py isolated run (only this redirect): 16: EAX: original 0x7, patched 0x11f821; keep original pending triage
 0x00000222	X-32 initialization at 0xefd validates the GETDS stub opcode at CS:0x222 and reads its displacement at CS:0x226. An entry redirect triggers invalid GETDS before the menu; preserve the original segment-load stub and its inspected bytes.
 0x00000235	The X-32 break-growth entry supplies CMP flags to the already-excluded shared tail 0x23b, and callers consume returned carry. Its C wrapper cannot call that original flag-dependent fragment through register arguments; preserve the original entry/tail together until their flag interface is recovered.
 0x0009c4b2	Interrupt-thunk fragment loads registers and ES/DS from input blocks, then RET transfers to the selected INT stub. The C draft only returns a computed address and declares EAX input instead of ESI/EDI/EBX. Preserve the original fragment together with the excluded core at 0x9c47a.

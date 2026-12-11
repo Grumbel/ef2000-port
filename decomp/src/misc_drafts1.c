@@ -21421,14 +21421,6 @@ uint32_t dispatch_relative_c5f08(uint32_t *esi)
 	return EF_U32(0x15b270u + (uint32_t)op);
 }
 
-/* Known incorrect draft at 0x11f7ef: the recovered 1068-byte body executes
- * all 64 division/trap cases; returning a table target does not implement it.
- * Tracker state: compiles-bad. See docs/asm-pipeline.md. */
-uint32_t jump_target_11f7ef(uint32_t index)
-{
-	return EF_U32(0x195eb0u + index * 4u);
-}
-
 /* 0xa42c4, 13 bytes. At the entry. Implicit-register fragment: poll the device-ready check 0xa292c and return its AL result (the original loops back while it is zero). */
 uint32_t poll_device_ready_a42c4(void)
 {
