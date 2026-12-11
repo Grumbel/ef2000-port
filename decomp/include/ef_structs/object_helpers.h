@@ -25,7 +25,7 @@ typedef struct EF_PACKED ef_motion_object {
     char tactical_label;               /* +0x2b, start of the label */
     uint8_t unknown_2c[0x1d];
     double position[3];               /* +0x49 */
-    uint8_t unknown_61[8];
+    double route_heading;             /* +0x61 */
     double minimum_pitch;             /* +0x69 */
     double roll_angle;                /* +0x71 */
     uint8_t unknown_79[0x18];
@@ -36,7 +36,9 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_d9[8];
     double vertical_alignment;        /* +0xe1 */
     uint8_t class_code;               /* +0xe9 */
-    uint8_t unknown_ea[0x8d];
+    uint8_t unknown_ea[0x83];
+    uint8_t route_manoeuvre;          /* +0x16d */
+    uint8_t unknown_16e[9];
     double current_limit;             /* +0x177 */
     uint8_t unknown_17f[0x0e];
     uint8_t flight_state;             /* +0x18d */
@@ -46,7 +48,11 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_194[0x75];
     uint8_t route_path;               /* +0x209 */
     uint8_t route_point;              /* +0x20a */
+    uint8_t route_entry;              /* +0x20b */
 } ef_motion_object;
+EF_STATIC_ASSERT(ef_motion_object_route_heading_off, offsetof(ef_motion_object, route_heading) == 0x61);
+EF_STATIC_ASSERT(ef_motion_object_route_manoeuvre_off, offsetof(ef_motion_object, route_manoeuvre) == 0x16d);
+EF_STATIC_ASSERT(ef_motion_object_route_entry_off, offsetof(ef_motion_object, route_entry) == 0x20b);
 EF_STATIC_ASSERT(ef_motion_object_route_path_off, offsetof(ef_motion_object, route_path) == 0x209);
 EF_STATIC_ASSERT(ef_motion_object_route_point_off, offsetof(ef_motion_object, route_point) == 0x20a);
 EF_STATIC_ASSERT(ef_motion_object_heading_off, offsetof(ef_motion_object, heading_word) == 0x0e);

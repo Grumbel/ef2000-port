@@ -571,6 +571,16 @@ extern double g_tactical_target_angle; /* 0x001f7018 */
 extern double g_tactical_target_angle_limit; /* 0x00185fc2 */
 extern double g_tactical_target_alt_angle_limit; /* 0x00185fca */
 extern int16_t g_tactical_cosine_table[0x2000]; /* 0x00142e08 */
+extern double g_route_cross_track; /* 0x001f6f98 */
+extern double g_route_along_track; /* 0x001f70a0 */
+extern double g_taxi_reverse_angle; /* 0x00186881 */
+extern double g_taxi_half_length_scale; /* 0x00186889 */
+extern double g_taxi_coordinate_scale; /* 0x00186891 */
+extern double g_taxi_entry_radius; /* 0x00186899 */
+extern double g_taxi_cross_track_limit; /* 0x001868a1 */
+extern double g_taxi_heading_limit; /* 0x001868a9 */
+extern double g_taxi_along_track_limit; /* 0x001868b1 */
+extern char g_taxi_manoeuvre_error[]; /* 0x00186854 */
 extern ef_addr32 g_route_roster; /* 0x001972e0 */
 extern double g_route_search_offset_scale; /* 0x001803cc */
 extern double g_route_coordinate_scale; /* 0x0018682a */

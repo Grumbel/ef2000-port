@@ -86,7 +86,7 @@ void step_player_unit_6c488(void)
             reset_motion_limits_70698();
             break;
         case 11:
-            guest_fn_70a58();
+            steer_taxi_route_70a58();
             break;
         }
         return;

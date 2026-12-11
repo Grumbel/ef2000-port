@@ -1869,3 +1869,13 @@ addr	size	type	name	evidence	notes
 0x00186654	8	double	g_pursuit_ground_margin	0x6d948	Ground-height margin for altitude prediction
 0x0018665c	8	double	g_pursuit_deep_margin	0x6d948	Ground-height margin for querying terrain pitch
 0x00186664	8	double	g_pursuit_shallow_margin	0x6d948	Ground-height margin for leveling bank
+0x001f6f98	8	double	g_route_cross_track	0x70a58	Signed distance across the steering line
+0x001f70a0	8	double	g_route_along_track	0x70a58	Signed distance along the steering line
+0x00186881	8	double	g_taxi_reverse_angle	0x70a58	Half turn added to reverse headings
+0x00186889	8	double	g_taxi_half_length_scale	0x70a58	Scale for half of the feature length
+0x00186891	8	double	g_taxi_coordinate_scale	0x70a58	Feature coordinate scale
+0x00186899	8	double	g_taxi_entry_radius	0x70a58	Radius for returning to the route entry
+0x001868a1	8	double	g_taxi_cross_track_limit	0x70a58	Cross-track limit for advancing
+0x001868a9	8	double	g_taxi_heading_limit	0x70a58	Heading error limit for advancing
+0x001868b1	8	double	g_taxi_along_track_limit	0x70a58	Along-track limit for advancing
+0x00186854	45	char[45]	g_taxi_manoeuvre_error	0x70a58	Invalid taxi manoeuvre diagnostic
