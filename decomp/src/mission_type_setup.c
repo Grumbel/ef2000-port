@@ -32,7 +32,7 @@ uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t v
 		break;
 	case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11:
 	case 18: case 19:
-		guest_fn_b8510(mission, escort, owner, target, kind16, value, head);
+		build_mission_route_slots_b8510(mission, escort, owner, target, kind16, value, head);
 		break;
 	case 13:
 		return 1;

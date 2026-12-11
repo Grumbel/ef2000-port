@@ -907,6 +907,8 @@ extern uint16_t g_mission_option_word; /* 0x12b058 */
 
 /* Enemy view, 0x7d138. */
 #include "ef_structs/unit_types.h"
+extern const char g_mission_path_alloc_error[]; /* 0x0018ea94 */
+extern const char g_mission_group_alloc_error[]; /* 0x0018eabc */
 extern ef_unit_type_record g_unit_type_records[]; /* 0x128564 */
 extern int16_t g_enemy_view_types[]; /* 0x12afda, unit type per view slot, 0 = none */
 extern int16_t g_enemy_view_page; /* 0x1f8fd8 */

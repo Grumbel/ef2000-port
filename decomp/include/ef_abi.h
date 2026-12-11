@@ -4088,8 +4088,8 @@ uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t v
 		ef_addr32 weights, ef_addr32 anchor, ef_addr32 owner, uint32_t area,
 		uint32_t target, uint32_t kind, uint32_t mask, ef_addr32 head); /* 0xb47e4, ret 0x1c */
 void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slot);
-void guest_fn_b8510(ef_addr32 mission, uint32_t escort, ef_addr32 owner, uint32_t target,
-		int32_t kind, uint32_t value, ef_addr32 head); /* 0xb8510, ret 0xc */
+void build_mission_route_slots_b8510(ef_addr32 mission, ef_addr32 escort, ef_addr32 owner, ef_addr32 target,
+		int32_t kind, ef_addr32 routes, ef_addr32 head); /* 0xb8510, ret 0xc */
 void guest_fn_b7d4c(ef_addr32 mission, ef_addr32 owner, uint32_t target, int32_t kind, uint32_t value); /* 0xb7d4c, ret 4 */
 void guest_fn_b80ac(ef_addr32 mission, ef_addr32 owner, uint32_t target, int32_t kind,
 		uint32_t value, ef_addr32 weights, ef_addr32 head); /* 0xb80ac, ret 0xc */
@@ -7472,7 +7472,7 @@ void update_player_unit_72944(void); /* 0x72944 */
 void guest_fn_74fb4(int32_t slot); /* 0x74fb4 */
 void step_player_unit_6c488(void); /* 0x6c488 */
 void update_player_departure_712e8(void); /* 0x712e8 */
-void guest_fn_7156c(void); /* 0x7156c */
+void fly_runway_approach_7156c(void); /* 0x7156c */
 void steer_taxi_route_70a58(void); /* 0x70a58 */
 void update_chase_grid_view_6e59c(void); /* 0x6e59c */
 void update_target_view_6f15c(void); /* 0x6f15c */
@@ -8529,7 +8529,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_b427c_x modify exact []
 #pragma aux guest_fn_74fb4 modify [eax]
 #pragma aux update_player_departure_712e8 modify exact [eax]
-#pragma aux guest_fn_7156c modify [eax]
+#pragma aux fly_runway_approach_7156c modify [eax]
 #pragma aux steer_taxi_route_70a58 modify [eax]
 #pragma aux update_chase_grid_view_6e59c modify exact [eax]
 #pragma aux update_target_view_6f15c modify [eax]
@@ -8574,7 +8574,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_cc6c0_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_cc6c0_z parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux build_cap_route_b5fe8 parm [eax] [edx] [ebx] modify exact [eax ebx edx]
-#pragma aux guest_fn_b8510 modify [eax ebx ecx edx]
+#pragma aux build_mission_route_slots_b8510 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 #pragma aux guest_fn_b7d4c modify [eax ebx ecx edx]
 #pragma aux guest_fn_b80ac modify [eax ebx ecx edx]
 #pragma aux guest_fn_b59a8 modify [eax ebx ecx edx]

@@ -38,7 +38,8 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t class_code;               /* +0xe9 */
     uint8_t unknown_ea[0x83];
     uint8_t route_manoeuvre;          /* +0x16d */
-    uint8_t unknown_16e[9];
+    uint8_t runway_phase;
+    uint8_t unknown_16f[8];
     double current_limit;             /* +0x177 */
     uint8_t unknown_17f[0x0e];
     uint8_t flight_state;             /* +0x18d */
@@ -54,6 +55,7 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t route_point;              /* +0x20a */
     uint8_t route_entry;              /* +0x20b */
 } ef_motion_object;
+EF_STATIC_ASSERT(ef_motion_object_runway_phase_off, offsetof(ef_motion_object, runway_phase) == 0x16e);
 EF_STATIC_ASSERT(ef_motion_object_route_heading_off, offsetof(ef_motion_object, route_heading) == 0x61);
 EF_STATIC_ASSERT(ef_motion_object_route_manoeuvre_off, offsetof(ef_motion_object, route_manoeuvre) == 0x16d);
 EF_STATIC_ASSERT(ef_motion_object_route_entry_off, offsetof(ef_motion_object, route_entry) == 0x20b);

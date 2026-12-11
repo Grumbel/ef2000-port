@@ -51,7 +51,7 @@ static void run_state_9(ef_addr32 unit)
     if (kind_flag_39_6c488(unit))
         advance_state_7104c();
     else
-        guest_fn_7156c();
+        fly_runway_approach_7156c();
 }
 
 static int state_may_hand_over(void)

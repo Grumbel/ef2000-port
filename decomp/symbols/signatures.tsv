@@ -4276,3 +4276,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000b5fe8	build_cap_route_b5fe8	EAX:ef_addr32,EDX:ef_addr32,BX:int16_t		ecx,esi,edi,ebp	0	Caller b47e4. Group, station, and signed departure slot.
 0x00005630	initialize_campaign_5630			ebx,ecx,edx,esi,edi,ebp	0	KOTS InitCampaign tail thunk at 84bd4.
 0x0011fd90	update_approach_autopilot_11fd90			ebx,ecx,edx,esi,edi,ebp	0	Caller 118b60@118c7c. Approach state and output commands are guest globals.
+0x0007156c	fly_runway_approach_7156c			ebx,ecx,edx,esi,edi,ebp	0	Caller 6c488. Inputs and state in the current object and runway records.
+0x000b8510	build_mission_route_slots_b8510	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:int32_t,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32		esi,edi,ebp	12	Caller b47e4. Mission, escort, owner, target, slot kind, route list and group slots.

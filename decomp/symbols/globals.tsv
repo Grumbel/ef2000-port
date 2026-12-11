@@ -2148,3 +2148,5 @@ addr	size	type	name	evidence	notes
 0x00433070	24	double[3]	g_contact_body_origin	original 11c584 ASM	Body reference origin for the contact arm
 0x00432c80	8	double	g_contact_profile_mix	original 11c584 ASM	Contact profile mix output
 0x001959d4	8	double	g_contact_density_scale	original 11c584 ASM	Scale applied to contact force density
+0x0018ea94	38	char[]	g_mission_path_alloc_error	original b8510 ASM	Waypoint allocation diagnostic
+0x0018eabc	38	char[]	g_mission_group_alloc_error	original b8510 ASM	Waypoint allocation diagnostic
