@@ -7,6 +7,7 @@
 #include "ef_types.h"
 
 extern uint8_t g_character_class_table[256]; /* 0x195af0, byte-wrapped c+1 */
+extern uint8_t g_input_button_was_held; /* 0x198464 */
 extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
 #include "ef_structs/hiscore.h"
 #include "ef_structs/spatial.h"

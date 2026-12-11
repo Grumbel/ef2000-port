@@ -1,0 +1,48 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0xdf244",
+  "function_size": 4,
+  "notes": "The byte argument is ignored and the string cursor wraps at zero.",
+  "cases": [
+    {
+      "name": "character",
+      "registers": {
+        "eax": "0x80",
+        "edx": "0x1e3000"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "111111112222222217401e003333333344444444"
+        }
+      ]
+    },
+    {
+      "name": "ignored_eof",
+      "registers": {
+        "eax": "0xffffffff",
+        "edx": "0x1e3000"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "111111112222222234401e003333333344444444"
+        }
+      ]
+    },
+    {
+      "name": "wrap",
+      "registers": {
+        "eax": "0x41",
+        "edx": "0x1e3000"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "1111111122222222000000003333333344444444"
+        }
+      ]
+    }
+  ]
+}

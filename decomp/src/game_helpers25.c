@@ -7,18 +7,57 @@
 
 /* Stream, glyph and column-scan helpers, 0xdf21b..0xe3908. */
 
-/* 0xdf21b, 41 bytes. Read the next byte from a stream, or -1 (setting flag 2) at its end. */
+typedef struct {
+    ef_addr32 read;
+    ef_addr32 unget;
+    ef_addr32 cursor;
+    uint32_t width;
+    uint8_t flags;
+    uint8_t reserved[3];
+} ef_scan_string;
+
+EF_STATIC_ASSERT(scan_string_read_offset, offsetof(ef_scan_string, read) == 0);
+EF_STATIC_ASSERT(scan_string_unget_offset, offsetof(ef_scan_string, unget) == 4);
+EF_STATIC_ASSERT(scan_string_cursor_offset, offsetof(ef_scan_string, cursor) == 8);
+EF_STATIC_ASSERT(scan_string_flags_offset, offsetof(ef_scan_string, flags) == 0x10);
+
+/* 0xdf21b, 41 bytes. Read the next byte or set the end-of-input flag. */
 int32_t read_stream_byte_df21b(ef_addr32 stream)
 {
-    ef_addr32 cursor = EF_U32(stream + 8u);
-    uint32_t value = EF_U8(cursor);
+    ef_scan_string *input = ef_guest_memory_ptr(stream);
+    uint32_t value = EF_U8(input->cursor);
 
     if (value != 0) {
-        EF_U32(stream + 8u) = cursor + 1u;
+        ++input->cursor;
         return (int32_t)value;
     }
-    EF_U8(stream + 0x10u) = (uint8_t)(EF_U8(stream + 0x10u) | 0x02u);
+    input->flags |= 2u;
     return -1;
+}
+
+/* 0xdf244, 4 bytes. Push back one byte by rewinding the string cursor. */
+void scan_stream_unget_df244(uint32_t character, ef_addr32 stream)
+{
+    ef_scan_string *input = ef_guest_memory_ptr(stream);
+
+    (void)character;
+    --input->cursor;
+}
+
+/* 0xdf248, 39 bytes. Set up the callbacks for scanning a string. */
+int32_t sscanf_core_df248(uint32_t string, uint32_t format, uint32_t arguments)
+{
+    ef_scan_string input;
+
+    input.read = (ef_addr32)(uintptr_t)read_stream_byte_df21b;
+    input.unget = (ef_addr32)(uintptr_t)scan_stream_unget_df244;
+    input.cursor = string;
+    input.width = 0u;
+    input.flags = 0u;
+    input.reserved[0] = 0u;
+    input.reserved[1] = 0u;
+    input.reserved[2] = 0u;
+    return scanf_core_1084d3((ef_addr32)(uintptr_t)&input, format, arguments);
 }
 
 /* 0xe17b8, 64 bytes. True when a column of 256-byte rows is clear for the given count. */

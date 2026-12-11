@@ -1,0 +1,114 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0xfa804",
+  "function_size": 17,
+  "notes": "Exercise ordinary text, translated and binary newlines, an unwritable stream and unsigned count wrap.",
+  "cases": [
+    {
+      "name": "character",
+      "registers": {
+        "eax": "0x1e3000",
+        "edx": "0x41"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "00311e0007000000090000000b00000002000000"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "00321e000000000000321e00020000000000000080000000"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "a7a7a7a7a7a7a7a7"
+        }
+      ]
+    },
+    {
+      "name": "text_newline",
+      "registers": {
+        "eax": "0x1e3000",
+        "edx": "0xa"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "00311e0007000000090000000b00000000000000"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "00321e000000000000321e00020000000000000080000000"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "a7a7a7a7a7a7a7a7"
+        }
+      ]
+    },
+    {
+      "name": "binary_newline",
+      "registers": {
+        "eax": "0x1e3000",
+        "edx": "0xa"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "00311e0007000000090000000b00000007000000"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "00321e000000000000321e00420000000000000080000000"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "a7a7a7a7a7a7a7a7"
+        }
+      ]
+    },
+    {
+      "name": "unwritable",
+      "registers": {
+        "eax": "0x1e3000",
+        "edx": "0x41"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "00311e0007000000090000000b00000010000000"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "00321e000000000000321e00000000000000000080000000"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "a7a7a7a7a7a7a7a7"
+        }
+      ]
+    },
+    {
+      "name": "count_wrap",
+      "registers": {
+        "eax": "0x1e3000",
+        "edx": "0x141"
+      },
+      "memory": [
+        {
+          "address": "0x1e3000",
+          "hex": "00311e0007000000090000000b000000ffffffff"
+        },
+        {
+          "address": "0x1e3100",
+          "hex": "00321e000000000000321e00020000000000000080000000"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "a7a7a7a7a7a7a7a7"
+        }
+      ]
+    }
+  ]
+}

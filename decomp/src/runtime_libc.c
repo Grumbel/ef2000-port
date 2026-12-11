@@ -264,8 +264,9 @@ const ef_decimal_threshold *decimal_threshold_table(void);
 #pragma aux decimal_threshold_table value [edi] modify exact [edi]
 #endif
 
-/* 0x10e35f, 5 bytes. The original CALL/POP returns its inline data
- * address in EDI. Its temporary return address is in dead stack space. */
+/* 0x10e35f, 5 bytes. The CALL to the POP/RET tail at 0x10e414
+ * returns the inline data address in EDI. The recovered lookup replaces
+ * both entries; the nested return address is in dead stack space. */
 const ef_decimal_threshold *decimal_threshold_table(void)
 {
     return g_decimal_thresholds;

@@ -2192,3 +2192,4 @@ addr	size	type	name	evidence	notes
 0x00160a88	122	soft_x87_decode_environment	g_soft_x87_decode_environment	ee22c	Software x87 environment, physical register stack, scratch and precision continuation
 0x000edf98	256	ef_addr32[]	g_soft_x87_memory_handlers	ee22c	Memory-form opcode table read through CS
 0x000ee098	256	ef_addr32[]	g_soft_x87_register_handlers	ee22c	Register-form opcode table read through CS
+0x00198464	1	uint8_t	g_input_button_was_held	0x1c53c clears it; 0x1c8f9 writes the previous action state	Input repeat latch

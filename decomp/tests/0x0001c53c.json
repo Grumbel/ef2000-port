@@ -1,0 +1,37 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x1c53c",
+  "function_size": 9,
+  "notes": "The repeat latch is cleared and only AH is changed. The indexed caller overwrites flags before observing them.",
+  "cases": [
+    {
+      "name": "latch_set",
+      "registers": {
+        "eax": "0x1234ff08",
+        "ecx": "0x10203040",
+        "edx": "0xabcd0123"
+      },
+      "memory": [
+        {
+          "address": "0x198463",
+          "hex": "a7ffc6"
+        }
+      ]
+    },
+    {
+      "name": "latch_clear",
+      "registers": {
+        "eax": "0x876500fe",
+        "ecx": "0x50607080",
+        "edx": "0x12345678"
+      },
+      "memory": [
+        {
+          "address": "0x198463",
+          "hex": "a700c6"
+        }
+      ]
+    }
+  ]
+}

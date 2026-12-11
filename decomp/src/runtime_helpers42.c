@@ -23,7 +23,8 @@ int32_t stream_vprintf_fa815(ef_addr32 stream, ef_addr32 fmt, ef_addr32 args)
         EF_U8(stream + 0xdu) |= 1;
         unbuffered = 1;
     }
-    count = (int32_t)guest_fn_ed133_f(stream, fmt, args, 0x000fa804u);
+    count = (int32_t)format_output_ed133(stream, fmt, args,
+        (ef_addr32)(uintptr_t)format_stream_putc_fa804);
     if (unbuffered != 0) {
         EF_U8(stream + 0xdu) &= 0xfa;
         EF_U8(stream + 0xdu) |= 4;

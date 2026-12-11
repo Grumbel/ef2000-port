@@ -45,8 +45,8 @@ void update_trigger_hold_17754(void)
     player = EF_U32(0x001f71c4u);
     kind = EF_S32(player + (uint32_t)(EF_S32(player + 0x1d4u) >> 24) * 3u + 0x198u) >> 24;
     if (EF_U8((uint32_t)kind * 0x91u + 0x0012bcacu) == 1)
-        EF_U8(0x00198464u) = 0;
-    if (EF_U8(0x00198464u) != 0)
+        g_input_button_was_held = 0;
+    if (g_input_button_was_held != 0)
         return;
     player = EF_U32(0x001f71c4u);
     kind = EF_S32(player + (uint32_t)(EF_S32(player + 0x1d4u) >> 24) * 3u + 0x198u) >> 24;

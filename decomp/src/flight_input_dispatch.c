@@ -15,7 +15,6 @@ typedef struct EF_PACKED ef_input_repeat_action {
 EF_STATIC_ASSERT(ef_input_repeat_action_size, sizeof(ef_input_repeat_action) == 9);
 
 #define JOYSTICK_FLAGS EF_U8(0x00198466u)
-#define BUTTON_WAS_HELD EF_U8(0x00198464u)
 #define VIEW_NUDGE_FLAGS EF_U8(0x002144aau)
 #define HAT_REPEAT_COUNT EF_U32(0x00122dc8u)
 #define AXIS_MAXIMUM EF_S16(0x00198448u)
@@ -24,6 +23,13 @@ EF_STATIC_ASSERT(ef_input_repeat_action_size, sizeof(ef_input_repeat_action) == 
 #define AXIS_MINIMUM EF_S16(0x0019844cu)
 #define AXIS_BASELINE EF_S32(0x0015ba60u)
 #define F64(a) (*(const double *)ef_guest_memory_ptr(a))
+
+/* 0x1c53c, 9 bytes. Clear the repeat latch and the high byte of AX. */
+uint32_t dispatch_clear_latch_1c53c(uint32_t index)
+{
+    g_input_button_was_held = 0u;
+    return index & 0xffff00ffu;
+}
 
 /* Preserve the callback's register-in/register-out interface. EDX is the
  * byte index to write back and CH is the secondary action's new held flag. */
@@ -61,7 +67,7 @@ static void tick_input_repeat_actions(uint16_t ticks)
         }
     }
 
-    BUTTON_WAS_HELD = 0u;
+    g_input_button_was_held = 0u;
     primary = (JOYSTICK_FLAGS & 8u) != 0u;
     table = primary ? 0x00122ca4u : 0x00122d34u;
     action = (primary ? main_actions : secondary_actions) + active;
@@ -69,7 +75,7 @@ static void tick_input_repeat_actions(uint16_t ticks)
     if (action->remaining > 0)
         return;
 
-    BUTTON_WAS_HELD = action->held;
+    g_input_button_was_held = action->held;
     result = invoke_input_repeat_action(action->callback, (uint32_t)active * sizeof(*action),
                                         primary ? 0u : 0x100u,
                                         primary ? (uint16_t)action->remaining : active, ticks);

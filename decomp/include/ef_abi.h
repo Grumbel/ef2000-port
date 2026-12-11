@@ -2770,6 +2770,15 @@ uint32_t read_plane_pixel_dec4c(int32_t x, int32_t y);
 
 /* game_helpers25.c */
 int32_t read_stream_byte_df21b(ef_addr32 stream);
+void scan_stream_unget_df244(uint32_t character, ef_addr32 stream);
+#ifdef __WATCOMC__
+#pragma aux scan_stream_unget_df244 parm [eax] [edx] modify exact []
+#endif
+
+uint32_t dispatch_clear_latch_1c53c(uint32_t index);
+#ifdef __WATCOMC__
+#pragma aux dispatch_clear_latch_1c53c parm [eax] value [eax] modify exact [eax]
+#endif
 uint8_t rows_clear_e17b8(uint32_t column, int32_t first_row, int32_t count);
 void draw_glyph_e3040(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph);
 void draw_text_e30e0(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text);
@@ -3921,6 +3930,10 @@ uint64_t convert_output_field_ed6cc(ef_addr32 scratch, ef_addr32 args,
 #ifdef __WATCOMC__
 #pragma aux convert_output_field_ed6cc parm [eax] [edx] [ebx] [ecx] \
     value [edx eax] modify exact [eax ebx ecx edx]
+#endif
+uint64_t format_stream_putc_fa804(ef_addr32 spec, uint32_t character);
+#ifdef __WATCOMC__
+#pragma aux format_stream_putc_fa804 parm [eax] [edx] value [edx eax] modify exact [eax edx]
 #endif
 uint32_t guest_fn_ed133_f(ef_addr32 buffer, ef_addr32 format, ef_addr32 args, uint32_t callback); /* 0xed133 EAX/EDX/EBX/ECX */
 void guest_fn_107310_s(void); /* 0x107310 */
@@ -7720,11 +7733,9 @@ void build_shade_tables_d6478(void);
 void forward_record_cf788(ef_addr32 record);
 uint32_t save_flags_disable_interrupts_1111e1(void);
 void load_ds_from_120cd4_222(void);
-void pop_edi_ret_10e414(void);
 void forward_record_cf788(ef_addr32 record);
 uint32_t save_flags_disable_interrupts_1111e1(void);
 void load_ds_from_120cd4_222(void);
-void pop_edi_ret_10e414(void);
 
 void restore_flags_1111e5(uint32_t flags);
 

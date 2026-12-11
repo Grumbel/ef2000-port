@@ -147,14 +147,18 @@ class EnglishLinkTests(unittest.TestCase):
 
 class ShortEntryTests(unittest.TestCase):
     def test_short_prefix_uses_relay_only_when_shared_body_is_redirected(self):
-        prefix, body = next(iter(hybrid_link.SHORT_ENTRY_RELAYS.items()))
+        for prefix, body in hybrid_link.SHORT_ENTRY_RELAYS.items():
+            with self.subTest(prefix=hex(prefix)):
+                self.check_short_relay(prefix, body)
+
+    def check_short_relay(self, prefix, body):
         image = bytes(body + 16)
         module = Module(segments=[None, Segment('text', 'CODE', 2, 1, True)])
         module.segments[1].data[:] = b'\xc3\xc3'
         module.publics = [Public('domain_', 1, 0), Public('body_', 1, 1)]
         rows = [dict(addr=hex(address), name=name, size=str(size),
                      state='compiles', sig_status='confirmed')
-                for address, name, size in [(prefix, 'domain', 2), (body, 'body', 16)]]
+                for address, name, size in [(prefix, 'domain', body - prefix), (body, 'body', 16)]]
         signatures = [dict(addr=row['addr'], inputs='ST0:float10',
                            outputs='AL:uint8_t,ST0:float10', preserved='', stack_bytes='0')
                       for row in rows]
@@ -176,7 +180,7 @@ class ShortEntryTests(unittest.TestCase):
                 writes, report = link({})
                 self.assertEqual(report['functions_redirected'], 2)
                 self.assertEqual(report['redirect_bytes'], 12)
-                self.assertEqual(writes[prefix], b'\xeb\x05')
+                self.assertEqual(writes[prefix], bytes((0xeb, body + 5 - prefix - 2)))
                 for address, offset in [(body + 5, 0), (body, 1)]:
                     self.assertEqual(writes[address][0], 0xe9)
                     target = address + 5 + struct.unpack_from('<i', writes[address], 1)[0]

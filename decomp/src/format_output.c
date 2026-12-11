@@ -21,6 +21,18 @@ EF_STATIC_ASSERT(output_written_offset, offsetof(ef_output_spec, written) == 0x1
 EF_STATIC_ASSERT(output_flags_offset, offsetof(ef_output_spec, flags) == 0x14);
 EF_STATIC_ASSERT(output_prefix_offset, offsetof(ef_output_spec, prefix) == 0x17);
 
+/* 0xfa804, 17 bytes. Count attempted writes even if the stream fails.
+ * The callback returns the write result in EAX and the stream in EDX. */
+uint64_t format_stream_putc_fa804(ef_addr32 spec_address, uint32_t character)
+{
+    ef_output_spec *spec = ef_guest_memory_ptr(spec_address);
+    ef_addr32 stream = spec->destination;
+    int32_t result = stream_fputc_10f43b(character, stream);
+
+    ++spec->written;
+    return ((uint64_t)stream << 32) | (uint32_t)result;
+}
+
 enum {
     OUTPUT_ALTERNATE = 0x01,
     OUTPUT_SPACE = 0x02,

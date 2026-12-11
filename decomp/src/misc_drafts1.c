@@ -20246,14 +20246,6 @@ void load_ds_from_120cd4_222(void)
 {
 }
 
-/* 0x10e414, 2 bytes. KNOWN INCORRECT DRAFT; excluded by tracker.
- * POP EDI consumes the nested CALL return address, producing the inline table
- * pointer in EDI, then RET returns through the outer frame. This empty ordinary
- * C function does not preserve those stack/register effects. */
-void pop_edi_ret_10e414(void)
-{
-}
-
 /* 0x1111e5, 21 bytes. Restore the interrupt flag from a saved flags image (cdecl FLAGS): interrupts are enabled when bit 9 (0x200) is set, otherwise left disabled. */
 void restore_flags_1111e5(uint32_t flags)
 {
@@ -22688,19 +22680,6 @@ done:
     if (assigned == 0 && (EF_U8(obj + 0x10u) & 2u))
         return -1;
     return assigned;
-}
-
-/* 0xdf248, 39 bytes. sscanf core: build a string stream object (reader 0xdf21b, unget 0xdf244, string pointer at +8) on the stack and run the scanf core with EAX = string, EDX = format, EBX = va_list cursor. */
-int32_t sscanf_core_df248(uint32_t eax, uint32_t edx, uint32_t ebx)
-{
-    uint32_t stream[5];
-
-    stream[0] = 0x000df21bu;
-    stream[1] = 0x000df244u;
-    stream[2] = eax;
-    stream[3] = 0u;
-    stream[4] = 0u;
-    return scanf_core_1084d3((uint32_t)(uintptr_t)stream, edx, ebx);
 }
 
 /* 0xdf26f, 33 bytes. sscanf(str, fmt, ...) (cdecl, variadic; all arguments on the stack). */

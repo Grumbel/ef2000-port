@@ -1,1 +1,35 @@
-{"address":"0x000fa815","function_size":133,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0xfa815",
+  "function_size": 133,
+  "notes": "Buffered stream formatter with literal text and escaped percent.",
+  "cases": [
+    {
+      "name": "character",
+      "registers": {
+        "eax": "0x1e3100",
+        "edx": "0x1e3300",
+        "ebx": "0x1e3400"
+      },
+      "memory": [
+        {
+          "address": "0x1e3100",
+          "hex": "00321e000000000000321e00020000000000000080000000"
+        },
+        {
+          "address": "0x1e3200",
+          "hex": "a7a7a7a7a7a7a7a7"
+        },
+        {
+          "address": "0x1e3300",
+          "hex": "41422525434400"
+        },
+        {
+          "address": "0x1e3400",
+          "hex": "50341e00"
+        }
+      ]
+    }
+  ]
+}

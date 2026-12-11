@@ -39,9 +39,9 @@ IMAGE_SHA256 = '3fd26b189efe289feb9e6ac701d592a5d48d7c1e152527aa00c01611e87e0fdb
 ENGLISH_IMAGE_SHA256 = '83db9908009f7866885a9f2e170b808620dadf22ca5e5bedcd8a762a7b29c979'
 # Reviewed position-independent leaves with the same entry and ABI in both editions.
 ENGLISH_LEAVES = {0x0ddbc8: 'to_upper_ascii', 0x0e7835: 'to_lower_ascii'}
-# The square-root prefix shares its body with the next entry. The five
-# bytes after that entry's own jump are unreachable when both are linked.
-SHORT_ENTRY_RELAYS = {0xa4470: 0xa4472}
+# A reviewed adjacent replacement can host a short entry's relay. The five
+# bytes after the successor's own jump are unreachable when both are linked.
+SHORT_ENTRY_RELAYS = {0xa4470: 0xa4472, 0xdf244: 0xdf248}
 ABI_HEADER = ROOT / 'decomp/include/ef_abi.h'
 MAX_PATCH_BYTES = 16 * 1024 * 1024
 MAX_PATCH_WRITES = 4096
@@ -502,7 +502,8 @@ def link(objects, functions, globals_, mechanical_selected, image,
             continue
         relay = successor + 5
         if (body is None or entry[0] is not body[0] or entry[0]['origin'] != 'hand'
-                or int(function_by_addr[address]['size']) != 2 or successor != address + 2
+                or not 2 <= successor - address < 5
+                or int(function_by_addr[address]['size']) != successor - address
                 or int(function_by_addr[successor]['size']) < 10):
             del eligible_entries[address]
             excluded.append((address, 'short entry needs its recovered shared body'))
