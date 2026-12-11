@@ -2222,3 +2222,4 @@ addr	size	type	name	evidence	notes
 0x0015f940	4	ef_addr32	g_pattern_table_block	c3364 and e4010 disassembly	Storage backing the parsed pattern table.
 0x00431ed0	32	uint8_t[32]	g_pattern_counts	c3364 and e4010 disassembly	Per-pattern counts reset before reading the script.
 0x0015f944	1	uint8_t[]	g_pattern_script_sections	c3364 and e4010 disassembly	Script section descriptors passed to the parser.
+0x0009c558	768	ef_dos_interrupt_stub[256]	g_dos_interrupt_stubs	9c4b5 disassembly	Three-byte X-32 software interrupt stubs.

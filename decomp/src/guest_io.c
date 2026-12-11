@@ -44,6 +44,64 @@ static void call_int386x_original(uint32_t intno, uint32_t in,
     "mov eax,0x0009c47a" \
     "call eax"
 
+typedef struct EF_PACKED ef_dos_interrupt_stub {
+    uint8_t bytes[3];
+} ef_dos_interrupt_stub;
+
+typedef struct {
+    uint32_t eax;
+    uint32_t ebx;
+    uint32_t ecx;
+    uint32_t edx;
+    uint32_t esi;
+    uint32_t edi;
+} ef_dos_interrupt_input;
+
+typedef struct {
+    uint16_t es;
+    uint16_t cs;
+    uint16_t ss;
+    uint16_t ds;
+} ef_dos_interrupt_segments;
+
+EF_STATIC_ASSERT(dos_interrupt_stub_size, sizeof(ef_dos_interrupt_stub) == 3);
+EF_STATIC_ASSERT(dos_interrupt_input_eax, offsetof(ef_dos_interrupt_input, eax) == 0);
+EF_STATIC_ASSERT(dos_interrupt_input_ebx, offsetof(ef_dos_interrupt_input, ebx) == 4);
+EF_STATIC_ASSERT(dos_interrupt_input_ecx, offsetof(ef_dos_interrupt_input, ecx) == 8);
+EF_STATIC_ASSERT(dos_interrupt_input_edx, offsetof(ef_dos_interrupt_input, edx) == 12);
+EF_STATIC_ASSERT(dos_interrupt_input_esi, offsetof(ef_dos_interrupt_input, esi) == 16);
+EF_STATIC_ASSERT(dos_interrupt_input_edi, offsetof(ef_dos_interrupt_input, edi) == 20);
+EF_STATIC_ASSERT(dos_interrupt_es_offset, offsetof(ef_dos_interrupt_segments, es) == 0);
+EF_STATIC_ASSERT(dos_interrupt_ds_offset, offsetof(ef_dos_interrupt_segments, ds) == 6);
+
+extern const ef_dos_interrupt_stub g_dos_interrupt_stubs[256];
+
+static ef_addr32 dos_interrupt_stub(uint32_t vector);
+#pragma aux dos_interrupt_stub parm [esi] value [eax] modify exact [eax]
+
+static ef_addr32 dos_interrupt_stub(uint32_t vector)
+{
+    return (ef_addr32)(uintptr_t)&g_dos_interrupt_stubs[vector];
+}
+
+static uint64_t enter_dos_interrupt_stub(uint32_t vector, ef_addr32 input,
+                                        ef_addr32 segments);
+/* Transfer directly into the selected INT instruction. Its RET returns to
+ * the caller of this entry, with the interrupt's registers and flags live. */
+#pragma aux enter_dos_interrupt_stub = \
+    "pushfd" "call dos_interrupt_stub" "popfd" "push eax" \
+    "mov es,[ebx]" "mov bp,[ebx+6]" \
+    "mov eax,[edi]" "mov ebx,[edi+4]" "mov ecx,[edi+8]" \
+    "mov edx,[edi+12]" "mov esi,[edi+16]" "mov edi,[edi+20]" \
+    "mov ds,bp" "ret" \
+    parm [esi] [edi] [ebx] value [edx eax] modify exact [eax ebx ecx edx esi edi ebp]
+
+/* 0x9c4b2. The X-32 interrupt core supplies the input and selector blocks. */
+uint64_t dispatch_dos_interrupt(uint32_t vector, ef_addr32 input, ef_addr32 segments)
+{
+    return enter_dos_interrupt_stub(vector, input, segments);
+}
+
 void guest_dos_int_x(uint32_t intno, uint32_t in, uint32_t out,
                      uint32_t sregs)
 {

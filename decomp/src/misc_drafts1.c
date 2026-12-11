@@ -22438,12 +22438,6 @@ void dos_commit_f44(void)
     guest_dos_intdos_x((uint32_t)(uintptr_t)in, (uint32_t)(uintptr_t)out, (uint32_t)(uintptr_t)sregs);
 }
 
-/* 0x9c4b2, 37 bytes. Implicit-register fragment of the interrupt thunk: index ESI into the stub table (3 bytes per entry), push that stub as the return target, then load ES/BP from [EBX] and the general registers from the block at EDI. Returns the stub address. */
-uint32_t int_thunk_dispatch_9c4b2(uint32_t esi)
-{
-    return esi * 3u + 0x0009c558u;
-}
-
 /* 0x120a07, 38 bytes. x87 fragment: ftst ST0 and pop it, then push the constant at 0x17ee4a (double, when bit 10 of EBX is set) or 0x17ee52 (float), negated when ST0 was negative. */
 double signed_constant_120a07(double st0, uint32_t ebx)
 {
