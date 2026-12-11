@@ -20254,23 +20254,15 @@ void restore_flags_1111e5(uint32_t flags)
 		enable_interrupts_11f2d5();
 }
 
-/* 0xfa332, 35 bytes. Implicit-register fragment (ESI, EDX out; EAX, EBX, ECX preserved; carry set on return): refill the bit-stream buffer. Reads from the handle at 0x16278c into the 0x162fe0 buffer (size at 0x1631e0), points ESI at the buffer and sets EDX to bytes-read minus one. */
-void bitstream_refill_fa332(uint32_t *esi, int32_t *edx)
-{
-	uint32_t n = guest_fn_a79d4_ret(EF_U32(0x16278cu), EF_U32(0x1631e0u), 0x162fe0u);
-	*esi = 0x162fe0u;
-	*edx = (int32_t)n - 1;
-}
-
 /* 0xfa31b, 23 bytes. Implicit-register fragment (ESI = stream pointer, EDX = remaining bytes minus one; both updated): fetch the next two bytes of the buffered stream, refilling when empty; returns them as a little-endian word (first byte in AL). */
 uint16_t bitstream_read_word_fa31b(uint32_t *esi, int32_t *edx)
 {
 	uint8_t lo, hi;
 	if (--*edx < 0)
-		bitstream_refill_fa332(esi, edx);
+		refill_ra_state(esi, edx);
 	lo = EF_U8((*esi)++);
 	if (--*edx < 0)
-		bitstream_refill_fa332(esi, edx);
+		refill_ra_state(esi, edx);
 	hi = EF_U8((*esi)++);
 	return (uint16_t)(lo | (hi << 8));
 }
@@ -20286,7 +20278,7 @@ uint8_t bitstream_read_bits_fa2ce(uint8_t count, uint8_t *buf, uint32_t *esi, in
 		al = (uint8_t)(al << 1);
 		if (al == 0) {
 			if (--*edx < 0)
-				bitstream_refill_fa332(esi, edx);
+				refill_ra_state(esi, edx);
 			al = EF_U8((*esi)++);
 			carry = al >> 7;
 			al = (uint8_t)((al << 1) | 1u);
@@ -20331,31 +20323,6 @@ uint32_t wcsnlen_far_ed566(uint32_t offset, uint32_t seg, uint32_t max)
 		n++;
 	}
 	return n;
-}
-
-/* 0xfa1d4, 44 bytes. Implicit-register fragment (AL = bit buffer with trailing 1 sentinel, ESI = byte pointer, EDX = bytes left, params in that order; AL/ESI/EDX updated): decode one Huffman-style symbol. Walks the bit tree table at 0x1627a0 one bit (MSB first) at a time until an entry is zero, then returns the byte at 0x1629a0 indexed by the final node. */
-uint8_t bitstream_decode_symbol_fa1d4(uint8_t *buf, uint32_t *esi, int32_t *edx)
-{
-	uint8_t al = *buf;
-	uint32_t node = 0u;
-	uint8_t entry;
-	do {
-		unsigned carry = al >> 7;
-		al = (uint8_t)(al << 1);
-		if (al == 0) {
-			if (--*edx < 0)
-				bitstream_refill_fa332(esi, edx);
-			al = EF_U8((*esi)++);
-			carry = al >> 7;
-			al = (uint8_t)((al << 1) | 1u);
-		}
-		node = (node * 2u) + carry;
-		entry = EF_U8(0x1627a0u + node);
-		if (entry != 0u)
-			node = entry;
-	} while (entry != 0u);
-	*buf = al;
-	return EF_U8(0x1629a0u + node);
 }
 
 /* 0x10db58, 38 bytes. Implicit-register fragment (AL = bit buffer with trailing 1 sentinel, ESI = byte pointer, EBP = table base, params in that order; AL/ESI updated): same decode as 0xfa1d4 but without refill, using the tables at EBP-0x410 (tree) and EBP-0x210 (symbols). */
@@ -22098,54 +22065,6 @@ void normalize_double_ebe17(uint32_t *eax, uint32_t *edx, uint32_t *esi, uint32_
 	*eax = lo;
 	*esi = st;
 	*edx = (hi & 0xfffffu) | *edi;
-}
-
-static uint32_t next_bit_fa200(uint32_t *esi, int32_t *edx, uint32_t *eax)
-{
-	uint32_t al = *eax & 0xffu;
-	uint32_t bit;
-
-	al <<= 1;
-	bit = (al >> 8) & 1u;
-	al &= 0xffu;
-	if (al == 0u) {
-		uint32_t b;
-		if (--*edx < 0)
-			bitstream_refill_fa332(esi, edx);
-		b = EF_U8(*esi);
-		*esi += 1u;
-		al = (b << 1) | 1u;
-		bit = (al >> 8) & 1u;
-		al &= 0xffu;
-	}
-	*eax = (*eax & 0xffffff00u) | al;
-	return bit;
-}
-
-/* 0xfa200, 81 bytes. Implicit-register fragment (ESI = stream pointer, EDX = remaining bytes minus one, AL = bit buffer; all updated; ECX and EDI preserved): decode one symbol from the buffered stream using the tree at 0x162fa0 and the value table at 0x162fc0; values of 2 or more are followed by value-1 literal bits. Refills the buffer via 0xfa332 when it runs dry. Returns the bitwise complement of the result in EBX. */
-uint32_t decode_symbol_fa200(uint32_t *esi, int32_t *edx, uint32_t *eax, uint32_t ecx)
-{
-	uint32_t edi = 0u;
-	uint32_t ebx;
-	uint32_t node;
-	int32_t n;
-
-	(void)ecx;
-	for (;;) {
-		edi = edi * 2u + next_bit_fa200(esi, edx, eax);
-		node = EF_U8(edi + 0x162fa0u);
-		if (node == 0u)
-			break;
-		edi = node;
-	}
-	ebx = EF_U8(edi + 0x162fc0u);
-	if ((int8_t)ebx >= 2) {
-		n = (int32_t)(ebx & 0xffu) - 1;
-		ebx = 1u;
-		while (n-- > 0)
-			ebx = ebx * 2u + next_bit_fa200(esi, edx, eax);
-	}
-	return ~ebx;
 }
 
 /* 0x1110c5, 83 bytes. Restore the timer interrupt: reprogram the timer with divisor 0 (the default rate), restore the saved real-mode vector 8 (dword 0x17d7aa) with int 21h AX=0x2505 and the saved protected-mode vector 8 (offset dword 0x17d7a4, selector word 0x17d7a8) with AX=0x2504. Interrupts are disabled around the sequence and the caller's interrupt flag is restored. */

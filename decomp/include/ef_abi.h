@@ -277,11 +277,19 @@ uint16_t renderer_index_absolute_c53cf(ef_addr32 cursor);
 #pragma aux renderer_enqueue_c41b0 parm [eax] modify [eax ebx ecx]
 #endif
 
-/* Buffered Huffman and two-stream decoders (register ABI exposed as pointers). */
-void bitstream_refill_fa332(uint32_t *esi, int32_t *edx);
+/* Buffered Huffman and two-stream decoders. */
+void refill_ra_state(ef_addr32 *source, int32_t *remaining);
 uint32_t bitstream_decode_extended_fa16e(uint8_t *buffer,
                                           ef_addr32 *source, int32_t *remaining);
 #ifdef __WATCOMC__
+uint64_t refill_ra_bitstream(uint32_t accumulator);
+#pragma aux refill_ra_bitstream parm [eax] value [edx eax] modify exact [eax edx esi]
+uint64_t decode_ra_literal_run(uint32_t accumulator, uint32_t remaining, ef_addr32 source);
+#pragma aux decode_ra_literal_run parm [eax] [edx] [esi] \
+    value [edx eax] modify exact [eax ebx ecx edx esi]
+uint64_t decode_ra_match_distance(uint32_t accumulator, uint32_t remaining, ef_addr32 source);
+#pragma aux decode_ra_match_distance parm [eax] [edx] [esi] \
+    value [edx eax] modify exact [eax ebx edx esi]
 uint64_t decode_huffman_symbol_fa16e(uint32_t accumulator, uint32_t remaining,
                                      ef_addr32 source);
 #pragma aux decode_huffman_symbol_fa16e parm [eax] [edx] [esi] \
@@ -292,8 +300,6 @@ uint32_t decompress_ra_stream(uint32_t handle, ef_addr32 destination);
 #pragma aux decompress_ra_stream parm routine [] value [eax] modify exact [eax]
 uint32_t guest_fn_fa2e4_x(ef_addr32 source, uint32_t count);
 #pragma aux guest_fn_fa2e4_x parm [esi] [edx] value [eax] modify exact [eax ebx ecx esi]
-void guest_fn_fa332_x(void);
-#pragma aux guest_fn_fa332_x parm [] modify exact [edx esi]
 uint64_t decode_ra_table_fa251(uint32_t accumulator, uint32_t remaining,
                                ef_addr32 source, ef_addr32 branches,
                                ef_addr32 symbols);
@@ -7761,10 +7767,8 @@ void restore_flags_1111e5(uint32_t flags);
 
 
 
-void bitstream_refill_fa332(uint32_t *esi, int32_t *edx);
 uint16_t bitstream_read_word_fa31b(uint32_t *esi, int32_t *edx);
 uint8_t bitstream_read_bits_fa2ce(uint8_t count, uint8_t *buf, uint32_t *esi, int32_t *edx);
-void bitstream_refill_fa332(uint32_t *esi, int32_t *edx);
 uint16_t bitstream_read_word_fa31b(uint32_t *esi, int32_t *edx);
 uint8_t bitstream_read_bits_fa2ce(uint8_t count, uint8_t *buf, uint32_t *esi, int32_t *edx);
 
@@ -7779,9 +7783,7 @@ uint32_t debugger_hook_1204b6(void);
 uint32_t wcsnlen_far_ed566(uint32_t offset, uint32_t seg, uint32_t max);
 uint32_t wcsnlen_far_ed566(uint32_t offset, uint32_t seg, uint32_t max);
 
-uint8_t bitstream_decode_symbol_fa1d4(uint8_t *buf, uint32_t *esi, int32_t *edx);
 uint8_t bitstream_decode_symbol_10db58(uint8_t *buf, uint32_t *esi, uint32_t ebp);
-uint8_t bitstream_decode_symbol_fa1d4(uint8_t *buf, uint32_t *esi, int32_t *edx);
 uint8_t bitstream_decode_symbol_10db58(uint8_t *buf, uint32_t *esi, uint32_t ebp);
 
 void set_dos_vector_11d614(uint32_t vector, uint32_t offset, uint32_t selector);
@@ -8098,8 +8100,6 @@ uint32_t decode_symbol_10db10(uint32_t *esi, uint32_t *eax, uint32_t ebp); /* 0x
 void normalize_double_ebe17(uint32_t *eax, uint32_t *edx, uint32_t *esi, uint32_t *edi);
 void normalize_double_ebe17(uint32_t *eax, uint32_t *edx, uint32_t *esi, uint32_t *edi); /* 0xebe17 */
 
-uint32_t decode_symbol_fa200(uint32_t *esi, int32_t *edx, uint32_t *eax, uint32_t ecx);
-uint32_t decode_symbol_fa200(uint32_t *esi, int32_t *edx, uint32_t *eax, uint32_t ecx); /* 0xfa200 */
 
 void restore_timer_vector_1110c5(void);
 void restore_timer_vector_1110c5(void); /* 0x1110c5 */

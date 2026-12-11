@@ -5,18 +5,50 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#ifdef __WATCOMC__
-static void refill_bitstream(ef_addr32 *source, int32_t *remaining);
-#pragma aux refill_bitstream = \
-    "call guest_fn_fa332_x" "mov [eax],esi" "mov [ecx],edx" \
-    parm [eax] [ecx] modify exact [edx esi]
-#else
-#define refill_bitstream bitstream_refill_fa332
+#ifndef __WATCOMC__
+#define g_ra_file_handle EF_U32(0x16278cu)
+#define RA_REFILL_ADDRESS 0x162fe0u
+#define g_ra_refill_size EF_U32(0x1631e0u)
 #define g_huffman_extended_links ((volatile uint8_t *)ef_guest_memory_ptr(0x162ba0u))
 #define g_huffman_extended_symbols ((volatile uint8_t *)ef_guest_memory_ptr(0x162da0u))
 #define g_ra_branch_bit_width EF_U8(0x1631e4u)
 #define g_ra_symbol_bit_width EF_U8(0x1631e5u)
 #define g_ra_table_entries_remaining EF_U32(0x1631e6u)
+#endif
+
+#ifdef __WATCOMC__
+extern uint8_t g_ra_refill_buffer[512];
+#define RA_REFILL_ADDRESS ((ef_addr32)(uintptr_t)g_ra_refill_buffer)
+
+static int32_t read_ra_refill(void);
+#pragma aux read_ra_refill parm [] value [eax] modify exact [eax]
+#endif
+
+static int32_t read_ra_refill(void)
+{
+    uint32_t count = guest_fn_a79d4_ret(g_ra_file_handle, g_ra_refill_size,
+                                      RA_REFILL_ADDRESS);
+    return (int32_t)(count - 1u);
+}
+
+void refill_ra_state(ef_addr32 *source, int32_t *remaining)
+{
+    *remaining = read_ra_refill();
+    *source = RA_REFILL_ADDRESS;
+}
+
+#ifdef __WATCOMC__
+static uint64_t refill_ra_register_state(uint32_t accumulator);
+#pragma aux refill_ra_register_state = \
+    "push eax" "call read_ra_refill" "mov edx,eax" "pop eax" \
+    "mov esi,offset g_ra_refill_buffer" "stc" \
+    parm [eax] value [edx eax] modify exact [eax edx esi]
+
+/* 0xfa332. The original refill exports the source, count and set carry. */
+uint64_t refill_ra_bitstream(uint32_t accumulator)
+{
+    return refill_ra_register_state(accumulator);
+}
 #endif
 
 /* DEC on the signed guest count wraps even at INT32_MIN. A refill
@@ -25,7 +57,7 @@ static uint8_t consume_stream_byte(ef_addr32 *source, int32_t *remaining)
 {
     *remaining = (int32_t)((uint32_t)*remaining - 1u);
     if (*remaining < 0) {
-        refill_bitstream(source, remaining);
+        refill_ra_state(source, remaining);
         return 1u;
     }
     return 0u;
@@ -82,14 +114,74 @@ uint32_t bitstream_decode_extended_fa16e(uint8_t *buffer,
 }
 
 #ifdef __WATCOMC__
+static uint32_t decode_ra_literal(uint8_t *buffer, ef_addr32 *source,
+                                  int32_t *remaining)
+{
+    return decode_ra_symbol(buffer, source, remaining,
+                            g_ra_literal_links, g_ra_literal_symbols);
+}
+
+static uint32_t decode_ra_distance_code(uint8_t *buffer, ef_addr32 *source,
+                                        int32_t *remaining)
+{
+    uint8_t code = decode_ra_symbol(buffer, source, remaining,
+                                    g_ra_distance_links, g_ra_distance_symbols);
+    uint32_t distance = code;
+    if ((int8_t)code >= 2) {
+        uint32_t bits;
+        distance = 1u;
+        for (bits = (uint32_t)code - 1u; bits != 0u; --bits)
+            distance = (distance << 1) | next_bit(buffer, source, remaining);
+    }
+    return distance;
+}
+
+static uint32_t decode_ra_complement_distance(uint8_t *buffer, ef_addr32 *source,
+                                              int32_t *remaining)
+{
+    return ~decode_ra_distance_code(buffer, source, remaining);
+}
+
+/* Save the register stream in C-addressable slots for each decoder. */
+#define RA_STREAM_REGS_IN \
+    "push esi" "push edx" "push eax" \
+    "mov eax,esp" "lea edx,[esp+8]" "lea ebx,[esp+4]"
+#define RA_STREAM_REGS_OUT "pop eax" "pop edx" "pop esi"
+
+static uint64_t decode_ra_literal_registers(uint32_t accumulator,
+                                             uint32_t remaining, ef_addr32 source);
+#pragma aux decode_ra_literal_registers = \
+    RA_STREAM_REGS_IN "call decode_ra_literal" "mov ecx,eax" \
+    RA_STREAM_REGS_OUT "xor ebx,ebx" \
+    parm [eax] [edx] [esi] value [edx eax] modify exact [eax ebx ecx edx esi]
+
+/* 0xfa1d4. Decode the literal run length into ECX. */
+uint64_t decode_ra_literal_run(uint32_t accumulator, uint32_t remaining,
+                               ef_addr32 source)
+{
+    return decode_ra_literal_registers(accumulator, remaining, source);
+}
+
+static uint64_t decode_ra_distance_registers(uint32_t accumulator,
+                                              uint32_t remaining, ef_addr32 source);
+#pragma aux decode_ra_distance_registers = \
+    RA_STREAM_REGS_IN "call decode_ra_complement_distance" "mov ebx,eax" \
+    RA_STREAM_REGS_OUT \
+    parm [eax] [edx] [esi] value [edx eax] modify exact [eax ebx edx esi]
+
+/* 0xfa200. Decode the complemented match distance into EBX. */
+uint64_t decode_ra_match_distance(uint32_t accumulator, uint32_t remaining,
+                                  ef_addr32 source)
+{
+    return decode_ra_distance_registers(accumulator, remaining, source);
+}
+
 static uint64_t decode_huffman_register_stream(uint32_t accumulator,
                                                uint32_t remaining,
                                                ef_addr32 source);
 #pragma aux decode_huffman_register_stream = \
-    "push esi" "push edx" "push eax" \
-    "mov eax,esp" "lea edx,[esp+8]" "lea ebx,[esp+4]" \
-    "call bitstream_decode_extended_fa16e" "mov ecx,eax" \
-    "pop eax" "pop edx" "pop esi" "xor ebx,ebx" \
+    RA_STREAM_REGS_IN "call bitstream_decode_extended_fa16e" "mov ecx,eax" \
+    RA_STREAM_REGS_OUT "xor ebx,ebx" \
     parm [eax] [edx] [esi] value [edx eax] modify exact [eax ebx ecx edx esi]
 
 /* 0xfa16e. The decompressor clears DF before decoding the stream.
@@ -211,21 +303,6 @@ static void read_ra_tables(uint8_t *buffer, ef_addr32 *source, int32_t *remainin
     decode_ra_table(buffer, source, remaining, &branches, &symbols);
 }
 
-static uint32_t read_ra_distance(uint8_t *buffer, ef_addr32 *source,
-                                 int32_t *remaining)
-{
-    uint8_t code = decode_ra_symbol(buffer, source, remaining,
-                                    g_ra_distance_links, g_ra_distance_symbols);
-    uint32_t distance = code;
-    uint32_t bits;
-    if ((int8_t)code >= 2) {
-        distance = 1u;
-        for (bits = (uint32_t)code - 1u; bits != 0u; --bits)
-            distance = (distance << 1) | next_bit(buffer, source, remaining);
-    }
-    return distance + 1u;
-}
-
 static uint32_t decompress_ra_body(uint32_t handle, ef_addr32 destination);
 #pragma aux decompress_ra_body parm [eax] [edx] value [eax]
 
@@ -255,9 +332,7 @@ static uint32_t decompress_ra_body(uint32_t handle, ef_addr32 destination)
         g_ra_matches_remaining = read_ra_word(&source, &remaining);
         read_ra_tables(&buffer, &source, &remaining);
         do {
-            uint32_t literals = decode_ra_symbol(&buffer, &source, &remaining,
-                                                 g_ra_literal_links,
-                                                 g_ra_literal_symbols);
+            uint32_t literals = decode_ra_literal(&buffer, &source, &remaining);
             uint32_t match_length;
             while (literals-- != 0u) {
                 consume_stream_byte(&source, &remaining);
@@ -266,7 +341,7 @@ static uint32_t decompress_ra_body(uint32_t handle, ef_addr32 destination)
             match_length = bitstream_decode_extended_fa16e(&buffer, &source,
                                                            &remaining);
             if (match_length != 0u) {
-                uint32_t distance = read_ra_distance(&buffer, &source, &remaining);
+                uint32_t distance = decode_ra_distance_code(&buffer, &source, &remaining) + 1u;
                 copy_bitstream_bytes(destination - distance, destination, match_length);
                 destination += match_length;
             }

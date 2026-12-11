@@ -2210,3 +2210,4 @@ addr	size	type	name	evidence	notes
 0x001237f4	4	ef_addr32	g_scroll_last_text	cockpit slot callback disassembly	Most recently dequeued scrolling text.
 0x0019b114	2	uint16_t	g_scroll_text_queue_count	cockpit slot callback disassembly	Number of queued scroll text entries.
 0x00130e46	17	uint8_t[17]	g_scroll_default_text	cockpit slot callback disassembly	Default scrolling text message.
+0x00162fe0	512	uint8_t[512]	g_ra_refill_buffer	fa332 disassembly	Input buffer for the RA Huffman bitstream.
