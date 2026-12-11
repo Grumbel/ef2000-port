@@ -26,7 +26,7 @@ void reset_flight_model_e78b4(void)
 	init_time_constants_e7850();
 	for (i = 0; i < 3u; ++i)
 		EF_F64(0x432000u + i * 8u) = 0.0;
-	guest_fn_10c1b0();
+	initialize_default_flight_geometry_10c1b0();
 
 	EF_F64(0x432f30u) = EF_F64(0x432f28u);
 	EF_F64(0x432698u) = 0.8;

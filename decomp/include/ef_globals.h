@@ -1694,4 +1694,30 @@ extern double g_pursuit_ground_margin; /* 0x00186654 */
 extern double g_pursuit_deep_margin; /* 0x0018665c */
 extern double g_pursuit_shallow_margin; /* 0x00186664 */
 
+extern uint32_t g_model_curve_seed[62]; /* 0x00432060 */
+extern uint32_t g_model_motion_seed[168]; /* 0x00432188 */
+extern uint32_t g_model_control_seed[134]; /* 0x00432430 */
+extern uint32_t g_model_power_seed[196]; /* 0x00432760 */
+extern uint32_t g_model_aero_seed[142]; /* 0x00432a70 */
+extern uint32_t g_model_profile_seed[36]; /* 0x00432f48 */
+extern uint32_t g_model_tail_profile_seed[8]; /* 0x00432ff8 */
+extern uint32_t g_model_reference_seed[18]; /* 0x00433040 */
+extern uint32_t g_model_tail_source_box[16]; /* 0x00433408 */
+extern uint32_t g_model_secondary_source_box[16]; /* 0x004334e0 */
+extern uint32_t g_model_primary_source_box[16]; /* 0x00433768 */
+extern uint8_t g_model_mode_flags[30]; /* 0x0043397d */
+extern double g_model_body_axis_bias; /* 0x00432008 */
+extern double g_model_primary_inertia; /* 0x00432f28 */
+extern double g_model_secondary_inertia; /* 0x00432cd8 */
+extern double g_model_tertiary_inertia; /* 0x00432d38 */
+extern double g_model4_inertia_factors[7]; /* 0x001950f8 */
+
+extern uint32_t g_model_trim_seed[6]; /* 0x00433310 */
+extern uint32_t g_model_trim_geometry[6]; /* 0x00433361 */
+extern uint32_t g_model_initial_reference[6]; /* 0x004333b2 */
+extern ef_addr32 g_model_contacts; /* 0x004ddee0 */
+extern uint8_t g_model_contact_count; /* 0x004ddee4 */
+extern double g_default_inertia_factors[7]; /* 0x00195130 */
+extern double g_model3_contact_reference[2]; /* 0x001950e8 */
+
 #endif

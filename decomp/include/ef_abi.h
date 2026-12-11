@@ -3030,9 +3030,18 @@ uint32_t text_width_17_dd460(ef_addr32 text);
 uint32_t text_width_5_dd55c(ef_addr32 text);
 uint32_t text_width_6_dd728(ef_addr32 text);
 void init_time_constants_e7850(void);
-void guest_fn_10c1b0(void); /* 0x10c1b0 */
-void guest_fn_10a580(void); /* 0x10a580, preserves all but EAX */
-void guest_fn_10b4e0(void); /* 0x10b4e0, preserves all but EAX */
+void initialize_default_flight_geometry_10c1b0(void);
+#ifdef __WATCOMC__
+#pragma aux initialize_default_flight_geometry_10c1b0 parm [] modify exact [eax]
+#endif
+void initialize_flight_model3_10a580(void);
+#ifdef __WATCOMC__
+#pragma aux initialize_flight_model3_10a580 parm [] modify exact [eax]
+#endif
+void initialize_flight_model4_10b4e0(void);
+#ifdef __WATCOMC__
+#pragma aux initialize_flight_model4_10b4e0 parm [] modify exact [eax]
+#endif
 void restore_flight_state_e740c(void); /* 0xe740c, flight_restore.c */
 void load_flight_inputs_e70fc(void); /* 0xe70fc, flight_inputs.c */
 void update_air_data_e6990(void); /* 0xe6990, flight_step.c */

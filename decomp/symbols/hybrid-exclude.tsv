@@ -128,7 +128,6 @@ addr	reason
 0x000dc5a9	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000f3f84	Keep the original OPTIONS display loop in the hybrid until gui_display_pointer_097 and gui_display_cursor_097 are recovered as linkable game or platform calls; gui_display_097.obj is currently omitted for unresolved gui_display_pointer_097_.
 0x000f8b14	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x0010a580	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0011b6a8	Single-redirect culprit for cockpit replay (bisect m2-bisect-051; invalid fetch); cause unreviewed; keep original.
 0x0009202c	Pair culprit for cockpit replay (bisect m2-bisect-053, unresolved 2-candidate set); cause unreviewed; keep original.
 0x00094194	Pair culprit for cockpit replay (bisect m2-bisect-053, unresolved 2-candidate set); cause unreviewed; keep original.

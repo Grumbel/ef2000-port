@@ -1,0 +1,112 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "notes": "Model 4 geometry with stock and varied inertia inputs under six x87 control words.",
+  "address": "0x10b4e0",
+  "function_size": 3274,
+  "cases": [
+    {
+      "name": "model4_0",
+      "fpu_control": "0x127f",
+      "registers": {
+        "ebx": "0xad2c5af7",
+        "ecx": "0x5c9924e9",
+        "esi": "0xc06caed3",
+        "edi": "0x15287adc",
+        "ebp": "0xafba2c0b",
+        "edx": "0x636c3681"
+      },
+      "memory": []
+    },
+    {
+      "name": "model4_1",
+      "fpu_control": "0x37f",
+      "registers": {
+        "ebx": "0xde3cb7a9",
+        "ecx": "0x65d283e2",
+        "esi": "0xbaaefe67",
+        "edi": "0x4dbb6c3b",
+        "ebp": "0x38e55b33",
+        "edx": "0x50afe912"
+      },
+      "memory": [
+        {
+          "address": "0x1950f8",
+          "hex": "f354a89c59df6e40812cd4ff8d056a4024161658773b6d40813a4dd8d96c52402a9a3251ad16654002d9c664270768409ecf0ed788716540"
+        }
+      ]
+    },
+    {
+      "name": "model4_2",
+      "fpu_control": "0x7f",
+      "registers": {
+        "ebx": "0x3cd76ed6",
+        "ecx": "0x35b2117c",
+        "esi": "0xec6f04a9",
+        "edi": "0x7fa6fa0a",
+        "ebp": "0xbcb54482",
+        "edx": "0x588eb42c"
+      },
+      "memory": [
+        {
+          "address": "0x1950f8",
+          "hex": "0e405a1e97cc6040fc016c5c6ad2394070224bbc04776540d066524f2a8256408b666e9a322a3c4049ab792f1df45b409f3a1c5b80ce5e40"
+        }
+      ]
+    },
+    {
+      "name": "model4_3",
+      "fpu_control": "0x47f",
+      "registers": {
+        "ebx": "0xe52905ff",
+        "ecx": "0x6ca6b08b",
+        "esi": "0x951127f4",
+        "edi": "0x58af413a",
+        "ebp": "0x483ea0d8",
+        "edx": "0xb0b30f97"
+      },
+      "memory": [
+        {
+          "address": "0x1950f8",
+          "hex": "354f93313da640409f17b00343fc6d4047cc43ff2a906840df5363047faa5840c6332e9f3ae26740c1b532be81ba55406d9fce5af3baec3f"
+        }
+      ]
+    },
+    {
+      "name": "model4_4",
+      "fpu_control": "0x87f",
+      "registers": {
+        "ebx": "0x75a2a278",
+        "ecx": "0x826b41c4",
+        "esi": "0x28d7a584",
+        "edi": "0xf5d182e9",
+        "ebp": "0x1374088a",
+        "edx": "0xa231d3dd"
+      },
+      "memory": [
+        {
+          "address": "0x1950f8",
+          "hex": "1f5650f4353e5d40d5cea0ec89ba65402051dd7a3ed650401c68780b418d6c40c99527d625a75240ed4b3381230d3d402a8e6160ba3f6d40"
+        }
+      ]
+    },
+    {
+      "name": "model4_5",
+      "fpu_control": "0xc7f",
+      "registers": {
+        "ebx": "0x1da10f",
+        "ecx": "0x9772c407",
+        "esi": "0x37539d19",
+        "edi": "0x2fde5413",
+        "ebp": "0x9de8e982",
+        "edx": "0x5b0f8cec"
+      },
+      "memory": [
+        {
+          "address": "0x1950f8",
+          "hex": "46c551475f1c624050835a10899d6840fc49286b7b89fa3f35cce518afd26540dd36868b6e9061400be272ea91e067407ec1a48be80e6340"
+        }
+      ]
+    }
+  ]
+}

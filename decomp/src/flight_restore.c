@@ -49,11 +49,11 @@ void restore_flight_state_e740c(void)
     EF_U8(0x004332c8u) = 0u;
     EF_U8(0x0043399eu) = EF_U8(SAVED_MODEL);
     if (EF_U8(SAVED_MODEL) == 3u)
-        guest_fn_10a580();
+        initialize_flight_model3_10a580();
     else if (EF_U8(SAVED_MODEL) == 4u)
-        guest_fn_10b4e0();
+        initialize_flight_model4_10b4e0();
     else
-        guest_fn_10c1b0();
+        initialize_default_flight_geometry_10c1b0();
     copy_double(0x00432320u, SAVED_RATES);
     copy_double(0x00432328u, SAVED_RATES + 8u);
     EF_U8(0x0043399du) = 0u;

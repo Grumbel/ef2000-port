@@ -1899,3 +1899,27 @@ addr	size	type	name	evidence	notes
 0x0015b948	4	ef_addr32	g_atlas_span_destination	original d53ff disassembly	bilinear atlas span scratch
 0x0015b950	4	uint32_t	g_atlas_span_remaining	original d53ff disassembly	bilinear atlas span scratch
 0x0015b954	4	uint32_t	g_atlas_span_parity	original d53ff disassembly	bilinear atlas span scratch
+0x00432060	248	uint32_t[62]	g_model_curve_seed	original model 4 initializer	readable contiguous curve coefficient slots
+0x00432188	672	uint32_t[168]	g_model_motion_seed	original model 4 initializer	motion and attitude state
+0x00432430	536	uint32_t[134]	g_model_control_seed	original model 4 initializer	control response parameters
+0x00432760	784	uint32_t[196]	g_model_power_seed	original model 4 initializer	engine and auxiliary state
+0x00432a70	568	uint32_t[142]	g_model_aero_seed	original model 4 initializer	force and moment coefficients
+0x00432f48	144	uint32_t[36]	g_model_profile_seed	original model 4 initializer	profile coefficients and reference scales
+0x00432ff8	32	uint32_t[8]	g_model_tail_profile_seed	original model 4 initializer	tail profile coefficients
+0x00433040	72	uint32_t[18]	g_model_reference_seed	original model 4 initializer	aircraft geometry and mass reference parameters
+0x00433408	64	uint32_t[16]	g_model_tail_source_box	original model 4 initializer	tail geometry source box
+0x004334e0	64	uint32_t[16]	g_model_secondary_source_box	original model 4 initializer	secondary geometry source box
+0x00433768	64	uint32_t[16]	g_model_primary_source_box	original model 4 initializer	primary geometry source box
+0x0043397d	30	uint8_t[30]	g_model_mode_flags	original model 4 initializer	flight-mode and warning control bytes
+0x00432008	8	double	g_model_body_axis_bias	original model 4 initializer	initial model body-axis reference
+0x00432f28	8	double	g_model_primary_inertia	original model 4 initializer	reference inertia copied to 0x432f30
+0x00432cd8	8	double	g_model_secondary_inertia	original model 4 initializer	reference inertia copied to 0x432ce0
+0x00432d38	8	double	g_model_tertiary_inertia	original model 4 initializer	reference divisor for moment correction
+0x001950f8	56	double[7]	g_model4_inertia_factors	original model 4 initializer	three square-root inputs and four scaling constants
+0x00433310	24	uint32_t[6]	g_model_trim_seed	original flight model initializers	saved trim speed and associated references
+0x00433361	24	uint32_t[6]	g_model_trim_geometry	original flight model initializers	saved trim geometry
+0x004333b2	24	uint32_t[6]	g_model_initial_reference	original flight model initializers	initial saved aircraft reference
+0x004ddee0	4	ef_addr32	g_model_contacts	original flight model initializers	pointer to five packed contact records
+0x004ddee4	1	uint8_t	g_model_contact_count	original flight model initializers	number of packed contact records
+0x00195130	56	double[7]	g_default_inertia_factors	original flight model initializers	default model inertia inputs and scaling constants
+0x001950e8	16	double[2]	g_model3_contact_reference	original flight model initializers	two model 3 contact spring reference positions
