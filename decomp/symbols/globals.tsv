@@ -2211,3 +2211,14 @@ addr	size	type	name	evidence	notes
 0x0019b114	2	uint16_t	g_scroll_text_queue_count	cockpit slot callback disassembly	Number of queued scroll text entries.
 0x00130e46	17	uint8_t[17]	g_scroll_default_text	cockpit slot callback disassembly	Default scrolling text message.
 0x00162fe0	512	uint8_t[512]	g_ra_refill_buffer	fa332 disassembly	Input buffer for the RA Huffman bitstream.
+0x0018ee2c	5	char[5]	g_iff_stripped_extension	c3364 and e4010 disassembly	Extension checked before the first IFF lookup.
+0x0018ee34	10	char[10]	g_iff_primary_directory	c3364 and e4010 disassembly	First IFF fallback directory.
+0x0018ee40	10	char[10]	g_iff_secondary_directory	c3364 and e4010 disassembly	Second IFF fallback directory.
+0x0041f3c8	4	uint32_t	g_iff_file_size	c3364 and e4010 disassembly	Size returned by the IFF file lookup.
+0x00190ad4	4	char[4]	g_pattern_file_prefix	c3364 and e4010 disassembly	Path prefix appended by the pattern loader.
+0x00190ad8	22	char[22]	g_pattern_size_error	c3364 and e4010 disassembly	Oversized pattern file callback message.
+0x0015f934	4	ef_addr32	g_pattern_default_text	c3364 and e4010 disassembly	Pointer to the embedded fallback script.
+0x0015f93c	4	uint32_t	g_pattern_entry_count	c3364 and e4010 disassembly	Number of parsed pattern entries.
+0x0015f940	4	ef_addr32	g_pattern_table_block	c3364 and e4010 disassembly	Storage backing the parsed pattern table.
+0x00431ed0	32	uint8_t[32]	g_pattern_counts	c3364 and e4010 disassembly	Per-pattern counts reset before reading the script.
+0x0015f944	1	uint8_t[]	g_pattern_script_sections	c3364 and e4010 disassembly	Script section descriptors passed to the parser.

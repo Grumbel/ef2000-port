@@ -9356,39 +9356,6 @@ void update_item_dialog_34298(void)
     activate_widget_a4cb4(EF_U8(w + 0x10u));
 }
 
-/* 0xc3364, 194 bytes. Find the size of the data file NAME (EDX) trying several locations; BUF (EAX) is the work buffer and the result is stored in dword 0x41f3c8. The name is first lower-cased and checked for the substring 0x18ee2c (found: the last four characters of the buffer are cut off); then the hook at 0x132ab4 is tried on the plain name, on default path + 0x18ee34 + name, on default path + 0x18ee40 + name and finally on the plain name again, stopping at the first non-zero size. */
-void find_data_size_c3364(uint32_t buf, uint32_t name)
-{
-    uint32_t size;
-    copy_string_9d749(buf, name);
-    guest_fn_eb478(buf);
-    if (strstr_e7d27(buf, 0x0018ee2cu) != 0u)
-        EF_U8(buf + strlen_ds(buf) - 4u) = 0u;
-    copy_string_9d749(buf, name);
-    size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
-    EF_U32(0x0041f3c8u) = size;
-    if (size != 0u)
-        return;
-    build_default_path_9c980(buf);
-    if (EF_U8(buf) != 0u)
-        strcat_9ca57(buf, 0x0018ee34u);
-    strcat_9ca57(buf, name);
-    size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
-    EF_U32(0x0041f3c8u) = size;
-    if (size != 0u)
-        return;
-    build_default_path_9c980(buf);
-    if (EF_U8(buf) != 0u)
-        strcat_9ca57(buf, 0x0018ee40u);
-    strcat_9ca57(buf, name);
-    size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
-    EF_U32(0x0041f3c8u) = size;
-    if (size != 0u)
-        return;
-    copy_string_9d749(buf, name);
-    EF_U32(0x0041f3c8u) = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
-}
-
 /* 0xc768, 207 bytes. Lay out the four numbered slot widgets of the dialog 0x180728 for the selection INDEX (EAX, signed word): the widget 0x1809a8 and the widgets named "1".."4" are first moved to (0x32, 0x14); then, starting at the slot number stored in word 0x1a53b0[INDEX], the widgets "n+1" up to "4" are moved to (0, 0); the widget 0x180580 is enabled (0xa72d8) and, when the signed word 0x1a53c0 is below 2, the widget 0x1809a8 is moved to (0, 0) as well. */
 void layout_slot_widgets_c768(uint32_t index)
 {
@@ -9410,36 +9377,6 @@ void layout_slot_widgets_c768(uint32_t index)
     enable_widget_a72d8(find_widget_checked_a78bc(root, 0x00180580u));
     if ((int16_t)g_match_group_count < 2)
         move_widget_a74bc(find_widget_checked_a78bc(root, 0x001809a8u), 0, 0);
-}
-
-/* 0xe4010, 211 bytes. Load the text file NAME (EAX) into a local 0x400-byte buffer (default path + 0x190ad4 + name through the hooks 0x132ab4 / 0x132ab8; an oversized file is reported with 0x190ad8, a missing one falls back to the default text at dword 0x15f934), reset dword 0x15f93c, free and clear the previous table block (dword 0x15f940), clear the 0x20 bytes at 0x431ed0, run the text script (0x1093d8, table 0x15f944, 7 entries) and rebuild the pattern buffer (0xe40e4). */
-void load_pattern_file_e4010(uint32_t name)
-{
-    char text[0x400];
-    char path[0x90];
-    uint32_t t = (uint32_t)(uintptr_t)text;
-    uint32_t p = (uint32_t)(uintptr_t)path;
-    uint32_t size, old;
-    build_default_path_9c980(p);
-    strcat_9ca57(p, 0x00190ad4u);
-    strcat_9ca57(p, name);
-    size = guest_callptr_eax_ret_x(g_resource_size_hook, p);
-    if (size != 0u) {
-        if (size > 0x3ffu)
-            guest_callptr1_x(g_gui_error_hook, 0x00190ad8u);
-        guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, t);
-        text[size] = 0;
-    } else {
-        copy_string_9d749(t, EF_U32(0x0015f934u));
-    }
-    old = EF_U32(0x0015f940u);
-    EF_U32(0x0015f93cu) = 0u;
-    if (old != 0u)
-        tail_jump_c3f80(old);
-    EF_U32(0x0015f940u) = 0u;
-    fill_bytes_b3fb0(0x00431ed0u, 0u, 0x20u);
-    run_text_script_1093d8(t, 0x0015f944u, 7u);
-    init_pattern_buffer_e40e4();
 }
 
 /* 0x4f7d0, 215 bytes. Fill the 16 button widgets "<n>" (format 0x184a9c) of the dialog 0x184a8c: the first byte 0x1a5531 buttons get the label 0x1a53e3 + n * 0x11 and the state byte 0x1a5510[n] (via 0x4f718); a state of 3 or 4 sets byte 0x1a5532. The remaining buttons up to 16 get the empty label 0x184e44 and state 0. */

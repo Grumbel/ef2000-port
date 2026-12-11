@@ -1,0 +1,90 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+
+extern char g_iff_stripped_extension[5];
+extern char g_iff_primary_directory[10];
+extern char g_iff_secondary_directory[10];
+extern uint32_t g_iff_file_size;
+extern char g_pattern_file_prefix[4];
+extern char g_pattern_size_error[22];
+extern ef_addr32 g_pattern_default_text;
+extern uint32_t g_pattern_entry_count;
+extern ef_addr32 g_pattern_table_block;
+extern uint8_t g_pattern_counts[32];
+extern uint8_t g_pattern_script_sections[];
+
+typedef struct {
+    char text[0x400];
+    char path[0x90];
+} ef_pattern_file_work;
+
+EF_STATIC_ASSERT(pattern_path_offset, offsetof(ef_pattern_file_work, path) == 0x400);
+EF_STATIC_ASSERT(pattern_work_size, sizeof(ef_pattern_file_work) == 0x490);
+
+/* 0xc3364. Look for an IFF file by name and in the two fallback directories. */
+uint32_t find_data_size_c3364(ef_addr32 buf, ef_addr32 name)
+{
+    uint32_t size;
+    copy_string_9d749(buf, name);
+    lowercase_string(buf);
+    if (strstr_e7d27(buf, (ef_addr32)(uintptr_t)g_iff_stripped_extension) != 0u)
+        EF_U8(buf + strlen_ds(buf) - 4u) = 0u;
+    copy_string_9d749(buf, name);
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
+    g_iff_file_size = size;
+    if (size != 0u)
+        return size;
+    build_default_path_9c980(buf);
+    if (EF_U8(buf) != 0u)
+        strcat_9ca57(buf, (ef_addr32)(uintptr_t)g_iff_primary_directory);
+    strcat_9ca57(buf, name);
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
+    g_iff_file_size = size;
+    if (size != 0u)
+        return size;
+    build_default_path_9c980(buf);
+    if (EF_U8(buf) != 0u)
+        strcat_9ca57(buf, (ef_addr32)(uintptr_t)g_iff_secondary_directory);
+    strcat_9ca57(buf, name);
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
+    g_iff_file_size = size;
+    if (size != 0u)
+        return size;
+    copy_string_9d749(buf, name);
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
+    g_iff_file_size = size;
+    return size;
+}
+
+/* 0xe4010. Parse a replacement pattern file or its embedded defaults. */
+void load_pattern_file_e4010(uint32_t name)
+{
+    ef_pattern_file_work work;
+    uint32_t t = (uint32_t)(uintptr_t)work.text;
+    uint32_t p = (uint32_t)(uintptr_t)work.path;
+    uint32_t size, old;
+    build_default_path_9c980(p);
+    strcat_9ca57(p, (ef_addr32)(uintptr_t)g_pattern_file_prefix);
+    strcat_9ca57(p, name);
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, p);
+    if (size != 0u) {
+        if (size > 0x3ffu)
+            guest_callptr1_x(g_gui_error_hook, (ef_addr32)(uintptr_t)g_pattern_size_error);
+        guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, t);
+        ((char *)&work)[size] = 0;
+    } else {
+        copy_string_9d749(t, g_pattern_default_text);
+    }
+    old = g_pattern_table_block;
+    g_pattern_entry_count = 0u;
+    if (old != 0u)
+        tail_jump_c3f80(old);
+    g_pattern_table_block = 0u;
+    fill_bytes_b3fb0((ef_addr32)(uintptr_t)g_pattern_counts, 0u, sizeof(g_pattern_counts));
+    run_text_script_1093d8(t, (ef_addr32)(uintptr_t)g_pattern_script_sections, 7u);
+    init_pattern_buffer_e40e4();
+}

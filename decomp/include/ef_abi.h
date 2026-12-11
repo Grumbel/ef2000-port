@@ -6723,7 +6723,7 @@ void draw_heading_marker_5de14(uint32_t x, uint32_t y, uint32_t size, uint32_t o
 
 void update_item_dialog_34298(void);
 
-void find_data_size_c3364(uint32_t buf, uint32_t name);
+uint32_t find_data_size_c3364(ef_addr32 buf, ef_addr32 name);
 
 void layout_slot_widgets_c768(uint32_t index);
 
