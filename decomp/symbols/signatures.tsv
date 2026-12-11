@@ -4300,3 +4300,4 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00013d8c	select_cockpit_text_panel			ebx,ecx,edx,esi,edi,ebp	0	Restore the scrolling text panel. Observed indexed group callback through slot 0x1224e6.
 0x00013e14	select_cockpit_radar_panel			ebx,ecx,edx,esi,edi,ebp	0	Toggle or restore the radar page controls. Observed indexed group callback through slot 0x1223fe.
 0x0001f910	reset_cockpit_scroll_text			ebx,ecx,edx,esi,edi,ebp	0	Reset the text cursor and restore the last message if the queue is empty. Direct callee of observed callback 0x13d8c.
+0x000c5e65	finish_renderer_stream			eax,ebx,ecx,edx,esi,edi,ebp	0	Single RET preserves flags and registers; renderer opcode 0 and -4 tail-dispatch to the same entry.

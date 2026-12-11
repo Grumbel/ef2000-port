@@ -67,6 +67,11 @@ void renderer_reset_opcode_b_c54d6(uint32_t index)
     rerun(INTERPRET_B, index);
 }
 
+/* 0xc5e65. Return from the current renderer stream for opcode 0 or -4. */
+void finish_renderer_stream(void)
+{
+}
+
 #ifdef __WATCOMC__
 /* Opcode values are signed byte offsets into the dispatch table. */
 static int32_t read_renderer_opcode(ef_addr32 stream);

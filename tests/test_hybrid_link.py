@@ -151,6 +151,45 @@ class ShortEntryTests(unittest.TestCase):
             with self.subTest(prefix=hex(prefix)):
                 self.check_short_relay(prefix, body)
 
+    def test_terminal_entry_rebinds_only_its_reviewed_pointer_slots(self):
+        address = 0xc5e65
+        slots = hybrid_link.SHORT_ENTRY_POINTERS[address]
+        image = bytearray(max(slots) + 4)
+        image[address:address + 2] = b'\xc3\x90'
+        for slot in slots:
+            struct.pack_into('<I', image, slot, address)
+        module = Module(segments=[None, Segment('text', 'CODE', 1, 1, True)])
+        module.segments[1].data[:] = b'\xc3'
+        module.publics = [Public('stream_end_', 1, 0)]
+        row = dict(addr=hex(address), name='stream_end', size='1',
+                   state='compiles', sig_status='confirmed')
+        signature = dict(addr=row['addr'], inputs='', outputs='', preserved='',
+                         stack_bytes='0')
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'stream_end.obj'
+            path.touch()
+
+            def link(payload):
+                with patch.object(hybrid_link, 'read_module', return_value=module), \
+                        patch.object(hybrid_link, 'IMAGE_SHA256',
+                                     hashlib.sha256(payload).hexdigest()):
+                    blob, report = hybrid_link.link(
+                        [(path, 'hand')], [row], [], {}, payload, {},
+                        signatures=[signature])
+                return dict(efpatch.decode(blob, payload, hybrid_link.GUEST_SIZE)), report
+
+            writes, report = link(bytes(image))
+            self.assertEqual(report['functions_redirected'], 1)
+            self.assertEqual(set(writes), {*slots, hybrid_link.DEFAULT_ARENA})
+            for slot in slots:
+                self.assertEqual(writes[slot], struct.pack('<I', hybrid_link.DEFAULT_ARENA))
+
+            struct.pack_into('<I', image, slots[0], address + 1)
+            writes, report = link(bytes(image))
+            self.assertEqual(report['functions_redirected'], 0)
+            self.assertEqual(set(writes), {hybrid_link.DEFAULT_ARENA})
+
     def check_short_relay(self, prefix, body):
         image = bytes(body + 16)
         module = Module(segments=[None, Segment('text', 'CODE', 2, 1, True)])

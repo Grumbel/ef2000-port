@@ -42,6 +42,9 @@ ENGLISH_LEAVES = {0x0ddbc8: 'to_upper_ascii', 0x0e7835: 'to_lower_ascii'}
 # A reviewed adjacent replacement can host a short entry's relay. The five
 # bytes after the successor's own jump are unreachable when both are linked.
 SHORT_ENTRY_RELAYS = {0xa4470: 0xa4472, 0xdf244: 0xdf248}
+# Some entries are reachable only through pointer slots and are too short
+# for a branch. Rebind the reviewed slots without touching adjacent code.
+SHORT_ENTRY_POINTERS = {0xc5e65: (0x15b26c, 0x15b270)}
 ABI_HEADER = ROOT / 'decomp/include/ef_abi.h'
 MAX_PATCH_BYTES = 16 * 1024 * 1024
 MAX_PATCH_WRITES = 4096
@@ -341,7 +344,7 @@ def link(objects, functions, globals_, mechanical_selected, image,
     for address, definitions in mech_entry_candidates.items():
         selected_entries.setdefault(address, definitions)
 
-    # Short entries need a reviewed relay inside a jointly replaced body.
+    # Short entries need a reviewed relay or a complete set of pointer slots.
     excluded = []
     excluded.extend((address, reason) for address, reason in explicit_excludes.items())
     eligible_entries = {}
@@ -355,7 +358,13 @@ def link(objects, functions, globals_, mechanical_selected, image,
             excluded.append((address, 'mechanical ok object has no public definition'))
     for address, definitions in selected_entries.items():
         row = function_by_addr[address]
-        if int(row['size']) < 5 and address not in SHORT_ENTRY_RELAYS:
+        slots = SHORT_ENTRY_POINTERS.get(address)
+        if slots:
+            expected = struct.pack('<I', address)
+            if any(image[slot:slot + 4] != expected for slot in slots):
+                excluded.append((address, 'short entry pointer slots differ from the original'))
+                continue
+        elif int(row['size']) < 5 and address not in SHORT_ENTRY_RELAYS:
             excluded.append((address, 'entry slot is shorter than the five-byte rel32 jump'))
             continue
         unique = {(id(record), public.segment, public.offset)
@@ -679,6 +688,11 @@ def link(objects, functions, globals_, mechanical_selected, image,
             continue
         target = trampoline_targets.get(
             address, record['addresses'][public.segment] + public.offset)
+        if address in SHORT_ENTRY_POINTERS:
+            patch_writes.extend((slot, struct.pack('<I', target))
+                                for slot in SHORT_ENTRY_POINTERS[address])
+            redirect_count += 1
+            continue
         jump_address = short_relays.get(address, address)
         displacement = target - (jump_address + 5)
         if not -(1 << 31) <= displacement < (1 << 31):

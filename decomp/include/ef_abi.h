@@ -7978,6 +7978,11 @@ void run_renderer_substream_c5f1c(ef_addr32 cursor);
 #pragma aux run_renderer_substream_c5f1c parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 void guest_fn_c5f08_x(void);
 void render_transformed_substream_c6b80(ef_addr32 cursor);
+void finish_renderer_stream(void); /* 0xc5e65 */
+#ifdef __WATCOMC__
+#pragma aux finish_renderer_stream parm [] modify exact []
+#endif
+
 #pragma aux render_transformed_substream_c6b80 parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
 
 void render_translated_object_c7f0c(ef_addr32 cursor);
