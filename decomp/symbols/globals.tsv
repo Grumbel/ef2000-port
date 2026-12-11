@@ -1887,3 +1887,15 @@ addr	size	type	name	evidence	notes
 0x00195d48	60	X87Extended[6]	g_x87_atan_series	0x1189f1..0x118a27 fld tbyte	arctangent series coefficients of u^2..u^12 (10-byte stride, ascending power)
 0x00195d84	272	X87AtanSegment[17]	g_x87_atan_segment_angles	0x118a61 fld tbyte [ecx+0x195d84] with ecx=k*16	atan(k/16) for k=0..16
 0x0017e606	18	char[18]	g_stack_overflow_message	0x11d695 mov eax	"Stack Overflow!\r\n" for the fatal exit
+0x0015b924	4	uint32_t	g_atlas_span_count	original d53ff disassembly	bilinear atlas span scratch
+0x0015b928	4	uint32_t	g_atlas_span_u	original d53ff disassembly	bilinear atlas span scratch
+0x0015b92c	4	uint32_t	g_atlas_span_v	original d53ff disassembly	bilinear atlas span scratch
+0x0015b930	4	uint32_t	g_atlas_span_next_u	original d53ff disassembly	bilinear atlas span scratch
+0x0015b934	4	uint32_t	g_atlas_span_next_v	original d53ff disassembly	bilinear atlas span scratch
+0x0015b938	4	uint32_t	g_atlas_span_du	original d53ff disassembly	bilinear atlas span scratch
+0x0015b93c	4	uint32_t	g_atlas_span_dv	original d53ff disassembly	bilinear atlas span scratch
+0x0015b940	4	uint32_t	g_atlas_span_duv	original d53ff disassembly	bilinear atlas span scratch
+0x0015b944	4	uint32_t	g_atlas_span_color	original d53ff disassembly	bilinear atlas span scratch
+0x0015b948	4	ef_addr32	g_atlas_span_destination	original d53ff disassembly	bilinear atlas span scratch
+0x0015b950	4	uint32_t	g_atlas_span_remaining	original d53ff disassembly	bilinear atlas span scratch
+0x0015b954	4	uint32_t	g_atlas_span_parity	original d53ff disassembly	bilinear atlas span scratch

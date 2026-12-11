@@ -4296,6 +4296,7 @@ int32_t guest_fn_a312c_w(uint32_t a); /* 0xa312c EAX */
 void guest_fn_d3900_w(void); /* 0xd3900 */
 void guest_fn_d3cb0_w(void); /* 0xd3cb0 */
 void draw_textured_span_d3cb0(void);
+void draw_atlas_texture_span_d53ff(void);
 void draw_blended_texture_span_d5a90(void);
 void draw_perspective_transparent_span_d3e50(void);
 void draw_perspective_span_d3900(void);
@@ -4308,6 +4309,7 @@ void draw_masked_perspective_span_ff81c(void);
 void draw_masked_transparent_span_d4370(void);
 void draw_transparent_span_d4250(void);
 #ifdef __WATCOMC__
+#pragma aux draw_atlas_texture_span_d53ff parm [] modify exact [eax ebx ecx edx esi edi]
 #pragma aux guest_fn_d3900_w parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_d3cb0_w parm caller [] modify [eax ebx ecx edx esi edi]
 #endif

@@ -380,6 +380,127 @@ void draw_masked_transparent_span_d4370(void)
 }
 
 
+static uint16_t texture_atlas_index(uint32_t u, uint32_t v)
+{
+    return (uint16_t)(((u >> 16) & 255u) | ((v >> 8) & 0xff00u));
+}
+
+static void blend_atlas_pixel(ef_addr32 destination, uint32_t color)
+{
+    uint32_t index = ((color >> 16) & 0xff00u) | EF_U8(destination);
+
+    EF_U8(destination) = EF_U8(g_texture_atlas_page + index);
+}
+
+/* 0xd53ff, 1676 bytes. Rasterize each run within a single atlas cell
+ * using the bilinear polynomial's first and second finite differences.
+ * The computed jumps in the original unroll the cell search and draw
+ * loops. Widths zero and one copy raw endpoint texels. */
+void draw_atlas_texture_span_d53ff(void)
+{
+    int32_t left = g_texture_left_x;
+    int32_t y = g_texture_span_y;
+    int32_t width = (int32_t)g_texture_right_x - left;
+    ef_addr32 destination;
+
+    g_atlas_span_parity = (((uint32_t)left ^ (uint32_t)y) & 1u) << 23;
+    if (width < 0)
+        return;
+
+    destination = g_raster_framebuffer + (uint32_t)g_raster_row_offsets[y] +
+        (uint32_t)left;
+    if (width <= 1) {
+        EF_U8(destination) = texture_byte_fs(
+            texture_atlas_index(g_texture_left_u, g_texture_left_v));
+        if (width == 1)
+            EF_U8(destination + 1u) = texture_byte_fs(
+                texture_atlas_index(g_texture_right_u, g_texture_right_v));
+        return;
+    }
+
+    g_texture_block_step_u = texture_divide(g_texture_right_u - g_texture_left_u,
+        (uint32_t)width + 1u);
+    g_texture_block_step_v = texture_divide(g_texture_right_v - g_texture_left_v,
+        (uint32_t)width + 1u);
+    g_atlas_span_destination = destination - 1u;
+    g_atlas_span_count = (uint16_t)(width + 1);
+    g_atlas_span_u = g_texture_left_u;
+    g_atlas_span_v = g_texture_left_v;
+    g_atlas_span_remaining = g_atlas_span_count;
+
+    do {
+        uint16_t index = texture_atlas_index(g_atlas_span_u, g_atlas_span_v);
+        uint32_t origin = texture_byte_fs(index);
+        uint32_t below = texture_byte_fs((uint16_t)(index + 0x100u));
+        uint32_t du = (uint32_t)texture_byte_fs((uint16_t)(index + 1u)) - origin;
+        uint32_t duv = (uint32_t)texture_byte_fs((uint16_t)(index + 0x101u)) - du - below;
+        uint32_t dv = below - origin;
+        uint32_t u = (uint16_t)g_atlas_span_u;
+        uint32_t v = (uint16_t)g_atlas_span_v;
+        uint32_t color = (origin << 24) + ((du * u + dv * v +
+            duv * ((u * v) >> 16)) << 8);
+        uint32_t remaining;
+        uint32_t run;
+        uint32_t step_u = g_texture_block_step_u;
+        uint32_t step_v = g_texture_block_step_v;
+
+        g_atlas_span_du = du;
+        g_atlas_span_dv = dv;
+        g_atlas_span_duv = duv;
+        g_atlas_span_color = color;
+        destination = g_atlas_span_destination + 1u;
+        blend_atlas_pixel(destination, color);
+        g_atlas_span_destination = destination;
+
+        remaining = g_atlas_span_remaining - 1u;
+        if (remaining == 0u)
+            return;
+        g_atlas_span_remaining = remaining;
+
+        /* Search in fractional coordinates so either sign of integer
+         * overflow marks the first pixel of the next cell. */
+        run = 0u;
+        while (run < remaining) {
+            u += step_u;
+            v += step_v;
+            if (((u | v) & 0xffff0000u) != 0u)
+                break;
+            ++run;
+        }
+        g_atlas_span_next_u = (g_atlas_span_u & 0xffff0000u) + u;
+        g_atlas_span_next_v = (g_atlas_span_v & 0xffff0000u) + v;
+        if (run == remaining) {
+            g_atlas_span_next_u += step_u;
+            g_atlas_span_next_v += step_v;
+        }
+        g_atlas_span_remaining = remaining - run;
+
+        if (run != 0u) {
+            uint64_t step_product = (uint64_t)((int64_t)(int32_t)step_u * (int32_t)step_v);
+            /* The original keeps the low dword after halving the product,
+             * then sign-extends that dword for the mixed derivative. */
+            int32_t half_product = (int32_t)(step_product >> 1);
+            uint64_t curvature = (uint64_t)((int64_t)half_product * (int32_t)duv) << 1;
+            uint64_t slope_u = (uint64_t)((int64_t)(int32_t)(duv *
+                (uint16_t)g_atlas_span_v + (du << 16)) * (int32_t)step_u);
+            uint64_t slope_v = (uint64_t)((int64_t)(int32_t)(duv *
+                (uint16_t)g_atlas_span_u + (dv << 16)) * (int32_t)step_v);
+            uint32_t first_delta = (uint32_t)((slope_u + slope_v + curvature) >> 8);
+            uint32_t second_delta = (uint32_t)(curvature >> 7);
+
+            do {
+                color += first_delta;
+                first_delta += second_delta;
+                blend_atlas_pixel(++destination, color);
+            } while (--run != 0u);
+            g_atlas_span_destination = destination;
+        }
+
+        g_atlas_span_u = g_atlas_span_next_u;
+        g_atlas_span_v = g_atlas_span_next_v;
+    } while ((int32_t)g_atlas_span_remaining > 0);
+}
+
 static uint8_t texture_blended_pixel(ef_addr32 destination, uint32_t index)
 {
     uint32_t texel = texture_byte_fs(index);
