@@ -510,3 +510,233 @@ addr	reason
 0x000cfa9c	default-watcall stack link: alone it breaks quick-fight-flight (0x80a18 later gets a null page pair from 0xa1a90); keep original until checked with a differential
 0x0010d9e3	default-watcall stack link: alone it breaks quick-fight-flight (same 0x80a18 fault as 0xcfa9c); keep original until checked with a differential
 0x000cf83c	Clip step of 0xcf7c4 only: the original returns CF, EAX, EBX and ESI to its single caller 0xcf7c4, which is C now and calls the C version with a struct out-parameter; no original caller remains.
+# German TACTCOM link audit, 2026-12-11. Reasons are from the
+# automatic linker checks before these exclusions were recorded.
+0x000105a4	stack arguments need a stack-aware trampoline
+0x000106a8	entry slot is shorter than the five-byte rel32 jump
+0x000106b0	stack arguments need a stack-aware trampoline
+0x00010710	stack arguments need a stack-aware trampoline
+0x000151c4	entry slot is shorter than the five-byte rel32 jump
+0x0001a358	stack arguments need a stack-aware trampoline
+0x00036100	stack arguments need a stack-aware trampoline
+0x000392fc	entry slot is shorter than the five-byte rel32 jump
+0x0003930c	entry slot is shorter than the five-byte rel32 jump
+0x0003ce2c	entry slot is shorter than the five-byte rel32 jump
+0x0003d308	stack arguments need a stack-aware trampoline
+0x000440f4	abi_check: stack/x87 convention differs from the original (original 8, compiled 12  ); declare before linking; no compiled hand-written public definition found
+0x00048d5c	stack arguments need a stack-aware trampoline
+0x00048da0	stack arguments need a stack-aware trampoline
+0x0004b188	entry slot is shorter than the five-byte rel32 jump
+0x0004fdf4	stack arguments need a stack-aware trampoline
+0x00052eb0	stack arguments need a stack-aware trampoline
+0x000548a4	stack arguments need a stack-aware trampoline
+0x00054b9c	entry slot is shorter than the five-byte rel32 jump
+0x00055b44	stack arguments need a stack-aware trampoline
+0x000577ac	stack arguments need a stack-aware trampoline
+0x00065410	stack arguments need a stack-aware trampoline
+0x00068a28	entry slot is shorter than the five-byte rel32 jump
+0x0006c1f0	stack arguments need a stack-aware trampoline
+0x0006eaf4	stack arguments need a stack-aware trampoline
+0x00072f68	stack arguments need a stack-aware trampoline
+0x00076944	entry slot is shorter than the five-byte rel32 jump
+0x0007ac74	stack arguments need a stack-aware trampoline
+0x0007ff0c	stack arguments need a stack-aware trampoline
+0x00080d88	entry slot is shorter than the five-byte rel32 jump
+0x00081864	entry slot is shorter than the five-byte rel32 jump
+0x00082000	stack arguments need a stack-aware trampoline
+0x00082da4	module link failed: unresolved external 'guest_read_candidate_record_'
+0x00083294	module link failed: unresolved external 'guest_read_candidate_record_'
+0x00083708	module link failed: unresolved external 'guest_read_candidate_record_'
+0x00084514	module link failed: unresolved external 'guest_read_candidate_record_'
+0x00084ff0	stack arguments need a stack-aware trampoline
+0x000866d4	entry slot is shorter than the five-byte rel32 jump
+0x00089924	module link failed: unresolved external 'guest_read_candidate_record_'
+0x0008b650	module link failed: unresolved external 'guest_read_candidate_record_'
+0x0008be3c	module link failed: unresolved external 'guest_read_candidate_record_'
+0x0008f3c0	entry slot is shorter than the five-byte rel32 jump
+0x00097ca8	stack arguments need a stack-aware trampoline
+0x0009be0c	entry slot is shorter than the five-byte rel32 jump
+0x0009c220	stack arguments need a stack-aware trampoline
+0x0009c243	stack arguments need a stack-aware trampoline
+0x0009c2bb	stack arguments need a stack-aware trampoline
+0x0009c8b4	stack arguments need a stack-aware trampoline
+0x0009d770	entry slot is shorter than the five-byte rel32 jump
+0x0009d774	entry slot is shorter than the five-byte rel32 jump
+0x0009d778	entry slot is shorter than the five-byte rel32 jump
+0x0009d77c	entry slot is shorter than the five-byte rel32 jump
+0x0009dddc	entry slot is shorter than the five-byte rel32 jump
+0x000a41a0	no compiled hand-written public definition found
+0x000a45e4	stack arguments need a stack-aware trampoline
+0x000a56b0	stack arguments need a stack-aware trampoline
+0x000a7b3c	stack arguments need a stack-aware trampoline
+0x000a7bb0	no compiled hand-written public definition found
+0x000a7bd4	no compiled hand-written public definition found
+0x000a7df4	no compiled hand-written public definition found
+0x000a7e20	no compiled hand-written public definition found
+0x000a86e4	no compiled hand-written public definition found
+0x000a944c	no compiled hand-written public definition found
+0x000a9468	no compiled hand-written public definition found
+0x000a98d0	no compiled hand-written public definition found
+0x000a9900	no compiled hand-written public definition found
+0x000a9990	no compiled hand-written public definition found
+0x000a9bbc	no compiled hand-written public definition found
+0x000a9bd0	no compiled hand-written public definition found
+0x000a9bec	no compiled hand-written public definition found
+0x000ab0b0	no compiled hand-written public definition found
+0x000ab260	no compiled hand-written public definition found
+0x000ab8b0	no compiled hand-written public definition found
+0x000ab8c4	no compiled hand-written public definition found
+0x000ab8e0	no compiled hand-written public definition found
+0x000abe24	no compiled hand-written public definition found
+0x000abf24	no compiled hand-written public definition found
+0x000ac240	no compiled hand-written public definition found
+0x000ac980	no compiled hand-written public definition found
+0x000ac9e8	no compiled hand-written public definition found
+0x000aca88	no compiled hand-written public definition found
+0x000aca94	no compiled hand-written public definition found
+0x000b03e8	no compiled hand-written public definition found
+0x000b1814	no compiled hand-written public definition found
+0x000b188c	no compiled hand-written public definition found
+0x000b1974	no compiled hand-written public definition found
+0x000b19e4	no compiled hand-written public definition found
+0x000b1a10	no compiled hand-written public definition found
+0x000b1a3c	no compiled hand-written public definition found
+0x000b1ae4	no compiled hand-written public definition found
+0x000b1bb0	stack arguments need a stack-aware trampoline
+0x000b2e64	no compiled hand-written public definition found
+0x000b3084	stack arguments need a stack-aware trampoline
+0x000b33ac	no compiled hand-written public definition found
+0x000b43f4	no compiled hand-written public definition found
+0x000b44d0	no compiled hand-written public definition found
+0x000b44ec	no compiled hand-written public definition found
+0x000b45b6	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking; no compiled hand-written public definition found
+0x000b4e48	no compiled hand-written public definition found
+0x000b549c	no compiled hand-written public definition found
+0x000b5580	no compiled hand-written public definition found
+0x000bd8c8	stack arguments need a stack-aware trampoline
+0x000befb8	stack arguments need a stack-aware trampoline
+0x000c1034	stack arguments need a stack-aware trampoline
+0x000c38cc	stack arguments need a stack-aware trampoline
+0x000c5390	multiple return registers need a custom trampoline
+0x000c539c	multiple return registers need a custom trampoline
+0x000c53a8	multiple return registers need a custom trampoline
+0x000c53df	multiple return registers need a custom trampoline
+0x000c5c24	stack arguments need a stack-aware trampoline
+0x000c5cd3	stack arguments need a stack-aware trampoline
+0x000c94f4	stack arguments need a stack-aware trampoline
+0x000c98f8	stack arguments need a stack-aware trampoline
+0x000cc6c0	stack arguments need a stack-aware trampoline
+0x000cc8e0	entry slot is shorter than the five-byte rel32 jump
+0x000cd12e	stack arguments need a stack-aware trampoline
+0x000ce0b0	stack arguments need a stack-aware trampoline
+0x000ce0cc	stack arguments need a stack-aware trampoline
+0x000ce268	stack arguments need a stack-aware trampoline
+0x000d35b0	abi_check: stack/x87 convention differs from the original (original 4, compiled 0  ); declare before linking; no compiled hand-written public definition found
+0x000d36c4	abi_check: stack/x87 convention differs from the original (original 4, compiled 0  ); declare before linking; no compiled hand-written public definition found
+0x000d7730	entry slot is shorter than the five-byte rel32 jump
+0x000d7754	entry slot is shorter than the five-byte rel32 jump
+0x000d7758	entry slot is shorter than the five-byte rel32 jump
+0x000d775c	entry slot is shorter than the five-byte rel32 jump
+0x000d7760	entry slot is shorter than the five-byte rel32 jump
+0x000d7800	entry slot is shorter than the five-byte rel32 jump
+0x000dc71b	stack arguments need a stack-aware trampoline
+0x000dead0	stack arguments need a stack-aware trampoline
+0x000deb1a	abi_check: stack/x87 convention differs from the original (original 0, compiled 8  ); declare before linking; no compiled hand-written public definition found
+0x000deb87	multiple return registers need a custom trampoline
+0x000e474c	stack arguments need a stack-aware trampoline
+0x000e6120	stack arguments need a stack-aware trampoline
+0x000e7a30	entry slot is shorter than the five-byte rel32 jump
+0x000e7df4	C sqrt/math-error adapters do not implement the original x87/AL protocol; retain original body with ST0 ABI for named callers; no compiled hand-written public definition found
+0x000e86f7	stack arguments need a stack-aware trampoline
+0x000e8784	stack arguments need a stack-aware trampoline
+0x000e9b38	stack arguments need a stack-aware trampoline
+0x000ea50c	stack arguments need a stack-aware trampoline
+0x000eb259	entry slot is shorter than the five-byte rel32 jump
+0x000eb25a	no compiled hand-written public definition found
+0x000eb272	no compiled hand-written public definition found
+0x000eb288	stack arguments need a stack-aware trampoline
+0x000eb2c0	stack arguments need a stack-aware trampoline
+0x000ebee4	stack arguments need a stack-aware trampoline
+0x000ed6c5	no compiled hand-written public definition found
+0x000edb2d	stack arguments need a stack-aware trampoline
+0x000f8314	stack arguments need a stack-aware trampoline
+0x000fa362	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking; no compiled hand-written public definition found
+0x000fa485	stack arguments need a stack-aware trampoline
+0x000fc8c0	entry slot is shorter than the five-byte rel32 jump
+0x000fd162	entry slot is shorter than the five-byte rel32 jump
+0x000fe710	stack arguments need a stack-aware trampoline
+0x00101e80	stack arguments need a stack-aware trampoline
+0x00101f08	stack arguments need a stack-aware trampoline
+0x00101f88	stack arguments need a stack-aware trampoline
+0x00102028	stack arguments need a stack-aware trampoline
+0x001021f4	stack arguments need a stack-aware trampoline
+0x00102228	stack arguments need a stack-aware trampoline
+0x0010225c	stack arguments need a stack-aware trampoline
+0x0010242c	stack arguments need a stack-aware trampoline
+0x001024b4	stack arguments need a stack-aware trampoline
+0x00102508	stack arguments need a stack-aware trampoline
+0x00102738	stack arguments need a stack-aware trampoline
+0x00102f60	stack arguments need a stack-aware trampoline
+0x00102fb4	stack arguments need a stack-aware trampoline
+0x001034b0	stack arguments need a stack-aware trampoline
+0x00103b08	stack arguments need a stack-aware trampoline
+0x00103c28	stack arguments need a stack-aware trampoline
+0x00103e0c	stack arguments need a stack-aware trampoline
+0x00103e5c	stack arguments need a stack-aware trampoline
+0x00104464	stack arguments need a stack-aware trampoline
+0x001047e4	stack arguments need a stack-aware trampoline
+0x0010483c	entry slot is shorter than the five-byte rel32 jump
+0x00104840	stack arguments need a stack-aware trampoline
+0x001048b4	stack arguments need a stack-aware trampoline
+0x00105024	stack arguments need a stack-aware trampoline
+0x00105da0	stack arguments need a stack-aware trampoline
+0x00106464	stack arguments need a stack-aware trampoline
+0x00106514	stack arguments need a stack-aware trampoline
+0x00106644	stack arguments need a stack-aware trampoline
+0x00109e6c	entry slot is shorter than the five-byte rel32 jump
+0x0010a078	no compiled hand-written public definition found
+0x0010a1c4	no compiled hand-written public definition found
+0x0010d9e0	entry slot is shorter than the five-byte rel32 jump
+0x0010dbc1	abi_check: stack/x87 convention differs from the original (original 0, compiled 4  ); declare before linking; no compiled hand-written public definition found
+0x0010dfec	stack arguments need a stack-aware trampoline
+0x0011016c	no compiled hand-written public definition found
+0x001105c3	entry slot is shorter than the five-byte rel32 jump
+0x001105d0	entry slot is shorter than the five-byte rel32 jump
+0x001105d4	entry slot is shorter than the five-byte rel32 jump
+0x001111e1	entry slot is shorter than the five-byte rel32 jump
+0x001113d4	stack arguments need a stack-aware trampoline
+0x001114c7	stack arguments need a stack-aware trampoline
+0x001114f7	stack arguments need a stack-aware trampoline
+0x00111527	stack arguments need a stack-aware trampoline
+0x001115f0	stack arguments need a stack-aware trampoline
+0x00111df0	stack arguments need a stack-aware trampoline
+0x00111ed4	stack arguments need a stack-aware trampoline
+0x00112808	stack arguments need a stack-aware trampoline
+0x00113398	stack arguments need a stack-aware trampoline
+0x00113a40	stack arguments need a stack-aware trampoline
+0x00113af0	stack arguments need a stack-aware trampoline
+0x00113b78	stack arguments need a stack-aware trampoline
+0x001141a0	stack arguments need a stack-aware trampoline
+0x001149e0	stack arguments need a stack-aware trampoline
+0x00117aa2	stack arguments need a stack-aware trampoline
+0x001198ec	no compiled hand-written public definition found
+0x0011af14	no compiled hand-written public definition found
+0x0011b540	stack arguments need a stack-aware trampoline
+0x0011b588	stack arguments need a stack-aware trampoline
+0x0011b644	stack arguments need a stack-aware trampoline
+0x0011b8d8	stack arguments need a stack-aware trampoline
+0x0011b950	stack arguments need a stack-aware trampoline
+0x0011b9ac	stack arguments need a stack-aware trampoline
+0x0011ba7c	stack arguments need a stack-aware trampoline
+0x0011bbdc	stack arguments need a stack-aware trampoline
+0x0011bf00	stack arguments need a stack-aware trampoline
+0x0011bf78	stack arguments need a stack-aware trampoline
+0x0011bfc8	stack arguments need a stack-aware trampoline
+0x0011f2d3	entry slot is shorter than the five-byte rel32 jump
+0x0011f2d5	entry slot is shorter than the five-byte rel32 jump
+0x00120a07	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking; no compiled hand-written public definition found
+0x00120a60	stack arguments need a stack-aware trampoline
+0x0015c0ea	abi_check: stack/x87 convention differs from the original (original 16, compiled 0  ); declare before linking; no compiled hand-written public definition found
+0x0016000c	stack arguments need a stack-aware trampoline
+0x00160122	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.; no compiled hand-written public definition found
+0x00160156	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.; no compiled hand-written public definition found
