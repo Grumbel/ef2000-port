@@ -1766,3 +1766,80 @@ addr	size	type	name	evidence	notes
 0x00187b08	2	char[]	g_radio_space	0x77c90	Radio message text or format
 0x00130d78	10	char[]	g_radio_business	0x77c90	Radio message text or format
 0x00187b0c	2	char[]	g_radio_exclamation	0x77c90	Radio message text or format
+0x001f8fbe	10	int16_t[5]	g_sim_saved_slots	0x7d2f8	Saved aircraft types
+0x001f8fe0	5	uint8_t[5]	g_sim_saved_counts	0x7d2f8	Saved aircraft counts
+0x001f8fef	5	uint8_t[5]	g_sim_saved_guns	0x7d2f8	Saved guns-only selections
+0x001f8fe5	5	uint8_t[5]	g_sim_saved_skills	0x7d2f8	Saved aircraft skill selections
+0x001f8fd6	2	uint16_t	g_sim_debrief_group	0x7d2f8	Selected group in the debrief
+0x0012656c	4	ef_addr32	g_sim_scenario_texture	0x7d2f8	Cached scenario texture handle
+0x001f6f4e	1	uint8_t	g_sim_session_active	0x7d2f8	Simulator flight launch flag
+0x0012b052	1	uint8_t	g_sim_replay_window_open	0x7d2f8	Simulator selection window flag
+0x001f900a	1	uint8_t	g_sim_saved_terrain	0x7d2f8	Saved simulator terrain selection
+0x001f9008	1	uint8_t	g_sim_encounter	0x7d2f8	Current simulator encounter geometry
+0x001f9007	1	uint8_t	g_sim_saved_encounter	0x7d2f8	Saved simulator encounter geometry
+0x001f9006	1	uint8_t	g_sim_saved_difficulty	0x7d2f8	Saved simulator difficulty
+0x001f8ffe	1	uint8_t	g_sim_saved_distance	0x7d2f8	Saved simulator distance step
+0x0012b034	30	int16_t[5][3]	g_sim_altitudes	0x7d2f8	Starting altitude by terrain and skill
+0x001335a0	variable	ef_addr32[]	g_sim_store_names	0x7d2f8	Pylon weapon keyword table
+0x00132d34	variable	ef_addr32[]	g_sim_flight_names	0x7d2f8	Flight group keyword table
+0x00187ef4	7	char[]	g_sim_custom_token	0x7d2f8	Simulator dialog name or configuration format
+0x0018803c	11	char[]	g_sim_config_filename	0x7d2f8	Simulator dialog name or configuration format
+0x00188084	51	char[]	g_sim_create_error	0x7d2f8	Simulator dialog name or configuration format
+0x00187f94	7	char[]	g_sim_custom_dialog	0x7d2f8	Simulator dialog name or configuration format
+0x001880b8	8	char[]	g_sim_guns_yes	0x7d2f8	Simulator dialog name or configuration format
+0x00187f9c	8	char[]	g_sim_glacier	0x7d2f8	Simulator dialog name or configuration format
+0x001880c0	6	char[]	g_sim_fjord	0x7d2f8	Simulator dialog name or configuration format
+0x001880c8	5	char[]	g_sim_city	0x7d2f8	Simulator dialog name or configuration format
+0x001880d0	7	char[]	g_sim_forest	0x7d2f8	Simulator dialog name or configuration format
+0x001880d8	7	char[]	g_sim_fields	0x7d2f8	Simulator dialog name or configuration format
+0x001880e0	5	char[]	g_sim_distance_60	0x7d2f8	Simulator dialog name or configuration format
+0x001880e8	5	char[]	g_sim_distance_30	0x7d2f8	Simulator dialog name or configuration format
+0x00187fa4	5	char[]	g_sim_distance_12	0x7d2f8	Simulator dialog name or configuration format
+0x001880f0	4	char[]	g_sim_distance_6	0x7d2f8	Simulator dialog name or configuration format
+0x00187ed0	7	char[]	g_sim_rookie	0x7d2f8	Simulator dialog name or configuration format
+0x00187ecc	4	char[]	g_sim_pro	0x7d2f8	Simulator dialog name or configuration format
+0x00187ed8	7	char[]	g_sim_topgun	0x7d2f8	Simulator dialog name or configuration format
+0x00187fb8	7	char[]	g_sim_headon	0x7d2f8	Simulator dialog name or configuration format
+0x001880f4	10	char[]	g_sim_advantage	0x7d2f8	Simulator dialog name or configuration format
+0x00188100	13	char[]	g_sim_disadvantage	0x7d2f8	Simulator dialog name or configuration format
+0x00188110	17	char[]	g_sim_mission_count	0x7d2f8	Simulator dialog name or configuration format
+0x00188124	44	char[]	g_sim_world_status	0x7d2f8	Simulator dialog name or configuration format
+0x00188150	26	char[]	g_sim_completion	0x7d2f8	Simulator dialog name or configuration format
+0x0018816c	28	char[]	g_sim_condition	0x7d2f8	Simulator dialog name or configuration format
+0x00188188	36	char[]	g_sim_player_mission	0x7d2f8	Simulator dialog name or configuration format
+0x001881ac	29	char[]	g_sim_player_flight	0x7d2f8	Simulator dialog name or configuration format
+0x001881cc	21	char[]	g_sim_empty_pylon	0x7d2f8	Simulator dialog name or configuration format
+0x001881e4	14	char[]	g_sim_pylon	0x7d2f8	Simulator dialog name or configuration format
+0x001881f4	34	char[]	g_sim_first_position	0x7d2f8	Simulator dialog name or configuration format
+0x00188218	17	char[]	g_sim_route	0x7d2f8	Simulator dialog name or configuration format
+0x0018822c	39	char[]	g_sim_first_north_start	0x7d2f8	Simulator dialog name or configuration format
+0x00188254	39	char[]	g_sim_first_north_end	0x7d2f8	Simulator dialog name or configuration format
+0x0018827c	39	char[]	g_sim_first_west_start	0x7d2f8	Simulator dialog name or configuration format
+0x001882a4	39	char[]	g_sim_first_west_end	0x7d2f8	Simulator dialog name or configuration format
+0x001882cc	27	char[]	g_sim_player_target	0x7d2f8	Simulator dialog name or configuration format
+0x001882e8	34	char[]	g_sim_second_position	0x7d2f8	Simulator dialog name or configuration format
+0x0018830c	39	char[]	g_sim_second_north_start	0x7d2f8	Simulator dialog name or configuration format
+0x00188334	39	char[]	g_sim_second_north_end	0x7d2f8	Simulator dialog name or configuration format
+0x0018835c	39	char[]	g_sim_second_west_start	0x7d2f8	Simulator dialog name or configuration format
+0x00188384	39	char[]	g_sim_second_west_end	0x7d2f8	Simulator dialog name or configuration format
+0x001883ac	40	char[]	g_sim_enemy_mission	0x7d2f8	Simulator dialog name or configuration format
+0x001883d4	25	char[]	g_sim_escort_flight	0x7d2f8	Simulator dialog name or configuration format
+0x001883f0	25	char[]	g_sim_supply_flight	0x7d2f8	Simulator dialog name or configuration format
+0x0018840c	30	char[]	g_sim_enemy_position	0x7d2f8	Simulator dialog name or configuration format
+0x0018842c	35	char[]	g_sim_enemy_advantage_start	0x7d2f8	Simulator dialog name or configuration format
+0x00188450	35	char[]	g_sim_enemy_advantage_end	0x7d2f8	Simulator dialog name or configuration format
+0x00188474	35	char[]	g_sim_enemy_headon_start	0x7d2f8	Simulator dialog name or configuration format
+0x00188498	35	char[]	g_sim_enemy_headon_end	0x7d2f8	Simulator dialog name or configuration format
+0x001884bc	27	char[]	g_sim_enemy_target	0x7d2f8	Simulator dialog name or configuration format
+0x001884d8	14	char[]	g_sim_base_count	0x7d2f8	Simulator dialog name or configuration format
+0x001884e8	58	char[]	g_sim_gardermoen_base	0x7d2f8	Simulator dialog name or configuration format
+0x00188524	28	char[]	g_sim_gardermoen_position	0x7d2f8	Simulator dialog name or configuration format
+0x00188540	18	char[]	g_sim_timeslot_count	0x7d2f8	Simulator dialog name or configuration format
+0x00188554	39	char[]	g_sim_gardermoen_takeoff	0x7d2f8	Simulator dialog name or configuration format
+0x0018857c	53	char[]	g_sim_rygge_base	0x7d2f8	Simulator dialog name or configuration format
+0x001885b4	28	char[]	g_sim_rygge_position	0x7d2f8	Simulator dialog name or configuration format
+0x001885d0	39	char[]	g_sim_rygge_takeoff	0x7d2f8	Simulator dialog name or configuration format
+0x001885f8	9	char[]	g_sim_flak	0x7d2f8	Simulator dialog name or configuration format
+0x00187f1c	7	char[]	g_sim_transmit_page	0x7d2f8	Simulator dialog name or configuration format
+0x00187f24	8	char[]	g_sim_weapons_page	0x7d2f8	Simulator dialog name or configuration format
+0x00187f2c	11	char[]	g_sim_loading_page	0x7d2f8	Simulator dialog name or configuration format
