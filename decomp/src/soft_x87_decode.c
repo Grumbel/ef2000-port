@@ -326,6 +326,224 @@ static int apply_soft_x87_arithmetic(soft_x87_decode_environment *env,
     return 1;
 }
 
+/* The polynomial and quadrant helpers use EBP as the software exception
+ * context. Their explicit operand registers still follow their own ABI. */
+static void soft_x87_exp2_minus_one(ef_addr32 value, ef_addr32 context);
+#pragma aux soft_x87_exp2_minus_one = \
+    "push ebp" "mov ebp,edx" "call soft_extended_exp2_minus_one" "pop ebp" \
+    parm [eax] [edx] modify exact [eax edx]
+
+static void soft_x87_trig(ef_addr32 value, uint32_t operation, ef_addr32 context);
+#pragma aux soft_x87_trig = \
+    "push esi" "push ebp" "mov ebp,edx" "mov esi,ecx" \
+    "call evaluate_soft_extended_trig_f0aa8" "pop ebp" "pop esi" \
+    parm [eax] [ecx] [edx] modify exact [eax]
+
+static void soft_x87_atan2(ef_addr32 y, ef_addr32 x, ef_addr32 context);
+#pragma aux soft_x87_atan2 = \
+    "push ebp" "mov ebp,ecx" "mov ebx,eax" "call soft_extended_atan2" "pop ebp" \
+    parm [eax] [edx] [ecx] modify exact [eax ebx edx]
+
+/* The seed and refinement use a 64-bit dividend and a 32-bit quotient. */
+static uint64_t divide_soft_x87_sqrt_word(uint32_t high, uint32_t low,
+                                         uint32_t divisor);
+#pragma aux divide_soft_x87_sqrt_word = "div ecx" \
+    parm [edx] [eax] [ecx] value [edx eax] modify exact [eax edx]
+
+/* 0xf0ec0: Normalize the exponent and refine the high root word before
+ * computing the fractional word. Keep the software approximation's rounding. */
+static void sqrt_soft_x87_value(soft_x87_value *value)
+{
+    uint16_t exponent = value->exponent;
+    uint32_t high = value->high;
+    uint32_t low = value->low;
+    uint32_t fraction = 0;
+    uint32_t estimate, quotient, sum;
+    uint64_t division, rounded;
+    int32_t unbiased;
+
+    if ((low | high) == 0) {
+        if ((exponent & 0x7fffu) == 0)
+            return;
+        goto indefinite;
+    }
+    if (low == 0 && exponent == 0x7fffu)
+        return;
+
+    if (exponent >= 0x7fffu) {
+        value->high |= 0xc0000000u;
+        return;
+    }
+    if (exponent != 0 && (high & 0x80000000u) == 0)
+        goto indefinite;
+
+    unbiased = (int32_t)exponent - 0x3fff;
+    value->exponent = (uint16_t)((unbiased >> 1) + 0x3fff);
+    if ((unbiased & 1) == 0) {
+        fraction = low << 31;
+        low = (high << 31) | (low >> 1);
+        high >>= 1;
+    }
+
+    estimate = 0x80000000u | (high >> 1);
+    if (high == 0xffffffffu) {
+        if (low == estimate) {
+            value->low = value->high = 0xffffffffu;
+            return;
+        }
+        quotient = (uint32_t)divide_soft_x87_sqrt_word(low, fraction, estimate);
+        sum = estimate;
+    } else {
+        for (;;) {
+            division = divide_soft_x87_sqrt_word(high, low, estimate);
+            quotient = (uint32_t)division;
+            if (quotient >= estimate - 1u)
+                break;
+            estimate = (uint32_t)(((uint64_t)estimate + quotient) >> 1);
+        }
+        sum = estimate + quotient;
+        quotient = (uint32_t)divide_soft_x87_sqrt_word(
+            (uint32_t)(division >> 32), fraction, estimate);
+    }
+    rounded = (((uint64_t)(0x80000000u | (sum >> 1))) << 32)
+              | ((sum << 31) | (quotient >> 1));
+    rounded += quotient & 1u;
+    value->high = (uint32_t)(rounded >> 32);
+    value->low = (uint32_t)rounded;
+    return;
+
+indefinite:
+    value->low = 0;
+    value->high = 0xc0000000u;
+    value->exponent = 0xffffu;
+}
+
+static void scale_soft_x87_value(soft_x87_value *value, const soft_x87_value *scale)
+{
+    int32_t step = extended_to_int_efeff((ef_addr32)(uintptr_t)scale);
+    int32_t exponent = (value->exponent & 0x7fffu) + (int16_t)step;
+    uint16_t sign = value->exponent & 0x8000u;
+
+    if (step != (int16_t)step) {
+        exponent = scale->exponent & 0x8000u ? -1 : 0x7fff;
+    }
+    if (exponent < 0)
+        value->exponent = 0;
+    else if (exponent > 0x7fff)
+        value->exponent = sign | 0x7fffu;
+    else
+        value->exponent = (uint16_t)(sign | exponent);
+}
+
+static int apply_soft_x87_special(soft_x87_decode_environment *env,
+                                  uint32_t group, uint32_t subopcode,
+                                  uint32_t top, uint32_t source)
+{
+    static const soft_x87_value one = { 0, 0x80000000u, 0x3fff };
+    static const uint16_t remainder_conditions[] = {
+        0x0000, 0x0200, 0x4000, 0x4200, 0x0100, 0x0300, 0x4100, 0x4300
+    };
+    soft_x87_value *st0 = &env->slots[top];
+    soft_x87_value *next = &env->slots[(top + 1u) & 7u];
+    ef_addr32 context = (ef_addr32)(uintptr_t)env;
+    ef_addr32 operand = (ef_addr32)(uintptr_t)st0;
+    ef_addr32 next_operand = (ef_addr32)(uintptr_t)next;
+    uint32_t pushed = (top + 7u) & 7u;
+    soft_x87_value *new_st0 = &env->slots[pushed];
+    ef_addr32 new_operand = (ef_addr32)(uintptr_t)new_st0;
+    soft_x87_value saved;
+    uint32_t quotient;
+
+    if (group == 0xf0) {
+        if (subopcode <= 1u || subopcode == 3u || subopcode == 5u) {
+            if (!known_soft_x87_precision(env->precision_resume))
+                return 0;
+        }
+        switch (subopcode) {
+        case 0: /* F2XM1 */
+            soft_x87_exp2_minus_one(operand, context);
+            break;
+        case 1: /* FYL2X */
+            pop_soft_x87_slot(env, top);
+            log_times_extended_f07cd(operand, next_operand);
+            top = (top + 1u) & 7u;
+            break;
+        case 2: /* FPTAN */
+            soft_x87_trig(operand, 1, context);
+            set_soft_x87_top(env, pushed);
+            set_soft_x87_tag(env, pushed, 0);
+            copy_soft_x87_value(new_st0, &one);
+            return 1;
+        case 3: /* FPATAN */
+            pop_soft_x87_slot(env, top);
+            soft_x87_atan2(next_operand, operand, context);
+            top = (top + 1u) & 7u;
+            break;
+        case 4: /* FXTRACT */
+            set_soft_x87_top(env, pushed);
+            set_soft_x87_tag(env, pushed, 0);
+            copy_soft_x87_value(new_st0, st0);
+            new_st0->exponent = (st0->exponent & 0x8000u) | 0x3fffu;
+            /* ORIGINAL BUG: the exponent is passed as an address to the
+             * integer reader, and the resulting integer is discarded. */
+            extended_to_int_efeff((ef_addr32)(int32_t)((st0->exponent & 0x7fffu) - 0x3fff));
+            return 1;
+        case 5: /* FPREM1 */
+            goto remainder;
+        case 6: /* FDECSTP */
+            set_soft_x87_top(env, pushed);
+            return 1;
+        case 7: /* FINCSTP */
+            set_soft_x87_top(env, (top + 1u) & 7u);
+            return 1;
+        }
+    } else {
+        if (subopcode <= 2u || subopcode >= 6u) {
+            if (!known_soft_x87_precision(env->precision_resume))
+                return 0;
+        }
+        switch (subopcode) {
+        case 0: /* FPREM */
+            goto remainder;
+        case 1: /* FYL2XP1 */
+            pop_soft_x87_slot(env, top);
+            calculate_soft_x87(SOFT_X87_ADD, st0, &one, st0);
+            log_times_extended_f07cd(operand, next_operand);
+            top = (top + 1u) & 7u;
+            break;
+        case 2: /* FSQRT */
+            sqrt_soft_x87_value(st0);
+            break;
+        case 3: /* FSINCOS */
+            copy_soft_x87_value(&saved, st0);
+            soft_x87_trig(operand, 0, context);
+            set_soft_x87_top(env, pushed);
+            set_soft_x87_tag(env, pushed, 0);
+            copy_soft_x87_value(new_st0, &saved);
+            soft_x87_trig(new_operand, 2, context);
+            return 1;
+        case 4: /* FRNDINT */
+            round_extended_f023f(operand, env->control & 0x0c00u);
+            return 1;
+        case 5: /* FSCALE */
+            scale_soft_x87_value(st0, next);
+            return 1;
+        case 6: /* FSIN */
+        case 7: /* FCOS */
+            soft_x87_trig(operand, subopcode == 6u ? 0u : 2u, context);
+            break;
+        }
+    }
+    round_soft_x87_result(env, top);
+    return 1;
+
+remainder:
+    quotient = ext_div_f05e5(operand, (ef_addr32)(uintptr_t)&env->slots[source]);
+    env->status = (uint16_t)((env->status & 0xb8ffu) | remainder_conditions[quotient & 7u]);
+    round_soft_x87_result(env, top);
+    return 1;
+}
+
 static int apply_soft_x87_stack_operation(soft_x87_interrupt_frame *frame,
                                          ef_addr32 handler, uint32_t top,
                                          uint32_t source, uint32_t subopcode)
@@ -348,6 +566,10 @@ static int apply_soft_x87_stack_operation(soft_x87_interrupt_frame *frame,
     /* Handler identities come from the original opcode table. Instructions
      * that only update the saved state can resume the decode loop directly. */
     switch (handler) {
+    case 0xef140:
+        return apply_soft_x87_special(env, 0xf0, subopcode, top, source);
+    case 0xef24a:
+        return apply_soft_x87_special(env, 0xf8, subopcode, top, source);
     case 0xeed60: /* Unimplemented encoding, treated as a no-op. */
     case 0xeed65: /* FNOP group, including reserved encodings. */
         break;

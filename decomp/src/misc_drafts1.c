@@ -21429,31 +21429,15 @@ void int_to_extended_eff6e(int32_t value, uint32_t out)
 	EF_U16(out + 8u) = (uint16_t)(bit + base);
 }
 
-/* 0xefeff, 5 bytes. At the entry (the routine continues into 0xeff07). Implicit-register fragment (EAX = extended record): convert the 10-byte record at REC to a signed 32-bit integer with rounding on the first fractional bit; magnitudes below 0.5 give 0 and magnitudes that need more than 31 bits give 0x80000000. */
+/* 0xefeff, 5 bytes. The signed entry uses the same truncation as 0xeff04,
+ * with a 31-bit magnitude limit instead of the unsigned entry's 32. */
 int32_t extended_to_int_efeff(uint32_t rec)
 {
-	uint32_t lo = EF_U32(rec);
-	uint32_t hi = EF_U32(rec + 4u);
-	uint16_t se = EF_U16(rec + 8u);
-	int32_t cl = (int32_t)(se & 0x7fffu) - 0x3ffe;
-	uint32_t mag;
-	uint32_t round;
+    uint16_t exponent = EF_U16(rec + 8u) & 0x7fffu;
 
-	if (cl < 0)
-		return 0;
-	if (cl > 0x1f)
-		return (int32_t)0x80000000u;
-	if (cl == 0x20) {
-		mag = hi;
-		round = lo >> 31;
-	} else {
-		mag = (uint32_t)(((uint64_t)hi << cl) >> 32);
-		round = (uint32_t)((((uint64_t)hi << cl) >> 31) & 1u);
-		if (cl == 0)
-			mag = 0u;
-	}
-	mag += round;
-	return (se & 0x8000u) ? (int32_t)(0u - mag) : (int32_t)mag;
+    if (exponent > 0x401du)
+        return (int32_t)0x80000000u;
+    return (int32_t)extended_to_int_eff04(rec);
 }
 
 /* 0xef942, 14 bytes. At the entry (the routine continues into 0xef957). Implicit-register fragment (EAX = record A, EDX = record B, EBX = output): like 0xef950 but the sign bit of record B is flipped first, i.e. the combination of A and -B. */

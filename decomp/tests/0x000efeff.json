@@ -1,1 +1,86 @@
-{"address":"0x000efeff","function_size":5,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000efeff",
+  "function_size": 5,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "drafted_probe",
+      "registers": {
+        "eax": "0x00001000"
+      },
+      "memory": []
+    },
+    {
+      "name": "zero",
+      "registers": {
+        "eax": "0x570000"
+      },
+      "memory": [
+        {
+          "address": "0x570000",
+          "hex": "00000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "positive-half",
+      "registers": {
+        "eax": "0x570000"
+      },
+      "memory": [
+        {
+          "address": "0x570000",
+          "hex": "0000000000000080fe3f"
+        }
+      ]
+    },
+    {
+      "name": "positive-two-and-half",
+      "registers": {
+        "eax": "0x570000"
+      },
+      "memory": [
+        {
+          "address": "0x570000",
+          "hex": "00000000000000a00040"
+        }
+      ]
+    },
+    {
+      "name": "negative-two-and-half",
+      "registers": {
+        "eax": "0x570000"
+      },
+      "memory": [
+        {
+          "address": "0x570000",
+          "hex": "00000000000000a000c0"
+        }
+      ]
+    },
+    {
+      "name": "largest-exponent-in-range",
+      "registers": {
+        "eax": "0x570000"
+      },
+      "memory": [
+        {
+          "address": "0x570000",
+          "hex": "ffffffffffffffff1d40"
+        }
+      ]
+    },
+    {
+      "name": "above-range",
+      "registers": {
+        "eax": "0x570000"
+      },
+      "memory": [
+        {
+          "address": "0x570000",
+          "hex": "00000000000000801e40"
+        }
+      ]
+    }
+  ]
+}
