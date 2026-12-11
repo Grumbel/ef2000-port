@@ -5684,6 +5684,9 @@ double cos_scaled_f8298(double angle);
 double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 */
 
 void decode_soft_x87_next_ee22c(void); /* 0xee22c */
+#if defined(__WATCOMC__)
+#pragma aux decode_soft_x87_next_ee22c parm [] modify exact [eax ebx ecx edx esi edi ebp]
+#endif
 void pop_soft_x87_compare_ee3ce(void); /* 0xee3ce */
 #ifdef __WATCOMC__
 #pragma aux pop_soft_x87_compare_ee3ce parm [] modify exact [eax ebx edx edi]
