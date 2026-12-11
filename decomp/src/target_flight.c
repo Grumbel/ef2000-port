@@ -4,13 +4,16 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "ef_structs/object_helpers.h"
+
+#include <math.h>
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define GRID_RECORD_SIZE 0xca
 #define CELL_FLIGHT 0xb5        /* target flight record pointer */
 #define CELL_FLIGHT_MODE 0xbc
-#define CELL_FLIGHT_SPEED 0xc1  /* double */
+#define CELL_FLIGHT_HEADING 0xc1 /* double */
 #define FLIGHT_WAYPOINTS 0x18   /* int16 x, y, z offsets, 6 bytes each */
 #define WAYPOINT_SIZE 6
 #define OBJ_CELL 0x26           /* cell index in the high half */
@@ -20,7 +23,7 @@
 
 static ef_addr32 current_cell_record(void)
 {
-	return EF_U32(0x0019bb58u) + (uint32_t)(EF_S32(g_current_object + OBJ_CELL) >> 16) * GRID_RECORD_SIZE;
+	return g_world_grid_base + (uint32_t)(EF_S32(g_current_object + OBJ_CELL) >> 16) * GRID_RECORD_SIZE;
 }
 
 /* Fly the current object towards the active waypoint of its cell's
@@ -47,7 +50,7 @@ void fly_to_target_waypoint_6f504(void)
 	point[2] = lookup_scaled_cell_7b040((ef_addr32)(uintptr_t)point);
 
 	cell = current_cell_record();
-	guest_fn_6f758((ef_addr32)(uintptr_t)point, EF_U8(cell + CELL_FLIGHT_MODE), EF_F64(cell + CELL_FLIGHT_SPEED));
+	follow_target_flight_6f758((ef_addr32)(uintptr_t)point, EF_U8(cell + CELL_FLIGHT_MODE), EF_F64(cell + CELL_FLIGHT_HEADING));
 }
 
 #define FLIGHT_ADDRESS(object) ((ef_addr32)(uintptr_t)(object))
@@ -240,4 +243,241 @@ void step_flight_object_8a318(ef_addr32 address)
 
     if (record->target != 0 && EF_U32(g_last_transform_child + 4u) == 0x80000000u)
         record->suppress_steering = 0;
+}
+
+typedef struct EF_PACKED target_route_step {
+    int32_t x, y, z;
+    uint8_t kind;
+    ef_addr32 next;
+} target_route_step;
+EF_STATIC_ASSERT(target_route_step_next_off, offsetof(target_route_step, next) == 0x0d);
+
+static ef_motion_object *target_route_object(void)
+{
+    return ef_guest_memory_ptr(g_current_object);
+}
+
+static const target_route_step *current_target_step(void)
+{
+    return ef_guest_memory_ptr(target_route_object()->target_route_step);
+}
+
+static ef_addr32 target_route_position(void)
+{
+    return g_current_object + offsetof(ef_motion_object, position);
+}
+
+static uint8_t target_route_class(void)
+{
+    return EF_U8(current_cell_record() + 0x1bu);
+}
+
+static int16_t target_route_index(void)
+{
+    return (int16_t)(target_route_object()->index_packed >> 16);
+}
+
+static uint8_t target_route_feature(uint8_t mode)
+{
+    return query_indexed_object_feature(target_route_index(), mode);
+}
+
+static void advance_target_step(void)
+{
+    target_route_object()->target_route_step = current_target_step()->next;
+}
+
+static void limit_target_route_range(double limit)
+{
+    if (g_chase_distance > limit)
+        g_chase_distance = limit;
+}
+
+static void update_target_route_pitch(void)
+{
+    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_route_along_track);
+}
+
+static void probe_target_route_slot(const double point[3], int16_t kind,
+                                    uint8_t mode, double correction, double cap)
+{
+    union { double value; uint32_t words[2]; } height;
+    double spawn_point[3];
+    double range;
+
+    height.value = point[2];
+    spawn_unit_at_object_8af68(FLIGHT_ADDRESS(spawn_point), target_route_index(),
+                              kind, height.words[0], height.words[1]);
+    range = distance_2d_b415c(FLIGHT_ADDRESS(spawn_point), target_route_position());
+    if ((mode == 15 ? range > g_target_route_range :
+         range + correction >= g_target_route_range) &&
+        !(fabs(range - g_target_route_range) >= 500.0))
+        object_fire_request_298f0((int16_t)g_grid_secondary_selector, mode);
+    update_target_route_pitch();
+    if (cap != 0.0)
+        limit_target_route_range(cap);
+}
+
+static void approach_target_step(const double point[3], double distance, uint8_t mode)
+{
+    double x, y, altitude, pitch;
+
+    if (!(fabs(distance) > 100.0)) {
+        advance_target_step();
+        g_chase_heading = g_chase_heading_reference;
+        update_target_route_pitch();
+    } else {
+        x = point[0] - target_route_object()->position[0];
+        y = point[1] - target_route_object()->position[1];
+        g_chase_heading = atan2_b4620(y, x);
+        altitude = target_route_object()->position[2] - point[2];
+        pitch = atan2_b4620(altitude, distance);
+
+        if (target_route_object()->position[2] >= -70.0 || distance >= 2500.0) {
+            if (target_route_object()->position[2] > -50.0)
+                g_chase_heading = g_chase_heading_reference;
+            update_target_route_pitch();
+        } else if (g_chase_forward_speed * 36.0 / g_pursuit_prediction_divisor *
+                   guest_fn_b45ac(target_route_object()->minimum_pitch) +
+                   (g_pursuit_ground_height - 30.0) >= target_route_object()->position[2]) {
+            object_fire_request_298f0((int16_t)g_grid_secondary_selector, mode);
+            g_chase_shake = 5.0;
+            update_chase_bank_6ef74(pitch, 2.5, 1.3);
+        } else {
+            g_chase_bank_angle = g_chase_turn_limit;
+            g_chase_bank_target = 0.0;
+            advance_target_step();
+        }
+    }
+    limit_target_route_range(200.0);
+}
+
+static int select_target_route_mode(uint8_t mode, int16_t tracked_index)
+{
+    uint8_t best;
+
+    if (mode != 1 && target_route_feature(mode) != 20)
+        return mode;
+    if (target_route_class() == 11) {
+        if (target_route_feature(6) != 20)
+            return 6;
+        if (target_route_feature(7) != 20)
+            return 7;
+        if (target_route_feature(9) != 20)
+            return 9;
+        if (target_route_feature(15) != 20)
+            return 15;
+        return -1;
+    }
+
+    best = best_slot_kind_6f6b8(tracked_index);
+    return best > 1 ? best : mode;
+}
+
+/* Follow the current route step relative to the moving target flight. */
+void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
+{
+    const double *point = ef_guest_memory_ptr(address);
+    const target_route_step *step;
+    const double scale = 2.4384;
+    int16_t tracked_index;
+    double aim[2], x, y, sine, cosine, course, distance, step_range;
+    uint8_t fired = 0;
+    uint8_t feature, unit_class;
+    int selected_mode;
+
+    if (g_chase_forward_speed < 1.0)
+        return;
+
+    aim[0] = point[0];
+    aim[1] = point[1];
+    g_target_route_range = distance_2d_b415c(FLIGHT_ADDRESS(aim), target_route_position());
+    tracked_index = (int16_t)g_grid_secondary_selector;
+    selected_mode = select_target_route_mode(mode, tracked_index);
+    if (selected_mode < 0) {
+        transition_indexed_object_state(tracked_index, 1);
+        return;
+    }
+    mode = (uint8_t)selected_mode;
+    feature = target_route_feature(mode);
+    target_route_object()->target_route_feature = feature;
+    if (target_route_object()->target_route_step == 0) {
+        transition_indexed_object_state(tracked_index, 1);
+        return;
+    }
+    step = current_target_step();
+
+    cosine = guest_fn_b45a2(heading);
+    sine = guest_fn_b45ac(heading);
+    aim[0] += (step->x * cosine - step->y * sine) * scale;
+    aim[1] += (step->y * cosine + step->x * sine) * scale;
+    x = aim[0] - target_route_object()->position[0];
+    y = aim[1] - target_route_object()->position[1];
+    g_chase_heading = atan2_b4620(y, x);
+    g_route_along_track = distance_2d_b415c(target_route_position(), FLIGHT_ADDRESS(aim));
+    step_range = distance_2d_b415c(target_route_position(), FLIGHT_ADDRESS(aim)) * 0.001;
+    g_chase_distance = g_chase_grid_distance;
+    g_target_route_height = step->z * scale + point[2];
+
+    if (step->kind > 1) {
+        update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
+    } else {
+        course = g_target_route_course_bias + heading;
+        cosine = guest_fn_b45a2(course);
+        sine = guest_fn_b45ac(course);
+        distance = distance_2d_b415c(address, target_route_position());
+        x = point[0] - target_route_object()->position[0];
+        y = point[1] - target_route_object()->position[1];
+        if (distance > 0.0) {
+            if (target_route_class() == 11)
+                g_chase_heading = atan2_b4620(y, x);
+            else
+                g_chase_heading = wrap_angle_b42f0(atan2_b4620(cosine * y - sine * x,
+                                                             2500.0) + course);
+            g_route_along_track = 180.0;
+        }
+
+        switch (mode) {
+        case 1: case 9: case 20:
+            approach_target_step(point, distance, mode);
+            break;
+        case 10: case 11: case 12: case 13: case 24: case 25: case 28:
+            probe_target_route_slot(point, mode, mode, 80.0, 150.0);
+            break;
+        case 14: case 26:
+            probe_target_route_slot(point, mode, mode, 20.0, 150.0);
+            break;
+        case 15:
+            probe_target_route_slot(point, 45, mode, 0.0, 200.0);
+            break;
+        case 27:
+            probe_target_route_slot(point, 46, mode, 5.0, 0.0);
+            break;
+        default:
+            if (mode >= 6 && mode <= 8 && !(fabs(distance) >= 500.0)) {
+                advance_target_step();
+                g_chase_heading = g_chase_heading_reference;
+                g_target_route_height = point[2] - 200.0;
+            }
+            fired = object_fire_request_298f0((int16_t)g_grid_secondary_selector, mode);
+            update_target_route_pitch();
+            break;
+        }
+        g_route_along_track = g_target_route_range;
+    }
+
+    if (target_route_object()->target_route_step != 0) {
+        step = current_target_step();
+        if (step_range >= 2.0 && (step->kind != 1 || !fired))
+            return;
+
+        unit_class = target_route_class();
+        if ((unit_class != 11 && unit_class != 7) || step->kind != 1 ||
+            ((mode == 1 || target_route_feature(mode) == 20) &&
+             target_route_feature(9) == 20 && target_route_feature(6) == 20 &&
+             target_route_feature(7) == 20 && target_route_feature(15) == 20))
+            advance_target_step();
+    }
+    if (target_route_object()->target_route_step == 0)
+        transition_indexed_object_state((int16_t)g_grid_secondary_selector, 1);
 }

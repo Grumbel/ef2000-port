@@ -2036,3 +2036,115 @@ addr	size	type	name	evidence	notes
 0x0018e9a1	8	const double	g_cap_speed_divisor	original CAP route b5fe8	CAP speed denominator
 0x0018e9a9	8	const double	g_cap_speed_scale	original CAP route b5fe8	CAP speed numerator
 0x0018e9b1	8	const double	g_cap_slot_interval	original CAP route b5fe8	CAP arrival slots distance
+0x0017f884	7	const char[7]	g_kots_setup_token	original KOTS campaign writer	setup token
+0x0017f88c	51	const char[51]	g_kots_create_error	original KOTS campaign writer	create error
+0x0017f8c0	18	const char[18]	g_kots_mission_count	original KOTS campaign writer	mission count
+0x0017f8d4	44	const char[44]	g_kots_world_status	original KOTS campaign writer	world status
+0x0017f900	22	const char[22]	g_kots_completion	original KOTS campaign writer	completion
+0x0017f9d4	21	const char[21]	g_kots_pylon_empty	original KOTS campaign writer	pylon empty
+0x0017f918	46	const char[46]	g_kots_solo_mission	original KOTS campaign writer	solo mission
+0x0017f948	35	const char[35]	g_kots_team_mission	original KOTS campaign writer	team mission
+0x0017f96c	35	const char[35]	g_kots_base_mission	original KOTS campaign writer	base mission
+0x0017f990	28	const char[28]	g_kots_interceptor	original KOTS campaign writer	interceptor
+0x0017f9ac	18	const char[18]	g_kots_pylon_sidewinder	original KOTS campaign writer	pylon sidewinder
+0x0017f9c0	17	const char[17]	g_kots_pylon_crv7	original KOTS campaign writer	pylon crv7
+0x0017f9ec	17	const char[17]	g_kots_pylon_mk83	original KOTS campaign writer	pylon mk83
+0x0017fa00	33	const char[33]	g_kots_team_position	original KOTS campaign writer	team position
+0x0017fa24	17	const char[17]	g_kots_air_route	original KOTS campaign writer	air route
+0x0017fa38	47	const char[47]	g_kots_team_takeoff	original KOTS campaign writer	team takeoff
+0x0017fa68	39	const char[39]	g_kots_team_patrol	original KOTS campaign writer	team patrol
+0x0017fa90	33	const char[33]	g_kots_base_position	original KOTS campaign writer	base position
+0x0017fab4	47	const char[47]	g_kots_base_takeoff	original KOTS campaign writer	base takeoff
+0x0017fae4	39	const char[39]	g_kots_base_patrol	original KOTS campaign writer	base patrol
+0x0017fb0c	27	const char[27]	g_kots_target	original KOTS campaign writer	target
+0x0017fb28	45	const char[45]	g_kots_ground_nato_0	original KOTS campaign writer	ground nato 0
+0x0017fb58	36	const char[36]	g_kots_vulcan_0	original KOTS campaign writer	vulcan 0
+0x0017fb7c	24	const char[24]	g_kots_ground_near	original KOTS campaign writer	ground near
+0x0017fb94	17	const char[17]	g_kots_ground_route	original KOTS campaign writer	ground route
+0x0017fba8	51	const char[51]	g_kots_scan_nato_0	original KOTS campaign writer	scan nato 0
+0x0017fbdc	45	const char[45]	g_kots_ground_nato_1	original KOTS campaign writer	ground nato 1
+0x0017fc0c	36	const char[36]	g_kots_vulcan_1	original KOTS campaign writer	vulcan 1
+0x0017fc30	25	const char[25]	g_kots_ground_far	original KOTS campaign writer	ground far
+0x0017fc4c	51	const char[51]	g_kots_scan_nato_1	original KOTS campaign writer	scan nato 1
+0x0017fc80	48	const char[48]	g_kots_ground_russian_0	original KOTS campaign writer	ground russian 0
+0x0017fcb0	39	const char[39]	g_kots_shilka_0	original KOTS campaign writer	shilka 0
+0x0017fcd8	51	const char[51]	g_kots_scan_russian_0	original KOTS campaign writer	scan russian 0
+0x0017fd0c	48	const char[48]	g_kots_ground_russian_1	original KOTS campaign writer	ground russian 1
+0x0017fd3c	39	const char[39]	g_kots_shilka_1	original KOTS campaign writer	shilka 1
+0x0017fd64	51	const char[51]	g_kots_scan_russian_1	original KOTS campaign writer	scan russian 1
+0x0017fd98	45	const char[45]	g_kots_ground_nato_2	original KOTS campaign writer	ground nato 2
+0x0017fdc8	33	const char[33]	g_kots_challenger_0	original KOTS campaign writer	challenger 0
+0x0017fdec	24	const char[24]	g_kots_patrol_near	original KOTS campaign writer	patrol near
+0x0017fe04	38	const char[38]	g_kots_patrol_nato_0	original KOTS campaign writer	patrol nato 0
+0x0017fe2c	45	const char[45]	g_kots_ground_nato_3	original KOTS campaign writer	ground nato 3
+0x0017fe5c	33	const char[33]	g_kots_challenger_1	original KOTS campaign writer	challenger 1
+0x0017fe80	26	const char[26]	g_kots_patrol_far	original KOTS campaign writer	patrol far
+0x0017fe9c	38	const char[38]	g_kots_patrol_nato_1	original KOTS campaign writer	patrol nato 1
+0x0017fec4	48	const char[48]	g_kots_ground_russian_2	original KOTS campaign writer	ground russian 2
+0x0017fef4	27	const char[27]	g_kots_t80	original KOTS campaign writer	t80
+0x0017ff10	38	const char[38]	g_kots_patrol_russian_0	original KOTS campaign writer	patrol russian 0
+0x0017ff38	48	const char[48]	g_kots_ground_russian_3	original KOTS campaign writer	ground russian 3
+0x0017ff68	38	const char[38]	g_kots_patrol_russian_1	original KOTS campaign writer	patrol russian 1
+0x0017ff90	14	const char[14]	g_kots_base_count	original KOTS campaign writer	base count
+0x0017ffa0	55	const char[55]	g_kots_nato_airfield	original KOTS campaign writer	nato airfield
+0x0017ffd8	27	const char[27]	g_kots_airfield_position	original KOTS campaign writer	airfield position
+0x0017fff4	18	const char[18]	g_kots_timeslot_count	original KOTS campaign writer	timeslot count
+0x00180008	39	const char[39]	g_kots_nato_timeslot_0	original KOTS campaign writer	nato timeslot 0
+0x00180030	39	const char[39]	g_kots_nato_timeslot_1	original KOTS campaign writer	nato timeslot 1
+0x00180058	39	const char[39]	g_kots_nato_timeslot_2	original KOTS campaign writer	nato timeslot 2
+0x00180080	39	const char[39]	g_kots_nato_timeslot_3	original KOTS campaign writer	nato timeslot 3
+0x001800a8	39	const char[39]	g_kots_nato_timeslot_4	original KOTS campaign writer	nato timeslot 4
+0x001800d0	39	const char[39]	g_kots_nato_timeslot_5	original KOTS campaign writer	nato timeslot 5
+0x001800f8	39	const char[39]	g_kots_nato_timeslot_6	original KOTS campaign writer	nato timeslot 6
+0x00180120	39	const char[39]	g_kots_nato_timeslot_7	original KOTS campaign writer	nato timeslot 7
+0x00180148	57	const char[57]	g_kots_russian_airfield	original KOTS campaign writer	russian airfield
+0x00180184	39	const char[39]	g_kots_russian_timeslot_0	original KOTS campaign writer	russian timeslot 0
+0x001801ac	39	const char[39]	g_kots_russian_timeslot_1	original KOTS campaign writer	russian timeslot 1
+0x001801d4	39	const char[39]	g_kots_russian_timeslot_2	original KOTS campaign writer	russian timeslot 2
+0x001801fc	39	const char[39]	g_kots_russian_timeslot_3	original KOTS campaign writer	russian timeslot 3
+0x00180224	39	const char[39]	g_kots_russian_timeslot_4	original KOTS campaign writer	russian timeslot 4
+0x0018024c	39	const char[39]	g_kots_russian_timeslot_5	original KOTS campaign writer	russian timeslot 5
+0x00180274	39	const char[39]	g_kots_russian_timeslot_6	original KOTS campaign writer	russian timeslot 6
+0x0018029c	39	const char[39]	g_kots_russian_timeslot_7	original KOTS campaign writer	russian timeslot 7
+0x001802c4	9	const char[9]	g_kots_flak	original KOTS campaign writer	flak
+0x001802d0	8	const char[8]	g_kots_weapons_page	original KOTS campaign writer	weapons page
+0x00433976	1	uint8_t	g_approach_mode	original approach assist 11fd90	approach mode
+0x004321b0	24	double[3]	g_approach_target_position	original approach assist 11fd90	approach target position
+0x00432320	24	double[3]	g_approach_aircraft_position	original approach assist 11fd90	approach aircraft position
+0x00432040	8	double	g_approach_distance	original approach assist 11fd90	approach distance
+0x001959f8	8	const double	g_approach_distance_scale	original approach assist 11fd90	approach distance scale
+0x004321a8	8	double	g_approach_bearing	original approach assist 11fd90	approach bearing
+0x004321d8	8	double	g_approach_reference_height	original approach assist 11fd90	approach reference height
+0x00195a00	8	const double	g_approach_altitude_range	original approach assist 11fd90	approach altitude range
+0x00432228	8	double	g_approach_altitude_angle	original approach assist 11fd90	approach altitude angle
+0x00195a08	8	const double	g_approach_pitch_range	original approach assist 11fd90	approach pitch range
+0x00195a10	8	const double	g_approach_pitch_upper_bound	original approach assist 11fd90	approach pitch upper bound
+0x00195a18	8	const double	g_approach_pitch_lower_bound	original approach assist 11fd90	approach pitch lower bound
+0x00195a20	8	const double	g_approach_minimum_ratio	original approach assist 11fd90	approach minimum ratio
+0x004322b8	8	double	g_approach_vertical_speed	original approach assist 11fd90	approach vertical speed
+0x00432168	8	double	g_approach_flight_path_angle	original approach assist 11fd90	approach flight path angle
+0x00195a28	8	const double	g_approach_weight_scale	original approach assist 11fd90	approach weight scale
+0x00195a30	8	const double	g_approach_gravity	original approach assist 11fd90	approach gravity
+0x00195a38	8	const double	g_approach_bank_scale	original approach assist 11fd90	approach bank scale
+0x00432248	8	double	g_approach_heading	original approach assist 11fd90	approach heading
+0x00195a40	8	const double	g_approach_gain	original approach assist 11fd90	approach gain
+0x00432180	8	double	g_approach_minimum_pitch	original approach assist 11fd90	approach minimum pitch
+0x004330b8	8	double	g_approach_horizontal_range	original approach assist 11fd90	approach horizontal range
+0x00432048	8	double	g_approach_pitch_output	original approach assist 11fd90	approach pitch output
+0x00432160	8	double	g_approach_bank_error	original approach assist 11fd90	approach bank error
+0x00432058	8	double	g_approach_roll_output	original approach assist 11fd90	approach roll output
+0x00195a48	8	const double	g_approach_roll_unit	original approach assist 11fd90	approach roll unit
+0x00195a50	8	const double	g_approach_roll_small_gain	original approach assist 11fd90	approach roll small gain
+0x00195a58	8	const double	g_approach_roll_large_gain	original approach assist 11fd90	approach roll large gain
+0x00195a60	8	const double	g_approach_roll_offset	original approach assist 11fd90	approach roll offset
+0x00195a68	8	const double	g_approach_release_height	original approach assist 11fd90	approach release height
+0x00195a70	8	const double	g_approach_release_roll	original approach assist 11fd90	approach release roll
+0x00195a78	8	const double	g_approach_release_rate	original approach assist 11fd90	approach release rate
+0x00195a80	8	const double	g_approach_release_pitch_rate	original approach assist 11fd90	approach release pitch rate
+0x001f7000	8	double	g_target_route_range	original 6f758 ASM	Direct range to the target flight point
+0x001f7088	8	double	g_target_route_height	original 6f758 ASM	Desired altitude for target flight
+0x001f6fa8	8	double	g_target_route_course_bias	original 6f758 ASM	Heading bias for target flight
+0x004322c8	24	double[3]	g_contact_linear_velocity	original 11c584 ASM	Body velocity added to angular velocity at the contact point
+0x00433070	24	double[3]	g_contact_body_origin	original 11c584 ASM	Body reference origin for the contact arm
+0x00432c80	8	double	g_contact_profile_mix	original 11c584 ASM	Contact profile mix output
+0x001959d4	8	double	g_contact_density_scale	original 11c584 ASM	Scale applied to contact force density

@@ -590,6 +590,9 @@ extern double g_tactical_target_angle_limit; /* 0x00185fc2 */
 extern double g_tactical_target_alt_angle_limit; /* 0x00185fca */
 extern int16_t g_tactical_cosine_table[0x2000]; /* 0x00142e08 */
 extern double g_route_cross_track; /* 0x001f6f98 */
+extern double g_target_route_range; /* 0x001f7000 */
+extern double g_target_route_height; /* 0x001f7088 */
+extern double g_target_route_course_bias; /* 0x001f6fa8 */
 extern double g_route_along_track; /* 0x001f70a0 */
 extern double g_taxi_reverse_angle; /* 0x00186881 */
 extern double g_taxi_half_length_scale; /* 0x00186889 */
@@ -1789,6 +1792,10 @@ extern double g_control_directional_derivative; /* 0x00432b30 */
 extern double g_control_cross_gain; /* 0x00432ae8 */
 extern double g_control_cross_feedback; /* 0x00432be0 */
 extern double g_control_directional_trim; /* 0x00432af0 */
+extern double g_contact_linear_velocity[3]; /* 0x004322c8 */
+extern double g_contact_body_origin[3]; /* 0x00433070 */
+extern double g_contact_profile_mix; /* 0x00432c80 */
+extern double g_contact_density_scale; /* 0x001959d4 */
 extern double g_control_roll_rate; /* 0x00432338 */
 extern double g_control_pitch_bias; /* 0x00432c00 */
 extern double g_control_pitch_bias_copy; /* 0x00432b48 */
@@ -1834,5 +1841,114 @@ extern const double g_cap_minutes_to_hours; /* 0x0018e999 */
 extern const double g_cap_speed_divisor; /* 0x0018e9a1 */
 extern const double g_cap_speed_scale; /* 0x0018e9a9 */
 extern const double g_cap_slot_interval; /* 0x0018e9b1 */
+
+extern int16_t g_dialog_active_index_count; /* 0x001357b0 */
+extern ef_addr32 g_parser_enum_names[11]; /* 0x00132f5c */
+extern const char g_kots_setup_token[7]; /* 0x0017f884 */
+extern const char g_kots_create_error[51]; /* 0x0017f88c */
+extern const char g_kots_mission_count[18]; /* 0x0017f8c0 */
+extern const char g_kots_world_status[44]; /* 0x0017f8d4 */
+extern const char g_kots_completion[22]; /* 0x0017f900 */
+extern const char g_kots_pylon_empty[21]; /* 0x0017f9d4 */
+extern const char g_kots_solo_mission[46]; /* 0x0017f918 */
+extern const char g_kots_team_mission[35]; /* 0x0017f948 */
+extern const char g_kots_base_mission[35]; /* 0x0017f96c */
+extern const char g_kots_interceptor[28]; /* 0x0017f990 */
+extern const char g_kots_pylon_sidewinder[18]; /* 0x0017f9ac */
+extern const char g_kots_pylon_crv7[17]; /* 0x0017f9c0 */
+extern const char g_kots_pylon_mk83[17]; /* 0x0017f9ec */
+extern const char g_kots_team_position[33]; /* 0x0017fa00 */
+extern const char g_kots_air_route[17]; /* 0x0017fa24 */
+extern const char g_kots_team_takeoff[47]; /* 0x0017fa38 */
+extern const char g_kots_team_patrol[39]; /* 0x0017fa68 */
+extern const char g_kots_base_position[33]; /* 0x0017fa90 */
+extern const char g_kots_base_takeoff[47]; /* 0x0017fab4 */
+extern const char g_kots_base_patrol[39]; /* 0x0017fae4 */
+extern const char g_kots_target[27]; /* 0x0017fb0c */
+extern const char g_kots_ground_nato_0[45]; /* 0x0017fb28 */
+extern const char g_kots_vulcan_0[36]; /* 0x0017fb58 */
+extern const char g_kots_ground_near[24]; /* 0x0017fb7c */
+extern const char g_kots_ground_route[17]; /* 0x0017fb94 */
+extern const char g_kots_scan_nato_0[51]; /* 0x0017fba8 */
+extern const char g_kots_ground_nato_1[45]; /* 0x0017fbdc */
+extern const char g_kots_vulcan_1[36]; /* 0x0017fc0c */
+extern const char g_kots_ground_far[25]; /* 0x0017fc30 */
+extern const char g_kots_scan_nato_1[51]; /* 0x0017fc4c */
+extern const char g_kots_ground_russian_0[48]; /* 0x0017fc80 */
+extern const char g_kots_shilka_0[39]; /* 0x0017fcb0 */
+extern const char g_kots_scan_russian_0[51]; /* 0x0017fcd8 */
+extern const char g_kots_ground_russian_1[48]; /* 0x0017fd0c */
+extern const char g_kots_shilka_1[39]; /* 0x0017fd3c */
+extern const char g_kots_scan_russian_1[51]; /* 0x0017fd64 */
+extern const char g_kots_ground_nato_2[45]; /* 0x0017fd98 */
+extern const char g_kots_challenger_0[33]; /* 0x0017fdc8 */
+extern const char g_kots_patrol_near[24]; /* 0x0017fdec */
+extern const char g_kots_patrol_nato_0[38]; /* 0x0017fe04 */
+extern const char g_kots_ground_nato_3[45]; /* 0x0017fe2c */
+extern const char g_kots_challenger_1[33]; /* 0x0017fe5c */
+extern const char g_kots_patrol_far[26]; /* 0x0017fe80 */
+extern const char g_kots_patrol_nato_1[38]; /* 0x0017fe9c */
+extern const char g_kots_ground_russian_2[48]; /* 0x0017fec4 */
+extern const char g_kots_t80[27]; /* 0x0017fef4 */
+extern const char g_kots_patrol_russian_0[38]; /* 0x0017ff10 */
+extern const char g_kots_ground_russian_3[48]; /* 0x0017ff38 */
+extern const char g_kots_patrol_russian_1[38]; /* 0x0017ff68 */
+extern const char g_kots_base_count[14]; /* 0x0017ff90 */
+extern const char g_kots_nato_airfield[55]; /* 0x0017ffa0 */
+extern const char g_kots_airfield_position[27]; /* 0x0017ffd8 */
+extern const char g_kots_timeslot_count[18]; /* 0x0017fff4 */
+extern const char g_kots_nato_timeslot_0[39]; /* 0x00180008 */
+extern const char g_kots_nato_timeslot_1[39]; /* 0x00180030 */
+extern const char g_kots_nato_timeslot_2[39]; /* 0x00180058 */
+extern const char g_kots_nato_timeslot_3[39]; /* 0x00180080 */
+extern const char g_kots_nato_timeslot_4[39]; /* 0x001800a8 */
+extern const char g_kots_nato_timeslot_5[39]; /* 0x001800d0 */
+extern const char g_kots_nato_timeslot_6[39]; /* 0x001800f8 */
+extern const char g_kots_nato_timeslot_7[39]; /* 0x00180120 */
+extern const char g_kots_russian_airfield[57]; /* 0x00180148 */
+extern const char g_kots_russian_timeslot_0[39]; /* 0x00180184 */
+extern const char g_kots_russian_timeslot_1[39]; /* 0x001801ac */
+extern const char g_kots_russian_timeslot_2[39]; /* 0x001801d4 */
+extern const char g_kots_russian_timeslot_3[39]; /* 0x001801fc */
+extern const char g_kots_russian_timeslot_4[39]; /* 0x00180224 */
+extern const char g_kots_russian_timeslot_5[39]; /* 0x0018024c */
+extern const char g_kots_russian_timeslot_6[39]; /* 0x00180274 */
+extern const char g_kots_russian_timeslot_7[39]; /* 0x0018029c */
+extern const char g_kots_flak[9]; /* 0x001802c4 */
+extern const char g_kots_weapons_page[8]; /* 0x001802d0 */
+
+extern uint8_t g_approach_mode; /* 0x00433976 */
+extern double g_approach_target_position[3]; /* 0x004321b0 */
+extern double g_approach_aircraft_position[3]; /* 0x00432320 */
+extern double g_approach_distance; /* 0x00432040 */
+extern const double g_approach_distance_scale; /* 0x001959f8 */
+extern double g_approach_bearing; /* 0x004321a8 */
+extern double g_approach_reference_height; /* 0x004321d8 */
+extern const double g_approach_altitude_range; /* 0x00195a00 */
+extern double g_approach_altitude_angle; /* 0x00432228 */
+extern const double g_approach_pitch_range; /* 0x00195a08 */
+extern const double g_approach_pitch_upper_bound; /* 0x00195a10 */
+extern const double g_approach_pitch_lower_bound; /* 0x00195a18 */
+extern const double g_approach_minimum_ratio; /* 0x00195a20 */
+extern double g_approach_vertical_speed; /* 0x004322b8 */
+extern double g_approach_flight_path_angle; /* 0x00432168 */
+extern const double g_approach_weight_scale; /* 0x00195a28 */
+extern const double g_approach_gravity; /* 0x00195a30 */
+extern const double g_approach_bank_scale; /* 0x00195a38 */
+extern double g_approach_heading; /* 0x00432248 */
+extern const double g_approach_gain; /* 0x00195a40 */
+extern double g_approach_minimum_pitch; /* 0x00432180 */
+extern double g_approach_horizontal_range; /* 0x004330b8 */
+extern double g_approach_pitch_output; /* 0x00432048 */
+extern double g_approach_bank_error; /* 0x00432160 */
+extern double g_approach_roll_output; /* 0x00432058 */
+extern const double g_approach_roll_unit; /* 0x00195a48 */
+extern const double g_approach_roll_small_gain; /* 0x00195a50 */
+extern const double g_approach_roll_large_gain; /* 0x00195a58 */
+extern const double g_approach_roll_offset; /* 0x00195a60 */
+extern const double g_approach_release_height; /* 0x00195a68 */
+extern const double g_approach_release_roll; /* 0x00195a70 */
+extern const double g_approach_release_rate; /* 0x00195a78 */
+extern const double g_approach_release_pitch_rate; /* 0x00195a80 */
 
 #endif

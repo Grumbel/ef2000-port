@@ -3755,7 +3755,8 @@ double distance_2d_b415c(ef_addr32 a, ef_addr32 b);
 double distance_3d_b41bc(ef_addr32 a, ef_addr32 b);
 double word_to_scaled_b4230(int16_t value);
 void fly_to_target_waypoint_6f504(void); /* 0x6f504 */
-void guest_fn_6f758(ef_addr32 point, uint8_t mode, double speed); /* 0x6f758 EAX/DL + stack double, callee cleanup */
+void follow_target_flight_6f758(ef_addr32 point, uint8_t mode, double heading);
+#pragma aux follow_target_flight_6f758 parm routine [eax] [edx] modify exact [eax edx]
 int32_t double_to_scaled_b4250(double value);
 int32_t fill_completion_events_d290(void); /* 0xd290, EAX = entry count */
 double abs_double_b427c(double value);
@@ -3925,10 +3926,10 @@ void guest_fn_e6120_s(uint32_t a); /* 0xe6120 EAX */
 void guest_fn_e6144_s(uint32_t a); /* 0xe6144 EAX */
 void guest_fn_10944c_s(void); /* 0x10944c */
 void update_flight_control_response_118b60(void);
-void guest_fn_11fd90_control(void); /* 0x11fd90 */
+void update_approach_autopilot_11fd90(void);
 #ifdef __WATCOMC__
 #pragma aux update_flight_control_response_118b60 parm [] modify exact [eax]
-#pragma aux guest_fn_11fd90_control parm [] modify exact [eax]
+#pragma aux update_approach_autopilot_11fd90 parm [] modify exact [eax]
 #endif
 void guest_fn_10e4dd_s(uint32_t a, uint32_t b, uint32_t c); /* 0x10e4dd EAX/EDX/EBX */
 ef_addr32 guest_fn_b3f58_id(uint32_t id); /* 0xb3f58 EAX */
@@ -3966,12 +3967,12 @@ void guest_fn_1199c8_w(void); /* 0x1199c8 */
 void guest_fn_119a54_w(void); /* 0x119a54 */
 void guest_fn_119acc_w(void); /* 0x119acc */
 void update_contact_points_11c20c(void); /* 0x11c20c */
-void guest_fn_11c584(ef_addr32 force, ef_addr32 moment, ef_addr32 record, double a, double b, double c,
-                     double d); /* 0x11c584 EAX/EDX/EBX, four stack doubles; ret 0x20 */
+void calculate_contact_load_11c584(ef_addr32 force, ef_addr32 moment, ef_addr32 record,
+                                  double density, double speed, double mach, double unused); /* 0x11c584 EAX/EDX/EBX, four stack doubles; ret 0x20 */
 void accumulate_contact_load_11c350(ef_addr32 force, ef_addr32 moment, ef_addr32 rotation, ef_addr32 record); /* 0x11c350 EAX/EDX/EBX/ECX */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux update_contact_points_11c20c modify [eax]
-#pragma aux guest_fn_11c584 parm routine [eax] [edx] [ebx] modify [eax ebx edx]
+#pragma aux calculate_contact_load_11c584 parm routine [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux accumulate_contact_load_11c350 parm [eax] [edx] [ebx] [ecx] modify [eax ebx edx]
 #endif
 uint32_t guest_fn_11f4d8_w(uint32_t value); /* 0x11f4d8 EAX -> EAX */
@@ -7572,7 +7573,6 @@ void advance_grid_clock_point_8516c(int16_t row); /* 0x8516c AX */
 #pragma aux advance_grid_clock_point_8516c parm [eax] modify exact [eax]
 
 void update_gun_mount_70278(void);
-void guest_fn_6f758_x(ef_addr32 vec, uint32_t kind, uint32_t s0, uint32_t s1); /* 0x6f758 EAX/EDX + 2 stack dwords (s0 last pushed), callee cleanup */
 
 void apply_impulse_74d98(uint32_t ax, ef_addr32 va, ef_addr32 vb);
 
@@ -7848,6 +7848,9 @@ double acos_neg_e7df4(double x); /* 0xe7df4 */
 double one_minus_pow_11b4bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg); /* 0x11b4bc */
 double clamped_sin_acos_11b4e0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg); /* 0x11b4e0 */
 
+/* The original entry clobbers EBX and ECX. */
+double guest_fn_11b5a8_x(ef_addr32 record, ef_addr32 profile, ef_addr32 segment,
+                        ef_addr32 offset, double angle, double scale); /* 0x11b5a8, ret 16 */
 double profile_term_11b5a8(uint32_t a, uint32_t d, uint32_t b, uint32_t c, double p, double q);
 double profile_term_ratio_11b9ac(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint32_t e, double p, double q);
 double profile_term_11b5a8(uint32_t a, uint32_t d, uint32_t b, uint32_t c, double p, double q); /* 0x11b5a8 */
@@ -8497,6 +8500,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux clamped_sin_acos_11b4e0 modify exact []
 #pragma aux scaled_call_11b540 modify exact []
 #pragma aux scaled_call_11b588 modify exact []
+#pragma aux guest_fn_11b5a8_x parm routine [eax] [edx] [ebx] [ecx] value [8087] modify exact [eax ebx ecx]
 #pragma aux profile_term_11b5a8 modify exact []
 #pragma aux ratio_offset_11bab4 modify exact []
 #pragma aux falloff_11bbdc modify exact []

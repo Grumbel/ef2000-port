@@ -45,7 +45,11 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_18e[2];
     uint8_t propulsion_damage[2];      /* +0x190 */
     uint8_t reserve_damage[2];         /* +0x192 */
-    uint8_t unknown_194[0x75];
+    uint8_t unknown_194[0x43];
+    uint8_t target_route_feature;
+    uint8_t unknown_1d8[0x0c];
+    ef_addr32 target_route_step;
+    uint8_t unknown_1e8[0x21];
     uint8_t route_path;               /* +0x209 */
     uint8_t route_point;              /* +0x20a */
     uint8_t route_entry;              /* +0x20b */
@@ -77,6 +81,9 @@ EF_STATIC_ASSERT(ef_motion_object_flight_state_off, offsetof(ef_motion_object, f
 EF_STATIC_ASSERT(ef_motion_object_axis_off, offsetof(ef_motion_object, reference_axis_offset) == 0x91);
 EF_STATIC_ASSERT(ef_motion_object_class_off, offsetof(ef_motion_object, class_code) == 0xe9);
 EF_STATIC_ASSERT(ef_motion_object_limit_off, offsetof(ef_motion_object, current_limit) == 0x177);
+
+EF_STATIC_ASSERT(ef_motion_object_target_route_feature_off, offsetof(ef_motion_object, target_route_feature) == 0x1d7);
+EF_STATIC_ASSERT(ef_motion_object_target_route_step_off, offsetof(ef_motion_object, target_route_step) == 0x1e4);
 
 /* Linked scene records and 0x44-byte child slots. */
 typedef struct EF_PACKED ef_scene_node {

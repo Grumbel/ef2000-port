@@ -18531,7 +18531,7 @@ void update_gun_mount_70278(void)
 	uint32_t unit = g_current_object;
 	uint32_t m = lookup_scene_node((int32_t)EF_U32(unit + 0x168u) >> 16);
 	uint32_t row;
-	double v[3];
+	double v[3], heading;
 	int ok;
 	static const uint32_t feats[4] = { 6u, 7u, 9u, 0xfu };
 	int i;
@@ -18557,7 +18557,8 @@ void update_gun_mount_70278(void)
 	v[1] = (double)(int32_t)EF_U32(m) * 2.4384 * 0.00390625;
 	v[2] = (double)(int32_t)EF_U32(m + 4u) * 2.4384 * 0.00390625;
 	row = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(g_current_object + 0x26u) >> 16) * 0xca);
-	guest_fn_6f758_x((ef_addr32)(uintptr_t)v, EF_U8(row + 0xbcu), EF_U32(row + 0xc1u), EF_U32(row + 0xc5u));
+	memcpy(&heading, ef_guest_memory_ptr(row + 0xc1u), sizeof(heading));
+	follow_target_flight_6f758((ef_addr32)(uintptr_t)v, EF_U8(row + 0xbcu), heading);
 }
 
 /* 0x74d98, 320 bytes. Apply an impulse to unit AX (signed 16-bit id) from the force vector pair A (EDX) and B (EBX) (pointers to three doubles each; nothing when the unit is missing, either pointer is NULL or the double 0x1a5b30 is not positive). Both vectors are converted for the unit (0x6a538), their cross product (0xb43f4) O is taken and the unit's doubles +0x81, +0x79, +0x89 are increased by O0 * 0.05 / m, O1 * 0.05 / m and O2 * 0.003 / m (m = double 0x128569 + 0xe5 * byte unit+0xe9). For the selected unit (word 0x1f71ca) the camera accumulators 0x1a2ef8, 0x1a2f00, 0x1a2f08 also get O0 * 10.0 / [0x1a5b30], O1 / [0x1a5b30] and O2 / [0x1a5b30] added. */

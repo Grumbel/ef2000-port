@@ -35,7 +35,7 @@ static void update_approach_control(void)
         load = g_sink_factor_load * g_control_speed_scale * g_control_load_scale;
         if (pressure * g_control_upper_bound > load &&
             pressure * g_control_upper_force > load)
-            guest_fn_11fd90_control();
+            update_approach_autopilot_11fd90();
     }
 }
 
@@ -269,4 +269,183 @@ void update_flight_control_response_118b60(void)
     check_control_sink_warning();
     g_cancel_pitch_requested = 0u;
     g_cancel_roll_requested = 0u;
+}
+
+enum {
+    APPROACH_TARGET = 0,
+    APPROACH_FIXED_RANGE = 1,
+    APPROACH_TRACK_HEIGHT = 2,
+    APPROACH_KEEP_COMMANDS = 3,
+    APPROACH_LEVEL_AND_RELEASE = 4,
+};
+
+static void update_approach_target(void)
+{
+    if (g_approach_mode == APPROACH_TARGET) {
+        g_approach_distance = distance_2d_b415c(
+            (ef_addr32)(uintptr_t)g_approach_aircraft_position,
+            (ef_addr32)(uintptr_t)g_approach_target_position) * g_approach_distance_scale;
+    }
+
+    if (g_approach_mode == APPROACH_TARGET || g_approach_mode == APPROACH_TRACK_HEIGHT) {
+        g_approach_bearing = guest_fn_dc1e9_st(
+            g_approach_target_position[1] - g_approach_aircraft_position[1],
+            g_approach_target_position[0] - g_approach_aircraft_position[0]);
+    }
+
+    if (g_approach_mode == APPROACH_TRACK_HEIGHT) {
+        g_approach_reference_height = g_approach_target_position[2];
+        g_approach_altitude_angle = guest_fn_dc1e9_st(
+            g_approach_target_position[2] - g_approach_aircraft_position[2],
+            g_approach_altitude_range);
+    }
+
+    if (g_approach_mode == APPROACH_TRACK_HEIGHT || g_approach_mode == APPROACH_FIXED_RANGE)
+        g_approach_distance = 1000.0;
+}
+
+static double clamp_approach_ratio(double value)
+{
+    if (!(1.0 >= value))
+        value = 1.0;
+    if (!(value >= g_approach_minimum_ratio))
+        value = -1.0;
+    return value;
+}
+
+static double approach_bank_limit(double force)
+{
+    double available = g_control_dynamic_pressure * g_control_air_density *
+        g_control_reference_area * force;
+    double required = g_sink_factor_load * g_approach_weight_scale * g_approach_gravity;
+
+    return acos_neg_e7df4(clamp_approach_ratio(required / available)) * g_approach_bank_scale;
+}
+
+static double approach_target_bank(void)
+{
+    volatile double limit = approach_bank_limit(g_control_upper_bound);
+    double bearing_error;
+    double turn_component;
+    double bank;
+
+    if (!(g_control_upper_force >= g_control_upper_bound))
+        limit = approach_bank_limit(g_control_upper_force);
+    bearing_error = wrap_angle_b42f0(g_approach_bearing - g_approach_heading);
+    turn_component = sin_b45ac(bearing_error * g_approach_gain) *
+        g_control_upper_position_error * g_sink_height_before;
+    bank = guest_fn_dc1e9_st(turn_component, g_approach_gravity);
+    if (bank > limit)
+        bank = limit;
+    if (!(bank >= -limit))
+        bank = -limit;
+    return bank;
+}
+
+static void update_approach_pitch(double requested)
+{
+    double change = requested - g_approach_flight_path_angle;
+    double feedforward;
+
+    if (g_approach_horizontal_range > g_approach_distance_scale)
+        feedforward = fabs((sin_b45ac(g_control_roll_angle) * g_approach_gravity) *
+            guest_fn_b45fa(g_control_roll_angle) / g_sink_height_before);
+    else
+        feedforward = 0.0;
+
+    if (requested > g_approach_flight_path_angle)
+        change = change * g_approach_weight_scale / cos_b45a2(g_control_roll_angle);
+    else
+        change *= cos_b45a2(g_control_roll_angle);
+
+    g_approach_pitch_output = change + feedforward;
+    g_approach_pitch_output -= g_control_pitch_rate * g_approach_gain;
+    if (g_approach_pitch_output > g_control_upper_position_error)
+        g_approach_pitch_output = g_control_upper_position_error;
+    if (!(g_approach_pitch_output >= g_control_lower_position_error))
+        g_approach_pitch_output = g_control_lower_position_error;
+}
+
+static void update_approach_roll(double requested)
+{
+    double error = wrap_angle_b42f0(requested - g_control_roll_angle);
+    double magnitude = fabs(error);
+    double proportional;
+    double offset = 0.0;
+
+    g_approach_bank_error = error;
+    if (magnitude > g_approach_gain && g_approach_mode != APPROACH_TRACK_HEIGHT) {
+        offset = (error / magnitude) * g_approach_roll_offset;
+        proportional = g_approach_roll_large_gain;
+    } else {
+        proportional = g_approach_roll_small_gain;
+    }
+    g_approach_roll_output = error * g_approach_weight_scale * g_approach_roll_unit *
+        proportional * g_control_roll_reference + offset;
+}
+
+static void update_approach_warning(void)
+{
+    if (g_approach_mode == APPROACH_LEVEL_AND_RELEASE) {
+        if (!(g_sink_height_before >= g_approach_release_height)) {
+            double previous_height = g_sink_height_now;
+
+            g_sink_height_now = 1000.0;
+            release_sink_warning_109704();
+            g_sink_height_now = previous_height;
+        }
+
+        if (!(fabs(g_control_roll_angle) >= g_approach_release_roll) &&
+            !(fabs(g_control_roll_rate) >= g_approach_release_rate) &&
+            !(fabs(g_approach_flight_path_angle) >= g_approach_release_rate) &&
+            !(fabs(g_control_pitch_rate) >= g_approach_release_pitch_rate))
+            g_approach_control_enabled = 0u;
+    } else {
+        if (!(g_sink_height_before >= g_sink_height_now))
+            release_sink_warning_109704();
+        if (g_sink_height_before > g_sink_height_now)
+            update_sink_warning_10958c();
+    }
+}
+
+/* 0x11fd90, 1703 bytes. Derive and limit the approach-assist pitch
+ * and bank commands and update the sink-warning state. */
+void update_approach_autopilot_11fd90(void)
+{
+    double pitch;
+    double bank;
+
+    update_approach_target();
+    pitch = -guest_fn_dc1e9_st(g_approach_reference_height -
+        g_approach_aircraft_position[2], g_approach_pitch_range);
+    if (pitch > g_approach_pitch_upper_bound)
+        pitch = 0.7853981634000001;
+    if (!(pitch >= g_approach_pitch_lower_bound))
+        pitch = -0.7853981634000001;
+
+    g_approach_flight_path_angle = -guest_fn_deb1a_x(clamp_approach_ratio(
+        g_approach_vertical_speed / g_sink_height_before));
+    if (g_approach_mode == APPROACH_LEVEL_AND_RELEASE) {
+        pitch = 0.0;
+        bank = 0.0;
+    } else {
+        bank = approach_target_bank();
+    }
+
+    if (!(pitch >= g_approach_minimum_pitch))
+        pitch = g_approach_minimum_pitch;
+    if (g_approach_horizontal_range < 0.0 || g_sink_height_before <= 1.0) {
+        g_approach_pitch_output = 0.0;
+        bank = 0.0;
+    } else {
+        update_approach_pitch(pitch);
+    }
+
+    update_approach_roll(bank);
+    update_approach_warning();
+    if (g_approach_mode != APPROACH_KEEP_COMMANDS) {
+        g_control_roll_command = g_approach_roll_output;
+        g_control_pitch_command = g_approach_pitch_output;
+        g_control_lateral_demand = 0.0;
+    }
 }
