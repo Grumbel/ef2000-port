@@ -65,7 +65,7 @@ void update_tactical_cursor_59fa4(void)
         return;
     }
 
-    on_screen = (uint8_t)guest_fn_15c0c4_x((uint32_t)position_word(target, 8u), (uint32_t)position_word(target, 4u),
+    on_screen = (uint8_t)project_fixedpoint_pair_from_stack((uint32_t)position_word(target, 8u), (uint32_t)position_word(target, 4u),
                                            (uint32_t)position_word(target, 0u), (ef_addr32)(uintptr_t)screen);
     if (on_screen) {
         if (!position_within_tactical_bounds(screen[0], screen[1])) {

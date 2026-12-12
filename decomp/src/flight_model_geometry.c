@@ -1017,6 +1017,7 @@ static const flight_seed_word shared_flight_state[] = {
     { g_model_aero_seed, 0x18cu, 0x3f9b9301u },
 };
 
+#pragma pack(push, 1)
 typedef struct {
     double lateral_origin;
     uint8_t reserved_08[0x18];
@@ -1028,6 +1029,7 @@ typedef struct {
     ef_addr32 spring;
     uint8_t reserved_6d[0x68];
 } model_contact;
+#pragma pack(pop)
 
 EF_STATIC_ASSERT(model_contact_size, sizeof(model_contact) == 0xd5);
 EF_STATIC_ASSERT(model_contact_tilt, offsetof(model_contact, tilt) == 0x58);

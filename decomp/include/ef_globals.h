@@ -86,18 +86,6 @@ extern uint32_t _dynend;              /* 0x00132a2c */
 extern uint32_t _curbrk;              /* 0x00132a30 */
 extern ef_addr32 _LpCmdLine;          /* 0x00132a34 */
 extern ef_addr32 _LpPgmName;          /* 0x00132a38 */
-#ifdef __WATCOMC__
-#define _psp ef_game_psp /* avoid clash with <stdlib.h> _psp */
-/* Exact typed scalar globals used by misc_drafts1.c. */
-extern uint32_t g_parser_error_context; /* 0x00121eac */
-extern uint8_t g_runtime_input_byte_c; /* 0x00121e8c */
-extern uint32_t g_runtime_current_tick; /* 0x00197c14 */
-extern uint8_t g_runtime_coordinate_latch; /* 0x00121ec6 */
-extern uint16_t g_runtime_slot_generation; /* 0x0012288a */
-extern uint8_t g_marker_selection_value; /* 0x0012583b */
-extern uint16_t g_scene_latch_b; /* 0x00127dae */
-extern uint32_t g_texture_right_u; /* 0x00485fd8 */
-extern uint32_t g_texture_right_v; /* 0x00485fdc */
 extern int16_t g_texture_left_x; /* 0x00485fea */
 extern int16_t g_texture_right_x; /* 0x00485fd2 */
 extern int16_t g_texture_span_y; /* 0x00485fee */
@@ -116,6 +104,19 @@ extern uint32_t g_atlas_span_color; /* 0x0015b944 */
 extern ef_addr32 g_atlas_span_destination; /* 0x0015b948 */
 extern uint32_t g_atlas_span_remaining; /* 0x0015b950 */
 extern uint32_t g_atlas_span_parity; /* 0x0015b954 */
+extern volatile uint8_t g_keyboard_held_keys[];
+#ifdef __WATCOMC__
+#define _psp ef_game_psp /* avoid clash with <stdlib.h> _psp */
+/* Exact typed scalar globals used by misc_drafts1.c. */
+extern uint32_t g_parser_error_context; /* 0x00121eac */
+extern uint8_t g_runtime_input_byte_c; /* 0x00121e8c */
+extern uint32_t g_runtime_current_tick; /* 0x00197c14 */
+extern uint8_t g_runtime_coordinate_latch; /* 0x00121ec6 */
+extern uint16_t g_runtime_slot_generation; /* 0x0012288a */
+extern uint8_t g_marker_selection_value; /* 0x0012583b */
+extern uint16_t g_scene_latch_b; /* 0x00127dae */
+extern uint32_t g_texture_right_u; /* 0x00485fd8 */
+extern uint32_t g_texture_right_v; /* 0x00485fdc */
 extern uint32_t g_texture_left_u; /* 0x00485ff0 */
 extern uint32_t g_texture_left_v; /* 0x00485ff4 */
 extern uint32_t g_renderer_fixed_texture_mode; /* 0x00158f0c */
@@ -159,7 +160,6 @@ extern uint16_t g_ui_state_word_41eed8; /* 0x0041eed8 */
 extern ef_addr32 g_ui_state_dword_41ec18;
 extern ef_addr32 g_widget_pointer_table[];
 extern uint16_t g_widget_display_order[];
-extern volatile uint8_t g_keyboard_held_keys[];
 extern uint8_t g_ui_pointer_device_enabled; /* 0x0041f2e1 */
 extern uint8_t g_ui_state_byte_13725d; /* 0x0013725d */
 extern uint8_t g_ui_state_byte_13725c; /* 0x0013725c */

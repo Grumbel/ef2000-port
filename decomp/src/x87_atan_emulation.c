@@ -66,6 +66,7 @@ void emulate_x87_atan_10848c(void)
  * x87 stack; the 80-bit temporaries below hold the same values exactly, so
  * every rounding step and exception flag is the same. */
 
+#pragma pack(push, 1)
 typedef struct {
     uint32_t significand_low;
     uint32_t significand_high;
@@ -76,6 +77,7 @@ typedef struct {
     X87Extended angle;
     uint8_t padding[6];
 } X87AtanSegment;
+#pragma pack(pop)
 
 EF_STATIC_ASSERT(x87_extended_size, sizeof(X87Extended) == 10);
 EF_STATIC_ASSERT(x87_atan_segment_size, sizeof(X87AtanSegment) == 16);

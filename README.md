@@ -71,6 +71,9 @@ nix flake check                # Unit tests, app/help/version checks, REUSE
 nix build -L .#checks.x86_64-linux.unit  # Run only the unit suite
 nix run .#ef2000-native -- ../EF2000/c/EF2000
 nix run .#ef2000-unicorn -- ../EF2000/c/EF2000
+nix build .#ef2000-decomp-objects   # GCC archive and individual objects
+nix run .#ef2000-decomp-image-test  # synthetic memory, stream and glyph tests
+# Standalone startup currently needs migration to parse_config_line_e882c.
 nix run .#ef2000-decomp             # GCC Linux standalone bootstrap
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-arena
@@ -197,11 +200,15 @@ NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-native -- ../EF2000-rdeprera/
 
 The *standalone decomp builds* now have distinct compilers, binaries, and apps:
 
-- `packages.ef2000-decomp` uses GCC to build a native Linux ELF from the
-  recovered C, along with an archive and individual GCC object files for 342
-  of the 345 recovered C modules. Three remaining modules use unsupported
-  Watcom-specific constructs. `nix run .#ef2000-decomp` directly executes the
-  Linux binary. With `--image /path/to/_EF2000.EXE`, it verifies the known
+- `packages.ef2000-decomp-objects` builds the recovered GCC archive and
+  individual objects independently of the standalone startup probe. Three
+  modules still require Watcom-specific assembly, callbacks or varargs.
+  `nix run .#ef2000-decomp-image-test` links the archive into a native test
+  binary and exercises guest RAM, stream reads and glyph rendering using
+  synthetic data. A successful run exits silently.
+- `packages.ef2000-decomp` is the Linux startup probe. Its adapter and
+  startup tests still reference removed configuration parser helpers.
+  The following describes the last working bootstrap. With `--image /path/to/_EF2000.EXE`, it verifies the known
   executable SHA-256 and maps the X-32 initialized image and zeroed BSS into
   bounded, 64 MiB guest RAM. The executable is read locally; its bytes are not
   part of the Nix package. The optional `--probe-arena` continues into the

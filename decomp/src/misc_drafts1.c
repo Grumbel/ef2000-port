@@ -168,7 +168,7 @@ void project_position_5ca88(uint32_t pos, uint32_t arg)
     x += EF_S32(0x0021444cu);
     y += g_scene_gate_limit;
     z += EF_S32(0x00214450u);
-    guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
+    project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
 }
 
 /* 0x9cc28, 143 bytes. Load the resource with key into buffer: try the two archive contexts at 0x40d1f0/0x40d1f4 (enabled by bits 0 and 1 of 0x132ab0), then fall back to opening the file through the archive lookup. Returns 1 on success. */
@@ -791,7 +791,7 @@ void project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z)
     x += EF_S32(0x0021444cu);
     y += g_scene_gate_limit;
     z += EF_S32(0x00214450u);
-    guest_fn_15c0c4_x((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
+    project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
 }
 
 /* 0x66b74, 126 bytes. Return 1 when the metric distance (0x23760) from the 8.8 fixed-point position at pos to the reference point is below the radius stored in the table at 0x12bca3 (145-byte rows) for the current unit's selected entry. */

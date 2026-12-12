@@ -54,7 +54,7 @@ uint16_t fold_slot_nodes_c03b4(int16_t cur, uint8_t kind, uint8_t j, ef_addr32 l
             found = find_contact_bdd64(record, p0, p1, EF_U32(target + 8u), EF_U32(target + 0xcu),
                                      cur, p4, list, head);
             if (found != 0u) {
-                cur = (int16_t)guest_fn_be59c(record, 0u, node, found, (uint32_t)(int32_t)cur, 0u, 1u, head, p3,
+                cur = (int16_t)create_request_mission_be59c(record, 0u, node, found, (uint32_t)(int32_t)cur, 0u, 1u, head, p3,
                                               p5, p4, p0, p1, 0u, list);
                 ++folds;
             } else {

@@ -333,16 +333,12 @@
           runHook postInstall
         '';
       };
-      # Native decomp bootstrap: GCC objects for every currently portable
-      # recovered module, plus a small runnable ELF linked from recovered C.
-      # A full game cannot link yet: several guest globals, callbacks and
-      # first-screen platform services are still missing. Three modules
-      # need GCC portability work.
-      decompLinux = pkgs.stdenv.mkDerivation {
-        pname = "ef2000-decomp";
+      # Keep the recovered object inventory buildable independently of
+      # the platform services required by the standalone startup probe.
+      decompObjects = pkgs.stdenv.mkDerivation {
+        pname = "ef2000-decomp-objects";
         inherit version;
         src = source;
-        buildInputs = [ pkgs.openssl ];
         dontConfigure = true;
         buildPhase = ''
           runHook preBuild
@@ -357,6 +353,49 @@
               -Idecomp/include -c "$module" -o "objects/$name.o"
           done
           $AR rcs libef2000-decomp.a objects/*.o
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          mkdir -p "$out/lib/ef2000" "$out/share/licenses/ef2000"
+          mv libef2000-decomp.a "$out/lib/ef2000/"
+          mv objects "$out/lib/ef2000/gcc-objects"
+          cp LICENSES/LicenseRef-EF2000-Derived.txt decomp/LICENSE-NOTE.md "$out/share/licenses/ef2000/"
+          runHook postInstall
+        '';
+      };
+      decompImageTest = pkgs.stdenv.mkDerivation {
+        pname = "ef2000-decomp-image-test";
+        inherit version;
+        src = source;
+        buildInputs = [ pkgs.openssl ];
+        dontConfigure = true;
+        buildPhase = ''
+          runHook preBuild
+          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
+            -fno-strict-aliasing -fwrapv -Idecomp/include -Iruntime \
+            tests/decomp_image_test.c runtime/decomp_image.c \
+            ${decompObjects}/lib/ef2000/libef2000-decomp.a -Wl,--gc-sections -lcrypto -o decomp-image-test
+          ./decomp-image-test
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          install -Dm755 decomp-image-test "$out/bin/decomp-image-test"
+          install -Dm644 LICENSES/LicenseRef-EF2000-Derived.txt -t "$out/share/licenses/ef2000"
+          runHook postInstall
+        '';
+        meta.mainProgram = "decomp-image-test";
+      };
+      decompLinux = pkgs.stdenv.mkDerivation {
+        pname = "ef2000-decomp";
+        inherit version;
+        src = source;
+        buildInputs = [ pkgs.openssl ];
+        dontConfigure = true;
+        buildPhase = ''
+          runHook preBuild
+          ln -s ${decompObjects}/lib/ef2000/gcc-objects objects
           # The full archive is an inventory of recovered C, not a safe
           # standalone link unit: guest_callptr1/guest_io contain Watcom/DOS
           # dispatchers whose symbols overlap the bounded Linux probe adapters.
@@ -375,11 +414,7 @@
             -Wno-error=int-to-pointer-cast -Wno-error=parentheses \
             $host_objects -lcrypto -Wl,--gc-sections -o ef2000-decomp
           ./ef2000-decomp --self-test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
-            -fno-strict-aliasing -fwrapv -Idecomp/include -Iruntime \
-            tests/decomp_image_test.c decomp/src/game_helpers25.c \
-            runtime/decomp_image.c -lcrypto -o decomp-image-test
-          ./decomp-image-test
+          ${decompImageTest}/bin/decomp-image-test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
             -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
             -Wno-error=int-to-pointer-cast -Wno-error=parentheses \
@@ -422,8 +457,7 @@
           runHook preInstall
           mkdir -p "$out/bin" "$out/lib/ef2000" "$out/share/licenses/ef2000"
           cp ef2000-decomp "$out/bin/"
-          cp libef2000-decomp.a "$out/lib/ef2000/"
-          cp -r objects "$out/lib/ef2000/gcc-objects"
+          ln -s ${decompObjects}/lib/ef2000/{libef2000-decomp.a,gcc-objects} "$out/lib/ef2000/"
           cp LICENSES/LicenseRef-EF2000-Derived.txt \
             "$out/share/licenses/ef2000/LicenseRef-EF2000-Derived.txt"
           cp decomp/LICENSE-NOTE.md "$out/share/licenses/ef2000/"
@@ -563,6 +597,8 @@
         ef2000-native = package;
         ef2000-unicorn = package;
         ef2000-decomp = decompLinux;
+        ef2000-decomp-objects = decompObjects;
+        ef2000-decomp-image-test = decompImageTest;
         ef2000-decomp-watcom = decompWatcom;
         ef2000-hybrid = hybridWorkflow;
         ef2000-startup = package;
