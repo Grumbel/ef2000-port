@@ -4301,3 +4301,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00013e14	select_cockpit_radar_panel			ebx,ecx,edx,esi,edi,ebp	0	Toggle or restore the radar page controls. Observed indexed group callback through slot 0x1223fe.
 0x0001f910	reset_cockpit_scroll_text			ebx,ecx,edx,esi,edi,ebp	0	Reset the text cursor and restore the last message if the queue is empty. Direct callee of observed callback 0x13d8c.
 0x000c5e65	finish_renderer_stream			eax,ebx,ecx,edx,esi,edi,ebp	0	Single RET preserves flags and registers; renderer opcode 0 and -4 tail-dispatch to the same entry.
+0x000c1c1c	swap_low_word_c1c1c	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Swap AL and AH, retaining upper EAX. Called at c1d54 and c1d67.
+0x000c1cbc	read_ilbm_header_c1cbc		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	ILBM header callback installed by c3430. Callers c3714 and c36b4 test AL.

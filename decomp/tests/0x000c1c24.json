@@ -1,1 +1,55 @@
-{"address":"0x000c1c24","function_size":151,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000c1c24",
+  "function_size": 151,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "first",
+      "registers": {
+        "eax": "0x44484d42"
+      },
+      "memory": [
+        {
+          "address": "0x41f3bc",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x41f3c8",
+          "hex": "28000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "464f524d00000020494c424d424d48440000001400200020fffd00040100010000ff0101014000c8"
+        },
+        {
+          "address": "0x41f3c0",
+          "hex": "28002100"
+        }
+      ]
+    },
+    {
+      "name": "skip_padding",
+      "registers": {
+        "eax": "0x44484d42"
+      },
+      "memory": [
+        {
+          "address": "0x41f3bc",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x41f3c8",
+          "hex": "34000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "464f524d0000002c494c424d4a554e4b0000000361626300424d48440000001400200020fffd00040100010000ff0101014000c8"
+        },
+        {
+          "address": "0x41f3c0",
+          "hex": "34002100"
+        }
+      ]
+    }
+  ]
+}

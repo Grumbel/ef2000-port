@@ -2226,3 +2226,7 @@ addr	size	type	name	evidence	notes
 0x0009c558	768	ef_dos_interrupt_stub[256]	g_dos_interrupt_stubs	9c4b5 disassembly	Three-byte X-32 software interrupt stubs.
 0x001603f4	24	ef_clump	g_shape_clump	0x8b274 passes to 0xea270	Shape manifest and packed resource index
 0x0016040c	24	ef_clump	g_sprite_clump	0x8b274 passes to 0xea270	Sprite manifest and packed resource index
+0x0041f3a0	4	ef_addr32	g_iff_cursor	0xc1cbc	Current chunk or scanline
+0x0041f3bc	4	ef_addr32	g_iff_buffer	0xc1cbc	Loaded picture file
+0x0041f3c0	4	ef_addr32	g_iff_end	0xc1cbc	One past the loaded file
+0x0041f3a8	20	uint8_t[20]	g_iff_bitmap_header	0xc1d2e	BMHD bytes with width and height in host order

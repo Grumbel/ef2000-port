@@ -7,6 +7,45 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+#ifdef EF_DECOMP_NATIVE
+#define g_iff_plane_count EF_U8(0x00146e34u)
+#define g_iff_plane_bytes EF_U32(0x00146e38u)
+#define g_iff_file_size EF_U32(0x0041f3c8u)
+#define g_iff_cursor EF_U32(0x0041f3a0u)
+#define g_iff_buffer EF_U32(0x0041f3bcu)
+#define g_iff_end EF_U32(0x0041f3c0u)
+#define BITMAP_HEADER 0x0041f3a8u
+#else
+#define BITMAP_HEADER ((ef_addr32)(uintptr_t)g_iff_bitmap_header)
+#endif
+
+/* 0xc1c1c swaps AL and AH while retaining the high half of EAX. */
+uint32_t swap_low_word_c1c1c(uint32_t value)
+{
+	return (value & 0xffff0000u) | ((value & 255u) << 8) | ((value >> 8) & 255u);
+}
+
+/* 0xc1cbc, 216 bytes. The indirect IFF driver tests only AL. It
+ * accepts FORM ILBM and uses the loaded file size for the chunk scan.
+ * The remainder of BMHD stays in file order. */
+uint8_t read_ilbm_header_c1cbc(void)
+{
+	ef_addr32 start = g_iff_buffer;
+	g_iff_end = start + g_iff_file_size;
+	g_iff_cursor = start + 12u;
+	if (EF_U32(start) != 0x4d524f46u || EF_U32(start + 8u) != 0x4d424c49u)
+		return 0;
+
+	find_chunk_c1c24(0x44484d42u); /* BMHD */
+	copy_blocks_e9a24(20u, g_iff_cursor, BITMAP_HEADER);
+	g_iff_plane_count = EF_U8(BITMAP_HEADER + 8u);
+	g_iff_cursor += 20u;
+	EF_U16(BITMAP_HEADER) = (uint16_t)swap_low_word_c1c1c(EF_U16(BITMAP_HEADER));
+	EF_U16(BITMAP_HEADER + 2u) = (uint16_t)swap_low_word_c1c1c(EF_U16(BITMAP_HEADER + 2u));
+	g_iff_plane_bytes = (EF_U16(BITMAP_HEADER) + 7u) / 8u;
+	return 1;
+}
+
 #define IFF_MAX_PLANES      8u
 #define PATTERN_PLANE_BYTES 0x40u /* 16 nibble patterns of 4 bytes */
 

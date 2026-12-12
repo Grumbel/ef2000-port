@@ -244,6 +244,29 @@ static void check_clump_indices(void)
     assert(memcmp(ef_guest_memory_ptr(EF_U32(index + 8)), "sprite", 6) == 0);
 }
 
+static void test_ilbm_header(void)
+{
+    /* A three-byte chunk with a pad byte precedes a 17×9 bitmap. */
+    static const uint8_t form[] = {
+        'F','O','R','M', 0,0,0,44, 'I','L','B','M',
+        'J','U','N','K', 0,0,0,3, 1,2,3,0,
+        'B','M','H','D', 0,0,0,20, 0,17,0,9, 0,0,0,0,
+        4,0,1,0, 0,0,1,1, 0,17,0,9
+    };
+    const ef_addr32 buffer = 0x210000u;
+    memcpy(ef_decomp_memory_span(buffer, sizeof(form)), form, sizeof(form));
+    EF_U32(0x41f3bcu) = buffer;
+    EF_U32(0x41f3c8u) = sizeof(form);
+    assert(read_ilbm_header_c1cbc() == 1u);
+    assert(EF_U32(0x41f3a0u) == buffer + sizeof(form));
+    assert(EF_U32(0x41f3c0u) == buffer + sizeof(form));
+    assert(EF_U16(0x41f3a8u) == 17u && EF_U16(0x41f3aau) == 9u);
+    assert(EF_U8(0x146e34u) == 4u && EF_U32(0x146e38u) == 3u);
+    EF_U8(buffer + 8u) = 'X';
+    assert(read_ilbm_header_c1cbc() == 0u);
+    assert(EF_U32(0x41f3a0u) == buffer + 12u);
+}
+
 int main(void)
 {
     const uint8_t payload[1] = { 0 };
@@ -252,6 +275,8 @@ int main(void)
     ef_decomp_arena_probe probe;
     char reason[128];
 
+    assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
+    test_ilbm_header();
     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
     assert(ef_decomp_probe_x32(bss_end, &x32, reason, sizeof(reason)) == 0);
     assert(x32.stop_address == 0x9c220u);

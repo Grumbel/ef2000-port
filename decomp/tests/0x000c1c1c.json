@@ -1,0 +1,35 @@
+{
+  "address": "0x000c1c1c",
+  "function_size": 7,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "zero",
+      "registers": {
+        "eax": "0x0"
+      },
+      "memory": []
+    },
+    {
+      "name": "upper_half",
+      "registers": {
+        "eax": "0xdead1234"
+      },
+      "memory": []
+    },
+    {
+      "name": "negative_word",
+      "registers": {
+        "eax": "0xffff8001"
+      },
+      "memory": []
+    },
+    {
+      "name": "low_byte",
+      "registers": {
+        "eax": "0xff"
+      },
+      "memory": []
+    }
+  ]
+}

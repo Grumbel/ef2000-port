@@ -1,0 +1,97 @@
+{
+  "address": "0x000c1cbc",
+  "function_size": 216,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "title_size",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x41f3bc",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x41f3c8",
+          "hex": "28000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "464f524d00000020494c424d424d48440000001402800190fffd00040800010000ff0101014000c8"
+        }
+      ]
+    },
+    {
+      "name": "odd_chunk_and_width",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x41f3bc",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x41f3c8",
+          "hex": "34000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "464f524d0000002c494c424d4a554e4b0000000361626300424d4844000000140011000cfffd00040400010000ff0101014000c8"
+        }
+      ]
+    },
+    {
+      "name": "unsigned_width",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x41f3bc",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x41f3c8",
+          "hex": "28000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "464f524d00000020494c424d424d484400000014ffff8000fffd00040100010000ff0101014000c8"
+        }
+      ]
+    },
+    {
+      "name": "wrong_form",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x41f3bc",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x41f3c8",
+          "hex": "28000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "4c49535400000020494c424d424d484400000014000c0014fffd00040100010000ff0101014000c8"
+        }
+      ]
+    },
+    {
+      "name": "wrong_type",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x41f3bc",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x41f3c8",
+          "hex": "28000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "464f524d0000002050424d20424d484400000014000c0014fffd00040100010000ff0101014000c8"
+        }
+      ]
+    }
+  ]
+}

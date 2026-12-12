@@ -4733,6 +4733,8 @@ int16_t add_virtual_ports_f90ac(ef_addr32 head, ef_addr32 tail, ef_addr32 units,
 
 /* game_helpers86.c */
 uint32_t byte_swap32_c1bd0(uint32_t value);
+uint32_t swap_low_word_c1c1c(uint32_t value);
+uint8_t read_ilbm_header_c1cbc(void);
 void mark_matching_records_cb184(uint32_t x, uint32_t y, uint32_t type, uint32_t count, ef_addr32 list);
 void apply_campaign_record_events_cafc8(ef_addr32 list, ef_addr32 events, int32_t count); /* 0xcafc8 EAX/EDX/EBX */
 void clear_indexed_subentry_flags_cb614(ef_addr32 list, ef_addr32 table, uint32_t count);

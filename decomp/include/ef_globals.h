@@ -270,6 +270,11 @@ extern uint8_t g_combat_skill_level; /* 0x001264e2 */
 extern uint32_t g_video_width; /* 0x0015b744 */
 extern ef_addr32 g_blit_src_row; /* 0x0015b738, packed blit source row */
 extern ef_addr32 g_blit_dst_row; /* 0x0015b73c, packed blit destination row */
+extern ef_addr32 g_iff_cursor; /* 0x0041f3a0 */
+extern ef_addr32 g_iff_buffer; /* 0x0041f3bc */
+extern ef_addr32 g_iff_end; /* 0x0041f3c0 */
+extern uint8_t g_iff_bitmap_header[20]; /* 0x0041f3a8 */
+extern uint32_t g_iff_file_size; /* 0x0041f3c8 */
 extern uint8_t g_iff_plane_count; /* 0x00146e34, ILBM bitplanes in the current picture */
 extern uint32_t g_iff_plane_bytes; /* 0x00146e38, bytes per ILBM bitplane row */
 extern uint16_t g_page_scene_distance; /* 0x00132abc, set by measure_page_point_a0aa0 */

@@ -89,3 +89,5 @@ decomp/src/runtime_helpers23.c
 decomp/src/code_predicates.c
 decomp/src/game_helpers106.c
 decomp/src/game_helpers125.c
+decomp/src/iff_planes.c
+decomp/src/game_helpers86.c

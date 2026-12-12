@@ -1269,7 +1269,11 @@ uint32_t find_chunk_c1c24(uint32_t id)
     if (p < EF_U32(0x0041f3c0u)) {
         do {
             uint32_t size;
+#ifdef EF_DECOMP_NATIVE
+            memcpy(hdr, ef_guest_memory_ptr(p), sizeof(hdr));
+#else
             copy_blocks_e9a24(8u, EF_U32(0x0041f3a0u), (uint32_t)(uintptr_t)hdr);
+#endif
             EF_U32(0x0041f3a0u) = EF_U32(0x0041f3a0u) + 8u;
             size = byte_swap32_c1bd0(hdr[1]);
             size += size & 1u;
