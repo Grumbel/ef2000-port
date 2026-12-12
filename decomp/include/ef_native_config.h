@@ -27,6 +27,7 @@
 #define g_gui_error_hook EF_U32(0x00132a74u)
 #define g_mode_input_enabled_a EF_U8(0x0015bac6u)
 #define g_mode_input_enabled_b EF_U8(0x0015bac7u)
+#define g_mode_output_a EF_U8(0x0012b070u)
 #define g_tactical_indicator_source EF_U8(0x001a5c0bu)
 #define g_ui_status_flag_a EF_U8(0x00420e10u)
 #define g_ui_status_flag_b EF_U8(0x00420a71u)

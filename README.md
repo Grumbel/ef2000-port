@@ -240,9 +240,12 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   first, then `DID1ST.DAT` and `DID.DAT` under the same read-only root.
   The German installation supplies `check.cd` and all three view files
   directly from `DID1ST.DAT`. With the shipped sound settings, startup
-  registers both keyboard requests and stops at `0x7feb0`. The archive
-  adapter supports members up to 65,535 bytes. JR/RA decompression and
-  the first screen remain pending.
+  registers both keyboard requests, initializes the Miles sound library
+  and stops at digital driver lookup (`0x106514`). With effects and speech
+  disabled, music setup stops at `0x97f90`. With all three disabled, the
+  timer starts and game main reaches the x87 runtime hook (`0x11d24e`).
+  The archive adapter supports members up to 65,535 bytes. JR/RA
+  decompression and the first screen remain pending.
   Host-side diagnostic output uses UTF-8 stderr, not the game's logfile.
   No original x86 instructions run, and neither path renders the first screen.
 - `packages.ef2000-decomp-watcom` compiles all recovered C modules to

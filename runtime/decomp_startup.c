@@ -1146,14 +1146,77 @@ void guest_tactcom_post_options_boundary_8b477(void)
     tactcom_after_input_8b47c();
 }
 
-/* 0xe28e8 has set its one-time flag and entered original module initializer
- * 0xd6dc4. The latter calls 0x101c54 before installing its module handler.
- * This external sound/runtime service is deliberately not simulated. */
+/* Effects and speech initialize AIL before the timer when enabled. */
+static int sound_page_active(void)
+{
+    return x32_virtual_ail_module && EF_U8(0x0015f751u) == 0u &&
+           (EF_U8(0x0015bac6u) || EF_U8(0x0015bac7u)) &&
+           EF_U32(0x0015bac8u) == 0x001327d8u;
+}
+
+uint32_t guest_fn_d6e58_w(void)
+{
+    return init_sound_driver_d6e58();
+}
+
+uint32_t guest_fn_106514_t(uint32_t driver)
+{
+    if (!sound_page_active() || driver != 0x00420e0cu ||
+        ail_module_lock_count != 2u || EF_U8(0x0015bac5u) != 1u)
+        fatal_unexpected("digital driver lookup outside sound startup");
+    stop_at_guest_boundary(0x00106514u);
+    return 0;
+}
+
+/* These depend on an installed driver or a live trace stream. Never
+ * let the probe report successful voice allocation or device shutdown. */
+uint32_t guest_fn_104694_t(void)
+{
+    fatal_unexpected("AIL shutdown before driver lookup");
+    return 0;
+}
+
+uint32_t open_list_node_bc421(uint32_t key)
+{
+    (void)key;
+    fatal_unexpected("AIL trace stream outside startup");
+    return 0;
+}
+
+uint32_t guest_fn_1065c8_t(uint32_t driver)
+{
+    (void)driver;
+    fatal_unexpected("AIL sample allocation before driver lookup");
+    return 0;
+}
+
+void guest_fn_106644(uint32_t sample)
+{
+    (void)sample;
+    fatal_unexpected("AIL sample reset before driver lookup");
+}
+
+void guest_fn_106988(uint32_t driver, uint32_t volume)
+{
+    (void)driver;
+    (void)volume;
+    fatal_unexpected("AIL volume before driver lookup");
+}
+
+void guest_fn_82e40_w(void) { stop_at_guest_boundary(0x82e40u); }
+void guest_fn_80120_w(void) { stop_at_guest_boundary(0x80120u); }
+void guest_fn_7fe8c_w(void) { stop_at_guest_boundary(0x7fe8cu); }
+void guest_fn_810d0_w(uint32_t a) { (void)a; stop_at_guest_boundary(0x810d0u); }
+void guest_fn_810f4_w(uint32_t a) { (void)a; stop_at_guest_boundary(0x810f4u); }
+
+/* Both the digital driver and the timer enter 0xd6dc4, which calls
+ * 0x101c54 before installing the module cleanup handler. */
 void guest_fn_101c54(void)
 {
     if (!probing || !main_probe_active || !x32_probe_active ||
         !x32_virtual_sound_timer || !x32_virtual_tactcom ||
-        EF_U8(0x0015f751u) != 1u || EF_U8(0x0015bac5u) != 0u)
+        (EF_U8(0x0015f751u) != 1u && !sound_page_active()) ||
+        EF_U8(0x0015bac5u) != 0u)
         fatal_unexpected("first sound module startup service (0x101c54)");
     if (x32_virtual_ail_init) {
         initialize_ail_trace_101c54();
@@ -1174,6 +1237,9 @@ void guest_ail_trace_debug_path_101c87(uint32_t debug_file)
 
 uint32_t EF_CDECL guest_fn_1041e4_t(uint32_t index, uint32_t value)
 {
+    if (probing && main_probe_active && x32_probe_active && sound_page_active() &&
+        ail_module_lock_count == 2u && ail_setting_count == 19u && index < 19u)
+        return exchange_slot_1041e4(index, value);
     if (!probing || !main_probe_active || !x32_probe_active ||
         !x32_virtual_ail_init || index != ail_setting_count || index >= 19u ||
         ail_lock_count != AIL_DEFAULT_LOCK_COUNT ||
@@ -1375,7 +1441,7 @@ void guest_fn_d6df0(void)
 {
     if (probing && x32_probe_active && x32_virtual_ail_callback &&
         ail_irq_critical_exited == 1u && ail_pit_port_writes == 3u &&
-        EF_U8(0x0015bac5u) == 1u && EF_U8(0x0015f751u) == 1u) {
+        EF_U8(0x0015bac5u) == 1u && (EF_U8(0x0015f751u) == 1u || sound_page_active())) {
         if (!x32_virtual_ail_module)
             stop_at_guest_boundary(0x000d6df0u);
         if (ail_module_lock_count != 0u)
@@ -1504,6 +1570,16 @@ void guest_tactcom_unbound_service_8b47c(uint32_t address)
      * entering that no-op arm does not require linking its hardware deps. */
     if (!probing || !main_probe_active)
         fatal_unexpected("TACTCOM post-input service outside main probe");
+    if (x32_probe_active && x32_virtual_ail_module) {
+        if (address == 0x7feb0u) {
+            start_page_7feb0();
+            return;
+        }
+        if (address == 0x81110u) {
+            select_page_handler_81110();
+            return;
+        }
+    }
     if (address == 0x000e28e8u && x32_probe_active &&
         x32_virtual_tactcom && x32_virtual_sound_timer &&
         EF_U8(0x0015f751u) == 0u) {
@@ -1568,7 +1644,7 @@ void guest_fn_8b39c(void)
             EF_U16(0x00464472u) != 0u ||
             EF_U32(0x0019840cu) != 0u ||
             EF_U32(0x00198410u) != 0u)
-            fatal_unexpected("TACTCOM did not return in no-device warm mode");
+            fatal_unexpected("unexpected TACTCOM state before exit-handler setup");
         return;
     }
     /* The recovered 402-byte TACTCOM body has returned on a synthetic
@@ -2185,8 +2261,20 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         x32_virtual_input = 1;
         x32_virtual_timer = 1;
         x32_virtual_tactcom = 1;
+        x32_virtual_sound_timer = 1;
+        x32_virtual_ail_init = 1;
+        x32_virtual_ail_irq = 1;
+        x32_virtual_ail_vectors = 1;
+        x32_virtual_ail_callback = 1;
+        x32_virtual_ail_module = 1;
+        x32_virtual_ail_slot = 1;
+        x32_virtual_ail_rate = 1;
+        x32_virtual_ail_start = 1;
+        x32_virtual_ail_finish = 1;
     }
-    main_probe_depth = continuation_depth;
+    /* Full startup can run the same exit-handler and channel setup as
+     * the warm probes, but may hit a device boundary before that point. */
+    main_probe_depth = initialize_x32 ? 2 : continuation_depth;
     main_boundary_address = 0;
     if (setjmp(main_boundary) == 0) {
         if (initialize_x32)
@@ -2243,6 +2331,8 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x1a32u && stopped != 0x1a58u &&
         stopped != 0xb3c04u &&
         stopped != 0xeba64u && stopped != 0xea50cu && stopped != 0x628u &&
+        stopped != 0x106514u && stopped != 0x101c87u &&
+        stopped != 0x82e40u && stopped != 0x80120u && stopped != 0x7fe8cu &&
         stopped != 0x7feb0u && stopped != 0x81110u &&
         stopped != 0x982a0u && stopped != 0x97f90u &&
         stopped != 0x98000u && stopped != 0xe28e8u &&

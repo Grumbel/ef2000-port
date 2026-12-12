@@ -447,10 +447,18 @@ class DecompStandaloneTests(unittest.TestCase):
                 ], capture_output=True, text=True, check=True)
                 self.assertIn('stopped at unimplemented call 0x00000628',
                               aid_complete.stdout)
-                # Input now returns to the conditional TACTCOM dispatch.
-                for options, boundary in [(b'SOUNDFX=1,127', '0x0007feb0'),
-                                          (b'SOUNDFX=0,0\r\nSPEECH=1', '0x00081110')]:
-                    (Path(directory) / 'EF2000.CFG').write_bytes(options + b'\r\n')
+                # Effects and speech share a digital driver. Music has
+                # its own device, and the timer runs even without audio.
+                for effects, speech, music, boundary in [
+                    (1, 1, 1, '0x00106514'),
+                    (1, 0, 0, '0x00106514'),
+                    (0, 1, 0, '0x00106514'),
+                    (0, 0, 1, '0x00097f90'),
+                    (0, 0, 0, '0x0011d24e'),
+                ]:
+                    options = (f'SOUNDFX={effects},127\r\nSPEECH={speech}\r\n'
+                               f'MUSIC={music},127\r\n')
+                    (Path(directory) / 'EF2000.CFG').write_bytes(options.encode('ascii'))
                     startup = subprocess.run([
                         str(executable), '--image', original,
                         '--data-dir', directory, '--probe-startup',

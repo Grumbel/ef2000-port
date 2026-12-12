@@ -3,6 +3,9 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_config.h"
+#endif
 
 /* 0x3cd64, 0x06 bytes, verified: differential+replay. Full EAX store. */
 #if defined(__WATCOMC__)
