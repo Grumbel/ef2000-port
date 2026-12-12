@@ -1,1 +1,63 @@
-{"address":"0x000c32dc","function_size":76,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000c32dc",
+  "function_size": 76,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "arena",
+      "registers": {
+        "eax": 1024
+      },
+      "memory": [
+        {
+          "address": "0x15f758",
+          "hex": "00080000"
+        },
+        {
+          "address": "0x15f754",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x15f764",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15f768",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xc3f70",
+          "hex": "b800002200c3"
+        }
+      ]
+    },
+    {
+      "name": "exact_fit",
+      "registers": {
+        "eax": 1024
+      },
+      "memory": [
+        {
+          "address": "0x15f758",
+          "hex": "00040000"
+        },
+        {
+          "address": "0x15f754",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x15f764",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15f768",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xc3f70",
+          "hex": "b800002200c3"
+        }
+      ]
+    }
+  ]
+}

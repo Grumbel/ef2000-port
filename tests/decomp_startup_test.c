@@ -42,6 +42,23 @@ static void test_archive_member(const char *directory)
     assert(ef_decomp_files_read_plain(0x3000u, 0x4100u, 8u) == 1);
     assert(memcmp(ef_decomp_memory_span(0x4100u, 8), "resource", 8) == 0);
 
+    /* DID=. supplies a relative path. The title loader reads complete
+     * members even when their size exceeds a 16-bit stream request. */
+    EF_U8(0x2fffu) = '.';
+    archive[2] = 1;
+    archive[sizeof(archive) - 2] = 1;
+    file = fopen(path, "wb");
+    assert(file && fwrite(archive, 1, 12, file) == 12);
+    assert(fseek(file, 65547, SEEK_SET) == 0);
+    assert(fputc('!', file) == '!');
+    assert(fwrite(archive + 12, 1, sizeof(archive) - 12, file) == sizeof(archive) - 12);
+    assert(fclose(file) == 0);
+    assert(read_file_payload_size_b3b90(0x2fffu) == 65544u);
+    assert(ef_decomp_files_read_plain(0x2fffu, 0x210000u, 65544u) == 1);
+    assert(EF_U8(0x210000u + 65543u) == '!');
+    archive[2] = 0;
+    archive[sizeof(archive) - 2] = 0;
+
     /* A member cannot include any bytes from the index. */
     archive[sizeof(archive) - 4] = 9;
     file = fopen(path, "wb");
@@ -57,6 +74,9 @@ static void setup_views_probe(void)
 {
     uint32_t ch;
     g_x87_initial_control_word = 0x127fu;
+    memcpy(ef_guest_memory_ptr(0x0018db18u), "title4.lbm", 11);
+    memcpy(ef_guest_memory_ptr(0x0018db54u), "title5.lbm", 11);
+    memcpy(ef_guest_memory_ptr(0x0018ee2cu), ".lbm", 5);
     EF_U8(0x0018b158u) = '\\';
     EF_U32(0x001603f4u) = 0x3800u;
     EF_U32(0x001603f8u) = 0x3820u;
@@ -201,7 +221,16 @@ static void setup_views_probe(void)
 
 static void clump_fixture(const char *directory, int create)
 {
+    /* Eight compressed planes, one pixel per bit and one bit per plane. */
+    static const char picture[] = {
+        'F','O','R','M', 0,0,0,60, 'I','L','B','M',
+        'B','M','H','D', 0,0,0,20, 0,8,0,1, 0,0,0,0,
+        8,0,1,0, 0,0,1,1, 0,8,0,1,
+        'B','O','D','Y', 0,0,0,16, 0,-128,0,64,0,32,0,16,0,8,0,4,0,2,0,1
+    };
     static const struct { const char *name, *data; size_t size; } files[] = {
+        { "title4.lbm", picture, sizeof(picture) },
+        { "title5.lbm", picture, sizeof(picture) },
         { "shapes.txt", "a\r\nlongname\r\n", 13 },
         { "a.3", "abc", 3 },
         { "longname.3", "RA\0\0\x34\x12\0\0xy", 10 },
@@ -2020,7 +2049,13 @@ int main(void)
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0x84d94u);
+                    assert(stop == 0xaad7cu);
+                    assert(EF_U32(0x41ed80u) == 0x84dbcu);
+                    assert(EF_U32(0x41ec1cu) != EF_U32(0x41ec24u));
+                    for (unsigned x = 0; x < 8; ++x) {
+                        assert(EF_U8(EF_U32(0x41ec1cu) + x) == (1u << x));
+                        assert(EF_U8(EF_U32(0x41ec24u) + x) == (1u << x));
+                    }
                     assert(EF_U8(0x0015b7d0u) == 1u);
                     assert(strcmp(ef_guest_memory_ptr(0x00419160u), "gui") == 0);
                     assert(EF_U16(0x0015b75cu) == 3u);
@@ -2049,7 +2084,8 @@ int main(void)
                         assert(EF_U8(0x00420a90u + i) == 0u);
                         assert(EF_U8(0x0017cfc0u + i) == 3u + 2u * (i % 3u));
                     }
-                    assert(EF_U32(0x0040d0b0u) == 4u);
+                    assert(EF_U32(0x0040d0b0u) == 5u);
+                    assert(EF_U32(0x0040d040u) == 0xabf54u);
                     assert(EF_U32(0x0040d03cu) == 0xcdc64u);
                     assert(EF_U32(0x0040d038u) == 0x8b260u);
                     check_clump_indices();
@@ -2093,7 +2129,7 @@ int main(void)
                     EF_U32(0x00132a69u) = 0x1234abcdu;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0x84d94u);
+                    assert(stop == 0xc3430u);
                     assert(EF_U8(0x0015b7d0u) == 1u);
                     assert(strcmp(ef_guest_memory_ptr(0x00419160u), "gui") == 0);
                     assert(EF_U16(0x0015b75cu) == 3u);

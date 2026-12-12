@@ -23,5 +23,6 @@ uint32_t native_video_bios(uint32_t ax);
 void native_real_mode_call(const uint32_t in[7], uint32_t out[7]);
 void native_menu_boundary(uint32_t address);
 ef_addr32 native_palette_frame(void);
+ef_addr32 native_iff_frame(void);
 
 #endif

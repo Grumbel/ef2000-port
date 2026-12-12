@@ -6,6 +6,27 @@
 
 #include "ef_types.h"
 #include "ef_structs/clump.h"
+#include "ef_structs/title.h"
+
+extern ef_title_slot g_title_slots[8];
+extern char g_title_words[336];
+extern uint16_t g_title_word_count;
+extern ef_addr32 g_title_lookup_hook;
+extern uint32_t g_title_bitmap_bytes;
+extern uint8_t g_title_theme;
+extern uint8_t g_title_initialized;
+extern uint8_t g_title_state_flag;
+extern uint8_t g_title_redraw_pending;
+extern uint8_t g_title_selection_flag;
+extern uint32_t g_title_frame_state;
+extern int16_t g_selected_title_width;
+extern int16_t g_selected_title_height;
+extern int16_t g_unselected_title_width;
+extern int16_t g_unselected_title_height;
+
+extern ef_addr32 g_optional_word_callback;
+extern ef_addr32 g_selected_title_bitmap;
+extern ef_addr32 g_unselected_title_bitmap;
 
 extern ef_clump g_shape_clump; /* 0x001603f4 */
 extern ef_clump g_sprite_clump; /* 0x0016040c */

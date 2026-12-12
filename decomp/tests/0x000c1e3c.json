@@ -1,1 +1,31 @@
-{"address":"0x000c1e3c","function_size":136,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000c1e3c",
+  "function_size": 136,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "mixed_runs",
+      "registers": {
+        "eax": 2228224
+      },
+      "memory": [
+        {
+          "address": "0x41f3a0",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x210000",
+          "hex": "8001aabbffccfddd"
+        },
+        {
+          "address": "0x146e34",
+          "hex": "02"
+        },
+        {
+          "address": "0x146e38",
+          "hex": "04000000"
+        }
+      ]
+    }
+  ]
+}

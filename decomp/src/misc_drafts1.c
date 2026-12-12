@@ -14,6 +14,8 @@
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_config.h"
 #include "ef_native_menu.h"
+#define g_iff_plane_count EF_U8(0x00146e34u)
+#define g_iff_plane_bytes EF_U32(0x00146e38u)
 #endif
 
 /* Miscellaneous drafted helpers. */
@@ -21726,11 +21728,17 @@ uint32_t decode_distance_10db7e(uint32_t *esi, uint32_t *eax, uint32_t ebp, uint
  * the four bytes "war ". AL = 1 when the file was not found, else 0. */
 uint8_t load_iff_file_c3430(ef_addr32 name)
 {
+#ifdef EF_DECOMP_NATIVE
+	ef_addr32 path_addr = native_iff_frame() + 8u;
+	uint32_t size;
+	find_data_size_c3364(path_addr, name);
+#else
 	uint8_t path[0x50];
 	ef_addr32 path_addr = (ef_addr32)(uintptr_t)path;
 	uint32_t size;
 
 	guest_fn_c3364(path_addr, name);
+#endif
 	size = EF_U32(IFF_SIZE);
 	if (size == 0u)
 		return 1u;
@@ -21767,10 +21775,22 @@ void *iff_stack_alloc(uint32_t size);
  * callee pops DEST. */
 void decode_iff_body_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32 dest)
 {
+#ifdef EF_DECOMP_NATIVE
+	ef_addr32 pattern = native_iff_frame();
+	ef_addr32 planes = pattern + 0x200u;
+	ef_addr32 bytes = planes + 0x400u;
+#else
 	uint8_t pattern[0x200];
 	ef_addr32 planes = 0u;
 	ef_addr32 bytes = 0u;
+#endif
 	volatile ef_addr32 *cursor = &dest; /* kept in the stack argument */
+#ifdef EF_DECOMP_NATIVE
+	int16_t rows;
+	if (EF_U16(IFF_ROW_BYTES) > 1024u || g_iff_plane_count > 8u ||
+	    g_iff_plane_bytes > 128u)
+		native_menu_boundary(0xc3584u);
+#else
 	uint32_t size;
 	int16_t rows;
 
@@ -21782,6 +21802,7 @@ void decode_iff_body_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32
 		bytes = (ef_addr32)(uintptr_t)iff_stack_alloc(size);
 	if (planes == 0u || bytes == 0u)
 		guest_callptr1_x(EF_U32(0x00132a74u), IFF_NO_STACK_ERROR);
+#endif
 	find_chunk_c1c24(IFF_BODY_CHUNK);
 	fill_bit_pattern_table_c2f80((ef_addr32)(uintptr_t)pattern);
 	for (rows = (int16_t)y; rows != 0; rows--)
@@ -21800,11 +21821,11 @@ void decode_iff_body_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32
  * release the file buffer. Callee pops the two stack arguments. */
 void draw_iff_to_buffer_c36b4(ef_addr32 name, uint32_t x, uint32_t y, uint32_t w, uint32_t h, ef_addr32 dest)
 {
-	if (guest_fn_c3430(name) != 0u)
+	if (load_iff_file_c3430(name) != 0u)
 		guest_fatal_arg(IFF_LOAD_ERROR, name);
 	if ((uint8_t)guest_callptr0_ret_x(EF_U32(IFF_HEADER_CHECK)) == 0u)
 		guest_fatal_arg(IFF_HEADER_ERROR, name);
-	guest_fn_c3584((int16_t)x, (int16_t)y, (int16_t)w, (int16_t)h, dest);
+	decode_iff_body_c3584((int16_t)x, (int16_t)y, (int16_t)w, (int16_t)h, dest);
 	release_mode_buffer_c3328();
 }
 

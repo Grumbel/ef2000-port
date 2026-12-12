@@ -103,14 +103,19 @@ done:
 }
 
 /* Return a private copy so reads and relative seeks cannot cross into the
- * next member. Startup only needs small resources, including their headers. */
+ * next member. Title bitmaps exceed a single 16-bit stream read. */
 uint8_t *ef_decomp_did_member(int fd, const char *path, uint32_t *size)
 {
     uint32_t entry, length;
     const ef_archive_entry *member;
     uint8_t *data;
-    while (*path == '/' || *path == '\\')
+    for (;;) {
+        while (*path == '/' || *path == '\\')
+            ++path;
+        if (path[0] != '.' || (path[1] != '/' && path[1] != '\\'))
+            break;
         ++path;
+    }
     length = strlen(path);
     if (!length || length >= 0x90 || strstr(path, "..") || strchr(path, ':') ||
         !load_directory(fd))
@@ -122,7 +127,7 @@ uint8_t *ef_decomp_did_member(int fd, const char *path, uint32_t *size)
         return NULL;
     member = ef_guest_memory_ptr(entry);
     length = member->size;
-    if (!length || length > 0xffffu)
+    if (!length || length > EF_DECOMP_RAM_SIZE)
         return NULL;
     data = malloc(length);
     if (!data || pread(fd, data, length, member->position) != length) {

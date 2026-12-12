@@ -8,7 +8,13 @@
 extern char g_iff_stripped_extension[5];
 extern char g_iff_primary_directory[10];
 extern char g_iff_secondary_directory[10];
-extern uint32_t g_iff_file_size;
+#ifdef EF_DECOMP_NATIVE
+#define g_iff_stripped_extension 0x0018ee2cu
+#define g_iff_primary_directory 0x0018ee34u
+#define g_iff_secondary_directory 0x0018ee40u
+#define g_iff_file_size EF_U32(0x0041f3c8u)
+#define g_resource_size_hook EF_U32(0x00132ab4u)
+#endif
 extern char g_pattern_file_prefix[4];
 extern char g_pattern_size_error[22];
 extern ef_addr32 g_pattern_default_text;

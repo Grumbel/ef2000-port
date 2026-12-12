@@ -1,1 +1,21 @@
-{"address":"0x00084d94","function_size":37,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x00084d94",
+  "function_size": 37,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "warm",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x137254",
+          "hex": "01"
+        },
+        {
+          "address": "0x41ed80",
+          "hex": "11111111"
+        }
+      ]
+    }
+  ]
+}

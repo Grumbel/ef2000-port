@@ -1,1 +1,25 @@
-{"address":"0x000a9bfc","function_size":209,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000a9bfc",
+  "function_size": 209,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "reset",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e20",
+          "hex": "34120000"
+        },
+        {
+          "address": "0x419214",
+          "hex": "ffffffff"
+        },
+        {
+          "address": "0x137201",
+          "hex": "ff"
+        }
+      ]
+    }
+  ]
+}

@@ -174,13 +174,13 @@ void guest_fatal_arg(ef_addr32 format, uint32_t value)
 }
 
 /* The two clumps each retain an index and packed data. Their temporary
- * manifests and the three video buffers share the first-fit pool beyond
- * the arena at different times. Keep all blocks below the DID directory
- * and the emulated stack frames. */
+ * manifests, three video buffers, two title pictures and a temporary
+ * file buffer share the first-fit pool beyond the arena. Keep all blocks
+ * below the DID directory and the emulated stack frames. */
 static struct {
     ef_addr32 start;
     uint32_t bytes;
-} startup_blocks[7];
+} startup_blocks[10];
 static unsigned clump_count, startup_block_count;
 static ef_addr32 clump_descriptor;
 
@@ -713,7 +713,7 @@ void guest_fn_eb478(ef_addr32 text)
         (text != TACTCOM_PROBE_FRAME + 0xa0u &&
          text != TACTCOM_VIEW_FRAME && text != TACTCOM_SEQ_FRAME &&
          text != TACTCOM_AID_FRAME && text != CLUMP_PATH &&
-         text != 0x00419560u))
+         text != native_iff_frame() + 8u && text != 0x00419560u))
         fatal_unexpected("TACTCOM pathname lowercase (0xeb478)");
     (void)lowercase_string(text);
 }
@@ -2024,6 +2024,28 @@ ef_addr32 native_palette_frame(void)
     return TACTCOM_PROBE_FRAME;
 }
 
+ef_addr32 native_iff_frame(void)
+{
+    /* The 80-byte pathname expires before row decoding begins. */
+    return TACTCOM_PROBE_FRAME;
+}
+
+uint32_t guest_callptr0_ret_x(ef_addr32 fn)
+{
+    if (fn == 0xc1cbcu)
+        return read_ilbm_header_c1cbc();
+    stop_at_guest_boundary(fn);
+    return 0;
+}
+
+uint32_t guest_fn_e2b54(void) { return get_global_e2b54(); }
+uint32_t guest_fn_e2a94(uint32_t size) { return arena_alloc_e2a94(size); }
+uint32_t guest_fn_e2af4(uint32_t block)
+{
+    arena_free_e2af4(block);
+    return 0;
+}
+
 void native_menu_boundary(uint32_t address)
 {
     stop_at_guest_boundary(address);
@@ -2614,6 +2636,17 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
             /* Mirror the launcher's DOS command line in guest RAM. */
             static const char program[] = "C:\\EF2000\\_EF2000.EXE";
 
+            /* The launcher sets DID=. so the IFF search includes its
+             * two subdirectories. Keep any supplied environment. */
+            if (EF_U32(0x00160a18u) == 0u) {
+                ef_addr32 env = GUI_ARGV + 0x40u;
+                EF_U32(0x00160a18u) = env;
+                EF_U32(env) = env + 12u;
+                EF_U32(env + 4u) = env + 18u;
+                EF_U32(env + 8u) = 0u;
+                memcpy(ef_guest_memory_ptr(env + 12u), "DID=.\0quick_flag=1",
+                       sizeof("DID=.\0quick_flag=1"));
+            }
             EF_U32(GUI_ARGV) = GUI_ARGV + 12u;
             EF_U32(GUI_ARGV + 4u) = GUI_ARGV + 12u + sizeof(program);
             EF_U32(GUI_ARGV + 8u) = 0;
@@ -2684,7 +2717,8 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x10d9e0u && stopped != 0x8b52du &&
         stopped != 0x120746u && stopped != 0xea270u && stopped != 0xaaee8u &&
         stopped != 0x9cc28u && stopped != 0xea1a0u && stopped != 0xa7b3cu &&
-        stopped != 0xc3f70u && stopped != 0x84d94u && stopped != 0xfc3d0u && stopped != 0xf4347u &&
+        stopped != 0xc3f70u && stopped != 0xc3430u && stopped != 0xc3714u &&
+        stopped != 0xc3584u && stopped != 0xaad7cu && stopped != 0xfc3d0u && stopped != 0xf4347u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {
         if (reason && reason_capacity)

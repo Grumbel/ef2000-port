@@ -2230,3 +2230,6 @@ addr	size	type	name	evidence	notes
 0x0041f3bc	4	ef_addr32	g_iff_buffer	0xc1cbc	Loaded picture file
 0x0041f3c0	4	ef_addr32	g_iff_end	0xc1cbc	One past the loaded file
 0x0041f3a8	20	uint8_t[20]	g_iff_bitmap_header	0xc1d2e	BMHD bytes with width and height in host order
+0x001621be	144	ef_title_slot[8]	g_title_slots	0xabf24	Shared title pointer at 18-byte intervals
+0x0041eab0	336	char[336]	g_title_words	0xabe24 and 0xac408	Sixteen 21-byte text slots
+0x0041eeca	2	uint16_t	g_title_word_count	0xabe24	Reset with the title text slots

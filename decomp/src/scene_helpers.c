@@ -452,7 +452,7 @@ uint32_t call_9c858_18d57c(void)
 /* 0xa7b8c, 11 bytes. Dword 0x4191c8 = result of 0xb3f48. */
 void latch_b3f48(void)
 {
-    EF_U32(0x004191c8u) = guest_fn_b3f48();
+    EF_U32(0x004191c8u) = get_global_b3f48();
 }
 
 #define SCENE_SCRIPT_DONE 0x00126518u /* word, set by the final step */

@@ -206,8 +206,7 @@ static int read_exact(uint32_t name, uint32_t dest, uint32_t length, int packed)
     size_t header_length = length < sizeof(header) ? length : sizeof(header);
     struct stat st;
     int fd, result = -1;
-    if (root_fd < 0 || length > 0xffffu ||
-        name >= EF_DECOMP_RAM_SIZE ||
+    if (root_fd < 0 || name >= EF_DECOMP_RAM_SIZE ||
         !(data = ef_decomp_memory_span(dest, length)))
         invalid_file_service("invalid resource read bounds");
     max_length = EF_DECOMP_RAM_SIZE - name;

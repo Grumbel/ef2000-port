@@ -1,1 +1,26 @@
-{"address":"0x000ab838","function_size":6,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000ab838",
+  "function_size": 6,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "set",
+      "registers": {
+        "eax": 544188
+      },
+      "memory": []
+    },
+    {
+      "name": "clear",
+      "registers": {
+        "eax": 0
+      },
+      "memory": [
+        {
+          "address": "0x41ed80",
+          "hex": "bc4d0800"
+        }
+      ]
+    }
+  ]
+}

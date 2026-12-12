@@ -454,7 +454,7 @@ class DecompStandaloneTests(unittest.TestCase):
                     (1, 0, 0, '0x00106514'),
                     (0, 1, 0, '0x00106514'),
                     (0, 0, 1, '0x00097f90'),
-                    (0, 0, 0, '0x00084d94'),
+                    (0, 0, 0, '0x000c3430'),
                 ]:
                     options = (f'SOUNDFX={effects},127\r\nSPEECH={speech}\r\n'
                                f'MUSIC={music},127\r\n')
@@ -476,8 +476,8 @@ class DecompStandaloneTests(unittest.TestCase):
                     (b'short\r\n', '0x000ea1a0'),
                     (b'x' * 78 + b'\r\n', '0x000ea270'),
                     (b'plain\r\r', '0x000ea270'),
-                    (b'missing\n', '0x00084d94'),  # original counts CRs
-                    (b'plain\r', '0x00084d94'),
+                    (b'missing\n', '0x000c3430'),  # original counts CRs
+                    (b'plain\r', '0x000c3430'),
                 ]:
                     manifest.write_bytes(contents)
                     startup = subprocess.run([
