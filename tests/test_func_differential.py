@@ -37,6 +37,20 @@ def fixture():
 
 class FunctionDifferentialTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec('unicorn'), 'requires Unicorn')
+    def test_repeated_writes_keep_one_range_and_final_value(self):
+        signature, spec, original, _ = fixture()
+        code = bytearray(original)
+        # Increment one dword 100001 times using ECX as the loop count.
+        code[0x100:0x10e] = bytes.fromhex('b9 a1 86 01 00 ff 05 00 18 00 00 e2 f8 c3')
+        spec['max_instructions'] = 210000
+        guest_size, stack, sentinel, _, budget, extent, cases = differential.validate_spec(
+            spec, signature, len(code))
+        cpu, _, writes, _ = differential.execute(
+            bytes(code), signature, cases[0], guest_size, stack, sentinel, budget, extent)
+        self.assertEqual(writes, {(0x1800, 0x1804)})
+        self.assertEqual(cpu.mem_read(0x1800, 4), struct.pack('<I', 41 + 100001))
+
+    @unittest.skipUnless(importlib.util.find_spec('unicorn'), 'requires Unicorn')
     def test_x87_stack_comparison_checks_values_below_st0(self):
         _, spec, image, _ = fixture()
         signature = differential.Signature(0x100, 'x87', ('ST0',), (), 0)

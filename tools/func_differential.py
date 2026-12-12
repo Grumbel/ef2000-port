@@ -298,15 +298,17 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
             cpu.ctl_remove_cache(sentinel, sentinel + 6)
             cpu.emu_start(sentinel, sentinel + 6, count=1)
 
-    writes = []
+    # RAM comparison needs the union of touched ranges. Palette fades
+    # rewrite the same buffers each frame. Keep I/O events ordered below.
+    writes = set()
     blocks = set()
 
     def write_hook(uc, access, address, size, value, unused):
         if size <= 0 or address + size > memory_size:
             raise RuntimeError(f'{name}: out-of-model guest write 0x{address:x}+{size}')
-        writes.append((address, address + size))
+        writes.add((address, address + size))
         if len(writes) > 100000:
-            raise RuntimeError(f'{name}: exceeded 100,000 observed memory writes')
+            raise RuntimeError(f'{name}: exceeded 100,000 distinct memory write ranges')
 
     def block_hook(uc, address, size, unused):
         if signature.address <= address < signature.address + function_size:
@@ -333,7 +335,7 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
         def feed_hook(uc, access, address, size, value, unused):
             if pending and uc.mem_read(feed_address, 1)[0] == 0:
                 uc.mem_write(feed_address, bytes([pending.pop(0)]))
-                writes.append((feed_address, feed_address + 1))
+                writes.add((feed_address, feed_address + 1))
 
         cpu.hook_add(UC_HOOK_MEM_READ, feed_hook, begin=feed_address, end=feed_address)
     if 'port_reads' in inputs:
@@ -443,7 +445,7 @@ def compare_case(original, patched, signature, scenario, guest_size, stack,
         diffs.append(f'port writes: original {left_regs["port_writes"]}, patched {right_regs["port_writes"]}')
     if flags_mask and ((left_regs['eflags'] ^ right_regs['eflags']) & flags_mask):
         diffs.append(f'EFLAGS differ under mask 0x{flags_mask:x}')
-    outside_stack = visible_ranges(merged_ranges(left_writes + right_writes), stack, scratch)
+    outside_stack = visible_ranges(merged_ranges(left_writes | right_writes), stack, scratch)
     if dead_arg_bytes:
         # The reviewed prefix belongs to the callee and is discarded by RET n.
         dead_begin, dead_end = stack + 4, stack + 4 + dead_arg_bytes
