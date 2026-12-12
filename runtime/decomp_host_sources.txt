@@ -113,3 +113,6 @@ decomp/src/scrolling_text.c
 decomp/src/clock_helpers.c
 decomp/src/game_helpers24.c
 decomp/src/game_helpers37.c
+decomp/src/runtime_helpers26.c
+decomp/src/data_playback.c
+decomp/src/bitstream_extended.c

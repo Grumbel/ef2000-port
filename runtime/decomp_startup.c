@@ -655,8 +655,20 @@ void guest_fn_2b0(ef_addr32 request, ef_addr32 result)
 
 void ui_report_missing_record(ef_addr32 message)
 {
-    (void)message;
+    if (message == 0x191568u)
+        stop_at_guest_boundary(0xeaaf4u);
     fatal_unexpected("X-32 350Bh returned an error");
+}
+
+void guest_report_parser_enum_error(ef_addr32 format, ef_addr32 token, uint32_t context)
+{
+    if (token == 0x4644f0u && !context) {
+        if (format == 0x19158cu)
+            stop_at_guest_boundary(0xeabe8u);
+        if (format == 0x191550u)
+            stop_at_guest_boundary(0xeaab0u);
+    }
+    fatal_unexpected("unknown menu file error");
 }
 
 void guest_string_copy(ef_addr32 dest, ef_addr32 src)
@@ -719,6 +731,7 @@ void guest_fn_eb478(ef_addr32 text)
         (text != TACTCOM_PROBE_FRAME + 0xa0u &&
          text != TACTCOM_VIEW_FRAME && text != TACTCOM_SEQ_FRAME &&
          text != TACTCOM_AID_FRAME && text != CLUMP_PATH &&
+         text != 0x004644f0u &&
          text != native_iff_frame() + 8u && text != 0x00419560u &&
          !(pool_handlers && text >= EF_U32(0x146e18u) &&
            text < EF_U32(0x146e1cu))))
@@ -786,6 +799,15 @@ static size_t clump_string_length(ef_addr32 address);
 
 void guest_fn_9ca57(ef_addr32 dst, ef_addr32 src)
 {
+    if (x32_probe_active && dst == 0x004644f0u) {
+        const char *path = ef_decomp_memory_span(dst, 0x90u);
+        const char *part = ef_decomp_memory_span(src, 0x90u);
+        if (!path || !part || !memchr(path, 0, 0x90u) || !memchr(part, 0, 0x90u) ||
+            strlen(path) + strlen(part) >= 0x90u)
+            stop_at_guest_boundary(0xeabe8u);
+        (void)strcat_9ca57(dst, src);
+        return;
+    }
     if (clump_descriptor && dst == CLUMP_PATH) {
         if (clump_string_length(dst) + clump_string_length(src) >= 80u)
             stop_at_guest_boundary(0xea270u);
@@ -928,6 +950,8 @@ uint32_t guest_fn_9ccb8(ef_addr32 path)
     size_t length, suffix_length;
     int32_t handle;
     uint32_t read_count;
+    if (x32_probe_active && clump_count == 2u && path == 0x4644f0u)
+        return open_slot_a7900(0, 0, 0, 0, path);
     const ef_addr32 header = path + (path == TACTCOM_VIEW_FRAME ? 0x98u :
                                     path == TACTCOM_AID_FRAME ? 0xa0u : 0x80u);
     const ef_addr32 suffix_addr = path == TACTCOM_VIEW_FRAME ? 0x00182794u :
@@ -990,13 +1014,23 @@ uint32_t guest_fn_9d060(uint32_t size)
     return alloc_or_abort_9d060(size);
 }
 
+uint32_t guest_fn_a7ac8(uint32_t handle, uint32_t offset)
+{
+    return seek_current_a7ac8(0, 0, 0, 0, handle, offset);
+}
+
 uint32_t guest_fn_9cde8(ef_addr32 dest, uint32_t count, uint32_t owner)
 {
     const uint32_t stream = stream_allocated;
     if (x32_probe_active && clump_count == 2u && !stream && owner == 100u) {
         uint32_t bytes = read_handle_a79d4(0, 0, 0, 0, owner, count, dest);
-        if (bytes != count)
+        if (bytes != count) {
+            if (dest == 0x484160u)
+                stop_at_guest_boundary(0xeaab0u);
+            if (dest == 0x474368u || dest == native_playback_size_cell)
+                stop_at_guest_boundary(0xeaaf4u);
             stop_at_guest_boundary(0xaa5c4u);
+        }
         return bytes;
     }
     if (!probing || !main_probe_active || !stream_allocated ||
@@ -2094,6 +2128,11 @@ void guest_fn_cdf48(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 
 void menu_call_b3f48(void) { (void)get_global_b3f48(); }
 void menu_seed_a45e4(uint32_t seed) { set_patch_dword_a45e4(0, 0, 0, 0, seed); }
+void guest_fn_e9a24(uint32_t count, uint32_t source, uint32_t destination)
+{
+    (void)copy_blocks_e9a24(count, source, destination);
+}
+
 void menu_call_dc250(void) { toggle_page_dc250(); }
 void menu_call_dcc10(void) { reset_clip_dcc10(); }
 void menu_call_dcc54(void) { reset_clip_dcc54(); }
@@ -2847,7 +2886,11 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0xa9d48u && stopped != 0xa992cu && stopped != 0x28744u &&
         stopped != 0xa9990u && stopped != 0xb3f50u && stopped != 0xa9900u &&
         stopped != 0xa81e4u && stopped != 0xa80b0u && stopped != 0xa7d34u &&
-        stopped != 0x80374u && stopped != 0xeac48u &&
+        stopped != 0x80374u && stopped != 0xeabe8u &&
+        stopped != 0xeaab0u && stopped != 0xeaaf4u && stopped != 0xf9ee0u &&
+        stopped != 0xc38ccu && stopped != 0x10dfecu && stopped != 0xeac48u &&
+        stopped != 0xa8718u && stopped != 0xde580u && stopped != 0xde5f4u &&
+        stopped != 0xeab44u &&
         stopped != 0xa8a38u && stopped != 0xa8958u &&
         stopped != 0xa9130u && stopped != 0xa944cu && stopped != 0xa9724u &&
         stopped != 0xa9878u && stopped != 0xa9bd0u && stopped != 0xa9becu &&

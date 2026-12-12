@@ -1,1 +1,95 @@
-{"address":"0x000eaaf4","function_size":79,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000eaaf4",
+  "function_size": 79,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "block_0",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x160644",
+          "hex": "00000400"
+        },
+        {
+          "address": "0x40d1ec",
+          "hex": "00001f00"
+        },
+        {
+          "address": "0x40d1e4",
+          "hex": "04001f00"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "00000000"
+        }
+      ]
+    },
+    {
+      "name": "block_1",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x160644",
+          "hex": "00000400"
+        },
+        {
+          "address": "0x40d1ec",
+          "hex": "00001f00"
+        },
+        {
+          "address": "0x40d1e4",
+          "hex": "05001f00"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0100000000"
+        }
+      ]
+    },
+    {
+      "name": "block_19",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x160644",
+          "hex": "00000400"
+        },
+        {
+          "address": "0x40d1ec",
+          "hex": "00001f00"
+        },
+        {
+          "address": "0x40d1e4",
+          "hex": "17001f00"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "13000000000102030405060708090a0b0c0d0e0f101112"
+        }
+      ]
+    },
+    {
+      "name": "block_128",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x160644",
+          "hex": "00000400"
+        },
+        {
+          "address": "0x40d1ec",
+          "hex": "00001f00"
+        },
+        {
+          "address": "0x40d1e4",
+          "hex": "84001f00"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "80000000000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+        }
+      ]
+    }
+  ]
+}

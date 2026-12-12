@@ -1,1 +1,36 @@
-{"address":"0x000eabe8","function_size":93,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000eabe8",
+  "function_size": 93,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "animation_path",
+      "registers": {
+        "eax": 2031616
+      },
+      "memory": [
+        {
+          "address": "0x132aa8",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x1e0000",
+          "hex": "4241534500"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "7465737400"
+        },
+        {
+          "address": "0x132ab4",
+          "hex": "24380c00"
+        },
+        {
+          "address": "0x146e40",
+          "hex": "01000000"
+        }
+      ]
+    }
+  ],
+  "notes": "Use the frame pointer getter as a nonzero file-size callback."
+}

@@ -25,10 +25,14 @@
 
 uint32_t native_video_bios(uint32_t ax);
 void native_real_mode_call(const uint32_t in[7], uint32_t out[7]);
+uint32_t native_decode_rj(ef_addr32 destination, ef_addr32 packed,
+                          uint32_t bytes, uint32_t capacity);
 void native_menu_boundary(uint32_t address);
 ef_addr32 native_palette_frame(void);
 ef_addr32 native_iff_frame(void);
 ef_addr32 native_menu_frame(void);
+/* Shared by the animation block reader and decoder. */
+#define native_playback_size_cell (native_menu_frame() + 0x120u)
 void native_menu_interval(ef_addr32 dest, int32_t interval);
 void native_menu_path(ef_addr32 dest, uint32_t capacity, ef_addr32 name,
                       ef_addr32 base, ef_addr32 prefix);

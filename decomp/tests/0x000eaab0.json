@@ -1,1 +1,34 @@
-{"address":"0x000eaab0","function_size":65,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000eaab0",
+  "function_size": 65,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "memory_header",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x9ccb8",
+          "hex": "b800000400c3"
+        },
+        {
+          "address": "0x40d1ec",
+          "hex": "00001f00"
+        },
+        {
+          "address": "0x40d1e4",
+          "hex": "06031f00"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "48454144"
+        },
+        {
+          "address": "0x1f0302",
+          "hex": "5441494c"
+        }
+      ]
+    }
+  ],
+  "notes": "Synthetic open stub returns the memory stream flag 0x40000. The original read router consumes the header."
+}

@@ -233,6 +233,13 @@ static void clump_fixture(const char *directory, int create)
         [155] = 1, [157] = 5,
         [163] = 'A', [164] = 'B', [165] = '\r', [166] = '\n', [167] = 'C'
     };
+    static const char animation[0x31d] = {
+        [0] = 7, [4] = 21, [0x303] = 42, [0x306] = 19,
+        /* Fourteen RJ literals, then an end marker. The first plane
+         * skips one pixel and writes a pair, the others have no runs. */
+        [0x30a] = 3, 0, 1, 0, 1, 0, 1, 0, 17, 23, 0, 0, 0, 0, 0, 0,
+        0, -64, 0
+    };
     /* Eight compressed planes, one pixel per bit and one bit per plane. */
     static const char picture[] = {
         'F','O','R','M', 0,0,0,60, 'I','L','B','M',
@@ -241,6 +248,7 @@ static void clump_fixture(const char *directory, int create)
         'B','O','D','Y', 0,0,0,16, 0,-128,0,64,0,32,0,16,0,8,0,4,0,2,0,1
     };
     static const struct { const char *name, *data; size_t size; } files[] = {
+        { "test.256", animation, sizeof(animation) },
         { "gui.par", menu, sizeof(menu) },
         { "title4.lbm", picture, sizeof(picture) },
         { "title5.lbm", picture, sizeof(picture) },
@@ -2051,6 +2059,10 @@ int main(void)
                     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
                     setup_views_probe();
                     clump_fixture(game_dir, 1);
+                    strcpy(ef_guest_memory_ptr(0x19157cu), "\\");
+                    strcpy(ef_guest_memory_ptr(0x191584u), ".256");
+                    strcpy(ef_guest_memory_ptr(0x1915b8u), "INTROGEN_FIX");
+                    strcpy(ef_guest_memory_ptr(0x1915c8u), "effect123");
                     EF_U32(0x417254u) = 0x41952fu;
                     EF_U32(0x417258u) = 0x419502u;
                     EF_U32(0x417260u) = 0x4194e4u;
@@ -2072,7 +2084,16 @@ int main(void)
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xeac48u);
+                    assert(stop == 0xa8718u);
+                    assert(EF_U16(0x484160u) == 7u);
+                    assert(EF_U8(0x484164u) == 21u);
+                    assert(EF_U8(0x484463u) == 42u);
+                    assert(EF_U16(0x484466u) == 0u);
+                    assert(EF_U32(0x484150u) == 0x31du);
+                    assert(EF_U8(EF_U32(0x48415cu) + 4u) == 17u);
+                    assert(EF_U8(EF_U32(0x48415cu) + 8u) == 23u);
+                    assert(EF_U16(0x484468u) == 2u);
+                    assert(EF_U8(0x425c8cu) == 21u);
                     assert(EF_U8(0x161156u) == 5u);
                     assert(strcmp(ef_guest_memory_ptr(0x41952fu), "test") == 0);
                     assert(strcmp(ef_guest_memory_ptr(0x419502u), "-12") == 0);
@@ -2125,7 +2146,8 @@ int main(void)
                     assert(EF_U32(0x00132a88u) == 0x12345675u);
                     assert(EF_U16(0x00132a8cu) == 0xabcdu);
                     for (unsigned pixel = 0; pixel < 64000u; ++pixel)
-                        assert(EF_U8(EF_DECOMP_DOS_BASE + 0xa0000u + pixel) == 0);
+                        assert(EF_U8(EF_DECOMP_DOS_BASE + 0xa0000u + pixel) ==
+                               (pixel == 4u ? 17u : pixel == 8u ? 23u : 0u));
                     assert(EF_U8(EF_DECOMP_DOS_BASE + 0xa0000u + 64000u) == 0x55);
                     assert(EF_U8(0xa0000u) == 0x77);
                     for (unsigned i = 0; i < 768u; ++i) {

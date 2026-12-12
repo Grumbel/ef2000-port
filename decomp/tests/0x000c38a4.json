@@ -1,1 +1,61 @@
-{"address":"0x000c38a4","function_size":18,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000c38a4",
+  "function_size": 18,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "clear_0",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x164600",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x1e0000",
+          "hex": "7878787878787878787878787878787878787878787878787878787878787878"
+        }
+      ]
+    },
+    {
+      "name": "clear_1",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x164600",
+          "hex": "01000000"
+        },
+        {
+          "address": "0x1e0000",
+          "hex": "7878787878787878787878787878787878787878787878787878787878787878"
+        }
+      ]
+    },
+    {
+      "name": "clear_29",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x164600",
+          "hex": "1d000000"
+        },
+        {
+          "address": "0x1e0000",
+          "hex": "7878787878787878787878787878787878787878787878787878787878787878"
+        }
+      ]
+    }
+  ]
+}

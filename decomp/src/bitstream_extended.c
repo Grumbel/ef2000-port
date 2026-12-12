@@ -374,12 +374,46 @@ static void copy_rj_words(ef_addr32 source, ef_addr32 destination,
 #pragma aux copy_rj_words = "rep movsw" parm [esi] [edi] [ecx] \
     modify exact [esi edi ecx]
 
+#endif
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+
+/* Matches expand forward, including overlap. Word runs advance a whole
+ * word at a time, as in the original MOVSW loop. */
+static void copy_bitstream_bytes(ef_addr32 src, ef_addr32 dst, uint32_t count)
+{
+    while (count--)
+        EF_U8(dst++) = EF_U8(src++);
+}
+
+static void copy_rj_words(ef_addr32 src, ef_addr32 dst, uint32_t count)
+{
+    while (count--) {
+        EF_U16(dst) = EF_U16(src);
+        dst += 2u;
+        src += 2u;
+    }
+}
+#endif
+
+#if defined(__WATCOMC__) || defined(EF_DECOMP_NATIVE)
 /* RJ refills its sentinel accumulator with a little-endian word. The
  * highest bit is consumed first, while literal bytes share the cursor. */
 typedef struct rj_stream {
     ef_addr32 source;
     uint16_t accumulator;
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 end;
+#endif
 } rj_stream;
+
+#ifdef EF_DECOMP_NATIVE
+static void require_rj_input(const rj_stream *stream, uint32_t bytes)
+{
+    if (bytes > stream->end - stream->source)
+        native_menu_boundary(0xf9ee0u);
+}
+#endif
 
 static uint16_t next_rj_bit(rj_stream *stream)
 {
@@ -387,6 +421,9 @@ static uint16_t next_rj_bit(rj_stream *stream)
     uint16_t bit = word >> 15;
     word <<= 1;
     if (word == 0u) {
+#ifdef EF_DECOMP_NATIVE
+        require_rj_input(stream, 2u);
+#endif
         word = EF_U16(stream->source);
         stream->source += 2u;
         bit = word >> 15;
@@ -424,18 +461,34 @@ static uint16_t read_rj_distance_high(rj_stream *stream)
 
 /* 0xf9ee0. A match with a zero extended length takes a control bit.
  * One resumes decoding and zero ends the stream. */
+#ifdef EF_DECOMP_NATIVE
+uint32_t native_decode_rj(ef_addr32 destination, ef_addr32 packed,
+                          uint32_t bytes, uint32_t capacity)
+#else
 uint16_t decompress_rj_stream(ef_addr32 destination, ef_addr32 packed)
+#endif
 {
     rj_stream stream;
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 start = destination;
+    stream.end = packed + 8u + bytes;
+#endif
     stream.source = packed + 8u;
     stream.accumulator = 0x8000u;
+#ifdef __WATCOMC__
     clear_bitstream_direction();
+#endif
 
     for (;;) {
         uint16_t length;
         uint16_t distance_high = 0u;
         uint32_t distance;
         if (next_rj_bit(&stream) == 0u) {
+#ifdef EF_DECOMP_NATIVE
+            require_rj_input(&stream, 1u);
+            if (destination - start >= capacity)
+                native_menu_boundary(0xf9ee0u);
+#endif
             copy_bitstream_bytes(stream.source++, destination++, 1u);
             continue;
         }
@@ -444,10 +497,17 @@ uint16_t decompress_rj_stream(ef_addr32 destination, ef_addr32 packed)
             if (next_rj_bit(&stream) != 0u) {
                 length = 3u;
                 if (next_rj_bit(&stream) != 0u) {
+#ifdef EF_DECOMP_NATIVE
+                    require_rj_input(&stream, 1u);
+#endif
                     length = EF_U8(stream.source++);
                     if (length == 0u) {
                         if (next_rj_bit(&stream) == 0u)
+#ifdef EF_DECOMP_NATIVE
+                            return destination - start;
+#else
                             return stream.accumulator;
+#endif
                         continue;
                     }
                     length += 8u;
@@ -460,6 +520,11 @@ uint16_t decompress_rj_stream(ef_addr32 destination, ef_addr32 packed)
                 length = (uint16_t)(2u * (length - 1u) + next_rj_bit(&stream));
                 if (length == 9u) {
                     uint16_t words = (uint16_t)(2u * (3u + read_rj_bits(&stream, 4u)));
+#ifdef EF_DECOMP_NATIVE
+                    require_rj_input(&stream, 2u * words);
+                    if (2u * words > capacity - (destination - start))
+                        native_menu_boundary(0xf9ee0u);
+#endif
                     copy_rj_words(stream.source, destination, words);
                     stream.source += 2u * words;
                     destination += 2u * words;
@@ -468,7 +533,16 @@ uint16_t decompress_rj_stream(ef_addr32 destination, ef_addr32 packed)
             }
             distance_high = read_rj_distance_high(&stream);
         }
+#ifdef EF_DECOMP_NATIVE
+        require_rj_input(&stream, 1u);
+        if (length > capacity - (destination - start))
+            native_menu_boundary(0xf9ee0u);
+#endif
         distance = ((uint32_t)distance_high << 8) | EF_U8(stream.source++);
+#ifdef EF_DECOMP_NATIVE
+        if (distance >= destination - start)
+            native_menu_boundary(0xf9ee0u);
+#endif
         copy_bitstream_bytes(destination - distance - 1u, destination, length);
         destination += length;
     }

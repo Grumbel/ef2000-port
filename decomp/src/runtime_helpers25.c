@@ -5,6 +5,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 #ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
+#ifdef EF_DECOMP_NATIVE
 #include "ef_native_clump.h"
 #endif
 
@@ -225,7 +228,14 @@ void read_data_block_eaaf4(void)
 {
     uint32_t size = 0x20000u;
 
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 cell = native_playback_size_cell;
+    EF_U32(cell) = size;
+    guest_fn_9cde8(cell, 4u, EF_U32(0x00160644u));
+    size = EF_U32(cell);
+#else
     guest_fn_9cde8((ef_addr32)(uintptr_t)&size, 4u, EF_U32(0x00160644u));
+#endif
     if (size > 0xfde8u)
         ui_report_missing_record(0x00191568u);
     guest_fn_9cde8(0x00474368u, size, EF_U32(0x00160644u));

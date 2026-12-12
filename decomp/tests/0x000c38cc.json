@@ -1,1 +1,139 @@
-{"address":"0x000c38cc","function_size":137,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000","ecx":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000c38cc",
+  "function_size": 137,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "width_0",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15b748",
+          "hex": "02000000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x163204",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+        }
+      ],
+      "stack_args": [
+        2031616
+      ]
+    },
+    {
+      "name": "width_3",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "03000000"
+        },
+        {
+          "address": "0x15b748",
+          "hex": "02000000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x163204",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+        }
+      ],
+      "stack_args": [
+        2031616
+      ]
+    },
+    {
+      "name": "width_8",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "08000000"
+        },
+        {
+          "address": "0x15b748",
+          "hex": "02000000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x163204",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+        }
+      ],
+      "stack_args": [
+        2031616
+      ]
+    },
+    {
+      "name": "width_11",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00001e00"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "0b000000"
+        },
+        {
+          "address": "0x15b748",
+          "hex": "02000000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x163204",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x1f0000",
+          "hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20"
+        }
+      ],
+      "stack_args": [
+        2031616
+      ]
+    }
+  ]
+}

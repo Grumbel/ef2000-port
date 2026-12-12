@@ -15,7 +15,11 @@ void build_data_path_eabe8(ef_addr32 name)
     guest_fn_9ca57(0x004644f0u, 0x0019157cu);
     guest_fn_9ca57(0x004644f0u, name);
     guest_fn_9ca57(0x004644f0u, 0x00191584u);
+#ifdef EF_DECOMP_NATIVE
+    if (!guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), 0x004644f0u))
+#else
     if (((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(0x004644f0u) == 0)
+#endif
         guest_report_parser_enum_error(0x0019158cu, 0x004644f0u, 0);
 }
 

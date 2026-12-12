@@ -151,16 +151,25 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     if (EF_U8(0x0012b0f4u) == 0u && EF_U8(local + 0x10u) != 0u)
         EF_U8(local + 0x10u) = 0u;
 
-#ifdef EF_DECOMP_NATIVE
-    native_menu_boundary(0xeac48u);
-    return;
-#else
     if (initialize_data_playback_eac48(7, 0x00417250u) == 0u) {
         if (EF_U8(record + 0x11u) != 0u &&
             EF_U8(EF_U32(record + 0x13u) + 0x0fu) == 0u) {
+#ifdef EF_DECOMP_NATIVE
+            native_menu_boundary(0xa8718u);
+#else
             draw_scrolling_text_a8718();
             toggle_page_dc250();
+#endif
         }
+#ifdef EF_DECOMP_NATIVE
+        if (EF_U8(record + 9u) == 1u)
+            native_menu_boundary(0xde580u);
+        if (EF_U8(record + 9u) == 2u)
+            native_menu_boundary(0xde5f4u);
+        apply_palette_d663c(0x00425c8cu);
+        native_menu_boundary(0xeab44u);
+    }
+#else
         mode = EF_U8(record + 9u);
         if (mode == 1u)
             fade_palette_in_de580(0x00425c8cu);
