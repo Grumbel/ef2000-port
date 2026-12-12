@@ -4303,3 +4303,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c5e65	finish_renderer_stream			eax,ebx,ecx,edx,esi,edi,ebp	0	Single RET preserves flags and registers; renderer opcode 0 and -4 tail-dispatch to the same entry.
 0x000c1c1c	swap_low_word_c1c1c	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Swap AL and AH, retaining upper EAX. Called at c1d54 and c1d67.
 0x000c1cbc	read_ilbm_header_c1cbc		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	ILBM header callback installed by c3430. Callers c3714 and c36b4 test AL.
+0x000b3e48	init_stack_pool_b3e48			ebx,ecx,edx,esi,edi,ebp	0	Watcom priority 0x50 initializer at 0x195ac0. Allocate menu, state and stack pools.
+0x000b3f0c	release_stack_pool_b3f0c			ebx,ecx,edx,esi,edi,ebp	0	Registered by 0xb3e48. Free the shared allocation and clear pointers.

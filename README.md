@@ -251,8 +251,10 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   The probe clears the frame, switches display mode, sets the black
   palette and copies `gui`. With the launcher's `DID=.` environment it
   decodes both 640×400 title bitmaps from the archive, registers the title
-  callback and resets the key tables. It stops before loading the GUI
-  state (`0xaad7c`). Missing title files stop at `0xc3430`. The virtual
+  callback and resets the key tables. The startup pool supplies the menu
+  arena. The probe reads 28 lists and one group from the German `gui.par`,
+  resolves their references and stops at the GUI dispatcher (`0xa9e70`).
+  Missing title files stop at `0xc3430`. The virtual
   control word and IRQ 13 vector leave the host FP environment unchanged.
   The German installation supplies 3,209 shapes from `clump_3.txt` and
   1,987 sprites from `clump_ss.txt`. The loader preserves packed RA bytes,

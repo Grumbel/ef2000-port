@@ -2233,3 +2233,10 @@ addr	size	type	name	evidence	notes
 0x001621be	144	ef_title_slot[8]	g_title_slots	0xabf24	Shared title pointer at 18-byte intervals
 0x0041eab0	336	char[336]	g_title_words	0xabe24 and 0xac408	Sixteen 21-byte text slots
 0x0041eeca	2	uint16_t	g_title_word_count	0xabe24	Reset with the title text slots
+0x001264dc	4	int32_t	g_pool_handle_config	0xb3e48	Maximum stack pool handles
+0x001264d8	4	uint32_t	g_pool_size_config	0xb3e48	Stack pool capacity in bytes
+0x00146e0c	4	ef_addr32	g_pool_allocation	0xb3e48	Owning heap allocation
+0x00146e14	4	uint32_t	g_stack_pool_capacity	0xb3e48	Initial free space
+0x00146e18	4	ef_addr32	g_menu_pool_base	0xb3e48	64 KiB menu records
+0x00146e1c	4	ef_addr32	g_state_pool_base	0xb3e48	16 KiB state records
+0x001631ec	1	uint8_t	g_pool_initialized	0xb3e48	Watcom pool initializer entered

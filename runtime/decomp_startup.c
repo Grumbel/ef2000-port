@@ -30,7 +30,9 @@ static uint32_t x32_cleanup_hook;
 static uint32_t input_cleanup_hook;
 static int probing;
 static int arena_allocated;
-static int stream_allocated;
+static ef_addr32 stream_allocated;
+static int initializing_pool;
+static unsigned pool_handlers;
 static uint32_t keyboard_led_bytes;
 static int keyboard_ack_pending;
 static jmp_buf main_boundary;
@@ -175,12 +177,13 @@ void guest_fatal_arg(ef_addr32 format, uint32_t value)
 
 /* The two clumps each retain an index and packed data. Their temporary
  * manifests, three video buffers, two title pictures and a temporary
- * file buffer share the first-fit pool beyond the arena. Keep all blocks
+ * file buffer share the first-fit pool with the stack pool allocation
+ * and up to 30 menu list buffers. Keep all blocks
  * below the DID directory and the emulated stack frames. */
 static struct {
     ef_addr32 start;
     uint32_t bytes;
-} startup_blocks[10];
+} startup_blocks[11 + 30];
 static unsigned clump_count, startup_block_count;
 static ef_addr32 clump_descriptor;
 
@@ -228,14 +231,14 @@ void guest_fn_c3f80(uint32_t block)
 uint32_t guest_fn_c3f70(uint32_t size)
 {
     uint32_t stream_address;
-    if (clump_descriptor || (x32_probe_active && clump_count == 2u))
+    if (initializing_pool || clump_descriptor || (x32_probe_active && clump_count == 2u))
         return allocate_startup_block(size);
     if (probing && main_probe_active && arena_allocated && !stream_allocated &&
         size == 0x56cu && requested_arena <= UINT32_MAX - next_allocation) {
-        stream_address = next_allocation + requested_arena;
+        stream_address = allocate_startup_block(size);
         if (!ef_decomp_memory_span(stream_address, size))
             fatal_unexpected("Views stream allocation outside guest RAM");
-        stream_allocated = 1;
+        stream_allocated = stream_address;
         return stream_address;
     }
     if (!probing || arena_allocated || size != requested_arena ||
@@ -639,6 +642,8 @@ static void stop_at_guest_boundary(uint32_t address)
 void guest_fn_2b0(ef_addr32 request, ef_addr32 result)
 {
     uint32_t used = next_allocation + requested_arena;
+    if (pool_handlers)
+        used += startup_blocks[0].bytes;
     if (!probing || !main_probe_active || !arena_allocated ||
         request != 0x00196148u || result != request ||
         EF_U32(request) != 0x350bu || used > EF_DECOMP_RAM_SIZE)
@@ -702,7 +707,7 @@ void guest_tactcom_low_memory_8b417(ef_addr32 required, ef_addr32 missing)
 
 uint32_t guest_fn_9c858_arg(uint32_t name)
 {
-    if (!probing || !main_probe_active || name != 0x0018b154u)
+    if (!probing || !main_probe_active || (name != 0x0018b154u && name != 0x0018d57cu))
         fatal_unexpected("TACTCOM getenv (0x9c858)");
     return getenv_9c858(name);
 }
@@ -984,7 +989,13 @@ uint32_t guest_fn_9d060(uint32_t size)
 
 uint32_t guest_fn_9cde8(ef_addr32 dest, uint32_t count, uint32_t owner)
 {
-    const uint32_t stream = next_allocation + requested_arena;
+    const uint32_t stream = stream_allocated;
+    if (x32_probe_active && clump_count == 2u && !stream && owner == 100u) {
+        uint32_t bytes = read_handle_a79d4(0, 0, 0, 0, owner, count, dest);
+        if (bytes != count)
+            stop_at_guest_boundary(0xaa5c4u);
+        return bytes;
+    }
     if (!probing || !main_probe_active || !stream_allocated ||
         dest != stream + 0x451u || count != 0x100u || owner != 100u ||
         !ef_decomp_memory_span(dest, count) ||
@@ -1001,7 +1012,7 @@ uint32_t guest_fn_9cde8(ef_addr32 dest, uint32_t count, uint32_t owner)
 
 static void check_view_parser_context(ef_addr32 stream)
 {
-    const uint32_t expected = next_allocation + requested_arena;
+    const uint32_t expected = stream_allocated;
     const char *line, *token;
     if (!probing || !main_probe_active || !stream_allocated ||
         stream != expected ||
@@ -1118,6 +1129,7 @@ void guest_tactcom_view_count_boundary_31116(ef_addr32 stream)
 void guest_tactcom_view_release_stream_9d088(ef_addr32 stream)
 {
     check_view_parser_context(stream);
+    guest_release_block(stream);
     stream_allocated = 0;
 }
 
@@ -1615,8 +1627,8 @@ uint32_t EF_CDECL guest_fn_111365_t(uint32_t callback)
     if (probing && main_probe_active && x32_probe_active &&
         x32_virtual_ail_module && ail_irq_critical_exited == 1u &&
         ail_module_lock_count == 4u && callback == 0x000e28c4u &&
-        EF_U32(0x0040d0b0u) == 1u &&
-        EF_U32(0x0040d030u) == 0x000d6da0u &&
+        EF_U32(0x0040d0b0u) == 1u + pool_handlers &&
+        EF_U32(0x0040d030u + 4u * pool_handlers) == 0x000d6da0u &&
         EF_U32(0x00160788u) == 0x0009c398u &&
         EF_U8(0x0015bac5u) == 1u &&
         EF_U8(0x0015f751u) == 1u &&
@@ -2046,6 +2058,30 @@ uint32_t guest_fn_e2af4(uint32_t block)
     return 0;
 }
 
+ef_addr32 native_menu_frame(void)
+{
+    return TACTCOM_PROBE_FRAME;
+}
+
+/* The three original sprintf formats at 0x18d7cc..0x18d7e8 only
+ * interpolate strings. Never use guest data as a host format. */
+void native_menu_path(ef_addr32 dest, uint32_t capacity, ef_addr32 name,
+                      ef_addr32 base, ef_addr32 prefix)
+{
+    char *out = ef_decomp_memory_span(dest, capacity);
+    const char *leaf = ef_guest_memory_ptr(name);
+    const char *dir = base ? ef_guest_memory_ptr(base) : "";
+    const char *lang = prefix ? ef_guest_memory_ptr(prefix) : "";
+    int n = snprintf(out, capacity, "%s%s%s%s%s.par", dir, base ? "\\" : "",
+                     lang, prefix ? "\\" : "", leaf);
+    if (n < 0 || (uint32_t)n >= capacity)
+        stop_at_guest_boundary(0xaad7cu);
+}
+
+uint16_t guest_fn_aa2f8(ef_addr32 node) { return (uint16_t)position_out_of_range_aa2f8(node); }
+void guest_fn_aa198(ef_addr32 node) { resolve_link_at_1(node); }
+void guest_fn_aa1c0(ef_addr32 node) { resolve_link_at_0(node); }
+
 void native_menu_boundary(uint32_t address)
 {
     stop_at_guest_boundary(address);
@@ -2053,8 +2089,8 @@ void native_menu_boundary(uint32_t address)
 
 uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv)
 {
-    if (clump_count != 2u || EF_U32(0x0040d0b0u) != 3u ||
-        EF_U32(0x0040d038u) != 0x8b260u)
+    if (clump_count != 2u || EF_U32(0x0040d0b0u) != 3u + pool_handlers ||
+        EF_U32(0x0040d038u + 4u * pool_handlers) != 0x8b260u)
         fatal_unexpected("main control before clump cleanup registration");
     if (!x32_probe_active || argc != 2u || argv != GUI_ARGV)
         stop_at_guest_boundary(0xaaee8u);
@@ -2087,6 +2123,7 @@ static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
     requested_arena = arena_size;
     hook_registrations = 0;
     release_hook = 0;
+    initializing_pool = pool_handlers = 0;
     arena_allocated = 0;
     stream_allocated = 0;
     keyboard_led_bytes = 0;
@@ -2652,6 +2689,15 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
             EF_U32(GUI_ARGV + 8u) = 0;
             memcpy(ef_guest_memory_ptr(EF_U32(GUI_ARGV)), program, sizeof(program));
             memcpy(ef_guest_memory_ptr(EF_U32(GUI_ARGV + 4u)), "gui", 4u);
+            /* The pinned image registers this priority-80 constructor
+             * before main. A synthetic image may omit the CRT table. */
+            if (EF_U32(0x00195ac2u) == 0xb3e48u && EF_U8(0x00195ac0u) != 2u) {
+                initializing_pool = 1;
+                init_stack_pool_b3e48();
+                initializing_pool = 0;
+                EF_U8(0x00195ac0u) = 2u;
+                pool_handlers = 1;
+            }
             (void)candidate_game_main(2u, GUI_ARGV);
         } else {
             (void)candidate_game_main(argc, argv);
@@ -2718,7 +2764,9 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x120746u && stopped != 0xea270u && stopped != 0xaaee8u &&
         stopped != 0x9cc28u && stopped != 0xea1a0u && stopped != 0xa7b3cu &&
         stopped != 0xc3f70u && stopped != 0xc3430u && stopped != 0xc3714u &&
-        stopped != 0xc3584u && stopped != 0xaad7cu && stopped != 0xfc3d0u && stopped != 0xf4347u &&
+        stopped != 0xc3584u && stopped != 0xaad7cu &&
+        stopped != 0xaa5c4u && stopped != 0xa7b98u && stopped != 0xa9e70u &&
+        stopped != 0xfc3d0u && stopped != 0xf4347u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {
         if (reason && reason_capacity)

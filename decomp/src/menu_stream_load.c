@@ -3,6 +3,16 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+static uint16_t read_count(uint32_t handle)
+{
+    ef_addr32 cell = native_menu_frame() + 0x118u;
+    guest_fn_9cde8(cell, 2u, handle);
+    return EF_U16(cell);
+}
+#endif
+
 static ef_addr32 read_record(uint32_t size, uint32_t handle)
 {
     ef_addr32 record = menu_allocate_a7b98(size);
@@ -39,7 +49,14 @@ void load_menu_stream_aa5c4(uint32_t handle)
     ef_addr32 record, group, node, payload;
     uint32_t size;
     EF_U32(0x4191fcu) = 0u;
+#ifdef EF_DECOMP_NATIVE
+    list_count = read_count(handle);
+    /* 30 slots of 21 bytes from 0x419218 to the flags at 0x41948e. */
+    if (list_count > 30u)
+        native_menu_boundary(0xaa5c4u);
+#else
     guest_fn_9cde8((ef_addr32)(uintptr_t)&list_count, 2u, handle);
+#endif
     for (i = 0; (int32_t)(int16_t)i < (int32_t)list_count; ++i) {
         record = read_record(0x1eu, handle);
         EF_U32(record) = EF_U32(record + 4u) = 0u;
@@ -47,7 +64,11 @@ void load_menu_stream_aa5c4(uint32_t handle)
     }
     EF_U32(0x419200u) = 0u;
     EF_U16(0x4194c2u) = 0u;
+#ifdef EF_DECOMP_NATIVE
+    group_count = read_count(handle);
+#else
     guest_fn_9cde8((ef_addr32)(uintptr_t)&group_count, 2u, handle);
+#endif
     for (i = 0; (int32_t)(int16_t)i < (int32_t)group_count; ++i) {
         group = read_record(0x19u, handle);
         EF_U32(group) = EF_U32(group + 4u) = 0u;

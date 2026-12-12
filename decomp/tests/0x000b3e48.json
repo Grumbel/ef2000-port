@@ -1,0 +1,109 @@
+{
+  "address": "0x000b3e48",
+  "function_size": 193,
+  "max_instructions": 10000,
+  "cases": [
+    {
+      "name": "normal",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x1264d8",
+          "hex": "a0f95600"
+        },
+        {
+          "address": "0x1264dc",
+          "hex": "30750000"
+        },
+        {
+          "address": "0x146e2c",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xc3f70",
+          "hex": "a300002200b800002100c3"
+        },
+        {
+          "address": "0x40d0b0",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00002300"
+        },
+        {
+          "address": "0x230000",
+          "hex": "ff0504002200c3"
+        }
+      ]
+    },
+    {
+      "name": "wrap_bias",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x1264d8",
+          "hex": "e8030000"
+        },
+        {
+          "address": "0x1264dc",
+          "hex": "30750000"
+        },
+        {
+          "address": "0x146e2c",
+          "hex": "30750000"
+        },
+        {
+          "address": "0xc3f70",
+          "hex": "a300002200b800002100c3"
+        },
+        {
+          "address": "0x40d0b0",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00002300"
+        },
+        {
+          "address": "0x230000",
+          "hex": "ff0504002200c3"
+        }
+      ]
+    },
+    {
+      "name": "returning_error",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x1264d8",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x1264dc",
+          "hex": "00800000"
+        },
+        {
+          "address": "0x146e2c",
+          "hex": "00000000"
+        },
+        {
+          "address": "0xc3f70",
+          "hex": "a300002200b800002100c3"
+        },
+        {
+          "address": "0x40d0b0",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00002300"
+        },
+        {
+          "address": "0x230000",
+          "hex": "ff0504002200c3"
+        }
+      ]
+    }
+  ]
+}

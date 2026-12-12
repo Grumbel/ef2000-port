@@ -221,6 +221,11 @@ static void setup_views_probe(void)
 
 static void clump_fixture(const char *directory, int create)
 {
+    /* One named list, one group, one opcode-10 reference to list 0. */
+    static const char menu[4 + 30 + 25 + 13 + 9] = {
+        [0] = 1, [11] = 'n', [12] = 'a', [13] = 'm', [14] = 'e',
+        [32] = 1, [46] = 1, [59] = 10
+    };
     /* Eight compressed planes, one pixel per bit and one bit per plane. */
     static const char picture[] = {
         'F','O','R','M', 0,0,0,60, 'I','L','B','M',
@@ -229,6 +234,7 @@ static void clump_fixture(const char *directory, int create)
         'B','O','D','Y', 0,0,0,16, 0,-128,0,64,0,32,0,16,0,8,0,4,0,2,0,1
     };
     static const struct { const char *name, *data; size_t size; } files[] = {
+        { "gui.par", menu, sizeof(menu) },
         { "title4.lbm", picture, sizeof(picture) },
         { "title5.lbm", picture, sizeof(picture) },
         { "shapes.txt", "a\r\nlongname\r\n", 13 },
@@ -2038,6 +2044,11 @@ int main(void)
                     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
                     setup_views_probe();
                     clump_fixture(game_dir, 1);
+                    EF_U8(0x195ac0u) = 1u;
+                    EF_U8(0x195ac1u) = 0x50u;
+                    EF_U32(0x195ac2u) = 0xb3e48u;
+                    EF_U32(0x1264d8u) = 8192u;
+                    EF_U32(0x1264dcu) = 16u;
                     memset(ef_decomp_memory_span(EF_DECOMP_DOS_BASE + 0xa0000u, 64001u),
                            0x55, 64001u);
                     EF_U8(0xa0000u) = 0x77;
@@ -2049,7 +2060,18 @@ int main(void)
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xaad7cu);
+                    assert(stop == 0xa9e70u);
+                    assert(EF_U8(0x195ac0u) == 2u);
+                    assert(EF_U32(0x146e18u) != 0u);
+                    assert(EF_U32(0x146e1cu) == EF_U32(0x146e18u) + 65536u);
+                    assert(EF_U32(0x146e28u) == EF_U32(0x146e1cu) + 16384u);
+                    assert(EF_U32(0x41f370u) == EF_U32(0x146e28u) + 8192u);
+                    assert(EF_U32(0x4191c8u) == EF_U32(0x146e18u) + 77u);
+                    assert(EF_U16(0x4194c4u) == 1u && EF_U16(0x4194c2u) == 1u);
+                    assert(strcmp(ef_guest_memory_ptr(0x419218u), "name") == 0);
+                    assert(EF_U32(0x4191f8u) == EF_U32(0x419200u));
+                    assert(EF_U32(EF_U32(EF_U32(EF_U32(0x419200u) + 8u) + 9u)) ==
+                           EF_U32(0x4191fcu));
                     assert(EF_U32(0x41ed80u) == 0x84dbcu);
                     assert(EF_U32(0x41ec1cu) != EF_U32(0x41ec24u));
                     for (unsigned x = 0; x < 8; ++x) {
@@ -2057,7 +2079,7 @@ int main(void)
                         assert(EF_U8(EF_U32(0x41ec24u) + x) == (1u << x));
                     }
                     assert(EF_U8(0x0015b7d0u) == 1u);
-                    assert(strcmp(ef_guest_memory_ptr(0x00419160u), "gui") == 0);
+                    assert(EF_U8(0x00419160u) == EF_U8(0x18d544u));
                     assert(EF_U16(0x0015b75cu) == 3u);
                     assert(EF_U32(0x0015b744u) == 320u);
                     assert(EF_U32(0x0015b748u) == 200u);
@@ -2084,13 +2106,13 @@ int main(void)
                         assert(EF_U8(0x00420a90u + i) == 0u);
                         assert(EF_U8(0x0017cfc0u + i) == 3u + 2u * (i % 3u));
                     }
-                    assert(EF_U32(0x0040d0b0u) == 5u);
-                    assert(EF_U32(0x0040d040u) == 0xabf54u);
-                    assert(EF_U32(0x0040d03cu) == 0xcdc64u);
-                    assert(EF_U32(0x0040d038u) == 0x8b260u);
+                    assert(EF_U32(0x0040d0b0u) == 6u);
+                    assert(EF_U32(0x0040d044u) == 0xabf54u);
+                    assert(EF_U32(0x0040d040u) == 0xcdc64u);
+                    assert(EF_U32(0x0040d03cu) == 0x8b260u);
                     check_clump_indices();
                     clump_fixture(game_dir, 0);
-                    assert(EF_U32(0x0040d034u) == 0x7acu);
+                    assert(EF_U32(0x0040d038u) == 0x7acu);
                     assert(EF_U32(0x0017e5e0u) == 0x10dc41u);
                     assert(EF_U8(0x0015f751u) == 1u);
                     assert(EF_U32(0x0015b620u) == 0xe28e0u);
@@ -2104,6 +2126,10 @@ int main(void)
                     assert(EF_U16(0x000fe624u) == 0x5678u);
                     assert(EF_U8(0x0015b72eu) == 1u);
                     assert(EF_U8(0x00196192u + 0x34u) == 10u);
+                    assert(EF_U32(0x0040d030u) == 0xb3f0cu);
+                    release_stack_pool_b3f0c();
+                    assert(!EF_U32(0x146e18u) && !EF_U32(0x41f370u));
+                    release_stack_pool_b3f0c();
                     ef_decomp_memory_release();
 
                     /* A detected coprocessor requires a DOS vector service.

@@ -95,3 +95,11 @@ decomp/src/game_helpers88.c
 decomp/src/title_bitmaps.c
 decomp/src/resource_file_callbacks.c
 decomp/src/parser_key_reset.c
+decomp/src/pool_block.c
+decomp/src/list_helpers.c
+decomp/src/menu_arena.c
+decomp/src/menu_list_resolve.c
+decomp/src/menu_scene_resolve.c
+decomp/src/menu_pointer_fixup.c
+decomp/src/menu_stream_load.c
+decomp/src/small_wrappers3.c

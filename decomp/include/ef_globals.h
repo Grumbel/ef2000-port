@@ -8,6 +8,18 @@
 #include "ef_structs/clump.h"
 #include "ef_structs/title.h"
 
+extern int32_t g_pool_handle_config; /* 0x001264dc */
+extern uint32_t g_pool_size_config; /* 0x001264d8 */
+extern ef_addr32 g_pool_allocation; /* 0x00146e0c */
+extern uint32_t g_stack_pool_capacity; /* 0x00146e14 */
+extern ef_addr32 g_menu_pool_base; /* 0x00146e18 */
+extern ef_addr32 g_state_pool_base; /* 0x00146e1c */
+extern uint8_t g_pool_initialized; /* 0x001631ec */
+extern int32_t g_stack_pool_handle_limit; /* 0x00146e10 */
+extern ef_addr32 g_stack_pool_base; /* 0x00146e28 */
+extern ef_addr32 g_stack_pool_handle_table; /* 0x0041f370 */
+
+
 extern ef_title_slot g_title_slots[8];
 extern char g_title_words[336];
 extern uint16_t g_title_word_count;

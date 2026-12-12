@@ -10,7 +10,11 @@ static void report_name_error(ef_addr32 message)
 #else
     typedef void (*Reporter)(ef_addr32);
 #endif
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr1_x(EF_U32(0x132a74u), message);
+#else
     ((Reporter)(uintptr_t)EF_U32(0x132a74u))(message);
+#endif
 }
 
 /* 0xaa3dc, 176 bytes. Walk the linked list at 0x4191fc for as many entries as the signed word at 0x4194c4 says: copy each entry's name (+9) into the 21-byte slots at 0x419218, record its flag byte (+8) at 0x41948e+index, and for flagged entries allocate a 21-byte block (stored at 0x418708 + 4 * index) preset with the 5 bytes from 0x18d8e4, for unflagged ones store 0. Reports errors through 0x132a74 when the list ends early or an allocation fails. */

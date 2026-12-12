@@ -21,8 +21,12 @@ void resolve_scene_groups_aa350(void)
 #else
                     typedef void (*Reporter)(ef_addr32, int32_t, int32_t);
 #endif
+#ifdef EF_DECOMP_NATIVE
+                    guest_callptr1_x(EF_U32(0x132a74u), 0x18d888u);
+#else
                     ((Reporter)(uintptr_t)EF_U32(0x132a74u))(
                         0x18d888u, (int32_t)(int16_t)i, (int32_t)(int16_t)j);
+#endif
                 }
                 resolve_child_aa2b4(EF_U32(node + 9u));
                 guest_fn_aa198(EF_U32(node + 9u));

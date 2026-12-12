@@ -1,1 +1,103 @@
-{"address":"0x000aa1e4","function_size":66,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000aa1e4",
+  "function_size": 66,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "empty",
+      "registers": {
+        "eax": "0x210000"
+      },
+      "memory": [
+        {
+          "address": "0x4191fc",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x4194c4",
+          "hex": "0000"
+        },
+        {
+          "address": "0x212000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x213000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "efbeadde"
+        },
+        {
+          "address": "0x210004",
+          "hex": "efbeadde"
+        }
+      ]
+    },
+    {
+      "name": "single",
+      "registers": {
+        "eax": "0x210000"
+      },
+      "memory": [
+        {
+          "address": "0x4191fc",
+          "hex": "00202100"
+        },
+        {
+          "address": "0x4194c4",
+          "hex": "0100"
+        },
+        {
+          "address": "0x212000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x213000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "efbeadde"
+        },
+        {
+          "address": "0x210004",
+          "hex": "efbeadde"
+        }
+      ]
+    },
+    {
+      "name": "walk_and_wrap",
+      "registers": {
+        "eax": "0x210000"
+      },
+      "memory": [
+        {
+          "address": "0x4191fc",
+          "hex": "00202100"
+        },
+        {
+          "address": "0x4194c4",
+          "hex": "ffff"
+        },
+        {
+          "address": "0x212000",
+          "hex": "00302100"
+        },
+        {
+          "address": "0x213000",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "efbeadde"
+        },
+        {
+          "address": "0x210004",
+          "hex": "efbeadde"
+        }
+      ]
+    }
+  ]
+}

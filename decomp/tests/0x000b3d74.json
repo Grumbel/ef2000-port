@@ -1,1 +1,51 @@
-{"address":"0x000b3d74","function_size":57,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000b3d74",
+  "function_size": 57,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "initial",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e10",
+          "hex": "30750000"
+        },
+        {
+          "address": "0x146e14",
+          "hex": "a0f95600"
+        },
+        {
+          "address": "0x146e2c",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x146e24",
+          "hex": "ffff"
+        }
+      ]
+    },
+    {
+      "name": "rollover",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e10",
+          "hex": "30750000"
+        },
+        {
+          "address": "0x146e14",
+          "hex": "a0f95600"
+        },
+        {
+          "address": "0x146e2c",
+          "hex": "30750000"
+        },
+        {
+          "address": "0x146e24",
+          "hex": "ffff"
+        }
+      ]
+    }
+  ]
+}

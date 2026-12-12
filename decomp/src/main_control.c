@@ -55,7 +55,8 @@ uint32_t main_control_loop(int32_t argc, ef_addr32 argv)
     register_callback_84d94();
 #ifdef EF_DECOMP_NATIVE
     reset_key_tables_a9bfc();
-    native_menu_boundary(0xaad7cu);
+    if (load_named_state_aad7c(0x00419160u))
+        native_menu_boundary(0xa9e70u);
 #else
     do {
         reset_key_tables_a9bfc();

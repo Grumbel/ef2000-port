@@ -2144,6 +2144,8 @@ void free_entry_array_b16c0(ef_addr32 record);
 void free_entry_array_b1700(ef_addr32 record);
 void free_object_array_b17d4(ef_addr32 record);
 void update_ring_b3d74(void);
+void init_stack_pool_b3e48(void);
+void release_stack_pool_b3f0c(void);
 void fill_level_table_ba40c(ef_addr32 table, uint8_t mode);
 void unlink_node_bc594(ef_addr32 node, ef_addr32 head_a, ef_addr32 head_b);
 uint32_t is_kind_bcbc0(uint32_t kind);
