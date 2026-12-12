@@ -110,12 +110,16 @@ void dispatch_menu_state_a9e70(void)
             EF_U8(0x137200u) = 1u;
         if (EF_U8(0x137200u) != 0u) {
             if (EF_U8(0x1371edu) != 0u) {
+#ifdef EF_DECOMP_NATIVE
+                guest_callptr1_x(EF_U32(0x132a74u), 0x18d850u);
+#else
 #ifdef __WATCOMC__
                 typedef void (__cdecl *Reporter)(ef_addr32);
 #else
                 typedef void (*Reporter)(ef_addr32);
 #endif
                 ((Reporter)(uintptr_t)EF_U32(0x132a74u))(0x18d850u);
+#endif
             }
             menu_call_a9d48();
         }

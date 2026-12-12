@@ -222,9 +222,12 @@ static void setup_views_probe(void)
 static void clump_fixture(const char *directory, int create)
 {
     /* One named list, one group, one opcode-10 reference to list 0. */
-    static const char menu[4 + 30 + 25 + 13 + 9] = {
+    static const char menu[4 + 30 + 25 + 2 * (13 + 9)] = {
         [0] = 1, [11] = 'n', [12] = 'a', [13] = 'm', [14] = 'e',
-        [32] = 1, [46] = 1, [59] = 10
+        [32] = 1, [46] = 2,
+        /* Set name to 40, then add 2 through the next instruction. */
+        [59] = 10, [77] = 40,
+        [81] = 10, [98] = 1, [99] = 2
     };
     /* Eight compressed planes, one pixel per bit and one bit per plane. */
     static const char picture[] = {
@@ -2060,13 +2063,18 @@ int main(void)
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xa9e70u);
+                    assert(stop == 0xcd554u);
+                    assert(EF_U32(0x418708u) == 42u);
+                    assert(EF_U32(0xa45a4u) == 0x31415926u);
+                    assert(EF_U8(0x15bdd1u) == 0u);
+                    assert(EF_U32(0x17cf9cu) == 0u && EF_U32(0x17cfa0u) == 319u);
+                    assert(EF_U32(0x17cfa4u) == 0u && EF_U32(0x17cfa8u) == 199u);
                     assert(EF_U8(0x195ac0u) == 2u);
                     assert(EF_U32(0x146e18u) != 0u);
                     assert(EF_U32(0x146e1cu) == EF_U32(0x146e18u) + 65536u);
                     assert(EF_U32(0x146e28u) == EF_U32(0x146e1cu) + 16384u);
                     assert(EF_U32(0x41f370u) == EF_U32(0x146e28u) + 8192u);
-                    assert(EF_U32(0x4191c8u) == EF_U32(0x146e18u) + 77u);
+                    assert(EF_U32(0x4191c8u) == EF_U32(0x146e18u) + 99u);
                     assert(EF_U16(0x4194c4u) == 1u && EF_U16(0x4194c2u) == 1u);
                     assert(strcmp(ef_guest_memory_ptr(0x419218u), "name") == 0);
                     assert(EF_U32(0x4191f8u) == EF_U32(0x419200u));

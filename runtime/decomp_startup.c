@@ -718,7 +718,9 @@ void guest_fn_eb478(ef_addr32 text)
         (text != TACTCOM_PROBE_FRAME + 0xa0u &&
          text != TACTCOM_VIEW_FRAME && text != TACTCOM_SEQ_FRAME &&
          text != TACTCOM_AID_FRAME && text != CLUMP_PATH &&
-         text != native_iff_frame() + 8u && text != 0x00419560u))
+         text != native_iff_frame() + 8u && text != 0x00419560u &&
+         !(pool_handlers && text >= EF_U32(0x146e18u) &&
+           text < EF_U32(0x146e1cu))))
         fatal_unexpected("TACTCOM pathname lowercase (0xeb478)");
     (void)lowercase_string(text);
 }
@@ -2009,7 +2011,8 @@ uint32_t native_video_bios(uint32_t ax)
 
 void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
 {
-    if (arg != 0u)
+    /* The linear VGA drivers share both logical pages. */
+    if (arg > 1u)
         stop_at_guest_boundary(fn);
     switch (fn) {
     case 0xc399cu: select_buffer_15b758_both(); break;
@@ -2081,6 +2084,54 @@ void native_menu_path(ef_addr32 dest, uint32_t capacity, ef_addr32 name,
 uint16_t guest_fn_aa2f8(ef_addr32 node) { return (uint16_t)position_out_of_range_aa2f8(node); }
 void guest_fn_aa198(ef_addr32 node) { resolve_link_at_1(node); }
 void guest_fn_aa1c0(ef_addr32 node) { resolve_link_at_0(node); }
+
+void guest_fn_eb35c(void) { check_error_flag_eb35c(); }
+void guest_fn_cdf48(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    store_four_dwords_17cf9c(a, b, c, d);
+}
+
+void menu_call_b3f48(void) { (void)get_global_b3f48(); }
+void menu_seed_a45e4(uint32_t seed) { set_patch_dword_a45e4(0, 0, 0, 0, seed); }
+void menu_call_dc250(void) { toggle_page_dc250(); }
+void menu_call_dcc10(void) { reset_clip_dcc10(); }
+void menu_call_dcc54(void) { reset_clip_dcc54(); }
+void menu_call_a9cd0(void) { update_mouse_request_a9cd0(); }
+void menu_op_a983c(ef_addr32 op) { apply_operation_a983c(op); }
+ef_addr32 guest_fn_a7ec4(ef_addr32 name) { return lookup_key_a7ec4(name); }
+void guest_fn_9d749(ef_addr32 dest, ef_addr32 src) { copy_string_9d749(dest, src); }
+int32_t guest_compare_parser_token(ef_addr32 token, ef_addr32 candidate)
+{
+    return guest_strcmp(token, candidate);
+}
+
+/* Stop at the first menu service without a native binding. */
+void menu_call_a9d48(void) { stop_at_guest_boundary(0xa9d48u); }
+void menu_call_a992c(void) { stop_at_guest_boundary(0xa992cu); }
+void menu_call_28744(void) { stop_at_guest_boundary(0x28744u); }
+void menu_call_a9990(void) { stop_at_guest_boundary(0xa9990u); }
+void menu_call_b3f50(void) { stop_at_guest_boundary(0xb3f50u); }
+void menu_call_a9900(void) { stop_at_guest_boundary(0xa9900u); }
+void menu_op_a8bd4(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8bd4u); }
+void menu_op_a8a38(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8a38u); }
+void menu_op_a8958(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8958u); }
+void menu_op_a9130(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9130u); }
+void menu_op_a944c(void) { stop_at_guest_boundary(0xa944cu); }
+void menu_op_a9724(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9724u); }
+void menu_op_a9878(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9878u); }
+void menu_op_a9bd0(void) { stop_at_guest_boundary(0xa9bd0u); }
+void menu_op_a9bec(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9becu); }
+void menu_op_a905c(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa905cu); }
+void menu_op_a9bbc(void) { stop_at_guest_boundary(0xa9bbcu); }
+void menu_op_a99c0(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa99c0u); }
+void menu_op_a9694(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9694u); }
+void menu_op_a9aa8(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9aa8u); }
+void guest_fn_de3b4(int32_t value) { (void)value; stop_at_guest_boundary(0xde3b4u); }
+ef_addr32 menu_select_a9d0c(void)
+{
+    stop_at_guest_boundary(0xa9d0cu);
+    return 0;
+}
 
 void native_menu_boundary(uint32_t address)
 {
@@ -2765,7 +2816,15 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x9cc28u && stopped != 0xea1a0u && stopped != 0xa7b3cu &&
         stopped != 0xc3f70u && stopped != 0xc3430u && stopped != 0xc3714u &&
         stopped != 0xc3584u && stopped != 0xaad7cu &&
-        stopped != 0xaa5c4u && stopped != 0xa7b98u && stopped != 0xa9e70u &&
+        stopped != 0xaa5c4u && stopped != 0xa7b98u &&
+        stopped != 0xa9d48u && stopped != 0xa992cu && stopped != 0x28744u &&
+        stopped != 0xa9990u && stopped != 0xb3f50u && stopped != 0xa9900u &&
+        stopped != 0xa8bd4u && stopped != 0xa8a38u && stopped != 0xa8958u &&
+        stopped != 0xa9130u && stopped != 0xa944cu && stopped != 0xa9724u &&
+        stopped != 0xa9878u && stopped != 0xa9bd0u && stopped != 0xa9becu &&
+        stopped != 0xa905cu && stopped != 0xa9bbcu && stopped != 0xa99c0u &&
+        stopped != 0xa9694u && stopped != 0xa9aa8u && stopped != 0xde3b4u &&
+        stopped != 0xa9d0cu && stopped != 0xcd554u &&
         stopped != 0xfc3d0u && stopped != 0xf4347u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {

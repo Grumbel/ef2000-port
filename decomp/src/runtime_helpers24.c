@@ -212,9 +212,17 @@ void run_named_handler_da190(ef_addr32 table, ef_addr32 name)
 void toggle_page_dc250(void)
 {
     guest_fn_eb35c();
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr_eax_x(EF_U32(0x0015b74cu), EF_U8(0x0015bdd1u));
+#else
     ((void (*)(uint32_t))EF_U32(0x0015b74cu))(EF_U8(0x0015bdd1u));
+#endif
     EF_U8(0x0015bdd1u) = (uint8_t)((EF_U8(0x0015bdd1u) ^ 1u) & 1u);
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr_eax_x(EF_U32(0x0015b750u), EF_U8(0x0015bdd1u));
+#else
     ((void (*)(uint32_t))EF_U32(0x0015b750u))(EF_U8(0x0015bdd1u));
+#endif
 }
 
 /* 0xdc280, 60 bytes. Cycle the page flag through 0..2 around the page callbacks. */

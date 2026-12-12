@@ -16,6 +16,10 @@
 #define g_video_height EF_U32(0x0015b748u)
 #define g_video_present_callback EF_U32(0x0015b74cu)
 #define g_video_prepare_callback EF_U32(0x0015b750u)
+#define g_draw_clip_left EF_S32(0x0017cf9cu)
+#define g_draw_clip_right EF_S32(0x0017cfa0u)
+#define g_draw_clip_top EF_S32(0x0017cfa4u)
+#define g_draw_clip_bottom EF_S32(0x0017cfa8u)
 #define g_runtime_segment_base EF_U32(0x00120cc6u)
 #define g_small_glyph_stride EF_U32(0x001631f4u)
 

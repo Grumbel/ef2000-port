@@ -4,6 +4,9 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* 0xcbef4, 12 bytes. AL if it is 1..4, else 0. */
 uint8_t code_if_one_to_four(uint8_t code)

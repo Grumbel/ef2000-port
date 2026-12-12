@@ -103,3 +103,7 @@ decomp/src/menu_scene_resolve.c
 decomp/src/menu_pointer_fixup.c
 decomp/src/menu_stream_load.c
 decomp/src/small_wrappers3.c
+decomp/src/menu_dispatch.c
+decomp/src/runtime_helpers24.c
+decomp/src/error_gates.c
+decomp/src/parser_key_lookup.c
