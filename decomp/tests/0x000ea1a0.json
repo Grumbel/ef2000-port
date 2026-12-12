@@ -1,1 +1,112 @@
-{"address":"0x000ea1a0","function_size":70,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000ea1a0",
+  "function_size": 70,
+  "notes": "The load stub records the source and destination. The buffer already holds a synthetic record. The diagnostic stub logs both stack arguments.",
+  "cases": [
+    {
+      "name": "plain",
+      "registers": {
+        "eax": "0x1e0100",
+        "edx": "0x1e0080",
+        "ebx": "0x12345678",
+        "ecx": "0x87654321"
+      },
+      "memory": [
+        {
+          "address": "0x1e0100",
+          "hex": "443322110a00000003021e0000000000"
+        },
+        {
+          "address": "0x1e0203",
+          "hex": "0102000034120000abcd"
+        },
+        {
+          "address": "0x9cc28",
+          "hex": "a300031e00891504031e00c3"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00041e00"
+        },
+        {
+          "address": "0x1e0400",
+          "hex": "8b442404a308031e008b442408a30c031e00c3"
+        },
+        {
+          "address": "0x1e0300",
+          "hex": "00000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "ra_expanded_size",
+      "registers": {
+        "eax": "0x1e0100",
+        "edx": "0x1e0080",
+        "ebx": "0x12345678",
+        "ecx": "0x87654321"
+      },
+      "memory": [
+        {
+          "address": "0x1e0100",
+          "hex": "443322110a00000003021e0000000000"
+        },
+        {
+          "address": "0x1e0203",
+          "hex": "5241000034120000abcd"
+        },
+        {
+          "address": "0x9cc28",
+          "hex": "a300031e00891504031e00c3"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00041e00"
+        },
+        {
+          "address": "0x1e0400",
+          "hex": "8b442404a308031e008b442408a30c031e00c3"
+        },
+        {
+          "address": "0x1e0300",
+          "hex": "00000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "jr_error",
+      "registers": {
+        "eax": "0x1e0100",
+        "edx": "0x1e0080",
+        "ebx": "0x12345678",
+        "ecx": "0x87654321"
+      },
+      "memory": [
+        {
+          "address": "0x1e0100",
+          "hex": "443322110a00000003021e0000000000"
+        },
+        {
+          "address": "0x1e0203",
+          "hex": "4a52000034120000abcd"
+        },
+        {
+          "address": "0x9cc28",
+          "hex": "a300031e00891504031e00c3"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00041e00"
+        },
+        {
+          "address": "0x1e0400",
+          "hex": "8b442404a308031e008b442408a30c031e00c3"
+        },
+        {
+          "address": "0x1e0300",
+          "hex": "00000000000000000000000000000000"
+        }
+      ]
+    }
+  ]
+}

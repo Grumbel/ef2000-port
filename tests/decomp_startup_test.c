@@ -57,6 +57,17 @@ static void setup_views_probe(void)
 {
     uint32_t ch;
     g_x87_initial_control_word = 0x127fu;
+    EF_U8(0x0018b158u) = '\\';
+    EF_U32(0x001603f4u) = 0x3800u;
+    EF_U32(0x001603f8u) = 0x3820u;
+    EF_U32(0x001603fcu) = 0x3830u;
+    EF_U32(0x0016040cu) = 0x3840u;
+    EF_U32(0x00160410u) = 0x3860u;
+    EF_U32(0x00160414u) = 0x3870u;
+    memcpy(ef_guest_memory_ptr(0x3800u), "shapes.txt", 11);
+    memcpy(ef_guest_memory_ptr(0x3830u), ".3", 3);
+    memcpy(ef_guest_memory_ptr(0x3840u), "sprites.txt", 12);
+    memcpy(ef_guest_memory_ptr(0x3870u), ".ssd", 5);
     /* Original atoi uses its resident ctype table, not libc's isdigit. */
     for (ch = '0'; ch <= '9'; ++ch)
         EF_U8(0x00195af0u + ch + 1u) = 0x20u;
@@ -186,6 +197,51 @@ static void setup_views_probe(void)
     EF_U32(0x00160a18u) = 0x1800u;
     EF_U32(0x00132ab4u) = 0x0009cb20u;
     EF_U32(0x1800u) = 0x1900u;
+}
+
+static void clump_fixture(const char *directory, int create)
+{
+    static const struct { const char *name, *data; size_t size; } files[] = {
+        { "shapes.txt", "a\r\nlongname\r\n", 13 },
+        { "a.3", "abc", 3 },
+        { "longname.3", "RA\0\0\x34\x12\0\0xy", 10 },
+        { "sprites.txt", "beta\r\n", 6 },
+        { "beta.ssd", "sprite", 6 },
+    };
+    for (unsigned i = 0; i < sizeof(files) / sizeof(*files); ++i) {
+        char path[200];
+        assert(snprintf(path, sizeof(path), "%s/%s", directory, files[i].name)
+               < (int)sizeof(path));
+        if (create) {
+            FILE *f = fopen(path, "wb");
+            assert(f && fwrite(files[i].data, 1, files[i].size, f) == files[i].size);
+            assert(fclose(f) == 0);
+        } else {
+            assert(remove(path) == 0);
+        }
+    }
+}
+
+static void check_clump_indices(void)
+{
+    uint32_t index = EF_U32(0x00160404u), data = EF_U32(0x00160408u);
+    assert(EF_U32(0x00160400u) == 2u);
+    /* Signed hash order reverses the manifest. Packed offsets retain
+     * the original order, but RA publishes its expanded byte count. */
+    assert(EF_U32(index) == 0x811a3b4au);
+    assert(EF_U32(index + 4) == 0x1234u);
+    assert(EF_U32(index + 8) == data + 3);
+    assert(EF_U32(index + 12) == 0u);
+    assert(EF_U32(index + 16) == 0x11616100u);
+    assert(EF_U32(index + 20) == 3u);
+    assert(EF_U32(index + 24) == data);
+    assert(memcmp(ef_guest_memory_ptr(data), "abcRA\0\0\x34\x12\0\0xy", 13) == 0);
+    index = EF_U32(0x0016041cu);
+    assert(EF_U32(0x00160418u) == 1u);
+    assert(EF_U32(index) == 0x4c000d06u);
+    assert(EF_U32(index + 4) == 6u);
+    assert(EF_U32(index + 8) == EF_U32(0x00160420u));
+    assert(memcmp(ef_guest_memory_ptr(EF_U32(index + 8)), "sprite", 6) == 0);
 }
 
 int main(void)
@@ -1924,10 +1980,11 @@ int main(void)
                      * pre-main requests in the original LIFO pool. */
                     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
                     setup_views_probe();
+                    clump_fixture(game_dir, 1);
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xea270u);
+                    assert(stop == 0xaaee8u);
                     assert(native_x87_control_word == 0x1272u);
                     assert(EF_U32(0x00160790u) == 0x1207a3u);
                     assert(EF_U32(0x00132a69u) == 0x10dc4bu);
@@ -1936,7 +1993,10 @@ int main(void)
                     assert(EF_U16(0x00132a94u) == 0x5678u);
                     assert(EF_U32(0x00132a88u) == 0x12345675u);
                     assert(EF_U16(0x00132a8cu) == 0xabcdu);
-                    assert(EF_U32(0x0040d0b0u) == 2u);
+                    assert(EF_U32(0x0040d0b0u) == 3u);
+                    assert(EF_U32(0x0040d038u) == 0x8b260u);
+                    check_clump_indices();
+                    clump_fixture(game_dir, 0);
                     assert(EF_U32(0x0040d034u) == 0x7acu);
                     assert(EF_U32(0x0017e5e0u) == 0x10dc41u);
                     assert(EF_U8(0x0015f751u) == 1u);
@@ -1976,7 +2036,7 @@ int main(void)
                     EF_U32(0x00132a69u) = 0x1234abcdu;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xea270u);
+                    assert(stop == 0xaaee8u);
                     assert(EF_U32(0x00132a69u) == 0x1234abcdu);
                     assert(native_x87_control_word == 0x1272u);
                     native_x87_control_word = 0x0a7fu;

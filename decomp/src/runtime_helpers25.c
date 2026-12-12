@@ -4,6 +4,9 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_clump.h"
+#endif
 
 /* Waits, arena allocator and resource file loading, 0xdead0..0xeaaf4. */
 
@@ -173,7 +176,11 @@ void read_chunk_header_ea1a0(ef_addr32 object, uint32_t source)
 {
     int16_t tag;
 
+#ifdef EF_DECOMP_NATIVE
+    native_clump_read(source, EF_U32(object + 8u), EF_U32(object + 4u));
+#else
     guest_fn_9cc28(source, EF_U32(object + 8u));
+#endif
     tag = (int16_t)EF_U16(EF_U32(object + 8u));
     if (tag == 0x524a)
         guest_fatal_arg(0x00191500u, source);

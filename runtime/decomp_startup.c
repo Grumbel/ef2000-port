@@ -11,6 +11,8 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_native_x87.h"
+#include "ef_native_clump.h"
+#include "ef_structs/clump.h"
 
 #include <iconv.h>
 #include <math.h>
@@ -126,7 +128,8 @@ enum { TACTCOM_PROBE_FRAME = EF_DECOMP_RAM_SIZE - 0x2000u,
        TACTCOM_TEXT_FRAME = TACTCOM_PROBE_FRAME + 0x400u,
        TACTCOM_VIEW_FRAME = TACTCOM_PROBE_FRAME + 0x600u,
        TACTCOM_SEQ_FRAME = TACTCOM_PROBE_FRAME + 0x800u,
-       TACTCOM_AID_FRAME = TACTCOM_PROBE_FRAME + 0xa00u };
+       TACTCOM_AID_FRAME = TACTCOM_PROBE_FRAME + 0xa00u,
+       CLUMP_PATH = TACTCOM_PROBE_FRAME + 0xc00u };
 
 static void fatal_unexpected(const char *service)
 {
@@ -168,13 +171,61 @@ void guest_fatal_arg(ef_addr32 format, uint32_t value)
     abort();
 }
 
-/* Original 0xc3f70 is a jump to the extender-backed allocator. During this
- * narrowly bounded probe only the arena and one Views stream record are
- * modeled. The latter lives beyond the initial arena, not inside its
- * accounting structure. This is not a general X-32 heap implementation. */
+/* The two clumps each retain an index and packed data. Their temporary
+ * manifests share the same first-fit pool beyond the arena. Never let an
+ * allocation overlap the DID directory or the emulated stack frames. */
+static struct {
+    ef_addr32 start;
+    uint32_t bytes;
+} clump_blocks[5];
+static unsigned clump_count, clump_block_count;
+static ef_addr32 clump_descriptor;
+
+static ef_addr32 allocate_clump_block(uint32_t size)
+{
+    ef_addr32 start = (next_allocation + requested_arena + 3u) & ~3u;
+    unsigned i;
+    if (size > EF_DECOMP_DID_BASE || clump_block_count == 5u)
+        stop_at_guest_boundary(0xc3f70u);
+    size = size ? (size + 3u) & ~3u : 4u;
+    for (i = 0; i < clump_block_count; ++i) {
+        if (size <= clump_blocks[i].start - start)
+            break;
+        start = clump_blocks[i].start + clump_blocks[i].bytes;
+    }
+    if (size > EF_DECOMP_DID_BASE - start)
+        stop_at_guest_boundary(0xc3f70u);
+    memmove(clump_blocks + i + 1, clump_blocks + i,
+            (clump_block_count - i) * sizeof(*clump_blocks));
+    ++clump_block_count;
+    clump_blocks[i].start = start;
+    clump_blocks[i].bytes = size;
+    return start;
+}
+
+void guest_release_block(ef_addr32 block)
+{
+    for (unsigned i = 0; i < clump_block_count; ++i) {
+        if (clump_blocks[i].start == block) {
+            --clump_block_count;
+            memmove(clump_blocks + i, clump_blocks + i + 1,
+                    (clump_block_count - i) * sizeof(*clump_blocks));
+            return;
+        }
+    }
+    fatal_unexpected("unknown clump allocation");
+}
+
+void guest_fn_c3f80(uint32_t block)
+{
+    guest_release_block(block);
+}
+
 uint32_t guest_fn_c3f70(uint32_t size)
 {
     uint32_t stream_address;
+    if (clump_descriptor)
+        return allocate_clump_block(size);
     if (probing && main_probe_active && arena_allocated && !stream_allocated &&
         size == 0x56cu && requested_arena <= UINT32_MAX - next_allocation) {
         stream_address = next_allocation + requested_arena;
@@ -197,7 +248,10 @@ void guest_fn_9c3cf(uint32_t handler)
     if (x32_probe_active && handler != 0xe2a50u) {
         if (!probing || !main_probe_active)
             fatal_unexpected("X-32 cleanup outside startup");
-        if (handler == 0xad8u && !x32_cleanup_hook && !arena_allocated)
+        if (handler == 0x8b260u && clump_count == 2u) {
+            if (push_handler_9c3cf(handler) != 0)
+                fatal_unexpected("clump cleanup stack full");
+        } else if (handler == 0xad8u && !x32_cleanup_hook && !arena_allocated)
             x32_cleanup_hook = handler;
         else if (handler == 0x000cd554u && !input_cleanup_hook &&
                  x32_cleanup_hook == 0xad8u && x32_virtual_timer &&
@@ -636,7 +690,7 @@ void guest_fn_eb478(ef_addr32 text)
     if (!probing || !main_probe_active ||
         (text != TACTCOM_PROBE_FRAME + 0xa0u &&
          text != TACTCOM_VIEW_FRAME && text != TACTCOM_SEQ_FRAME &&
-         text != TACTCOM_AID_FRAME))
+         text != TACTCOM_AID_FRAME && text != CLUMP_PATH))
         fatal_unexpected("TACTCOM pathname lowercase (0xeb478)");
     (void)lowercase_string(text);
 }
@@ -697,8 +751,16 @@ void guest_fn_9cfdc_w(uint32_t name)
     select_handlers_9cfdc(name);
 }
 
+static size_t clump_string_length(ef_addr32 address);
+
 void guest_fn_9ca57(ef_addr32 dst, ef_addr32 src)
 {
+    if (clump_descriptor && dst == CLUMP_PATH) {
+        if (clump_string_length(dst) + clump_string_length(src) >= 80u)
+            stop_at_guest_boundary(0xea270u);
+        (void)strcat_9ca57(dst, src);
+        return;
+    }
     if (!probing || !main_probe_active || dst != 0x0040d150u ||
         (src != 0x0018b1b4u && src != EF_U32(0x0012ddb0u)))
         fatal_unexpected("options path concatenation (0x9ca57)");
@@ -1767,19 +1829,123 @@ void guest_fn_81c(void)
         fatal_unexpected("FPE cleanup stack full");
 }
 
+static size_t clump_string_length(ef_addr32 address)
+{
+    const char *s = ef_decomp_memory_span(address, 80u);
+    const char *end = s ? memchr(s, 0, 80u) : NULL;
+    if (!end)
+        stop_at_guest_boundary(0xea270u);
+    return (size_t)(end - s);
+}
+
+ef_addr32 native_clump_path(ef_addr32 descriptor)
+{
+    if (!descriptor || descriptor != clump_descriptor || stream_allocated)
+        fatal_unexpected("invalid native clump frame");
+    /* The two initial copies precede the checked appends at 0x9ca57. */
+    const ef_clump *clump = ef_guest_memory_ptr(descriptor);
+    (void)clump_string_length(clump->name);
+    if (EF_U32(0x00132aa8u))
+        (void)clump_string_length(EF_U32(0x00132aa8u));
+    return CLUMP_PATH;
+}
+
+ef_addr32 native_clump_list(ef_addr32 path, uint32_t size)
+{
+    ef_addr32 list;
+    if (size > 0xffffu)
+        stop_at_guest_boundary(0xb3c04u);
+    list = alloc_zeroed_checked_ea100(size + 1u);
+    if (ef_decomp_files_read_plain(path, list, size) != 1)
+        stop_at_guest_boundary(0xb3c04u);
+    /* The original counts CRs but splits at LFs. Preserve LF-only and
+     * trailing-CR files, while bounding its second pass over the names. */
+    uint32_t returns = 0, lines = 1;
+    for (uint32_t i = 0; i < size && EF_U8(list + i); ++i) {
+        returns += EF_U8(list + i) == '\r';
+        lines += EF_U8(list + i) == '\n';
+    }
+    if (returns > lines)
+        stop_at_guest_boundary(0xea270u);
+    return list;
+}
+
+void native_clump_missing(ef_addr32 path)
+{
+    fprintf(stderr, "Missing clump resource: %s\n", (char *)ef_guest_memory_ptr(path));
+    stop_at_guest_boundary(0xea50cu);
+}
+
+void native_clump_read(ef_addr32 path, ef_addr32 data, uint32_t size)
+{
+    if (size < 2u || size > 0xffffu ||
+        ef_decomp_files_read_raw(path, data, size) != 1)
+        stop_at_guest_boundary(0x9cc28u);
+    /* 0xea1a0 rejects JR, and reads the expanded size at RA + 4. */
+    if (EF_U16(data) == 0x524au || (EF_U16(data) == 0x4152u && size < 8u))
+        stop_at_guest_boundary(0xea1a0u);
+}
+
+uint32_t guest_fn_a7b3c(uint32_t path)
+{
+    int32_t size = file_size_a7b3c(0, 0, 0, 0, path);
+    if (size > 0xffff || size < -1)
+        stop_at_guest_boundary(0xa7b3cu);
+    return (uint32_t)size;
+}
+
+ef_addr32 guest_fn_eb520(uint32_t key, uint32_t index)
+{
+    return lookup_name_entry_eb520(key, index);
+}
+
+uint32_t guest_fn_9c858(ef_addr32 name)
+{
+    return guest_fn_9c858_arg(name);
+}
+
+uint32_t guest_callptr_eaxedx_ret_x(ef_addr32 fn, uint32_t a, uint32_t b)
+{
+    if (fn != 0xea1e8u || !clump_descriptor)
+        fatal_unexpected("unbound record comparator");
+    return (uint32_t)compare_dwords(a, b);
+}
+
+void guest_fn_dedde_x(uint32_t base, uint32_t count, uint32_t width, uint32_t compare)
+{
+    const ef_clump *clump = ef_guest_memory_ptr(clump_descriptor);
+    if (!clump_descriptor || width != sizeof(ef_clump_entry) || compare != 0xea1e8u ||
+        base != clump->index || count != (uint32_t)clump->count)
+        fatal_unexpected("unexpected clump sort");
+    sort_records_dedde(base, count, width, compare);
+    for (uint32_t i = 1; i < count; ++i) {
+        if (compare_dwords(base + (i - 1) * width, base + i * width) > 0)
+            fatal_unexpected("clump index out of order");
+    }
+}
+
 void guest_fn_ea270(ef_addr32 descriptor)
 {
-    if (!x32_probe_active || x32_timer_registrations != 2u ||
-        descriptor != 0x001603f4u)
-        fatal_unexpected("unexpected first clump descriptor");
-    stop_at_guest_boundary(0xea270u);
+    if (!x32_probe_active || x32_timer_registrations != 2u || clump_count >= 2u ||
+        descriptor != (clump_count ? EF_SPRITE_CLUMP : EF_SHAPE_CLUMP))
+        fatal_unexpected("unexpected clump descriptor");
+    clump_descriptor = descriptor;
+    clump_load(descriptor);
+    const ef_clump *clump = ef_guest_memory_ptr(descriptor);
+    fprintf(stderr, "Clump %s: %d entries\n",
+            (const char *)ef_guest_memory_ptr(clump->name), clump->count);
+    clump_descriptor = 0;
+    ++clump_count;
 }
 
 uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv)
 {
     (void)argc;
     (void)argv;
-    fatal_unexpected("main control before TACTCOM (0xaaee8)");
+    if (clump_count != 2u || EF_U32(0x0040d0b0u) != 3u ||
+        EF_U32(0x0040d038u) != 0x8b260u)
+        fatal_unexpected("main control before clump cleanup registration");
+    stop_at_guest_boundary(0xaaee8u);
     return 0;
 }
 
@@ -1800,6 +1966,7 @@ static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
             snprintf(reason, reason_capacity, "arena startup preconditions not met");
         return -1;
     }
+    clump_count = clump_block_count = clump_descriptor = 0;
     next_allocation = base;
     requested_arena = arena_size;
     hook_registrations = 0;
@@ -2362,7 +2529,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         (x32_cleanup_hook != 0xad8u || x32_trap_count != 8u ||
          x32_request_count != 9u + 2u * x32_input_returns ||
          x32_input_returns > 1u ||
-         x32_timer_registrations != x32_input_returns + (stopped == 0xea270u) ||
+         x32_timer_registrations != x32_input_returns + (clump_descriptor != 0u || clump_count != 0u) ||
          EF_U32(0x00196144u) != 16u - x32_request_count ||
          EF_U32(0x00196140u) != 8u - x32_timer_registrations)) {
         if (reason && reason_capacity)
@@ -2409,7 +2576,9 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x98000u && stopped != 0xe28e8u &&
         stopped != 0xd9b30u && stopped != 0xd9c30u &&
         stopped != 0x10d9e0u && stopped != 0x8b52du &&
-        stopped != 0x120746u && stopped != 0xea270u &&
+        stopped != 0x120746u && stopped != 0xea270u && stopped != 0xaaee8u &&
+        stopped != 0x9cc28u && stopped != 0xea1a0u && stopped != 0xa7b3cu &&
+        stopped != 0xc3f70u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {
         if (reason && reason_capacity)

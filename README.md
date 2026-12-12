@@ -244,10 +244,15 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   and stops at digital driver lookup (`0x106514`). With effects and speech
   disabled, music setup stops at `0x97f90`. With all three disabled, the
   timer starts, the runtime installs its virtual x87 hooks and game main
-  reaches the first clump load (`0xea270`, `clump_3.txt`). The virtual
-  control word and IRQ 13 vector leave the host FP environment unchanged.
-  The archive adapter supports members up to 65,535 bytes. JR/RA
-  decompression and the first screen remain pending.
+  loads the shape and sprite clumps before stopping at the main control
+  loop entry (`0xaaee8`). The virtual control word and IRQ 13 vector leave
+  the host FP environment unchanged.
+  The German installation supplies 3,209 shapes from `clump_3.txt` and
+  1,987 sprites from `clump_ss.txt`. The loader preserves packed RA bytes,
+  records expanded sizes and sorts the indices by signed name hash. The
+  original skips absent manifests, so check the reported counts when
+  testing a disposable data copy. Individual members are limited to
+  65,535 bytes. Decompression and the first screen remain pending.
   Host-side diagnostic output uses UTF-8 stderr, not the game's logfile.
   No original x86 instructions run, and neither path renders the first screen.
 - `packages.ef2000-decomp-watcom` compiles all recovered C modules to

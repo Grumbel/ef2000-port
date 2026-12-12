@@ -195,10 +195,9 @@ static FILE *get_stream(uint32_t id)
     return streams[id - 1];
 }
 
-/* The first startup config file is plain text. Reuse the secure DOS path
- * resolution, but explicitly stop at compressed formats rather than silently
- * treating a JR/RA container as the requested text. Never create files. */
-int ef_decomp_files_read_plain(uint32_t name, uint32_t dest, uint32_t length)
+/* Both reads require the exact measured length. Manifests must be
+ * plain text, while clump entries retain their original packed bytes. */
+static int read_exact(uint32_t name, uint32_t dest, uint32_t length, int packed)
 {
     const char *path;
     void *data;
@@ -210,20 +209,20 @@ int ef_decomp_files_read_plain(uint32_t name, uint32_t dest, uint32_t length)
     if (root_fd < 0 || length > 0xffffu ||
         name >= EF_DECOMP_RAM_SIZE ||
         !(data = ef_decomp_memory_span(dest, length)))
-        invalid_file_service("invalid text-file read bounds");
+        invalid_file_service("invalid resource read bounds");
     max_length = EF_DECOMP_RAM_SIZE - name;
     if (max_length > MAX_DOS_PATH)
         max_length = MAX_DOS_PATH;
     path = (const char *)ef_decomp_memory_span(name, max_length);
     if (!path || !memchr(path, 0, max_length))
-        invalid_file_service("invalid text-file path");
+        invalid_file_service("invalid resource path");
     fd = open_dos_path(path);
     if (fd < 0) {
         uint32_t bytes;
         uint8_t *member = archive_member(path, &bytes);
         if (!member)
             return 0;
-        if (bytes == length && (bytes < 2 ||
+        if (bytes == length && (packed || bytes < 2 ||
             (memcmp(member, "JR", 2) && memcmp(member, "RA", 2)))) {
             memcpy(data, member, length);
             result = 1;
@@ -233,8 +232,8 @@ int ef_decomp_files_read_plain(uint32_t name, uint32_t dest, uint32_t length)
     }
     if (fstat(fd, &st) != 0 || st.st_size != (off_t)length ||
         pread(fd, header, header_length, 0) != (ssize_t)header_length ||
-        (header_length == 2 && header[0] == 'J' && header[1] == 'R') ||
-        (header_length == 2 && header[0] == 'R' && header[1] == 'A'))
+        (!packed && header_length == 2 && header[0] == 'J' && header[1] == 'R') ||
+        (!packed && header_length == 2 && header[0] == 'R' && header[1] == 'A'))
         goto done;
     while (read_total < length) {
         ssize_t n = read(fd, (uint8_t *)data + read_total, length - read_total);
@@ -246,6 +245,16 @@ int ef_decomp_files_read_plain(uint32_t name, uint32_t dest, uint32_t length)
 done:
     close(fd);
     return result;
+}
+
+int ef_decomp_files_read_plain(uint32_t name, uint32_t dest, uint32_t length)
+{
+    return read_exact(name, dest, length, 0);
+}
+
+int ef_decomp_files_read_raw(uint32_t name, uint32_t dest, uint32_t length)
+{
+    return read_exact(name, dest, length, 1);
 }
 
 /* 0xbc36a: Watcom fopen wrapper, EAX pathname and EDX mode. The only

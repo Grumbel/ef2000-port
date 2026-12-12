@@ -454,7 +454,7 @@ class DecompStandaloneTests(unittest.TestCase):
                     (1, 0, 0, '0x00106514'),
                     (0, 1, 0, '0x00106514'),
                     (0, 0, 1, '0x00097f90'),
-                    (0, 0, 0, '0x000ea270'),
+                    (0, 0, 0, '0x000aaee8'),
                 ]:
                     options = (f'SOUNDFX={effects},127\r\nSPEECH={speech}\r\n'
                                f'MUSIC={music},127\r\n')
@@ -464,6 +464,28 @@ class DecompStandaloneTests(unittest.TestCase):
                         '--data-dir', directory, '--probe-startup',
                     ], capture_output=True, text=True, check=True)
                     self.assertIn('game main stopped at ' + boundary, startup.stdout)
+                # With audio off, missing manifests are optional. Once a
+                # manifest exists, its names and packed records must fit.
+                shapes = Path(directory) / '3'
+                shapes.mkdir()
+                (shapes / 'short.3').write_bytes(b'RA\0\0')
+                (shapes / 'plain.3').write_bytes(b'plain')
+                manifest = Path(directory) / 'clump_3.txt'
+                for contents, boundary in [
+                    (b'missing\r\n', '0x000ea50c'),
+                    (b'short\r\n', '0x000ea1a0'),
+                    (b'x' * 78 + b'\r\n', '0x000ea270'),
+                    (b'plain\r\r', '0x000ea270'),
+                    (b'missing\n', '0x000aaee8'),  # original counts CRs
+                    (b'plain\r', '0x000aaee8'),
+                ]:
+                    manifest.write_bytes(contents)
+                    startup = subprocess.run([
+                        str(executable), '--image', original,
+                        '--data-dir', directory, '--probe-startup',
+                    ], capture_output=True, text=True, check=True)
+                    self.assertIn('game main stopped at ' + boundary, startup.stdout)
+                self.assertIn('Clump clump_3.txt: 1 entries', startup.stderr)
                 # The shipped file ends with the second group's last
                 # object. The first group still requires the next key.
                 for end, expected in [(b'END DOGFIGHTING', '0x00001a58'),

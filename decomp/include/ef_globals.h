@@ -5,6 +5,10 @@
 #define EF_GLOBALS_H
 
 #include "ef_types.h"
+#include "ef_structs/clump.h"
+
+extern ef_clump g_shape_clump; /* 0x001603f4 */
+extern ef_clump g_sprite_clump; /* 0x0016040c */
 
 extern uint16_t g_x87_initial_control_word; /* 0x0017d500 */
 extern uint8_t g_character_class_table[256]; /* 0x195af0, byte-wrapped c+1 */

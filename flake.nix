@@ -346,7 +346,7 @@
           for module in decomp/src/*.c; do
             name="$(basename "$module" .c)"
             case "$name" in
-              game_helpers125|runtime_helpers23|runtime_helpers42) continue ;;
+              game_helpers125|runtime_helpers23) continue ;;
             esac
             $CC -std=c11 -O2 -DEF_DECOMP_NATIVE=1 \
               -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \

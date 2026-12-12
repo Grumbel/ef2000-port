@@ -21,4 +21,7 @@ void ef_decomp_files_end(void);
 /* Probe-only uncompressed read: 1 read, 0 absent, -1 compressed/unsupported. */
 int ef_decomp_files_read_plain(uint32_t path, uint32_t dest, uint32_t length);
 
+/* As above, retaining JR/RA headers and payloads verbatim. */
+int ef_decomp_files_read_raw(uint32_t path, uint32_t dest, uint32_t length);
+
 #endif

@@ -2224,3 +2224,5 @@ addr	size	type	name	evidence	notes
 0x00431ed0	32	uint8_t[32]	g_pattern_counts	c3364 and e4010 disassembly	Per-pattern counts reset before reading the script.
 0x0015f944	1	uint8_t[]	g_pattern_script_sections	c3364 and e4010 disassembly	Script section descriptors passed to the parser.
 0x0009c558	768	ef_dos_interrupt_stub[256]	g_dos_interrupt_stubs	9c4b5 disassembly	Three-byte X-32 software interrupt stubs.
+0x001603f4	24	ef_clump	g_shape_clump	0x8b274 passes to 0xea270	Shape manifest and packed resource index
+0x0016040c	24	ef_clump	g_sprite_clump	0x8b274 passes to 0xea270	Sprite manifest and packed resource index

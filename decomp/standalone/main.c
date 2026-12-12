@@ -490,7 +490,7 @@ int main(int argc, char **argv)
                             strcmp(probe_type, "--probe-x32-tactcom-ail-rate") != 0 &&
                             strcmp(probe_type, "--probe-x32-tactcom-ail-start") != 0 &&
                             strcmp(probe_type, "--probe-x32-tactcom-ail-finish") != 0))
-            puts("Read-only DID archive access is available in --probe-startup. Packed resources and the first screen remain unimplemented.");
+            puts("--probe-startup reads packed clumps from loose files and DID archives. The first screen remains unimplemented.");
         free(image_dir);
         ef_decomp_memory_release();
         return 0;

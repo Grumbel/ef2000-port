@@ -36,6 +36,8 @@ int32_t stream_vprintf_fa815(ef_addr32 stream, ef_addr32 fmt, ef_addr32 args)
     return count;
 }
 
+/* The three variadic wrappers require the Watcom stack va_list. */
+#ifndef EF_DECOMP_NATIVE
 /* 0xbc400, 33 bytes. fprintf (cdecl, variadic). */
 int32_t stream_printf_bc400(ef_addr32 stream, ef_addr32 fmt, ...)
 {
@@ -75,6 +77,8 @@ int32_t open_file_fa485(ef_addr32 name, uint32_t flags, ...)
     va_end(ap);
     return guest_fn_fa4a9_x(name, flags, 0, mode);
 }
+
+#endif
 
 /* 0xa7b3c, 42 bytes. File size: open the named file in a handle slot, seek to its end, close it and return the end position, or -1 when it cannot be opened (stack argument, callee cleans up). */
 int32_t file_size_a7b3c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 name)
