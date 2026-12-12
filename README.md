@@ -73,7 +73,6 @@ nix run .#ef2000-native -- ../EF2000/c/EF2000
 nix run .#ef2000-unicorn -- ../EF2000/c/EF2000
 nix build .#ef2000-decomp-objects   # GCC archive and individual objects
 nix run .#ef2000-decomp-image-test  # synthetic memory, stream and glyph tests
-# Standalone startup currently needs migration to parse_config_line_e882c.
 nix run .#ef2000-decomp             # GCC Linux standalone bootstrap
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-arena
@@ -206,9 +205,8 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   `nix run .#ef2000-decomp-image-test` links the archive into a native test
   binary and exercises guest RAM, stream reads and glyph rendering using
   synthetic data. A successful run exits silently.
-- `packages.ef2000-decomp` is the Linux startup probe. Its adapter and
-  startup tests still reference removed configuration parser helpers.
-  The following describes the last working bootstrap. With `--image /path/to/_EF2000.EXE`, it verifies the known
+- `packages.ef2000-decomp` is the Linux startup probe. With
+  `--image /path/to/_EF2000.EXE`, it verifies the known
   executable SHA-256 and maps the X-32 initialized image and zeroed BSS into
   bounded, 64 MiB guest RAM. The executable is read locally; its bytes are not
   part of the Nix package. The optional `--probe-arena` continues into the
@@ -223,17 +221,19 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   options, models a disconnected DOS joystick (`0xd66c2`, port `0x201`) and
   executes recovered `0xe94ec` and the language-aware size/read callbacks
   for `EF2000.CFG`. If configuration data is found, it is copied to guest RAM
-  and processed by recovered outer parser `0xe93dc`. A verified subset of
-  type-3 scalar assignments in `0xe882c` now handles decimal options and the
+  and processed by the recovered script and line parsers (`0xe93dc` and
+  `0xe882c`). The native bindings handle type-3 decimal options and the
   16-byte `CONTROL` callback (`0x82710`), as well as blank/semicolon-comment
   lines. The type-5 path now accepts the shipped `MUSIC`, `SOUNDFX`,
   `JOYSTICK`, `SPEECH` and `VRHELMET` settings, including the original sound
   callbacks and the disconnected-gameport joystick calibration path.
   Unsupported syntax, unmodeled connected devices, and parser diagnostics
-  remain bounded. The unchanged shipped `EF2000.CFG` now parses completely
-  and reaches the following `0x30214` initialization
-  routine, after releasing the config buffer. The
-  read-only file adapter handles plain text; JR/RA decompression is pending.
+  stop the probe at the affected line. With the shipped `EF2000.CFG` and
+  the plain `views/views2.dat`, `views/seq2.dat` and `views/aid2.dat` files
+  extracted from German `DID1ST.DAT`, the main probe reaches the first
+  X-32 request at `0x628`. This entry path skips CRT initialization and
+  stops before writing to the uninitialized request pool. Direct archive
+  loading and JR/RA decompression remain pending in this probe.
   Host-side diagnostic output uses UTF-8 stderr, not the game's logfile.
   No original x86 instructions run, and neither path renders the first screen.
 - `packages.ef2000-decomp-watcom` compiles all recovered C modules to

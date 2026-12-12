@@ -209,7 +209,7 @@ void guest_fn_9c3cf(uint32_t handler)
 /* The original 0xcd414 sends 0xed and then the LED mask to the keyboard
  * controller, waiting for a 0xfa response after each byte. This strictly
  * bounded probe has no real keyboard controller or installed IRQ1 handler. */
-void guest_fn_117b0c(uint32_t port, uint32_t value)
+void guest_outp_x(uint32_t port, uint32_t value)
 {
     /* AIL mode programs channel zero in mode 3 (0x36, low, high).
      * Capture the *requests* only; Linux never receives an out instruction. */
@@ -240,7 +240,7 @@ void guest_fn_117b0c(uint32_t port, uint32_t value)
     keyboard_ack_pending = 1;
 }
 
-uint8_t guest_fn_9c430(uint32_t port)
+uint32_t guest_inp_x(uint32_t port)
 {
     if (!probing || !main_probe_active ||
         (port != 0x64u && port != 0x60u))
@@ -776,32 +776,9 @@ uint8_t guest_fn_e93dc_r(uint32_t source, uint32_t flags)
     return parse_script_text_e93dc(source, flags);
 }
 
-/* The original token interpreter at 0xe882c is substantially larger than
- * the recovered scalar and configuration-list subsets. Keep unsupported
- * syntax, device paths and diagnostic calls at exact native boundaries. */
-uint8_t guest_fn_e882c_x(void)
+void native_config_boundary(void)
 {
-    uint32_t cur = EF_U32(0x00464384u);
-    const char *text;
-    size_t length = 0;
-    if (!probing || !main_probe_active ||
-        !(text = (const char *)ef_decomp_memory_span(cur, 0x85u)))
-        fatal_unexpected("TACTCOM token parser cursor (0xe882c)");
-    if (text[0] == ';') {
-        /* At 0xe88ef the original directly skips a leading ';' after
-         * its bounded (0x84-byte) line scan, returning success without
-         * interpreting any setting. The larger function stays a boundary. */
-        while (length < 0x84u && text[length] != 0 && text[length] != '\r')
-            length++;
-        if (length < 0x84u)
-            return parse_comment_line_e882c();
-    }
-    if (parse_scalar_setting_e882c())
-        return 1u;
-    if (parse_text_setting_e882c())
-        return 1u;
     stop_at_guest_boundary(0x000e882cu);
-    return 0;
 }
 
 /* Probe-only adapter for the plain-file branch of 0x9ccb8. The slot
@@ -2288,7 +2265,7 @@ void guest_fn_10e97f_x(ef_addr32 tm)
     fatal_unexpected("guest time service (0x10e97f)");
 }
 
-void guest_fn_10eda1_x(void)
+void initialize_time_zone_10eda1(void)
 {
     fatal_unexpected("guest time service (0x10eda1)");
 }

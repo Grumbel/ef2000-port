@@ -269,7 +269,11 @@ static void read_aid_special_groups_f80(ef_addr32 stream, uint32_t object_index)
                 EF_U8(grid + 2u + row * 10u + column) = (uint8_t)object_index;
                 ++object_index;
                 read_text_line_9d1e8(stream);
-                AID_ROW_GUARD(stream, 0x00001a58u);
+                /* At 0x1a58 the original tokenizes even an empty EOF
+                 * line. It ends the last group, but the first group still
+                 * needs a line carrying the next special key. */
+                if (group == 0u)
+                    AID_ROW_GUARD(stream, 0x00001a58u);
                 read_next_token_9d278(stream);
                 ++column;
             } while (ascii_stricmp_9d524(token, 0x0017f4d4u) == 0);

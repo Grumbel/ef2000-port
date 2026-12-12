@@ -41,8 +41,17 @@ enum {
 #define CFG_BLANK(c) ((CFG_CLASS(c) & 2u) != 0u)
 #define CFG_AT(n) EF_U8(g_cfg_cursor + (uint32_t)(n))
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_config.h"
+/* Diagnostic calls take guest stack arguments. Native callers receive
+ * failure and the startup loop stops at the original line instead. */
+#define CFG_ERROR(...) return 0u
+#define CFG_REPORT(...) 0u
+#else
+#define CFG_REPORT report_formatted_e8784
 typedef void (EF_CDECL *cfg_error_hook)(ef_addr32 format, ...);
 #define CFG_ERROR ((cfg_error_hook)(uintptr_t)g_gui_error_hook)
+#endif
 
 /* Skip blanks, tabs and '=' signs (the latter only inside ROOM). */
 static uint16_t cfg_skip_assignment(uint16_t room)
@@ -60,6 +69,9 @@ static int cfg_text_char(uint8_t c)
 	return c != 0u && c != '\r' && c != ';';
 }
 
+#ifdef EF_DECOMP_NATIVE
+#include "../standalone/config_callbacks.h"
+#else
 /* Look up WORD in the choice table of descriptor INDEX; the result
  * indexes the empty terminator when nothing matches. */
 static uint16_t cfg_find_choice(uint16_t index, ef_addr32 word)
@@ -71,6 +83,8 @@ static uint16_t cfg_find_choice(uint16_t index, ef_addr32 word)
 		n++;
 	return n;
 }
+
+#endif
 
 /* The original tests g_cfg_text[n] (the terminator) rather than the
  * last character, so this only trims when that byte is a blank. */
@@ -89,12 +103,19 @@ static uint16_t cfg_trim_text(uint16_t n)
  * calls the notify routine (EAX = descriptor). Lines starting with ';'
  * are comments. Returns 1, also for a language text of another language;
  * on a syntax error returns the result of report_formatted_e8784 (0). */
+#ifdef EF_DECOMP_NATIVE
+static uint8_t parse_native_line(void)
+{
+	ef_addr32 key = g_cfg_key_addr;
+	ef_addr32 text = g_cfg_text_addr;
+#else
 uint8_t parse_config_line_e882c(void)
 {
 	ef_addr32 key = (ef_addr32)(uintptr_t)g_cfg_key;
 	ef_addr32 text = (ef_addr32)(uintptr_t)g_cfg_text;
 	char word[0x24];
 	ef_addr32 word_addr = (ef_addr32)(uintptr_t)word;
+#endif
 	uint16_t room = CFG_LINE_LIMIT;
 	uint16_t index;
 	uint16_t n;
@@ -110,16 +131,21 @@ uint8_t parse_config_line_e882c(void)
 		;
 	if (n >= room) {
 		CFG_AT(0x1f) = 0u;
-		return (uint8_t)report_formatted_e8784(0x00190cdcu, g_cfg_cursor); /* Line too long */
+		return (uint8_t)CFG_REPORT(0x00190cdcu, g_cfg_cursor); /* Line too long */
 	}
 
-	for (n = 0u; CFG_IDENT_CHAR(CFG_AT(n)) && n < room; n++)
+	for (n = 0u; CFG_IDENT_CHAR(CFG_AT(n)) && n < room; n++) {
+#ifdef EF_DECOMP_NATIVE
+		if (n >= 32u)
+			return 0u;
+#endif
 		g_cfg_key[n] = CFG_AT(n);
+	}
 	if (n == 0u && CFG_AT(0) == ';')
 		return 1u;
 	if (n == 0u || n >= room) {
 		CFG_AT(0x1e) = 0u;
-		return (uint8_t)report_formatted_e8784(0x00190cf0u, g_cfg_cursor); /* Rubbish at start of line */
+		return (uint8_t)CFG_REPORT(0x00190cf0u, g_cfg_cursor); /* Rubbish at start of line */
 	}
 	g_cfg_key[n] = 0u;
 	g_cfg_cursor += n;
@@ -129,12 +155,12 @@ uint8_t parse_config_line_e882c(void)
 	                 ascii_stricmp_9d524(CFG_NAME(index), key) != 0; index++)
 		;
 	if (strlen_ds(CFG_NAME(index)) == 0u)
-		return (uint8_t)report_formatted_e8784(0x00190d24u, key); /* not recognised */
+		return (uint8_t)CFG_REPORT(0x00190d24u, key); /* not recognised */
 
 	n = cfg_skip_assignment(room);
 	if (n >= room) {
 		CFG_AT(0x1f) = 0u;
-		return (uint8_t)report_formatted_e8784(0x00190d50u, key, g_cfg_cursor);
+		return (uint8_t)CFG_REPORT(0x00190d50u, key, g_cfg_cursor);
 	}
 	room -= n;
 	g_cfg_cursor += n;
@@ -144,7 +170,7 @@ uint8_t parse_config_line_e882c(void)
 		c = CFG_AT(0);
 		if (!CFG_IDENT_CHAR(c) && c != '-' && c != '+') {
 			CFG_AT(0x1f) = 0u;
-			return (uint8_t)report_formatted_e8784(0x00190d7cu, key, g_cfg_cursor); /* bad/no Parameter */
+			return (uint8_t)CFG_REPORT(0x00190d7cu, key, g_cfg_cursor); /* bad/no Parameter */
 		}
 	}
 
@@ -152,6 +178,12 @@ uint8_t parse_config_line_e882c(void)
 	case CFG_NONE:
 		g_cfg_value = 0u;
 		break;
+#ifdef EF_DECOMP_NATIVE
+	case CFG_DECIMAL:
+		if (!native_decimal_setting())
+			return 0u;
+		break;
+#else
 	case CFG_ENUM:
 		if (CFG_CHOICES(index) == 0u)
 			CFG_ERROR(0x00190da4u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
@@ -160,7 +192,7 @@ uint8_t parse_config_line_e882c(void)
 		word[n] = 0;
 		n = cfg_find_choice(index, word_addr);
 		if (strlen_ds(CFG_CHOICE_NAME(index, n)) == 0u)
-			return (uint8_t)report_formatted_e8784(0x00190df8u, word_addr, key); /* not valid */
+			return (uint8_t)CFG_REPORT(0x00190df8u, word_addr, key); /* not valid */
 		g_cfg_value = CFG_CHOICE_VALUE(index, n);
 		break;
 	case CFG_ROUTINE:
@@ -184,18 +216,25 @@ uint8_t parse_config_line_e882c(void)
 		                     (ef_addr32)(uintptr_t)&g_cfg_value) != 1)
 			CFG_ERROR(0x00190f34u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key, g_cfg_cursor);
 		break;
+#endif
 	case CFG_TEXT:
 		if (CFG_SIZE(index) > 0x80u)
 			CFG_ERROR(0x00190f84u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
-		for (n = 0u; n < room && cfg_text_char(CFG_AT(n)); n++)
+		for (n = 0u; n < room && cfg_text_char(CFG_AT(n)); n++) {
+#ifdef EF_DECOMP_NATIVE
+			if (n >= CFG_SIZE(index))
+				return 0u;
+#endif
 			g_cfg_text[n] = CFG_AT(n);
+		}
 		g_cfg_text[n] = 0u;
 		if (CFG_SIZE(index) > room)
 			CFG_ERROR(0x00190fecu, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
 		n = cfg_trim_text(n);
 		if (n > CFG_SIZE(index))
-			return (uint8_t)report_formatted_e8784(0x00191054u, text, key); /* too long */
+			return (uint8_t)CFG_REPORT(0x00191054u, text, key); /* too long */
 		break;
+#ifndef EF_DECOMP_NATIVE
 	case CFG_WORD:
 		if (CFG_SIZE(index) > 0x80u)
 			CFG_ERROR(0x001911a8u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
@@ -205,7 +244,7 @@ uint8_t parse_config_line_e882c(void)
 			g_cfg_text[n] = CFG_AT(n);
 		g_cfg_text[n] = 0u;
 		if (n > CFG_SIZE(index))
-			return (uint8_t)report_formatted_e8784(0x00191270u, text, key); /* too long */
+			return (uint8_t)CFG_REPORT(0x00191270u, text, key); /* too long */
 		break;
 	case CFG_LANG_TEXT:
 		if (CFG_SIZE(index) > 0x80u)
@@ -230,21 +269,22 @@ uint8_t parse_config_line_e882c(void)
 		n = cfg_skip_assignment(room);
 		if (n >= room) {
 			CFG_AT(0x1f) = 0u;
-			return (uint8_t)report_formatted_e8784(0x00191120u, key, g_cfg_cursor);
+			return (uint8_t)CFG_REPORT(0x00191120u, key, g_cfg_cursor);
 		}
 		g_cfg_cursor += n;
 		room -= n;
 		for (n = 0u; n < room && cfg_text_char(CFG_AT(n)); n++)
 			g_cfg_text[n] = CFG_AT(n);
 		if (n == 0u)
-			return (uint8_t)report_formatted_e8784(0x0019114cu, key); /* String missing */
+			return (uint8_t)CFG_REPORT(0x0019114cu, key); /* String missing */
 		g_cfg_text[n] = 0u;
 		n = cfg_trim_text(n);
 		if (n >= CFG_SIZE(index))
-			return (uint8_t)report_formatted_e8784(0x00191170u, key); /* too long */
+			return (uint8_t)CFG_REPORT(0x00191170u, key); /* too long */
 		break;
+#endif
 	default:
-		return (uint8_t)report_formatted_e8784(0x001912a4u, key); /* Duff command type */
+		return (uint8_t)CFG_REPORT(0x001912a4u, key); /* Duff command type */
 	}
 
 	target = CFG_TARGET(index);
@@ -275,7 +315,28 @@ uint8_t parse_config_line_e882c(void)
 	type = CFG_TYPE(index);
 	if (type >= CFG_TEXT && type <= CFG_LANG_TEXT)
 		g_cfg_text_length = (uint16_t)strlen_ds(text);
+#ifdef EF_DECOMP_NATIVE
+	if (CFG_NOTIFY(index) != 0u) {
+		if (type == CFG_TEXT)
+			return native_text_callback(CFG_NOTIFY(index));
+		if (type != CFG_DECIMAL || CFG_NOTIFY(index) != 0x82710u)
+			return 0u;
+		apply_control_setting_82710();
+	}
+#else
 	if (CFG_NOTIFY(index) != 0u)
 		guest_callptr_eax_x(CFG_NOTIFY(index), CFG_ENTRY(index));
+#endif
 	return 1u;
 }
+
+#ifdef EF_DECOMP_NATIVE
+uint8_t parse_config_line_e882c(void)
+{
+	ef_addr32 start = g_cfg_cursor;
+	if (parse_native_line())
+		return 1u;
+	g_cfg_cursor = start;
+	return 0u;
+}
+#endif

@@ -670,6 +670,13 @@ int main(void)
         const uint32_t table = 0x0012b370u;
         const uint32_t key_base = 0x00017000u;
         const uint32_t text = 0x00018000u;
+        /* Synthetic Watcom classification bits for configuration keys. */
+        for (i = 'A'; i <= 'Z'; ++i) {
+            EF_U8(0x195af0u + i + 1u) = 0x20u;
+            EF_U8(0x195af0u + i + 33u) = 0x40u;
+        }
+        for (i = '0'; i <= '9'; ++i)
+            EF_U8(0x195af0u + i + 1u) = 0x80u;
         EF_U32(0x00464380u) = table;
         for (i = 0; i < sizeof(descriptors) / sizeof(descriptors[0]); i++) {
             uint32_t entry = table + (uint32_t)i * 18u;
@@ -686,7 +693,7 @@ int main(void)
         memcpy(ef_decomp_memory_span(text, 11), "dEtAiL=2\r\n", 11);
         EF_U32(0x00464384u) = text;
         EF_U32(0x0046438cu) = 0xdeadbeefu;
-        assert(parse_scalar_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U8(0x0015b7e4u) == 2u);
         assert(strcmp(ef_decomp_memory_span(0x00464396u, 8), "dEtAiL") == 0);
         assert(EF_U32(0x00464384u) == text + 7u);
@@ -694,31 +701,30 @@ int main(void)
 
         memcpy(ef_decomp_memory_span(text, 8), "REZ=-1\r\n", 8);
         EF_U32(0x00464384u) = text;
-        assert(parse_scalar_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U8(0x0012b369u) == 0xffu);
         assert(EF_U32(0x0046438cu) == 0xffffffffu);
 
         memcpy(ef_decomp_memory_span(text, 12), "CONTROL=1\r\n", 12);
         EF_U32(0x00464384u) = text;
-        assert(parse_scalar_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U8(0x001a5c0bu) == 1u);
         assert(EF_U8(0x001fcb30u) == 1u);
         assert(EF_U8(0x00420960u) == 1u);
 
         memcpy(ef_decomp_memory_span(text, 18), "HUDCOL = 65535\r\n", 17);
         EF_U32(0x00464384u) = text;
-        assert(parse_scalar_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U16(0x0012b366u) == 65535u);
 
         memcpy(ef_decomp_memory_span(text, 24), "JOY_FACTOR=-2147483648\r\n", 24);
         EF_U32(0x00464384u) = text;
-        assert(parse_scalar_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U32(0x00122dc4u) == 0x80000000u);
 
         memcpy(ef_decomp_memory_span(text, 14), "MUSIC=1,127\r\n", 13);
         EF_U32(0x00464384u) = text;
-        assert(parse_scalar_setting_e882c() == 0u);
-        assert(parse_text_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U8(0x00420a72u) == 1u);
         assert(EF_U8(0x00420a71u) == 127u);
         assert(EF_U16(0x00464394u) == 5u);
@@ -729,7 +735,7 @@ int main(void)
         memcpy(ef_decomp_memory_span(text, sizeof("SOUNDFX=0,200\r\n")),
                "SOUNDFX=0,200\r\n", sizeof("SOUNDFX=0,200\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U8(0x00420e10u) == 127u);
         assert(EF_U8(0x0015bac6u) == 0u);
         assert(EF_U8(0x001a8581u) == 0u);
@@ -738,7 +744,7 @@ int main(void)
         memcpy(ef_decomp_memory_span(text, sizeof("SOUNDFX=2,-10\r\n")),
                "SOUNDFX=2,-10\r\n", sizeof("SOUNDFX=2,-10\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U8(0x00420e10u) == 0u);
         assert(EF_U8(0x0015bac6u) == 2u);
         assert(EF_U8(0x001a8581u) == 2u);
@@ -747,13 +753,13 @@ int main(void)
         memcpy(ef_decomp_memory_span(text, sizeof("MUSIC=1,32768\r\n")),
                "MUSIC=1,32768\r\n", sizeof("MUSIC=1,32768\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 0u);
+        assert(parse_config_line_e882c() == 0u);
         assert(EF_U8(0x00420a71u) == 127u);
 
         memcpy(ef_decomp_memory_span(text, sizeof("MUSIC=invalid\r\n")),
                "MUSIC=invalid\r\n", sizeof("MUSIC=invalid\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 0u);
+        assert(parse_config_line_e882c() == 0u);
 
         /* Full shipped calibration list. Last field is scanf %hd; the
          * indirect callback resolves to 0xd6960 in the pinned image. */
@@ -762,7 +768,7 @@ int main(void)
                "JOYSTICK=4000,63,63,63,63,0,126,0,126,63,0\r\n",
                sizeof("JOYSTICK=4000,63,63,63,63,0,126,0,126,63,0\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U32(0x0015baacu) == 126u);
         assert(EF_U32(0x001fcba8u) == 126u);
         assert(EF_U32(0x001fcba4u) == 126u);
@@ -783,37 +789,37 @@ int main(void)
         memcpy(ef_decomp_memory_span(text, sizeof("SPEECH=1\r\n")),
                "SPEECH=1\r\n", sizeof("SPEECH=1\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U8(0x0015bac7u) == 1u);
         assert(EF_U8(0x001a8580u) == 1u);
 
         memcpy(ef_decomp_memory_span(text, sizeof("VRHELMET=0\r\n")),
                "VRHELMET=0\r\n", sizeof("VRHELMET=0\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U16(0x00464470u) == 0u);
         assert(EF_U16(0x00464472u) == 0u);
 
         memcpy(ef_decomp_memory_span(text, sizeof("VRHELMET=7\r\n")),
                "VRHELMET=7\r\n", sizeof("VRHELMET=7\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 1u);
+        assert(parse_config_line_e882c() == 1u);
         assert(EF_U16(0x00464470u) == 2u);
         assert(EF_U16(0x00464472u) == 3u);
 
         memcpy(ef_decomp_memory_span(text, sizeof("JOYSTICK=4000,63\r\n")),
                "JOYSTICK=4000,63\r\n", sizeof("JOYSTICK=4000,63\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_text_setting_e882c() == 0u);
+        assert(parse_config_line_e882c() == 0u);
         assert(EF_U32(0x00464384u) == text);
 
         memcpy(ef_decomp_memory_span(text, 20), "DETAIL=2147483648\r\n", 20);
         EF_U32(0x00464384u) = text;
-        assert(parse_scalar_setting_e882c() == 0u);
+        assert(parse_config_line_e882c() == 0u);
         assert(EF_U8(0x0015b7e4u) == 2u);
         memcpy(ef_decomp_memory_span(text, 16), "DETAIL=42junk\r\n", 16);
         EF_U32(0x00464384u) = text;
-        assert(parse_scalar_setting_e882c() == 0u);
+        assert(parse_config_line_e882c() == 0u);
         assert(EF_U8(0x0015b7e4u) == 2u);
     }
     ef_decomp_memory_release();

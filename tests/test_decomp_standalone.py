@@ -18,6 +18,25 @@ HOST_SOURCES = [str(ROOT / line) for line in
 
 
 class DecompStandaloneTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not shutil.which('gcc'):
+            return
+        # Mirror the Nix build. Compile the recovered modules once with
+        # native guest RAM, then link both probes against the same objects.
+        directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        result = subprocess.run([
+            'gcc', '-std=c11', '-O2', '-DEF_DECOMP_NATIVE=1',
+            '-fno-strict-aliasing', '-fwrapv', '-ffunction-sections',
+            '-fdata-sections', '-I' + str(ROOT / 'decomp/include'),
+            '-c', *HOST_SOURCES,
+        ], cwd=directory.name, capture_output=True, text=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr)
+        cls.objects = [str(Path(directory.name) / (Path(src).stem + '.o'))
+                       for src in HOST_SOURCES]
+
     def test_host_source_manifest_excludes_dos_call_trampolines(self):
         names = {Path(path).name for path in HOST_SOURCES}
         self.assertEqual(len(names), len(HOST_SOURCES))
@@ -39,7 +58,7 @@ class DecompStandaloneTests(unittest.TestCase):
                 '-I' + str(ROOT / 'decomp/include'),
                 '-I' + str(ROOT / 'runtime'),
                 str(ROOT / 'decomp/standalone/main.c'),
-                *HOST_SOURCES,
+                *self.objects,
                 str(ROOT / 'runtime/decomp_image.c'),
                 str(ROOT / 'runtime/decomp_startup.c'),
                 str(ROOT / 'runtime/decomp_files.c'),
@@ -427,6 +446,17 @@ class DecompStandaloneTests(unittest.TestCase):
                 ], capture_output=True, text=True, check=True)
                 self.assertIn('stopped at unimplemented call 0x00000628',
                               aid_complete.stdout)
+                # The shipped file ends with the second group's last
+                # object. The first group still requires the next key.
+                for end, expected in [(b'END DOGFIGHTING', '0x00001a58'),
+                                      (b'END\n', '0x00000628')]:
+                    aid.write_bytes(aid_full.rsplit(end, 1)[0])
+                    eof = subprocess.run([
+                        str(executable), '--image', original,
+                        '--data-dir', directory, '--probe-main',
+                    ], capture_output=True, text=True, check=True)
+                    self.assertIn('stopped at unimplemented call ' + expected,
+                                  eof.stdout)
                 views.write_bytes(b'JR\0\0\x08\0\0\0')
                 packed = subprocess.run([
                     str(executable), '--image', original,
@@ -442,6 +472,7 @@ class DecompStandaloneTests(unittest.TestCase):
             subprocess.run([
                 'gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
                 '-DEF_DECOMP_NATIVE=1', '-fno-strict-aliasing', '-fwrapv',
+                '-ffunction-sections', '-fdata-sections', '-Wl,--gc-sections',
                 '-I' + str(ROOT / 'decomp/include'),
                 '-I' + str(ROOT / 'runtime'),
                 str(ROOT / 'tests/decomp_image_test.c'),
@@ -463,7 +494,7 @@ class DecompStandaloneTests(unittest.TestCase):
                 '-I' + str(ROOT / 'decomp/include'),
                 '-I' + str(ROOT / 'runtime'),
                 str(ROOT / 'tests/decomp_startup_test.c'),
-                *HOST_SOURCES,
+                *self.objects,
                 str(ROOT / 'runtime/decomp_image.c'),
                 str(ROOT / 'runtime/decomp_startup.c'),
                 str(ROOT / 'runtime/decomp_files.c'),

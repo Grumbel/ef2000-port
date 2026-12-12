@@ -481,7 +481,7 @@ int main(int argc, char **argv)
                             strcmp(probe_type, "--probe-x32-tactcom-ail-rate") != 0 &&
                             strcmp(probe_type, "--probe-x32-tactcom-ail-start") != 0 &&
                             strcmp(probe_type, "--probe-x32-tactcom-ail-finish") != 0))
-            puts("TACTCOM settings and Views sequence prefix are bounded; plain resource files parse multiple ordinary '#' records and END validation, but mode-two geometry, EOF cleanup, archives and the first screen remain unimplemented.");
+            puts("The TACTCOM startup probe reads plain files. Archive loading and the first screen remain unimplemented.");
         free(image_dir);
         ef_decomp_memory_release();
         return 0;

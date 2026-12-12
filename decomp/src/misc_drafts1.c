@@ -11,6 +11,9 @@
 #include "ef_globals.h"
 #include "ef_gui_script_095.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_config.h"
+#endif
 
 /* Miscellaneous drafted helpers. */
 
@@ -14001,8 +14004,12 @@ uint8_t parse_script_text_e93dc(ef_addr32 text, uint32_t flag)
                 cur++;
             continue;
         }
-        if (parse_config_line_e882c() == 0u)
+        if (parse_config_line_e882c() == 0u) {
+#ifdef EF_DECOMP_NATIVE
+            native_config_boundary();
+#endif
             ok = 0u;
+        }
         line = g_cfg_line_number;
         cur = g_cfg_cursor;
         while (EF_U8(cur) != 0u && EF_U8(cur) != 0x0du)
