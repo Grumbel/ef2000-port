@@ -62,6 +62,7 @@ class DecompStandaloneTests(unittest.TestCase):
                 str(ROOT / 'runtime/decomp_image.c'),
                 str(ROOT / 'runtime/decomp_startup.c'),
                 str(ROOT / 'runtime/decomp_files.c'),
+                str(ROOT / 'runtime/decomp_did.c'),
                 '-lcrypto', '-Wl,--gc-sections',
                 '-o', str(executable),
             ], capture_output=True, text=True)
@@ -507,6 +508,7 @@ class DecompStandaloneTests(unittest.TestCase):
                 str(ROOT / 'runtime/decomp_image.c'),
                 str(ROOT / 'runtime/decomp_startup.c'),
                 str(ROOT / 'runtime/decomp_files.c'),
+                str(ROOT / 'runtime/decomp_did.c'),
                 '-lcrypto', '-Wl,--gc-sections', '-o', str(executable),
             ], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)

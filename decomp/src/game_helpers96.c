@@ -85,7 +85,7 @@ void transform_vector_by_matrix_ea9ec(ef_addr32 vec, ef_addr32 matrix)
 /* 0xebfd0, 182 bytes. Hash up to the first 15 characters of a name into 32 bits (length, sum, running sum, mix and ordering bits; '_' is skipped). */
 uint32_t name_hash_ebfd0(ef_addr32 text)
 {
-    int32_t len = (int32_t)guest_fn_b1b8b(text);
+    int32_t len = (int32_t)strlen_ds(text);
     uint8_t bits = 0;
     uint8_t mix = 0;
     uint8_t sum2 = 0;

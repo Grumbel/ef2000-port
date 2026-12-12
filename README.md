@@ -75,6 +75,7 @@ nix build .#ef2000-decomp-objects   # GCC archive and individual objects
 nix run .#ef2000-decomp-image-test  # synthetic memory, stream and glyph tests
 nix run .#ef2000-decomp             # GCC Linux standalone bootstrap
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE
+nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-startup
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-arena
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-main
 nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --data-dir ../EF2000/c/EF2000 --probe-main
@@ -235,10 +236,13 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   stops before writing to the uninitialized request pool.
   `--probe-startup` runs the recovered X-32 initializer (`0xe20`) before
   game main in the same guest RAM. It models selectors, trap registrations
-  and a timer without installing host interrupts. With the same plain
-  files it registers both keyboard requests and reaches `0x7feb0` with
-  the shipped sound settings. Direct archive loading and JR/RA
-  decompression remain pending in this probe.
+  and a timer without installing host interrupts. It checks loose files
+  first, then `DID1ST.DAT` and `DID.DAT` under the same read-only root.
+  The German installation supplies `check.cd` and all three view files
+  directly from `DID1ST.DAT`. With the shipped sound settings, startup
+  registers both keyboard requests and stops at `0x7feb0`. The archive
+  adapter supports members up to 65,535 bytes. JR/RA decompression and
+  the first screen remain pending.
   Host-side diagnostic output uses UTF-8 stderr, not the game's logfile.
   No original x86 instructions run, and neither path renders the first screen.
 - `packages.ef2000-decomp-watcom` compiles all recovered C modules to

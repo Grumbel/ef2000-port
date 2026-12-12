@@ -17,6 +17,39 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+/* One entry with directory code '0' and extension code 'A'. The hash
+ * of "0itemA" comes from the independent tools/did_archive.py reader. */
+static void test_archive_member(const char *directory)
+{
+    uint8_t archive[] = {
+        12, 0, 0, 0, 'r', 'e', 's', 'o', 'u', 'r', 'c', 'e',
+        1, 0, 1, 0, 1, 0, 12, 0,
+        6, 'v', 'i', 'e', 'w', 's', '\\', 4, '.', 'd', 'a', 't',
+        0x1a, 0x3f, 0x47, 0x60, 4, 0, 0, 0, 8, 0, 0, 0
+    };
+    const char name[] = "\\Views\\Item.DAT";
+    char path[128];
+    FILE *file;
+    assert(snprintf(path, sizeof(path), "%s/DID1ST.DAT", directory) < (int)sizeof(path));
+    memcpy(ef_decomp_memory_span(0x3000u, sizeof(name)), name, sizeof(name));
+    file = fopen(path, "wb");
+    assert(file && fwrite(archive, 1, sizeof(archive), file) == sizeof(archive));
+    assert(fclose(file) == 0);
+    assert(read_file_payload_size_b3b90(0x3000u) == 0u);
+    ef_decomp_files_enable_archives();
+    assert(read_file_payload_size_b3b90(0x3000u) == 8u);
+    assert(ef_decomp_files_read_plain(0x3000u, 0x4100u, 8u) == 1);
+    assert(memcmp(ef_decomp_memory_span(0x4100u, 8), "resource", 8) == 0);
+
+    /* A member cannot include any bytes from the index. */
+    archive[sizeof(archive) - 4] = 9;
+    file = fopen(path, "wb");
+    assert(file && fwrite(archive, 1, sizeof(archive), file) == sizeof(archive));
+    assert(fclose(file) == 0);
+    assert(read_file_payload_size_b3b90(0x3000u) == 0u);
+    assert(unlink(path) == 0);
+}
+
 /* Keep all the fixture's configuration and memory data synthetic. Recreate
  * the same ReadGenSeqs entry state for every file-format branch. */
 static void setup_views_probe(void)
@@ -898,6 +931,7 @@ int main(void)
         assert(read_file_payload_size_b3b90(0x3000u) == 0u);
         memcpy(ef_decomp_memory_span(0x3000u, 8), "NOTHERE", 8);
         assert(read_file_payload_size_b3b90(0x3000u) == 0u);
+        test_archive_member(dirname);
         ef_decomp_files_end();
         ef_decomp_memory_release();
 

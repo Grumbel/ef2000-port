@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "ef_structs/archive_context.h"
 
 /* Sub-record initialisation and area list dump. */
 
@@ -538,57 +539,59 @@ void draw_framed_box_14d58(int16_t index)
 /* 0xeb520, 373 bytes. Normalise NAME into a lowercase key (strip the context prefix at +0x94/+0x124, replace a leading known directory prefix by its index digit and a known extension by its letter), hash it and binary-search the context's entry table; returns the entry or 0. */
 ef_addr32 lookup_name_entry_eb520(ef_addr32 name, ef_addr32 context)
 {
+#ifdef EF_DECOMP_NATIVE
+    /* Native host stack pointers do not fit in the 32-bit guest ABI. */
+    extern ef_addr32 ef_decomp_archive_frame(void);
+    ef_addr32 keyAddr = ef_decomp_archive_frame();
+    ef_addr32 workAddr = keyAddr + 0x90u;
+    ef_addr32 hashAddr = workAddr + 0x9cu;
+#else
     char key[0x90];
     char work[0x9c];
     uint32_t hash;
-    uint32_t index;
-    uint32_t prefix;
-    ef_addr32 dot;
     ef_addr32 keyAddr = (ef_addr32)(uintptr_t)key;
     ef_addr32 workAddr = (ef_addr32)(uintptr_t)work;
+    ef_addr32 hashAddr = (ef_addr32)(uintptr_t)&hash;
+#endif
+    const ef_archive_context *archive;
+    int32_t index;
+    ef_addr32 dot;
 
     if (context == 0u)
         return 0u;
+    archive = ef_guest_memory_ptr(context);
     copy_string_9d749(workAddr, name);
     lowercase_string(workAddr);
-    prefix = EF_U32(context + 0x124u);
-    if (prefix != 0u && compare_strings_e5c03(workAddr, context + 0x94u, prefix) == 0)
-        copy_string_9d749(workAddr, workAddr + prefix + 1u);
+    if (archive->prefix_length != 0u &&
+        compare_strings_e5c03(workAddr, context + offsetof(ef_archive_context, prefix),
+                              archive->prefix_length) == 0)
+        copy_string_9d749(workAddr, workAddr + archive->prefix_length + 1u);
     copy_string_9d749(keyAddr, workAddr);
-    for (index = 0u;; index++) {
-        uint32_t entry;
-
-        if ((int32_t)index >= EF_S32(context + 0x12cu))
+    for (index = 0; index < archive->directory_count; ++index) {
+        ef_addr32 directory = EF_U32(archive->directories + index * 4u);
+        uint32_t length = strlen_ds(directory);
+        if (compare_strings_e5c03(keyAddr, directory, length) == 0) {
+            copy_string_9d749(keyAddr + 1u, keyAddr + length);
+            EF_U8(keyAddr) = (uint8_t)(index + '0');
             break;
-        entry = EF_U32(EF_U32(context + 0x134u) + index * 4u);
-        if (compare_strings_e5c03(keyAddr, EF_U32(EF_U32(context + 0x134u) + index * 4u),
-                                  strlen_ds(entry)) == 0)
-            break;
+        }
     }
-    if ((int32_t)index < EF_S32(context + 0x12cu)) {
-        uint32_t len = strlen_ds(EF_U32(EF_U32(context + 0x134u) + index * 4u));
-
-        copy_string_9d749(keyAddr + 1u, keyAddr + len);
-        key[0] = (char)(index + 0x30u);
-    }
-    dot = find_last_char(keyAddr, 0x2eu);
+    dot = find_last_char(keyAddr, '.');
     if (dot != 0u) {
-        for (index = 0u;; index++) {
-            if ((int32_t)index >= EF_S32(context + 0x130u))
-                break;
-            if (guest_strcmp(dot, EF_U32(EF_U32(context + 0x138u) + index * 4u)) == 0)
+        for (index = 0; index < archive->extension_count; ++index) {
+            ef_addr32 extension = EF_U32(archive->extensions + index * 4u);
+            if (guest_strcmp(dot, extension) == 0)
                 break;
         }
-        if ((int32_t)index < EF_S32(context + 0x130u)) {
-            *(uint8_t *)(uintptr_t)dot = (uint8_t)(index + 0x41u);
-            *(uint8_t *)(uintptr_t)(dot + 1u) = 0u;
+        if (index < archive->extension_count) {
+            EF_U8(dot) = (uint8_t)(index + 'A');
+            EF_U8(dot + 1u) = 0u;
         } else {
             copy_string_9d749(dot, dot + 1u);
         }
     }
-    hash = name_hash_ebfd0(keyAddr);
-    return bsearch_entries_eb4dc((ef_addr32)(uintptr_t)&hash, EF_U32(context + 0x144u),
-                                 EF_S32(context + 0x128u));
+    EF_U32(hashAddr) = name_hash_ebfd0(keyAddr);
+    return bsearch_entries_eb4dc(hashAddr, archive->entries, archive->entry_count);
 }
 
 /* 0xb9c68, 426 bytes. Allocate COUNT (byte 0x1a55a0) 25-byte records, fill each from the parallel tables at 0x1a55a2/0x1a55d6/0x1a560a/0x1a5672 (and a time offset from add_time_offset_b54d0), mirror x/y into the 5-byte table at 0x1a4aa1, register the first record in the table entry, and return the records. */

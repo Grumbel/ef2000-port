@@ -5,6 +5,12 @@
 #define EF2000_DECOMP_FILES_H
 
 #include <stdint.h>
+#include "decomp_image.h"
+
+/* Upper guest RAM reserved by the integrated native startup path. */
+#define EF_DECOMP_DID_BASE (EF_DECOMP_RAM_SIZE - 0x50000u)
+uint8_t *ef_decomp_did_member(int fd, const char *path, uint32_t *size);
+void ef_decomp_files_enable_archives(void);
 
 /* The GCC-only file adapters use a caller-chosen read-only data directory.
  * NULL disables file access, preserving the previous unbound probe boundary. */

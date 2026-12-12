@@ -1,1 +1,16 @@
-{"address":"0x000ebfd0","function_size":182,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000ebfd0",
+  "function_size": 182,
+  "max_instructions": 180000,
+  "cases": [
+    {"name":"empty","registers":{"eax":"0x210000"},"memory":[{"address":"0x210000","hex":"00"}]},
+    {"name":"letter","registers":{"eax":"0x210000"},"memory":[{"address":"0x210000","hex":"6100"}]},
+    {"name":"directory_key","registers":{"eax":"0x210000"},"memory":[{"address":"0x210000","hex":"306974656d4100"}]},
+    {"name":"underscores","registers":{"eax":"0x210000"},"memory":[{"address":"0x210000","hex":"5f615f5f625f635f00"}]},
+    {"name":"limit","registers":{"eax":"0x210000"},"memory":[{"address":"0x210000","hex":"31323334353637383961626364656600"}]},
+    {"name":"truncated","registers":{"eax":"0x210000"},"memory":[{"address":"0x210000","hex":"31323334353637383961626364656678797a00"}]},
+    {"name":"repeated","registers":{"eax":"0x210000"},"memory":[{"address":"0x210000","hex":"7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a00"}]}
+  ]
+}

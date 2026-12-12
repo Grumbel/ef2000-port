@@ -2167,6 +2167,17 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
     }
     main_probe_active = 1;
     if (initialize_x32) {
+        /* Reserve the archive directory below the existing probe frames,
+         * beyond both the arena and the live Views stream. */
+        if (next_allocation > EF_DECOMP_DID_BASE - 0x56cu ||
+            requested_arena > EF_DECOMP_DID_BASE - 0x56cu - next_allocation) {
+            probing = main_probe_active = 0;
+            ef_decomp_files_end();
+            if (reason && reason_capacity)
+                snprintf(reason, reason_capacity, "arena overlaps archive scratch space");
+            return -1;
+        }
+        ef_decomp_files_enable_archives();
         reset_virtual_services();
         x32_probe_active = 1;
         x32_virtual_vectors = 1;

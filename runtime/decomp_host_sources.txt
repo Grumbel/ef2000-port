@@ -65,3 +65,5 @@ decomp/src/string_copy.c
 decomp/src/leaf_helpers1.c
 decomp/src/config_line_parser.c
 decomp/src/node_string_helpers.c
+decomp/src/game_helpers96.c
+decomp/src/game_helpers130.c

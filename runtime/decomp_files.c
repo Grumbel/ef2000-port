@@ -27,6 +27,22 @@ enum { MAX_DOS_PATH = 512, FILE_SLOTS = 5 };
 
 static int root_fd = -1;
 static FILE *streams[FILE_SLOTS];
+static uint8_t *members[FILE_SLOTS];
+static int archives_enabled;
+
+void ef_decomp_files_enable_archives(void)
+{
+    archives_enabled = 1;
+}
+
+static void close_stream(unsigned int index)
+{
+    if (streams[index])
+        fclose(streams[index]);
+    streams[index] = NULL;
+    free(members[index]);
+    members[index] = NULL;
+}
 
 static void invalid_file_service(const char *name)
 {
@@ -37,11 +53,9 @@ static void invalid_file_service(const char *name)
 void ef_decomp_files_end(void)
 {
     unsigned int index;
-    for (index = 0; index < FILE_SLOTS; index++) {
-        if (streams[index])
-            fclose(streams[index]);
-        streams[index] = NULL;
-    }
+    for (index = 0; index < FILE_SLOTS; index++)
+        close_stream(index);
+    archives_enabled = 0;
     if (root_fd >= 0)
         close(root_fd);
     root_fd = -1;
@@ -156,6 +170,24 @@ finish:
     return result;
 }
 
+/* Keep loose files as overrides in the native data directory. */
+static uint8_t *archive_member(const char *path, uint32_t *size)
+{
+    static const char *const archives[] = { "DID1ST.DAT", "DID.DAT" };
+    if (!archives_enabled)
+        return NULL;
+    for (unsigned i = 0; i < sizeof(archives) / sizeof(archives[0]); ++i) {
+        int fd = open_dos_path(archives[i]);
+        if (fd >= 0) {
+            uint8_t *data = ef_decomp_did_member(fd, path, size);
+            close(fd);
+            if (data)
+                return data;
+        }
+    }
+    return NULL;
+}
+
 static FILE *get_stream(uint32_t id)
 {
     if (id == 0 || id > FILE_SLOTS || !streams[id - 1])
@@ -186,8 +218,19 @@ int ef_decomp_files_read_plain(uint32_t name, uint32_t dest, uint32_t length)
     if (!path || !memchr(path, 0, max_length))
         invalid_file_service("invalid text-file path");
     fd = open_dos_path(path);
-    if (fd < 0)
-        return 0;
+    if (fd < 0) {
+        uint32_t bytes;
+        uint8_t *member = archive_member(path, &bytes);
+        if (!member)
+            return 0;
+        if (bytes == length && (bytes < 2 ||
+            (memcmp(member, "JR", 2) && memcmp(member, "RA", 2)))) {
+            memcpy(data, member, length);
+            result = 1;
+        }
+        free(member);
+        return result;
+    }
     if (fstat(fd, &st) != 0 || st.st_size != (off_t)length ||
         pread(fd, header, header_length, 0) != (ssize_t)header_length ||
         (header_length == 2 && header[0] == 'J' && header[1] == 'R') ||
@@ -229,12 +272,22 @@ uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
     if (i == FILE_SLOTS)
         return 0;
     fd = open_dos_path(dos_path);
-    if (fd < 0)
-        return 0;
-    stream = fdopen(fd, "rb");
-    if (!stream) {
-        close(fd);
-        return 0;
+    if (fd < 0) {
+        uint32_t bytes;
+        members[i] = archive_member(dos_path, &bytes);
+        if (!members[i])
+            return 0;
+        stream = fmemopen(members[i], bytes, "rb");
+        if (!stream) {
+            close_stream(i);
+            return 0;
+        }
+    } else {
+        stream = fdopen(fd, "rb");
+        if (!stream) {
+            close(fd);
+            return 0;
+        }
     }
     streams[i] = stream;
     return i + 1u;
@@ -275,6 +328,5 @@ void guest_fn_bc421(uint32_t stream, uint32_t index, uint32_t unused)
     if (unused != 0 || index >= FILE_SLOTS || stream != index + 1u)
         invalid_file_service("close mismatch");
     (void)get_stream(stream);
-    fclose(streams[index]);
-    streams[index] = NULL;
+    close_stream(index);
 }
