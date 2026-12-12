@@ -58,7 +58,7 @@ int ef_decomp_memory_load(const uint8_t *bytes, size_t length, uint32_t bss_end)
     uint8_t *replacement;
     if (!bytes || length == 0 || length > bss_end || bss_end > EF_DECOMP_RAM_SIZE)
         return -1;
-    replacement = (uint8_t *)calloc(EF_DECOMP_RAM_SIZE, 1);
+    replacement = (uint8_t *)calloc(EF_DECOMP_RAM_SIZE + EF_DECOMP_DOS_SIZE, 1);
     if (!replacement)
         return -1;
     memcpy(replacement, bytes, length);
@@ -75,6 +75,12 @@ void ef_decomp_memory_release(void)
 
 void *ef_decomp_memory_span(uint32_t address, size_t length)
 {
+    if (guest_ram && address >= EF_DECOMP_DOS_BASE) {
+        uint32_t offset = address - EF_DECOMP_DOS_BASE;
+        if (offset >= EF_DECOMP_DOS_SIZE || length > EF_DECOMP_DOS_SIZE - offset)
+            return NULL;
+        return guest_ram + EF_DECOMP_RAM_SIZE + offset;
+    }
     if (!guest_ram || address > EF_DECOMP_RAM_SIZE ||
         length > (size_t)EF_DECOMP_RAM_SIZE - address)
         return NULL;

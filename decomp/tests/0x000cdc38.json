@@ -1,1 +1,59 @@
-{"address":"0x000cdc38","function_size":44,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000cdc38",
+  "function_size": 44,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "owned",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xc3f80",
+          "hex": "ff0500002300a304002300c3"
+        },
+        {
+          "address": "0x146e40",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x146e44",
+          "hex": "00002200"
+        },
+        {
+          "address": "0x146e4a",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15b758",
+          "hex": "00002400"
+        }
+      ]
+    },
+    {
+      "name": "direct",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xc3f80",
+          "hex": "ff0500002300a304002300c3"
+        },
+        {
+          "address": "0x146e40",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x146e44",
+          "hex": "00002200"
+        },
+        {
+          "address": "0x146e4a",
+          "hex": "01000000"
+        },
+        {
+          "address": "0x15b758",
+          "hex": "00002400"
+        }
+      ]
+    }
+  ]
+}

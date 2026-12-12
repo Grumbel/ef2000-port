@@ -201,8 +201,8 @@ NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-native -- ../EF2000-rdeprera/
 The *standalone decomp builds* now have distinct compilers, binaries, and apps:
 
 - `packages.ef2000-decomp-objects` builds the recovered GCC archive and
-  individual objects independently of the standalone startup probe. Three
-  modules still require Watcom-specific assembly, callbacks or varargs.
+  individual objects for every C module under `decomp/src`. The standalone
+  startup probe links only the modules listed in `runtime/decomp_host_sources.txt`.
   `nix run .#ef2000-decomp-image-test` links the archive into a native test
   binary and exercises guest RAM, stream reads and glyph rendering using
   synthetic data. A successful run exits silently.
@@ -246,9 +246,11 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   timer starts, the runtime installs its virtual x87 hooks and game main
   loads the shape and sprite clumps. The recovered main control loop
   processes the launcher's `gui` argument, checks the default drive and
-  resets a virtual two-button mouse. The probe stops at video setup
-  (`0xcdb20`) before drawing the menu. The virtual control word and IRQ 13
-  vector leave the host FP environment unchanged.
+  resets a virtual two-button mouse. Mode 13h uses a separate DOS memory
+  window for VGA, with a 320×200 indexed frame and a virtual RGB DAC.
+  The probe clears the frame, switches display mode, sets the black
+  palette and copies `gui` before title setup (`0x84d94`). The virtual control
+  word and IRQ 13 vector leave the host FP environment unchanged.
   The German installation supplies 3,209 shapes from `clump_3.txt` and
   1,987 sprites from `clump_ss.txt`. The loader preserves packed RA bytes,
   records expanded sizes and sorts the indices by signed name hash. The

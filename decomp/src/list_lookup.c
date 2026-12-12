@@ -66,11 +66,13 @@ uint32_t run_if_available_bc34f(ef_addr32 name, ef_addr32 mode, uint32_t flags)
     return stream;
 }
 
+#ifndef EF_DECOMP_NATIVE
 /* 0xbc36a, 10 bytes. Run 0xbc34f with EBX preserved as zero. */
 uint32_t run_if_available_bc36a(ef_addr32 name, ef_addr32 mode)
 {
     return run_if_available_bc34f(name, mode, 0);
 }
+#endif
 
 /* 0xbc465, 12 bytes. Digit character for a value: +0x30, then +0x27 past '9'. */
 int32_t digit_character(int32_t value)

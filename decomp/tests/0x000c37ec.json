@@ -1,1 +1,39 @@
-{"address":"0x000c37ec","function_size":55,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000c37ec",
+  "function_size": 55,
+  "max_instructions": 180000,
+  "cases": [
+    {
+      "name": "both",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xc3f80",
+          "hex": "ff0500002300a304002300c3"
+        },
+        {
+          "address": "0x146e40",
+          "hex": "00002100"
+        },
+        {
+          "address": "0x146e44",
+          "hex": "00002200"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x146e40",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x146e44",
+          "hex": "00000000"
+        }
+      ]
+    }
+  ]
+}

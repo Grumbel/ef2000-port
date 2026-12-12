@@ -6,7 +6,22 @@
 
 #include <stdint.h>
 
+#include "ef_mem.h"
+
+#define g_raster_framebuffer EF_U32(0x0015b754u)
+#define g_video_frame_bytes EF_U32(0x00164600u)
+#define g_video_copy_callback EF_U32(0x0041f3d0u)
+#define g_video_use_alternate_copy EF_U8(0x00146e49u)
+#define g_video_width EF_U32(0x0015b744u)
+#define g_video_height EF_U32(0x0015b748u)
+#define g_video_present_callback EF_U32(0x0015b74cu)
+#define g_video_prepare_callback EF_U32(0x0015b750u)
+#define g_runtime_segment_base EF_U32(0x00120cc6u)
+#define g_small_glyph_stride EF_U32(0x001631f4u)
+
+uint32_t native_video_bios(uint32_t ax);
 void native_real_mode_call(const uint32_t in[7], uint32_t out[7]);
-void native_video_boundary(void);
+void native_menu_boundary(uint32_t address);
+ef_addr32 native_palette_frame(void);
 
 #endif

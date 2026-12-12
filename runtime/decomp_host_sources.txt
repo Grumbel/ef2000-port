@@ -81,3 +81,11 @@ decomp/src/record_sort.c
 decomp/src/main_control.c
 decomp/src/game_helpers26.c
 decomp/src/tiny_helpers.c
+decomp/src/screen_clip1.c
+decomp/src/list_lookup.c
+decomp/src/block_copy.c
+decomp/src/scene_helpers.c
+decomp/src/runtime_helpers23.c
+decomp/src/code_predicates.c
+decomp/src/game_helpers106.c
+decomp/src/game_helpers125.c

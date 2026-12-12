@@ -4,16 +4,25 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* Palette clearing and argument-forwarding wrappers. */
 
 /* 0xd65e8, 34 bytes. Upload an all-zero (black) 0x300-byte palette. */
 void set_black_palette_d65e8(void)
 {
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 buf = native_palette_frame();
+    fill_bytes_b3fb0(buf, 0, 0x300);
+    apply_palette_d663c(buf);
+#else
     uint8_t buf[0x300];
 
     fill_bytes_b3fb0((uint32_t)(uintptr_t)buf, 0, 0x300);
     guest_fn_d663c((uint32_t)(uintptr_t)buf);
+#endif
 }
 
 /* 0xcc7d0, 23 bytes. Forward two stack arguments to cc90c with the 16-bit register argument sign-extended. */

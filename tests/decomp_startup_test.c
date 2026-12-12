@@ -705,6 +705,9 @@ int main(void)
     assert(EF_U32(0x0015f768u) == 0);
     assert(ef_decomp_probe_arena(bss_end, &probe, reason, sizeof(reason)) != 0);
     assert(ef_decomp_memory_span(EF_DECOMP_RAM_SIZE - 1, 2) == 0);
+    assert(!ef_decomp_memory_span(EF_DECOMP_DOS_BASE - 1u, 2));
+    assert(ef_decomp_memory_span(EF_DECOMP_DOS_BASE, EF_DECOMP_DOS_SIZE));
+    assert(!ef_decomp_memory_span(EF_DECOMP_DOS_BASE + EF_DECOMP_DOS_SIZE - 1u, 2));
     ef_decomp_memory_release();
 
     /* Views.c ReadGenSeqs initializes all forty 0xa1-byte slots before
@@ -1981,10 +1984,26 @@ int main(void)
                     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
                     setup_views_probe();
                     clump_fixture(game_dir, 1);
+                    memset(ef_decomp_memory_span(EF_DECOMP_DOS_BASE + 0xa0000u, 64001u),
+                           0x55, 64001u);
+                    EF_U8(0xa0000u) = 0x77;
+                    /* Distinguish the saved zero palette from its DAC mapping. */
+                    EF_U8(0x0015b96cu) = 3u;
+                    EF_U8(0x0015b9acu) = 5u;
+                    EF_U8(0x0015b9ecu) = 7u;
+                    memset(ef_decomp_memory_span(0x00420a90u, 768), 1, 768);
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xcdb20u);
+                    assert(stop == 0x84d94u);
+                    assert(EF_U8(0x0015b7d0u) == 1u);
+                    assert(strcmp(ef_guest_memory_ptr(0x00419160u), "gui") == 0);
+                    assert(EF_U16(0x0015b75cu) == 3u);
+                    assert(EF_U32(0x0015b744u) == 320u);
+                    assert(EF_U32(0x0015b748u) == 200u);
+                    assert(EF_U32(0x00164600u) == 64000u);
+                    assert(EF_U32(0x00163200u + 201u * 4u) == 63680u);
+                    assert(EF_U32(0x0015b754u) == EF_U32(0x0015b758u));
                     assert(EF_U8(0x0041955cu) == 'C');
                     assert(EF_U16(0x0015b762u) == 2u);
                     assert(EF_U32(0x004201ccu) == 0xffffu);
@@ -1997,7 +2016,16 @@ int main(void)
                     assert(EF_U16(0x00132a94u) == 0x5678u);
                     assert(EF_U32(0x00132a88u) == 0x12345675u);
                     assert(EF_U16(0x00132a8cu) == 0xabcdu);
-                    assert(EF_U32(0x0040d0b0u) == 3u);
+                    for (unsigned pixel = 0; pixel < 64000u; ++pixel)
+                        assert(EF_U8(EF_DECOMP_DOS_BASE + 0xa0000u + pixel) == 0);
+                    assert(EF_U8(EF_DECOMP_DOS_BASE + 0xa0000u + 64000u) == 0x55);
+                    assert(EF_U8(0xa0000u) == 0x77);
+                    for (unsigned i = 0; i < 768u; ++i) {
+                        assert(EF_U8(0x00420a90u + i) == 0u);
+                        assert(EF_U8(0x0017cfc0u + i) == 3u + 2u * (i % 3u));
+                    }
+                    assert(EF_U32(0x0040d0b0u) == 4u);
+                    assert(EF_U32(0x0040d03cu) == 0xcdc64u);
                     assert(EF_U32(0x0040d038u) == 0x8b260u);
                     check_clump_indices();
                     clump_fixture(game_dir, 0);
@@ -2040,7 +2068,15 @@ int main(void)
                     EF_U32(0x00132a69u) = 0x1234abcdu;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xcdb20u);
+                    assert(stop == 0x84d94u);
+                    assert(EF_U8(0x0015b7d0u) == 1u);
+                    assert(strcmp(ef_guest_memory_ptr(0x00419160u), "gui") == 0);
+                    assert(EF_U16(0x0015b75cu) == 3u);
+                    assert(EF_U32(0x0015b744u) == 320u);
+                    assert(EF_U32(0x0015b748u) == 200u);
+                    assert(EF_U32(0x00164600u) == 64000u);
+                    assert(EF_U32(0x00163200u + 201u * 4u) == 63680u);
+                    assert(EF_U32(0x0015b754u) == EF_U32(0x0015b758u));
                     assert(EF_U8(0x0041955cu) == 'C');
                     assert(EF_U16(0x0015b762u) == 2u);
                     assert(EF_U32(0x004201ccu) == 0xffffu);

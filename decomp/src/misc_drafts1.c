@@ -4974,7 +4974,11 @@ void init_video_mode_cdb20(void)
         EF_U16(0x0015b75cu) = (uint16_t)get_video_mode_fe700();
         push_handler_9c3cf(0x000cdc64u);
     }
+#ifdef EF_DECOMP_NATIVE
+    set_and_check_video_mode_fe710(0, 0, 0, 0, 0x13u);
+#else
     guest_fn_fe710_s(0x13u);
+#endif
     g_video_width = 0x140u;
     g_video_height = 0xc8u;
     build_row_table_fc39c(0xc8u, 0x140u);
@@ -4982,7 +4986,7 @@ void init_video_mode_cdb20(void)
     if (EF_U8(0x00146e4au) != 0u)
         EF_U32(0x0015b758u) = g_runtime_segment_base + 0xa0000u;
     if (EF_U32(0x0015b758u) == 0u) {
-        EF_U32(0x0015b758u) = tail_jump_c3f70(0xfc84u);
+        EF_U32(0x0015b758u) = guest_fn_c3f70(0xfc84u);
         if (EF_U32(0x0015b758u) == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x0018f64cu);
     }
@@ -6219,6 +6223,9 @@ void init_event_record_bb324(uint32_t rec, uint32_t kind, uint32_t arg)
 /* 0xfe700, 14 bytes. BIOS get video mode (int 10h, AH = 0xf): returns the current mode number in AL (EBX, ESI and EDI are preserved). */
 uint32_t get_video_mode_fe700(void)
 {
+#ifdef EF_DECOMP_NATIVE
+    return native_video_bios(0xf00u) & 0xffu;
+#else
     uint32_t in[7];
     uint32_t out[7];
     uint8_t sregs[12];
@@ -6232,6 +6239,7 @@ uint32_t get_video_mode_fe700(void)
     in[6] = 0u;
     guest_dos_int_x(0x10u, (uint32_t)(uintptr_t)in, (uint32_t)(uintptr_t)out, (uint32_t)(uintptr_t)sregs);
     return out[0] & 0xffu;
+#endif
 }
 
 /* 0xa45e4, 16 bytes. Store the stack argument VALUE into the code-patch dword at 0xa45a4 (stdcall-style frame, ret 4). */
@@ -6554,8 +6562,13 @@ uint32_t set_and_check_video_mode_fe710(uint32_t u0, uint32_t u1, uint32_t u2, u
 {
     uint32_t out[7];
     (void)u0; (void)u1; (void)u2; (void)u3;
+#ifdef EF_DECOMP_NATIVE
+    native_video_bios(mode);
+    out[0] = native_video_bios(0xf00u);
+#else
     run_dos_int_ex(0x10u, mode, 0u, 0u, 0u, out);
     run_dos_int_ex(0x10u, 0x0f00u, 0u, 0u, 0u, out);
+#endif
     return ((out[0] - mode) & 0xffu) == 0u ? 1u : 0u;
 }
 

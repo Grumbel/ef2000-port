@@ -4,12 +4,18 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* Rectangle outline, VGA palette upload and record message helpers. */
 
 /* 0xe9a24 takes three stack arguments and removes them on return. */
 static void palette_copy_e9a24(uint32_t length, ef_addr32 source, ef_addr32 destination)
 {
+#ifdef EF_DECOMP_NATIVE
+    copy_blocks_e9a24(length, source, destination);
+#else
     __asm {
         push destination
         push source
@@ -17,6 +23,7 @@ static void palette_copy_e9a24(uint32_t length, ef_addr32 source, ef_addr32 dest
         mov eax, 0x000e9a24
         call eax
     }
+#endif
 }
 
 /* 0x1f7d4, 102 bytes. Draw a rectangle outline with four tactical lines of marker a; x spans b..d, y spans c..e (e on the stack). */
@@ -85,9 +92,15 @@ void send_pending_count_message_111df0(uint32_t u0, uint32_t u1, uint32_t u2, ui
 /* 0xd663c, 53 bytes. Remap a 256-entry palette, upload it to the VGA DAC and keep a copy of the source at 0x420a90. */
 void apply_palette_d663c(ef_addr32 palette)
 {
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 buf = native_palette_frame() + 0x304u;
+    remap_palette_d65a8(buf, palette);
+    upload_vga_palette_feec8(buf);
+#else
     uint8_t buf[0x300];
     remap_palette_d65a8((uint32_t)(uintptr_t)buf, palette);
     upload_vga_palette_feec8((uint32_t)(uintptr_t)buf);
+#endif
     palette_copy_e9a24(0x300u, palette, 0x00420a90u);
 }
 

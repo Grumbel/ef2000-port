@@ -7,6 +7,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* Match DOS_BASE - GUEST_BASE in the hybrid X-32 runtime. */
+#define EF_DECOMP_DOS_BASE 0xf1000000u
+#define EF_DECOMP_DOS_SIZE 0x100000u
 #define EF_DECOMP_RAM_SIZE (64u * 1024u * 1024u)
 
 typedef struct ef_decomp_image_info {

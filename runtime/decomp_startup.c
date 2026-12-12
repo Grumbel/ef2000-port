@@ -174,48 +174,50 @@ void guest_fatal_arg(ef_addr32 format, uint32_t value)
 }
 
 /* The two clumps each retain an index and packed data. Their temporary
- * manifests share the same first-fit pool beyond the arena. Never let an
- * allocation overlap the DID directory or the emulated stack frames. */
+ * manifests and the three video buffers share the first-fit pool beyond
+ * the arena at different times. Keep all blocks below the DID directory
+ * and the emulated stack frames. */
 static struct {
     ef_addr32 start;
     uint32_t bytes;
-} clump_blocks[5];
-static unsigned clump_count, clump_block_count;
+} startup_blocks[7];
+static unsigned clump_count, startup_block_count;
 static ef_addr32 clump_descriptor;
 
-static ef_addr32 allocate_clump_block(uint32_t size)
+static ef_addr32 allocate_startup_block(uint32_t size)
 {
     ef_addr32 start = (next_allocation + requested_arena + 3u) & ~3u;
     unsigned i;
-    if (size > EF_DECOMP_DID_BASE || clump_block_count == 5u)
+    if (size > EF_DECOMP_DID_BASE ||
+        startup_block_count == sizeof(startup_blocks) / sizeof(startup_blocks[0]))
         stop_at_guest_boundary(0xc3f70u);
     size = size ? (size + 3u) & ~3u : 4u;
-    for (i = 0; i < clump_block_count; ++i) {
-        if (size <= clump_blocks[i].start - start)
+    for (i = 0; i < startup_block_count; ++i) {
+        if (size <= startup_blocks[i].start - start)
             break;
-        start = clump_blocks[i].start + clump_blocks[i].bytes;
+        start = startup_blocks[i].start + startup_blocks[i].bytes;
     }
     if (size > EF_DECOMP_DID_BASE - start)
         stop_at_guest_boundary(0xc3f70u);
-    memmove(clump_blocks + i + 1, clump_blocks + i,
-            (clump_block_count - i) * sizeof(*clump_blocks));
-    ++clump_block_count;
-    clump_blocks[i].start = start;
-    clump_blocks[i].bytes = size;
+    memmove(startup_blocks + i + 1, startup_blocks + i,
+            (startup_block_count - i) * sizeof(*startup_blocks));
+    ++startup_block_count;
+    startup_blocks[i].start = start;
+    startup_blocks[i].bytes = size;
     return start;
 }
 
 void guest_release_block(ef_addr32 block)
 {
-    for (unsigned i = 0; i < clump_block_count; ++i) {
-        if (clump_blocks[i].start == block) {
-            --clump_block_count;
-            memmove(clump_blocks + i, clump_blocks + i + 1,
-                    (clump_block_count - i) * sizeof(*clump_blocks));
+    for (unsigned i = 0; i < startup_block_count; ++i) {
+        if (startup_blocks[i].start == block) {
+            --startup_block_count;
+            memmove(startup_blocks + i, startup_blocks + i + 1,
+                    (startup_block_count - i) * sizeof(*startup_blocks));
             return;
         }
     }
-    fatal_unexpected("unknown clump allocation");
+    fatal_unexpected("unknown startup allocation");
 }
 
 void guest_fn_c3f80(uint32_t block)
@@ -226,8 +228,8 @@ void guest_fn_c3f80(uint32_t block)
 uint32_t guest_fn_c3f70(uint32_t size)
 {
     uint32_t stream_address;
-    if (clump_descriptor)
-        return allocate_clump_block(size);
+    if (clump_descriptor || (x32_probe_active && clump_count == 2u))
+        return allocate_startup_block(size);
     if (probing && main_probe_active && arena_allocated && !stream_allocated &&
         size == 0x56cu && requested_arena <= UINT32_MAX - next_allocation) {
         stream_address = next_allocation + requested_arena;
@@ -272,8 +274,22 @@ void guest_fn_9c3cf(uint32_t handler)
 /* The original 0xcd414 sends 0xed and then the LED mask to the keyboard
  * controller, waiting for a 0xfa response after each byte. This strictly
  * bounded probe has no real keyboard controller or installed IRQ1 handler. */
+static uint8_t video_mode, vga_palette[768];
+static unsigned dac_cursor;
+
 void guest_outp_x(uint32_t port, uint32_t value)
 {
+    if (video_mode == 0x13u && x32_probe_active) {
+        if (port == 0x3c8u) {
+            dac_cursor = (value & 255u) * 3u;
+            return;
+        }
+        if (port == 0x3c9u) {
+            vga_palette[dac_cursor] = value & 63u;
+            dac_cursor = (dac_cursor + 1u) % sizeof(vga_palette);
+            return;
+        }
+    }
     /* AIL mode programs channel zero in mode 3 (0x36, low, high).
      * Capture the *requests* only; Linux never receives an out instruction. */
     if (probing && main_probe_active && x32_probe_active &&
@@ -571,6 +587,10 @@ void guest_fn_484(uint32_t source, uint32_t high,
 void ef_decomp_x32_after_input(void)
 {
     if (!x32_probe_active)
+        return;
+    /* Main control re-enters with the keyboard already installed. */
+    if (x32_input_returns == 1u && clump_count == 2u &&
+        x32_timer_registrations == 2u && EF_U8(0x0015b72eu) == 1u)
         return;
     if (!probing || !main_probe_active || !x32_virtual_timer ||
         x32_timer_registrations != 1u ||
@@ -1965,9 +1985,48 @@ void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
     out[1] = 2u;
 }
 
-void native_video_boundary(void)
+uint32_t native_video_bios(uint32_t ax)
 {
-    stop_at_guest_boundary(0xcdb20u);
+    if (ax == 0xf00u)
+        return video_mode | (video_mode == 3u ? 80u : 40u) << 8;
+    if (ax != 0x13u && ax != 3u)
+        stop_at_guest_boundary(0xfe710u);
+    video_mode = (uint8_t)ax;
+    return 0;
+}
+
+void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
+{
+    if (arg != 0u)
+        stop_at_guest_boundary(fn);
+    switch (fn) {
+    case 0xc399cu: select_buffer_15b758_both(); break;
+    case 0xc3f1cu: blit_screen_c3f1c(); break;
+    case 0xc3a70u: break;
+    default: stop_at_guest_boundary(fn);
+    }
+}
+
+void guest_fn_c37ec(void)
+{
+    free_buffers_c37ec();
+}
+
+void guest_fn_cdb20_x(void)
+{
+    init_video_mode_cdb20();
+}
+
+ef_addr32 native_palette_frame(void)
+{
+    /* Nested black and remapped RGB tables, including the final dword
+     * fetch at byte 765. The earlier configuration frames are dead. */
+    return TACTCOM_PROBE_FRAME;
+}
+
+void native_menu_boundary(uint32_t address)
+{
+    stop_at_guest_boundary(address);
 }
 
 uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv)
@@ -1977,6 +2036,7 @@ uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv)
         fatal_unexpected("main control before clump cleanup registration");
     if (!x32_probe_active || argc != 2u || argv != GUI_ARGV)
         stop_at_guest_boundary(0xaaee8u);
+    g_runtime_segment_base = EF_DECOMP_DOS_BASE;
     return main_control_loop((int32_t)argc, argv);
 }
 
@@ -1997,7 +2057,10 @@ static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
             snprintf(reason, reason_capacity, "arena startup preconditions not met");
         return -1;
     }
-    clump_count = clump_block_count = clump_descriptor = 0;
+    video_mode = 3u;
+    dac_cursor = 0;
+    memset(vga_palette, 0, sizeof(vga_palette));
+    clump_count = startup_block_count = clump_descriptor = 0;
     next_allocation = base;
     requested_arena = arena_size;
     hook_registrations = 0;
@@ -2621,7 +2684,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x10d9e0u && stopped != 0x8b52du &&
         stopped != 0x120746u && stopped != 0xea270u && stopped != 0xaaee8u &&
         stopped != 0x9cc28u && stopped != 0xea1a0u && stopped != 0xa7b3cu &&
-        stopped != 0xc3f70u && stopped != 0xcdb20u && stopped != 0xf4347u &&
+        stopped != 0xc3f70u && stopped != 0x84d94u && stopped != 0xfc3d0u && stopped != 0xf4347u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {
         if (reason && reason_capacity)

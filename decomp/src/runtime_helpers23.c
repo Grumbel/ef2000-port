@@ -7,7 +7,11 @@
 
 /* Driver query, screen blit and name lookup helpers, 0xc3714..0xcc744. */
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#else
 typedef void (__stdcall *screen_blit_callback_t)(uint32_t, uint32_t, uint32_t);
+#endif
 
 /* 0xc3714, 81 bytes. Query the driver and return its two 16-bit status words. */
 uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 second)
@@ -25,10 +29,21 @@ uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 se
 /* 0xc3f1c, 52 bytes. Blit the screen buffer through the driver callback. */
 void blit_screen_c3f1c(void)
 {
+#ifdef EF_DECOMP_NATIVE
+    if (g_video_copy_callback != 0xe9a24u) {
+        native_menu_boundary(g_video_copy_callback);
+        return;
+    }
+    copy_blocks_e9a24(g_video_frame_bytes, g_raster_framebuffer,
+                      g_runtime_segment_base + 0xa0000u);
+    if (g_video_use_alternate_copy != 0)
+        swap_buffers_c3a28();
+#else
     ((screen_blit_callback_t)EF_U32(0x0041f3d0u))(
         EF_U32(0x00164600u), EF_U32(0x0015b754u), EF_U32(0x00120cc6u) + 0xa0000u);
     if (EF_U8(0x00146e49u) != 0)
         guest_fn_c3a28();
+#endif
 }
 
 /* 0xca780, 85 bytes. Find a name in the table of 25-byte entries at 0x13727e. */
