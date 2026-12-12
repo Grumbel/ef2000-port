@@ -9,6 +9,7 @@
 #include "decomp_startup.h"
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_native_x87.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -55,6 +56,7 @@ static void test_archive_member(const char *directory)
 static void setup_views_probe(void)
 {
     uint32_t ch;
+    g_x87_initial_control_word = 0x127fu;
     /* Original atoi uses its resident ctype table, not libc's isdigit. */
     for (ch = '0'; ch <= '9'; ++ch)
         EF_U8(0x00195af0u + ch + 1u) = 0x20u;
@@ -1922,22 +1924,64 @@ int main(void)
                      * pre-main requests in the original LIFO pool. */
                     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
                     setup_views_probe();
+                    EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0x11d24eu);
+                    assert(stop == 0xea270u);
+                    assert(native_x87_control_word == 0x1272u);
+                    assert(EF_U32(0x00160790u) == 0x1207a3u);
+                    assert(EF_U32(0x00132a69u) == 0x10dc4bu);
+                    assert(EF_U32(0x0017d3d4u) == 0x10dc40u);
+                    assert(EF_U32(0x00120d28u) == 6u);
+                    assert(EF_U16(0x00132a94u) == 0x5678u);
+                    assert(EF_U32(0x00132a88u) == 0x12345675u);
+                    assert(EF_U16(0x00132a8cu) == 0xabcdu);
+                    assert(EF_U32(0x0040d0b0u) == 2u);
+                    assert(EF_U32(0x0040d034u) == 0x7acu);
                     assert(EF_U32(0x0017e5e0u) == 0x10dc41u);
                     assert(EF_U8(0x0015f751u) == 1u);
                     assert(EF_U32(0x0015b620u) == 0xe28e0u);
                     assert(probe.release_hook == 0xe2a50u);
                     assert(probe.hook_registrations == 1u);
                     assert(EF_U32(0x00196144u) == 5u);
-                    assert(EF_U32(0x00196140u) == 7u);
+                    assert(EF_U32(0x00196140u) == 6u);
                     assert(EF_U32(0x0041f828u) == 6u);
                     assert(EF_U32(0x0041f82cu) == 5u);
                     assert(EF_U32(0x0041f824u) == 7u);
                     assert(EF_U16(0x000fe624u) == 0x5678u);
                     assert(EF_U8(0x0015b72eu) == 1u);
                     assert(EF_U8(0x00196192u + 0x34u) == 10u);
+                    ef_decomp_memory_release();
+
+                    /* A detected coprocessor requires a DOS vector service.
+                     * Stop before committing the hook or changing channel 2. */
+                    assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
+                    setup_views_probe();
+                    g_x87_hardware_type = 3u;
+                    assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
+                                                   &stop, reason, sizeof(reason)) == 0);
+                    assert(stop == 0x120746u);
+                    assert(EF_U32(0x00160790u) == 0u);
+                    assert(EF_U32(0x00196140u) == 7u);
+                    assert(native_x87_control_word == 0x127fu);
+                    ef_decomp_memory_release();
+
+                    /* An installed hook still applies the exception mask.
+                     * Preserve the existing callback and rounding mode. */
+                    assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
+                    setup_views_probe();
+                    g_x32_fpe_hook_slot = -1;
+                    g_x87_hardware_type = 3u;
+                    EF_U32(0x00160790u) = 0x1207a3u;
+                    EF_U32(0x00132a69u) = 0x1234abcdu;
+                    assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
+                                                   &stop, reason, sizeof(reason)) == 0);
+                    assert(stop == 0xea270u);
+                    assert(EF_U32(0x00132a69u) == 0x1234abcdu);
+                    assert(native_x87_control_word == 0x1272u);
+                    native_x87_control_word = 0x0a7fu;
+                    x87_unmask_exceptions();
+                    assert(native_x87_control_word == 0x0a72u);
                     ef_decomp_memory_release();
 
                     /* Sound starts AIL before the timer. Verify the driver

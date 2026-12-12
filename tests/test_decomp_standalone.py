@@ -454,7 +454,7 @@ class DecompStandaloneTests(unittest.TestCase):
                     (1, 0, 0, '0x00106514'),
                     (0, 1, 0, '0x00106514'),
                     (0, 0, 1, '0x00097f90'),
-                    (0, 0, 0, '0x0011d24e'),
+                    (0, 0, 0, '0x000ea270'),
                 ]:
                     options = (f'SOUNDFX={effects},127\r\nSPEECH={speech}\r\n'
                                f'MUSIC={music},127\r\n')

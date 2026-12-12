@@ -70,3 +70,6 @@ decomp/src/game_helpers130.c
 decomp/src/game_helpers56.c
 decomp/src/leaf_helpers4.c
 decomp/src/runtime_control.c
+decomp/src/runtime_hook.c
+decomp/src/runtime_float.c
+decomp/src/x32_fpe_hook.c

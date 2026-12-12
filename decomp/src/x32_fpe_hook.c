@@ -3,11 +3,15 @@
 
 #include "ef_abi.h"
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_x87.h"
+#else
 extern int32_t g_x32_fpe_hook_slot;
 extern uint32_t g_previous_fpe_offset;
 extern uint16_t g_previous_fpe_selector;
 extern uint16_t g_fpe_handler_data_selector;
 extern const char g_fpe_double_hook_message[];
+#endif
 
 uint32_t x32_fpe_data_selector(void);
 uint32_t x32_fpe_code_selector(void);

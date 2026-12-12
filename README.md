@@ -243,7 +243,9 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   registers both keyboard requests, initializes the Miles sound library
   and stops at digital driver lookup (`0x106514`). With effects and speech
   disabled, music setup stops at `0x97f90`. With all three disabled, the
-  timer starts and game main reaches the x87 runtime hook (`0x11d24e`).
+  timer starts, the runtime installs its virtual x87 hooks and game main
+  reaches the first clump load (`0xea270`, `clump_3.txt`). The virtual
+  control word and IRQ 13 vector leave the host FP environment unchanged.
   The archive adapter supports members up to 65,535 bytes. JR/RA
   decompression and the first screen remain pending.
   Host-side diagnostic output uses UTF-8 stderr, not the game's logfile.

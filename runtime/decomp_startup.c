@@ -10,6 +10,7 @@
 #include "decomp_image.h"
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_native_x87.h"
 
 #include <iconv.h>
 #include <math.h>
@@ -97,6 +98,12 @@ static const struct {
     { 0x0015f73cu, 0x0015f750u },
 };
 static uint32_t x32_timer_registrations;
+uint16_t native_x87_control_word;
+
+/* Synthetic previous IRQ 13 vectors, like the keyboard values below.
+ * Both protected-mode queries must see the same pre-installation value. */
+#define FPE_REAL_VECTOR 0xf000ef75u
+#define FPE_PROTECTED_VECTOR UINT64_C(0xabcd12345675)
 static uint32_t x32_input_returns;
 static uint32_t x32_request_count;
 static struct {
@@ -416,11 +423,34 @@ void ef_decomp_x32_after_initializer(void)
         stop_at_guest_boundary(0x00000f43u);
 }
 
+static int installing_fpe_vector(uint32_t source)
+{
+    return probing && main_probe_active && x32_probe_active &&
+           x32_virtual_timer && x32_input_returns == 1u &&
+           x32_timer_registrations == 1u && source == 0x75u &&
+           EF_U32(0x00196140u) == 6u &&
+           read_x32_packed_dword(0x001960c4u + 6u * 14u) == source;
+}
+
+uint64_t dos_call_2502_348(uint32_t vector)
+{
+    if (!probing || !main_probe_active || !x32_probe_active ||
+        !x32_virtual_vectors || vector != 0x75u ||
+        x32_timer_registrations != 1u || EF_U32(0x00196140u) != 7u)
+        fatal_unexpected("X-32 floating-point vector query");
+    return FPE_PROTECTED_VECTOR;
+}
+
+uint32_t x32_fpe_data_selector(void) { return guest_seg_x(3u); }
+uint32_t x32_fpe_code_selector(void) { return guest_seg_x(1u); }
+
 /* The strict cold-input continuation stops before the DOS AX=2503h call.
  * A separately opt-in timer probe feeds synthetic return values to the
  * recovered 0x734 source, without emulating an X-32 interrupt. */
 uint32_t guest_fn_324(uint32_t source)
 {
+    if (installing_fpe_vector(source))
+        return FPE_REAL_VECTOR;
     if (probing && main_probe_active && x32_probe_active &&
         x32_virtual_input && x32_virtual_traps && x32_request_count == 11u &&
         x32_trap_count == 8u && source == 9u &&
@@ -440,6 +470,9 @@ uint32_t guest_fn_324(uint32_t source)
 }
 uint64_t guest_fn_348(uint32_t source)
 {
+    if (installing_fpe_vector(source) &&
+        read_x32_packed_dword(0x001960c8u + 6u * 14u) == FPE_REAL_VECTOR)
+        return FPE_PROTECTED_VECTOR;
     if (probing && main_probe_active && x32_probe_active &&
         x32_virtual_timer && x32_virtual_input && source == 9u &&
         read_x32_packed_dword(0x001960c8u + 7u * 14u) == 0x2468u &&
@@ -451,6 +484,16 @@ uint64_t guest_fn_348(uint32_t source)
 void guest_fn_484(uint32_t source, uint32_t high,
                   uint32_t flags, uint32_t selector)
 {
+    if (installing_fpe_vector(source) &&
+        high == (FPE_PROTECTED_VECTOR >> 32) &&
+        flags == 0x9c358u && selector == guest_seg_x(1u) &&
+        g_fpe_handler_data_selector == guest_seg_x(3u) &&
+        EF_U16(0x001960d0u + 6u * 14u) == high &&
+        read_x32_packed_dword(0x001960ccu + 6u * 14u) ==
+            (uint32_t)FPE_PROTECTED_VECTOR) {
+        ++x32_timer_registrations;
+        return;
+    }
     if (probing && main_probe_active && x32_probe_active &&
         x32_virtual_timer && x32_virtual_input &&
         x32_timer_registrations == 0u && source == 9u &&
@@ -1662,7 +1705,11 @@ void guest_fn_ea470(uint32_t mode)
         mode != 1u || EF_U8(0x0015f751u) != 1u)
         fatal_unexpected("exit handler before TACTCOM (0xea470)");
     install_exit_handler_ea470(mode);
-    fatal_unexpected("exit handler returned before service boundary (0xea470)");
+    if (!x32_probe_active || x32_timer_registrations != 2u ||
+        g_x32_fpe_hook_slot != 6 ||
+        g_previous_fpe_offset != (uint32_t)FPE_PROTECTED_VECTOR ||
+        g_previous_fpe_selector != (FPE_PROTECTED_VECTOR >> 32))
+        fatal_unexpected("exit handler returned without the FPE vector");
 }
 
 void guest_fn_10dc7f(uint32_t channel, uint32_t mode)
@@ -1672,7 +1719,7 @@ void guest_fn_10dc7f(uint32_t channel, uint32_t mode)
         fatal_unexpected("unbound channel-mode service (0x10dc7f)");
     if (main_probe_depth == 2) {
         (void)set_channel_mode_10dc7f((int32_t)channel, (int32_t)mode);
-        fatal_unexpected("channel-mode service returned before 0x11d24e");
+        return;
     }
     stop_at_guest_boundary(0x0010dc7fu);
 }
@@ -1681,7 +1728,21 @@ void guest_fn_11d24e_x(void)
 {
     if (!probing || !main_probe_active || main_probe_depth != 2)
         fatal_unexpected("runtime-hook tail outside channel-mode probe (0x11d24e)");
-    stop_at_guest_boundary(0x0011d24eu);
+    if (!x32_probe_active)
+        stop_at_guest_boundary(0x0011d24eu);
+    install_runtime_hook_120485();
+}
+
+void native_x87_vector_boundary(void)
+{
+    stop_at_guest_boundary(0x120746u);
+}
+
+void guest_fn_120800_x(void)
+{
+    if (!x32_probe_active || !main_probe_active)
+        fatal_unexpected("x87 control word outside startup");
+    x87_unmask_exceptions();
 }
 
 void guest_fn_ebe6d(uint32_t code)
@@ -1697,13 +1758,21 @@ void guest_fn_11d135_x(void) { fatal_unexpected("unbound channel 7 leave (0x11d1
 
 void guest_fn_81c(void)
 {
-    fatal_unexpected("unbound exit service (0x81c)");
+    if (!x32_probe_active || main_probe_depth != 2 ||
+        EF_U32(0x00160790u) != 0x1207a3u ||
+        EF_U32(0x0017d3d4u) != 0x10dc40u ||
+        native_x87_control_word != (g_x87_initial_control_word & ~0x000du))
+        fatal_unexpected("FPE hook before channel setup");
+    if (install_x32_fpe_hook_81c() != 0)
+        fatal_unexpected("FPE cleanup stack full");
 }
 
 void guest_fn_ea270(ef_addr32 descriptor)
 {
-    (void)descriptor;
-    fatal_unexpected("resource loader before TACTCOM (0xea270)");
+    if (!x32_probe_active || x32_timer_registrations != 2u ||
+        descriptor != 0x001603f4u)
+        fatal_unexpected("unexpected first clump descriptor");
+    stop_at_guest_boundary(0xea270u);
 }
 
 uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv)
@@ -1789,6 +1858,7 @@ static void reset_virtual_services(void)
     x32_cleanup_hook = 0u;
     input_cleanup_hook = 0u;
     x32_timer_registrations = 0u;
+    native_x87_control_word = g_x87_initial_control_word; /* FLDCW at 0xedbe1 */
     ail_lock_count = 0u;
     ail_setting_count = 0u;
     ail_irq_critical_count = 0u;
@@ -2272,8 +2342,8 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         x32_virtual_ail_start = 1;
         x32_virtual_ail_finish = 1;
     }
-    /* Full startup can run the same exit-handler and channel setup as
-     * the warm probes, but may hit a device boundary before that point. */
+    /* Full startup continues past the warm channel probe into the x87
+     * hooks when the virtual X-32 services are available. */
     main_probe_depth = initialize_x32 ? 2 : continuation_depth;
     main_boundary_address = 0;
     if (setjmp(main_boundary) == 0) {
@@ -2291,7 +2361,8 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
     if (initialize_x32 &&
         (x32_cleanup_hook != 0xad8u || x32_trap_count != 8u ||
          x32_request_count != 9u + 2u * x32_input_returns ||
-         x32_input_returns > 1u || x32_timer_registrations != x32_input_returns ||
+         x32_input_returns > 1u ||
+         x32_timer_registrations != x32_input_returns + (stopped == 0xea270u) ||
          EF_U32(0x00196144u) != 16u - x32_request_count ||
          EF_U32(0x00196140u) != 8u - x32_timer_registrations)) {
         if (reason && reason_capacity)
@@ -2338,6 +2409,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x98000u && stopped != 0xe28e8u &&
         stopped != 0xd9b30u && stopped != 0xd9c30u &&
         stopped != 0x10d9e0u && stopped != 0x8b52du &&
+        stopped != 0x120746u && stopped != 0xea270u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {
         if (reason && reason_capacity)

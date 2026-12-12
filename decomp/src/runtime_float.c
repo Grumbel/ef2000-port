@@ -104,6 +104,13 @@ void x87_unmask_exceptions(void)
         fwait
     }
 }
+#elif defined(EF_DECOMP_NATIVE)
+/* Keep the guest control word separate from the host FP environment. */
+#include "ef_native_x87.h"
+void x87_unmask_exceptions(void)
+{
+    native_x87_control_word &= (uint16_t)~0x000du;
+}
 #endif
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
