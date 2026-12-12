@@ -92,11 +92,11 @@ static void fade_menu_animation_out(ef_addr32 record)
  * GUI opcode 0 at a9f4c/a9f4f is the sole direct caller; EAX result unused. */
 void show_menu_animation_a8bd4(ef_addr32 source)
 {
+    uint8_t mode;
 #ifdef EF_DECOMP_NATIVE
     /* Keep this frame above the nested palette scratch buffers. */
     ef_addr32 local = native_menu_frame() + 0xe00u;
 #else
-    uint8_t mode;
     ef_menu_animation_frame frame;
     ef_addr32 local = (ef_addr32)(uintptr_t)&frame;
 #endif
@@ -157,15 +157,6 @@ void show_menu_animation_a8bd4(ef_addr32 source)
             draw_scrolling_text_a8718();
             toggle_page_dc250();
         }
-#ifdef EF_DECOMP_NATIVE
-        if (EF_U8(record + 9u) == 1u)
-            native_menu_boundary(0xde580u);
-        if (EF_U8(record + 9u) == 2u)
-            native_menu_boundary(0xde5f4u);
-        apply_palette_d663c(0x00425c8cu);
-        native_menu_boundary(0xeab44u);
-    }
-#else
         mode = EF_U8(record + 9u);
         if (mode == 1u)
             fade_palette_in_de580(0x00425c8cu);
@@ -173,6 +164,10 @@ void show_menu_animation_a8bd4(ef_addr32 source)
             fade_palette_in_slow_de5f4(0x00425c8cu);
         else
             apply_palette_d663c(0x00425c8cu);
+#ifdef EF_DECOMP_NATIVE
+        native_menu_boundary(0xeab44u);
+    }
+#else
         if (EF_U8(local + 0x10u) != 0u)
             ui_reset_active_panel();
         if (EF_U8(record + 0x11u) != 0u &&

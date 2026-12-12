@@ -325,6 +325,10 @@ void guest_outp_x(uint32_t port, uint32_t value)
 
 uint32_t guest_inp_x(uint32_t port)
 {
+    /* The headless display completes each presentation synchronously.
+     * Report retrace with display-enable bit zero for both VGA polls. */
+    if (probing && main_probe_active && port == 0x3dau)
+        return 8u;
     if (!probing || !main_probe_active ||
         (port != 0x64u && port != 0x60u))
         fatal_unexpected("keyboard controller read during TACTCOM init");
@@ -2889,7 +2893,6 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x80374u && stopped != 0xeabe8u &&
         stopped != 0xeaab0u && stopped != 0xeaaf4u && stopped != 0xf9ee0u &&
         stopped != 0xc38ccu && stopped != 0x10dfecu && stopped != 0xeac48u &&
-        stopped != 0xde580u && stopped != 0xde5f4u &&
         stopped != 0xeab44u &&
         stopped != 0xa8a38u && stopped != 0xa8958u &&
         stopped != 0xa9130u && stopped != 0xa944cu && stopped != 0xa9724u &&

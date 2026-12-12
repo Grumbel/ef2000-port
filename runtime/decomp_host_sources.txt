@@ -122,3 +122,4 @@ decomp/src/game_helpers109.c
 decomp/src/mono_glyph.c
 decomp/src/small_glyph.c
 decomp/src/copy_rects1.c
+decomp/src/game_helpers89.c

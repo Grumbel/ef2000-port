@@ -4,21 +4,34 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* Palette fade-in, path building and glyph string drawing wrappers. */
 
 /* 0xde5f4, 84 bytes. Fade the palette in from black over 80 steps. */
 void fade_palette_in_slow_de5f4(ef_addr32 palette)
 {
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 frame = native_palette_frame();
+    uint8_t *buf = ef_guest_memory_ptr(frame);
+#else
     uint8_t buf[0x300];
+#endif
     uint32_t level;
     uint32_t i;
 
     for (level = 1; level <= 0x50; level++) {
         for (i = 0; i < 0x300; i++)
             buf[i] = (uint8_t)((uint32_t)EF_U8(palette + i) * level / 0x50u);
+#ifdef EF_DECOMP_NATIVE
+        wait_vsync_dc2e0();
+        apply_palette_d663c(frame);
+#else
         guest_fn_dc2e0();
         guest_fn_d663c((uint32_t)(uintptr_t)buf);
+#endif
     }
 }
 

@@ -106,11 +106,7 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
     if (guest_strcmp(option[4], 0x001915c8u) != 0) {
         if (guest_strcmp(option[4], 0x001915d4u) == 0) {
             set_black_palette_d65e8();
-#ifdef EF_DECOMP_NATIVE
-            native_menu_boundary(0xde580u);
-#else
             fade_palette_in_de580(0x00425c8cu);
-#endif
             EF_U16(0x0048446au) = 1u;
         } else {
             apply_palette_d663c(0x00425c8cu);

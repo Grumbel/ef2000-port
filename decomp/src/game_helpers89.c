@@ -4,19 +4,32 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* Palette fades, text width and entry count helpers. */
 
 /* Scale the 0x300-byte palette at src by level/denominator into a stack buffer and upload it. */
 static void fade_step(ef_addr32 src, uint8_t level, uint32_t denominator)
 {
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 frame = native_palette_frame();
+    uint8_t *buf = ef_guest_memory_ptr(frame);
+#else
     uint8_t buf[0x300];
+#endif
     uint32_t i;
 
     for (i = 0; i < 0x300; i++)
         buf[i] = (uint8_t)((uint32_t)EF_U8(src + i) * level / denominator);
+#ifdef EF_DECOMP_NATIVE
+    wait_vsync_dc2e0();
+    apply_palette_d663c(frame);
+#else
     guest_fn_dc2e0();
     guest_fn_d663c((uint32_t)(uintptr_t)buf);
+#endif
 }
 
 /* 0xde580, 113 bytes. Fade the palette in from black over 40 steps. */

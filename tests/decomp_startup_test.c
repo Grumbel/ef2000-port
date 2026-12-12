@@ -229,7 +229,7 @@ static void clump_fixture(const char *directory, int create)
         [59] = 10, [77] = 40,
         [81] = 10, [98] = 1, [99] = 2,
         [116] = 't', [117] = 'e', [118] = 's', [119] = 't',
-        [127] = -12, [128] = -1, [133] = 1,
+        [125] = 2, [127] = -12, [128] = -1, [133] = 1,
         [155] = 1, [156] = 37, [157] = 5,
         [163] = 'A', [164] = 'B', [165] = '\r', [166] = '\n', [167] = 'C'
     };
@@ -2062,7 +2062,8 @@ int main(void)
                     strcpy(ef_guest_memory_ptr(0x19157cu), "\\");
                     strcpy(ef_guest_memory_ptr(0x191584u), ".256");
                     strcpy(ef_guest_memory_ptr(0x1915b8u), "INTROGEN_FIX");
-                    strcpy(ef_guest_memory_ptr(0x1915c8u), "effect123");
+                    strcpy(ef_guest_memory_ptr(0x1915c8u), "none");
+                    strcpy(ef_guest_memory_ptr(0x1915d4u), "effect123");
                     EF_U32(0x417254u) = 0x41952fu;
                     EF_U32(0x417258u) = 0x419502u;
                     EF_U32(0x417260u) = 0x4194e4u;
@@ -2097,6 +2098,7 @@ int main(void)
                     assert(EF_U8(EF_U32(0x48415cu) + 4u) == 17u);
                     assert(EF_U8(EF_U32(0x48415cu) + 8u) == 23u);
                     assert(EF_U16(0x484468u) == 2u);
+                    assert(EF_U16(0x48446au) == 1u);
                     assert(EF_U8(0x425c8cu) == 21u);
                     assert(EF_U8(0x161156u) == 5u);
                     assert(strcmp(ef_guest_memory_ptr(0x41952fu), "test") == 0);

@@ -1,1 +1,16 @@
-{"address":"0x000dc2e0","function_size":49,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000dc2e0",
+  "function_size": 49,
+  "max_instructions": 6000000,
+  "cases": [
+    {
+      "name": "poll_retrace",
+      "registers": {},
+      "memory": [],
+      "port_reads": [
+        {"port": "0x3da", "value": 1}, {"port": "0x3da", "value": 1}, {"port": "0x3da", "value": 0}, {"port": "0x3da", "value": 0},
+        {"port": "0x3da", "value": 8}
+      ]
+    }
+  ]
+}
