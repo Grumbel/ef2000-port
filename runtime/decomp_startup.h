@@ -222,9 +222,9 @@ int ef_decomp_probe_arena(uint32_t bss_end, ef_decomp_arena_probe *probe,
  * With supported plain resources both readers return, then Aid.c's
  * ReadAidData (0xf80) initializes 27/8 mapping bytes, 50 default objects,
  * eight 0x33-byte records and two 0x34-byte records. Its plain-file reader
- * opens \views\aid2.dat, parses the first 27+8 numeric mapping lines and
- * stops at nested association parsing 0x1202. An absent aid2.dat stops at
- * 0xea50c after initialization. TACTCOM has not yet resumed its outer caller.
+ * parses both mapping tables and the ordinary and special association
+ * groups. Missing aid2.dat stops at 0xea50c. A complete cold run reaches
+ * the first keyboard request at 0x628 without pre-main initialization.
  * The 0x9d55d numeric converter
  * has a bounded ordinary-decimal host adapter; malformed input stops at
  * 0x9d55d. Oversized name/key strings stop at guarded copy sites. Non-record
@@ -234,6 +234,13 @@ int ef_decomp_probe_arena(uint32_t bss_end, ef_decomp_arena_probe *probe,
  * at 0x8b417, and playvideo at 0x8b2d8.
  * Never executes any original x86 or the full game main loop. */
 int ef_decomp_probe_main(uint32_t bss_end, uint32_t argc, uint32_t argv,
+                         const char *data_dir,
+                         ef_decomp_arena_probe *probe, uint32_t *stop_address,
+                         char *reason, size_t reason_capacity);
+
+/* Start with the recovered 0xe20 initializer, then run game main in the
+ * same guest RAM. Selectors, vectors, traps and timers are virtual. */
+int ef_decomp_probe_startup(uint32_t bss_end, uint32_t argc, uint32_t argv,
                          const char *data_dir,
                          ef_decomp_arena_probe *probe, uint32_t *stop_address,
                          char *reason, size_t reason_capacity);

@@ -22,6 +22,7 @@ static uint32_t next_allocation;
 static uint32_t requested_arena;
 static uint32_t release_hook;
 static uint32_t hook_registrations;
+static uint32_t x32_cleanup_hook;
 static uint32_t input_cleanup_hook;
 static int probing;
 static int arena_allocated;
@@ -186,18 +187,17 @@ uint32_t guest_fn_c3f70(uint32_t size)
  * the guest offset, not a truncated host function pointer. */
 void guest_fn_9c3cf(uint32_t handler)
 {
-    if (x32_probe_active) {
+    if (x32_probe_active && handler != 0xe2a50u) {
         if (!probing || !main_probe_active)
-            fatal_unexpected("X-32 far-stub cleanup registration");
-        if (hook_registrations == 0u && handler == 0xad8u)
-            release_hook = handler;
-        else if (x32_virtual_timer && hook_registrations == 1u &&
-                 release_hook == 0xad8u && x32_timer_registrations == 1u &&
-                 handler == 0x000cd554u && input_cleanup_hook == 0u)
+            fatal_unexpected("X-32 cleanup outside startup");
+        if (handler == 0xad8u && !x32_cleanup_hook && !arena_allocated)
+            x32_cleanup_hook = handler;
+        else if (handler == 0x000cd554u && !input_cleanup_hook &&
+                 x32_cleanup_hook == 0xad8u && x32_virtual_timer &&
+                 x32_timer_registrations == 1u)
             input_cleanup_hook = handler;
         else
-            fatal_unexpected("X-32 far-stub cleanup registration");
-        ++hook_registrations;
+            fatal_unexpected("X-32 cleanup registration order");
         return;
     }
     if (!probing || handler != 0xe2a50u || hook_registrations)
@@ -474,8 +474,8 @@ void ef_decomp_x32_after_input(void)
     if (!x32_probe_active)
         return;
     if (!probing || !main_probe_active || !x32_virtual_timer ||
-        x32_timer_registrations != 1u || hook_registrations != 2u ||
-        release_hook != 0xad8u || input_cleanup_hook != 0x000cd554u ||
+        x32_timer_registrations != 1u ||
+        x32_cleanup_hook != 0xad8u || input_cleanup_hook != 0x000cd554u ||
         EF_U8(0x0015b72eu) != 1u || EF_U32(0x0041f824u) != 7u)
         fatal_unexpected("completed X-32 cold input initializer");
     ++x32_input_returns;
@@ -1706,6 +1706,48 @@ int ef_decomp_probe_arena(uint32_t bss_end, ef_decomp_arena_probe *probe,
     return result;
 }
 
+/* Both the isolated X-32 probes and full cold startup use the same
+ * virtual registries. The arena owns a separate cleanup registration. */
+static void reset_virtual_services(void)
+{
+    x32_cleanup_hook = 0u;
+    input_cleanup_hook = 0u;
+    x32_timer_registrations = 0u;
+    ail_lock_count = 0u;
+    ail_setting_count = 0u;
+    ail_irq_critical_count = 0u;
+    ail_irq_vector_queries = 0u;
+    ail_irq_vector_registrations = 0u;
+    ail_pit_port_writes = 0u;
+    ail_irq_critical_exited = 0u;
+    ail_module_lock_count = 0u;
+    x32_input_returns = 0u;
+    x32_request_count = 0u;
+    memset(x32_requests, 0, sizeof(x32_requests));
+    x32_trap_count = 0u;
+    memset(x32_traps, 0, sizeof(x32_traps));
+}
+
+static void end_virtual_services(void)
+{
+    x32_probe_active = 0;
+    x32_virtual_vectors = 0;
+    x32_virtual_traps = 0;
+    x32_virtual_input = 0;
+    x32_virtual_timer = 0;
+    x32_virtual_tactcom = 0;
+    x32_virtual_sound_timer = 0;
+    x32_virtual_ail_init = 0;
+    x32_virtual_ail_irq = 0;
+    x32_virtual_ail_vectors = 0;
+    x32_virtual_ail_callback = 0;
+    x32_virtual_ail_module = 0;
+    x32_virtual_ail_slot = 0;
+    x32_virtual_ail_rate = 0;
+    x32_virtual_ail_start = 0;
+    x32_virtual_ail_finish = 0;
+}
+
 static int run_x32_probe(uint32_t bss_end, ef_decomp_x32_probe *probe,
                          int virtual_vectors, int virtual_traps, int virtual_input,
                          int virtual_timer, int virtual_tactcom,
@@ -1727,21 +1769,7 @@ static int run_x32_probe(uint32_t bss_end, ef_decomp_x32_probe *probe,
     memset(probe, 0, sizeof(*probe));
     release_hook = 0u;
     hook_registrations = 0u;
-    input_cleanup_hook = 0u;
-    x32_timer_registrations = 0u;
-    ail_lock_count = 0u;
-    ail_setting_count = 0u;
-    ail_irq_critical_count = 0u;
-    ail_irq_vector_queries = 0u;
-    ail_irq_vector_registrations = 0u;
-    ail_pit_port_writes = 0u;
-    ail_irq_critical_exited = 0u;
-    ail_module_lock_count = 0u;
-    x32_input_returns = 0u;
-    x32_request_count = 0u;
-    memset(x32_requests, 0, sizeof(x32_requests));
-    x32_trap_count = 0u;
-    memset(x32_traps, 0, sizeof(x32_traps));
+    reset_virtual_services();
     probing = 1;
     main_probe_active = 1;
     x32_probe_active = 1;
@@ -1776,22 +1804,7 @@ static int run_x32_probe(uint32_t bss_end, ef_decomp_x32_probe *probe,
         }
     }
     stopped = main_boundary_address;
-    x32_probe_active = 0;
-    x32_virtual_vectors = 0;
-    x32_virtual_traps = 0;
-    x32_virtual_input = 0;
-    x32_virtual_timer = 0;
-    x32_virtual_tactcom = 0;
-    x32_virtual_sound_timer = 0;
-    x32_virtual_ail_init = 0;
-    x32_virtual_ail_irq = 0;
-    x32_virtual_ail_vectors = 0;
-    x32_virtual_ail_callback = 0;
-    x32_virtual_ail_module = 0;
-    x32_virtual_ail_slot = 0;
-    x32_virtual_ail_rate = 0;
-    x32_virtual_ail_start = 0;
-    x32_virtual_ail_finish = 0;
+    end_virtual_services();
     main_probe_active = 0;
     probing = 0;
 
@@ -1827,8 +1840,8 @@ static int run_x32_probe(uint32_t bss_end, ef_decomp_x32_probe *probe,
         EF_U32(0x00196144u) != (virtual_input ? 5u : virtual_vectors ? 7u : 15u) ||
         EF_U32(0x00196140u) != (virtual_input ? 7u : 8u) ||
         keyboard_led_bytes != (virtual_input ? 2u : 0u) || keyboard_ack_pending ||
-        hook_registrations != (virtual_timer ? 2u : 1u) ||
-        release_hook != 0xad8u ||
+        hook_registrations != 0u ||
+        x32_cleanup_hook != 0xad8u ||
         x32_timer_registrations != (virtual_timer ? 1u : 0u) ||
         input_cleanup_hook != (virtual_timer ? 0x000cd554u : 0u) ||
         x32_input_returns != (virtual_timer ? 1u : 0u)) {
@@ -1850,7 +1863,7 @@ static int run_x32_probe(uint32_t bss_end, ef_decomp_x32_probe *probe,
     probe->first_selector = EF_U16(0x00196026u + 15u * 10u);
     probe->first_length = EF_U32(0x00196028u + 15u * 10u);
     probe->far_stub_address = EF_U32(0x0019613cu);
-    probe->cleanup_hook = release_hook;
+    probe->cleanup_hook = x32_cleanup_hook;
     probe->registered_requests = x32_request_count;
     probe->last_address = x32_requests[x32_request_count - 1u].address;
     probe->last_selector = x32_requests[x32_request_count - 1u].selector;
@@ -2140,7 +2153,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
                           const char *data_dir,
                           ef_decomp_arena_probe *probe, uint32_t *stop_address,
                           char *reason, size_t reason_capacity,
-                          int continuation_depth)
+                          int continuation_depth, int initialize_x32)
 {
     uint32_t stopped;
     int result;
@@ -2153,15 +2166,39 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         return -1;
     }
     main_probe_active = 1;
+    if (initialize_x32) {
+        reset_virtual_services();
+        x32_probe_active = 1;
+        x32_virtual_vectors = 1;
+        x32_virtual_traps = 1;
+        x32_virtual_input = 1;
+        x32_virtual_timer = 1;
+        x32_virtual_tactcom = 1;
+    }
     main_probe_depth = continuation_depth;
     main_boundary_address = 0;
-    if (setjmp(main_boundary) == 0)
+    if (setjmp(main_boundary) == 0) {
+        if (initialize_x32)
+            initialize_x32_services_e20();
         (void)candidate_game_main(argc, argv);
+    }
+    if (initialize_x32)
+        end_virtual_services();
     stopped = main_boundary_address;
     main_probe_depth = 0;
     main_probe_active = 0;
     probing = 0;
     ef_decomp_files_end();
+    if (initialize_x32 &&
+        (x32_cleanup_hook != 0xad8u || x32_trap_count != 8u ||
+         x32_request_count != 9u + 2u * x32_input_returns ||
+         x32_input_returns > 1u || x32_timer_registrations != x32_input_returns ||
+         EF_U32(0x00196144u) != 16u - x32_request_count ||
+         EF_U32(0x00196140u) != 8u - x32_timer_registrations)) {
+        if (reason && reason_capacity)
+            snprintf(reason, reason_capacity, "inconsistent X-32 state after game main");
+        return -1;
+    }
     if ((continuation_depth == 1 && stopped != 0x0010dc7fu) ||
         (continuation_depth == 2 && stopped != 0x0011d24eu)) {
         if (reason && reason_capacity) {
@@ -2220,13 +2257,22 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
     return 0;
 }
 
+int ef_decomp_probe_startup(uint32_t bss_end, uint32_t argc, uint32_t argv,
+                         const char *data_dir,
+                         ef_decomp_arena_probe *probe, uint32_t *stop_address,
+                         char *reason, size_t reason_capacity)
+{
+    return run_main_probe(bss_end, argc, argv, data_dir, probe, stop_address,
+                          reason, reason_capacity, 0, 1);
+}
+
 int ef_decomp_probe_main(uint32_t bss_end, uint32_t argc, uint32_t argv,
                          const char *data_dir,
                          ef_decomp_arena_probe *probe, uint32_t *stop_address,
                          char *reason, size_t reason_capacity)
 {
     return run_main_probe(bss_end, argc, argv, data_dir, probe, stop_address,
-                          reason, reason_capacity, 0);
+                          reason, reason_capacity, 0, 0);
 }
 
 int ef_decomp_probe_main_exit_handler(uint32_t bss_end, uint32_t argc,
@@ -2236,7 +2282,7 @@ int ef_decomp_probe_main_exit_handler(uint32_t bss_end, uint32_t argc,
                                       char *reason, size_t reason_capacity)
 {
     return run_main_probe(bss_end, argc, argv, data_dir, probe, stop_address,
-                          reason, reason_capacity, 1);
+                          reason, reason_capacity, 1, 0);
 }
 
 int ef_decomp_probe_main_channel(uint32_t bss_end, uint32_t argc,
@@ -2246,7 +2292,7 @@ int ef_decomp_probe_main_channel(uint32_t bss_end, uint32_t argc,
                                  char *reason, size_t reason_capacity)
 {
     return run_main_probe(bss_end, argc, argv, data_dir, probe, stop_address,
-                          reason, reason_capacity, 2);
+                          reason, reason_capacity, 2, 0);
 }
 
 /* Recovered modules that the standalone host build links but whose callees

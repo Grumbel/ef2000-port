@@ -232,8 +232,13 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   the plain `views/views2.dat`, `views/seq2.dat` and `views/aid2.dat` files
   extracted from German `DID1ST.DAT`, the main probe reaches the first
   X-32 request at `0x628`. This entry path skips CRT initialization and
-  stops before writing to the uninitialized request pool. Direct archive
-  loading and JR/RA decompression remain pending in this probe.
+  stops before writing to the uninitialized request pool.
+  `--probe-startup` runs the recovered X-32 initializer (`0xe20`) before
+  game main in the same guest RAM. It models selectors, trap registrations
+  and a timer without installing host interrupts. With the same plain
+  files it registers both keyboard requests and reaches `0x7feb0` with
+  the shipped sound settings. Direct archive loading and JR/RA
+  decompression remain pending in this probe.
   Host-side diagnostic output uses UTF-8 stderr, not the game's logfile.
   No original x86 instructions run, and neither path renders the first screen.
 - `packages.ef2000-decomp-watcom` compiles all recovered C modules to

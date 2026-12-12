@@ -1883,6 +1883,26 @@ int main(void)
                     assert(EF_U32(0x001371a4u) == 0u); /* stream and file closed */
                     ef_decomp_memory_release();
 
+                    /* Run the same files through pre-main and game main
+                     * together. Both input slots must follow the nine
+                     * pre-main requests in the original LIFO pool. */
+                    assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
+                    setup_views_probe();
+                    assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
+                                                   &stop, reason, sizeof(reason)) == 0);
+                    assert(stop == 0xe28e8u);
+                    assert(probe.release_hook == 0xe2a50u);
+                    assert(probe.hook_registrations == 1u);
+                    assert(EF_U32(0x00196144u) == 5u);
+                    assert(EF_U32(0x00196140u) == 7u);
+                    assert(EF_U32(0x0041f828u) == 6u);
+                    assert(EF_U32(0x0041f82cu) == 5u);
+                    assert(EF_U32(0x0041f824u) == 7u);
+                    assert(EF_U16(0x000fe624u) == 0x5678u);
+                    assert(EF_U8(0x0015b72eu) == 1u);
+                    assert(EF_U8(0x00196192u + 0x34u) == 10u);
+                    ef_decomp_memory_release();
+
                     /* On the already-initialized path, 0xcd4d4 returns
                      * without touching the keyboard/requests. The caller
                      * now executes 0xce08c and the zero-flag dispatch,

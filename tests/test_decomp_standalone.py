@@ -446,6 +446,15 @@ class DecompStandaloneTests(unittest.TestCase):
                 ], capture_output=True, text=True, check=True)
                 self.assertIn('stopped at unimplemented call 0x00000628',
                               aid_complete.stdout)
+                # Input now returns to the conditional TACTCOM dispatch.
+                for options, boundary in [(b'SOUNDFX=1,127', '0x0007feb0'),
+                                          (b'SOUNDFX=0,0\r\nSPEECH=1', '0x00081110')]:
+                    (Path(directory) / 'EF2000.CFG').write_bytes(options + b'\r\n')
+                    startup = subprocess.run([
+                        str(executable), '--image', original,
+                        '--data-dir', directory, '--probe-startup',
+                    ], capture_output=True, text=True, check=True)
+                    self.assertIn('game main stopped at ' + boundary, startup.stdout)
                 # The shipped file ends with the second group's last
                 # object. The first group still requires the next key.
                 for end, expected in [(b'END DOGFIGHTING', '0x00001a58'),

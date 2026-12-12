@@ -50,7 +50,7 @@ int main(int argc, char **argv)
 #if defined(__WATCOMC__)
         puts("Usage: ef2000-decomp [--help | --self-test]");
 #else
-        puts("Usage: ef2000-decomp [--help | --self-test | --image _EF2000.EXE [--data-dir DIR] [--probe-arena | --probe-main | --probe-main-exit | --probe-main-channel | --probe-x32 | --probe-x32-vectors | --probe-x32-traps | --probe-x32-input | --probe-x32-timer | --probe-x32-tactcom | --probe-x32-tactcom-timer | --probe-x32-tactcom-ail | --probe-x32-tactcom-ail-irq | --probe-x32-tactcom-ail-vectors | --probe-x32-tactcom-ail-callback | --probe-x32-tactcom-ail-module | --probe-x32-tactcom-ail-slot | --probe-x32-tactcom-ail-rate | --probe-x32-tactcom-ail-start | --probe-x32-tactcom-ail-finish]]");
+        puts("Usage: ef2000-decomp [--help | --self-test | --image _EF2000.EXE [--data-dir DIR] [--probe-arena | --probe-startup | --probe-main | --probe-main-exit | --probe-main-channel | --probe-x32 | --probe-x32-vectors | --probe-x32-traps | --probe-x32-input | --probe-x32-timer | --probe-x32-tactcom | --probe-x32-tactcom-timer | --probe-x32-tactcom-ail | --probe-x32-tactcom-ail-irq | --probe-x32-tactcom-ail-vectors | --probe-x32-tactcom-ail-callback | --probe-x32-tactcom-ail-module | --probe-x32-tactcom-ail-slot | --probe-x32-tactcom-ail-rate | --probe-x32-tactcom-ail-start | --probe-x32-tactcom-ail-finish]]");
 #endif
         puts("Standalone recovered-source bootstrap; gameplay is not implemented.");
         return 0;
@@ -67,6 +67,7 @@ int main(int argc, char **argv)
             if (strcmp(argv[i], "--data-dir") == 0 && i + 1 < argc && !data_dir) {
                 data_dir = argv[++i];
             } else if ((strcmp(argv[i], "--probe-arena") == 0 ||
+                        strcmp(argv[i], "--probe-startup") == 0 ||
                         strcmp(argv[i], "--probe-main") == 0 ||
                         strcmp(argv[i], "--probe-main-exit") == 0 ||
                         strcmp(argv[i], "--probe-main-channel") == 0 ||
@@ -426,6 +427,7 @@ int main(int argc, char **argv)
             } else {
                 ef_decomp_arena_probe probe;
                 uint32_t stopped = 0;
+                int startup_probe = strcmp(probe_type, "--probe-startup") == 0;
                 int main_probe = strcmp(probe_type, "--probe-main") == 0;
                 int main_exit_probe = strcmp(probe_type, "--probe-main-exit") == 0;
                 int main_channel_probe = strcmp(probe_type, "--probe-main-channel") == 0;
@@ -439,6 +441,10 @@ int main(int argc, char **argv)
                                                         data_dir ? data_dir : image_dir,
                                                         &probe, &stopped,
                                                         reason, sizeof(reason))
+                    : startup_probe
+                    ? ef_decomp_probe_startup(info.bss_end, 1u, 0u,
+                                              data_dir ? data_dir : image_dir, &probe, &stopped,
+                                              reason, sizeof(reason))
                     : main_probe
                     ? ef_decomp_probe_main(info.bss_end, 1u, 0u,
                                            data_dir ? data_dir : image_dir, &probe, &stopped,
@@ -460,6 +466,9 @@ int main(int argc, char **argv)
                     printf("Recovered game main passed TACTCOM and entered exit handler "
                            "0xea470; stopped before channel-mode service 0x%08x "
                            "(no handler installed)\n", stopped);
+                else if (startup_probe)
+                    printf("Virtual X-32 initialization and game main stopped at 0x%08x\n",
+                           stopped);
                 else if (main_probe)
                     printf("Recovered game main 0x8b274 entered TACTCOM prefix; "
                            "stopped at unimplemented call 0x%08x\n", stopped);
