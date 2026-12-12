@@ -1984,7 +1984,11 @@ int main(void)
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xaaee8u);
+                    assert(stop == 0xcdb20u);
+                    assert(EF_U8(0x0041955cu) == 'C');
+                    assert(EF_U16(0x0015b762u) == 2u);
+                    assert(EF_U32(0x004201ccu) == 0xffffu);
+                    assert(EF_U32(0x004201c0u) == 2u);
                     assert(native_x87_control_word == 0x1272u);
                     assert(EF_U32(0x00160790u) == 0x1207a3u);
                     assert(EF_U32(0x00132a69u) == 0x10dc4bu);
@@ -2036,7 +2040,11 @@ int main(void)
                     EF_U32(0x00132a69u) = 0x1234abcdu;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xaaee8u);
+                    assert(stop == 0xcdb20u);
+                    assert(EF_U8(0x0041955cu) == 'C');
+                    assert(EF_U16(0x0015b762u) == 2u);
+                    assert(EF_U32(0x004201ccu) == 0xffffu);
+                    assert(EF_U32(0x004201c0u) == 2u);
                     assert(EF_U32(0x00132a69u) == 0x1234abcdu);
                     assert(native_x87_control_word == 0x1272u);
                     native_x87_control_word = 0x0a7fu;

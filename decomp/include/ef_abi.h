@@ -2161,7 +2161,7 @@ uint32_t group_flag_zero_cc1ec(uint8_t group, uint32_t index, ef_addr32 head_add
 uint32_t group_flag_positive_cc22c(uint8_t group, uint32_t index, ef_addr32 head_addr);
 uint32_t script_store_step_cd20c(uint32_t value);
 int32_t queue_pop_cd5f4(void);
-uint32_t mouse_button_count_cdf60(void);
+uint16_t mouse_button_count_cdf60(void);
 void mouse_read_motion_ce02c(ef_addr32 out_x, ef_addr32 out_y);
 uint32_t mouse_read_buttons_ce064(void);
 void latch_values_ce328(uint32_t a, uint32_t b, uint32_t c, uint32_t d);

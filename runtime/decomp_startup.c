@@ -12,6 +12,7 @@
 #include "ef_mem.h"
 #include "ef_native_x87.h"
 #include "ef_native_clump.h"
+#include "ef_native_menu.h"
 #include "ef_structs/clump.h"
 
 #include <iconv.h>
@@ -129,7 +130,8 @@ enum { TACTCOM_PROBE_FRAME = EF_DECOMP_RAM_SIZE - 0x2000u,
        TACTCOM_VIEW_FRAME = TACTCOM_PROBE_FRAME + 0x600u,
        TACTCOM_SEQ_FRAME = TACTCOM_PROBE_FRAME + 0x800u,
        TACTCOM_AID_FRAME = TACTCOM_PROBE_FRAME + 0xa00u,
-       CLUMP_PATH = TACTCOM_PROBE_FRAME + 0xc00u };
+       CLUMP_PATH = TACTCOM_PROBE_FRAME + 0xc00u,
+       GUI_ARGV = TACTCOM_PROBE_FRAME + 0xd00u };
 
 static void fatal_unexpected(const char *service)
 {
@@ -690,7 +692,8 @@ void guest_fn_eb478(ef_addr32 text)
     if (!probing || !main_probe_active ||
         (text != TACTCOM_PROBE_FRAME + 0xa0u &&
          text != TACTCOM_VIEW_FRAME && text != TACTCOM_SEQ_FRAME &&
-         text != TACTCOM_AID_FRAME && text != CLUMP_PATH))
+         text != TACTCOM_AID_FRAME && text != CLUMP_PATH &&
+         text != 0x00419560u))
         fatal_unexpected("TACTCOM pathname lowercase (0xeb478)");
     (void)lowercase_string(text);
 }
@@ -1938,15 +1941,43 @@ void guest_fn_ea270(ef_addr32 descriptor)
     ++clump_count;
 }
 
+ef_addr32 find_assignment_e874b(ef_addr32 text, uint32_t character)
+{
+    return find_char(text, character);
+}
+
+int32_t put_environment_f4347(ef_addr32 assignment)
+{
+    (void)assignment;
+    stop_at_guest_boundary(0xf4347u);
+    return -1;
+}
+
+void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
+{
+    /* X-32 INT 21h/2511h forwards the real-mode interrupt in DS:EDX.
+     * Match the two-button mouse returned by the hybrid runtime. */
+    if (!x32_probe_active || in[0] != 0x2511u || in[3] != 0x196170u ||
+        EF_U16(in[3]) != 0x33u || EF_U32(in[3] + 10u) != 0u)
+        fatal_unexpected("unsupported real-mode interrupt");
+    memcpy(out, in, 7u * sizeof(*out));
+    out[0] = 0xffffu;
+    out[1] = 2u;
+}
+
+void native_video_boundary(void)
+{
+    stop_at_guest_boundary(0xcdb20u);
+}
+
 uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv)
 {
-    (void)argc;
-    (void)argv;
     if (clump_count != 2u || EF_U32(0x0040d0b0u) != 3u ||
         EF_U32(0x0040d038u) != 0x8b260u)
         fatal_unexpected("main control before clump cleanup registration");
-    stop_at_guest_boundary(0xaaee8u);
-    return 0;
+    if (!x32_probe_active || argc != 2u || argv != GUI_ARGV)
+        stop_at_guest_boundary(0xaaee8u);
+    return main_control_loop((int32_t)argc, argv);
 }
 
 static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
@@ -2516,7 +2547,19 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
     if (setjmp(main_boundary) == 0) {
         if (initialize_x32)
             initialize_x32_services_e20();
-        (void)candidate_game_main(argc, argv);
+        if (initialize_x32 && argc == 1u && !argv) {
+            /* Mirror the launcher's DOS command line in guest RAM. */
+            static const char program[] = "C:\\EF2000\\_EF2000.EXE";
+
+            EF_U32(GUI_ARGV) = GUI_ARGV + 12u;
+            EF_U32(GUI_ARGV + 4u) = GUI_ARGV + 12u + sizeof(program);
+            EF_U32(GUI_ARGV + 8u) = 0;
+            memcpy(ef_guest_memory_ptr(EF_U32(GUI_ARGV)), program, sizeof(program));
+            memcpy(ef_guest_memory_ptr(EF_U32(GUI_ARGV + 4u)), "gui", 4u);
+            (void)candidate_game_main(2u, GUI_ARGV);
+        } else {
+            (void)candidate_game_main(argc, argv);
+        }
     }
     if (initialize_x32)
         end_virtual_services();
@@ -2578,7 +2621,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x10d9e0u && stopped != 0x8b52du &&
         stopped != 0x120746u && stopped != 0xea270u && stopped != 0xaaee8u &&
         stopped != 0x9cc28u && stopped != 0xea1a0u && stopped != 0xa7b3cu &&
-        stopped != 0xc3f70u &&
+        stopped != 0xc3f70u && stopped != 0xcdb20u && stopped != 0xf4347u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {
         if (reason && reason_capacity)

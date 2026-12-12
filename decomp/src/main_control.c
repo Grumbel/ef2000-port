@@ -3,16 +3,23 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* Original diagnostics are caller-clean indirect calls with one stack arg. */
 static void report_main_message(ef_addr32 message)
 {
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr1_x(EF_U32(0x00132a74u), message);
+#else
 #ifdef __WATCOMC__
     typedef void (__cdecl *Reporter)(ef_addr32);
 #else
     typedef void (*Reporter)(ef_addr32);
 #endif
     ((Reporter)(uintptr_t)EF_U32(0x00132a74u))(message);
+#endif
 }
 
 /* 0xaaee8, 255 bytes. Consume initial environment assignments, initialize
@@ -37,8 +44,11 @@ uint32_t main_control_loop(int32_t argc, ef_addr32 argv)
     match_default_key_aae6c();
     if (argc == 1)
         report_main_message(0x0018d960u);
-    if ((mouse_button_count_cdf60() & 0xffffu) == 0u)
+    if (mouse_button_count_cdf60() == 0u)
         report_main_message(0x0018d97cu);
+#ifdef EF_DECOMP_NATIVE
+    native_video_boundary();
+#else
     init_video_mode_cdb20();
     switch_display_mode_d1e50(1u);
     set_black_palette_d65e8();
@@ -53,5 +63,6 @@ uint32_t main_control_loop(int32_t argc, ef_addr32 argv)
     } while (guest_fn_a4380(0x00419160u, 0x0018d544u) != 0);
     restore_page_cd554();
     restore_video_mode_cdc64();
+#endif
     return 0u;
 }

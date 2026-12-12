@@ -13,6 +13,7 @@
 #include "ef_mem.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_config.h"
+#include "ef_native_menu.h"
 #endif
 
 /* Miscellaneous drafted helpers. */
@@ -24085,7 +24086,9 @@ void guest_fn_8b8(uint32_t code, ef_addr32 block)
 {
 	uint32_t in[7];
 	uint32_t out[7];
+#ifndef EF_DECOMP_NATIVE
 	uint8_t sregs[12];
+#endif
 
 	EF_U16(0x196170u) = (uint16_t)code;
 	EF_U32(0x19617au) = EF_U32(block + 0x1c);
@@ -24100,7 +24103,9 @@ void guest_fn_8b8(uint32_t code, ef_addr32 block)
 	EF_U32(0x196154u) = 0x196170u;
 	EF_U32(0x196158u) = EF_U32(block + 4);
 	EF_U32(0x19615cu) = EF_U32(block);
+#ifndef EF_DECOMP_NATIVE
 	segread_9be0d((uint32_t)(uintptr_t)sregs);
+#endif
 	in[0] = EF_U32(0x196148u);
 	in[1] = EF_U32(0x19614cu);
 	in[2] = EF_U32(0x196150u);
@@ -24108,7 +24113,11 @@ void guest_fn_8b8(uint32_t code, ef_addr32 block)
 	in[4] = EF_U32(0x196158u);
 	in[5] = EF_U32(0x19615cu);
 	in[6] = 0u;
+#ifdef EF_DECOMP_NATIVE
+	native_real_mode_call(in, out);
+#else
 	guest_dos_int_x(0x21u, (uint32_t)(uintptr_t)in, (uint32_t)(uintptr_t)out, (uint32_t)(uintptr_t)sregs);
+#endif
 	EF_U32(0x196148u) = out[0];
 	EF_U32(0x19614cu) = out[1];
 	EF_U32(0x196150u) = out[2];

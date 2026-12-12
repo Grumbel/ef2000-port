@@ -78,3 +78,6 @@ decomp/src/game_helpers91.c
 decomp/src/runtime_helpers7.c
 decomp/src/runtime_helpers42.c
 decomp/src/record_sort.c
+decomp/src/main_control.c
+decomp/src/game_helpers26.c
+decomp/src/tiny_helpers.c

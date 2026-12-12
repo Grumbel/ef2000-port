@@ -1,1 +1,95 @@
-{"address":"0x000cdf60","function_size":72,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000cdf60",
+  "function_size": 72,
+  "notes": "The interrupt stub records the interrupt number and sets EAX and EBX in the caller register block.",
+  "cases": [
+    {
+      "name": "reset",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x8b8",
+          "hex": "a300011e00c7421cffff0000c7421002000000c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15b760",
+          "hex": "00000100"
+        },
+        {
+          "address": "0x4201b0",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "mask",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x8b8",
+          "hex": "a300011e00c7421cffff0000c74210ff000000c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15b760",
+          "hex": "00000100"
+        },
+        {
+          "address": "0x4201b0",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "missing",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x8b8",
+          "hex": "a300011e00c7421c00000000c7421000000000c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15b760",
+          "hex": "00000100"
+        },
+        {
+          "address": "0x4201b0",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    },
+    {
+      "name": "cached",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x8b8",
+          "hex": "a300011e00c7421cffff0000c7421002000000c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "00000000"
+        },
+        {
+          "address": "0x15b760",
+          "hex": "01000100"
+        },
+        {
+          "address": "0x4201b0",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ]
+    }
+  ]
+}

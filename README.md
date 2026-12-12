@@ -244,9 +244,11 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   and stops at digital driver lookup (`0x106514`). With effects and speech
   disabled, music setup stops at `0x97f90`. With all three disabled, the
   timer starts, the runtime installs its virtual x87 hooks and game main
-  loads the shape and sprite clumps before stopping at the main control
-  loop entry (`0xaaee8`). The virtual control word and IRQ 13 vector leave
-  the host FP environment unchanged.
+  loads the shape and sprite clumps. The recovered main control loop
+  processes the launcher's `gui` argument, checks the default drive and
+  resets a virtual two-button mouse. The probe stops at video setup
+  (`0xcdb20`) before drawing the menu. The virtual control word and IRQ 13
+  vector leave the host FP environment unchanged.
   The German installation supplies 3,209 shapes from `clump_3.txt` and
   1,987 sprites from `clump_ss.txt`. The loader preserves packed RA bytes,
   records expanded sizes and sorts the indices by signed name hash. The

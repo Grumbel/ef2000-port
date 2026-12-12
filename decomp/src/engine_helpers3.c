@@ -139,7 +139,7 @@ int32_t queue_pop_cd5f4(void)
 }
 
 /* 0xcdf60, 72 bytes. Query the mouse driver once and cache the button count. */
-uint32_t mouse_button_count_cdf60(void)
+uint16_t mouse_button_count_cdf60(void)
 {
     if (EF_U8(0x0015b760u) == 0) {
         EF_U32(0x004201ccu) = 0;

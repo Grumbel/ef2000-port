@@ -1,1 +1,187 @@
-{"address":"0x000aae6c","function_size":124,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "address": "0x000aae6c",
+  "function_size": 124,
+  "notes": "The default path stub returns a lower-case drive. Exercise both sources of the drive letter.",
+  "cases": [
+    {
+      "name": "disabled",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xa7b70",
+          "hex": "b800011e00c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "643a00"
+        },
+        {
+          "address": "0x137206",
+          "hex": "ff"
+        },
+        {
+          "address": "0x1371ec",
+          "hex": "04"
+        },
+        {
+          "address": "0x41955c",
+          "hex": "43"
+        },
+        {
+          "address": "0x426128",
+          "hex": "01000200"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xa7b70",
+          "hex": "b800011e00c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "643a00"
+        },
+        {
+          "address": "0x137206",
+          "hex": "ff"
+        },
+        {
+          "address": "0x1371ec",
+          "hex": "05"
+        },
+        {
+          "address": "0x41955c",
+          "hex": "43"
+        },
+        {
+          "address": "0x426128",
+          "hex": "00000300"
+        }
+      ]
+    },
+    {
+      "name": "program",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xa7b70",
+          "hex": "b800011e00c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "643a00"
+        },
+        {
+          "address": "0x137206",
+          "hex": "ff"
+        },
+        {
+          "address": "0x1371ec",
+          "hex": "05"
+        },
+        {
+          "address": "0x41955c",
+          "hex": "43"
+        },
+        {
+          "address": "0x426128",
+          "hex": "01000200"
+        }
+      ]
+    },
+    {
+      "name": "path",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xa7b70",
+          "hex": "b800011e00c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "643a00"
+        },
+        {
+          "address": "0x137206",
+          "hex": "ff"
+        },
+        {
+          "address": "0x1371ec",
+          "hex": "05"
+        },
+        {
+          "address": "0x41955c",
+          "hex": "43"
+        },
+        {
+          "address": "0x426128",
+          "hex": "01000300"
+        }
+      ]
+    },
+    {
+      "name": "later",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xa7b70",
+          "hex": "b800011e00c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "643a00"
+        },
+        {
+          "address": "0x137206",
+          "hex": "ff"
+        },
+        {
+          "address": "0x1371ec",
+          "hex": "05"
+        },
+        {
+          "address": "0x41955c",
+          "hex": "43"
+        },
+        {
+          "address": "0x426128",
+          "hex": "03000000"
+        }
+      ]
+    },
+    {
+      "name": "miss",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xa7b70",
+          "hex": "b800011e00c3"
+        },
+        {
+          "address": "0x1e0100",
+          "hex": "643a00"
+        },
+        {
+          "address": "0x137206",
+          "hex": "ff"
+        },
+        {
+          "address": "0x1371ec",
+          "hex": "05"
+        },
+        {
+          "address": "0x41955c",
+          "hex": "43"
+        },
+        {
+          "address": "0x426128",
+          "hex": "02000400"
+        }
+      ]
+    }
+  ]
+}

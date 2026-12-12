@@ -1,1 +1,59 @@
-{"address":"0x000e874b","function_size":26,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000e874b",
+  "function_size": 26,
+  "notes": "Scan a bounded argument including a second equals sign and a trailing sentinel.",
+  "cases": [
+    {
+      "name": "first",
+      "registers": {
+        "eax": "0x1e0100",
+        "edx": 97
+      },
+      "memory": [
+        {
+          "address": "0x1e0100",
+          "hex": "613d623d63003f00"
+        }
+      ]
+    },
+    {
+      "name": "assignment",
+      "registers": {
+        "eax": "0x1e0100",
+        "edx": 61
+      },
+      "memory": [
+        {
+          "address": "0x1e0100",
+          "hex": "613d623d63003f00"
+        }
+      ]
+    },
+    {
+      "name": "absent",
+      "registers": {
+        "eax": "0x1e0100",
+        "edx": 63
+      },
+      "memory": [
+        {
+          "address": "0x1e0100",
+          "hex": "613d623d63003f00"
+        }
+      ]
+    },
+    {
+      "name": "terminator",
+      "registers": {
+        "eax": "0x1e0100",
+        "edx": 0
+      },
+      "memory": [
+        {
+          "address": "0x1e0100",
+          "hex": "613d623d63003f00"
+        }
+      ]
+    }
+  ]
+}
