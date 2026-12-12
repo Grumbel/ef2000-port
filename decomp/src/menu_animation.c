@@ -154,12 +154,8 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     if (initialize_data_playback_eac48(7, 0x00417250u) == 0u) {
         if (EF_U8(record + 0x11u) != 0u &&
             EF_U8(EF_U32(record + 0x13u) + 0x0fu) == 0u) {
-#ifdef EF_DECOMP_NATIVE
-            native_menu_boundary(0xa8718u);
-#else
             draw_scrolling_text_a8718();
             toggle_page_dc250();
-#endif
         }
 #ifdef EF_DECOMP_NATIVE
         if (EF_U8(record + 9u) == 1u)

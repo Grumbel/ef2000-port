@@ -230,7 +230,7 @@ static void clump_fixture(const char *directory, int create)
         [81] = 10, [98] = 1, [99] = 2,
         [116] = 't', [117] = 'e', [118] = 's', [119] = 't',
         [127] = -12, [128] = -1, [133] = 1,
-        [155] = 1, [157] = 5,
+        [155] = 1, [156] = 37, [157] = 5,
         [163] = 'A', [164] = 'B', [165] = '\r', [166] = '\n', [167] = 'C'
     };
     static const char animation[0x31d] = {
@@ -2080,11 +2080,15 @@ int main(void)
                     EF_U8(0x0015b96cu) = 3u;
                     EF_U8(0x0015b9acu) = 5u;
                     EF_U8(0x0015b9ecu) = 7u;
+                    /* One lit pixel per glyph in the 8-pixel font. */
+                    EF_U8(0x160b04u + 7u) = 0x80u;
+                    EF_U8(0x160b04u + 14u) = 0x40u;
+                    EF_U8(0x160b04u + 21u) = 0x20u;
                     memset(ef_decomp_memory_span(0x00420a90u, 768), 1, 768);
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xa8718u);
+                    assert(stop == 0xeab44u);
                     assert(EF_U16(0x484160u) == 7u);
                     assert(EF_U8(0x484164u) == 21u);
                     assert(EF_U8(0x484463u) == 42u);
@@ -2105,7 +2109,7 @@ int main(void)
                     assert(EF_U32(0x41915cu) == 17u);
                     assert(EF_U32(0x418708u) == 42u);
                     assert(EF_U32(0xa45a4u) == 0x31415926u);
-                    assert(EF_U8(0x15bdd1u) == 0u);
+                    assert(EF_U8(0x15bdd1u) == 1u);
                     assert(EF_U32(0x17cf9cu) == 0u && EF_U32(0x17cfa0u) == 319u);
                     assert(EF_U32(0x17cfa4u) == 0u && EF_U32(0x17cfa8u) == 199u);
                     assert(EF_U8(0x195ac0u) == 2u);
@@ -2147,12 +2151,33 @@ int main(void)
                     assert(EF_U16(0x00132a8cu) == 0xabcdu);
                     for (unsigned pixel = 0; pixel < 64000u; ++pixel)
                         assert(EF_U8(EF_DECOMP_DOS_BASE + 0xa0000u + pixel) ==
-                               (pixel == 4u ? 17u : pixel == 8u ? 23u : 0u));
+                               (pixel == 0u || pixel == 9u || pixel == 9u * 320u + 2u
+                                ? 37u : pixel == 4u ? 17u : pixel == 8u ? 23u : 0u));
+                    /* Two ticks reveal one glyph. Space completes both lines. */
+                    {
+                        ef_addr32 frame = EF_U32(0x15b754u);
+                        EF_U8(EF_U32(0x4191d0u) + 15u) = 1u;
+                        EF_U16(0x425fa6u) = 0u;
+                        EF_U8(0x41f833u) = 0u;
+                        EF_U32(0x15f740u) += 2u;
+                        EF_U8(frame) = EF_U8(frame + 9u) = 0u;
+                        EF_U8(frame + 9u * 320u + 2u) = 0u;
+                        draw_scrolling_text_a8718();
+                        assert(EF_U16(0x425fa6u) == 1u);
+                        assert(EF_U8(frame) == 37u && EF_U8(frame + 9u) == 0u);
+                        EF_U8(0x41f833u) = 0x39u;
+                        draw_scrolling_text_a8718();
+                        assert(EF_U16(0x425fa6u) == 3u && EF_U8(0x41f833u) == 0u);
+                        assert(EF_U8(frame + 9u) == 37u);
+                        assert(EF_U8(frame + 9u * 320u + 2u) == 37u);
+                    }
                     assert(EF_U8(EF_DECOMP_DOS_BASE + 0xa0000u + 64000u) == 0x55);
                     assert(EF_U8(0xa0000u) == 0x77);
                     for (unsigned i = 0; i < 768u; ++i) {
-                        assert(EF_U8(0x00420a90u + i) == 0u);
-                        assert(EF_U8(0x0017cfc0u + i) == 3u + 2u * (i % 3u));
+                        unsigned value = i == 0 ? 21u : i == 767 ? 42u : 0u;
+                        assert(EF_U8(0x00420a90u + i) == value);
+                        assert(EF_U8(0x0017cfc0u + i) ==
+                               EF_U8(0x15b96cu + 64u * (i % 3u) + value));
                     }
                     assert(EF_U32(0x0040d0b0u) == 6u);
                     assert(EF_U32(0x0040d044u) == 0xabf54u);

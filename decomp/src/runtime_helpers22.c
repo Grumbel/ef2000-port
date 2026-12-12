@@ -78,8 +78,14 @@ void seek_handle_a7a64(uint32_t first, uint32_t second, uint32_t handle)
 /* 0xa7d40, 65 bytes. Clock ticks since the last call, clamped to 1..50. */
 int32_t clock_delta_a7d40(void)
 {
+#ifdef EF_DECOMP_NATIVE
+    uint32_t last = EF_U32(0x0041915cu);
+    remember_clock_a7d34();
+    uint32_t now = EF_U32(0x0041915cu);
+#else
     uint32_t now = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
     uint32_t last = EF_U32(0x0041915cu);
+#endif
     int16_t delta = (int16_t)(now - last);
     int32_t value;
 

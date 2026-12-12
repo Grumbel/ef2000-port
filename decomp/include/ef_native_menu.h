@@ -8,6 +8,7 @@
 
 #include "ef_mem.h"
 
+#define g_scrolling_text_record EF_U32(0x004191d0u)
 #define g_raster_framebuffer EF_U32(0x0015b754u)
 #define g_video_frame_bytes EF_U32(0x00164600u)
 #define g_video_copy_callback EF_U32(0x0041f3d0u)

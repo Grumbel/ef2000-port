@@ -126,6 +126,16 @@ void prepare_scrolling_text_a82f0(ef_addr32 record)
     EF_U16(0x004194bau) = 0u;
 }
 
+/* 0xa86e4. Consume Space only if there are characters left to reveal. */
+void clamp_word_425fa6(void)
+{
+    if (EF_U8(0x0041f833u) == 0x39u &&
+        EF_S16(0x00425fa6u) < EF_S16(0x004194aeu)) {
+        EF_U16(0x00425fa6u) = EF_U16(0x004194aeu);
+        EF_U8(0x0041f833u) = 0u;
+    }
+}
+
 static void draw_scrolling_line(ef_addr32 text, uint32_t line, int32_t top)
 {
     if (EF_U8(EF_U32(0x004191d0u) + 0x0eu) != 0u) {
@@ -168,8 +178,12 @@ void draw_scrolling_text_a8718(void)
             top += mode_code_a7dac();
         }
     } else {
+#ifdef EF_DECOMP_NATIVE
+        ef_addr32 local = native_menu_frame() + 0xe40u;
+#else
         ef_scrolling_draw_frame frame;
         ef_addr32 local = (ef_addr32)(uintptr_t)&frame;
+#endif
         uint32_t remaining;
         uint32_t copied = 0u;
         uint32_t ticks;

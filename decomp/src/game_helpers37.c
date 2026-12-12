@@ -24,7 +24,7 @@ void draw_text_4_dccd8(uint8_t color, int32_t x, uint16_t y, ef_addr32 text)
             continue;
         }
         glyph = (uint32_t)to_upper_ascii((int32_t)c) & 0xffu;
-        advance = guest_fn_dcc98(glyph, (int32_t)(int16_t)x, (int32_t)(int16_t)y, color) & 0xffu;
+        advance = dispatch_code_table_a_dcc98(glyph, (int16_t)x, (int16_t)y, color);
         x += (int32_t)advance;
     }
 }
@@ -46,7 +46,7 @@ void draw_text_5_dd1b0(uint8_t color, int32_t x, uint16_t y, ef_addr32 text)
             continue;
         }
         glyph = (uint32_t)to_upper_ascii((int32_t)c) & 0xffu;
-        advance = guest_fn_dd164(glyph, (int32_t)(int16_t)x, (int32_t)(int16_t)y, color) & 0xffu;
+        advance = dispatch_code_table_b_dd164(glyph, (int16_t)x, (int16_t)y, color);
         x += (int32_t)advance;
     }
 }

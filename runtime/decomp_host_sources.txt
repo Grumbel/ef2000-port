@@ -116,3 +116,9 @@ decomp/src/game_helpers37.c
 decomp/src/runtime_helpers26.c
 decomp/src/data_playback.c
 decomp/src/bitstream_extended.c
+decomp/src/game_helpers29.c
+decomp/src/game_helpers87.c
+decomp/src/game_helpers109.c
+decomp/src/mono_glyph.c
+decomp/src/small_glyph.c
+decomp/src/copy_rects1.c

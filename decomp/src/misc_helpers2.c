@@ -169,7 +169,7 @@ void draw_text_f23ac(uint8_t color, int32_t x, int32_t y, ef_addr32 text)
     while (EF_U8(text) != 0) {
         uint32_t c = EF_U8(text) & 0x3fu;
         ++text;
-        guest_fn_f2320(x, y, c);
+        draw_glyph_f2320(x, y, c);
         x += 8;
     }
 }

@@ -164,7 +164,7 @@ void draw_text_f261c(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
         uint32_t glyph = EF_U8(text) & 0x3fu;
 
         text++;
-        guest_fn_f25b0(color, x, y, glyph);
+        draw_glyph_f25b0((uint8_t)color, x, y, glyph);
         x += 4u;
     } while (EF_U8(text) != 0);
 }
