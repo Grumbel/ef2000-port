@@ -221,13 +221,17 @@ static void setup_views_probe(void)
 
 static void clump_fixture(const char *directory, int create)
 {
-    /* One named list, one group, one opcode-10 reference to list 0. */
-    static const char menu[4 + 30 + 25 + 2 * (13 + 9)] = {
+    /* Two variable operations followed by an animation with two lines. */
+    static const char menu[4 + 30 + 25 + 2 * (13 + 9) + 13 + 23 + 24 + 5] = {
         [0] = 1, [11] = 'n', [12] = 'a', [13] = 'm', [14] = 'e',
-        [32] = 1, [46] = 2,
+        [32] = 1, [46] = 3,
         /* Set name to 40, then add 2 through the next instruction. */
         [59] = 10, [77] = 40,
-        [81] = 10, [98] = 1, [99] = 2
+        [81] = 10, [98] = 1, [99] = 2,
+        [116] = 't', [117] = 'e', [118] = 's', [119] = 't',
+        [127] = -12, [128] = -1, [133] = 1,
+        [155] = 1, [157] = 5,
+        [163] = 'A', [164] = 'B', [165] = '\r', [166] = '\n', [167] = 'C'
     };
     /* Eight compressed planes, one pixel per bit and one bit per plane. */
     static const char picture[] = {
@@ -2047,6 +2051,11 @@ int main(void)
                     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
                     setup_views_probe();
                     clump_fixture(game_dir, 1);
+                    EF_U32(0x417254u) = 0x41952fu;
+                    EF_U32(0x417258u) = 0x419502u;
+                    EF_U32(0x417260u) = 0x4194e4u;
+                    memcpy(ef_guest_memory_ptr(0x18d6b8u), "effect123", 10);
+                    EF_U32(0x15f740u) = 17u;
                     EF_U8(0x195ac0u) = 1u;
                     EF_U8(0x195ac1u) = 0x50u;
                     EF_U32(0x195ac2u) = 0xb3e48u;
@@ -2063,7 +2072,16 @@ int main(void)
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xcd554u);
+                    assert(stop == 0xeac48u);
+                    assert(EF_U8(0x161156u) == 5u);
+                    assert(strcmp(ef_guest_memory_ptr(0x41952fu), "test") == 0);
+                    assert(strcmp(ef_guest_memory_ptr(0x419502u), "-12") == 0);
+                    assert(strcmp(ef_guest_memory_ptr(0x4194e4u), "effect123") == 0);
+                    assert(EF_U16(0x4194b8u) == 2u);
+                    assert(EF_U16(0x4194aeu) == 3u);
+                    assert(strcmp(ef_guest_memory_ptr(0x4187f8u), "AB") == 0);
+                    assert(strcmp(ef_guest_memory_ptr(0x418848u), "C") == 0);
+                    assert(EF_U32(0x41915cu) == 17u);
                     assert(EF_U32(0x418708u) == 42u);
                     assert(EF_U32(0xa45a4u) == 0x31415926u);
                     assert(EF_U8(0x15bdd1u) == 0u);
@@ -2074,7 +2092,7 @@ int main(void)
                     assert(EF_U32(0x146e1cu) == EF_U32(0x146e18u) + 65536u);
                     assert(EF_U32(0x146e28u) == EF_U32(0x146e1cu) + 16384u);
                     assert(EF_U32(0x41f370u) == EF_U32(0x146e28u) + 8192u);
-                    assert(EF_U32(0x4191c8u) == EF_U32(0x146e18u) + 99u);
+                    assert(EF_U32(0x4191c8u) == EF_U32(0x146e18u) + 164u);
                     assert(EF_U16(0x4194c4u) == 1u && EF_U16(0x4194c2u) == 1u);
                     assert(strcmp(ef_guest_memory_ptr(0x419218u), "name") == 0);
                     assert(EF_U32(0x4191f8u) == EF_U32(0x419200u));

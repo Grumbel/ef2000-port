@@ -107,3 +107,9 @@ decomp/src/menu_dispatch.c
 decomp/src/runtime_helpers24.c
 decomp/src/error_gates.c
 decomp/src/parser_key_lookup.c
+decomp/src/cpu_detect.c
+decomp/src/menu_animation.c
+decomp/src/scrolling_text.c
+decomp/src/clock_helpers.c
+decomp/src/game_helpers24.c
+decomp/src/game_helpers37.c

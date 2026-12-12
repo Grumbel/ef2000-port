@@ -10,6 +10,7 @@
 #include "decomp_image.h"
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_platform.h"
 #include "ef_native_x87.h"
 #include "ef_native_clump.h"
 #include "ef_native_menu.h"
@@ -2112,7 +2113,33 @@ void menu_call_28744(void) { stop_at_guest_boundary(0x28744u); }
 void menu_call_a9990(void) { stop_at_guest_boundary(0xa9990u); }
 void menu_call_b3f50(void) { stop_at_guest_boundary(0xb3f50u); }
 void menu_call_a9900(void) { stop_at_guest_boundary(0xa9900u); }
-void menu_op_a8bd4(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8bd4u); }
+/* Model a Pentium 90 (family 5, model 2) on every host. The game
+ * probes AC and ID through their toggled bits, never native EFLAGS. */
+uint32_t platform_toggle_eflags(uint32_t mask)
+{
+    return mask & 0x00240000u;
+}
+
+void platform_cpuid_vendor(ef_addr32 out)
+{
+    memcpy(ef_decomp_memory_span(out, 12u), "GenuineIntel", 12u);
+}
+
+uint32_t platform_cpuid_signature(void) { return 0x00000522u; }
+void guest_fn_f2819(void) { detect_cpu_f2819(); }
+uint32_t guest_tail_fc795(uint32_t size) { return guest_fn_c3f70(size); }
+
+void native_menu_interval(ef_addr32 dest, int32_t interval)
+{
+    /* Guest format 0x18d6c4 is %d with a signed word argument. */
+    char digits[7];
+    int length = snprintf(digits, sizeof(digits), "%d", (int)(int16_t)interval);
+    if (length < 0 || (size_t)length >= sizeof(digits))
+        fatal_unexpected("animation interval formatting");
+    memcpy(ef_guest_memory_ptr(dest), digits, (size_t)length + 1u);
+}
+
+void menu_op_a8bd4(ef_addr32 argument) { show_menu_animation_a8bd4(argument); }
 void menu_op_a8a38(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8a38u); }
 void menu_op_a8958(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8958u); }
 void menu_op_a9130(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9130u); }
@@ -2819,7 +2846,9 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0xaa5c4u && stopped != 0xa7b98u &&
         stopped != 0xa9d48u && stopped != 0xa992cu && stopped != 0x28744u &&
         stopped != 0xa9990u && stopped != 0xb3f50u && stopped != 0xa9900u &&
-        stopped != 0xa8bd4u && stopped != 0xa8a38u && stopped != 0xa8958u &&
+        stopped != 0xa81e4u && stopped != 0xa80b0u && stopped != 0xa7d34u &&
+        stopped != 0x80374u && stopped != 0xeac48u &&
+        stopped != 0xa8a38u && stopped != 0xa8958u &&
         stopped != 0xa9130u && stopped != 0xa944cu && stopped != 0xa9724u &&
         stopped != 0xa9878u && stopped != 0xa9bd0u && stopped != 0xa9becu &&
         stopped != 0xa905cu && stopped != 0xa9bbcu && stopped != 0xa99c0u &&

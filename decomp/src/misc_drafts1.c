@@ -11174,6 +11174,17 @@ void draw_widget_a5b70(ef_addr32 w)
 /* 0xa80b0, 308 bytes. Expand the %NAME placeholders of the text at TEXT (EAX) in place: copy characters to a 0x50-byte work buffer and, at every '%', read the word up to the next blank (upper-cased with 0xe7835), look it up in the 0x15-byte name table at 0x419218 (count word 0x4194c4, compared with 0xa4380) and append its value: the string pointer at dword table 0x418708 for entries whose byte 0x41948e is 1, otherwise the number formatted with 0x18d664. An unknown name is reported (through 0x132a74 with 0x18d634 when byte 0x1371f9 is set) or replaced by the text 0x18d658. The result is copied back over TEXT; returns its length. */
 uint32_t expand_placeholders_a80b0(ef_addr32 text)
 {
+#ifdef EF_DECOMP_NATIVE
+    /* Literal lines already contain the complete result. Substitution
+     * needs the script variables and guest formatter. */
+    uint32_t length = 0;
+    while (EF_U8(text + length)) {
+        if (EF_U8(text + length) == '%')
+            native_menu_boundary(0xa80b0u);
+        ++length;
+    }
+    return length;
+#else
     char L[0x74];
     uint32_t l = (uint32_t)(uintptr_t)L;
     uint32_t in = 0u;
@@ -11227,6 +11238,7 @@ uint32_t expand_placeholders_a80b0(ef_addr32 text)
     L[(int16_t)out] = 0;
     copy_string_9d749(text, l);
     return strlen_ds(text);
+#endif
 }
 
 /* 0x3617c, 303 bytes. Send TOTAL (EAX) bytes from the buffer at dword 0x19f34c to the link in packets: set word 0x1357b2 = 2 and byte 0x19f5a6 = 0x48, then for every packet number (chunk size = high half of dword 0x1258fe) build a 3-byte header (packet number in the low six bits of byte 0, bit 0x40 on the last packet, bit 0x80 when FLAG (EDX) is not positive, word 0x19f594 at +1) followed by the chunk, issue the request (0xa3eac) between idle callbacks (0xa41a0) and after every fourth packet recompute the totals (0xa4030) and mark slots (0x35f04). Finally set byte 0x19f5aa = 6, flush the same way and store the clock (hook 0x15b620) in dword 0x19f338. */

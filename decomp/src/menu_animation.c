@@ -3,6 +3,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 typedef struct {
     uint8_t name[9], fade_in, fade_out, interval[2], playback_mode;
@@ -49,10 +52,17 @@ static void menu_animation_copy_effect(ef_addr32 destination);
 #pragma aux menu_animation_copy_effect = \
     "mov esi,0x0018d6b8" "movsd" "movsd" "movsw" \
     parm [edi] modify [esi edi]
+#elif defined(EF_DECOMP_NATIVE)
+static void menu_animation_copy_effect(ef_addr32 destination)
+{
+    /* Flat selectors and forward string operations in native startup. */
+    memcpy_dc832(destination, 0x0018d6b8u, 10u);
+}
 #else
 extern void menu_animation_copy_effect(ef_addr32 destination);
 #endif
 
+#ifndef EF_DECOMP_NATIVE
 static void draw_menu_animation_frame(ef_addr32 record)
 {
     call_e9a24_c386c();
@@ -76,14 +86,21 @@ static void fade_menu_animation_out(ef_addr32 record)
         fade_palette_out_slow_de6c4(0x00425c8cu);
 }
 
+#endif
+
 /* 0xa8bd4, 937 bytes. EAX=record, all other GPRs preserved, plain RET.
  * GUI opcode 0 at a9f4c/a9f4f is the sole direct caller; EAX result unused. */
 void show_menu_animation_a8bd4(ef_addr32 source)
 {
+#ifdef EF_DECOMP_NATIVE
+    /* Keep this frame above the nested palette scratch buffers. */
+    ef_addr32 local = native_menu_frame() + 0xe00u;
+#else
+    uint8_t mode;
     ef_menu_animation_frame frame;
     ef_addr32 local = (ef_addr32)(uintptr_t)&frame;
+#endif
     ef_addr32 record;
-    uint8_t mode;
 
     EF_U8(local + 0x10u) = 0u;
     if (guest_strcmp(source, 0x0018d6b0u) != 0 && (int32_t)result_f2800() < 5)
@@ -118,14 +135,26 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         prepare_scrolling_text_a82f0(EF_U32(record + 0x13u));
     copy_string_9d749(EF_U32(0x00417254u), record);
     menu_animation_copy_effect(EF_U32(0x00417260u));
+#ifdef EF_DECOMP_NATIVE
+    native_menu_interval(EF_U32(0x00417258u), EF_S32(record + 9u) >> 16);
+#else
     guest_sprintf_a4342(EF_U32(0x00417258u), 0x0018d6c4u, EF_S32(record + 9u) >> 16);
+#endif
     if (EF_U8(record + 9u) != 0u)
         set_black_palette_d65e8();
     if (EF_U8(local + 0x10u) != 0u)
+#ifdef EF_DECOMP_NATIVE
+        native_menu_boundary(0x80374u);
+#else
         init_sound_entries_80374(0x0018d6c8u);
+#endif
     if (EF_U8(0x0012b0f4u) == 0u && EF_U8(local + 0x10u) != 0u)
         EF_U8(local + 0x10u) = 0u;
 
+#ifdef EF_DECOMP_NATIVE
+    native_menu_boundary(0xeac48u);
+    return;
+#else
     if (initialize_data_playback_eac48(7, 0x00417250u) == 0u) {
         if (EF_U8(record + 0x11u) != 0u &&
             EF_U8(EF_U32(record + 0x13u) + 0x0fu) == 0u) {
@@ -191,6 +220,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         tail_jump_c3f80(EF_U32(local + 8u));
     }
     tail_jump_c3f80(record);
+#endif
 restore_mode:
     switch_display_mode_d1e50(2u);
 }

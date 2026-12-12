@@ -3,6 +3,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 typedef struct {
     uint16_t top, left;
@@ -56,7 +59,11 @@ void prepare_scrolling_text_a82f0(ef_addr32 record)
         }
         terminator = text + (uint32_t)(int32_t)(int16_t)position;
         if (EF_U8(terminator) == '^') {
+#ifdef EF_DECOMP_NATIVE
+            native_menu_boundary(0xa81e4u);
+#else
             open_named_data_a81e4(terminator + 1u, record);
+#endif
             return;
         }
         output = 0x004187f8u + (uint32_t)((int32_t)(int16_t)line * 0x50);

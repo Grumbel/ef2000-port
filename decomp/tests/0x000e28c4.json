@@ -1,0 +1,61 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0xe28c4",
+  "function_size": 19,
+  "max_instructions": 100,
+  "cases": [
+    {
+      "name": "zero",
+      "registers": {
+        "eax": "0xdeadbeef",
+        "edx": "0x11111111"
+      },
+      "memory": [
+        {
+          "address": "0x15f740",
+          "hex": "000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "wrap",
+      "registers": {
+        "eax": "0xdeadbeef",
+        "edx": "0x11111111"
+      },
+      "memory": [
+        {
+          "address": "0x15f740",
+          "hex": "ffffffffffffff7f00000000"
+        }
+      ]
+    },
+    {
+      "name": "mixed",
+      "registers": {
+        "eax": "0xdeadbeef",
+        "edx": "0x11111111"
+      },
+      "memory": [
+        {
+          "address": "0x15f740",
+          "hex": "78563412ffffffff01000000"
+        }
+      ]
+    },
+    {
+      "name": "high",
+      "registers": {
+        "eax": "0xdeadbeef",
+        "edx": "0x11111111"
+      },
+      "memory": [
+        {
+          "address": "0x15f740",
+          "hex": "0000008003000000ffffffff"
+        }
+      ]
+    }
+  ]
+}

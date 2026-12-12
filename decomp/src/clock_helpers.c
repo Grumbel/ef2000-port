@@ -4,11 +4,36 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
+
+/* 0xe28c4, 19 bytes. The 50 Hz handler updates all three counters
+ * without testing for overflow or clamping the countdown at zero. */
+void timer_tick_e28c4(void)
+{
+    EF_U32(0x0015f740u)++;
+    EF_U32(0x0015f744u)++;
+    EF_U32(0x0015f748u)--;
+}
+
+/* 0xe28e0, 6 bytes. Clock callback installed by start_timer_service_e28e8. */
+uint32_t read_ticks_e28e0(void)
+{
+    return EF_U32(0x0015f740u);
+}
+
 /* 0xa7d34, 12 bytes. No inputs; EAX scratch, six registers preserved.
  * Sole caller a853a retains ESI. Plain RET. */
 void remember_clock_a7d34(void)
 {
+#ifdef EF_DECOMP_NATIVE
+    if (EF_U32(0x0015b620u) != 0xe28e0u)
+        native_menu_boundary(0xa7d34u);
+    EF_U32(0x0041915cu) = read_ticks_e28e0();
+#else
     EF_U32(0x0041915cu) = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+#endif
 }
 
 /* 0xe1110, 29 bytes. EAX ticks (low word only), six registers preserved,

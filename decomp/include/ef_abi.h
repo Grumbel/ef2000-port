@@ -3570,6 +3570,8 @@ ef_addr32 make_node_8204c(uint32_t value);
 uint8_t unsupported_84650(void);
 uint8_t require_device_ready_a292c(void);
 void run_idle_callback_a41a0(void);
+void timer_tick_e28c4(void);
+uint32_t read_ticks_e28e0(void);
 void remember_clock_a7d34(void);
 void run_word_callback_ab820(uint32_t value);
 void wait_ticks_e1110(uint32_t ticks);
