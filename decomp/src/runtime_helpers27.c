@@ -10,7 +10,11 @@
  * startup can link exactly those recovered bodies without the unrelated
  * parser and entity functions in this large translation unit. */
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#else
 extern uint32_t g_conventional_free_list;
+#endif
 
 typedef struct {
     uint32_t next;

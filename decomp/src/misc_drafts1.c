@@ -6586,11 +6586,15 @@ uint32_t set_and_check_video_mode_fe710(uint32_t u0, uint32_t u1, uint32_t u2, u
 /* 0xeb288, 32 bytes. DOS allocate memory (int 21h, AH = 0x48) for PARAGRAPHS (16-bit): returns the segment/selector, or 0 when the allocation failed. Cdecl, one stack argument. */
 uint32_t dos_alloc_eb288(uint32_t paragraphs)
 {
+#ifdef EF_DECOMP_NATIVE
+    return native_dos_alloc(paragraphs & 0xffffu);
+#else
     uint32_t out[7];
     run_dos_int_ex(0x21u, 0x4800u, paragraphs & 0xffffu, 0u, 0u, out);
     if (out[6] != 0u)
         return 0u;
     return out[0];
+#endif
 }
 
 /* 0xded1a, 35 bytes. When the file-search mode byte 0x132a5e is 9, copy the 0x2b-byte DOS DTA (address from int 21h, AH = 0x2f) to the buffer DST. */
@@ -19271,8 +19275,17 @@ void slew_aim_angles_1db08(ef_addr32 ctx)
 /* 0xa9724, 277 bytes. Handle the command line TEXT (EAX). When 0x1371ff is set only a leading '%' matters (it sets 0x137200). Otherwise clear 0x1371ee/0x1371fb, build "<0x18d780><text><0x18d784>" in a local buffer, split it on white space (ctype table 0x195af0, bit 2) into an argv array whose slot 0 is the program name at 0x137209, run the option parser 0x3ea0c (argc in EAX, argv in EDX), reset the display if it set 0x41955d, and finally call 0x28744 when 0x1371fb was set by the parser. */
 void parse_command_line_a9724(ef_addr32 text)
 {
+#ifdef EF_DECOMP_NATIVE
+	/* Native builds keep the original stack buffers in guest RAM. */
+	uint8_t *buf = ef_guest_memory_ptr(native_menu_frame() + 0xf00u);
+	uint32_t *argv = ef_guest_memory_ptr(native_menu_frame() + 0xf70u);
+#define GUEST_LOCAL(pointer) (native_menu_frame() + 0xf00u + \
+	(uint32_t)((const uint8_t *)(pointer) - (const uint8_t *)ef_guest_memory_ptr(native_menu_frame() + 0xf00u)))
+#else
 	uint8_t buf[0x64];
 	uint32_t argv[0x10];
+#define GUEST_LOCAL(pointer) ((ef_addr32)(uintptr_t)(pointer))
+#endif
 	uint32_t argc;
 	uint8_t *p;
 
@@ -19283,10 +19296,10 @@ void parse_command_line_a9724(ef_addr32 text)
 	}
 	g_menu_presentation_disabled = 0u;
 	g_parser_state_1371fb = 0u;
-	memset(buf, 0, sizeof buf);
+	memset(buf, 0, 0x64u);
 	memcpy(buf, ef_guest_memory_ptr(0x0018d780u), 4);
-	strcat_9ca57((ef_addr32)(uintptr_t)buf, text);
-	strcat_9ca57((ef_addr32)(uintptr_t)buf, 0x0018d784u);
+	strcat_9ca57(GUEST_LOCAL(buf), text);
+	strcat_9ca57(GUEST_LOCAL(buf), 0x0018d784u);
 	argv[0] = 0x00137209u;
 	argc = 1u;
 	p = buf;
@@ -19296,7 +19309,7 @@ void parse_command_line_a9724(ef_addr32 text)
 				p++;
 			if (*p == 0u)
 				break;
-			argv[argc++] = (uint32_t)(uintptr_t)p;
+			argv[argc++] = GUEST_LOCAL(p);
 			for (;;) {
 				uint8_t sp = (uint8_t)(EF_U8(0x00195af0u + (uint8_t)(*p + 1u)) & 2u);
 				uint8_t *next = p + 1;
@@ -19310,7 +19323,8 @@ void parse_command_line_a9724(ef_addr32 text)
 		} while (*p != 0u);
 	}
 	EF_U8(0x0041955du) = 0u;
-	handle_mission_command((int32_t)argc, (ef_addr32)(uintptr_t)argv);
+	handle_mission_command((int32_t)argc, GUEST_LOCAL(argv));
+#undef GUEST_LOCAL
 	if (EF_U8(0x0041955du) != 0u) {
 		set_black_palette_d65e8();
 		toggle_page_dc250();

@@ -30,7 +30,8 @@ ef_hiscore_entry g_hiscore_table[10];
 typedef struct frame_dump {
     const char *dir;
     unsigned written;
-    uint8_t last[320 * 200 * 3], rgb[320 * 200 * 3];
+    unsigned last_width, last_height;
+    uint8_t last[EF_DECOMP_CAPTURE_MAX], rgb[EF_DECOMP_CAPTURE_MAX];
 } frame_dump;
 
 static void dump_frame(void *data)
@@ -38,17 +39,24 @@ static void dump_frame(void *data)
     frame_dump *dump = (frame_dump *)data;
     char path[4096];
     FILE *out;
-    if (!ef_decomp_capture_vga(dump->rgb) ||
-        (dump->written && memcmp(dump->rgb, dump->last, sizeof(dump->rgb)) == 0))
+    unsigned width, height;
+    size_t bytes;
+    if (!ef_decomp_capture_vga(dump->rgb, &width, &height))
         return;
-    memcpy(dump->last, dump->rgb, sizeof(dump->rgb));
+    bytes = (size_t)width * height * 3u;
+    if (dump->written && width == dump->last_width && height == dump->last_height &&
+        memcmp(dump->rgb, dump->last, bytes) == 0)
+        return;
+    memcpy(dump->last, dump->rgb, bytes);
+    dump->last_width = width;
+    dump->last_height = height;
     snprintf(path, sizeof(path), "%s/frame-%05u-%07llu.ppm", dump->dir, dump->written,
              (unsigned long long)(ef_decomp_virtual_time_us() / 1000u));
     out = fopen(path, "wb");
     if (!out)
         return;
-    fprintf(out, "P6\n320 200\n255\n");
-    fwrite(dump->rgb, 1, sizeof(dump->rgb), out);
+    fprintf(out, "P6\n%u %u\n255\n", width, height);
+    fwrite(dump->rgb, 1, bytes, out);
     fclose(out);
     ++dump->written;
 }

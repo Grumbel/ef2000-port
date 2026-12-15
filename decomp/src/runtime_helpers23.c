@@ -53,6 +53,40 @@ void blit_screen_c3f1c(void)
 #endif
 }
 
+/* 0xc3d7c, 118 bytes. Present the frame through the VESA window, one bank
+ * at a time, when the scan line is exactly the frame width. */
+void present_vesa_banked_c3d7c(void)
+{
+    int32_t left = (int32_t)EF_U32(0x00164600u);
+    ef_addr32 source = EF_U32(0x0015b754u);
+    uint32_t bank = 0u;
+
+    while (left > 0) {
+        uint32_t chunk = EF_U32(0x0041f3dcu);
+        if (left <= (int32_t)chunk)
+            chunk = (uint32_t)left;
+        set_vesa_bank_fc69c(bank);
+        left -= (int32_t)chunk;
+#ifdef EF_DECOMP_NATIVE
+        if (g_video_copy_callback != 0xe9a24u) {
+            native_menu_boundary(g_video_copy_callback);
+            return;
+        }
+        copy_blocks_e9a24(chunk, source, g_vesa_window_base);
+#else
+        ((screen_blit_callback_t)EF_U32(0x0041f3d0u))(chunk, source, EF_U32(0x0041f3e4u));
+#endif
+        source += chunk;
+        bank += EF_U32(0x0041f3e8u);
+    }
+    if (EF_U8(0x00146e49u) != 0)
+#ifdef EF_DECOMP_NATIVE
+        swap_buffers_c3a28();
+#else
+        guest_fn_c3a28();
+#endif
+}
+
 /* 0xca780, 85 bytes. Find a name in the table of 25-byte entries at 0x13727e. */
 uint32_t find_name_index_ca780(ef_addr32 name)
 {

@@ -2263,6 +2263,8 @@ void emit_display_list_d17d0(void);
 void reset_engine_e4264(void);
 void merge_flag_fields_f8010(void);
 uint32_t set_video_mode_fc600(uint32_t mode);
+void set_vesa_bank_fc69c(uint32_t bank);
+void present_vesa_banked_c3d7c(void);
 void guest_fn_d170c(uint32_t value); /* 0xd170c EAX */
 void guest_fn_d175c(uint32_t value); /* 0xd175c EAX */
 void guest_fn_d1860(uint32_t value); /* 0xd1860 EAX */

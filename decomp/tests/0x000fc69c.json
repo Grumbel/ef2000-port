@@ -1,0 +1,89 @@
+{
+ "address": "0x000fc69c",
+ "function_size": 44,
+ "max_instructions": 20000,
+ "notes": "0x8b8 is replaced by a stand-in that logs the block's EDX, EBX and EAX fields and the interrupt number at 0x1e0110.",
+ "cases": [
+  {
+   "name": "bank0",
+   "registers": {
+    "eax": "0x0",
+    "ebx": "0x11111111",
+    "ecx": "0x22222222",
+    "edx": "0x33333333"
+   },
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    }
+   ]
+  },
+  {
+   "name": "bank3",
+   "registers": {
+    "eax": "0x3",
+    "ebx": "0x11111111",
+    "ecx": "0x22222222",
+    "edx": "0x33333333"
+   },
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    }
+   ]
+  },
+  {
+   "name": "bank_high",
+   "registers": {
+    "eax": "0x12345678",
+    "ebx": "0x11111111",
+    "ecx": "0x22222222",
+    "edx": "0x33333333"
+   },
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    }
+   ]
+  }
+ ]
+}

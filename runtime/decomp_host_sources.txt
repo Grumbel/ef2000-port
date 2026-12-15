@@ -125,3 +125,10 @@ decomp/src/copy_rects1.c
 decomp/src/game_helpers89.c
 decomp/src/ui_state_helpers.c
 decomp/src/mid_helpers.c
+decomp/src/runtime_helpers2.c
+decomp/src/runtime_helpers5.c
+decomp/src/video_startup.c
+decomp/src/runtime_helpers27.c
+decomp/src/leaf_helpers7.c
+decomp/src/runtime_indexed.c
+decomp/src/mission_command.c

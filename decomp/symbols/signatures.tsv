@@ -4307,3 +4307,5 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c1cbc	read_ilbm_header_c1cbc		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	ILBM header callback installed by c3430. Callers c3714 and c36b4 test AL.
 0x000b3e48	init_stack_pool_b3e48			ebx,ecx,edx,esi,edi,ebp	0	Watcom priority 0x50 initializer at 0x195ac0. Allocate menu, state and stack pools.
 0x000b3f0c	release_stack_pool_b3f0c			ebx,ecx,edx,esi,edi,ebp	0	Registered by 0xb3e48. Free the shared allocation and clear pointers.
+0x000c3d7c	present_vesa_banked_c3d7c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c3d7c (118 bytes) pushes and restores EBX..EBP; plain RET.
+0x000fc69c	set_vesa_bank_fc69c	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000fc69c (44 bytes) pushes EBX/EDX; EAX bank; 0x8b8 keeps ECX..EBP; plain RET.

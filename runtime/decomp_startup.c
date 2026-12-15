@@ -247,6 +247,39 @@ void guest_fn_9ce84(uint32_t handle)
 }
 
 void guest_fn_d65e8(void) { set_black_palette_d65e8(); }
+void guest_fn_fc534(void) { initialize_vesa_fc534(); }
+uint8_t guest_fn_fc600(uint32_t mode) { return (uint8_t)set_video_mode_fc600(mode); }
+void guest_fn_d1d40(uint32_t width, uint32_t height) { init_video_d1d40(width, height); }
+void guest_fn_c3ae8(void) { configure_vesa_framebuffer_c3ae8(); }
+void guest_fn_c3328(void) { release_mode_buffer_c3328(); }
+uint8_t guest_fn_c3430(uint32_t a) { return (uint8_t)load_iff_file_c3430(a); }
+
+/* Command-line options the main menu has not needed natively yet. Each
+ * stops the probe at the original entry point. */
+void check_data_file_283c8(void) { stop_at_guest_boundary(0x000283c8u); }
+void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
+{ (void)count; (void)args; stop_at_guest_boundary(0x00084cfcu); }
+uint16_t guest_fn_27d18_x(ef_addr32 req) { (void)req; stop_at_guest_boundary(0x00027d18u); return 0; }
+void guest_fn_de648(uint32_t a, uint32_t b) { (void)a; (void)b; stop_at_guest_boundary(0x000de648u); }
+uint32_t guest_fn_f1f5a(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{ (void)a; (void)b; (void)c; (void)d; stop_at_guest_boundary(0x000f1f5au); return 0; }
+int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...)
+{ (void)buf; (void)fmt; stop_at_guest_boundary(0x000a4342u); return 0; }
+void init_sound_bank_80058(void) { stop_at_guest_boundary(0x00080058u); }
+void init_sound_bank_81230(void) { stop_at_guest_boundary(0x00081230u); }
+void open_named_file_287bc(void) { stop_at_guest_boundary(0x000287bcu); }
+void read_save_header_2863c(void) { stop_at_guest_boundary(0x0002863cu); }
+uint32_t save_parser_state_ab324(uint32_t handle, uint32_t mode)
+{ (void)handle; (void)mode; stop_at_guest_boundary(0x000ab324u); return 0; }
+int16_t scan_save_slots_28224(uint8_t mode) { (void)mode; stop_at_guest_boundary(0x00028224u); return 0; }
+void select_sound_slot_98050(uint8_t slot) { (void)slot; stop_at_guest_boundary(0x00098050u); }
+void write_save_header_285b8(void) { stop_at_guest_boundary(0x000285b8u); }
+uint32_t guest_fn_9c2d3(uint32_t name, uint32_t mode)
+{
+    (void)name; (void)mode;
+    fatal_unexpected("physical memory mapping (0x9c2d3)");
+    return 0u;
+}
 void guest_fn_dc2e0(void) { wait_vsync_dc2e0(); }
 void guest_fn_de648_w(uint32_t palette) { fade_palette_out_de648(palette); }
 
@@ -310,9 +343,32 @@ void guest_fn_9c3cf(uint32_t handler)
 static uint8_t video_mode, vga_palette[768];
 static unsigned dac_cursor;
 
+/* Virtual VBE 1.2 adapter: 640x400 and 640x480 in 256 colours, one
+ * 64 KiB read/write window at A000h, no linear frame buffer. The window
+ * in guest RAM is exchanged with banked video memory on 4F05h. */
+#define VESA_WINDOW_BYTES 0x10000u
+#define VESA_VRAM_BYTES 0x80000u
+static uint16_t vesa_mode;
+static uint32_t vesa_bank;
+static uint8_t vesa_vram[VESA_VRAM_BYTES];
+/* Conventional memory handed out by the virtual INT 21h/48h. */
+#define VIRTUAL_DOS_FIRST_SEGMENT 0x2000u
+#define VIRTUAL_DOS_END_SEGMENT 0x9f00u
+static uint32_t virtual_dos_next_segment = VIRTUAL_DOS_FIRST_SEGMENT;
+
+/* Only the unchained sequencer setup (0xc3b8f) writes words; the probe
+ * drives one chained 256-colour page. */
+void guest_outpw_x(uint32_t port, uint32_t value)
+{
+    (void)value;
+    if (port != 0x3c4u)
+        fatal_unexpected("unexpected word port write");
+    stop_at_guest_boundary(0xc3c8cu);
+}
+
 void guest_outp_x(uint32_t port, uint32_t value)
 {
-    if (video_mode == 0x13u && x32_probe_active) {
+    if ((video_mode == 0x13u || vesa_mode != 0u) && x32_probe_active) {
         if (port == 0x3c8u) {
             dac_cursor = (value & 255u) * 3u;
             return;
@@ -429,16 +485,126 @@ static void advance_virtual_time(uint32_t us)
     }
 }
 
-int ef_decomp_capture_vga(uint8_t rgb[320 * 200 * 3])
+static uint8_t *vga_window(void)
 {
-    if (video_mode != 0x13u)
+    return (uint8_t *)ef_decomp_memory_span(g_runtime_segment_base + 0xa0000u,
+                                            VESA_WINDOW_BYTES);
+}
+
+int ef_decomp_capture_vga(uint8_t rgb[EF_DECOMP_CAPTURE_MAX], unsigned *width,
+                          unsigned *height)
+{
+    const uint8_t *pixels;
+    uint32_t count;
+    if (video_mode == 0x13u && vesa_mode == 0u) {
+        *width = 320u; *height = 200u;
+        pixels = vga_window();
+    } else if (vesa_mode == 0x100u || vesa_mode == 0x101u) {
+        *width = 640u; *height = vesa_mode == 0x100u ? 400u : 480u;
+        memcpy(vesa_vram + vesa_bank * VESA_WINDOW_BYTES, vga_window(), VESA_WINDOW_BYTES);
+        pixels = vesa_vram;
+    } else
         return 0;
-    for (uint32_t i = 0; i < 320u * 200u; ++i) {
-        const uint8_t *c = vga_palette + 3u * EF_U8(g_runtime_segment_base + 0xa0000u + i);
+    count = *width * *height;
+    for (uint32_t i = 0; i < count; ++i) {
+        const uint8_t *c = vga_palette + 3u * pixels[i];
         for (int k = 0; k < 3; ++k)
             rgb[3u * i + (uint32_t)k] = (uint8_t)((c[k] << 2) | (c[k] >> 4));
     }
     return 1;
+}
+
+uint32_t native_dos_alloc(uint32_t paragraphs)
+{
+    uint32_t segment = virtual_dos_next_segment;
+    if (!x32_probe_active)
+        fatal_unexpected("DOS allocation before X-32 reconstruction");
+    if (paragraphs > VIRTUAL_DOS_END_SEGMENT - segment)
+        return 0u;
+    virtual_dos_next_segment += paragraphs;
+    memset(ef_decomp_memory_span(g_runtime_segment_base + segment * 16u, paragraphs * 16u),
+           0, paragraphs * 16u);
+    return segment;
+}
+
+static uint8_t *real_mode_buffer(uint32_t segment, uint32_t offset, uint32_t length)
+{
+    uint8_t *buffer = (uint8_t *)ef_decomp_memory_span(
+        g_runtime_segment_base + segment * 16u + offset, length);
+    if (!buffer)
+        fatal_unexpected("VESA buffer outside conventional memory");
+    return buffer;
+}
+
+static void put16(uint8_t *p, uint32_t value) { p[0] = (uint8_t)value; p[1] = (uint8_t)(value >> 8); }
+
+/* Returns the VBE status for AX; EBX/ECX/EDX results go through OUT/PARAM. */
+static uint32_t virtual_vesa_bios(const uint32_t in[7], uint32_t out[7], uint32_t function)
+{
+    uint32_t param = in[3];
+    uint32_t es = EF_U16(param + 4u), di = in[5] & 0xffffu;
+    uint32_t cx = in[2] & 0xffffu;
+    uint8_t *info;
+    switch (function) {
+    case 0x4f00u: /* controller information, mode list at +0x100 */
+        info = real_mode_buffer(es, di, 0x200u);
+        memset(info, 0, 0x200u);
+        memcpy(info, "VESA", 4u);
+        put16(info + 4u, 0x0102u);
+        put16(info + 0x0eu, di + 0x100u);
+        put16(info + 0x10u, es);
+        put16(info + 0x12u, VESA_VRAM_BYTES >> 16);
+        put16(info + 0x100u, 0x100u);
+        put16(info + 0x102u, 0x101u);
+        put16(info + 0x104u, 0xffffu);
+        return 0x4fu;
+    case 0x4f01u: /* mode information */
+        if (cx != 0x100u && cx != 0x101u)
+            return 0x14fu;
+        info = real_mode_buffer(es, di, 0x100u);
+        memset(info, 0, 0x100u);
+        put16(info, 0x1bu);        /* supported, info, colour, graphics */
+        info[2] = 7u;              /* window A: exists, readable, writable */
+        put16(info + 4u, 64u);     /* granularity in KiB */
+        put16(info + 6u, 64u);     /* window size in KiB */
+        put16(info + 8u, 0xa000u);
+        put16(info + 0x10u, 640u);
+        put16(info + 0x12u, 640u);
+        put16(info + 0x14u, cx == 0x100u ? 400u : 480u);
+        info[0x16] = 8u; info[0x17] = 16u; info[0x18] = 1u;
+        info[0x19] = 8u; info[0x1a] = 1u; info[0x1b] = 4u;
+        info[0x1e] = 1u;
+        return 0x4fu;
+    case 0x4f02u: /* set mode; bit 15 keeps memory */
+        if ((in[1] & 0x3fffu) != 0x100u && (in[1] & 0x3fffu) != 0x101u)
+            return 0x14fu;
+        vesa_mode = (uint16_t)(in[1] & 0x3fffu);
+        vesa_bank = 0u;
+        if (!(in[1] & 0x8000u)) {
+            memset(vesa_vram, 0, sizeof(vesa_vram));
+            memset(vga_window(), 0, VESA_WINDOW_BYTES);
+        }
+        return 0x4fu;
+    case 0x4f05u: { /* window control, BH=0 set, BL=0 window A, DX bank */
+        uint32_t bank = EF_U32(param + 14u) & 0xffffu;
+        if ((in[1] & 0xffffu) != 0u || bank >= VESA_VRAM_BYTES / VESA_WINDOW_BYTES)
+            return 0x14fu;
+        memcpy(vesa_vram + vesa_bank * VESA_WINDOW_BYTES, vga_window(), VESA_WINDOW_BYTES);
+        vesa_bank = bank;
+        memcpy(vga_window(), vesa_vram + vesa_bank * VESA_WINDOW_BYTES, VESA_WINDOW_BYTES);
+        return 0x4fu;
+    }
+    case 0x4f06u: /* logical scan line: BL=0 sets CX pixels */
+        if ((in[1] & 0xffu) != 0u || vesa_mode == 0u)
+            return 0x14fu;
+        out[1] = (in[1] & 0xffff0000u) | cx;
+        out[2] = (in[2] & 0xffff0000u) | cx;
+        EF_U32(param + 14u) = VESA_VRAM_BYTES / cx;
+        return 0x4fu;
+    default:
+        fatal_unexpected("unsupported VESA BIOS function");
+    }
+    return 0x14fu;
 }
 
 static void virtual_present(void)
@@ -513,10 +679,13 @@ uint32_t guest_fn_510(uint32_t size)
 
 uint32_t guest_fn_604_x(uint32_t source)
 {
-    if (!probing || !main_probe_active || !x32_probe_active ||
-        source != 0x00400100u)
+    if (!probing || !main_probe_active || !x32_probe_active)
         fatal_unexpected("X-32 far-stub selector (0x604)");
-    return 0x00034000u;
+    if (source == 0x00400100u)
+        return 0x00034000u;
+    if (source - g_runtime_segment_base >= EF_DECOMP_DOS_SIZE)
+        fatal_unexpected("real-mode pointer outside conventional memory (0x604)");
+    return encode_runtime_segment_offset(source);
 }
 
 void guest_fn_a9c(uint32_t block, uint32_t selector)
@@ -861,14 +1030,9 @@ uint32_t guest_fn_9c858_arg(uint32_t name)
 
 void guest_fn_eb478(ef_addr32 text)
 {
-    if (!probing || !main_probe_active ||
-        (text != TACTCOM_PROBE_FRAME + 0xa0u &&
-         text != TACTCOM_VIEW_FRAME && text != TACTCOM_SEQ_FRAME &&
-         text != TACTCOM_AID_FRAME && text != CLUMP_PATH &&
-         text != 0x004644f0u &&
-         text != native_iff_frame() + 8u && text != 0x00419560u &&
-         !(pool_handlers && text >= EF_U32(0x146e18u) &&
-           text < EF_U32(0x146e1cu))))
+    /* In-place strlwr; pathnames and parser keys from the menu scripts. */
+    const char *string = (const char *)ef_decomp_memory_span(text, 0x100u);
+    if (!probing || !main_probe_active || !string || !memchr(string, 0, 0x100u))
         fatal_unexpected("TACTCOM pathname lowercase (0xeb478)");
     (void)lowercase_string(text);
 }
@@ -2179,10 +2343,14 @@ void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
      * EDX at +14; EBX, ECX, ESI and EDI travel in the call registers. */
     uint32_t function;
     if (!x32_probe_active || in[0] != 0x2511u || in[3] != 0x196170u ||
-        EF_U16(in[3]) != 0x33u)
+        (EF_U16(in[3]) != 0x33u && EF_U16(in[3]) != 0x10u))
         fatal_unexpected("unsupported real-mode interrupt");
     memcpy(out, in, 7u * sizeof(*out));
     function = EF_U32(in[3] + 10u) & 0xffffu;
+    if (EF_U16(in[3]) == 0x10u) {
+        out[0] = (EF_U32(in[3] + 10u) & 0xffff0000u) | virtual_vesa_bios(in, out, function);
+        return;
+    }
     switch (function) {
     case 0u: /* reset: driver present, two buttons */
         virtual_mouse.min_x = 0; virtual_mouse.max_x = 639;
@@ -2225,6 +2393,7 @@ uint32_t native_video_bios(uint32_t ax)
     if (ax != 0x13u && ax != 3u)
         stop_at_guest_boundary(0xfe710u);
     video_mode = (uint8_t)ax;
+    vesa_mode = 0u;
     return 0;
 }
 
@@ -2236,6 +2405,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     switch (fn) {
     case 0xc399cu: select_buffer_15b758_both(); break;
     case 0xc3f1cu: blit_screen_c3f1c(); virtual_present(); break;
+    case 0xc3d7cu: present_vesa_banked_c3d7c(); virtual_present(); break;
     case 0xc3a70u: break;
     default: stop_at_guest_boundary(fn);
     }
@@ -2367,7 +2537,7 @@ void menu_op_a8a38(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(
 void menu_op_a8958(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8958u); }
 void menu_op_a9130(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9130u); }
 void menu_op_a944c(void) { stop_at_guest_boundary(0xa944cu); }
-void menu_op_a9724(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9724u); }
+void menu_op_a9724(ef_addr32 argument) { parse_command_line_a9724(argument); }
 void menu_op_a9878(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9878u); }
 void menu_op_a9bd0(void) { stop_at_guest_boundary(0xa9bd0u); }
 void menu_op_a9bec(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9becu); }
@@ -2478,6 +2648,9 @@ static void reset_virtual_services(void)
 {
     virtual_time_us = 0u;
     virtual_pit_us = virtual_bios_us = 0u;
+    virtual_dos_next_segment = VIRTUAL_DOS_FIRST_SEGMENT;
+    vesa_mode = 0u;
+    vesa_bank = 0u;
     virtual_retrace_waited = 0;
     x32_cleanup_hook = 0u;
     input_cleanup_hook = 0u;

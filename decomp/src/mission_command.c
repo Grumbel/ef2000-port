@@ -5,6 +5,46 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+
+/* Guest addresses of the option words and their flag bytes. */
+typedef struct mission_option {
+    ef_addr32 name;
+    ef_addr32 flag;
+} mission_option;
+
+static const mission_option mission_options[] = {
+    {0x00183a04u, 0x001a361cu}, /* enrol */
+    {0x00183a0cu, 0x001a3624u}, /* vscore */
+    {0x00183a14u, 0x001a3626u}, /* sscore */
+    {0x00183a1cu, 0x001a3619u}, /* slog */
+    {0x00183a24u, 0x001a361au}, /* rlog */
+    {0x00183a2cu, 0x001a361du}, /* spos */
+    {0x00183a34u, 0x001a3621u}, /* strain */
+    {0x00183a3cu, 0x001a3622u}, /* gui */
+    {0x00183a40u, 0x001a3617u}, /* cg */
+    {0x00183a44u, 0x001a3620u}, /* missname */
+    {0x00183a50u, 0x001a361fu}, /* loadsfx */
+    {0x00183a58u, 0x001a3618u}, /* playmidi */
+};
+
+#define OPTION_NAME(option) ((option).name)
+#define OPTION_FLAG(option) EF_U8((option).flag)
+#define OPTION_IS_GUI(option) ((option).flag == 0x001a3622u)
+/* Guest storage of the named globals whose address the code passes on. */
+#define GUEST_ADDRESS(object) EF_NATIVE_ADDR_##object
+#define EF_NATIVE_ADDR_g_config_file_name 0x00125828u
+#define EF_NATIVE_ADDR_g_mission_level_directory 0x00183a74u
+#define EF_NATIVE_ADDR_g_mission_level_name 0x001a58dcu
+#define EF_NATIVE_ADDR_g_mission_outcome_key 0x001839fcu
+#define EF_NATIVE_ADDR_g_mission_status_key 0x0018397cu
+#define EF_NATIVE_ADDR_g_no_mouse_message 0x00183a7cu
+#define EF_NATIVE_ADDR_g_quick_flag_default 0x0018acb0u
+#define EF_NATIVE_ADDR_g_quick_flag_enabled 0x00183a70u
+#define EF_NATIVE_ADDR_g_quick_flag_env_key 0x00183a64u
+#define EF_NATIVE_ADDR_level_path (native_menu_frame() + 0xf00u)
+#else
 typedef struct mission_option {
     const char *name;
     uint8_t *flag;
@@ -26,10 +66,17 @@ static const mission_option mission_options[] = {
 };
 
 #define GUEST_ADDRESS(pointer) ((ef_addr32)(uintptr_t)(pointer))
+#define OPTION_NAME(option) GUEST_ADDRESS((option).name)
+#define OPTION_FLAG(option) (*(option).flag)
+#define OPTION_IS_GUI(option) ((option).flag == &g_command_gui)
+#endif
 
+#ifndef EF_DECOMP_NATIVE
 static void run_initialized_mission(void)
 {
+#ifndef EF_DECOMP_NATIVE
     char level_path[100];
+#endif
     ef_addr32 path = GUEST_ADDRESS(level_path);
     ef_addr32 status, outcome;
 
@@ -102,8 +149,14 @@ static void run_initialized_mission(void)
         g_linked_session = 0;
 }
 
+#endif
+
 static void launch_mission(void)
 {
+#ifdef EF_DECOMP_NATIVE
+    /* The native build stops before mission setup (0x52164). */
+    native_menu_boundary(0x00052164u);
+#else
     ef_addr32 quick_flag = getenv_9c858(GUEST_ADDRESS(g_quick_flag_env_key));
     if (!quick_flag)
         quick_flag = GUEST_ADDRESS(g_quick_flag_default);
@@ -122,6 +175,7 @@ static void launch_mission(void)
         run_initialized_mission();
     else
         reset_engine_e4264();
+#endif
 }
 
 /* 0x3ea0c, 1425 bytes. EAX counts command words, EDX points to guest argv. */
@@ -132,7 +186,7 @@ void handle_mission_command(int32_t count, ef_addr32 args)
 
     g_numeric_mission_argument = 0;
     for (i = 0; i < sizeof(mission_options) / sizeof(mission_options[0]); ++i)
-        *mission_options[i].flag = 0;
+        OPTION_FLAG(mission_options[i]) = 0;
     g_mission_ended = 0;
     g_mission_dispatch_context = 0;
 
@@ -152,9 +206,9 @@ void handle_mission_command(int32_t count, ef_addr32 args)
             g_mission_argument_value = EF_S16(lookup_key_a7ec4(arg + 1));
         } else if (type & 0xe0) {
             for (i = 0; i < sizeof(mission_options) / sizeof(mission_options[0]); ++i) {
-                if (guest_strcmp(EF_U32(args), GUEST_ADDRESS(mission_options[i].name)) == 0) {
-                    *mission_options[i].flag = 1;
-                    stop_parsing = mission_options[i].flag == &g_command_gui;
+                if (guest_strcmp(EF_U32(args), OPTION_NAME(mission_options[i])) == 0) {
+                    OPTION_FLAG(mission_options[i]) = 1;
+                    stop_parsing = OPTION_IS_GUI(mission_options[i]);
                     break;
                 }
             }

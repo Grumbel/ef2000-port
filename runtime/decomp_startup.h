@@ -254,7 +254,10 @@ void ef_decomp_set_virtual_time_budget(uint64_t us);
 
 /* Convert the current 320x200 mode 0x13 screen (guest 0xa0000 through the
  * virtual DAC) to RGB24. Returns 0 when no 256-colour mode is active. */
-int ef_decomp_capture_vga(uint8_t rgb[320 * 200 * 3]);
+/* Largest capture: 640x480 RGB. */
+#define EF_DECOMP_CAPTURE_MAX (640u * 480u * 3u)
+int ef_decomp_capture_vga(uint8_t rgb[EF_DECOMP_CAPTURE_MAX], unsigned *width,
+                          unsigned *height);
 
 /* Host input for the virtual INT 33h mouse (clamped to its range). */
 void ef_decomp_set_mouse(int32_t x, int32_t y, uint32_t buttons);

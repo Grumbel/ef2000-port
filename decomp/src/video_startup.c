@@ -6,6 +6,14 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#define VIDEO_MISSING_LINEAR_MESSAGE EF_NATIVE_VIDEO_MISSING_LINEAR_MESSAGE
+#define VIDEO_BUFFER_ALLOCATION_MESSAGE EF_NATIVE_VIDEO_BUFFER_ALLOCATION_MESSAGE
+#else
+#define VIDEO_MISSING_LINEAR_MESSAGE ((ef_addr32)&g_video_missing_linear_message)
+#define VIDEO_BUFFER_ALLOCATION_MESSAGE ((ef_addr32)&g_video_buffer_allocation_message)
+#endif
 
 /* 0xd1d40, 102 bytes. EAX width, EDX height; EBX/ECX/EDX and
  * ESI/EDI/EBP preserved, plain RET. Callers d1dde and d1e31. */
@@ -88,14 +96,14 @@ ef_addr32 configure_vesa_framebuffer_c3ae8(void)
 
     if (g_video_direct_render != 0u) {
         if (g_video_present_callback != VESA_PRESENT_LINEAR)
-            guest_callptr1_x(g_gui_error_hook, (ef_addr32)&g_video_missing_linear_message);
+            guest_callptr1_x(g_gui_error_hook, VIDEO_MISSING_LINEAR_MESSAGE);
         g_video_frame_buffer = g_vesa_linear_mapping;
         g_video_present_callback = VESA_PRESENT_DIRECT;
     } else {
         release_buffer_c3a48();
         g_video_frame_buffer = tail_jump_c3f70(g_video_width * 2u + g_video_frame_bytes + 4u);
         if (g_video_frame_buffer == 0u)
-            guest_callptr1_x(g_gui_error_hook, (ef_addr32)&g_video_buffer_allocation_message);
+            guest_callptr1_x(g_gui_error_hook, VIDEO_BUFFER_ALLOCATION_MESSAGE);
     }
 
     g_video_frame_target = g_video_frame_buffer;

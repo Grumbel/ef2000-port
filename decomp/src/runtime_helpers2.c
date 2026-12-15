@@ -278,11 +278,23 @@ typedef struct vesa_bios_registers {
 typedef char vesa_eax_offset[(offsetof(vesa_bios_registers, eax) == 0x1c) ? 1 : -1];
 typedef char vesa_es_offset[(offsetof(vesa_bios_registers, es) == 0x22) ? 1 : -1];
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#define VESA_BIOS_REGISTERS EF_NATIVE_VESA_BIOS_REGISTERS
+#define VESA_UNSUPPORTED_MESSAGE EF_NATIVE_VESA_UNSUPPORTED_MESSAGE
+#define RELEASE_VESA_BUFFERS 0x000fc440u
+#define g_vesa_bios_registers \
+    (*(vesa_bios_registers *)ef_guest_memory_ptr(VESA_BIOS_REGISTERS))
+#else
 extern ef_addr32 g_vesa_controller_info;
 extern ef_addr32 g_vesa_mode_info;
 extern ef_addr32 g_vesa_linear_mapping;
 extern vesa_bios_registers g_vesa_bios_registers;
 extern char g_vesa_unsupported_message;
+#define VESA_BIOS_REGISTERS ((ef_addr32)&g_vesa_bios_registers)
+#define VESA_UNSUPPORTED_MESSAGE ((ef_addr32)&g_vesa_unsupported_message)
+#define RELEASE_VESA_BUFFERS ((ef_addr32)release_vesa_buffers)
+#endif
 
 /* 0xfc478, 106 bytes. VESA call 0x4f01 for mode ECX; true when the BIOS answers 0x4f. */
 uint8_t query_video_mode_fc478(uint32_t mode)
@@ -294,7 +306,7 @@ uint8_t query_video_mode_fc478(uint32_t mode)
     regs = guest_fn_604_x(g_vesa_mode_info);
     g_vesa_bios_registers.edi = regs & 0xffffu;
     g_vesa_bios_registers.es = (uint16_t)(regs >> 16);
-    guest_fn_8b8(0x10u, (ef_addr32)&g_vesa_bios_registers);
+    guest_fn_8b8(0x10u, VESA_BIOS_REGISTERS);
     return (g_vesa_bios_registers.eax & 0xffffu) == 0x4f;
 }
 
@@ -331,10 +343,10 @@ void initialize_vesa_fc534(void)
     g_vesa_bios_registers.es = (uint16_t)(dos_pointer >> 16);
     g_vesa_bios_registers.edi = dos_pointer & 0xffffu;
     g_vesa_bios_registers.eax = 0x4f00u;
-    guest_fn_8b8(0x10u, (ef_addr32)&g_vesa_bios_registers);
+    guest_fn_8b8(0x10u, VESA_BIOS_REGISTERS);
 
     if ((g_vesa_bios_registers.eax & 0xff00u) != 0u)
-        guest_callptr1_x(g_gui_error_hook, (ef_addr32)&g_vesa_unsupported_message);
+        guest_callptr1_x(g_gui_error_hook, VESA_UNSUPPORTED_MESSAGE);
 
     modes = EF_U32(g_vesa_controller_info + 0x0eu);
     EF_U32(g_vesa_controller_info + 0x0eu) =
@@ -342,5 +354,5 @@ void initialize_vesa_fc534(void)
     physical_base = find_linear_mode_fc4e4();
     if (physical_base != 0u)
         g_vesa_linear_mapping = open_checked_cac(physical_base, 0x400000u);
-    push_handler_9c3cf((ef_addr32)release_vesa_buffers);
+    push_handler_9c3cf(RELEASE_VESA_BUFFERS);
 }

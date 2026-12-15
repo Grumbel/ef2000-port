@@ -23,6 +23,51 @@
 #define g_draw_clip_bottom EF_S32(0x0017cfa8u)
 #define g_runtime_segment_base EF_U32(0x00120cc6u)
 #define g_small_glyph_stride EF_U32(0x001631f4u)
+#define g_gui_error_hook EF_U32(0x00132a74u)
+#define g_conventional_free_list EF_U32(0x00132a70u)
+/* Command-line parser and mission option state. */
+#define g_character_class_table ((uint8_t *)ef_guest_memory_ptr(0x00195af0u))
+#define g_command_campaign EF_U8(0x001a3617u)
+#define g_command_enrol EF_U8(0x001a361cu)
+#define g_command_gui EF_U8(0x001a3622u)
+#define g_command_load_effects EF_U8(0x001a361fu)
+#define g_command_mission_name EF_U8(0x001a3620u)
+#define g_command_play_midi EF_U8(0x001a3618u)
+#define g_command_read_log EF_U8(0x001a361au)
+#define g_command_save_log EF_U8(0x001a3619u)
+#define g_command_save_position EF_U8(0x001a361du)
+#define g_command_save_training EF_U8(0x001a3621u)
+#define g_default_mission_dispatch_context EF_U32(0x001a35ccu)
+#define g_menu_presentation_disabled EF_U8(0x001371eeu)
+#define g_mission_argument_value EF_S16(0x001a5a88u)
+#define g_mission_dispatch_context EF_U32(0x001a35d0u)
+#define g_mission_ended EF_U8(0x001a364du)
+#define g_mode_input_enabled_a EF_U8(0x0015bac6u)
+#define g_mode_input_enabled_b EF_U8(0x0015bac7u)
+#define g_numeric_mission_argument EF_S16(0x001a35feu)
+#define g_parser_state_1371fb EF_U8(0x001371fbu)
+#define g_parser_state_1371ff EF_U8(0x001371ffu)
+#define g_parser_state_137200 EF_U8(0x00137200u)
+#define g_ui_status_flag_c EF_U8(0x00420a72u)
+/* VESA BIOS and banked presentation state. */
+#define g_vesa_controller_info EF_U32(0x0016460cu)
+#define g_vesa_mode_info EF_U32(0x00164610u)
+#define g_vesa_linear_mapping EF_U32(0x00164614u)
+#define g_video_use_sequencer EF_U8(0x00146e48u)
+#define g_video_direct_render EF_U8(0x00146e4au)
+#define g_video_frame_target EF_U32(0x00146e4cu)
+#define g_video_frame_buffer EF_U32(0x0015b758u)
+#define g_vesa_bank_chunk_bytes EF_U32(0x0041f3d8u)
+#define g_vesa_window_bytes EF_U32(0x0041f3dcu)
+#define g_vesa_scanline_bytes EF_U32(0x0041f3e0u)
+#define g_vesa_window_base EF_U32(0x0041f3e4u)
+#define g_vesa_bank_step EF_U32(0x0041f3e8u)
+/* Guest addresses of objects whose address the recovered code passes on;
+ * a host build cannot take them with &. */
+#define EF_NATIVE_VESA_BIOS_REGISTERS 0x00164618u
+#define EF_NATIVE_VESA_UNSUPPORTED_MESSAGE 0x00193684u
+#define EF_NATIVE_VIDEO_MISSING_LINEAR_MESSAGE 0x0018eeb4u
+#define EF_NATIVE_VIDEO_BUFFER_ALLOCATION_MESSAGE 0x0018eec8u
 /* Animation playback state; include after ef_globals.h. */
 #define g_data_playback_file_context EF_U32(0x00160644u)
 #define g_data_playback_rewind_position EF_U32(0x00484150u)
@@ -32,6 +77,7 @@
 #define g_data_playback_pass EF_U16(0x00484468u)
 
 uint32_t native_video_bios(uint32_t ax);
+uint32_t native_dos_alloc(uint32_t paragraphs);
 void native_real_mode_call(const uint32_t in[7], uint32_t out[7]);
 uint32_t native_decode_rj(ef_addr32 destination, ef_addr32 packed,
                           uint32_t bytes, uint32_t capacity);

@@ -5,7 +5,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Display-list, reset and video-mode helpers, 0xd17d0..0xfc600. */
+/* Display-list, reset and video-mode helpers, 0xd17d0..0xfc69c. */
 
 /* 0xd17d0, 144 bytes. Emit the fixed command sequence of the 0x18f6e4 display list. */
 void emit_display_list_d17d0(void)
@@ -84,4 +84,14 @@ uint32_t set_video_mode_fc600(uint32_t mode)
     guest_fn_8b8(0x10, 0x00164618u);
     EF_U8(EF_U32(0x00164610u)) &= 0x7fu;
     return (EF_U32(0x00164634u) & 0xffffu) == 0x4fu;
+}
+
+/* 0xfc69c, 44 bytes. VESA function 4F05h: map BANK (EAX) into window A.
+ * EBX/EDX preserved; the status in the register block is not checked. */
+void set_vesa_bank_fc69c(uint32_t bank)
+{
+    EF_U32(0x0016462cu) = bank;     /* EDX */
+    EF_U32(0x00164634u) = 0x4f05u;  /* EAX */
+    EF_U32(0x00164628u) = 0u;       /* EBX: set window A */
+    guest_fn_8b8(0x10, 0x00164618u);
 }

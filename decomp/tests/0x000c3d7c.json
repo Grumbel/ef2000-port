@@ -1,0 +1,364 @@
+{
+ "address": "0x000c3d7c",
+ "function_size": 118,
+ "max_instructions": 200000,
+ "notes": "0x8b8 is replaced by a logging stand-in; the copy callback is the original 0xe9a24 into a 0x80-byte window at 0x220000.",
+ "cases": [
+  {
+   "name": "three_banks",
+   "registers": {},
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+     "address": "0x164600",
+     "hex": "9c000000"
+    },
+    {
+     "address": "0x15b754",
+     "hex": "00002100"
+    },
+    {
+     "address": "0x41f3dc",
+     "hex": "40000000"
+    },
+    {
+     "address": "0x41f3e4",
+     "hex": "00002200"
+    },
+    {
+     "address": "0x41f3e8",
+     "hex": "01000000"
+    },
+    {
+     "address": "0x41f3d0",
+     "hex": "249a0e00"
+    },
+    {
+     "address": "0x146e49",
+     "hex": "00"
+    },
+    {
+     "address": "0x210000",
+     "hex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc"
+    },
+    {
+     "address": "0x220000",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "exact_banks",
+   "registers": {},
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+     "address": "0x164600",
+     "hex": "80000000"
+    },
+    {
+     "address": "0x15b754",
+     "hex": "00002100"
+    },
+    {
+     "address": "0x41f3dc",
+     "hex": "40000000"
+    },
+    {
+     "address": "0x41f3e4",
+     "hex": "00002200"
+    },
+    {
+     "address": "0x41f3e8",
+     "hex": "02000000"
+    },
+    {
+     "address": "0x41f3d0",
+     "hex": "249a0e00"
+    },
+    {
+     "address": "0x146e49",
+     "hex": "00"
+    },
+    {
+     "address": "0x210000",
+     "hex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc"
+    },
+    {
+     "address": "0x220000",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "single_short",
+   "registers": {},
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+     "address": "0x164600",
+     "hex": "24000000"
+    },
+    {
+     "address": "0x15b754",
+     "hex": "00002100"
+    },
+    {
+     "address": "0x41f3dc",
+     "hex": "40000000"
+    },
+    {
+     "address": "0x41f3e4",
+     "hex": "00002200"
+    },
+    {
+     "address": "0x41f3e8",
+     "hex": "01000000"
+    },
+    {
+     "address": "0x41f3d0",
+     "hex": "249a0e00"
+    },
+    {
+     "address": "0x146e49",
+     "hex": "00"
+    },
+    {
+     "address": "0x210000",
+     "hex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc"
+    },
+    {
+     "address": "0x220000",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "empty",
+   "registers": {},
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+     "address": "0x164600",
+     "hex": "00000000"
+    },
+    {
+     "address": "0x15b754",
+     "hex": "00002100"
+    },
+    {
+     "address": "0x41f3dc",
+     "hex": "40000000"
+    },
+    {
+     "address": "0x41f3e4",
+     "hex": "00002200"
+    },
+    {
+     "address": "0x41f3e8",
+     "hex": "01000000"
+    },
+    {
+     "address": "0x41f3d0",
+     "hex": "249a0e00"
+    },
+    {
+     "address": "0x146e49",
+     "hex": "00"
+    },
+    {
+     "address": "0x210000",
+     "hex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc"
+    },
+    {
+     "address": "0x220000",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "negative",
+   "registers": {},
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+     "address": "0x164600",
+     "hex": "fcffffff"
+    },
+    {
+     "address": "0x15b754",
+     "hex": "00002100"
+    },
+    {
+     "address": "0x41f3dc",
+     "hex": "40000000"
+    },
+    {
+     "address": "0x41f3e4",
+     "hex": "00002200"
+    },
+    {
+     "address": "0x41f3e8",
+     "hex": "01000000"
+    },
+    {
+     "address": "0x41f3d0",
+     "hex": "249a0e00"
+    },
+    {
+     "address": "0x146e49",
+     "hex": "00"
+    },
+    {
+     "address": "0x210000",
+     "hex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc"
+    },
+    {
+     "address": "0x220000",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+   ]
+  },
+  {
+   "name": "three_banks_swap",
+   "registers": {},
+   "memory": [
+    {
+     "address": "0x8b8",
+     "hex": "518b0d00011e0089410c8b421489018b42108941048b421c89410883c110890d00011e0059c3"
+    },
+    {
+     "address": "0x1e0100",
+     "hex": "10011e00"
+    },
+    {
+     "address": "0x1e0110",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x164618",
+     "hex": "555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+     "address": "0x164600",
+     "hex": "9c000000"
+    },
+    {
+     "address": "0x15b754",
+     "hex": "00002100"
+    },
+    {
+     "address": "0x41f3dc",
+     "hex": "40000000"
+    },
+    {
+     "address": "0x41f3e4",
+     "hex": "00002200"
+    },
+    {
+     "address": "0x41f3e8",
+     "hex": "01000000"
+    },
+    {
+     "address": "0x41f3d0",
+     "hex": "249a0e00"
+    },
+    {
+     "address": "0x146e49",
+     "hex": "01"
+    },
+    {
+     "address": "0x210000",
+     "hex": "030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bcc3cad1d8dfe6edf4fb020910171e252c333a41484f565d646b727980878e959ca3aab1b8bfc6cdd4dbe2e9f0f7fe050c131a21282f363d444b525960676e757c838a91989fa6adb4bbc2c9d0d7dee5ecf3fa01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3dae1e8eff6fd040b121920272e353c434a51585f666d747b828990979ea5acb3bac1c8cfd6dde4ebf2f900070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9e0e7eef5fc030a11181f262d343b424950575e656c737a81888f969da4abb2b9c0c7ced5dc"
+    },
+    {
+     "address": "0x220000",
+     "hex": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+     "address": "0x146e40",
+     "hex": "00002300"
+    },
+    {
+     "address": "0x15b758",
+     "hex": "00002400"
+    }
+   ]
+  }
+ ]
+}

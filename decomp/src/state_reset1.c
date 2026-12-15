@@ -126,12 +126,6 @@ void switch_display_mode_d1e50(uint32_t mode)
         break;
     case 1:
     case 2:
-#ifdef EF_DECOMP_NATIVE
-    case 3:
-    case 4:
-        native_menu_boundary(mode == 5u ? 0xd1de8u : 0xd1da8u);
-        return;
-#else
         set_mode_640x400_d1da8(0x100u, 0x101u);
         break;
     case 3:
@@ -140,7 +134,6 @@ void switch_display_mode_d1e50(uint32_t mode)
     case 4:
         set_video_mode_d1de8(mode, mode, 0u, 0u);
         break;
-#endif
     default:
         guest_callptr1_x(EF_U32(0x00132a74u), 0x0018f79cu);
         break;
