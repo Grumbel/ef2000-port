@@ -77,14 +77,14 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
     int16_t i, j;
     int k;
 
-    build_default_path_9c980((ef_addr32)(uintptr_t)path);
-    strcat_9ca57((ef_addr32)(uintptr_t)path, STR_CFG_DIR);
-    strcat_9ca57((ef_addr32)(uintptr_t)path, (ef_addr32)(uintptr_t)g_score_file_name);
-    size = guest_callptr_eax_ret_x(g_resource_size_hook, (ef_addr32)(uintptr_t)path);
+    build_default_path_9c980(ef_guest_address(path));
+    strcat_9ca57(ef_guest_address(path), STR_CFG_DIR);
+    strcat_9ca57(ef_guest_address(path), ef_guest_address(g_score_file_name));
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, ef_guest_address(path));
     if (size == 0u)
-        guest_callptr2_x(g_gui_error_hook, STR_NO_FILE, (ef_addr32)(uintptr_t)path);
+        guest_callptr2_x(g_gui_error_hook, STR_NO_FILE, ef_guest_address(path));
     file = arena_alloc_e2a94(size);
-    guest_callptr_eaxedx_x(g_resource_load_hook, (ef_addr32)(uintptr_t)path, file);
+    guest_callptr_eaxedx_x(g_resource_load_hook, ef_guest_address(path), file);
 
     cursor = file;
     while (EF_U8(cursor) == '\t' || EF_U8(cursor) == ' ')
@@ -97,7 +97,7 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
         i++;
     } while (EF_U8(cursor - 1u) != '\n');
     number[i] = 0;
-    EF_U16(LIST_COUNT) = (uint16_t)parse_int((ef_addr32)(uintptr_t)number);
+    EF_U16(LIST_COUNT) = (uint16_t)parse_int(ef_guest_address(number));
     EF_U32(rows) = reallocate_heap_e8651(EF_U32(rows),
                                          (uint32_t)(((int32_t)(int16_t)EF_U16(LIST_COUNT) + 4) * (int32_t)ROW_SIZE));
     if (EF_U32(rows) == 0u)
@@ -126,7 +126,7 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
                 cursor++;
             }
             EF_U32(LIST_CURSOR) = cursor;
-            level = (int16_t)parse_int((ef_addr32)(uintptr_t)number);
+            level = (int16_t)parse_int(ef_guest_address(number));
         } else {
             EF_U32(LIST_CURSOR) = cursor;
             EF_U8(row + ROW_CONFIG - 1u + (uint32_t)(int32_t)j) = 0;
@@ -139,7 +139,7 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
     EF_U32(LIST_CURSOR) = cursor;
 
     if (EF_U8(NETWORK_SESSION) == 0u &&
-        guest_strcmp((ef_addr32)(uintptr_t)g_score_file_name, STR_ADVANCED) == 0) {
+        guest_strcmp(ef_guest_address(g_score_file_name), STR_ADVANCED) == 0) {
         for (k = 0; k < 4; k++) {
             ef_addr32 row;
 

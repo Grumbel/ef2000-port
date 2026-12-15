@@ -12,6 +12,7 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_gui_options_096.h"
+#include "ef_ui_thunks_089.h"
 #include "ef_platform.h"
 #include "ef_native_x87.h"
 #include "ef_native_clump.h"
@@ -21,9 +22,11 @@
 #include <iconv.h>
 #include <math.h>
 #include <setjmp.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static uint32_t next_allocation;
 static uint32_t requested_arena;
@@ -38,6 +41,11 @@ static int initializing_pool;
 static unsigned pool_handlers;
 static uint32_t keyboard_led_bytes;
 static int keyboard_ack_pending;
+/* Scancode bytes from the host front end for the recovered IRQ 1 handler
+ * 0xfe61f, which runs once the game has installed it on vector 9. */
+static uint8_t keyboard_scan_queue[256];
+static unsigned keyboard_scan_head, keyboard_scan_tail;
+static int keyboard_irq_installed, keyboard_irq_running;
 static jmp_buf main_boundary;
 static uint32_t main_boundary_address;
 static int main_probe_active;
@@ -171,12 +179,6 @@ static void report_dos_message(const char *message)
     fputc('\n', stderr);
 }
 
-void guest_fatal_arg(ef_addr32 format, uint32_t value)
-{
-    fprintf(stderr, "ef2000-decomp: guest startup fatal message at 0x%08x (arg 0x%08x)\n",
-            format, value);
-    abort();
-}
 
 /* The two clumps each retain an index and packed data. Their temporary
  * manifests, three video buffers, two title pictures and a temporary
@@ -190,11 +192,17 @@ static struct {
 static unsigned clump_count, startup_block_count;
 static ef_addr32 clump_descriptor;
 
+/* Guest RAM for the C runtime heap (the X-32 break), between the startup
+ * blocks and the DID area. */
+#define NATIVE_HEAP_BASE 0x02000000u
+#define NATIVE_HEAP_CEILING EF_DECOMP_DID_BASE
+static uint32_t native_heap_end;
+
 static ef_addr32 allocate_startup_block(uint32_t size)
 {
     ef_addr32 start = (next_allocation + requested_arena + 3u) & ~3u;
     unsigned i;
-    if (size > EF_DECOMP_DID_BASE ||
+    if (size > NATIVE_HEAP_BASE ||
         startup_block_count == sizeof(startup_blocks) / sizeof(startup_blocks[0]))
         stop_at_guest_boundary(0xc3f70u);
     size = size ? (size + 3u) & ~3u : 4u;
@@ -203,7 +211,7 @@ static ef_addr32 allocate_startup_block(uint32_t size)
             break;
         start = startup_blocks[i].start + startup_blocks[i].bytes;
     }
-    if (size > EF_DECOMP_DID_BASE - start)
+    if (start > NATIVE_HEAP_BASE || size > NATIVE_HEAP_BASE - start)
         stop_at_guest_boundary(0xc3f70u);
     memmove(startup_blocks + i + 1, startup_blocks + i,
             (startup_block_count - i) * sizeof(*startup_blocks));
@@ -260,13 +268,161 @@ uint8_t guest_fn_c3430(uint32_t a) { return (uint8_t)load_iff_file_c3430(a); }
  * stops the probe at the original entry point. */
 void check_data_file_283c8(void) { stop_at_guest_boundary(0x000283c8u); }
 uint16_t guest_fn_27d18_x(ef_addr32 req) { (void)req; stop_at_guest_boundary(0x00027d18u); return 0; }
-void guest_fn_de648(uint32_t a, uint32_t b) { (void)a; (void)b; stop_at_guest_boundary(0x000de648u); }
-uint32_t guest_fn_f1f5a(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
-{ (void)a; (void)b; (void)c; (void)d; stop_at_guest_boundary(0x000f1f5au); return 0; }
+/* EDX is saved by 0xde648 and unused. */
+void guest_fn_de648(uint32_t a, uint32_t b) { (void)b; fade_palette_out_de648(a); }
+
+/* 0xa4342 is the Watcom C library sprintf. Natively each conversion of the
+ * guest format string is formatted with the host's snprintf; %s arguments
+ * are guest string addresses. Watcom's int and long are both 32 bits. */
+enum { GUEST_FORMAT_MAX = 0x1000 };
+
+static size_t guest_vformat(char *out, ef_addr32 fmt, va_list ap)
+{
+    const char *format = ef_decomp_memory_string(fmt, 0x1000u);
+    size_t length = 0;
+
+    if (!format)
+        fatal_unexpected("sprintf format outside guest memory");
+    while (*format) {
+        char spec[32];
+        size_t n = 0;
+        int written;
+
+        if (*format != '%') {
+            if (length + 1u >= GUEST_FORMAT_MAX)
+                fatal_unexpected("sprintf result too long");
+            out[length++] = *format++;
+            continue;
+        }
+        spec[n++] = *format++;
+        while (*format && strchr("-+ #0123456789.*hlL", *format)) {
+            if (n + 2u >= sizeof spec)
+                fatal_unexpected("sprintf conversion too long");
+            if (*format == '*') {
+                /* Width or precision argument, folded into the spec. */
+                int value = va_arg(ap, int);
+                int m = snprintf(spec + n, sizeof spec - n, "%d", value);
+                if (m < 0 || (size_t)m >= sizeof spec - n)
+                    fatal_unexpected("sprintf conversion too long");
+                n += (size_t)m;
+                format++;
+                continue;
+            }
+            if (*format == 'h' || *format == 'l' || *format == 'L') {
+                if (*format == 'L')
+                    fatal_unexpected("sprintf long double conversion");
+                format++;   /* 16-bit h still promotes; l is 32 bits */
+                continue;
+            }
+            spec[n++] = *format++;
+        }
+        if (!*format)
+            fatal_unexpected("sprintf format ends inside a conversion");
+        spec[n++] = *format;
+        spec[n] = 0;
+        switch (*format++) {
+        case '%':
+            written = snprintf(out + length, GUEST_FORMAT_MAX - length, "%%");
+            break;
+        case 'd': case 'i': case 'u': case 'x': case 'X': case 'o': case 'c':
+            written = snprintf(out + length, GUEST_FORMAT_MAX - length, spec,
+                               va_arg(ap, unsigned int));
+            break;
+        case 'p':
+            spec[n - 1] = 'X';
+            written = snprintf(out + length, GUEST_FORMAT_MAX - length, spec,
+                               va_arg(ap, unsigned int));
+            break;
+        case 'e': case 'E': case 'f': case 'g': case 'G':
+            written = snprintf(out + length, GUEST_FORMAT_MAX - length, spec,
+                               va_arg(ap, double));
+            break;
+        case 's': {
+            const char *text = ef_decomp_memory_string(va_arg(ap, ef_addr32), 0x1000u);
+            if (!text)
+                fatal_unexpected("sprintf %s argument outside guest memory");
+            written = snprintf(out + length, GUEST_FORMAT_MAX - length, spec, text);
+            break;
+        }
+        default:
+            fatal_unexpected("unsupported sprintf conversion");
+        }
+        if (written < 0 || (size_t)written >= GUEST_FORMAT_MAX - length)
+            fatal_unexpected("sprintf result too long");
+        length += (size_t)written;
+    }
+    out[length] = 0;
+    return length;
+}
+
+static uint32_t guest_vsprintf(ef_addr32 buf, ef_addr32 fmt, va_list ap)
+{
+    char out[0x1000];
+    size_t length = guest_vformat(out, fmt, ap);
+    {
+        char *dest = (char *)ef_decomp_memory_span(buf, length + 1u);
+        if (!dest)
+            fatal_unexpected("sprintf buffer outside guest memory");
+        memcpy(dest, out, length);
+        dest[length] = 0;
+    }
+    return (uint32_t)length;
+}
+
+static size_t guest_format(char *out, ef_addr32 fmt, ...)
+{
+    va_list ap;
+    size_t length;
+
+    va_start(ap, fmt);
+    length = guest_vformat(out, fmt, ap);
+    va_end(ap);
+    return length;
+}
+
+/* The game's message hook (0xeb2c0 through [0x132a74]) formats one
+ * message, prints it with CR LF and leaves through the exit handler with
+ * code -1. QuitEF2000Yes takes this path with an empty message, so an
+ * empty message ends the run successfully; any other is an error. */
+void guest_fatal_arg(ef_addr32 format, uint32_t value)
+{
+    char message[GUEST_FORMAT_MAX];
+
+    guest_format(message, format, value);
+    fflush(stdout);
+    if (message[0] == 0) {
+        puts("EF2000 quit.");
+        fflush(stdout);
+        _exit(0);
+    }
+    fprintf(stderr, "ef2000-decomp: game error: %s\n", message);
+    _exit(1);
+}
+
 int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...)
-{ (void)buf; (void)fmt; stop_at_guest_boundary(0x000a4342u); return 0; }
-void init_sound_bank_80058(void) { stop_at_guest_boundary(0x00080058u); }
-void init_sound_bank_81230(void) { stop_at_guest_boundary(0x00081230u); }
+{
+    va_list ap;
+    uint32_t length;
+
+    va_start(ap, fmt);
+    length = guest_vsprintf(buf, fmt, ap);
+    va_end(ap);
+    return (int32_t)length;
+}
+/* Sound-bank loading helpers (0x80058, 0x81230); unreachable while the
+ * native build runs with sound off. */
+void guest_fn_d6f90(uint32_t a, uint32_t b, uint32_t c)
+{ (void)a; (void)b; (void)c; stop_at_guest_boundary(0x000d6f90u); }
+uint32_t guest_fn_d7070(void) { stop_at_guest_boundary(0x000d7070u); return 0u; }
+void guest_fn_d7758(uint32_t a, uint32_t b) { (void)a; (void)b; stop_at_guest_boundary(0x000d7758u); }
+uint32_t guest_fn_d7764_7(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
+                          uint32_t s1, uint32_t s2, uint32_t s3)
+{
+    (void)a; (void)b; (void)c; (void)d; (void)s1; (void)s2; (void)s3;
+    stop_at_guest_boundary(0x000d7764u);
+    return 0u;
+}
+void guest_fn_e93dc(uint32_t a, uint32_t b) { (void)a; (void)b; stop_at_guest_boundary(0x000e93dcu); }
 void read_save_header_2863c(void) { stop_at_guest_boundary(0x0002863cu); }
 uint32_t save_parser_state_ab324(uint32_t handle, uint32_t mode)
 { (void)handle; (void)mode; stop_at_guest_boundary(0x000ab324u); return 0; }
@@ -404,6 +560,8 @@ void guest_outp_x(uint32_t port, uint32_t value)
         ++ail_pit_port_writes;
         return;
     }
+    if (keyboard_irq_running && port == 0x20u && value == 0x20u)
+        return; /* end of interrupt */
     if (!probing || !main_probe_active || port != 0x60u ||
         keyboard_ack_pending || keyboard_led_bytes >= 2u ||
         value != (keyboard_led_bytes == 0u ? 0xedu : 0u))
@@ -426,6 +584,8 @@ static uint32_t virtual_pit_us, virtual_bios_us;
 static int virtual_retrace_waited;
 static void (*virtual_frame_hook)(void *);
 static void *virtual_frame_hook_data;
+static void (*virtual_tick_hook)(void *);
+static void *virtual_tick_hook_data;
 static void (*virtual_limit_hook)(void *);
 static void *virtual_limit_hook_data;
 
@@ -433,6 +593,30 @@ void ef_decomp_set_present_hook(void (*hook)(void *), void *data)
 {
     virtual_frame_hook = hook;
     virtual_frame_hook_data = data;
+}
+
+void ef_decomp_set_tick_hook(void (*hook)(void *), void *data)
+{
+    virtual_tick_hook = hook;
+    virtual_tick_hook_data = data;
+}
+
+void ef_decomp_key_scan(uint8_t byte)
+{
+    if (keyboard_scan_tail - keyboard_scan_head < sizeof(keyboard_scan_queue))
+        keyboard_scan_queue[keyboard_scan_tail++ % sizeof(keyboard_scan_queue)] = byte;
+}
+
+/* Raise IRQ 1 while scancodes wait and the game's handler is installed.
+ * The handler drains every pending byte in one interrupt. */
+static void deliver_keyboard_irq(void)
+{
+    if (!keyboard_irq_installed || keyboard_irq_running ||
+        keyboard_scan_head == keyboard_scan_tail)
+        return;
+    keyboard_irq_running = 1;
+    keyboard_irq_fe61f();
+    keyboard_irq_running = 0;
 }
 
 void ef_decomp_set_time_limit_hook(void (*hook)(void *), void *data)
@@ -486,6 +670,9 @@ static void advance_virtual_time(uint32_t us)
             virtual_limit_hook(virtual_limit_hook_data);
         fatal_unexpected("virtual time budget exhausted");
     }
+    if (virtual_tick_hook)
+        virtual_tick_hook(virtual_tick_hook_data);
+    deliver_keyboard_irq();
     virtual_bios_us += us;
     while (virtual_bios_us >= VIRTUAL_BIOS_TICK_US) {
         virtual_bios_us -= VIRTUAL_BIOS_TICK_US;
@@ -640,6 +827,14 @@ uint32_t guest_inp_x(uint32_t port)
         virtual_retrace_waited = 1;
         return 8u;
     }
+    if (keyboard_irq_running && (port == 0x60u || port == 0x64u)) {
+        int pending = keyboard_scan_head != keyboard_scan_tail;
+        if (port == 0x64u)
+            return pending ? 1u : 0u;
+        if (!pending)
+            return 0u;
+        return keyboard_scan_queue[keyboard_scan_head++ % sizeof(keyboard_scan_queue)];
+    }
     if (!probing || !main_probe_active ||
         (port != 0x64u && port != 0x60u))
         fatal_unexpected("keyboard controller read during TACTCOM init");
@@ -655,8 +850,12 @@ uint32_t guest_inp_x(uint32_t port)
  * intentionally left uninitialized; these selectors are not real LDT IDs. */
 uint32_t guest_seg_x(uint32_t which)
 {
-    if (!probing || !main_probe_active || (which != 1u && which != 3u))
+    /* segread order: ES, CS, SS, DS, FS, GS. In the flat model ES and SS
+     * equal DS; FS and GS hold no selector the native build models. */
+    if (!probing || !main_probe_active || which > 5u)
         fatal_unexpected("unmodeled protected-mode selector");
+    if (which >= 4u)
+        return 0u;
     return x32_probe_active ? (which == 1u ? 0x1234u : 0x5678u) : 0u;
 }
 
@@ -898,6 +1097,7 @@ void guest_fn_484(uint32_t source, uint32_t high,
         read_x32_packed_dword(0x001960ccu + 7u * 14u) == 0x12345678u &&
         EF_U16(0x001960d0u + 7u * 14u) == 0xabcdu) {
         ++x32_timer_registrations;
+        keyboard_irq_installed = 1;
         return;
     }
     fatal_unexpected("X-32 timer installation (0x484)");
@@ -927,7 +1127,24 @@ void ef_decomp_x32_after_input(void)
 void guest_dos_int_x(uint32_t interrupt, uint32_t in,
                      uint32_t out, uint32_t sregs)
 {
-    (void)interrupt; (void)in; (void)out; (void)sregs;
+    (void)sregs;
+    /* X-32 AX=3508h heap growth (docs/x32-services.md): round ECX up to
+     * a page, refuse requests at or above the ceiling, never shrink, and
+     * return the heap end in ECX with carry clear. */
+    if (interrupt == 0x21u && (EF_U32(in) & 0xffffu) == 0x3508u) {
+        uint32_t requested = EF_U32(in + 8u);
+        uint32_t rounded = requested > 0xfffff000u ? 0u : (requested + 0xfffu) & ~0xfffu;
+        memset(ef_decomp_memory_span(out, 28u), 0, 28u);
+        if (rounded == 0u || rounded >= NATIVE_HEAP_CEILING) {
+            EF_U32(out + 24u) = 1u;
+            return;
+        }
+        if (rounded > native_heap_end)
+            native_heap_end = rounded;
+        EF_U32(out) = 0xc0000000u;
+        EF_U32(out + 8u) = native_heap_end;
+        return;
+    }
     fatal_unexpected("DOS interrupt services before X-32 reconstruction");
 }
 
@@ -958,9 +1175,98 @@ static void stop_at_guest_boundary(uint32_t address)
 /* Probe-only X-32 350Bh memory accounting.  This models the remaining
  * bounded host-owned guest RAM after the recovered game arena; it is not
  * claimed to match the original extender's total heap or swap policy. */
+/* X-32 selectors whose base the game sets with 3503h. Natively they
+ * address flat guest RAM: FS-relative texture reads use the base of the
+ * selector that platform_select_texture_window loaded. */
+static struct { uint16_t selector; uint32_t base; } x32_selector_bases[8];
+static unsigned x32_selector_base_count;
+static uint32_t texture_window_base;
+
+static int set_x32_selector_base(uint16_t selector, uint32_t base)
+{
+    unsigned i;
+    for (i = 0; i < x32_selector_base_count; ++i)
+        if (x32_selector_bases[i].selector == selector)
+            break;
+    if (i == x32_selector_base_count) {
+        if (i == sizeof(x32_selector_bases) / sizeof(x32_selector_bases[0]))
+            return 0;
+        x32_selector_base_count++;
+    }
+    x32_selector_bases[i].selector = selector;
+    x32_selector_bases[i].base = base;
+    return 1;
+}
+
+void platform_select_texture_window(uint16_t selector)
+{
+    unsigned i;
+    for (i = 0; i < x32_selector_base_count; ++i) {
+        if (x32_selector_bases[i].selector == selector) {
+            texture_window_base = x32_selector_bases[i].base;
+            return;
+        }
+    }
+    fatal_unexpected("texture window selector without a 3503h base");
+}
+
+/* IDIV EBX for the texture span drawers: the quotient of EDX:EAX by
+ * DIVISOR. The original raises a divide error when the divisor is zero or
+ * the quotient does not fit; the native build stops there instead. */
+uint32_t texture_idiv(uint32_t low, uint32_t high, uint32_t divisor)
+{
+    int64_t dividend = (int64_t)(((uint64_t)high << 32) | low);
+    int64_t quotient;
+
+    if (divisor == 0u || (dividend == INT64_MIN && (int32_t)divisor == -1))
+        fatal_unexpected("texture span divide error");
+    quotient = dividend / (int32_t)divisor;
+    if (quotient < INT32_MIN || quotient > INT32_MAX)
+        fatal_unexpected("texture span divide overflow");
+    return (uint32_t)quotient;
+}
+
+uint8_t texture_byte_fs(uint32_t offset)
+{
+    return EF_U8(texture_window_base + offset);
+}
+
+/* Sound device helpers used by show_menu_value_8018c. */
+void guest_fn_7fbec(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    ui_dispatch_indexed_control((uint8_t)a, (int32_t)b, (int32_t)c, (int32_t)d);
+}
+
+uint8_t guest_fn_d70a0(uint32_t value)
+{
+    return (uint8_t)claim_device_slot_d70a0((uint8_t)value);
+}
+
+/* AIL MIDI controller update (0xd7158) and the out-of-range report
+ * (indirect through 0x132a74). Only reached with music output enabled
+ * (0x12b070), which the native build leaves off. */
+void ui_control_update(uint32_t arg_a, uint32_t arg_d, uint32_t arg_b, uint32_t arg_c)
+{
+    (void)arg_a; (void)arg_d; (void)arg_b; (void)arg_c;
+    stop_at_guest_boundary(0x000d7158u);
+}
+
+void ui_report_out_of_range(int32_t index)
+{
+    (void)index;
+    stop_at_guest_boundary(EF_U32(0x00132a74u));
+}
+
 void guest_fn_2b0(ef_addr32 request, ef_addr32 result)
 {
     uint32_t used = next_allocation + requested_arena;
+    if (probing && main_probe_active && request == 0x00196148u &&
+        result == request && EF_U32(request) == 0x3503u) {
+        if (!set_x32_selector_base((uint16_t)EF_U32(0x0019614cu), EF_U32(0x00196150u)))
+            fatal_unexpected("too many X-32 selector bases (3503h)");
+        EF_U32(0x00196160u) = 0;
+        return;
+    }
     if (pool_handlers)
         used += startup_blocks[0].bytes;
     if (!probing || !main_probe_active || !arena_allocated ||
@@ -1216,6 +1522,33 @@ uint32_t guest_fn_b3c04_x(uint32_t name, uint32_t dest)
     if (!probing || !main_probe_active)
         fatal_unexpected("file loader outside startup probe");
     return load_file_unpacked_b3c04(name, dest);
+}
+
+void guest_fn_b3c04(uint32_t name, uint32_t dest)
+{
+    (void)guest_fn_b3c04_x(name, dest);
+}
+
+void guest_fn_ac980(int32_t a, int32_t b, int32_t c, int32_t d)
+{
+    set_view_words_and_update((uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d);
+}
+
+int32_t guest_prefix_compare(ef_addr32 a, ef_addr32 b, uint32_t length)
+{
+    return compare_strings_e5c03(a, b, length);
+}
+
+/* Two call shapes of the original sprintf (0xa4342). */
+void format_ui_status_pair(ef_addr32 destination, ef_addr32 format,
+                           uint32_t first, uint32_t second)
+{
+    guest_sprintf_a4342(destination, format, first, second);
+}
+
+void format_ui_status_float(ef_addr32 destination, ef_addr32 format, double value)
+{
+    guest_sprintf_a4342(destination, format, value);
 }
 
 uint32_t guest_fn_eba64_x(ef_addr32 name, ef_addr32 dest, ef_addr32 archive)
@@ -2301,9 +2634,16 @@ uint32_t guest_callptr_eaxedx_ret_x(ef_addr32 fn, uint32_t a, uint32_t b)
         validate_localized_name(a);
         return load_localized_file_in_frame(a, b, TACTCOM_TEXT_FRAME);
     }
-    if (fn != 0xea1e8u || !clump_descriptor)
-        fatal_unexpected("unbound record comparator");
-    return (uint32_t)compare_dwords(a, b);
+    if (fn == 0x0009cf74u && EF_U32(0x00132ab4u) == fn) {
+        /* hiscore_load_41fc passes a dead EDX to the size hook. */
+        (void)b;
+        validate_localized_name(a);
+        return size_localized_file_in_frame(a, TACTCOM_TEXT_FRAME);
+    }
+    if (fn == 0xea1e8u && clump_descriptor)
+        return (uint32_t)compare_dwords(a, b);
+    stop_at_guest_boundary(fn);
+    return 0u;
 }
 
 void guest_fn_dedde_x(uint32_t base, uint32_t count, uint32_t width, uint32_t compare)
@@ -2362,11 +2702,36 @@ static void place_virtual_mouse(int32_t x, int32_t y, uint32_t buttons)
     virtual_mouse.buttons = buttons & 3u;
 }
 
+/* The host pointer is absolute, but GUI screens move their own cursor
+ * (0x13725e/0x137260) by the motion counters 1:1 and clamp it to the
+ * active window, so the two drift apart. Once the game has consumed all
+ * motion and changed its cursor by itself, the next host motion is
+ * measured from the game's cursor; the cursor then follows the pointer. */
+static int32_t host_mouse_x, host_mouse_y;
+static int host_mouse_known;
+static int32_t game_cursor_seen_x = -1, game_cursor_seen_y = -1;
+
 void ef_decomp_set_mouse(int32_t x, int32_t y, uint32_t buttons)
 {
+    int32_t cursor_x = (int16_t)EF_U16(0x0013725eu);
+    int32_t cursor_y = (int16_t)EF_U16(0x00137260u);
+    if (host_mouse_known && virtual_mouse.motion_x == 0 &&
+        virtual_mouse.motion_y == 0 &&
+        (cursor_x != host_mouse_x || cursor_y != host_mouse_y) &&
+        (cursor_x != game_cursor_seen_x || cursor_y != game_cursor_seen_y)) {
+        host_mouse_x = cursor_x;
+        host_mouse_y = cursor_y;
+    }
+    game_cursor_seen_x = cursor_x;
+    game_cursor_seen_y = cursor_y;
     /* One mickey per host pixel; motion counts even at the range edge. */
-    virtual_mouse.motion_x += x - virtual_mouse.x;
-    virtual_mouse.motion_y += y - virtual_mouse.y;
+    if (host_mouse_known) {
+        virtual_mouse.motion_x += x - host_mouse_x;
+        virtual_mouse.motion_y += y - host_mouse_y;
+    }
+    host_mouse_x = x;
+    host_mouse_y = y;
+    host_mouse_known = 1;
     place_virtual_mouse(x, y, buttons);
 }
 
@@ -2445,6 +2810,19 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0x10922cu: select_table_entry_10922c(arg); return;
     /* GUI window callbacks (OnOpen etc.) take the window in EAX. */
     case 0x00084ddcu: gui_show_summary_info_84ddc(arg); return;
+    /* Render object handlers (+0x20) take the object in EAX. */
+    case 0x001016e0u: draw_polygon_spans_1016e0(arg); return;
+    /* Default view-entry callback (0x41ed49 template). */
+    case 0x000e1d14u: default_view_entry_e1d14(arg); return;
+    /* Word callback registered by 0x84d94. */
+    case 0x00084dbcu: show_word_menu_value_84dbc(arg); return;
+    /* Quick-combat page widgets. */
+    case 0x00004cf4u: gui_change_difficulty_4cf4(arg); return;
+    case 0x00004d4cu: gpwAcceptHiscore(arg); return;
+    /* Quit confirmation widgets. */
+    case 0x00084ac4u: QuitEF2000Yes(); return;
+    case 0x00084aecu: QuitEF2000No(); return;
+    case 0x00084ad4u: close_quit_dialog_84ad4(arg); return;
     /* Pattern-file sections (0xe4010, table 0x15f944). */
     case 0xe3e50u: define_text_slot_e3e50(arg); return;
     case 0xe3eecu: load_setup_supershape_e3eec(arg); return;
@@ -2590,6 +2968,18 @@ ef_addr32 native_iff_frame(void)
 void guest_callptr0_x(ef_addr32 fn)
 {
     switch (fn) {
+    /* Polygon edge steppers (0x486da0). */
+    case 0x00101040u: advance_affine_edges_101040(); break;
+    /* Polygon span drawers (0x486da4). */
+    case 0x000d3900u: draw_perspective_span_d3900(); break;
+    case 0x000d3cb0u: draw_textured_span_d3cb0(); break;
+    case 0x000d3e50u: draw_perspective_transparent_span_d3e50(); break;
+    case 0x000d4250u: draw_transparent_span_d4250(); break;
+    case 0x000d4370u: draw_masked_transparent_span_d4370(); break;
+    case 0x000d53ffu: draw_atlas_texture_span_d53ff(); break;
+    case 0x000d5a90u: draw_blended_texture_span_d5a90(); break;
+    case 0x000ff498u: draw_masked_perspective_span_ff498(); break;
+    case 0x000ff81cu: draw_masked_perspective_span_ff81c(); break;
     case 0xc1d94u: read_ilbm_palette_c1d94(); break;
     case 0xc3000u: decode_iff_screen_c3000(); break;
     case 0x84c84u: play_queued_messages_84c84(); break;
@@ -2601,6 +2991,11 @@ uint32_t guest_callptr0_ret_x(ef_addr32 fn)
 {
     if (fn == 0xc1cbcu)
         return read_ilbm_header_c1cbc();
+    if (fn == 0xe28e0u) {
+        /* Clock callback: a read costs 1 ms so polling loops see time pass. */
+        advance_virtual_time(1000u);
+        return read_ticks_e28e0();
+    }
     stop_at_guest_boundary(fn);
     return 0;
 }
@@ -2663,6 +3058,17 @@ void guest_callptr4_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t
     (void)a; (void)b; (void)c; (void)d;
     stop_at_guest_boundary(fn);
 }
+
+/* Polygon edge setup routines (0x486da8) for draw_polygon_spans_1016e0. */
+uint32_t guest_callptr4_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    switch (fn) {
+    case 0x0010157cu: return (uint32_t)setup_affine_edge_10157c(a, b, c, d);
+    case 0x001014a4u: return (uint32_t)setup_edge_step_1014a4(a, b, c, d);
+    default: stop_at_guest_boundary(fn);
+    }
+    return 0;
+}
 uint8_t guest_fn_10da50(ef_addr32 a0, uint32_t a1) { return (uint8_t)unpack_ra_10da50(a0, a1); }
 void guest_fn_16018a_x(void) { append_table_entry_16018a(); }
 void guest_fn_160329_x(void) { append_rotated_script_entry_160329(); }
@@ -2708,7 +3114,37 @@ void ef_heap_allocate_extended(uint32_t size, ef_heap_extended_result *result)
     fatal_unexpected("X-32 extended heap allocation (INT 21h 0x80004800)");
 }
 
-uint32_t guest_fn_10d63b(void)
+/* The native heap never obtains DOS or DPMI blocks (see the allocators
+ * above), so releasing one means the heap lists are corrupt. */
+void ef_heap_release_dos(uint32_t selector)
+{
+    (void)selector;
+    fatal_unexpected("DOS heap block release (INT 21h AH=49h)");
+}
+
+void ef_heap_release_dpmi(uint16_t handle_low, uint16_t handle_high)
+{
+    (void)handle_low; (void)handle_high;
+    fatal_unexpected("DPMI heap block release (INT 31h AX=0502h)");
+}
+
+/* 0x10d1fd passes the flat DS selector, which the heap ignores. */
+uint32_t heap_resize_data_selector(void) { return 0u; }
+
+/* INT 31h AX=0503h: the native heap has no DPMI blocks, so report the
+ * resize as failed (carry set); 0xe8651 then allocates and copies. */
+void resize_dpmi_heap(uint32_t size, uint32_t handle, ef_heap_dpmi_result *result)
+{
+    (void)size; (void)handle;
+    memset(result, 0, sizeof *result);
+    result->carry = 1u;
+}
+
+uint32_t guest_fn_a45b3(void) { return step_generator_a45b3(); }
+
+/* 0x10d63b reads the DS limit only when 0x132a60 is clear, which the
+ * native startup never leaves it. */
+uint32_t heap_segment_end(void)
 {
     fatal_unexpected("segment-limit heap size (0x10d63b)");
     return 0u;
@@ -2728,12 +3164,6 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
     fatal_unexpected("view entry text editor (0xe1958)");
 }
 
-uint32_t guest_callptr4_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
-{
-    (void)a; (void)b; (void)c; (void)d;
-    stop_at_guest_boundary(fn);
-    return 0u;
-}
 uint32_t guest_fn_10f4df(uint32_t a0) { return (uint32_t)call_fa95f_from_start(a0); }
 uint32_t guest_fn_1101be(uint32_t a0) { return (uint32_t)is_device_handle_1101be(a0); }
 uint32_t guest_fn_110393_x(uint32_t a0, ef_addr32 a1, uint32_t a2) { return (uint32_t)dos_write_110393(a0, a1, a2); }
@@ -2761,12 +3191,20 @@ void guest_fn_ce830(ef_addr32 object, uint32_t value) { clip_polygon_ce830(objec
 uint32_t guest_fn_e588c_ret_x(ef_addr32 record) { return apply_record_e588c(record); }
 void guest_fn_fc8cc(uint32_t first, uint32_t second) { project_vertices_fc8cc(0, 0, 0, 0, first, second); }
 
+/* Quick-combat page setup (enter_hiscore_screen_4e14). */
+void guest_fn_40dc_x(uint32_t a) { hiscore_refresh_display_40dc(a); }
+void guest_fn_41fc_x(void) { (void)hiscore_load_41fc(); }
+void guest_fn_42a4_x(void) { (void)hiscore_save_42a4(); }
+void guest_fn_7bee8_x(uint32_t a) { load_ui_mission_list_7bee8(a); }
+void guest_release_parser_buffer(ef_addr32 buffer) { (void)tail_jump_cc768(buffer); }
+
 /* Indirect calls not yet reached by the native menu. */
 void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
 {
     (void)a; (void)b;
     switch (fn) {
     case 0x00084b74u: setup_dialog_41028(); return; /* InitPickMiss thunk */
+    case 0x00084bc4u: enter_hiscore_screen_4e14(); return; /* arcNextDifficulty thunk */
     default: stop_at_guest_boundary(fn);
     }
 }
@@ -2779,14 +3217,20 @@ void guest_callptr3_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c)
 
 void guest_callptr_esi_x(ef_addr32 fn, uint32_t esi)
 {
-    (void)esi;
-    stop_at_guest_boundary(fn);
+    switch (fn) {
+    /* Patterned line of the outline boxes (renderer_viewport_six_e7a34). */
+    case 0x0010d188u: draw_patterned_line_10d188(esi); return;
+    default: stop_at_guest_boundary(fn);
+    }
 }
 
 uint8_t guest_callptr_esi_carry_x(ef_addr32 fn, uint32_t esi)
 {
-    (void)esi;
-    stop_at_guest_boundary(fn);
+    switch (fn) {
+    /* Line clipper: carry when the line lies outside the viewport. */
+    case 0x000fd518u: return clip_line_to_viewport(esi);
+    default: stop_at_guest_boundary(fn);
+    }
     return 1u;
 }
 uint32_t guest_fn_9d524(ef_addr32 a, ef_addr32 b) { return (uint32_t)ascii_stricmp_9d524(a, b); }
@@ -2901,10 +3345,10 @@ uint8_t dos_dispatch_int21_11f287(uint32_t *a, uint32_t *b, uint32_t *c,
 }
 void dos_status_bridge_11f287(uint32_t context, uint32_t carry_mask)
 { (void)context; (void)carry_mask; }
-void platform_select_texture_window(uint16_t selector)
-{ (void)selector; fatal_unexpected("texture window selector"); }
-uint32_t renderer_stream_saved_esp(void)
-{ fatal_unexpected("renderer stream stack"); return 0u; }
+
+/* Only the 3D overflow escape 0xc454a reloads this ESP; the native build
+ * has no such escape (no caller jumps there), so the slot gets zero. */
+uint32_t renderer_stream_saved_esp(void) { return 0u; }
 uint32_t stack_take(uint32_t size)
 { (void)size; fatal_unexpected("image dump stack buffer"); return 0u; }
 void guest_fn_a5484(ef_addr32 a0, int32_t a1, int32_t a2) { move_widget_a5484(a0, a1, a2); }
@@ -3078,6 +3522,13 @@ static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
             snprintf(reason, reason_capacity, "arena startup preconditions not met");
         return -1;
     }
+    /* C runtime heap state as the X-32 startup leaves it: extender mode 3,
+     * break known (0x132a60), break and committed end at the heap base. */
+    native_heap_end = NATIVE_HEAP_BASE;
+    EF_U8(0x00132a5eu) = 3u;
+    EF_U8(0x00132a60u) = 1u;
+    EF_U32(0x00132a30u) = NATIVE_HEAP_BASE;
+    EF_U32(0x00120cd0u) = NATIVE_HEAP_BASE;
     video_mode = 3u;
     dac_cursor = 0;
     memset(vga_palette, 0, sizeof(vga_palette));
@@ -3090,6 +3541,8 @@ static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
     arena_allocated = 0;
     stream_allocated = 0;
     keyboard_led_bytes = 0;
+    keyboard_irq_installed = 0;
+    keyboard_scan_head = keyboard_scan_tail = 0;
     keyboard_ack_pending = 0;
     probing = 1;
     return 0;
@@ -3226,6 +3679,8 @@ static int run_x32_probe(uint32_t bss_end, ef_decomp_x32_probe *probe,
     x32_virtual_ail_start = virtual_ail_start;
     x32_virtual_ail_finish = virtual_ail_finish;
     keyboard_led_bytes = 0u;
+    keyboard_irq_installed = 0;
+    keyboard_scan_head = keyboard_scan_tail = 0;
     keyboard_ack_pending = 0;
     main_boundary_address = 0u;
     if (setjmp(main_boundary) == 0) {

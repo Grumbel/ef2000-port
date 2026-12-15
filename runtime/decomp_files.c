@@ -303,14 +303,30 @@ int ef_decomp_files_read_raw(uint32_t name, uint32_t dest, uint32_t length)
     return read_exact(name, dest, length, 1);
 }
 
-/* 0xbc36a: Watcom fopen wrapper, EAX pathname and EDX mode. The only
- * supported mode is 'rb' (at the game's read-mode constant 0x18d52c). */
+/* 0xbc36a: Watcom fopen wrapper, EAX pathname and EDX mode. Reads use
+ * 'rb' (at the game's read-mode constant 0x18d52c). The data directory is
+ * read-only: 'wb' (0x18d530, used when saving EF2000.CFG on quit) writes
+ * to an anonymous temporary file that is discarded on close, and any
+ * other write mode fails like a write-protected DOS disk. */
 uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
 {
     const char *dos_path, *access;
     unsigned int i;
     int fd;
     FILE *stream;
+    if (root_fd >= 0 && mode != 0x0018d52cu) {
+        access = ef_decomp_memory_string(mode, 8u);
+        if (!access || !ef_decomp_memory_string(name, MAX_DOS_PATH))
+            invalid_file_service("invalid DOS filename or open mode");
+        if (mode == 0x0018d530u && strcmp(access, "wb") == 0) {
+            for (i = 0; i < FILE_SLOTS && streams[i]; i++) {}
+            if (i == FILE_SLOTS || !(streams[i] = tmpfile()))
+                return 0;
+            return i + 1u;
+        }
+        if (strchr("wa", access[0]) || strchr(access, '+'))
+            return 0;
+    }
     if (root_fd < 0 || mode != 0x0018d52cu)
         invalid_file_service("open without read-only data root");
     access = (const char *)ef_decomp_memory_span(mode, 3u);
@@ -355,6 +371,22 @@ uint32_t guest_fn_f1d90(uint32_t dest, uint32_t size, uint32_t count, uint32_t s
     if (!buffer)
         invalid_file_service("read outside guest memory");
     return (uint32_t)fread(buffer, size, count, input);
+}
+
+/* 0xf1f5a: Watcom fwrite (EAX source, EDX size, EBX count, ECX stream).
+ * Only the discarded 'wb' streams above are ever writable. */
+uint32_t guest_fn_f1f5a(uint32_t source, uint32_t size, uint32_t count, uint32_t stream)
+{
+    FILE *output = get_stream(stream);
+    const void *buffer;
+    size_t bytes;
+    if (size && count > SIZE_MAX / size)
+        invalid_file_service("write multiplication overflow");
+    bytes = (size_t)size * count;
+    buffer = ef_decomp_memory_span(source, bytes);
+    if (!buffer)
+        invalid_file_service("write outside guest memory");
+    return (uint32_t)fwrite(buffer, size, count, output);
 }
 
 /* 0xa7a64's EAX/EDX/EBX arguments are seek offset, origin, handle. */

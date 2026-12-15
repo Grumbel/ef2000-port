@@ -2,10 +2,9 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
-extern ef_addr32 g_heap_list_head;
-extern uint8_t g_heap_resize_latch;
 
 static ef_addr32 find_extent_heap(ef_addr32 block)
 {

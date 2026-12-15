@@ -254,6 +254,11 @@ void ef_decomp_set_virtual_time_budget(uint64_t us);
 /* Called when the budget runs out instead of failing the probe; the
  * hook must not return (a front end reports and exits). */
 void ef_decomp_set_time_limit_hook(void (*hook)(void *), void *data);
+/* Called each time virtual time advances; a front end pumps its events
+ * and paces real time here. */
+void ef_decomp_set_tick_hook(void (*hook)(void *), void *data);
+/* Queue one PC/XT set-1 scancode byte for the game's IRQ 1 handler. */
+void ef_decomp_key_scan(uint8_t byte);
 
 /* Convert the current 320x200 mode 0x13 screen (guest 0xa0000 through the
  * virtual DAC) to RGB24. Returns 0 when no 256-colour mode is active. */

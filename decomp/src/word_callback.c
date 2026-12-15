@@ -13,5 +13,5 @@ void run_word_callback_ab820(uint32_t value)
 
     /* Preserve separate original presence check and indirect-target read. */
     if (*callback != 0u)
-        ((void (*)(uint32_t))*callback)(value & 0xffffu);
+        guest_callptr_eax_x(*callback, value & 0xffffu);
 }

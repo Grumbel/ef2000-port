@@ -2,8 +2,8 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 
-extern uint8_t g_dos_extender_mode;
 
 uint64_t query_dos_vector(uint32_t service, uint32_t vector, uint32_t original_eax);
 #ifdef __WATCOMC__

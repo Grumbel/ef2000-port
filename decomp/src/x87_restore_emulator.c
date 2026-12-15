@@ -2,11 +2,11 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 
 extern ef_addr32 g_saved_x87_emulation_offset;
 extern uint16_t g_saved_x87_emulation_selector;
 extern uint16_t g_saved_x87_machine_status;
-extern uint8_t g_dos_extender_mode;
 
 void restore_x87_emulator_vector(ef_addr32 offset, uint32_t selector);
 uint32_t read_x87_machine_control(void);

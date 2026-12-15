@@ -162,6 +162,23 @@ const char *ef_decomp_memory_string(uint32_t address, size_t max_length)
     return NULL;
 }
 
+ef_addr32 ef_guest_address(const void *pointer)
+{
+    uintptr_t host = (uintptr_t)pointer;
+    uintptr_t ram = (uintptr_t)guest_ram;
+
+    if (guest_stack_mapped && host >= EF_DECOMP_STACK_BASE &&
+        host - EF_DECOMP_STACK_BASE < EF_DECOMP_STACK_SIZE)
+        return (ef_addr32)host;
+    if (guest_ram && host >= ram && host - ram < EF_DECOMP_RAM_SIZE)
+        return (ef_addr32)(host - ram);
+    if (guest_ram && host >= ram + EF_DECOMP_RAM_SIZE &&
+        host - ram - EF_DECOMP_RAM_SIZE < EF_DECOMP_DOS_SIZE)
+        return (ef_addr32)(EF_DECOMP_DOS_BASE + (host - ram - EF_DECOMP_RAM_SIZE));
+    fprintf(stderr, "ef2000-decomp: host pointer %p is not in guest memory\n", pointer);
+    abort();
+}
+
 void *ef_guest_memory_ptr(ef_addr32 address)
 {
     /* EF_U32's lvalue access needs four bytes. Reject the final few bytes

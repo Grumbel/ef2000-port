@@ -2,9 +2,8 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 
-extern uint8_t g_dos_extender_mode;
-extern uint8_t g_x32_dpmi_submode;
 
 uint32_t heap_resize_data_selector(void);
 #ifdef __WATCOMC__

@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 /* 0x120485, 49 bytes. Install once, but apply the x87 control word on
@@ -21,7 +22,6 @@ void install_runtime_hook_120485(void)
 #else
 extern uint16_t g_saved_x87_vector_selector;
 extern uint8_t g_x87_hardware_type;
-extern uint8_t g_dos_extender_mode;
 
 uint16_t read_extra_segment(void);
 void restore_extra_segment(uint16_t selector);

@@ -37,6 +37,30 @@ typedef int32_t polygon_edge_setup(ef_addr32 position, ef_addr32 step,
 #pragma aux polygon_edge_setup parm [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax ecx edx]
 #endif
 
+#ifdef EF_DECOMP_NATIVE
+/* The native build reaches these globals and routines by guest address. */
+#define g_view_clip_top EF_U32(0x0015bdc8u)
+#define g_view_clip_bottom EF_U32(0x0015bdccu)
+#define g_texture_left_u EF_U32(0x00485ff0u)
+#define g_texture_left_v EF_U32(0x00485ff4u)
+#define g_texture_right_u EF_U32(0x00485fd8u)
+#define g_texture_right_v EF_U32(0x00485fdcu)
+#define g_polygon_left_y EF_S32(0x00485fecu)
+#define g_polygon_right_y EF_S32(0x00485fd4u)
+#define g_polygon_setup_edge EF_U32(0x00486da8u)
+#define g_polygon_advance_edges EF_U32(0x00486da0u)
+#define g_polygon_draw_span EF_U32(0x00486da4u)
+#define POLYGON_LEFT_EDGE 0x00485fe8u
+#define POLYGON_RIGHT_EDGE 0x00485fd0u
+#define POLYGON_LEFT_STEP 0x00486d70u
+#define POLYGON_RIGHT_STEP 0x00486d40u
+#define AFFINE_EDGE_SETUP 0x0010157cu
+#define AFFINE_EDGE_ADVANCE 0x00101040u
+#define DEPTH_EDGE_SETUP 0x00101370u
+#define DEPTH_EDGE_ADVANCE 0x001011f8u
+#define FLAT_DEPTH_EDGE_SETUP 0x001014a4u
+#define FLAT_DEPTH_EDGE_ADVANCE 0x001010f4u
+#else
 extern uint32_t g_view_clip_top, g_view_clip_bottom;
 extern uint32_t g_texture_left_u, g_texture_left_v, g_texture_right_u, g_texture_right_v;
 extern int32_t g_polygon_left_y, g_polygon_right_y;
@@ -48,11 +72,26 @@ extern ef_addr32 g_polygon_setup_edge, g_polygon_advance_edges, g_polygon_draw_s
 extern const uint8_t g_affine_edge_setup[], g_affine_edge_advance[];
 extern const uint8_t g_depth_edge_setup[], g_depth_edge_advance[];
 extern const uint8_t g_flat_depth_edge_setup[], g_flat_depth_edge_advance[];
+#define POLYGON_LEFT_EDGE ((ef_addr32)(uintptr_t)&g_polygon_left_x)
+#define POLYGON_RIGHT_EDGE ((ef_addr32)(uintptr_t)&g_polygon_right_x)
+#define POLYGON_LEFT_STEP ((ef_addr32)(uintptr_t)g_polygon_left_step)
+#define POLYGON_RIGHT_STEP ((ef_addr32)(uintptr_t)g_polygon_right_step)
+#define AFFINE_EDGE_SETUP ((ef_addr32)(uintptr_t)g_affine_edge_setup)
+#define AFFINE_EDGE_ADVANCE ((ef_addr32)(uintptr_t)g_affine_edge_advance)
+#define DEPTH_EDGE_SETUP ((ef_addr32)(uintptr_t)g_depth_edge_setup)
+#define DEPTH_EDGE_ADVANCE ((ef_addr32)(uintptr_t)g_depth_edge_advance)
+#define FLAT_DEPTH_EDGE_SETUP ((ef_addr32)(uintptr_t)g_flat_depth_edge_setup)
+#define FLAT_DEPTH_EDGE_ADVANCE ((ef_addr32)(uintptr_t)g_flat_depth_edge_advance)
+#endif
 
 static int32_t setup_polygon_edge(ef_addr32 position, ef_addr32 step,
                                  ef_addr32 start, ef_addr32 end)
 {
+#ifdef EF_DECOMP_NATIVE
+    return (int32_t)guest_callptr4_ret_x(g_polygon_setup_edge, position, step, start, end);
+#else
     return ((polygon_edge_setup *)(uintptr_t)g_polygon_setup_edge)(position, step, start, end);
+#endif
 }
 
 /* 0x1016e0. Traverse both edges and render the spans shared by each pair. */
@@ -70,16 +109,16 @@ void draw_polygon_spans_1016e0(ef_addr32 job_address)
         (job->last_y >> 16) > (int32_t)g_view_clip_bottom)
         return;
 
-    g_polygon_setup_edge = (ef_addr32)(uintptr_t)g_affine_edge_setup;
-    g_polygon_advance_edges = (ef_addr32)(uintptr_t)g_affine_edge_advance;
+    g_polygon_setup_edge = AFFINE_EDGE_SETUP;
+    g_polygon_advance_edges = AFFINE_EDGE_ADVANCE;
     g_polygon_draw_span = job->draw_span;
     if (job->interpolate_depth != 0) {
-        g_polygon_setup_edge = (ef_addr32)(uintptr_t)g_depth_edge_setup;
+        g_polygon_setup_edge = DEPTH_EDGE_SETUP;
         g_polygon_draw_span = job->draw_depth_span;
-        g_polygon_advance_edges = (ef_addr32)(uintptr_t)g_depth_edge_advance;
+        g_polygon_advance_edges = DEPTH_EDGE_ADVANCE;
         if (vertex_depth_range_flat_10162c(job_address) != 0) {
-            g_polygon_advance_edges = (ef_addr32)(uintptr_t)g_flat_depth_edge_advance;
-            g_polygon_setup_edge = (ef_addr32)(uintptr_t)g_flat_depth_edge_setup;
+            g_polygon_advance_edges = FLAT_DEPTH_EDGE_ADVANCE;
+            g_polygon_setup_edge = FLAT_DEPTH_EDGE_SETUP;
         }
     }
 
@@ -91,15 +130,15 @@ void draw_polygon_spans_1016e0(ef_addr32 job_address)
     do {
         int32_t rows;
         while (left_rows == 0) {
-            left_rows = setup_polygon_edge((ef_addr32)(uintptr_t)&g_polygon_left_x,
-                                          (ef_addr32)(uintptr_t)g_polygon_left_step,
+            left_rows = setup_polygon_edge(POLYGON_LEFT_EDGE,
+                                          POLYGON_LEFT_STEP,
                                           EF_U32(ring + (left + 1u) * 4u),
                                           EF_U32(ring + left * 4u));
             --left;
         }
         while (right_rows == 0) {
-            right_rows = setup_polygon_edge((ef_addr32)(uintptr_t)&g_polygon_right_x,
-                                           (ef_addr32)(uintptr_t)g_polygon_right_step,
+            right_rows = setup_polygon_edge(POLYGON_RIGHT_EDGE,
+                                           POLYGON_RIGHT_STEP,
                                            EF_U32(ring + (right + 1u) * 4u),
                                            EF_U32(ring + (right + 2u) * 4u));
             ++right;

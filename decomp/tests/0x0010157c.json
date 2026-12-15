@@ -1,0 +1,199 @@
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x0010157c",
+ "function_size": 174,
+ "max_instructions": 180000,
+ "notes": "EAX edge out, EDX step out, EBX vertex P0, ECX vertex P1; rows from the y integer parts (+0x1c), steps by signed division, u/v with P0 flag 2, shade with flag 4.",
+ "cases": [
+  {
+   "name": "edge_0",
+   "registers": {
+    "eax": "0x1d0000",
+    "edx": "0x1d0040",
+    "ebx": "0x1d0100",
+    "ecx": "0x1d0200"
+   },
+   "memory": [
+    {
+     "address": "0x1d0100",
+     "hex": "00000000000000006c5b9dff00000000000000000000000047d17a03da6f61000600000043c1d8ff0510d800db006d03"
+    },
+    {
+     "address": "0x1d0200",
+     "hex": "00000000000000000d326afe00000000000000000000000032369903ca08610052000000f09b23fd2a1329ff368cba03"
+    },
+    {
+     "address": "0x1d0000",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x1d0040",
+     "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  },
+  {
+   "name": "edge_1",
+   "registers": {
+    "eax": "0x1d0000",
+    "edx": "0x1d0040",
+    "ebx": "0x1d0100",
+    "ecx": "0x1d0200"
+   },
+   "memory": [
+    {
+     "address": "0x1d0100",
+     "hex": "0000000000000000e83238fd000000000000000000000000ceb9590093cb270106000000d74389fecbda85fe95ce7803"
+    },
+    {
+     "address": "0x1d0200",
+     "hex": "0000000000000000a9740b0000000000000000000000000081dd75ffc6822401f600000030bdb601650d1efd8e3814fc"
+    },
+    {
+     "address": "0x1d0000",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x1d0040",
+     "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  },
+  {
+   "name": "edge_2",
+   "registers": {
+    "eax": "0x1d0000",
+    "edx": "0x1d0040",
+    "ebx": "0x1d0100",
+    "ecx": "0x1d0200"
+   },
+   "memory": [
+    {
+     "address": "0x1d0100",
+     "hex": "0000000000000000e6c122ff000000000000000000000000385526fd12f41c0000000000c7e53401848322ffb9432502"
+    },
+    {
+     "address": "0x1d0200",
+     "hex": "00000000000000004e0450fc000000000000000000000000bc7528ff55d21d005b000000d0cb8301ee6068fe12829b02"
+    },
+    {
+     "address": "0x1d0000",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x1d0040",
+     "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  },
+  {
+   "name": "edge_3",
+   "registers": {
+    "eax": "0x1d0000",
+    "edx": "0x1d0040",
+    "ebx": "0x1d0100",
+    "ecx": "0x1d0200"
+   },
+   "memory": [
+    {
+     "address": "0x1d0100",
+     "hex": "0000000000000000d311e5030000000000000000000000000eb08e01ee2a2401020000008e6574ff4957e5033c113602"
+    },
+    {
+     "address": "0x1d0200",
+     "hex": "000000000000000017e6c5ff0000000000000000000000007722a3fe1b7d2b01d700000005e4440134f1dc0159242202"
+    },
+    {
+     "address": "0x1d0000",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x1d0040",
+     "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  },
+  {
+   "name": "edge_4",
+   "registers": {
+    "eax": "0x1d0000",
+    "edx": "0x1d0040",
+    "ebx": "0x1d0100",
+    "ecx": "0x1d0200"
+   },
+   "memory": [
+    {
+     "address": "0x1d0100",
+     "hex": "0000000000000000af07f30100000000000000000000000081ef16ff27401800040000001d5772fe8976f3ff6b60fbfc"
+    },
+    {
+     "address": "0x1d0200",
+     "hex": "0000000000000000213834020000000000000000000000002d01d70382d025004000000084f029fd66d48102f5c54c02"
+    },
+    {
+     "address": "0x1d0000",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x1d0040",
+     "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  },
+  {
+   "name": "edge_5",
+   "registers": {
+    "eax": "0x1d0000",
+    "edx": "0x1d0040",
+    "ebx": "0x1d0100",
+    "ecx": "0x1d0200"
+   },
+   "memory": [
+    {
+     "address": "0x1d0100",
+     "hex": "00000000000000004ec8f3020000000000000000000000007dea250079b02e0006000000cd1ce000f0a1f6ff2c040901"
+    },
+    {
+     "address": "0x1d0200",
+     "hex": "0000000000000000b69d9c000000000000000000000000008ae765ffebf2f600e6000000cf28effcd9cdbcfcbd5d20fc"
+    },
+    {
+     "address": "0x1d0000",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x1d0040",
+     "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  },
+  {
+   "name": "edge_6",
+   "registers": {
+    "eax": "0x1d0000",
+    "edx": "0x1d0040",
+    "ebx": "0x1d0100",
+    "ecx": "0x1d0200"
+   },
+   "memory": [
+    {
+     "address": "0x1d0100",
+     "hex": "0000000000000000ffd092fc000000000000000000000000f4ebc4005b34a700f9000000655723002c17d103a45d9f02"
+    },
+    {
+     "address": "0x1d0200",
+     "hex": "0000000000000000a076bafc000000000000000000000000e1ee69fff458ac0080000000fe86e30268c646fd10c4a302"
+    },
+    {
+     "address": "0x1d0000",
+     "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+     "address": "0x1d0040",
+     "hex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+   ]
+  }
+ ]
+}

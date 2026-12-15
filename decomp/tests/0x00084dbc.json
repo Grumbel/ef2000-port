@@ -1,0 +1,50 @@
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x00084dbc",
+ "function_size": 29,
+ "max_instructions": 180000,
+ "notes": "EAX value (low word indexes the signed words at 0x12bc2c); 0x8018c shows the word with 0x1f.",
+ "cases": [
+  {
+   "name": "value_0",
+   "registers": {
+    "eax": "0x0",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0"
+   },
+   "memory": []
+  },
+  {
+   "name": "value_1",
+   "registers": {
+    "eax": "0x1",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0"
+   },
+   "memory": []
+  },
+  {
+   "name": "value_2",
+   "registers": {
+    "eax": "0x2",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0"
+   },
+   "memory": []
+  },
+  {
+   "name": "value_3",
+   "registers": {
+    "eax": "0x10003",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0"
+   },
+   "memory": []
+  }
+ ]
+}

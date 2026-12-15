@@ -121,6 +121,12 @@ the plan (such as deferring the mission parser), the plan wins.
 
 ### Deferred decompilation and data-format work
 
+- [ ] **GUI registry names are shifted by one:** the table at
+  0x12b4cc..0x12bc10 holds (name, function) pairs starting with
+  "guiStartupHelp", but tracker names derived from it pair each function
+  with the next name (0x4cf4 is gpwSelectLevel, 0x4d4c gpwChangeDifficulty,
+  0x84ac4 QuitEF2000, 0x84aec QuitEF2000Yes, 0x84ad4 QuitEF2000No). Rename
+  the affected rows and their C symbols together.
 - [ ] **Return to full native GUI interpretation:** extend the current
   `gui/*.gui` window/icon/directive extraction into a tested interpreter for
   layout, lifecycle, input hit-testing, state, screen transitions and named

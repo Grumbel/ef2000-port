@@ -2,8 +2,8 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 
-extern uint8_t g_dos_extender_mode;
 extern uint8_t g_x87_delivery_mode;
 extern uint8_t g_x87_irq_number;
 extern uint16_t g_saved_x87_vector_selector;

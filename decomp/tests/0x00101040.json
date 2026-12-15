@@ -1,0 +1,114 @@
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x00101040",
+ "function_size": 180,
+ "max_instructions": 180000,
+ "notes": "Steps the edges at 0x485fe8 (left, y word 0x485fee) and 0x485fd0 (right) by 0x486d70 and 0x486d40; EAX is clobbered.",
+ "cases": [
+  {
+   "name": "step_0",
+   "registers": {
+    "eax": "0x1234",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0",
+    "esi": "0x1111",
+    "edi": "0x2222",
+    "ebp": "0x3333"
+   },
+   "memory": [
+    {
+     "address": "0x485fd0",
+     "hex": "fc301e90aa9f81317ce234804c016f7b7e09a10bd76e26ad4d034861c7fba65cd4ade6be80f6b0b5a3f7487567d9e9e0"
+    },
+    {
+     "address": "0x486d40",
+     "hex": "29f9893dc3b82b83253def795fc5fb38"
+    },
+    {
+     "address": "0x486d70",
+     "hex": "8d887d63ac14d78c9517bbb84505f881"
+    }
+   ]
+  },
+  {
+   "name": "step_1",
+   "registers": {
+    "eax": "0x1234",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0",
+    "esi": "0x1111",
+    "edi": "0x2222",
+    "ebp": "0x3333"
+   },
+   "memory": [
+    {
+     "address": "0x485fd0",
+     "hex": "c5e712dc944dcf08b3a237cbe14c3930bcef505ea342d979fb8f0679bb08cdb6ccdd43048df89eae7e8e141ab4f85676"
+    },
+    {
+     "address": "0x486d40",
+     "hex": "2151c3c4e59e17729ee706d8f525a549"
+    },
+    {
+     "address": "0x486d70",
+     "hex": "cd93affbd0a7e88422eef2ef0043e2eb"
+    }
+   ]
+  },
+  {
+   "name": "step_2",
+   "registers": {
+    "eax": "0x1234",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0",
+    "esi": "0x1111",
+    "edi": "0x2222",
+    "ebp": "0x3333"
+   },
+   "memory": [
+    {
+     "address": "0x485fd0",
+     "hex": "f7983f66f6a8d86e481e517e51ea724a1139b65321f1cdb5fa67e3a6f4f8158bb63e8eedda806ea60d892f7ff0fdca5a"
+    },
+    {
+     "address": "0x486d40",
+     "hex": "5b3798b82c534c72ecd9e0346e1dade3"
+    },
+    {
+     "address": "0x486d70",
+     "hex": "e5d51682679d684133d8735de258975f"
+    }
+   ]
+  },
+  {
+   "name": "step_3",
+   "registers": {
+    "eax": "0x1234",
+    "ebx": "0x5678",
+    "ecx": "0x9abc",
+    "edx": "0xdef0",
+    "esi": "0x1111",
+    "edi": "0x2222",
+    "ebp": "0x3333"
+   },
+   "memory": [
+    {
+     "address": "0x485fd0",
+     "hex": "e6878ed799b8d23d494551ff7adb42814a1f6bd99a1d1b5c4dfbaec44edf6b69a0db5c058659f1c01559efe2fdc0a571"
+    },
+    {
+     "address": "0x486d40",
+     "hex": "2928c9b477d14e9aba53dfe8edd930bd"
+    },
+    {
+     "address": "0x486d70",
+     "hex": "e285c87f82394c01ecc9e012b9053e04"
+    }
+   ]
+  }
+ ]
+}

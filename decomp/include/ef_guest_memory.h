@@ -22,4 +22,12 @@ static void *ef_guest_memory_ptr(ef_addr32 address)
 }
 #endif
 
+/* The guest address of an object in guest memory: the inverse of
+ * ef_guest_memory_ptr. Only the native decomp maps guest RAM elsewhere. */
+#if defined(EF_DECOMP_NATIVE)
+ef_addr32 ef_guest_address(const void *pointer);
+#else
+#define ef_guest_address(pointer) ((ef_addr32)(uintptr_t)(pointer))
+#endif
+
 #endif

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_guest_memory.h"
 #include "ef_ui_thunks_089.h"
 
 /* A five-byte JMP inherits its target's ABI. Use the named target and
@@ -12,7 +13,7 @@
 /* 0x84ac4, 15 bytes. Activate the confirmation widget and redraw it. */
 void QuitEF2000Yes(void)
 {
-    ef_addr32 widget = apply_a4cb4_a4d90((ef_addr32)(uintptr_t)g_quit_confirmation_name);
+    ef_addr32 widget = apply_a4cb4_a4d90(ef_guest_address(g_quit_confirmation_name));
     redraw_widget_ac9a0(widget);
 }
 
@@ -20,7 +21,7 @@ void QuitEF2000Yes(void)
 void QuitEF2000No(void)
 {
     rewrite_settings_830b8();
-    report_fatal_ac7c8((ef_addr32)(uintptr_t)g_quit_notice_text);
+    report_fatal_ac7c8(ef_guest_address(g_quit_notice_text));
 }
 
 /* 0x84afc, 5 bytes. */

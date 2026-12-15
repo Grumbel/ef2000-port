@@ -26,10 +26,15 @@
 #include "decomp_files.h"
 #include "decomp_image.h"
 #include "decomp_startup.h"
+#if defined(EF_DECOMP_SDL)
+#include "decomp_sdl.h"
+#endif
 #endif
 
+#if !defined(EF_DECOMP_NATIVE)
 int32_t g_hiscore_current;
 ef_hiscore_entry g_hiscore_table[10];
+#endif
 
 #if defined(__WATCOMC__)
 #define EF_BUILD_PLATFORM "DOS / OpenWatcom"
@@ -80,17 +85,20 @@ static void dump_frame(void *data)
     ++dump->written;
 }
 
-/* The menu waits for input that the headless run cannot give: end the
- * run cleanly when the virtual time limit is reached. */
+static int run_headless;
+
+/* A headless menu waits for input that it cannot get: end the run
+ * cleanly when the virtual time limit is reached. */
 static void time_limit_reached(void *data)
 {
     frame_dump *dump = (frame_dump *)data;
     fflush(stdout);
     if (dump->dir)
         dump_frame(dump);
-    printf("Stopped after %llu virtual seconds: the game is waiting for input, and\n"
-           "this headless build has no display or input yet.\n",
+    printf("Stopped after the time limit of %llu virtual seconds.\n",
            (unsigned long long)(ef_decomp_virtual_time_us() / 1000000u));
+    if (run_headless)
+        puts("A headless run gets no input: the game may just be waiting at a menu.");
     if (dump->dir)
         printf("Wrote %u frame(s) to %s%s\n", dump->written, dump->dir,
                dump->failed ? " (some frames could not be written)" : "");
@@ -99,10 +107,31 @@ static void time_limit_reached(void *data)
     fflush(stdout);
     _exit(0);
 }
+
+#if defined(EF_DECOMP_SDL)
+static void window_closed(void *data)
+{
+    frame_dump *dump = (frame_dump *)data;
+    if (dump->dir) {
+        dump_frame(dump);
+        printf("Wrote %u frame(s) to %s%s\n", dump->written, dump->dir,
+               dump->failed ? " (some frames could not be written)" : "");
+    }
+    puts("Window closed.");
+    fflush(stdout);
+    _exit(0);
+}
+#endif
 #endif
 
 static int self_test(void)
 {
+#if defined(EF_DECOMP_NATIVE)
+    /* The table lives in guest RAM natively; test it in a blank image. */
+    static const uint8_t blank = 0;
+    if (ef_decomp_memory_load(&blank, 1u, 0x00200000u) != 0)
+        return 1;
+#endif
     g_hiscore_table[9].score = -42;
     g_hiscore_current = -41;
     if (hiscore_qualifies() != 1)
@@ -164,15 +193,19 @@ static void print_usage(FILE *out)
           "Run the recovered EF2000 C code natively against an original installation.\n"
           "GAME_DIR is the EF2000 directory holding _EF2000.EXE and the game data\n"
           "(only the German executable listed in docs/executable.md is supported).\n"
-          "The game runs headless until it reaches code that is not recovered yet.\n"
+          "The game runs in a window (keyboard and mouse) until it reaches code that\n"
+          "is not recovered yet; without a display it runs headless.\n"
           "\n"
           "Options:\n"
           "  --image FILE         original _EF2000.EXE (default: GAME_DIR/_EF2000.EXE)\n"
           "  --data-dir DIR       game data directory (default: GAME_DIR, or the\n"
           "                       directory of --image)\n"
           "  --dump-frames DIR    write each distinct presented frame as PPM into DIR\n"
+          "  --headless           run without a window, as fast as possible\n"
+          "  --scale N            window size in multiples of 320x240 (default 3)\n"
           "  --time-limit SECONDS stop cleanly after this much virtual game time\n"
-          "                       (default 600; 0 runs until the game stops)\n"
+          "                       (default: none in a window, 600 headless;\n"
+          "                       0 runs until the game stops)\n"
           "  --original-config    read EF2000.CFG unchanged; by default the startup\n"
           "                       probe sees MUSIC, SOUNDFX and SPEECH switched off,\n"
           "                       since sound is not implemented (the file on disk\n"
@@ -316,7 +349,8 @@ static int standalone_main(int argc, char **argv)
     int self_test_only = 0, original_config = 0, options_done = 0, i;
     static frame_dump dump;
     char *found_image = NULL;
-    unsigned long time_limit = 600u;
+    unsigned long time_limit = 600u, scale = 3u;
+    int headless = 0, time_limit_given = 0;
 
     if (argc == 1) {
         print_usage(stderr);
@@ -373,6 +407,17 @@ static int standalone_main(int argc, char **argv)
             time_limit = strtoul(value, &end, 10);
             if (*end || errno || value[0] == '-' || time_limit > 86400u * 365u)
                 return usage_error("--time-limit is not a number of seconds:", value);
+            time_limit_given = 1;
+        } else if (strcmp(arg, "--headless") == 0) {
+            headless = 1;
+        } else if ((matched = option_value(argc, argv, &i, "--scale", &value)) != 0) {
+            char *end;
+            if (matched < 0)
+                return usage_error("--scale needs a number", NULL);
+            errno = 0;
+            scale = strtoul(value, &end, 10);
+            if (*end || errno || value[0] == '-' || scale < 1u || scale > 8u)
+                return usage_error("--scale must be a number from 1 to 8:", value);
         } else if ((matched = option_value(argc, argv, &i, "--probe", &value)) != 0) {
             const char *probe;
             if (matched < 0)
@@ -441,6 +486,19 @@ static int standalone_main(int argc, char **argv)
         }
         ef_decomp_set_present_hook(dump_frame, &dump);
     }
+#if defined(EF_DECOMP_SDL)
+    if (!headless && strcmp(probe_type, "--probe-startup") == 0 &&
+        ef_decomp_sdl_open((unsigned)scale, window_closed, &dump)) {
+        if (!time_limit_given)
+            time_limit = 0u;
+    } else
+#endif
+    {
+        headless = 1;
+    }
+    (void)scale;
+    (void)time_limit_given;
+    run_headless = headless;
     ef_decomp_set_virtual_time_budget((uint64_t)time_limit * 1000000u);
     ef_decomp_set_time_limit_hook(time_limit_reached, &dump);
     {

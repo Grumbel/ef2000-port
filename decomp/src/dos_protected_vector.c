@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 
 extern uint32_t g_x32_dos_registers[6];
 extern uint16_t g_x32_dos_segments[6];
@@ -69,7 +70,6 @@ uint64_t dos_call_2502_348(uint32_t vector)
 }
 
 #ifdef __WATCOMC__
-extern uint8_t g_dos_extender_mode;
 extern ef_addr32 g_break_vector_cleanup;
 
 typedef struct EF_PACKED dos_saved_vector {

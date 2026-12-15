@@ -2,8 +2,8 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 
-extern uint8_t g_dos_extender_mode;
 
 /* 0xe8651, 166 bytes. Try to resize in place before allocating a
  * replacement. The original restores the old extent on allocation failure. */

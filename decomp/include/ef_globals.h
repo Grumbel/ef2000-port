@@ -1998,6 +1998,11 @@ extern const double g_approach_release_roll; /* 0x00195a70 */
 extern const double g_approach_release_rate; /* 0x00195a78 */
 extern const double g_approach_release_pitch_rate; /* 0x00195a80 */
 
+extern uint8_t g_dos_extender_mode; /* 0x00132a5e */
+extern ef_addr32 g_heap_list_head; /* 0x0016464c */
+extern uint8_t g_heap_resize_latch; /* 0x004dd8a0 */
+extern uint8_t g_x32_dpmi_submode; /* 0x00132a5f */
+
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"
 #endif

@@ -388,7 +388,7 @@
         pname = "ef2000-decomp";
         inherit version;
         src = source;
-        buildInputs = [ pkgs.openssl ];
+        buildInputs = [ pkgs.openssl pkgs.sdl3 ];
         dontConfigure = true;
         buildPhase = ''
           runHook preBuild
@@ -405,11 +405,12 @@
             host_objects="$host_objects objects/$name.o"
           done < runtime/decomp_host_sources.txt
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
+            -DEF_DECOMP_SDL=1 \
             -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
-            -Idecomp/include -Iruntime decomp/standalone/main.c \
+            -Idecomp/include -Iruntime decomp/standalone/main.c runtime/decomp_sdl.c \
             runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c \
             -Wno-error=int-to-pointer-cast -Wno-error=parentheses \
-            $host_objects -lcrypto -Wl,--gc-sections -o ef2000-decomp
+            $host_objects -lSDL3 -lcrypto -lm -Wl,--gc-sections -o ef2000-decomp
           ./ef2000-decomp --self-test
           ${decompImageTest}/bin/decomp-image-test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \

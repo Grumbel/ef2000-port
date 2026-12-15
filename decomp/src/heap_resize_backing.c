@@ -4,10 +4,10 @@
 #include <stddef.h>
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_heap_services.h"
 #include "ef_mem.h"
 
-extern ef_addr32 g_heap_list_head;
 
 EF_STATIC_ASSERT(resize_result_handle_low_offset, offsetof(ef_heap_dpmi_result, handle_low) == 4);
 EF_STATIC_ASSERT(resize_result_handle_high_offset, offsetof(ef_heap_dpmi_result, handle_high) == 6);

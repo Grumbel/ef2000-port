@@ -2,10 +2,10 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 
 extern uint8_t g_x87_emulation_installed;
 extern uint8_t g_x87_extender_restore_enabled;
-extern uint8_t g_dos_extender_mode;
 extern ef_addr32 g_x87_dpmi_host;
 extern uint16_t g_x87_mode1_restore_selector;
 extern uint16_t g_saved_x87_machine_status;

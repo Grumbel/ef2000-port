@@ -1,0 +1,235 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception */
+
+/* SDL3 window for the native decomp build: shows the virtual VGA/VESA
+ * screen, keeps virtual time no faster than real time, and feeds the
+ * keyboard (as PC set-1 scancodes for the game's IRQ 1 handler) and the
+ * mouse (to the virtual INT 33h driver). */
+
+#include "decomp_sdl.h"
+
+#include <SDL3/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "decomp_startup.h"
+
+/* Redraw and poll at about 60 Hz of real time. */
+#define SDL_FRONT_FRAME_NS (SDL_NS_PER_SECOND / 60u)
+/* Fall behind real time by more than this and the clock is resynced
+ * rather than catching up in a burst. */
+#define SDL_FRONT_MAX_LAG_NS (SDL_NS_PER_SECOND / 4u)
+
+static struct {
+    SDL_Window *window;
+    SDL_Renderer *renderer;
+    SDL_Texture *texture;
+    unsigned width, height;
+    Uint64 start_ns, next_frame_ns;
+    uint64_t start_virtual_us;
+    float mouse_x, mouse_y;
+    uint32_t buttons;
+    uint8_t rgb[EF_DECOMP_CAPTURE_MAX];
+    void (*on_quit)(void *);
+    void *quit_data;
+} front;
+
+/* SDL scancode (USB HID usage) to PC set-1 make code; extended keys get
+ * an E0 prefix. -1: not a key the PC keyboard has. */
+static int pc_scancode(SDL_Scancode scan, int *extended)
+{
+    static const uint8_t letters[26] = {
+        0x1e, 0x30, 0x2e, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32,
+        0x31, 0x18, 0x19, 0x10, 0x13, 0x1f, 0x14, 0x16, 0x2f, 0x11, 0x2d, 0x15, 0x2c };
+    /* Return, Escape, Backspace, Tab, Space, - = [ ] \ (non-US #) ; ' ` , . / CapsLock */
+    static const uint8_t signs[18] = {
+        0x1c, 0x01, 0x0e, 0x0f, 0x39, 0x0c, 0x0d, 0x1a, 0x1b, 0x2b, 0x2b, 0x27,
+        0x28, 0x29, 0x33, 0x34, 0x35, 0x3a };
+    /* Insert Home PageUp Delete End PageDown Right Left Down Up */
+    static const uint8_t navigation[10] = {
+        0x52, 0x47, 0x49, 0x53, 0x4f, 0x51, 0x4d, 0x4b, 0x50, 0x48 };
+    /* Keypad 1-9, 0, . */
+    static const uint8_t keypad[11] = {
+        0x4f, 0x50, 0x51, 0x4b, 0x4c, 0x4d, 0x47, 0x48, 0x49, 0x52, 0x53 };
+    *extended = 0;
+    if (scan >= SDL_SCANCODE_A && scan <= SDL_SCANCODE_Z)
+        return letters[scan - SDL_SCANCODE_A];
+    if (scan >= SDL_SCANCODE_1 && scan <= SDL_SCANCODE_0)
+        return 0x02 + (scan - SDL_SCANCODE_1);
+    if (scan >= SDL_SCANCODE_RETURN && scan <= SDL_SCANCODE_CAPSLOCK)
+        return signs[scan - SDL_SCANCODE_RETURN];
+    if (scan >= SDL_SCANCODE_F1 && scan <= SDL_SCANCODE_F10)
+        return 0x3b + (scan - SDL_SCANCODE_F1);
+    if (scan >= SDL_SCANCODE_INSERT && scan <= SDL_SCANCODE_UP) {
+        *extended = 1;
+        return navigation[scan - SDL_SCANCODE_INSERT];
+    }
+    if (scan >= SDL_SCANCODE_KP_1 && scan <= SDL_SCANCODE_KP_PERIOD)
+        return keypad[scan - SDL_SCANCODE_KP_1];
+    switch (scan) {
+    case SDL_SCANCODE_F11: return 0x57;
+    case SDL_SCANCODE_F12: return 0x58;
+    case SDL_SCANCODE_SCROLLLOCK: return 0x46;
+    case SDL_SCANCODE_NUMLOCKCLEAR: return 0x45;
+    case SDL_SCANCODE_KP_MULTIPLY: return 0x37;
+    case SDL_SCANCODE_KP_MINUS: return 0x4a;
+    case SDL_SCANCODE_KP_PLUS: return 0x4e;
+    case SDL_SCANCODE_NONUSBACKSLASH: return 0x56;
+    case SDL_SCANCODE_LCTRL: return 0x1d;
+    case SDL_SCANCODE_LSHIFT: return 0x2a;
+    case SDL_SCANCODE_LALT: return 0x38;
+    case SDL_SCANCODE_RSHIFT: return 0x36;
+    case SDL_SCANCODE_KP_DIVIDE: *extended = 1; return 0x35;
+    case SDL_SCANCODE_KP_ENTER: *extended = 1; return 0x1c;
+    case SDL_SCANCODE_RCTRL: *extended = 1; return 0x1d;
+    case SDL_SCANCODE_RALT: *extended = 1; return 0x38;
+    default: return -1;
+    }
+}
+
+static void key_event(const SDL_KeyboardEvent *key)
+{
+    int extended, code;
+    if (key->repeat)
+        return; /* the game tracks held keys itself */
+    code = pc_scancode(key->scancode, &extended);
+    if (code < 0)
+        return;
+    if (extended)
+        ef_decomp_key_scan(0xe0u);
+    ef_decomp_key_scan((uint8_t)(code | (key->down ? 0 : 0x80)));
+}
+
+static void update_mouse(void)
+{
+    ef_decomp_set_mouse((int32_t)front.mouse_x, (int32_t)front.mouse_y, front.buttons);
+}
+
+static void pump_events(void)
+{
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
+        switch (event.type) {
+        case SDL_EVENT_QUIT:
+            if (front.on_quit)
+                front.on_quit(front.quit_data);
+            exit(0);
+        case SDL_EVENT_KEY_DOWN:
+        case SDL_EVENT_KEY_UP:
+            key_event(&event.key);
+            break;
+        case SDL_EVENT_MOUSE_MOTION:
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        case SDL_EVENT_MOUSE_BUTTON_UP:
+            /* Window pixels to screen pixels of the game's video mode. */
+            SDL_ConvertEventToRenderCoordinates(front.renderer, &event);
+            if (event.type == SDL_EVENT_MOUSE_MOTION) {
+                front.mouse_x = event.motion.x;
+                front.mouse_y = event.motion.y;
+            } else {
+                uint32_t bit = event.button.button == SDL_BUTTON_LEFT ? 1u :
+                               event.button.button == SDL_BUTTON_RIGHT ? 2u : 0u;
+                front.mouse_x = event.button.x;
+                front.mouse_y = event.button.y;
+                front.buttons = event.button.down ? front.buttons | bit
+                                                  : front.buttons & ~bit;
+            }
+            update_mouse();
+            break;
+        default:
+            break;
+        }
+    }
+}
+
+static void draw_screen(void)
+{
+    unsigned width, height;
+    if (!ef_decomp_capture_vga(front.rgb, &width, &height)) {
+        SDL_SetRenderDrawColor(front.renderer, 0, 0, 0, 255);
+        SDL_RenderClear(front.renderer);
+        SDL_RenderPresent(front.renderer);
+        return;
+    }
+    if (!front.texture || width != front.width || height != front.height) {
+        if (front.texture)
+            SDL_DestroyTexture(front.texture);
+        front.texture = SDL_CreateTexture(front.renderer, SDL_PIXELFORMAT_RGB24,
+                                          SDL_TEXTUREACCESS_STREAMING,
+                                          (int)width, (int)height);
+        if (!front.texture) {
+            fprintf(stderr, "ef2000-decomp: SDL_CreateTexture: %s\n", SDL_GetError());
+            exit(1);
+        }
+        SDL_SetTextureScaleMode(front.texture, SDL_SCALEMODE_NEAREST);
+        /* 320x200 and 640x400 fill a 4:3 display, as on a CRT. */
+        SDL_SetRenderLogicalPresentation(front.renderer, (int)width, (int)height,
+                                         SDL_LOGICAL_PRESENTATION_STRETCH);
+        front.width = width;
+        front.height = height;
+    }
+    SDL_UpdateTexture(front.texture, NULL, front.rgb, (int)(width * 3u));
+    SDL_SetRenderDrawColor(front.renderer, 0, 0, 0, 255);
+    SDL_RenderClear(front.renderer);
+    SDL_RenderTexture(front.renderer, front.texture, NULL, NULL);
+    SDL_RenderPresent(front.renderer);
+}
+
+/* Virtual time advances; pace it to real time and keep the window live. */
+static void tick(void *data)
+{
+    Uint64 now = SDL_GetTicksNS();
+    Uint64 virtual_ns = (Uint64)(ef_decomp_virtual_time_us() - front.start_virtual_us) * 1000u;
+    Uint64 real_ns = now - front.start_ns;
+    (void)data;
+    if (virtual_ns > real_ns) {
+        SDL_DelayNS(virtual_ns - real_ns);
+        now = SDL_GetTicksNS();
+    } else if (real_ns - virtual_ns > SDL_FRONT_MAX_LAG_NS) {
+        front.start_ns = now - virtual_ns;
+    }
+    if (now >= front.next_frame_ns) {
+        front.next_frame_ns = now + SDL_FRONT_FRAME_NS;
+        pump_events();
+        draw_screen();
+    }
+}
+
+int ef_decomp_sdl_open(unsigned scale, void (*on_quit)(void *), void *quit_data)
+{
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        fprintf(stderr, "ef2000-decomp: no window (SDL_Init: %s); running headless\n",
+                SDL_GetError());
+        return 0;
+    }
+    if (!SDL_CreateWindowAndRenderer("EF2000 (recovered C)", (int)(320u * scale),
+                                     (int)(240u * scale), SDL_WINDOW_RESIZABLE,
+                                     &front.window, &front.renderer)) {
+        fprintf(stderr, "ef2000-decomp: no window (%s); running headless\n",
+                SDL_GetError());
+        SDL_Quit();
+        return 0;
+    }
+    SDL_SetRenderVSync(front.renderer, 0);
+    SDL_HideCursor();
+    front.on_quit = on_quit;
+    front.quit_data = quit_data;
+    front.start_ns = SDL_GetTicksNS();
+    front.start_virtual_us = ef_decomp_virtual_time_us();
+    front.next_frame_ns = front.start_ns;
+    ef_decomp_set_tick_hook(tick, NULL);
+    return 1;
+}
+
+void ef_decomp_sdl_close(void)
+{
+    if (!front.window)
+        return;
+    ef_decomp_set_tick_hook(NULL, NULL);
+    if (front.texture)
+        SDL_DestroyTexture(front.texture);
+    SDL_DestroyRenderer(front.renderer);
+    SDL_DestroyWindow(front.window);
+    SDL_Quit();
+    front.window = NULL;
+}

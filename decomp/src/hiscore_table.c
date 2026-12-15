@@ -26,8 +26,8 @@ void hiscore_generate_defaults_4050(void)
     for (row = 0; row < HISCORE_ROWS; ++row) {
         int16_t name = (int16_t)((uint16_t)half_word_9c960() % HISCORE_NAME_POOL);
 
-        copy_string_9d749((ef_addr32)(uintptr_t)g_hiscore_table[row].name,
-                          (ef_addr32)(uintptr_t)g_hiscore_name_pool[name]);
+        copy_string_9d749(ef_guest_address(g_hiscore_table[row].name),
+                          ef_guest_address(g_hiscore_name_pool[name]));
         g_hiscore_table[row].difficulty = (uint8_t)((uint16_t)half_word_9c960() % 3u + 1u);
         g_hiscore_table[row].score = g_default_hiscores[row].score;
     }
@@ -49,7 +49,7 @@ void hiscore_refresh_display_40dc(ef_addr32 window)
     }
     widget = find_widget_checked_a78bc(window, 0x0017f654u);    /* "name1" */
     for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
-        show_widget_a7588(widget, (ef_addr32)(uintptr_t)g_hiscore_table[row].name);
+        show_widget_a7588(widget, ef_guest_address(g_hiscore_table[row].name));
         widget = EF_U32(widget + 0x21u);
     }
 
@@ -76,9 +76,9 @@ void hiscore_refresh_display_40dc(ef_addr32 window)
     widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(HISCORE_WINDOW),
                                        0x0017f688u);          /* "score1" */
     for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
-        guest_sprintf_a4342((ef_addr32)(uintptr_t)score, 0x0017f690u,  /* "%d" */
+        guest_sprintf_a4342(ef_guest_address(score), 0x0017f690u,  /* "%d" */
                             g_hiscore_table[row].score);
-        show_widget_a7588(widget, (ef_addr32)(uintptr_t)score);
+        show_widget_a7588(widget, ef_guest_address(score));
         widget = EF_U32(widget + 0x21u);
     }
 }
@@ -114,9 +114,9 @@ uint8_t hiscore_load_41fc(void)
         return 0u;
     }
     read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(checksum),
-                      (ef_addr32)(uintptr_t)&checksum);
+                      ef_guest_address(&checksum));
     read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(g_hiscore_table),
-                      (ef_addr32)(uintptr_t)g_hiscore_table);
+                      ef_guest_address(g_hiscore_table));
     close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
     if (checksum != hiscore_checksum())
         hiscore_generate_defaults_4050();
@@ -135,9 +135,9 @@ uint8_t hiscore_save_42a4(void)
         return 0u;
     checksum = hiscore_checksum();
     write_handle_a7a1c(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(checksum),
-                       (ef_addr32)(uintptr_t)&checksum);
+                       ef_guest_address(&checksum));
     write_handle_a7a1c(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(g_hiscore_table),
-                       (ef_addr32)(uintptr_t)g_hiscore_table);
+                       ef_guest_address(g_hiscore_table));
     close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
     return 1u;
 }
@@ -158,12 +158,12 @@ int16_t hiscore_insert_433c(ef_addr32 name)
         return -1;
 
     for (row = HISCORE_ROWS - 1; row > position; --row) {
-        copy_string_9d749((ef_addr32)(uintptr_t)g_hiscore_table[row].name,
-                          (ef_addr32)(uintptr_t)g_hiscore_table[row - 1].name);
+        copy_string_9d749(ef_guest_address(g_hiscore_table[row].name),
+                          ef_guest_address(g_hiscore_table[row - 1].name));
         g_hiscore_table[row].difficulty = g_hiscore_table[row - 1].difficulty;
         g_hiscore_table[row].score = g_hiscore_table[row - 1].score;
     }
-    copy_string_9d749((ef_addr32)(uintptr_t)g_hiscore_table[position].name, name);
+    copy_string_9d749(ef_guest_address(g_hiscore_table[position].name), name);
     g_hiscore_table[position].difficulty = g_difficulty;
     g_hiscore_table[position].score = g_hiscore_current;
     return position;

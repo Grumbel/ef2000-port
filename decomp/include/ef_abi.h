@@ -5887,6 +5887,20 @@ void init_sound_entries_80374(uint32_t eax);
 void enable_state_widget_362c4(void);
 void draw_polygon_spans_1016e0(ef_addr32 job);
 void pulse_delay_101688(int32_t n);
+int32_t setup_affine_edge_10157c(ef_addr32 out, ef_addr32 step, ef_addr32 p0, ef_addr32 p1);
+void advance_affine_edges_101040(void);
+void move_window_group_a5400(ef_addr32 window, int16_t x, int16_t y);
+void show_word_menu_value_84dbc(uint32_t value);
+void close_quit_dialog_84ad4(ef_addr32 widget); /* 0x84ad4 EAX */
+void default_view_entry_e1d14(ef_addr32 address);
+#if defined(__WATCOMC__)
+#pragma aux setup_affine_edge_10157c parm [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax ecx edx]
+#pragma aux advance_affine_edges_101040 modify exact [eax]
+#pragma aux move_window_group_a5400 parm [eax] [edx] [ebx] modify exact [eax ebx edx]
+#pragma aux show_word_menu_value_84dbc parm [eax] modify exact [eax]
+#pragma aux close_quit_dialog_84ad4 parm [eax] modify exact [eax]
+#pragma aux default_view_entry_e1d14 parm [eax] modify exact [eax]
+#endif
 void append_entry_7ff0c(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t s2);
 void write_node_position_ab060(uint32_t handle);
 void guest_fn_a7318_2_x(uint32_t node, uint32_t key); /* 0xa7318 EAX/EDX */
@@ -6225,6 +6239,7 @@ ef_addr32 configure_vesa_framebuffer_c3ae8(void);
 #endif
 void guest_outp_x(uint32_t port, uint32_t value); /* OUT DX, AL */
 uint32_t guest_inp_x(uint32_t port); /* IN AL, DX */
+void keyboard_irq_fe61f(void); /* IRQ 1 handler body, native build only */
 
 void wait_vsync_dc2e0(void);
 uint32_t lseek_fa95f(uint32_t handle, uint32_t offset, uint32_t whence);

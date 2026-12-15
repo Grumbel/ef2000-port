@@ -41,9 +41,9 @@ void announce_ready_56bdc(void)
         } while (i < count);
     }
     EF_U16(0x001a5dd0u + (uint32_t)EF_U8(0x001a666bu) * 2u) = 1;
-    deadline = ((uint32_t (*)(void))EF_U32(0x0015b620u))() + 0x96u;
+    deadline = guest_callptr0_ret_x(g_clock_callback) + 0x96u;
     while ((guest_fn_56ba8() & 0xffu) == 0 && EF_U16(0x00126518u) == 0
-           && ((uint32_t (*)(void))EF_U32(0x0015b620u))() < deadline) {
+           && guest_callptr0_ret_x(g_clock_callback) < deadline) {
         emit_command_packet(packet, 1);
         guest_fn_a3f30();
         guest_fn_e2988(5);
@@ -68,9 +68,9 @@ void announce_ready_57030(void)
         } while (i < count);
     }
     EF_U16(0x001a5de0u + (uint32_t)EF_U8(0x001a666bu) * 2u) = 1;
-    deadline = ((uint32_t (*)(void))EF_U32(0x0015b620u))() + 0x64u;
+    deadline = guest_callptr0_ret_x(g_clock_callback) + 0x64u;
     while ((guest_fn_56ffc() & 0xffu) == 0 && EF_U16(0x00126518u) == 0
-           && ((uint32_t (*)(void))EF_U32(0x0015b620u))() < deadline) {
+           && guest_callptr0_ret_x(g_clock_callback) < deadline) {
         emit_command_packet(packet, 1);
         guest_fn_a3f30();
         guest_fn_e2988(2);
@@ -83,14 +83,14 @@ void init_status_text_7a4a4(void)
 {
     if (EF_U32(0x0012afc8u) != 0) {
         ef_addr32 text = build_status_description(0x00187ba8u);
-        uint32_t length = ((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(text);
+        uint32_t length = guest_callptr_eaxedx_ret_x(g_resource_size_hook, text, 0u);
         ef_addr32 copy;
 
         if (length == 0)
             guest_report_parser_enum_error(0x00187bacu, text, 0);
         copy = guest_fn_e2a94(length);
         EF_U32(0x001f8e90u) = copy;
-        ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132ab8u))(text, copy);
+        guest_callptr_eaxedx_ret_x(g_resource_load_hook, text, copy);
     } else {
         EF_U32(0x001f8e90u) = guest_fn_e2a94(0x4000u);
     }
@@ -101,7 +101,7 @@ void init_status_text_7a4a4(void)
 void set_session_text_7c4fc(ef_addr32 name, uint32_t target)
 {
     uint8_t path[0x90];
-    ef_addr32 buf = (ef_addr32)(uintptr_t)path;
+    ef_addr32 buf = ef_guest_address(path);
     uint32_t length;
     ef_addr32 copy = 0x001301bau;
 
@@ -109,10 +109,10 @@ void set_session_text_7c4fc(ef_addr32 name, uint32_t target)
     guest_fn_9ca57(buf, 0x00187ce4u);
     guest_fn_9ca57(buf, name);
     copy_string_9d749(0x001971b4u, buf);
-    length = ((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(buf);
+    length = guest_callptr_eaxedx_ret_x(g_resource_size_hook, buf, 0u);
     if (length != 0) {
         copy = arena_take_e29e8(length + 1u);
-        ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132ab8u))(buf, copy);
+        guest_callptr_eaxedx_ret_x(g_resource_load_hook, buf, copy);
         EF_U8(copy + length) = 0;
     }
     guest_fn_e1e6c_3(target, copy, 0);
@@ -121,7 +121,7 @@ void set_session_text_7c4fc(ef_addr32 name, uint32_t target)
 /* 0x7e5a0, 205 bytes. Mark unowned players as ours and resend until all players answer or time runs out. */
 uint8_t claim_players_7e5a0(void)
 {
-    uint32_t deadline = ((uint32_t (*)(void))EF_U32(0x0015b620u))() + 0x4074u;
+    uint32_t deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
     int16_t pending;
 
     do {
@@ -146,7 +146,7 @@ uint8_t claim_players_7e5a0(void)
         get_net_data_581b0();
         guest_fn_58094();
     } while (pending != 0 && EF_U16(0x00126518u) == 0
-             && ((uint32_t (*)(void))EF_U32(0x0015b620u))() < deadline);
+             && guest_callptr0_ret_x(g_clock_callback) < deadline);
     if (pending != 0 && EF_U16(0x00126518u) == 0)
         guest_report_parser_enum_error(0x00188640u, (uint32_t)(int32_t)pending, 0);
     return 1;
@@ -163,10 +163,10 @@ uint8_t sync_players_7e758(void)
     if ((guest_fn_7e670() & 0xffu) == 0)
         return 0;
     EF_U8(0x001a5c32u + (uint32_t)EF_U8(0x001a666bu) * 27u) = 0;
-    deadline = ((uint32_t (*)(void))EF_U32(0x0015b620u))() + 0x4074u;
+    deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
     pending = EF_U8(0x00127da4u);
     if (pending != 0) {
-        while (EF_U16(0x00126518u) == 0 && ((uint32_t (*)(void))EF_U32(0x0015b620u))() < deadline) {
+        while (EF_U16(0x00126518u) == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
             send_command_1d();
             guest_fn_58094();
             guest_fn_e2988(0x1e);
@@ -181,10 +181,10 @@ uint8_t sync_players_7e758(void)
 /* 0x7e7e0, 187 bytes. Wait for the pending round to clear, then mark this player ready. */
 void wait_round_clear_7e7e0(void)
 {
-    uint32_t deadline = ((uint32_t (*)(void))EF_U32(0x0015b620u))() + 0x4074u;
+    uint32_t deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
 
     if (EF_U8(0x0019bc02u) != 0) {
-        while (EF_U16(0x00126518u) == 0 && ((uint32_t (*)(void))EF_U32(0x0015b620u))() < deadline) {
+        while (EF_U16(0x00126518u) == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
             guest_fn_e2988(0x1e);
             get_net_data_581b0();
             guest_fn_58094();
@@ -192,7 +192,7 @@ void wait_round_clear_7e7e0(void)
                 break;
         }
     }
-    if (((uint32_t (*)(void))EF_U32(0x0015b620u))() >= deadline) {
+    if (guest_callptr0_ret_x(g_clock_callback) >= deadline) {
         EF_U8(0x001a5c32u) = 1;
         EF_U8(0x0019bc02u) = 0;
         EF_U8(0x001a5c32u + (uint32_t)EF_U8(0x001a666bu) * 27u) = 1;
