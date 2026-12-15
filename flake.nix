@@ -341,7 +341,9 @@
         src = source;
         dontConfigure = true;
         # The native build links these objects; keep their debug info.
+        # They are relocatable objects, so patchelf has nothing to do.
         dontStrip = true;
+        dontPatchELF = true;
         buildPhase = ''
           runHook preBuild
           mkdir -p objects
@@ -561,11 +563,26 @@
       '';
       # Native recovered build under GDB: stop at an unrecovered guest
       # boundary (or Ctrl-C on a hang) with a backtrace and keep the prompt.
+      # The recovered code runs on a second thread (on the guest stack)
+      # while the main thread waits in pthread_join; select that thread
+      # whenever the program stops, so Ctrl-C followed by bt shows it.
+      decompGdbInit = pkgs.writeText "ef2000-decomp.gdb" ''
+        set pagination off
+        set confirm off
+        python
+        import gdb
+        def _ef2000_select_game_thread(event):
+            inferior = gdb.selected_inferior()
+            threads = sorted(inferior.threads(), key=lambda t: t.num)
+            if len(threads) > 1 and gdb.selected_thread().num == threads[0].num:
+                threads[1].switch()
+        gdb.events.stop.connect(_ef2000_select_game_thread)
+        end
+      '';
       decompGdbWorkflow = pkgs.writeShellScriptBin "ef2000-decomp-gdb" ''
         set -euo pipefail
         exec ${pkgs.gdb}/bin/gdb -q \
-          -ex 'set pagination off' \
-          -ex 'set confirm off' \
+          -x ${decompGdbInit} \
           -ex 'directory ${source}' \
           -ex 'set substitute-path /build/source ${source}' \
           -ex 'break stop_at_guest_boundary' \
