@@ -15,6 +15,15 @@ extern char g_iff_secondary_directory[10];
 #define g_iff_file_size EF_U32(0x0041f3c8u)
 #define g_resource_size_hook EF_U32(0x00132ab4u)
 #endif
+#ifdef EF_DECOMP_NATIVE
+#define g_pattern_file_prefix 0x00190ad4u
+#define g_pattern_size_error 0x00190ad8u
+#define g_pattern_default_text EF_U32(0x0015f934u)
+#define g_pattern_entry_count EF_U32(0x0015f93cu)
+#define g_pattern_table_block EF_U32(0x0015f940u)
+#define g_pattern_counts 0x00431ed0u
+#define g_pattern_script_sections 0x0015f944u
+#else
 extern char g_pattern_file_prefix[4];
 extern char g_pattern_size_error[22];
 extern ef_addr32 g_pattern_default_text;
@@ -22,6 +31,8 @@ extern uint32_t g_pattern_entry_count;
 extern ef_addr32 g_pattern_table_block;
 extern uint8_t g_pattern_counts[32];
 extern uint8_t g_pattern_script_sections[];
+#endif
+#define PATTERN_COUNT_BYTES 32u
 
 typedef struct {
     char text[0x400];
@@ -90,7 +101,21 @@ void load_pattern_file_e4010(uint32_t name)
     if (old != 0u)
         tail_jump_c3f80(old);
     g_pattern_table_block = 0u;
-    fill_bytes_b3fb0((ef_addr32)(uintptr_t)g_pattern_counts, 0u, sizeof(g_pattern_counts));
+    fill_bytes_b3fb0((ef_addr32)(uintptr_t)g_pattern_counts, 0u, PATTERN_COUNT_BYTES);
     run_text_script_1093d8(t, (ef_addr32)(uintptr_t)g_pattern_script_sections, 7u);
     init_pattern_buffer_e40e4();
+}
+
+/* 0xe3eec, 12 bytes. [loadsetupsupershape] section handler: word 0x132ad2
+ * takes the 0x9ddfc result for the line. */
+void load_setup_supershape_e3eec(ef_addr32 line)
+{
+    EF_U16(0x00132ad2u) = (uint16_t)call_9de08_9ddfc(line);
+}
+
+/* 0xe3ef8, 5 bytes. [preloadsupershapes] section handler: tail jump to
+ * 0x9ddfc with the line. */
+uint32_t preload_supershapes_e3ef8(ef_addr32 line)
+{
+    return call_9de08_9ddfc(line);
 }

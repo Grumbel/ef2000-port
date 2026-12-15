@@ -704,8 +704,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e2a1c	reset_buffer_e2a1c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e2a1c (50 bytes); Clear dwords 0x15f764/68, dword 0x15f758 = dword * 0x15f760, dword 0x15f754 = dword 0x15f75c, then clear that buffer.; callers e29a0@e29e1,e4264@e42a4; docs/compiler-abi.md
 0x000e4304	flag_is_one_15f930		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e4304 (14 bytes); Byte 0x15f930 equals 1.; callers ac0e0@ac0e1; docs/compiler-abi.md
 0x000e599c	copy_record_words_e599c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e599c (46 bytes); Copy words +0x41..+0x47 to 0x41ec08..0e.; callers a5ef8@a5fc6,e5870@e5873; docs/compiler-abi.md
-0x000e5870	apply_record_e5870	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e5870 (25 bytes); 0xe599c(record), then 0xe52a4(byte +0x10, 1).; callers a5ef8@a5f6e; docs/compiler-abi.md
-0x000e588c	apply_record_e588c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e588c (25 bytes); As 0xe5870 through 0xe5960.; callers a60a8@a60bd; docs/compiler-abi.md
+0x000e5870	apply_record_e5870	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e5870 (25 bytes); 0xe599c(record), then 0xe52a4(byte +0x10, 1).; callers a5ef8@a5f6e; docs/compiler-abi.md
+0x000e588c	apply_record_e588c	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e588c (25 bytes); As 0xe5870 through 0xe5960.; callers a60a8@a60bd; docs/compiler-abi.md
 0x000e6800	call_e67a0	EAX:ef_addr32,DX:int16_t,BX:int16_t,CX:int16_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e6800 (23 bytes); 0xe67a0(EAX, signed DX, signed BX+DX, signed CX); returns EAX.; callers e6818@e6834; docs/compiler-abi.md
 0x000e6818	adjust_list_e6818	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e6818 (48 bytes); For each node of the list at *EAX call 0xe6800 on its * dword +0x2c with (0, word +0x2a minus 1, 1).; callers 49228@493ab,b0f5c@b1034,b0f5c@b1234; docs/compiler-abi.md
 0x000e7fa4	install_handler_e7fa4	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e7fa4 (19 bytes); Dword 0x464360 = EAX, dword 0x15b268 = 0xe7f60.; callers 7a38c@7a397; docs/compiler-abi.md
@@ -4313,3 +4313,95 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c2f14	copy_screen_row_c2f14	EAX:uint32_t,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original 0x000c2f14 (39 bytes) pushes EBX ECX ESI; EDX clobbered by 0xe9a24 (RET 12).
 0x000c2f3c	scale_row_c2f3c	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original 0x000c2f3c (67 bytes) pushes EBX ECX ESI EDI EBP; EDX ends past the source.
 0x000c3000	decode_iff_screen_c3000			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c3000 (336 bytes) pushes EBX..EBP with an EBP frame for alloca; indirect hook 0x41f3a4; plain RET.
+0x000a6a90	report_gui_counts_a6a90			ebx,esi,edi,ebp	0	Original 0x000a6a90 (33 bytes); Report format 0x18d14c with the entry count 0x41eed0 and icon count 0x41eece through the error hook.; docs/compiler-abi.md
+0x000e3eec	load_setup_supershape_e3eec	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e3eec (12 bytes); [loadsetupsupershape] pattern-section handler (table 0x15f944): word 0x132ad2 = 0x9ddfc(line); docs/compiler-abi.md
+0x000e3ef8	preload_supershapes_e3ef8	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e3ef8 (5 bytes); [preloadsupershapes] pattern-section handler (table 0x15f944): tail jump to 0x9ddfc(line); docs/compiler-abi.md
+0x000f5fb0	count_gui_window_f5fb0			ebx,edx,esi,edi,ebp	0	Original 0x000f5fb0 (75 bytes); Count a window and copy its name to the 17-byte slot table 0x41efa9; past 0x28 windows the error hook reports format 0x192ba4.; docs/compiler-abi.md
+0x000f5ffc	store_gui_routine0_f5ffc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f5ffc (37 bytes); Store routine 0x464388 at +0 of the 21-byte callback record (index word 0x41eecc).; docs/compiler-abi.md
+0x000f6024	store_gui_routine1_f6024			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6024 (37 bytes); As 0xf5ffc at +4.; docs/compiler-abi.md
+0x000f604c	store_gui_routine2_f604c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f604c (37 bytes); As 0xf5ffc at +8.; docs/compiler-abi.md
+0x000f6074	count_gui_entry_f6074			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6074 (8 bytes); Increment the definition entry count word 0x41eed0.; docs/compiler-abi.md
+0x000f607c	count_gui_title_f607c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f607c (42 bytes); Add a non-empty title's length plus one (word 0x464394) to text bytes 0x41ecd0 and count the entry.; docs/compiler-abi.md
+0x000f60a8	count_gui_text_f60a8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f60a8 (35 bytes); Add a non-empty text's length plus one to text bytes 0x41ecd0.; docs/compiler-abi.md
+0x000f60cc	count_gui_submenu_f60cc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f60cc (35 bytes); Add strlen of the submenu marker 0x192be4 plus one to text bytes 0x41ecd0 and count the entry.; docs/compiler-abi.md
+0x000f60f0	count_gui_scroll_f60f0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f60f0 (9 bytes); A scroll bar adds five definition entries to word 0x41eed0.; docs/compiler-abi.md
+0x000f60fc	report_gui_stray_parameter_f60fc			ebx,edx,esi,edi,ebp	0	Original 0x000f60fc (38 bytes); Report format 0x192be8 with the file name 0x464390, line word 0x16007c and key 0x464396 through the error hook.; docs/compiler-abi.md
+0x000c8e44	set_gui_palette_name_c8e44			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c8e44 (18 bytes); "Pal": palette file stem for load_dataset_files.; docs/compiler-abi.md
+0x000c909c	set_gui_flic_fade_in_c909c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c909c (8 bytes); "FadeInFlic": fade the next flic in.; docs/compiler-abi.md
+0x000c90a4	set_gui_flic_fade_out_c90a4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c90a4 (8 bytes); "FadeOutFlic": fade the next flic out.; docs/compiler-abi.md
+0x000c90ac	fade_gui_screen_out_c90ac			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c90ac (10 bytes); "FadeOut": fade the screen palette (0x4195d0) out now.; docs/compiler-abi.md
+0x000c90b8	set_gui_picture_fade_in_c90b8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c90b8 (8 bytes); "FadeIn": fade the next picture in.; docs/compiler-abi.md
+0x000c90cc	set_gui_picture_name_c90cc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c90cc (18 bytes); "Picture": splash picture stem for show_splash.; docs/compiler-abi.md
+0x000f614c	report_gui_window_parameter_f614c			ebx,edx,esi,edi,ebp	0	Original 0x000f614c (38 bytes); Report a window parameter given inside an icon.; docs/compiler-abi.md
+0x000f6174	report_gui_late_position_f6174			ebx,edx,esi,edi,ebp	0	Original 0x000f6174 (51 bytes); Report a window position given after "InFrontOf".; docs/compiler-abi.md
+0x000a7754	reset_gui_icon_defaults_a7754			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7754 (64 bytes); Clear the icon defaults of a new window.; docs/compiler-abi.md
+0x000a7794	prepare_gui_icon_defaults_a7794			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7794 (216 bytes); Give the defaults their own text buffer when the text is editable (flag 0x10) or limited (flag 0x20).; docs/compiler-abi.md
+0x000a786c	copy_gui_icon_defaults_a786c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a786c (30 bytes); Seed an icon record from the defaults.; docs/compiler-abi.md
+0x000a6ab4	reset_gui_icon_template_a6ab4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a6ab4 (80 bytes); Clear the system icon template.; docs/compiler-abi.md
+0x000a6b04	resolve_gui_icon_sprites_a6b04	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a6b04 (33 bytes); Resolve the template's sprite names for an icon.; docs/compiler-abi.md
+0x000a6b28	append_gui_icon_a6b28	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a6b28 (246 bytes); Append a copy of the template to a window's icon list (next pointer at +0x21) and lay the window out again.; docs/compiler-abi.md
+0x000a61ec	define_gui_window_a61ec			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a61ec (434 bytes); "Window": start a window record.; docs/compiler-abi.md
+0x000a63a0	define_gui_menu_a63a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a63a0 (18 bytes); "Menu": a window flagged as a menu.; docs/compiler-abi.md
+0x000a7604	define_gui_icon_a7604			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7604 (335 bytes); "Icon": start an icon of the current window.; docs/compiler-abi.md
+0x000f61a8	set_gui_xpos_f61a8			ebx,edx,esi,edi,ebp	0	Original 0x000f61a8 (72 bytes); "xpos".; docs/compiler-abi.md
+0x000f61f0	set_gui_ypos_f61f0			ebx,edx,esi,edi,ebp	0	Original 0x000f61f0 (73 bytes); "ypos".; docs/compiler-abi.md
+0x000f623c	set_gui_xsize_f623c			ebx,edx,esi,edi,ebp	0	Original 0x000f623c (139 bytes); "xsize".; docs/compiler-abi.md
+0x000f6324	set_gui_ysize_f6324			ebx,edx,esi,edi,ebp	0	Original 0x000f6324 (139 bytes); "ysize".; docs/compiler-abi.md
+0x000f62c8	set_gui_work_xsize_f62c8			ebx,edx,esi,edi,ebp	0	Original 0x000f62c8 (91 bytes); "WorkXsize": window only.; docs/compiler-abi.md
+0x000f63b0	set_gui_work_ysize_f63b0			ebx,edx,esi,edi,ebp	0	Original 0x000f63b0 (91 bytes); "WorkYsize": window only.; docs/compiler-abi.md
+0x000f640c	set_gui_background_f640c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f640c (301 bytes); "Bkd"/"BackgroundColour".; docs/compiler-abi.md
+0x000f653c	set_gui_selected_background_f653c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f653c (225 bytes); "Bkds": background when selected (+0x1e bits 3-5); colour 0 clears the normal background instead.; docs/compiler-abi.md
+0x000f6620	set_gui_box_f6620			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6620 (246 bytes); "Box": box colour; colour 0 clears the width.; docs/compiler-abi.md
+0x000f6718	set_gui_selected_box_f6718			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6718 (236 bytes); "Boxs": box colour when selected.; docs/compiler-abi.md
+0x000f6804	set_gui_line_width_f6804			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6804 (100 bytes); "Line": box line width.; docs/compiler-abi.md
+0x000f6868	set_gui_text_f6868			ebx,edx,esi,edi,ebp	0	Original 0x000f6868 (121 bytes); "Text": icon text, at most 0x80 characters, with default text colours 0xe and 0x10.; docs/compiler-abi.md
+0x000f68e4	set_gui_off_sprite_f68e4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f68e4 (32 bytes); "OffSprite".; docs/compiler-abi.md
+0x000f6904	set_gui_on_sprite_f6904			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6904 (32 bytes); "OnSprite".; docs/compiler-abi.md
+0x000f6dbc	size_gui_system_icon_f6dbc	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6dbc (19 bytes); Size of a system icon.; docs/compiler-abi.md
+0x000f6dd0	style_gui_system_icon_f6dd0	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6dd0 (97 bytes); Size and colours of a system icon.; docs/compiler-abi.md
+0x000f6924	define_gui_title_f6924			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6924 (462 bytes); "Title": a title bar icon spanning the window.; docs/compiler-abi.md
+0x000f6af4	define_gui_close_f6af4			ebx,edx,esi,edi,ebp	0	Original 0x000f6af4 (214 bytes); "Close": close icon; shortens the title bar.; docs/compiler-abi.md
+0x000f6bcc	define_gui_back_f6bcc			ebx,edx,esi,edi,ebp	0	Original 0x000f6bcc (155 bytes); "Back": send-to-back icon.; docs/compiler-abi.md
+0x000f6c68	define_gui_fullsize_f6c68			ebx,edx,esi,edi,ebp	0	Original 0x000f6c68 (170 bytes); "Fullsize": maximise icon.; docs/compiler-abi.md
+0x000f6d14	define_gui_resize_f6d14			ebx,edx,esi,edi,ebp	0	Original 0x000f6d14 (167 bytes); "Resize": resize corner icon.; docs/compiler-abi.md
+0x000f6e34	define_gui_yscroll_f6e34			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f6e34 (623 bytes); "Yscroll": up and down arrows, bar and slider.; docs/compiler-abi.md
+0x000f70a4	define_gui_xscroll_f70a4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f70a4 (623 bytes); "Xscroll": left and right arrows, bar and slider.; docs/compiler-abi.md
+0x000f7314	set_gui_offscreen_f7314			ebx,edx,esi,edi,ebp	0	Original 0x000f7314 (27 bytes); "Offscreen".; docs/compiler-abi.md
+0x000f7330	set_gui_no_overlap_f7330			ebx,edx,esi,edi,ebp	0	Original 0x000f7330 (27 bytes); "NoOverlap".; docs/compiler-abi.md
+0x000f734c	set_gui_moveable_f734c			ebx,edx,esi,edi,ebp	0	Original 0x000f734c (27 bytes); "Moveable".; docs/compiler-abi.md
+0x000f7368	set_gui_open_f7368			ebx,edx,esi,edi,ebp	0	Original 0x000f7368 (27 bytes); "Open": open at startup.; docs/compiler-abi.md
+0x000f7384	set_gui_3d_f7384			ebx,edx,esi,edi,ebp	0	Original 0x000f7384 (27 bytes); "Is3d".; docs/compiler-abi.md
+0x000f73a0	set_gui_no_jump_f73a0			ebx,edx,esi,edi,ebp	0	Original 0x000f73a0 (30 bytes); "NoJump": +0xc4 bits 1-2 are the stacking mode.; docs/compiler-abi.md
+0x000f73c0	set_gui_jump_to_front_f73c0			ebx,edx,esi,edi,ebp	0	Original 0x000f73c0 (45 bytes); "JumpToFront".; docs/compiler-abi.md
+0x000f73f0	set_gui_style_f73f0			ebx,edx,esi,edi,ebp	0	Original 0x000f73f0 (51 bytes); "Style": +0x3c bits 1-2.; docs/compiler-abi.md
+0x000f7424	place_gui_in_front_f7424			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7424 (141 bytes); "InFrontOf": place the window relative to an earlier one, whose position offsets are kept at +0x3d/+0x3f.; docs/compiler-abi.md
+0x000f74b4	merge_gui_select_mask_f74b4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f74b4 (98 bytes); "Select".; docs/compiler-abi.md
+0x000f757c	merge_gui_toggle_mask_f757c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f757c (98 bytes); "Toggle".; docs/compiler-abi.md
+0x000f79f0	merge_gui_close_mask_f79f0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f79f0 (62 bytes); "CloseMask".; docs/compiler-abi.md
+0x000f7658	set_gui_routine_f7658			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7658 (58 bytes); "Routine": window or icon routine (0x464388).; docs/compiler-abi.md
+0x000f7694	clear_gui_routine_f7694			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7694 (28 bytes); "Routineoff": later icons get no routine.; docs/compiler-abi.md
+0x000f76b0	set_gui_redraw_routine_f76b0			ebx,edx,esi,edi,ebp	0	Original 0x000f76b0 (37 bytes); "Redraw": window redraw routine (+0xb1).; docs/compiler-abi.md
+0x000f76d8	set_gui_update_routine_f76d8			ebx,edx,esi,edi,ebp	0	Original 0x000f76d8 (37 bytes); "Update": window update routine (+0xb5).; docs/compiler-abi.md
+0x000f7700	set_gui_open_routine_f7700			ebx,edx,esi,edi,ebp	0	Original 0x000f7700 (37 bytes); "OnOpen": window open routine (+0xb9).; docs/compiler-abi.md
+0x000f7728	set_gui_close_routine_f7728			ebx,edx,esi,edi,ebp	0	Original 0x000f7728 (37 bytes); "OnClose": window close routine (+0xbd).; docs/compiler-abi.md
+0x000a4600	find_gui_window_number_a4600	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a4600 (64 bytes); Number (1-based) of a counted window name, or 0.; docs/compiler-abi.md
+0x000f7750	set_gui_open_windows_f7750			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7750 (273 bytes); "OpenWindow": windows the icon opens (+0x59).; docs/compiler-abi.md
+0x000f7864	set_gui_close_windows_f7864			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7864 (331 bytes); "CloseWindow": windows the icon closes (+0x63), kept in the defaults too.; docs/compiler-abi.md
+0x000f7a30	set_gui_esg_f7a30			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7a30 (82 bytes); "esg": icon +0x85 bits 0-4.; docs/compiler-abi.md
+0x000f7a84	set_gui_selected_f7a84			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7a84 (27 bytes); "Selected": starts selected.; docs/compiler-abi.md
+0x000f7aa0	set_gui_disabled_f7aa0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7aa0 (34 bytes); "Disable": this and later icons start disabled.; docs/compiler-abi.md
+0x000f7ac4	set_gui_enabled_f7ac4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7ac4 (25 bytes); "Enable": later icons start enabled.; docs/compiler-abi.md
+0x000f7b5c	set_gui_data_f7b5c			ebx,edx,esi,edi,ebp	0	Original 0x000f7b5c (108 bytes); "Data": a private copy of the text at +0x87.; docs/compiler-abi.md
+0x000f7cb8	queue_gui_include_f7cb8			ebx,edx,esi,edi,ebp	0	Original 0x000f7cb8 (92 bytes); "Include": queue another definition file (16 at most, 9-byte names at 0x41e8d0).; docs/compiler-abi.md
+0x000f7d14	set_gui_task_f7d14			ebx,edx,esi,edi,ebp	0	Original 0x000f7d14 (112 bytes); "Task"/"Screen": like Data, with +0x8b type 1.; docs/compiler-abi.md
+0x000f7d84	set_gui_editable_f7d84			ebx,edx,esi,edi,ebp	0	Original 0x000f7d84 (257 bytes); "Editable": an editable text of CFG_VALUE characters; later icons get the same (defaults flag 0x10).; docs/compiler-abi.md
+0x000f7e88	set_gui_text_length_f7e88			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7e88 (194 bytes); "TextLen": a fixed text buffer (defaults flag 0x20).; docs/compiler-abi.md
+0x000f7f4c	clear_gui_editable_f7f4c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7f4c (34 bytes); "EditableOff".; docs/compiler-abi.md
+0x000f7f70	clear_gui_text_length_f7f70			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7f70 (27 bytes); "TextLenOff".; docs/compiler-abi.md
+0x000f7f8c	set_gui_text_position_f7f8c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7f8c (129 bytes); "TextPos": +0x1c bits 0-1 horizontal and bits 2-3 vertical text alignment, from value bits 0-1 and 2-3.; docs/compiler-abi.md
+0x000f8094	set_gui_return_value_f8094			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f8094 (39 bytes); "Return": value returned by the icon (+0x6d).; docs/compiler-abi.md
+0x000f80bc	set_gui_see_bits_drawn_f80bc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f80bc (8 bytes); "SeeBitsDrawn" debug switch.; docs/compiler-abi.md
+0x000f80c4	set_gui_redraw_every_cycle_f80c4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f80c4 (8 bytes); "RedrawEveryCycle" debug switch.; docs/compiler-abi.md
+0x000f7bc8	set_gui_key_f7bc8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7bc8 (219 bytes); "Key": the icon's hot key (+0x99).; docs/compiler-abi.md
+0x000f7ca4	set_gui_shift_key_f7ca4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7ca4 (18 bytes); "SKey": a hot key that also works with shift.; docs/compiler-abi.md
+0x000abd2c	set_gui_help_abd2c			ebx,edx,esi,edi,ebp	0	Original 0x000abd2c (184 bytes); "Help": a private copy of the help text for the window (+0xcc) or the icon (+0x95); elsewhere it is a stray key.; docs/compiler-abi.md

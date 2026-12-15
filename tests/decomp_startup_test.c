@@ -317,7 +317,7 @@ static void test_ilbm_header(void)
     assert(EF_U32(0x41f3a0u) == buffer + 12u);
 }
 
-int main(void)
+static int run_tests(int argc, char **argv)
 {
     const uint8_t payload[1] = { 0 };
     const uint32_t bss_end = 0x00500000u;
@@ -325,6 +325,8 @@ int main(void)
     ef_decomp_arena_probe probe;
     char reason[128];
 
+    (void)argc;
+    (void)argv;
     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
     test_ilbm_header();
     assert(ef_decomp_memory_load(payload, sizeof(payload), bss_end) == 0);
@@ -1124,7 +1126,7 @@ int main(void)
             uint32_t stop = 0;
             assert(ef_decomp_probe_main(bss_end, 1, 0, dirname, &probe, &stop,
                                         reason, sizeof(reason)) == 0);
-            assert(stop == 0xe882cu);
+            assert(stop == 0xea50cu); /* config parsed; arena unset */
             assert(EF_U32(0x001371a4u) == 0);
             assert(EF_U32(0x00132ab4u) == 0x0009cf74u);
             assert(EF_U32(0x00132ab8u) == 0x0009cfa4u);
@@ -1134,11 +1136,12 @@ int main(void)
             assert(EF_U32(0x0015ba2cu) == 0);
             assert(EF_U32(0x00464390u) == 0x3600u);
             assert(EF_U32(0x001600a0u) != 0);
-            assert(EF_U8(0x001600a4u) == 1);
+            assert(EF_U8(0x001600a4u) == 2);
             assert(strcmp(ef_decomp_memory_span(EF_U32(0x001600a0u), 12),
                           "LANGUAGE=EN") == 0);
             assert(EF_U32(0x00464380u) == 0x0012b370u);
-            assert(EF_U32(0x00464384u) == EF_U32(0x001600a0u));
+            /* The whole line "LANGUAGE=EN" was consumed. */
+            assert(EF_U32(0x00464384u) == EF_U32(0x001600a0u) + 11u);
             assert(EF_U16(0x0016007cu) == 1u);
             assert(EF_U8(0x001600a6u) == 0u);
         }
@@ -2649,4 +2652,9 @@ int main(void)
     assert(ef_decomp_probe_arena(bss_end, &probe, reason, sizeof(reason)) != 0);
     ef_decomp_memory_release();
     return 0;
+}
+
+int main(int argc, char **argv)
+{
+    return ef_decomp_run_on_guest_stack(run_tests, argc, argv) == 0 ? 0 : 1;
 }

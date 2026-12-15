@@ -9,6 +9,10 @@
 
 #ifdef __WATCOMC__
 typedef void (*view_entry_callback)(ef_addr32);
+#define call_view_entry_callback(fn, address) ((view_entry_callback)(fn))(address)
+#else
+#define call_view_entry_callback(fn, address) guest_callptr_eax_x((fn), (address))
+#endif
 
 static const ef_view_entry *view_entry_at(ef_addr32 address)
 {
@@ -29,7 +33,7 @@ static void notify_view_entry(ef_addr32 address)
     if (entry->flags & 0x10)
         dispatch_extended_view_entry_e1958(address);
     else if (entry->callback != 0)
-        ((view_entry_callback)entry->callback)(address);
+        call_view_entry_callback(entry->callback, address);
 }
 
 static ef_addr32 view_entry_result(ef_addr32 address, ef_addr32 fallback)
@@ -176,7 +180,7 @@ ef_addr32 dispatch_view_shortcut_f1a70(void)
         dispatch_extended_view_entry_e1958(address);
     } else if (entry->callback != 0) {
         announce_view_shortcut(&announced);
-        ((view_entry_callback)entry->callback)(address);
+        call_view_entry_callback(entry->callback, address);
     }
 
     if (g_ui_state_byte_41f2e4 == 0 && entry->result != 0) {
@@ -187,4 +191,3 @@ ef_addr32 dispatch_view_shortcut_f1a70(void)
         clear_widget_dirty(address);
     return result;
 }
-#endif

@@ -253,18 +253,14 @@ static int read_exact(uint32_t name, uint32_t dest, uint32_t length, int packed)
     const char *path;
     void *data;
     uint8_t header[2];
-    size_t max_length, read_total = 0;
+    size_t read_total = 0;
     size_t header_length = length < sizeof(header) ? length : sizeof(header);
     struct stat st;
     int fd, result = -1;
-    if (root_fd < 0 || name >= EF_DECOMP_RAM_SIZE ||
-        !(data = ef_decomp_memory_span(dest, length)))
+    if (root_fd < 0 || !(data = ef_decomp_memory_span(dest, length)))
         invalid_file_service("invalid resource read bounds");
-    max_length = EF_DECOMP_RAM_SIZE - name;
-    if (max_length > MAX_DOS_PATH)
-        max_length = MAX_DOS_PATH;
-    path = (const char *)ef_decomp_memory_span(name, max_length);
-    if (!path || !memchr(path, 0, max_length))
+    path = ef_decomp_memory_string(name, MAX_DOS_PATH);
+    if (!path)
         invalid_file_service("invalid resource path");
     fd = open_dos_path(path);
     if (fd < 0) {
@@ -312,19 +308,14 @@ int ef_decomp_files_read_raw(uint32_t name, uint32_t dest, uint32_t length)
 uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
 {
     const char *dos_path, *access;
-    size_t max_length;
     unsigned int i;
     int fd;
     FILE *stream;
     if (root_fd < 0 || mode != 0x0018d52cu)
         invalid_file_service("open without read-only data root");
     access = (const char *)ef_decomp_memory_span(mode, 3u);
-    max_length = name < EF_DECOMP_RAM_SIZE ? EF_DECOMP_RAM_SIZE - name : 0u;
-    if (max_length > MAX_DOS_PATH)
-        max_length = MAX_DOS_PATH;
-    dos_path = (const char *)ef_decomp_memory_span(name, max_length);
-    if (!access || memcmp(access, "rb", 3) != 0 || !dos_path ||
-        !memchr(dos_path, 0, max_length))
+    dos_path = ef_decomp_memory_string(name, MAX_DOS_PATH);
+    if (!access || memcmp(access, "rb", 3) != 0 || !dos_path)
         invalid_file_service("invalid DOS filename or open mode");
 
     for (i = 0; i < FILE_SLOTS && streams[i]; i++) {}

@@ -7,7 +7,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#ifdef __WATCOMC__
 typedef struct EF_PACKED scroll_window {
     uint8_t reserved[0x3a];
     uint8_t flags_low;
@@ -56,6 +55,7 @@ EF_STATIC_ASSERT(scroll_thumb_offset, offsetof(scroll_window, vertical_thumb_off
 EF_STATIC_ASSERT(scroll_remaining_offset, offsetof(scroll_window, horizontal_remaining) == 0x8f);
 EF_STATIC_ASSERT(scroll_scale_offset, offsetof(scroll_window, view_scale) == 0x9f);
 
+#ifdef __WATCOMC__
 extern const char g_window_layout_type_error[];
 
 /* A returning error hook supplies the window in EDX. */
@@ -68,6 +68,22 @@ static uint16_t truncate_scroll_word(double value);
 #pragma aux truncate_scroll_word = \
     "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [ax] modify exact [eax]
+
+#else
+/* The diagnostic at 0x18d008; a returning hook leaves the window in EDX. */
+#define g_window_layout_type_error 0x0018d008u
+static scroll_window *report_window_layout_error(ef_addr32 message, scroll_window *window)
+{
+    guest_callptr1_x(EF_U32(0x00132a74u), message);
+    return window;
+}
+
+/* 0x9d72c selects truncation before the fistp. */
+static uint16_t truncate_scroll_word(double value)
+{
+    return (uint16_t)(int32_t)value;
+}
+#endif
 
 static double scrollbar_scale(uint16_t range, uint16_t extent, const double *view_scale)
 {
@@ -112,4 +128,3 @@ void layout_window_scrollbars_a5764(ef_addr32 address)
     window->horizontal_thumb_end = (uint16_t)(window->horizontal_thumb_start + window->horizontal_thumb_size);
     window->horizontal_remaining = (uint16_t)(range + window->horizontal_start - window->horizontal_thumb_end);
 }
-#endif

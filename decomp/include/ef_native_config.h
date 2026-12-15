@@ -34,4 +34,7 @@
 #define g_ui_status_flag_c EF_U8(0x00420a72u)
 
 void native_config_boundary(void);
+/* Nonzero when the last failed config line was one the original reports
+ * through 0xe8784 and skips; other native failures are unsupported. */
+uint8_t native_config_line_reported(void);
 #endif

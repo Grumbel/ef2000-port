@@ -84,7 +84,7 @@ uint32_t switch_active_object_f1c58(ef_addr32 state)
     }
     obj = EF_U32(state + 4u);
     if ((EF_U8(obj + 0xa7u) & 0x10u) != 0 && (EF_U8(obj + 0xc4u) & 6u) == 2)
-        guest_fn_a4b08_x();
+        refresh_flagged_object_a4b08(obj);
     obj = EF_U32(state + 4u);
     if ((EF_U8(obj + 0xa8u) & 0x10u) != 0 && (EF_U8(obj + 0xc4u) & 6u) == 2)
         refresh_widget_a4b5c(obj);

@@ -1,11 +1,14 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception */
 
+#define _GNU_SOURCE
 #include "decomp_image.h"
 #include "ef_guest_memory.h"
 
 #include <openssl/sha.h>
 #include <errno.h>
+#include <pthread.h>
+#include <sys/mman.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -74,8 +77,62 @@ void ef_decomp_memory_release(void)
     guest_ram = NULL;
 }
 
+static int guest_stack_mapped;
+
+typedef struct guest_stack_call {
+    int (*fn)(int, char **);
+    int argc;
+    char **argv;
+    int result;
+} guest_stack_call;
+
+static void *run_guest_stack_call(void *data)
+{
+    guest_stack_call *call = (guest_stack_call *)data;
+    call->result = call->fn(call->argc, call->argv);
+    return NULL;
+}
+
+int ef_decomp_run_on_guest_stack(int (*fn)(int, char **), int argc, char **argv)
+{
+    guest_stack_call call = { fn, argc, argv, -1 };
+    pthread_attr_t attributes;
+    pthread_t thread;
+    void *stack = mmap((void *)(uintptr_t)EF_DECOMP_STACK_BASE, EF_DECOMP_STACK_SIZE,
+                       PROT_READ | PROT_WRITE,
+                       MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
+    int error;
+    if (stack == MAP_FAILED || stack != (void *)(uintptr_t)EF_DECOMP_STACK_BASE) {
+        fprintf(stderr, "ef2000-decomp: cannot map the guest stack at 0x%08x: %s\n",
+                EF_DECOMP_STACK_BASE, strerror(errno));
+        if (stack != MAP_FAILED)
+            munmap(stack, EF_DECOMP_STACK_SIZE);
+        return -1;
+    }
+    guest_stack_mapped = 1;
+    error = pthread_attr_init(&attributes);
+    if (error == 0)
+        error = pthread_attr_setstack(&attributes, stack, EF_DECOMP_STACK_SIZE);
+    if (error == 0)
+        error = pthread_create(&thread, &attributes, run_guest_stack_call, &call);
+    if (error == 0)
+        error = pthread_join(thread, NULL);
+    pthread_attr_destroy(&attributes);
+    guest_stack_mapped = 0;
+    munmap(stack, EF_DECOMP_STACK_SIZE);
+    if (error != 0) {
+        fprintf(stderr, "ef2000-decomp: cannot run on the guest stack: %s\n", strerror(error));
+        return -1;
+    }
+    return call.result;
+}
+
 void *ef_decomp_memory_span(uint32_t address, size_t length)
 {
+    if (guest_stack_mapped && address >= EF_DECOMP_STACK_BASE &&
+        address - EF_DECOMP_STACK_BASE < EF_DECOMP_STACK_SIZE &&
+        length <= EF_DECOMP_STACK_SIZE - (address - EF_DECOMP_STACK_BASE))
+        return (void *)(uintptr_t)address;
     if (guest_ram && address >= EF_DECOMP_DOS_BASE) {
         uint32_t offset = address - EF_DECOMP_DOS_BASE;
         if (offset >= EF_DECOMP_DOS_SIZE || length > EF_DECOMP_DOS_SIZE - offset)
@@ -86,6 +143,23 @@ void *ef_decomp_memory_span(uint32_t address, size_t length)
         length > (size_t)EF_DECOMP_RAM_SIZE - address)
         return NULL;
     return guest_ram + address;
+}
+
+const char *ef_decomp_memory_string(uint32_t address, size_t max_length)
+{
+    const char *string;
+    size_t length = 0;
+    /* Spans never cross regions, so the bytes up to a terminator found one
+     * at a time are also one valid span. */
+    while (length < max_length) {
+        string = (const char *)ef_decomp_memory_span(address + (uint32_t)length, 1u);
+        if (!string || address + (uint32_t)length < address)
+            return NULL;
+        if (*string == 0)
+            return (const char *)ef_decomp_memory_span(address, length + 1u);
+        length++;
+    }
+    return NULL;
 }
 
 void *ef_guest_memory_ptr(ef_addr32 address)

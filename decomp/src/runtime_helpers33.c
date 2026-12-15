@@ -52,3 +52,31 @@ void send_channel_volumes_112bd8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t
             guest_fn_1123a4_x(player, ch | 0xb0u, 7, v, 0);
     }
 }
+
+/* 0xac240, 162 bytes. Load a page: clear the 16 nine-byte name entries at 0x41e8d0, add NAME (with FLAG), then every name the page queued
+ * (the count 0x41eec4 grows while loading); call the load hook (+9, EAX = 0, EDX = record offset) of each 21-byte callback record
+ * registered since entry, run the pending callbacks and wait until no mouse button is held. */
+void run_page_callbacks_ac240(ef_addr32 name, uint8_t flag)
+{
+    uint16_t record = EF_U16(0x0041eeccu);
+    uint16_t i = 0u;
+
+    fill_bytes_b3fb0(0x0041e8d0u, 0u, 0x90u);
+    EF_U16(0x0041eec4u) = 0u;
+    add_recent_file_ac2e4(name, flag);
+    while (i < EF_U16(0x0041eec4u)) {
+        ef_addr32 entry = 0x0041e8d0u + (uint32_t)i * 9u;
+
+        ++i;
+        add_recent_file_ac2e4(entry, 0u);
+    }
+    for (; record < EF_U16(0x0041eeccu); ++record) {
+        uint32_t offset = (uint32_t)record * 0x15u;
+
+        if (EF_U32(0x0041e969u + offset) != 0u)
+            guest_callptr2r_x(EF_U32(0x0041e969u + offset), 0, (int32_t)offset);
+    }
+    run_pending_callbacks_a5abc();
+    while ((uint16_t)mouse_read_buttons_ce064() != 0u) {
+    }
+}

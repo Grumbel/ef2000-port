@@ -71,7 +71,7 @@ void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
         if (guest_fn_9d524(EF_U32(0x0012bc14u + offset), EF_U32(EF_U32(0x001fcc50u))) == 0) {
             EF_U32(0x001fcc50u) = EF_U32(0x001fcc50u) + 4u;
             EF_U16(0x001fcc54u) = (uint16_t)(EF_U16(0x001fcc54u) - 1u);
-            ((void (*)(void))EF_U32(0x0012bc18u + offset))();
+            guest_callptr0_x(EF_U32(0x0012bc18u + offset));
             return;
         }
         i++;

@@ -1,0 +1,62 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000e3eec",
+  "function_size": 12,
+  "max_instructions": 200000,
+  "notes": "0x9ddfc is patched to a stub that records EAX at 0x1e0010 and returns EAX+0x1234.",
+  "cases": [
+    {
+      "name": "line",
+      "registers": {
+        "eax": "0x60384bea",
+        "ebx": "0x73a1ae55",
+        "ecx": "0x3d94e66a",
+        "edx": "0x5318c444",
+        "esi": "0xd6c77687",
+        "edi": "0xec2169d4",
+        "ebp": "0x2a28c299"
+      },
+      "memory": [
+        {
+          "address": "0x9ddfc",
+          "hex": "e9ff321400"
+        },
+        {
+          "address": "0x1e1100",
+          "hex": "a310001e000534120000c3"
+        },
+        {
+          "address": "0x1e0010",
+          "hex": "00000000"
+        }
+      ]
+    },
+    {
+      "name": "line2",
+      "registers": {
+        "eax": "0x00fff000",
+        "ebx": "0x73a1ae55",
+        "ecx": "0x3d94e66a",
+        "edx": "0x5318c444",
+        "esi": "0xd6c77687",
+        "edi": "0xec2169d4",
+        "ebp": "0x2a28c299"
+      },
+      "memory": [
+        {
+          "address": "0x9ddfc",
+          "hex": "e9ff321400"
+        },
+        {
+          "address": "0x1e1100",
+          "hex": "a310001e000534120000c3"
+        },
+        {
+          "address": "0x1e0010",
+          "hex": "00000000"
+        }
+      ]
+    }
+  ]
+}

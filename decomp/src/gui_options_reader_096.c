@@ -4,6 +4,7 @@
 #include "ef_gui_options_096.h"
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_gui_report.h"
 
 #include <stdint.h>
 
@@ -48,6 +49,8 @@ void format_global_option_line(void)
 #ifdef EF_DECOMP_HOST_TEST
     (void)gui_options_format_096(0x192c4cu, EF_U32(0x464390u),
                                  EF_U16(0x16007cu), 0x464396u);
+#elif defined(EF_DECOMP_NATIVE)
+    GUI_REPORT3(0x192c4cu, EF_U32(0x464390u), EF_U16(0x16007cu), 0x464396u);
 #else
     typedef void (EF_CDECL *GuiOptionFormatter)(ef_addr32, uint32_t,
                                                 uint32_t, ef_addr32);

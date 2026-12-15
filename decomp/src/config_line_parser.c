@@ -43,10 +43,20 @@ enum {
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_config.h"
-/* Diagnostic calls take guest stack arguments. Native callers receive
- * failure and the startup loop stops at the original line instead. */
-#define CFG_ERROR(...) return 0u
-#define CFG_REPORT(...) 0u
+/* Diagnostic calls take guest stack arguments. A report (0xe8784) is
+ * silent and returns 0 unless byte 0x1600a6 asks for the error hook;
+ * the error hook ends the game, so both stop at the original line. Any
+ * other native failure is an unsupported input and stops there too. */
+static uint8_t native_reported;
+static uint8_t native_report(void)
+{
+	native_reported = 1u;
+	if (EF_U8(0x001600a6u) != 0u)
+		native_config_boundary();
+	return 0u;
+}
+#define CFG_ERROR(...) do { native_config_boundary(); return 0u; } while (0)
+#define CFG_REPORT(...) native_report()
 #else
 #define CFG_REPORT report_formatted_e8784
 typedef void (EF_CDECL *cfg_error_hook)(ef_addr32 format, ...);
@@ -71,7 +81,8 @@ static int cfg_text_char(uint8_t c)
 
 #ifdef EF_DECOMP_NATIVE
 #include "../standalone/config_callbacks.h"
-#else
+#endif
+
 /* Look up WORD in the choice table of descriptor INDEX; the result
  * indexes the empty terminator when nothing matches. */
 static uint16_t cfg_find_choice(uint16_t index, ef_addr32 word)
@@ -83,8 +94,6 @@ static uint16_t cfg_find_choice(uint16_t index, ef_addr32 word)
 		n++;
 	return n;
 }
-
-#endif
 
 /* The original tests g_cfg_text[n] (the terminator) rather than the
  * last character, so this only trims when that byte is a blank. */
@@ -108,6 +117,8 @@ static uint8_t parse_native_line(void)
 {
 	ef_addr32 key = g_cfg_key_addr;
 	ef_addr32 text = g_cfg_text_addr;
+	char word[0x24]; /* on the guest stack */
+	ef_addr32 word_addr = (ef_addr32)(uintptr_t)word;
 #else
 uint8_t parse_config_line_e882c(void)
 {
@@ -178,12 +189,6 @@ uint8_t parse_config_line_e882c(void)
 	case CFG_NONE:
 		g_cfg_value = 0u;
 		break;
-#ifdef EF_DECOMP_NATIVE
-	case CFG_DECIMAL:
-		if (!native_decimal_setting())
-			return 0u;
-		break;
-#else
 	case CFG_ENUM:
 		if (CFG_CHOICES(index) == 0u)
 			CFG_ERROR(0x00190da4u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
@@ -206,6 +211,16 @@ uint8_t parse_config_line_e882c(void)
 			CFG_ERROR(0x00190e7cu, g_cfg_file_name, (uint32_t)g_cfg_line_number, key, word_addr);
 		g_cfg_routine = CFG_CHOICE_VALUE(index, n);
 		break;
+#ifdef EF_DECOMP_NATIVE
+	case CFG_DECIMAL:
+		if (!native_decimal_setting())
+			return 0u;
+		break;
+	case CFG_HEX:
+		if (!native_hex_setting())
+			return 0u;
+		break;
+#else
 	case CFG_DECIMAL:
 		if (guest_fn_df26f_x(g_cfg_cursor, 0x00190ed8u /* %ld */,
 		                     (ef_addr32)(uintptr_t)&g_cfg_value) != 1)
@@ -234,7 +249,6 @@ uint8_t parse_config_line_e882c(void)
 		if (n > CFG_SIZE(index))
 			return (uint8_t)CFG_REPORT(0x00191054u, text, key); /* too long */
 		break;
-#ifndef EF_DECOMP_NATIVE
 	case CFG_WORD:
 		if (CFG_SIZE(index) > 0x80u)
 			CFG_ERROR(0x001911a8u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
@@ -282,7 +296,6 @@ uint8_t parse_config_line_e882c(void)
 		if (n >= CFG_SIZE(index))
 			return (uint8_t)CFG_REPORT(0x00191170u, key); /* too long */
 		break;
-#endif
 	default:
 		return (uint8_t)CFG_REPORT(0x001912a4u, key); /* Duff command type */
 	}
@@ -317,11 +330,12 @@ uint8_t parse_config_line_e882c(void)
 		g_cfg_text_length = (uint16_t)strlen_ds(text);
 #ifdef EF_DECOMP_NATIVE
 	if (CFG_NOTIFY(index) != 0u) {
-		if (type == CFG_TEXT)
+		if (type == CFG_TEXT && native_text_callback_known(CFG_NOTIFY(index)))
 			return native_text_callback(CFG_NOTIFY(index));
-		if (type != CFG_DECIMAL || CFG_NOTIFY(index) != 0x82710u)
-			return 0u;
-		apply_control_setting_82710();
+		if (type == CFG_DECIMAL && CFG_NOTIFY(index) == 0x82710u)
+			apply_control_setting_82710();
+		else
+			guest_callptr_eax_x(CFG_NOTIFY(index), CFG_ENTRY(index));
 	}
 #else
 	if (CFG_NOTIFY(index) != 0u)
@@ -334,9 +348,16 @@ uint8_t parse_config_line_e882c(void)
 uint8_t parse_config_line_e882c(void)
 {
 	ef_addr32 start = g_cfg_cursor;
+
+	native_reported = 0u;
 	if (parse_native_line())
 		return 1u;
 	g_cfg_cursor = start;
 	return 0u;
+}
+
+uint8_t native_config_line_reported(void)
+{
+	return native_reported;
 }
 #endif

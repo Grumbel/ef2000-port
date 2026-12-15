@@ -870,7 +870,7 @@ void append_entry_and_children_a499c(uint32_t id)
     append_id_a479c((uint16_t)id);
     for (i = 1u; (int32_t)i <= (int32_t)g_ui_state_word_41eed8; i++) {
         if (EF_U8(EF_U32(0x0041edfcu + i * 4u) + 0x11u) == id)
-            guest_fn_a48ac_x(i & 0xffffu);
+            insert_ordered_id_a48ac(i & 0xffffu, id);
     }
     if ((EF_U8(rec + 0x3bu) & 2u) == 0u)
         update_entities_a5a68();
@@ -14047,7 +14047,8 @@ uint8_t parse_script_text_e93dc(ef_addr32 text, uint32_t flag)
         }
         if (parse_config_line_e882c() == 0u) {
 #ifdef EF_DECOMP_NATIVE
-            native_config_boundary();
+            if (!native_config_line_reported())
+                native_config_boundary();
 #endif
             ok = 0u;
         }
@@ -21378,7 +21379,9 @@ ef_addr32 drain_renderer_handler_stack_c4281(ef_addr32 cursor)
     return cursor;
 }
 
+#ifndef EF_DECOMP_NATIVE
 extern uint32_t g_renderer_rotation_matrix;
+#endif
 
 static ef_addr32 decode_renderer_angles(ef_addr32 cursor, ef_addr32 decode_word);
 static uint64_t return_renderer_rotation(uint32_t last, ef_addr32 continuation,
@@ -21395,7 +21398,11 @@ uint64_t append_renderer_rotation_c5261(ef_addr32 cursor, ef_addr32 decode_word,
                                         ef_addr32 continuation)
 {
     ef_addr32 angles = decode_renderer_angles(cursor, decode_word);
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 matrix = 0x001590c0u;
+#else
     ef_addr32 matrix = (ef_addr32)&g_renderer_rotation_matrix;
+#endif
     ef_addr32 destination;
     uint32_t entry, last = 0u;
 

@@ -177,18 +177,18 @@ void copy_record_words_e599c(ef_addr32 record)
     EF_U16(0x0041ec0eu) = EF_U16(record + 0x47u);
 }
 
-/* 0xe5870, 25 bytes. 0xe599c(record), then 0xe52a4(byte +0x10, 1). */
-void apply_record_e5870(ef_addr32 record)
+/* 0xe5870, 25 bytes. 0xe599c(record), then 0xe52a4(byte +0x10, 1); returns its AL result. */
+uint8_t apply_record_e5870(ef_addr32 record)
 {
     copy_record_words_e599c(record);
-    guest_fn_e52a4(EF_U8(record + 0x10u), 1);
+    return clip_against_windows_e52a4(EF_U8(record + 0x10u), 1u);
 }
 
 /* 0xe588c, 25 bytes. As 0xe5870 through 0xe5960. */
-void apply_record_e588c(ef_addr32 record)
+uint8_t apply_record_e588c(ef_addr32 record)
 {
     guest_fn_e5960(record);
-    guest_fn_e52a4(EF_U8(record + 0x10u), 1);
+    return clip_against_windows_e52a4(EF_U8(record + 0x10u), 1u);
 }
 
 /* 0xe6800, 23 bytes. 0xe67a0(EAX, signed DX, signed BX+DX, signed CX); returns EAX. */

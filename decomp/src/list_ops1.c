@@ -84,7 +84,7 @@ void promote_entry_and_children_a4a20(uint32_t id)
     push_front_id_a4820((uint16_t)id);
     for (i = 1; i <= EF_U16(0x0041eed8u); i++) {
         if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
-            guest_fn_a48ac_x(i);
+            insert_ordered_id_a48ac(i, id);
     }
 }
 

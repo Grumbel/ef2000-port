@@ -4,7 +4,9 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 
+#ifndef EF_DECOMP_NATIVE
 extern int32_t g_renderer_rotation_matrix[3][3];
+#endif
 
 typedef struct EF_PACKED ef_camera_rotation_result {
     int32_t x;

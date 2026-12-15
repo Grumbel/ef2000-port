@@ -11,6 +11,12 @@
 #define EF_DECOMP_DOS_BASE 0xf1000000u
 #define EF_DECOMP_DOS_SIZE 0x100000u
 #define EF_DECOMP_RAM_SIZE (64u * 1024u * 1024u)
+/* Host stack for native game code, mapped at a fixed address below 4 GiB.
+ * The original is a flat 32-bit program whose functions pass the addresses
+ * of their stack locals as data pointers; recovered C keeps those as
+ * (ef_addr32)(uintptr_t)&local, which is exact inside this window. */
+#define EF_DECOMP_STACK_BASE 0x70000000u
+#define EF_DECOMP_STACK_SIZE (8u * 1024u * 1024u)
 
 typedef struct ef_decomp_image_info {
     uint32_t payload_file_offset;
@@ -31,6 +37,16 @@ void ef_decomp_memory_release(void);
 /* A checked host span for native service bindings that access more than one
  * guest byte (e.g. the original memset wrapper). NULL on invalid bounds. */
 void *ef_decomp_memory_span(uint32_t address, size_t length);
+
+/* A checked host view of the NUL-terminated guest string at ADDRESS, in
+ * guest RAM, the DOS region or the guest stack; NULL when no terminator
+ * lies within MAX_LENGTH mapped bytes. */
+const char *ef_decomp_memory_string(uint32_t address, size_t max_length);
+
+/* Run FN(ARGC, ARGV) on a thread whose stack is the fixed low window above
+ * and return its result; guest RAM accepts addresses inside that window.
+ * Returns -1 with a message on stderr when the window cannot be mapped. */
+int ef_decomp_run_on_guest_stack(int (*fn)(int, char **), int argc, char **argv);
 
 /* SHA-pinned, read-only loader. Returns zero on success and sets a reason on
  * failure; does not execute original machine code. */

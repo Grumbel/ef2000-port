@@ -1,0 +1,32 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f60cc",
+  "function_size": 35,
+  "max_instructions": 200000,
+  "notes": "Real strlen 0xb1b8b on the payload's marker string.",
+  "cases": [
+    {
+      "name": "submenu",
+      "registers": {
+        "eax": "0x60384bea",
+        "ebx": "0x73a1ae55",
+        "ecx": "0x3d94e66a",
+        "edx": "0x5318c444",
+        "esi": "0xd6c77687",
+        "edi": "0xec2169d4",
+        "ebp": "0x2a28c299"
+      },
+      "memory": [
+        {
+          "address": "0x41ecd0",
+          "hex": "64000000"
+        },
+        {
+          "address": "0x41eed0",
+          "hex": "0400"
+        }
+      ]
+    }
+  ]
+}

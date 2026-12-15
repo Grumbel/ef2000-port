@@ -287,7 +287,7 @@ static int disable_sound_config(const char *data_dir)
     return changed;
 }
 
-int main(int argc, char **argv)
+static int standalone_main(int argc, char **argv)
 {
     const char *game_path = NULL, *image_path = NULL, *data_dir = NULL;
     const char *probe_type = NULL, *value;
@@ -830,5 +830,11 @@ int main(int argc, char **argv)
         ef_decomp_memory_release();
         return 0;
     }
+}
+
+int main(int argc, char **argv)
+{
+    int result = ef_decomp_run_on_guest_stack(standalone_main, argc, argv);
+    return result < 0 ? 1 : result;
 }
 #endif

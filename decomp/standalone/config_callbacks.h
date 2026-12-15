@@ -191,6 +191,50 @@ static uint8_t native_decimal_setting(void)
     return 1u;
 }
 
+/* Watcom's sscanf("%lx"), restricted like the decimal case to a complete
+ * conversion: optional sign, optional 0x prefix, hex digits. */
+static uint8_t native_hex_setting(void)
+{
+    uint32_t pos = 0u, value = 0u, digits = 0u;
+    int negative = 0;
+    while (CFG_AT(pos) == ' ' || CFG_AT(pos) == '\t')
+        pos++;
+    if (CFG_AT(pos) == '+' || CFG_AT(pos) == '-')
+        negative = CFG_AT(pos++) == '-';
+    if (CFG_AT(pos) == '0' && (CFG_AT(pos + 1u) | 0x20u) == 'x')
+        pos += 2u;
+    for (;;) {
+        uint8_t c = CFG_AT(pos);
+        uint32_t digit;
+        if (c >= '0' && c <= '9')
+            digit = (uint32_t)(c - '0');
+        else if ((c | 0x20u) >= 'a' && (c | 0x20u) <= 'f')
+            digit = (uint32_t)((c | 0x20u) - 'a' + 10);
+        else
+            break;
+        if (digits == 8u)
+            return 0u;
+        value = (value << 4) | digit;
+        digits++;
+        pos++;
+    }
+    if (!digits)
+        return 0u;
+    while (CFG_AT(pos) == ' ' || CFG_AT(pos) == '\t')
+        pos++;
+    if (pos < CFG_LINE_LIMIT && cfg_text_char(CFG_AT(pos)))
+        return 0u;
+    g_cfg_value = negative ? 0u - value : value;
+    return 1u;
+}
+
+static int native_text_callback_known(ef_addr32 callback)
+{
+    return callback == 0x00082814u || callback == 0x0008289cu ||
+           callback == 0x000828f8u || callback == 0x000826f0u ||
+           callback == 0x00082c34u;
+}
+
 static uint8_t native_text_callback(ef_addr32 callback)
 {
     const char *value = (const char *)g_cfg_text;

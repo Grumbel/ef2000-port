@@ -237,3 +237,65 @@ uint32_t is_active_bec84(ef_addr32 object)
     id = EF_U8(object);
     return id != 0xffu && id != 0xfeu;
 }
+
+/* 0xab8b0, 17 bytes. Latch the pool global (0xc382c) into 0x41ec14; all registers but EAX preserved. */
+void latch_c382c(void)
+{
+    EF_U32(0x0041ec14u) = get_global_c382c();
+}
+
+/* 0xab8c4, 28 bytes. Rewind the UI pool cursor 0x137270 to its base 0x13726c and clear the pool (byte size 0x41ecd4). */
+void clear_pool_ab8c4(void)
+{
+    ef_addr32 base = EF_U32(0x0013726cu);
+
+    EF_U32(0x00137270u) = base;
+    fill_bytes_b3fb0(base, 0u, EF_U32(0x0041ecd4u));
+}
+
+/* 0xab8e0, 38 bytes. Take SIZE bytes from the arena as the UI pool: base and cursor 0x13726c/0x137270, size 0x41ecd4, end 0x137274; then clear it. */
+void init_pool_ab8e0(uint32_t size)
+{
+    ef_addr32 base = arena_take_e29e8(size);
+
+    EF_U32(0x0013726cu) = base;
+    EF_U32(0x00137270u) = base;
+    EF_U32(0x0041ecd4u) = size;
+    EF_U32(0x00137274u) = base + size;
+    clear_pool_ab8c4();
+}
+
+/* 0xac980, 32 bytes. Store the view rectangle words 0x137950..0x137956 (EAX, EDX, EBX, ECX) and tail-call the cursor clamp 0xac7f0. */
+void set_view_words_and_update(uint16_t a, uint16_t b, uint16_t c, uint16_t d)
+{
+    EF_U16(0x00137950u) = a;
+    EF_U16(0x00137952u) = b;
+    EF_U16(0x00137954u) = c;
+    EF_U16(0x00137956u) = d;
+    clamp_cursor_ac7f0();
+}
+
+/* 0xac9e8, 42 bytes. Set the view rectangle to the whole screen (low words of the screen width 0x15b744 and height 0x15b748) and clear the view record 0x41ec18. */
+void reset_view_ac9e8(void)
+{
+    set_view_words_and_update(0u, 0u, EF_U16(0x0015b744u), EF_U16(0x0015b748u));
+    EF_U32(0x0041ec18u) = 0u;
+}
+
+/* 0xaca88, 12 bytes. Clear the named-entry enable word 0x41eeda. */
+void clear_word_41eeda(void)
+{
+    EF_U16(0x0041eedau) = 0u;
+}
+
+/* 0xaca94, 41 bytes. Set the named-entry enable word 0x41eeda; without a selected video mode (0x41eedc), clear 0x41eede and select the default one. */
+void set_word_41eeda(void)
+{
+    uint16_t selected = EF_U16(0x0041eedcu);
+
+    EF_U16(0x0041eedau) = 1u;
+    if (selected == 0u) {
+        EF_U16(0x0041eedeu) = 0u;
+        select_default_video_aca14();
+    }
+}

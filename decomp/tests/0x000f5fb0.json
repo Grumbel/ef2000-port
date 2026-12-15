@@ -1,0 +1,78 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000f5fb0",
+  "function_size": 75,
+  "max_instructions": 200000,
+  "notes": "Real copy 0x9d749; the hook stub records its two stack words at 0x1e0000.",
+  "cases": [
+    {
+      "name": "below_limit",
+      "registers": {
+        "eax": "0x60384bea",
+        "ebx": "0x73a1ae55",
+        "ecx": "0x3d94e66a",
+        "edx": "0x5318c444",
+        "esi": "0xd6c77687",
+        "edi": "0xec2169d4",
+        "ebp": "0x2a28c299"
+      },
+      "memory": [
+        {
+          "address": "0x41eed8",
+          "hex": "0300"
+        },
+        {
+          "address": "0x4643b7",
+          "hex": "7379736572726f7200"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00101e00"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "8b442404a300001e008b442408a304001e00c3"
+        },
+        {
+          "address": "0x1e0000",
+          "hex": "00000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "at_limit",
+      "registers": {
+        "eax": "0x60384bea",
+        "ebx": "0x73a1ae55",
+        "ecx": "0x3d94e66a",
+        "edx": "0x5318c444",
+        "esi": "0xd6c77687",
+        "edi": "0xec2169d4",
+        "ebp": "0x2a28c299"
+      },
+      "memory": [
+        {
+          "address": "0x41eed8",
+          "hex": "2800"
+        },
+        {
+          "address": "0x4643b7",
+          "hex": "616e6f7468657200"
+        },
+        {
+          "address": "0x132a74",
+          "hex": "00101e00"
+        },
+        {
+          "address": "0x1e1000",
+          "hex": "8b442404a300001e008b442408a304001e00c3"
+        },
+        {
+          "address": "0x1e0000",
+          "hex": "00000000000000000000000000000000"
+        }
+      ]
+    }
+  ]
+}

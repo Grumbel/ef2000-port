@@ -1998,4 +1998,8 @@ extern const double g_approach_release_roll; /* 0x00195a70 */
 extern const double g_approach_release_rate; /* 0x00195a78 */
 extern const double g_approach_release_pitch_rate; /* 0x00195a80 */
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_globals.h"
+#endif
+
 #endif

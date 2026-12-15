@@ -34,14 +34,23 @@ void ensure_text_block_cd640(int16_t slot)
 /* 0xcd67c, 79 bytes. Copy a text into the block of a slot; abort when empty or too long. */
 void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text)
 {
+#ifdef EF_DECOMP_NATIVE
+    int32_t length = (int32_t)guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
+#else
     int32_t length = (int32_t)((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(text);
+#endif
 
     if (length == 0)
         guest_fatal_arg(0x0018f5a8u, text);
     if (length > 0xc000)
         guest_fatal_arg(0x0018f5c4u, text);
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), text,
+                           EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4)));
+#else
     ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132ab8u))(
         text, EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4)));
+#endif
 }
 
 /* 0xcd724, 47 bytes. Store a text in a fixed slot (0..99). */

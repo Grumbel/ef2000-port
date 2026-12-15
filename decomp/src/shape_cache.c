@@ -12,8 +12,13 @@
 #define SHAPE_EXTENSION     0x00190570u /* "3" */
 #define EMPTY_STRING        0x00190574u
 #define SHAPE_ARCHIVE       0x001603f4u
+#ifdef EF_DECOMP_NATIVE
+#define SHAPE_DIR           0x00428864u
+#define SHAPE_DRIVE         0x004288e6u
+#else
 #define SHAPE_DIR           ((ef_addr32)(uintptr_t)g_shape_dir)
 #define SHAPE_DRIVE         ((ef_addr32)(uintptr_t)g_shape_drive)
+#endif
 
 /* Load the shape data block for a shape file: from the open archive when
    it holds NAME, otherwise from the shape directory or the current
