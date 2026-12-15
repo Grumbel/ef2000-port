@@ -12,7 +12,7 @@
 uint32_t read_four_words_105a4(ef_addr32 first, ef_addr32 second, ef_addr32 third, ef_addr32 fourth,
                                ef_addr32 stack_name)
 {
-    if (((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(stack_name) == 0)
+    if (guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), stack_name) == 0)
         guest_fatal_arg(0x00181594u, stack_name);
     EF_U32(0x00197ab0u) = guest_fn_9ccb8(stack_name);
     if (EF_U32(0x00197ab0u) == 0xffffffffu)

@@ -13,6 +13,8 @@
 #include "ef_mem.h"
 #include "ef_gui_options_096.h"
 #include "ef_ui_thunks_089.h"
+
+static int dispatch_gui_jump_thunk(ef_addr32 fn);
 #include "ef_platform.h"
 #include "ef_native_x87.h"
 #include "ef_native_clump.h"
@@ -250,10 +252,13 @@ uint32_t guest_tail_fa9d2(uint32_t block)
  * game DOS handle slot opened by 0xeaab0 is modeled. */
 void guest_fn_9ce84(uint32_t handle)
 {
-    if (!probing || !main_probe_active || handle != 100u ||
-        EF_U32(0x001371a4u) == 0u)
-        fatal_unexpected("playback file close (0x9ce84)");
-    close_handle_a7990(0u, 0u, 0u, 0u, handle);
+    if (!probing || !main_probe_active)
+        fatal_unexpected("resource close (0x9ce84)");
+    if (handle == 100u && EF_U32(0x001371a4u) != 0u) {
+        close_handle_a7990(0u, 0u, 0u, 0u, handle);
+        return;
+    }
+    close_request_9ce84(handle);
 }
 
 void guest_fn_d65e8(void) { set_black_palette_d65e8(); }
@@ -423,12 +428,10 @@ uint32_t guest_fn_d7764_7(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
     return 0u;
 }
 void guest_fn_e93dc(uint32_t a, uint32_t b) { (void)a; (void)b; stop_at_guest_boundary(0x000e93dcu); }
-void read_save_header_2863c(void) { stop_at_guest_boundary(0x0002863cu); }
 uint32_t save_parser_state_ab324(uint32_t handle, uint32_t mode)
 { (void)handle; (void)mode; stop_at_guest_boundary(0x000ab324u); return 0; }
 int16_t scan_save_slots_28224(uint8_t mode) { (void)mode; stop_at_guest_boundary(0x00028224u); return 0; }
 void select_sound_slot_98050(uint8_t slot) { (void)slot; stop_at_guest_boundary(0x00098050u); }
-void write_save_header_285b8(void) { stop_at_guest_boundary(0x000285b8u); }
 uint32_t guest_fn_9c2d3(uint32_t name, uint32_t mode)
 {
     (void)name; (void)mode;
@@ -1539,7 +1542,12 @@ int32_t guest_prefix_compare(ef_addr32 a, ef_addr32 b, uint32_t length)
     return compare_strings_e5c03(a, b, length);
 }
 
-/* Two call shapes of the original sprintf (0xa4342). */
+/* Call shapes of the original sprintf (0xa4342). */
+void format_ui_status_value(ef_addr32 destination, ef_addr32 format, uint32_t value)
+{
+    guest_sprintf_a4342(destination, format, value);
+}
+
 void format_ui_status_pair(ef_addr32 destination, ef_addr32 format,
                            uint32_t first, uint32_t second)
 {
@@ -1610,6 +1618,12 @@ uint32_t guest_fn_9ccb8(ef_addr32 path)
     uint32_t read_count;
     if (x32_probe_active && clump_count == 2u && path == 0x4644f0u)
         return open_slot_a7900(0, 0, 0, 0, path);
+    /* Other resources (mission configs and the like) use the recovered
+     * opener; the TACTCOM frames keep the checked path below. */
+    if (probing && main_probe_active && ef_decomp_files_enabled() &&
+        path != TACTCOM_VIEW_FRAME && path != TACTCOM_SEQ_FRAME &&
+        path != TACTCOM_AID_FRAME && ef_decomp_memory_string(path, 0x90u))
+        return open_resource_9ccb8(path);
     const ef_addr32 header = path + (path == TACTCOM_VIEW_FRAME ? 0x98u :
                                     path == TACTCOM_AID_FRAME ? 0xa0u : 0x80u);
     const ef_addr32 suffix_addr = path == TACTCOM_VIEW_FRAME ? 0x00182794u :
@@ -1675,6 +1689,11 @@ uint32_t guest_fn_9d060(uint32_t size)
 uint32_t guest_fn_a7ac8(uint32_t handle, uint32_t offset)
 {
     return seek_current_a7ac8(0, 0, 0, 0, handle, offset);
+}
+
+void guest_fn_a7ac8_x(uint32_t handle, uint32_t offset)
+{
+    (void)seek_current_a7ac8(0, 0, 0, 0, handle, offset);
 }
 
 uint32_t guest_fn_9cde8(ef_addr32 dest, uint32_t count, uint32_t owner)
@@ -2691,7 +2710,8 @@ static struct {
     int32_t x, y, min_x, max_x, min_y, max_y;
     uint32_t buttons;
     int32_t motion_x, motion_y; /* mickeys since the last function 0xb */
-} virtual_mouse = { 0, 0, 0, 639, 0, 199, 0u, 0, 0 };
+    uint32_t pressed; /* presses not yet seen by a function 3 read */
+} virtual_mouse = { 0, 0, 0, 639, 0, 199, 0u, 0, 0, 0u };
 
 static void place_virtual_mouse(int32_t x, int32_t y, uint32_t buttons)
 {
@@ -2699,6 +2719,7 @@ static void place_virtual_mouse(int32_t x, int32_t y, uint32_t buttons)
                       x > virtual_mouse.max_x ? virtual_mouse.max_x : x;
     virtual_mouse.y = y < virtual_mouse.min_y ? virtual_mouse.min_y :
                       y > virtual_mouse.max_y ? virtual_mouse.max_y : y;
+    virtual_mouse.pressed |= buttons & ~virtual_mouse.buttons & 3u;
     virtual_mouse.buttons = buttons & 3u;
 }
 
@@ -2759,7 +2780,9 @@ void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
         break;
     case 3u: /* buttons in BX, position in CX/DX */
         out[0] = EF_U32(in[3] + 10u);
-        out[1] = virtual_mouse.buttons;
+        /* A click shorter than one poll still shows as pressed once. */
+        out[1] = virtual_mouse.buttons | virtual_mouse.pressed;
+        virtual_mouse.pressed = 0u;
         out[2] = (uint32_t)virtual_mouse.x & 0xffffu;
         EF_U32(in[3] + 14u) = (uint32_t)virtual_mouse.y & 0xffffu;
         break;
@@ -2803,6 +2826,20 @@ uint32_t native_video_bios(uint32_t ax)
     return 0;
 }
 
+/* The 5-byte GUI jump thunks (0x84ac4..0x84c7c, gui_jump_thunks_089.c)
+ * reached so far as window callbacks. Returns 0 for any other address. */
+static int dispatch_gui_jump_thunk(ef_addr32 fn)
+{
+    switch (fn) {
+    case 0x00084b74u: InitPickMiss(); return 1;
+    case 0x00084b7cu: InitSim2(); return 1;
+    case 0x00084b9cu: (void)gpwSimTypeSelected(); return 1;
+    case 0x00084ba4u: onopenParams(); return 1;
+    case 0x00084bc4u: arcNextDifficulty(); return 1;
+    default: return 0;
+    }
+}
+
 void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
 {
     /* Text-script line handlers (0x1093d8) take the line address. */
@@ -2823,6 +2860,13 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0x00084ac4u: QuitEF2000Yes(); return;
     case 0x00084aecu: QuitEF2000No(); return;
     case 0x00084ad4u: close_quit_dialog_84ad4(arg); return;
+    /* Simulator page: training-mission list. */
+    case 0x0007c328u: gpwMissionSelected(arg); return;
+    case 0x0007c574u: gpwMissionAccepted(arg); return;
+    /* The bare RET ending onopenCurrentMission (0x7cad4), registered
+     * as an empty window callback. */
+    case 0x0007cb6cu: return;
+    case 0x0007cad4u: (void)onopenCurrentMission(arg); return;
     /* Pattern-file sections (0xe4010, table 0x15f944). */
     case 0xe3e50u: define_text_slot_e3e50(arg); return;
     case 0xe3eecu: load_setup_supershape_e3eec(arg); return;
@@ -2917,6 +2961,8 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0xf80c4u: set_gui_redraw_every_cycle_f80c4(); return;
     default: break;
     }
+    if (dispatch_gui_jump_thunk(fn))
+        return;
     /* The linear VGA drivers share both logical pages. */
     if (arg > 1u)
         stop_at_guest_boundary(fn);
@@ -3196,6 +3242,11 @@ void guest_fn_40dc_x(uint32_t a) { hiscore_refresh_display_40dc(a); }
 void guest_fn_41fc_x(void) { (void)hiscore_load_41fc(); }
 void guest_fn_42a4_x(void) { (void)hiscore_save_42a4(); }
 void guest_fn_7bee8_x(uint32_t a) { load_ui_mission_list_7bee8(a); }
+void guest_fn_a72d8(ef_addr32 node) { enable_widget_a72d8(node); }
+uint32_t guest_fn_105a4(ef_addr32 a, ef_addr32 b, ef_addr32 c, ef_addr32 d, ef_addr32 name)
+{
+    return read_four_words_105a4(a, b, c, d, name);
+}
 void guest_release_parser_buffer(ef_addr32 buffer) { (void)tail_jump_cc768(buffer); }
 
 /* Indirect calls not yet reached by the native menu. */
@@ -3205,7 +3256,10 @@ void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
     switch (fn) {
     case 0x00084b74u: setup_dialog_41028(); return; /* InitPickMiss thunk */
     case 0x00084bc4u: enter_hiscore_screen_4e14(); return; /* arcNextDifficulty thunk */
-    default: stop_at_guest_boundary(fn);
+    case 0x00084b7cu: show_main_widgets_7cc5c(); return; /* InitSim2 thunk */
+    default:
+        if (!dispatch_gui_jump_thunk(fn))
+            stop_at_guest_boundary(fn);
     }
 }
 
@@ -3307,9 +3361,6 @@ ef_addr32 guest_select_dialog_widget(ef_addr32 root, ef_addr32 name)
     return find_widget_checked_a78bc(root, name);
 }
 ef_addr32 guest_fn_a78bc_x(ef_addr32 root, ef_addr32 name) { return find_widget_checked_a78bc(root, name); }
-/* Not yet reachable natively: argument mapping or host service pending. */
-void emit_record_pair_ab260(ef_addr32 target, ef_addr32 record)
-{ (void)target; (void)record; fatal_unexpected("emit_record_pair (0xab260)"); }
 void guest_blit_clip_ca290(ef_addr32 bitmap, ef_addr32 clip, uint32_t sx, uint32_t sy,
                            uint32_t width, uint32_t height, uint32_t x, uint32_t y,
                            uint32_t stride)
@@ -3435,13 +3486,13 @@ int32_t guest_compare_parser_token(ef_addr32 token, ef_addr32 candidate)
     return guest_strcmp(token, candidate);
 }
 
-/* Stop at the first menu service without a native binding. */
-void menu_call_a9d48(void) { stop_at_guest_boundary(0xa9d48u); }
-void menu_call_a992c(void) { stop_at_guest_boundary(0xa992cu); }
-void menu_call_28744(void) { stop_at_guest_boundary(0x28744u); }
-void menu_call_a9990(void) { stop_at_guest_boundary(0xa9990u); }
-void menu_call_b3f50(void) { stop_at_guest_boundary(0xb3f50u); }
-void menu_call_a9900(void) { stop_at_guest_boundary(0xa9900u); }
+/* Menu-state services of the dispatcher 0xa9e70. */
+void menu_call_a9d48(void) { toggle_view_state_a9d48(); }
+void menu_call_a992c(void) { (void)restore_list_state_a992c(); }
+void menu_call_28744(void) { open_named_file_28744(); }
+void menu_call_a9990(void) { (void)restore_state_a9990(); }
+void menu_call_b3f50(void) { (void)get_global_b3f50(); }
+void menu_call_a9900(void) { restore_state_a9900(); }
 /* Model a Pentium 90 (family 5, model 2) on every host. The game
  * probes AC and ID through their toggled bits, never native EFLAGS. */
 uint32_t platform_toggle_eflags(uint32_t mask)
@@ -3470,24 +3521,20 @@ void native_menu_interval(ef_addr32 dest, int32_t interval)
 
 void menu_op_a8bd4(ef_addr32 argument) { show_menu_animation_a8bd4(argument); }
 void menu_op_a8a38(ef_addr32 argument) { show_menu_picture_a8a38(argument); }
-void menu_op_a8958(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8958u); }
-void menu_op_a9130(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9130u); }
-void menu_op_a944c(void) { stop_at_guest_boundary(0xa944cu); }
+void menu_op_a8958(ef_addr32 argument) { run_animation_loop_a8958(argument); }
+void menu_op_a9130(ef_addr32 argument) { execute_script_branch_a9130(argument); }
+void menu_op_a944c(void) { pop_table_entry_4191dc(); }
 void menu_op_a9724(ef_addr32 argument) { parse_command_line_a9724(argument); }
-void menu_op_a9878(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9878u); }
-void menu_op_a9bd0(void) { stop_at_guest_boundary(0xa9bd0u); }
-void menu_op_a9bec(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9becu); }
-void menu_op_a905c(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa905cu); }
-void menu_op_a9bbc(void) { stop_at_guest_boundary(0xa9bbcu); }
-void menu_op_a99c0(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa99c0u); }
-void menu_op_a9694(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9694u); }
-void menu_op_a9aa8(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9aa8u); }
-void guest_fn_de3b4(int32_t value) { (void)value; stop_at_guest_boundary(0xde3b4u); }
-ef_addr32 menu_select_a9d0c(void)
-{
-    stop_at_guest_boundary(0xa9d0cu);
-    return 0;
-}
+void menu_op_a9878(ef_addr32 argument) { build_status_line_a9878(argument); }
+void menu_op_a9bd0(void) { request_by_state(); }
+void menu_op_a9bec(ef_addr32 argument) { clear_latch_and_notify(argument); }
+void menu_op_a905c(ef_addr32 argument) { latch_order_target_a905c(argument); }
+void menu_op_a9bbc(void) { clear_latch_if_idle(); }
+void menu_op_a99c0(ef_addr32 argument) { load_saved_state_a99c0(argument); }
+void menu_op_a9694(ef_addr32 argument) { run_script_conditions_a9694(argument); }
+void menu_op_a9aa8(ef_addr32 argument) { report_fatal_text_a9aa8(argument); }
+void guest_fn_de3b4(int32_t value) { send_mouse_requests_de3b4((uint32_t)value); }
+ef_addr32 menu_select_a9d0c(void) { return select_list_node_a9d0c(); }
 
 void native_menu_boundary(uint32_t address)
 {

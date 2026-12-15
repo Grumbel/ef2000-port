@@ -116,7 +116,7 @@ void register_string_3c6c0(ef_addr32 text)
 {
     ef_addr32 copy;
 
-    EF_U32(0x001a2e70u) = ((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(text);
+    EF_U32(0x001a2e70u) = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
     if (EF_U32(0x001a2e70u) == 0)
         guest_report_parser_enum_error(0x00183664u, text, 0);
     copy = guest_fn_e2a94(EF_U32(0x001a2e70u));
@@ -146,7 +146,7 @@ ef_addr32 find_entry_or_abort_3c730(ef_addr32 name, int16_t page)
 /* 0x3ccec, 47 bytes. Duplicate a string into freshly allocated memory. */
 ef_addr32 duplicate_string_3ccec(ef_addr32 text)
 {
-    uint32_t length = ((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(text);
+    uint32_t length = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
     ef_addr32 copy;
 
     if (length == 0)

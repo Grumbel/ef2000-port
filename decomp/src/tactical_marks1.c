@@ -61,6 +61,15 @@ extern int16_t g_overlay_parameter_index;
 extern int16_t g_path_animation_stage;
 extern int16_t g_path_animation_delta;
 extern int16_t g_path_animation_path_index;
+#ifdef EF_DECOMP_NATIVE
+#define g_overlay_rectangle_count EF_S16(0x001616e6u)
+#define g_overlay_previous_hit EF_U8(0x001616edu)
+#define g_overlay_animated_rectangle (*(int8_t *)ef_guest_memory_ptr(0x00161e21u))
+#define g_overlay_parameter_index EF_S16(0x00161e1eu)
+#define g_path_animation_stage EF_S16(0x00161e16u)
+#define g_path_animation_delta EF_S16(0x00161e18u)
+#define g_path_animation_path_index EF_S16(0x00161e1au)
+#endif
 
 static const ef_overlay_rectangle *overlay_rectangle(int index)
 {

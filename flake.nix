@@ -408,7 +408,7 @@
             -DEF_DECOMP_SDL=1 \
             -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
             -Idecomp/include -Iruntime decomp/standalone/main.c runtime/decomp_sdl.c \
-            runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c \
+            runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c runtime/decomp_wrappers.c \
             -Wno-error=int-to-pointer-cast -Wno-error=parentheses \
             $host_objects -lSDL3 -lcrypto -lm -Wl,--gc-sections -o ef2000-decomp
           ./ef2000-decomp --self-test
@@ -417,7 +417,7 @@
             -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
             -Wno-error=int-to-pointer-cast -Wno-error=parentheses \
             -Idecomp/include -Iruntime tests/decomp_startup_test.c \
-            runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c \
+            runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c runtime/decomp_wrappers.c \
             $host_objects -lcrypto -Wl,--gc-sections -o decomp-startup-test
           ./decomp-startup-test
           runHook postBuild

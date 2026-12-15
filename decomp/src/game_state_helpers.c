@@ -167,13 +167,14 @@ void update_unit_90c0(int16_t index)
     guest_fn_8fe4((int32_t)index, EF_U8(record + 0x5fu));
 }
 
-/* 0xe774, 104 bytes. Read one character from the 0x100-byte buffer at 0x197b0f; 0x1a becomes 0. */
+/* 0xe774, 104 bytes. Read one character from the 0x100-byte buffer at
+ * 0x197b0f, refilling it from the open parser file; carriage returns are
+ * skipped and 0x1a (end of file) becomes 0. */
 uint8_t read_buffered_char(void)
 {
-    uint32_t position;
+    uint32_t position = EF_U32(0x00121eb4u);
     uint8_t c;
     for (;;) {
-        position = EF_U32(0x00121eb4u);
         if ((int32_t)position >= EF_S32(0x00121eb0u)) {
             uint32_t got;
             EF_U32(0x00121eb4u) = 0;
@@ -185,11 +186,8 @@ uint8_t read_buffered_char(void)
         }
         c = EF_U8(0x00197b0fu + position);
         ++position;
-        /* ORIGINAL BUG: on a carriage return the position is reloaded from memory
-         * before it has been stored, so the same byte is read again. */
-        if (c == 0x0d)
-            continue;
-        break;
+        if (c != 0x0d)
+            break;
     }
     if (c == 0x1a)
         c = 0;

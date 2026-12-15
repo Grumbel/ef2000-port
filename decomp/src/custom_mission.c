@@ -7,6 +7,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_guest_memory.h"
 #include "ef_mem.h"
 
 /* 0x7de5c, 446 bytes, change callback of a custom-mission slot widget.
@@ -53,13 +54,13 @@ void simSyncSlots(ef_addr32 widget)
         g_custom_slot_skill[slot] = 2u;
 
     slot = g_custom_slot;
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x0018860cu,    /* "%d %s %s %s" */
+    guest_sprintf_a4342(ef_guest_address(text), 0x0018860cu,    /* "%d %s %s %s" */
                         (uint32_t)g_custom_slot_count[slot],
                         g_text_strings[g_aircraft_type_text[g_custom_slot_type[slot]]],
                         g_custom_slot_guns_only[slot] != 0u ? 0x0013291au   /* guns only */
                                                             : 0x00131eebu,  /* full armament */
                         g_skill_names[g_custom_slot_skill[slot]]);
-    show_widget_a7588(entry, (ef_addr32)(uintptr_t)text);
+    show_widget_a7588(entry, ef_guest_address(text));
 }
 
 /* Training-mission list entries of 0x7c328: widget name and file. */
@@ -116,7 +117,7 @@ void gpwMissionSelected(ef_addr32 widget)
 }
 
 /* Guest address of the current mission config name. */
-#define CONFIG_NAME ((ef_addr32)(uintptr_t)g_config_file_name)
+#define CONFIG_NAME ef_guest_address(g_config_file_name)
 
 /* Address of row INDEX of the training-mission row pool. */
 static ef_addr32 training_row(int16_t index)
@@ -163,15 +164,15 @@ void gpwMissionAccepted(ef_addr32 widget)
         guest_strcmp(CONFIG_NAME, 0x00187d78u) == 0 ||   /* "addon2.cfg" */
         guest_strcmp(CONFIG_NAME, 0x00187da4u) == 0 ||   /* "addon3.cfg" */
         guest_strcmp(CONFIG_NAME, 0x00187dd0u) == 0) {   /* "addon4.cfg" */
-        copy_string_9d749((ef_addr32)(uintptr_t)path, CONFIG_NAME);
+        copy_string_9d749(ef_guest_address(path), CONFIG_NAME);
     } else {
-        build_default_path_9c980((ef_addr32)(uintptr_t)path);
-        guest_fn_9ca57((ef_addr32)(uintptr_t)path, 0x00187ce4u);  /* "\cfg\" */
-        guest_fn_9ca57((ef_addr32)(uintptr_t)path, CONFIG_NAME);
+        build_default_path_9c980(ef_guest_address(path));
+        guest_fn_9ca57(ef_guest_address(path), 0x00187ce4u);  /* "\cfg\" */
+        guest_fn_9ca57(ef_guest_address(path), CONFIG_NAME);
     }
-    guest_fn_105a4((ef_addr32)(uintptr_t)&first, (ef_addr32)(uintptr_t)&hour,
-                   (ef_addr32)(uintptr_t)&third, (ef_addr32)(uintptr_t)&weather,
-                   (ef_addr32)(uintptr_t)path);
+    guest_fn_105a4(ef_guest_address(&first), ef_guest_address(&hour),
+                   ef_guest_address(&third), ef_guest_address(&weather),
+                   ef_guest_address(path));
     if ((hour > 5 && hour < 8) || hour == 20)
         check_params_widget(0x00187e98u);                  /* "ttwilight" */
     else if (hour >= 8 && hour <= 19)
@@ -192,8 +193,8 @@ static ef_addr32 numbered_widget(ef_addr32 dialog, int32_t value)
 {
     char digits[4];
 
-    signed_to_digits_cbd0f(value, (ef_addr32)(uintptr_t)digits, 10u);
-    return find_widget_checked_a78bc(dialog, (ef_addr32)(uintptr_t)digits);
+    signed_to_digits_cbd0f(value, ef_guest_address(digits), 10u);
+    return find_widget_checked_a78bc(dialog, ef_guest_address(digits));
 }
 
 /* Move the numbered widgets "1".."8" of DIALOG vertically by DY unless

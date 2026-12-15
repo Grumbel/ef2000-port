@@ -116,7 +116,7 @@ void copy_pending_name_6b50(void)
     if (mode <= 2) {
         if (guest_string_length(0x001971b4u) == 0)
             return;
-        length = (int16_t)((uint32_t (*)(uint32_t))EF_U32(0x00132ab4u))(0x001971b4u);
+        length = (int16_t)guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), 0x001971b4u);
         if ((int16_t)length == 0)
             return;
         EF_U32(0x00197228u) = guest_fn_b3f58((int16_t)guest_fn_b3db0((uint32_t)(length + 1)));

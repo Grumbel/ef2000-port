@@ -37,7 +37,7 @@ void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text)
 #ifdef EF_DECOMP_NATIVE
     int32_t length = (int32_t)guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
 #else
-    int32_t length = (int32_t)((uint32_t (*)(ef_addr32))EF_U32(0x00132ab4u))(text);
+    int32_t length = (int32_t)guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
 #endif
 
     if (length == 0)
@@ -135,7 +135,7 @@ void alloc_object_text_d6fa8(ef_addr32 object)
 
     if (length == 0) {
         text = guest_fn_d7070();
-        length = ((uint32_t (*)(uint32_t))EF_U32(0x00132ab4u))(text);
+        length = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
         if (length == 0)
             return;
     }

@@ -40,11 +40,18 @@ static void branch_copy8(ef_addr32 destination, ef_addr32 source);
 static void branch_copy9(ef_addr32 destination, ef_addr32 source);
 #pragma aux branch_copy9 = "movsd" "movsd" "movsb" parm [edi] [esi] modify [edi esi]
 #else
-extern void branch_copy3(ef_addr32 destination, ef_addr32 source);
-extern void branch_copy6(ef_addr32 destination, ef_addr32 source);
-extern void branch_copy7(ef_addr32 destination, ef_addr32 source);
-extern void branch_copy8(ef_addr32 destination, ef_addr32 source);
-extern void branch_copy9(ef_addr32 destination, ef_addr32 source);
+/* Native: forward DS -> ES copies of 3/6/7/8/9 bytes in guest RAM. */
+static void branch_copy(ef_addr32 destination, ef_addr32 source, uint32_t n)
+{
+    uint32_t i;
+    for (i = 0u; i != n; ++i)
+        EF_U8(destination + i) = EF_U8(source + i);
+}
+#define branch_copy3(d, s) branch_copy((d), (s), 3u)
+#define branch_copy6(d, s) branch_copy((d), (s), 6u)
+#define branch_copy7(d, s) branch_copy((d), (s), 7u)
+#define branch_copy8(d, s) branch_copy((d), (s), 8u)
+#define branch_copy9(d, s) branch_copy((d), (s), 9u)
 #endif
 
 static uint8_t branch_key(void)
