@@ -25,6 +25,35 @@ ef_hiscore_entry g_hiscore_table[10];
 #define EF_BUILD_PLATFORM "Linux / GCC"
 #endif
 
+#if !defined(__WATCOMC__)
+/* --dump-frames DIR: write each distinct presented 320x200 frame as PPM. */
+typedef struct frame_dump {
+    const char *dir;
+    unsigned written;
+    uint8_t last[320 * 200 * 3], rgb[320 * 200 * 3];
+} frame_dump;
+
+static void dump_frame(void *data)
+{
+    frame_dump *dump = (frame_dump *)data;
+    char path[4096];
+    FILE *out;
+    if (!ef_decomp_capture_vga(dump->rgb) ||
+        (dump->written && memcmp(dump->rgb, dump->last, sizeof(dump->rgb)) == 0))
+        return;
+    memcpy(dump->last, dump->rgb, sizeof(dump->rgb));
+    snprintf(path, sizeof(path), "%s/frame-%05u-%07llu.ppm", dump->dir, dump->written,
+             (unsigned long long)(ef_decomp_virtual_time_us() / 1000u));
+    out = fopen(path, "wb");
+    if (!out)
+        return;
+    fprintf(out, "P6\n320 200\n255\n");
+    fwrite(dump->rgb, 1, sizeof(dump->rgb), out);
+    fclose(out);
+    ++dump->written;
+}
+#endif
+
 static int self_test(void)
 {
     g_hiscore_table[9].score = -42;
@@ -50,7 +79,7 @@ int main(int argc, char **argv)
 #if defined(__WATCOMC__)
         puts("Usage: ef2000-decomp [--help | --self-test]");
 #else
-        puts("Usage: ef2000-decomp [--help | --self-test | --image _EF2000.EXE [--data-dir DIR] [--probe-arena | --probe-startup | --probe-main | --probe-main-exit | --probe-main-channel | --probe-x32 | --probe-x32-vectors | --probe-x32-traps | --probe-x32-input | --probe-x32-timer | --probe-x32-tactcom | --probe-x32-tactcom-timer | --probe-x32-tactcom-ail | --probe-x32-tactcom-ail-irq | --probe-x32-tactcom-ail-vectors | --probe-x32-tactcom-ail-callback | --probe-x32-tactcom-ail-module | --probe-x32-tactcom-ail-slot | --probe-x32-tactcom-ail-rate | --probe-x32-tactcom-ail-start | --probe-x32-tactcom-ail-finish]]");
+        puts("Usage: ef2000-decomp [--help | --self-test | --image _EF2000.EXE [--data-dir DIR] [--dump-frames DIR] [--probe-arena | --probe-startup | --probe-main | --probe-main-exit | --probe-main-channel | --probe-x32 | --probe-x32-vectors | --probe-x32-traps | --probe-x32-input | --probe-x32-timer | --probe-x32-tactcom | --probe-x32-tactcom-timer | --probe-x32-tactcom-ail | --probe-x32-tactcom-ail-irq | --probe-x32-tactcom-ail-vectors | --probe-x32-tactcom-ail-callback | --probe-x32-tactcom-ail-module | --probe-x32-tactcom-ail-slot | --probe-x32-tactcom-ail-rate | --probe-x32-tactcom-ail-start | --probe-x32-tactcom-ail-finish]]");
 #endif
         puts("Standalone recovered-source bootstrap; gameplay is not implemented.");
         return 0;
@@ -62,10 +91,14 @@ int main(int argc, char **argv)
         char *image_dir;
         const char *data_dir = NULL;
         const char *probe_type = NULL;
+        static frame_dump dump;
         int i;
         for (i = 3; i < argc; i++) {
             if (strcmp(argv[i], "--data-dir") == 0 && i + 1 < argc && !data_dir) {
                 data_dir = argv[++i];
+            } else if (strcmp(argv[i], "--dump-frames") == 0 && i + 1 < argc && !dump.dir) {
+                dump.dir = argv[++i];
+                ef_decomp_set_present_hook(dump_frame, &dump);
             } else if ((strcmp(argv[i], "--probe-arena") == 0 ||
                         strcmp(argv[i], "--probe-startup") == 0 ||
                         strcmp(argv[i], "--probe-main") == 0 ||

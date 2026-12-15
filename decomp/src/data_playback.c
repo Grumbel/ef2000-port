@@ -6,7 +6,7 @@
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
 
-static void decode_initial_frame(ef_addr32 frame, ef_addr32 packed)
+void native_decode_playback_frame(ef_addr32 frame, ef_addr32 packed)
 {
     /* The compressed block begins eight bytes after the RJ base. Its
      * length was just read into the guest stack cell by 0xeaaf4. */
@@ -74,7 +74,7 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
     read_data_block_eaaf4();
     EF_U32(0x00484150u) = seek_context_9cee8(0u, EF_U32(0x00160644u));
 #ifdef EF_DECOMP_NATIVE
-    decode_initial_frame(0x00464580u, 0x00474360u);
+    native_decode_playback_frame(0x00464580u, 0x00474360u);
 #else
     guest_fn_f9ee0_x(0x00464580u, 0x00474360u);
 #endif

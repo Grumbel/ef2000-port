@@ -245,6 +245,20 @@ int ef_decomp_probe_startup(uint32_t bss_end, uint32_t argc, uint32_t argv,
                          ef_decomp_arena_probe *probe, uint32_t *stop_address,
                          char *reason, size_t reason_capacity);
 
+/* Called after each frame the game presents to VGA memory (guest
+ * 0xa0000); a front end shows the frame and paces real time here. */
+void ef_decomp_set_present_hook(void (*hook)(void *), void *data);
+uint64_t ef_decomp_virtual_time_us(void);
+/* Fail the probe once this much virtual time has passed (0 = unlimited). */
+void ef_decomp_set_virtual_time_budget(uint64_t us);
+
+/* Convert the current 320x200 mode 0x13 screen (guest 0xa0000 through the
+ * virtual DAC) to RGB24. Returns 0 when no 256-colour mode is active. */
+int ef_decomp_capture_vga(uint8_t rgb[320 * 200 * 3]);
+
+/* Host input for the virtual INT 33h mouse (clamped to its range). */
+void ef_decomp_set_mouse(int32_t x, int32_t y, uint32_t buttons);
+
 /* Opt-in warm path: after the recovered TACTCOM no-device return, enter
  * the next recovered game-main call, install_exit_handler_ea470(1).
  * Stops before its first unbound channel-mode service at 0x10dc7f.

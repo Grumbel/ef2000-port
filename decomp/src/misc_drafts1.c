@@ -3890,8 +3890,13 @@ uint32_t pump_records_eab44(void)
         return 1u;
     g_data_playback_last_tick = (uint32_t)now;
     read_data_block_eaaf4();
+#ifdef EF_DECOMP_NATIVE
+    native_decode_playback_frame(0x00464580u, 0x00474360u);
+    decode_planes_10dfec(0u, 0u, 0u, 0u, g_data_playback_screen_buffer, 0x00464580u);
+#else
     guest_fn_f9ee0_x(0x00464580u, 0x00474360u);
     guest_fn_10dfec_x(g_data_playback_screen_buffer, 0x00464580u);
+#endif
     pass = g_data_playback_pass;
     if (pass != EF_U16(0x00484162u)) {
         g_data_playback_pass = (uint16_t)(pass + 1u);

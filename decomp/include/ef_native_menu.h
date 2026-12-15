@@ -23,6 +23,13 @@
 #define g_draw_clip_bottom EF_S32(0x0017cfa8u)
 #define g_runtime_segment_base EF_U32(0x00120cc6u)
 #define g_small_glyph_stride EF_U32(0x001631f4u)
+/* Animation playback state; include after ef_globals.h. */
+#define g_data_playback_file_context EF_U32(0x00160644u)
+#define g_data_playback_rewind_position EF_U32(0x00484150u)
+#define g_data_playback_last_tick EF_U32(0x00484154u)
+#define g_data_playback_screen_buffer EF_U32(0x0048415cu)
+#define g_data_playback_tick_interval EF_U16(0x00484466u)
+#define g_data_playback_pass EF_U16(0x00484468u)
 
 uint32_t native_video_bios(uint32_t ax);
 void native_real_mode_call(const uint32_t in[7], uint32_t out[7]);
@@ -34,6 +41,8 @@ ef_addr32 native_iff_frame(void);
 ef_addr32 native_menu_frame(void);
 /* Shared by the animation block reader and decoder. */
 #define native_playback_size_cell (native_menu_frame() + 0x120u)
+/* Bounded RJ decode and plane validation of one playback block. */
+void native_decode_playback_frame(ef_addr32 frame, ef_addr32 packed);
 void native_menu_interval(ef_addr32 dest, int32_t interval);
 void native_menu_path(ef_addr32 dest, uint32_t capacity, ef_addr32 name,
                       ef_addr32 base, ef_addr32 prefix);

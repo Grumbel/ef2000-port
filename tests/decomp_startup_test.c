@@ -2089,7 +2089,8 @@ int main(void)
                     EF_S32(0x00120d28u) = -1;
                     assert(ef_decomp_probe_startup(bss_end, 1, 0, dirname, &probe,
                                                    &stop, reason, sizeof(reason)) == 0);
-                    assert(stop == 0xeab44u);
+                    /* The fixture holds one frame; the native pump reads past it. */
+                    assert(stop == 0xeaaf4u);
                     assert(EF_U16(0x484160u) == 7u);
                     assert(EF_U8(0x484164u) == 21u);
                     assert(EF_U8(0x484463u) == 42u);
@@ -2108,7 +2109,7 @@ int main(void)
                     assert(EF_U16(0x4194aeu) == 3u);
                     assert(strcmp(ef_guest_memory_ptr(0x4187f8u), "AB") == 0);
                     assert(strcmp(ef_guest_memory_ptr(0x418848u), "C") == 0);
-                    assert(EF_U32(0x41915cu) == 17u);
+                    assert(EF_U32(0x41915cu) >= 17u); /* virtual 50 Hz clock */
                     assert(EF_U32(0x418708u) == 42u);
                     assert(EF_U32(0xa45a4u) == 0x31415926u);
                     assert(EF_U8(0x15bdd1u) == 1u);
@@ -2161,7 +2162,7 @@ int main(void)
                         EF_U8(EF_U32(0x4191d0u) + 15u) = 1u;
                         EF_U16(0x425fa6u) = 0u;
                         EF_U8(0x41f833u) = 0u;
-                        EF_U32(0x15f740u) += 2u;
+                        EF_U32(0x15f740u) = EF_U32(0x41915cu) + 2u;
                         EF_U8(frame) = EF_U8(frame + 9u) = 0u;
                         EF_U8(frame + 9u * 320u + 2u) = 0u;
                         draw_scrolling_text_a8718();

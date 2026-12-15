@@ -229,6 +229,35 @@ void guest_fn_c3f80(uint32_t block)
     guest_release_block(block);
 }
 
+/* 0xc3f80 tail-jumps to the heap release 0xfa9d2; its EAX is unused. */
+uint32_t guest_tail_fa9d2(uint32_t block)
+{
+    guest_release_block(block);
+    return 0u;
+}
+
+/* Animation teardown 0xeae10 closes the playback file. Only the plain
+ * game DOS handle slot opened by 0xeaab0 is modeled. */
+void guest_fn_9ce84(uint32_t handle)
+{
+    if (!probing || !main_probe_active || handle != 100u ||
+        EF_U32(0x001371a4u) == 0u)
+        fatal_unexpected("playback file close (0x9ce84)");
+    close_handle_a7990(0u, 0u, 0u, 0u, handle);
+}
+
+void guest_fn_d65e8(void) { set_black_palette_d65e8(); }
+void guest_fn_dc2e0(void) { wait_vsync_dc2e0(); }
+void guest_fn_de648_w(uint32_t palette) { fade_palette_out_de648(palette); }
+
+/* Sound event polling 0xd7594 runs only with digital audio enabled. */
+uint8_t guest_fn_d7594(uint32_t value)
+{
+    (void)value;
+    stop_at_guest_boundary(0xd7594u);
+    return 0u;
+}
+
 uint32_t guest_fn_c3f70(uint32_t size)
 {
     uint32_t stream_address;
@@ -323,12 +352,113 @@ void guest_outp_x(uint32_t port, uint32_t value)
     keyboard_ack_pending = 1;
 }
 
+/* Virtual time. Each VGA status read advances half a 70 Hz frame, so one
+ * recovered retrace wait (two reads) is one frame. A present that follows
+ * no retrace wait (free-running loops such as the menu animation) also
+ * takes one frame. The PIT interrupt runs
+ * AIL's timer dispatch (library code, emulated here) at the programmed
+ * period, and the BIOS tick at 0x46c advances at 18.2 Hz. */
+#define VIRTUAL_RETRACE_READ_US 7143u
+#define VIRTUAL_BIOS_TICK_US 54925u
+static uint64_t virtual_time_us;
+static uint64_t virtual_time_budget_us = 600000000u; /* 10 virtual minutes */
+static uint32_t virtual_pit_us, virtual_bios_us;
+static int virtual_retrace_waited;
+static void (*virtual_frame_hook)(void *);
+static void *virtual_frame_hook_data;
+
+void ef_decomp_set_present_hook(void (*hook)(void *), void *data)
+{
+    virtual_frame_hook = hook;
+    virtual_frame_hook_data = data;
+}
+
+void ef_decomp_set_virtual_time_budget(uint64_t us)
+{
+    virtual_time_budget_us = us;
+}
+
+uint64_t ef_decomp_virtual_time_us(void)
+{
+    return virtual_time_us;
+}
+
+static void run_ail_timer_handler(ef_addr32 handler)
+{
+    switch (handler) {
+    case 0x000e28c4u: timer_tick_e28c4(); break;
+    default: stop_at_guest_boundary(handler);
+    }
+}
+
+static void virtual_pit_interrupt(uint32_t elapsed_us)
+{
+    /* AIL timer slots: handler 0x17d624, state 0x17d664 (2 = running),
+     * period 0x17d6e4 and elapsed accumulator 0x17d6a4. Slots 0..14 are
+     * claimable; slot 15 chains to the previous INT 8 at 18.2 Hz, which
+     * advance_virtual_time models directly as the BIOS tick. */
+    for (uint32_t i = 0; i < 15u; ++i) {
+        uint32_t period = EF_U32(0x0017d6e4u + 4u * i);
+        if (EF_U32(0x0017d664u + 4u * i) != 2u || period == 0u)
+            continue;
+        EF_U32(0x0017d6a4u + 4u * i) += elapsed_us;
+        if (EF_U32(0x0017d6a4u + 4u * i) >= period) {
+            EF_U32(0x0017d6a4u + 4u * i) -= period;
+            run_ail_timer_handler(EF_U32(0x0017d624u + 4u * i));
+        }
+    }
+}
+
+static void advance_virtual_time(uint32_t us)
+{
+    uint32_t pit = EF_U32(0x0017d7b2u);
+    virtual_time_us += us;
+    if (virtual_time_budget_us != 0u && virtual_time_us > virtual_time_budget_us)
+        fatal_unexpected("virtual time budget exhausted");
+    virtual_bios_us += us;
+    while (virtual_bios_us >= VIRTUAL_BIOS_TICK_US) {
+        virtual_bios_us -= VIRTUAL_BIOS_TICK_US;
+        ++EF_U32(g_runtime_segment_base + 0x46cu);
+    }
+    if (pit == 0u || pit > 1000000u)
+        return;
+    virtual_pit_us += us;
+    while (virtual_pit_us >= pit) {
+        virtual_pit_us -= pit;
+        virtual_pit_interrupt(pit);
+    }
+}
+
+int ef_decomp_capture_vga(uint8_t rgb[320 * 200 * 3])
+{
+    if (video_mode != 0x13u)
+        return 0;
+    for (uint32_t i = 0; i < 320u * 200u; ++i) {
+        const uint8_t *c = vga_palette + 3u * EF_U8(g_runtime_segment_base + 0xa0000u + i);
+        for (int k = 0; k < 3; ++k)
+            rgb[3u * i + (uint32_t)k] = (uint8_t)((c[k] << 2) | (c[k] >> 4));
+    }
+    return 1;
+}
+
+static void virtual_present(void)
+{
+    if (!virtual_retrace_waited)
+        advance_virtual_time(2u * VIRTUAL_RETRACE_READ_US);
+    virtual_retrace_waited = 0;
+    if (virtual_frame_hook)
+        virtual_frame_hook(virtual_frame_hook_data);
+}
+
 uint32_t guest_inp_x(uint32_t port)
 {
     /* The headless display completes each presentation synchronously.
      * Report retrace with display-enable bit zero for both VGA polls. */
-    if (probing && main_probe_active && port == 0x3dau)
+    if (probing && main_probe_active && port == 0x3dau) {
+        advance_virtual_time(VIRTUAL_RETRACE_READ_US);
+        virtual_retrace_waited = 1;
         return 8u;
+    }
     if (!probing || !main_probe_active ||
         (port != 0x64u && port != 0x60u))
         fatal_unexpected("keyboard controller read during TACTCOM init");
@@ -2026,16 +2156,66 @@ int32_t put_environment_f4347(ef_addr32 assignment)
     return -1;
 }
 
+/* Virtual INT 33h mouse: a two-button driver whose position and buttons
+ * come from the host front end (none in headless probes). */
+static struct {
+    int32_t x, y, min_x, max_x, min_y, max_y;
+    uint32_t buttons;
+} virtual_mouse = { 0, 0, 0, 639, 0, 199, 0u };
+
+void ef_decomp_set_mouse(int32_t x, int32_t y, uint32_t buttons)
+{
+    virtual_mouse.x = x < virtual_mouse.min_x ? virtual_mouse.min_x :
+                      x > virtual_mouse.max_x ? virtual_mouse.max_x : x;
+    virtual_mouse.y = y < virtual_mouse.min_y ? virtual_mouse.min_y :
+                      y > virtual_mouse.max_y ? virtual_mouse.max_y : y;
+    virtual_mouse.buttons = buttons & 3u;
+}
+
 void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
 {
     /* X-32 INT 21h/2511h forwards the real-mode interrupt in DS:EDX.
-     * Match the two-button mouse returned by the hybrid runtime. */
+     * The parameter block holds the interrupt number, EAX at +10 and
+     * EDX at +14; EBX, ECX, ESI and EDI travel in the call registers. */
+    uint32_t function;
     if (!x32_probe_active || in[0] != 0x2511u || in[3] != 0x196170u ||
-        EF_U16(in[3]) != 0x33u || EF_U32(in[3] + 10u) != 0u)
+        EF_U16(in[3]) != 0x33u)
         fatal_unexpected("unsupported real-mode interrupt");
     memcpy(out, in, 7u * sizeof(*out));
-    out[0] = 0xffffu;
-    out[1] = 2u;
+    function = EF_U32(in[3] + 10u) & 0xffffu;
+    switch (function) {
+    case 0u: /* reset: driver present, two buttons */
+        virtual_mouse.min_x = 0; virtual_mouse.max_x = 639;
+        virtual_mouse.min_y = 0; virtual_mouse.max_y = 199;
+        out[0] = 0xffffu;
+        out[1] = 2u;
+        break;
+    case 3u: /* buttons in BX, position in CX/DX */
+        out[0] = EF_U32(in[3] + 10u);
+        out[1] = virtual_mouse.buttons;
+        out[2] = (uint32_t)virtual_mouse.x & 0xffffu;
+        EF_U32(in[3] + 14u) = (uint32_t)virtual_mouse.y & 0xffffu;
+        break;
+    case 4u: /* set position CX/DX */
+        out[0] = EF_U32(in[3] + 10u);
+        ef_decomp_set_mouse((int16_t)in[2], (int16_t)EF_U32(in[3] + 14u),
+                            virtual_mouse.buttons);
+        break;
+    case 7u: /* horizontal range CX..DX */
+    case 8u: /* vertical range CX..DX */
+        out[0] = EF_U32(in[3] + 10u);
+        if (function == 7u) {
+            virtual_mouse.min_x = (int16_t)in[2];
+            virtual_mouse.max_x = (int16_t)EF_U32(in[3] + 14u);
+        } else {
+            virtual_mouse.min_y = (int16_t)in[2];
+            virtual_mouse.max_y = (int16_t)EF_U32(in[3] + 14u);
+        }
+        ef_decomp_set_mouse(virtual_mouse.x, virtual_mouse.y, virtual_mouse.buttons);
+        break;
+    default:
+        fatal_unexpected("unsupported INT 33h mouse function");
+    }
 }
 
 uint32_t native_video_bios(uint32_t ax)
@@ -2055,7 +2235,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
         stop_at_guest_boundary(fn);
     switch (fn) {
     case 0xc399cu: select_buffer_15b758_both(); break;
-    case 0xc3f1cu: blit_screen_c3f1c(); break;
+    case 0xc3f1cu: blit_screen_c3f1c(); virtual_present(); break;
     case 0xc3a70u: break;
     default: stop_at_guest_boundary(fn);
     }
@@ -2296,6 +2476,9 @@ int ef_decomp_probe_arena(uint32_t bss_end, ef_decomp_arena_probe *probe,
  * virtual registries. The arena owns a separate cleanup registration. */
 static void reset_virtual_services(void)
 {
+    virtual_time_us = 0u;
+    virtual_pit_us = virtual_bios_us = 0u;
+    virtual_retrace_waited = 0;
     x32_cleanup_hook = 0u;
     input_cleanup_hook = 0u;
     x32_timer_registrations = 0u;
@@ -2893,7 +3076,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x80374u && stopped != 0xeabe8u &&
         stopped != 0xeaab0u && stopped != 0xeaaf4u && stopped != 0xf9ee0u &&
         stopped != 0xc38ccu && stopped != 0x10dfecu && stopped != 0xeac48u &&
-        stopped != 0xeab44u &&
+        stopped != 0xeab44u && stopped != 0xd1da8u &&
         stopped != 0xa8a38u && stopped != 0xa8958u &&
         stopped != 0xa9130u && stopped != 0xa944cu && stopped != 0xa9724u &&
         stopped != 0xa9878u && stopped != 0xa9bd0u && stopped != 0xa9becu &&
@@ -2904,7 +3087,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
         stopped != 0x8b417u && stopped != 0x8b2d8u) {
         if (reason && reason_capacity)
-            snprintf(reason, reason_capacity, "game main did not reach an expected boundary");
+            snprintf(reason, reason_capacity, "game main stopped at unexpected boundary 0x%08x", stopped);
         return -1;
     }
     *stop_address = stopped;

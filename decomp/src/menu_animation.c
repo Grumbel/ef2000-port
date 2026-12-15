@@ -62,7 +62,6 @@ static void menu_animation_copy_effect(ef_addr32 destination)
 extern void menu_animation_copy_effect(ef_addr32 destination);
 #endif
 
-#ifndef EF_DECOMP_NATIVE
 static void draw_menu_animation_frame(ef_addr32 record)
 {
     call_e9a24_c386c();
@@ -85,8 +84,6 @@ static void fade_menu_animation_out(ef_addr32 record)
     else if (mode == 2u)
         fade_palette_out_slow_de6c4(0x00425c8cu);
 }
-
-#endif
 
 /* 0xa8bd4, 937 bytes. EAX=record, all other GPRs preserved, plain RET.
  * GUI opcode 0 at a9f4c/a9f4f is the sole direct caller; EAX result unused. */
@@ -164,12 +161,12 @@ void show_menu_animation_a8bd4(ef_addr32 source)
             fade_palette_in_slow_de5f4(0x00425c8cu);
         else
             apply_palette_d663c(0x00425c8cu);
-#ifdef EF_DECOMP_NATIVE
-        native_menu_boundary(0xeab44u);
-    }
-#else
         if (EF_U8(local + 0x10u) != 0u)
+#ifdef EF_DECOMP_NATIVE
+            native_menu_boundary(0x803c4u); /* audio panel, not modeled */
+#else
             ui_reset_active_panel();
+#endif
         if (EF_U8(record + 0x11u) != 0u &&
             EF_U8(EF_U32(record + 0x13u) + 0x0fu) != 0u)
             prepare_scrolling_text_a82f0(EF_U32(record + 0x13u));
@@ -214,13 +211,16 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         }
     }
     if (EF_U8(local + 0x10u) != 0u)
+#ifdef EF_DECOMP_NATIVE
+        native_menu_boundary(0x80400u); /* audio panel, not modeled */
+#else
         ui_reset_panel_and_release();
+#endif
     if (EF_U8(record + 0x11u) != 0u) {
         tail_jump_c3f80(EF_U32(local));
         tail_jump_c3f80(EF_U32(local + 8u));
     }
     tail_jump_c3f80(record);
-#endif
 restore_mode:
     switch_display_mode_d1e50(2u);
 }
