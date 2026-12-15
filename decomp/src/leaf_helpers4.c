@@ -138,7 +138,7 @@ void run_pending_callbacks_a5abc(void)
 
         if (EF_U8(widget + 0x3bu) & 0x80) {
             if ((EF_U8(widget + 0x3bu) & 4) && EF_U32(widget + 0xb9u) != 0)
-                ((void (*)(ef_addr32))EF_U32(widget + 0xb9u))(widget);
+                guest_callptr_eax_x(EF_U32(widget + 0xb9u), widget);
             widget = EF_U32(0x0041edfcu + i * 4u);
             EF_U8(widget + 0x3bu) = (uint8_t)(EF_U8(widget + 0x3bu) & 0x7f);
         }

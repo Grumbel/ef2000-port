@@ -2432,6 +2432,8 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     /* Text-script line handlers (0x1093d8) take the line address. */
     switch (fn) {
     case 0x10922cu: select_table_entry_10922c(arg); return;
+    /* GUI window callbacks (OnOpen etc.) take the window in EAX. */
+    case 0x00084ddcu: gui_show_summary_info_84ddc(arg); return;
     /* Pattern-file sections (0xe4010, table 0x15f944). */
     case 0xe3e50u: define_text_slot_e3e50(arg); return;
     case 0xe3eecu: load_setup_supershape_e3eec(arg); return;
@@ -2725,6 +2727,11 @@ uint32_t guest_fn_10f4df(uint32_t a0) { return (uint32_t)call_fa95f_from_start(a
 uint32_t guest_fn_1101be(uint32_t a0) { return (uint32_t)is_device_handle_1101be(a0); }
 uint32_t guest_fn_110393_x(uint32_t a0, ef_addr32 a1, uint32_t a2) { return (uint32_t)dos_write_110393(a0, a1, a2); }
 void guest_fn_a4cb4(uint32_t a0) { activate_widget_a4cb4(a0); }
+ef_addr32 guest_fn_a46cc(ef_addr32 text) { return find_named_or_abort_a46cc(text); }
+void guest_fn_a4d90(ef_addr32 text) { (void)apply_a4cb4_a4d90(text); }
+void guest_fn_a4db0(ef_addr32 a) { (void)apply_a4b80_a4db0(a); }
+void guest_fn_a73cc(ef_addr32 a, ef_addr32 b, uint32_t c) { (void)set_widget_bit6_a73cc(a, b, (uint8_t)c); }
+void guest_fn_abe44(ef_addr32 a) { copy_last_token_abe44(a); }
 uint8_t guest_fn_bc465_x(uint32_t a0) { return (uint8_t)digit_character(a0); }
 uint32_t guest_fn_e284c(uint32_t a0, uint32_t a1) { return (uint32_t)text_width_e284c(a0, a1); }
 void guest_fn_e5960(ef_addr32 a0) { compute_rect_e5960(a0); }
@@ -2747,7 +2754,10 @@ void guest_fn_fc8cc(uint32_t first, uint32_t second) { project_vertices_fc8cc(0,
 void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
 {
     (void)a; (void)b;
-    stop_at_guest_boundary(fn);
+    switch (fn) {
+    case 0x00084b74u: setup_dialog_41028(); return; /* InitPickMiss thunk */
+    default: stop_at_guest_boundary(fn);
+    }
 }
 
 void guest_callptr3_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c)
@@ -2841,6 +2851,7 @@ ef_addr32 guest_select_dialog_widget(ef_addr32 root, ef_addr32 name)
 {
     return find_widget_checked_a78bc(root, name);
 }
+ef_addr32 guest_fn_a78bc_x(ef_addr32 root, ef_addr32 name) { return find_widget_checked_a78bc(root, name); }
 /* Not yet reachable natively: argument mapping or host service pending. */
 void emit_record_pair_ab260(ef_addr32 target, ef_addr32 record)
 { (void)target; (void)record; fatal_unexpected("emit_record_pair (0xab260)"); }
@@ -2848,20 +2859,32 @@ void guest_blit_clip_ca290(ef_addr32 bitmap, ef_addr32 clip, uint32_t sx, uint32
                            uint32_t width, uint32_t height, uint32_t x, uint32_t y,
                            uint32_t stride)
 {
-    (void)bitmap; (void)clip; (void)sx; (void)sy; (void)width; (void)height;
-    (void)x; (void)y; (void)stride;
-    fatal_unexpected("clipped blit (0xca290)");
+    blit_bitmap_clipped_ca290(bitmap, clip, sx, sy, width, height, x, y, stride);
 }
 void guest_masked_blit_cd82c(uint32_t y, uint32_t x, uint32_t height, uint32_t width,
                              uint32_t sy, uint32_t sx, ef_addr32 bitmap)
 {
-    (void)y; (void)x; (void)height; (void)width; (void)sy; (void)sx; (void)bitmap;
-    fatal_unexpected("masked blit (0xcd82c)");
+    blit_masked_cd82c(0u, 0u, 0u, 0u, y, x, height, width, sy, sx, bitmap);
 }
 uint8_t dos_dispatch_int21_11f287(uint32_t *a, uint32_t *b, uint32_t *c,
                                   uint32_t *d, uint32_t *s, uint32_t *i)
 {
-    (void)a; (void)b; (void)c; (void)d; (void)s; (void)i;
+    (void)b; (void)s; (void)i;
+    if (((*a >> 8) & 0xffu) == 0x2cu) {
+        /* Get time: CH hour, CL minute, DH second, DL hundredths, from the
+         * virtual clock starting at 10:00. A query costs 1 ms so polling
+         * loops see time pass. */
+        advance_virtual_time(1000u);
+        uint64_t cs = virtual_time_us / 10000u + 36000u * 100u;
+        uint32_t hundredths = (uint32_t)(cs % 100u);
+        uint32_t seconds = (uint32_t)((cs / 100u) % 60u);
+        uint32_t minutes = (uint32_t)((cs / 6000u) % 60u);
+        uint32_t hours = (uint32_t)((cs / 360000u) % 24u);
+        *c = (*c & 0xffff0000u) | (hours << 8) | minutes;
+        *d = (*d & 0xffff0000u) | (seconds << 8) | hundredths;
+        *a &= 0xffffff00u;
+        return 0u;
+    }
     fatal_unexpected("DOS register-block INT 21h (0x11f287)");
     return 1u;
 }

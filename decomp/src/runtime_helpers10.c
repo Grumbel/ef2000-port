@@ -17,11 +17,10 @@ void update_widget_metrics_a63c0(ef_addr32 widget)
 }
 
 /* 0xa73cc, 57 bytes. Set bit 6 of the located widget's flags and refresh it. */
-ef_addr32 set_widget_bit6_a73cc(ef_addr32 key, uint32_t unused_edx, uint8_t flag)
+ef_addr32 set_widget_bit6_a73cc(ef_addr32 root, ef_addr32 name, uint8_t flag)
 {
-    ef_addr32 widget = guest_fn_a78bc(key);
+    ef_addr32 widget = guest_fn_a78bc_x(root, name);
 
-    (void)unused_edx;
     if (widget != 0) {
         uint8_t bit = flag & 1u;
 

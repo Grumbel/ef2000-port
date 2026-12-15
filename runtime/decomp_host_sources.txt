@@ -100,6 +100,7 @@ decomp/src/gui_options_reader_096.c
 decomp/src/game_helpers79.c
 decomp/src/widget_name.c
 decomp/src/gui_picture_options.c
+decomp/src/gui_callbacks_089.c
 decomp/src/parser_key_reset.c
 decomp/src/pool_block.c
 decomp/src/list_helpers.c

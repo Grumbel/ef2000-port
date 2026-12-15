@@ -2749,7 +2749,7 @@ uint32_t block_start_10d1f4(ef_addr32 block);
 
 /* runtime_helpers10.c */
 void update_widget_metrics_a63c0(ef_addr32 widget);
-ef_addr32 set_widget_bit6_a73cc(ef_addr32 key, uint32_t unused_edx, uint8_t flag);
+ef_addr32 set_widget_bit6_a73cc(ef_addr32 root, ef_addr32 name, uint8_t flag);
 void move_widget_a74bc(ef_addr32 widget, int16_t x, int16_t y);
 void show_widget_a7588(ef_addr32 widget, ef_addr32 text);
 ef_addr32 find_child_by_name_a788c(ef_addr32 widget, ef_addr32 key);
