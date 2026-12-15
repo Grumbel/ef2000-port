@@ -426,11 +426,19 @@ static uint32_t virtual_pit_us, virtual_bios_us;
 static int virtual_retrace_waited;
 static void (*virtual_frame_hook)(void *);
 static void *virtual_frame_hook_data;
+static void (*virtual_limit_hook)(void *);
+static void *virtual_limit_hook_data;
 
 void ef_decomp_set_present_hook(void (*hook)(void *), void *data)
 {
     virtual_frame_hook = hook;
     virtual_frame_hook_data = data;
+}
+
+void ef_decomp_set_time_limit_hook(void (*hook)(void *), void *data)
+{
+    virtual_limit_hook = hook;
+    virtual_limit_hook_data = data;
 }
 
 void ef_decomp_set_virtual_time_budget(uint64_t us)
@@ -473,8 +481,11 @@ static void advance_virtual_time(uint32_t us)
 {
     uint32_t pit = EF_U32(0x0017d7b2u);
     virtual_time_us += us;
-    if (virtual_time_budget_us != 0u && virtual_time_us > virtual_time_budget_us)
+    if (virtual_time_budget_us != 0u && virtual_time_us > virtual_time_budget_us) {
+        if (virtual_limit_hook)
+            virtual_limit_hook(virtual_limit_hook_data);
         fatal_unexpected("virtual time budget exhausted");
+    }
     virtual_bios_us += us;
     while (virtual_bios_us >= VIRTUAL_BIOS_TICK_US) {
         virtual_bios_us -= VIRTUAL_BIOS_TICK_US;

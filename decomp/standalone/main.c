@@ -79,6 +79,26 @@ static void dump_frame(void *data)
     }
     ++dump->written;
 }
+
+/* The menu waits for input that the headless run cannot give: end the
+ * run cleanly when the virtual time limit is reached. */
+static void time_limit_reached(void *data)
+{
+    frame_dump *dump = (frame_dump *)data;
+    fflush(stdout);
+    if (dump->dir)
+        dump_frame(dump);
+    printf("Stopped after %llu virtual seconds: the game is waiting for input, and\n"
+           "this headless build has no display or input yet.\n",
+           (unsigned long long)(ef_decomp_virtual_time_us() / 1000000u));
+    if (dump->dir)
+        printf("Wrote %u frame(s) to %s%s\n", dump->written, dump->dir,
+               dump->failed ? " (some frames could not be written)" : "");
+    else
+        puts("Pass --dump-frames DIR to save the presented frames as PPM images.");
+    fflush(stdout);
+    _exit(0);
+}
 #endif
 
 static int self_test(void)
@@ -151,6 +171,8 @@ static void print_usage(FILE *out)
           "  --data-dir DIR       game data directory (default: GAME_DIR, or the\n"
           "                       directory of --image)\n"
           "  --dump-frames DIR    write each distinct presented frame as PPM into DIR\n"
+          "  --time-limit SECONDS stop cleanly after this much virtual game time\n"
+          "                       (default 600; 0 runs until the game stops)\n"
           "  --original-config    read EF2000.CFG unchanged; by default the startup\n"
           "                       probe sees MUSIC, SOUNDFX and SPEECH switched off,\n"
           "                       since sound is not implemented (the file on disk\n"
@@ -294,6 +316,7 @@ static int standalone_main(int argc, char **argv)
     int self_test_only = 0, original_config = 0, options_done = 0, i;
     static frame_dump dump;
     char *found_image = NULL;
+    unsigned long time_limit = 600u;
 
     if (argc == 1) {
         print_usage(stderr);
@@ -342,6 +365,14 @@ static int standalone_main(int argc, char **argv)
             if (dump.dir)
                 return usage_error("--dump-frames given twice", NULL);
             dump.dir = value;
+        } else if ((matched = option_value(argc, argv, &i, "--time-limit", &value)) != 0) {
+            char *end;
+            if (matched < 0)
+                return usage_error("--time-limit needs a number of seconds", NULL);
+            errno = 0;
+            time_limit = strtoul(value, &end, 10);
+            if (*end || errno || value[0] == '-' || time_limit > 86400u * 365u)
+                return usage_error("--time-limit is not a number of seconds:", value);
         } else if ((matched = option_value(argc, argv, &i, "--probe", &value)) != 0) {
             const char *probe;
             if (matched < 0)
@@ -410,6 +441,8 @@ static int standalone_main(int argc, char **argv)
         }
         ef_decomp_set_present_hook(dump_frame, &dump);
     }
+    ef_decomp_set_virtual_time_budget((uint64_t)time_limit * 1000000u);
+    ef_decomp_set_time_limit_hook(time_limit_reached, &dump);
     {
         ef_decomp_image_info info;
         char reason[256];

@@ -251,6 +251,9 @@ void ef_decomp_set_present_hook(void (*hook)(void *), void *data);
 uint64_t ef_decomp_virtual_time_us(void);
 /* Fail the probe once this much virtual time has passed (0 = unlimited). */
 void ef_decomp_set_virtual_time_budget(uint64_t us);
+/* Called when the budget runs out instead of failing the probe; the
+ * hook must not return (a front end reports and exits). */
+void ef_decomp_set_time_limit_hook(void (*hook)(void *), void *data);
 
 /* Convert the current 320x200 mode 0x13 screen (guest 0xa0000 through the
  * virtual DAC) to RGB24. Returns 0 when no 256-colour mode is active. */
