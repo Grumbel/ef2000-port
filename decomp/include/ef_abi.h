@@ -4741,6 +4741,11 @@ int16_t add_virtual_ports_f90ac(ef_addr32 head, ef_addr32 tail, ef_addr32 units,
 uint32_t byte_swap32_c1bd0(uint32_t value);
 uint32_t swap_low_word_c1c1c(uint32_t value);
 uint8_t read_ilbm_header_c1cbc(void);
+/* iff_screen.c */
+void read_ilbm_palette_c1d94(void);
+void copy_screen_row_c2f14(uint32_t row, ef_addr32 pixels);
+void scale_row_c2f3c(ef_addr32 dest, ef_addr32 source);
+void decode_iff_screen_c3000(void);
 void mark_matching_records_cb184(uint32_t x, uint32_t y, uint32_t type, uint32_t count, ef_addr32 list);
 void apply_campaign_record_events_cafc8(ef_addr32 list, ef_addr32 events, int32_t count); /* 0xcafc8 EAX/EDX/EBX */
 void clear_indexed_subentry_flags_cb614(ef_addr32 list, ef_addr32 table, uint32_t count);
@@ -8842,6 +8847,8 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_fn_c3584 modify [eax ebx ecx edx]
 #pragma aux decode_iff_body_c3584 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
 #pragma aux planes_to_pixels_c1ee8 modify [eax ebx edx]
+#pragma aux copy_screen_row_c2f14 modify [eax edx]
+#pragma aux scale_row_c2f3c modify [eax edx]
 #pragma aux guest_callptr_esi_carry_x parm [eax] [esi] value [al] modify [eax ebx ecx edx esi edi]
 #pragma aux guest_callptr_esi_x parm [eax] [esi] modify [eax ebx ecx edx esi edi]
 #pragma aux guest_callptr_esi_frame_x parm [eax] [esi] [edx] modify [eax ebx ecx edx esi edi]

@@ -1,0 +1,100 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000c2f14",
+  "function_size": 39,
+  "max_instructions": 20000,
+  "notes": "Rows through the dword row-offset table at 0x163200.",
+  "cases": [
+    {
+      "name": "row0",
+      "registers": {
+        "eax": "0x00000000",
+        "ebx": "0xb23a3e31",
+        "ecx": "0x0f2aef6f",
+        "edx": "0x00210000",
+        "esi": "0x6c759f96",
+        "edi": "0x5782b773",
+        "ebp": "0xaa123690"
+      },
+      "memory": [
+        {
+          "address": "0x15b744",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x15b754",
+          "hex": "00003000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "400000005000000060000000700000008000000090000000a0000000b0000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "e4bc96ef23d9d005c9ba9af03b8e2dff"
+        }
+      ]
+    },
+    {
+      "name": "row5",
+      "registers": {
+        "eax": "0x00000005",
+        "ebx": "0xde4bcd5f",
+        "ecx": "0xc5593cca",
+        "edx": "0x00210000",
+        "esi": "0x5df4799e",
+        "edi": "0x7ac710f0",
+        "ebp": "0x5d0e19ea"
+      },
+      "memory": [
+        {
+          "address": "0x15b744",
+          "hex": "25000000"
+        },
+        {
+          "address": "0x15b754",
+          "hex": "00003000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "40000000650000008a000000af000000d4000000f90000001e01000043010000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "a105744a6c99e962ad571b0d2a52bfc3a76cbd627b851ab26d18833cb562f7dc9d1d0497fe"
+        }
+      ]
+    },
+    {
+      "name": "wide",
+      "registers": {
+        "eax": "0x00000002",
+        "ebx": "0x3fafbb79",
+        "ecx": "0xf7859949",
+        "edx": "0x00210000",
+        "esi": "0x8217a649",
+        "edi": "0x1d0b733e",
+        "ebp": "0x80e4f272"
+      },
+      "memory": [
+        {
+          "address": "0x15b744",
+          "hex": "40010000"
+        },
+        {
+          "address": "0x15b754",
+          "hex": "00003000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "4000000080010000c0020000000400004005000080060000c007000000090000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "2228eb52a3617747778939a18e180bc4a2da1e65813e92e16b6d143d0343f02d2fb17797f853c78510cef9d18bcaa900f0f3fc2b3d0ac72357f1357d14eda0b878700eb3519bfc9ec362ec311edd39debcf4c1b2b41fe718996eb1d7500d3871bd96f09642f0943c1eafae6c57f32ac494101727a9dc8d8e12816c4c971072535c5921b473684b63777f6baeb41fbcc1189031a7c981df8b1c32444f4cbeabf10df54da98ecacb2d3aaff0ec0085fd9707b56b0726346c1716453d1f1b0f6c949a1d6268d56e3eae4a983eeca0840e38d0e0fa7a713a89d852150feba00077377acb181bebaddf5eb48f6dd7449d9c38d129b5563e558af214d431b2abe18c09c9ccb41a9f5e8d61fd73dd080be1e8483346f1c62ef226e52ee6ce8f9c9d39b2bc37d6013fda91597428b74307a7e361a564c4f32e84feae6ccc1d6e054b0c10"
+        }
+      ]
+    }
+  ]
+}

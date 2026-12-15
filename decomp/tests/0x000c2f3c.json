@@ -1,0 +1,140 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000c2f3c",
+  "function_size": 67,
+  "max_instructions": 40000,
+  "notes": "Picture width word 0x41f3a8 to screen width 0x15b744.",
+  "cases": [
+    {
+      "name": "stretch",
+      "registers": {
+        "eax": "0x00220000",
+        "ebx": "0xdc1f53ff",
+        "ecx": "0x79ec869a",
+        "edx": "0x00210000",
+        "esi": "0xe96cc085",
+        "edi": "0x4d9ce0bf",
+        "ebp": "0x95a6652b"
+      },
+      "memory": [
+        {
+          "address": "0x41f3a8",
+          "hex": "0500"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "0d000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "749024685e10cdf3145807484a"
+        }
+      ]
+    },
+    {
+      "name": "shrink",
+      "registers": {
+        "eax": "0x00220000",
+        "ebx": "0xaad05f88",
+        "ecx": "0xdc8a51e8",
+        "edx": "0x00210000",
+        "esi": "0xff1d3816",
+        "edi": "0xc6815481",
+        "ebp": "0x8fafd995"
+      },
+      "memory": [
+        {
+          "address": "0x41f3a8",
+          "hex": "0d00"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "05000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "cd0bc819ba08ca91a6e1ae1d8ad440d336ec141bca"
+        }
+      ]
+    },
+    {
+      "name": "same",
+      "registers": {
+        "eax": "0x00220000",
+        "ebx": "0x6f7b196e",
+        "ecx": "0x0969283c",
+        "edx": "0x00210000",
+        "esi": "0x4580a354",
+        "edi": "0x9c1d4e07",
+        "ebp": "0xd3b8fcdf"
+      },
+      "memory": [
+        {
+          "address": "0x41f3a8",
+          "hex": "0800"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "08000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "ff8a65760cf580075afb92fff9ecb650"
+        }
+      ]
+    },
+    {
+      "name": "640",
+      "registers": {
+        "eax": "0x00220000",
+        "ebx": "0xe9fe5f50",
+        "ecx": "0xea778aae",
+        "edx": "0x00210000",
+        "esi": "0x7a8e986e",
+        "edi": "0xc7fc1f1d",
+        "ebp": "0xda64b086"
+      },
+      "memory": [
+        {
+          "address": "0x41f3a8",
+          "hex": "8002"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "80020000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "5c4c3005768288b08f0008697f577da907ea50ac3cb6895713f3f5269eb299b6bf24d41249e9334feaeb07825eb2bbbe91d3bc38c48da19ccc822185c40d6278d5b02f7e315a5dcca90f1348e5b135826d5d0b24af4d1959f6d712b30afee74db2ae8ac8bfcfe0936b4eab517068ccb3c861adbff4a1a71a35f9204a0eff7048852dfaeb6223cdb8975dc254a11ce8bb84f87ab773d4be4fcf15967e00f711c8cd26ab9b942f23df4a2a0a5431643a193db280681049911c0b94e0fd95d13b11a0c8c25028ddfb14c86da12fd543a99984b787583e9dc9dd3ff6a1ef288df57dc06b012fd8dfc5142dd7c37392beae70d24d94ed635451213a57cc635bb4de6a0c64aa4848d8baff38502b6ec3770a8bdeba3684ff93031fcb3666391e9619482e2863a70d886200c333120c491fc56c685a94b792ab97ff5f9b35dfa70770212a7879eda9cd4325f0b5f4d03e9d37cf9472b532073b38d2fb782c8fee3db2a94e71207a918206f286cdcebdabc502771d66cb25caf0d32abe848562903ed6bfe0c6cd9f31fef1e42f3c156f6eeb26d3a3d3ae52e51155e66aa090741cc0abb0c7285dbde4d2a8c395c46eab755e1abc4114ffe1585d0f09a2578b45d330c276d2f2be87e77226e28c09918a018a9f081eab7e57d1831bb11bf625aa23b9c0ad3fa43b70b29e8ab13a85104589a33fc4a35600549fc263d0b32e05afdc9f75e212701b848708d83060ef906b9c85ebf13db01b940cee3ba1408cd19ec6ac31eea6255bf1899e72a3dcca56ccecbd5f7bb953b4728a3da075e025286c102b61de08a46dbc461a876e58dbcc344b65506934c633ca38c986e60dfa17bc32631c9e1164031f6861070e66c4357694dbd14debea6cde8646fed93656662e4c9ef75113be4e88d58e23b8"
+        }
+      ]
+    },
+    {
+      "name": "one",
+      "registers": {
+        "eax": "0x00220000",
+        "ebx": "0x62f074ec",
+        "ecx": "0x4d889510",
+        "edx": "0x00210000",
+        "esi": "0xbe65347e",
+        "edi": "0x0d5cca3c",
+        "ebp": "0x8fc0a2aa"
+      },
+      "memory": [
+        {
+          "address": "0x41f3a8",
+          "hex": "0100"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "04000000"
+        },
+        {
+          "address": "0x210000",
+          "hex": "056b27f883da69887d"
+        }
+      ]
+    }
+  ]
+}

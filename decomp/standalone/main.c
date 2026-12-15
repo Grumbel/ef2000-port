@@ -813,6 +813,10 @@ int main(int argc, char **argv)
             }
         }
         if (startup_run) {
+            /* Palette fades change the screen without presenting it:
+             * keep the screen as the run left it. */
+            if (dump.dir)
+                dump_frame(&dump);
             if (dump.dir)
                 printf("Wrote %u frame(s) to %s%s\n", dump.written, dump.dir,
                        dump.failed ? " (some frames could not be written)" : "");

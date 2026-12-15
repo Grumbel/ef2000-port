@@ -132,3 +132,5 @@ decomp/src/runtime_helpers27.c
 decomp/src/leaf_helpers7.c
 decomp/src/runtime_indexed.c
 decomp/src/mission_command.c
+decomp/src/menu_picture.c
+decomp/src/iff_screen.c

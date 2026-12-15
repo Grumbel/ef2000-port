@@ -1,0 +1,242 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000c3000",
+  "function_size": 336,
+  "max_instructions": 2000000,
+  "notes": "Random ILBM BODY rows (literal and repeat runs) scaled to the screen; real callees; stackavail 0xdcb74 has room (stack base 0x1000). No case is narrower than the screen: the original copies the first row unscaled, so the screen columns past the picture width come from uninitialized stack (0xc2f3c covers horizontal stretching).",
+  "cases": [
+    {
+      "name": "stretch_rows",
+      "registers": {
+        "eax": "0x60384bea",
+        "ebx": "0x73a1ae55",
+        "ecx": "0x3d94e66a",
+        "edx": "0x5318c444",
+        "esi": "0xd6c77687",
+        "edi": "0xec2169d4",
+        "ebp": "0x2a28c299"
+      },
+      "memory": [
+        {
+          "address": "0x200000",
+          "hex": "464f524d00000050494c424d424d4844000000140010000400000000040001000000010100100004424f4459000000270190ce011d78ff9fffccff6bffd2ff52ffefffa301f3940152d3016845016f34014295ff69ff7a00"
+        },
+        {
+          "address": "0x41f3bc",
+          "hex": "00002000"
+        },
+        {
+          "address": "0x41f3c0",
+          "hex": "58002000"
+        },
+        {
+          "address": "0x41f3a0",
+          "hex": "0c002000"
+        },
+        {
+          "address": "0x41f3a8",
+          "hex": "10000400"
+        },
+        {
+          "address": "0x146e34",
+          "hex": "04"
+        },
+        {
+          "address": "0x146e38",
+          "hex": "02000000"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "100000000a000000"
+        },
+        {
+          "address": "0x15b754",
+          "hex": "00003000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "00000000100000002000000030000000400000005000000060000000700000008000000090000000"
+        },
+        {
+          "address": "0x132a40",
+          "hex": "00100000"
+        }
+      ]
+    },
+    {
+      "name": "shrink",
+      "registers": {
+        "eax": "0x0de55b13",
+        "ebx": "0x309ba8e2",
+        "ecx": "0x5860382f",
+        "edx": "0xbd485245",
+        "esi": "0x449de4a0",
+        "edi": "0x59e5e056",
+        "ebp": "0x03681a5f"
+      },
+      "memory": [
+        {
+          "address": "0x200000",
+          "hex": "464f524d00000170494c424d424d4844000000140020000c0000000008000100000001010020000c424f44590000014703298fcb0cfd62038c9e8e18fd170398293f56fd99039873db9203268cec88fd82fd5103576357a703f0cad634036a2d249efd020383727536034d8b53de0372936d5ffd1e031c23940bfd8dfd60034690fc82fd7603ddc1df28036501103d039faf6618032b8388eafdbbfda8fd00fd7f030b799ffb0368606a62fdd5fd01fd06fdd0031eebdf67fd8203ca00f1c7fde8fd3ffd83fdadfdcafd13fdf8fdb3034cdb7126fd44fd5c034884b6d703933be3dafde803960ec2fbfd260361adafe4030314f056fd7dfdb90353140bdefda703ac7c4249032d32bdf80350bc1845fd25fda8fd50fd580359431277fd41030c1a65f3fd3f03379a4bd80326155a000353cdd47cfd720304fa88defd51fd18039168614cfd6dfd5d039bf77fb4fd61fddbfdb103ef7e2c7c03c211c06d030c82cd68035ae4eb9efd5afd6ffd95035a8103e5033f1ac58300"
+        },
+        {
+          "address": "0x41f3bc",
+          "hex": "00002000"
+        },
+        {
+          "address": "0x41f3c0",
+          "hex": "78012000"
+        },
+        {
+          "address": "0x41f3a0",
+          "hex": "0c002000"
+        },
+        {
+          "address": "0x41f3a8",
+          "hex": "20000c00"
+        },
+        {
+          "address": "0x146e34",
+          "hex": "08"
+        },
+        {
+          "address": "0x146e38",
+          "hex": "04000000"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "1000000005000000"
+        },
+        {
+          "address": "0x15b754",
+          "hex": "00003000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "0000000010000000200000003000000040000000"
+        },
+        {
+          "address": "0x132a40",
+          "hex": "00100000"
+        }
+      ]
+    },
+    {
+      "name": "same",
+      "registers": {
+        "eax": "0x679c8ec6",
+        "ebx": "0x73131803",
+        "ecx": "0x9a9e3fae",
+        "edx": "0xca79192b",
+        "esi": "0x5766c815",
+        "edi": "0x159de12c",
+        "ebp": "0xf46d23c7"
+      },
+      "memory": [
+        {
+          "address": "0x200000",
+          "hex": "464f524d0000002e494c424d424d4844000000140008000300000000010001000000010100080003424f445900000006008500a700b0"
+        },
+        {
+          "address": "0x41f3bc",
+          "hex": "00002000"
+        },
+        {
+          "address": "0x41f3c0",
+          "hex": "36002000"
+        },
+        {
+          "address": "0x41f3a0",
+          "hex": "0c002000"
+        },
+        {
+          "address": "0x41f3a8",
+          "hex": "08000300"
+        },
+        {
+          "address": "0x146e34",
+          "hex": "01"
+        },
+        {
+          "address": "0x146e38",
+          "hex": "01000000"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "0800000003000000"
+        },
+        {
+          "address": "0x15b754",
+          "hex": "00003000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "000000000800000010000000"
+        },
+        {
+          "address": "0x132a40",
+          "hex": "00100000"
+        }
+      ]
+    },
+    {
+      "name": "tall",
+      "registers": {
+        "eax": "0x436f7516",
+        "ebx": "0x3a0d1fab",
+        "ecx": "0xa43da050",
+        "edx": "0x29b79fc8",
+        "esi": "0x836d96cc",
+        "edi": "0x07c0b1b0",
+        "ebp": "0xcffc9088"
+      },
+      "memory": [
+        {
+          "address": "0x200000",
+          "hex": "464f524d0000004c494c424d424d4844000000140018000200000000050001000000010100180002424f445900000024fed602a1297e02100b6f022c41b402c2df28fe4002179a8f02271fa302ed4b46027b1588"
+        },
+        {
+          "address": "0x41f3bc",
+          "hex": "00002000"
+        },
+        {
+          "address": "0x41f3c0",
+          "hex": "54002000"
+        },
+        {
+          "address": "0x41f3a0",
+          "hex": "0c002000"
+        },
+        {
+          "address": "0x41f3a8",
+          "hex": "18000200"
+        },
+        {
+          "address": "0x146e34",
+          "hex": "05"
+        },
+        {
+          "address": "0x146e38",
+          "hex": "03000000"
+        },
+        {
+          "address": "0x15b744",
+          "hex": "1800000009000000"
+        },
+        {
+          "address": "0x15b754",
+          "hex": "00003000"
+        },
+        {
+          "address": "0x163200",
+          "hex": "00000000180000003000000048000000600000007800000090000000a8000000c0000000"
+        },
+        {
+          "address": "0x132a40",
+          "hex": "00100000"
+        }
+      ]
+    }
+  ]
+}

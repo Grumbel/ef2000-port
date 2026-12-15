@@ -2434,6 +2434,17 @@ ef_addr32 native_iff_frame(void)
     return TACTCOM_PROBE_FRAME;
 }
 
+/* IFF driver hooks installed by 0xc3430; the "war " format's set
+ * (0xc3150, 0xc3170, 0xc31cc) is not recovered yet. */
+void guest_callptr0_x(ef_addr32 fn)
+{
+    switch (fn) {
+    case 0xc1d94u: read_ilbm_palette_c1d94(); break;
+    case 0xc3000u: decode_iff_screen_c3000(); break;
+    default: stop_at_guest_boundary(fn);
+    }
+}
+
 uint32_t guest_callptr0_ret_x(ef_addr32 fn)
 {
     if (fn == 0xc1cbcu)
@@ -2533,7 +2544,7 @@ void native_menu_interval(ef_addr32 dest, int32_t interval)
 }
 
 void menu_op_a8bd4(ef_addr32 argument) { show_menu_animation_a8bd4(argument); }
-void menu_op_a8a38(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8a38u); }
+void menu_op_a8a38(ef_addr32 argument) { show_menu_picture_a8a38(argument); }
 void menu_op_a8958(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa8958u); }
 void menu_op_a9130(ef_addr32 argument) { (void)argument; stop_at_guest_boundary(0xa9130u); }
 void menu_op_a944c(void) { stop_at_guest_boundary(0xa944cu); }
@@ -3258,7 +3269,9 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
         stopped != 0xa9d0cu && stopped != 0xcd554u &&
         stopped != 0xfc3d0u && stopped != 0xf4347u &&
         stopped != 0x10dc7fu && stopped != 0x11d24eu &&
-        stopped != 0x8b417u && stopped != 0x8b2d8u) {
+        stopped != 0x8b417u && stopped != 0x8b2d8u && stopped != 0x84cfcu &&
+        stopped != 0xc3000u && stopped != 0xc3150u && stopped != 0xc3170u &&
+        stopped != 0xc31ccu) {
         if (reason && reason_capacity)
             snprintf(reason, reason_capacity, "game main stopped at unexpected boundary 0x%08x", stopped);
         return -1;
