@@ -29,6 +29,9 @@ static int root_fd = -1;
 static FILE *streams[FILE_SLOTS];
 static uint8_t *members[FILE_SLOTS];
 static int archives_enabled;
+static char override_name[64];
+static uint8_t *override_data;
+static size_t override_size;
 
 void ef_decomp_files_enable_archives(void)
 {
@@ -113,12 +116,60 @@ static int open_component(int directory, const char *name, int last)
     return result;
 }
 
+int ef_decomp_files_override(const char *name, const void *data, size_t size)
+{
+    uint8_t *copy = NULL;
+    if (name && strlen(name) >= sizeof(override_name))
+        return -1;
+    if (name && size && !(copy = (uint8_t *)malloc(size)))
+        return -1;
+    free(override_data);
+    override_data = copy;
+    override_size = name ? size : 0u;
+    if (copy)
+        memcpy(copy, data, size);
+    strcpy(override_name, name ? name : "");
+    return 0;
+}
+
+/* A top-level file replaced in memory: each open gets its own unlinked
+ * temporary copy, so seeks on one handle never move another. */
+static int open_override(const char *path)
+{
+    FILE *copy;
+    int fd;
+    if (!override_name[0])
+        return -2;
+    if (isalpha((unsigned char)path[0]) && path[1] == ':')
+        path += 2;
+    while (*path == '/' || *path == '\\')
+        path++;
+    if (!ascii_same_name(path, override_name))
+        return -2;
+    if (!(copy = tmpfile()))
+        return -1;
+    if ((override_size && fwrite(override_data, 1, override_size, copy) != override_size) ||
+        fflush(copy) != 0 || (fd = dup(fileno(copy))) < 0) {
+        fclose(copy);
+        return -1;
+    }
+    fclose(copy);
+    if (lseek(fd, 0, SEEK_SET) != 0) {
+        close(fd);
+        return -1;
+    }
+    return fd;
+}
+
 /* Skip a DOS drive prefix, but never permit '..', alternate streams or
  * symlinks to escape the explicitly selected directory. */
 static int open_dos_path(const char *path)
 {
     const char *cursor = path;
-    int directory, result = -1;
+    int directory, result = open_override(path);
+    if (result != -2)
+        return result;
+    result = -1;
     if (isalpha((unsigned char)cursor[0]) && cursor[1] == ':')
         cursor += 2;
     directory = openat(root_fd, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);

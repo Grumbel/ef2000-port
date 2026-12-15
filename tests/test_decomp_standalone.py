@@ -73,12 +73,44 @@ class DecompStandaloneTests(unittest.TestCase):
             self.assertIn('high-score comparison: passed', result.stdout)
 
             default = subprocess.run([str(executable)], capture_output=True,
-                                     text=True, check=True)
-            self.assertIn('TACTCOM', default.stdout)
+                                     text=True)
+            self.assertEqual(default.returncode, 2)
+            self.assertIn('Usage: ef2000-decomp [OPTIONS] GAME_DIR', default.stderr)
+
+            usage = subprocess.run([str(executable), '--help'],
+                                   capture_output=True, text=True, check=True)
+            self.assertIn('--dump-frames DIR', usage.stdout)
+            self.assertIn('x32-tactcom-ail-finish', usage.stdout)
+
+            probes = subprocess.run([str(executable), '--list-probes'],
+                                    capture_output=True, text=True, check=True)
+            self.assertEqual(probes.stdout.split()[0], 'startup')
+            self.assertEqual(len(probes.stdout.split()), 21)
 
             invalid = subprocess.run([str(executable), '--data-dir', '/unused'],
                                      capture_output=True, text=True)
             self.assertEqual(invalid.returncode, 2)
+            self.assertIn("--data-dir is not a directory: '/unused'", invalid.stderr)
+
+            for arguments, message in [
+                (['--frobnicate', directory], "unknown option '--frobnicate'"),
+                (['--probe', 'nope', directory], "unknown probe (see --list-probes): 'nope'"),
+                (['--probe-nope', directory], "unknown probe option"),
+                ([directory, '--dump-frames'], '--dump-frames needs a directory'),
+                (['--probe-main', '--probe-arena', directory], 'only one probe'),
+                ([directory, directory], 'only one GAME_DIR'),
+                (['--data-dir', directory], 'no game given'),
+                (['--self-test', directory], '--self-test takes no other arguments'),
+            ]:
+                result = subprocess.run([str(executable), *arguments],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2, arguments)
+                self.assertIn(message, result.stderr)
+
+            missing = subprocess.run([str(executable), directory],
+                                     capture_output=True, text=True)
+            self.assertEqual(missing.returncode, 1)
+            self.assertIn('no _EF2000.EXE here', missing.stderr)
 
             bad_image = Path(directory) / '_EF2000.EXE'
             bad_image.write_bytes(b'not original game data')
@@ -86,6 +118,17 @@ class DecompStandaloneTests(unittest.TestCase):
                                       capture_output=True, text=True)
             self.assertEqual(rejected.returncode, 1)
             self.assertIn('unsupported executable SHA-256', rejected.stderr)
+            self.assertIn('docs/executable.md', rejected.stderr)
+
+            # A lowercase name in a game directory is found like on DOS.
+            game = Path(directory) / 'game'
+            game.mkdir()
+            (game / '_ef2000.exe').write_bytes(b'not original game data')
+            by_directory = subprocess.run([str(executable), str(game) + '/'],
+                                          capture_output=True, text=True)
+            self.assertEqual(by_directory.returncode, 1)
+            self.assertIn(str(game) + '/_ef2000.exe: unsupported executable SHA-256',
+                          by_directory.stderr)
 
             unsupported = subprocess.run([
                 str(executable), '--image', str(bad_image), '--probe-arena',
@@ -462,8 +505,20 @@ class DecompStandaloneTests(unittest.TestCase):
                     startup = subprocess.run([
                         str(executable), '--image', original,
                         '--data-dir', directory, '--probe-startup',
+                        '--original-config',
                     ], capture_output=True, text=True, check=True)
                     self.assertIn('game main stopped at ' + boundary, startup.stdout)
+                # By default the startup probe reads EF2000.CFG with all
+                # sound switched off, without touching the file itself.
+                sound_on = b'SOUNDFX=1,127\r\nSPEECH=1\r\nMUSIC=1,127\r\n'
+                (Path(directory) / 'EF2000.CFG').write_bytes(sound_on)
+                startup = subprocess.run([
+                    str(executable), '--image', original,
+                    '--data-dir', directory,
+                ], capture_output=True, text=True, check=True)
+                self.assertIn('MUSIC, SOUNDFX and SPEECH off', startup.stdout)
+                self.assertIn('game main stopped at 0x000c3430', startup.stdout)
+                self.assertEqual((Path(directory) / 'EF2000.CFG').read_bytes(), sound_on)
                 # With audio off, missing manifests are optional. Once a
                 # manifest exists, its names and packed records must fit.
                 shapes = Path(directory) / '3'

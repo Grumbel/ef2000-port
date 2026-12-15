@@ -5,6 +5,7 @@
 #include "ef_guest_memory.h"
 
 #include <openssl/sha.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -124,7 +125,9 @@ int ef_decomp_load_executable(const char *path, ef_decomp_image_info *info,
     }
     input = fopen(path, "rb");
     if (!input) {
-        set_reason(reason, reason_capacity, "cannot open original executable");
+        if (reason && reason_capacity)
+            snprintf(reason, reason_capacity, "cannot open original executable: %s",
+                     strerror(errno));
         return -1;
     }
     if (fseek(input, 0, SEEK_END) != 0 ||
@@ -149,7 +152,11 @@ int ef_decomp_load_executable(const char *path, ef_decomp_image_info *info,
     for (i = 0; i < SHA256_DIGEST_LENGTH; ++i)
         snprintf(actual_digest + i * 2, 3, "%02x", digest[i]);
     if (strcmp(actual_digest, expected_digest) != 0) {
-        set_reason(reason, reason_capacity, "unsupported executable SHA-256");
+        if (reason && reason_capacity)
+            snprintf(reason, reason_capacity,
+                     "unsupported executable SHA-256 %s; only the German _EF2000.EXE "
+                     "%.16s... is supported (see docs/executable.md)",
+                     actual_digest, expected_digest);
         goto finish;
     }
     if (ef_decomp_decode_layout(bytes, (size_t)file_size, &layout) != 0 ||

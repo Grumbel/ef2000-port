@@ -4,6 +4,7 @@
 #ifndef EF2000_DECOMP_FILES_H
 #define EF2000_DECOMP_FILES_H
 
+#include <stddef.h>
 #include <stdint.h>
 #include "decomp_image.h"
 
@@ -17,6 +18,10 @@ void ef_decomp_files_enable_archives(void);
 int ef_decomp_files_begin(const char *directory);
 int ef_decomp_files_enabled(void);
 void ef_decomp_files_end(void);
+
+/* Serve SIZE bytes of DATA for the top-level DOS file NAME instead of the
+ * file in the data directory, which stays untouched. NULL NAME clears it. */
+int ef_decomp_files_override(const char *name, const void *data, size_t size);
 
 /* Probe-only uncompressed read: 1 read, 0 absent, -1 compressed/unsupported. */
 int ef_decomp_files_read_plain(uint32_t path, uint32_t dest, uint32_t length);

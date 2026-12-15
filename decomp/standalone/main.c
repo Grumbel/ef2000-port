@@ -5,13 +5,25 @@
  * This is a bootstrap, not the still-unrecovered EF2000 game entry point.
  * These two globals are fixture data, not the original game's initializers. */
 
+#if !defined(__WATCOMC__)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(__WATCOMC__)
+#include <dirent.h>
+#include <errno.h>
+#include <strings.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 #include "ef_abi.h"
 #include "ef_globals.h"
 #if !defined(__WATCOMC__)
+#include "decomp_files.h"
 #include "decomp_image.h"
 #include "decomp_startup.h"
 #endif
@@ -26,10 +38,11 @@ ef_hiscore_entry g_hiscore_table[10];
 #endif
 
 #if !defined(__WATCOMC__)
-/* --dump-frames DIR: write each distinct presented 320x200 frame as PPM. */
+/* --dump-frames DIR: write each distinct presented frame as PPM. */
 typedef struct frame_dump {
     const char *dir;
     unsigned written;
+    int failed;
     unsigned last_width, last_height;
     uint8_t last[EF_DECOMP_CAPTURE_MAX], rgb[EF_DECOMP_CAPTURE_MAX];
 } frame_dump;
@@ -41,6 +54,7 @@ static void dump_frame(void *data)
     FILE *out;
     unsigned width, height;
     size_t bytes;
+    int ok;
     if (!ef_decomp_capture_vga(dump->rgb, &width, &height))
         return;
     bytes = (size_t)width * height * 3u;
@@ -53,11 +67,16 @@ static void dump_frame(void *data)
     snprintf(path, sizeof(path), "%s/frame-%05u-%07llu.ppm", dump->dir, dump->written,
              (unsigned long long)(ef_decomp_virtual_time_us() / 1000u));
     out = fopen(path, "wb");
-    if (!out)
+    ok = out && fprintf(out, "P6\n%u %u\n255\n", width, height) >= 0 &&
+         fwrite(dump->rgb, 1, bytes, out) == bytes;
+    if (out && fclose(out) != 0)
+        ok = 0;
+    if (!ok) {
+        if (!dump->failed)
+            fprintf(stderr, "ef2000-decomp: cannot write %s: %s\n", path, strerror(errno));
+        dump->failed = 1;
         return;
-    fprintf(out, "P6\n%u %u\n255\n", width, height);
-    fwrite(dump->rgb, 1, bytes, out);
-    fclose(out);
+    }
     ++dump->written;
 }
 #endif
@@ -81,69 +100,333 @@ static int self_test(void)
     return 0;
 }
 
+#if defined(__WATCOMC__)
 int main(int argc, char **argv)
 {
     if (argc == 2 && strcmp(argv[1], "--help") == 0) {
-#if defined(__WATCOMC__)
         puts("Usage: ef2000-decomp [--help | --self-test]");
-#else
-        puts("Usage: ef2000-decomp [--help | --self-test | --image _EF2000.EXE [--data-dir DIR] [--dump-frames DIR] [--probe-arena | --probe-startup | --probe-main | --probe-main-exit | --probe-main-channel | --probe-x32 | --probe-x32-vectors | --probe-x32-traps | --probe-x32-input | --probe-x32-timer | --probe-x32-tactcom | --probe-x32-tactcom-timer | --probe-x32-tactcom-ail | --probe-x32-tactcom-ail-irq | --probe-x32-tactcom-ail-vectors | --probe-x32-tactcom-ail-callback | --probe-x32-tactcom-ail-module | --probe-x32-tactcom-ail-slot | --probe-x32-tactcom-ail-rate | --probe-x32-tactcom-ail-start | --probe-x32-tactcom-ail-finish]]");
-#endif
         puts("Standalone recovered-source bootstrap; gameplay is not implemented.");
         return 0;
     }
-#if !defined(__WATCOMC__)
-    if (argc >= 3 && strcmp(argv[1], "--image") == 0) {
-        ef_decomp_image_info info;
-        char reason[128];
-        char *image_dir;
-        const char *data_dir = NULL;
-        const char *probe_type = NULL;
-        static frame_dump dump;
-        int i;
-        for (i = 3; i < argc; i++) {
-            if (strcmp(argv[i], "--data-dir") == 0 && i + 1 < argc && !data_dir) {
-                data_dir = argv[++i];
-            } else if (strcmp(argv[i], "--dump-frames") == 0 && i + 1 < argc && !dump.dir) {
-                dump.dir = argv[++i];
-                ef_decomp_set_present_hook(dump_frame, &dump);
-            } else if ((strcmp(argv[i], "--probe-arena") == 0 ||
-                        strcmp(argv[i], "--probe-startup") == 0 ||
-                        strcmp(argv[i], "--probe-main") == 0 ||
-                        strcmp(argv[i], "--probe-main-exit") == 0 ||
-                        strcmp(argv[i], "--probe-main-channel") == 0 ||
-                        strcmp(argv[i], "--probe-x32") == 0 ||
-                        strcmp(argv[i], "--probe-x32-vectors") == 0 ||
-                        strcmp(argv[i], "--probe-x32-traps") == 0 ||
-                        strcmp(argv[i], "--probe-x32-input") == 0 ||
-                        strcmp(argv[i], "--probe-x32-timer") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-timer") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-irq") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-vectors") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-callback") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-module") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-slot") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-rate") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-start") == 0 ||
-                        strcmp(argv[i], "--probe-x32-tactcom-ail-finish") == 0) && !probe_type) {
-                probe_type = argv[i];
-            } else {
-                fputs("Unsupported argument (try --help).\n", stderr);
-                return 2;
+    if (argc > 1 && (argc != 2 || strcmp(argv[1], "--self-test") != 0)) {
+        fputs("ef2000-decomp: unsupported argument (try --help)\n", stderr);
+        return 2;
+    }
+    printf("EF2000 decomp bootstrap (%s)\n", EF_BUILD_PLATFORM);
+    if (self_test() != 0) {
+        fputs("Recovered C high-score comparison: FAILED\n", stderr);
+        return 1;
+    }
+    return 0;
+}
+#else
+static const char *const probe_names[] = {
+    "startup", "arena", "main", "main-exit", "main-channel",
+    "x32", "x32-vectors", "x32-traps", "x32-input", "x32-timer",
+    "x32-tactcom", "x32-tactcom-timer", "x32-tactcom-ail",
+    "x32-tactcom-ail-irq", "x32-tactcom-ail-vectors",
+    "x32-tactcom-ail-callback", "x32-tactcom-ail-module",
+    "x32-tactcom-ail-slot", "x32-tactcom-ail-rate",
+    "x32-tactcom-ail-start", "x32-tactcom-ail-finish",
+};
+#define PROBE_COUNT (sizeof(probe_names) / sizeof(probe_names[0]))
+
+/* "--probe-" + longest name; the probe dispatch compares these strings. */
+static char probe_option[PROBE_COUNT][48];
+
+static void print_usage(FILE *out)
+{
+    unsigned i;
+    fputs("Usage: ef2000-decomp [OPTIONS] GAME_DIR\n"
+          "       ef2000-decomp [OPTIONS] --image _EF2000.EXE\n"
+          "       ef2000-decomp --self-test\n"
+          "\n"
+          "Run the recovered EF2000 C code natively against an original installation.\n"
+          "GAME_DIR is the EF2000 directory holding _EF2000.EXE and the game data\n"
+          "(only the German executable listed in docs/executable.md is supported).\n"
+          "The game runs headless until it reaches code that is not recovered yet.\n"
+          "\n"
+          "Options:\n"
+          "  --image FILE         original _EF2000.EXE (default: GAME_DIR/_EF2000.EXE)\n"
+          "  --data-dir DIR       game data directory (default: GAME_DIR, or the\n"
+          "                       directory of --image)\n"
+          "  --dump-frames DIR    write each distinct presented frame as PPM into DIR\n"
+          "  --original-config    read EF2000.CFG unchanged; by default the startup\n"
+          "                       probe sees MUSIC, SOUNDFX and SPEECH switched off,\n"
+          "                       since sound is not implemented (the file on disk\n"
+          "                       is never modified)\n"
+          "  --probe NAME         run probe NAME (default: startup); --probe-NAME works too\n"
+          "  --list-probes        list the probe names\n"
+          "  --self-test          run the built-in recovered-code self-test\n"
+          "  -h, --help           show this help\n"
+          "\n"
+          "Example:\n"
+          "  ef2000-decomp --dump-frames /tmp/frames ~/games/EF2000\n", out);
+    if (out == stdout) {
+        fputs("\nProbes:", out);
+        for (i = 0; i < PROBE_COUNT; i++)
+            fprintf(out, "%s%s", i % 5 ? " " : "\n  ", probe_names[i]);
+        fputc('\n', out);
+    }
+}
+
+static int usage_error(const char *message, const char *detail)
+{
+    fprintf(stderr, "ef2000-decomp: %s%s%s%s\n", message, detail ? " '" : "",
+            detail ? detail : "", detail ? "'" : "");
+    fputs("Try 'ef2000-decomp --help' for usage.\n", stderr);
+    return 2;
+}
+
+static const char *find_probe(const char *name)
+{
+    unsigned i;
+    for (i = 0; i < PROBE_COUNT; i++) {
+        if (strcmp(name, probe_names[i]) == 0) {
+            snprintf(probe_option[i], sizeof(probe_option[i]), "--probe-%s", name);
+            return probe_option[i];
+        }
+    }
+    return NULL;
+}
+
+/* "--opt VALUE" or "--opt=VALUE": 1 matched, 0 not this option, -1 missing. */
+static int option_value(int argc, char **argv, int *index, const char *option,
+                        const char **value)
+{
+    const char *arg = argv[*index];
+    size_t length = strlen(option);
+    if (strncmp(arg, option, length) != 0)
+        return 0;
+    if (arg[length] == '=') {
+        *value = arg + length + 1;
+        return **value ? 1 : -1;
+    }
+    if (arg[length] != 0)
+        return 0;
+    if (*index + 1 >= argc)
+        return -1;
+    *value = argv[++*index];
+    return 1;
+}
+
+static int is_directory(const char *path)
+{
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+/* DIR/NAME with DOS case-insensitivity; NULL when absent. */
+static char *find_dos_file(const char *dir, const char *name)
+{
+    DIR *entries = opendir(dir);
+    struct dirent *entry;
+    char *result = NULL;
+    if (!entries)
+        return NULL;
+    while ((entry = readdir(entries)) != NULL) {
+        if (strcasecmp(entry->d_name, name) == 0) {
+            size_t length = strlen(dir), size = length + strlen(entry->d_name) + 2;
+            while (length > 1 && dir[length - 1] == '/')
+                length--;
+            if ((result = (char *)malloc(size)) != NULL)
+                snprintf(result, size, "%.*s/%s", (int)length, dir, entry->d_name);
+            break;
+        }
+    }
+    closedir(entries);
+    return result;
+}
+
+/* The native build has no sound driver yet. Present EF2000.CFG with the
+ * first value of MUSIC, SOUNDFX and SPEECH zeroed. 1 changed, 0 unchanged
+ * or absent, -1 error. */
+static int disable_sound_config(const char *data_dir)
+{
+    static const char *const keys[] = { "MUSIC=", "SOUNDFX=", "SPEECH=" };
+    char *path = find_dos_file(data_dir, "EF2000.CFG");
+    FILE *input;
+    char *text = NULL;
+    long size;
+    size_t i, line;
+    int changed = 0;
+    if (!path)
+        return 0;
+    input = fopen(path, "rb");
+    free(path);
+    if (!input)
+        return -1;
+    if (fseek(input, 0, SEEK_END) != 0 || (size = ftell(input)) < 0 || size > 65536 ||
+        fseek(input, 0, SEEK_SET) != 0 || !(text = (char *)malloc((size_t)size + 1)) ||
+        fread(text, 1, (size_t)size, input) != (size_t)size) {
+        fclose(input);
+        free(text);
+        return -1;
+    }
+    fclose(input);
+    for (line = 0; line < (size_t)size; ) {
+        for (i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+            size_t length = strlen(keys[i]), digit;
+            if ((size_t)size - line <= length || strncasecmp(text + line, keys[i], length) != 0)
+                continue;
+            for (digit = line + length; digit < (size_t)size &&
+                 text[digit] >= '0' && text[digit] <= '9'; digit++) {
+                if (text[digit] != '0') {
+                    text[digit] = '0';
+                    changed = 1;
+                }
             }
         }
-        if (ef_decomp_load_executable(argv[2], &info, reason, sizeof(reason)) != 0) {
-            fprintf(stderr, "ef2000-decomp: %s: %s\n", argv[2], reason);
+        while (line < (size_t)size && text[line] != '\n')
+            line++;
+        line++;
+    }
+    if (changed && ef_decomp_files_override("EF2000.CFG", text, (size_t)size) != 0)
+        changed = -1;
+    free(text);
+    return changed;
+}
+
+int main(int argc, char **argv)
+{
+    const char *game_path = NULL, *image_path = NULL, *data_dir = NULL;
+    const char *probe_type = NULL, *value;
+    int self_test_only = 0, original_config = 0, options_done = 0, i;
+    static frame_dump dump;
+    char *found_image = NULL;
+
+    if (argc == 1) {
+        print_usage(stderr);
+        return 2;
+    }
+    for (i = 1; i < argc; i++) {
+        const char *arg = argv[i];
+        int matched;
+        if (options_done || arg[0] != '-' || arg[1] == 0) {
+            if (game_path)
+                return usage_error("only one GAME_DIR may be given; extra argument", arg);
+            game_path = arg;
+            continue;
+        }
+        if (strcmp(arg, "--") == 0) {
+            options_done = 1;
+        } else if (strcmp(arg, "-h") == 0 || strcmp(arg, "--help") == 0) {
+            print_usage(stdout);
+            return 0;
+        } else if (strcmp(arg, "--list-probes") == 0) {
+            unsigned p;
+            for (p = 0; p < PROBE_COUNT; p++)
+                puts(probe_names[p]);
+            return 0;
+        } else if (strcmp(arg, "--self-test") == 0) {
+            self_test_only = 1;
+        } else if (strcmp(arg, "--original-config") == 0) {
+            original_config = 1;
+        } else if ((matched = option_value(argc, argv, &i, "--image", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--image needs the path of _EF2000.EXE", NULL);
+            if (image_path)
+                return usage_error("--image given twice", NULL);
+            image_path = value;
+        } else if ((matched = option_value(argc, argv, &i, "--data-dir", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--data-dir needs a directory", NULL);
+            if (data_dir)
+                return usage_error("--data-dir given twice", NULL);
+            if (!is_directory(value))
+                return usage_error("--data-dir is not a directory:", value);
+            data_dir = value;
+        } else if ((matched = option_value(argc, argv, &i, "--dump-frames", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--dump-frames needs a directory", NULL);
+            if (dump.dir)
+                return usage_error("--dump-frames given twice", NULL);
+            dump.dir = value;
+        } else if ((matched = option_value(argc, argv, &i, "--probe", &value)) != 0) {
+            const char *probe;
+            if (matched < 0)
+                return usage_error("--probe needs a name (see --list-probes)", NULL);
+            if (!(probe = find_probe(value)))
+                return usage_error("unknown probe (see --list-probes):", value);
+            if (probe_type)
+                return usage_error("only one probe may be given; extra probe", value);
+            probe_type = probe;
+        } else if (strncmp(arg, "--probe-", 8) == 0) {
+            const char *probe = find_probe(arg + 8);
+            if (!probe)
+                return usage_error("unknown probe option (see --list-probes):", arg);
+            if (probe_type)
+                return usage_error("only one probe may be given; extra probe", arg);
+            probe_type = probe;
+        } else {
+            return usage_error("unknown option", arg);
+        }
+    }
+
+    if (self_test_only) {
+        if (game_path || image_path || data_dir || dump.dir || probe_type || original_config)
+            return usage_error("--self-test takes no other arguments", NULL);
+        printf("EF2000 decomp bootstrap (%s)\n", EF_BUILD_PLATFORM);
+        if (self_test() != 0) {
+            fputs("Recovered C high-score comparison: FAILED\n", stderr);
             return 1;
         }
-        image_dir = (char *)malloc(strlen(argv[2]) + 1);
+        return 0;
+    }
+    if (game_path) {
+        if (is_directory(game_path)) {
+            if (!data_dir)
+                data_dir = game_path;
+            if (!image_path) {
+                if (!(found_image = find_dos_file(game_path, "_EF2000.EXE"))) {
+                    fprintf(stderr, "ef2000-decomp: %s: no _EF2000.EXE here; "
+                            "GAME_DIR must be the EF2000 installation directory\n",
+                            game_path);
+                    return 1;
+                }
+                image_path = found_image;
+            }
+        } else if (!image_path) {
+            image_path = game_path;
+        } else {
+            return usage_error("GAME_DIR is not a directory:", game_path);
+        }
+    }
+    if (!image_path)
+        return usage_error("no game given: pass GAME_DIR or --image _EF2000.EXE", NULL);
+    if (!probe_type)
+        probe_type = find_probe("startup");
+    if (dump.dir) {
+        if (mkdir(dump.dir, 0777) != 0 && errno != EEXIST) {
+            fprintf(stderr, "ef2000-decomp: --dump-frames %s: %s\n", dump.dir, strerror(errno));
+            free(found_image);
+            return 1;
+        }
+        if (!is_directory(dump.dir) || access(dump.dir, W_OK) != 0) {
+            fprintf(stderr, "ef2000-decomp: --dump-frames %s: not a writable directory\n",
+                    dump.dir);
+            free(found_image);
+            return 1;
+        }
+        ef_decomp_set_present_hook(dump_frame, &dump);
+    }
+    {
+        ef_decomp_image_info info;
+        char reason[256];
+        char *image_dir;
+        int startup_run = strcmp(probe_type, "--probe-startup") == 0;
+        if (ef_decomp_load_executable(image_path, &info, reason, sizeof(reason)) != 0) {
+            fprintf(stderr, "ef2000-decomp: %s: %s\n", image_path, reason);
+            free(found_image);
+            return 1;
+        }
+        image_dir = (char *)malloc(strlen(image_path) + 2);
         if (!image_dir) {
             ef_decomp_memory_release();
+            free(found_image);
             return 1;
         }
-        strcpy(image_dir, argv[2]);
+        strcpy(image_dir, image_path);
         {
             char *separator = strrchr(image_dir, '/');
             if (separator)
@@ -154,6 +437,20 @@ int main(int argc, char **argv)
         printf("EF2000 decomp bootstrap (%s)\n", EF_BUILD_PLATFORM);
         printf("Original image mapped: %u initialized bytes, BSS through 0x%08x\n",
                info.initialized_size, info.bss_end);
+        if (startup_run && !original_config) {
+            int sound = disable_sound_config(data_dir ? data_dir : image_dir);
+            if (sound < 0) {
+                fprintf(stderr, "ef2000-decomp: cannot read EF2000.CFG in %s\n",
+                        data_dir ? data_dir : image_dir);
+                free(image_dir);
+                free(found_image);
+                ef_decomp_memory_release();
+                return 1;
+            }
+            if (sound > 0)
+                puts("Sound is not implemented natively: EF2000.CFG is read with MUSIC, "
+                     "SOUNDFX and SPEECH off (the file is unchanged).");
+        }
         if (probe_type) {
             if (strcmp(probe_type, "--probe-x32") == 0 ||
                 strcmp(probe_type, "--probe-x32-vectors") == 0 ||
@@ -515,39 +812,19 @@ int main(int argc, char **argv)
                            "stopped at unimplemented call 0x%08x\n", stopped);
             }
         }
-        if (!probe_type || (strcmp(probe_type, "--probe-x32") != 0 &&
-                            strcmp(probe_type, "--probe-x32-vectors") != 0 &&
-                            strcmp(probe_type, "--probe-x32-traps") != 0 &&
-                            strcmp(probe_type, "--probe-x32-input") != 0 &&
-                            strcmp(probe_type, "--probe-x32-timer") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-timer") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-irq") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-vectors") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-callback") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-module") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-slot") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-rate") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-start") != 0 &&
-                            strcmp(probe_type, "--probe-x32-tactcom-ail-finish") != 0))
-            puts("--probe-startup reads packed clumps from loose files and DID archives. The first screen remains unimplemented.");
+        if (startup_run) {
+            if (dump.dir)
+                printf("Wrote %u frame(s) to %s%s\n", dump.written, dump.dir,
+                       dump.failed ? " (some frames could not be written)" : "");
+            else
+                puts("Pass --dump-frames DIR to save the presented frames as PPM images.");
+            puts("The run ends at the first original code that is not recovered yet.");
+        }
         free(image_dir);
+        free(found_image);
+        ef_decomp_files_override(NULL, NULL, 0);
         ef_decomp_memory_release();
         return 0;
     }
-#endif
-    if (argc > 1 && (argc != 2 || strcmp(argv[1], "--self-test") != 0)) {
-        fputs("Unsupported argument (try --help).\n", stderr);
-        return 2;
-    }
-
-    printf("EF2000 decomp bootstrap (%s)\n", EF_BUILD_PLATFORM);
-    if (self_test() != 0) {
-        fputs("Recovered C high-score comparison: FAILED\n", stderr);
-        return 1;
-    }
-    if (argc == 1)
-        puts("Game entry and TACTCOM memory prefix are recovered; filesystem and platform layer remain incomplete.");
-    return 0;
 }
+#endif

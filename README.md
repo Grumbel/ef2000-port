@@ -73,12 +73,10 @@ nix run .#ef2000-native -- ../EF2000/c/EF2000
 nix run .#ef2000-unicorn -- ../EF2000/c/EF2000
 nix build .#ef2000-decomp-objects   # GCC archive and individual objects
 nix run .#ef2000-decomp-image-test  # synthetic memory, stream and glyph tests
-nix run .#ef2000-decomp             # GCC Linux standalone bootstrap
-nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE
-nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-startup
-nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-arena
-nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --probe-main
-nix run .#ef2000-decomp -- --image ../EF2000/c/EF2000/_EF2000.EXE --data-dir ../EF2000/c/EF2000 --probe-main
+nix run .#ef2000-decomp -- ../EF2000/c/EF2000          # run recovered C until it stops
+nix run .#ef2000-decomp -- --dump-frames /tmp/frames ../EF2000/c/EF2000  # save frames as PPM
+nix run .#ef2000-decomp -- --probe main ../EF2000/c/EF2000  # other probes: --list-probes
+nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-test
 nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap in DOSBox-X
 nix develop                    # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
 ```
@@ -239,7 +237,10 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   and a timer without installing host interrupts. It checks loose files
   first, then `DID1ST.DAT` and `DID.DAT` under the same read-only root.
   The German installation supplies `check.cd` and all three view files
-  directly from `DID1ST.DAT`. With the shipped sound settings, startup
+  directly from `DID1ST.DAT`. `ef2000-decomp GAME_DIR` runs this probe by
+  default and serves `EF2000.CFG` from memory with `MUSIC`, `SOUNDFX` and
+  `SPEECH` off, because no sound driver exists yet; the file on disk is
+  unchanged. `--original-config` keeps the shipped settings. With them, startup
   registers both keyboard requests, initializes the Miles sound library
   and stops at digital driver lookup (`0x106514`). With effects and speech
   disabled, music setup stops at `0x97f90`. With all three disabled, the

@@ -599,7 +599,7 @@
         ghidra = app "${pkgs.ghidra}/bin/ghidra"
           "Open Ghidra to inspect the extracted EF2000 X-32 image";
         decomp = app "${decompLinux}/bin/ef2000-decomp"
-          "Run the native GCC recovered-code bootstrap (gameplay incomplete)";
+          "Run recovered EF2000 C natively against a game directory until it stops";
         decompDos = app "${dosDecompWorkflow}/bin/ef2000-decomp-watcom"
           "Run the OpenWatcom recovered-code DOS bootstrap in DOSBox-X";
         hybrid = app "${hybridWorkflow}/bin/ef2000-hybrid"
@@ -1311,7 +1311,8 @@
           printf '  ef2000-wcc decomp/src/MODULE.c  Compile recovered C to decomp/build/MODULE.obj\n'
           printf '  wdis decomp/build/MODULE.obj    Disassemble OpenWatcom OMF\n\n'
           printf 'Standalone decomp bootstraps (not playable yet):\n'
-          printf '  nix run .#ef2000-decomp        GCC-built Linux recovered-C executable\n'
+          printf '  nix run .#ef2000-decomp -- /path/to/EF2000 [--dump-frames DIR]\n'
+          printf '                                  GCC-built Linux recovered-C executable\n'
           printf '  nix run .#ef2000-decomp-watcom OpenWatcom DOS executable in DOSBox-X\n'
           printf '  nix run .#ef2000-hybrid -- /path/to/EF2000 --objects DIR\n'
           printf '                                  Original-game hybrid with recovered OMF\n'
