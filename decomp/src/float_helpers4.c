@@ -56,7 +56,7 @@ int32_t unit_vector_distance_8bf58(int16_t unit, ef_addr32 vec)
     v[0] = (double)EF_S32(vec + 8u) * k1 * k2;
     v[1] = (double)EF_S32(vec) * k1 * k2;
     v[2] = (double)EF_S32(vec + 4u) * k1 * k2;
-    return (int32_t)(guest_fn_b415c(u + 0x49u, (ef_addr32)(uintptr_t)v) * EF_F64(0x0018a895u));
+    return (int32_t)(guest_fn_b415c(u + 0x49u, ef_guest_address(v)) * EF_F64(0x0018a895u));
 }
 
 /* 0x92f10, 135 bytes. Reset the scene record from the current object and the scene angle record. */
@@ -84,7 +84,7 @@ void reset_scene_record_92f10(void)
 uint8_t object_faces_camera_97534(ef_addr32 object)
 {
     uint8_t a[0x40];
-    ef_addr32 base = (ef_addr32)(uintptr_t)a;
+    ef_addr32 base = ef_guest_address(a);
     int32_t dot;
 
     init_bounds_d0b68(base);

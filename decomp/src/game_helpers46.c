@@ -41,7 +41,7 @@ void wait_target_count_7eccc(void)
 void init_sound_bank_80058(void)
 {
     uint8_t path[0x84];
-    ef_addr32 buf = (ef_addr32)(uintptr_t)path;
+    ef_addr32 buf = ef_guest_address(path);
 
     if (EF_U32(0x0012b074u) != 0)
         return;
@@ -72,7 +72,7 @@ void init_sound_bank_80058(void)
 void init_sound_bank_81230(void)
 {
     uint8_t path[0x84];
-    ef_addr32 buf = (ef_addr32)(uintptr_t)path;
+    ef_addr32 buf = ef_guest_address(path);
 
     if (EF_U32(0x0012b108u) != 0)
         return;
@@ -130,7 +130,7 @@ void alloc_grid_table_82060(int16_t rows)
 void rewrite_settings_830b8(void)
 {
     uint8_t text[0x400];
-    ef_addr32 buf = (ef_addr32)(uintptr_t)text;
+    ef_addr32 buf = ef_guest_address(text);
     ef_addr32 name = EF_U32(0x0012b36cu);
     uint32_t length = guest_fn_b3b90(name);
     uint32_t i;

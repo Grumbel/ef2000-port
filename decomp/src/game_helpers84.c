@@ -14,7 +14,7 @@ void rotate_vector_by_angles_32414(ef_addr32 angles, ef_addr32 vec, ef_addr32 ou
     int32_t vx = EF_S32(vec);
     int32_t vy = EF_S32(vec + 4u);
     int32_t vz = EF_S32(vec + 8u);
-    ef_addr32 mp = (ef_addr32)(uintptr_t)m;
+    ef_addr32 mp = ef_guest_address(m);
 
     initialize_scene_angle_record(mp);
     update_scene_angle_first(mp, EF_U16(angles + 2u));

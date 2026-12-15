@@ -160,8 +160,8 @@ void update_round_impacts_888cc(void)
 				hit = HIT_SURFACE;
 				pack_runtime_position(owner_heading(round), POS(round, ROUND_X), POS(round, ROUND_Z),
 				                      tfx2_weapon_type_8ac64(EF_U8(round + ROUND_TYPE)));
-				classify_radio_target_8883c(round, (ef_addr32)(uintptr_t)&kind,
-				                            (ef_addr32)(uintptr_t)&target);
+				classify_radio_target_8883c(round, ef_guest_address(&kind),
+				                            ef_guest_address(&target));
 				record_ground_result_110ec(kind, target);
 				if (NETWORK_GAME != 0u)
 					send_command_packet_55f54(

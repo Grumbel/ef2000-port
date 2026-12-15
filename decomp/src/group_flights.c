@@ -254,8 +254,8 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		flight_position(flight, pos);
 
 		unit = (int16_t)create_unit_2ab54(EF_U8(flight + FLIGHT_AIRCRAFT), side_class, side_kind, flight_kind,
-			start_kind, EF_U8(group + GROUP_TAG), mission_class, (ef_addr32)(uintptr_t)loadout, index, block,
-			(ef_addr32)(uintptr_t)pos, (uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_B),
+			start_kind, EF_U8(group + GROUP_TAG), mission_class, ef_guest_address(loadout), index, block,
+			ef_guest_address(pos), (uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_B),
 			(uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_C), EF_U8(flight + FLIGHT_WAYPOINT_COUNT),
 			EF_U8(group + GROUP_SIDE_KIND), EF_U32(flight + FLIGHT_PARAM_A), EF_U32(flight + FLIGHT_PARAM_D));
 		if (EF_U16(group + GROUP_MISSION) == EF_U16(START_MISSION) && index == EF_U8(START_FLIGHT))
@@ -277,9 +277,9 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 				if (v != 0xff)
 					waypoint_kind = v;
 				height_double = (double)height;
-				fill_unit_entry_84ff0(unit, (ef_addr32)(uintptr_t)position, 0, 0,
+				fill_unit_entry_84ff0(unit, ef_guest_address(position), 0, 0,
 					((uint32_t *)&height_double)[0], ((uint32_t *)&height_double)[1], i, waypoint_kind,
-					(ef_addr32)(uintptr_t)words);
+					ef_guest_address(words));
 				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
 			}
 		}

@@ -39,7 +39,7 @@ ef_addr32 lookup_key_a7ec4(ef_addr32 name)
 ef_addr32 find_key_checked_a7f64(ef_addr32 name)
 {
     uint8_t message[80];
-    ef_addr32 text = (ef_addr32)(uintptr_t)message;
+    ef_addr32 text = ef_guest_address(message);
     uint16_t index = 0;
 
     guest_fn_eb478(name);

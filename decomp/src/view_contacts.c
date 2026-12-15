@@ -93,17 +93,17 @@ void collect_view_contacts_62b84(void)
             continue;
 
         if (VIEW_MODE == 1u) {
-            rotate_vector_6456c((ef_addr32)(uintptr_t)rel);
+            rotate_vector_6456c(ef_guest_address(rel));
             view[0] = rel[0];
             view[1] = rel[1];
             view[2] = rel[2];
         } else {
-            rotate_vector_64618((ef_addr32)(uintptr_t)rel);
+            rotate_vector_64618(ef_guest_address(rel));
             view[0] = rel[0];
             view[1] = rel[1];
             view[2] = rel[2];
             load_sincos_dc7bc(EF_U16(ROLL_ANGLES + (uint32_t)ROLL_INDEX * 4u));
-            rotate_point_dc7e4((ef_addr32)(uintptr_t)turned, (int16_t)view[1], (int16_t)view[2]);
+            rotate_point_dc7e4(ef_guest_address(turned), (int16_t)view[1], (int16_t)view[2]);
             view[1] = turned[0];
             view[2] = turned[1];
         }
@@ -181,7 +181,7 @@ void collect_node_contacts_62edc(void)
         if ((int32_t)((uint32_t)(rel[0] * rel[0]) + (uint32_t)(rel[1] * rel[1]) + (uint32_t)(rel[2] * rel[2])) >=
             RANGE_SQUARED)
             continue;
-        rotate_vector_6456c((ef_addr32)(uintptr_t)rel);
+        rotate_vector_6456c(ef_guest_address(rel));
         view[0] = rel[0];
         view[1] = 0;
         view[2] = rel[2];
@@ -479,12 +479,12 @@ void collect_radar_contacts_625d8(void)
             if ((int32_t)((uint32_t)(rel[0] * rel[0]) + (uint32_t)(rel[1] * rel[1]) + (uint32_t)(rel[2] * rel[2])) >=
                 RANGE_SQUARED)
                 continue;
-            rotate_vector_64618((ef_addr32)(uintptr_t)rel);
+            rotate_vector_64618(ef_guest_address(rel));
             view[0] = rel[0];
             view[1] = rel[1];
             view[2] = rel[2];
             load_sincos_dc7bc(EF_U16(ROLL_ANGLES + (uint32_t)ROLL_INDEX * 4u));
-            rotate_point_dc7e4((ef_addr32)(uintptr_t)turned, (int16_t)view[1], (int16_t)view[2]);
+            rotate_point_dc7e4(ef_guest_address(turned), (int16_t)view[1], (int16_t)view[2]);
             view[1] = turned[0];
             view[2] = turned[1];
             add_unit_contact(unit, view);

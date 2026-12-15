@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 
 /* Terrain projection keeps the setup and draw callbacks in guest slots. */
@@ -90,7 +91,7 @@ int32_t rescale_horizon_corners(void)
 /* 0xd8168. Submit the current horizon polygon. */
 void draw_horizon_last_quad(void)
 {
-    render_terrain_quad((ef_addr32)(uintptr_t)&g_terrain_current_quad_index);
+    render_terrain_quad(ef_guest_address(&g_terrain_current_quad_index));
 }
 
 /* 0xd8220. Submit the band and fill the gap down to the viewport edge. */
@@ -130,7 +131,7 @@ void draw_horizon_clipped_quad(void)
         g_horizon_clip_polygon.vertices[4].y = (int16_t)(left.y < top ? left.y : top);
         g_horizon_clip_polygon.count = 5;
     }
-    render_terrain_quad((ef_addr32)(uintptr_t)&g_horizon_clip_polygon);
+    render_terrain_quad(ef_guest_address(&g_horizon_clip_polygon));
 }
 
 static int32_t prepare_horizon(uint16_t heading, int quad_shades)
@@ -174,7 +175,7 @@ static int32_t prepare_horizon(uint16_t heading, int quad_shades)
 
 static void draw_horizon_quad(int32_t x, int32_t y)
 {
-    pair_word_dc5a9(x, y, (ef_addr32)(uintptr_t)g_horizon_far_point);
+    pair_word_dc5a9(x, y, ef_guest_address(g_horizon_far_point));
     guest_callptr0_x(g_horizon_rescale_corners);
     guest_callptr0_x(g_horizon_draw_quad);
 }
@@ -184,20 +185,20 @@ static void draw_horizon_bands(int32_t pitch, int32_t depth)
     int32_t next_depth;
 
     if (pitch < -0x6000) {
-        pair_word_dc5a9(16, depth, (ef_addr32)(uintptr_t)g_horizon_near_point);
+        pair_word_dc5a9(16, depth, ef_guest_address(g_horizon_near_point));
         guest_callptr0_x(g_horizon_project_corners);
         return;
     }
 
     g_horizon_band_flag = 0;
-    pair_word_dc5a9(16, depth, (ef_addr32)(uintptr_t)g_horizon_near_point);
+    pair_word_dc5a9(16, depth, ef_guest_address(g_horizon_near_point));
     pair_word_dc5a9(5000 - g_horizon_clip_distance, depth,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     guest_callptr0_x(g_horizon_project_corners);
 
     g_terrain_current_quad_index = 0xf0;
     pair_word_dc5a9(5000, (int16_t)(depth - 50) - 114,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     g_terrain_previous_quad_index = g_terrain_current_quad_index;
     if (pitch < -10000) {
         guest_callptr0_x(g_horizon_rescale_corners);
@@ -211,7 +212,7 @@ static void draw_horizon_bands(int32_t pitch, int32_t depth)
 
     g_terrain_current_quad_index = 0xfb;
     pair_word_dc5a9(0x3562, next_depth - 0x1d76,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     ++g_terrain_current_quad_index;
     guest_callptr0_x(g_horizon_rescale_corners);
     guest_callptr0_x(g_horizon_draw_quad);
@@ -225,7 +226,7 @@ static void draw_horizon_bands(int32_t pitch, int32_t depth)
         return;
 
     pair_word_dc5a9(0x29b3, next_depth - 0x332a,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     ++g_terrain_current_quad_index;
     guest_callptr0_x(g_horizon_rescale_corners);
     guest_callptr0_x(g_horizon_draw_quad);
@@ -273,16 +274,16 @@ void draw_terrain_horizon_d8fd8(uint32_t pitch_bits, uint32_t heading_bits)
     if (pitch > 0x1aa0)
         return;
 
-    pair_word_dc5a9(16, depth, (ef_addr32)(uintptr_t)g_horizon_near_point);
+    pair_word_dc5a9(16, depth, ef_guest_address(g_horizon_near_point));
     g_terrain_current_quad_index = 0xe2;
     g_terrain_previous_quad_index = 0xe0;
     pair_word_dc5a9(4000 - depth / 4, depth,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     guest_callptr0_x(g_horizon_project_corners);
     guest_callptr0_x(g_horizon_clip_quad);
 
     g_terrain_current_quad_index = 0xef;
-    pair_word_dc5a9(6000, depth, (ef_addr32)(uintptr_t)g_horizon_far_point);
+    pair_word_dc5a9(6000, depth, ef_guest_address(g_horizon_far_point));
     guest_callptr0_x(g_horizon_rescale_corners);
     guest_callptr0_x(g_horizon_draw_last_quad);
 }
@@ -304,14 +305,14 @@ static void draw_distant_bands(int32_t pitch, int32_t depth)
     int32_t next_depth;
     unsigned i;
 
-    pair_word_dc5a9(16, depth, (ef_addr32)(uintptr_t)g_horizon_near_point);
+    pair_word_dc5a9(16, depth, ef_guest_address(g_horizon_near_point));
     pair_word_dc5a9(0x4b32 - g_horizon_clip_distance, depth,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     guest_callptr0_x(g_horizon_project_corners);
 
     g_terrain_current_quad_index = 0xef;
     pair_word_dc5a9(21999, (int16_t)(depth - 50) - 114,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     g_terrain_current_quad_index = 0xf0;
     guest_callptr0_x(g_horizon_rescale_corners);
     guest_callptr0_x(g_horizon_draw_last_quad);
@@ -320,7 +321,7 @@ static void draw_distant_bands(int32_t pitch, int32_t depth)
 
     next_depth = (int16_t)(depth + 350);
     pair_word_dc5a9(0x55ee, next_depth - 0x2ba,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     ++g_terrain_current_quad_index;
     guest_callptr0_x(g_horizon_rescale_corners);
     guest_callptr0_x(g_horizon_draw_last_quad);
@@ -355,10 +356,10 @@ static void draw_near_bands(int32_t depth)
 {
     int band;
 
-    pair_word_dc5a9(16, depth, (ef_addr32)(uintptr_t)g_horizon_near_point);
+    pair_word_dc5a9(16, depth, ef_guest_address(g_horizon_near_point));
     g_terrain_current_quad_index = 0xe0;
     pair_word_dc5a9(1375 - g_horizon_clip_distance, depth,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     guest_callptr0_x(g_horizon_project_corners);
     guest_callptr0_x(g_horizon_clip_quad);
 
@@ -368,13 +369,13 @@ static void draw_near_bands(int32_t depth)
         else
             ++g_terrain_current_quad_index;
         pair_word_dc5a9(1375 * band - g_horizon_clip_distance, depth,
-                        (ef_addr32)(uintptr_t)g_horizon_far_point);
+                        ef_guest_address(g_horizon_far_point));
         guest_callptr0_x(g_horizon_rescale_corners);
         guest_callptr0_x(g_horizon_draw_last_quad);
     }
 
     pair_word_dc5a9(22000, depth - 50,
-                    (ef_addr32)(uintptr_t)g_horizon_far_point);
+                    ef_guest_address(g_horizon_far_point));
     ++g_terrain_current_quad_index;
     guest_callptr0_x(g_horizon_rescale_corners);
     guest_callptr0_x(g_horizon_draw_last_quad);

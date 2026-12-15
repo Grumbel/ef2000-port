@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 
 #define PAUSED_TEXT   0x00185c74u
@@ -45,7 +46,7 @@ static void draw_score(uint32_t color, int16_t x, int16_t y, int32_t score)
 
 static ef_addr32 player_name(int16_t player)
 {
-    return (ef_addr32)(uintptr_t)g_custom_player_names[player];
+    return ef_guest_address(g_custom_player_names[player]);
 }
 
 static void draw_pause_status(void)
@@ -88,7 +89,7 @@ void draw_multiplayer_scoreboard_5795c(uint8_t paused)
     int16_t losses, kills;
     int32_t score;
     unsigned color;
-    ef_addr32 caption = (ef_addr32)(uintptr_t)g_scoreboard_caption;
+    ef_addr32 caption = ef_guest_address(g_scoreboard_caption);
 
     if (paused != 0)
         draw_pause_status();

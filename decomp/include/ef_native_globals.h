@@ -202,4 +202,1416 @@
 #define g_tactical_display_mode EF_U8(0x0012b369u)
 #define g_float_output_conversion EF_U32(0x0017d498u)
 
+#define g_campaign_ended EF_U8(0x00132ac2u)
+
+#define g_environment_view_flags EF_U16(0x00425bc4u)
+
+#define g_flight_exited_early EF_U8(0x001a5c0cu)
+
+#define g_key_binding_reset_word EF_U16(0x00214578u)
+
+#define g_linked_session EF_U8(0x00127da8u)
+
+#define g_mission_recording_open EF_U16(0x001a35f2u)
+
+#define g_mission_success EF_U16(0x001a35f6u)
+
+#define g_quick_mission_flag EF_S32(0x0012afc8u)
+
+#define g_watched_unit EF_S16(0x001f71cau)
+
+#define g_active_sound_slot EF_U8(0x0012dd0du)
+
+#define g_aid_camera_object EF_U32(0x0019e551u)
+
+#define g_aid_group_interval EF_U32(0x0019708bu)
+
+#define g_aid_group_ticks EF_U16(0x00196feeu)
+
+#define g_aid_group_timer_hold EF_U8(0x00196ff1u)
+
+#define g_aid_object EF_U32(0x00196ff7u)
+
+#define g_aid_object_kind EF_U8(0x0019707eu)
+
+#define g_aid_player EF_U32(0x00197061u)
+
+#define g_aid_reference_override EF_U16(0x00126516u)
+
+#define g_aid_reset_pending EF_U8(0x00196ff0u)
+
+#define g_aid_selection_changes EF_U8(0x00121194u)
+
+#define g_aid_selector_interval EF_U16(0x00197089u)
+
+#define g_aid_selector_ticks EF_U16(0x00196fecu)
+
+#define g_aid_slow_clock EF_U8(0x001a3649u)
+
+#define g_aid_subject EF_U32(0x00196ff3u)
+
+#define g_aid_subject_kind EF_U8(0x0019707du)
+
+#define g_aid_target EF_U32(0x00197069u)
+
+#define g_aid_target_switch_blocked EF_U8(0x00120d30u)
+
+#define g_aid_weapon EF_U32(0x00197065u)
+
+#define g_burst_zone_count EF_S16(0x001a5a8eu)
+
+#define g_clock_callback EF_U32(0x0015b620u)
+
+#define g_cloud_level_count EF_S32(0x00425b8cu)
+
+#define g_excluded_object_index EF_S16(0x001f71d0u)
+
+#define g_external_grid_count EF_U8(0x0012583au)
+
+#define g_external_grid_marked_count EF_U8(0x00127da4u)
+
+#define g_filtered_object_lookup_calls EF_U32(0x001a3580u)
+
+#define g_grid_adjacency_base EF_U32(0x001fcb40u)
+
+#define g_grid_node_head EF_U32(0x0019bb3cu)
+
+#define g_grid_reference_position ((double *)ef_guest_memory_ptr(0x001a3020u))
+
+#define g_grid_secondary_selector EF_U32(0x001f71c8u)
+
+#define g_indexed_object_count EF_S16(0x002119f4u)
+
+#define g_indexed_object_table ((ef_addr32 *)ef_guest_memory_ptr(0x0020f550u))
+
+#define g_match_group_count EF_S16(0x001a53c0u)
+
+#define g_mission_file_block EF_U32(0x001a58b0u)
+
+#define g_mission_sections EF_U8(0x001a5a9au)
+
+#define g_mission_start_x EF_S32(0x001a58f4u)
+
+#define g_mission_start_y EF_S32(0x001a58f0u)
+
+#define g_mode_limit_first EF_S16(0x001a6ce2u)
+
+#define g_mode_limit_second EF_S16(0x001a6ce8u)
+
+#define g_mode_output_b EF_U8(0x0012b104u)
+
+#define g_mode_output_c EF_U8(0x0012b105u)
+
+#define g_object_link_record_base EF_U32(0x001f8918u)
+
+#define g_parser_active_buffer EF_U32(0x001379c4u)
+
+#define g_parser_error_context EF_U32(0x00121eacu)
+
+#define g_player_x EF_S32(0x001a5becu)
+
+#define g_player_y EF_S32(0x001a5be8u)
+
+#define g_reference_clock ((uint8_t *)ef_guest_memory_ptr(0x0012583cu))
+
+#define g_reference_copy_mode EF_U8(0x00125849u)
+
+#define g_renderer_frame_callback EF_U32(0x000fc8a8u)
+
+#define g_runtime_control_word EF_U32(0x001a35bcu)
+
+#define g_runtime_phase_word EF_S16(0x001a35ecu)
+
+#define g_scene_control_code EF_U8(0x0012db9eu)
+
+#define g_scene_gate_enabled EF_S16(0x00425bc8u)
+
+#define g_scene_gate_limit EF_S32(0x00214448u)
+
+#define g_scene_gate_target_packed EF_S32(0x00425bceu)
+
+#define g_scene_latch_b EF_U16(0x00127daeu)
+
+#define g_scene_refresh_pending EF_U8(0x0012dbc4u)
+
+#define g_secondary_parser_text EF_U32(0x001a5904u)
+
+#define g_simulation_tick_step EF_U16(0x00127d92u)
+
+#define g_sound_slot_mode EF_U8(0x00420a70u)
+
+#define g_sound_slot_selected EF_U8(0x0012dd0cu)
+
+#define g_tactical_lookup_count EF_S16(0x001357b0u)
+
+#define g_ui_control_initialized EF_U8(0x001f9095u)
+
+#define g_view_origin_x EF_U32(0x0015bdb8u)
+
+#define g_view_origin_y EF_U32(0x0015bdbcu)
+
+#define g_waypoint_extension ((uint8_t *)ef_guest_memory_ptr(0x001a5a1cu))
+
+#define g_world_grid_base EF_U32(0x0019bb58u)
+
+#define g_world_grid_marker EF_U8(0x001a666bu)
+
+#define g_world_grid_mode EF_U8(0x00127da9u)
+
+#define g_active_coordinate_source EF_U32(0x001a6b08u)
+
+#define g_active_grid_index EF_S16(0x0019bb5eu)
+
+#define g_active_plane_aux EF_U32(0x001f8ea4u)
+
+#define g_active_plane_high EF_U32(0x001f8eb4u)
+
+#define g_active_plane_low EF_U32(0x001f8eb8u)
+
+#define g_aid_grid_reference_point ((uint32_t *)ef_guest_memory_ptr(0x00196fb4u))
+
+#define g_aid_group_companion EF_U32(0x00197079u)
+
+#define g_aid_group_index EF_S16(0x00197081u)
+
+#define g_aid_player_index EF_S16(0x0019705fu)
+
+#define g_aid_priority_target EF_U32(0x00197071u)
+
+#define g_aid_reference_index EF_S16(0x00197083u)
+
+#define g_aid_reference_target EF_U32(0x0019706du)
+
+#define g_aid_threat EF_U32(0x00197075u)
+
+#define g_allocation_callback EF_U32(0x0012dd9cu)
+
+#define g_base_contact EF_U8(0x001972f0u)
+
+#define g_base_contact_blocked EF_U8(0x001972efu)
+
+#define g_base_contact_latched EF_U8(0x001972f1u)
+
+#define g_buffer_pointer_copy EF_U32(0x001f8e9cu)
+
+#define g_buffer_pointer_source EF_U32(0x0012afc4u)
+
+#define g_burst_angle EF_S16(0x0012525eu)
+
+#define g_burst_cooldown EF_U16(0x0012525au)
+
+#define g_burst_origin_x EF_S32(0x00125250u)
+
+#define g_burst_origin_y EF_S32(0x00125254u)
+
+#define g_burst_seed EF_U16(0x0012525cu)
+
+#define g_camera_chain_head EF_S16(0x0012dc74u)
+
+#define g_camera_chain_records ((ef_camera_chain_record *)ef_guest_memory_ptr(0x00212270u))
+
+#define g_cloud_levels ((ef_cloud_level *)ef_guest_memory_ptr(0x00425b64u))
+
+#define g_comms_initialize_flag_2 EF_U8(0x0013581eu)
+
+#define g_external_grid_base EF_U32(0x001a14f8u)
+
+#define g_follower_clock EF_S32(0x001a14f0u)
+
+#define g_grid_category_types ((ef_grid_category_type *)ef_guest_memory_ptr(0x0012bc94u))
+
+#define g_grid_external_probes ((ef_grid_external_probe *)ef_guest_memory_ptr(0x001a5c2eu))
+
+#define g_grid_node_free EF_U32(0x0019bb40u)
+
+#define g_grid_node_tail EF_U32(0x0019bb38u)
+
+#define g_horizon_band_flag EF_U8(0x00420eb0u)
+
+#define g_horizon_clip_distance EF_S16(0x0015bb3cu)
+
+#define g_horizon_clip_quad EF_U32(0x0015bb38u)
+
+#define g_horizon_draw_last_quad EF_U32(0x0015bb34u)
+
+#define g_horizon_draw_quad EF_U32(0x0015bb30u)
+
+#define g_horizon_far_point ((int16_t *)ef_guest_memory_ptr(0x00420e78u))
+
+#define g_horizon_height EF_S16(0x00159098u)
+
+#define g_horizon_near_point ((int16_t *)ef_guest_memory_ptr(0x00420e7cu))
+
+#define g_horizon_overlay EF_U32(0x0015bb44u)
+
+#define g_horizon_project_corners EF_U32(0x00420e74u)
+
+#define g_horizon_rescale_corners EF_U32(0x00420e70u)
+
+#define g_horizon_slope_cosine EF_S16(0x00420eacu)
+
+#define g_horizon_slope_sine EF_S16(0x00420eaau)
+
+#define g_kots_base_side_mirror ((uint8_t *)ef_guest_memory_ptr(0x0012584cu))
+
+#define g_kots_lock EF_U8(0x0012584bu)
+
+#define g_packet_2b_byte EF_U8(0x00197c2eu)
+
+#define g_packet_2b_word EF_U16(0x00197c28u)
+
+#define g_palette_count EF_S16(0x00425bcau)
+
+#define g_palette_index_x EF_S16(0x00127d3cu)
+
+#define g_palette_index_y EF_S16(0x00127d40u)
+
+#define g_palette_values ((int32_t *)ef_guest_memory_ptr(0x00424e60u))
+
+#define g_plane_selected_mode EF_S32(0x0012afc0u)
+
+#define g_plane_source_table ((ef_plane_source *)ef_guest_memory_ptr(0x001f8e00u))
+
+#define g_player_height EF_S32(0x001a5bf0u)
+
+#define g_player_pause_timer ((uint8_t *)ef_guest_memory_ptr(0x001a63a8u))
+
+#define g_position_bin_packed EF_U32(0x001a823au)
+
+#define g_projectile_new_x EF_S32(0x00420910u)
+
+#define g_projectile_new_y EF_S32(0x00420904u)
+
+#define g_projectile_new_z EF_S32(0x00420918u)
+
+#define g_projectile_old_x EF_S32(0x00420914u)
+
+#define g_projectile_old_y EF_S32(0x00420908u)
+
+#define g_projectile_old_z EF_S32(0x0042091cu)
+
+#define g_render_feature_enabled EF_S16(0x00198444u)
+
+#define g_render_feature_index EF_S16(0x00198442u)
+
+#define g_render_feature_limit EF_S16(0x0019842eu)
+
+#define g_reset_accumulator_a ((uint32_t *)ef_guest_memory_ptr(0x00433861u))
+
+#define g_reset_accumulator_b ((uint32_t *)ef_guest_memory_ptr(0x0043328bu))
+
+#define g_reset_accumulator_c ((uint32_t *)ef_guest_memory_ptr(0x00433919u))
+
+#define g_reset_flag_a EF_U8(0x004338d9u)
+
+#define g_reset_flag_b EF_U8(0x00433281u)
+
+#define g_reset_flag_c EF_U8(0x004338dau)
+
+#define g_reset_flag_d EF_U8(0x0043328au)
+
+#define g_runtime_coordinate_latch EF_U8(0x00121ec6u)
+
+#define g_scene_angle_saved_first EF_U16(0x002144b6u)
+
+#define g_scene_angle_saved_second EF_U16(0x002144b4u)
+
+#define g_scene_angle_saved_third EF_U16(0x002144b0u)
+
+#define g_scene_camera_matrix ((int32_t *)ef_guest_memory_ptr(0x00214378u))
+
+#define g_scene_camera_position ((int32_t *)ef_guest_memory_ptr(0x0021446cu))
+
+#define g_scene_change_pending EF_U16(0x0021449cu)
+
+#define g_scene_event_armed EF_S16(0x00214492u)
+
+#define g_scene_follow_angles ((uint16_t *)ef_guest_memory_ptr(0x00214464u))
+
+#define g_scene_follow_object EF_U32(0x00214338u)
+
+#define g_scene_head EF_U32(0x00211ad4u)
+
+#define g_scene_intro_timer EF_S16(0x0012dc88u)
+
+#define g_scene_kind_child_counts ((uint8_t *)ef_guest_memory_ptr(0x00123819u))
+
+#define g_scene_node_count EF_S16(0x00211ae0u)
+
+#define g_scene_node_table EF_U32(0x00211ad0u)
+
+#define g_scene_query_pair ((ef_addr32 *)ef_guest_memory_ptr(0x0021444cu))
+
+#define g_scene_start_position ((int32_t *)ef_guest_memory_ptr(0x00214320u))
+
+#define g_scene_subject EF_U32(0x00214458u)
+
+#define g_scene_transition_flags EF_U8(0x00122c53u)
+
+#define g_scene_transition_ticks EF_U16(0x00122c54u)
+
+#define g_scene_update_latch EF_U16(0x0012dba0u)
+
+#define g_scene_view_matrix ((int32_t *)ef_guest_memory_ptr(0x0012dbecu))
+
+#define g_scoreboard_bonus ((int16_t *)ef_guest_memory_ptr(0x001a6398u))
+
+#define g_scoreboard_caption ((char *)ef_guest_memory_ptr(0x001a5d20u))
+
+#define g_scoreboard_cooldown EF_S16(0x001a6632u)
+
+#define g_scoreboard_kills ((int16_t *)ef_guest_memory_ptr(0x001a6388u))
+
+#define g_scoreboard_losses ((int16_t *)ef_guest_memory_ptr(0x001a6378u))
+
+#define g_scoreboard_red_caption EF_U8(0x001a6667u)
+
+#define g_scoreboard_team_points ((uint16_t *)ef_guest_memory_ptr(0x001a6638u))
+
+#define g_scoreboard_timer EF_S16(0x00127dacu)
+
+#define g_scoreboard_y EF_S16(0x001a662cu)
+
+#define g_sine_table ((int16_t *)ef_guest_memory_ptr(0x00141e08u))
+
+#define g_tactical_cosine_table ((int16_t *)ef_guest_memory_ptr(0x00142e08u))
+
+#define g_tactical_indicator_latch EF_U8(0x00127d9du)
+
+#define g_tactical_indicator_source EF_U8(0x001a5c0bu)
+
+#define g_tactical_text_caret EF_U32(0x00127b20u)
+
+#define g_tactical_text_caret_ticks EF_S16(0x00127b28u)
+
+#define g_tactical_text_insert_mode EF_U32(0x00127b24u)
+
+#define g_tactical_text_shadow EF_U8(0x00127b1au)
+
+#define g_terrain_current_quad_index EF_U16(0x0015baeeu)
+
+#define g_terrain_previous_quad_index EF_U16(0x00420eaeu)
+
+#define g_terrain_reverse_quad_shades EF_U8(0x00420eb1u)
+
+#define g_terrain_use_quad_shades EF_U8(0x0015bb48u)
+
+#define g_ui_button_code_table ((uint8_t *)ef_guest_memory_ptr(0x001f9088u))
+
+#define g_ui_linked_list_head EF_U32(0x0020f160u)
+
+#define g_ui_linked_list_sentinel EF_U32(0x0020f164u)
+
+#define g_ui_record_pool_count EF_U16(0x002119f4u)
+
+#define g_ui_record_pool_pointer EF_U32(0x002119e8u)
+
+#define g_unit_count EF_S16(0x0019bb5cu)
+
+#define g_view_data_word EF_U16(0x0021448au)
+
+#define g_view_motion ((int32_t *)ef_guest_memory_ptr(0x0012dba8u))
+
+#define g_view_offset ((int16_t *)ef_guest_memory_ptr(0x0012dba2u))
+
+#define g_vision_fade ((int16_t *)ef_guest_memory_ptr(0x001f88eeu))
+
+#define g_vision_tint_changed EF_U8(0x00128548u)
+
+#define g_active_record_pool EF_U32(0x001379bcu)
+
+#define g_alternate_key_handlers ((ef_addr32 *)ef_guest_memory_ptr(0x00198000u))
+
+#define g_buffer_cursor EF_U32(0x001f8e94u)
+
+#define g_buffer_start EF_U32(0x001f8e90u)
+
+#define g_campaign_day EF_S16(0x0013799eu)
+
+#define g_campaign_difficulty EF_U8(0x0012584au)
+
+#define g_campaign_hour EF_S16(0x001379a0u)
+
+#define g_campaign_minute EF_S16(0x001379a2u)
+
+#define g_campaign_mobile_index EF_U16(0x00121ea6u)
+
+#define g_campaign_orientation_heading EF_S16(0x0041f32cu)
+
+#define g_campaign_orientation_kind EF_S16(0x0041f32eu)
+
+#define g_campaign_orientation_spread EF_S16(0x0041f32au)
+
+#define g_campaign_variable_handle EF_U32(0x00197ab0u)
+
+#define g_cockpit_mode EF_U8(0x0012814cu)
+
+#define g_cockpit_view_target_mode EF_U8(0x001a363cu)
+
+#define g_combat_skill_level EF_U8(0x001264e2u)
+
+#define g_comms_initial_clock_dx EF_U16(0x001357d6u)
+
+#define g_completion_entries EF_U32(0x001379c0u)
+
+#define g_completion_entry_count EF_U32(0x001379b4u)
+
+#define g_completion_entry_limit EF_S32(0x001379acu)
+
+#define g_contact_player_cell EF_S16(0x00197264u)
+
+#define g_contact_reply_odds EF_U8(0x00197269u)
+
+#define g_control_damping EF_U8(0x001a3647u)
+
+#define g_cursor_ray_from_x EF_U32(0x001fcc14u)
+
+#define g_cursor_ray_from_z EF_U32(0x001fcc1cu)
+
+#define g_cursor_ray_to_x EF_U32(0x001fcc2cu)
+
+#define g_cursor_ray_to_y EF_U32(0x001fcc30u)
+
+#define g_cursor_ray_to_z EF_U32(0x001fcc34u)
+
+#define g_debrief_player_group EF_U16(0x00197698u)
+
+#define g_debrief_role11_completed ((uint8_t *)ef_guest_memory_ptr(0x00197678u))
+
+#define g_debrief_role1_completed ((uint8_t *)ef_guest_memory_ptr(0x0019767eu))
+
+#define g_debrief_role35_completed ((uint8_t *)ef_guest_memory_ptr(0x00197684u))
+
+#define g_debrief_roles ((uint16_t *)ef_guest_memory_ptr(0x00197320u))
+
+#define g_default_key_handlers ((ef_addr32 *)ef_guest_memory_ptr(0x00198200u))
+
+#define g_flight_finished EF_U16(0x00126518u)
+
+#define g_grid_event_pending EF_S16(0x00127dc4u)
+
+#define g_key_bindings_ready EF_U8(0x00128162u)
+
+#define g_key_view_preset_cursor EF_S16(0x0019e543u)
+
+#define g_key_view_presets ((ef_key_view_preset *)ef_guest_memory_ptr(0x0019bf80u))
+
+#define g_key_view_track_cursor EF_S16(0x0019e549u)
+
+#define g_key_view_tracks ((ef_key_view_track *)ef_guest_memory_ptr(0x0019cbb0u))
+
+#define g_key_view_track_selected ((uint8_t *)ef_guest_memory_ptr(0x0019e5e1u))
+
+#define g_link_pointer_table ((ef_addr32 *)ef_guest_memory_ptr(0x0019f5b0u))
+
+#define g_map_row_count EF_S16(0x001a1506u)
+
+#define g_match_group_sizes ((uint16_t *)ef_guest_memory_ptr(0x001a53b0u))
+
+#define g_menu_ring_count EF_U16(0x001a6cd2u)
+
+#define g_menu_ring_cursor EF_U16(0x001a6cd0u)
+
+#define g_menu_ring_inner ((int16_t *)ef_guest_memory_ptr(0x001a6788u))
+
+#define g_menu_ring_outer ((int16_t *)ef_guest_memory_ptr(0x001a68a0u))
+
+#define g_menu_ring_points ((int16_t *)ef_guest_memory_ptr(0x001a6670u))
+
+#define g_menu_ring_shown EF_U16(0x001a6cd4u)
+
+#define g_menu_ring_style EF_U16(0x001a6cc8u)
+
+#define g_message_filter EF_U8(0x001f9010u)
+
+#define g_modifier_f1_handler EF_U32(0x0019840cu)
+
+#define g_modifier_f5_handler EF_U32(0x00198410u)
+
+#define g_modifier_key_handlers ((ef_addr32 *)ef_guest_memory_ptr(0x00197e00u))
+
+#define g_panel_sequence_cursor EF_U16(0x001fc96cu)
+
+#define g_parser_text_allocator EF_U32(0x00121ebcu)
+
+#define g_parser_token_text ((char *)ef_guest_memory_ptr(0x00197abeu))
+
+#define g_pending_view_entry_count EF_U16(0x00122c7au)
+
+#define g_pending_view_entry_timer EF_U16(0x00122c7cu)
+
+#define g_performance_display EF_U8(0x001a364cu)
+
+#define g_performance_value EF_U8(0x001a364bu)
+
+#define g_projectile_segment ((int16_t *)ef_guest_memory_ptr(0x00420930u))
+
+#define g_radio_active_row_speech ((uint16_t *)ef_guest_memory_ptr(0x001267e4u))
+
+#define g_radio_aircraft_names ((ef_addr32 *)ef_guest_memory_ptr(0x00132dd0u))
+
+#define g_radio_altitude_speech EF_U32(0x001a5210u)
+
+#define g_radio_business ((char *)ef_guest_memory_ptr(0x00130d78u))
+
+#define g_radio_business_speech EF_U32(0x001a5200u)
+
+#define g_radio_callsign_separator ((char *)ef_guest_memory_ptr(0x00187adcu))
+
+#define g_radio_clock_high ((char *)ef_guest_memory_ptr(0x0012f45bu))
+
+#define g_radio_clock_low ((char *)ef_guest_memory_ptr(0x0012f461u))
+
+#define g_radio_clock_number_format ((char *)ef_guest_memory_ptr(0x00187aecu))
+
+#define g_radio_clock_speech EF_U32(0x001a51f8u)
+
+#define g_radio_clock_suffix ((char *)ef_guest_memory_ptr(0x00130d40u))
+
+#define g_radio_code_speech EF_U32(0x001a5218u)
+
+#define g_radio_degrees_format ((char *)ef_guest_memory_ptr(0x00130d45u))
+
+#define g_radio_degrees_speech EF_U32(0x001a51fcu)
+
+#define g_radio_distance_format ((char *)ef_guest_memory_ptr(0x00187af0u))
+
+#define g_radio_distance_speech ((uint16_t *)ef_guest_memory_ptr(0x0012b164u))
+
+#define g_radio_exclamation ((char *)ef_guest_memory_ptr(0x00187b0cu))
+
+#define g_radio_grid_tens ((ef_addr32 *)ef_guest_memory_ptr(0x00126898u))
+
+#define g_radio_grid_units ((ef_addr32 *)ef_guest_memory_ptr(0x00126848u))
+
+#define g_radio_ground_names ((ef_addr32 *)ef_guest_memory_ptr(0x001334f4u))
+
+#define g_radio_ground_names_extended ((ef_addr32 *)ef_guest_memory_ptr(0x001333d4u))
+
+#define g_radio_group_at ((char *)ef_guest_memory_ptr(0x0012f5d6u))
+
+#define g_radio_language EF_U32(0x0012aeb0u)
+
+#define g_radio_message_part ((char *)ef_guest_memory_ptr(0x0012ae60u))
+
+#define g_radio_message_text ((char *)ef_guest_memory_ptr(0x0012adfcu))
+
+#define g_radio_no_callsign ((char *)ef_guest_memory_ptr(0x00187ad8u))
+
+#define g_radio_number_format ((char *)ef_guest_memory_ptr(0x00187af8u))
+
+#define g_radio_previous_sequence EF_U32(0x0012adf8u)
+
+#define g_radio_previous_text ((char *)ef_guest_memory_ptr(0x0012ad94u))
+
+#define g_radio_range_altitude_format ((char *)ef_guest_memory_ptr(0x00130d68u))
+
+#define g_radio_score_format ((char *)ef_guest_memory_ptr(0x00130b9du))
+
+#define g_radio_space ((char *)ef_guest_memory_ptr(0x00187b08u))
+
+#define g_radio_speed_format ((char *)ef_guest_memory_ptr(0x00187ae0u))
+
+#define g_radio_speed_speech EF_U32(0x001a5214u)
+
+#define g_radio_three_values_format ((char *)ef_guest_memory_ptr(0x00187afcu))
+
+#define g_radio_tower_speech ((uint16_t *)ef_guest_memory_ptr(0x0012b11cu))
+
+#define g_radio_tower_text ((char *)ef_guest_memory_ptr(0x0012f5ceu))
+
+#define g_radio_unit_row_speech ((uint16_t *)ef_guest_memory_ptr(0x0012679cu))
+
+#define g_record_pool_active_count EF_U32(0x001379b0u)
+
+#define g_route_roster EF_U32(0x001972e0u)
+
+#define g_runtime_current_tick EF_U32(0x00197c14u)
+
+#define g_runtime_input_byte_c EF_U8(0x00121e8cu)
+
+#define g_runtime_slot_generation EF_U16(0x0012288au)
+
+#define g_scancode_ascii ((uint8_t *)ef_guest_memory_ptr(0x0015b62cu))
+
+#define g_scene_combined_matrix ((int32_t *)ef_guest_memory_ptr(0x00214404u))
+
+#define g_scene_direction_changed EF_U8(0x001a6d1fu)
+
+#define g_scene_direction_words ((uint16_t *)ef_guest_memory_ptr(0x002143e4u))
+
+#define g_scene_distance_packed EF_S32(0x0012dba4u)
+
+#define g_scene_event_history ((int16_t *)ef_guest_memory_ptr(0x00214428u))
+
+#define g_scene_eye_position ((int32_t *)ef_guest_memory_ptr(0x0021436cu))
+
+#define g_scene_focus_position ((int32_t *)ef_guest_memory_ptr(0x0021432cu))
+
+#define g_scene_last_angles ((int16_t *)ef_guest_memory_ptr(0x002144a4u))
+
+#define g_scene_metric_ref_packed EF_S32(0x001a35f8u)
+
+#define g_scene_offset_x EF_S32(0x00214460u)
+
+#define g_scene_offset_y EF_S32(0x002143fcu)
+
+#define g_scene_offset_z EF_S32(0x0021445cu)
+
+#define g_scene_runtime_triplet ((int32_t *)ef_guest_memory_ptr(0x002143ecu))
+
+#define g_scene_subject_matrix ((int32_t *)ef_guest_memory_ptr(0x002143c0u))
+
+#define g_scene_target EF_U32(0x00214454u)
+
+#define g_slot_pointer_table EF_U32(0x001a1860u)
+
+#define g_tactical_angles_locked EF_U8(0x00214549u)
+
+#define g_tactical_coordinate_offset_x EF_S16(0x001a6cfcu)
+
+#define g_tactical_coordinate_offset_y EF_S16(0x001a6cfau)
+
+#define g_tactical_cursor_lock EF_U32(0x001a8210u)
+
+#define g_tactical_cursor_lock_timer EF_U16(0x001281f8u)
+
+#define g_tactical_cursor_offscreen EF_U8(0x001a6d1au)
+
+#define g_tactical_cursor_visible EF_U8(0x001a6d19u)
+
+#define g_tactical_entry_retains_lock EF_U8(0x0012b4c4u)
+
+#define g_tactical_feature_source EF_U32(0x001a6b04u)
+
+#define g_tactical_max_x EF_S16(0x001a6cf8u)
+
+#define g_tactical_max_y EF_S16(0x001a6cf6u)
+
+#define g_tactical_min_x EF_S16(0x001a6cf2u)
+
+#define g_tactical_min_y EF_S16(0x001a6cf0u)
+
+#define g_tactical_panel_mode EF_U8(0x001282c5u)
+
+#define g_tactical_projected_cursor ((int16_t *)ef_guest_memory_ptr(0x001a6b0cu))
+
+#define g_tactical_ring ((ef_tactical_ring_entry *)ef_guest_memory_ptr(0x001a4a0cu))
+
+#define g_tactical_ring_cursor EF_S16(0x001a4b9au)
+
+#define g_tactical_selected_object EF_U32(0x001a821cu)
+
+#define g_tactical_target_cursor_x EF_S16(0x001a6cd8u)
+
+#define g_tactical_target_cursor_y EF_S16(0x001a6cd6u)
+
+#define g_tactical_view_origin ((int32_t *)ef_guest_memory_ptr(0x002117b0u))
+
+#define g_tactical_view_yaw EF_S16(0x00127d3eu)
+
+#define g_text_line_buffer ((uint8_t *)ef_guest_memory_ptr(0x001a5986u))
+
+#define g_text_line_column EF_U16(0x00127ce2u)
+
+#define g_text_line_count EF_U8(0x00127ce4u)
+
+#define g_text_scan_cursor EF_U32(0x001a58acu)
+
+#define g_ui_component_enabled EF_U16(0x0012b4a6u)
+
+#define g_ui_component_latch EF_U8(0x001fcc43u)
+
+#define g_ui_panel_defaults ((uint16_t *)ef_guest_memory_ptr(0x0020f182u))
+
+#define g_ui_panel_zero_a ((uint16_t *)ef_guest_memory_ptr(0x0020f18eu))
+
+#define g_ui_panel_zero_b ((uint16_t *)ef_guest_memory_ptr(0x0020f19au))
+
+#define g_ui_record_anchor EF_U32(0x0020f160u)
+
+#define g_ui_record_cursor EF_U32(0x0020f168u)
+
+#define g_ui_record_end EF_U32(0x0020f164u)
+
+#define g_ui_record_head EF_U32(0x0020f158u)
+
+#define g_unit_counter EF_S16(0x0012814eu)
+
+#define g_view_data_page EF_S16(0x0021448cu)
+
+#define g_view_scene_camera EF_S16(0x0012dc76u)
+
+#define g_view_shake_ticks EF_S16(0x0012dbc6u)
+
+#define g_view_update_mode EF_U32(0x0012dc7cu)
+
+#define g_vision_fade_mode EF_U8(0x001f88fbu)
+
+#define g_war_event_count EF_S16(0x0012654eu)
+
+#define g_war_events EF_U32(0x001a4a98u)
+
+#define g_war_hour EF_S16(0x001a4ba2u)
+
+#define g_war_minute EF_S16(0x001a4ba0u)
+
+#define g_war_track ((ef_war_track_point *)ef_guest_memory_ptr(0x001a3650u))
+
+#define g_watched_unit_alert EF_U8(0x001f9011u)
+
+#define g_comms_device_ready EF_U8(0x00135798u)
+
+#define g_comms_initial_tick EF_U32(0x00136dd4u)
+
+#define g_current_scene_node EF_U32(0x0020f430u)
+
+#define g_device_event_count_pointer EF_U32(0x00136b88u)
+
+#define g_device_event_ids EF_U32(0x00136b84u)
+
+#define g_device_event_scan_enabled EF_U8(0x0013583cu)
+
+#define g_grid_type_records ((ef_grid_type_record *)ef_guest_memory_ptr(0x001285d5u))
+
+#define g_info_altitude EF_S32(0x00197238u)
+
+#define g_info_cockpit_mode EF_U8(0x001a6d1eu)
+
+#define g_info_heading EF_S16(0x0019724au)
+
+#define g_info_percent EF_S16(0x0019724eu)
+
+#define g_info_radar_altitude EF_U8(0x00197255u)
+
+#define g_info_target_id EF_U16(0x00197250u)
+
+#define g_info_waypoint_num EF_U16(0x0019724cu)
+
+#define g_info_waypoint_value EF_U32(0x00197230u)
+
+#define g_input_button_was_held EF_U8(0x00198464u)
+
+#define g_key_view_eye ((int32_t *)ef_guest_memory_ptr(0x0019e5b5u))
+
+#define g_key_view_focus ((int32_t *)ef_guest_memory_ptr(0x0019e560u))
+
+#define g_key_view_stepped_in_scene_8 EF_U32(0x00198408u)
+
+#define g_left_engine_running EF_U8(0x001a363fu)
+
+#define g_object_type_flags ((uint8_t *)ef_guest_memory_ptr(0x00128636u))
+
+#define g_projectile_cell_event EF_S16(0x00425be0u)
+
+#define g_projectile_ground_event EF_S16(0x00425bdcu)
+
+#define g_right_engine_running EF_U8(0x001a3638u)
+
+#define g_round_robin_count EF_S16(0x001a81b0u)
+
+#define g_round_robin_cursor EF_U16(0x001282acu)
+
+#define g_round_robin_ids ((uint16_t *)ef_guest_memory_ptr(0x001a78e0u))
+
+#define g_rudder_hold_mode EF_U8(0x0012b258u)
+
+#define g_sam_coverage_range EF_S32(0x0019e597u)
+
+#define g_sam_coverage_width EF_S16(0x0019e5a5u)
+
+#define g_tactical_feature_count EF_S16(0x001a6ccau)
+
+#define g_tactical_feature_segments ((ef_tactical_feature_segment *)ef_guest_memory_ptr(0x001a6b20u))
+
+#define g_active_unit_record_count EF_U16(0x001a81c2u)
+
+#define g_active_unit_records ((ef_unit_scan_record *)ef_guest_memory_ptr(0x001a7d33u))
+
+#define g_approach_aircraft_position ((double *)ef_guest_memory_ptr(0x00432320u))
+
+#define g_approach_control_enabled EF_U8(0x00433979u)
+
+#define g_approach_mode EF_U8(0x00433976u)
+
+#define g_approach_target_position ((double *)ef_guest_memory_ptr(0x004321b0u))
+
+#define g_brakes_forced EF_U8(0x001a362eu)
+
+#define g_cancel_pitch_requested EF_U8(0x00433978u)
+
+#define g_cancel_roll_requested EF_U8(0x00433975u)
+
+#define g_contact_body_origin ((double *)ef_guest_memory_ptr(0x00433070u))
+
+#define g_contact_linear_velocity ((double *)ef_guest_memory_ptr(0x004322c8u))
+
+#define g_control_attitude_held EF_U8(0x00433983u)
+
+#define g_control_below_height_limit EF_U8(0x0043398au)
+
+#define g_control_dynamic_mode EF_U8(0x0043397fu)
+
+#define g_control_failure_kick EF_U8(0x0012b25au)
+
+#define g_control_height_limit_enabled EF_U8(0x0043397cu)
+
+#define g_control_lift_enabled EF_U8(0x00433981u)
+
+#define g_control_previous_dynamic_mode EF_U8(0x0043397eu)
+
+#define g_control_sink_check EF_U8(0x0043397du)
+
+#define g_flight_control_mode EF_U8(0x001fcb30u)
+
+#define g_key_afterburner_decrease EF_U16(0x00198436u)
+
+#define g_key_afterburner_increase EF_U16(0x00198440u)
+
+#define g_key_left_brake EF_U16(0x0019843au)
+
+#define g_key_pitch_down EF_U16(0x00198452u)
+
+#define g_key_pitch_up EF_U16(0x0019845au)
+
+#define g_key_right_brake EF_U16(0x0019843eu)
+
+#define g_key_roll_left EF_U16(0x0019845cu)
+
+#define g_key_roll_right EF_U16(0x00198458u)
+
+#define g_key_rudder_left EF_U16(0x0019842cu)
+
+#define g_key_rudder_right EF_U16(0x0019842au)
+
+#define g_key_throttle_decrease EF_U16(0x00198456u)
+
+#define g_key_throttle_increase EF_U16(0x00198454u)
+
+#define g_key_view_from_preset EF_U8(0x0019e5e4u)
+
+#define g_key_view_hold EF_S16(0x0019e547u)
+
+#define g_key_view_step EF_S16(0x0019e545u)
+
+#define g_landing_gear_down EF_U8(0x00126528u)
+
+#define g_tactical_cross_visible EF_U8(0x001a3627u)
+
+#define g_throttle_keys_inhibited EF_U8(0x0012b259u)
+
+#define g_current_object EF_U32(0x001f71bcu)
+
+#define g_view_state_sync_enabled EF_U8(0x00122c50u)
+
+#define g_network_driver_mode EF_U8(0x0013579au)
+
+#define g_player_class_pitch_filter ((uint8_t *)ef_guest_memory_ptr(0x001285a1u))
+
+#define g_default_inertia_factors ((double *)ef_guest_memory_ptr(0x00195130u))
+
+#define g_model3_contact_reference ((double *)ef_guest_memory_ptr(0x001950e8u))
+
+#define g_model4_inertia_factors ((double *)ef_guest_memory_ptr(0x001950f8u))
+
+#define g_model_aero_seed ((uint32_t *)ef_guest_memory_ptr(0x00432a70u))
+
+#define g_model_contact_count EF_U8(0x004ddee4u)
+
+#define g_model_contacts EF_U32(0x004ddee0u)
+
+#define g_model_control_seed ((uint32_t *)ef_guest_memory_ptr(0x00432430u))
+
+#define g_model_curve_seed ((uint32_t *)ef_guest_memory_ptr(0x00432060u))
+
+#define g_model_initial_reference ((uint32_t *)ef_guest_memory_ptr(0x004333b2u))
+
+#define g_model_mode_flags ((uint8_t *)ef_guest_memory_ptr(0x0043397du))
+
+#define g_model_motion_seed ((uint32_t *)ef_guest_memory_ptr(0x00432188u))
+
+#define g_model_power_seed ((uint32_t *)ef_guest_memory_ptr(0x00432760u))
+
+#define g_model_primary_source_box ((uint32_t *)ef_guest_memory_ptr(0x00433768u))
+
+#define g_model_profile_seed ((uint32_t *)ef_guest_memory_ptr(0x00432f48u))
+
+#define g_model_reference_seed ((uint32_t *)ef_guest_memory_ptr(0x00433040u))
+
+#define g_model_secondary_source_box ((uint32_t *)ef_guest_memory_ptr(0x004334e0u))
+
+#define g_model_tail_profile_seed ((uint32_t *)ef_guest_memory_ptr(0x00432ff8u))
+
+#define g_model_tail_source_box ((uint32_t *)ef_guest_memory_ptr(0x00433408u))
+
+#define g_model_trim_geometry ((uint32_t *)ef_guest_memory_ptr(0x00433361u))
+
+#define g_model_trim_seed ((uint32_t *)ef_guest_memory_ptr(0x00433310u))
+
+#define g_object_kind_modes ((uint8_t *)ef_guest_memory_ptr(0x00128568u))
+
+#define g_object_link_profiles ((ef_object_link_profile *)ef_guest_memory_ptr(0x0012a6ccu))
+
+#define g_taxi_manoeuvre_error ((char *)ef_guest_memory_ptr(0x00186854u))
+
+#define g_chase_pitch_profiles ((ef_chase_pitch_profile *)ef_guest_memory_ptr(0x00128599u))
+
+#define g_aid_map_entries ((ef_map_entry *)ef_guest_memory_ptr(0x00211af0u))
+#define g_aid_priority_target_threshold (*(double *)ef_guest_memory_ptr(0x0017f617u))
+#define g_aid_reference_scale (*(double *)ef_guest_memory_ptr(0x0017f5cdu))
+#define g_approach_altitude_angle (*(double *)ef_guest_memory_ptr(0x00432228u))
+#define g_approach_altitude_range (*(const double *)ef_guest_memory_ptr(0x00195a00u))
+#define g_approach_angle_limit (*(const double *)ef_guest_memory_ptr(0x00195634u))
+#define g_approach_bank_error (*(double *)ef_guest_memory_ptr(0x00432160u))
+#define g_approach_bank_scale (*(const double *)ef_guest_memory_ptr(0x00195a38u))
+#define g_approach_bearing (*(double *)ef_guest_memory_ptr(0x004321a8u))
+#define g_approach_distance (*(double *)ef_guest_memory_ptr(0x00432040u))
+#define g_approach_distance_scale (*(const double *)ef_guest_memory_ptr(0x001959f8u))
+#define g_approach_flight_path_angle (*(double *)ef_guest_memory_ptr(0x00432168u))
+#define g_approach_gain (*(const double *)ef_guest_memory_ptr(0x00195a40u))
+#define g_approach_gravity (*(const double *)ef_guest_memory_ptr(0x00195a30u))
+#define g_approach_heading (*(double *)ef_guest_memory_ptr(0x00432248u))
+#define g_approach_horizontal_range (*(double *)ef_guest_memory_ptr(0x004330b8u))
+#define g_approach_minimum_angle (*(const double *)ef_guest_memory_ptr(0x0019564cu))
+#define g_approach_minimum_command (*(const double *)ef_guest_memory_ptr(0x0019562cu))
+#define g_approach_minimum_pitch (*(double *)ef_guest_memory_ptr(0x00432180u))
+#define g_approach_minimum_ratio (*(const double *)ef_guest_memory_ptr(0x00195a20u))
+#define g_approach_pitch_lower_bound (*(const double *)ef_guest_memory_ptr(0x00195a18u))
+#define g_approach_pitch_output (*(double *)ef_guest_memory_ptr(0x00432048u))
+#define g_approach_pitch_range (*(const double *)ef_guest_memory_ptr(0x00195a08u))
+#define g_approach_pitch_upper_bound (*(const double *)ef_guest_memory_ptr(0x00195a10u))
+#define g_approach_reference_height (*(double *)ef_guest_memory_ptr(0x004321d8u))
+#define g_approach_release_height (*(const double *)ef_guest_memory_ptr(0x00195a68u))
+#define g_approach_release_pitch_rate (*(const double *)ef_guest_memory_ptr(0x00195a80u))
+#define g_approach_release_rate (*(const double *)ef_guest_memory_ptr(0x00195a78u))
+#define g_approach_release_roll (*(const double *)ef_guest_memory_ptr(0x00195a70u))
+#define g_approach_roll_large_gain (*(const double *)ef_guest_memory_ptr(0x00195a58u))
+#define g_approach_roll_offset (*(const double *)ef_guest_memory_ptr(0x00195a60u))
+#define g_approach_roll_output (*(double *)ef_guest_memory_ptr(0x00432058u))
+#define g_approach_roll_small_gain (*(const double *)ef_guest_memory_ptr(0x00195a50u))
+#define g_approach_roll_unit (*(const double *)ef_guest_memory_ptr(0x00195a48u))
+#define g_approach_vertical_speed (*(double *)ef_guest_memory_ptr(0x004322b8u))
+#define g_approach_weight_scale (*(const double *)ef_guest_memory_ptr(0x00195a28u))
+#define g_camera_chain_clock (*(float *)ef_guest_memory_ptr(0x0012dc78u))
+#define g_camera_chain_step (*(float *)ef_guest_memory_ptr(0x00132b20u))
+#define g_camera_chain_wrap (*(double *)ef_guest_memory_ptr(0x0018ac52u))
+#define g_camera_view_angles (*(ef_camera_view_angles *)ef_guest_memory_ptr(0x0019e5cdu))
+#define g_camera_view_keep_target_yaw (*(uint8_t *)ef_guest_memory_ptr(0x0019e5dfu))
+#define g_camera_view_subject (*(ef_addr32 *)ef_guest_memory_ptr(0x0019e54du))
+#define g_campaign_groups (*(ef_campaign_node_list *)ef_guest_memory_ptr(0x00137960u))
+#define g_campaign_sides (*(ef_campaign_node_list *)ef_guest_memory_ptr(0x00137980u))
+#define g_campaign_targets (*(ef_campaign_node_list *)ef_guest_memory_ptr(0x00137988u))
+#define g_chase_air_density (*(double *)ef_guest_memory_ptr(0x0012849cu))
+#define g_chase_area_scale (*(double *)ef_guest_memory_ptr(0x001f7158u))
+#define g_chase_attitude_bias (*(double *)ef_guest_memory_ptr(0x001284ccu))
+#define g_chase_bank_angle (*(double *)ef_guest_memory_ptr(0x001f70e0u))
+#define g_chase_bank_limit (*(double *)ef_guest_memory_ptr(0x001f7098u))
+#define g_chase_bank_target (*(double *)ef_guest_memory_ptr(0x001f7110u))
+#define g_chase_distance (*(double *)ef_guest_memory_ptr(0x001f7100u))
+#define g_chase_forward_speed (*(double *)ef_guest_memory_ptr(0x001f71b0u))
+#define g_chase_grid_distance (*(double *)ef_guest_memory_ptr(0x001f70d0u))
+#define g_chase_heading (*(double *)ef_guest_memory_ptr(0x001f70f8u))
+#define g_chase_heading_delta (*(double *)ef_guest_memory_ptr(0x001f70f0u))
+#define g_chase_heading_reference (*(double *)ef_guest_memory_ptr(0x001f7130u))
+#define g_chase_lift (*(double *)ef_guest_memory_ptr(0x001f71a0u))
+#define g_chase_mass_scale (*(double *)ef_guest_memory_ptr(0x001f7160u))
+#define g_chase_pitch (*(double *)ef_guest_memory_ptr(0x001f70b0u))
+#define g_chase_shake (*(double *)ef_guest_memory_ptr(0x001f7050u))
+#define g_chase_speed_pitch_integral (*(double *)ef_guest_memory_ptr(0x001f6f68u))
+#define g_chase_turn_limit (*(double *)ef_guest_memory_ptr(0x001f7138u))
+#define g_child_target_category_one_extent_scale (*(double *)ef_guest_memory_ptr(0x00182049u))
+#define g_child_target_extent_scale (*(double *)ef_guest_memory_ptr(0x00182041u))
+#define g_child_target_grid_scale (*(double *)ef_guest_memory_ptr(0x00182039u))
+#define g_child_target_trace_height_offset (*(double *)ef_guest_memory_ptr(0x00182059u))
+#define g_child_target_trace_scale (*(double *)ef_guest_memory_ptr(0x00182051u))
+#define g_cloud_marker_ticks (*(int16_t *)ef_guest_memory_ptr(0x001f88ecu))
+#define g_cockpit_alternate_geometry (*(uint8_t *)ef_guest_memory_ptr(0x001a81e2u))
+#define g_cockpit_alternate_range_table ((int32_t *)ef_guest_memory_ptr(0x00128254u))
+#define g_cockpit_angle_scale_a (*(double *)ef_guest_memory_ptr(0x00186085u))
+#define g_cockpit_angle_scale_b (*(double *)ef_guest_memory_ptr(0x0018608du))
+#define g_cockpit_angle_x (*(double *)ef_guest_memory_ptr(0x00128224u))
+#define g_cockpit_angle_y (*(double *)ef_guest_memory_ptr(0x0012822cu))
+#define g_cockpit_aperture_table ((int32_t *)ef_guest_memory_ptr(0x00128264u))
+#define g_cockpit_aperture_x (*(int16_t *)ef_guest_memory_ptr(0x00128214u))
+#define g_cockpit_aperture_y (*(int16_t *)ef_guest_memory_ptr(0x00128216u))
+#define g_cockpit_extent_left (*(int32_t *)ef_guest_memory_ptr(0x001a7d20u))
+#define g_cockpit_extent_right (*(int32_t *)ef_guest_memory_ptr(0x001a7d1cu))
+#define g_cockpit_geometry (*(ef_cockpit_geometry *)ef_guest_memory_ptr(0x001a81aeu))
+#define g_cockpit_mode_initialized (*(uint8_t *)ef_guest_memory_ptr(0x00197252u))
+#define g_cockpit_range (*(uint32_t *)ef_guest_memory_ptr(0x001a7d24u))
+#define g_cockpit_range_index (*(int8_t *)ef_guest_memory_ptr(0x0012821eu))
+#define g_cockpit_range_squared (*(uint32_t *)ef_guest_memory_ptr(0x001a7d10u))
+#define g_cockpit_range_table ((int32_t *)ef_guest_memory_ptr(0x00128240u))
+#define g_cockpit_tilt_index (*(uint8_t *)ef_guest_memory_ptr(0x0012823fu))
+#define g_cockpit_tilt_table ((int32_t *)ef_guest_memory_ptr(0x00128278u))
+#define g_cockpit_track_delta_x (*(double *)ef_guest_memory_ptr(0x001971a8u))
+#define g_cockpit_track_delta_z (*(double *)ef_guest_memory_ptr(0x001971a0u))
+#define g_cockpit_tracked_unit (*(int16_t *)ef_guest_memory_ptr(0x001a8242u))
+#define g_cockpit_tracking_active (*(uint8_t *)ef_guest_memory_ptr(0x001a3637u))
+#define g_cockpit_tracking_range (*(double *)ef_guest_memory_ptr(0x001a3130u))
+#define g_cockpit_update_view_target (*(uint8_t *)ef_guest_memory_ptr(0x001a363bu))
+#define g_cockpit_view_scale (*(double *)ef_guest_memory_ptr(0x001802d8u))
+#define g_cockpit_view_target_x (*(double *)ef_guest_memory_ptr(0x001a30e0u))
+#define g_cockpit_view_target_y (*(double *)ef_guest_memory_ptr(0x001a30e8u))
+#define g_cockpit_view_target_z (*(double *)ef_guest_memory_ptr(0x001a30f0u))
+#define g_combined_speech_sample (*(ef_addr32 *)ef_guest_memory_ptr(0x0012b24cu))
+#define g_completion_height_divisor (*(double *)ef_guest_memory_ptr(0x00180b70u))
+#define g_contact_density_scale (*(double *)ef_guest_memory_ptr(0x001959d4u))
+#define g_contact_profile_mix (*(double *)ef_guest_memory_ptr(0x00432c80u))
+#define g_control_air_density (*(double *)ef_guest_memory_ptr(0x00432278u))
+#define g_control_cancel_speed (*(double *)ef_guest_memory_ptr(0x00432170u))
+#define g_control_cancel_speed_limit (*(const double *)ef_guest_memory_ptr(0x00195654u))
+#define g_control_coupling (*(double *)ef_guest_memory_ptr(0x00432c48u))
+#define g_control_cross_feedback (*(double *)ef_guest_memory_ptr(0x00432be0u))
+#define g_control_cross_gain (*(double *)ef_guest_memory_ptr(0x00432ae8u))
+#define g_control_directional_demand (*(double *)ef_guest_memory_ptr(0x00432998u))
+#define g_control_directional_derivative (*(double *)ef_guest_memory_ptr(0x00432b30u))
+#define g_control_directional_gain (*(double *)ef_guest_memory_ptr(0x00432ab0u))
+#define g_control_directional_response (*(double *)ef_guest_memory_ptr(0x004328e0u))
+#define g_control_directional_trim (*(double *)ef_guest_memory_ptr(0x00432af0u))
+#define g_control_dynamic_pressure (*(double *)ef_guest_memory_ptr(0x00432da0u))
+#define g_control_elapsed (*(double *)ef_guest_memory_ptr(0x001a5c10u))
+#define g_control_filtered_lift (*(double *)ef_guest_memory_ptr(0x00432828u))
+#define g_control_filtered_warning (*(double *)ef_guest_memory_ptr(0x004328b8u))
+#define g_control_fixed_pitch (*(double *)ef_guest_memory_ptr(0x004322e0u))
+#define g_control_fixed_pitch_bias (*(double *)ef_guest_memory_ptr(0x00432970u))
+#define g_control_force_reference (*(double *)ef_guest_memory_ptr(0x00432cc0u))
+#define g_control_height_lift_scale (*(const double *)ef_guest_memory_ptr(0x00195684u))
+#define g_control_height_limit (*(double *)ef_guest_memory_ptr(0x00432468u))
+#define g_control_lateral_base (*(double *)ef_guest_memory_ptr(0x00432b20u))
+#define g_control_lateral_demand (*(double *)ef_guest_memory_ptr(0x00432948u))
+#define g_control_lateral_derivative (*(double *)ef_guest_memory_ptr(0x00432b40u))
+#define g_control_lateral_gain (*(double *)ef_guest_memory_ptr(0x00432b28u))
+#define g_control_lateral_reference (*(double *)ef_guest_memory_ptr(0x00432a40u))
+#define g_control_lateral_response (*(double *)ef_guest_memory_ptr(0x00432908u))
+#define g_control_lateral_trim (*(double *)ef_guest_memory_ptr(0x00432ac0u))
+#define g_control_lift_command (*(double *)ef_guest_memory_ptr(0x004323b0u))
+#define g_control_lift_feedback (*(double *)ef_guest_memory_ptr(0x00432c28u))
+#define g_control_lift_gain (*(double *)ef_guest_memory_ptr(0x00432c10u))
+#define g_control_lift_gain_scale (*(double *)ef_guest_memory_ptr(0x00432818u))
+#define g_control_lift_offset (*(double *)ef_guest_memory_ptr(0x00432ca0u))
+#define g_control_lift_response (*(double *)ef_guest_memory_ptr(0x00432c38u))
+#define g_control_load_scale (*(const double *)ef_guest_memory_ptr(0x00195644u))
+#define g_control_lower_bound (*(double *)ef_guest_memory_ptr(0x00432ca8u))
+#define g_control_lower_force (*(double *)ef_guest_memory_ptr(0x00432858u))
+#define g_control_lower_pitch_limit (*(double *)ef_guest_memory_ptr(0x00432838u))
+#define g_control_lower_position (*(double *)ef_guest_memory_ptr(0x00432880u))
+#define g_control_lower_position_error (*(double *)ef_guest_memory_ptr(0x00432848u))
+#define g_control_measured_command (*(double *)ef_guest_memory_ptr(0x004644c0u))
+#define g_control_measured_lift (*(double *)ef_guest_memory_ptr(0x00432cb0u))
+#define g_control_minimum_demand (*(const double *)ef_guest_memory_ptr(0x0019568cu))
+#define g_control_minimum_speed (*(const double *)ef_guest_memory_ptr(0x0019567cu))
+#define g_control_neutral_band (*(const double *)ef_guest_memory_ptr(0x0019565cu))
+#define g_control_pitch_angle (*(double *)ef_guest_memory_ptr(0x00432298u))
+#define g_control_pitch_arm (*(double *)ef_guest_memory_ptr(0x00433068u))
+#define g_control_pitch_bias (*(double *)ef_guest_memory_ptr(0x00432c00u))
+#define g_control_pitch_bias_copy (*(double *)ef_guest_memory_ptr(0x00432b48u))
+#define g_control_pitch_capture_limit (*(const double *)ef_guest_memory_ptr(0x00195664u))
+#define g_control_pitch_command (*(double *)ef_guest_memory_ptr(0x00432940u))
+#define g_control_pitch_coupling (*(double *)ef_guest_memory_ptr(0x004329c8u))
+#define g_control_pitch_demand (*(double *)ef_guest_memory_ptr(0x00432990u))
+#define g_control_pitch_derivative (*(double *)ef_guest_memory_ptr(0x00432b80u))
+#define g_control_pitch_feedback (*(double *)ef_guest_memory_ptr(0x00432b78u))
+#define g_control_pitch_moment (*(double *)ef_guest_memory_ptr(0x00432980u))
+#define g_control_pitch_offset (*(double *)ef_guest_memory_ptr(0x00432938u))
+#define g_control_pitch_rate (*(double *)ef_guest_memory_ptr(0x00432340u))
+#define g_control_reference_area (*(double *)ef_guest_memory_ptr(0x00433058u))
+#define g_control_roll_angle (*(double *)ef_guest_memory_ptr(0x004321f8u))
+#define g_control_roll_capture_limit (*(const double *)ef_guest_memory_ptr(0x0019566cu))
+#define g_control_roll_command (*(double *)ef_guest_memory_ptr(0x00432890u))
+#define g_control_roll_rate (*(double *)ef_guest_memory_ptr(0x00432338u))
+#define g_control_roll_reference (*(double *)ef_guest_memory_ptr(0x00432878u))
+#define g_control_roll_response (*(double *)ef_guest_memory_ptr(0x00432830u))
+#define g_control_roll_scale (*(const double *)ef_guest_memory_ptr(0x00195674u))
+#define g_control_roll_scale_input (*(double *)ef_guest_memory_ptr(0x00432318u))
+#define g_control_sample_angle (*(double *)ef_guest_memory_ptr(0x004644b8u))
+#define g_control_saved_directional_demand (*(double *)ef_guest_memory_ptr(0x004328e8u))
+#define g_control_saved_lateral_demand (*(double *)ef_guest_memory_ptr(0x004328f8u))
+#define g_control_saved_pitch_demand (*(double *)ef_guest_memory_ptr(0x004328f0u))
+#define g_control_sink_angle (*(double *)ef_guest_memory_ptr(0x00432358u))
+#define g_control_sink_angle_limit (*(double *)ef_guest_memory_ptr(0x00432ad8u))
+#define g_control_sink_height_scale (*(const double *)ef_guest_memory_ptr(0x00195694u))
+#define g_control_sink_scale (*(double *)ef_guest_memory_ptr(0x00432d98u))
+#define g_control_speed (*(double *)ef_guest_memory_ptr(0x00432200u))
+#define g_control_speed_scale (*(const double *)ef_guest_memory_ptr(0x0019563cu))
+#define g_control_target_lift (*(double *)ef_guest_memory_ptr(0x00432c68u))
+#define g_control_trim_feedback (*(double *)ef_guest_memory_ptr(0x00432ba8u))
+#define g_control_trim_gain (*(double *)ef_guest_memory_ptr(0x00432c08u))
+#define g_control_trim_response (*(double *)ef_guest_memory_ptr(0x00432968u))
+#define g_control_upper_bound (*(double *)ef_guest_memory_ptr(0x00432c40u))
+#define g_control_upper_force (*(double *)ef_guest_memory_ptr(0x004328c8u))
+#define g_control_upper_offset (*(double *)ef_guest_memory_ptr(0x00432c30u))
+#define g_control_upper_pitch_limit (*(double *)ef_guest_memory_ptr(0x00432888u))
+#define g_control_upper_position (*(double *)ef_guest_memory_ptr(0x00432840u))
+#define g_control_upper_position_error (*(double *)ef_guest_memory_ptr(0x004328c0u))
+#define g_control_yaw_arm (*(double *)ef_guest_memory_ptr(0x00433040u))
+#define g_control_yaw_input (*(double *)ef_guest_memory_ptr(0x004322c0u))
+#define g_control_yaw_rate (*(double *)ef_guest_memory_ptr(0x00432348u))
+#define g_control_yaw_response (*(double *)ef_guest_memory_ptr(0x00432820u))
+#define g_current_object_target (*(ef_addr32 *)ef_guest_memory_ptr(0x001f71c0u))
+#define g_custom_player_names ((char (*)[17])ef_guest_memory_ptr(0x001a62f0u))
+#define g_dig_pan_curve ((uint8_t *)ef_guest_memory_ptr(0x0017d2dcu))
+#define g_engagement_default_threshold (*(const double *)ef_guest_memory_ptr(0x0018648cu))
+#define g_engagement_eligible_grid_threshold (*(const double *)ef_guest_memory_ptr(0x00186494u))
+#define g_engagement_notice_threshold (*(const double *)ef_guest_memory_ptr(0x00186484u))
+#define g_escort_report_distance_scale (*(double *)ef_guest_memory_ptr(0x001803a4u))
+#define g_external_grid_scale (*(double *)ef_guest_memory_ptr(0x00182512u))
+#define g_flash_world_x (*(int16_t *)ef_guest_memory_ptr(0x001fcae0u))
+#define g_flash_world_z (*(int16_t *)ef_guest_memory_ptr(0x001fcae4u))
+#define g_flight_control_time_step (*(double *)ef_guest_memory_ptr(0x004330d0u))
+#define g_flight_debug_fuel_format ((const char *)ef_guest_memory_ptr(0x00184228u))
+#define g_flight_debug_intercept_format ((const char *)ef_guest_memory_ptr(0x0018424cu))
+#define g_flight_debug_mode_format ((const char *)ef_guest_memory_ptr(0x001841e8u))
+#define g_flight_debug_position_format ((const char *)ef_guest_memory_ptr(0x001841dcu))
+#define g_flight_debug_status_format ((const char *)ef_guest_memory_ptr(0x001841d0u))
+#define g_flight_debug_waypoint_format ((const char *)ef_guest_memory_ptr(0x001841f8u))
+#define g_frame_overlay_hook (*(ef_addr32 *)ef_guest_memory_ptr(0x00128558u))
+#define g_frame_palette ((uint8_t *)ef_guest_memory_ptr(0x001f74e0u))
+#define g_gameport_axis_four_first_sample (*(uint32_t *)ef_guest_memory_ptr(0x0015ba90u))
+#define g_gauge_fraction (*(double *)ef_guest_memory_ptr(0x001a30d0u))
+#define g_grid_cell_step_rate (*(double *)ef_guest_memory_ptr(0x001a3140u))
+#define g_grid_displayed_slot_height (*(double *)ef_guest_memory_ptr(0x001a3108u))
+#define g_grid_distance_scale (*(double *)ef_guest_memory_ptr(0x0018251au))
+#define g_grid_limit_scale (*(double *)ef_guest_memory_ptr(0x00182605u))
+#define g_grid_remembered_slot_height (*(double *)ef_guest_memory_ptr(0x0012379cu))
+#define g_g_stress (*(float *)ef_guest_memory_ptr(0x00128550u))
+#define g_keyboard_pitch_gain (*(double *)ef_guest_memory_ptr(0x001fcb08u))
+#define g_keyboard_roll_gain (*(double *)ef_guest_memory_ptr(0x001fcb00u))
+#define g_keyboard_rudder_gain (*(double *)ef_guest_memory_ptr(0x001fcb10u))
+#define g_key_view_coverage_offset (*(int16_t *)ef_guest_memory_ptr(0x0019e5a7u))
+#define g_key_view_elapsed (*(uint16_t *)ef_guest_memory_ptr(0x0019e4d8u))
+#define g_key_view_focus_angles ((int16_t *)ef_guest_memory_ptr(0x0019e56cu))
+#define g_key_view_orbit_mode (*(uint8_t *)ef_guest_memory_ptr(0x0019e557u))
+#define g_key_view_position_mode (*(uint8_t *)ef_guest_memory_ptr(0x0019e558u))
+#define g_key_view_save_requested (*(uint8_t *)ef_guest_memory_ptr(0x0019e5e3u))
+#define g_linked_unit_limit_factor (*(double *)ef_guest_memory_ptr(0x00186d6cu))
+#define g_linked_unit_transition_gauge (*(double *)ef_guest_memory_ptr(0x00186d74u))
+#define g_link_range_scale (*(double *)ef_guest_memory_ptr(0x001a5b30u))
+#define g_load_factor (*(double *)ef_guest_memory_ptr(0x001a3040u))
+#define g_low_value_warning_latched (*(uint8_t *)ef_guest_memory_ptr(0x001f9099u))
+#define g_master_warning_delay (*(int16_t *)ef_guest_memory_ptr(0x00128138u))
+#define g_match_group_ids ((int16_t *)ef_guest_memory_ptr(0x001a5280u))
+#define g_model_body_axis_bias (*(double *)ef_guest_memory_ptr(0x00432008u))
+#define g_model_primary_inertia (*(double *)ef_guest_memory_ptr(0x00432f28u))
+#define g_model_secondary_inertia (*(double *)ef_guest_memory_ptr(0x00432cd8u))
+#define g_model_tertiary_inertia (*(double *)ef_guest_memory_ptr(0x00432d38u))
+#define g_navigation_record (*(ef_navigation_record *)ef_guest_memory_ptr(0x001f8d00u))
+#define g_navigation_vector_scale_a (*(double *)ef_guest_memory_ptr(0x0018aa0bu))
+#define g_navigation_vector_scale_b (*(double *)ef_guest_memory_ptr(0x0018aa13u))
+#define g_palette_banks ((uint8_t (*)[0x300])ef_guest_memory_ptr(0x00422760u))
+#define g_palette_flash_level (*(uint8_t *)ef_guest_memory_ptr(0x001f88fau))
+#define g_palette_flash_request (*(uint8_t *)ef_guest_memory_ptr(0x00128549u))
+#define g_palette_in_cloud (*(uint16_t *)ef_guest_memory_ptr(0x001f88e8u))
+#define g_palette_last_position (*(int32_t *)ef_guest_memory_ptr(0x001f88e0u))
+#define g_palette_selected_bank (*(uint32_t *)ef_guest_memory_ptr(0x001f88e4u))
+#define g_player_acceleration_scale (*(double *)ef_guest_memory_ptr(0x00186504u))
+#define g_player_afterburner (*(double *)ef_guest_memory_ptr(0x001a3100u))
+#define g_player_base_speed_drag (*(double *)ef_guest_memory_ptr(0x00186514u))
+#define g_player_current_limit_response_scale (*(double *)ef_guest_memory_ptr(0x0018655cu))
+#define g_player_current_limit_step (*(double *)ef_guest_memory_ptr(0x001864fcu))
+#define g_player_damaged_speed_response_factor (*(double *)ef_guest_memory_ptr(0x00186554u))
+#define g_player_departure_accelerated_demand_scale (*(double *)ef_guest_memory_ptr(0x00186921u))
+#define g_player_departure_clearance (*(double *)ef_guest_memory_ptr(0x0012847cu))
+#define g_player_departure_initial_demand_scale (*(double *)ef_guest_memory_ptr(0x00186919u))
+#define g_player_departure_pitch_bias_degrees (*(double *)ef_guest_memory_ptr(0x001868f9u))
+#define g_player_departure_pitch_half_turn_scale (*(double *)ef_guest_memory_ptr(0x00186909u))
+#define g_player_departure_pitch_height_factor (*(double *)ef_guest_memory_ptr(0x001868e9u))
+#define g_player_departure_pitch_height_gain (*(double *)ef_guest_memory_ptr(0x001868f1u))
+#define g_player_departure_pitch_pi (*(double *)ef_guest_memory_ptr(0x00186901u))
+#define g_player_departure_reference_height (*(double *)ef_guest_memory_ptr(0x001284fcu))
+#define g_player_departure_release_height_scale (*(double *)ef_guest_memory_ptr(0x00186929u))
+#define g_player_departure_transition_height (*(double *)ef_guest_memory_ptr(0x00186911u))
+#define g_player_drag_flag_clear_speed (*(double *)ef_guest_memory_ptr(0x0018657cu))
+#define g_player_drag_flag_demand_offset (*(double *)ef_guest_memory_ptr(0x0018658cu))
+#define g_player_drag_flag_set_speed (*(double *)ef_guest_memory_ptr(0x00186584u))
+#define g_player_forward_speed_limit (*(double *)ef_guest_memory_ptr(0x0018651cu))
+#define g_player_frame_seconds (*(double *)ef_guest_memory_ptr(0x001f7188u))
+#define g_player_height_response_scale (*(double *)ef_guest_memory_ptr(0x001864ccu))
+#define g_player_left_brake (*(double *)ef_guest_memory_ptr(0x001a2fd0u))
+#define g_player_minimum_ground_speed_demand (*(double *)ef_guest_memory_ptr(0x001f7010u))
+#define g_player_pitch_input (*(double *)ef_guest_memory_ptr(0x001fcb20u))
+#define g_player_pitch_response_damping (*(double *)ef_guest_memory_ptr(0x0018650cu))
+#define g_player_response_limited (*(double *)ef_guest_memory_ptr(0x001f6f50u))
+#define g_player_right_brake (*(double *)ef_guest_memory_ptr(0x001a2fa8u))
+#define g_player_roll_input (*(double *)ef_guest_memory_ptr(0x001fcb18u))
+#define g_player_rudder (*(double *)ef_guest_memory_ptr(0x001fcb28u))
+#define g_player_speed_bias (*(double *)ef_guest_memory_ptr(0x0012848cu))
+#define g_player_speed_bias_density_scale (*(double *)ef_guest_memory_ptr(0x001864dcu))
+#define g_player_speed_bias_gain (*(double *)ef_guest_memory_ptr(0x001864e4u))
+#define g_player_speed_bias_threshold (*(double *)ef_guest_memory_ptr(0x001864d4u))
+#define g_player_speed_damping (*(double *)ef_guest_memory_ptr(0x001864f4u))
+#define g_player_speed_drag (*(double *)ef_guest_memory_ptr(0x001f6fa0u))
+#define g_player_speed_response (*(double *)ef_guest_memory_ptr(0x0012850cu))
+#define g_player_speed_response_gain (*(double *)ef_guest_memory_ptr(0x001864ecu))
+#define g_player_speed_response_limit (*(double *)ef_guest_memory_ptr(0x00128514u))
+#define g_player_speed_response_reserve (*(double *)ef_guest_memory_ptr(0x0012851cu))
+#define g_player_standard_acceleration_scale (*(double *)ef_guest_memory_ptr(0x00186564u))
+#define g_player_standard_base_speed_drag (*(double *)ef_guest_memory_ptr(0x00186574u))
+#define g_player_standard_height_response_scale (*(double *)ef_guest_memory_ptr(0x00186524u))
+#define g_player_standard_pitch_response_damping (*(double *)ef_guest_memory_ptr(0x0018656cu))
+#define g_player_standard_speed_bias_density_scale (*(double *)ef_guest_memory_ptr(0x00186534u))
+#define g_player_standard_speed_bias_gain (*(double *)ef_guest_memory_ptr(0x0018653cu))
+#define g_player_standard_speed_bias_threshold (*(double *)ef_guest_memory_ptr(0x0018652cu))
+#define g_player_standard_speed_damping (*(double *)ef_guest_memory_ptr(0x0018654cu))
+#define g_player_standard_speed_response_gain (*(double *)ef_guest_memory_ptr(0x00186544u))
+#define g_player_throttle (*(double *)ef_guest_memory_ptr(0x001a2fe0u))
+#define g_player_trim_state (*(double *)ef_guest_memory_ptr(0x001a3110u))
+#define g_pursuit_bias_scale (*(double *)ef_guest_memory_ptr(0x00186634u))
+#define g_pursuit_deep_margin (*(double *)ef_guest_memory_ptr(0x0018665cu))
+#define g_pursuit_demand_angle (*(double *)ef_guest_memory_ptr(0x00186624u))
+#define g_pursuit_demand_scale (*(double *)ef_guest_memory_ptr(0x0018662cu))
+#define g_pursuit_eligible_bank_scale (*(double *)ef_guest_memory_ptr(0x00186604u))
+#define g_pursuit_flight_state (*(double *)ef_guest_memory_ptr(0x001f6fe8u))
+#define g_pursuit_gravity (*(double *)ef_guest_memory_ptr(0x001865f4u))
+#define g_pursuit_ground_height (*(double *)ef_guest_memory_ptr(0x001284d4u))
+#define g_pursuit_ground_margin (*(double *)ef_guest_memory_ptr(0x00186654u))
+#define g_pursuit_half_heading (*(double *)ef_guest_memory_ptr(0x001865fcu))
+#define g_pursuit_heading_limit (*(double *)ef_guest_memory_ptr(0x0018661cu))
+#define g_pursuit_lift_scale (*(double *)ef_guest_memory_ptr(0x001865ecu))
+#define g_pursuit_maneuver_pitch_limit (*(double *)ef_guest_memory_ptr(0x00186614u))
+#define g_pursuit_maneuver_state (*(double *)ef_guest_memory_ptr(0x001865dcu))
+#define g_pursuit_match_roll_limit (*(double *)ef_guest_memory_ptr(0x0018663cu))
+#define g_pursuit_minimum_density (*(double *)ef_guest_memory_ptr(0x001865e4u))
+#define g_pursuit_negative_bank_scale (*(double *)ef_guest_memory_ptr(0x00186644u))
+#define g_pursuit_other_bank_scale (*(double *)ef_guest_memory_ptr(0x0018660cu))
+#define g_pursuit_prediction_divisor (*(double *)ef_guest_memory_ptr(0x001f6f88u))
+#define g_pursuit_prediction_scale (*(double *)ef_guest_memory_ptr(0x0018664cu))
+#define g_pursuit_relative_turn (*(double *)ef_guest_memory_ptr(0x001f6ff8u))
+#define g_pursuit_shallow_margin (*(double *)ef_guest_memory_ptr(0x00186664u))
+#define g_pursuit_skill_weight (*(double *)ef_guest_memory_ptr(0x001f7068u))
+#define g_pursuit_target_x (*(double *)ef_guest_memory_ptr(0x001f7020u))
+#define g_pursuit_target_y (*(double *)ef_guest_memory_ptr(0x001f7028u))
+#define g_pursuit_vertical_angle (*(double *)ef_guest_memory_ptr(0x001f7008u))
+#define g_radio_message (*(radio_message *)ef_guest_memory_ptr(0x00126690u))
+#define g_radio_phrases ((radio_phrase *)ef_guest_memory_ptr(0x00126a5cu))
+#define g_renderer_handler_count (*(uint16_t *)ef_guest_memory_ptr(0x00146e50u))
+#define g_renderer_handler_stack (*(uint16_t *)ef_guest_memory_ptr(0x00147e56u))
+#define g_renderer_handler_table (*(ef_addr32 *)ef_guest_memory_ptr(0x000c3f88u))
+#define g_route_along_track (*(double *)ef_guest_memory_ptr(0x001f70a0u))
+#define g_route_coordinate_scale (*(double *)ef_guest_memory_ptr(0x0018682au))
+#define g_route_cross_track (*(double *)ef_guest_memory_ptr(0x001f6f98u))
+#define g_route_feature_offsets ((double (*)[2])ef_guest_memory_ptr(0x00197270u))
+#define g_route_search_offset_scale (*(double *)ef_guest_memory_ptr(0x001803ccu))
+#define g_runtime_input_word_a (*(uint16_t *)ef_guest_memory_ptr(0x00197696u))
+#define g_saved_player_rudder (*(double *)ef_guest_memory_ptr(0x001a2f98u))
+#define g_scene_alternate_target (*(int16_t *)ef_guest_memory_ptr(0x001a8236u))
+#define g_scene_display_entries ((ef_scene_display_entry *)ef_guest_memory_ptr(0x00125ad0u))
+#define g_scene_event_counters (*(ef_scene_event_counter *)ef_guest_memory_ptr(0x002144aau))
+#define g_scene_formation_slots ((ef_scene_formation_slot (*)[EF_SCENE_FORMATION_MEMBERS])ef_guest_memory_ptr(0x00125990u))
+#define g_scene_formation_type_error ((const char *)ef_guest_memory_ptr(0x00183374u))
+#define g_scene_input_high (*(ef_scene_triplet_high *)ef_guest_memory_ptr(0x00159094u))
+#define g_scene_requested_mode (*(uint16_t *)ef_guest_memory_ptr(0x00122c9cu))
+#define g_scenery_empty_component ((const char *)ef_guest_memory_ptr(0x00187be8u))
+#define g_scenery_high_extension ((const char *)ef_guest_memory_ptr(0x00187c2cu))
+#define g_scenery_high_load_error ((const char *)ef_guest_memory_ptr(0x00187c30u))
+#define g_scenery_initialized (*(uint32_t *)ef_guest_memory_ptr(0x0012afd0u))
+#define g_scenery_low_extension ((const char *)ef_guest_memory_ptr(0x00187c0cu))
+#define g_scenery_low_load_error ((const char *)ef_guest_memory_ptr(0x00187c10u))
+#define g_scenery_name_count (*(int32_t *)ef_guest_memory_ptr(0x001a2e74u))
+#define g_scenery_name_slot (*(uint32_t *)ef_guest_memory_ptr(0x001f8e98u))
+#define g_scenery_name_table (*(ef_addr32 *)ef_guest_memory_ptr(0x001a2e78u))
+#define g_scenery_save_extension ((const char *)ef_guest_memory_ptr(0x00187c04u))
+#define g_scenery_save_path ((char *)ef_guest_memory_ptr(0x001f8db0u))
+#define g_scenery_source_path ((char *)ef_guest_memory_ptr(0x001f8d60u))
+#define g_scenery_stream_slot (*(uint32_t *)ef_guest_memory_ptr(0x001f8ea0u))
+#define g_scenery_trigger_extension ((const char *)ef_guest_memory_ptr(0x00187c4cu))
+#define g_scene_scalar_scale (*(double *)ef_guest_memory_ptr(0x0018a498u))
+#define g_scene_selection_inhibited (*(uint8_t *)ef_guest_memory_ptr(0x00127d43u))
+#define g_scene_vector_scale_a (*(double *)ef_guest_memory_ptr(0x0018a468u))
+#define g_scene_vector_scale_b (*(double *)ef_guest_memory_ptr(0x0018a470u))
+#define g_script_queue_kind (*(uint8_t *)ef_guest_memory_ptr(0x00148e58u))
+#define g_shifted_scancode_ascii ((uint8_t *)ef_guest_memory_ptr(0x0015b6adu))
+#define g_short_to_float_scale (*(float *)ef_guest_memory_ptr(0x00185b50u))
+#define g_sink_drive_a (*(double *)ef_guest_memory_ptr(0x00432800u))
+#define g_sink_drive_b (*(double *)ef_guest_memory_ptr(0x00432810u))
+#define g_sink_factor (*(double *)ef_guest_memory_ptr(0x004327c0u))
+#define g_sink_factor_base (*(double *)ef_guest_memory_ptr(0x00432a90u))
+#define g_sink_factor_load (*(double *)ef_guest_memory_ptr(0x00433050u))
+#define g_sink_factor_minimum (*(const double *)ef_guest_memory_ptr(0x00195058u))
+#define g_sink_height_before (*(double *)ef_guest_memory_ptr(0x00432218u))
+#define g_sink_height_factor_scale (*(const double *)ef_guest_memory_ptr(0x00195048u))
+#define g_sink_height_now (*(double *)ef_guest_memory_ptr(0x00432198u))
+#define g_sink_hold_counter (*(double *)ef_guest_memory_ptr(0x004327f8u))
+#define g_sink_hold_step (*(const double *)ef_guest_memory_ptr(0x00195068u))
+#define g_sink_hold_threshold (*(const double *)ef_guest_memory_ptr(0x00195060u))
+#define g_sink_load_scale (*(const double *)ef_guest_memory_ptr(0x00195050u))
+#define g_sink_minimum_height_multiplier (*(const double *)ef_guest_memory_ptr(0x00195040u))
+#define g_sink_warning_active (*(uint8_t *)ef_guest_memory_ptr(0x00433991u))
+#define g_speech_buffer_remaining (*(uint32_t *)ef_guest_memory_ptr(0x0012b118u))
+#define g_speech_sample_queue ((int16_t *)ef_guest_memory_ptr(0x001fc980u))
+#define g_speech_sample_table (*(ef_addr32 *)ef_guest_memory_ptr(0x001fca00u))
+#define g_tactical_feature_distance_scale (*(double *)ef_guest_memory_ptr(0x00185ff2u))
+#define g_tactical_feature_half_scale (*(double *)ef_guest_memory_ptr(0x00185ffau))
+#define g_tactical_feature_heading_scale (*(double *)ef_guest_memory_ptr(0x00185feau))
+#define g_tactical_gear_height (*(double *)ef_guest_memory_ptr(0x001a3030u))
+#define g_tactical_position_factor (*(double *)ef_guest_memory_ptr(0x00185fbau))
+#define g_tactical_position_scale (*(double *)ef_guest_memory_ptr(0x00185fb2u))
+#define g_tactical_target_alt_angle_limit (*(double *)ef_guest_memory_ptr(0x00185fcau))
+#define g_tactical_target_angle (*(double *)ef_guest_memory_ptr(0x001f7018u))
+#define g_tactical_target_angle_limit (*(double *)ef_guest_memory_ptr(0x00185fc2u))
+#define g_tactical_text_entry (*(ef_tactical_text_entry *)ef_guest_memory_ptr(0x001a5240u))
+#define g_target_route_course_bias (*(double *)ef_guest_memory_ptr(0x001f6fa8u))
+#define g_target_route_height (*(double *)ef_guest_memory_ptr(0x001f7088u))
+#define g_target_route_range (*(double *)ef_guest_memory_ptr(0x001f7000u))
+#define g_taxi_along_track_limit (*(double *)ef_guest_memory_ptr(0x001868b1u))
+#define g_taxi_coordinate_scale (*(double *)ef_guest_memory_ptr(0x00186891u))
+#define g_taxi_cross_track_limit (*(double *)ef_guest_memory_ptr(0x001868a1u))
+#define g_taxi_entry_radius (*(double *)ef_guest_memory_ptr(0x00186899u))
+#define g_taxi_half_length_scale (*(double *)ef_guest_memory_ptr(0x00186889u))
+#define g_taxi_heading_limit (*(double *)ef_guest_memory_ptr(0x001868a9u))
+#define g_taxi_reverse_angle (*(double *)ef_guest_memory_ptr(0x00186881u))
+#define g_text_edit_state (*(ef_text_edit_state *)ef_guest_memory_ptr(0x00433ed0u))
+#define g_too_many_completion_events ((char *)ef_guest_memory_ptr(0x00180b54u))
+#define g_transform_scale_c (*(double *)ef_guest_memory_ptr(0x0018a488u))
+#define g_transform_scale_d (*(double *)ef_guest_memory_ptr(0x0018a490u))
+#define g_unit_event_cooldown_active (*(uint8_t *)ef_guest_memory_ptr(0x001a5228u))
+#define g_unit_event_entry_delay (*(uint16_t *)ef_guest_memory_ptr(0x0012665au))
+#define g_unit_event_grid_link_distance (*(double *)ef_guest_memory_ptr(0x001846e6u))
+#define g_unit_event_message_distance_scale (*(double *)ef_guest_memory_ptr(0x001846feu))
+#define g_unit_event_minimum_height (*(double *)ef_guest_memory_ptr(0x001846f6u))
+#define g_unit_event_node_distance (*(double *)ef_guest_memory_ptr(0x001846eeu))
+#define g_unit_event_roster_distance (*(double *)ef_guest_memory_ptr(0x001846deu))
+#define g_unit_link_axis_tolerance (*(double *)ef_guest_memory_ptr(0x00186b1cu))
+#define g_unit_link_notice_enabled (*(uint8_t *)ef_guest_memory_ptr(0x001f71d4u))
+#define g_unit_link_ranges ((ef_unit_link_range *)ef_guest_memory_ptr(0x00128637u))
+#define g_unit_warning_latched (*(uint8_t *)ef_guest_memory_ptr(0x001f909au))
+#define g_view_marker_enabled (*(uint8_t *)ef_guest_memory_ptr(0x0015bb5fu))
+#define g_warning_lamps ((ef_warning_lamp *)ef_guest_memory_ptr(0x00127dc8u))
+#define g_warning_lamp_sounds ((ef_warning_lamp_sounds *)ef_guest_memory_ptr(0x00127f88u))
+#define g_warning_value (*(double *)ef_guest_memory_ptr(0x001a30a0u))
+#define g_warning_value_minimum (*(double *)ef_guest_memory_ptr(0x00185e22u))
+#define g_watched_unit_matches_grid (*(uint8_t *)ef_guest_memory_ptr(0x00197253u))
+#define g_weapon_scan_floor (*(double *)ef_guest_memory_ptr(0x0018ab18u))
+#define g_weapon_scan_scale (*(double *)ef_guest_memory_ptr(0x0018ab08u))
+#define g_weapon_scan_shift_floor (*(double *)ef_guest_memory_ptr(0x0018ab20u))
+#define g_weapon_scan_step (*(double *)ef_guest_memory_ptr(0x0018ab10u))
+
+#define g_match_group_member_ids ((uint16_t (*)[8])ef_guest_memory_ptr(0x001a52b0u))
+
+#define g_match_group_object_slots ((int16_t (*)[8])ef_guest_memory_ptr(0x001a5330u))
+
+#define g_unit_event_cooldowns ((uint16_t (*)[200])ef_guest_memory_ptr(0x001a4bb0u))
+
+#define g_camera_view_blend_percent (*(uint8_t *)ef_guest_memory_ptr(0x0019e55au))
+
+#define g_camera_view_mode (*(uint8_t *)ef_guest_memory_ptr(0x0019e55fu))
+
+#define g_camera_view_percent_scale (*(const float *)ef_guest_memory_ptr(0x00182a2du))
+
+#define g_camera_view_position_percent (*(uint8_t *)ef_guest_memory_ptr(0x0019e559u))
+
+#define g_camera_view_position_scale (*(const double *)ef_guest_memory_ptr(0x00182a25u))
+
+#define g_camera_view_previous_subject (*(ef_addr32 *)ef_guest_memory_ptr(0x0019e5e8u))
+
+#define g_camera_view_response_scale (*(const float *)ef_guest_memory_ptr(0x00182a21u))
+
+#define g_camera_view_response_weight (*(const float *)ef_guest_memory_ptr(0x00182a1du))
+
+#define g_camera_view_smoothing (*(ef_camera_view_smoothing *)ef_guest_memory_ptr(0x001258bcu))
+
+#define g_camera_view_target ((int32_t *)ef_guest_memory_ptr(0x0019e5c1u))
+
+#define g_camera_view_tick_weight (*(const float *)ef_guest_memory_ptr(0x00182a19u))
+
 #endif

@@ -65,13 +65,12 @@ static const mission_option mission_options[] = {
     {g_option_playmidi, &g_command_play_midi},
 };
 
-#define GUEST_ADDRESS(pointer) ((ef_addr32)(uintptr_t)(pointer))
+#define GUEST_ADDRESS(pointer) (ef_guest_address(pointer))
 #define OPTION_NAME(option) GUEST_ADDRESS((option).name)
 #define OPTION_FLAG(option) (*(option).flag)
 #define OPTION_IS_GUI(option) ((option).flag == &g_command_gui)
 #endif
 
-#ifndef EF_DECOMP_NATIVE
 static void run_initialized_mission(void)
 {
 #ifndef EF_DECOMP_NATIVE
@@ -149,14 +148,8 @@ static void run_initialized_mission(void)
         g_linked_session = 0;
 }
 
-#endif
-
 static void launch_mission(void)
 {
-#ifdef EF_DECOMP_NATIVE
-    /* The native build stops before mission setup (0x52164). */
-    native_menu_boundary(0x00052164u);
-#else
     ef_addr32 quick_flag = getenv_9c858(GUEST_ADDRESS(g_quick_flag_env_key));
     if (!quick_flag)
         quick_flag = GUEST_ADDRESS(g_quick_flag_default);
@@ -175,7 +168,6 @@ static void launch_mission(void)
         run_initialized_mission();
     else
         reset_engine_e4264();
-#endif
 }
 
 /* 0x3ea0c, 1425 bytes. EAX counts command words, EDX points to guest argv. */

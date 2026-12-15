@@ -414,6 +414,29 @@ int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...)
     va_end(ap);
     return (int32_t)length;
 }
+
+/* 0xcd12e is printf to the C library's stdout. */
+int32_t stdout_printf_cd12e(ef_addr32 fmt, ...)
+{
+    char out[GUEST_FORMAT_MAX];
+    va_list ap;
+    size_t length;
+
+    va_start(ap, fmt);
+    length = guest_vformat(out, fmt, ap);
+    va_end(ap);
+    fwrite(out, 1, length, stdout);
+    return (int32_t)length;
+}
+
+void guest_fn_a4342_va(ef_addr32 dest, ef_addr32 format, ...)
+{
+    va_list ap;
+
+    va_start(ap, format);
+    (void)guest_vsprintf(dest, format, ap);
+    va_end(ap);
+}
 /* Sound-bank loading helpers (0x80058, 0x81230); unreachable while the
  * native build runs with sound off. */
 void guest_fn_d6f90(uint32_t a, uint32_t b, uint32_t c)
@@ -1501,6 +1524,8 @@ static void validate_localized_name(ef_addr32 name)
 
 uint32_t guest_callptr_eax_ret_x(ef_addr32 fn, uint32_t name)
 {
+    if (fn == 0x000df21bu)
+        return (uint32_t)read_stream_byte_df21b(name);
     if (fn != 0x0009cf74u || EF_U32(0x00132ab4u) != fn)
         fatal_unexpected("unbound localized file-size callback");
     validate_localized_name(name);
@@ -1510,6 +1535,14 @@ uint32_t guest_callptr_eax_ret_x(ef_addr32 fn, uint32_t name)
 void guest_callptr_eaxedx_x(ef_addr32 fn, uint32_t name, uint32_t dest)
 {
     uint32_t result;
+    if (fn == 0x000df244u) {
+        scan_stream_unget_df244(name, dest);
+        return;
+    }
+    if (fn == 0x000fa804u) {
+        (void)format_stream_putc_fa804(name, dest);
+        return;
+    }
     if (fn != 0x0009cfa4u || EF_U32(0x00132ab8u) != fn)
         fatal_unexpected("unbound localized file-read callback");
     validate_localized_name(name);

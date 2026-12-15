@@ -182,7 +182,7 @@ void draw_scrolling_text_a8718(void)
         ef_addr32 local = native_menu_frame() + 0xe40u;
 #else
         ef_scrolling_draw_frame frame;
-        ef_addr32 local = (ef_addr32)(uintptr_t)&frame;
+        ef_addr32 local = ef_guest_address(&frame);
 #endif
         uint32_t remaining;
         uint32_t copied = 0u;

@@ -29,7 +29,7 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
                               uint32_t channel)
 {
     ef_page_history_frame storage;
-    ef_addr32 frame = (ef_addr32)(uintptr_t)&storage;
+    ef_addr32 frame = ef_guest_address(&storage);
     ef_addr32 resource, state, source, rotation, point, entry;
     uint32_t index, identifier;
     uint16_t x, y, z, yaw, step, limit, life;

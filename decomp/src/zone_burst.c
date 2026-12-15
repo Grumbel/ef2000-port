@@ -36,7 +36,7 @@ static void burst_near_player(void)
     g_burst_angle = (int16_t)((uint16_t)g_burst_angle + (uint16_t)(s >> 1) + (uint16_t)((seed & 1u) << 15));
     load_sincos_dc7bc(seed);
     g_burst_angle = (int16_t)(g_burst_angle + BURST_ANGLE_STEP);
-    rotate_point_dc7e4((ef_addr32)(uintptr_t)offset, 0, (int16_t)(g_burst_angle & BURST_RANGE_MASK));
+    rotate_point_dc7e4(ef_guest_address(offset), 0, (int16_t)(g_burst_angle & BURST_RANGE_MASK));
     lift = (int32_t)(seed & BURST_LIFT_MASK) - 32;
     pos[0] = g_player_x + offset[0];
     pos[1] = g_player_height + lift;
@@ -56,9 +56,9 @@ static void burst_near_player(void)
         push[0] = (double)offset[0];
         push[1] = (double)offset[1];
         push[2] = (double)lift;
-        apply_impulse_74d98(unit, (ef_addr32)(uintptr_t)push, (ef_addr32)(uintptr_t)size);
+        apply_impulse_74d98(unit, ef_guest_address(push), ef_guest_address(size));
     }
-    queue_grid_node_2a8ac(0, 0, 0, 0, 0, (ef_addr32)(uintptr_t)pos);
+    queue_grid_node_2a8ac(0, 0, 0, 0, 0, ef_guest_address(pos));
 }
 
 /* 0x2a4c8, 600 bytes. While the player flies between heights 1150 and

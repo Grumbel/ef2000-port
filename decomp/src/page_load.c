@@ -28,7 +28,7 @@ static uint8_t page_record_mode(ef_addr32 record)
 uint16_t load_page_9de08(ef_addr32 filename, uint32_t mode)
 {
     ef_page_load_frame storage;
-    ef_addr32 frame = (ef_addr32)(uintptr_t)&storage;
+    ef_addr32 frame = ef_guest_address(&storage);
     ef_addr32 resource, record;
     uint32_t resource_id, page_id, size, remaining;
     uint16_t next;

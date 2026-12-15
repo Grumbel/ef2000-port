@@ -22,7 +22,7 @@
 #define OFFSET_BASE 0x19598cu /* 0.19 */
 #define HALF 0x195994u /* 0.5 */
 
-#define FRAME_ADDR(field) ((ef_addr32)(uintptr_t)(field))
+#define FRAME_ADDR(field) (ef_guest_address(field))
 
 /* Lookup point and per-axis lower-cell flags for 0x11acb0. */
 struct table_query {

@@ -9,7 +9,7 @@
 #define EF_U8(a)  (*(uint8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U16(a) (*(uint16_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U32(a) (*(uint32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
-#define ADDR(p)   ((ef_addr32)(uintptr_t)(p))
+#define ADDR(p)   (ef_guest_address(p))
 
 #define FRAME_TICKS       0x00127d92u  /* uint16 */
 #define TICK_SECONDS      EF_F64(0x00181978u)

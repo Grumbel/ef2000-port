@@ -190,7 +190,7 @@ ef_addr32 apply_pending_events_ce944(ef_addr32 object)
     uint32_t i;
 
     EF_U32(0x004208b0u) = 0x004201f0u;
-    g_clip_vertex_cursor = (ef_addr32)(uintptr_t)g_clip_vertices;
+    g_clip_vertex_cursor = ef_guest_address(g_clip_vertices);
     for (i = 0; i < 0x28u; i += 8u) {
         uint32_t mask = EF_U32(0x0015b798u + i);
 
@@ -232,7 +232,7 @@ ef_addr32 copy_record9_d0858(ef_addr32 destination, ef_addr32 source)
         for (column = 0; column < 3u; ++column)
             dst[column * 3u + row] = src[column * 3u + row];
     copy_record9_restore_flags();
-    return (ef_addr32)(uintptr_t)dst;
+    return ef_guest_address(dst);
 #else
     EF_U32(destination) = EF_U32(source);
     EF_U32(destination + 0xcu) = EF_U32(source + 0xcu);

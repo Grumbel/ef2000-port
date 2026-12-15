@@ -1000,9 +1000,9 @@ static void collect_gui_window_list(uint32_t offset, ef_addr32 also,
             ++slot;
         if (slot >= 5u)
             GUI_REPORT2(full_format, icon + 0x3fu, 5u);
-        number = (uint16_t)find_gui_window_number_a4600((ef_addr32)(uintptr_t)name);
+        number = (uint16_t)find_gui_window_number_a4600(ef_guest_address(name));
         if (number == 0u)
-            GUI_REPORT2(unknown_format, GUI_ICON + 0x3fu, (ef_addr32)(uintptr_t)name);
+            GUI_REPORT2(unknown_format, GUI_ICON + 0x3fu, ef_guest_address(name));
         EF_U16(GUI_ICON + offset + slot * 2u) = number;
         if (also != 0u)
             EF_U16(also + slot * 2u) = number;

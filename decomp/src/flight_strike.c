@@ -278,7 +278,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 	point[0] = (double)EF_S32(WAYPOINT(record, waypoint)) * FEET_8;
 	point[1] = FEET_8 * (double)EF_S32(WAYPOINT(record, waypoint) + 4u);
 	point[2] = 0.0;
-	if (distance_2d_b415c(record + FLIGHT_Y, (ef_addr32)(uintptr_t)point) >= STRIKE_RANGE)
+	if (distance_2d_b415c(record + FLIGHT_Y, ef_guest_address(point)) >= STRIKE_RANGE)
 		return;
 
 	if (EF_U8(FLIGHT(flight) + FLIGHT_STATE) == STATE_INBOUND)

@@ -69,7 +69,7 @@ void check_object_contact_88134(ef_addr32 object)
 	    EF_U16(PLAYER_UNIT_WORD) != EF_U16(object + OBJ_TARGET_UNIT))
 		return;
 
-	convert_scene_vector(object, (ef_addr32)(uintptr_t)scene);
+	convert_scene_vector(object, ef_guest_address(scene));
 	memcpy(eye, ef_guest_memory_ptr(player + UNIT_POS), 2 * sizeof(double));
 	eye[2] = EF_F64(player + UNIT_POS + 16) + EF_F64(PLAYER_EYE_OFFSET);
 	if ((uint8_t)store_scaled_vectors_7b08c((uint32_t)(uintptr_t)eye, (uint32_t)(uintptr_t)scene) != 0)

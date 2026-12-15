@@ -9,6 +9,13 @@ static uint16_t truncate_view_angle(double value);
 #pragma aux truncate_view_angle = \
     "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [ax] modify exact [eax]
+#else
+/* fistp of the value truncated by 0x9d72c. */
+static uint16_t truncate_view_angle(double value)
+{
+    return (uint16_t)(int32_t)truncate_9d72c(value);
+}
+#endif
 
 static int32_t view_angle_delta(uint16_t target, uint16_t current)
 {
@@ -58,4 +65,3 @@ void smooth_camera_view_angles_32068(void)
     view->roll = truncate_view_angle(view->roll + roll_delta * blend);
     view->yaw = truncate_view_angle(view->yaw + yaw_delta * blend);
 }
-#endif

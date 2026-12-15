@@ -85,7 +85,7 @@ void move_flight_2ced4(int16_t index, double dt)
 	waypoint = EF_U32(flight + FLIGHT_WAYPOINTS) + (uint32_t)EF_U8(flight + FLIGHT_WAYPOINT) * 25u;
 	goal[0] = (double)EF_S32(waypoint) * FEET_TO_METRES;
 	goal[1] = (double)EF_S32(waypoint + 4u) * FEET_TO_METRES;
-	copy_f64((ef_addr32)(uintptr_t)&goal[2], waypoint + 8u);
+	copy_f64(ef_guest_address(&goal[2]), waypoint + 8u);
 	if (EF_U8(flight + FLIGHT_STATE) == 12u)
 		return;
 
@@ -103,9 +103,9 @@ void move_flight_2ced4(int16_t index, double dt)
 		if ((int16_t)EF_U16(flight + FLIGHT_TARGET) == 0xff) {
 			set_record_state_2b0b4((uint32_t)(int32_t)index, 1u);
 		} else {
-			copy_f64((ef_addr32)(uintptr_t)&goal[0], flight + FLIGHT_TARGET_POS);
-			copy_f64((ef_addr32)(uintptr_t)&goal[1], flight + FLIGHT_TARGET_POS + 8u);
-			copy_f64((ef_addr32)(uintptr_t)&goal[2], flight + FLIGHT_TARGET_POS + 16u);
+			copy_f64(ef_guest_address(&goal[0]), flight + FLIGHT_TARGET_POS);
+			copy_f64(ef_guest_address(&goal[1]), flight + FLIGHT_TARGET_POS + 8u);
+			copy_f64(ef_guest_address(&goal[2]), flight + FLIGHT_TARGET_POS + 16u);
 		}
 		EF_F64(flight + FLIGHT_HEADING) = atan2_b4620(goal[1] - EF_F64(flight + FLIGHT_Z),
 		                                             goal[0] - EF_F64(flight + FLIGHT_X));
@@ -147,7 +147,7 @@ void move_flight_2ced4(int16_t index, double dt)
 	default:
 		if (EF_U8(flight + FLIGHT_TIMED) != 0u)
 			EF_F64(flight + FLIGHT_SPEED) =
-			    object_speed_from_clock(flight + FLIGHT_X, (ef_addr32)(uintptr_t)goal, waypoint + 0x10u);
+			    object_speed_from_clock(flight + FLIGHT_X, ef_guest_address(goal), waypoint + 0x10u);
 		else
 			copy_f64(flight + FLIGHT_SPEED, TYPE_CRUISE_SPEED(EF_U8(flight + FLIGHT_TYPE)));
 		role = EF_U8(flight + FLIGHT_ROLE);
@@ -170,16 +170,16 @@ void move_flight_2ced4(int16_t index, double dt)
 	                                                 EF_F64(flight + FLIGHT_SPEED)) *
 	                                   dt;
 	step = dt * EF_F64(flight + FLIGHT_SPEED);
-	if (!(distance_2d_b415c(flight + FLIGHT_X, (ef_addr32)(uintptr_t)goal) >= step)) {
-		copy_f64(flight + FLIGHT_X, (ef_addr32)(uintptr_t)&goal[0]);
-		copy_f64(flight + FLIGHT_Z, (ef_addr32)(uintptr_t)&goal[1]);
+	if (!(distance_2d_b415c(flight + FLIGHT_X, ef_guest_address(goal)) >= step)) {
+		copy_f64(flight + FLIGHT_X, ef_guest_address(&goal[0]));
+		copy_f64(flight + FLIGHT_Z, ef_guest_address(&goal[1]));
 	} else {
 		EF_F64(flight + FLIGHT_X) = EF_F64(flight + FLIGHT_SPEED) * dt * guest_fn_b45a2(EF_F64(flight + FLIGHT_HEADING)) +
 		                            EF_F64(flight + FLIGHT_X);
 		EF_F64(flight + FLIGHT_Z) = dt * EF_F64(flight + FLIGHT_SPEED) * guest_fn_b45ac(EF_F64(flight + FLIGHT_HEADING)) +
 		                            EF_F64(flight + FLIGHT_Z);
 	}
-	copy_f64(flight + FLIGHT_ALTITUDE, (ef_addr32)(uintptr_t)&goal[2]);
+	copy_f64(flight + FLIGHT_ALTITUDE, ef_guest_address(&goal[2]));
 	if (EF_F64(flight + FLIGHT_SPEED) > 50.0)
 		run_owner_action_15af0((uint32_t)(int32_t)index, 0u);
 }

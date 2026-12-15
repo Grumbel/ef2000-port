@@ -50,7 +50,7 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0x10u),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xeu),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xcu),
-                     (ef_addr32)(uintptr_t)vec);
+                     ef_guest_address(vec));
     EF_U16(0x0020f194u) = 0;
     guest_fn_87a20_x(UNIT, (uint32_t)vec[0], (uint32_t)vec[1], (uint32_t)vec[2],
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xcu),

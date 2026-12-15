@@ -48,7 +48,7 @@ uint32_t find_data_size_c3364(ef_addr32 buf, ef_addr32 name)
     uint32_t size;
     copy_string_9d749(buf, name);
     lowercase_string(buf);
-    if (strstr_e7d27(buf, (ef_addr32)(uintptr_t)g_iff_stripped_extension) != 0u)
+    if (strstr_e7d27(buf, ef_guest_address(g_iff_stripped_extension)) != 0u)
         EF_U8(buf + strlen_ds(buf) - 4u) = 0u;
     copy_string_9d749(buf, name);
     size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
@@ -57,7 +57,7 @@ uint32_t find_data_size_c3364(ef_addr32 buf, ef_addr32 name)
         return size;
     build_default_path_9c980(buf);
     if (EF_U8(buf) != 0u)
-        strcat_9ca57(buf, (ef_addr32)(uintptr_t)g_iff_primary_directory);
+        strcat_9ca57(buf, ef_guest_address(g_iff_primary_directory));
     strcat_9ca57(buf, name);
     size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
     g_iff_file_size = size;
@@ -65,7 +65,7 @@ uint32_t find_data_size_c3364(ef_addr32 buf, ef_addr32 name)
         return size;
     build_default_path_9c980(buf);
     if (EF_U8(buf) != 0u)
-        strcat_9ca57(buf, (ef_addr32)(uintptr_t)g_iff_secondary_directory);
+        strcat_9ca57(buf, ef_guest_address(g_iff_secondary_directory));
     strcat_9ca57(buf, name);
     size = guest_callptr_eax_ret_x(g_resource_size_hook, buf);
     g_iff_file_size = size;
@@ -85,12 +85,12 @@ void load_pattern_file_e4010(uint32_t name)
     uint32_t p = (uint32_t)(uintptr_t)work.path;
     uint32_t size, old;
     build_default_path_9c980(p);
-    strcat_9ca57(p, (ef_addr32)(uintptr_t)g_pattern_file_prefix);
+    strcat_9ca57(p, ef_guest_address(g_pattern_file_prefix));
     strcat_9ca57(p, name);
     size = guest_callptr_eax_ret_x(g_resource_size_hook, p);
     if (size != 0u) {
         if (size > 0x3ffu)
-            guest_callptr1_x(g_gui_error_hook, (ef_addr32)(uintptr_t)g_pattern_size_error);
+            guest_callptr1_x(g_gui_error_hook, ef_guest_address(g_pattern_size_error));
         guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, t);
         ((char *)&work)[size] = 0;
     } else {
@@ -101,8 +101,8 @@ void load_pattern_file_e4010(uint32_t name)
     if (old != 0u)
         tail_jump_c3f80(old);
     g_pattern_table_block = 0u;
-    fill_bytes_b3fb0((ef_addr32)(uintptr_t)g_pattern_counts, 0u, PATTERN_COUNT_BYTES);
-    run_text_script_1093d8(t, (ef_addr32)(uintptr_t)g_pattern_script_sections, 7u);
+    fill_bytes_b3fb0(ef_guest_address(g_pattern_counts), 0u, PATTERN_COUNT_BYTES);
+    run_text_script_1093d8(t, ef_guest_address(g_pattern_script_sections), 7u);
     init_pattern_buffer_e40e4();
 }
 

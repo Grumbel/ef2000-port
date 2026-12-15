@@ -8,8 +8,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define VIEW_MATRIX   ((ef_addr32)(uintptr_t)g_scene_view_matrix)
-#define CAMERA_MATRIX ((ef_addr32)(uintptr_t)g_scene_camera_matrix)
+#define VIEW_MATRIX   (ef_guest_address(g_scene_view_matrix))
+#define CAMERA_MATRIX (ef_guest_address(g_scene_camera_matrix))
 
 /* Nine-dword orientation matrix of the player aircraft. */
 #define PLAYER_ROTATION 0x00433f08u
@@ -212,7 +212,7 @@ static void flyby_view(void)
 	eye[0] = EF_S32(target);
 	eye[1] = EF_S32(target + 4u);
 	eye[2] = EF_S32(target + 8u);
-	advance_position_cef3c((ef_addr32)(uintptr_t)eye, target + 0xcu, EF_U32(target + 0x26u) * 0x32u);
+	advance_position_cef3c(ef_guest_address(eye), target + 0xcu, EF_U32(target + 0x26u) * 0x32u);
 	if (scene_metric_reaches_threshold((int32_t)g_scene_query_pair[0], g_scene_gate_limit) == 0u) {
 		g_scene_gate_limit = scene_metric_remaining();
 		eye[1] = (int32_t)((uint32_t)g_scene_gate_limit << 8);
@@ -705,11 +705,21 @@ enum {
     SCENE_MODE_TRACKED = 0x40
 };
 
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_scene_selection_inhibited;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_scene_transition_flags;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_scene_transition_ticks;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_scene_requested_mode;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_scene_alternate_target;
+#endif
 
 /* 0x1b4a4. Cycle the selected camera mode and start its transition. */
 void start_selected_scene_transition(void)

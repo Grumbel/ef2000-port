@@ -120,7 +120,7 @@ void tilt_page_matrix_8e494(int16_t page)
         angles[1] = (uint16_t)(int32_t)truncate_9d72c(-*(double *)ef_guest_memory_ptr(BANK_ANGLE) *
                                                       *(double *)ef_guest_memory_ptr(BANK_SCALE) *
                                                       *(double *)ef_guest_memory_ptr(BANK_UNITS));
-    rotate_add_patch_c5c24(0, 0, 0, 0, (ef_addr32)(uintptr_t)angles);
-    rotate_matrix_c5cd3(0, 0, 0, 0, (ef_addr32)(uintptr_t)zero);
+    rotate_add_patch_c5c24(0, 0, 0, 0, ef_guest_address(angles));
+    rotate_matrix_c5cd3(0, 0, 0, 0, ef_guest_address(zero));
     guest_fn_c5d8f(0x1b);
 }

@@ -27,7 +27,7 @@ double entry_distance_80f4(ef_addr32 context, uint32_t index)
     v[0] = (double)(int32_t)((EF_U32(entry + 0xcu) << 11) + 0x400u) * scale;
     v[1] = (double)(int32_t)((EF_U32(entry + 8u) << 11) + 0x400u) * scale;
     v[2] = 0.0;
-    return guest_fn_b415c(context, (ef_addr32)(uintptr_t)v);
+    return guest_fn_b415c(context, ef_guest_address(v));
 }
 
 /* 0x8394, 144 bytes. Flag a sub-entry as ahead (1) or behind (0xff) from a direction test. */
@@ -123,7 +123,7 @@ double unit_distance_6a66c(int16_t first, int16_t second)
     w[0] = 0.0;
     w[1] = 0.0;
     w[2] = 0.0;
-    return guest_fn_b41bc((ef_addr32)(uintptr_t)v, (ef_addr32)(uintptr_t)w);
+    return guest_fn_b41bc(ef_guest_address(v), ef_guest_address(w));
 }
 
 /* 0x6a6e8, 117 bytes. Difference of two units' weighted axes, stored as three doubles. */

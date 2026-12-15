@@ -4,6 +4,8 @@
 /* Saving the player's flight model into the flight record at 0x4330d9
  * (read back by the loader 0x7957c). */
 
+#include <string.h>
+
 #include "ef_abi.h"
 #include "ef_mem.h"
 
@@ -13,6 +15,12 @@
 static void fpu_copy(void *dst, const void *src);
 #pragma aux fpu_copy = "fld qword ptr [eax]" "fstp qword ptr [edx]" \
     parm [edx] [eax] modify exact []
+#ifdef EF_DECOMP_NATIVE
+static void fpu_copy(void *dst, const void *src)
+{
+    memcpy(dst, src, 8);
+}
+#endif
 
 static void copy_double(ef_addr32 dst, ef_addr32 src)
 {

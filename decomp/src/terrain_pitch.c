@@ -27,6 +27,12 @@
 static int32_t store_integer(double x);
 #pragma aux store_integer = "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#ifdef EF_DECOMP_NATIVE
+static int32_t store_integer(double x)
+{
+    return (int32_t)__builtin_rint(x);
+}
+#endif
 
 /* 0x00082478, 628 bytes (ret 8). Return the steepest angle from UNIT down
  * to the terrain along its heading: 20 probes at growing distances
@@ -63,7 +69,7 @@ double terrain_pitch_limit_82478(int16_t unit, double depth)
         point[1] = guest_fn_b45ac(EF_F64(object + UNIT_HEADING)) * distance +
                    EF_F64(object + UNIT_Y);
         point[2] = EF_F64(object + UNIT_Z);
-        ground = lookup_scaled_cell_7b040((ef_addr32)(uintptr_t)point);
+        ground = lookup_scaled_cell_7b040(ef_guest_address(point));
         drop = (point[2] - ground) * EF_F64(SLOPE_SCALE);
         inverse = 1.0 / distance;
         slope = drop * inverse;

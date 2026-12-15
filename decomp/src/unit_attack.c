@@ -30,6 +30,12 @@
 static int32_t store_integer(double x);
 #pragma aux store_integer = "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#ifdef EF_DECOMP_NATIVE
+static int32_t store_integer(double x)
+{
+    return (int32_t)__builtin_rint(x);
+}
+#endif
 
 /* 0x00029b14, 699 bytes. Fire one shot of the unit INDEX at its target.
  * Without a target the shot is wasted (the cockpit plays sound 0x43 when
@@ -89,14 +95,14 @@ void unit_attack_tick_29b14(int32_t index)
         unit_event_886d0(object, 0u);
         return;
     }
-    convert_navigation_vector(object, (ef_addr32)(uintptr_t)unit_position);
-    convert_scene_vector(target, (ef_addr32)(uintptr_t)target_position);
-    scaled_rotation_29adc(object, (ef_addr32)(uintptr_t)&pitch, (ef_addr32)(uintptr_t)&yaw);
-    subtract_scene_vectors((ef_addr32)(uintptr_t)line_of_sight, (ef_addr32)(uintptr_t)target_position,
-                           (ef_addr32)(uintptr_t)unit_position);
-    normalize_vector_b4424((ef_addr32)(uintptr_t)normalized, (ef_addr32)(uintptr_t)line_of_sight);
-    direction_vector_88fb4((ef_addr32)(uintptr_t)heading, 0u, 0u, 0u, yaw, pitch);
-    angle = angle_between_88ff8((ef_addr32)(uintptr_t)line_of_sight, (ef_addr32)(uintptr_t)heading);
+    convert_navigation_vector(object, ef_guest_address(unit_position));
+    convert_scene_vector(target, ef_guest_address(target_position));
+    scaled_rotation_29adc(object, ef_guest_address(&pitch), ef_guest_address(&yaw));
+    subtract_scene_vectors(ef_guest_address(line_of_sight), ef_guest_address(target_position),
+                           ef_guest_address(unit_position));
+    normalize_vector_b4424(ef_guest_address(normalized), ef_guest_address(line_of_sight));
+    direction_vector_88fb4(ef_guest_address(heading), 0u, 0u, 0u, yaw, pitch);
+    angle = angle_between_88ff8(ef_guest_address(line_of_sight), ef_guest_address(heading));
     if (object_uses_secondary_grid((int16_t)index) != 0u) {
         if (EF_U8(target + TARGET_KIND) == KIND_AIRCRAFT)
             skill = EF_U8(SKILL_TABLE + (uint32_t)EF_U8(SKILL_INDEX) * 5u);

@@ -69,7 +69,7 @@ static int16_t right_aligned(ef_addr32 text)
 static void draw_scores(void)
 {
 	char text[0x20];
-	ef_addr32 buffer = (ef_addr32)(uintptr_t)text;
+	ef_addr32 buffer = ef_guest_address(text);
 	uint16_t team_a;
 	uint16_t team_b;
 	uint16_t score;

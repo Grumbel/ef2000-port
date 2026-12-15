@@ -93,7 +93,7 @@ uint32_t countdown_record_a00a4(ef_addr32 record)
     EF_U16(record + 6u) = left;
     if (left == 0)
         return 1;
-    ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132af0u))((ef_addr32)(uintptr_t)now, 0x00417164u);
+    ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132af0u))(ef_guest_address(now), 0x00417164u);
     if (*(int32_t *)(now + 4) < EF_S32(record + 0x10u))
         return 1;
     return 0;

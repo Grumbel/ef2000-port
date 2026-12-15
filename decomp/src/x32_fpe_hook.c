@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_x87.h"
@@ -28,7 +29,7 @@ int32_t install_x32_fpe_hook_81c(void)
     uint32_t code_selector;
 
     if (g_x32_fpe_hook_slot != -1)
-        ui_report_missing_record((ef_addr32)(uintptr_t)g_fpe_double_hook_message);
+        ui_report_missing_record(ef_guest_address(g_fpe_double_hook_message));
 
     previous_vector = dos_call_2502_348(0x75u);
     g_previous_fpe_selector = (uint16_t)(previous_vector >> 32);

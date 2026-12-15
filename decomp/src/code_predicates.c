@@ -50,7 +50,7 @@ ef_addr32 find_node_by_byte_b(uint8_t key, ef_addr32 head)
         *(volatile uint32_t *)(uintptr_t)head;
     while (node != 0) {
         if (node[0xbu] == key)
-            return (ef_addr32)(uintptr_t)node;
+            return ef_guest_address(node);
         node = (volatile uint8_t *)(uintptr_t)
             *(volatile uint32_t *)(uintptr_t)(node + 4u);
     }

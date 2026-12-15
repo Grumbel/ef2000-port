@@ -118,14 +118,14 @@ static uint8_t parse_native_line(void)
 	ef_addr32 key = g_cfg_key_addr;
 	ef_addr32 text = g_cfg_text_addr;
 	char word[0x24]; /* on the guest stack */
-	ef_addr32 word_addr = (ef_addr32)(uintptr_t)word;
+	ef_addr32 word_addr = ef_guest_address(word);
 #else
 uint8_t parse_config_line_e882c(void)
 {
-	ef_addr32 key = (ef_addr32)(uintptr_t)g_cfg_key;
-	ef_addr32 text = (ef_addr32)(uintptr_t)g_cfg_text;
+	ef_addr32 key = ef_guest_address(g_cfg_key);
+	ef_addr32 text = ef_guest_address(g_cfg_text);
 	char word[0x24];
-	ef_addr32 word_addr = (ef_addr32)(uintptr_t)word;
+	ef_addr32 word_addr = ef_guest_address(word);
 #endif
 	uint16_t room = CFG_LINE_LIMIT;
 	uint16_t index;
@@ -223,12 +223,12 @@ uint8_t parse_config_line_e882c(void)
 #else
 	case CFG_DECIMAL:
 		if (guest_fn_df26f_x(g_cfg_cursor, 0x00190ed8u /* %ld */,
-		                     (ef_addr32)(uintptr_t)&g_cfg_value) != 1)
+		                     ef_guest_address(&g_cfg_value)) != 1)
 			CFG_ERROR(0x00190edcu, g_cfg_file_name, (uint32_t)g_cfg_line_number, key, g_cfg_cursor);
 		break;
 	case CFG_HEX:
 		if (guest_fn_df26f_x(g_cfg_cursor, 0x00190f30u /* %lx */,
-		                     (ef_addr32)(uintptr_t)&g_cfg_value) != 1)
+		                     ef_guest_address(&g_cfg_value)) != 1)
 			CFG_ERROR(0x00190f34u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key, g_cfg_cursor);
 		break;
 #endif

@@ -42,7 +42,7 @@ int32_t compare_remapped_palette_d660c(uint32_t u0, uint32_t u1, uint32_t u2, ui
     ef_addr32 table = native_palette_frame();
 #else
     uint8_t buf[0x300];
-    ef_addr32 table = (ef_addr32)(uintptr_t)buf;
+    ef_addr32 table = ef_guest_address(buf);
 #endif
     (void)u0; (void)u1; (void)u2; (void)u3;
     remap_palette_d65a8(table, palette);

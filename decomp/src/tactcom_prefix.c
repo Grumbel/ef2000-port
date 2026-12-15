@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_guest_memory.h"
 
 #ifdef __WATCOMC__
 typedef void (__cdecl *TactcomDiagnostic)(ef_addr32 format, ...);
@@ -148,7 +149,7 @@ void tactcom_init(void)
 {
     char frame[0xf0];
 
-    tactcom_prefix_8b39c((ef_addr32)(uintptr_t)frame);
+    tactcom_prefix_8b39c(ef_guest_address(frame));
     tactcom_after_input_8b47c();
 }
 #endif

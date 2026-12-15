@@ -77,7 +77,7 @@ void reset_object_limit(int16_t object)
  * waypoint time, with a minimum interval of one second. */
 double object_speed_from_clock(ef_addr32 a, ef_addr32 b, ef_addr32 clock)
 {
-    int32_t now = clock_words_to_seconds((ef_addr32)(uintptr_t)g_reference_clock);
+    int32_t now = clock_words_to_seconds(ef_guest_address(g_reference_clock));
     int32_t remaining = clock_words_to_seconds(clock) - now;
 
     if (remaining < 1)

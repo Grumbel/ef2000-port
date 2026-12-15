@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 
 #include <stdint.h>
@@ -43,6 +44,12 @@ static void store_completion_height(ef_completion_entry *entry, double height);
 #pragma aux store_completion_height = \
     "fistp dword ptr 11H[eax]" \
     parm [eax] [8087] modify exact []
+#ifdef EF_DECOMP_NATIVE
+static void store_completion_height(ef_completion_entry *entry, double height)
+{
+    entry->scaled_c = (int32_t)__builtin_rint(height);
+}
+#endif
 
 /* The hook is an indirect callee-cleanup call. push the text, call
  * through the pointer, and leave the stack to the callee. */
@@ -51,6 +58,12 @@ static void call_completion_error(ef_addr32 hook, ef_addr32 message);
     "push edx" \
     "call dword ptr [eax]" \
     parm [eax] [edx] modify exact [eax ecx edx]
+#ifdef EF_DECOMP_NATIVE
+static void call_completion_error(ef_addr32 hook, ef_addr32 message)
+{
+    guest_callptr1_x(hook, message);
+}
+#endif
 
 /* 0x0000d290  size 0x29f. No register inputs. EAX is the number of
  * 0x1b-byte completion records written. Index 0xff is skipped in both
@@ -69,7 +82,7 @@ int32_t fill_completion_events_d290(void)
         uint8_t vacant = 1;
         if (count > g_completion_entry_limit) {
             call_completion_error(g_gui_error_hook,
-                                  (ef_addr32)(uintptr_t)g_too_many_completion_events);
+                                  ef_guest_address(g_too_many_completion_events));
         }
         cell = (ef_world_grid_cell *)((uint8_t *)(uintptr_t)g_world_grid_base +
                                       index * 0xca);
@@ -117,7 +130,7 @@ int32_t fill_completion_events_d290(void)
         ef_completion_entry *entry;
         if (count > g_completion_entry_limit) {
             call_completion_error(g_gui_error_hook,
-                                  (ef_addr32)(uintptr_t)g_too_many_completion_events);
+                                  ef_guest_address(g_too_many_completion_events));
         }
         row = (ef_external_completion_row *)((uint8_t *)(uintptr_t)g_external_grid_base +
                                              index * 0x45);

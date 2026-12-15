@@ -17,7 +17,7 @@ EF_STATIC_ASSERT(positioned_record_frame_size, sizeof(ef_positioned_record_frame
 void start_positioned_page_record_a04b4(uint32_t record_index, uint32_t point_index)
 {
     ef_positioned_record_frame storage;
-    ef_addr32 frame = (ef_addr32)(uintptr_t)&storage;
+    ef_addr32 frame = ef_guest_address(&storage);
     ef_addr32 world = frame + 12u;
     ef_addr32 record = EF_U32(0x00417174u) + 0x0bu
         + (uint32_t)(int32_t)(int16_t)record_index * 29u;
@@ -61,7 +61,7 @@ void start_positioned_page_record_a04b4(uint32_t record_index, uint32_t point_in
 void start_rotated_page_record_a08c8(uint32_t record_index)
 {
     ef_positioned_record_frame storage;
-    ef_addr32 frame = (ef_addr32)(uintptr_t)&storage;
+    ef_addr32 frame = ef_guest_address(&storage);
     ef_addr32 world = frame + 12u;
     ef_addr32 record, rotation;
     uint16_t x, y, z;
@@ -114,7 +114,7 @@ void start_rotated_page_record_a08c8(uint32_t record_index)
 void start_offset_page_record_a0704(uint32_t record_index, uint32_t point_index)
 {
     uint32_t storage[3];
-    ef_addr32 world = (ef_addr32)(uintptr_t)storage;
+    ef_addr32 world = ef_guest_address(storage);
     ef_addr32 record = EF_U32(0x00417174u) + 0x0bu
         + (uint32_t)(int32_t)(int16_t)record_index * 29u;
     ef_addr32 rotation = EF_U32(0x0041717cu)
@@ -177,7 +177,7 @@ void start_coordinate_page_record_a2728(uint32_t record_index, uint32_t point_x,
     uint32_t point_y, uint32_t point_z)
 {
     uint32_t storage[3];
-    ef_addr32 world = (ef_addr32)(uintptr_t)storage;
+    ef_addr32 world = ef_guest_address(storage);
     ef_addr32 record = EF_U32(0x00417174u) + 0x0bu
         + (uint32_t)(int32_t)(int16_t)record_index * 29u;
     ef_addr32 rotation = EF_U32(0x0041717cu)
@@ -238,7 +238,7 @@ EF_STATIC_ASSERT(page_chain_stride, sizeof(ef_page_chain_record) == 78);
 void start_chain_page_record_a0228(uint32_t record_index, uint32_t point_index)
 {
     uint32_t storage[3];
-    ef_addr32 world = (ef_addr32)(uintptr_t)storage;
+    ef_addr32 world = ef_guest_address(storage);
     ef_addr32 record, rotation, point, entry;
     int32_t index;
     uint16_t x, y, z, bias;
@@ -328,7 +328,7 @@ void start_chain_page_record_a0228(uint32_t record_index, uint32_t point_index)
 void dispatch_offset_page_record_9f940(uint32_t record_index, uint32_t point_index)
 {
     uint32_t storage[3];
-    ef_addr32 world = (ef_addr32)(uintptr_t)storage;
+    ef_addr32 world = ef_guest_address(storage);
     ef_addr32 record = EF_U32(0x00417174u) + 0x0bu
         + (uint32_t)(int32_t)(int16_t)record_index * 29u;
     ef_addr32 rotation = EF_U32(0x0041717cu)
@@ -390,7 +390,7 @@ void dispatch_offset_page_record_9f940(uint32_t record_index, uint32_t point_ind
 void start_biased_page_record_9fc00(uint32_t record_index, uint32_t point_index)
 {
     uint32_t storage[3];
-    ef_addr32 world = (ef_addr32)(uintptr_t)storage;
+    ef_addr32 world = ef_guest_address(storage);
     ef_addr32 record = EF_U32(0x00417174u) + 0x0bu
         + (uint32_t)(int32_t)(int16_t)record_index * 29u;
     ef_addr32 rotation = EF_U32(0x0041717cu)

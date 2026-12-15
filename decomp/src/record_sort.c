@@ -80,7 +80,7 @@ void sort_records_dedde(ef_addr32 first, uint32_t count, uint32_t width,
 
         if (width == 4u && (first & 3u) == 0u) {
             pivot_word = EF_U32(pivot);
-            pivot = (ef_addr32)(uintptr_t)&pivot_word;
+            pivot = ef_guest_address(&pivot_word);
         } else {
             swap_record_bytes(first, pivot, width);
             pivot = first;

@@ -55,7 +55,7 @@ void place_link_point_70438(void)
     v[1] = -guest_fn_b45ac(roll) * EF_F64(p + 16u) + guest_fn_b45a2(roll) * EF_F64(p + 8u) - EF_F64(origin + 8u);
     v[2] = EF_F64(p + 8u) * guest_fn_b45a2(pitch) * guest_fn_b45ac(roll) - guest_fn_b45ac(pitch) * EF_F64(p) +
            EF_F64(p + 16u) * guest_fn_b45a2(pitch) * guest_fn_b45a2(roll) - EF_F64(origin + 16u);
-    if (formation_offset_6e1c4((ef_addr32)(uintptr_t)v))
+    if (formation_offset_6e1c4(ef_guest_address(v)))
         update_chase_camera_6e3e0(0.2, 0.05);
     check_link_contact_772d0((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), (int16_t)g_grid_secondary_selector);
 }
@@ -105,7 +105,7 @@ void calculate_route_point_706dc(ef_addr32 out, uint8_t roster, uint8_t point)
 
     if (point != 10) {
         const ef_route_point *offset = ef_guest_memory_ptr(
-            (ef_addr32)(uintptr_t)path + offsetof(ef_route_path, points) +
+            ef_guest_address(path) + offsetof(ef_route_path, points) +
             (uint32_t)point * sizeof(*offset));
 
         scaled_offset = offset->x * g_route_coordinate_scale;
@@ -113,7 +113,7 @@ void calculate_route_point_706dc(ef_addr32 out, uint8_t roster, uint8_t point)
         entry = route_roster_entry(roster);
         path = current_route_path(entry);
         offset = ef_guest_memory_ptr(
-            (ef_addr32)(uintptr_t)path + offsetof(ef_route_path, points) +
+            ef_guest_address(path) + offsetof(ef_route_path, points) +
             (uint32_t)point * sizeof(*offset));
         scaled_offset = offset->y * g_route_coordinate_scale;
         coordinates[1] = guest_fn_b4230(entry->origin_y) + scaled_offset;
@@ -183,8 +183,8 @@ void select_nearest_route_point_78c0(uint32_t unit, uint32_t roster, uint32_t fe
 
             coordinates[0] = path->points[point].x * g_route_search_offset_scale + origin_x;
             coordinates[1] = path->points[point].y * g_route_search_offset_scale + origin_y;
-            distance = distance_2d_b415c((ef_addr32)(uintptr_t)coordinates,
-                                         (ef_addr32)(uintptr_t)object->position);
+            distance = distance_2d_b415c(ef_guest_address(coordinates),
+                                         ef_guest_address(object->position));
             if (path->direction != 0 && (!(distance >= best_distance) || best_path == 0xffu) &&
                 path->feature_index == (uint8_t)feature &&
                 path->direction == route_feature(entry, (uint8_t)feature)->route_direction *
@@ -230,7 +230,7 @@ static const ef_world_grid_cell *taxi_grid_cell(void)
 
 static ef_addr32 taxi_point_address(const double point[2])
 {
-    return (ef_addr32)(uintptr_t)point;
+    return ef_guest_address(point);
 }
 
 /* Keep the linked feature's trigonometric results in their original
@@ -425,7 +425,7 @@ void steer_taxi_route_70a58(void)
             --taxi_object()->route_point;
             break;
         default:
-            guest_callptr3_x(g_gui_error_hook, (ef_addr32)(uintptr_t)g_taxi_manoeuvre_error,
+            guest_callptr3_x(g_gui_error_hook, ef_guest_address(g_taxi_manoeuvre_error),
                              taxi_object()->route_manoeuvre, (int16_t)g_grid_secondary_selector);
             break;
         }

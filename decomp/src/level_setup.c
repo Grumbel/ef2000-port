@@ -28,9 +28,9 @@ void setup_level_3cfc0(ef_addr32 scenery)
     char path[0x50];
     int16_t result;
 
-    build_default_path_9c980((ef_addr32)(uintptr_t)path);
-    strcat_9ca57((ef_addr32)(uintptr_t)path, 0x00183808u /* "\\check.cd" */);
-    if (guest_callptr_eax_ret_x(EF_U32(FILE_EXISTS), (ef_addr32)(uintptr_t)path) == 0u)
+    build_default_path_9c980(ef_guest_address(path));
+    strcat_9ca57(ef_guest_address(path), 0x00183808u /* "\\check.cd" */);
+    if (guest_callptr_eax_ret_x(EF_U32(FILE_EXISTS), ef_guest_address(path)) == 0u)
         guest_callptr1_x(EF_U32(DIAGNOSTIC), 0x00132884u /* "Datenset nicht gefunden. ..." */);
     reset_ui_record_pool();
     init_game_state_58d64();

@@ -170,12 +170,12 @@ void gpw_map_mode_selected_42a98(ef_addr32 root)
 
     if (widget != 0u) {
         buf[EF_U16(widget + 0x3du)] = 0;
-        guest_sprintf_a4342((ef_addr32)(uintptr_t)buf, 0x0018451cu,
+        guest_sprintf_a4342(ef_guest_address(buf), 0x0018451cu,
                             (int32_t)((int32_t)EF_U32(0x0013799cu) >> 16) + 1,
                             (int32_t)EF_U32(0x0013799eu) >> 16,
                             (int32_t)EF_U32(0x001379a0u) >> 16, 0);
         if (buf[EF_U16(widget + 0x3du)] == 0) {
-            show_widget_a7588(widget, (ef_addr32)(uintptr_t)buf);
+            show_widget_a7588(widget, ef_guest_address(buf));
         }
     }
 }
@@ -194,7 +194,7 @@ void gnInitSettingsWindow(ef_addr32 root)
 {
 	char buf[0x18];
 
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)buf, 0x0018da74u, EF_U32(0x00137278u));
+	guest_sprintf_a4342(ef_guest_address(buf), 0x0018da74u, EF_U32(0x00137278u));
 	apply_to_widget_a75b4(root, 0x0018da78u, (uint32_t)(uintptr_t)buf);
 }
 

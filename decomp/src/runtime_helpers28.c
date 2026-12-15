@@ -59,10 +59,10 @@ void write_save_header_285b8(void)
     uint32_t handle;
 
     if (EF_U16(0x0015ee9au) == 0)
-        format_ui_status_pair((ef_addr32)(uintptr_t)name, 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
+        format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
-        format_ui_status_value((ef_addr32)(uintptr_t)name, 0x00182374u, 0x00125208u);
-    handle = guest_fn_a7948((ef_addr32)(uintptr_t)name);
+        format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);
+    handle = guest_fn_a7948(ef_guest_address(name));
     if (handle == 0xffffffffu)
         ui_report_missing_record(0x00182378u);
     save_parser_state_ab324(handle, 0);
@@ -76,10 +76,10 @@ void read_save_header_2863c(void)
     uint32_t handle;
 
     if (EF_U16(0x0015ee9au) == 0)
-        format_ui_status_pair((ef_addr32)(uintptr_t)name, 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
+        format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
-        format_ui_status_value((ef_addr32)(uintptr_t)name, 0x00182374u, 0x00125208u);
-    handle = guest_fn_a7900((ef_addr32)(uintptr_t)name);
+        format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);
+    handle = guest_fn_a7900(ef_guest_address(name));
     if (handle == 0xffffffffu)
         ui_report_missing_record(0x0018239cu);
     guest_fn_ab47c(handle);

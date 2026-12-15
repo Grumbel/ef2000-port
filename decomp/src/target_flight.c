@@ -47,13 +47,13 @@ void fly_to_target_waypoint_6f504(void)
 	scale = EF_F64(WAYPOINT_SCALE);
 	point[0] = EF_S16(waypoint) * scale + point[0];
 	point[1] = EF_S16(waypoint + 2) * scale + point[1];
-	point[2] = lookup_scaled_cell_7b040((ef_addr32)(uintptr_t)point);
+	point[2] = lookup_scaled_cell_7b040(ef_guest_address(point));
 
 	cell = current_cell_record();
-	follow_target_flight_6f758((ef_addr32)(uintptr_t)point, EF_U8(cell + CELL_FLIGHT_MODE), EF_F64(cell + CELL_FLIGHT_HEADING));
+	follow_target_flight_6f758(ef_guest_address(point), EF_U8(cell + CELL_FLIGHT_MODE), EF_F64(cell + CELL_FLIGHT_HEADING));
 }
 
-#define FLIGHT_ADDRESS(object) ((ef_addr32)(uintptr_t)(object))
+#define FLIGHT_ADDRESS(object) (ef_guest_address(object))
 
 static void build_flight_turn_frame(void)
 {

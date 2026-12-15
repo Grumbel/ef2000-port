@@ -22,8 +22,8 @@
  * it. */
 uint32_t gpwRedrawPlaneWindow(void)
 {
-    memcpy_dc832((ef_addr32)(uintptr_t)g_saved_object_pair_marks,
-                 (ef_addr32)(uintptr_t)g_object_pair_marks,
+    memcpy_dc832(ef_guest_address(g_saved_object_pair_marks),
+                 ef_guest_address(g_object_pair_marks),
                  sizeof g_saved_object_pair_marks);
     clear_word_41eeda();
     g_plane_window_redrawn = 1u;
@@ -317,8 +317,8 @@ void gpwClosePilots(void)
     g_performance_value = (uint8_t)(performance < 10u ? 0u : performance - 10u);
     widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00184588u), /* "performance" */
                                        0x00184588u);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00184594u, (uint32_t)g_performance_value); /* "%d%%" */
-    show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+    guest_sprintf_a4342(ef_guest_address(text), 0x00184594u, (uint32_t)g_performance_value); /* "%d%%" */
+    show_widget_a7588(widget, ef_guest_address(text));
 }
 
 /* Layer-toggle checkbox of the "mapmodeswin" dialog: bit 0 of the

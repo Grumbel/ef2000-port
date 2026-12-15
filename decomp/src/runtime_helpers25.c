@@ -140,7 +140,7 @@ ef_addr32 next_pool_record_e3c20(void)
 void append_translated_e3fbc(uint32_t value)
 {
     uint32_t input = value;
-    uint32_t result = guest_fn_1092b0((ef_addr32)(uintptr_t)&input);
+    uint32_t result = guest_fn_1092b0(ef_guest_address(&input));
 
     if (result != 0) {
         uint32_t count = EF_U32(0x0015f93cu) + 1u;
@@ -234,7 +234,7 @@ void read_data_block_eaaf4(void)
     guest_fn_9cde8(cell, 4u, EF_U32(0x00160644u));
     size = EF_U32(cell);
 #else
-    guest_fn_9cde8((ef_addr32)(uintptr_t)&size, 4u, EF_U32(0x00160644u));
+    guest_fn_9cde8(ef_guest_address(&size), 4u, EF_U32(0x00160644u));
 #endif
     if (size > 0xfde8u)
         ui_report_missing_record(0x00191568u);

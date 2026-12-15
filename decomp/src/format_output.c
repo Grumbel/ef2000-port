@@ -369,7 +369,7 @@ uint32_t format_output_ed133(ef_addr32 destination, ef_addr32 format,
     ef_output_spec spec;
     uint8_t scratch[40];
     uint8_t float_state = 0;
-    ef_addr32 spec_address = (ef_addr32)(uintptr_t)&spec;
+    ef_addr32 spec_address = ef_guest_address(&spec);
     uint16_t selector = (uint16_t)guest_seg_x(0);
     uint8_t c;
 
@@ -396,9 +396,9 @@ uint32_t format_output_ed133(ef_addr32 destination, ef_addr32 format,
             continue;
         }
 
-        payload.value = convert_output_field_ed6cc((ef_addr32)(uintptr_t)scratch, args,
+        payload.value = convert_output_field_ed6cc(ef_guest_address(scratch), args,
                                                    spec_address,
-                                                   (ef_addr32)(uintptr_t)&float_state);
+                                                   ef_guest_address(&float_state));
         selector = payload.address.selector;
         if (!(spec.flags & OUTPUT_LEFT) && spec.fill == ' ')
             pad_field(spec_address, &spec, emit, selector);

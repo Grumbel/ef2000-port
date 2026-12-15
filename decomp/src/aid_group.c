@@ -285,7 +285,9 @@ EF_STATIC_ASSERT(aid_scene_target_off, offsetof(ef_aid_scene_entry, target_index
 EF_STATIC_ASSERT(aid_waypoints_off, offsetof(ef_aid_reference_block, waypoints) == 0x18);
 EF_STATIC_ASSERT(aid_waypoint_stride, sizeof(((ef_aid_reference_block *)0)->waypoints[0]) == 6);
 
+#ifndef EF_DECOMP_NATIVE
 extern ef_map_entry g_aid_map_entries[EF_MAP_ENTRY_COUNT];
+#endif
 
 static const ef_aid_group_record *current_aid_group(void)
 {
@@ -301,8 +303,8 @@ static ef_addr32 find_aid_map_contact(void)
 
         if ((g_aid_map_entries[index].flags & 3u) != 0)
             continue;
-        contact = (ef_addr32)(uintptr_t)&g_aid_map_entries[index];
-        drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&contact, 10000u);
+        contact = ef_guest_address(&g_aid_map_entries[index]);
+        drop_target_if_far_3df8(g_aid_player, ef_guest_address(&contact), 10000u);
         if (contact != 0)
             g_aid_target_switch_blocked = 1;
         return contact;
@@ -315,14 +317,14 @@ static ef_addr32 build_aid_grid_reference(ef_addr32 address)
     const ef_aid_reference_block *reference = ef_guest_memory_ptr(address);
     const int16_t *offset = ef_guest_memory_ptr(address + offsetof(ef_aid_reference_block, waypoints) +
         (int32_t)g_aid_reference_index * (int32_t)sizeof(reference->waypoints[0]));
-    ef_addr32 point = (ef_addr32)(uintptr_t)g_aid_grid_reference_point;
+    ef_addr32 point = ef_guest_address(g_aid_grid_reference_point);
 
     g_aid_grid_reference_point[0] = ((uint32_t)reference->cell_x << 19) +
         ((uint32_t)offset[1] << 8) + 0x40000u;
     g_aid_grid_reference_point[1] = (uint32_t)(-(int32_t)offset[2]) << 8;
     g_aid_grid_reference_point[2] = ((uint32_t)reference->cell_z << 19) +
         ((uint32_t)offset[0] << 8) + 0x40000u;
-    drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&point, 20000u);
+    drop_target_if_far_3df8(g_aid_player, ef_guest_address(&point), 20000u);
     return point;
 }
 
@@ -344,7 +346,7 @@ uint8_t update_aid_situation_3668(void)
 
     if (player->active_slot != group->leader) {
         target = lookup_filtered_indexed_object((int16_t)player->active_slot);
-        drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&target, 80000u);
+        drop_target_if_far_3df8(g_aid_player, ef_guest_address(&target), 80000u);
     }
 
     g_aid_target_switch_blocked = 0;
@@ -359,16 +361,16 @@ uint8_t update_aid_situation_3668(void)
                 weapon = scene_address;
                 if (g_grid_category_types[scene->kind].allowed_kind == 1) {
                     target = lookup_filtered_indexed_object(scene->target_index);
-                    drop_target_if_far_3df8(scene_address, (ef_addr32)(uintptr_t)&target, 50000u);
+                    drop_target_if_far_3df8(scene_address, ef_guest_address(&target), 50000u);
                 } else {
                     reference = scene->reference;
-                    drop_target_if_far_3df8(scene_address, (ef_addr32)(uintptr_t)&reference, 50000u);
+                    drop_target_if_far_3df8(scene_address, ef_guest_address(&reference), 50000u);
                     target = 0;
                 }
             }
             if (scene->target_index == g_aid_player_index) {
                 threat = scene_address;
-                drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&threat, 50000u);
+                drop_target_if_far_3df8(g_aid_player, ef_guest_address(&threat), 50000u);
             }
         }
         scene_address = scene->next;
@@ -381,7 +383,7 @@ uint8_t update_aid_situation_3668(void)
     if (reference == 0) {
         if (player->scene_reference != 0xff) {
             reference = lookup_scene_node(player->scene_reference);
-            drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&reference, 50000u);
+            drop_target_if_far_3df8(g_aid_player, ef_guest_address(&reference), 50000u);
         }
         group = current_aid_group();
         if (group->reference != 0)
@@ -391,7 +393,7 @@ uint8_t update_aid_situation_3668(void)
     player = ef_guest_memory_ptr(g_aid_player);
     if (player->target_score > g_aid_priority_target_threshold) {
         priority = lookup_filtered_indexed_object((int16_t)player->pending_slot);
-        drop_target_if_far_3df8(g_aid_player, (ef_addr32)(uintptr_t)&priority, 10000u);
+        drop_target_if_far_3df8(g_aid_player, ef_guest_address(&priority), 10000u);
     }
 
     group = current_aid_group();

@@ -17,7 +17,7 @@ void clump_load(ef_addr32 descriptor)
     ef_addr32 buffer = native_clump_path(descriptor);
 #else
     uint8_t path[0x50];
-    ef_addr32 buffer = (ef_addr32)(uintptr_t)path;
+    ef_addr32 buffer = ef_guest_address(path);
 #endif
     ef_clump *clump = ef_guest_memory_ptr(descriptor);
     ef_clump_entry *entries;

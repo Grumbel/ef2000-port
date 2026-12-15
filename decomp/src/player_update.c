@@ -450,7 +450,7 @@ void update_player_speed_response_6cf00(void)
     limit_standard_speed_response(object, height_response);
 
     consumption = g_player_speed_response * g_player_current_limit_response_scale;
-    g_current_object = (ef_addr32)(uintptr_t)object;
+    g_current_object = ef_guest_address(object);
     object->current_limit -= (consumption / pow_b3fec(10.0, 6.0)) * g_player_frame_seconds;
     object = ef_guest_memory_ptr(g_current_object);
     if (object->current_limit < 0.0)
@@ -463,5 +463,5 @@ void update_player_speed_response_6cf00(void)
 
     if (g_chase_forward_speed < 0.0)
         g_chase_forward_speed = 0.0;
-    g_current_object = (ef_addr32)(uintptr_t)object;
+    g_current_object = ef_guest_address(object);
 }

@@ -48,10 +48,18 @@ EF_STATIC_ASSERT(war_source_event_target_group, offsetof(war_source_event, targe
 EF_STATIC_ASSERT(war_source_event_target_member, offsetof(war_source_event, target_member) == 0x34);
 EF_STATIC_ASSERT(war_replay_event_size, sizeof(war_replay_event) == 12);
 
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_match_group_ids[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_match_group_object_slots[][8];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_match_group_member_ids[][8];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_runtime_input_word_a;
+#endif
 
 enum {
     SIDE_POSITIVE,
@@ -62,7 +70,7 @@ enum {
 
 static int classify_event_side(uint8_t side, int check_neutral)
 {
-    ef_addr32 list = (ef_addr32)(uintptr_t)&g_campaign_sides;
+    ef_addr32 list = ef_guest_address(&g_campaign_sides);
     if ((uint16_t)group_flag_positive_cc22c(0, side, list) != 0)
         return SIDE_POSITIVE;
     if ((uint16_t)group_flag_negative_cc1ac(0, side, list) != 0)

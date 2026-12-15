@@ -70,7 +70,7 @@ void handle_unit_contact_73ec(ef_addr32 a, ef_addr32 b)
 		}
 	}
 
-	if ((uint16_t)guest_fn_85bc8_x((ef_addr32)(uintptr_t)cell_point) == EF_U16(a + REC_SIDE)) {
+	if ((uint16_t)guest_fn_85bc8_x(ef_guest_address(cell_point)) == EF_U16(a + REC_SIDE)) {
 		if (EF_S16(a + REC_SIDE) == 2 &&
 		    (int32_t)(uint16_t)guest_random_word() % (int32_t)g_contact_reply_odds == 0)
 			dispatch_unit_event_46254((uint32_t)(int32_t)EF_S16(a + REC_UNIT),
@@ -133,7 +133,7 @@ void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
             continue;
         neighbor = contact_grid_cell(index);
         if (index == escort_index) {
-            ef_addr32 point = (ef_addr32)(uintptr_t)&neighbor->position_a;
+            ef_addr32 point = ef_guest_address(&neighbor->position_a);
             volatile double bearing = grid_distance_to_point(point, g_contact_player_cell);
 
             kind = 0x38u;

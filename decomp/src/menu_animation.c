@@ -95,7 +95,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     ef_addr32 local = native_menu_frame() + 0xe00u;
 #else
     ef_menu_animation_frame frame;
-    ef_addr32 local = (ef_addr32)(uintptr_t)&frame;
+    ef_addr32 local = ef_guest_address(&frame);
 #endif
     ef_addr32 record;
 

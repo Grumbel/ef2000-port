@@ -421,7 +421,7 @@ static ef_addr32 view_fallback_stream(void);
 static void load_gen_sequences(ef_addr32 fallback_stream)
 {
     char frame[0x94];
-    read_gen_sequences((ef_addr32)(uintptr_t)frame, fallback_stream);
+    read_gen_sequences(ef_guest_address(frame), fallback_stream);
 }
 
 void read_gen_sequences_30214(void)

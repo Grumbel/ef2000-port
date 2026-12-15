@@ -79,7 +79,7 @@ uint8_t register_view_target_2479c(int32_t source, int32_t target, uint32_t mode
 		return 0;
 	if (tgt == 0u)
 		return 0;
-	aim_point = (ef_addr32)(uintptr_t)aim;
+	aim_point = ef_guest_address(aim);
 	copy_f64(aim_point, tgt + OBJECT_POSITION);
 	copy_f64(aim_point + 8u, tgt + OBJECT_POSITION + 8u);
 	copy_f64(aim_point + 16u, tgt + OBJECT_POSITION + 16u);

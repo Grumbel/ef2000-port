@@ -36,15 +36,15 @@ int32_t sscanf_core_df248(uint32_t string, uint32_t format, uint32_t arguments)
 {
     ef_scan_string input;
 
-    input.read = (ef_addr32)(uintptr_t)read_stream_byte_df21b;
-    input.unget = (ef_addr32)(uintptr_t)scan_stream_unget_df244;
+    input.read = EF_CODE_ADDRESS(read_stream_byte_df21b, 0x000df21bu);
+    input.unget = EF_CODE_ADDRESS(scan_stream_unget_df244, 0x000df244u);
     input.cursor = string;
     input.width = 0u;
     input.flags = 0u;
     input.reserved[0] = 0u;
     input.reserved[1] = 0u;
     input.reserved[2] = 0u;
-    return scanf_core_1084d3((ef_addr32)(uintptr_t)&input, format, arguments);
+    return scanf_core_1084d3(ef_guest_address(&input), format, arguments);
 }
 
 /* 0xe17b8, 64 bytes. True when a column of 256-byte rows is clear for the given count. */

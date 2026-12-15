@@ -73,11 +73,11 @@ void park_on_carrier_725dc(int16_t object)
     model = MODEL_TABLE + (uint32_t)EF_U8(aircraft + OBJ_MODEL) * MODEL_SIZE;
     for (i = 0; i < 3u; ++i)
         offset[i] = EF_F64(spot + i * 8u) - EF_F64(model + i * 8u);
-    mul_object_matrix_vector((ef_addr32)(uintptr_t)position, (ef_addr32)(uintptr_t)offset,
+    mul_object_matrix_vector(ef_guest_address(position), ef_guest_address(offset),
                              EF_S16(aircraft + OBJ_CARRIER));
     for (i = 0; i < 3u; ++i)
         position[i] += EF_F64(carrier + OBJ_POSITION + i * 8u);
-    guest_fn_6d38c(object, (ef_addr32)(uintptr_t)position, EF_F64(carrier + OBJ_ANGLES),
+    guest_fn_6d38c(object, ef_guest_address(position), EF_F64(carrier + OBJ_ANGLES),
                    EF_F64(carrier + OBJ_ANGLES + 8u), EF_F64(carrier + OBJ_ANGLES + 16u),
                    EF_F64(carrier + OBJ_ACCEL_SCALE),
                    EF_F64(DECK_HEAVE) * EF_F64(DECK_HEAVE_SCALE) + EF_F64(aircraft + OBJ_ALTITUDE),

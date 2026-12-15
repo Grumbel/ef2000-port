@@ -3,6 +3,8 @@
 
 /* Loading the flight model from the saved flight record at 0x4330d9. */
 
+#include <string.h>
+
 #include "ef_abi.h"
 #include "ef_mem.h"
 
@@ -13,11 +15,23 @@
 static void fpu_copy(void *dst, const void *src);
 #pragma aux fpu_copy = "fld qword ptr [eax]" "fstp qword ptr [edx]" \
     parm [edx] [eax] modify exact []
+#ifdef EF_DECOMP_NATIVE
+static void fpu_copy(void *dst, const void *src)
+{
+    memcpy(dst, src, 8);
+}
+#endif
 
 /* fistp of an already truncated value. */
 static int32_t store_integer(double x);
 #pragma aux store_integer = "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#ifdef EF_DECOMP_NATIVE
+static int32_t store_integer(double x)
+{
+    return (int32_t)__builtin_rint(x);
+}
+#endif
 
 static void copy_double(ef_addr32 dst, ef_addr32 src)
 {

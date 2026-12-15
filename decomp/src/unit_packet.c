@@ -18,6 +18,12 @@
 static int32_t store_integer(double x);
 #pragma aux store_integer = "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#ifdef EF_DECOMP_NATIVE
+static int32_t store_integer(double x)
+{
+    return (int32_t)__builtin_rint(x);
+}
+#endif
 
 static uint8_t bit(uint32_t value, unsigned shift)
 {
@@ -84,5 +90,5 @@ void send_unit_state_548e0(int32_t index)
     put16(packet + 0x26, target != 0u ? EF_U16(target + 0x51u) : 0xffffu);
     packet[0x18] = (uint8_t)(((EF_U8(unit + 0x45u) & 0x1fu) << 3) |
                              ((int16_t)index == EF_S16(PLAYER_OBJECT_ID) ? 1u : 0u));
-    append_packet_a3f74((ef_addr32)(uintptr_t)packet, PACKET_SIZE);
+    append_packet_a3f74(ef_guest_address(packet), PACKET_SIZE);
 }

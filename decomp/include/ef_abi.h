@@ -4494,11 +4494,11 @@ void advance_player_frame_53ecc(void); /* 0x53ecc */
 void guest_fn_819b0_x(void); /* 0x819b0 */
 double guest_fn_82478(int16_t unit, double depth); /* 0x82478 AX, [ESP+4] double -> ST0 */
 void step_replay_drift(void); /* 0x53c80 */
+double terrain_pitch_limit_82478(int16_t unit, double depth); /* 0x82478, terrain_pitch.c */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux advance_player_frame_53ecc modify [eax]
 #pragma aux guest_fn_819b0_x modify [eax]
 #pragma aux guest_fn_82478 parm routine [eax] value [8087] modify [eax]
-double terrain_pitch_limit_82478(int16_t unit, double depth); /* 0x82478, terrain_pitch.c */
 #pragma aux terrain_pitch_limit_82478 parm routine [eax] value [8087] modify [eax]
 #pragma aux step_replay_drift modify exact [eax]
 #endif

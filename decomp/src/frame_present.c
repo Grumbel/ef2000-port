@@ -56,7 +56,7 @@ void present_frame_c9fc4(void)
 			height = (uint16_t)(g_video_height - CURSOR_Y);
 		get_screen_rows_eb1f0(CURSOR_X, CURSOR_Y, width, height, get_global_c382c());
 		sprite = CURSOR_SPRITES + (uint32_t)CURSOR_INDEX * SPRITE_SIZE;
-		blit_bitmap_clipped_ca290(g_ui_style_bitmap_source, (ef_addr32)(uintptr_t)&screen,
+		blit_bitmap_clipped_ca290(g_ui_style_bitmap_source, ef_guest_address(&screen),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_SOURCE_X),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_SOURCE_Y),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_WIDTH),

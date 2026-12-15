@@ -64,7 +64,7 @@ void update_follower_37eac(int16_t index, double value, uint32_t immediate)
             if (any_accepts_37d3c(index)) {
                 record = follower(index);
                 record->state = 1u;
-                guest_fn_37934((ef_addr32)(uintptr_t)record);
+                guest_fn_37934(ef_guest_address(record));
             }
         }
     }
@@ -87,7 +87,7 @@ static int32_t square(int32_t value)
  * timed mode (1) whose time lies outside [0, g_follower_clock). */
 void advance_follower_37fe4(int16_t index, double value)
 {
-    ef_addr32 rec = (ef_addr32)(uintptr_t)follower(index);
+    ef_addr32 rec = ef_guest_address(follower(index));
     ef_addr32 node, target;
     int32_t tx, ty, tz, dx, dy, dz, dist_sq, speed, step;
 

@@ -3,6 +3,8 @@
 
 /* Placing an object (aircraft) at a position and attitude. */
 
+#include <string.h>
+
 #include "ef_abi.h"
 #include "ef_mem.h"
 
@@ -12,11 +14,23 @@
 static void fpu_copy(void *dst, const void *src);
 #pragma aux fpu_copy = "fld qword ptr [eax]" "fstp qword ptr [edx]" \
     parm [edx] [eax] modify exact []
+#ifdef EF_DECOMP_NATIVE
+static void fpu_copy(void *dst, const void *src)
+{
+    memcpy(dst, src, 8);
+}
+#endif
 
 /* Nonzero when *A and *B compare equal or unordered (the x87 ZF test). */
 static uint8_t equal_or_unordered(const double *a, const double *b);
 #pragma aux equal_or_unordered = "fld qword ptr [eax]" "fcomp qword ptr [edx]" \
     "fnstsw ax" "sahf" "sete al" parm [eax] [edx] value [al] modify exact [eax]
+#ifdef EF_DECOMP_NATIVE
+static uint8_t equal_or_unordered(const double *a, const double *b)
+{
+    return (uint8_t)(!(*a < *b) && !(*a > *b));
+}
+#endif
 
 #define VIEWED_OBJECT_ID 0x001f71ceu
 #define TERRAIN_ENABLED 0x00125847u

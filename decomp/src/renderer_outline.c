@@ -197,16 +197,16 @@ void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, in
         break;
     }
 
-    g_map_marker_outline = (ef_addr32)(uintptr_t)outline;
+    g_map_marker_outline = ef_guest_address(outline);
     load_sincos_dc7bc((uint16_t)angle);
     for (i = 0; i < count; ++i) {
         marker_vertex first;
         marker_vertex second;
         const marker_vertex *vertices = ef_guest_memory_ptr(g_map_marker_outline);
-        rotate_point_dc7e4((ef_addr32)(uintptr_t)&first, vertices[i].y, vertices[i].x);
+        rotate_point_dc7e4(ef_guest_address(&first), vertices[i].y, vertices[i].x);
         vertices = ef_guest_memory_ptr(g_map_marker_outline);
         vertices += i + 1 == count ? 0 : i + 1;
-        rotate_point_dc7e4((ef_addr32)(uintptr_t)&second, vertices->y, vertices->x);
+        rotate_point_dc7e4(ef_guest_address(&second), vertices->y, vertices->x);
         draw_tactical_line(center_x + second.x, center_y + second.y,
                            center_x + first.x, center_y + first.y, marker);
     }
@@ -287,16 +287,16 @@ void draw_map_cursor_4161c(uint32_t color, int16_t index, uint8_t label, int16_t
                           uint32_t next_x)
 {
     if (index > 0) {
-        ef_addr32 filename = (ef_addr32)(uintptr_t)g_campaign_map_filename;
+        ef_addr32 filename = ef_guest_address(g_campaign_map_filename);
         uint32_t line_color = (uint8_t)color;
-        if (guest_strcmp(filename, (ef_addr32)(uintptr_t)g_norway_map_filename) == 0 ||
-            guest_strcmp(filename, (ef_addr32)(uintptr_t)g_map03_filename) == 0)
+        if (guest_strcmp(filename, ef_guest_address(g_norway_map_filename)) == 0 ||
+            guest_strcmp(filename, ef_guest_address(g_map03_filename)) == 0)
             line_color = 15;
         draw_scaled_rect_c95ac(line_color, g_map_cursor_previous_y, g_map_cursor_previous_x,
                                next_y, (int16_t)next_x);
     }
 
-    if (guest_strcmp(g_map_cursor_labels[label], (ef_addr32)(uintptr_t)g_strike_target_label) == 0) {
+    if (guest_strcmp(g_map_cursor_labels[label], ef_guest_address(g_strike_target_label)) == 0) {
         draw_cursor_vertical();
         draw_cursor_diagonal(&g_map_cursor_top);
         draw_cursor_diagonal(&g_map_cursor_bottom);
@@ -348,7 +348,7 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
     load_sincos_dc7bc((uint16_t)((uint32_t)(int32_t)object->heading_word - (uint32_t)bearing));
 
     for (index = 0; index < 3; ++index)
-        rotate_point_dc7e4((ef_addr32)(uintptr_t)&screen[index],
+        rotate_point_dc7e4(ef_guest_address(&screen[index]),
                            g_tactical_bearing_vertices[index][0],
                            g_tactical_bearing_vertices[index][1]);
 
@@ -469,7 +469,7 @@ void draw_tactical_gear_indicator_5c0cc(void)
                           + g_tactical_coordinate_offset_y);
     int32_t height = store_tactical_integer(truncate_9d72c(
         -g_tactical_gear_height * g_tactical_feet_per_meter));
-    ef_addr32 label = (ef_addr32)(uintptr_t)g_tactical_gear_transition_text;
+    ef_addr32 label = ef_guest_address(g_tactical_gear_transition_text);
     int32_t half_width = tactical_gear_label_half_width(label);
     int16_t text_y;
     int16_t level;
@@ -487,7 +487,7 @@ void draw_tactical_gear_indicator_5c0cc(void)
 
     level = g_tactical_gear_level;
     if (level == 0) {
-        label = (ef_addr32)(uintptr_t)g_tactical_gear_deployed_text;
+        label = ef_guest_address(g_tactical_gear_deployed_text);
         text_y = (int16_t)(y + (gap >> 1));
         half_width = tactical_gear_label_half_width(label);
     } else if (level <= 80) {
@@ -495,7 +495,7 @@ void draw_tactical_gear_indicator_5c0cc(void)
     } else if (level == 100) {
         return;
     } else {
-        label = (ef_addr32)(uintptr_t)g_tactical_gear_retracting_text;
+        label = ef_guest_address(g_tactical_gear_retracting_text);
         text_y = (int16_t)(y - gap);
         half_width = tactical_gear_label_half_width(label);
     }
@@ -562,9 +562,9 @@ void draw_tactical_altitude_scale_5ba10(int16_t x, int16_t y)
     draw_tactical_line((uint32_t)y + tactical_scaled_offset(20, zoom), x,
                         (uint32_t)y - tactical_scaled_offset(2, zoom), x,
                         g_tactical_marker_code);
-    draw_tactical_climb_tick(x, y, 0, (ef_addr32)(uintptr_t)g_tactical_climb_top_text);
-    draw_tactical_climb_tick(x, y, 10, (ef_addr32)(uintptr_t)g_tactical_climb_middle_text);
-    draw_tactical_climb_tick(x, y, 20, (ef_addr32)(uintptr_t)g_tactical_climb_bottom_text);
+    draw_tactical_climb_tick(x, y, 0, ef_guest_address(g_tactical_climb_top_text));
+    draw_tactical_climb_tick(x, y, 10, ef_guest_address(g_tactical_climb_middle_text));
+    draw_tactical_climb_tick(x, y, 20, ef_guest_address(g_tactical_climb_bottom_text));
 
     climb = (int16_t)store_tactical_integer(truncate_9d72c(
         g_tactical_climb_rate * g_tactical_climb_ft_per_meter *
@@ -606,13 +606,13 @@ static void draw_tactical_readout_diagonal(int16_t y0, int16_t y1)
 void draw_tactical_flight_readout_5bd8c(void)
 {
     char text[12];
-    ef_addr32 buffer = (ef_addr32)(uintptr_t)text;
+    ef_addr32 buffer = ef_guest_address(text);
     ef_addr32 format;
     int16_t half_width;
     int16_t phase;
 
     latch_tactical_readout_clip();
-    format = (ef_addr32)(uintptr_t)(g_info_radar_altitude ?
+    format = ef_guest_address(g_info_radar_altitude ?
         g_tactical_radar_altitude_format : g_tactical_barometric_altitude_format);
     guest_sprintf_a4342(buffer, format, g_info_altitude);
     half_width = (int16_t)draw_tactical_item_metric(buffer) >> 1;
@@ -620,13 +620,13 @@ void draw_tactical_flight_readout_5bd8c(void)
     draw_tactical_altitude_scale_5ba10(48, g_tactical_display_mode == 0 ? -38 : -39);
 
     if (g_tactical_mach < 1.0) {
-        guest_sprintf_a4342(buffer, (ef_addr32)(uintptr_t)g_tactical_airspeed_format,
+        guest_sprintf_a4342(buffer, ef_guest_address(g_tactical_airspeed_format),
                             g_tactical_airspeed * g_tactical_airspeed_scale);
         draw_tactical_coordinates(-60, -40, buffer);
     } else {
-        guest_sprintf_a4342(buffer, (ef_addr32)(uintptr_t)g_tactical_mach_format,
+        guest_sprintf_a4342(buffer, ef_guest_address(g_tactical_mach_format),
                             g_tactical_mach);
-        draw_cell_text_5e1b0(-60, -40, (ef_addr32)(uintptr_t)g_tactical_mach_prefix,
+        draw_cell_text_5e1b0(-60, -40, ef_guest_address(g_tactical_mach_prefix),
                               (int32_t)buffer);
     }
     draw_heading_tape_5b2f0();
@@ -641,7 +641,7 @@ void draw_tactical_flight_readout_5bd8c(void)
 
     /* The original x87 comparisons also enter the warning path on NaN. */
     if (!(g_warning_value >= g_tactical_bingo_limit) && g_tactical_warning_phase < 30) {
-        format = (ef_addr32)(uintptr_t)(g_warning_value <= 1.0 ?
+        format = ef_guest_address(g_warning_value <= 1.0 ?
             g_tactical_bingo_text : g_tactical_fuel_low_text);
         half_width = (int16_t)draw_tactical_item_metric(format) >> 1;
         draw_tactical_coordinates((int16_t)-half_width, -40, format);
@@ -675,7 +675,7 @@ static void build_tactical_feature_segment(ef_tactical_feature_segment *segment,
                                             int16_t length, int32_t height)
 {
     int16_t offset[2];
-    ef_addr32 offset_address = (ef_addr32)(uintptr_t)offset;
+    ef_addr32 offset_address = ef_guest_address(offset);
 
     rotate_point_dc7e4(offset_address, 0, length);
     segment->end_x = (uint32_t)origin_x + offset[0];
@@ -684,7 +684,7 @@ static void build_tactical_feature_segment(ef_tactical_feature_segment *segment,
     segment->start_x = (uint32_t)segment->end_x + offset[0];
     segment->start_y = (uint32_t)segment->end_y + offset[1];
     segment->start_z = height;
-    rotate_point_dc7e4((ef_addr32)(uintptr_t)&segment->side_x, 20, 0);
+    rotate_point_dc7e4(ef_guest_address(&segment->side_x), 20, 0);
 }
 
 /* 0x5ebb8, 711 bytes. Build two opposite segments for each active feature. */

@@ -141,7 +141,7 @@ static void named(ef_addr32 text, ef_addr32 slot)
 void select_aid_message_20ec(void)
 {
 	char text[TEXT_SIZE];
-	ef_addr32 buf = (ef_addr32)(uintptr_t)text;
+	ef_addr32 buf = ef_guest_address(text);
 	int32_t weapon = slot_distance(AID_WEAPON);
 	int32_t target = slot_distance(AID_TARGET);
 	int32_t ground = slot_distance(AID_GROUND_TARGET);

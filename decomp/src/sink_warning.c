@@ -5,15 +5,38 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-extern double g_sink_height_now, g_sink_height_before;
-extern double g_sink_drive_a, g_sink_drive_b;
-extern double g_sink_factor, g_sink_hold_counter;
-extern double g_sink_factor_load, g_sink_factor_base;
+#ifndef EF_DECOMP_NATIVE
+extern double g_sink_height_now;
+extern double g_sink_height_before;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern double g_sink_drive_a;
+extern double g_sink_drive_b;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern double g_sink_factor;
+extern double g_sink_hold_counter;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern double g_sink_factor_load;
+extern double g_sink_factor_base;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_sink_warning_active;
+#endif
 
+#ifndef EF_DECOMP_NATIVE
 extern const double g_sink_minimum_height_multiplier;
-extern const double g_sink_height_factor_scale, g_sink_load_scale;
-extern const double g_sink_factor_minimum, g_sink_hold_threshold, g_sink_hold_step;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern const double g_sink_height_factor_scale;
+extern const double g_sink_load_scale;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern const double g_sink_factor_minimum;
+extern const double g_sink_hold_threshold;
+extern const double g_sink_hold_step;
+#endif
 
 #define WARNING_ENABLED 0x433993u
 
@@ -23,7 +46,7 @@ extern const double g_sink_factor_minimum, g_sink_hold_threshold, g_sink_hold_st
    a NaN as non-zero. */
 static int is_nonzero(const double *value)
 {
-	ef_addr32 address = (ef_addr32)(uintptr_t)value;
+	ef_addr32 address = ef_guest_address(value);
 	return (EF_U32(address + 4u) & 0x7fffffffu) != 0 || EF_U32(address) != 0;
 }
 

@@ -74,7 +74,7 @@ static void update_object_readouts(void)
 	speed = current_object_metric_66c4();
 	object_position(object, position);
 	INFO_SPEED = (uint32_t)(int32_t)truncate_9d72c((double)speed * SPEED_SCALE);
-	INFO_RANGE = (uint32_t)position_delta_metric((ef_addr32)(uintptr_t)position);
+	INFO_RANGE = (uint32_t)position_delta_metric(ef_guest_address(position));
 	height = (-EF_S32(object + OBJECT_Y) >> 8)
 		- (int32_t)cell_distance_at_7b16c(0, EF_S32(object + OBJECT_X) >> 8, EF_S32(object + OBJECT_Z) >> 8);
 	INFO_HEIGHT = (uint32_t)(height * 8 / HEIGHT_STEP * HEIGHT_STEP);
@@ -93,8 +93,8 @@ void update_target_info_6924(void)
 
 		if (object != 0) {
 			object_position(object, position);
-			INFO_TARGET_RANGE = (uint32_t)position_delta_metric((ef_addr32)(uintptr_t)position);
-			INFO_RANGE = (uint32_t)position_delta_metric((ef_addr32)(uintptr_t)position);
+			INFO_TARGET_RANGE = (uint32_t)position_delta_metric(ef_guest_address(position));
+			INFO_RANGE = (uint32_t)position_delta_metric(ef_guest_address(position));
 		}
 		break;
 	}

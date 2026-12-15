@@ -18,7 +18,7 @@
 
 #ifdef __WATCOMC__
 extern uint8_t g_ra_refill_buffer[512];
-#define RA_REFILL_ADDRESS ((ef_addr32)(uintptr_t)g_ra_refill_buffer)
+#define RA_REFILL_ADDRESS (ef_guest_address(g_ra_refill_buffer))
 
 static int32_t read_ra_refill(void);
 #pragma aux read_ra_refill parm [] value [eax] modify exact [eax]

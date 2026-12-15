@@ -131,9 +131,9 @@ void resolve_flight_duel_16e60(uint32_t a, uint32_t b)
 	if (response == 0u)
 		return;
 
-	if (pick_best_weapon_16bac((int32_t)a, (ef_addr32)(uintptr_t)&kind, (ef_addr32)(uintptr_t)&id_a) >= RANGE)
+	if (pick_best_weapon_16bac((int32_t)a, ef_guest_address(&kind), ef_guest_address(&id_a)) >= RANGE)
 		kill_a = fire(kind, id_a, response, &weapon_a);
-	if (pick_best_weapon_16bac((int32_t)b, (ef_addr32)(uintptr_t)&kind, (ef_addr32)(uintptr_t)&id_b) >= RANGE)
+	if (pick_best_weapon_16bac((int32_t)b, ef_guest_address(&kind), ef_guest_address(&id_b)) >= RANGE)
 		kill_b = fire(kind, id_b, response, &weapon_b);
 
 	if (kill_a)

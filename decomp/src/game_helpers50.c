@@ -97,7 +97,7 @@ void reset_angle_limits_93f44(void)
 
     EF_U16(0x0012dba0u) = 0;
     EF_U16(0x0012dba6u) = 0;
-    guest_fn_d9cb4((ef_addr32)(uintptr_t)&limits[2], (ef_addr32)(uintptr_t)&limits[1], (ef_addr32)(uintptr_t)&limits[0]);
+    guest_fn_d9cb4(ef_guest_address(&limits[2]), ef_guest_address(&limits[1]), ef_guest_address(&limits[0]));
     initialize_scene_angle_record(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (uint16_t)limits[2]);
     update_scene_angle_second(0x0012dbecu, (uint16_t)limits[1]);

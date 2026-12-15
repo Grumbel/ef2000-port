@@ -16,8 +16,8 @@
 #define SHAPE_DIR           0x00428864u
 #define SHAPE_DRIVE         0x004288e6u
 #else
-#define SHAPE_DIR           ((ef_addr32)(uintptr_t)g_shape_dir)
-#define SHAPE_DRIVE         ((ef_addr32)(uintptr_t)g_shape_drive)
+#define SHAPE_DIR           (ef_guest_address(g_shape_dir))
+#define SHAPE_DRIVE         (ef_guest_address(g_shape_drive))
 #endif
 
 /* Load the shape data block for a shape file: from the open archive when
@@ -60,11 +60,11 @@ uint32_t load_shape_de864(ef_addr32 name)
     uint8_t base_buf[0x0c];
     uint8_t ext_buf[0x08];
     uint8_t drive_buf[0x04];
-    ef_addr32 dir = (ef_addr32)(uintptr_t)dir_buf;
-    ef_addr32 path = (ef_addr32)(uintptr_t)path_buf;
-    ef_addr32 base = (ef_addr32)(uintptr_t)base_buf;
-    ef_addr32 ext = (ef_addr32)(uintptr_t)ext_buf;
-    ef_addr32 drive = (ef_addr32)(uintptr_t)drive_buf;
+    ef_addr32 dir = ef_guest_address(dir_buf);
+    ef_addr32 path = ef_guest_address(path_buf);
+    ef_addr32 base = ef_guest_address(base_buf);
+    ef_addr32 ext = ef_guest_address(ext_buf);
+    ef_addr32 drive = ef_guest_address(drive_buf);
     ef_addr32 copy;
     uint32_t id;
     uint32_t block;

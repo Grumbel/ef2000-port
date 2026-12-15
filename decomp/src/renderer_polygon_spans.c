@@ -61,10 +61,24 @@ typedef int32_t polygon_edge_setup(ef_addr32 position, ef_addr32 step,
 #define FLAT_DEPTH_EDGE_SETUP 0x001014a4u
 #define FLAT_DEPTH_EDGE_ADVANCE 0x001010f4u
 #else
-extern uint32_t g_view_clip_top, g_view_clip_bottom;
-extern uint32_t g_texture_left_u, g_texture_left_v, g_texture_right_u, g_texture_right_v;
-extern int32_t g_polygon_left_y, g_polygon_right_y;
-extern uint32_t g_polygon_left_x, g_polygon_right_x;
+#ifndef EF_DECOMP_NATIVE
+extern uint32_t g_view_clip_top;
+extern uint32_t g_view_clip_bottom;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern uint32_t g_texture_left_u;
+extern uint32_t g_texture_left_v;
+extern uint32_t g_texture_right_u;
+extern uint32_t g_texture_right_v;
+#endif
+extern int32_t g_polygon_right_y;
+#ifndef EF_DECOMP_NATIVE
+extern int32_t g_polygon_left_y;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern uint32_t g_polygon_left_x;
+extern uint32_t g_polygon_right_x;
+#endif
 extern uint8_t g_polygon_left_step[], g_polygon_right_step[];
 extern ef_addr32 g_polygon_setup_edge, g_polygon_advance_edges, g_polygon_draw_span;
 
@@ -72,16 +86,16 @@ extern ef_addr32 g_polygon_setup_edge, g_polygon_advance_edges, g_polygon_draw_s
 extern const uint8_t g_affine_edge_setup[], g_affine_edge_advance[];
 extern const uint8_t g_depth_edge_setup[], g_depth_edge_advance[];
 extern const uint8_t g_flat_depth_edge_setup[], g_flat_depth_edge_advance[];
-#define POLYGON_LEFT_EDGE ((ef_addr32)(uintptr_t)&g_polygon_left_x)
-#define POLYGON_RIGHT_EDGE ((ef_addr32)(uintptr_t)&g_polygon_right_x)
-#define POLYGON_LEFT_STEP ((ef_addr32)(uintptr_t)g_polygon_left_step)
-#define POLYGON_RIGHT_STEP ((ef_addr32)(uintptr_t)g_polygon_right_step)
-#define AFFINE_EDGE_SETUP ((ef_addr32)(uintptr_t)g_affine_edge_setup)
-#define AFFINE_EDGE_ADVANCE ((ef_addr32)(uintptr_t)g_affine_edge_advance)
-#define DEPTH_EDGE_SETUP ((ef_addr32)(uintptr_t)g_depth_edge_setup)
-#define DEPTH_EDGE_ADVANCE ((ef_addr32)(uintptr_t)g_depth_edge_advance)
-#define FLAT_DEPTH_EDGE_SETUP ((ef_addr32)(uintptr_t)g_flat_depth_edge_setup)
-#define FLAT_DEPTH_EDGE_ADVANCE ((ef_addr32)(uintptr_t)g_flat_depth_edge_advance)
+#define POLYGON_LEFT_EDGE (ef_guest_address(&g_polygon_left_x))
+#define POLYGON_RIGHT_EDGE (ef_guest_address(&g_polygon_right_x))
+#define POLYGON_LEFT_STEP (ef_guest_address(g_polygon_left_step))
+#define POLYGON_RIGHT_STEP (ef_guest_address(g_polygon_right_step))
+#define AFFINE_EDGE_SETUP (ef_guest_address(g_affine_edge_setup))
+#define AFFINE_EDGE_ADVANCE (ef_guest_address(g_affine_edge_advance))
+#define DEPTH_EDGE_SETUP (ef_guest_address(g_depth_edge_setup))
+#define DEPTH_EDGE_ADVANCE (ef_guest_address(g_depth_edge_advance))
+#define FLAT_DEPTH_EDGE_SETUP (ef_guest_address(g_flat_depth_edge_setup))
+#define FLAT_DEPTH_EDGE_ADVANCE (ef_guest_address(g_flat_depth_edge_advance))
 #endif
 
 static int32_t setup_polygon_edge(ef_addr32 position, ef_addr32 step,

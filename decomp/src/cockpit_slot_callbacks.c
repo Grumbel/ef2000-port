@@ -21,8 +21,12 @@ extern uint8_t g_cockpit_stores_panel;
 extern uint8_t g_cockpit_map_panel;
 extern uint8_t g_cockpit_radar_panel;
 extern uint8_t g_cockpit_range_toggle_enabled;
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_entry_retains_lock;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int8_t g_cockpit_range_index;
+#endif
 extern ef_addr32 g_active_entry_block;
 extern uint8_t g_radar_range_index;
 extern uint16_t g_scroll_text_column;

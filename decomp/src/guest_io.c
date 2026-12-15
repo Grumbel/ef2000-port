@@ -81,7 +81,7 @@ static ef_addr32 dos_interrupt_stub(uint32_t vector);
 
 static ef_addr32 dos_interrupt_stub(uint32_t vector)
 {
-    return (ef_addr32)(uintptr_t)&g_dos_interrupt_stubs[vector];
+    return ef_guest_address(&g_dos_interrupt_stubs[vector]);
 }
 
 static uint64_t enter_dos_interrupt_stub(uint32_t vector, ef_addr32 input,

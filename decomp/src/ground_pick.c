@@ -38,7 +38,7 @@ static uint32_t node_visible(ef_addr32 node)
     return project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(EF_S32(node + 8u) >> 8),
                                               (uint32_t)(int32_t)(int16_t)(EF_S32(node + 4u) >> 8),
                                               (uint32_t)(int32_t)(int16_t)(EF_S32(node) >> 8),
-                                              (ef_addr32)(uintptr_t)screen);
+                                              ef_guest_address(screen));
 }
 
 static void clear_targets(void)

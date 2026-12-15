@@ -91,8 +91,8 @@ void draw_unit_debug_page_3f7fc(void)
 {
 	char line[0x78];
 	char part_text[0x64];
-	ef_addr32 text = (ef_addr32)(uintptr_t)line;
-	ef_addr32 part = (ef_addr32)(uintptr_t)part_text;
+	ef_addr32 text = ef_guest_address(line);
+	ef_addr32 part = ef_guest_address(part_text);
 	ef_addr32 unit;
 	ef_addr32 other;
 	ef_addr32 flight;

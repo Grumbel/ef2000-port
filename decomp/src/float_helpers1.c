@@ -153,5 +153,5 @@ double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index)
 
     pair[0] = (double)EF_S32(entry + 0xfu) * scale;
     pair[1] = (double)EF_S32(entry + 7u) * scale;
-    return guest_fn_b415c(out, (ef_addr32)(uintptr_t)pair);
+    return guest_fn_b415c(out, ef_guest_address(pair));
 }

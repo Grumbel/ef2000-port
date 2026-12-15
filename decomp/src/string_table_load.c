@@ -32,7 +32,7 @@ extern uint64_t read_string_file(ef_addr32 target, ef_addr32 name, ef_addr32 buf
 void load_string_table_9d990(void)
 {
     uint8_t path_storage[144];
-    ef_addr32 path = (ef_addr32)(uintptr_t)path_storage;
+    ef_addr32 path = ef_guest_address(path_storage);
     ef_addr32 buffer, cursor, table;
     ef_string_read_registers returned;
     uint32_t length;

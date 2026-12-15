@@ -129,8 +129,8 @@ void load_level_text_d9e50(ef_addr32 name)
 {
 	char path_text[100];
 	char message_text[200];
-	ef_addr32 path = (ef_addr32)(uintptr_t)path_text;
-	ef_addr32 message = (ef_addr32)(uintptr_t)message_text;
+	ef_addr32 path = ef_guest_address(path_text);
+	ef_addr32 message = ef_guest_address(message_text);
 	ef_addr32 text;
 	uint32_t size;
 

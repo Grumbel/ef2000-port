@@ -27,9 +27,9 @@ struct camera_pose {
 
 static void read_camera_pose(struct camera_pose *pose)
 {
-    read_camera_record_97ca8((ef_addr32)(uintptr_t)&pose->x, (ef_addr32)(uintptr_t)&pose->y,
-                             (ef_addr32)(uintptr_t)&pose->z, (ef_addr32)(uintptr_t)&pose->heading,
-                             (ef_addr32)(uintptr_t)&pose->pitch, (ef_addr32)(uintptr_t)&pose->roll);
+    read_camera_record_97ca8(ef_guest_address(&pose->x), ef_guest_address(&pose->y),
+                             ef_guest_address(&pose->z), ef_guest_address(&pose->heading),
+                             ef_guest_address(&pose->pitch), ef_guest_address(&pose->roll));
 }
 
 /* Rebuild the camera matrix from the pose's angles. */

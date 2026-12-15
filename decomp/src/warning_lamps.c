@@ -31,13 +31,27 @@ EF_STATIC_ASSERT(ef_warning_lamp_active_offset, offsetof(ef_warning_lamp, active
 EF_STATIC_ASSERT(ef_warning_lamp_damage_offset, offsetof(ef_warning_lamp, damage_offset) == 14);
 EF_STATIC_ASSERT(ef_warning_sound_stride, sizeof(ef_warning_lamp_sounds) == 16);
 
+#ifndef EF_DECOMP_NATIVE
 extern ef_warning_lamp g_warning_lamps[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern ef_warning_lamp_sounds g_warning_lamp_sounds[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_master_warning_delay;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_low_value_warning_latched;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_unit_warning_latched;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_warning_value;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_warning_value_minimum;
+#endif
 
 static uint16_t read_warning_signal(const ef_warning_lamp *lamp)
 {

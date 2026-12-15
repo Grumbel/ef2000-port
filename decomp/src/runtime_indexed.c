@@ -130,8 +130,8 @@ void initialize_runtime_probe_latch(void)
 #if defined(__WATCOMC__)
     uint16_t output_at_esp;
     uint16_t output_at_esp_plus_4;
-    mouse_read_motion_ce02c((ef_addr32)(uintptr_t)&output_at_esp_plus_4,
-                            (ef_addr32)(uintptr_t)&output_at_esp);
+    mouse_read_motion_ce02c(ef_guest_address(&output_at_esp_plus_4),
+                            ef_guest_address(&output_at_esp));
     set_runtime_probe_latch();
 #else
     uint32_t output_at_esp_plus_4;

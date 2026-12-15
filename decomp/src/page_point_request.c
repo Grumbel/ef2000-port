@@ -32,7 +32,7 @@ void submit_page_point_a1590(uint32_t point_index, uint32_t channel_index,
     ef_addr32 angles, uint32_t spread_word)
 {
     ef_page_point_request storage;
-    ef_addr32 request = (ef_addr32)(uintptr_t)&storage;
+    ef_addr32 request = ef_guest_address(&storage);
     ef_addr32 record, point;
     uint16_t x, y, z;
     int32_t spread = (int32_t)(int16_t)spread_word;

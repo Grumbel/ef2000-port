@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 
 typedef struct ef_scene_display_entry {
@@ -12,20 +13,48 @@ typedef struct ef_scene_display_entry {
 EF_STATIC_ASSERT(ef_scene_display_draw_offset, offsetof(ef_scene_display_entry, draw) == 24);
 EF_STATIC_ASSERT(ef_scene_display_stride, sizeof(ef_scene_display_entry) == 28);
 
+#ifndef EF_DECOMP_NATIVE
 extern ef_scene_display_entry g_scene_display_entries[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern ef_addr32 g_frame_overlay_hook;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_environment_view_flags;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_view_marker_enabled;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_palette_flash_request;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_palette_flash_level;
-extern int16_t g_flash_world_x, g_flash_world_z;
-extern int16_t g_palette_index_x, g_palette_index_y;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern int16_t g_flash_world_x;
+extern int16_t g_flash_world_z;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern int16_t g_palette_index_x;
+extern int16_t g_palette_index_y;
+#endif
 
+#ifndef EF_DECOMP_NATIVE
 extern int32_t g_palette_last_position;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint32_t g_palette_selected_bank;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_palette_in_cloud;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_cloud_marker_ticks;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_frame_palette[0x300];
+#endif
 
 /* 0x76704, 239 bytes. Update view effects and draw the frame overlays. */
 void update_frame_display(void)
@@ -43,7 +72,7 @@ void update_frame_display(void)
             project_fixedpoint_pair_from_stack((uint32_t)(int32_t)g_flash_world_z,
                                                (uint32_t)-100,
                                                (uint32_t)(int32_t)g_flash_world_x,
-                                               (ef_addr32)(uintptr_t)screen);
+                                               ef_guest_address(screen));
             if (screen[0] > 0 && screen[0] < 320 &&
                 screen[1] > 0 && screen[1] < 199 &&
                 g_palette_flash_request == 2u) {
@@ -78,7 +107,7 @@ void select_frame_palette(void)
     int32_t lower, midpoint, cloud;
     int32_t intensity = 0;
     uint32_t shade = 0;
-    ef_addr32 frame_palette = (ef_addr32)(uintptr_t)g_frame_palette;
+    ef_addr32 frame_palette = ef_guest_address(g_frame_palette);
 
     if (position == g_palette_last_position && g_cloud_marker_ticks == 0)
         return;
@@ -126,11 +155,11 @@ void select_frame_palette(void)
     g_palette_selected_bank = (uint32_t)(position < midpoint ? lower : upper);
     g_texture_atlas_page_index = g_palette_selected_bank;
     if (position < g_palette_values[0]) {
-        memcpy_dc832(frame_palette, (ef_addr32)(uintptr_t)g_palette_banks[0],
+        memcpy_dc832(frame_palette, ef_guest_address(g_palette_banks[0]),
                      sizeof(g_frame_palette));
     } else if (position > g_palette_values[g_palette_count - 1]) {
         memcpy_dc832(frame_palette,
-                     (ef_addr32)(uintptr_t)g_palette_banks[g_palette_count - 1],
+                     ef_guest_address(g_palette_banks[g_palette_count - 1]),
                      sizeof(g_frame_palette));
     } else {
         int32_t base = g_palette_values[lower];
@@ -139,8 +168,8 @@ void select_frame_palette(void)
         int32_t progress = (int32_t)((uint32_t)position - (uint32_t)base) / step;
         int32_t weight = (int16_t)(50u - (uint32_t)progress);
 
-        blend_palette_757bc(weight, (ef_addr32)(uintptr_t)g_palette_banks[lower],
-                            (ef_addr32)(uintptr_t)g_palette_banks[upper],
+        blend_palette_757bc(weight, ef_guest_address(g_palette_banks[lower]),
+                            ef_guest_address(g_palette_banks[upper]),
                             frame_palette, 256, 0);
     }
     rebuild_remap_table_e7e30((uint32_t)intensity, g_texture_atlas_page_index, shade);

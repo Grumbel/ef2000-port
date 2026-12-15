@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 #include "ef_structs/view_keys.h"
 
@@ -24,7 +25,7 @@ uint32_t select_key_view_32c04(ef_addr32 key_name)
         index++;
         if (index >= EF_KEY_VIEW_PRESET_COUNT)
             index = 0;
-        record = (ef_addr32)(uintptr_t)g_key_view_presets
+        record = ef_guest_address(g_key_view_presets)
             + (uint32_t)((int32_t)index * (int32_t)sizeof(ef_key_view_preset));
         if (ascii_stricmp_9d524(record + offsetof(ef_key_view_preset, key_name),
                                 key_name) == 0) {
@@ -39,7 +40,7 @@ uint32_t select_key_view_32c04(ef_addr32 key_name)
         index++;
         if (index >= EF_KEY_VIEW_TRACK_COUNT)
             index = 0;
-        record = (ef_addr32)(uintptr_t)g_key_view_tracks
+        record = ef_guest_address(g_key_view_tracks)
             + (uint32_t)((int32_t)index * (int32_t)sizeof(ef_key_view_track));
         if (ascii_stricmp_9d524(record + offsetof(ef_key_view_track, key_name),
                                 key_name) == 0) {

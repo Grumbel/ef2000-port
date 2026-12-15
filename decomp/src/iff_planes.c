@@ -16,7 +16,7 @@
 #define g_iff_end EF_U32(0x0041f3c0u)
 #define BITMAP_HEADER 0x0041f3a8u
 #else
-#define BITMAP_HEADER ((ef_addr32)(uintptr_t)g_iff_bitmap_header)
+#define BITMAP_HEADER (ef_guest_address(g_iff_bitmap_header))
 #endif
 
 /* 0xc1c1c swaps AL and AH while retaining the high half of EAX. */

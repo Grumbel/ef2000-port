@@ -42,7 +42,7 @@ static ef_addr32 allocate_parser_block(uint32_t size)
 
 static int current_token_matches(ef_addr32 label)
 {
-    return guest_strcmp((ef_addr32)(uintptr_t)g_parser_token_text, label) == 0;
+    return guest_strcmp(ef_guest_address(g_parser_token_text), label) == 0;
 }
 
 static void read_label(ef_addr32 label, ef_addr32 error)
@@ -50,7 +50,7 @@ static void read_label(ef_addr32 label, ef_addr32 error)
     read_parser_line();
     read_parser_token();
     if (!current_token_matches(label)) {
-        guest_callptr3_x(g_gui_error_hook, error, (ef_addr32)(uintptr_t)g_parser_token_text,
+        guest_callptr3_x(g_gui_error_hook, error, ef_guest_address(g_parser_token_text),
                          g_parser_error_context);
     }
 }

@@ -44,22 +44,51 @@ GEOMETRY_OFFSET(mirror_x, 0x24);
 GEOMETRY_OFFSET(alternate_origin_y, 0x26);
 #undef GEOMETRY_OFFSET
 
+#ifndef EF_DECOMP_NATIVE
 extern ef_cockpit_geometry g_cockpit_geometry;
-extern int32_t g_cockpit_extent_left, g_cockpit_extent_right;
-extern uint32_t g_cockpit_range, g_cockpit_range_squared;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern int32_t g_cockpit_extent_left;
+extern int32_t g_cockpit_extent_right;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern uint32_t g_cockpit_range;
+extern uint32_t g_cockpit_range_squared;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int8_t g_cockpit_range_index;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_cockpit_alternate_geometry;
-extern int16_t g_cockpit_aperture_x, g_cockpit_aperture_y;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern int16_t g_cockpit_aperture_x;
+extern int16_t g_cockpit_aperture_y;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_cockpit_tilt_index;
-extern int32_t g_cockpit_range_table[], g_cockpit_alternate_range_table[];
-extern int32_t g_cockpit_aperture_table[], g_cockpit_tilt_table[];
-extern double g_cockpit_angle_x, g_cockpit_angle_y;
-extern double g_cockpit_angle_scale_a, g_cockpit_angle_scale_b;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern int32_t g_cockpit_range_table[];
+extern int32_t g_cockpit_alternate_range_table[];
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern int32_t g_cockpit_aperture_table[];
+extern int32_t g_cockpit_tilt_table[];
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern double g_cockpit_angle_x;
+extern double g_cockpit_angle_y;
+#endif
+#ifndef EF_DECOMP_NATIVE
+extern double g_cockpit_angle_scale_a;
+extern double g_cockpit_angle_scale_b;
+#endif
 
 /* The guest uses a signed selector, so offsets can precede a table. */
 static int32_t cockpit_table_lookup(const int32_t *table, int32_t index)
 {
-    return EF_S32((ef_addr32)(uintptr_t)table + (uint32_t)index * 4u);
+    return EF_S32(ef_guest_address(table) + (uint32_t)index * 4u);
 }
 
 static int32_t quantize_extent(uint32_t rotated)
@@ -77,12 +106,12 @@ void prepare_cockpit_geometry(void)
 {
     ef_cockpit_geometry *geo = &g_cockpit_geometry;
     uint32_t matrix[9];
-    ef_addr32 matrix_address = (ef_addr32)(uintptr_t)matrix;
+    ef_addr32 matrix_address = ef_guest_address(matrix);
     int32_t old_left = g_cockpit_extent_left;
     int32_t old_right = g_cockpit_extent_right;
     uint32_t range_scaled, sine_product, cosine_product;
     int32_t phase, decrement;
-    ef_addr32 sine_table = (ef_addr32)(uintptr_t)g_sine_table;
+    ef_addr32 sine_table = ef_guest_address(g_sine_table);
 
     geo->round_robin_count = 0;
     geo->auxiliary_flag = 0;

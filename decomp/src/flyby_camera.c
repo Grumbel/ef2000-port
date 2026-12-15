@@ -33,7 +33,7 @@ void update_flyby_camera_94d08(void)
     target[0] = EF_S32(object);
     target[1] = EF_S32(object + 4u);
     target[2] = EF_S32(object + 8u);
-    direction_angles_dc91c((ef_addr32)(uintptr_t)angles, (ef_addr32)(uintptr_t)target, CAMERA_X);
+    direction_angles_dc91c(ef_guest_address(angles), ef_guest_address(target), CAMERA_X);
     EF_U16(HEADING) = (uint16_t)((int16_t)EF_U16(HEADING) +
                                  ((int16_t)(angles[0] - (int16_t)EF_U16(HEADING)) >> 1));
     EF_U16(PITCH) = (uint16_t)((int16_t)EF_U16(PITCH) +

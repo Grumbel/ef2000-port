@@ -112,7 +112,7 @@ void name_formation_units_8fcec(int16_t player)
 void load_record_table_8fe58(void)
 {
     uint8_t path[0x78];
-    ef_addr32 buf = (ef_addr32)(uintptr_t)path;
+    ef_addr32 buf = ef_guest_address(path);
     ef_addr32 block;
     ef_addr32 cursor;
     int16_t i = 0;

@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 extern uint32_t g_dig_output_converter;
@@ -152,7 +153,9 @@ void EF_CDECL mix_digital_sample_1177f4(ef_addr32 sample)
     } while (cursors.destination < g_dig_mix_buffer_end);
 }
 
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_dig_pan_curve[128];
+#endif
 
 static int32_t clamp_sample_control(int32_t value)
 {

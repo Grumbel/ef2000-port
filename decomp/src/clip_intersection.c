@@ -58,9 +58,9 @@ ef_addr32 intersect_clip_edge_ce5f8(ef_addr32 plane_address, ef_addr32 first, ef
     if (denominator == 0)
 #ifdef EF_DECOMP_NATIVE
         /* The fatal hook does not return; its extra format values are lost. */
-        guest_callptr1_x(g_gui_error_hook, (ef_addr32)(uintptr_t)g_clip_parallel_message);
+        guest_callptr1_x(g_gui_error_hook, ef_guest_address(g_clip_parallel_message));
 #else
-        ((clip_diagnostic)(uintptr_t)g_gui_error_hook)((ef_addr32)(uintptr_t)g_clip_parallel_message,
+        ((clip_diagnostic)(uintptr_t)g_gui_error_hook)(ef_guest_address(g_clip_parallel_message),
             plane->normal[0], plane->normal[1], plane->normal[2], delta[0], delta[1], delta[2]);
 #endif
 

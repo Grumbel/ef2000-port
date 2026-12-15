@@ -32,11 +32,11 @@ void check_data_file_283c8(void)
     if (EF_U16(0x0015ee9au) == 0) {
         uint32_t text = guest_fn_9c858(0x001822d8u);
 
-        format_ui_status_value((ef_addr32)(uintptr_t)name, 0x00182344u, text);
+        format_ui_status_value(ef_guest_address(name), 0x00182344u, text);
     } else {
-        guest_fn_a4342_plain((ef_addr32)(uintptr_t)name, 0x00182350u);
+        guest_fn_a4342_plain(ef_guest_address(name), 0x00182350u);
     }
-    handle = guest_fn_a7900((ef_addr32)(uintptr_t)name);
+    handle = guest_fn_a7900(ef_guest_address(name));
     if (handle != 0xffffffffu) {
         guest_fn_a79d4(handle, 2, (uint32_t)(uintptr_t)&magic);
         if ((int16_t)magic == 0x1736)
@@ -49,7 +49,7 @@ void check_data_file_283c8(void)
 void draw_debug_counters_404bc(void)
 {
     uint8_t text[0x18];
-    ef_addr32 buf = (ef_addr32)(uintptr_t)text;
+    ef_addr32 buf = ef_guest_address(text);
 
     latch_values_ce328(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);
     guest_fn_cdf48(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);

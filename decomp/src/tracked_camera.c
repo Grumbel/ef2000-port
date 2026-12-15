@@ -27,9 +27,9 @@ void update_tracked_camera_94a74(void)
     const ef_scene_subject *subject;
     uint16_t pitch, yaw;
     int32_t distance;
-    ef_addr32 view = (ef_addr32)(uintptr_t)g_scene_view_matrix;
-    ef_addr32 rotation = (ef_addr32)(uintptr_t)g_scene_subject_matrix;
-    ef_addr32 combined = (ef_addr32)(uintptr_t)g_scene_combined_matrix;
+    ef_addr32 view = ef_guest_address(g_scene_view_matrix);
+    ef_addr32 rotation = ef_guest_address(g_scene_subject_matrix);
+    ef_addr32 combined = ef_guest_address(g_scene_combined_matrix);
 
     g_scene_update_latch = 0;
     select_view_target_92290(0);

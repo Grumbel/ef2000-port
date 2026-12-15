@@ -44,7 +44,7 @@ uint32_t load_localized_file_in_frame(ef_addr32 name, ef_addr32 dest,
 uint32_t size_localized_file_9cf74(ef_addr32 name)
 {
     uint8_t frame[144];
-    return size_localized_file_in_frame(name, (ef_addr32)(uintptr_t)frame);
+    return size_localized_file_in_frame(name, ef_guest_address(frame));
 }
 
 /* 0x9cfa4,56 bytes. EAX name, EDX destination, AL success; preserves
@@ -53,5 +53,5 @@ uint8_t load_localized_file_9cfa4(ef_addr32 name, ef_addr32 dest)
 {
     uint8_t frame[144];
     return (uint8_t)load_localized_file_in_frame(name, dest,
-                                               (ef_addr32)(uintptr_t)frame);
+                                               ef_guest_address(frame));
 }

@@ -40,17 +40,17 @@ void draw_input_page_3d37c(void)
 	guest_fn_cdf48(0, g_video_width - 1, 0, g_video_height - 1);
 
 	y = FIRST_LINE_Y;
-	if (read_axis_d6b80((ef_addr32)(uintptr_t)&value) != 0) {
-		guest_sprintf_a4342((ef_addr32)(uintptr_t)text, STR_RUDDER, (double)value);
-		draw_shadowed_text_48c90(TEXT_COLOUR, TEXT_X, (int16_t)y, (ef_addr32)(uintptr_t)text);
+	if (read_axis_d6b80(ef_guest_address(&value)) != 0) {
+		guest_sprintf_a4342(ef_guest_address(text), STR_RUDDER, (double)value);
+		draw_shadowed_text_48c90(TEXT_COLOUR, TEXT_X, (int16_t)y, ef_guest_address(text));
 		y += LINE_HEIGHT;
 	}
 	if (store_inverse_ratio_d6cac((uint32_t)(uintptr_t)&value) != 0) {
-		guest_sprintf_a4342((ef_addr32)(uintptr_t)text, STR_THROTTLE, (double)value);
-		draw_shadowed_text_48c90(TEXT_COLOUR, TEXT_X, (int16_t)y, (ef_addr32)(uintptr_t)text);
+		guest_sprintf_a4342(ef_guest_address(text), STR_THROTTLE, (double)value);
+		draw_shadowed_text_48c90(TEXT_COLOUR, TEXT_X, (int16_t)y, ef_guest_address(text));
 		y += LINE_HEIGHT;
 	}
-	if (store_handle_if_enabled((ef_addr32)(uintptr_t)&hat) != 0) {
+	if (store_handle_if_enabled(ef_guest_address(&hat)) != 0) {
 		ef_addr32 label;
 
 		/* The original copies the label to the stack buffer first. */

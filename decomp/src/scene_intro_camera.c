@@ -9,7 +9,7 @@
 
 static ef_addr32 camera_matrix(void)
 {
-    return (ef_addr32)(uintptr_t)g_scene_camera_matrix;
+    return ef_guest_address(g_scene_camera_matrix);
 }
 
 /* 0x9596c, 370 bytes. One frame of the intro camera set up by
@@ -50,8 +50,8 @@ void update_scene_intro_9596c(void)
             g_scene_camera_position[i] = g_scene_focus_position[i];
         g_scene_update_latch = (uint16_t)(g_scene_update_latch + 0xfu);
         initialize_scene_angle_record(camera_matrix());
-        initialize_scene_angle_record((ef_addr32)(uintptr_t)g_scene_view_matrix);
-        update_scene_angle_second((ef_addr32)(uintptr_t)g_scene_view_matrix, 0x1000u);
+        initialize_scene_angle_record(ef_guest_address(g_scene_view_matrix));
+        update_scene_angle_second(ef_guest_address(g_scene_view_matrix), 0x1000u);
         g_scene_event_armed = 1;
         guest_fn_9357c();
     }

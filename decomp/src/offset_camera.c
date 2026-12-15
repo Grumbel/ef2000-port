@@ -48,9 +48,9 @@ static int16_t word_at(ef_addr32 address)
  * the subject's position. */
 void update_offset_camera_93a8c(void)
 {
-    ef_addr32 camera = (ef_addr32)(uintptr_t)g_scene_camera_matrix;
-    ef_addr32 rotation = (ef_addr32)(uintptr_t)g_scene_subject_matrix;
-    ef_addr32 combined = (ef_addr32)(uintptr_t)g_scene_combined_matrix;
+    ef_addr32 camera = ef_guest_address(g_scene_camera_matrix);
+    ef_addr32 rotation = ef_guest_address(g_scene_subject_matrix);
+    ef_addr32 combined = ef_guest_address(g_scene_combined_matrix);
     ef_addr32 subject = g_scene_subject;
     int32_t a, b, c, back;
     uint32_t k;

@@ -9,6 +9,13 @@ static int32_t truncate_view_position(double value);
 #pragma aux truncate_view_position = \
     "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#else
+/* fistp of the value truncated by 0x9d72c. */
+static int32_t truncate_view_position(double value)
+{
+    return (int32_t)(int32_t)truncate_9d72c(value);
+}
+#endif
 
 static int32_t position_difference(int32_t first, int32_t second)
 {
@@ -62,4 +69,3 @@ void smooth_camera_view_position_31e2c(void)
     if (g_camera_view_keep_target_yaw == 1)
         update_distance_minima_3237c();
 }
-#endif

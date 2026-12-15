@@ -102,11 +102,11 @@ void load_flow_stream_aaa50(uint32_t handle)
 	ef_addr32 strip;
 
 	LIST_HEAD = 0;
-	guest_fn_9cde8((ef_addr32)(uintptr_t)&list_count, 2u, handle);
+	guest_fn_9cde8(ef_guest_address(&list_count), 2u, handle);
 	seek_context_9cee8((uint32_t)list_count * LIST_RECORD_SIZE, handle);
 	STRIP_HEAD = 0;
 	STRIP_COUNT = 0;
-	guest_fn_9cde8((ef_addr32)(uintptr_t)&strip_count, 2u, handle);
+	guest_fn_9cde8(ef_guest_address(&strip_count), 2u, handle);
 	if (strip_count > 1u)
 		REPORT_ERROR(MSG_MANY_STRIPS);
 	for (i = 0; (int32_t)(int16_t)i < (int32_t)strip_count; ++i) {

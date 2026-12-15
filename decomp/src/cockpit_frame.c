@@ -7,19 +7,45 @@
 
 #define DOUBLE_AT(address) (*(double *)ef_guest_memory_ptr(address))
 
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_cockpit_tracked_unit;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_cockpit_view_target_mode;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_view_scale;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_watched_unit_matches_grid;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_cockpit_mode_initialized;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_cockpit_tracking_active;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_cockpit_update_view_target;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_view_target_x;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_view_target_y;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_view_target_z;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_tracking_range;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_track_delta_x;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_track_delta_z;
+#endif
 
 /* Horizontal separation in cockpit mode 6, with the two type offsets. */
 static void update_tracking_range(ef_addr32 watched, ef_addr32 tracked)
@@ -47,7 +73,7 @@ static void update_view_target(ef_addr32 watched)
         int32_t position[2];
         uint32_t sub = EF_U8(g_world_grid_base +
                             (uint32_t)(EF_S16(watched + 0x28u) * 202) + 0x8eu);
-        fetch_entry_pair_84e3c((ef_addr32)(uintptr_t)position,
+        fetch_entry_pair_84e3c(ef_guest_address(position),
                               (uint32_t)(int32_t)g_watched_unit, sub);
         g_cockpit_view_target_x = position[1] * g_cockpit_view_scale;
         g_cockpit_view_target_y = position[0] * g_cockpit_view_scale;
@@ -165,7 +191,7 @@ static int8_t tactical_cursor_station_code(ef_addr32 watched)
 static uint8_t project_tactical_cursor(void)
 {
     g_tactical_cursor_visible = guest_fn_5ca88_ret_x(g_tactical_selected_object,
-        (ef_addr32)(uintptr_t)g_tactical_projected_cursor);
+        ef_guest_address(g_tactical_projected_cursor));
     if (g_tactical_cursor_visible != 0 &&
         !position_within_tactical_bounds(g_tactical_projected_cursor[0],
                                          g_tactical_projected_cursor[1])) {
@@ -211,7 +237,7 @@ static void update_tactical_cursor_angle(void)
     point[0] = position[2] * g_tactical_position_scale * g_tactical_position_factor;
     point[1] = position[0] * g_tactical_position_scale * g_tactical_position_factor;
     point[2] = position[1] * g_tactical_position_scale * g_tactical_position_factor;
-    update_indexed_projection_globals(g_watched_unit, (ef_addr32)(uintptr_t)point);
+    update_indexed_projection_globals(g_watched_unit, ef_guest_address(point));
 }
 
 /* 0x5cbc8, 1062 bytes. Update the tactical projection and target cursor. */
@@ -239,7 +265,7 @@ void update_tactical_cursor_5cbc8(void)
     }
 
     g_tactical_cursor_visible = guest_fn_5ca88_ret_x(g_tactical_selected_object,
-        (ef_addr32)(uintptr_t)g_tactical_projected_cursor);
+        ef_guest_address(g_tactical_projected_cursor));
     if (g_tactical_cursor_visible != 0) {
         if (position_within_tactical_bounds(g_tactical_projected_cursor[0],
                                             g_tactical_projected_cursor[1])) {

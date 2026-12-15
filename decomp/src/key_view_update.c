@@ -80,9 +80,9 @@ static void finish_key_view_step(void)
         eye[axis] = g_key_view_eye[axis];
         focus[axis] = g_key_view_focus[axis];
     }
-    direction_angles_dc91c((ef_addr32)(uintptr_t)direction,
-                           (ef_addr32)(uintptr_t)focus,
-                           (ef_addr32)(uintptr_t)eye);
+    direction_angles_dc91c(ef_guest_address(direction),
+                           ef_guest_address(focus),
+                           ef_guest_address(eye));
     deviation = (int16_t)(direction[1] - g_key_view_focus_angles[1]);
     if (deviation != 0 && deviation > -0x4000 && deviation < 0x4000 &&
         g_key_view_stepped_in_scene_8 != 0) {
@@ -106,7 +106,7 @@ void update_key_view_3122c(void)
     if (g_key_view_save_requested == 1)
         save_position_32260();
 
-    track = ef_guest_memory_ptr((ef_addr32)(uintptr_t)g_key_view_tracks +
+    track = ef_guest_memory_ptr(ef_guest_address(g_key_view_tracks) +
         (uint32_t)((int32_t)g_key_view_track_cursor * (int32_t)sizeof(*track)));
     track->coverage_width = g_sam_coverage_width;
     track->coverage_offset = g_key_view_coverage_offset;

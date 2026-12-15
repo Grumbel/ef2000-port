@@ -62,7 +62,7 @@ void draw_cockpit_messages_78b4c(void)
     /* The original's buffer is 0x14 bytes; the approach message and the
      * score (24 bytes with the NUL) overrun it into the saved EDX. */
     char buffer[0x20];
-    ef_addr32 text = (ef_addr32)(uintptr_t)buffer;
+    ef_addr32 text = ef_guest_address(buffer);
 
     if (lookup_filtered_indexed_object(EF_S16(PLAYER_OBJECT_ID)) == 0u)
         return;

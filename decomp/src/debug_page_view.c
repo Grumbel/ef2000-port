@@ -74,14 +74,14 @@ void draw_debug_view_page_3d4b0(void)
             if (project_fixedpoint_pair_from_stack((uint32_t)fixed_to_int16(node + 8u),
                                                    (uint32_t)fixed_to_int16(node + 4u),
                                                    (uint32_t)fixed_to_int16(node),
-                                                   (ef_addr32)(uintptr_t)screen) != 0u) {
+                                                   ef_guest_address(screen)) != 0u) {
                 reset_clip();
                 draw_cross(screen, 20);
             }
             if (project_fixedpoint_pair_from_stack((uint32_t)fixed_to_int16(node + 0x5cu),
                                                    (uint32_t)fixed_to_int16(node + 0x58u),
                                                    (uint32_t)fixed_to_int16(node + 0x54u),
-                                                   (ef_addr32)(uintptr_t)screen) != 0u) {
+                                                   ef_guest_address(screen)) != 0u) {
                 reset_clip();
                 draw_cross(screen, 10);
             }

@@ -36,5 +36,5 @@ double scaled_grid_distance_to_point(ef_addr32 point, int16_t cell)
     b[0] = row->position_a * g_grid_distance_scale;
     b[1] = row->position_b * g_grid_distance_scale;
     b[2] = row->position_c * g_grid_distance_scale;
-    return distance_2d_b415c((ef_addr32)(uintptr_t)a, (ef_addr32)(uintptr_t)b);
+    return distance_2d_b415c(ef_guest_address(a), ef_guest_address(b));
 }

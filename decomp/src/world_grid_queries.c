@@ -115,8 +115,8 @@ static uint8_t scene_child_trace_blocked(const ef_scene_node *node, const ef_mot
     point[1] = (int32_t)node->position[0] * g_child_target_grid_scale * g_child_target_trace_scale;
     point[2] = (int32_t)node->position[1] * g_child_target_grid_scale * g_child_target_trace_scale +
         g_child_target_trace_height_offset;
-    return (uint8_t)store_scaled_vectors_7b08c((ef_addr32)(uintptr_t)point,
-        (ef_addr32)(uintptr_t)unit->position);
+    return (uint8_t)store_scaled_vectors_7b08c(ef_guest_address(point),
+        ef_guest_address(unit->position));
 }
 
 /* 0x270d0, 631 bytes. Select the first eligible attached unit in range. */

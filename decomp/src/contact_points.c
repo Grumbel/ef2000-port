@@ -32,7 +32,7 @@ static ef_addr32 contact_record(int index)
 	return EF_U32(CONTACT_RECORDS) + (uint32_t)index * CONTACT_RECORD_SIZE;
 }
 
-#define FRAME_ADDR(field) ((ef_addr32)(uintptr_t)(field))
+#define FRAME_ADDR(field) (ef_guest_address(field))
 
 /* Update the five contact records: optionally clear the total force
    and moment, share record 2's value with records 2 and 3 when record 2

@@ -28,8 +28,8 @@ uint32_t load_named_state_aad7c(ef_addr32 name)
 	struct { char data[0xb4]; char look[0x64]; } frame;
 	typedef char frame_size_matches[sizeof(frame) == 0x118 ? 1 : -1];
 	(void)sizeof(frame_size_matches);
-	ef_addr32 data = (ef_addr32)(uintptr_t)frame.data;
-	ef_addr32 look = (ef_addr32)(uintptr_t)frame.look;
+	ef_addr32 data = ef_guest_address(frame.data);
+	ef_addr32 look = ef_guest_address(frame.look);
 #endif
 	uint32_t i = 0u, h;
 

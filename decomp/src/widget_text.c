@@ -32,12 +32,12 @@ void draw_widget_text_a6c20(ef_addr32 widget)
     if (start < clip_start)
         return;
 
-    guest_fn_9d749((ef_addr32)(uintptr_t)text, EF_U32(widget + 0x27u));
+    guest_fn_9d749(ef_guest_address(text), EF_U32(widget + 0x27u));
     x = EF_U16(0x0041ec00u);
     y = EF_U16(0x0041ec02u);
     x += EF_U16(widget + 0x2bu);
     y += EF_U16(widget + 0x2du);
     style = EF_U8(widget + 0x8bu) >> 4;
     draw_styled_text_e26bc(0, (int16_t)x, (int16_t)y,
-                  (ef_addr32)(uintptr_t)text, style);
+                  ef_guest_address(text), style);
 }

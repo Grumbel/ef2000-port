@@ -78,7 +78,7 @@ static void update_alpha(void)
 void update_air_data_e6990(void)
 {
     uint32_t air[6];
-    ef_addr32 relative = (ef_addr32)(uintptr_t)air;
+    ef_addr32 relative = ef_guest_address(air);
     double sum;
     double horizontal;
     double mach;

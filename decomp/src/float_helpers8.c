@@ -63,7 +63,7 @@ ef_addr32 mark_entry_at_point_82b8(int32_t x, int32_t y)
         for (j = 0; j < EF_U8(rec + 0x13u); j++) {
             ef_addr32 entry = EF_U32(rec + 0x16u) + j * 0x38u;
 
-            if (point_in_oriented_box_7d20((ef_addr32)(uintptr_t)pair, entry) != 0) {
+            if (point_in_oriented_box_7d20(ef_guest_address(pair), entry) != 0) {
                 if (EF_U8(entry + 0x27u) == 1)
                     return 0;
                 EF_U8(entry + 0x27u) = 1;

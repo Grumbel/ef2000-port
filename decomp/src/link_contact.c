@@ -6,7 +6,7 @@
 #include "ef_mem.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-#define ADDR(p)   ((ef_addr32)(uintptr_t)(p))
+#define ADDR(p)   (ef_guest_address(p))
 
 #define LINK_ROW_SIZE      25
 #define LINK_POINT_TABLE   0x0012a6cdu  /* 73-byte rows of three 24-byte points */

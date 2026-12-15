@@ -162,7 +162,7 @@ const char *ef_decomp_memory_string(uint32_t address, size_t max_length)
     return NULL;
 }
 
-ef_addr32 ef_guest_address(const void *pointer)
+ef_addr32 ef_guest_pointer_address(const void *pointer)
 {
     uintptr_t host = (uintptr_t)pointer;
     uintptr_t ram = (uintptr_t)guest_ram;

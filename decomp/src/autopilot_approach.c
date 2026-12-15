@@ -60,10 +60,10 @@ void update_approach_710a4(void)
 		transition_indexed_object_state(CURRENT_UNIT_INDEX, UNIT_STATE_LANDED);
 	}
 
-	scaled_entry_point_7ca8((ef_addr32)(uintptr_t)point, entry, EF_U8(g_current_object + OBJ_ENTRY_POINT));
+	scaled_entry_point_7ca8(ef_guest_address(point), entry, EF_U8(g_current_object + OBJ_ENTRY_POINT));
 	self = g_current_object;
 	heading = guest_fn_b4620(point[1] - EF_F64(self + OBJ_Y), point[0] - EF_F64(self + OBJ_X));
-	steer_onto_line_70914((ef_addr32)(uintptr_t)point, heading);
+	steer_onto_line_70914(ef_guest_address(point), heading);
 
 	self = g_current_object;
 	EF_F64(CLIMB_DEMAND) = (EF_F64(TARGET_Z) - EF_F64(self + OBJ_Z)) * EF_F64(CLIMB_GAIN);

@@ -167,7 +167,7 @@ static uint8_t step_preview_record(ef_addr32 address)
 /* 0x873a4, 432 bytes. Step and project a scratch record for the target box. */
 void project_preview_record_873a4(int16_t kind, ef_addr32 out)
 {
-    ef_addr32 address = (ef_addr32)(uintptr_t)&g_preview_record;
+    ef_addr32 address = ef_guest_address(&g_preview_record);
     uint16_t tick_step;
 
     if (kind == 15)

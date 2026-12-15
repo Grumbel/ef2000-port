@@ -96,15 +96,37 @@ static int32_t store_event_distance(double value);
 #pragma aux store_event_distance = \
     "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#ifdef EF_DECOMP_NATIVE
+static int32_t store_event_distance(double value)
+{
+    return (int32_t)truncate_9d72c(value);
+}
+#endif
 
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_unit_event_cooldowns[][200];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_unit_event_cooldown_active;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint16_t g_unit_event_entry_delay;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_unit_event_roster_distance;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_unit_event_grid_link_distance;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_unit_event_node_distance;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_unit_event_minimum_height;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_unit_event_message_distance_scale;
+#endif
 
 static int16_t object_grid_index(ef_addr32 object)
 {
@@ -283,7 +305,7 @@ static void apply_external_grid_request(int16_t target, uint16_t kind, int16_t p
         if ((cell->locator_packed >> 16) != (other_cell->locator_packed >> 16) && other_cell->unknown_21 == 0) {
             /* The destination retains the previous link bearing in +0x40. */
             *(double *)((uint8_t *)cell + 0x40u) =
-                grid_distance_to_point((ef_addr32)(uintptr_t)&cell->position_a,
+                grid_distance_to_point(ef_guest_address(&cell->position_a),
                                        object_grid_index(other));
             set_grid_link_state(object_grid_index(dst), 4);
         }

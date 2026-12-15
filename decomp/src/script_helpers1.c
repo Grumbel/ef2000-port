@@ -30,7 +30,7 @@ typedef void (*TextScriptHandler)(ef_addr32 line);
 void run_text_script_1093d8(ef_addr32 text, uint32_t table, uint32_t count)
 {
     uint8_t line[0x50];
-    ef_addr32 line_address = (ef_addr32)(uintptr_t)line;
+    ef_addr32 line_address = ef_guest_address(line);
     ef_addr32 cursor = text;
 
     g_text_script_keywords = table;

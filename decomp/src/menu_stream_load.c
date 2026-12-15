@@ -55,7 +55,7 @@ void load_menu_stream_aa5c4(uint32_t handle)
     if (list_count > 30u)
         native_menu_boundary(0xaa5c4u);
 #else
-    guest_fn_9cde8((ef_addr32)(uintptr_t)&list_count, 2u, handle);
+    guest_fn_9cde8(ef_guest_address(&list_count), 2u, handle);
 #endif
     for (i = 0; (int32_t)(int16_t)i < (int32_t)list_count; ++i) {
         record = read_record(0x1eu, handle);
@@ -67,7 +67,7 @@ void load_menu_stream_aa5c4(uint32_t handle)
 #ifdef EF_DECOMP_NATIVE
     group_count = read_count(handle);
 #else
-    guest_fn_9cde8((ef_addr32)(uintptr_t)&group_count, 2u, handle);
+    guest_fn_9cde8(ef_guest_address(&group_count), 2u, handle);
 #endif
     for (i = 0; (int32_t)(int16_t)i < (int32_t)group_count; ++i) {
         group = read_record(0x19u, handle);

@@ -35,9 +35,9 @@ void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table)
     slot = (uint8_t)pick_roster_slot_7bc0((uint32_t)(int32_t)unit_id, table);
     if (slot == 0xff)
         return;
-    scaled_entry_point_7ca8((ef_addr32)(uintptr_t)pos, table, slot);
+    scaled_entry_point_7ca8(ef_guest_address(pos), table, slot);
     entry = EF_U32(EF_U32(0x001972e0u) + (uint32_t)table * 34u + 0x1eu) + (uint32_t)slot * 25u;
-    guest_fn_6d38c(unit_id, (ef_addr32)(uintptr_t)pos,
+    guest_fn_6d38c(unit_id, ef_guest_address(pos),
                    wrap_angle_b42f0(*(double *)ef_guest_memory_ptr(entry + 4u)), 0.0, 0.0, 0.0, -1.0, 0xc);
 }
 
@@ -86,7 +86,7 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
     s = guest_fn_b45ac(heading);
     pos[0] = along * c + -s * *(double *)ef_guest_memory_ptr(offset + 8u) + pos[0];
     pos[1] = along * s + c * *(double *)ef_guest_memory_ptr(offset + 8u) + pos[1];
-    guest_fn_6d38c(unit_id, (ef_addr32)(uintptr_t)pos, heading, 0.0, 0.0, 0.0, -1.0, 0xa);
+    guest_fn_6d38c(unit_id, ef_guest_address(pos), heading, 0.0, 0.0, 0.0, -1.0, 0xa);
 }
 
 /* 0x825c, 92 bytes. Find the first free slot of table al (0xfe if all are used, 0xff if none usable). */

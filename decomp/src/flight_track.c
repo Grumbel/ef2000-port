@@ -142,7 +142,7 @@ void track_flight_2c778(int16_t index)
 		copy_f64(flight + FLIGHT_SPEED, object + OBJECT_SPEED);
 		copy_f64(flight + FLIGHT_HEADING, object + OBJECT_HEADING);
 	}
-	(void)distance_2d_b415c((ef_addr32)(uintptr_t)sum, (ef_addr32)(uintptr_t)goal);
+	(void)distance_2d_b415c(ef_guest_address(sum), ef_guest_address(goal));
 
 	switch (EF_U8(flight + FLIGHT_STATE)) {
 	case 3:

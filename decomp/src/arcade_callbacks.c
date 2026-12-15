@@ -16,12 +16,12 @@
  * read again for each use, as in the original. */
 void InitArcade(void)
 {
-    copy_string_9d749((ef_addr32)(uintptr_t)g_hiscore_table[g_hiscore_new_rank].name,
+    copy_string_9d749(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name),
                       first_link_a75fc(find_widget_checked_a78bc(
                           find_named_or_abort_a46cc(0x0017f714u),  /* "entername" */
                           0x0017f7dcu)));                          /* "nametext" */
-    if (strlen_ds((ef_addr32)(uintptr_t)g_hiscore_table[g_hiscore_new_rank].name) == 0u)
-        copy_string_9d749((ef_addr32)(uintptr_t)g_hiscore_table[g_hiscore_new_rank].name,
+    if (strlen_ds(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name)) == 0u)
+        copy_string_9d749(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name),
                           0x00130be8u);                            /* "Jemand" */
     hiscore_save_42a4();
     hiscore_refresh_display_40dc(0u);
@@ -79,23 +79,23 @@ void select_kots_team_4f18(void)
     unsigned row, column;
 
     g_kots_lock = 1u;
-    root = find_named_or_abort_a46cc((ef_addr32)(uintptr_t)g_kots_dialog_name);
-    enable_widget_a72d8(find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_solo_name));
-    enable_widget_a72d8(find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_day_name));
-    enable_widget_a72d8(find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_good_name));
+    root = find_named_or_abort_a46cc(ef_guest_address(g_kots_dialog_name));
+    enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_solo_name)));
+    enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_day_name)));
+    enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_good_name)));
 #ifdef __WATCOMC__
-    copy_kots_config((ef_addr32)(uintptr_t)g_config_file_name,
-                     (ef_addr32)(uintptr_t)g_kots_custom_config);
+    copy_kots_config(ef_guest_address(g_config_file_name),
+                     ef_guest_address(g_kots_custom_config));
 #else
     for (row = 0; row < sizeof(g_kots_custom_config); ++row)
         g_config_file_name[row] = g_kots_custom_config[row];
 #endif
 
-    columns[TEAM] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_team_widget_name);
-    columns[BASE] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_base_widget_name);
-    columns[PLAYER] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_player_widget_name);
-    columns[ASSIGNED_TEAM] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_assigned_team_widget_name);
-    columns[ASSIGNED_BASE] = find_widget_checked_a78bc(root, (ef_addr32)(uintptr_t)g_kots_assigned_base_widget_name);
+    columns[TEAM] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_team_widget_name));
+    columns[BASE] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_base_widget_name));
+    columns[PLAYER] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_player_widget_name));
+    columns[ASSIGNED_TEAM] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_assigned_team_widget_name));
+    columns[ASSIGNED_BASE] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_assigned_base_widget_name));
 
     for (row = 0; row < 8u; ++row) {
         if ((int)row < g_tactical_lookup_count) {
@@ -104,7 +104,7 @@ void select_kots_team_4f18(void)
             set_widget_bit6(columns[PLAYER], 0u);
             set_widget_bit6(columns[ASSIGNED_TEAM], 0u);
             set_widget_bit6(columns[ASSIGNED_BASE], 1u);
-            show_widget_a7588(columns[ASSIGNED_TEAM], (ef_addr32)(uintptr_t)g_kots_unspecified_text);
+            show_widget_a7588(columns[ASSIGNED_TEAM], ef_guest_address(g_kots_unspecified_text));
             g_kots_base_side[row] = (uint8_t)(g_tactical_lookup_count / 2 <= (int)row);
             g_kots_base_side_mirror[row] = (uint8_t)(g_tactical_lookup_count / 2 <= (int)row);
             g_kots_home_base_choice[row] = 0u;
@@ -143,9 +143,9 @@ void kotsClickBase(ef_addr32 widget)
         g_kots_base_side_mirror[base] = 0u;
     }
     show_widget_a7588(widget, g_kots_side_labels[g_kots_base_side[base]]);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)name, 0x0017f84cu, (int32_t)base + 1); /* "abase%d" */
+    guest_sprintf_a4342(ef_guest_address(name), 0x0017f84cu, (int32_t)base + 1); /* "abase%d" */
     show_widget_a7588(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f7f8u), /* "kots" */
-                                                (ef_addr32)(uintptr_t)name),
+                                                ef_guest_address(name)),
                       g_kots_side_bases[g_kots_base_side[base]].name);
     apply_a5ef8_a6018(0x0017f7f8u);
 }
@@ -208,9 +208,9 @@ void select_arcade_level_494c(void)
 
     widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f75cu), /* "score" */
                                        0x0017f764u);                          /* "scoreval" */
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x0012f65eu,              /* "Punktestand %0.8d" */
+    guest_sprintf_a4342(ef_guest_address(text), 0x0012f65eu,              /* "Punktestand %0.8d" */
                         (uint32_t)g_hiscore_current);
-    show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+    show_widget_a7588(widget, ef_guest_address(text));
     if ((uint16_t)find_entry_11770(0u, 0u, 0u) != 0u || g_arcade_mission_won == 0u) {
         hiscore_load_41fc();
         apply_a4cb4_a4d90(0x0017f770u);                                       /* "Hiscores" */
@@ -243,11 +243,11 @@ void select_arcade_level_494c(void)
 void show_next_arcade_mission(void)
 {
     char title[40];
-    ef_addr32 title_addr = (ef_addr32)(uintptr_t)title;
+    ef_addr32 title_addr = ef_guest_address(title);
     ef_addr32 summary, mission_text, difficulty_text, score_file = 0;
     unsigned i;
 
-    load_ui_mission_list_7bee8((ef_addr32)(uintptr_t)&g_difficulty_row_pool);
+    load_ui_mission_list_7bee8(ef_guest_address(&g_difficulty_row_pool));
     summary = apply_a4cb4_a4d90(0x0017f7a4u);  /* "summary" */
     ((ef_widget_link *)ef_guest_memory_ptr(summary))->summary_state = 0;
     set_session_text_7c4fc(g_difficulty_row_pool + 0x28u +

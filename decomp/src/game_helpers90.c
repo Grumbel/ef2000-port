@@ -12,8 +12,8 @@ void draw_rect_outline_e83d8(ef_addr32 p, ef_addr32 q)
 {
     int16_t a[3];
     int16_t b[3];
-    ef_addr32 pa = (ef_addr32)(uintptr_t)a;
-    ef_addr32 pb = (ef_addr32)(uintptr_t)b;
+    ef_addr32 pa = ef_guest_address(a);
+    ef_addr32 pb = ef_guest_address(b);
 
     a[1] = EF_S16(p + 2u);
     b[1] = EF_S16(p + 2u);
@@ -40,8 +40,8 @@ void draw_box_outline_e853c(ef_addr32 p, ef_addr32 q)
 {
     int16_t a[3];
     int16_t b[3];
-    ef_addr32 pa = (ef_addr32)(uintptr_t)a;
-    ef_addr32 pb = (ef_addr32)(uintptr_t)b;
+    ef_addr32 pa = ef_guest_address(a);
+    ef_addr32 pb = ef_guest_address(b);
 
     draw_rect_outline_e83d8(p, q);
     draw_rect_outline_e83d8(q, p);

@@ -40,7 +40,7 @@ extern uint64_t read_page_names(ef_addr32 target, ef_addr32 name, ef_addr32 buff
 void load_page_name_table_9da80(void)
 {
     ef_page_name_frame storage;
-    ef_addr32 frame = (ef_addr32)(uintptr_t)&storage;
+    ef_addr32 frame = ef_guest_address(&storage);
     ef_addr32 buffer, cursor, output, name;
     ef_page_read_registers returned;
     uint32_t length, pointer_offset, identifier_offset;

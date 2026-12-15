@@ -119,14 +119,14 @@ void mpFlyMission(ef_addr32 widget)
         update_dialog_bindings(0x00132410u, 0x0013243au); /* mission-time warning texts */
         return;
     }
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)name, 0x00184e78u, (int32_t)slot); /* "t%d" */
-    show_named_widget_a7318(list, (ef_addr32)(uintptr_t)name);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)name, 0x00184e7cu, (int32_t)slot); /* "s%d" */
-    show_named_widget_a7318(list, (ef_addr32)(uintptr_t)name);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)name, 0x00184e80u, (int32_t)slot); /* "l%d" */
-    show_named_widget_a7318(list, (ef_addr32)(uintptr_t)name);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)name, 0x00184e84u, (int32_t)slot); /* "w%d" */
-    show_named_widget_a7318(list, (ef_addr32)(uintptr_t)name);
+    guest_sprintf_a4342(ef_guest_address(name), 0x00184e78u, (int32_t)slot); /* "t%d" */
+    show_named_widget_a7318(list, ef_guest_address(name));
+    guest_sprintf_a4342(ef_guest_address(name), 0x00184e7cu, (int32_t)slot); /* "s%d" */
+    show_named_widget_a7318(list, ef_guest_address(name));
+    guest_sprintf_a4342(ef_guest_address(name), 0x00184e80u, (int32_t)slot); /* "l%d" */
+    show_named_widget_a7318(list, ef_guest_address(name));
+    guest_sprintf_a4342(ef_guest_address(name), 0x00184e84u, (int32_t)slot); /* "w%d" */
+    show_named_widget_a7318(list, ef_guest_address(name));
     g_atc_selected_slot = (uint8_t)slot;
 }
 
@@ -544,8 +544,8 @@ void mpSetWindows(void)
 	}
 	list = find_named_or_abort_a46cc(0x00184a8cu); /* "mp_base_flights" */
 	for (i = 0; i < 16; ++i) {
-		guest_sprintf_a4342((ef_addr32)(uintptr_t)name, 0x00184a9cu, (int32_t)i); /* "name%d" */
-		show_widget_a7588(find_widget_checked_a78bc(list, (ef_addr32)(uintptr_t)name),
+		guest_sprintf_a4342(ef_guest_address(name), 0x00184a9cu, (int32_t)i); /* "name%d" */
+		show_widget_a7588(find_widget_checked_a78bc(list, ef_guest_address(name)),
 			PLANNER_FLIGHT_NAMES + 17u * i);
 		g_tactical_slots[i] = 0xff;
 	}
@@ -663,8 +663,8 @@ void fill_target_list_4d668(void)
 				continue;
 			++EF_U8(PLANNER_TARGET_COUNT);
 			signed_to_digits_cbd0f(EF_U8(PLANNER_TARGET_COUNT),
-				(ef_addr32)(uintptr_t)number, 10);
-			row = find_widget_checked_a78bc(list, (ef_addr32)(uintptr_t)number);
+				ef_guest_address(number), 10);
+			row = find_widget_checked_a78bc(list, ef_guest_address(number));
 			code = EF_U8(EF_U32(g_assignment_selected_record + 0x2cu) + 21u * i);
 			show_widget_a7588(row, EF_U32(TARGET_KIND_NAMES + 4u * code));
 		}
@@ -711,8 +711,8 @@ static ef_addr32 atc_slot_entry(uint8_t slot)
 /* Find widget FORMAT SLOT ("t%d" and so on) of the ATC list. */
 static ef_addr32 atc_row_widget(ef_addr32 list, char *buf, ef_addr32 format, uint8_t slot)
 {
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)buf, format, (int32_t)slot);
-	return find_widget_checked_a78bc(list, (ef_addr32)(uintptr_t)buf);
+	guest_sprintf_a4342(ef_guest_address(buf), format, (int32_t)slot);
+	return find_widget_checked_a78bc(list, ef_guest_address(buf));
 }
 
 /* 0x4fa64, 910 bytes. Fill the "mp_atc_list" dialog of the ATC page.
@@ -756,8 +756,8 @@ void fill_atc_list_4fa64(void)
 
 	for (slot = 0; slot < 10u; ++slot) {
 		flight = (int16_t)find_free_slot_run_b58a8(EF_U32(PLANNER_TACTICAL_SLOTS), (int16_t)start, 1);
-		add_time_offset_b54d0((ef_addr32)(uintptr_t)&hours, (ef_addr32)(uintptr_t)&minutes,
-			(ef_addr32)(uintptr_t)&seconds, flight,
+		add_time_offset_b54d0(ef_guest_address(&hours), ef_guest_address(&minutes),
+			ef_guest_address(&seconds), flight,
 			(uint32_t)(int32_t)EF_S16(EF_U32(PLANNER_TACTICAL_SLOTS) + 0x48u));
 		EF_U8(atc_slot_entry(slot)) = 0;
 		EF_U8(atc_slot_entry(slot) + 1u) = (uint8_t)hours;
@@ -771,38 +771,38 @@ void fill_atc_list_4fa64(void)
 		ef_addr32 entry = atc_slot_entry(slot);
 
 		row = atc_row_widget(list, buf, 0x00184e78u, slot); /* "t%d" */
-		guest_sprintf_a4342((ef_addr32)(uintptr_t)buf, TIME_TEXT,
+		guest_sprintf_a4342(ef_guest_address(buf), TIME_TEXT,
 			(int32_t)EF_U8(entry + 1u), (int32_t)EF_U8(entry + 2u));
-		show_widget_a7588(row, (ef_addr32)(uintptr_t)buf);
+		show_widget_a7588(row, ef_guest_address(buf));
 
 		row = atc_row_widget(list, buf, 0x00184e7cu, slot); /* "s%d" */
 		hours = EF_U8(entry + 1u);
 		minutes = EF_U8(entry + 2u);
-		add_float_time_4fdf4((ef_addr32)(uintptr_t)&hours, (ef_addr32)(uintptr_t)&minutes,
+		add_float_time_4fdf4(ef_guest_address(&hours), ef_guest_address(&minutes),
 			g_route_target_hours);
 		if (g_tactical_status_changed == 0) {
 			for (i = 0; i < 6; ++i)
 				buf[i] = (char)EF_U8(0x00184ea0u + i); /* "--:--" */
 		} else {
-			guest_sprintf_a4342((ef_addr32)(uintptr_t)buf, TIME_TEXT,
+			guest_sprintf_a4342(ef_guest_address(buf), TIME_TEXT,
 				(int32_t)(int16_t)hours, (int32_t)(int16_t)minutes);
 		}
-		show_widget_a7588(row, (ef_addr32)(uintptr_t)buf);
+		show_widget_a7588(row, ef_guest_address(buf));
 
 		row = atc_row_widget(list, buf, 0x00184e80u, slot); /* "l%d" */
 		hours = EF_U8(entry + 1u);
 		minutes = EF_U8(entry + 2u);
-		add_float_time_4fdf4((ef_addr32)(uintptr_t)&hours, (ef_addr32)(uintptr_t)&minutes,
+		add_float_time_4fdf4(ef_guest_address(&hours), ef_guest_address(&minutes),
 			g_route_total_hours);
 		if ((int16_t)hours >= EF_S16(MISSION_START_HOUR) + 8) {
-			guest_sprintf_a4342((ef_addr32)(uintptr_t)buf, 0x00184ea8u, /* "*%02d:%02d*" */
+			guest_sprintf_a4342(ef_guest_address(buf), 0x00184ea8u, /* "*%02d:%02d*" */
 				(int32_t)(int16_t)hours, (int32_t)(int16_t)minutes);
 			g_atc_slot_flights[slot] = -1;
 		} else {
-			guest_sprintf_a4342((ef_addr32)(uintptr_t)buf, TIME_TEXT,
+			guest_sprintf_a4342(ef_guest_address(buf), TIME_TEXT,
 				(int32_t)(int16_t)hours, (int32_t)(int16_t)minutes);
 		}
-		show_widget_a7588(row, (ef_addr32)(uintptr_t)buf);
+		show_widget_a7588(row, ef_guest_address(buf));
 
 		weather_hour = (int16_t)(EF_U8(entry + 1u) - EF_U16(MISSION_START_HOUR));
 		if (weather_hour > 9)

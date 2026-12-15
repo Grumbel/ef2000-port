@@ -43,12 +43,12 @@ static void look_at_subject(void)
 	EF_S32(EYE) = SUBJECT_X;
 	EF_S32(EYE + 4u) = SUBJECT_Y;
 	EF_S32(EYE + 8u) = SUBJECT_Z;
-	offset_vector_by_angles_ceda0(EYE, (ef_addr32)(uintptr_t)angles,
+	offset_vector_by_angles_ceda0(EYE, ef_guest_address(angles),
 	                              (uint32_t)(int32_t)(int16_t)(VIEW_DISTANCE >> 1));
 	subject[0] = SUBJECT_X;
 	subject[1] = SUBJECT_Y;
 	subject[2] = SUBJECT_Z;
-	direction_angles_dc91c((ef_addr32)(uintptr_t)angles, (ef_addr32)(uintptr_t)subject, EYE);
+	direction_angles_dc91c(ef_guest_address(angles), ef_guest_address(subject), EYE);
 	record_scene_event(VIEW_EVENT);
 	request_scene_refresh();
 }
@@ -86,8 +86,8 @@ static void trail_target(void)
 	ease_offset(0, matrix[2], height);
 	ease_offset(1, matrix[5], height);
 	ease_offset(2, matrix[8], height);
-	TRAIL_ANGLE_A = (uint16_t)angle_d13ac((ef_addr32)(uintptr_t)matrix);
-	TRAIL_ANGLE_B = (uint16_t)forward_pair_d13dc((ef_addr32)(uintptr_t)matrix);
+	TRAIL_ANGLE_A = (uint16_t)angle_d13ac(ef_guest_address(matrix));
+	TRAIL_ANGLE_B = (uint16_t)forward_pair_d13dc(ef_guest_address(matrix));
 
 	target = VIEW_TARGET;
 	SUBJECT_X = (EF_S32(target) >> 8) + (EF_S32(TRAIL_OFFSET) >> 16);

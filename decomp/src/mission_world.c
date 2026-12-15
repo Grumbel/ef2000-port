@@ -106,7 +106,7 @@ void setup_mission_world_49228(void)
 	double heading = 0.0, range = 0.0;
 	double c, s, value;
 	ef_addr32 rec;
-	ef_addr32 path_addr = (ef_addr32)(uintptr_t)path;
+	ef_addr32 path_addr = ef_guest_address(path);
 	int32_t i;
 	int16_t own_size = 0, other_size = 0, side;
 	uint8_t mode, step;
@@ -138,17 +138,17 @@ void setup_mission_world_49228(void)
 			open_resource_by_name_ad440(0x1847acu, 0x137988u);
 			sort_nodes_by_order_e6848(0x1379ceu, 0x18, 0x137988u, 0x31);
 			adjust_list_e6818(0x137988u);
-			guest_fn_1001c((ef_addr32)(uintptr_t)&theatre_b, 0x137988u, (ef_addr32)(uintptr_t)&theatre_a,
+			guest_fn_1001c(ef_guest_address(&theatre_b), 0x137988u, ef_guest_address(&theatre_a),
 				0x137970u, 0x137974u, 0x137980u, 0x137984u, 0x134d8au, 0x1847b8u, 0);
 			reset_list_entries_ca874(0x137970u, GROUP_LIST);
 			init_nodes_from_grids_caa28(0x137988u, 0x13474au, 0x134d8au);
 			EF_U16(0x137994u) = 0;
 			lookup_tiles_cbc54(0x134d8au, 0x137988u);
 		}
-		load_data_file_f6a8(GROUP_COUNT, (ef_addr32)(uintptr_t)&groups, (ef_addr32)(uintptr_t)&base_count,
-			(ef_addr32)(uintptr_t)&bases, (ef_addr32)(uintptr_t)&header0, (ef_addr32)(uintptr_t)&header1,
-			(ef_addr32)(uintptr_t)&header2, (ef_addr32)(uintptr_t)&header3, path_addr);
-		EF_U32(0x1379bcu) = alloc_record_pool_b0138((ef_addr32)(uintptr_t)&groups, 0x1379a8u);
+		load_data_file_f6a8(GROUP_COUNT, ef_guest_address(&groups), ef_guest_address(&base_count),
+			ef_guest_address(&bases), ef_guest_address(&header0), ef_guest_address(&header1),
+			ef_guest_address(&header2), ef_guest_address(&header3), path_addr);
+		EF_U32(0x1379bcu) = alloc_record_pool_b0138(ef_guest_address(&groups), 0x1379a8u);
 		EF_U16(0x1379a0u) = (uint16_t)header1;
 		EF_U16(0x1379a2u) = (uint16_t)header2;
 		if (EF_U8(CONNECTION_MODE) == 2) {
@@ -223,7 +223,7 @@ void setup_mission_world_49228(void)
 					side = 1;
 			} else
 				side = mission_base_side(EF_U8(rec + REC_SIDE_KIND));
-			guest_fn_8748(EF_U32(rec + REC_DATA), (ef_addr32)(uintptr_t)base_pos, EF_U8(rec + REC_OWNER), side);
+			guest_fn_8748(EF_U32(rec + REC_DATA), ef_guest_address(base_pos), EF_U8(rec + REC_OWNER), side);
 		}
 		rec = EF_U32(rec + REC_NEXT);
 	}

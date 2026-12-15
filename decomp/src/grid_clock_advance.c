@@ -82,7 +82,7 @@ void advance_grid_clock_point_8516c(int16_t row)
     if (points[previous_slot + 1].kind != grid_point_launch) {
         cell->use_activity_clock = 0;
     } else {
-        uint8_t has_clock = clock_triplet_is_present((ef_addr32)(uintptr_t)points[previous_slot].clock);
+        uint8_t has_clock = clock_triplet_is_present(ef_guest_address(points[previous_slot].clock));
         clock_row(row)->use_activity_clock = has_clock != 0;
     }
 }

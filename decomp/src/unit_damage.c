@@ -96,7 +96,7 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 			words[0] = (uint16_t)(EF_S32(object) >> 8);
 			words[1] = (uint16_t)(EF_S32(object + 4u) >> 8);
 			words[2] = (uint16_t)(EF_S32(object + 8u) >> 8);
-			start_positional_sound_7fcdc(8, (ef_addr32)(uintptr_t)words);
+			start_positional_sound_7fcdc(8, ef_guest_address(words));
 			if (id != EF_S16(WATCHED_OBJECT))
 				draw_object_entries_46168((uint32_t)(int32_t)id, 0x11, 0, 0, 0);
 		}

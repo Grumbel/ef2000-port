@@ -4,10 +4,17 @@
 #include <math.h>
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 
-extern double g_sink_height_now, g_sink_height_before, g_sink_factor_load;
+#ifndef EF_DECOMP_NATIVE
+extern double g_sink_height_now;
+extern double g_sink_height_before;
+extern double g_sink_factor_load;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_sink_warning_active;
+#endif
 
 static void update_approach_control(void)
 {
@@ -283,8 +290,8 @@ static void update_approach_target(void)
 {
     if (g_approach_mode == APPROACH_TARGET) {
         g_approach_distance = distance_2d_b415c(
-            (ef_addr32)(uintptr_t)g_approach_aircraft_position,
-            (ef_addr32)(uintptr_t)g_approach_target_position) * g_approach_distance_scale;
+            ef_guest_address(g_approach_aircraft_position),
+            ef_guest_address(g_approach_target_position)) * g_approach_distance_scale;
     }
 
     if (g_approach_mode == APPROACH_TARGET || g_approach_mode == APPROACH_TRACK_HEIGHT) {

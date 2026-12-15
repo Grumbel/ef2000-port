@@ -37,7 +37,7 @@ static ef_addr32 resolve_parser_position(ef_addr32 frame)
 void restore_parser_state_ab47c(uint32_t handle)
 {
     ef_parser_restore_frame storage;
-    ef_addr32 frame = (ef_addr32)(uintptr_t)&storage;
+    ef_addr32 frame = ef_guest_address(&storage);
     uint32_t i;
     int16_t bound;
 
@@ -96,8 +96,8 @@ EF_STATIC_ASSERT(parser_save_size, sizeof(ef_parser_save_frame) == 12);
 static void locate_saved_position(uint32_t handle, ef_parser_save_frame *frame,
                                  ef_addr32 node, ef_addr32 error_message)
 {
-    ef_addr32 item = (ef_addr32)(uintptr_t)&frame->item;
-    ef_addr32 group = (ef_addr32)(uintptr_t)&frame->group;
+    ef_addr32 item = ef_guest_address(&frame->item);
+    ef_addr32 group = ef_guest_address(&frame->group);
 
     if ((uint16_t)find_node_position_aafe8(item, group, node) == 0u) {
         close_handle_a7990(0u, 0u, 0u, 0u, handle);
@@ -115,8 +115,8 @@ static uint32_t write_parser_snapshot(uint32_t handle, uint32_t mode,
                                       ef_addr32 incoming_target,
                                       ef_parser_save_frame *frame)
 {
-    ef_addr32 item = (ef_addr32)(uintptr_t)&frame->item;
-    ef_addr32 group = (ef_addr32)(uintptr_t)&frame->group;
+    ef_addr32 item = ef_guest_address(&frame->item);
+    ef_addr32 group = ef_guest_address(&frame->group);
     ef_addr32 node = incoming_target;
     unsigned i;
 
@@ -124,15 +124,15 @@ static uint32_t write_parser_snapshot(uint32_t handle, uint32_t mode,
     for (i = 0u; i < 30u; ++i) {
         if (g_parser_variable_record_flags[i] == 0u)
             write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 4u,
-                               (ef_addr32)(uintptr_t)&g_parser_variable_slots[i]);
+                               ef_guest_address(&g_parser_variable_slots[i]));
         else
             write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 0x15u, g_parser_variable_slots[i]);
     }
     write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u,
-                       (ef_addr32)(uintptr_t)&g_script_return_count);
+                       ef_guest_address(&g_script_return_count));
     for (i = 0u; (int16_t)i < g_script_return_count; ++i) {
         locate_saved_position(handle, frame, g_script_return_table[i],
-                             (ef_addr32)(uintptr_t)&g_parser_return_save_error);
+                             ef_guest_address(&g_parser_return_save_error));
         write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, group);
         write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, item);
     }
@@ -148,13 +148,13 @@ static uint32_t write_parser_snapshot(uint32_t handle, uint32_t mode,
         else if ((uint16_t)frame->mode == 3u)
             node = EF_U32(g_script_current_instruction + 1u);
         locate_saved_position(handle, frame, node,
-                             (ef_addr32)(uintptr_t)&g_parser_position_save_error);
+                             ef_guest_address(&g_parser_position_save_error));
     }
     write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, group);
     write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, item);
     notify_group_links_ab0dc(handle);
     return write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u,
-                              (ef_addr32)(uintptr_t)&g_parser_saved_order_target);
+                              ef_guest_address(&g_parser_saved_order_target));
 }
 
 static uint32_t save_parser_snapshot_entry(uint32_t handle, uint32_t mode);

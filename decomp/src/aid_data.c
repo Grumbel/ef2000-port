@@ -338,7 +338,7 @@ static void read_aid_data(ef_addr32 frame, ef_addr32 stream)
 void read_aid_data_f80(ef_addr32 fallback_stream)
 {
     char path[100];
-    read_aid_data((ef_addr32)(uintptr_t)path, fallback_stream);
+    read_aid_data(ef_guest_address(path), fallback_stream);
 }
 #else
 void read_aid_data_prefix_f80(ef_addr32 frame)

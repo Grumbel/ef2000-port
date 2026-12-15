@@ -123,10 +123,18 @@ enum {
     MAX_QUEUED_SPEECH = 20
 };
 
+#ifndef EF_DECOMP_NATIVE
 extern uint32_t g_speech_buffer_remaining;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern ef_addr32 g_combined_speech_sample;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_speech_sample_queue[MAX_QUEUED_SPEECH];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern ef_addr32 g_speech_sample_table;
+#endif
 
 typedef void (EF_CDECL *SpeechErrorHandler)(ef_addr32);
 

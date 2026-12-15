@@ -97,7 +97,7 @@ void decode_iff_screen_c3000(void)
 	ef_addr32 scaled = pixels + 0x800u;
 #else
 	uint8_t pattern_table[0x200];
-	ef_addr32 pattern = (ef_addr32)(uintptr_t)pattern_table;
+	ef_addr32 pattern = ef_guest_address(pattern_table);
 	ef_addr32 planes = 0u;
 	ef_addr32 pixels = 0u;
 	ef_addr32 scaled = 0u;
@@ -114,13 +114,13 @@ void decode_iff_screen_c3000(void)
 #else
 	size = ((uint32_t)EF_U16(IFF_WIDTH) + 3u) & ~3u;
 	if (size < stack_used_dcb74())
-		planes = (ef_addr32)(uintptr_t)iff_screen_alloca(size);
+		planes = ef_guest_address(iff_screen_alloca(size));
 	size = ((uint32_t)EF_U16(IFF_WIDTH) + 3u) & ~3u;
 	if (size < stack_used_dcb74())
-		pixels = (ef_addr32)(uintptr_t)iff_screen_alloca(size);
+		pixels = ef_guest_address(iff_screen_alloca(size));
 	size = (EF_U32(SCREEN_WIDTH) + 3u) & ~3u;
 	if (size < stack_used_dcb74())
-		scaled = (ef_addr32)(uintptr_t)iff_screen_alloca(size);
+		scaled = ef_guest_address(iff_screen_alloca(size));
 	if (planes == 0u || pixels == 0u || scaled == 0u)
 		guest_callptr1_x(EF_U32(0x00132a74u), IFF_NO_STACK_ERROR);
 #endif

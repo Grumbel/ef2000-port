@@ -85,7 +85,7 @@ void place_group_members_2e184(int16_t group)
             position[1] = EF_F64(record + GROUP_POSITION + 8u);
             position[2] = EF_F64(record + GROUP_POSITION + 16u);
         } else {
-            offset_in_unit_frame_6e0b0((ef_addr32)(uintptr_t)position,
+            offset_in_unit_frame_6e0b0(ef_guest_address(position),
                                        EF_S16(record + GROUP_MEMBERS + (uint32_t)slot * 2u),
                                        EF_S16(record + GROUP_MEMBERS),
                                        EF_U8(record + GROUP_FORMATION), (uint8_t)slot);
@@ -123,7 +123,7 @@ void place_group_members_2e184(int16_t group)
 
             record = group_record(group);
             guest_fn_6d38c_w((int32_t)EF_S16(record + GROUP_MEMBERS + (uint32_t)slot * 2u),
-                             (ef_addr32)(uintptr_t)position,
+                             ef_guest_address(position),
                              EF_U32(record + GROUP_HEADING), EF_U32(record + GROUP_HEADING + 4u),
                              0u, 0u, 0u, 0u,
                              EF_U32(record + GROUP_SPEED), EF_U32(record + GROUP_SPEED + 4u),

@@ -321,8 +321,8 @@ void update_chase_grid_view_6e59c(void)
 	target[1] = point->y * 2.4384;
 	target[2] = 0.0;
 	if (cell->use_activity_clock != 0)
-		g_chase_distance = object_speed_from_clock((ef_addr32)(uintptr_t)object->position,
-		                      (ef_addr32)(uintptr_t)target, (ef_addr32)(uintptr_t)point->clock);
+		g_chase_distance = object_speed_from_clock(ef_guest_address(object->position),
+		                      ef_guest_address(target), ef_guest_address(point->clock));
 	else
 		g_chase_distance = g_chase_grid_distance;
 
@@ -360,8 +360,8 @@ void update_chase_grid_view_6e59c(void)
 		object = ef_guest_memory_ptr(g_current_object);
 		point = chase_grid_position(chase_grid_cell(object));
 		CAM_TARGET_HEIGHT = point->height;
-		CAM_FAR_PLANE = distance_2d_b415c((ef_addr32)(uintptr_t)object->position,
-		                                (ef_addr32)(uintptr_t)target);
+		CAM_FAR_PLANE = distance_2d_b415c(ef_guest_address(object->position),
+		                                ef_guest_address(target));
 		update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
 	}
 }

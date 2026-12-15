@@ -86,7 +86,7 @@ static void take_script_branch(ef_addr32 record, uint32_t prompted)
 void execute_script_branch_a9130(ef_addr32 record)
 {
     ef_script_branch_frame frame;
-    ef_addr32 local = (ef_addr32)(uintptr_t)&frame;
+    ef_addr32 local = ef_guest_address(&frame);
     ef_addr32 target;
     uint32_t index;
     uint8_t mode;

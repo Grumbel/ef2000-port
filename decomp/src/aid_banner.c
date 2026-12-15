@@ -90,9 +90,9 @@ void draw_aid_filter_banner_3ea8(void)
 	}
 	caption[0] = 0;
 	if (text != 0)
-		guest_sprintf_a4342((ef_addr32)(uintptr_t)caption, text);
-	width = (int16_t)formatted_width_48d5c((ef_addr32)(uintptr_t)caption);
+		guest_sprintf_a4342(ef_guest_address(caption), text);
+	width = (int16_t)formatted_width_48d5c(ef_guest_address(caption));
 	TEXT_SHADOW = 1;
 	draw_shadowed_text_48c90(COLOUR_CAPTION, (int16_t)(CAPTION_CENTRE - width / 2), 0x74,
-			(ef_addr32)(uintptr_t)caption);
+			ef_guest_address(caption));
 }

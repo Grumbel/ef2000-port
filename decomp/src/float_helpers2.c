@@ -49,7 +49,7 @@ uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c((ef_addr32)(uintptr_t)v, 0x001a5c30u + (uint32_t)unit * 27u + 3u);
+    d = guest_fn_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
     return !(d >= EF_F64(0x001833c0u));
 }
 
@@ -64,7 +64,7 @@ uint8_t point_near_player_37cdc(int16_t index)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c(0x001a3020u, (ef_addr32)(uintptr_t)v);
+    d = guest_fn_b415c(0x001a3020u, ef_guest_address(v));
     return !(d >= EF_F64(0x001833d0u));
 }
 
@@ -79,7 +79,7 @@ uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c((ef_addr32)(uintptr_t)v, 0x001a5c30u + (uint32_t)unit * 27u + 3u);
+    d = guest_fn_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
     return !(d >= EF_F64(0x001833e0u));
 }
 
@@ -94,7 +94,7 @@ uint8_t point_not_far_from_player_37e00(int16_t index)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c(0x001a3020u, (ef_addr32)(uintptr_t)v);
+    d = guest_fn_b415c(0x001a3020u, ef_guest_address(v));
     return !(d >= EF_F64(0x001833f0u));
 }
 

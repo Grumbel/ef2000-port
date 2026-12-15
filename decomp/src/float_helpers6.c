@@ -94,8 +94,8 @@ void project_vector_b4468(ef_addr32 out, ef_addr32 dir, ef_addr32 vec)
     double unit[3];
     double d;
 
-    normalize_vector_b4424((ef_addr32)(uintptr_t)unit, dir);
-    d = dot_product_b43dc((ef_addr32)(uintptr_t)unit, vec);
+    normalize_vector_b4424(ef_guest_address(unit), dir);
+    d = dot_product_b43dc(ef_guest_address(unit), vec);
     EF_F64(out) = unit[0] * d;
     EF_F64(out + 8u) = unit[1] * d;
     EF_F64(out + 0x10u) = d * unit[2];
@@ -106,7 +106,7 @@ void reject_vector_b449c(ef_addr32 out, ef_addr32 dir, ef_addr32 vec)
 {
     double proj[3];
 
-    project_vector_b4468((ef_addr32)(uintptr_t)proj, dir, vec);
+    project_vector_b4468(ef_guest_address(proj), dir, vec);
     EF_F64(out) = EF_F64(vec) - proj[0];
     EF_F64(out + 8u) = EF_F64(vec + 8u) - proj[1];
     EF_F64(out + 0x10u) = EF_F64(vec + 0x10u) - proj[2];

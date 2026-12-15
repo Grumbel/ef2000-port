@@ -99,14 +99,14 @@ int32_t segment_hits_object_d0470(int16_t id, int32_t x, int32_t y, int32_t z)
 	ex = (int16_t)(EF_U16(SEGMENT_END) - x);
 	ey = (int16_t)(EF_U16(SEGMENT_END + 2u) - y);
 	ez = (int16_t)(EF_U16(SEGMENT_END + 4u) - z);
-	copy_record_header_a1824((ef_addr32)(uintptr_t)header, id);
+	copy_record_header_a1824(ef_guest_address(header), id);
 	if (header[HEADER_TURNS / 2] == 0 &&
 	    (header[HEADER_ANGLE_A / 2] | header[HEADER_ANGLE_B / 2] | header[HEADER_ANGLE_C / 2]) != 0) {
 		build_rotation_e994c(ROTATE_ALL_AXES, (uint32_t)(int32_t)(int16_t)header[HEADER_ANGLE_A / 2],
 		                     (uint32_t)(int32_t)(int16_t)header[HEADER_ANGLE_B / 2],
 		                     (uint32_t)(int32_t)(int16_t)header[HEADER_ANGLE_C / 2]);
-		rotate_point((ef_addr32)(uintptr_t)out, &p, sx, sy, sz);
-		rotate_point((ef_addr32)(uintptr_t)out, &q, ex, ey, ez);
+		rotate_point(ef_guest_address(out), &p, sx, sy, sz);
+		rotate_point(ef_guest_address(out), &q, ex, ey, ez);
 	} else {
 		turn_point(&p, header[HEADER_TURNS / 2], sx, sy, sz);
 		turn_point(&q, header[HEADER_TURNS / 2], ex, ey, ez);

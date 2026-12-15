@@ -4,6 +4,8 @@
 /* Snapshot of the player's flight state into the packed record at
  * 0x433840 (used by the replay and network code). */
 
+#include <string.h>
+
 #include "ef_abi.h"
 #include "ef_mem.h"
 
@@ -12,6 +14,12 @@
 static void fpu_copy(void *dst, const void *src);
 #pragma aux fpu_copy = "fld qword ptr [eax]" "fstp qword ptr [edx]" \
     parm [edx] [eax] modify exact []
+#ifdef EF_DECOMP_NATIVE
+static void fpu_copy(void *dst, const void *src)
+{
+    memcpy(dst, src, 8);
+}
+#endif
 
 static void copy_double(ef_addr32 dst, ef_addr32 src)
 {

@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 #include "ef_structs/camera_chain.h"
 
@@ -42,7 +43,7 @@ void step_camera_chain_974b8(void)
     g_camera_chain_clock = (float)(g_camera_chain_clock + g_camera_chain_wrap);
     index = g_camera_chain_head;
     while (index != -1) {
-        if (step_animation_97860((ef_addr32)(uintptr_t)&g_camera_chain_records[index]) != 0)
+        if (step_animation_97860(ef_guest_address(&g_camera_chain_records[index])) != 0)
             g_camera_chain_head = g_camera_chain_records[index].next;
         index = g_camera_chain_records[index].next;
     }

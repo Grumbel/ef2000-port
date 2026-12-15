@@ -49,10 +49,10 @@ void set_general_view_2fbc4(ef_addr32 name)
     if (EF_U8(VIEW_FIRST) == 1u)
         EF_U16(VIEW_PRESET) = 0xffffu;
     EF_U8(VIEW_FIRST) = 1;
-    copy_string_9d749((ef_addr32)(uintptr_t)buffer, name);
+    copy_string_9d749(ef_guest_address(buffer), name);
     for (i = 0; i < 20; ++i) {
         preset = PRESETS + (uint32_t)(int32_t)i * PRESET_SIZE;
-        if (guest_strcmp((ef_addr32)(uintptr_t)buffer, preset) == 0) {
+        if (guest_strcmp(ef_guest_address(buffer), preset) == 0) {
             EF_U16(VIEW_PRESET) = (uint16_t)i;
             EF_U16(0x0019e547u) = EF_U16(preset + 0x60u);
             EF_U16(0x0019e545u) = 0;
@@ -62,15 +62,15 @@ void set_general_view_2fbc4(ef_addr32 name)
         }
     }
     if (index == -1) {
-        value = lookup_name_value_a1a40((ef_addr32)(uintptr_t)buffer);
+        value = lookup_name_value_a1a40(ef_guest_address(buffer));
         if (value != 0) {
             if (EF_U16(VIEW_PAGE) != 0u && EF_U16(VIEW_PAGE) != 0xffffu)
                 page = find_page_pair_a1a90((int16_t)EF_U16(VIEW_PAGE), value);
             if (page != 0u)
-                copy_string_9d749((ef_addr32)(uintptr_t)buffer, page);
+                copy_string_9d749(ef_guest_address(buffer), page);
         }
         for (i = 0; i < 40; ++i) {
-            if (guest_strcmp((ef_addr32)(uintptr_t)buffer, VIEW_TYPES + (uint32_t)(int32_t)i * VIEW_TYPE_SIZE) == 0) {
+            if (guest_strcmp(ef_guest_address(buffer), VIEW_TYPES + (uint32_t)(int32_t)i * VIEW_TYPE_SIZE) == 0) {
                 index = i;
                 break;
             }

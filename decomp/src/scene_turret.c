@@ -113,11 +113,11 @@ static void aim_missile(ef_addr32 node, ef_addr32 part)
 
 	distance = unit_vector_distance_8bf58(part_target(part), node);
 	predict_unit_position_72f68(part_target(part), (double)distance * GRID_TO_FEET * LEAD_SCALE,
-	                            (ef_addr32)(uintptr_t)lead);
+	                            ef_guest_address(lead));
 	point[0] = to_grid((double)scatter() + lead[1] + -15.0);
 	point[1] = to_grid(lead[2] - (double)scatter());
 	point[2] = to_grid((double)scatter() + lead[0] + -15.0);
-	direction_angles_dc91c(part + PART_AIM, (ef_addr32)(uintptr_t)point, part);
+	direction_angles_dc91c(part + PART_AIM, ef_guest_address(point), part);
 }
 
 static int32_t rotate(ef_addr32 part, const int32_t *row)
@@ -131,10 +131,10 @@ static void place_muzzle(ef_addr32 node, ef_addr32 part)
 {
 	int32_t matrix[9];
 
-	init_bounds_d0b68((ef_addr32)(uintptr_t)matrix);
-	update_scene_angle_first((ef_addr32)(uintptr_t)matrix, EF_U16(node + NODE_YAW));
-	update_scene_angle_second((ef_addr32)(uintptr_t)matrix, EF_U16(node + NODE_PITCH));
-	update_scene_angle_third((ef_addr32)(uintptr_t)matrix, EF_U16(node + NODE_ROLL));
+	init_bounds_d0b68(ef_guest_address(matrix));
+	update_scene_angle_first(ef_guest_address(matrix), EF_U16(node + NODE_YAW));
+	update_scene_angle_second(ef_guest_address(matrix), EF_U16(node + NODE_PITCH));
+	update_scene_angle_third(ef_guest_address(matrix), EF_U16(node + NODE_ROLL));
 	EF_S32(part + PART_X) = EF_S32(node + NODE_X) + rotate(part, &matrix[0]);
 	EF_S32(part + PART_Y) = EF_S32(node + NODE_Y) + rotate(part, &matrix[3]);
 	EF_S32(part + PART_Z) = EF_S32(node + NODE_Z) + rotate(part, &matrix[6]);
@@ -148,7 +148,7 @@ static int line_blocked(ef_addr32 part, ef_addr32 target)
 	muzzle[0] = (double)EF_S32(part + PART_Z) * GRID_TO_FEET * GRID_FRACTION;
 	muzzle[1] = (double)EF_S32(part + PART_X) * GRID_TO_FEET * GRID_FRACTION;
 	muzzle[2] = (double)EF_S32(part + PART_Y) * GRID_TO_FEET * GRID_FRACTION + -10.0;
-	return (uint8_t)store_scaled_vectors_7b08c((ef_addr32)(uintptr_t)muzzle, target + UNIT_SHADOW) != 0u;
+	return (uint8_t)store_scaled_vectors_7b08c(ef_guest_address(muzzle), target + UNIT_SHADOW) != 0u;
 }
 
 /* The reload time of a part. */

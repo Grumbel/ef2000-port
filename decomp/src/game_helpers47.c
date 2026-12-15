@@ -13,7 +13,7 @@ void center_view_842b4(void)
 {
     int16_t offset[4];
 
-    guest_fn_dc91c((ef_addr32)(uintptr_t)offset, 0x001fcc2cu, 0x001fcc14u);
+    guest_fn_dc91c(ef_guest_address(offset), 0x001fcc2cu, 0x001fcc14u);
     guest_fn_91afc((int16_t)(-offset[0]), 0);
     guest_fn_c4654(0, (uint32_t)(-(int32_t)offset[1]), (uint32_t)(-(int32_t)offset[0]));
     EF_U32(0x000c4756u) = EF_U32(0x001fcc14u) << 8;

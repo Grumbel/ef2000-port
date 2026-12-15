@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 #include "ef_globals.h"
 #include "ef_structs/view_keys.h"
 
@@ -41,13 +42,13 @@ void advance_key_view_31514(void)
     if (track == -1) {
         if (current_preset()->repeat == 1u) {
             g_key_view_from_preset = 0u;
-            guest_fn_2fbc4_r((ef_addr32)(uintptr_t)current_preset());
+            guest_fn_2fbc4_r(ef_guest_address(current_preset()));
         } else {
             g_key_view_preset_cursor = -1;
         }
         return;
     }
     g_key_view_from_preset = 0u;
-    guest_fn_2fbc4_r((ef_addr32)(uintptr_t)&g_key_view_tracks[track]);
+    guest_fn_2fbc4_r(ef_guest_address(&g_key_view_tracks[track]));
     g_key_view_hold = current_preset()->hold[g_key_view_step];
 }

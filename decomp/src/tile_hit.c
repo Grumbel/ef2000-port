@@ -61,7 +61,7 @@ uint32_t hit_tile_shape_d0278(int16_t shape, int32_t x, int32_t y, int32_t z)
 		seg[3] = x1; seg[5] = z1;
 		break;
 	}
-	if (nearest_segment_hit_cff80((ef_addr32)(uintptr_t)seg, (uint32_t)(int32_t)EF_S16(group),
+	if (nearest_segment_hit_cff80(ef_guest_address(seg), (uint32_t)(int32_t)EF_S16(group),
 	                              group + 2u) == 0u)
 		return 0;
 	RESULT_Y = HIT_Y;

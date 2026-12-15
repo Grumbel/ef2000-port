@@ -14,7 +14,7 @@
 #define RECORD_FORCE 0xa5 /* three doubles in the record frame */
 #define RECORD_MOMENT 0xbd /* three doubles in the record frame */
 
-#define FRAME_ADDR(field) ((ef_addr32)(uintptr_t)(field))
+#define FRAME_ADDR(field) (ef_guest_address(field))
 
 /* Rotate one contact's force and moment into its record frame, add the
    moment of the force about the record's lever arm, store both in the

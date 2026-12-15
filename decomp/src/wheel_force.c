@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-#define LOCAL(p) ((ef_addr32)(uintptr_t)(p))
+#define LOCAL(p) (ef_guest_address(p))
 
 #define GROUND_LEVEL 0x00432240u
 #define POSITION 0x00432320u    /* world vector */

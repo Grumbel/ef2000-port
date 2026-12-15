@@ -135,14 +135,14 @@ double weapon_effective_range_28b80(int16_t unit, int16_t weapon)
 	       EF_F64(type + WEAPON_FLIGHT_TIME);
 	v[2] = -guest_fn_b45ac(EF_F64(target + OBJECT_PITCH)) * EF_F64(target + OBJECT_SPEED) *
 	       EF_F64(type + WEAPON_FLIGHT_TIME);
-	if (!normalize_vector_b4424((ef_addr32)(uintptr_t)dir, (ef_addr32)(uintptr_t)v))
+	if (!normalize_vector_b4424(ef_guest_address(dir), ef_guest_address(v)))
 		return result;
-	subtract_scene_vectors((ef_addr32)(uintptr_t)offset, shooter + OBJECT_POSITION, target + OBJECT_POSITION);
-	if (!normalize_vector_b4424((ef_addr32)(uintptr_t)sight, (ef_addr32)(uintptr_t)offset))
+	subtract_scene_vectors(ef_guest_address(offset), shooter + OBJECT_POSITION, target + OBJECT_POSITION);
+	if (!normalize_vector_b4424(ef_guest_address(sight), ef_guest_address(offset)))
 		return result;
 
 	/* Angle between the target's track and the line of sight. */
-	angle = angle_between_88ff8((ef_addr32)(uintptr_t)dir, (ef_addr32)(uintptr_t)sight);
+	angle = angle_between_88ff8(ef_guest_address(dir), ef_guest_address(sight));
 	meeting_distance(angle, EF_F64(target + OBJECT_SPEED) * EF_F64(type + WEAPON_FLIGHT_TIME), reach, &result);
 	return result;
 }
@@ -209,14 +209,14 @@ double player_weapon_range_8a6d4(void)
 	v[0] = cos_yaw * EF_F64(target + OBJECT_SPEED) * cos_pitch * EF_F64(type + WEAPON_FLIGHT_TIME);
 	v[1] = sin_yaw * EF_F64(target + OBJECT_SPEED) * cos_pitch * EF_F64(type + WEAPON_FLIGHT_TIME);
 	v[2] = -sin_pitch * EF_F64(target + OBJECT_SPEED) * EF_F64(type + WEAPON_FLIGHT_TIME);
-	if (!normalize_vector_b4424((ef_addr32)(uintptr_t)dir, (ef_addr32)(uintptr_t)v))
+	if (!normalize_vector_b4424(ef_guest_address(dir), ef_guest_address(v)))
 		return result;
-	subtract_scene_vectors((ef_addr32)(uintptr_t)offset, (ef_addr32)(uintptr_t)shooter_pos,
-	                       (ef_addr32)(uintptr_t)position);
-	if (!normalize_vector_b4424((ef_addr32)(uintptr_t)sight, (ef_addr32)(uintptr_t)offset))
+	subtract_scene_vectors(ef_guest_address(offset), ef_guest_address(shooter_pos),
+	                       ef_guest_address(position));
+	if (!normalize_vector_b4424(ef_guest_address(sight), ef_guest_address(offset)))
 		return result;
 
-	angle = angle_between_88ff8((ef_addr32)(uintptr_t)dir, (ef_addr32)(uintptr_t)sight);
+	angle = angle_between_88ff8(ef_guest_address(dir), ef_guest_address(sight));
 	meeting_distance(angle, EF_F64(target + OBJECT_SPEED) * EF_F64(type + WEAPON_FLIGHT_TIME), reach, &result);
 	return result;
 }

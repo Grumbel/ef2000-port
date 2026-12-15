@@ -91,7 +91,7 @@ static void update_analog_flight_input(void)
 
     if (!g_left_engine_running && !g_right_engine_running) {
         g_player_throttle = 0.0;
-    } else if (store_inverse_ratio_d6cac((ef_addr32)(uintptr_t)&axis)) {
+    } else if (store_inverse_ratio_d6cac(ef_guest_address(&axis))) {
         demand = (double)axis * F64(0x001818c9u) + F64(0x001818c1u);
         g_player_throttle = demand > 1.0 ? 1.0 : demand;
     } else if ((JOYSTICK_FLAGS & 2u) != 0u && AXIS_MAXIMUM > AXIS_CURRENT) {
@@ -106,7 +106,7 @@ static void update_analog_flight_input(void)
             g_player_throttle = 1.0;
     }
 
-    if (read_axis_d6b80((ef_addr32)(uintptr_t)&axis)) {
+    if (read_axis_d6b80(ef_guest_address(&axis))) {
         g_saved_player_rudder = axis;
         g_rudder_hold_mode = 3u;
     } else if ((JOYSTICK_FLAGS & 4u) != 0u && AXIS_CENTRE != 0 && AXIS_MINIMUM != 0) {
@@ -123,7 +123,7 @@ static void update_joystick_hat(void)
 {
     uint32_t handle;
 
-    if (store_handle_if_enabled((ef_addr32)(uintptr_t)&handle)) {
+    if (store_handle_if_enabled(ef_guest_address(&handle))) {
         static const uint8_t masks[] = { 0xf8u, 0xf0u, 0xf4u, 0xf1u };
         static const uint8_t flags[] = { 8u, 2u, 4u, 1u };
         if (scene_words_differ())

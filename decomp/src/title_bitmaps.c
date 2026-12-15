@@ -28,7 +28,7 @@
 #define g_unselected_title_width EF_S16(0x0041eeb8u)
 #define g_unselected_title_height EF_S16(0x0041eebcu)
 #else
-#define TITLE_WORDS ((ef_addr32)(uintptr_t)g_title_words)
+#define TITLE_WORDS (ef_guest_address(g_title_words))
 typedef void (EF_CDECL *TitleErrorHandler)(ef_addr32);
 #endif
 
@@ -43,8 +43,8 @@ static void load_title_bitmap(ef_addr32 name, ef_addr32 missing_message,
     *height = EF_S16(dimensions + 2u);
     (void)missing_message;
 #else
-    if (!query_driver_words_c3714(name, (ef_addr32)(uintptr_t)width,
-                                 (ef_addr32)(uintptr_t)height))
+    if (!query_driver_words_c3714(name, ef_guest_address(width),
+                                 ef_guest_address(height)))
         ((TitleErrorHandler)(uintptr_t)g_gui_error_hook)(missing_message);
 #endif
 

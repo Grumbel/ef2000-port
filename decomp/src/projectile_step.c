@@ -45,7 +45,7 @@ static void impact(int16_t id, ef_addr32 obj, int16_t event)
     EF_U32(obj + OBJ_TARGET) = 0;
     reset_object_position_8cd78(id);
     load_position(pos, obj);
-    dispatch_two_object_events((ef_addr32)(uintptr_t)pos, event);
+    dispatch_two_object_events(ef_guest_address(pos), event);
 }
 
 /* 0x8de9c, 596 bytes. AX object id; EAX clobbered. Advance a locally
