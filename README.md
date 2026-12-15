@@ -77,6 +77,7 @@ nix run .#ef2000-decomp -- ../EF2000/c/EF2000          # run recovered C until i
 nix run .#ef2000-decomp -- --dump-frames /tmp/frames ../EF2000/c/EF2000  # save frames as PPM
 nix run .#ef2000-decomp -- --probe main ../EF2000/c/EF2000  # other probes: --list-probes
 nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-test
+nix run .#ef2000-decomp-gdb -- ../EF2000/c/EF2000      # same under GDB: breaks at guest boundaries, Ctrl-C on hangs, then bt
 nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap in DOSBox-X
 nix develop                    # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
 ```

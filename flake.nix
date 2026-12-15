@@ -340,12 +340,14 @@
         inherit version;
         src = source;
         dontConfigure = true;
+        # The native build links these objects; keep their debug info.
+        dontStrip = true;
         buildPhase = ''
           runHook preBuild
           mkdir -p objects
           for module in decomp/src/*.c; do
             name="$(basename "$module" .c)"
-            $CC -std=c11 -O2 -DEF_DECOMP_NATIVE=1 \
+            $CC -std=c11 -O2 -g -DEF_DECOMP_NATIVE=1 \
               -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
               -Idecomp/include -c "$module" -o "objects/$name.o"
           done
@@ -390,6 +392,8 @@
         src = source;
         buildInputs = [ pkgs.openssl pkgs.sdl3 ];
         dontConfigure = true;
+        # Keep debug info for ef2000-decomp-gdb backtraces.
+        dontStrip = true;
         buildPhase = ''
           runHook preBuild
           ln -s ${decompObjects}/lib/ef2000/gcc-objects objects
@@ -404,7 +408,7 @@
             name="$(basename "$module" .c)"
             host_objects="$host_objects objects/$name.o"
           done < runtime/decomp_host_sources.txt
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
+          $CC -std=c11 -O2 -g -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
             -DEF_DECOMP_SDL=1 \
             -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
             -Idecomp/include -Iruntime decomp/standalone/main.c runtime/decomp_sdl.c \
@@ -555,6 +559,20 @@
           -c "mount c ${decompWatcom}/share/ef2000/dos" \
           -c "c:" -c "EFDECOMP.EXE" "$@"
       '';
+      # Native recovered build under GDB: stop at an unrecovered guest
+      # boundary (or Ctrl-C on a hang) with a backtrace and keep the prompt.
+      decompGdbWorkflow = pkgs.writeShellScriptBin "ef2000-decomp-gdb" ''
+        set -euo pipefail
+        exec ${pkgs.gdb}/bin/gdb -q \
+          -ex 'set pagination off' \
+          -ex 'set confirm off' \
+          -ex 'directory ${source}' \
+          -ex 'set substitute-path /build/source ${source}' \
+          -ex 'break stop_at_guest_boundary' \
+          -ex 'run' \
+          -ex 'bt' \
+          --args ${decompLinux}/bin/ef2000-decomp "$@"
+      '';
       nativeSb16Workflow = pkgs.writeShellScriptBin "ef2000-native-sb16" ''
         set -euo pipefail
         exec ${package}/bin/ef2000 --sound sb16 "$@"
@@ -601,6 +619,8 @@
           "Open Ghidra to inspect the extracted EF2000 X-32 image";
         decomp = app "${decompLinux}/bin/ef2000-decomp"
           "Run recovered EF2000 C natively against a game directory until it stops";
+        decompGdb = app "${decompGdbWorkflow}/bin/ef2000-decomp-gdb"
+          "Run recovered EF2000 C natively under GDB, stopping at guest boundaries";
         decompDos = app "${dosDecompWorkflow}/bin/ef2000-decomp-watcom"
           "Run the OpenWatcom recovered-code DOS bootstrap in DOSBox-X";
         hybrid = app "${hybridWorkflow}/bin/ef2000-hybrid"
@@ -614,6 +634,7 @@
         ef2000-native = nativeSb16;
         ef2000-unicorn = unicornCpp;
         ef2000-decomp = decomp;
+        ef2000-decomp-gdb = decompGdb;
         ef2000-decomp-watcom = decompDos;
         ef2000-hybrid = hybrid;
         ef2000-unicorn-py = unicornPy;
