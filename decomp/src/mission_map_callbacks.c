@@ -32,14 +32,14 @@ void mp_zoom_in_map_4bc40(ef_addr32 widget)
 }
 
 /* 0x4bec0, 45 bytes: dirty or mode-selected map needs redraw. */
-void mp_redraw_map_4bec0(ef_addr32 widget)
+/* The widget arrives in EAX, but neither this body nor mpMapSelect reads it. */
+void mp_redraw_map_4bec0(void)
 {
     if (EF_U8(0x1a54f3u) || EF_U8(0x1a559eu)) {
         draw_active_marker_e5088();
         mp_map_select_4bef0();
         EF_U8(0x1a54f3u) = 0u;
     }
-    (void)widget; /* mpMapSelect overwrites the incoming EAX. */
 }
 
 /* 0x4bef0, 42 bytes: redraw map layers and, for mode 4, height widgets. */

@@ -237,7 +237,7 @@ void gpw_open_big_current_weapon_699d4(ef_addr32 widget);
 /* Mission-planning GUI callback entries (batch 084). Guest UI callees are
  * explicit register-call hooks; no guest splice ABI is claimed yet. */
 void mp_zoom_in_map_4bc40(ef_addr32 widget);
-void mp_redraw_map_4bec0(ef_addr32 widget);
+void mp_redraw_map_4bec0(void);
 void mp_map_select_4bef0(void);
 void mp_cycle_map_4c610(void);
 void mp_ewr_coverage_4c638(void);
