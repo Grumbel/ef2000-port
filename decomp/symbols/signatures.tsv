@@ -4299,6 +4299,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000d83b8	project_horizon_corners		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Project the near and far edges of a horizon band. Observed indirect position callback through slot 0x420e74.
 0x000d849c	rescale_horizon_corners		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Carry forward the last edge and project the next far edge. Observed indirect position callback through slot 0x420e70.
 0x000122a0	select_runtime_slot_group	AX:uint16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Clear the page secondary highlights and redraw the selected group. Direct callee shared by the observed group callbacks at 0x12f18 and 0x13a50.
+0x00012318	draw_display_cursor_12318	EAX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00012318; docs/compiler-abi.md
 0x00012f18	select_cockpit_stores_panel			ebx,ecx,edx,esi,edi,ebp	0	Restore or apply the stores panel selection. Observed indexed callback through slot 0x121fea at 0x12188.
 0x0001303c	step_cockpit_range			ebx,edx,esi,edi,ebp	0	Step the cockpit range and release the momentary button. Observed indexed group callback through slot 0x122007.
 0x00013510	select_entry_lock_mode			ebx,ecx,edx,esi,edi,ebp	0	Apply the cockpit entry lock mode. Observed indexed group callback through slot 0x12222e.
@@ -4427,3 +4428,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00038ce4	draw_compass_38ce4	EAX:int32_t,EDX:int32_t		ebx,ecx,esi,edi,ebp	0	Original 0x00038ce4; docs/compiler-abi.md
 0x000390a4	draw_climb_ladder_390a4	EAX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000390a4; docs/compiler-abi.md
 0x000632fc	draw_radar_page_632fc	EAX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000632fc; docs/compiler-abi.md
+0x000636e8	draw_zoomed_display_636e8	EAX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000636e8; docs/compiler-abi.md
+0x001010f4	advance_flat_depth_edges_1010f4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x001010f4; docs/compiler-abi.md
+0x001011f8	advance_depth_edges_1011f8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x001011f8; docs/compiler-abi.md
+0x00101370	setup_depth_edge_101370	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:int32_t	ebx,esi,edi,ebp	0	Original 0x00101370; docs/compiler-abi.md

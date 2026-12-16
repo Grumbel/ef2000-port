@@ -3613,8 +3613,8 @@ void draw_right_display_2326c(int16_t page); /* 0x2326c, cockpit_panels.c */
 void guest_fn_222d0(int32_t page); /* 0x222d0 AX */
 void draw_radar_page_632fc(int32_t page); /* 0x632fc AX */
 void guest_fn_1ece0(int32_t page); /* 0x1ece0 AX */
-void guest_fn_636e8(int32_t display); /* 0x636e8 AL */
-void guest_fn_12318(int32_t display); /* 0x12318 AL */
+void draw_zoomed_display_636e8(int32_t display); /* 0x636e8 AL */
+void draw_display_cursor_12318(int32_t display); /* 0x12318 AL */
 void draw_visual_contacts_6423c(int16_t panel); /* 0x6423c, cockpit_panels.c */
 ef_addr32 next_live_object_8f384(int16_t restart); /* 0x8f384, cockpit_panels.c */
 uint8_t terrain_hides_object_7ba04(ef_addr32 obj); /* 0x7ba04, cockpit_panels.c */
@@ -5991,6 +5991,9 @@ void draw_polygon_spans_near_1018a0(ef_addr32 job);
 void pulse_delay_101688(int32_t n);
 int32_t setup_affine_edge_10157c(ef_addr32 out, ef_addr32 step, ef_addr32 p0, ef_addr32 p1);
 void advance_affine_edges_101040(void);
+int32_t setup_depth_edge_101370(ef_addr32 out, ef_addr32 step, ef_addr32 p0, ef_addr32 p1);
+void advance_depth_edges_1011f8(void);
+void advance_flat_depth_edges_1010f4(void);
 void move_window_group_a5400(ef_addr32 window, int16_t x, int16_t y);
 void show_word_menu_value_84dbc(uint32_t value);
 void close_quit_dialog_84ad4(ef_addr32 widget); /* 0x84ad4 EAX */
@@ -5998,6 +6001,9 @@ void default_view_entry_e1d14(ef_addr32 address);
 #if defined(__WATCOMC__)
 #pragma aux setup_affine_edge_10157c parm [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax ecx edx]
 #pragma aux advance_affine_edges_101040 modify exact [eax]
+#pragma aux setup_depth_edge_101370 parm [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax ecx edx]
+#pragma aux advance_depth_edges_1011f8 modify exact [eax]
+#pragma aux advance_flat_depth_edges_1010f4 modify exact [eax]
 #pragma aux move_window_group_a5400 parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux show_word_menu_value_84dbc parm [eax] modify exact [eax]
 #pragma aux close_quit_dialog_84ad4 parm [eax] modify exact [eax]

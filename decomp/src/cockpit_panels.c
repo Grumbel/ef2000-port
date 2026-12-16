@@ -471,39 +471,39 @@ void draw_cockpit_panels_58fa4(void)
             draw_left_display_2301c(5);
             if (step_view_transition_913dc(0u, 0u) == 0u) {
                 select_panel_remap();
-                guest_fn_636e8(0);
+                draw_zoomed_display_636e8(0);
             }
             break;
         case 0x02u:
             draw_centre_display_2310c(6);
             if (step_view_transition_913dc(1u, 0u) == 0u) {
                 select_panel_remap();
-                guest_fn_636e8(1);
+                draw_zoomed_display_636e8(1);
             }
             break;
         case 0x04u:
             draw_right_display_2326c(7);
             if (step_view_transition_913dc(2u, 0u) == 0u) {
                 select_panel_remap();
-                guest_fn_636e8(2);
+                draw_zoomed_display_636e8(2);
             }
             break;
         case 0x08u:
             draw_label_entries_150d4();
             if (step_view_transition_913dc(3u, 0u) == 0u)
-                guest_fn_12318(3);
+                draw_display_cursor_12318(3);
             break;
         case 0x10u:
             draw_label_entries_150d4();
             draw_visual_contacts_6423c(3);
             draw_target_camera_2206c(3);
             if (step_view_transition_913dc(4u, 0u) == 0u)
-                guest_fn_12318(4);
+                draw_display_cursor_12318(4);
             break;
         case 0x20u:
             draw_instrument_row();
             if (step_view_transition_913dc(5u, 0u) == 0u)
-                guest_fn_12318(5);
+                draw_display_cursor_12318(5);
             break;
         default:
             break;

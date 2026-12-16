@@ -3377,6 +3377,8 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00051440u: add_exact_shape_51440(); break; /* xaddshape */
     /* Polygon edge steppers (0x486da0). */
     case 0x00101040u: advance_affine_edges_101040(); break;
+    case 0x001011f8u: advance_depth_edges_1011f8(); break;
+    case 0x001010f4u: advance_flat_depth_edges_1010f4(); break;
     /* Polygon span drawers (0x486da4). */
     case 0x000d3900u: draw_perspective_span_d3900(); break;
     case 0x000d3cb0u: draw_textured_span_d3cb0(); break;
@@ -3522,6 +3524,7 @@ uint32_t guest_callptr4_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, 
     case 0x000ce550u: return plane_eval_z_ce550(a, b, c, (int32_t)d);
     case 0x0010157cu: return (uint32_t)setup_affine_edge_10157c(a, b, c, d);
     case 0x001014a4u: return (uint32_t)setup_edge_step_1014a4(a, b, c, d);
+    case 0x00101370u: return (uint32_t)setup_depth_edge_101370(a, b, c, d);
     /* UI record scans (0x20f428): EAX mode, EDX path, EBX suffix, ECX out. */
     case 0x0008b684u: return scan_directory_entry_8b684((int16_t)a, b, c, d);
     case 0x0008b6e0u: return next_list_token_8b6e0(a, b, d);
