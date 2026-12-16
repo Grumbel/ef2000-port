@@ -3619,8 +3619,8 @@ void draw_visual_contacts_6423c(int16_t panel); /* 0x6423c, cockpit_panels.c */
 ef_addr32 next_live_object_8f384(int16_t restart); /* 0x8f384, cockpit_panels.c */
 uint8_t terrain_hides_object_7ba04(ef_addr32 obj); /* 0x7ba04, cockpit_panels.c */
 void draw_target_camera_2206c(int16_t panel); /* 0x2206c, cockpit_panels.c */
-void guest_fn_38ce4(int32_t heading, int32_t tape); /* 0x38ce4 EAX/EDX */
-void guest_fn_390a4(int32_t climb); /* 0x390a4 EAX */
+void draw_compass_38ce4(int32_t heading, int32_t tape); /* 0x38ce4 EAX/EDX */
+void draw_climb_ladder_390a4(int32_t climb); /* 0x390a4 EAX */
 
 /* game_helpers48.c */
 void step_object_883cc(ef_addr32 object);

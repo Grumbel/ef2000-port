@@ -279,8 +279,6 @@ void guest_fn_12318(int32_t display) { native_menu_boundary(0x00012318u); }
 void guest_fn_151f4(void) { native_menu_boundary(0x000151f4u); }
 void guest_fn_1ece0(int32_t page) { native_menu_boundary(0x0001ece0u); }
 void guest_fn_222d0(int32_t page) { native_menu_boundary(0x000222d0u); }
-void guest_fn_38ce4(int32_t heading, int32_t tape) { native_menu_boundary(0x00038ce4u); }
-void guest_fn_390a4(int32_t climb) { native_menu_boundary(0x000390a4u); }
 void guest_fn_632fc(int32_t page) { native_menu_boundary(0x000632fcu); }
 void guest_fn_636e8(int32_t display) { native_menu_boundary(0x000636e8u); }
 void guest_fn_6392c(void) { native_menu_boundary(0x0006392cu); }

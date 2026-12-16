@@ -41,9 +41,9 @@ static void draw_instrument_row(void)
 
     set_scaled_table_38750(0xdau, 0x17u, 0x17u, 0x66u, 0xb4u, 0xfu, 0u);
     draw_dial_387e0((uint16_t)g_palette_index_x, (uint16_t)EF_U16(0x00127d40u));
-    guest_fn_38ce4(EF_S16(0x00127d3eu), EF_S16(DISPLAY_FLICKER + 6u));
+    draw_compass_38ce4(EF_S16(0x00127d3eu), EF_S16(DISPLAY_FLICKER + 6u));
     climb = (int32_t)truncate_9d72c(g_tactical_climb_rate * *(double *)ef_guest_memory_ptr(CLIMB_SCALE));
-    guest_fn_390a4((int16_t)climb);
+    draw_climb_ladder_390a4((int16_t)climb);
 }
 
 #define PANEL_LAYOUTS        0x00127a98u /* 10-byte entries */
