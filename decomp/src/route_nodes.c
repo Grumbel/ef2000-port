@@ -18,7 +18,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-typedef void (EF_CDECL *RouteError)(uint32_t format, ...);
 
 /* Map coordinates are stored with a 7500-unit bias away from zero and
  * three times the node resolution. */
@@ -85,8 +84,8 @@ void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index)
         distance = guest_fn_a4470(square_double_b3fd0((double)EF_S32(node + 4u) *
                                                       EF_F64(MAP_SCALE)) + first);
     } else {
-        ((RouteError)(uintptr_t)EF_U32(ERROR_HOOK))(NO_WAYPOINTS_TEXT, (int32_t)group_id,
-                                                   (uint32_t)index);
+        guest_callptr3_x(EF_U32(ERROR_HOOK), NO_WAYPOINTS_TEXT, (uint32_t)(int32_t)group_id,
+                         (uint32_t)index);
     }
     slot = EF_S16(EF_U32(GROUP_ROUTE_TABLE) + (int32_t)group_id * 17 + (uint32_t)index * 2u + 1u);
     head = make_node_8204c(list);

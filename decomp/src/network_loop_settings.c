@@ -5,7 +5,6 @@
 #include "ef_mem.h"
 #include "ef_structs/widget_links.h"
 
-typedef void (EF_CDECL *ef_loop_error)(ef_addr32, ef_addr32);
 
 /* 0x345e8, 450 bytes. EAX=widget. Decimal slot and hexadecimal loop value.
  * Full EAX scanner results are tested; empty value text is permitted. */
@@ -27,7 +26,7 @@ void change_network_loop_345e8(ef_addr32 widget)
     if (guest_fn_df26f_x(widget + offsetof(ef_widget_link, number_label),
                         0x00182bbcu, ef_guest_address(&slot)) != 1 ||
         slot < 1 || slot > 4) {
-        ((ef_loop_error)(uintptr_t)EF_U32(0x00132a74u))(
+        guest_callptr2_x(EF_U32(0x00132a74u),
             0x00182e18u, widget + offsetof(ef_widget_link, number_label));
     }
     text = EF_U32(widget + offsetof(ef_widget_link, text));

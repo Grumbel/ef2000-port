@@ -30,9 +30,6 @@
 #define AIRCRAFT_SIZE 0x7cu
 #define AIRCRAFT_STORES 0x55u
 
-typedef uint32_t (*ef_file_size_hook)(ef_addr32 path);
-typedef uint32_t (*ef_file_load_hook)(ef_addr32 path, ef_addr32 buffer);
-typedef void (EF_CDECL *ef_error_hook)(ef_addr32 format, ...);
 
 static void set_pylon(uint32_t slot, uint32_t store)
 {
@@ -83,21 +80,21 @@ void load_pylon_config_69094(ef_addr32 name)
         return;
     }
     build_path_with_name_e7cec(CFG_DIR_TEXT, name, EMPTY_TEXT, ef_guest_address(path));
-    size = ((ef_file_size_hook)(uintptr_t)EF_U32(FILE_SIZE_HOOK))(ef_guest_address(path));
+    size = guest_callptr_eax_ret_x(EF_U32(FILE_SIZE_HOOK), ef_guest_address(path));
     if (size == 0u) {
         copy_string_9d749(ef_guest_address(path), name);
-        size = ((ef_file_size_hook)(uintptr_t)EF_U32(FILE_SIZE_HOOK))(ef_guest_address(path));
+        size = guest_callptr_eax_ret_x(EF_U32(FILE_SIZE_HOOK), ef_guest_address(path));
         if (size == 0u) {
             guest_fn_a4342_va(ef_guest_address(message), LOAD_ERROR_TEXT,
                               ef_guest_address(path));
-            ((ef_error_hook)(uintptr_t)EF_U32(ERROR_HOOK))(ef_guest_address(message));
+            guest_callptr1_x(EF_U32(ERROR_HOOK), ef_guest_address(message));
         }
     }
     size++;
     text = arena_alloc_e2a94(size);
     if (text == 0u)
-        ((ef_error_hook)(uintptr_t)EF_U32(ERROR_HOOK))(NO_MEMORY_TEXT);
-    ((ef_file_load_hook)(uintptr_t)EF_U32(FILE_LOAD_HOOK))(ef_guest_address(path), text);
+        guest_callptr1_x(EF_U32(ERROR_HOOK), NO_MEMORY_TEXT);
+    (void)guest_callptr_eaxedx_ret_x(EF_U32(FILE_LOAD_HOOK), ef_guest_address(path), text);
     EF_U8(text + size - 1u) = 0u;
     line = text;
     for (row = 0; row < PYLON_SLOTS; row++) {

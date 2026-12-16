@@ -1855,26 +1855,32 @@ uint32_t guest_fn_eba64_x(ef_addr32 name, ef_addr32 dest, ef_addr32 archive)
     return 0;
 }
 
+/* Through the message hook at 0x132a74 (0xea50c, or 0xeb2c0 before the
+ * menus) the game reports a fatal error such as Gui.c SetIconText's
+ * "longer than old string" and leaves; the original exits there too.
+ * Returns only when fn is not that hook. */
+static void report_game_error(ef_addr32 fn, uint32_t format, uint32_t a,
+                              uint32_t b, uint32_t c)
+{
+    char message[GUEST_FORMAT_MAX];
+
+    if (fn != EF_U32(0x00132a74u) || (fn != 0x000ea50cu && fn != 0x000eb2c0u))
+        return;
+    guest_format(message, format, a, b, c);
+    fflush(stdout);
+    fprintf(stderr, "ef2000-decomp: game error: %s\n", message);
+    _exit(1);
+}
+
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg)
 {
-    (void)fn;
-    (void)arg;
+    report_game_error(fn, arg, 0u, 0u, 0u);
     stop_at_guest_boundary(0x000ea50cu);
 }
 
 void guest_callptr4c_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    /* Through the message hook at 0x132a74 (0xea50c, or 0xeb2c0 before the
-     * menus) the game reports a fatal error such as Gui.c SetIconText's
-     * "longer than old string" and leaves; the original exits there too. */
-    if (fn == EF_U32(0x00132a74u) && (fn == 0x000ea50cu || fn == 0x000eb2c0u)) {
-        char message[GUEST_FORMAT_MAX];
-
-        guest_format(message, a, b, c, d);
-        fflush(stdout);
-        fprintf(stderr, "ef2000-decomp: game error: %s\n", message);
-        _exit(1);
-    }
+    report_game_error(fn, a, b, c, d);
     stop_at_guest_boundary(fn);
 }
 
@@ -1963,13 +1969,15 @@ uint32_t guest_fn_9ccb8(ef_addr32 path)
 
 void guest_callptr2_x(ef_addr32 fn, uint32_t format, uint32_t filename)
 {
-    if (!probing || !main_probe_active || fn != 0x000ea50cu ||
-        EF_U32(0x00132a74u) != fn ||
-        !((format == 0x001827a8u && filename == TACTCOM_VIEW_FRAME) ||
-          (format == 0x00182724u && filename == TACTCOM_SEQ_FRAME) ||
-          (format == 0x0017f3d4u && filename == TACTCOM_AID_FRAME)))
-        fatal_unexpected("Views/Aid missing-file diagnostic callback");
-    stop_at_guest_boundary(0x000ea50cu);
+    /* The Views/Aid probes stop at their missing-file diagnostic. */
+    if (probing && main_probe_active && fn == 0x000ea50cu &&
+        EF_U32(0x00132a74u) == fn &&
+        ((format == 0x001827a8u && filename == TACTCOM_VIEW_FRAME) ||
+         (format == 0x00182724u && filename == TACTCOM_SEQ_FRAME) ||
+         (format == 0x0017f3d4u && filename == TACTCOM_AID_FRAME)))
+        stop_at_guest_boundary(0x000ea50cu);
+    report_game_error(fn, format, filename, 0u, 0u);
+    fatal_unexpected("Views/Aid missing-file diagnostic callback");
 }
 
 uint32_t guest_fn_9d060(uint32_t size)
@@ -3934,7 +3942,7 @@ void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
 
 void guest_callptr3_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c)
 {
-    (void)a; (void)b; (void)c;
+    report_game_error(fn, a, b, c, 0u);
     stop_at_guest_boundary(fn);
 }
 

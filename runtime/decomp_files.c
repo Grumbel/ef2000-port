@@ -3,7 +3,8 @@
 
 /* Read-only Linux bindings for the original game's five file-handle slots.
  * DOS paths are resolved under an explicit data root; guest pointers never
- * become native pointers, and no original game asset can be modified here. */
+ * become native pointers, and no original game asset can be modified here.
+ * Files the game writes live in an in-memory overlay for the session. */
 
 #define _POSIX_C_SOURCE 200809L
 
@@ -23,23 +24,44 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-enum { MAX_DOS_PATH = 512, FILE_SLOTS = 5 };
+enum { MAX_DOS_PATH = 512, FILE_SLOTS = 5, OVERLAY_FILES = 32 };
+
+/* An in-memory file that shadows the data directory. */
+typedef struct overlay_file {
+    char name[MAX_DOS_PATH];
+    uint8_t *data;
+    size_t size;
+} overlay_file;
 
 static int root_fd = -1;
 static FILE *streams[FILE_SLOTS];
 static uint8_t *members[FILE_SLOTS];
+static char write_names[FILE_SLOTS][MAX_DOS_PATH];
 static int archives_enabled;
-static char override_name[64];
-static uint8_t *override_data;
-static size_t override_size;
+static overlay_file overlay[OVERLAY_FILES];
 
 void ef_decomp_files_enable_archives(void)
 {
     archives_enabled = 1;
 }
 
+static int overlay_store(const char *name, const void *data, size_t size);
+
+/* Closing a write stream keeps its contents in the overlay. */
 static void close_stream(unsigned int index)
 {
+    if (streams[index] && write_names[index][0]) {
+        FILE *stream = streams[index];
+        long size;
+        uint8_t *data = NULL;
+        if (fflush(stream) == 0 && fseek(stream, 0, SEEK_END) == 0 &&
+            (size = ftell(stream)) >= 0 && fseek(stream, 0, SEEK_SET) == 0 &&
+            (size == 0 || (data = (uint8_t *)malloc((size_t)size)) != NULL) &&
+            fread(data, 1, (size_t)size, stream) == (size_t)size)
+            (void)overlay_store(write_names[index], data, (size_t)size);
+        free(data);
+        write_names[index][0] = 0;
+    }
     if (streams[index])
         fclose(streams[index]);
     streams[index] = NULL;
@@ -116,39 +138,83 @@ static int open_component(int directory, const char *name, int last)
     return result;
 }
 
-int ef_decomp_files_override(const char *name, const void *data, size_t size)
+/* The overlay key: no drive prefix or leading separators, backslashes. */
+static const char *overlay_key(const char *path, char *key)
 {
-    uint8_t *copy = NULL;
-    if (name && strlen(name) >= sizeof(override_name))
-        return -1;
-    if (name && size && !(copy = (uint8_t *)malloc(size)))
-        return -1;
-    free(override_data);
-    override_data = copy;
-    override_size = name ? size : 0u;
-    if (copy)
-        memcpy(copy, data, size);
-    strcpy(override_name, name ? name : "");
-    return 0;
-}
-
-/* A top-level file replaced in memory: each open gets its own unlinked
- * temporary copy, so seeks on one handle never move another. */
-static int open_override(const char *path)
-{
-    FILE *copy;
-    int fd;
-    if (!override_name[0])
-        return -2;
+    size_t i;
     if (isalpha((unsigned char)path[0]) && path[1] == ':')
         path += 2;
     while (*path == '/' || *path == '\\')
         path++;
-    if (!ascii_same_name(path, override_name))
+    for (i = 0; path[i] && i < MAX_DOS_PATH - 1; i++)
+        key[i] = path[i] == '/' ? '\\' : path[i];
+    key[i] = 0;
+    return path[i] ? NULL : key;
+}
+
+static overlay_file *overlay_find(const char *key)
+{
+    unsigned int i;
+    for (i = 0; i < OVERLAY_FILES; i++)
+        if (overlay[i].name[0] && ascii_same_name(overlay[i].name, key))
+            return &overlay[i];
+    return NULL;
+}
+
+static int overlay_store(const char *name, const void *data, size_t size)
+{
+    char key[MAX_DOS_PATH];
+    overlay_file *file;
+    uint8_t *copy = NULL;
+    unsigned int i;
+    if (!overlay_key(name, key) || !key[0])
+        return -1;
+    if (size && !(copy = (uint8_t *)malloc(size)))
+        return -1;
+    if (size)
+        memcpy(copy, data, size);
+    if (!(file = overlay_find(key))) {
+        for (i = 0; i < OVERLAY_FILES && overlay[i].name[0]; i++) {}
+        if (i == OVERLAY_FILES) {
+            free(copy);
+            return -1;
+        }
+        file = &overlay[i];
+        strcpy(file->name, key);
+    }
+    free(file->data);
+    file->data = copy;
+    file->size = size;
+    return 0;
+}
+
+int ef_decomp_files_override(const char *name, const void *data, size_t size)
+{
+    unsigned int i;
+    if (name)
+        return overlay_store(name, data, size);
+    for (i = 0; i < OVERLAY_FILES; i++) {
+        free(overlay[i].data);
+        overlay[i].data = NULL;
+        overlay[i].size = 0;
+        overlay[i].name[0] = 0;
+    }
+    return 0;
+}
+
+/* A file from the overlay: each open gets its own unlinked temporary
+ * copy, so seeks on one handle never move another. */
+static int open_override(const char *path)
+{
+    char key[MAX_DOS_PATH];
+    const overlay_file *file;
+    FILE *copy;
+    int fd;
+    if (!overlay_key(path, key) || !(file = overlay_find(key)))
         return -2;
     if (!(copy = tmpfile()))
         return -1;
-    if ((override_size && fwrite(override_data, 1, override_size, copy) != override_size) ||
+    if ((file->size && fwrite(file->data, 1, file->size, copy) != file->size) ||
         fflush(copy) != 0 || (fd = dup(fileno(copy))) < 0) {
         fclose(copy);
         return -1;
@@ -305,9 +371,10 @@ int ef_decomp_files_read_raw(uint32_t name, uint32_t dest, uint32_t length)
 
 /* 0xbc36a: Watcom fopen wrapper, EAX pathname and EDX mode. Reads use
  * 'rb' (at the game's read-mode constant 0x18d52c). The data directory is
- * read-only: 'wb' (0x18d530, used when saving EF2000.CFG on quit) writes
- * to an anonymous temporary file that is discarded on close, and any
- * other write mode fails like a write-protected DOS disk. */
+ * read-only: 'wb' (0x18d530: EF2000.CFG on quit, the custom mission
+ * files, high scores) writes to an anonymous temporary file whose contents
+ * replace the file in the session overlay on close, and any other write
+ * mode fails like a write-protected DOS disk. */
 uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
 {
     const char *dos_path, *access;
@@ -320,8 +387,12 @@ uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
             invalid_file_service("invalid DOS filename or open mode");
         if (mode == 0x0018d530u && strcmp(access, "wb") == 0) {
             for (i = 0; i < FILE_SLOTS && streams[i]; i++) {}
-            if (i == FILE_SLOTS || !(streams[i] = tmpfile()))
+            if (i == FILE_SLOTS || !overlay_key(ef_decomp_memory_string(name, MAX_DOS_PATH), write_names[i]) ||
+                !(streams[i] = tmpfile())) {
+                if (i < FILE_SLOTS)
+                    write_names[i][0] = 0;
                 return 0;
+            }
             return i + 1u;
         }
         if (strchr("wa", access[0]) || strchr(access, '+'))
@@ -374,7 +445,7 @@ uint32_t guest_fn_f1d90(uint32_t dest, uint32_t size, uint32_t count, uint32_t s
 }
 
 /* 0xf1f5a: Watcom fwrite (EAX source, EDX size, EBX count, ECX stream).
- * Only the discarded 'wb' streams above are ever writable. */
+ * Only the overlay 'wb' streams above are ever writable. */
 uint32_t guest_fn_f1f5a(uint32_t source, uint32_t size, uint32_t count, uint32_t stream)
 {
     FILE *output = get_stream(stream);
