@@ -455,12 +455,14 @@
         buildPhase = ''
           runHook preBuild
           mkdir -p objects
-          for module in decomp/src/*.c; do
-            name="$(basename "$module" .c)"
-            ${pkgs.python3}/bin/python3 tools/ef2000_wcc.py \
-              --compiler ${watcom}/bin/wcc386 \
-              --output "$PWD/objects/$name.obj" "$PWD/$module"
-          done
+          # Each module is an independent wcc386 run: compile them in
+          # parallel. xargs exits non-zero if any compile fails.
+          printf '%s\0' decomp/src/*.c | \
+            xargs -0 -P "''${NIX_BUILD_CORES:-1}" -n 1 sh -c '
+              name="$(basename "$1" .c)"
+              exec ${pkgs.python3}/bin/python3 tools/ef2000_wcc.py \
+                --compiler ${watcom}/bin/wcc386 \
+                --output "$PWD/objects/$name.obj" "$PWD/$1"' sh
           ${watcom}/bin/wcc386 -bt=dos -3r -zp1 -za99 \
             -i="$PWD/decomp/include" -fo="$PWD/objects/standalone.obj" \
             "$PWD/decomp/standalone/main.c"
