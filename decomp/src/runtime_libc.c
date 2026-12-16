@@ -257,7 +257,12 @@ typedef struct ef_decimal_threshold {
 
 typedef char decimal_threshold_size[(sizeof(ef_decimal_threshold) == 8) ? 1 : -1];
 
+#ifdef EF_DECOMP_NATIVE
+#define g_decimal_thresholds \
+    ((const ef_decimal_threshold *)ef_guest_memory_ptr(0x0010e364u))
+#else
 extern const ef_decimal_threshold g_decimal_thresholds[22];
+#endif
 
 const ef_decimal_threshold *decimal_threshold_table(void);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)

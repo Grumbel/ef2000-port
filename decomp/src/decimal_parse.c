@@ -12,7 +12,12 @@ typedef union parsed_decimal {
     } words;
 } parsed_decimal;
 
+#ifdef EF_DECOMP_NATIVE
+#define g_decimal_overflow_value \
+    (*(const parsed_decimal *)ef_guest_memory_ptr(0x00195bf4u))
+#else
 extern const parsed_decimal g_decimal_overflow_value;
+#endif
 
 static int is_decimal_digit(uint8_t character)
 {

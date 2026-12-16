@@ -39,6 +39,16 @@ ef_addr32 ef_guest_pointer_address(const void *pointer);
 #define ef_guest_address(pointer) ((ef_addr32)(uintptr_t)(pointer))
 #endif
 
+/* The guest address of a named global, usable in static initializers:
+ * OpenWatcom relocates the symbol; the native build, whose guest RAM is
+ * mapped at run time, takes the address constant tools/gen_native_globals.py
+ * generates for each ef_globals.h extern. */
+#if defined(EF_DECOMP_NATIVE)
+#define EF_GLOBAL_ADDRESS(name) EF_ADDRESS_##name
+#else
+#define EF_GLOBAL_ADDRESS(name) ((ef_addr32)(uintptr_t)(name))
+#endif
+
 /* The guest code address of a recovered function stored as a callback.
  * The native decomp dispatches callbacks by their original address. */
 #if defined(EF_DECOMP_NATIVE)

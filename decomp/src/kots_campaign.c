@@ -8,39 +8,51 @@
 #define ADDRESS(pointer) (ef_guest_address((pointer)))
 
 typedef struct {
-    const char *mission;
-    const char *group;
-    const char *position;
-    const char *waypoint;
+    ef_addr32 mission;
+    ef_addr32 group;
+    ef_addr32 position;
+    ef_addr32 waypoint;
     uint8_t side;
 } kots_ground_mission;
 
 static const kots_ground_mission ground_missions[] = {
-    {g_kots_ground_nato_0, g_kots_vulcan_0, g_kots_ground_near, g_kots_scan_nato_0, 0},
-    {g_kots_ground_nato_1, g_kots_vulcan_1, g_kots_ground_far, g_kots_scan_nato_1, 0},
-    {g_kots_ground_russian_0, g_kots_shilka_0, g_kots_ground_far, g_kots_scan_russian_0, 1},
-    {g_kots_ground_russian_1, g_kots_shilka_1, g_kots_ground_near, g_kots_scan_russian_1, 1},
-    {g_kots_ground_nato_2, g_kots_challenger_0, g_kots_patrol_near, g_kots_patrol_nato_0, 0},
-    {g_kots_ground_nato_3, g_kots_challenger_1, g_kots_patrol_far, g_kots_patrol_nato_1, 0},
-    {g_kots_ground_russian_2, g_kots_t80, g_kots_patrol_near, g_kots_patrol_russian_0, 1},
-    {g_kots_ground_russian_3, g_kots_t80, g_kots_patrol_far, g_kots_patrol_russian_1, 1},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_nato_0), EF_GLOBAL_ADDRESS(g_kots_vulcan_0),
+     EF_GLOBAL_ADDRESS(g_kots_ground_near), EF_GLOBAL_ADDRESS(g_kots_scan_nato_0), 0},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_nato_1), EF_GLOBAL_ADDRESS(g_kots_vulcan_1),
+     EF_GLOBAL_ADDRESS(g_kots_ground_far), EF_GLOBAL_ADDRESS(g_kots_scan_nato_1), 0},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_russian_0), EF_GLOBAL_ADDRESS(g_kots_shilka_0),
+     EF_GLOBAL_ADDRESS(g_kots_ground_far), EF_GLOBAL_ADDRESS(g_kots_scan_russian_0), 1},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_russian_1), EF_GLOBAL_ADDRESS(g_kots_shilka_1),
+     EF_GLOBAL_ADDRESS(g_kots_ground_near), EF_GLOBAL_ADDRESS(g_kots_scan_russian_1), 1},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_nato_2), EF_GLOBAL_ADDRESS(g_kots_challenger_0),
+     EF_GLOBAL_ADDRESS(g_kots_patrol_near), EF_GLOBAL_ADDRESS(g_kots_patrol_nato_0), 0},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_nato_3), EF_GLOBAL_ADDRESS(g_kots_challenger_1),
+     EF_GLOBAL_ADDRESS(g_kots_patrol_far), EF_GLOBAL_ADDRESS(g_kots_patrol_nato_1), 0},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_russian_2), EF_GLOBAL_ADDRESS(g_kots_t80),
+     EF_GLOBAL_ADDRESS(g_kots_patrol_near), EF_GLOBAL_ADDRESS(g_kots_patrol_russian_0), 1},
+    {EF_GLOBAL_ADDRESS(g_kots_ground_russian_3), EF_GLOBAL_ADDRESS(g_kots_t80),
+     EF_GLOBAL_ADDRESS(g_kots_patrol_far), EF_GLOBAL_ADDRESS(g_kots_patrol_russian_1), 1},
 };
 
-static const char *const base_names[2] = {g_kots_nato_airfield, g_kots_russian_airfield};
-static const char *const timeslots[2][8] = {
-    {g_kots_nato_timeslot_0, g_kots_nato_timeslot_1, g_kots_nato_timeslot_2,
-     g_kots_nato_timeslot_3, g_kots_nato_timeslot_4, g_kots_nato_timeslot_5,
-     g_kots_nato_timeslot_6, g_kots_nato_timeslot_7},
-    {g_kots_russian_timeslot_0, g_kots_russian_timeslot_1, g_kots_russian_timeslot_2,
-     g_kots_russian_timeslot_3, g_kots_russian_timeslot_4, g_kots_russian_timeslot_5,
-     g_kots_russian_timeslot_6, g_kots_russian_timeslot_7},
+static const ef_addr32 base_names[2] = {
+    EF_GLOBAL_ADDRESS(g_kots_nato_airfield), EF_GLOBAL_ADDRESS(g_kots_russian_airfield),
+};
+static const ef_addr32 timeslots[2][8] = {
+    {EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_0), EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_1),
+     EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_2), EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_3),
+     EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_4), EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_5),
+     EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_6), EF_GLOBAL_ADDRESS(g_kots_nato_timeslot_7)},
+    {EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_0), EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_1),
+     EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_2), EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_3),
+     EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_4), EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_5),
+     EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_6), EF_GLOBAL_ADDRESS(g_kots_russian_timeslot_7)},
 };
 
-static void write_base_position(uint32_t handle, const char *format, int side)
+static void write_base_position(uint32_t handle, ef_addr32 format, int side)
 {
     const ef_kots_side_base *base = &g_kots_side_bases[side];
 
-    print_to_handle_b1bb0(handle, ADDRESS(format), (int32_t)base->position[0],
+    print_to_handle_b1bb0(handle, format, (int32_t)base->position[0],
         (int32_t)base->position[1]);
 }
 
@@ -82,10 +94,10 @@ static void write_kots_aircraft(uint32_t handle, int index)
 
     team_game = g_kots_lock == 2;
     side = team_game ? g_kots_home_base_choice[index] : g_kots_base_side[index];
-    write_base_position(handle, team_game ? g_kots_team_position : g_kots_base_position, side);
+    write_base_position(handle, ADDRESS(team_game ? g_kots_team_position : g_kots_base_position), side);
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_air_route));
-    write_base_position(handle, team_game ? g_kots_team_takeoff : g_kots_base_takeoff, side);
-    write_base_position(handle, team_game ? g_kots_team_patrol : g_kots_base_patrol, 1 - side);
+    write_base_position(handle, ADDRESS(team_game ? g_kots_team_takeoff : g_kots_base_takeoff), side);
+    write_base_position(handle, ADDRESS(team_game ? g_kots_team_patrol : g_kots_base_patrol), 1 - side);
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_target));
 }
 
@@ -96,9 +108,9 @@ static void write_kots_ground_missions(uint32_t handle)
     for (i = 0; i < sizeof(ground_missions) / sizeof(ground_missions[0]); ++i) {
         const kots_ground_mission *mission = &ground_missions[i];
 
-        print_to_handle_b1bb0(handle, ADDRESS(mission->mission),
+        print_to_handle_b1bb0(handle, mission->mission,
             (int32_t)g_dialog_active_index_count + (int32_t)i);
-        print_to_handle_b1bb0(handle, ADDRESS(mission->group));
+        print_to_handle_b1bb0(handle, mission->group);
         write_base_position(handle, mission->position, mission->side);
         print_to_handle_b1bb0(handle, ADDRESS(g_kots_ground_route));
         write_base_position(handle, mission->waypoint, mission->side);
@@ -113,11 +125,11 @@ static void write_kots_bases(uint32_t handle)
 
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_base_count));
     for (base = 0; base < 2; ++base) {
-        print_to_handle_b1bb0(handle, ADDRESS(base_names[base]));
-        write_base_position(handle, g_kots_airfield_position, (int)base);
+        print_to_handle_b1bb0(handle, base_names[base]);
+        write_base_position(handle, ADDRESS(g_kots_airfield_position), (int)base);
         print_to_handle_b1bb0(handle, ADDRESS(g_kots_timeslot_count));
         for (slot = 0; slot < 8; ++slot)
-            print_to_handle_b1bb0(handle, ADDRESS(timeslots[base][slot]));
+            print_to_handle_b1bb0(handle, timeslots[base][slot]);
     }
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_flak));
 }

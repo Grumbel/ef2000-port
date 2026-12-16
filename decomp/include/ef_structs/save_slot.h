@@ -32,6 +32,11 @@ EF_STATIC_ASSERT(ef_save_slot_first_name_off, offsetof(ef_save_slot, first_name)
 EF_STATIC_ASSERT(ef_save_slot_second_name_off, offsetof(ef_save_slot, second_name) == 0x61);
 EF_STATIC_ASSERT(ef_save_slot_value_6f_off, offsetof(ef_save_slot, value_6f) == 0x6f);
 
+#ifdef EF_DECOMP_NATIVE
+#include "ef_mem.h"
+#define g_save_slots ((ef_save_slot *)ef_guest_memory_ptr(EF_SAVE_SLOT_TABLE))
+#else
 extern ef_save_slot g_save_slots[EF_SAVE_SLOT_COUNT];
+#endif
 
 #endif

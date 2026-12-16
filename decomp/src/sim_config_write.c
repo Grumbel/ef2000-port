@@ -15,69 +15,75 @@ enum {
 };
 
 typedef struct sim_terrain {
-    const char *widget;
+    ef_addr32 widget;
     int16_t x;
     int16_t y;
 } sim_terrain;
 
 typedef struct sim_choice {
-    const char *widget;
+    ef_addr32 widget;
     uint8_t value;
 } sim_choice;
 
 static const sim_terrain terrain_options[] = {
-    {g_sim_glacier, 93, 102},
-    {g_sim_fjord, 57, 84},
-    {g_sim_city, 288, 104},
-    {g_sim_forest, 182, 103},
-    {g_sim_fields, 327, 50},
+    {EF_GLOBAL_ADDRESS(g_sim_glacier), 93, 102},
+    {EF_GLOBAL_ADDRESS(g_sim_fjord), 57, 84},
+    {EF_GLOBAL_ADDRESS(g_sim_city), 288, 104},
+    {EF_GLOBAL_ADDRESS(g_sim_forest), 182, 103},
+    {EF_GLOBAL_ADDRESS(g_sim_fields), 327, 50},
 };
 
 static const sim_choice distance_options[] = {
-    {g_sim_distance_60, 20},
-    {g_sim_distance_30, 10},
-    {g_sim_distance_12, 4},
-    {g_sim_distance_6, 2},
+    {EF_GLOBAL_ADDRESS(g_sim_distance_60), 20},
+    {EF_GLOBAL_ADDRESS(g_sim_distance_30), 10},
+    {EF_GLOBAL_ADDRESS(g_sim_distance_12), 4},
+    {EF_GLOBAL_ADDRESS(g_sim_distance_6), 2},
 };
 
 static const sim_choice difficulty_options[] = {
-    {g_sim_rookie, 0},
-    {g_sim_pro, 6},
-    {g_sim_topgun, 9},
+    {EF_GLOBAL_ADDRESS(g_sim_rookie), 0},
+    {EF_GLOBAL_ADDRESS(g_sim_pro), 6},
+    {EF_GLOBAL_ADDRESS(g_sim_topgun), 9},
 };
 
 static const sim_choice encounter_options[] = {
-    {g_sim_headon, 0},
-    {g_sim_advantage, 1},
-    {g_sim_disadvantage, 2},
+    {EF_GLOBAL_ADDRESS(g_sim_headon), 0},
+    {EF_GLOBAL_ADDRESS(g_sim_advantage), 1},
+    {EF_GLOBAL_ADDRESS(g_sim_disadvantage), 2},
 };
 
 typedef struct sim_player_route_formats {
-    const char *position;
-    const char *north_start;
-    const char *north_end;
-    const char *west_start;
-    const char *west_end;
+    ef_addr32 position;
+    ef_addr32 north_start;
+    ef_addr32 north_end;
+    ef_addr32 west_start;
+    ef_addr32 west_end;
 } sim_player_route_formats;
 
 static const sim_player_route_formats player_routes[] = {
-    {g_sim_first_position, g_sim_first_north_start, g_sim_first_north_end,
-     g_sim_first_west_start, g_sim_first_west_end},
-    {g_sim_second_position, g_sim_second_north_start, g_sim_second_north_end,
-     g_sim_second_west_start, g_sim_second_west_end},
+    {EF_GLOBAL_ADDRESS(g_sim_first_position),
+     EF_GLOBAL_ADDRESS(g_sim_first_north_start),
+     EF_GLOBAL_ADDRESS(g_sim_first_north_end),
+     EF_GLOBAL_ADDRESS(g_sim_first_west_start),
+     EF_GLOBAL_ADDRESS(g_sim_first_west_end)},
+    {EF_GLOBAL_ADDRESS(g_sim_second_position),
+     EF_GLOBAL_ADDRESS(g_sim_second_north_start),
+     EF_GLOBAL_ADDRESS(g_sim_second_north_end),
+     EF_GLOBAL_ADDRESS(g_sim_second_west_start),
+     EF_GLOBAL_ADDRESS(g_sim_second_west_end)},
 };
 
-static const char *const base_lines[] = {
-    g_sim_base_count,
-    g_sim_gardermoen_base,
-    g_sim_gardermoen_position,
-    g_sim_timeslot_count,
-    g_sim_gardermoen_takeoff,
-    g_sim_rygge_base,
-    g_sim_rygge_position,
-    g_sim_timeslot_count,
-    g_sim_rygge_takeoff,
-    g_sim_flak,
+static const ef_addr32 base_lines[] = {
+    EF_GLOBAL_ADDRESS(g_sim_base_count),
+    EF_GLOBAL_ADDRESS(g_sim_gardermoen_base),
+    EF_GLOBAL_ADDRESS(g_sim_gardermoen_position),
+    EF_GLOBAL_ADDRESS(g_sim_timeslot_count),
+    EF_GLOBAL_ADDRESS(g_sim_gardermoen_takeoff),
+    EF_GLOBAL_ADDRESS(g_sim_rygge_base),
+    EF_GLOBAL_ADDRESS(g_sim_rygge_position),
+    EF_GLOBAL_ADDRESS(g_sim_timeslot_count),
+    EF_GLOBAL_ADDRESS(g_sim_rygge_takeoff),
+    EF_GLOBAL_ADDRESS(g_sim_flak),
 };
 
 static uint8_t read_sim_choice(ef_addr32 dialog, const sim_choice *choices,
@@ -85,7 +91,7 @@ static uint8_t read_sim_choice(ef_addr32 dialog, const sim_choice *choices,
 {
     unsigned i;
     for (i = 0; i < count; ++i) {
-        ef_addr32 widget = find_widget_checked_a78bc(dialog, ADDRESS(choices[i].widget));
+        ef_addr32 widget = find_widget_checked_a78bc(dialog, choices[i].widget);
         if (widget && (EF_U8(widget + SIM_WIDGET_SELECTED) & 1))
             current = choices[i].value;
     }
@@ -117,18 +123,18 @@ static void write_player_flight(uint32_t handle, int count,
     print_to_handle_b1bb0(handle, ADDRESS(g_sim_player_flight), count);
     write_sim_pylons(handle, 0, 0);
     altitude = altitudes[g_custom_slot_skill[0]];
-    print_to_handle_b1bb0(handle, ADDRESS(formats->position), x, y,
+    print_to_handle_b1bb0(handle, formats->position, x, y,
                           (altitude * 100 - 8192) >> 3);
     print_to_handle_b1bb0(handle, ADDRESS(g_sim_route));
     if (g_sim_encounter <= 1) {
-        print_to_handle_b1bb0(handle, ADDRESS(formats->north_start), x, y,
+        print_to_handle_b1bb0(handle, formats->north_start, x, y,
                               (int32_t)altitudes[g_custom_slot_skill[0]]);
-        print_to_handle_b1bb0(handle, ADDRESS(formats->north_end), x, y + g_sim_saved_distance,
+        print_to_handle_b1bb0(handle, formats->north_end, x, y + g_sim_saved_distance,
                               (int32_t)altitudes[g_custom_slot_skill[0]]);
     } else if (g_sim_encounter == 2) {
-        print_to_handle_b1bb0(handle, ADDRESS(formats->west_start), x, y,
+        print_to_handle_b1bb0(handle, formats->west_start, x, y,
                               (int32_t)altitudes[g_custom_slot_skill[0]]);
-        print_to_handle_b1bb0(handle, ADDRESS(formats->west_end), x - g_sim_saved_distance, y,
+        print_to_handle_b1bb0(handle, formats->west_end, x - g_sim_saved_distance, y,
                               (int32_t)altitudes[g_custom_slot_skill[0]]);
     }
     print_to_handle_b1bb0(handle, ADDRESS(g_sim_player_target));
@@ -243,7 +249,7 @@ void close_simulator_7d2f8(void)
     if (terrain >= sizeof(terrain_options) / sizeof(terrain_options[0]))
         terrain = 0;
     for (i = 0; i < sizeof(terrain_options) / sizeof(terrain_options[0]); ++i) {
-        ef_addr32 widget = find_widget_checked_a78bc(dialog, ADDRESS(terrain_options[i].widget));
+        ef_addr32 widget = find_widget_checked_a78bc(dialog, terrain_options[i].widget);
         if (EF_U8(widget + SIM_WIDGET_SELECTED) & 1)
             terrain = i;
     }
@@ -275,7 +281,7 @@ void close_simulator_7d2f8(void)
     }
 
     for (i = 0; i < sizeof(base_lines) / sizeof(base_lines[0]); ++i)
-        print_to_handle_b1bb0(handle, ADDRESS(base_lines[i]));
+        print_to_handle_b1bb0(handle, base_lines[i]);
     close_handle_a7990(0, 0, 0, 0, handle);
     finish_simulator_exit();
 }

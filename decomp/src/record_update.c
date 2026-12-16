@@ -45,8 +45,13 @@ void update_records_9a624(void)
     guest_fn_9b8a0();
 }
 
+#ifdef EF_DECOMP_NATIVE
+#define g_event_tally_rows (*(uint16_t (*)[3][4])ef_guest_memory_ptr(0x0040d00eu))
+#define g_dead_object_tally_dialog ((const char *)ef_guest_memory_ptr(0x0018b0e4u))
+#else
 extern uint16_t g_event_tally_rows[3][4];
 extern const char g_dead_object_tally_dialog[11];
+#endif
 
 /* 0x98bec. Refresh the dead-object tallies displayed by the dialog. */
 uint32_t open_directplay_settings_98bec(void)
