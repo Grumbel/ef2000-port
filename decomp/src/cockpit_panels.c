@@ -353,7 +353,7 @@ void draw_left_display_2301c(int16_t page)
             draw_marker_box_21e04(page);
         else if (EF_U8(LEFT_PAGE) == 2u) {
             if (EF_U8(0x00122886u) != 0u)
-                guest_fn_632fc(page);
+                draw_radar_page_632fc(page);
             else
                 highlight_widget_22e98(page);
         }

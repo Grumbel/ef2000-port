@@ -190,6 +190,7 @@ decomp/src/game_helpers34.c
 decomp/src/small_wrappers7.c
 decomp/src/renderer_init.c
 decomp/src/cockpit_compass.c
+decomp/src/radar_pages.c
 decomp/src/renderer_streams.c
 decomp/src/game_helpers78.c
 decomp/src/named_entry_select.c

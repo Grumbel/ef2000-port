@@ -3611,7 +3611,7 @@ void draw_left_display_2301c(int16_t page); /* 0x2301c, cockpit_panels.c */
 void draw_centre_display_2310c(int16_t page); /* 0x2310c, cockpit_panels.c */
 void draw_right_display_2326c(int16_t page); /* 0x2326c, cockpit_panels.c */
 void guest_fn_222d0(int32_t page); /* 0x222d0 AX */
-void guest_fn_632fc(int32_t page); /* 0x632fc AX */
+void draw_radar_page_632fc(int32_t page); /* 0x632fc AX */
 void guest_fn_1ece0(int32_t page); /* 0x1ece0 AX */
 void guest_fn_636e8(int32_t display); /* 0x636e8 AL */
 void guest_fn_12318(int32_t display); /* 0x12318 AL */
