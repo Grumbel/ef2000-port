@@ -2014,4 +2014,6 @@
 
 #define g_ui_active_record_scan_latch (*(uint8_t *)ef_guest_memory_ptr(0x0012d7b3u))
 
+#define g_campaign_render_flags (*(uint8_t *)ef_guest_memory_ptr(0x00159130u))
+
 #endif

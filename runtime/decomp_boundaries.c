@@ -313,3 +313,25 @@ uint32_t guest_fn_cc6c0_z(uint32_t size, ef_addr32 tag, uint32_t n) { (void)n; r
 uint32_t guest_fn_cc6c0_q(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { (void)c; (void)d; return native_alloc_zeroed(a, b); }
 uint32_t guest_fn_cc6c0(uint32_t size, ef_addr32 tag, uint32_t size2, uint32_t count) { (void)size2; (void)count; return native_alloc_zeroed(size, tag); }
 uint32_t guest_alloc_fmt_cc6c0(uint32_t size, ef_addr32 fmt, ...) { return native_alloc_zeroed(size, fmt); }
+void guest_fn_1e168(void) { native_menu_boundary(0x0001e168u); }
+void guest_fn_2f040(void) { native_menu_boundary(0x0002f040u); }
+void guest_fn_32bdc(void) { native_menu_boundary(0x00032bdcu); }
+void guest_fn_47868(void) { native_menu_boundary(0x00047868u); }
+void guest_fn_47a60(void) { native_menu_boundary(0x00047a60u); }
+void guest_fn_47f2c(void) { native_menu_boundary(0x00047f2cu); }
+void guest_fn_48118(void) { native_menu_boundary(0x00048118u); }
+void guest_fn_49094(ef_addr32 field, ef_addr32 text, ef_addr32 callback, uint32_t length, uint32_t ticks, uint32_t channel) { native_menu_boundary(0x00049094u); }
+void guest_fn_56fcc(void) { native_menu_boundary(0x00056fccu); }
+void guest_fn_66af0(void) { native_menu_boundary(0x00066af0u); }
+void guest_fn_66e30(void) { native_menu_boundary(0x00066e30u); }
+void guest_fn_83024(void) { native_menu_boundary(0x00083024u); }
+void guest_fn_85a24(void) { native_menu_boundary(0x00085a24u); }
+void guest_fn_85a60(void) { native_menu_boundary(0x00085a60u); }
+uint8_t guest_fn_85e74(uint8_t kind) { native_menu_boundary(0x00085e74u); return 0; }
+void guest_fn_9211c(void) { native_menu_boundary(0x0009211cu); }
+void guest_fn_97b60(void) { native_menu_boundary(0x00097b60u); }
+void guest_fn_98350(void) { native_menu_boundary(0x00098350u); }
+void guest_fn_983f8(void) { native_menu_boundary(0x000983f8u); }
+void guest_fn_98498(void) { native_menu_boundary(0x00098498u); }
+void guest_fn_d6080(void) { native_menu_boundary(0x000d6080u); }
+void guest_fn_d6c8c(void) { native_menu_boundary(0x000d6c8cu); }

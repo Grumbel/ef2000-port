@@ -50,7 +50,9 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00003cf0	129	reset_selection_3cf0	game_state_helpers	compiles	game	confirmed	decomp/tests/0x00003cf0.json	docs/compiler-abi.md; Reset the selection state from the record at dword 0x197061.; callers 1b70@1c5d,1cd8@1eea,3ea8@3f64; guest pending
 0x00003d74	131	refresh_selection_3d74	game_helpers13	compiles	game	confirmed	decomp/tests/0x00003d74.json	docs/compiler-abi.md; Refresh the selected state byte from the owner and report a change.; callers 1cd8@1e92; guest pending
 0x00003df8	91	drop_target_if_far_3df8	game_helpers111	compiles	game	confirmed	decomp/tests/0x00003df8.json	docs/compiler-abi.md; Forget the tracked target (*current = 0) when the new position is missing or farther than limit * 32 from it.; callers 3668@36de,3668@3718,3668@37a2; guest pending
+0x00003e54	58	key_aid_group_mode_3e54	key_handlers	compiles	game	confirmed		Step the aid group view to the next of its six modes.
 0x00003ea8	360	draw_aid_filter_banner_3ea8	aid_banner	compiles	game	confirmed	decomp/tests/0x0003ea8.json	Recovered 2026-12-01 in aid_banner.c: draws the held-object and SMART VIEW-FILTER captions, counts the aid countdown down by g_simulation_tick_step and restarts the aid selection when it expires; the cs: jump table is the six-way caption switch.
+0x00004010	49	key_aid_group_hold_4010	key_handlers	compiles	game	confirmed		Hold or release the aid group timer.
 0x00004050	138	hiscore_generate_defaults_4050	hiscore_table	spliced	game	confirmed	decomp/tests/0x00004050.json	Arcade high scores. Seeds the RNG with the time and fills the table with random pool names, random difficulties and the default scores.
 0x000040dc	288	hiscore_refresh_display_40dc	hiscore_table	spliced	game	confirmed	decomp/tests/0x000040dc.json	Arcade high scores. Writes names, difficulty labels and scores into the widget chains of the hiscores window (or the given window).
 0x000041fc	165	hiscore_load_41fc	hiscore_table	spliced	game	confirmed	decomp/tests/0x000041fc.json	Arcade high scores. Loads hiscores.dat with the original one-byte checksum bug, falling back to defaults; refreshes the window.
@@ -301,23 +303,143 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000174c8	47	unit_target_differs_174c8	game_helpers4	compiles	game	confirmed	decomp/tests/0x000174c8.json	docs/compiler-abi.md; Does the unit's target differ from value and the unit's kind allow it?; callers 15b7c@15cb4; guest pending
 0x000174f8	62	unit_kind_allows_174f8	game_helpers4	compiles	game	confirmed	decomp/tests/0x000174f8.json	docs/compiler-abi.md; Is the unit's kind not one of 0, 7, 9, 0xa, 0xb, 0xc?; callers 16034@16069,16034@16158,16034@16170; guest pending
 0x00017538	95	take_charge_17538	game_helpers7	compiles	game	confirmed	decomp/tests/0x00017538.json	docs/compiler-abi.md; Take one charge from the first of the ten word slots that has one.; callers 15b7c@15ff6; guest pending
+0x000175a0	1	key_ignore_175a0	key_handlers	compiles	game	confirmed		Unbound slot.
+0x000175a4	7	key_bump_counter_175a4	key_handlers	compiles	game	confirmed		Count presses of the debug counter key.
+0x000175ac	38	key_cycle_highlight_175ac	key_handlers	compiles	game	confirmed		Cycle the tactical highlight mode 0..11 while the map overlay is up; otherwise reset it.
+0x000175d4	47	key_refresh_slots_175d4	key_handlers	compiles	game	confirmed		Request a runtime slot refresh.
+0x00017604	97	key_pan_view_left_17604	key_handlers	compiles	game	confirmed		Pan the external view one step left.
+0x00017668	97	key_pan_view_right_17668	key_handlers	compiles	game	confirmed		Pan the external view one step right.
+0x000176cc	88	key_toggle_unit_marker_176cc	key_handlers	compiles	game	confirmed		Toggle the selected unit's marker while it is not destroyed.
+0x00017724	45	key_cockpit_mode6_17724	key_handlers	compiles	game	confirmed		Switch the cockpit to mode 6.
 0x00017754	517	update_trigger_hold_17754	game_helpers69	compiles	game	confirmed	decomp/tests/0x00017754.json	docs/compiler-abi.md; Track the trigger hold time for the selected station, firing the release notifications.; callers 1abbc@1ac77,5c518@5c79e; guest pending
+0x0001795c	68	key_digit0_1795c	key_handlers	compiles	game	confirmed		Digit keys 1..0 enter waypoint digits 0..9.
+0x000179a0	64	key_digit1_179a0	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x000179e0	64	key_digit2_179e0	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x00017a20	84	key_digit3_17a20	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x00017a74	84	key_digit4_17a74	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x00017ac8	84	key_digit5_17ac8	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x00017b1c	84	key_digit6_17b1c	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x00017b70	84	key_digit7_17b70	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x00017bc4	81	key_digit8_17bc4	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x00017c18	80	key_digit9_17c18	key_handlers	compiles	game	confirmed		Digit keys 1..0 enter waypoint digits 0..9.
+0x00017cc4	162	key_toggle_left_engine_17cc4	key_handlers	compiles	game	confirmed		Toggle the left engine.
+0x00017d68	162	key_toggle_right_engine_17d68	key_handlers	compiles	game	confirmed		Toggle the right engine.
+0x00017e0c	64	key_toggle_brakes_17e0c	key_handlers	compiles	game	confirmed		Toggle the wheel brakes while airborne.
+0x00017e4c	101	key_tactical_map_17e4c	key_handlers	compiles	game	confirmed		Show the tactical map page.
+0x00017eb4	92	key_briefing_page_17eb4	key_handlers	compiles	game	confirmed		Show the mission briefing page.
 0x00017f10	289	switch_player_mode_17f10	game_helpers66	compiles	game	confirmed	decomp/tests/0x00017f10.json	docs/compiler-abi.md; Switch the player unit's mode when no blocking state is active.; callers 601c@60d3; guest pending
+0x00017f38	248	key_next_aam_17f38	key_handlers	compiles	game	confirmed		Step to the next air-to-air weapon and show the weapon page.
+0x00018030	181	key_select_gun_18030	key_handlers	compiles	game	confirmed		Step through the air-to-air weapons until the gun is chosen.
+0x000180e8	45	key_cockpit_mode2_180e8	key_handlers	compiles	game	confirmed		Switch the cockpit to mode 2.
 0x00018118	154	toggle_hint_flag_18118	float_helpers3	compiles	game	confirmed	decomp/tests/0x00018118.json	docs/compiler-abi.md; Toggle the autopilot hint flag when the player is in the right state.; callers 7957c@79654; guest pending
+0x000181b4	163	key_next_agm_181b4	key_handlers	compiles	game	confirmed		Step to the next air-to-ground weapon.
+0x00018258	150	key_afterburner_on_18258	key_handlers	compiles	game	confirmed		Light the afterburner when an engine runs and the warning level is positive.
+0x000182f0	104	key_afterburner_off_182f0	key_handlers	compiles	game	confirmed		Cut the afterburner.
+0x00018358	70	key_afterburner_toggle_18358	key_handlers	compiles	game	confirmed		Toggle the afterburner between 0 and 1.
+0x000183a0	89	key_end_flight_183a0	key_handlers	compiles	game	confirmed		Pressing Esc twice ends the flight (unless the unit forbids it).
+0x000183fc	129	key_drag_chute_183fc	key_handlers	compiles	game	confirmed		Deploy the drag chute after touchdown at 20..150 knots.
+0x00018480	154	key_toggle_hold_18480	key_handlers	compiles	game	confirmed		Toggle the autopilot hold when the system is fitted.
 0x0001851c	96	fire_idle_action_1851c	game_helpers31	compiles	game	confirmed	decomp/tests/0x0001851c.json	docs/compiler-abi.md; Fire the one-shot action when the idle conditions hold.; callers 72944@72ce2,72944@72d3f; guest pending
+0x0001857c	16	key_toggle_map_grid_1857c	key_handlers	compiles	game	confirmed		Toggle the map grid overlay.
+0x0001858c	14	key_waypoint_next_1858c	key_handlers	compiles	game	confirmed		Step the open waypoint entry forward.
+0x0001859c	14	key_waypoint_previous_1859c	key_handlers	compiles	game	confirmed		Step the open waypoint entry back.
+0x000185ac	16	key_toggle_map_labels_185ac	key_handlers	compiles	game	confirmed		Toggle the map labels.
+0x000185bc	43	key_cycle_marker_185bc	key_handlers	compiles	game	confirmed		Cycle the tactical marker through its three codes.
+0x000185e8	323	key_release_ground_stores_185e8	key_handlers	compiles	game	confirmed		Below 5120 feet, drop every loaded ground store; drop tanks also report the release.
+0x0001872c	498	key_release_cell_stores_1872c	key_handlers	compiles	game	confirmed		Release the wingman stores of every unit in the selected unit's grid cell; the player's own stores fire normally.
+0x0001897c	112	key_toggle_slow_clock_1897c	key_handlers	compiles	game	confirmed		Toggle the slow clock; a linked session without the map overlay forces it off.
+0x000189ec	123	key_screenshot_189ec	key_handlers	compiles	game	confirmed		Save a screenshot under the first unused numbered name.
 0x00018a68	222	scan_nodes_near_unit_18a68	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00018a68.json	docs/compiler-abi.md; Advance the scene-node scan cursor (word 0x211ae2, starting at 0x2001) for the unit whose index is the signed word at 0x; callers 1d318@1d369,92f10@92f1b; guest pending
+0x00018b48	69	key_aid_next_member_18b48	key_handlers	compiles	game	confirmed		Next aid group member, or arm the group interval timer.
+0x00018b90	52	key_aid_previous_member_18b90	key_handlers	compiles	game	confirmed		Previous aid group member, or arm the timer in mode 1.
+0x00018bc4	324	key_nearest_target_18bc4	key_handlers	compiles	game	confirmed		Lock the nearest target: walk the whole target cycle once and keep the closest visible one.
+0x00018d08	59	key_next_target_18d08	key_handlers	compiles	game	confirmed		Step to the next target.
+0x00018d44	60	key_refresh_targets_18d44	key_handlers	compiles	game	confirmed		Refresh the target list without marking a change first.
+0x00018d80	50	key_attack_tick_18d80	key_handlers	compiles	game	confirmed		Debug: run one attack tick for the selected unit.
+0x00018db4	50	key_damage_tick_18db4	key_handlers	compiles	game	confirmed		Debug: run one damage tick for the selected unit.
+0x00018de8	52	key_toggle_tactical_display_18de8	key_handlers	compiles	game	confirmed		Toggle the full-screen tactical display.
+0x00018e1c	42	key_start_timer_18e1c	key_handlers	compiles	game	confirmed		Start the mission timer.
+0x00018e48	254	key_toggle_autothrottle_18e48	key_handlers	compiles	game	confirmed		Toggle the autothrottle: save throttle, afterburner and the view target state, or restore them.
+0x00018f48	67	key_page12_18f48	key_handlers	compiles	game	confirmed		Toggle page button 12 unless the autothrottle is on.
+0x00018f8c	55	key_page13_18f8c	key_handlers	compiles	game	confirmed		Page buttons.
+0x00018fc4	55	key_page4_18fc4	key_handlers	compiles	game	confirmed		Page buttons.
+0x00018ffc	42	key_radar_mode_next_18ffc	key_handlers	compiles	game	confirmed		Cycle the radar mode forward.
+0x00019028	42	key_radar_range_19028	key_handlers	compiles	game	confirmed		Cycle the radar range.
+0x00019054	55	key_toggle_scene_overlay_19054	key_handlers	compiles	game	confirmed		Toggle the scene overlay flag.
+0x0001908c	160	key_camera_dir1_1908c	key_handlers	compiles	game	confirmed		Keypad camera directions.
+0x0001912c	160	key_camera_dir2_1912c	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x000191cc	160	key_camera_dir4_191cc	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x0001926c	160	key_camera_dir8_1926c	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x0001930c	160	key_camera_dir10_1930c	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
+0x000193ac	160	key_camera_dir20_193ac	key_handlers	compiles	game	confirmed		Keypad camera directions.
+0x0001944c	164	key_cycle_detail_1944c	key_handlers	compiles	game	confirmed		Cycle the detail level 0 -> 1 -> 2 (-> high-detail handlers when available) -> 0.
+0x000194f0	129	key_camera_centre_194f0	key_handlers	compiles	game	confirmed		Centre the free camera, or leave a camera direction.
+0x00019574	55	key_page1_19574	key_handlers	compiles	game	confirmed		Page buttons.
+0x000195ac	52	key_page1_off_195ac	key_handlers	compiles	game	confirmed		Page buttons.
+0x000195e0	339	key_weapon_camera_195e0	key_handlers	compiles	game	confirmed		Weapon camera: follow a guided store when one is selected.
+0x00019734	135	key_target_camera_19734	key_handlers	compiles	game	confirmed		Target camera page.
+0x000197bc	135	key_wingman_camera_197bc	key_handlers	compiles	game	confirmed		Wingman camera page.
+0x00019844	55	key_toggle_view_label_19844	key_handlers	compiles	game	confirmed		Toggle the external view label.
+0x0001987c	117	key_pause_1987c	key_handlers	compiles	game	confirmed		Pause; in a linked session only an idle player can pause.
+0x000198f4	235	key_skip_time_198f4	key_handlers	compiles	game	confirmed		Skip time to the next waypoint when it is safe.
+0x000199e0	47	key_camera_zoom_199e0	key_handlers	compiles	game	confirmed		Zoom the external camera.
+0x00019a10	90	key_flyby_camera_19a10	key_handlers	compiles	game	confirmed		Fly-by camera.
 0x00019a80	312	run_flight_menu_19a80	flight_menu	compiles	game	confirmed	decomp/tests/0x0019a80.json	Recovered 2026-12-01 in flight_menu.c: acts on the in-flight menu choice (resume, quit program, end mission, REDO off/on), requesting the quit through announce_ready_56bdc in network games, then closes the menu view via 0x913dc; the cs: jump table is the five-way choice switch.
+0x00019bb8	55	key_toggle_197257_19bb8	key_handlers	compiles	game	confirmed		Plain toggles.
+0x00019bf0	57	key_map_message_all_19bf0	key_handlers	compiles	game	confirmed		Map message to everyone.
+0x00019c2c	78	key_map_message_team_19c2c	key_handlers	compiles	game	confirmed		Map message to the team in a linked team game.
+0x00019c7c	56	key_toggle_map_overlay_19c7c	key_handlers	compiles	game	confirmed		Toggle the map overlay word.
+0x00019cb4	74	key_layout_page_19cb4	key_handlers	compiles	game	confirmed		Page 10 when the cockpit layout is 1 or 2, else page 9.
+0x00019d00	52	key_page2_off_19d00	key_handlers	compiles	game	confirmed		Fixed page buttons.
+0x00019d34	52	key_page3_off_19d34	key_handlers	compiles	game	confirmed		Fixed page buttons.
+0x00019d68	118	key_rotate_pages_19d68	key_handlers	compiles	game	confirmed		Rotate pages 14 -> 15 -> 16 -> 14.
+0x00019de0	98	key_swap_pages_19de0	key_handlers	compiles	game	confirmed		Switch from page 9 to 10, else to 9.
+0x00019e44	52	key_page2_19e44	key_handlers	compiles	game	confirmed		Fixed page buttons.
+0x00019e78	55	key_page3_19e78	key_handlers	compiles	game	confirmed		Fixed page buttons.
+0x00019eb0	152	key_follow_camera_19eb0	key_handlers	compiles	game	confirmed		External camera following the selected object.
+0x00019f48	111	key_chase_camera_19f48	key_handlers	compiles	game	confirmed		Chase camera looking backwards.
+0x00019fb8	31	key_toggle_control_mode_19fb8	key_handlers	compiles	game	confirmed		Toggle the control mode; reset the menu when it turns off.
+0x00019fd8	81	key_cycle_sound_19fd8	key_handlers	compiles	game	confirmed		Cycle the sound mode off -> effects -> effects and music.
+0x0001a02c	5	key_music_1a02c	key_handlers	compiles	game	confirmed		Music keys.
+0x0001a034	5	key_music_1a034	key_handlers	compiles	game	confirmed		Music keys.
+0x0001a03c	5	key_music_1a03c	key_handlers	compiles	game	confirmed		Music keys.
+0x0001a044	91	key_rearm_1a044	key_handlers	compiles	game	confirmed		Training: rearm the selected aircraft.
+0x0001a0a0	65	key_toggle_invulnerable_1a0a0	key_handlers	compiles	game	confirmed		Training: toggle invulnerability.
+0x0001a0e4	24	key_refuel_1a0e4	key_handlers	compiles	game	confirmed		Training: refuel.
+0x0001a0fc	107	key_repeat_message_1a0fc	key_handlers	compiles	game	confirmed		Replay the mission's radio message.
+0x0001a168	55	key_toggle_197256_1a168	key_handlers	compiles	game	confirmed		Plain toggles.
+0x0001a1a0	55	key_toggle_1a6d1d_1a1a0	key_handlers	compiles	game	confirmed		Plain toggles.
+0x0001a1d8	10	key_scene_event30_1a1d8	key_handlers	compiles	game	confirmed		Camera scene events.
+0x0001a1e4	10	key_scene_event46_1a1e4	key_handlers	compiles	game	confirmed		Camera scene events.
+0x0001a1f0	10	key_scene_event47_1a1f0	key_handlers	compiles	game	confirmed		Camera scene events.
+0x0001a1fc	185	key_brighter_1a1fc	key_handlers	compiles	game	confirmed		Brighten the palette, capped at 0.9.
+0x0001a2b8	160	key_darker_1a2b8	key_handlers	compiles	game	confirmed		Darken the palette, floored at 0.1.
 0x0001a358	54	enter_mode_1a358	game_helpers78	compiles	game	confirmed	decomp/tests/0x0001a358.json	docs/compiler-abi.md; Enter the mode once: apply the argument to the driver and refresh its table.; callers 95e58@95f15; guest pending
 0x0001a390	57	leave_mode_1a390	game_helpers78	compiles	game	confirmed	decomp/tests/0x0001a390.json	docs/compiler-abi.md; Leave the mode: restore the saved driver parameters and refresh its table.; callers 95e58@95f1c; guest pending
 0x0001a3cc	176	step_demo_script_1a3cc	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001a3cc.json	docs/compiler-abi.md; Step the demo script at 0x122c80: when the expected key code 0x41f833 matches the current script byte, clear it and adva; callers 1cde8@1ce46; guest pending
 0x0001a47c	259	dispatch_pending_key_1a47c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001a47c.json	docs/compiler-abi.md; Dispatch the pending key byte 0x41f833: refresh the flag words 0x19843c (0x41f7ba / 0x41f7c6), 0x198420 (0x41f7c8) and 0; callers 1cde8@1ce4b; guest pending
 0x0001a580	1595	initialize_key_bindings_1a580	key_bindings	compiles	game	confirmed	decomp/tests/0x0001a580.json	Reset the default and modifier keyboard handlers and pending view values.
 0x0001abbc	195	try_fire_selected_weapon_1abbc	game_helpers53	compiles	game	confirmed	decomp/tests/0x0001abbc.json	docs/compiler-abi.md; Run the fire action when the selected weapon kind allows it.; callers 1cde8@1cf13; guest pending
+0x0001ac80	228	key_weapon_view_1ac80	key_handlers	compiles	game	confirmed		Weapon view: follow the store in flight, else the aircraft.
+0x0001ad78	243	key_orbit_view_1ad78	key_handlers	compiles	game	confirmed		Step through the five orbit views around the aircraft.
+0x0001ae6c	133	key_tracking_view_1ae6c	key_handlers	compiles	game	confirmed		Tracking view on the selected aircraft.
+0x0001aef4	272	key_cockpit_view_1aef4	key_handlers	compiles	game	confirmed		Cockpit view; pressed again it swaps between the forward cockpit (0x0c) and the free head (0x12).
+0x0001b004	131	key_look_back_1b004	key_handlers	compiles	game	confirmed		Look-back view from the cockpit.
+0x0001b088	417	key_wingman_view_1b088	key_handlers	compiles	game	confirmed		Wingman views 0x2b -> 0x3b -> 0x2c -> 0x2b, when the flight has at least two aircraft.
+0x0001b22c	594	key_drop_camera_1b22c	key_handlers	compiles	game	confirmed		Drop a fixed camera ahead of the aircraft (or of the tracked object) and watch it pass.
+0x0001b480	27	key_follow_selection_1b480	key_handlers	compiles	game	confirmed		Follow the tactical selection.
+0x0001b49c	8	key_scene_transition_1b49c	key_handlers	compiles	game	confirmed		Start the scene transition without following the selection (falls into 0x1b4a4).
 0x0001b4a4	441	start_selected_scene_transition	scene_view_dispatch	compiles	game	confirmed	decomp/tests/0x0001b4a4.json	Cycle the selected camera mode and start its transition; isolated guest differential.
 0x0001b52c	42	selected_unit_visible_1b52c	game_helpers4	compiles	game	confirmed	decomp/tests/0x0001b52c.json	docs/compiler-abi.md; ; callers 1b4a4@1b4ca,1b4a4@1b4d9; guest pending
+0x0001b6b0	1244	target_view_1b6b0	key_handlers	compiles	game	confirmed		Target view. In training it shows the range view; otherwise the selected store decides: missiles padlock the tactical selection, bombs look straight down, anything else cycles target views.
+0x0001bb8c	107	key_external_view_1bb8c	key_handlers	compiles	game	confirmed		External view of the selected aircraft.
+0x0001bbf8	505	key_flight_view_1bbf8	key_handlers	compiles	game	confirmed		Flight views: the next flight member, its leader's target (0x16) or its own target (0x17).
+0x0001bdf4	118	key_launched_weapon_view_1bdf4	key_handlers	compiles	game	confirmed		View of the last launched weapon.
+0x0001be6c	390	key_weapon_flight_view_1be6c	key_handlers	compiles	game	confirmed		Weapon in flight views 0x0f -> 0x10 -> 0x43 -> 0x44 -> 0x0f.
 0x0001c16c	609	pack_key_state_bits_1c16c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001c16c.json	docs/compiler-abi.md; Pack the low bits of two groups of key-state bytes into the bit sets at 0x2144aa and 0x2144ab. Byte 0x2144aa takes bit 0; callers 1cde8@1ce41; guest pending
 0x0001c3d0	361	latch_input_state_1c3d0	game_helpers41	compiles	game	confirmed	decomp/tests/0x0001c3d0.json	docs/compiler-abi.md; Latch the raw input state, clearing it when a menu or pause is active.; callers 1cde8@1ce50; guest pending
 0x0001c53c	9	dispatch_clear_latch_1c53c	flight_input_dispatch	verified	game	confirmed	decomp/tests/0x0001c53c.json	Clear the input repeat latch and AH. The indexed caller reloads AX and flags before using them.
+0x0001c570	153	key_rescale_clock_1c570	key_handlers	compiles	game	confirmed		Restart the mission clock scale after the timing steps ran.
 0x0001c60c	210	scale_words_1c60c	line_of_sight	compiles	game	confirmed	decomp/tests/0x0001c60c.json	docs/compiler-abi.md; Scale six signed words by the percentage in dword 0x122dc4.; callers 8b39c@8b51e; guest pending
 0x0001c780	1549	dispatch_flight_input_1c780	flight_input_dispatch	spliced	game	confirmed	decomp/tests/0x0001c780.json	Dispatch held buttons on their repeat timers; update throttle, rudder, and the view hat.
 0x0001cd90	85	adjust_level_1cd90	game_state_helpers	compiles	game	confirmed	decomp/tests/0x0001cd90.json	docs/compiler-abi.md; Adjust word 0x12b366 by the key flags and clamp it to 0x5a..0x7f.; callers 1cde8@1cfd0; guest pending
@@ -342,6 +464,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001df90	348	projectile_ground_test_1df90	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001df90.json	docs/compiler-abi.md; Ground impact test for the projectile REC (owner byte +0x27 must match byte 0x1a666b and the done flag +0x47 must be cle; callers 1d954@1daf8; guest pending
 0x0001e0ec	68	dispatch_record_event_1e0ec	game_helpers107	compiles	game	confirmed	decomp/tests/0x0001e0ec.json	docs/compiler-abi.md; Look up an event code for a record (position >> 8 as a 3-vector) and dispatch it unless the lookup returns -1.; callers 1df90@1e0e1; guest pending
 0x0001e130	53	forget_record_1e130	game_helpers5	compiles	game	confirmed	decomp/tests/0x0001e130.json	docs/compiler-abi.md; Forget the cached record pointer if it equals record index.; callers 5437c@543eb; guest pending
+0x0001e168	87	unrecovered_1e168		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x0001e1c0	68	point_in_box_1e1c0	game_helpers7	compiles	game	confirmed	decomp/tests/0x0001e1c0.json	docs/compiler-abi.md; Is the point inside the 16-bit box at box?; callers 1e214@1e268; guest pending
 0x0001e214	117	point_in_entry_boxes_1e214	probe_helpers1	compiles	game	confirmed	decomp/tests/0x0001e214.json	docs/compiler-abi.md; For an open entry, rotate the query point (x, y, z) by the entry's orientation (0..3) and walk the script cursor until o; callers 1e28c@1e334,1e3c4@1e432; guest pending
 0x0001e28c	311	refresh_node_progress_1e28c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001e28c.json	docs/compiler-abi.md; Walk the list at [0x137988] (next link at +4) and set flag byte 0x137a00. For every node read the plane cell for (+0x16,; callers 3dd30@3dd77; guest pending
@@ -509,6 +632,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0002e494	681	record_track_sample_2e494	game_helpers130	compiles	game	confirmed	decomp/tests/0x0002e494.json	Original 0x2e494 (681 bytes)
 0x0002e740	461	step_grid_cell_2e740	grid_cell_step	spliced	game	confirmed	decomp/tests/0x0002e740.json	docs/compiler-abi.md; Step one active grid cell with a rate: pick the advance helper, update it and report it in multiplayer.
 0x0002e910	57	grid_event_matches	world_grid_queries	compiles	game	confirmed	decomp/tests/0x0002e910.json	AL/DL truth table tested across all 65536 byte pairs
+0x0002f040	1679	unrecovered_2f040		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x0002f740	160	draw_markers_2f740	game_helpers17	compiles	game	confirmed	decomp/tests/0x0002f740.json	docs/compiler-abi.md; Draw every marker of the 16-byte table that is in range.; callers 3dd30@3e1e4; guest pending
 0x0002fbc4	895	set_general_view_2fbc4	general_view	compiles	game	confirmed	decomp/tests/0x0002fbc4.json	SetGenView: match the name against the 20 presets at 0x19bf80 (view type +0x4c) or, via the page table, the 40 view types at 0x19cbb0; copy the type fields, labels and jittered offsets into 0x19e4d8..; type 3 takes the alternative offsets and calls 0x316b8; the indirect call is only the unknown-type diagnostic; general_view.c
 0x0002ff44	720	read_sequence_lists_2ff44	seq_lists	compiles	game	confirmed	decomp/tests/0x0002ff44.json	Views.c seq2.dat reader: # records with three strings, ON flag and camera/scale/length lines up to END; Watcom C with the original tokenizer, stricmp and decimal reader; seq_lists.c
@@ -542,6 +666,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00032b90	202	select_key_view_f8_32b90	view_keys	spliced	game	confirmed	decomp/tests/0x00032b90.json	12-byte F8 stub tail-jumping to 0x32c04; the Ghidra body also holds the shared loop 0x32a7c..0x32b3b, recovered inside select_key_view_32c04. 39 original/C differential cases pass; private-Xvfb regression 4/4; golden equivalence pending.
 0x00032b9c	10	call_32c04_182af8	low_helpers	compiles	game	confirmed	decomp/tests/0x00032b9c.json	docs/compiler-abi.md; tail 0x32c04 with EAX=0x182af8; callers 95e58@95ff3; guest pending
 0x00032ba8	10	call_32c04_182afc	low_helpers	compiles	game	confirmed	decomp/tests/0x00032ba8.json	docs/compiler-abi.md; tail 0x32c04 with EAX=0x182afc; callers 4d668@4d6e7; guest pending
+0x00032bdc	7	unrecovered_32bdc		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00032c04	21	select_key_view_32c04	view_keys	spliced	game	confirmed	decomp/tests/0x00032c04.json	Entry jumps into its orphan loop body 0x32a7c..0x32b3b (between apply_camera_keys_3287c and the key stubs, no other entry); structured C searches 20 presets then 40 tracks by function-key name with signed-word cyclic cursors. 39 original/C differential cases pass; private-Xvfb regression 4/4; golden equivalence pending.
 0x00032de8	120	list_directory_names_32de8	game_helpers80	compiles	game	confirmed	decomp/tests/0x00032de8.json	docs/compiler-abi.md; List the files matching a path and mask into the 13-byte name table; returns the count.; callers 7a66c@7a68b; guest pending
 0x000335c0	89	net_new_baud_335c0	network_settings_callbacks	compiles	game	confirmed		Reviewed ASM: EAX widget, read text after clear/shutdown, cdecl df26f, accept one assignment in [1,4], else store ff. Callback slot 12b5f8, no direct callers. Watcom clean; 30 scoped compiled-C/original-ASM comparisons execute original scanner, four other callees modeled with mutation. EAX/flags/stack/integration unproved; hybrid excluded.
@@ -829,12 +954,17 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00046454	4171	apply_unit_event_46454	unit_event_dispatch	compiles	game	confirmed	decomp/tests/0x0046454.json	Apply unit and grid events, throttle repeat alerts and queue watched-unit messages.
 0x000474b8	683	report_unit_contact_474b8	contact_report	compiles	game	confirmed	decomp/tests/0x000474b8.json	Dispatch the unit event (0x46254) for contact kinds 1-6 between two objects; kind 3 adds height, range and bearing of the target group or site; contact_report.c
 0x00047764	259	queue_message_47764	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00047764.json	docs/compiler-abi.md; Queue a message in the 9-slot table at 0x12668e (0x14-byte slots: word +2 = SI id, +4 = DI, dwords +0xa/+0xe/+0x12 = EBX; callers 73ec@7492,2c600@2c6cc,46254@463cf; guest pending
+0x00047868	501	unrecovered_47868		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00047a60	447	unrecovered_47a60		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00047ee4	22	reset_pointer_126688	mid_helpers	compiles	game	confirmed	decomp/tests/0x00047ee4.json	docs/compiler-abi.md; byte 0x126654=0, dword 0x126688=0x12665c; callers 47f48@47f93; guest pending
+0x00047efc	48	key_waypoint_entry_47efc	key_handlers	compiles	game	confirmed		Open the waypoint entry unless it is already open (falls into 0x47f2c).
+0x00047f2c	28	unrecovered_47f2c		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00047f48	83	tick_countdown_47f48	game_helpers30	compiles	game	confirmed	decomp/tests/0x00047f48.json	docs/compiler-abi.md; Decrease the countdown word, by a third of the frame time when flagged.; callers 48064@4807c; guest pending
 0x00047f9c	29	sync_scene_marker	mid_helpers	compiles	game	confirmed	decomp/tests/0x00047f9c.json	docs/compiler-abi.md; 0x46070; clear byte 0x126655 when high word of 0x12668e is 0xff; callers 47fbc@48015,77c18@77c22; guest pending
 0x00047fbc	97	tick_countdown_47fbc	game_helpers31	compiles	game	confirmed	decomp/tests/0x00047fbc.json	docs/compiler-abi.md; Decrease the second countdown word unless device 0xb is in state 4.; callers 48064@4808a; guest pending
 0x00048020	68	advance_ticks_48020	game_helpers5	compiles	game	confirmed	decomp/tests/0x00048020.json	docs/compiler-abi.md; Advance the tick counter at 0x126658 by the frame time (a third in slow mode).; callers 77c90@77dc7; guest pending
 0x00048064	179	update_timers_48064	game_helpers38	compiles	game	confirmed	decomp/tests/0x00048064.json	docs/compiler-abi.md; Advance the countdowns and age the four 140-entry timer tables.; callers 3dd30@3e712; guest pending
+0x00048118	1165	unrecovered_48118		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x000485a8	245	transfer_link_485a8	draw_loops1	compiles	game	confirmed	decomp/tests/0x000485a8.json	docs/compiler-abi.md; Transfer the unit's link word (+0x158) from a to b.; callers 46454@46e13; guest pending
 0x000486a0	245	transfer_link_486a0	draw_loops1	compiles	game	confirmed	decomp/tests/0x000486a0.json	docs/compiler-abi.md; Transfer the unit's word at +0x146 from a to b.; callers 46454@47097; guest pending
 0x00048798	175	share_link_48798	game_helpers38	compiles	game	confirmed	decomp/tests/0x00048798.json	docs/compiler-abi.md; Set the target mode and share the link with an enemy-owned linked unit.; callers 46454@46daa,46454@46dc4; guest pending
@@ -850,6 +980,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00048e7c	464	update_tactical_text_entry_48e7c	tactical_text_entry	spliced	game	confirmed	decomp/tests/0x00048e7c.json	Draw and edit the tactical text prompt, then submit or cancel on a terminal key.
 0x0004904c	6	get_byte_4904c	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x0004904c.json	docs/compiler-abi.md; ; callers 1cde8@1ce2f,1cde8@1cef7; guest pending
 0x00049054	61	clear_tactical_accumulators	runtime_predicates	compiles	game	confirmed	decomp/tests/0x00049054.json	docs/compiler-abi.md; 40 isolated GCC32 guest cases memory and preserved registers pass; scratch EAX differs; Watcom/OMF and replay pending
+0x00049094	176	unrecovered_49094		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00049144	156	draw_widget_rect_49144	game_helpers110	compiles	game	confirmed	decomp/tests/0x00049144.json	docs/compiler-abi.md; Draw the outline of widget record idx: its centre (x,y) and size (w,h) become a rectangle; mode 0 when the record's kind; callers 3a3a8@3a566,646d4@6479b; guest pending
 0x00049228	2484	setup_mission_world_49228	mission_world	compiles	game	confirmed	decomp/tests/0x00049228.json	Mission world setup: config/theatre load or list reuse, unit and record tables, base placement, group flights and slots, side cells, player cell and watched group, slot clears and the start slot value.
 0x00049bdc	245	rebuild_group_tables_49bdc	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00049bdc.json	docs/compiler-abi.md; Rebuild the group tables from the list node reached by following the next links (+4) of P up to the word 0x125835 times:; callers 49228@49939,49228@499f9; guest pending
@@ -1078,11 +1209,13 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00056f30	60	forward_slot_message_56f30	game_helpers28	compiles	game	confirmed	decomp/tests/0x00056f30.json	docs/compiler-abi.md; Forward a message to 0x8f22c when its unit has a nonzero slot word.; callers 581b0@584dc; guest pending
 0x00056f6c	58	send_triple_56f6c	game_helpers12	compiles	game	confirmed	decomp/tests/0x00056f6c.json	docs/compiler-abi.md; Send the three words at 0x12583c (command 0x34).; callers 3dd30@3e2e7; guest pending
 0x00056fa8	35	copy_record_words_12583c	mid_helpers	compiles	game	confirmed	decomp/tests/0x00056fa8.json	docs/compiler-abi.md; words +1,+3,+5 to 0x12583c/3e/40; callers 581b0@584eb; guest pending
+0x00056fcc	26	unrecovered_56fcc		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00056fe8	17	flag_marker_zero	mid_helpers	compiles	game	confirmed	decomp/tests/0x00056fe8.json	docs/compiler-abi.md; byte 0x1264e1=1 when marker is 0; callers 581b0@584fa; guest pending
 0x00056ffc	52	all_ready_56ffc	game_helpers28	compiles	game	confirmed	decomp/tests/0x00056ffc.json	docs/compiler-abi.md; True when every ready word in table 0x1a5de0 is nonzero.; callers 57030@5707d; guest pending
 0x00057030	152	announce_ready_57030	game_helpers45	compiles	game	confirmed	decomp/tests/0x00057030.json	docs/compiler-abi.md; Announce readiness (command 0x36) until everyone answers or 100 ticks pass.; callers 3dd30@3e08d; guest pending
 0x000570c8	51	send_player_57_570c8	game_helpers12	compiles	game	confirmed	decomp/tests/0x000570c8.json	docs/compiler-abi.md; ; callers 581b0@58507; guest pending
 0x000570fc	19	mark_ready_570fc	game_helpers28	compiles	game	confirmed	decomp/tests/0x000570fc.json	docs/compiler-abi.md; Mark the ready word indexed by the message byte at +1 (table 0x1a5de0).; callers 581b0@58514; guest pending
+0x00057110	34	send_aid_clock_packet_57110	key_handlers	compiles	game	confirmed		Send the aid slow-clock state to the other players.
 0x00057134	9	copy_byte_57134	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00057134.json	docs/compiler-abi.md; Copy the byte at +1 of the record to 0x1a3649.; callers 581b0@58523; guest pending
 0x00057140	31	send_object_code_39	command_packets	compiles	game	confirmed	decomp/tests/0x00057140.json	docs/compiler-abi.md; Three-byte opcode 0x39 packet AX little-endian; original call 0xa3f74; guest dispatch unverified
 0x00057160	55	notify_unit_57160	game_helpers5	compiles	game	confirmed	decomp/tests/0x00057160.json	docs/compiler-abi.md; ; callers 581b0@58532; guest pending
@@ -1234,10 +1367,12 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00066548	1075	select_panel_target_66548	target_select	compiles	game	confirmed	decomp/tests/0x00066548.json	Re-triaged 2026-11-26: the old "segment registers/DOS interrupts" note was wrong; objdump scan finds no segment-register, interrupt or port instructions; 1 cs: jump table(s), i.e. a plain C switch. Not yet attempted: switch (rev 5 B3). Recovered 2026-11-28 in decomp/src/target_select.c.
 0x0006697c	330	select_cursor_mode_6697c	game_helpers67	compiles	game	confirmed	decomp/tests/0x0006697c.json	docs/compiler-abi.md; Pick the cursor mode from the player's selected station kind and the panel mode.; callers 66548@665d7; guest pending
 0x00066ac8	38	update_position_bin	record_transitions	compiles	game	confirmed	decomp/tests/0x00066ac8.json	docs/compiler-abi.md; host model; guest differential pending
+0x00066af0	129	unrecovered_66af0		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00066b74	126	within_unit_radius_66b74	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00066b74.json	docs/compiler-abi.md; Return 1 when the metric distance (0x23760) from the 8.8 fixed-point position at pos to the reference point is below the; callers 59fa4@5a1a7,5cbc8@5cef2,66548@66624; guest pending
 0x00066bf4	224	request_los_66bf4	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066bf4.json	docs/compiler-abi.md; Line-of-sight request from the viewpoint at 0x1a5bec to the object.; callers 65a88@65bcd,65d24@65de3,65e10@65e93; guest pending
 0x00066cd4	169	request_los_66cd4	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066cd4.json	docs/compiler-abi.md; Line-of-sight request from `object` to unit AX.; callers 291fc@29220,298f0@29942; guest pending
 0x00066d80	165	request_los_66d80	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066d80.json	docs/compiler-abi.md; As 0x66bf4 from the point at 0x21444c.; callers 62edc@63099; guest pending
+0x00066e30	704	unrecovered_66e30		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x000685ac	107	fill_random_table_685ac	game_helpers9	compiles	game	confirmed	decomp/tests/0x000685ac.json	docs/compiler-abi.md; Fill 300 entries of three words with sums of two random values.; callers 3cfc0@3d1ac,3cfc0@3d1b6; guest pending
 0x000689f0	56	copy_table_689f0	game_helpers5	compiles	game	confirmed	decomp/tests/0x000689f0.json	docs/compiler-abi.md; Copy the 20 three-byte entries of table 0x1f6eac to 0x1f6ef4.; callers 69fac@6a086,84b64@84b64; guest pending
 0x00068a28	1	nop_68a28	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00068a28.json	docs/compiler-abi.md; Empty stub (single ret).; callers 39254@392e6; guest pending
@@ -1602,6 +1737,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00082dd0	45	compact_ui_fragment	ui_operations	compiles	game	confirmed	decomp/tests/0x00082dd0.json	docs/compiler-abi.md; host model; guest differential pending
 0x00082e00	61	find_matching_ui_fragment	ui_operations	compiles	game	confirmed	decomp/tests/0x00082e00.json	docs/compiler-abi.md; host model; guest differential pending
 0x00082e40	483	rewrite_status_file_82e40	game_helpers130	compiles	game	confirmed	decomp/tests/0x00082e40.json	Original 0x82e40 (483 bytes)
+0x00083024	145	unrecovered_83024		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x000830b8	219	rewrite_settings_830b8	game_helpers46	compiles	game	confirmed	decomp/tests/0x000830b8.json	docs/compiler-abi.md; Rewrite the settings file with the status text lines appended.; callers 19a80@19adb,84aec@84aec; guest pending
 0x000831a4	89	store_scaled_vector_831a4	game_helpers20	compiles	game	confirmed	decomp/tests/0x000831a4.json	docs/compiler-abi.md; Store a vector, halved until every component fits in 16 bits.; callers 83a40@83aac; guest pending
 0x00083200	145	to_camera_space_83200	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00083200.json	docs/compiler-abi.md; Convert the world point (EDX, EBX, ECX) to camera-relative 8.8 fixed point for OUT (EAX): subtract the camera dwords 0x1; callers 83708@8370b; guest pending
@@ -1701,11 +1837,14 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000855c8	57	grid_clock_reaches_reference	record_callers	compiles	game	confirmed	decomp/tests/0x000855c8.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
 0x00085604	410	check_row_target_85604	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085604.json	Check the active row target against a scaled x87 distance; report through the GUI error hook and refresh the row target.
 0x000857bc	615	refresh_row_target_857bc	row_target	spliced	game	confirmed	decomp/tests/0x000857bc.json	docs/compiler-abi.md; Refresh a grid row for the kind of its current entry: wait entries finish or drain, land/launch change the row state, the watched player row steps on, move/attack/patrol/assign entries set mode, link, state or assignment, most paths ending in 0x8516c.; callers 85604@8578e, 85a24@85a56
+0x00085a24	58	unrecovered_85a24		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00085a60	260	unrecovered_85a60		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00085b70	63	reset_flags_85b70	game_helpers6	compiles	game	confirmed	decomp/tests/0x00085b70.json	docs/compiler-abi.md; ; callers 49228@4960b; guest pending
 0x00085bc8	168	classify_cell_85bc8	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085bc8.json	docs/compiler-abi.md; Classify the map cell at POS (two 16-bit coordinates): look up the cell byte in the grid at 0x134d8a (rows of 40, 10 uni; callers 73ec@74eb,3a268@3a2af; guest pending
 0x00085c90	104	page_row_85c90	game_helpers20	compiles	game	confirmed	decomp/tests/0x00085c90.json	docs/compiler-abi.md; Address of row `index` (6 bytes) in the selected unit's page table, or the default table.; callers 2a1fc@2a27b,86110@86188,86968@86a06; guest pending
 0x00085cf8	8	set_mode_85cf8	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00085cf8.json	docs/compiler-abi.md; ; callers 3ea0c@3ee3c; guest pending
 0x00085d00	369	next_weapon_slot_85d00	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085d00.json	docs/compiler-abi.md; Select the next weapon slot of the selected unit (signed word 0x1f71ca) whose weapon class byte (0x12bc94 + 0x91 * type); callers 17f10@17fa9,17f10@17fe1; guest pending
+0x00085e74	257	unrecovered_85e74		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00085f78	148	next_matching_slot_85f78	tactical_marks1	compiles	game	confirmed	decomp/tests/0x00085f78.json	docs/compiler-abi.md; Starting after the current slot (byte +0x1d7) of the player's unit, scan its 20 three-byte slots (+0x198) cyclically for; callers 86110@866a9; guest pending
 0x0008600c	179	find_next_slot_8600c	game_helpers47	compiles	game	confirmed	decomp/tests/0x0008600c.json	docs/compiler-abi.md; Find the next slot after the current one that holds the given kind.; callers 86110@8666b; guest pending
 0x000860c0	80	first_nonignored_activity_slot	record_callers	compiles	game	confirmed	decomp/tests/0x000860c0.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
@@ -1917,6 +2056,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00091f30	249	apply_orientation_input_91f30	game_helpers54	compiles	game	confirmed	decomp/tests/0x00091f30.json	docs/compiler-abi.md; Apply the pending yaw and roll input to the scene orientation.; callers 9357c@935c6,9357c@935de; guest pending
 0x0009202c	65	recompute_scene_extents_9202c	leaf_helpers3	compiles	game	confirmed	decomp/tests/0x0009202c.json	docs/compiler-abi.md; Recompute the two scene extents.; callers 94194@941aa,941bc@941d2; guest pending
 0x00092070	169	classify_angle_92070	game_helpers36	compiles	game	confirmed	decomp/tests/0x00092070.json	docs/compiler-abi.md; Classify the signed angle word into a -2..1 step (kept when out of range).; callers 942cc@942f4,94370@94398,94484@944a9; guest pending
+0x0009211c	309	unrecovered_9211c		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00092254	59	prepare_navigation_component	ui_secondary	compiles	game	confirmed	decomp/tests/0x00092254.json	docs/compiler-abi.md; host model; guest differential pending
 0x00092290	928	select_view_target_92290	game_helpers130	compiles	game	confirmed	decomp/tests/0x00092290.json	Original 0x92290 (928 bytes)
 0x00092668	793	select_target_object_92668	game_helpers130	compiles	game	confirmed	decomp/tests/0x00092668.json	Original 0x92668 (793 bytes)
@@ -1979,6 +2119,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00097a4c	69	init_chain_97a4c	game_helpers22	compiles	game	confirmed	decomp/tests/0x00097a4c.json	docs/compiler-abi.md; Load two string handles and reset the chain head.; callers 3dd30@3de0b; guest pending
 0x00097a94	131	apply_camera_record_97a94	game_helpers32	compiles	game	confirmed	decomp/tests/0x00097a94.json	docs/compiler-abi.md; Apply a 78-byte camera record through 0xa0ea8 and 0x9e0c4.; callers 97b18@97b51; guest pending
 0x00097b18	71	advance_camera_chain_97b18	camera_chain	spliced	game	confirmed	decomp/tests/0x00097b18.json	Both exits jump to the shared POP EDX/POP EBX/RET at 0x97a8e; structured C advances the float chain clock and applies records of depth >= 2 through apply_camera_record_97a94. 33 original/C differential cases pass; private-Xvfb regression 4/4; golden equivalence pending.
+0x00097b60	328	unrecovered_97b60		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00097ca8	102	read_camera_record_97ca8	game_helpers32	compiles	game	confirmed	decomp/tests/0x00097ca8.json	docs/compiler-abi.md; Copy the current 78-byte camera record to six output pointers.; callers 97064@970f1,97064@971c2; guest pending
 0x00097d10	125	update_box_view_97d10	game_helpers131	compiles	game	confirmed	decomp/tests/0x00097d10.json	docs/compiler-abi.md; Set the view origin to the centre of the box (x1, x2, y1, y2), latch its corners and run the 0xdc71b / 0xcdf48 box updat; callers 97dcc@97ea1; guest pending
 0x00097d90	48	draw_pair_97d90	scene_helpers	compiles	game	confirmed	decomp/tests/0x00097d90.json	docs/compiler-abi.md; 0xe30e0(0,x+1,y+1,EBX) and (6,x,y,EBX); callers 97dcc@97f1d; guest pending
@@ -1993,6 +2134,9 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00098280	31	reset_mode_98280	game_helpers6	compiles	game	confirmed	decomp/tests/0x00098280.json	docs/compiler-abi.md; ; callers 3ea0c@3eede; guest pending
 0x000982a0	50	select_handlers_982a0	game_helpers6	compiles	game	confirmed	decomp/tests/0x000982a0.json	docs/compiler-abi.md; ; callers 8b39c@8b4b5; guest pending
 0x000982d4	43	forward_sound_state_982d4	scene_helpers	compiles	game	confirmed	decomp/tests/0x000982d4.json	docs/compiler-abi.md; tail 0xde3b4(high word 0x12dcf6) when sound flags set; callers 3dd30@3dfc7; guest pending
+0x00098350	168	unrecovered_98350		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x000983f8	157	unrecovered_983f8		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00098498	26	unrecovered_98498		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x000984b4	39	reset_sound_state_984b4	scene_helpers	compiles	game	confirmed	decomp/tests/0x000984b4.json	docs/compiler-abi.md; 0xde4b0 if byte 0x420a72==2; dword 0x12dcfc=-1; byte 0x12dd00=1; callers 19a80@19ad6,3ea0c@3eed9; guest pending
 0x000984f0	25	alloc_zeroed_984f0	game_helpers6	compiles	game	confirmed	decomp/tests/0x000984f0.json	docs/compiler-abi.md; Allocate size bytes and clear them.; callers 6df0@6e03,7780@7794,2aef8@2af0b; guest pending
 0x0009850c	63	pool_alloc_zeroed_9850c	game_helpers6	compiles	game	confirmed		Object allocator installed in 0x12dd9c by 0x98558: take SIZE zeroed bytes from the top of the pool 0x214580 (remaining size 0x408580); fatal report 0x18ad24 when exhausted.
@@ -3129,6 +3273,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000d5fc8	52	note_value_d5fc8	game_helpers132	compiles	game	confirmed	decomp/tests/0x000d5fc8.json	docs/compiler-abi.md; When the flag at 0x15b968 is set, trace-call 0x1033c8 with the pointer at 0x420a6c and the value, and remember the low b; callers d5d18@d5da9; guest pending
 0x000d6024	53	midi_reset_channels_d6024	game_helpers87	compiles	game	confirmed	decomp/tests/0x000d6024.json	docs/compiler-abi.md; Send two controller messages on each of the 16 MIDI channels (reset sequence).; callers d5ec0@d5eef; guest pending
 0x000d605c	23	forward_trace_call_d605c	small_wrappers1	compiles	game	confirmed	decomp/tests/0x000d605c.json	docs/compiler-abi.md; Forward three register values to the AIL trace call 0x103c28 with the global handle at 0x420a6c.; callers d6024@d6038,d6024@d604a; guest pending
+0x000d6080	16	unrecovered_d6080		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x000d6090	679	integrate_attitude_d6090	attitude_rates	compiles	game	confirmed	decomp/tests/0x000d6090.json	Advance body rates, damp them and integrate angle rates (mode 1 or Euler angles); then 0xe9c00; attitude_rates.c
 0x000d6340	196	build_curve_tables_d6340	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6340.json	docs/compiler-abi.md; Fill three 64-entry byte tables (0x15b96c, 0x15b9ac, 0x15b9ec) with a rational response curve x / (1 + (1/k + c) * (1 - ; callers 1a358@1a37b,1a390@1a3b6; guest pending
 0x000d6410	26	sum_three_bytes	code_predicates	compiles	game	confirmed	decomp/tests/0x000d6410.json	docs/compiler-abi.md; Sum of the first three bytes.; callers d6478@d64e0,d6478@d6532; guest pending
@@ -3142,6 +3287,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000d66c2	358	poll_gameport_d66c2	gameport_poll	spliced	game	confirmed	decomp/tests/0x000d66c2.json	Poll active-low buttons, time RC axis pulses, and update moving averages.
 0x000d6960	541	poll_gameport_cursor_d6960	gameport_cursor	spliced	game	confirmed	decomp/tests/0x000d6960.json	Translate calibrated gameport axes and buttons to GUI cursor input.
 0x000d6b80	268	read_axis_d6b80	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6b80.json	docs/compiler-abi.md; Read an axis from the latched position 0x420dac against the calibration words 0x420db8 (centre), 0x420da8 (max) and 0x42; callers 1c780@1ca69,3d37c@3d3bb; guest pending
+0x000d6c8c	31	unrecovered_d6c8c		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x000d6cac	176	store_inverse_ratio_d6cac	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6cac.json	docs/compiler-abi.md; When bit 0 of byte 0x15bac0 is set, store 1 - clamp(r, 0, 1) as a float at OUT (EAX), r being the float ratio dword 0x42; callers 1c780@1c936,3d37c@3d3fc; guest pending
 0x000d6d5c	26	store_handle_if_enabled	code_predicates	compiles	game	confirmed	decomp/tests/0x000d6d5c.json	docs/compiler-abi.md; When bit 1 of byte 0x15bac0 is set store dword 0x420da0 at EAX; return whether it was.; callers 1c780@1cb3a,3d37c@3d43b; guest pending
 0x000d6dc4	43	init_module_d6dc4	engine_helpers3	compiles	game	confirmed	decomp/tests/0x000d6dc4.json	docs/compiler-abi.md; One-time module init; registers the exit handler at 0xd6da0.; callers d5d18@d5d39,d6e58@d6e9e,e28e8@e28ff; opt-in cold GCC probe now reaches recovered 0xd6df0 and records 0xd6da0 in guest cleanup stack; guest differential pending
