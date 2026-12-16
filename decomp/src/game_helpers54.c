@@ -161,3 +161,19 @@ void apply_orientation_input_91f30(void)
         EF_U16(0x0012db94u) = 0;
     }
 }
+
+/* 0x9199c, 25 bytes. Object handler installed at 0x158f74: shift the
+ * view back by one step in scene 0x36. */
+void shift_view_back_9199c(void)
+{
+    if (EF_U8(0x0012db9eu) == 0x36)
+        set_view_shift_dc334(0, 0, 0, 0, 0xffffffffu, 0xffffffffu);
+}
+
+/* 0x919b8, 25 bytes. Object handler installed at 0x158f78: shift the
+ * view forward by one step in scene 0x36. */
+void shift_view_forward_919b8(void)
+{
+    if (EF_U8(0x0012db9eu) == 0x36)
+        set_view_shift_dc334(0, 0, 0, 0, 1, 1);
+}

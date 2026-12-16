@@ -1,4 +1,9 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
+0x0009850c	pool_alloc_zeroed_9850c	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009850c (63 bytes); called through 0x12dd9c
+0x000a0b5c	store_page_text_a0b5c	EAX:uint32_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	page text handler; EAX kind, EDX text pointer; EAX and EDX clobbered
+0x000dbf24	env_day_flag_dbf24			ebx,ecx,edx,esi,edi,ebp	0	game type "day"; memory flag only; EAX preserved
+0x000dbf2c	env_unknown_game_type_dbf2c			ebx,ecx,edx,esi,edi,ebp	0	unknown game type; calls the message hook
+0x000e300f	format_buffer_putc_e300f	EAX:ef_addr32,EDX:uint32_t	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	Formatter sink from 0xe3022; EAX spec preserved, EDX old cursor
 0x000ee22c	decode_soft_x87_next_ee22c	[ESP+4]:uint32_t,[ESP+60]:uint32_t			0	Interrupt callers restore GPRs. The decoder uses saved segments and EIP at +4..+0x3c, then tail-dispatches with live x87 operand registers; callers ee1b0 and ee21f.
 0x0003a3a8	draw_tactical_contact_display_3a3a8	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x231f2 passes the signed widget index.
 0x00046454	apply_unit_event_46454	AX:int16_t,DX:int16_t,BX:uint16_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		esi,edi,ebp	8	The dispatch wrapper and network record handler both pass two callee-cleaned dwords.
@@ -613,7 +618,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000bc34f	run_if_available_bc34f	EAX:ef_addr32,EDX:ef_addr32,EBX:uint32_t	EAX:uint32_t	ecx,esi,edi,ebp	0	Original 0x000bc34f saves ECX/ESI; 0xfa6d3 returns stream in EAX, moved to ECX; 0xbc287 receives NAME/MODE/FLAGS/STREAM in EAX/EDX/EBX/ECX and returns EAX; callers bc36a@bc36d; docs/compiler-abi.md
 0x000bc36a	run_if_available_bc36a	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x000bc36a saves EBX, sets it to zero for 0xbc34f, restores it, and returns EAX; callers 9ea0@9fa4,a3dc@a3f7,357ec@3589f; docs/compiler-abi.md
 0x000bc465	digit_character	EAX:int32_t	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bc465 (12 bytes); Digit character for a value: +0x30, then +0x27 past '9'.; callers bc471@bc491,bc471@bc4ac,bc471@bc4b9; docs/compiler-abi.md
-0x000bc570	list_insert_head	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bc570 (36 bytes); Insert EAX at the head of the doubly linked list whose * head pointer is EBX and tail pointer EDX (previous at +0, next ; callers f6a8@f810,f6a8@f86b,fecc@ff7f; docs/compiler-abi.md
+0x000bc570	list_insert_head	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original 0x000bc570 (36 bytes); append EAX to the list with head pointer EDX and tail pointer EBX; EDX is clobbered when the list was not empty; callers f6a8@f810,f6a8@f86b,fecc@ff7f; docs/compiler-abi.md
 0x000bc5d0	list_count	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bc5d0 (21 bytes); Count nodes of the list at *EAX (next at +4).; callers 49228@494f9,49228@49509,b0f5c@b1505; docs/compiler-abi.md
 0x000bc5e8	list_nth	EAX:ef_addr32,EDX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bc5e8 (27 bytes); Node number EDX of the list at *EAX, or 0.; callers a3dc@a418,ab74@abc9,ab74@af46; docs/compiler-abi.md
 0x000bcb08	record_is_strong	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bcb08 (28 bytes); Byte +5 at least 0x32 (signed) and byte +6 nonzero.; callers bcc2c@bcc85,bcc2c@bccd4,bcc2c@bcd44; docs/compiler-abi.md

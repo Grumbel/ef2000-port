@@ -10,7 +10,7 @@
 /* Call the original allocator stored at 0x12dd9c. */
 static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
 {
-    return ((uint32_t (*)(uint32_t, uint32_t))EF_U32(0x0012dd9cu))(bytes, flags);
+    return guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), bytes);
 }
 
 /* 0x27544, 96 bytes. Draw a null-terminated list of 6-byte text entries, centered at x=160. */
@@ -122,7 +122,7 @@ void register_string_3c6c0(ef_addr32 text)
     copy = guest_fn_e2a94(EF_U32(0x001a2e70u));
     if (copy == 0)
         ui_report_missing_record(0x0018367cu);
-    ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132ab8u))(text, copy);
+    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), text, copy);
     EF_U32(0x001a2e6cu) = copy;
     guest_fn_3c5b8();
     guest_fn_e2af4(copy);
@@ -152,7 +152,7 @@ ef_addr32 duplicate_string_3ccec(ef_addr32 text)
     if (length == 0)
         return 0;
     copy = guest_fn_e2a94(length + 1u);
-    ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132ab8u))(text, copy);
+    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), text, copy);
     EF_U8(copy + length) = 0;
     return copy;
 }

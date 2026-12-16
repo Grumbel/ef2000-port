@@ -11,7 +11,7 @@
 /* 0x8ff48, 159 bytes. Create an effect record, link it at the head of the list and number it. */
 uint16_t create_effect_record_8ff48(void)
 {
-    ef_addr32 record = ((uint32_t (*)(uint32_t, uint32_t))EF_U32(0x0012dd9cu))(0x60u, 0);
+    ef_addr32 record = guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), 0x60u);
     ef_addr32 head;
     int32_t index;
 

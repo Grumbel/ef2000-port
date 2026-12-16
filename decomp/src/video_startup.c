@@ -11,8 +11,8 @@
 #define VIDEO_MISSING_LINEAR_MESSAGE EF_NATIVE_VIDEO_MISSING_LINEAR_MESSAGE
 #define VIDEO_BUFFER_ALLOCATION_MESSAGE EF_NATIVE_VIDEO_BUFFER_ALLOCATION_MESSAGE
 #else
-#define VIDEO_MISSING_LINEAR_MESSAGE ((ef_addr32)&g_video_missing_linear_message)
-#define VIDEO_BUFFER_ALLOCATION_MESSAGE ((ef_addr32)&g_video_buffer_allocation_message)
+#define VIDEO_MISSING_LINEAR_MESSAGE (ef_guest_address(&g_video_missing_linear_message))
+#define VIDEO_BUFFER_ALLOCATION_MESSAGE (ef_guest_address(&g_video_buffer_allocation_message))
 #endif
 
 /* 0xd1d40, 102 bytes. EAX width, EDX height; EBX/ECX/EDX and

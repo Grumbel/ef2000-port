@@ -214,7 +214,7 @@ void run_named_handler_da190(ef_addr32 table, ef_addr32 name)
     EF_U32(table + 0x1c0u) = name;
     while (guest_fn_a4380(EF_U32(table), name) != 0)
         table += 8u;
-    ((void (*)(void))EF_U32(table + 4u))();
+    guest_callptr0_x(EF_U32(table + 4u));
 }
 
 /* 0xdc250, 46 bytes. Toggle the page flag between 0 and 1 around the page callbacks. */
@@ -238,9 +238,17 @@ void toggle_page_dc250(void)
 void cycle_page_dc280(void)
 {
     guest_fn_eb35c();
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr_eax_x(EF_U32(0x0015b74cu), EF_U8(0x0015bdd1u));
+#else
     ((void (*)(uint32_t))EF_U32(0x0015b74cu))(EF_U8(0x0015bdd1u));
+#endif
     EF_U8(0x0015bdd1u) = (uint8_t)(EF_U8(0x0015bdd1u) + 1u);
     if (EF_U8(0x0015bdd1u) > 2)
         EF_U8(0x0015bdd1u) = 0;
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr_eax_x(EF_U32(0x0015b750u), EF_U8(0x0015bdd1u));
+#else
     ((void (*)(uint32_t))EF_U32(0x0015b750u))(EF_U8(0x0015bdd1u));
+#endif
 }

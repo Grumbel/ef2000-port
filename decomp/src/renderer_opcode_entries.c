@@ -169,7 +169,7 @@ static uint32_t read_object_stream_id(uint32_t index);
 
 static uint32_t read_object_stream_id(uint32_t index)
 {
-    ef_addr32 table = (ef_addr32)&g_script_queue_identifier;
+    ef_addr32 table = ef_guest_address(&g_script_queue_identifier);
     return EF_U16(table + index * 2u);
 }
 

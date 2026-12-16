@@ -29,32 +29,82 @@ typedef struct tactical_contact_pixels {
     int16_t friendly_count, other_count, neutral_count, highlighted_count;
 } tactical_contact_pixels;
 
+#ifndef EF_DECOMP_NATIVE
 extern ef_tactical_ring_offset g_contact_range_ring[36];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_contact_range_ring_ready;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_contact_style;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_show_ground_contacts;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_show_air_contacts;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_range_index;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_tactical_range_divisors[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_tactical_range_nm[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_compact_display;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_tactical_full_picture;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_highlight_unresolved;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_air_coverage_override;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_awacs_by_side[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_jstars_by_side[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_tactical_grid_to_world;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_tactical_world_to_grid;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_tactical_range_to_world;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern double g_tactical_contact_heading_scale;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern char g_tactical_awacs_label[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern char g_tactical_jstars_label[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern char g_tactical_contact_range_label[];
+#endif
 
+#ifdef EF_DECOMP_NATIVE
+/* 0x9d72c truncates ST0 toward zero; fistp then stores it exactly. */
+static int32_t truncate_contact_double(double value)
+{
+    return (int32_t)value;
+}
+#else
 static int32_t truncate_contact_double(double value);
 #pragma aux truncate_contact_double = \
     "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#endif
 
 static ef_world_grid_cell *contact_cell(int16_t index)
 {
@@ -94,7 +144,7 @@ static void contact_screen_position(const tactical_projection *view,
         load_sincos_dc7bc(contact_rotation());
     }
 
-    rotate_point_dc7e4((ef_addr32)(uintptr_t)&rotated, (int16_t)dx, (int16_t)dy);
+    rotate_point_dc7e4(ef_guest_address(&rotated), (int16_t)dx, (int16_t)dy);
     screen->x = view->x + (rotated.x >> 1);
     screen->y = view->y + (rotated.y >> 1);
 }
@@ -111,7 +161,7 @@ static void draw_contact_route(const tactical_projection *view, ef_addr32 player
         tactical_screen_position screen;
         uint8_t kind;
         const ef_grid_clock_point *route;
-        fetch_entry_pair_84e3c((ef_addr32)(uintptr_t)position,
+        fetch_entry_pair_84e3c(ef_guest_address(position),
                               (int16_t)((int32_t)g_grid_secondary_selector >> 16),
                               (uint8_t)i);
         route = ef_guest_memory_ptr(contact_cell(g_active_grid_index)->clock_base);
@@ -270,16 +320,16 @@ static void draw_air_contact(const tactical_projection *view, tactical_contact_p
     if (g_tactical_highlight_unresolved == 1 && contact_cell(index)->reset_state != 1)
         fill_clipped_diamond_e2c40(13, (int16_t)screen.x, (int16_t)screen.y, 2);
     load_sincos_dc7bc((uint16_t)(heading - g_tactical_view_yaw));
-    rotate_point_dc7e4((ef_addr32)(uintptr_t)&heading_tip, 0, 6);
+    rotate_point_dc7e4(ef_guest_address(&heading_tip), 0, 6);
     box_mode = grid_row_state_allowed(index) ? 1 : 3;
 
     if (side == 2) {
-        draw_marked_box_3bcc0(screen.x, screen.y, (ef_addr32)(uintptr_t)&heading_tip, 6, box_mode);
+        draw_marked_box_3bcc0(screen.x, screen.y, ef_guest_address(&heading_tip), 6, box_mode);
         append_contact_pixel(pixels->neutral, &pixels->neutral_count, screen, 7);
     } else if (side == 0 || side == 1 || side == 4) {
         int friendly = side != 4 && side == (uint16_t)view->side;
         uint16_t color = side == 4 ? 12 : tactical_contact_color(side, view, contact_cell(source_row));
-        draw_marked_box_3bcc0(screen.x, screen.y, (ef_addr32)(uintptr_t)&heading_tip,
+        draw_marked_box_3bcc0(screen.x, screen.y, ef_guest_address(&heading_tip),
                              friendly ? 1 : 9, box_mode);
         if (friendly)
             append_contact_pixel(pixels->friendly, &pixels->friendly_count, screen, color);
@@ -313,7 +363,7 @@ static void collect_air_contacts(const tactical_projection *view,
                 continue;
         }
         for (i = 0; i < 6; ++i) {
-            uint16_t slot = EF_U16((ef_addr32)(uintptr_t)contact_cell(row) + 0x50u + i * 2u);
+            uint16_t slot = EF_U16(ef_guest_address(contact_cell(row)) + 0x50u + i * 2u);
             if (slot != 0xffu && (int32_t)slot != (int32_t)g_grid_secondary_selector >> 16)
                 draw_air_contact(view, pixels, row, lookup_filtered_indexed_object((int16_t)slot));
         }
@@ -339,8 +389,8 @@ static void draw_contact_labels(const tactical_projection *view, const map_displ
 {
     int32_t left = view->x - (box->width >> 1);
     int32_t top = view->y - (box->height >> 1);
-    ef_addr32 awacs_label = (ef_addr32)(uintptr_t)g_tactical_awacs_label;
-    ef_addr32 jstars_label = (ef_addr32)(uintptr_t)g_tactical_jstars_label;
+    ef_addr32 awacs_label = ef_guest_address(g_tactical_awacs_label);
+    ef_addr32 jstars_label = ef_guest_address(g_tactical_jstars_label);
     int16_t i;
 
     if (g_tactical_compact_display != 0) {
@@ -358,7 +408,7 @@ static void draw_contact_labels(const tactical_projection *view, const map_displ
     }
     if (g_tactical_compact_display == 0) {
         draw_formatted_text_mode_48bb0(7, 1, (int16_t)(view->x + (box->width >> 1) - 30),
-            (int16_t)(top + 9), (ef_addr32)(uintptr_t)g_tactical_contact_range_label,
+            (int16_t)(top + 9), ef_guest_address(g_tactical_contact_range_label),
             (int32_t)g_tactical_range_nm[g_tactical_range_index]);
         draw_tactical_center(view);
         label_box_5fc80(widget);

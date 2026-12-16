@@ -58,7 +58,7 @@ void return_to_campaign_ba5c(void)
     g_target_group_index = g_campaign_target_choices[0].group;
     g_target_member_index = g_campaign_target_choices[0].member;
     g_reference_mirror[2] = (uint8_t)g_target_member_index;
-    EF_U16((ef_addr32)(uintptr_t)g_reference_mirror) = (uint16_t)g_target_group_index;
+    EF_U16(ef_guest_address(g_reference_mirror)) = (uint16_t)g_target_group_index;
     g_reference_mirror[3] = 0u;
     run_named_widget_a5bc();
     fill_mission_overview_9820();

@@ -10,7 +10,7 @@
 /* Call the original allocator stored at 0x12dd9c. */
 static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
 {
-    return ((uint32_t (*)(uint32_t, uint32_t))EF_U32(0x0012dd9cu))(bytes, flags);
+    return guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), bytes);
 }
 
 /* 0x880, 53 bytes. Issue DOS service 0x350b and return the result register. */

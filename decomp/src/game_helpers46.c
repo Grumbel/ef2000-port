@@ -108,7 +108,7 @@ void alloc_grid_table_82060(int16_t rows)
     int16_t i = 0;
 
     table = EF_U32(0x001fcb40u);
-    table = ((uint32_t (*)(uint32_t, uint32_t))EF_U32(0x0012dd9cu))((uint32_t)bytes, (uint32_t)bytes);
+    table = guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), (uint32_t)bytes);
     EF_U32(0x001fcb40u) = table;
     guest_fn_b3fb0(table, 0, (uint32_t)bytes);
     table = EF_U32(0x001fcb40u);

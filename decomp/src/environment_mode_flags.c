@@ -91,3 +91,16 @@ uint32_t env_day_dbef8(uint32_t eax)
     EF_U8(0x425bc5u) |= 0x08u;
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
 }
+
+/* 0xdbf24, 8 bytes, game type "day". */
+void env_day_flag_dbf24(void)
+{
+    EF_U8(0x425bc5u) |= 0x04u;
+}
+
+/* 0xdbf2c, 15 bytes. The game-type table's sentinel handler:
+ * "READCOLS ERROR: Game Type Unknown." */
+void env_unknown_game_type_dbf2c(void)
+{
+    guest_callptr1_x(EF_U32(0x132a74u), 0x190480u);
+}

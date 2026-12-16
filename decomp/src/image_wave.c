@@ -43,9 +43,9 @@ void wave_image_region_233c4(int16_t index, int16_t flags)
     copy = 0u;
     if (size < stack_used_dcb74()) /* Watcom's alloca() */
 #ifdef __WATCOMC__
-        copy = (ef_addr32)(uintptr_t)__alloca(size);
+        copy = ef_guest_address(__alloca(size));
 #else
-        copy = (ef_addr32)(uintptr_t)__builtin_alloca(size);
+        copy = ef_guest_address(__builtin_alloca(size));
 #endif
     if (flags == 0 || copy == 0u)
         return;

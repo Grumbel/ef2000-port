@@ -87,11 +87,11 @@ static void draw_map_route(int16_t x, int32_t center_y)
         ef_route_point point;
         const ef_grid_clock_point *route;
 
-        fetch_entry_pair_84e3c((ef_addr32)(uintptr_t)position, g_watched_unit, (uint8_t)i);
+        fetch_entry_pair_84e3c(ef_guest_address(position), g_watched_unit, (uint8_t)i);
         dx = (int16_t)((int32_t)((uint32_t)position[0] - g_player_x) >> 11);
         dy = (int16_t)((int32_t)((uint32_t)g_player_y - position[1]) >> 11);
         route = ef_guest_memory_ptr(map_grid_cell(g_active_grid_index)->clock_base);
-        rotate_point_dc7e4((ef_addr32)(uintptr_t)&point,
+        rotate_point_dc7e4(ef_guest_address(&point),
                            (int16_t)((int32_t)((uint32_t)dx * g_cockpit_map_scale) / 200),
                            (int16_t)((int32_t)((uint32_t)dy * g_cockpit_map_scale) / 200));
         append_spatial_slot((int16_t)(x + (point.x >> 1)),
@@ -138,7 +138,7 @@ void draw_cockpit_moving_map(int16_t index)
         int south = i >= 2;
         quad.texture[i].x = east ? 399 : 0;
         quad.texture[i].y = south ? 399 : 0;
-        rotate_point_dc7e4((ef_addr32)(uintptr_t)&quad.screen[i],
+        rotate_point_dc7e4(ef_guest_address(&quad.screen[i]),
                            (int16_t)((uint16_t)(east ? scale : 0) - offset_x),
                            (int16_t)((uint16_t)(south ? scale : 0) - offset_y));
     }
@@ -147,7 +147,7 @@ void draw_cockpit_moving_map(int16_t index)
         quad.screen[i].x += x;
         quad.screen[i].y += (int16_t)center_y;
     }
-    render_texture_stream_c4aeb((ef_addr32)(uintptr_t)&quad);
+    render_texture_stream_c4aeb(ef_guest_address(&quad));
     draw_map_line(x - 3, (int16_t)center_y, x + 3, (int16_t)center_y);
     draw_map_line(x, (int16_t)(center_y - 5), x, (int16_t)(center_y + 1));
 
@@ -158,11 +158,11 @@ void draw_cockpit_moving_map(int16_t index)
     if (g_cockpit_route_option_a || g_cockpit_route_option_b)
         draw_map_route(x, center_y);
 
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)position_label, (ef_addr32)(uintptr_t)g_cockpit_position_format,
+    guest_sprintf_a4342(ef_guest_address(position_label), ef_guest_address(g_cockpit_position_format),
                        g_player_x >> 11, g_player_y >> 11);
     draw_formatted_text_mode_48bb0(3, 1, (int16_t)(right - 29), (int16_t)(top + 9),
-                                   (ef_addr32)(uintptr_t)position_label);
+                                   ef_guest_address(position_label));
     draw_formatted_text_mode_48bb0(15, 1, (int16_t)(right - 30), (int16_t)(top + 9),
-                                   (ef_addr32)(uintptr_t)position_label);
+                                   ef_guest_address(position_label));
     label_box_5fc80(index);
 }

@@ -28,6 +28,7 @@ void reset_name_record_40e20(void)
     EF_U16(0x00137992u) = 1;
 }
 
+#ifndef EF_DECOMP_NATIVE /* the native runtime formats with host vsprintf */
 /* 0xa4342, 48 bytes. sprintf: format into buf (callback 0xa432f) and terminate it (cdecl, variadic). */
 int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...)
 {
@@ -42,6 +43,7 @@ int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...)
     EF_U8(buf + length) = 0;
     return (int32_t)length;
 }
+#endif
 
 /* 0xd5fc8, 52 bytes. When the flag at 0x15b968 is set, trace-call 0x1033c8 with the pointer at 0x420a6c and the value, and remember the low byte at 0x420a71. */
 void note_value_d5fc8(uint32_t value)

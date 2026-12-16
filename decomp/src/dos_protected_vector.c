@@ -61,10 +61,10 @@ uint64_t dos_call_2502_348(uint32_t vector)
 
     g_x32_dos_registers[0] = 0x2502u;
     g_x32_dos_registers[2] = vector;
-    dos_interrupt_with_segments((ef_addr32)(uintptr_t)g_x32_dos_registers,
-                                (ef_addr32)(uintptr_t)g_x32_dos_segments);
+    dos_interrupt_with_segments(ef_guest_address(g_x32_dos_registers),
+                                ef_guest_address(g_x32_dos_segments));
     /* The original replaces only the low word of EDX after loading the block address. */
-    selector = ((uint32_t)(uintptr_t)g_x32_dos_registers & 0xffff0000u) |
+    selector = (ef_guest_address(g_x32_dos_registers) & 0xffff0000u) |
                g_x32_dos_segments[0];
     return ((uint64_t)selector << 32) | g_x32_dos_registers[1];
 }

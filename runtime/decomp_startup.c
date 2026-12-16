@@ -10,6 +10,7 @@
 #include "decomp_image.h"
 #include "ef_heap_services.h"
 #include "ef_abi.h"
+#include "ef_environment_090.h"
 #include "ef_mem.h"
 #include "ef_gui_options_096.h"
 #include "ef_ui_thunks_089.h"
@@ -185,12 +186,12 @@ static void report_dos_message(const char *message)
 /* The two clumps each retain an index and packed data. Their temporary
  * manifests, three video buffers, two title pictures and a temporary
  * file buffer share the first-fit pool with the stack pool allocation
- * and up to 30 menu list buffers. Keep all blocks
+ * and every later game malloc (0xc3f70). Keep all blocks
  * below the DID directory and the emulated stack frames. */
 static struct {
     ef_addr32 start;
     uint32_t bytes;
-} startup_blocks[11 + 30];
+} startup_blocks[4096];
 static unsigned clump_count, startup_block_count;
 static ef_addr32 clump_descriptor;
 
@@ -205,16 +206,22 @@ static ef_addr32 allocate_startup_block(uint32_t size)
     ef_addr32 start = (next_allocation + requested_arena + 3u) & ~3u;
     unsigned i;
     if (size > NATIVE_HEAP_BASE ||
-        startup_block_count == sizeof(startup_blocks) / sizeof(startup_blocks[0]))
+        startup_block_count == sizeof(startup_blocks) / sizeof(startup_blocks[0])) {
+        fprintf(stderr, "ef2000-decomp: startup heap: %u bytes requested, %u blocks in use\n",
+                size, startup_block_count);
         stop_at_guest_boundary(0xc3f70u);
+    }
     size = size ? (size + 3u) & ~3u : 4u;
     for (i = 0; i < startup_block_count; ++i) {
         if (size <= startup_blocks[i].start - start)
             break;
         start = startup_blocks[i].start + startup_blocks[i].bytes;
     }
-    if (start > NATIVE_HEAP_BASE || size > NATIVE_HEAP_BASE - start)
+    if (start > NATIVE_HEAP_BASE || size > NATIVE_HEAP_BASE - start) {
+        fprintf(stderr, "ef2000-decomp: startup heap full: %u bytes requested at 0x%08x\n",
+                size, start);
         stop_at_guest_boundary(0xc3f70u);
+    }
     memmove(startup_blocks + i + 1, startup_blocks + i,
             (startup_block_count - i) * sizeof(*startup_blocks));
     ++startup_block_count;
@@ -1171,6 +1178,13 @@ void guest_dos_int_x(uint32_t interrupt, uint32_t in,
         EF_U32(out + 8u) = native_heap_end;
         return;
     }
+    /* AH=68h commit file (0xf44): host writes are not buffered by DOS,
+     * so the flush always succeeds with carry clear. */
+    if (interrupt == 0x21u && (EF_U32(in) & 0xff00u) == 0x6800u) {
+        memset(ef_decomp_memory_span(out, 28u), 0, 28u);
+        EF_U32(out) = EF_U32(in);
+        return;
+    }
     fatal_unexpected("DOS interrupt services before X-32 reconstruction");
 }
 
@@ -1318,7 +1332,13 @@ void guest_report_parser_enum_error(ef_addr32 format, ef_addr32 token, uint32_t 
         if (format == 0x191550u)
             stop_at_guest_boundary(0xeaab0u);
     }
-    fatal_unexpected("unknown menu file error");
+    {
+        const char *text = (const char *)ef_decomp_memory_span(format, 0x80u);
+        fprintf(stderr, "ef2000-decomp: game error 0x%08x \"%.*s\" (0x%08x, 0x%08x)\n",
+                format, text && memchr(text, 0, 0x80u) ? (int)strlen(text) : 0,
+                text ? text : "", token, context);
+    }
+    fatal_unexpected("game error report");
 }
 
 void guest_string_copy(ef_addr32 dest, ef_addr32 src)
@@ -1370,8 +1390,9 @@ void guest_tactcom_low_memory_8b417(ef_addr32 required, ef_addr32 missing)
 
 uint32_t guest_fn_9c858_arg(uint32_t name)
 {
-    if (!probing || !main_probe_active || (name != 0x0018b154u && name != 0x0018d57cu))
-        fatal_unexpected("TACTCOM getenv (0x9c858)");
+    const char *text = (const char *)ef_decomp_memory_span(name, 0x40u);
+    if (!probing || !main_probe_active || !text || !memchr(text, 0, 0x40u))
+        fatal_unexpected("getenv name (0x9c858)");
     return getenv_9c858(name);
 }
 
@@ -1522,25 +1543,127 @@ static void validate_localized_name(ef_addr32 name)
         fatal_unexpected("localized file callback path");
 }
 
+/* Page-script hooks (0x132ad4..0x132af4). 0x9e5ac resets them to the
+ * do-nothing routines at 0x9d770..0x9d780, and render_page_9e0c4 points
+ * 0x132af4 at one of the orientation setters in the 0x132af8 table. A and B
+ * are the EAX and EDX arguments. */
+static int run_page_hook(ef_addr32 fn, uint32_t a, uint32_t b)
+{
+    switch (fn) {
+    case 0x0009d770u: case 0x0009d774u: case 0x0009d77cu: return 1;
+    case 0x0009d780u: copy_head_9d780(a, b); return 1;
+    case 0x0009d794u: set_axis_9d794(a, b); return 1;
+    case 0x0009d7acu: set_axis_9d7ac(a, b); return 1;
+    case 0x0009d7d4u: set_clip_9d7d4((int32_t)a, (int32_t)b); return 1;
+    case 0x0009d80cu: set_axis_9d80c(a, b); return 1;
+    default: return 0;
+    }
+}
+
 uint32_t guest_callptr_eax_ret_x(ef_addr32 fn, uint32_t name)
 {
     if (fn == 0x000df21bu)
         return (uint32_t)read_stream_byte_df21b(name);
+    if (fn == 0x000984f0u) /* object allocation hook (0x12dd9c) */
+        return alloc_zeroed_984f0(name);
+    if (fn == 0x0009850cu)
+        return pool_alloc_zeroed_9850c(name);
+    if (fn == 0x0000e744u) /* parser allocation hook (0x121ebc) */
+        return alloc_cleared_e744(name);
+    if (fn == 0x0000e764u)
+        return log_alloc_e764(name);
+    if (fn == 0x0009cb20u) /* plain file-size hook after the menus */
+        return find_in_archives_9cb20(name);
     if (fn != 0x0009cf74u || EF_U32(0x00132ab4u) != fn)
         fatal_unexpected("unbound localized file-size callback");
     validate_localized_name(name);
     return size_localized_file_in_frame(name, TACTCOM_TEXT_FRAME);
 }
 
+/* Cockpit MFD button callbacks (offset +25 of the 54 records at
+ * 0x121fb4). They take the slot from 0x122880, so the EAX/EDX arguments
+ * of reinitialize_runtime_slots are ignored. */
+static int run_cockpit_slot_callback(ef_addr32 fn)
+{
+    switch (fn) {
+    case 0x00012ec8u: sync_flag_12ec8(); return 1;
+    case 0x00012f18u: select_cockpit_stores_panel(); return 1;
+    case 0x00012f9cu: select_auto_range(); return 1;
+    case 0x00012fecu: select_sea_eagle(); return 1;
+    case 0x0001303cu: step_cockpit_range(); return 1;
+    case 0x000130a0u: decrease_cockpit_range(); return 1;
+    case 0x00013108u: select_air_to_air_missile(); return 1;
+    case 0x00013148u: show_target_data(); return 1;
+    case 0x00013188u: select_radar_priority(); return 1;
+    case 0x000131d8u: select_height_radar(); return 1;
+    case 0x00013234u: select_sector_radar(); return 1;
+    case 0x0001328cu: select_view_up(); return 1;
+    case 0x000132c0u: select_view_forward(); return 1;
+    case 0x000132f8u: select_view_down(); return 1;
+    case 0x0001332cu: select_mfd1_attitude_ball(); return 1;
+    case 0x0001337cu: select_radar_zoom(); return 1;
+    case 0x000133ccu: toggle_mfd2(); return 1;
+    case 0x0001341cu: cycle_tiald_camera(); return 1;
+    case 0x000134a0u: select_tiald_field_of_view(); return 1;
+    case 0x00013510u: select_entry_lock_mode(); return 1;
+    case 0x000135ccu: toggle_tiald_fine_tracking(); return 1;
+    case 0x00013664u: select_tiald_laser(); return 1;
+    case 0x00013854u: select_tiald(); return 1;
+    case 0x00013988u: select_cockpit_map(); return 1;
+    case 0x00013a00u: select_cockpit_map_zoom(); return 1;
+    case 0x00013a50u: select_cockpit_map_centering(); return 1;
+    case 0x00013abcu: increase_jtids_range(); return 1;
+    case 0x00013b18u: decrease_jtids_range(); return 1;
+    case 0x00013b6cu: select_jtids_ground_contacts(); return 1;
+    case 0x00013bbcu: select_jtids_air_contacts(); return 1;
+    case 0x00013c0cu: select_map_waypoints(); return 1;
+    case 0x00013c5cu: select_map_target(); return 1;
+    case 0x00013cacu: select_mfd2_attitude_ball(); return 1;
+    case 0x00013cfcu: toggle_mfd3(); return 1;
+    case 0x00013d4cu: show_stores_page(); return 1;
+    case 0x00013d8cu: select_cockpit_text_panel(); return 1;
+    case 0x00013dd4u: show_engine_page(); return 1;
+    case 0x00013e14u: select_cockpit_radar_panel(); return 1;
+    case 0x00013eb4u: increase_dass_range(); return 1;
+    case 0x00013f08u: decrease_dass_range(); return 1;
+    case 0x00013f5cu: show_fuel_page(); return 1;
+    case 0x00013f9cu: show_autopilot_page(); return 1;
+    case 0x00013ff0u: toggle_autopilot(); return 1;
+    case 0x00014124u: cycle_autopilot_mode(); return 1;
+    case 0x0001442cu: select_autopilot_axis(); return 1;
+    case 0x00014504u: autopilot_higher(); return 1;
+    case 0x00014830u: autopilot_lower(); return 1;
+    case 0x00014ba0u: select_ecm(); return 1;
+    case 0x00014c0cu: select_mfd3_attitude_ball(); return 1;
+    default: return 0;
+    }
+}
+
 void guest_callptr_eaxedx_x(ef_addr32 fn, uint32_t name, uint32_t dest)
 {
     uint32_t result;
+    if (run_cockpit_slot_callback(fn))
+        return;
+    if (run_page_hook(fn, name, dest))
+        return;
     if (fn == 0x000df244u) {
         scan_stream_unget_df244(name, dest);
         return;
     }
     if (fn == 0x000fa804u) {
         (void)format_stream_putc_fa804(name, dest);
+        return;
+    }
+    if (fn == 0x000e300fu) {
+        (void)format_buffer_putc_e300f(name, dest);
+        return;
+    }
+    if (fn == 0x000a0b5cu) {
+        store_page_text_a0b5c(name, dest);
+        return;
+    }
+    if (fn == 0x0009cbc4u) { /* plain file-read hook after the menus */
+        (void)try_handlers_9cbc4(name, dest);
         return;
     }
     if (fn != 0x0009cfa4u || EF_U32(0x00132ab8u) != fn)
@@ -1734,15 +1857,18 @@ uint32_t guest_fn_9cde8(ef_addr32 dest, uint32_t count, uint32_t owner)
     const uint32_t stream = stream_allocated;
     if (x32_probe_active && clump_count == 2u && !stream && owner == 100u) {
         uint32_t bytes = read_handle_a79d4(0, 0, 0, 0, owner, count, dest);
+        /* Short reads end buffered text files; only the clump loaders
+         * treat them as errors. */
         if (bytes != count) {
             if (dest == 0x484160u)
                 stop_at_guest_boundary(0xeaab0u);
             if (dest == 0x474368u || dest == native_playback_size_cell)
                 stop_at_guest_boundary(0xeaaf4u);
-            stop_at_guest_boundary(0xaa5c4u);
         }
         return bytes;
     }
+    if (probing && main_probe_active && (!stream_allocated || dest != stream + 0x451u))
+        return read_bytes_9cde8(dest, count, owner);
     if (!probing || !main_probe_active || !stream_allocated ||
         dest != stream + 0x451u || count != 0x100u || owner != 100u ||
         !ef_decomp_memory_span(dest, count) ||
@@ -2692,8 +2818,12 @@ uint32_t guest_callptr_eaxedx_ret_x(ef_addr32 fn, uint32_t a, uint32_t b)
         validate_localized_name(a);
         return size_localized_file_in_frame(a, TACTCOM_TEXT_FRAME);
     }
-    if (fn == 0xea1e8u && clump_descriptor)
+    if (fn == 0xea1e8u)
         return (uint32_t)compare_dwords(a, b);
+    if (fn == 0x0009cbc4u)
+        return try_handlers_9cbc4(a, b);
+    if (fn == 0x0009cb20u)
+        return find_in_archives_9cb20(a);
     stop_at_guest_boundary(fn);
     return 0u;
 }
@@ -2844,7 +2974,11 @@ void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
         place_virtual_mouse(virtual_mouse.x, virtual_mouse.y, virtual_mouse.buttons);
         break;
     default:
-        fatal_unexpected("unsupported INT 33h mouse function");
+        /* Mouse drivers ignore functions they do not know and return the
+         * registers unchanged; the joystick probe at 0xd9b30 relies on it
+         * (AX 0x607f..0x707f only change when its device driver answers). */
+        out[0] = EF_U32(in[3] + 10u);
+        break;
     }
 }
 
@@ -2996,8 +3130,9 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     }
     if (dispatch_gui_jump_thunk(fn))
         return;
-    /* The linear VGA drivers share both logical pages. */
-    if (arg > 1u)
+    /* The linear VGA drivers ignore the logical page; 0xdc280 cycles
+     * three of them. */
+    if (arg > 2u)
         stop_at_guest_boundary(fn);
     switch (fn) {
     case 0xc399cu: select_buffer_15b758_both(); break;
@@ -3046,7 +3181,129 @@ ef_addr32 native_iff_frame(void)
  * (0xc3150, 0xc3170, 0xc31cc) is not recovered yet. */
 void guest_callptr0_x(ef_addr32 fn)
 {
+    if (run_cockpit_slot_callback(fn))
+        return;
+    if (fn == 0x0009d770u || fn == 0x0009d77cu)
+        return;
     switch (fn) {
+    case 0x000d6960u: poll_gameport_cursor_d6960(); break; /* input poll hook 0x15bab8 */
+    case 0x000fc8c0u: break; /* nop_fc8c0: default renderer frame callback */
+    case 0x00058fa4u: draw_cockpit_panels_58fa4(); break;
+    /* Game types (0x15bd40 table, env_game_type_da5cc). */
+    case 0x000dbe28u: env_corridor_dbe28(); break; /* normal */
+    case 0x000dbe30u: (void)env_planet2_dbe30(0u); break; /* corridor */
+    case 0x000dbe54u: env_space_dbe54(); break; /* planet2 */
+    case 0x000dbe5cu: (void)env_spacecorr_dbe5c(0u); break; /* space */
+    case 0x000dbe80u: (void)env_rings_dbe80(0u); break; /* spacecorr */
+    case 0x000dbeacu: (void)env_moon_dbeac(0u); break; /* rings */
+    case 0x000dbedcu: env_inferno_dbedc(); break; /* moon */
+    case 0x000dbee4u: env_shield_dbee4(); break; /* inferno */
+    case 0x000dbeecu: env_city_dbeec(); break; /* shield */
+    case 0x000dbef4u: break; /* city, building, cyber1: ret */
+    case 0x000dbef8u: (void)env_day_dbef8(0u); break; /* night */
+    case 0x000dbf24u: env_day_flag_dbf24(); break; /* day */
+    case 0x000dbf2cu: env_unknown_game_type_dbf2c(); break; /* unknown */
+    /* Level-text commands (0x15bb78 table, run_named_handler_da190). */
+    case 0x000da1b4u: env_darkside_fade_da1b4(); break; /* fade_n_range */
+    case 0x000da2b0u: (void)env_clouds_da2b0(0u); break; /* darkside_fade */
+    case 0x000da2b8u: env_altitude_da2b8(); break; /* clouds */
+    case 0x000da360u: env_altitude2_da360(); break; /* altitude */
+    case 0x000da408u: env_ground_da408(); break; /* altitude2 */
+    case 0x000da4b0u: env_ceiling_da4b0(); break; /* ground */
+    case 0x000da518u: env_planet_number_da518(); break; /* ceiling */
+    case 0x000da580u: env_game_type_da580(); break; /* planet_number */
+    case 0x000da5ccu: env_game_type_da5cc(); break; /* game_type */
+    case 0x000da644u: env_load_pal_da644(); break; /* load_pal */
+    case 0x000da748u: env_load_cock_pal_da748(); break; /* load_cock_pal */
+    case 0x000da7fcu: env_load_missile_palette_da7fc(); break; /* load_darkside_pal */
+    case 0x000da8c4u: env_load_missile_pal_da8c4(); break; /* load_missile_pal */
+    case 0x000da964u: env_world_name_da964(); break; /* set_darkside_values */
+    case 0x000dabc8u: env_map_name_dabc8(); break; /* set_world_name */
+    case 0x000da9d4u: env_xmap_name_da9d4(); break; /* set_map_name */
+    case 0x000daa5cu: env_mmap_name_daa5c(); break; /* set_xmap_name */
+    case 0x000dab40u: env_ref_point_dab40(); break; /* set_mmap_name */
+    case 0x000dac2cu: env_ref_point_dac2c(); break; /* ref_point */
+    case 0x000dad4cu: env_lightning_point_dad4c(); break; /* lightning_point */
+    case 0x000dae40u: env_set_nb_craters_dae40(); break; /* set_nb_craters */
+    case 0x000daef4u: env_load_craters_daef4(); break; /* load_craters */
+    case 0x000db0b4u: env_load_player_virtual_db0b4(); break; /* load_smoke */
+    case 0x000db16cu: env_load_player_db16c(); break; /* load_player_virtual */
+    case 0x000db114u: env_load_player_sort_db114(); break; /* load_player */
+    case 0x000db1c4u: env_set_flak_count_db1c4(); break; /* load_player_sort */
+    case 0x000db21cu: env_load_flak_db21c(); break; /* set_nb_flak */
+    case 0x000db808u: env_load_flak_db808(); break; /* load_flak */
+    case 0x000db8a8u: env_unfix_horizon_db8a8(); break; /* fix_horizon */
+    case 0x000db8b0u: (void)env_load_horizon_db8b0(0u); break; /* unfix_horizon */
+    case 0x000db8bcu: env_load_horizon_db8bc(); break; /* load_horizon */
+    case 0x000db28cu: env_heavenly_body_db28c(); break; /* heavenly_body */
+    case 0x000db4d4u: env_sun_flare_db4d4(); break; /* sun_flare */
+    case 0x000db654u: env_tmsun_flare_db654(); break; /* tmsun_flare */
+    case 0x000db420u: env_cloud_fade_db420(); break; /* sun_texture */
+    case 0x000db730u: env_cloud_fade_db730(); break; /* cloud_fade */
+    case 0x000dba40u: env_missile_hit_dba40(); break; /* cannon_hit */
+    case 0x000dbb70u: env_bomb_hit_dbb70(); break; /* missile_hit */
+    case 0x000dbca0u: env_craft_hit_building_dbca0(); break; /* bomb_hit */
+    case 0x000db9a8u: env_craft_hit_ground_db9a8(); break; /* craft_hit_building */
+    case 0x000db95cu: env_craft_hit_water_db95c(); break; /* craft_hit_ground */
+    case 0x000db9f4u: env_cannon_hit_concrete_db9f4(); break; /* craft_hit_water */
+    case 0x000dbad8u: env_cannon_hit_ground_dbad8(); break; /* cannon_hit_concrete */
+    case 0x000dba8cu: env_cannon_hit_water_dba8c(); break; /* cannon_hit_ground */
+    case 0x000dbb24u: env_missile_hit_concrete_dbb24(); break; /* cannon_hit_water */
+    case 0x000dbc08u: env_missile_hit_ground_dbc08(); break; /* missile_hit_concrete */
+    case 0x000dbbbcu: env_missile_hit_water_dbbbc(); break; /* missile_hit_ground */
+    case 0x000dbc54u: env_bomb_hit_concrete_dbc54(); break; /* missile_hit_water */
+    case 0x000dbd38u: env_bomb_hit_ground_dbd38(); break; /* bomb_hit_concrete */
+    case 0x000dbcecu: env_bomb_hit_water_dbcec(); break; /* bomb_hit_ground */
+    case 0x000dbd84u: env_depth_fade_dbd84(); break; /* bomb_hit_water */
+    case 0x000da224u: env_coltab_da224(); break; /* depth_fade */
+    case 0x000dbff8u: env_coltab_dbff8(); break; /* coltab */
+    case 0x000dc094u: env_init3d_file_dc094(); break; /* init3d_file */
+    case 0x000dc124u: env_east_west_palettes_dc124(); break; /* east_west_palettes */
+    case 0x000db32cu: parse_angle_line_db32c(); break; /* setsun */
+    case 0x000dbdd0u: env_normal_dbdd0(); break; /* unknown command */
+    /* Mission-file commands (0x127b34 table, dispatch_command_50f54). */
+    case 0x00052128u: note_extension_52128(); break; /* unc_start */
+    case 0x000511f8u: way_511f8(); break; /* way */
+    case 0x000512a8u: world_512a8(); break; /* world */
+    case 0x0005158cu: type_5158c(); break; /* type */
+    case 0x00051180u: store_way_51180(); break; /* storeway */
+    case 0x00051230u: store_world_51230(); break; /* storeworld */
+    case 0x00051514u: store_type_51514(); break; /* storetype */
+    case 0x0005154cu: over_type_5154c(); break; /* overtype */
+    case 0x00051268u: over_world_51268(); break; /* overworld */
+    case 0x000511b8u: over_way_511b8(); break; /* overway */
+    case 0x000515acu: start_515ac(); break; /* start */
+    case 0x00051628u: over_start_51628(); break; /* overstart */
+    case 0x000519f0u: angles_519f0(); break; /* angles */
+    case 0x00051a30u: speed_51a30(); break; /* speed */
+    case 0x00051aa0u: target_51aa0(); break; /* targ */
+    case 0x00051a48u: set_id_number_51a48(); break; /* setidnum */
+    case 0x00051a60u: set_mobile_id_51a60(); break; /* setmobileid */
+    case 0x00051d18u: timer_51d18(); break; /* timer */
+    case 0x000516fcu: plane_516fc(); break; /* plane */
+    case 0x00051740u: weapons_51740(); break; /* weapons */
+    case 0x00051f60u: default_weapons_51f60(); break; /* default_weapons */
+    case 0x00052160u: set_cruise_52160(); break; /* setcruise */
+    case 0x00051a78u: countdown_51a78(); break; /* countdown */
+    case 0x000517b0u: complete_517b0(); break; /* complete */
+    case 0x00051d30u: set_bob_semaphore_51d30(); break; /* setbob */
+    case 0x00051e6cu: set_global_semaphore_51e6c(); break; /* setglob */
+    case 0x00051f68u: flak_51f68(); break; /* flak */
+    case 0x0005202cu: message_5202c(); break; /* message */
+    case 0x000520b0u: set_time_520b0(); break; /* settime */
+    case 0x00051f58u: world_exit_51f58(); break; /* worldexit */
+    case 0x00051c48u: store_start_51c48(); break; /* storestart */
+    case 0x00051cc8u: restore_start_51cc8(); break; /* restorestart */
+    case 0x00051958u: store_last_position_51958(); break; /* storelastpos */
+    case 0x00051c88u: store_angles_51c88(); break; /* storeangles */
+    case 0x00051cf0u: restore_angles_51cf0(); break; /* restoreangles */
+    case 0x00051218u: sprite_num_51218(); break; /* sprite_num */
+    case 0x000527c4u: if_527c4(); break; /* if */
+    case 0x00052a70u: return_52a70(); break; /* return */
+    case 0x000529dcu: set_parameter_529dc(); break; /* setpar */
+    case 0x00052694u: misplaced_else_52694(); break; /* else */
+    case 0x00051364u: add_shape_51364(); break; /* addshape */
+    case 0x00051440u: add_exact_shape_51440(); break; /* xaddshape */
     /* Polygon edge steppers (0x486da0). */
     case 0x00101040u: advance_affine_edges_101040(); break;
     /* Polygon span drawers (0x486da4). */
@@ -3068,6 +3325,8 @@ void guest_callptr0_x(ef_addr32 fn)
 
 uint32_t guest_callptr0_ret_x(ef_addr32 fn)
 {
+    if (fn == 0x0009d778u)
+        return return_zero_9d778();
     if (fn == 0xc1cbcu)
         return read_ilbm_header_c1cbc();
     if (fn == 0xe28e0u) {
@@ -3109,32 +3368,68 @@ uint32_t guest_fn_fa02c_x(uint32_t handle, uint32_t dest)
 }
 void guest_callptr_esi_frame_x(ef_addr32 fn, uint32_t esi, uint32_t frame_arg)
 {
-    (void)esi; (void)frame_arg;
+    if (fn == 0x000c4e3bu) {
+        normalize_scene_record_c4e3b(esi, frame_arg);
+        return;
+    }
     stop_at_guest_boundary(fn);
 }
 
 uint32_t guest_callptr_stack1_ret_x(ef_addr32 fn, uint32_t arg)
 {
-    (void)arg;
+    /* Script record lookup hook 0x132b14. */
+    switch (fn) {
+    case 0x0016010eu: return (uint32_t)record_word_16010e(0, 0, 0, 0, arg);
+    case 0x0009e08cu: return EF_U32(0x0041714cu); /* the value 0x9e094 saved */
+    default: break;
+    }
     stop_at_guest_boundary(fn);
     return 0u;
 }
 
+/* Renderer object handlers (0xc3f88 table): EBX type, ESI object index. */
 void guest_callptr_ebxesi_x(ef_addr32 fn, uint32_t kind, uint32_t index)
 {
-    (void)kind; (void)index;
+    (void)kind;
+    switch (fn) {
+    case 0x000c5551u: render_object_stream_a_c5551(index); return;
+    case 0x000c5681u: render_object_stream_b_c5681(index); return;
+    case 0x000c547fu: renderer_toggle_opcode_a_c547f(index); return;
+    case 0x000c549eu: renderer_reset_opcode_a_c549e(index); return;
+    case 0x000c54b7u: renderer_toggle_opcode_b_c54b7(index); return;
+    case 0x000c54d6u: renderer_reset_opcode_b_c54d6(index); return;
+    case 0x000c552eu: scale_entry_c552e(index); return;
+    case 0x000c565eu: scale_entry_c565e(index); return;
+    case 0x000c5518u: load_parameters_scale_entry_c5518(index); return;
+    case 0x000c5648u: load_parameters_scale_entry_c5648(index); return;
+    default: break;
+    }
     stop_at_guest_boundary(fn);
+}
+
+/* Raster point hooks (0xfc894/0xfc898): EBX x, ESI y, CH colour. */
+void guest_callptr_point_x(ef_addr32 fn, uint32_t x, uint32_t y, uint8_t colour)
+{
+    switch (fn) {
+    case 0x000fedccu: put_pixel_fedcc(y, x, colour); return;
+    case 0x000feddcu: put_block2_feddc(y, x, colour); return;
+    default: stop_at_guest_boundary(fn);
+    }
 }
 
 void guest_callptr3r_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c)
 {
-    (void)a; (void)b; (void)c;
+    (void)c;
+    if (run_page_hook(fn, a, b))
+        return;
     stop_at_guest_boundary(fn);
 }
 
 void guest_callptr4_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    (void)a; (void)b; (void)c; (void)d;
+    (void)c; (void)d;
+    if (run_page_hook(fn, a, b))
+        return;
     stop_at_guest_boundary(fn);
 }
 
@@ -3142,8 +3437,16 @@ void guest_callptr4_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t
 uint32_t guest_callptr4_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
     switch (fn) {
+    /* Clip-plane tests (plane records +0x14): EAX plane, EDX/EBX/ECX x/y/z. */
+    case 0x000ce498u: return plane_eval_sign_ce498(a, (int32_t)b, (int32_t)c, (int32_t)d);
+    case 0x000ce51cu: return plane_eval_yz_ce51c(a, (int32_t)b, (int32_t)c, (int32_t)d);
+    case 0x000ce538u: return plane_eval_xz_ce538(a, (int32_t)b, (int32_t)c, (int32_t)d);
+    case 0x000ce550u: return plane_eval_z_ce550(a, b, c, (int32_t)d);
     case 0x0010157cu: return (uint32_t)setup_affine_edge_10157c(a, b, c, d);
     case 0x001014a4u: return (uint32_t)setup_edge_step_1014a4(a, b, c, d);
+    /* UI record scans (0x20f428): EAX mode, EDX path, EBX suffix, ECX out. */
+    case 0x0008b684u: return scan_directory_entry_8b684((int16_t)a, b, c, d);
+    case 0x0008b6e0u: return next_list_token_8b6e0(a, b, d);
     default: stop_at_guest_boundary(fn);
     }
     return 0;
@@ -3172,7 +3475,9 @@ uint32_t call_page_point_request(ef_addr32 target, ef_addr32 request)
 void guest_callptr4s2_x(ef_addr32 fn, int32_t a, int32_t b, int32_t c, int32_t d,
                         int32_t s0, int32_t s1)
 {
-    (void)a; (void)b; (void)c; (void)d; (void)s0; (void)s1;
+    (void)c; (void)d; (void)s0; (void)s1;
+    if (run_page_hook(fn, (uint32_t)a, (uint32_t)b))
+        return;
     stop_at_guest_boundary(fn);
 }
 void guest_fn_107310_s(void) { load_colour_table_107310(); }
@@ -3285,7 +3590,8 @@ void guest_release_parser_buffer(ef_addr32 buffer) { (void)tail_jump_cc768(buffe
 /* Indirect calls not yet reached by the native menu. */
 void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
 {
-    (void)a; (void)b;
+    if (run_page_hook(fn, (uint32_t)a, (uint32_t)b))
+        return;
     switch (fn) {
     case 0x00084b74u: setup_dialog_41028(); return; /* InitPickMiss thunk */
     case 0x00084bc4u: enter_hiscore_screen_4e14(); return; /* arcNextDifficulty thunk */

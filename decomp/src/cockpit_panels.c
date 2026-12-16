@@ -1,0 +1,435 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+
+#define PANELS_DRAWING       0x0012813cu /* dword, set while the panels draw */
+#define TACTICAL_ACTIVE      0x00128151u /* byte */
+#define TACTICAL_OVERLAY     0x00197257u /* byte */
+#define FULL_SCREEN_LATCHED  0x0012289eu /* byte */
+#define LAST_TRANSITION      0x0012816au /* word */
+#define PANEL_CLIP_A         0x001f88f2u /* word */
+#define PANEL_CLIP_B         0x001f88f4u /* word */
+#define DISPLAY_FLICKER      0x00197244u /* four words, bit 3 blanks a display */
+#define LEFT_ENABLED         0x00123790u /* byte */
+#define LEFT_PAGE            0x00123791u /* byte */
+#define CENTRE_ENABLED       0x00123792u /* byte */
+#define CENTRE_PAGE          0x00123793u /* byte */
+#define RIGHT_ENABLED        0x00123794u /* byte */
+#define RIGHT_PAGE           0x00123795u /* byte */
+#define CLIMB_SCALE          0x00185e3eu /* double */
+
+/* 0xc6dd0, 16 bytes. Select the second half of the texture remap page. */
+static void select_panel_remap(void)
+{
+    EF_U32(0x00164604u) = EF_U32(0x0041f3d4u) + 0x8000u;
+}
+
+/* 0xc6dac, 11 bytes. Select the first half again. */
+static void select_world_remap(void)
+{
+    EF_U32(0x00164604u) = EF_U32(0x0041f3d4u);
+}
+
+/* The head-down instruments under the three displays: compass dial,
+ * heading tape and climb-rate scale. */
+static void draw_instrument_row(void)
+{
+    int32_t climb;
+
+    set_scaled_table_38750(0xdau, 0x17u, 0x17u, 0x66u, 0xb4u, 0xfu, 0u);
+    draw_dial_387e0((uint16_t)g_palette_index_x, (uint16_t)EF_U16(0x00127d40u));
+    guest_fn_38ce4(EF_S16(0x00127d3eu), EF_S16(DISPLAY_FLICKER + 6u));
+    climb = (int32_t)truncate_9d72c(g_tactical_climb_rate * *(double *)ef_guest_memory_ptr(CLIMB_SCALE));
+    guest_fn_390a4((int16_t)climb);
+}
+
+#define PANEL_LAYOUTS        0x00127a98u /* 10-byte entries */
+#define OBJECT_CURSOR        0x0012db6cu /* word */
+#define OBJECT_SLOTS         0x898
+
+/* 0x8f384, 59 bytes. Step down the object table from the previous call
+ * (from the top when RESTART is negative) to the next live object
+ * without flag 8 at +0x24; zero at the end. */
+ef_addr32 next_live_object_8f384(int16_t restart)
+{
+    int16_t index = EF_S16(OBJECT_CURSOR);
+    ef_addr32 obj = 0;
+
+    if (restart < 0)
+        index = OBJECT_SLOTS;
+    for (;;) {
+        --index;
+        if (index < 0) {
+            index = 0;
+            obj = 0;
+            break;
+        }
+        obj = EF_U32(0x0020f550u + 4u * (uint32_t)index);
+        if (obj != 0u && (EF_U8(obj + 0x24u) & 8u) == 0u)
+            break;
+    }
+    EF_U16(OBJECT_CURSOR) = (uint16_t)index;
+    return obj;
+}
+
+/* 0x7ba04, 160 bytes. Trace the terrain between the player and a point
+ * three units below OBJ; nonzero when the ground hides it. */
+uint8_t terrain_hides_object_7ba04(ef_addr32 obj)
+{
+    int32_t x, y, z;
+
+    if (obj == 0u)
+        return 0u;
+    EF_U32(0x00420910u) = (uint32_t)g_player_x;
+    EF_U32(0x00420904u) = (uint32_t)g_player_height;
+    EF_U32(0x00420918u) = (uint32_t)g_player_y;
+    x = EF_S32(obj) >> 8;
+    y = (EF_S32(obj + 4u) >> 8) - 3;
+    z = EF_S32(obj + 8u) >> 8;
+    EF_U32(0x00420914u) = (uint32_t)x;
+    EF_U32(0x0042091cu) = (uint32_t)z;
+    EF_U16(0x00420930u) = (uint16_t)g_player_x;
+    EF_U16(0x00420932u) = (uint16_t)g_player_height;
+    EF_U16(0x00420934u) = (uint16_t)g_player_y;
+    EF_U32(0x00420908u) = (uint32_t)y;
+    EF_U16(0x00420936u) = (uint16_t)x;
+    EF_U16(0x00420938u) = (uint16_t)y;
+    EF_U16(0x0042093au) = (uint16_t)z;
+    return (uint8_t)draw_marker_line_7b7d8();
+}
+
+/* 0x6423c, 603 bytes. Head-down view of nearby objects: clear panel
+ * PANEL to colour 3 and mark every object within 0x5000 units on each
+ * axis (and 0x5000 in distance) that the terrain does not hide, in the
+ * player's view frame. The selected target gets a second marker. */
+void draw_visual_contacts_6423c(int16_t panel)
+{
+    ef_addr32 layout = PANEL_LAYOUTS + 10u * (uint32_t)(int32_t)panel;
+    int16_t cx = EF_S16(layout), cy = EF_S16(layout + 2u);
+    int16_t width = EF_S16(layout + 4u), height = EF_S16(layout + 6u);
+    int32_t left, right, top, bottom;
+    uint32_t slot = get_text_slot_cd7f0((int16_t)(int8_t)EF_U8(layout + 8u));
+    int16_t index = -1;
+    ef_addr32 obj;
+
+    if (slot == 0u)
+        return;
+    enter_scroll_mode_c39f0(slot, 0x100u, 0xc0u);
+    top = cy - (height >> 1);
+    bottom = cy + (height >> 1);
+    left = cx - (width >> 1);
+    right = cx + (width >> 1);
+    latch_values_ce328((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+    store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+    fill_rect_ceccc(3u, left, top, right, bottom);
+    do {
+        int32_t v[3];
+        int32_t sx, sy;
+        int16_t x, y;
+
+        obj = next_live_object_8f384(index);
+        ++index;
+        if (obj == 0u || EF_S16(obj + 0x16u) == g_watched_unit)
+            continue;
+        v[0] = (EF_S32(obj) >> 8) - g_player_x;
+        v[1] = (EF_S32(obj + 4u) >> 8) - g_player_height;
+        v[2] = (EF_S32(obj + 8u) >> 8) - g_player_y;
+        if ((int32_t)abs_a28f2(v[0]) >= 0x5000 || (int32_t)abs_a28f2(v[1]) >= 0x5000 ||
+            (int32_t)abs_a28f2(v[2]) >= 0x5000)
+            continue;
+        if (v[0] * v[0] + v[1] * v[1] + v[2] * v[2] >= 0x19000000)
+            continue;
+        if (terrain_hides_object_7ba04(obj) != 0u)
+            continue;
+        rotate_vector_64618(ef_guest_address(v));
+        if (v[2] <= 0)
+            continue;
+        sx = (int32_t)((uint32_t)v[0] * 0x1770u) / v[2];
+        sy = (int32_t)((uint32_t)v[1] * 0x1770u) / v[2];
+        sy = (int32_t)((uint32_t)sy * (uint32_t)(int32_t)height) >> 9;
+        sx = (int32_t)((uint32_t)sx * (uint32_t)(int32_t)height) >> 9;
+        y = (int16_t)(sy / 40 + cy);
+        x = (int16_t)(sx / 40 + cx);
+        draw_map_marker_640b8(x, y, 1u, 0u);
+        if (obj == g_tactical_selected_object)
+            draw_map_marker_640b8(x, y, 2u, 0u);
+    } while (obj != 0u);
+    leave_scroll_mode_c39ac();
+}
+
+/* 0x2206c, 612 bytes. Target camera: render the scene from the locked
+ * target's position, pulled back along the line of sight, into panel
+ * PANEL while the target is within 0x7800 units. */
+void draw_target_camera_2206c(int16_t panel)
+{
+    ef_addr32 layout = PANEL_LAYOUTS + 10u * (uint32_t)(int32_t)panel;
+    int32_t cx = EF_S16(layout), cy = EF_S16(layout + 2u);
+    int32_t half_width = EF_S16(layout + 4u) >> 1, half_height = EF_S16(layout + 6u) >> 1;
+    int32_t left, right, top, bottom, distance;
+    int8_t slot = (int8_t)EF_U8(layout + 8u);
+    ef_addr32 player = lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16));
+    ef_addr32 target = g_tactical_cursor_lock;
+    int32_t from[3], to[3];
+    int16_t angles[2];
+
+    if (target == 0u || player == 0u)
+        return;
+    to[0] = EF_S32(target) >> 8;
+    to[1] = EF_S32(target + 4u) >> 8;
+    to[2] = EF_S32(target + 8u) >> 8;
+    from[0] = EF_S32(player) >> 8;
+    from[1] = EF_S32(player + 4u) >> 8;
+    from[2] = EF_S32(player + 8u) >> 8;
+    if (position_delta_metric(ef_guest_address(to)) > 0x7800)
+        return;
+    if (slot != -1) {
+        uint32_t text = get_text_slot_cd7f0(slot);
+
+        if (text == 0u)
+            return;
+        enter_scroll_mode_c39f0(text, 0x100u, 0xc0u);
+    }
+    update_view_scale_dc314();
+    right = cx + half_width;
+    left = cx - half_width;
+    bottom = cy + half_height;
+    top = cy - half_height;
+    set_view_origin_dc21c((uint32_t)bottom, (uint32_t)right, (uint32_t)cy, (uint32_t)cx);
+    patch_span_dc71b(0u, 0u, 0u, 0u, (uint32_t)cy, (uint32_t)bottom, (uint32_t)top,
+                     (uint32_t)right, (uint32_t)left);
+    latch_values_ce328((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+    store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+    fill_rect_ceccc(0x66u, left, top, right, bottom);
+    direction_angles_dc91c(ef_guest_address(angles), ef_guest_address(to), ef_guest_address(from));
+
+    to[0] = EF_S32(target);
+    to[1] = EF_S32(target + 4u);
+    to[2] = EF_S32(target + 8u);
+    distance = -0x1400;
+    if (EF_U16(target + 0x20u) != 0xffffu) {
+        distance = -(int32_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) * 256;
+        if (distance == 0)
+            distance = -0x1400;
+    }
+    advance_position_cef3c(ef_guest_address(to), ef_guest_address(angles), (uint32_t)distance);
+    EF_U32(0x000c4756u) = (uint32_t)to[0] << 8;
+    EF_U32(0x000c475cu) = (uint32_t)to[1] << 8;
+    EF_U32(0x000c4762u) = (uint32_t)to[2] << 8;
+    EF_U16(0x00159094u) = (uint16_t)(EF_U32(0x000c4756u) >> 16);
+    EF_U16(0x00159098u) = (uint16_t)(EF_U32(0x000c475cu) >> 16);
+    EF_U16(0x0015909cu) = (uint16_t)(EF_U32(0x000c4762u) >> 16);
+    set_params_and_run_c4654(0u, 0u, 0u, 0u, (uint32_t)-(int32_t)EF_S16(0x00127d40u),
+                             (uint32_t)-(int32_t)angles[1], (uint32_t)-(int32_t)angles[0]);
+    reset_view_c4105();
+    draw_effects_at_camera_8bb18();
+    visit_all_scene_nodes();
+    renderer_finish_queue_c4167();
+    leave_scroll_mode_c39ac();
+}
+
+/* A damaged display (flicker bit set) shows its blank frame on one
+ * frame in three. */
+static int display_flickers(uint32_t display)
+{
+    return (uint16_t)step_generator_a45b3() % 3u == 0u &&
+           (EF_U16(DISPLAY_FLICKER + 2u * display) & 8u) != 0u;
+}
+
+static void draw_text_page(int16_t page, int16_t slot)
+{
+    draw_text_box_1f994(page, 1u);
+    set_runtime_slot_flag(slot, 1u);
+    toggle_page_button(0xb, 2);
+}
+
+/* 0x2301c, 193 bytes. Left multifunction display. */
+void draw_left_display_2301c(int16_t page)
+{
+    if (display_flickers(0u)) {
+        highlight_widget_22e98(page);
+        return;
+    }
+    if (EF_U8(LEFT_ENABLED) != 0u) {
+        if (EF_U8(0x001282c5u) == 4u)
+            guest_fn_222d0(page);
+        else if (EF_U8(LEFT_PAGE) == 1u)
+            draw_marker_box_21e04(page);
+        else if (EF_U8(LEFT_PAGE) == 2u) {
+            if (EF_U8(0x00122886u) != 0u)
+                guest_fn_632fc(page);
+            else
+                highlight_widget_22e98(page);
+        }
+        draw_indicator_22f28((uint32_t)(int32_t)page);
+    } else {
+        highlight_widget_22e98(page);
+    }
+    leave_scroll_mode_c39ac();
+    wave_image_region_233c4(page, EF_S16(DISPLAY_FLICKER));
+}
+
+/* 0x2310c, 316 bytes. Centre multifunction display. */
+void draw_centre_display_2310c(int16_t page)
+{
+    if (display_flickers(1u)) {
+        highlight_widget_22e98(page);
+        return;
+    }
+    if (EF_U8(CENTRE_ENABLED) == 0u) {
+        highlight_widget_22e98(page);
+    } else {
+        if (EF_U8(0x0012b4c4u) != 0u) {
+            guest_fn_1ece0(page);
+        } else {
+            switch (EF_U8(CENTRE_PAGE)) {
+            case 1u:
+                draw_marker_box_21e04(page);
+                break;
+            case 3u:
+                draw_text_page(page, 0x1d);
+                break;
+            case 10u:
+                render_table_entry_63d5c((uint32_t)(int32_t)page);
+                break;
+            case 11u:
+                highlight_widget_22e98(page);
+                if (EF_U8(0x00122888u) != 0u)
+                    draw_cockpit_moving_map(page);
+                if (EF_U8(0x00122884u) != 0u)
+                    draw_tactical_contact_display_3a3a8(page);
+                break;
+            default:
+                highlight_widget_22e98(page);
+                break;
+            }
+        }
+        draw_indicator_22f28((uint32_t)(int32_t)page);
+    }
+    leave_scroll_mode_c39ac();
+    wave_image_region_233c4(page, EF_S16(DISPLAY_FLICKER + 2u));
+}
+
+/* 0x2326c, 343 bytes. Right multifunction display; its text page (3)
+ * never flickers. */
+void draw_right_display_2326c(int16_t page)
+{
+    if (EF_U8(RIGHT_PAGE) != 3u && display_flickers(2u))
+        return;
+    if (EF_U8(RIGHT_ENABLED) == 0u) {
+        highlight_widget_22e98(page);
+    } else {
+        switch (EF_U8(RIGHT_PAGE)) {
+        case 1u: draw_marker_box_21e04(page); break;
+        case 3u: draw_text_page(page, 0x2f); break;
+        case 4u: draw_stores_page_1e7c0(page); break;
+        case 5u: draw_cockpit_moving_map(page); break;
+        case 7u:
+            if (EF_U8(0x00122885u) != 0u)
+                draw_radar_display_646d4(page);
+            else
+                highlight_widget_22e98(page);
+            break;
+        case 8u: draw_autopilot_panel_20b10((uint32_t)(int32_t)page); break;
+        case 9u: draw_fuel_panel_21654((uint32_t)(int32_t)page); break;
+        default: highlight_widget_22e98(page); break;
+        }
+        draw_indicator_22f28((uint32_t)(int32_t)page);
+    }
+    leave_scroll_mode_c39ac();
+    if (EF_U8(RIGHT_PAGE) != 3u)
+        wave_image_region_233c4(page, EF_S16(DISPLAY_FLICKER + 4u));
+}
+
+/* 0x58fa4, 909 bytes. Scene display hook of the cockpit view: draw the
+ * tactical overlay, then either one display growing to full screen
+ * (g_scene_transition_flags 1, 2, 4, 8, 0x10, 0x20) or all of them. A
+ * mouse click during the normal view starts the last transition again. */
+void draw_cockpit_panels_58fa4(void)
+{
+    uint16_t clip_a, clip_b;
+    uint8_t transition;
+
+    EF_U32(PANELS_DRAWING) = 1u;
+    if (EF_U8(TACTICAL_ACTIVE) != 0u) {
+        if (EF_U8(TACTICAL_OVERLAY) != 0u && g_scene_transition_flags == 0u)
+            guest_fn_6392c();
+        if (step_view_transition_913dc(0xffu, 2u) == 0u)
+            guest_fn_5951c(1u);
+        if (EF_U8(FULL_SCREEN_LATCHED) == 0u) {
+            store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
+            guest_fn_151f4();
+        }
+    }
+    clip_a = EF_U16(PANEL_CLIP_A);
+    clip_b = EF_U16(PANEL_CLIP_B);
+    EF_U16(PANEL_CLIP_A) = 0u;
+    EF_U16(PANEL_CLIP_B) = 0u;
+    select_panel_remap();
+
+    transition = g_scene_transition_flags;
+    if (transition != 0u) {
+        EF_U16(LAST_TRANSITION) = (uint16_t)(int16_t)(int8_t)transition;
+        switch (transition) {
+        case 0x01u:
+            draw_left_display_2301c(5);
+            if (step_view_transition_913dc(0u, 0u) == 0u) {
+                select_panel_remap();
+                guest_fn_636e8(0);
+            }
+            break;
+        case 0x02u:
+            draw_centre_display_2310c(6);
+            if (step_view_transition_913dc(1u, 0u) == 0u) {
+                select_panel_remap();
+                guest_fn_636e8(1);
+            }
+            break;
+        case 0x04u:
+            draw_right_display_2326c(7);
+            if (step_view_transition_913dc(2u, 0u) == 0u) {
+                select_panel_remap();
+                guest_fn_636e8(2);
+            }
+            break;
+        case 0x08u:
+            draw_label_entries_150d4();
+            if (step_view_transition_913dc(3u, 0u) == 0u)
+                guest_fn_12318(3);
+            break;
+        case 0x10u:
+            draw_label_entries_150d4();
+            draw_visual_contacts_6423c(3);
+            draw_target_camera_2206c(3);
+            if (step_view_transition_913dc(4u, 0u) == 0u)
+                guest_fn_12318(4);
+            break;
+        case 0x20u:
+            draw_instrument_row();
+            if (step_view_transition_913dc(5u, 0u) == 0u)
+                guest_fn_12318(5);
+            break;
+        default:
+            break;
+        }
+    } else {
+        if (step_view_transition_913dc(0xffu, 2u) == 0u && (mouse_read_buttons_ce064() & 3u) != 0u)
+            g_scene_transition_flags = EF_U8(LAST_TRANSITION);
+        if (step_view_transition_913dc(0xffu, 1u) != 0u)
+            refresh_all_event_slots();
+        draw_label_entries_150d4();
+        draw_left_display_2301c(0);
+        draw_centre_display_2310c(1);
+        draw_right_display_2326c(2);
+        draw_visual_contacts_6423c(3);
+        draw_target_camera_2206c(3);
+        draw_instrument_row();
+    }
+
+    EF_U16(PANEL_CLIP_A) = clip_a;
+    EF_U16(PANEL_CLIP_B) = clip_b;
+    select_world_remap();
+    EF_U32(PANELS_DRAWING) = 0u;
+}

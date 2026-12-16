@@ -68,7 +68,7 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
     previous_named_entry = (uint8_t)g_named_entry_enabled;
     previous_override = (uint8_t)g_default_entry_override;
     previous_edit_x = entry->edit_x;
-    select_video_mode_acac0((ef_addr32)(uintptr_t)g_view_edit_overwrite_mode);
+    select_video_mode_acac0(ef_guest_address(g_view_edit_overwrite_mode));
     place_window_element_e59cc(g_widget_pointer_table[entry->owner_id], address);
 
     g_pointer_y = (int16_t)(g_element_clip_y + entry->edit_y + read_table_e192c(font) - 3);

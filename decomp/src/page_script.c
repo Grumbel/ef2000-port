@@ -469,3 +469,16 @@ void run_page_script_9e7bc(ef_addr32 script)
 		}
 	}
 }
+
+/* 0xa0b5c, 59 bytes. The page text handler (0x417178 while a page's
+ * texts run): the entry named by the text's first word records, in its
+ * KIND slot, the word offset of the text's operands within the page's
+ * point data, and the page is marked. */
+void store_page_text_a0b5c(uint32_t kind, ef_addr32 pc)
+{
+	ef_addr32 entry = PAGE_ENTRY((int16_t)EF_U16(pc));
+	int32_t offset = (int32_t)(pc + 4u - PAGE_POINTS) >> 1;
+
+	EF_U16(entry + 2u + (uint32_t)(int32_t)(int16_t)kind * 2u) = (uint16_t)offset;
+	PAGE_FLAGS |= 0x80u;
+}

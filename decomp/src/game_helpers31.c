@@ -150,7 +150,7 @@ void probe_cursor_cell_3cd9c(void)
 
         if (found == -1)
             return;
-        if ((int16_t)guest_fn_a17e8() != 0x32)
+        if ((int16_t)record_type_value_a17e8(found) != 0x32)
             return;
     }
     EF_U16(0x001a35eeu) = 0xffffu;

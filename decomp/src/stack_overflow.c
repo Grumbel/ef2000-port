@@ -17,6 +17,6 @@
  * so the C terminates through the fatal exit instead. */
 void stack_overflow_11d695(void)
 {
-	report_error_11d258((ef_addr32)(uintptr_t)g_stack_overflow_message, 1u);
-	fatal_exit_1e9((ef_addr32)(uintptr_t)g_stack_overflow_message, 1u);
+	report_error_11d258(ef_guest_address(g_stack_overflow_message), 1u);
+	fatal_exit_1e9(ef_guest_address(g_stack_overflow_message), 1u);
 }

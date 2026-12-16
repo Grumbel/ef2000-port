@@ -63,7 +63,7 @@ void update_offset_camera_93a8c(void)
     EF_U8(CAMERA_FLAG) = 0;
     for (k = 0; k < 9u; k++)
         EF_U32(CAMERA_SCRATCH + k * 4u) = (uint32_t)g_scene_combined_matrix[k];
-    matrix_multiply_d08fc(combined, CAMERA_SCRATCH, (uint32_t)(uintptr_t)g_scene_view_matrix);
+    matrix_multiply_d08fc(combined, CAMERA_SCRATCH, ef_guest_address(g_scene_view_matrix));
     initialize_scene_angle_record(rotation);
     update_scene_angle_first(rotation, EF_U16(subject + 0xeu));
     update_scene_angle_second(rotation, EF_U16(subject + 0xcu));

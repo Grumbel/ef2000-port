@@ -64,7 +64,7 @@ int32_t open_serial_driver_117f68(ef_addr32 record, uint32_t port,
                                              serial_data_selector(), (int32_t)rx_size);
     g_serial_buffer_lock = start_request_628(EF_U32(record + 0x2cu),
                                             serial_data_selector(), 0x1a);
-    g_serial_context_lock = start_request_628((ef_addr32)(uintptr_t)g_serial_port_owners,
+    g_serial_context_lock = start_request_628(ef_guest_address(g_serial_port_owners),
                                              serial_data_selector(), 0x160);
     g_serial_irq_code_lock = start_request_628(0x00117b00u, serial_code_selector(),
                                               0x117dec - 0x117b00);

@@ -26,6 +26,22 @@ static uint32_t time_gameport_axes(uint32_t control, uint32_t limit, uint32_t *c
     "mov eax,-1" "jmp done" \
     "expired:" "pop edx" "pop ebp" "xor eax,eax" "done:" \
     parm [eax] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx esi edi]
+#else
+/* Native builds have no gameport: port 0x201 reads as a disconnected
+ * device (0xff), so the stability check never passes and no axis is timed. */
+static uint8_t read_gameport(void)
+{
+    return 0xffu;
+}
+
+static uint32_t time_gameport_axes(uint32_t control, uint32_t limit, uint32_t *counts)
+{
+    (void)control;
+    (void)limit;
+    (void)counts;
+    return 0;
+}
+#endif
 
 static int gameport_ready(void)
 {
@@ -72,4 +88,3 @@ uint32_t poll_gameport_d66c2(void)
     }
     return UINT32_MAX;
 }
-#endif

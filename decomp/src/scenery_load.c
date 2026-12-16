@@ -21,11 +21,6 @@ EF_STATIC_ASSERT(scenery_drive_offset, offsetof(scenery_path_parts, drive) == 0x
 
 EF_STATIC_ASSERT(scenery_path_parts_size, sizeof(scenery_path_parts) == 0x70);
 
-typedef uint32_t scenery_resource_reader(ef_addr32 path, ef_addr32 buffer);
-#ifdef __WATCOMC__
-#pragma aux scenery_resource_reader parm [eax] [edx] value [eax] modify [eax ecx edx]
-#endif
-
 #ifndef EF_DECOMP_NATIVE
 extern char g_scenery_source_path[80];
 #endif
@@ -110,15 +105,15 @@ uint32_t load_scenery_stream_7ab00(ef_addr32 filename)
 
     plane = g_active_plane_low;
     path = build_status_description(ef_guest_address(g_scenery_low_extension));
-    if ((uint8_t)((scenery_resource_reader *)(uintptr_t)g_resource_load_hook)(
-            path, plane) == 0) {
+    if ((uint8_t)guest_callptr_eaxedx_ret_x(
+            g_resource_load_hook, path, plane) == 0) {
         path = build_status_description(empty);
         guest_callptr2_x(g_gui_error_hook, ef_guest_address(g_scenery_low_load_error), path);
     }
     plane = g_active_plane_high;
     path = build_status_description(ef_guest_address(g_scenery_high_extension));
-    if ((uint8_t)((scenery_resource_reader *)(uintptr_t)g_resource_load_hook)(
-            path, plane) == 0) {
+    if ((uint8_t)guest_callptr_eaxedx_ret_x(
+            g_resource_load_hook, path, plane) == 0) {
         guest_callptr1_x(g_gui_error_hook, ef_guest_address(g_scenery_high_load_error));
     }
     if (build_scenery_map_7a844() != 0)

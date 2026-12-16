@@ -60,7 +60,7 @@ void draw_dial_387e0(uint16_t angle, uint16_t rotation)
     load_sincos_dc7bc(rotation);
     if (EF_U8(DIAL_SHAPE) == 0u) {
         for (n = 0; n < 9; ++n)
-            rotate_point_dc7e4((ef_addr32)(uintptr_t)points[n],
+            rotate_point_dc7e4(ef_guest_address(points[n]),
                                (int16_t)(sign * (int16_t)EF_U16(FAN_TABLE + (uint32_t)n * 4u)),
                                (int16_t)((int16_t)EF_U16(FAN_TABLE + 2u + (uint32_t)n * 4u) * folded / 0x4000));
     } else if (EF_U8(DIAL_SHAPE) == 1u) {
@@ -68,15 +68,15 @@ void draw_dial_387e0(uint16_t angle, uint16_t rotation)
         int16_t y = (int16_t)(-r * folded / 0x4000);
         int16_t x = (int16_t)(sign * -r);
 
-        rotate_point_dc7e4((ef_addr32)(uintptr_t)points[0], x, y);
-        rotate_point_dc7e4((ef_addr32)(uintptr_t)points[1], (int16_t)-x, y);
+        rotate_point_dc7e4(ef_guest_address(points[0]), x, y);
+        rotate_point_dc7e4(ef_guest_address(points[1]), (int16_t)-x, y);
         n = 2;
     } else {
         n = 0;
     }
     radius = (int16_t)(EF_U16(DIAL_R) * sign);
-    rotate_point_dc7e4((ef_addr32)(uintptr_t)points[n], radius, radius);
-    rotate_point_dc7e4((ef_addr32)(uintptr_t)points[n + 1], (int16_t)(-EF_U16(DIAL_R) * sign), radius);
+    rotate_point_dc7e4(ef_guest_address(points[n]), radius, radius);
+    rotate_point_dc7e4(ef_guest_address(points[n + 1]), (int16_t)(-EF_U16(DIAL_R) * sign), radius);
     for (i = 0; i < 11; ++i) {
         points[i][0] += (int16_t)EF_U16(DIAL_X);
         points[i][1] += (int16_t)EF_U16(DIAL_Y);
@@ -108,19 +108,19 @@ void draw_dial_387e0(uint16_t angle, uint16_t rotation)
             set_corner(&poly, 0, points[i]);
             set_corner(&poly, 1, points[i + 1]);
             set_corner(&poly, 2, centre);
-            render_index_stream_c4d43((ef_addr32)(uintptr_t)&poly);
+            render_index_stream_c4d43(ef_guest_address(&poly));
         }
         poly.count = 4;
         set_corner(&poly, 0, points[0]);
         set_corner(&poly, 1, points[8]);
         set_corner(&poly, 2, points[9]);
         set_corner(&poly, 3, points[10]);
-        render_index_stream_c4d43((ef_addr32)(uintptr_t)&poly);
+        render_index_stream_c4d43(ef_guest_address(&poly));
     } else if (EF_U8(DIAL_SHAPE) == 1u) {
         poly.count = 4;
         for (i = 0; i < 4; ++i)
             set_corner(&poly, i, points[i]);
-        render_index_stream_c4d43((ef_addr32)(uintptr_t)&poly);
+        render_index_stream_c4d43(ef_guest_address(&poly));
     }
     leave_scroll_mode_c39ac();
 }

@@ -52,7 +52,7 @@ uint8_t low_byte_7a290(void)
 /* 0x7a38c, 24 bytes. Register the 0x7a2b0 handler and remember 0x7a338. */
 void register_handler_7a38c(void)
 {
-    guest_fn_e7fa4_h(0x007a2b0u, 0x007a338u);
+    install_handler_e7fa4(0x007a2b0u);
     EF_U32(0x00132af0u) = 0x007a338u;
 }
 

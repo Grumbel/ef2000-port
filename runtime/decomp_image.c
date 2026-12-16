@@ -162,6 +162,23 @@ const char *ef_decomp_memory_string(uint32_t address, size_t max_length)
     return NULL;
 }
 
+/* Translate HOST when it lies in the guest stack or RAM mappings. */
+int ef_guest_pointer_lookup(uintptr_t host, ef_addr32 *address)
+{
+    uintptr_t ram = (uintptr_t)guest_ram;
+
+    if (guest_stack_mapped && host >= EF_DECOMP_STACK_BASE &&
+        host - EF_DECOMP_STACK_BASE < EF_DECOMP_STACK_SIZE) {
+        *address = (ef_addr32)host;
+        return 1;
+    }
+    if (guest_ram && host >= ram && host - ram < EF_DECOMP_RAM_SIZE) {
+        *address = (ef_addr32)(host - ram);
+        return 1;
+    }
+    return 0;
+}
+
 ef_addr32 ef_guest_pointer_address(const void *pointer)
 {
     uintptr_t host = (uintptr_t)pointer;

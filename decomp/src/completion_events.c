@@ -73,7 +73,7 @@ int32_t fill_completion_events_d290(void)
     int32_t count = 0;
     int32_t cursor = 0;
     int32_t index = 0;
-    uint8_t *entries = (uint8_t *)(uintptr_t)g_completion_entries;
+    uint8_t *entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
     int32_t rows = g_unit_count;
     while (index < rows) {
         ef_world_grid_cell *cell;
@@ -84,7 +84,7 @@ int32_t fill_completion_events_d290(void)
             call_completion_error(g_gui_error_hook,
                                   ef_guest_address(g_too_many_completion_events));
         }
-        cell = (ef_world_grid_cell *)((uint8_t *)(uintptr_t)g_world_grid_base +
+        cell = (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_world_grid_base) +
                                       index * 0xca);
         for (slot = 0; slot < 6; ++slot) {
             const uint16_t *links = (const uint16_t *)((const uint8_t *)cell + 0x50);
@@ -94,7 +94,7 @@ int32_t fill_completion_events_d290(void)
                 continue;
             }
             object = lookup_filtered_indexed_object((int16_t)link);
-            if (object != 0 && (((const uint8_t *)(uintptr_t)object)[0x24] & 0x04) == 0) {
+            if (object != 0 && (((const uint8_t *)ef_guest_memory_ptr(object))[0x24] & 0x04) == 0) {
                 vacant = 0;
             }
         }
@@ -132,12 +132,12 @@ int32_t fill_completion_events_d290(void)
             call_completion_error(g_gui_error_hook,
                                   ef_guest_address(g_too_many_completion_events));
         }
-        row = (ef_external_completion_row *)((uint8_t *)(uintptr_t)g_external_grid_base +
+        row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_external_grid_base) +
                                              index * 0x45);
         if (command_code_is_group_1b(row->command) != 0) {
             int32_t scaled_x = row->raw_x >> 11;
             int32_t scaled_z = row->raw_z >> 11;
-            entries = (uint8_t *)(uintptr_t)g_completion_entries;
+            entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
             entry = (ef_completion_entry *)(entries + cursor);
             entry->mark_a = (uint16_t)row->mark_a;
             entry->mark_b = (uint16_t)row->mark_b;
@@ -155,9 +155,9 @@ int32_t fill_completion_events_d290(void)
             entry->scaled_b = scaled_z;
             entry->scaled_c = 0x190 - (row->raw_y >> 11);
             entry->tag = (uint16_t)node_position_386f8((int16_t)index);
-            row = (ef_external_completion_row *)((uint8_t *)(uintptr_t)g_external_grid_base +
+            row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_external_grid_base) +
                                                  index * 0x45);
-            entries = (uint8_t *)(uintptr_t)g_completion_entries;
+            entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
             entries[cursor] = (uint8_t)(row->present != 0);
             cursor += 0x1b;
             ++count;

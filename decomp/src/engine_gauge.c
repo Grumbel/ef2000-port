@@ -109,7 +109,7 @@ void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, 
 			quad.xy[5] = (int16_t)(y + INNER_Y(i));
 			quad.xy[6] = (int16_t)(x + INNER_X(i - 1));
 			quad.xy[7] = (int16_t)(y + INNER_Y(i - 1));
-			render_index_stream_c4d43((ef_addr32)(uintptr_t)&quad);
+			render_index_stream_c4d43(ef_guest_address(&quad));
 			EF_U16(EDGE) = colour;
 			EF_U16(EDGE + 2u) = (uint16_t)(x + OUTER_X(i - 1));
 			EF_U16(EDGE + 4u) = (uint16_t)(y + OUTER_Y(i - 1));
@@ -123,12 +123,12 @@ void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, 
 		}
 	}
 
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, FORMAT_VALUE, (int32_t)rpm);
-	width = (int16_t)formatted_text_width_48c34(1u, (ef_addr32)(uintptr_t)text);
+	guest_sprintf_a4342(ef_guest_address(text), FORMAT_VALUE, (int32_t)rpm);
+	width = (int16_t)formatted_text_width_48c34(1u, ef_guest_address(text));
 	draw_formatted_text_mode_48bb0(COLOUR_VALUE, 1u, (int16_t)(x - (width >> 1)), (int16_t)(y - 4),
-	                               (ef_addr32)(uintptr_t)text);
-	width = (int16_t)formatted_text_width_48c34(1u, (ef_addr32)(uintptr_t)text);
-	draw_tactical_rect_1f7d4(COLOUR_VALUE, (int16_t)(x - ((int16_t)formatted_text_width_48c34(1u, (ef_addr32)(uintptr_t)text) >> 1) - 2),
+	                               ef_guest_address(text));
+	width = (int16_t)formatted_text_width_48c34(1u, ef_guest_address(text));
+	draw_tactical_rect_1f7d4(COLOUR_VALUE, (int16_t)(x - ((int16_t)formatted_text_width_48c34(1u, ef_guest_address(text)) >> 1) - 2),
 	                         (int16_t)(y - 6), (int16_t)((width >> 1) + x + 1), (int16_t)(y + 2));
 }
 
@@ -142,7 +142,7 @@ static void draw_fuel_gauge_label(int32_t x, int32_t y, uint16_t colour,
                                    ef_addr32 title, ef_addr32 format, double value)
 {
     char text[24];
-    ef_addr32 buffer = (ef_addr32)(uintptr_t)text;
+    ef_addr32 buffer = ef_guest_address(text);
     int32_t outer_x = FUEL_OUTER_POINT(0, 0u);
     int32_t outer_y = FUEL_OUTER_POINT(0, 2u);
     int16_t margin;
@@ -196,7 +196,7 @@ static void draw_fuel_segments(int32_t x, int32_t y, int16_t fill, int large, in
             quad.xy[5] = (int16_t)(y + FUEL_INNER_POINT(i, 2u));
             quad.xy[6] = (int16_t)(x + FUEL_INNER_POINT(i - 1, 0u));
             quad.xy[7] = (int16_t)(y + FUEL_INNER_POINT(i - 1, 2u));
-            render_index_stream_c4d43((ef_addr32)(uintptr_t)&quad);
+            render_index_stream_c4d43(ef_guest_address(&quad));
             EF_U16(EDGE) = colour;
             EF_S16(EDGE + 2u) = quad.xy[0];
             EF_S16(EDGE + 4u) = quad.xy[1];

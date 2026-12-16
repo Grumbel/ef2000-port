@@ -2822,7 +2822,7 @@ void transform_and_relate_9f710(int32_t a, uint32_t y, int32_t z, int32_t c)
     rec[0] = EF_U16(r + 2u);
     rec[1] = EF_U16(r + 4u);
     rec[2] = EF_U16(r + 6u);
-    guest_callptr3r_x(EF_U32(0x00132ae0u), (uint32_t)(uintptr_t)rel, (uint32_t)(uintptr_t)rec, (uint32_t)(int16_t)c);
+    guest_callptr3r_x(EF_U32(0x00132ae0u), ef_guest_address(rel), ef_guest_address(rec), (uint32_t)(int16_t)c);
 }
 
 /* 0xe5cf0, 196 bytes. Draw the 7x7 bitmap glyph GLYPH (7 row bytes at 0x15fab0 + 7 * GLYPH, bit 7 first) at (X, Y) in the colour [0x433eb0], clipped to the rectangle [0x17cf9c..0x17cfa0] x [0x17cfa4..0x17cfa8]. */
@@ -13351,7 +13351,7 @@ void assign_task_71fc(ef_addr32 a, ef_addr32 b)
     EF_U16(EF_U32(rec + 0x8au) + 0x16u) = EF_U16(0x00125842u);
     amount = (int16_t)((((int16_t)(EF_U16(0x00121e82u) * 0x1eu)) + 3) * 0x32);
     advance_clock_ticks_407c4(
-        ((const ef_world_grid_cell *)(uintptr_t)rec)->clock_base + 0x10u, amount);
+        ((const ef_world_grid_cell *)ef_guest_memory_ptr(rec))->clock_base + 0x10u, amount);
     EF_U8(rec + 0x26u) = 0u;
     EF_U16(rec + 0x24u) = EF_U16(0x00197264u);
     if (g_world_grid_mode == 0u || g_world_grid_marker == EF_U8(b))
@@ -21371,9 +21371,9 @@ extern ef_addr32 g_renderer_handler_table;
  * index in ESI and the kind in EBX and may clobber all general registers. */
 ef_addr32 drain_renderer_handler_stack_c4281(ef_addr32 cursor)
 {
-    ef_addr32 base = (ef_addr32)&g_renderer_handler_stack;
-    ef_addr32 kinds = (ef_addr32)&g_script_queue_kind;
-    ef_addr32 handlers = (ef_addr32)&g_renderer_handler_table;
+    ef_addr32 base = ef_guest_address(&g_renderer_handler_stack);
+    ef_addr32 kinds = ef_guest_address(&g_script_queue_kind);
+    ef_addr32 handlers = ef_guest_address(&g_renderer_handler_table);
 
     while (cursor != base) {
         uint16_t index;
@@ -21409,7 +21409,7 @@ uint64_t append_renderer_rotation_c5261(ef_addr32 cursor, ef_addr32 decode_word,
 #ifdef EF_DECOMP_NATIVE
     ef_addr32 matrix = 0x001590c0u;
 #else
-    ef_addr32 matrix = (ef_addr32)&g_renderer_rotation_matrix;
+    ef_addr32 matrix = ef_guest_address(&g_renderer_rotation_matrix);
 #endif
     ef_addr32 destination;
     uint32_t entry, last = 0u;
@@ -21430,7 +21430,7 @@ uint64_t append_renderer_rotation_c5261(ef_addr32 cursor, ef_addr32 decode_word,
 uint32_t run_handler_stack_c425a(void)
 {
     return drain_renderer_handler_stack_c4281(
-        (ef_addr32)&g_renderer_handler_stack + 2u * g_renderer_handler_count);
+        ef_guest_address(&g_renderer_handler_stack) + 2u * g_renderer_handler_count);
 }
 
 /* 0xfe610, 15 bytes. Store the current data selector in word 0xfe624
@@ -21570,6 +21570,28 @@ void scale_entry_c565e(uint32_t index)
 {
     if (scale_renderer_coordinates(index))
         guest_callptr_ebxesi_x(0xc5681u, 0x24u, index);
+}
+
+/* 0xc5518 and 0xc5648, the entries in front of 0xc552e and 0xc565e: first
+ * load the two parameter dwords at 0x15914c from the object's record. */
+static void load_object_parameters(uint32_t index)
+{
+    ef_addr32 record = EF_U32(0x00156e58u + index * 4u);
+
+    EF_U32(0x0015914cu) = EF_U32(record);
+    EF_U32(0x00159150u) = EF_U32(record + 4u);
+}
+
+void load_parameters_scale_entry_c5518(uint32_t index)
+{
+    load_object_parameters(index);
+    scale_entry_c552e(index);
+}
+
+void load_parameters_scale_entry_c5648(uint32_t index)
+{
+    load_object_parameters(index);
+    scale_entry_c565e(index);
 }
 
 /* 0x23b, 44 bytes. X-32 break fragment: EAX is the requested logical break; SKIP represents incoming CF|ZF. Unless skipped, INT 21h AX=0x3508 receives the request in ECX. Save returned EAX at 0x132a40 and returned ECX (the committed rounded break) at 0x120cd0. Exchange the requested logical break with 0x132a30. Carry indicates service failure. Historical function name retained. */

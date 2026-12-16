@@ -12,7 +12,7 @@
 #define RESERVED_SLOT        0xff     /* the "no slot" value is never handed out */
 #define UNIT_RECORD_SIZE     0x238u
 #define UNIT_FREE            0x08u    /* flag at +0x24: record may be reused */
-#define ALLOCATE             ((ef_addr32 (*)(uint32_t))EF_U32(0x0012dd9cu))
+#define ALLOCATE(size)       guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), (size))
 #define DEFAULT_SHORT_NAME   0x0018a8c8u  /* 5 bytes */
 #define UNIT_SERIAL          EF_U16(0x002119f4u)
 #define DOUBLE_ONE_HIGH      0x3ff00000u

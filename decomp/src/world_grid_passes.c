@@ -38,7 +38,7 @@ static void for_each_armed_unit(enum grid_unit_pass pass)
         if (row == 0xff)
             continue;
         cell = g_world_grid_base + (uint32_t)((int32_t)row * (int32_t)sizeof(ef_world_grid_cell));
-        if (((const ef_world_grid_cell *)(uintptr_t)cell)->reset_state != 1u)
+        if (((const ef_world_grid_cell *)ef_guest_memory_ptr(cell))->reset_state != 1u)
             continue;
         for (slot = 0; slot < GRID_UNIT_SLOTS; ++slot) {
             cell = g_world_grid_base + (uint32_t)((int32_t)row * (int32_t)sizeof(ef_world_grid_cell));

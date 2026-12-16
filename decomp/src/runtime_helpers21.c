@@ -10,7 +10,7 @@
 /* Call the original allocator stored at 0x12dd9c. */
 static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
 {
-    return ((uint32_t (*)(uint32_t, uint32_t))EF_U32(0x0012dd9cu))(bytes, flags);
+    return guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), bytes);
 }
 
 /* 0x8fdf0, 64 bytes. Find the entry with the given id in the 50-entry table or abort. */
@@ -93,7 +93,11 @@ uint32_t countdown_record_a00a4(ef_addr32 record)
     EF_U16(record + 6u) = left;
     if (left == 0)
         return 1;
+#ifdef EF_DECOMP_NATIVE
+    guest_callptr_eaxedx_x(EF_U32(0x00132af0u), ef_guest_address(now), 0x00417164u);
+#else
     ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132af0u))(ef_guest_address(now), 0x00417164u);
+#endif
     if (*(int32_t *)(now + 4) < EF_S32(record + 0x10u))
         return 1;
     return 0;

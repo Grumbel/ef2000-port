@@ -21,7 +21,7 @@ static ef_addr32 copy_session_title(const ef_widget_link *control)
             break;
         ++index;
     }
-    return copy_string_9d749((ef_addr32)(uintptr_t)g_network_session_title, source);
+    return copy_string_9d749(ef_guest_address(g_network_session_title), source);
 }
 
 /* 0x3444c, 49 bytes plus the tail it shares with 0x34218. Callback slot
@@ -44,6 +44,6 @@ void opengamesell_34218(ef_addr32 widget)
     apply_a4b80_a4db0(0x00182dc4u);                          /* "gamesell" */
     list = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00182cf4u),  /* "DPSettings" */
                                      0x00182c34u);           /* "game_cli" */
-    show_widget_a7588(list, (ef_addr32)(uintptr_t)g_directplay_rows[g_directplay_selected_game]);
+    show_widget_a7588(list, ef_guest_address(g_directplay_rows[g_directplay_selected_game]));
     copy_session_title(control);
 }

@@ -120,7 +120,7 @@ void copy_pending_name_6b50(void)
         if ((int16_t)length == 0)
             return;
         EF_U32(0x00197228u) = guest_fn_b3f58((int16_t)guest_fn_b3db0((uint32_t)(length + 1)));
-        ((void (*)(uint32_t, uint32_t))EF_U32(0x00132ab8u))(0x001971b4u, EF_U32(0x00197228u));
+        guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), 0x001971b4u, EF_U32(0x00197228u));
     } else if (mode == 3) {
         length = (int16_t)guest_fn_b3b90(0x00180380u);
         if ((int16_t)length == 0)

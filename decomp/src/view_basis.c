@@ -17,10 +17,19 @@
 static int32_t store_integer(double x);
 #pragma aux store_integer = "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#ifdef EF_DECOMP_NATIVE
+static int32_t store_integer(double x)
+{
+    return (int32_t)__builtin_rint(x);
+}
+#endif
 
 /* 0x53330: sqrt(x*x + y*y + z*z) of three stack floats (ret 12). */
 double guest_fn_53330_s(float x, float y, float z);
 #pragma aux guest_fn_53330_s parm routine [] value [8087] modify [eax]
+#ifdef EF_DECOMP_NATIVE
+#define guest_fn_53330_s float_vector_length_53330
+#endif
 
 static double fixed(int32_t value)
 {

@@ -149,7 +149,7 @@ uint32_t EF_CDECL get_state_106708(ef_addr32 object)
     if (object == 0)
         return 0;
 #if defined(__WATCOMC__)
-    return *(uint32_t *)(uintptr_t)(object + 4u);
+    return *(uint32_t *)ef_guest_memory_ptr(object + 4u);
 #else
     return EF_U32(object + 4u);
 #endif
@@ -476,7 +476,7 @@ int32_t count_matching_streams(uint32_t mask)
 uint32_t field_10dfe0(void)
 {
 #if defined(__WATCOMC__)
-    return *(uint32_t *)(uintptr_t)(g_runtime_segment_base + 0x46cu);
+    return *(uint32_t *)ef_guest_memory_ptr(g_runtime_segment_base + 0x46cu);
 #else
     return EF_U32(EF_U32(0x00120cc6u) + 0x46cu);
 #endif

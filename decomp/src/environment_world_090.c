@@ -18,7 +18,7 @@ void env_load_missile_palette_da7fc(void)
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
     index = EF_U16(0x425ba0u);
     if (index < sizeof(palette) / sizeof(palette[0]))
-        load_companion_files_dbf3c(palette[index][0], (ef_addr32)(uintptr_t)name,
+        load_companion_files_dbf3c(palette[index][0], ef_guest_address(name),
                                    palette[index][1]);
     ++EF_U16(0x425ba0u);
 }
@@ -36,7 +36,7 @@ void env_world_name_da964(void)
 static void parse_map_filename(ef_addr32 destination, ef_addr32 missing_message)
 {
     char name[80];
-    ef_addr32 filename = (ef_addr32)(uintptr_t)name;
+    ef_addr32 filename = ef_guest_address(name);
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
     if (strlen_ds(filename) == 0u)
         guest_callptr1_x(EF_U32(0x132a74u), missing_message);
@@ -53,7 +53,7 @@ void env_mmap_name_daa5c(void)
 {
     char name[80];
     int16_t index;
-    ef_addr32 filename = (ef_addr32)(uintptr_t)name;
+    ef_addr32 filename = ef_guest_address(name);
     ef_addr32 destination;
 
     guest_fn_df26f_x(env_take_line_090(), 0x190120u,
@@ -75,7 +75,7 @@ void env_ref_point_dab40(void)
 void env_map_name_dabc8(void)
 {
     char name[80];
-    ef_addr32 filename = (ef_addr32)(uintptr_t)name;
+    ef_addr32 filename = ef_guest_address(name);
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
     uppercase_string(filename);
     copy_string_9d749(0x425b28u, filename);
@@ -85,7 +85,7 @@ void env_load_player_virtual_db0b4(void)
 {
     char name[80];
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
-    init_record_pool_80d8c((ef_addr32)(uintptr_t)name);
+    init_record_pool_80d8c(ef_guest_address(name));
     /* The original loads DH with 0xff and the initializer preserves EDX. */
     EF_U8(0x15bb5cu) = 0xffu;
 }
@@ -101,7 +101,7 @@ void env_load_player_db16c(void)
 {
     char name[80];
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
-    store_word_39300((ef_addr32)(uintptr_t)name);
+    store_word_39300(ef_guest_address(name));
 }
 
 void env_set_flak_count_db1c4(void)

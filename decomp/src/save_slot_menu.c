@@ -71,8 +71,8 @@ uint16_t choose_save_slot_278c0(uint8_t load)
     select_buffer_146e40();
     start_driver_c34cc(SCREEN_BACKGROUND);
     leave_scroll_mode_c39ac();
-    set_param_block_dd9e4((ef_addr32)(uintptr_t)g_save_menu_cursor_sprite,
-                         (ef_addr32)(uintptr_t)g_save_menu_cursor_background,
+    set_param_block_dd9e4(ef_guest_address(g_save_menu_cursor_sprite),
+                         ef_guest_address(g_save_menu_cursor_background),
                          4, 4, 12, 9, 0, 0);
 
     while (running) {

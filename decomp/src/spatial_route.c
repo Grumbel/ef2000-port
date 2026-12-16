@@ -28,7 +28,7 @@ static void draw_triangle_marker(int16_t x, int16_t y)
     stream[5] = (int16_t)(y + 4);
     stream[6] = (int16_t)(x - 7);
     stream[7] = (int16_t)(y + 4);
-    render_index_stream_c4d43((ef_addr32)(uintptr_t)stream);
+    render_index_stream_c4d43(ef_guest_address(stream));
 }
 
 /* 0x26424, 586 bytes. AX dim, DL flags; EAX and EDX clobbered. Draw the

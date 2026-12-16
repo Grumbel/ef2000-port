@@ -124,3 +124,130 @@ void tilt_page_matrix_8e494(int16_t page)
     rotate_matrix_c5cd3(0, 0, 0, 0, ef_guest_address(zero));
     guest_fn_c5d8f(0x1b);
 }
+
+/* The handlers of opcode 0x86 (table at 0x158f4c, filled by 0x8f9e8)
+ * draw one moving part of the player's aircraft: global shapes 0x15 to
+ * 0x1d, turned by a flight-model angle when the player object shows the
+ * page in EAX, else drawn at rest. Some parts slew toward their target
+ * by a fixed step per simulation tick. */
+#define F64(a)               (*(double *)ef_guest_memory_ptr(a))
+#define SIM_TICK_STEP        0x00127d92u /* word */
+
+static int player_shows_page(int16_t page)
+{
+    ef_addr32 player = guest_fn_7489c(EF_S32(PLAYER_SLOT) >> 16);
+
+    return player != 0 && (int16_t)EF_U16(player + OBJ_PAGE) == page;
+}
+
+static int16_t angle_units(double value)
+{
+    return (int16_t)(int32_t)truncate_9d72c(value);
+}
+
+/* Move the word at STATE toward TARGET by RATE per tick and return it. */
+static uint16_t slew_angle(ef_addr32 state, int16_t target, int16_t rate)
+{
+    int16_t step = (int16_t)(EF_S16(SIM_TICK_STEP) * rate);
+
+    if (target > EF_S16(state))
+        EF_U16(state) = (uint16_t)(EF_S16(state) + step);
+    if (target < EF_S16(state))
+        EF_U16(state) = (uint16_t)(EF_S16(state) - step);
+    return EF_U16(state);
+}
+
+static void draw_turned_part(uint16_t angles[3], uint32_t shape)
+{
+    rotate_matrix_c5cd3(0, 0, 0, 0, ef_guest_address(angles));
+    guest_fn_c5d8f(shape);
+}
+
+static void draw_shifted_part(uint16_t offset[3], uint32_t shape)
+{
+    rotate_add_patch_c5c24(0, 0, 0, 0, ef_guest_address(offset));
+    guest_fn_c5d8f(shape);
+}
+
+/* 0x8e0f0, 188 bytes. */
+void draw_part_8e0f0(int16_t page)
+{
+    uint16_t angles[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        angles[0] = slew_angle(0x0012db62u, angle_units(F64(0x001a3050u) * F64(0x0018a903u) *
+                                                        F64(0x0018a90bu)), 0xb6);
+    draw_turned_part(angles, 0x15);
+}
+
+/* 0x8e1ac, 79 bytes. Shares the slewed angle of 0x8e0f0. */
+void draw_part_8e1ac(int16_t page)
+{
+    uint16_t angles[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        angles[0] = EF_U16(0x0012db62u);
+    draw_turned_part(angles, 0x16);
+}
+
+/* 0x8e1fc, 188 bytes. */
+void draw_part_8e1fc(int16_t page)
+{
+    uint16_t angles[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        angles[0] = slew_angle(0x0012db64u, angle_units((F64(0x001a3038u) + F64(0x001a3000u)) *
+                                                        F64(0x0018a913u)), 0x16c);
+    draw_turned_part(angles, 0x17);
+}
+
+/* 0x8e2b8, 188 bytes. */
+void draw_part_8e2b8(int16_t page)
+{
+    uint16_t angles[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        angles[0] = slew_angle(0x0012db66u, angle_units((F64(0x001a3038u) - F64(0x001a3000u)) *
+                                                        F64(0x0018a91bu)), 0x16c);
+    draw_turned_part(angles, 0x18);
+}
+
+/* 0x8e374, 185 bytes. */
+void draw_part_8e374(int16_t page)
+{
+    uint16_t angles[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        angles[1] = slew_angle(0x0012db68u, angle_units(-F64(0x001a3060u) * F64(0x0018a923u)), 0x16c);
+    draw_turned_part(angles, 0x19);
+}
+
+/* 0x8e430, 100 bytes. */
+void draw_part_8e430(int16_t page)
+{
+    uint16_t angles[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        angles[0] = (uint16_t)angle_units(-F64(0x001a2fc0u) * F64(0x0018a92bu));
+    draw_turned_part(angles, 0x1a);
+}
+
+/* 0x8e518, 107 bytes. */
+void draw_part_8e518(int16_t page)
+{
+    uint16_t offset[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        offset[1] = (uint16_t)angle_units(-F64(0x001a3090u) * F64(0x0018a943u) * F64(0x0018a94bu));
+    draw_shifted_part(offset, 0x1c);
+}
+
+/* 0x8e584, 107 bytes. */
+void draw_part_8e584(int16_t page)
+{
+    uint16_t offset[3] = { 0, 0, 0 };
+
+    if (player_shows_page(page))
+        offset[1] = (uint16_t)angle_units(-F64(0x001a3098u) * F64(0x0018a953u) * F64(0x0018a95bu));
+    draw_shifted_part(offset, 0x1d);
+}

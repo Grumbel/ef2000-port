@@ -236,14 +236,14 @@ static void pop_soft_x87_comparison(soft_x87_compare_environment *environment,
                                    soft_x87_pop_result *result)
 {
     uint16_t status = (environment->status & 0xb8ffu)
-        | (uint16_t)(read_soft_code_byte((ef_addr32)&g_soft_x87_compare_flags + condition_index) << 8);
+        | (uint16_t)(read_soft_code_byte(ef_guest_address(&g_soft_x87_compare_flags) + condition_index) << 8);
 
     environment->status = status;
-    environment->tags &= (uint16_t)read_soft_code_word((ef_addr32)&g_soft_x87_tag_clear + slot);
-    environment->tags |= (uint16_t)read_soft_code_word((ef_addr32)&g_soft_x87_tag_empty + slot);
+    environment->tags &= (uint16_t)read_soft_code_word(ef_guest_address(&g_soft_x87_tag_clear) + slot);
+    environment->tags |= (uint16_t)read_soft_code_word(ef_guest_address(&g_soft_x87_tag_empty) + slot);
     result->status_after_compare = status;
-    result->next_slot = read_soft_code_word((ef_addr32)&g_soft_x87_next_stack_slot + slot);
-    result->top_bits = read_soft_code_word((ef_addr32)&g_soft_x87_stack_top_bits + result->next_slot);
+    result->next_slot = read_soft_code_word(ef_guest_address(&g_soft_x87_next_stack_slot) + slot);
+    result->top_bits = read_soft_code_word(ef_guest_address(&g_soft_x87_stack_top_bits) + result->next_slot);
     environment->status &= 0xc7ffu;
 }
 
@@ -748,7 +748,7 @@ void soft_extended_atan_in_place(ef_addr32 operand)
         write_soft_record(operand, &reduced);
     }
 
-    evaluate_odd_extended_polynomial_f0ffe(operand, (ef_addr32)&g_soft_atan_coefficients, 8u);
+    evaluate_odd_extended_polynomial_f0ffe(operand, ef_guest_address(&g_soft_atan_coefficients), 8u);
     if (reduce_by_pi_over_six) {
         read_soft_record(&reduced, operand);
         add_soft_records(&reduced, &pi_over_six);
@@ -806,10 +806,10 @@ void soft_extended_ln_in_place(ef_addr32 operand)
     write_soft_record(operand, &square);
     denominator = square;
     evaluate_extended_polynomial((ef_addr32)&denominator,
-                                 (ef_addr32)&g_soft_log_denominator_coefficients, 3u);
+                                 ef_guest_address(&g_soft_log_denominator_coefficients), 3u);
     result = square;
     evaluate_extended_polynomial((ef_addr32)&result,
-                                 (ef_addr32)&g_soft_log_numerator_coefficients, 2u);
+                                 ef_guest_address(&g_soft_log_numerator_coefficients), 2u);
     divide_soft_records(&result, &denominator, context);
     multiply_soft_records(&result, &square);
     multiply_soft_records(&result, &ratio);
@@ -889,17 +889,17 @@ uint32_t evaluate_soft_extended_trig_f0aa8(ef_addr32 operand, uint32_t operation
 
         if (index > 8u)
             index = 8u;
-        skip = read_soft_code_word((ef_addr32)&g_soft_trig_coefficient_skip + 2u * index);
+        skip = read_soft_code_word(ef_guest_address(&g_soft_trig_coefficient_skip) + 2u * index);
         degree = 8u - skip;
         if (soft_trig_uses_cosine(octant) || tangent) {
             cosine = remainder;
             multiply_soft_records(&cosine, &remainder);
             evaluate_extended_polynomial((ef_addr32)&cosine,
-                (ef_addr32)&g_soft_cosine_coefficients + 10u * skip, degree);
+                ef_guest_address(&g_soft_cosine_coefficients) + 10u * skip, degree);
         }
         if (!soft_trig_uses_cosine(octant) || tangent) {
             evaluate_odd_extended_polynomial_f0ffe(operand,
-                (ef_addr32)&g_soft_sine_coefficients + 10u * skip, degree);
+                ef_guest_address(&g_soft_sine_coefficients) + 10u * skip, degree);
             read_soft_record(&remainder, operand);
         }
     }
@@ -938,7 +938,7 @@ void soft_extended_exp2_minus_one(ef_addr32 operand)
     static const soft_extended_accumulator odd_linear = {0x09d7bfdbu, 0xec96f0d6u, 0x3ffau};
     static const soft_extended_accumulator odd_constant = {0xe536e187u, 0xe6d5051au, 0x4001u};
     ef_addr32 context = soft_float_context();
-    ef_addr32 factor_address = (ef_addr32)&g_soft_exp2_fraction_factors;
+    ef_addr32 factor_address = ef_guest_address(&g_soft_exp2_fraction_factors);
     soft_extended_accumulator remainder, odd, even, denominator;
     uint32_t fraction_bits = 0u;
     unsigned negate_exponent = 0u;
@@ -1044,7 +1044,7 @@ enum soft_x87_tag_mask_offsets {
 uint8_t examine_soft_extended_f06c6(ef_addr32 operand, uint32_t stack_offset)
 {
     ef_addr32 context = soft_float_context();
-    ef_addr32 masks = (ef_addr32)&g_soft_x87_tag_masks + stack_offset;
+    ef_addr32 masks = ef_guest_address(&g_soft_x87_tag_masks) + stack_offset;
     uint16_t tags = EF_U16(context + 8u);
     uint16_t empty_mask = (uint16_t)read_soft_code_word(masks + SOFT_X87_EMPTY_TAG);
     uint8_t conditions = SOFT_X87_C3 | SOFT_X87_C0;

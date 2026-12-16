@@ -85,7 +85,7 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
         player = g_debrief_custom_player[(int16_t)g_debrief_player_slot];
         field = find_widget_checked_a78bc(dialog, 0x00180aecu); /* player */
         show_widget_a7588(field, player == 0 ? 0x0013111bu
-                         : (ef_addr32)(uintptr_t)g_custom_player_names[player - 1]);
+                         : ef_guest_address(g_custom_player_names[player - 1]));
     } else {
         resize_widget_a520c(dialog, EF_S16(dialog + WIDGET_Y_OFFSET), 0xaf, 0);
     }

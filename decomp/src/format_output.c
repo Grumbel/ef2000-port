@@ -21,6 +21,19 @@ EF_STATIC_ASSERT(output_written_offset, offsetof(ef_output_spec, written) == 0x1
 EF_STATIC_ASSERT(output_flags_offset, offsetof(ef_output_spec, flags) == 0x14);
 EF_STATIC_ASSERT(output_prefix_offset, offsetof(ef_output_spec, prefix) == 0x17);
 
+/* 0xe300f, 19 bytes. The string formatter's sink: store the character at
+ * the destination cursor and advance it. EDX returns the old cursor. */
+uint64_t format_buffer_putc_e300f(ef_addr32 spec_address, uint32_t character)
+{
+    ef_output_spec *spec = ef_guest_memory_ptr(spec_address);
+    ef_addr32 cursor = spec->destination;
+
+    spec->destination = cursor + 1u;
+    EF_U8(cursor) = (uint8_t)character;
+    ++spec->written;
+    return ((uint64_t)cursor << 32) | spec_address;
+}
+
 /* 0xfa804, 17 bytes. Count attempted writes even if the stream fails.
  * The callback returns the write result in EAX and the stream in EDX. */
 uint64_t format_stream_putc_fa804(ef_addr32 spec_address, uint32_t character)

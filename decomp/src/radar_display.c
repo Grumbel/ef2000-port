@@ -18,13 +18,27 @@ EF_STATIC_ASSERT(radar_contact_filter, offsetof(radar_contact, altitude_filtered
 EF_STATIC_ASSERT(radar_contact_affiliation, offsetof(radar_contact, affiliation) == 0x10);
 EF_STATIC_ASSERT(radar_contact_label, offsetof(radar_contact, label) == 0x11);
 
+#ifndef EF_DECOMP_NATIVE
 extern ef_tactical_ring_offset g_radar_ring[36];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_radar_ring_ready;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_radar_range_index;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int32_t g_radar_ranges[];
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern int16_t g_radar_altitude_filter;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_map_marker_alternate;
+#endif
+#ifndef EF_DECOMP_NATIVE
 extern char g_radar_range_label[];
+#endif
 
 void draw_tactical_range_line(uint16_t color, int32_t x0, int32_t y0,
                               int32_t x1, int32_t y1)
@@ -97,7 +111,7 @@ static void draw_radar_contacts(int32_t x, int32_t y)
     ef_addr32 addr = 0;
     apply_runtime_word_negated();
     while ((addr = record_field_16_or_default(addr)) != 0u) {
-        const radar_contact *contact = (const radar_contact *)(uintptr_t)addr;
+        const radar_contact *contact = (const radar_contact *)ef_guest_memory_ptr(addr);
         int32_t east = (int32_t)((uint32_t)(contact->x >> 8) - (uint32_t)g_player_x);
         int32_t height = (int32_t)((uint32_t)(contact->height >> 8) - (uint32_t)g_player_height);
         int32_t north = (int32_t)((uint32_t)g_player_y - (uint32_t)(contact->y >> 8));
@@ -115,7 +129,7 @@ static void draw_radar_contacts(int32_t x, int32_t y)
         projected[0] = (int32_t)((uint32_t)east * 50u) / range;
         projected[1] = (int32_t)((uint32_t)height * 50u) / range;
         projected[2] = (int32_t)((uint32_t)north * 50u) / range;
-        rotate_vector_6456c((ef_addr32)(uintptr_t)projected);
+        rotate_vector_6456c(ef_guest_address(projected));
 
         switch (contact->kind) {
         case 1: marker_kind = contact->affiliation == 1 ? 1 : 3; break;
@@ -156,10 +170,10 @@ void draw_radar_display_646d4(int16_t index)
     draw_tactical_range_rings(g_radar_ring, x, y, 7, widget->overlays == 3, 1);
     if (widget->overlays == 2) {
         draw_formatted_text_mode_48bb0(7, 1, (int16_t)(x + 51), y,
-            (ef_addr32)(uintptr_t)g_radar_range_label,
+            ef_guest_address(g_radar_range_label),
             g_radar_ranges[g_radar_range_index] / 682);
         draw_formatted_text_mode_48bb0(7, 1, (int16_t)(x + 26), y,
-            (ef_addr32)(uintptr_t)g_radar_range_label,
+            ef_guest_address(g_radar_range_label),
             g_radar_ranges[g_radar_range_index] / 1364);
     }
     draw_radar_contacts(x, y);

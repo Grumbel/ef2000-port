@@ -609,7 +609,6 @@ ef_addr32 find_scene_named_entry(int16_t a0, ef_addr32 a1) { return find_page_pa
 uint8_t grid_external_distance_matches(int16_t a0, uint8_t a1) { return record_near_unit_2dbf8(a0, a1); }
 uint8_t grid_reference_distance_matches(int16_t a0) { return record_close_and_active_2dc84(a0); }
 void guest_apply_marker_update(uint32_t a0, uint8_t a1) { bump_counter_562d8(a0, a1); }
-ef_addr32 guest_convert_candidate_record(ef_addr32 a0) { return arena_take_e29e8(a0); }
 uint32_t guest_convert_parser_decimal(ef_addr32 a0) { return parse_int_cc76d(a0); }
 void guest_copy_ui_component(ef_addr32 a0, ef_addr32 a1, uint32_t a2) { (void)memcpy_dc832(a0, a1, a2); }
 void guest_dispatch_event_triple(const uint32_t * a0, int32_t a1) { queue_effect_event_1d5f4(ef_guest_address(a0), a1); }
@@ -664,6 +663,19 @@ void guest_fn_6b54c(ef_addr32 a0) { (void)lower_object_limit(a0); }
 uint8_t guest_fn_906b4(int32_t a0) { return scene_node_has_active_children(a0); }
 void EF_CDECL guest_fn_10687c(uint32_t a0) { return pause_object_10687c(a0); }
 void guest_fn_106894(uint32_t a0) { resume_object_106894(a0); }
+void guest_fn_10e4dd_s(uint32_t a0, uint32_t a1, uint32_t a2) { (void)eval_binary_record_10e4dd(a0, a1, a2); }
+ef_addr32 guest_fn_b3f58_id(uint32_t a0) { return lookup_id_b3f58(a0); }
+void guest_fn_d1f88_x(void) { set_resource_addresses_d1f88(); }
+void guest_fn_c8c78_si(ef_addr32 a0, uint32_t a1) { render_vertex_list_c8c78(a0, a1); }
+void guest_fn_1ff0c_x(int32_t a0, int32_t a1, int32_t a2) { draw_fuel_gauges_1ff0c(a0, a1, a2); }
+void guest_fn_2065c_x(int32_t a0, int32_t a1, int32_t a2, int32_t a3, uint32_t a4) { draw_engine_gauge_2065c(a0, a1, a2, a3, a4); }
+void guest_fn_387e0_x(uint32_t a0, uint32_t a1) { draw_dial_387e0(a0, a1); }
+void guest_fn_38be8_x(uint32_t a0, int32_t a1, int32_t a2) { draw_framed_panel_38be8(a0, a1, a2); }
+void guest_fn_5b2f0(void) { draw_heading_tape_5b2f0(); }
+void guest_fn_7ac74_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { draw_tile_window_7ac74(a0, a1, a2, a3, a4); }
+double guest_fn_9d72c_x(double a0) { return truncate_9d72c(a0); }
+void guest_fn_c39f0(uint32_t a0, uint32_t a1, uint32_t a2) { enter_scroll_mode_c39f0(a0, a1, a2); }
+void guest_fn_cec00(int32_t a0, int32_t a1, int32_t a2, int32_t a3, int32_t a4) { fill_rect_clipped_cec00(a0, a1, a2, a3, a4); }
 /* END GENERATED */
 
 /* Mission loop calls (0x3dd30) to recovered bodies. */

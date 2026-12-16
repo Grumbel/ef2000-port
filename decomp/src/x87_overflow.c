@@ -24,7 +24,7 @@ void handle_x87_overflow_1209b5(uint32_t opcode, ef_addr32 destination)
         if (opcode & 8u)
             discard_x87_top();
     } else if ((opcode & 0xc0u) == 0xc0u) {
-        substitute_extended_x87_operand(opcode, (ef_addr32)(uintptr_t)g_x87_overflow_operand);
+        substitute_extended_x87_operand(opcode, ef_guest_address(g_x87_overflow_operand));
     } else {
         substitute_signed_x87_limit(opcode);
     }

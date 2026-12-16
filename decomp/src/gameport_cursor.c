@@ -9,6 +9,12 @@ static int32_t truncate_cursor_motion(double value);
 #pragma aux truncate_cursor_motion = \
     "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
+#else
+static int32_t truncate_cursor_motion(double value)
+{
+    return (int32_t)truncate_9d72c(value);
+}
+#endif
 
 static int32_t gameport_cursor_motion(uint32_t average, int16_t center, int16_t span)
 {
@@ -55,4 +61,3 @@ void poll_gameport_cursor_d6960(void)
     g_gameport_cursor_primary_button = g_mouse_button_down;
     g_gameport_cursor_secondary_button = g_gameport_extra_buttons[0];
 }
-#endif

@@ -137,6 +137,8 @@ void env_inferno_dbedc(void);
 void env_shield_dbee4(void);
 void env_city_dbeec(void);
 uint32_t env_day_dbef8(uint32_t eax);
+void env_day_flag_dbf24(void);
+void env_unknown_game_type_dbf2c(void);
 
 void gui_mainloop_4318(ef_addr32 widget);
 void gui_change_difficulty_4cf4(ef_addr32 widget);
@@ -482,9 +484,6 @@ void update_object_remove_link(ef_addr32 object, ef_addr32 link); /* 0x8be3c EAX
 void guest_object_prepare_unlink(ef_addr32 object, ef_addr32 link); /* 0x8f3f4 */
 void guest_object_apply_unlink(ef_addr32 object, ef_addr32 link); /* 0x90880 */
 ef_addr32 select_validated_ui_record(ef_addr32 owner); /* 0x8b650 EAX */
-ef_addr32 guest_read_candidate_record(void); /* indirect 0x132ab4 */
-ef_addr32 guest_convert_candidate_record(ef_addr32 source); /* 0xe29e8 EAX */
-uint8_t guest_validate_candidate_record(ef_addr32 owner, ef_addr32 candidate); /* 0x132ab8 */
 void prepare_navigation_component(ef_addr32 object, ef_addr32 predicate); /* 0x92254 EAX/EDX */
 void guest_prepare_navigation_component(ef_addr32 buffer, ef_addr32 predicate,
                                        ef_addr32 object); /* 0xdc91c EAX/EDX/EBX */
@@ -1744,6 +1743,52 @@ void select_entry_lock_mode(void); /* 0x13510 */
 void select_cockpit_map_centering(void); /* 0x13a50 */
 void select_cockpit_text_panel(void); /* 0x13d8c */
 void select_cockpit_radar_panel(void); /* 0x13e14 */
+void decrease_cockpit_range(void); /* 0x130a0 */
+void select_auto_range(void); /* 0x12f9c */
+void select_radar_priority(void); /* 0x13188 */
+void show_target_data(void); /* 0x13148 */
+void select_sea_eagle(void); /* 0x12fec */
+void select_air_to_air_missile(void); /* 0x13108 */
+void select_height_radar(void); /* 0x131d8 */
+void select_sector_radar(void); /* 0x13234 */
+void select_mfd1_attitude_ball(void); /* 0x1332c */
+void select_radar_zoom(void); /* 0x1337c */
+void select_view_down(void); /* 0x132f8 */
+void select_view_forward(void); /* 0x132c0 */
+void select_view_up(void); /* 0x1328c */
+void toggle_mfd2(void); /* 0x133cc */
+void cycle_tiald_camera(void); /* 0x1341c */
+void select_tiald_field_of_view(void); /* 0x134a0 */
+void toggle_tiald_fine_tracking(void); /* 0x135cc */
+void select_tiald_laser(void); /* 0x13664 */
+uint8_t aim_tiald_at_waypoint(void); /* 0x136d4 */
+void select_tiald(void); /* 0x13854 */
+void select_cockpit_map(void); /* 0x13988 */
+void select_cockpit_map_zoom(void); /* 0x13a00 */
+void increase_jtids_range(void); /* 0x13abc */
+void decrease_jtids_range(void); /* 0x13b18 */
+void select_jtids_ground_contacts(void); /* 0x13b6c */
+void select_jtids_air_contacts(void); /* 0x13bbc */
+void select_map_waypoints(void); /* 0x13c0c */
+void select_map_target(void); /* 0x13c5c */
+void select_mfd2_attitude_ball(void); /* 0x13cac */
+void toggle_mfd3(void); /* 0x13cfc */
+void show_stores_page(void); /* 0x13d4c */
+void show_engine_page(void); /* 0x13dd4 */
+void increase_dass_range(void); /* 0x13eb4 */
+void decrease_dass_range(void); /* 0x13f08 */
+void show_fuel_page(void); /* 0x13f5c */
+void show_autopilot_page(void); /* 0x13f9c */
+void toggle_autopilot(void); /* 0x13ff0 */
+void cycle_autopilot_mode(void); /* 0x14124 */
+void select_autopilot_axis(void); /* 0x1442c */
+void autopilot_higher(void); /* 0x14504 */
+void autopilot_lower(void); /* 0x14830 */
+void select_ecm(void); /* 0x14ba0 */
+void select_mfd3_attitude_ball(void); /* 0x14c0c */
+void refresh_player_row_target(void); /* 0x85a24 */
+void reload_player_waypoint_altitude(void); /* 0x85a60 */
+int16_t next_station_of_category(uint8_t category); /* 0x85e74 AL -> AX */
 void reset_cockpit_scroll_text(void); /* 0x1f910 */
 
 void guest_fn_1d5cc(ef_addr32 p, int32_t v); /* 0x1d5cc */
@@ -2380,6 +2425,7 @@ void update_view_94880(ef_addr32 argument);
 void reset_mode_98280(void);
 void select_handlers_982a0(void);
 ef_addr32 alloc_zeroed_984f0(uint32_t size);
+ef_addr32 pool_alloc_zeroed_9850c(uint32_t size);
 void shift_tables_9bb64(ef_addr32 record);
 void record_tally_history_9b8a0(void);
 void guest_fn_6454c(void); /* 0x6454c */
@@ -3019,7 +3065,6 @@ void guest_fn_abe44(ef_addr32 text); /* 0xabe44 EAX */
 void guest_fn_a42f4(void); /* 0xa42f4 */
 void guest_fn_a4030(void); /* 0xa4030 */
 uint16_t guest_fn_7b2f4(uint32_t a, int32_t b, int32_t c); /* 0x7b2f4 EAX/EDX/EBX -> AX */
-uint16_t guest_fn_a17e8(void); /* 0xa17e8 -> AX */
 void guest_fn_47f9c(void); /* 0x47f9c */
 void guest_fn_8f4c(uint32_t frame); /* 0x8f4c EAX */
 uint8_t guest_fn_40820(ef_addr32 address); /* 0x40820 EAX -> AL */
@@ -3530,6 +3575,34 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
 void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table); /* 0x7e44, game_helpers7.c */
 void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table); /* 0x7ee8, game_helpers7.c */
 void tilt_page_matrix_8e494(int16_t page); /* 0x8e494, object_restart.c */
+void draw_part_8e0f0(int16_t page); /* 0x8e0f0, object_restart.c */
+void draw_part_8e1ac(int16_t page); /* 0x8e1ac, object_restart.c */
+void draw_part_8e1fc(int16_t page); /* 0x8e1fc, object_restart.c */
+void draw_part_8e2b8(int16_t page); /* 0x8e2b8, object_restart.c */
+void draw_part_8e374(int16_t page); /* 0x8e374, object_restart.c */
+void draw_part_8e430(int16_t page); /* 0x8e430, object_restart.c */
+void draw_part_8e518(int16_t page); /* 0x8e518, object_restart.c */
+void draw_part_8e584(int16_t page); /* 0x8e584, object_restart.c */
+void shift_view_back_9199c(void); /* 0x9199c, game_helpers54.c */
+void shift_view_forward_919b8(void); /* 0x919b8, game_helpers54.c */
+void draw_cockpit_panels_58fa4(void); /* 0x58fa4, cockpit_panels.c */
+void guest_fn_6392c(void); /* 0x6392c */
+void guest_fn_5951c(uint32_t mode); /* 0x5951c AL */
+void guest_fn_151f4(void); /* 0x151f4 */
+void draw_left_display_2301c(int16_t page); /* 0x2301c, cockpit_panels.c */
+void draw_centre_display_2310c(int16_t page); /* 0x2310c, cockpit_panels.c */
+void draw_right_display_2326c(int16_t page); /* 0x2326c, cockpit_panels.c */
+void guest_fn_222d0(int32_t page); /* 0x222d0 AX */
+void guest_fn_632fc(int32_t page); /* 0x632fc AX */
+void guest_fn_1ece0(int32_t page); /* 0x1ece0 AX */
+void guest_fn_636e8(int32_t display); /* 0x636e8 AL */
+void guest_fn_12318(int32_t display); /* 0x12318 AL */
+void draw_visual_contacts_6423c(int16_t panel); /* 0x6423c, cockpit_panels.c */
+ef_addr32 next_live_object_8f384(int16_t restart); /* 0x8f384, cockpit_panels.c */
+uint8_t terrain_hides_object_7ba04(ef_addr32 obj); /* 0x7ba04, cockpit_panels.c */
+void draw_target_camera_2206c(int16_t panel); /* 0x2206c, cockpit_panels.c */
+void guest_fn_38ce4(int32_t heading, int32_t tape); /* 0x38ce4 EAX/EDX */
+void guest_fn_390a4(int32_t climb); /* 0x390a4 EAX */
 
 /* game_helpers48.c */
 void step_object_883cc(ef_addr32 object);
@@ -3985,7 +4058,6 @@ void guest_tail_dc2c0(void); /* 0xdc2c0 */
 uint16_t guest_fn_9ddfc_w(void); /* 0x9ddfc -> AX */
 void guest_fn_56c90_m(uint32_t a, uint32_t mode); /* 0x56c90 EAX/EDX */
 uint32_t guest_fn_7a194_r(void); /* 0x7a194 -> EAX */
-void guest_fn_e7fa4_h(uint32_t a, uint32_t b); /* 0xe7fa4 EAX/EDX */
 void guest_fn_a3fe0_p(void); /* 0xa3fe0 */
 void guest_fn_a7588_v(ef_addr32 widget, uint32_t value); /* 0xa7588 EAX/EDX */
 uint32_t guest_fn_a7a64_r(uint32_t handle, uint32_t mode, uint32_t offset); /* 0xa7a64 EAX/EDX/EBX -> EAX */
@@ -4008,8 +4080,10 @@ uint64_t convert_output_field_ed6cc(ef_addr32 scratch, ef_addr32 args,
     value [edx eax] modify exact [eax ebx ecx edx]
 #endif
 uint64_t format_stream_putc_fa804(ef_addr32 spec, uint32_t character);
+uint64_t format_buffer_putc_e300f(ef_addr32 spec, uint32_t character);
 #ifdef __WATCOMC__
 #pragma aux format_stream_putc_fa804 parm [eax] [edx] value [edx eax] modify exact [eax edx]
+#pragma aux format_buffer_putc_e300f parm [eax] [edx] value [edx eax] modify exact [eax edx]
 #endif
 uint32_t guest_fn_ed133_f(ef_addr32 buffer, ef_addr32 format, ef_addr32 args, uint32_t callback); /* 0xed133 EAX/EDX/EBX/ECX */
 void guest_fn_107310_s(void); /* 0x107310 */
@@ -4858,6 +4932,8 @@ uint32_t guest_fn_cc6c0_x(uint32_t size, ef_addr32 tag); /* 0xcc6c0 cdecl, two s
 uint8_t plane_eval_z_ce550(ef_addr32 plane, uint32_t u1, uint32_t u2, int32_t c);
 uint32_t plane_eval_hi_ce4dc(ef_addr32 plane, int32_t x, int32_t y, int32_t z);
 uint8_t plane_eval_sign_ce498(ef_addr32 plane, int32_t x, int32_t y, int32_t z);
+uint8_t plane_eval_yz_ce51c(ef_addr32 plane, int32_t x, int32_t y, int32_t z);
+uint8_t plane_eval_xz_ce538(ef_addr32 plane, int32_t x, int32_t y, int32_t z);
 int32_t compare_nocase_10901d(ef_addr32 a, ef_addr32 b, uint32_t n);
 void palette_8_to_6bit_11082c(ef_addr32 data);
 
@@ -5668,6 +5744,11 @@ void run_state_handler_84678(void);
 void draw_pending_message_912b8(ef_addr32 text);
 uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, uint32_t timeout);
 void guest_callptr0_x(ef_addr32 fn); /* indirect call, no arguments */
+void guest_callptr_point_x(ef_addr32 fn, uint32_t x, uint32_t y, uint8_t colour); /* EBX, ESI, CH */
+void shape_stream_run(ef_addr32 cursor); /* native shape bytecode loop */
+void patch_object_position_c4824(uint32_t index); /* 0xc4824 EDI */
+void render_object_stream_a_c5551(uint32_t index); /* 0xc5551 ESI */
+void render_object_stream_b_c5681(uint32_t index); /* 0xc5681 ESI */
 uint32_t guest_callptr0_ret_x(ef_addr32 fn); /* indirect call, no arguments, result in EAX */
 #if defined(__WATCOMC__)
 #pragma aux draw_polygon_spans_1016e0 parm [eax] modify exact [eax]
@@ -6039,6 +6120,11 @@ void circle_walk_up_fde20(int32_t x, int32_t y, int32_t err, int32_t y_end, uint
 
 void init_pattern_buffer_e40e4(void);
 void process_render_object_d23d8(uint32_t obj);
+void build_textured_polygon_d27c4(ef_addr32 list, uint32_t count);
+void build_shaded_textured_polygon_d28e0(ef_addr32 list, uint32_t count);
+void build_transparent_textured_polygon_d2e88(ef_addr32 list, uint32_t count);
+void build_masked_textured_polygon_d2fb0(ef_addr32 list, uint32_t count);
+void build_transparent_masked_polygon_d321c(ef_addr32 list, uint32_t count);
 void guest_fn_d2130_x(ef_addr32 obj); /* 0xd2130 EAX */
 void guest_fn_d2320_x(ef_addr32 obj); /* 0xd2320 EAX */
 
@@ -6454,6 +6540,11 @@ void load_object_geometry_a6808(uint32_t rec);
 void fill_selection_dialog_4db60(void);
 
 void nudge_view_orientation_91df4(void);
+void nudge_camera_plus_1c6e0(void); /* 0x1c6e0 */
+void nudge_camera_minus_1c704(void); /* 0x1c704 */
+void nudge_scene_plus_1c728(void); /* 0x1c728 */
+void nudge_scene_minus_1c74c(void); /* 0x1c74c */
+void refresh_mode_button_18d08(void); /* 0x18d08 */
 
 void serial_interrupt_117bfc(uint32_t rec);
 void guest_fn_117b18_x(uint32_t rec); /* 0x117b18 EAX */
@@ -8274,6 +8365,8 @@ uint32_t find_first_decde(uint32_t name, uint32_t attr, uint32_t dta); /* 0xdecd
 uint32_t swap_word_c5372(uint32_t *ebx); /* 0xc5372 */
 void scale_entry_c552e(uint32_t index); /* 0xc552e */
 void scale_entry_c565e(uint32_t index); /* 0xc565e */
+void load_parameters_scale_entry_c5518(uint32_t index); /* 0xc5518 ESI */
+void load_parameters_scale_entry_c5648(uint32_t index); /* 0xc5648 ESI */
 
 uint32_t set_timer_vector_23b(uint32_t handler, uint32_t skip, uint32_t *carry);
 #ifdef __WATCOMC__
@@ -9277,4 +9370,71 @@ void refresh_network_controls_33630(void);
 #pragma aux net_main_loop_349ec parm [eax] modify [eax]
 #pragma aux net_open_initialise_35128 parm [] modify [eax]
 #endif
+
+#endif
+
+/* Mission-file commands (mission_commands.c, mission_if.c). */
+void store_way_51180(void);
+void over_way_511b8(void);
+void way_511f8(void);
+void sprite_num_51218(void);
+void store_world_51230(void);
+void over_world_51268(void);
+void world_512a8(void);
+void add_shape_51364(void);
+void add_exact_shape_51440(void);
+void store_type_51514(void);
+void over_type_5154c(void);
+void type_5158c(void);
+void start_515ac(void);
+void over_start_51628(void);
+void plane_516fc(void);
+void weapons_51740(void);
+ef_addr32 read_text_51758(void);
+void complete_517b0(void);
+void store_last_position_51958(void);
+void angles_519f0(void);
+void speed_51a30(void);
+void set_id_number_51a48(void);
+void set_mobile_id_51a60(void);
+void countdown_51a78(void);
+void target_51aa0(void);
+void store_start_51c48(void);
+void store_angles_51c88(void);
+void restore_start_51cc8(void);
+void restore_angles_51cf0(void);
+void timer_51d18(void);
+void set_bob_semaphore_51d30(void);
+void set_global_semaphore_51e6c(void);
+void world_exit_51f58(void);
+void default_weapons_51f60(void);
+void flak_51f68(void);
+void message_5202c(void);
+void set_time_520b0(void);
+void set_cruise_52160(void);
+void set_start_speed_53248(int16_t speed);
+uint8_t line_contains_char_50de8(uint8_t c);
+uint8_t line_contains_50e20(ef_addr32 text);
+uint32_t next_script_line_50ecc(void);
+uint32_t peek_script_line_50eec(void);
+uint32_t word_is_number_51090(void);
+int16_t if_target_id_523c8(void);
+uint8_t if_alive_52418(void);
+uint8_t if_dead_52454(void);
+uint8_t if_exit_pixel_52490(void);
+int32_t script_value_524f0(void);
+uint8_t if_compare_525e8(void);
+void misplaced_else_52694(void);
+uint8_t skip_block_526ac(uint8_t depth);
+void skip_else_blocks_52730(void);
+void run_block_5273c(void);
+void if_527c4(void);
+void set_parameter_529dc(void);
+void return_52a70(void);
+
+void store_page_text_a0b5c(uint32_t kind, ef_addr32 pc);
+
+#ifdef EF_DECOMP_NATIVE
+/* Shape byte-swap pass (scene_swap.c); the Watcom build keeps 0xc4e3b. */
+void normalize_scene_record_c4e3b(ef_addr32 record, ef_addr32 scene);
 #endif

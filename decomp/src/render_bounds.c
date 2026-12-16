@@ -82,3 +82,19 @@ void classify_render_bounds_d2130(ef_addr32 object)
     if (bounds_plane_test(0x0042085cu, 0x00420848u, 0u, EF_U32(object + 0x40u), EF_U32(object + 0x38u)))
         EF_U8(object + 0x2cu) |= 0x80u;
 }
+
+/* 0xce51c: the sign of y*b + z*c for a plane through the origin with no x
+ * term (EAX plane, EBX y, ECX z). 1 when the point is behind it. */
+uint8_t plane_eval_yz_ce51c(ef_addr32 plane, int32_t x, int32_t y, int32_t z)
+{
+    (void)x;
+    return (int64_t)EF_S32(plane + 4u) * y + (int64_t)EF_S32(plane + 8u) * z < 0;
+}
+
+/* 0xce538: the sign of x*a + z*c for a plane through the origin with no y
+ * term (EAX plane, EDX x, ECX z). */
+uint8_t plane_eval_xz_ce538(ef_addr32 plane, int32_t x, int32_t y, int32_t z)
+{
+    (void)y;
+    return (int64_t)EF_S32(plane) * x + (int64_t)EF_S32(plane + 8u) * z < 0;
+}

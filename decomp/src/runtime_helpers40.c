@@ -361,7 +361,7 @@ void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
                 g_dig_service_buffer_message[2] = 0;
                 g_dig_service_buffer_message[3] = (uint16_t)g_dig_service_buffer_index ^ 1u;
                 guest_fn_101f88(EF_U32(state), 0x405u,
-                                (ef_addr32)(uintptr_t)g_dig_service_buffer_message, 0);
+                                ef_guest_address(g_dig_service_buffer_message), 0);
             }
 
             state = g_dig_service_driver;

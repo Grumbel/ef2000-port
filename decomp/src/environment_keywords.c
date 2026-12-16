@@ -98,7 +98,7 @@ void env_load_flak_db808(void)
     for (i = 0; i < g_flak_type_count; ++i) {
         guest_fn_df26f_x(env_take_line_090(), 0x00190004u,  /* "%s %d" */
                          (uintptr_t)name, (uintptr_t)&slot);
-        init_entries_2a7ac((ef_addr32)(uintptr_t)name, (uint32_t)slot);
+        init_entries_2a7ac(ef_guest_address(name), (uint32_t)slot);
     }
 }
 
@@ -120,7 +120,7 @@ void env_load_horizon_db8bc(void)
     body = &g_heavenly_bodies[index];
     body->angle = (int16_t)-angle;
     body->horizon_fixed = g_horizon_fixed;
-    body->shape = (int16_t)guest_lookup_value((ef_addr32)(uintptr_t)name);
+    body->shape = (int16_t)guest_lookup_value(ef_guest_address(name));
 }
 
 /* Shared body of "load_cock_pal" (0xda748) and "load_missile_pal"
@@ -134,8 +134,8 @@ static void load_palette_file(ef_addr32 extension, ef_addr32 missing_message,
     char path[80];
 
     guest_fn_df26f_x(env_take_line_090(), 0x00190000u, (uintptr_t)name);  /* "%s" */
-    build_path_with_name_e7cec(0x00190064u, (ef_addr32)(uintptr_t)name,      /* "\colours\" */
-                               extension, (ef_addr32)(uintptr_t)path);
+    build_path_with_name_e7cec(0x00190064u, ef_guest_address(name),      /* "\colours\" */
+                               extension, ef_guest_address(path));
     if (guest_callptr_eax_ret_x(g_resource_size_hook, (uint32_t)(uintptr_t)path) == 0u)
         guest_callptr1_x(g_gui_error_hook, missing_message);
     guest_callptr_eaxedx_x(g_resource_load_hook, (uint32_t)(uintptr_t)path, destination);
@@ -168,8 +168,8 @@ void env_heavenly_body_db28c(void)
                      (uintptr_t)name, (uintptr_t)&g_heavenly_value2,
                      (uintptr_t)&g_heavenly_value3, (uintptr_t)&size,
                      (uintptr_t)&value5);
-    strcat_9ca57((ef_addr32)(uintptr_t)name, 0x00190324u);    /* ".3" */
-    g_heavenly_shape = (int16_t)load_shape_de864((ef_addr32)(uintptr_t)name);
+    strcat_9ca57(ef_guest_address(name), 0x00190324u);    /* ".3" */
+    g_heavenly_shape = (int16_t)load_shape_de864(ef_guest_address(name));
     g_heavenly_value5 = value5;
     g_heavenly_size_squared = (int16_t)(size * size);
 }
@@ -187,12 +187,12 @@ static void check_name_length(ef_addr32 name, uint32_t limit, ef_addr32 message)
 void env_coltab_dbff8(void)
 {
     char name[80];
-    ef_addr32 text = (ef_addr32)(uintptr_t)name;
+    ef_addr32 text = ef_guest_address(name);
 
     guest_fn_df26f_x(env_take_line_090(), 0x00190000u, (uintptr_t)name);  /* "%s" */
     check_name_length(text, 8u, 0x001904d4u);                 /* "Invalid coltab name" */
-    copy_string_9d749((ef_addr32)(uintptr_t)g_coltab_name, text);
-    strcat_9ca57((ef_addr32)(uintptr_t)g_coltab_name, 0x00190504u);  /* ".dat" */
+    copy_string_9d749(ef_guest_address(g_coltab_name), text);
+    strcat_9ca57(ef_guest_address(g_coltab_name), 0x00190504u);  /* ".dat" */
     load_colour_table_107310();
 }
 
@@ -201,12 +201,12 @@ void env_coltab_dbff8(void)
 void env_init3d_file_dc094(void)
 {
     char name[80];
-    ef_addr32 text = (ef_addr32)(uintptr_t)name;
+    ef_addr32 text = ef_guest_address(name);
 
     guest_fn_df26f_x(env_take_line_090(), 0x00190000u, (uintptr_t)name);  /* "%s" */
     check_name_length(text, 12u, 0x0019050cu);                /* "Invalid init3d name" */
-    copy_string_9d749((ef_addr32)(uintptr_t)g_init3d_name, text);
-    load_pattern_file_e4010((ef_addr32)(uintptr_t)g_init3d_name);
+    copy_string_9d749(ef_guest_address(g_init3d_name), text);
+    load_pattern_file_e4010(ef_guest_address(g_init3d_name));
 }
 
 /* Load "\colours\<name>.col" into DESTINATION; the load result is not
@@ -216,7 +216,7 @@ static void load_colour_file(ef_addr32 name, ef_addr32 destination)
     char path[80];
 
     build_path_with_name_e7cec(0x00190064u, name, 0x001900a4u,  /* "\colours\", "col" */
-                               (ef_addr32)(uintptr_t)path);
+                               ef_guest_address(path));
     guest_callptr_eaxedx_x(g_resource_load_hook, (uint32_t)(uintptr_t)path, destination);
 }
 
@@ -251,8 +251,8 @@ void env_game_type_da5cc(void)
     const ef_env_keyword *keyword = g_game_type_keywords;
 
     guest_fn_df26f_x(env_take_line_090(), 0x00190000u, (uintptr_t)name);  /* "%s" */
-    g_game_type_keywords[GAME_TYPE_COUNT].name = (ef_addr32)(uintptr_t)name;
-    while (guest_strcmp(keyword->name, (ef_addr32)(uintptr_t)name) != 0)
+    g_game_type_keywords[GAME_TYPE_COUNT].name = ef_guest_address(name);
+    while (guest_strcmp(keyword->name, ef_guest_address(name)) != 0)
         ++keyword;
     guest_callptr0_x(keyword->handler);
 }
@@ -271,17 +271,17 @@ void env_load_pal_da644(void)
                      (uintptr_t)name, (uintptr_t)&value);
     index = g_palette_count;
     if (index == 0) {
-        load_companion_files_dbf3c((ef_addr32)(uintptr_t)g_palette_banks[0],
-                                   (ef_addr32)(uintptr_t)name,
-                                   (ef_addr32)(uintptr_t)g_shade_tables[0]);
-        memcpy_dc832((ef_addr32)(uintptr_t)g_current_palette,
-                     (ef_addr32)(uintptr_t)g_palette_banks[0], sizeof(g_current_palette));
+        load_companion_files_dbf3c(ef_guest_address(g_palette_banks[0]),
+                                   ef_guest_address(name),
+                                   ef_guest_address(g_shade_tables[0]));
+        memcpy_dc832(ef_guest_address(g_current_palette),
+                     ef_guest_address(g_palette_banks[0]), sizeof(g_current_palette));
         g_first_palette_value = value;
         g_palette_values[0] = value;
     } else if (index < PALETTE_COUNT) {
-        load_companion_files_dbf3c((ef_addr32)(uintptr_t)g_palette_banks[index],
-                                   (ef_addr32)(uintptr_t)name,
-                                   (ef_addr32)(uintptr_t)g_shade_tables[index]);
+        load_companion_files_dbf3c(ef_guest_address(g_palette_banks[index]),
+                                   ef_guest_address(name),
+                                   ef_guest_address(g_shade_tables[index]));
         g_palette_values[index] = value;
     } else {
         guest_callptr3_x(g_gui_error_hook, 0x0019000cu,     /* "Palette number %d ... Only %d" */
@@ -298,7 +298,7 @@ void env_load_pal_da644(void)
 void env_ref_point_dac2c(void)
 {
     char name[80];
-    ef_addr32 text = (ef_addr32)(uintptr_t)name;
+    ef_addr32 text = ef_guest_address(name);
     ef_addr32 line = env_take_line_090();
     int32_t kind = 0;
     ef_ref_point *point = &g_ref_points[g_ref_point_count];
@@ -364,8 +364,8 @@ void env_load_craters_daef4(void)
     for (line = 0; line < g_crater_type_count; ++line) {
         guest_fn_df26f_x(env_take_line_090(), 0x00190004u,  /* "%s %d" */
                          (uintptr_t)name, (uintptr_t)&type);
-        set_crater_shapes(g_crater_records, g_crater_count, (ef_addr32)(uintptr_t)name, type);
-        set_crater_shapes(g_crater_slots, g_crater_slot_count, (ef_addr32)(uintptr_t)name, type);
+        set_crater_shapes(g_crater_records, g_crater_count, ef_guest_address(name), type);
+        set_crater_shapes(g_crater_slots, g_crater_slot_count, ef_guest_address(name), type);
     }
     g_crater_ring = link_crater_ring(g_crater_records, g_crater_count);
     g_crater_slot_ring = link_crater_ring(g_crater_slots, g_crater_slot_count);

@@ -123,7 +123,7 @@ uint8_t dispatch_command_50f54(uint8_t mask)
         if (guest_fn_a4380(name, 0x001a5968u) == 0) {
             if ((EF_U8(entry + 8u) & mask) == 0)
                 return 1;
-            ((void (*)(void))EF_U32(entry + 4u))();
+            guest_callptr0_x(EF_U32(entry + 4u));
             return 3;
         }
         i++;

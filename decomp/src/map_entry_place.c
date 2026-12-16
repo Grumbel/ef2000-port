@@ -24,7 +24,7 @@ void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y)
     if (g_tactical_action_enabled == 0u)
         return;
     for (slot = 0; slot < EF_MAP_ENTRY_COUNT; ++slot) {
-        ef_map_entry *e = (ef_map_entry *)(uintptr_t)(EF_MAP_ENTRY_TABLE + (uint32_t)slot * sizeof(ef_map_entry));
+        ef_map_entry *e = (ef_map_entry *)ef_guest_memory_ptr(EF_MAP_ENTRY_TABLE + (uint32_t)slot * sizeof(ef_map_entry));
 
         if ((e->flags & 3u) == 0u)
             continue;

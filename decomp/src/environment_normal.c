@@ -16,7 +16,7 @@ void env_normal_dbdd0(void)
         ++cursor;
     EF_U32(0x425af0u) = cursor;
     if (first != ';' && first != '\n' && first != 0u) {
-        ef_addr32 buffer = (ef_addr32)(uintptr_t)message;
+        ef_addr32 buffer = ef_guest_address(message);
         guest_sprintf_a4342(buffer, 0x190448u, cursor);
         guest_callptr1_x(EF_U32(0x132a74u), buffer);
     }

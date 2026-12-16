@@ -323,7 +323,7 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 	centre_y = cap_random_offset(offset, second_negative);
 	cruise = random_coin() ? 120 : 90;
 
-	waypoints = guest_fn_cc6c0_3(ROUTE_ALLOC_SIZE, (ef_addr32)(uintptr_t)g_cap_route_error,
+	waypoints = guest_fn_cc6c0_3(ROUTE_ALLOC_SIZE, ef_guest_address(g_cap_route_error),
 		ROUTE_ALLOC_SIZE);
 	flight = EF_U32(group + GROUP_FLIGHTS);
 	EF_U32(flight + FLIGHT_ROUTE) = waypoints;

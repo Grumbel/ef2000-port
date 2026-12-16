@@ -84,16 +84,19 @@ void recalculate_object_temporarily(ef_addr32 object)
     *(uint8_t *)ef_guest_memory_ptr(object + 0x5a) = saved;
 }
 
-/* 0x8b650, 50 bytes. Two indirect callbacks bracket a pointer
- * conversion. All three failures return zero; success returns candidate. */
-ef_addr32 select_validated_ui_record(ef_addr32 owner)
+/* 0x8b650, 50 bytes. Load the file NAME into a fresh arena block: size it
+ * through the resource size hook, take that many bytes and read it through
+ * the load hook. Returns the block, or zero when the file is missing, the
+ * arena is exhausted or the load fails (the block is not returned then). */
+ef_addr32 select_validated_ui_record(ef_addr32 name)
 {
-    ef_addr32 source = guest_read_candidate_record();
-    ef_addr32 candidate = source ? guest_convert_candidate_record(source) : 0;
-    if (candidate != 0 && guest_validate_candidate_record(owner, candidate) == 0) {
-        candidate = 0;
-    }
-    return candidate;
+    uint32_t size = guest_callptr_eax_ret_x(g_resource_size_hook, name);
+    ef_addr32 block = size != 0 ? arena_take_e29e8(size) : 0;
+
+    if (block != 0 &&
+        (uint8_t)guest_callptr_eaxedx_ret_x(g_resource_load_hook, name, block) == 0)
+        block = 0;
+    return block;
 }
 
 /* 0x8be3c, 23 bytes. The second callback receives the original pair,

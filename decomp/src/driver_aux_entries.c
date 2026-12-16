@@ -25,8 +25,8 @@ void restart_modem_if_carrier_e0bcc(void)
     guest_outp_x(control_port, control | 1u);
 
     if ((guest_inp_x(g_serial_io_base + 6u) & 0x80u) != 0u) {
-        send_serial_text_e10a0((ef_addr32)(uintptr_t)g_modem_escape_command);
+        send_serial_text_e10a0(ef_guest_address(g_modem_escape_command));
         wait_ticks_e1110(0x46u);
-        open_device_e0b88((ef_addr32)(uintptr_t)g_modem_number);
+        open_device_e0b88(ef_guest_address(g_modem_number));
     }
 }

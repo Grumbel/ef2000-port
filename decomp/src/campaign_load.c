@@ -94,11 +94,11 @@ static void refresh_loaded_missions(void)
     g_ui_alternate_message = 0;
     g_reference_mirror[2] = (uint8_t)g_target_member_index;
     g_reference_copy_mode = 0;
-    EF_U16((ef_addr32)(uintptr_t)g_reference_mirror) = (uint16_t)g_target_group_index;
+    EF_U16(ef_guest_address(g_reference_mirror)) = (uint16_t)g_target_group_index;
     fill_mission_overview_9820();
     fill_mission_brief_9ea0();
     show_preview_picture_41314(DEFAULT_MAP_IMAGE);
-    memcpy_dc832((ef_addr32)(uintptr_t)g_campaign_map_filename, DEFAULT_MAP_IMAGE, 10);
+    memcpy_dc832(ef_guest_address(g_campaign_map_filename), DEFAULT_MAP_IMAGE, 10);
 
     widget = find_named_or_abort_a46cc(NAME_PICK_OPTION);
     height = g_runtime_input_byte_c != 0 ? 0xa4 : 0x90;
@@ -209,7 +209,7 @@ void load_saved_campaign_bfcc(void)
 
     refresh_loaded_missions();
     g_frontend_connection_mode = 3;
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)g_config_file_name, DEFAULT_MISSION);
+    guest_sprintf_a4342(ef_guest_address(g_config_file_name), DEFAULT_MISSION);
     refresh_map_layer_options();
     enable_widget_a72d8(find_child(NAME_MISSION_SELECT, NAME_ONE));
     enable_widget_a72d8(find_child(NAME_TARGET_ZOOM, NAME_TARGET));

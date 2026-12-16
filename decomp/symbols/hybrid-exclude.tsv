@@ -25,7 +25,6 @@ addr	reason
 0x000c409c	Single-redirect culprit for cockpit replay (bisect m2-bisect-039); cause unreviewed; keep original.
 0x000b4620	Single-redirect culprit for cockpit replay (bisect m2-bisect-040); cause unreviewed; keep original.
 0x000cd81c	Single-redirect culprit for cockpit replay (bisect m2-bisect-041); cause unreviewed; keep original.
-0x000bc570	Single-redirect culprit for cockpit replay (bisect m2-bisect-042); cause unreviewed; keep original.
 0x000b3fdc	Single-redirect culprit for cockpit replay (bisect m2-bisect-043); cause unreviewed; keep original.
 0x000b3fd0	Single-redirect culprit for cockpit replay (bisect m2-bisect-044); cause unreviewed; keep original.
 0x0007a38c	Single-redirect culprit for cockpit replay (bisect m2-bisect-045); cause unreviewed; keep original.

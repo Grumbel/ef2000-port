@@ -291,8 +291,8 @@ extern ef_addr32 g_vesa_mode_info;
 extern ef_addr32 g_vesa_linear_mapping;
 extern vesa_bios_registers g_vesa_bios_registers;
 extern char g_vesa_unsupported_message;
-#define VESA_BIOS_REGISTERS ((ef_addr32)&g_vesa_bios_registers)
-#define VESA_UNSUPPORTED_MESSAGE ((ef_addr32)&g_vesa_unsupported_message)
+#define VESA_BIOS_REGISTERS (ef_guest_address(&g_vesa_bios_registers))
+#define VESA_UNSUPPORTED_MESSAGE (ef_guest_address(&g_vesa_unsupported_message))
 #define RELEASE_VESA_BUFFERS ((ef_addr32)release_vesa_buffers)
 #endif
 

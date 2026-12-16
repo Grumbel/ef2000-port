@@ -110,7 +110,7 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
         guest_fatal_arg(0x00189c40u, (uint32_t)(int32_t)unit);
     if (EF_U32(0x001972e0u) == 0)
         guest_fatal_arg(0x00189c60u, (uint32_t)(int32_t)unit);
-    table = ((uint32_t (*)(uint32_t, uint32_t))EF_U32(0x0012dd9cu))((uint32_t)count * 25u, count);
+    table = guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), (uint32_t)count * 25u);
     EF_U32(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)unit * 0xca) + 0x8au) = table;
     if (table == 0)
         guest_fatal_arg(0x00189c84u, (uint32_t)(int32_t)unit);

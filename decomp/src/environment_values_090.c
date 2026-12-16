@@ -20,7 +20,7 @@ void env_coltab_da224(void)
 {
     int32_t lower, upper;
     guest_fn_df26f_x(env_take_line_090(), 0x18ff74u,
-                     (uintptr_t)&upper, (uintptr_t)&lower, (uintptr_t)0x17d3c4u);
+                     (uintptr_t)&lower, (uintptr_t)&upper, (uintptr_t)0x17d3c4u);
     EF_U16(0x12afd8u) = EF_U16(0x17d3c4u);
     if (build_ramp_table_e7ea4(lower, upper) == 0u)
         guest_callptr1_x(EF_U32(0x132a74u), 0x18ff80u);
@@ -39,7 +39,7 @@ void env_altitude_da2b8(void)
                      (uintptr_t)&altitude, (uintptr_t)name);
     index = EF_U32(0x425b18u);
     EF_U32(0x425b14u + index * 4u) = 0u - altitude;
-    copy_string_9d749(0x425b00u + index * 20u, (ef_addr32)(uintptr_t)name);
+    copy_string_9d749(0x425b00u + index * 20u, ef_guest_address(name));
     ++EF_U32(0x425b18u);
 }
 
@@ -55,7 +55,7 @@ static void parse_surface(ef_addr32 flag, ef_addr32 height,
     EF_U16(height) = (uint16_t)(0u - EF_U16(height));
     if (EF_U16(extra_height) != 0u)
         EF_U16(extra_height) = (uint16_t)(0u - EF_U16(extra_height));
-    strcat_9ca57(texture, (ef_addr32)(uintptr_t)suffix);
+    strcat_9ca57(texture, ef_guest_address(suffix));
 }
 
 void env_altitude2_da360(void)

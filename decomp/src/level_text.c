@@ -9,9 +9,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-typedef uint32_t (*ef_text_size)(ef_addr32);
-typedef uint32_t (*ef_text_load)(ef_addr32, ef_addr32);
-typedef void (EF_CDECL *ef_text_error)(ef_addr32, ...);
 
 #define FILE_SIZE_HOOK       EF_U32(0x00132ab4u)
 #define FILE_LOAD_HOOK       EF_U32(0x00132ab8u)
@@ -137,20 +134,20 @@ void load_level_text_d9e50(ef_addr32 name)
 	set_scale_pair_c486c(0, 0, 0, 0, 9);
 	reset_parser_state();
 	build_path_with_name_e7cec(LEVEL_DIR, name, TEXT_EXTENSION, path);
-	size = ((ef_text_size)(uintptr_t)FILE_SIZE_HOOK)(path);
+	size = guest_callptr_eax_ret_x(FILE_SIZE_HOOK, path);
 	if (size == 0u) {
 		guest_sprintf_a4342(message, MSG_CANNOT_LOAD, path);
-		((ef_text_error)(uintptr_t)ERROR_HOOK)(message);
+		guest_callptr1_x(ERROR_HOOK, message);
 	}
 	text = arena_alloc_e2a94(size + 1u);
 	if (text == 0u)
-		((ef_text_error)(uintptr_t)ERROR_HOOK)(MSG_NO_MEMORY);
-	((ef_text_load)(uintptr_t)FILE_LOAD_HOOK)(path, text);
+		guest_callptr1_x(ERROR_HOOK, MSG_NO_MEMORY);
+	(void)guest_callptr_eaxedx_ret_x(FILE_LOAD_HOOK, path, text);
 	EF_U8(text + size) = 0;
 	copy_string_9d749(0x00422348u, 0x00425490u);
 	run_lines(text);
 	arena_free_e2af4(text);
 	set_palette_tables();
 	if (GAME_TYPE_SET == 0u)
-		((ef_text_error)(uintptr_t)ERROR_HOOK)(MSG_NO_GAME_TYPE);
+		guest_callptr1_x(ERROR_HOOK, MSG_NO_GAME_TYPE);
 }

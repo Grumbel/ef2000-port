@@ -278,6 +278,21 @@ ef_addr32 alloc_zeroed_984f0(uint32_t size)
     return block;
 }
 
+/* 0x9850c, 63 bytes. The object allocator installed by 0x98558: take SIZE
+ * zeroed bytes from the top of the fixed pool at 0x214580, whose remaining
+ * size is kept in 0x408580; running out is fatal (message 0x18ad24). */
+ef_addr32 pool_alloc_zeroed_9850c(uint32_t size)
+{
+    ef_addr32 block;
+
+    EF_U32(0x00408580u) -= size;
+    if ((int32_t)EF_U32(0x00408580u) < 0)
+        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018ad24u);
+    block = 0x00214580u + EF_U32(0x00408580u);
+    guest_fn_b3fb0(block, 0, size);
+    return block;
+}
+
 /* 0x9bb64, 64 bytes. Shift the three 20-entry word tables of a record down by one. */
 void shift_tables_9bb64(ef_addr32 record)
 {

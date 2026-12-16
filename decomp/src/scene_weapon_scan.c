@@ -25,7 +25,7 @@ int32_t scan_external_scene_weapons(uint32_t unused, int32_t x, int32_t scale,
         int16_t row = 0;
         for (;;) {
             if (row != 0xff) {
-                uint8_t *record = (uint8_t *)(uintptr_t)g_external_grid_base +
+                uint8_t *record = (uint8_t *)ef_guest_memory_ptr(g_external_grid_base) +
                     (int32_t)row * 0x45;
                 if (record[0] == 1) {
                     int16_t slot;
@@ -44,7 +44,7 @@ int32_t scan_external_scene_weapons(uint32_t unused, int32_t x, int32_t scale,
                         if (node_addr == 0) {
                             continue;
                         }
-                        node = (ef_scene_node *)(uintptr_t)node_addr;
+                        node = (ef_scene_node *)ef_guest_memory_ptr(node_addr);
                         kind = node->kind;
                         group = 2;
                         if (kind >= 0x1b) {

@@ -60,7 +60,7 @@ uint32_t open_directplay_settings_98bec(void)
 
     clear_tables_9a4d8();
     update_records_9a624();
-    root = find_named_or_abort_a46cc((ef_addr32)(uintptr_t)g_dead_object_tally_dialog);
+    root = find_named_or_abort_a46cc(ef_guest_address(g_dead_object_tally_dialog));
     for (row = 0u; row < 4u; ++row) {
         for (category = 0u; category < 3u; ++category) {
             ef_addr32 widget;

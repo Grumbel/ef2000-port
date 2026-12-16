@@ -2240,3 +2240,22 @@ addr	size	type	name	evidence	notes
 0x00146e18	4	ef_addr32	g_menu_pool_base	0xb3e48	64 KiB menu records
 0x00146e1c	4	ef_addr32	g_state_pool_base	0xb3e48	16 KiB state records
 0x001631ec	1	uint8_t	g_pool_initialized	0xb3e48	Watcom pool initializer entered
+0x001a30f8	8	double	g_autopilot_speed	cockpit slot callback disassembly	Commanded autopilot speed; seeded from the airspeed.
+0x001a3138	8	double	g_autopilot_heading	cockpit slot callback disassembly	Commanded autopilot heading in radians.
+0x001237a4	8	double	g_autopilot_mode0_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 0.
+0x001237b4	8	double	g_autopilot_mode1_heading	cockpit slot callback disassembly	Remembered heading for autopilot mode 1.
+0x001237bc	8	double	g_autopilot_mode1_altitude	cockpit slot callback disassembly	Remembered altitude for autopilot mode 1 (negative is up).
+0x001237c4	8	double	g_autopilot_mode1_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 1.
+0x001237cc	8	double	g_autopilot_mode2_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 2.
+0x001237d4	8	double	g_autopilot_mode3_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 3.
+0x0019b119	1	uint8_t	g_autopilot_adjust_axis	cockpit slot callback disassembly	Value the higher/lower buttons adjust: 1 waypoint, 2 heading, 3 altitude, 4 speed.
+0x00121ece	2	int16_t	g_autopilot_repeat_ticks	cockpit slot callback disassembly	Auto-repeat counter for the autopilot higher/lower buttons.
+0x001a81e4	1	uint8_t	g_radar_priority_mode	cockpit slot callback disassembly	PRIORITAET button state.
+0x0012823e	1	uint8_t	g_radar_scan_mode	cockpit slot callback disassembly	0 normal, 1 height radar, 2 sector radar.
+0x001a81d8	3	uint8_t[3]	g_mfd_attitude_ball	cockpit slot callback disassembly	Attitude-ball buttons of the three MFDs.
+0x0019b117	1	uint8_t	g_radar_zoom	cockpit slot callback disassembly	Radar ZOOM button state.
+0x00123792	1	uint8_t	g_mfd2_enabled	cockpit slot callback disassembly	Second MFD on/off.
+0x00123794	1	uint8_t	g_mfd3_enabled	cockpit slot callback disassembly	Third MFD on/off.
+0x00122893	1	uint8_t	g_tiald_fov_index	cockpit slot callback disassembly	TIALD camera field-of-view index 0..2.
+0x00122890	3	uint8_t[3]	g_tiald_fov_codes	cockpit slot callback disassembly	Lock-flag field-of-view code for each TIALD index.
+0x001a81e5	1	uint8_t	g_ecm_enabled	cockpit slot callback disassembly	ECM button state, copied to the player object.

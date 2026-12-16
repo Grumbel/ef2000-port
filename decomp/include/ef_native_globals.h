@@ -1614,4 +1614,256 @@
 
 #define g_camera_view_tick_weight (*(const float *)ef_guest_memory_ptr(0x00182a19u))
 
+#define g_character_class_table ((uint8_t *)ef_guest_memory_ptr(0x00195af0u))
+
+#define g_coltab_name ((char *)ef_guest_memory_ptr(0x0017d368u))
+
+#define g_crater_count (*(int32_t *)ef_guest_memory_ptr(0x00425ae0u))
+
+#define g_crater_records (*(ef_addr32 *)ef_guest_memory_ptr(0x00425af4u))
+
+#define g_crater_ring (*(ef_addr32 *)ef_guest_memory_ptr(0x00425b88u))
+
+#define g_crater_slot_count (*(int32_t *)ef_guest_memory_ptr(0x00425ae8u))
+
+#define g_crater_slot_ring (*(ef_addr32 *)ef_guest_memory_ptr(0x00425b24u))
+
+#define g_crater_slots (*(ef_addr32 *)ef_guest_memory_ptr(0x00425aecu))
+
+#define g_crater_type_count (*(int32_t *)ef_guest_memory_ptr(0x00425ae4u))
+
+#define g_current_palette ((uint8_t *)ef_guest_memory_ptr(0x00464060u))
+
+#define g_east_west_palettes_loaded (*(uint8_t *)ef_guest_memory_ptr(0x0015bb74u))
+
+#define g_env_script_cursor (*(ef_addr32 *)ef_guest_memory_ptr(0x00425af8u))
+
+#define g_first_palette_value (*(int32_t *)ef_guest_memory_ptr(0x00425b98u))
+
+#define g_flak_type_count (*(int32_t *)ef_guest_memory_ptr(0x00425afcu))
+
+#define g_game_type_keywords ((ef_env_keyword *)ef_guest_memory_ptr(0x0015bd40u))
+
+#define g_heavenly_bodies ((ef_heavenly_body *)ef_guest_memory_ptr(0x00422398u))
+
+#define g_heavenly_shape (*(int16_t *)ef_guest_memory_ptr(0x00425bb8u))
+
+#define g_heavenly_size_squared (*(int16_t *)ef_guest_memory_ptr(0x00425ba2u))
+
+#define g_heavenly_value2 (*(int16_t *)ef_guest_memory_ptr(0x00425bb4u))
+
+#define g_heavenly_value3 (*(int16_t *)ef_guest_memory_ptr(0x00425bb0u))
+
+#define g_heavenly_value5 (*(int16_t *)ef_guest_memory_ptr(0x00425ba4u))
+
+#define g_horizon_fixed (*(uint8_t *)ef_guest_memory_ptr(0x00425c86u))
+
+#define g_init3d_name ((char *)ef_guest_memory_ptr(0x0015bb64u))
+
+#define g_lightning_area_count (*(int16_t *)ef_guest_memory_ptr(0x00425bbcu))
+
+#define g_lightning_areas ((ef_lightning_area *)ef_guest_memory_ptr(0x004218e0u))
+
+#define g_ref_point_count (*(uint8_t *)ef_guest_memory_ptr(0x00425c87u))
+
+#define g_ref_points ((ef_ref_point *)ef_guest_memory_ptr(0x00421a48u))
+
+#define g_shade_tables ((uint8_t (*)[0x4004])ef_guest_memory_ptr(0x00433f30u))
+
+#define g_sun_flares (*(ef_addr32 *)ef_guest_memory_ptr(0x00425b20u))
+
+#define g_sun_texture_count (*(int32_t *)ef_guest_memory_ptr(0x0015bb60u))
+
+#define g_gameport_axes ((ef_gameport_axis *)ef_guest_memory_ptr(0x0015ba30u))
+
+#define g_gameport_cursor_calibration (*(ef_gameport_cursor_calibration *)ef_guest_memory_ptr(0x00420d96u))
+
+#define g_gameport_cursor_primary_button (*(uint8_t *)ef_guest_memory_ptr(0x00425fccu))
+
+#define g_gameport_cursor_secondary_button (*(uint8_t *)ef_guest_memory_ptr(0x00425fcau))
+
+#define g_gameport_extra_buttons ((uint8_t *)ef_guest_memory_ptr(0x0015ba2du))
+
+#define g_active_entry_block (*(ef_addr32 *)ef_guest_memory_ptr(0x000831a0u))
+
+#define g_autopilot_adjust_axis (*(uint8_t *)ef_guest_memory_ptr(0x0019b119u))
+
+#define g_autopilot_heading (*(double *)ef_guest_memory_ptr(0x001a3138u))
+
+#define g_autopilot_mode0_speed (*(double *)ef_guest_memory_ptr(0x001237a4u))
+
+#define g_autopilot_mode1_altitude (*(double *)ef_guest_memory_ptr(0x001237bcu))
+
+#define g_autopilot_mode1_heading (*(double *)ef_guest_memory_ptr(0x001237b4u))
+
+#define g_autopilot_mode1_speed (*(double *)ef_guest_memory_ptr(0x001237c4u))
+
+#define g_autopilot_mode2_speed (*(double *)ef_guest_memory_ptr(0x001237ccu))
+
+#define g_autopilot_mode3_speed (*(double *)ef_guest_memory_ptr(0x001237d4u))
+
+#define g_autopilot_repeat_ticks (*(int16_t *)ef_guest_memory_ptr(0x00121eceu))
+
+#define g_autopilot_speed (*(double *)ef_guest_memory_ptr(0x001a30f8u))
+
+#define g_cockpit_alert_enabled (*(uint8_t *)ef_guest_memory_ptr(0x00122886u))
+
+#define g_cockpit_map_centered (*(uint8_t *)ef_guest_memory_ptr(0x00122884u))
+
+#define g_cockpit_map_panel (*(uint8_t *)ef_guest_memory_ptr(0x00123793u))
+
+#define g_cockpit_map_scale_option (*(uint8_t *)ef_guest_memory_ptr(0x0019b11bu))
+
+#define g_cockpit_radar_page_enabled (*(uint8_t *)ef_guest_memory_ptr(0x00122885u))
+
+#define g_cockpit_radar_panel (*(uint8_t *)ef_guest_memory_ptr(0x00123795u))
+
+#define g_cockpit_range_toggle_enabled (*(uint8_t *)ef_guest_memory_ptr(0x001a81e6u))
+
+#define g_cockpit_route_option_a (*(uint8_t *)ef_guest_memory_ptr(0x0019b118u))
+
+#define g_cockpit_route_option_b (*(uint8_t *)ef_guest_memory_ptr(0x0019b11au))
+
+#define g_cockpit_stores_panel (*(uint8_t *)ef_guest_memory_ptr(0x00123791u))
+
+#define g_ecm_enabled (*(uint8_t *)ef_guest_memory_ptr(0x001a81e5u))
+
+#define g_entry_lock_mode (*(uint8_t *)ef_guest_memory_ptr(0x00122894u))
+
+#define g_mfd2_enabled (*(uint8_t *)ef_guest_memory_ptr(0x00123792u))
+
+#define g_mfd3_enabled (*(uint8_t *)ef_guest_memory_ptr(0x00123794u))
+
+#define g_mfd_attitude_ball ((uint8_t *)ef_guest_memory_ptr(0x001a81d8u))
+
+#define g_radar_priority_mode (*(uint8_t *)ef_guest_memory_ptr(0x001a81e4u))
+
+#define g_radar_range_index (*(uint8_t *)ef_guest_memory_ptr(0x001a81e7u))
+
+#define g_radar_scan_mode (*(uint8_t *)ef_guest_memory_ptr(0x0012823eu))
+
+#define g_radar_zoom (*(uint8_t *)ef_guest_memory_ptr(0x0019b117u))
+
+#define g_runtime_active_slot_index (*(uint16_t *)ef_guest_memory_ptr(0x00122880u))
+
+#define g_runtime_reinitializing_slots (*(uint8_t *)ef_guest_memory_ptr(0x00122882u))
+
+#define g_runtime_slot_groups ((int16_t *)ef_guest_memory_ptr(0x00121f7cu))
+
+#define g_runtime_slot_records ((uint8_t (*)[29])ef_guest_memory_ptr(0x00121fb4u))
+
+#define g_scroll_default_text ((uint8_t *)ef_guest_memory_ptr(0x00130e46u))
+
+#define g_scroll_last_text (*(ef_addr32 *)ef_guest_memory_ptr(0x001237f4u))
+
+#define g_scroll_text_column (*(uint16_t *)ef_guest_memory_ptr(0x001237ecu))
+
+#define g_scroll_text_cursor (*(ef_addr32 *)ef_guest_memory_ptr(0x001237f0u))
+
+#define g_scroll_text_queue_count (*(uint16_t *)ef_guest_memory_ptr(0x0019b114u))
+
+#define g_scroll_text_row (*(uint16_t *)ef_guest_memory_ptr(0x001237eeu))
+
+#define g_tactical_airspeed (*(double *)ef_guest_memory_ptr(0x001a3078u))
+
+#define g_tactical_compact_display (*(uint8_t *)ef_guest_memory_ptr(0x00122888u))
+
+#define g_tactical_range_index (*(uint8_t *)ef_guest_memory_ptr(0x001a1900u))
+
+#define g_tactical_show_air_contacts (*(uint8_t *)ef_guest_memory_ptr(0x0012635du))
+
+#define g_tactical_show_ground_contacts (*(uint8_t *)ef_guest_memory_ptr(0x0012635cu))
+
+#define g_tiald_fov_codes ((uint8_t *)ef_guest_memory_ptr(0x00122890u))
+
+#define g_tiald_fov_index (*(uint8_t *)ef_guest_memory_ptr(0x00122893u))
+
+#define g_tactical_climb_rate (*(double *)ef_guest_memory_ptr(0x001a30c8u))
+
+#define g_cockpit_map_height_factor (*(double *)ef_guest_memory_ptr(0x00181ac8u))
+
+#define g_cockpit_map_scale (*(int32_t *)ef_guest_memory_ptr(0x001237e8u))
+
+#define g_cockpit_map_texture (*(ef_addr32 *)ef_guest_memory_ptr(0x001237e4u))
+
+#define g_cockpit_position_format ((char *)ef_guest_memory_ptr(0x00181abcu))
+
+#define g_cockpit_tick_scale_factor (*(double *)ef_guest_memory_ptr(0x00181ad8u))
+
+#define g_cockpit_tick_speed_factor (*(double *)ef_guest_memory_ptr(0x00181ad0u))
+
+#define g_contact_range_ring ((ef_tactical_ring_offset *)ef_guest_memory_ptr(0x001a1870u))
+
+#define g_contact_range_ring_ready (*(uint8_t *)ef_guest_memory_ptr(0x0012635eu))
+
+#define g_map_display_boxes ((map_display_box *)ef_guest_memory_ptr(0x00127a98u))
+
+#define g_map_marker_alternate (*(uint8_t *)ef_guest_memory_ptr(0x0012dd0eu))
+
+#define g_map_scale_choices ((int16_t *)ef_guest_memory_ptr(0x001237e0u))
+
+#define g_player_horizontal_speed (*(double *)ef_guest_memory_ptr(0x001a3048u))
+
+#define g_radar_altitude_filter (*(int16_t *)ef_guest_memory_ptr(0x001a81beu))
+
+#define g_radar_range_label ((char *)ef_guest_memory_ptr(0x001860acu))
+
+#define g_radar_ranges ((int32_t *)ef_guest_memory_ptr(0x0012829cu))
+
+#define g_radar_ring ((ef_tactical_ring_offset *)ef_guest_memory_ptr(0x001a7850u))
+
+#define g_radar_ring_ready (*(uint8_t *)ef_guest_memory_ptr(0x001282b0u))
+
+#define g_renderer_texture_source (*(ef_addr32 *)ef_guest_memory_ptr(0x00159080u))
+
+#define g_spatial_label_mode (*(uint8_t *)ef_guest_memory_ptr(0x0019b378u))
+
+#define g_tactical_air_coverage_override (*(uint8_t *)ef_guest_memory_ptr(0x00127da8u))
+
+#define g_tactical_awacs_by_side ((uint8_t *)ef_guest_memory_ptr(0x001fcc63u))
+
+#define g_tactical_awacs_label ((char *)ef_guest_memory_ptr(0x0018356cu))
+
+#define g_tactical_contact_heading_scale (*(double *)ef_guest_memory_ptr(0x0018359bu))
+
+#define g_tactical_contact_range_label ((char *)ef_guest_memory_ptr(0x0018357cu))
+
+#define g_tactical_contact_style (*(uint8_t *)ef_guest_memory_ptr(0x0012635fu))
+
+#define g_tactical_full_picture (*(int16_t *)ef_guest_memory_ptr(0x00198438u))
+
+#define g_tactical_grid_to_world (*(double *)ef_guest_memory_ptr(0x00183583u))
+
+#define g_tactical_highlight_unresolved (*(uint8_t *)ef_guest_memory_ptr(0x00122c52u))
+
+#define g_tactical_jstars_by_side ((uint8_t *)ef_guest_memory_ptr(0x001fcc66u))
+
+#define g_tactical_jstars_label ((char *)ef_guest_memory_ptr(0x00183574u))
+
+#define g_tactical_marker_code (*(uint8_t *)ef_guest_memory_ptr(0x00128148u))
+
+#define g_tactical_pending_line (*(ef_tactical_line *)ef_guest_memory_ptr(0x004208e4u))
+
+#define g_tactical_range_divisors ((int16_t *)ef_guest_memory_ptr(0x00126360u))
+
+#define g_tactical_range_nm ((int16_t *)ef_guest_memory_ptr(0x0012636eu))
+
+#define g_tactical_range_to_world (*(double *)ef_guest_memory_ptr(0x0018358bu))
+
+#define g_tactical_world_to_grid (*(double *)ef_guest_memory_ptr(0x00183593u))
+
+#define g_draw_clip_bottom (*(int32_t *)ef_guest_memory_ptr(0x0017cfa8u))
+
+#define g_draw_clip_left (*(int32_t *)ef_guest_memory_ptr(0x0017cf9cu))
+
+#define g_draw_clip_right (*(int32_t *)ef_guest_memory_ptr(0x0017cfa0u))
+
+#define g_draw_clip_top (*(int32_t *)ef_guest_memory_ptr(0x0017cfa4u))
+
+#define g_spatial_slot_count (*(int16_t *)ef_guest_memory_ptr(0x0019b376u))
+
+#define g_spatial_slots ((ef_spatial_slot *)ef_guest_memory_ptr(0x0019b2e0u))
+
+#define g_spatial_slot_tags ((uint8_t *)ef_guest_memory_ptr(0x0019b358u))
+
 #endif

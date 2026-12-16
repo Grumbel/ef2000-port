@@ -83,21 +83,23 @@ int32_t digit_character(int32_t value)
     return c;
 }
 
-/* 0xbc570, 36 bytes. Insert EAX at the head of the doubly linked list whose
- * head pointer is EBX and tail pointer EDX (previous at +0, next at +4). */
+/* 0xbc570, 36 bytes. Append EAX to the doubly linked list whose head
+ * pointer is EDX and tail pointer EBX (previous at +0, next at +4). The
+ * head is only written when the list was empty. */
 void list_insert_head(ef_addr32 node, ef_addr32 head, ef_addr32 tail)
 {
-    ef_addr32 first = EF_U32(head);
-    if (first == 0) {
-        EF_U32(head) = node;
+    ef_addr32 last = EF_U32(tail);
+
+    if (last == 0) {
         EF_U32(tail) = node;
-        EF_U32(node + 4u) = first;
-        EF_U32(node) = first;
-    } else {
-        EF_U32(first + 4u) = node;
-        EF_U32(node + 4u) = 0;
-        EF_U32(node) = EF_U32(head);
         EF_U32(head) = node;
+        EF_U32(node + 4u) = 0;
+        EF_U32(node) = 0;
+    } else {
+        EF_U32(last + 4u) = node;
+        EF_U32(node + 4u) = 0;
+        EF_U32(node) = last;
+        EF_U32(tail) = node;
     }
 }
 
