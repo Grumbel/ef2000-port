@@ -21,6 +21,7 @@
 #include <stdint.h>
 
 #include "ef_abi.h"
+#include "ef_platform.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
@@ -445,6 +446,8 @@ static void fetch_polygon_uv(ef_addr32 *cursor)
 
     EF_U32(0x00159080u) = source;
     update_fc9f8((int32_t)source);
+    /* Reload FS so the moved texture window base takes effect (0xc6d0e). */
+    platform_select_texture_window(EF_U16(0x00485fa8u));
     count = (uint16_t)read_word(cursor);
     shift = EF_U32(0x00158f0cu) & 31u;
     do {
