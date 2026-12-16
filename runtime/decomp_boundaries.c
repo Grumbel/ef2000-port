@@ -11,11 +11,25 @@
 #include "ef_guest_memory.h"
 #include "ef_mem.h"
 #include "ef_native_menu.h"
+#include "decomp_callbacks.h"
 
 #include <stdarg.h>
 #include <string.h>
 
 int ef_guest_pointer_lookup(uintptr_t host, ef_addr32 *address);
+
+/* Call the recovered C for ADDRESS from the generated callback table with
+ * the Watcom register arguments (EAX, EDX, EBX, ECX); stop at the boundary
+ * when the table has no linked entry. */
+static uint32_t forward_or_stop(uint32_t address, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    const uint32_t registers[4] = { a, b, c, d };
+    uint32_t result = 0u;
+
+    if (!ef_native_callback(address, 4u, registers, &result))
+        native_menu_boundary(address);
+    return result;
+}
 
 /* 0xdf26f is sscanf. Native callers pass host pointers to their locals
  * and globals (or plain guest addresses); each conversion's pointer
@@ -149,7 +163,7 @@ void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s
     (void)c;
     pack_runtime_position((int16_t)a, (int32_t)b, (int32_t)d, (uint8_t)s);
 }
-uint32_t guest_fn_106be8_w(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00106be8u); return 0; }
+uint32_t guest_fn_106be8_w(uint32_t a, uint32_t b, uint32_t c) { return forward_or_stop(0x00106be8u, a, b, c, 0u); }
 void guest_fn_10a9c(int32_t a, int32_t b) { native_menu_boundary(0x00010a9cu); }
 void guest_fn_114170(uint32_t a) { native_menu_boundary(0x00114170u); }
 uint32_t guest_fn_1149e0_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { native_menu_boundary(0x001149e0u); return 0; }
@@ -166,8 +180,8 @@ void guest_fn_53350_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32
     memcpy(&z, &s2, 4);
     build_view_basis_53350(x, s1, z);
 }
-void guest_fn_56c90_m(uint32_t a, uint32_t mode) { native_menu_boundary(0x00056c90u); }
-void guest_fn_56d40(uint32_t value) { native_menu_boundary(0x00056d40u); }
+void guest_fn_56c90_m(uint32_t a, uint32_t mode) { (void)forward_or_stop(0x00056c90u, a, mode, 0u, 0u); }
+void guest_fn_56d40(uint32_t value) { (void)forward_or_stop(0x00056d40u, value, 0u, 0u, 0u); }
 void guest_fn_58094(void) { native_menu_boundary(0x00058094u); }
 static double native_pair_double(uint32_t lo, uint32_t hi)
 {
@@ -191,13 +205,13 @@ void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32
                               stack_double(s6, s7), stack_double(s8, s9));
 }
 void guest_fn_7a3b0(ef_addr32 text, uint32_t start, uint32_t length) { native_menu_boundary(0x0007a3b0u); }
-uint32_t guest_fn_7b2f4_4(int32_t a, int32_t b, int32_t c, uint32_t d) { native_menu_boundary(0x0007b2f4u); return 0; }
-void guest_fn_7e7e0_w(uint32_t a, uint32_t b) { native_menu_boundary(0x0007e7e0u); }
+uint32_t guest_fn_7b2f4_4(int32_t a, int32_t b, int32_t c, uint32_t d) { return forward_or_stop(0x0007b2f4u, (uint32_t)a, (uint32_t)b, (uint32_t)c, d); }
+void guest_fn_7e7e0_w(uint32_t a, uint32_t b) { (void)forward_or_stop(0x0007e7e0u, a, b, 0u, 0u); }
 uint8_t guest_fn_8ecdc_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0) { return scan_neighbours_8ecdc(a, b, c, d, s0); }
 /* The only caller (0x8fe58) loads ECX = EBX = the third argument. */
 void guest_fn_8fd70(ef_addr32 buffer, ef_addr32 a, ef_addr32 b) { build_path_8fd70(buffer, a, b, b); }
 uint16_t guest_fn_a1858_x(int32_t id, uint32_t arg) { (void)arg; return record_flag_bits56((int16_t)id); }
-void guest_fn_a1b54_w(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x000a1b54u); }
+void guest_fn_a1b54_w(uint32_t a, uint32_t b, uint32_t c) { (void)forward_or_stop(0x000a1b54u, a, b, c, 0u); }
 /* 0xa4470: checked square root, domain code 3. Negative operands and NaN
  * (ftst sets C0) go through the math error dispatcher 0xedb2d. */
 double guest_fn_a4470(double value)
@@ -259,7 +273,7 @@ double guest_fn_ea884_x(ef_addr32 vec) { return (double)int_vector_length_ea884(
  * leaves in ST0. */
 double guest_fn_fa362_x(double x) { return ln_checked_fa362(x, 0); }
 void guest_notify_scene_pair(ef_addr32 object) { release_object_878c8(object); }
-uint32_t guest_tail_a3f30(uint32_t a) { native_menu_boundary(0x000a3f30u); return 0; }
+uint32_t guest_tail_a3f30(uint32_t a) { return forward_or_stop(0x000a3f30u, a, 0u, 0u, 0u); }
 uint32_t guest_tail_f8248(uint32_t a) { (void)a; return elapsed_centiseconds(); }
 /* Older callers' name for 0x913dc; EBX/ECX are not read by the original. */
 uint8_t probe_scene_pair_state(int32_t base, int32_t kind, int32_t left, int32_t right)

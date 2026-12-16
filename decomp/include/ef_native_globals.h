@@ -1366,7 +1366,7 @@
 #define g_flight_debug_status_format ((const char *)ef_guest_memory_ptr(0x001841d0u))
 #define g_flight_debug_waypoint_format ((const char *)ef_guest_memory_ptr(0x001841f8u))
 #define g_frame_overlay_hook (*(ef_addr32 *)ef_guest_memory_ptr(0x00128558u))
-#define g_frame_palette ((uint8_t *)ef_guest_memory_ptr(0x001f74e0u))
+#define g_frame_palette (*(uint8_t (*)[0x300])ef_guest_memory_ptr(0x001f74e0u))
 #define g_gameport_axis_four_first_sample (*(uint32_t *)ef_guest_memory_ptr(0x0015ba90u))
 #define g_gauge_fraction (*(double *)ef_guest_memory_ptr(0x001a30d0u))
 #define g_grid_cell_step_rate (*(double *)ef_guest_memory_ptr(0x001a3140u))
@@ -1637,7 +1637,7 @@
 
 #define g_crater_type_count (*(int32_t *)ef_guest_memory_ptr(0x00425ae4u))
 
-#define g_current_palette ((uint8_t *)ef_guest_memory_ptr(0x00464060u))
+#define g_current_palette (*(uint8_t (*)[0x300])ef_guest_memory_ptr(0x00464060u))
 
 #define g_east_west_palettes_loaded (*(uint8_t *)ef_guest_memory_ptr(0x0015bb74u))
 
