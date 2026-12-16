@@ -12,11 +12,11 @@ void dump_buffer_b3580(ef_addr32 buffer, uint32_t handle, uint32_t title)
 {
     int16_t i = 0;
 
-    guest_fn_b1bb0(handle, 0x0018dee0u, title);
+    print_to_handle_b1bb0(handle, 0x0018dee0u, title);
     while (i < 0x640) {
         if ((int32_t)i % 40 == 0 && i > 0)
-            guest_fn_b1bb0(handle, 0x0018e060u);
-        guest_fn_b1bb0(handle, 0x0018e66cu, (uint32_t)EF_U8(buffer + (uint32_t)(int32_t)i));
+            print_to_handle_b1bb0(handle, 0x0018e060u);
+        print_to_handle_b1bb0(handle, 0x0018e66cu, (uint32_t)EF_U8(buffer + (uint32_t)(int32_t)i));
         i++;
     }
 }

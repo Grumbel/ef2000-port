@@ -2,11 +2,14 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include <stddef.h>
+#ifndef __WATCOMC__
+#include <math.h>
+#endif
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
-#ifdef __WATCOMC__
 typedef struct EF_PACKED timed_route_point {
     uint32_t x;
     uint32_t y;
@@ -33,12 +36,7 @@ EF_STATIC_ASSERT(timed_point_action, offsetof(timed_route_point, action) == 0x18
 EF_STATIC_ASSERT(timed_route_count, offsetof(timed_route, count) == 0x1c);
 EF_STATIC_ASSERT(timed_route_points, offsetof(timed_route, points) == 0x20);
 
-extern const double g_route_seconds_per_minute;
-extern const double g_route_minutes_to_hours;
-extern const double g_route_seconds_per_hour;
-extern const double g_route_action8_delay_numerator;
-extern const double g_route_action5_delay_minutes;
-
+#ifdef __WATCOMC__
 static int32_t store_route_integer(double value);
 #pragma aux store_route_integer = "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [8087] value [eax] modify exact [eax]
@@ -64,6 +62,36 @@ static int32_t route_seconds(const extended_route_seconds *leg, const timed_rout
     "faddp st(1),st" "faddp st(1),st" "call truncate_9d72c" \
     "push eax" "fistp dword ptr [esp]" "pop eax" \
     parm [eax] [edx] [ecx] [ebx] value [eax] modify exact [eax]
+
+#else
+/* Native stand-ins for the x87 sequences above, at the same extended
+ * precision. fistp stores the x87 indefinite integer when out of range. */
+static int32_t store_route_integer(long double value)
+{
+    if (!(value > -2147483649.0L && value < 2147483648.0L))
+        return (-2147483647 - 1);
+    return (int32_t)value;
+}
+
+typedef struct extended_route_seconds {
+    long double value;
+} extended_route_seconds;
+
+static void scale_leg_seconds(extended_route_seconds *seconds, const volatile double *minutes,
+                              const double *minute_scale)
+{
+    seconds->value = (long double)*minutes * *minute_scale;
+}
+
+static int32_t route_seconds(const extended_route_seconds *leg, const timed_route_point *previous,
+                             const double *minute_scale, const double *hour_scale)
+{
+    long double sum = leg->value + ((long double)previous->hour * *hour_scale +
+                                    (long double)*minute_scale * previous->minute);
+
+    return store_route_integer(sum < 0.0L ? ceill(sum) : floorl(sum));
+}
+#endif
 
 /* 0xb52bc. Set arrival times from the preceding point and leg distance. */
 void update_route_point_times_b52bc(ef_addr32 route_address, int16_t speed)
@@ -104,4 +132,3 @@ void update_route_point_times_b52bc(ef_addr32 route_address, int16_t speed)
         current->second = (int16_t)(whole % 60);
     }
 }
-#endif

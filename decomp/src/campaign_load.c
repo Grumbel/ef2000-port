@@ -122,7 +122,8 @@ static void refresh_loaded_missions(void)
 
 static void refresh_map_layer_options(void)
 {
-    static const struct {
+    /* Automatic, so native builds can take the mapped flag addresses. */
+    const struct {
         ef_addr32 name;
         const int16_t *shown;
     } layers[] = {

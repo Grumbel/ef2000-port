@@ -8,8 +8,8 @@ key handlers, script hooks) by address.  Addresses without a hand-written
 case used to stop the run at a guest boundary.  This table covers every
 recovered function whose signature is plain Watcom register arguments
 (EAX, EDX, EBX, ECX in order, integer types, no stack bytes) and whose C
-definition has the same parameter count, so the dispatchers can call it
-with the register values they already have.
+definition takes those registers or a leading part of them, so the
+dispatchers can call it with the register values they already have.
 
 The table keeps its functions alive under --gc-sections, so the build
 writes it twice: empty for a baseline link, then restricted to the
@@ -87,10 +87,28 @@ def c_definitions(src):
     return {name: value for name, value in found.items() if value}
 
 
+def plain_register_pragma(body):
+    """True for a pragma that only restates the default register order:
+    parm [eax] [edx] [ebx] [ecx] (a prefix) and an EAX result."""
+    if re.search(r'\b(caller|routine|8087|reverse)\b', body):
+        return False
+    parm = re.search(r'\bparm\s+((?:\[[^\]]*\]\s*)*)', body)
+    if parm:
+        registers = [r.strip() for r in re.findall(r'\[([^\]]*)\]', parm.group(1))
+                     if r.strip()]
+        if len(registers) > 4 or any(r != ('eax', 'edx', 'ebx', 'ecx')[i]
+                                     for i, r in enumerate(registers)):
+            return False
+    value = re.search(r'\bvalue\s+\[([^\]]*)\]', body)
+    return not value or value.group(1).strip() in ('eax', 'ax', 'al')
+
+
 def pragma_names(abi):
+    """Names with a pragma the register dispatch cannot follow."""
     names = set()
     for match in re.finditer(r'#pragma\s+aux\s+(\w+)\s+([^\n]*)', abi.read_text()):
-        if 'parm' in match.group(2) or 'value' in match.group(2):
+        body = match.group(2)
+        if ('parm' in body or 'value' in body) and not plain_register_pragma(body):
             names.add(match.group(1))
     return names
 
@@ -108,13 +126,15 @@ def entries(root):
             continue
         arity = register_arity(row['inputs'])
         definition = definitions.get(row['name'])
-        if arity is None or definition is None or len(definition[1]) != arity:
+        # A body may drop trailing registers it never reads (EAX, EDX
+        # used, EBX ignored); it then takes a prefix of the signature.
+        if arity is None or definition is None or len(definition[1]) > arity:
             continue
         result.append((int(row["addr"], 16), row["name"], (definition[0], tuple(definition[1]))))
     return sorted(set(result))
 
 
-def render(items, stubs=None):
+def render(items, stubs=None, direct=None):
     out = ['/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */',
            '/* SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception */',
            '',
@@ -128,7 +148,7 @@ def render(items, stubs=None):
     if stubs:
         out += ['#include "ef_abi.h"', '',
                 '/* ABI stubs the linked modules need but nothing defines. */', '']
-        out += render_stubs(stubs)
+        out += render_stubs(stubs, direct)
     else:
         out += ['typedef uint32_t ef_addr32;', '']
     for _, name, (ret, params) in items:
@@ -178,7 +198,7 @@ int ef_native_callback(uint32_t address, unsigned available, const uint32_t *reg
 
 
 STUB_DECLARATION = re.compile(
-    r'^(?P<ret>[A-Za-z_][\w ]*?[\w*])\s*\b(?P<name>guest_\w+)\s*\((?P<params>[^)]*)\)\s*;'
+    r'^(?P<ret>[A-Za-z_][\w ]*?[\w*])\s*\b(?P<name>[A-Za-z_]\w*)\s*\((?P<params>[^)]*)\)\s*;'
     r'[^\n]*?/\*\s*(?P<addr>0x[0-9a-fA-F]+)', re.M)
 WATCALL = ('eax', 'edx', 'ebx', 'ecx')
 
@@ -216,12 +236,23 @@ def stub_declarations(root):
     return result
 
 
-def render_stubs(stubs):
+def render_stubs(stubs, direct=None):
     out = []
+    direct = direct or {}
+    for target, (ret, params) in sorted(set(direct.values())):
+        args = ', '.join(f'{kind} a{i}' for i, kind in enumerate(params)) or 'void'
+        out.append(f'extern {ret} {target}({args});')
+    if direct:
+        out.append('')
     for name, (ret, params, address, slots) in sorted(stubs.items()):
         args = ', '.join(params) or 'void'
         names = [re.findall(r'\w+', part)[-1] for part in params]
         body = []
+        if name in direct:
+            call = f'{direct[name][0]}({", ".join(names)})'
+            body.append(f'    (void){call};' if ret == 'void' else f'    return ({ret}){call};')
+            out.append(f'{ret} {name}({args})\n{{\n' + '\n'.join(body) + '\n}\n')
+            continue
         if slots is not None:
             body.append('    uint32_t r[4] = { 0u, 0u, 0u, 0u }, result;')
             for slot, arg in zip(slots, names):
@@ -311,8 +342,30 @@ def linkable(items, objects, baseline, declarations):
             if caller not in bad:
                 bad.add(caller)
                 pending.append(caller)
-    return [item for item in items
-            if item[1] in globals_ and globals_[item[1]] not in bad], stubs
+    good = {name for name, target in globals_.items() if target not in bad}
+    return [item for item in items if item[1] in good], stubs, good
+
+
+def direct_forwards(root, stubs, good):
+    """Stubs whose address names a linked C body with the same integer
+    parameters (stack arguments included): call it instead of stopping."""
+    functions = {int(row['addr'], 16): row['name']
+                 for row in read_tsv(root / 'decomp/symbols/functions.tsv')}
+    definitions = c_definitions(root / 'decomp/src')
+    result = {}
+    for name, (ret, params, address, _slots) in stubs.items():
+        target = functions.get(address)
+        definition = definitions.get(target)
+        if target is None or definition is None or target not in good:
+            continue
+        kinds = [re.fullmatch(r'(?:const\s+)?([A-Za-z_][\w ]*?)\s*[A-Za-z_]\w*', part)
+                 for part in params]
+        if any(kind is None or kind.group(1) not in INTEGER_TYPES for kind in kinds):
+            continue
+        if len(definition[1]) != len(params) or (definition[0] == 'void' and ret != 'void'):
+            continue
+        result[name] = (target, (definition[0], tuple(definition[1])))
+    return result
 
 
 def main(argv):
@@ -326,11 +379,14 @@ def main(argv):
                         help='objects of the final link (with --baseline)')
     args = parser.parse_args(argv)
     items = [] if args.empty else entries(ROOT)
-    stubs = {}
+    stubs, direct = {}, {}
     if args.baseline:
-        items, stubs = linkable(items, args.objects, args.baseline, stub_declarations(ROOT))
-    args.output.write_text(render(items, stubs))
-    print(f'{args.output}: {len(items)} callbacks, {len(stubs)} stubs')
+        items, stubs, good = linkable(items, args.objects, args.baseline,
+                                      stub_declarations(ROOT))
+        direct = direct_forwards(ROOT, stubs, good)
+    args.output.write_text(render(items, stubs, direct))
+    print(f'{args.output}: {len(items)} callbacks, {len(stubs)} stubs, '
+          f'{len(direct)} forwarded')
     return 0
 
 

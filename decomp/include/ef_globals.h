@@ -649,6 +649,13 @@ extern double g_taxi_along_track_limit; /* 0x001868b1 */
 extern char g_taxi_manoeuvre_error[]; /* 0x00186854 */
 extern char g_stack_overflow_message[]; /* 0x0017e606 */
 extern ef_addr32 g_route_roster; /* 0x001972e0 */
+extern const double g_route_seconds_per_minute; /* 0x0018e8f8 */
+extern const double g_route_minutes_to_hours; /* 0x0018e900 */
+extern const double g_route_seconds_per_hour; /* 0x0018e908 */
+extern const double g_route_action8_delay_numerator; /* 0x0018e910 */
+extern const double g_route_action5_delay_minutes; /* 0x0018e918 */
+extern uint8_t g_ewr_overlay_mode; /* 0x001a559d */
+extern const int16_t g_ewr_overlay_half_widths[10]; /* 0x0004b190 */
 extern double g_route_search_offset_scale; /* 0x001803cc */
 extern double g_route_coordinate_scale; /* 0x0018682a */
 extern double g_route_feature_offsets[][2]; /* 0x00197270 */
@@ -1252,6 +1259,22 @@ extern ef_text_edit_state g_text_edit_state;
 
 extern uint32_t g_ail_drivers[16]; /* 0x004dd670 */
 extern ef_addr32 g_map_sprite_sheet; /* 0x00126570 */
+extern ef_addr32 g_renderer_view_context; /* 0x0041eea0 */
+extern ef_addr32 g_map_marker_outline; /* 0x001a4a08 */
+extern int16_t g_map_marker_y_offset; /* 0x0041eee6 */
+extern int16_t g_map_marker_x_offset; /* 0x0041eee8 */
+extern const char g_norway_map_filename[12]; /* 0x00184424 */
+extern const char g_map03_filename[10]; /* 0x00184430 */
+extern const char g_strike_target_label[14]; /* 0x0018443c */
+extern const ef_addr32 g_map_cursor_labels[]; /* 0x00132c78 */
+extern int16_t g_map_cursor_previous_y; /* 0x001a4ba8 */
+extern int16_t g_map_cursor_previous_x; /* 0x001a4ba6 */
+extern int16_t g_map_cursor_sheet_column; /* 0x001345ad */
+extern int16_t g_map_cursor_sheet_row; /* 0x001345af */
+extern const double g_map_cursor_top; /* 0x0018444a */
+extern const double g_map_cursor_right; /* 0x00184452 */
+extern const double g_map_cursor_bottom; /* 0x0018445a */
+extern const double g_map_cursor_left; /* 0x00184462 */
 extern int16_t g_war_track_count; /* 0x00126550 */
 extern int16_t g_war_event_count; /* 0x0012654e */
 extern ef_addr32 g_war_events; /* 0x001a4a98 */
@@ -1414,6 +1437,13 @@ extern ef_addr32 g_float_output_conversion; /* 0x0017d498 */
 extern ef_time_zone_rule g_time_zone_daylight_start; /* 0x0017d50c */
 extern ef_time_zone_rule g_time_zone_daylight_end; /* 0x0017d530 */
 extern ef_addr32 g_time_zone_daylight_label; /* 0x0017d5a2 */
+/* First bytes of the TZ key and the zone name strings (31 bytes each). */
+extern char g_time_zone_environment_key; /* 0x00195208 */
+extern uint32_t g_time_zone_standard_offset; /* 0x0017d554 */
+extern uint32_t g_time_zone_daylight_shift; /* 0x0017d558 */
+extern uint32_t g_time_zone_has_daylight; /* 0x0017d55c */
+extern char g_time_zone_standard_name; /* 0x0017d560 */
+extern char g_time_zone_daylight_name; /* 0x0017d57f */
 extern const int16_t g_calendar_month_offsets[13]; /* 0x00195cb0 */
 extern const int16_t g_calendar_leap_month_offsets[13]; /* 0x00195cca */
 

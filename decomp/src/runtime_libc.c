@@ -62,8 +62,8 @@ uint32_t is_leap_year(int32_t year)
 /* 0x10e957, 40 bytes. 0x10e872(a, c) > 0x10e872(b, c). */
 uint32_t compare_dates_10e957(uint32_t first, uint32_t second, uint32_t third)
 {
-    int32_t a = (int32_t)guest_fn_10e872(first, third);
-    int32_t b = (int32_t)guest_fn_10e872(second, third);
+    int32_t a = calendar_day_index_10e872(first, (int32_t)third);
+    int32_t b = calendar_day_index_10e872(second, (int32_t)third);
     return a > b;
 }
 

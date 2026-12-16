@@ -56,13 +56,6 @@ ef_addr32 parse_tz_rule_10eef0(ef_addr32 text, ef_addr32 out)
     return p;
 }
 
-extern char g_time_zone_environment_key;
-extern uint32_t g_time_zone_standard_offset;
-extern uint32_t g_time_zone_daylight_shift;
-extern uint32_t g_time_zone_has_daylight;
-extern char g_time_zone_standard_name;
-extern char g_time_zone_daylight_name;
-
 /* 0x10eda1. Load TZ when set. An omitted daylight offset defaults to
  * one hour ahead of standard time. Missing rules retain their old values. */
 void initialize_time_zone_10eda1(void)
@@ -84,7 +77,7 @@ void initialize_time_zone_10eda1(void)
     g_time_zone_has_daylight = 1u;
     daylight_offset = g_time_zone_standard_offset - 3600u;
     text = parse_time_string_10edda(text, ef_guest_address(&g_time_zone_daylight_name),
-                                    (ef_addr32)&daylight_offset);
+                                    ef_guest_address(&daylight_offset));
     g_time_zone_daylight_shift = g_time_zone_standard_offset - daylight_offset;
 
     if (EF_U8(text) == ',')

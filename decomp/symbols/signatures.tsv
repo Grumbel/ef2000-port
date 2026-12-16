@@ -3935,6 +3935,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00004318	gui_mainloop_4318	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Load highscores without arguments, then refresh using the saved incoming widget.
 0x0000a960	gui_change_mode_a960	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Pass the widget to the original high-score or help callback according to the mode.
 0x0000bde8	gui_click_pilot1_bde8			ebx,ecx,edx,esi,edi,ebp	0	Find the four named entries and close their widget IDs in order.
+0x0000be38	gpwOpenDebrief	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Shared tail of gpwClickPilot1; close the widget ID in the EAX widget.
 0x0000be48	gui_click_pilot2_be48	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot zero in DL.
 0x0000be8c	gui_click_pilot3_be8c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot one in DL.
 0x0000bed8	gui_click_pilot4_bed8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot two in DL.

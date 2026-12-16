@@ -146,6 +146,7 @@ void gui_change_mode_a960(ef_addr32 widget);
 void gui_zoom_map_a974(ef_addr32 widget);
 void gui_close_target_view_b574(ef_addr32 widget);
 void gui_click_pilot1_bde8(void);
+void gpwOpenDebrief(ef_addr32 widget); /* 0xbe38 */
 void gui_click_pilot2_be48(ef_addr32 widget);
 void gui_click_pilot3_be8c(ef_addr32 widget);
 void gui_click_pilot4_bed8(ef_addr32 widget);

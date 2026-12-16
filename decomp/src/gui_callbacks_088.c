@@ -47,6 +47,13 @@ void gui_click_pilot1_bde8(void)
     }
 }
 
+/* 0xbe38 (13 bytes): gpwClickPilot1 ends in this entry, which the GUI
+ * callback table also names; it closes the given widget's ID. */
+void gpwOpenDebrief(ef_addr32 widget)
+{
+    close_widget_a4b80(EF_U8(widget + 0x10u));
+}
+
 /* Pilot 2/3/4 callbacks are three distinct named functions. The only
  * difference in their selected branch is the 67-byte row offset, slot,
  * widget and per-row fallback. */

@@ -5,6 +5,10 @@
  * prototypes match one to one. Hand-written adapters stay in
  * decomp_startup.c. */
 
+#include <string.h>
+
+#include "ef_mem.h"
+
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_gui_cursor_097.h"
@@ -711,4 +715,71 @@ void guest_fn_11820_x(void) { check_mission_goals_11820(); }
 double guest_fn_2ccf0_flight(int16_t index, uint8_t aircraft, double a, double b)
 {
     return record_term_2ccf0((uint16_t)index, aircraft, 0, 0, a, b);
+}
+void guest_fn_b8cf8_x(uint32_t rec, uint32_t d, uint32_t b, uint32_t c, uint32_t s0,
+                      uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
+{
+    build_route_points_b8cf8(rec, d, b, c, s0, (uint16_t)s1, (uint16_t)s2, (uint8_t)s3,
+                             (uint8_t)s4, (uint16_t)s5);
+}
+
+void guest_fn_b59a8(ef_addr32 flight, int32_t x, int32_t y, uint32_t c, uint32_t s0, uint32_t s1,
+                    uint32_t s2, uint32_t s3, ef_addr32 s4, ef_addr32 s5, uint32_t s6, uint32_t s7,
+                    uint32_t s8)
+{
+    uint32_t words[2] = { s2, s3 };
+    double heading;
+
+    memcpy(&heading, words, sizeof heading);
+    plan_orbit_route_b59a8(flight, (int16_t)x, (int16_t)y, (int16_t)c, (int32_t)s0, (int32_t)s1,
+                           heading, s4, s5, (int32_t)s6, (int32_t)s7, (int32_t)s8);
+}
+/* 0xf9ecd jumps to 0x110123 with EAX untouched; its C body only names the
+ * register-passing call, so bind the native call to localtime directly. */
+uint32_t guest_fn_f9ecd(uint32_t value) { return localtime_110123(value); }
+/* 0x440f4 reads ESI only for selectors above 5; the _s form passes it. */
+void guest_fn_440f4_x(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t s0, uint32_t s1)
+{
+    draw_table_sprite_440f4(a, (uint32_t)x, (uint32_t)y, w, s0, s1, 0u);
+}
+void guest_fn_440f4_s(uint32_t sel, int32_t x, int32_t y, uint32_t w, ef_addr32 sprite, uint32_t s0,
+                      uint32_t s1)
+{
+    draw_table_sprite_440f4(sel, (uint32_t)x, (uint32_t)y, w, s0, s1, sprite);
+}
+/* 0xca290 leaves CX for its one reader 0x4d24c: X on the early outs, X
+ * raised to the clip left when the clipped height is zero, and zero after
+ * either span blitter (0xcd82c, 0xcd9a6) counted it down. */
+uint16_t guest_fn_ca290_cx(ef_addr32 bitmap, ef_addr32 clip, uint32_t sx, uint32_t sy, uint32_t width,
+                           uint32_t height, uint32_t x, uint32_t y, uint32_t stride)
+{
+    int32_t left = (int16_t)EF_U16(clip), top = (int16_t)EF_U16(clip + 2u);
+    int32_t clip_w = (int16_t)EF_U16(clip + 4u), clip_h = (int16_t)EF_U16(clip + 6u);
+    int16_t cx = (int16_t)x, ay = (int16_t)y;
+    uint16_t bx = (uint16_t)height;
+
+    blit_bitmap_clipped_ca290(bitmap, clip, sx, sy, width, height, x, y, stride);
+    if ((int16_t)x + (int32_t)(int16_t)width <= left || (int16_t)y + (int32_t)(int16_t)height <= top ||
+        (int16_t)x >= left + clip_w || (int16_t)y >= top + clip_h)
+        return (uint16_t)x;
+    if (cx < (int16_t)left)
+        cx = (int16_t)left;
+    if (ay < (int16_t)top) {
+        bx = (uint16_t)(bx - (uint16_t)(top - ay));
+        ay = (int16_t)top;
+    }
+    if (ay + (int32_t)(int16_t)bx > top + clip_h)
+        bx = (uint16_t)(top + clip_h - ay);
+    return bx == 0u ? (uint16_t)cx : 0u;
+}
+/* 0x440f4 ends with the call to 0xca620 and keeps the CX it leaves. */
+static uint16_t ca620_cx;
+void guest_fn_ca620(int32_t address, int32_t y, int32_t x, uint32_t a, uint32_t b, uint32_t c)
+{
+    ca620_cx = draw_scaled_sprite_ca620((ef_addr32)address, (uint32_t)y, (uint32_t)x, a, b, c);
+}
+uint32_t guest_fn_440f4_e(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t s0, uint32_t s1)
+{
+    draw_table_sprite_440f4(a, (uint32_t)x, (uint32_t)y, w, s0, s1, 0u);
+    return ca620_cx;
 }

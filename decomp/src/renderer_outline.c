@@ -2,12 +2,14 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include <stddef.h>
+#ifndef __WATCOMC__
+#include <math.h>
+#endif
 
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#ifdef __WATCOMC__
 typedef struct EF_PACKED outline_view {
     uint8_t prefix[0x41];
     uint16_t y_origin;
@@ -26,19 +28,35 @@ EF_STATIC_ASSERT(outline_y_clip_origin, offsetof(outline_view, y_clip_origin) ==
 EF_STATIC_ASSERT(outline_y_translation, offsetof(outline_view, y_translation) == 0x71);
 EF_STATIC_ASSERT(outline_scale, offsetof(outline_view, scale) == 0x9f);
 
-extern ef_addr32 g_renderer_view_context;
-
 typedef struct outline_projection {
     int32_t coordinate;
     int32_t offset;
     int32_t result;
 } outline_projection;
 
+#ifdef __WATCOMC__
 static void project_outline_coordinate(outline_projection *projection, const double *scale);
 #pragma aux project_outline_coordinate = \
     "fild dword ptr ss:[eax]" "fmul qword ptr [edx]" \
     "fiadd dword ptr ss:[eax+4]" "call truncate_9d72c" \
     "fistp dword ptr ss:[eax+8]" parm [eax] [edx] modify exact []
+#else
+/* truncate_9d72c chops toward zero; fistp then stores the integral value,
+ * or the integer indefinite when it does not fit. */
+static int32_t store_outline_integer(long double value)
+{
+    value = truncl(value);
+    if (!(value >= -2147483648.0L && value < 2147483648.0L))
+        return INT32_MIN;
+    return (int32_t)value;
+}
+
+static void project_outline_coordinate(outline_projection *projection, const double *scale)
+{
+    projection->result = store_outline_integer(
+        (long double)projection->coordinate * *scale + projection->offset);
+}
+#endif
 
 static int32_t project_outline(int16_t coordinate, int16_t offset, const outline_view *view)
 {
@@ -99,12 +117,22 @@ typedef struct centered_projection {
     int32_t result;
 } centered_projection;
 
+#ifdef __WATCOMC__
 static void project_centered_coordinate(centered_projection *projection, const double *scale);
 #pragma aux project_centered_coordinate = \
     "fild dword ptr ss:[eax]" "fmul qword ptr [edx]" \
     "fiadd dword ptr ss:[eax+4]" "fiadd dword ptr ss:[eax+8]" \
     "call truncate_9d72c" "fistp dword ptr ss:[eax+12]" \
     parm [eax] [edx] modify exact []
+#else
+static void project_centered_coordinate(centered_projection *projection, const double *scale)
+{
+    long double value = (long double)projection->coordinate * *scale;
+    value += projection->offset;
+    value += projection->half_extent;
+    projection->result = store_outline_integer(value);
+}
+#endif
 
 static int32_t project_centered(int16_t coordinate, int16_t offset, int32_t half_extent,
                                 const outline_view *view)
@@ -168,10 +196,17 @@ typedef struct marker_vertex {
 
 EF_STATIC_ASSERT(marker_vertex_size, sizeof(marker_vertex) == 4);
 
+#ifdef __WATCOMC__
 extern const marker_vertex g_map_triangle[], g_map_pentagon[], g_map_hexagon[];
 extern const marker_vertex g_map_rectangle[], g_map_octagon[], g_map_dodecagon[];
-extern ef_addr32 g_map_marker_outline;
-extern int16_t g_map_marker_y_offset, g_map_marker_x_offset;
+#else
+#define g_map_triangle ((const marker_vertex *)ef_guest_memory_ptr(0x00126584u))
+#define g_map_pentagon ((const marker_vertex *)ef_guest_memory_ptr(0x00126590u))
+#define g_map_hexagon ((const marker_vertex *)ef_guest_memory_ptr(0x001265a4u))
+#define g_map_rectangle ((const marker_vertex *)ef_guest_memory_ptr(0x001265bcu))
+#define g_map_octagon ((const marker_vertex *)ef_guest_memory_ptr(0x001265ccu))
+#define g_map_dodecagon ((const marker_vertex *)ef_guest_memory_ptr(0x001265ecu))
+#endif
 
 /* 0x4110c. Rotate and close a map marker's outline around its center. */
 void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, int16_t x,
@@ -211,14 +246,7 @@ void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, in
                            center_x + first.x, center_y + first.y, marker);
     }
 }
-extern const char g_norway_map_filename[], g_map03_filename[], g_strike_target_label[];
-extern const ef_addr32 g_map_cursor_labels[];
-extern ef_addr32 g_map_sprite_sheet;
-extern int16_t g_map_cursor_previous_y, g_map_cursor_previous_x;
-extern int16_t g_map_cursor_sheet_column, g_map_cursor_sheet_row;
-extern const double g_map_cursor_top, g_map_cursor_right;
-extern const double g_map_cursor_bottom, g_map_cursor_left;
-
+#ifdef __WATCOMC__
 static void load_cursor_axis(const double *scale, int16_t coordinate, int16_t offset);
 #pragma aux load_cursor_axis = \
     "push ebx" "push edx" "fild word ptr [esp]" "fmul qword ptr [eax]" \
@@ -234,6 +262,41 @@ static void displace_cursor_axis(const double *delta);
 static int32_t round_cursor_axis(void);
 #pragma aux round_cursor_axis = "call truncate_9d72c" \
     "push eax" "fistp dword ptr [esp]" "pop eax" value [eax] modify exact [eax]
+#else
+/* The original keeps the projected axes on the x87 stack between the
+ * integer conversions; model that stack with extended temporaries. */
+static long double cursor_stack[4];
+static int cursor_depth;
+
+static void load_cursor_axis(const double *scale, int16_t coordinate, int16_t offset)
+{
+    long double value = (long double)coordinate * *scale;
+    cursor_stack[cursor_depth++] = value + (long double)offset;
+}
+
+static void copy_cursor_axis(void)
+{
+    cursor_stack[cursor_depth] = cursor_stack[cursor_depth - 1];
+    cursor_depth++;
+}
+
+static void swap_cursor_axes(void)
+{
+    long double top = cursor_stack[cursor_depth - 1];
+    cursor_stack[cursor_depth - 1] = cursor_stack[cursor_depth - 2];
+    cursor_stack[cursor_depth - 2] = top;
+}
+
+static void displace_cursor_axis(const double *delta)
+{
+    cursor_stack[cursor_depth - 1] += *delta;
+}
+
+static int32_t round_cursor_axis(void)
+{
+    return store_outline_integer(cursor_stack[--cursor_depth]);
+}
+#endif
 
 /* Each stroke shares the projected axes across multiple integer conversions. */
 static void draw_cursor_vertical(void)
@@ -310,7 +373,6 @@ void draw_map_cursor_4161c(uint32_t color, int16_t index, uint8_t label, int16_t
     g_map_cursor_previous_y = next_y;
     g_map_cursor_previous_x = (int16_t)next_x;
 }
-#endif
 
 /* Store the integral x87 result without an intermediate double rounding. */
 #ifdef __WATCOMC__

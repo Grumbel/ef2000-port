@@ -33,8 +33,6 @@ EF_STATIC_ASSERT(map_overlay_site_offset, offsetof(map_overlay_entry, site) == 0
 EF_STATIC_ASSERT(map_overlay_position_offset, offsetof(map_overlay_site, position) == 0x20);
 EF_STATIC_ASSERT(map_overlay_height_offset, offsetof(map_overlay_position, height) == 4);
 
-extern uint8_t g_ewr_overlay_mode;
-extern const int16_t g_ewr_overlay_half_widths[10];
 
 static uint32_t ewr_overlay_color(ef_addr32 groups, uint8_t index)
 {

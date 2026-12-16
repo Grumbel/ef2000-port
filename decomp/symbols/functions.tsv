@@ -159,6 +159,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0000ba5c	445	return_to_campaign_ba5c	campaign_return	spliced	game	confirmed	decomp/tests/0x0000ba5c.json	docs/compiler-abi.md; Return from a mission to the campaign: war won/lost screens or rebuild the node pools and reopen mission select.
 0x0000bc38	432	fill_record_dialog_bc38	game_helpers130	compiles	game	confirmed	decomp/tests/0x0000bc38.json	Original 0xbc38 (432 bytes)
 0x0000bde8	93	gui_click_pilot1_bde8	gui_callbacks_088	compiles	game	confirmed		gpwClickPilot1. Find the four named entries and close their widget IDs in order.
+0x0000be38	13	gpwOpenDebrief	gui_callbacks_088	compiles	game	confirmed		Shared tail of gpwClickPilot1; close the widget ID in the EAX widget.
 0x0000be48	67	gui_click_pilot2_be48	gui_callbacks_088	compiles	game	confirmed		gpwClickPilot2. Randomize a pilot with its record pointer in EAX, then fill slot zero in DL.
 0x0000be8c	73	gui_click_pilot3_be8c	gui_callbacks_088	compiles	game	confirmed		gpwClickPilot3. Randomize a pilot with its record pointer in EAX, then fill slot one in DL.
 0x0000bed8	75	gui_click_pilot4_bed8	gui_callbacks_088	compiles	game	confirmed		gpwClickPilot4. Randomize a pilot with its record pointer in EAX, then fill slot two in DL.

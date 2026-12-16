@@ -689,6 +689,7 @@ decomp/src/credits_gate.c
 decomp/src/credits_window.c
 decomp/src/cursor_ray.c
 decomp/src/daylight_time.c
+decomp/src/runtime_helpers39.c
 decomp/src/debrief_route.c
 decomp/src/debrief_status.c
 decomp/src/decimal_parse.c

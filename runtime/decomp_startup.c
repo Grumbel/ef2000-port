@@ -39,6 +39,7 @@ static int native_callback(ef_addr32 fn, unsigned available, uint32_t a, uint32_
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 static uint32_t next_allocation;
@@ -205,7 +206,7 @@ static void report_dos_message(const char *message)
 static struct {
     ef_addr32 start;
     uint32_t bytes;
-} startup_blocks[4096];
+} startup_blocks[65536]; /* campaign loads keep tens of thousands live */
 static unsigned clump_count, startup_block_count;
 static ef_addr32 clump_descriptor;
 
@@ -246,6 +247,14 @@ static ef_addr32 allocate_startup_block(uint32_t size)
 
 void guest_release_block(ef_addr32 block)
 {
+    if (block == 0u)
+        return; /* free(NULL) */
+    /* Game mallocs after startup come from the recovered Watcom heap
+     * (0xfc795) above the startup pool. */
+    if (block >= NATIVE_HEAP_BASE && block < NATIVE_HEAP_CEILING) {
+        heap_free_find_fa9d2(block);
+        return;
+    }
     for (unsigned i = 0; i < startup_block_count; ++i) {
         if (startup_blocks[i].start == block) {
             --startup_block_count;
@@ -254,6 +263,7 @@ void guest_release_block(ef_addr32 block)
             return;
         }
     }
+    fprintf(stderr, "ef2000-decomp: release of unknown block 0x%08x\n", block);
     fatal_unexpected("unknown startup allocation");
 }
 
@@ -1205,6 +1215,29 @@ void guest_dos_int_x(uint32_t interrupt, uint32_t in,
         EF_U32(out) = EF_U32(in);
         return;
     }
+    /* AH=2Ah get date and AH=2Ch get time from the host clock: CX year,
+     * DH month, DL day, AL weekday; CH hour, CL minute, DH second, DL
+     * hundredths. Both leave carry clear. */
+    if (interrupt == 0x21u && ((EF_U32(in) & 0xff00u) == 0x2a00u ||
+                               (EF_U32(in) & 0xff00u) == 0x2c00u)) {
+        time_t now = time(NULL);
+        const struct tm *host = localtime(&now);
+        struct tm local;
+        if (!host)
+            fatal_unexpected("host clock for DOS date/time");
+        local = *host;
+        memset(ef_decomp_memory_span(out, 28u), 0, 28u);
+        if ((EF_U32(in) & 0xff00u) == 0x2a00u) {
+            EF_U32(out) = (EF_U32(in) & 0xffffff00u) | (uint32_t)local.tm_wday;
+            EF_U32(out + 8u) = (uint32_t)(local.tm_year + 1900);
+            EF_U32(out + 12u) = ((uint32_t)(local.tm_mon + 1) << 8) | (uint32_t)local.tm_mday;
+        } else {
+            EF_U32(out) = EF_U32(in);
+            EF_U32(out + 8u) = ((uint32_t)local.tm_hour << 8) | (uint32_t)local.tm_min;
+            EF_U32(out + 12u) = (uint32_t)local.tm_sec << 8;
+        }
+        return;
+    }
     fatal_unexpected("DOS interrupt services before X-32 reconstruction");
 }
 
@@ -1599,10 +1632,9 @@ uint32_t guest_fn_d66c2_x(void)
 
 uint8_t guest_fn_e94ec(ef_addr32 path, uint32_t flags)
 {
-    if (!probing || !main_probe_active ||
-        path != EF_U32(0x0012b36cu) || flags != 0u ||
-        EF_U32(0x00132ab4u) != 0x0009cf74u ||
-        EF_U32(0x00132ab8u) != 0x0009cfa4u)
+    /* Any text file (the options, the network setup) loads through the
+     * default size/read hooks; other hooks would need their own binding. */
+    if (EF_U32(0x00132ab4u) != 0x0009cf74u || EF_U32(0x00132ab8u) != 0x0009cfa4u)
         fatal_unexpected("options text-file loader (0xe94ec)");
     return load_text_file_e94ec(path, flags);
 }
@@ -4985,29 +5017,20 @@ int ef_decomp_probe_main_channel(uint32_t bss_end, uint32_t argc,
 /* Recovered modules that the standalone host build links but whose callees
  * are original guest code (or modules deliberately kept out of the host
  * build) are not available here; reaching one is a probe failure. */
-ef_addr32 break_down_time_10ec62(uint32_t days, uint32_t secs, int32_t offset, ef_addr32 tm)
-{
-    (void)days; (void)secs; (void)offset; (void)tm;
-    fatal_unexpected("break_down_time (0x10ec62)");
-    return 0u;
-}
-
 void guest_fn_10e97f_x(ef_addr32 tm)
 {
-    (void)tm;
-    fatal_unexpected("guest time service (0x10e97f)");
+    (void)apply_daylight_time_10e97f(tm);
 }
 
-void initialize_time_zone_10eda1(void)
+uint32_t guest_fn_10e97f_ret_x(ef_addr32 tm)
 {
-    fatal_unexpected("guest time service (0x10eda1)");
+    return apply_daylight_time_10e97f(tm);
 }
 
+/* 0x1100d2 is localtime(timep EAX, tm EDX). */
 uint32_t guest_fn_1100d2(uint32_t value, ef_addr32 buffer)
 {
-    (void)value; (void)buffer;
-    fatal_unexpected("guest number formatter (0x1100d2)");
-    return 0u;
+    return localtime_1100d2(value, buffer);
 }
 
 uint32_t guest_tail_110dcc(uint32_t a)
@@ -5024,11 +5047,10 @@ uint32_t guest_tail_110dd9(uint32_t a)
     return 0u;
 }
 
+/* 0xbc36a is fopen; the host streams in decomp_files.c serve it. */
 uint32_t run_if_available_bc36a(ef_addr32 name, ef_addr32 mode)
 {
-    (void)name; (void)mode;
-    fatal_unexpected("run_if_available (0xbc36a)");
-    return 0u;
+    return guest_fn_bc36a_w(name, mode);
 }
 
 int32_t stream_printf_bc400(ef_addr32 stream, ef_addr32 fmt, ...)
