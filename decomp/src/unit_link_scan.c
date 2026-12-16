@@ -145,6 +145,6 @@ uint8_t check_unit_link_candidate_73210(int16_t source, int16_t target, double r
             return 0;
     }
 
-    return (uint8_t)store_scaled_vectors_7b08c((ef_addr32)source_unit->position,
-                                             (ef_addr32)target_unit->position) == 0;
+    return (uint8_t)store_scaled_vectors_7b08c(ef_guest_address(source_unit->position),
+                                             ef_guest_address(target_unit->position)) == 0;
 }

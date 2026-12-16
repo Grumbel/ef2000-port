@@ -11,13 +11,17 @@
 static uint32_t formatted_width_common(ef_addr32 fmt, va_list ap, uint32_t shift)
 {
     char buf[0x50];
-    uint32_t arg_cursor = (uint32_t)(uintptr_t)&ap[0];
     uint32_t w;
+#ifdef EF_DECOMP_NATIVE
+    ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
+#else
+    uint32_t arg_cursor = (uint32_t)(uintptr_t)&ap[0];
     format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
                            (uint32_t)(uintptr_t)&arg_cursor);
+#endif
     if (EF_U8(0x0012b369u) == 0u)
-        return text_width_159a0((uint32_t)(uintptr_t)buf);
-    w = guest_fn_b1b8b((uint32_t)(uintptr_t)buf);
+        return text_width_159a0(ef_guest_address(buf));
+    w = guest_fn_b1b8b(ef_guest_address(buf));
     return w << shift;
 }
 
@@ -42,3 +46,11 @@ uint32_t formatted_width_48da0(ef_addr32 fmt, ...)
     va_end(ap);
     return w;
 }
+
+#ifdef EF_DECOMP_NATIVE
+/* Some callers name 0x48da0 with the format as its only argument. */
+int32_t guest_fn_48da0(ef_addr32 fmt)
+{
+    return (int32_t)formatted_width_48da0(fmt);
+}
+#endif

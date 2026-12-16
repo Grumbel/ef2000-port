@@ -1502,6 +1502,24 @@ void guest_fn_f9dcb(uint32_t value, ef_addr32 buffer); /* 0xf9dcb EAX/EDX */
 uint32_t guest_fn_1101be(uint32_t handle); /* 0x1101be EAX */
 uint32_t guest_fn_fba6c(uint32_t first, uint32_t second, ef_addr32 listp); /* 0xfba6c EAX/EDX/EBX */
 void guest_fn_c24(int32_t high, uint32_t address); /* 0xc24 EAX/EDX */
+uint32_t guest_fn_b98(uint32_t base, uint32_t limit); /* 0xb98 EAX/EDX -> EAX */
+uint32_t guest_fn_c4c(int16_t selector); /* 0xc4c EAX -> EAX */
+uint32_t guest_fn_fcbb0(void); /* 0xfcbb0 -> EAX */
+uint32_t guest_fn_fcc20(void); /* 0xfcc20 -> EAX */
+#ifdef __WATCOMC__
+#pragma aux guest_fn_b98 modify [eax edx]
+#pragma aux guest_fn_fcbb0 modify [eax ebx ecx edx]
+#pragma aux guest_fn_fcc20 modify [eax ebx ecx edx]
+#endif
+
+/* renderer_init.c */
+void build_sine_tables_fcca0(void);
+uint8_t dither_seed_dies_fef50(uint32_t seed);
+void build_dither_seeds_fef70(void);
+void init_dither_seeds_fc8c2(void);
+void init_texture_window_fc9b0(void);
+void init_renderer_c428d(void);
+void renderer_crt_init_e3e38(void);
 
 /* runtime_helpers.c */
 void trace_call_103244(uint32_t a, uint32_t b);
@@ -3587,7 +3605,7 @@ void shift_view_back_9199c(void); /* 0x9199c, game_helpers54.c */
 void shift_view_forward_919b8(void); /* 0x919b8, game_helpers54.c */
 void draw_cockpit_panels_58fa4(void); /* 0x58fa4, cockpit_panels.c */
 void guest_fn_6392c(void); /* 0x6392c */
-void guest_fn_5951c(uint32_t mode); /* 0x5951c AL */
+void draw_tactical_map_5951c(uint8_t layout); /* 0x5951c, cockpit_panels.c */
 void guest_fn_151f4(void); /* 0x151f4 */
 void draw_left_display_2301c(int16_t page); /* 0x2301c, cockpit_panels.c */
 void draw_centre_display_2310c(int16_t page); /* 0x2310c, cockpit_panels.c */
@@ -4498,6 +4516,7 @@ int32_t guest_fn_a312c_w(uint32_t a); /* 0xa312c EAX */
 void guest_fn_d3900_w(void); /* 0xd3900 */
 void guest_fn_d3cb0_w(void); /* 0xd3cb0 */
 void draw_textured_span_d3cb0(void);
+void draw_wide_texture_span_ffdb0(void); /* 0xffdb0, texture_spans.c */
 void draw_atlas_texture_span_d53ff(void);
 void draw_blended_texture_span_d5a90(void);
 void draw_perspective_transparent_span_d3e50(void);
@@ -5752,6 +5771,7 @@ void render_object_stream_b_c5681(uint32_t index); /* 0xc5681 ESI */
 uint32_t guest_callptr0_ret_x(ef_addr32 fn); /* indirect call, no arguments, result in EAX */
 #if defined(__WATCOMC__)
 #pragma aux draw_polygon_spans_1016e0 parm [eax] modify exact [eax]
+#pragma aux draw_polygon_spans_near_1018a0 parm [eax] modify exact [eax]
 #pragma aux guest_callptr0_x parm [eax] modify [eax ebx ecx edx esi edi]
 #pragma aux guest_callptr0_ret_x parm [eax] modify [eax ebx ecx edx esi edi]
 #endif
@@ -5967,6 +5987,7 @@ void init_sound_entries_80374(uint32_t eax);
 
 void enable_state_widget_362c4(void);
 void draw_polygon_spans_1016e0(ef_addr32 job);
+void draw_polygon_spans_near_1018a0(ef_addr32 job);
 void pulse_delay_101688(int32_t n);
 int32_t setup_affine_edge_10157c(ef_addr32 out, ef_addr32 step, ef_addr32 p0, ef_addr32 p1);
 void advance_affine_edges_101040(void);
@@ -7484,6 +7505,7 @@ uint32_t guest_fn_604_x(uint32_t addr); /* 0x604 EAX -> EAX, linear address to s
 uint8_t point_in_window_10f70(ef_addr32 base, uint32_t index);
 
 uint32_t cell_distance_at_7b16c(uint32_t mode, int32_t x, int32_t y);
+void ground_point_7a338(ef_addr32 dst, ef_addr32 src);
 
 void update_view_target_817a8(void);
 uint32_t append_projected_global_record(void); /* 0x15be10, call block 0x15bddc.., projected_sprite.c */
@@ -9434,6 +9456,10 @@ void return_52a70(void);
 
 void store_page_text_a0b5c(uint32_t kind, ef_addr32 pc);
 
+#ifdef EF_DECOMP_NATIVE
+#include <stdarg.h>
+uint32_t ef_native_vsprintf(ef_addr32 buf, ef_addr32 fmt, va_list ap);
+#endif
 #ifdef EF_DECOMP_NATIVE
 /* Shape byte-swap pass (scene_swap.c); the Watcom build keeps 0xc4e3b. */
 void normalize_scene_record_c4e3b(ef_addr32 record, ef_addr32 scene);

@@ -176,3 +176,19 @@ void draw_polygon_spans_1016e0(ef_addr32 job_address)
         guest_callptr0_x(g_polygon_draw_span);
     }
 }
+
+/* 0x1018a0, 64 bytes. Render object handler: flag the job (+4) when any
+ * vertex of its list (+0x4c: count, then vertex pointers) has a depth (+8)
+ * of at most 0x2000000, then draw its spans. */
+void draw_polygon_spans_near_1018a0(ef_addr32 job_address)
+{
+	ef_addr32 list = EF_U32(job_address + 0x4cu);
+	int32_t count = EF_S32(list);
+	int32_t i;
+
+	for (i = 0; i < count; ++i)
+		if (EF_S32(EF_U32(list + 4u + 4u * (uint32_t)i) + 8u) <= 0x2000000)
+			break;
+	EF_U32(job_address + 4u) = i != count;
+	draw_polygon_spans_1016e0(job_address);
+}

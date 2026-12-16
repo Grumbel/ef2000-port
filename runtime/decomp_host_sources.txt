@@ -188,6 +188,7 @@ decomp/src/string_table_load.c
 decomp/src/element_rect.c
 decomp/src/game_helpers34.c
 decomp/src/small_wrappers7.c
+decomp/src/renderer_init.c
 decomp/src/renderer_streams.c
 decomp/src/game_helpers78.c
 decomp/src/named_entry_select.c
@@ -647,3 +648,8 @@ decomp/src/spatial.c
 decomp/src/engine_gauge.c
 decomp/src/spatial_route.c
 decomp/src/diamond_clip.c
+decomp/src/tactical_status.c
+decomp/src/probe_impact.c
+decomp/src/tactical_cursor.c
+decomp/src/tactical_readout.c
+decomp/src/probe_path.c

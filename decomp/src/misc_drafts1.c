@@ -2961,9 +2961,14 @@ void draw_shadowed_text_48c90(uint32_t color, int32_t x, int32_t y, ef_addr32 fm
     va_list ap;
     uint32_t arg_cursor;
     va_start(ap, fmt);
+#ifdef EF_DECOMP_NATIVE
+    (void)arg_cursor;
+    ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
+#else
     arg_cursor = (uint32_t)(uintptr_t)&ap[0];
     format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
                            (uint32_t)(uintptr_t)&arg_cursor);
+#endif
     va_end(ap);
     if (g_tactical_display_mode == 1u) {
         if (EF_U8(0x00127b1au) != 0u)
@@ -3655,9 +3660,14 @@ void format_and_enter_eb2c0(ef_addr32 fmt, ...)
     EF_U8(0x00160794u)++;
     if (EF_U8(0x00160794u) == 1u) {
         va_start(ap, fmt);
+#ifdef EF_DECOMP_NATIVE
+        (void)arg_cursor;
+        ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
+#else
         arg_cursor = (uint32_t)(uintptr_t)&ap[0];
         format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
                                (uint32_t)(uintptr_t)&arg_cursor);
+#endif
         va_end(ap);
         strcat_9ca57((uint32_t)(uintptr_t)buf, 0x001915e0u);
         enter_handler_eb448((uint32_t)(uintptr_t)buf);
@@ -6835,9 +6845,14 @@ uint32_t report_formatted_e8784(ef_addr32 fmt, ...)
         va_list ap;
         uint32_t arg_cursor;
         va_start(ap, fmt);
+#ifdef EF_DECOMP_NATIVE
+        (void)arg_cursor;
+        ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
+#else
         arg_cursor = (uint32_t)(uintptr_t)&ap[0];
         format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
                                (uint32_t)(uintptr_t)&arg_cursor);
+#endif
         va_end(ap);
         guest_callptr4c_x(g_gui_error_hook, 0x00190cc0u, EF_U32(0x00464390u), EF_U16(0x0016007cu), (uint32_t)(uintptr_t)buf);
     }
@@ -8742,9 +8757,14 @@ uint32_t alloc_zeroed_cc6c0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
         if (fmt != 0u) {
             uint32_t arg_cursor;
             va_start(ap, fmt);
+#ifdef EF_DECOMP_NATIVE
+            (void)arg_cursor;
+            ef_native_vsprintf(ef_guest_address(msg), fmt, ap);
+#else
             arg_cursor = (uint32_t)(uintptr_t)&ap[0];
             format_to_buffer_e3022((uint32_t)(uintptr_t)msg, fmt,
                                    (uint32_t)(uintptr_t)&arg_cursor);
+#endif
             va_end(ap);
         } else {
             for (i = 0; i < 17u; i++)
@@ -9903,7 +9923,7 @@ void draw_framed_panel_38be8(uint32_t id, uint32_t y, uint32_t x)
 void load_colour_table_107310(void)
 {
     char path[0x50];
-    uint32_t p = (uint32_t)(uintptr_t)path;
+    uint32_t p = ef_guest_address(path);
     uint32_t base;
     uint32_t blk;
     uint32_t i;
@@ -24319,3 +24339,26 @@ void write_config_entry_a2a90(ef_addr32 name, ef_addr32 data, ef_addr32 table, u
 	strcat_9ca57(b, 0x18cc70u);
 	write_handle_a7a1c(0, 0, 0, 0, EF_U32(0x136df8u), strlen_ds(b), b);
 }
+
+#ifdef EF_DECOMP_NATIVE
+/* Callers that pass ESI/ECX by name reach the same builder. */
+void guest_fn_d2500(ef_addr32 list, uint32_t count)
+{
+    build_render_list_d2500(list, count);
+}
+#endif
+
+#ifdef EF_DECOMP_NATIVE
+/* Callers pass the three angles of 0xe9cd8 as six stack dwords. */
+void guest_fn_e9cd8_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
+{
+    uint64_t bits[3];
+    double angle[3];
+
+    bits[0] = (uint64_t)s1 << 32 | s0;
+    bits[1] = (uint64_t)s3 << 32 | s2;
+    bits[2] = (uint64_t)s5 << 32 | s4;
+    memcpy(angle, bits, sizeof angle);
+    build_rotation_matrix_e9cd8(obj, angle[0], angle[1], angle[2]);
+}
+#endif

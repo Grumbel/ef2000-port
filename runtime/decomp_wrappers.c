@@ -676,6 +676,27 @@ void guest_fn_7ac74_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32
 double guest_fn_9d72c_x(double a0) { return truncate_9d72c(a0); }
 void guest_fn_c39f0(uint32_t a0, uint32_t a1, uint32_t a2) { enter_scroll_mode_c39f0(a0, a1, a2); }
 void guest_fn_cec00(int32_t a0, int32_t a1, int32_t a2, int32_t a3, int32_t a4) { fill_rect_clipped_cec00(a0, a1, a2, a3, a4); }
+uint8_t guest_fn_15c0ea_x(uint32_t a0, uint32_t a1, uint32_t a2, ef_addr32 a3) { return rotate_project_15c0ea(a0, a1, a2, a3); }
+void guest_fn_59420_w(uint32_t a0, uint32_t a1, uint32_t a2) { draw_tactical_coordinates(a0, a1, a2); }
+void guest_fn_59adc_w(void) { draw_tactical_readout_59adc(); }
+void guest_fn_5af50(uint32_t a0) { draw_outline_5af50(a0); }
+uint8_t guest_fn_5c8e0(ef_addr32 a0) { return draw_trail_5c8e0(a0); }
+void guest_fn_5c9d4_x(uint32_t a0, uint32_t a1) { draw_cursor_ticks_5c9d4(a0, a1); }
+uint8_t guest_fn_5cb1c_x(uint32_t a0, int32_t a1, int32_t a2, int32_t a3) { project_position_5cb1c(a0, a1, a2, a3); return 0; }
+void guest_fn_5d080_w(uint32_t a0) { draw_bearing_marker_5d080(a0); }
+void guest_fn_5d48c_w(int32_t a0, int32_t a1) { draw_diamond_5d48c(a0, a1); }
+void guest_fn_5dbc8_x(int32_t a0, int32_t a1) { draw_tactical_cross(a0, a1); }
+uint32_t guest_fn_5f588(uint32_t a0, uint32_t a1, uint32_t a2) { return turn_direction_5f588(a0, a1, a2); }
+void guest_fn_84e3c_x(uint32_t a0, uint32_t a1, uint32_t a2) { fetch_entry_pair_84e3c(a0, a1, a2); }
+int32_t guest_fn_86f7c_b(int32_t a0, uint32_t a1, int32_t a2) { return query_projected_object_position(a0, a1, a2); }
+void guest_fn_cf78c(void) { forward_record_cf78c(); }
+void guest_fn_dc7e4(uint32_t a0, uint32_t a1, uint32_t a2) { rotate_point_dc7e4(a0, a1, a2); }
+void guest_fn_5de14(uint32_t a0, uint32_t a1, uint32_t a2, ef_addr32 a3) { draw_heading_marker_5de14(a0, a1, a2, a3); }
+uint8_t guest_fn_62548(int32_t a0) { return active_unit_record_contains(a0); }
+double guest_fn_88ff8_x(ef_addr32 a0, ef_addr32 a1) { return angle_between_88ff8(a0, a1); }
+uint8_t guest_fn_906b4_x(uint32_t a0) { return scene_node_has_active_children(a0); }
+void guest_fn_d3900_w(void) { draw_perspective_span_d3900(); }
+void guest_fn_d3cb0_w(void) { draw_textured_span_d3cb0(); }
 /* END GENERATED */
 
 /* Mission loop calls (0x3dd30) to recovered bodies. */

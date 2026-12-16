@@ -527,3 +527,16 @@ uint32_t tail_jump_9c23d(void)
 {
     return guest_tail_9c224(0x601u);
 }
+
+/* 0x7a338, 84 bytes. Copy the point at SRC to DST with its height set to
+ * the negated terrain height of the map cell under it (16.16 fixed point). */
+void ground_point_7a338(ef_addr32 dst, ef_addr32 src)
+{
+    int32_t x = (EF_S32(src) >> 16) - (EF_S32(0x00159092u) >> 16) + EF_S32(0x0021444cu);
+    int32_t y = (EF_S32(src + 8u) >> 16) - (EF_S32(0x0015909au) >> 16) + EF_S32(0x00214450u);
+    uint32_t height = cell_distance_at_7b16c(0u, x, y);
+
+    EF_U32(dst) = EF_U32(src);
+    EF_U32(dst + 4u) = (uint32_t)(-(int32_t)height) << 16;
+    EF_U32(dst + 8u) = EF_U32(src + 8u);
+}

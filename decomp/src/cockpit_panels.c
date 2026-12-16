@@ -230,6 +230,100 @@ void draw_target_camera_2206c(int16_t panel)
     leave_scroll_mode_c39ac();
 }
 
+#define TACTICAL_LAYOUTS     0x0012816cu /* 15-byte entries of words */
+#define TACTICAL_HIDDEN      0x00197254u /* byte */
+#define TACTICAL_REDRAWN     0x001a6d20u /* byte */
+#define TACTICAL_SPAN        0x001a6cf4u /* word */
+#define TACTICAL_PAGE_KIND   0x001a2de0u /* byte: 0 none, 1 plain, 2 with view */
+#define VIEW_FAILURE         0x00123767u /* byte: 0xb blank, 0xe flickering */
+
+static void clip_tactical_area(int32_t top_inset)
+{
+    int32_t left = EF_S16(0x001a6cf2u), right = EF_S16(0x001a6cf8u);
+    int32_t top = EF_S16(0x001a6cf0u) + top_inset, bottom = EF_S16(0x001a6cf6u);
+
+    latch_values_ce328((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+    store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
+}
+
+/* 0x5951c, 698 bytes. Lay out the tactical map for LAYOUT (scaled by
+ * the display mode), clip to it and draw the page the cockpit mode
+ * selects, then the flight readout under a 15-pixel title strip. */
+void draw_tactical_map_5951c(uint8_t layout)
+{
+    ef_addr32 entry = TACTICAL_LAYOUTS + 15u * layout;
+    ef_addr32 player = lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16));
+    uint8_t shift;
+    uint8_t failure;
+
+    if (player == 0u || EF_U8(TACTICAL_HIDDEN) != 0u)
+        return;
+    EF_U8(TACTICAL_REDRAWN) = 0u;
+    EF_U8(0x001a6d1bu) = layout;
+    shift = g_tactical_display_mode;
+    EF_U16(0x001a6cfcu) = (uint16_t)((EF_U16(entry) << shift) + EF_U16(0x0015bdb8u));
+    EF_U16(0x001a6cfau) = (uint16_t)((EF_U16(entry + 2u) << shift) + EF_U16(0x0015bdbcu));
+    EF_U16(0x001a6cf2u) = (uint16_t)((EF_U16(entry + 4u) << shift) + EF_U16(0x001a6cfcu));
+    EF_U16(0x001a6cf8u) = (uint16_t)((EF_U16(entry + 6u) << shift) + EF_U16(0x001a6cfcu));
+    EF_U16(0x001a6cf0u) = (uint16_t)((EF_U16(entry + 8u) << shift) + EF_U16(0x001a6cfau));
+    EF_U16(0x001a6cf6u) = (uint16_t)((EF_U16(entry + 10u) << shift) + EF_U16(0x001a6cfau));
+    EF_U16(TACTICAL_SPAN) = (uint16_t)(EF_U16(entry + 12u) << shift);
+
+    failure = EF_U8(VIEW_FAILURE);
+    if (failure == 0xbu)
+        return;
+    if (failure == 0xeu && (step_generator_a45b3() & 1u) != 0u)
+        return;
+    clip_tactical_area(0);
+
+    switch (g_cockpit_mode) {
+    case 1:
+        break;
+    case 2:
+        draw_waypoint_boxes_5f220();
+        show_scaled_value_5c2d8();
+        EF_U8(TACTICAL_PAGE_KIND) = 1u;
+        break;
+    case 3:
+        if ((int8_t)EF_U8(player + 0x1d7u) == 0x14) {
+            g_cockpit_mode = 5u;
+            break;
+        }
+        reset_unit_counter();
+        submit_view_5a8d0();
+        redraw_panel_5cff0();
+        show_scaled_value_5c2d8();
+        draw_view_box_5f698();
+        EF_U8(TACTICAL_PAGE_KIND) = 2u;
+        break;
+    case 4:
+        if ((int8_t)EF_U8(player + 0x1d7u) == 0x14) {
+            g_cockpit_mode = 5u;
+            break;
+        }
+        refresh_current_object_598e8();
+        show_scaled_value_5c2d8();
+        draw_view_box_5f698();
+        EF_U8(TACTICAL_PAGE_KIND) = 1u;
+        break;
+    case 5:
+        EF_U8(TACTICAL_PAGE_KIND) = 1u;
+        break;
+    case 6:
+        draw_player_coordinates_5a998();
+        show_scaled_value_5c2d8();
+        EF_U8(TACTICAL_PAGE_KIND) = 1u;
+        break;
+    default:
+        EF_U8(TACTICAL_PAGE_KIND) = 0u;
+        break;
+    }
+    clip_tactical_area(0xf << g_tactical_display_mode);
+    draw_tactical_flight_readout_5bd8c();
+    animate_corner_table_5e664();
+    g_scene_direction_changed = 0u;
+}
+
 /* A damaged display (flicker bit set) shows its blank frame on one
  * frame in three. */
 static int display_flickers(uint32_t display)
@@ -357,7 +451,7 @@ void draw_cockpit_panels_58fa4(void)
         if (EF_U8(TACTICAL_OVERLAY) != 0u && g_scene_transition_flags == 0u)
             guest_fn_6392c();
         if (step_view_transition_913dc(0xffu, 2u) == 0u)
-            guest_fn_5951c(1u);
+            draw_tactical_map_5951c(1u);
         if (EF_U8(FULL_SCREEN_LATCHED) == 0u) {
             store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
             guest_fn_151f4();

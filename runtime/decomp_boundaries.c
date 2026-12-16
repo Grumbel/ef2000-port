@@ -124,14 +124,12 @@ static double stack_double(uint32_t low, uint32_t high)
 
 /* BEGIN GENERATED */
 uint16_t bin_coordinate_to_slot(int32_t coordinate) { native_menu_boundary(0x000663a4u); return 0; }
-void build_segment_record_10a078(uint32_t dst, uint32_t src) { native_menu_boundary(0x0010a078u); }
 /* 0xc4654 takes three stack angles, the first at [ESP+4]. */
 void configure_scene_angles(int16_t z, int16_t y, int16_t x)
 {
     set_params_and_run_c4654(0, 0, 0, 0, (uint32_t)(int32_t)z, (uint32_t)(int32_t)y,
                              (uint32_t)(int32_t)x);
 }
-void derive_coefficients_10a1c4(uint32_t dst, uint32_t src) { native_menu_boundary(0x0010a1c4u); }
 /* Calls through the parser allocation hook at 0x121ebc (0xe744 or 0xe764);
  * both read only EAX. */
 ef_addr32 guest_allocate_parser_text(uint32_t bytes, ef_addr32 source)
@@ -156,8 +154,6 @@ void guest_fn_22e98_w(uint32_t a, uint32_t b) { (void)b; highlight_widget_22e98(
 void guest_fn_2b558(int32_t unit) { native_menu_boundary(0x0002b558u); }
 uint8_t guest_fn_2c358(int32_t slot) { native_menu_boundary(0x0002c358u); return 0; }
 double guest_fn_2ccf0_x(int32_t unit, double a, double b) { native_menu_boundary(0x0002ccf0u); return 0; }
-void EF_CDECL guest_fn_48c90(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text) { native_menu_boundary(0x00048c90u); }
-uint32_t guest_fn_48d5c_x(ef_addr32 text) { native_menu_boundary(0x00048d5cu); return 0; }
 void guest_fn_53350_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, float s1, uint32_t s2)
 {
     float x, z;
@@ -251,7 +247,6 @@ void guest_fn_e7a7c_x(void)
 }
 void guest_fn_e9a24_w(uint32_t a, uint32_t b) { native_menu_boundary(0x000e9a24u); }
 void guest_fn_e9b38_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4) { rotate_add_words_e9b38(0, 0, 0, 0, s0, s1, s2, s3, s4); }
-void guest_fn_e9cd8_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5) { native_menu_boundary(0x000e9cd8u); }
 void guest_fn_e9e7c_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5) { native_menu_boundary(0x000e9e7cu); }
 double guest_fn_ea884_x(ef_addr32 vec) { native_menu_boundary(0x000ea884u); return 0; }
 /* The domain-error path returns 0 instead of the value classify_double_110130
@@ -273,8 +268,6 @@ void guest_fn_2a1fc(int32_t a, uint32_t b) { native_menu_boundary(0x0002a1fcu); 
 void guest_fn_dc519_x(uint32_t first, uint32_t second) { patch_rotation_immediates_dc519(0, 0, 0, 0, first, second); }
 uint8_t guest_link_check_a(ef_addr32 record, uint32_t value) { (void)value; return indexed_object_is_canonical(record); }
 uint8_t guest_link_check_b(ef_addr32 record, uint32_t value) { (void)value; return scene_node_is_registered(record); }
-double sqrt_branch_11af14(double a) { native_menu_boundary(0x0011af14u); return 0; }
-void update_globals_1198ec(void) { native_menu_boundary(0x001198ecu); }
 void draw_debug_counters_404bc(void) { native_menu_boundary(0x000404bcu); }
 /* Batch 087's name for sscanf with one guest output address. */
 uint32_t environment_scan_value_087(ef_addr32 source, ef_addr32 format, ef_addr32 output)
@@ -288,14 +281,22 @@ void guest_fn_1ece0(int32_t page) { native_menu_boundary(0x0001ece0u); }
 void guest_fn_222d0(int32_t page) { native_menu_boundary(0x000222d0u); }
 void guest_fn_38ce4(int32_t heading, int32_t tape) { native_menu_boundary(0x00038ce4u); }
 void guest_fn_390a4(int32_t climb) { native_menu_boundary(0x000390a4u); }
-void guest_fn_5951c(uint32_t mode) { native_menu_boundary(0x0005951cu); }
 void guest_fn_632fc(int32_t page) { native_menu_boundary(0x000632fcu); }
 void guest_fn_636e8(int32_t display) { native_menu_boundary(0x000636e8u); }
 void guest_fn_6392c(void) { native_menu_boundary(0x0006392cu); }
 void guest_fn_d86e0_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { native_menu_boundary(0x000d86e0u); }
 void guest_fn_dc334_s(uint32_t a, uint32_t b) { native_menu_boundary(0x000dc334u); }
-void guest_fn_48bb0(uint32_t color, uint32_t mode, int32_t x, int32_t y, ef_addr32 fmt) { native_menu_boundary(0x00048bb0u); }
-void guest_fn_d2500(ef_addr32 list, uint32_t count) { native_menu_boundary(0x000d2500u); }
+void guest_fn_5c7dc_w(uint32_t a) { native_menu_boundary(0x0005c7dcu); }
+int32_t guest_fn_86f7c_x(uint32_t a, uint32_t b) { native_menu_boundary(0x00086f7cu); return 0; }
+void EF_CDECL guest_fn_a4342_plain(ef_addr32 destination, ef_addr32 format) { native_menu_boundary(0x000a4342u); }
+void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch) { native_menu_boundary(0x00088fb4u); }
+void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out) { native_menu_boundary(0x00088e98u); }
+void guest_after_scalar_adjust(ef_addr32 record) { native_menu_boundary(0x00089924u); }
+void guest_fn_88c80_x(ef_addr32 rec, ef_addr32 out, ef_addr32 out2) { native_menu_boundary(0x00088c80u); }
+void guest_fn_88d4c_x(ef_addr32 rec, ef_addr32 out) { native_menu_boundary(0x00088d4cu); }
+void guest_fn_8fa58_x(ef_addr32 unit, ef_addr32 out, ef_addr32 out2) { native_menu_boundary(0x0008fa58u); }
+void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed) { native_menu_boundary(0x00088ddcu); }
+int32_t guest_fn_40774(uint32_t a, uint32_t b) { native_menu_boundary(0x00040774u); return 0; }
 /* END GENERATED */
 
 /* 0xcc6c0, cdecl (SIZE, FMT, ...): allocate SIZE zeroed bytes (0xc3f70,

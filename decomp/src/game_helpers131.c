@@ -16,15 +16,20 @@ int32_t formatted_text_width_48c34(uint32_t mode, ef_addr32 fmt, ...)
     uint32_t arg_cursor;
 
     va_start(ap, fmt);
+#ifdef EF_DECOMP_NATIVE
+    (void)arg_cursor;
+    ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
+#else
     arg_cursor = (uint32_t)(uintptr_t)&ap[0];
     format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
                            (uint32_t)(uintptr_t)&arg_cursor);
+#endif
     va_end(ap);
     if ((uint8_t)mode == 1)
-        return (int32_t)text_width_159a0((uint32_t)(uintptr_t)buf);
+        return (int32_t)text_width_159a0(ef_guest_address(buf));
     if ((uint8_t)mode == 2)
-        return (int32_t)guest_fn_b1b8b((uint32_t)(uintptr_t)buf) * 6;
-    return (int32_t)(guest_fn_b1b8b((uint32_t)(uintptr_t)buf) << 3);
+        return (int32_t)guest_fn_b1b8b(ef_guest_address(buf)) * 6;
+    return (int32_t)(guest_fn_b1b8b(ef_guest_address(buf)) << 3);
 }
 
 /* 0x3d308, 97 bytes. Draw a formatted string at character cell (col, row) with a one-pixel shadow: col * 8, row * 9 pixels (cdecl, variadic). */
@@ -37,14 +42,19 @@ void draw_formatted_text_3d308(int32_t col, int32_t row, ef_addr32 fmt, ...)
     int32_t y;
 
     va_start(ap, fmt);
+#ifdef EF_DECOMP_NATIVE
+    (void)arg_cursor;
+    ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
+#else
     arg_cursor = (uint32_t)(uintptr_t)&ap[0];
     format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
                            (uint32_t)(uintptr_t)&arg_cursor);
+#endif
     va_end(ap);
     x = (int16_t)(col << 3);
     y = (int16_t)(row * 9);
-    draw_text_e30e0(0, (uint32_t)(x + 1), (uint32_t)(y + 1), (uint32_t)(uintptr_t)buf);
-    draw_text_e30e0(1, (uint32_t)x, (uint32_t)y, (uint32_t)(uintptr_t)buf);
+    draw_text_e30e0(0, (uint32_t)(x + 1), (uint32_t)(y + 1), ef_guest_address(buf));
+    draw_text_e30e0(1, (uint32_t)x, (uint32_t)y, ef_guest_address(buf));
 }
 
 /* 0xebb10, 69 bytes. Read an entry's block: find the directory entry for the key in the context, seek the context's handle to the entry position and read its length into the buffer; returns 1 on success, 0 when the context or entry is missing. */
@@ -86,16 +96,21 @@ void draw_formatted_text_mode_48bb0(uint32_t color, uint32_t mode, int32_t x, in
     uint32_t arg_cursor;
 
     va_start(ap, fmt);
+#ifdef EF_DECOMP_NATIVE
+    (void)arg_cursor;
+    ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
+#else
     arg_cursor = (uint32_t)(uintptr_t)&ap[0];
     format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
                            (uint32_t)(uintptr_t)&arg_cursor);
+#endif
     va_end(ap);
     if ((uint8_t)mode == 1)
-        guest_fn_15a14_x(color & 0xffu, (int16_t)x, (int16_t)y, (uint32_t)(uintptr_t)buf);
+        guest_fn_15a14_x(color & 0xffu, (int16_t)x, (int16_t)y, ef_guest_address(buf));
     else if ((uint8_t)mode == 2)
-        guest_fn_e5db4_x(color & 0xffu, (int16_t)x, (int16_t)y, (uint32_t)(uintptr_t)buf);
+        guest_fn_e5db4_x(color & 0xffu, (int16_t)x, (int16_t)y, ef_guest_address(buf));
     else
-        guest_fn_e605c_x(color & 0xffu, (int16_t)x, (int16_t)y, (uint32_t)(uintptr_t)buf);
+        guest_fn_e605c_x(color & 0xffu, (int16_t)x, (int16_t)y, ef_guest_address(buf));
 }
 
 /* 0x7e01c, 136 bytes. Position the numbered child widgets of the container at 0x188034: hide children "0".."8" at (0, 0), then place children "lo".."hi" at (0x15, 0xf). */
@@ -148,3 +163,32 @@ void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count)
     uint32_t offset = EF_U32(0x00163200u + idx * 4u) + x;
     copy_rows_109dd0(EF_U32(0x0015b754u) + offset, guest_fn_c382c() + offset, len, count);
 }
+
+#ifdef EF_DECOMP_NATIVE
+/* Callers name 0x48bb0 and 0x48c34 with fixed arguments; the format
+ * pointer is the last one and takes no further arguments. */
+void draw_tactical_coordinate_marker(uint8_t mark, uint32_t mode, int32_t x, int32_t y, uint32_t aux)
+{
+    draw_formatted_text_mode_48bb0(mark, mode, x, y, aux);
+}
+
+int32_t draw_tactical_mode_item(uint32_t mode, ef_addr32 item)
+{
+    return formatted_text_width_48c34(mode, item);
+}
+
+void guest_fn_48bb0(uint32_t color, uint32_t mode, int32_t x, int32_t y, ef_addr32 fmt)
+{
+    draw_formatted_text_mode_48bb0(color, mode, x, y, fmt);
+}
+
+void guest_fn_48c90(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
+{
+    draw_shadowed_text_48c90(color, (int32_t)x, (int32_t)y, text);
+}
+
+uint32_t guest_fn_48d5c_x(ef_addr32 text)
+{
+    return formatted_width_48d5c(text);
+}
+#endif

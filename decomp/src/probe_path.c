@@ -63,7 +63,7 @@ static int32_t probe_distance(int32_t x, int32_t y, int32_t z)
 	position[0] = x;
 	position[1] = y;
 	position[2] = z;
-	return position_delta_metric((ef_addr32)(uintptr_t)position);
+	return position_delta_metric(ef_guest_address(position));
 }
 
 /* 0x86f7c, 843 bytes. Launch a probe unit of KIND (AX) from the view
@@ -99,7 +99,7 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 	position[2] = (int32_t)(VIEW_Z << 8);
 	rotate_add_words_e9b38(0u, 0u, 0u, 0u, page_row_85c90((int16_t)(EF_S32(object + OBJECT_PAGE) >> 24)),
 	                       (uint32_t)(int32_t)VIEW_ANGLE_2, (uint32_t)(int32_t)VIEW_ANGLE_1,
-	                       (uint32_t)(int32_t)VIEW_ANGLE_0, (ef_addr32)(uintptr_t)position);
+	                       (uint32_t)(int32_t)VIEW_ANGLE_0, ef_guest_address(position));
 	init_unit_record_87a20(PROBE, (uint32_t)position[0], (uint32_t)position[1], (uint32_t)position[2],
 	                       (uint32_t)(int32_t)VIEW_ANGLE_0, (uint32_t)(int32_t)VIEW_ANGLE_1,
 	                       (uint32_t)(int32_t)VIEW_ANGLE_2, VIEW_SPEED, (uint32_t)(int32_t)kind, 0u, object);

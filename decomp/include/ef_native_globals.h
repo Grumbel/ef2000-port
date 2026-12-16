@@ -53,7 +53,7 @@
 #define g_blit_src_row EF_U32(0x0015b738u)
 #define g_clip_vertex_cursor EF_U32(0x004208acu)
 /* Only its address is used, as the clip vertex cursor's reset value. */
-#define g_clip_vertices ((ef_clip_vertex *)(uintptr_t)0x00420508u)
+#define g_clip_vertices ((ef_clip_vertex *)ef_guest_memory_ptr(0x00420508u))
 #define g_current_render_object_clip_mask EF_U32(0x0042099cu)
 #define g_current_render_object_flags EF_U32(0x00420974u)
 #define g_current_render_object_prepare EF_U32(0x00420990u)
@@ -79,7 +79,7 @@
 #define g_widget_display_order ((uint16_t *)ef_guest_memory_ptr(0x0041eda8u))
 
 /* Only its address is used, as a diagnostic format. */
-#define g_clip_parallel_message ((const char *)(uintptr_t)0x0018f670u)
+#define g_clip_parallel_message ((const char *)ef_guest_memory_ptr(0x0018f670u))
 #define g_keyboard_held_keys ((uint8_t *)ef_guest_memory_ptr(0x0041f790u))
 
 #define _curbrk EF_U32(0x00132a30u)
@@ -1865,5 +1865,153 @@
 #define g_spatial_slots ((ef_spatial_slot *)ef_guest_memory_ptr(0x0019b2e0u))
 
 #define g_spatial_slot_tags ((uint8_t *)ef_guest_memory_ptr(0x0019b358u))
+
+#define g_preview_approach_phase (*(uint8_t *)ef_guest_memory_ptr(0x0020f22fu))
+
+#define g_preview_fallback_owner (*(ef_addr32 *)ef_guest_memory_ptr(0x001f71c4u))
+
+#define g_preview_initializing (*(uint16_t *)ef_guest_memory_ptr(0x0020f194u))
+
+#define g_preview_record (*(ef_preview_record *)ef_guest_memory_ptr(0x0020f1a0u))
+
+#define g_tactical_airspeed_format ((char *)ef_guest_memory_ptr(0x00185f34u))
+
+#define g_tactical_airspeed_scale (*(double *)ef_guest_memory_ptr(0x00185f5au))
+
+#define g_tactical_altitude_ring ((ef_tactical_ring_offset *)ef_guest_memory_ptr(0x001a69b8u))
+
+#define g_tactical_altitude_ring_ready (*(uint8_t *)ef_guest_memory_ptr(0x001281f4u))
+
+#define g_tactical_barometric_altitude_format ((char *)ef_guest_memory_ptr(0x00185f30u))
+
+#define g_tactical_bearing_vertices ((int16_t (*)[2])ef_guest_memory_ptr(0x001281fau))
+
+#define g_tactical_bingo_limit (*(double *)ef_guest_memory_ptr(0x00185f62u))
+
+#define g_tactical_bingo_text ((char *)ef_guest_memory_ptr(0x00185f54u))
+
+#define g_tactical_climb_bottom_text ((char *)ef_guest_memory_ptr(0x00185f0cu))
+
+#define g_tactical_climb_ft_per_meter (*(double *)ef_guest_memory_ptr(0x00185f10u))
+
+#define g_tactical_climb_middle_text ((char *)ef_guest_memory_ptr(0x00185f08u))
+
+#define g_tactical_climb_scale (*(double *)ef_guest_memory_ptr(0x00185f18u))
+
+#define g_tactical_climb_step (*(double *)ef_guest_memory_ptr(0x00185f20u))
+
+#define g_tactical_climb_top_text ((char *)ef_guest_memory_ptr(0x00185f04u))
+
+#define g_tactical_cross_radius (*(uint16_t *)ef_guest_memory_ptr(0x001a6ce2u))
+
+#define g_tactical_feet_per_meter (*(double *)ef_guest_memory_ptr(0x00185f82u))
+
+#define g_tactical_fuel_low_text ((char *)ef_guest_memory_ptr(0x00185f48u))
+
+#define g_tactical_gear_deployed_text ((char *)ef_guest_memory_ptr(0x00185f74u))
+
+#define g_tactical_gear_level (*(int16_t *)ef_guest_memory_ptr(0x001281f6u))
+
+#define g_tactical_gear_retracting_text ((char *)ef_guest_memory_ptr(0x00185f7cu))
+
+#define g_tactical_gear_transition_text ((char *)ef_guest_memory_ptr(0x00185f6cu))
+
+#define g_tactical_layout_index (*(uint8_t *)ef_guest_memory_ptr(0x001a6d1bu))
+
+#define g_tactical_layouts ((ef_tactical_layout *)ef_guest_memory_ptr(0x00128170u))
+
+#define g_tactical_mach (*(double *)ef_guest_memory_ptr(0x001a30a8u))
+
+#define g_tactical_mach_format ((char *)ef_guest_memory_ptr(0x00185f3cu))
+
+#define g_tactical_mach_prefix ((char *)ef_guest_memory_ptr(0x00185f44u))
+
+#define g_tactical_radar_altitude_format ((char *)ef_guest_memory_ptr(0x00185f28u))
+
+#define g_tactical_warning_phase (*(int16_t *)ef_guest_memory_ptr(0x0012814au))
+
+#define g_flight_acceleration (*(double *)ef_guest_memory_ptr(0x001fcca8u))
+
+#define g_flight_bank (*(double *)ef_guest_memory_ptr(0x001fd090u))
+
+#define g_flight_bank_axis ((double *)ef_guest_memory_ptr(0x001fd008u))
+
+#define g_flight_climb_pitch_threshold (*(double *)ef_guest_memory_ptr(0x0018a5f8u))
+
+#define g_flight_climb_speed_adjustment (*(double *)ef_guest_memory_ptr(0x0018a610u))
+
+#define g_flight_climb_speed_threshold (*(double *)ef_guest_memory_ptr(0x0018a608u))
+
+#define g_flight_density (*(double *)ef_guest_memory_ptr(0x001fcc90u))
+
+#define g_flight_drag_coefficient (*(double *)ef_guest_memory_ptr(0x001fcc80u))
+
+#define g_flight_drag_scale (*(double *)ef_guest_memory_ptr(0x0018a600u))
+
+#define g_flight_forward_direction ((double *)ef_guest_memory_ptr(0x001fcfd8u))
+
+#define g_flight_frame_time (*(double *)ef_guest_memory_ptr(0x001fcca0u))
+
+#define g_flight_gravity (*(double *)ef_guest_memory_ptr(0x001fcf10u))
+
+#define g_flight_heading (*(double *)ef_guest_memory_ptr(0x001fcfd0u))
+
+#define g_flight_load_limit (*(double *)ef_guest_memory_ptr(0x001fcf08u))
+
+#define g_flight_local_target_delta ((double *)ef_guest_memory_ptr(0x001fd028u))
+
+#define g_flight_local_velocity ((double *)ef_guest_memory_ptr(0x001fcf18u))
+
+#define g_flight_mass (*(double *)ef_guest_memory_ptr(0x001fcf50u))
+
+#define g_flight_min_pitch_ratio (*(double *)ef_guest_memory_ptr(0x0018a620u))
+
+#define g_flight_min_steering_angle (*(double *)ef_guest_memory_ptr(0x0018a618u))
+
+#define g_flight_model_rows ((uint8_t *)ef_guest_memory_ptr(0x0012bc94u))
+
+#define g_flight_pitch (*(double *)ef_guest_memory_ptr(0x001fd020u))
+
+#define g_flight_speed (*(double *)ef_guest_memory_ptr(0x001fcf48u))
+
+#define g_flight_target_delta ((double *)ef_guest_memory_ptr(0x001fcfa0u))
+
+#define g_flight_target_direction ((double *)ef_guest_memory_ptr(0x001fcf30u))
+
+#define g_flight_target_position ((double *)ef_guest_memory_ptr(0x001fcf88u))
+
+#define g_flight_thrust (*(double *)ef_guest_memory_ptr(0x001fcef8u))
+
+#define g_flight_turn_axis ((double *)ef_guest_memory_ptr(0x001fcf70u))
+
+#define g_flight_turn_coefficient (*(double *)ef_guest_memory_ptr(0x001fcc88u))
+
+#define g_flight_turn_cross ((double *)ef_guest_memory_ptr(0x001fcfb8u))
+
+#define g_flight_turn_limit (*(double *)ef_guest_memory_ptr(0x001fcc98u))
+
+#define g_flight_turn_matrix ((double *)ef_guest_memory_ptr(0x001fd040u))
+
+#define g_flight_turn_rate (*(double *)ef_guest_memory_ptr(0x001fcef0u))
+
+#define g_flight_turn_scale (*(double *)ef_guest_memory_ptr(0x0018a5f0u))
+
+#define g_flight_turn_step (*(double *)ef_guest_memory_ptr(0x001fcf00u))
+
+#define g_flight_world_position ((double *)ef_guest_memory_ptr(0x001fcf58u))
+
+#define g_flight_world_velocity ((double *)ef_guest_memory_ptr(0x001fcff0u))
+
+#define g_last_transform_child (*(ef_addr32 *)ef_guest_memory_ptr(0x0020f148u))
+
+#define g_tactical_cursor_x (*(int16_t *)ef_guest_memory_ptr(0x001a6cdcu))
+
+#define g_tactical_cursor_y (*(int16_t *)ef_guest_memory_ptr(0x001a6cdau))
+
+#define g_tactical_target (*(ef_addr32 *)ef_guest_memory_ptr(0x001a820cu))
+
+#define g_tactical_tracked (*(ef_addr32 *)ef_guest_memory_ptr(0x001a8224u))
+
+#define g_ui_active_record_scan_latch (*(uint8_t *)ef_guest_memory_ptr(0x0012d7b3u))
 
 #endif

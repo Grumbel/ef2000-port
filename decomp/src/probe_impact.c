@@ -98,7 +98,7 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 	PROBE_ACTIVE = 1u;
 	rotate_add_words_e9b38(0u, 0u, 0u, 0u, page_row_85c90((int16_t)(EF_S32(shooter + OBJECT_PAGE) >> 24)),
 	                       (uint32_t)(int32_t)VIEW_ANGLE_2, (uint32_t)(int32_t)VIEW_ANGLE_1,
-	                       (uint32_t)(int32_t)VIEW_ANGLE_0, (ef_addr32)(uintptr_t)position);
+	                       (uint32_t)(int32_t)VIEW_ANGLE_0, ef_guest_address(position));
 	init_unit_record_87a20(PROBE, (uint32_t)position[0], (uint32_t)position[1], (uint32_t)position[2],
 	                       (uint32_t)(int32_t)VIEW_ANGLE_0, (uint32_t)(int32_t)VIEW_ANGLE_1,
 	                       (uint32_t)(int32_t)VIEW_ANGLE_2, VIEW_SPEED, PROBE_KIND_ROUND, 0u, PROBE_OWNER);

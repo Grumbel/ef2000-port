@@ -78,23 +78,23 @@ void draw_tactical_status_5aa64(uint8_t marker)
     name = EF_U32(STORE_NAME + STORE_RECORD_SIZE * (uint32_t)station_store(object, station));
     if (name != 0) {
         if (count != 0)
-            guest_sprintf_a4342((ef_addr32)(uintptr_t)f.text, 0x00185e8cu, name, (int32_t)count);
+            guest_sprintf_a4342(ef_guest_address(f.text), 0x00185e8cu, name, (int32_t)count);
         else
-            guest_sprintf_a4342((ef_addr32)(uintptr_t)f.text, 0x00185ed8u, name);
+            guest_sprintf_a4342(ef_guest_address(f.text), 0x00185ed8u, name);
     } else {
         f.text[0] = (char)EF_U8(0x00185edcu);
     }
     draw_tactical_coordinates(f.x, f.y, (uint32_t)(uintptr_t)f.text);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)f.text, 0x00185ee0u, EF_F64(G_LOAD));
+    guest_sprintf_a4342(ef_guest_address(f.text), 0x00185ee0u, EF_F64(G_LOAD));
     draw_tactical_coordinates(-0x3c, -0x20, (uint32_t)(uintptr_t)f.text);
 
     if (EF_U8(ECM_ACTIVE) != 0) {
         int16_t y;
         int32_t width;
 
-        guest_sprintf_a4342((ef_addr32)(uintptr_t)f.text, 0x00185e88u);
+        guest_sprintf_a4342(ef_guest_address(f.text), 0x00185e88u);
         y = (int16_t)(f.y - 0x18);
-        width = draw_tactical_item_metric((ef_addr32)(uintptr_t)f.text);
+        width = draw_tactical_item_metric(ef_guest_address(f.text));
         draw_tactical_coordinates((int16_t)(EF_U16(VIEW_TABLE + row + 2u) - width), y,
                                   (uint32_t)(uintptr_t)f.text);
     }

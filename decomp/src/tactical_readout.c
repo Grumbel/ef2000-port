@@ -87,7 +87,7 @@ void draw_tactical_readout_59adc(void)
 {
 	char text[20];
 	double point[3];
-	ef_addr32 buf = (ef_addr32)(uintptr_t)text;
+	ef_addr32 buf = ef_guest_address(text);
 	ef_addr32 flight;
 	ef_addr32 entry;
 	int32_t y;

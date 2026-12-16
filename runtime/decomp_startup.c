@@ -42,6 +42,10 @@ static int arena_allocated;
 static ef_addr32 stream_allocated;
 static int initializing_pool;
 static unsigned pool_handlers;
+/* Cleanup handlers that C runtime initializers push before main: the pool
+ * (0xb3e48) and the renderer texture window (0xe3e38 via 0xfc9b0). */
+static unsigned renderer_handlers;
+#define PRE_MAIN_HANDLERS (pool_handlers + renderer_handlers)
 static uint32_t keyboard_led_bytes;
 static int keyboard_ack_pending;
 /* Scancode bytes from the host front end for the recovered IRQ 1 handler
@@ -434,6 +438,12 @@ int32_t stdout_printf_cd12e(ef_addr32 fmt, ...)
     va_end(ap);
     fwrite(out, 1, length, stdout);
     return (int32_t)length;
+}
+
+/* Format into a guest buffer from host varargs (each a 32-bit word). */
+uint32_t ef_native_vsprintf(ef_addr32 buf, ef_addr32 fmt, va_list ap)
+{
+    return guest_vsprintf(buf, fmt, ap);
 }
 
 void guest_fn_a4342_va(ef_addr32 dest, ef_addr32 format, ...)
@@ -1250,6 +1260,56 @@ void platform_select_texture_window(uint16_t selector)
     fatal_unexpected("texture window selector without a 3503h base");
 }
 
+/* Native stand-ins for the X-32 selector services. The flat native data
+ * segment has base 0; new selectors are numbered from 0x100. */
+#define NATIVE_DATA_SELECTOR 0x0017u
+static uint16_t next_native_selector = 0x0100u;
+
+uint16_t platform_data_selector(void)
+{
+    return NATIVE_DATA_SELECTOR;
+}
+
+/* 0xb98: allocate a selector (3501h), set its base (3503h) and limit
+ * (3505h); the limit is not enforced natively. */
+uint32_t guest_fn_b98(uint32_t base, uint32_t limit)
+{
+    uint16_t selector = next_native_selector;
+    (void)limit;
+    next_native_selector = (uint16_t)(next_native_selector + 8u);
+    if (!set_x32_selector_base(selector, base))
+        fatal_unexpected("too many X-32 selector bases (3501h)");
+    return (uint32_t)(int32_t)(int16_t)selector;
+}
+
+/* 0xc4c: segment base (3504h). */
+uint32_t guest_fn_c4c(int16_t selector)
+{
+    unsigned i;
+    if ((uint16_t)selector == NATIVE_DATA_SELECTOR)
+        return 0;
+    for (i = 0; i < x32_selector_base_count; ++i)
+        if (x32_selector_bases[i].selector == (uint16_t)selector)
+            return x32_selector_bases[i].base;
+    fatal_unexpected("X-32 3504h for an unknown selector");
+    return 0;
+}
+
+/* 0xfcbb0 / 0xfcc20 hook the divide-error vector so a fault in the span
+ * code resumes at a recovery address (remap_handler_c4310). The native
+ * build installs no fault handler; both return their remover address. */
+uint32_t guest_fn_fcbb0(void)
+{
+    EF_U16(0x0017bf74u) = 0;
+    return 0x000fcbe6u;
+}
+
+uint32_t guest_fn_fcc20(void)
+{
+    EF_U16(0x0017bf74u) = 0;
+    return 0x000fcc56u;
+}
+
 /* IDIV EBX for the texture span drawers: the quotient of EDX:EAX by
  * DIVISOR. The original raises a divide error when the divisor is zero or
  * the quotient does not fit; the native build stops there instead. */
@@ -1474,6 +1534,11 @@ void guest_fn_9ca57(ef_addr32 dst, ef_addr32 src)
         (void)strcat_9ca57(dst, src);
         return;
     }
+    if (initializing_pool) {
+        /* The renderer initializer builds the colour table path. */
+        (void)strcat_9ca57(dst, src);
+        return;
+    }
     if (clump_descriptor && dst == CLUMP_PATH) {
         if (clump_string_length(dst) + clump_string_length(src) >= 80u)
             stop_at_guest_boundary(0xea270u);
@@ -1646,6 +1711,10 @@ void guest_callptr_eaxedx_x(ef_addr32 fn, uint32_t name, uint32_t dest)
         return;
     if (run_page_hook(fn, name, dest))
         return;
+    if (fn == 0x0007a338u) {
+        ground_point_7a338(name, dest);
+        return;
+    }
     if (fn == 0x000df244u) {
         scan_stream_unget_df244(name, dest);
         return;
@@ -2493,8 +2562,8 @@ uint32_t EF_CDECL guest_fn_111365_t(uint32_t callback)
     if (probing && main_probe_active && x32_probe_active &&
         x32_virtual_ail_module && ail_irq_critical_exited == 1u &&
         ail_module_lock_count == 4u && callback == 0x000e28c4u &&
-        EF_U32(0x0040d0b0u) == 1u + pool_handlers &&
-        EF_U32(0x0040d030u + 4u * pool_handlers) == 0x000d6da0u &&
+        EF_U32(0x0040d0b0u) == 1u + PRE_MAIN_HANDLERS &&
+        EF_U32(0x0040d030u + 4u * PRE_MAIN_HANDLERS) == 0x000d6da0u &&
         EF_U32(0x00160788u) == 0x0009c398u &&
         EF_U8(0x0015bac5u) == 1u &&
         EF_U8(0x0015f751u) == 1u &&
@@ -3016,6 +3085,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0x00084ddcu: gui_show_summary_info_84ddc(arg); return;
     /* Render object handlers (+0x20) take the object in EAX. */
     case 0x001016e0u: draw_polygon_spans_1016e0(arg); return;
+    case 0x001018a0u: draw_polygon_spans_near_1018a0(arg); return;
     /* Default view-entry callback (0x41ed49 template). */
     case 0x000e1d14u: default_view_entry_e1d14(arg); return;
     /* Word callback registered by 0x84d94. */
@@ -3189,6 +3259,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x000d6960u: poll_gameport_cursor_d6960(); break; /* input poll hook 0x15bab8 */
     case 0x000fc8c0u: break; /* nop_fc8c0: default renderer frame callback */
     case 0x00058fa4u: draw_cockpit_panels_58fa4(); break;
+    case 0x00076944u: nop_76944(); break;
     /* Game types (0x15bd40 table, env_game_type_da5cc). */
     case 0x000dbe28u: env_corridor_dbe28(); break; /* normal */
     case 0x000dbe30u: (void)env_planet2_dbe30(0u); break; /* corridor */
@@ -3316,6 +3387,13 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x000d5a90u: draw_blended_texture_span_d5a90(); break;
     case 0x000ff498u: draw_masked_perspective_span_ff498(); break;
     case 0x000ff81cu: draw_masked_perspective_span_ff81c(); break;
+    case 0x000ffdb0u: draw_wide_texture_span_ffdb0(); break;
+    case 0x000d3c50u: redraw_wide_span_d3c50(); break;
+    case 0x000d4430u: draw_dithered_span_d4430(); break;
+    case 0x000d44b0u: draw_shaded_span_d44b0(); break;
+    case 0x000d4510u: fill_span_d4510(); break;
+    case 0x000ff3bcu: draw_textured_span_ff3bc(); break;
+    case 0x000ffe78u: draw_displaced_span_ffe78(); break;
     case 0xc1d94u: read_ilbm_palette_c1d94(); break;
     case 0xc3000u: decode_iff_screen_c3000(); break;
     case 0x84c84u: play_queued_messages_84c84(); break;
@@ -3875,15 +3953,35 @@ void menu_op_a9aa8(ef_addr32 argument) { report_fatal_text_a9aa8(argument); }
 void guest_fn_de3b4(int32_t value) { send_mouse_requests_de3b4((uint32_t)value); }
 ef_addr32 menu_select_a9d0c(void) { return select_list_node_a9d0c(); }
 
+/* EF_DECOMP_SKIP_BOUNDARIES=1 is a survey aid: generated boundary stubs
+ * report each unrecovered callee once and return zero instead of
+ * stopping, so one run lists what a whole frame still needs. The game
+ * state is wrong from the first skipped call on. */
 void native_menu_boundary(uint32_t address)
 {
-    stop_at_guest_boundary(address);
+    static int skip = -1;
+    static uint32_t seen[512];
+    static unsigned seen_count;
+    unsigned i;
+
+    if (skip < 0) {
+        const char *value = getenv("EF_DECOMP_SKIP_BOUNDARIES");
+        skip = value != NULL && value[0] == '1';
+    }
+    if (!skip)
+        stop_at_guest_boundary(address);
+    for (i = 0; i < seen_count; ++i)
+        if (seen[i] == address)
+            return;
+    if (seen_count < sizeof seen / sizeof seen[0])
+        seen[seen_count++] = address;
+    fprintf(stderr, "ef2000-decomp: skipped unrecovered function 0x%x\n", (unsigned)address);
 }
 
 uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv)
 {
-    if (clump_count != 2u || EF_U32(0x0040d0b0u) != 3u + pool_handlers ||
-        EF_U32(0x0040d038u + 4u * pool_handlers) != 0x8b260u)
+    if (clump_count != 2u || EF_U32(0x0040d0b0u) != 3u + PRE_MAIN_HANDLERS ||
+        EF_U32(0x0040d038u + 4u * PRE_MAIN_HANDLERS) != 0x8b260u)
         fatal_unexpected("main control before clump cleanup registration");
     if (!x32_probe_active || argc != 2u || argv != GUI_ARGV)
         stop_at_guest_boundary(0xaaee8u);
@@ -3923,7 +4021,7 @@ static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
     requested_arena = arena_size;
     hook_registrations = 0;
     release_hook = 0;
-    initializing_pool = pool_handlers = 0;
+    initializing_pool = pool_handlers = renderer_handlers = 0;
     arena_allocated = 0;
     stream_allocated = 0;
     keyboard_led_bytes = 0;
@@ -4509,6 +4607,14 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
                 initializing_pool = 0;
                 EF_U8(0x00195ac0u) = 2u;
                 pool_handlers = 1;
+            }
+            /* The priority-200 constructor builds the renderer tables. */
+            if (EF_U32(0x00195aceu) == 0xe3e38u && EF_U8(0x00195accu) != 2u) {
+                initializing_pool = 1;
+                renderer_crt_init_e3e38();
+                initializing_pool = 0;
+                renderer_handlers = 2u; /* 0xfc9a0 and the colour table's 0x1072f0 */
+                EF_U8(0x00195accu) = 2u;
             }
             (void)candidate_game_main(2u, GUI_ARGV);
         } else {

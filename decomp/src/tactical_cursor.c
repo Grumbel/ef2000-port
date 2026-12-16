@@ -66,7 +66,7 @@ void update_tactical_cursor_59fa4(void)
     }
 
     on_screen = (uint8_t)project_fixedpoint_pair_from_stack((uint32_t)position_word(target, 8u), (uint32_t)position_word(target, 4u),
-                                           (uint32_t)position_word(target, 0u), (ef_addr32)(uintptr_t)screen);
+                                           (uint32_t)position_word(target, 0u), ef_guest_address(screen));
     if (on_screen) {
         if (!position_within_tactical_bounds(screen[0], screen[1])) {
             off_display = 1;
@@ -91,7 +91,7 @@ void update_tactical_cursor_59fa4(void)
         g_tactical_cursor_x = g_tactical_coordinate_offset_x;
         g_tactical_cursor_y = g_tactical_coordinate_offset_y;
         if (off_display)
-            draw_bearing_marker_5d080((ef_addr32)(uintptr_t)screen);
+            draw_bearing_marker_5d080(ef_guest_address(screen));
     }
     draw_range_marker_5df08();
 }

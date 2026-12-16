@@ -3958,7 +3958,6 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e2374	draw_text_node_e2374	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original 0x000e2374 (493 bytes); pushes EBX,ECX,ESI,EDI,EBP; EDX clobbered; ESI is the x accumulator set from EAX/EDX fields, not an input; caller e2564
 0x0001e480	collapse_screen_1e480	AL:uint8_t,EDX:int32_t		ebx,ecx,esi,edi,ebp	0	Original 0x0001e480 (499 bytes); pushes EBX,ECX,ESI,EDI, EBP unused; EDX clobbered; callers 3ef00 (AL 0/1, EDX 0/0x1f)
 0x0000f918	build_marker_rects_f918	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f918 (504 bytes); pushes EBX..EBP; ESI is the rectangle index set to 0, not an input; callers b1e0@b273, 505cf
-
 0x000b9aa4	build_path_slot_records_b9aa4	EAX:ef_addr32,EDX:uint32_t,EBX:ef_addr32,CX:uint16_t,[ESP+4]:uint32_t		esi,edi,ebp	4	Original 0x000b9aa4 (450 bytes); Build per-slot records for a single-path node; caller b48d3; docs/compiler-abi.md
 0x0007bc40	show_debrief_status_7bc40	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007bc40 (679 bytes); Fill the debrief panel: player name, unit tally, status and overall score; callers 7bc36/7cc54; docs/compiler-abi.md
 0x00099c38	draw_summary_key_99c38	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099c38 (683 bytes); Draw the ground summary key: bars and counts for flak, battleships and supply ships per side; docs/compiler-abi.md
@@ -4416,3 +4415,12 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e1d14	default_view_entry_e1d14	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e1d14 (213 bytes); default view-entry callback stored by the GUI definition reader at 0x41ed49: refresh on event flags 0x10/0x1000 (modes 0 and 2), drag movable windows on 0x40.; docs/compiler-abi.md
 0x00101040	advance_affine_edges_101040			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00101040 (180 bytes); step both affine edges one scan line (left y word 0x485fee + 1; x, u, v, shade add their steps); EAX clobbered.; docs/compiler-abi.md
 0x0010157c	setup_affine_edge_10157c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:int32_t	ebx,esi,edi,ebp	0	Original 0x0010157c (174 bytes); affine edge setup from vertex P0 (EBX) to P1 (ECX) into OUT (EAX) and STEP (EDX); returns ROWS (EAX).; docs/compiler-abi.md
+0x0007a338	ground_point_7a338	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007a338 (84 bytes); copy the point at EDX to EAX with its height replaced by the negated cell height; docs/compiler-abi.md
+0x000c428d	init_renderer_c428d			esi,edi,ebp	0	Original 0x000c428d; docs/compiler-abi.md
+0x000e3e38	renderer_crt_init_e3e38			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e3e38; docs/compiler-abi.md
+0x000fc8c2	init_dither_seeds_fc8c2			ebx,ecx,esi,edi,ebp	0	Original 0x000fc8c2; docs/compiler-abi.md
+0x000fc9b0	init_texture_window_fc9b0			edx,esi,edi,ebp	0	Original 0x000fc9b0; docs/compiler-abi.md
+0x000fcca0	build_sine_tables_fcca0			ecx,esi,edi,ebp	0	Original 0x000fcca0; docs/compiler-abi.md
+0x000fef50	dither_seed_dies_fef50	EAX:uint32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000fef50; docs/compiler-abi.md
+0x000fef70	build_dither_seeds_fef70			ebx,ecx,esi,edi,ebp	0	Original 0x000fef70; docs/compiler-abi.md
+0x001018a0	draw_polygon_spans_near_1018a0	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x001018a0; docs/compiler-abi.md

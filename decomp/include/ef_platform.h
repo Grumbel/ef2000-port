@@ -18,6 +18,13 @@ void platform_select_texture_window(uint16_t selector);
 #pragma aux platform_select_texture_window = "mov fs,ax" parm [ax] modify exact []
 #endif
 
+/* The data segment selector (MOV AX,DS); renderer init 0xc428d keeps it at
+ * 0x159070 and 0xfc9b0 asks X-32 for its base. */
+uint16_t platform_data_selector(void);
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+#pragma aux platform_data_selector = "mov ax,ds" value [ax] modify exact [ax]
+#endif
+
 
 /* Toggle MASK in EFLAGS and return the bits that actually changed (zero when
  * the CPU does not implement them). The flags stay toggled, as in the

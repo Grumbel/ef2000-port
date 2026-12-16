@@ -751,3 +751,31 @@ void draw_masked_perspective_span_ff81c(void)
     else
         draw_masked_transparent_span_d4370();
 }
+
+/* 0xffdb0, 198 bytes. Span drawer for 512-texel-wide sources (the
+ * moving map): step U and V linearly across the inclusive span from the
+ * left to the right edge, read the texel at row (V >> 16) & 0x1ff,
+ * column U >> 16, and write it through the shade page. */
+void draw_wide_texture_span_ffdb0(void)
+{
+    int32_t left = EF_S32(0x00485fe8u) >> 16;
+    int32_t width = (EF_S32(0x00485fd0u) >> 16) - left;
+    int32_t u = EF_S32(0x00485ff0u), v = EF_S32(0x00485ff4u);
+    int32_t step_u, step_v, i;
+    ef_addr32 destination;
+
+    if (width <= 0)
+        return;
+    destination = EF_U32(0x0015b754u) +
+        EF_U32(0x00163200u + (uint32_t)(EF_S32(0x00485fecu) >> 16) * 4u) + (uint32_t)left;
+    step_u = (int32_t)(EF_U32(0x00485fd8u) - (uint32_t)u) / width;
+    step_v = (int32_t)(EF_U32(0x00485fdcu) - (uint32_t)v) / width;
+    for (i = 0; i <= width; ++i) {
+        uint8_t texel = EF_U8(EF_U32(0x00159080u) +
+                              (((uint32_t)(v >> 7) & 0x3fe00u) + (uint32_t)(u >> 16)));
+
+        EF_U8(destination++) = EF_U8(EF_U32(0x00159084u) + texel);
+        u = (int32_t)((uint32_t)u + (uint32_t)step_u);
+        v = (int32_t)((uint32_t)v + (uint32_t)step_v);
+    }
+}

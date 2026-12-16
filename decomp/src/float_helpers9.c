@@ -200,3 +200,68 @@ double degrees_to_radians_f8250(double degrees)
 
     return degrees * *pi * *per_180;
 }
+
+/* 0x10a078, 90 bytes. Interpolated segment end: keep SRC's +0x20 and
+ * +0x30/+0x38 values, zero +0, and move +0x10/+0x18 along the line
+ * through (+0, +0x30/+0x38) and (+0x20, +0x10/+0x18) to x = +0x20. */
+void build_segment_record_10a078(uint32_t dst, uint32_t src)
+{
+    double y1;
+
+    EF_U32(dst + 0x20u) = EF_U32(src + 0x20u);
+    EF_U32(dst + 0x24u) = EF_U32(src + 0x24u);
+    EF_U32(dst + 0x30u) = EF_U32(src + 0x30u);
+    EF_U32(dst + 0x34u) = EF_U32(src + 0x34u);
+    y1 = EF_F64(src + 0x38u);
+    EF_U32(dst) = 0u;
+    EF_U32(dst + 4u) = 0u;
+    EF_F64(dst + 0x38u) = y1;
+    EF_F64(dst + 0x10u) = (EF_F64(src + 0x10u) - EF_F64(src + 0x30u)) * EF_F64(src + 0x20u) /
+                          (EF_F64(src + 0x20u) - EF_F64(src)) + EF_F64(src + 0x30u);
+    EF_F64(dst + 0x18u) = (EF_F64(src + 0x18u) - EF_F64(src + 0x38u)) * EF_F64(src + 0x20u) /
+                          (EF_F64(src + 0x20u) - EF_F64(src)) + EF_F64(src + 0x38u);
+}
+
+/* 0x10a1c4, 86 bytes. Coefficients from the three doubles a = SRC+0,
+ * b = SRC+8, c = SRC+0x10 with the constants k0..k2 at 0x1950d0. */
+void derive_coefficients_10a1c4(uint32_t dst, uint32_t src)
+{
+    double k1 = EF_F64(0x001950d8u);
+    double c_squared;
+
+    EF_F64(dst) = EF_F64(src + 0x10u) * EF_F64(0x001950d0u);
+    c_squared = square_double_b3fd0(EF_F64(src + 0x10u));
+    EF_F64(dst + 8u) = c_squared * k1;
+    EF_F64(dst + 0x18u) = k1 * EF_F64(src + 0x10u) * EF_F64(src + 8u) +
+                          EF_F64(src + 0x10u) * EF_F64(0x001950e0u) * EF_F64(src);
+    EF_F64(dst + 0x20u) = (EF_F64(src + 8u) + EF_F64(src)) / EF_F64(dst);
+    EF_F64(dst + 0x10u) = EF_F64(dst + 8u) * EF_F64(src);
+}
+
+/* 0x11af14, 76 bytes. sqrt(1 - a*a) for |a| <= 1, otherwise
+ * sqrt(a*a + k) with k at 0x1957fc (NaN takes the second branch). */
+double sqrt_branch_11af14(double a)
+{
+    if (1.0 >= abs_double_b427c(a))
+        return guest_fn_a4470(1.0 - square_double_b3fd0(a));
+    return guest_fn_a4470(square_double_b3fd0(a) + EF_F64(0x001957fcu));
+}
+
+/* 0x1198ec, 75 bytes. Combine the double globals: 0x432a70 = g[432ae0] * g[432948] * g[432908] + g[432c48] * g[432ac8]; 0x432b38 = g[432da0] * g[1956b4] * g[432278] * g[433058] * 0x432a70. */
+void update_globals_1198ec(void)
+{
+    EF_F64(0x00432a70u) = EF_F64(0x00432ae0u) * EF_F64(0x00432948u) * EF_F64(0x00432908u) + EF_F64(0x00432c48u) * EF_F64(0x00432ac8u);
+    EF_F64(0x00432b38u) = EF_F64(0x00432da0u) * EF_F64(0x001956b4u) * EF_F64(0x00432278u) * EF_F64(0x00433058u) * EF_F64(0x00432a70u);
+}
+
+/* 0x11016c, 82 bytes. Pentium FDIV bug probe: when the CPU level 0x13719d is at least 3, compute 4195835 - (4195835 / 3145727) * 3145727 and set bit 0 of 0x1631f0 (use the FPU emulation) when the residue exceeds the constant at 0x1952cc. */
+void fdiv_bug_probe_11016c(void)
+{
+    volatile double a = 4195835.0;
+    volatile double b = 3145727.0;
+    if (EF_U8(0x0013719du) >= 3u) {
+        double residue = a - (a / b) * b;
+        if (residue > EF_F64(0x001952ccu))
+            EF_U8(0x001631f0u) = (uint8_t)(EF_U8(0x001631f0u) | 1u);
+    }
+}

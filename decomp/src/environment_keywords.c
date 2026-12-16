@@ -136,9 +136,9 @@ static void load_palette_file(ef_addr32 extension, ef_addr32 missing_message,
     guest_fn_df26f_x(env_take_line_090(), 0x00190000u, (uintptr_t)name);  /* "%s" */
     build_path_with_name_e7cec(0x00190064u, ef_guest_address(name),      /* "\colours\" */
                                extension, ef_guest_address(path));
-    if (guest_callptr_eax_ret_x(g_resource_size_hook, (uint32_t)(uintptr_t)path) == 0u)
+    if (guest_callptr_eax_ret_x(g_resource_size_hook, ef_guest_address(path)) == 0u)
         guest_callptr1_x(g_gui_error_hook, missing_message);
-    guest_callptr_eaxedx_x(g_resource_load_hook, (uint32_t)(uintptr_t)path, destination);
+    guest_callptr_eaxedx_x(g_resource_load_hook, ef_guest_address(path), destination);
 }
 
 /* 0xda748, "load_cock_pal": the cockpit palette, "<name>.dat". */
@@ -217,7 +217,7 @@ static void load_colour_file(ef_addr32 name, ef_addr32 destination)
 
     build_path_with_name_e7cec(0x00190064u, name, 0x001900a4u,  /* "\colours\", "col" */
                                ef_guest_address(path));
-    guest_callptr_eaxedx_x(g_resource_load_hook, (uint32_t)(uintptr_t)path, destination);
+    guest_callptr_eaxedx_x(g_resource_load_hook, ef_guest_address(path), destination);
 }
 
 /* 0xdc124, 175 bytes, "east_west_palettes". Not scanned: the first
