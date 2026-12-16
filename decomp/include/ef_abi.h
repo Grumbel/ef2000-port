@@ -7514,6 +7514,8 @@ uint8_t point_in_window_10f70(ef_addr32 base, uint32_t index);
 
 uint32_t cell_distance_at_7b16c(uint32_t mode, int32_t x, int32_t y);
 void ground_point_7a338(ef_addr32 dst, ef_addr32 src);
+void terrain_normal_7a2b0(int32_t x, int32_t z); /* 0x7a2b0 EAX,EDX */
+void project_position_e7f60(uint32_t z, uint32_t x); /* 0xe7f60 stdcall, ret 8 */
 
 void update_view_target_817a8(void);
 uint32_t append_projected_global_record(void); /* 0x15be10, call block 0x15bddc.., projected_sprite.c */
@@ -8397,6 +8399,8 @@ void scale_entry_c552e(uint32_t index); /* 0xc552e */
 void scale_entry_c565e(uint32_t index); /* 0xc565e */
 void load_parameters_scale_entry_c5518(uint32_t index); /* 0xc5518 ESI */
 void load_parameters_scale_entry_c5648(uint32_t index); /* 0xc5648 ESI */
+void load_parameters_scale_entry_c5764(uint32_t index); /* 0xc5764 ESI */
+void render_object_stream_c_c579d(uint32_t index); /* 0xc579d ESI, native */
 
 uint32_t set_timer_vector_23b(uint32_t handler, uint32_t skip, uint32_t *carry);
 #ifdef __WATCOMC__

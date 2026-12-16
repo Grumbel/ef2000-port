@@ -96,7 +96,7 @@ uint32_t countdown_record_a00a4(ef_addr32 record)
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eaxedx_x(EF_U32(0x00132af0u), ef_guest_address(now), 0x00417164u);
 #else
-    ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132af0u))(ef_guest_address(now), 0x00417164u);
+    guest_callptr_eaxedx_x(EF_U32(0x00132af0u), (uint32_t)(ef_guest_address(now)), (uint32_t)0x00417164u);
 #endif
     if (*(int32_t *)(now + 4) < EF_S32(record + 0x10u))
         return 1;
@@ -135,7 +135,7 @@ void check_name_a39ec(void)
 /* 0xa3bdc, 31 bytes. Query the current slot through the callback and cache its table entry. */
 void cache_current_slot_a3bdc(void)
 {
-    uint8_t slot = (uint8_t)((uint32_t (*)(void))EF_U32(0x00136bb4u))();
+    uint8_t slot = (uint8_t)guest_callptr0_ret_x(EF_U32(0x00136bb4u));
 
     EF_U8(0x0013578eu) = slot;
     EF_U32(0x00135790u) = EF_U32(0x00135710u + (uint32_t)slot * 4u);
@@ -146,7 +146,7 @@ void shutdown_device_a3da0(void)
 {
     if (EF_U8(0x0013578cu) != 0 || EF_U8(0x0013578du) != 0) {
         guest_fn_a42f4();
-        if ((uint8_t)((uint32_t (*)(void))EF_U32(0x00136ba4u))() == 0)
+        if ((uint8_t)guest_callptr0_ret_x(EF_U32(0x00136ba4u)) == 0)
             ui_report_missing_record(0x0018cf08u);
     }
     if (EF_U8(0x0013578cu) != 0) {
@@ -163,7 +163,7 @@ void shutdown_device_a3da0(void)
 void close_device_a3e04(void)
 {
     if (EF_U8(0x0013578du) != 0 && EF_U8(0x0013578cu) == 0) {
-        ((void (*)(void))EF_U32(0x00136bb8u))();
+        guest_callptr0_x(EF_U32(0x00136bb8u));
         EF_U8(0x00135798u) = 0;
         EF_U8(0x0013578cu) = 0;
         EF_U8(0x0013578du) = 0;
@@ -177,7 +177,7 @@ void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
         EF_U32(0x00135820u) = EF_U32(0x00135820u) + 1u;
         EF_U32(0x00135830u) = EF_U32(0x00135830u) + 1u;
         EF_U32(0x00135834u) = EF_U32(0x00135834u) + size;
-        ((void (*)(uint32_t, uint32_t, uint32_t))EF_U32(0x00136bbcu))(request, size, flag);
+        guest_callptr3r_x(EF_U32(0x00136bbcu), (uint32_t)request, (uint32_t)size, (uint32_t)flag);
     }
 }
 
@@ -188,7 +188,7 @@ void issue_request_ready_a3eac(uint32_t request, uint16_t size)
         EF_U32(0x00135820u) = EF_U32(0x00135820u) + 1u;
         EF_U32(0x00135830u) = EF_U32(0x00135830u) + 1u;
         EF_U32(0x00135834u) = EF_U32(0x00135834u) + size;
-        ((void (*)(uint32_t, uint32_t, uint32_t))EF_U32(0x00136bbcu))(request, size, 0);
+        guest_callptr3r_x(EF_U32(0x00136bbcu), (uint32_t)request, (uint32_t)size, 0);
     }
 }
 
@@ -199,7 +199,7 @@ void poll_device_a3fe0(void)
     ef_addr32 second;
     uint32_t total;
 
-    ((void (*)(void))EF_U32(0x00136bc0u))();
+    guest_callptr0_x(EF_U32(0x00136bc0u));
     first = EF_U32(0x00136b88u);
     second = EF_U32(0x00136b78u);
     EF_U32(0x0013582cu) = (uint32_t)EF_U8(first) + (uint32_t)EF_U8(second);
@@ -212,7 +212,7 @@ void poll_device_a3fe0(void)
 void start_device_a42d0(void)
 {
     if (EF_U8(0x00136bc8u) == 0) {
-        ((void (*)(uint32_t, uint8_t))EF_U32(0x00136ba8u))(0, 1);
+        guest_callptr_eaxedx_x(EF_U32(0x00136ba8u), 0, 1);
         EF_U8(0x00136bc8u) = 1;
         EF_U8(0x0013583du) = 0;
     }
@@ -222,7 +222,7 @@ void start_device_a42d0(void)
 void stop_device_a42f4(void)
 {
     if (EF_U8(0x0013578cu) != 0 && EF_U8(0x00136bc8u) != 0) {
-        ((void (*)(void))EF_U32(0x00136bacu))();
+        guest_callptr0_x(EF_U32(0x00136bacu));
         EF_U8(0x00136bc8u) = 0;
     }
 }

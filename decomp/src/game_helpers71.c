@@ -70,31 +70,29 @@ uint8_t scan_code_weight_cbd30(uint8_t code)
 /* 0xe34e8, 467 bytes. Read back the saved table blocks through the indirect readers; returns whether a record id is set. */
 uint8_t read_saved_tables_e34e8(void)
 {
-    typedef void (*reader_t)(uint32_t addr, uint32_t size);
-    typedef void (*reader_ex_t)(uint32_t flag, uint32_t addr, uint32_t size);
-    reader_t rd = (reader_t)EF_U32(0x0042922cu);
-    reader_ex_t rx = (reader_ex_t)EF_U32(0x00429220u);
+    ef_addr32 rd = EF_U32(0x0042922cu);
+    ef_addr32 rx = EF_U32(0x00429220u);
 
-    rd(0x0015f904u, 8);
+    guest_callptr_eaxedx_x(rd, 0x0015f904u, 8);
     if (EF_U16(0x0015f904u) != 0)
         EF_U16(0x0015f904u) = 0;
-    rd(0x001590a8u, 2);
-    rd(0x001590acu, 2);
-    rd(0x001590b0u, 2);
-    rd(0x00146e50u, 2);
-    rd(0x00146e56u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
-    rd(0x00147e56u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
-    rd(0x00148e58u, EF_U16(0x00146e50u));
-    rx(0, 0x00149658u, EF_U16(0x00146e50u));
-    rx(1, 0x00149e58u, EF_U16(0x00146e50u));
-    rd(0x0014ae58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
-    rx(0, 0x0014be58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
-    rx(0, 0x0014ce58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
-    rx(0, 0x0014de58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
-    rx(0, 0x0014ee58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
-    rd(0x00150e58u, (EF_U16(0x00146e50u) * 4u) & 0xffffu);
-    rd(0x00152e58u, (EF_U16(0x00146e50u) * 4u) & 0xffffu);
-    rd(0x00154e58u, (EF_U16(0x00146e50u) * 4u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x001590a8u, 2);
+    guest_callptr_eaxedx_x(rd, 0x001590acu, 2);
+    guest_callptr_eaxedx_x(rd, 0x001590b0u, 2);
+    guest_callptr_eaxedx_x(rd, 0x00146e50u, 2);
+    guest_callptr_eaxedx_x(rd, 0x00146e56u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00147e56u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00148e58u, EF_U16(0x00146e50u));
+    guest_callptr3r_x(rx, 0, 0x00149658u, EF_U16(0x00146e50u));
+    guest_callptr3r_x(rx, 1, 0x00149e58u, EF_U16(0x00146e50u));
+    guest_callptr_eaxedx_x(rd, 0x0014ae58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014be58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014ce58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014de58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014ee58u, (EF_U16(0x00146e50u) * 2u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00150e58u, (EF_U16(0x00146e50u) * 4u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00152e58u, (EF_U16(0x00146e50u) * 4u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00154e58u, (EF_U16(0x00146e50u) * 4u) & 0xffffu);
     EF_U16(0x0015f900u) = (uint16_t)(EF_U16(0x0015f900u) + 1);
     return EF_U32(0x0015f8f8u) != 0xffffffffu;
 }

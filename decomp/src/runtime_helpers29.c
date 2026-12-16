@@ -38,7 +38,7 @@ void run_matching_handler_f478c(void)
 
         if (name != 0) {
             if (guest_fn_9d524(name, 0x00485e08u) == 0) {
-                ((void (*)(uint32_t, uint8_t))EF_U32(0x00161e38u + (uint32_t)((int32_t)(int16_t)i * 8)))(0, 1);
+                guest_callptr_eaxedx_x(EF_U32(0x00161e38u + (uint32_t)((int32_t)(int16_t)i * 8)), 0, 1);
                 done = 1;
             } else {
                 i++;
@@ -54,6 +54,6 @@ void store_range_fddf0(ef_addr32 center, uint32_t radius)
 {
     EF_U32(0x00485fe8u) = (EF_U32(center) - radius) << 16;
     EF_U32(0x00485fd0u) = (radius + EF_U32(center)) << 16;
-    ((void (*)(void))EF_U32(0x0017cf90u))();
+    guest_callptr0_x(EF_U32(0x0017cf90u));
     EF_U16(0x00485feeu) = (uint16_t)(EF_U16(0x00485feeu) + 1u);
 }

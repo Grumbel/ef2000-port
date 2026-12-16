@@ -16,10 +16,10 @@ void refresh_serial_status_33b5c(ef_addr32 root)
 
     if (EF_U8(0x0015f686u) != EF_U8(0x0012598cu)) {
         EF_U8(0x0012598cu) = EF_U8(0x0015f686u);
-        format_ui_status_value((ef_addr32)(uintptr_t)stage, 0x00182bc0u,
+        format_ui_status_value(ef_guest_address(stage), 0x00182bc0u,
                               EF_U32(0x00125968u + EF_U8(0x0015f686u) * 4u));
         widget = find_widget_checked_a78bc(root, 0x00182c94u);
-        show_widget_a7588(widget, (ef_addr32)(uintptr_t)stage);
+        show_widget_a7588(widget, ef_guest_address(stage));
     }
     if (EF_U8(0x0015f694u) != 0) {
         text = EF_U32(0x0015f690u);

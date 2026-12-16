@@ -29,7 +29,7 @@ void change_network_channel_344bc(ef_addr32 widget)
         valid = 0;
     if (valid != 0 &&
         (uint8_t)guest_fn_df26f_x(EF_U32(widget + offsetof(ef_widget_link, text)),
-                                0x00182bbcu, (ef_addr32)(uintptr_t)&parsed) == 1u &&
+                                0x00182bbcu, ef_guest_address(&parsed)) == 1u &&
         parsed > 0 && parsed < 256 && parsed != EF_U8(0x001357b6u)) {
         clear_session_34ea4();
         shutdown_device_a3da0();

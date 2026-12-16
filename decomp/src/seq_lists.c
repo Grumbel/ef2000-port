@@ -53,12 +53,12 @@ void read_sequence_lists_2ff44(void)
         EF_U8(rec + 0x40u) = EF_U8(0x0018270cu);
         EF_U16(rec) = default_index;
     }
-    build_default_path_9c980((ef_addr32)(uintptr_t)path);
+    build_default_path_9c980(ef_guest_address(path));
     count = 0;
-    strcat_9ca57((ef_addr32)(uintptr_t)path, 0x00182714u);
-    handle = open_resource_9ccb8((uint32_t)(uintptr_t)path);
+    strcat_9ca57(ef_guest_address(path), 0x00182714u);
+    handle = open_resource_9ccb8(ef_guest_address(path));
     if (handle == UINT32_MAX)
-        guest_fatal_arg(0x00182724u, (uint32_t)(uintptr_t)path);
+        guest_fatal_arg(0x00182724u, ef_guest_address(path));
     stream = new_stream_9d114(handle);
     token = stream + 0x400u;
     EF_U8(stream) = 'c';

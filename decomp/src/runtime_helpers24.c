@@ -48,8 +48,7 @@ void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text)
     guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), text,
                            EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4)));
 #else
-    ((void (*)(ef_addr32, ef_addr32))EF_U32(0x00132ab8u))(
-        text, EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4)));
+    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), (uint32_t)text, (uint32_t)(EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4))));
 #endif
 }
 
@@ -144,7 +143,7 @@ void alloc_object_text_d6fa8(ef_addr32 object)
         ui_report_missing_record(0x0018f96cu);
     if (EF_U32(object + 0x18u) == 0) {
         EF_U32(object + 0x18u) = length;
-        ((void (*)(uint32_t, uint32_t))EF_U32(0x00132ab8u))(text, EF_U32(object + 0x1cu));
+        guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), (uint32_t)text, (uint32_t)(EF_U32(object + 0x1cu)));
     }
 }
 
@@ -224,13 +223,13 @@ void toggle_page_dc250(void)
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(EF_U32(0x0015b74cu), EF_U8(0x0015bdd1u));
 #else
-    ((void (*)(uint32_t))EF_U32(0x0015b74cu))(EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(EF_U32(0x0015b74cu), (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
     EF_U8(0x0015bdd1u) = (uint8_t)((EF_U8(0x0015bdd1u) ^ 1u) & 1u);
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(EF_U32(0x0015b750u), EF_U8(0x0015bdd1u));
 #else
-    ((void (*)(uint32_t))EF_U32(0x0015b750u))(EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(EF_U32(0x0015b750u), (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
 }
 
@@ -241,7 +240,7 @@ void cycle_page_dc280(void)
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(EF_U32(0x0015b74cu), EF_U8(0x0015bdd1u));
 #else
-    ((void (*)(uint32_t))EF_U32(0x0015b74cu))(EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(EF_U32(0x0015b74cu), (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
     EF_U8(0x0015bdd1u) = (uint8_t)(EF_U8(0x0015bdd1u) + 1u);
     if (EF_U8(0x0015bdd1u) > 2)
@@ -249,6 +248,6 @@ void cycle_page_dc280(void)
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(EF_U32(0x0015b750u), EF_U8(0x0015bdd1u));
 #else
-    ((void (*)(uint32_t))EF_U32(0x0015b750u))(EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(EF_U32(0x0015b750u), (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
 }

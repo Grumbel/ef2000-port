@@ -9,7 +9,7 @@
 void show_modem_settings_33888(ef_addr32 root)
 {
     char text[16];
-    ef_addr32 buffer = (ef_addr32)(uintptr_t)text;
+    ef_addr32 buffer = ef_guest_address(text);
     ef_addr32 widget;
     int32_t rate;
 

@@ -152,9 +152,9 @@ void write_combat_log_9b2a4(ef_addr32 stream)
         result = result_at(i);
         category = result_word(result, RESULT_TARGET_CATEGORY);
         if (category >= 0 && category <= 2)
-            copy_string_9d749((ef_addr32)(uintptr_t)target_name, unit_name(category, target_type));
+            copy_string_9d749(ef_guest_address(target_name), unit_name(category, target_type));
         else if (category == 3)
-            copy_string_9d749((ef_addr32)(uintptr_t)target_name,
+            copy_string_9d749(ef_guest_address(target_name),
                               table_entry(NAMES_STATIC,
                                           EF_U8(list_nth_word((uint16_t)result_word(result, RESULT_TARGET_STATIC),
                                                               STATIC_LIST) + 0xbu)));
@@ -165,21 +165,21 @@ void write_combat_log_9b2a4(ef_addr32 stream)
             category = result_word(result_at(i), RESULT_SHOOTER_CATEGORY);
             name = unit_name(category, shooter_type);
             if (category >= 0 && category <= 2)
-                copy_string_9d749((ef_addr32)(uintptr_t)shooter_name, name);
+                copy_string_9d749(ef_guest_address(shooter_name), name);
         } else {
             uint32_t weapon;
 
             result = result_at(i);
             weapon = EF_U8(result + RESULT_WEAPON);
             if (weapon == 0x1bu && EF_U16(result + RESULT_TARGET_CATEGORY) == 0u)
-                copy_string_9d749((ef_addr32)(uintptr_t)shooter_name, STR_FLAK);
+                copy_string_9d749(ef_guest_address(shooter_name), STR_FLAK);
             else if (weapon == 0x21u || weapon == 0x22u || weapon == 0x23u || weapon == 0x24u)
-                copy_string_9d749((ef_addr32)(uintptr_t)shooter_name, STR_SAM);
+                copy_string_9d749(ef_guest_address(shooter_name), STR_SAM);
             else
                 copy_na(shooter_name);
         }
 
-        guest_fn_bc400(stream, FMT_NAMES, (ef_addr32)(uintptr_t)target_name, (ef_addr32)(uintptr_t)shooter_name);
+        guest_fn_bc400(stream, FMT_NAMES, ef_guest_address(target_name), ef_guest_address(shooter_name));
         result = result_at(i);
         guest_fn_bc400(stream, FMT_TIME, result_word(result, RESULT_TIME), result_word(result, RESULT_TIME + 2u),
                        result_word(result, RESULT_TIME + 4u));

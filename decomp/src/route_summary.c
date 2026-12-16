@@ -37,7 +37,7 @@ static uint32_t add_leg(uint32_t total, double leg)
 
 static void show_value(ef_addr32 dialog, ef_addr32 widget, char *text)
 {
-    show_widget_a7588(find_widget_checked_a78bc(dialog, widget), (ef_addr32)(uintptr_t)text);
+    show_widget_a7588(find_widget_checked_a78bc(dialog, widget), ef_guest_address(text));
 }
 
 /* 0x4ec70, 591 bytes. Sum the route legs (whole nautical miles, each
@@ -72,13 +72,13 @@ void update_route_summary_4ec70(void)
     guest_fn_4f0d4();
 
     dialog = find_named_or_abort_a46cc(DIALOG_NAME);
-    signed_to_digits_cbd0f((int32_t)total, (ef_addr32)(uintptr_t)text, 10);
-    strcat_9ca57((ef_addr32)(uintptr_t)text, DIST_SUFFIX);
+    signed_to_digits_cbd0f((int32_t)total, ef_guest_address(text), 10);
+    strcat_9ca57(ef_guest_address(text), DIST_SUFFIX);
     show_value(dialog, DIST_WIDGET, text);
-    signed_to_digits_cbd0f((int32_t)g_route_speed, (ef_addr32)(uintptr_t)text, 10);
-    strcat_9ca57((ef_addr32)(uintptr_t)text, SPEED_SUFFIX);
+    signed_to_digits_cbd0f((int32_t)g_route_speed, ef_guest_address(text), 10);
+    strcat_9ca57(ef_guest_address(text), SPEED_SUFFIX);
     show_value(dialog, SPEED_WIDGET, text);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, TIME_FORMAT, (double)g_route_total_hours);
+    guest_sprintf_a4342(ef_guest_address(text), TIME_FORMAT, (double)g_route_total_hours);
     show_value(dialog, TIME_WIDGET, text);
 }
 

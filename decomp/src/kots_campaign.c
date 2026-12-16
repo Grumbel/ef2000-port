@@ -2,9 +2,10 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_guest_memory.h"
 #include "ef_globals.h"
 
-#define ADDRESS(pointer) ((ef_addr32)(uintptr_t)(pointer))
+#define ADDRESS(pointer) (ef_guest_address((pointer)))
 
 typedef struct {
     const char *mission;

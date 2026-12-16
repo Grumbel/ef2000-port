@@ -83,7 +83,7 @@ int32_t clock_delta_a7d40(void)
     remember_clock_a7d34();
     uint32_t now = EF_U32(0x0041915cu);
 #else
-    uint32_t now = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+    uint32_t now = guest_callptr0_ret_x(EF_U32(0x0015b620u));
     uint32_t last = EF_U32(0x0041915cu);
 #endif
     int16_t delta = (int16_t)(now - last);
@@ -105,7 +105,7 @@ void run_entry_callbacks_abde4(void)
         uint32_t offset = (uint32_t)i * 0x15u;
 
         if (EF_U32(offset + 0x0041e96du) != 0)
-            ((void (*)(uint32_t))EF_U32(offset + 0x0041e96du))(0);
+            guest_callptr_eax_x(EF_U32(offset + 0x0041e96du), 0);
     }
 }
 

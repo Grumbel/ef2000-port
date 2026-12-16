@@ -29,10 +29,10 @@ void update_mission_page_34f94(void)
         if (EF_U8(0x0019f59bu) != EF_U16(0x001357b0u))
             guest_fn_33630();
         if (EF_U8(0x001357c8u) != 0) {
-            now = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+            now = guest_callptr0_ret_x(EF_U32(0x0015b620u));
             if (now - EF_U32(0x0019f334u) > 0x32u) {
                 guest_fn_a3f0c_x();
-                EF_U32(0x0019f334u) = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+                EF_U32(0x0019f334u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
             }
         }
     }

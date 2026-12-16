@@ -73,15 +73,15 @@ void finish_enemy_selection_7ccdc(void)
 	check_entry(dialog, 0x00187fc0u);                             /* "medium" */
 	check_entry(dialog, 0x00187fc8u);                             /* "slot1" */
 
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00187fd0u,  /* "1 EF2000 EuroFighter %s %s" */
+	guest_sprintf_a4342(ef_guest_address(text), 0x00187fd0u,  /* "1 EF2000 EuroFighter %s %s" */
 	                    FULL_ARMAMENT_TEXT, MEDIUM_ALTITUDE_TEXT);
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00187fc8u), (ef_addr32)(uintptr_t)text); /* "slot1" */
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00187fecu), (ef_addr32)(uintptr_t)text); /* "slot2" */
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00187ff4u,  /* "0 EF2000 EuroFighter %s %s" */
+	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00187fc8u), ef_guest_address(text)); /* "slot1" */
+	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00187fecu), ef_guest_address(text)); /* "slot2" */
+	guest_sprintf_a4342(ef_guest_address(text), 0x00187ff4u,  /* "0 EF2000 EuroFighter %s %s" */
 	                    FULL_ARMAMENT_TEXT, MEDIUM_ALTITUDE_TEXT);
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188010u), (ef_addr32)(uintptr_t)text); /* "slot3" */
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188018u), (ef_addr32)(uintptr_t)text); /* "slot4" */
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188020u), (ef_addr32)(uintptr_t)text); /* "slot5" */
+	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188010u), ef_guest_address(text)); /* "slot3" */
+	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188018u), ef_guest_address(text)); /* "slot4" */
+	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188020u), ef_guest_address(text)); /* "slot5" */
 
 	guest_fn_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f88u), 0x00187c98u)); /* "enemysel", "1" */
 	GLOBAL_TEXT_ID = (uint16_t)call_9de08_9ddfc(0x00188028u);   /* "efa_glob" */

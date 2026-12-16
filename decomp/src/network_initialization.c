@@ -31,10 +31,10 @@ void initialize_network_dialog_34bcc(void)
         EF_U32(0x001357bcu) = selected;
         compact_table_3458c();
         write_settings_file_a2bdc();
-        format_ui_status_value((ef_addr32)(uintptr_t)number, 0x00182e38u,
+        format_ui_status_value(ef_guest_address(number), 0x00182e38u,
                                EF_U32(0x001357bcu));
         dialog = apply_a4cb4_a4d90(0x00182e40u);
-        apply_to_widget_a75b4(dialog, 0x00182e4cu, (uint32_t)(uintptr_t)number);
+        apply_to_widget_a75b4(dialog, 0x00182e4cu, ef_guest_address(number));
     } else {
         dispatch_dialog_state_34b2c();
     }

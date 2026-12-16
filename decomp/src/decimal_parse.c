@@ -102,8 +102,8 @@ double parse_decimal_9d55d(ef_addr32 text, ef_addr32 end_pointer)
     result.words.high = 0;
     if (count != 0) {
         digits[count] = '\0';
-        decimal_string_to_double_ebdcc((ef_addr32)(uintptr_t)digits,
-                                       (ef_addr32)(uintptr_t)&result);
+        decimal_string_to_double_ebdcc(ef_guest_address(digits),
+                                       ef_guest_address(&result));
         magnitude = (int32_t)((uint32_t)exponent + count - 1u);
         if (magnitude > 308) {
             report_error_14_ebe79();
@@ -123,6 +123,6 @@ double parse_decimal_9d55d(ef_addr32 text, ef_addr32 end_pointer)
     }
 
     if (end_pointer != 0)
-        EF_U32(end_pointer) = (ef_addr32)(uintptr_t)end;
+        EF_U32(end_pointer) = ef_guest_address(end);
     return result.value;
 }

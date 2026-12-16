@@ -170,7 +170,7 @@ static void save_loaded_map_position(void)
     ef_addr32 widget = find_named_or_abort_a46cc(NAME_MAP);
     int16_t i;
 
-    EF_U16((ef_addr32)(uintptr_t)&g_frontend_selected_pair) =
+    EF_U16(ef_guest_address(&g_frontend_selected_pair)) =
         (uint16_t)truncate_map_index(((*(const double *)ef_guest_memory_ptr(widget + MAP_WIDGET_OFFSET)) + g_campaign_map_index_bias)
                                       * g_campaign_map_index_scale + 1.0);
     if (g_current_map_record != 0) {
@@ -188,7 +188,7 @@ static void save_loaded_map_position(void)
 void load_saved_campaign_bfcc(void)
 {
     char buffer[64];
-    ef_addr32 text = (ef_addr32)(uintptr_t)buffer;
+    ef_addr32 text = ef_guest_address(buffer);
     ef_addr32 dialog, widget;
 
     g_map_zoom_mode = 0;
@@ -222,9 +222,9 @@ void load_saved_campaign_bfcc(void)
     apply_a5ef8_a6018(NAME_MISSION_SELECT);
 
     set_word_41eeda();
-    release_pointer_b1a3c((ef_addr32)(uintptr_t)&g_completion_entries);
+    release_pointer_b1a3c(ef_guest_address(&g_completion_entries));
     g_completion_entries = alloc_completion_array_b00d0(
-        (ef_addr32)(uintptr_t)&g_group_list_head, (ef_addr32)(uintptr_t)&g_completion_entry_limit);
+        ef_guest_address(&g_group_list_head), ef_guest_address(&g_completion_entry_limit));
     set_word_41eeda();
 
     if (g_target_window_open == 0 && g_runtime_input_byte_c == 0) {

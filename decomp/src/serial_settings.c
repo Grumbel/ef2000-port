@@ -9,7 +9,7 @@
 void show_serial_settings_337ec(ef_addr32 root)
 {
     char text[8];
-    ef_addr32 buffer = (ef_addr32)(uintptr_t)text;
+    ef_addr32 buffer = ef_guest_address(text);
     ef_addr32 socket = find_widget_checked_a78bc(root, 0x00182bc4u);
     ef_addr32 channel = find_widget_checked_a78bc(root, 0x00182bd0u);
     uint32_t value = EF_U16(0x001357b8u);

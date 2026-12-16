@@ -59,7 +59,7 @@ static void run_exit_callback_f1c58(ef_addr32 obj)
 {
     if (EF_U16(obj + 0xabu) != 0 && EF_U32(obj + 0xadu) != 0) {
         guest_fn_abb00_x(obj);
-        ((void (*)(ef_addr32))EF_U32(obj + 0xadu))(obj);
+        guest_callptr_eax_x(EF_U32(obj + 0xadu), (uint32_t)obj);
     }
 }
 

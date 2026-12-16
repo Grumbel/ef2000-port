@@ -71,8 +71,8 @@ void build_waypoint_route_b5d8c(ef_addr32 object, int16_t x, int16_t y, int16_t 
 
     speed_word = (int16_t)speed;
     guest_fn_b59a8(EF_U32(object + OBJECT_FLIGHT), (int32_t)x, (int32_t)y, 0,
-                   0, (uint32_t)(int32_t)time, 0, 0, (ef_addr32)(uintptr_t)table_a,
-                   (ef_addr32)(uintptr_t)table_b, 4, 1, 5);
+                   0, (uint32_t)(int32_t)time, 0, 0, ef_guest_address(table_a),
+                   ef_guest_address(table_b), 4, 1, 5);
 
     flight = EF_U32(object + OBJECT_FLIGHT);
     route = EF_U32(flight + FLIGHT_ROUTE);

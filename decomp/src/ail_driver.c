@@ -253,7 +253,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
     if (EF_U32(driver + DRV_TYPE) != 1)
         return fail_install(state, 0x00195418u, 0); /* ".MDI driver required\n" */
 
-    guest_fn_101f88(driver, AIL_DESCRIBE, 0, (uint32_t)(uintptr_t)regs);
+    guest_fn_101f88(driver, AIL_DESCRIBE, 0, ef_guest_address(regs));
     info = ((uint32_t)regs[3] << 4) + regs[0] + g_runtime_segment_base;
     buffer = ((uint32_t)regs[2] << 4) + regs[1] + g_runtime_segment_base;
     EF_U32(state + MDI_INFO) = info;
@@ -300,7 +300,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
     copy_io_params(g_io_params, found);
     guest_fn_101f88(EF_U32(state + MDI_DRIVER), AIL_INIT_DEVICE, 0, 0);
     EF_U32(EF_U32(state + MDI_DRIVER) + DRV_FIELD_18) = 1;
-    guest_fn_101f88(EF_U32(state + MDI_DRIVER), AIL_INIT_TIMBRES, 0, (uint32_t)(uintptr_t)regs);
+    guest_fn_101f88(EF_U32(state + MDI_DRIVER), AIL_INIT_TIMBRES, 0, ef_guest_address(regs));
     if (regs[0] == 0)
         return fail_install(state, 0x00195450u, 1); /* "Could not initialize instrument manager\n" */
 
@@ -445,7 +445,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
         return 0;
     }
 
-    guest_fn_101f88(driver, AIL_DESCRIBE, 0, (uint32_t)(uintptr_t)regs);
+    guest_fn_101f88(driver, AIL_DESCRIBE, 0, ef_guest_address(regs));
     EF_U32(state + DIG_INFO) = ((uint32_t)regs[3] << 4) + regs[0];
     EF_U32(state + DIG_BUFFER) = ((uint32_t)regs[2] << 4) + regs[1];
     EF_U32(state + DIG_FIELD_38) = 0xffffffffu;
@@ -489,9 +489,9 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     EF_U32(state + DIG_DMA_LINEAR) = 0;
     do {
         if (dos_alloc_block_1047e4(0, 0, 0, 0, (uint32_t)((size + 15) / 16),
-                                   (uint32_t)(uintptr_t)&dma_linear,
-                                   (uint32_t)(uintptr_t)&dma_segment,
-                                   (uint32_t)(uintptr_t)&dma_selector) == 0) {
+                                   ef_guest_address(&dma_linear),
+                                   ef_guest_address(&dma_segment),
+                                   ef_guest_address(&dma_selector)) == 0) {
             set_ail_error(0x00194980u); /* "Could not allocate DMA buffer\n" */
             free_block_1047c4(state, DIG_STATE_SIZE);
             return 0;
@@ -587,8 +587,8 @@ uint32_t read_ini_103f04(ef_addr32 ini, ef_addr32 filename)
 {
     uint8_t record_buf[INI_SIZE];
     uint8_t line_buf[INI_LINE_SIZE];
-    ef_addr32 record = (ef_addr32)(uintptr_t)record_buf;
-    ef_addr32 line = (ef_addr32)(uintptr_t)line_buf;
+    ef_addr32 record = ef_guest_address(record_buf);
+    ef_addr32 line = ef_guest_address(line_buf);
     ef_addr32 stream;
     ef_addr32 key;
     ef_addr32 key_end;

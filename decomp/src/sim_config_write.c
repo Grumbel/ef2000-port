@@ -5,7 +5,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define ADDRESS(pointer) ((ef_addr32)(uintptr_t)(pointer))
+#define ADDRESS(pointer) (ef_guest_address((pointer)))
 
 enum {
     SIM_SLOT_COUNT = 5,

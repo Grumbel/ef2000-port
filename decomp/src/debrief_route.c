@@ -71,7 +71,7 @@ static void show_debrief_value(ef_addr32 dialog, ef_addr32 name,
 uint32_t gpwRedrawRoute(ef_addr32 widget)
 {
     char buffer[40];
-    ef_addr32 text = (ef_addr32)(uintptr_t)buffer;
+    ef_addr32 text = ef_guest_address(buffer);
     int16_t member = (int16_t)(parse_int(widget + WIDGET_SLOT_LABEL) - 1u);
     ef_addr32 dialog, field;
     int16_t score = 0;

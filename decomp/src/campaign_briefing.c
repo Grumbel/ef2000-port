@@ -43,9 +43,9 @@ void show_campaign_briefing_357ec(ef_addr32 root)
     if (EF_U8(BRIEFING_MODE) == 1u)
         mirror_reference_state();
     if (EF_U8(REMOTE_PLAYER) == 0u) {
-        load_data_file_f6a8(0x001a53c2u, GROUP_LIST, (ef_addr32)(uintptr_t)&loaded[0], 0x00137958u,
-                            (ef_addr32)(uintptr_t)&loaded[1], (ef_addr32)(uintptr_t)&loaded[2],
-                            (ef_addr32)(uintptr_t)&loaded[3], (ef_addr32)(uintptr_t)&loaded[4], MISSION_NAME);
+        load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&loaded[0]), 0x00137958u,
+                            ef_guest_address(&loaded[1]), ef_guest_address(&loaded[2]),
+                            ef_guest_address(&loaded[3]), ef_guest_address(&loaded[4]), MISSION_NAME);
         if (EF_U8(BRIEFING_MODE) == 0u)
             seek_segment_49d2c(EF_U32(GROUP_LIST));
     }
@@ -77,8 +77,8 @@ void show_campaign_briefing_357ec(ef_addr32 root)
         if (file != 0u)
             stream_printf_bc400(file, 0x00183018u /* "TARGET:>NONE#" */);
     }
-    if (file != 0u && find_kind8_entry_9e38(group, (ef_addr32)(uintptr_t)&hours, (ef_addr32)(uintptr_t)&minutes,
-                                             (ef_addr32)(uintptr_t)&seconds) != 0u)
+    if (file != 0u && find_kind8_entry_9e38(group, ef_guest_address(&hours), ef_guest_address(&minutes),
+                                             ef_guest_address(&seconds)) != 0u)
         stream_printf_bc400(file, 0x00183028u /* "TOT:>%0.2d:%0.2d:%0.2d#" */,
                             (int32_t)hours, (int32_t)minutes, (int32_t)seconds);
 
@@ -196,23 +196,23 @@ void fill_mission_brief_9ea0(void)
 		return;
 
 	widget = find_widget_checked_a78bc(dialog, 0x0018061cu /* "missionnum" */);
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00180608u /* "%d" */, EF_S16(PICKED_GROUP) + 1);
+	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */, EF_S16(PICKED_GROUP) + 1);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x0018066cu /* "MISSION:>%d#" */, EF_S16(PICKED_GROUP) + 1);
-	show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+	show_widget_a7588(widget, ef_guest_address(text));
 
 	flight = picked_flight(group);
 	hours = EF_S16(EF_U32(flight + WAYPOINTS) + WAYPOINT_HOURS);
 	minutes = EF_S16(EF_U32(flight + WAYPOINTS) + WAYPOINT_MINUTES);
 	seconds = EF_S16(EF_U32(flight + WAYPOINTS) + WAYPOINT_SECONDS);
 	widget = find_widget_checked_a78bc(dialog, 0x00180628u /* "time" */);
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x0018067cu /* "%0.2d:%0.2d:%0.2d" */, (int32_t)hours,
+	guest_sprintf_a4342(ef_guest_address(text), 0x0018067cu /* "%0.2d:%0.2d:%0.2d" */, (int32_t)hours,
 	                    (int32_t)minutes, (int32_t)seconds);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x00180690u /* "TIME:>%0.2d:%0.2d:%0.2d#" */, (int32_t)hours,
 		                    (int32_t)minutes, (int32_t)seconds);
 	select_mode_byte_9338((uint32_t)(int32_t)hours);
-	show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+	show_widget_a7588(widget, ef_guest_address(text));
 
 	widget = find_widget_checked_a78bc(dialog, 0x00180630u /* "type" */);
 	show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
@@ -220,10 +220,10 @@ void fill_mission_brief_9ea0(void)
 		stream_printf_bc400(file, 0x001806acu /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
 
 	widget = find_widget_checked_a78bc(dialog, 0x00180638u /* "flightnum" */);
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00180608u /* "%d" */, EF_S16(PICKED_FLIGHT) + 1);
+	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */, EF_S16(PICKED_FLIGHT) + 1);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x001806b8u /* "FLIGHT:>%d#" */, EF_S16(PICKED_FLIGHT) + 1);
-	show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+	show_widget_a7588(widget, ef_guest_address(text));
 
 	widget = find_widget_checked_a78bc(dialog, 0x00180644u /* "target" */);
 	target = EF_U32(picked_flight(group) + FLIGHT_TARGET);
@@ -238,18 +238,18 @@ void fill_mission_brief_9ea0(void)
 		if (file != 0u)
 			stream_printf_bc400(file, 0x001806d0u /* "TARGET:>NONE#" */);
 	}
-	if (file != 0u && find_kind8_entry_9e38(group, (ef_addr32)(uintptr_t)&hours, (ef_addr32)(uintptr_t)&minutes,
-	                                         (ef_addr32)(uintptr_t)&seconds) != 0u)
+	if (file != 0u && find_kind8_entry_9e38(group, ef_guest_address(&hours), ef_guest_address(&minutes),
+	                                         ef_guest_address(&seconds)) != 0u)
 		stream_printf_bc400(file, 0x001806e0u /* "TOT:>%0.2d:%0.2d:%0.2d#" */, (int32_t)hours,
 		                    (int32_t)minutes, (int32_t)seconds);
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */);
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00180608u /* "%d" */,
+	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */,
 	                    (int32_t)EF_U8(picked_flight(group) + FLIGHT_PLANES));
 	if (file != 0u)
 		stream_printf_bc400(file, 0x001806f8u /* "NUM PLANES>%d#" */,
 		                    (int32_t)EF_U8(picked_flight(group) + FLIGHT_PLANES));
-	show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+	show_widget_a7588(widget, ef_guest_address(text));
 
 	for (i = 0; i < EF_S16(picked_flight(group) + WAYPOINT_COUNT); i++)
 		if (EF_U8(EF_U32(picked_flight(group) + WAYPOINTS) + (uint32_t)((int32_t)i * WAYPOINT_SIZE) +
@@ -307,8 +307,8 @@ static void show_number(ef_addr32 widget, int32_t value)
 {
 	char text[0x28];
 
-	guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00180608u /* "%d" */, value);
-	show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */, value);
+	show_widget_a7588(widget, ef_guest_address(text));
 }
 
 /* Open the target window and its zoom for the picked flight's target, find

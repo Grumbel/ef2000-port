@@ -7,7 +7,7 @@
 
 static ef_addr32 local_addr(int32_t *p)
 {
-    return (ef_addr32)(uintptr_t)p;
+    return ef_guest_address(p);
 }
 
 static int32_t target_offset(int32_t target, uint32_t from)

@@ -122,7 +122,7 @@ uint8_t check_unit_link_candidate_73210(int16_t source, int16_t target, double r
     displacement[0] = target_unit->position[0] - source_unit->position[0];
     displacement[1] = target_unit->position[1] - source_unit->position[1];
     displacement[2] = target_unit->position[2] - source_unit->position[2];
-    mul_object_matrix_transpose_vector((ef_addr32)displacement, (ef_addr32)local, source);
+    mul_object_matrix_transpose_vector(ef_guest_address(displacement), ef_guest_address(local), source);
     bearing = atan2_b4620(local[2], local[0]);
     pitch = atan2_b4620(local[1], local[0]);
 

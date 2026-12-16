@@ -12,13 +12,13 @@
  * Returns 0 for a null context or an unknown name. */
 uint8_t load_archive_entry_eba64(ef_addr32 name, ef_addr32 dest, ef_addr32 context)
 {
-    ef_archive_context *archive = (ef_archive_context *)(uintptr_t)context;
+    ef_archive_context *archive = (ef_archive_context *)ef_guest_memory_ptr(context);
     const ef_archive_entry *entry;
     uint32_t size;
 
     if (context == 0u)
         return 0u;
-    entry = (const ef_archive_entry *)(uintptr_t)lookup_name_entry_eb520(name, context);
+    entry = (const ef_archive_entry *)ef_guest_memory_ptr(lookup_name_entry_eb520(name, context));
     if (entry == 0)
         return 0u;
     size = entry->size;

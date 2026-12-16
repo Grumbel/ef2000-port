@@ -105,8 +105,8 @@ uint16_t request_slot_groups_cc90c(int16_t next_id, uint32_t arg1, uint32_t head
             }
         }
 
-        fill_bytes_b3fb0((ef_addr32)(uintptr_t)available, 0u, sizeof available);
-        fill_bytes_b3fb0((ef_addr32)(uintptr_t)requested, 0u, sizeof requested);
+        fill_bytes_b3fb0(ef_guest_address(available), 0u, sizeof available);
+        fill_bytes_b3fb0(ef_guest_address(requested), 0u, sizeof requested);
         total = 0;
         for (node = EF_U32(nodes); node != 0u; node = EF_U32(node + NODE_NEXT)) {
             if (EF_U32(node + NODE_KEY) != EF_U32(owner + OWNER_KEY) ||

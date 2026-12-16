@@ -393,6 +393,7 @@
         inherit version;
         src = source;
         buildInputs = [ pkgs.openssl pkgs.sdl3 ];
+        nativeBuildInputs = [ pkgs.python3 ];
         dontConfigure = true;
         # Keep debug info for ef2000-decomp-gdb backtraces.
         dontStrip = true;
@@ -410,21 +411,35 @@
             name="$(basename "$module" .c)"
             host_objects="$host_objects objects/$name.o"
           done < runtime/decomp_host_sources.txt
-          $CC -std=c11 -O2 -g -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
-            -DEF_DECOMP_SDL=1 \
+          cflags="-std=c11 -O2 -g -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
             -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
-            -Idecomp/include -Iruntime decomp/standalone/main.c runtime/decomp_sdl.c \
-            runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c runtime/decomp_wrappers.c runtime/decomp_boundaries.c \
             -Wno-error=int-to-pointer-cast -Wno-error=parentheses \
-            $host_objects -lSDL3 -lcrypto -lm -Wl,--gc-sections -o ef2000-decomp
+            -Idecomp/include -Iruntime"
+          runtime="runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c runtime/decomp_wrappers.c runtime/decomp_boundaries.c"
+          mkdir -p host sdl
+          for src in $runtime; do
+            $CC $cflags -c "$src" -o "host/$(basename "$src" .c).o"
+          done
+          for src in decomp/standalone/main.c runtime/decomp_sdl.c runtime/decomp_startup.c; do
+            $CC $cflags -DEF_DECOMP_SDL=1 -c "$src" -o "sdl/$(basename "$src" .c).o"
+          done
+          sdl_objects="sdl/main.o sdl/decomp_sdl.o sdl/decomp_startup.o $(ls host/*.o | grep -v decomp_startup.o)"
+          # The indirect-call table keeps its functions alive, so link once
+          # without it and keep only the entries whose call closure resolves.
+          python3 tools/gen_native_callbacks.py --empty callbacks-empty.c
+          $CC $cflags -c callbacks-empty.c -o callbacks-empty.o
+          $CC $sdl_objects $host_objects callbacks-empty.o \
+            -lSDL3 -lcrypto -lm -Wl,--gc-sections -o ef2000-decomp-baseline
+          python3 tools/gen_native_callbacks.py decomp_callbacks.c \
+            --baseline ef2000-decomp-baseline $sdl_objects $host_objects
+          $CC $cflags -c decomp_callbacks.c -o decomp_callbacks.o
+          $CC $sdl_objects $host_objects decomp_callbacks.o \
+            -lSDL3 -lcrypto -lm -Wl,--gc-sections -o ef2000-decomp
           ./ef2000-decomp --self-test
           ${decompImageTest}/bin/decomp-image-test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 \
-            -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
-            -Wno-error=int-to-pointer-cast -Wno-error=parentheses \
-            -Idecomp/include -Iruntime tests/decomp_startup_test.c \
-            runtime/decomp_image.c runtime/decomp_startup.c runtime/decomp_files.c runtime/decomp_did.c runtime/decomp_wrappers.c runtime/decomp_boundaries.c \
-            $host_objects -lcrypto -lm -Wl,--gc-sections -o decomp-startup-test
+          $CC $cflags -c tests/decomp_startup_test.c -o decomp_startup_test.o
+          $CC decomp_startup_test.o host/*.o $host_objects decomp_callbacks.o \
+            -lcrypto -lm -Wl,--gc-sections -o decomp-startup-test
           ./decomp-startup-test
           runHook postBuild
         '';

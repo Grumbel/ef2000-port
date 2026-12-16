@@ -563,7 +563,7 @@ uint64_t evaluate_soft_extended_polynomial_f0fac(uint32_t low, uint32_t high,
     do {
         uint32_t coefficient_low, coefficient_high, coefficient_exponent;
 
-        store_extended_product((ef_addr32)&acc, acc.low, acc.high, low, high,
+        store_extended_product(ef_guest_address(&acc), acc.low, acc.high, low, high,
                                argument_exponent | (uint16_t)acc.exponent);
         coefficients += 10u;
         coefficient_low = read_soft_code_dword(coefficients);
@@ -590,7 +590,7 @@ uint64_t evaluate_odd_extended_polynomial_f0ffe(ef_addr32 operand,
                                                uint32_t degree)
 {
     soft_extended_record temporary;
-    ef_addr32 square = (ef_addr32)&temporary;
+    ef_addr32 square = ef_guest_address(&temporary);
     uint32_t low = EF_U32(operand);
     uint32_t high = EF_U32(operand + 4u);
     uint32_t exponent = EF_U16(operand + 8u);
@@ -623,7 +623,7 @@ static void multiply_soft_records(soft_extended_accumulator *left,
 {
     uint32_t exponents = (right->exponent << 16) | (uint16_t)left->exponent;
 
-    store_extended_product((ef_addr32)left, left->low, left->high,
+    store_extended_product(ef_guest_address(left), left->low, left->high,
                            right->low, right->high, exponents);
 }
 
@@ -805,10 +805,10 @@ void soft_extended_ln_in_place(ef_addr32 operand)
     multiply_soft_records(&square, &ratio);
     write_soft_record(operand, &square);
     denominator = square;
-    evaluate_extended_polynomial((ef_addr32)&denominator,
+    evaluate_extended_polynomial(ef_guest_address(&denominator),
                                  ef_guest_address(&g_soft_log_denominator_coefficients), 3u);
     result = square;
-    evaluate_extended_polynomial((ef_addr32)&result,
+    evaluate_extended_polynomial(ef_guest_address(&result),
                                  ef_guest_address(&g_soft_log_numerator_coefficients), 2u);
     divide_soft_records(&result, &denominator, context);
     multiply_soft_records(&result, &square);
@@ -894,7 +894,7 @@ uint32_t evaluate_soft_extended_trig_f0aa8(ef_addr32 operand, uint32_t operation
         if (soft_trig_uses_cosine(octant) || tangent) {
             cosine = remainder;
             multiply_soft_records(&cosine, &remainder);
-            evaluate_extended_polynomial((ef_addr32)&cosine,
+            evaluate_extended_polynomial(ef_guest_address(&cosine),
                 ef_guest_address(&g_soft_cosine_coefficients) + 10u * skip, degree);
         }
         if (!soft_trig_uses_cosine(octant) || tangent) {

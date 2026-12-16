@@ -28,7 +28,7 @@ static ef_addr32 copy_session_title(const ef_widget_link *control)
  * 0x12bbb0; EAX=widget, EAX=resulting title address. */
 ef_addr32 accept_network_session_title_3444c(ef_addr32 widget)
 {
-    return copy_session_title((const ef_widget_link *)(uintptr_t)widget);
+    return copy_session_title((const ef_widget_link *)ef_guest_memory_ptr(widget));
 }
 
 /* 0x34218, 125 bytes, GUI callback "opengamesell". The widget's number
@@ -37,10 +37,10 @@ ef_addr32 accept_network_session_title_3444c(ef_addr32 widget)
  * text as the session title. */
 void opengamesell_34218(ef_addr32 widget)
 {
-    const ef_widget_link *control = (const ef_widget_link *)(uintptr_t)widget;
+    const ef_widget_link *control = (const ef_widget_link *)ef_guest_memory_ptr(widget);
     ef_addr32 list;
 
-    g_directplay_selected_game = parse_int((ef_addr32)(uintptr_t)&control->number_label) - 1;
+    g_directplay_selected_game = parse_int(ef_guest_address(&control->number_label)) - 1;
     apply_a4b80_a4db0(0x00182dc4u);                          /* "gamesell" */
     list = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00182cf4u),  /* "DPSettings" */
                                      0x00182c34u);           /* "game_cli" */

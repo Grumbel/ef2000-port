@@ -13,8 +13,8 @@ void net_new_init_string_33760(ef_addr32 widget)
     uint8_t choice = (uint8_t)(EF_U8(0x0015f688u) ^ 1u);
     ef_addr32 selected = EF_U32(0x00125958u + 4u * choice);
     EF_U8(0x0015f688u) = choice;
-    format_ui_status_value((ef_addr32)(uintptr_t)text, 0x00182bc0u, selected);
-    show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+    format_ui_status_value(ef_guest_address(text), 0x00182bc0u, selected);
+    show_widget_a7588(widget, ef_guest_address(text));
     write_settings_file_a2bdc();
 }
 
@@ -29,9 +29,9 @@ void net_open_loops_form_33ad8(ef_addr32 root)
     widget = find_widget_checked_a78bc(root, 0x00182c70u);
     show_widget_a7588(widget, 0x0015f4fdu);
     selected = EF_U32(0x00125958u + 4u * EF_U8(0x0015f688u));
-    format_ui_status_value((ef_addr32)(uintptr_t)text, 0x00182bc0u, selected);
+    format_ui_status_value(ef_guest_address(text), 0x00182bc0u, selected);
     widget = find_widget_checked_a78bc(root, 0x00182c78u);
-    show_widget_a7588(widget, (ef_addr32)(uintptr_t)text);
+    show_widget_a7588(widget, ef_guest_address(text));
     widget = find_widget_checked_a78bc(root, 0x00182c80u);
     show_widget_a7588(widget, 0x0015f53du);
     widget = find_widget_checked_a78bc(root, 0x00182c8cu);

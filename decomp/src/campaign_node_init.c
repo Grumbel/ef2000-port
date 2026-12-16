@@ -16,7 +16,7 @@
 #define SIDE_NONE 10
 #define CAMPAIGN_NODE_ORDER_COUNT 24
 
-#define GUEST_ADDRESS(value) ((ef_addr32)(uintptr_t)&(value))
+#define GUEST_ADDRESS(value) (ef_guest_address(&(value)))
 
 static void clear_campaign_lists(void)
 {

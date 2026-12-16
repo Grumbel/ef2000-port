@@ -53,8 +53,8 @@ uint32_t open_directplay_settings_98bec(void)
 {
     char value[8];
     char widget_name[4];
-    ef_addr32 value_buffer = (ef_addr32)(uintptr_t)value;
-    ef_addr32 widget_buffer = (ef_addr32)(uintptr_t)widget_name;
+    ef_addr32 value_buffer = ef_guest_address(value);
+    ef_addr32 widget_buffer = ef_guest_address(widget_name);
     ef_addr32 root;
     uint32_t row, category;
 

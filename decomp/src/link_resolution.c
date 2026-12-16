@@ -3,11 +3,11 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
-#if defined(EF_DECOMP_HOST_TEST)
+#if defined(EF_DECOMP_HOST_TEST) || defined(EF_DECOMP_NATIVE)
 #include "ef_guest_memory.h"
 #endif
 
-#if defined(EF_DECOMP_HOST_TEST)
+#if defined(EF_DECOMP_HOST_TEST) || defined(EF_DECOMP_NATIVE)
 #define LINK_GUEST_MEMORY_PTR(address) ef_guest_memory_ptr(address)
 #else
 #define LINK_GUEST_MEMORY_PTR(address) ((void *)(uintptr_t)(address))

@@ -84,8 +84,8 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
         if (link == 0) {
             guest_fatal_arg(0x001824e4u, (uint32_t)(int32_t)cell);
         } else {
-            unpack_pair_2aa08((ef_addr32)unpacked, (ef_addr32)link);
-            bits.value = wrap_angle_b42f0(grid_distance_to_point((ef_addr32)unpacked, cell)
+            unpack_pair_2aa08(ef_guest_address(unpacked), ef_guest_address(link));
+            bits.value = wrap_angle_b42f0(grid_distance_to_point(ef_guest_address(unpacked), cell)
                                           + *(double *)ef_guest_memory_ptr(0x0018250au));
             set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
         }

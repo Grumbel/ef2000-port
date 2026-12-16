@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_guest_memory.h"
 #include "ef_globals.h"
 #include "ef_structs/save_slot.h"
 
@@ -31,7 +32,7 @@
 static void draw_save_slots(uint16_t selected)
 {
     char summary[200];
-    ef_addr32 summary_text = (ef_addr32)(uintptr_t)summary;
+    ef_addr32 summary_text = ef_guest_address(summary);
     int16_t row, y;
 
     for (row = 0, y = FIRST_ROW_Y; row < EF_SAVE_SLOT_COUNT; ++row, y += ROW_STEP) {
@@ -43,11 +44,11 @@ static void draw_save_slots(uint16_t selected)
 
         if (slot->empty == 0) {
             guest_sprintf_a4342(summary_text, SUMMARY_FORMAT,
-                (ef_addr32)(uintptr_t)slot->text_01,
-                (ef_addr32)(uintptr_t)slot->text_2b,
-                (ef_addr32)(uintptr_t)slot->text_16);
-            second_name = (ef_addr32)(uintptr_t)slot->second_name;
-            first_name = (ef_addr32)(uintptr_t)slot->first_name;
+                ef_guest_address(slot->text_01),
+                ef_guest_address(slot->text_2b),
+                ef_guest_address(slot->text_16));
+            second_name = ef_guest_address(slot->second_name);
+            first_name = ef_guest_address(slot->first_name);
             detail = summary_text;
         }
         name_x = (int16_t)(55u - text_width_dd2f4(second_name));
@@ -134,7 +135,7 @@ uint16_t choose_save_slot_278c0(uint8_t load)
             break;
         case KEY_ENTER:
             if (slot->empty == 0) {
-                int is_active = guest_strcmp((ef_addr32)(uintptr_t)slot->second_name,
+                int is_active = guest_strcmp(ef_guest_address(slot->second_name),
                                              ACTIVE_SLOT_NAME) == 0;
                 if (load && !is_active) {
                     confirm_blank = 1;

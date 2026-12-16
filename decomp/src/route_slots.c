@@ -321,7 +321,7 @@ static void reserve_mission_route(ef_addr32 mission, int16_t index, int16_t coun
 	EF_U16(slot + SLOT_POINTS) = count;
 	EF_U16(slot + SLOT_POINT) = 0;
 	EF_U16(slot + SLOT_LEG) = 0;
-	points = guest_alloc_fmt_cc6c0(bytes, (ef_addr32)(uintptr_t)message, bytes, (int32_t)count);
+	points = guest_alloc_fmt_cc6c0(bytes, ef_guest_address(message), bytes, (int32_t)count);
 	EF_U32(mission_route_slot(mission, index) + SLOT_PATH) = points;
 }
 

@@ -21,13 +21,13 @@ void initialize_network_service_window_3396c(ef_addr32 root)
     char text[28];
     char placeholder[8];
 
-    guest_fn_a4342_plain((ef_addr32)(uintptr_t)placeholder, 0x00182bdcu);
+    guest_fn_a4342_plain(ef_guest_address(placeholder), 0x00182bdcu);
     if (EF_U8(0x00125936u) != 0) {
         show_widget_a7588(third, 0x00125937u);
     } else {
-        show_widget_a7588(third, (ef_addr32)(uintptr_t)placeholder);
-        show_widget_a7588(first, (ef_addr32)(uintptr_t)placeholder);
-        show_widget_a7588(second, (ef_addr32)(uintptr_t)placeholder);
+        show_widget_a7588(third, ef_guest_address(placeholder));
+        show_widget_a7588(first, ef_guest_address(placeholder));
+        show_widget_a7588(second, ef_guest_address(placeholder));
     }
     if (EF_U8(0x001357c8u) != 0) {
         index = 0;
@@ -39,11 +39,11 @@ void initialize_network_service_window_3396c(ef_addr32 root)
                 break;
             ++index;
         }
-        copy_string_9d749((ef_addr32)(uintptr_t)text, source);
-        uppercase_string((ef_addr32)(uintptr_t)text);
-        strcat_9ca57((ef_addr32)(uintptr_t)text, 0x00182c64u);
-        show_widget_a7588(first, (ef_addr32)(uintptr_t)text);
-        copy_string_9d749(0x0019f566u, (ef_addr32)(uintptr_t)text);
+        copy_string_9d749(ef_guest_address(text), source);
+        uppercase_string(ef_guest_address(text));
+        strcat_9ca57(ef_guest_address(text), 0x00182c64u);
+        show_widget_a7588(first, ef_guest_address(text));
+        copy_string_9d749(0x0019f566u, ef_guest_address(text));
         move_widget_a74bc(first, 0x116, 0x10);
         move_widget_a74bc(second, 0, 0);
     } else {
@@ -52,8 +52,8 @@ void initialize_network_service_window_3396c(ef_addr32 root)
     }
     if (EF_U8(0x001357c8u) == 0 && EF_U8(0x0019f5aeu) == 0 &&
         EF_U8(0x00125902u) == 0) {
-        show_widget_a7588(second, (ef_addr32)(uintptr_t)placeholder);
-        show_widget_a7588(first, (ef_addr32)(uintptr_t)placeholder);
+        show_widget_a7588(second, ef_guest_address(placeholder));
+        show_widget_a7588(first, ef_guest_address(placeholder));
         EF_U16(0x0019f566u) = EF_U16(0x00182c6cu);
     }
 }

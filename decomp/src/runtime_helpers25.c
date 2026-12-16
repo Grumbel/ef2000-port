@@ -34,23 +34,23 @@ uint32_t find_table_entry_dead0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t 
 /* 0xe1130, 43 bytes. Wait for the given ticks or until the abort bit 0x80 is set. */
 void wait_ticks_or_key_e1130(uint32_t ticks)
 {
-    uint32_t end = (ticks & 0xffffu) + ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+    uint32_t end = (ticks & 0xffffu) + guest_callptr0_ret_x(EF_U32(0x0015b620u));
 
     do {
         if ((EF_U8(0x0015eed4u) & 0x80u) != 0)
             break;
-    } while (((uint32_t (*)(void))EF_U32(0x0015b620u))() < end);
+    } while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) < end);
 }
 
 /* 0xe115c, 53 bytes. Wait for the given ticks or until the input poll reports a press. */
 void wait_ticks_or_press_e115c(uint32_t ticks)
 {
-    uint32_t end = (ticks & 0xffffu) + ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+    uint32_t end = (ticks & 0xffffu) + guest_callptr0_ret_x(EF_U32(0x0015b620u));
 
     do {
         if ((guest_fn_e0b10(0x001905f8u) & 0xffu) != 0)
             break;
-    } while (((uint32_t (*)(void))EF_U32(0x0015b620u))() < end);
+    } while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) < end);
     guest_fn_e1110(3);
 }
 

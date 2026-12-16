@@ -528,6 +528,31 @@ uint32_t tail_jump_9c23d(void)
     return guest_tail_9c224(0x601u);
 }
 
+/* 0x7a2b0, 134 bytes. The terrain hook of ground-aligned objects
+ * (0x464360, through 0xe7f60): store the surface normal of the map cell
+ * under the world position X, Z in the axis vector at 0x15b258. Cells
+ * without a surface leave the vector unchanged. */
+void terrain_normal_7a2b0(int32_t x, int32_t z)
+{
+    int32_t column, row, value;
+    ef_addr32 normal;
+
+    (void)select_plane_source(0);
+    z += EF_S32(0x00214450u);
+    x += EF_S32(0x0021444cu);
+    row = z >> 11;
+    column = x >> 11;
+    value = (int32_t)map_value_7ae0c(x, z);
+    if ((uint16_t)value == 0xffffu)
+        return;
+    normal = collision_surface_cfc68((int16_t)value,
+                                     (int32_t)((uint32_t)(column * 2 + 1) << 10),
+                                     (int32_t)((uint32_t)(row * 2 + 1) << 10), x, z);
+    EF_S32(0x0015b258u) = EF_S16(normal);
+    EF_S32(0x0015b25cu) = EF_S32(normal) >> 16;
+    EF_S32(0x0015b260u) = EF_S32(normal + 2u) >> 16;
+}
+
 /* 0x7a338, 84 bytes. Copy the point at SRC to DST with its height set to
  * the negated terrain height of the map cell under it (16.16 fixed point). */
 void ground_point_7a338(ef_addr32 dst, ef_addr32 src)

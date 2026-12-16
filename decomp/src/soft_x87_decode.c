@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_guest_memory.h"
 
 #if defined(__WATCOMC__)
 /* The device-not-available handlers save this frame before invoking the
@@ -169,7 +170,7 @@ static void compare_soft_x87_slots(soft_x87_decode_environment *env,
                                   const soft_x87_value *a, const soft_x87_value *b)
 {
     int32_t order = (int32_t)compare_extended_efb16(
-        (ef_addr32)(uintptr_t)a, (ef_addr32)(uintptr_t)b);
+        ef_guest_address(a), ef_guest_address(b));
     uint16_t condition;
     switch (order) {
     case -1: condition = 0x0100; break;
@@ -242,9 +243,9 @@ static void calculate_soft_x87(soft_x87_arithmetic operation,
                                 const soft_x87_value *left,
                                 const soft_x87_value *right, soft_x87_value *result)
 {
-    ef_addr32 a = (ef_addr32)(uintptr_t)left;
-    ef_addr32 b = (ef_addr32)(uintptr_t)right;
-    ef_addr32 out = (ef_addr32)(uintptr_t)result;
+    ef_addr32 a = ef_guest_address(left);
+    ef_addr32 b = ef_guest_address(right);
+    ef_addr32 out = ef_guest_address(result);
 
     switch (operation) {
     case SOFT_X87_ADD: combine_records_ef950(a, b, out); break;
@@ -252,7 +253,7 @@ static void calculate_soft_x87(soft_x87_arithmetic operation,
     case SOFT_X87_SUB: combine_records_negated_ef942(a, b, out); break;
     case SOFT_X87_DIV:
         divide_soft_x87_records(a, b, out,
-            (ef_addr32)(uintptr_t)&g_soft_x87_decode_environment);
+            ef_guest_address(&g_soft_x87_decode_environment));
         break;
     }
 }
@@ -420,7 +421,7 @@ indefinite:
 
 static void scale_soft_x87_value(soft_x87_value *value, const soft_x87_value *scale)
 {
-    int32_t step = extended_to_int_efeff((ef_addr32)(uintptr_t)scale);
+    int32_t step = extended_to_int_efeff(ef_guest_address(scale));
     int32_t exponent = (value->exponent & 0x7fffu) + (int16_t)step;
     uint16_t sign = value->exponent & 0x8000u;
 
@@ -445,12 +446,12 @@ static int apply_soft_x87_special(soft_x87_decode_environment *env,
     };
     soft_x87_value *st0 = &env->slots[top];
     soft_x87_value *next = &env->slots[(top + 1u) & 7u];
-    ef_addr32 context = (ef_addr32)(uintptr_t)env;
-    ef_addr32 operand = (ef_addr32)(uintptr_t)st0;
-    ef_addr32 next_operand = (ef_addr32)(uintptr_t)next;
+    ef_addr32 context = ef_guest_address(env);
+    ef_addr32 operand = ef_guest_address(st0);
+    ef_addr32 next_operand = ef_guest_address(next);
     uint32_t pushed = (top + 7u) & 7u;
     soft_x87_value *new_st0 = &env->slots[pushed];
-    ef_addr32 new_operand = (ef_addr32)(uintptr_t)new_st0;
+    ef_addr32 new_operand = ef_guest_address(new_st0);
     soft_x87_value saved;
     uint32_t quotient;
 
@@ -538,7 +539,7 @@ static int apply_soft_x87_special(soft_x87_decode_environment *env,
     return 1;
 
 remainder:
-    quotient = ext_div_f05e5(operand, (ef_addr32)(uintptr_t)&env->slots[source]);
+    quotient = ext_div_f05e5(operand, ef_guest_address(&env->slots[source]));
     env->status = (uint16_t)((env->status & 0xb8ffu) | remainder_conditions[quotient & 7u]);
     round_soft_x87_result(env, top);
     return 1;
@@ -599,7 +600,7 @@ static int apply_soft_x87_stack_operation(soft_x87_interrupt_frame *frame,
             compare_soft_x87_slots(env, st0, &env->scratch);
             break;
         case 5:
-            examine_soft_x87_slot((ef_addr32)(uintptr_t)st0, top * 10u, env);
+            examine_soft_x87_slot(ef_guest_address(st0), top * 10u, env);
             break;
         }
         break;
@@ -656,7 +657,7 @@ typedef enum soft_x87_memory_format {
 static void load_soft_x87_value(soft_x87_value *value, ef_addr32 source,
                                 soft_x87_memory_format format)
 {
-    ef_addr32 out = (ef_addr32)(uintptr_t)value;
+    ef_addr32 out = ef_guest_address(value);
     uint32_t low, high;
 
     switch (format) {
@@ -670,7 +671,7 @@ static void load_soft_x87_value(soft_x87_value *value, ef_addr32 source,
         low = read_soft_x87_operand_dword(source);
         high = read_soft_x87_operand_dword(source + 4);
         widen_soft_x87_double(low, high, out,
-            (ef_addr32)(uintptr_t)&g_soft_x87_decode_environment);
+            ef_guest_address(&g_soft_x87_decode_environment));
         break;
     case SOFT_X87_INT16:
         int_to_extended_eff6e((int16_t)read_soft_x87_operand_word(source), out);
@@ -730,7 +731,7 @@ static void store_soft_x87_value(soft_x87_decode_environment *env,
                                  soft_x87_value *value, ef_addr32 destination,
                                  soft_x87_memory_format format, int pop)
 {
-    ef_addr32 addr = (ef_addr32)(uintptr_t)value;
+    ef_addr32 addr = ef_guest_address(value);
     soft_x87_value saved;
     uint64_t bits;
     int32_t integer;
@@ -740,7 +741,7 @@ static void store_soft_x87_value(soft_x87_decode_environment *env,
         write_soft_x87_operand_dword(destination, extended_to_float_f0034(addr));
         break;
     case SOFT_X87_DOUBLE:
-        bits = narrow_soft_x87_double(addr, (ef_addr32)(uintptr_t)env);
+        bits = narrow_soft_x87_double(addr, ef_guest_address(env));
         write_soft_x87_operand_dword(destination, (uint32_t)bits);
         write_soft_x87_operand_dword(destination + 4, (uint32_t)(bits >> 32));
         break;
@@ -940,7 +941,7 @@ opcode_found:
         dispatch->eax = (dispatch->eax & 0xffffff00u) | opcode;
         dispatch->ebx = (dispatch->ebx & 0xffffff00u) | (opcode & 0xf8u);
         dispatch->esi = cursor;
-        dispatch->ebp = (ef_addr32)(uintptr_t)frame;
+        dispatch->ebp = ef_guest_address(frame);
         dispatch->data_segment = frame->code_segment;
         dispatch->form = SOFT_X87_END;
         return;
@@ -953,7 +954,7 @@ opcode_found:
     top = (g_soft_x87_decode_environment.status >> 11) & 7u;
     dispatch->eax = replace_low_word(dispatch->eax, (uint16_t)((modrm << 8) | opcode));
     dispatch->edi = top * 5u;
-    dispatch->ebp = (ef_addr32)(uintptr_t)&g_soft_x87_decode_environment;
+    dispatch->ebp = ef_guest_address(&g_soft_x87_decode_environment);
     if (modrm < 0xc0u) {
         dispatch->esi = decode_soft_x87_operand(frame, dispatch, &cursor, modrm);
         dispatch->operand_segment = (uint16_t)dispatch->ecx;

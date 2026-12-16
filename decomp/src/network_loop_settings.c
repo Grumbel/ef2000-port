@@ -25,7 +25,7 @@ void change_network_loop_345e8(ef_addr32 widget)
     if (EF_U8(0x0013578cu) == 0)
         return;
     if (guest_fn_df26f_x(widget + offsetof(ef_widget_link, number_label),
-                        0x00182bbcu, (ef_addr32)(uintptr_t)&slot) != 1 ||
+                        0x00182bbcu, ef_guest_address(&slot)) != 1 ||
         slot < 1 || slot > 4) {
         ((ef_loop_error)(uintptr_t)EF_U32(0x00132a74u))(
             0x00182e18u, widget + offsetof(ef_widget_link, number_label));
@@ -41,7 +41,7 @@ void change_network_loop_345e8(ef_addr32 widget)
     }
     if (valid != 0) {
         if (guest_fn_df26f_x(EF_U32(widget + offsetof(ef_widget_link, text)),
-                            0x00182e2cu, (ef_addr32)(uintptr_t)&value) != 1)
+                            0x00182e2cu, ef_guest_address(&value)) != 1)
             value = 0;
         clear_session_34ea4();
         shutdown_device_a3da0();
@@ -62,9 +62,9 @@ void change_network_loop_345e8(ef_addr32 widget)
                 }
                 compact_table_3458c();
                 write_settings_file_a2bdc();
-                format_ui_status_value((ef_addr32)(uintptr_t)number, 0x00182e38u, value);
+                format_ui_status_value(ef_guest_address(number), 0x00182e38u, value);
                 window = find_named_or_abort_a46cc(0x00182e40u);
-                apply_to_widget_a75b4(window, 0x00182e4cu, (uint32_t)(uintptr_t)number);
+                apply_to_widget_a75b4(window, 0x00182e4cu, ef_guest_address(number));
                 run_widget_a4dd0(window);
                 shutdown_device_a3da0();
                 status = initialize_comms_a3c18();

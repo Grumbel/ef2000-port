@@ -13,7 +13,7 @@ typedef void (EF_CDECL *ef_credits_error)(ef_addr32, ...);
 void load_credits_window_371b0(ef_addr32 widget)
 {
     char filename[144];
-    ef_addr32 path = (ef_addr32)(uintptr_t)filename;
+    ef_addr32 path = ef_guest_address(filename);
     uint32_t size;
 
     build_path_9c9c0(path, 0x00183298u);

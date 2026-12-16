@@ -166,7 +166,7 @@ int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number)
     send_pending_count_message_111df0(0, 0, 0, 0, EF_U32(seq + SEQ_DRIVER));
     guest_memmove_109e6f(EF_U32(EF_U32(seq + SEQ_DRIVER) + MDI_BUFFER) + 0x100u, TIMB_COPY, TIMB_COPY_SIZE);
     guest_fn_101f88(EF_U32(EF_U32(seq + SEQ_DRIVER) + MDI_DRIVER), AIL_INSTALL_TIMBRES, 0,
-                    (uint32_t)(uintptr_t)regs);
+                    ef_guest_address(regs));
     EF_U32(EF_U32(seq + SEQ_DRIVER) + MDI_LOCKED) -= 1u;
     if (regs[0] != 0)
         return 1;

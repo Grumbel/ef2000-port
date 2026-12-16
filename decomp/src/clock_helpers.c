@@ -32,7 +32,7 @@ void remember_clock_a7d34(void)
         native_menu_boundary(0xa7d34u);
     EF_U32(0x0041915cu) = read_ticks_e28e0();
 #else
-    EF_U32(0x0041915cu) = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+    EF_U32(0x0041915cu) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
 #endif
 }
 
@@ -43,11 +43,11 @@ void wait_ticks_e1110(uint32_t ticks)
     uint32_t deadline;
     uint32_t now;
 
-    deadline = ((uint32_t (*)(void))EF_U32(0x0015b620u))()
+    deadline = guest_callptr0_ret_x(EF_U32(0x0015b620u))
         + (ticks & 0xffffu);
     /* ORIGINAL BUG: plain unsigned deadline comparison across clock wrap.
      * Poll at least once, even for a zero delay; reload callback each time. */
     do {
-        now = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+        now = guest_callptr0_ret_x(EF_U32(0x0015b620u));
     } while (now < deadline);
 }

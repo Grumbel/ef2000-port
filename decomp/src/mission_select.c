@@ -102,11 +102,11 @@ void fill_mission_list_94fc(void)
     sort_pairs_946c();
     item = find_widget_checked_a78bc(list, 0x00180580u /* "1" */);
     for (i = 0; i < (int16_t)EF_U16(PAIR_COUNT); ++i) {
-        guest_sprintf_a4342((ef_addr32)(uintptr_t)line, 0x0012f682u /* "Einsatz  %d,   Gruppe#  %d" */,
+        guest_sprintf_a4342(ef_guest_address(line), 0x0012f682u /* "Einsatz  %d,   Gruppe#  %d" */,
                             (int32_t)(int16_t)EF_U16(PAIRS + (uint32_t)(int32_t)i * 4u) + 1,
                             (int32_t)(int16_t)EF_U16(PAIRS + 2u + (uint32_t)(int32_t)i * 4u) + 1);
         if (item != 0u) {
-            show_widget_a7588(item, (ef_addr32)(uintptr_t)line);
+            show_widget_a7588(item, ef_guest_address(line));
             item = EF_U32(item + 0x21u);
         }
     }

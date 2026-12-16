@@ -15,10 +15,10 @@ void wait_target_count_7eccc(void)
 
     EF_U8(0x001a5c32u + (uint32_t)EF_U8(0x001a666bu) * 27u) = 1;
     count_external_grid_markers();
-    deadline = ((uint32_t (*)(void))EF_U32(0x0015b620u))() + 0x4074u;
+    deadline = guest_callptr0_ret_x(EF_U32(0x0015b620u)) + 0x4074u;
     if (EF_U8(0x0012583au) <= EF_U8(0x00127da4u))
         return;
-    while (EF_U16(0x00126518u) == 0 && ((uint32_t (*)(void))EF_U32(0x0015b620u))() < deadline) {
+    while (EF_U16(0x00126518u) == 0 && guest_callptr0_ret_x(EF_U32(0x0015b620u)) < deadline) {
         if (EF_U8(0x00127da4u) < EF_U8(0x0012583au))
             send_command_1f();
         guest_fn_58094();

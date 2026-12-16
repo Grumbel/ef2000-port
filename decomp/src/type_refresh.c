@@ -35,8 +35,8 @@ void refresh_type_widgets_5086c(void)
         /* ORIGINAL BUG: an unsupported kind reuses the previous name;
          * if the first kind is unsupported the stack buffer is uninitialized. */
         if (format != 0u)
-            guest_sprintf_a4342((ef_addr32)(uintptr_t)name, format, slot);
+            guest_sprintf_a4342(ef_guest_address(name), format, slot);
         enable_widget_a72d8(find_widget_checked_a78bc(
-            root, (ef_addr32)(uintptr_t)name));
+            root, ef_guest_address(name)));
     }
 }

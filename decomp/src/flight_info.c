@@ -62,7 +62,7 @@ static ef_addr32 current_type(void)
 void show_flight_info_421c0(void)
 {
 	char text[32];
-	ef_addr32 buf = (ef_addr32)(uintptr_t)text;
+	ef_addr32 buf = ef_guest_address(text);
 	ef_addr32 window = find_named_or_abort_a46cc(WINDOW_NAME);
 	ef_addr32 field, schedule;
 	uint8_t kind;

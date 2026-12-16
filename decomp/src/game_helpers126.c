@@ -3,6 +3,7 @@
 
 #include <stdarg.h>
 #include "ef_abi.h"
+#include "ef_guest_memory.h"
 #include "ef_globals.h"
 
 /* Formatted write to a handle. */
@@ -20,11 +21,11 @@ void print_to_handle_b1bb0(uint32_t handle, ef_addr32 fmt, ...)
     (void)arg_cursor;
     ef_native_vsprintf(ef_guest_address(buf), fmt, ap);
 #else
-    arg_cursor = (uint32_t)(uintptr_t)&ap[0];
-    format_to_buffer_e3022((uint32_t)(uintptr_t)buf, fmt,
-                           (uint32_t)(uintptr_t)&arg_cursor);
+    arg_cursor = ef_guest_address(&ap[0]);
+    format_to_buffer_e3022(ef_guest_address(buf), fmt,
+                           ef_guest_address(&arg_cursor));
 #endif
-    len = guest_fn_b1b8b((uint32_t)(uintptr_t)buf);
-    write_handle_a7a1c(0, 0, 0, 0, handle, len, (uint32_t)(uintptr_t)buf);
+    len = guest_fn_b1b8b(ef_guest_address(buf));
+    write_handle_a7a1c(0, 0, 0, 0, handle, len, ef_guest_address(buf));
     va_end(ap);
 }

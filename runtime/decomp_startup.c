@@ -8,6 +8,7 @@
 #include "decomp_startup.h"
 #include "decomp_files.h"
 #include "decomp_image.h"
+#include "decomp_callbacks.h"
 #include "ef_heap_services.h"
 #include "ef_abi.h"
 #include "ef_environment_090.h"
@@ -16,6 +17,15 @@
 #include "ef_ui_thunks_089.h"
 
 static int dispatch_gui_jump_thunk(ef_addr32 fn);
+/* Generated fallback (decomp_callbacks.c) for register-argument indirect
+ * calls without a hand-written case; RESULT may be NULL. */
+static int native_callback(ef_addr32 fn, unsigned available, uint32_t a, uint32_t b,
+                           uint32_t c, uint32_t d, uint32_t *result)
+{
+    uint32_t registers[4] = { a, b, c, d };
+    uint32_t ignored;
+    return ef_native_callback(fn, available, registers, result ? result : &ignored);
+}
 #include "ef_platform.h"
 #include "ef_native_x87.h"
 #include "ef_native_clump.h"
@@ -1222,6 +1232,11 @@ static void stop_at_guest_boundary(uint32_t address)
     longjmp(main_boundary, 1);
 }
 
+void ef_native_boundary_stop(uint32_t address)
+{
+    stop_at_guest_boundary(address);
+}
+
 /* Probe-only X-32 350Bh memory accounting.  This models the remaining
  * bounded host-owned guest RAM after the recovered game arena; it is not
  * claimed to match the original extender's total heap or swap policy. */
@@ -1639,7 +1654,13 @@ uint32_t guest_callptr_eax_ret_x(ef_addr32 fn, uint32_t name)
         return log_alloc_e764(name);
     if (fn == 0x0009cb20u) /* plain file-size hook after the menus */
         return find_in_archives_9cb20(name);
-    if (fn != 0x0009cf74u || EF_U32(0x00132ab4u) != fn)
+    if (fn != 0x0009cf74u) {
+        uint32_t result;
+        if (native_callback(fn, 1u, name, 0, 0, 0, &result))
+            return result;
+        stop_at_guest_boundary(fn);
+    }
+    if (EF_U32(0x00132ab4u) != fn)
         fatal_unexpected("unbound localized file-size callback");
     validate_localized_name(name);
     return size_localized_file_in_frame(name, TACTCOM_TEXT_FRAME);
@@ -1715,6 +1736,10 @@ void guest_callptr_eaxedx_x(ef_addr32 fn, uint32_t name, uint32_t dest)
         ground_point_7a338(name, dest);
         return;
     }
+    if (fn == 0x0007a2b0u) {
+        terrain_normal_7a2b0((int32_t)name, (int32_t)dest);
+        return;
+    }
     if (fn == 0x000df244u) {
         scan_stream_unget_df244(name, dest);
         return;
@@ -1735,7 +1760,12 @@ void guest_callptr_eaxedx_x(ef_addr32 fn, uint32_t name, uint32_t dest)
         (void)try_handlers_9cbc4(name, dest);
         return;
     }
-    if (fn != 0x0009cfa4u || EF_U32(0x00132ab8u) != fn)
+    if (fn != 0x0009cfa4u) {
+        if (!native_callback(fn, 2u, name, dest, 0, 0, NULL))
+            stop_at_guest_boundary(fn);
+        return;
+    }
+    if (EF_U32(0x00132ab8u) != fn)
         fatal_unexpected("unbound localized file-read callback");
     validate_localized_name(name);
     result = load_localized_file_in_frame(name, dest, TACTCOM_TEXT_FRAME);
@@ -2893,6 +2923,11 @@ uint32_t guest_callptr_eaxedx_ret_x(ef_addr32 fn, uint32_t a, uint32_t b)
         return try_handlers_9cbc4(a, b);
     if (fn == 0x0009cb20u)
         return find_in_archives_9cb20(a);
+    {
+        uint32_t result;
+        if (native_callback(fn, 2u, a, b, 0u, 0u, &result))
+            return result;
+    }
     stop_at_guest_boundary(fn);
     return 0u;
 }
@@ -3219,15 +3254,16 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
         return;
     /* The linear VGA drivers ignore the logical page; 0xdc280 cycles
      * three of them. */
-    if (arg > 2u)
-        stop_at_guest_boundary(fn);
     switch (fn) {
-    case 0xc399cu: select_buffer_15b758_both(); break;
-    case 0xc3f1cu: blit_screen_c3f1c(); virtual_present(); break;
-    case 0xc3d7cu: present_vesa_banked_c3d7c(); virtual_present(); break;
-    case 0xc3a70u: break;
-    default: stop_at_guest_boundary(fn);
+    case 0xc399cu: if (arg > 2u) break; select_buffer_15b758_both(); return;
+    case 0xc3f1cu: if (arg > 2u) break; blit_screen_c3f1c(); virtual_present(); return;
+    case 0xc3d7cu: if (arg > 2u) break; present_vesa_banked_c3d7c(); virtual_present(); return;
+    case 0xc3a70u: if (arg > 2u) break; return;
+    default:
+        if (native_callback(fn, 1u, arg, 0u, 0u, 0u, NULL))
+            return;
     }
+    stop_at_guest_boundary(fn);
 }
 
 /* The parameter-context report of the GUI definition reader (0xf6124). */
@@ -3559,7 +3595,9 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0xc1d94u: read_ilbm_palette_c1d94(); break;
     case 0xc3000u: decode_iff_screen_c3000(); break;
     case 0x84c84u: play_queued_messages_84c84(); break;
-    default: stop_at_guest_boundary(fn);
+    default:
+        if (!native_callback(fn, 0u, 0u, 0u, 0u, 0u, NULL))
+            stop_at_guest_boundary(fn);
     }
 }
 
@@ -3573,6 +3611,11 @@ uint32_t guest_callptr0_ret_x(ef_addr32 fn)
         /* Clock callback: a read costs 1 ms so polling loops see time pass. */
         advance_virtual_time(1000u);
         return read_ticks_e28e0();
+    }
+    {
+        uint32_t result;
+        if (native_callback(fn, 0u, 0u, 0u, 0u, 0u, &result))
+            return result;
     }
     stop_at_guest_boundary(fn);
     return 0;
@@ -3642,6 +3685,8 @@ void guest_callptr_ebxesi_x(ef_addr32 fn, uint32_t kind, uint32_t index)
     case 0x000c565eu: scale_entry_c565e(index); return;
     case 0x000c5518u: load_parameters_scale_entry_c5518(index); return;
     case 0x000c5648u: load_parameters_scale_entry_c5648(index); return;
+    case 0x000c5764u: load_parameters_scale_entry_c5764(index); return;
+    case 0x000c579du: render_object_stream_c_c579d(index); return;
     default: break;
     }
     stop_at_guest_boundary(fn);
@@ -3659,18 +3704,18 @@ void guest_callptr_point_x(ef_addr32 fn, uint32_t x, uint32_t y, uint8_t colour)
 
 void guest_callptr3r_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c)
 {
-    (void)c;
     if (run_page_hook(fn, a, b))
         return;
-    stop_at_guest_boundary(fn);
+    if (!native_callback(fn, 3u, a, b, c, 0u, NULL))
+        stop_at_guest_boundary(fn);
 }
 
 void guest_callptr4_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    (void)c; (void)d;
     if (run_page_hook(fn, a, b))
         return;
-    stop_at_guest_boundary(fn);
+    if (!native_callback(fn, 4u, a, b, c, d, NULL))
+        stop_at_guest_boundary(fn);
 }
 
 /* Polygon edge setup routines (0x486da8) for draw_polygon_spans_1016e0. */
@@ -3688,7 +3733,12 @@ uint32_t guest_callptr4_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, 
     /* UI record scans (0x20f428): EAX mode, EDX path, EBX suffix, ECX out. */
     case 0x0008b684u: return scan_directory_entry_8b684((int16_t)a, b, c, d);
     case 0x0008b6e0u: return next_list_token_8b6e0(a, b, d);
-    default: stop_at_guest_boundary(fn);
+    default: {
+        uint32_t result;
+        if (native_callback(fn, 4u, a, b, c, d, &result))
+            return result;
+        stop_at_guest_boundary(fn);
+    }
     }
     return 0;
 }
@@ -3838,7 +3888,8 @@ void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
     case 0x00084bc4u: enter_hiscore_screen_4e14(); return; /* arcNextDifficulty thunk */
     case 0x00084b7cu: show_main_widgets_7cc5c(); return; /* InitSim2 thunk */
     default:
-        if (!dispatch_gui_jump_thunk(fn))
+        if (!dispatch_gui_jump_thunk(fn) &&
+            !native_callback(fn, 2u, (uint32_t)a, (uint32_t)b, 0u, 0u, NULL))
             stop_at_guest_boundary(fn);
     }
 }

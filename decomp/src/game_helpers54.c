@@ -25,7 +25,7 @@ void update_panel_pages_42e8c(void)
     if (EF_U8(0x00126576u) == 0)
         return;
     if (EF_U8(0x00126577u) == 0) {
-        ((void (*)(void))EF_U32(0x00126620u + (uint32_t)EF_U8(0x00126576u) * 4u))();
+        guest_callptr0_x(EF_U32(0x00126620u + (uint32_t)EF_U8(0x00126576u) * 4u));
         if ((EF_S32(0x00126572u) >> 16) != -1)
             show_flight_info_421c0();
     }

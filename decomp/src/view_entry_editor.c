@@ -60,7 +60,7 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
     if (!entry->edit_text)
         return;
 
-    copy_string_9d749((ef_addr32)(uintptr_t)original_text, entry->edit_text);
+    copy_string_9d749(ef_guest_address(original_text), entry->edit_text);
     caret_index = strlen_ds(entry->edit_text);
     poll_pointer_device_ac854();
     previous_ui_x = g_ui_cursor_x;
@@ -81,13 +81,13 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
     do {
         wait_for_edit_key();
         status = (uint8_t)reset_with_saved_byte_109070(entry->edit_text,
-                                                      (ef_addr32)(uintptr_t)&caret_index,
-                                                      (ef_addr32)(uintptr_t)&insert_mode,
+                                                      ef_guest_address(&caret_index),
+                                                      ef_guest_address(&insert_mode),
                                                       entry->edit_limit);
         if (insert_mode != previous_insert_mode) {
             previous_insert_mode = insert_mode;
-            select_video_mode_acac0((ef_addr32)(uintptr_t)(insert_mode != 0 ?
-                                    g_view_edit_insert_mode : g_view_edit_overwrite_mode));
+            select_video_mode_acac0(ef_guest_address((insert_mode != 0 ?
+                                    g_view_edit_insert_mode : g_view_edit_overwrite_mode)));
         }
         update_widget_metrics_a63c0(address);
         if (entry->edit_inner_width < (int32_t)entry->width - 2) {
@@ -102,7 +102,7 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
     } while (status == 0);
 
     if (status == 2) {
-        copy_string_9d749(entry->edit_text, (ef_addr32)(uintptr_t)original_text);
+        copy_string_9d749(entry->edit_text, ef_guest_address(original_text));
         entry->edit_x = previous_edit_x;
     }
     clear_widget_dirty(address);

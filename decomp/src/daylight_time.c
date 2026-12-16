@@ -56,7 +56,7 @@ static int before_transition(ef_addr32 time_address, const ef_calendar_time *tim
 
     return day_order < 0 ||
            (day_order == 0 &&
-            triple_less_than(time_address, (ef_addr32)(uintptr_t)rule));
+            triple_less_than(time_address, ef_guest_address(rule)));
 }
 
 /* 0x10e97f, 691 bytes. Evaluate the daylight-saving rules in chronological
@@ -69,8 +69,8 @@ uint32_t apply_daylight_time_10e97f(ef_addr32 time_address)
     if (EF_U8(g_time_zone_daylight_label)) {
         const ef_time_zone_rule *first = &g_time_zone_daylight_start;
         const ef_time_zone_rule *last = &g_time_zone_daylight_end;
-        int reversed = compare_dates_10e957((ef_addr32)(uintptr_t)first,
-                                            (ef_addr32)(uintptr_t)last,
+        int reversed = compare_dates_10e957(ef_guest_address(first),
+                                            ef_guest_address(last),
                                             (uint32_t)time->year);
         int leap = is_leap_year((int32_t)((uint32_t)time->year + 1900u));
         const int16_t *months = leap ? g_calendar_leap_month_offsets :

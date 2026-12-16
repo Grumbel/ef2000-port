@@ -75,40 +75,40 @@ void load_pylon_config_69094(ef_addr32 name)
     }
     if (EF_U8(CUSTOM_LOADOUT) != 0u && guest_strcmp(MISSION_NAME, CUSTOM_CFG_TEXT) == 0) {
         set_handler_9854c();
-        load_data_file_f6a8(0x001a53c2u, GROUP_LIST, (ef_addr32)(uintptr_t)&header, 0x00137958u,
+        load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&header), 0x00137958u,
                             0x001f6f34u, 0x001f6f30u, 0x001f6f32u, 0x001f6f36u, CUSTOM_CFG_TEXT);
         aircraft = EF_U32(GROUP_LIST);
         for (i = 0; i < PYLON_SLOTS; i++)
             set_pylon((uint32_t)i, EF_U8(EF_U32(aircraft + 0x13u) + (uint32_t)i + AIRCRAFT_STORES));
         return;
     }
-    build_path_with_name_e7cec(CFG_DIR_TEXT, name, EMPTY_TEXT, (ef_addr32)(uintptr_t)path);
-    size = ((ef_file_size_hook)(uintptr_t)EF_U32(FILE_SIZE_HOOK))((ef_addr32)(uintptr_t)path);
+    build_path_with_name_e7cec(CFG_DIR_TEXT, name, EMPTY_TEXT, ef_guest_address(path));
+    size = ((ef_file_size_hook)(uintptr_t)EF_U32(FILE_SIZE_HOOK))(ef_guest_address(path));
     if (size == 0u) {
-        copy_string_9d749((ef_addr32)(uintptr_t)path, name);
-        size = ((ef_file_size_hook)(uintptr_t)EF_U32(FILE_SIZE_HOOK))((ef_addr32)(uintptr_t)path);
+        copy_string_9d749(ef_guest_address(path), name);
+        size = ((ef_file_size_hook)(uintptr_t)EF_U32(FILE_SIZE_HOOK))(ef_guest_address(path));
         if (size == 0u) {
-            guest_fn_a4342_va((ef_addr32)(uintptr_t)message, LOAD_ERROR_TEXT,
-                              (ef_addr32)(uintptr_t)path);
-            ((ef_error_hook)(uintptr_t)EF_U32(ERROR_HOOK))((ef_addr32)(uintptr_t)message);
+            guest_fn_a4342_va(ef_guest_address(message), LOAD_ERROR_TEXT,
+                              ef_guest_address(path));
+            ((ef_error_hook)(uintptr_t)EF_U32(ERROR_HOOK))(ef_guest_address(message));
         }
     }
     size++;
     text = arena_alloc_e2a94(size);
     if (text == 0u)
         ((ef_error_hook)(uintptr_t)EF_U32(ERROR_HOOK))(NO_MEMORY_TEXT);
-    ((ef_file_load_hook)(uintptr_t)EF_U32(FILE_LOAD_HOOK))((ef_addr32)(uintptr_t)path, text);
+    ((ef_file_load_hook)(uintptr_t)EF_U32(FILE_LOAD_HOOK))(ef_guest_address(path), text);
     EF_U8(text + size - 1u) = 0u;
     line = text;
     for (row = 0; row < PYLON_SLOTS; row++) {
         line = strstr_e7d27(line, PYLON_TEXT);
         if (line == 0u)
             break;
-        guest_fn_df26f_x(line, PYLON_FORMAT, (ef_addr32)(uintptr_t)message,
-                         (ef_addr32)(uintptr_t)&slot, (ef_addr32)(uintptr_t)store);
+        guest_fn_df26f_x(line, PYLON_FORMAT, ef_guest_address(message),
+                         ef_guest_address(&slot), ef_guest_address(store));
         for (i = 0; i < STORE_NAMES; i++) {
             EF_U16(PYLON_RECORDS + (uint32_t)slot * PYLON_RECORD_SIZE + 1u) = 0u;
-            if (guest_strcmp((ef_addr32)(uintptr_t)store, EF_U32(STORE_NAME_TABLE + (uint32_t)i * 4u)) == 0) {
+            if (guest_strcmp(ef_guest_address(store), EF_U32(STORE_NAME_TABLE + (uint32_t)i * 4u)) == 0) {
                 set_pylon((uint32_t)slot, (uint32_t)i);
                 break;
             }

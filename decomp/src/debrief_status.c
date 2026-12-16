@@ -53,9 +53,9 @@ void show_debrief_status_7bc40(ef_addr32 widget)
         resize_widget_a520c(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xaf, 0);
     }
 
-    tally_unit_records_11560(0, (int16_t)EF_U16(DEBRIEF_GROUP), member, (ef_addr32)(uintptr_t)&kills,
-                             (ef_addr32)(uintptr_t)&home, (ef_addr32)(uintptr_t)&percent,
-                             (ef_addr32)(uintptr_t)&ready, (ef_addr32)(uintptr_t)&missing);
+    tally_unit_records_11560(0, (int16_t)EF_U16(DEBRIEF_GROUP), member, ef_guest_address(&kills),
+                             ef_guest_address(&home), ef_guest_address(&percent),
+                             ef_guest_address(&ready), ef_guest_address(&missing));
     if (member == 0)
         EF_U16(DEBRIEF_PERCENT) = (uint16_t)percent;
     percent = (int16_t)EF_U16(DEBRIEF_PERCENT);
@@ -76,15 +76,15 @@ void show_debrief_status_7bc40(ef_addr32 widget)
 
     screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);
     status = find_widget_checked_a78bc(screen, 0x00187ca4u); /* "status" */
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00187cacu, /* "%s" */
+    guest_sprintf_a4342(ef_guest_address(text), 0x00187cacu, /* "%s" */
                         missing == 1 ? 0x0013210au : 0x00132113u); /* "VERMISST" / "AKTIV" */
-    show_widget_a7588(status, (ef_addr32)(uintptr_t)text);
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00187cb0u, (int32_t)kills); /* "%d" */
-    apply_to_widget_a75b4(screen, 0x00187cb4u, (ef_addr32)(uintptr_t)text); /* "nenemy" */
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00187cbcu, (int32_t)percent); /* "%d%%" */
-    apply_to_widget_a75b4(screen, 0x00187cc4u, (ef_addr32)(uintptr_t)text); /* "destpercent" */
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00187cb0u, (int32_t)ready);
-    apply_to_widget_a75b4(screen, 0x00187cd0u, (ef_addr32)(uintptr_t)text); /* "additional" */
-    guest_sprintf_a4342((ef_addr32)(uintptr_t)text, 0x00187cbcu, (int32_t)score);
-    apply_to_widget_a75b4(screen, 0x00187cdcu, (ef_addr32)(uintptr_t)text); /* "overall" */
+    show_widget_a7588(status, ef_guest_address(text));
+    guest_sprintf_a4342(ef_guest_address(text), 0x00187cb0u, (int32_t)kills); /* "%d" */
+    apply_to_widget_a75b4(screen, 0x00187cb4u, ef_guest_address(text)); /* "nenemy" */
+    guest_sprintf_a4342(ef_guest_address(text), 0x00187cbcu, (int32_t)percent); /* "%d%%" */
+    apply_to_widget_a75b4(screen, 0x00187cc4u, ef_guest_address(text)); /* "destpercent" */
+    guest_sprintf_a4342(ef_guest_address(text), 0x00187cb0u, (int32_t)ready);
+    apply_to_widget_a75b4(screen, 0x00187cd0u, ef_guest_address(text)); /* "additional" */
+    guest_sprintf_a4342(ef_guest_address(text), 0x00187cbcu, (int32_t)score);
+    apply_to_widget_a75b4(screen, 0x00187cdcu, ef_guest_address(text)); /* "overall" */
 }

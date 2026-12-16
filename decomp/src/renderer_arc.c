@@ -88,7 +88,7 @@ void draw_indexed_arc_c9734(uint32_t index, uint32_t y, uint32_t x, uint32_t sta
         } while (!reached_end);
 
         stream.count = (uint16_t)(vertex + 1);
-        render_index_stream_c4d43((ef_addr32)(uintptr_t)&stream);
+        render_index_stream_c4d43(ef_guest_address(&stream));
     }
 }
 #endif

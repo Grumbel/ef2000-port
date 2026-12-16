@@ -59,7 +59,7 @@ uint16_t prompt_name_27fec(ef_addr32 key, ef_addr32 fallback, int32_t row, int32
     int16_t w = (int16_t)half_width;
     ef_addr32 target = find_key_checked_a7f64(key);
     uint8_t buffer[PROMPT_BUFFER + 4];
-    ef_addr32 text = (ef_addr32)(uintptr_t)buffer;
+    ef_addr32 text = ef_guest_address(buffer);
     uint8_t editing = 1;
     int16_t length = 0;
 

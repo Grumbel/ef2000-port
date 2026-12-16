@@ -113,7 +113,7 @@ void start_session_34ca4(void)
     EF_U8(0x0019f5aeu) = 0;
     guest_fn_a41d0();
     EF_U8(0x0019f5a4u) = 0;
-    EF_U32(0x0019f334u) = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
+    EF_U32(0x0019f334u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
 }
 
 /* 0x34ea4, 139 bytes. Clear the session flags and check the device state in mode 3. */
@@ -145,8 +145,8 @@ void end_session_34e18(void)
         EF_U8(0x0019f5aeu) = 0;
         guest_fn_a41c8();
         if (EF_U8(0x0013578cu) != 0 && EF_U8(0x001357c8u) != 0) {
-            EF_U32(0x0019f334u) = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
-            while (((uint32_t (*)(void))EF_U32(0x0015b620u))() - EF_U32(0x0019f334u) < 0x64u)
+            EF_U32(0x0019f334u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
+            while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) - EF_U32(0x0019f334u) < 0x64u)
                 guest_fn_a4030();
         }
         if (EF_U8(0x0013578cu) != 0) {

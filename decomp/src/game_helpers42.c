@@ -23,12 +23,12 @@ void select_mode_from_record_45a4(void)
     uint16_t sel_e = 0;
     uint16_t sel_f = 0;
 
-    build_default_path_9c980((ef_addr32)(uintptr_t)path);
-    guest_fn_9ca57((ef_addr32)(uintptr_t)path, 0x0017f6a4u);
-    guest_fn_9ca57((ef_addr32)(uintptr_t)path, 0x00125828u);
-    guest_fn_105a4((ef_addr32)(uintptr_t)&first, (ef_addr32)(uintptr_t)&category,
-                   (ef_addr32)(uintptr_t)&third, (ef_addr32)(uintptr_t)&fourth,
-                   (ef_addr32)(uintptr_t)path);
+    build_default_path_9c980(ef_guest_address(path));
+    guest_fn_9ca57(ef_guest_address(path), 0x0017f6a4u);
+    guest_fn_9ca57(ef_guest_address(path), 0x00125828u);
+    guest_fn_105a4(ef_guest_address(&first), ef_guest_address(&category),
+                   ef_guest_address(&third), ef_guest_address(&fourth),
+                   ef_guest_address(path));
     if ((category >= 5 && category < 8) || (category > 0x13 && category <= 0x15))
         group_a = 1;
     else if (category >= 8 && category <= 0x13)

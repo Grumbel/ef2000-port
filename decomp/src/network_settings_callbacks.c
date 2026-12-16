@@ -13,7 +13,7 @@ void net_new_baud_335c0(ef_addr32 widget)
     clear_session_34ea4();
     shutdown_device_a3da0();
     if (guest_fn_df26f_x(EF_U32(widget + 0x27u), 0x00182bbcu,
-                        (ef_addr32)(uintptr_t)&parsed) != 1 ||
+                        ef_guest_address(&parsed)) != 1 ||
         parsed < 1 || parsed > 4)
         parsed = 0;
     EF_U8(0x0015f07fu) = (uint8_t)((uint32_t)parsed - 1u);

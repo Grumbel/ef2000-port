@@ -27,10 +27,9 @@ void draw_centered_entries_27544(ef_addr32 list, int16_t y, int32_t step)
 
         if (text == 0)
             break;
-        width = (int16_t)((uint32_t (*)(ef_addr32))EF_U32(0x0019b430u))(text);
+        width = (int16_t)guest_callptr_eax_ret_x(EF_U32(0x0019b430u), (uint32_t)text);
         half = (width - (width >> 31)) >> 1;
-        ((void (*)(uint8_t, int16_t, int16_t, ef_addr32))EF_U32(0x0019b434u))(
-            EF_U8(entry + 4u), (int16_t)(0xa0 - half), (int16_t)row, text);
+        guest_callptr4_x(EF_U32(0x0019b434u), (uint32_t)(EF_U8(entry + 4u)), (uint32_t)((int16_t)(0xa0 - half)), (uint32_t)((int16_t)row), (uint32_t)text);
         i++;
         row += step;
     }
@@ -55,8 +54,8 @@ void run_progress_delay_34d50(void)
     EF_U16(0x001357b2u) = 7;
     for (step = 0; step < 0x3c; step++) {
         guest_fn_a3eac_args(0x00125921u, 0x14u);
-        EF_U32(0x0019f338u) = ((uint32_t (*)(void))EF_U32(0x0015b620u))();
-        while (((uint32_t (*)(void))EF_U32(0x0015b620u))() - EF_U32(0x0019f338u) < 5u)
+        EF_U32(0x0019f338u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
+        while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) - EF_U32(0x0019f338u) < 5u)
             ;
     }
 }

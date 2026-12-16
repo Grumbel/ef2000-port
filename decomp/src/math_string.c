@@ -211,6 +211,22 @@ void adjust_list_e6818(ef_addr32 head)
     }
 }
 
+/* 0xe7f60, 68 bytes, the 0x15b268 hook installed by 0xe7fa4 (stdcall,
+ * ret 8). Map the integer parts of the object position Z, X through the
+ * 2x2 matrix at 0x15ffda (Q15) and pass the result to the hook 0x464360
+ * in EAX, EDX. */
+void project_position_e7f60(uint32_t z, uint32_t x)
+{
+    int32_t a = (int32_t)z >> 16;
+    int32_t d = (int32_t)x >> 16;
+    int32_t first = (int32_t)((uint32_t)EF_S32(0x0015ffe2u) * (uint32_t)a
+                              + (uint32_t)EF_S32(0x0015ffdau) * (uint32_t)d) >> 15;
+    int32_t second = (int32_t)((uint32_t)a * (uint32_t)EF_S32(0x0015fffau)
+                               + (uint32_t)d * (uint32_t)EF_S32(0x0015fff2u)) >> 15;
+
+    guest_callptr_eaxedx_x(EF_U32(0x00464360u), (uint32_t)first, (uint32_t)second);
+}
+
 /* 0xe7fa4, 19 bytes. Dword 0x464360 = EAX, dword 0x15b268 = 0xe7f60. */
 void install_handler_e7fa4(uint32_t value)
 {

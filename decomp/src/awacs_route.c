@@ -172,8 +172,8 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 		tx = (int16_t)(int32_t)truncate_9d72c(orbit_x);
 		memcpy(time_words, &orbit_time, sizeof time_words);
 		guest_fn_b59a8(flight, 0, 0, (uint32_t)tx, (uint32_t)ty, (uint32_t)(int32_t)cruise,
-			       time_words[0], time_words[1], (ef_addr32)(uintptr_t)table_a,
-			       (ef_addr32)(uintptr_t)table_b, 6, 1, 7);
+			       time_words[0], time_words[1], ef_guest_address(table_a),
+			       ef_guest_address(table_b), 6, 1, 7);
 
 		speed = (int16_t)(int32_t)truncate_9d72c(EF_F64(TYPE_SPEED + TYPE_RECORD_SIZE * EF_U8(flight)) * 1.942);
 		EF_U16(flight + FLIGHT_SPEED) =
@@ -328,8 +328,8 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 	flight = EF_U32(group + GROUP_FLIGHTS);
 	EF_U32(flight + FLIGHT_ROUTE) = waypoints;
 	plan_orbit_route_b59a8(flight, EF_S16(station + STATION_X), EF_S16(station + STATION_Y),
-		centre_x, centre_y, cruise, heading, (ef_addr32)(uintptr_t)shape_x,
-		(ef_addr32)(uintptr_t)shape_y, 6, 1, 7);
+		centre_x, centre_y, cruise, heading, ef_guest_address(shape_x),
+		ef_guest_address(shape_y), 6, 1, 7);
 
 	flight = EF_U32(group + GROUP_FLIGHTS);
 	speed = (int16_t)(int32_t)truncate_9d72c(

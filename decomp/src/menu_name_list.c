@@ -11,7 +11,7 @@
 void refresh_menu_name_list_347bc(ef_addr32 root)
 {
     char text[16];
-    ef_addr32 buffer = (ef_addr32)(uintptr_t)text;
+    ef_addr32 buffer = ef_guest_address(text);
     ef_addr32 widget = find_widget_checked_a78bc(root, 0x00182e58u);
     uint32_t offset;
     uint32_t value;

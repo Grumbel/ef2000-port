@@ -29,7 +29,7 @@ static void parse_asset(uint32_t wrong_mode, uint32_t too_long,
                         void (*select_buffer)(void))
 {
     char path[100];
-    ef_addr32 buffer = (ef_addr32)(uintptr_t)path;
+    ef_addr32 buffer = ef_guest_address(path);
     if ((int16_t)EF_U16(SCRIPT_MODE) != 12)
         report(wrong_mode, 2u);
     gui_script_next_token_f46cc();

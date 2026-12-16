@@ -1487,6 +1487,73 @@ static void run_object_stream_rotated(uint32_t index, ef_addr32 cursor)
     run_object_stream_guarded(cursor + 2u, shape_stream_run);
 }
 
+/* The 0x15b268 hook (stdcall X, Z) sets the axis vector at 0x15b258:
+ * 0xc58cc resets it to the vertical, 0xe7f60 takes the terrain normal. */
+static void call_axis_hook(uint32_t x, uint32_t z)
+{
+    ef_addr32 hook = EF_U32(0x0015b268u);
+
+    switch (hook) {
+    case 0x000c58ccu: reset_clip_bounds_c58cc(z, x); break;
+    case 0x000e7f60u: project_position_e7f60(z, x); break;
+    default: guest_callptr0_x(hook); break;
+    }
+}
+
+/* 0xc58f2: the Q15 matrix I - v v^T of the axis vector v at 0x15b258,
+ * stored row by row at 0x15b210. */
+static void build_axis_matrix(void)
+{
+    int32_t v[3];
+    uint32_t row, column;
+
+    v[0] = EF_S32(0x0015b258u);
+    v[1] = EF_S32(0x0015b25cu);
+    v[2] = EF_S32(0x0015b260u);
+    for (row = 0; row < 3u; row++)
+        for (column = 0; column < 3u; column++) {
+            int32_t product = (int32_t)((uint32_t)v[row] * (uint32_t)v[column]) >> 15;
+            int32_t value = -product + (row == column ? 0x7fff : 0);
+
+            EF_S32(0x0015b210u + (row * 3u + column) * 4u) = value;
+        }
+}
+
+static void run_axis_object_detail(ef_addr32 cursor)
+{
+    shape_stream_run(cursor);
+    install_graphics_dispatch_c448b();
+    EF_U32(0x0015918cu) = 0xffffffffu;
+}
+
+/* 0xc57e7: an object aligned to the axis vector gets
+ * view * (rotation * axis << 9), with the renderer tables of the screen
+ * pair at 0x15b264 while its stream runs. */
+static void run_object_stream_axis(uint32_t index, ef_addr32 cursor)
+{
+    uint32_t i;
+
+    build_rotation_matrix_fcd20(EF_U16(OBJECT_ANGLE_X + index * 2u),
+                                EF_U16(OBJECT_ANGLE_Y + index * 2u),
+                                EF_U16(OBJECT_ANGLE_Z + index * 2u));
+    call_axis_hook(EF_U32(OBJECT_X + index * 4u), EF_U32(OBJECT_Z + index * 4u));
+    build_axis_matrix();
+    for (i = 0; i < 9u; i++)
+        EF_U32(0x0015b210u + i * 4u) <<= 9;
+    matrix_mul_fcffb(0x001590e4u, 0x0015b210u, 0x0015b234u);
+    matrix_mul_transposed_fceb4(0x001590c0u, 0x0015b234u, 0x00159108u);
+    ACTIVE_PARAMETER = EF_U8(OBJECT_FLAGS + index);
+    EF_U32(0x00158f48u) = EF_U16(OBJECT_PAGE + index * 2u);
+    select_shade_table_c47e0(index);
+    patch_object_position_c4824(index);
+    EF_S32(0x0015918cu) = EF_S16(0x0015b264u);
+    setup_renderer_tables_c4412(EF_U16(0x0015b266u));
+    EF_U32(0x00159168u) = EF_U32(0x00159160u);
+    EF_U32(0x00159174u) = EF_U32(0x0015916cu);
+    EF_U32(0x00159180u) = EF_U32(0x00159178u);
+    run_object_stream_guarded(cursor + 2u, run_axis_object_detail);
+}
+
 /* 0xc59da and 0xc5a54: a distant object is a single dot in its first
  * colour, drawn through the point hooks 0xfc898 and 0xfc894. The second
  * form accepts points on the right and bottom clip edges. */
@@ -1536,6 +1603,7 @@ static void render_object_stream(uint32_t index, ef_addr32 continuations)
     switch (next) {
     case 0x000c559du: run_object_stream_unrotated(index, cursor); break;
     case 0x000c56cbu: run_object_stream_rotated(index, cursor); break;
+    case 0x000c57e7u: run_object_stream_axis(index, cursor); break;
     case 0x000c59dau: draw_object_dot(index, cursor, 0); break;
     case 0x000c5a54u: draw_object_dot(index, cursor, 1); break;
     default: guest_callptr0_x(next); break;
@@ -1550,6 +1618,12 @@ void render_object_stream_a_c5551(uint32_t index)
 void render_object_stream_b_c5681(uint32_t index)
 {
     render_object_stream(index, 0x000c56bbu);
+}
+
+/* 0xc579d, the drawing half of 0xc5764 (continuations at 0xc57d7). */
+void render_object_stream_c_c579d(uint32_t index)
+{
+    render_object_stream(index, 0x000c57d7u);
 }
 
 #endif

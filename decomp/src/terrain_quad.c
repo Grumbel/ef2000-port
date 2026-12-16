@@ -57,6 +57,6 @@ void render_terrain_quad(ef_addr32 stream)
 
     for (i = 0; i < 8u; ++i)
         g_terrain_colour_quad.vertex_words[i] = quad->vertex_words[i];
-    render_colour_stream_c49c4((ef_addr32)(uintptr_t)&g_terrain_colour_quad);
+    render_colour_stream_c49c4(ef_guest_address(&g_terrain_colour_quad));
     g_terrain_previous_quad_index = g_terrain_current_quad_index;
 }

@@ -5,6 +5,7 @@
  * (0x11d3f0) and its decimal digit conversion (0x120560). */
 
 #include "ef_abi.h"
+#include "ef_guest_memory.h"
 
 #include <math.h>
 #include <stdint.h>
@@ -50,7 +51,7 @@ char *convert_double_digits_120560(double value, int32_t ndigits, int32_t *dec,
     *sign = 0;
     *dec = 0;
     if (format_nonfinite_double(((uint32_t *)&value)[0], ((uint32_t *)&value)[1],
-                                (ef_addr32)(uintptr_t)buf) != 0u)
+                                ef_guest_address(buf)) != 0u)
         return buf;
     mantissa[0] = 0;
     mantissa[1] = 0;
@@ -61,7 +62,7 @@ char *convert_double_digits_120560(double value, int32_t ndigits, int32_t *dec,
             *sign = -1;
             ((uint8_t *)&value)[7] ^= 0x80u;
         }
-        frexp_120a60(0u, 0u, 0u, 0u, value, (ef_addr32)(uintptr_t)dec);
+        frexp_120a60(0u, 0u, 0u, 0u, value, ef_guest_address(dec));
         /* Binary to decimal exponent: |e| * 3 / 10, rounded. */
         estimate = *dec;
         if (estimate < 0)
@@ -76,13 +77,13 @@ char *convert_double_digits_120560(double value, int32_t ndigits, int32_t *dec,
             if (ndigits > DIGIT_LIMIT)
                 ndigits = DIGIT_LIMIT;
             limited = 0;
-            if (0.0 == modf_10d9c6(value, (uint32_t)(uintptr_t)&whole) &&
+            if (0.0 == modf_10d9c6(value, ef_guest_address(&whole)) &&
                 ndigits > estimate) {
                 limited = 1;
                 ndigits = estimate;
             }
             rounded = round_at_decimal_exponent(*dec, value, ndigits,
-                                                (ef_addr32)(uintptr_t)mantissa);
+                                                ef_guest_address(mantissa));
             if (rounded != 0) {
                 *dec += rounded;
                 if (fmt == FIXED_FORMAT || limited != 0)
@@ -92,7 +93,7 @@ char *convert_double_digits_120560(double value, int32_t ndigits, int32_t *dec,
                 else if (ndigits > DIGIT_LIMIT)
                     ndigits = DIGIT_LIMIT;
                 if (round_at_decimal_exponent(*dec, value, ndigits,
-                                              (ef_addr32)(uintptr_t)mantissa) > 0) {
+                                              ef_guest_address(mantissa)) > 0) {
                     ++*dec;
                     ++ndigits;
                 }
@@ -109,8 +110,8 @@ char *convert_double_digits_120560(double value, int32_t ndigits, int32_t *dec,
         ndigits = 1;
     else if (ndigits > DIGIT_LIMIT + 1)
         ndigits = DIGIT_LIMIT + 1;
-    u64_to_digits_10e2f5((ef_addr32)(uintptr_t)mantissa,
-                         (ef_addr32)(uintptr_t)digits, (uint32_t)ndigits);
+    u64_to_digits_10e2f5(ef_guest_address(mantissa),
+                         ef_guest_address(digits), (uint32_t)ndigits);
     src = digits;
     dst = buf;
     while ((*dst++ = *src++) != '\0') {
@@ -139,7 +140,7 @@ char *format_float_field_11d3f0(char *out, const double *value, int32_t precisio
 
     if (format_nonfinite_double(((const uint32_t *)value)[0],
                                 ((const uint32_t *)value)[1],
-                                (ef_addr32)(uintptr_t)digits) != 0u) {
+                                ef_guest_address(digits)) != 0u) {
         char *dst = out;
         length = 0;
         while (digits[length] != '\0') {
@@ -191,9 +192,9 @@ char *format_float_field_11d3f0(char *out, const double *value, int32_t precisio
     else if (plus != 0)
         *cursor++ = '+';
     if (mode == EXPONENT_FORMAT) {
-        cursor = (char *)(uintptr_t)layout_digits_11d322(
-            (uint32_t)(uintptr_t)cursor, (uint32_t)(uintptr_t)digits,
-            scale, ndigits - scale);
+        cursor = (char *)ef_guest_memory_ptr(layout_digits_11d322(
+            ef_guest_address(cursor), ef_guest_address(digits),
+            scale, ndigits - scale));
         length = (int32_t)(cursor - out);
         if (exp_char != 0 && length < width) {
             *cursor++ = (char)exp_char;
@@ -201,22 +202,22 @@ char *format_float_field_11d3f0(char *out, const double *value, int32_t precisio
         }
         if (!is_zero_double(&scaled))
             dec -= scale;
-        length += (int32_t)format_signed_11d27b((uint32_t)(uintptr_t)cursor, dec,
+        length += (int32_t)format_signed_11d27b(ef_guest_address(cursor), dec,
                                                 exp_width, width - length);
     } else if (width < dec + 1 + ndigits + (int32_t)(cursor - out)) {
         length = width + 1;
     } else {
-        cursor = (char *)(uintptr_t)layout_digits_11d322(
-            (uint32_t)(uintptr_t)cursor, (uint32_t)(uintptr_t)digits,
-            dec, ndigits);
+        cursor = (char *)ef_guest_memory_ptr(layout_digits_11d322(
+            ef_guest_address(cursor), ef_guest_address(digits),
+            dec, ndigits));
         length = (int32_t)(cursor - out);
     }
 finish:
     if (length > width)
         goto overflow;
-    right_align_number_11d385((uint32_t)(uintptr_t)out, length, width);
+    right_align_number_11d385(ef_guest_address(out), length, width);
     return out;
 overflow:
-    fill_bytes_b3fb0((ef_addr32)(uintptr_t)out, '*', (uint32_t)width);
+    fill_bytes_b3fb0(ef_guest_address(out), '*', (uint32_t)width);
     return out;
 }

@@ -106,7 +106,7 @@ void update_frame_delta_a4138(void)
     uint16_t delta;
 
     EF_U16(0x001357d8u) = previous;
-    current = (uint16_t)(((uint32_t (*)(void))EF_U32(0x0015b620u))() - EF_U16(0x00136dd4u));
+    current = (uint16_t)(guest_callptr0_ret_x(EF_U32(0x0015b620u)) - EF_U16(0x00136dd4u));
     EF_U16(0x001357d6u) = current;
     delta = (uint16_t)(current - previous);
     if (delta > 0x64)
@@ -129,7 +129,7 @@ uint8_t start_device_a41dc(void)
         return 1;
     if (EF_U8(0x00136bc8u) == 0) {
         start_device_a42d0();
-        EF_U32(0x00136bccu) = ((uint32_t (*)(void))EF_U32(0x0015b620u))() + 10u;
+        EF_U32(0x00136bccu) = guest_callptr0_ret_x(EF_U32(0x0015b620u)) + 10u;
     }
     guest_fn_a4104();
     mode = EF_U8(0x001357c8u);

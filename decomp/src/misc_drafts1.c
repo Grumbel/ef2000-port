@@ -9788,7 +9788,7 @@ void handle_event_record_a348c(uint32_t index)
     case 6:
         if (EF_U8(ptr) == EF_U16(0x001357aeu)) {
             g_comms_initial_clock_dx = EF_U16(rec + 0xbu);
-            g_comms_initial_tick = ((uint32_t (*)(void))g_clock_callback)() - g_comms_initial_clock_dx;
+            g_comms_initial_tick = guest_callptr0_ret_x(g_clock_callback) - g_comms_initial_clock_dx;
         }
         return;
     default:
@@ -11313,7 +11313,7 @@ void send_packets_3617c(uint32_t total, uint32_t flag)
     recompute_total_a4030();
     mark_matching_slots_35f04();
     run_idle_callback_a41a0();
-    EF_U32(0x0019f338u) = ((uint32_t (*)(void))g_clock_callback)();
+    EF_U32(0x0019f338u) = guest_callptr0_ret_x(g_clock_callback);
 }
 
 /* 0xd6e58, 303 bytes. Initialise the sound driver. When both configuration bytes 0x15bac6 and 0x15bac7 are zero clear the three state bytes (0x15bac4, 0x15bac6, 0x15bac7) and return -1. Otherwise, unless already initialised (byte 0x15bac4), initialise the module (0xd6dc4), program the driver settings (0x101e14: 1/0x5622, 0/0x64, 8/0, 7/1, 4/0xe), open the device description at 0x420e0c (0x1024b4; a failure shuts down 0x101ddc, clears the state bytes and reports 0x18f938 with dword 0x15bac8) and create, check (report 0x18f950 when missing) and reset the 14 voice handles in dword table 0x420dd0 (0x102a98, 0x102590, 0x102670), then set byte 0x15bac4. Returns 0 on success. */
@@ -12842,7 +12842,7 @@ void maybe_radio_call_6f48(ef_addr32 a, ef_addr32 b)
 /* 0x7e670, 229 bytes. Run the unit setup passes for up to 0x4074 clock ticks (clock hook 0x15b620): after 0xe2988(0x1e), repeat { for every unit (count word 0x2119f4, 0x7489c) that is not flagged (bit 3 of +0x24), whose owner word (+0x16 high) is not 0xff and differs from byte 0x1a666b (an owner of 0xfe first becomes 0x1a666b), count it and run 0x545b8(unit, 1); then 0x581b0 and 0x58094 } while some unit was handled, word 0x126518 is zero and the deadline has not passed. Report the number of units still handled through the error hook (0x18866c) when the word 0x126518 is zero. Returns 1. */
 uint32_t run_unit_setup_7e670(void)
 {
-    uint32_t deadline = ((uint32_t (*)(void))g_clock_callback)() + 0x4074u;
+    uint32_t deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
     uint32_t count;
     int16_t i;
     guest_fn_e2988(0x1eu);
@@ -12865,7 +12865,7 @@ uint32_t run_unit_setup_7e670(void)
         }
         get_net_data_581b0();
         guest_fn_58094();
-    } while ((uint16_t)count != 0u && EF_U16(0x00126518u) == 0u && ((uint32_t (*)(void))g_clock_callback)() < deadline);
+    } while ((uint16_t)count != 0u && EF_U16(0x00126518u) == 0u && guest_callptr0_ret_x(g_clock_callback) < deadline);
     if ((uint16_t)count != 0u && EF_U16(0x00126518u) == 0u)
         guest_callptr2_x(g_gui_error_hook, 0x0018866cu, (uint32_t)(int32_t)(int16_t)count);
     return 1u;
@@ -21612,6 +21612,15 @@ void load_parameters_scale_entry_c5648(uint32_t index)
 {
     load_object_parameters(index);
     scale_entry_c565e(index);
+}
+
+/* 0xc5764, the third object type's entry: the same parameter load and
+ * scaling, then draw through 0xc579d. */
+void load_parameters_scale_entry_c5764(uint32_t index)
+{
+    load_object_parameters(index);
+    if (scale_renderer_coordinates(index))
+        guest_callptr_ebxesi_x(0xc579du, 0x28u, index);
 }
 
 /* 0x23b, 44 bytes. X-32 break fragment: EAX is the requested logical break; SKIP represents incoming CF|ZF. Unless skipped, INT 21h AX=0x3508 receives the request in ECX. Save returned EAX at 0x132a40 and returned ECX (the committed rounded break) at 0x120cd0. Exchange the requested logical break with 0x132a30. Carry indicates service failure. Historical function name retained. */
