@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef struct EF_PACKED ef_terrain_index_quad {
     uint16_t index;
@@ -21,11 +22,11 @@ EF_STATIC_ASSERT(ef_terrain_colour_quad_shades, offsetof(ef_terrain_colour_quad,
 EF_STATIC_ASSERT(ef_terrain_colour_quad_words, offsetof(ef_terrain_colour_quad, vertex_words) == 6);
 EF_STATIC_ASSERT(ef_terrain_colour_quad_size, sizeof(ef_terrain_colour_quad) == 22);
 
-extern uint8_t g_terrain_use_quad_shades;
-extern uint8_t g_terrain_reverse_quad_shades;
-extern uint16_t g_terrain_previous_quad_index;
-extern uint16_t g_terrain_current_quad_index;
+#ifdef EF_DECOMP_NATIVE
+#define g_terrain_colour_quad (*(ef_terrain_colour_quad *)ef_guest_memory_ptr(0x0015bad8u))
+#else
 extern ef_terrain_colour_quad g_terrain_colour_quad;
+#endif
 
 /* 0xd8170, 329 bytes including its two out-of-line branches. */
 void render_terrain_quad(ef_addr32 stream)

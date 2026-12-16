@@ -55,6 +55,9 @@ void guest_fn_a94e4_x(uint32_t rec, uint32_t edx_in) { (void)edx_in; advance_pla
 
 void guest_fn_f3b78(void) { process_command_dispatch_loop(); }
 
+/* 0xd2584 takes the word list in ESI and the count in ECX. */
+void guest_fn_d2584(ef_addr32 list, uint32_t count) { build_render_object_d2584(list, count); }
+
 /* 0xa45b3 random generator, AX result. */
 uint16_t guest_read_selector_word(void) { return (uint16_t)step_generator_a45b3(); }
 

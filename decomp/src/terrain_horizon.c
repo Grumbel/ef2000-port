@@ -36,8 +36,13 @@ EF_STATIC_ASSERT(horizon_clip_count, offsetof(ef_horizon_clip_polygon, count) ==
 EF_STATIC_ASSERT(horizon_clip_vertices, offsetof(ef_horizon_clip_polygon, vertices) == 4);
 EF_STATIC_ASSERT(horizon_clip_size, sizeof(ef_horizon_clip_polygon) == 24);
 
+#ifdef EF_DECOMP_NATIVE
+#define g_horizon_corners (*(ef_horizon_vertex (*)[4])ef_guest_memory_ptr(0x0015baf2u))
+#define g_horizon_clip_polygon (*(ef_horizon_clip_polygon *)ef_guest_memory_ptr(0x0015bb16u))
+#else
 extern ef_horizon_vertex g_horizon_corners[4];
 extern ef_horizon_clip_polygon g_horizon_clip_polygon;
+#endif
 
 static int32_t project_horizon_rise(int32_t x)
 {
