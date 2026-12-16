@@ -600,7 +600,8 @@ void guest_fn_294ec(int16_t a0) { fire_unit_weapons_294ec(a0); }
 double guest_fn_6a5f0_x(int32_t a0, int32_t a1) { return indexed_object_distance(a0, a1); }
 void guest_fn_76b30(uint32_t a0, uint32_t a1, uint32_t a2) { attach_object_link_child(a0, a1, a2); }
 int16_t check_special_object_grid_link(int16_t a0) { return advance_to_nearby_object_6aa70(a0); }
-void clear_object_pair_reference(int16_t a0, int16_t a1, int32_t a2) { set_page_word_e7c50(a0, a1, a2); }
+/* The alias lists EAX, EBX, EDX: the word index arrives second, the value third. */
+void clear_object_pair_reference(int16_t a0, int16_t a1, int32_t a2) { set_page_word_e7c50(a0, (uint16_t)a2, a1); }
 void copy_navigation_record(ef_addr32 a0, ef_addr32 a1) { (void)copy_string_9d749(a0, a1); }
 void dispatch_indexed_object_event(int16_t a0, int16_t a1, int32_t a2, int32_t a3, int32_t a4) { draw_object_entries_46168(a0, a1, a2, a3, a4); }
 uint8_t dispatch_object_grid_link(int16_t a0, int16_t a1) { return assign_unit_object_6abac(a0, a1); }
