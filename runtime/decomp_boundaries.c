@@ -143,7 +143,12 @@ void guest_fn_103778(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(
 void guest_fn_1048b4(uint32_t first, uint32_t last) { native_menu_boundary(0x001048b4u); }
 void guest_fn_1052f0(uint32_t handle) { native_menu_boundary(0x001052f0u); }
 void guest_fn_1068b8(uint32_t a) { native_menu_boundary(0x001068b8u); }
-void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s) { native_menu_boundary(0x000106b0u); }
+/* 0x106b0 reads AX, EDX, ECX and the stack byte; EBX is overwritten. */
+void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s)
+{
+    (void)c;
+    pack_runtime_position((int16_t)a, (int32_t)b, (int32_t)d, (uint8_t)s);
+}
 uint32_t guest_fn_106be8_w(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00106be8u); return 0; }
 void guest_fn_10a9c(int32_t a, int32_t b) { native_menu_boundary(0x00010a9cu); }
 void guest_fn_114170(uint32_t a) { native_menu_boundary(0x00114170u); }

@@ -2021,4 +2021,6 @@
 
 #define g_campaign_render_flags (*(uint8_t *)ef_guest_memory_ptr(0x00159130u))
 
+#include "ef_native_globals_gen.h"
+
 #endif

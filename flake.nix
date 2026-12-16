@@ -399,6 +399,8 @@
         dontStrip = true;
         buildPhase = ''
           runHook preBuild
+          # The native global mappings are generated from ef_globals.h.
+          python3 tools/gen_native_globals.py --check
           ln -s ${decompObjects}/lib/ef2000/gcc-objects objects
           # The full archive is an inventory of recovered C, not a safe
           # standalone link unit: guest_callptr1/guest_io contain Watcom/DOS
