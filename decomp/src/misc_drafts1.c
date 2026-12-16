@@ -19552,7 +19552,7 @@ uint8_t row_within_reach_85420(int32_t unit)
 	memcpy(&a, ef_guest_memory_ptr(row + 0x71u), 8);
 	memcpy(&b, ef_guest_memory_ptr(0x00128591u + cl * 0xe5u), 8);
 	memcpy(&c99, ef_guest_memory_ptr(row + 0x99u), 8);
-	x = c99 / guest_fn_2ccf0_x(u, a, b);
+	x = c99 / record_term_2ccf0((uint32_t)u, cl, (uint32_t)u, 0u, a, b);
 	cls = b;
 	return (x * 0.5 > dist / cls) ? 1u : 0u;
 }
