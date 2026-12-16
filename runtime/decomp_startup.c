@@ -1864,12 +1864,18 @@ void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg)
 
 void guest_callptr4c_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    (void)fn;
-    (void)a;
-    (void)b;
-    (void)c;
-    (void)d;
-    stop_at_guest_boundary(0x000ea50cu);
+    /* Through the message hook at 0x132a74 (0xea50c, or 0xeb2c0 before the
+     * menus) the game reports a fatal error such as Gui.c SetIconText's
+     * "longer than old string" and leaves; the original exits there too. */
+    if (fn == EF_U32(0x00132a74u) && (fn == 0x000ea50cu || fn == 0x000eb2c0u)) {
+        char message[GUEST_FORMAT_MAX];
+
+        guest_format(message, a, b, c, d);
+        fflush(stdout);
+        fprintf(stderr, "ef2000-decomp: game error: %s\n", message);
+        _exit(1);
+    }
+    stop_at_guest_boundary(fn);
 }
 
 uint8_t guest_fn_e93dc_r(uint32_t source, uint32_t flags)

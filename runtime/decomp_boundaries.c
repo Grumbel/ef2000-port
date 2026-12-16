@@ -351,3 +351,27 @@ void guest_fn_983f8(void) { native_menu_boundary(0x000983f8u); }
 void guest_fn_98498(void) { native_menu_boundary(0x00098498u); }
 void guest_fn_d6080(void) { native_menu_boundary(0x000d6080u); }
 void guest_fn_d6c8c(void) { native_menu_boundary(0x000d6c8cu); }
+
+/* comms_initialize.c: the driver initializer installed at 0x136ba0.
+ * The native build has no IPX, serial or modem hardware.  The IPX
+ * initializer 0xed090 asks INT 2Fh AX=7A00h for IPX and returns status 3
+ * when it is absent; the game then reports the missing network itself.
+ * The other drivers still stop at their address. */
+uint8_t initialize_comms_driver(void)
+{
+    uint32_t driver = EF_U32(0x00136ba0u);
+
+    if (driver == 0x000ed090u)
+        return 3u;
+    native_menu_boundary(driver);
+    return 0u;
+}
+
+/* The comms clock at 0x15b620 returns BX and DX besides EAX; it is only
+ * reached after a driver initialized successfully. */
+uint64_t initialize_comms_clock(uint32_t upper_bx)
+{
+    (void)upper_bx;
+    native_menu_boundary(EF_U32(0x0015b620u));
+    return 0u;
+}

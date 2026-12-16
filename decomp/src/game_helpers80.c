@@ -87,7 +87,9 @@ ef_addr32 rebuild_child_dialog_34a98(ef_addr32 text)
     guest_fn_a3e04();
     guest_fn_34ea4_x();
     dialog = guest_open_named_dialog(0x00182e70u, 1);
-    set_children_bit6(dialog, 0);
+    /* DL still holds the 1 loaded for 0xa46cc, which preserves EDX:
+     * every message child is flagged first, then the two named ones. */
+    set_children_bit6(dialog, 1);
     guest_fn_a73cc(dialog, text, 0);
     guest_fn_a73cc(dialog, 0x00182e7cu, 0);
     guest_fn_a4dd0_x(dialog);

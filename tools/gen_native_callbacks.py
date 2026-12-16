@@ -67,7 +67,7 @@ def parse_params(text):
     return params
 
 
-def c_definitions(src):
+def c_definitions(src, returns=INTEGER_TYPES):
     found = {}
     for path in sorted(src.glob('*.c')):
         text = path.read_text(errors='replace')
@@ -76,7 +76,7 @@ def c_definitions(src):
             if ret.startswith('static') or ret.startswith('EF_'):
                 continue
             ret = ret.replace('extern ', '')
-            if ret not in INTEGER_TYPES:
+            if ret not in returns:
                 continue
             params = parse_params(match.group('params'))
             if params is None:
@@ -351,7 +351,9 @@ def direct_forwards(root, stubs, good):
     parameters (stack arguments included): call it instead of stopping."""
     functions = {int(row['addr'], 16): row['name']
                  for row in read_tsv(root / 'decomp/symbols/functions.tsv')}
-    definitions = c_definitions(root / 'decomp/src')
+    # A void stub may also call a body that returns a register pair
+    # (uint64_t): the stub's caller reads no result.
+    definitions = c_definitions(root / 'decomp/src', INTEGER_TYPES | {'uint64_t'})
     result = {}
     for name, (ret, params, address, _slots) in stubs.items():
         target = functions.get(address)
@@ -363,6 +365,8 @@ def direct_forwards(root, stubs, good):
         if any(kind is None or kind.group(1) not in INTEGER_TYPES for kind in kinds):
             continue
         if len(definition[1]) != len(params) or (definition[0] == 'void' and ret != 'void'):
+            continue
+        if definition[0] == 'uint64_t' and ret != 'void':
             continue
         result[name] = (target, (definition[0], tuple(definition[1])))
     return result
