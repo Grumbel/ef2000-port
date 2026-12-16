@@ -73,10 +73,15 @@ void init_chain_28830(void)
 /* 0x2a168, 92 bytes. */
 void refresh_object_2a168(ef_addr32 object)
 {
-    if ((uint8_t)guest_fn_2949c(EF_S32(object + 0x14u) >> 16, 0x1d) != 0x14)
-        guest_fn_2a1fc(EF_S32(object + 0x14u) >> 16, 0);
-    if ((uint8_t)guest_fn_2949c(EF_S32(object + 0x14u) >> 16, 0x1d) != 0x14)
-        guest_fn_2a1fc(EF_S32(object + 0x14u) >> 16, 0);
+    uint8_t slot;
+
+    /* The state byte from 0x2949c is the weapon slot 0x2a1fc fires (DL). */
+    slot = (uint8_t)guest_fn_2949c(EF_S32(object + 0x14u) >> 16, 0x1d);
+    if (slot != 0x14)
+        fire_object_slot_2a1fc((int16_t)(EF_S32(object + 0x14u) >> 16), slot, 0);
+    slot = (uint8_t)guest_fn_2949c(EF_S32(object + 0x14u) >> 16, 0x1d);
+    if (slot != 0x14)
+        fire_object_slot_2a1fc((int16_t)(EF_S32(object + 0x14u) >> 16), slot, 0);
     guest_fn_6b54c(object);
 }
 

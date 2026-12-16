@@ -12,8 +12,11 @@ void refresh_record_2a1c4(ef_addr32 record)
 {
     int32_t id = (int16_t)EF_U16(record + 0x16u);
 
-    if ((guest_fn_2949c(id, 0x1e) & 0xffu) != 0x14)
-        guest_fn_2a1fc((int16_t)EF_U16(record + 0x16u), 0);
+    uint8_t slot = (uint8_t)guest_fn_2949c(id, 0x1e);
+
+    /* The state byte is the weapon slot 0x2a1fc fires (DL). */
+    if (slot != 0x14)
+        fire_object_slot_2a1fc((int16_t)EF_U16(record + 0x16u), slot, 0);
     guest_fn_6b54c(record);
 }
 
