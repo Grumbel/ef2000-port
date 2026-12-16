@@ -2311,6 +2311,16 @@ void append_two_e7cd0(ef_addr32 first, ef_addr32 second);
 uint32_t read_link_ea414(void);
 void store_triple_ea864(ef_addr32 destination, uint32_t a, uint32_t b, uint32_t c);
 void refresh_object_f13ac(ef_addr32 object);
+void scroll_line_up_f13c8(ef_addr32 icon);
+void scroll_page_up_f13f0(ef_addr32 icon);
+void scroll_line_down_f1418(ef_addr32 icon);
+void scroll_page_down_f149c(ef_addr32 icon);
+void scroll_line_left_f1520(ef_addr32 icon);
+void scroll_page_left_f1548(ef_addr32 icon);
+void scroll_line_right_f1570(ef_addr32 icon);
+void scroll_page_right_f15f4(ef_addr32 icon);
+void drag_vertical_slider_f1678(ef_addr32 icon);
+void drag_horizontal_slider_f1728(ef_addr32 icon);
 void uninstall_x87_emulation_edd49(uint32_t incoming); /* 0xedd49 */
 uint8_t disable_x87_emulator_10e7b5(uint32_t offset, uint32_t selector); /* 0x10e7b5 */
 #ifdef __WATCOMC__

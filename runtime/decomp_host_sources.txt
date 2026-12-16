@@ -180,6 +180,7 @@ decomp/src/dos_regblock_bridge.c
 decomp/src/runtime_helpers8.c
 decomp/src/game_helpers116.c
 decomp/src/window_scroll_layout.c
+decomp/src/window_scroll_icons.c
 decomp/src/parser_restore.c
 decomp/src/line_double_step.c
 decomp/src/graphics_driver_entries.c

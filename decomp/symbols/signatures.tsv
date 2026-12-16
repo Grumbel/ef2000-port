@@ -4584,3 +4584,13 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ff0f4	draw_and_span_ff0f4			esi,edi,ebp	0	Original 0x000ff0f4 (71 bytes); AND span with the logic colour; docs/compiler-abi.md
 0x000ff13c	draw_or_span_ff13c			esi,edi,ebp	0	Original 0x000ff13c (71 bytes); OR span with the logic colour; docs/compiler-abi.md
 0x000ff184	draw_shadow_span_ff184			esi,edi,ebp	0	Original 0x000ff184 (71 bytes); Shadow span: remap screen pixels through 0x164670; docs/compiler-abi.md
+0x000f13c8	scroll_line_up_f13c8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f13c8 (40 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f13f0	scroll_page_up_f13f0	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f13f0 (40 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f1418	scroll_line_down_f1418	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1418 (131 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f149c	scroll_page_down_f149c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f149c (131 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f1520	scroll_line_left_f1520	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1520 (40 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f1548	scroll_page_left_f1548	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1548 (40 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f1570	scroll_line_right_f1570	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1570 (131 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f15f4	scroll_page_right_f15f4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f15f4 (131 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f1678	drag_vertical_slider_f1678	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1678 (173 bytes); scroll icon routine; icon in EAX, window at +0x51.
+0x000f1728	drag_horizontal_slider_f1728	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1728 (176 bytes); scroll icon routine; icon in EAX, window at +0x51.
