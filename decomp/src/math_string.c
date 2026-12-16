@@ -4,6 +4,9 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* 0xdc2c0, 23 bytes. 0xb3fb0(dword 0x15b754, 0, dword 0x164600). */
 void clear_buffer_dc2c0(void)
@@ -145,6 +148,11 @@ void wait_for_counter_15f748(int32_t count)
     EF_S32(0x0015f748u) = count;
     if (EF_S32(0x0015f748u) > 0) {
         while (*(volatile int32_t *)ef_guest_memory_ptr(0x0015f748u) > 0) {
+#ifdef EF_DECOMP_NATIVE
+            /* The 50 Hz timer counts this down; natively it runs only as
+             * virtual time passes. */
+            native_busy_wait();
+#endif
         }
     }
 }

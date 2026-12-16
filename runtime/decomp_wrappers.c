@@ -734,9 +734,9 @@ void guest_fn_b59a8(ef_addr32 flight, int32_t x, int32_t y, uint32_t c, uint32_t
     plan_orbit_route_b59a8(flight, (int16_t)x, (int16_t)y, (int16_t)c, (int32_t)s0, (int32_t)s1,
                            heading, s4, s5, (int32_t)s6, (int32_t)s7, (int32_t)s8);
 }
-/* 0xf9ecd jumps to 0x110123 with EAX untouched; its C body only names the
- * register-passing call, so bind the native call to localtime directly. */
-uint32_t guest_fn_f9ecd(uint32_t value) { return localtime_110123(value); }
+/* 0xf9ecd is ctime: it calls localtime (0x110123) and falls through into
+ * asctime (0xf9ed2) with the record in EAX. */
+uint32_t guest_fn_f9ecd(uint32_t value) { return asctime_f9ed2(localtime_110123(value)); }
 /* 0x440f4 reads ESI only for selectors above 5; the _s form passes it. */
 void guest_fn_440f4_x(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t s0, uint32_t s1)
 {
@@ -782,4 +782,11 @@ uint32_t guest_fn_440f4_e(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t
 {
     draw_table_sprite_440f4(a, (uint32_t)x, (uint32_t)y, w, s0, s1, 0u);
     return ca620_cx;
+}
+
+/* 0xdc334 takes only its two stack arguments; the C body lists the
+ * unused entry registers first. */
+void guest_mode_36_hook(uint32_t first, uint32_t second)
+{
+    set_view_shift_dc334(0u, 0u, 0u, 0u, first, second);
 }

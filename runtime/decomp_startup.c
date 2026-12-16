@@ -4213,6 +4213,11 @@ ef_addr32 menu_select_a9d0c(void) { return select_list_node_a9d0c(); }
  * report each unrecovered callee once and return zero instead of
  * stopping, so one run lists what a whole frame still needs. The game
  * state is wrong from the first skipped call on. */
+void native_busy_wait(void)
+{
+    advance_virtual_time(1000u);
+}
+
 void native_menu_boundary(uint32_t address)
 {
     static int skip = -1;

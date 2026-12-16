@@ -90,6 +90,8 @@ void native_real_mode_call(const uint32_t in[7], uint32_t out[7]);
 uint32_t native_decode_rj(ef_addr32 destination, ef_addr32 packed,
                           uint32_t bytes, uint32_t capacity);
 void native_menu_boundary(uint32_t address);
+/* Spend 1 ms of virtual time in a busy-wait so timer interrupts arrive. */
+void native_busy_wait(void);
 ef_addr32 native_palette_frame(void);
 ef_addr32 native_iff_frame(void);
 ef_addr32 native_menu_frame(void);

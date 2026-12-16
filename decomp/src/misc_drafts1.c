@@ -4610,8 +4610,8 @@ uint32_t map_key_to_command_8ae6c(uint32_t key)
         0, 2, 3, 4, 5, 17, 18, 19, 6, 7, 8, 9, 21, 20, 22, 23, 10, 11,
         12, 13, 14, 15, 24, 25, 26, 27, 28, 1, 29, 30, 33, 34, 35, 42, 41, 38, 39
     };
-    if (key <= 0x24u && map[key] != 0u)
-        return map[key];
+    if (key <= 0x24u)
+        return map[key]; /* key 0 means an empty pylon: 0, no diagnostic */
     guest_callptr2_x(g_gui_error_hook, 0x0018a7a4u, key);
     return 0u;
 }
