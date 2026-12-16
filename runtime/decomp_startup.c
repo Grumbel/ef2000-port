@@ -4860,6 +4860,18 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
             EF_U32(GUI_ARGV + 8u) = 0;
             memcpy(ef_guest_memory_ptr(EF_U32(GUI_ARGV)), program, sizeof(program));
             memcpy(ef_guest_memory_ptr(EF_U32(GUI_ARGV + 4u)), "gui", 4u);
+            /* The priority-70 constructor 0x9ca90 stores the lowercased
+             * DID directory and its length; 0x9cf2c strips that prefix and
+             * inserts the language directory (".\\german\\supergui\\...").
+             * The host file layer opens the archives itself, so only the
+             * prefix is mirrored here. */
+            if (EF_U32(0x00195ab6u) == 0x9ca90u && EF_U8(0x00195ab4u) != 2u) {
+                build_default_path_9c980(0x0040d0c0u);
+                EF_U32(0x0040d1e0u) = (uint32_t)strlen(
+                    (const char *)ef_guest_memory_ptr(0x0040d0c0u));
+                EF_U8(0x00160a28u) = 1u;
+                EF_U8(0x00195ab4u) = 2u;
+            }
             /* The pinned image registers this priority-80 constructor
              * before main. A synthetic image may omit the CRT table. */
             if (EF_U32(0x00195ac2u) == 0xb3e48u && EF_U8(0x00195ac0u) != 2u) {
