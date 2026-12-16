@@ -3011,6 +3011,11 @@ void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
         out[1] = 2u;
         break;
     case 3u: /* buttons in BX, position in CX/DX */
+        /* Release-wait loops (0xac240) poll only this function. A read
+         * with a button held costs 1 ms so virtual time advances, the
+         * host front end pumps its events and the release arrives. */
+        if (virtual_mouse.buttons != 0u)
+            advance_virtual_time(1000u);
         out[0] = EF_U32(in[3] + 10u);
         /* A click shorter than one poll still shows as pressed once. */
         out[1] = virtual_mouse.buttons | virtual_mouse.pressed;
