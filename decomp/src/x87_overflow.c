@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_mem.h"
 
 extern const uint8_t g_x87_overflow_operand[10];
 

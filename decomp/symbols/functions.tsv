@@ -274,6 +274,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000151a0	36	reset_dialog_latches	low_helpers	compiles	game	confirmed	decomp/tests/0x000151a0.json	docs/compiler-abi.md; 40/40 isolated GCC32 memory and preserved-register guest cases pass; scratch EAX differs; Watcom/OMF and replay pending
 0x000151c4	1	nop_151c4	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x000151c4.json	docs/compiler-abi.md; Empty stub (single ret).; callers 3ce30@3ce4f,3d950@3d9c3,3db9c@3dbd4; guest pending
 0x000151c8	8	set_flag_151c8	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x000151c8.json	docs/compiler-abi.md; ; callers none direct; guest pending
+0x000151f4	329	draw_message_ticker_151f4	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Scroll the cockpit message ticker; guest pending
+0x00015910	137	draw_sprite_text_15910	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Draw a text string with the sprite font; guest pending
 0x000159a0	115	text_width_159a0	game_helpers14	compiles	game	confirmed	decomp/tests/0x000159a0.json	docs/compiler-abi.md; Pixel width of a string: 3 for a space, glyph width + 1 otherwise.; callers 48c34@48c6b,48d5c@48d89,48da0@48dcd; guest pending
 0x00015a14	216	draw_prop_text_15a14	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00015a14.json	docs/compiler-abi.md; Draw STR in colour COLOR with the proportional bitmap font at (X, Y): a space advances 3, characters with bit 7 set use ; callers 3f7fc@3fb6c,3f7fc@3fbf9,3f7fc@3fd32; guest pending
 0x00015af0	140	run_owner_action_15af0	game_helpers31	compiles	game	confirmed	decomp/tests/0x00015af0.json	docs/compiler-abi.md; Drive the per-owner action chain for a player's slot.; callers 2ced4@2d42e,7e8c0@7e994; guest pending
@@ -1253,6 +1255,9 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00058d24	29	initialize_mode_limits	runtime_control	verified	game	confirmed	decomp/tests/0x00058d24.json	OpenWatcom stores match original; 37 isolated + 1 captured call pass; 9-instruction cadence retained; repeated replay passes with one cockpit hit
 0x00058d44	29	set_mode_limits_8_10	marker_packets	compiles	game	confirmed	decomp/tests/0x00058d44.json	docs/compiler-abi.md; Words 0x1a6ce2=8 and 0x1a6ce8=10; sole direct caller 597d8@59895; guest pending
 0x00058d64	437	init_game_state_58d64	game_helpers130	compiles	game	confirmed	decomp/tests/0x00058d64.json	Original 0x58d64 (437 bytes)
+0x00058f1c	34	draw_tactical_panel_58f1c	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Scene display hook: tactical panel; guest pending
+0x00058f40	14	draw_record_panel_58f40	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Scene display hook: record panel; guest pending
+0x00058f50	83	draw_full_tactical_map_58f50	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Scene display hook: full tactical map; guest pending
 0x00059334	234	draw_status_overlay_59334	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00059334.json	docs/compiler-abi.md; Status overlay: unless word 0x126516 is set, latch the full screen (0xcdf48 with 0..width-1, 0..height-1), print the dwo; callers none direct; guest pending
 0x00059420	99	draw_tactical_coordinates	record_transitions	compiles	game	confirmed	decomp/tests/0x00059420.json	Original calls 48bb0 with five caller-cleaned stack arguments; mark sink EF_CDECL. Original preserves ECX/ESI/EDI/EBP, EAX/EDX/EBX scratch. Three isolated RAM/GPR/ESP cases pass (both display modes and low-word wrapping), old C faults; full replay passes the invalid-format-pointer read but later reports unsupported port OUT 0000 at tick 5235; docs/compiler-abi.md.
 0x00059484	30	draw_tactical_item_mode	packet_status	compiles	game	confirmed	decomp/tests/0x00059484.json	docs/compiler-abi.md; host model; guest differential pending
@@ -1335,6 +1340,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000632fc	176	draw_radar_page_632fc	radar_pages	compiles	game	confirmed		Radar MFD page: plan, side, B-scope or map-overlay scope with contact symbols, range labels and target data box (0x5f99c-0x63654 tree in decomp/src/radar_pages.c)
 0x000633ac	528	rank_air_contacts_633ac	view_contacts	compiles	game	confirmed	decomp/tests/0x000633ac.json	Re-triaged 2026-11-26: the old "segment registers/DOS interrupts" note was wrong; objdump scan finds no segment-register, interrupt or port instructions. Not yet attempted: ordinary integer code (rev 5 B6).
 0x000636e8	580	draw_zoomed_display_636e8	display_zoom	compiles	game	confirmed		Stretch a display page bitmap over the view as a textured quad, then run its cursor 0x12318
+0x0006392c	185	draw_tactical_displays_6392c	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Draw the tactical display panels; guest pending
+0x000639e8	383	draw_panel_image_639e8	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Draw a panel image through the texture stream; guest pending
 0x00063d5c	820	render_table_entry_63d5c	game_helpers130	compiles	game	confirmed	decomp/tests/0x00063d5c.json	Original 0x63d5c (820 bytes)
 0x000640b8	388	draw_map_marker_640b8	game_helpers130	spliced	game	confirmed	decomp/tests/0x000640b8.json	Draw a map marker of a kind 0..9 at (x, y) as a small box (0xcec00) or line pair (0xc8ccc), then an optional %hd label (0x48bb0); the segment triage was only the CS: jump table; structured C.
 0x00064498	140	build_ring_table_64498	game_helpers32	compiles	game	confirmed	decomp/tests/0x00064498.json	docs/compiler-abi.md; Build a 36-entry table of scaled sine/cosine pairs (radius 50, truncating).; callers 646d4@6474b; guest pending
@@ -1539,9 +1546,12 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00076620	228	setup_viewport_window_76620	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00076620.json	docs/compiler-abi.md; Set up the view window for the current viewport record (28-byte records at 0x125ad6, index byte 0x12db9e; X = dword +0 h; callers 3dd30@3e01a; guest pending
 0x00076704	239	update_frame_display	frame_display	compiles	game	confirmed	decomp/tests/0x00076704.json	Frame view effects, palette update and overlay callbacks.
 0x000767f4	136	reset_colour_tables_767f4	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000767f4.json	docs/compiler-abi.md; Reset the 256-entry colour tables: fill 0x1f71e0 with (0x3f, 0, 0x3f), zero the first entry at 0x464060, copy the 256 tr; callers 58d64@58d73; guest pending
+0x0007687c	126	clamp_panel_scroll_7687c	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Clamp the scene panel scroll; guest pending
 0x000768fc	10	set_limit_768fc	tiny_helpers3	compiles	game	confirmed	decomp/tests/0x000768fc.json	docs/compiler-abi.md; Set the 4000 limit word.; callers 58d64@58d78; guest pending
+0x00076908	61	scroll_scene_panel_76908	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Scroll the scene panel; guest pending
 0x00076944	1	nop_76944	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00076944.json	docs/compiler-abi.md; Empty stub (single ret).; callers 76704@767e6; guest pending
 0x00076948	213	fade_palette_76948	game_helpers40	compiles	game	confirmed	decomp/tests/0x00076948.json	docs/compiler-abi.md; Fade the 256-entry palette towards white by the fade counter.; callers 76370@765d8; guest pending
+0x00076a20	237	draw_panel_tab_76a20	cockpit_panels	compiles	game	confirmed		docs/compiler-abi.md; Draw the scene panel tab; guest pending
 0x00076b10	32	alloc_table_25_76b10	runtime_helpers20	compiles	game	confirmed	decomp/tests/0x00076b10.json	docs/compiler-abi.md; Allocate a table of count 25-byte records.; callers 76cc4@76cd7; guest pending
 0x00076b30	79	attach_object_link_child	scene_indexed	compiles	game	confirmed	decomp/tests/0x00076b30.json	docs/compiler-abi.md
 0x00076b80	321	bind_unit_entry_76b80	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00076b80.json	docs/compiler-abi.md; Bind unit ID (16-bit) to the first free 25-byte entry (word +1 == 0xff) of the table at dword 0x1f8918 (count in byte 0x; callers 8c49c@8c833; guest pending
@@ -4090,6 +4100,16 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000fef26	27	fill_table_fef26	misc_helpers2	spliced	game	confirmed	decomp/tests/0x000fef26.json	docs/compiler-abi.md; Fill 192 dwords at 0x17cfc0 with -1.; callers d1d40@d1d75,d1e50@d1eb2; isolated differential 1/1, German hybrid redirect, native VGA startup
 0x000fef50	30	dither_seed_dies_fef50	renderer_init	compiles	game	unverified		Test whether 0x280 add/adc steps reduce a dither seed to zero
 0x000fef70	44	build_dither_seeds_fef70	renderer_init	compiles	game	unverified		Fill 0x686 dither seed words at 0x486014 from 0xa45b3
+0x000fef9c	87	draw_probe_span_fef9c	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; Probe fill span counting drawn pixels; guest pending
+0x000feff4	96	count_probe_span_feff4	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; Count span pixels still in the probe colour; guest pending
+0x000ff054	88	draw_stipple_span_ff054	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; Stippled span on alternate pixels; guest pending
+0x000ff0ac	71	draw_xor_span_ff0ac	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; XOR span with the logic colour; guest pending
+0x000ff0f4	71	draw_and_span_ff0f4	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; AND span with the logic colour; guest pending
+0x000ff13c	71	draw_or_span_ff13c	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; OR span with the logic colour; guest pending
+0x000ff184	71	draw_shadow_span_ff184	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; Shadow span: remap screen pixels through 0x164670; guest pending
+0x000ff1cc	71	draw_translucent_span_ff1cc	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; Translucent span: remap screen pixels through 0x164770; guest pending
+0x000ff214	120	draw_shade_ramp_span_ff214	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; Shade ramp span through the shade page; guest pending
+0x000ff28c	303	draw_ripple_span_ff28c	polygon_effect_spans	compiles	game	confirmed		docs/compiler-abi.md; Ripple span from two wave tables and a noise table; guest pending
 0x000ff3bc	217	draw_textured_span_ff3bc	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000ff3bc.json	docs/compiler-abi.md; Textured horizontal span: from X0 (0x485fe8>>16) to X1 (0x485fd0>>16) on the row at table 0x163200[0x485fec>>16] into th; callers none direct; guest pending
 0x000ff498	900	draw_masked_perspective_span_ff498	texture_spans	compiles	game	confirmed	decomp/tests/0x000ff498.json	Masked texture span with affine and perspective paths.
 0x000ff81c	686	draw_masked_perspective_span_ff81c	texture_spans	compiles	game	confirmed	decomp/tests/0x000ff81c.json	Masked texture span with affine and perspective paths.

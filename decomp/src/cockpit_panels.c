@@ -437,6 +437,255 @@ void draw_right_display_2326c(int16_t page)
         wave_image_region_233c4(page, EF_S16(DISPLAY_FLICKER + 4u));
 }
 
+#define TICKER_TEXT          0x00197c50u /* bytes, the scrolling message */
+#define TICKER_POSITION      0x0012289cu /* word, first shown character */
+#define TICKER_REPEAT        0x001228a0u /* byte, restart when the text ran out */
+#define TICKER_ENDED         0x00197de2u /* byte */
+#define TICKER_REMAINDER     0x001228a8u /* word, ticks not yet scrolled */
+#define TICKER_WINDOW        19
+#define SPRITE_FONT_ID       0x001a6d02u /* word */
+#define SPRITE_FONT_GLYPHS   0x001228acu /* signed byte per character & 0x3f */
+#define PANEL_SCROLL_SHOWN   0x001f88f8u /* word, last scroll offset seen */
+#define PANEL_SCROLL_SETTLE  0x001f88fcu /* byte, frames since it moved */
+#define SCENE_DISPLAY_ENTRIES 0x00125ad0u /* 28-byte entries */
+#define TACTICAL_PANEL_TAB   0x00128150u /* byte */
+#define TACTICAL_MAP_OVERLAY 0x00197256u /* byte */
+#define RADAR_PAGE_SHOWN     0x00122886u /* byte */
+#define MAP_OVERLAY_WORD     0x00197246u /* word */
+
+static ef_addr32 scene_display_entry(void)
+{
+    return SCENE_DISPLAY_ENTRIES + 28u * g_scene_control_code;
+}
+
+/* 0x15910, 137 bytes. Draw TEXT with the sprite font at (X, Y), four
+ * pixels per character; spaces only advance and line breaks are
+ * skipped. */
+void draw_sprite_text_15910(int16_t x, int16_t y, ef_addr32 text)
+{
+    uint32_t font = lookup_id_b3f58(EF_S16(SPRITE_FONT_ID));
+    int16_t i;
+
+    for (i = 0;; ++i) {
+        uint8_t ch = EF_U8(text + (uint32_t)(int32_t)i);
+        int8_t glyph;
+
+        if (ch == 0u)
+            break;
+        if (ch == ' ') {
+            x = (int16_t)(x + 4);
+            continue;
+        }
+        if (ch == '\r' || ch == '\n')
+            continue;
+        glyph = (int8_t)EF_U8(SPRITE_FONT_GLYPHS + (ch & 0x3fu));
+        if (glyph == -1)
+            continue;
+        draw_table_sprite_cde00(0u, 0u, 0u, 0u, (uint32_t)(y + 2), (uint32_t)(x + 4),
+                                (uint32_t)(int32_t)glyph, font);
+        x = (int16_t)(x + 4);
+    }
+}
+
+/* 0x151f4, 329 bytes. Scroll the message ticker: show the next 19
+ * characters, advancing by the elapsed ticks (a quarter per tick, a
+ * twentieth with control damping). When fewer remain the ticker ends,
+ * or starts over when it repeats. */
+void draw_message_ticker_151f4(void)
+{
+    uint8_t window[0x2c];
+    int16_t position = EF_S16(TICKER_POSITION);
+    int16_t length = 0;
+    int32_t elapsed, step;
+
+    while (length < TICKER_WINDOW) {
+        uint8_t ch = EF_U8(TICKER_TEXT + (uint32_t)((int32_t)position + length));
+
+        if (ch == 0u)
+            break;
+        window[length++] = ch;
+    }
+    window[length] = 0u;
+    if (EF_U8(TICKER_TEXT + (uint32_t)((int32_t)position + length)) == 0u) {
+        EF_U16(TICKER_POSITION) = (uint16_t)position;
+        EF_U8(FULL_SCREEN_LATCHED) = 1u;
+        if (EF_U8(TICKER_REPEAT) != 0u) {
+            EF_U8(FULL_SCREEN_LATCHED) = 0u;
+            EF_U16(TICKER_POSITION) = 0u;
+            EF_U8(TICKER_ENDED) = 0u;
+        }
+        return;
+    }
+
+    elapsed = EF_S16(TICKER_REMAINDER) + (int32_t)g_simulation_tick_step;
+    if (g_control_damping != 0u) {
+        step = elapsed / 20;
+        EF_U16(TICKER_REMAINDER) = (uint16_t)(elapsed - step * 20);
+    } else {
+        step = elapsed / 4;
+        EF_U16(TICKER_REMAINDER) = (uint16_t)(elapsed - step * 4);
+    }
+    EF_U16(TICKER_POSITION) = (uint16_t)((int32_t)position + step);
+
+    if (g_scene_control_code == 9u)
+        draw_sprite_text_15910((int16_t)(EF_U16(PANEL_CLIP_B) + 0x7au),
+                               (int16_t)(EF_U16(PANEL_CLIP_A) + 0x7au),
+                               ef_guest_address(window));
+    else
+        draw_prop_text_15a14(6u, 0x7a, 0xb3, ef_guest_address(window));
+}
+
+/* 0x639e8, 383 bytes. Copy PANEL's image (centre and size from its
+ * layout entry, texture from its text slot) into the screen rectangle
+ * of half size HALF_W x HALF_H around (X, Y), scaled by the display
+ * mode. */
+void draw_panel_image_639e8(int16_t panel, int32_t x, int32_t y, int32_t half_w, int32_t half_h)
+{
+    ef_addr32 entry = PANEL_LAYOUTS + 10u * (uint32_t)(int32_t)panel;
+    int16_t stream[17];
+    uint16_t src_x, src_y, src_w, src_h;
+    int32_t scale;
+
+    if (get_text_slot_cd7f0((int8_t)EF_U8(entry + 8u)) == 0u)
+        return;
+    src_x = EF_U16(entry);
+    src_y = EF_U16(entry + 2u);
+    src_w = (uint16_t)(EF_S16(entry + 4u) >> 1);
+    src_h = (uint16_t)(EF_S16(entry + 6u) >> 1);
+    latch_values_ce328(0u, g_video_width - 1u, 0u, g_video_height - 1u);
+    store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
+
+    half_h = (int16_t)half_h >> 1;
+    half_w = (int16_t)half_w >> 1;
+    scale = g_tactical_display_mode + 1;
+    stream[0] = 4;
+    stream[1] = (int16_t)(src_x - src_w);
+    stream[2] = (int16_t)(src_y - src_h);
+    stream[3] = (int16_t)(src_x + src_w);
+    stream[4] = (int16_t)(src_y - src_h);
+    stream[5] = (int16_t)(src_x + src_w);
+    stream[6] = (int16_t)(src_y + src_h);
+    stream[7] = (int16_t)(src_x - src_w);
+    stream[8] = (int16_t)(src_y + src_h);
+    stream[9] = (int16_t)((x - half_w) * scale);
+    stream[10] = (int16_t)((y - half_h) * scale);
+    stream[11] = (int16_t)((x + half_w) * scale);
+    stream[12] = (int16_t)((y - half_h) * scale);
+    stream[13] = (int16_t)((x + half_w) * scale);
+    stream[14] = (int16_t)((y + half_h) * scale);
+    stream[15] = (int16_t)((x - half_w) * scale);
+    stream[16] = (int16_t)((y + half_h) * scale);
+    g_renderer_texture_source = get_text_slot_cd7f0((int8_t)EF_U8(entry + 8u));
+    render_texture_stream_c4c30(ef_guest_address(stream));
+}
+
+/* 0x6392c, 185 bytes. Over the tactical map: the radar page, the
+ * contact display and the radar display, each drawn to its page and
+ * copied to the screen. */
+void draw_tactical_displays_6392c(void)
+{
+    select_panel_remap();
+    if (EF_U8(RADAR_PAGE_SHOWN) != 0u) {
+        draw_radar_page_632fc(10);
+        draw_panel_image_639e8(10, 0x29, 0x96, 0x50, 0x3c);
+    }
+    if (g_cockpit_map_centered != 0u && EF_U8(TACTICAL_OVERLAY) != 0u &&
+        EF_U16(MAP_OVERLAY_WORD) == 0u) {
+        draw_tactical_contact_display_3a3a8(12);
+        draw_panel_image_639e8(12, 0x117, 0x2f, 0x58, 0x42);
+    }
+    if (EF_U8(0x00122885u) != 0u && record_field_16_or_default(0u) != 0u) {
+        draw_radar_display_646d4(11);
+        draw_panel_image_639e8(11, 0x117, 0x96, 0x50, 0x3c);
+    }
+    select_world_remap();
+}
+
+/* 0x7687c, 126 bytes. Clamp the panel scroll offset so the scene's
+ * panel stays on screen; count down the settle frames after a move. */
+void clamp_panel_scroll_7687c(void)
+{
+    int16_t offset = EF_S16(PANEL_CLIP_A);
+    ef_addr32 entry = scene_display_entry();
+
+    if (offset != EF_S16(PANEL_SCROLL_SHOWN)) {
+        EF_U16(PANEL_SCROLL_SHOWN) = (uint16_t)offset;
+        EF_U8(PANEL_SCROLL_SETTLE) = 3u;
+    }
+    if (EF_U8(PANEL_SCROLL_SETTLE) != 0u)
+        EF_U8(PANEL_SCROLL_SETTLE) = (uint8_t)(EF_U8(PANEL_SCROLL_SETTLE) - 1u);
+    if (offset < 0)
+        offset = 0;
+    if (EF_S16(entry + 0x16u) + offset > 0xc6)
+        offset = (int16_t)(0xc6 - EF_S16(entry + 0x16u));
+    EF_U16(PANEL_CLIP_A) = (uint16_t)offset;
+}
+
+/* 0x76908, 61 bytes. */
+void scroll_scene_panel_76908(void)
+{
+    clamp_panel_scroll_7687c();
+}
+
+/* 0x76a20, 237 bytes. Outline the tab of the tactical panel twice
+ * (shade 0xb, then shade 0xc in colour mode 0x80). */
+void draw_panel_tab_76a20(void)
+{
+    uint16_t x = EF_U16(PANEL_CLIP_B), y = EF_U16(PANEL_CLIP_A);
+    uint16_t stream[15];
+
+    stream[0] = 0xbu;
+    stream[1] = 0xfu;
+    stream[2] = 6u;
+    stream[3] = (uint16_t)(x + 0x56u);
+    stream[4] = (uint16_t)(y + 8u);
+    stream[5] = (uint16_t)(x + 0x5du);
+    stream[6] = y;
+    stream[7] = (uint16_t)(x + 0xe4u);
+    stream[8] = y;
+    stream[9] = (uint16_t)(x + 0xebu);
+    stream[10] = (uint16_t)(y + 8u);
+    stream[11] = (uint16_t)(x + 0xebu);
+    stream[12] = (uint16_t)(y + 0x61u);
+    stream[13] = (uint16_t)(x + 0x56u);
+    stream[14] = (uint16_t)(y + 0x61u);
+    render_index_stream_c4ccb(ef_guest_address(stream));
+    stream[0] = 0xcu;
+    stream[1] = 0x80u;
+    render_index_stream_c4ccb(ef_guest_address(stream));
+}
+
+/* 0x58f1c, 34 bytes. Scene display hook of the tactical panel. */
+void draw_tactical_panel_58f1c(void)
+{
+    if (EF_U8(TACTICAL_PANEL_TAB) != 0u)
+        draw_panel_tab_76a20();
+    draw_tactical_map_5951c(1u);
+    scroll_scene_panel_76908();
+    draw_label_entries_150d4();
+}
+
+/* 0x58f40, 14 bytes. Scene display hook of the record list. */
+void draw_record_panel_58f40(void)
+{
+    if (g_ui_record_head != 0u)
+        scroll_scene_panel_76908();
+}
+
+/* 0x58f50, 83 bytes. Scene display hook of the full tactical map. */
+void draw_full_tactical_map_58f50(void)
+{
+    if (EF_U8(TACTICAL_ACTIVE) == 0u)
+        return;
+    draw_tactical_map_5951c(0u);
+    if (EF_U8(TACTICAL_MAP_OVERLAY) != 0u && g_scene_transition_flags == 0u)
+        draw_tactical_displays_6392c();
+    if (EF_U8(FULL_SCREEN_LATCHED) == 0u) {
+        store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
+        draw_message_ticker_151f4();
+    }
+}
+
 /* 0x58fa4, 909 bytes. Scene display hook of the cockpit view: draw the
  * tactical overlay, then either one display growing to full screen
  * (g_scene_transition_flags 1, 2, 4, 8, 0x10, 0x20) or all of them. A
@@ -449,12 +698,12 @@ void draw_cockpit_panels_58fa4(void)
     EF_U32(PANELS_DRAWING) = 1u;
     if (EF_U8(TACTICAL_ACTIVE) != 0u) {
         if (EF_U8(TACTICAL_OVERLAY) != 0u && g_scene_transition_flags == 0u)
-            guest_fn_6392c();
+            draw_tactical_displays_6392c();
         if (step_view_transition_913dc(0xffu, 2u) == 0u)
             draw_tactical_map_5951c(1u);
         if (EF_U8(FULL_SCREEN_LATCHED) == 0u) {
             store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
-            guest_fn_151f4();
+            draw_message_ticker_151f4();
         }
     }
     clip_a = EF_U16(PANEL_CLIP_A);

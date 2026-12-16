@@ -3387,6 +3387,10 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x0001c570u: key_rescale_clock_1c570(); break;
     case 0x00047efcu: key_waypoint_entry_47efc(); break;
     case 0x000fc8c0u: break; /* nop_fc8c0: default renderer frame callback */
+    case 0x00058f1cu: draw_tactical_panel_58f1c(); break;
+    case 0x00058f40u: draw_record_panel_58f40(); break;
+    case 0x00058f50u: draw_full_tactical_map_58f50(); break;
+    case 0x00059334u: draw_status_overlay_59334(); break;
     case 0x00058fa4u: draw_cockpit_panels_58fa4(); break;
     case 0x00076944u: nop_76944(); break;
     /* Game types (0x15bd40 table, env_game_type_da5cc). */
@@ -3524,6 +3528,16 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x000d44b0u: draw_shaded_span_d44b0(); break;
     case 0x000d4510u: fill_span_d4510(); break;
     case 0x000ff3bcu: draw_textured_span_ff3bc(); break;
+    case 0x000fef9cu: draw_probe_span_fef9c(); break;
+    case 0x000feff4u: count_probe_span_feff4(); break;
+    case 0x000ff054u: draw_stipple_span_ff054(); break;
+    case 0x000ff0acu: draw_xor_span_ff0ac(); break;
+    case 0x000ff0f4u: draw_and_span_ff0f4(); break;
+    case 0x000ff13cu: draw_or_span_ff13c(); break;
+    case 0x000ff184u: draw_shadow_span_ff184(); break;
+    case 0x000ff1ccu: draw_translucent_span_ff1cc(); break;
+    case 0x000ff214u: draw_shade_ramp_span_ff214(); break;
+    case 0x000ff28cu: draw_ripple_span_ff28c(); break;
     case 0x000ffe78u: draw_displaced_span_ffe78(); break;
     case 0xc1d94u: read_ilbm_palette_c1d94(); break;
     case 0xc3000u: decode_iff_screen_c3000(); break;

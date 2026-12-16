@@ -3604,9 +3604,7 @@ void draw_part_8e584(int16_t page); /* 0x8e584, object_restart.c */
 void shift_view_back_9199c(void); /* 0x9199c, game_helpers54.c */
 void shift_view_forward_919b8(void); /* 0x919b8, game_helpers54.c */
 void draw_cockpit_panels_58fa4(void); /* 0x58fa4, cockpit_panels.c */
-void guest_fn_6392c(void); /* 0x6392c */
 void draw_tactical_map_5951c(uint8_t layout); /* 0x5951c, cockpit_panels.c */
-void guest_fn_151f4(void); /* 0x151f4 */
 void draw_left_display_2301c(int16_t page); /* 0x2301c, cockpit_panels.c */
 void draw_centre_display_2310c(int16_t page); /* 0x2310c, cockpit_panels.c */
 void draw_right_display_2326c(int16_t page); /* 0x2326c, cockpit_panels.c */
@@ -9620,3 +9618,24 @@ void guest_fn_983f8(void);
 void guest_fn_98498(void);
 void guest_fn_d6080(void);
 void guest_fn_d6c8c(void);
+/* Scene display hooks and their helpers (cockpit_panels.c). */
+void draw_sprite_text_15910(int16_t x, int16_t y, ef_addr32 text); /* 0x15910 */
+void draw_message_ticker_151f4(void); /* 0x151f4 */
+void draw_panel_image_639e8(int16_t panel, int32_t x, int32_t y, int32_t half_w, int32_t half_h); /* 0x639e8 */
+void draw_tactical_displays_6392c(void); /* 0x6392c */
+void clamp_panel_scroll_7687c(void); /* 0x7687c */
+void scroll_scene_panel_76908(void); /* 0x76908 */
+void draw_panel_tab_76a20(void); /* 0x76a20 */
+void draw_tactical_panel_58f1c(void); /* 0x58f1c */
+void draw_record_panel_58f40(void); /* 0x58f40 */
+void draw_full_tactical_map_58f50(void); /* 0x58f50 */
+void draw_translucent_span_ff1cc(void); /* 0xff1cc */
+void draw_shade_ramp_span_ff214(void); /* 0xff214 */
+void draw_ripple_span_ff28c(void); /* 0xff28c */
+void draw_probe_span_fef9c(void); /* 0xfef9c */
+void count_probe_span_feff4(void); /* 0xfeff4 */
+void draw_stipple_span_ff054(void); /* 0xff054 */
+void draw_xor_span_ff0ac(void); /* 0xff0ac */
+void draw_and_span_ff0f4(void); /* 0xff0f4 */
+void draw_or_span_ff13c(void); /* 0xff13c */
+void draw_shadow_span_ff184(void); /* 0xff184 */

@@ -657,3 +657,4 @@ decomp/src/tactical_cursor.c
 decomp/src/tactical_readout.c
 decomp/src/probe_path.c
 decomp/src/key_handlers.c
+decomp/src/polygon_effect_spans.c

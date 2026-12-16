@@ -4556,3 +4556,23 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x001010f4	advance_flat_depth_edges_1010f4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x001010f4; docs/compiler-abi.md
 0x001011f8	advance_depth_edges_1011f8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x001011f8; docs/compiler-abi.md
 0x00101370	setup_depth_edge_101370	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:int32_t	ebx,esi,edi,ebp	0	Original 0x00101370; docs/compiler-abi.md
+0x00015910	draw_sprite_text_15910	AX:int16_t,DX:int16_t,EBX:ef_addr32		ecx,esi,edi,ebp	0	Original 0x00015910 (137 bytes); Draw a text string with the sprite font; docs/compiler-abi.md
+0x000151f4	draw_message_ticker_151f4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000151f4 (329 bytes); Scroll the cockpit message ticker; docs/compiler-abi.md
+0x00058f1c	draw_tactical_panel_58f1c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00058f1c (34 bytes); Scene display hook: tactical panel; docs/compiler-abi.md
+0x00058f40	draw_record_panel_58f40			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00058f40 (14 bytes); Scene display hook: record panel; docs/compiler-abi.md
+0x00058f50	draw_full_tactical_map_58f50			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00058f50 (83 bytes); Scene display hook: full tactical map; docs/compiler-abi.md
+0x0006392c	draw_tactical_displays_6392c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006392c (185 bytes); Draw the tactical display panels; docs/compiler-abi.md
+0x000639e8	draw_panel_image_639e8	AX:int16_t,EDX:int32_t,EBX:int32_t,ECX:int32_t,[ESP+4]:int32_t		esi,edi	4	Original 0x000639e8 (383 bytes); Draw a panel image through the texture stream; docs/compiler-abi.md
+0x0007687c	clamp_panel_scroll_7687c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007687c (126 bytes); Clamp the scene panel scroll; docs/compiler-abi.md
+0x00076908	scroll_scene_panel_76908			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00076908 (61 bytes); Scroll the scene panel; docs/compiler-abi.md
+0x00076a20	draw_panel_tab_76a20			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00076a20 (237 bytes); Draw the scene panel tab; docs/compiler-abi.md
+0x000ff1cc	draw_translucent_span_ff1cc			esi,edi,ebp	0	Original 0x000ff1cc (71 bytes); Translucent span: remap screen pixels through 0x164770; docs/compiler-abi.md
+0x000ff214	draw_shade_ramp_span_ff214			ebp	0	Original 0x000ff214 (120 bytes); Shade ramp span through the shade page; docs/compiler-abi.md
+0x000ff28c	draw_ripple_span_ff28c			ebp	0	Original 0x000ff28c (303 bytes); Ripple span from two wave tables and a noise table; docs/compiler-abi.md
+0x000fef9c	draw_probe_span_fef9c			esi,ebp	0	Original 0x000fef9c (87 bytes); Probe fill span counting drawn pixels; docs/compiler-abi.md
+0x000feff4	count_probe_span_feff4			edi,ebp	0	Original 0x000feff4 (96 bytes); Count span pixels still in the probe colour; docs/compiler-abi.md
+0x000ff054	draw_stipple_span_ff054			edi,ebp	0	Original 0x000ff054 (88 bytes); Stippled span on alternate pixels; docs/compiler-abi.md
+0x000ff0ac	draw_xor_span_ff0ac			esi,edi,ebp	0	Original 0x000ff0ac (71 bytes); XOR span with the logic colour; docs/compiler-abi.md
+0x000ff0f4	draw_and_span_ff0f4			esi,edi,ebp	0	Original 0x000ff0f4 (71 bytes); AND span with the logic colour; docs/compiler-abi.md
+0x000ff13c	draw_or_span_ff13c			esi,edi,ebp	0	Original 0x000ff13c (71 bytes); OR span with the logic colour; docs/compiler-abi.md
+0x000ff184	draw_shadow_span_ff184			esi,edi,ebp	0	Original 0x000ff184 (71 bytes); Shadow span: remap screen pixels through 0x164670; docs/compiler-abi.md

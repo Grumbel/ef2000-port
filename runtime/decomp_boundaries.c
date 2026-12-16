@@ -275,10 +275,8 @@ uint32_t environment_scan_value_087(ef_addr32 source, ef_addr32 format, ef_addr3
     return (uint32_t)guest_fn_df26f_x(source, format, output);
 }
 void guest_set_scale_pair_x(uint32_t value) { set_scale_pair_c486c(0, 0, 0, 0, value); }
-void guest_fn_151f4(void) { native_menu_boundary(0x000151f4u); }
 void guest_fn_1ece0(int32_t page) { native_menu_boundary(0x0001ece0u); }
 void guest_fn_222d0(int32_t page) { native_menu_boundary(0x000222d0u); }
-void guest_fn_6392c(void) { native_menu_boundary(0x0006392cu); }
 void guest_fn_d86e0_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { native_menu_boundary(0x000d86e0u); }
 void guest_fn_dc334_s(uint32_t a, uint32_t b) { native_menu_boundary(0x000dc334u); }
 void guest_fn_5c7dc_w(uint32_t a) { native_menu_boundary(0x0005c7dcu); }
