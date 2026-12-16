@@ -317,7 +317,7 @@ uint32_t guest_fn_81354(ef_addr32 a0) { return find_named_entry_81354(a0); }
 void guest_fn_84678(void) { run_state_handler_84678(); }
 void guest_fn_8516c_x(int32_t a0) { advance_grid_clock_point_8516c(a0); }
 void guest_fn_86920_w(void) { (void)reset_ui_panel_selection(); }
-ef_addr32 guest_fn_879c4_x(void) { rotate_ui_record_ring(); return 0; }
+ef_addr32 guest_fn_879c4_x(void) { return rotate_ui_record_ring(); }
 ef_addr32 guest_fn_87f9c(uint32_t a0, uint32_t a1) { return find_ui_linked_tag(a0, a1); }
 void guest_fn_8873c(int32_t a0, ef_addr32 a1, uint32_t a2, ef_addr32 a3) { relink_random_objects_8873c(a0, a1, a2, a3); }
 uint16_t guest_fn_8b9e8(uint32_t a0, uint32_t a1) { return find_cell_8b9e8(a0, a1); }

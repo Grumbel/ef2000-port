@@ -25,7 +25,7 @@ void step_object_883cc(ef_addr32 object)
     store_runtime_control_word(0x193);
     EF_U8(0x0020f22fu) = 0;
     if (original_record_selection_check(object) == 1)
-        ((void (*)(ef_addr32))EF_U32(object + 0x3cu))(object);
+        guest_callptr_eax_x(EF_U32(object + 0x3cu), object);
     store_runtime_control_word(0x194);
 }
 

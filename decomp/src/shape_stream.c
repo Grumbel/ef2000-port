@@ -899,6 +899,7 @@ static void draw_part_at_vertex(ef_addr32 *cursor)
     case 0x0008e584u: draw_part_8e584(page); break;
     case 0x0009199cu: shift_view_back_9199c(); break;
     case 0x000919b8u: shift_view_forward_919b8(); break;
+    case 0x0008078cu: draw_effect_trails_8078c(page); break;
     default: guest_callptr0_x(handler); break;
     }
     EF_U32(0x000c8c56u) = z;

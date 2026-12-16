@@ -154,7 +154,8 @@ void release_object_878c8(ef_addr32 object)
 
     if (((int32_t)EF_U32(object + 0x45u) >> 16) != 0x1234 &&
         ((int32_t)EF_U32(object + 0x47u) >> 16) != 0x1234)
-        guest_fn_a1770();
+        claim_page_slot_a1770((uint32_t)((int32_t)EF_U32(object + 0x45u) >> 16),
+                              (uint32_t)((int32_t)EF_U32(object + 0x47u) >> 16));
     update_object_with_link(EF_U32(object + 0x30u), object);
     if (object == EF_U32(0x0020f15cu))
         EF_U32(0x0020f15cu) = 0;

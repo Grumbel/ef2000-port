@@ -123,8 +123,13 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001c570	key_rescale_clock_1c570			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001c570; flight key handler; docs/compiler-abi.md
 0x00047efc	key_waypoint_entry_47efc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047efc; flight key handler; docs/compiler-abi.md
 0x00057110	send_aid_clock_packet_57110			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00057110; flight key handler; docs/compiler-abi.md
+0x00080410	project_trail_pair_80410	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00080410 (344 bytes); Clip and project the view positions of two effect records to screen coordinates; 1 when on screen
+0x00080568	draw_trail_segment_80568	EAX:ef_addr32,EDX:ef_addr32,BX:int16_t		ecx,esi,edi,ebp	0	Original 0x00080568 (545 bytes); Draw the speckled ribbon between two projected effect records through the 0x420950 pixel callback
+0x0008078c	draw_effect_trails_8078c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008078c (557 bytes); Shape-stream part handler (installed at 0x158f70): latch view positions of a page's effect records and draw ribbons to band neighbours
 0x0009850c	pool_alloc_zeroed_9850c	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009850c (63 bytes); called through 0x12dd9c
 0x000a0b5c	store_page_text_a0b5c	EAX:uint32_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	page text handler; EAX kind, EDX text pointer; EAX and EDX clobbered
+0x000c461c	latch_view_vertex_c461c	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000c461c (54 bytes); Copy the shape-stream transform immediates 0xc8c3f/0xc8c4b/0xc8c56 to 0x158f34; three stack arguments unread, RET 0xc
+0x000cea70	clip_point_pair_cea70	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x000cea70 (206 bytes); Clip a segment of two integer points against the enabled view planes at 0x15b798; AL 0 when outside
 0x000dbf24	env_day_flag_dbf24			ebx,ecx,edx,esi,edi,ebp	0	game type "day"; memory flag only; EAX preserved
 0x000dbf2c	env_unknown_game_type_dbf2c			ebx,ecx,edx,esi,edi,ebp	0	unknown game type; calls the message hook
 0x000e300f	format_buffer_putc_e300f	EAX:ef_addr32,EDX:uint32_t	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	Formatter sink from 0xe3022; EAX spec preserved, EDX old cursor
@@ -149,6 +154,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008e940	hit_unit_with_round_8e940	AX:int16_t,EDX:ef_addr32,EBX:int32_t,ECX:int32_t,[ESP+4]:int32_t		esi,edi,ebp	4	0x8e940..0x8ecdb ret 4; damage a unit hit by a round
 0x000b7d4c	build_random_route_slots_b7d4c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t		esi,edi,ebp	4	0xb7d4c..0xb80a9 ret 4; per-slot routes along two random paths
 0x000b80ac	build_ferry_route_slots_b80ac	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32		esi,edi,ebp	12	0xb80ac..0xb850a ret 0xc; ferry route slots from a node path or the group planner
+0x000fedfc	plot_double_pixel_fedfc	[ESP+4]:uint32_t,[ESP+8]:int32_t,[ESP+12]:int32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000fedfc (52 bytes); Pixel callback: colour word in two screen rows at (x, y); RET 0xc
+0x000fee30	plot_pixel_fee30	[ESP+4]:uint32_t,[ESP+8]:int32_t,[ESP+12]:int32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000fee30 (38 bytes); Pixel callback: one screen byte at (x, y); RET 0xc
 0x00119be0	update_engine_thrust_119be0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00119be0 (813 bytes); EAX clobbered; engine spool, thrust and vectored thrust force/moments; square 0xb3fd0, pow 0xb3fec, cos/sin 0xb45a2/0xb45ac
 0x000e4340	save_flight_e4340			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e4340 (1034 bytes); EAX clobbered; saves the flight model into the record at 0x4330d9 (loader 0x7957c); checked sqrt 0xa4470
 0x0006c92c	update_lift_and_drag_6c92c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006c92c (814 bytes); EAX clobbered; AI lift demand, pitch-rate limits and drag
@@ -457,7 +464,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000741f0	report_tactical_object_action	EAX:ef_addr32		edx	0	Original 0x741f0 (53 bytes); conditional emit action 26/12 using signed high index word; callers 172b4@1732a/74584@746c2; docs/compiler-abi.md
 0x0007a3b0	build_status_description	EAX:ef_addr32	EAX:ef_addr32	ebx,edx	0	Original 0x7a3b0 (54 bytes); copy and two appends to shared buffer then return destination; callers 7a4a4@7a4b5/7a5bc@7a5e1; docs/compiler-abi.md
 0x00087970	refresh_record_selection	EAX:ef_addr32		ebx,edx	0	Original 0x87970 (81 bytes); six-byte selection record and optional signed index increment; callers 87a20@87bcc/89164@89177; docs/compiler-abi.md
-0x000879c4	rotate_ui_record_ring			ebx,edx	0	Original 0x879c4 (89 bytes); cursor selection and splice after anchor; callers 55928@55958/87db8@87dbd; docs/compiler-abi.md
+0x000879c4	rotate_ui_record_ring		eax	ebx,edx	0	Original 0x879c4 (89 bytes); takes a free node, splices it after the anchor and returns it in EAX; callers 55928@55958/87db8@87dbd; docs/compiler-abi.md
 0x0008f5f4	reset_ui_record_pool			ebx,edx	0	Original 0x8f5f4 (41 bytes); 0x2260-byte clear and two state resets; callers 3cfc0@3cff7/8bd58@8bdb2; docs/compiler-abi.md
 0x000577ac	send_packet_2c	AL:uint8_t,DL:uint8_t,BL:uint8_t,CL:uint8_t,stack_code:uint32_t		eax,edx	4	Original 0x577ac (57 bytes); six-byte packet, then callback 57820; callers 9114@9254/10a9c@10ceb; docs/compiler-abi.md
 0x0005dbc8	draw_tactical_cross	AX:int16_t,DX:int16_t		eax,ecx,esi,edi,ebp	0	Original 0x5dbc8 (87 bytes); doubled offset shift and two c8ccc line calls; callers 59fa4@5a201/5a220@5a2bf; docs/compiler-abi.md

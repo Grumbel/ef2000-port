@@ -52,7 +52,7 @@ uint32_t guest_query_scene_pair(uint8_t selector, int32_t high)
     query_high = high;
     return query_result;
 }
-void guest_notify_scene_pair(void) { ++notified; }
+void guest_notify_scene_pair(ef_addr32 object) { (void)object; ++notified; }
 
 static unsigned acquired;
 static uint32_t set_object, set_value, lookup_arg;

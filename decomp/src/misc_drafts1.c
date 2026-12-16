@@ -12268,8 +12268,8 @@ uint8_t can_reach_target_89060(ef_addr32 rec, uint32_t target)
     if (target != 0u && EF_U8(rec + 0x18u) == 6u)
         EF_U32(rec + 0x30u) = target;
     convert_scene_vector(rec, ef_guest_address(v48));
-    guest_fn_88c80_x(rec, ef_guest_address(v60), ef_guest_address(v80));
-    guest_fn_88d4c_x(rec, ef_guest_address(v78));
+    transform_child_coordinates(rec, ef_guest_address(v60));
+    transform_signed_angle_pair(rec, ef_guest_address(v78), ef_guest_address(v80));
     direction_vector_88fb4(ef_guest_address(v2c), 0x001fcf58u, 0x001fcf88u, rec, v80[0], v78[0]);
     subtract_scene_vectors(ef_guest_address(v18), 0x001fcf58u, 0x001fcf88u);
     if (normalize_vector_b4424(ef_guest_address(v00), ef_guest_address(v18)) == 0u)
@@ -12559,7 +12559,7 @@ void lock_on_target_899d8(ef_addr32 rec)
     if ((EF_U8(t + 0x24u) & 4u) != 0u || (EF_U8(t + 0x24u) & 8u) != 0u)
         return;
     guest_fn_8fa58_x(t, ef_guest_address(v00), ef_guest_address(v50));
-    guest_fn_88d4c_x(rec, ef_guest_address(v48));
+    transform_signed_angle_pair(rec, ef_guest_address(v48), ef_guest_address(v50));
     direction_vector_88fb4(0x001fcfd8u, 0x001fcf58u, ef_guest_address(v00), rec, v50[0], v48[0]);
     subtract_scene_vectors(ef_guest_address(v30), 0x001fcf58u, ef_guest_address(v00));
     if (normalize_vector_b4424(ef_guest_address(v18), ef_guest_address(v30)) == 0u)
@@ -13275,11 +13275,11 @@ void project_aim_vector_89f50(void)
     memcpy(ef_guest_memory_ptr(0x001fd000u), &r, sizeof r);
 }
 
-/* 0x8bde8, 83 bytes. Sum of two scores for the same arguments A (EAX), B (EDX), C (EBX), D (ECX) and the signed word S (stack, ret 4): the byte result of 0x8ecdc(A, B, S) plus the result of 0x90438(A, B, C, D, S). */
+/* 0x8bde8, 83 bytes. Sum of two scores for the same arguments A (EAX), B (EDX), C (EBX), D (ECX) and the signed word S (stack, ret 4): the byte result of 0x8ecdc(A, B, C, D, S) plus the result of 0x90438(A, B, C, D, S). */
 uint32_t sum_scores_8bde8(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s)
 {
     uint32_t sw = (uint32_t)(int32_t)(int16_t)s;
-    uint32_t r1 = guest_fn_8ecdc_x(a, b, sw) & 0xffu;
+    uint32_t r1 = guest_fn_8ecdc_x(a, b, c, d, sw) & 0xffu;
     return r1 + guest_fn_90438_x(a, b, c, d, sw);
 }
 
@@ -18334,8 +18334,8 @@ void load_flight_model_89c64(ef_addr32 rec)
 	d = x * 3.1415926536 * 0.005555555555555555;
 	memcpy(ef_guest_memory_ptr(0x001fcee8u), &d, 8);
 	convert_scene_vector(rec, 0x001fcf58u);
-	guest_fn_88c80_x(rec, 0x001fcf88u, 0x001fcfd0u);
-	guest_fn_88d4c_x(rec, 0x001fd020u);
+	transform_child_coordinates(rec, 0x001fcf88u);
+	transform_signed_angle_pair(rec, 0x001fd020u, 0x001fcfd0u);
 	convert_scene_scalar(rec, 0x001fcf48u);
 	memcpy(&x, ef_guest_memory_ptr(0x001fcf68u), 8);
 	d = estimate_coefficient_6c1f0(0u, 0u, 0u, 0u, x);

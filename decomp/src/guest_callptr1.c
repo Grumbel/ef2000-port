@@ -74,6 +74,23 @@ void guest_callptr3_x(ef_addr32 fn, uint32_t arg0, uint32_t arg1,
     call_cdecl_stack3(fn, arg0, arg1, arg2);
 }
 
+static void call_callee_stack3(uint32_t fn, uint32_t arg0, uint32_t arg1,
+                               uint32_t arg2);
+#pragma aux call_callee_stack3 parm [eax] [edx] [ebx] [ecx] \
+    modify [eax ecx edx] = \
+    "push ecx" \
+    "push ebx" \
+    "push edx" \
+    "call eax"
+
+#pragma aux guest_callptr3s_x parm [eax] [edx] [ebx] [ecx] \
+    modify [eax ecx edx]
+void guest_callptr3s_x(ef_addr32 fn, uint32_t arg0, uint32_t arg1,
+                       uint32_t arg2)
+{
+    call_callee_stack3(fn, arg0, arg1, arg2);
+}
+
 void guest_callptr0_x(ef_addr32 fn)
 {
     call_register0(fn);

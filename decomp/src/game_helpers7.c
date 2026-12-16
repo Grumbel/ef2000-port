@@ -369,7 +369,7 @@ uint8_t try_assign_2b508(int16_t unit_id)
 
     if (result == 0xff)
         return 0;
-    guest_fn_2b558(unit_id);
+    guest_fn_2b558(unit_id, result);
     return 1;
 }
 

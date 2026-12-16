@@ -103,9 +103,10 @@ void refresh_record_selection(ef_addr32 record)
     }
 }
 
-/* 0x879c4, 89 bytes. Move the first cursor node after the anchor in a
- * doubly linked ring. The missing-cursor path calls the original allocator. */
-void rotate_ui_record_ring(void)
+/* 0x879c4, 89 bytes. Take the first node of the free list (releasing the
+ * active head first when the free list is empty), splice it into the active
+ * ring after the anchor and return it in EAX. */
+ef_addr32 rotate_ui_record_ring(void)
 {
     ef_addr32 current, anchor, after_anchor;
     if (g_ui_record_cursor == 0) {
@@ -123,6 +124,7 @@ void rotate_ui_record_ring(void)
     write32(current + 0x38, anchor);
     write32(anchor + 0x34, current);
     write16(current + 0x51, read16(current + 0x54));
+    return current;
 }
 
 /* 0x8f5f4, 41 bytes. Guest 0xb3fb0 clears exactly 0x2260 bytes here. */

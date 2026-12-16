@@ -160,14 +160,16 @@ void forward_marker_matched_record(ef_addr32 record)
 }
 
 /* 0x56954, 31 bytes. Query with the byte at +0xd and signed high word of
- * the dword at +0xc; any nonzero EAX result triggers 0x878c8. */
+ * the dword at +0xc; a nonzero EAX result is released by 0x878c8. */
 void notify_if_scene_pair(ef_addr32 record)
 {
     const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(record + 0xcu);
     int32_t dword = (int32_t)((uint32_t)p[0] | (uint32_t)p[1] << 8 |
                               (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24);
-    if (guest_query_scene_pair(p[1], dword >> 16) != 0)
-        guest_notify_scene_pair();
+    uint32_t object = guest_query_scene_pair(p[1], dword >> 16);
+
+    if (object != 0)
+        guest_notify_scene_pair(object);
 }
 
 static void put_word(uint8_t *bytes, uint16_t value)

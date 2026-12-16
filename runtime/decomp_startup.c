@@ -3091,6 +3091,18 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     /* Render object handlers (+0x20) take the object in EAX. */
     case 0x001016e0u: draw_polygon_spans_1016e0(arg); return;
     case 0x001018a0u: draw_polygon_spans_near_1018a0(arg); return;
+    /* Object step handlers (+0x3c, run by 0x883cc), from the table at 0x12d7b4. */
+    case 0x00089140u: adjust_record_scalar(arg); return;
+    case 0x00089164u: scatter_scene_records_89164(arg); return;
+    case 0x0008935cu: classify_scene_object_8935c(arg); return;
+    case 0x000895bcu: select_object_895bc(arg); return;
+    case 0x0008960cu: select_object_8960c(arg); return;
+    case 0x0008965cu: activate_8965c(arg); return;
+    case 0x000898d4u: force_select_898d4(arg); return;
+    case 0x00089924u: recalculate_object_temporarily(arg); return;
+    case 0x00089960u: finish_record_89960(arg); return;
+    case 0x00089990u: activate_89990(arg); return;
+    case 0x0008a318u: step_flight_object_8a318(arg); return;
     /* Default view-entry callback (0x41ed49 template). */
     case 0x000e1d14u: default_view_entry_e1d14(arg); return;
     /* Word callback registered by 0x84d94. */
@@ -3835,6 +3847,16 @@ void guest_callptr3_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c)
 {
     (void)a; (void)b; (void)c;
     stop_at_guest_boundary(fn);
+}
+
+void guest_callptr3s_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c)
+{
+    switch (fn) {
+    /* Pixel callbacks installed at 0x420950. */
+    case 0x000fedfcu: plot_double_pixel_fedfc(a, (int32_t)b, (int32_t)c); return;
+    case 0x000fee30u: plot_pixel_fee30(a, (int32_t)b, (int32_t)c); return;
+    default: stop_at_guest_boundary(fn);
+    }
 }
 
 void guest_callptr_esi_x(ef_addr32 fn, uint32_t esi)

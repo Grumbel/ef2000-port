@@ -204,7 +204,7 @@ void select_object_895bc(ef_addr32 object)
     EF_U8(0x0012d7b3u) = 1;
     EF_U8(0x0020f22fu) = 1;
     if (EF_U8(object + 0x5au) == 0) {
-        guest_fn_87970(object);
+        refresh_record_selection(object);
         return;
     }
     EF_U8(object + 0x58u) = 1;
@@ -219,7 +219,7 @@ void select_object_8960c(ef_addr32 object)
     EF_U8(0x0020f22fu) = 2;
     EF_U8(0x0012d7b3u) = 0;
     if (EF_U8(object + 0x5au) == 0) {
-        guest_fn_87970(object);
+        refresh_record_selection(object);
         return;
     }
     EF_U8(object + 0x58u) = 0;
