@@ -7,6 +7,7 @@
 #include "ef_types.h"
 #include "ef_structs/clump.h"
 #include "ef_structs/title.h"
+#include "ef_structs/options_page.h"
 
 extern int32_t g_pool_handle_config; /* 0x001264dc */
 extern uint32_t g_pool_size_config; /* 0x001264d8 */
@@ -2035,6 +2036,24 @@ extern uint8_t g_dos_extender_mode; /* 0x00132a5e */
 extern ef_addr32 g_heap_list_head; /* 0x0016464c */
 extern uint8_t g_heap_resize_latch; /* 0x004dd8a0 */
 extern uint8_t g_x32_dpmi_submode; /* 0x00132a5f */
+
+/* In-flight options page (0x66e30). */
+extern ef_options_widget g_options_widgets[16]; /* 0x001a8250 */
+extern int16_t g_options_page_state; /* 0x001a857a */
+extern int16_t g_options_pending_action; /* 0x001a857c */
+extern int16_t g_options_widget_count; /* 0x001a857e */
+extern uint8_t g_options_speech_enabled; /* 0x001a8580 */
+extern uint8_t g_options_sfx_enabled; /* 0x001a8581 */
+extern int32_t g_options_cursor_trail; /* 0x001a8584 */
+extern int16_t g_options_button_width; /* 0x001282c8 */
+extern int16_t g_options_button_height; /* 0x001282ca */
+extern int16_t g_options_pointer_x; /* 0x001282cc */
+extern int16_t g_options_pointer_y; /* 0x001282ce */
+extern uint8_t g_alternate_palette_active; /* 0x0012854c */
+extern uint8_t g_gear_damage_enabled; /* 0x001a3640 */
+extern uint8_t g_pilot_aids_enabled; /* 0x00197256 */
+extern uint8_t g_local_paused; /* 0x00122c5c */
+extern int16_t g_menu_mouse_buttons; /* 0x00425fc4 */
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"

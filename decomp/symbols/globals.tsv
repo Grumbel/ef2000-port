@@ -2261,3 +2261,19 @@ addr	size	type	name	evidence	notes
 0x00122893	1	uint8_t	g_tiald_fov_index	cockpit slot callback disassembly	TIALD camera field-of-view index 0..2.
 0x00122890	3	uint8_t[3]	g_tiald_fov_codes	cockpit slot callback disassembly	Lock-flag field-of-view code for each TIALD index.
 0x001a81e5	1	uint8_t	g_ecm_enabled	cockpit slot callback disassembly	ECM button state, copied to the player object.
+0x001a8250	720	ef_options_widget[16]	g_options_widgets	0x68098 builds, 0x67304 hit-tests	in-flight options page widgets, 0x2d bytes each; count 0xff marks a slider
+0x001a857a	2	int16_t	g_options_page_state	0x66e30/0x67304	0 idle, 1 button pressed, 2..4 dragging the joystick, sfx or midi slider
+0x001a857c	2	int16_t	g_options_pending_action	0x67ff0/0x68024/0x670f0	1 end mission, 2 quit to DOS
+0x001a857e	2	int16_t	g_options_widget_count	0x68098	number of options page widgets (16)
+0x001a8580	1	uint8_t	g_options_speech_enabled	0x67ccc	speech switch result of 0x810ec
+0x001a8581	1	uint8_t	g_options_sfx_enabled	0x67c98	sfx switch result of 0x7eebc
+0x001a8584	4	int32_t	g_options_cursor_trail	0x6718c	pointer speed frames left, 0..14
+0x001282c8	2	int16_t	g_options_button_width	0x67304/0x67730	options page button width (10)
+0x001282ca	2	int16_t	g_options_button_height	0x67304/0x67730	options page button height (10)
+0x001282cc	2	int16_t	g_options_pointer_x	0x66e30	options page pointer column (menu cursor + 512 or cdfe8)
+0x001282ce	2	int16_t	g_options_pointer_y	0x66e30	options page pointer row
+0x0012854c	1	uint8_t	g_alternate_palette_active	0x66e30 clears	set while palette 0x425190 is applied
+0x001a3640	1	uint8_t	g_gear_damage_enabled	0x67fc8/0x67b60	options page gear damage switch
+0x00197256	1	uint8_t	g_pilot_aids_enabled	0x67fdc/0x67b78	options page pilot aids switch (tactical map overlay)
+0x00122c5c	1	uint8_t	g_local_paused	0x66e30	set when the options page pauses a custom-player session
+0x00425fc4	2	int16_t	g_menu_mouse_buttons	0xd68a0	mouse button bits from 0xce064

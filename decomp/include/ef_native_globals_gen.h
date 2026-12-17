@@ -494,6 +494,22 @@
 #define g_kots_russian_timeslot_7 (*(const char (*)[39])ef_guest_memory_ptr(0x0018029cu))
 #define g_kots_flak (*(const char (*)[9])ef_guest_memory_ptr(0x001802c4u))
 #define g_kots_weapons_page (*(const char (*)[8])ef_guest_memory_ptr(0x001802d0u))
+#define g_options_widgets (*(ef_options_widget (*)[16])ef_guest_memory_ptr(0x001a8250u))
+#define g_options_page_state (*(int16_t *)ef_guest_memory_ptr(0x001a857au))
+#define g_options_pending_action (*(int16_t *)ef_guest_memory_ptr(0x001a857cu))
+#define g_options_widget_count (*(int16_t *)ef_guest_memory_ptr(0x001a857eu))
+#define g_options_speech_enabled (*(uint8_t *)ef_guest_memory_ptr(0x001a8580u))
+#define g_options_sfx_enabled (*(uint8_t *)ef_guest_memory_ptr(0x001a8581u))
+#define g_options_cursor_trail (*(int32_t *)ef_guest_memory_ptr(0x001a8584u))
+#define g_options_button_width (*(int16_t *)ef_guest_memory_ptr(0x001282c8u))
+#define g_options_button_height (*(int16_t *)ef_guest_memory_ptr(0x001282cau))
+#define g_options_pointer_x (*(int16_t *)ef_guest_memory_ptr(0x001282ccu))
+#define g_options_pointer_y (*(int16_t *)ef_guest_memory_ptr(0x001282ceu))
+#define g_alternate_palette_active (*(uint8_t *)ef_guest_memory_ptr(0x0012854cu))
+#define g_gear_damage_enabled (*(uint8_t *)ef_guest_memory_ptr(0x001a3640u))
+#define g_pilot_aids_enabled (*(uint8_t *)ef_guest_memory_ptr(0x00197256u))
+#define g_local_paused (*(uint8_t *)ef_guest_memory_ptr(0x00122c5cu))
+#define g_menu_mouse_buttons (*(int16_t *)ef_guest_memory_ptr(0x00425fc4u))
 
 /* Guest addresses for EF_GLOBAL_ADDRESS (ef_guest_memory.h). */
 #define EF_ADDRESS_g_sim_glacier 0x00187f9cu
@@ -575,5 +591,7 @@
 #define EF_ADDRESS_g_kots_russian_timeslot_5 0x0018024cu
 #define EF_ADDRESS_g_kots_russian_timeslot_6 0x00180274u
 #define EF_ADDRESS_g_kots_russian_timeslot_7 0x0018029cu
+#define EF_ADDRESS_g_options_pointer_x 0x001282ccu
+#define EF_ADDRESS_g_options_pointer_y 0x001282ceu
 
 #endif

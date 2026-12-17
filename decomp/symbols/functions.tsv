@@ -1380,7 +1380,41 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00066bf4	224	request_los_66bf4	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066bf4.json	docs/compiler-abi.md; Line-of-sight request from the viewpoint at 0x1a5bec to the object.; callers 65a88@65bcd,65d24@65de3,65e10@65e93; guest pending
 0x00066cd4	169	request_los_66cd4	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066cd4.json	docs/compiler-abi.md; Line-of-sight request from `object` to unit AX.; callers 291fc@29220,298f0@29942; guest pending
 0x00066d80	165	request_los_66d80	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066d80.json	docs/compiler-abi.md; As 0x66bf4 from the point at 0x21444c.; callers 62edc@63099; guest pending
-0x00066e30	704	unrecovered_66e30		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00066e30	704	run_options_page_66e30	options_page	compiles	game	confirmed		docs/compiler-abi.md; Run the in-flight options page (GAMOPTS.LBM) until the player leaves it.; callers 17e4c@17e6f
+0x000670f0	99	options_pending_action_670f0	options_page	compiles	game	confirmed		docs/compiler-abi.md; Carry out a pending end-mission (returns 0) or quit-to-DOS request; returns 1 otherwise.; callers 66e30@66eb9,66e30@66fd5
+0x00067154	56	options_keyboard_67154	options_page	compiles	game	confirmed		docs/compiler-abi.md; 1 while no key is down; shift+Q reports the quit message, any key closes the page.; callers 66e30@66f83
+0x0006718c	262	draw_options_pointer_6718c	options_page	compiles	game	confirmed		docs/compiler-abi.md; Draw the options page pointer; fast motion picks a streak frame that lingers 7 or 14 frames.; callers 66e30@67016
+0x00067294	111	clear_options_flashes_67294	options_page	compiles	game	confirmed		docs/compiler-abi.md; Switch off buttons flashed for one frame (state 3).; callers 66e30@6701b
+0x00067304	1065	options_press_67304	options_page	compiles	game	confirmed		docs/compiler-abi.md; Handle a mouse press on the options page: continue a slider drag, start one, or select and act on a button.; callers 66e30@66fbd
+0x00067730	457	draw_options_widgets_67730	options_page	compiles	game	confirmed		docs/compiler-abi.md; Draw slider knobs and selected or unavailable buttons through 0xc8ccc.; callers 66e30@66ffa
+0x000678fc	145	options_load_state_678fc	options_page	compiles	game	confirmed		docs/compiler-abi.md; Show the current settings as options page button states and slider knobs.; callers 66e30@66e81
+0x00067990	104	options_slider_state_67990	options_page	compiles	game	confirmed		docs/compiler-abi.md; Place the joystick, sfx and music slider knobs from the current settings.; callers 678fc@67985
+0x000679f8	21	options_control_state_679f8	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the joystick or keyboard control button.; callers 678fc@67908
+0x00067a10	84	options_music_state_67a10	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the off/CD/MIDI music button, or all unavailable without music.; callers 678fc@6793a
+0x00067a64	57	options_sfx_state_67a64	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the sound effect on/off buttons, or both unavailable.; callers 678fc@67917
+0x00067aa0	55	options_cd_state_67aa0	options_page	compiles	game	confirmed		docs/compiler-abi.md; CD next/previous buttons are available only in CD music mode.; callers 678fc@6793f
+0x00067ad8	57	options_speech_state_67ad8	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the speech on/off buttons, or both unavailable.; callers 678fc@6792b
+0x00067b14	51	options_detail_state_67b14	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the world detail button for the detail byte 0x15b7e4.; callers 678fc@67953
+0x00067b48	21	options_g_effects_state_67b48	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the g-effects on/off button.; callers 678fc@67962
+0x00067b60	21	options_gear_damage_state_67b60	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the gear damage on/off button.; callers 678fc@67971
+0x00067b78	21	options_pilot_aids_state_67b78	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the pilot aids on/off button.; callers 678fc@67980
+0x00067b90	42	options_cd_next_67b90	options_page	compiles	game	confirmed		docs/compiler-abi.md; Flash the CD next button and skip to the next track (0x98350).; callers 67304@676d1
+0x00067bbc	42	options_cd_prev_67bbc	options_page	compiles	game	confirmed		docs/compiler-abi.md; Flash the CD previous button and go back a track (0x983f8).; callers 67304@676f7
+0x00067be8	153	options_music_67be8	options_page	compiles	game	confirmed		docs/compiler-abi.md; Music button: off, CD or MIDI, limited by the available modes.; callers 67304@67568
+0x00067c84	17	options_control_67c84	options_page	compiles	game	confirmed		docs/compiler-abi.md; Control button: 0 selects the joystick.; callers 67304@67544
+0x00067c98	50	options_sfx_67c98	options_page	compiles	game	confirmed		docs/compiler-abi.md; Sound effects button through 0x7eea0; off also resets 0x80120.; callers 67304@6758c
+0x00067ccc	32	options_speech_67ccc	options_page	compiles	game	confirmed		docs/compiler-abi.md; Speech button through 0x810d0.; callers 67304@675b0
+0x00067cec	201	drag_joystick_slider_67cec	options_page	compiles	game	confirmed		docs/compiler-abi.md; Drag the joystick slider; sets the float 0x15babc to 10..1000.; callers 67304@67339,67304@673e1
+0x00067db8	173	drag_sfx_slider_67db8	options_page	compiles	game	confirmed		docs/compiler-abi.md; Drag the sound effect volume slider (0..127).; callers 67304@67402
+0x00067e68	173	drag_midi_slider_67e68	options_page	compiles	game	confirmed		docs/compiler-abi.md; Drag the music volume slider (0..127).; callers 67304@67423
+0x00067f18	137	options_world_detail_67f18	options_page	compiles	game	confirmed		docs/compiler-abi.md; World detail button: set 0x15b7e4 and the render flags 0x159130, then reinstall the handlers.; callers 67304@675d4
+0x00067fa4	36	options_g_effects_67fa4	options_page	compiles	game	confirmed		docs/compiler-abi.md; G-effects button; off resets the linked controls and the vision fade.; callers 67304@675f8
+0x00067fc8	17	options_gear_damage_67fc8	options_page	compiles	game	confirmed		docs/compiler-abi.md; Gear damage button.; callers 67304@6761c
+0x00067fdc	17	options_pilot_aids_67fdc	options_page	compiles	game	confirmed		docs/compiler-abi.md; Pilot aids button.; callers 67304@67640
+0x00067ff0	51	options_end_mission_67ff0	options_page	compiles	game	confirmed		docs/compiler-abi.md; Request the end of the mission and release the button.; callers 67304@67666
+0x00068024	51	options_quit_68024	options_page	compiles	game	confirmed		docs/compiler-abi.md; Request the quit to DOS and release the button.; callers 67304@676ab
+0x00068058	61	options_load_picture_68058	options_page	compiles	game	confirmed		docs/compiler-abi.md; Load and show GAMOPTS.LBM with its palette.; callers 66e30@66e77
+0x00068098	1076	options_build_widgets_68098	options_page	compiles	game	confirmed		docs/compiler-abi.md; Lay out the 16 options page widgets at 0x1a8250 and switch all buttons off.; callers 66e30@66e7c
 0x000685ac	107	fill_random_table_685ac	game_helpers9	compiles	game	confirmed	decomp/tests/0x000685ac.json	docs/compiler-abi.md; Fill 300 entries of three words with sums of two random values.; callers 3cfc0@3d1ac,3cfc0@3d1b6; guest pending
 0x000689f0	56	copy_table_689f0	game_helpers5	compiles	game	confirmed	decomp/tests/0x000689f0.json	docs/compiler-abi.md; Copy the 20 three-byte entries of table 0x1f6eac to 0x1f6ef4.; callers 69fac@6a086,84b64@84b64; guest pending
 0x00068a28	1	nop_68a28	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00068a28.json	docs/compiler-abi.md; Empty stub (single ret).; callers 39254@392e6; guest pending
@@ -1694,6 +1728,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000802ac	49	ui_release_matching_control	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000802ac.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
 0x000802e0	52	show_menu_item_802e0	game_helpers6	compiles	game	confirmed	decomp/tests/0x000802e0.json	docs/compiler-abi.md; ; callers 7ef14@7f445; guest pending
 0x00080314	62	show_menu_item_80314	game_helpers6	compiles	game	confirmed	decomp/tests/0x00080314.json	docs/compiler-abi.md; ; callers 87a20@87d40; guest pending
+0x00080354	16	sfx_volume_80354	options_page	compiles	game	confirmed		docs/compiler-abi.md; Sound effect volume while sound effects are enabled.; callers 670f0@670fe,67304@67519,67990@679b0
+0x00080364	14	set_sfx_volume_80364	options_page	compiles	game	confirmed		docs/compiler-abi.md; Set the sound effect volume while sound effects are enabled.; callers 67db8@67e58
 0x00080374	80	init_sound_entries_80374	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00080374.json	docs/compiler-abi.md; Create two entries with 0xd7764 (the first with the caller's EAX and parameters 1, 1, 0x5622, 0x7f, 1, 1; the second for; callers a8bd4@a8d03; guest pending
 0x000803c4	36	ui_reset_active_panel	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000803c4.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
 0x000803e8	21	wait_for_event_803e8	mid_helpers	compiles	game	confirmed	decomp/tests/0x000803e8.json	docs/compiler-abi.md; poll 0xd7594(0) until nonzero low byte when byte 0x15bac6; callers a8bd4@a8e5c; guest pending
@@ -2144,6 +2180,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00098000	19	forward_if_enabled	misc_state	compiles	game	confirmed	decomp/tests/0x00098000.json	docs/compiler-abi.md; if byte 0x420a72 tail 0xd5f0c(dword 0x12dd98); callers 8b39c@8b4bf; guest pending
 0x00098050	141	select_sound_slot_98050	sound_slot_select	compiles	game	confirmed		docs/compiler-abi.md; Switch the active sound slot (0..3), restarting the driver when it fails.; callers 3ea0c@3ed7e,3ea0c@3ef0e,98198@98266; guest pending
 0x000980e8	76	reset_sound_slot_980e8	runtime_helpers21	compiles	game	confirmed	decomp/tests/0x000980e8.json	docs/compiler-abi.md; Reset a 13-byte slot when the sound path is on; abort on a bad slot.; callers 98050@98094,98198@9825b,98280@9828a; guest pending
+0x00098134	14	set_music_volume_98134	options_page	compiles	game	confirmed		docs/compiler-abi.md; Set the music volume while music is available.; callers 67e68@67f08
+0x00098144	16	music_volume_98144	options_page	compiles	game	confirmed		docs/compiler-abi.md; Music volume while music is available.; callers 67990@679d2
 0x00098198	230	update_sound_mode_98198	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00098198.json	docs/compiler-abi.md; Pick the music/sound mode for the selected object (high word of 0x1f71c8, 0x7489c) and switch to it: only while byte 0x4; callers 3dd30@3dfcc; guest pending
 0x00098280	31	reset_mode_98280	game_helpers6	compiles	game	confirmed	decomp/tests/0x00098280.json	docs/compiler-abi.md; ; callers 3ea0c@3eede; guest pending
 0x000982a0	50	select_handlers_982a0	game_helpers6	compiles	game	confirmed	decomp/tests/0x000982a0.json	docs/compiler-abi.md; ; callers 8b39c@8b4b5; guest pending
@@ -3287,6 +3325,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000d5f0c	154	load_resource_list_d5f0c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d5f0c.json	docs/compiler-abi.md; Load a list of resource records (13 bytes each: name pointer dword +0, size dword +5, data pointer dword +9; ended by a ; callers 98000@9800e; guest pending
 0x000d5fa8	31	call_103778_if_enabled	code_predicates	compiles	game	confirmed	decomp/tests/0x000d5fa8.json	docs/compiler-abi.md; When byte 0x15b968 is set call cdecl 0x103778(dword 0x420a64, EAX, EDX).; callers 98198@981d0; guest pending
 0x000d5fc8	52	note_value_d5fc8	game_helpers132	compiles	game	confirmed	decomp/tests/0x000d5fc8.json	docs/compiler-abi.md; When the flag at 0x15b968 is set, trace-call 0x1033c8 with the pointer at 0x420a6c and the value, and remember the low b; callers d5d18@d5da9; guest pending
+0x000d5ffc	37	music_volume_d5ffc	options_page	compiles	game	confirmed		docs/compiler-abi.md; Music volume of the open driver (0x1033fc), else 0.; callers 98144@9814b
 0x000d6024	53	midi_reset_channels_d6024	game_helpers87	compiles	game	confirmed	decomp/tests/0x000d6024.json	docs/compiler-abi.md; Send two controller messages on each of the 16 MIDI channels (reset sequence).; callers d5ec0@d5eef; guest pending
 0x000d605c	23	forward_trace_call_d605c	small_wrappers1	compiles	game	confirmed	decomp/tests/0x000d605c.json	docs/compiler-abi.md; Forward three register values to the AIL trace call 0x103c28 with the global handle at 0x420a6c.; callers d6024@d6038,d6024@d604a; guest pending
 0x000d6080	16	unrecovered_d6080		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
@@ -3301,6 +3340,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000d663c	53	apply_palette_d663c	game_helpers125	spliced	game	confirmed	decomp/tests/0x000d663c.json	docs/compiler-abi.md; Remap a 256-entry palette, upload it to the VGA DAC and keep a copy of the source at 0x420a90.; callers 1a358@1a385,1a390@1a3c0,1e480@1e4fc; isolated differential 1/1, German hybrid redirect, native VGA startup
 0x000d6694	46	run_steps_d6694	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6694.json	docs/compiler-abi.md; Run the step 0xd66c2; when it succeeds (non-zero) run it five more times and return -1, otherwise return 0.; callers 1c60c@1c60f,82cec@82d03; guest pending
 0x000d66c2	358	poll_gameport_d66c2	gameport_poll	spliced	game	confirmed	decomp/tests/0x000d66c2.json	Poll active-low buttons, time RC axis pulses, and update moving averages.
+0x000d68a0	192	read_options_mouse_d68a0	options_page	compiles	game	confirmed		docs/compiler-abi.md; Add mouse motion to the menu cursor (clamped to +-512) and latch the buttons.; callers 66e30@66e99,66e30@6704b,66e30@6709f
 0x000d6960	541	poll_gameport_cursor_d6960	gameport_cursor	spliced	game	confirmed	decomp/tests/0x000d6960.json	Translate calibrated gameport axes and buttons to GUI cursor input.
 0x000d6b80	268	read_axis_d6b80	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6b80.json	docs/compiler-abi.md; Read an axis from the latched position 0x420dac against the calibration words 0x420db8 (centre), 0x420da8 (max) and 0x42; callers 1c780@1ca69,3d37c@3d3bb; guest pending
 0x000d6c8c	31	unrecovered_d6c8c		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
@@ -3320,6 +3360,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000d7158	348	start_sample_d7158	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d7158.json	docs/compiler-abi.md; Start sample channel CHAN (< 0xe, else report through the callback at 0x132a74 with string 0x18f998) playing the sound r; callers 7fbec@7fc13,803c4@803df,8160c@81672; guest pending
 0x000d72b4	259	start_voice_sample_d72b4	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d72b4.json	docs/compiler-abi.md; Start the sample OBJ (EDX; data pointer at +0x1c) of SIZE bytes (EBX) on voice IDX (AL): nothing happens (returns 0) unl; callers 815f4@81602; guest pending
 0x000d73b8	55	channel_call_102858_d73b8	runtime_helpers24	spliced	game	confirmed	decomp/tests/0x000d73b8.json	docs/compiler-abi.md; Run channel call 0x102858 on the driver channel (0..13).; callers 7ef14@7f3ae,7ef14@7f3be,7f850@7f96d; guest pending
+0x000d73f0	37	sfx_volume_d73f0	options_page	compiles	game	confirmed		docs/compiler-abi.md; Sound effect volume of the open driver (0x102acc), else 0.; callers 80354@8035b
+0x000d7418	63	set_sfx_volume_d7418	options_page	compiles	game	confirmed		docs/compiler-abi.md; Set the sound effect volume 0..127 (0x102a98) and remember it in 0x420e10.; callers 80364@8036d
 0x000d7458	55	channel_call_102824_d7458	runtime_helpers24	spliced	game	confirmed	decomp/tests/0x000d7458.json	docs/compiler-abi.md; Run channel call 0x102824 on the driver channel (0..13).; callers 7ef14@7f2ed,7ef14@7f376; guest pending
 0x000d7490	61	channel_call_1027a0_d7490	runtime_helpers24	compiles	game	confirmed	decomp/tests/0x000d7490.json	docs/compiler-abi.md; Run channel call 0x1027a0 on the driver channel (0..13).; callers 7fe18@7fe34; guest pending
 0x000d74d0	96	channel_start_d74d0	runtime_helpers24	compiles	game	confirmed	decomp/tests/0x000d74d0.json	docs/compiler-abi.md; Start the driver channel and queue its follow-up request.; callers 7ef14@7f43c,7ef14@7f4d6,7fe8c@7fe9e; guest pending
@@ -4188,6 +4230,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x001028c0	52	trace_call_1028c0	misc_helpers2	compiles	game	confirmed	decomp/tests/0x001028c0.json	docs/compiler-abi.md; Trace wrapper for 0x10682c; two caller-clean stack inputs, EAX/EBX/ECX/EDX scratch.; caller d7158@d7273; guest pending
 0x001028f4	84	trace_call_1028f4	trace_wrappers1	compiles	game	confirmed	decomp/tests/0x001028f4.json	docs/compiler-abi.md; AIL trace wrapper for 0x106708; one caller-clean stack input, EDX/ECX scratch.; callers d7594@d75ad,d75c8@d75e1,d75fc@d7615; guest pending
 0x00102a98	52	trace_call_102a98	misc_helpers2	compiles	game	confirmed	decomp/tests/0x00102a98.json	docs/compiler-abi.md; Trace wrapper for 0x106988.; callers d6e58@d6f32; guest pending
+0x00102acc	84	trace_call_102acc	options_page	compiles	game	confirmed		docs/compiler-abi.md; cdecl trace wrapper for 0x1069c8.; callers d73f0@d7403
 0x00102dbc	92	trace_call_102dbc	trace_wrappers1	compiles	game	confirmed	decomp/tests/0x00102dbc.json	docs/compiler-abi.md; Corrected to caller-clean cdecl object/value arguments; clobbers EBX/EDX; callers d7158@d7288,d72b4@d7373.
 0x00102f60	84	trace_call_102f60	trace_wrappers1	compiles	game	confirmed	decomp/tests/0x00102f60.json	docs/compiler-abi.md; AIL trace wrapper for 0x113af0 with result trace (cdecl, all arguments on the stack).; callers d5d18@d5d43; guest pending
 0x00102fb4	92	trace_call_102fb4	trace_wrappers1	compiles	game	confirmed	decomp/tests/0x00102fb4.json	docs/compiler-abi.md; AIL trace wrapper for 0x113a40 with result trace (cdecl, all arguments on the stack).; callers 113af0@113b37; guest pending
@@ -4199,6 +4242,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x001031cc	58	trace_call_1031cc	trace_wrappers1	compiles	game	confirmed	decomp/tests/0x001031cc.json	docs/compiler-abi.md; AIL trace wrapper for 0x1141b0 (cdecl, all arguments on the stack).; callers none direct; guest pending
 0x00103244	52	trace_call_103244	runtime_helpers	spliced	game	confirmed	decomp/tests/0x00103244.json	docs/compiler-abi.md; Trace wrapper for 0x1141a0.; callers d5e0c@d5e96; cdecl with stack arguments, EBX not preserved
 0x001033c8	52	trace_call_1033c8	runtime_helpers	spliced	game	confirmed	decomp/tests/0x001033c8.json	docs/compiler-abi.md; Trace wrapper for 0x1142cc.; callers d5fc8@d5fe5; cdecl with stack arguments, EBX not preserved
+0x001033fc	84	trace_call_1033fc	options_page	compiles	game	confirmed		docs/compiler-abi.md; cdecl trace wrapper for 0x114318.; callers d5ffc@d600f
 0x001034b0	84	trace_call_1034b0	trace_wrappers1	compiles	game	confirmed	decomp/tests/0x001034b0.json	docs/compiler-abi.md; AIL trace wrapper for 0x113b78 with result trace (cdecl, all arguments on the stack).; callers d5d18@d5dbf; guest pending
 0x00103504	44	trace_call_103504	runtime_helpers	spliced	game	confirmed	decomp/tests/0x00103504.json	docs/compiler-abi.md; Trace wrapper for 0x113c24.; callers d5d18@d5d31; cdecl with stack arguments, EBX not preserved
 0x00103778	102	trace_call_103778	trace_wrappers1	compiles	game	confirmed	decomp/tests/0x00103778.json	docs/compiler-abi.md; AIL trace wrapper for 0x11451c with result trace (cdecl, all arguments on the stack).; callers d5fa8@d5fbc,112c10@113190; guest pending

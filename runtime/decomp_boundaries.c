@@ -336,7 +336,6 @@ void guest_fn_48118(void) { native_menu_boundary(0x00048118u); }
 void guest_fn_49094(ef_addr32 field, ef_addr32 text, ef_addr32 callback, uint32_t length, uint32_t ticks, uint32_t channel) { native_menu_boundary(0x00049094u); }
 void guest_fn_56fcc(void) { native_menu_boundary(0x00056fccu); }
 void guest_fn_66af0(void) { native_menu_boundary(0x00066af0u); }
-void guest_fn_66e30(void) { native_menu_boundary(0x00066e30u); }
 void guest_fn_83024(void) { native_menu_boundary(0x00083024u); }
 void guest_fn_85a24(void) { native_menu_boundary(0x00085a24u); }
 void guest_fn_85a60(void) { native_menu_boundary(0x00085a60u); }
@@ -345,6 +344,19 @@ void guest_fn_9211c(void) { native_menu_boundary(0x0009211cu); }
 void guest_fn_97b60(void) { native_menu_boundary(0x00097b60u); }
 void guest_fn_98350(void) { native_menu_boundary(0x00098350u); }
 void guest_fn_983f8(void) { native_menu_boundary(0x000983f8u); }
+
+/* AIL volume services behind the traced wrappers of the options page and
+ * the music volume note (0xd5fc8); the native build has no AIL driver. */
+uint32_t guest_fn_1069c8(uint32_t driver) { (void)driver; native_menu_boundary(0x001069c8u); return 0u; }
+uint32_t guest_fn_114318(uint32_t driver) { (void)driver; native_menu_boundary(0x00114318u); return 0u; }
+void guest_fn_1142cc(uint32_t a, uint32_t b) { (void)a; (void)b; native_menu_boundary(0x001142ccu); }
+
+/* 0x810ec ignores its EAX argument and returns the byte at 0x12b104. */
+uint32_t guest_query_status_value(ef_addr32 destination)
+{
+    (void)destination;
+    return get_flag_810ec();
+}
 void guest_fn_98498(void) { native_menu_boundary(0x00098498u); }
 void guest_fn_d6080(void) { native_menu_boundary(0x000d6080u); }
 void guest_fn_d6c8c(void) { native_menu_boundary(0x000d6c8cu); }

@@ -9632,7 +9632,6 @@ void guest_fn_48118(void);
 void guest_fn_49094(ef_addr32 field, ef_addr32 text, ef_addr32 callback, uint32_t length, uint32_t ticks, uint32_t channel); /* 0x49094, ret 8 */
 void guest_fn_56fcc(void);
 void guest_fn_66af0(void);
-void guest_fn_66e30(void);
 void guest_fn_83024(void);
 void guest_fn_85a24(void);
 void guest_fn_85a60(void);
@@ -9644,6 +9643,63 @@ void guest_fn_983f8(void);
 void guest_fn_98498(void);
 void guest_fn_d6080(void);
 void guest_fn_d6c8c(void);
+/* In-flight options page (options_page.c). */
+void run_options_page_66e30(void); /* 0x66e30 */
+uint8_t options_pending_action_670f0(void); /* 0x670f0 */
+uint8_t options_keyboard_67154(void); /* 0x67154 */
+void draw_options_pointer_6718c(int16_t x, int16_t y, int16_t old_x, int16_t old_y); /* 0x6718c */
+void clear_options_flashes_67294(void); /* 0x67294 */
+uint8_t options_press_67304(int16_t x, int16_t y); /* 0x67304 */
+void draw_options_widgets_67730(void); /* 0x67730 */
+void options_load_state_678fc(void); /* 0x678fc */
+void options_slider_state_67990(void); /* 0x67990 */
+void options_control_state_679f8(ef_addr32 joystick, ef_addr32 keyboard); /* 0x679f8 */
+void options_music_state_67a10(ef_addr32 off, ef_addr32 cd, ef_addr32 midi); /* 0x67a10 */
+void options_sfx_state_67a64(ef_addr32 on, ef_addr32 off); /* 0x67a64 */
+void options_cd_state_67aa0(void); /* 0x67aa0 */
+void options_speech_state_67ad8(ef_addr32 on, ef_addr32 off); /* 0x67ad8 */
+void options_detail_state_67b14(ef_addr32 high, ef_addr32 medium, ef_addr32 low); /* 0x67b14 */
+void options_g_effects_state_67b48(ef_addr32 on, ef_addr32 off); /* 0x67b48 */
+void options_gear_damage_state_67b60(ef_addr32 on, ef_addr32 off); /* 0x67b60 */
+void options_pilot_aids_state_67b78(ef_addr32 on, ef_addr32 off); /* 0x67b78 */
+void options_cd_next_67b90(int16_t widget, int16_t button); /* 0x67b90 */
+void options_cd_prev_67bbc(int16_t widget, int16_t button); /* 0x67bbc */
+void options_music_67be8(int16_t button); /* 0x67be8 */
+void options_control_67c84(int16_t button); /* 0x67c84 */
+void options_sfx_67c98(int16_t button); /* 0x67c98 */
+void options_speech_67ccc(int16_t button); /* 0x67ccc */
+void drag_joystick_slider_67cec(void); /* 0x67cec */
+void drag_sfx_slider_67db8(void); /* 0x67db8 */
+void drag_midi_slider_67e68(void); /* 0x67e68 */
+void options_world_detail_67f18(int16_t button); /* 0x67f18 */
+void options_g_effects_67fa4(int16_t button); /* 0x67fa4 */
+void options_gear_damage_67fc8(int16_t button); /* 0x67fc8 */
+void options_pilot_aids_67fdc(int16_t button); /* 0x67fdc */
+void options_end_mission_67ff0(int16_t widget, int16_t button); /* 0x67ff0 */
+void options_quit_68024(int16_t widget, int16_t button); /* 0x68024 */
+void options_load_picture_68058(void); /* 0x68058 */
+void options_build_widgets_68098(void); /* 0x68098 */
+void read_options_mouse_d68a0(void); /* 0xd68a0 */
+uint32_t sfx_volume_80354(void); /* 0x80354 */
+void set_sfx_volume_80364(int32_t volume); /* 0x80364 */
+void set_music_volume_98134(uint32_t volume); /* 0x98134 */
+uint32_t music_volume_98144(void); /* 0x98144 */
+uint32_t sfx_volume_d73f0(void); /* 0xd73f0 */
+void set_sfx_volume_d7418(int32_t volume); /* 0xd7418 */
+uint32_t music_volume_d5ffc(void); /* 0xd5ffc */
+uint32_t trace_call_102acc(uint32_t driver); /* 0x102acc cdecl */
+uint32_t trace_call_1033fc(uint32_t driver); /* 0x1033fc cdecl */
+uint32_t guest_fn_1069c8(uint32_t driver); /* 0x1069c8 cdecl */
+uint32_t guest_fn_114318(uint32_t driver); /* 0x114318 cdecl */
+#ifdef __WATCOMC__
+#pragma aux trace_call_102acc parm caller [] modify [eax ecx edx]
+#pragma aux trace_call_1033fc parm caller [] modify [eax ecx edx]
+#pragma aux guest_fn_1069c8 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_114318 parm caller [] modify [eax ebx ecx edx]
+#pragma aux trace_call_102a98 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106988 parm caller [] modify [eax ebx ecx edx]
+#pragma aux set_and_notify_106988 parm caller [] modify [eax ebx ecx edx]
+#endif
 /* Scene display hooks and their helpers (cockpit_panels.c). */
 void draw_sprite_text_15910(int16_t x, int16_t y, ef_addr32 text); /* 0x15910 */
 void draw_message_ticker_151f4(void); /* 0x151f4 */

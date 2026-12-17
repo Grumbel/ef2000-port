@@ -208,7 +208,7 @@ void key_tactical_map_17e4c(void)
 {
     ui_initialize_releases();
     announce_summary(1u);
-    guest_fn_66e30();
+    run_options_page_66e30();
     (void)step_view_transition_913dc(0xffu, 3u);
     announce_summary(0u);
     if (EF_U8(SUMMARY_SENT) == 0u)
