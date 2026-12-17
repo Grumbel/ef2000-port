@@ -160,8 +160,8 @@ uint32_t close_stream_record_bc4da(uint32_t rec, uint32_t extra)
     return status;
 }
 
-/* 0x5ca88, 146 bytes. Convert a fixed-point position (words at +0,+4,+8, 8 fractional bits) to be camera relative (origin at 0x21444c/214448/214450); if any component is 0x4000 or more away, scale all three down by 16; add the origin back and hand the truncated 16-bit triple plus esi to 0x15c0c4. */
-void project_position_5ca88(uint32_t pos, uint32_t arg)
+/* 0x5ca88, 146 bytes. Convert a fixed-point position (words at +0,+4,+8, 8 fractional bits) to be camera relative (origin at 0x21444c/214448/214450); if any component is 0x4000 or more away, scale all three down by 16; add the origin back and hand the truncated 16-bit triple plus esi to 0x15c0c4, returning its EAX (callers test AL as "projected"). */
+uint32_t project_position_5ca88(uint32_t pos, uint32_t arg)
 {
     int32_t x = (EF_S32(pos) >> 8) - EF_S32(0x0021444cu);
     int32_t y = (EF_S32(pos + 4u) >> 8) - g_scene_gate_limit;
@@ -174,7 +174,7 @@ void project_position_5ca88(uint32_t pos, uint32_t arg)
     x += EF_S32(0x0021444cu);
     y += g_scene_gate_limit;
     z += EF_S32(0x00214450u);
-    project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
+    return project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
 }
 
 /* 0x9cc28, 143 bytes. Load the resource with key into buffer: try the two archive contexts at 0x40d1f0/0x40d1f4 (enabled by bits 0 and 1 of 0x132ab0), then fall back to opening the file through the archive lookup. Returns 1 on success. */
@@ -783,8 +783,8 @@ uint32_t text_width_dd2f4(uint32_t str)
     }
 }
 
-/* 0x5cb1c, 126 bytes. Variant of 0x5ca88 taking the position in EDX/EBX/ECX (fixed point already shifted) and the extra argument in EAX: make it camera relative, scale down by 16 until all components are below 0x4000, add the origin back and call 0x15c0c4. */
-void project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z)
+/* 0x5cb1c, 126 bytes. Variant of 0x5ca88 taking the position in EDX/EBX/ECX (fixed point already shifted) and the extra argument in EAX: make it camera relative, scale down by 16 until all components are below 0x4000, add the origin back and return the result of 0x15c0c4. */
+uint32_t project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z)
 {
     x -= EF_S32(0x0021444cu);
     y -= g_scene_gate_limit;
@@ -797,7 +797,7 @@ void project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z)
     x += EF_S32(0x0021444cu);
     y += g_scene_gate_limit;
     z += EF_S32(0x00214450u);
-    project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
+    return project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y, (uint32_t)(int32_t)(int16_t)x, arg);
 }
 
 /* 0x66b74, 126 bytes. Return 1 when the metric distance (0x23760) from the 8.8 fixed-point position at pos to the reference point is below the radius stored in the table at 0x12bca3 (145-byte rows) for the current unit's selected entry. */

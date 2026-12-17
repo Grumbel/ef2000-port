@@ -881,7 +881,7 @@ uint8_t scene_words_differ(void); /* 0x91c34 -> AL */
 uint32_t forward_record_field_30(ef_addr32 record); /* 0x94948 EAX -> EAX */
 void reset_scene_words_and_update(void); /* 0x94ce8 */
 void select_scene_object(void); /* 0x94ffc */
-void reset_record_range(ef_addr32 record, uint32_t count); /* 0x9783c EAX/EDX */
+uint32_t reset_record_range(ef_addr32 record, uint32_t count); /* 0x9783c EAX/EDX -> EAX */
 uint32_t sample_tick_counter(void); /* 0x97dc0 -> EAX */
 uint32_t pointer_or_default(void); /* 0x97f70 -> EAX */
 void forward_if_enabled(void); /* 0x98000 */
@@ -895,7 +895,7 @@ uint32_t guest_record_field_30(ef_addr32 record, uint32_t field); /* 0x9457c EAX
 void update_tracked_camera_94a74(void); /* 0x94a74 */
 void guest_scene_apply(void); /* 0x94d08 */
 void update_flyby_camera_94d08(void);
-void guest_record_tail(ef_addr32 record); /* 0x975f0 EAX */
+uint32_t guest_record_tail(ef_addr32 record); /* 0x975f0 EAX -> EAX */
 void guest_tick_sample(void); /* 0x10640 */
 uint32_t guest_current_pointer(void); /* 0x9c858 -> EAX */
 void guest_forward_value(uint32_t value); /* 0xd5f0c EAX */
@@ -4767,7 +4767,7 @@ void guest_fn_f6124_x(void); /* 0xf6124 */
 
 /* game_helpers80.c */
 void copy_detail_fields_88cd0(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c);
-void forward_table_entry_6e320(uint8_t slot, uint32_t kind);
+uint8_t forward_table_entry_6e320(uint8_t slot, uint32_t kind);
 void resolve_weapon_names_68efc(void);
 void apply_position_record_569b4(ef_addr32 rec);
 void bind_dialog_values_4f388(ef_addr32 first, ef_addr32 second);
@@ -5884,7 +5884,7 @@ void decode_rle_rows_c1e3c(uint32_t dst);
 void unit_owner_update_6b344(uint32_t unit);
 
 uint32_t close_stream_record_bc4da(uint32_t rec, uint32_t extra);
-void project_position_5ca88(uint32_t pos, uint32_t arg);
+uint32_t project_position_5ca88(uint32_t pos, uint32_t arg);
 uint32_t project_fixedpoint_pair_from_stack(uint32_t z, uint32_t y, uint32_t x, ef_addr32 out); /* 0x15c0c4, projected_sprite.c */
 
 uint8_t load_resource_9cc28(uint32_t key, uint32_t buffer);
@@ -6043,7 +6043,7 @@ void flush_pending_a374c(uint32_t code);
 uint32_t create_entry_d7764(uint32_t name, uint32_t b13, uint32_t b14, uint32_t w15, uint32_t w17, uint32_t d19, uint32_t b23);
 uint32_t text_width_dd2f4(uint32_t str);
 
-void project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z);
+uint32_t project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z);
 uint8_t within_unit_radius_66b74(uint32_t pos);
 void draw_ratio_text_40624(void);
 int32_t guest_fn_23760_x(ef_addr32 vec); /* 0x23760 EAX -> EAX */

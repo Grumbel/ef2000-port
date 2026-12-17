@@ -3045,7 +3045,7 @@ void select_view_angles_91afc(uint32_t yaw, uint32_t pitch)
                 a1 = (int32_t)(0x8000u - yaw);
                 a0 = (uint16_t)(a0 - 0x8000u);
             }
-            guest_fn_dc519_x((uint32_t)(int32_t)(int16_t)a1, (uint32_t)(int32_t)(int16_t)a0);
+            guest_fn_dc519_x((uint32_t)(int32_t)(int16_t)a0, (uint32_t)(int32_t)(int16_t)a1);
         }
         set_scene_angles((int16_t)yaw, 0, (int16_t)id);
         EF_U32(0x000c4756u) = 0u;

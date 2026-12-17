@@ -115,11 +115,11 @@ void select_scene_object(void)
 }
 
 /* 0x9783c, 16 bytes. Word +6 = 0, word +8 = EDX - 1, tail call 0x975f0. */
-void reset_record_range(ef_addr32 record, uint32_t count)
+uint32_t reset_record_range(ef_addr32 record, uint32_t count)
 {
     EF_U16(record + 6u) = 0;
     EF_U16(record + 8u) = (uint16_t)(count - 1u);
-    guest_record_tail(record);
+    return guest_record_tail(record);
 }
 
 /* 0x97dc0, 11 bytes. Call 0x10640, return dword 0x197c14. */

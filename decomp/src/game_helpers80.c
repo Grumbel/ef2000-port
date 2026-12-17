@@ -21,7 +21,7 @@ void copy_detail_fields_88cd0(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b
 }
 
 /* 0x6e320, 110 bytes. Gather six table dwords for a (kind, slot) pair and forward them. */
-void forward_table_entry_6e320(uint8_t slot, uint32_t kind)
+uint8_t forward_table_entry_6e320(uint8_t slot, uint32_t kind)
 {
     uint32_t v[6];
     uint32_t off = (kind & 0xffu) * 279u + (uint32_t)slot * 8u;
@@ -32,7 +32,7 @@ void forward_table_entry_6e320(uint8_t slot, uint32_t kind)
     v[3] = EF_U32(0x00125308u + off);
     v[4] = EF_U32(0x0012535cu + off);
     v[5] = EF_U32(0x00125360u + off);
-    (void)formation_offset_6e1c4(ef_guest_address(v));
+    return formation_offset_6e1c4(ef_guest_address(v));
 }
 
 /* 0x68efc, 66 bytes. Resolve the name of every populated weapon entry (from index 2) into its halfword id. */
