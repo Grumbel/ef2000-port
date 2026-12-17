@@ -311,6 +311,7 @@ def status(rows, out=sys.stdout, recompilation=None, root=ROOT, translation=None
           file=out)
     print('Hybrid candidates are compiles-or-later rows not in hybrid-exclude.tsv; an upper bound,'
           ' the linker drops more.', file=out)
+    inventory_section(rows, out, root)
     if link_report is not None:
         print(f"Link report: {link_report['functions_redirected']:,} functions redirected, "
               f"{link_report['excluded_functions']:,} excluded", file=out)
@@ -329,6 +330,27 @@ def status(rows, out=sys.stdout, recompilation=None, root=ROOT, translation=None
         translation_blockers(rows, translation, out)
     if differential is not None:
         differential_section(differential, out)
+
+
+def inventory_section(rows, out, root):
+    """What the percentages above cannot see: code without a functions.tsv row."""
+    spans = sorted((parse_addr(row['addr']), int(row['size'])) for row in rows)
+    gaps, end = 0, None
+    for start, size in spans:
+        if end is not None and start > end:
+            gaps += start - end
+        end = max(end or 0, start + size)
+    path = root / 'decomp/symbols/untracked-calls.tsv'
+    if not path.exists():
+        print(f'Untracked code: {path.name} missing (run tools/untracked_code.py)', file=out)
+        return
+    with path.open(newline='') as stream:
+        untracked = list(csv.DictReader(stream, delimiter='\t'))
+    regions = {(row['gap_start'], row['gap_end']): int(row['gap_bytes']) for row in untracked}
+    print(f'Untracked code: {len(untracked):,} direct-call targets outside functions.tsv in '
+          f'{len(regions):,} gaps ({sum(regions.values()):,} gap bytes); '
+          f'{gaps:,} bytes lie between rows (code, data or padding, unclassified). '
+          'The percentages above exclude both.', file=out)
 
 
 def recompilation_section(rows, out, recompilation, root):
