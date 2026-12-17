@@ -164,11 +164,9 @@ void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s
     pack_runtime_position((int16_t)a, (int32_t)b, (int32_t)d, (uint8_t)s);
 }
 uint32_t guest_fn_106be8_w(uint32_t a, uint32_t b, uint32_t c) { return forward_or_stop(0x00106be8u, a, b, c, 0u); }
-void guest_fn_10a9c(int32_t a, int32_t b) { native_menu_boundary(0x00010a9cu); }
 void guest_fn_114170(uint32_t a) { native_menu_boundary(0x00114170u); }
 uint32_t guest_fn_1149e0_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { native_menu_boundary(0x001149e0u); return 0; }
 void guest_fn_151c4(uint32_t a) { (void)a; nop_151c4(); }
-void guest_fn_1e130(void) { native_menu_boundary(0x0001e130u); }
 void guest_fn_22e98_w(uint32_t a, uint32_t b) { (void)b; highlight_widget_22e98((int16_t)a); } /* EDX unused */
 void guest_fn_2b558(int32_t unit, int32_t neighbor) { link_grid_cell((int16_t)unit, (int16_t)neighbor); }
 uint8_t guest_fn_2c358(int32_t slot) { (void)slot; return (uint8_t)any_nearby_flagged_2c358(); }
@@ -182,7 +180,8 @@ void guest_fn_53350_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32
 }
 void guest_fn_56c90_m(uint32_t a, uint32_t mode) { (void)forward_or_stop(0x00056c90u, a, mode, 0u, 0u); }
 void guest_fn_56d40(uint32_t value) { (void)forward_or_stop(0x00056d40u, value, 0u, 0u, 0u); }
-void guest_fn_58094(void) { native_menu_boundary(0x00058094u); }
+/* 0x58094 is a tail jump to 0xa3f30. */
+void guest_fn_58094(void) { flush_pending_bytes_a3f30(); }
 static double native_pair_double(uint32_t lo, uint32_t hi)
 {
     uint64_t bits = ((uint64_t)hi << 32) | lo;
@@ -204,7 +203,6 @@ void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32
     update_camera_pitch_6ebe0(stack_double(s0, s1), stack_double(s2, s3), stack_double(s4, s5),
                               stack_double(s6, s7), stack_double(s8, s9));
 }
-void guest_fn_7a3b0(ef_addr32 text, uint32_t start, uint32_t length) { native_menu_boundary(0x0007a3b0u); }
 uint32_t guest_fn_7b2f4_4(int32_t a, int32_t b, int32_t c, uint32_t d) { return forward_or_stop(0x0007b2f4u, (uint32_t)a, (uint32_t)b, (uint32_t)c, d); }
 void guest_fn_7e7e0_w(uint32_t a, uint32_t b) { (void)forward_or_stop(0x0007e7e0u, a, b, 0u, 0u); }
 uint8_t guest_fn_8ecdc_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0) { return scan_neighbours_8ecdc(a, b, c, d, s0); }
@@ -221,7 +219,6 @@ double guest_fn_a4470(double value)
     return math_error_edb2d(0u, 0u, 0u, 0u, value, 3u);
 }
 void guest_fn_a7a1c(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x000a7a1cu); }
-void guest_fn_b3d00(void) { native_menu_boundary(0x000b3d00u); }
 void guest_fn_c4654(uint32_t a, uint32_t b, uint32_t c) { set_params_and_run_c4654(0, 0, 0, 0, a, b, c); }
 /* 0xe3ad0 pushes 0x1590a8, 0x1590ac, 0x1590b0: they arrive here as B, C, D
  * and reach 0xc4654 in reverse order. */

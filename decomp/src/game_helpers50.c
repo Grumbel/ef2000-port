@@ -59,7 +59,7 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
         return;
     if (response == 1)
         clear_scene_node_children(slot);
-    guest_fn_10a9c((int32_t)slot, (int32_t)response);
+    record_node_result_10a9c(slot, response, kind);
     if (EF_U8(0x00127da9u) != 0)
         guest_fn_55f0c((int32_t)slot, (int32_t)local, (int32_t)response, (int32_t)extra);
 }

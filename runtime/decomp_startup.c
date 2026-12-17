@@ -1858,7 +1858,8 @@ uint32_t guest_fn_eba64_x(ef_addr32 name, ef_addr32 dest, ef_addr32 archive)
 /* Through the message hook at 0x132a74 (0xea50c, or 0xeb2c0 before the
  * menus) the game reports a fatal error such as Gui.c SetIconText's
  * "longer than old string" and leaves; the original exits there too.
- * Returns only when fn is not that hook. */
+ * Print the message and stop at the hook. Returns only when fn is not
+ * that hook. */
 static void report_game_error(ef_addr32 fn, uint32_t format, uint32_t a,
                               uint32_t b, uint32_t c)
 {
@@ -1869,7 +1870,7 @@ static void report_game_error(ef_addr32 fn, uint32_t format, uint32_t a,
     guest_format(message, format, a, b, c);
     fflush(stdout);
     fprintf(stderr, "ef2000-decomp: game error: %s\n", message);
-    _exit(1);
+    stop_at_guest_boundary(fn);
 }
 
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg)

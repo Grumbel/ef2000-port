@@ -204,7 +204,7 @@ void update_records_5437c(void)
             }
         }
         if (EF_U8(EF_U32(0x0019af7cu) + (uint32_t)((int32_t)i * 0xab) + 0x47u) != 0)
-            guest_fn_1e130();
+            forget_record_1e130(i);
     }
 }
 

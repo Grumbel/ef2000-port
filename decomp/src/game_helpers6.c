@@ -71,13 +71,13 @@ ef_addr32 pool_take_7a54c(void)
     return 0x001f8f14u;
 }
 
-/* 0x7a5bc, 50 bytes. */
+/* 0x7a5bc, 50 bytes. Write the string pool to its ".dat" file. */
 void flush_pool_7a5bc(void)
 {
     if (EF_U32(0x0012afc8u) != 0)
         return;
-    guest_fn_7a3b0(0x00187ba8u, EF_U32(0x001f8e90u), EF_U32(0x001f8e94u) - EF_U32(0x001f8e90u));
-    guest_fn_b3d00();
+    (void)write_whole_file_b3d00(build_status_description(0x00187ba8u), EF_U32(0x001f8e90u),
+                                 EF_U32(0x001f8e94u) - EF_U32(0x001f8e90u));
 }
 
 /* 0x7b3c8, 49 bytes. Allocate the two 0x27100-byte buffers once. */
