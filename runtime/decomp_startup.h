@@ -291,4 +291,15 @@ int ef_decomp_probe_main_channel(uint32_t bss_end, uint32_t argc,
                                  uint32_t *stop_address,
                                  char *reason, size_t reason_capacity);
 
+/* Lockstep replay: load the 64 MiB guest RAM snapshot RAM_PATH, call the
+ * native C for ADDRESS with the Watcom register arguments REGISTERS (EAX,
+ * EDX, EBX, ECX) and write the resulting guest RAM to OUT_PATH. DATA_DIR,
+ * when given, serves the game's file reads. Stores EAX in RESULT, or the
+ * boundary address the call stopped at in STOP (0 when it returned).
+ * Returns 0 when the call returned or stopped, -1 on setup errors and when
+ * no native C is linked for ADDRESS. */
+int ef_decomp_replay_call(uint32_t address, const uint32_t registers[4],
+                          const char *ram_path, const char *out_path,
+                          const char *data_dir, uint32_t *result, uint32_t *stop);
+
 #endif

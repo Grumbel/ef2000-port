@@ -212,6 +212,10 @@ static void print_usage(FILE *out)
           "                       is never modified)\n"
           "  --probe NAME         run probe NAME (default: startup); --probe-NAME works too\n"
           "  --list-probes        list the probe names\n"
+          "  --replay-call ADDR   lockstep replay (tools/native_lockstep.py): call\n"
+          "                       the native C for ADDR on the guest RAM snapshot\n"
+          "                       --replay-ram FILE with --replay-regs EAX,EDX,EBX,ECX\n"
+          "                       (hex) and write the result to --replay-out FILE\n"
           "  --self-test          run the built-in recovered-code self-test\n"
           "  -h, --help           show this help\n"
           "\n"
@@ -351,6 +355,8 @@ static int standalone_main(int argc, char **argv)
     char *found_image = NULL;
     unsigned long time_limit = 600u, scale = 3u;
     int headless = 0, time_limit_given = 0;
+    const char *replay_call = NULL, *replay_regs = "0,0,0,0";
+    const char *replay_ram = NULL, *replay_out = NULL;
 
     if (argc == 1) {
         print_usage(stderr);
@@ -408,6 +414,22 @@ static int standalone_main(int argc, char **argv)
             if (*end || errno || value[0] == '-' || time_limit > 86400u * 365u)
                 return usage_error("--time-limit is not a number of seconds:", value);
             time_limit_given = 1;
+        } else if ((matched = option_value(argc, argv, &i, "--replay-call", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--replay-call needs a guest address", NULL);
+            replay_call = value;
+        } else if ((matched = option_value(argc, argv, &i, "--replay-regs", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--replay-regs needs hex EAX,EDX,EBX,ECX", NULL);
+            replay_regs = value;
+        } else if ((matched = option_value(argc, argv, &i, "--replay-ram", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--replay-ram needs a file", NULL);
+            replay_ram = value;
+        } else if ((matched = option_value(argc, argv, &i, "--replay-out", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--replay-out needs a file", NULL);
+            replay_out = value;
         } else if (strcmp(arg, "--headless") == 0) {
             headless = 1;
         } else if ((matched = option_value(argc, argv, &i, "--scale", &value)) != 0) {
@@ -449,6 +471,31 @@ static int standalone_main(int argc, char **argv)
         }
         return 0;
     }
+#if defined(EF_DECOMP_NATIVE)
+    if (replay_call || replay_ram || replay_out) {
+        uint32_t registers[4], result, stop;
+        unsigned long address;
+        char *end;
+        if (!replay_call || !replay_ram || !replay_out)
+            return usage_error("--replay-call needs --replay-ram and --replay-out", NULL);
+        address = strtoul(replay_call, &end, 0);
+        if (*end || address >= 0x4000000ul)
+            return usage_error("--replay-call is not a guest address:", replay_call);
+        if (sscanf(replay_regs, "%x,%x,%x,%x", &registers[0], &registers[1],
+                   &registers[2], &registers[3]) != 4)
+            return usage_error("--replay-regs needs four numbers:", replay_regs);
+        if (ef_decomp_replay_call((uint32_t)address, registers, replay_ram, replay_out,
+                                  data_dir, &result, &stop) != 0) {
+            fprintf(stderr, "ef2000-decomp: replay of 0x%lx failed (no native C, or I/O)\n",
+                    address);
+            return 1;
+        }
+        printf("replay: address=0x%08lx result=0x%08x stop=0x%08x\n", address,
+               (unsigned)result, (unsigned)stop);
+        fflush(stdout);
+        _exit(0);
+    }
+#endif
     if (game_path) {
         if (is_directory(game_path)) {
             if (!data_dir)

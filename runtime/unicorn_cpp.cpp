@@ -1349,7 +1349,7 @@ public:
         capture_source_sha_ = original_sha;
         capture_x87_ = x87;
         for (const auto& [address, limit] : targets) {
-            if (address >= image_size_ || !limit || limit > 4 ||
+            if (address >= image_size_ || !limit || limit > 32 ||
                 capture_remaining_.count(address))
                 throw std::runtime_error("invalid or duplicated --capture-calls address");
             capture_remaining_.emplace(address, limit);
@@ -1358,6 +1358,12 @@ public:
                               this, address, address), "install function-entry capture hook");
             capture_hooks_.push_back(hook);
         }
+    }
+
+    // Let the first SKIP calls of each address pass without a snapshot.
+    void set_capture_skip(std::unordered_map<uint32_t, uint32_t> skip, uint64_t after_tick) {
+        capture_skip_ = std::move(skip);
+        capture_after_tick_ = after_tick;
     }
 
     void set_capture_memory_ranges(std::vector<std::pair<uint32_t, uint32_t>> ranges) {
@@ -1822,6 +1828,8 @@ private:
     std::vector<uint32_t> patch_hit_sequence_;
     std::vector<std::pair<uint32_t, uint32_t>> guest_hash_ranges_;
     std::unordered_map<uint32_t, unsigned> capture_remaining_, capture_sequence_;
+    std::unordered_map<uint32_t, uint32_t> capture_skip_;
+    uint64_t capture_after_tick_{};
     std::filesystem::path capture_dir_;
     std::array<uint8_t, 32> capture_source_sha_{};
     std::string capture_error_;
@@ -2807,6 +2815,9 @@ private:
         const auto found = capture_remaining_.find(address);
         if (found == capture_remaining_.end() || !found->second) return;
         const uint32_t index = capture_sequence_[address]++;
+        const auto skip = capture_skip_.find(address);
+        if (skip != capture_skip_.end() && index < skip->second) return;
+        if (ticks_ < capture_after_tick_) return;
         --found->second;
         ef2000::CapturedCall capture;
         capture.address = address;
@@ -3387,7 +3398,8 @@ void usage(const char* program) {
               << "       [--patch FILE] (repeatable in-place EFPATCH1, no patch arenas yet)\n"
               << "       Patched runs report patch_hit entry counts (zero means unexercised)\n"
               << "       [--hash-guest ADDR:LENGTH] (final guest SHA-256, repeatable; max 16 MiB)\n"
-              << "       [--capture-calls ADDR[:N] --capture-dir DIR] (up to 4 guest-RAM call snapshots)\n"
+              << "       [--capture-calls ADDR[:N[@SKIP]] --capture-dir DIR] (up to 32 guest-RAM call snapshots, after SKIP calls)\n"
+              << "       [--capture-after-tick T] (no snapshots before PIT tick T)\n"
               << "       Capture address 0 records an unexpected emulation stop at zero.\n"
               << "       [--capture-memory ADDR:LENGTH] (repeatable selected-memory sidecars at captured calls)\n"
               << "       [--capture-x87] (EFCAP002 raw x87, all selectors and descriptor-table context)\n"
@@ -3435,6 +3447,8 @@ int main(int argc, char** argv) {
         std::vector<uint32_t> trace_patch_entries;
         std::vector<std::pair<uint32_t, uint32_t>> guest_hash_ranges;
         std::vector<std::pair<uint32_t, unsigned>> capture_targets;
+        std::unordered_map<uint32_t, uint32_t> capture_skip;
+        uint64_t capture_after_tick = 0;
         std::vector<std::pair<uint32_t, uint32_t>> capture_memory_ranges;
         fs::path capture_dir;
         bool capture_x87 = false;
@@ -3522,13 +3536,28 @@ int main(int argc, char** argv) {
                     throw std::runtime_error("--capture-calls expects a guest function address");
                 unsigned count = 1;
                 if (separator != std::string::npos) {
-                    const std::string amount = value.substr(separator + 1);
+                    std::string amount = value.substr(separator + 1);
+                    const size_t at = amount.find('@');
+                    if (at != std::string::npos) {
+                        const std::string skip = amount.substr(at + 1);
+                        const auto parsed = std::stoull(skip, &end, 10);
+                        if (end != skip.size() || parsed > 0xffffffffull)
+                            throw std::runtime_error("--capture-calls skip must be a call count");
+                        capture_skip[static_cast<uint32_t>(address)] = static_cast<uint32_t>(parsed);
+                        amount.resize(at);
+                    }
                     const auto parsed = std::stoull(amount, &end, 10);
-                    if (end != amount.size() || parsed < 1 || parsed > 4)
-                        throw std::runtime_error("--capture-calls count must be 1..4");
+                    if (end != amount.size() || parsed < 1 || parsed > 32)
+                        throw std::runtime_error("--capture-calls count must be 1..32");
                     count = static_cast<unsigned>(parsed);
                 }
                 capture_targets.emplace_back(static_cast<uint32_t>(address), count);
+            } else if (!std::strcmp(argv[i], "--capture-after-tick") && i + 1 < argc) {
+                size_t end{};
+                const std::string value = argv[++i];
+                capture_after_tick = std::stoull(value, &end, 10);
+                if (end != value.size())
+                    throw std::runtime_error("--capture-after-tick expects a tick count");
             } else if (!std::strcmp(argv[i], "--capture-dir") && i + 1 < argc) {
                 capture_dir = argv[++i];
             } else if (!std::strcmp(argv[i], "--capture-x87")) {
@@ -3801,8 +3830,9 @@ int main(int argc, char** argv) {
             if (!captured_addresses.insert(address).second)
                 throw std::runtime_error("duplicate --capture-calls address");
         }
-        if (captures > 4)
-            throw std::runtime_error("--capture-calls supports at most four snapshots per run");
+        // 64 MiB each: at most 2 GiB of snapshots per run.
+        if (captures > 32)
+            throw std::runtime_error("--capture-calls supports at most 32 snapshots per run");
         if (self_test || self_test_bda || self_test_clock || self_test_retrace ||
             self_test_fast_copy || self_test_archive_lookup || self_test_patch_hits ||
             self_test_zero_return || self_test_memory_fault) {
@@ -4108,6 +4138,7 @@ int main(int argc, char** argv) {
         if (trace_block_tail) machine.enable_block_tail_trace();
         if (!capture_targets.empty())
             machine.set_capture_memory_ranges(std::move(capture_memory_ranges));
+        machine.set_capture_skip(capture_skip, capture_after_tick);
         if (!capture_targets.empty())
             machine.enable_call_capture(capture_targets, capture_dir, sha256_bytes(image), capture_x87);
         if (trace_archive_lookups) machine.enable_archive_lookup_trace();

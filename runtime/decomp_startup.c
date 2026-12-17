@@ -5091,3 +5091,41 @@ int32_t stream_printf_bc400(ef_addr32 stream, ef_addr32 fmt, ...)
     fatal_unexpected("stream_printf (0xbc400)");
     return 0;
 }
+
+int ef_decomp_replay_call(uint32_t address, const uint32_t registers[4],
+                          const char *ram_path, const char *out_path,
+                          const char *data_dir, uint32_t *result, uint32_t *stop)
+{
+    static uint8_t *snapshot;
+    FILE *file;
+    int ok;
+
+    if (!snapshot && !(snapshot = malloc(EF_DECOMP_RAM_SIZE)))
+        return -1;
+    if (!(file = fopen(ram_path, "rb")))
+        return -1;
+    ok = fread(snapshot, 1, EF_DECOMP_RAM_SIZE, file) == EF_DECOMP_RAM_SIZE;
+    fclose(file);
+    if (!ok || ef_decomp_memory_load(snapshot, EF_DECOMP_RAM_SIZE, EF_DECOMP_RAM_SIZE) != 0)
+        return -1;
+    if (data_dir && ef_decomp_files_begin(data_dir) != 0)
+        return -1;
+    probing = 1;
+    main_probe_active = 1;
+    *result = 0u;
+    *stop = 0u;
+    if (setjmp(main_boundary) == 0) {
+        if (!ef_native_callback(address, 4u, registers, result)) {
+            main_probe_active = 0;
+            return -1;
+        }
+    } else {
+        *stop = main_boundary_address;
+    }
+    main_probe_active = 0;
+    if (!(file = fopen(out_path, "wb")))
+        return -1;
+    ok = fwrite(ef_decomp_memory_span(0u, EF_DECOMP_RAM_SIZE), 1, EF_DECOMP_RAM_SIZE, file) ==
+         EF_DECOMP_RAM_SIZE;
+    return fclose(file) == 0 && ok ? 0 : -1;
+}
