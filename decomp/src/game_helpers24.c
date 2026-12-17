@@ -138,8 +138,9 @@ uint32_t text_width_raw_dd650(ef_addr32 text)
     for (;;) {
         uint32_t c = EF_U8(text + (uint32_t)(int32_t)i);
 
+        /* The terminator exits through dd5b4's epilogue, which drops the last glyph's gap. */
         if (c == 0)
-            return width;
+            return width - 1u;
         if (c == 0x20u || c == 0x09u) {
             width += 5u;
         } else {

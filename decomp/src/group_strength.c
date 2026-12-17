@@ -105,7 +105,8 @@ static uint32_t ships_knocked_out(ef_addr32 group)
     }
     if ((int16_t)capital != 0)
         return 0u;
-    if (share(wrecked, members) < EF_F64(SHIPS_SHARE))
+    /* An empty group divides 0/0; the x87 compare is unordered and the original reports it intact. */
+    if (!(share(wrecked, members) >= EF_F64(SHIPS_SHARE)))
         return 0u;
     return 1u;
 }

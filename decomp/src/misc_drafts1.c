@@ -21049,21 +21049,25 @@ void plane_from_points_ce0e8(uint32_t dst, float x1, float y1, float z1, float x
 	float ax = x2 - x1, bx = x3 - x2;
 	float ay = y2 - y1, by = y3 - y2;
 	float az = z2 - z1, bz = z3 - z2;
-	float nx = ay * bz - by * az;
-	float ny = az * bx - bz * ax;
-	float nz = ax * by - bx * ay;
+	/* Products and differences in wider precision, rounded once to float as the x87 original does. */
+	float nx = (float)((double)ay * bz - (double)by * az);
+	float ny = (float)((double)az * bx - (double)bz * ax);
+	float nz = (float)((double)ax * by - (double)bx * ay);
 	uint32_t flag = 0u;
 	double inv = 1.0 / sqrt_checked_value((double)ny * ny + (double)nx * nx + (double)nz * nz, 3u, &flag);
 	double k = (double)*(float *)ef_guest_memory_ptr(0x18f664u);
-	double d;
+	long double d;
 	nx = (float)(nx * inv);
 	ny = (float)(ny * inv);
 	nz = (float)(inv * nz);
-	d = -((double)y1 * ny + (double)x1 * nx + (double)z1 * nz);
+	/* The original keeps the dot product and its scaling in 80-bit registers. A plane through the
+	   eye has d near zero, and the extra precision decides whether d * k truncates to 0 or -1,
+	   which selects the plane's handler below. */
+	d = -((long double)y1 * ny + (long double)x1 * nx + (long double)z1 * nz);
 	EF_S32(dst) = (int32_t)truncate_9d72c(nx * k);
 	EF_S32(dst + 4u) = (int32_t)truncate_9d72c(ny * k);
 	EF_S32(dst + 8u) = (int32_t)truncate_9d72c(nz * k);
-	EF_S32(dst + 0xcu) = (int32_t)truncate_9d72c(d * k);
+	EF_S32(dst + 0xcu) = (int32_t)truncate_9d72c((double)(d * k));
 	EF_U32(dst + 0x14u) = 0xce498u;
 	EF_S32(dst + 0x10u) = -(int32_t)(EF_S32(dst + 0xcu) < 0);
 	if (EF_S32(dst) == 0 && EF_S32(dst + 0xcu) == 0)
