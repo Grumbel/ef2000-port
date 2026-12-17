@@ -180,12 +180,38 @@ def capture_state(path, original, address):
             captured.registers['esp'])
 
 
-def spec_states(path, original, signature):
+def code_ranges(functions):
+    """Sorted (start, end) of the tracked function bodies."""
+    rows = []
+    with Path(functions).open(newline='') as stream:
+        for row in csv.reader(stream, delimiter='\t'):
+            try:
+                start, size = int(row[0], 16), int(row[1], 0)
+            except (IndexError, ValueError):
+                continue
+            rows.append((start, start + size))
+    rows.sort()
+    return rows
+
+
+def patches_code(code, memory):
+    starts = [row[0] for row in code]
+    for address, data in memory:
+        i = bisect.bisect_right(starts, address + len(data) - 1) - 1
+        if i >= 0 and code[i][1] > address:
+            return True
+    return False
+
+
+def spec_states(path, original, signature, code):
     """(label, scenario, guest RAM, stack) of each case of a func_differential spec.
 
     The guest RAM is the image plus the case's memory and stack words, as
     func_differential lays them out; stack arguments are not supported
-    natively (--replay-call passes EAX/EDX/EBX/ECX only).
+    natively (--replay-call passes EAX/EDX/EBX/ECX only). Cases that
+    replace callee code with recording stubs, feed x87, port or keyboard
+    input, or use an x87 precision other than the game's 53 bits cannot run
+    natively and are skipped (state None).
     """
     import json
     import struct
@@ -196,12 +222,20 @@ def spec_states(path, original, signature):
     if signature.stack_args_bytes:
         raise ValueError('native replay passes register arguments only')
     for scenario in cases:
+        label = f'{Path(path).name}:{scenario[0]}'
+        inputs = scenario[1]
+        if (patches_code(code, scenario[3]) or len(scenario) > 4 and scenario[4] or
+                any(key in inputs for key in ('x87_input', 'port_reads')) or
+                # Native doubles only reproduce the game's 53-bit precision.
+                inputs.get('fpu_control', 0x127f) & 0x300 != 0x200):
+            yield label, None, None, None
+            continue
         ram = bytearray(GUEST_SIZE)
         ram[:len(original)] = original
         for address, data in scenario[3]:
             ram[address:address + len(data)] = data
         ram[stack:stack + 4] = struct.pack('<I', SENTINEL)
-        yield f'{Path(path).name}:{scenario[0]}', scenario, bytes(ram), stack
+        yield label, scenario, bytes(ram), stack
 
 
 def compare(state, args, reference, signature, function_size, names):
@@ -239,7 +273,7 @@ def compare(state, args, reference, signature, function_size, names):
     for begin, end in diffs[:args.max_report]:
         a, b = expected[begin:end], actual[begin:end]
         first = next(i for i in range(end - begin) if a[i] != b[i])
-        shown = slice(first, min(first + 16, end - begin))
+        shown = slice(first, min(first + args.show_bytes, end - begin))
         print(f'  {describe(names, begin + first)} (0x{begin + first:08x}, '
               f'{end - begin} bytes): original {a[shown].hex()} native {b[shown].hex()}')
     if len(diffs) > args.max_report:
@@ -267,6 +301,7 @@ def main():
     parser.add_argument('--flat-segments', action='store_true',
                         help='flat GDT descriptors, for originals that push/pop segment registers')
     parser.add_argument('--max-report', type=int, default=20)
+    parser.add_argument('--show-bytes', type=int, default=16, help='bytes shown per differing range')
     parser.add_argument('--signatures', type=Path, default=ROOT / 'decomp/symbols/signatures.tsv')
     parser.add_argument('--functions', type=Path, default=ROOT / 'decomp/symbols/functions.tsv')
     parser.add_argument('--globals', type=Path, default=ROOT / 'decomp/symbols/globals.tsv')
@@ -287,11 +322,15 @@ def main():
                     yield capture_state(path, original, args.address)
                 except (RuntimeError, ValueError) as error:
                     yield path.name, error
+            code = code_ranges(args.functions)
             for path in args.spec:
-                yield from spec_states(path, original, signature)
+                yield from spec_states(path, original, signature, code)
 
-        passed = total = 0
+        passed = total = skipped = 0
         for state in states():
+            if state[1] is None:
+                skipped += 1
+                continue
             total += 1
             if isinstance(state[1], Exception):
                 print(f'{state[0]}: ERROR {state[1]}')
@@ -301,7 +340,8 @@ def main():
             except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
                 print(f'{state[0]}: ERROR {error}')
         print(f'function 0x{args.address:x} ({signature.name}): '
-              f'{passed}/{total} states match natively')
+              f'{passed}/{total} states match natively'
+              + (f', {skipped} spec cases skipped (stubbed callees, fed input or x87 precision)' if skipped else ''))
         return 0 if passed == total else 1
     except (OSError, ValueError) as error:
         print(f'native_lockstep: {error}', file=sys.stderr)
