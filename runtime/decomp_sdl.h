@@ -4,7 +4,7 @@
 #ifndef EF_DECOMP_SDL_H
 #define EF_DECOMP_SDL_H
 
-/* Open the game window (320x240 times SCALE) and attach it to virtual time.
+/* Open the game window (320x200 times SCALE) and attach it to virtual time.
  * Returns 0 and prints why when no display is available. ON_QUIT runs
  * before the process exits when the window is closed. */
 int ef_decomp_sdl_open(unsigned scale, void (*on_quit)(void *), void *quit_data);

@@ -203,7 +203,7 @@ int ef_decomp_sdl_open(unsigned scale, void (*on_quit)(void *), void *quit_data)
         return 0;
     }
     if (!SDL_CreateWindowAndRenderer("EF2000 (recovered C)", (int)(320u * scale),
-                                     (int)(240u * scale), SDL_WINDOW_RESIZABLE,
+                                     (int)(200u * scale), SDL_WINDOW_RESIZABLE,
                                      &front.window, &front.renderer)) {
         fprintf(stderr, "ef2000-decomp: no window (%s); running headless\n",
                 SDL_GetError());

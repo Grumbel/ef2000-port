@@ -202,7 +202,7 @@ static void print_usage(FILE *out)
           "                       directory of --image)\n"
           "  --dump-frames DIR    write each distinct presented frame as PPM into DIR\n"
           "  --headless           run without a window, as fast as possible\n"
-          "  --scale N            window size in multiples of 320x240 (default 3)\n"
+          "  --scale N            window size in multiples of 320x200 (default 4)\n"
           "  --time-limit SECONDS stop cleanly after this much virtual game time\n"
           "                       (default: none in a window, 600 headless;\n"
           "                       0 runs until the game stops)\n"
@@ -353,7 +353,7 @@ static int standalone_main(int argc, char **argv)
     int self_test_only = 0, original_config = 0, options_done = 0, i;
     static frame_dump dump;
     char *found_image = NULL;
-    unsigned long time_limit = 600u, scale = 3u;
+    unsigned long time_limit = 600u, scale = 4u;
     int headless = 0, time_limit_given = 0;
     const char *replay_call = NULL, *replay_regs = "0,0,0,0";
     const char *replay_ram = NULL, *replay_out = NULL;
