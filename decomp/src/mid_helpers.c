@@ -66,12 +66,12 @@ void forward_record_to_46454(ef_addr32 record)
                    EF_U32(record + 6u), EF_U32(record + 0xau), EF_U32(record + 0xeu));
 }
 
-/* 0x55884, 43 bytes. When byte 0x1f9012 is zero set byte 0 of the 23-byte
+/* 0x55884, 43 bytes. When byte 0x1f9012 is zero set byte 0 of the 27-byte
  * activity record chosen by record byte +1; always call 0x544c0. */
 void set_activity_record_flag(ef_addr32 record)
 {
     if (EF_U8(0x001f9012u) == 0)
-        EF_U8(0x001a5c32u + (uint32_t)EF_U8(record + 1u) * 23u) = 1;
+        EF_U8(0x001a5c32u + (uint32_t)EF_U8(record + 1u) * 27u) = 1;
     guest_refresh_activity_records();
 }
 

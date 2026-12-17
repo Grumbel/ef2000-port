@@ -139,12 +139,12 @@ void send_marker_word_packet_30(void)
     emit_command_packet(bytes, sizeof(bytes));
 }
 
-/* 0x55860, 35 bytes. Clear byte 0 of the 23-byte activity record selected by
+/* 0x55860, 35 bytes. Clear byte 0 of the 27-byte activity record selected by
  * record byte +1, then refresh through the guest routine 0x544c0. */
 void clear_activity_record_flag(ef_addr32 record)
 {
     uint32_t index = *(const uint8_t *)ef_guest_memory_ptr(record + 1u);
-    *(uint8_t *)ef_guest_memory_ptr(0x001a5c32u + index * 23u) = 0;
+    *(uint8_t *)ef_guest_memory_ptr(0x001a5c32u + index * 27u) = 0;
     guest_refresh_activity_records();
 }
 
