@@ -90,8 +90,8 @@ uint32_t resolve_entry_eb9f8(uint32_t key, ef_addr32 object)
     return result;
 }
 
-/* 0xed4e7, 91 bytes. Parse printf flag characters into the spec at EDX (+0x14 flags, +0x16 fill). */
-void parse_format_flags(ef_addr32 text, ef_addr32 spec)
+/* 0xed4e7, 91 bytes. Parse printf flag characters into the spec at EDX (+0x14 flags, +0x16 fill); return the pointer past them. */
+ef_addr32 parse_format_flags(ef_addr32 text, ef_addr32 spec)
 {
     EF_U8(spec + 0x14u) = 0;
     for (;;) {
@@ -108,7 +108,7 @@ void parse_format_flags(ef_addr32 text, ef_addr32 spec)
         } else if (c == 0x30) {
             EF_U8(spec + 0x16u) = c;
         } else {
-            return;
+            return text;
         }
         ++text;
     }

@@ -149,7 +149,7 @@ void guest_fn_c3990(void) { select_buffer_15b758(); }
 uint32_t guest_fn_7a194_r(void) { return run_choice_prompt_7a194(); }
 uint32_t guest_fn_ed133_f(ef_addr32 a0, ef_addr32 a1, ef_addr32 a2, uint32_t a3) { return format_output_ed133(a0, a1, a2, a3); }
 void guest_fn_cbcc5(uint32_t a0, ef_addr32 a1, uint32_t a2) { (void)utoa_cbcc5(a0, a1, a2); }
-ef_addr32 guest_fn_ed4e7_x(ef_addr32 a0, ef_addr32 a1) { parse_format_flags(a0, a1); return 0; }
+ef_addr32 guest_fn_ed4e7_x(ef_addr32 a0, ef_addr32 a1) { return parse_format_flags(a0, a1); }
 void guest_fn_39204_w(void) { redraw_screen_39204(); }
 void guest_fn_56004(void) { clear_scene_word_latches(); }
 void guest_fn_56208(void) { clear_counters_56208(); }
@@ -399,7 +399,7 @@ void guest_fn_1d778(ef_addr32 a0) { select_stage_byte_1d778(a0); }
 void guest_fn_1d7a4(ef_addr32 a0) { init_autopilot_context_1d7a4(a0); }
 uint32_t guest_fn_1d8a8(ef_addr32 a0) { return advance_stage_1d8a8(a0); }
 void guest_fn_1d954(ef_addr32 a0) { integrate_flight_1d954(a0); }
-uint32_t guest_fn_237c8(ef_addr32 a0) { translate_and_call_237c8(a0); return 0; }
+uint32_t guest_fn_237c8(ef_addr32 a0) { return (uint32_t)translate_and_call_237c8(a0); }
 void guest_fn_29b14(int32_t a0) { unit_attack_tick_29b14(a0); }
 void guest_fn_29dd0(int32_t a0) { unit_damage_tick_29dd0(a0); }
 void guest_fn_2afcc_x(int32_t a0, uint32_t a1) { detach_grid_link_on_mode_change(a0, a1); }

@@ -329,11 +329,12 @@ uint32_t queue_pop_1f8c4(void)
     return head;
 }
 
-/* 0x237c8, 48 bytes. Translate a vector by the origin at 0x21444c.. and pass it to b39ec. */
-void translate_and_call_237c8(ef_addr32 vector)
+/* 0x237c8, 48 bytes. Distance (approx_distance3_b39ec) of a vector from the origin at 0x21444c... */
+int32_t translate_and_call_237c8(ef_addr32 vector)
 {
-    guest_fn_b39ec(EF_U32(vector) - EF_U32(0x0021444cu), EF_U32(vector + 4u) - EF_U32(0x00214448u),
-                   EF_U32(vector + 8u) - EF_U32(0x00214450u));
+    return guest_fn_b39ec_q((int32_t)(EF_U32(vector) - EF_U32(0x0021444cu)),
+                            (int32_t)(EF_U32(vector + 4u) - EF_U32(0x00214448u)),
+                            (int32_t)(EF_U32(vector + 8u) - EF_U32(0x00214450u)));
 }
 
 /* 0x266f8, 74 bytes. */

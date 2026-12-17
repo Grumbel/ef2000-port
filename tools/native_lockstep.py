@@ -30,6 +30,11 @@ form; the frame functions run once per frame, so skip into the flight):
         --payload local/startup-nosound-02/payload.bin \\
         --native result/bin/ef2000-decomp --data-dir GAME --flat-segments
 
+--spec decomp/tests/0x*.json runs the cases of a func_differential spec
+the same way (the image plus the case's memory as guest RAM, register
+arguments only). It finds native-only breakage, such as runtime wrappers
+that drop a result, without a game run.
+
 --fpu-control defaults to the game's 0x127f (64-bit precision); Unicorn
 starts with precision control 0, which rounds every x87 result to float.
 """
@@ -47,13 +52,15 @@ try:
     from .call_capture import load as load_capture
     from .efpatch import apply_patches
     from .func_differential import (ROOT, execute, number, read_function_extent,
-                                    read_signature, scenarios_from_capture)
+                                    read_signature, scenarios_from_capture, validate_spec,
+                                    INITIAL_REGS)
     from .highscores_differential import load_image
 except ImportError:
     from call_capture import load as load_capture
     from efpatch import apply_patches
     from func_differential import (ROOT, execute, number, read_function_extent,
-                                   read_signature, scenarios_from_capture)
+                                   read_signature, scenarios_from_capture, validate_spec,
+                                   INITIAL_REGS)
     from highscores_differential import load_image
 
 
@@ -163,24 +170,54 @@ def run_native(native, address, registers, ram, data_dir):
         return int(fields['result'], 16), int(fields['stop'], 16), out_path.read_bytes()
 
 
-def compare(path, args, original, reference, signature, function_size, names):
-    captured = load_capture(path, original, args.address)
+def capture_state(path, original, address):
+    """(label, scenario, guest RAM, stack) of an EFCAP snapshot."""
+    captured = load_capture(path, original, address)
     if len(captured.guest_ram) != GUEST_SIZE:
         raise ValueError('lockstep needs the complete 64 MiB guest RAM')
-    stack = captured.registers['esp']
     left, _ = scenarios_from_capture(captured, [])
+    return (f'{Path(path).name} (call {captured.sequence})', left, captured.guest_ram,
+            captured.registers['esp'])
+
+
+def spec_states(path, original, signature):
+    """(label, scenario, guest RAM, stack) of each case of a func_differential spec.
+
+    The guest RAM is the image plus the case's memory and stack words, as
+    func_differential lays them out; stack arguments are not supported
+    natively (--replay-call passes EAX/EDX/EBX/ECX only).
+    """
+    import json
+    import struct
+    spec = json.loads(Path(path).read_text())
+    guest_size, stack, sentinel, _, _, _, cases = validate_spec(spec, signature, len(original))
+    if guest_size != GUEST_SIZE or sentinel != SENTINEL:
+        raise ValueError('lockstep needs the default 64 MiB guest size and sentinel')
+    if signature.stack_args_bytes:
+        raise ValueError('native replay passes register arguments only')
+    for scenario in cases:
+        ram = bytearray(GUEST_SIZE)
+        ram[:len(original)] = original
+        for address, data in scenario[3]:
+            ram[address:address + len(data)] = data
+        ram[stack:stack + 4] = struct.pack('<I', SENTINEL)
+        yield f'{Path(path).name}:{scenario[0]}', scenario, bytes(ram), stack
+
+
+def compare(state, args, reference, signature, function_size, names):
+    label, left, before, stack = state
+    registers = dict(INITIAL_REGS, **left[1])
     # EFCAP001 has no x87 state, and Unicorn would start at FPCW 0 (24-bit
     # precision). The game runs with 0x127f (53-bit, round to nearest).
-    left[1]['fpu_control'] = args.fpu_control
+    left[1].setdefault('fpu_control', args.fpu_control)
     cpu, regs, _, _ = execute(reference, signature, left, GUEST_SIZE, stack, SENTINEL,
                               args.max_instructions, function_size,
                               flat_segments=args.flat_segments)
     expected = bytes(cpu.mem_read(0, GUEST_SIZE))
-    result, stop, actual = run_native(args.native, args.address, captured.registers,
-                                      captured.guest_ram, args.data_dir)
+    result, stop, actual = run_native(args.native, args.address, registers,
+                                      before, args.data_dir)
     frame = (stack - STACK_SCRATCH, stack + 4 + max(signature.stack_bytes,
                                                     signature.stack_args_bytes))
-    before = captured.guest_ram
     ranges = merge(changed_ranges(before, expected, frame) +
                    changed_ranges(before, actual, frame))
     diffs = [(b, e) for b, e in ranges if expected[b:e] != actual[b:e]
@@ -188,7 +225,6 @@ def compare(path, args, original, reference, signature, function_size, names):
     stack_values = [(b, e) for b, e in diffs
                     if stack_addresses_only(stack, expected, actual, b, e)]
     diffs = [r for r in diffs if r not in stack_values]
-    label = f'{Path(path).name} (call {captured.sequence})'
     problems = []
     if stop:
         problems.append(f'native stopped at boundary 0x{stop:08x}')
@@ -215,7 +251,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('address', help='function entry, e.g. 0x5437c')
-    parser.add_argument('captured', type=Path, nargs='+', help='EFCAP snapshots of ADDRESS')
+    parser.add_argument('captured', type=Path, nargs='*', help='EFCAP snapshots of ADDRESS')
+    parser.add_argument('--spec', type=Path, action='append', default=[],
+                        help='also run the cases of this func_differential spec')
     payload = parser.add_mutually_exclusive_group(required=True)
     payload.add_argument('--executable', type=Path, help='SHA-pinned _EF2000.EXE')
     payload.add_argument('--payload', type=Path, help='SHA-pinned extracted payload.bin')
@@ -240,16 +278,31 @@ def main():
         original = load_image(executable=args.executable, payload_path=args.payload)
         reference = apply_patches(original, args.patch, GUEST_SIZE)[0] if args.patch else original
         names = load_names(args.globals)
-        passed = 0
-        for path in args.captured:
+        if not args.captured and not args.spec:
+            raise ValueError('give EFCAP snapshots or --spec')
+
+        def states():
+            for path in args.captured:
+                try:
+                    yield capture_state(path, original, args.address)
+                except (RuntimeError, ValueError) as error:
+                    yield path.name, error
+            for path in args.spec:
+                yield from spec_states(path, original, signature)
+
+        passed = total = 0
+        for state in states():
+            total += 1
+            if isinstance(state[1], Exception):
+                print(f'{state[0]}: ERROR {state[1]}')
+                continue
             try:
-                passed += compare(path, args, original, reference, signature,
-                                  function_size, names)
+                passed += compare(state, args, reference, signature, function_size, names)
             except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
-                print(f'{path.name}: ERROR {error}')
+                print(f'{state[0]}: ERROR {error}')
         print(f'function 0x{args.address:x} ({signature.name}): '
-              f'{passed}/{len(args.captured)} snapshots match natively')
-        return 0 if passed == len(args.captured) else 1
+              f'{passed}/{total} states match natively')
+        return 0 if passed == total else 1
     except (OSError, ValueError) as error:
         print(f'native_lockstep: {error}', file=sys.stderr)
         return 2

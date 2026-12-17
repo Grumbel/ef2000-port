@@ -1141,7 +1141,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e1260	any_device_e1260		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e1260 (87 bytes); Is any of the six devices present?; callers none direct; docs/compiler-abi.md
 0x000ea4c0	rewrite_template_ea4c0			ebx,ecx,edx,esi,edi,ebp	0	"Original 0x000ea4c0 (75 bytes); Rewrite a ""$...:...$"" template in place.; callers ea50c@ea56b; docs/compiler-abi.md"
 0x000eb9f8	resolve_entry_eb9f8	EAX:uint32_t,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000eb9f8 (84 bytes); ; callers 9cb20@9cb3a,9cb20@9cb5a; docs/compiler-abi.md
-0x000ed4e7	parse_format_flags	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ed4e7 (91 bytes); Parse printf flag characters into the spec at EDX (+0x14 flags, +0x16 fill).; callers ed3b4@ed3c3; docs/compiler-abi.md
+0x000ed4e7	parse_format_flags	EAX:ef_addr32,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ed4e7 (91 bytes); Parse printf flag characters into the spec at EDX (+0x14 flags, +0x16 fill).; callers ed3b4@ed3c3; docs/compiler-abi.md
 0x000f2c78	read_script_line_f2c78			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f2c78 (87 bytes); Read the next script line (after leading blanks) from dword 0x485924 into 0x485956.; callers f2d74@f2d74,f3a1c@f3a36,f3a1c@f3a62; docs/compiler-abi.md
 0x000f2cd0	read_script_token_f2cd0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f2cd0 (131 bytes); Copy the next token of the line at 0x485956 to 0x48592c.; callers f2d74@f2d94,f2dfc@f2e02,f2e54@f2e55; docs/compiler-abi.md
 0x000f45d8	read_buffered_char_f45d8		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f45d8 (104 bytes); Read one character from the buffer at 0x485e59 (see 0xe774).; callers f4640@f464e,f4640@f4665,f4640@f4696; docs/compiler-abi.md
@@ -1368,7 +1368,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001e1c0	point_in_box_1e1c0	EAX:ef_addr32,EDX:int32_t,EBX:int32_t,ECX:int32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001e1c0 (68 bytes); Is the point inside the 16-bit box at box?; callers 1e214@1e268; docs/compiler-abi.md
 0x0001e684	age_timers_1e684			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001e684 (107 bytes); Age the twelve timers; those in state 0xe expire back to state 2.; callers 3dd30@3dfb8; docs/compiler-abi.md
 0x0001f8c4	queue_pop_1f8c4		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001f8c4 (75 bytes); Pop the head of the queue at 0x19b0d0.; callers 1f994@1fd73; docs/compiler-abi.md
-0x000237c8	translate_and_call_237c8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000237c8 (48 bytes); Translate a vector by the origin at 0x21444c.. and pass it to b39ec.; callers 8846c@884f1; docs/compiler-abi.md
+0x000237c8	translate_and_call_237c8	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000237c8 (48 bytes); Translate a vector by the origin at 0x21444c.. and pass it to b39ec.; callers 8846c@884f1; docs/compiler-abi.md
 0x000266f8	clear_part_flags_266f8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000266f8 (74 bytes); ; callers 26670@266ee; docs/compiler-abi.md
 0x0002888c	max_magnitude_2888c	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002888c (60 bytes); Largest of three magnitudes (via cf94a).; callers 288c8@28917; docs/compiler-abi.md
 0x0002b508	try_assign_2b508	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002b508 (79 bytes); ; callers 857bc@8598f,857bc@859a8; docs/compiler-abi.md
