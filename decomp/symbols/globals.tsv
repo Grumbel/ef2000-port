@@ -741,6 +741,14 @@ addr	size	type	name	evidence	notes
 0x0012dba4	4	int32_t	g_scene_distance_packed	0x94a74 original assembly	Signed high word scales the camera offset
 0x0012dbec	36	int32_t[9]	g_scene_view_matrix	0x94a74 original assembly	Row-major fixed-point camera rotation
 0x002143c0	36	int32_t[9]	g_scene_subject_matrix	0x94a74 original assembly	Row-major fixed-point subject rotation
+0x001258f4	4	uint32_t	g_follow_fixed_point_active	0x92124 test	Use the fixed point instead of selecting an object
+0x0019f2f0	12	int32_t[3]	g_follow_fixed_point	0x9214e direction target	Fixed point in scene coordinates
+0x001f890c	4	ef_addr32	g_follow_target_override	0x92184 load	First choice for object tracking
+0x002143f8	4	ef_addr32	g_scene_follow_source	0x921a8 load	Address of fallback target pointer
+0x0018ab40	4	float	g_follow_position_scale	0x921de multiply	Scale cockpit eye coordinates to scene units
+0x001a5bbc	4	float	g_player_eye_x	0x799d4 publishes, 0x92205 uses	Cockpit eye X
+0x001a5c00	4	float	g_player_eye_y	0x799d4 publishes, 0x921e4 uses	Cockpit eye Y
+0x001a5bb8	4	float	g_player_eye_z	0x799d4 publishes, 0x921f4 uses	Cockpit eye Z
 0x002143e4	4	uint16_t[2]	g_scene_direction_words	0x94a74 original assembly	Pitch and yaw words selected by 92290
 0x00214404	36	int32_t[9]	g_scene_combined_matrix	0x94a74 original assembly	Product of subject and view rotations
 0x00214454	4	ef_addr32	g_scene_target	0x94a74 original assembly	Selected target position pointer

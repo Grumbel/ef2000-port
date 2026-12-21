@@ -868,7 +868,15 @@ extern ef_addr32 g_current_render_object_span; /* 0x00420994 */
 extern ef_addr32 g_current_render_object_vertex_list; /* 0x004209bc */
 extern ef_addr32 g_data_playback_screen_buffer; /* 0x0048415c */
 
-/* Tracked camera, 0x94a74. */
+/* Tracked camera, 0x9211c and 0x94a74. */
+extern uint32_t g_follow_fixed_point_active; /* 0x1258f4 */
+extern int32_t g_follow_fixed_point[3]; /* 0x19f2f0 */
+extern ef_addr32 g_follow_target_override; /* 0x1f890c */
+extern ef_addr32 g_scene_follow_source; /* 0x2143f8 */
+extern float g_follow_position_scale; /* 0x18ab40 */
+extern float g_player_eye_x; /* 0x1a5bbc */
+extern float g_player_eye_y; /* 0x1a5c00 */
+extern float g_player_eye_z; /* 0x1a5bb8 */
 extern uint16_t g_scene_update_latch; /* 0x12dba0 */
 extern int32_t g_scene_distance_packed; /* 0x12dba4 */
 extern int32_t g_scene_view_matrix[9]; /* 0x12dbec */

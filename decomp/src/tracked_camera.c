@@ -3,7 +3,52 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
-#include "ef_guest_memory.h"
+#include "ef_mem.h"
+
+static ef_addr32 follow_target(void)
+{
+    if (g_follow_target_override != 0)
+        return g_follow_target_override;
+    if (g_tactical_selected_object != 0)
+        return g_tactical_selected_object;
+    if (g_scene_follow_source != 0)
+        return EF_U32(g_scene_follow_source);
+    return return_zero_8f3c0();
+}
+
+/* 0x9211c, 309 bytes. Aim the follow view before switching cameras.
+ * The fixed point uses the current scene eye and leaves the selected
+ * target alone. Object tracking starts from the player's cockpit eye. */
+void init_follow_angles_9211c(void)
+{
+    int32_t eye[3];
+    ef_addr32 target;
+
+    if (g_follow_fixed_point_active != 0) {
+        eye[0] = (int32_t)(g_scene_query_pair[0] << 8);
+        eye[1] = (int32_t)((uint32_t)g_scene_gate_limit << 8);
+        eye[2] = (int32_t)(g_scene_query_pair[1] << 8);
+        target = ef_guest_address(g_follow_fixed_point);
+    } else {
+        double scale = g_follow_position_scale;
+
+        g_scene_target = follow_target();
+        if (g_scene_target == 0) {
+            g_scene_direction_words[0] = 0;
+            g_scene_direction_words[1] = 0;
+            return;
+        }
+        target = g_scene_target;
+        eye[0] = (int32_t)truncate_9d72c(g_player_eye_y * scale);
+        eye[1] = (int32_t)truncate_9d72c(g_player_eye_z * scale);
+        eye[2] = (int32_t)truncate_9d72c(g_player_eye_x * scale);
+    }
+
+    direction_angles_dc91c(ef_guest_address(g_scene_direction_words),
+                           target, ef_guest_address(eye));
+    g_scene_direction_words[0] = (uint16_t)(~g_scene_direction_words[0] - 0x800);
+    g_scene_direction_words[1] = (uint16_t)~g_scene_direction_words[1];
+}
 
 /* IMUL keeps the low 32 bits. The SAR/SHL/SBB/SAR sequence following
  * it divides that signed product by four, rounding towards zero. */

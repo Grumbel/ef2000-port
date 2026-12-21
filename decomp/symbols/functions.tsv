@@ -399,7 +399,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00019de0	98	key_swap_pages_19de0	key_handlers	compiles	game	confirmed		Switch from page 9 to 10, else to 9.
 0x00019e44	52	key_page2_19e44	key_handlers	compiles	game	confirmed		Fixed page buttons.
 0x00019e78	55	key_page3_19e78	key_handlers	compiles	game	confirmed		Fixed page buttons.
-0x00019eb0	152	key_follow_camera_19eb0	key_handlers	compiles	game	confirmed		External camera following the selected object.
+0x00019eb0	152	key_follow_camera_19eb0	key_handlers	compiles	game	confirmed	decomp/tests/0x00019eb0.json	F2 wide-angle tracking view.
 0x00019f48	111	key_chase_camera_19f48	key_handlers	compiles	game	confirmed		Chase camera looking backwards.
 0x00019fb8	31	key_toggle_control_mode_19fb8	key_handlers	compiles	game	confirmed		Toggle the control mode; reset the menu when it turns off.
 0x00019fd8	81	key_cycle_sound_19fd8	key_handlers	compiles	game	confirmed		Cycle the sound mode off -> effects -> effects and music.
@@ -2106,7 +2106,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00091f30	249	apply_orientation_input_91f30	game_helpers54	compiles	game	confirmed	decomp/tests/0x00091f30.json	docs/compiler-abi.md; Apply the pending yaw and roll input to the scene orientation.; callers 9357c@935c6,9357c@935de; guest pending
 0x0009202c	65	recompute_scene_extents_9202c	leaf_helpers3	compiles	game	confirmed	decomp/tests/0x0009202c.json	docs/compiler-abi.md; Recompute the two scene extents.; callers 94194@941aa,941bc@941d2; guest pending
 0x00092070	169	classify_angle_92070	game_helpers36	compiles	game	confirmed	decomp/tests/0x00092070.json	docs/compiler-abi.md; Classify the signed angle word into a -2..1 step (kept when out of range).; callers 942cc@942f4,94370@94398,94484@944a9; guest pending
-0x0009211c	309	unrecovered_9211c		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x0009211c	309	init_follow_angles_9211c	tracked_camera	compiles	game	confirmed	decomp/tests/0x0009211c.json	Initialize follow camera pitch and yaw from a fixed point or the selected target.
 0x00092254	59	prepare_navigation_component	ui_secondary	compiles	game	confirmed	decomp/tests/0x00092254.json	docs/compiler-abi.md; host model; guest differential pending
 0x00092290	928	select_view_target_92290	game_helpers130	compiles	game	confirmed	decomp/tests/0x00092290.json	Original 0x92290 (928 bytes)
 0x00092668	793	select_target_object_92668	game_helpers130	compiles	game	confirmed	decomp/tests/0x00092668.json	Original 0x92668 (793 bytes)

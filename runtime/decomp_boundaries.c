@@ -340,7 +340,6 @@ void guest_fn_83024(void) { native_menu_boundary(0x00083024u); }
 void guest_fn_85a24(void) { native_menu_boundary(0x00085a24u); }
 void guest_fn_85a60(void) { native_menu_boundary(0x00085a60u); }
 uint8_t guest_fn_85e74(uint8_t kind) { native_menu_boundary(0x00085e74u); return 0; }
-void guest_fn_9211c(void) { native_menu_boundary(0x0009211cu); }
 void guest_fn_97b60(void) { native_menu_boundary(0x00097b60u); }
 void guest_fn_98350(void) { native_menu_boundary(0x00098350u); }
 void guest_fn_983f8(void) { native_menu_boundary(0x000983f8u); }

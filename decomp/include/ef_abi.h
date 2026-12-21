@@ -892,6 +892,7 @@ uint8_t guest_link_check_b(ef_addr32 record, uint32_t value); /* 0x90050 EAX/EDX
 void guest_mode_36_hook(uint32_t first, uint32_t second); /* 0xdc334 stack, callee cleanup */
 uint32_t guest_square_root_of(int32_t value); /* 0xe2b60 EAX -> EAX */
 uint32_t guest_record_field_30(ef_addr32 record, uint32_t field); /* 0x9457c EAX/EDX -> EAX */
+void init_follow_angles_9211c(void);
 void update_tracked_camera_94a74(void); /* 0x94a74 */
 void guest_scene_apply(void); /* 0x94d08 */
 void update_flyby_camera_94d08(void);
@@ -9636,7 +9637,6 @@ void guest_fn_83024(void);
 void guest_fn_85a24(void);
 void guest_fn_85a60(void);
 uint8_t guest_fn_85e74(uint8_t kind); /* 0x85e74 AL -> AL */
-void guest_fn_9211c(void);
 void guest_fn_97b60(void);
 void guest_fn_98350(void);
 void guest_fn_983f8(void);

@@ -1129,12 +1129,12 @@ void key_follow_camera_19eb0(void)
     if (flight_keys_blocked())
         return;
     EF_U8(0x1282c4u) = 1u;
-    EF_U32(0x2143f8u) = 0x1a821cu;
+    g_scene_follow_source = ef_guest_address(&g_tactical_selected_object);
     if (EF_U8(REPLAY_CAMERA) != 0u)
         return;
     EF_U8(SCENE_TRANSITION_FLAGS) = 0u;
     (void)step_view_transition_913dc(0xffu, 4u);
-    guest_fn_9211c();
+    init_follow_angles_9211c();
     record_scene_event(SCENE_EVENT_FOLLOW);
 }
 
@@ -1290,7 +1290,6 @@ enum {
     VIEW_COCKPIT_CHOICE = 0x122c98u,
     VIEW_WINGMAN_CHOICE = 0x122c9au,
     VIEW_FOLLOW_SELECTED = 0x1282c4u,
-    VIEW_FOLLOW_SOURCE = 0x2143f8u,
     DROP_CAMERA_POSITION = 0x21443cu,
     DROP_CAMERA_HEADING = 0x2144a0u
 };
@@ -1526,7 +1525,7 @@ void key_drop_camera_1b22c(void)
 /* 0x1b480: follow the tactical selection. */
 void key_follow_selection_1b480(void)
 {
-    EF_U32(VIEW_FOLLOW_SOURCE) = 0x1a821cu;
+    g_scene_follow_source = ef_guest_address(&g_tactical_selected_object);
     EF_U8(VIEW_FOLLOW_SELECTED) = 1u;
     target_view_1b6b0();
 }
@@ -1693,9 +1692,9 @@ void key_external_view_1bb8c(void)
     EF_U8(SCENE_TRANSITION_FLAGS) = 0u;
     EF_U8(VIEW_FOLLOW_SELECTED) = 1u;
     (void)step_view_transition_913dc(0xffu, 4u);
-    guest_fn_9211c();
+    init_follow_angles_9211c();
     record_scene_event(0x14);
-    EF_U32(VIEW_FOLLOW_SOURCE) = 0x1a821cu;
+    g_scene_follow_source = ef_guest_address(&g_tactical_selected_object);
 }
 
 /* 0x1bbf8: flight views: the next flight member, its leader's target
@@ -1745,20 +1744,20 @@ void key_flight_view_1bbf8(void)
     choice = EF_U16(VIEW_FLIGHT_CHOICE);
     if (choice == 0x15u || choice == 0x16u || choice == 0x17u)
         record_scene_event(choice);
-    EF_U32(VIEW_FOLLOW_SOURCE) = 0x1a821cu;
+    g_scene_follow_source = ef_guest_address(&g_tactical_selected_object);
 }
 
 /* 0x1bdf4: view of the last launched weapon. */
 void key_launched_weapon_view_1bdf4(void)
 {
-    EF_U32(VIEW_FOLLOW_SOURCE) = 0x1a821cu;
+    g_scene_follow_source = ef_guest_address(&g_tactical_selected_object);
     EF_U8(VIEW_FOLLOW_SELECTED) = 1u;
     if (camera_keys_blocked() || EF_U32(VIEW_WEAPON_LAUNCHED) == 0u)
         return;
     EF_U8(SCENE_TRANSITION_FLAGS) = 0u;
     record_scene_event(0x18);
     (void)step_view_transition_913dc(0xffu, 4u);
-    guest_fn_9211c();
+    init_follow_angles_9211c();
 }
 
 /* 0x1be6c: weapon in flight views 0x0f -> 0x10 -> 0x43 -> 0x44 -> 0x0f. */

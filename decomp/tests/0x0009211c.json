@@ -1,0 +1,59 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0009211c",
+  "function_size": 309,
+  "notes": "Synthetic scene positions. The fractional cockpit eye truncates in scene order to (-288, 640, -960). The fixed point must leave the previous target untouched.",
+  "cases": [
+    {
+      "name": "no_source_clears_stale_angles_and_target",
+      "memory": [
+        {"address": "0x2143e4", "hex": "34127856"},
+        {"address": "0x214454", "hex": "00005000"}
+      ]
+    },
+    {
+      "name": "f2_empty_tactical_selection",
+      "memory": [
+        {"address": "0x2143f8", "hex": "1c821a00"},
+        {"address": "0x2143e4", "hex": "aaaabbbb"},
+        {"address": "0x214454", "hex": "00005000"}
+      ]
+    },
+    {
+      "name": "indirect_source",
+      "memory": [
+        {"address": "0x2143f8", "hex": "00005100"},
+        {"address": "0x510000", "hex": "00005000"},
+        {"address": "0x500000", "hex": "0001000000ffffff00040000"}
+      ]
+    },
+    {
+      "name": "selected_before_indirect_fractional_eye",
+      "memory": [
+        {"address": "0x1a821c", "hex": "00005000"},
+        {"address": "0x2143f8", "hex": "00005100"},
+        {"address": "0x1a5bb8", "hex": "00202040000070c0"},
+        {"address": "0x1a5c00", "hex": "002090bf"},
+        {"address": "0x500000", "hex": "e0feffff800200003ffcffff"}
+      ]
+    },
+    {
+      "name": "override_before_selection",
+      "memory": [
+        {"address": "0x1f890c", "hex": "00005000"},
+        {"address": "0x1a821c", "hex": "00005100"},
+        {"address": "0x500000", "hex": "0000000000fffeff00000000"}
+      ]
+    },
+    {
+      "name": "fixed_point_preserves_target",
+      "memory": [
+        {"address": "0x1258f4", "hex": "01000000"},
+        {"address": "0x214454", "hex": "00005000"},
+        {"address": "0x214448", "hex": "feffffff0300000004000000"},
+        {"address": "0x19f2f0", "hex": "0002000000feffff00040000"}
+      ]
+    }
+  ]
+}
