@@ -22,6 +22,8 @@
 
 static struct {
     SDL_Window *window;
+    SDL_Joystick *stick;
+    int stick_index, stick_axes;
     SDL_Renderer *renderer;
     SDL_Texture *texture;
     unsigned width, height;
@@ -105,6 +107,60 @@ static void update_mouse(void)
     ef_decomp_set_mouse((int32_t)front.mouse_x, (int32_t)front.mouse_y, front.buttons);
 }
 
+static void sample_joystick(void)
+{
+    int16_t axes[4] = {0};
+    uint8_t buttons = 0;
+    if (front.stick && SDL_GetKeyboardFocus() == front.window) {
+        for (int i = 0; i < front.stick_axes; ++i)
+            axes[i] = SDL_GetJoystickAxis(front.stick, i);
+        for (int i = 0; i < 4; ++i)
+            if (SDL_GetJoystickButton(front.stick, i))
+                buttons |= 1u << i;
+    }
+    /* Leave a centered stick on disconnect or focus loss so the game
+     * cannot retain the previous turn or a held trigger. */
+    ef_decomp_set_joystick(axes, buttons);
+}
+
+static void connect_joystick(void)
+{
+    int count = 0;
+    SDL_JoystickID *ids = SDL_GetJoysticks(&count);
+    for (int i = 0; i < count; ++i) {
+        if (front.stick_index >= 0 && front.stick_index != i)
+            continue;
+        SDL_Joystick *stick = SDL_OpenJoystick(ids[i]);
+        if (!stick)
+            continue;
+        int axes = SDL_GetNumJoystickAxes(stick);
+        if (axes >= 2) {
+            front.stick = stick;
+            front.stick_axes = axes > 4 ? 4 : axes;
+            fprintf(stderr, "ef2000-decomp: joystick %d (%s), %d axes\n",
+                    i, SDL_GetJoystickName(stick), front.stick_axes);
+            break;
+        }
+        SDL_CloseJoystick(stick);
+    }
+    SDL_free(ids);
+}
+
+int ef_decomp_sdl_joystick(int index)
+{
+    if (!SDL_InitSubSystem(SDL_INIT_JOYSTICK)) {
+        fprintf(stderr, "ef2000-decomp: joystick unavailable (%s)\n", SDL_GetError());
+        return 0;
+    }
+    front.stick_index = index;
+    connect_joystick();
+    if (front.stick)
+        sample_joystick();
+    else if (index >= 0)
+        fprintf(stderr, "ef2000-decomp: joystick %d unavailable, using keyboard\n", index);
+    return front.stick_axes;
+}
+
 static void pump_events(void)
 {
     SDL_Event event;
@@ -114,6 +170,16 @@ static void pump_events(void)
             if (front.on_quit)
                 front.on_quit(front.quit_data);
             exit(0);
+        case SDL_EVENT_JOYSTICK_REMOVED:
+            if (front.stick && event.jdevice.which == SDL_GetJoystickID(front.stick)) {
+                SDL_CloseJoystick(front.stick);
+                front.stick = NULL;
+            }
+            break;
+        case SDL_EVENT_JOYSTICK_ADDED:
+            if (front.stick_axes && !front.stick)
+                connect_joystick();
+            break;
         case SDL_EVENT_KEY_DOWN:
         case SDL_EVENT_KEY_UP:
             key_event(&event.key);
@@ -191,6 +257,8 @@ static void tick(void *data)
     if (now >= front.next_frame_ns) {
         front.next_frame_ns = now + SDL_FRONT_FRAME_NS;
         pump_events();
+        if (front.stick_axes)
+            sample_joystick();
         draw_screen();
     }
 }
@@ -228,6 +296,9 @@ void ef_decomp_sdl_close(void)
     ef_decomp_set_tick_hook(NULL, NULL);
     if (front.texture)
         SDL_DestroyTexture(front.texture);
+    if (front.stick)
+        SDL_CloseJoystick(front.stick);
+    ef_decomp_set_joystick(NULL, 0);
     SDL_DestroyRenderer(front.renderer);
     SDL_DestroyWindow(front.window);
     SDL_Quit();

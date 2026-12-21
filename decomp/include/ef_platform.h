@@ -26,6 +26,12 @@ uint16_t platform_data_selector(void);
 #endif
 
 
+#ifdef EF_DECOMP_NATIVE
+/* Discharged port state and RC timing counts for the native joystick. */
+uint8_t platform_gameport_read(void);
+uint32_t platform_gameport_time(uint32_t control, uint32_t limit, uint32_t *counts);
+#endif
+
 /* Toggle MASK in EFLAGS and return the bits that actually changed (zero when
  * the CPU does not implement them). The flags stay toggled, as in the
  * original CPU probe 0xf2819: AC (0x40000) separates the 386 from the 486,

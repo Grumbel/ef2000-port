@@ -267,6 +267,8 @@ void ef_decomp_key_scan(uint8_t byte);
 int ef_decomp_capture_vga(uint8_t rgb[EF_DECOMP_CAPTURE_MAX], unsigned *width,
                           unsigned *height);
 
+/* Four signed SDL axes and a pressed-button mask. NULL disconnects. */
+void ef_decomp_set_joystick(const int16_t axes[4], uint8_t buttons);
 /* Host input for the virtual INT 33h mouse (clamped to its range). */
 void ef_decomp_set_mouse(int32_t x, int32_t y, uint32_t buttons);
 

@@ -1614,20 +1614,44 @@ uint32_t guest_fn_d6694(void)
     return run_steps_d6694();
 }
 
+static struct {
+    int connected;
+    uint8_t buttons;
+    uint32_t counts[4];
+} joystick;
+
+void ef_decomp_set_joystick(const int16_t axes[4], uint8_t buttons)
+{
+    joystick.connected = axes != NULL;
+    joystick.buttons = buttons;
+    if (axes) {
+        /* Same discharge interval as the DOS port, minus the initial
+         * read before the timing loop. Zero maps to the CFG center 63. */
+        for (unsigned i = 0; i < 4; ++i)
+            joystick.counts[i] = (uint32_t)(axes[i] + 32768) * 126u / 65535u;
+    }
+}
+
+uint8_t platform_gameport_read(void)
+{
+    return joystick.connected ? (uint8_t)((joystick.buttons ^ 15u) << 4) : 0xffu;
+}
+
+uint32_t platform_gameport_time(uint32_t control, uint32_t limit, uint32_t *counts)
+{
+    uint32_t elapsed = 1;
+    for (unsigned i = 0; i < 4; ++i)
+        if ((control & (0x1000u << i)) && joystick.counts[i] >= elapsed)
+            elapsed = joystick.counts[i] + 1;
+    if (elapsed >= limit)
+        return 0;
+    memcpy(counts, joystick.counts, sizeof(joystick.counts));
+    return UINT32_MAX;
+}
+
 uint32_t guest_fn_d66c2_x(void)
 {
-    /* Deterministic disconnected-gameport model for the Linux probe. The
-     * original 0xd66c2 first samples port 0x201 with IN AL,DX; 0xff clears
-     * the four active-low button latches. Its subsequent stability loop
-     * samples 0xff twenty times and returns zero (no analog sample).
-     * Attached controllers and pulse-timing are not modeled here. */
-    if (!probing || !main_probe_active)
-        fatal_unexpected("joystick sample outside main probe");
-    EF_U8(0x0015ba2cu) = 0;
-    EF_U8(0x0015ba2du) = 0;
-    EF_U8(0x0015ba2eu) = 0;
-    EF_U8(0x0015ba2fu) = 0;
-    return 0;
+    return poll_gameport_d66c2();
 }
 
 uint8_t guest_fn_e94ec(ef_addr32 path, uint32_t flags)

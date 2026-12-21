@@ -193,7 +193,7 @@ static void print_usage(FILE *out)
           "Run the recovered EF2000 C code natively against an original installation.\n"
           "GAME_DIR is the EF2000 directory holding _EF2000.EXE and the game data\n"
           "(only the German executable listed in docs/executable.md is supported).\n"
-          "The game runs in a window (keyboard and mouse) until it reaches code that\n"
+          "The game runs in a window (keyboard, mouse and joystick) until it reaches code that\n"
           "is not recovered yet; without a display it runs headless.\n"
           "\n"
           "Options:\n"
@@ -202,6 +202,8 @@ static void print_usage(FILE *out)
           "                       directory of --image)\n"
           "  --dump-frames DIR    write each distinct presented frame as PPM into DIR\n"
           "  --headless           run without a window, as fast as possible\n"
+          "  --joystick auto|off|N  first usable SDL joystick (default), keyboard,\n"
+          "                       or a zero-based device index\n"
           "  --scale N            window size in multiples of 320x200 (default 4)\n"
           "  --time-limit SECONDS stop cleanly after this much virtual game time\n"
           "                       (default: none in a window, 600 headless;\n"
@@ -297,17 +299,20 @@ static char *find_dos_file(const char *dir, const char *name)
     return result;
 }
 
-/* The native build has no sound driver yet. Present EF2000.CFG with the
- * first value of MUSIC, SOUNDFX and SPEECH zeroed. 1 changed, 0 unchanged
- * or absent, -1 error. */
-static int disable_sound_config(const char *data_dir)
+/* Only the virtual file changes. The hardware options are decimal
+ * integers, optionally followed by a comma and a volume. */
+static int configure_devices(const char *data_dir, int axes)
 {
-    static const char *const keys[] = { "MUSIC=", "SOUNDFX=", "SPEECH=" };
+    static const char *const keys[] = {
+        "MUSIC", "SOUNDFX", "SPEECH", "CONTROL", "JOY_FACTOR", "STICK"
+    };
     char *path = find_dos_file(data_dir, "EF2000.CFG");
     FILE *input;
     char *text = NULL;
     long size;
-    size_t i, line;
+    size_t i, line, length, copied = 0;
+    char *config = NULL;
+    FILE *output;
     int changed = 0;
     if (!path)
         return 0;
@@ -323,25 +328,57 @@ static int disable_sound_config(const char *data_dir)
         return -1;
     }
     fclose(input);
-    for (line = 0; line < (size_t)size; ) {
-        for (i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
-            size_t length = strlen(keys[i]), digit;
-            if ((size_t)size - line <= length || strncasecmp(text + line, keys[i], length) != 0)
-                continue;
-            for (digit = line + length; digit < (size_t)size &&
-                 text[digit] >= '0' && text[digit] <= '9'; digit++) {
-                if (text[digit] != '0') {
-                    text[digit] = '0';
-                    changed = 1;
-                }
-            }
-        }
-        while (line < (size_t)size && text[line] != '\n')
-            line++;
-        line++;
+    text[size] = 0;
+    output = open_memstream(&config, &length);
+    if (!output) {
+        free(text);
+        return -1;
     }
-    if (changed && ef_decomp_files_override("EF2000.CFG", text, (size_t)size) != 0)
+    for (line = 0; line < (size_t)size; ) {
+        for (i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i) {
+            size_t n = strlen(keys[i]);
+            if (strncasecmp(text + line, keys[i], n) != 0)
+                continue;
+            char *start = text + line + n;
+            start += strspn(start, " \t");
+            if (*start != '=')
+                continue;
+            ++start;
+            start += strspn(start, " \t");
+            char *end;
+            if (*start == '\r' || *start == '\n')
+                break;
+            long old = strtol(start, &end, 10);
+            if (end == start)
+                break;
+            long value = 0;
+            if (!strcmp(keys[i], "CONTROL"))
+                value = axes != 0;
+            if (!strcmp(keys[i], "JOY_FACTOR"))
+                value = axes && !old ? 100 : old;
+            if (!strcmp(keys[i], "STICK")) {
+                value = old;
+                if (axes && axes < 4)
+                    value &= ~(2 | 16); /* throttle and hat */
+                if (axes && axes < 3)
+                    value &= ~4; /* rudder */
+            }
+            if (old != value) {
+                fwrite(text + copied, 1, (size_t)(start - text) - copied, output);
+                fprintf(output, "%ld", value);
+                copied = (size_t)(end - text);
+                changed = 1;
+            }
+            break;
+        }
+        line += strcspn(text + line, "\r\n") + 1;
+    }
+    fwrite(text + copied, 1, (size_t)size - copied, output);
+    int failed = ferror(output);
+    if (fclose(output) || failed ||
+        (changed && ef_decomp_files_override("EF2000.CFG", config, length) != 0))
         changed = -1;
+    free(config);
     free(text);
     return changed;
 }
@@ -355,6 +392,7 @@ static int standalone_main(int argc, char **argv)
     char *found_image = NULL;
     unsigned long time_limit = 600u, scale = 4u;
     int headless = 0, time_limit_given = 0;
+    int joystick_index = -1, axes = 0;
     const char *replay_call = NULL, *replay_regs = "0,0,0,0";
     const char *replay_ram = NULL, *replay_out = NULL;
 
@@ -385,6 +423,20 @@ static int standalone_main(int argc, char **argv)
             self_test_only = 1;
         } else if (strcmp(arg, "--original-config") == 0) {
             original_config = 1;
+        } else if ((matched = option_value(argc, argv, &i, "--joystick", &value)) != 0) {
+            if (matched < 0)
+                return usage_error("--joystick needs auto, off or a device index", NULL);
+            if (!strcmp(value, "off"))
+                joystick_index = -2;
+            else if (!strcmp(value, "auto"))
+                joystick_index = -1;
+            else {
+                char *end;
+                long index = strtol(value, &end, 10);
+                if (!*value || *end || index < 0 || index > INT32_MAX)
+                    return usage_error("invalid joystick index", value);
+                joystick_index = (int)index;
+            }
         } else if ((matched = option_value(argc, argv, &i, "--image", &value)) != 0) {
             if (matched < 0)
                 return usage_error("--image needs the path of _EF2000.EXE", NULL);
@@ -536,6 +588,9 @@ static int standalone_main(int argc, char **argv)
 #if defined(EF_DECOMP_SDL)
     if (!headless && strcmp(probe_type, "--probe-startup") == 0 &&
         ef_decomp_sdl_open((unsigned)scale, window_closed, &dump)) {
+        atexit(ef_decomp_sdl_close);
+        if (joystick_index != -2)
+            axes = ef_decomp_sdl_joystick(joystick_index);
         if (!time_limit_given)
             time_limit = 0u;
     } else
@@ -544,6 +599,7 @@ static int standalone_main(int argc, char **argv)
         headless = 1;
     }
     (void)scale;
+    (void)joystick_index;
     (void)time_limit_given;
     run_headless = headless;
     ef_decomp_set_virtual_time_budget((uint64_t)time_limit * 1000000u);
@@ -576,7 +632,7 @@ static int standalone_main(int argc, char **argv)
         printf("Original image mapped: %u initialized bytes, BSS through 0x%08x\n",
                info.initialized_size, info.bss_end);
         if (startup_run && !original_config) {
-            int sound = disable_sound_config(data_dir ? data_dir : image_dir);
+            int sound = configure_devices(data_dir ? data_dir : image_dir, axes);
             if (sound < 0) {
                 fprintf(stderr, "ef2000-decomp: cannot read EF2000.CFG in %s\n",
                         data_dir ? data_dir : image_dir);

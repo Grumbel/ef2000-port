@@ -8,6 +8,8 @@
  * Returns 0 and prints why when no display is available. ON_QUIT runs
  * before the process exits when the window is closed. */
 int ef_decomp_sdl_open(unsigned scale, void (*on_quit)(void *), void *quit_data);
+/* Index -1 selects the first controller with at least two axes. */
+int ef_decomp_sdl_joystick(int index);
 void ef_decomp_sdl_close(void);
 
 #endif

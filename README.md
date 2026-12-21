@@ -197,6 +197,14 @@ through native64.
 NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-native -- ../EF2000-rdeprera/
 ```
 
+The standalone `ef2000-decomp` window uses the first SDL joystick with at
+least two axes. Use `--joystick N` to select a zero-based SDL device index
+or `--joystick off` for keyboard flight controls. The game reads up to four
+raw axes (roll, pitch, rudder, throttle) and the first four buttons. Center
+the stick before launch. The virtual config disables missing axes and uses
+100 percent for a zero `JOY_FACTOR`. Device selection happens at startup.
+Disconnecting centers the stick and releases the buttons until reconnect.
+
 The *standalone decomp builds* now have distinct compilers, binaries, and apps:
 
 - `packages.ef2000-decomp-objects` builds the recovered GCC archive and

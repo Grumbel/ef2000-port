@@ -26,8 +26,12 @@ static uint32_t time_gameport_axes(uint32_t control, uint32_t limit, uint32_t *c
     "mov eax,-1" "jmp done" \
     "expired:" "pop edx" "pop ebp" "xor eax,eax" "done:" \
     parm [eax] [ecx] [edx] value [eax] modify exact [eax ebx ecx edx esi edi]
+#elif defined(EF_DECOMP_NATIVE)
+#include "ef_platform.h"
+#define read_gameport platform_gameport_read
+#define time_gameport_axes platform_gameport_time
 #else
-/* Native builds have no gameport: port 0x201 reads as a disconnected
+/* Host tests without a gameport: port 0x201 reads as a disconnected
  * device (0xff), so the stability check never passes and no axis is timed. */
 static uint8_t read_gameport(void)
 {

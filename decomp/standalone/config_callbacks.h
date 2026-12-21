@@ -111,58 +111,38 @@ static uint8_t joystick_center_matches_1c548(int16_t value, int16_t tolerance)
     return (x + delta > center && x - delta < center) ? 1u : 0u;
 }
 
-/* 0x828f8 (423 bytes), original JOYSTICK list callback, for the native
- * unplugged-joystick device model only. The scanf format at 0x188b9c has
- * ten signed %d fields and one %hd written directly to 0x198432. The
- * indirect callback [0x15bab8] normally points at 0xd6960; its no-device
- * branch samples 0xd66c2 and clamps existing axes without x87 operations. */
+/* 0x828f8. The ten %d destinations run from ESP+36 down to ESP
+ * after the scanf call. The final %hd goes directly to 0x198432. */
 static void apply_joystick_setting_828f8(const int32_t v[11])
 {
     int32_t a, b;
-    uint32_t sensitivity = (uint32_t)v[6];
     int32_t current;
     int16_t stick, tolerance;
+    ef_gameport_cursor_calibration *cal = &g_gameport_cursor_calibration;
 
     EF_U16(0x00198432u) = (uint16_t)v[10];
-    if (sensitivity == 0u)
-        sensitivity = 1u;
-    EF_U32(0x0015baacu) = sensitivity;
-    EF_U32(0x001fcba8u) = (uint32_t)v[8];
-    EF_U16(0x00420d9cu) = (uint16_t)v[8];
-    EF_U32(0x001fcba4u) = (uint32_t)v[6];
-    EF_U16(0x00420d9au) = (uint16_t)v[6];
-    EF_U16(0x00420d9eu) = (uint16_t)(v[7] > 1 ? v[7] : 1);
-    EF_U16(0x00420d96u) = (uint16_t)(v[5] > 1 ? v[5] : 1);
+    g_gameport_sample_limit = v[0] ? (uint32_t)v[0] : 1u;
+    EF_U32(0x001fcba8u) = (uint32_t)v[1];
+    cal->x_center = (int16_t)v[1];
+    EF_U32(0x001fcba4u) = (uint32_t)v[3];
+    cal->y_center = (int16_t)v[3];
+    cal->x_span = (int16_t)(v[2] > 1 ? v[2] : 1);
+    cal->y_span = (int16_t)(v[4] > 1 ? v[4] : 1);
 
     current = ((int32_t)EF_U32(0x00420d9cu) >> 16) * 2 / 100;
     EF_U16(0x00420d90u) = (uint16_t)(current >= 1 ? current : 1);
     current = ((int32_t)EF_U32(0x00420d94u) >> 16) * 2 / 100;
     EF_U16(0x00420d94u) = (uint16_t)(current >= 1 ? current : 1);
 
-    EF_U16(0x00198450u) = (uint16_t)(v[4] < v[3] ? v[4] : v[3]);
-    EF_U16(0x00198448u) = (uint16_t)(v[4] > v[3] ? v[4] : v[3]);
-    a = v[0] - v[2];
-    b = v[1] - v[0];
+    EF_U16(0x00198450u) = (uint16_t)(v[5] < v[6] ? v[5] : v[6]);
+    EF_U16(0x00198448u) = (uint16_t)(v[5] > v[6] ? v[5] : v[6]);
+    a = v[9] - v[7];
+    b = v[8] - v[9];
     EF_U16(0x00198446u) = (uint16_t)(a < b ? a : b);
-    EF_U32(0x001fcba0u) = (uint32_t)v[0];
-    EF_U16(0x0019844cu) = (uint16_t)v[0];
+    EF_U32(0x001fcba0u) = (uint32_t)v[9];
+    EF_U16(0x0019844cu) = (uint16_t)v[9];
 
-    /* 0xd6960, no-joystick branch after 0xd66c2 returns zero: the
-     * deterministic port-0x201 value 0xff clears four button latches. */
-    EF_U8(0x0015ba2cu) = 0u;
-    EF_U8(0x0015ba2du) = 0u;
-    EF_U8(0x0015ba2eu) = 0u;
-    EF_U8(0x0015ba2fu) = 0u;
-    if (EF_S32(0x00420dc4u) < -0x200)
-        EF_U32(0x00420dc4u) = (uint32_t)-0x200;
-    if (EF_S32(0x00420dc4u) > 0x200)
-        EF_U32(0x00420dc4u) = 0x200u;
-    if (EF_S32(0x00420dc8u) < -0x200)
-        EF_U32(0x00420dc8u) = (uint32_t)-0x200;
-    if (EF_S32(0x00420dc8u) > 0x200)
-        EF_U32(0x00420dc8u) = 0x200u;
-    EF_U8(0x00425fccu) = EF_U8(0x0015ba2cu);
-    EF_U8(0x00425fcau) = EF_U8(0x0015ba2du);
+    poll_gameport_cursor_d6960();
 
     stick = (int16_t)((int32_t)EF_U32(0x00198430u) >> 16);
     tolerance = (int16_t)(stick / 11);

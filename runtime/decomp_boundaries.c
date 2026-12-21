@@ -115,6 +115,8 @@ uint64_t invoke_input_repeat_action(ef_addr32 callback, uint32_t index,
     case 0x0001c728u: nudge_scene_plus_1c728(); break;
     case 0x0001c74cu: nudge_scene_minus_1c74c(); break;
     case 0x00017754u: update_trigger_hold_17754(); break;
+    case 0x00017f38u: key_next_aam_17f38(); break;
+    case 0x000181b4u: key_next_agm_181b4(); break;
     case 0x00018d08u: refresh_mode_button_18d08(); break;
     default: native_menu_boundary(callback);
     }
