@@ -77,6 +77,14 @@ current standalone build before assigning a cause.
    original. Recheck the affected standalone scenario and run the Stream A
    regression and ABI checks.
 
+For the German Helsinki regression, run
+`nix run .#ef2000-decomp -- ../EF2000/c/EF2000/` and choose **Simulator →
+Freier Flug → Helsinki → Akzeptieren → Akzeptieren**. Let the view settle
+for several seconds. The terrain on both sides of the cockpit must be
+continuous. The first frame alone missed the gaps caused by stale tile
+rotations. Check the full-screen HUD with F2, return to the cockpit with
+F1, then choose **Einsatz beenden** in the options menu.
+
 Before starting [renderer and VR work](modernization.md), replay the
 affected scenarios through view changes and mission exit without a
 decompilation-specific crash or unexplained rendering discrepancy. Record

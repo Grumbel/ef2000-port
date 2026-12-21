@@ -4616,15 +4616,19 @@ uint32_t map_key_to_command_8ae6c(uint32_t key)
     return 0u;
 }
 
-/* Shared body of the two script-record starters 0xa060c and 0x9fb00: set up the 3-word position 0x417188 from the page origin (0x41718e..92, with EXTRA added to the middle word), arm the call block 0x1600a8..c0 for the record REC and call it through 0x132b14. */
-static void start_script_record(int32_t n, uint32_t extra)
+/* Both starters run the point setup hook. Only 0x9fb00 adds the yaw
+ * the hook just selected for this page (call 0x9fb34, load 0x9fb40). */
+static void start_script_record(int32_t n, int apply_page_yaw)
 {
     int16_t idx = (int16_t)n;
     uint32_t rec = (uint32_t)((int32_t)idx * 0x1d) + g_active_page_record_data + 0xbu;
     uint32_t pos = g_active_page_point_data + (uint32_t)((int32_t)(int16_t)EF_U16(rec + 0x12u) * 2);
+    uint16_t yaw_bias;
+
     guest_callptr4_x(g_page_point_setup_hook, 0u, 0u, 0u, pos);
+    yaw_bias = apply_page_yaw ? g_page_record_rotation_bias : 0u;
     EF_U16(0x00417188u) = EF_U16(0x0041718eu);
-    EF_U16(0x0041718au) = (uint16_t)(EF_U16(0x00417190u) + extra);
+    EF_U16(0x0041718au) = (uint16_t)(EF_U16(0x00417190u) + yaw_bias);
     EF_U16(0x0041718cu) = EF_U16(0x00417192u);
     g_script_record_rotation = 0x00417188u;
     EF_U32(0x001600a8u) = (uint32_t)(int32_t)(int16_t)EF_U16(rec);
@@ -4645,13 +4649,13 @@ static void start_script_record(int32_t n, uint32_t extra)
 /* 0xa060c, 245 bytes. Start the script record number N of the current page. */
 void start_script_record_a060c(int32_t n)
 {
-    start_script_record(n, 0u);
+    start_script_record(n, 0);
 }
 
-/* 0x9fb00, 254 bytes. Start the script record number N of the current page, shifted down by the offset word 0x417222. */
+/* 0x9fb00, 254 bytes. Queue record N with the current page's yaw bias. */
 void start_script_record_9fb00(int32_t n)
 {
-    start_script_record(n, g_page_record_rotation_bias);
+    start_script_record(n, 1);
 }
 
 /* 0xfb954, 254 bytes. Allocate a 4-byte route record (tag 0x1935bc) and fill it from the class A, sub-class B and slot C: class 0xe with B = 9 gives {12, 11, 17, 17}; class 0xe with B = 0 gives {3, 5, 9, 17} for slots 0, 2, 5 and {6, 4, 7, 8} for slots 1, 3, 4; classes 0x15..0x17 with B = 2 give {0, 1, 17, 17} (slots 0, 2, 5) or {4, 2, 17, 17}, and with B = 0 give {3, 5, 9, 17} or {7, 6, 7, 8}. Any other combination leaves the record untouched. Returns the record. */

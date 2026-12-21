@@ -6063,7 +6063,7 @@ in EAX, format string address, one value).
 | Entry | Inputs | Outputs | Callers | Observed effect |
 | --- | --- | --- | --- | --- |
 | `0xa060c` | EAX:int32_t | none | 9e7bc@9e8be | Start the script record number N of the current page. |
-| `0x9fb00` | EAX:int32_t | none | 9e7bc@9e854 | Start the script record number N of the current page, shifted down by the offset word 0x417222. |
+| `0x9fb00` | EAX:int32_t | none | 9e7bc@9e854 | Queue record N with the yaw bias set by the current page's setup hook (0x417222). |
 
 ## misc_drafts1 (2026-11-03)
 

@@ -1,6 +1,7 @@
 {
   "address": "0xa060c",
   "function_size": 245,
+  "notes": "The last case runs the same 0x9d7ac setup as the 0x9fb00 test. This entry leaves the queued yaw at 0x00c8 even though the hook sets the bias to 0x4000.",
   "max_instructions": 10000,
   "cases": [
     {
@@ -168,6 +169,46 @@
         {
           "address": "0x160255",
           "hex": "ff0510005300c3"
+        }
+      ]
+    },
+    {
+      "name": "ignore_page_yaw_after_setup",
+      "registers": {
+        "eax": 0
+      },
+      "memory": [
+        {
+          "address": "0x417174",
+          "hex": "00015200"
+        },
+        {
+          "address": "0x41717c",
+          "hex": "00005400"
+        },
+        {
+          "address": "0x52010b",
+          "hex": "0300000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "address": "0x41718e",
+          "hex": "6400c8002c01"
+        },
+        {
+          "address": "0x417222",
+          "hex": "00c0"
+        },
+        {
+          "address": "0x132af4",
+          "hex": "acd70900"
+        },
+        {
+          "address": "0x132b14",
+          "hex": "8ce00900"
+        },
+        {
+          "address": "0x146e50",
+          "hex": "00000000"
         }
       ]
     }
