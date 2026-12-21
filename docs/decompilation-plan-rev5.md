@@ -52,6 +52,37 @@ regression harness, but it is not the goal.
 
 ## Order of work
 
+### Current priority (2026-12-21) — stabilize standalone flight
+
+Keep Stream A green. The next Stream D work is to reproduce and fix the
+reported crashes and rendering errors in `.#ef2000-decomp`. Do this before
+starting widescreen, a replacement renderer or VR. A passing hybrid run
+can miss defects in the standalone build's wrappers and memory mappings.
+The November baseline above describes the hybrid. Recheck symptoms in the
+current standalone build before assigning a cause.
+
+1. Reproduce each failure with the same German game data, mission, inputs,
+   view and detail settings in `.#ef2000-decomp` and `.#ef2000-native`. Use
+   private Xvfb for automated runs. Start with crashes and memory corruption
+   that might also explain bad frames. Use `.#ef2000-decomp-gdb` to trace
+   the first invalid access or unexpected stop.
+2. Compare cockpit and external views at the original resolution. Check
+   terrain, horizon, object clipping, palette, HUD and instruments. Match
+   camera and simulation state before comparing frames. Use `--dump-frames`
+   for standalone output and [native lockstep](../tools/native_lockstep.py)
+   to isolate the first divergent call on identical inputs. Keep captures
+   under ignored `local/`.
+3. Add a regression case for each confirmed discrepancy. Fix the recovered
+   C or host adapter responsible. Preserve quirks reproduced in the
+   original. Recheck the affected standalone scenario and run the Stream A
+   regression and ABI checks.
+
+Before starting [renderer and VR work](modernization.md), replay the
+affected scenarios through view changes and mission exit without a
+decompilation-specific crash or unexplained rendering discrepancy. Record
+the evidence with the fixes. Continue source recovery and readability work
+independently of the enhanced port.
+
 ### Stream A: keep the oracle green (small, always first)
 
 1. Script the hybrid regression set as **one command** that runs on private
@@ -128,12 +159,11 @@ then the renderer and flight/sim subsystems (see
 Exit: `literal` and `unnamed` are zero outside the platform layer, and
 `computed` falls below 10 % of its baseline.
 
-### Stream D (later): native build without original code
+### Stream D (in progress): native build without original code
 
-When B exits, link all recovered C plus the platform layer natively (the
-frozen GCC/Linux standalone startup probe, `runtime/decomp_startup.c`, is the
-seed). The milestones are main menu, then flight, then a full mission, all
-with no original code bytes executed.
+The GCC/Linux standalone build links recovered C with the platform layer.
+It reaches the main menu and flight. Stabilize those paths as described
+above, then verify a full mission with no original code bytes executed.
 
 ## Frozen
 
