@@ -1,1 +1,8 @@
-{"address":"0x0007ff0c","function_size":84,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000","ecx":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x0007ff0c",
+  "function_size": 84,
+  "max_instructions": 180000,
+  "cases": [
+    {"name": "append_second", "registers": {"eax": "0x501000", "edx": "0x2", "ebx": "0x1", "ecx": "0x5622"}, "stack_args": ["0x7f", "0x4000", "0x3"], "memory": [{"address": "0x12b090", "hex": "01000000"}, {"address": "0x12b0b4", "hex": "08000000"}, {"address": "0x1f9078", "hex": "00205000"}, {"address": "0xd7764", "hex": "a300305000891504305000891d08305000890d0c3050008b442404a3103050008b442408a3143050008b44240ca318305000b844332211c20c00"}]}
+  ]
+}

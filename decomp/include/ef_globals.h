@@ -529,6 +529,11 @@ extern double g_transform_scale_c; /* 0x0018a488 */
 extern double g_transform_scale_d; /* 0x0018a490 */
 
 /* UI control table and release-button bookkeeping. */
+extern uint8_t g_sample_priorities[11]; /* 0x00420e61, includes the overrun byte */
+extern uint32_t g_effect_sample_count; /* 0x0012b090 */
+extern uint32_t g_effect_distances[8]; /* 0x0012b094 */
+extern uint32_t g_speech_sample_limit; /* 0x0012b10c */
+extern uint32_t g_speech_sample_count; /* 0x0012b110 */
 extern int32_t g_ui_control_limit; /* 0x0012b0b4 */
 extern ef_addr32 g_ui_control_table; /* 0x001f9078 */
 extern uint8_t g_ui_button_code_table[10]; /* 0x001f9088 */

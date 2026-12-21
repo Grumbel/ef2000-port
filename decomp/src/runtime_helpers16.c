@@ -13,35 +13,30 @@ uint32_t claim_device_slot_d70a0(uint8_t priority)
     uint8_t best_slot = 0;
     uint8_t best_priority = 0x64;
     uint8_t slot;
-    uint8_t probe = 0;
 
     if (EF_U8(0x0015bac4u) == 0)
         return 0x0eu;
 
-    for (slot = 0; slot < 0x0au; slot++) {
-        probe = (uint8_t)guest_fn_d7594(slot);
-        if (probe == 0) {
-            EF_U8(0x00420e61u + slot) = priority;
+    for (slot = 0; slot < 10; ++slot) {
+        if (device_state_is_2(slot)) {
+            g_sample_priorities[slot] = priority;
             return slot;
         }
     }
 
-    /* ORIGINAL BUG: the scan resumes from the last probe result rather than slot 0. */
-    slot = probe;
-    do {
-        uint8_t current = EF_U8(0x00420e61u + slot);
-
-        if (!(best_priority < current)) {
-            best_priority = current;
+    /* AL is zero after the last unsuccessful probe. Ties go to the
+     * highest numbered channel. */
+    for (slot = 0; slot < 10; ++slot) {
+        if (g_sample_priorities[slot] <= best_priority) {
+            best_priority = g_sample_priorities[slot];
             best_slot = slot;
         }
-        slot++;
-    } while (slot < 0x0au);
+    }
 
     if (best_priority >= priority)
         return 0x0eu;
     /* ORIGINAL BUG: the new priority is stored at the loop-exit index, not at best_slot. */
-    EF_U8(0x00420e61u + slot) = priority;
+    g_sample_priorities[slot] = priority;
     return best_slot;
 }
 

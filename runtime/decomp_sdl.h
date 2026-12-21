@@ -10,6 +10,7 @@
 int ef_decomp_sdl_open(unsigned scale, void (*on_quit)(void *), void *quit_data);
 /* Index -1 selects the first controller with at least two axes. */
 int ef_decomp_sdl_joystick(int index);
+int ef_decomp_sdl_audio(void);
 void ef_decomp_sdl_close(void);
 
 #endif

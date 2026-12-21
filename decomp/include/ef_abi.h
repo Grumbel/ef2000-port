@@ -1319,7 +1319,6 @@ void guest_fn_a7990(uint32_t value); /* 0xa7990 stack, callee cleanup */
 void guest_fn_fc8cc(uint32_t first, uint32_t second); /* 0xfc8cc stack, callee cleanup */
 void guest_fn_103778(uint32_t a, uint32_t b, uint32_t c); /* 0x103778 cdecl */
 void guest_fn_d6fa8(uint32_t text); /* 0xd6fa8 EAX */
-uint32_t guest_fn_1028f4(uint32_t handle); /* 0x1028f4 cdecl -> EAX */
 
 /* math_string.c */
 void clear_buffer_dc2c0(void);
@@ -3426,7 +3425,6 @@ uint8_t guest_fn_fc600(uint32_t mode); /* 0xfc600 EAX -> AL */
 void guest_fn_d1d40(uint32_t width, uint32_t height); /* 0xd1d40 EAX/EDX */
 void guest_fn_d16fc(ef_addr32 text); /* 0xd16fc EAX */
 void guest_fn_d170c(uint32_t value); /* 0xd170c EAX */
-uint32_t guest_fn_d7070(void); /* 0xd7070 -> EAX */
 void guest_fn_104920(uint32_t a, uint32_t b); /* 0x104920 cdecl */
 void guest_fn_1027f8(uint32_t a); /* 0x1027f8 cdecl */
 void guest_fn_1027a0(uint32_t a); /* 0x1027a0 cdecl */

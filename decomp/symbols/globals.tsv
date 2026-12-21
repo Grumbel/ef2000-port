@@ -2300,3 +2300,8 @@ addr	size	type	name	evidence	notes
 0x0018471e	8	double	g_radio_target_scale	0x47c20..0x48ae5, 0x78848	Position conversion factor
 0x00184726	8	double	g_radio_target_fraction	0x47c20..0x48ae5, 0x78848	Fixed-point fraction scale
 0x00187b1c	7	char[]	g_radio_item_format	0x47c20..0x48ae5, 0x78848	Number and phrase format
+0x0012b090	4	uint32_t	g_effect_sample_count	7ff0c	Sound effect descriptors loaded from sfxlist.txt
+0x0012b094	32	uint32_t[8]	g_effect_distances	7ffc0	Distance scale indexed by effect range class
+0x0012b10c	4	uint32_t	g_speech_sample_limit	81170	MaxSpeechTypes in speechls.txt
+0x0012b110	4	uint32_t	g_speech_sample_count	811d0	Speech descriptors loaded from speechls.txt
+0x00420e61	11	uint8_t[11]	g_sample_priorities	d70a0	Priorities of ten effects channels and original eviction spill byte

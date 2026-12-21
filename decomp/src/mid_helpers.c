@@ -4,6 +4,9 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_menu.h"
+#endif
 
 /* 0x41ea0, 38 bytes. AL is 0, 1, 5, 6 or 7. */
 uint32_t code_is_0_1_5_6_7(uint8_t code)
@@ -272,6 +275,9 @@ void wait_for_event_803e8(void)
 {
     if (EF_U8(0x0015bac6u) != 0) {
         do {
+#ifdef EF_DECOMP_NATIVE
+            native_busy_wait(); /* the DOS driver progresses on interrupts */
+#endif
         } while ((guest_fn_d7594(0) & 0xffu) == 0);
     }
 }

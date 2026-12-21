@@ -9,6 +9,7 @@
 #include "decomp_startup.h"
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_native_audio.h"
 #include "ef_native_x87.h"
 
 #include <assert.h>
@@ -17,6 +18,50 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+static void test_digital_audio(void)
+{
+    const ef_addr32 driver = 0x500000u, data = 0x510000u;
+    int16_t block[EF_AUDIO_SAMPLES];
+    static const int16_t wave[] = {-32512, 0, 32258};
+    EF_U8(0x17d2dcu + 63) = EF_U8(0x17d2dcu + 64) = 127;
+    EF_U8(data) = 0;
+    EF_U8(data + 1) = 128;
+    EF_U8(data + 2) = 255;
+    ef_native_audio_install(driver);
+    ef_addr32 sample = EF_U32(driver + 0x5cu);
+    reset_stream_block_106644(0, 0, 0, 0, sample);
+    set_range_106718(sample, data, 3);
+    set_field_10677c(sample, EF_AUDIO_RATE);
+    set_field_10679c(sample, 127);
+    set_field_10682c(sample, 2);
+    EF_U32(sample + 4) = 4;
+    ef_native_audio_mix(driver, block);
+    for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i)
+        assert(block[i] == (i < 12 ? wave[i / 2 % 3] : 0));
+    assert(get_state_106708(sample) == 2);
+
+    /* A paused loop holds its position. Half speed duplicates each frame. */
+    reset_stream_block_106644(0, 0, 0, 0, sample);
+    set_range_106718(sample, data, 3);
+    set_field_10677c(sample, EF_AUDIO_RATE / 2);
+    set_field_10679c(sample, 127);
+    set_field_10682c(sample, 0);
+    EF_U32(sample + 4) = 8;
+    ef_native_audio_mix(driver, block);
+    assert(EF_U32(sample + 0x18u) == 0);
+    for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i)
+        assert(block[i] == 0);
+    EF_U32(sample + 4) = 4;
+    ef_native_audio_mix(driver, block);
+    for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i)
+        assert(block[i] == wave[i / 4 % 3]);
+    assert(get_state_106708(sample) == 4);
+    set_and_notify_106988(driver, 0);
+    ef_native_audio_mix(driver, block);
+    for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i)
+        assert(block[i] == 0);
+}
 
 /* One entry with directory code '0' and extension code 'A'. The hash
  * of "0itemA" comes from the independent tools/did_archive.py reader. */
@@ -781,6 +826,7 @@ static int run_tests(int argc, char **argv)
     assert(EF_U32(0x0015f764u) == 0);
     assert(EF_U32(0x0015f768u) == 0);
     assert(ef_decomp_probe_arena(bss_end, &probe, reason, sizeof(reason)) != 0);
+    test_digital_audio();
     assert(ef_decomp_memory_span(EF_DECOMP_RAM_SIZE - 1, 2) == 0);
     assert(!ef_decomp_memory_span(EF_DECOMP_DOS_BASE - 1u, 2));
     assert(ef_decomp_memory_span(EF_DECOMP_DOS_BASE, EF_DECOMP_DOS_SIZE));

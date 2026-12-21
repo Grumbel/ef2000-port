@@ -27,6 +27,7 @@ static int native_callback(ef_addr32 fn, unsigned available, uint32_t a, uint32_
     return ef_native_callback(fn, available, registers, result ? result : &ignored);
 }
 #include "ef_platform.h"
+#include "ef_native_audio.h"
 #include "ef_native_x87.h"
 #include "ef_native_clump.h"
 #include "ef_native_menu.h"
@@ -474,20 +475,25 @@ void guest_fn_a4342_va(ef_addr32 dest, ef_addr32 format, ...)
     (void)guest_vsprintf(dest, format, ap);
     va_end(ap);
 }
-/* Sound-bank loading helpers (0x80058, 0x81230); unreachable while the
- * native build runs with sound off. */
-void guest_fn_d6f90(uint32_t a, uint32_t b, uint32_t c)
-{ (void)a; (void)b; (void)c; stop_at_guest_boundary(0x000d6f90u); }
-uint32_t guest_fn_d7070(void) { stop_at_guest_boundary(0x000d7070u); return 0u; }
-void guest_fn_d7758(uint32_t a, uint32_t b) { (void)a; (void)b; stop_at_guest_boundary(0x000d7758u); }
+/* The DOS bank loader uses the normal localized archive hooks. */
+void guest_fn_d6f90(uint32_t list, uint32_t b, uint32_t effects)
+{
+    (void)b;
+    /* A short speech list leaves null pointers before the terminator. */
+    if (!list || (!effects && EF_U32(0x12b110u) != EF_U32(0x12b10cu)))
+        stop_at_guest_boundary(0xd6f90u);
+    process_string_list(list);
+}
+void guest_fn_d7758(uint32_t a, uint32_t b) { set_dword_d7758(a, b); }
 uint32_t guest_fn_d7764_7(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                           uint32_t s1, uint32_t s2, uint32_t s3)
 {
-    (void)a; (void)b; (void)c; (void)d; (void)s1; (void)s2; (void)s3;
-    stop_at_guest_boundary(0x000d7764u);
-    return 0u;
+    return create_entry_d7764(a, b, c, d, s1, s2, s3);
 }
-void guest_fn_e93dc(uint32_t a, uint32_t b) { (void)a; (void)b; stop_at_guest_boundary(0x000e93dcu); }
+void guest_fn_e93dc(uint32_t table, uint32_t flags)
+{
+    (void)parse_script_text_e93dc(table, flags);
+}
 uint32_t save_parser_state_ab324(uint32_t handle, uint32_t mode)
 { (void)handle; (void)mode; stop_at_guest_boundary(0x000ab324u); return 0; }
 int16_t scan_save_slots_28224(uint8_t mode) { (void)mode; stop_at_guest_boundary(0x00028224u); return 0; }
@@ -504,9 +510,7 @@ void guest_fn_de648_w(uint32_t palette) { fade_palette_out_de648(palette); }
 /* Sound event polling 0xd7594 runs only with digital audio enabled. */
 uint8_t guest_fn_d7594(uint32_t value)
 {
-    (void)value;
-    stop_at_guest_boundary(0xd7594u);
-    return 0u;
+    return device_state_is_2((uint8_t)value);
 }
 
 uint32_t guest_fn_c3f70(uint32_t size)
@@ -1380,9 +1384,11 @@ uint8_t texture_byte_fs(uint32_t offset)
 }
 
 /* Sound device helpers used by show_menu_value_8018c. */
-void guest_fn_7fbec(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+void guest_fn_7fbec(uint32_t channel, uint32_t loops, uint32_t sample, uint32_t volume)
 {
-    ui_dispatch_indexed_control((uint8_t)a, (int32_t)b, (int32_t)c, (int32_t)d);
+    /* The recovered dispatch signature takes EBX before EDX. */
+    ui_dispatch_indexed_control((uint8_t)channel, (int32_t)sample,
+                                (int32_t)loops, (int32_t)volume);
 }
 
 uint8_t guest_fn_d70a0(uint32_t value)
@@ -1390,13 +1396,9 @@ uint8_t guest_fn_d70a0(uint32_t value)
     return (uint8_t)claim_device_slot_d70a0((uint8_t)value);
 }
 
-/* AIL MIDI controller update (0xd7158) and the out-of-range report
- * (indirect through 0x132a74). Only reached with music output enabled
- * (0x12b070), which the native build leaves off. */
 void ui_control_update(uint32_t arg_a, uint32_t arg_d, uint32_t arg_b, uint32_t arg_c)
 {
-    (void)arg_a; (void)arg_d; (void)arg_b; (void)arg_c;
-    stop_at_guest_boundary(0x000d7158u);
+    start_sample_d7158(arg_a, arg_d, arg_b, arg_c);
 }
 
 void ui_report_out_of_range(int32_t index)
@@ -1899,6 +1901,14 @@ static void report_game_error(ef_addr32 fn, uint32_t format, uint32_t a,
 
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg)
 {
+    if (fn == 0xd710cu) {
+        finish_record_range_d710c(0, 0, 0, 0, arg);
+        return;
+    }
+    if (fn == 0xd7138u) {
+        stack_range_104920(EF_U32(arg + 8u), EF_U32(arg + 0x10u) - 1u);
+        return;
+    }
     report_game_error(fn, arg, 0u, 0u, 0u);
     stop_at_guest_boundary(0x000ea50cu);
 }
@@ -2342,17 +2352,36 @@ uint32_t guest_fn_d6e58_w(void)
     return init_sound_driver_d6e58();
 }
 
+static int audio_enabled;
+static ef_addr32 audio_driver;
+
+void ef_decomp_enable_audio(int enabled)
+{
+    audio_enabled = enabled;
+    audio_driver = 0;
+}
+
+int ef_decomp_audio_block(int16_t *output)
+{
+    if (!audio_driver || !EF_U8(0x0015bac4u))
+        return 0;
+    ef_native_audio_mix(audio_driver, output);
+    return 1;
+}
+
 uint32_t guest_fn_106514_t(uint32_t driver)
 {
     if (!sound_page_active() || driver != 0x00420e0cu ||
         ail_module_lock_count != 2u || EF_U8(0x0015bac5u) != 1u)
         fatal_unexpected("digital driver lookup outside sound startup");
-    stop_at_guest_boundary(0x00106514u);
+    if (!audio_enabled)
+        stop_at_guest_boundary(0x00106514u);
+    audio_driver = allocate_startup_block(EF_AUDIO_DRIVER_BYTES);
+    ef_native_audio_install(audio_driver);
+    EF_U32(driver) = audio_driver;
     return 0;
 }
 
-/* These depend on an installed driver or a live trace stream. Never
- * let the probe report successful voice allocation or device shutdown. */
 uint32_t guest_fn_104694_t(void)
 {
     fatal_unexpected("AIL shutdown before driver lookup");
@@ -2361,29 +2390,38 @@ uint32_t guest_fn_104694_t(void)
 
 uint32_t guest_fn_1065c8_t(uint32_t driver)
 {
-    (void)driver;
-    fatal_unexpected("AIL sample allocation before driver lookup");
-    return 0;
+    return find_open_entry_1065c8(0, 0, 0, 0, driver);
 }
 
 void guest_fn_106644(uint32_t sample)
 {
-    (void)sample;
-    fatal_unexpected("AIL sample reset before driver lookup");
+    reset_stream_block_106644(0, 0, 0, 0, sample);
 }
 
 void guest_fn_106988(uint32_t driver, uint32_t volume)
 {
-    (void)driver;
-    (void)volume;
-    fatal_unexpected("AIL volume before driver lookup");
+    set_and_notify_106988(driver, volume);
+}
+
+/* AIL starts DMA when the first sample starts. SDL drains the build
+ * buffer from the main thread, so no additional IRQ is needed. */
+void guest_fn_1052f0(uint32_t driver)
+{
+    if (!audio_driver || driver != audio_driver)
+        stop_at_guest_boundary(0x1052f0u);
+}
+
+void guest_fn_1048b4(uint32_t first, uint32_t last)
+{
+    if (!audio_driver || last < first || !ef_decomp_memory_span(first, last - first + 1u))
+        stop_at_guest_boundary(0x1048b4u);
 }
 
 void guest_fn_82e40_w(void) { stop_at_guest_boundary(0x82e40u); }
-void guest_fn_80120_w(void) { stop_at_guest_boundary(0x80120u); }
-void guest_fn_7fe8c_w(void) { stop_at_guest_boundary(0x7fe8cu); }
-void guest_fn_810d0_w(uint32_t a) { (void)a; stop_at_guest_boundary(0x810d0u); }
-void guest_fn_810f4_w(uint32_t a) { (void)a; stop_at_guest_boundary(0x810f4u); }
+void guest_fn_80120_w(void) { reset_menu_80120(); }
+void guest_fn_7fe8c_w(void) { ui_release_all_controls(); }
+void guest_fn_810d0_w(uint32_t a) { (void)set_control_mode_b((uint8_t)a); }
+void guest_fn_810f4_w(uint32_t a) { (void)set_control_mode_c((uint8_t)a); }
 
 /* Both the digital driver and the timer enter 0xd6dc4, which calls
  * 0x101c54 before installing the module cleanup handler. */
@@ -2632,6 +2670,9 @@ void guest_fn_d6df0(void)
 
 void guest_fn_104840(uint32_t first, uint32_t last)
 {
+    if (audio_driver && ail_module_lock_count == 4u && first <= last &&
+        ef_decomp_memory_span(first, last - first + 1u))
+        return; /* guest sample memory stays mapped during playback */
     /* Only the precisely recovered page-lock sequence of the no-debug
      * cold AIL path is accepted, with no host memory lock installed. */
     if (probing && main_probe_active && x32_probe_active &&
@@ -4308,6 +4349,7 @@ static int prepare_arena(uint32_t bss_end, char *reason, size_t reason_capacity)
     }
     /* C runtime heap state as the X-32 startup leaves it: extender mode 3,
      * break known (0x132a60), break and committed end at the heap base. */
+    audio_driver = 0;
     native_heap_end = NATIVE_HEAP_BASE;
     EF_U8(0x00132a5eu) = 3u;
     EF_U8(0x00132a60u) = 1u;

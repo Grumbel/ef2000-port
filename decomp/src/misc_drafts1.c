@@ -448,12 +448,12 @@ void append_entry_7ff0c(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, 
 {
     uint32_t entry;
     uint32_t count;
-    if (EF_U32(0x0012b090u) == g_ui_control_limit)
+    if (g_effect_sample_count == g_ui_control_limit)
         guest_callptr1_x(g_gui_error_hook, 0x00188790u);
     entry = create_entry_d7764(eax, edx, ebx, ecx, s0, s1, s2);
-    count = EF_U32(0x0012b090u);
+    count = g_effect_sample_count;
     EF_U32(g_ui_control_table + count * 4u) = entry;
-    EF_U32(0x0012b090u) = count + 1u;
+    g_effect_sample_count = count + 1u;
 }
 
 /* 0xab060, 80 bytes. Find the node at 0x4191d4 in the group lists and write its two indices (words from a zeroed pair) plus one byte at 0x41955f to the handle in eax. */
@@ -2951,7 +2951,7 @@ void claim_ui_slot_801e4(int32_t index, uint32_t arg, uint32_t flag)
     if ((slot & 0xffu) == 0xeu)
         return;
     EF_U8(0x001f9088u + (slot & 0xffu)) = (uint8_t)index;
-    ui_dispatch_indexed_control(slot & 0xffu, arg & 0xffu, (uint32_t)(int32_t)(int16_t)index, count);
+    ui_dispatch_indexed_control(slot & 0xffu, (int16_t)index, arg & 0xffu, count);
 }
 
 /* 0x48c90, 201 bytes. Draw the formatted string FMT (cdecl, variadic) at (X, Y) in the colour byte COLOR with the renderer 0xe605c (doubled coordinates when [0x12b369] is 1) or 0x15a14; when the shadow flag 0x127b1a is set a colour 3 copy is drawn one pixel further first. Clears the shadow flag afterwards. */
@@ -24029,7 +24029,7 @@ uint32_t start_positional_sound_7fcdc(uint32_t eax, ef_addr32 edx)
 		return 0;
 	slot &= 0xffu;
 	EF_U8(slot + 0x1f9088u) = bl;
-	ui_dispatch_indexed_control(slot, 1, esi, (uint32_t)r16);
+	ui_dispatch_indexed_control(slot, esi, 1, r16);
 	record = EF_U32(EF_U32(0x1f9078u) + ebp);
 	set_dword_d7800(record, (uint32_t)sc);
 	return 0;

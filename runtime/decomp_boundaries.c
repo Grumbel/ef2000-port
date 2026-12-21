@@ -154,11 +154,8 @@ ef_addr32 guest_allocate_parser_text(uint32_t bytes, ef_addr32 source)
     return guest_callptr_eax_ret_x(EF_U32(0x00121ebcu), bytes);
 }
 void guest_fatal_arg3(ef_addr32 format, uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00132a74u); }
-uint32_t guest_fn_1028f4(uint32_t handle) { native_menu_boundary(0x001028f4u); return 0; }
 void guest_fn_103778(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00103778u); }
-void guest_fn_1048b4(uint32_t first, uint32_t last) { native_menu_boundary(0x001048b4u); }
-void guest_fn_1052f0(uint32_t handle) { native_menu_boundary(0x001052f0u); }
-void guest_fn_1068b8(uint32_t a) { native_menu_boundary(0x001068b8u); }
+void guest_fn_1068b8(uint32_t a) { deactivate_record_1068b8(0, 0, 0, 0, a); }
 /* 0x106b0 reads AX, EDX, ECX and the stack byte; EBX is overwritten. */
 void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s)
 {
@@ -345,8 +342,8 @@ void guest_fn_98350(void) { native_menu_boundary(0x00098350u); }
 void guest_fn_983f8(void) { native_menu_boundary(0x000983f8u); }
 
 /* AIL volume services behind the traced wrappers of the options page and
- * the music volume note (0xd5fc8); the native build has no AIL driver. */
-uint32_t guest_fn_1069c8(uint32_t driver) { (void)driver; native_menu_boundary(0x001069c8u); return 0u; }
+ * the music volume note (0xd5fc8); only the digital driver is installed. */
+uint32_t guest_fn_1069c8(uint32_t driver) { return EF_U32(driver + 0x68u); }
 uint32_t guest_fn_114318(uint32_t driver) { (void)driver; native_menu_boundary(0x00114318u); return 0u; }
 void guest_fn_1142cc(uint32_t a, uint32_t b) { (void)a; (void)b; native_menu_boundary(0x001142ccu); }
 

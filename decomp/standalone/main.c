@@ -208,10 +208,10 @@ static void print_usage(FILE *out)
           "  --time-limit SECONDS stop cleanly after this much virtual game time\n"
           "                       (default: none in a window, 600 headless;\n"
           "                       0 runs until the game stops)\n"
-          "  --original-config    read EF2000.CFG unchanged; by default the startup\n"
-          "                       probe sees MUSIC, SOUNDFX and SPEECH switched off,\n"
-          "                       since sound is not implemented (the file on disk\n"
-          "                       is never modified)\n"
+          "  --sound on|off       play configured effects and speech (default on in\n"
+          "                       a window). Music is disabled.\n"
+          "  --original-config    probe the original driver setup with EF2000.CFG\n"
+          "                       unchanged. The file on disk is never modified.\n"
           "  --probe NAME         run probe NAME (default: startup); --probe-NAME works too\n"
           "  --list-probes        list the probe names\n"
           "  --replay-call ADDR   lockstep replay (tools/native_lockstep.py): call\n"
@@ -301,7 +301,7 @@ static char *find_dos_file(const char *dir, const char *name)
 
 /* Only the virtual file changes. The hardware options are decimal
  * integers, optionally followed by a comma and a volume. */
-static int configure_devices(const char *data_dir, int axes)
+static int configure_devices(const char *data_dir, int axes, int audio)
 {
     static const char *const keys[] = {
         "MUSIC", "SOUNDFX", "SPEECH", "CONTROL", "JOY_FACTOR", "STICK"
@@ -352,6 +352,8 @@ static int configure_devices(const char *data_dir, int axes)
             if (end == start)
                 break;
             long value = 0;
+            if (audio && (!strcmp(keys[i], "SOUNDFX") || !strcmp(keys[i], "SPEECH")))
+                value = old;
             if (!strcmp(keys[i], "CONTROL"))
                 value = axes != 0;
             if (!strcmp(keys[i], "JOY_FACTOR"))
@@ -392,7 +394,7 @@ static int standalone_main(int argc, char **argv)
     char *found_image = NULL;
     unsigned long time_limit = 600u, scale = 4u;
     int headless = 0, time_limit_given = 0;
-    int joystick_index = -1, axes = 0;
+    int joystick_index = -1, axes = 0, sound = 1, audio = 0;
     const char *replay_call = NULL, *replay_regs = "0,0,0,0";
     const char *replay_ram = NULL, *replay_out = NULL;
 
@@ -423,6 +425,10 @@ static int standalone_main(int argc, char **argv)
             self_test_only = 1;
         } else if (strcmp(arg, "--original-config") == 0) {
             original_config = 1;
+        } else if ((matched = option_value(argc, argv, &i, "--sound", &value)) != 0) {
+            if (matched < 0 || (strcmp(value, "on") && strcmp(value, "off")))
+                return usage_error("--sound needs on or off", NULL);
+            sound = !strcmp(value, "on");
         } else if ((matched = option_value(argc, argv, &i, "--joystick", &value)) != 0) {
             if (matched < 0)
                 return usage_error("--joystick needs auto, off or a device index", NULL);
@@ -591,6 +597,8 @@ static int standalone_main(int argc, char **argv)
         atexit(ef_decomp_sdl_close);
         if (joystick_index != -2)
             axes = ef_decomp_sdl_joystick(joystick_index);
+        if (sound && !original_config)
+            audio = ef_decomp_sdl_audio();
         if (!time_limit_given)
             time_limit = 0u;
     } else
@@ -600,6 +608,7 @@ static int standalone_main(int argc, char **argv)
     }
     (void)scale;
     (void)joystick_index;
+    (void)sound;
     (void)time_limit_given;
     run_headless = headless;
     ef_decomp_set_virtual_time_budget((uint64_t)time_limit * 1000000u);
@@ -632,8 +641,8 @@ static int standalone_main(int argc, char **argv)
         printf("Original image mapped: %u initialized bytes, BSS through 0x%08x\n",
                info.initialized_size, info.bss_end);
         if (startup_run && !original_config) {
-            int sound = configure_devices(data_dir ? data_dir : image_dir, axes);
-            if (sound < 0) {
+            int changed = configure_devices(data_dir ? data_dir : image_dir, axes, audio);
+            if (changed < 0) {
                 fprintf(stderr, "ef2000-decomp: cannot read EF2000.CFG in %s\n",
                         data_dir ? data_dir : image_dir);
                 free(image_dir);
@@ -641,9 +650,8 @@ static int standalone_main(int argc, char **argv)
                 ef_decomp_memory_release();
                 return 1;
             }
-            if (sound > 0)
-                puts("Sound is not implemented natively: EF2000.CFG is read with MUSIC, "
-                     "SOUNDFX and SPEECH off (the file is unchanged).");
+            if (changed > 0 && !audio)
+                puts("Virtual EF2000.CFG: MUSIC, SOUNDFX and SPEECH off (file unchanged).");
         }
         if (probe_type) {
             if (strcmp(probe_type, "--probe-x32") == 0 ||

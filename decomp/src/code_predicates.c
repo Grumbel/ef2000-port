@@ -277,7 +277,7 @@ void process_string_list(ef_addr32 list)
 /* 0xd7594, 50 bytes. With byte 0x15bac4 set, 0x1028f4(dword 0x420dd0[AL]) equals 2. */
 uint8_t device_state_is_2(uint8_t index)
 {
-    if (EF_U8(0x0015bac4u) != 0 && guest_fn_1028f4(EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 2u)
+    if (EF_U8(0x0015bac4u) != 0 && trace_call_1028f4(0, 0, 0, 0, EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 2u)
         return 1;
     return 0;
 }
@@ -286,7 +286,7 @@ uint8_t device_state_is_2(uint8_t index)
 uint8_t device_state_is_4(uint8_t index)
 {
     if (EF_U8(0x0015bac4u) != 0)
-        return (uint8_t)(guest_fn_1028f4(EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 4u);
+        return (uint8_t)(trace_call_1028f4(0, 0, 0, 0, EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 4u);
     return 0;
 }
 

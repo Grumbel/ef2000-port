@@ -262,3 +262,61 @@ static uint8_t native_text_callback(ef_addr32 callback)
         apply_vrhelmet_setting_82c34(scalar);
     return 1u;
 }
+
+/* 0x7ff60 / 0x81170. Both lists end with an extra empty descriptor.
+ * Bound allocations to what the native text reader can supply. */
+static uint8_t allocate_sample_table(int speech)
+{
+    uint32_t count = g_cfg_value;
+    ef_addr32 table;
+    if (!count || count > 65535u)
+        return 0;
+    table = allocate_cleared(count + 1u, sizeof(ef_addr32));
+    if (!table)
+        return 0;
+    EF_U32(table + count * 4u) =
+        create_entry_d7764(speech ? 0x188910u : 0x18878cu, 0, 0, 0, 0, 0, 0);
+    if (speech) {
+        g_speech_sample_limit = count;
+        g_speech_sample_table = table;
+    } else {
+        g_ui_control_limit = (int32_t)count;
+        g_ui_control_table = table;
+    }
+    return 1;
+}
+
+/* 0x7ffc0. Split the DOS basename from the six decimal SfxType fields. */
+static uint8_t append_effect_sample(ef_addr32 name)
+{
+    const char *word = (const char *)g_cfg_text;
+    uint32_t pos = 0;
+    int32_t field[6];
+    while (pos < g_cfg_text_length && word[pos] != ',')
+        ++pos;
+    if (!pos || pos > 12 || g_effect_sample_count >= (uint32_t)g_ui_control_limit)
+        return 0;
+    EF_U8(name + pos) = 0;
+    for (unsigned i = 0; i < 6; ++i) {
+        if (pos >= g_cfg_text_length || word[pos++] != ',' ||
+            !parse_setting_integer_e882c(word, g_cfg_text_length, &pos, &field[i], 4))
+            return 0;
+    }
+    if ((uint32_t)field[4] >= 8u)
+        return 0;
+    append_entry_7ff0c(name, field[0], field[1], field[2], field[3],
+                       g_effect_distances[field[4]], field[5]);
+    return 1;
+}
+
+/* 0x811d0. Speech uses a fixed sample rate and volume. */
+static uint8_t append_speech_sample(ef_addr32 name)
+{
+    if (!g_cfg_text_length || g_cfg_text_length > 12 ||
+        g_speech_sample_count >= g_speech_sample_limit)
+        return 0;
+    EF_U32(g_speech_sample_table + 4u * g_speech_sample_count) =
+        create_entry_d7764(name, 1, 1, 22050, 127, 1, 0);
+    ++g_speech_sample_count;
+    return 1;
+}

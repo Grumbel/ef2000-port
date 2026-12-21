@@ -197,6 +197,15 @@ through native64.
 NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-native -- ../EF2000-rdeprera/
 ```
 
+Run the standalone Linux build with a directory containing the original
+game files. For example, the second command selects keyboard controls
+and disables sound.
+
+```sh
+nix run .#ef2000-decomp -- /path/to/EF2000
+nix run .#ef2000-decomp -- --joystick off --sound off /path/to/EF2000
+```
+
 The standalone `ef2000-decomp` window uses the first SDL joystick with at
 least two axes. Use `--joystick N` to select a zero-based SDL device index
 or `--joystick off` for keyboard flight controls. The game reads up to four
@@ -204,6 +213,12 @@ raw axes (roll, pitch, rudder, throttle) and the first four buttons. Center
 the stick before launch. The virtual config disables missing axes and uses
 100 percent for a zero `JOY_FACTOR`. Device selection happens at startup.
 Disconnecting centers the stick and releases the buttons until reconnect.
+
+Windowed mode plays digital effects and speech through SDL by default,
+using the `SOUNDFX` and `SPEECH` settings in `EF2000.CFG`. Use `--sound off`
+to mute both. If SDL cannot open a playback device, the game continues
+silently. Headless runs disable audio and joystick input. Music remains
+disabled. All changes to the configuration stay in memory.
 
 The *standalone decomp builds* now have distinct compilers, binaries, and apps:
 
@@ -213,7 +228,7 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   `nix run .#ef2000-decomp-image-test` links the archive into a native test
   binary and exercises guest RAM, stream reads and glyph rendering using
   synthetic data. A successful run exits silently.
-- `packages.ef2000-decomp` is the Linux startup probe. With
+- `packages.ef2000-decomp` runs the recovered game code on Linux. With
   `--image /path/to/_EF2000.EXE`, it verifies the known
   executable SHA-256 and maps the X-32 initialized image and zeroed BSS into
   bounded, 64 MiB guest RAM. The executable is read locally; its bytes are not
@@ -246,54 +261,22 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   and a timer without installing host interrupts. It checks loose files
   first, then `DID1ST.DAT` and `DID.DAT` under the same read-only root.
   The German installation supplies `check.cd` and all three view files
-  directly from `DID1ST.DAT`. `ef2000-decomp GAME_DIR` runs this probe by
-  default and serves `EF2000.CFG` from memory with `MUSIC`, `SOUNDFX` and
-  `SPEECH` off, because no sound driver exists yet; the file on disk is
-  unchanged. `--original-config` keeps the shipped settings. With them, startup
-  registers both keyboard requests, initializes the Miles sound library
-  and stops at digital driver lookup (`0x106514`). With effects and speech
-  disabled, music setup stops at `0x97f90`. With all three disabled, the
-  timer starts, the runtime installs its virtual x87 hooks and game main
-  loads the shape and sprite clumps. The recovered main control loop
-  processes the launcher's `gui` argument, checks the default drive and
-  resets a virtual two-button mouse. Mode 13h uses a separate DOS memory
-  window for VGA, with a 320×200 indexed frame and a virtual RGB DAC.
-  The probe clears the frame, switches display mode, sets the black
-  palette and copies `gui`. With the launcher's `DID=.` environment it
-  decodes both 640×400 title bitmaps from the archive, registers the title
-  callback and resets the key tables. The startup pool supplies the menu
-  arena. The probe reads 28 lists and one group from the German `gui.par`,
-  resolves their references and stops at the GUI dispatcher (`0xa9e70`).
-  Missing title files stop at `0xc3430`. The virtual
-  control word and IRQ 13 vector leave the host FP environment unchanged.
-  The German installation supplies 3,209 shapes from `clump_3.txt` and
-  1,987 sprites from `clump_ss.txt`. The loader preserves packed RA bytes,
-  records expanded sizes and sorts the indices by signed name hash. The
-  original skips absent manifests, so check the reported counts when
-  testing a disposable data copy. Individual members are limited to
-  65,535 bytes. Decompression and the first screen remain pending.
-  Host-side diagnostic output uses UTF-8 stderr, not the game's logfile.
-  No original x86 instructions run, and neither path renders the first screen.
+  directly from `DID1ST.DAT`. `ef2000-decomp GAME_DIR` uses this startup
+  path and opens the SDL window. The digital driver mixes 14 channels of
+  original sample data into a 22,050 Hz stereo stream. `--original-config`
+  bypasses the virtual configuration and native audio driver for diagnosis.
+  With the shipped sound settings this stops at DOS driver lookup
+  (`0x106514`). Music setup alone stops at `0x97f90`.
 - `packages.ef2000-decomp-watcom` compiles all recovered C modules to
   OpenWatcom OMF and links a 32-bit DOS/CauseWay `EFDECOMP.EXE` from the
   recovered high-score module. `nix run .#ef2000-decomp-watcom` starts that
   executable inside DOSBox-X.
 
-**These are executable bootstrap programs, not yet playable games.** Both
-invoke recovered C (`hiscore_qualifies`), while the GCC probe additionally
-enters bounded sections of main, TACTCOM, the first disk-file reader,
-  diagnostic dispatch, options and initial configuration loading. The rest of
-  TACTCOM, global-data definitions and hardware platform layer remain incomplete.
-The GCC archive and Watcom objects are incremental build
-inputs; their unresolved references prevent linking the complete game today.
-On Linux, asset-free tests additionally execute recovered stream-reading and
-8x6 glyph-drawing functions against synthetic guest RAM, and exercise that
-  first arena initialization and reset with synthetic input. The ordinary
-  `--image` path **loads but does not run the game**; the two optional probes
-  execute recovered startup fragments, not the complete game control path.
-Several compiled C routines still cast 32-bit
-guest callback offsets to host function pointers, so those paths require a
-native callback binding layer before they are safe to call.
+The Linux build reaches the menu and can fly Quick Fight and simulator
+missions. Some paths still stop at unimplemented guest services. The
+`--image` option alone only loads the executable. Asset-free Linux tests
+cover guest RAM, startup, stream and glyph routines, joystick input and
+digital mixing.
 
 The previous hybrid game launcher is now `apps.ef2000-hybrid`. It uses the
 original game code for unrecovered functions, takes precompiled Watcom OMF

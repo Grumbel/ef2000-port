@@ -794,3 +794,7 @@ void guest_mode_36_hook(uint32_t first, uint32_t second)
 {
     set_view_shift_dc334(0u, 0u, 0u, 0u, first, second);
 }
+
+uint32_t guest_fn_106708_t(uint32_t sample) { return get_state_106708(sample); }
+void guest_fn_d6fa8(uint32_t entry) { alloc_object_text_d6fa8(entry); }
+void ui_reset_panel_memory(ef_addr32 list) { release_record_ranges_d6ffc(list); }

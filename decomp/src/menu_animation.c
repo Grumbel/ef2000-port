@@ -140,11 +140,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     if (EF_U8(record + 9u) != 0u)
         set_black_palette_d65e8();
     if (EF_U8(local + 0x10u) != 0u)
-#ifdef EF_DECOMP_NATIVE
-        native_menu_boundary(0x80374u);
-#else
         init_sound_entries_80374(0x0018d6c8u);
-#endif
     if (EF_U8(0x0012b0f4u) == 0u && EF_U8(local + 0x10u) != 0u)
         EF_U8(local + 0x10u) = 0u;
 
@@ -162,11 +158,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         else
             apply_palette_d663c(0x00425c8cu);
         if (EF_U8(local + 0x10u) != 0u)
-#ifdef EF_DECOMP_NATIVE
-            native_menu_boundary(0x803c4u); /* audio panel, not modeled */
-#else
             ui_reset_active_panel();
-#endif
         if (EF_U8(record + 0x11u) != 0u &&
             EF_U8(EF_U32(record + 0x13u) + 0x0fu) != 0u)
             prepare_scrolling_text_a82f0(EF_U32(record + 0x13u));
@@ -211,11 +203,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         }
     }
     if (EF_U8(local + 0x10u) != 0u)
-#ifdef EF_DECOMP_NATIVE
-        native_menu_boundary(0x80400u); /* audio panel, not modeled */
-#else
         ui_reset_panel_and_release();
-#endif
     if (EF_U8(record + 0x11u) != 0u) {
         tail_jump_c3f80(EF_U32(local));
         tail_jump_c3f80(EF_U32(local + 8u));

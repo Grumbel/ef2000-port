@@ -133,7 +133,7 @@ void alloc_object_text_d6fa8(ef_addr32 object)
     uint32_t text = 0;
 
     if (length == 0) {
-        text = guest_fn_d7070();
+        text = build_path_d7070(object);
         length = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
         if (length == 0)
             return;

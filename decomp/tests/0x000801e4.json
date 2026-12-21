@@ -1,1 +1,17 @@
-{"address":"0x000801e4","function_size":198,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000"},"memory":[]}]}
+{
+  "address": "0x000801e4",
+  "function_size": 198,
+  "max_instructions": 180000,
+  "cases": [
+    {"name": "disabled", "registers": {"eax": "0x1000", "edx": "0x1000", "ebx": "0x1000"},
+     "memory": []},
+    {"name": "dispatch_index_loops_volume",
+     "registers": {"eax": "0x5", "edx": "0x2", "ebx": "0x1"},
+     "memory": [{"address": "0x12b070", "hex": "01"},
+                {"address": "0x12b07c", "hex": "55000000"},
+                {"address": "0x1f9078", "hex": "00105000"},
+                {"address": "0x501014", "hex": "00205000"},
+                {"address": "0xd70a0", "hex": "b803000000c3"},
+                {"address": "0x7fbec", "hex": "891d00305000891504305000890d08305000c3"}]}
+  ]
+}

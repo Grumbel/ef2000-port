@@ -5,6 +5,17 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+#ifdef EF_DECOMP_NATIVE
+#define g_dig_output_converter EF_U32(0x0017e270u)
+#define g_dig_mix_source_start EF_U32(0x0017e274u)
+#define g_dig_mix_source_end EF_U32(0x0017e278u)
+#define g_dig_mix_buffer_start EF_U32(0x0017e27cu)
+#define g_dig_mix_buffer_end EF_U32(0x0017e280u)
+#define g_dig_resample_fraction EF_U32(0x0017e284u)
+#define g_dig_resample_step EF_U32(0x0017e288u)
+#define g_dig_resample_next_step EF_U32(0x0017e28cu)
+#define g_dig_resample_tolerance EF_U32(0x004dd7e4u)
+#else
 extern uint32_t g_dig_output_converter;
 extern ef_addr32 g_dig_mix_source_start;
 extern ef_addr32 g_dig_mix_source_end;
@@ -14,6 +25,7 @@ extern uint32_t g_dig_resample_fraction;
 extern uint32_t g_dig_resample_step;
 extern uint32_t g_dig_resample_next_step;
 extern uint32_t g_dig_resample_tolerance;
+#endif
 
 typedef struct {
     ef_addr32 source;
@@ -216,3 +228,7 @@ void EF_CDECL update_dig_sample_gain_10535c(ef_addr32 sample)
         }
     }
 }
+
+#ifdef EF_DECOMP_NATIVE
+#include "../standalone/digital_audio.h"
+#endif

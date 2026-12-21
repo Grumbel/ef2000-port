@@ -13,6 +13,7 @@
 #include <stdlib.h>
 
 #include "decomp_startup.h"
+#include "ef_native_audio.h"
 
 /* Redraw and poll at about 60 Hz of real time. */
 #define SDL_FRONT_FRAME_NS (SDL_NS_PER_SECOND / 60u)
@@ -22,12 +23,13 @@
 
 static struct {
     SDL_Window *window;
+    SDL_AudioStream *audio;
     SDL_Joystick *stick;
     int stick_index, stick_axes;
     SDL_Renderer *renderer;
     SDL_Texture *texture;
     unsigned width, height;
-    Uint64 start_ns, next_frame_ns;
+    Uint64 start_ns, next_frame_ns, next_audio_ns;
     uint64_t start_virtual_us;
     float mouse_x, mouse_y;
     uint32_t buttons;
@@ -241,6 +243,52 @@ static void draw_screen(void)
     SDL_RenderPresent(front.renderer);
 }
 
+int ef_decomp_sdl_audio(void)
+{
+    SDL_AudioSpec format = {SDL_AUDIO_S16, 2, EF_AUDIO_RATE};
+    if (SDL_InitSubSystem(SDL_INIT_AUDIO))
+        front.audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
+                                                 &format, NULL, NULL);
+    if (!front.audio || !SDL_ResumeAudioStreamDevice(front.audio)) {
+        fprintf(stderr, "ef2000-decomp: audio unavailable (%s), continuing silently\n",
+                SDL_GetError());
+        if (front.audio)
+            SDL_DestroyAudioStream(front.audio);
+        front.audio = NULL;
+        return 0;
+    }
+    ef_decomp_enable_audio(1);
+    return 1;
+}
+
+/* The mixer follows guest pointers and fires game callbacks. Run it on
+ * the simulation thread and give SDL only the resulting PCM. Keep up
+ * to three blocks queued to cover scheduling jitter at 60 Hz. */
+static void pump_audio(Uint64 now)
+{
+    int16_t block[EF_AUDIO_SAMPLES];
+    const Uint64 duration = (Uint64)EF_AUDIO_FRAMES * SDL_NS_PER_SECOND / EF_AUDIO_RATE;
+    int queued = SDL_GetAudioStreamQueued(front.audio);
+    /* If the device stops draining, still advance samples on the clock.
+     * The opening sequence waits for its completion callback. */
+    if (queued < 0 || queued >= 3 * (int)sizeof(block)) {
+        if (now >= front.next_audio_ns) {
+            ef_decomp_audio_block(block);
+            front.next_audio_ns = now + duration;
+        }
+        return;
+    }
+    for (; queued < 3 * (int)sizeof(block); queued += (int)sizeof(block)) {
+        if (!ef_decomp_audio_block(block))
+            break;
+        front.next_audio_ns = now + 3 * duration;
+        if (!SDL_PutAudioStreamData(front.audio, block, sizeof(block))) {
+            fprintf(stderr, "ef2000-decomp: audio write failed (%s)\n", SDL_GetError());
+            break;
+        }
+    }
+}
+
 /* Virtual time advances; pace it to real time and keep the window live. */
 static void tick(void *data)
 {
@@ -259,6 +307,8 @@ static void tick(void *data)
         pump_events();
         if (front.stick_axes)
             sample_joystick();
+        if (front.audio)
+            pump_audio(now);
         draw_screen();
     }
 }
@@ -299,6 +349,10 @@ void ef_decomp_sdl_close(void)
     if (front.stick)
         SDL_CloseJoystick(front.stick);
     ef_decomp_set_joystick(NULL, 0);
+    if (front.audio) {
+        ef_decomp_enable_audio(0);
+        SDL_DestroyAudioStream(front.audio);
+    }
     SDL_DestroyRenderer(front.renderer);
     SDL_DestroyWindow(front.window);
     SDL_Quit();

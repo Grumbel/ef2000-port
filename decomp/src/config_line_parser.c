@@ -254,8 +254,13 @@ uint8_t parse_config_line_e882c(void)
 			CFG_ERROR(0x001911a8u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
 		if (CFG_SIZE(index) > room)
 			CFG_ERROR(0x00191214u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
-		for (n = 0u; !CFG_BLANK(CFG_AT(n)); n++)
+		for (n = 0u; !CFG_BLANK(CFG_AT(n)); n++) {
+#ifdef EF_DECOMP_NATIVE
+			if (n >= CFG_SIZE(index) || !CFG_AT(n))
+				return 0u;
+#endif
 			g_cfg_text[n] = CFG_AT(n);
+		}
 		g_cfg_text[n] = 0u;
 		if (n > CFG_SIZE(index))
 			return (uint8_t)CFG_REPORT(0x00191270u, text, key); /* too long */
@@ -330,6 +335,12 @@ uint8_t parse_config_line_e882c(void)
 		g_cfg_text_length = (uint16_t)strlen_ds(text);
 #ifdef EF_DECOMP_NATIVE
 	if (CFG_NOTIFY(index) != 0u) {
+		switch (CFG_NOTIFY(index)) {
+		case 0x7ff60u: return allocate_sample_table(0);
+		case 0x81170u: return allocate_sample_table(1);
+		case 0x7ffc0u: return append_effect_sample(target);
+		case 0x811d0u: return append_speech_sample(target);
+		}
 		if (type == CFG_TEXT && native_text_callback_known(CFG_NOTIFY(index)))
 			return native_text_callback(CFG_NOTIFY(index));
 		if (type == CFG_DECIMAL && CFG_NOTIFY(index) == 0x82710u)

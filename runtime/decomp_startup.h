@@ -267,6 +267,11 @@ void ef_decomp_key_scan(uint8_t byte);
 int ef_decomp_capture_vga(uint8_t rgb[EF_DECOMP_CAPTURE_MAX], unsigned *width,
                           unsigned *height);
 
+/* The native mixer runs on the game thread. Returns zero until the
+ * driver has been installed. OUTPUT holds EF_AUDIO_SAMPLES values. */
+void ef_decomp_enable_audio(int enabled);
+int ef_decomp_audio_block(int16_t *output);
+
 /* Four signed SDL axes and a pressed-button mask. NULL disconnects. */
 void ef_decomp_set_joystick(const int16_t axes[4], uint8_t buttons);
 /* Host input for the virtual INT 33h mouse (clamped to its range). */
