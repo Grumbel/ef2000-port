@@ -20,8 +20,8 @@ uint32_t code_is_2_3_18_19(uint8_t code)
 /* 0x47ee4, 22 bytes. Byte 0x126654 = 0, dword 0x126688 = 0x12665c. */
 void reset_pointer_126688(void)
 {
-    EF_U8(0x00126654u) = 0;
-    EF_U32(0x00126688u) = 0x0012665cu;
+    g_radio_menu_open = 0;
+    g_radio_menu = ef_guest_address(g_radio_main_menu);
 }
 
 /* 0x47f9c, 29 bytes. Run 0x46070; clear byte 0x126655 when the signed

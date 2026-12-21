@@ -30,8 +30,6 @@ enum {
     BRAKES = 0x1a362eu,
     CUSTOM_PLAYER_MODE = 0x125839u,
     SUMMARY_SENT = 0x122c5cu,
-    WAYPOINT_DIGIT = 0x1a5229u,
-    WAYPOINT_EDITING = 0x126654u,
     SCENE_EVENT_PAN = 0x12
 };
 
@@ -122,37 +120,37 @@ void key_cockpit_mode6_17724(void)
         g_cockpit_mode = 6u;
 }
 
-/* 0x17c68: open the waypoint entry for the digit just stored, or
- * append it when the entry is already open. */
-static void enter_waypoint_digit(void)
+/* 0x17c68, 90 bytes. The first digit opens the menu. Subsequent
+ * digits select a row in the filtered list shown on the HUD. */
+void handle_radio_digit(void)
 {
-    if (flight_keys_blocked() || selected_object_index() == 0xff)
+    if (flight_keys_blocked() || g_watched_unit == 0xff)
         return;
-    if (EF_U8(WAYPOINT_EDITING) == 0u)
-        guest_fn_47f2c();
+    if (g_radio_menu_open)
+        select_radio_command();
     else
-        guest_fn_48118();
+        open_radio_menu();
 }
 
-static void waypoint_digit(uint8_t digit)
+static void radio_digit(uint8_t digit)
 {
-    if (flight_keys_blocked() || selected_object_index() == 0xff)
+    if (flight_keys_blocked() || g_watched_unit == 0xff)
         return;
-    EF_U8(WAYPOINT_DIGIT) = digit;
-    enter_waypoint_digit();
+    g_radio_menu_cursor = digit;
+    handle_radio_digit();
 }
 
-/* 0x1795c..0x17c18: digit keys 1..0 enter waypoint digits 0..9. */
-void key_digit0_1795c(void) { waypoint_digit(0u); }
-void key_digit1_179a0(void) { waypoint_digit(1u); }
-void key_digit2_179e0(void) { waypoint_digit(2u); }
-void key_digit3_17a20(void) { waypoint_digit(3u); }
-void key_digit4_17a74(void) { waypoint_digit(4u); }
-void key_digit5_17ac8(void) { waypoint_digit(5u); }
-void key_digit6_17b1c(void) { waypoint_digit(6u); }
-void key_digit7_17b70(void) { waypoint_digit(7u); }
-void key_digit8_17bc4(void) { waypoint_digit(8u); }
-void key_digit9_17c18(void) { waypoint_digit(9u); }
+/* 0x1795c..0x17c18: keys 1..0 select rows 0..9. */
+void key_digit0_1795c(void) { radio_digit(0u); }
+void key_digit1_179a0(void) { radio_digit(1u); }
+void key_digit2_179e0(void) { radio_digit(2u); }
+void key_digit3_17a20(void) { radio_digit(3u); }
+void key_digit4_17a74(void) { radio_digit(4u); }
+void key_digit5_17ac8(void) { radio_digit(5u); }
+void key_digit6_17b1c(void) { radio_digit(6u); }
+void key_digit7_17b70(void) { radio_digit(7u); }
+void key_digit8_17bc4(void) { radio_digit(8u); }
+void key_digit9_17c18(void) { radio_digit(9u); }
 
 /* Start an engine that is off; shut down one that runs, cancelling the
  * afterburner when the other engine is already off. */
@@ -1854,11 +1852,11 @@ void key_aid_group_hold_4010(void)
     g_aid_group_timer_hold = 1u;
 }
 
-/* 0x47efc: open the waypoint entry unless it is already open (falls
- * into 0x47f2c). */
-void key_waypoint_entry_47efc(void)
+/* 0x47efc: all five rejection branches jump to the close routine. */
+void key_radio_menu_47efc(void)
 {
-    if (EF_U8(0x126654u) != 0u || flight_keys_blocked())
-        return;
-    guest_fn_47f2c();
+    if (g_radio_menu_open || flight_keys_blocked())
+        reset_pointer_126688();
+    else
+        open_radio_menu();
 }

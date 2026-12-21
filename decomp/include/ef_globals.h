@@ -2045,6 +2045,32 @@ extern ef_addr32 g_heap_list_head; /* 0x0016464c */
 extern uint8_t g_heap_resize_latch; /* 0x004dd8a0 */
 extern uint8_t g_x32_dpmi_submode; /* 0x00132a5f */
 
+/* Radio command menu and shared message text table. */
+typedef struct EF_PACKED radio_phrase {
+    ef_addr32 text;
+    uint8_t required_role;
+    uint8_t reserved[2];
+} radio_phrase;
+EF_STATIC_ASSERT(radio_phrase_size, sizeof(radio_phrase) == 7);
+EF_STATIC_ASSERT(radio_phrase_text_off, offsetof(radio_phrase, text) == 0);
+EF_STATIC_ASSERT(radio_phrase_role_off, offsetof(radio_phrase, required_role) == 4);
+extern radio_phrase g_radio_phrases[];
+extern uint8_t g_radio_menu_open; /* 0x00126654 */
+extern int16_t g_radio_menu_ticks; /* 0x00126656 */
+extern uint8_t g_radio_main_menu[9]; /* 0x0012665c */
+extern uint8_t g_radio_tactics_menu[6]; /* 0x00126665 */
+extern uint8_t g_radio_formation_menu[5]; /* 0x0012666b */
+extern uint8_t g_radio_attack_menu[11]; /* 0x00126670 */
+extern uint8_t g_radio_group_menu[5]; /* 0x0012667b */
+extern uint8_t g_radio_report_menu[7]; /* 0x00126680 */
+extern ef_addr32 g_radio_menu; /* 0x00126688 */
+extern uint8_t g_radio_menu_items[]; /* 0x001a521c */
+extern uint8_t g_radio_menu_cursor; /* 0x001a5229 */
+extern int16_t g_watched_group; /* 0x001f71cc */
+extern double g_radio_target_scale; /* 0x0018471e */
+extern double g_radio_target_fraction; /* 0x00184726 */
+extern char g_radio_item_format[7]; /* 0x00187b1c */
+
 /* In-flight options page (0x66e30). */
 extern ef_options_widget g_options_widgets[16]; /* 0x001a8250 */
 extern int16_t g_options_page_state; /* 0x001a857a */

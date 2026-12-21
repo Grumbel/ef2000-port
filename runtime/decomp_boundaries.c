@@ -331,8 +331,6 @@ void guest_fn_2f040(void) { native_menu_boundary(0x0002f040u); }
 void guest_fn_32bdc(void) { native_menu_boundary(0x00032bdcu); }
 void guest_fn_47868(void) { native_menu_boundary(0x00047868u); }
 void guest_fn_47a60(void) { native_menu_boundary(0x00047a60u); }
-void guest_fn_47f2c(void) { native_menu_boundary(0x00047f2cu); }
-void guest_fn_48118(void) { native_menu_boundary(0x00048118u); }
 void guest_fn_49094(ef_addr32 field, ef_addr32 text, ef_addr32 callback, uint32_t length, uint32_t ticks, uint32_t channel) { native_menu_boundary(0x00049094u); }
 void guest_fn_56fcc(void) { native_menu_boundary(0x00056fccu); }
 void guest_fn_66af0(void) { native_menu_boundary(0x00066af0u); }

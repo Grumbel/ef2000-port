@@ -1,0 +1,46 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00048a1c",
+  "function_size": 202,
+  "cases": [
+    {
+      "name": "missing_wingman",
+      "registers": {
+        "eax": "0x3",
+        "edx": "0x1"
+      },
+      "memory": [
+        {"address": "0x2119f4", "hex": "0000"}
+      ]
+    },
+    {
+      "name": "no_target",
+      "registers": {
+        "eax": "0x3",
+        "edx": "0x1"
+      },
+      "memory": [
+        {"address": "0x2119f4", "hex": "0400"},
+        {"address": "0x20f554", "hex": "00005100"},
+        {"address": "0x51016c", "hex": "02"},
+        {"address": "0x510158", "hex": "ff00"}
+      ]
+    },
+    {
+      "name": "fixed_point_target",
+      "registers": {
+        "eax": "0x3",
+        "edx": "0x1"
+      },
+      "memory": [
+        {"address": "0x2119f4", "hex": "0400"},
+        {"address": "0x20f554", "hex": "00005100"},
+        {"address": "0x51016c", "hex": "02"},
+        {"address": "0x51001c", "hex": "00005200"},
+        {"address": "0x520000", "hex": "800000000000000000000000"},
+        {"address": "0x5100c1", "hex": "000000000000f03f"}
+      ]
+    }
+  ]
+}

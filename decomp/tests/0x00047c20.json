@@ -1,0 +1,128 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00047c20",
+  "function_size": 592,
+  "cases": [
+    {
+      "name": "leader_tactics",
+      "registers": {
+        "eax": "0x1"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"}
+      ]
+    },
+    {
+      "name": "wingman_tactics",
+      "registers": {
+        "eax": "0x1"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0400"},
+        {"address": "0x500050", "hex": "0300"}
+      ]
+    },
+    {
+      "name": "leader_attacking",
+      "registers": {
+        "eax": "0xe"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001a", "hex": "02"}
+      ]
+    },
+    {
+      "name": "wingman_request",
+      "registers": {
+        "eax": "0x1b"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0400"},
+        {"address": "0x500050", "hex": "0300"}
+      ]
+    },
+    {
+      "name": "second_pair",
+      "registers": {
+        "eax": "0x15"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0400"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x500054", "hex": "0400"}
+      ]
+    },
+    {
+      "name": "no_group",
+      "registers": {
+        "eax": "0x1"
+      },
+      "memory": [
+        {"address": "0x19bb5e", "hex": "ff00"}
+      ]
+    },
+    {
+      "name": "linked_target",
+      "registers": {
+        "eax": "0x60"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001b", "hex": "0b"},
+        {"address": "0x5000b9", "hex": "020001"}
+      ]
+    },
+    {
+      "name": "missing_target",
+      "registers": {
+        "eax": "0x60"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001b", "hex": "0b"},
+        {"address": "0x5000b9", "hex": "ff0001"}
+      ]
+    },
+    {
+      "name": "launch_point",
+      "registers": {
+        "eax": "0x60"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001b", "hex": "01"},
+        {"address": "0x50008a", "hex": "0000510001"},
+        {"address": "0x510031", "hex": "05"}
+      ]
+    },
+    {
+      "name": "other_point",
+      "registers": {
+        "eax": "0x60"
+      },
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001b", "hex": "01"},
+        {"address": "0x50008a", "hex": "0000510001"},
+        {"address": "0x510031", "hex": "03"}
+      ]
+    }
+  ]
+}

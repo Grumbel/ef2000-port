@@ -17,20 +17,11 @@ typedef struct EF_PACKED radio_message {
     int32_t third;
 } radio_message;
 
-typedef struct EF_PACKED radio_phrase {
-    ef_addr32 text;
-    uint8_t reserved[3];
-} radio_phrase;
-
 EF_STATIC_ASSERT(radio_message_size, sizeof(radio_message) == 20);
 EF_STATIC_ASSERT(radio_message_second_offset, offsetof(radio_message, second) == 12);
-EF_STATIC_ASSERT(radio_phrase_size, sizeof(radio_phrase) == 7);
 
 #ifndef EF_DECOMP_NATIVE
 extern radio_message g_radio_message;
-#endif
-#ifndef EF_DECOMP_NATIVE
-extern radio_phrase g_radio_phrases[];
 #endif
 
 #define ADDRESS(pointer) (ef_guest_address(pointer))

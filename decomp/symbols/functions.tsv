@@ -315,16 +315,17 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000176cc	88	key_toggle_unit_marker_176cc	key_handlers	compiles	game	confirmed		Toggle the selected unit's marker while it is not destroyed.
 0x00017724	45	key_cockpit_mode6_17724	key_handlers	compiles	game	confirmed		Switch the cockpit to mode 6.
 0x00017754	517	update_trigger_hold_17754	game_helpers69	compiles	game	confirmed	decomp/tests/0x00017754.json	docs/compiler-abi.md; Track the trigger hold time for the selected station, firing the release notifications.; callers 1abbc@1ac77,5c518@5c79e; guest pending
-0x0001795c	68	key_digit0_1795c	key_handlers	compiles	game	confirmed		Digit keys 1..0 enter waypoint digits 0..9.
-0x000179a0	64	key_digit1_179a0	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x000179e0	64	key_digit2_179e0	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x00017a20	84	key_digit3_17a20	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x00017a74	84	key_digit4_17a74	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x00017ac8	84	key_digit5_17ac8	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x00017b1c	84	key_digit6_17b1c	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x00017b70	84	key_digit7_17b70	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x00017bc4	81	key_digit8_17bc4	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
-0x00017c18	80	key_digit9_17c18	key_handlers	compiles	game	confirmed		Digit keys 1..0 enter waypoint digits 0..9.
+0x0001795c	68	key_digit0_1795c	key_handlers	compiles	game	confirmed	decomp/tests/0x0001795c.json	Open the radio menu or select a numbered row.
+0x000179a0	64	key_digit1_179a0	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x000179e0	64	key_digit2_179e0	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017a20	84	key_digit3_17a20	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017a74	84	key_digit4_17a74	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017ac8	84	key_digit5_17ac8	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017b1c	84	key_digit6_17b1c	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017b70	84	key_digit7_17b70	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017bc4	81	key_digit8_17bc4	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017c18	80	key_digit9_17c18	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
+0x00017c68	90	handle_radio_digit	key_handlers	compiles	game	confirmed	decomp/tests/0x00017c68.json	Open the radio menu or select the highlighted command.
 0x00017cc4	162	key_toggle_left_engine_17cc4	key_handlers	compiles	game	confirmed		Toggle the left engine.
 0x00017d68	162	key_toggle_right_engine_17d68	key_handlers	compiles	game	confirmed		Toggle the right engine.
 0x00017e0c	64	key_toggle_brakes_17e0c	key_handlers	compiles	game	confirmed		Toggle the wheel brakes while airborne.
@@ -959,20 +960,23 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00047764	259	queue_message_47764	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00047764.json	docs/compiler-abi.md; Queue a message in the 9-slot table at 0x12668e (0x14-byte slots: word +2 = SI id, +4 = DI, dwords +0xa/+0xe/+0x12 = EBX; callers 73ec@7492,2c600@2c6cc,46254@463cf; guest pending
 0x00047868	501	unrecovered_47868		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
 0x00047a60	447	unrecovered_47a60		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00047c20	592	radio_command_available	radio_menu	compiles	game	confirmed	decomp/tests/0x00047c20.json	Filter radio phrases by group role, mode and current route point.
+0x00047e70	113	build_radio_menu	radio_menu	compiles	game	confirmed	decomp/tests/0x00047e70.json	Compact the available radio commands and pad unused rows.
 0x00047ee4	22	reset_pointer_126688	mid_helpers	compiles	game	confirmed	decomp/tests/0x00047ee4.json	docs/compiler-abi.md; byte 0x126654=0, dword 0x126688=0x12665c; callers 47f48@47f93; guest pending
-0x00047efc	48	key_waypoint_entry_47efc	key_handlers	compiles	game	confirmed		Open the waypoint entry unless it is already open (falls into 0x47f2c).
-0x00047f2c	28	unrecovered_47f2c		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00047efc	48	key_radio_menu_47efc	key_handlers	compiles	game	confirmed	decomp/tests/0x00047efc.json	Open the radio menu when idle and free, otherwise close it.
+0x00047f2c	28	open_radio_menu	radio_menu	compiles	game	confirmed	decomp/tests/0x00047f2c.json	Start the radio timer and rebuild the visible rows.
 0x00047f48	83	tick_countdown_47f48	game_helpers30	compiles	game	confirmed	decomp/tests/0x00047f48.json	docs/compiler-abi.md; Decrease the countdown word, by a third of the frame time when flagged.; callers 48064@4807c; guest pending
 0x00047f9c	29	sync_scene_marker	mid_helpers	compiles	game	confirmed	decomp/tests/0x00047f9c.json	docs/compiler-abi.md; 0x46070; clear byte 0x126655 when high word of 0x12668e is 0xff; callers 47fbc@48015,77c18@77c22; guest pending
 0x00047fbc	97	tick_countdown_47fbc	game_helpers31	compiles	game	confirmed	decomp/tests/0x00047fbc.json	docs/compiler-abi.md; Decrease the second countdown word unless device 0xb is in state 4.; callers 48064@4808a; guest pending
 0x00048020	68	advance_ticks_48020	game_helpers5	compiles	game	confirmed	decomp/tests/0x00048020.json	docs/compiler-abi.md; Advance the tick counter at 0x126658 by the frame time (a third in slow mode).; callers 77c90@77dc7; guest pending
 0x00048064	179	update_timers_48064	game_helpers38	compiles	game	confirmed	decomp/tests/0x00048064.json	docs/compiler-abi.md; Advance the countdowns and age the four 140-entry timer tables.; callers 3dd30@3e712; guest pending
-0x00048118	1165	unrecovered_48118		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00048118	1165	select_radio_command	radio_menu	compiles	game	confirmed	decomp/tests/0x00048118.json	Change radio submenu or issue a command for the selected row.
 0x000485a8	245	transfer_link_485a8	draw_loops1	compiles	game	confirmed	decomp/tests/0x000485a8.json	docs/compiler-abi.md; Transfer the unit's link word (+0x158) from a to b.; callers 46454@46e13; guest pending
 0x000486a0	245	transfer_link_486a0	draw_loops1	compiles	game	confirmed	decomp/tests/0x000486a0.json	docs/compiler-abi.md; Transfer the unit's word at +0x146 from a to b.; callers 46454@47097; guest pending
 0x00048798	175	share_link_48798	game_helpers38	compiles	game	confirmed	decomp/tests/0x00048798.json	docs/compiler-abi.md; Set the target mode and share the link with an enemy-owned linked unit.; callers 46454@46daa,46454@46dc4; guest pending
 0x00048848	175	share_link_48848	game_helpers38	compiles	game	confirmed	decomp/tests/0x00048848.json	docs/compiler-abi.md; Like 0x48798 with modes 6 and 7; the flag test comes first.; callers 46454@46de1,46454@46dfb; guest pending
 0x000488f8	99	set_unit_mode_488f8	game_state_helpers3	compiles	game	confirmed	decomp/tests/0x000488f8.json	docs/compiler-abi.md; Store a mode byte in unit AX and send the matching request.; callers 857bc@85933; guest pending
+0x00048a1c	202	order_wingman_break	radio_menu	compiles	game	confirmed	decomp/tests/0x00048a1c.json	Choose a break direction in the wingman frame.
 0x00048ae8	140	classify_entry_48ae8	game_helpers17	compiles	game	confirmed	decomp/tests/0x00048ae8.json	docs/compiler-abi.md; Classify an entry: 0/1 for ordinary, 2 for kind 2, logs unknown kinds.; callers 77c90@77dff; guest pending
 0x00048bb0	131	draw_formatted_text_mode_48bb0	game_helpers131	compiles	game	confirmed	decomp/tests/0x00048bb0.json	Original five fixed stack arguments plus varargs, caller cleanup. Native C variadic entry now tail-entered without argument-copy trampoline. Nine original-versus-C cases pass (mode variants, integers, hex, string pointer); floating-format probe faults in the original oracle and is inconclusive. Full 2595-redirect replay still reaches the downstream port OUT 0000 failure at tick 5235; docs/compiler-abi.md.
 0x00048c34	91	formatted_text_width_48c34	game_helpers131	compiles	game	confirmed	decomp/tests/0x00048c34.json	Native C variadic width entry, two fixed stack arguments and caller cleanup (plain RET). Eight original-versus-C mode/literal/integer cases pass with original formatter and authored proportional-width sink; full 2597-redirect replay reaches 1.4B instruction limit; docs/compiler-abi.md.

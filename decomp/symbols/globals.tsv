@@ -2285,3 +2285,18 @@ addr	size	type	name	evidence	notes
 0x00197256	1	uint8_t	g_pilot_aids_enabled	0x67fdc/0x67b78	options page pilot aids switch (tactical map overlay)
 0x00122c5c	1	uint8_t	g_local_paused	0x66e30	set when the options page pauses a custom-player session
 0x00425fc4	2	int16_t	g_menu_mouse_buttons	0xd68a0	mouse button bits from 0xce064
+0x00126654	1	uint8_t	g_radio_menu_open	0x47c20..0x48ae5, 0x78848	Menu visible on HUD
+0x00126656	2	int16_t	g_radio_menu_ticks	0x47c20..0x48ae5, 0x78848	Remaining display time
+0x0012665c	9	uint8_t[]	g_radio_main_menu	0x47c20..0x48ae5, 0x78848	Top-level commands
+0x00126665	6	uint8_t[]	g_radio_tactics_menu	0x47c20..0x48ae5, 0x78848	Radar and jammer commands
+0x0012666b	5	uint8_t[]	g_radio_formation_menu	0x47c20..0x48ae5, 0x78848	Formation commands
+0x00126670	11	uint8_t[]	g_radio_attack_menu	0x47c20..0x48ae5, 0x78848	Combat commands
+0x0012667b	5	uint8_t[]	g_radio_group_menu	0x47c20..0x48ae5, 0x78848	Group requests
+0x00126680	7	uint8_t[]	g_radio_report_menu	0x47c20..0x48ae5, 0x78848	Report commands
+0x00126688	4	ef_addr32	g_radio_menu	0x47c20..0x48ae5, 0x78848	Current list of phrase codes
+0x001a521c	12	uint8_t[]	g_radio_menu_items	0x47c20..0x48ae5, 0x78848	Filtered codes padded with 0xff
+0x001a5229	1	uint8_t	g_radio_menu_cursor	0x47c20..0x48ae5, 0x78848	Selected row or 0xff before drawing
+0x001f71cc	2	int16_t	g_watched_group	0x47c20..0x48ae5, 0x78848	Group of the watched unit
+0x0018471e	8	double	g_radio_target_scale	0x47c20..0x48ae5, 0x78848	Position conversion factor
+0x00184726	8	double	g_radio_target_fraction	0x47c20..0x48ae5, 0x78848	Fixed-point fraction scale
+0x00187b1c	7	char[]	g_radio_item_format	0x47c20..0x48ae5, 0x78848	Number and phrase format

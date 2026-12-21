@@ -189,9 +189,8 @@ void reset_queue_46038(void)
     guest_fn_45ba0();
     EF_U16(0x0012665au) = 0;
     EF_U16(0x00126658u) = 0;
-    EF_U16(0x00126656u) = 0;
-    EF_U8(0x00126654u) = 0;
-    EF_U32(0x00126688u) = 0x0012665cu;
+    g_radio_menu_ticks = 0;
+    reset_pointer_126688();
     EF_U8(0x00126655u) = 0;
 }
 

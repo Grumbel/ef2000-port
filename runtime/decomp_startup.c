@@ -3485,7 +3485,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x0001bdf4u: key_launched_weapon_view_1bdf4(); break;
     case 0x0001be6cu: key_weapon_flight_view_1be6c(); break;
     case 0x0001c570u: key_rescale_clock_1c570(); break;
-    case 0x00047efcu: key_waypoint_entry_47efc(); break;
+    case 0x00047efcu: key_radio_menu_47efc(); break;
     case 0x000fc8c0u: break; /* nop_fc8c0: default renderer frame callback */
     case 0x00058f1cu: draw_tactical_panel_58f1c(); break;
     case 0x00058f40u: draw_record_panel_58f40(); break;

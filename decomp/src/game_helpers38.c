@@ -40,7 +40,7 @@ void update_timers_48064(void)
     uint16_t changed = 0;
     int16_t table;
 
-    if (EF_U8(0x00126654u) != 0)
+    if (g_radio_menu_open)
         tick_countdown_47f48();
     if (EF_U8(0x00126655u) != 0)
         tick_countdown_47fbc();

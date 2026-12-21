@@ -450,6 +450,7 @@ decomp/src/game_helpers74.c
 decomp/src/cockpit_frame.c
 decomp/src/flyby_view.c
 decomp/src/g_vision.c
+decomp/src/radio_menu.c
 decomp/src/radio_message.c
 decomp/src/game_helpers93.c
 decomp/src/scene_intro_camera.c

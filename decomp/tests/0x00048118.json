@@ -1,0 +1,64 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00048118",
+  "function_size": 1165,
+  "cases": [
+    {
+      "name": "empty_row",
+      "memory": [
+        {"address": "0x126654", "hex": "01003200"},
+        {"address": "0x1a521c", "hex": "ff"}
+      ]
+    },
+    {
+      "name": "formation_submenu",
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x126654", "hex": "01003200"},
+        {"address": "0x1a521d", "hex": "02"},
+        {"address": "0x1a5229", "hex": "01"}
+      ]
+    },
+    {
+      "name": "attack_submenu",
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x126654", "hex": "01003200"},
+        {"address": "0x1a521f", "hex": "04"},
+        {"address": "0x1a5229", "hex": "03"},
+        {"address": "0x50001a", "hex": "02"}
+      ]
+    },
+    {
+      "name": "back_to_main",
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001a", "hex": "0206"},
+        {"address": "0x126688", "hex": "70661200"},
+        {"address": "0x126654", "hex": "01003200"},
+        {"address": "0x1a5225", "hex": "00"},
+        {"address": "0x1a5229", "hex": "09"}
+      ]
+    },
+    {
+      "name": "radar_off",
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300ff00ff00ff00ff00ff00ff00"},
+        {"address": "0x126654", "hex": "01003200"},
+        {"address": "0x126688", "hex": "65661200"},
+        {"address": "0x1a521c", "hex": "06"},
+        {"address": "0x2119f4", "hex": "0400"},
+        {"address": "0x20f55c", "hex": "00005100"}
+      ]
+    }
+  ]
+}

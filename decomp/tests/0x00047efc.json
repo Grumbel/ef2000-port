@@ -1,0 +1,38 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00047efc",
+  "function_size": 48,
+  "cases": [
+    {
+      "name": "toggle_open",
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"}
+      ]
+    },
+    {
+      "name": "toggle_closes_submenu",
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001a", "hex": "0206"},
+        {"address": "0x126688", "hex": "70661200"},
+        {"address": "0x126654", "hex": "01003200"}
+      ]
+    },
+    {
+      "name": "blocked_resets_submenu",
+      "memory": [
+        {"address": "0x19bb58", "hex": "0000500001000000"},
+        {"address": "0x1f71ca", "hex": "0300"},
+        {"address": "0x500050", "hex": "0300"},
+        {"address": "0x50001a", "hex": "0206"},
+        {"address": "0x126688", "hex": "70661200"},
+        {"address": "0x127d42", "hex": "01"}
+      ]
+    }
+  ]
+}

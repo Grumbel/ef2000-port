@@ -103,8 +103,8 @@ void update_hud_79128(void)
 {
     latch_values_ce328(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);
     guest_fn_cdf48(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);
-    if (EF_U8(0x00126654u) != 0)
-        guest_fn_78848();
+    if (g_radio_menu_open)
+        draw_entry_list_78848();
     if ((int16_t)EF_U16(0x001f8d52u) > 0)
         guest_fn_77c34();
     else if (EF_U8(0x00126655u) != 0)

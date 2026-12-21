@@ -121,7 +121,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001bdf4	key_launched_weapon_view_1bdf4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001bdf4; flight key handler; docs/compiler-abi.md
 0x0001be6c	key_weapon_flight_view_1be6c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001be6c; flight key handler; docs/compiler-abi.md
 0x0001c570	key_rescale_clock_1c570			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001c570; flight key handler; docs/compiler-abi.md
-0x00047efc	key_waypoint_entry_47efc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047efc; flight key handler; docs/compiler-abi.md
+0x00047efc	key_radio_menu_47efc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047efc; flight key handler; docs/compiler-abi.md
 0x00057110	send_aid_clock_packet_57110			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00057110; flight key handler; docs/compiler-abi.md
 0x00080410	project_trail_pair_80410	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00080410 (344 bytes); Clip and project the view positions of two effect records to screen coordinates; 1 when on screen
 0x00080568	draw_trail_segment_80568	EAX:ef_addr32,EDX:ef_addr32,BX:int16_t		ecx,esi,edi,ebp	0	Original 0x00080568 (545 bytes); Draw the speckled ribbon between two projected effect records through the 0x420950 pixel callback
@@ -4640,3 +4640,9 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000d5ffc	music_volume_d5ffc		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d5ffc (37 bytes); Music volume of the open driver (0x1033fc), else 0.; callers 98144@9814b; docs/compiler-abi.md
 0x00102acc	trace_call_102acc	[ESP+4]:uint32_t	EAX:uint32_t	ebx,esi,edi,ebp	0	Original 0x00102acc (84 bytes); cdecl trace wrapper for 0x1069c8.; callers d73f0@d7403; docs/compiler-abi.md
 0x001033fc	trace_call_1033fc	[ESP+4]:uint32_t	EAX:uint32_t	ebx,esi,edi,ebp	0	Original 0x001033fc (84 bytes); cdecl trace wrapper for 0x114318.; callers d5ffc@d600f; docs/compiler-abi.md
+0x00017c68	handle_radio_digit			ebx,ecx,edx,esi,edi,ebp	0	0x17999 call, 0x179db tail jump and 0x17c18 fallthrough
+0x00047c20	radio_command_available	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	0x47e97 tests AL
+0x00047e70	build_radio_menu			ebx,ecx,edx,esi,edi,ebp	0	0x47f41 ignores EAX
+0x00047f2c	open_radio_menu			ebx,ecx,edx,esi,edi,ebp	0	0x17cb7, 0x47efc fallthrough and 0x4858a
+0x00048118	select_radio_command			ebx,ecx,edx,esi,edi,ebp	0	0x17cbd tail jump
+0x00048a1c	order_wingman_break	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	0x482c7, EDX scratch

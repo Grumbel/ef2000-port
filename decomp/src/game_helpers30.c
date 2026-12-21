@@ -31,14 +31,11 @@ void tick_object_timer_6330(ef_addr32 object)
 /* 0x47f48, 83 bytes. Decrease the countdown word, by a third of the frame time when flagged. */
 void tick_countdown_47f48(void)
 {
-    if (EF_U8(0x001a3647u) == 0) {
-        EF_U16(0x00126656u) = (uint16_t)(EF_U16(0x00126656u) - EF_U16(0x00127d92u));
-    } else {
-        int32_t third = (int32_t)EF_U16(0x00127d92u) / 3;
-
-        EF_U16(0x00126656u) = (uint16_t)(((int32_t)EF_U32(0x00126654u) >> 16) - third);
-    }
-    if ((int16_t)EF_U16(0x00126656u) < 0)
+    uint16_t elapsed = g_simulation_tick_step;
+    if (g_control_damping)
+        elapsed /= 3;
+    g_radio_menu_ticks = (int16_t)(g_radio_menu_ticks - elapsed);
+    if (g_radio_menu_ticks < 0)
         reset_pointer_126688();
 }
 

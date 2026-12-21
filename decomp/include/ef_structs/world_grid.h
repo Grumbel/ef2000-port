@@ -32,7 +32,9 @@ typedef struct EF_PACKED ef_world_grid_cell {
     uint8_t activation_requested;     /* +0x4c */
     uint8_t unknown_4d;
     int32_t indexed_object_packed;    /* +0x4e: signed high word */
-    uint8_t unknown_52[0x0c];
+    uint8_t unknown_52[2];
+    uint16_t second_pair_leader;     /* +0x54, third member */
+    uint8_t unknown_56[8];
     uint8_t step_mode;                /* +0x5e */
     uint8_t heading_entry;             /* +0x5f */
     uint8_t heading_subentry;          /* +0x60 */
@@ -74,6 +76,7 @@ EF_STATIC_ASSERT(ef_grid_state_off, offsetof(ef_world_grid_cell, state_enabled) 
 EF_STATIC_ASSERT(ef_grid_active_off, offsetof(ef_world_grid_cell, activation_active) == 0x4a);
 EF_STATIC_ASSERT(ef_grid_request_off, offsetof(ef_world_grid_cell, activation_requested) == 0x4c);
 EF_STATIC_ASSERT(ef_grid_index_off, offsetof(ef_world_grid_cell, indexed_object_packed) == 0x4e);
+EF_STATIC_ASSERT(ef_grid_second_pair_off, offsetof(ef_world_grid_cell, second_pair_leader) == 0x54);
 EF_STATIC_ASSERT(ef_grid_step_mode_off, offsetof(ef_world_grid_cell, step_mode) == 0x5e);
 EF_STATIC_ASSERT(ef_grid_activity_clock_off, offsetof(ef_world_grid_cell, use_activity_clock) == 0x89);
 EF_STATIC_ASSERT(ef_grid_heading_entry_off, offsetof(ef_world_grid_cell, heading_entry) == 0x5f);

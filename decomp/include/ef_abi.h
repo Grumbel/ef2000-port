@@ -9621,15 +9621,19 @@ void key_rescale_clock_1c570(void);
 void key_none_1a028(void);
 void key_aid_group_mode_3e54(void);
 void key_aid_group_hold_4010(void);
-void key_waypoint_entry_47efc(void);
+void key_radio_menu_47efc(void);
+uint8_t radio_command_available(int16_t code);
+void build_radio_menu(void);
+void open_radio_menu(void);
+void select_radio_command(void);
+void order_wingman_break(int16_t sender, int16_t wingman);
+void handle_radio_digit(void);
 /* Callees of the flight key handlers that have no C yet. */
 void guest_fn_1e168(void);
 void guest_fn_2f040(void);
 void guest_fn_32bdc(void);
 void guest_fn_47868(void);
 void guest_fn_47a60(void);
-void guest_fn_47f2c(void);
-void guest_fn_48118(void);
 void guest_fn_49094(ef_addr32 field, ef_addr32 text, ef_addr32 callback, uint32_t length, uint32_t ticks, uint32_t channel); /* 0x49094, ret 8 */
 void guest_fn_56fcc(void);
 void guest_fn_66af0(void);
