@@ -552,9 +552,12 @@ def run_private_native_case(launcher, executable, output, name, extras=()):
         'from replay_suite import run_native_regression_case; '
         'run_native_regression_case(Path(sys.argv[2]), Path(sys.argv[3]), '
         'Path(sys.argv[4]), sys.argv[5], sys.argv[6:])')
+    # xvfb-run -a tests for a free display before starting the server, so
+    # parallel runs can pick the same one. Start each search elsewhere.
+    display = str(1000 + os.getpid() % 20000)
     with (output / 'replay.log').open('w') as log:
         result = subprocess.run(
-            ['xvfb-run', '-a', '-s', '-screen 0 1280x1024x24',
+            ['xvfb-run', '-a', '-n', display, '-s', '-screen 0 1280x1024x24',
              '-e', str(output / 'xvfb.log'), sys.executable, '-c', script,
              str(Path(__file__).resolve().parent), str(launcher.resolve()),
              str(executable.resolve()), str(output), name, *extras],
