@@ -33,16 +33,17 @@ void refresh_player_row_target(void)
         refresh_row_target_857bc(g_active_grid_index);
 }
 
-/* 0x85a60. AUTOPILOT NIEDRIGER on the waypoint axis: take the autopilot
- * altitude from the current waypoint again, and tell the other side in
- * a linked game. */
-void reload_player_waypoint_altitude(void)
+/* 0x85a60. AUTOPILOT NIEDRIGER on the waypoint axis: go back to the
+ * previous waypoint, take the autopilot altitude from it, and tell the
+ * other side in a linked game. */
+void step_player_row_back(void)
 {
     uint8_t waypoint;
     double altitude;
 
     if (!active_row_is_player())
         return;
+    decrement_grid_activity(g_active_grid_index);
     waypoint = EF_U8(g_world_grid_base + (uint32_t)(g_active_grid_index * GRID_ROW_SIZE)
                      + GRID_ROW_WAYPOINT);
     altitude = unit_slot_value_84f60(g_watched_unit, waypoint);

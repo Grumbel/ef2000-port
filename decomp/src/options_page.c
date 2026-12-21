@@ -457,14 +457,14 @@ void options_quit_68024(int16_t widget, int16_t button)
 void options_cd_next_67b90(int16_t widget, int16_t button)
 {
     g_options_widgets[widget].state[button] = OPTIONS_BUTTON_FLASH;
-    guest_fn_98350();
+    play_next_cd_track();
 }
 
 /* 0x67bbc, 42 bytes. "cd_prev": flash the button and go back a track. */
 void options_cd_prev_67bbc(int16_t widget, int16_t button)
 {
     g_options_widgets[widget].state[button] = OPTIONS_BUTTON_FLASH;
-    guest_fn_983f8();
+    play_previous_cd_track();
 }
 
 /* 0x67304, 1065 bytes. Handle a mouse press at (X, Y). A drag in progress

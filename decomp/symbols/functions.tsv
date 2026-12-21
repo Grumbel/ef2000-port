@@ -345,8 +345,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00018480	154	key_toggle_hold_18480	key_handlers	compiles	game	confirmed		Toggle the autopilot hold when the system is fitted.
 0x0001851c	96	fire_idle_action_1851c	game_helpers31	compiles	game	confirmed	decomp/tests/0x0001851c.json	docs/compiler-abi.md; Fire the one-shot action when the idle conditions hold.; callers 72944@72ce2,72944@72d3f; guest pending
 0x0001857c	16	key_toggle_map_grid_1857c	key_handlers	compiles	game	confirmed		Toggle the map grid overlay.
-0x0001858c	14	key_waypoint_next_1858c	key_handlers	compiles	game	confirmed		Step the open waypoint entry forward.
-0x0001859c	14	key_waypoint_previous_1859c	key_handlers	compiles	game	confirmed		Step the open waypoint entry back.
+0x0001858c	14	key_decline_message_1858c	key_handlers	compiles	game	confirmed		Step the open waypoint entry forward.
+0x0001859c	14	key_accept_message_1859c	key_handlers	compiles	game	confirmed		Step the open waypoint entry back.
 0x000185ac	16	key_toggle_map_labels_185ac	key_handlers	compiles	game	confirmed		Toggle the map labels.
 0x000185bc	43	key_cycle_marker_185bc	key_handlers	compiles	game	confirmed		Cycle the tactical marker through its three codes.
 0x000185e8	323	key_release_ground_stores_185e8	key_handlers	compiles	game	confirmed		Below 5120 feet, drop every loaded ground store; drop tanks also report the release.
@@ -367,8 +367,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00018f48	67	key_page12_18f48	key_handlers	compiles	game	confirmed		Toggle page button 12 unless the autothrottle is on.
 0x00018f8c	55	key_page13_18f8c	key_handlers	compiles	game	confirmed		Page buttons.
 0x00018fc4	55	key_page4_18fc4	key_handlers	compiles	game	confirmed		Page buttons.
-0x00018ffc	42	key_radar_mode_next_18ffc	key_handlers	compiles	game	confirmed		Cycle the radar mode forward.
-0x00019028	42	key_radar_range_19028	key_handlers	compiles	game	confirmed		Cycle the radar range.
+0x00018ffc	42	key_next_waypoint_18ffc	key_handlers	compiles	game	confirmed		Cycle the radar mode forward.
+0x00019028	42	key_previous_waypoint_19028	key_handlers	compiles	game	confirmed		Cycle the radar range.
 0x00019054	55	key_toggle_scene_overlay_19054	key_handlers	compiles	game	confirmed		Toggle the scene overlay flag.
 0x0001908c	160	key_camera_dir1_1908c	key_handlers	compiles	game	confirmed		Keypad camera directions.
 0x0001912c	160	key_camera_dir2_1912c	key_handlers	compiles	game	confirmed		Waypoint or camera key, see the neighbouring handler
@@ -409,7 +409,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001a03c	5	key_music_1a03c	key_handlers	compiles	game	confirmed		Music keys.
 0x0001a044	91	key_rearm_1a044	key_handlers	compiles	game	confirmed		Training: rearm the selected aircraft.
 0x0001a0a0	65	key_toggle_invulnerable_1a0a0	key_handlers	compiles	game	confirmed		Training: toggle invulnerability.
-0x0001a0e4	24	key_refuel_1a0e4	key_handlers	compiles	game	confirmed		Training: refuel.
+0x0001a0e4	24	key_attitude_freeze_1a0e4	key_handlers	compiles	game	confirmed		Training: refuel.
 0x0001a0fc	107	key_repeat_message_1a0fc	key_handlers	compiles	game	confirmed		Replay the mission's radio message.
 0x0001a168	55	key_toggle_197256_1a168	key_handlers	compiles	game	confirmed		Plain toggles.
 0x0001a1a0	55	key_toggle_1a6d1d_1a1a0	key_handlers	compiles	game	confirmed		Plain toggles.
@@ -468,7 +468,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001df90	348	projectile_ground_test_1df90	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001df90.json	docs/compiler-abi.md; Ground impact test for the projectile REC (owner byte +0x27 must match byte 0x1a666b and the done flag +0x47 must be cle; callers 1d954@1daf8; guest pending
 0x0001e0ec	68	dispatch_record_event_1e0ec	game_helpers107	compiles	game	confirmed	decomp/tests/0x0001e0ec.json	docs/compiler-abi.md; Look up an event code for a record (position >> 8 as a 3-vector) and dispatch it unless the lookup returns -1.; callers 1df90@1e0e1; guest pending
 0x0001e130	53	forget_record_1e130	game_helpers5	compiles	game	confirmed	decomp/tests/0x0001e130.json	docs/compiler-abi.md; Forget the cached record pointer if it equals record index.; callers 5437c@543eb; guest pending
-0x0001e168	87	unrecovered_1e168		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x0001e168	87	select_next_reference_record	flight_key_actions	compiles	game	confirmed	decomp/tests/0x0001e168.json	Select the next ready reference record.
 0x0001e1c0	68	point_in_box_1e1c0	game_helpers7	compiles	game	confirmed	decomp/tests/0x0001e1c0.json	docs/compiler-abi.md; Is the point inside the 16-bit box at box?; callers 1e214@1e268; guest pending
 0x0001e214	117	point_in_entry_boxes_1e214	probe_helpers1	compiles	game	confirmed	decomp/tests/0x0001e214.json	docs/compiler-abi.md; For an open entry, rotate the query point (x, y, z) by the entry's orientation (0..3) and walk the script cursor until o; callers 1e28c@1e334,1e3c4@1e432; guest pending
 0x0001e28c	311	refresh_node_progress_1e28c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001e28c.json	docs/compiler-abi.md; Walk the list at [0x137988] (next link at +4) and set flag byte 0x137a00. For every node read the plane cell for (+0x16,; callers 3dd30@3dd77; guest pending
@@ -670,7 +670,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00032b90	202	select_key_view_f8_32b90	view_keys	spliced	game	confirmed	decomp/tests/0x00032b90.json	12-byte F8 stub tail-jumping to 0x32c04; the Ghidra body also holds the shared loop 0x32a7c..0x32b3b, recovered inside select_key_view_32c04. 39 original/C differential cases pass; private-Xvfb regression 4/4; golden equivalence pending.
 0x00032b9c	10	call_32c04_182af8	low_helpers	compiles	game	confirmed	decomp/tests/0x00032b9c.json	docs/compiler-abi.md; tail 0x32c04 with EAX=0x182af8; callers 95e58@95ff3; guest pending
 0x00032ba8	10	call_32c04_182afc	low_helpers	compiles	game	confirmed	decomp/tests/0x00032ba8.json	docs/compiler-abi.md; tail 0x32c04 with EAX=0x182afc; callers 4d668@4d6e7; guest pending
-0x00032bdc	7	unrecovered_32bdc		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00032bdc	7	select_shift_f6_view	view_keys	compiles	game	confirmed	decomp/tests/0x00032bdc.json	Tail call to 0x32c04 with SF6.
 0x00032c04	21	select_key_view_32c04	view_keys	spliced	game	confirmed	decomp/tests/0x00032c04.json	Entry jumps into its orphan loop body 0x32a7c..0x32b3b (between apply_camera_keys_3287c and the key stubs, no other entry); structured C searches 20 presets then 40 tracks by function-key name with signed-word cyclic cursors. 39 original/C differential cases pass; private-Xvfb regression 4/4; golden equivalence pending.
 0x00032de8	120	list_directory_names_32de8	game_helpers80	compiles	game	confirmed	decomp/tests/0x00032de8.json	docs/compiler-abi.md; List the files matching a path and mask into the 13-byte name table; returns the count.; callers 7a66c@7a68b; guest pending
 0x000335c0	89	net_new_baud_335c0	network_settings_callbacks	compiles	game	confirmed		Reviewed ASM: EAX widget, read text after clear/shutdown, cdecl df26f, accept one assignment in [1,4], else store ff. Callback slot 12b5f8, no direct callers. Watcom clean; 30 scoped compiled-C/original-ASM comparisons execute original scanner, four other callees modeled with mutation. EAX/flags/stack/integration unproved; hybrid excluded.
@@ -958,8 +958,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00046454	4171	apply_unit_event_46454	unit_event_dispatch	compiles	game	confirmed	decomp/tests/0x0046454.json	Apply unit and grid events, throttle repeat alerts and queue watched-unit messages.
 0x000474b8	683	report_unit_contact_474b8	contact_report	compiles	game	confirmed	decomp/tests/0x000474b8.json	Dispatch the unit event (0x46254) for contact kinds 1-6 between two objects; kind 3 adds height, range and bearing of the target group or site; contact_report.c
 0x00047764	259	queue_message_47764	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00047764.json	docs/compiler-abi.md; Queue a message in the 9-slot table at 0x12668e (0x14-byte slots: word +2 = SI id, +4 = DI, dwords +0xa/+0xe/+0x12 = EBX; callers 73ec@7492,2c600@2c6cc,46254@463cf; guest pending
-0x00047868	501	unrecovered_47868		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
-0x00047a60	447	unrecovered_47a60		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00047868	501	accept_radio_message	radio_reply	compiles	game	confirmed	decomp/tests/0x00047868.json	Y key: accept the request in the latest radio message.
+0x00047a60	447	decline_radio_message	radio_reply	compiles	game	confirmed	decomp/tests/0x00047a60.json	N key: decline the latest radio message and start its cooldown.
 0x00047c20	592	radio_command_available	radio_menu	compiles	game	confirmed	decomp/tests/0x00047c20.json	Filter radio phrases by group role, mode and current route point.
 0x00047e70	113	build_radio_menu	radio_menu	compiles	game	confirmed	decomp/tests/0x00047e70.json	Compact the available radio commands and pad unused rows.
 0x00047ee4	22	reset_pointer_126688	mid_helpers	compiles	game	confirmed	decomp/tests/0x00047ee4.json	docs/compiler-abi.md; byte 0x126654=0, dword 0x126688=0x12665c; callers 47f48@47f93; guest pending
@@ -987,7 +987,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00048e7c	464	update_tactical_text_entry_48e7c	tactical_text_entry	spliced	game	confirmed	decomp/tests/0x00048e7c.json	Draw and edit the tactical text prompt, then submit or cancel on a terminal key.
 0x0004904c	6	get_byte_4904c	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x0004904c.json	docs/compiler-abi.md; ; callers 1cde8@1ce2f,1cde8@1cef7; guest pending
 0x00049054	61	clear_tactical_accumulators	runtime_predicates	compiles	game	confirmed	decomp/tests/0x00049054.json	docs/compiler-abi.md; 40 isolated GCC32 guest cases memory and preserved registers pass; scratch EAX differs; Watcom/OMF and replay pending
-0x00049094	176	unrecovered_49094		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00049094	176	open_tactical_text_entry	flight_key_actions	compiles	game	confirmed	decomp/tests/0x00049094.json	Open the tactical text prompt.
 0x00049144	156	draw_widget_rect_49144	game_helpers110	compiles	game	confirmed	decomp/tests/0x00049144.json	docs/compiler-abi.md; Draw the outline of widget record idx: its centre (x,y) and size (w,h) become a rectangle; mode 0 when the record's kind; callers 3a3a8@3a566,646d4@6479b; guest pending
 0x00049228	2484	setup_mission_world_49228	mission_world	compiles	game	confirmed	decomp/tests/0x00049228.json	Mission world setup: config/theatre load or list reuse, unit and record tables, base placement, group flights and slots, side cells, player cell and watched group, slot clears and the start slot value.
 0x00049bdc	245	rebuild_group_tables_49bdc	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00049bdc.json	docs/compiler-abi.md; Rebuild the group tables from the list node reached by following the next links (+4) of P up to the word 0x125835 times:; callers 49228@49939,49228@499f9; guest pending
@@ -1216,7 +1216,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00056f30	60	forward_slot_message_56f30	game_helpers28	compiles	game	confirmed	decomp/tests/0x00056f30.json	docs/compiler-abi.md; Forward a message to 0x8f22c when its unit has a nonzero slot word.; callers 581b0@584dc; guest pending
 0x00056f6c	58	send_triple_56f6c	game_helpers12	compiles	game	confirmed	decomp/tests/0x00056f6c.json	docs/compiler-abi.md; Send the three words at 0x12583c (command 0x34).; callers 3dd30@3e2e7; guest pending
 0x00056fa8	35	copy_record_words_12583c	mid_helpers	compiles	game	confirmed	decomp/tests/0x00056fa8.json	docs/compiler-abi.md; words +1,+3,+5 to 0x12583c/3e/40; callers 581b0@584eb; guest pending
-0x00056fcc	26	unrecovered_56fcc		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00056fcc	26	send_time_skip_request	flight_key_actions	compiles	game	confirmed	decomp/tests/0x00056fcc.json	Send packet 0x35.
 0x00056fe8	17	flag_marker_zero	mid_helpers	compiles	game	confirmed	decomp/tests/0x00056fe8.json	docs/compiler-abi.md; byte 0x1264e1=1 when marker is 0; callers 581b0@584fa; guest pending
 0x00056ffc	52	all_ready_56ffc	game_helpers28	compiles	game	confirmed	decomp/tests/0x00056ffc.json	docs/compiler-abi.md; True when every ready word in table 0x1a5de0 is nonzero.; callers 57030@5707d; guest pending
 0x00057030	152	announce_ready_57030	game_helpers45	compiles	game	confirmed	decomp/tests/0x00057030.json	docs/compiler-abi.md; Announce readiness (command 0x36) until everyone answers or 100 ticks pass.; callers 3dd30@3e08d; guest pending
@@ -1379,7 +1379,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00066548	1075	select_panel_target_66548	target_select	compiles	game	confirmed	decomp/tests/0x00066548.json	Re-triaged 2026-11-26: the old "segment registers/DOS interrupts" note was wrong; objdump scan finds no segment-register, interrupt or port instructions; 1 cs: jump table(s), i.e. a plain C switch. Not yet attempted: switch (rev 5 B3). Recovered 2026-11-28 in decomp/src/target_select.c.
 0x0006697c	330	select_cursor_mode_6697c	game_helpers67	compiles	game	confirmed	decomp/tests/0x0006697c.json	docs/compiler-abi.md; Pick the cursor mode from the player's selected station kind and the panel mode.; callers 66548@665d7; guest pending
 0x00066ac8	38	update_position_bin	record_transitions	compiles	game	confirmed	decomp/tests/0x00066ac8.json	docs/compiler-abi.md; host model; guest differential pending
-0x00066af0	129	unrecovered_66af0		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00066af0	129	view_previous_unit	flight_key_actions	compiles	game	confirmed	decomp/tests/0x00066af0.json	Step the unit view back to a living object.
 0x00066b74	126	within_unit_radius_66b74	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00066b74.json	docs/compiler-abi.md; Return 1 when the metric distance (0x23760) from the 8.8 fixed-point position at pos to the reference point is below the; callers 59fa4@5a1a7,5cbc8@5cef2,66548@66624; guest pending
 0x00066bf4	224	request_los_66bf4	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066bf4.json	docs/compiler-abi.md; Line-of-sight request from the viewpoint at 0x1a5bec to the object.; callers 65a88@65bcd,65d24@65de3,65e10@65e93; guest pending
 0x00066cd4	169	request_los_66cd4	line_of_sight	compiles	game	confirmed	decomp/tests/0x00066cd4.json	docs/compiler-abi.md; Line-of-sight request from `object` to unit AX.; callers 291fc@29220,298f0@29942; guest pending
@@ -1791,7 +1791,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00082dd0	45	compact_ui_fragment	ui_operations	compiles	game	confirmed	decomp/tests/0x00082dd0.json	docs/compiler-abi.md; host model; guest differential pending
 0x00082e00	61	find_matching_ui_fragment	ui_operations	compiles	game	confirmed	decomp/tests/0x00082e00.json	docs/compiler-abi.md; host model; guest differential pending
 0x00082e40	483	rewrite_status_file_82e40	game_helpers130	compiles	game	confirmed	decomp/tests/0x00082e40.json	Original 0x82e40 (483 bytes)
-0x00083024	145	unrecovered_83024		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00083024	145	save_joystick_factor	flight_key_actions	compiles	game	confirmed	decomp/tests/0x00083024.json	Save JOY_FACTOR in EF2000.CFG.
 0x000830b8	219	rewrite_settings_830b8	game_helpers46	compiles	game	confirmed	decomp/tests/0x000830b8.json	docs/compiler-abi.md; Rewrite the settings file with the status text lines appended.; callers 19a80@19adb,84aec@84aec; guest pending
 0x000831a4	89	store_scaled_vector_831a4	game_helpers20	compiles	game	confirmed	decomp/tests/0x000831a4.json	docs/compiler-abi.md; Store a vector, halved until every component fits in 16 bits.; callers 83a40@83aac; guest pending
 0x00083200	145	to_camera_space_83200	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00083200.json	docs/compiler-abi.md; Convert the world point (EDX, EBX, ECX) to camera-relative 8.8 fixed point for OUT (EAX): subtract the camera dwords 0x1; callers 83708@8370b; guest pending
@@ -1891,14 +1891,14 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000855c8	57	grid_clock_reaches_reference	record_callers	compiles	game	confirmed	decomp/tests/0x000855c8.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
 0x00085604	410	check_row_target_85604	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085604.json	Check the active row target against a scaled x87 distance; report through the GUI error hook and refresh the row target.
 0x000857bc	615	refresh_row_target_857bc	row_target	spliced	game	confirmed	decomp/tests/0x000857bc.json	docs/compiler-abi.md; Refresh a grid row for the kind of its current entry: wait entries finish or drain, land/launch change the row state, the watched player row steps on, move/attack/patrol/assign entries set mode, link, state or assignment, most paths ending in 0x8516c.; callers 85604@8578e, 85a24@85a56
-0x00085a24	58	unrecovered_85a24		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
-0x00085a60	260	unrecovered_85a60		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00085a24	58	refresh_player_row_target	autopilot_waypoint	compiles	game	confirmed	decomp/tests/0x00085a24.json	Advance the autopilot waypoint of the player row.
+0x00085a60	260	step_player_row_back	autopilot_waypoint	compiles	game	confirmed	decomp/tests/0x00085a60.json	Return the player row to the previous waypoint and its altitude.
 0x00085b70	63	reset_flags_85b70	game_helpers6	compiles	game	confirmed	decomp/tests/0x00085b70.json	docs/compiler-abi.md; ; callers 49228@4960b; guest pending
 0x00085bc8	168	classify_cell_85bc8	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085bc8.json	docs/compiler-abi.md; Classify the map cell at POS (two 16-bit coordinates): look up the cell byte in the grid at 0x134d8a (rows of 40, 10 uni; callers 73ec@74eb,3a268@3a2af; guest pending
 0x00085c90	104	page_row_85c90	game_helpers20	compiles	game	confirmed	decomp/tests/0x00085c90.json	docs/compiler-abi.md; Address of row `index` (6 bytes) in the selected unit's page table, or the default table.; callers 2a1fc@2a27b,86110@86188,86968@86a06; guest pending
 0x00085cf8	8	set_mode_85cf8	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00085cf8.json	docs/compiler-abi.md; ; callers 3ea0c@3ee3c; guest pending
 0x00085d00	369	next_weapon_slot_85d00	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085d00.json	docs/compiler-abi.md; Select the next weapon slot of the selected unit (signed word 0x1f71ca) whose weapon class byte (0x12bc94 + 0x91 * type); callers 17f10@17fa9,17f10@17fe1; guest pending
-0x00085e74	257	unrecovered_85e74		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00085e74	257	next_station_of_category	weapon_station_cycle	compiles	game	confirmed	decomp/tests/0x00085e74.json	Next loaded station with another weapon of a category.
 0x00085f78	148	next_matching_slot_85f78	tactical_marks1	compiles	game	confirmed	decomp/tests/0x00085f78.json	docs/compiler-abi.md; Starting after the current slot (byte +0x1d7) of the player's unit, scan its 20 three-byte slots (+0x198) cyclically for; callers 86110@866a9; guest pending
 0x0008600c	179	find_next_slot_8600c	game_helpers47	compiles	game	confirmed	decomp/tests/0x0008600c.json	docs/compiler-abi.md; Find the next slot after the current one that holds the given kind.; callers 86110@8666b; guest pending
 0x000860c0	80	first_nonignored_activity_slot	record_callers	compiles	game	confirmed	decomp/tests/0x000860c0.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
@@ -2190,9 +2190,9 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00098280	31	reset_mode_98280	game_helpers6	compiles	game	confirmed	decomp/tests/0x00098280.json	docs/compiler-abi.md; ; callers 3ea0c@3eede; guest pending
 0x000982a0	50	select_handlers_982a0	game_helpers6	compiles	game	confirmed	decomp/tests/0x000982a0.json	docs/compiler-abi.md; ; callers 8b39c@8b4b5; guest pending
 0x000982d4	43	forward_sound_state_982d4	scene_helpers	compiles	game	confirmed	decomp/tests/0x000982d4.json	docs/compiler-abi.md; tail 0xde3b4(high word 0x12dcf6) when sound flags set; callers 3dd30@3dfc7; guest pending
-0x00098350	168	unrecovered_98350		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
-0x000983f8	157	unrecovered_983f8		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
-0x00098498	26	unrecovered_98498		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00098350	168	play_next_cd_track	cd_track_table	compiles	game	confirmed	decomp/tests/0x00098350.json	Next CD track.
+0x000983f8	157	play_previous_cd_track	cd_track_table	compiles	game	confirmed	decomp/tests/0x000983f8.json	Previous CD track.
+0x00098498	26	refresh_cd_track_starts	cd_track_table	compiles	game	confirmed	decomp/tests/0x00098498.json	Refresh the CD track starts when CD music is selected.
 0x000984b4	39	reset_sound_state_984b4	scene_helpers	compiles	game	confirmed	decomp/tests/0x000984b4.json	docs/compiler-abi.md; 0xde4b0 if byte 0x420a72==2; dword 0x12dcfc=-1; byte 0x12dd00=1; callers 19a80@19ad6,3ea0c@3eed9; guest pending
 0x000984f0	25	alloc_zeroed_984f0	game_helpers6	compiles	game	confirmed	decomp/tests/0x000984f0.json	docs/compiler-abi.md; Allocate size bytes and clear them.; callers 6df0@6e03,7780@7794,2aef8@2af0b; guest pending
 0x0009850c	63	pool_alloc_zeroed_9850c	game_helpers6	compiles	game	confirmed		Object allocator installed in 0x12dd9c by 0x98558: take SIZE zeroed bytes from the top of the pool 0x214580 (remaining size 0x408580); fatal report 0x18ad24 when exhausted.
@@ -3199,6 +3199,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000cd430	161	init_keys_cd430	engine_helpers	compiles	game	confirmed	decomp/tests/0x000cd430.json	docs/compiler-abi.md; Clear the key state tables and set the default scan codes.; callers cd4d4@cd4ea; guest pending
 0x000cd4d4	125	initialize_input_services_cd4d4	misc_helpers2	compiles	game	confirmed	tests/decomp_x32_chain_test.c	docs/compiler-abi.md; No-argument initializer: byte state at 0x15b72e, keyboard LEDs, request buffers, timer and callback. Strict GCC input probe stops before 0x324; virtual timer probe supplies synthetic responses, tests LED bytes, request slots 6/5, timer handle 7, cleanup 0xcd554, initialized flag 1 and return 0xcd550. Opt-in cold TACTCOM composition continues from that return through post-input C 0x8b47c to first-time timer/sound boundary 0xe28e8; preceding file/options path, live DOS timer and guest differential pending.
 0x000cd554	146	restore_page_cd554	leaf_helpers6	compiles	game	confirmed	decomp/tests/0x000cd554.json	docs/compiler-abi.md; Drain the pending key table, release the buffers and restore the page.; callers 8b2d8@8b315,a9878@a98bd,aaee8@aafd6; guest pending
+0x000cd5e8	12	clear_key_queue_cd5e8	flight_key_actions	compiles	game	confirmed	decomp/tests/0x000cd5e8.json	Clear the key queue count.
 0x000cd5f4	69	queue_pop_cd5f4	engine_helpers3	compiles	game	confirmed	decomp/tests/0x000cd5f4.json	docs/compiler-abi.md; Pop the first byte of the 20-byte queue at 0x41f810, -1 if empty.; callers 48e7c@48fe3; guest pending
 0x000cd640	58	ensure_text_block_cd640	runtime_helpers24	compiles	game	confirmed	decomp/tests/0x000cd640.json	docs/compiler-abi.md; Allocate the 0xc000-byte text block of a slot when it has none.; callers cd724@cd745,cd754@cd78b; guest pending
 0x000cd67c	79	copy_text_to_slot_cd67c	runtime_helpers24	compiles	game	confirmed	decomp/tests/0x000cd67c.json	docs/compiler-abi.md; Copy a text into the block of a slot; abort when empty or too long.; callers cd724@cd74c,cd754@cd792; guest pending
@@ -3332,7 +3333,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000d5ffc	37	music_volume_d5ffc	options_page	compiles	game	confirmed		docs/compiler-abi.md; Music volume of the open driver (0x1033fc), else 0.; callers 98144@9814b
 0x000d6024	53	midi_reset_channels_d6024	game_helpers87	compiles	game	confirmed	decomp/tests/0x000d6024.json	docs/compiler-abi.md; Send two controller messages on each of the 16 MIDI channels (reset sequence).; callers d5ec0@d5eef; guest pending
 0x000d605c	23	forward_trace_call_d605c	small_wrappers1	compiles	game	confirmed	decomp/tests/0x000d605c.json	docs/compiler-abi.md; Forward three register values to the AIL trace call 0x103c28 with the global handle at 0x420a6c.; callers d6024@d6038,d6024@d604a; guest pending
-0x000d6080	16	unrecovered_d6080		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x000d6080	16	toggle_attitude_freeze	flight_key_actions	compiles	game	confirmed	decomp/tests/0x000d6080.json	Toggle byte 0x420a80.
 0x000d6090	679	integrate_attitude_d6090	attitude_rates	compiles	game	confirmed	decomp/tests/0x000d6090.json	Advance body rates, damp them and integrate angle rates (mode 1 or Euler angles); then 0xe9c00; attitude_rates.c
 0x000d6340	196	build_curve_tables_d6340	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6340.json	docs/compiler-abi.md; Fill three 64-entry byte tables (0x15b96c, 0x15b9ac, 0x15b9ec) with a rational response curve x / (1 + (1/k + c) * (1 - ; callers 1a358@1a37b,1a390@1a3b6; guest pending
 0x000d6410	26	sum_three_bytes	code_predicates	compiles	game	confirmed	decomp/tests/0x000d6410.json	docs/compiler-abi.md; Sum of the first three bytes.; callers d6478@d64e0,d6478@d6532; guest pending
@@ -3347,7 +3348,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000d68a0	192	read_options_mouse_d68a0	options_page	compiles	game	confirmed		docs/compiler-abi.md; Add mouse motion to the menu cursor (clamped to +-512) and latch the buttons.; callers 66e30@66e99,66e30@6704b,66e30@6709f
 0x000d6960	541	poll_gameport_cursor_d6960	gameport_cursor	spliced	game	confirmed	decomp/tests/0x000d6960.json	Translate calibrated gameport axes and buttons to GUI cursor input.
 0x000d6b80	268	read_axis_d6b80	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6b80.json	docs/compiler-abi.md; Read an axis from the latched position 0x420dac against the calibration words 0x420db8 (centre), 0x420da8 (max) and 0x42; callers 1c780@1ca69,3d37c@3d3bb; guest pending
-0x000d6c8c	31	unrecovered_d6c8c		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x000d6c8c	31	capture_rudder_center	flight_key_actions	compiles	game	confirmed	decomp/tests/0x000d6c8c.json	Take the rudder reading as its center.
 0x000d6cac	176	store_inverse_ratio_d6cac	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000d6cac.json	docs/compiler-abi.md; When bit 0 of byte 0x15bac0 is set, store 1 - clamp(r, 0, 1) as a float at OUT (EAX), r being the float ratio dword 0x42; callers 1c780@1c936,3d37c@3d3fc; guest pending
 0x000d6d5c	26	store_handle_if_enabled	code_predicates	compiles	game	confirmed	decomp/tests/0x000d6d5c.json	docs/compiler-abi.md; When bit 1 of byte 0x15bac0 is set store dword 0x420da0 at EAX; return whether it was.; callers 1c780@1cb3a,3d37c@3d43b; guest pending
 0x000d6dc4	43	init_module_d6dc4	engine_helpers3	compiles	game	confirmed	decomp/tests/0x000d6dc4.json	docs/compiler-abi.md; One-time module init; registers the exit handler at 0xd6da0.; callers d5d18@d5d39,d6e58@d6e9e,e28e8@e28ff; opt-in cold GCC probe now reaches recovered 0xd6df0 and records 0xd6da0 in guest cleanup stack; guest differential pending
@@ -3538,9 +3539,11 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000ddbe0	168	init_mouse_ddbe0	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000ddbe0.json	docs/compiler-abi.md; One-time mouse/cursor setup: on the first call allocate the cursor buffers (7, 0x1a, 7 and 0x800 bytes) into 0x4260b0..0; callers 982a0@982b0; guest pending
 0x000ddc88	96	query_mouse_ddc88	engine_helpers	compiles	game	confirmed	decomp/tests/0x000ddc88.json	docs/compiler-abi.md; ; callers ddbe0@ddc69; guest pending
 0x000ddce8	12	read_cd_track_table_ddce8	cd_track_table	compiles	game	confirmed	decomp/tests/0x00ddce8.json	docs/compiler-abi.md; Run 0xde12c, read the CD disk info (0xddd48) and fill the track start table 0x425fd0 (slots 1..count-1 via 0xdde80, the rest up to 49 = -1). Size covers ddce8..ddcf3; the body falls through into the entry 0xddcf4 (also jumped to from 0x984ad) whose loop tail is at 0xdde68, recovered as a static helper. Callers ddbe0@ddc72, 98322, 9837d, 98424. Recovered 2026-12-02 in cd_track_table.c
+0x000ddcf4	84	fill_cd_track_starts	cd_track_table	compiles	game	confirmed	decomp/tests/0x000ddcf4.json	Fill the CD track start table; loop tail at 0xdde68.
 0x000ddd48	288	setup_disk_request_ddd48	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000ddd48.json	docs/compiler-abi.md; Build the real-mode call block for a disk request: the request record at 0x4260a0 gets command byte 0x0a and the control; callers ddce8@ddced; guest pending
 0x000dde80	231	dos_date_request_dde80	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000dde80.json	docs/compiler-abi.md; Issue the DOS call 0x2f for the date/time request with the low byte of VALUE: fills the request block 0x4260b0 (bytes 0x; callers ddce8@ddd13; guest pending
 0x000de12c	141	mouse_request_de12c	engine_helpers	compiles	game	confirmed	decomp/tests/0x000de12c.json	docs/compiler-abi.md; ; callers ddce8@ddce8; guest pending
+0x000de1bc	154	cd_media_check	cd_track_table	compiles	game	confirmed	decomp/tests/0x000de1bc.json	CD media check request.
 0x000de2d8	153	mouse_request_de2d8	engine_helpers	compiles	game	confirmed	decomp/tests/0x000de2d8.json	docs/compiler-abi.md; ; callers a9cd0@a9ce4; guest pending
 0x000de3b4	251	send_mouse_requests_de3b4	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000de3b4.json	docs/compiler-abi.md; Send the queued mouse request blocks starting at index START (EAX, low 16 bits signed; dword table at 0x4260d0-0x100): w; callers 982d4@982fa,a9cd0@a9d03,f41c4@f41d5; guest pending
 0x000de4b0	125	mouse_request_de4b0	engine_helpers	compiles	game	confirmed	decomp/tests/0x000de4b0.json	docs/compiler-abi.md; ; callers 984b4@984c1,a9aa8@a9b91,a9d48@a9daf; guest pending

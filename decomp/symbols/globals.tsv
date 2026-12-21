@@ -2305,3 +2305,10 @@ addr	size	type	name	evidence	notes
 0x0012b10c	4	uint32_t	g_speech_sample_limit	81170	MaxSpeechTypes in speechls.txt
 0x0012b110	4	uint32_t	g_speech_sample_count	811d0	Speech descriptors loaded from speechls.txt
 0x00420e61	11	uint8_t[11]	g_sample_priorities	d70a0	Priorities of ten effects channels and original eviction spill byte
+0x0019af78	4	ef_addr32	g_selected_reference_record	1e168, 1e130	Selected 171-byte record
+0x0019af7c	4	ef_addr32	g_reference_records	1e168, 1e130	171-byte records
+0x0019af80	2	int16_t	g_reference_record_cursor	1e168	Next record to try
+0x0019af82	2	int16_t	g_reference_record_count	1e168, 5437c	Number of records
+0x001a823c	2	int16_t	g_view_target_unit	66af0	Unit shown by the object view, 0xff for none
+0x0012dcf8	4	int32_t	g_cd_track	98350, 983f8	Selected CD track
+0x0012dcfc	4	int32_t	g_cd_playing_track	98350, 983f8, 984b4	Track of the last play request

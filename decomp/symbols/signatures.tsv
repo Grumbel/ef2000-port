@@ -35,8 +35,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000183fc	key_drag_chute_183fc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000183fc; flight key handler; docs/compiler-abi.md
 0x00018480	key_toggle_hold_18480			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018480; flight key handler; docs/compiler-abi.md
 0x0001857c	key_toggle_map_grid_1857c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001857c; flight key handler; docs/compiler-abi.md
-0x0001858c	key_waypoint_next_1858c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001858c; flight key handler; docs/compiler-abi.md
-0x0001859c	key_waypoint_previous_1859c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001859c; flight key handler; docs/compiler-abi.md
+0x0001858c	key_decline_message_1858c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001858c; flight key handler; docs/compiler-abi.md
+0x0001859c	key_accept_message_1859c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001859c; flight key handler; docs/compiler-abi.md
 0x000185ac	key_toggle_map_labels_185ac			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000185ac; flight key handler; docs/compiler-abi.md
 0x000185bc	key_cycle_marker_185bc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000185bc; flight key handler; docs/compiler-abi.md
 0x000185e8	key_release_ground_stores_185e8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000185e8; flight key handler; docs/compiler-abi.md
@@ -56,8 +56,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00018f48	key_page12_18f48			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018f48; flight key handler; docs/compiler-abi.md
 0x00018f8c	key_page13_18f8c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018f8c; flight key handler; docs/compiler-abi.md
 0x00018fc4	key_page4_18fc4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018fc4; flight key handler; docs/compiler-abi.md
-0x00018ffc	key_radar_mode_next_18ffc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018ffc; flight key handler; docs/compiler-abi.md
-0x00019028	key_radar_range_19028			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019028; flight key handler; docs/compiler-abi.md
+0x00018ffc	key_next_waypoint_18ffc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018ffc; flight key handler; docs/compiler-abi.md
+0x00019028	key_previous_waypoint_19028			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019028; flight key handler; docs/compiler-abi.md
 0x00019054	key_toggle_scene_overlay_19054			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019054; flight key handler; docs/compiler-abi.md
 0x0001908c	key_camera_dir1_1908c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001908c; flight key handler; docs/compiler-abi.md
 0x0001912c	key_camera_dir2_1912c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001912c; flight key handler; docs/compiler-abi.md
@@ -97,7 +97,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001a03c	key_music_1a03c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a03c; flight key handler; docs/compiler-abi.md
 0x0001a044	key_rearm_1a044			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a044; flight key handler; docs/compiler-abi.md
 0x0001a0a0	key_toggle_invulnerable_1a0a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a0a0; flight key handler; docs/compiler-abi.md
-0x0001a0e4	key_refuel_1a0e4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a0e4; flight key handler; docs/compiler-abi.md
+0x0001a0e4	key_attitude_freeze_1a0e4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a0e4; flight key handler; docs/compiler-abi.md
 0x0001a0fc	key_repeat_message_1a0fc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a0fc; flight key handler; docs/compiler-abi.md
 0x0001a168	key_toggle_197256_1a168			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a168; flight key handler; docs/compiler-abi.md
 0x0001a1a0	key_toggle_1a6d1d_1a1a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a1a0; flight key handler; docs/compiler-abi.md
@@ -4646,3 +4646,22 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00047f2c	open_radio_menu			ebx,ecx,edx,esi,edi,ebp	0	0x17cb7, 0x47efc fallthrough and 0x4858a
 0x00048118	select_radio_command			ebx,ecx,edx,esi,edi,ebp	0	0x17cbd tail jump
 0x00048a1c	order_wingman_break	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	0x482c7, EDX scratch
+0x0001e168	select_next_reference_record			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00032bdc	select_shift_f6_view			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00047868	accept_radio_message			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00047a60	decline_radio_message			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00049094	open_tactical_text_entry	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		esi,edi,ebp	8	Original entry and exit pushes; 49144 ret 8, only ESI saved
+0x00056fcc	send_time_skip_request			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00066af0	view_previous_unit			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083024	save_joystick_factor			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00085a24	refresh_player_row_target			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00085a60	step_player_row_back			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00085e74	next_station_of_category	AL:uint8_t	AX:int16_t	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00098350	play_next_cd_track			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000983f8	play_previous_cd_track			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00098498	refresh_cd_track_starts			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000d6080	toggle_attitude_freeze			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000d6c8c	capture_rudder_center			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000cd5e8	clear_key_queue_cd5e8			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000ddcf4	fill_cd_track_starts			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000de1bc	cd_media_check		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch

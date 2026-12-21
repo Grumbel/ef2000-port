@@ -3462,8 +3462,8 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00018480u: key_toggle_hold_18480(); break;
     case 0x0001851cu: fire_idle_action_1851c(); break;
     case 0x0001857cu: key_toggle_map_grid_1857c(); break;
-    case 0x0001858cu: key_waypoint_next_1858c(); break;
-    case 0x0001859cu: key_waypoint_previous_1859c(); break;
+    case 0x0001858cu: key_decline_message_1858c(); break;
+    case 0x0001859cu: key_accept_message_1859c(); break;
     case 0x000185acu: key_toggle_map_labels_185ac(); break;
     case 0x000185bcu: key_cycle_marker_185bc(); break;
     case 0x000185e8u: key_release_ground_stores_185e8(); break;
@@ -3483,8 +3483,8 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00018f48u: key_page12_18f48(); break;
     case 0x00018f8cu: key_page13_18f8c(); break;
     case 0x00018fc4u: key_page4_18fc4(); break;
-    case 0x00018ffcu: key_radar_mode_next_18ffc(); break;
-    case 0x00019028u: key_radar_range_19028(); break;
+    case 0x00018ffcu: key_next_waypoint_18ffc(); break;
+    case 0x00019028u: key_previous_waypoint_19028(); break;
     case 0x00019054u: key_toggle_scene_overlay_19054(); break;
     case 0x0001908cu: key_camera_dir1_1908c(); break;
     case 0x0001912cu: key_camera_dir2_1912c(); break;
@@ -3526,7 +3526,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x0001a03cu: key_music_1a03c(); break;
     case 0x0001a044u: key_rearm_1a044(); break;
     case 0x0001a0a0u: key_toggle_invulnerable_1a0a0(); break;
-    case 0x0001a0e4u: key_refuel_1a0e4(); break;
+    case 0x0001a0e4u: key_attitude_freeze_1a0e4(); break;
     case 0x0001a0fcu: key_repeat_message_1a0fc(); break;
     case 0x0001a168u: key_toggle_197256_1a168(); break;
     case 0x0001a1a0u: key_toggle_1a6d1d_1a1a0(); break;

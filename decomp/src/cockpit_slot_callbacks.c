@@ -1063,7 +1063,7 @@ void autopilot_lower(void)
     if (!autopilot_repeat_waiting()) {
         switch (g_autopilot_adjust_axis) {
         case AXIS_WAYPOINT:
-            reload_player_waypoint_altitude();
+            step_player_row_back();
             break;
         case AXIS_HEADING:
             if (g_cockpit_view_target_mode == 0)

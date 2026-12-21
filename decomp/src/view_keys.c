@@ -60,3 +60,9 @@ uint32_t select_key_view_f8_32b90(void)
 {
     return select_key_view_32c04(0x00182af4u);
 }
+
+/* 0x32bdc, 7 bytes. Tail call for the view of Shift+F6. */
+void select_shift_f6_view(void)
+{
+    (void)select_key_view_32c04(0x00182b14u); /* "SF6" */
+}

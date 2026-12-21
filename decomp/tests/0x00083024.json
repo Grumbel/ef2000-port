@@ -1,0 +1,13 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00083024",
+  "function_size": 145,
+  "cases": [
+    {"name": "replace_line", "memory": [{"address": "0xb3b90", "hex": "b823000000c3"}, {"address": "0xb3c04", "hex": "56575189d7be00605000b923000000f3a4595f5eb001c3"}, {"address": "0xb3d00", "hex": "565751a300305000891d0430500089d6bf1030500089d9f3a4595f5eb001c3"}, {"address": "0x122dc4", "hex": "57000000"}, {"address": "0x12b36c", "hex": "006f5000"}, {"address": "0x506000", "hex": "4d555349433d300d0a4a4f595f464143544f523d3130300d0a535449434b3d310d0a1a"}, {"address": "0x506f00", "hex": "782e63666700"}]},
+    {"name": "last_line", "memory": [{"address": "0xb3b90", "hex": "b813000000c3"}, {"address": "0xb3c04", "hex": "56575189d7be00605000b913000000f3a4595f5eb001c3"}, {"address": "0xb3d00", "hex": "565751a300305000891d0430500089d6bf1030500089d9f3a4595f5eb001c3"}, {"address": "0x122dc4", "hex": "57000000"}, {"address": "0x12b36c", "hex": "006f5000"}, {"address": "0x506000", "hex": "413d310d0a4a4f595f464143544f523d350d0a"}, {"address": "0x506f00", "hex": "782e63666700"}]},
+    {"name": "no_line", "memory": [{"address": "0xb3b90", "hex": "b809000000c3"}, {"address": "0xb3c04", "hex": "56575189d7be00605000b909000000f3a4595f5eb001c3"}, {"address": "0xb3d00", "hex": "565751a300305000891d0430500089d6bf1030500089d9f3a4595f5eb001c3"}, {"address": "0x122dc4", "hex": "57000000"}, {"address": "0x12b36c", "hex": "006f5000"}, {"address": "0x506000", "hex": "4d555349433d300d0a"}, {"address": "0x506f00", "hex": "782e63666700"}]},
+    {"name": "missing", "memory": [{"address": "0xb3b90", "hex": "b800000000c3"}, {"address": "0xb3c04", "hex": "56575189d7be00605000b900000000f3a4595f5eb001c3"}, {"address": "0xb3d00", "hex": "565751a300305000891d0430500089d6bf1030500089d9f3a4595f5eb001c3"}, {"address": "0x122dc4", "hex": "57000000"}, {"address": "0x12b36c", "hex": "006f5000"}, {"address": "0x506000", "hex": "00"}, {"address": "0x506f00", "hex": "782e63666700"}]},
+    {"name": "too_large", "memory": [{"address": "0xb3b90", "hex": "b801040000c3"}, {"address": "0xb3c04", "hex": "56575189d7be00605000b901000000f3a4595f5eb001c3"}, {"address": "0xb3d00", "hex": "565751a300305000891d0430500089d6bf1030500089d9f3a4595f5eb001c3"}, {"address": "0x122dc4", "hex": "57000000"}, {"address": "0x12b36c", "hex": "006f5000"}, {"address": "0x506000", "hex": "41"}, {"address": "0x506f00", "hex": "782e63666700"}]}
+  ]
+}

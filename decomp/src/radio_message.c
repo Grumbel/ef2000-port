@@ -5,20 +5,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 #include "ef_structs/object_relation.h"
+#include "ef_structs/radio_message.h"
 #include "ef_structs/tactical_records.h"
 #include "ef_structs/world_grid.h"
-
-typedef struct EF_PACKED radio_message {
-    int16_t code;
-    int16_t sender;
-    uint32_t sequence;
-    int32_t first;
-    int32_t second;
-    int32_t third;
-} radio_message;
-
-EF_STATIC_ASSERT(radio_message_size, sizeof(radio_message) == 20);
-EF_STATIC_ASSERT(radio_message_second_offset, offsetof(radio_message, second) == 12);
 
 #ifndef EF_DECOMP_NATIVE
 extern radio_message g_radio_message;

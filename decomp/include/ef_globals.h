@@ -2050,6 +2050,15 @@ extern ef_addr32 g_heap_list_head; /* 0x0016464c */
 extern uint8_t g_heap_resize_latch; /* 0x004dd8a0 */
 extern uint8_t g_x32_dpmi_submode; /* 0x00132a5f */
 
+/* Flight key actions. */
+extern ef_addr32 g_selected_reference_record; /* 0x0019af78 */
+extern ef_addr32 g_reference_records; /* 0x0019af7c */
+extern int16_t g_reference_record_cursor; /* 0x0019af80 */
+extern int16_t g_reference_record_count; /* 0x0019af82 */
+extern int16_t g_view_target_unit; /* 0x001a823c */
+extern int32_t g_cd_track; /* 0x0012dcf8 */
+extern int32_t g_cd_playing_track; /* 0x0012dcfc */
+
 /* Radio command menu and shared message text table. */
 typedef struct EF_PACKED radio_phrase {
     ef_addr32 text;

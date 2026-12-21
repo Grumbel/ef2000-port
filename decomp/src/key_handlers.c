@@ -467,18 +467,18 @@ void key_toggle_map_grid_1857c(void)
     EF_U8(0x12854au) = (uint8_t)(1u - EF_U8(0x12854au));
 }
 
-/* 0x1858c: step the open waypoint entry forward. */
-void key_waypoint_next_1858c(void)
+/* 0x1858c: decline the latest radio message. */
+void key_decline_message_1858c(void)
 {
     if (EF_U8(0x126655u) != 0u)
-        guest_fn_47a60();
+        decline_radio_message();
 }
 
-/* 0x1859c: step the open waypoint entry back. */
-void key_waypoint_previous_1859c(void)
+/* 0x1859c: accept the latest radio message. */
+void key_accept_message_1859c(void)
 {
     if (EF_U8(0x126655u) != 0u)
-        guest_fn_47868();
+        accept_radio_message();
 }
 
 /* 0x185ac: toggle the map labels. */
@@ -642,7 +642,7 @@ void key_aid_next_member_18b48(void)
         EF_U8(0x196fe9u) = 5u;
         return;
     }
-    guest_fn_1e168();
+    select_next_reference_record();
     update_position_bin();
     scan_nodes_near_unit_18a68();
     step_list_92ffc();
@@ -658,7 +658,7 @@ void key_aid_previous_member_18b90(void)
         EF_U8(0x196fe9u) = 5u;
         return;
     }
-    guest_fn_66af0();
+    view_previous_unit();
 }
 
 static int32_t object_distance_metric(ef_addr32 object)
@@ -807,18 +807,18 @@ void key_page4_18fc4(void) { toggle_page_when_free(4, 2); }
 void key_page1_19574(void) { toggle_page_when_free(1, 2); }
 void key_page1_off_195ac(void) { toggle_page_when_free(1, 0); }
 
-/* 0x18ffc: cycle the radar mode forward. */
-void key_radar_mode_next_18ffc(void)
+/* 0x18ffc: move the autopilot to the next waypoint. */
+void key_next_waypoint_18ffc(void)
 {
     if (!flight_keys_blocked())
-        guest_fn_85a24();
+        refresh_player_row_target();
 }
 
-/* 0x19028: cycle the radar range. */
-void key_radar_range_19028(void)
+/* 0x19028: return the autopilot to the previous waypoint. */
+void key_previous_waypoint_19028(void)
 {
     if (!flight_keys_blocked())
-        guest_fn_85a60();
+        step_player_row_back();
 }
 
 /* 0x19054: toggle the scene overlay flag. */
@@ -939,7 +939,7 @@ void key_weapon_camera_195e0(void)
     if (unit_has_slot_84a80(selected_object_index()) != 1u)
         return;
     if (selected_store_category(object) != CATEGORY_GUIDED)
-        EF_U8(object + 0x1d7u) = guest_fn_85e74(3);
+        EF_U8(object + 0x1d7u) = (uint8_t)next_station_of_category(3);
     if (selected_store_category(object) != CATEGORY_GUIDED)
         return;
     camera_page(0x1c, 0xa);
@@ -995,7 +995,7 @@ void key_skip_time_198f4(void)
     if (EF_U8(0x122c5du) != 0u)
         return;
     if (g_world_grid_marker != 0u && g_world_grid_mode != 0u) {
-        guest_fn_56fcc();
+        send_time_skip_request();
         return;
     }
     if ((double)(int32_t)EF_U32(0x12b06cu) * EF_F64(0x181840u) >= g_warning_value) {
@@ -1039,7 +1039,7 @@ void key_toggle_1a6d1d_1a1a0(void) { toggle_byte_when_free(0x1a6d1du); }
 /* Open the map message prompt for a channel. */
 static void open_map_message(ef_addr32 text, uint32_t channel)
 {
-    guest_fn_49094(0x1a65e6u, text, 0x56dc8u, 0xau, 0x3cu, channel);
+    open_tactical_text_entry(0x1a65e6u, text, 0x56dc8u, 0xau, 0x3cu, channel);
 }
 
 /* 0x19bf0: map message to everyone. */
@@ -1179,9 +1179,9 @@ void key_cycle_sound_19fd8(void)
 }
 
 /* 0x1a02c, 0x1a034, 0x1a03c: music keys. */
-void key_music_1a02c(void) { guest_fn_98350(); }
-void key_music_1a034(void) { guest_fn_983f8(); }
-void key_music_1a03c(void) { guest_fn_98498(); }
+void key_music_1a02c(void) { play_next_cd_track(); }
+void key_music_1a034(void) { play_previous_cd_track(); }
+void key_music_1a03c(void) { refresh_cd_track_starts(); }
 
 /* 0x1a044: training: rearm the selected aircraft. */
 void key_rearm_1a044(void)
@@ -1200,11 +1200,11 @@ void key_toggle_invulnerable_1a0a0(void)
         toggle_byte_when_free(0x1a364au);
 }
 
-/* 0x1a0e4: training: refuel. */
-void key_refuel_1a0e4(void)
+/* 0x1a0e4: training: toggle the attitude freeze. */
+void key_attitude_freeze_1a0e4(void)
 {
     if (EF_U16(0x198438u) != 0u && g_linked_session == 0u)
-        guest_fn_d6080();
+        toggle_attitude_freeze();
 }
 
 /* 0x1a0fc: replay the mission's radio message. */
@@ -1368,7 +1368,7 @@ void key_tracking_view_1ae6c(void)
     g_key_view_stepped_in_scene_8 = 1u;
     view_selected_object(1u);
     EF_U8(SCENE_CONTROL_CODE) = 8u;
-    guest_fn_32bdc();
+    select_shift_f6_view();
 }
 
 /* 0x1aef4: cockpit view; pressed again it swaps between the forward
@@ -1818,8 +1818,8 @@ void key_rescale_clock_1c570(void)
     EF_U16(0x420d9au) = EF_U16(0x15ba48u);
     EF_U16(0x19844cu) = EF_U16(0x15ba60u);
     EF_S32(0x122dc4u) = EF_S32(0x15ba30u) * 100 / EF_S32(0x1fcba8u);
-    guest_fn_d6c8c();
-    guest_fn_83024();
+    capture_rudder_center();
+    save_joystick_factor();
 }
 
 /* 0x1a028: unbound key. */

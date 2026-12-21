@@ -1806,7 +1806,7 @@ void autopilot_lower(void); /* 0x14830 */
 void select_ecm(void); /* 0x14ba0 */
 void select_mfd3_attitude_ball(void); /* 0x14c0c */
 void refresh_player_row_target(void); /* 0x85a24 */
-void reload_player_waypoint_altitude(void); /* 0x85a60 */
+void step_player_row_back(void); /* 0x85a60 */
 int16_t next_station_of_category(uint8_t category); /* 0x85e74 AL -> AX */
 void reset_cockpit_scroll_text(void); /* 0x1f910 */
 
@@ -9529,8 +9529,8 @@ void key_end_flight_183a0(void);
 void key_drag_chute_183fc(void);
 void key_toggle_hold_18480(void);
 void key_toggle_map_grid_1857c(void);
-void key_waypoint_next_1858c(void);
-void key_waypoint_previous_1859c(void);
+void key_decline_message_1858c(void);
+void key_accept_message_1859c(void);
 void key_toggle_map_labels_185ac(void);
 void key_cycle_marker_185bc(void);
 void key_release_ground_stores_185e8(void);
@@ -9553,8 +9553,8 @@ void key_page13_18f8c(void);
 void key_page4_18fc4(void);
 void key_page1_19574(void);
 void key_page1_off_195ac(void);
-void key_radar_mode_next_18ffc(void);
-void key_radar_range_19028(void);
+void key_next_waypoint_18ffc(void);
+void key_previous_waypoint_19028(void);
 void key_toggle_scene_overlay_19054(void);
 void key_camera_dir1_1908c(void);
 void key_camera_dir2_1912c(void);
@@ -9594,7 +9594,7 @@ void key_music_1a034(void);
 void key_music_1a03c(void);
 void key_rearm_1a044(void);
 void key_toggle_invulnerable_1a0a0(void);
-void key_refuel_1a0e4(void);
+void key_attitude_freeze_1a0e4(void);
 void key_repeat_message_1a0fc(void);
 void key_scene_event30_1a1d8(void);
 void key_scene_event46_1a1e4(void);
@@ -9626,25 +9626,26 @@ void open_radio_menu(void);
 void select_radio_command(void);
 void order_wingman_break(int16_t sender, int16_t wingman);
 void handle_radio_digit(void);
+/* Flight key actions (flight_key_actions.c, radio_reply.c, cd_track_table.c). */
+void select_next_reference_record(void); /* 0x1e168 */
+void select_shift_f6_view(void); /* 0x32bdc */
+void accept_radio_message(void); /* 0x47868 */
+void decline_radio_message(void); /* 0x47a60 */
+void open_tactical_text_entry(ef_addr32 destination, ef_addr32 prompt, ef_addr32 submit, int16_t x, uint32_t y, uint32_t channel); /* 0x49094, ret 8 */
+void send_time_skip_request(void); /* 0x56fcc */
+void view_previous_unit(void); /* 0x66af0 */
+void save_joystick_factor(void); /* 0x83024 */
+void play_next_cd_track(void); /* 0x98350 */
+void play_previous_cd_track(void); /* 0x983f8 */
+void refresh_cd_track_starts(void); /* 0x98498 */
+void clear_key_queue_cd5e8(void); /* 0xcd5e8 */
+void toggle_attitude_freeze(void); /* 0xd6080 */
+void capture_rudder_center(void); /* 0xd6c8c */
+void fill_cd_track_starts(void); /* 0xddcf4 */
+uint32_t cd_media_check(void); /* 0xde1bc */
 /* Callees of the flight key handlers that have no C yet. */
-void guest_fn_1e168(void);
 void guest_fn_2f040(void);
-void guest_fn_32bdc(void);
-void guest_fn_47868(void);
-void guest_fn_47a60(void);
-void guest_fn_49094(ef_addr32 field, ef_addr32 text, ef_addr32 callback, uint32_t length, uint32_t ticks, uint32_t channel); /* 0x49094, ret 8 */
-void guest_fn_56fcc(void);
-void guest_fn_66af0(void);
-void guest_fn_83024(void);
-void guest_fn_85a24(void);
-void guest_fn_85a60(void);
-uint8_t guest_fn_85e74(uint8_t kind); /* 0x85e74 AL -> AL */
 void guest_fn_97b60(void);
-void guest_fn_98350(void);
-void guest_fn_983f8(void);
-void guest_fn_98498(void);
-void guest_fn_d6080(void);
-void guest_fn_d6c8c(void);
 /* In-flight options page (options_page.c). */
 void run_options_page_66e30(void); /* 0x66e30 */
 uint8_t options_pending_action_670f0(void); /* 0x670f0 */

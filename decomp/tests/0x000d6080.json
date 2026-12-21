@@ -1,0 +1,11 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000d6080",
+  "function_size": 16,
+  "cases": [
+    {"name": "set", "memory": [{"address": "0x420a80", "hex": "00"}]},
+    {"name": "clear", "memory": [{"address": "0x420a80", "hex": "01"}]},
+    {"name": "other", "memory": [{"address": "0x420a80", "hex": "07"}]}
+  ]
+}
