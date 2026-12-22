@@ -266,6 +266,8 @@ void ef_decomp_key_scan(uint8_t byte);
 #define EF_DECOMP_CAPTURE_MAX (640u * 480u * 3u)
 int ef_decomp_capture_vga(uint8_t rgb[EF_DECOMP_CAPTURE_MAX], unsigned *width,
                           unsigned *height);
+/* The DAC: 256 RGB triples of 6 bits per channel. */
+const uint8_t *ef_decomp_vga_palette(void);
 
 /* The native mixer runs on the game thread. Returns zero until the
  * driver has been installed. OUTPUT holds EF_AUDIO_SAMPLES values. */

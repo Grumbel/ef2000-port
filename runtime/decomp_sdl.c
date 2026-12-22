@@ -13,6 +13,7 @@
 #include <stdlib.h>
 
 #include "decomp_startup.h"
+#include "decomp_video.h"
 #include "ef_native_audio.h"
 
 /* Redraw and poll at about 60 Hz of real time. */
@@ -26,14 +27,10 @@ static struct {
     SDL_AudioStream *audio;
     SDL_Joystick *stick;
     int stick_index, stick_axes;
-    SDL_Renderer *renderer;
-    SDL_Texture *texture;
-    unsigned width, height;
     Uint64 start_ns, next_frame_ns, next_audio_ns;
     uint64_t start_virtual_us;
     float mouse_x, mouse_y;
     uint32_t buttons;
-    uint8_t rgb[EF_DECOMP_CAPTURE_MAX];
     void (*on_quit)(void *);
     void *quit_data;
 } front;
@@ -189,8 +186,7 @@ static void pump_events(void)
         case SDL_EVENT_MOUSE_MOTION:
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
         case SDL_EVENT_MOUSE_BUTTON_UP:
-            /* Window pixels to screen pixels of the game's video mode. */
-            SDL_ConvertEventToRenderCoordinates(front.renderer, &event);
+            ef_video_convert_mouse(&event);
             if (event.type == SDL_EVENT_MOUSE_MOTION) {
                 front.mouse_x = event.motion.x;
                 front.mouse_y = event.motion.y;
@@ -208,39 +204,6 @@ static void pump_events(void)
             break;
         }
     }
-}
-
-static void draw_screen(void)
-{
-    unsigned width, height;
-    if (!ef_decomp_capture_vga(front.rgb, &width, &height)) {
-        SDL_SetRenderDrawColor(front.renderer, 0, 0, 0, 255);
-        SDL_RenderClear(front.renderer);
-        SDL_RenderPresent(front.renderer);
-        return;
-    }
-    if (!front.texture || width != front.width || height != front.height) {
-        if (front.texture)
-            SDL_DestroyTexture(front.texture);
-        front.texture = SDL_CreateTexture(front.renderer, SDL_PIXELFORMAT_RGB24,
-                                          SDL_TEXTUREACCESS_STREAMING,
-                                          (int)width, (int)height);
-        if (!front.texture) {
-            fprintf(stderr, "ef2000-decomp: SDL_CreateTexture: %s\n", SDL_GetError());
-            exit(1);
-        }
-        SDL_SetTextureScaleMode(front.texture, SDL_SCALEMODE_NEAREST);
-        /* 320x200 and 640x400 fill a 4:3 display, as on a CRT. */
-        SDL_SetRenderLogicalPresentation(front.renderer, (int)width, (int)height,
-                                         SDL_LOGICAL_PRESENTATION_STRETCH);
-        front.width = width;
-        front.height = height;
-    }
-    SDL_UpdateTexture(front.texture, NULL, front.rgb, (int)(width * 3u));
-    SDL_SetRenderDrawColor(front.renderer, 0, 0, 0, 255);
-    SDL_RenderClear(front.renderer);
-    SDL_RenderTexture(front.renderer, front.texture, NULL, NULL);
-    SDL_RenderPresent(front.renderer);
 }
 
 int ef_decomp_sdl_audio(void)
@@ -309,7 +272,7 @@ static void tick(void *data)
             sample_joystick();
         if (front.audio)
             pump_audio(now);
-        draw_screen();
+        ef_video_draw();
     }
 }
 
@@ -320,15 +283,13 @@ int ef_decomp_sdl_open(unsigned scale, void (*on_quit)(void *), void *quit_data)
                 SDL_GetError());
         return 0;
     }
-    if (!SDL_CreateWindowAndRenderer("EF2000 (recovered C)", (int)(320u * scale),
-                                     (int)(200u * scale), SDL_WINDOW_RESIZABLE,
-                                     &front.window, &front.renderer)) {
+    front.window = ef_video_open(320u * scale, 200u * scale);
+    if (!front.window) {
         fprintf(stderr, "ef2000-decomp: no window (%s); running headless\n",
                 SDL_GetError());
         SDL_Quit();
         return 0;
     }
-    SDL_SetRenderVSync(front.renderer, 0);
     SDL_HideCursor();
     front.on_quit = on_quit;
     front.quit_data = quit_data;
@@ -344,8 +305,6 @@ void ef_decomp_sdl_close(void)
     if (!front.window)
         return;
     ef_decomp_set_tick_hook(NULL, NULL);
-    if (front.texture)
-        SDL_DestroyTexture(front.texture);
     if (front.stick)
         SDL_CloseJoystick(front.stick);
     ef_decomp_set_joystick(NULL, 0);
@@ -353,8 +312,7 @@ void ef_decomp_sdl_close(void)
         ef_decomp_enable_audio(0);
         SDL_DestroyAudioStream(front.audio);
     }
-    SDL_DestroyRenderer(front.renderer);
-    SDL_DestroyWindow(front.window);
+    ef_video_close();
     SDL_Quit();
     front.window = NULL;
 }

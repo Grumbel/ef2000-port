@@ -424,10 +424,10 @@
           for src in $runtime; do
             $CC $cflags -c "$src" -o "host/$(basename "$src" .c).o"
           done
-          for src in decomp/standalone/main.c runtime/decomp_sdl.c runtime/decomp_startup.c; do
+          for src in decomp/standalone/main.c runtime/decomp_sdl.c runtime/decomp_video_sdl.c runtime/decomp_startup.c; do
             $CC $cflags -DEF_DECOMP_SDL=1 -c "$src" -o "sdl/$(basename "$src" .c).o"
           done
-          sdl_objects="sdl/main.o sdl/decomp_sdl.o sdl/decomp_startup.o $(ls host/*.o | grep -v decomp_startup.o)"
+          sdl_objects="sdl/main.o sdl/decomp_sdl.o sdl/decomp_video_sdl.o sdl/decomp_startup.o $(ls host/*.o | grep -v decomp_startup.o)"
           # The indirect-call table keeps its functions alive, so link once
           # without it and keep only the entries whose call closure resolves.
           python3 tools/gen_native_callbacks.py --empty callbacks-empty.c

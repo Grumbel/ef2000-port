@@ -794,6 +794,11 @@ int ef_decomp_capture_vga(uint8_t rgb[EF_DECOMP_CAPTURE_MAX], unsigned *width,
     return 1;
 }
 
+const uint8_t *ef_decomp_vga_palette(void)
+{
+    return vga_palette;
+}
+
 uint32_t native_dos_alloc(uint32_t paragraphs)
 {
     uint32_t segment = virtual_dos_next_segment;
