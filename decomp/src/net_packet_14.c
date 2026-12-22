@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define NET_SENDER 0x1a6668u
 #define UNIT_STRIDE 0xca
 #define EXTERNAL_STRIDE 0x45
 #define UNIT_LINKS 7
@@ -38,7 +37,7 @@ void net_packet_14_554b0(ef_addr32 data)
 	EF_F64(unit_record(data) + 0x61) = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x0b);
 	EF_F64(unit_record(data) + 0x69) = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x03);
 	EF_F64(unit_record(data) + 0x71) = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x07);
-	EF_U8(unit_record(data)) = EF_U8(NET_SENDER);
+	EF_U8(unit_record(data)) = g_net_sender;
 
 	for (i = 0; i < UNIT_LINKS; i++) {
 		EF_U16(unit_record(data) + 0x50 + 2 * i) = EF_U16(data + 0x10 + 2 * i);

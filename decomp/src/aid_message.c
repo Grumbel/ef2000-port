@@ -16,14 +16,10 @@
 #define AID_THREAT        0x00197071u
 #define AID_THREAT_TYPE   0x00197075u
 #define AID_WINGMAN       0x00197079u
-#define AID_SET           0x00197085u /* rule set, 0xff selects the alternative table */
-#define AID_ROW           0x00197086u
-#define AID_ALT_SET       0x00197087u
 
 /* Chosen message. */
 #define AID_SUBJECT_TEXT  0x00196ffbu
 #define AID_OBJECT_TEXT   0x0019702du
-#define AID_RULE          0x00197088u
 
 #define AID_RULES         0x00196398u /* 50 records of 0x3e bytes */
 #define AID_RULE_SIZE     0x3eu
@@ -154,12 +150,12 @@ void select_aid_message_20ec(void)
 		weapon_ground = distance(obj(AID_WEAPON), obj(AID_GROUND_TARGET));
 
 	for (i = 0; i < AID_RULES_PER_ROW; ++i) {
-		uint32_t set = EF_U8(AID_SET);
+		uint32_t set = g_aid_rule_set;
 
 		if (set == 0xffu)
-			rule = EF_U8(AID_ALT_ROWS + EF_U8(AID_ALT_SET) * 0x34u + EF_U8(AID_ROW) * 10u + (int32_t)i);
+			rule = EF_U8(AID_ALT_ROWS + g_aid_alternative_set * 0x34u + g_aid_rule_row * 10u + (int32_t)i);
 		else
-			rule = EF_U8(AID_RULE_ROWS + set * 0x33u + EF_U8(AID_ROW) * 10u + (int32_t)i);
+			rule = EF_U8(AID_RULE_ROWS + set * 0x33u + g_aid_rule_row * 10u + (int32_t)i);
 		if (rule == 0xffu)
 			break;
 		rec = AID_RULES + rule * AID_RULE_SIZE;
@@ -194,7 +190,7 @@ void select_aid_message_20ec(void)
 		g_aid_object_kind = 0u;
 		g_aid_object = 0u;
 		g_aid_selector_interval = 100u;
-		EF_U8(AID_RULE) = 0u;
+		g_aid_rule = 0u;
 		(void)guest_fn_2fbc4_r(STR_AID_FIXED);
 		if (g_aid_target_switch_blocked != 0u)
 			(void)guest_fn_2fbc4_r(STR_AID_PARA);
@@ -281,7 +277,7 @@ void select_aid_message_20ec(void)
 	g_aid_subject_kind = EF_U8(rec + RULE_KIND);
 	g_aid_object_kind = EF_U8(rec + RULE_OBJECT_KIND);
 	g_aid_selector_interval = EF_U16(rec + RULE_PARAM);
-	EF_U8(AID_RULE) = (uint8_t)rule;
+	g_aid_rule = (uint8_t)rule;
 	g_aid_selector_ticks = 0u;
 	if (guest_strcmp(rec, STR_EMPTY) != 0) {
 		(void)guest_fn_2fbc4_r(rec);

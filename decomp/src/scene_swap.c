@@ -20,8 +20,6 @@
 #ifdef EF_DECOMP_NATIVE
 
 #define OPCODE_TABLE    0x0015af98u /* handler address per opcode */
-#define INDEX_HOOK      0x0015af8cu /* 0xc53b4 (biased) or 0xc53cf (absolute) */
-#define INDEX_BASE      0x0015af90u /* stream header word, the biased base */
 #define BAD_OPCODE      0x00158e7du /* "Need newer 3d system" */
 #define COLOUR_TABLE    0x00158edcu /* 16 entries of 11 bytes, word at +9 */
 #define MATRIX_FCD20    0x001590e4u
@@ -55,7 +53,7 @@ static void swap_colour_word(ef_addr32 *cursor)
 
 static void convert_index(ef_addr32 *cursor)
 {
-	ef_addr32 hook = EF_U32(INDEX_HOOK);
+	ef_addr32 hook = g_scene_index_hook;
 
 	if (hook == 0x000c53b4u)
 		(void)renderer_index_biased_c53b4(*cursor);
@@ -410,7 +408,7 @@ static int swap_operands(ef_addr32 handler, ef_addr32 *p, ef_addr32 scene)
  * opcode word is swapped, stored times four and its operands swapped. */
 static void swap_command_stream(ef_addr32 p, ef_addr32 scene)
 {
-	EF_U16(INDEX_BASE) = swap_word(&p);
+	g_scene_index_base = swap_word(&p);
 	for (;;) {
 		int32_t slot = (int16_t)swap_word(&p) * 4;
 

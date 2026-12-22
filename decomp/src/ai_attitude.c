@@ -21,9 +21,6 @@
  * rates they give. */
 #define RATE_P EF_F64(0x001284c4u)
 #define RATE_R EF_F64(0x001f71a8u)
-#define YAW_RATE EF_F64(0x001f7148u)
-#define PITCH_RATE EF_F64(0x001f7150u)
-#define ROLL_RATE EF_F64(0x001f7198u)
 #define RATE_P_SIGN EF_U8(0x001284cbu) /* sign byte of RATE_P */
 
 /* The demands the body rates follow with a lag. */
@@ -150,15 +147,15 @@ void integrate_ai_attitude_71cb8(void)
 	qs = g_body_rate_q * s;
 	sec = 1.0 / cos_b45a2(EF_F64(object + OBJECT_PITCH));
 	rc = RATE_R * c;
-	YAW_RATE = qs * sec + rc * sec;
-	PITCH_RATE = g_body_rate_q * c - RATE_R * s;
+	g_ai_yaw_rate = qs * sec + rc * sec;
+	g_ai_pitch_rate = g_body_rate_q * c - RATE_R * s;
 	t = tan_b45fa(EF_F64(object + OBJECT_PITCH));
-	ROLL_RATE = qs * t + RATE_P + rc * t;
+	g_ai_roll_rate = qs * t + RATE_P + rc * t;
 
 	dt = g_player_frame_seconds;
-	EF_F64(object + OBJECT_YAW) = YAW_RATE * dt + EF_F64(object + OBJECT_YAW);
-	EF_F64(object + OBJECT_PITCH) = PITCH_RATE * dt + EF_F64(object + OBJECT_PITCH);
-	EF_F64(object + OBJECT_ROLL) = dt * ROLL_RATE + EF_F64(object + OBJECT_ROLL);
+	EF_F64(object + OBJECT_YAW) = g_ai_yaw_rate * dt + EF_F64(object + OBJECT_YAW);
+	EF_F64(object + OBJECT_PITCH) = g_ai_pitch_rate * dt + EF_F64(object + OBJECT_PITCH);
+	EF_F64(object + OBJECT_ROLL) = dt * g_ai_roll_rate + EF_F64(object + OBJECT_ROLL);
 
 	/* Over the vertical: fold the pitch back and turn yaw and roll around. */
 	if (EF_F64(object + OBJECT_PITCH) > HALF_PI) {

@@ -1613,9 +1613,9 @@ addr	size	type	name	evidence	notes
 0x001a5290	32	int16_t[]	g_debrief_custom_player	cccc	one-based custom player index by absolute slot
 0x001a62f0	17 * count	char[][17]	g_custom_player_names	cccc	fixed-width custom player names
 0x00133338	4 * count	ef_addr32[]	g_debrief_role_strings	cccc	localized role formats
-0x001a3634	1	uint8_t	g_player_airborne	cccc	player airborne flag
+0x001a3634	1	uint8_t	g_player_on_ground	cccc	set while the player aircraft is on the ground
 0x00132ac2	1	uint8_t	g_campaign_ended	cccc	campaign end flag
-0x001f71d2	2	uint16_t	g_player_landed	cccc	landing flag
+0x001f71d2	2	uint16_t	g_player_has_flown	cccc	set once the player has left the ground; 0 scores the flight zero
 0x00126515	1	uint8_t	g_debrief_performance_pending	cccc	consume one performance update
 0x001251b0	variable	uint8_t[]	g_save_menu_cursor_sprite	27926	Mouse cursor image drawn over the save menu
 0x0019b3a0	variable	uint8_t[]	g_save_menu_cursor_background	2791f	Screen pixels saved beneath the mouse cursor
@@ -2522,3 +2522,342 @@ addr	size	type	name	evidence	notes
 0x00485924	4	ef_addr32	g_remote_script_cursor	0xf2b7c, 0xf3a1c	read position in g_remote_script
 0x00485928	4	ef_addr32	g_remote_script	0xf41dc, 0xf2b7c	text of the running overlay script
 0x004dd620	4	uint32_t	g_ail_trace_stream	0x101c54, 0x101ba8	stream of the AIL debug trace file
+0x00121e84	2	uint16_t	g_last_ordered_object	0x8cc4	last ordered object
+0x00121e8a	2	uint16_t	g_overview_flight_code	0x9820, 0xb1e0, 0xab74	code of the flight shown in the briefing overview
+0x00121e90	2	uint16_t	g_overview_flight_role	0x9820, 0xb1e0, 0xab74	overview flight role
+0x00121e97	1	uint8_t	g_briefing_target_window_open	campaign_briefing.c open_target_window, 0x9820, 0xab74	briefing target window open
+0x00121ec1	1	uint8_t	g_mission_clock_restart	0x3cfc0, mission_goals.c time_left, 0x11820	1: take the start time of the goals again
+0x00121ec2	1	uint8_t	g_mission_quota_reported	0x3cfc0, 0x11820	mission quota reported
+0x00121ec3	1	uint8_t	g_mission_landing_allowed	0x3cfc0, 0x11820	mission landing allowed
+0x00121ec4	1	uint8_t	g_mission_target_reported	0x3cfc0, 0x11820	mission target reported
+0x00122883	1	uint8_t	g_cursor_press_state	display_zoom.c press_button, 0x12318	0 held, 1 released, 2 repeating
+0x0012288e	2	uint16_t	g_cursor_display	display_zoom.c move_cursor	cursor display
+0x0012289c	2	int16_t	g_ticker_position	0x151f4	first shown character
+0x0012289e	1	uint8_t	g_full_screen_map_latched	0x151f4, 0x58f50, 0x58fa4	full screen map latched
+0x001228a0	1	uint8_t	g_ticker_repeat	0x151f4, low_helpers.c reset_dialog_latches, 0x151c8	restart when the text ran out
+0x001228a8	2	int16_t	g_ticker_remainder	0x151f4	ticks not yet scrolled
+0x00122dc8	4	uint32_t	g_hat_repeat_count	flight_input_dispatch.c update_joystick_hat	hat repeat count
+0x00123021	1	uint8_t	g_stores_glyph_height	0x1e7c0	stores glyph height
+0x00123767	1	uint8_t	g_view_failure	0x5951c	0xb blank, 0xe flickering
+0x00123790	1	uint8_t	g_left_display_enabled	0x2301c, 0x12ec8	left display enabled
+0x001237f8	1	uint8_t	g_engine_dial_built	0x2065c, 0x1fd88	engine dial built
+0x00123806	2	int16_t	g_wave_roll	0x233c4	image rows rolled up so far
+0x00123808	2	int16_t	g_wave_shear	0x233c4	horizontal shift of the first row
+0x0012380a	2	int16_t	g_wave_phase	0x233c4	index into the 0x141e08 table
+0x001251ac	1	uint8_t	g_rare_frame	0x90828, 0x26b60	set on about one frame in twenty
+0x00125848	1	uint8_t	g_connection_mode_was_3	0x49228	connection mode was 3
+0x00125ac6	2	int16_t	g_dial_x	0x387e0, 0x38750, 0x38be8	dial x
+0x00125ac8	2	int16_t	g_dial_y	0x387e0, 0x38750, 0x38be8	dial y
+0x00125aca	2	int16_t	g_dial_radius	0x387e0, 0x38750, 0x38be8	dial radius
+0x00125acc	1	uint8_t	g_dial_foreground	0x387e0, 0x38750, 0x38be8	dial foreground
+0x00125acd	1	uint8_t	g_dial_background	0x387e0, 0x38750	dial background
+0x00125ace	1	uint8_t	g_dial_shape	0x387e0, 0x38750	0 fan, 1 bar, else background only
+0x00125acf	1	int8_t	g_dial_text_slot	0x387e0, 0x38750	-1 = none
+0x00126350	1	uint8_t	g_ring_tables_ready	0x39960, 0x39a0c	ring tables ready
+0x00126358	4	int32_t	g_track_report_countdown	0x3a000	track report countdown
+0x001264e0	1	uint8_t	g_eject_key_presses	0x1d318, 0x97a4c, 0x183a0	counted by the eject key; keeps the dispatcher from switching to the external view
+0x0012651e	1	uint8_t	g_mission_decided	0x3cfc0, 0x11820	mission decided
+0x00127b2c	4	uint32_t	g_target_allocations	group_flights.c flight_alloc_targets	target allocations
+0x00127d00	1	uint8_t	g_script_returned	0x5273c, 0x527c4, 0x52a70	script returned
+0x00127d01	1	uint8_t	g_type_stored	0x51514, 0x5154c	type stored
+0x00127d02	1	uint8_t	g_world_stored	0x51230, 0x51268	world stored
+0x00127d03	1	uint8_t	g_way_stored	0x51180, 0x511b8	way stored
+0x00127d04	1	uint8_t	g_last_position_1_set	0x51628, 0x51958	last position 1 set
+0x00127d05	1	uint8_t	g_last_position_2_set	0x51628, 0x51958	last position 2 set
+0x00127d30	1	uint8_t	g_script_line_peeked	0x50e84, 0x50c70, 0x50ecc	script line peeked
+0x00127d9c	1	uint8_t	g_time_skip_allowed	0x53270, 0x53ecc	time skip allowed
+0x00127dbc	2	uint16_t	g_net_read_depth	0x581b0	nesting of get_net_data
+0x0012813c	4	uint32_t	g_cockpit_panels_drawn	0x58fa4, 0x7baa4	cockpit panels drawn
+0x00128151	1	uint8_t	g_full_map_enabled	0x58f50, 0x58fa4, 0x58d64	full map enabled
+0x00128156	2	int16_t	g_start_altitude	0x58d64, 0x2ab54	start altitude
+0x0012816a	2	uint16_t	g_last_panel_transition	0x58fa4	last panel transition
+0x00128234	2	int16_t	g_contact_blink_timer	cockpit_geometry.c prepare_cockpit_geometry, 0x616e4	counts down from 50 ticks
+0x00128236	2	int16_t	g_display_origin_x	display_zoom.c move_cursor, display_zoom.c draw_help_text, 0x12318	display origin x
+0x00128238	2	int16_t	g_display_origin_y	display_zoom.c move_cursor, display_zoom.c draw_help_text, 0x12318	display origin y
+0x0012823a	2	int16_t	g_display_text_origin_x	0x636e8	display text origin x
+0x0012823c	2	int16_t	g_display_text_origin_y	0x636e8, 0x6322c	display text origin y
+0x00128484	8	double	g_parasite_drag	0x6c92c	parasite drag
+0x00128494	8	double	g_lift_demand	0x6c92c	lift demand
+0x0012afd4	2	uint16_t	g_frame_ticks	0x7ac74, 0x53270, 0x53ecc	length of the last frame in ticks
+0x0012b056	2	int16_t	g_mission_list_count	0x7ca78, 0x7cc5c, 0x7bee8	mission list count
+0x0012b05c	2	uint16_t	g_enemy_view_pitch	gpw_windows.c AcceptCustom	enemy view pitch
+0x0012b05e	2	uint16_t	g_enemy_view_roll	gpw_windows.c AcceptCustom	enemy view roll
+0x0012b07c	4	uint32_t	g_view_sound_volume	0x80314, 0x801e4, 0x7ef14	view sound volume
+0x0012b084	4	int32_t	g_rolling_knots	0x7f850, 0x80120	rounded ground speed
+0x0012b088	1	uint8_t	g_rolling_sound_on	0x7f850, 0x80120	rolling sound on
+0x0012b089	1	uint8_t	g_rolling_start_played	0x7f850, 0x80120	rolling start played
+0x0012b0b8	4	uint32_t	g_view_sound_volume_sent	0x7ef14	view sound volume sent
+0x0012b0bc	2	uint16_t	g_view_sound_throttle_sent	0x7ef14	view sound throttle sent
+0x0012b0cc	4	int32_t	g_rolling_knots_sent	0x7f850	rolling knots sent
+0x0012b0fe	2	uint16_t	g_trail_speckle_index	0x80568	trail speckle index
+0x0012bd34	4	int32_t	g_gun_range	0x294ec	units of 2.4384 m
+0x0012d7aa	1	uint8_t	g_missile_warning	0x78b4c, misc_state.c clear_input_state_block, 0x88134	missile warning
+0x0012d7ab	1	uint8_t	g_missile_warning_radar	0x78b4c, misc_state.c clear_input_state_block, 0x88134	missile warning radar
+0x0012d7ac	1	uint8_t	g_missile_warning_infrared	0x78b4c, misc_state.c clear_input_state_block, 0x88134	missile warning infrared
+0x0012d7ae	2	int16_t	g_flare_stock	0x58d64, 0x1e7c0	flare stock
+0x0012d7b0	2	int16_t	g_chaff_stock	0x58d64, 0x1e7c0	chaff stock
+0x0012db6c	2	int16_t	g_live_object_cursor	0x8f384	live object cursor
+0x0012dc48	2	int16_t	g_view_transition_angle	0x913dc, 0x913dc	view transition angle
+0x0012dc6e	1	uint8_t	g_view_transition_slot	0x913dc	0xff none
+0x0012dc70	2	int16_t	g_view_transition_step	0x913dc, 0x913dc	0..15
+0x0012dc72	1	uint8_t	g_view_transition_active	0x93a8c, 0x913dc	view transition active
+0x0012dc82	1	uint8_t	g_view_transition_returning	0x913dc	view transition returning
+0x0012dc83	1	uint8_t	g_view_transition_instant	0x19054, 0x913dc	skip the blend
+0x0012dcb6	2	uint16_t	g_lost_target_view_timer	scene_view_dispatch.c key_view_countdown	ticks the view stays after its target is gone
+0x00132ac3	1	uint8_t	g_page_script_state	0xa1500, 0x9e7bc	page script state
+0x00132ac4	2	uint16_t	g_page_script_saved_value	0x9d834, 0x9e7bc	page script saved value
+0x00132ad0	2	uint16_t	g_page_script_saved_page	0x9d834, 0x9e7bc	page script saved page
+0x00132ae4	4	uint32_t	g_page_script_points_hook	0x7feb0, 0x9d834, 0x9e7bc	page script points hook
+0x00132ae8	4	uint32_t	g_page_script_pair_hook	0x9d834, 0x9e7bc	page script pair hook
+0x00132aec	4	uint32_t	g_page_script_idle_hook	0x9d834, 0x9e7bc	page script idle hook
+0x00136b6c	4	uint32_t	g_serial_control_list	serial_receive.c finish_packet	serial control list
+0x00136b7c	4	uint32_t	g_serial_data_list	serial_receive.c finish_packet	serial data list
+0x00137990	2	uint16_t	g_side_record_turn	0xc0b04	side record turn
+0x00146e30	2	uint16_t	g_side_to_move	0xc0b04	0 or 1
+0x0015906c	4	uint32_t	g_divide_handler_remove	0xc428d	divide handler remove
+0x00159070	2	uint16_t	g_renderer_data_selector	0xc428d	renderer data selector
+0x0015912c	2	int16_t	g_shape_detail_distance	0xc54ef, 0xc4565, shape_stream.c shape_stream_run	shape detail distance
+0x0015913e	1	uint8_t	g_shape_object_flags	shape_stream.c shape_stream_run, shape_stream.c begin_object_stream, shape_stream.c run_object_stream_axis	shape object flags
+0x0015af8c	4	uint32_t	g_scene_index_hook	0xc4db4, scene_swap.c convert_index	converts stream indices: 0xc53b4 biased or 0xc53cf absolute
+0x0015af90	2	uint16_t	g_scene_index_base	0xc53b4, scene_swap.c swap_command_stream	scene index base
+0x0015b5fa	1	uint8_t	g_fade_in_pending	0xca17c, 0xc9fc4, 0xc90b8	fade in pending
+0x0015bddc	4	uint32_t	g_sprite_colour	0x817a8, 0x288c8, 0x81680	sprite colour
+0x0015bde0	4	uint32_t	g_sprite_id	0x817a8, 0x288c8, 0x81680	low word: 1-based shape id
+0x0015bde4	4	uint32_t	g_sprite_frame	0x817a8, 0x288c8, 0x81680	sprite frame
+0x0015bde8	4	uint32_t	g_sprite_x	0x817a8, 0x288c8, 0x81680	sprite x
+0x0015bdec	4	uint32_t	g_sprite_y	0x817a8, 0x288c8, 0x81680	sprite y
+0x0015bdf0	4	uint32_t	g_sprite_z	0x817a8, 0x288c8, 0x81680	sprite z
+0x0015be0c	4	uint32_t	g_sprite_margin	0x817a8, 0x288c8, 0x81680	low word: view volume margin
+0x0015ee9a	2	uint16_t	g_use_data_directory	0xa9cd0, 0x283c8, 0x287bc	use data directory
+0x0015eec0	4	uint32_t	g_serial_settings	0xe06ac, 0xe0a90, 0xdf7b4	record address; +5 line control byte
+0x0015ef20	4	uint32_t	g_serial_tx_pointer	serial_transmit.c send_byte, 0xdf7b4	serial tx pointer
+0x0015ef24	4	uint32_t	g_serial_tx_left	0xdf7b4	serial tx left
+0x0015ef28	1	uint8_t	g_serial_tx_active	0xdf738, 0xdf7b4	serial tx active
+0x0015ef29	1	int8_t	g_serial_tx_segment	serial_transmit.c send_byte, 0xdf7b4	serial tx segment
+0x0015ef2c	4	uint32_t	g_serial_tx_saved_crc	0xdf7b4	serial tx saved crc
+0x0015ef30	4	uint32_t	g_serial_tx_crc	serial_transmit.c send_byte, 0xdf7b4	serial tx crc
+0x0015ef54	4	uint32_t	g_serial_rx_header	0xdf65c, 0xdf4f4, serial_receive.c finish_packet	serial rx header
+0x0015ef58	4	uint32_t	g_serial_rx_pointer	0xdf65c, 0xdf4f4, serial_receive.c next_segment	serial rx pointer
+0x0015ef5c	4	int32_t	g_serial_rx_left	0xdf65c, 0xdf4f4, serial_receive.c next_segment	serial rx left
+0x0015ef60	1	int8_t	g_serial_rx_segment	0xdf65c, 0xdf4f4, serial_receive.c finish_packet	serial rx segment
+0x0015ef64	4	uint32_t	g_serial_rx_sent_crc	serial_receive.c next_segment	serial rx sent crc
+0x0015ef68	4	uint32_t	g_serial_rx_crc	serial_receive.c receive_sync, serial_receive.c next_segment, serial_receive.c receive_data	serial rx crc
+0x0015ef6c	4	uint32_t	g_serial_rx_saved_crc	serial_receive.c next_segment	serial rx saved crc
+0x0015eff5	1	int8_t	g_serial_rx_packet	0xdf65c, 0xdf4f4, serial_receive.c receive_sync	-1 none
+0x0015f076	1	uint8_t	g_serial_sent_index	0xdf7b4	serial sent index
+0x0015f077	1	uint8_t	g_serial_tx_packet	0xdf7b4	serial tx packet
+0x0015f080	4	uint32_t	g_serial_link_detail	0xdf65c, 0xdf4f4, serial_receive.c next_segment	serial link detail
+0x0015f084	4	uint32_t	g_serial_link_event	0xdfeb8, serial_receive.c line_status, serial_receive.c receive_sync	serial link event
+0x0015f09c	2	uint16_t	g_serial_error_run	0xdfeb8, serial_receive.c line_status, serial_receive.c receive_sync	serial error run
+0x0015f09e	2	uint16_t	g_serial_tx_sent	serial_transmit.c send_byte, 0xdf7b4	serial tx sent
+0x0015f0a0	2	uint16_t	g_serial_line_errors	0xdfeb8, serial_receive.c line_status, serial_receive.c receive_sync	serial line errors
+0x0015f0a4	4	uint32_t	g_serial_fifo_size	0xe0870, 0xdf7b4	serial fifo size
+0x0015f684	1	uint8_t	g_serial_discard_count	0x15f5fd, 0xe0b10, 0xdfac8	serial discard count
+0x0015f685	1	uint8_t	g_serial_discarding	0x15f5fd, serial_receive.c line_status, 0xdfac8	serial discarding
+0x0015f697	1	uint8_t	g_serial_control_count	serial_receive.c finish_packet	serial control count
+0x0015f698	1	uint8_t	g_serial_data_count	serial_receive.c finish_packet	serial data count
+0x00161146	4	uint32_t	g_cpu_signature	0xf2819	CPUID leaf 1 EAX
+0x00161156	1	uint8_t	g_cpu_family	0xf2819, 0xf2800	3 = 386, 4 = 486, else CPUID family
+0x00161157	1	uint8_t	g_cpu_model	0xf2819	cpu model
+0x00161158	1	uint8_t	g_cpu_stepping	0xf2819	cpu stepping
+0x00161159	1	uint8_t	g_cpu_has_cpuid	0xf2819	cpu has cpuid
+0x0016115b	1	uint8_t	g_cpu_is_intel	0xf2819	cpu is intel
+0x0017cfb0	4	int32_t	g_clip_x_min	rect_clip.c outcode, 0xfe730, segment_boxes.c projection_hits	clip x min
+0x0017cfb4	4	int32_t	g_clip_x_max	rect_clip.c outcode, 0xfe730, segment_boxes.c projection_hits	clip x max
+0x0017cfb8	4	int32_t	g_clip_y_max	rect_clip.c outcode, 0xfe730, segment_boxes.c projection_hits	clip y max
+0x0017cfbc	4	int32_t	g_clip_y_min	rect_clip.c outcode, 0xfe730, segment_boxes.c projection_hits	clip y min
+0x0017d364	4	uint32_t	g_tracker_verbose	0x106dc4, 0x106d00, 0x106f10	tracker verbose
+0x00196fea	2	int16_t	g_aid_banner_countdown	0x3ea8, 0x3e54, 0x1b70	shown while >= 0
+0x00197085	1	uint8_t	g_aid_rule_set	0x20ec, 0x1f64, 0x1ef8	0xff selects the alternative table
+0x00197086	1	uint8_t	g_aid_rule_row	0x20ec, 0x1f64, 0x1ef8	aid rule row
+0x00197087	1	uint8_t	g_aid_alternative_set	0x20ec, 0x1f64, 0x1ef8	aid alternative set
+0x00197088	1	uint8_t	g_aid_rule	0x20ec, 0x3cf0, 0x3b58	0xff none
+0x001971b0	4	uint32_t	g_info_speed	avionics_target.c update_object_readouts, 0x5c354, 0x5c518	info speed
+0x0019721c	4	int32_t	g_waypoint_time	0x3d4b0, 0x598e8, 0x67d4	seconds to the waypoint at the current speed; -1 unknown
+0x00197224	4	uint32_t	g_info_heading_degrees	avionics_target.c update_object_readouts	info heading degrees
+0x0019722c	4	uint32_t	g_waypoint_distance	0x67d4, 0x59adc	waypoint distance
+0x0019723c	4	uint32_t	g_info_height	avionics_target.c update_object_readouts, 0x5acf0, 0x5f99c	info height
+0x00197257	1	uint8_t	g_tactical_overlay_enabled	0x6392c, 0x58fa4, 0x5f60	tactical overlay enabled
+0x00197258	1	uint8_t	g_info_category	avionics_target.c update_object_readouts, 0x6924, 0x5acf0	info category
+0x001972e4	2	int16_t	g_airbase_owner_limit	0x8748, 0x77a8	airbase owner limit
+0x0019768a	2	uint16_t	g_target_window_text	campaign_briefing.c open_target_window	target window text
+0x00197c20	4	int32_t	g_mission_decided_at	0x11820	clock in seconds
+0x00197c2f	1	uint8_t	g_hit_was_unguided	0x10750, combat_result.c credit_target_goals, 0x10a9c	hit was unguided
+0x00197c30	2	uint16_t	g_goal_start_hours	mission_goals.c time_left	goal start hours
+0x00197c32	2	int16_t	g_goal_start_minutes	mission_goals.c time_left	goal start minutes
+0x00197c34	2	int16_t	g_goal_start_seconds	mission_goals.c time_left	goal start seconds
+0x00197c40	2	uint16_t	g_cursor_drag_x	display_zoom.c press_button	cursor drag x
+0x00197c42	2	uint16_t	g_cursor_drag_y	display_zoom.c press_button	cursor drag y
+0x00197c44	2	uint16_t	g_cursor_drag_button	display_zoom.c press_button	cursor drag button
+0x00197de2	1	uint8_t	g_ticker_ended	0x151f4	ticker ended
+0x00198466	1	uint8_t	g_joystick_flags	flight_input_dispatch.c tick_input_repeat_actions, flight_input_dispatch.c update_analog_flight_input, flight_input_dispatch.c update_joystick_hat	joystick flags
+0x0019af70	8	double	g_object_frame_seconds	0x1d954, 0x1db08, 0x1dc20	object frame seconds
+0x0019b278	8	double	g_target_closing_speed	0x2479c	target closing speed
+0x0019b280	8	double	g_target_cross_speed	0x2479c	target cross speed
+0x0019b288	8	double	g_target_vertical_speed	0x2479c	target vertical speed
+0x0019b2a8	8	double	g_bearing_range_xy	object_bearing.c update_indexed_projection_globals, object_bearing.c test_indexed_spatial_overlap	bearing range xy
+0x0019b2b0	8	double	g_bearing_range_yz	object_bearing.c update_indexed_projection_globals	bearing range yz
+0x0019b2c8	8	double	g_target_axis_offset	0x2631c, 0x2479c	target axis offset
+0x0019b2d0	2	uint16_t	g_break_stage_saved_slot	0x257d0	break stage saved slot
+0x0019b2d2	2	uint16_t	g_attack_stage_saved_slot	0x25c98	attack stage saved slot
+0x0019bb50	4	int32_t	g_unit_last_distance	0x2d488	unit last distance
+0x0019bb54	4	int32_t	g_unit_capacity	0x2c358, 0x2aef8, 0x2ab54	unit capacity
+0x0019bf74	2	int16_t	g_mission_shape_count	0x2f740, mission_commands.c add_shape, mission_init.c reset_mission_state	mission shape count
+0x0019e54b	2	int16_t	g_general_view_page	0x2fbc4	general view page
+0x0019e555	1	uint8_t	g_key_view_subject_mode	0x1a2b8, 0x327e0, 0x326d8	key view subject mode
+0x0019e556	1	uint8_t	g_key_view_subject_track	0x1a2b8, 0x327e0, 0x326d8	key view subject track
+0x0019e582	4	uint32_t	g_key_view_focus_height	0x31b40, 0x31774, scene_view_dispatch.c key_view_countdown	key view focus height
+0x001a14fc	4	int32_t	g_formation_target_z	0x38284	formation target z
+0x001a1500	4	int32_t	g_formation_target_x	0x38284	formation target x
+0x001a2de0	1	uint8_t	g_tactical_page_kind	0x5951c, 0x3bf44	0 none, 1 plain, 2 with view
+0x001a2f28	8	double	g_player_ground_height	flight_snapshot.c copy_double, 0x5f698, 0x53ecc	player ground height
+0x001a35e6	2	int16_t	g_substep_clock	0x3dd30	substep clock
+0x001a3628	1	uint8_t	g_debug_taxi_slot	0x3f7fc, 0x175a4	debug taxi slot
+0x001a362d	1	uint8_t	g_drag_chute_fitted	0x52f38, 0x79d18, 0x1851c	jettisoning needs it and an open chute
+0x001a3631	1	uint8_t	g_drag_chute_open	cockpit_reset.c , flight_snapshot.c copy_double, 0x1851c	drag chute open
+0x001a363a	1	uint8_t	g_flight_frozen	0x52f38, 0x8e664, 0x1c780	flight frozen
+0x001a363d	1	uint8_t	g_drag_chute_released	cockpit_reset.c , 0x79d18, 0x1851c	drag chute released
+0x001a3645	1	uint8_t	g_weapons_armed	0x3cfc0, mission_loop.c run_frame, 0x8f644	weapons armed
+0x001a5502	4	uint32_t	g_picked_range	0x4e0d0, 0x4c78c, 0x4c900	picked range
+0x001a5506	4	uint32_t	g_planner_airbase_node	0x4d1ec, 0x4f8a8, 0x4ce4c	planner airbase node
+0x001a550a	4	uint32_t	g_planner_airbase	campaign_launch.c assign_campaign_groups, 0xb9c68, 0xc1438	record with the take-off slots
+0x001a550e	2	int16_t	g_planner_airbase_page	0x4ce4c, mission_planner_callbacks.c mpNextAssign	planner airbase page
+0x001a5541	1	uint8_t	g_planner_target_count	0x4d668, mission_planner_callbacks.c mpUpdateMap	planner target count
+0x001a5542	2	int16_t	g_planner_assignment_page	mission_planner_callbacks.c mpNextAssign, 0x4d668	planner assignment page
+0x001a559a	1	uint8_t	g_planner_target_kind	0x4db60, 0x4cff4, 0x4c78c	planner target kind
+0x001a55a1	1	uint8_t	g_planner_height_zoom	0x4eb78, mission_planner_callbacks.c mpClickWPHeight, mission_planner_callbacks.c reset_planner_state	0: 500 units per pixel, else 10
+0x001a58a4	4	uint32_t	g_script_return_value_address	0x52a70	script return value address
+0x001a5a84	2	int16_t	g_player_plane_index	0x791e0, 0x58d64, 0x17f10	player plane index
+0x001a5a90	1	uint8_t	g_complete_kind	0x517b0, mission_init.c reset_mission_state	complete kind
+0x001a5a91	4	uint32_t	g_complete_value	0x517b0	complete value
+0x001a5a95	4	uint32_t	g_complete_text	0x517b0	complete text
+0x001a5a9c	1	uint8_t	g_world_theatre	0x512a8, mission_init.c reset_mission_state	world theatre
+0x001a5a9d	1	uint8_t	g_start_landed	0x3cd9c, 0x39254, 0x515ac	start landed
+0x001a5aa0	1	uint8_t	g_semaphore_count	0x3cf08, 0x3cfc0, mission_commands.c semaphore_entry	semaphore count
+0x001a5aa1	1	uint8_t	g_message_count	0x3db9c, 0x5202c, mission_init.c reset_mission_state	message count
+0x001a6634	2	uint16_t	g_impact_cursor	0x1df90, 0x56084, 0x888cc	impact cursor
+0x001a6636	2	uint16_t	g_tactical_labels_enabled	0x5d520, 0x19c7c, 0x3cfc0	tactical labels enabled
+0x001a6668	1	uint8_t	g_net_sender	0x54eb4, 0x54f04, 0x55144	sender of the packets being read
+0x001a6669	1	uint8_t	g_net_stop	0x54eb4, 0x54f04, 0x581b0	stop reading this slot
+0x001a666a	1	uint8_t	g_message_channel	flight_key_actions.c open_tactical_text_entry, 0x5e87c, 0x5e664	message channel
+0x001a6d02	2	int16_t	g_sprite_font_id	0x15910	sprite font id
+0x001a7d14	4	int32_t	g_radar_own_z	0x610a8, 0x61dd8	radar own z
+0x001a7d18	4	int32_t	g_radar_own_x	0x610a8, 0x61dd8	radar own x
+0x001a81ac	2	uint16_t	g_ranked_top_id	0x633ac	ranked top id
+0x001a81d6	2	int16_t	g_ranked_contact_count	0x5d1c4, radar_pages.c plot_contacts, 0x633ac	ranked contact count
+0x001a81df	1	uint8_t	g_radar_page_mode	radar_pages.c page_begin, 0x5fd28, 0x60310	radar page mode
+0x001a81e0	1	uint8_t	g_contact_symbol_size	cockpit_geometry.c prepare_cockpit_geometry, 0x616e4	contact symbol size
+0x001a81e1	1	uint8_t	g_radar_jammed	0x62454, 0x5acf0, 0x5f99c	radar jammed
+0x001a81e3	1	uint8_t	g_ranked_contacts_changed	0x633ac	ranked contacts changed
+0x001a8218	4	uint32_t	g_ground_target_candidate	0x65960, ground_pick.c clear_targets, 0x65e10	ground target candidate
+0x001a8240	2	int16_t	g_radar_zoom_target	cockpit_geometry.c prepare_cockpit_geometry, 0x65960, 0x65d18	-1 none
+0x001a8245	1	uint8_t	g_last_panel_mode	0x65960, 0x66548	last panel mode
+0x001f6f80	8	double	g_chase_height_offset	0x6e3e0	chase height offset
+0x001f6fb8	8	double	g_stores_drag	ai_flight_step.c , 0x6c92c	stores drag
+0x001f7090	8	double	g_pursuit_heading_error	0x24f94, 0x6eaf4	pursuit heading error
+0x001f70a8	8	double	g_chase_height_delta	0x6ebe0	chase height delta
+0x001f70b8	8	double	g_bank_limit	ai_flight_step.c , 0x24f94, 0x6eaf4	bank limit
+0x001f70c8	8	double	g_turn_limit_low	0x6bd88, 0x6c92c	lower pitch rate limit
+0x001f70d8	8	double	g_leader_bearing	0x24f94	leader bearing
+0x001f7148	8	double	g_ai_yaw_rate	0x71cb8	ai yaw rate
+0x001f7150	8	double	g_ai_pitch_rate	0x71cb8	ai pitch rate
+0x001f7168	8	double	g_drag_coefficient	ai_flight_step.c , 0x6c92c	drag coefficient
+0x001f7190	8	double	g_induced_drag	ai_flight_step.c , 0x6c92c	induced drag
+0x001f7198	8	double	g_ai_roll_rate	0x71cb8	ai roll rate
+0x001f88f2	2	int16_t	g_cockpit_panel_y	0x151f4, 0x7687c, 0x76a20	cockpit panel y
+0x001f88f4	2	int16_t	g_cockpit_panel_x	0x151f4, 0x76a20, 0x58fa4	cockpit panel x
+0x001f88f8	2	int16_t	g_cockpit_panel_shown_y	0x7687c, 0x58d64	cockpit panel shown y
+0x001f88fc	1	uint8_t	g_cockpit_panel_settle_frames	0x7687c, 0x58d64, 0x91c98	cockpit panel settle frames
+0x001f8d58	1	uint8_t	g_skip_screen	0x79128, 0x78934, 0x7e8c0	skip screen
+0x001f8f70	4	uint32_t	g_mission_list_cursor	0x7bee8	parse position in the loaded file
+0x001f8fda	2	int16_t	g_debrief_percent	0x7bc40	debrief percent
+0x001f907c	4	uint32_t	g_view_sound_distance	rolling_sound.c view_unit_source, 0x7ef14	squared
+0x001f9080	4	int32_t	g_view_sound_pitch	0x7ef14	view sound pitch
+0x0020f154	4	uint32_t	g_followed_weapon	0x92668, 0x1b49c, 0x88574	object the weapon view follows
+0x0020f19e	2	int16_t	g_player_gun_rounds	0x87700, 0x86110, mission_goals.c stores_spent	player gun rounds
+0x0021433c	4	uint32_t	g_follow_camera_distance	0x95ae0, scene_view_dispatch.c start_follow_camera	follow camera distance
+0x002143e8	4	uint32_t	g_mission_end_timer	0x919d4, 0x9775c, 0x3dd30	mission end timer
+0x00214440	4	int32_t	g_flyby_camera_y	0x94d08, 0x74228	flyby camera y
+0x00214444	4	int32_t	g_flyby_camera_z	0x94d08, 0x74228	flyby camera z
+0x00214468	2	uint16_t	g_follow_camera_roll	0x95ae0, scene_view_dispatch.c start_follow_camera	follow camera roll
+0x00214547	1	uint8_t	g_view_transition_enabled	0x93a8c, 0x95e58	view transition enabled
+0x0021454a	1	uint8_t	g_view_external	0x94d08, 0x75f00, 0x7f9e4	view from outside the aircraft
+0x00214558	4	uint32_t	g_last_player_height	scene_view_dispatch.c track_player_motion	last player height
+0x0040cfd8	2	int16_t	g_share_nato	0x9a6fc, summary_screen.c sumgengraph	share nato
+0x0040cfda	2	int16_t	g_share_neutral	0x9a6fc, summary_screen.c sumgengraph	share neutral
+0x0040cfdc	2	int16_t	g_share_enemy	0x9a6fc, summary_screen.c sumgengraph	share enemy
+0x00417150	2	uint16_t	g_page_script_resume_a	0x9f664, 0x9e7bc	page script resume a
+0x00417152	2	uint16_t	g_page_script_resume_b	0x9e7bc	page script resume b
+0x0041722c	4	uint32_t	g_page_script_last_entry	page_script.c entry_byte_equals, page_script.c mark_resume, 0x9e7bc	page script last entry
+0x00417230	2	uint16_t	g_page_script_test_value	page_script.c entry_word_equals, 0x9e7bc	page script test value
+0x00417232	2	int16_t	g_page_script_test_index	page_script.c entry_word_equals	page script test index
+0x00417234	4	uint32_t	g_page_script_last_slot	page_script.c entry_word_equals, 0x9e7bc	page script last slot
+0x00417248	2	int16_t	g_page_script_equal_skip	0x9e7bc	page script equal skip
+0x0041724a	2	int16_t	g_page_script_unequal_skip	0x9e7bc	page script unequal skip
+0x004191fc	4	uint32_t	g_flow_list_head	0xaaa50, 0xaa1e4, 0xaa3dc	flow list head
+0x0041ed64	1	uint8_t	g_gui_icon_template_kind	0xa7604, gui_definition_read.c start_gui_system_icon, gui_definition_read.c name_gui_system_icon	low 5 bits
+0x0041eea4	4	uint32_t	g_gui_clock	0xac5f8, 0xacfb8	centiseconds
+0x0041eeb2	2	uint16_t	g_gui_drag_start_x	0xacfb8	gui drag start x
+0x0041eec6	2	uint16_t	g_gui_icon_number	0xa6b28, 0xa61ec	gui icon number
+0x0041ef02	2	uint16_t	g_gui_drag_dy	0xacfb8	gui drag dy
+0x0041ef04	2	uint16_t	g_gui_drag_dx	0xacfb8	gui drag dx
+0x0041f2dd	1	uint8_t	g_gui_placed_in_front	0xf6174, 0xa61ec, 0xf7424	gui placed in front
+0x0041f3a4	4	uint32_t	g_iff_decode_row	0xc3430, 0xc34cc	iff decode row
+0x0041f3c4	4	uint32_t	g_iff_header_check	0xc3430, 0xc36b4, 0xc34cc	iff header check
+0x0041f3cc	4	uint32_t	g_iff_close	0xc3430, 0xc34cc	iff close
+0x004208d0	4	int32_t	g_line_major	0xcf050, 0xcf3a4	line major
+0x004208d4	4	int32_t	g_line_minor	0xcf050, 0xcf3a4	line minor
+0x004208d8	4	int32_t	g_line_minor_step	0xcf050, 0xcf3a4	line minor step
+0x004208dc	4	int32_t	g_line_sign_x	0xcf3a4	line sign x
+0x004208e0	4	int32_t	g_line_sign_y	0xcf3a4	line sign y
+0x004208f0	4	int32_t	g_tile_hit_x	0xcff80, 0xd0278	tile hit x
+0x004208f4	4	int32_t	g_tile_hit_y	0xcff80, 0xd0278	tile hit y
+0x004208f8	4	int32_t	g_tile_hit_z	0xcff80, 0xd0278	tile hit z
+0x004208fc	4	int32_t	g_tile_result_y	0x7b3fc, 0xd0278	tile result y
+0x00420900	4	int32_t	g_tile_result_z	0x7b3fc, 0xd0278	tile result z
+0x0042090c	4	int32_t	g_tile_result_x	0x7b3fc, 0xd0278	relative to the tile origin
+0x00420998	4	uint32_t	g_render_span_argument	0xd27c4, 0xd2e88, 0xd2fb0	render span argument
+0x00420a80	1	uint8_t	g_attitude_frozen	0xd6090, flight_key_actions.c toggle_attitude_freeze	attitude frozen
+0x00420e0c	4	uint32_t	g_sfx_driver_handle	0xd6e58, 0xd73f0, 0xd7418	sfx driver handle
+0x00425af0	4	uint32_t	g_level_text_line_start	0xdbdd0, level_text.c run_lines	level text line start
+0x0042611c	2	int16_t	g_cd_first_track	cd_track_table.c fill_cd_track_starts, 0xddd48	cd first track
+0x00426122	2	int16_t	g_cd_track_count	cd_track_table.c fill_cd_track_starts, cd_track_table.c play_next_cd_track, cd_track_table.c play_previous_cd_track	cd track count
+0x00431fd0	8	double	g_flight_time	0xe6990	flight time
+0x00432f40	8	double	g_normal_load	flight_save.c copy_dwords, 0x1098f0	normal load
+0x004331c3	8	double	g_snapshot_airspeed	0xe4340, 0x7957c, 0x53ecc	snapshot airspeed
+0x004332c8	1	uint8_t	g_flight_restore_pending	0xe70fc, 0xe740c, 0x79d18	flight restore pending
+0x004332d1	1	uint8_t	g_saved_drag_chute_fitted	0xe740c, 0x79d18	saved drag chute fitted
+0x0043330a	1	uint8_t	g_saved_on_ground	0xe740c, 0x79d18	the flight starts on the ground
+0x0043330b	1	uint8_t	g_saved_flight_model	0xe740c, 0x79d18	saved flight model
+0x0043399c	1	uint8_t	g_flight_model_frozen	0xd6090, flight_inputs.c , 0xe78b4	flight model frozen
+0x0043399d	1	uint8_t	g_flight_attitude_mode	0xd6090, 0xe740c, 0xe9c00	flight attitude mode
+0x00464370	4	uint32_t	g_line_shape_x	line_3d.c place_point, 0xe8484, 0xe8368	line shape x
+0x00464374	4	uint32_t	g_line_shape_y	line_3d.c place_point, 0xe8484, 0xe8368	line shape y
+0x00464378	4	uint32_t	g_line_shape_z	line_3d.c place_point, 0xe8484, 0xe8368	line shape z
+0x0046437c	1	uint8_t	g_line_shape_rotation	line_3d.c place_point, 0xe8484, 0xe8368	line shape rotation
+0x0046437d	1	uint8_t	g_line_colour_a	0xe81b0, 0x46437d	line colour a
+0x0046437e	1	uint8_t	g_line_colour_b	0xe81b0, 0x46437d	line colour b
+0x00485fa0	4	uint32_t	g_texture_window_base	0xfc9f8, 0xfc9b0	texture window base
+0x00485fa8	2	uint16_t	g_texture_window_selector	0xfc9f8, 0xfc9b0, renderer_streams.c render_textured_stream	texture window selector
+0x00485fe0	4	int32_t	g_span_shade_right	0xd4430, 0xd44b0, 0xff214	16.16
+0x00485ff8	4	int32_t	g_span_shade_left	0xd4430, 0xd44b0, 0xff214	16.16
+0x004dd7cc	4	uint32_t	g_dig_service_rate	0x105e38, 0x1046c4, 0x1041e4	AIL preference
+0x004dd7d0	4	uint32_t	g_dig_rate_preference	dig_format.c pick_rate	0..2 picks a rate, else Hz
+0x004dd7d4	4	int32_t	g_dig_buffer_size	0x105e38, 0x10585c	AIL preference
+0x004dd7d8	4	int32_t	g_dig_latency	0x10585c	milliseconds
+0x004dd7dc	4	int32_t	g_dig_samples	0x105e38	AIL preference
+0x004dd7e8	4	uint32_t	g_dig_use_stereo	0x10585c	AIL preference
+0x004dd7ec	4	uint32_t	g_dig_use_16_bits	0x10585c	AIL preference
+0x004dd7f8	4	int32_t	g_xmidi_service_rate	0x1133f8, xmidi_service.c set_time_signature	ticks per second
+0x004dd7fc	4	int32_t	g_xmidi_sequences	0x1133f8	AIL preference
+0x004dd800	4	uint32_t	g_xmidi_volume	ail_driver.c reset_channel, 0x113d10	AIL preference
+0x004dd80c	4	uint32_t	g_xmidi_bend_range	ail_driver.c reset_channel	AIL preference
+0x004dd810	4	uint32_t	g_xmidi_scan_io	ail_driver.c reset_channel, 0x1133f8, ail_driver.c fail_dig_install	1 = try the driver's own list
+0x004ddcb4	4	uint32_t	g_xmidi_channel	0x111c90, 0x114ad8, xmidi_service.c channel_event	xmidi channel
+0x004ddcb8	4	uint32_t	g_xmidi_quarter_rate	0x111c90, 0x114ad8, xmidi_service.c set_time_signature	xmidi quarter rate
+0x004ddcc0	4	uint32_t	g_xmidi_status	0x111c90, 0x114ad8, xmidi_service.c channel_event	xmidi status
+0x004ddcc4	4	uint32_t	g_xmidi_event_length	0x111c90, 0x114ad8, xmidi_service.c meta_event	xmidi event length
+0x004ddcc8	4	uint32_t	g_xmidi_meta_type	0x111c90, 0x114ad8, xmidi_service.c meta_event	xmidi meta type
+0x004ddccc	4	uint32_t	g_xmidi_sequence	0x111c90, 0x114ad8, xmidi_service.c release_expired_notes	xmidi sequence
+0x004ddcd8	4	uint32_t	g_xmidi_sequences_left	0x111c90, 0x114ad8, 0x112c10	xmidi sequences left
+0x004ddcdc	4	uint32_t	g_xmidi_stream_ended	0x111c90, 0x114ad8, xmidi_service.c end_of_track	xmidi stream ended

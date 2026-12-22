@@ -11,7 +11,6 @@
 
 #define AUTOPILOT_HOLD 0x00433979u   /* input 0x4338e5 */
 #define FREEZE_INPUTS 0x0043397fu
-#define RESTORE_STATE 0x004332c8u
 
 struct copy {
     uint32_t dst;
@@ -104,7 +103,7 @@ void load_flight_inputs_e70fc(void)
     copy_table(input_bytes, COUNT(input_bytes), 1u);
     if (EF_U8(AUTOPILOT_HOLD) != 0u)
         copy_words(0x004321b0u, 0x004338ffu, 6u);
-    restore = EF_U8(RESTORE_STATE);
+    restore = g_flight_restore_pending;
     copy_table(model_doubles, COUNT(model_doubles), 8u);
     copy_table(model_bytes, COUNT(model_bytes), 1u);
     if (restore != 0u)

@@ -13,7 +13,6 @@
 #define SPRITE_SOURCE_Y      0x4u
 #define SPRITE_WIDTH         0x6u
 #define SPRITE_HEIGHT        0x8u
-#define FADE_PENDING         EF_U8(0x0015b5fau)
 #define FADE_PALETTE         0x004195d0u
 #define SPRITE_STRIDE        0x100u
 
@@ -60,8 +59,8 @@ void present_frame_c9fc4(void)
 		                          SPRITE_STRIDE);
 	}
 	toggle_page_dc250();
-	if (FADE_PENDING != 0u) {
-		FADE_PENDING = 0;
+	if (g_fade_in_pending != 0u) {
+		g_fade_in_pending = 0;
 		fade_palette_in_de580(FADE_PALETTE);
 	}
 	if (cursor_shown())

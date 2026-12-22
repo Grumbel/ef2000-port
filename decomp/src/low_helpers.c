@@ -86,9 +86,9 @@ uint8_t read_event_slot_byte(int16_t index)
  * constant byte 0x181730 copied to 0x197c50. */
 void reset_dialog_latches(void)
 {
-    EF_U8(0x0012289eu) = 1;
+    g_full_screen_map_latched = 1;
     EF_U8(0x0012289fu) = 0;
-    EF_U8(0x001228a0u) = 0;
+    g_ticker_repeat = 0;
     EF_U8(0x00197c50u) = EF_U8(0x00181730u);
 }
 
@@ -190,7 +190,7 @@ void forward_if_flag_1357c8(void)
 void install_callback_53ecc(void)
 {
     EF_U32(0x001a1780u) = 0x00053eccu;
-    EF_U8(0x001a363au) = 0;
+    g_flight_frozen = 0;
 }
 
 /* 0x3bd28, 34 bytes. Grid row byte +0x1a in 0x0a..0x0c returns 0, else 1. */

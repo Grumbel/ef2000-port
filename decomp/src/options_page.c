@@ -55,7 +55,6 @@
 #define OPTIONS_PICTURE_ERROR 0x00186240u
 
 /* Sound driver state behind the volume wrappers. */
-#define SFX_DRIVER_HANDLE EF_U32(0x00420e0cu)
 
 /* The original's double constants, stored to the last bit as they are. */
 #define JOYSTICK_SLIDER_SCALE 0.1212121212121212 /* 0x1861d4 */
@@ -142,7 +141,7 @@ uint32_t sfx_volume_d73f0(void)
 {
     if (g_sfx_driver_ready == 0u)
         return 0u;
-    return trace_call_102acc(SFX_DRIVER_HANDLE);
+    return trace_call_102acc(g_sfx_driver_handle);
 }
 
 /* 0xd7418, 63 bytes. Set the sound effect volume (0..127) and remember it. */
@@ -150,7 +149,7 @@ void set_sfx_volume_d7418(int32_t volume)
 {
     if (g_sfx_driver_ready == 0u || volume > 0x7f || volume < 0)
         return;
-    trace_call_102a98(SFX_DRIVER_HANDLE, (uint32_t)volume);
+    trace_call_102a98(g_sfx_driver_handle, (uint32_t)volume);
     g_ui_status_flag_a = (uint8_t)volume;
 }
 

@@ -102,14 +102,14 @@ void record_flight_snapshot_791e0(void)
             EF_U32(control_dwords[i].dst) = EF_U32(control_dwords[i].src);
     }
     copy_double(0x00433921u, 0x001a3118u);
-    EF_U16(0x00433840u) = EF_U16(0x001a5a84u);
+    EF_U16(0x00433840u) = (uint16_t)g_player_plane_index;
     g_reset_accumulator_c[0] = 0u;
     g_reset_accumulator_c[1] = 0u;
     EF_U8(0x00433918u) = 1u;
     EF_U8(0x00433917u) = 1u;
     EF_U8(0x00433939u) = 0u;
     copy_double(0x00433931u, 0x001a3128u);
-    EF_U8(0x00433972u) = EF_U8(0x001a363au);
+    EF_U8(0x00433972u) = g_flight_frozen;
     copy_double(0x004338d1u, 0x0012653cu);
     EF_U8(0x00433973u) = g_base_contact_blocked;
     EF_U8(0x00433974u) = g_linked_session;

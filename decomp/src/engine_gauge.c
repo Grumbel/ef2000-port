@@ -5,11 +5,11 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* The dial is an arc of 20 points on two ellipses, built by 0x1fd88 from
  * the radii at 0x1237fa (outer) and 0x1237fc (inner); each point is an
  * x, y word pair relative to the dial centre. */
-#define DIAL_BUILT EF_U8(0x001237f8u)
 #define OUTER_X(i) EF_S16(0x0019b030u + (uint32_t)((int32_t)(i) * 4))
 #define OUTER_Y(i) EF_S16(0x0019b032u + (uint32_t)((int32_t)(i) * 4))
 #define INNER_X(i) EF_S16(0x0019b080u + (uint32_t)((int32_t)(i) * 4))
@@ -71,7 +71,7 @@ void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, 
 	uint8_t colour;
 	int32_t width;
 
-	if (DIAL_BUILT == 0u)
+	if (g_engine_dial_built == 0u)
 		build_circle_1fd88();
 	quad.corners = 4;
 	if (large != 0u) {

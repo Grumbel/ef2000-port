@@ -11,7 +11,6 @@
 
 #define SKIP_TO_START EF_U8(0x001f9010u)  /* skip to the player's start time */
 #define SKIP_ABORT EF_U8(0x001f9011u)
-#define SKIP_SCREEN EF_U8(0x001f8d58u)
 #define SKIP_SCREEN_DONE 0xdcu
 
 #define MISSION_CLOCK 0x0012583cu
@@ -78,7 +77,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 	if (g_local_player != 0u)
 		return refuse(MSG_CANNOT_SKIP);
 
-	SKIP_SCREEN = 0;
+	g_skip_screen = 0;
 	stop = 0;
 	SKIP_ABORT = 0;
 	elapsed = 0;
@@ -138,7 +137,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 		wait_for_counter_15f748(1);
 	}
 	flush_pending_bytes_a3f30();
-	SKIP_SCREEN = SKIP_SCREEN_DONE;
+	g_skip_screen = SKIP_SCREEN_DONE;
 	g_time_skip_running = 0;
 	return 1u;
 }

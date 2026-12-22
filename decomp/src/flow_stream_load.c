@@ -8,8 +8,6 @@
 #include "ef_globals.h"
 
 
-#define LIST_HEAD            EF_U32(0x004191fcu)
-
 #define LIST_RECORD_SIZE     0x1eu
 #define STRIP_SIZE           0x19u
 #define STRIP_FIRST_NODE     0x08u   /* dword */
@@ -96,7 +94,7 @@ void load_flow_stream_aaa50(uint32_t handle)
 	uint16_t i, j;
 	ef_addr32 strip;
 
-	LIST_HEAD = 0;
+	g_flow_list_head = 0;
 	guest_fn_9cde8(ef_guest_address(&list_count), 2u, handle);
 	seek_context_9cee8((uint32_t)list_count * LIST_RECORD_SIZE, handle);
 	g_parser_group_head = 0;

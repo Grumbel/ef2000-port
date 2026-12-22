@@ -16,9 +16,7 @@
 
 #define GUI_CONTEXT_WINDOW 1u
 #define GUI_CONTEXT_ICON 2u
-#define GUI_PLACED_IN_FRONT EF_U8(0x0041f2ddu)
 #define GUI_WINDOW_TABLE 0x0041edfcu            /* 1-based pointer table */
-#define GUI_ICON_NUMBER EF_U16(0x0041eec6u)     /* icons in this window */
 #define GUI_DEFAULTS 0x0041ec28u                /* icon defaults record */
 #define GUI_TEMPLATE 0x0041ecd8u                /* next system icon */
 #define GUI_OFF_SPRITE 0x0041ef98u              /* template sprite names */
@@ -33,7 +31,6 @@
 #define CFG_LINE ((uint32_t)EF_U16(0x0016007cu))
 #define CFG_KEY 0x00464396u
 
-#define TEMPLATE_KIND EF_U8(0x0041ed64u)        /* icon +0x8c, low 5 bits */
 
 static void copy_guest_bytes(ef_addr32 destination, ef_addr32 source, uint32_t count)
 {
@@ -50,7 +47,7 @@ void report_gui_window_parameter_f614c(void)
 /* 0xf6174, 51 bytes. Report a window position given after "InFrontOf". */
 void report_gui_late_position_f6174(void)
 {
-    if (GUI_PLACED_IN_FRONT != 0u)
+    if (g_gui_placed_in_front != 0u)
         GUI_REPORT3(0x00192cf8u, g_cfg_file_name, CFG_LINE, g_gui_window);
 }
 
@@ -124,7 +121,7 @@ ef_addr32 append_gui_icon_a6b28(ef_addr32 window)
     ef_addr32 icon;
 
     g_gui_entries_defined = entries;
-    GUI_ICON_NUMBER = (uint16_t)(GUI_ICON_NUMBER + 1u);
+    g_gui_icon_number = (uint16_t)(g_gui_icon_number + 1u);
     if (entries > g_gui_entries_counted)
         GUI_REPORT2(0x0018d170u, (uint32_t)entries, (uint32_t)g_gui_entries_counted);
     icon = alloc_zeroed_ab840(GUI_ICON_SIZE);
@@ -140,7 +137,7 @@ ef_addr32 append_gui_icon_a6b28(ef_addr32 window)
     }
     clamp_box_to_container_a69d0(window, icon);
     copy_blocks_e9a24(GUI_ICON_SIZE, GUI_TEMPLATE, icon);
-    EF_U16(icon + 0x25u) = GUI_ICON_NUMBER;
+    EF_U16(icon + 0x25u) = g_gui_icon_number;
     EF_U32(icon + 0x21u) = 0u;
     EF_U32(icon + 0x51u) = g_gui_window;
     EF_U8(icon + 0x50u) = EF_U8(g_gui_window + 0x10u);
@@ -168,7 +165,7 @@ void define_gui_window_a61ec(void)
             GUI_REPORT3(0x0018d094u, g_cfg_file_name, CFG_LINE, CFG_TEXT);
     }
     g_gui_section = GUI_CONTEXT_WINDOW;
-    GUI_ICON_NUMBER = 0u;
+    g_gui_icon_number = 0u;
     g_gui_windows_defined = (uint16_t)(g_gui_windows_defined + 1u);
     reset_gui_icon_defaults_a7754();
     if (g_gui_windows_defined > g_gui_windows_counted)
@@ -193,7 +190,7 @@ void define_gui_window_a61ec(void)
     EF_U32(window + 0x9fu) = 0u;
     EF_U8(window + 0x10u) = (uint8_t)g_gui_windows_defined;
     EF_U32(window + 0xa3u) = 0x3ff00000u;   /* high dword of 1.0 */
-    GUI_PLACED_IN_FRONT = 0u;
+    g_gui_placed_in_front = 0u;
     EF_U8(window + 0xc4u) = (uint8_t)((EF_U8(window + 0xc4u) & 0xf8u) | 3u);
     EF_U32(window + 0x95u) = g_selected_title_bitmap;
     EF_U16(window + 0x99u) = (uint16_t)g_selected_title_width;
@@ -226,7 +223,7 @@ void define_gui_icon_a7604(void)
     g_gui_section = GUI_CONTEXT_ICON;
     reset_gui_icon_template_a6ab4();
     copy_gui_icon_defaults_a786c(GUI_TEMPLATE);
-    TEMPLATE_KIND &= 0xe0u;
+    g_gui_icon_template_kind &= 0xe0u;
     copy_string_9d749(0x0041ed17u, CFG_TEXT);
     EF_U32(0x0041ed72u) = g_selected_title_bitmap;
     EF_U16(0x0041ed76u) = (uint16_t)g_selected_title_width;
@@ -601,7 +598,7 @@ void style_gui_system_icon_f6dd0(ef_addr32 icon)
 static void start_gui_system_icon(uint8_t kind)
 {
     reset_gui_icon_template_a6ab4();
-    TEMPLATE_KIND = (uint8_t)((TEMPLATE_KIND & 0xe0u) | kind);
+    g_gui_icon_template_kind = (uint8_t)((g_gui_icon_template_kind & 0xe0u) | kind);
     style_gui_system_icon_f6dd0(GUI_TEMPLATE);
 }
 
@@ -611,7 +608,7 @@ static void name_gui_system_icon(ef_addr32 name, uint32_t name_size,
                                  ef_addr32 on_sprite, uint32_t on_size)
 {
     EF_U32(0x0041ed6du) =
-        EF_U32(GUI_SYSTEM_ICON_ROUTINES + (uint32_t)(TEMPLATE_KIND & 0x1fu) * 4u);
+        EF_U32(GUI_SYSTEM_ICON_ROUTINES + (uint32_t)(g_gui_icon_template_kind & 0x1fu) * 4u);
     copy_guest_bytes(0x0041ed17u, name, name_size);
     if (off_size != 0u)
         copy_guest_bytes(GUI_OFF_SPRITE, off_sprite, off_size);
@@ -632,7 +629,7 @@ void define_gui_title_f6924(void)
     reset_gui_icon_template_a6ab4();
     EF_U16(0x0041ece6u) = 0x1010u;
     EF_U16(0x0041ece8u) = 0x2024u;
-    TEMPLATE_KIND = (uint8_t)((TEMPLATE_KIND & 0xe0u) | 9u);
+    g_gui_icon_template_kind = (uint8_t)((g_gui_icon_template_kind & 0xe0u) | 9u);
     EF_U16(0x0041ecdeu) = 0x12u;
     EF_U8(0x0041ecf6u) &= 0xc7u;
     g_gui_part_routine = 0x000e1d14u;
@@ -729,10 +726,10 @@ static void start_gui_scroll_part(uint8_t set, uint8_t keep, ef_addr32 routine)
 
     reset_gui_icon_template_a6ab4();
     size_gui_system_icon_f6dbc(GUI_TEMPLATE);
-    kind = (uint8_t)(TEMPLATE_KIND | set);
-    TEMPLATE_KIND = kind;
+    kind = (uint8_t)(g_gui_icon_template_kind | set);
+    g_gui_icon_template_kind = kind;
     g_gui_part_routine = routine;
-    TEMPLATE_KIND = (uint8_t)(kind & keep);
+    g_gui_icon_template_kind = (uint8_t)(kind & keep);
     EF_U32(0x0041ed6du) =
         EF_U32(GUI_SYSTEM_ICON_ROUTINES + (uint32_t)(kind & set) * 4u);
 }
@@ -747,13 +744,13 @@ static void append_gui_scroll_slider(uint8_t set, uint8_t keep, ef_addr32 routin
     size_gui_system_icon_f6dbc(GUI_TEMPLATE);
     EF_U16(0x0041ece0u) = 0xc6u;
     g_gui_part_routine = routine;
-    kind = (uint8_t)(TEMPLATE_KIND | set);
-    TEMPLATE_KIND = kind;
+    kind = (uint8_t)(g_gui_icon_template_kind | set);
+    g_gui_icon_template_kind = kind;
     EF_U8(0x0041ecf6u) = (uint8_t)((EF_U8(0x0041ecf6u) & 0xc0u) | 0x1bu);
     EF_U8(0x0041ed59u) = 0x3fu;
     EF_U8(0x0041ed55u) = 0x35u;
     copy_guest_bytes(0x0041ed17u, name, 8u);
-    TEMPLATE_KIND &= keep;
+    g_gui_icon_template_kind &= keep;
     EF_U32(0x0041ed6du) =
         EF_U32(GUI_SYSTEM_ICON_ROUTINES + (uint32_t)(kind & set) * 4u);
     (void)append_gui_icon_a6b28(g_gui_window);
@@ -877,7 +874,7 @@ void place_gui_in_front_f7424(void)
     EF_U16(window + 0x41u) = (uint16_t)(EF_U16(parent + 0x41u) + EF_U16(window + 0x3du));
     EF_U16(window + 0x43u) = (uint16_t)(EF_U16(parent + 0x43u) + EF_U16(window + 0x3fu));
     EF_U8(parent + 0x3bu) |= 0x10u;
-    GUI_PLACED_IN_FRONT = 1u;
+    g_gui_placed_in_front = 1u;
 }
 
 /* Icon event masks: the value is ORed into the icon and its defaults;

@@ -9,10 +9,6 @@
 
 #define SEGMENT_START        0x00420930u  /* three words: x, y, z */
 #define SEGMENT_END          0x00420936u  /* three words: x, y, z */
-#define RECT_MIN_A           EF_S32(0x0017cfb0u)
-#define RECT_MAX_A           EF_S32(0x0017cfb4u)
-#define RECT_MAX_B           EF_S32(0x0017cfb8u)
-#define RECT_MIN_B           EF_S32(0x0017cfbcu)
 #define ROTATE_ALL_AXES      3u
 
 /* Object header (0xa1824): quarter-turn code, then three angle words. */
@@ -40,10 +36,10 @@ static int16_t box_word(ef_addr32 box, uint32_t offset)
 static int32_t projection_hits(ef_addr32 box, uint32_t min_a, uint32_t max_a, uint32_t min_b, uint32_t max_b,
                                int16_t a0, int16_t a1, int16_t b0, int16_t b1)
 {
-	RECT_MIN_A = box_word(box, min_a);
-	RECT_MAX_A = box_word(box, max_a);
-	RECT_MAX_B = box_word(box, max_b);
-	RECT_MIN_B = box_word(box, min_b);
+	g_clip_x_min = box_word(box, min_a);
+	g_clip_x_max = box_word(box, max_a);
+	g_clip_y_max = box_word(box, max_b);
+	g_clip_y_min = box_word(box, min_b);
 	return (uint8_t)segment_may_hit_rect_fe730(b1, b0, a1, a0);
 }
 

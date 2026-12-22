@@ -176,7 +176,7 @@ void update_mouse_request_a9cd0(void)
 {
     uint32_t value;
 
-    if (EF_U16(0x0015ee9au) == 0 || EF_U8(0x00426147u) == 0)
+    if (g_use_data_directory == 0 || EF_U8(0x00426147u) == 0)
         return;
     value = mouse_request_de2d8();
     EF_U32(0x00419158u) = value;

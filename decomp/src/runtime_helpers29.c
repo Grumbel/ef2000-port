@@ -12,7 +12,7 @@ void resolve_entry_cells_3ce70(void)
 {
     int16_t i;
 
-    for (i = 0; i < (int16_t)EF_U8(0x001a5aa0u); i++) {
+    for (i = 0; i < (int16_t)g_semaphore_count; i++) {
         ef_addr32 entry = 0x001a57d1u + (uint32_t)((int32_t)i * 11);
 
         if (EF_U8(entry + 9u) == 0) {

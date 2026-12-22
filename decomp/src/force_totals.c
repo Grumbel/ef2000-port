@@ -27,7 +27,6 @@
 
 #define BODY_FORCE 0x432a90u
 #define WORLD_FORCE 0x432a78u
-#define NORMAL_LOAD 0x432f40u
 #define BODY_MOMENT 0x432b08u
 
 static double sum4(ef_addr32 a, ef_addr32 b, ef_addr32 c, ef_addr32 d, uint32_t axis)
@@ -54,7 +53,7 @@ void total_forces_1098f0(void)
 		sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 1) + EF_F64(DOWN + 8) * mass * EF_F64(GRAVITY);
 	fz = sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 2);
 	EF_F64(BODY_FORCE + 16) = fz;
-	EF_F64(NORMAL_LOAD) =
+	g_normal_load =
 		-fz / (mass * EF_F64(GRAVITY)) + EF_F64(SPEED) * EF_F64(SPEED) * EF_F64(TURN_TERM) * EF_F64(INV_GRAVITY);
 	EF_F64(BODY_FORCE + 16) = mass * EF_F64(DOWN + 16) * EF_F64(GRAVITY) + EF_F64(BODY_FORCE + 16);
 	matrix_mul_vector_b4550(WORLD_FORCE, BODY_FORCE, ATTITUDE);

@@ -17,7 +17,6 @@
 #define STREAM_INDICES         0x00159190u
 #define STREAM_SHADES          0x0015977cu
 #define STREAM_TEXTURE_UV      0x0015997cu
-#define TEXTURE_WINDOW_SEL     0x00485fa8u
 #define VERTEX_STRIDE          0x30u
 
 /* Every entry builds ENTER 0,0 and pushes ESI, EDI, EBP; ESP then lies 12
@@ -104,7 +103,7 @@ static void render_textured_stream(ef_addr32 stream, uint32_t saved_esp,
 	load_vertices_c48dc(stream, count);
 	make_renderer_indices(count);
 	update_fc9f8((int32_t)g_renderer_texture_source);
-	platform_select_texture_window(EF_U16(TEXTURE_WINDOW_SEL));
+	platform_select_texture_window(g_texture_window_selector);
 	switch (builder) {
 	case TEXTURED_PLAIN:
 		build_textured_object_d2634(STREAM_INDICES, count);

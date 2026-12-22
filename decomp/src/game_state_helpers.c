@@ -49,14 +49,14 @@ void tick_selector_1ef8(void)
     EF_U8(0x00121195u) = (uint8_t)(EF_U8(0x00121195u) + 1u);
     if (EF_U8(0x00121195u) < 2u)
         return;
-    index = EF_U8(0x00197085u);
+    index = g_aid_rule_set;
     EF_U8(0x00121195u) = 0;
     if (index != 0xffu) {
         value = EF_U8(0x001961f8u + index * 51u);
     } else {
-        value = EF_U8(0x00196191u + (uint32_t)EF_U8(0x00197087u) * 52u);
+        value = EF_U8(0x00196191u + (uint32_t)g_aid_alternative_set * 52u);
     }
-    EF_U8(0x00197086u) = (uint8_t)random_modulo(value & 0xffu);
+    g_aid_rule_row = (uint8_t)random_modulo(value & 0xffu);
 }
 
 /* 0x3cf0, 129 bytes. Reset the selection state from the record at dword 0x197061. */
@@ -72,7 +72,7 @@ void reset_selection_3cf0(void)
     g_aid_selector_interval = 0x12c;
     g_aid_object_kind = 0;
     g_aid_object = 0;
-    EF_U8(0x00197088u) = 0xffu;
+    g_aid_rule = 0xffu;
     EF_U8(0x0019702du) = EF_U8(0x0017f5f8u);
     set_general_view_2fbc4(0x0017f630u);
 }
@@ -104,7 +104,7 @@ void init_sequence_5f60(void)
     load_resource_1f0c8();
     notify_selected_object();
     g_pilot_aids_enabled = 1;
-    EF_U8(0x00197257u) = 0;
+    g_tactical_overlay_enabled = 0;
     set_indicator_5f8d4(1);
     g_cockpit_mode_initialized = 0;
     clear_command_state_6bf4();
@@ -300,9 +300,9 @@ void sync_flag_12ec8(void)
     int32_t index = (int16_t)g_current_button;
     uint32_t address = 0x00121fb4u + (uint32_t)index * 29u;
     if (g_runtime_reinitializing_slots == 0) {
-        EF_U8(0x00123790u) = EF_U8(address);
+        g_left_display_enabled = EF_U8(address);
     } else {
-        EF_U8(0x00123790u) = 1;
+        g_left_display_enabled = 1;
         EF_U8(address) = 1;
     }
 #endif

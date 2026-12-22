@@ -116,12 +116,12 @@ void setup_scene_camera_95ae0(void)
     g_scene_follow_angles[0] = 0x2000;
     g_scene_follow_angles[1] = 0;
     g_scene_follow_object = EF_U32(p + 0x30u);
-    EF_U16(0x00214468u) = 0;
+    g_follow_camera_roll = 0;
     g_scene_start_position[0] = EF_U32(p);
     g_scene_intro_timer = 0xc8;
     g_scene_start_position[2] = EF_U32(p + 8u);
     g_scene_start_position[1] = EF_U32(p + 4u);
-    EF_U32(0x0021433cu) = 0xa00u;
+    g_follow_camera_distance = 0xa00u;
     g_view_snap_frames = 1;
     initialize_scene_angle_record(0x00214378u);
     update_scene_angle_first(0x00214378u, EF_U16(g_follow_target + 0xeu));

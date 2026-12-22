@@ -11,13 +11,7 @@
 
 #define GRAVITY 9.81
 
-#define LIFT_DEMAND EF_F64(0x00128494u)
-#define PARASITE_DRAG EF_F64(0x00128484u)
-#define TURN_LIMIT_LOW EF_F64(0x001f70c8u)   /* lower pitch-rate limit */
-#define DRAG_COEFFICIENT EF_F64(0x001f7168u)
 #define AIRBRAKE EF_F64(0x001f6fb0u)          /* above 1: extra drag */
-#define STORES_DRAG EF_F64(0x001f6fb8u)       /* with flag 0x40 */
-#define INDUCED_DRAG EF_F64(0x001f7190u)
 
 /* Object record fields. */
 #define OBJECT_FLAGS 0x24u    /* byte, 0x40: external stores */
@@ -60,14 +54,14 @@ void update_lift_and_drag_6c92c(void)
 	double load;
 	double q;
 
-	LIFT_DEMAND = (EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY + g_body_rate_q * g_chase_forward_speed) *
+	g_lift_demand = (EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY + g_body_rate_q * g_chase_forward_speed) *
 	              g_chase_lift;
 	max_lift = pressure() * g_chase_area_scale;
-	if (LIFT_DEMAND > max_lift)
-		LIFT_DEMAND = max_lift;
+	if (g_lift_demand > max_lift)
+		g_lift_demand = max_lift;
 	min_lift = -max_lift * 0.3333333333333333;
-	if (!(LIFT_DEMAND >= min_lift))
-		LIFT_DEMAND = min_lift;
+	if (!(g_lift_demand >= min_lift))
+		g_lift_demand = min_lift;
 
 	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
 	if (lift_at(g_chase_turn_limit) > max_lift) {
@@ -76,30 +70,30 @@ void update_lift_and_drag_6c92c(void)
 			EF_U32(0x001f7138u) = 0xa252dd11u; /* 0.01745329252 */
 			EF_U32(0x001f713cu) = 0x3f91df46u;
 		}
-		TURN_LIMIT_LOW = -g_chase_turn_limit * 0.3333333333333333;
+		g_turn_limit_low = -g_chase_turn_limit * 0.3333333333333333;
 	}
 	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
 	min_lift = -max_lift * 0.3333333333333333;
 	if (!(lift_at(g_chase_turn_limit) >= min_lift)) {
-		TURN_LIMIT_LOW = rate_for(min_lift, load);
-		g_chase_turn_limit = -TURN_LIMIT_LOW * 3.0;
+		g_turn_limit_low = rate_for(min_lift, load);
+		g_chase_turn_limit = -g_turn_limit_low * 3.0;
 	}
 
 	if (EF_F64(g_current_object + OBJECT_ALTITUDE) >= g_player_departure_reference_height &&
 	    !(g_chase_forward_speed >= g_player_minimum_ground_speed_demand))
-		LIFT_DEMAND = 0.0;
+		g_lift_demand = 0.0;
 
 	if (!(1.0 >= g_chase_forward_speed)) {
 		q = pressure();
-		PARASITE_DRAG = DRAG_COEFFICIENT * q;
+		g_parasite_drag = g_drag_coefficient * q;
 		if (!(1.0 >= AIRBRAKE))
-			PARASITE_DRAG = (DRAG_COEFFICIENT + 0.025) * q;
+			g_parasite_drag = (g_drag_coefficient + 0.025) * q;
 		if ((EF_U8(g_current_object + OBJECT_FLAGS) & 0x40u) != 0u)
-			PARASITE_DRAG = pressure() * STORES_DRAG + PARASITE_DRAG;
-		g_total_drag = INDUCED_DRAG * LIFT_DEMAND * LIFT_DEMAND / pressure() + PARASITE_DRAG;
+			g_parasite_drag = pressure() * g_stores_drag + g_parasite_drag;
+		g_total_drag = g_induced_drag * g_lift_demand * g_lift_demand / pressure() + g_parasite_drag;
 	} else {
 		g_total_drag = 0.0;
-		PARASITE_DRAG = 0.0;
+		g_parasite_drag = 0.0;
 	}
 	if (0.0 > g_total_drag)
 		g_total_drag = 0.0;

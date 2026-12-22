@@ -10,7 +10,7 @@
 /* 0xdf4f4, 360 bytes. Step the menu back one level; returns 1 when an earlier entry was re-latched. */
 uint8_t menu_step_back_df4f4(void)
 {
-    uint32_t edx = EF_U32(0x0015f080u);
+    uint32_t edx = g_serial_link_detail;
     uint32_t shifted = edx << 8;
     ef_addr32 entry;
     int32_t sel;
@@ -18,37 +18,37 @@ uint8_t menu_step_back_df4f4(void)
     EF_U8(0x0015f4fcu) = 1;
     g_serial_receive_state = 0;
     EF_U8(0x0015f093u) = 0;
-    EF_U8(0x0015ef60u) = 0;
+    g_serial_rx_segment = 0;
     if (EF_U8(0x0015eff4u) == 0) {
         EF_U8(0x0015f093u) = 1;
         EF_U8(0x0015f4fcu) = 0;
-        EF_U32(0x0015f080u) = shifted + 0x11u;
+        g_serial_link_detail = shifted + 0x11u;
         return 0;
     }
-    if ((int8_t)EF_U8(0x0015eff5u) != -1) {
+    if (g_serial_rx_packet != -1) {
         EF_U8(0x0015f4fcu) = 0;
-        EF_U32(0x0015f080u) = shifted + 0x12u;
+        g_serial_link_detail = shifted + 0x12u;
         return 0;
     }
     if (g_serial_receive_state != 0) {
         EF_U8(0x0015f4fcu) = 0;
-        EF_U32(0x0015f080u) = shifted + 0x13u;
+        g_serial_link_detail = shifted + 0x13u;
         return 0;
     }
     if (g_serial_link_up == 0) {
         EF_U8(0x0015f4fcu) = 0;
-        EF_U32(0x0015f080u) = shifted + 0x14u;
+        g_serial_link_detail = shifted + 0x14u;
         return 0;
     }
     EF_U8(0x0015eff4u) = (uint8_t)(EF_U8(0x0015eff4u) - 1);
-    EF_U8(0x0015eff5u) = EF_U8(0x0015ef70u + EF_U8(0x0015eff4u));
-    sel = (int8_t)EF_U8(0x0015eff5u);
+    g_serial_rx_packet = EF_U8(0x0015ef70u + EF_U8(0x0015eff4u));
+    sel = g_serial_rx_packet;
     entry = 0x00135870u + (uint32_t)sel * 32u;
-    EF_U32(0x0015ef54u) = EF_U32(entry + 8u);
+    g_serial_rx_header = EF_U32(entry + 8u);
     EF_U32(0x0015ef34u) = EF_U32(entry + 8u) + 5u;
     EF_U32(0x0015ef3cu) = EF_U32(entry + 12u);
-    EF_U32(0x0015ef58u) = EF_U32(0x0015ef34u);
-    EF_U32(0x0015ef5cu) = EF_U32(0x0015ef38u);
+    g_serial_rx_pointer = EF_U32(0x0015ef34u);
+    g_serial_rx_left = EF_U32(0x0015ef38u);
     EF_U8(EF_U32(entry) + 1u) = 3;
     if (g_serial_framed != 0) {
         g_serial_receive_state = 1;
@@ -58,7 +58,7 @@ uint8_t menu_step_back_df4f4(void)
         g_serial_sync_timeout = 0x1f6;
     }
     EF_U8(0x0015f4fcu) = 0;
-    EF_U32(0x0015f080u) = edx;
+    g_serial_link_detail = edx;
     return 1;
 }
 

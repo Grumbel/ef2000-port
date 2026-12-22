@@ -53,7 +53,7 @@ void draw_box_3bc90(int16_t colour, int32_t x, int32_t y)
 /* 0x4d1ec, 94 bytes. Blit the cursor image for the current screen (when the page matches key). */
 void blit_cursor_4d1ec(int32_t x, int32_t y, uint32_t key)
 {
-    if (g_planner_mode == 0 || key != EF_U32(0x001a5506u))
+    if (g_planner_mode == 0 || key != g_planner_airbase_node)
         return;
     {
         int32_t row = (int16_t)EF_U16(0x001346cfu);

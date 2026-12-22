@@ -19,7 +19,7 @@ void fill_channel_e0870(void)
     EF_U8(channel + 0xbu) = EF_U8(0x0015f07eu) != 0;
     if (g_serial_fifo_mode != 0)
         EF_U8(channel + 4u) = (uint8_t)(((g_serial_fifo_length_index & 3u) << 6) | 1u);
-    EF_U32(0x0015f0a4u) = EF_U8(0x000df2a8u + (uint32_t)g_serial_fifo_length_index);
+    g_serial_fifo_size = EF_U8(0x000df2a8u + (uint32_t)g_serial_fifo_length_index);
 }
 
 /* 0xe1194, 101 bytes. */

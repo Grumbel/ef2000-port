@@ -14,7 +14,6 @@
 #define TEXT_COLOUR EF_U8(0x00128148u)
 
 #define MISSION_TIME 0x0019721cu        /* dword, seconds; shown when positive */
-#define WAYPOINT_DISTANCE EF_U32(0x0019722cu)
 #define COCKPIT_ATTACK 6u
 
 #define FLIGHT_SIZE 0xcau
@@ -86,12 +85,12 @@ void draw_tactical_readout_59adc(void)
 	int16_t seconds;
 
 	y = VIEW_Y((uint32_t)g_tactical_layout_index * 15u) * 3 / 6;
-	if (EF_S32(MISSION_TIME) > 0) {
+	if (g_waypoint_time > 0) {
 		seconds = EF_S16(MISSION_TIME);
 		guest_fn_a4342_va(buf, FORMAT_TIME, seconds / 60, seconds % 60);
 		draw_centred(buf, (int16_t)y);
 	}
-	guest_fn_a4342_va(buf, FORMAT_COURSE, WAYPOINT_DISTANCE, (int32_t)(uint16_t)g_info_heading / 0xb6);
+	guest_fn_a4342_va(buf, FORMAT_COURSE, g_waypoint_distance, (int32_t)(uint16_t)g_info_heading / 0xb6);
 	y -= LINE;
 	draw_centred(buf, (int16_t)y);
 	row_y = (int16_t)(y - LINE);

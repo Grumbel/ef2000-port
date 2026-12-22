@@ -6,10 +6,6 @@
 #include "ef_mem.h"
 
 /* Clip rectangle; a point is inside when it is strictly between the bounds. */
-#define g_clip_x_min  EF_S32(0x0017cfb0u)
-#define g_clip_x_max  EF_S32(0x0017cfb4u)
-#define g_clip_y_max  EF_S32(0x0017cfb8u)
-#define g_clip_y_min  EF_S32(0x0017cfbcu)
 
 /* Outcode bits of point A; point B uses the same bits shifted left by four. */
 #define OUT_X_LOW   0x01u  /* x <= x_min */

@@ -60,28 +60,28 @@ static void reset_mission_state(void)
     g_view_heading = 0;
     EF_U32(0x001a58a8u) = 0xffffffffu;
     EF_U32(0x001a58fcu) = EF_U32(0x00127cf4u);
-    EF_U8(0x001a5aa0u) = 0;
+    g_semaphore_count = 0;
     g_view_roll = 0;
     g_cloud_level_count = 0;
-    EF_U8(0x001a5a90u) = 0xff;
+    g_complete_kind = 0xff;
     EF_U8(0x001a5a9fu) = 0;
     g_burst_zone_count = 0;
     for (i = 0; i < WAY_EXTENSION_SIZE; i++)
         g_waypoint_extension[i] = EF_U8(STR_WAY_EXTENSION + i);
-    EF_U8(0x001a5a9du) = 0;
+    g_start_landed = 0;
     EF_U8(0x001a5a9eu) = 0;
-    EF_U8(0x001a5aa1u) = 0;
-    EF_U8(0x00127d00u) = 0;
-    EF_U8(0x001a5a9cu) = 99;
+    g_message_count = 0;
+    g_script_returned = 0;
+    g_world_theatre = 99;
     EF_U8(0x001a5a9bu) = 99;
-    EF_U16(0x001a5a84u) = 0;
+    g_player_plane_index = 0;
     g_mission_timer = 0xffffffffu;
     EF_U8(0x001a5a99u) = 0;
     g_view_pitch = 0;
     EF_U32(0x00127d28u) = 0;
     EF_U32(0x00127d2cu) = 0;
     g_fired_trigger_count = 0;
-    EF_U16(0x0019bf74u) = 0;
+    g_mission_shape_count = 0;
 }
 
 /* 0x52164, 611 bytes. Load the mission file's INIT: section: reset the

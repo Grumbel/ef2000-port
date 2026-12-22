@@ -9,9 +9,6 @@
 #include "ef_globals.h"
 
 #define REGION(i) (0x00127a98u + (uint32_t)(int32_t)(i) * 10u) /* x, y, w, h words, slot byte */
-#define WAVE_ROLL 0x00123806u   /* int16, rows rolled up so far */
-#define WAVE_SHEAR 0x00123808u  /* int16, horizontal shift of the first row */
-#define WAVE_PHASE 0x0012380au  /* int16, index into the 0x141e08 table */
 #define ROW_PITCH 256
 
 /* 0x233c4, 920 bytes. Animate the image region INDEX of a text-slot block
@@ -55,45 +52,45 @@ void wave_image_region_233c4(int16_t index, int16_t flags)
             return;
     }
     if ((flags & 2) != 0) {
-        shear = (int16_t)EF_U16(WAVE_SHEAR);
-        EF_U16(WAVE_SHEAR) = (uint16_t)(shear + 3);
+        shear = g_wave_shear;
+        g_wave_shear = (int16_t)(shear + 3);
         if (w < (int16_t)(shear + 3))
-            EF_U16(WAVE_SHEAR) = (uint16_t)(shear + 3 - w);
+            g_wave_shear = (int16_t)(shear + 3 - w);
     } else {
         shear = 0;
     }
     if ((flags & 6) != 0) {
-        step = (int16_t)((int16_t)EF_U16(0x00141e08u + (uint32_t)(EF_U16(WAVE_PHASE) >> 3) * 2u) >> 11) % 15;
+        step = (int16_t)((int16_t)EF_U16(0x00141e08u + (uint32_t)((uint16_t)g_wave_phase >> 3) * 2u) >> 11) % 15;
         if (step < 0)
             step = 0;
-        EF_U16(WAVE_PHASE) = (uint16_t)((int16_t)EF_U16(WAVE_PHASE) +
+        g_wave_phase = (int16_t)(g_wave_phase +
                                         (int32_t)g_simulation_tick_step * (int32_t)((uint16_t)step_generator_a45b3() % 10u) * 0xb6);
-        if ((int16_t)EF_U16(WAVE_PHASE) > 0x4000)
-            EF_U16(WAVE_PHASE) -= 0x4000u;
+        if (g_wave_phase > 0x4000)
+            g_wave_phase -= 0x4000u;
     } else {
         step = 0;
     }
     if ((flags & 1) != 0) {
-        EF_U16(WAVE_ROLL) += g_simulation_tick_step;
-        if ((int16_t)EF_U16(WAVE_ROLL) > w * 3 / 4)
-            EF_U16(WAVE_ROLL) = 0;
+        g_wave_roll += g_simulation_tick_step;
+        if (g_wave_roll > w * 3 / 4)
+            g_wave_roll = 0;
     }
     image += (int32_t)(x - (w >> 1)) + ((int32_t)(y - (h >> 1)) << 8);
-    roll = (int16_t)EF_U16(WAVE_ROLL);
+    roll = g_wave_roll;
     if (roll == 0)
         return;
 
     /* Save the rows that roll off the top. */
     src_row = 0;
     copy_row = 0;
-    for (row = 0; row < (int16_t)EF_U16(WAVE_ROLL); ++row) {
+    for (row = 0; row < g_wave_roll; ++row) {
         memcpy_dc832(copy + copy_row, image + src_row, (uint32_t)(int32_t)w);
         src_row += ROW_PITCH;
         copy_row += w;
     }
     /* Move the remaining rows up, rotated right by the shear. */
     dst_row = 0;
-    for (row = (int16_t)EF_U16(WAVE_ROLL); row < h; ++row) {
+    for (row = g_wave_roll; row < h; ++row) {
         if (w - shear > 0)
             memcpy_dc832(image + dst_row + shear, image + src_row, (uint32_t)(w - shear));
         if (shear != 0)
@@ -106,7 +103,7 @@ void wave_image_region_233c4(int16_t index, int16_t flags)
     }
     /* Put the saved rows in at the bottom. */
     copy_row = 0;
-    for (row = 0; row < (int16_t)EF_U16(WAVE_ROLL); ++row) {
+    for (row = 0; row < g_wave_roll; ++row) {
         if (w - shear > 0)
             memcpy_dc832(image + dst_row + shear, copy + copy_row, (uint32_t)(w - shear));
         if (shear > 0)

@@ -99,7 +99,7 @@ static void view_publish(void)
                      (int16_t)-view_s16(VIEW_ANGLE_B0));
     configure_scene_angle_triplet(view_s16(VIEW_ANGLE_B6), view_s16(VIEW_ANGLE_B4), view_s16(VIEW_ANGLE_B0));
     set_scene_input_triplet(view_s32(0x00214370u), view_s32(0x0021436cu), view_s32(0x00214374u));
-    EF_U8(0x0021454au) = 1;
+    g_view_external = 1;
 }
 
 /* Camera offset rotated by the camera matrix, quartered (0x214460/3fc/45c). */
@@ -262,13 +262,7 @@ void update_follow_camera_93170(void)
  * saved camera offset and second angle towards the view slot's offset
  * (int16[3] at 0x12dc4a + 6 * slot) or back to zero. */
 #define TRANSITION_OFFSET   0x0012dc3cu /* int16[3] current offset */
-#define TRANSITION_ANGLE    0x0012dc48u /* int16 current second angle */
 #define TRANSITION_SLOTS    0x0012dc4au /* int16[3] per view slot */
-#define TRANSITION_STEP     0x0012dc70u /* int16 progress 0..15 */
-#define TRANSITION_ACTIVE   0x0012dc72u /* byte: frames counted after arriving */
-#define TRANSITION_SLOT     0x0012dc6eu /* byte: current slot, 0xff none */
-#define TRANSITION_RETURN   0x0012dc82u /* byte: 1 while returning */
-#define TRANSITION_INSTANT  0x0012dc83u /* byte: skip the blend */
 #define TRANSITION_STEPS    15
 #define TRANSITION_FULL_ANGLE 0x13e9
 
@@ -283,7 +277,7 @@ static int32_t blend_913dc(uint32_t value, int32_t factor)
 
 static int16_t transition_step_913dc(void)
 {
-    return (int16_t)EF_U16(TRANSITION_STEP);
+    return g_view_transition_step;
 }
 
 /* Remember the current offset and angle as the blend's starting point. */
@@ -292,12 +286,12 @@ static void save_transition_913dc(void)
     EF_U32(0x00214350u) = (uint32_t)(int32_t)(int16_t)EF_U16(TRANSITION_OFFSET);
     EF_U32(0x00214354u) = (uint32_t)(int32_t)(int16_t)EF_U16(TRANSITION_OFFSET + 2u);
     EF_U32(0x00214348u) = (uint32_t)(int32_t)(int16_t)EF_U16(TRANSITION_OFFSET + 4u);
-    EF_U32(0x0021434cu) = (uint32_t)(int32_t)(int16_t)EF_U16(TRANSITION_ANGLE);
+    EF_U32(0x0021434cu) = (uint32_t)(int32_t)g_view_transition_angle;
 }
 
 static int transition_blends_913dc(void)
 {
-    return g_mission_difficulty != 0u && EF_U8(TRANSITION_INSTANT) == 0u;
+    return g_mission_difficulty != 0u && g_view_transition_instant == 0u;
 }
 
 static int is_fixed_slot_913dc(uint8_t slot)
@@ -323,32 +317,32 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
     uint32_t axis;
 
     if (slot == 0xffu)
-        slot = EF_U8(TRANSITION_SLOT);
+        slot = g_view_transition_slot;
 
     switch (action) {
     case 0:
-        if (slot != EF_U8(TRANSITION_SLOT) || EF_U8(TRANSITION_RETURN) == 1u) {
+        if (slot != g_view_transition_slot || g_view_transition_returning == 1u) {
             save_transition_913dc();
             moving = 1;
             step = 0;
-            EF_U8(TRANSITION_ACTIVE) = 1;
+            g_view_transition_active = 1;
         } else if (step < TRANSITION_STEPS) {
             step = (int16_t)(step + (int16_t)g_simulation_tick_step);
             if (!transition_blends_913dc())
                 step = TRANSITION_STEPS;
-            EF_U16(TRANSITION_STEP) = (uint16_t)step;
+            g_view_transition_step = (int16_t)step;
             if (step > TRANSITION_STEPS) {
                 step = TRANSITION_STEPS;
-                EF_U16(TRANSITION_STEP) = (uint16_t)step;
+                g_view_transition_step = (int16_t)step;
             }
             init_bounds_d0b68(0x0012dbecu);
             step = transition_step_913dc();
             angle = blend_913dc(EF_U32(0x0021434cu), TRANSITION_STEPS - step);
             if (is_fixed_slot_913dc(slot))
                 angle += step * TRANSITION_FULL_ANGLE / TRANSITION_STEPS;
-            EF_U16(TRANSITION_ANGLE) = (uint16_t)angle;
-            EF_U16(TRANSITION_STEP) = (uint16_t)step;
-            update_scene_angle_second(0x0012dbecu, EF_U16(TRANSITION_ANGLE));
+            g_view_transition_angle = (int16_t)angle;
+            g_view_transition_step = (int16_t)step;
+            update_scene_angle_second(0x0012dbecu, (uint16_t)g_view_transition_angle);
             step = transition_step_913dc();
             for (axis = 0; axis < 3u; ++axis) {
                 int32_t towards = (int16_t)EF_U16(TRANSITION_SLOTS + (uint32_t)slot * 6u + axis * 2u);
@@ -358,23 +352,23 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
                     = (uint16_t)(blend_913dc(from, TRANSITION_STEPS - step) + towards * step / TRANSITION_STEPS);
             }
             moving = 1;
-            EF_U8(TRANSITION_ACTIVE) = 1;
-            EF_U8(TRANSITION_SLOT) = slot;
-            EF_U8(TRANSITION_RETURN) = 0;
+            g_view_transition_active = 1;
+            g_view_transition_slot = slot;
+            g_view_transition_returning = 0;
             break;
         } else {
-            if (EF_U8(TRANSITION_ACTIVE) < 4u)
+            if (g_view_transition_active < 4u)
                 moving = 1;
-            EF_U8(TRANSITION_ACTIVE) = (uint8_t)(EF_U8(TRANSITION_ACTIVE) + 1u);
-            if (EF_U8(TRANSITION_ACTIVE) > 4u)
-                EF_U8(TRANSITION_ACTIVE) = 4;
+            g_view_transition_active = (uint8_t)(g_view_transition_active + 1u);
+            if (g_view_transition_active > 4u)
+                g_view_transition_active = 4;
         }
-        EF_U8(TRANSITION_SLOT) = slot;
-        EF_U8(TRANSITION_RETURN) = 0;
+        g_view_transition_slot = slot;
+        g_view_transition_returning = 0;
         break;
 
     case 1:
-        if (EF_U8(TRANSITION_RETURN) != 1u) {
+        if (g_view_transition_returning != 1u) {
             save_transition_913dc();
             step = TRANSITION_STEPS;
             moving = 1;
@@ -382,48 +376,48 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
             step = (int16_t)(step - (int16_t)g_simulation_tick_step);
             if (!transition_blends_913dc() || step < 0)
                 step = 0;
-            EF_U16(TRANSITION_STEP) = (uint16_t)step;
+            g_view_transition_step = (int16_t)step;
             init_bounds_d0b68(0x0012dbecu);
             step = transition_step_913dc();
-            EF_U16(TRANSITION_ANGLE) = (uint16_t)blend_913dc(EF_U32(0x0021434cu), step);
-            update_scene_angle_second(0x0012dbecu, EF_U16(TRANSITION_ANGLE));
+            g_view_transition_angle = (int16_t)blend_913dc(EF_U32(0x0021434cu), step);
+            update_scene_angle_second(0x0012dbecu, (uint16_t)g_view_transition_angle);
             step = transition_step_913dc();
             for (axis = 0; axis < 3u; ++axis)
                 EF_U16(TRANSITION_OFFSET + axis * 2u) = (uint16_t)blend_913dc(EF_U32(saved_axis_913dc[axis]), step);
             moving = 1;
         }
-        EF_U8(TRANSITION_ACTIVE) = moving != 0u;
-        EF_U8(TRANSITION_SLOT) = slot;
-        EF_U8(TRANSITION_RETURN) = 1;
+        g_view_transition_active = moving != 0u;
+        g_view_transition_slot = slot;
+        g_view_transition_returning = 1;
         break;
 
     case 2:
         if (is_fixed_slot_913dc(slot))
-            moving = EF_U8(TRANSITION_ACTIVE);
+            moving = g_view_transition_active;
         else
-            moving = EF_U8(TRANSITION_ACTIVE) != 0u;
+            moving = g_view_transition_active != 0u;
         break;
 
     case 3:
-        EF_U8(TRANSITION_ACTIVE) = 0;
+        g_view_transition_active = 0;
         break;
 
     case 4:
         if (step == 0)
             break;
-        EF_U8(TRANSITION_ACTIVE) = 0;
+        g_view_transition_active = 0;
         EF_U16(TRANSITION_OFFSET + 4u) = 0;
         EF_U16(TRANSITION_OFFSET + 2u) = 0;
         EF_U16(TRANSITION_OFFSET) = 0;
-        EF_U16(TRANSITION_STEP) = 0;
-        EF_U16(TRANSITION_ANGLE) = 0;
+        g_view_transition_step = 0;
+        g_view_transition_angle = 0;
         EF_U32(0x0021434cu) = 0;
         EF_U32(0x00214348u) = 0;
         EF_U32(0x00214354u) = 0;
         EF_U32(0x00214350u) = 0;
         init_bounds_d0b68(0x0012dbecu);
-        EF_U8(TRANSITION_SLOT) = 0xff;
-        EF_U8(TRANSITION_RETURN) = 1;
+        g_view_transition_slot = 0xff;
+        g_view_transition_returning = 1;
         step = transition_step_913dc();
         break;
 
@@ -431,7 +425,7 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
         break;
     }
 
-    EF_U16(TRANSITION_STEP) = (uint16_t)step;
+    g_view_transition_step = (int16_t)step;
     if (step != 0) {
         if (EF_U8(0x00214548u) == 0u) {
             unit = lookup_filtered_indexed_object(g_watched_unit);

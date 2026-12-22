@@ -11,17 +11,8 @@
 
 #define CURSOR_X 0x0012287cu
 #define CURSOR_Y 0x0012287eu
-#define CURSOR_DISPLAY 0x0012288eu
-#define PRESS_STATE 0x00122883u /* 0 held, 1 released, 2 repeating */
 #define FIRST_BUTTON 0x00121ec8u /* word per display */
 #define BUTTONS 0x00121fb4u /* 0x1d-byte entries */
-#define ORIGIN_X 0x00128236u
-#define ORIGIN_Y 0x00128238u
-#define TEXT_ORIGIN_X 0x0012823au
-#define TEXT_ORIGIN_Y 0x0012823cu
-#define DRAG_X 0x00197c40u
-#define DRAG_Y 0x00197c42u
-#define DRAG_BUTTON 0x00197c44u
 
 /* Button entry fields. */
 #define BUTTON_X 4u
@@ -83,14 +74,14 @@ static void move_cursor(uint8_t display, int16_t *moved_x, int16_t *moved_y)
     } else {
         query_pointer_cdfe8(CURSOR_X, CURSOR_Y, ef_guest_address(&buttons));
         EF_S16(CURSOR_X) = (int16_t)((EF_S16(CURSOR_X) >> g_tactical_display_mode) -
-                                     EF_S16(ORIGIN_X));
+                                     g_display_origin_x);
         EF_S16(CURSOR_Y) = (int16_t)((EF_S16(CURSOR_Y) >> g_tactical_display_mode) -
-                                     EF_S16(ORIGIN_Y));
+                                     g_display_origin_y);
     }
     if (dx != 0 || dy != 0)
         g_button_hover_time = 0u;
-    if (EF_U16(CURSOR_DISPLAY) != display) {
-        EF_U16(CURSOR_DISPLAY) = display;
+    if (g_cursor_display != display) {
+        g_cursor_display = display;
         EF_U16(CURSOR_X) = 0x6eu;
         EF_U16(CURSOR_Y) = 0x5au;
     }
@@ -155,14 +146,14 @@ static void press_button(int32_t hit)
 {
     ef_addr32 entry = button(hit);
 
-    if (EF_U8(PRESS_STATE) == 1u) {
+    if (g_cursor_press_state == 1u) {
         claim_ui_slot_801e4(0x12, 1u, 0u);
-        EF_U8(PRESS_STATE) = 2u;
+        g_cursor_press_state = 2u;
     }
     if ((EF_U16(entry + BUTTON_FLAGS) & 1u) != 0u) {
-        EF_U16(DRAG_X) = EF_U16(CURSOR_X);
-        EF_U16(DRAG_BUTTON) = (uint16_t)hit;
-        EF_U16(DRAG_Y) = EF_U16(CURSOR_Y);
+        g_cursor_drag_x = EF_U16(CURSOR_X);
+        g_cursor_drag_button = (uint16_t)hit;
+        g_cursor_drag_y = EF_U16(CURSOR_Y);
     } else {
         EF_U8(entry) = (uint8_t)(1u - EF_U8(entry));
         draw_button_11e7c((int16_t)hit);
@@ -172,7 +163,7 @@ static void press_button(int32_t hit)
     if (EF_U32(entry + BUTTON_ACTION) != 0u)
         guest_callptr_eax_x(EF_U32(entry + BUTTON_ACTION), (uint32_t)hit * 0x1du);
     if ((EF_U16(entry + BUTTON_FLAGS) & 4u) == 0u)
-        EF_U8(PRESS_STATE) = 0u;
+        g_cursor_press_state = 0u;
 }
 
 static void clip_to(int32_t x0, int32_t x1, int32_t y0, int32_t y1)
@@ -210,8 +201,8 @@ static void draw_help_text(int32_t hit)
     }
     g_tactical_text_shadow = 1u;
     width = (int16_t)formatted_width_48da0(help);
-    x = EF_S16(ORIGIN_X) + tx;
-    y = EF_S16(ORIGIN_Y) + ty;
+    x = g_display_origin_x + tx;
+    y = g_display_origin_y + ty;
     fill_rect_ceccc(3u, (x - 1) * zoom, (y - 1) * zoom - g_tactical_display_mode,
                     (x + 1) * zoom + width, (y + 5) * zoom);
     left = (x - 1) * zoom - 1;
@@ -223,8 +214,8 @@ static void draw_help_text(int32_t hit)
     width = (int16_t)formatted_width_48da0(help);
     line((x + 1) * zoom + width, bottom, (x + 1) * zoom + width, top, 1u);
     line(left, top, right, top, 1u);
-    draw_shadowed_text_48c90(1u, (int16_t)(EF_S16(ORIGIN_X) + tx),
-                             (int16_t)(EF_S16(ORIGIN_Y) + ty), help);
+    draw_shadowed_text_48c90(1u, (int16_t)(g_display_origin_x + tx),
+                             (int16_t)(g_display_origin_y + ty), help);
 }
 
 /* 0x12318: cursor and buttons of the zoomed DISPLAY (0-2 panel displays,
@@ -248,19 +239,19 @@ void draw_display_cursor_12318(int32_t display_arg)
     if (display == 0u || display == 1u || display == 2u) {
         hit = (int16_t)hit_test_buttons_12e10(EF_S16(FIRST_BUTTON + display * 2u), 0x12);
         if (!click) {
-            EF_U8(PRESS_STATE) = 1u;
+            g_cursor_press_state = 1u;
             g_autopilot_repeat_ticks = 0u;
-        } else if (EF_U8(PRESS_STATE) != 0u && hit != -1) {
+        } else if (g_cursor_press_state != 0u && hit != -1) {
             press_button(hit);
         }
-        clip_to((EF_S16(ORIGIN_X) + 1) * zoom, (EF_S16(ORIGIN_X) + 0xdb) * zoom,
-                (EF_S16(ORIGIN_Y) + 1) * zoom, (EF_S16(ORIGIN_Y) + 0xb8) * zoom);
+        clip_to((g_display_origin_x + 1) * zoom, (g_display_origin_x + 0xdb) * zoom,
+                (g_display_origin_y + 1) * zoom, (g_display_origin_y + 0xb8) * zoom);
     } else {
-        clip_to(zoom, zoom * 300, (EF_S16(ORIGIN_Y) + 1) * zoom,
-                (EF_S16(ORIGIN_Y) + 0xb8) * zoom);
+        clip_to(zoom, zoom * 300, (g_display_origin_y + 1) * zoom,
+                (g_display_origin_y + 0xb8) * zoom);
     }
-    x = EF_S16(ORIGIN_X) + EF_S16(CURSOR_X);
-    y = EF_S16(ORIGIN_Y) + EF_S16(CURSOR_Y);
+    x = g_display_origin_x + EF_S16(CURSOR_X);
+    y = g_display_origin_y + EF_S16(CURSOR_Y);
     if ((int16_t)g_button_hover_time < 0x96) {
         if (hit == -1) {
             line((x - 5) * zoom, y * zoom, (x + 5) * zoom, y * zoom, 0xfu);
@@ -290,17 +281,17 @@ void draw_zoomed_display_636e8(int32_t display_arg)
     if (display == 9u) {
         u1 = 0xc0;
         v1 = 0x50;
-        x0 = EF_S16(TEXT_ORIGIN_X) * zoom;
-        y0 = EF_S16(TEXT_ORIGIN_Y) * zoom;
-        x1 = (EF_S16(TEXT_ORIGIN_X) + 0x140) * zoom;
-        y1 = (EF_S16(TEXT_ORIGIN_Y) + 0x87) * zoom;
+        x0 = g_display_text_origin_x * zoom;
+        y0 = g_display_text_origin_y * zoom;
+        x1 = (g_display_text_origin_x + 0x140) * zoom;
+        y1 = (g_display_text_origin_y + 0x87) * zoom;
     } else {
         u1 = 0xdc;
         v1 = 0xba;
-        x0 = EF_S16(ORIGIN_X) * zoom;
-        y0 = EF_S16(ORIGIN_Y) * zoom;
-        x1 = (EF_S16(ORIGIN_X) + 0xdc) * zoom;
-        y1 = (EF_S16(ORIGIN_Y) + 0xba) * zoom;
+        x0 = g_display_origin_x * zoom;
+        y0 = g_display_origin_y * zoom;
+        x1 = (g_display_origin_x + 0xdc) * zoom;
+        y1 = (g_display_origin_y + 0xba) * zoom;
     }
     quad[0] = 4;
     quad[1] = 0;            quad[2] = 0;

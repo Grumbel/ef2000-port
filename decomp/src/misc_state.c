@@ -15,9 +15,9 @@ void decrement_grid_row_link(int16_t cell)
 /* 0x8828c, 34 bytes. Clear three bytes 0x12d7aa..ac and word 0x20f196. */
 void clear_input_state_block(void)
 {
-    EF_U8(0x0012d7aau) = 0;
-    EF_U8(0x0012d7abu) = 0;
-    EF_U8(0x0012d7acu) = 0;
+    g_missile_warning = 0;
+    g_missile_warning_radar = 0;
+    g_missile_warning_infrared = 0;
     EF_U16(0x0020f196u) = 0;
 }
 

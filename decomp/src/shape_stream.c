@@ -26,10 +26,8 @@
 #include "ef_mem.h"
 
 #define STREAM_DISPATCH   0x0015b270u
-#define ACTIVE_PARAMETER  EF_U8(0x0015913eu)
 #define PARAMETER_TABLE   0x0015914cu
 #define RENDER_FLAGS      EF_U16(0x00159130u)
-#define DETAIL_DISTANCE   EF_U16(0x0015912cu)
 
 #define OBJECT_IDENTIFIER 0x0014ae58u
 #define OBJECT_ANGLE_X    0x0014be58u
@@ -441,7 +439,7 @@ static void fetch_polygon_uv(ef_addr32 *cursor)
     g_renderer_texture_source = source;
     update_fc9f8((int32_t)source);
     /* Reload FS so the moved texture window base takes effect (0xc6d0e). */
-    platform_select_texture_window(EF_U16(0x00485fa8u));
+    platform_select_texture_window(g_texture_window_selector);
     count = (uint16_t)read_word(cursor);
     shift = g_renderer_fixed_texture_mode & 31u;
     do {
@@ -923,22 +921,22 @@ void shape_stream_run(ef_addr32 cursor)
         /* Active parameter (0x15913e) tests: low operand byte, unsigned. */
         case 0x000c5f50u: case 0x000c5fc8u: /* 0x17, 0x18: any bit set */
             operand = (uint16_t)read_word(&cursor);
-            cursor = branch(cursor, ((uint8_t)operand & ACTIVE_PARAMETER) != 0u,
+            cursor = branch(cursor, ((uint8_t)operand & g_shape_object_flags) != 0u,
                             handler == 0x000c5fc8u);
             break;
         case 0x000c5f6cu: case 0x000c5fe8u: /* 0x20, 0x23: parameter below */
             operand = (uint16_t)read_word(&cursor);
-            cursor = branch(cursor, (uint8_t)operand > ACTIVE_PARAMETER,
+            cursor = branch(cursor, (uint8_t)operand > g_shape_object_flags,
                             handler == 0x000c5fe8u);
             break;
         case 0x000c5f88u: case 0x000c6008u: /* 0x21, 0x24: equal */
             operand = (uint16_t)read_word(&cursor);
-            cursor = branch(cursor, (uint8_t)operand == ACTIVE_PARAMETER,
+            cursor = branch(cursor, (uint8_t)operand == g_shape_object_flags,
                             handler == 0x000c6008u);
             break;
         case 0x000c5fa8u: case 0x000c6028u: /* 0x22, 0x25: parameter above */
             operand = (uint16_t)read_word(&cursor);
-            cursor = branch(cursor, (uint8_t)operand < ACTIVE_PARAMETER,
+            cursor = branch(cursor, (uint8_t)operand < g_shape_object_flags,
                             handler == 0x000c6028u);
             break;
 
@@ -966,24 +964,24 @@ void shape_stream_run(ef_addr32 cursor)
         /* Detail distance (0x15912c) tests, signed. */
         case 0x000c6148u: case 0x000c6188u: /* 0x26, 0x28 */
             operand = (uint16_t)read_word(&cursor);
-            cursor = branch(cursor, (int16_t)operand > (int16_t)DETAIL_DISTANCE,
+            cursor = branch(cursor, (int16_t)operand > g_shape_detail_distance,
                             handler == 0x000c6188u);
             break;
         case 0x000c6168u: case 0x000c61a8u: /* 0x27, 0x29 */
             operand = (uint16_t)read_word(&cursor);
-            cursor = branch(cursor, (int16_t)operand < (int16_t)DETAIL_DISTANCE,
+            cursor = branch(cursor, (int16_t)operand < g_shape_detail_distance,
                             handler == 0x000c61a8u);
             break;
 
         case 0x000c5f34u: /* 0x48 select the active parameter */
             operand = (uint16_t)read_word(&cursor);
-            ACTIVE_PARAMETER = EF_U8(PARAMETER_TABLE + (uint8_t)operand);
+            g_shape_object_flags = EF_U8(PARAMETER_TABLE + (uint8_t)operand);
             break;
         case 0x000c61c8u: { /* 0x4a detail distance from a vertex depth */
             ef_addr32 v = vertex(EF_U16(cursor));
 
             cursor += 2u;
-            DETAIL_DISTANCE = (uint16_t)(EF_S32(v + 8u) >> (g_view_scale_shift & 31u));
+            g_shape_detail_distance = (int16_t)(EF_S32(v + 8u) >> (g_view_scale_shift & 31u));
             break;
         }
         case 0x000c61f4u: { /* 0x11 jump if vertex A is nearer than B */
@@ -1455,7 +1453,7 @@ void patch_object_position_c4824(uint32_t index)
 
 static void begin_object_stream(uint32_t index)
 {
-    ACTIVE_PARAMETER = EF_U8(OBJECT_FLAGS + index);
+    g_shape_object_flags = EF_U8(OBJECT_FLAGS + index);
     /* The original loads only AX. Its upper half is zero on every path
      * except after 0xfceb4 in rotated objects; readers use the low word. */
     g_renderer_page_selector = EF_U16(OBJECT_PAGE + index * 2u);
@@ -1549,7 +1547,7 @@ static void run_object_stream_axis(uint32_t index, ef_addr32 cursor)
         EF_U32(0x0015b210u + i * 4u) <<= 9;
     matrix_mul_fcffb(0x001590e4u, 0x0015b210u, 0x0015b234u);
     matrix_mul_transposed_fceb4(0x001590c0u, 0x0015b234u, 0x00159108u);
-    ACTIVE_PARAMETER = EF_U8(OBJECT_FLAGS + index);
+    g_shape_object_flags = EF_U8(OBJECT_FLAGS + index);
     g_renderer_page_selector = EF_U16(OBJECT_PAGE + index * 2u);
     select_shade_table_c47e0(index);
     patch_object_position_c4824(index);

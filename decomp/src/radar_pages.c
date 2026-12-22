@@ -16,22 +16,14 @@
 #define SCAN_ELEVATION 0x00128216u
 #define MAP_HEADING 0x00128212u
 #define OWN_RECORD 0x001282acu
-#define TARGET_RANGE 0x00128234u
 
 #define CENTRE_Y 0x001a81b4u
 #define CENTRE_X 0x001a81b6u
 #define MAP_SHIFT 0x001a81c4u
 #define PAGE_WIDTH 0x001a81c8u
 #define PAGE_HEIGHT 0x001a81ccu
-#define TRACK_COUNT 0x001a81d6u
-#define PAGE_MODE 0x001a81dfu
-#define SYMBOL_SIZE 0x001a81e0u
-#define JAMMED 0x001a81e1u
 #define MAP_OVERLAY 0x001a81e2u
-#define ZOOM_ID 0x001a8240u
 
-#define OWN_Z 0x001a7d14u
-#define OWN_X 0x001a7d18u
 #define SCAN_FAR 0x001a7d1cu
 #define SCAN_NEAR 0x001a7d20u
 #define UNIT_POSITIONS 0x001a79a8u /* 12 bytes: x, y, z */
@@ -105,7 +97,7 @@ static int page_begin(uint8_t page)
     }
     EF_U16(CENTRE_X) = EF_U16(rec);
     EF_U16(CENTRE_Y) = EF_U16(rec + 2u);
-    EF_U8(PAGE_MODE) = EF_U8(rec + 9u);
+    g_radar_page_mode = EF_U8(rec + 9u);
     cx = EF_S16(rec);
     cy = EF_S16(rec + 2u);
     half_w = EF_S16(PAGE_WIDTH) / 2;
@@ -131,7 +123,7 @@ static void draw_range_labels_5fd28(int16_t page)
     int16_t offset[2];
     char label[12];
 
-    if (EF_U8(PAGE_MODE) != 2u)
+    if (g_radar_page_mode != 2u)
         return;
     text_x = (int16_t)(tick + x + 4);
     guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, EF_S32(SCAN_NEAR) / 1000);
@@ -165,11 +157,11 @@ static void draw_plan_page_60310(uint8_t page)
     c = table_cosine((uint32_t)index) * height / 32768;
     line(cx, base, cx - s, base - c, 7u);
     line(cx, base, cx + s, base - c, 7u);
-    if (EF_U8(PAGE_MODE) == 0u || EF_U8(PAGE_MODE) == 3u) {
+    if (g_radar_page_mode == 0u || g_radar_page_mode == 3u) {
         line(cx - 1, base, cx - 1 - s, base - c, 7u);
         line(cx + 1, base, cx + 1 + s, base - c, 7u);
     }
-    for (; index >= 0; index -= angle_index(SCAN_AZIMUTH) / (EF_U8(PAGE_MODE) + 3)) {
+    for (; index >= 0; index -= angle_index(SCAN_AZIMUTH) / (g_radar_page_mode + 3)) {
         int32_t s2 = table_sine((uint32_t)index) * height / 32768;
         int32_t c2 = table_cosine((uint32_t)index) * height / 32768;
 
@@ -177,7 +169,7 @@ static void draw_plan_page_60310(uint8_t page)
         line(cx + s, base - c, cx + s2, base - c2, 7u);
         line(cx - s / 2, base - c / 2, cx - s2 / 2, base - c2 / 2, 7u);
         line(cx + s / 2, base - c / 2, cx + s2 / 2, base - c2 / 2, 7u);
-        if (EF_U8(PAGE_MODE) == 3u) {
+        if (g_radar_page_mode == 3u) {
             line(cx - s, base - c + 1, cx - s2, base - c2 + 1, 7u);
             line(cx + s, base - c + 1, cx + s2, base - c2 + 1, 7u);
             line(cx - s / 2, base - c / 2 + 1, cx - s2 / 2, base - c2 / 2 + 1, 7u);
@@ -206,11 +198,11 @@ static void draw_side_page_608f8(uint8_t page)
     s = table_sine((uint32_t)index) * width / 32768;
     line(x0, cy, x0 + c, cy - s, 7u);
     line(x0, cy, x0 + c, cy + s, 7u);
-    if (EF_U8(PAGE_MODE) == 3u) {
+    if (g_radar_page_mode == 3u) {
         line(x0, cy - 1, x0 + c, cy - 1 - s, 7u);
         line(x0, cy + 1, x0 + c, cy + 1 + s, 7u);
     }
-    for (; index >= 0; index -= angle_index(SCAN_ELEVATION) / (EF_U8(PAGE_MODE) + 3)) {
+    for (; index >= 0; index -= angle_index(SCAN_ELEVATION) / (g_radar_page_mode + 3)) {
         int32_t c2 = table_cosine((uint32_t)index) * width / 32768;
         int32_t s2 = table_sine((uint32_t)index) * width / 32768;
 
@@ -218,7 +210,7 @@ static void draw_side_page_608f8(uint8_t page)
         line(x0 + c / 2, cy - s / 2, x0 + c2 / 2, cy - s2 / 2, 7u);
         line(x0 + c, cy + s, x0 + c2, cy + s2, 7u);
         line(x0 + c / 2, cy + s / 2, x0 + c2 / 2, cy + s2 / 2, 7u);
-        if (EF_U8(PAGE_MODE) == 3u) {
+        if (g_radar_page_mode == 3u) {
             line(x0 + c + 1, cy - s, x0 + c2 + 1, cy - s2, 7u);
             line(x0 + c / 2 + 1, cy - s / 2, x0 + c2 / 2 + 1, cy - s2 / 2, 7u);
             line(x0 + c + 1, cy + s, x0 + c2 + 1, cy + s2, 7u);
@@ -243,7 +235,7 @@ static void draw_cross_page_60ec4(uint8_t page)
     half_h = EF_S16(PAGE_HEIGHT) >> 1;
     line(x - half_w, y, x + half_w, y, 7u);
     line(x, y - half_h, x, y + half_h, 7u);
-    if (EF_U8(PAGE_MODE) != 3u) {
+    if (g_radar_page_mode != 3u) {
         draw_range_labels_5fd28(page);
         return;
     }
@@ -270,7 +262,7 @@ static void draw_map_page_610a8(uint8_t page)
     height = EF_S16(PAGE_HEIGHT);
     EF_U16(CENTRE_X) = EF_U16(rec);
     EF_U16(CENTRE_Y) = EF_U16(rec + 2u);
-    EF_U8(PAGE_MODE) = EF_U8(rec + 9u);
+    g_radar_page_mode = EF_U8(rec + 9u);
     cy = EF_S16(CENTRE_Y);
     cx = EF_S16(CENTRE_X);
     half_h = height >> 1;
@@ -285,12 +277,12 @@ static void draw_map_page_610a8(uint8_t page)
         int32_t scale = EF_S16(PAGE_HEIGHT);
         int32_t divisor;
 
-        EF_S32(OWN_Z) = EF_S32(own + 8u);
-        EF_S32(OWN_X) = EF_S32(own);
+        g_radar_own_z = EF_S32(own + 8u);
+        g_radar_own_x = EF_S32(own);
         shift = EF_S16(MAP_SHIFT);
         divisor = (int32_t)g_cockpit_range >> shift;
-        cx -= EF_S32(OWN_X) * scale / divisor;
-        cy += EF_S32(OWN_Z) * scale / divisor - (scale << shift) / 2;
+        cx -= g_radar_own_x * scale / divisor;
+        cy += g_radar_own_z * scale / divisor - (scale << shift) / 2;
     }
     shift = EF_S16(MAP_SHIFT);
     {
@@ -302,7 +294,7 @@ static void draw_map_page_610a8(uint8_t page)
     half = height / 2;
     line(cx, cy + (half << shift), cx - (s << shift), cy + ((half - c) << shift), 7u);
     line(cx, cy + (half << shift), cx + (s << shift), cy + ((half - c) << shift), 7u);
-    if (EF_U8(PAGE_MODE) == 3u) {
+    if (g_radar_page_mode == 3u) {
         line(cx - 1, cy + (half << shift), cx - 1 - (s << shift),
              cy + ((half - c) << shift), 7u);
         line(cx + 1, cy + (half << shift), cx + 1 + (s << shift),
@@ -315,7 +307,7 @@ static void draw_map_page_610a8(uint8_t page)
         int32_t sp = table_sine((uint32_t)index) * radius >> 15;
         int32_t cp = table_cosine((uint32_t)index) * radius >> 15;
 
-        for (; index >= 0; index -= angle_index(MAP_HEADING) / (EF_U8(PAGE_MODE) + 3)) {
+        for (; index >= 0; index -= angle_index(MAP_HEADING) / (g_radar_page_mode + 3)) {
             int32_t s2 = table_sine((uint32_t)index) * radius >> 15;
             int32_t c2 = table_cosine((uint32_t)index) * radius >> 15;
             int32_t y_prev = cy + ((half - cp) << shift);
@@ -328,7 +320,7 @@ static void draw_map_page_610a8(uint8_t page)
                 dashed_line(cx - (sp << shift), y_prev, cx - (s2 << shift), y_next, 7u);
                 dashed_line(cx + (sp << shift), y_prev, cx + (s2 << shift), y_next, 7u);
             }
-            if (EF_U8(PAGE_MODE) == 3u && EF_S16(PAGE_HEIGHT) == radius) {
+            if (g_radar_page_mode == 3u && EF_S16(PAGE_HEIGHT) == radius) {
                 line(cx - (sp << shift), y_prev + 1, cx - (s2 << shift), y_next + 1, 7u);
                 line(cx + (sp << shift), y_prev + 1, cx + (s2 << shift), y_next + 1, 7u);
             }
@@ -336,7 +328,7 @@ static void draw_map_page_610a8(uint8_t page)
             sp = s2;
         }
     }
-    if (EF_U8(PAGE_MODE) == 2u && g_radar_zoom != 0u && EF_S16(ZOOM_ID) != -1)
+    if (g_radar_page_mode == 2u && g_radar_zoom != 0u && g_radar_zoom_target != -1)
         text(0xfu, EF_S16(CENTRE_X) - (EF_S16(PAGE_WIDTH) >> 1) + 5,
              (int16_t)(EF_S16(CENTRE_Y) + (EF_S16(PAGE_HEIGHT) >> 1) - 10),
              0x0012ff24u /* "8-FACHES ZOOM" */);
@@ -374,7 +366,7 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
 
     if (object == 0u || lookup_filtered_indexed_object(EF_S16(object + 0x16u)) != object)
         return;
-    if (EF_U8(JAMMED) != 0u)
+    if (g_radar_jammed != 0u)
         return;
     latch_values_ce328((uint32_t)(cx - half_w), (uint32_t)(cx + half_w),
                        (uint32_t)(cy - half_h), (uint32_t)(cy + half_h));
@@ -384,7 +376,7 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
     position[0] = EF_S32(object) >> 8;
     position[1] = EF_S32(object + 4u) >> 8;
     position[2] = EF_S32(object + 8u) >> 8;
-    altitude = EF_S32(0x0019723cu);
+    altitude = (int32_t)g_info_height;
     range = position_delta_metric(ef_guest_address(position)) * 3 / 2048;
     if (g_linked_session != 0u)
         text(0xcu, cx - half_w + 5, cy + half_h - 20, object + 0x2bu);
@@ -415,7 +407,7 @@ static int16_t owner_category(void)
 static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
 {
     int32_t x = blip->x, y = blip->y;
-    int32_t size = EF_U8(SYMBOL_SIZE);
+    int32_t size = g_contact_symbol_size;
     int32_t h = size >> 1;
     int16_t cue = (int16_t)(size * 4);
     char label[2];
@@ -456,7 +448,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
             if (ceiling < floor_)
                 top = bottom = 1000;
             line(x, top, x, bottom, 0xfu);
-            if (EF_U8(PAGE_MODE) != 2u)
+            if (g_radar_page_mode != 2u)
                 line(x + 1, top, x + 1, bottom, 0xfu);
             line(x - 2, top, x + 2, top, 0xfu);
             line(x - 2, bottom, x + 2, bottom, 0xfu);
@@ -469,11 +461,11 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
                         claim_ui_slot_801e4(0x1b, 0u, 0u);
                     EF_U8(0x001f909bu) = 1u;
                 }
-                if (EF_S16(TARGET_RANGE) > 0x19) {
+                if (g_contact_blink_timer > 0x19) {
                     if (EF_S16(CENTRE_X) < blip->x)
                         cue = (int16_t)-cue;
                     fill_rect_clipped_cec00(0xcu, x + cue - 0xb, y - 1, x + cue + 0xa, y + 5);
-                    if (EF_U8(PAGE_MODE) != 0u)
+                    if (g_radar_page_mode != 0u)
                         text(0xfu, x + cue - 10, y, 0x0012ff32u /* "SCHUSS" */);
                 }
             }
@@ -488,7 +480,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
         case 0: case 4: colour = 0xcu; break;
         default: colour = 0xfu; break;
         }
-        if (EF_U8(PAGE_MODE) == 2u) {
+        if (g_radar_page_mode == 2u) {
             fill_rect_clipped_cec00(0xfu, x - h, y - h - 1, x + h, y + h + 1);
             fill_rect_clipped_cec00(colour, x - h + 1, y - h, x + h - 1, y + h);
             if ((int8_t)EF_U8(rec + 0xau) >= 0)
@@ -503,7 +495,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
         uint32_t colour = EF_U8(rec + 9u) == 1u ? 2u : 0xcu;
         int32_t q = size >> 2;
 
-        if (EF_U8(PAGE_MODE) == 2u) {
+        if (g_radar_page_mode == 2u) {
             fill_rect_clipped_cec00(0xfu, x - size, y - q - 1, x + size, y + q + 1);
             fill_rect_clipped_cec00(colour, x - size + 1, y - q, x + size - 1, y + q);
         } else {
@@ -532,7 +524,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
  * when the blip is not drawn. */
 static int jitter(radar_blip *blip)
 {
-    if (EF_U8(JAMMED) == 0u)
+    if (g_radar_jammed == 0u)
         return 1;
     blip->x = (int16_t)(blip->x + (EF_U8(PLAYER_X) & 0x1fu));
     blip->y = (int16_t)(blip->y + (EF_U8(PLAYER_Y) & 0x1fu));
@@ -551,9 +543,9 @@ static void plot_plan_contact_61dd8(uint8_t page, int32_t px, int32_t pz, ef_add
         int32_t shift = EF_S16(MAP_SHIFT);
 
         blip.x = (int16_t)(EF_S16(layout) +
-                           ((px - EF_S32(OWN_X)) * scale << shift) / (int32_t)g_cockpit_range);
+                           ((px - g_radar_own_x) * scale << shift) / (int32_t)g_cockpit_range);
         blip.y = (int16_t)(EF_S16(layout + 2u) -
-                           ((pz - EF_S32(OWN_Z)) * scale << shift) / (int32_t)g_cockpit_range);
+                           ((pz - g_radar_own_z) * scale << shift) / (int32_t)g_cockpit_range);
     } else {
         blip.x = (int16_t)(px * scale / (int32_t)g_cockpit_range + EF_S16(layout));
         blip.y = (int16_t)(EF_S16(layout + 2u) + scale / 2 - pz * scale / (int32_t)g_cockpit_range);
@@ -621,7 +613,7 @@ static void plot_contacts(uint8_t page, contact_plotter plot, uint32_t a, uint32
         if ((int8_t)EF_U8(rec + 0xau) < 0)
             plot(page, EF_S32(pos + a), EF_S32(pos + b), rec);
     }
-    i = EF_U16(TRACK_COUNT);
+    i = (uint16_t)g_ranked_contact_count;
     while (i != 0u) {
         uint32_t unit;
 
@@ -638,7 +630,7 @@ static void plot_plan_contacts_621cc(uint8_t page)
     ef_addr32 locked;
 
     plot_contacts(page, plot_plan_contact_61dd8, 0u, 8u);
-    if (EF_U8(PAGE_MODE) != 2u || g_target_unit_mirror == -1)
+    if (g_radar_page_mode != 2u || g_target_unit_mirror == -1)
         return;
     locked = lookup_filtered_indexed_object(g_target_unit_mirror);
     if (locked == 0u)
@@ -651,7 +643,7 @@ static void plot_plan_contacts_621cc(uint8_t page)
 
 static void finish_scope_contacts(uint8_t page)
 {
-    if (EF_U8(PAGE_MODE) != 2u)
+    if (g_radar_page_mode != 2u)
         return;
     label_box_5fc80(page);
     if (g_target_unit_mirror != -1 && active_unit_record_contains(g_target_unit_mirror))

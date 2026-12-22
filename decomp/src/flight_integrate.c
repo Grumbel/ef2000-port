@@ -12,7 +12,6 @@
 #define ADDR(p)   (ef_guest_address(p))
 
 #define TICK_SECONDS      EF_F64(0x00181978u)
-#define FRAME_DT          EF_F64(0x0019af70u)
 #define HOVER_SPEED_LIMIT EF_F64(0x00181980u)
 #define HOVER_DRIFT       EF_F64(0x00181988u)
 #define HOVER_ACCEL_SCALE EF_F64(0x00181990u)
@@ -41,7 +40,7 @@ void integrate_flight_1d954(ef_addr32 obj)
 	double cos_heading, sin_heading, cos_pitch;
 
 	dt = (double)(int32_t)g_simulation_tick_step * TICK_SECONDS;
-	FRAME_DT = dt;
+	g_object_frame_seconds = dt;
 
 	if ((EF_U32(obj + OBJ_SPEED + 4) & 0x7fffffffu) != 0 || EF_U32(obj + OBJ_SPEED) != 0)
 		slew_aim_angles_1db08(obj);
@@ -57,7 +56,7 @@ void integrate_flight_1d954(ef_addr32 obj)
 	steer_pitch_to_waypoint_1dc20(obj);
 
 	if (EF_F64(obj + OBJ_SPEED) < EF_F64(obj + OBJ_MAX_SPEED))
-		EF_F64(obj + OBJ_SPEED) = accel * FRAME_DT + EF_F64(obj + OBJ_SPEED);
+		EF_F64(obj + OBJ_SPEED) = accel * g_object_frame_seconds + EF_F64(obj + OBJ_SPEED);
 
 	/* The helpers are called first so each product stays on the FPU stack;
 	 * a spilled partial product would flush to a denormal like the original
@@ -70,7 +69,7 @@ void integrate_flight_1d954(ef_addr32 obj)
 	vel[1] = sin_heading * EF_F64(obj + OBJ_SPEED) * cos_pitch;
 	vel[2] = -sin_b45ac(EF_F64(obj + OBJ_PITCH)) * EF_F64(obj + OBJ_SPEED);
 
-	dt = FRAME_DT;
+	dt = g_object_frame_seconds;
 	EF_F64(obj + OBJ_POSITION) = (vel[0] + drift_x) * dt + EF_F64(obj + OBJ_POSITION);
 	EF_F64(obj + OBJ_POSITION + 8) = (vel[1] + drift_z) * dt + EF_F64(obj + OBJ_POSITION + 8);
 	EF_F64(obj + OBJ_POSITION + 16) = dt * vel[2] * climb_rate + EF_F64(obj + OBJ_POSITION + 16);

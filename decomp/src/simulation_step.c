@@ -11,13 +11,8 @@
 
 #define PREVIOUS_POSITION 0x1a5bf4u
 #define POSITION 0x1a5be8u
-#define GROUND_HEIGHT 0x1a2f28u
 #define REPLAY_ACTIVE 0x1a364eu
-#define TIME_SKIP_ALLOWED 0x127d9cu
 #define TIME_SKIP_ACTIVE 0x125935u
-#define TIME_SKIP_TICKS 0x12afd4u
-#define FAST_TIME 0x1a3634u
-#define AIRSPEED 0x4331c3u
 #define KNOTS_PER_METRE_SECOND 0x185b94u /* 1.942 */
 #define HEIGHT_PROBE_DEPTH (-60.96) /* metres (200 ft) */
 #define MAX_SKIP_TICKS 10
@@ -40,15 +35,15 @@ void advance_player_frame_53ecc(void)
 	EF_U32(PREVIOUS_POSITION) = EF_U32(POSITION + 8);
 	EF_U32(PREVIOUS_POSITION + 8) = (uint32_t)g_player_y;
 	guest_fn_819b0_x();
-	EF_F64(GROUND_HEIGHT) = terrain_pitch_limit_82478(g_watched_unit, HEIGHT_PROBE_DEPTH);
+	g_player_ground_height = terrain_pitch_limit_82478(g_watched_unit, HEIGHT_PROBE_DEPTH);
 
 	if (EF_U8(REPLAY_ACTIVE) != 0) {
 		step_replay_drift();
-	} else if (EF_U8(TIME_SKIP_ALLOWED) != 0 && EF_U8(TIME_SKIP_ACTIVE) != 0) {
+	} else if (g_time_skip_allowed != 0 && EF_U8(TIME_SKIP_ACTIVE) != 0) {
 		int32_t ticks_per_second = 50;
-		int32_t ticks = EF_U16(TIME_SKIP_TICKS);
+		int32_t ticks = g_frame_ticks;
 
-		if (EF_U8(FAST_TIME) != 0) {
+		if (g_player_on_ground != 0) {
 			ticks_per_second = 200;
 			ticks *= 4;
 		}
@@ -59,7 +54,7 @@ void advance_player_frame_53ecc(void)
 			ticks -= chunk;
 		}
 	} else {
-		int32_t steps = EF_U8(FAST_TIME) != 0 ? 4 : 1;
+		int32_t steps = g_player_on_ground != 0 ? 4 : 1;
 		double seconds = g_frame_seconds / (double)steps;
 		int32_t i;
 
@@ -67,7 +62,7 @@ void advance_player_frame_53ecc(void)
 			advance_simulation_time(seconds);
 	}
 
-	g_player_speed = (int32_t)truncate_9d72c(EF_F64(AIRSPEED) * EF_F64(KNOTS_PER_METRE_SECOND));
+	g_player_speed = (int32_t)truncate_9d72c(g_snapshot_airspeed * EF_F64(KNOTS_PER_METRE_SECOND));
 }
 
 /* 0x53c80, 446 bytes. One replay frame. Byte 0x1a364e selects the
@@ -109,11 +104,11 @@ void step_replay_drift(void)
 
 	altitude = *(float *)ef_guest_memory_ptr(0x001a5bb8u);
 	limit = *(float *)ef_guest_memory_ptr(0x00185b80u);
-	direct = (int16_t)g_flight_finished == 0 && EF_U8(0x001a363au) != 0;
+	direct = (int16_t)g_flight_finished == 0 && g_flight_frozen != 0;
 	if (direct || (altitude > limit && ((int16_t)kind == 1 ||
 	                                    (EF_U8(0x00425bc4u) & 0x40u) != 0))) {
 		g_flight_finished = 1;
-		EF_U8(0x001a363au) = (uint8_t)(EF_U32(0x001a5b38u) == 0);
+		g_flight_frozen = (uint8_t)(EF_U32(0x001a5b38u) == 0);
 	}
 	if (EF_U32(0x001a5b38u) == 0)
 		g_flight_exited_early = 1;

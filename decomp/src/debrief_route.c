@@ -131,7 +131,7 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
         guest_sprintf_a4342(text, FORMAT_STRING, STATUS_MISSING);
     } else {
         guest_sprintf_a4342(text, FORMAT_STRING, STATUS_ACTIVE);
-        if (g_player_airborne == 0 && is_local_player(member))
+        if (g_player_on_ground == 0 && is_local_player(member))
             score = (int16_t)(score - 10);
     }
     if (g_campaign_ended != 0 && is_local_player(member)) {
@@ -140,7 +140,7 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
     }
     show_widget_a7588(field, text);
 
-    if (g_player_landed == 0 && is_local_player(member))
+    if (g_player_has_flown == 0 && is_local_player(member))
         score = 0;
     if (score < 0)
         score = 0;

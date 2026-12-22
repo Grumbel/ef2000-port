@@ -8,8 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define LIST_CURSOR       0x001f8f70u /* parse position in the loaded file */
-#define LIST_COUNT        0x0012b056u /* int16, number of rows */
 #define NETWORK_SESSION   0x00125935u /* nonzero: skip rows below the minimum level */
 
 #define ROW_SIZE          0x4cu
@@ -96,13 +94,13 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
         i++;
     } while (EF_U8(cursor - 1u) != '\n');
     number[i] = 0;
-    EF_U16(LIST_COUNT) = (uint16_t)parse_int(ef_guest_address(number));
+    g_mission_list_count = (int16_t)parse_int(ef_guest_address(number));
     EF_U32(rows) = reallocate_heap_e8651(EF_U32(rows),
-                                         (uint32_t)(((int32_t)(int16_t)EF_U16(LIST_COUNT) + 4) * (int32_t)ROW_SIZE));
+                                         (uint32_t)(((int32_t)g_mission_list_count + 4) * (int32_t)ROW_SIZE));
     if (EF_U32(rows) == 0u)
         guest_callptr1_x(g_gui_error_hook, STR_NO_MEMORY);
 
-    for (i = 0; i < (int16_t)EF_U16(LIST_COUNT); i++) {
+    for (i = 0; i < g_mission_list_count; i++) {
         ef_addr32 row;
         int16_t level = 0;
         uint8_t stop;
@@ -124,18 +122,18 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
                 j++;
                 cursor++;
             }
-            EF_U32(LIST_CURSOR) = cursor;
+            g_mission_list_cursor = cursor;
             level = (int16_t)parse_int(ef_guest_address(number));
         } else {
-            EF_U32(LIST_CURSOR) = cursor;
+            g_mission_list_cursor = cursor;
             EF_U8(row + ROW_CONFIG - 1u + (uint32_t)(int32_t)j) = 0;
         }
         if (EF_U8(NETWORK_SESSION) != 0u && level < (int16_t)(uint16_t)g_dialog_active_index_count) {
-            EF_U16(LIST_COUNT) = (uint16_t)(EF_U16(LIST_COUNT) - 1u);
+            g_mission_list_count = (int16_t)((uint16_t)g_mission_list_count - 1u);
             i--;
         }
     }
-    EF_U32(LIST_CURSOR) = cursor;
+    g_mission_list_cursor = cursor;
 
     if (EF_U8(NETWORK_SESSION) == 0u &&
         guest_strcmp(ef_guest_address(g_score_file_name), STR_ADVANCED) == 0) {
@@ -148,7 +146,7 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
             copy_guest_bytes(row + ROW_TITLE, addon_strings[k][1], 18u);
             copy_guest_bytes(row + ROW_BRIEFING, addon_strings[k][2], 11u);
             copy_guest_bytes(row + ROW_CONFIG, addon_strings[k][0], 11u);
-            EF_U16(LIST_COUNT) = (uint16_t)(EF_U16(LIST_COUNT) + 1u);
+            g_mission_list_count = (int16_t)((uint16_t)g_mission_list_count + 1u);
             i++;
         }
     }

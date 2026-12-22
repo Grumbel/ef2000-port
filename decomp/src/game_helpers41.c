@@ -75,7 +75,7 @@ void latch_input_state_1c3d0(void)
 {
     uint16_t pending;
 
-    if (g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0
         || g_aid_reference_override != 0)
         return;
     EF_U16(0x00198434u) = g_keyboard_held_keys[24];

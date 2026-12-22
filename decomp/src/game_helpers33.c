@@ -35,9 +35,9 @@ void update_flight_62454(void)
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
     if (unit != 0 && g_local_paused == 0)
-        EF_U8(0x001a81e1u) = EF_U8(unit + 0x13fu);
+        g_radar_jammed = EF_U8(unit + 0x13fu);
     else
-        EF_U8(0x001a81e1u) = 0;
+        g_radar_jammed = 0;
     if (g_local_paused == 0) {
         int16_t value = (int16_t)(EF_U16(0x001282aeu) - g_simulation_tick_step);
 
@@ -45,8 +45,8 @@ void update_flight_62454(void)
         if (value < 0)
             EF_U16(0x001282aeu) = 0x1964;
     }
-    if (EF_U8(0x001a81e1u) != 0 && (int16_t)EF_U16(0x001282aeu) < 0x1388)
-        EF_U8(0x001a81e1u) = 0;
+    if (g_radar_jammed != 0 && (int16_t)EF_U16(0x001282aeu) < 0x1388)
+        g_radar_jammed = 0;
     EF_U16(0x001a81ceu) = 0;
     collect_radar_contacts_625d8();
     collect_view_contacts_62b84();

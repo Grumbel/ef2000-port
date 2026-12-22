@@ -29,7 +29,7 @@ void redraw_ca17c(void)
 {
     g_gui_direct_draw = 1;
     clear_buffer_dc2c0();
-    if (EF_U8(0x0015b5fau) != 0)
+    if (g_fade_in_pending != 0)
         set_black_palette_d65e8();
     else
         apply_palette_d663c(0x004195d0u);

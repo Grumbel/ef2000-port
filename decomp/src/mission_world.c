@@ -9,7 +9,6 @@
 
 #define LOAD_FROM_FILE 0x125847u     /* byte */
 #define CONFIG_NAME 0x125828u        /* string */
-#define MODE_3_FLAG 0x125848u        /* byte, connection mode was 3 */
 
 #define GROUP_COUNT 0x1a53c2u        /* word, records in GROUP_LIST */
 #define SIDE_CELL_COUNT 0x1a53b0u    /* word per side */
@@ -246,7 +245,7 @@ void setup_mission_world_49228(void)
 	EF_U16(0x125840u) = 0;
 	EF_U16(0x125842u) = 0;
 	mode = g_frontend_connection_mode;
-	EF_U8(MODE_3_FLAG) = mode == 3;
+	g_connection_mode_was_3 = mode == 3;
 	if (g_custom_player_mode == 1) {
 		if (mode == 2) {
 			locate_segment_4b0d0(groups);
@@ -285,7 +284,7 @@ void setup_mission_world_49228(void)
 		}
 	}
 
-	g_message_filter = EF_U8(MODE_3_FLAG) != 0;
+	g_message_filter = g_connection_mode_was_3 != 0;
 	for (i = 0; i < 8; ++i) {
 		rec = 0x1a5c30u + (uint32_t)i * 0x1bu;
 		EF_U16(rec) = NO_ID;

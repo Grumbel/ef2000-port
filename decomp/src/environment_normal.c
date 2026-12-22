@@ -9,13 +9,13 @@
  * nonempty, non-comment lines through the original cdecl error callback. */
 void env_normal_dbdd0(void)
 {
-    ef_addr32 cursor = EF_U32(0x425af0u);
+    ef_addr32 cursor = g_level_text_line_start;
     uint8_t first;
     char message[100];
 
     while ((first = EF_U8(cursor)) == ' ')
         ++cursor;
-    EF_U32(0x425af0u) = cursor;
+    g_level_text_line_start = cursor;
     if (first != ';' && first != '\n' && first != 0u) {
         ef_addr32 buffer = ef_guest_address(message);
         guest_sprintf_a4342(buffer, 0x190448u, cursor);

@@ -29,7 +29,7 @@ void check_data_file_283c8(void)
     prompt_name_27fec(0x00182324u, 0x00182314u, 0x96u, 0x50u);
     value = prompt_name_27fec(0x00182338u, 0x00182330u, 0xb4u, 0x50u);
     EF_S32(result) = (int16_t)value;
-    if (EF_U16(0x0015ee9au) == 0) {
+    if (g_use_data_directory == 0) {
         uint32_t text = guest_fn_9c858(0x001822d8u);
 
         format_ui_status_value(ef_guest_address(name), 0x00182344u, text);

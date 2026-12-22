@@ -68,7 +68,6 @@ static const copy_pair attitude[] = {
 
 #define STALL_SPEED 0x00187b54u
 #define AIRSPEED 0x001a3078u
-#define ON_GROUND 0x00126528u
 #define PITCH 0x001a2fb0u
 #define FIRE_STAGE_OUT 4u
 
@@ -86,15 +85,15 @@ void load_saved_flight_7957c(void)
 
     copy_double(0x001a2f58u, 0x0043310bu);
     copy_dwords(0x001a2f60u, 0x00433113u, 2u);
-    g_player_airborne = EF_U8(0x00433276u);
+    g_player_on_ground = EF_U8(0x00433276u);
     copy_dwords(0x001a2f68u, 0x0043311bu, 2u);
     copy_dwords(0x001a2f30u, 0x00433123u, 6u);
     copy_dwords(0x001a30c8u, 0x00433133u, 2u);
     copy_dwords(0x001a30d8u, 0x004331cbu, 2u);
     copy_dwords(AIRSPEED, 0x004331c3u, 2u);
-    if (g_tactical_airspeed > EF_F64(STALL_SPEED) && EF_U8(ON_GROUND) != 0u)
+    if (g_tactical_airspeed > EF_F64(STALL_SPEED) && g_landing_gear_down != 0u)
         toggle_hint_flag_18118();
-    g_player_horizontal_speed = cos_b45a2(g_saved_flight_angle_y) * EF_F64(0x004331c3u);
+    g_player_horizontal_speed = cos_b45a2(g_saved_flight_angle_y) * g_snapshot_airspeed;
     copy_dwords(0x001a3020u, 0x004330dbu, 6u);
     copy_dwords(0x001a3038u, 0x00433233u, 2u);
     copy_dwords(0x001a3050u, 0x00433243u, 2u);
@@ -125,11 +124,11 @@ void load_saved_flight_7957c(void)
     copy_dwords(0x001a3100u, 0x0043328bu, 2u);
     EF_U8(0x001a3629u) = EF_U8(0x004330d9u);
     copy_double(0x001a2fc0u, 0x00433282u);
-    EF_U8(0x001a3631u) = g_reset_flag_d;
+    g_drag_chute_open = g_reset_flag_d;
     g_left_engine_running = truncated_byte(0x00433213u);
     EF_U8(0x001a3630u) = EF_U8(0x00433275u);
     g_right_engine_running = truncated_byte(0x0043321bu);
-    EF_U8(0x001a363au) = EF_U8(0x004332c7u);
+    g_flight_frozen = EF_U8(0x004332c7u);
     g_cockpit_tracking_active = EF_U8(0x00433293u);
     EF_U8(0x001a3642u) = EF_U8(0x00433294u);
     if (EF_U8(0x00433295u) == 0u && g_autopilot_engaged != 0u &&

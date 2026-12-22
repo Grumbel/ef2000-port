@@ -37,7 +37,6 @@
 #define NO_SHOOTER_MISSION 0xffffu
 
 /* The pending hit, filled in by 0x106b0. */
-#define HIT_UNGUIDED    EF_U8(0x00197c2fu)
 #define NO_SHOOTER      (-1)
 
 #define CLOCK_HOUR      EF_U16(0x0012583cu)
@@ -217,7 +216,7 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 		    EF_U16(result + RESULT_SHOOTER_GROUP) == 0u && EF_U8(shooter + OBJECT_COMPUTER) == 0u &&
 		    g_linked_session == 0u) {
 			flight = FLIGHT(EF_S16(target + OBJECT_FLIGHT));
-			apply_total_adjustment_4430(0u, EF_U8(flight + FLIGHT_SIDE), HIT_UNGUIDED,
+			apply_total_adjustment_4430(0u, EF_U8(flight + FLIGHT_SIDE), g_hit_was_unguided,
 			                            (uint32_t)(int32_t)EF_S16(flight + FLIGHT_GROUP));
 		}
 	} else {
@@ -273,7 +272,7 @@ static void credit_target_goals(int16_t outcome, int16_t damage)
 			continue;
 		EF_U8(goal + GOAL_DONE) = DONE_FULL;
 		if (g_frontend_connection_mode == MODE_SINGLE && outcome == OUTCOME_HIT && g_linked_session == 0u)
-			apply_total_adjustment_4430(ADJUST_TARGET, 0u, HIT_UNGUIDED, 0u);
+			apply_total_adjustment_4430(ADJUST_TARGET, 0u, g_hit_was_unguided, 0u);
 	}
 }
 
@@ -467,7 +466,7 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 			if (EF_U16(result + RESULT_SHOOTER_MISSION) == 0u && EF_U16(result + RESULT_SHOOTER_GROUP) == 0u &&
 			    EF_U8(shooter + OBJECT_COMPUTER) == 0u && g_linked_session == 0u) {
 				group = GROUP(EF_S16(node + NODE_GROUP));
-				apply_total_adjustment_4430(ADJUST_GROUND, EF_U8(group + GROUP_SIDE), HIT_UNGUIDED,
+				apply_total_adjustment_4430(ADJUST_GROUND, EF_U8(group + GROUP_SIDE), g_hit_was_unguided,
 				                            (uint32_t)(int32_t)EF_S16(group + GROUP_SLOT));
 			}
 		}

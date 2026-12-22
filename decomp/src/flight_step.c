@@ -25,7 +25,6 @@
 #define EQUIVALENT_AIRSPEED 0x00432210u
 #define HORIZONTAL_SPEED 0x00432238u
 #define MACH 0x00432ad8u
-#define FLIGHT_TIME 0x00431fd0u
 
 #define KILO 0x00190b7cu            /* 0.001 */
 #define MINUS_KILO 0x00190b84u      /* -0.001 */
@@ -119,7 +118,7 @@ void update_air_data_e6990(void)
         EF_U32(MACH) = 0u;
         EF_U32(MACH + 4u) = 0x40180000u;
     }
-    EF_F64(FLIGHT_TIME) = g_flight_control_time_step + EF_F64(FLIGHT_TIME);
+    g_flight_time = g_flight_control_time_step + g_flight_time;
     update_aero_scales_e6e58();
     update_stock_e6d78();
 }

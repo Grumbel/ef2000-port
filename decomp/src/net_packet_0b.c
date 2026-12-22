@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define NET_SENDER 0x1a6668u
 #define NET_SLOTS 0x135878u         /* 32-byte slots, +0 header pointer */
 #define OWNER_TRACKS 0x1a5c30u      /* 27-byte entries per owner */
 #define OWNER_TRACK_SIZE 27
@@ -87,7 +86,7 @@ void net_packet_0b_55144(ef_addr32 data, uint32_t slot)
 	if (EF_S16(data + 0x26) == -1)
 		EF_U32(object + 0x1c) = 0;
 	if (g_time_skip_running == 0)
-		EF_U16(object + OBJECT_OWNER) = EF_U8(NET_SENDER);
+		EF_U16(object + OBJECT_OWNER) = g_net_sender;
 
 	if ((EF_U8(data + 0x18) & 7) == 0)
 		return;

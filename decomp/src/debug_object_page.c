@@ -12,7 +12,6 @@
 #include "ef_mem.h"
 
 #define VIEW_PLAYER_UNIT EF_S16(0x001a8236u)  /* view kind 0x2d */
-#define TAXI_SHOWN       EF_U8(0x001a3628u)
 #define INDICATOR        0x001a3148u           /* double */
 
 #define FLIGHT_SIZE      0xca
@@ -237,9 +236,9 @@ void draw_unit_debug_page_3f7fc(void)
 		return;
 	if (U8_AT(unit, 0x209) != 0xff)
 		draw_outline_segments_3d7b0(U8_AT(flight_record(unit), 0x5f), U8_AT(unit, 0x209), 6);
-	if (TAXI_SHOWN >= U8_AT(base_record(U8_AT(flight_record(unit), 0x5f)), 0x14))
-		TAXI_SHOWN = 0;
-	draw_outline_segments_3d7b0(U8_AT(flight_record(unit), 0x5f), TAXI_SHOWN, 0xf);
-	guest_sprintf_a4342(text, 0x001841c4u, (uint32_t)TAXI_SHOWN);
+	if (g_debug_taxi_slot >= U8_AT(base_record(U8_AT(flight_record(unit), 0x5f)), 0x14))
+		g_debug_taxi_slot = 0;
+	draw_outline_segments_3d7b0(U8_AT(flight_record(unit), 0x5f), g_debug_taxi_slot, 0xf);
+	guest_sprintf_a4342(text, 0x001841c4u, (uint32_t)g_debug_taxi_slot);
 	draw_prop_text_15a14(0xc, 0x96, 0xbe, text);
 }

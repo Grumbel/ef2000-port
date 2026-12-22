@@ -56,5 +56,5 @@ void init_chain_97a4c(void)
     EF_U16(0x0021448eu) = (uint16_t)call_9de08_9ddfc(0x0018ac7cu);
     g_view_scene_camera = 1; /* DX is preserved across the calls and still holds the 1 loaded before the first. */
     g_camera_chain_head = 0xffffu;
-    EF_U8(0x001264e0u) = 0;
+    g_eject_key_presses = 0;
 }

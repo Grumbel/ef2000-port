@@ -38,7 +38,7 @@ void reset_flight_model_e78b4(void)
 	EF_F64(0x432158u) = 0.0;
 	EF_F64(0x15fa7cu) = 0.0;
 	EF_F64(0x433038u) = 0.0;
-	EF_U8(0x43399cu) = 0;
+	g_flight_model_frozen = 0;
 	EF_F64(0x432ce0u) = g_model_secondary_inertia;
 	EF_F64(0x432f38u) = EF_F64(0x433060u);
 	EF_F64(0x432f58u) = EF_F64(0x433060u);

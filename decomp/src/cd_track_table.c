@@ -12,8 +12,6 @@
 
 #define TRACK_STARTS      0x00425fd0u /* dword per table slot */
 #define TRACK_SLOTS       50
-#define FIRST_TRACK       0x0042611cu /* word, from the disk info request */
-#define TRACK_COUNT       0x00426122u /* word, last - first + 1 */
 
 /* 0xddcf4, 84 bytes plus the loop tail behind 0xddd48 at 0xdde68. Slots 1 .. count-1 get the starts
  * of the tracks from the first one on, the slots after them up to 49 are
@@ -21,15 +19,15 @@
 void fill_cd_track_starts(void)
 {
 	int16_t slot = 1;
-	int16_t track = (int16_t)EF_U16(FIRST_TRACK);
+	int16_t track = g_cd_first_track;
 
-	if ((int16_t)EF_U16(TRACK_COUNT) > 1) {
+	if (g_cd_track_count > 1) {
 		do {
 			EF_U32(TRACK_STARTS + (uint32_t)((int32_t)slot * 4)) =
 				(uint32_t)dos_date_request_dde80((uint32_t)(int32_t)track);
 			slot++;
 			track++;
-		} while (slot < (int16_t)EF_U16(TRACK_COUNT));
+		} while (slot < g_cd_track_count);
 	}
 	for (; slot < TRACK_SLOTS; slot++)
 		EF_U32(TRACK_STARTS + (uint32_t)((int32_t)slot * 4)) = 0xffffffffu;
@@ -95,7 +93,7 @@ void play_next_cd_track(void)
 {
 	if (!cd_music_playing() || restarted_changed_disc())
 		return;
-	if (EF_S16(TRACK_COUNT) > g_cd_track) {
+	if (g_cd_track_count > g_cd_track) {
 		g_cd_track++;
 		send_mouse_requests_de3b4((uint32_t)(int32_t)(int16_t)g_cd_track);
 		g_cd_playing_track = g_cd_track;
@@ -116,8 +114,8 @@ void play_previous_cd_track(void)
 		g_cd_track--;
 		send_mouse_requests_de3b4((uint32_t)(int32_t)(int16_t)g_cd_track);
 	} else {
-		send_mouse_requests_de3b4((uint32_t)(int32_t)EF_S16(TRACK_COUNT));
-		g_cd_track = EF_S16(TRACK_COUNT);
+		send_mouse_requests_de3b4((uint32_t)(int32_t)g_cd_track_count);
+		g_cd_track = g_cd_track_count;
 	}
 	g_cd_playing_track = g_cd_track;
 }

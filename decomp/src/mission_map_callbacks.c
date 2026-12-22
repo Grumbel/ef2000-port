@@ -120,8 +120,8 @@ void mp_redraw_wp_heights_4e768(void)
 /* 0x4eb78, 19 bytes: this named 'IncSpeed' callback toggles zoom mode. */
 uint32_t mp_inc_speed_4eb78(void)
 {
-    uint8_t mode = EF_U8(0x1a55a1u) != 1u;
-    EF_U8(0x1a55a1u) = mode;
+    uint8_t mode = g_planner_height_zoom != 1u;
+    g_planner_height_zoom = mode;
     return mode;
 }
 

@@ -33,8 +33,6 @@
 #define WEAPON_GUIDANCE(type) EF_U8(0x0012bc97u + (uint32_t)(type) * 0x91u)
 #define GUIDANCE_NONE 4u
 
-#define UNGUIDED_HIT EF_U8(0x00197c2fu)
-#define IMPACT_CURSOR EF_U16(0x001a6634u)
 
 /* The ground, or the deck of the carrier when one is in play. */
 #define GROUND_HEIGHT EF_U16(0x001a35fau)
@@ -122,7 +120,7 @@ void update_round_impacts_888cc(void)
 
 		flag_first_hit_887d0();
 		set_global_8bde0(EF_U32(round + ROUND_OWNER));
-		UNGUIDED_HIT = WEAPON_GUIDANCE(type) != GUIDANCE_NONE;
+		g_hit_was_unguided = WEAPON_GUIDANCE(type) != GUIDANCE_NONE;
 		pack_runtime_position(owner_heading(round), POS(round, ROUND_X), POS(round, ROUND_Z),
 		                      tfx2_weapon_type_8ac64(type));
 		if ((EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_NO_HITS) == 0u &&
@@ -143,7 +141,7 @@ void update_round_impacts_888cc(void)
 		                            POS(round, ROUND_Z)) != 0u) {
 			EF_U8(round + ROUND_DONE) = 1u;
 			if ((EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_NO_HITS) == 0u) {
-				IMPACT_CURSOR = cursor_word_at_2();
+				g_impact_cursor = cursor_word_at_2();
 				hit = HIT_SURFACE;
 				pack_runtime_position(owner_heading(round), POS(round, ROUND_X), POS(round, ROUND_Z),
 				                      tfx2_weapon_type_8ac64(EF_U8(round + ROUND_TYPE)));

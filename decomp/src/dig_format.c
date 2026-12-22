@@ -36,11 +36,6 @@
 #define FORMAT_MAX_BUFFER  0x18u
 #define FORMAT_FIELD       0x1au
 
-#define g_dig_use_stereo    EF_U32(0x004dd7e8u)
-#define g_dig_use_16_bits   EF_U32(0x004dd7ecu)
-#define g_dig_rate_pref     EF_U32(0x004dd7d0u)  /* 0..2 picks a rate, else Hz */
-#define g_dig_buffer_size   EF_S32(0x004dd7d4u)
-#define g_dig_latency       EF_S32(0x004dd7d8u)  /* milliseconds */
 #define g_dig_vdm           EF_U32(0x004dd814u)
 #define AIL_ERROR_TEXT      0x004dd6b0u
 #define TEXT_VDM_BUFFER     0x001948f0u /* "Minimum DMA buffer size too large for VDM\n" */
@@ -81,10 +76,10 @@ static uint32_t pick_rate(ef_addr32 format)
 
     for (i = 0; i < 3u; i++)
         rates[i] = EF_U16(format + FORMAT_RATES + i * 2u);
-    if (g_dig_rate_pref <= 2u)
-        return rates[g_dig_rate_pref];
+    if (g_dig_rate_preference <= 2u)
+        return rates[g_dig_rate_preference];
     for (i = 0; i < 3u; i++) {
-        int32_t distance = (int32_t)abs_a28f2((int32_t)(g_dig_rate_pref - rates[i]));
+        int32_t distance = (int32_t)abs_a28f2((int32_t)(g_dig_rate_preference - rates[i]));
 
         if (distance <= best) {
             best = distance;

@@ -23,7 +23,7 @@ uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
     if (unit == 0)
         return 0x47;
     kind = EF_U8(unit + 0xe9u);
-    flag = EF_U8(0x0021454au);
+    flag = g_view_external;
     if (kind >= 0x18) {
         if (kind <= 0x1b || (kind > 0x1f && kind <= 0x24)) {
             if (!contact_target_valid_7f9e4(unit))

@@ -14,9 +14,6 @@
 
 #define WORD                 0x001a5968u  /* current script word */
 #define LINE                 0x001a5986u  /* current script line */
-#define g_peeked_line        EF_U8(0x00127d30u)
-#define g_script_returned    EF_U8(0x00127d00u)
-#define g_return_value       EF_U32(0x001a58a4u)  /* where "return" stores */
 
 #define TARGET_IDS           0x0012b268u  /* word in each 26-byte target */
 #define TARGET_SIZE          26
@@ -79,8 +76,8 @@ uint8_t line_contains_50e20(ef_addr32 text)
 /* Read the next command line, first passing over a peeked one. */
 uint32_t next_script_line_50ecc(void)
 {
-    if (g_peeked_line != 0) {
-        g_peeked_line = 0;
+    if (g_script_line_peeked != 0) {
+        g_script_line_peeked = 0;
         wait_command_50e84();
     }
     return wait_command_50e84();
@@ -99,7 +96,7 @@ uint32_t peek_script_line_50eec(void)
     next_token_50d04();
     g_text_scan_cursor = cursor;
     g_text_line_count = line_count;
-    g_peeked_line = 1;
+    g_script_line_peeked = 1;
     if ((uint16_t)text_ends_with_colon_50dc8() != 0)
         return 0;
     transform_string_1a5968();
@@ -378,6 +375,6 @@ void return_52a70(void)
 
     next_token_50d04();
     value = parse_int_cc76d(WORD);
-    EF_U32(g_return_value) = (uint32_t)value;
+    EF_U32(g_script_return_value_address) = (uint32_t)value;
     g_script_returned = 1;
 }

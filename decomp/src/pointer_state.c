@@ -6,12 +6,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
-#define NOW EF_U32(0x0041eea4u) /* centiseconds */
-#define DRAG_START_X EF_U16(0x0041eeb2u)
 #define DRAG_START_Y EF_U16(0x0041eec0u)
-#define DRAG_DX EF_U16(0x0041ef04u)
-#define DRAG_DY EF_U16(0x0041ef02u)
 
 /* Pointer record fields. */
 #define PT_IN_WINDOW 0x00u      /* word */
@@ -159,7 +156,7 @@ static void notify_widget_rest(ef_addr32 pt, uint32_t field)
  * start goes to 0x41ef04/0x41ef02. */
 void update_pointer_acfb8(ef_addr32 pt)
 {
-	uint32_t now = NOW;
+	uint32_t now = g_gui_clock;
 	uint16_t x = PT16(PT_X);
 	uint16_t y = PT16(PT_Y);
 	uint16_t events;
@@ -220,7 +217,7 @@ void update_pointer_acfb8(ef_addr32 pt)
 					PT16(PT_DRAG_WINDOW_DY) = (uint16_t)(EF_U16(PT(PT_WINDOW) + WIN_Y) - y);
 					PT16(PT_DRAG_WIDGET_DX) = (uint16_t)(EF_U16(PT(PT_WIDGET) + WG_X) - x);
 					events |= EV_DRAG_START;
-					DRAG_START_X = x;
+					g_gui_drag_start_x = x;
 					DRAG_START_Y = y;
 					PT16(PT_DRAG_WIDGET_DY) = (uint16_t)(EF_U16(PT(PT_WIDGET) + WG_Y) - y);
 				}
@@ -275,6 +272,6 @@ void update_pointer_acfb8(ef_addr32 pt)
 		PT16(PT_DRAG_ON_WIDGET) = 0;
 		PT(PT_DRAG_WIDGET) = 0;
 	}
-	DRAG_DX = (uint16_t)(x - DRAG_START_X);
-	DRAG_DY = (uint16_t)(y - DRAG_START_Y);
+	g_gui_drag_dx = (uint16_t)(x - g_gui_drag_start_x);
+	g_gui_drag_dy = (uint16_t)(y - DRAG_START_Y);
 }

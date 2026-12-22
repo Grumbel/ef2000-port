@@ -58,7 +58,7 @@ void write_save_header_285b8(void)
     uint8_t name[0x98];
     uint32_t handle;
 
-    if (EF_U16(0x0015ee9au) == 0)
+    if (g_use_data_directory == 0)
         format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
         format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);
@@ -75,7 +75,7 @@ void read_save_header_2863c(void)
     uint8_t name[0x98];
     uint32_t handle;
 
-    if (EF_U16(0x0015ee9au) == 0)
+    if (g_use_data_directory == 0)
         format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
         format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);

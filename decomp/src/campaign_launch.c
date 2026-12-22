@@ -100,7 +100,7 @@ static void assign_campaign_groups(void)
     for (i = 0; i < 4; ++i) {
         TAKEOFF_SLOT(i) = (int16_t)(g_atc_slot_flights[g_atc_selected_slot] - (4 - i));
         TAKEOFF_SLOT(i) = (int16_t)find_free_slot_run_b58a8(
-            EF_U32(0x001a550au), TAKEOFF_SLOT(i), 1);
+            g_planner_airbase, TAKEOFF_SLOT(i), 1);
     }
     for (i = g_assignment_entry_count; i < 16; ++i) {
         LEADER_FLAGS(i) = 0u;

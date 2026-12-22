@@ -21,30 +21,19 @@
 
 #define PLAYER_ANGLE(i) EF_U16(0x00127d3cu + (uint32_t)(i) * 2u)
 #define SCENE_ANGLE_WORD EF_U16(0x0012db9au)
-#define MODE6_TIMER     EF_U16(0x0012dcb6u)
 #define FALLBACK_UNIT   EF_U8(0x0012dc34u)
-#define LOCK_SUBJECT_A  EF_U8(0x001264e0u)
 #define LOCK_SUBJECT_B  EF_U8(0x00196fe8u)
 
 /* Key-view (0x5/0x6) and cockpit (0x0..0x8, 0x49) state. */
-#define KEY_VIEW_KIND   EF_U8(0x0019e555u)
-#define KEY_VIEW_FLAG   EF_U8(0x0019e556u)
 #define KEY_VIEW_UNIT   EF_U32(0x0019e551u)
 #define KEY_VIEW_X      EF_U32(0x0019e57eu)
-#define KEY_VIEW_Y      EF_U32(0x0019e582u)
 
 #define TRACKED_UNIT    EF_U32(0x001a8234u) /* signed high word: unit id, 0xff = none */
 #define TRACKED_OTHER   EF_U32(0x001a8210u)
-#define FOLLOW_ENABLED  EF_U32(0x0020f154u)
 
-#define FOLLOW_DISTANCE EF_U32(0x0021433cu)
-#define FOLLOW_ROLL     EF_U16(0x00214468u)
 #define LAST_PLAYER_X   EF_U16(0x00214554u) /* stored as dwords, compared as words */
-#define LAST_PLAYER_H   EF_U32(0x00214558u)
 #define LAST_PLAYER_Z   EF_U16(0x0021455cu)
 #define RETURN_MODE     EF_U8(0x00214486u)
-#define VIEW_TRANSITION EF_U8(0x00214547u)
-#define SUBJECT_LOCKED  EF_U8(0x0021454au)
 
 #define NO_UNIT 0xff
 
@@ -96,7 +85,7 @@ static void request_mode(uint8_t mode)
 /* Cockpit views: hand the frame to 0x3122c. */
 static void cockpit_view(void)
 {
-	SUBJECT_LOCKED = 1;
+	g_view_external = 1;
 	g_camera_view_keep_target_yaw = 1;
 	update_key_view_3122c();
 	request_scene_refresh();
@@ -117,12 +106,12 @@ static void start_follow_camera(ef_addr32 target)
 	g_scene_follow_object = EF_U32(target + 0x30u);
 	g_scene_follow_angles[0] = 0x2000u;
 	g_scene_start_position[0] = EF_S32(target);
-	FOLLOW_DISTANCE = 0xa00u;
+	g_follow_camera_distance = 0xa00u;
 	g_scene_start_position[1] = EF_S32(target + 4u);
 	g_scene_start_position[2] = EF_S32(target + 8u);
 	g_scene_intro_timer = 0xc8;
 	g_scene_follow_angles[1] = 0u;
-	FOLLOW_ROLL = 0u;
+	g_follow_camera_roll = 0u;
 }
 
 static void place_camera_on_follow_target(ef_addr32 target)
@@ -228,26 +217,26 @@ static void key_view_countdown(void)
 	g_camera_view_keep_target_yaw = 1;
 	target = g_follow_target;
 	if (target != 0u) {
-		MODE6_TIMER = 0xc8u;
+		g_lost_target_view_timer = 0xc8u;
 		g_camera_view_subject = target;
-		KEY_VIEW_KIND = 5;
+		g_key_view_subject_mode = 5;
 	} else {
-		uint16_t timer = (uint16_t)(MODE6_TIMER - g_simulation_tick_step);
+		uint16_t timer = (uint16_t)(g_lost_target_view_timer - g_simulation_tick_step);
 
 		g_key_view_track_selected[0] = 0;
 		KEY_VIEW_X += 0xfau;
-		MODE6_TIMER = timer;
-		KEY_VIEW_Y -= 0xfau;
+		g_lost_target_view_timer = timer;
+		g_key_view_focus_height -= 0xfau;
 		if ((int16_t)timer < 0) {
-			MODE6_TIMER = 0u;
+			g_lost_target_view_timer = 0u;
 			g_key_view_track_selected[0] = 1;
-			KEY_VIEW_KIND = 1;
+			g_key_view_subject_mode = 1;
 			g_camera_view_subject = lookup_filtered_indexed_object(g_watched_unit);
 			select_key_view_f8_32b90();
 			g_view_mode = 5;
 		}
 	}
-	SUBJECT_LOCKED = 1;
+	g_view_external = 1;
 	update_key_view_3122c();
 	request_scene_refresh();
 }
@@ -297,7 +286,7 @@ static void position_bin_navigation_view(void)
 		update_navigation_target_94954(high_word(g_position_bin_packed));
 	else
 		start_selected_scene_transition();
-	SUBJECT_LOCKED = 1;
+	g_view_external = 1;
 	request_scene_refresh();
 }
 
@@ -372,14 +361,14 @@ static int dispatch_view(void)
 		g_camera_view_keep_target_yaw = 1;
 		object = g_follow_target;
 		if (object != 0u) {
-			KEY_VIEW_KIND = 5;
+			g_key_view_subject_mode = 5;
 			g_camera_view_subject = object;
-			KEY_VIEW_FLAG = 1;
+			g_key_view_subject_track = 1;
 			KEY_VIEW_UNIT = lookup_filtered_indexed_object(g_watched_unit);
 			call_32c04_182af8();
 			g_view_mode = 6;
 		}
-		SUBJECT_LOCKED = 1;
+		g_view_external = 1;
 		update_key_view_3122c();
 		request_scene_refresh();
 		break;
@@ -517,7 +506,7 @@ static int dispatch_view(void)
 				look_from_player_94830(subject_partner_unit(object));
 			else
 				look_at_unit_947c4(subject_partner_unit(object));
-			SUBJECT_LOCKED = 1;
+			g_view_external = 1;
 		}
 		request_scene_refresh();
 		break;
@@ -540,7 +529,7 @@ static int dispatch_view(void)
 	case 0x40:
 		if (high_word(g_position_bin_packed) != NO_UNIT) {
 			pair_with_target_948c4(high_word(g_position_bin_packed));
-			SUBJECT_LOCKED = 1;
+			g_view_external = 1;
 			request_scene_refresh();
 		} else {
 			request_mode(0x3f);
@@ -561,7 +550,7 @@ static int dispatch_view(void)
 		tracked_camera_view();
 		break;
 	case 0x18:
-		if (FOLLOW_ENABLED != 0u) {
+		if (g_followed_weapon != 0u) {
 			g_tactical_angles_locked = 1;
 			g_view_offset[2] = 0;
 			update_tracked_camera_94a74();
@@ -633,7 +622,7 @@ static void track_player_motion(void)
 	                                             (int16_t)(z >> 15));
 
 	EF_U32(0x0021455cu) = (uint32_t)g_player_x;
-	LAST_PLAYER_H = (uint32_t)g_player_height;
+	g_last_player_height = (uint32_t)g_player_height;
 	EF_U32(0x00214554u) = (uint32_t)g_player_y;
 	advance_position_d8358((int16_t)length);
 }
@@ -659,13 +648,13 @@ void scene_view_dispatch_95e58(void)
 	g_scene_subject = lookup_filtered_indexed_object(g_watched_unit);
 	if (g_scene_subject == 0u) {
 		mode = g_view_mode;
-		if (mode != 0x3e && mode != 0x09 && LOCK_SUBJECT_A == 0u && LOCK_SUBJECT_B == 0u)
+		if (mode != 0x3e && mode != 0x09 && g_eject_key_presses == 0u && LOCK_SUBJECT_B == 0u)
 			g_view_mode = 0x3e;
 	}
-	SUBJECT_LOCKED = 0;
+	g_view_external = 0;
 	g_tactical_angles_locked = 0;
 	g_view_data_word = REPLAY_FLAG != 0u ? 100u : 10u;
-	VIEW_TRANSITION = 1;
+	g_view_transition_enabled = 1;
 	if (g_view_mode == 0x30)
 		enter_mode_1a358(0x3e99999au); /* 0.3f */
 	else
@@ -688,7 +677,7 @@ void scene_view_dispatch_95e58(void)
 	mode = g_view_mode;
 	if (mode != 0x0d && mode != 0x32)
 		track_player_motion();
-	if (VIEW_TRANSITION != 0u)
+	if (g_view_transition_enabled != 0u)
 		step_view_transition_913dc(0xff, 4);
 	g_view_snap_frames = 0;
 }

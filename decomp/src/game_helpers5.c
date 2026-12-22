@@ -225,7 +225,7 @@ void reset_text_50c70(void)
 
     g_text_scan_cursor = g_mission_file_block;
     g_text_line_count = 0;
-    EF_U8(0x00127d30u) = 0;
+    g_script_line_peeked = 0;
     value = EF_U8(0x00185120u);
     g_text_line_column = 0;
     g_text_line_buffer[0] = value;
@@ -254,8 +254,8 @@ void mark_slot_54eb4(ef_addr32 message)
 {
     uint8_t slot = EF_U8(message + 1u);
 
-    if (EF_U8(0x001a6668u) != slot) {
-        EF_U8(0x001a6669u) = 1;
+    if (g_net_sender != slot) {
+        g_net_stop = 1;
         return;
     }
     if (EF_U8(0x001a5d10u + slot) == 0) {
@@ -269,8 +269,8 @@ void mark_slot_54f04(ef_addr32 message)
 {
     uint8_t slot = EF_U8(message + 1u);
 
-    if (EF_U8(0x001a6668u) != slot) {
-        EF_U8(0x001a6669u) = 1;
+    if (g_net_sender != slot) {
+        g_net_stop = 1;
         return;
     }
     if (EF_U8(0x001a5d08u + slot) == 0) {
@@ -384,7 +384,7 @@ void process_entries_62504(void)
 /* 0x65d18, 12 bytes. */
 void store_631bc_65d18(void)
 {
-    EF_U16(0x001a8240u) = (uint16_t)next_round_robin_record();
+    g_radar_zoom_target = (int16_t)next_round_robin_record();
 }
 
 /* 0x689f0, 56 bytes. Copy the 20 three-byte entries of table 0x1f6eac to 0x1f6ef4. */

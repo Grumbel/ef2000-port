@@ -27,19 +27,12 @@
 #define STORED_WORLD_NAME    0x001a590eu
 #define TYPE_NAME            0x001a58c8u
 #define STORED_TYPE_NAME     0x001a592cu
-#define g_way_stored         EF_U8(0x00127d03u)
-#define g_world_stored       EF_U8(0x00127d02u)
-#define g_type_stored        EF_U8(0x00127d01u)
 
-#define g_world_theatre      EF_U8(0x001a5a9cu)
-#define g_start_landed       EF_U8(0x001a5a9du)
 #define g_start_speed        EF_U32(0x0015b7c4u)
 
 /* "storelastpos 1|2" and "storestart" positions, x/height/y. */
 #define LAST_POSITION_1      0x001a5898u
 #define LAST_POSITION_2      0x001a588cu
-#define g_last_position_1_set EF_U8(0x00127d04u)
-#define g_last_position_2_set EF_U8(0x00127d05u)
 #define STORED_START         0x001a5880u
 
 #define START_ANGLES         0x00127d3cu  /* three words */
@@ -47,21 +40,15 @@
 
 /* Static shapes: 50 entries of 16 bytes. */
 #define SHAPES               0x0019bc10u
-#define g_shape_count        EF_S16(0x0019bf74u)
 #define MAX_SHAPES           50
 
-#define g_plane_index        EF_S16(0x001a5a84u)
 #define TARGETS              0x0012b25cu  /* 26-byte entries */
 #define TARGET_SIZE          26
 #define MAX_TARGETS          9
 
 /* Completion condition. */
-#define g_complete_kind      EF_U8(0x001a5a90u)
-#define g_complete_value     EF_U32(0x001a5a91u)
-#define g_complete_text      EF_U32(0x001a5a95u)
 
 /* Semaphore commands: 16 entries of 11 bytes. */
-#define g_semaphore_count    EF_U8(0x001a5aa0u)
 #define SEMAPHORES           0x001a57d0u
 #define SEMAPHORE_SIZE       11
 #define MAX_SEMAPHORE        15
@@ -70,7 +57,6 @@
 #define MAX_FLAK_AREAS       5
 
 /* Timed messages: 10 entries of 9 bytes. */
-#define g_message_count      EF_U8(0x001a5aa1u)
 #define MESSAGES             0x001a5a28u
 #define MESSAGE_SIZE         9
 #define MAX_MESSAGES         10
@@ -221,7 +207,7 @@ static void add_shape(int shifted)
     int32_t x, y, z, heading;
     ef_addr32 entry;
 
-    if (g_shape_count >= MAX_SHAPES) {
+    if (g_mission_shape_count >= MAX_SHAPES) {
         report(0x00185270u);  /* "NonMob list overflow" */
         return;
     }
@@ -231,7 +217,7 @@ static void add_shape(int shifted)
     y = next_long();
     z = next_long();
     heading = next_long();
-    entry = SHAPES + (uint32_t)((int32_t)g_shape_count * 16);
+    entry = SHAPES + (uint32_t)((int32_t)g_mission_shape_count * 16);
     EF_U16(entry + 0x0eu) = (uint16_t)shape;
     if (shifted) {
         EF_U32(entry + 0x0u) = (uint32_t)x << 16;
@@ -243,7 +229,7 @@ static void add_shape(int shifted)
         EF_U32(entry + 0x8u) = (uint32_t)z;
     }
     EF_U16(entry + 0x0cu) = (uint16_t)((int32_t)((uint32_t)heading << 16) / 360);
-    g_shape_count++;
+    g_mission_shape_count++;
 }
 
 /* "addshape <shape> <x> <y> <z> <heading>" */
@@ -342,7 +328,7 @@ void plane_516fc(void)
 
     EF_U32(0x001a58f8u) = EF_U32(0x00127ce4u + (uint32_t)plane * 4u);
     EF_U32(0x001a58fcu) = EF_U32(0x00127cf0u + (uint32_t)plane * 4u);
-    g_plane_index = (int16_t)(plane - 1);
+    g_player_plane_index = (int16_t)(plane - 1);
 }
 
 /* "weapons <n>": the argument is read but the setting is always cleared. */

@@ -140,7 +140,7 @@ void reset_flight_state_54010(void)
     EF_U32(0x00127d84u) = 0;
     EF_U16(0x00127d8cu) = 0;
     EF_U32(0x00127d88u) = 0x3f800000u;
-    EF_U8(0x001a363au) = 0;
+    g_flight_frozen = 0;
     g_tactical_indicator_latch = 0xff;
 }
 

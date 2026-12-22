@@ -89,5 +89,5 @@ void reset_menu_state_4738(void)
         g_frontend_pending_latch = 0x64;
     }
     g_sim_scenario_texture = 0;
-    g_player_landed = 0;
+    g_player_has_flown = 0;
 }

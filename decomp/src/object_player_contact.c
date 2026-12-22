@@ -30,9 +30,6 @@
 #define TYPE_HIT_KIND 3
 #define PLAYER_EYE_OFFSET 0x18a44eu /* -3.0 */
 
-#define HIT_REPORTED 0x12d7aau
-#define HIT_KIND2 0x12d7abu
-#define HIT_KIND1 0x12d7acu
 
 static uint8_t type_byte(ef_addr32 object, uint32_t field)
 {
@@ -74,14 +71,14 @@ void check_object_contact_88134(ef_addr32 object)
 		return;
 
 	if (EF_U8(object + OBJ_SILENT) == 0)
-		EF_U8(HIT_REPORTED) = 1;
+		g_missile_warning = 1;
 	switch (type_byte(object, TYPE_HIT_KIND)) {
 	case 1:
-		EF_U8(HIT_KIND1) = 1;
+		g_missile_warning_infrared = 1;
 		add_to_rwr_65030(3, object_id(object), 0);
 		break;
 	case 2:
-		EF_U8(HIT_KIND2) = 1;
+		g_missile_warning_radar = 1;
 		add_to_rwr_65030(4, object_id(object), 0);
 		break;
 	}

@@ -9,7 +9,6 @@
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define AIRBASE_LIMIT EF_S16(0x001972e4u)
 #define AIRBASE_COUNT EF_U16(0x001972e6u)
 #define AIRBASE_SIZE 0x22u
 
@@ -257,7 +256,7 @@ void load_airbase_8748(ef_addr32 data, ef_addr32 pos, uint8_t owner, int16_t sid
 	int32_t i;
 	double world_x;
 
-	if ((int16_t)owner >= AIRBASE_LIMIT)
+	if ((int16_t)owner >= g_airbase_owner_limit)
 		guest_callptr1_x(g_gui_error_hook, MSG_BASE_TOO_BIG);
 	base = g_route_roster + (uint32_t)owner * AIRBASE_SIZE;
 	EF_U32(base + BASE_DATA) = data;

@@ -127,8 +127,6 @@ void RedrawEnemyView(ef_addr32 widget)
 
 /* Enemy-view model angles: three words, the yaw advances by 0x200 per frame. */
 #define VIEW_ANGLE_YAW       0x0012b05au
-#define VIEW_ANGLE_PITCH     0x0012b05cu
-#define VIEW_ANGLE_ROLL      0x0012b05eu
 
 /* 0x7d1f0, 263 bytes, enemy-view frame. Reset the view and place the
  * camera 2/3 of the detail distance from the model, raised by a fifth of
@@ -150,8 +148,8 @@ void AcceptCustom(void)
     rotate_offset_c8d30(centre_x, (uint32_t)lift << 16, 0xfffb0000u, 0xea02u, 0u,
                         (uint32_t)(int32_t)truncate_9d72c((double)g_enemy_view_detail * (2.0 / 3.0)));
     set_params_and_run_c4654(0u, 0u, 0xea02u);
-    set_record_words(g_enemy_view_page, EF_U16(VIEW_ANGLE_ROLL), EF_U16(VIEW_ANGLE_YAW),
-                     EF_U16(VIEW_ANGLE_PITCH));
+    set_record_words(g_enemy_view_page, g_enemy_view_roll, EF_U16(VIEW_ANGLE_YAW),
+                     g_enemy_view_pitch);
     render_page_9e0c4((uint32_t)(int32_t)g_enemy_view_page, 0u, (uint32_t)lift << 16, 0u);
     renderer_finish_queue_c4167();
     EF_U8(VIEW_ANGLE_YAW + 1u) += 2u;

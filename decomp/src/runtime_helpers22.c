@@ -159,10 +159,10 @@ uint32_t start_driver_c34cc(uint32_t request)
 {
     if ((load_iff_file_c3430(request) & 0xffu) != 0)
         return 0;
-    if ((guest_callptr0_ret_x(EF_U32(0x0041f3c4u)) & 0xffu) == 0)
+    if ((guest_callptr0_ret_x(g_iff_header_check) & 0xffu) == 0)
         guest_fatal_arg(0x0018ee4cu, request);
-    guest_callptr0_x(EF_U32(0x0041f3ccu));
-    guest_callptr0_x(EF_U32(0x0041f3a4u));
+    guest_callptr0_x(g_iff_close);
+    guest_callptr0_x(g_iff_decode_row);
     release_mode_buffer_c3328();
     return 1;
 }

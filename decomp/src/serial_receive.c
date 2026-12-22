@@ -17,15 +17,9 @@
 #define LSR_BREAK 0x10u
 #define LSR_FIFO_ERROR 0x80u
 
-#define LINK_EVENT EF_U32(0x0015f084u)
-#define LINK_DETAIL EF_U32(0x0015f080u)
-#define LINE_ERRORS EF_U16(0x0015f0a0u)
-#define ERROR_RUN EF_U16(0x0015f09cu)
 #define PACKET_STATUS EF_U8(EF_U32(0x001368e0u))
 
 /* After a FIFO error, the next 128 bytes are dropped into a scratch ring. */
-#define DISCARDING EF_U8(0x0015f685u)
-#define DISCARD_COUNT EF_U8(0x0015f684u)
 #define DISCARD_RING 0x0015f5fdu
 #define DISCARD_LIMIT 0x80u
 
@@ -37,13 +31,6 @@
 #define SYNC_PATIENCE 0x0eu
 #define RX_FLAG EF_U8(0x0015f092u)
 
-#define RX_SEGMENT EF_S8(0x0015ef60u)
-#define RX_POINTER EF_U32(0x0015ef58u)
-#define RX_LEFT EF_S32(0x0015ef5cu)
-#define RX_CRC EF_U32(0x0015ef68u)
-#define RX_SAVED_CRC EF_U32(0x0015ef6cu)
-#define RX_SENT_CRC EF_U32(0x0015ef64u)
-#define RX_HEADER EF_U32(0x0015ef54u)
 #define HEADER_LENGTH 9u /* word */
 #define HEADER_KIND 0xdu /* low nibble 0: a control packet */
 #define MAX_DATA 0x1f6u
@@ -55,14 +42,9 @@
 #define SEGMENT_LENGTH(n) EF_U32(RX_SEGMENTS + (uint32_t)(int32_t)(n) * 8u + 4u)
 
 /* The packet being received and the lists finished packets go to. */
-#define RX_PACKET EF_U8(0x0015eff5u)
 #define QUEUE_RECORD(n) EF_U32(0x00135870u + (uint32_t)(int32_t)(n) * 32u)
 #define PACKET_RECEIVING 2u
 #define PACKET_RECEIVED 4u
-#define CONTROL_LIST EF_U32(0x00136b6cu)
-#define CONTROL_COUNT EF_U8(0x0015f697u)
-#define DATA_LIST EF_U32(0x00136b7cu)
-#define DATA_COUNT EF_U8(0x0015f698u)
 
 /* Status codes left in the packet status byte. */
 #define STATUS_CRC 1u
@@ -73,17 +55,17 @@ static void line_status(uint8_t status)
 {
 	if (g_serial_fifo_mode == 0u || (status & LSR_FIFO_ERROR) == 0u)
 		return;
-	DISCARDING = 0;
+	g_serial_discarding = 0;
 	if ((status & LSR_BREAK) != 0u) {
 		if (g_serial_receive_state == 1u) {
 			g_serial_sync_match = 1u;
 			g_serial_sync_timeout = SYNC_PATIENCE;
 			g_serial_receive_state = STATE_SYNC;
 		}
-		ERROR_RUN = 0;
-		LINE_ERRORS++;
+		g_serial_error_run = 0;
+		g_serial_line_errors++;
 	} else if ((status & LSR_FRAME_ERRORS) != 0u && g_serial_receive_state == STATE_DATA && g_serial_link_up != 0u) {
-		LINK_EVENT = 5u;
+		g_serial_link_event = 5u;
 		latch_menu_entry_df65c();
 	}
 }
@@ -91,7 +73,7 @@ static void line_status(uint8_t status)
 static void receive_sync(uint8_t value)
 {
 	if (--g_serial_sync_timeout == 0xffffu) {
-		LINK_EVENT = 1u;
+		g_serial_link_event = 1u;
 		latch_menu_entry_df65c();
 		return;
 	}
@@ -102,31 +84,31 @@ static void receive_sync(uint8_t value)
 	g_serial_sync_match++;
 	if (g_serial_sync_match <= SYNC_LENGTH)
 		return;
-	RX_CRC = 0xffffffffu;
+	g_serial_rx_crc = 0xffffffffu;
 	PACKET_STATUS = 0;
 	RX_FLAG = 0;
-	EF_U8(QUEUE_RECORD((int8_t)RX_PACKET) + 1u) = PACKET_RECEIVING;
+	EF_U8(QUEUE_RECORD(g_serial_rx_packet) + 1u) = PACKET_RECEIVING;
 	g_serial_receive_state = STATE_DATA;
 	if (g_serial_framed == 0u) {
-		ERROR_RUN = 0;
-		LINE_ERRORS++;
+		g_serial_error_run = 0;
+		g_serial_line_errors++;
 	}
 }
 
 static void finish_packet(void)
 {
 	g_serial_receive_state = STATE_IDLE;
-	EF_U8(QUEUE_RECORD((int8_t)RX_PACKET) + 1u) = PACKET_RECEIVED;
-	if ((EF_U8(RX_HEADER + HEADER_KIND) & 0x0fu) == 0u) {
-		EF_U8(CONTROL_LIST + CONTROL_COUNT) = RX_PACKET;
-		CONTROL_COUNT++;
+	EF_U8(QUEUE_RECORD(g_serial_rx_packet) + 1u) = PACKET_RECEIVED;
+	if ((EF_U8(g_serial_rx_header + HEADER_KIND) & 0x0fu) == 0u) {
+		EF_U8(g_serial_control_list + g_serial_control_count) = (uint8_t)g_serial_rx_packet;
+		g_serial_control_count++;
 	} else {
-		EF_U8(DATA_LIST + DATA_COUNT) = RX_PACKET;
-		DATA_COUNT++;
+		EF_U8(g_serial_data_list + g_serial_data_count) = (uint8_t)g_serial_rx_packet;
+		g_serial_data_count++;
 	}
-	RX_PACKET = 0xffu;
+	g_serial_rx_packet = 0xffu;
 	g_serial_receive_state = STATE_IDLE;
-	RX_SEGMENT = 0;
+	g_serial_rx_segment = 0;
 	if (g_serial_link_up != 0u)
 		menu_step_back_df4f4();
 }
@@ -136,25 +118,25 @@ static void next_segment(void)
 {
 	uint32_t length;
 
-	switch ((uint8_t)++RX_SEGMENT) {
+	switch ((uint8_t)++g_serial_rx_segment) {
 	case 1:
-		length = EF_U16(RX_HEADER + HEADER_LENGTH);
+		length = EF_U16(g_serial_rx_header + HEADER_LENGTH);
 		if (length <= MAX_DATA) {
 			SEGMENT_LENGTH(1) = length;
 		} else {
-			LINK_DETAIL = (LINK_DETAIL << 8) + 0x25u;
+			g_serial_link_detail = (g_serial_link_detail << 8) + 0x25u;
 			PACKET_STATUS = STATUS_TOO_LONG;
 			g_serial_packet_errors++;
 			latch_menu_entry_df65c();
 		}
 		break;
 	case 2:
-		RX_SAVED_CRC = RX_CRC;
+		g_serial_rx_saved_crc = g_serial_rx_crc;
 		break;
 	case 3:
-		if (RX_SAVED_CRC != RX_SENT_CRC) {
+		if (g_serial_rx_saved_crc != g_serial_rx_sent_crc) {
 			PACKET_STATUS = STATUS_CRC;
-			LINK_EVENT = 2u;
+			g_serial_link_event = 2u;
 			g_serial_packet_errors++;
 			latch_menu_entry_df65c();
 		} else {
@@ -164,23 +146,23 @@ static void next_segment(void)
 	default:
 		PACKET_STATUS = STATUS_BAD_SEGMENT;
 		if (g_serial_link_up != 0u) {
-			LINK_DETAIL = 0x40u;
-			LINK_EVENT = 0x60u;
+			g_serial_link_detail = 0x40u;
+			g_serial_link_event = 0x60u;
 			g_serial_packet_errors++;
 			latch_menu_entry_df65c();
 		}
 		break;
 	}
-	RX_POINTER = SEGMENT_POINTER(RX_SEGMENT);
-	RX_LEFT = (int32_t)SEGMENT_LENGTH(RX_SEGMENT);
+	g_serial_rx_pointer = SEGMENT_POINTER(g_serial_rx_segment);
+	g_serial_rx_left = (int32_t)SEGMENT_LENGTH(g_serial_rx_segment);
 }
 
 static void receive_data(uint8_t value)
 {
-	RX_CRC = (RX_CRC << 8) ^ EF_U32(CRC_TABLE + ((value ^ (RX_CRC >> 24)) & 0xffu) * 4u);
-	EF_U8(RX_POINTER) = value;
-	RX_POINTER++;
-	if (--RX_LEFT <= 0)
+	g_serial_rx_crc = (g_serial_rx_crc << 8) ^ EF_U32(CRC_TABLE + ((value ^ (g_serial_rx_crc >> 24)) & 0xffu) * 4u);
+	EF_U8(g_serial_rx_pointer) = value;
+	g_serial_rx_pointer++;
+	if (--g_serial_rx_left <= 0)
 		next_segment();
 }
 
@@ -200,11 +182,11 @@ void receive_serial_dfac8(void)
 	do {
 		line_status(status);
 		value = (uint8_t)inp_9c430(g_serial_io_base + UART_DATA);
-		if (DISCARDING != 0u) {
-			EF_U8(DISCARD_RING + DISCARD_COUNT) = value;
-			DISCARD_COUNT++;
-			if (DISCARD_COUNT >= DISCARD_LIMIT)
-				DISCARDING = 0;
+		if (g_serial_discarding != 0u) {
+			EF_U8(DISCARD_RING + g_serial_discard_count) = value;
+			g_serial_discard_count++;
+			if (g_serial_discard_count >= DISCARD_LIMIT)
+				g_serial_discarding = 0;
 		} else if (g_serial_receive_state == STATE_SYNC) {
 			receive_sync(value);
 		} else if (g_serial_receive_state == STATE_DATA) {

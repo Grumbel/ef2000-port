@@ -19,12 +19,12 @@ uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 se
 #ifdef EF_DECOMP_NATIVE
     if (load_iff_file_c3430(request) != 0)
         native_menu_boundary(0xc3430u);
-    if (!guest_callptr0_ret_x(EF_U32(0x0041f3c4u)))
+    if (!guest_callptr0_ret_x(g_iff_header_check))
         native_menu_boundary(0xc3714u);
 #else
     if ((load_iff_file_c3430(request) & 0xffu) != 0)
         guest_report_parser_enum_error(0x0018ee70u, request, 0);
-    if ((((uint32_t (*)(void))EF_U32(0x0041f3c4u))() & 0xffu) == 0)
+    if ((((uint32_t (*)(void))g_iff_header_check)() & 0xffu) == 0)
         guest_fatal_arg(0x0018ee4cu, request);
 #endif
     EF_U16(first) = EF_U16(0x0041f3a8u);

@@ -38,7 +38,7 @@ void restart_object_8d11c(int16_t index)
         return;
     }
 
-    EF_U8(0x001a363au) = 0;
+    g_flight_frozen = 0;
     g_autopilot_engaged = 0;
     g_realism_option_3 = 0;
     set_runtime_phase_five();
@@ -63,7 +63,7 @@ void restart_object_8d11c(int16_t index)
         g_target_unit = 0xffffu;
         g_target_unit_mirror = 0xffffu;
         EF_U32(obj + OBJ_TARGET) = 0;
-        EF_U8(0x0012d7aau) = 0;
+        g_missile_warning = 0;
         reset_menu_7eec4();
         cell = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
         place_unit_in_formation_7ee8(index, EF_U8(cell + 0x5fu));

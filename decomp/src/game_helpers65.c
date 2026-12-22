@@ -10,25 +10,25 @@
 /* 0xdf65c, 218 bytes. Latch the selected menu entry's geometry; returns 1 when an entry was latched. */
 uint8_t latch_menu_entry_df65c(void)
 {
-    int32_t sel = (int8_t)EF_U8(0x0015eff5u);
-    uint32_t pos = EF_U32(0x0015f080u) << 8;
+    int32_t sel = g_serial_rx_packet;
+    uint32_t pos = g_serial_link_detail << 8;
     ef_addr32 entry;
     ef_addr32 sub;
 
     if (sel == -1) {
-        EF_U32(0x0015f080u) = pos + 0x22u;
+        g_serial_link_detail = pos + 0x22u;
         return 0;
     }
     if (g_serial_link_up == 0) {
-        EF_U32(0x0015f080u) = pos + 0x21u;
+        g_serial_link_detail = pos + 0x21u;
         return 0;
     }
     entry = 0x00135870u + (uint32_t)sel * 32u;
-    EF_U32(0x0015ef54u) = EF_U32(entry + 8u);
+    g_serial_rx_header = EF_U32(entry + 8u);
     EF_U32(0x0015ef34u) = EF_U32(entry + 8u) + 5u;
     EF_U32(0x0015ef3cu) = EF_U32(entry + 12u);
-    EF_U32(0x0015ef58u) = EF_U32(0x0015ef34u);
-    EF_U32(0x0015ef5cu) = EF_U32(0x0015ef38u);
+    g_serial_rx_pointer = EF_U32(0x0015ef34u);
+    g_serial_rx_left = EF_U32(0x0015ef38u);
     sub = EF_U32(entry);
     EF_U8(sub + 1u) = 3;
     if (g_serial_framed != 0) {
@@ -38,7 +38,7 @@ uint8_t latch_menu_entry_df65c(void)
         g_serial_sync_match = 1;
         g_serial_sync_timeout = 0x1f6;
     }
-    EF_U8(0x0015ef60u) = 0;
+    g_serial_rx_segment = 0;
     return 1;
 }
 

@@ -52,12 +52,12 @@ void reset_target_state_65960(void)
     g_tactical_selected_object = 0;
     g_tactical_cursor_lock = 0;
     g_tactical_panel_mode = 0;
-    EF_U8(0x001a8245u) = 0;
+    g_last_panel_mode = 0;
     owner = g_watched_group;
     EF_U16(0x001a823au) = 0xffffu;
     g_target_unit_mirror = 0xffffu;
     g_target_unit = 0xffffu;
-    EF_U16(0x001a8240u) = 0xffffu;
+    g_radar_zoom_target = 0xffffu;
     g_cockpit_tracked_unit = 0xffffu;
     EF_U16(0x001a8234u) = 0xffffu;
     EF_U16(0x001a8230u) = 0xffffu;
@@ -68,7 +68,7 @@ void reset_target_state_65960(void)
         g_view_target_unit = 1;
     EF_U8(0x001282c4u) = 0;
     g_tactical_tracked = 0;
-    EF_U32(0x001a8218u) = 0;
+    g_ground_target_candidate = 0;
     g_tactical_target = 0;
     g_seeker_lock = 0;
     g_seeker_candidate = 0;

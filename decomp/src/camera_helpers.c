@@ -27,7 +27,7 @@ void update_ticker_90828(void)
     uint32_t random = half_word_9c960() & 0xffffu;
     int16_t i;
     int16_t id = 0x2001;
-    EF_U8(0x001251acu) = (int32_t)(random % 20u) < (int32_t)g_simulation_tick_step;
+    g_rare_frame = (int32_t)(random % 20u) < (int32_t)g_simulation_tick_step;
     for (i = 0; i < g_scene_node_count; ++i) {
         steer_formation_member_38284((int32_t)id);
         ++id;

@@ -44,7 +44,6 @@
 
 #define TARGET_RANGE F64(0x001f7000u)  /* metres */
 #define TARGET_BEARING F64(0x001f7018u) /* radians off the nose */
-#define GUN_RANGE EF_S32(0x0012bd34u)   /* units of 2.4384 metres */
 
 #define NO_SLOT 0x13u
 #define FIRE_RANGE 3000.0
@@ -154,7 +153,7 @@ void fire_unit_weapons_294ec(int16_t index)
 	if (object_kind_is_eligible(
 		    EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_KIND)) == 0u)
 		return;
-	if (!((double)GUN_RANGE * 2.4384 >= TARGET_RANGE))
+	if (!((double)g_gun_range * 2.4384 >= TARGET_RANGE))
 		return;
 	fire_object_slot_2a1fc(index, NO_SLOT, 0u);
 	draw_object_entries_46168((uint32_t)(int32_t)index, EVENT_GUN, 0u, 0u, 0u);

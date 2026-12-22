@@ -2814,7 +2814,7 @@ void update_nearest_link_90880(ef_addr32 object, ef_addr32 candidate);
 void guest_fn_78848(void); /* 0x78848 */
 void publish_view_799d4(void); /* 0x799d4, view_matrix.c */
 void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, double angle_z,
-                        double accel_scale, double altitude, uint32_t trimmed, uint32_t mode,
+                        double accel_scale, double altitude, uint32_t on_ground, uint32_t mode,
                         uint32_t keep_engines); /* 0x79d18, flight_setup.c */
 #ifdef __WATCOMC__
 #pragma aux start_flight_79d18 parm routine [eax]

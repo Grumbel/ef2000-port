@@ -12,12 +12,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define SHAPE_X         EF_U32(0x00464370u)
-#define SHAPE_Y         EF_U32(0x00464374u)
-#define SHAPE_Z         EF_U32(0x00464378u)
-#define SHAPE_ROTATION  EF_U8(0x0046437cu)
-#define LINE_COLOUR_A   EF_U8(0x0046437du)
-#define LINE_COLOUR_B   EF_U8(0x0046437eu)
 
 #define POINT_X         0u
 #define POINT_Y         2u
@@ -35,7 +29,7 @@ static void place_point(ef_addr32 p, int32_t out[3])
 	int32_t x = EF_S16(p + POINT_X);
 	int32_t z = EF_S16(p + POINT_Z);
 
-	switch (SHAPE_ROTATION) {
+	switch (g_line_shape_rotation) {
 	case 1:
 		out[0] = z;
 		out[2] = -x;
@@ -53,9 +47,9 @@ static void place_point(ef_addr32 p, int32_t out[3])
 		out[2] = z;
 		break;
 	}
-	out[0] += (int32_t)SHAPE_X;
-	out[1] = EF_S16(p + POINT_Y) + (int32_t)SHAPE_Y;
-	out[2] += (int32_t)SHAPE_Z;
+	out[0] += (int32_t)g_line_shape_x;
+	out[1] = EF_S16(p + POINT_Y) + (int32_t)g_line_shape_y;
+	out[2] += (int32_t)g_line_shape_z;
 }
 
 /* 0xe81b0  size 0x198  Draw the shape-frame line from FROM to TO. */
@@ -68,5 +62,5 @@ void draw_shape_line_e81b0(ef_addr32 from, ef_addr32 to)
 	place_point(to, b);
 	setup_rotation_args_16000c(line_word(b[2]), line_word(b[1]), line_word(b[0]),
 		line_word(a[2]), line_word(a[1]), line_word(a[0]),
-		LINE_COLOUR_A, LINE_COLOUR_B);
+		g_line_colour_a, g_line_colour_b);
 }

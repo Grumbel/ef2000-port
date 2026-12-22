@@ -3,15 +3,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_platform.h"
 
-#define CPU_SIGNATURE     0x00161146u /* dword, CPUID leaf 1 EAX */
 #define CPU_VENDOR        0x0016114au /* 12 bytes, CPUID leaf 0 */
-#define CPU_FAMILY        0x00161156u /* 3 = 386, 4 = 486, else CPUID family */
-#define CPU_MODEL         0x00161157u
-#define CPU_STEPPING      0x00161158u
-#define CPU_HAS_CPUID     0x00161159u
-#define CPU_IS_INTEL      0x0016115bu
 #define CPU_INTEL_VENDOR  0x0016115du /* "GenuineIntel" */
 
 #define EFLAGS_AC 0x00040000u
@@ -26,19 +21,19 @@ void detect_cpu_f2819(void)
 {
 	uint32_t signature;
 
-	EF_U8(CPU_FAMILY) = 3;
+	g_cpu_family = 3;
 	if (platform_toggle_eflags(EFLAGS_AC) == 0)
 		return;
-	EF_U8(CPU_FAMILY) = 4;
+	g_cpu_family = 4;
 	if (platform_toggle_eflags(EFLAGS_ID) == 0)
 		return;
-	EF_U8(CPU_HAS_CPUID) = 1;
+	g_cpu_has_cpuid = 1;
 	platform_cpuid_vendor(CPU_VENDOR);
 	if (EF_U8(CPU_VENDOR) == EF_U8(CPU_INTEL_VENDOR))
-		EF_U8(CPU_IS_INTEL) = 1;
+		g_cpu_is_intel = 1;
 	signature = platform_cpuid_signature();
-	EF_U32(CPU_SIGNATURE) = signature;
-	EF_U8(CPU_FAMILY) = (uint8_t)((signature & 0xf00u) >> 8);
-	EF_U8(CPU_STEPPING) = (uint8_t)(signature & 0x0fu);
-	EF_U8(CPU_MODEL) = (uint8_t)((signature & 0xf0u) >> 4);
+	g_cpu_signature = signature;
+	g_cpu_family = (uint8_t)((signature & 0xf00u) >> 8);
+	g_cpu_stepping = (uint8_t)(signature & 0x0fu);
+	g_cpu_model = (uint8_t)((signature & 0xf0u) >> 4);
 }

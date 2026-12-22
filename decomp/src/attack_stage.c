@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define RANGE EF_F64(0x001f70a0u)         /* range to the target */
-#define SAVED_SLOT 0x0019b2d2u            /* word */
 
 /* Object record fields. */
 #define OBJECT_FLAGS 0x24u
@@ -112,13 +111,13 @@ void run_attack_stage_25c98(uint8_t side)
             sync_current_object_slot();
         if (!(indexed_object_distance(g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET)) > g_target_route_range))
             break;
-        EF_U16(SAVED_SLOT) = EF_U16(g_current_object + OBJECT_SLOT);
+        g_attack_stage_saved_slot = EF_U16(g_current_object + OBJECT_SLOT);
         dispatch_event(0x22u);
         EF_U8(g_current_object + OBJECT_STAGE)++;
         break;
     case 4:
         select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
-        EF_U16(g_current_object + OBJECT_SLOT) = EF_U16(SAVED_SLOT);
+        EF_U16(g_current_object + OBJECT_SLOT) = g_attack_stage_saved_slot;
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();
         if (!(0.0 > EF_F64(g_current_object + OBJECT_CLOSING)))

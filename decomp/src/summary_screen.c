@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* The summary screens show, per unit or site class, three bars (NATO,
  * neutral, enemy) with the count of each written into its own widget.
@@ -130,9 +131,6 @@ void draw_summary_key_99c38(ef_addr32 screen)
 
 /* The share screen: a pie of the NATO, neutral and enemy totals with a
  * legend and the percentages. */
-#define SHARE_NATO           0x0040cfd8u /* int16_t totals: NATO, neutral, enemy */
-#define SHARE_NEUTRAL        0x0040cfdau
-#define SHARE_ENEMY          0x0040cfdcu
 #define PIE_CENTRE           100
 #define PIE_RADIUS           50
 #define DEGREES              (*(double *)ef_guest_memory_ptr(0x0018adbeu)) /* 360.0 */
@@ -170,10 +168,10 @@ static double show_percent(ef_addr32 screen, ef_addr32 widget, int16_t degrees, 
 void sumgengraph(ef_addr32 screen)
 {
     char text[28];
-    double one = 1.0 / (double)(int16_t)(EF_U16(SHARE_NATO) + EF_U16(SHARE_NEUTRAL) + EF_U16(SHARE_ENEMY));
-    int32_t nato = pie_degrees((double)(int16_t)EF_U16(SHARE_NATO), one);
-    int32_t neutral = pie_degrees((double)(int16_t)EF_U16(SHARE_NEUTRAL), one);
-    int32_t enemy = pie_degrees((double)(int16_t)EF_U16(SHARE_ENEMY), one);
+    double one = 1.0 / (double)(int16_t)((uint16_t)g_share_nato + (uint16_t)g_share_neutral + (uint16_t)g_share_enemy);
+    int32_t nato = pie_degrees((double)g_share_nato, one);
+    int32_t neutral = pie_degrees((double)g_share_neutral, one);
+    int32_t enemy = pie_degrees((double)g_share_enemy, one);
     int16_t end1 = (int16_t)nato;
     int16_t end2 = (int16_t)(nato + neutral);
     float shown;

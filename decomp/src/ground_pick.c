@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CANDIDATE_TARGET 0x001a8218u
 #define TARGET_EXTRA 0x001a8224u
 #define SQUADRON_TABLE 0x001a14f8u
 #define SQUADRON_STRIDE 0x45u
@@ -41,7 +40,7 @@ static uint32_t node_visible(ef_addr32 node)
 static void clear_targets(void)
 {
     EF_U32(TARGET_EXTRA) = 0u;
-    EF_U32(CANDIDATE_TARGET) = 0u;
+    g_ground_target_candidate = 0u;
     g_tactical_target = 0u;
 }
 
@@ -98,7 +97,7 @@ void pick_ground_target_65e10(void)
                 continue;
             if ((EF_U8(node + NODE_FLAGS) & NODE_DESTROYED) != 0u)
                 continue;
-            EF_U32(CANDIDATE_TARGET) = node;
+            g_ground_target_candidate = node;
             if (g_tactical_target == 0u) {
                 g_tactical_target = node;
                 continue;
@@ -106,14 +105,14 @@ void pick_ground_target_65e10(void)
             if ((int32_t)abs_a28f2(EF_S32(node) - EF_S32(object)) >=
                 (int32_t)abs_a28f2(EF_S32(g_tactical_target) - EF_S32(object)))
                 continue;
-            if ((int32_t)abs_a28f2(EF_S32(EF_U32(CANDIDATE_TARGET) + 8u) - EF_S32(object + 8u)) >=
+            if ((int32_t)abs_a28f2(EF_S32(g_ground_target_candidate + 8u) - EF_S32(object + 8u)) >=
                 (int32_t)abs_a28f2(EF_S32(g_tactical_target + 8u) - EF_S32(object + 8u)))
                 continue;
-            if (node_visible(EF_U32(CANDIDATE_TARGET)) == 0u)
+            if (node_visible(g_ground_target_candidate) == 0u)
                 continue;
-            if (request_los_66bf4(EF_U32(CANDIDATE_TARGET)) == 0u)
+            if (request_los_66bf4(g_ground_target_candidate) == 0u)
                 continue;
-            g_tactical_target = EF_U32(CANDIDATE_TARGET);
+            g_tactical_target = g_ground_target_candidate;
         }
     }
     target = g_tactical_target;

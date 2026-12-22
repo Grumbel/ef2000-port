@@ -11,9 +11,6 @@
 
 #define HALF 0x0018f8ecu
 #define RATE_FLOOR 0x0018f8f4u
-#define PAUSED 0x00420a80u
-#define FROZEN 0x0043399cu
-#define ATTITUDE_MODE 0x0043399du
 
 /* 0x000d6090, 679 bytes. Advance the body rates 0x432320..0x432330 by
  * their accelerations (rate * dt - jerk * dt^2 / 2) unless paused or
@@ -31,7 +28,7 @@ void integrate_attitude_d6090(void)
     double t;
     double sec;
 
-    if (EF_U8(PAUSED) == 0u && EF_U8(FROZEN) == 0u) {
+    if (g_attitude_frozen == 0u && g_flight_model_frozen == 0u) {
         g_approach_aircraft_position[0] = EF_F64(0x004322a8u) * g_flight_control_time_step -
                               EF_F64(0x00432360u) * g_flight_control_time_step * g_flight_control_time_step * EF_F64(HALF) +
                               g_approach_aircraft_position[0];
@@ -49,7 +46,7 @@ void integrate_attitude_d6090(void)
     rate[0] = g_control_roll_rate - EF_F64(0x00432398u) * g_flight_control_time_step * EF_F64(HALF);
     rate[1] = g_control_pitch_rate - EF_F64(0x004323a0u) * g_flight_control_time_step * EF_F64(HALF);
     rate[2] = g_control_yaw_rate - EF_F64(0x004323a8u) * g_flight_control_time_step * EF_F64(HALF);
-    if (EF_U8(ATTITUDE_MODE) == 1u) {
+    if (g_flight_attitude_mode == 1u) {
         c = cos_b45a2(EF_F64(0x004321f0u));
         s = sin_b45ac(EF_F64(0x004321f0u));
         u = rate[1] * c + rate[0] * s;
@@ -68,7 +65,7 @@ void integrate_attitude_d6090(void)
         EF_F64(0x00432250u) = rate[1] * c - rate[2] * s;
         t = tan_b45fa(g_control_pitch_angle);
         EF_F64(0x004322a0u) = rate[0] + rate[1] * s * t + rate[2] * c * t;
-        if (EF_U8(FROZEN) == 0u) {
+        if (g_flight_model_frozen == 0u) {
             EF_F64(0x00432230u) = EF_F64(0x00432280u) * g_flight_control_time_step + EF_F64(0x00432230u);
             g_control_pitch_angle = EF_F64(0x00432250u) * g_flight_control_time_step + g_control_pitch_angle;
             g_control_roll_angle = g_flight_control_time_step * EF_F64(0x004322a0u) + g_control_roll_angle;

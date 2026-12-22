@@ -79,7 +79,6 @@ void refill_object_cell_c09e4(ef_addr32 object, ef_addr32 list)
     }
 }
 
-#define MOVE_TURN   0x00137990u /* word: turn counter */
 #define MOVE_SIDE   0x00146e30u /* word: side to move, 0 or 1 */
 #define MOVE_NONE   10u
 /* The original re-reads the side for every use. */
@@ -117,7 +116,7 @@ static ef_addr32 move_record_c0b04(ef_addr32 record, ef_addr32 list, ef_addr32 n
 uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 list, ef_addr32 nodes,
                                 uint32_t context, ef_addr32 box, uint32_t unused)
 {
-    uint16_t turn = (uint16_t)(EF_U16(MOVE_TURN) + 1u);
+    uint16_t turn = (uint16_t)(g_side_record_turn + 1u);
     ef_addr32 record;
     ef_addr32 group;
     ef_addr32 partner = 0;
@@ -126,17 +125,17 @@ uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 li
 
     (void)unused;
     if (g_performance_display != 0u && g_performance_value > 0x46u) {
-        EF_U16(MOVE_SIDE) = 0;
+        g_side_to_move = 0;
     } else if (g_performance_display != 0u && g_performance_value < 0x1eu) {
-        EF_U16(MOVE_SIDE) = 1;
+        g_side_to_move = 1;
     } else {
-        EF_U16(MOVE_TURN) = turn;
-        EF_U16(MOVE_SIDE) = (turn & 1u) == 0u;
+        g_side_record_turn = turn;
+        g_side_to_move = (turn & 1u) == 0u;
     }
 
     if ((uint16_t)node_has_negative_flag_cc468(MOVE_SIDE_BYTE, context) == 0u)
         return MOVE_NONE;
-    if ((uint16_t)find_node_matching_cc51c((uint32_t)(int32_t)(int16_t)EF_U16(MOVE_SIDE), context, 0x15u) == 0u)
+    if ((uint16_t)find_node_matching_cc51c((uint32_t)(int32_t)(int16_t)g_side_to_move, context, 0x15u) == 0u)
         return MOVE_NONE;
     record = find_node_b4db0(head_a, head_b, MOVE_SIDE_BYTE, context);
     group = find_group_node_b4aec(head_a, head_b, MOVE_SIDE_BYTE, context);
@@ -154,16 +153,16 @@ uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 li
         action = MOVE_ONE;
         break;
     case 15: case 16: case 23: case 24:
-        if (EF_U16(MOVE_SIDE) != 0u)
+        if (g_side_to_move != 0u)
             action = MOVE_ONE;
         break;
     default:
         break;
     }
-    if (EF_U16(MOVE_SIDE) != 0u && (EF_U16(record + 9u) == 6u || EF_U16(record + 9u) == 8u)) {
+    if (g_side_to_move != 0u && (EF_U16(record + 9u) == 6u || EF_U16(record + 9u) == 8u)) {
         mark_list_entry_64(2, 0, context);
         mark_list_entry_64(0, 2, context);
-    } else if (EF_U16(MOVE_SIDE) == 0u && (EF_U16(record + 9u) == 11u || EF_U16(record + 9u) == 12u)) {
+    } else if (g_side_to_move == 0u && (EF_U16(record + 9u) == 11u || EF_U16(record + 9u) == 12u)) {
         mark_list_entry_9c(3, 1, context);
     }
 
@@ -179,7 +178,7 @@ uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 li
         refill_object_cell_c09e4(node, list);
         node = move_record_c0b04(partner, list, nodes);
     }
-    turn = EF_U16(MOVE_SIDE);
+    turn = g_side_to_move;
     refill_object_cell_c09e4(node, list);
     refill_object_cell_c09e4(find_node_by_record_a(group, nodes), list);
     return turn;

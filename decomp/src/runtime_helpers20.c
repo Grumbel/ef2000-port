@@ -41,7 +41,7 @@ void alloc_unit_table_2aef8(int16_t count)
     int32_t total = (int32_t)count + 1;
     uint32_t bytes = (uint32_t)total * 0xcau;
 
-    EF_U32(0x0019bb54u) = (uint32_t)total;
+    g_unit_capacity = (int32_t)total;
     g_group_table = call_allocator_12dd9c(bytes, 0);
     guest_fn_b3fb0(g_group_table, 0, bytes);
 }

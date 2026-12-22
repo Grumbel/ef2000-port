@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define RANGE EF_F64(0x001f70a0u)         /* range to the target */
-#define SAVED_SLOT 0x0019b2d0u   /* word */
 
 /* Object record fields. */
 #define OBJECT_GRID_CELL 0x28u
@@ -120,7 +119,7 @@ void run_break_stage_257d0(uint8_t side)
 		}
 		if (!(EF_F64(g_current_object + OBJECT_DAMAGE) > 0.5))
 			break;
-		EF_U16(SAVED_SLOT) = EF_U16(g_current_object + OBJECT_SLOT);
+		g_break_stage_saved_slot = EF_U16(g_current_object + OBJECT_SLOT);
 		if (check_current_object_relation() == 0u) {
 			raise_selected_event(0x20);
 			update_current_mode_2546c();
@@ -130,7 +129,7 @@ void run_break_stage_257d0(uint8_t side)
 		EF_U8(g_current_object + OBJECT_STAGE)++;
 		break;
 	case 4:
-		EF_U16(g_current_object + OBJECT_SLOT) = EF_U16(SAVED_SLOT);
+		EF_U16(g_current_object + OBJECT_SLOT) = g_break_stage_saved_slot;
 		sync_current_object_slot();
 		turn_away(side);
 		g_chase_shake = 1.0;

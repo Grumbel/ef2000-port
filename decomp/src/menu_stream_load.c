@@ -49,7 +49,7 @@ void load_menu_stream_aa5c4(uint32_t handle)
     uint16_t i, j;
     ef_addr32 record, group, node, payload;
     uint32_t size;
-    EF_U32(0x4191fcu) = 0u;
+    g_flow_list_head = 0u;
 #ifdef EF_DECOMP_NATIVE
     list_count = read_count(handle);
     /* 30 slots of 21 bytes from 0x419218 to the flags at 0x41948e. */

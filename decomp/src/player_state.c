@@ -12,7 +12,7 @@
 #define UNIT_KIND            0xe9u   /* byte, index into g_object_kind_modes */
 #define UNIT_TARGET          0x146u  /* int16 object index */
 #define UNIT_STATE           0x16cu  /* byte */
-#define UNIT_AIRBORNE        0x18du  /* byte */
+#define UNIT_ON_GROUND        0x18du  /* byte */
 
 #define KIND_MODE_SIZE       0xe5u
 #define KIND_MODE_FLAG_39    0x39u   /* byte flag: states 7 and 9 use the first handler */
@@ -60,8 +60,8 @@ static int state_may_hand_over(void)
 }
 
 /* 0x6c488, 647 bytes, all registers preserved: run the player unit's state
- * handler. Airborne, states 7, 9, 10 and 11 have handlers and nothing else
- * follows. On the ground the unit is refreshed first and states 1..7, 9,
+ * handler. On the ground, states 7, 9, 10 and 11 have handlers and nothing else
+ * follows. In flight the unit is refreshed first and states 1..7, 9,
  * 15 and 16 dispatched; then, by the unit type's class, classes 0, 2 and
  * 13 hand over (0x6b344) when a random word is a multiple of 100, class 5
  * runs 0x770d4, and class 9 hands over when its configured target type
@@ -72,7 +72,7 @@ void step_player_unit_6c488(void)
     ef_addr32 unit = g_current_object;
     ef_addr32 type;
 
-    if (EF_U8(unit + UNIT_AIRBORNE) != 0u) {
+    if (EF_U8(unit + UNIT_ON_GROUND) != 0u) {
         switch (EF_U8(unit + UNIT_STATE)) {
         case 7:
             run_state_7(unit);

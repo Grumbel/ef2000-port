@@ -45,7 +45,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
 
     EF_U8(0x001a364au) = 0;
     EF_U8(0x001a6d1du) = 1;
-    EF_U8(0x001a3645u) = 1;
+    g_weapons_armed = 1;
     g_aid_reference_override = 0;
     g_drift_phase = 0;
     g_follow_target_override = 0;
@@ -56,10 +56,10 @@ void setup_level_3cfc0(ef_addr32 scenery)
     g_campaign_ended = 0;
     g_key_scancode = 0;
     g_control_failure_kick = 0;
-    EF_U8(0x00121ec2u) = 0;
-    EF_U8(0x00121ec3u) = 0;
-    EF_U8(0x00121ec4u) = 0;
-    EF_U8(0x0012651eu) = 0;
+    g_mission_quota_reported = 0;
+    g_mission_landing_allowed = 0;
+    g_mission_target_reported = 0;
+    g_mission_decided = 0;
     g_base_contact = 0;
     g_base_contact_latched = 0;
     EF_U16(0x0012b054u) = 0;
@@ -69,11 +69,11 @@ void setup_level_3cfc0(ef_addr32 scenery)
     g_scoreboard_team_points[1] = 0;
     EF_U8(0x001264e1u) = 0;
     EF_U16(0x001a35f0u) = 0;
-    EF_U8(0x00121ec1u) = 1;
-    EF_U16(0x001a6636u) = 1;
+    g_mission_clock_restart = 1;
+    g_tactical_labels_enabled = 1;
     g_scoreboard_team_points[0] = 0;
     EF_U8(0x001a8246u) = 1;
-    g_player_landed = 0;
+    g_player_has_flown = 0;
     EF_U32(lookup_key_a7ec4(0x00183814u /* "REDO" */)) = 0;
     load_halfword_1fcaec();
     EF_S32(0x0015b7c0u) = -0x4000;
@@ -114,7 +114,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     }
     reset_ui_state_8bd58(0x001a58b4u, 0x001a5a1cu);
     init_entries_90a70();
-    if (EF_U8(0x001a5aa0u) != 0u)
+    if (g_semaphore_count != 0u)
         resolve_entry_cells_3ce70();
     probe_cursor_cell_3cd9c();
     fill_random_pairs_81868();

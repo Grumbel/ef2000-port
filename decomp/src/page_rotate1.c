@@ -18,12 +18,12 @@ void rotate_page_entries_e8368(uint32_t page, uint32_t p0, uint32_t p1, uint32_t
     group = find_page_pair_a1a90((int16_t)page, (int32_t)key);
     if (group == 0u)
         return;
-    EF_U32(0x00464370u) = p0;
-    EF_U32(0x00464378u) = p2;
+    g_line_shape_x = p0;
+    g_line_shape_z = p2;
     rec = group + 2u;
     n = EF_S16(group);
-    EF_U32(0x00464374u) = p1;
-    EF_U8(0x0046437cu) = record_flag_bits56((int16_t)page);
+    g_line_shape_y = p1;
+    g_line_shape_rotation = record_flag_bits56((int16_t)page);
     while (n > 0) {
         rotate_calls_e8348(rec, rec + 6u, rec + 0xcu);
         n--;

@@ -87,9 +87,9 @@ void launch_group_mission_b1e0(void)
 
     g_runtime_input_word_a = g_target_group_index;
     g_debrief_player_group = g_target_member_index;
-    EF_U16(0x00121e88u) = EF_U16(0x00121e8au);
+    EF_U16(0x00121e88u) = g_overview_flight_code;
     g_debrief_performance_pending = 1;
-    EF_U16(0x00121e92u) = EF_U16(0x00121e90u);
+    EF_U16(0x00121e92u) = g_overview_flight_role;
     if (g_reference_copy_mode == 0u && g_local_player == 0u) {
         guest_fn_ab74();
         build_marker_rects_f918(GROUP_LIST);
@@ -115,7 +115,7 @@ void launch_group_mission_b1e0(void)
     g_runtime_input_byte_c = 1;
     EF_U16(0x00126552u) = 0;
     EF_U8(0x00121e94u) = 0;
-    g_player_landed = 0;
+    g_player_has_flown = 0;
     g_target_view_mode = 0;
     g_campaign_target_refresh_mode = 0;
     g_route_target_slot = 0xffffu;

@@ -45,7 +45,6 @@
 
 #define LOAD_FROM_FILE 0x125847u
 #define UNIT_TYPE_SIZE 0xcau
-#define TARGET_ALLOCATIONS 0x127b2cu
 #define TARGET_BLOCK_SIZE 0xbdu
 #define NO_UNIT 0xff
 
@@ -153,11 +152,11 @@ static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index, ef_addr32 
 	ef_addr32 block, target, entry;
 	uint8_t i;
 
-	++EF_U32(TARGET_ALLOCATIONS);
+	++g_target_allocations;
 	block = guest_callptr_eax_ret_x(g_allocation_callback, TARGET_BLOCK_SIZE);
 	if (block == 0)
 		guest_callptr5_x(g_gui_error_hook, 0x184900u, (uint32_t)(int32_t)EF_S16(group + GROUP_MISSION),
-			index, TARGET_BLOCK_SIZE, EF_U32(TARGET_ALLOCATIONS));
+			index, TARGET_BLOCK_SIZE, g_target_allocations);
 	if (EF_U32(group + GROUP_FLIGHTS) == 0)
 		guest_callptr3_x(g_gui_error_hook, 0x184938u, (uint32_t)(int32_t)EF_S16(group + GROUP_MISSION), index);
 	flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;

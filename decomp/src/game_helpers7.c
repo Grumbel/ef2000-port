@@ -121,7 +121,6 @@ uint8_t find_free_slot_825c(uint8_t table)
 #define UNIT_KIND     0x1au
 #define UNIT_ACTIVE   0x20u
 #define UNIT_MEMBERS  0x50u /* seven int16 object ids */
-#define LAST_ORDERED_OBJECT 0x00121e84u
 
 static ef_addr32 table_slot(uint8_t table, uint8_t index)
 {
@@ -177,9 +176,9 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
         if (grid_has_object_mode(EF_S16(slot + TSLOT_UNIT), 0xb) != 0)
             break;
         if (object != 0 && EF_U8(object + 0x16cu) == 0xa) {
-            if (EF_U16(LAST_ORDERED_OBJECT) != EF_U16(object + 0x16u)) {
+            if (g_last_ordered_object != EF_U16(object + 0x16u)) {
                 dispatch_unit_event_46254(0x899, EF_S16(object + 0x16u), 0x4f, 0, 0, 0);
-                EF_U16(LAST_ORDERED_OBJECT) = EF_U16(object + 0x16u);
+                g_last_ordered_object = EF_U16(object + 0x16u);
             }
         } else {
             EF_U8(table_slot(table, index) + TSLOT_MEMBER)++;

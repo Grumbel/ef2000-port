@@ -15,10 +15,6 @@
 
 #define NO_UNIT              (-1)
 
-#define INFO_SPEED           EF_U32(0x001971b0u)
-#define INFO_HEIGHT          EF_U32(0x0019723cu)
-#define INFO_HEADING         EF_U32(0x00197224u)
-#define INFO_CATEGORY        EF_U8(0x00197258u)
 
 #define SPEED_SCALE          EF_F64(0x00180376u)  /* 1.942 */
 
@@ -58,28 +54,28 @@ static void update_object_readouts(void)
 	int32_t height;
 
 	if (object == 0) {
-		INFO_SPEED = 0;
+		g_info_speed = 0;
 		g_info_range = 0;
-		INFO_HEIGHT = 0;
-		INFO_HEADING = 0;
-		INFO_CATEGORY = 0;
+		g_info_height = 0;
+		g_info_heading_degrees = 0;
+		g_info_category = 0;
 		return;
 	}
-	INFO_CATEGORY = object_category(object);
+	g_info_category = object_category(object);
 	speed = current_object_metric_66c4();
 	object_position(object, position);
-	INFO_SPEED = (uint32_t)(int32_t)truncate_9d72c((double)speed * SPEED_SCALE);
+	g_info_speed = (uint32_t)(int32_t)truncate_9d72c((double)speed * SPEED_SCALE);
 	g_info_range = (uint32_t)position_delta_metric(ef_guest_address(position));
 	height = (-EF_S32(object + OBJECT_Y) >> 8)
 		- (int32_t)cell_distance_at_7b16c(0, EF_S32(object + OBJECT_X) >> 8, EF_S32(object + OBJECT_Z) >> 8);
-	INFO_HEIGHT = (uint32_t)(height * 8 / HEIGHT_STEP * HEIGHT_STEP);
-	INFO_HEADING = (uint32_t)((int32_t)((uint32_t)EF_U16(object + OBJECT_HEADING + 2u) * HEADING_SCALE) >> 16);
+	g_info_height = (uint32_t)(height * 8 / HEIGHT_STEP * HEIGHT_STEP);
+	g_info_heading_degrees = (uint32_t)((int32_t)((uint32_t)EF_U16(object + OBJECT_HEADING + 2u) * HEADING_SCALE) >> 16);
 }
 
 /* 0x6924  size 0x1a7  Update the target readouts for the cockpit mode. */
 void update_target_info_6924(void)
 {
-	INFO_CATEGORY = 0;
+	g_info_category = 0;
 	switch (g_cockpit_mode) {
 	case 2:
 	case 4: {

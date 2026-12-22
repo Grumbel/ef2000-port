@@ -14,8 +14,6 @@
 #define TRANSLUCENT_REMAP  0x00164770u /* 256 bytes: colour seen through the surface */
 #define SPAN_PROBE_COLOUR  0x00159144u /* byte, probe colour index (offset by 0xe0) */
 #define PROBE_COLOUR_BASE  0xe0
-#define SPAN_SHADE_LEFT    0x00485ff8u /* dword, 16.16 shade at the left end */
-#define SPAN_SHADE_RIGHT   0x00485fe0u /* dword, 16.16 shade at the right end */
 #define RIPPLE_U_WAVE      0x00141e08u /* words, indexed by u >> 11 */
 #define RIPPLE_V_WAVE      0x00142e08u /* words, indexed by v >> 11 */
 #define RIPPLE_NOISE       0x00486014u /* words, indexed by (x ^ y) & 0xff and x */
@@ -192,8 +190,8 @@ void draw_shade_ramp_span_ff214(void)
     int32_t width = span_right() - x0;
 
     if (width > 0) {
-        int32_t shade = EF_S32(SPAN_SHADE_LEFT);
-        int32_t step = (EF_S32(SPAN_SHADE_RIGHT) - shade) / width;
+        int32_t shade = g_span_shade_left;
+        int32_t step = (g_span_shade_right - shade) / width;
         ef_addr32 dst = span_row(x0);
         ef_addr32 end = dst + (uint32_t)width;
 

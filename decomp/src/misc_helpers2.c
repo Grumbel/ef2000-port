@@ -178,7 +178,7 @@ void draw_text_f23ac(uint8_t color, int32_t x, int32_t y, ef_addr32 text)
 uint32_t result_f2800(void)
 {
     detect_cpu_f2819();
-    return EF_U8(0x00161156u);
+    return g_cpu_family;
 }
 
 /* 0xf2d54, 31 bytes. The string at 0x48592c ends with ':'. */
@@ -345,7 +345,7 @@ void update_fc9f8(int32_t value)
     if (value == EF_S32(0x00485fa4u))
         return;
     EF_S32(0x00485fa4u) = value;
-    dos_call_3503_c24(EF_S16(0x00485fa8u), EF_U32(0x00485fa0u) + (uint32_t)value);
+    dos_call_3503_c24((int16_t)g_texture_window_selector, g_texture_window_base + (uint32_t)value);
 }
 
 /* Debug-trace wrappers: when dword 0x17d2c8 is 1, log through 0xbc400, then forward the cdecl arguments. */

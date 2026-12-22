@@ -48,7 +48,7 @@ uint8_t reset_pending_mode_844e4(void)
 void reset_target_search(void)
 {
     EF_U32(0x0020f14cu) = 0x7fffffffu;
-    EF_U32(0x0020f154u) = 0;
+    g_followed_weapon = 0;
     EF_U32(0x0020f150u) = lookup_filtered_indexed_object((int16_t)g_watched_unit);
 }
 

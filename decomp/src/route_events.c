@@ -119,8 +119,8 @@ void spawn_selected_mission_events_ab74(void)
     if (mission_index == -1 || g_target_window_open == 0)
         return;
 
-    EF_U16(0x00121e88u) = EF_U16(0x00121e8au);
-    EF_U16(0x00121e92u) = EF_U16(0x00121e90u);
+    EF_U16(0x00121e88u) = g_overview_flight_code;
+    EF_U16(0x00121e92u) = g_overview_flight_role;
     mission = list_nth(EVENT_LIST_A, S16ARG(mission_index));
     if (mission == 0u) {
         guest_callptr1_x(g_gui_error_hook, 0x001807f8u);
@@ -133,7 +133,7 @@ void spawn_selected_mission_events_ab74(void)
         uint8_t kind = EF_U8(member + 2u);
         if (kind == 2u) {
             has_route = 1;
-            if (EF_U8(0x00121e97u) == 0u) {
+            if (g_briefing_target_window_open == 0u) {
                 g_route_target_x = EF_S16(member + 0x3fu);
                 g_route_target_y = EF_S16(member + 0x43u);
             }

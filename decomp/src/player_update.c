@@ -16,11 +16,8 @@
 #define COOLDOWN             EF_S16(0x0012665au)
 
 /* Flight model state copied into the player's globals. */
-#define FM_GEAR_DOWN         EF_U8(0x00126528u)
 #define FM_BRAKES            EF_U8(0x001a362cu)
 #define FM_MOTION         0x001a2fc0u  /* double */
-#define FM_FLAG_3631           EF_U8(0x001a3631u)
-#define FM_AIRBORNE          EF_U8(0x001a3634u)
 #define FM_AIRSPEED          0x001a3078u  /* double */
 #define FM_VECTORS          0x001a2f30u  /* three doubles */
 #define FM_VALUE_2F18          0x001a2f18u  /* double */
@@ -43,7 +40,7 @@
 #define UNIT_FLAGS2          0x25u
 #define UNIT_MOVING         0x01u
 #define UNIT_BRAKES          0x04u
-#define UNIT_FLAG_3631         0x10u
+#define UNIT_DRAG_CHUTE         0x10u
 #define UNIT_TYPE            0x28u   /* int16, index into the type table */
 #define UNIT_TARGET_POS      0x49u
 #define UNIT_HEIGHT          0x59u   /* double */
@@ -55,7 +52,7 @@
 #define UNIT_VALUE_177           0x177u  /* double */
 #define UNIT_LINK            0x188u  /* int16 */
 #define UNIT_LINK_SET        0x18au
-#define UNIT_AIRBORNE        0x18du
+#define UNIT_ON_GROUND        0x18du
 #define UNIT_TAKEOFF         0x20au
 
 #define TYPE_KIND            0x1au
@@ -94,9 +91,9 @@ static uint8_t type_kind(int16_t type)
 	return EF_U8(g_group_table + (uint32_t)((int32_t)type * (int32_t)UNIT_TYPE_SIZE) + TYPE_KIND);
 }
 
-/* Airborne: move between the landing, rolling and flying states by the
- * airspeed. */
-static void update_airborne_state(ef_addr32 pu)
+/* On the ground: move between the stopped (10), rolling (11) and take-off (7)
+ * states by the airspeed; an open drag chute is jettisoned. */
+static void update_ground_state(ef_addr32 pu)
 {
 	double speed = g_chase_forward_speed;
 
@@ -106,7 +103,7 @@ static void update_airborne_state(ef_addr32 pu)
 			transition_indexed_object_state(g_watched_unit, 0x0b);
 			EF_U8(g_current_object + UNIT_TAKEOFF) = 1;
 		}
-		if (FM_FLAG_3631 != 0u)
+		if (g_drag_chute_open != 0u)
 			fire_idle_action_1851c();
 		break;
 	case 11:
@@ -114,7 +111,7 @@ static void update_airborne_state(ef_addr32 pu)
 			transition_indexed_object_state(g_watched_unit, 0x0a);
 		if (speed > FLYING_SPEED)
 			transition_indexed_object_state(g_watched_unit, 0x07);
-		if (FM_FLAG_3631 != 0u)
+		if (g_drag_chute_open != 0u)
 			fire_idle_action_1851c();
 		break;
 	case 7:
@@ -151,8 +148,8 @@ static int target_lost(ef_addr32 pu)
 	return scaled_pair_distance_37bc8(pu + UNIT_TARGET_POS, target) > 30000.0;
 }
 
-/* On the ground: leave the ground states when their condition ends. */
-static void update_ground_state(ef_addr32 pu)
+/* In flight: leave the current state when its condition ends. */
+static void update_flying_state(ef_addr32 pu)
 {
 	int lost = 0;
 
@@ -194,12 +191,12 @@ static void update_ground_state(ef_addr32 pu)
 }
 
 /* 0x72944, 1571 bytes. Copy the flight model's state into the player's
- * unit and globals: the frame time, the gear, brake, motion and 0x1a3631
+ * unit and globals: the frame time, the gear, brake, motion and drag chute
  * flags (with the gear and motion sounds as they come on), the 0x1a30a0
- * value, the airborne flag, the airspeed and the other flight model
+ * value, the on-ground flag, the airspeed and the other flight model
  * values, the unit's targets and the shown target slot (linking a new
  * target). Then count down the cooldown by the frame ticks and step the
- * unit's state machine: airborne by airspeed, on the ground by its
+ * unit's state machine: on the ground by airspeed, in flight by its
  * state's own condition. Finally run the slot's follow-up 0x74fb4. */
 void update_player_unit_72944(void)
 {
@@ -214,7 +211,7 @@ void update_player_unit_72944(void)
 	g_player_frame_seconds = (double)(int32_t)(uint32_t)g_simulation_tick_step * TICK_SECONDS;
 	g_current_object = unit;
 
-	if (FM_GEAR_DOWN != 0u) {
+	if (g_landing_gear_down != 0u) {
 		if ((EF_U8(unit + UNIT_FLAGS) & UNIT_GEAR_DOWN) == 0u && EF_U8(unit + UNIT_STATE) == 9u)
 			play_unit_sound(SOUND_GEAR);
 		EF_U8(g_current_object + UNIT_FLAGS) |= UNIT_GEAR_DOWN;
@@ -230,18 +227,18 @@ void update_player_unit_72944(void)
 	} else {
 		EF_U8(g_current_object + UNIT_FLAGS2) &= (uint8_t)~UNIT_MOVING;
 	}
-	set_flag(g_current_object + UNIT_FLAGS2, UNIT_FLAG_3631, FM_FLAG_3631 != 0u);
+	set_flag(g_current_object + UNIT_FLAGS2, UNIT_DRAG_CHUTE, g_drag_chute_open != 0u);
 
 	pu = g_current_object;
 	EF_F64(pu + UNIT_VALUE_177) = g_fuel_remaining;
-	if (FM_AIRBORNE != 0u) {
-		EF_U8(pu + UNIT_AIRBORNE) = 1;
+	if (g_player_on_ground != 0u) {
+		EF_U8(pu + UNIT_ON_GROUND) = 1;
 	} else {
-		EF_U8(pu + UNIT_AIRBORNE) = 0;
-		g_player_landed = 1;
+		EF_U8(pu + UNIT_ON_GROUND) = 0;
+		g_player_has_flown = 1;
 	}
 	pu = g_current_object;
-	if (EF_U8(pu + UNIT_AIRBORNE) == 0u && EF_U8(pu + UNIT_STATE) == 7u &&
+	if (EF_U8(pu + UNIT_ON_GROUND) == 0u && EF_U8(pu + UNIT_STATE) == 7u &&
 	    -GROUND_LEVEL > EF_F64(pu + UNIT_HEIGHT))
 		play_unit_sound(SOUND_LOW);
 
@@ -275,10 +272,10 @@ void update_player_unit_72944(void)
 		COOLDOWN = 0;
 
 	pu = g_current_object;
-	if (EF_U8(pu + UNIT_AIRBORNE) != 0u)
-		update_airborne_state(pu);
-	else
+	if (EF_U8(pu + UNIT_ON_GROUND) != 0u)
 		update_ground_state(pu);
+	else
+		update_flying_state(pu);
 	progress_damage_74fb4(g_watched_unit);
 }
 

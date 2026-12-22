@@ -11,7 +11,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FROZEN 0x0043399cu
 #define DAMPED 0x0043397fu
 #define LOCKED 0x0043397cu
 #define RATE_LIMITED 0x0043398cu
@@ -57,7 +56,7 @@ void integrate_angular_rates_109b20(void)
     double step;
     double factor;
 
-    if (EF_U8(FROZEN) != 0u) {
+    if (g_flight_model_frozen != 0u) {
         zero_double(0x004322a8u);
         zero_double(0x004322b0u);
         zero_double(0x004322b8u);

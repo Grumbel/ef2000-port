@@ -50,7 +50,6 @@
 
 #define TIMB_COPY         0x004ddce0u
 #define AIL_ERROR_TEXT    0x004dd6b0u
-#define g_xmidi_volume    EF_U32(0x004dd800u)
 
 static void set_ail_error(ef_addr32 message)
 {

@@ -19,7 +19,6 @@
 #define INIT_TEXT_NAME       0x0018fed0u  /* "init3d.txt" */
 
 #define COMMAND_TABLE        0x0015bb78u
-#define LINE_START           EF_U32(0x00425af0u)
 #define GAME_TYPE_SET        EF_U16(0x00425bc4u)
 #define SLOT_COUNT           5
 #define SLOT_SIZE            0x19u
@@ -86,7 +85,7 @@ static void run_lines(ef_addr32 text)
 	g_env_script_cursor = cursor;
 	while (EF_U8(cursor) != 0u) {
 		line = cursor;
-		LINE_START = cursor;
+		g_level_text_line_start = cursor;
 		while (EF_U8(cursor) != 0u && EF_U8(cursor) != '\n')
 			cursor++;
 		EF_U8(cursor) = 0;

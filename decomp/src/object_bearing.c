@@ -18,8 +18,6 @@
 #define LOCAL_X           (LOCAL_OFFSET + 0u)
 #define LOCAL_Y           (LOCAL_OFFSET + 8u)
 #define LOCAL_Z           (LOCAL_OFFSET + 16u)
-#define RANGE_YZ          0x0019b2b0u /* double */
-#define RANGE_XY          0x0019b2a8u /* double */
 #define ANGLE_Y_NEG_Z     0x001f70e8u /* double: atan2(y, -z) */
 
 #define OBJECT_TYPE       0xe9u       /* byte: aircraft type */
@@ -67,11 +65,11 @@ void update_indexed_projection_globals(int16_t index, ef_addr32 point)
 	EF_F64(WORLD_OFFSET + 16u) = EF_F64(point + 16u) - EF_F64(obj + OBJECT_POSITION + 16u);
 	mul_object_matrix_transpose_vector(WORLD_OFFSET, LOCAL_OFFSET, index);
 
-	EF_F64(RANGE_YZ) = range_of(EF_F64(LOCAL_Y), EF_F64(LOCAL_Z));
-	EF_F64(RANGE_XY) = range_of(EF_F64(LOCAL_X), EF_F64(LOCAL_Y));
+	g_bearing_range_yz = range_of(EF_F64(LOCAL_Y), EF_F64(LOCAL_Z));
+	g_bearing_range_xy = range_of(EF_F64(LOCAL_X), EF_F64(LOCAL_Y));
 	EF_F64(ANGLE_Y_NEG_Z) = atan2_b4620(EF_F64(LOCAL_Y), -EF_F64(LOCAL_Z));
 	g_pursuit_vertical_angle = atan2_b4620(-EF_F64(LOCAL_Z), EF_F64(LOCAL_X));
-	g_tactical_target_angle = abs_double_b427c(atan2_b4620(EF_F64(RANGE_YZ), EF_F64(LOCAL_X)));
+	g_tactical_target_angle = abs_double_b427c(atan2_b4620(g_bearing_range_yz, EF_F64(LOCAL_X)));
 }
 
 /* 0x24480, 409 bytes (ret 8). AX object index, EDX the world point,
@@ -106,7 +104,7 @@ uint8_t test_indexed_spatial_overlap(int16_t index, ef_addr32 point, double limi
 		inside = 0;
 
 	update_indexed_projection_globals(index, point);
-	elevation = atan2_b4620(EF_F64(RANGE_XY), -EF_F64(LOCAL_Z));
+	elevation = atan2_b4620(g_bearing_range_xy, -EF_F64(LOCAL_Z));
 	off_axis = g_tactical_target_angle;
 	type = AIRCRAFT_TYPES + (uint32_t)EF_U8(obj + OBJECT_TYPE) * AIRCRAFT_TYPE_SIZE;
 	if (off_axis >= EF_F64(HALF_PI))

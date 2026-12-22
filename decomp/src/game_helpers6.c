@@ -113,11 +113,11 @@ void show_menu_item_802e0(int16_t item)
 /* 0x80314, 62 bytes. */
 void show_menu_item_80314(void)
 {
-    if (g_sound_effects_on == 0 || EF_U32(0x0012b07cu) == 0)
+    if (g_sound_effects_on == 0 || g_view_sound_volume == 0)
         return;
     if ((guest_fn_d7594(0xd) & 0xffu) == 0)
         return;
-    ui_dispatch_indexed_control(0xd, 0xf, 0, EF_S32(0x0012b07cu));
+    ui_dispatch_indexed_control(0xd, 0xf, 0, (int32_t)g_view_sound_volume);
 }
 
 /* 0x815b4, 64 bytes. Find the 8-byte entry whose two words match those at pointer. */

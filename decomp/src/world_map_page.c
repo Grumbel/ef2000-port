@@ -324,7 +324,7 @@ static void move_player_on_map(int16_t motion_x, int16_t motion_y)
     g_grid_reference_position[0] = (double)g_player_y * METRES_PER_UNIT;
     start_flight_79d18(EF_GLOBAL_ADDRESS(g_grid_reference_position), g_saved_flight_angle_x,
                        g_saved_flight_angle_y, g_saved_flight_angle_z, g_tactical_airspeed,
-                       g_fuel_remaining, g_player_airborne, 1, 0);
+                       g_fuel_remaining, g_player_on_ground, 1, 0);
 }
 
 /* 0x2f040, 1679 bytes. Show the map until a key is pressed; the placement

@@ -265,10 +265,6 @@ void fill_mission_brief_9ea0(void)
 }
 
 /* Mission overview state shared with the target window. */
-#define TARGET_WINDOW EF_U8(0x00121e97u)  /* 1 while the target window is open */
-#define OVERVIEW_ROLE EF_U16(0x00121e90u)
-#define OVERVIEW_CODE EF_U16(0x00121e8au)
-#define TARGET_TEXT EF_U16(0x0019768au)
 
 #define STATIC_NAME 0x10u
 #define STATIC_X 0x16u
@@ -309,7 +305,7 @@ static void open_target_window(ef_addr32 group)
 	int16_t i;
 	uint8_t found;
 
-	TARGET_WINDOW = 1u;
+	g_briefing_target_window_open = 1u;
 	window = find_named_or_abort_a46cc(0x001805f0u /* "targetwin" */);
 	if ((EF_U8(window + 0x3bu) & WINDOW_OPEN) == 0u) {
 		activate_widget_a4cb4(EF_U8(window + WINDOW_ID));
@@ -330,7 +326,7 @@ static void open_target_window(ef_addr32 group)
 		}
 	}
 	if ((uint16_t)g_route_origin_x == 0u && (uint16_t)g_route_origin_y == 0u)
-		TARGET_WINDOW = 0;
+		g_briefing_target_window_open = 0;
 
 	found = 0;
 	for (node = g_campaign_targets.head; node != 0u; node = EF_U32(node + 4u)) {
@@ -343,7 +339,7 @@ static void open_target_window(ef_addr32 group)
 	}
 	if (found) {
 		g_route_target_slot = (uint16_t)call_9de08_9ddfc(EF_U32(node + STATIC_NAME));
-		TARGET_TEXT = 0;
+		g_target_window_text = 0;
 		run_page_text_9e508((int16_t)(uint16_t)g_route_target_slot, 5u);
 		g_campaign_target_refresh_mode = 1u;
 	}
@@ -397,7 +393,7 @@ void fill_mission_overview_9820(void)
 	} else {
 		close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805f0u /* "targetwin" */) + WINDOW_ID));
 		close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
-		TARGET_WINDOW = 0;
+		g_briefing_target_window_open = 0;
 	}
 
 	dialog = find_named_or_abort_a46cc(0x00180584u /* "missionoverview" */);
@@ -428,8 +424,8 @@ void fill_mission_overview_9820(void)
 	widget = find_widget_checked_a78bc(dialog, 0x001805c4u /* "role" */);
 	show_widget_a7588(widget, EF_U32(ROLE_NAMES + EF_U8(picked_flight(group) + FLIGHT_ROLE) * 4u));
 	flight = picked_flight(group);
-	OVERVIEW_ROLE = EF_U8(flight + FLIGHT_ROLE);
-	OVERVIEW_CODE = EF_U16(EF_U32(flight + FLIGHT_CODE));
+	g_overview_flight_role = EF_U8(flight + FLIGHT_ROLE);
+	g_overview_flight_code = EF_U16(EF_U32(flight + FLIGHT_CODE));
 
 	show_number(find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */),
 	            (int32_t)EF_U8(picked_flight(group) + FLIGHT_PLANES));

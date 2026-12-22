@@ -47,7 +47,7 @@ void reset_loop_state_1d318(void)
     EF_U8(0x00198463u) = 0;
     EF_U32(0x001a3100u) = 0;
     EF_U16(0x00198424u) = 0;
-    EF_U8(0x001264e0u) = 0;
+    g_eject_key_presses = 0;
     g_terrain_use_quad_shades = 1;
     g_campaign_ended = 0;
     scan_nodes_near_unit_18a68();
@@ -82,7 +82,7 @@ static void fill_circle(int32_t step, int32_t r1, int32_t r2, uint32_t first_bas
 /* 0x1fd88, 195 bytes. Build the 0x19b030/0x19b080 circle tables (full turn is 0xc000 steps). */
 void build_circle_1fd88(void)
 {
-    EF_U8(0x001237f8u) = 1;
+    g_engine_dial_built = 1;
     fill_circle(0xc000, (int16_t)EF_U16(0x001237fau), (int16_t)EF_U16(0x001237fcu), 0x0019b030u, 0x0019b080u);
 }
 

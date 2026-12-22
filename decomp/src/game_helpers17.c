@@ -12,9 +12,9 @@ void draw_markers_2f740(void)
 {
     int16_t i;
 
-    if (EF_U16(0x0019bf74u) == 0)
+    if ((uint16_t)g_mission_shape_count == 0)
         return;
-    for (i = 0; i < (int16_t)EF_U16(0x0019bf74u); i++) {
+    for (i = 0; i < g_mission_shape_count; i++) {
         ef_addr32 record = 0x0019bc10u + (uint32_t)((int32_t)i * 16);
         int32_t dx = (int32_t)((uint32_t)g_player_y - EF_U32(record + 8u)) >> 16;
         int32_t dy = (int32_t)((uint32_t)g_player_x - EF_U32(record)) >> 16;
@@ -48,16 +48,16 @@ void set_scaled_table_38750(uint16_t a, uint16_t b, uint16_t scale, uint8_t d, u
     int16_t i;
 
     if (get_text_slot_cd7f0((int32_t)(int8_t)stack_f) == 0) {
-        EF_U8(0x00125acfu) = 0xff;
+        g_dial_text_slot = 0xff;
         return;
     }
-    EF_U16(0x00125ac6u) = a;
-    EF_U16(0x00125ac8u) = b;
-    EF_U8(0x00125acdu) = d;
-    EF_U8(0x00125acfu) = stack_f;
-    EF_U16(0x00125acau) = scale;
-    EF_U8(0x00125accu) = stack_e;
-    EF_U8(0x00125aceu) = stack_g;
+    g_dial_x = a;
+    g_dial_y = b;
+    g_dial_background = d;
+    g_dial_text_slot = stack_f;
+    g_dial_radius = scale;
+    g_dial_foreground = stack_e;
+    g_dial_shape = stack_g;
     for (i = 0; i < 0x12; i++) {
         int32_t base = (int16_t)EF_U16(0x00125aa2u + (uint32_t)((int32_t)i * 2));
 
@@ -70,7 +70,7 @@ void build_circle_39960(void)
 {
     int16_t i;
 
-    EF_U8(0x00126350u) = 1;
+    g_ring_tables_ready = 1;
     for (i = 0; i < 0x14; i++) {
         int32_t quotient = (int32_t)i * 0xffff / 0x14;
         uint32_t index = ((uint32_t)quotient & 0xffffu) >> 3;
@@ -85,7 +85,6 @@ void build_circle_39960(void)
     }
 }
 
-#define RING_TABLES_READY 0x00126350u /* byte, set by 0x39960 */
 #define RING_COLOR        0x00128148u /* byte */
 #define RING_OUTER        0x001a17c0u /* 20 (x, y) word offsets, radius 10 */
 #define RING_INNER        0x001a1810u /* 20 (x, y) word offsets, radius 8 */
@@ -114,7 +113,7 @@ void draw_percent_ring_39a0c(ef_addr32 point, int16_t percent)
 {
     int16_t x, y, i, lit, last = 0;
 
-    if (EF_U8(RING_TABLES_READY) == 0)
+    if (g_ring_tables_ready == 0)
         build_circle_39960();
     y = (int16_t)EF_U16(point + 2u);
     x = (int16_t)EF_U16(point);

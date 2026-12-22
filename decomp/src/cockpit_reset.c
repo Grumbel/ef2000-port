@@ -54,7 +54,7 @@ void reset_cockpit_view_52f38(void)
     int16_t viewed;
     uint32_t i;
 
-    EF_U8(0x001a363au) = 0u;
+    g_flight_frozen = 0u;
     g_player_x = center_in_cell(g_player_x);
     g_player_y = center_in_cell(g_player_y);
     latch_tick_counter();
@@ -85,7 +85,7 @@ void reset_cockpit_view_52f38(void)
         EF_U32(0x001a3020u + i) = EF_U32(object + 0x61u + i);
     clear_runtime_transient_counters();
     publish_view_799d4();
-    EF_U8(0x001a362du) = 1u;
+    g_drag_chute_fitted = 1u;
     for (i = 0u; i < sizeof zero_doubles / sizeof zero_doubles[0]; ++i)
         set_double(zero_doubles[i], 0u);
     for (i = 0u; i < sizeof cleared_flags / sizeof cleared_flags[0]; ++i)

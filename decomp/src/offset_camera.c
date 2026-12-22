@@ -9,13 +9,11 @@
 
 #define CAMERA_SOURCE      0x00433f08u /* nine-dword matrix copied into the camera matrix */
 #define CAMERA_SCRATCH     0x0021439cu /* copy of the camera matrix for the multiply */
-#define CAMERA_FLAG        0x00214547u /* byte, cleared */
 #define OFFSET_LOCAL       0x0012dba2u /* three int16: offset in the subject frame */
 #define OFFSET_DISTANCE    0x0012dba0u /* int16: distance back along the view axis */
 #define OFFSET_RESULT      0x0012dba8u /* three dwords: offset to the eye */
 #define OFFSET_SHAKE_A     0x0012dc3cu /* three int16 added to OFFSET_SHAKE_B */
 #define OFFSET_SHAKE_B     0x0012dc42u /* three int16 */
-#define SNAP_BYTE          0x0012dc72u /* any of these three snaps the angles */
 #define SNAP_WORD_B        0x0012dc80u
 
 /* Signed 32-bit dot product of a matrix row with three words, wrapping. */
@@ -59,7 +57,7 @@ void update_offset_camera_93a8c(void)
     copy_record9_d0858(camera, CAMERA_SOURCE);
     for (k = 0; k < 9u; k++)
         g_scene_combined_matrix[k] = g_scene_camera_matrix[k];
-    EF_U8(CAMERA_FLAG) = 0;
+    g_view_transition_enabled = 0;
     for (k = 0; k < 9u; k++)
         EF_U32(CAMERA_SCRATCH + k * 4u) = (uint32_t)g_scene_combined_matrix[k];
     matrix_multiply_d08fc(combined, CAMERA_SCRATCH, ef_guest_address(g_scene_view_matrix));
@@ -75,7 +73,7 @@ void update_offset_camera_93a8c(void)
     g_scene_offset_y = (int32_t)row_dot(&g_scene_subject_matrix[3], a, b, c) / 4;
     g_scene_offset_z = (int32_t)row_dot(&g_scene_subject_matrix[6], a, b, c) / 4;
 
-    if (EF_U8(SNAP_BYTE) != 0u || (uint16_t)g_view_snap_frames != 0u || EF_U16(SNAP_WORD_B) != 0u) {
+    if (g_view_transition_active != 0u || (uint16_t)g_view_snap_frames != 0u || EF_U16(SNAP_WORD_B) != 0u) {
         g_scene_angle_saved_first = (uint16_t)angle_d13ac(combined);
         g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(combined);
         g_scene_angle_saved_third = (uint16_t)angle_d13ec(combined);

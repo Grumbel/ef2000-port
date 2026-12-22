@@ -16,7 +16,6 @@
 #define TRAIL_RECORDS 0x001f90a0u
 #define TRAIL_RECORD_SIZE 0x38u
 #define TRAIL_BANDS 0x001fc8a0u
-#define TRAIL_SPECKLE_INDEX 0x0012b0feu
 #define TRAIL_SPECKLE_TABLE 0x001a3150u
 #define VIEW_VERTEX 0x00158f34u
 #define SCREEN_ROWS 0x00163200u
@@ -183,13 +182,13 @@ void draw_trail_segment_80568(ef_addr32 a, ef_addr32 b, int16_t shade)
     step_tone = (int32_t)((uint32_t)shl16((int32_t)shade - EF_S32(b + 8u)) - (uint32_t)tone) / steps;
     radius = shl16(EF_S32(a + 4u));
     step_radius = (int32_t)((uint32_t)shl16(EF_S32(b + 4u)) - (uint32_t)radius) / steps;
-    index = EF_U16(TRAIL_SPECKLE_INDEX);
+    index = g_trail_speckle_index;
     for (step = 0;; step++) {
         int16_t count;
         int16_t colour;
         int16_t i;
 
-        EF_U16(TRAIL_SPECKLE_INDEX) = index;
+        g_trail_speckle_index = index;
         if ((int32_t)step >= steps)
             break;
         count = (int16_t)(radius >> 15);
@@ -207,9 +206,9 @@ void draw_trail_segment_80568(ef_addr32 a, ef_addr32 b, int16_t shade)
                 uint32_t pixel_colour = (uint32_t)(speckle(index) & 3) + (uint32_t)(int32_t)colour;
 
                 index++;
-                EF_U16(TRAIL_SPECKLE_INDEX) = index;
+                g_trail_speckle_index = index;
                 guest_callptr3s_x(g_video_callback, pixel_colour, (uint32_t)(int32_t)py, (uint32_t)(int32_t)px);
-                index = EF_U16(TRAIL_SPECKLE_INDEX);
+                index = g_trail_speckle_index;
             }
             index &= 0xffu;
         }

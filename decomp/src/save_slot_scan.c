@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_structs/save_slot.h"
 
 #define SAVE_DIR_VARIABLE   0x001822d8u /* environment variable for the save directory */
@@ -10,7 +11,6 @@
 #define SAVE_NAME_LOCAL     0x001822ecu /* format: slot */
 #define SAVE_FIRST_NAMES    0x0012521cu /* string pointers chosen by the first stored index */
 #define SAVE_SECOND_NAMES   0x00125238u /* string pointers chosen by the second stored index */
-#define SAVE_USE_DIRECTORY  0x0015ee9au /* word: 0 = use the directory variable */
 
 static void read_field(int32_t handle, uint32_t size, ef_addr32 dest)
 {
@@ -51,7 +51,7 @@ int16_t scan_save_slots_28224(uint8_t mode)
         ef_addr32 entry = EF_SAVE_SLOT_TABLE + (uint32_t)i * sizeof(ef_save_slot);
         int32_t handle;
 
-        if (EF_U16(SAVE_USE_DIRECTORY) == 0u)
+        if (g_use_data_directory == 0u)
             guest_sprintf_a4342(buf, SAVE_NAME_IN_DIR, getenv_9c858(SAVE_DIR_VARIABLE), (uint32_t)i);
         else
             guest_sprintf_a4342(buf, SAVE_NAME_LOCAL, (uint32_t)i);

@@ -111,7 +111,7 @@ void open_tactical_text_entry(ef_addr32 destination, ef_addr32 prompt, ef_addr32
     /* Release the six held flight control inputs. */
     for (held = 0x00198452u; held <= 0x0019845cu; held += 2u)
         EF_U16(held) = 0;
-    EF_U8(0x001a666au) = (uint8_t)channel;
+    g_message_channel = (uint8_t)channel;
     set_settings_e6120(ef_guest_address(g_tactical_text_entry.text),
                        ef_guest_address(&g_tactical_text_caret),
                        ef_guest_address(&g_tactical_text_insert_mode), TEXT_LIMIT, 1);
@@ -120,7 +120,7 @@ void open_tactical_text_entry(ef_addr32 destination, ef_addr32 prompt, ef_addr32
 /* 0xd6080, 16 bytes. Training: stop or resume the attitude changes. */
 void toggle_attitude_freeze(void)
 {
-    EF_U8(0x00420a80u) = (uint8_t)(1u - EF_U8(0x00420a80u));
+    g_attitude_frozen = (uint8_t)(1u - g_attitude_frozen);
 }
 
 /* 0xd6c8c, 31 bytes. Take the current rudder reading as its center. */

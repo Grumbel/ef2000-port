@@ -9,12 +9,6 @@
 #include "ef_mem.h"
 
 #define SHAPE_GROUP_NAME     0x0018f690u
-#define HIT_X                EF_S32(0x004208f0u)   /* nearest hit, tile frame (0xcff80) */
-#define HIT_Y                EF_S32(0x004208f4u)
-#define HIT_Z                EF_S32(0x004208f8u)
-#define RESULT_X             EF_S32(0x0042090cu)   /* hit relative to the tile origin */
-#define RESULT_Y             EF_S32(0x004208fcu)
-#define RESULT_Z             EF_S32(0x00420900u)
 
 /* 0xd0278, 473 bytes. Look the tile's shape up in the shape group and
  * intersect the projectile's segment, taken relative to the tile origin
@@ -64,23 +58,23 @@ uint32_t hit_tile_shape_d0278(int16_t shape, int32_t x, int32_t y, int32_t z)
 	if (nearest_segment_hit_cff80(ef_guest_address(seg), (uint32_t)(int32_t)EF_S16(group),
 	                              group + 2u) == 0u)
 		return 0;
-	RESULT_Y = HIT_Y;
+	g_tile_result_y = g_tile_hit_y;
 	switch (turn) {
 	case 1:
-		RESULT_X = HIT_Z;
-		RESULT_Z = -HIT_X;
+		g_tile_result_x = g_tile_hit_z;
+		g_tile_result_z = -g_tile_hit_x;
 		break;
 	case 2:
-		RESULT_X = -HIT_X;
-		RESULT_Z = -HIT_Z;
+		g_tile_result_x = -g_tile_hit_x;
+		g_tile_result_z = -g_tile_hit_z;
 		break;
 	case 3:
-		RESULT_X = -HIT_Z;
-		RESULT_Z = HIT_X;
+		g_tile_result_x = -g_tile_hit_z;
+		g_tile_result_z = g_tile_hit_x;
 		break;
 	default:
-		RESULT_X = HIT_X;
-		RESULT_Z = HIT_Z;
+		g_tile_result_x = g_tile_hit_x;
+		g_tile_result_z = g_tile_hit_z;
 		break;
 	}
 	return 1;

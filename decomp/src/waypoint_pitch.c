@@ -9,7 +9,6 @@
 #define EF_U8(a)  (*(uint8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U32(a) (*(uint32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FRAME_DT          EF_F64(0x0019af70u)
 #define HOVER_MIN_SPEED   EF_F64(0x001819b0u)
 #define MAP_SCALE         EF_F64(0x001819b8u)
 #define NEAR_DISTANCE     EF_F64(0x001819c0u)
@@ -107,7 +106,7 @@ void steer_pitch_to_waypoint_1dc20(ef_addr32 obj)
 	if (!(mag > MIN_PITCH_ERROR))
 		return;
 
-	limit = EF_F64(obj + OBJ_PITCH_RATE) * FRAME_DT * PITCH_RATE_SCALE;
+	limit = EF_F64(obj + OBJ_PITCH_RATE) * g_object_frame_seconds * PITCH_RATE_SCALE;
 	if (mag > limit)
 		mag = limit;
 	if (0.0 >= err)

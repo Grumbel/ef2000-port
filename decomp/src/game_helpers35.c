@@ -109,7 +109,7 @@ void update_hud_79128(void)
         redraw_message_line_77c34();
     else if (g_message_visible != 0)
         update_radio_message();
-    if (EF_U8(0x001f8d58u) != 0)
+    if (g_skip_screen != 0)
         draw_clock_text_78934();
     update_slot_texts_78a0c();
     if (g_navigation_record.marker != 0)

@@ -57,22 +57,14 @@
 
 /* the service loop state */
 #define g_service_busy    EF_U32(0x0017e258u)
-#define g_sequences_left  EF_U32(0x004ddcd8u)
 #define g_sequence        EF_U32(0x004ddccc)
 #define g_note_slot_addr  0x004ddcd0u
 #define g_note_slot       EF_U32(g_note_slot_addr)
 #define g_beat_info_addr  0x004ddcd4u
 #define g_beat_info       EF_U32(g_beat_info_addr)
-#define g_stream_ended    EF_U32(0x004ddcdcu)
-#define g_status          EF_U32(0x004ddcc0u)
-#define g_channel         EF_U32(0x004ddcb4u)
-#define g_meta_type       EF_U32(0x004ddcc8u)
-#define g_event_length    EF_U32(0x004ddcc4u)
 #define g_shift           EF_U32(0x004ddcbcu)
-#define g_quarter_rate    EF_U32(0x004ddcb8u)
 #define g_sysex_cursor_addr 0x004ddcb0u
 #define g_sysex_cursor    EF_U32(g_sysex_cursor_addr)
-#define g_service_rate    EF_S32(0x004dd7f8u)
 
 #define SEQ(field)        EF_U32(g_sequence + (field))
 #define SEQ_S(field)      EF_S32(g_sequence + (field))
@@ -90,9 +82,9 @@ static void release_expired_notes(void)
 		if (NOTE(SEQ_NOTE_CHANNEL, g_note_slot) == 0xffffffffu)
 			continue;
 		NOTE(SEQ_NOTE_TIME, g_note_slot) -= 1;
-		if (EF_S32(g_sequence + g_note_slot * 4u + SEQ_NOTE_TIME) > 0)
+		if (EF_S32(g_xmidi_sequence + g_note_slot * 4u + SEQ_NOTE_TIME) > 0)
 			continue;
-		guest_fn_1123a4_x(g_sequence,
+		guest_fn_1123a4_x(g_xmidi_sequence,
 				NOTE(SEQ_NOTE_CHANNEL, g_note_slot) | 0x80u,
 				NOTE(SEQ_NOTE_KEY, g_note_slot), 0, 0);
 		NOTE(SEQ_NOTE_CHANNEL, g_note_slot) = 0xffffffffu;
@@ -104,21 +96,21 @@ static void release_expired_notes(void)
 
 static void call_beat_callback(uint32_t beat, uint32_t measure)
 {
-	guest_callptr4c_x(SEQ(SEQ_BEAT_CALLBACK), SEQ(SEQ_DRIVER), g_sequence,
+	guest_callptr4c_x(SEQ(SEQ_BEAT_CALLBACK), SEQ(SEQ_DRIVER), g_xmidi_sequence,
 			beat, measure);
 }
 
 /* End of track: loop back to the start, or finish the sequence. */
 static void end_of_track(void)
 {
-	g_stream_ended = 1;
+	g_xmidi_stream_ended = 1;
 	if (SEQ(SEQ_LOOPS) != 0) {
 		SEQ(SEQ_LOOPS) -= 1;
 		if (SEQ(SEQ_LOOPS) == 0) {
-			trace_call_103148(g_sequence);
+			trace_call_103148(g_xmidi_sequence);
 			SEQ(SEQ_STATUS) = 2;
 			if (SEQ(SEQ_END_CALLBACK) != 0)
-				guest_callptr1_x(SEQ(SEQ_END_CALLBACK), g_sequence);
+				guest_callptr1_x(SEQ(SEQ_END_CALLBACK), g_xmidi_sequence);
 			return;
 		}
 	}
@@ -146,8 +138,8 @@ static void set_time_signature(void)
 
 	SEQ(SEQ_BEATS_PER_BAR) = EF_U8(data);
 	g_shift = (uint32_t)EF_U8(data + 1) - 2u;
-	step = (int32_t)0xf42400 / g_service_rate;
-	g_quarter_rate = (uint32_t)step;
+	step = (int32_t)0xf42400 / g_xmidi_service_rate;
+	g_xmidi_quarter_rate = (uint32_t)step;
 	if ((int32_t)g_shift < 0) {
 		g_shift = 0u - g_shift;
 		step >>= (uint8_t)g_shift;
@@ -167,16 +159,16 @@ static void meta_event(void)
 {
 	ef_addr32 data = SEQ(SEQ_CURSOR);
 
-	g_meta_type = EF_U8(data + 1);
+	g_xmidi_meta_type = EF_U8(data + 1);
 	SEQ(SEQ_CURSOR) = data + 2u;
-	g_event_length = read_varlen_111f20(g_sequence + SEQ_CURSOR);
-	if (g_meta_type == 0x2f)
+	g_xmidi_event_length = read_varlen_111f20(g_xmidi_sequence + SEQ_CURSOR);
+	if (g_xmidi_meta_type == 0x2f)
 		end_of_track();
-	else if (g_meta_type == 0x51)
+	else if (g_xmidi_meta_type == 0x51)
 		set_tempo();
-	else if (g_meta_type == 0x58)
+	else if (g_xmidi_meta_type == 0x58)
 		set_time_signature();
-	SEQ(SEQ_CURSOR) += g_event_length;
+	SEQ(SEQ_CURSOR) += g_xmidi_event_length;
 }
 
 static void sysex_event(ef_addr32 timer)
@@ -185,9 +177,9 @@ static void sysex_event(ef_addr32 timer)
 
 	g_sysex_cursor = SEQ(SEQ_CURSOR) + 1u;
 	length = read_varlen_111f20(g_sysex_cursor_addr);
-	g_event_length = length + (g_sysex_cursor - SEQ(SEQ_CURSOR));
-	append_midi_block_111ed4(timer, SEQ(SEQ_CURSOR), g_event_length);
-	SEQ(SEQ_CURSOR) += g_event_length;
+	g_xmidi_event_length = length + (g_sysex_cursor - SEQ(SEQ_CURSOR));
+	append_midi_block_111ed4(timer, SEQ(SEQ_CURSOR), g_xmidi_event_length);
+	SEQ(SEQ_CURSOR) += g_xmidi_event_length;
 }
 
 /* A channel event; a note-on also takes a note slot and its duration.
@@ -200,19 +192,19 @@ static int channel_event(void)
 	ef_addr32 dst;
 	uint32_t i;
 
-	g_channel = g_status & 0xfu;
-	g_status &= 0xf0u;
+	g_xmidi_channel = g_xmidi_status & 0xfu;
+	g_xmidi_status &= 0xf0u;
 	data = SEQ(SEQ_CURSOR);
-	guest_fn_1123a4_x(g_sequence, EF_U8(data), EF_U8(data + 1),
+	guest_fn_1123a4_x(g_xmidi_sequence, EF_U8(data), EF_U8(data + 1),
 			EF_U8(data + 2), 1);
-	if (g_status != 0x90u) {
-		seq = g_sequence;
+	if (g_xmidi_status != 0x90u) {
+		seq = g_xmidi_sequence;
 		EF_U32(seq + SEQ_CURSOR) += midi_data_length_111d98(
 				EF_U8(EF_U32(seq + SEQ_CURSOR)));
 		return 1;
 	}
 
-	seq = g_sequence;
+	seq = g_xmidi_sequence;
 	for (g_note_slot = 0; g_note_slot < NOTE_SLOTS; g_note_slot++)
 		if (EF_U32(seq + g_note_slot * 4u + SEQ_NOTE_CHANNEL) == 0xffffffffu)
 			break;
@@ -221,15 +213,15 @@ static int channel_event(void)
 		dst = AIL_ERROR_TEXT;
 		for (i = 0; i < NOTE_OVERFLOW_SIZE; i++)
 			EF_U8(dst + i) = EF_U8(src + i);
-		trace_call_103148(g_sequence);
+		trace_call_103148(g_xmidi_sequence);
 		return 0;
 	}
 	SEQ(SEQ_ACTIVE_NOTES) += 1;
-	NOTE(SEQ_NOTE_CHANNEL, g_note_slot) = g_channel;
+	NOTE(SEQ_NOTE_CHANNEL, g_note_slot) = g_xmidi_channel;
 	NOTE(SEQ_NOTE_KEY, g_note_slot) = EF_U8(SEQ(SEQ_CURSOR) + 1);
 	SEQ(SEQ_CURSOR) += 3u;
 	NOTE(SEQ_NOTE_TIME, g_note_slot) =
-		read_varlen_111f20(g_sequence + SEQ_CURSOR);
+		read_varlen_111f20(g_xmidi_sequence + SEQ_CURSOR);
 	return 1;
 }
 
@@ -238,17 +230,17 @@ static int channel_event(void)
 static int run_events(ef_addr32 timer)
 {
 	for (;;) {
-		g_status = EF_U8(SEQ(SEQ_CURSOR));
-		if (g_status < 0x80u || g_stream_ended != 0)
+		g_xmidi_status = EF_U8(SEQ(SEQ_CURSOR));
+		if (g_xmidi_status < 0x80u || g_xmidi_stream_ended != 0)
 			break;
-		if (g_status == 0xffu)
+		if (g_xmidi_status == 0xffu)
 			meta_event();
-		else if (g_status == 0xf0u || g_status == 0xf7u)
+		else if (g_xmidi_status == 0xf0u || g_xmidi_status == 0xf7u)
 			sysex_event(timer);
 		else if (!channel_event())
 			return 0;
 	}
-	if (g_stream_ended == 0) {
+	if (g_xmidi_stream_ended == 0) {
 		SEQ(SEQ_DELAY) = EF_U8(SEQ(SEQ_CURSOR));
 		SEQ(SEQ_CURSOR) += 1;
 	}
@@ -267,7 +259,7 @@ static void count_beat(void)
 		SEQ(SEQ_MEASURE) += 1;
 	}
 	if (SEQ(SEQ_BEAT_CALLBACK) != 0) {
-		trace_call_103778(g_sequence, g_note_slot_addr,
+		trace_call_103778(g_xmidi_sequence, g_note_slot_addr,
 				g_beat_info_addr);
 		call_beat_callback(g_note_slot, g_beat_info);
 	}
@@ -293,8 +285,8 @@ static void ramp_volume_and_tempo(void)
 	if (SEQ(SEQ_VOLUME) != SEQ(SEQ_VOLUME_TARGET)) {
 		SEQ(SEQ_VOLUME_ACCUM) += EF_U32(SEQ(SEQ_DRIVER) + DRIVER_RATE);
 		ramp(SEQ_VOLUME, SEQ_VOLUME_TARGET, SEQ_VOLUME_ACCUM, SEQ_VOLUME_PERIOD);
-		if ((EF_U8(g_sequence + SEQ_TICKS) & 7u) == 0)
-			send_channel_volumes_112bd8(g_sequence);
+		if ((EF_U8(g_xmidi_sequence + SEQ_TICKS) & 7u) == 0)
+			send_channel_volumes_112bd8(g_xmidi_sequence);
 	}
 	if (SEQ(SEQ_TEMPO) != SEQ(SEQ_TEMPO_TARGET)) {
 		SEQ(SEQ_TEMPO_ACCUM) += EF_U32(SEQ(SEQ_DRIVER) + DRIVER_RATE);
@@ -306,7 +298,7 @@ static void ramp_volume_and_tempo(void)
 static int serve_sequence(ef_addr32 timer)
 {
 	SEQ(SEQ_TICKS) += 1;
-	g_stream_ended = 0;
+	g_xmidi_stream_ended = 0;
 	SEQ(SEQ_TEMPO_BALANCE) += SEQ(SEQ_TEMPO);
 	while (SEQ_S(SEQ_TEMPO_BALANCE) >= 100) {
 		SEQ(SEQ_TEMPO_BALANCE) -= 100;
@@ -314,10 +306,10 @@ static int serve_sequence(ef_addr32 timer)
 		SEQ(SEQ_DELAY) -= 1;
 		if (SEQ_S(SEQ_DELAY) <= 0 && !run_events(timer))
 			return 0;
-		if (g_stream_ended == 0)
+		if (g_xmidi_stream_ended == 0)
 			count_beat();
 	}
-	if (g_stream_ended == 0)
+	if (g_xmidi_stream_ended == 0)
 		ramp_volume_and_tempo();
 	return 1;
 }
@@ -328,9 +320,9 @@ void EF_CDECL serve_xmidi_112c10(ef_addr32 timer)
 	if (EF_U32(timer + TIMER_LOCKED) != 0 || g_service_busy != 0)
 		return;
 	g_service_busy = 1;
-	g_sequences_left = EF_U32(timer + TIMER_COUNT);
-	g_sequence = EF_U32(timer + TIMER_SEQUENCES);
-	while (g_sequences_left != 0) {
+	g_xmidi_sequences_left = EF_U32(timer + TIMER_COUNT);
+	g_xmidi_sequence = EF_U32(timer + TIMER_SEQUENCES);
+	while (g_xmidi_sequences_left != 0) {
 		if (SEQ(SEQ_STATUS) == 4) {
 			if (!serve_sequence(timer)) {
 				g_service_busy = 0;
@@ -338,8 +330,8 @@ void EF_CDECL serve_xmidi_112c10(ef_addr32 timer)
 				return;
 			}
 		}
-		g_sequences_left -= 1;
-		g_sequence += SEQ_SIZE;
+		g_xmidi_sequences_left -= 1;
+		g_xmidi_sequence += SEQ_SIZE;
 	}
 	send_pending_count_message_111df0(timer);
 	g_service_busy = 0;

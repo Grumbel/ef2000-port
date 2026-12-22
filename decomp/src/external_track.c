@@ -10,7 +10,6 @@
 #define CELL_STRIDE 0xca
 #define NODE_STRIDE 0x45
 #define NO_TRACK 0xff
-#define REPORT_COUNTDOWN 0x126358u
 #define REPORT_INTERVAL 0x226
 #define TRACK_EVENT 0x3c
 #define RANGE_SCALE 0x183561u /* 0.000539: world units to nautical miles */
@@ -42,11 +41,11 @@ void update_external_track_3a000(int16_t unit, int16_t node)
 		return;
 	}
 
-	countdown = EF_S32(REPORT_COUNTDOWN) - (int32_t)g_simulation_tick_step;
-	EF_S32(REPORT_COUNTDOWN) = countdown;
+	countdown = g_track_report_countdown - (int32_t)g_simulation_tick_step;
+	g_track_report_countdown = countdown;
 	if (countdown >= 0)
 		return;
-	EF_S32(REPORT_COUNTDOWN) = REPORT_INTERVAL;
+	g_track_report_countdown = REPORT_INTERVAL;
 
 	bearing = (int16_t)scale_to_angle_45fc4(report_point_offset_37c0c(cell + 0x61, node));
 	range = (int16_t)(int32_t)truncate_9d72c(scaled_pair_distance_37bc8(tracked_cell(node) + 0x61, node)

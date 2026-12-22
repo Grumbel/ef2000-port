@@ -11,7 +11,6 @@ static uint16_t byteswap16(uint16_t value)
 }
 
 #define SCENE_BAD_FORMAT   0x00158e92u /* fatal message for flag bits 0..1 */
-#define SCENE_INDEX_HOOK   0x0015af8cu /* index converter used by the stream interpreters */
 #define SCENE_END          0x7fffu
 #define SCENE_RECORD       0x000c4e3bu /* record in ESI, scene read from [EBP+8] */
 
@@ -33,7 +32,7 @@ void renderer_normalize_scene_c4db4(ef_addr32 scene)
         guest_callptr1_x(g_gui_error_hook, SCENE_BAD_FORMAT);
         return;
     }
-    EF_U32(SCENE_INDEX_HOOK) = (flags & 4u) ? 0xc53b4u : 0xc53cfu;
+    g_scene_index_hook = (flags & 4u) ? 0xc53b4u : 0xc53cfu;
     if ((EF_U32(scene + 0x30u) | EF_U32(scene + 0x34u)) == 0u)
         load_named_resource_e3cac(scene + 0x30u);
     EF_U16(scene + 0x10u) = byteswap16(EF_U16(scene + 0x10u));

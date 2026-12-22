@@ -9,8 +9,6 @@
 #include "ef_globals.h"
 
 #define CAMERA_X 0x0021443cu
-#define CAMERA_Y 0x00214440u
-#define CAMERA_Z 0x00214444u
 
 
 /* 0x94d08, 756 bytes. Ease the camera heading and pitch halfway towards
@@ -39,21 +37,21 @@ void update_flyby_camera_94d08(void)
     configure_scene_angle_triplet((int16_t)g_scene_angle_saved_first, (int16_t)g_scene_angle_saved_second,
                                   (int16_t)g_scene_angle_saved_third);
     g_camera_ground_position[0] = EF_S32(CAMERA_X) >> 8;
-    g_camera_height = EF_S32(CAMERA_Y) >> 8;
-    g_camera_ground_position[1] = EF_S32(CAMERA_Z) >> 8;
+    g_camera_height = g_flyby_camera_y >> 8;
+    g_camera_ground_position[1] = g_flyby_camera_z >> 8;
     if (scene_metric_reaches_threshold((int32_t)g_camera_ground_position[0], g_camera_height) == 0) {
         int32_t floor_y = scene_metric_remaining();
         g_camera_height = floor_y;
-        EF_S32(CAMERA_Y) = floor_y << 8;
+        g_flyby_camera_y = floor_y << 8;
     }
     request_scene_pair((int16_t)-(int16_t)g_scene_angle_saved_first, (int16_t)-(int16_t)g_scene_angle_saved_third);
     set_scene_angles((int16_t)-(int16_t)g_scene_angle_saved_first, (int16_t)-(int16_t)g_scene_angle_saved_second,
                      (int16_t)-(int16_t)g_scene_angle_saved_third);
-    set_scene_input_triplet(EF_S32(CAMERA_X) << 8, EF_S32(CAMERA_Y) << 8, EF_S32(CAMERA_Z) << 8);
+    set_scene_input_triplet(EF_S32(CAMERA_X) << 8, g_flyby_camera_y << 8, g_flyby_camera_z << 8);
     object = g_scene_subject;
     EF_S32(0x00214340u) = approx_distance3_b39ec(EF_S32(CAMERA_X) / 256 - (EF_S32(object) >> 8),
-                                                 EF_S32(CAMERA_Y) / 256 - (EF_S32(object + 4u) >> 8),
-                                                 EF_S32(CAMERA_Z) / 256 - (EF_S32(object + 8u) >> 8));
+                                                 g_flyby_camera_y / 256 - (EF_S32(object + 4u) >> 8),
+                                                 g_flyby_camera_z / 256 - (EF_S32(object + 8u) >> 8));
     pass = (int16_t)(angles[1] - g_view_heading);
     if ((pass > 0 && pass < 0x4000) || (pass < 0 && pass > -0x4000)) {
         if (g_key_view_stepped_in_scene_8 != 0) {
@@ -67,12 +65,12 @@ void update_flyby_camera_94d08(void)
             request_scene_refresh();
             object = g_scene_subject;
             g_eye_offset[0] = (EF_S32(CAMERA_X) - EF_S32(object)) << 8;
-            g_eye_offset[1] = (EF_S32(CAMERA_Y) - EF_S32(object + 4u)) << 8;
-            g_eye_offset[2] = (EF_S32(CAMERA_Z) - EF_S32(object + 8u)) << 8;
+            g_eye_offset[1] = (g_flyby_camera_y - EF_S32(object + 4u)) << 8;
+            g_eye_offset[2] = (g_flyby_camera_z - EF_S32(object + 8u)) << 8;
             init_bounds_d0b68(0x0012dbecu);
             g_view_distance = 0xf;
         }
     }
-    EF_U8(0x0021454au) = 1;
+    g_view_external = 1;
     request_scene_refresh();
 }

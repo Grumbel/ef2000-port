@@ -121,7 +121,7 @@ void prepare_cockpit_geometry(void)
         g_cockpit_aperture_x = 60;
         g_cockpit_aperture_y = 60;
         geo->tilt = (int16_t)(-60 - g_view_pitch);
-        if (g_radar_zoom != 0u && EF_S16(0x001a8240u) != -1)
+        if (g_radar_zoom != 0u && g_radar_zoom_target != -1)
             geo->tracking_flag = 3;
     }
     g_cockpit_range_squared = g_cockpit_range * g_cockpit_range;
@@ -138,9 +138,9 @@ void prepare_cockpit_geometry(void)
         (uint32_t)EF_S16(0x001a7c5cu + (uint32_t)(g_cockpit_aperture_y / 2) * 2u)) / 564);
     geo->view_depth = g_map_display_boxes[0].width;
     geo->view_limit = g_map_display_boxes[0].height;
-    EF_U8(0x001a81e0u) = 4;
-    decrement = (int16_t)(EF_U16(0x00128234u) - g_simulation_tick_step);
-    EF_U16(0x00128234u) = (uint16_t)(decrement < 0 ? 50 : decrement);
+    g_contact_symbol_size = 4;
+    decrement = (int16_t)((uint16_t)g_contact_blink_timer - g_simulation_tick_step);
+    g_contact_blink_timer = (int16_t)(decrement < 0 ? 50 : decrement);
 
     g_cockpit_extent_left = old_left;
     g_cockpit_extent_right = old_right;

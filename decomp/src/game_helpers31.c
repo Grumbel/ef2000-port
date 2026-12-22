@@ -46,14 +46,14 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
 /* 0x1851c, 96 bytes. Fire the one-shot action when the idle conditions hold. */
 void fire_idle_action_1851c(void)
 {
-    if (g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0)
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0)
         return;
     if (g_aid_reference_override != 0)
         return;
-    if (EF_U8(0x001a362du) != 1 || EF_U8(0x001a3631u) != 1)
+    if (g_drag_chute_fitted != 1 || g_drag_chute_open != 1)
         return;
-    EF_U8(0x001a3631u) = 0;
-    EF_U8(0x001a363du) = 1;
+    g_drag_chute_open = 0;
+    g_drag_chute_released = 1;
     claim_ui_slot_801e4(4, 1, 1);
 }
 
@@ -145,7 +145,7 @@ void probe_cursor_cell_3cd9c(void)
     int32_t x = g_mission_start_y / 2048;
 
     EF_U8(0x001a361eu) = 0;
-    if (EF_U8(0x001a5a9du) != 0) {
+    if (g_start_landed != 0) {
         int16_t found = (int16_t)read_plane_cell(0, (int32_t)(int16_t)y, (int32_t)(int16_t)x);
 
         if (found == -1)

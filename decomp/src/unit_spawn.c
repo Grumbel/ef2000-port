@@ -7,10 +7,8 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_CAPACITY 0x19bb54u       /* dword */
 #define UNIT_SIZE 0xcau
 #define CALLSIGN_FORMAT 0x1824dcu     /* "%s%d" */
-#define START_ALTITUDE 0x128156u      /* word */
 
 /* Per side class: callsign name table (8-byte entries, name pointer
    first), how many names it cycles through, and the per-name counters. */
@@ -56,7 +54,7 @@ uint32_t create_unit_2ab54(uint8_t aircraft, uint8_t side_class, uint8_t side_ki
 
 	(void)unused_b;
 	(void)unused_c;
-	if (n >= EF_S32(UNIT_CAPACITY))
+	if (n >= g_unit_capacity)
 		return 0xff;
 	g_unit_count = (uint16_t)((uint16_t)g_unit_count + (n == 0xfe ? 2 : 1));
 	unit = g_group_table + (uint32_t)n * UNIT_SIZE;
@@ -107,7 +105,7 @@ uint32_t create_unit_2ab54(uint8_t aircraft, uint8_t side_class, uint8_t side_ki
 	for (i = 0; i < 6; ++i)
 		EF_U32(unit + 0x27u + (uint32_t)i * 4u) = 0;
 	EF_U8(unit + 0x5eu) = 0;
-	EF_F64(unit + 0x91u) = (double)EF_S16(START_ALTITUDE);
+	EF_F64(unit + 0x91u) = (double)g_start_altitude;
 	EF_U8(unit + 0x1bu) = mission_class;
 	for (i = 0; i < 20; ++i)
 		EF_U8(unit + 0xa1u + (uint32_t)i) = EF_U8(loadout + (uint32_t)i);

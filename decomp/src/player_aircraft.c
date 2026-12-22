@@ -16,10 +16,6 @@
 #define GROUP_SIZE 0xcau
 #define SLOT_TABLE 0x001a5c30u
 #define SLOT_SIZE 27u
-#define ON_GROUND 0x00126528u
-#define WEAPONS_ARMED 0x001a3645u
-#define CANOPY 0x001a3631u
-#define AIRBRAKE 0x001a363du
 #define ROLL_DEMAND 0x001a3110u
 #define WEAPON_KINDS 0x0012bc94u
 #define WEAPON_KIND_SIZE 0x91u
@@ -36,7 +32,7 @@
 #define OBJ_SLOT 0x1d7u
 #define OBJ_STORES 0x19bu
 #define OBJ_DEAD 0x08u
-#define OBJ_GROUNDED 0x40u
+#define OBJ_GEAR_DOWN 0x40u
 
 static ef_addr32 group_record(ef_addr32 aircraft)
 {
@@ -101,7 +97,7 @@ void take_control_8f644(int16_t object)
     slot = SLOT_TABLE + (uint32_t)g_local_player * SLOT_SIZE;
     EF_U8(slot + 2u) = 1u;
     EF_U16(slot) = (uint16_t)object;
-    EF_U8(ON_GROUND) = (EF_U8(aircraft + OBJ_FLAGS) & OBJ_GROUNDED) != 0u ? 1u : 0u;
+    g_landing_gear_down = (EF_U8(aircraft + OBJ_FLAGS) & OBJ_GEAR_DOWN) != 0u ? 1u : 0u;
     EF_U16(aircraft + OBJ_OWNER) = g_local_player;
     g_watched_unit = (uint16_t)object;
     airborne_mode = 1.0 > EF_F64(aircraft + OBJ_ACCEL_SCALE) ? 0u : 1u;
@@ -113,11 +109,11 @@ void take_control_8f644(int16_t object)
     publish_entry_position_8f930();
     g_pending_view_entry_timer = 50u;
     g_pending_view_entry_count = 0u;
-    if (EF_U8(WEAPONS_ARMED) != 0u)
+    if (g_weapons_armed != 0u)
         refresh_weapon_state_8cb60();
     g_fuel_remaining = EF_F64(aircraft + OBJ_ALTITUDE);
-    EF_U8(CANOPY) = 0u;
-    EF_U8(AIRBRAKE) = 0u;
+    g_drag_chute_open = 0u;
+    g_drag_chute_released = 0u;
     EF_U32(ROLL_DEMAND) = 0u;
     EF_U32(ROLL_DEMAND + 4u) = 0u;
     EF_U32(PLAYER_OBJECT) = lookup_filtered_indexed_object(g_watched_unit);

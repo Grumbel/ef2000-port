@@ -422,7 +422,6 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
     draw_tactical_line(screen[2][1], screen[2][0], screen[1][1], screen[1][0], g_tactical_marker_code);
 }
 
-#define TACTICAL_LABELS_ENABLED 0x001a6636u
 #define TACTICAL_PLAYER_IDS 0x001a63b0u
 #define TACTICAL_PLAYER_NAMES 0x001a62f0u
 #define TACTICAL_PLAYER_NAME_LENGTH 17u
@@ -474,7 +473,7 @@ void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 address)
         draw_tactical_dashes(top, right, bottom, left);
     }
 
-    if (EF_U16(TACTICAL_LABELS_ENABLED) == 0)
+    if (g_tactical_labels_enabled == 0)
         return;
 
     if (g_network_game != 0) {

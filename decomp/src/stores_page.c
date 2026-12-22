@@ -21,7 +21,6 @@
 /* The aircraft symbol, a font of one glyph. */
 #define AIRCRAFT_GLYPH 0x00123020u
 #define GLYPH_WIDTH EF_U8(0x00123020u)
-#define GLYPH_HEIGHT EF_U8(0x00123021u)
 
 /* Object record fields. */
 #define OBJECT_STATIONS 0x19bu /* three bytes per station: */
@@ -36,8 +35,6 @@
 #define WEAPON_NAME(type) EF_U32(0x0012bc68u + (uint32_t)(int32_t)(type) * 0x91u)
 
 /* Countermeasure stocks to warn below. */
-#define CHAFF_STOCK EF_S16(0x0012d7b0u)
-#define FLARE_STOCK EF_S16(0x0012d7aeu)
 
 #define COLOUR_BOX 3u
 #define COLOUR_GLYPH 7u
@@ -99,7 +96,7 @@ void draw_stores_page_1e7c0(int16_t index)
 	store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
 
 	glyph_x = text_x - ((int16_t)GLYPH_WIDTH >> 1);
-	glyph_y = text_y - ((int16_t)GLYPH_HEIGHT >> 1);
+	glyph_y = text_y - ((int16_t)g_stores_glyph_height >> 1);
 	if (EF_U8(box + BOX_LARGE) == 0u) {
 		draw_mono_glyph_cf7c4(AIRCRAFT_GLYPH, (uint32_t)glyph_y, (uint32_t)(glyph_x + 1), COLOUR_GLYPH);
 		draw_mono_glyph_cf7c4(AIRCRAFT_GLYPH, (uint32_t)(glyph_y + 1), (uint32_t)(glyph_x + 1), COLOUR_GLYPH);
@@ -125,9 +122,9 @@ void draw_stores_page_1e7c0(int16_t index)
 		return;
 
 	lines = ((width >> 1) * 5) / 6; /* first line above the centre */
-	draw_formatted_text_mode_48bb0(level_colour(CHAFF_STOCK, 5), 1u, (int16_t)(x + 15), (int16_t)(y - lines + 15),
+	draw_formatted_text_mode_48bb0(level_colour(g_chaff_stock, 5), 1u, (int16_t)(x + 15), (int16_t)(y - lines + 15),
 	                               0x00181aa0u /* "CHF %hd" */, (int32_t)EF_S16(object + OBJECT_CHAFF));
-	draw_formatted_text_mode_48bb0(level_colour(FLARE_STOCK, 5), 1u, (int16_t)(x + 15), (int16_t)(y - lines + 25),
+	draw_formatted_text_mode_48bb0(level_colour(g_flare_stock, 5), 1u, (int16_t)(x + 15), (int16_t)(y - lines + 25),
 	                               0x00181aa8u /* "FLR %hd" */, (int32_t)EF_S16(object + OBJECT_FLARES));
 	draw_formatted_text_mode_48bb0(level_colour(EF_S16(object + OBJECT_GUN), 100), 1u, (int16_t)(x + 15),
 	                               (int16_t)(y - lines + 35), 0x00181ab0u /* "GUN %hd" */,

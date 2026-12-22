@@ -62,8 +62,8 @@ void advance_state_7104c(void)
 void adjust_zoom_7baa4(void)
 {
     int16_t value = (int16_t)EF_U16(0x0012afd6u);
-    if (g_mission_difficulty < 2 && EF_U32(0x0012813cu) == 0) {
-        uint16_t reference = EF_U16(0x0012afd4u);
+    if (g_mission_difficulty < 2 && g_cockpit_panels_drawn == 0) {
+        uint16_t reference = g_frame_ticks;
         if (reference > 8 && value > 6)
             --value;
         if (reference < 6 && value < 0x0e)
@@ -97,10 +97,10 @@ void reset_menu_80120(void)
     EF_U8(0x001f9094u) = 0;
     g_unit_warning_latched = 0;
     g_low_value_warning_latched = 0;
-    EF_U8(0x0012b088u) = 0;
+    g_rolling_sound_on = 0;
     EF_U32(0x0012b080u) = 0x47;
-    EF_U8(0x0012b089u) = 1;
-    EF_U32(0x0012b084u) = 0;
+    g_rolling_start_played = 1;
+    g_rolling_knots = 0;
     g_ui_control_initialized = 0;
     if (read_byte_d6f88() != 0)
         ui_release_all_controls();
@@ -189,7 +189,7 @@ void trigger_sound_8160c(uint16_t index)
     ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
     if (player == 0 || (EF_U8(player + 0x24u) & 0x10u) || index == 0xffffu)
         return;
-    if (EF_U8(0x0021454au) != 0 || g_speech_on == 0 || g_mode_output_c == 0)
+    if (g_view_external != 0 || g_speech_on == 0 || g_mode_output_c == 0)
         return;
     if ((uint8_t)device_state_is_4(0xc) != 0)
         return;

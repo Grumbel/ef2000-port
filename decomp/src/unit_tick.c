@@ -6,7 +6,6 @@
 #include "ef_mem.h"
 
 #define UNIT(n) (EF_U32(0x19bb58u) + (uint32_t)(int32_t)(n) * 0xcau)
-#define LAST_DISTANCE 0x19bb50u     /* dword */
 #define NO_UNIT 0xff
 
 #define U_TIMER 0x3fu        /* byte, counts down to zero */
@@ -93,7 +92,7 @@ void update_unit_2d488(int16_t n, double rate)
 				int32_t distance = (int32_t)truncate_9d72c(entry_distance_80f4(UNIT(n) + U_POS,
 					EF_U8(UNIT(n) + U_ENTRY)));
 
-				EF_S32(LAST_DISTANCE) = distance;
+				g_unit_last_distance = distance;
 				if (distance > 0x3000 && EF_U8(UNIT(n) + U_SLOT_EVENT) != 2)
 					set_grid_slot_event(n, 2);
 			}

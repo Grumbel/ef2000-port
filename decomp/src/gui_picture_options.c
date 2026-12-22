@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Picture and palette keys of the GUI definition files. The value text of
  * the current line is at 0x4643b7. */
@@ -36,7 +37,7 @@ void fade_gui_screen_out_c90ac(void)
 /* 0xc90b8, 8 bytes. "FadeIn": fade the next picture in. */
 void set_gui_picture_fade_in_c90b8(void)
 {
-    EF_U8(0x0015b5fau) = 1u;
+    g_fade_in_pending = 1u;
 }
 
 /* 0xc90cc, 18 bytes. "Picture": splash picture stem for show_splash. */

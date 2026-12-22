@@ -23,14 +23,11 @@
 #define RECORD_SIZE          0x45
 #define RECORD_SIDE          0x1du   /* word */
 
-#define LAST_PANEL_MODE      EF_U8(0x001a8245u)
 #define REFRESH_LOUD         EF_U8(0x001a8246u)
 #define LOCKABLE             EF_U32(0x001a8210u)
 #define SHOWN_ID             EF_U16(0x001a8236u)
-#define NODE_ID              EF_S16(0x001a8240u)
 #define MIN_LOCK_ALTITUDE    0x2800
 #define LOCK_AUDIBLE         EF_U8(0x00122886u)
-#define LOCK_DISABLED        EF_U8(0x001a81e1u)
 #define GROUND_LOCKABLE      EF_U32(0x001a8224u)
 #define ENTRY_BLOCK          EF_U32(0x000831a0u)
 #define NO_ID                (-1)
@@ -93,7 +90,7 @@ static void select_radar_contact(ef_addr32 player)
 			refresh_quietly();
 			LOCKABLE = 0;
 		}
-		if (LOCK_DISABLED != 0u)
+		if (g_radar_jammed != 0u)
 			LOCKABLE = 0;
 	}
 }
@@ -103,10 +100,10 @@ static void select_scene_node(uint8_t side)
 	ef_addr32 node;
 
 	LOCKABLE = 0;
-	if (NODE_ID != NO_ID && !history_contains_631fc((uint16_t)NODE_ID))
-		EF_U16(0x001a8240u) = 0xffffu;
-	if (NODE_ID != NO_ID) {
-		node = lookup_scene_node(NODE_ID);
+	if (g_radar_zoom_target != NO_ID && !history_contains_631fc((uint16_t)g_radar_zoom_target))
+		g_radar_zoom_target = 0xffffu;
+	if (g_radar_zoom_target != NO_ID) {
+		node = lookup_scene_node(g_radar_zoom_target);
 		if (node != 0u) {
 			g_tactical_selected_object = node;
 			if (within_unit_radius_66b74(node))
@@ -114,10 +111,10 @@ static void select_scene_node(uint8_t side)
 		} else {
 			g_tactical_selected_object = 0;
 			LOCKABLE = 0;
-			EF_U16(0x001a8240u) = next_round_robin_record();
+			g_radar_zoom_target = next_round_robin_record();
 		}
 	}
-	if (NODE_ID == NO_ID) {
+	if (g_radar_zoom_target == NO_ID) {
 		g_tactical_selected_object = 0;
 		LOCKABLE = 0;
 	}
@@ -173,7 +170,7 @@ void select_panel_target_66548(void)
 	case MODE_WAYPOINT:
 		g_tactical_selected_object = 0;
 		LOCKABLE = 0;
-		if (LAST_PANEL_MODE != MODE_WAYPOINT)
+		if (g_last_panel_mode != MODE_WAYPOINT)
 			refresh_for_mode_65a50();
 		if (g_cockpit_tracked_unit != NO_ID) {
 			g_tactical_selected_object = lookup_filtered_indexed_object(g_cockpit_tracked_unit);
@@ -186,7 +183,7 @@ void select_panel_target_66548(void)
 		break;
 	}
 
-	LAST_PANEL_MODE = g_tactical_panel_mode;
+	g_last_panel_mode = g_tactical_panel_mode;
 	if (g_tactical_selected_object != 0u) {
 		EF_U16(player + UNIT_TARGET_SLOT) = EF_U16(g_tactical_selected_object + UNIT_SLOT);
 	} else {

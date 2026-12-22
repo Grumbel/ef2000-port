@@ -12,7 +12,7 @@ void load_settings_39254(void)
 {
     EF_U32(lookup_key_a7ec4(0x00183510u)) = 0;
     EF_U16(0x001a3600u) = (uint16_t)guest_fn_9ddfc_n(EF_U32(0x001a58f8u));
-    if (EF_U8(0x001a5a9du) != 0)
+    if (g_start_landed != 0)
         g_player_height = 0xfffffffdu;
     EF_U8(0x0012afbdu) = 0;
     EF_U8(0x0012afbcu) = 0;
@@ -78,11 +78,11 @@ void apply_options_82cec(void)
         release_buffer_e9574();
     }
     g_gameport_control = 0x3000;
-    if (EF_U8(0x00198466u) & 2)
+    if (g_joystick_flags & 2)
         g_gameport_control = 0xb000;
-    if (EF_U8(0x00198466u) & 0x10)
+    if (g_joystick_flags & 0x10)
         EF_U8(0x0015bab1u) |= 0x80;
-    if (EF_U8(0x00198466u) & 4)
+    if (g_joystick_flags & 4)
         EF_U8(0x0015bab1u) |= 0x40;
     guest_fn_30214_w();
     guest_fn_2ff44_w();

@@ -14,9 +14,7 @@ typedef struct EF_PACKED ef_input_repeat_action {
 
 EF_STATIC_ASSERT(ef_input_repeat_action_size, sizeof(ef_input_repeat_action) == 9);
 
-#define JOYSTICK_FLAGS EF_U8(0x00198466u)
 #define VIEW_NUDGE_FLAGS EF_U8(0x002144aau)
-#define HAT_REPEAT_COUNT EF_U32(0x00122dc8u)
 #define F64(a) (*(const double *)ef_guest_memory_ptr(a))
 
 /* 0x1c53c, 9 bytes. Clear the repeat latch and the high byte of AX. */
@@ -63,7 +61,7 @@ static void tick_input_repeat_actions(uint16_t ticks)
     }
 
     g_input_button_was_held = 0u;
-    primary = (JOYSTICK_FLAGS & 8u) != 0u;
+    primary = (g_joystick_flags & 8u) != 0u;
     table = primary ? 0x00122ca4u : 0x00122d34u;
     action = (primary ? main_actions : secondary_actions) + active;
     g_simulation_tick_step = ticks;
@@ -89,7 +87,7 @@ static void update_analog_flight_input(void)
     } else if (store_inverse_ratio_d6cac(ef_guest_address(&axis))) {
         demand = (double)axis * F64(0x001818c9u) + F64(0x001818c1u);
         g_player_throttle = demand > 1.0 ? 1.0 : demand;
-    } else if ((JOYSTICK_FLAGS & 2u) != 0u && g_throttle_axis_high > g_throttle_axis_low) {
+    } else if ((g_joystick_flags & 2u) != 0u && g_throttle_axis_high > g_throttle_axis_low) {
         int32_t capped = g_stick_position_y;
         if (capped > g_throttle_axis_high)
             capped = g_throttle_axis_high;
@@ -104,7 +102,7 @@ static void update_analog_flight_input(void)
     if (read_axis_d6b80(ef_guest_address(&axis))) {
         g_saved_player_rudder = axis;
         g_rudder_hold_mode = 3u;
-    } else if ((JOYSTICK_FLAGS & 4u) != 0u && g_rudder_axis_span != 0 && g_rudder_axis_centre != 0) {
+    } else if ((g_joystick_flags & 4u) != 0u && g_rudder_axis_span != 0 && g_rudder_axis_centre != 0) {
         int32_t offset = (int32_t)((uint32_t)(int32_t)g_rudder_axis_centre - (uint32_t)(int32_t)g_gameport_axes[2].average);
         demand = offset / (g_rudder_axis_span * F64(0x001818d1u));
         if (demand < F64(0x001818d9u))
@@ -125,16 +123,16 @@ static void update_joystick_hat(void)
             return;
         if (handle >= 1u && handle <= 4u) {
             VIEW_NUDGE_FLAGS = (VIEW_NUDGE_FLAGS & masks[handle - 1u]) | flags[handle - 1u];
-            ++HAT_REPEAT_COUNT;
+            ++g_hat_repeat_count;
         } else {
             VIEW_NUDGE_FLAGS &= 0xf0u;
-            HAT_REPEAT_COUNT = 0u;
+            g_hat_repeat_count = 0u;
         }
     } else {
         double angle;
         int16_t position;
         uint8_t flag = 0u;
-        if ((JOYSTICK_FLAGS & 16u) == 0u || scene_words_differ())
+        if ((g_joystick_flags & 16u) == 0u || scene_words_differ())
             return;
         angle = ((double)(int32_t)g_gameport_axis_four_first_sample - g_throttle_axis_low)
                 * *(const float *)ef_guest_memory_ptr(0x001818e1u)
@@ -150,21 +148,21 @@ static void update_joystick_hat(void)
             flag = 4u;
         if (flag != 0u) {
             VIEW_NUDGE_FLAGS |= flag;
-            ++HAT_REPEAT_COUNT;
+            ++g_hat_repeat_count;
         } else {
-            HAT_REPEAT_COUNT = 0u;
+            g_hat_repeat_count = 0u;
         }
     }
 
-    if ((int32_t)HAT_REPEAT_COUNT > 6) {
+    if ((int32_t)g_hat_repeat_count > 6) {
         nudge_view_orientation_91df4();
-        HAT_REPEAT_COUNT = 0u;
+        g_hat_repeat_count = 0u;
     }
 }
 
 void dispatch_flight_input_1c780(void)
 {
-    if (g_campaign_ended != 0u || EF_U8(0x001a363au) != 0u ||
+    if (g_campaign_ended != 0u || g_flight_frozen != 0u ||
         EF_U8(0x00127d42u) != 0u || g_aid_reference_override != 0u)
         return;
 

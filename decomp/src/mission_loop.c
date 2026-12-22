@@ -13,10 +13,8 @@
 #define PLAYER_PAUSED(i) EF_U8(0x001a63a8u + (uint32_t)(i))
 #define TWO_SEATS       EF_U8(0x001a8580u)
 #define SECOND_STICK    EF_U8(0x001a8581u)
-#define SUBSTEP_CLOCK   EF_S16(0x001a35e6u)
 #define SUBSTEP_DUE     EF_U8(0x00137a00u)
 #define VIEW_MODE       EF_U8(0x00196fe8u)
-#define END_TIMER       EF_U32(0x002143e8u)
 
 /* Per-player score words (team flag 0x12584c[i]). */
 #define TEAM(i)         EF_U8(0x0012584cu + (uint32_t)(i))
@@ -155,7 +153,7 @@ static void run_frame(uint8_t *last_sent)
 	ef_addr32 message;
 	uint32_t slot;
 
-	EF_U8(0x001a3645u) = 0;
+	g_weapons_armed = 0;
 	if (VIEW_MODE == 1)
 		update_aid_selection_1cd8();
 	scene_view_dispatch_95e58();
@@ -340,12 +338,12 @@ void mission_loop_3dd30(void)
 			}
 		}
 		if (!g_frame_paused) {
-			SUBSTEP_CLOCK += g_simulation_tick_step;
-			if (SUBSTEP_CLOCK > 7) {
-				SUBSTEP_CLOCK -= 7;
+			g_substep_clock += g_simulation_tick_step;
+			if (g_substep_clock > 7) {
+				g_substep_clock -= 7;
 				SUBSTEP_DUE = 1;
-				if (SUBSTEP_CLOCK > 100)
-					SUBSTEP_CLOCK = 0;
+				if (g_substep_clock > 100)
+					g_substep_clock = 0;
 			} else {
 				SUBSTEP_DUE = 0;
 			}
@@ -403,9 +401,9 @@ void mission_loop_3dd30(void)
 		process_ring_880c8();
 		if (g_scene_refresh_pending)
 			advance_view_queue_91c98();
-		if (END_TIMER != 0) {
-			END_TIMER -= g_simulation_tick_step;
-			if ((int32_t)END_TIMER < 0)
+		if (g_mission_end_timer != 0) {
+			g_mission_end_timer -= g_simulation_tick_step;
+			if ((int32_t)g_mission_end_timer < 0)
 				g_flight_finished = 1;
 		}
 	} while (g_flight_finished == 0);

@@ -10,9 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define MESSAGE_TIMER 0x001f8d50u   /* seconds within the minute */
-#define MISSILE_WARNING 0x0012d7aau
-#define WARNING_INFRARED 0x0012d7acu
-#define WARNING_RADAR 0x0012d7abu
 #define LEADER_SHOWN 0x00197253u
 
 #define TEXT_MISSILE 0x0012f4b1u    /* "RAKETE" */
@@ -54,11 +51,11 @@ void draw_cockpit_messages_78b4c(void)
 
     if (lookup_filtered_indexed_object(g_watched_unit) == 0u)
         return;
-    if (EF_U8(MISSILE_WARNING) != 0u && EF_S16(MESSAGE_TIMER) < MESSAGE_SECONDS) {
+    if (g_missile_warning != 0u && EF_S16(MESSAGE_TIMER) < MESSAGE_SECONDS) {
         guest_sprintf_a4342(text, TEXT_MISSILE);
-        if (EF_U8(WARNING_INFRARED) != 0u)
+        if (g_missile_warning_infrared != 0u)
             strcat_9ca57(text, TEXT_INFRARED);
-        if (EF_U8(WARNING_RADAR) != 0u)
+        if (g_missile_warning_radar != 0u)
             strcat_9ca57(text, TEXT_RADAR);
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0xcu, centered_x(text), 0xbe, text);

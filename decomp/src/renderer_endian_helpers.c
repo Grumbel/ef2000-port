@@ -46,7 +46,7 @@ uint16_t renderer_swap_word_c5384(ef_addr32 cursor)
 uint16_t renderer_index_biased_c53b4(ef_addr32 cursor)
 {
     uint16_t value = swap16(EF_U16(cursor));
-    value = (uint16_t)((uint32_t)(uint16_t)(value + 2000u - EF_U16(0x15af90u)) * 48u);
+    value = (uint16_t)((uint32_t)(uint16_t)(value + 2000u - g_scene_index_base) * 48u);
     EF_U16(cursor) = value;
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
     __asm {

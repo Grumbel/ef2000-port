@@ -11,7 +11,7 @@
 void run_timed_events_3cf08(void)
 {
     int16_t i;
-    for (i = 0; i < (int16_t)EF_U8(0x001a5aa0u); ++i) {
+    for (i = 0; i < (int16_t)g_semaphore_count; ++i) {
         ef_addr32 e = 0x001a57d0u + (uint32_t)(int32_t)i * 11u;
         if (EF_U8(e + 9u) == 0 && EF_U32(0x001228a4u) > EF_U32(e + 3u)) {
             if (EF_U8(e + 0xau) != 0)
@@ -27,7 +27,7 @@ void run_timed_events_3cf08(void)
 void run_timed_events_3db9c(void)
 {
     int16_t i;
-    for (i = 0; i < (int16_t)EF_U8(0x001a5aa1u); ++i) {
+    for (i = 0; i < (int16_t)g_message_count; ++i) {
         ef_addr32 e = 0x001a5a28u + (uint32_t)(int32_t)i * 9u;
         if (EF_U8(e + 8u) == 0 && EF_U32(0x001228a4u) >= EF_U32(e)) {
             guest_fn_151c4(EF_U32(e + 4u));

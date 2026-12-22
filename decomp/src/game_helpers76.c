@@ -22,9 +22,9 @@ void select_active_entry_1f64(void)
         ef_addr32 rec = 0x00196190u + (uint32_t)i * 0x34u;
 
         if (EF_U8(rec) == code) {
-            EF_U8(0x00197086u) = (uint8_t)guest_fn_f60_x(EF_U8(rec + 1u));
-            EF_U8(0x00197087u) = (uint8_t)i;
-            EF_U8(0x00197085u) = 0xff;
+            g_aid_rule_row = (uint8_t)guest_fn_f60_x(EF_U8(rec + 1u));
+            g_aid_alternative_set = (uint8_t)i;
+            g_aid_rule_set = 0xff;
             return;
         }
     }
@@ -38,9 +38,9 @@ void select_active_entry_1f64(void)
         if ((uint16_t)found != 0)
             break;
     }
-    EF_U8(0x00197085u) = (uint8_t)found;
-    EF_U8(0x00197087u) = 0xff;
-    EF_U8(0x00197086u) = (uint8_t)guest_fn_f60_x(EF_U8((uint32_t)(int32_t)(int16_t)found * 0x33u + 0x001961f8u));
+    g_aid_rule_set = (uint8_t)found;
+    g_aid_alternative_set = 0xff;
+    g_aid_rule_row = (uint8_t)guest_fn_f60_x(EF_U8((uint32_t)(int32_t)(int16_t)found * 0x33u + 0x001961f8u));
 }
 
 /* 0xa66cc, 316 bytes. Recompute the left/right and top/bottom padding of a layout box. */

@@ -6,7 +6,6 @@
 #include "ef_mem.h"
 
 #define DEBRIEF_SCREEN       0x00187c90u /* "debrief" */
-#define DEBRIEF_PERCENT      0x001f8fdau /* word, kept from the lead member */
 #define CUSTOM_PLAYER_NAMES  0x001a62f0u /* 17-byte names */
 #define MISSION_FAILED       0x00121ec0u /* byte */
 
@@ -54,8 +53,8 @@ void show_debrief_status_7bc40(ef_addr32 widget)
                              ef_guest_address(&home), ef_guest_address(&percent),
                              ef_guest_address(&ready), ef_guest_address(&missing));
     if (member == 0)
-        EF_U16(DEBRIEF_PERCENT) = (uint16_t)percent;
-    percent = (int16_t)EF_U16(DEBRIEF_PERCENT);
+        g_debrief_percent = (int16_t)percent;
+    percent = g_debrief_percent;
 
     score = (int16_t)(kills * 4 + percent);
     if (missing == 1)

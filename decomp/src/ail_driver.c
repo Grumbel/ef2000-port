@@ -162,11 +162,6 @@ uint32_t EF_CDECL install_driver_104200(ef_addr32 image, uint32_t size)
 #define AIL_INIT_TIMBRES  0x501u
 
 #define g_io_params       0x004dd7b0u  /* I/O parameters handed to the driver */
-#define g_xmidi_rate      EF_S32(0x004dd7f8u)  /* service ticks per second */
-#define g_xmidi_sequences EF_S32(0x004dd7fcu)
-#define g_xmidi_volume    EF_U32(0x004dd800u)
-#define g_xmidi_bend_range EF_U32(0x004dd80cu)
-#define g_xmidi_scan_io   EF_U32(0x004dd810u)  /* 1 = try the driver's own list */
 #define DRIVER_DIRECTORY  0x0017e1d8u
 #define XMIDI_SERVICE     0x00112c10u
 #define XMIDI_RELEASE     0x00113398u
@@ -313,7 +308,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
         EF_U32(EF_U32(state + MDI_SEQUENCES) + i * SEQ_SIZE + SEQ_STATE) = state;
     }
 
-    EF_S32(state + MDI_INTERVAL) = 1000000 / g_xmidi_rate;
+    EF_S32(state + MDI_INTERVAL) = 1000000 / g_xmidi_service_rate;
     EF_U32(state + MDI_FIELD_1A0) = 0;
     EF_U32(state + MDI_FIELD_1A4) = 0;
     EF_U32(state + MDI_PENDING_COUNT) = 0;
@@ -341,7 +336,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
         if ((i & 3u) == 0)
             trace_call_101ff4(3);
     }
-    trace_call_102228(EF_U32(state + MDI_TIMER), (uint32_t)g_xmidi_rate);
+    trace_call_102228(EF_U32(state + MDI_TIMER), (uint32_t)g_xmidi_service_rate);
     trace_call_1022dc(EF_U32(state + MDI_TIMER));
     return state;
 }
@@ -378,9 +373,6 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
 #define DOS_PAGE_MASK      0x000f0000u  /* 64K physical page of a linear address */
 
 #define g_dig_full_buffer   EF_U32(0x004dd814u)  /* nonzero: always 0x2000 bytes */
-#define g_dig_buffer_size   EF_S32(0x004dd7d4u)
-#define g_dig_service_rate  EF_U32(0x004dd7ccu)
-#define g_dig_samples       EF_S32(0x004dd7dcu)
 #define DIG_SERVICE         0x00105648u
 #define DIG_RELEASE         0x00105da0u
 

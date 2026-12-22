@@ -14,8 +14,6 @@
 #define PICKED_FLAG 0x1a54f3u        /* byte */
 #define PICKED_ACCUM 0x1a54f6u       /* dword */
 #define PICKED_NODE 0x1a54fau        /* dword */
-#define PICKED_RANGE 0x1a5502u       /* dword */
-#define PICKED_MODE 0x1a559au        /* byte */
 
 /* True when COORD is within RADIUS of the cursor, with the original's
    comparison order (a NaN radius fails the first test only). */
@@ -62,9 +60,9 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 		EF_U8(PICKED_FLAG) = 1;
 		EF_U32(PICKED_NODE) = node;
 		g_picked_y = y;
-		EF_U32(PICKED_RANGE) = (uint32_t)((EF_S32(EF_U32(rec + 0x20u) + 0x55u) >> 16) * 100);
+		g_picked_range = (uint32_t)((EF_S32(EF_U32(rec + 0x20u) + 0x55u) >> 16) * 100);
 		EF_U32(PICKED_ACCUM) = 0;
-		EF_U8(PICKED_MODE) = g_target_ship_class;
+		g_planner_target_kind = g_target_ship_class;
 		advance_first_tactical_status();
 		reset_tactical_slots();
 		fill_dialog_labels_4cff4();

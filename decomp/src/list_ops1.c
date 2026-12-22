@@ -41,7 +41,7 @@ void open_named_file_287bc(void)
     uint8_t name[0x98];
     int32_t handle;
     ef_addr32 buf = (uint32_t)(uintptr_t)name;
-    if (EF_U16(0x0015ee9au) == 0u)
+    if (g_use_data_directory == 0u)
         guest_sprintf_a4342(buf, 0x001823c0u, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
         guest_sprintf_a4342(buf, 0x001823c8u, 0x00125208u);

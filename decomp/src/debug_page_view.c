@@ -87,7 +87,7 @@ void draw_debug_view_page_3d4b0(void)
         }
     }
     draw_formatted_text_3d308(0, 0xe, 0x001838dcu, (uint32_t)g_control_damping);
-    draw_formatted_text_3d308(0, 0xf, 0x001838ecu, EF_U32(0x0019721cu),
+    draw_formatted_text_3d308(0, 0xf, 0x001838ecu, (uint32_t)g_waypoint_time,
                               (double)EF_F32(0x001a356cu), (double)EF_F32(0x001a357cu));
     draw_formatted_text_3d308(0, 0x11, 0x0018390cu, get_global_b3d60(), read_counter_b3d68());
     draw_formatted_text_3d308(0, 0x12, 0x0018392cu, (int32_t)high_word(EF_U32(0x002119f2u)),

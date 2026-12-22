@@ -54,7 +54,7 @@ void latch_vectors_327e0(void)
     ef_addr32 position = g_camera_view_subject;
     ef_addr32 target;
     if (position == 0) {
-        EF_U8(0x0019e555u) = 0;
+        g_key_view_subject_mode = 0;
         return;
     }
     if (g_key_view_track_selected[0] == 1) {
@@ -72,7 +72,7 @@ void latch_vectors_327e0(void)
         EF_U32(0x0019e57au) = EF_U32(target + 8u);
         return;
     }
-    EF_U8(0x0019e556u) = 0;
+    g_key_view_subject_track = 0;
 }
 
 /* 0x41028, 167 bytes. */

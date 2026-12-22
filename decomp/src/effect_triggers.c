@@ -75,7 +75,7 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
                 if (g_linked_session != 0 && (EF_U8(obj + 0x26u) & 0x40u) != 0 &&
                     (int16_t)EF_U16(0x0012db6au) < 0x0c)
                     continue;
-                if ((uint16_t)g_watched_unit == EF_U16(obj + 0x16u) && EF_U8(0x001a363au) != 0)
+                if ((uint16_t)g_watched_unit == EF_U16(obj + 0x16u) && g_flight_frozen != 0)
                     continue;
                 g_projectile_new_x = (uint32_t)qx;
                 g_projectile_new_y = (uint32_t)qy;

@@ -13,7 +13,7 @@ void accumulate_ticks_53c10(void)
     g_drift_ticks += (int32_t)g_simulation_tick_step;
     guest_fn_53350_w(0, 0, 0, 0, 0, 1.0f, 0);
     if (g_flight_finished == 0 && (int32_t)g_drift_ticks > 0xfa)
-        EF_U8(0x001a363au) = 0;
+        g_flight_frozen = 0;
 }
 
 /* 0x70698, 67 bytes. Clear the motion accumulators and set the default scale limits. */
@@ -39,7 +39,7 @@ void start_page_7feb0(void)
         guest_fn_82e40_w();
         return;
     }
-    EF_U32(0x00132ae4u) = 0x0007fcdcu;
+    g_page_script_points_hook = 0x0007fcdcu;
     set_control_mode_a(1);
     guest_fn_80120_w();
 }

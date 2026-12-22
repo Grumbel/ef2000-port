@@ -219,9 +219,6 @@ void collect_node_contacts_62edc(void)
 #define CLASS_PRIORITY       2u
 #define RANKED               0x001a7c00u  /* 8-byte entries: kind, contact, id word, score */
 #define RANKED_MAX           6
-#define RANKED_COUNT         EF_S16(0x001a81d6u)
-#define RANKED_TOP_ID        EF_U16(0x001a81acu)
-#define RANKED_CHANGED       EF_U8(0x001a81e3u)
 
 static void rank_contact(int16_t place, int16_t contact)
 {
@@ -248,7 +245,7 @@ void rank_air_contacts_633ac(void)
     ef_addr32 record;
     int placed;
 
-    RANKED_COUNT = 0;
+    g_ranked_contact_count = 0;
     while (contact != 0) {
         contact--;
         record = CONTACT_RECORDS + (uint32_t)(int32_t)contact * CONTACT_RECORD_SIZE;
@@ -258,39 +255,39 @@ void rank_air_contacts_633ac(void)
             continue;
         placed = 0;
         place = 0;
-        if (RANKED_COUNT > 0) {
-            for (; place < RANKED_COUNT && !placed; place++) {
+        if (g_ranked_contact_count > 0) {
+            for (; place < g_ranked_contact_count && !placed; place++) {
                 if (EF_S32(record + CONTACT_SCORE) <= EF_S32(RANKED + (uint32_t)((int32_t)place * 8) + 4u))
                     continue;
                 placed = 1;
-                for (m = RANKED_COUNT; m != 0 && m > place; m--) {
+                for (m = g_ranked_contact_count; m != 0 && m > place; m--) {
                     if (m < RANKED_MAX) {
                         EF_U32(RANKED + (uint32_t)((int32_t)m * 8)) = EF_U32(RANKED + (uint32_t)((int32_t)m * 8) - 8u);
                         EF_U32(RANKED + (uint32_t)((int32_t)m * 8) + 4u) = EF_U32(RANKED + (uint32_t)((int32_t)m * 8) - 4u);
                     }
                 }
                 rank_contact(place, contact);
-                if (RANKED_COUNT < RANKED_MAX)
-                    RANKED_COUNT++;
+                if (g_ranked_contact_count < RANKED_MAX)
+                    g_ranked_contact_count++;
             }
         }
         if (!placed && place < RANKED_MAX) {
             rank_contact(place, contact);
-            RANKED_COUNT++;
+            g_ranked_contact_count++;
         }
     }
 
-    n = RANKED_COUNT;
+    n = g_ranked_contact_count;
     for (i = 0; i < n; i++)
         EF_U8(CONTACT_RECORDS + (uint32_t)EF_U8(RANKED + (uint32_t)((int32_t)i * 8) + 1u) * CONTACT_RECORD_SIZE +
               CONTACT_RANK) = (uint8_t)i;
-    if (RANKED_COUNT == 0) {
-        RANKED_CHANGED = 1;
-        RANKED_TOP_ID = 0xffffu;
+    if (g_ranked_contact_count == 0) {
+        g_ranked_contacts_changed = 1;
+        g_ranked_top_id = 0xffffu;
     } else {
-        if (EF_U16(RANKED + 2u) != RANKED_TOP_ID)
-            RANKED_CHANGED = 1;
-        RANKED_TOP_ID = EF_U16(RANKED + 2u);
+        if (EF_U16(RANKED + 2u) != g_ranked_top_id)
+            g_ranked_contacts_changed = 1;
+        g_ranked_top_id = EF_U16(RANKED + 2u);
     }
 }
 

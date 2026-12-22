@@ -22,7 +22,7 @@ static void report_name_error(ef_addr32 message)
 void load_list_names_aa3dc(void)
 {
     uint32_t slot = 0x00419218u;
-    uint32_t node = EF_U32(0x004191fcu);
+    uint32_t node = g_flow_list_head;
     uint32_t idx = 0u;
     while ((int32_t)g_parser_variable_count > (int32_t)idx) {
         uint32_t cell = 0x00418708u + idx * 4u;

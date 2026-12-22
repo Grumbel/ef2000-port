@@ -9,7 +9,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define VIEW_TABLE          0x00128170u /* +0 x, +2 right edge, +6 y (words) */
-#define LABELS_HIDDEN       0x001a81e1u
 #define SHOW_GUIDED_STORES  0x00122886u
 
 #define STORE_RECORD_SIZE   0x91u
@@ -104,12 +103,12 @@ void draw_tactical_status_5aa64(uint8_t marker)
     switch (g_tactical_panel_mode) {
     case 0:
     case 1:
-        if (EF_U8(LABELS_HIDDEN) == 0)
+        if (g_radar_jammed == 0)
             draw_contact_labels_5d1c4();
         refresh_selected_label_5c354();
         break;
     case 6:
-        if (EF_U8(LABELS_HIDDEN) == 0)
+        if (g_radar_jammed == 0)
             draw_contact_labels_5d1c4();
         draw_tactical_marker_5c518();
         break;

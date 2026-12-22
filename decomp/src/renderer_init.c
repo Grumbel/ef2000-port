@@ -20,10 +20,6 @@
 #define DITHER_SEEDS           0x00486014u /* 0x686 words */
 #define DITHER_SEED_BYTES      0xd0cu
 #define TEXTURE_WINDOW_FLAG    0x00164668u
-#define TEXTURE_WINDOW_SEL     0x00485fa8u
-#define TEXTURE_WINDOW_BASE    0x00485fa0u
-#define RENDERER_DS            0x00159070u
-#define DIVIDE_HANDLER_REMOVE  0x0015906cu
 #define RENDERER_HANDLERS      0x00158f4cu /* g_renderer_object_handlers, 0x40 slots */
 #define RENDERER_HANDLER_RET   0x000c428cu /* a bare RET */
 
@@ -94,8 +90,8 @@ void init_texture_window_fc9b0(void)
 	if (EF_U8(TEXTURE_WINDOW_FLAG) != 0)
 		return;
 	EF_U8(TEXTURE_WINDOW_FLAG) = 1;
-	EF_U16(TEXTURE_WINDOW_SEL) = (uint16_t)guest_fn_b98(TEXTURE_WINDOW_FLAG, 0xffffffffu);
-	EF_U32(TEXTURE_WINDOW_BASE) = guest_fn_c4c((int16_t)platform_data_selector());
+	g_texture_window_selector = (uint16_t)guest_fn_b98(TEXTURE_WINDOW_FLAG, 0xffffffffu);
+	g_texture_window_base = guest_fn_c4c((int16_t)platform_data_selector());
 	push_handler_9c3cf(0x000fc9a0u);
 }
 
@@ -104,10 +100,10 @@ void init_renderer_c428d(void)
 {
 	uint32_t n;
 
-	EF_U16(RENDERER_DS) = platform_data_selector();
+	g_renderer_data_selector = platform_data_selector();
 	/* Install the divide fault handler through DPMI (0xfcbb0) or, with a
 	 * runtime segment base, through INT 21h (0xfcc20); keep its remover. */
-	EF_U32(DIVIDE_HANDLER_REMOVE) =
+	g_divide_handler_remove =
 		g_runtime_segment_base != 0 ? guest_fn_fcc20() : guest_fn_fcbb0();
 	build_sine_tables_fcca0();
 	for (n = 0; n < 0x40u; ++n)

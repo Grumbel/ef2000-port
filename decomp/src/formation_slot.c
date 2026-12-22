@@ -7,8 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define TARGET_X 0x001a1500u
-#define TARGET_Z 0x001a14fcu
 /* Formation layouts: 70 bytes per formation, ten 7-byte slots of x, y, z
  * offsets (words) and the anchor (byte: 0 leader, 1 the member ahead). */
 #define SLOT(formation, slot) (0x00125990u + (uint32_t)(formation) * 70u + (uint32_t)(slot) * 7u)
@@ -90,8 +88,8 @@ void steer_formation_member_38284(int16_t index)
             y = EF_S32(waypoint + 4u) << 8;
             z = EF_S32(waypoint + 8u) << 8;
         }
-        EF_S32(TARGET_X) = x;
-        EF_S32(TARGET_Z) = z;
+        g_formation_target_x = x;
+        g_formation_target_z = z;
         set_object_target_26670((uint32_t)(int32_t)(int16_t)EF_U16(node + 0x16u), (uint32_t)x, (uint32_t)y,
                                 (uint32_t)z);
     }

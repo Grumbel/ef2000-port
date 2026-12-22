@@ -8,7 +8,6 @@
 /* Joystick button actions from the repeat tables at 0x122ca4/0x122d34. */
 
 #define VIEW_NUDGE_FLAGS EF_U8(0x002144aau)
-#define FLIGHT_INPUT_BLOCKED_A EF_U8(0x001a363au)
 #define FLIGHT_INPUT_BLOCKED_B EF_U8(0x00127d42u)
 #define MODE_REFRESH_FROM_BUTTON EF_U8(0x001a8246u)
 
@@ -42,7 +41,7 @@ void nudge_scene_minus_1c74c(void) { nudge_view(NUDGE_SCENE_MINUS); }
  * flight input is live. The flag stays set after the call. */
 void refresh_mode_button_18d08(void)
 {
-    if (g_campaign_ended != 0u || FLIGHT_INPUT_BLOCKED_A != 0u
+    if (g_campaign_ended != 0u || g_flight_frozen != 0u
         || FLIGHT_INPUT_BLOCKED_B != 0u || g_aid_reference_override != 0u)
         return;
     MODE_REFRESH_FROM_BUTTON = 1u;

@@ -11,7 +11,6 @@
 #define PRESET_SIZE 0x9cu
 #define VIEW_TYPES 0x0019cbb0u   /* 40 named view types of 0xa1 bytes */
 #define VIEW_TYPE_SIZE 0xa1u
-#define VIEW_PAGE 0x0019e54bu    /* int16 */
 #define VIEW_OFFSETS 0x0019e57eu /* three dwords */
 
 /* Offset I of the view type: its base value at BASE plus a random amount in
@@ -61,8 +60,8 @@ void set_general_view_2fbc4(ef_addr32 name)
     if (index == -1) {
         value = lookup_name_value_a1a40(ef_guest_address(buffer));
         if (value != 0) {
-            if (EF_U16(VIEW_PAGE) != 0u && EF_U16(VIEW_PAGE) != 0xffffu)
-                page = find_page_pair_a1a90((int16_t)EF_U16(VIEW_PAGE), value);
+            if ((uint16_t)g_general_view_page != 0u && (uint16_t)g_general_view_page != 0xffffu)
+                page = find_page_pair_a1a90(g_general_view_page, value);
             if (page != 0u)
                 copy_string_9d749(ef_guest_address(buffer), page);
         }

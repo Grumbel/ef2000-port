@@ -19,13 +19,6 @@
 #define SAVED_RATES 0x004332d2u     /* 3 doubles */
 #define SAVED_ACCEL_SCALE 0x004332eau
 #define SAVED_ANGLES 0x004332f2u    /* 3 doubles */
-#define SAVED_TRIMMED 0x0043330au
-#define SAVED_MODEL 0x0043330bu
-#define SAVED_FLAPS 0x004332d1u
-#define RESTORE_STATE 0x004332c8u
-#define ON_GROUND 0x00126528u
-#define GEAR_DOWN 0x001a362du
-#define AIRBRAKE 0x001a363du
 #define WHEEL_BRAKE 0x001a3632u
 #define FORCES 0x001a2ed8u          /* 3 doubles */
 #define MOMENTS 0x001a2ef8u         /* 3 doubles */
@@ -63,7 +56,7 @@ static const uint32_t saved_switches[][2] = {
  * with the engines off. The player's aircraft supplies the model,
  * altitude, gear, wheel brake and ground flags. */
 void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, double angle_z,
-                        double accel_scale, double altitude, uint32_t trimmed, uint32_t mode,
+                        double accel_scale, double altitude, uint32_t on_ground, uint32_t mode,
                         uint32_t keep_engines)
 {
     ef_addr32 aircraft;
@@ -79,7 +72,7 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
     copy_double(START_ANGLES_X, &angle_x);
     copy_double(START_ANGLES_Y, &angle_y);
     copy_double(START_ANGLES_Z, &angle_z);
-    EF_U8(SAVED_TRIMMED) = (uint8_t)trimmed;
+    g_saved_on_ground = (uint8_t)on_ground;
     copy_double(SAVED_ANGLES, &angle_x);
     copy_double(SAVED_ANGLES + 8u, &angle_y);
     copy_double(SAVED_ANGLES + 16u, &angle_z);
@@ -87,7 +80,7 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
     EF_F64(SAVED_RATES + 8u) = EF_F64(START_POSITION + 8u);
     EF_F64(SAVED_RATES + 16u) = EF_F64(START_POSITION + 16u);
     copy_double(SAVED_ACCEL_SCALE, &accel_scale);
-    EF_U8(ON_GROUND) = (uint8_t)trimmed != 0u ? 1u : 0u;
+    g_landing_gear_down = (uint8_t)on_ground != 0u ? 1u : 0u;
     for (i = 0; i < sizeof(saved_switches) / sizeof(saved_switches[0]); ++i)
         EF_U8(saved_switches[i][1]) = EF_U8(saved_switches[i][0]);
     if (g_linked_session != 0u)
@@ -99,7 +92,7 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
             EF_U32(THROTTLE) = 0x33333333u; /* 0.85 */
             EF_U32(THROTTLE + 4u) = 0x3feb3333u;
         }
-        if ((uint8_t)trimmed != 0u) {
+        if ((uint8_t)on_ground != 0u) {
             EF_U32(THROTTLE) = 0x33333333u; /* 0.6 */
             EF_U32(THROTTLE + 4u) = 0x3fe33333u;
         }
@@ -110,27 +103,27 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
         clear_doubles(THROTTLE, 1u);
     }
     clear_doubles(AFTERBURNER, 1u);
-    EF_U8(RESTORE_STATE) = 1u;
-    EF_U8(SAVED_MODEL) = MODEL_DEFAULT;
+    g_flight_restore_pending = 1u;
+    g_saved_flight_model = MODEL_DEFAULT;
     aircraft = lookup_filtered_indexed_object(g_watched_unit);
     if (aircraft != 0u) {
         kind = EF_U8(aircraft + 0xe9u);
         if (kind == 0u)
-            EF_U8(SAVED_MODEL) = MODEL_DEFAULT;
+            g_saved_flight_model = MODEL_DEFAULT;
         else if (kind == 0x20u || kind == 0x22u || kind == 0x23u)
-            EF_U8(SAVED_MODEL) = MODEL_TWO_SEAT;
+            g_saved_flight_model = MODEL_TWO_SEAT;
         g_fuel_remaining = EF_F64(aircraft + 0x177u);
         if ((EF_U8(aircraft + 0x25u) & 0x20u) != 0u) {
-            EF_U8(GEAR_DOWN) = 1u;
-            EF_U8(AIRBRAKE) = 0u;
+            g_drag_chute_fitted = 1u;
+            g_drag_chute_released = 0u;
         } else {
-            EF_U8(GEAR_DOWN) = 0u;
+            g_drag_chute_fitted = 0u;
         }
         EF_U8(WHEEL_BRAKE) = (EF_U8(aircraft + 0x25u) & 1u) != 0u ? 1u : 0u;
-        EF_U8(ON_GROUND) = (EF_U8(aircraft + 0x24u) & 0x40u) != 0u ? 1u : 0u;
+        g_landing_gear_down = (EF_U8(aircraft + 0x24u) & 0x40u) != 0u ? 1u : 0u;
     }
     publish_view_799d4();
     clear_doubles(FORCES, 3u);
     clear_doubles(MOMENTS, 3u);
-    EF_U8(SAVED_FLAPS) = EF_U8(GEAR_DOWN);
+    g_saved_drag_chute_fitted = g_drag_chute_fitted;
 }

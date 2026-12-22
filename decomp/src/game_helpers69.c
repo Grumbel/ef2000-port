@@ -9,7 +9,7 @@
 
 static int player_blocked_17754(void)
 {
-    return g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0;
+    return g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0;
 }
 
 /* 0x17754, 517 bytes. Track the trigger hold time for the selected station, firing the release notifications. */
@@ -27,7 +27,7 @@ void update_trigger_hold_17754(void)
         return;
     if ((EF_U8(obj + 0x24u) & 4u) != 0 || (EF_U8(obj + 0x24u) & 8u) != 0)
         return;
-    if (player_blocked_17754() || g_player_airborne != 0 || g_cockpit_mode == 6)
+    if (player_blocked_17754() || g_player_on_ground != 0 || g_cockpit_mode == 6)
         return;
     slot = obj + (uint32_t)(EF_S32(obj + 0x1d4u) >> 24) * 3u;
     if (EF_U16(slot + 0x19cu) == 0)

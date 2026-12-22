@@ -8,11 +8,6 @@
 #include "ef_globals.h"
 
 #define ROW_OFFSET(y) EF_U32(0x00163200u + (uint32_t)(y) * 4u)
-#define LINE_MAJOR 0x004208d0u                /* dword, major-axis length */
-#define LINE_MINOR 0x004208d4u                /* dword, minor-axis length */
-#define MINOR_STEP 0x004208d8u                /* dword, byte step along the minor axis */
-#define LINE_SIGN_X 0x004208dcu               /* dword, +1/-1 */
-#define LINE_SIGN_Y 0x004208e0u               /* dword, +1/-1 */
 
 #define PLOT(p) (EF_U8(p) = color)
 
@@ -163,7 +158,7 @@ static void draw_pixels_both_ends(ef_addr32 top, ef_addr32 bottom, int32_t lengt
 void draw_line_double_step_cf050(int32_t y0, int32_t x0, int32_t y1, int32_t x1, uint8_t color)
 {
     uint32_t major = g_raster_pitch;
-    uint32_t minor = EF_U32(MINOR_STEP);
+    uint32_t minor = (uint32_t)g_line_minor_step;
     ef_addr32 top;
     ef_addr32 bottom;
 
@@ -174,11 +169,11 @@ void draw_line_double_step_cf050(int32_t y0, int32_t x0, int32_t y1, int32_t x1,
         top = ROW_OFFSET(y0) + (uint32_t)x0 + g_raster_framebuffer;
         bottom = ROW_OFFSET(y1) + (uint32_t)x1 + g_raster_framebuffer;
     }
-    if (EF_S32(LINE_MAJOR) == 0)
+    if (g_line_major == 0)
         PLOT(top);
     else
-        draw_pixels_both_ends(top, bottom, EF_S32(LINE_MAJOR), EF_S32(LINE_MINOR), major, minor, color);
-    EF_U32(MINOR_STEP) = minor;
+        draw_pixels_both_ends(top, bottom, g_line_major, g_line_minor, major, minor, color);
+    g_line_minor_step = minor;
     g_raster_pitch = major;
 }
 
@@ -196,17 +191,17 @@ void draw_line_cf3a4(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t col
     ef_addr32 left;
     ef_addr32 right;
 
-    EF_S32(LINE_MAJOR) = (int32_t)abs_a28f2(dx);
-    EF_S32(LINE_MINOR) = (int32_t)abs_a28f2(dy);
-    EF_S32(LINE_SIGN_X) = dx >= 0 ? 1 : -1;
-    EF_S32(LINE_SIGN_Y) = dy >= 0 ? 1 : -1;
-    direction = EF_S32(LINE_SIGN_X) == EF_S32(LINE_SIGN_Y) ? 1 : -1;
-    EF_S32(MINOR_STEP) = direction;
-    if (EF_S32(LINE_MINOR) > EF_S32(LINE_MAJOR)) {
-        int32_t length = EF_S32(LINE_MINOR);
+    g_line_major = (int32_t)abs_a28f2(dx);
+    g_line_minor = (int32_t)abs_a28f2(dy);
+    g_line_sign_x = dx >= 0 ? 1 : -1;
+    g_line_sign_y = dy >= 0 ? 1 : -1;
+    direction = g_line_sign_x == g_line_sign_y ? 1 : -1;
+    g_line_minor_step = direction;
+    if (g_line_minor > g_line_major) {
+        int32_t length = g_line_minor;
 
-        EF_S32(LINE_MINOR) = EF_S32(LINE_MAJOR);
-        EF_S32(LINE_MAJOR) = length;
+        g_line_minor = g_line_major;
+        g_line_major = length;
         draw_line_double_step_cf050(y0, x0, y1, x1, color);
         return;
     }
@@ -217,11 +212,11 @@ void draw_line_cf3a4(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t col
         left = ROW_OFFSET(y0) + (uint32_t)x0 + g_raster_framebuffer;
         right = ROW_OFFSET(y1) + (uint32_t)x1 + g_raster_framebuffer;
     }
-    if (EF_S32(LINE_MAJOR) == 0) {
+    if (g_line_major == 0) {
         PLOT(left);
         return;
     }
-    EF_U32(MINOR_STEP) = (uint32_t)(direction * (int32_t)g_raster_pitch);
-    draw_pixels_both_ends(left, right, EF_S32(LINE_MAJOR), EF_S32(LINE_MINOR),
-                          1u, EF_U32(MINOR_STEP), color);
+    g_line_minor_step = (int32_t)(direction * (int32_t)g_raster_pitch);
+    draw_pixels_both_ends(left, right, g_line_major, g_line_minor,
+                          1u, (uint32_t)g_line_minor_step, color);
 }

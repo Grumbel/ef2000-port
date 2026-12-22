@@ -17,7 +17,7 @@ void try_fire_selected_weapon_1abbc(void)
     uint8_t kind;
 
     if (unit == 0 || (EF_U8(unit + 0x24u) & 4) || (EF_U8(unit + 0x24u) & 8) || g_campaign_ended != 0
-        || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0
+        || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0
         || g_frame_paused != 0)
         return;
     player = g_preview_fallback_owner;
@@ -50,8 +50,8 @@ void refresh_weapon_state_8cb60(void)
     reset_object_limit((int16_t)(EF_S32(unit + 0x14u) >> 16));
     EF_U32(0x001a30a0u) = EF_U32(unit + 0x177u);
     EF_U32(0x001a30a4u) = EF_U32(unit + 0x17bu);
-    EF_U8(0x001a3631u) = 0;
-    EF_U8(0x001a363du) = 0;
+    g_drag_chute_open = 0;
+    g_drag_chute_released = 0;
     EF_U32(0x001a3110u) = 0;
     EF_U32(0x001a3114u) = 0;
     guest_fn_86720_w();

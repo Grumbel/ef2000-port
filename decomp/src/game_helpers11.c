@@ -56,7 +56,7 @@ uint32_t wait_command_50e84(void)
         break;
     }
     next_token_50d04();
-    EF_U8(0x00127d30u) = 0;
+    g_script_line_peeked = 0;
     if ((text_ends_with_colon_50dc8() & 0xffffu) != 0)
         return 0;
     transform_string_1a5968();

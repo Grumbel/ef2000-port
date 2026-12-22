@@ -112,7 +112,7 @@ void nop_9d774(uint32_t stack_a, uint32_t stack_b)
 /* 0x151c8, 8 bytes. */
 void set_flag_151c8(void)
 {
-    EF_U8(0x001228a0u) = 1;
+    g_ticker_repeat = 1;
 }
 
 /* 0x17474, 9 bytes. */

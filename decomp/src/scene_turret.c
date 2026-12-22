@@ -9,7 +9,6 @@
 #include "ef_globals.h"
 
 #define FRAME_STEP EF_U16(0x00127d92u)
-#define RARE_FRAME EF_U8(0x001251acu) /* set on about one frame in twenty */
 #define WEAPON_RANGE(kind) EF_S32(0x0012bca3u + (uint32_t)(kind) * 0x91u)
 
 /* Scene node fields. */
@@ -187,7 +186,7 @@ void update_scene_weapon_26b60(int16_t index, uint8_t part_index)
 	part = part_record(node, part_index);
 	if (EF_U16(part + PART_ROUNDS) == 0u)
 		return;
-	if (EF_U8(part + PART_KIND) == KIND_MISSILE && RARE_FRAME == 0u)
+	if (EF_U8(part + PART_KIND) == KIND_MISSILE && g_rare_frame == 0u)
 		return;
 
 	if (part_target(part) == NO_TARGET) {

@@ -18,26 +18,12 @@
 /* Text handler (0xa0b5c for page texts), called with a kind and the
  * script position of the opcode's operands. */
 #define TEXT_HANDLER_PAGE 0x000a0b5cu
-#define PAGE_HOOK_POINTS EF_U32(0x00132ae4u)
-#define PAGE_HOOK_PAIR   EF_U32(0x00132ae8u)
-#define PAGE_HOOK_IDLE   EF_U32(0x00132aecu)
 
 /* Scratch state the opcodes leave behind for later inspection. */
-#define LAST_ENTRY       EF_U32(0x0041722cu)
-#define TEST_VALUE       EF_U16(0x00417230u)
-#define TEST_INDEX       EF_U16(0x00417232u)
-#define LAST_SLOT        EF_U32(0x00417234u)
 #define NEAR_GATE        0x00417238u
 #define FAR_GATE         0x00417240u
-#define EQUAL_SKIP       EF_U16(0x00417248u)
-#define UNEQUAL_SKIP     EF_U16(0x0041724au)
 #define TABLE_ENTRIES    0x00417220u
-#define RESUME_A         EF_U16(0x00417150u)
-#define RESUME_B         EF_U16(0x00417152u)
 
-#define SCRIPT_STATE     EF_U8(0x00132ac3u)
-#define SAVED_VALUE      EF_U16(0x00132ac4u)
-#define SAVED_PAGE       EF_U16(0x00132ad0u)
 #define MODE_MASK        EF_U16(0x00159130u)
 #define SCREEN_PAIR(i)   EF_U16(0x0015b264u + (uint32_t)(i) * 2u)
 #define PAGE_NAMES       0x00411080u
@@ -80,7 +66,7 @@ static int entry_byte_equals(ef_addr32 pc, uint32_t field)
 {
 	ef_addr32 entry = PAGE_ENTRY(arg(pc, 0u));
 
-	LAST_ENTRY = entry;
+	g_page_script_last_entry = entry;
 	return (uint16_t)EF_U8(entry + field) == EF_U16(pc + 2u);
 }
 
@@ -89,11 +75,11 @@ static int entry_word_equals(ef_addr32 pc)
 {
 	ef_addr32 entry;
 
-	TEST_INDEX = EF_U16(pc);
-	TEST_VALUE = EF_U16(pc + 2u);
+	g_page_script_test_index = EF_U16(pc);
+	g_page_script_test_value = EF_U16(pc + 2u);
 	entry = PAGE_ENTRY(EF_U8(PAGE_POINTS + 1u));
-	LAST_SLOT = entry;
-	return EF_U16(entry + (uint32_t)((int16_t)TEST_INDEX * 2)) == TEST_VALUE;
+	g_page_script_last_slot = entry;
+	return EF_U16(entry + (uint32_t)(g_page_script_test_index * 2)) == g_page_script_test_value;
 }
 
 /* Range gate. Operands: range, point, timer, skip. When value updates
@@ -127,7 +113,7 @@ static void mark_resume(ef_addr32 pc, int32_t index)
 {
 	ef_addr32 entry = PAGE_ENTRY(index);
 
-	LAST_ENTRY = entry;
+	g_page_script_last_entry = entry;
 	EF_U16(entry + ENTRY_RESUME) = (uint16_t)((int32_t)(pc - PAGE_POINTS) >> 1);
 }
 
@@ -267,8 +253,8 @@ void run_page_script_9e7bc(ef_addr32 script)
 			pc += 6u;
 			break;
 		case 0x3b:
-			SAVED_VALUE = EF_U16(pc);
-			SAVED_PAGE = (uint16_t)g_active_page_identifier;
+			g_page_script_saved_value = EF_U16(pc);
+			g_page_script_saved_page = (uint16_t)g_active_page_identifier;
 			pc += 2u;
 			break;
 		case 0x3c:
@@ -276,9 +262,9 @@ void run_page_script_9e7bc(ef_addr32 script)
 			pc += 2u;
 			break;
 		case 0x3d:
-			TEST_VALUE = EF_U16(pc);
+			g_page_script_test_value = EF_U16(pc);
 			pc += 2u;
-			pc = ((uint32_t)MODE_MASK & (uint32_t)(int32_t)(int16_t)TEST_VALUE) == 0u
+			pc = ((uint32_t)MODE_MASK & (uint32_t)(int32_t)(int16_t)g_page_script_test_value) == 0u
 			     ? branch(pc) : pc + 2u;
 			break;
 		case 0x3e:
@@ -315,8 +301,8 @@ void run_page_script_9e7bc(ef_addr32 script)
 			break;
 		case 0x4a:
 			start_biased_page_record_9fc00((uint32_t)arg(pc, 0u), (uint32_t)arg(pc, 1u));
-			LAST_ENTRY = PAGE_ENTRY(arg(pc, 0u));
-			if (EF_U8(LAST_ENTRY + 0x1bu) != 0u)
+			g_page_script_last_entry = PAGE_ENTRY(arg(pc, 0u));
+			if (EF_U8(g_page_script_last_entry + 0x1bu) != 0u)
 				start_biased_page_record_9fc00((uint32_t)arg(pc, 2u), (uint32_t)arg(pc, 1u));
 			pc += 6u;
 			break;
@@ -332,7 +318,7 @@ void run_page_script_9e7bc(ef_addr32 script)
 		case 0x53: {
 			ef_addr32 slot = page_slot_a0da8((int16_t)arg(pc, 0u));
 
-			LAST_SLOT = slot;
+			g_page_script_last_slot = slot;
 			EF_U16(slot) = (uint16_t)(EF_U16(slot) - 1u);
 			pc += 2u;
 			break;
@@ -341,9 +327,9 @@ void run_page_script_9e7bc(ef_addr32 script)
 			update_bearing_9f664(arg(pc, 0u));
 			mark_resume(pc + 4u, arg(pc, 1u));
 			if (op != 0x55)
-				EF_U16(pc + 4u) = RESUME_A;
+				EF_U16(pc + 4u) = g_page_script_resume_a;
 			if (op != 0x54)
-				EF_U16(pc + 6u) = RESUME_B;
+				EF_U16(pc + 6u) = g_page_script_resume_b;
 			pc += 0xau;
 			break;
 		case 0x5a:
@@ -352,7 +338,7 @@ void run_page_script_9e7bc(ef_addr32 script)
 			pc += 4u;
 			break;
 		case 0x5b:
-			guest_callptr_eaxedx_x(PAGE_HOOK_POINTS, (uint32_t)arg(pc, 0u),
+			guest_callptr_eaxedx_x(g_page_script_points_hook, (uint32_t)arg(pc, 0u),
 			                       0x00417194u /* g_page_point_word_offsets */);
 			pc += 2u;
 			break;
@@ -394,7 +380,7 @@ void run_page_script_9e7bc(ef_addr32 script)
 			break;
 		case 0x6a:
 			if (g_page_text_handler == TEXT_HANDLER_PAGE)
-				guest_callptr_eaxedx_x(PAGE_HOOK_PAIR, (uint32_t)arg(pc, 0u), (uint32_t)arg(pc, 1u));
+				guest_callptr_eaxedx_x(g_page_script_pair_hook, (uint32_t)arg(pc, 0u), (uint32_t)arg(pc, 1u));
 			pc += 4u;
 			break;
 		case 0x6b:
@@ -407,23 +393,23 @@ void run_page_script_9e7bc(ef_addr32 script)
 			pc += 8u;
 			break;
 		case 0x77:
-			TEST_VALUE = EF_U16(pc);
-			EQUAL_SKIP = EF_U16(pc + 2u);
+			g_page_script_test_value = EF_U16(pc);
+			g_page_script_equal_skip = EF_U16(pc + 2u);
 			pc += 2u;
-			if ((uint16_t)SCRIPT_STATE == TEST_VALUE)
-				EQUAL_SKIP = 1u;
-			pc += (uint32_t)((int16_t)EQUAL_SKIP * 2);
+			if ((uint16_t)g_page_script_state == g_page_script_test_value)
+				g_page_script_equal_skip = 1u;
+			pc += (uint32_t)(g_page_script_equal_skip * 2);
 			break;
 		case 0x78:
-			TEST_VALUE = EF_U16(pc);
-			UNEQUAL_SKIP = EF_U16(pc + 2u);
+			g_page_script_test_value = EF_U16(pc);
+			g_page_script_unequal_skip = EF_U16(pc + 2u);
 			pc += 2u;
-			if ((uint16_t)SCRIPT_STATE != TEST_VALUE)
-				UNEQUAL_SKIP = 1u;
-			pc += (uint32_t)((int16_t)UNEQUAL_SKIP * 2);
+			if ((uint16_t)g_page_script_state != g_page_script_test_value)
+				g_page_script_unequal_skip = 1u;
+			pc += (uint32_t)(g_page_script_unequal_skip * 2);
 			break;
 		case 0x79:
-			guest_callptr0_x(PAGE_HOOK_IDLE);
+			guest_callptr0_x(g_page_script_idle_hook);
 			break;
 		case 0x7a:
 			while (arg(pc, 0u) != -1) {
@@ -436,7 +422,7 @@ void run_page_script_9e7bc(ef_addr32 script)
 			ef_addr32 slot = page_slot_a0da8((int16_t)arg(pc, 0u));
 
 			EF_U16(slot) = (uint16_t)(EF_U16(slot) + EF_U16(pc + 2u));
-			LAST_SLOT = slot;
+			g_page_script_last_slot = slot;
 			pc += 4u;
 			break;
 		}

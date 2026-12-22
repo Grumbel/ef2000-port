@@ -551,7 +551,7 @@ void read_sequence_lists_prefix_2ff44(ef_addr32 frame)
     EF_U8(0x0019e5e0u) = 1u;
     g_view_mode = 0x49u;
     g_key_view_preset_cursor = UINT16_MAX;
-    EF_U8(0x0019e555u) = 1u;
+    g_key_view_subject_mode = 1u;
     g_key_view_save_requested = 0u;
     g_camera_view_keep_target_yaw = 0u;
     g_planner_mode = 0u;

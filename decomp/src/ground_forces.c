@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #include <math.h>
 
@@ -29,7 +30,6 @@
 #define HELD_THRUST 500000.0
 #define HELD_THROTTLE 0.6
 
-#define FROZEN EF_U8(0x0043399cu)
 #define SUPPORTED EF_U8(0x0043397cu)
 #define GEAR_DOWN EF_U8(0x0043398cu)
 #define WHEELS_HELD EF_U8(0x00433988u)
@@ -188,7 +188,7 @@ void apply_ground_forces_11a6e4(void)
 		WHEELS_HELD = 0;
 		SUPPORTED = 0;
 	}
-	if (FROZEN != 0u) {
+	if (g_flight_model_frozen != 0u) {
 		zero_vector(FORCE);
 		zero_vector(MOMENT);
 	}

@@ -13,13 +13,11 @@
 
 #define CAM_DISTANCE_RATE EF_F64(0x001f6f70u)
 #define CAM_BEARING_Y     EF_F64(0x001f6f78u)
-#define CAM_HEIGHT_OFFSET EF_F64(0x001f6f80u)
 #define CAM_BANK          EF_F64(0x001f6fd0u)
 #define CAM_BASE_DISTANCE EF_F64(0x001f6fe0u)
 #define CAM_HEADING_BIAS  EF_F64(0x001f6ff0u)
 #define CAM_ROLL          0x001f7060u          /* double passed by halves */
 #define CAM_FAR_PLANE     EF_F64(0x001f70a0u)
-#define CAM_HEIGHT_DELTA  EF_F64(0x001f70a8u)
 
 #define OBJ_Y              0x59
 #define OBJ_TYPE           0xe9                /* uint8 aircraft type */
@@ -49,7 +47,7 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
 	double rate, limit, bank;
 	uint32_t bank_bits[2];
 
-	g_target_route_height = EF_F64(unit + OBJ_Y) + CAM_HEIGHT_OFFSET;
+	g_target_route_height = EF_F64(unit + OBJ_Y) + g_chase_height_offset;
 	g_speed_demand = CAM_BASE_DISTANCE;
 	rate = CAM_DISTANCE_RATE;
 	if (!(0.0 >= rate)) {
@@ -103,8 +101,8 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 		return;
 	g_chase_heading_delta = wrap_angle_b42f0(g_chase_heading - g_chase_heading_reference);
 	obj = g_current_object;
-	CAM_HEIGHT_DELTA = g_target_route_height - EF_F64(obj + OBJ_Y);
-	g_chase_pitch = pitch_bias - atan2_b4620(CAM_HEIGHT_DELTA, range);
+	g_chase_height_delta = g_target_route_height - EF_F64(obj + OBJ_Y);
+	g_chase_pitch = pitch_bias - atan2_b4620(g_chase_height_delta, range);
 	if (EF_F64(obj + OBJ_Y) > -3000.0) {
 		unit = g_current_unit_index;  /* low word at 0x1f71c8 */
 		if (EF_U8(obj + OBJ_MODE) == 9 && EF_U8(obj + OBJ_SUBMODE) == 3) {

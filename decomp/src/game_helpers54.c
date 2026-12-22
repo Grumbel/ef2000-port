@@ -85,7 +85,7 @@ void reset_scene_angle_state_919d4(void)
     uint64_t pair;
 
     g_view_shake_ticks = 0;
-    EF_U32(0x002143e8u) = 0;
+    g_mission_end_timer = 0;
     EF_U16(0x00214488u) = (uint16_t)guest_fn_9ddfc_n(0x0018ab3cu);
     EF_U16(0x002144a2u) = 0;
     g_scene_change_pending = 0;

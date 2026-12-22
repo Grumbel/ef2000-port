@@ -7,7 +7,6 @@
 
 /* Network packet 0x29: a projectile launched by another player. */
 
-#define NET_PROJECTILE_CURSOR 0x1a6634u /* uint16_t */
 #define NET_PROJECTILE_RECORD 0x1a663cu /* 43-byte copy of the last packet */
 #define NET_PROJECTILE_SIZE 0x2bu
 
@@ -42,7 +41,7 @@ void net_packet_29_56084(ef_addr32 data)
 	if (lookup_plane_cell_7ae88((uint32_t)(int32_t)EF_S16(data + 0x19),
 	                            EF_S32(data + 0x0d), EF_U32(data + 0x21),
 	                            EF_S32(data + 0x15)) != 0) {
-		EF_U16(NET_PROJECTILE_CURSOR) = cursor_word_at_2();
+		g_impact_cursor = cursor_word_at_2();
 		g_page_value_updates_enabled = 1;
 		pack_runtime_position(EF_S16(data + 0x1b), EF_S32(data + 0x0d),
 		                      EF_S32(data + 0x15), 0);

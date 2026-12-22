@@ -10,13 +10,6 @@
 #include "ef_globals.h"
 
 /* Call block. */
-#define SPRITE_COLOUR     0x0015bddcu /* dword, low byte stored */
-#define SPRITE_ID         0x0015bde0u /* dword, low word: 1-based shape id */
-#define SPRITE_FRAME      0x0015bde4u /* dword, low byte stored */
-#define SPRITE_X          0x0015bde8u /* dword, world units */
-#define SPRITE_Y          0x0015bdecu
-#define SPRITE_Z          0x0015bdf0u
-#define SPRITE_MARGIN     0x0015be0cu /* dword, low word: view volume margin */
 
 /* Camera: origin in the immediates of the original transform at 0xc4755
    (written by the camera code), 3x3 fixed-point matrix at 0x1590c0. */
@@ -69,17 +62,17 @@ uint32_t append_projected_global_record(void)
 	int16_t depth;
 	uint16_t key;
 
-	to_camera_space(EF_U32(SPRITE_X), EF_U32(SPRITE_Y), EF_U32(SPRITE_Z), cam);
-	if (point_in_view_volume_ceb40((int32_t)(uint16_t)EF_U32(SPRITE_MARGIN),
+	to_camera_space(g_sprite_x, g_sprite_y, g_sprite_z, cam);
+	if (point_in_view_volume_ceb40((int32_t)(uint16_t)g_sprite_margin,
 	                               cam[2], cam[1], cam[0]) & 1u)
 		return 0;
 
 	n = g_render_queue_count;
-	EF_U8(RECORD_COLOUR + n) = (uint8_t)EF_U32(SPRITE_COLOUR);
-	EF_U8(RECORD_FRAME + n) = (uint8_t)EF_U32(SPRITE_FRAME);
+	EF_U8(RECORD_COLOUR + n) = (uint8_t)g_sprite_colour;
+	EF_U8(RECORD_FRAME + n) = (uint8_t)g_sprite_frame;
 	EF_U8(RECORD_FLAGS_A + n) = 0;
 	EF_U8(RECORD_FLAGS_B + n) = 0;
-	EF_U16(RECORD_ID + n * 2u) = (uint16_t)EF_U32(SPRITE_ID);
+	EF_U16(RECORD_ID + n * 2u) = (uint16_t)g_sprite_id;
 	depth = (int16_t)((uint32_t)cam[2] >> 16);
 	EF_U16(RECORD_DEPTH + n * 2u) = (uint16_t)(depth < 0 ? -depth : depth);
 	EF_U32(RECORD_CAM_X + n * 4u) = (uint32_t)cam[0];
@@ -90,7 +83,7 @@ uint32_t append_projected_global_record(void)
 	EF_U32(RECORD_CAM_Z + n * 4u) = ((uint32_t)cam[2] & 0xffff0000u) | (depth < 0 ? 0xffffu : 0u);
 
 	key = (uint16_t)((uint32_t)cam[2] >> 16);
-	key = (uint16_t)(key + EF_U16(lookup_id_b3f58((int16_t)EF_U32(SPRITE_ID)) + SHAPE_SORT_BIAS));
+	key = (uint16_t)(key + EF_U16(lookup_id_b3f58((int16_t)g_sprite_id) + SHAPE_SORT_BIAS));
 	renderer_enqueue_c41b0(key);
 	return 1;
 }

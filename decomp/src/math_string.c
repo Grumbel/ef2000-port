@@ -114,10 +114,10 @@ void advance_counter_15f07d(void)
  * byte 0x15f684 = 0, byte 0x15f685 = 1. */
 void reset_table_15f5fd(void)
 {
-    EF_U8(0x0015f685u) = 0;
+    g_serial_discarding = 0;
     guest_fn_b3fb0(0x0015f5fdu, 0xff, 0x80);
-    EF_U8(0x0015f684u) = 0;
-    EF_U8(0x0015f685u) = 1;
+    g_serial_discard_count = 0;
+    g_serial_discarding = 1;
 }
 
 /* 0xe1540, 38 bytes. Next index after AL (mod 5) whose byte at 0x15f708+index is nonzero. */
@@ -253,8 +253,8 @@ void rotate_calls_e8348(uint32_t a, uint32_t b, uint32_t c)
 /* 0xe85e4, 12 bytes. Byte 0x46437e = AL, byte 0x46437d = DL. */
 void store_bytes_46437d(uint8_t first, uint8_t second)
 {
-    EF_U8(0x0046437eu) = first;
-    EF_U8(0x0046437du) = second;
+    g_line_colour_b = first;
+    g_line_colour_a = second;
 }
 
 /* 0xe8733, 24 bytes. Allocate EAX*EDX bytes through 0xfc795 and clear them. */

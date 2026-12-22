@@ -10,7 +10,6 @@
 #include "ef_mem.h"
 
 #define AID_FILTER        EF_U8(0x00196fe9u)  /* 0 squadron .. 5 all aircraft */
-#define AID_COUNTDOWN     EF_U16(0x00196feau) /* int16, banner shown while >= 0 */
 
 #define SITUATION_START   0x1a
 
@@ -43,11 +42,11 @@ void draw_aid_filter_banner_3ea8(void)
 		g_tactical_text_shadow = 1;
 		draw_shadowed_text_48c90(COLOUR_TITLE, 0x82, 1, TEXT_HELD);
 	}
-	if ((int16_t)AID_COUNTDOWN < 0)
+	if (g_aid_banner_countdown < 0)
 		return;
 
-	countdown = (int16_t)(AID_COUNTDOWN - g_simulation_tick_step);
-	AID_COUNTDOWN = (uint16_t)countdown;
+	countdown = (int16_t)((uint16_t)g_aid_banner_countdown - g_simulation_tick_step);
+	g_aid_banner_countdown = (int16_t)countdown;
 	if (countdown < 0) {
 		g_aid_priority = 0;
 		g_aid_situation = SITUATION_START;

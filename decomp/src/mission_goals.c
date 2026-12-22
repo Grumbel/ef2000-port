@@ -12,26 +12,16 @@
 
 #define PLAYER_SELECTOR EF_S32(0x001f71c8u) /* unit index in the high word */
 #define GAME_MODE_CAMPAIGN 1u
-#define GUN_ROUNDS EF_S16(0x0020f19eu)
 
 /* The mission clock (hours, minutes, seconds) and its value when the
  * time limit started. */
 #define CLOCK_HOURS EF_S16(0x0012583cu)
 #define CLOCK_MINUTES 0x0012583eu
 #define CLOCK_SECONDS 0x00125840u
-#define START_HOURS EF_U16(0x00197c30u)
-#define START_MINUTES 0x00197c32u
-#define START_SECONDS 0x00197c34u
 #define DAY_SECONDS 86400
 #define END_DELAY 10
 
 /* Progress of the current mission. */
-#define MISSION_DECIDED EF_U8(0x0012651eu)
-#define RESTART_CLOCK EF_U8(0x00121ec1u)
-#define QUOTA_REPORTED EF_U8(0x00121ec2u)
-#define LANDING_ALLOWED EF_U8(0x00121ec3u)
-#define TARGET_REPORTED EF_U8(0x00121ec4u)
-#define DECIDED_AT EF_S32(0x00197c20u) /* clock in seconds */
 
 /* The goal block of the mission. */
 #define GOAL_MINUTES 0x00u /* s16, time to survive */
@@ -92,16 +82,16 @@ static int32_t clock_seconds(void)
 /* Whether the time limit of the mission is still running. */
 static int time_left(ef_addr32 goals)
 {
-	if (RESTART_CLOCK != 0u) {
-		START_HOURS = EF_U16(0x0012583cu);
-		EF_U16(START_MINUTES) = EF_U16(CLOCK_MINUTES);
-		RESTART_CLOCK = 0;
-		EF_U16(START_SECONDS) = EF_U16(CLOCK_SECONDS);
+	if (g_mission_clock_restart != 0u) {
+		g_goal_start_hours = EF_U16(0x0012583cu);
+		g_goal_start_minutes = EF_U16(CLOCK_MINUTES);
+		g_mission_clock_restart = 0;
+		g_goal_start_seconds = EF_U16(CLOCK_SECONDS);
 	}
-	if (EF_S16(CLOCK_MINUTES) - EF_S16(START_MINUTES) < EF_S16(goals + GOAL_MINUTES))
+	if (EF_S16(CLOCK_MINUTES) - g_goal_start_minutes < EF_S16(goals + GOAL_MINUTES))
 		return 1;
-	if (EF_U16(CLOCK_MINUTES) == EF_U16(START_MINUTES) &&
-	    EF_S16(CLOCK_SECONDS) - EF_S16(START_SECONDS) < EF_S16(goals + GOAL_SECONDS))
+	if (EF_U16(CLOCK_MINUTES) == (uint16_t)g_goal_start_minutes &&
+	    EF_S16(CLOCK_SECONDS) - g_goal_start_seconds < EF_S16(goals + GOAL_SECONDS))
 		return 1;
 	if (g_frontend_connection_mode == GAME_MODE_CAMPAIGN)
 		g_arcade_mission_won = 1;
@@ -127,7 +117,7 @@ static int16_t stores_spent(ef_addr32 player, ef_addr32 goal)
 		if (station > -1 && EF_S16(player + OBJECT_ROUNDS(station)) > 0)
 			spent = 0;
 	}
-	if (EF_S16(goal + GOAL_STATIONS) == 1 && GUN_ROUNDS > 0)
+	if (EF_S16(goal + GOAL_STATIONS) == 1 && g_player_gun_rounds > 0)
 		spent = 0;
 	return spent;
 }
@@ -173,7 +163,7 @@ void check_mission_goals_11820(void)
 	if (player == 0u || g_flight_finished != 0u || g_current_mission == 0u)
 		return;
 
-	if (MISSION_DECIDED == 0u) {
+	if (g_mission_decided == 0u) {
 		if (EF_S16(g_current_mission + GOAL_MINUTES) > 0 || EF_S16(g_current_mission + GOAL_SECONDS) > 0) {
 			if (time_left(g_current_mission))
 				complete = 0;
@@ -204,9 +194,9 @@ void check_mission_goals_11820(void)
 				if ((int16_t)EF_U8(goal + GOAL_DONE) < EF_S16(g_current_mission + GOAL_PERCENT)) {
 					if (g_frontend_connection_mode != GAME_MODE_CAMPAIGN)
 						complete = 0;
-				} else if (TARGET_REPORTED == 0u) {
+				} else if (g_mission_target_reported == 0u) {
 					configure_navigation_record(TEXT_TARGET_DESTROYED);
-					TARGET_REPORTED = 1;
+					g_mission_target_reported = 1;
 				}
 				break;
 			case KIND_UNARMED:
@@ -214,9 +204,9 @@ void check_mission_goals_11820(void)
 				break;
 			case KIND_TOUCHDOWN:
 				if (EF_U8(player + OBJECT_WHEELS) != 0u) {
-					LANDING_ALLOWED = 1;
+					g_mission_landing_allowed = 1;
 					complete = 0;
-				} else if (LANDING_ALLOWED != 0u) {
+				} else if (g_mission_landing_allowed != 0u) {
 					mark_done(goal);
 				} else {
 					complete = 0;
@@ -225,11 +215,11 @@ void check_mission_goals_11820(void)
 			}
 		}
 
-		if (groups > 0 && QUOTA_REPORTED == 0u) {
+		if (groups > 0 && g_mission_quota_reported == 0u) {
 			if (groups_met != 0u || (EF_S16(g_current_mission + GOAL_PERCENT) < 100 &&
 			                         group_percent / groups >= EF_S16(g_current_mission + GOAL_PERCENT))) {
 				configure_navigation_record(TEXT_ENOUGH_KILLS);
-				QUOTA_REPORTED = 1;
+				g_mission_quota_reported = 1;
 			} else {
 				complete = 0;
 			}
@@ -238,28 +228,28 @@ void check_mission_goals_11820(void)
 
 	if (complete == 0u && spent == 0)
 		return;
-	if (MISSION_DECIDED == 0u) {
-		DECIDED_AT = clock_seconds();
+	if (g_mission_decided == 0u) {
+		g_mission_decided_at = clock_seconds();
 		if (complete != 0u) {
 			if (g_frontend_connection_mode != GAME_MODE_CAMPAIGN)
 				configure_navigation_record(TEXT_ORDER_DONE);
 			else if (g_campaign_ended == 0u)
 				configure_navigation_record(TEXT_LEVEL_COMPLETE);
-			MISSION_DECIDED = 1;
-			RESTART_CLOCK = 1;
+			g_mission_decided = 1;
+			g_mission_clock_restart = 1;
 		} else if (spent != 0 && !round_in_flight()) {
 			configure_navigation_record(TEXT_NO_WEAPONS);
-			MISSION_DECIDED = 1;
-			RESTART_CLOCK = 1;
+			g_mission_decided = 1;
+			g_mission_clock_restart = 1;
 		}
 	}
 
 	if (EF_U16(g_current_mission + GOAL_END) == 0u)
 		return;
 	now = clock_seconds();
-	if (now < DECIDED_AT)
+	if (now < g_mission_decided_at)
 		now += DAY_SECONDS;
-	if (now - DECIDED_AT > END_DELAY) {
+	if (now - g_mission_decided_at > END_DELAY) {
 		if (g_network_game == 0u) {
 			run_flight_menu_19a80();
 			EF_U16(g_current_mission + GOAL_END) = 0;

@@ -29,7 +29,7 @@ void reset_working_state_e76c8(void)
     clear_dwords(0x004329f8u, 6);
     clear_dwords(0x00432338u, 6);
     clear_dwords(0x00432398u, 6);
-    EF_U8(0x0043399cu) = 0;
+    g_flight_model_frozen = 0;
     g_model_power_seed[32] = 0x33333333u;
 }
 

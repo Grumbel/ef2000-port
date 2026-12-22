@@ -7,7 +7,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define MESSAGE_CHANNEL   EF_U8(0x001a666au)
 #define RECEIVED_BY(i)    EF_U16(0x001a5dc0u + (uint32_t)((int32_t)(i) * 2))
 #define PLAYER_NAME(i)    (0x001a62f0u + (uint32_t)(i) * 0x11u)
 
@@ -50,7 +49,7 @@ void send_map_message_56dc8(void)
 
 	packet[0] = PACKET_MESSAGE;
 	packet[PACKET_PLAYER] = g_local_player;
-	packet[PACKET_CHANNEL] = MESSAGE_CHANNEL;
+	packet[PACKET_CHANNEL] = g_message_channel;
 	guest_sprintf_a4342(ef_guest_address(packet + PACKET_TEXT), MESSAGE_FORMAT,
 	                    PLAYER_NAME(packet[PACKET_PLAYER]), MESSAGE_TEXT);
 

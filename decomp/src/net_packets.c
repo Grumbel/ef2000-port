@@ -6,10 +6,7 @@
 #include "ef_mem.h"
 
 /* Network packet reader state. */
-#define NET_READ_DEPTH   0x00127dbcu /* word: nesting of get_net_data_581b0 */
 #define NET_SLOTS        0x00135878u /* 32-byte slots: +0 header, +4 packet data */
-#define NET_SENDER       0x001a6668u /* byte: sender of the packets being read */
-#define NET_STOP         0x001a6669u /* byte: stop reading this slot */
 #define NET_LOST_MESSAGE 0x001327b7u /* "Multiplay-Verbindung abgebrochen" */
 
 /* Handle the packet at DATA from SLOT and return its length; 0 for an
@@ -72,7 +69,7 @@ static uint32_t handle_net_packet_581b0(ef_addr32 data, uint8_t slot)
     case 0x42: net_packet_42_55bf8(data); return 6;
     case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: case 0x48:
         /* End of this slot's packets. */
-        EF_U8(NET_STOP) = 1;
+        g_net_stop = 1;
         return 0x13;
     case 0x4a: bump_counter_19b960(data); return 3;
     case 0x4b: bump_counter_19b96c(data); return 3;
@@ -103,7 +100,7 @@ void get_net_data_581b0(void)
     ef_addr32 data;
     uint32_t length;
 
-    EF_U16(NET_READ_DEPTH) = (uint16_t)(EF_U16(NET_READ_DEPTH) + 1u);
+    g_net_read_depth = (uint16_t)(g_net_read_depth + 1u);
     if (g_comms_initialize_flag_2 != 0u)
         ui_report_missing_record(NET_LOST_MESSAGE);
     recompute_total_a4030();
@@ -113,18 +110,18 @@ void get_net_data_581b0(void)
         header = EF_U32(NET_SLOTS + 32u * slot);
         if (EF_U16(header + 7u) != 0u)
             continue;
-        EF_U8(NET_STOP) = 0;
-        EF_U8(NET_SENDER) = EF_U8(header + 6u);
+        g_net_stop = 0;
+        g_net_sender = EF_U8(header + 6u);
         data = EF_U32(NET_SLOTS + 4u + 32u * slot);
-        while (EF_U8(data) > 0x0au && EF_U8(data) < 0x50u && EF_U8(NET_STOP) == 0u) {
+        while (EF_U8(data) > 0x0au && EF_U8(data) < 0x50u && g_net_stop == 0u) {
             length = handle_net_packet_581b0(data, slot);
             if (length == 0) {
-                EF_U8(NET_STOP) = 1;
+                g_net_stop = 1;
                 index = 0x400;
                 break;
             }
             data += length;
         }
     }
-    EF_U16(NET_READ_DEPTH) = (uint16_t)(EF_U16(NET_READ_DEPTH) - 1u);
+    g_net_read_depth = (uint16_t)(g_net_read_depth - 1u);
 }
