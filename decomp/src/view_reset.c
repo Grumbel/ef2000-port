@@ -86,7 +86,7 @@ void reset_view_97064(void)
         set_camera_position(&pose);
         g_scene_update_latch = 0;
         g_view_data_word = 0;
-        guest_fn_9357c();
+        update_chase_camera_9357c();
         return;
     }
 
@@ -111,6 +111,6 @@ void reset_view_97064(void)
     set_camera_position(&pose);
     saved_mode = g_view_update_mode;
     g_view_update_mode = RESET_UPDATE_MODE;
-    guest_fn_9357c();
+    update_chase_camera_9357c();
     g_view_update_mode = saved_mode;
 }

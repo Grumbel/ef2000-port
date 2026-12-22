@@ -52,12 +52,12 @@ static int16_t object_id(ef_addr32 object)
    position (lowered by 3) and report the hit by the type's hit kind. */
 void check_object_contact_88134(ef_addr32 object)
 {
-	ef_addr32 player = guest_fn_7489c(PLAYER_UNIT);
+	ef_addr32 player = lookup_filtered_indexed_object(PLAYER_UNIT);
 	int32_t target = EF_S32(object + OBJ_TARGET) >> 16;
 	double scene[3], eye[3];
 
 	if (target != NO_TARGET && EF_U8(object + OBJ_KEEP_LINK) == 0) {
-		ef_addr32 unit = guest_fn_7489c(target);
+		ef_addr32 unit = lookup_filtered_indexed_object(target);
 		if (unit != 0 && EF_U32(unit + UNIT_ALIVE) == 0) {
 			uint8_t category = type_byte(object, TYPE_CATEGORY);
 			if ((category == 1 || category == 3) && EF_U8(object + OBJ_TYPE) != 1)

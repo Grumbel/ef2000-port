@@ -43,7 +43,7 @@ void dispatch_two_object_events(ef_addr32 object, int16_t index)
  * active dialog byte at +0x10, then close the containing guest widget. */
 void update_dialog_bindings(ef_addr32 first, ef_addr32 second)
 {
-    ef_addr32 dialog = guest_fn_a46cc(0x00184b80);
+    ef_addr32 dialog = find_named_or_abort_a46cc(0x00184b80);
     ef_addr32 widget_a = guest_select_dialog_widget(dialog, 0x00184e00);
     ef_addr32 widget_b = guest_select_dialog_widget(dialog, 0x00184e0c);
     guest_bind_dialog_widget(widget_a, first);

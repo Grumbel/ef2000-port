@@ -95,7 +95,7 @@ ef_addr32 page_slot_a0da8(int16_t index)
 /* 0xa0de0, 68 bytes. Select page record and return the address of slot index. */
 ef_addr32 select_page_slot_a0de0(int16_t page_id, int16_t index)
 {
-    ef_addr32 record = guest_fn_b3f58(page_id);
+    ef_addr32 record = lookup_id_b3f58(page_id);
     ef_addr32 type = EF_U32(0x0040d200u + (uint32_t)EF_U16(record) * 4u);
     uint32_t page = EF_U8(type + 1u);
 
@@ -123,7 +123,7 @@ void flag_page_slot_a14c8(int16_t index)
 /* 0xa17e8, 58 bytes. Value of the type byte (bits 2..7) if bit 1 is set, else -1. */
 int32_t record_type_value_a17e8(int16_t id)
 {
-    ef_addr32 record = guest_fn_b3f58(id);
+    ef_addr32 record = lookup_id_b3f58(id);
     ef_addr32 type = EF_U32(0x0040d200u + (uint32_t)EF_U16(record) * 4u);
 
     if ((EF_U8(type + 4u) & 2u) == 0)
@@ -134,7 +134,7 @@ int32_t record_type_value_a17e8(int16_t id)
 /* 0xa1824, 52 bytes. Copy the header fields of record id into dest. */
 void copy_record_header_a1824(ef_addr32 destination, int16_t id)
 {
-    ef_addr32 record = guest_fn_b3f58(id);
+    ef_addr32 record = lookup_id_b3f58(id);
 
     EF_U16(destination) = (uint16_t)(((uint8_t)(EF_U8(record + 0xau) * 2u)) >> 6);
     EF_U16(destination + 2u) = EF_U16(record + 2u);
@@ -149,8 +149,8 @@ void refresh_children_a6998(ef_addr32 widget)
 
     for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u)) {
         if ((EF_U8(child + 0x8cu) & 0x1fu) != 9u)
-            guest_fn_a66cc(child, 1);
-        guest_fn_a6808(child);
+            compute_box_padding_a66cc(child, 1);
+        load_object_geometry_a6808(child);
     }
 }
 
@@ -165,7 +165,7 @@ void redraw_children_a7104(ef_addr32 widget)
         if (kind == 0)
             return;
         if (kind == 1 || kind == 2 || kind == 3)
-            guest_fn_a6d00(child);
+            draw_widget_a6d00(child);
     }
 }
 
@@ -175,7 +175,7 @@ void redraw_all_children_a7260(ef_addr32 widget)
     ef_addr32 child;
 
     for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u))
-        guest_fn_a6d00(child);
+        draw_widget_a6d00(child);
 }
 
 /* 0xa729c, 60 bytes. Call a7380 on enabled siblings of the same group as other. */
@@ -186,7 +186,7 @@ void notify_group_a729c(ef_addr32 widget, ef_addr32 other)
     for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u)) {
         if ((EF_U8(child + 0x85u) & 0x1fu) == (EF_U8(other + 0x85u) & 0x1fu) &&
             child != other && (EF_U8(child + 0x1du) & 1u) != 0)
-            guest_fn_a7380(child);
+            clear_widget_dirty(child);
     }
 }
 
@@ -198,7 +198,7 @@ void enable_widget_a72d8(ef_addr32 widget)
     if ((EF_U8(widget + 0x85u) & 0x1fu) != 0)
         notify_group_a729c(EF_U32(0x0041edfcu + (uint32_t)EF_U8(widget + 0x50u) * 4u), widget);
     EF_U8(widget + 0x1du) |= 1u;
-    guest_fn_a6d00(widget);
+    draw_widget_a6d00(widget);
 }
 
 /* 0xa7e4c, 60 bytes. Copy table 0x418708 to 0x418690 for unlocked entries. */
@@ -232,7 +232,7 @@ void restore_table_a7e88(void)
 /* 0xa983c, 60 bytes. Apply a set/add/subtract operation to a guest value. */
 void apply_operation_a983c(ef_addr32 op)
 {
-    ef_addr32 target = guest_fn_a7ec4(EF_U32(op) + 9u);
+    ef_addr32 target = lookup_key_a7ec4(EF_U32(op) + 9u);
 
     switch (EF_U8(op + 4u)) {
     case 0:

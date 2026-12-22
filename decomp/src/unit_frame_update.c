@@ -201,7 +201,7 @@ void update_unit_frame_8d59c(int16_t index)
 	if (weapon != 0u && weapon != WEAPON_GUN && index != CURRENT_INDEX &&
 	    ((EF_S16(unit + UNIT_SIDE) == SIDE_NEUTRAL && (EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) == 0u) ||
 	     EF_U16(unit + UNIT_SIDE) == LOCAL_SIDE))
-		guest_fn_6b6c8(index);
+		step_ai_flight_6b6c8(index);
 	if (index == CURRENT_INDEX)
 		sync_selected_view_state_6b608();
 	if (EF_U8(unit + UNIT_WEAPON) != 0u)

@@ -73,7 +73,7 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
 	g_chase_shake = 1.0;
 
 	if (1.0 < CAM_BASE_DISTANCE)
-		bank = guest_fn_b45fa(CAM_BANK) * GRAVITY / CAM_BASE_DISTANCE;
+		bank = tan_b45fa(CAM_BANK) * GRAVITY / CAM_BASE_DISTANCE;
 	else
 		bank = 0.0;
 	memcpy(bank_bits, &bank, sizeof bank_bits);
@@ -111,7 +111,7 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 		unit = (int16_t)g_grid_secondary_selector;  /* low word at 0x1f71c8 */
 		if (EF_U8(obj + OBJ_MODE) == 9 && EF_U8(obj + OBJ_SUBMODE) == 3) {
 			if (!(CAM_TARGET_HEIGHT >= -130.0))
-				limit = guest_fn_82478(unit, -100.0);
+				limit = terrain_pitch_limit_82478(unit, -100.0);
 			else
 				limit = -0.175;
 		} else if (!(GROUND_HEIGHT + -20.0 >= EF_F64(obj + OBJ_Y))) {
@@ -122,7 +122,7 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 			int16_t row = EF_U16(obj + OBJ_ROW);
 			uint16_t secondary = EF_U16(g_world_grid_base
 				+ (int32_t)row * GRID_ROW_SIZE + GRID_ROW_SECONDARY);
-			limit = guest_fn_82478(unit,
+			limit = terrain_pitch_limit_82478(unit,
 				(int32_t)unit == (int32_t)secondary ? -200.0 : -50.0);
 		}
 		if (!(g_chase_pitch >= limit)) {
@@ -251,7 +251,7 @@ void damp_chase_bank_6e8d8(double damp_rate)
 
 	if (!(one >= g_chase_forward_speed)) {
 		save_chase_extended(&term, sin_b45ac(object->roll_angle) * GRAVITY);
-		g_chase_bank_angle = multiply_chase_extended(&term, guest_fn_b45fa(object->roll_angle)) /
+		g_chase_bank_angle = multiply_chase_extended(&term, tan_b45fa(object->roll_angle)) /
 		                     g_chase_forward_speed;
 	} else {
 		g_chase_bank_angle = 0.0;
@@ -260,7 +260,7 @@ void damp_chase_bank_6e8d8(double damp_rate)
 		g_chase_bank_angle = -g_chase_bank_angle;
 
 	if (object->flight_state == 0 && g_chase_pitch_profiles[object->class_code].follow_speed == 1) {
-		save_chase_extended(&term, (guest_fn_b45fa(g_chase_pitch) * g_chase_forward_speed) * damp_rate);
+		save_chase_extended(&term, (tan_b45fa(g_chase_pitch) * g_chase_forward_speed) * damp_rate);
 		g_chase_speed_pitch_integral = g_chase_speed_pitch_integral -
 			divide_chase_extended(&term, cos_b45a2(object->roll_angle));
 		g_chase_pitch = atan2_b4620(g_chase_forward_speed - g_chase_distance, 100.0);

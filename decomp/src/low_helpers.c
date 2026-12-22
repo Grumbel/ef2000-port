@@ -247,7 +247,7 @@ void fill_random_offsets(void)
 {
     uint32_t offset = 0;
     do {
-        int32_t value = (int32_t)(guest_fn_e2fdb() & 0x1ffu);
+        int32_t value = (int32_t)(random_lcg() & 0x1ffu);
         offset += 4;
         EF_S32(0x001a314cu + offset) = value - 0x100;
     } while (offset != 0x408);
@@ -256,8 +256,8 @@ void fill_random_offsets(void)
 /* 0x3dcb0, 15 bytes. Run 0x394e0 and 0x8846c, then tail-call 0x888cc. */
 void run_reset_sequence_3dcb0(void)
 {
-    guest_fn_394e0();
-    guest_fn_8846c();
+    apply_pending_394e0();
+    step_objects_8846c();
     update_round_impacts_888cc();
 }
 
@@ -265,7 +265,7 @@ void run_reset_sequence_3dcb0(void)
  * 0x1a5a1c) and 0x49228. */
 void reset_world_state_410d0(void)
 {
-    guest_fn_53270();
+    update_frame_time_53270();
     g_tactical_action_enabled = 0;
     guest_fn_8bd58(0x001a58b4u, 0x001a5a1cu);
     setup_mission_world_49228();

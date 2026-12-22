@@ -60,7 +60,7 @@ void draw_tactical_status_5aa64(uint8_t marker)
     uint8_t draw_marker;
 
     f.x = (int16_t)EF_U16(VIEW_TABLE + row);
-    object = guest_fn_7489c(EF_S16(PLAYER_OBJECT_ID));
+    object = lookup_filtered_indexed_object(EF_S16(PLAYER_OBJECT_ID));
     if (object == 0)
         return;
     station = (int8_t)EF_U8(object + OBJECT_STATION);

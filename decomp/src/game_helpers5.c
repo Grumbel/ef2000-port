@@ -10,7 +10,7 @@
 /* 0xe744, 31 bytes. Allocate-and-clear: allocate count bytes via b3db0/b3f58 and zero them. */
 ef_addr32 alloc_cleared_e744(uint32_t count)
 {
-    ef_addr32 block = guest_fn_b3f58((int16_t)guest_fn_b3db0(count));
+    ef_addr32 block = lookup_id_b3f58((int16_t)take_pool_block_b3db0(count));
 
     guest_fn_b3fb0(block, 0, count);
     return block;
@@ -37,7 +37,7 @@ uint32_t advance_stage_1d8a8(ef_addr32 object)
     }
     if (kind != 0xc && kind != 0x10)
         return 0;
-    if ((guest_fn_1d8e8(object) & 0xffu) != 0) {
+    if ((waypoint_near_1d8e8(object) & 0xffu) != 0) {
         result = 1;
         EF_U8(object + 0xa5u) += 1u;
     }
@@ -98,7 +98,7 @@ uint32_t unit_has_id_2db64(int16_t id, uint32_t slot)
     if (id == 0xff)
         return 0;
     slot &= 0xffu;
-    unit = guest_fn_7489c(EF_S16(0x001a5c30u + slot * 27u));
+    unit = lookup_filtered_indexed_object(EF_S16(0x001a5c30u + slot * 27u));
     return unit != 0 && EF_U16(unit + 0x28u) == (uint16_t)id;
 }
 
@@ -118,13 +118,13 @@ void start_screen_357a4(void)
     if (g_session_shutdown_requested != 0)
         return;
     g_frontend_pending_latch = 1;
-    guest_fn_a42f4();
+    stop_device_a42f4();
     recompute_total_a4030();
     recompute_total_a4030();
     EF_U16(0x001357b2u) = 0;
     if (g_frontend_connection_mode == 3u)
         launch_group_mission_b1e0();
-    guest_fn_abe44(0x00182f24u);
+    copy_last_token_abe44(0x00182f24u);
 }
 
 /* 0x35cc8, 49 bytes. */
@@ -186,7 +186,7 @@ void clear_slots_41f24(void)
 /* 0x46038, 56 bytes. */
 void reset_queue_46038(void)
 {
-    guest_fn_45ba0();
+    reset_tables_45ba0();
     g_unit_event_entry_delay = 0;
     EF_U16(0x00126658u) = 0;
     g_radio_menu_ticks = 0;
@@ -235,7 +235,7 @@ void reset_text_50c70(void)
 /* 0x50dc8, 31 bytes. Does the text at 0x1a5968 end in ':'? */
 uint32_t text_ends_with_colon_50dc8(void)
 {
-    int16_t length = (int16_t)guest_fn_b1b8b(0x001a5968u);
+    int16_t length = (int16_t)strlen_ds(0x001a5968u);
 
     return EF_U8(0x001a5967u + (uint32_t)(int32_t)length) == 0x3au;
 }
@@ -244,8 +244,8 @@ uint32_t text_ends_with_colon_50dc8(void)
 void note_extension_52128(void)
 {
     EF_U8(0x001a5a99u) = 1;
-    guest_fn_50d04();
-    if (EF_U8(0x001a5968u) == 0x2e && guest_fn_b1b8b(0x001a5968u) < 5u)
+    next_token_50d04();
+    if (EF_U8(0x001a5968u) == 0x2e && strlen_ds(0x001a5968u) < 5u)
         copy_string_9d749(0x001a5a1cu, 0x001a5968u);
 }
 
@@ -308,9 +308,9 @@ void copy_payload_550d8(ef_addr32 message)
 void set_name_56d18(uint32_t value)
 {
     guest_fn_56d40(value);
-    if (guest_fn_b1b8b(0x001971b4u) == 0) {
+    if (strlen_ds(0x001971b4u) == 0) {
         copy_string_9d749(0x001971b4u, value + 1u);
-        guest_fn_6b50();
+        copy_pending_name_6b50();
     }
 }
 
@@ -319,34 +319,34 @@ void handle_message_56e94(ef_addr32 message)
 {
     if (EF_U8(message + 0x7au) == 0 ||
         EF_U8(0x0012584cu + g_world_grid_marker) == EF_U8(0x0012584cu + EF_U8(message + 1u)))
-        guest_fn_789d0(EF_U8(message + 1u), message + 2u);
-    guest_fn_56ed0();
+        set_owner_name_789d0(EF_U8(message + 1u), message + 2u);
+    send_marker_word_packet_33();
 }
 
 /* 0x57160, 55 bytes. */
 void notify_unit_57160(ef_addr32 message)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)EF_S16(message + 1u));
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_S16(message + 1u));
     uint32_t kind;
 
     if (unit == 0)
         return;
     kind = EF_U8(unit + 0xe9u);
     if (kind == 0x20 || kind == 0x21)
-        guest_fn_9e508(EF_S16(unit + 0x20u), 0x29);
+        run_page_text_9e508(EF_S16(unit + 0x20u), 0x29);
 }
 
 /* 0x571b8, 55 bytes. */
 void notify_unit_571b8(ef_addr32 message)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)EF_S16(message + 1u));
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_S16(message + 1u));
     uint32_t kind;
 
     if (unit == 0)
         return;
     kind = EF_U8(unit + 0xe9u);
     if (kind == 0x20 || kind == 0x21)
-        guest_fn_9e508(EF_S16(unit + 0x20u), 0x28);
+        run_page_text_9e508(EF_S16(unit + 0x20u), 0x28);
 }
 
 /* 0x57620, 48 bytes. */
@@ -384,7 +384,7 @@ void process_entries_62504(void)
 /* 0x65d18, 12 bytes. */
 void store_631bc_65d18(void)
 {
-    EF_U16(0x001a8240u) = (uint16_t)guest_fn_631bc();
+    EF_U16(0x001a8240u) = (uint16_t)next_round_robin_record();
 }
 
 /* 0x689f0, 56 bytes. Copy the 20 three-byte entries of table 0x1f6eac to 0x1f6ef4. */
@@ -409,7 +409,7 @@ void request_68a2c(void)
 /* 0x73d1c, 52 bytes. Clear a unit flag one time in five. */
 void clear_unit_flag_73d1c(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
 
     if (unit == 0)
         return;

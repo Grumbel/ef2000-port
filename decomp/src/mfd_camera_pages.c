@@ -221,7 +221,7 @@ static void place_seeker_camera(void)
     g_scene_input_high.x = (int16_t)(g_scene_input_triplet.x >> 16);
     g_scene_input_high.y = (int16_t)(g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (int16_t)(g_scene_input_triplet.z >> 16);
-    guest_fn_c4654((uint32_t)-g_palette_index_y, (uint32_t)-(g_tactical_view_yaw + g_seeker_yaw),
+    set_params_and_run_c4654((uint32_t)-g_palette_index_y, (uint32_t)-(g_tactical_view_yaw + g_seeker_yaw),
                    (uint32_t)-(g_palette_index_x + g_seeker_pitch));
 }
 

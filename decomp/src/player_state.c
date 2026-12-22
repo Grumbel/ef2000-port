@@ -131,14 +131,14 @@ void step_player_unit_6c488(void)
     case CLASS_RANDOM_0:
     case CLASS_RANDOM_2:
     case CLASS_RANDOM_13:
-        if ((uint16_t)half_word_9c960() % 100u == 0u && state_may_hand_over() && guest_fn_6aeb4(PLAYER_SLOT))
+        if ((uint16_t)half_word_9c960() % 100u == 0u && state_may_hand_over() && choose_fighter_target_6aeb4(PLAYER_SLOT))
             unit_owner_update_6b344((uint32_t)(int32_t)PLAYER_SLOT);
         break;
     case CLASS_RUN_770D4:
         update_linked_unit_slots_770d4(PLAYER_SLOT);
         break;
     case CLASS_TARGET_TYPE:
-        if (state_may_hand_over() && guest_fn_6aeb4(PLAYER_SLOT)) {
+        if (state_may_hand_over() && choose_fighter_target_6aeb4(PLAYER_SLOT)) {
             ef_addr32 target = lookup_filtered_indexed_object((int16_t)EF_U16(PLAYER_UNIT + UNIT_TARGET));
 
             type = unit_type_6c488(PLAYER_UNIT);

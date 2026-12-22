@@ -64,9 +64,9 @@ double terrain_pitch_limit_82478(int16_t unit, double depth)
         double slope;
 
         distance += (double)(((int32_t)step + 1) * PROBE_STEP);
-        point[0] = guest_fn_b45a2(EF_F64(object + UNIT_HEADING)) * distance +
+        point[0] = cos_b45a2(EF_F64(object + UNIT_HEADING)) * distance +
                    EF_F64(object + UNIT_X);
-        point[1] = guest_fn_b45ac(EF_F64(object + UNIT_HEADING)) * distance +
+        point[1] = sin_b45ac(EF_F64(object + UNIT_HEADING)) * distance +
                    EF_F64(object + UNIT_Y);
         point[2] = EF_F64(object + UNIT_Z);
         ground = lookup_scaled_cell_7b040(ef_guest_address(point));

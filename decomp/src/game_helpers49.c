@@ -44,7 +44,7 @@ void track_closer_object_8f3f4(ef_addr32 object, ef_addr32 other)
 /* 0x8f930, 181 bytes. Publish the current entry position of the player's unit through the 0x831a0 block. */
 void publish_entry_position_8f930(void)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     ef_addr32 block;
     ef_addr32 owner;
     uint32_t offset;
@@ -75,7 +75,7 @@ void fade_effect_slots_8fc24(void)
 
         if (life > 0) {
             EF_U16(slot + 0x14u) = (uint16_t)(life - (int16_t)g_simulation_tick_step);
-            guest_fn_a0ea8((int32_t)EF_U32(slot + 0x14u) >> 16, (uint32_t)(int32_t)(int16_t)(-(int16_t)EF_U16(slot + 0xcu)),
+            set_record_words((int32_t)EF_U32(slot + 0x14u) >> 16, (uint32_t)(int32_t)(int16_t)(-(int16_t)EF_U16(slot + 0xcu)),
                            (int32_t)EF_U32(slot + 0xcu) >> 16, 0);
             guest_fn_9e0c4((int32_t)EF_U32(slot + 0x14u) >> 16, EF_U32(slot) << 8, EF_U32(slot + 4u) << 8,
                            EF_U32(slot + 8u) << 8);
@@ -99,14 +99,14 @@ void name_formation_units_8fcec(int16_t player)
         return;
     slot = owner;
     for (i = 0; (int32_t)i < (int32_t)EF_U8(owner + 0x4fu); i++) {
-        ef_addr32 unit = guest_fn_7489c((int32_t)EF_U32(slot + 0x4eu) >> 16);
+        ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_U32(slot + 0x4eu) >> 16);
 
         if (unit == 0)
             ui_report_missing_record(0x0018aa48u);
         slot += 2u;
         copy_string_9d749(unit + 0x2bu, EF_U32(0x0012b1a8u + table_offset));
         table_offset += 8u;
-        EF_U32(unit + 0x3fu) = guest_fn_81354(unit + 0x2bu);
+        EF_U32(unit + 0x3fu) = find_named_entry_81354(unit + 0x2bu);
     }
 }
 
@@ -137,7 +137,7 @@ void load_record_table_8fe58(void)
     EF_U16(0x00211acau) = EF_U16(block + 2u);
     cursor = block + 4u;
     while (i < 0x32) {
-        uint16_t size = (uint16_t)guest_fn_8fdb8(cursor);
+        uint16_t size = (uint16_t)record_type_size_8fdb8(cursor);
 
         if (size == 0)
             return;

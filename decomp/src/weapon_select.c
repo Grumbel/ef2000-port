@@ -37,7 +37,7 @@ double pick_best_weapon_16bac(int32_t record_index, ef_addr32 kind_out,
         id = EF_U16(g_world_grid_base + record_offset + slot_offset + 80u);
         if (id == 255u || id == 0u)
             continue;
-        unit = guest_fn_7489c((int32_t)(int16_t)id);
+        unit = lookup_filtered_indexed_object((int32_t)(int16_t)id);
         if (unit == 0u)
             continue;
         entry = unit + 411u;

@@ -10,13 +10,13 @@
 /* 0x7dec, 85 bytes. */
 uint32_t apply_slot_7dec(int16_t unit_id, uint8_t table, uint8_t index)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
     ef_addr32 entry;
 
     if (unit == 0)
         return 0;
     entry = g_route_roster + (uint32_t)table * 34u;
-    return guest_fn_7d20(unit + 0x49u, EF_U32(entry + 0x16u) + (uint32_t)index * 56u);
+    return point_in_oriented_box_7d20(unit + 0x49u, EF_U32(entry + 0x16u) + (uint32_t)index * 56u);
 }
 
 /* 0x7e44, 164 bytes. Place unit UNIT_ID of table TABLE at its roster slot
@@ -30,14 +30,14 @@ void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table)
     ef_addr32 entry;
     uint8_t slot;
 
-    if (guest_fn_7489c(unit_id) == 0)
+    if (lookup_filtered_indexed_object(unit_id) == 0)
         return;
     slot = (uint8_t)pick_roster_slot_7bc0((uint32_t)(int32_t)unit_id, table);
     if (slot == 0xff)
         return;
     scaled_entry_point_7ca8(ef_guest_address(pos), table, slot);
     entry = EF_U32(g_route_roster + (uint32_t)table * 34u + 0x1eu) + (uint32_t)slot * 25u;
-    guest_fn_6d38c(unit_id, ef_guest_address(pos),
+    place_object_6d38c(unit_id, ef_guest_address(pos),
                    wrap_angle_b42f0(*(double *)ef_guest_memory_ptr(entry + 4u)), 0.0, 0.0, 0.0, -1.0, 0xc);
 }
 
@@ -53,7 +53,7 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
 {
     double pos[3]; /* x and z here; 0x6d38c fills in the height */
     double heading, scale, c, s, along;
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
     ef_addr32 entry, cells, offset;
     int32_t depth;
     uint8_t slot = 0xff;
@@ -72,8 +72,8 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
 
     heading = sub_entry_value_81ec(table, slot);
     entry = g_route_roster + (uint32_t)table * 34u;
-    pos[0] = guest_fn_b4230(EF_S32(entry + 0xau) >> 16);
-    pos[1] = guest_fn_b4230(EF_S32(entry + 6u) >> 16);
+    pos[0] = word_to_scaled_b4230(EF_S32(entry + 0xau) >> 16);
+    pos[1] = word_to_scaled_b4230(EF_S32(entry + 6u) >> 16);
     cells = EF_U32(entry + 0x16u) + (uint32_t)slot * 0x38u;
     scale = *(double *)ef_guest_memory_ptr(0x001803f8u);
     pos[0] = (double)EF_S32(cells + 0xcu) * scale + pos[0];
@@ -82,11 +82,11 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
     depth = -EF_S32(cells + 0x10u) / 2 * 3 / 4;
     offset = 0x00197270u + (uint32_t)EF_U8(unit + 0x2au) * 16u;
     along = (double)depth + *(double *)ef_guest_memory_ptr(offset);
-    c = guest_fn_b45a2(heading);
-    s = guest_fn_b45ac(heading);
+    c = cos_b45a2(heading);
+    s = sin_b45ac(heading);
     pos[0] = along * c + -s * *(double *)ef_guest_memory_ptr(offset + 8u) + pos[0];
     pos[1] = along * s + c * *(double *)ef_guest_memory_ptr(offset + 8u) + pos[1];
-    guest_fn_6d38c(unit_id, ef_guest_address(pos), heading, 0.0, 0.0, 0.0, -1.0, 0xa);
+    place_object_6d38c(unit_id, ef_guest_address(pos), heading, 0.0, 0.0, 0.0, -1.0, 0xa);
 }
 
 /* 0x825c, 92 bytes. Find the first free slot of table al (0xfe if all are used, 0xff if none usable). */
@@ -154,7 +154,7 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
         return;
     }
     member = EF_S16(unit + UNIT_MEMBERS + 2u * EF_U8(slot + TSLOT_MEMBER));
-    object = guest_fn_7489c((int16_t)member);
+    object = lookup_filtered_indexed_object((int16_t)member);
     slot = table_slot(table, index);
 
     switch (EF_U8(slot + TSLOT_PHASE)) {
@@ -342,8 +342,8 @@ void clear_part_flags_266f8(ef_addr32 object)
 {
     uint8_t i;
 
-    guest_fn_26744(object);
-    guest_fn_26960(object);
+    steer_record_26744(object);
+    update_record_speed_26960(object);
     for (i = 0; i < EF_U8(0x00123819u + (uint32_t)EF_U8(object + 0x3au) * 0xa4u); i++) {
         EF_U8(EF_U32(object + 0x48u) + (uint32_t)i * 0x44u + 0x16u) &= 0xfbu;
         update_scene_weapon_26b60(EF_S16(object + 0x16u), i);
@@ -353,9 +353,9 @@ void clear_part_flags_266f8(ef_addr32 object)
 /* 0x2888c, 60 bytes. Largest of three magnitudes (via cf94a). */
 uint32_t max_magnitude_2888c(uint32_t a, uint32_t b, uint32_t c)
 {
-    uint32_t pick = (int32_t)guest_fn_cf94a(a) > (int32_t)guest_fn_cf94a(b) ? a : b;
-    uint32_t big = guest_fn_cf94a(pick);
-    uint32_t last = guest_fn_cf94a(c);
+    uint32_t pick = (int32_t)abs_cf94a(a) > (int32_t)abs_cf94a(b) ? a : b;
+    uint32_t big = abs_cf94a(pick);
+    uint32_t last = abs_cf94a(c);
 
     if ((int32_t)big > (int32_t)last)
         return big;
@@ -366,7 +366,7 @@ uint32_t max_magnitude_2888c(uint32_t a, uint32_t b, uint32_t c)
 uint8_t try_assign_2b508(int16_t unit_id)
 {
     ef_addr32 unit = g_world_grid_base + (uint32_t)((int32_t)unit_id * 0xca);
-    int16_t result = (int16_t)guest_fn_2c454(unit + 0x61u, EF_S16(unit + 0x15u), 5, 1);
+    int16_t result = (int16_t)find_nearest_object_2c454(unit + 0x61u, EF_S16(unit + 0x15u), 5, 1);
 
     if (result == 0xff)
         return 0;
@@ -397,7 +397,7 @@ uint32_t find_linked_unit_2bb64(int16_t unit_id)
 /* 0x33e78, 109 bytes. */
 void update_buttons_33e78(void)
 {
-    ef_addr32 button = guest_fn_a46cc(0x00182d6cu);
+    ef_addr32 button = find_named_or_abort_a46cc(0x00182d6cu);
     uint8_t flag = 1;
 
     guest_fn_33630();
@@ -405,14 +405,14 @@ void update_buttons_33e78(void)
         flag = 0;
     guest_fn_a73cc(button, 0x00182d78u, flag);
     guest_fn_a73cc(button, 0x00182d80u, (uint32_t)(flag ^ 1u));
-    guest_fn_a4cb4(EF_U8(button + 0x10u));
+    activate_widget_a4cb4(EF_U8(button + 0x10u));
     apply_a4cb4_a4d90(0x00182d88u);
 }
 
 /* Shared body of the four button-pair helpers below. */
 static void set_button_pair(ef_addr32 key, uint32_t mode, uint32_t flag)
 {
-    ef_addr32 button = guest_fn_a46cc(key);
+    ef_addr32 button = find_named_or_abort_a46cc(key);
 
     if (button == 0)
         return;

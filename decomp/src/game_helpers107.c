@@ -30,7 +30,7 @@ void dispatch_record_event_1e0ec(ef_addr32 rec, int16_t value)
     vec[2] = EF_S32(rec + 0x11u) >> 8;
     code = (int16_t)guest_fn_39548_x(rec, 0xf, (int32_t)value);
     if (code != -1)
-        guest_fn_1d5cc((uint32_t)(uintptr_t)vec, (int32_t)code);
+        dispatch_two_object_events((uint32_t)(uintptr_t)vec, (int32_t)code);
 }
 
 /* 0x11004b, 91 bytes. DOS get-time call (int 21h, AH=2Ch) converted to hundredths of a second since midnight. */

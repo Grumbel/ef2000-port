@@ -23,7 +23,7 @@ ef_addr32 alloc_stream_buffer_10f071(ef_addr32 stream)
         else
             EF_U32(stream + 0x14u) = 0x1000;
     }
-    EF_U32(stream + 8u) = guest_fn_fc795(EF_U32(stream + 0x14u));
+    EF_U32(stream + 8u) = allocate_heap_fc795(EF_U32(stream + 0x14u));
     if (EF_U32(stream + 8u) == 0) {
         EF_U32(stream + 0x14u) = 1;
         EF_U32(stream + 8u) = stream + 0x18u;
@@ -62,13 +62,13 @@ void strip_extension_113c24(ef_addr32 path)
     uint32_t i;
     uint32_t length;
 
-    guest_fn_9d749(0x0017e1d8u, path);
-    length = guest_fn_b1b8b(0x0017e1d8u);
+    copy_string_9d749(0x0017e1d8u, path);
+    length = strlen_ds(0x0017e1d8u);
     for (i = length - 1u; i != 0; i--) {
         uint8_t c = EF_U8(0x0017e1d8u + i);
 
         if (c == 0x5c) {
-            length = guest_fn_b1b8b(0x0017e1d8u) - 1u;
+            length = strlen_ds(0x0017e1d8u) - 1u;
             if (i == length)
                 EF_U8(0x0017e1d8u + length) = 0;
             return;
@@ -131,13 +131,13 @@ int32_t ring_pop_1184c4(ef_addr32 record)
     ring = EF_U32(record + 0xau);
     if (EF_S16(ring + 4u) <= 0)
         return -1;
-    guest_fn_11f2d3();
+    disable_interrupts_11f2d3();
     value = EF_U8(EF_U32(record + 0xeu) + (uint32_t)(int32_t)EF_S16(ring));
     EF_U16(ring) = (uint16_t)(EF_U16(ring) + 1u);
     if (EF_U16(ring) == EF_U16(ring + 6u))
         EF_U16(ring) = 0;
     EF_U16(ring + 4u) = (uint16_t)(EF_U16(ring + 4u) - 1u);
-    guest_fn_11f2d5();
+    enable_interrupts_11f2d5();
     return (int32_t)value;
 }
 
@@ -150,7 +150,7 @@ void serial_reset_1185ec(ef_addr32 record)
 
     if (port == 0)
         return;
-    guest_fn_11f2d3();
+    disable_interrupts_11f2d3();
     ring = EF_U32(record);
     EF_U16(ring + 4u) = 0;
     EF_U16(ring) = 0;
@@ -161,11 +161,11 @@ void serial_reset_1185ec(ef_addr32 record)
     EF_U16(ring + 2u) = 0;
     state = EF_U32(record + 0x2cu);
     EF_U16(state + 4u) = (uint16_t)(EF_U16(state + 4u) & 0xfffdu);
-    (void)guest_fn_9c430(EF_U32(record + 0x1cu) + 5u);
-    (void)guest_fn_9c430(EF_U32(record + 0x1cu) + 6u);
-    (void)guest_fn_9c430(EF_U32(record + 0x1cu) + 2u);
-    (void)guest_fn_9c430(EF_U32(record + 0x1cu));
-    guest_fn_11f2d5();
+    (void)(uint8_t)inp_9c430(EF_U32(record + 0x1cu) + 5u);
+    (void)(uint8_t)inp_9c430(EF_U32(record + 0x1cu) + 6u);
+    (void)(uint8_t)inp_9c430(EF_U32(record + 0x1cu) + 2u);
+    (void)(uint8_t)inp_9c430(EF_U32(record + 0x1cu));
+    enable_interrupts_11f2d5();
 }
 
 /* 0x118664, 47 bytes. Set or clear the hardware-flow flag of a serial record. */
@@ -192,7 +192,7 @@ void serial_set_dtr_118694(ef_addr32 record, uint32_t enable)
 
     if (port == 0)
         return;
-    value = guest_fn_9c430(port + 4u);
+    value = (uint8_t)inp_9c430(port + 4u);
     value = enable != 0 ? (value | 1u) & 0xffu : (value & 0xfeu);
     outp_117b0c(EF_U32(record + 0x1cu) + 4u, value);
 }
@@ -205,7 +205,7 @@ void serial_set_rts_1186cc(ef_addr32 record, uint32_t enable)
 
     if (port == 0)
         return;
-    value = guest_fn_9c430(port + 4u);
+    value = (uint8_t)inp_9c430(port + 4u);
     value = enable != 0 ? (value | 2u) & 0xffu : (value & 0xfdu);
     outp_117b0c(EF_U32(record + 0x1cu) + 4u, value);
 }

@@ -56,11 +56,11 @@ uint8_t refresh_selection_3d74(void)
     uint8_t changed = 0; /* ORIGINAL BUG: the unchanged path returns an uninitialised DL. */
     uint32_t owner = (uint32_t)((int32_t)EF_U32(0x0019707fu) >> 16);
     ef_addr32 record = g_world_grid_base + owner * 0xcau;
-    uint8_t state = (uint8_t)guest_fn_3aa8(EF_U8(record + 0x1au));
+    uint8_t state = (uint8_t)map_code_3aa8(EF_U8(record + 0x1au));
 
     record = g_world_grid_base + (uint32_t)((int32_t)EF_U32(0x0019707fu) >> 16) * 0xcau;
     if (EF_U8(record + 0x1au) == 2)
-        state = (uint8_t)guest_fn_3b1c(EF_U8(g_aid_player + 0x16du));
+        state = (uint8_t)map_code_3b1c(EF_U8(g_aid_player + 0x16du));
     if (state != EF_U8(0x00197080u)) {
         EF_U8(0x0019707fu) = EF_U8(0x00196fcau + state);
         EF_U8(0x00197080u) = state;
@@ -72,7 +72,7 @@ uint8_t refresh_selection_3d74(void)
 /* 0x7b38, 134 bytes. True when the unit's slot entry matches its type and refers to it (or to anyone). */
 uint8_t slot_matches_unit_7b38(uint8_t group, uint8_t slot, int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     ef_addr32 entry;
     int16_t target;
 

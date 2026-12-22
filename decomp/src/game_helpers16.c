@@ -21,7 +21,7 @@ void confirm_dialog_277d8(int16_t slot)
 
     guest_fn_dd370(0, 0x6b, 0x87, 0x0018217cu);
     guest_fn_dd370(0x9c, 0x6a, 0x86, 0x001821b4u);
-    guest_fn_dc250();
+    toggle_page_dc250();
     g_key_scancode = 0;
     do {
         key = poll_key_scancode();
@@ -39,7 +39,7 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
     for (i = 0; i < 7; i++) {
         ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca);
         int16_t id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
-        ef_addr32 unit = guest_fn_7489c((int32_t)id);
+        ef_addr32 unit = lookup_filtered_indexed_object((int32_t)id);
 
         if (unit == 0)
             continue;
@@ -116,7 +116,7 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
 /* 0x2b444, 194 bytes. Send a command to a unit, then pair it with each accepting unit of its owner. */
 void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     int16_t i;
 
     if (unit == 0)
@@ -125,12 +125,12 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
     for (i = 0; i < 7; i++) {
         ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
         int16_t peer_id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
-        ef_addr32 peer = guest_fn_7489c((int32_t)peer_id);
+        ef_addr32 peer = lookup_filtered_indexed_object((int32_t)peer_id);
 
         if (peer == 0 || peer == unit)
             continue;
         if (EF_U8(peer + 0x18du) == 0 || kind == 1 || kind == 7)
-            guest_fn_474b8((int32_t)unit_id, (int32_t)peer_id, kind);
+            report_unit_contact_474b8((int32_t)unit_id, (int32_t)peer_id, kind);
     }
 }
 
@@ -140,20 +140,20 @@ uint8_t owner_check_fails_2c6dc(int16_t owner)
     uint8_t type = EF_U8(g_world_grid_base + (uint32_t)((int32_t)owner * 0xca) + 0x1bu);
 
     if (type == 0 || type == 0xd) {
-        if (guest_fn_2c0ec((int32_t)owner) & 0xffu)
+        if (grid_has_cross_object_relation((int32_t)owner) & 0xffu)
             return 0;
     } else if (type == 2) {
-        int16_t mapped = (int16_t)guest_fn_2bbd0((int32_t)owner);
+        int16_t mapped = (int16_t)find_grid_neighbor_with_detail((int32_t)owner);
 
-        if (guest_fn_2bfcc((int32_t)mapped) & 0xffu)
+        if (row_has_active_unit_2bfcc((int32_t)mapped) & 0xffu)
             return 0;
-        if (guest_fn_2bfcc((int32_t)owner) & 0xffu)
+        if (row_has_active_unit_2bfcc((int32_t)owner) & 0xffu)
             return 0;
     } else if (type == 9) {
-        if (guest_fn_2c17c((int32_t)owner) & 0xffu)
+        if (has_enemy_link_2c17c((int32_t)owner) & 0xffu)
             return 0;
     } else {
-        if (guest_fn_2bfcc((int32_t)owner) & 0xffu)
+        if (row_has_active_unit_2bfcc((int32_t)owner) & 0xffu)
             return 0;
     }
     return 1;

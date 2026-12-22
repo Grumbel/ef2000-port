@@ -149,7 +149,7 @@ void AcceptCustom(void)
     centre_x = centre != 0 ? (uint32_t)(int32_t)EF_S16(centre) << 16 : 0u;
     rotate_offset_c8d30(centre_x, (uint32_t)lift << 16, 0xfffb0000u, 0xea02u, 0u,
                         (uint32_t)(int32_t)truncate_9d72c((double)g_enemy_view_detail * (2.0 / 3.0)));
-    guest_fn_c4654(0u, 0u, 0xea02u);
+    set_params_and_run_c4654(0u, 0u, 0xea02u);
     set_record_words(g_enemy_view_page, EF_U16(VIEW_ANGLE_ROLL), EF_U16(VIEW_ANGLE_YAW),
                      EF_U16(VIEW_ANGLE_PITCH));
     render_page_9e0c4((uint32_t)(int32_t)g_enemy_view_page, 0u, (uint32_t)lift << 16, 0u);
@@ -236,7 +236,7 @@ static void show_weapon_image(ef_addr32 dialog, ef_addr32 name, ef_addr32 buffer
 {
     if (name == 0u)
         return;
-    guest_fn_c36b4(name, 0u, 0u, width, height, buffer);
+    draw_iff_to_buffer_c36b4(name, 0u, 0u, width, height, buffer);
     set_widget_params_a5b1c(dialog, buffer, width, height, width);
 }
 

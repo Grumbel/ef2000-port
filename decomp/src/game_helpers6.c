@@ -10,7 +10,7 @@
 /* 0x624f4, 16 bytes. */
 void refresh_all_624f4(void)
 {
-    guest_fn_6454c();
+    apply_runtime_word_forward();
     collect_node_contacts_62edc();
     collect_view_contacts_62b84();
 }
@@ -18,7 +18,7 @@ void refresh_all_624f4(void)
 /* 0x7556c, 90 bytes. Return the pointer or value associated with the unit's slot. */
 uint32_t unit_slot_value_7556c(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
     uint8_t slot;
 
     if (unit == 0)
@@ -58,16 +58,16 @@ void expand_table_7632c(void)
 void pool_append_7a51c(ef_addr32 text)
 {
     copy_string_9d749(g_buffer_cursor, text);
-    g_buffer_cursor = g_buffer_cursor + guest_fn_b1b8b(text) + 1u;
-    guest_fn_7a480();
+    g_buffer_cursor = g_buffer_cursor + strlen_ds(text) + 1u;
+    check_buffer_capacity();
 }
 
 /* 0x7a54c, 54 bytes. Copy the pool string into 0x1f8f14 and advance the pool. */
 ef_addr32 pool_take_7a54c(void)
 {
     copy_string_9d749(0x001f8f14u, g_buffer_cursor);
-    g_buffer_cursor = g_buffer_cursor + guest_fn_b1b8b(0x001f8f14u) + 1u;
-    guest_fn_7a480();
+    g_buffer_cursor = g_buffer_cursor + strlen_ds(0x001f8f14u) + 1u;
+    check_buffer_capacity();
     return 0x001f8f14u;
 }
 
@@ -84,9 +84,9 @@ void flush_pool_7a5bc(void)
 void alloc_buffers_7b3c8(void)
 {
     if (g_active_plane_low == 0)
-        g_active_plane_low = guest_fn_e29e8(0x27100u);
+        g_active_plane_low = arena_take_e29e8(0x27100u);
     if (g_active_plane_high == 0)
-        g_active_plane_high = guest_fn_e29e8(0x27100u);
+        g_active_plane_high = arena_take_e29e8(0x27100u);
 }
 
 /* 0x7eec4, 50 bytes. */
@@ -97,8 +97,8 @@ void reset_menu_7eec4(void)
     EF_U8(0x001f9094u) = 0;
     EF_U8(0x001f9098u) = 0;
     if (menu != 0)
-        guest_fn_d76f4(EF_U32(menu + 0x58u), 0x5622);
-    guest_fn_802ac(0x16);
+        set_word_d76f4(EF_U32(menu + 0x58u), 0x5622);
+    ui_release_matching_control(0x16);
 }
 
 /* 0x802e0, 52 bytes. */
@@ -107,7 +107,7 @@ void show_menu_item_802e0(int16_t item)
     if (g_mode_output_a == 0 || item == 0x47)
         return;
     ui_dispatch_indexed_control(0xa, (int32_t)item, 0,
-                                (int32_t)guest_fn_d771c(EF_U32(g_ui_control_table + (uint32_t)((int32_t)item * 4))));
+                                (int32_t)get_high_word_d771c(EF_U32(g_ui_control_table + (uint32_t)((int32_t)item * 4))));
 }
 
 /* 0x80314, 62 bytes. */
@@ -147,7 +147,7 @@ uint8_t advance_state_8461c(void)
 /* 0x84a80, 60 bytes. Does the unit own a slot of kind 0x21 or 0x22? */
 uint8_t unit_has_slot_84a80(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
     int16_t i;
 
     if (unit == 0)
@@ -184,7 +184,7 @@ void process_ring_880c8(void)
         ef_addr32 next = EF_U32(node + 0x34u);
 
         if (EF_U8(node + 0x42u) == 1u)
-            guest_fn_878c8(node);
+            release_object_878c8(node);
         node = next;
     }
 }
@@ -196,7 +196,7 @@ void activate_8965c(ef_addr32 object)
     g_preview_approach_phase = 0;
     EF_U8(object + 0x58u) = 1;
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S16(object + 0x2eu), 3);
+        run_page_text_9e508(EF_S16(object + 0x2eu), 3);
     step_flight_object_8a318(object);
 }
 
@@ -211,7 +211,7 @@ void activate_89990(ef_addr32 object)
     if (kind == 5 || kind == 8)
         EF_U8(object + 0x58u) = 0;
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S16(object + 0x2eu), 3);
+        run_page_text_9e508(EF_S16(object + 0x2eu), 3);
     step_flight_object_8a318(object);
 }
 
@@ -230,29 +230,29 @@ uint8_t table_contains_8c064(uint32_t value)
 /* 0x8d554, 70 bytes. */
 void maybe_retarget_8d554(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
 
     if (unit == 0 || EF_U8(unit + 0x16cu) != 0xe)
         return;
     if (EF_U16(unit + 0x18u) != (uint16_t)g_world_grid_marker && EF_S16(unit + 0x18u) != 0xff)
         return;
-    guest_fn_725dc(unit_id);
+    park_on_carrier_725dc(unit_id);
 }
 
 /* 0x94880, 68 bytes. */
 void update_view_94880(ef_addr32 argument)
 {
-    ef_addr32 unit = guest_fn_7489c(g_watched_unit);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
-    if ((guest_fn_9125c(EF_S16(unit + 0x20u)) & 0xffffu) != 0)
-        g_view_data_word = (uint16_t)guest_fn_9125c(EF_S16(unit + 0x20u));
-    guest_fn_9457c(unit, argument);
+    if (((uint32_t)scene_lookup_named_word(EF_S16(unit + 0x20u)) & 0xffffu) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S16(unit + 0x20u));
+    update_scene_camera_9457c(unit, argument);
 }
 
 /* 0x98280, 31 bytes. */
 void reset_mode_98280(void)
 {
-    guest_fn_980e8(g_active_sound_slot);
+    reset_sound_slot_980e8(g_active_sound_slot);
     g_sound_slot_selected = 0;
     g_active_sound_slot = 4;
 }
@@ -272,7 +272,7 @@ void select_handlers_982a0(void)
 /* 0x984f0, 25 bytes. Allocate size bytes and clear them. */
 ef_addr32 alloc_zeroed_984f0(uint32_t size)
 {
-    ef_addr32 block = guest_fn_e29e8(size);
+    ef_addr32 block = arena_take_e29e8(size);
 
     guest_fn_b3fb0(block, 0, size);
     return block;

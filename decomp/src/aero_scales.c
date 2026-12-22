@@ -34,7 +34,7 @@ void update_aero_scales_e6e58(void)
         copy_double(0x00432bd8u, 0x00432bb0u);
         if (g_control_sink_angle_limit < EF_F64(0x00432bc0u))
             EF_F64(0x00432bd8u) =
-                (1.0 + guest_fn_b45ac(((g_control_sink_angle_limit - EF_F64(0x00432bb8u)) * EF_F64(0x00190becu) /
+                (1.0 + sin_b45ac(((g_control_sink_angle_limit - EF_F64(0x00432bb8u)) * EF_F64(0x00190becu) /
                                         (EF_F64(0x00432bc0u) - EF_F64(0x00432bb8u)) +
                                         EF_F64(0x00190bf4u)) *
                                        EF_F64(0x00190bfcu))) *
@@ -45,7 +45,7 @@ void update_aero_scales_e6e58(void)
         g_model_mode_flags[29] = 1u;
     if (g_model_mode_flags[29] != 0u) {
         derive_geometry_records_109ec0();
-        guest_fn_10a220();
+        update_flight_coefficients_10a220();
     }
     if (g_control_dynamic_mode == 0u) {
         copy_double(0x00432be8u, 0x00432ba8u);

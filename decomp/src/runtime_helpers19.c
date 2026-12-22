@@ -84,7 +84,7 @@ uint32_t parse_enum_ec3c(void)
 
     read_parser_token();
     for (i = 0; i < 13; i++) {
-        if (guest_fn_a4380(0x00197abeu, EF_U32(0x00133304u + i * 4u)) == 0)
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x00133304u + i * 4u)) == 0)
             return i;
     }
     guest_report_parser_enum_error(0x00180ddcu, 0x00197abeu, g_parser_error_context);
@@ -101,7 +101,7 @@ uint32_t parse_enum_eea0(void)
     read_parser_token();
     read_parser_token();
     for (i = 0; i < 0x25; i++) {
-        if (guest_fn_a4380(0x00197abeu, EF_U32(0x001335a0u + (uint32_t)((int32_t)i * 4))) == 0)
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x001335a0u + (uint32_t)((int32_t)i * 4))) == 0)
             return (uint32_t)(int32_t)i;
     }
     guest_report_parser_enum_error(0x00180ec4u, 0x00197abeu, g_parser_error_context);
@@ -115,7 +115,7 @@ uint32_t parse_enum_ef98(void)
 
     read_parser_token();
     for (i = 0; i < 3; i++) {
-        if (guest_fn_a4380(0x00197abeu, EF_U32(0x00132cc4u + i * 4u)) == 0)
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x00132cc4u + i * 4u)) == 0)
             return i;
     }
     guest_report_parser_enum_error(0x00180efcu, 0x00197abeu, g_parser_error_context);
@@ -129,7 +129,7 @@ uint32_t parse_enum_f0ec(void)
 
     read_parser_token();
     for (i = 0; i < 6; i++) {
-        if (guest_fn_a4380(0x00197abeu, EF_U32(0x00132d1cu + i * 4u)) == 0)
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x00132d1cu + i * 4u)) == 0)
             return i;
     }
     guest_report_parser_enum_error(0x00180f34u, 0x00197abeu, g_parser_error_context);
@@ -144,7 +144,7 @@ uint32_t read_record_list_f038(ef_addr32 list)
 
     read_parser_line();
     read_parser_token();
-    count = (int16_t)guest_fn_e95c();
+    count = (int16_t)read_parser_integer();
     EF_U16(list) = (uint16_t)count;
     EF_U32(list + 2u) = guest_allocate_parser_text((uint32_t)((int32_t)count * 17), 0);
     if ((int16_t)EF_U16(list) > 0) {
@@ -167,7 +167,7 @@ uint32_t read_group_list_f08c(ef_addr32 list)
     read_parser_line();
     read_parser_token();
     read_parser_token();
-    count = (int16_t)guest_fn_e95c();
+    count = (int16_t)read_parser_integer();
     EF_U16(list + 1u) = (uint16_t)count;
     EF_U32(list + 3u) = guest_allocate_parser_text((uint32_t)((int32_t)count * 6), 0);
     if ((int16_t)EF_U16(list + 1u) > 0) {

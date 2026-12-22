@@ -141,7 +141,7 @@ void execute_script_branch_a9130(ef_addr32 record)
     strcat_9ca57(local, local + 0x7cu);
     index = 0u;
     /* Re-evaluate strlen each iteration, as in the original. */
-    while (index < guest_fn_b1b8b(local)) {
+    while (index < strlen_ds(local)) {
         uint32_t c = EF_U8(local + index);
 
         index++;

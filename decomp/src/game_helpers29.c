@@ -31,7 +31,7 @@ void send_chat_line_56ccc(void)
 
     if (g_device_event_mode == 0)
         return;
-    if (guest_fn_b1b8b(0x001971b4u) == 0)
+    if (strlen_ds(0x001971b4u) == 0)
         return;
     if (EF_U16(0x001a662eu) == 0)
         return;
@@ -51,7 +51,7 @@ void send_chat_line_56ccc(void)
 /* 0x73924, 63 bytes. Release a unit's current entry and clear its pending slot id if it matches. */
 void release_pending_73924(int16_t unit_id, int16_t slot_id)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
 
     if (unit == 0)
         return;
@@ -97,7 +97,7 @@ void copy_page_byte_a0b98(int16_t from, int16_t row, int16_t to)
     if (EF_U16(0x00132ad2u) == 0xffffu)
         return;
     dest = (ef_addr32)((int32_t)row * 29) + g_active_page_record_data + 0xbu;
-    source = guest_fn_b3f58((int32_t)EF_U32(0x00132ad0u) >> 16) + 0xbu + (uint32_t)(int32_t)to;
+    source = lookup_id_b3f58((int32_t)EF_U32(0x00132ad0u) >> 16) + 0xbu + (uint32_t)(int32_t)to;
     EF_U8(dest + (uint32_t)(int32_t)from + 0x14u) = EF_U8(source + 0x14u);
 }
 
@@ -112,9 +112,9 @@ void refresh_flagged_object_a4b08(ef_addr32 object)
         return;
     if ((EF_U8(object + 0x3bu) & 4u) == 0)
         return;
-    guest_fn_a4a94(EF_U8(object + 0x10u));
-    guest_fn_a499c(EF_U8(object + 0x10u));
-    guest_fn_a6038();
+    remove_entry_and_children_a4a94(EF_U8(object + 0x10u));
+    append_entry_and_children_a499c(EF_U8(object + 0x10u));
+    redraw_entries_a6038();
 }
 
 /* 0xdf2b0, 51 bytes. Divide 115200 by the table entry for the current rate index. */
@@ -133,7 +133,7 @@ void release_saved_handle_e3b58(void)
     int32_t handle = EF_S32(0x0015f8fcu);
 
     if (handle != -1) {
-        guest_fn_a7990((uint32_t)handle);
+        close_handle_a7990((uint32_t)handle);
         EF_S32(0x0015f8fcu) = -1;
     }
 }
@@ -178,7 +178,7 @@ void draw_text_f29ec(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
         uint32_t glyph = (uint32_t)EF_U8(text) - 0x20u;
 
         text++;
-        guest_fn_f2960(color, x, y, glyph);
+        draw_glyph_6x6_f2960(color, x, y, glyph);
         x += 6u;
     } while (EF_U8(text) != 0);
 }
@@ -189,7 +189,7 @@ void remember_request_f41a8(void)
     if (EF_U8(0x00137206u) == 0)
         return;
     EF_U32(0x00161e2cu) = (uint32_t)((int32_t)EF_U32(0x00426124u) >> 16);
-    guest_fn_de4b0();
+    mouse_request_de4b0();
 }
 
 /* 0xf41c4, 22 bytes. With the flag set, apply the saved request value. */

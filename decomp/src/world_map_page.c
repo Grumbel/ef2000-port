@@ -156,7 +156,7 @@ void draw_map_view_from_above(void)
     g_scene_input_high.x = (int16_t)(g_scene_input_triplet.x >> 16);
     g_scene_input_high.y = (int16_t)(g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (int16_t)(g_scene_input_triplet.z >> 16);
-    guest_fn_c4654(0, 0, 0xc000);
+    set_params_and_run_c4654(0, 0, 0xc000);
     draw_tile_window_7ac74(0, g_player_x, (uint32_t)g_map_view_height, g_player_y, 0);
     fill_rect_ceccc(0xe0, left, top, right, bottom);
     if (g_map_view_ready != 0)

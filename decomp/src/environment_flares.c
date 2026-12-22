@@ -33,7 +33,7 @@ void env_sun_flare_db4d4(void)
     guest_fn_df26f_x(env_take_line_090(), 0x0019035cu,       /* "%hd %hd %hd %hd %hd %hd" */
                      (uintptr_t)&radius, (uintptr_t)&value2, (uintptr_t)&colour,
                      (uintptr_t)&value4, (uintptr_t)&value5, (uintptr_t)&count);
-    flare = guest_fn_e29e8((uint32_t)((int32_t)count * 2 + (int32_t)sizeof(ef_sun_flare)));
+    flare = arena_take_e29e8((uint32_t)((int32_t)count * 2 + (int32_t)sizeof(ef_sun_flare)));
     EF_U32(flare + offsetof(ef_sun_flare, next)) = g_sun_flares;
     g_sun_flares = flare;
     if (count > 10)
@@ -73,7 +73,7 @@ void env_tmsun_flare_db654(void)
     guest_fn_df26f_x(env_take_line_090(), 0x00190374u,       /* "%hd %hd %hd %hd %hd" */
                      (uintptr_t)&radius, (uintptr_t)&value2, (uintptr_t)&texture,
                      (uintptr_t)&value4, (uintptr_t)&value5);
-    flare = guest_fn_e29e8((uint32_t)sizeof(ef_sun_flare));
+    flare = arena_take_e29e8((uint32_t)sizeof(ef_sun_flare));
     EF_U32(flare + offsetof(ef_sun_flare, next)) = g_sun_flares;
     g_sun_flares = flare;
     if (texture >= g_sun_texture_count)

@@ -118,7 +118,7 @@ void set_flag_151c8(void)
 /* 0x17474, 9 bytes. */
 uint32_t call_2dba4_17474(int16_t index)
 {
-    return guest_fn_2dba4((int32_t)index) & 0xffff00ffu;
+    return (uint32_t)grid_is_current_or_external((int32_t)index) & 0xffff00ffu;
 }
 
 /* 0x39310, 7 bytes. */

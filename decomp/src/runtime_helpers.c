@@ -306,7 +306,7 @@ int32_t times_100_div_10(int32_t value)
 /* 0x106c3c, 22 bytes. 0xf8248() - EAX >= EDX (signed). */
 uint8_t elapsed_at_least(int32_t start, int32_t duration)
 {
-    return (int32_t)(guest_fn_f8248() - (uint32_t)start) >= duration;
+    return (int32_t)(elapsed_centiseconds() - (uint32_t)start) >= duration;
 }
 
 /* 0x10703c, 33 bytes. Release the object stored at *slot. */

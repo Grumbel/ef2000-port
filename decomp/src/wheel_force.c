@@ -139,8 +139,8 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 	force[1] = load * F64(UP_ROW + 8u) + force[1];
 	force[2] = load * F64(UP_ROW + 16u) + force[2];
 
-	heading[0] = -guest_fn_b45ac(steer);
-	heading[1] = guest_fn_b45a2(steer);
+	heading[0] = -sin_b45ac(steer);
+	heading[1] = cos_b45a2(steer);
 	heading[2] = 0.0;
 	up[0] = F64(UP_ROW);
 	up[1] = F64(UP_ROW + 8u);

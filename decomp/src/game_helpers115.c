@@ -23,16 +23,16 @@ void shuffle_words_b0cfc(ef_addr32 array, int16_t n, uint8_t start, int16_t limi
         uint16_t t;
         uint16_t u;
 
-        a = (int32_t)((uint16_t)guest_fn_a45b3() % span) + start;
+        a = (int32_t)((uint16_t)step_generator_a45b3() % span) + start;
         if (last > a)
             a = last;
         else
-            a = (int32_t)start + (int32_t)((uint16_t)guest_fn_a45b3() % span);
-        b = (int32_t)((uint16_t)guest_fn_a45b3() % span) + start;
+            a = (int32_t)start + (int32_t)((uint16_t)step_generator_a45b3() % span);
+        b = (int32_t)((uint16_t)step_generator_a45b3() % span) + start;
         if (last > b)
             b = last;
         else
-            b = (int32_t)start + (int32_t)((uint16_t)guest_fn_a45b3() % span);
+            b = (int32_t)start + (int32_t)((uint16_t)step_generator_a45b3() % span);
         pa = array + (uint32_t)(int32_t)(int16_t)a * 2u;
         pb = array + (uint32_t)(int32_t)(int16_t)b * 2u;
         t = (uint16_t)(EF_U16(pa) ^ EF_U16(pb));

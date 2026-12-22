@@ -43,9 +43,9 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
     if (record == 0 || (EF_U8(record + 0x30u) & 2u) != 0)
         return;
     if (g_tactical_action_enabled != 0) {
-        guest_fn_cd150((int32_t)EF_U32(record + 0x1eu) >> 16);
+        open_entry_cd150((int32_t)EF_U32(record + 0x1eu) >> 16);
         if (guest_fn_cd2e8_ret((int32_t)kind) == 0) {
-            local = (int16_t)guest_fn_cd258();
+            local = (int16_t)cursor_table_word();
             response = (int16_t)classify_object_percentage((uint8_t)local);
         } else {
             local = 0x64;
@@ -61,7 +61,7 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
         clear_scene_node_children(slot);
     record_node_result_10a9c(slot, response, kind);
     if (g_world_grid_mode != 0)
-        guest_fn_55f0c((int32_t)slot, (int32_t)local, (int32_t)response, (int32_t)extra);
+        send_object_words_55f0c((int32_t)slot, (int32_t)local, (int32_t)response, (int32_t)extra);
 }
 
 /* 0x90378, 189 bytes. Drop an object near the camera onto the terrain and register its move. */
@@ -82,7 +82,7 @@ void drop_object_near_camera_90378(ef_addr32 object)
     EF_S32(object + 4u) = metric;
     /* ORIGINAL BUG: the height is stored and then immediately overwritten with its negation. */
     EF_S32(object + 4u) = -metric;
-    guest_fn_a0ea8((int32_t)EF_U32(object + 0x1eu) >> 16, (uint32_t)((int32_t)EF_U32(object + 0xau) >> 16),
+    set_record_words((int32_t)EF_U32(object + 0x1eu) >> 16, (uint32_t)((int32_t)EF_U32(object + 0xau) >> 16),
                    (int32_t)EF_U32(object + 0xcu) >> 16, (uint32_t)((int32_t)EF_U32(object + 0xeu) >> 16));
     if ((scene_gate_allows(EF_S32(object + 4u)) & 0xffu) != 0)
         guest_fn_9e0c4((int32_t)EF_U32(object + 0x1eu) >> 16, EF_U32(object) << 8, EF_U32(object + 4u) << 8,
@@ -109,14 +109,14 @@ void reset_angle_limits_93f44(void)
         flag = 0;
     g_scene_direction_changed = flag;
     EF_U16(0x0012dc80u) = 0x46;
-    guest_fn_93a8c();
+    update_offset_camera_93a8c();
     request_scene_refresh();
 }
 
 /* 0x94954, 198 bytes. Update the navigation target of a unit from its linked object. */
 void update_navigation_target_94954(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     ef_addr32 target;
 
     g_view_data_word = 0x14;
@@ -129,12 +129,12 @@ void update_navigation_target_94954(int16_t unit_id)
         if (guest_lookup_object_8ffe8((int32_t)EF_U32(target + 0x14u) >> 16) == target)
             prepare_navigation_component(unit, target);
     } else {
-        target = guest_fn_7489c((int32_t)EF_U32(unit + 0x144u) >> 16);
+        target = lookup_filtered_indexed_object((int32_t)EF_U32(unit + 0x144u) >> 16);
         if (target == 0 || (EF_U8(target + 0x24u) & 8u) != 0)
             return;
         if (scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16) != 0)
             g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16);
-        if (guest_fn_7489c((int32_t)EF_U32(target + 0x14u) >> 16) == target)
+        if (lookup_filtered_indexed_object((int32_t)EF_U32(target + 0x14u) >> 16) == target)
             prepare_navigation_component(unit, target);
     }
     guest_record_field_30(unit, target);

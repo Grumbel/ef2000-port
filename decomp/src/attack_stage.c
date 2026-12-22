@@ -76,9 +76,9 @@ void run_attack_stage_25c98(uint8_t side)
     case 1:
         dispatch_event(side == 1u ? 0x1eu : 0x1fu);
         leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
-        if (leader == 0u && guest_fn_6aeb4(CURRENT_INDEX) == 0u)
+        if (leader == 0u && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
             update_current_mode_2546c();
-        if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && guest_fn_6aeb4(CURRENT_INDEX) == 0u)
+        if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
             update_current_mode_2546c();
         EF_U8(g_current_object + OBJECT_STAGE)++;
         break;

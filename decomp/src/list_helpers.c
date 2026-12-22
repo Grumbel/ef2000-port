@@ -324,7 +324,7 @@ void release_pointer_b1a3c(ef_addr32 slot)
 /* 0xa7bb0, 11 bytes. Dword 0x4191c4 = 0xb3f50(). */
 void latch_b3f50(void)
 {
-    EF_U32(0x004191c4u) = guest_fn_b3f50();
+    EF_U32(0x004191c4u) = get_global_b3f50();
 }
 
 /* 0xa7bd4, 19 bytes. Byte 0x1371fc = 1, byte 0x1371ee = 0. */
@@ -393,7 +393,7 @@ uint32_t restore_state_a9990(void)
     g_parser_group_head = EF_U32(0x004191d8u);
     EF_U32(0x004191f8u) = EF_U32(0x004191e4u);
     g_script_current_instruction = EF_U32(0x004191f0u);
-    return guest_fn_b3f50();
+    return get_global_b3f50();
 }
 
 /* 0xa9bbc, 17 bytes. When byte 0x1371ff is zero clear byte 0x1371ee. */

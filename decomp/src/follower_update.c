@@ -64,7 +64,7 @@ void update_follower_37eac(int16_t index, double value, uint32_t immediate)
             if (any_accepts_37d3c(index)) {
                 record = follower(index);
                 record->state = 1u;
-                guest_fn_37934(ef_guest_address(record));
+                refresh_scene_formation_37934(ef_guest_address(record));
             }
         }
     }
@@ -135,7 +135,7 @@ void advance_follower_37fe4(int16_t index, double value)
             EF_S32(rec + REC_Z) = tz;
             dist_sq = 0;
         }
-        guest_fn_37934(rec);
+        refresh_scene_formation_37934(rec);
     }
 
     if (dist_sq <= ARRIVED_DISTANCE_SQ) {

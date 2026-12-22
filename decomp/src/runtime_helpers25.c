@@ -139,7 +139,7 @@ ef_addr32 next_pool_record_e3c20(void)
 void append_translated_e3fbc(uint32_t value)
 {
     uint32_t input = value;
-    uint32_t result = guest_fn_1092b0(ef_guest_address(&input));
+    uint32_t result = parse_decimal_1092b0(ef_guest_address(&input));
 
     if (result != 0) {
         uint32_t count = EF_U32(0x0015f93cu) + 1u;
@@ -197,7 +197,7 @@ void decode_chunk_ea420(uint32_t destination)
     ef_addr32 data = EF_U32(table + 8u);
 
     if ((int16_t)EF_U16(data) == 0x4152) {
-        if ((guest_fn_10da50(data, destination) & 0xffu) == 0)
+        if (((uint8_t)unpack_ra_10da50(data, destination) & 0xffu) == 0)
             ui_report_missing_record(0x0019152cu);
         return;
     }

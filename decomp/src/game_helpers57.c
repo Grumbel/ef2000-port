@@ -63,5 +63,5 @@ void apply_selection_f1d54(void)
         return;
     if ((g_ui_state_table_41f284[39] & 0x10) == 0)
         return;
-    guest_fn_a4b80(EF_U16(0x0041ed84u));
+    close_widget_a4b80(EF_U16(0x0041ed84u));
 }

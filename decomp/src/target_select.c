@@ -177,7 +177,7 @@ void select_panel_target_66548(void)
 	case MODE_GROUND:
 		LOCKABLE = 0;
 		SELECTED = 0;
-		guest_fn_65e10();
+		pick_ground_target_65e10();
 		SELECTED = GROUND_SELECTED;
 		if (SELECTED == GROUND_LOCKABLE)
 			LOCKABLE = GROUND_LOCKABLE;

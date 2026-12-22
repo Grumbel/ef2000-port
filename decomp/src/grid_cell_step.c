@@ -44,7 +44,7 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
 
     if ((uint8_t)immediate == 1u) {
         EF_U8(cell + offsetof(ef_world_grid_cell, reset_state)) = 0u;
-        guest_fn_2ced4(index, rate);
+        move_flight_2ced4(index, rate);
         update_unit_2d488(index, rate);
         return;
     }
@@ -59,17 +59,17 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
 
     if (index == g_active_grid_index) {
         if (EF_U8(grid_cell(g_active_grid_index) + offsetof(ef_world_grid_cell, reset_state)) == 0u)
-            guest_fn_2e184(index);
-        guest_fn_2c778(index);
+            place_group_members_2e184(index);
+        track_flight_2c778(index);
     } else if (EF_U8(cell + offsetof(ef_world_grid_cell, reset_state)) == 1u) {
         if ((uint8_t)position_clear_2dee4((uint32_t)(int32_t)index) != 0u)
             reset_grid_cell_state(index);
         else
-            guest_fn_2c778(index);
+            track_flight_2c778(index);
     } else if (grid_is_visible_from_reference(index) != 0u) {
-        guest_fn_2e184(index);
+        place_group_members_2e184(index);
     } else {
-        guest_fn_2ced4(index, rate);
+        move_flight_2ced4(index, rate);
     }
     update_unit_2d488(index, rate);
 
@@ -77,5 +77,5 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
         return;
     cell = grid_cell(index);
     if (CELL_OWNER(cell) == g_world_grid_marker || CELL_OWNER(cell) == GRID_CELL_NONE)
-        guest_fn_54c10(index);
+        send_unit_state_packet_54c10(index);
 }

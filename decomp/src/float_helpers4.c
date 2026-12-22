@@ -44,7 +44,7 @@ void matrix_vector_88f6c(ef_addr32 out, ef_addr32 vec, ef_addr32 m)
 /* 0x8bf58, 91 bytes. Scaled distance from a unit to an integer vector, truncated; 0 if the unit is missing. */
 int32_t unit_vector_distance_8bf58(int16_t unit, ef_addr32 vec)
 {
-    ef_addr32 u = guest_fn_7489c(unit);
+    ef_addr32 u = lookup_filtered_indexed_object(unit);
     double v[3];
     double k1;
     double k2;
@@ -56,7 +56,7 @@ int32_t unit_vector_distance_8bf58(int16_t unit, ef_addr32 vec)
     v[0] = (double)EF_S32(vec + 8u) * k1 * k2;
     v[1] = (double)EF_S32(vec) * k1 * k2;
     v[2] = (double)EF_S32(vec + 4u) * k1 * k2;
-    return (int32_t)(guest_fn_b415c(u + 0x49u, ef_guest_address(v)) * EF_F64(0x0018a895u));
+    return (int32_t)(distance_2d_b415c(u + 0x49u, ef_guest_address(v)) * EF_F64(0x0018a895u));
 }
 
 /* 0x92f10, 135 bytes. Reset the scene record from the current object and the scene angle record. */
@@ -65,7 +65,7 @@ void reset_scene_record_92f10(void)
     ef_addr32 object;
 
     if (EF_U16(0x00211ae2u) == 0)
-        guest_fn_18a68();
+        scan_nodes_near_unit_18a68();
     object = guest_lookup_object_8ffe8(EF_S32(0x00211ae0u) >> 16);
     g_player_height = (int32_t)*(float *)ef_guest_memory_ptr(0x001a5bb8u);
     init_bounds_d0b68(0x00214404u);
@@ -77,7 +77,7 @@ void reset_scene_record_92f10(void)
             g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16);
     }
     init_bounds_d0b68(0x00214378u);
-    guest_fn_9357c();
+    update_chase_camera_9357c();
 }
 
 /* 0x97534, 163 bytes. True when an object faces the camera closely enough and is active. */
@@ -88,12 +88,12 @@ uint8_t object_faces_camera_97534(ef_addr32 object)
     int32_t dot;
 
     init_bounds_d0b68(base);
-    guest_fn_d0ebc(base, EF_U16(object + 0x24u));
+    update_scene_angle_first(base, EF_U16(object + 0x24u));
     update_scene_angle_second(base, EF_U16(object + 0x28u));
     update_scene_angle_third(base, EF_U16(object + 0x2cu));
-    guest_fn_ea864(base + 0x24u, 0, 0xffff0000u, 0);
-    guest_fn_ea864(base + 0x30u, 0, 0xffff0000u, 0);
-    guest_fn_ea9ec(base + 0x30u, base);
-    dot = guest_fn_ea9b8(base + 0x30u, base + 0x24u);
+    store_triple_ea864(base + 0x24u, 0, 0xffff0000u, 0);
+    store_triple_ea864(base + 0x30u, 0, 0xffff0000u, 0);
+    transform_vector_by_matrix_ea9ec(base + 0x30u, base);
+    dot = dot_product_fixed(base + 0x30u, base + 0x24u);
     return (double)dot * EF_F64(0x0018ac5au) > EF_F64(0x0018ac62u) && EF_S32(object + 0x1cu) > 0;
 }

@@ -154,7 +154,6 @@ ef_addr32 guest_allocate_parser_text(uint32_t bytes, ef_addr32 source)
 }
 void guest_fatal_arg3(ef_addr32 format, uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00132a74u); }
 void guest_fn_103778(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00103778u); }
-void guest_fn_1068b8(uint32_t a) { deactivate_record_1068b8(a); }
 /* 0x106b0 reads AX, EDX, ECX and the stack byte; EBX is overwritten. */
 void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s)
 {
@@ -211,7 +210,6 @@ double guest_fn_a4470(double value)
     return math_error_edb2d(value, 3u);
 }
 void guest_fn_a7a1c(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x000a7a1cu); }
-void guest_fn_c4654(uint32_t a, uint32_t b, uint32_t c) { set_params_and_run_c4654(a, b, c); }
 void guest_fn_dc280_x(uint32_t a, uint32_t i) { (void)a; (void)i; cycle_page_dc280(); }
 void guest_fn_dc2c0_x(uint32_t a, uint32_t i) { (void)a; (void)i; clear_buffer_dc2c0(); }
 /* Stores the viewport into the immediates of the span code at 0xdc5xx. */

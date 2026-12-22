@@ -22,7 +22,7 @@ void update_trigger_hold_17754(void)
 
     if (player_blocked_17754())
         return;
-    obj = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     if (obj == 0)
         return;
     if ((EF_U8(obj + 0x24u) & 4u) != 0 || (EF_U8(obj + 0x24u) & 8u) != 0)
@@ -65,7 +65,7 @@ void simulation_frame_1cde8(void)
     uint32_t i;
 
     g_control_damping = EF_U8(0x00198430u);
-    obj = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     if (obj != 0) {
         EF_U8(obj + 0x26u) = (uint8_t)(EF_U8(obj + 0x26u) & 0xdfu);
         if (EF_U8(0x00198463u) != 0) {

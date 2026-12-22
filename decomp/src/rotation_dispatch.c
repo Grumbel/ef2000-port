@@ -13,9 +13,9 @@ void build_rotation_e994c(uint32_t flags, uint32_t a, uint32_t b, uint32_t c)
     uint32_t first, second;
 
     if ((flags & 1u) != 0u)
-        guest_fn_e95c0(a, b, c);
+        build_rotation_matrix_e95c0(a, b, c);
     else
-        guest_fn_e977c(a, b, c);
+        build_rotation_matrix_e977c(a, b, c);
     if ((flags & 2u) == 0u)
         return;
 

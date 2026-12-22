@@ -102,13 +102,13 @@ int32_t stream_getc(ef_addr32 stream)
 /* 0x10f4df, 17 bytes. 0xfa95f(EAX, 0, 1). */
 uint32_t call_fa95f_from_start(uint32_t handle)
 {
-    return guest_fn_fa95f(handle, 0, 1);
+    return lseek_fa95f(handle, 0, 1);
 }
 
 /* 0x1100b1, 33 bytes. Elapsed value of 0x11004b relative to dword 0x4dd984, wrapping at 0x83d600. */
 uint32_t elapsed_since_start(void)
 {
-    uint32_t now = guest_fn_11004b();
+    uint32_t now = dos_time_hundredths_11004b();
     uint32_t base = EF_U32(0x004dd984u);
     if (now < base)
         now += 0x83d600u;
@@ -125,7 +125,7 @@ uint32_t elapsed_centiseconds(void)
 /* 0x110123, 13 bytes. localtime: break TIME down into the static record. */
 ef_addr32 localtime_110123(ef_addr32 time)
 {
-    return guest_fn_1100d2(time, 0x004dd988u);
+    return localtime_1100d2(time, 0x004dd988u);
 }
 
 /* 0x1102a3, 21 bytes. Store value | 0x4000 in dword table 0x17d614[index]. */

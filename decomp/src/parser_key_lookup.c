@@ -20,7 +20,7 @@ ef_addr32 lookup_key_a7ec4(ef_addr32 name)
 
     guest_fn_eb478(name);
     count = EF_S32(0x004194c2u) >> 16;
-    guest_fn_9d749(0x00419218u + (uint32_t)count * 21u, name);
+    copy_string_9d749(0x00419218u + (uint32_t)count * 21u, name);
     while (guest_compare_parser_token(name,
                0x00419218u + signed_key_index(index) * 21u) != 0)
         index++;

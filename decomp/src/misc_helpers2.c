@@ -11,7 +11,7 @@ uint32_t lookup_field_eba4c(uint32_t key, uint32_t index)
     ef_addr32 entry;
     if (index == 0)
         return 0;
-    entry = guest_fn_eb520(key, index);
+    entry = lookup_name_entry_eb520(key, index);
     if (entry == 0)
         return 0;
     return EF_U32(entry + 8u);
@@ -25,7 +25,7 @@ void release_or_forward_ebcd8(uint32_t flags, ef_addr32 object)
     if (flags & 0x80000u)
         release_pointer_eb4c0(object + 0x154u);
     else
-        guest_fn_a7990(flags);
+        close_handle_a7990(flags);
 }
 
 /* 0xebcfc, 52 bytes. Advance the cursor at +0x158 by EAX and return the distance from +0x154. */
@@ -40,7 +40,7 @@ uint32_t advance_cursor_ebcfc(uint32_t amount, uint32_t flags, ef_addr32 object)
         return cursor - EF_U32(object + 0x154u);
     }
     /* 0xa7ac8 reads flags at [ESP+4] and amount at [ESP+8]. */
-    return guest_fn_a7ac8(flags, amount);
+    return seek_current_a7ac8(flags, amount);
 }
 
 /* 0xebe6d, 12 bytes. Store EAX through the pointer returned by 0xebd30. */
@@ -101,7 +101,7 @@ void process_words_f17d8(ef_addr32 record)
 {
     int32_t i = 0;
     while (EF_U16(record + 0x59u) != 0 && i < 5) {
-        guest_fn_a4cb4(EF_U16(record + 0x59u));
+        activate_widget_a4cb4(EF_U16(record + 0x59u));
         record += 2u;
         ++i;
     }
@@ -112,7 +112,7 @@ void process_words_f180c(ef_addr32 record)
 {
     int32_t i = 0;
     while (EF_U16(record + 0x63u) != 0 && i < 5) {
-        guest_fn_a4b80(EF_U16(record + 0x63u));
+        close_widget_a4b80(EF_U16(record + 0x63u));
         record += 2u;
         ++i;
     }
@@ -121,7 +121,7 @@ void process_words_f180c(ef_addr32 record)
 /* 0xf227f, 48 bytes. Position from 0x10f4df(dword +0x10) combined with dword +4. */
 int32_t file_position_f227f(ef_addr32 file)
 {
-    int32_t position = (int32_t)guest_fn_10f4df(EF_U32(file + 0x10u));
+    int32_t position = (int32_t)call_fa95f_from_start(EF_U32(file + 0x10u));
     int32_t base;
     if (position == -1)
         return position;
@@ -177,21 +177,21 @@ void draw_text_f23ac(uint8_t color, int32_t x, int32_t y, ef_addr32 text)
 /* 0xf2800, 25 bytes. 0xf2819(), then return byte 0x161156. */
 uint32_t result_f2800(void)
 {
-    guest_fn_f2819();
+    detect_cpu_f2819();
     return EF_U8(0x00161156u);
 }
 
 /* 0xf2d54, 31 bytes. The string at 0x48592c ends with ':'. */
 uint8_t path_ends_with_colon(void)
 {
-    int16_t length = (int16_t)guest_fn_b1b8b(0x0048592cu);
+    int16_t length = (int16_t)strlen_ds(0x0048592cu);
     return EF_U8(0x0048592bu + (uint32_t)(int32_t)length) == 0x3au;
 }
 
 /* 0xf2dcc, 46 bytes. Truncate the string at the last '.'. */
 void strip_extension(ef_addr32 text)
 {
-    int16_t i = (int16_t)guest_fn_b1b8b(text);
+    int16_t i = (int16_t)strlen_ds(text);
     while (i > 0) {
         ef_addr32 p = text + (uint32_t)(int32_t)i;
         if (EF_U8(p) == 0x2eu) {
@@ -205,71 +205,71 @@ void strip_extension(ef_addr32 text)
 /* 0xf2e54, 30 bytes. 0xf2cd0(), 0x9d749(0x485908, 0x48592c), byte 0x4859de = 1. */
 void copy_path_f2e54(void)
 {
-    guest_fn_f2cd0();
-    guest_fn_9d749(0x00485908u, 0x0048592cu);
+    read_script_token_f2cd0();
+    copy_string_9d749(0x00485908u, 0x0048592cu);
     EF_U8(0x004859deu) = 1;
 }
 
 /* 0xf3480, 32 bytes. */
 void refresh_f3480(void)
 {
-    guest_fn_dc250();
-    guest_fn_c386c();
-    guest_fn_ddae0();
-    guest_fn_dd8dc();
-    guest_fn_dc250();
+    toggle_page_dc250();
+    call_e9a24_c386c();
+    poll_mouse_ddae0();
+    save_and_draw_block_dd8dc();
+    toggle_page_dc250();
 }
 
 /* 0xf34a0, 42 bytes. */
 void refresh_f34a0(void)
 {
-    guest_fn_c3974();
+    select_buffer_146e40();
     guest_fn_eab44();
-    guest_fn_c39ac();
-    guest_fn_c386c();
-    guest_fn_ddae0();
-    guest_fn_dd8dc();
-    guest_fn_dc250();
+    leave_scroll_mode_c39ac();
+    call_e9a24_c386c();
+    poll_mouse_ddae0();
+    save_and_draw_block_dd8dc();
+    toggle_page_dc250();
 }
 
 /* 0xf35d8, 22 bytes. Word 0x161e1c = 0x9d4cd(0x48592c) after 0xf2cd0(). */
 void load_path_value_f35d8(void)
 {
-    guest_fn_f2cd0();
-    EF_U16(0x00161e1cu) = (uint16_t)guest_fn_9d4cd(0x0048592cu);
+    read_script_token_f2cd0();
+    EF_U16(0x00161e1cu) = (uint16_t)parse_int(0x0048592cu);
 }
 
 /* 0xf35f0, 32 bytes. */
 void refresh_f35f0(void)
 {
-    guest_fn_c39ac();
-    guest_fn_c386c();
-    guest_fn_dc250();
-    guest_fn_c3990();
-    guest_fn_dd8dc();
+    leave_scroll_mode_c39ac();
+    call_e9a24_c386c();
+    toggle_page_dc250();
+    select_buffer_15b758();
+    save_and_draw_block_dd8dc();
 }
 
 /* 0xf3b1c, 33 bytes. */
 void load_path_f3b1c(void)
 {
-    guest_fn_f2cd0();
+    read_script_token_f2cd0();
     guest_fn_9ca57(0x0048592cu, 0x00191918u);
-    guest_fn_f3a1c(0x0048592cu);
+    skip_to_section_f3a1c(0x0048592cu);
 }
 
 /* 0xf3b40, 22 bytes. As 0xf35d8, storing word 0x161e1e. */
 void load_path_value_f3b40(void)
 {
-    guest_fn_f2cd0();
-    EF_U16(0x00161e1eu) = (uint16_t)guest_fn_9d4cd(0x0048592cu);
+    read_script_token_f2cd0();
+    EF_U16(0x00161e1eu) = (uint16_t)parse_int(0x0048592cu);
 }
 
 /* 0xf3b58, 32 bytes. */
 void load_path_pointer_f3b58(void)
 {
-    ef_addr32 slot = guest_fn_a7ec4(0x0048592cu);
-    guest_fn_f2cd0();
-    EF_U32(slot) = guest_fn_cc76d(0x0048592cu);
+    ef_addr32 slot = lookup_key_a7ec4(0x0048592cu);
+    read_script_token_f2cd0();
+    EF_U32(slot) = (uint32_t)parse_int_cc76d(0x0048592cu);
 }
 
 /* 0xf4178, 47 bytes. */
@@ -280,7 +280,7 @@ void reset_flags_f4178(void)
     EF_U8(0x004859deu) = 0;
     EF_U8(0x004859ddu) = 0;
     EF_U8(0x00161e21u) = 0xffu;
-    guest_fn_f2b7c();
+    reset_remote_cursor_f2b7c();
     guest_fn_f3b78();
 }
 
@@ -305,7 +305,7 @@ void update_flags_fa7d2(ef_addr32 file)
     uint8_t flags;
     if (EF_U8(file + 0xdu) & 0x20u)
         return;
-    if (guest_fn_1101be(EF_U32(file + 0x10u)) == 0)
+    if (is_device_handle_1101be(EF_U32(file + 0x10u)) == 0)
         return;
     flags = (uint8_t)(EF_U8(file + 0xdu) | 0x20u);
     EF_U8(file + 0xdu) = flags;
@@ -345,7 +345,7 @@ void update_fc9f8(int32_t value)
     if (value == EF_S32(0x00485fa4u))
         return;
     EF_S32(0x00485fa4u) = value;
-    guest_fn_c24(EF_S32(0x00485fa6u) >> 16, EF_U32(0x00485fa0u) + (uint32_t)value);
+    dos_call_3503_c24(EF_S32(0x00485fa6u) >> 16, EF_U32(0x00485fa0u) + (uint32_t)value);
 }
 
 /* Debug-trace wrappers: when dword 0x17d2c8 is 1, log through 0xbc400, then forward the cdecl arguments. */
@@ -411,7 +411,7 @@ void trace_call_102670(uint32_t a)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193cecu, a);
-    guest_fn_106644(a);
+    reset_stream_block_106644(a);
 }
 
 /* 0x102774, 44 bytes. Trace wrapper for 0x10683c. */
@@ -419,7 +419,7 @@ void trace_call_102774(uint32_t a)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193d74u, a);
-    guest_fn_10683c(a);
+    stop_selected_10683c(a);
 }
 
 /* 0x1027a0, 44 bytes. Trace wrapper for 0x10687c. */
@@ -427,7 +427,7 @@ void EF_CDECL trace_call_1027a0(uint32_t a)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193d8cu, a);
-    guest_fn_10687c(a);
+    pause_object_10687c(a);
 }
 
 /* 0x1027cc, 44 bytes. Trace wrapper for 0x106894. */
@@ -435,7 +435,7 @@ void trace_call_1027cc(uint32_t a)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193da4u, a);
-    guest_fn_106894(a);
+    resume_object_106894(a);
 }
 
 /* 0x1027f8, 44 bytes. Trace wrapper for 0x1068b8. */
@@ -443,7 +443,7 @@ void trace_call_1027f8(uint32_t a)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193dc0u, a);
-    guest_fn_1068b8(a);
+    deactivate_record_1068b8(a);
 }
 
 /* 0x10311c, 44 bytes. Trace wrapper for 0x11402c. */
@@ -515,7 +515,7 @@ void EF_CDECL trace_call_102858(uint32_t a, uint32_t b)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193e00u, a, b);
-    guest_fn_10679c(a, b);
+    set_field_10679c(a, b);
 }
 
 /* 0x10288c, 52 bytes. Trace wrapper for 0x1067cc. */
@@ -539,5 +539,5 @@ void trace_call_102a98(uint32_t a, uint32_t b)
 {
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193ef4u, a, b);
-    guest_fn_106988(a, b);
+    set_and_notify_106988(a, b);
 }

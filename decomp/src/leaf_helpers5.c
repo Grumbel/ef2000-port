@@ -75,7 +75,7 @@ void init_camera_table_d7b6c(void)
         g_horizon_draw_quad = g_horizon_draw_last_quad;
         return;
     }
-    g_renderer_texture_source = guest_fn_cd7f0(EF_S32(0x0015bb3cu) >> 16);
+    g_renderer_texture_source = get_text_slot_cd7f0(EF_S32(0x0015bb3cu) >> 16);
     EF_U16(0x00420e80u) = 4;
     EF_U16(0x00420e8eu) = 0;
     EF_U16(0x00420e90u) = 0;

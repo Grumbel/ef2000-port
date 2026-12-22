@@ -21,7 +21,7 @@ void draw_markers_2f740(void)
 
         if ((int32_t)length_2d_decb0(dy, dx) >= 0xc350)
             continue;
-        guest_fn_a0ea8((int16_t)EF_U16(record + 0xeu), 0, (int16_t)EF_U16(record + 0xcu), 0);
+        set_record_words((int16_t)EF_U16(record + 0xeu), 0, (int16_t)EF_U16(record + 0xcu), 0);
         guest_fn_9e0c4((int16_t)EF_U16(record + 0xeu), EF_U32(record), EF_U32(record + 4u), EF_U32(record + 8u));
     }
 }
@@ -47,7 +47,7 @@ void set_scaled_table_38750(uint16_t a, uint16_t b, uint16_t scale, uint8_t d, u
 {
     int16_t i;
 
-    if (guest_fn_cd7f0((int32_t)(int8_t)stack_f) == 0) {
+    if (get_text_slot_cd7f0((int32_t)(int8_t)stack_f) == 0) {
         EF_U8(0x00125acfu) = 0xff;
         return;
     }
@@ -144,16 +144,16 @@ void refresh_selected_unit_40428(void)
     ef_addr32 unit;
 
     latch_values_ce328(0, 0x13f, 0, 0xc7);
-    guest_fn_cdf48(0, 0x13f, 0, 0xc7);
-    unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    store_four_dwords_17cf9c(0, 0x13f, 0, 0xc7);
+    unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     if (g_scene_control_code == 0x3e)
-        unit = guest_fn_7489c((int16_t)(uint16_t)g_view_target_unit);
+        unit = lookup_filtered_indexed_object((int16_t)(uint16_t)g_view_target_unit);
     if (g_scene_control_code == 0x2d)
-        unit = guest_fn_7489c((int16_t)(uint16_t)g_scene_alternate_target);
+        unit = lookup_filtered_indexed_object((int16_t)(uint16_t)g_scene_alternate_target);
     if (g_scene_control_code == 0x2b && unit != 0)
-        unit = guest_fn_7489c((int16_t)EF_U16(unit + 0x43u));
+        unit = lookup_filtered_indexed_object((int16_t)EF_U16(unit + 0x43u));
     if (unit != 0)
-        guest_fn_401ac((int16_t)EF_U16(unit + 0x28u), 0, 0);
+        draw_flight_diagnostics_401ac((int16_t)EF_U16(unit + 0x28u), 0, 0);
 }
 
 /* 0x48ae8, 140 bytes. Classify an entry: 0/1 for ordinary, 2 for kind 2, logs unknown kinds. */
@@ -169,7 +169,7 @@ uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry)
         guest_fn_cd12e(0x00184730u, kind, (uint32_t)(int32_t)entry);
         return 0;
     }
-    unit = guest_fn_7489c((int32_t)unit_id);
+    unit = lookup_filtered_indexed_object((int32_t)unit_id);
     if (unit == 0)
         return 0;
     record = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);

@@ -33,7 +33,7 @@ void draw_widget_text_a6c20(ef_addr32 widget)
     if (start < clip_start)
         return;
 
-    guest_fn_9d749(ef_guest_address(text), EF_U32(widget + 0x27u));
+    copy_string_9d749(ef_guest_address(text), EF_U32(widget + 0x27u));
     x = (uint16_t)g_element_rect_x;
     y = (uint16_t)g_element_rect_y;
     x += EF_U16(widget + 0x2bu);

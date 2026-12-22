@@ -292,7 +292,7 @@ void update_player_unit_72944(void)
 		update_airborne_state(pu);
 	else
 		update_ground_state(pu);
-	guest_fn_74fb4(PLAYER_SLOT);
+	progress_damage_74fb4(PLAYER_SLOT);
 }
 
 static double player_height_response(const ef_motion_object *object, double scale)

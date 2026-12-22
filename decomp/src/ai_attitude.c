@@ -147,14 +147,14 @@ void integrate_ai_attitude_71cb8(void)
 	if (!(EF_F64(object + OBJECT_PITCH) >= -PITCH_LIMIT))
 		EF_F64(object + OBJECT_PITCH) = -PITCH_LIMIT;
 
-	s = guest_fn_b45ac(EF_F64(object + OBJECT_ROLL));
-	c = guest_fn_b45a2(EF_F64(object + OBJECT_ROLL));
+	s = sin_b45ac(EF_F64(object + OBJECT_ROLL));
+	c = cos_b45a2(EF_F64(object + OBJECT_ROLL));
 	qs = RATE_Q * s;
-	sec = 1.0 / guest_fn_b45a2(EF_F64(object + OBJECT_PITCH));
+	sec = 1.0 / cos_b45a2(EF_F64(object + OBJECT_PITCH));
 	rc = RATE_R * c;
 	YAW_RATE = qs * sec + rc * sec;
 	PITCH_RATE = RATE_Q * c - RATE_R * s;
-	t = guest_fn_b45fa(EF_F64(object + OBJECT_PITCH));
+	t = tan_b45fa(EF_F64(object + OBJECT_PITCH));
 	ROLL_RATE = qs * t + RATE_P + rc * t;
 
 	dt = g_player_frame_seconds;

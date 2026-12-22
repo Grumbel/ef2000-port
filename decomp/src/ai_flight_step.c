@@ -121,12 +121,12 @@ static void build_matrix(ef_addr32 object)
 	double sin_pitch;
 	double t;
 
-	cos_yaw = guest_fn_b45a2(F64(object + OBJ_YAW));
-	sin_yaw = guest_fn_b45ac(F64(object + OBJ_YAW));
-	cos_roll = guest_fn_b45a2(F64(object + OBJ_ROLL));
-	sin_roll = guest_fn_b45ac(F64(object + OBJ_ROLL));
-	cos_pitch = guest_fn_b45a2(F64(object + OBJ_PITCH));
-	sin_pitch = guest_fn_b45ac(F64(object + OBJ_PITCH));
+	cos_yaw = cos_b45a2(F64(object + OBJ_YAW));
+	sin_yaw = sin_b45ac(F64(object + OBJ_YAW));
+	cos_roll = cos_b45a2(F64(object + OBJ_ROLL));
+	sin_roll = sin_b45ac(F64(object + OBJ_ROLL));
+	cos_pitch = cos_b45a2(F64(object + OBJ_PITCH));
+	sin_pitch = sin_b45ac(F64(object + OBJ_PITCH));
 
 	F64(object + OBJ_MATRIX) = cos_yaw * cos_pitch;
 	t = cos_yaw * sin_pitch;
@@ -157,7 +157,7 @@ void step_ai_flight_6b6c8(int16_t index)
 	unsigned i;
 	uint8_t flags;
 
-	object = guest_fn_7489c(index);
+	object = lookup_filtered_indexed_object(index);
 	if (object == 0u)
 		return;
 	g_current_object = object;

@@ -69,7 +69,7 @@ void update_mission_page_34f94(void)
         dlg = guest_fn_a46cc_x(0x00182f40u);
         guest_emit_dialog_flag(EF_U8(dlg + 0x10u));
         guest_fn_34ea4_x();
-        guest_fn_a3da0();
+        shutdown_device_a3da0();
         guest_fn_33630();
     }
 }

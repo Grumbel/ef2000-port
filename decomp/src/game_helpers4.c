@@ -10,15 +10,15 @@
 /* 0x5fd8, 67 bytes. Reinitialise the game screens. */
 void reinit_screens_5fd8(void)
 {
-    guest_fn_121f0();
-    guest_fn_12160();
-    guest_fn_65960();
-    guest_fn_5f634();
-    guest_fn_5f8d4(g_pilot_aids_enabled);
+    initialize_runtime_probe_latch();
+    reinitialize_runtime_slots();
+    reset_target_state_65960();
+    reset_menu_page_5f634();
+    set_indicator_5f8d4(g_pilot_aids_enabled);
     g_cockpit_mode_initialized = 0;
     clear_command_state_6bf4();
-    guest_fn_14ef4();
-    guest_fn_150d4();
+    refresh_all_event_slots();
+    draw_label_entries_150d4();
     g_info_percent = 0;
 }
 
@@ -50,18 +50,18 @@ int32_t pick_count_a9a8(void)
 /* 0xb544, 46 bytes. */
 void apply_two_a4b80_b544(void)
 {
-    guest_fn_a4b80(EF_U8(guest_fn_a46cc(0x001805fcu) + 0x10u));
-    guest_fn_a4b80(EF_U8(guest_fn_a46cc(0x001805f0u) + 0x10u));
+    close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805fcu) + 0x10u));
+    close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805f0u) + 0x10u));
 }
 
 /* 0xef5c, 58 bytes. Fill four dwords with 21-bit values scaled by 2^11. */
 uint32_t fill_random_ef5c(ef_addr32 destination)
 {
     guest_fn_e810();
-    EF_U32(destination) = guest_fn_e95c() << 11;
-    EF_U32(destination + 4u) = guest_fn_e95c() << 11;
-    EF_U32(destination + 8u) = guest_fn_e95c() << 11;
-    EF_U32(destination + 0xcu) = guest_fn_e95c() << 11;
+    EF_U32(destination) = (uint32_t)read_parser_integer() << 11;
+    EF_U32(destination + 4u) = (uint32_t)read_parser_integer() << 11;
+    EF_U32(destination + 8u) = (uint32_t)read_parser_integer() << 11;
+    EF_U32(destination + 0xcu) = (uint32_t)read_parser_integer() << 11;
     return 1;
 }
 
@@ -118,13 +118,13 @@ uint32_t unit_kind_b_or_flag_16a74(uint32_t index)
         return 0;
     if (EF_U8(unit_record(index) + 0x1bu) == 0xb)
         return 1;
-    return (guest_fn_173c4(index) & 0xffffu) != 0;
+    return ((uint16_t)find_special_slot_173c4(index) & 0xffffu) != 0;
 }
 
 /* 0x17434, 63 bytes. Search the 20 three-byte slots of a unit for kind 6 or 0x15. */
 uint32_t find_slot_kind_17434(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
     ef_addr32 slot;
     uint32_t i;
 
@@ -166,7 +166,7 @@ uint32_t selected_unit_visible_1b52c(void)
 
     if (id == 0xff)
         return 0;
-    unit = guest_fn_7489c(id);
+    unit = lookup_filtered_indexed_object(id);
     if (unit == 0 || (EF_U8(unit + 0x24u) & 8u) != 0)
         return 0;
     return 1;

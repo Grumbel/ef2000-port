@@ -55,7 +55,7 @@ void resolve_weapon_names_68efc(void)
 /* 0x569b4, 96 bytes. Apply a queued position record to its unit and forward the update. */
 void apply_position_record_569b4(ef_addr32 rec)
 {
-    ef_addr32 obj = guest_fn_7489c((int16_t)EF_U16(rec + 1u));
+    ef_addr32 obj = lookup_filtered_indexed_object((int16_t)EF_U16(rec + 1u));
 
     if (obj == 0)
         return;
@@ -69,7 +69,7 @@ void apply_position_record_569b4(ef_addr32 rec)
 /* 0x4f388, 88 bytes. Bind two values into the named dialog's widgets, then emit its flag and close it. */
 void bind_dialog_values_4f388(ef_addr32 first, ef_addr32 second)
 {
-    ef_addr32 dialog = guest_fn_a46cc(0x00184e18u);
+    ef_addr32 dialog = find_named_or_abort_a46cc(0x00184e18u);
     ef_addr32 a = guest_select_dialog_widget(dialog, 0x00184e24u);
     ef_addr32 b = guest_select_dialog_widget(dialog, 0x00184e30u);
 
@@ -86,7 +86,7 @@ ef_addr32 rebuild_child_dialog_34a98(ef_addr32 text)
 
     guest_fn_a3e04();
     guest_fn_34ea4_x();
-    dialog = guest_fn_a46cc(0x00182e70u);
+    dialog = find_named_or_abort_a46cc(0x00182e70u);
     /* DL still holds the 1 loaded for 0xa46cc, which preserves EDX:
      * every message child is flagged first, then the two named ones. */
     set_children_bit6(dialog, 1);

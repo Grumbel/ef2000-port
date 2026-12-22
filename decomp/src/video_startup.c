@@ -30,7 +30,7 @@ void init_video_d1d40(uint32_t width, uint32_t height)
     step = g_video_width;
     count = g_video_height;
     build_row_table_fc39c(count, step);
-    guest_fn_c3ae8();
+    configure_vesa_framebuffer_c3ae8();
     fill_table_fef26();
     apply_palette_d663c(0x00420a90u);
     free_buffers_c37ec();

@@ -46,7 +46,7 @@ double int_distance_2d_f83d0(int32_t x1, int32_t x2, int32_t y1, int32_t y2)
 /* 0x6a4c4, 115 bytes. out = (object matrix at +0xa1) * vec for the object of the given unit index; no store when the lookup fails. */
 void mul_object_matrix_vector(ef_addr32 out, ef_addr32 vec, int16_t unit)
 {
-    ef_addr32 m = guest_fn_6a1b4((int32_t)unit);
+    ef_addr32 m = lookup_indexed_object((int32_t)unit);
     double *r;
     double *v;
     double *k;
@@ -65,7 +65,7 @@ void mul_object_matrix_vector(ef_addr32 out, ef_addr32 vec, int16_t unit)
 /* 0x6a538, 115 bytes. out = transpose(object matrix at +0xa1) * vec. */
 void mul_object_matrix_transpose_vector(ef_addr32 vec, ef_addr32 out, int16_t unit)
 {
-    ef_addr32 m = guest_fn_6a1b4((int32_t)unit);
+    ef_addr32 m = lookup_indexed_object((int32_t)unit);
     double *r;
     double *v;
     double *k;

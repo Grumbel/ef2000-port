@@ -47,13 +47,13 @@ static void report_word(ef_addr32 format)
 
 static int word_is(ef_addr32 text)
 {
-    return guest_fn_a4380(text, WORD) == 0;
+    return (uint32_t)guest_strcmp(text, WORD) == 0;
 }
 
 /* Does the current line contain the character? */
 uint8_t line_contains_char_50de8(uint8_t c)
 {
-    int16_t length = (int16_t)guest_fn_b1b8b(LINE);
+    int16_t length = (int16_t)strlen_ds(LINE);
     int16_t i;
 
     for (i = 0; i < length; i++) {
@@ -67,8 +67,8 @@ uint8_t line_contains_char_50de8(uint8_t c)
  * not checked. */
 uint8_t line_contains_50e20(ef_addr32 text)
 {
-    int16_t last = (int16_t)(guest_fn_b1b8b(LINE) - guest_fn_b1b8b(text));
-    int16_t length = (int16_t)guest_fn_b1b8b(text);
+    int16_t last = (int16_t)(strlen_ds(LINE) - strlen_ds(text));
+    int16_t length = (int16_t)strlen_ds(text);
     int16_t i;
 
     for (i = 0; i < last; i++) {
@@ -96,15 +96,15 @@ uint32_t peek_script_line_50eec(void)
     uint8_t line_count = g_text_line_count;
 
     do
-        guest_fn_50ca4();
-    while (EF_U8(LINE) == ';' || guest_fn_b1b8b(LINE) < 3u);
+        copy_next_text_line();
+    while (EF_U8(LINE) == ';' || strlen_ds(LINE) < 3u);
     next_token_50d04();
     g_text_scan_cursor = cursor;
     g_text_line_count = line_count;
     g_peeked_line = 1;
     if ((uint16_t)text_ends_with_colon_50dc8() != 0)
         return 0;
-    guest_fn_50d9c();
+    transform_string_1a5968();
     return 1;
 }
 
@@ -113,7 +113,7 @@ uint32_t word_is_number_51090(void)
 {
     int16_t i;
 
-    for (i = 0; (uint32_t)(int32_t)i < guest_fn_b1b8b(WORD); i++) {
+    for (i = 0; (uint32_t)(int32_t)i < strlen_ds(WORD); i++) {
         uint8_t c = EF_U8(WORD + (uint32_t)(int32_t)i);
 
         if (c < '0' || c > '9')
@@ -128,7 +128,7 @@ int16_t if_target_id_523c8(void)
     int16_t target;
 
     next_token_50d04();
-    target = (int16_t)(guest_fn_9d4cd(WORD) - 1);
+    target = (int16_t)((uint32_t)parse_int(WORD) - 1);
     if (target >= g_target_count)
         guest_callptr2_x(g_message_hook, 0x00185660u, (uint32_t)((int32_t)target + 1));
     return (int16_t)EF_U16(TARGET_IDS + (uint32_t)((int32_t)target * TARGET_SIZE));
@@ -140,7 +140,7 @@ uint8_t if_alive_52418(void)
     next_token_50d04();
     if (!word_is(STR_TARG))
         report(0x0018569cu);  /* "missing 'targ' on IF ALIVE statement" */
-    return guest_fn_a0e98(if_target_id_523c8()) == 0;
+    return record_flag_bit4(if_target_id_523c8()) == 0;
 }
 
 /* "dead targ <n>" */
@@ -149,7 +149,7 @@ uint8_t if_dead_52454(void)
     next_token_50d04();
     if (!word_is(STR_TARG))
         report(0x001856d0u);  /* "missing 'targ' on IF DEAD statement" */
-    return guest_fn_a0e98(if_target_id_523c8()) != 0;
+    return record_flag_bit4(if_target_id_523c8()) != 0;
 }
 
 /* "exit_pixel <x> <y>": is the player in this 2048-unit map cell? */
@@ -161,9 +161,9 @@ uint8_t if_exit_pixel_52490(void)
     int32_t cell_y;
 
     next_token_50d04();
-    cell_x = (int32_t)guest_fn_9d4cd(WORD);
+    cell_x = (int32_t)parse_int(WORD);
     next_token_50d04();
-    cell_y = (int32_t)guest_fn_9d4cd(WORD);
+    cell_y = (int32_t)parse_int(WORD);
     return cell_x == x && cell_y == y;
 }
 

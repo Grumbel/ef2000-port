@@ -15,7 +15,7 @@ void center_view_842b4(void)
 
     guest_fn_dc91c(ef_guest_address(offset), 0x001fcc2cu, 0x001fcc14u);
     guest_fn_91afc((int16_t)(-offset[0]), 0);
-    guest_fn_c4654(0, (uint32_t)(-(int32_t)offset[1]), (uint32_t)(-(int32_t)offset[0]));
+    set_params_and_run_c4654(0, (uint32_t)(-(int32_t)offset[1]), (uint32_t)(-(int32_t)offset[0]));
     g_scene_input_triplet.x = g_cursor_ray_from_x << 8;
     g_scene_input_triplet.y = g_cursor_ray_from_y << 8;
     g_scene_input_triplet.z = g_cursor_ray_from_z << 8;
@@ -68,7 +68,7 @@ void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
             guest_fatal_arg(0x00189bb8u, EF_U32(args));
             return;
         }
-        if (guest_fn_9d524(EF_U32(0x0012bc14u + offset), EF_U32(EF_U32(0x001fcc50u))) == 0) {
+        if ((uint32_t)ascii_stricmp_9d524(EF_U32(0x0012bc14u + offset), EF_U32(EF_U32(0x001fcc50u))) == 0) {
             EF_U32(0x001fcc50u) = EF_U32(0x001fcc50u) + 4u;
             EF_U16(0x001fcc54u) = (uint16_t)(EF_U16(0x001fcc54u) - 1u);
             guest_callptr0_x(EF_U32(0x0012bc18u + offset));
@@ -121,7 +121,7 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
 /* 0x8600c, 179 bytes. Find the next slot after the current one that holds the given kind. */
 uint16_t find_next_slot_8600c(uint8_t kind)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     int32_t type = (int32_t)EF_U32(unit + 0x1d4u) >> 24;
     int16_t index = (int8_t)EF_U8(unit + 0x1d7u);
     int16_t wanted;

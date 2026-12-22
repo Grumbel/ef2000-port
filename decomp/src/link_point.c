@@ -49,12 +49,12 @@ void place_link_point_70438(void)
     pitch = EF_F64(obj + OBJ_PITCH);
     roll = EF_F64(obj + OBJ_ROLL);
 
-    v[0] = EF_F64(p + 8u) * guest_fn_b45ac(pitch) * guest_fn_b45ac(roll) + EF_F64(p) * guest_fn_b45a2(pitch) +
-           EF_F64(p + 16u) * guest_fn_b45ac(pitch) * guest_fn_b45a2(roll) - EF_F64(origin);
-    v[0] = v[0] - guest_fn_b3fd0(EF_F64(cur + OBJ_LIFT)) * EF_F64(LIFT_SCALE);
-    v[1] = -guest_fn_b45ac(roll) * EF_F64(p + 16u) + guest_fn_b45a2(roll) * EF_F64(p + 8u) - EF_F64(origin + 8u);
-    v[2] = EF_F64(p + 8u) * guest_fn_b45a2(pitch) * guest_fn_b45ac(roll) - guest_fn_b45ac(pitch) * EF_F64(p) +
-           EF_F64(p + 16u) * guest_fn_b45a2(pitch) * guest_fn_b45a2(roll) - EF_F64(origin + 16u);
+    v[0] = EF_F64(p + 8u) * sin_b45ac(pitch) * sin_b45ac(roll) + EF_F64(p) * cos_b45a2(pitch) +
+           EF_F64(p + 16u) * sin_b45ac(pitch) * cos_b45a2(roll) - EF_F64(origin);
+    v[0] = v[0] - square_double_b3fd0(EF_F64(cur + OBJ_LIFT)) * EF_F64(LIFT_SCALE);
+    v[1] = -sin_b45ac(roll) * EF_F64(p + 16u) + cos_b45a2(roll) * EF_F64(p + 8u) - EF_F64(origin + 8u);
+    v[2] = EF_F64(p + 8u) * cos_b45a2(pitch) * sin_b45ac(roll) - sin_b45ac(pitch) * EF_F64(p) +
+           EF_F64(p + 16u) * cos_b45a2(pitch) * cos_b45a2(roll) - EF_F64(origin + 16u);
     if (formation_offset_6e1c4(ef_guest_address(v)))
         update_chase_camera_6e3e0(0.2, 0.05);
     check_link_contact_772d0((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), (int16_t)g_grid_secondary_selector);
@@ -109,14 +109,14 @@ void calculate_route_point_706dc(ef_addr32 out, uint8_t roster, uint8_t point)
             (uint32_t)point * sizeof(*offset));
 
         scaled_offset = offset->x * g_route_coordinate_scale;
-        coordinates[0] = guest_fn_b4230(entry->origin_x) + scaled_offset;
+        coordinates[0] = word_to_scaled_b4230(entry->origin_x) + scaled_offset;
         entry = route_roster_entry(roster);
         path = current_route_path(entry);
         offset = ef_guest_memory_ptr(
             ef_guest_address(path) + offsetof(ef_route_path, points) +
             (uint32_t)point * sizeof(*offset));
         scaled_offset = offset->y * g_route_coordinate_scale;
-        coordinates[1] = guest_fn_b4230(entry->origin_y) + scaled_offset;
+        coordinates[1] = word_to_scaled_b4230(entry->origin_y) + scaled_offset;
         return;
     }
 
@@ -124,24 +124,24 @@ void calculate_route_point_706dc(ef_addr32 out, uint8_t roster, uint8_t point)
     feature = route_feature(entry, feature_index);
     feature_offset = (route_endpoint_distance(feature->length) +
                      g_route_feature_offsets[current_route_step_level(g_current_object)][0]) *
-                     guest_fn_b45a2(feature->heading);
+                     cos_b45a2(feature->heading);
     scaled_offset = feature->offset_y * g_route_coordinate_scale;
     entry = route_roster_entry(roster);
     feature = route_feature(entry, feature_index);
     object = g_current_object;
-    coordinates[0] = (guest_fn_b4230(entry->origin_x) + scaled_offset + feature_offset) -
-                     guest_fn_b45ac(feature->heading) *
+    coordinates[0] = (word_to_scaled_b4230(entry->origin_x) + scaled_offset + feature_offset) -
+                     sin_b45ac(feature->heading) *
                      g_route_feature_offsets[current_route_step_level(object)][1];
 
     feature = route_feature(entry, feature_index);
     feature_offset = (route_endpoint_distance(feature->length) +
                      g_route_feature_offsets[current_route_step_level(object)][0]) *
-                     guest_fn_b45ac(feature->heading);
+                     sin_b45ac(feature->heading);
     scaled_offset = feature->offset_x * g_route_coordinate_scale;
     entry = route_roster_entry(roster);
     feature = route_feature(entry, feature_index);
-    coordinates[1] = (guest_fn_b4230(entry->origin_y) + scaled_offset + feature_offset) +
-                     guest_fn_b45a2(feature->heading) *
+    coordinates[1] = (word_to_scaled_b4230(entry->origin_y) + scaled_offset + feature_offset) +
+                     cos_b45a2(feature->heading) *
                      g_route_feature_offsets[current_route_step_level(g_current_object)][1];
 }
 
@@ -441,8 +441,8 @@ void steer_taxi_route_70a58(void)
 static void line_up_with_runway(const ef_route_roster_entry *entry,
                                 const ef_tactical_feature_source *feature, double heading)
 {
-    volatile double sine = guest_fn_b45ac(heading);
-    volatile double cosine = guest_fn_b45a2(heading);
+    volatile double sine = sin_b45ac(heading);
+    volatile double cosine = cos_b45a2(heading);
     volatile double offset_x = feature->offset_y * 2.4384;
     volatile double offset_y = feature->offset_x * 2.4384;
     double point[2];
@@ -466,7 +466,7 @@ static void line_up_with_runway(const ef_route_roster_entry *entry,
                                   point[0] - object->position[0]);
     g_chase_distance = g_player_minimum_ground_speed_demand * 2.3;
     g_chase_shake = 5.0;
-    g_target_route_height = (-guest_fn_b45ac(0.05235987756) * 5000.0) *
+    g_target_route_height = (-sin_b45ac(0.05235987756) * 5000.0) *
                             (g_chase_lift * 0.0001);
     g_route_along_track = distance_2d_b415c(
         g_current_object + offsetof(ef_motion_object, position), taxi_point_address(point));
@@ -504,8 +504,8 @@ static void line_up_with_runway(const ef_route_roster_entry *entry,
 static void descend_to_runway(const ef_route_roster_entry *entry,
                                const ef_tactical_feature_source *feature, double heading)
 {
-    volatile double cosine = guest_fn_b45a2(heading);
-    volatile double sine = guest_fn_b45ac(heading);
+    volatile double cosine = cos_b45a2(heading);
+    volatile double sine = sin_b45ac(heading);
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
     const double *offset = g_route_feature_offsets[object->step_level];
     double half_length = (int32_t)(0u - (uint32_t)feature->length) * 0.5;
@@ -526,7 +526,7 @@ static void descend_to_runway(const ef_route_roster_entry *entry,
 
     g_chase_distance = g_player_minimum_ground_speed_demand * 1.2;
     g_chase_heading = atan2_b4620(across, 1000.0) + heading;
-    g_target_route_height = -guest_fn_b45ac(0.05235987756) * along;
+    g_target_route_height = -sin_b45ac(0.05235987756) * along;
     if (!(object->position[2] >= -5.0))
         g_target_route_height += 10.0;
     g_chase_shake = 1.0;

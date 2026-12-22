@@ -58,7 +58,7 @@ void close_request_9ce84(uint32_t flags)
         EF_U32(0x0040d1e8u) = 0;
         return;
     }
-    guest_fn_a7990(flags);
+    close_handle_a7990(flags);
 }
 
 /* 0x9d4cd, 87 bytes. atoi: skip class-2 characters, optional sign, class-0x20 digits. */
@@ -114,18 +114,18 @@ void init_entities_a59d8(void)
         ef_addr32 object = EF_U32(0x0041edfcu + i * 4u);
         if (EF_U8(object + 0x3bu) & 0x80u)
             continue;
-        guest_fn_a4ec0(object);
-        guest_fn_a4eec(object);
+        init_widget_margins(object);
+        update_loadout_maxima_a4eec(object);
         clamp_extents_a5000(object);
         limit_widget_size_a5070(object);
-        guest_fn_a54f0(object);
-        guest_fn_a5764(object);
-        guest_fn_a66a0(object);
-        guest_fn_a6998(object);
-        guest_fn_a6a64(object);
+        forward_widget_position(object);
+        layout_window_scrollbars_a5764(object);
+        walk_children_a66a0(object);
+        refresh_children_a6998(object);
+        walk_children_a6a64(object);
         init_timers_a6940(object);
-        guest_fn_a59ac(object);
-        guest_fn_a51dc(object);
+        clear_child_words_a59ac(object);
+        update_widget_child_a51dc(object);
         EF_U8(object + 0x3bu) |= 0x80u;
     }
 }
@@ -137,8 +137,8 @@ void update_entities_a5a68(void)
     for (i = 1; (uint16_t)i <= g_ui_state_word_41eed8; ++i) {
         ef_addr32 object = EF_U32(0x0041edfcu + i * 4u);
         if (object != 0 && (EF_U8(object + 0x3bu) & 2u) && (EF_U8(object + 0x3bu) & 4u)) {
-            guest_fn_a4a94(i);
-            guest_fn_a499c(i);
+            remove_entry_and_children_a4a94(i);
+            append_entry_and_children_a499c(i);
         }
     }
 }
@@ -167,8 +167,8 @@ void toggle_active_a7328(ef_addr32 object)
 {
     EF_U8(object + 0x1du) = (uint8_t)((EF_U8(object + 0x1du) & 0xfeu) | ((EF_U8(object + 0x1du) & 1u) == 0));
     if ((EF_U8(object + 0x1du) & 1u) && (EF_U8(object + 0x85u) & 0x1fu))
-        guest_fn_a729c(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
-    guest_fn_a6d00(object);
+        notify_group_a729c(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
+    draw_widget_a6d00(object);
 }
 
 /* 0xa89f0, 72 bytes. Wait up to 600 polls for key 0x19. */
@@ -179,7 +179,7 @@ void wait_for_key_a89f0(void)
         return;
     g_key_scancode = 0;
     for (i = 0; i < 0x258; ++i) {
-        guest_fn_dc2e0();
+        wait_vsync_dc2e0();
         if (g_key_scancode == 0x19) {
             g_key_scancode = 0;
             break;
@@ -201,7 +201,7 @@ static void script_branch_taken(ef_addr32 op)
 /* 0xa8f80, 73 bytes. Branch when the variable equals the operand. */
 void script_if_equal_a8f80(ef_addr32 op)
 {
-    int32_t value = EF_S32(guest_fn_a7ec4(EF_U32(op + 1u) + 9u));
+    int32_t value = EF_S32(lookup_key_a7ec4(EF_U32(op + 1u) + 9u));
     if (value == EF_S32(op + 6u))
         script_branch_taken(op);
 }
@@ -209,7 +209,7 @@ void script_if_equal_a8f80(ef_addr32 op)
 /* 0xa8fcc, 71 bytes. Branch when the variable differs. */
 void script_if_not_equal_a8fcc(ef_addr32 op)
 {
-    int32_t value = EF_S32(guest_fn_a7ec4(EF_U32(op + 1u) + 9u));
+    int32_t value = EF_S32(lookup_key_a7ec4(EF_U32(op + 1u) + 9u));
     if (value != EF_S32(op + 6u))
         script_branch_taken(op);
 }
@@ -217,7 +217,7 @@ void script_if_not_equal_a8fcc(ef_addr32 op)
 /* 0xa9014, 71 bytes. Branch when the variable is not greater than the operand. */
 void script_if_not_greater_a9014(ef_addr32 op)
 {
-    int32_t value = EF_S32(guest_fn_a7ec4(EF_U32(op + 1u) + 9u));
+    int32_t value = EF_S32(lookup_key_a7ec4(EF_U32(op + 1u) + 9u));
     if (!(value > EF_S32(op + 6u)))
         script_branch_taken(op);
 }

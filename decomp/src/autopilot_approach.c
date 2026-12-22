@@ -62,7 +62,7 @@ void update_approach_710a4(void)
 
 	scaled_entry_point_7ca8(ef_guest_address(point), entry, EF_U8(g_current_object + OBJ_ENTRY_POINT));
 	self = g_current_object;
-	heading = guest_fn_b4620(point[1] - EF_F64(self + OBJ_Y), point[0] - EF_F64(self + OBJ_X));
+	heading = atan2_b4620(point[1] - EF_F64(self + OBJ_Y), point[0] - EF_F64(self + OBJ_X));
 	steer_onto_line_70914(ef_guest_address(point), heading);
 
 	self = g_current_object;

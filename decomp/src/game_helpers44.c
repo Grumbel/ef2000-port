@@ -112,7 +112,7 @@ uint8_t dispatch_command_50f54(uint8_t mask)
 {
     int16_t i = 0;
 
-    if (guest_fn_a4380(0x00185124u, 0x001a5968u) == 0)
+    if ((uint32_t)guest_strcmp(0x00185124u, 0x001a5968u) == 0)
         return 4;
     for (;;) {
         ef_addr32 entry = 0x00127b34u + (uint32_t)((int32_t)i * 10);
@@ -120,7 +120,7 @@ uint8_t dispatch_command_50f54(uint8_t mask)
 
         if (name == 0)
             return 2;
-        if (guest_fn_a4380(name, 0x001a5968u) == 0) {
+        if ((uint32_t)guest_strcmp(name, 0x001a5968u) == 0) {
             if ((EF_U8(entry + 8u) & mask) == 0)
                 return 1;
             guest_callptr0_x(EF_U32(entry + 4u));
@@ -136,15 +136,15 @@ void skip_to_word_50fcc(ef_addr32 name)
     g_text_scan_cursor = g_mission_file_block;
     g_text_line_count = 0;
     do {
-        guest_fn_50ca4();
+        copy_next_text_line();
     } while (g_text_line_buffer[0] == 0x3b || guest_string_length(0x001a5986u) < 3);
-    guest_fn_50d04();
-    while (guest_fn_a4380(name, 0x001a5968u) != 0 && guest_fn_a4380(0x001a5968u, 0x00185128u) != 0) {
+    next_token_50d04();
+    while ((uint32_t)guest_strcmp(name, 0x001a5968u) != 0 && (uint32_t)guest_strcmp(0x001a5968u, 0x00185128u) != 0) {
         do {
-            guest_fn_50ca4();
+            copy_next_text_line();
         } while (g_text_line_buffer[0] == 0x3b || guest_string_length(0x001a5986u) < 3);
-        guest_fn_50d04();
+        next_token_50d04();
     }
-    if (guest_fn_a4380(0x001a5968u, 0x00185128u) == 0 && guest_fn_a4380(name, 0x00185128u) != 0)
+    if ((uint32_t)guest_strcmp(0x001a5968u, 0x00185128u) == 0 && (uint32_t)guest_strcmp(name, 0x00185128u) != 0)
         guest_report_parser_enum_error(0x00185130u, name, 0);
 }

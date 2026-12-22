@@ -20,7 +20,7 @@ void step_activity_slot_8654(uint8_t group, uint8_t slot)
         return;
     }
     {
-        ef_addr32 obj = guest_fn_7489c(EF_S32(rec + (uint32_t)EF_U8(entry + 0x22u) * 2u + 0x4eu) >> 16);
+        ef_addr32 obj = lookup_filtered_indexed_object(EF_S32(rec + (uint32_t)EF_U8(entry + 0x22u) * 2u + 0x4eu) >> 16);
         if (obj != 0 && EF_U8(obj + 0x18du) == 0 && EF_U8(obj + 0x16cu) != 9)
             transition_indexed_object_state(EF_S32(obj + 0x14u) >> 16, 9);
     }

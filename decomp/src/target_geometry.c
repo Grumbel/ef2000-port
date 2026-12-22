@@ -125,7 +125,7 @@ uint8_t register_view_target_2479c(int32_t source, int32_t target, uint32_t mode
 		update_indexed_projection_globals((int16_t)source, FORMATION_POINT);
 	} else if (!(0.0 >= AXIS_OFFSET)) {
 		drop = guest_fn_dcb96_x(-RANGE * 0.0006666666666666666) * 1000.0 * AXIS_OFFSET * 0.01;
-		aim[2] = aim[2] - guest_fn_b45ac(EF_F64(AIM_BEARING) * 0.5) * drop;
+		aim[2] = aim[2] - sin_b45ac(EF_F64(AIM_BEARING) * 0.5) * drop;
 		update_indexed_projection_globals((int16_t)source, aim_point);
 	}
 
@@ -137,8 +137,8 @@ uint8_t register_view_target_2479c(int32_t source, int32_t target, uint32_t mode
 	EF_F64(HEADING_DEMAND) = bearing;
 
 	if (abs_double_b427c(AIM_SIDE) > 0.01) {
-		side = AIM_SCALE * VERTICAL_SPEED / guest_fn_b3fd0(AIM_SIDE) + CROSS_SPEED / -AIM_SIDE;
-		EF_F64(PITCH_DEMAND) = guest_fn_b3fd0(guest_fn_b45a2(BANK_ANGLE)) * side - EF_F64(src + OBJECT_PITCH);
+		side = AIM_SCALE * VERTICAL_SPEED / square_double_b3fd0(AIM_SIDE) + CROSS_SPEED / -AIM_SIDE;
+		EF_F64(PITCH_DEMAND) = square_double_b3fd0(cos_b45a2(BANK_ANGLE)) * side - EF_F64(src + OBJECT_PITCH);
 	} else {
 		EF_U32(PITCH_DEMAND) = 0u;
 		EF_U32(PITCH_DEMAND + 4u) = 0u;

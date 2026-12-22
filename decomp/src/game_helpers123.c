@@ -14,8 +14,8 @@ void log_palette_d1894(ef_addr32 source, int16_t mode)
     int32_t scale = (int32_t)mode;
     int32_t r, g, b;
 
-    guest_fn_d16fc(0x0018f6ecu);
-    guest_fn_d170c(0x300u);
+    call_d16d0_d16fc(0x0018f6ecu);
+    write_log_dword_swapped_d170c(0x300u);
     for (i = 0; i < 0x100; i++) {
         if (mode == 2) {
             r = 10;

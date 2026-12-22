@@ -111,10 +111,10 @@ uint8_t test_indexed_spatial_overlap(int16_t index, ef_addr32 point, double limi
 	off_axis = EF_F64(ANGLE_OFF_AXIS);
 	type = AIRCRAFT_TYPES + (uint32_t)EF_U8(obj + OBJECT_TYPE) * AIRCRAFT_TYPE_SIZE;
 	if (off_axis >= EF_F64(HALF_PI))
-		cone = guest_fn_b45a2(EF_F64(PI) - off_axis) * EF_F64(type + TYPE_CONE_AFT);
+		cone = cos_b45a2(EF_F64(PI) - off_axis) * EF_F64(type + TYPE_CONE_AFT);
 	else
-		cone = guest_fn_b45a2(off_axis) * EF_F64(type + TYPE_CONE_FORE);
-	cone = (guest_fn_b45ac(off_axis) * EF_F64(type + TYPE_CONE_SIDE) + cone) * EF_F64(DEG_TO_RAD);
+		cone = cos_b45a2(off_axis) * EF_F64(type + TYPE_CONE_FORE);
+	cone = (sin_b45ac(off_axis) * EF_F64(type + TYPE_CONE_SIDE) + cone) * EF_F64(DEG_TO_RAD);
 	if (elevation > cone)
 		inside = 0;
 	return inside;

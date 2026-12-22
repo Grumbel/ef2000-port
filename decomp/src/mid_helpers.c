@@ -31,7 +31,7 @@ void reset_pointer_126688(void)
  * high word of dword 0x12668e equals 0xff. */
 void sync_scene_marker(void)
 {
-    guest_fn_46070();
+    shift_history_46070();
     if ((EF_S32(0x0012668eu) >> 16) == 0xff)
         EF_U8(0x00126655u) = 0;
 }
@@ -47,7 +47,7 @@ void transform_string_1a5968(void)
         if (EF_U8(address) == 0)
             break;
         ++i;
-        EF_U8(address) = (uint8_t)guest_fn_e7835(EF_U8(address));
+        EF_U8(address) = (uint8_t)to_lower_ascii(EF_U8(address));
     }
 }
 
@@ -65,7 +65,7 @@ void mark_filtered_object(ef_addr32 record)
  * EBX byte +5, ECX dword +6, then dwords +0xa and +0xe on the stack. */
 void forward_record_to_46454(ef_addr32 record)
 {
-    guest_fn_46454(EF_S16(record + 1u), EF_S32(record + 1u) >> 16, EF_U8(record + 5u),
+    apply_unit_event_46454(EF_S16(record + 1u), EF_S32(record + 1u) >> 16, EF_U8(record + 5u),
                    EF_U32(record + 6u), EF_U32(record + 0xau), EF_U32(record + 0xeu));
 }
 
@@ -97,7 +97,7 @@ void send_marker_word_packet_4e(void)
     bytes[1] = g_world_grid_marker;
     bytes[2] = 0;
     emit_command_packet(bytes, sizeof(bytes));
-    guest_fn_a3f30();
+    flush_pending_bytes_a3f30();
 }
 
 /* 0x56ed0, 42 bytes. As 0x56c90 with opcode 0x33. */
@@ -108,7 +108,7 @@ void send_marker_word_packet_33(void)
     bytes[1] = g_world_grid_marker;
     bytes[2] = 0;
     emit_command_packet(bytes, sizeof(bytes));
-    guest_fn_a3f30();
+    flush_pending_bytes_a3f30();
 }
 
 /* 0x56d68, 42 bytes. When byte 0x1357c8 is set, clear bit (record byte +1)
@@ -153,7 +153,7 @@ void notify_selected_object(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
     if (object != 0)
-        guest_fn_9e508(EF_S32(object + 0x1eu) >> 16, 0x24);
+        run_page_text_9e508(EF_S32(object + 0x1eu) >> 16, 0x24);
     EF_U8(0x001a6d18u) = 0;
 }
 
@@ -170,7 +170,7 @@ uint32_t record_field_16_or_default(ef_addr32 record)
 uint32_t forward_object_level(void)
 {
     uint8_t level = (uint8_t)(EF_U8(g_current_object + 0x18cu) + 2u);
-    return guest_fn_6e390(level, 3);
+    return (uint32_t)apply_step_6e390(level, 3);
 }
 
 /* 0x757b0, 10 bytes. Zero becomes 1. */
@@ -186,7 +186,7 @@ uint32_t lookup_by_word_checked(ef_addr32 name, uint16_t word)
 {
     uint32_t base = guest_fn_a1a40_key(name);
     if (base != 0 && word != 0 && word != 0xffffu)
-        return guest_fn_a1a90((int32_t)(int16_t)word, base);
+        return find_page_pair_a1a90((int32_t)(int16_t)word, base);
     return 0;
 }
 
@@ -196,7 +196,7 @@ uint32_t lookup_by_word(ef_addr32 name, int16_t word)
     uint32_t base = guest_fn_a1a40_key(name);
     if (base == 0)
         return 0;
-    return guest_fn_a1a90((int32_t)word, base);
+    return find_page_pair_a1a90((int32_t)word, base);
 }
 
 /* The five functions below index a dword table with the 16-bit selector word
@@ -230,7 +230,7 @@ uint32_t call_79ff0_12af60(void)
 void reset_sound_state_7a454(void)
 {
     if (g_scenery_initialized != 0)
-        guest_fn_7a9bc();
+        replay_plane_grid_7a9bc();
     g_scenery_stream_slot = 0;
     g_scenery_initialized = 0;
     g_plane_selected_mode = 0xffffffffu;

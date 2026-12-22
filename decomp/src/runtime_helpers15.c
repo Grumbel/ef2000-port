@@ -88,5 +88,5 @@ void free_table_blocks_cd7a0(void)
 /* 0xcd81c, 15 bytes. Forward the stack word to 0xcd7f0. */
 uint32_t forward_word_cd81c(int16_t stack_value)
 {
-    return guest_fn_cd7f0((int32_t)stack_value);
+    return get_text_slot_cd7f0((int32_t)stack_value);
 }

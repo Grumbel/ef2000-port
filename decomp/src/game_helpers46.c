@@ -22,16 +22,16 @@ void wait_target_count_7eccc(void)
         if (g_external_grid_marked_count < g_external_grid_count)
             send_command_1f();
         guest_fn_58094();
-        guest_fn_e2988(0x1e);
+        wait_for_counter_15f748(0x1e);
         get_net_data_581b0();
         guest_fn_58094();
-        guest_fn_7eda4();
+        draw_roster_list_7eda4();
         if (g_keyboard_held_keys[1] != 0
             || ((g_save_menu_report_quit != 0 || g_keyboard_held_keys[54] != 0) && g_keyboard_held_keys[16] != 0)) {
             g_external_grid_count = g_external_grid_marked_count;
             return;
         }
-        guest_fn_53270();
+        update_frame_time_53270();
         if (g_external_grid_marked_count >= g_external_grid_count)
             break;
     }
@@ -95,7 +95,7 @@ void init_sound_bank_81230(void)
     guest_fn_d6f90(g_speech_sample_table);
     EF_U32(0x0012b108u) = 1;
     EF_U32(0x0012b114u) = guest_fn_d7764_7(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
-    guest_fn_d7758(EF_U32(0x0012b114u), 0x32000u);
+    set_dword_d7758(EF_U32(0x0012b114u), 0x32000u);
     alloc_object_text_d6fa8(EF_U32(0x0012b114u));
     guest_fn_9c3cf(0x0008115cu);
 }

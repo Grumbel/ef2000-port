@@ -37,7 +37,7 @@ void draw_input_page_3d37c(void)
 	int32_t y;
 
 	latch_values_ce328(0, g_video_width - 1, 0, g_video_height - 1);
-	guest_fn_cdf48(0, g_video_width - 1, 0, g_video_height - 1);
+	store_four_dwords_17cf9c(0, g_video_width - 1, 0, g_video_height - 1);
 
 	y = FIRST_LINE_Y;
 	if (read_axis_d6b80(ef_guest_address(&value)) != 0) {

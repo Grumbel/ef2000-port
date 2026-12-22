@@ -28,8 +28,8 @@ void draw_nearby_effects_8b988(int32_t x, int32_t y)
     ef_addr32 effect = EF_U32(0x0012db5cu);
 
     while (effect != 0) {
-        if ((int32_t)guest_fn_cf94a(EF_U32(effect + 0xfu) - (uint32_t)x) < 0x400000
-            && (int32_t)guest_fn_cf94a(EF_U32(effect + 0x17u) - (uint32_t)y) < 0x400000) {
+        if ((int32_t)abs_cf94a(EF_U32(effect + 0xfu) - (uint32_t)x) < 0x400000
+            && (int32_t)abs_cf94a(EF_U32(effect + 0x17u) - (uint32_t)y) < 0x400000) {
             guest_fn_9e0c4((int16_t)EF_U16(effect + 0x1bu), EF_U32(effect + 0xfu) << 8,
                            EF_U32(effect + 0x13u) << 8, EF_U32(effect + 0x17u) << 8);
         }
@@ -40,11 +40,11 @@ void draw_nearby_effects_8b988(int32_t x, int32_t y)
 /* 0x8ba30, 70 bytes. Allocate the sprite for an effect and link it at the head of the ring. */
 void link_effect_8ba30(ef_addr32 effect)
 {
-    uint32_t base = guest_fn_8fdf0((int16_t)EF_U16(effect + 0x1bu));
+    uint32_t base = find_entry_by_id_8fdf0((int16_t)EF_U16(effect + 0x1bu));
 
     EF_U16(effect + 0x1bu) = (uint16_t)call_9de08_9ddfc(base + 0x15u);
     if (EF_U16(effect + 0x21u) != 0)
-        guest_fn_9e508((int16_t)EF_U16(effect + 0x1bu), (uint32_t)(int32_t)(int16_t)EF_U16(effect + 0x21u));
+        run_page_text_9e508((int16_t)EF_U16(effect + 0x1bu), (uint32_t)(int32_t)(int16_t)EF_U16(effect + 0x21u));
     EF_U32(effect + 0x1du) = EF_U32(0x0012db5cu);
     EF_U32(0x0012db5cu) = effect;
 }
@@ -56,7 +56,7 @@ void draw_effects_at_camera_8bb18(void)
     uint32_t y = (uint32_t)g_scene_gate_limit << 8;
     uint32_t z = g_scene_query_pair[1] << 8;
 
-    guest_fn_8e664(x, y, z);
+    scan_trigger_zones_8e664(x, y, z);
     draw_nearby_effects_8b988((int32_t)x, (int32_t)z);
 }
 
@@ -80,7 +80,7 @@ void draw_record_8e5f0(ef_addr32 record)
     int16_t id = (int16_t)EF_U16(record + 0x20u);
     int32_t depth;
 
-    guest_fn_a0ea8(id, (uint32_t)(int32_t)(int16_t)EF_U16(record + 0xcu), (int16_t)EF_U16(record + 0xeu),
+    set_record_words(id, (uint32_t)(int32_t)(int16_t)EF_U16(record + 0xcu), (int16_t)EF_U16(record + 0xeu),
                    (uint32_t)(int32_t)(int16_t)EF_U16(record + 0x10u));
     depth = (int32_t)EF_U32(record + 4u);
     if (depth < (int32_t)0xfffffd00)

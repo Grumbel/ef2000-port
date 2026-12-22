@@ -14,7 +14,7 @@ uint32_t find_text_in_buffer_e0b10(ef_addr32 text)
     int32_t limit;
     if (EF_U8(0x0015f684u) == 0u)
         return 0u;
-    len = guest_fn_b1b8b(text);
+    len = strlen_ds(text);
     pos = 0x0015f5fdu;
     limit = (int32_t)EF_U8(0x0015f684u) - (int32_t)len;
     for (i = 0; (int32_t)i <= limit; i++, pos++) {

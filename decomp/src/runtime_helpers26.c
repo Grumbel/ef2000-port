@@ -49,10 +49,10 @@ void restart_driver_f2dfc(void)
 {
     uint8_t saved[0x64];
 
-    guest_fn_f2cd0();
+    read_script_token_f2cd0();
     copy_string_9d749(ef_guest_address(saved), 0x0048592cu);
-    guest_fn_f2dcc(ef_guest_address(saved));
-    guest_fn_c3974();
+    strip_extension(ef_guest_address(saved));
+    select_buffer_146e40();
     if ((uint16_t)guest_fn_c34cc_ret(0x0048592cu) == 0) {
         guest_fn_c3f80(EF_U32(0x00485928u));
         guest_report_parser_enum_error(0x00191900u, 0x0048592cu, 0);

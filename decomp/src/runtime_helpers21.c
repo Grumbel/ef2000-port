@@ -54,7 +54,7 @@ void reset_sound_slot_980e8(uint8_t slot)
 {
     if (g_ui_status_flag_c != 0) {
         if (slot < 4)
-            guest_fn_d5ec0(g_sound_slot_records + (uint32_t)slot * 13u);
+            release_block_d5ec0(g_sound_slot_records + (uint32_t)slot * 13u);
         if (slot > 4)
             guest_fatal_arg(0x0018ad0cu, slot);
     }
@@ -71,7 +71,7 @@ void start_transfer_985b0(uint8_t mode, uint32_t target, uint32_t start, uint32_
     if (length < 0)
         ui_report_missing_record(0x0018ad5cu);
     EF_U32(0x0040c11cu) = 0;
-    guest_fn_98658(mode);
+    draw_progress_panel_98658(mode);
 }
 
 /* 0x9d060, 37 bytes. Allocate a block or abort with the requested size. */
@@ -128,7 +128,7 @@ uint8_t check_count_a2900(uint16_t count)
 /* 0xa39ec, 36 bytes. Abort unless the stored name matches the expected one. */
 void check_name_a39ec(void)
 {
-    if (guest_fn_a4380(EF_U32(0x00135770u), 0x0018ca80u) != 0)
+    if ((uint32_t)guest_strcmp(EF_U32(0x00135770u), 0x0018ca80u) != 0)
         ui_report_missing_record(0x0018cd20u);
 }
 
@@ -145,13 +145,13 @@ void cache_current_slot_a3bdc(void)
 void shutdown_device_a3da0(void)
 {
     if (g_comms_initialized != 0 || g_comms_initialize_gate != 0) {
-        guest_fn_a42f4();
+        stop_device_a42f4();
         if ((uint8_t)guest_callptr0_ret_x(EF_U32(0x00136ba4u)) == 0)
             ui_report_missing_record(0x0018cf08u);
     }
     if (g_comms_initialized != 0) {
-        guest_fn_a3fe0();
-        guest_fn_a3fe0();
+        poll_device_a3fe0();
+        poll_device_a3fe0();
         clear_all_entries_a2e6c();
     }
     g_dialog_active_index_count = 0;
@@ -184,7 +184,7 @@ void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
 /* 0xa3eac, 96 bytes. Issue a request with a zero flag if the device is ready. */
 void issue_request_ready_a3eac(uint32_t request, uint16_t size)
 {
-    if (g_comms_initialize_flag_2 == 0 && guest_fn_a292c() != 0 && check_count_a2900(size) != 0) {
+    if (g_comms_initialize_flag_2 == 0 && require_device_ready_a292c() != 0 && check_count_a2900(size) != 0) {
         EF_U32(0x00135820u) = EF_U32(0x00135820u) + 1u;
         EF_U32(0x00135830u) = EF_U32(0x00135830u) + 1u;
         EF_U32(0x00135834u) = EF_U32(0x00135834u) + size;
@@ -230,7 +230,7 @@ void stop_device_a42f4(void)
 /* 0xa46cc, 35 bytes. Look up a named object or abort. */
 ef_addr32 find_named_or_abort_a46cc(ef_addr32 name)
 {
-    ef_addr32 object = guest_fn_a4678(name);
+    ef_addr32 object = find_registered_a4678(name);
 
     if (object == 0)
         guest_fatal_arg(0x0018cf9cu, name);

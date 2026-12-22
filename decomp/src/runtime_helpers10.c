@@ -12,7 +12,7 @@ void update_widget_metrics_a63c0(ef_addr32 widget)
 {
     uint8_t nibble = (uint8_t)(EF_U8(widget + 0x8bu) >> 4);
 
-    EF_U16(widget + 0x2fu) = (uint16_t)(guest_fn_e284c(EF_U32(widget + 0x27u), nibble) + 8u);
+    EF_U16(widget + 0x2fu) = (uint16_t)(text_width_e284c(EF_U32(widget + 0x27u), nibble) + 8u);
     EF_U16(widget + 0x31u) = (uint16_t)read_table_e192c((uint8_t)(EF_U8(widget + 0x8bu) >> 4));
 }
 
@@ -26,7 +26,7 @@ ef_addr32 set_widget_bit6_a73cc(ef_addr32 root, ef_addr32 name, uint8_t flag)
 
         EF_U8(widget + 0x1du) = (uint8_t)((EF_U8(widget + 0x1du) & 0xbfu) | (bit << 6));
         if (g_ui_state_byte_41f2e5 == 0)
-            guest_fn_a5ef8(EF_U8(widget + 0x50u));
+            redraw_item_a5ef8(EF_U8(widget + 0x50u));
     }
     return widget;
 }
@@ -38,11 +38,11 @@ void move_widget_a74bc(ef_addr32 widget, int16_t x, int16_t y)
         return;
     EF_U16(widget + 4u) = (uint16_t)(x >= 0 ? (int32_t)x : 0);
     EF_U16(widget + 6u) = (uint16_t)(y >= 0 ? (int32_t)y : 0);
-    guest_fn_a69d0(EF_U32(widget + 0x51u), widget);
-    guest_fn_a66cc(widget, 0);
-    guest_fn_a6808(widget);
+    clamp_box_to_container_a69d0(EF_U32(widget + 0x51u), widget);
+    compute_box_padding_a66cc(widget, 0);
+    load_object_geometry_a6808(widget);
     if (g_ui_state_byte_41f2e5 == 0)
-        guest_fn_a6d00(widget);
+        draw_widget_a6d00(widget);
 }
 
 /* 0xa7588, 42 bytes. Set a widget's text (EDX, forwarded to 0xa7510) and show it. */
@@ -51,9 +51,9 @@ void show_widget_a7588(ef_addr32 widget, ef_addr32 text)
     if (widget == 0)
         return;
     set_record_name_a7510(widget, text);
-    guest_fn_a66cc(widget, 1);
+    compute_box_padding_a66cc(widget, 1);
     if (g_ui_state_byte_41f2e5 == 0)
-        guest_fn_a6d00(widget);
+        draw_widget_a6d00(widget);
 }
 
 /* 0xa788c, 45 bytes. Find the child control of a widget whose name equals key. */
@@ -62,7 +62,7 @@ ef_addr32 find_child_by_name_a788c(ef_addr32 widget, ef_addr32 key)
     ef_addr32 child = EF_U32(widget + 0x91u);
 
     while (child != 0) {
-        if (guest_fn_9d524(child + 0x3fu, key) == 0)
+        if ((uint32_t)ascii_stricmp_9d524(child + 0x3fu, key) == 0)
             return child;
         child = EF_U32(child + 0x21u);
     }

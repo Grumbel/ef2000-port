@@ -15,7 +15,7 @@ void create_state_file_a1b54(ef_addr32 name, uint16_t version)
 
     if (EF_U32(0x00132b18u) != 0xffffffffu)
         ui_report_missing_record(0x0018b374u);
-    EF_U32(0x00132b18u) = guest_fn_a7948(name);
+    EF_U32(0x00132b18u) = (uint32_t)open_slot_a7948(name);
     if (EF_U32(0x00132b18u) == 0xffffffffu)
         ui_report_missing_record(0x0018b388u);
     header[0] = 0xc;
@@ -36,7 +36,7 @@ void open_state_file_a1bf4(ef_addr32 name, uint16_t version)
 
     if (EF_U32(0x00132b18u) != 0xffffffffu)
         ui_report_missing_record(0x0018b374u);
-    EF_U32(0x00132b18u) = guest_fn_a7900(name);
+    EF_U32(0x00132b18u) = (uint32_t)open_slot_a7900(name);
     if (EF_U32(0x00132b18u) == 0xffffffffu) {
         g_page_load_remaining = 0xffffffffu;
         return;
@@ -44,7 +44,7 @@ void open_state_file_a1bf4(ef_addr32 name, uint16_t version)
     read_checked_a1afc((uint32_t)(uintptr_t)header, 0xc);
     if (header[0] != 0xc || header[1] != 0xb || header[2] != 0x1d || header[3] != 0x2b
         || header[4] != 0xd || header[5] != version) {
-        guest_fn_a1cb4();
+        close_log_handle_a1cb4();
         g_page_load_remaining = 0xffffffffu;
         return;
     }
@@ -93,7 +93,7 @@ void append_packet_a3f74(ef_addr32 bytes, uint16_t size)
         return;
     }
     if (length + (int32_t)EF_U16(0x00136bd0u) > limit)
-        guest_fn_a3f30();
+        flush_pending_bytes_a3f30();
     guest_fn_e9a24(size, bytes, EF_U32(0x00136dccu) + EF_U16(0x00136bd0u));
     EF_U16(0x00136bd0u) = (uint16_t)(EF_U16(0x00136bd0u) + size);
 }
@@ -166,12 +166,12 @@ void activate_widget_a4cb4(uint16_t index)
         return;
     if ((EF_U8(EF_U32(0x0041edfcu + (uint32_t)index * 4u) + 0x3bu) & 4u) != 0)
         return;
-    guest_fn_a4a94(index);
+    remove_entry_and_children_a4a94(index);
     widget = EF_U32(0x0041edfcu + (uint32_t)index * 4u);
     on_open = EF_U32(widget + 0xb9u);
     if (on_open != 0)
         guest_callptr_eax_x(on_open, widget);
-    guest_fn_a499c(index);
+    append_entry_and_children_a499c(index);
     if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)index * 4u) + 0xc1u) == 1) {
         uint16_t count;
 
@@ -183,7 +183,7 @@ void activate_widget_a4cb4(uint16_t index)
             guest_fatal_arg(0x0018cfc8u, 0x10);
     }
     g_ui_state_byte_13725c = 1;
-    guest_fn_a5ef8(index);
+    redraw_item_a5ef8(index);
     g_ui_state_byte_13725d = 0;
     g_ui_state_byte_13725c = 0;
 }

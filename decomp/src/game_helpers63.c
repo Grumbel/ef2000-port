@@ -35,7 +35,7 @@ void check_unit_leaves_map_3dbf0(void)
 
     if (id == 0xff)
         return;
-    if (guest_fn_7489c(id) == 0)
+    if (lookup_filtered_indexed_object(id) == 0)
         return;
     x = (int16_t)(g_player_x >> 11);
     y = (int16_t)(g_player_y >> 11);
@@ -74,7 +74,7 @@ void replay_plane_grid_7a9bc(void)
                 guest_fn_a1d00_w((int16_t)v);
         }
     }
-    guest_fn_a1cb4();
+    close_log_handle_a1cb4();
 }
 
 /* 0x5a998, 117 bytes. Draw the tactical coordinates of the player unit from the current table row. */
@@ -83,7 +83,7 @@ void draw_player_coordinates_5a998(void)
     ef_addr32 row = 0x00128170u + (uint32_t)g_tactical_layout_index * 15u;
     int16_t x = (int16_t)EF_U16(row);
     int32_t y = ((EF_S32(row + 4u) >> 16) * 3) / 6;
-    ef_addr32 obj = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
 
     if (obj == 0)
         return;

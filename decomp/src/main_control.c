@@ -64,7 +64,7 @@ uint32_t main_control_loop(int32_t argc, ef_addr32 argv)
         reset_key_tables_a9bfc();
         if (load_named_state_aad7c(0x00419160u) != 0u)
             dispatch_menu_state_a9e70();
-    } while (guest_fn_a4380(0x00419160u, 0x0018d544u) != 0);
+    } while ((uint32_t)guest_strcmp(0x00419160u, 0x0018d544u) != 0);
     restore_page_cd554();
     restore_video_mode_cdc64();
 #endif

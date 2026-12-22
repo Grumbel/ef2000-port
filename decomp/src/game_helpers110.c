@@ -17,7 +17,7 @@ void draw_widget_rect_49144(int16_t idx)
     int32_t half_h = EF_S16(rec + 6u) >> 1;
     int32_t mode = (EF_U8(rec + 9u) == 3) ? 0 : 3;
 
-    guest_fn_ceccc(mode, x - half_w, y - half_h, x + half_w, y + half_h);
+    fill_rect_ceccc(mode, x - half_w, y - half_h, x + half_w, y + half_h);
 }
 
 /* 0x22e98, 142 bytes. Highlight widget record idx: when its slot byte is set, look the text slot up and enter scroll mode, then draw the rectangle and leave scroll mode. */
@@ -41,6 +41,6 @@ void highlight_widget_22e98(int16_t idx)
     y = EF_S16(rec + 2u);
     half_w = EF_S16(rec + 4u) >> 1;
     half_h = EF_S16(rec + 6u) >> 1;
-    guest_fn_ceccc(3, x - half_w, y - half_h, x + half_w, y + half_h);
+    fill_rect_ceccc(3, x - half_w, y - half_h, x + half_w, y + half_h);
     leave_scroll_mode_c39ac();
 }

@@ -55,7 +55,7 @@ void store_scaled_vector_831a4(ef_addr32 out, int32_t x, int32_t y, int32_t z)
 /* 0x85c90, 104 bytes. Address of row `index` (6 bytes) in the selected unit's page table, or the default table. */
 uint32_t page_row_85c90(int16_t index)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     uint32_t base = 0;
     uint32_t page;
 

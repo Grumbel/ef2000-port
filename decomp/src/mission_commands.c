@@ -114,7 +114,7 @@ static void report_line(ef_addr32 format)
 
 static int word_is(ef_addr32 text)
 {
-    return guest_fn_a4380(text, WORD) == 0;
+    return (uint32_t)guest_strcmp(text, WORD) == 0;
 }
 
 static int32_t next_long(void)
@@ -126,13 +126,13 @@ static int32_t next_long(void)
 static int32_t next_int(void)
 {
     next_token_50d04();
-    return (int32_t)guest_fn_9d4cd(WORD);
+    return (int32_t)parse_int(WORD);
 }
 
 static void next_lower_word(void)
 {
     next_token_50d04();
-    guest_fn_50d9c();
+    transform_string_1a5968();
 }
 
 /* "storeway <file>": keep one waypoint file name for a later "overway". */
@@ -200,17 +200,17 @@ void world_512a8(void)
 {
     next_token_50d04();
     copy_string_9d749(WORLD_NAME, WORD);
-    if (guest_fn_a4380(WORLD_NAME, 0x00185230u) == 0)  /* "columbia" */
+    if ((uint32_t)guest_strcmp(WORLD_NAME, 0x00185230u) == 0)  /* "columbia" */
         g_world_theatre = THEATRE_COLUMBIA;
-    if (guest_fn_a4380(WORLD_NAME, 0x0018523cu) == 0)  /* "somalia" */
+    if ((uint32_t)guest_strcmp(WORLD_NAME, 0x0018523cu) == 0)  /* "somalia" */
         g_world_theatre = THEATRE_SOMALIA;
-    if (guest_fn_a4380(WORLD_NAME, 0x00185244u) == 0)  /* "libya" */
+    if ((uint32_t)guest_strcmp(WORLD_NAME, 0x00185244u) == 0)  /* "libya" */
         g_world_theatre = THEATRE_LIBYA;
-    if (guest_fn_a4380(WORLD_NAME, 0x0018524cu) == 0)  /* "yugoslav" */
+    if ((uint32_t)guest_strcmp(WORLD_NAME, 0x0018524cu) == 0)  /* "yugoslav" */
         g_world_theatre = THEATRE_YUGOSLAVIA;
-    if (guest_fn_a4380(WORLD_NAME, 0x00185258u) == 0)  /* "yugoslavia" */
+    if ((uint32_t)guest_strcmp(WORLD_NAME, 0x00185258u) == 0)  /* "yugoslavia" */
         g_world_theatre = THEATRE_YUGOSLAVIA;
-    if (guest_fn_a4380(WORLD_NAME, 0x00185264u) == 0)  /* "seaworld" */
+    if ((uint32_t)guest_strcmp(WORLD_NAME, 0x00185264u) == 0)  /* "seaworld" */
         g_world_theatre = THEATRE_SEAWORLD;
     g_mission_sections |= 0x02;
 }
@@ -364,12 +364,12 @@ ef_addr32 read_text_51758(void)
 
     text[0] = 0;
     for (;;) {
-        guest_fn_50ca4();
-        if (guest_fn_a4380(LINE, TEXT_END) == 0)
+        copy_next_text_line();
+        if ((uint32_t)guest_strcmp(LINE, TEXT_END) == 0)
             break;
         strcat_9ca57(buffer, LINE);
     }
-    copy = arena_take_e29e8(guest_fn_b1b8b(buffer) + 1u);
+    copy = arena_take_e29e8(strlen_ds(buffer) + 1u);
     copy_string_9d749(copy, buffer);
     return copy;
 }
@@ -564,7 +564,7 @@ void set_bob_semaphore_51d30(void)
         EF_U32(semaphore_entry() + 3u) = 0;
     }
     {
-        uint8_t value = (uint8_t)guest_fn_9d4cd(WORD);
+        uint8_t value = (uint8_t)parse_int(WORD);
         EF_U8(semaphore_entry() + 0u) = value;
     }
     {
@@ -602,7 +602,7 @@ void set_global_semaphore_51e6c(void)
         EF_U8(entry + 0u) = (uint8_t)(1u << (bit & 31u));
         g_semaphore_count++;
     } else {
-        uint8_t bit = (uint8_t)guest_fn_9d4cd(WORD);
+        uint8_t bit = (uint8_t)parse_int(WORD);
 
         g_global_semaphores |= (uint16_t)(1u << (bit & 31u));
     }

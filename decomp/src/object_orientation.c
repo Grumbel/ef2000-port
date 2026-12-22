@@ -37,12 +37,12 @@ void update_object_orientation_73ee0(int16_t index)
 	EF_F64(object + 0x61) = (double)EF_S16(object + 0x0e) * pi * unit;
 	EF_F64(object + 0x71) = (double)-(int32_t)EF_S16(object + 0x10) * pi * unit;
 
-	cos_a = guest_fn_b45a2(EF_F64(object + 0x61));
-	sin_a = guest_fn_b45ac(EF_F64(object + 0x61));
-	cos_b = guest_fn_b45a2(EF_F64(object + 0x71));
-	sin_b = guest_fn_b45ac(EF_F64(object + 0x71));
-	cos_c = guest_fn_b45a2(EF_F64(object + 0x69));
-	sin_c = guest_fn_b45ac(EF_F64(object + 0x69));
+	cos_a = cos_b45a2(EF_F64(object + 0x61));
+	sin_a = sin_b45ac(EF_F64(object + 0x61));
+	cos_b = cos_b45a2(EF_F64(object + 0x71));
+	sin_b = sin_b45ac(EF_F64(object + 0x71));
+	cos_c = cos_b45a2(EF_F64(object + 0x69));
+	sin_c = sin_b45ac(EF_F64(object + 0x69));
 
 	sin_a_sin_c = sin_a * sin_c;
 	cos_a_sin_c = cos_a * sin_c;

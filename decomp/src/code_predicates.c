@@ -175,7 +175,7 @@ void store_four_dwords_17cf9c(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 void release_buffer_cdc38(void)
 {
     uint32_t buffer;
-    guest_fn_c37ec();
+    free_buffers_c37ec();
     buffer = g_video_frame_buffer;
     if (buffer != 0 && g_video_direct_render == 0) {
         guest_fn_c3f80(buffer);
@@ -194,14 +194,14 @@ void counted_array_append(ef_addr32 array, uint32_t value)
 /* 0xcff64, 26 bytes. 0xb3830(signed word +0, high words of +2 and +6), as signed 16. */
 int32_t forward_triple_cff64(ef_addr32 record)
 {
-    return (int32_t)(int16_t)guest_fn_b3830((int32_t)EF_S16(record), EF_S32(record + 2u) >> 16,
+    return (int32_t)(int16_t)approx_distance3_16_b3830((int32_t)EF_S16(record), EF_S32(record + 2u) >> 16,
                                             EF_S32(record + 6u) >> 16);
 }
 
 /* 0xd13dc, 14 bytes. 0xb3b1c(dword +8, dword +0x20). */
 uint32_t forward_pair_d13dc(ef_addr32 record)
 {
-    return guest_fn_b3b1c(EF_U32(record + 8u), EF_U32(record + 0x20u));
+    return (uint32_t)angle_of_b3b1c(EF_U32(record + 8u), EF_U32(record + 0x20u));
 }
 
 /* 0xd13ac, 46 bytes. -0xb3b1c(-dword +0x14, low word of 0xe2b60(dword+8 squared + dword+0x20 squared)). */
@@ -209,20 +209,20 @@ int32_t angle_d13ac(ef_addr32 record)
 {
     int32_t sum = EF_S32(record + 8u) * EF_S32(record + 8u) + EF_S32(record + 0x20u) * EF_S32(record + 0x20u);
     uint32_t length = guest_square_root_of(sum) & 0xffffu;
-    return -(int32_t)guest_fn_b3b1c((uint32_t)(-EF_S32(record + 0x14u)), length);
+    return -(int32_t)angle_of_b3b1c((uint32_t)(-EF_S32(record + 0x14u)), length);
 }
 
 /* 0xd13ec, 39 bytes. -0xb3b1c(dword +0xc, (dword+0 * dword+0x20 - dword+8 * dword+0x18) >> 15). */
 int32_t angle_d13ec(ef_addr32 record)
 {
     int32_t cross = EF_S32(record) * EF_S32(record + 0x20u) - EF_S32(record + 8u) * EF_S32(record + 0x18u);
-    return -(int32_t)guest_fn_b3b1c(EF_U32(record + 0xcu), (uint32_t)(cross >> 15));
+    return -(int32_t)angle_of_b3b1c(EF_U32(record + 0xcu), (uint32_t)(cross >> 15));
 }
 
 /* 0xd17bc, 19 bytes. 0xa7990(dword 0x420944), callee pops 4. */
 void call_a7990_420944(void)
 {
-    guest_fn_a7990(EF_U32(0x00420944u));
+    close_handle_a7990(EF_U32(0x00420944u));
 }
 
 /* 0xd1f5c, 41 bytes. Copy dwords 0x15b88c..98 to 0x15b87c..88. */
@@ -238,7 +238,7 @@ void copy_four_dwords_15b87c(void)
 void forward_record_d2110(ef_addr32 record)
 {
     ef_addr32 p = EF_U32(record + 0x4cu);
-    guest_fn_fc8cc(EF_U32(p), p + 4u);
+    project_vertices_fc8cc(EF_U32(p), p + 4u);
     EF_U8(record + 0x2cu) = (uint8_t)(EF_U8(record + 0x2cu) | 1u);
 }
 
@@ -269,7 +269,7 @@ uint8_t store_handle_if_enabled(ef_addr32 destination)
 void process_string_list(ef_addr32 list)
 {
     while (EF_U8(EF_U32(list)) != 0) {
-        guest_fn_d6fa8(EF_U32(list));
+        alloc_object_text_d6fa8(EF_U32(list));
         list += 4u;
     }
 }

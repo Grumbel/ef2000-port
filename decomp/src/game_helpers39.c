@@ -48,7 +48,7 @@ uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
         index++;
         if (index >= (int16_t)g_ui_record_pool_count)
             index = 0;
-        unit = guest_fn_7489c((int32_t)index);
+        unit = lookup_filtered_indexed_object((int32_t)index);
         if (unit != 0) {
             if ((EF_U8(unit + 0x24u) & 8u) != 0) {
                 unit = 0;
@@ -117,24 +117,24 @@ void blend_palette_758c0(uint16_t factor, ef_addr32 source, ef_addr32 dest, uint
 void trigger_linked_event_77534(uint32_t id)
 {
     int32_t index = (int16_t)id;
-    ef_addr32 unit = guest_fn_7489c(index);
+    ef_addr32 unit = lookup_filtered_indexed_object(index);
     ef_addr32 linked;
 
     if (unit == 0)
         return;
-    linked = guest_fn_7489c((int32_t)EF_U32(unit + 0x186u) >> 16);
+    linked = lookup_filtered_indexed_object((int32_t)EF_U32(unit + 0x186u) >> 16);
     if (linked == 0)
         return;
     EF_U8(unit + 0x18au) = 1;
     transition_indexed_object_state(index, 0x0e);
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508((int32_t)EF_U32(unit + 0x1eu) >> 16, 0x16);
+        run_page_text_9e508((int32_t)EF_U32(unit + 0x1eu) >> 16, 0x16);
     if ((uint16_t)id != (uint16_t)g_watched_unit)
         return;
-    guest_fn_801e4(1, 1, 1);
-    guest_fn_801e4(0x2f, 0, 1);
+    claim_ui_slot_801e4(1, 1, 1);
+    claim_ui_slot_801e4(0x2f, 0, 1);
     if (EF_U8(unit + 0x18bu) == 0)
-        guest_fn_9e508((int32_t)EF_U32(linked + 0x1eu) >> 16, 0x0d);
+        run_page_text_9e508((int32_t)EF_U32(linked + 0x1eu) >> 16, 0x0d);
     else if (EF_U8(unit + 0x18bu) == 1)
-        guest_fn_9e508((int32_t)EF_U32(linked + 0x1eu) >> 16, 0x0f);
+        run_page_text_9e508((int32_t)EF_U32(linked + 0x1eu) >> 16, 0x0f);
 }

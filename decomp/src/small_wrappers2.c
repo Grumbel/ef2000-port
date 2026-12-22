@@ -48,7 +48,7 @@ int32_t lookup_name_value_a1a40(ef_addr32 name)
     do {
         entry = EF_U32(g_page_name_pointers + (uint32_t)(idx + 1) * 4u);
         idx++;
-    } while (guest_fn_a4380(name, entry) != 0u);
+    } while ((uint32_t)guest_strcmp(name, entry) != 0u);
     if ((uint32_t)idx == g_page_name_count)
         return 0;
     return EF_S16(g_page_name_identifiers + (uint32_t)idx * 2u);

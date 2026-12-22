@@ -12,7 +12,7 @@ void write_log_dword_swapped_d170c(uint32_t value)
 {
     uint32_t swapped = (value >> 24) | ((value >> 8) & 0xff00u) | ((value << 8) & 0xff0000u) | (value << 24);
 
-    guest_fn_d16fc((uint32_t)(uintptr_t)&swapped);
+    call_d16d0_d16fc((uint32_t)(uintptr_t)&swapped);
 }
 
 /* 0x117ed4, 62 bytes. Attach an object to a holder, allocating the holder's block when missing, and reset the object's header words (last word set to the size); returns 1 on success. */

@@ -25,7 +25,7 @@ void print_to_handle_b1bb0(uint32_t handle, ef_addr32 fmt, ...)
     format_to_buffer_e3022(ef_guest_address(buf), fmt,
                            ef_guest_address(&arg_cursor));
 #endif
-    len = guest_fn_b1b8b(ef_guest_address(buf));
+    len = strlen_ds(ef_guest_address(buf));
     write_handle_a7a1c(handle, len, ef_guest_address(buf));
     va_end(ap);
 }

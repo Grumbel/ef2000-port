@@ -46,7 +46,7 @@ uint32_t count_filtered_node_matches(uint8_t kind, ef_addr32 list_addr, ef_addr3
         return 0;
     }
     while (node != 0) {
-        if ((uint16_t)guest_fn_cc1ac(kind, EF_U8(node + 0xb), aux) != 0) {
+        if ((uint16_t)group_flag_negative_cc1ac(kind, EF_U8(node + 0xb), aux) != 0) {
             int32_t type = (int32_t)EF_U32(node + 7) >> 16;
 
             if (kind == 0) {

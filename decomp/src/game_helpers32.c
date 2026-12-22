@@ -38,7 +38,7 @@ void run_with_temp_state_5b288(uint8_t a, uint16_t b, uint16_t c, uint8_t d)
     g_tactical_display_mode = d;
     saved_c = (uint16_t)g_tactical_min_y;
     g_tactical_min_y = c;
-    guest_fn_5b2f0();
+    draw_heading_tape_5b2f0();
     g_tactical_display_mode = saved_d;
     g_tactical_min_y = saved_c;
     g_tactical_coordinate_offset_x = saved_b;
@@ -83,7 +83,7 @@ void build_ring_table_64498(void)
 /* 0x748f4, 107 bytes. Send unit parameters when a remote unit is selected, otherwise defer to 0x74970. */
 void send_or_defer_748f4(int16_t unit_id, uint32_t b, uint32_t c, uint8_t kind)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
 
     if (unit == 0)
         return;
@@ -114,7 +114,7 @@ void reset_slot_entries_8cae8(ef_addr32 object)
     EF_U8(object + 0x1d4u) = 1;
     EF_U16(object + 0x1d8u) = 0x96;
     EF_U16(object + 0x1dau) = 0x96;
-    guest_fn_8f07c(object);
+    set_pylon_shapes_8f07c(object);
 }
 
 /* 0x9075c, 148 bytes. Find the next free object id after a start id, wrapping at the table end. */
@@ -139,7 +139,7 @@ uint32_t next_free_object_9075c(uint32_t start)
             id = 0x2000;
         object = guest_lookup_object_8ffe8((int32_t)(int16_t)id);
         if (object != 0 && (EF_U8(object + 0x30u) & 2u) == 0 && EF_U32(object + 0x1cu) == 0 &&
-            (guest_fn_906b4((int32_t)(int16_t)id) & 0xffu) != 0)
+            (scene_node_has_active_children((int32_t)(int16_t)id) & 0xffu) != 0)
             return id;
         if ((uint16_t)id == (uint16_t)cursor)
             break;
@@ -152,8 +152,8 @@ uint32_t next_free_object_9075c(uint32_t start)
 /* 0x948c4, 132 bytes. Pair the current unit with a target unit, or reset the target state. */
 void pair_with_target_948c4(int16_t target_id)
 {
-    ef_addr32 self = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
-    ef_addr32 target = guest_fn_7489c((int32_t)target_id);
+    ef_addr32 self = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 target = lookup_filtered_indexed_object((int32_t)target_id);
     uint16_t word;
 
     if (target == 0 || target_id == 0xff || self == 0 || EF_U16(self + 0x20u) == 0) {
@@ -161,10 +161,10 @@ void pair_with_target_948c4(int16_t target_id)
         g_scene_control_code = EF_U8(0x00214486u);
         return;
     }
-    word = (uint16_t)guest_fn_9125c((int32_t)EF_U32(self + 0x1eu) >> 16);
+    word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
     if (word != 0)
-        g_view_data_word = (uint16_t)guest_fn_9125c((int32_t)EF_U32(self + 0x1eu) >> 16);
-    guest_fn_9457c(self, target);
+        g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
+    update_scene_camera_9457c(self, target);
 }
 
 /* 0x97a94, 131 bytes. Apply a 78-byte camera record through 0xa0ea8 and 0x9e0c4. */
@@ -173,7 +173,7 @@ void apply_camera_record_97a94(int16_t index)
     int16_t view = (int16_t)((uint16_t)g_view_scene_camera == 0 ? EF_U16(0x0021448eu) : (uint16_t)g_view_data_page);
     ef_addr32 record = (ef_addr32)((int32_t)index * 78);
 
-    guest_fn_a0ea8((int32_t)view,
+    set_record_words((int32_t)view,
                    (int32_t)(int16_t)EF_U16(record + 0x00212294u),
                    (int32_t)(int16_t)EF_U16(record + 0x00212298u),
                    (int32_t)(int16_t)EF_U16(record + 0x0021229cu));

@@ -10,7 +10,7 @@
 /* 0x8dcf4, 83 bytes. Copy flag bit 15 of word +0x24 into bit 0 of word +0x26. */
 void toggle_flag_8dcf4(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     uint16_t bit;
     if (record == 0)
         return;
@@ -18,18 +18,18 @@ void toggle_flag_8dcf4(int16_t unit)
     EF_U8(record + 0x26u) = (uint8_t)(EF_U8(record + 0x26u) & 0xfeu);
     EF_U16(record + 0x26u) = (uint16_t)(EF_U16(record + 0x26u) | bit);
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 1u) == 0) + 7u);
+        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 1u) == 0) + 7u);
 }
 
 /* 0x90828, 88 bytes. */
 void update_ticker_90828(void)
 {
-    uint32_t random = guest_fn_9c960() & 0xffffu;
+    uint32_t random = half_word_9c960() & 0xffffu;
     int16_t i;
     int16_t id = 0x2001;
     EF_U8(0x001251acu) = (int32_t)(random % 20u) < (int32_t)g_simulation_tick_step;
     for (i = 0; i < (int16_t)(uint16_t)g_scene_node_count; ++i) {
-        guest_fn_38284((int32_t)id);
+        steer_formation_member_38284((int32_t)id);
         ++id;
     }
 }
@@ -42,7 +42,7 @@ void init_entries_90a70(void)
         uint32_t offset = (uint32_t)i * 0x30u;
         EF_U8(offset + 0x00211b14u) = (uint8_t)((EF_U8(offset + 0x00211b14u) | 2u) & 0xfau);
         EF_U16(offset + 0x00211b10u) = (uint16_t)call_9de08_9ddfc(0x0018ab28u);
-        guest_fn_9e3f8(EF_S32(offset + 0x00211b0eu) >> 16);
+        select_page_9e3f8(EF_S32(offset + 0x00211b0eu) >> 16);
     }
 }
 
@@ -50,13 +50,13 @@ void init_entries_90a70(void)
 void update_viewpoint_92f98(void)
 {
     ef_addr32 position;
-    if (guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16) == 0) {
-        guest_fn_91c48(0x12);
+    if (lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16) == 0) {
+        record_scene_event(0x12);
         init_bounds_d0b68(0x0012dc10u);
         EF_U16(0x002144a2u) = 1u;
         return;
     }
-    guest_fn_84678();
+    run_state_handler_84678();
     position = g_scene_subject;
     g_scene_query_pair[0] = EF_S32(position) >> 8;
     g_scene_gate_limit = EF_S32(position + 4u) >> 8;
@@ -80,55 +80,55 @@ void step_list_92ffc(void)
 /* 0x94484, 109 bytes. */
 void update_camera_94484(void)
 {
-    guest_fn_d099c(0x0021439cu, 0x0012dbecu);
+    transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
     EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
-    guest_fn_92070();
-    guest_fn_d0ebc(0x0021439cu, 0xfc00u);
+    classify_angle_92070();
+    update_scene_angle_first(0x0021439cu, 0xfc00u);
     if ((EF_S32(0x0012db98u) >> 16) < -0x1800) {
-        guest_fn_95018();
-        guest_fn_d0ebc(0x0021439cu, 0x400u);
+        request_scene_refresh();
+        update_scene_angle_first(0x0021439cu, 0x400u);
     }
-    guest_fn_d099c(0x0012dbecu, 0x0021439cu);
-    guest_fn_93a8c();
+    transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
+    update_offset_camera_93a8c();
 }
 
 /* 0x947c4, 108 bytes. */
 void look_at_unit_947c4(int16_t unit)
 {
-    ef_addr32 player = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
-    ef_addr32 target = guest_fn_7489c((int32_t)unit);
+    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
     if (target == 0) {
         g_scene_change_pending = 1;
         g_scene_control_code = EF_U8(0x00214486u);
         return;
     }
-    if ((uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16) != 0)
-        g_view_data_word = (uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16);
-    guest_fn_9457c(target, player);
+    if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16);
+    update_scene_camera_9457c(target, player);
 }
 
 /* 0x94830, 78 bytes. */
 void look_from_player_94830(int16_t unit)
 {
-    ef_addr32 player = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
-    ef_addr32 target = guest_fn_7489c((int32_t)unit);
-    if ((uint16_t)guest_fn_9125c(EF_S32(player + 0x1eu) >> 16) != 0)
-        g_view_data_word = (uint16_t)guest_fn_9125c(EF_S32(player + 0x1eu) >> 16);
-    guest_fn_9457c(player, target);
+    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
+    if ((uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16);
+    update_scene_camera_9457c(player, target);
 }
 
 /* 0x94a1c, 87 bytes. Unit 0xff means the record at dword 0x1a821c. */
 void look_at_target_94a1c(int16_t unit)
 {
-    ef_addr32 player = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     ef_addr32 target;
     if (unit == 0xff)
         target = g_tactical_selected_object;
     else
-        target = guest_fn_7489c((int32_t)unit);
-    if ((uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16) != 0)
-        g_view_data_word = (uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16);
-    guest_fn_9457c(target, player);
+        target = lookup_filtered_indexed_object((int32_t)unit);
+    if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16);
+    update_scene_camera_9457c(target, player);
 }
 
 /* 0x985f4, 97 bytes. Percentage of progress (value - dword 0x40c120) * 100 / dword 0x40c118, reported on change. */
@@ -146,7 +146,7 @@ void update_progress_985f4(uint8_t channel, int32_t value)
     if (percent == EF_S32(0x0040c11cu))
         return;
     EF_S32(0x0040c11cu) = percent;
-    guest_fn_98658(channel);
+    draw_progress_panel_98658(channel);
 }
 
 /* 0x9a4d8, 108 bytes. */

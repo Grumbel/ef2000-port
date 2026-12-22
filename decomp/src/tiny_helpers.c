@@ -28,7 +28,7 @@ uint32_t identity_9c1b1(uint32_t value)
 /* 0x9c960, 19 bytes. */
 uint32_t half_word_9c960(void)
 {
-    return (guest_fn_a45b3() & 0xffffu) >> 1;
+    return (step_generator_a45b3() & 0xffffu) >> 1;
 }
 
 /* 0x9d780, 20 bytes. Copy the first and third dword of a record and clear the second. */
@@ -83,30 +83,30 @@ void call_edd49_a455b(uint32_t incoming)
 /* 0xa4d90, 29 bytes. */
 ef_addr32 apply_a4cb4_a4d90(ef_addr32 key)
 {
-    ef_addr32 object = guest_fn_a46cc(key);
+    ef_addr32 object = find_named_or_abort_a46cc(key);
 
     if (object != 0)
-        guest_fn_a4cb4(EF_U8(object + 0x10u));
+        activate_widget_a4cb4(EF_U8(object + 0x10u));
     return object;
 }
 
 /* 0xa4db0, 29 bytes. */
 ef_addr32 apply_a4b80_a4db0(ef_addr32 key)
 {
-    ef_addr32 object = guest_fn_a46cc(key);
+    ef_addr32 object = find_named_or_abort_a46cc(key);
 
     if (object != 0)
-        guest_fn_a4b80(EF_U8(object + 0x10u));
+        close_widget_a4b80(EF_U8(object + 0x10u));
     return object;
 }
 
 /* 0xa6018, 29 bytes. */
 ef_addr32 apply_a5ef8_a6018(ef_addr32 key)
 {
-    ef_addr32 object = guest_fn_a46cc(key);
+    ef_addr32 object = find_named_or_abort_a46cc(key);
 
     if (object != 0)
-        guest_fn_a5ef8(EF_U8(object + 0x10u));
+        redraw_item_a5ef8(EF_U8(object + 0x10u));
     return object;
 }
 
@@ -150,7 +150,7 @@ void clear_pair_baf24(ef_addr32 pair)
 /* 0xbc450, 21 bytes. */
 uint32_t release_by_key_bc450(ef_addr32 key, uint32_t extra)
 {
-    uint32_t result = guest_fn_bc4da(key, extra);
+    uint32_t result = close_stream_record_bc4da(key, extra);
 
     release_list_node_fa77b(key);
     return result;
@@ -197,7 +197,7 @@ ef_addr32 script_cursor_data_cd29c(void)
 /* 0xd16fc, 13 bytes. */
 void call_d16d0_d16fc(uint32_t value)
 {
-    guest_fn_d16d0(value, 4);
+    write_log_d16d0(value, 4);
 }
 
 /* 0xd6f88, 8 bytes. */
@@ -249,7 +249,7 @@ void store_triple_ea864(ef_addr32 destination, uint32_t a, uint32_t b, uint32_t 
 /* 0xf13ac, 27 bytes. */
 void refresh_object_f13ac(ef_addr32 object)
 {
-    guest_fn_a5764(object);
-    guest_fn_a66a0(object);
-    guest_fn_a5ef8(EF_U8(object + 0x10u));
+    layout_window_scrollbars_a5764(object);
+    walk_children_a66a0(object);
+    redraw_item_a5ef8(EF_U8(object + 0x10u));
 }

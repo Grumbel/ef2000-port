@@ -36,7 +36,7 @@ void bind_page_widgets_42f7c(void)
     EF_U32(widget + 0x95u) = g_ui_reset_state;
     child = find_widget_checked_a78bc(widget, 0x00184560u);
     EF_U32(child + 0x9au) = g_ui_reset_state;
-    guest_fn_a5ef8(EF_U8(widget + 0x10u));
+    redraw_item_a5ef8(EF_U8(widget + 0x10u));
     if (g_campaign_goal_one != 0) {
         widget = find_named_or_abort_a46cc(0x00184540u);
         childName = 0x00184568u;
@@ -48,7 +48,7 @@ void bind_page_widgets_42f7c(void)
         EF_U32(widget + 0x95u) = g_ui_reset_state;
         child = find_widget_checked_a78bc(widget, childName);
         EF_U32(child + 0x9au) = g_ui_reset_state;
-        guest_fn_a5ef8(EF_U8(widget + 0x10u));
+        redraw_item_a5ef8(EF_U8(widget + 0x10u));
     }
 }
 
@@ -57,7 +57,7 @@ void redraw_panel_5cff0(void)
 {
     guest_fn_ce328_w(EF_S32(0x001a6cf0u) >> 16, EF_S32(0x001a6cf6u) >> 16, EF_S32(0x001a6ceeu) >> 16,
                      EF_S32(0x001a6cf4u) >> 16);
-    guest_fn_cdf48(EF_S32(0x001a6cf0u) >> 16, EF_S32(0x001a6cf6u) >> 16, EF_S32(0x001a6ceeu) >> 16,
+    store_four_dwords_17cf9c(EF_S32(0x001a6cf0u) >> 16, EF_S32(0x001a6cf6u) >> 16, EF_S32(0x001a6ceeu) >> 16,
                    EF_S32(0x001a6cf4u) >> 16);
     if (g_tactical_cursor_visible != 0)
         guest_fn_5d48c_w(EF_S32(0x001a6cd6u) >> 16, EF_S32(0x001a6cd4u) >> 16);
@@ -100,19 +100,19 @@ void run_animation_loop_a8958(ef_addr32 record)
     guest_fn_f2660_w(0x0018d698u);
     owner = EF_U32(record + 5u);
     guest_fn_a82f0_w(owner);
-    guest_fn_dc2c0();
+    clear_buffer_dc2c0();
     guest_fn_a8718_w(owner);
-    guest_fn_dc250();
-    guest_fn_de580(EF_U8(record + 2u) == 1 ? 0x00160e44u : 0x00464060u);
+    toggle_page_dc250();
+    fade_palette_in_de580(EF_U8(record + 2u) == 1 ? 0x00160e44u : 0x00464060u);
     count = EF_S32(record + 1u) >> 16;
     for (;;) {
         if (EF_U8(EF_U32(record + 5u) + 0xfu) != 0) {
-            guest_fn_dc2c0();
+            clear_buffer_dc2c0();
             guest_fn_a8718_w(EF_U32(record + 5u));
-            guest_fn_dc250();
+            toggle_page_dc250();
         }
         count--;
-        guest_fn_dc2e0();
+        wait_vsync_dc2e0();
         if (count == -1)
             break;
         if (guest_fn_a7be8_w(0) != 0)

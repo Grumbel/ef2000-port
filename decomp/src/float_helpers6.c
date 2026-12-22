@@ -18,15 +18,15 @@ void dispatch_entry_ratio_a3824(uint8_t index)
     uint8_t kind = EF_U8(entry);
 
     if (r > EF_F64(0x0018cd08u) || !(r >= EF_F64(0x0018cd10u))) {
-        guest_fn_a3804(kind);
+        send_byte_request_10_a3804(kind);
         return;
     }
     if (r > EF_F64(0x0018cd18u)) {
-        guest_fn_a37c4(kind);
+        send_byte_request_8_a37c4(kind);
         return;
     }
     if (-r > EF_F64(0x0018cd18u))
-        guest_fn_a37e4(kind);
+        send_byte_request_9_a37e4(kind);
 }
 
 /* 0xb0718, 156 bytes. Ratio of listed entries of kind 1 or 2 to all matching entries. */
@@ -37,7 +37,7 @@ double match_ratio_b0718(uint8_t type, uint32_t arg, ef_addr32 listp)
     ef_addr32 node;
 
     for (node = EF_U32(listp); node != 0; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xbu) == 0 && (uint16_t)guest_fn_cc1ac(type, EF_U8(node + 0xeu), arg) != 0) {
+        if (EF_U8(node + 0xbu) == 0 && (uint16_t)group_flag_negative_cc1ac(type, EF_U8(node + 0xeu), arg) != 0) {
             if (EF_U8(node + 0xdu) == 1 || EF_U8(node + 0xdu) == 2)
                 n1 = 1.0 + n1;
             n2 = 1.0 + n2;
@@ -122,7 +122,7 @@ double atan2_b4620(double y, double x)
 
     if (yhi == 0 && ylo == 0 && xhi == 0 && xlo == 0)
         return 0.0;
-    return guest_fn_dc1e9(y, x);
+    return atan2_dc1e9(y, x);
 }
 
 /* 0xcbfa0, 79 bytes. Default range of an object: 400 for kinds 1 and 3, else 300. */

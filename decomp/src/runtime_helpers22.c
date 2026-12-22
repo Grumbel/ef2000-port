@@ -26,7 +26,7 @@ ef_addr32 find_widget_checked_a78bc(ef_addr32 root, ef_addr32 name)
 
     if (root == 0)
         guest_fatal_arg(0x0018d4c0u, name);
-    widget = guest_fn_a788c(root, name);
+    widget = find_child_by_name_a788c(root, name);
     if (widget == 0)
         guest_report_parser_enum_error(0x0018d4f8u, name, root);
     return widget;
@@ -114,7 +114,7 @@ void report_fatal_ac7c8(uint32_t value)
 /* 0xb3d00, 96 bytes. Write a whole file; abort when it cannot be created or written. */
 uint8_t write_whole_file_b3d00(ef_addr32 name, uint32_t buffer, uint32_t count)
 {
-    uint32_t handle = guest_fn_a7948(name);
+    uint32_t handle = (uint32_t)open_slot_a7948(name);
 
     if (handle != 0xffffffffu) {
         if (write_handle_a7a1c(handle, count, buffer) == count) {
@@ -143,9 +143,9 @@ uint32_t lookup_id_b3f58(int16_t id)
 /* 0xc32dc, 76 bytes. Allocate the work block from either pool depending on its size. */
 void alloc_work_block_c32dc(int32_t size)
 {
-    if ((int32_t)guest_fn_e2b54() > size) {
+    if ((int32_t)get_global_e2b54() > size) {
         EF_U8(0x00146e3cu) = 1;
-        g_iff_buffer = guest_fn_e2a94((uint32_t)size);
+        g_iff_buffer = arena_alloc_e2a94((uint32_t)size);
         return;
     }
     EF_U8(0x00146e3cu) = 2;
@@ -157,12 +157,12 @@ void alloc_work_block_c32dc(int32_t size)
 /* 0xc34cc, 65 bytes. Start the driver unless it is already busy; abort when it fails. */
 uint32_t start_driver_c34cc(uint32_t request)
 {
-    if ((guest_fn_c3430(request) & 0xffu) != 0)
+    if ((load_iff_file_c3430(request) & 0xffu) != 0)
         return 0;
     if ((guest_callptr0_ret_x(EF_U32(0x0041f3c4u)) & 0xffu) == 0)
         guest_fatal_arg(0x0018ee4cu, request);
     guest_callptr0_x(EF_U32(0x0041f3ccu));
     guest_callptr0_x(EF_U32(0x0041f3a4u));
-    guest_fn_c3328();
+    release_mode_buffer_c3328();
     return 1;
 }

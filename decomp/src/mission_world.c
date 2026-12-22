@@ -223,7 +223,7 @@ void setup_mission_world_49228(void)
 					side = 1;
 			} else
 				side = mission_base_side(EF_U8(rec + REC_SIDE_KIND));
-			guest_fn_8748(EF_U32(rec + REC_DATA), ef_guest_address(base_pos), EF_U8(rec + REC_OWNER), side);
+			load_airbase_8748(EF_U32(rec + REC_DATA), ef_guest_address(base_pos), EF_U8(rec + REC_OWNER), side);
 		}
 		rec = EF_U32(rec + REC_NEXT);
 	}

@@ -11,20 +11,20 @@
 void emit_display_list_d17d0(void)
 {
     call_d16d0_d16fc(0x0018f6e4u);
-    guest_fn_d170c(0x14);
-    guest_fn_d1860(EF_S16(0x0015b744u));
-    guest_fn_d1860(EF_S16(0x0015b748u));
-    guest_fn_d1860(0);
-    guest_fn_d1860(0);
-    guest_fn_d175c(8);
-    guest_fn_d175c(0);
-    guest_fn_d175c(1);
-    guest_fn_d175c(0);
-    guest_fn_d1860(0);
-    guest_fn_d175c(5);
-    guest_fn_d175c(6);
-    guest_fn_d1860(EF_S16(0x0015b744u));
-    guest_fn_d1860(EF_S16(0x0015b748u));
+    write_log_dword_swapped_d170c(0x14);
+    write_log_word_swapped_d1860(EF_S16(0x0015b744u));
+    write_log_word_swapped_d1860(EF_S16(0x0015b748u));
+    write_log_word_swapped_d1860(0);
+    write_log_word_swapped_d1860(0);
+    log_value_d175c(8);
+    log_value_d175c(0);
+    log_value_d175c(1);
+    log_value_d175c(0);
+    write_log_word_swapped_d1860(0);
+    log_value_d175c(5);
+    log_value_d175c(6);
+    write_log_word_swapped_d1860(EF_S16(0x0015b744u));
+    write_log_word_swapped_d1860(EF_S16(0x0015b748u));
 }
 
 /* 0xe4264, 116 bytes. Reset the engine state unless already in state 0 or 2. */
@@ -40,7 +40,7 @@ void reset_engine_e4264(void)
     reset_parser_state_9d938();
     reset_buffer_e2a1c();
     update_ring_b3d74();
-    guest_fn_cd7a0();
+    free_table_blocks_cd7a0();
     guest_fn_b3fb0(0x00431ef0u, 0xff, 0xc8);
     g_shape_count = 0;
     EF_U32(0x0015f938u) = 0;

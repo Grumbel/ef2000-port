@@ -324,7 +324,7 @@ void mpNextAssign(void)
 	g_key_view_focus[1] = height << 8;
 	g_key_view_focus[2] = y << 8;
 	EF_U16(CAMERA_YAW) = (uint16_t)(EF_U16(CAMERA_YAW) + 0x190u);
-	guest_fn_3122c();
+	update_key_view_3122c();
 
 	kind = EF_U8(PLANNER_TARGET_KIND);
 	render_page_9e0c4((uint32_t)(int32_t)page, 0,
@@ -1049,7 +1049,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 			append_list_node_385cc((uint32_t)(int32_t)slot, timed, wx, 0, wz, (uint32_t)time);
 		}
 
-		object = (int16_t)guest_fn_37498(x, 0, z, 0, slot, planned, side,
+		object = (int16_t)make_group_37498(x, 0, z, 0, slot, planned, side,
 			EF_U8(record + 0x0bu), EF_U8(flight + 0x01u), shape,
 			EF_U32(flight + 0x78u), i, owner);
 		for (links = EF_U8(flight + 0x1eu); links != 0; --links)

@@ -15,19 +15,19 @@ void handle_owner_message_57218(ef_addr32 message)
 
     if (EF_U8(message + 1u) != g_world_grid_marker || EF_S16(message + 2u) == 0xff)
         return;
-    unit = guest_fn_7489c(EF_S16(message + 2u));
+    unit = lookup_filtered_indexed_object(EF_S16(message + 2u));
     if (unit == 0)
         return;
     record = g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
     EF_U8(record + 0xc9u) = EF_U8(message + 4u);
-    guest_fn_46168(EF_S16(unit + 0x16u), 0x23, EF_U8(record + 0xc9u), 0, 0);
+    draw_object_entries_46168(EF_S16(unit + 0x16u), 0x23, EF_U8(record + 0xc9u), 0, 0);
 }
 
 /* 0x5736c, 100 bytes. Clear slot message[3] of the owner's table. */
 void clear_owner_slot_5736c(ef_addr32 message)
 {
     uint8_t slot = EF_U8(message + 3u);
-    ef_addr32 unit = guest_fn_7489c(EF_S16(message + 1u));
+    ef_addr32 unit = lookup_filtered_indexed_object(EF_S16(message + 1u));
 
     if (unit == 0)
         return;
@@ -44,8 +44,8 @@ void rebuild_slot_mask_58028(void)
     uint32_t mask = 0;
 
     EF_U8(0x00135799u) = 0;
-    guest_fn_56004();
-    guest_fn_56208();
+    clear_scene_word_latches();
+    clear_counters_56208();
     count = g_dialog_active_index_count;
     for (i = 1; i < count; i++)
         mask |= 1u << (uint8_t)i;
@@ -74,17 +74,17 @@ void fill_random_table_685ac(void)
 
     for (i = 0; i < 0x12c; i++) {
         uint32_t entry = (uint32_t)((int32_t)i * 6);
-        uint32_t a = guest_fn_a45b3();
-        uint32_t b = guest_fn_a45b3();
+        uint32_t a = step_generator_a45b3();
+        uint32_t b = step_generator_a45b3();
         uint32_t c;
         uint32_t d;
 
         EF_U16(0x001a8590u + entry) = (uint16_t)(a + b);
-        c = guest_fn_a45b3();
-        d = guest_fn_a45b3();
+        c = step_generator_a45b3();
+        d = step_generator_a45b3();
         EF_U16(0x001a8592u + entry) = (uint16_t)(c + d);
-        a = guest_fn_a45b3();
-        b = guest_fn_a45b3();
+        a = step_generator_a45b3();
+        b = step_generator_a45b3();
         EF_U16(0x001a8594u + entry) = (uint16_t)(a + b);
     }
 }
@@ -114,7 +114,7 @@ uint32_t find_named_record_699f4(ef_addr32 text)
     if (EF_U32(0x0012bd8au) == 0)
         return 0;
     for (;;) {
-        if (guest_fn_9d524(EF_U32(0x0012bc68u + offset), text) == 0)
+        if ((uint32_t)ascii_stricmp_9d524(EF_U32(0x0012bc68u + offset), text) == 0)
             return index;
         offset += 0x91u;
         index++;
@@ -133,7 +133,7 @@ uint32_t next_unit_6a148(uint32_t start)
         cursor++;
         if ((int16_t)cursor >= (int16_t)g_ui_record_pool_count)
             cursor = 0;
-        unit = guest_fn_7489c((int16_t)cursor);
+        unit = lookup_filtered_indexed_object((int16_t)cursor);
         if (unit != 0) {
             ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
 
@@ -149,7 +149,7 @@ uint32_t next_unit_6a148(uint32_t start)
 /* 0x752d0, 113 bytes. Copy the waypoint selected by the unit's index into the unit. */
 void load_waypoint_752d0(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
     ef_addr32 list;
     ef_addr32 node;
     uint32_t position = 0;
@@ -180,7 +180,7 @@ void load_waypoint_752d0(int16_t unit_id)
 /* 0x755c8, 85 bytes. Sum the weights of the unit's slots whose class equals filter. */
 uint32_t sum_slot_weights_755c8(int16_t unit_id, uint8_t filter)
 {
-    ef_addr32 unit = guest_fn_7489c(unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
     uint32_t total = 0;
     uint8_t i;
 
@@ -204,7 +204,7 @@ void assign_slot_77088(ef_addr32 unit, uint8_t slot)
 
     EF_U16(record + (uint32_t)slot * 2u + 0x13u) = (uint16_t)value;
     send_slot_command_77034(EF_S16(unit + 0x16u), value, slot);
-    guest_fn_76f58(unit, record);
+    report_formation_76f58(unit, record);
 }
 
 /* 0x7ae0c, 123 bytes. Read the 16-bit value at wrapped (a, b) of the 0x190x0x190 two-plane map. */

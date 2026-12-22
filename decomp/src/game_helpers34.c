@@ -55,7 +55,7 @@ void apply_page_cell_a2698(int16_t slot, int16_t column)
     if ((EF_U8(record + 0x1cu) & 0x80u) != 0)
         return;
     cell = base + (uint32_t)EF_U8(g_active_page_point_data + 1u) * 29u + (uint32_t)((int32_t)column * 2);
-    guest_fn_a2728((int32_t)slot,
+    start_coordinate_page_record_a2728((int32_t)slot,
                    (int32_t)(int16_t)EF_U16(cell + 8u),
                    (int32_t)(int16_t)EF_U16(cell + 0xau),
                    (int32_t)(int16_t)EF_U16(cell + 0xcu));
@@ -63,7 +63,7 @@ void apply_page_cell_a2698(int16_t slot, int16_t column)
         return;
     if (g_page_value_updates_enabled == 0)
         return;
-    guest_fn_a207c(cell, record);
+    step_animation_script_a207c(cell, record);
 }
 
 /* 0xa36b0, 156 bytes. Accumulate clamped timing offsets of the listed entries. */

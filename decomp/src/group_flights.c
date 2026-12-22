@@ -210,7 +210,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 	EF_U8(g_grid_adjacency_base + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
 	side_kind = EF_U8(group + GROUP_SIDE_KIND);
 	if (EF_U8(CONNECTION_MODE) == 3) {
-		if (guest_fn_cc1ac(0, side_kind, 0x137980u) != 0)
+		if ((uint16_t)group_flag_negative_cc1ac(0, side_kind, 0x137980u) != 0)
 			side_class = 0;
 		else if (guest_fn_cc1ec_x(0, EF_U8(group + GROUP_SIDE_KIND), 0x137980u) != 0)
 			side_class = 2;
@@ -286,11 +286,11 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		EF_U8(EF_U32(UNIT_TYPES) + (int32_t)unit * UNIT_TYPE_SIZE + 0x8eu) = 0;
 		flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
 		if (EF_U32(flight + FLIGHT_PARTNER) != 0)
-			guest_fn_4ae5c(group, return_false_4b188(), index);
+			build_flight_route_4ae5c(group, return_false_4b188(), index);
 		for (i = 0; (int16_t)i < EF_S16(EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE
 		     + FLIGHT_EXTRA_UNITS); ++i)
 			guest_fn_8516c_x(unit);
 		if (EF_U8(LOAD_FROM_FILE) != 0)
-			guest_fn_2e184(unit);
+			place_group_members_2e184(unit);
 	}
 }

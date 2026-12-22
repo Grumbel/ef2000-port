@@ -110,7 +110,7 @@ ef_addr32 find_child_b4c20(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32_t
                 if (child == 0)
                     return 0;
                 if (EF_U8(child + 0xcu) == 0x31
-                    && (guest_fn_cc1ac(kind, EF_U8(child + 0xbu), context) & 0xffffu) != 0)
+                    && ((uint16_t)group_flag_negative_cc1ac(kind, EF_U8(child + 0xbu), context) & 0xffffu) != 0)
                     return child;
                 parent = EF_U32(parent);
             }
@@ -133,7 +133,7 @@ ef_addr32 find_sibling_b4c7c(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32
                 if (child == 0)
                     return 0;
                 if (EF_U8(child + 0xcu) == 0x31
-                    && (guest_fn_cc1ac(kind, EF_U8(child + 0xbu), context) & 0xffffu) != 0)
+                    && ((uint16_t)group_flag_negative_cc1ac(kind, EF_U8(child + 0xbu), context) & 0xffffu) != 0)
                     return child;
                 parent = EF_U32(parent + 4u);
             }

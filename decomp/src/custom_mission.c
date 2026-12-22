@@ -128,7 +128,7 @@ static ef_addr32 training_row(int16_t index)
 /* Check the "params" widget NAME. */
 static void check_params_widget(ef_addr32 name)
 {
-    guest_fn_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187e90u), name)); /* "params" */
+    enable_widget_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187e90u), name)); /* "params" */
 }
 
 /* 0x7c574, 506 bytes, accept callback of the training-mission list.
@@ -159,7 +159,7 @@ void gpwMissionAccepted(ef_addr32 widget)
     set_session_text_7c4fc(training_row(g_training_selection) +
                                (uint32_t)offsetof(ef_session_row, session_text),
                            dialog);
-    guest_fn_a5ef8(EF_U8(dialog + 0x10u));
+    redraw_item_a5ef8(EF_U8(dialog + 0x10u));
     if (guest_strcmp(CONFIG_NAME, 0x00187d4cu) == 0 ||   /* "addon1.cfg" */
         guest_strcmp(CONFIG_NAME, 0x00187d78u) == 0 ||   /* "addon2.cfg" */
         guest_strcmp(CONFIG_NAME, 0x00187da4u) == 0 ||   /* "addon3.cfg" */
@@ -170,7 +170,7 @@ void gpwMissionAccepted(ef_addr32 widget)
         guest_fn_9ca57(ef_guest_address(path), 0x00187ce4u);  /* "\cfg\" */
         guest_fn_9ca57(ef_guest_address(path), CONFIG_NAME);
     }
-    guest_fn_105a4(ef_guest_address(&first), ef_guest_address(&hour),
+    read_four_words_105a4(ef_guest_address(&first), ef_guest_address(&hour),
                    ef_guest_address(&third), ef_guest_address(&weather),
                    ef_guest_address(path));
     if ((hour > 5 && hour < 8) || hour == 20)
@@ -239,8 +239,8 @@ void simNextFlight(ef_addr32 widget)
         place_numbered_widgets_7e01c(0, 6);
         activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00187f88u) + 0x10u));
     }
-    guest_fn_a72d8(numbered_widget(dialog, g_custom_slot_count[slot]));
-    guest_fn_a72d8(find_widget_checked_a78bc(dialog, g_custom_slot_guns_only[slot] != 0u
+    enable_widget_a72d8(numbered_widget(dialog, g_custom_slot_count[slot]));
+    enable_widget_a72d8(find_widget_checked_a78bc(dialog, g_custom_slot_guns_only[slot] != 0u
                                                          ? 0x001880b8u      /* "gunsyes" */
                                                          : 0x00188604u));   /* "gunsno" */
     switch (g_custom_slot_skill[slot]) {
@@ -250,9 +250,9 @@ void simNextFlight(ef_addr32 widget)
     default: skill_name = 0u; break;
     }
     if (skill_name != 0u)
-        guest_fn_a72d8(find_widget_checked_a78bc(dialog, skill_name));
-    guest_fn_a5ef8(EF_U8(dialog + 0x10u));
-    guest_fn_a72d8(numbered_widget(find_named_or_abort_a46cc(0x00187f88u),
+        enable_widget_a72d8(find_widget_checked_a78bc(dialog, skill_name));
+    redraw_item_a5ef8(EF_U8(dialog + 0x10u));
+    enable_widget_a72d8(numbered_widget(find_named_or_abort_a46cc(0x00187f88u),
                                    g_custom_slot_type[slot] + 1));
     RedrawEnemyView(numbered_widget(find_named_or_abort_a46cc(0x00187f88u),
                                     g_custom_slot_type[slot] + 1));

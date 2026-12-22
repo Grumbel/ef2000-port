@@ -31,7 +31,7 @@ static void activate_named(ef_addr32 name)
 /* Check the entry NAME of the "custom" dialog DIALOG. */
 static void check_entry(ef_addr32 dialog, ef_addr32 name)
 {
-	guest_fn_a72d8(find_widget_checked_a78bc(dialog, name));
+	enable_widget_a72d8(find_widget_checked_a78bc(dialog, name));
 }
 
 /* 0x7ccdc, 648 bytes. Activate the "network" widget in network mode and
@@ -83,7 +83,7 @@ void finish_enemy_selection_7ccdc(void)
 	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188018u), ef_guest_address(text)); /* "slot4" */
 	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188020u), ef_guest_address(text)); /* "slot5" */
 
-	guest_fn_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f88u), 0x00187c98u)); /* "enemysel", "1" */
+	enable_widget_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f88u), 0x00187c98u)); /* "enemysel", "1" */
 	GLOBAL_TEXT_ID = (uint16_t)call_9de08_9ddfc(0x00188028u);   /* "efa_glob" */
 	GLOBAL_TEXT_SIZE = 0xdac;
 	g_custom_slot = 0;

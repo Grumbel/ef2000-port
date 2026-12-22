@@ -448,7 +448,7 @@ void collect_radar_contacts_625d8(void)
     int16_t i, j;
     uint16_t member;
 
-    player = guest_fn_7489c(PLAYER_INDEX);
+    player = lookup_filtered_indexed_object(PLAYER_INDEX);
     for (i = 0; i < FLIGHT_COUNT; i++) {
         if (i == NO_FLIGHT)
             continue;
@@ -461,7 +461,7 @@ void collect_radar_contacts_625d8(void)
             member = EF_U16(flight_record(i) + FLIGHT_SLOTS + (uint32_t)((int32_t)j * 2));
             if (member == IGNORED_INDEX || member == (uint16_t)PLAYER_INDEX)
                 continue;
-            unit = guest_fn_7489c((int16_t)member);
+            unit = lookup_filtered_indexed_object((int16_t)member);
             if (unit == 0u)
                 continue;
             if ((EF_U8(unit + UNIT_FLAGS) & UNIT_DEAD) != 0u || (EF_U8(unit + UNIT_FLAGS) & UNIT_DYING) != 0u)

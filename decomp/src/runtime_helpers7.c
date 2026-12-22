@@ -124,7 +124,7 @@ int32_t find_chain_entry_a0018(uint16_t key_high, uint16_t key_low)
 /* 0xa1a90, 83 bytes. Look up key in the (key, offset) pair table of a page; return the address or 0. */
 uint32_t find_page_pair_a1a90(int16_t page, int32_t key)
 {
-    ef_addr32 record = guest_fn_b3f58((int32_t)page);
+    ef_addr32 record = lookup_id_b3f58((int32_t)page);
     ef_addr32 table = EF_U32(0x00414f00u + (uint32_t)EF_U16(record) * 4u);
     int16_t count;
 
@@ -154,5 +154,5 @@ void set_page_entry_a2634(int16_t index, int16_t entry, uint32_t value)
     target = page + (uint32_t)((int32_t)entry * 2);
     EF_U16(target + 4u) = 0x4000;
     EF_U32(target) = value;
-    guest_fn_a207c(target, slot);
+    step_animation_script_a207c(target, slot);
 }

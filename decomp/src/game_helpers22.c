@@ -42,7 +42,7 @@ void draw_chain_97464(void)
 
             if ((int16_t)EF_U16(record + 8u) < 2)
                 break;
-            guest_fn_978e8(record);
+            update_record_978e8(record);
             index = (int16_t)EF_U16(record + 4u);
         }
         step_camera_chain_974b8();

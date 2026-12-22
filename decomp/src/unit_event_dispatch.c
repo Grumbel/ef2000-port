@@ -88,7 +88,7 @@ void dispatch_unit_event_46254(uint32_t source_in, int32_t target_in, uint32_t k
             return;
         }
     }
-    guest_fn_46454(source, target, (uint32_t)(int32_t)kind, arg, stack_a, stack_b);
+    apply_unit_event_46454(source, target, (uint32_t)(int32_t)kind, arg, stack_a, stack_b);
 }
 
 /* FISTP consumes the rounded x87 value without spilling it to double. */

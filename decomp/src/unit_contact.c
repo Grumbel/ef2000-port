@@ -51,7 +51,7 @@ void handle_unit_contact_73ec(ef_addr32 a, ef_addr32 b)
 
 	cell_point[0] = (int16_t)double_to_scaled_b4250(EF_F64(b + REC_POS));
 	cell_point[1] = (int16_t)double_to_scaled_b4250(EF_F64(b + REC_POS + 8u));
-	(void)guest_fn_b415c(a + REC_POS, b + REC_POS); /* distance, unused */
+	(void)distance_2d_b415c(a + REC_POS, b + REC_POS); /* distance, unused */
 
 	EF_U8(b + REC_CONTACT) = 1;
 	if (EF_U8(b + REC_KIND) == KIND_AUDIBLE && EF_U8(b + REC_SOUND) != 0xff &&

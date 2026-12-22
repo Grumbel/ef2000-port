@@ -36,7 +36,7 @@ void write_planar_image_d1afc(void)
         uint32_t count;
 
         for (x = 0; x < (int32_t)g_video_width; x++)
-            EF_U8(row + (uint32_t)x) = (uint8_t)guest_fn_c3f50(x, y);
+            EF_U8(row + (uint32_t)x) = (uint8_t)read_buffer_byte(x, y);
         count = pack_bit_planes_d19ec(packed, row);
         write_log_d16d0(packed, count);
         total = EF_U32(0x00420940u) + count;

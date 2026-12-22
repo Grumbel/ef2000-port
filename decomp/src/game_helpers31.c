@@ -33,14 +33,14 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
         return;
     resolve_ground_engagement_15b7c(slot, (uint8_t)extra);
     if (EF_U8(g_world_grid_base + slot * 0xcau + 0x4fu) != 0) {
-        if ((guest_fn_169b4(slot) & 0xffffu) != 0)
-            guest_fn_16034(slot, extra);
-        else if ((guest_fn_16a04(slot) & 0xffffu) != 0)
+        if (((uint16_t)unit_in_state_169b4(slot) & 0xffffu) != 0)
+            scan_engagements_16034(slot, extra);
+        else if (((uint16_t)unit_kind1_with_target_16a04(slot) & 0xffffu) != 0)
             resolve_waypoint_strike_161d4(slot, (uint8_t)extra);
-        else if ((guest_fn_16a3c(slot) & 0xffffu) != 0)
+        else if (((uint16_t)unit_kind_6_or_7_16a3c(slot) & 0xffffu) != 0)
             resolve_flight_strike_16588(slot, (uint8_t)extra);
     }
-    guest_fn_1d420();
+    reset_handler_1d420();
 }
 
 /* 0x1851c, 96 bytes. Fire the one-shot action when the idle conditions hold. */
@@ -54,7 +54,7 @@ void fire_idle_action_1851c(void)
         return;
     EF_U8(0x001a3631u) = 0;
     EF_U8(0x001a363du) = 1;
-    guest_fn_801e4(4, 1, 1);
+    claim_ui_slot_801e4(4, 1, 1);
 }
 
 /* 0x2546c, 118 bytes. Reset or advance the current object's mode after a transition test. */
@@ -62,9 +62,9 @@ void update_current_mode_2546c(void)
 {
     int32_t index = (int32_t)EF_U32(0x001f71c6u) >> 16;
 
-    if (guest_fn_7489c(index) == 0)
+    if (lookup_filtered_indexed_object(index) == 0)
         return;
-    if ((guest_fn_6aeb4(index) & 0xffu) == 0) {
+    if ((choose_fighter_target_6aeb4(index) & 0xffu) == 0) {
         transition_indexed_object_state(index, 1);
         EF_U16(g_current_object + 0x146u) = 0xff;
         EF_U32(g_current_object + 0x150u) = 0;
@@ -103,19 +103,19 @@ void reset_list_view_3711c(void)
         return;
     switch (g_frontend_connection_mode) {
     case 1:
-        guest_fn_abe44(0x00183274u);
+        copy_last_token_abe44(0x00183274u);
         break;
     case 2:
-        guest_fn_abe44((uint16_t)g_training_mission_flag != 0 ? 0x00183280u : 0x00183288u);
+        copy_last_token_abe44((uint16_t)g_training_mission_flag != 0 ? 0x00183280u : 0x00183288u);
         break;
     case 3:
-        guest_fn_abe44(0x0018326cu);
+        copy_last_token_abe44(0x0018326cu);
         break;
     default:
         break;
     }
     g_frontend_pending_latch = 1;
-    guest_fn_a42f4();
+    stop_device_a42f4();
     guest_fn_a4030();
     guest_fn_a4030();
     EF_U16(0x001357b2u) = 0;
@@ -146,7 +146,7 @@ void probe_cursor_cell_3cd9c(void)
 
     EF_U8(0x001a361eu) = 0;
     if (EF_U8(0x001a5a9du) != 0) {
-        int16_t found = (int16_t)guest_fn_7b2f4(0, (int32_t)(int16_t)y, (int32_t)(int16_t)x);
+        int16_t found = (int16_t)read_plane_cell(0, (int32_t)(int16_t)y, (int32_t)(int16_t)x);
 
         if (found == -1)
             return;
@@ -166,7 +166,7 @@ void tick_countdown_47fbc(void)
     else
         EF_U16(0x00126658u) = (uint16_t)(EF_U16(0x00126658u) - (uint16_t)((int32_t)g_simulation_tick_step / 3));
     if ((int16_t)EF_U16(0x00126658u) < 0)
-        guest_fn_47f9c();
+        sync_scene_marker();
 }
 
 /* 0x54210, 98 bytes. Cycle a frame counter every other tick and pass the frame to 0x8f4c. */
@@ -184,7 +184,7 @@ void cycle_frame_54210(void)
     EF_U8(0x001a5c20u) = frame;
     if (!((int16_t)frame < (int16_t)(uint16_t)g_table_slot_count))
         EF_U8(0x001a5c20u) = 0;
-    guest_fn_8f4c(EF_U8(0x001a5c20u));
+    update_table_slots_8f4c(EF_U8(0x001a5c20u));
 }
 
 /* 0x5437c, 134 bytes. Update every record of the 171-byte list: arm ready ones and refresh active ones. */
@@ -198,9 +198,9 @@ void update_records_5437c(void)
         ef_addr32 record = g_reference_records + (uint32_t)((int32_t)i * 0xab);
 
         if (EF_U8(record + 0x47u) == 0) {
-            if ((guest_fn_40820(EF_U32(record + 0xa1u) + 0x10u) & 0xffu) != 0) {
+            if ((reference_clock_reaches(EF_U32(record + 0xa1u) + 0x10u) & 0xffu) != 0) {
                 EF_U8(record + 0x48u) = 1;
-                guest_fn_1d700((int32_t)i);
+                update_record_1d700((int32_t)i);
             }
         }
         if (EF_U8(g_reference_records + (uint32_t)((int32_t)i * 0xab) + 0x47u) != 0)
@@ -221,7 +221,7 @@ void emit_and_advance_d628(void)
     }
     if (g_campaign_goal_one != 0 || g_campaign_goal_two != 0)
         return;
-    guest_fn_a78bc_name(guest_fn_a46cc(0x00180880u), 0x0018088cu);
+    guest_fn_a78bc_name(find_named_or_abort_a46cc(0x00180880u), 0x0018088cu);
     g_performance_value = (uint8_t)(g_performance_value + 0x0au);
     guest_fn_43020();
 }

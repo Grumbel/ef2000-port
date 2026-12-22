@@ -127,7 +127,7 @@ void draw_tactical_readout_59adc(void)
 	if (EF_U8(flight + FLIGHT_HAS_ROUTE) == 0u)
 		return;
 	half = SCALE_HALF << DISPLAY_SCALE;
-	guest_fn_cdf48((uint32_t)(CENTRE - half), (uint32_t)(half + CENTRE), 0u, (uint32_t)(SCREEN_HEIGHT - 1));
+	store_four_dwords_17cf9c((uint32_t)(CENTRE - half), (uint32_t)(half + CENTRE), 0u, (uint32_t)(SCREEN_HEIGHT - 1));
 	half = SCALE_HALF << DISPLAY_SCALE;
 	latch_values_ce328((uint32_t)(CENTRE - half), (uint32_t)(CENTRE + half), 0u, (uint32_t)(SCREEN_HEIGHT - 1));
 

@@ -62,11 +62,11 @@ void rewrite_template_ea4c0(void)
     colon = find_char(start, 0x3a);
     if (colon == 0)
         return;
-    guest_fn_9d749(start, colon + 2u);
+    copy_string_9d749(start, colon + 2u);
     dollar = find_char(start, 0x24);
     if (dollar == 0)
         return;
-    guest_fn_9d749(dollar - 1u, dollar + 1u);
+    copy_string_9d749(dollar - 1u, dollar + 1u);
 }
 
 /* 0xeb9f8, 84 bytes. */
@@ -77,7 +77,7 @@ uint32_t resolve_entry_eb9f8(uint32_t key, ef_addr32 object)
     int32_t kind;
     if (object == 0)
         return 0;
-    entry = guest_fn_eb520(key, object);
+    entry = lookup_name_entry_eb520(key, object);
     if (entry == 0)
         return 0;
     result = EF_U32(entry + 8u);
@@ -197,7 +197,7 @@ ef_addr32 push_node_f57d4(void)
         if (next != 0)
             EF_U32(next) = 0;
     } else {
-        node = guest_fn_b3f58((int16_t)guest_fn_b3db0(0x6b));
+        node = lookup_id_b3f58((int16_t)take_pool_block_b3db0(0x6b));
     }
     head = EF_U32(0x00485df4u);
     EF_U32(node) = 0;

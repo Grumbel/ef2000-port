@@ -100,9 +100,9 @@ void steer_flight_vector_89fbc(void)
     if (g_flight_turn_step > g_flight_turn_limit)
         g_flight_turn_step = g_flight_turn_limit;
 
-    g_flight_local_velocity[0] = guest_fn_b45a2(g_flight_turn_step) * g_flight_speed;
+    g_flight_local_velocity[0] = cos_b45a2(g_flight_turn_step) * g_flight_speed;
     g_flight_local_velocity[2] = 0.0;
-    g_flight_local_velocity[1] = guest_fn_b45ac(g_flight_turn_step) * direction * g_flight_speed;
+    g_flight_local_velocity[1] = sin_b45ac(g_flight_turn_step) * direction * g_flight_speed;
     matrix_vector_88f6c(FLIGHT_ADDRESS(g_flight_world_velocity),
                         FLIGHT_ADDRESS(g_flight_local_velocity),
                         FLIGHT_ADDRESS(g_flight_turn_matrix));
@@ -338,7 +338,7 @@ static void approach_target_step(const double point[3], double distance, uint8_t
                 g_chase_heading = g_chase_heading_reference;
             update_target_route_pitch();
         } else if (g_chase_forward_speed * 36.0 / g_pursuit_prediction_divisor *
-                   guest_fn_b45ac(target_route_object()->minimum_pitch) +
+                   sin_b45ac(target_route_object()->minimum_pitch) +
                    (g_pursuit_ground_height - 30.0) >= target_route_object()->position[2]) {
             object_fire_request_298f0((int16_t)g_grid_secondary_selector, mode);
             g_chase_shake = 5.0;
@@ -407,8 +407,8 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
     }
     step = current_target_step();
 
-    cosine = guest_fn_b45a2(heading);
-    sine = guest_fn_b45ac(heading);
+    cosine = cos_b45a2(heading);
+    sine = sin_b45ac(heading);
     aim[0] += (step->x * cosine - step->y * sine) * scale;
     aim[1] += (step->y * cosine + step->x * sine) * scale;
     x = aim[0] - target_route_object()->position[0];
@@ -423,8 +423,8 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
         update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
     } else {
         course = g_target_route_course_bias + heading;
-        cosine = guest_fn_b45a2(course);
-        sine = guest_fn_b45ac(course);
+        cosine = cos_b45a2(course);
+        sine = sin_b45ac(course);
         distance = distance_2d_b415c(address, target_route_position());
         x = point[0] - target_route_object()->position[0];
         y = point[1] - target_route_object()->position[1];

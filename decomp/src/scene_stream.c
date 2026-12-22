@@ -35,7 +35,7 @@ void renderer_normalize_scene_c4db4(ef_addr32 scene)
     }
     EF_U32(SCENE_INDEX_HOOK) = (flags & 4u) ? 0xc53b4u : 0xc53cfu;
     if ((EF_U32(scene + 0x30u) | EF_U32(scene + 0x34u)) == 0u)
-        guest_fn_e3cac(scene + 0x30u);
+        load_named_resource_e3cac(scene + 0x30u);
     EF_U16(scene + 0x10u) = byteswap16(EF_U16(scene + 0x10u));
     EF_U16(scene) = byteswap16(EF_U16(scene));
     cursor = scene;

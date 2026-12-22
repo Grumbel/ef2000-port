@@ -32,7 +32,7 @@ void store_pending_name_57714(void)
 /* 0x62454, 160 bytes. Refresh the flight timers and run the per-frame entry updates. */
 void update_flight_62454(void)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
 
     if (unit != 0 && g_local_paused == 0)
         EF_U8(0x001a81e1u) = EF_U8(unit + 0x13fu);
@@ -48,9 +48,9 @@ void update_flight_62454(void)
     if (EF_U8(0x001a81e1u) != 0 && (int16_t)EF_U16(0x001282aeu) < 0x1388)
         EF_U8(0x001a81e1u) = 0;
     EF_U16(0x001a81ceu) = 0;
-    guest_fn_625d8();
+    collect_radar_contacts_625d8();
     collect_view_contacts_62b84();
-    guest_fn_6322c();
+    step_damage_level_6322c();
     process_entries_62504();
 }
 
@@ -64,8 +64,8 @@ void collect_marked_objects_7775c(void)
         int32_t i = 0;
 
         EF_U16(0x001f891eu) = (uint16_t)guest_lookup_value(0x00186d94u);
-        guest_fn_9e3f8((int32_t)(int16_t)EF_U16(0x001f891eu));
-        table = guest_fn_b3f58((int32_t)(int16_t)guest_fn_b3db0(((uint32_t)((int32_t)EF_U32(0x001f891au) >> 16)) << 2));
+        select_page_9e3f8((int32_t)(int16_t)EF_U16(0x001f891eu));
+        table = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(((uint32_t)((int32_t)EF_U32(0x001f891au) >> 16)) << 2));
         remaining = EF_U16(0x001f891cu);
         while (remaining != 0) {
             if ((int16_t)i != 0xff) {

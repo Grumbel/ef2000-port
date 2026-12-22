@@ -25,7 +25,7 @@ void store_descriptor_entry_57480(ef_addr32 src)
     EF_U16(e + 0x2eu) = EF_U16(src + 0x17u);
     EF_U16(e + 0x18u) = EF_U16(src + 0x19u);
     if (EF_U8(src + 0x1bu) != 0) {
-        guest_fn_cd150(EF_S32(e + 0x1eu) >> 16);
+        open_entry_cd150(EF_S32(e + 0x1eu) >> 16);
         guest_fn_cd20c_w(0);
     }
 }
@@ -38,7 +38,7 @@ void refresh_selection_frame_8bb50(void)
     guest_fn_90828_w();
     if ((uint16_t)g_render_feature_enabled != 0) {
         if (g_external_grid_marked_count == g_external_grid_count || g_world_grid_marker == 0)
-            guest_fn_8f644(EF_S32(0x00198440u) >> 16);
+            take_control_8f644(EF_S32(0x00198440u) >> 16);
     }
     if (g_world_grid_mode != 0) {
         uint8_t i = g_world_grid_marker;
@@ -79,7 +79,7 @@ void aim_scene_at_station_93060(void)
     if (EF_U8(0x0012dc34u) >= EF_U8(rec + 0x4fu))
         guest_fn_92ffc_w();
     rec = g_world_grid_base + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
-    obj = guest_fn_7489c(EF_S32(rec + (uint32_t)EF_U8(0x0012dc34u) * 2u + 0x4eu) >> 16);
+    obj = lookup_filtered_indexed_object(EF_S32(rec + (uint32_t)EF_U8(0x0012dc34u) * 2u + 0x4eu) >> 16);
     if (obj == 0) {
         g_scene_change_pending = 1;
         g_scene_control_code = EF_U8(0x00214486u);
@@ -96,7 +96,7 @@ void aim_scene_at_station_93060(void)
     }
     if (scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16) != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16);
-    guest_fn_9357c();
+    update_chase_camera_9357c();
 }
 
 /* 0x95ae0, 276 bytes. Set up the scene camera from the pending target record, or a default view. */

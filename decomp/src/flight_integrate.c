@@ -49,8 +49,8 @@ void integrate_flight_1d954(ef_addr32 obj)
 
 	if (EF_U8(obj + OBJ_KIND) == KIND_HOVER && EF_F64(obj + OBJ_SPEED) < HOVER_SPEED_LIMIT) {
 		heading = EF_F64(obj + OBJ_HEADING);
-		drift_x = guest_fn_b45a2(heading) * HOVER_DRIFT;
-		drift_z = guest_fn_b45ac(heading) * HOVER_DRIFT;
+		drift_x = cos_b45a2(heading) * HOVER_DRIFT;
+		drift_z = sin_b45ac(heading) * HOVER_DRIFT;
 		accel = EF_F64(obj + OBJ_ACCEL) * HOVER_ACCEL_SCALE;
 		climb_rate = 0.5;
 	}
@@ -63,13 +63,13 @@ void integrate_flight_1d954(ef_addr32 obj)
 	/* The helpers are called first so each product stays on the FPU stack;
 	 * a spilled partial product would flush to a denormal like the original
 	 * never does. */
-	cos_heading = guest_fn_b45a2(EF_F64(obj + OBJ_HEADING));
-	cos_pitch = guest_fn_b45a2(EF_F64(obj + OBJ_PITCH));
+	cos_heading = cos_b45a2(EF_F64(obj + OBJ_HEADING));
+	cos_pitch = cos_b45a2(EF_F64(obj + OBJ_PITCH));
 	vel[0] = cos_heading * EF_F64(obj + OBJ_SPEED) * cos_pitch;
-	sin_heading = guest_fn_b45ac(EF_F64(obj + OBJ_HEADING));
-	cos_pitch = guest_fn_b45a2(EF_F64(obj + OBJ_PITCH));
+	sin_heading = sin_b45ac(EF_F64(obj + OBJ_HEADING));
+	cos_pitch = cos_b45a2(EF_F64(obj + OBJ_PITCH));
 	vel[1] = sin_heading * EF_F64(obj + OBJ_SPEED) * cos_pitch;
-	vel[2] = -guest_fn_b45ac(EF_F64(obj + OBJ_PITCH)) * EF_F64(obj + OBJ_SPEED);
+	vel[2] = -sin_b45ac(EF_F64(obj + OBJ_PITCH)) * EF_F64(obj + OBJ_SPEED);
 
 	dt = FRAME_DT;
 	EF_F64(obj + OBJ_POSITION) = (vel[0] + drift_x) * dt + EF_F64(obj + OBJ_POSITION);

@@ -191,7 +191,7 @@ uint32_t swap_dword_c53df(ef_addr32 cursor)
 /* 0xd175c, 24 bytes. Log a single value through the 0xd16d0 helper. */
 void log_value_d175c(uint32_t value)
 {
-    guest_fn_d16d0((uint32_t)(uintptr_t)&value, 1);
+    write_log_d16d0((uint32_t)(uintptr_t)&value, 1);
 }
 
 /* 0xdcb74, 9 bytes. Stack bytes in use relative to the recorded stack base. */

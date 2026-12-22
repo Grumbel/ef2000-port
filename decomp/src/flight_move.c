@@ -174,9 +174,9 @@ void move_flight_2ced4(int16_t index, double dt)
 		copy_f64(flight + FLIGHT_X, ef_guest_address(&goal[0]));
 		copy_f64(flight + FLIGHT_Z, ef_guest_address(&goal[1]));
 	} else {
-		EF_F64(flight + FLIGHT_X) = EF_F64(flight + FLIGHT_SPEED) * dt * guest_fn_b45a2(EF_F64(flight + FLIGHT_HEADING)) +
+		EF_F64(flight + FLIGHT_X) = EF_F64(flight + FLIGHT_SPEED) * dt * cos_b45a2(EF_F64(flight + FLIGHT_HEADING)) +
 		                            EF_F64(flight + FLIGHT_X);
-		EF_F64(flight + FLIGHT_Z) = dt * EF_F64(flight + FLIGHT_SPEED) * guest_fn_b45ac(EF_F64(flight + FLIGHT_HEADING)) +
+		EF_F64(flight + FLIGHT_Z) = dt * EF_F64(flight + FLIGHT_SPEED) * sin_b45ac(EF_F64(flight + FLIGHT_HEADING)) +
 		                            EF_F64(flight + FLIGHT_Z);
 	}
 	copy_f64(flight + FLIGHT_ALTITUDE, ef_guest_address(&goal[2]));

@@ -61,7 +61,7 @@ void send_map_message_56dc8(void)
 	       guest_callptr0_ret_x(g_clock_callback) < deadline) {
 		append_packet_a3f74(ef_guest_address(packet), PACKET_SIZE);
 		flush_pending_bytes_a3f30();
-		guest_fn_e2988(RESEND_TICKS);
+		wait_for_counter_15f748(RESEND_TICKS);
 		get_net_data_581b0();
 	}
 }

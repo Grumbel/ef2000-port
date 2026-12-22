@@ -56,7 +56,7 @@ void tick_selector_1ef8(void)
     } else {
         value = EF_U8(0x00196191u + (uint32_t)EF_U8(0x00197087u) * 52u);
     }
-    EF_U8(0x00197086u) = (uint8_t)guest_fn_f60(value & 0xffu);
+    EF_U8(0x00197086u) = (uint8_t)random_modulo(value & 0xffu);
 }
 
 /* 0x3cf0, 129 bytes. Reset the selection state from the record at dword 0x197061. */
@@ -68,13 +68,13 @@ void reset_selection_3cf0(void)
     g_aid_reset_pending = 0;
     record = g_aid_player;
     g_aid_subject = record;
-    guest_fn_9d749(0x00196ffbu, EF_U32(0x00132d34u + (uint32_t)EF_U8(record + 0xe9u) * 4u));
+    copy_string_9d749(0x00196ffbu, EF_U32(0x00132d34u + (uint32_t)EF_U8(record + 0xe9u) * 4u));
     g_aid_selector_interval = 0x12c;
     g_aid_object_kind = 0;
     g_aid_object = 0;
     EF_U8(0x00197088u) = 0xffu;
     EF_U8(0x0019702du) = EF_U8(0x0017f5f8u);
-    guest_fn_2fbc4(0x0017f630u);
+    set_general_view_2fbc4(0x0017f630u);
 }
 
 /* 0x4bf8, 87 bytes. */
@@ -84,9 +84,9 @@ void select_entry_4bf8(void)
     ef_addr32 slot;
     guest_fn_e710();
     index = (EF_S32(0x00121e44u) >> 16) - 1;
-    guest_fn_9d749(0x00125828u, (uint32_t)index * 76u + g_difficulty_row_pool + 0x3au);
+    copy_string_9d749(0x00125828u, (uint32_t)index * 76u + g_difficulty_row_pool + 0x3au);
     guest_fn_45a4();
-    slot = guest_fn_a7ec4(0x0017f6ccu);
+    slot = lookup_key_a7ec4(0x0017f6ccu);
     EF_U32(slot) = g_marker_selection_value;
     guest_fn_aca88();
 }
@@ -94,24 +94,24 @@ void select_entry_4bf8(void)
 /* 0x5f60, 120 bytes. Initialisation sequence. */
 void init_sequence_5f60(void)
 {
-    guest_fn_5f944();
-    guest_fn_121f0();
-    guest_fn_12160();
-    guest_fn_64fa4();
-    guest_fn_65960();
-    guest_fn_5f634();
-    guest_fn_1f960();
-    guest_fn_1f0c8();
-    guest_fn_5f8a8();
+    fill_sine_table_5f944();
+    initialize_runtime_probe_latch();
+    reinitialize_runtime_slots();
+    init_free_list_64fa4();
+    reset_target_state_65960();
+    reset_menu_page_5f634();
+    reset_scroll_state_1f960();
+    load_resource_1f0c8();
+    notify_selected_object();
     g_pilot_aids_enabled = 1;
     EF_U8(0x00197257u) = 0;
-    guest_fn_5f8d4(1);
+    set_indicator_5f8d4(1);
     g_cockpit_mode_initialized = 0;
-    guest_fn_6bf4();
-    guest_fn_6b1c();
-    guest_fn_6b50();
-    guest_fn_14ef4();
-    guest_fn_150d4();
+    clear_command_state_6bf4();
+    update_flag_6b1c();
+    copy_pending_name_6b50();
+    refresh_all_event_slots();
+    draw_label_entries_150d4();
     g_info_percent = 0;
     g_watched_unit_matches_grid = 0;
 }
@@ -141,7 +141,7 @@ void reset_slots_6e18(void)
     uint8_t i;
     g_tracked_pair_count = 0;
     EF_U8(0x00121e54u) = 1;
-    guest_fn_6df0(count);
+    alloc_zero_5x_6df0(count);
     count = EF_U8(0x00121e55u);
     for (i = 0; i < count; ++i) {
         ef_addr32 slot = g_tracked_pairs + (uint32_t)i * 5u;
@@ -156,15 +156,15 @@ void update_unit_90c0(int16_t index)
 {
     ef_addr32 record;
     uint32_t type;
-    if ((uint8_t)guest_fn_2dba4(index) != 0)
+    if ((uint8_t)grid_is_current_or_external(index) != 0)
         g_watched_unit_alert = 1;
     record = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
     type = (uint32_t)EF_U8(record + 0x19u) * 0xe5u;
     if (EF_U8(0x001285a1u + type) != 0) {
-        guest_fn_8f9c((int32_t)index);
+        run_unit_slots_8f9c((int32_t)index);
         return;
     }
-    guest_fn_8fe4((int32_t)index, EF_U8(record + 0x5fu));
+    assign_table_slot_8fe4((int32_t)index, EF_U8(record + 0x5fu));
 }
 
 /* 0xe774, 104 bytes. Read one character from the 0x100-byte buffer at
@@ -200,13 +200,13 @@ uint32_t read_record_ee0c(ef_addr32 record)
 {
     guest_fn_e810();
     guest_fn_e89c();
-    EF_U8(record) = (uint8_t)guest_fn_e95c();
-    EF_U8(record + 1u) = (uint8_t)guest_fn_e95c();
-    EF_U8(record + 2u) = (uint8_t)guest_fn_e95c();
-    EF_U8(record + 3u) = (uint8_t)guest_fn_ed30();
-    EF_U8(record + 4u) = (uint8_t)guest_fn_eaf8();
-    EF_U16(record + 5u) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 7u) = (uint16_t)guest_fn_e95c();
+    EF_U8(record) = (uint8_t)read_parser_integer();
+    EF_U8(record + 1u) = (uint8_t)read_parser_integer();
+    EF_U8(record + 2u) = (uint8_t)read_parser_integer();
+    EF_U8(record + 3u) = (uint8_t)read_parser_enum_19_names();
+    EF_U8(record + 4u) = (uint8_t)read_parser_enum_30_names();
+    EF_U16(record + 5u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 7u) = (uint16_t)read_parser_integer();
     return 1;
 }
 
@@ -216,14 +216,14 @@ uint32_t read_record_eefc(ef_addr32 record)
     guest_fn_e810();
     guest_fn_e89c();
     guest_fn_e89c();
-    EF_U8(record) = (uint8_t)guest_fn_ec8c();
-    EF_U32(record + 1u) = guest_fn_e990();
-    EF_U16(record + 7u) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 9u) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0xbu) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0xdu) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0xfu) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0x11u) = (uint16_t)guest_fn_e95c();
+    EF_U8(record) = (uint8_t)read_parser_enum_106_names();
+    EF_U32(record + 1u) = duplicate_parser_token();
+    EF_U16(record + 7u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 9u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xbu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xdu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xfu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0x11u) = (uint16_t)read_parser_integer();
     return 1;
 }
 
@@ -232,13 +232,13 @@ uint32_t read_record_efe8(ef_addr32 record)
 {
     guest_fn_e810();
     guest_fn_e89c();
-    EF_U32(record) = guest_fn_e980();
-    EF_U32(record + 4u) = guest_fn_e980();
-    EF_U16(record + 8u) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0xau) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0xcu) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0xeu) = (uint16_t)guest_fn_e95c();
-    EF_U8(record + 0x10u) = (uint8_t)guest_fn_ef98();
+    EF_U32(record) = read_parser_decimal();
+    EF_U32(record + 4u) = read_parser_decimal();
+    EF_U16(record + 8u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xau) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xcu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xeu) = (uint16_t)read_parser_integer();
+    EF_U8(record + 0x10u) = (uint8_t)parse_enum_ef98();
     return 1;
 }
 
@@ -247,15 +247,15 @@ void read_record_f13c(ef_addr32 record)
 {
     guest_fn_e810();
     guest_fn_e89c();
-    EF_U8(record) = (uint8_t)guest_fn_f0ec();
+    EF_U8(record) = (uint8_t)parse_enum_f0ec();
     if (EF_U8(record) == 4) {
         int16_t i;
         for (i = 0; i < 0x15; ++i)
-            EF_U16(record + (uint32_t)(int32_t)i * 2u + 1u) = (uint16_t)guest_fn_e95c();
+            EF_U16(record + (uint32_t)(int32_t)i * 2u + 1u) = (uint16_t)read_parser_integer();
     } else {
-        EF_U16(record + 1u) = (uint16_t)guest_fn_e95c();
-        EF_U16(record + 3u) = (uint16_t)guest_fn_e95c();
-        EF_U16(record + 5u) = (uint16_t)guest_fn_e95c();
+        EF_U16(record + 1u) = (uint16_t)read_parser_integer();
+        EF_U16(record + 3u) = (uint16_t)read_parser_integer();
+        EF_U16(record + 5u) = (uint16_t)read_parser_integer();
     }
     EF_U8(record + 0x2bu) = 0;
 }
@@ -312,7 +312,7 @@ void sync_flag_12ec8(void)
 uint32_t unit_in_state_169b4(int32_t index)
 {
     uint8_t state = EF_U8(g_world_grid_base + (uint32_t)index * 0xcau + 0x1bu);
-    if ((uint16_t)guest_fn_16984(index) == 0)
+    if ((uint16_t)unit_active_16984(index) == 0)
         return 0;
     if (state == 0)
         return 1;
@@ -340,7 +340,7 @@ uint32_t cell_blocked_17480(uint32_t index, int32_t x)
     int8_t cell = (int8_t)EF_U8(g_campaign_saved_sides + (uint32_t)(column * row + x));
     if (cell > 0)
         return 0;
-    return (uint8_t)guest_fn_174f8(index) != 0;
+    return (uint8_t)unit_kind_allows_174f8(index) != 0;
 }
 
 /* 0x1cd90, 85 bytes. Adjust word 0x12b366 by the key flags and clamp it to 0x5a..0x7f. */

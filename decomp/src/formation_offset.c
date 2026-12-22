@@ -48,7 +48,7 @@ static void copy_double(ef_addr32 to, ef_addr32 from)
 uint8_t formation_offset_6e1c4(ef_addr32 station)
 {
 	ef_addr32 self = g_current_object;
-	ef_addr32 leader = guest_fn_7489c(EF_S32(self + OBJ_LEADER) >> 16);
+	ef_addr32 leader = lookup_filtered_indexed_object(EF_S32(self + OBJ_LEADER) >> 16);
 	double offset[3], c, s, along, across;
 
 	if (leader == 0)
@@ -69,8 +69,8 @@ uint8_t formation_offset_6e1c4(ef_addr32 station)
 	offset[0] = EF_F64(self + OBJ_POS) - EF_F64(leader + LEADER_POS);
 	offset[1] = EF_F64(self + OBJ_POS + 8) - EF_F64(leader + LEADER_POS + 8);
 	offset[2] = EF_F64(self + OBJ_POS + 16) - EF_F64(leader + LEADER_POS + 16);
-	c = guest_fn_b45a2(EF_F64(leader + LEADER_HEADING));
-	s = guest_fn_b45ac(EF_F64(leader + LEADER_HEADING));
+	c = cos_b45a2(EF_F64(leader + LEADER_HEADING));
+	s = sin_b45ac(EF_F64(leader + LEADER_HEADING));
 	along = s * offset[1] + c * offset[0];
 	across = c * offset[1] - s * offset[0];
 

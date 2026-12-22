@@ -22,7 +22,7 @@ uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 se
     if (!guest_callptr0_ret_x(EF_U32(0x0041f3c4u)))
         native_menu_boundary(0xc3714u);
 #else
-    if ((guest_fn_c3430(request) & 0xffu) != 0)
+    if ((load_iff_file_c3430(request) & 0xffu) != 0)
         guest_report_parser_enum_error(0x0018ee70u, request, 0);
     if ((((uint32_t (*)(void))EF_U32(0x0041f3c4u))() & 0xffu) == 0)
         guest_fatal_arg(0x0018ee4cu, request);
@@ -100,7 +100,7 @@ uint32_t find_name_index_ca780(ef_addr32 name)
             guest_report_parser_enum_error(0x0018f2ecu, name, 0);
             return 0;
         }
-        if (guest_fn_9d524(name, entry) == 0)
+        if ((uint32_t)ascii_stricmp_9d524(name, entry) == 0)
             return index;
         entry += 0x19u;
         index++;
@@ -114,7 +114,7 @@ uint32_t alloc_checked_cc744(uint32_t size)
 
     if (size == 0)
         return size;
-    block = guest_fn_c3f78(size);
+    block = tail_jump_c3f78(size);
     if (block == 0)
         ui_report_missing_record(0x0018f41cu);
     return block;

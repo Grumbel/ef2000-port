@@ -65,7 +65,7 @@ addr	reason
 0x000c46f8	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax,edx); fix the register declaration before linking
 0x000c474c	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,ecx, C reads eax,ebx,edx); fix the register declaration before linking
 0x000c47e0	abi_check --inputs: C reads different entry registers than the original (reads ecx,edi, C reads eax); fix the register declaration before linking
-0x000c48dc	abi_check --inputs: C reads different entry registers than the original (reads ecx,esi, C reads eax,edx); fix the register declaration before linking
+0x000c48dc	Original returns ESI advanced by 4 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
 0x000c5372	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax); fix the register declaration before linking
 0x000c5409	abi_check --inputs: C reads different entry registers than the original (reads eax,esi, C reads eax,edx); fix the register declaration before linking
 0x000c5441	abi_check --inputs: C reads different entry registers than the original (reads eax,esi, C reads eax,edx); fix the register declaration before linking
@@ -77,11 +77,11 @@ addr	reason
 0x000c8c34	abi_check --inputs: C reads different entry registers than the original (reads edi, C reads eax); fix the register declaration before linking
 0x000c8c78	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,edx); fix the register declaration before linking
 0x000cf788	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax); fix the register declaration before linking
-0x000d2500	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,edx); fix the register declaration before linking
-0x000d2584	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,edx); fix the register declaration before linking
-0x000d2634	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,edx); fix the register declaration before linking
-0x000d2704	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,edx); fix the register declaration before linking
-0x000d2d7c	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax); fix the register declaration before linking
+0x000d2500	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
+0x000d2584	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
+0x000d2634	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
+0x000d2704	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
+0x000d2d7c	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
 0x000dc34e	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx, C reads eax,edx); fix the register declaration before linking
 0x000ded60	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,ebx,edx); fix the register declaration before linking
 0x000ea49a	abi_check --inputs: C reads different entry registers than the original (reads eax,edx,esi, C reads eax,ebx,edx); fix the register declaration before linking

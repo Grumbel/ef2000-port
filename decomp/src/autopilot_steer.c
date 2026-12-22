@@ -26,15 +26,15 @@ void steer_onto_line_70914(ef_addr32 point, double heading)
 {
 	ef_addr32 self = g_current_object;
 	double dy = EF_F64(point + 8) - EF_F64(self + 0x51);
-	double sin_h = guest_fn_b45ac(heading);
-	double cos_h = guest_fn_b45a2(heading);
+	double sin_h = sin_b45ac(heading);
+	double cos_h = cos_b45a2(heading);
 	double dx = EF_F64(point) - EF_F64(self + 0x49);
 	double along = dx * cos_h + dy * sin_h;
 	double limit;
 
 	g_route_cross_track = dy * cos_h - dx * sin_h;
-	EF_F64(DESIRED_HEADING) = guest_fn_b4620(g_route_cross_track, CAPTURE_DISTANCE) + heading;
-	(void)guest_fn_b415c(point, g_current_object + 0x49); /* result unused */
+	EF_F64(DESIRED_HEADING) = atan2_b4620(g_route_cross_track, CAPTURE_DISTANCE) + heading;
+	(void)distance_2d_b415c(point, g_current_object + 0x49); /* result unused */
 	g_route_along_track = along;
 
 	limit = 1.0 / (guest_fn_b427c_x(EF_F64(TURN_ERROR)) * EF_F64(TURN_SLOWDOWN) * EF_F64(ONE_OVER_PI) + 1.0)

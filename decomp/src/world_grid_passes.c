@@ -14,7 +14,7 @@ static void run_unit_pass(enum grid_unit_pass pass, int16_t unit)
 {
     switch (pass) {
     case FIRST_UNIT_PASS:
-        guest_fn_8d59c(unit);
+        update_unit_frame_8d59c(unit);
         break;
     case SECOND_UNIT_PASS:
         update_unit_pass_8d3d4(unit);

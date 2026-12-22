@@ -940,30 +940,20 @@ uint32_t guest_fn_2fbc4_r(ef_addr32 record); /* 0x2fbc4 EAX, EAX result */
 void guest_fn_a41c8(void); /* 0xa41c8 */
 uint32_t guest_fn_e2af4(uint32_t value); /* 0xe2af4 EAX */
 ef_addr32 guest_table_entry_3c730(ef_addr32 table, int32_t index); /* 0x3c730 EAX/EDX -> EAX */
-uint32_t guest_fn_e2fdb(void); /* 0xe2fdb -> EAX */
-void guest_fn_394e0(void); /* 0x394e0 */
-void guest_fn_8846c(void); /* 0x8846c */
 void guest_fn_888cc(void); /* 0x888cc tail */
-void guest_fn_53270(void); /* 0x53270 */
 void guest_fn_8bd58(ef_addr32 first, ef_addr32 second); /* 0x8bd58 EAX/EDX */
 void setup_mission_world_49228(void); /* 0x49228 */
 
 /* mission_world.c */
 void guest_fn_1001c(ef_addr32 out_a, ef_addr32 nodes, ef_addr32 out_b, ef_addr32 list, ef_addr32 s0, ef_addr32 s1,
 	ef_addr32 s2, ef_addr32 grids, ef_addr32 name, uint32_t flag); /* 0x1001c, ret 0x18 */
-void guest_fn_8748(ef_addr32 data, ef_addr32 pos, uint32_t owner, int32_t side); /* 0x8748 */
 #ifdef __WATCOMC__
 #pragma aux guest_fn_1001c modify [eax ebx ecx edx]
-#pragma aux guest_fn_8748 modify [eax ebx ecx edx]
 #endif
 void load_airbase_8748(ef_addr32 data, ef_addr32 pos, uint8_t owner, int16_t side); /* 0x8748, airbase_load.c */
 
 /* group_flights.c */
 void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg); /* 0x4a210 */
-void guest_fn_4ae5c(ef_addr32 group, uint32_t flag, uint32_t index); /* 0x4ae5c EAX/DL/BL */
-#ifdef __WATCOMC__
-#pragma aux guest_fn_4ae5c modify [eax ebx edx]
-#endif
 void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index); /* 0x4ae5c, route_nodes.c */
 
 /* unit_spawn.c */
@@ -1024,23 +1014,15 @@ uint32_t call_b1a10_1379bc(void); /* 0x7ccd0 */
 uint8_t scene_slot_valid(void); /* 0x7e89c -> AL */
 uint32_t record_mismatches_marker(ef_addr32 record); /* 0x7f6ac EAX */
 void wait_for_event_803e8(void); /* 0x803e8 */
-void guest_fn_46070(void); /* 0x46070 */
-uint32_t guest_fn_e7835(uint32_t value); /* 0xe7835 EAX */
-void guest_fn_46454(int32_t a, int32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t f); /* 0x46454 EAX/EDX/EBX/ECX + 2 stack, callee cleanup */
 void apply_unit_event_46454(uint32_t source_arg, int32_t target_arg, uint32_t kind_arg,
                             uint32_t arg, uint32_t extra_a, uint32_t extra_b);
 #if defined(__WATCOMC__)
 #pragma aux apply_unit_event_46454 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax ebx ecx edx]
 #endif
 void guest_dispatch_event_triple(const uint32_t *triple, int32_t high_word); /* 0x1d5f4 EAX/EDX */
-void guest_fn_a3f30(void); /* 0xa3f30 */
 uint32_t guest_fn_741f0(ef_addr32 object); /* 0x741f0 EAX tail */
-void guest_fn_9e508(int32_t value, uint32_t selector); /* 0x9e508 EAX/EDX */
-uint32_t guest_fn_6e390(uint32_t level, uint32_t mode); /* 0x6e390 EAX/EDX */
 uint32_t guest_fn_a1a40(void); /* 0xa1a40 -> EAX */
-uint32_t guest_fn_a1a90(int32_t word, uint32_t base); /* 0xa1a90 EAX/EDX */
 uint32_t guest_fn_79ff0(uint32_t value); /* 0x79ff0 EAX tail */
-void guest_fn_7a9bc(void); /* 0x7a9bc */
 uint32_t guest_fn_b1a10(uint32_t value); /* 0xb1a10 EAX tail */
 uint8_t guest_fn_2c358(int32_t slot); /* 0x2c358 EAX -> AL */
 uint8_t guest_fn_d7594(uint32_t value); /* 0xd7594 EAX -> AL */
@@ -1100,18 +1082,9 @@ void guest_fn_dc832(uint32_t first, uint32_t second, uint32_t count); /* 0xdc832
 
 uint32_t guest_fn_8c0f0(uint32_t value); /* 0x8c0f0 EAX -> EAX */
 int32_t allocate_unit_slot_8c0f0(ef_addr32 template_unit);
-ef_addr32 guest_fn_8c0bc(int32_t value); /* 0x8c0bc EAX -> EAX */
 void guest_fn_b3fb0(uint32_t destination, uint32_t value, uint32_t count); /* 0xb3fb0 EAX/EDX/EBX */
-void guest_fn_91df4(void); /* 0x91df4 */
-void guest_fn_9202c(void); /* 0x9202c */
-void guest_fn_93a8c(void); /* 0x93a8c */
 void update_offset_camera_93a8c(void);
 void write_combat_log_9b2a4(ef_addr32 stream);
-void guest_fn_979c8(ef_addr32 record); /* 0x979c8 EAX */
-void guest_fn_97914(ef_addr32 record); /* 0x97914 EAX */
-void guest_fn_97950(ef_addr32 record); /* 0x97950 EAX */
-void guest_fn_e30e0(uint32_t mode, int32_t x, int32_t y, uint32_t extra); /* 0xe30e0 EAX/EDX/EBX/ECX */
-void guest_fn_de4b0(void); /* 0xde4b0 */
 void guest_fn_de3b4(int32_t value); /* 0xde3b4 EAX tail */
 ef_addr32 guest_fn_b3f58(int32_t index); /* 0xb3f58 EAX -> EAX */
 void refresh_menu_name_list_347bc(ef_addr32 root);
@@ -1124,26 +1097,14 @@ void guest_fn_e9a24(uint32_t a, uint32_t b, uint32_t c); /* 0xe9a24 stack, calle
 #pragma aux copy_blocks_e9a24 parm routine [] value [eax] modify [eax ecx edx]
 #pragma aux guest_fn_e9a24 parm routine [] modify [eax ecx edx]
 #endif
-uint32_t guest_fn_ec0ec(uint32_t first, uint32_t second); /* 0xec0ec EAX/EDX tail */
 uint32_t guest_fn_b1b8b(ef_addr32 text); /* 0xb1b8b EAX -> EAX */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux guest_fn_deb87 parm [eax edx ecx] modify [eax ecx]
 #endif
 void guest_fn_deb87(uint32_t destination, uint32_t value, uint32_t count); /* 0xdeb87 EAX/EDX/ECX */
-void guest_fn_a4a94(uint32_t value); /* 0xa4a94 EAX */
-void guest_fn_a4a20(uint32_t value); /* 0xa4a20 EAX */
-void guest_fn_a6038(void); /* 0xa6038 */
-void guest_fn_a4b80(uint32_t index); /* 0xa4b80 EAX */
-void guest_fn_a5484(ef_addr32 widget, int32_t x, int32_t y); /* 0xa5484 EAX/EDX/EBX */
 void guest_fn_f13ac(ef_addr32 widget); /* 0xf13ac EAX tail */
-void guest_fn_a5764(uint32_t value); /* 0xa5764 EAX */
-ef_addr32 guest_fn_a788c(ef_addr32 widget, ef_addr32 name); /* 0xa788c EAX/EDX -> EAX */
 void position_widget_child_a6438(ef_addr32 parent, ef_addr32 child); /* 0xa6438 EAX/EDX */
-void guest_fn_a6438(ef_addr32 parent, ef_addr32 child); /* 0xa6438 alias */
-void guest_fn_a69d0(ef_addr32 parent, ef_addr32 child); /* 0xa69d0 EAX/EDX */
-void guest_fn_a6d00(ef_addr32 widget); /* 0xa6d00 EAX */
 void draw_widget_a6d00(ef_addr32 widget);
-void guest_fn_a5ef8(uint32_t value); /* 0xa5ef8 EAX */
 uint32_t guest_fn_9c858_arg(uint32_t value); /* 0x9c858 EAX tail */
 uint32_t guest_fn_b3f48(void); /* 0xb3f48 -> EAX */
 
@@ -1193,12 +1154,9 @@ int32_t random_modulo_high_word(ef_addr32 record);
 void cross_product_doubles(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 void add_vectors_doubles(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 void sub_vectors_doubles(ef_addr32 out, ef_addr32 a, ef_addr32 b);
-uint32_t guest_fn_b3f50(void); /* 0xb3f50 -> EAX */
 void guest_fn_f41dc(void); /* 0xf41dc */
 void guest_fn_a7a1c(uint32_t a, uint32_t b, uint32_t c); /* 0xa7a1c stack, callee cleanup */
 void guest_fn_a79d4(uint32_t a, uint32_t b, uint32_t c); /* 0xa79d4 stack, callee cleanup */
-uint32_t guest_fn_c382c(void); /* 0xc382c -> EAX */
-uint32_t guest_fn_e29e8(uint32_t size); /* 0xe29e8 EAX -> EAX */
 void guest_fn_ac7f0(void); /* 0xac7f0 tail */
 void guest_fn_aca14(void); /* 0xaca14 */
 void guest_fn_b17d4(ef_addr32 node); /* 0xb17d4 EAX */
@@ -1298,16 +1256,7 @@ uint8_t device_state_is_2(uint8_t index);
 uint8_t device_state_is_4(uint8_t index);
 int32_t add_to_word_11(ef_addr32 record, uint16_t delta);
 void guest_fn_9c3cf(uint32_t handler); /* 0x9c3cf EAX */
-void guest_fn_c37ec(void); /* 0xc37ec */
-uint16_t guest_fn_b3830(int32_t a, int32_t b, int32_t c); /* 0xb3830 EAX/EDX/EBX -> AX */
-uint32_t guest_fn_b3b1c(uint32_t a, uint32_t b); /* 0xb3b1c EAX/EDX -> EAX */
-#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux guest_fn_a7990 parm [] modify [eax ebx ecx edx esi edi ebp]
-#endif
-void guest_fn_a7990(uint32_t value); /* 0xa7990 stack, callee cleanup */
-void guest_fn_fc8cc(uint32_t first, uint32_t second); /* 0xfc8cc stack, callee cleanup */
 void guest_fn_103778(uint32_t a, uint32_t b, uint32_t c); /* 0x103778 cdecl */
-void guest_fn_d6fa8(uint32_t text); /* 0xd6fa8 EAX */
 
 /* math_string.c */
 void clear_buffer_dc2c0(void);
@@ -1351,17 +1300,11 @@ void set_vector3_from_words(ef_addr32 vector, int16_t x, int16_t y, int16_t z);
 int32_t dot_product_fixed(ef_addr32 first, ef_addr32 second);
 ef_addr32 lowercase_string(ef_addr32 text);
 void release_pointer_eb4c0(ef_addr32 slot);
-void guest_fn_dc3d5(void); /* 0xdc3d5 */
-void guest_fn_ce354(void); /* 0xce354 */
-ef_addr32 guest_fn_e2fd5(void); /* 0xe2fd5 -> EAX */
 void guest_fn_e52a4(uint32_t value, uint32_t mode); /* 0xe52a4 EAX/EDX */
-void guest_fn_e5960(ef_addr32 record); /* 0xe5960 EAX */
-void guest_fn_e67a0(ef_addr32 object, int32_t x, int32_t y, int32_t z); /* 0xe67a0 EAX/EDX/EBX/ECX */
 void draw_shape_line_e81b0(ef_addr32 from, ef_addr32 to); /* 0xe81b0 EAX/EDX, clobbers EDX */
 #ifdef __WATCOMC__
 #pragma aux draw_shape_line_e81b0 modify [eax edx]
 #endif
-ef_addr32 guest_fn_fc795(uint32_t size); /* 0xfc795 EAX -> EAX */
 
 /* misc_helpers2.c */
 uint32_t lookup_field_eba4c(uint32_t key, uint32_t index);
@@ -1436,11 +1379,6 @@ void EF_CDECL guest_fn_111473(uint32_t a); /* 0x111473 cdecl */
 void EF_CDECL guest_fn_1113d4(uint32_t a); /* 0x1113d4 cdecl */
 void guest_fn_104464(uint32_t a); /* 0x104464 cdecl */
 void guest_fn_106634(uint32_t a); /* 0x106634 cdecl */
-void guest_fn_106644(uint32_t a); /* 0x106644 cdecl */
-void guest_fn_10683c(uint32_t a); /* 0x10683c cdecl */
-void EF_CDECL guest_fn_10687c(uint32_t a); /* 0x10687c cdecl */
-void guest_fn_106894(uint32_t a); /* 0x106894 cdecl */
-void guest_fn_1068b8(uint32_t a); /* 0x1068b8 cdecl */
 void guest_fn_11402c(uint32_t a); /* 0x11402c cdecl */
 void guest_fn_114058(uint32_t a); /* 0x114058 cdecl */
 void guest_fn_114170(uint32_t a); /* 0x114170 cdecl */
@@ -1449,49 +1387,18 @@ void EF_CDECL guest_fn_1114c7(uint32_t a, uint32_t b); /* 0x1114c7 cdecl */
 void EF_CDECL guest_fn_1114f7(uint32_t a, uint32_t b); /* 0x1114f7 cdecl */
 void EF_CDECL guest_fn_111527(uint32_t a, uint32_t b); /* 0x111527 cdecl */
 void guest_fn_10677c(uint32_t a, uint32_t b); /* 0x10677c cdecl */
-void guest_fn_10679c(uint32_t a, uint32_t b); /* 0x10679c cdecl */
 void guest_fn_1067cc(uint32_t a, uint32_t b); /* 0x1067cc cdecl */
 void guest_fn_10682c(uint32_t a, uint32_t b); /* 0x10682c cdecl */
-void guest_fn_106988(uint32_t a, uint32_t b); /* 0x106988 cdecl */
 void guest_fn_bc400(uint32_t stream, uint32_t format, ...); /* 0xbc400 cdecl varargs */
-ef_addr32 guest_fn_eb520(uint32_t key, uint32_t index); /* 0xeb520 EAX/EDX */
-void guest_fn_a7990(uint32_t flags); /* 0xa7990 stack */
-#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux guest_fn_a7ac8 parm [] value [eax] modify [eax ebx ecx edx esi edi ebp]
-#endif
-uint32_t guest_fn_a7ac8(uint32_t stack_a, uint32_t stack_b); /* 0xa7ac8 stack, callee cleanup */
 ef_addr32 guest_fn_ebd30(uint32_t value); /* 0xebd30 */
 ef_addr32 guest_fn_ebd36(uint32_t value); /* 0xebd36 */
-void guest_fn_a4cb4(uint32_t value); /* 0xa4cb4 EAX */
-void guest_fn_a4b80(uint32_t value); /* 0xa4b80 EAX */
-uint32_t guest_fn_10f4df(uint32_t handle); /* 0x10f4df EAX */
 void guest_fn_f2320(int32_t x, int32_t y, uint32_t ch); /* 0xf2320 EAX/EDX/EBX */
 uint32_t guest_fn_b1b8b(ef_addr32 text); /* 0xb1b8b EAX -> AX */
-#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux guest_fn_f2819 modify [eax ebx ecx edx esi edi]
-#endif
-void guest_fn_f2819(void); /* 0xf2819 */
-void guest_fn_f2cd0(void); /* 0xf2cd0 */
-void guest_fn_9d749(ef_addr32 destination, ef_addr32 source); /* 0x9d749 EAX/EDX */
-void guest_fn_dc250(void); /* 0xdc250 */
-void guest_fn_c386c(void); /* 0xc386c */
-void guest_fn_ddae0(void); /* 0xddae0 */
-void guest_fn_dd8dc(void); /* 0xdd8dc */
-void guest_fn_c3974(void); /* 0xc3974 */
 void guest_fn_eab44(void); /* 0xeab44 */
-void guest_fn_c39ac(void); /* 0xc39ac */
-void guest_fn_c3990(void); /* 0xc3990 */
-uint32_t guest_fn_9d4cd(ef_addr32 text); /* 0x9d4cd EAX */
 void guest_fn_9ca57(ef_addr32 first, ef_addr32 second); /* 0x9ca57 EAX/EDX */
-void guest_fn_f3a1c(ef_addr32 text); /* 0xf3a1c EAX */
-ef_addr32 guest_fn_a7ec4(ef_addr32 text); /* 0xa7ec4 EAX */
-uint32_t guest_fn_cc76d(ef_addr32 text); /* 0xcc76d EAX */
-void guest_fn_f2b7c(void); /* 0xf2b7c */
 void guest_fn_f3b78(void); /* 0xf3b78 */
 void guest_fn_f9dcb(uint32_t value, ef_addr32 buffer); /* 0xf9dcb EAX/EDX */
-uint32_t guest_fn_1101be(uint32_t handle); /* 0x1101be EAX */
 uint32_t guest_fn_fba6c(uint32_t first, uint32_t second, ef_addr32 listp); /* 0xfba6c EAX/EDX/EBX */
-void guest_fn_c24(int32_t high, uint32_t address); /* 0xc24 EAX/EDX */
 uint32_t guest_fn_b98(uint32_t base, uint32_t limit); /* 0xb98 EAX/EDX -> EAX */
 uint32_t guest_fn_c4c(int16_t selector); /* 0xc4c EAX -> EAX */
 uint32_t guest_fn_fcbb0(void); /* 0xfcbb0 -> EAX */
@@ -1594,7 +1501,6 @@ void guest_fn_1052f0(uint32_t handle); /* 0x1052f0 cdecl */
 #ifdef __WATCOMC__
 #pragma aux guest_fn_1052f0 parm caller [] modify [eax ebx ecx edx]
 #endif
-uint32_t guest_fn_f8248(void); /* 0xf8248 */
 void close_serial_driver_118290(ef_addr32 port);
 void guest_fn_fa9d2(uint32_t object); /* 0xfa9d2 EAX */
 void guest_fn_118428(uint32_t object, uint32_t command); /* 0x118428 EAX/EDX */
@@ -1642,9 +1548,6 @@ void EF_CDECL set_period_111527(uint32_t slot, uint32_t value);
 void guest_fn_11d258(uint32_t a, uint32_t b); /* 0x11d258 EAX/EDX */
 uint32_t guest_fn_10e872(uint32_t a, uint32_t b); /* 0x10e872 EAX/EDX */
 uint32_t guest_fn_10f1bf(ef_addr32 stream); /* 0x10f1bf EAX */
-uint32_t guest_fn_fa95f(uint32_t handle, uint32_t a, uint32_t b); /* 0xfa95f EAX/EDX/EBX */
-uint32_t guest_fn_11004b(void); /* 0x11004b */
-uint32_t guest_fn_1100d2(uint32_t value, ef_addr32 buffer); /* 0x1100d2 EAX/EDX */
 uint32_t guest_fn_110f0c(uint32_t value); /* 0x110f0c cdecl */
 uint32_t guest_fn_101e70(void); /* 0x101e70 */
 void guest_fn_101e78(void); /* 0x101e78 */
@@ -1678,43 +1581,12 @@ uint32_t guest_fn_a60(void); /* 0xa60 */
 uint32_t guest_fn_510(uint32_t value); /* 0x510 EAX */
 void guest_fn_a9c(uint32_t first, uint32_t second); /* 0xa9c EAX/EDX */
 void guest_fn_9c3cf(uint32_t value); /* 0x9c3cf EAX */
-uint32_t guest_fn_f60(uint32_t value); /* 0xf60 EAX */
-void guest_fn_2fbc4(ef_addr32 buffer); /* 0x2fbc4 EAX */
 void guest_fn_e710(void); /* 0xe710 */
 void guest_fn_45a4(void); /* 0x45a4 */
 void guest_fn_aca88(void); /* 0xaca88 */
-void guest_fn_5f944(void); /* 0x5f944 */
-void guest_fn_121f0(void); /* 0x121f0 */
-void guest_fn_12160(void); /* 0x12160 */
-void guest_fn_64fa4(void); /* 0x64fa4 */
-void guest_fn_65960(void); /* 0x65960 */
-void guest_fn_5f634(void); /* 0x5f634 */
-void guest_fn_1f960(void); /* 0x1f960 */
-void guest_fn_1f0c8(void); /* 0x1f0c8 */
-void guest_fn_5f8a8(void); /* 0x5f8a8 */
-void guest_fn_5f8d4(uint32_t value); /* 0x5f8d4 EAX */
-void guest_fn_6bf4(void); /* 0x6bf4 */
-void guest_fn_6b1c(void); /* 0x6b1c */
-void guest_fn_6b50(void); /* 0x6b50 */
-void guest_fn_14ef4(void); /* 0x14ef4 */
-void guest_fn_150d4(void); /* 0x150d4 */
-void guest_fn_6df0(uint32_t value); /* 0x6df0 EAX */
-uint32_t guest_fn_2dba4(int32_t index); /* 0x2dba4 EAX -> AL */
-void guest_fn_8f9c(int32_t index); /* 0x8f9c EAX */
-void guest_fn_8fe4(int32_t index, uint32_t value); /* 0x8fe4 EAX/EDX */
 uint32_t guest_fn_9cde8(ef_addr32 buffer, uint32_t size, uint32_t handle); /* 0x9cde8 EAX/EDX/EBX */
 void guest_fn_e810(void); /* 0xe810 */
 void guest_fn_e89c(void); /* 0xe89c */
-uint32_t guest_fn_e95c(void); /* 0xe95c */
-uint32_t guest_fn_ed30(void); /* 0xed30 */
-uint32_t guest_fn_eaf8(void); /* 0xeaf8 */
-uint32_t guest_fn_ec8c(void); /* 0xec8c */
-uint32_t guest_fn_e990(void); /* 0xe990 */
-uint32_t guest_fn_e980(void); /* 0xe980 */
-uint32_t guest_fn_ef98(void); /* 0xef98 */
-uint32_t guest_fn_f0ec(void); /* 0xf0ec */
-uint16_t guest_fn_16984(int32_t index); /* 0x16984 EAX -> AX */
-uint8_t guest_fn_174f8(uint32_t index); /* 0x174f8 EAX -> AL */
 
 /* game_state_helpers2.c */
 void update_record_1d700(int16_t index);
@@ -1742,7 +1614,6 @@ uint8_t all_accept_37e60(int16_t index);
 void redraw_screen_39204(void);
 void apply_pending_394e0(void);
 void reset_table_39dc4(void);
-uint32_t guest_fn_121cc(uint32_t a, uint32_t b); /* 0x121cc */
 void toggle_page_button(int16_t slot, int16_t page); /* 0x12d90, button_toggle.c */
 void select_runtime_slot_group(uint16_t group, int16_t page); /* 0x122a0 */
 void select_cockpit_stores_panel(void); /* 0x12f18 */
@@ -1799,36 +1670,15 @@ void step_player_row_back(void); /* 0x85a60 */
 int16_t next_station_of_category(uint8_t category); /* 0x85e74 AL -> AX */
 void reset_cockpit_scroll_text(void); /* 0x1f910 */
 
-void guest_fn_1d5cc(ef_addr32 p, int32_t v); /* 0x1d5cc */
-void guest_fn_1d778(ef_addr32 record); /* 0x1d778 */
-void guest_fn_1d7a4(ef_addr32 record); /* 0x1d7a4 */
-uint32_t guest_fn_1d8a8(ef_addr32 record); /* 0x1d8a8 */
-void guest_fn_1d954(ef_addr32 record); /* 0x1d954 */
-uint32_t guest_fn_2949c(int32_t a, uint32_t b); /* 0x2949c */
 void guest_fn_2a1fc(int32_t a, uint32_t b); /* 0x2a1fc */
-void guest_fn_32414(uint32_t a, uint32_t b, uint32_t c); /* 0x32414 */
 void guest_fn_34d94(uint32_t value); /* 0x34d94 */
 void guest_fn_35218(void); /* 0x35218 */
-uint32_t guest_fn_37c64(int32_t index, uint32_t sub); /* 0x37c64 */
-uint32_t guest_fn_37cdc(int32_t index); /* 0x37cdc */
-uint32_t guest_fn_37d88(int32_t index, uint32_t sub); /* 0x37d88 */
-uint32_t guest_fn_37e00(int32_t index); /* 0x37e00 */
-void guest_fn_391d0(void); /* 0x391d0 */
-uint32_t guest_fn_39744(int32_t a, uint32_t b, int32_t c, uint32_t d); /* 0x39744 */
-void guest_fn_39db0(uint32_t v); /* 0x39db0 */
 void guest_fn_6b54c(ef_addr32 object); /* 0x6b54c */
-uint32_t guest_fn_a4380(ef_addr32 a, ef_addr32 b); /* 0xa4380 */
-ef_addr32 guest_fn_a46cc(ef_addr32 text); /* 0xa46cc */
 void guest_fn_a4d90(ef_addr32 text); /* 0xa4d90 */
-void guest_fn_a72d8(ef_addr32 node); /* 0xa72d8 */
-void guest_fn_a7380(ef_addr32 node); /* 0xa7380 */
 void guest_fn_ac7a8(ef_addr32 text); /* 0xac7a8 */
 void guest_fn_ac9a0(ef_addr32 dialog); /* 0xac9a0 */
 void guest_fn_c34cc(ef_addr32 text); /* 0xc34cc */
-void guest_fn_d1e50(uint32_t v); /* 0xd1e50 */
-void guest_fn_d65e8(void); /* 0xd65e8 */
 void guest_fn_dd370(uint32_t a, uint32_t b, uint32_t c, ef_addr32 d); /* 0xdd370 */
-void guest_fn_de580(ef_addr32 p); /* 0xde580 */
 uint32_t load_shape_de864(ef_addr32 name); /* 0xde864 */
 void guest_fn_e1730(void); /* 0xe1730 */
 
@@ -1856,20 +1706,11 @@ void check_range_657c4(ef_addr32 object);
 uint8_t any_special_slot_6a090(void);
 void notify_unit_6b444(int16_t unit);
 void guest_fn_151c4(uint32_t a); /* 0x151c4 */
-void guest_fn_46168(int32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0x46168 */
 void guest_fn_4c78c(ef_addr32 a, ef_addr32 b); /* 0x4c78c */
 void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head); /* 0x4c900, tactical_pick.c */
 void guest_fn_4f314(ef_addr32 a, ef_addr32 b); /* 0x4f314 */
 void guest_fn_4f7d0(void); /* 0x4f7d0 */
-void guest_fn_544c0(void); /* 0x544c0 */
-void guest_fn_54600(void); /* 0x54600 */
-void guest_fn_546e8(int32_t unit, uint32_t v); /* 0x546e8 */
-void guest_fn_54c10(int32_t unit); /* 0x54c10 */
-ef_addr32 guest_fn_7489c(int32_t unit); /* 0x7489c */
 void check_mission_goals_11820(void); /* 0x11820, mission_goals.c */
-void guest_fn_759c(int32_t v); /* 0x759c */
-ef_addr32 guest_fn_87f9c(uint32_t a, uint32_t b); /* 0x87f9c */
-void guest_fn_8f644(uint32_t v); /* 0x8f644 */
 void take_control_8f644(int16_t object); /* 0x8f644, player_aircraft.c */
 void guest_fn_9e0c4(int32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x9e0c4 */
 void guest_fn_ca620(int32_t address, int32_t y, int32_t x, uint32_t a, uint32_t b, uint32_t c); /* 0xca620 */
@@ -1902,13 +1743,7 @@ void scan_unit_contact_links_73500(int16_t index);
 uint8_t check_unit_link_candidate_73210(int16_t source, int16_t target, double range,
                                         double azimuth, double elevation, double azimuth_limit,
                                         double elevation_limit, uint32_t mode); /* 0x73210 */
-void guest_fn_73c38(int32_t a); /* 0x73c38 */
-void guest_fn_73d1c(int32_t a); /* 0x73d1c */
 void guest_fn_7bc0(int32_t a, uint32_t b); /* 0x7bc0 */
-void guest_fn_7fe8c(void); /* 0x7fe8c */
-uint32_t guest_fn_d6f88(void); /* 0xd6f88 */
-void guest_fn_d7158(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xd7158 */
-uint32_t guest_fn_d75fc(uint32_t a); /* 0xd75fc */
 
 /* camera_helpers.c */
 void toggle_flag_8dcf4(int16_t unit);
@@ -1922,19 +1757,7 @@ void look_from_player_94830(int16_t unit);
 void look_at_target_94a1c(int16_t unit);
 void update_progress_985f4(uint8_t channel, int32_t value);
 void clear_tables_9a4d8(void);
-void guest_fn_38284(int32_t a); /* 0x38284 */
-void guest_fn_84678(void); /* 0x84678 */
-uint32_t guest_fn_9125c(int32_t a); /* 0x9125c */
-void guest_fn_91c48(uint32_t a); /* 0x91c48 */
-void guest_fn_92070(void); /* 0x92070 */
-void guest_fn_9457c(ef_addr32 a, ef_addr32 b); /* 0x9457c */
-void guest_fn_95018(void); /* 0x95018 */
-void guest_fn_98658(uint32_t a); /* 0x98658 */
 void guest_fn_9a348(void); /* 0x9a348 */
-uint32_t guest_fn_9c960(void); /* 0x9c960 */
-void guest_fn_9e3f8(int32_t a); /* 0x9e3f8 */
-void guest_fn_d099c(ef_addr32 a, ef_addr32 b); /* 0xd099c */
-void guest_fn_d0ebc(ef_addr32 a, uint32_t b); /* 0xd0ebc */
 
 /* line_of_sight.c */
 void scale_words_1c60c(void);
@@ -1946,14 +1769,8 @@ uint8_t request_los_66bf4(ef_addr32 object);
 uint8_t request_los_66cd4(int16_t unit, ef_addr32 object);
 uint8_t request_los_66d80(ef_addr32 object);
 void draw_tactical_status_5aa64(uint8_t marker); /* 0x5aa64 AL */
-void guest_fn_5af50(uint32_t a); /* 0x5af50 */
-uint32_t guest_fn_7574c(int32_t a); /* 0x7574c */
-uint32_t guest_fn_7b7d8(void); /* 0x7b7d8 */
-ef_addr32 guest_fn_8ffe8(int32_t a); /* 0x8ffe8 */
 void guest_fn_a4db0(ef_addr32 a); /* 0xa4db0 */
 void guest_fn_a73cc(ef_addr32 a, ef_addr32 b, uint32_t c); /* 0xa73cc */
-void guest_fn_abe44(ef_addr32 a); /* 0xabe44 */
-void guest_fn_cf78c(void); /* 0xcf78c */
 uint32_t guest_fn_d6694(void); /* 0xd6694 */
 
 /* entity_helpers.c */
@@ -1972,20 +1789,9 @@ void script_if_equal_a8f80(ef_addr32 op);
 void script_if_not_equal_a8fcc(ef_addr32 op);
 void script_if_not_greater_a9014(ef_addr32 op);
 void latch_previous_acb68(ef_addr32 record);
-void guest_fn_a499c(uint32_t i); /* 0xa499c */
-void guest_fn_a4ec0(ef_addr32 object); /* 0xa4ec0 */
-void guest_fn_a4eec(ef_addr32 object); /* 0xa4eec */
 void limit_widget_size_a5070(ef_addr32 widget); /* 0xa5070 */
-void guest_fn_a51dc(ef_addr32 object); /* 0xa51dc */
-void guest_fn_a54f0(ef_addr32 object); /* 0xa54f0 */
-void guest_fn_a59ac(ef_addr32 object); /* 0xa59ac */
-void guest_fn_a66a0(ef_addr32 object); /* 0xa66a0 */
-void guest_fn_a6998(ef_addr32 object); /* 0xa6998 */
-void guest_fn_a6a64(ef_addr32 object); /* 0xa6a64 */
-void guest_fn_a729c(ef_addr32 first, ef_addr32 second); /* 0xa729c */
 uint32_t guest_fn_a7b3c(uint32_t a); /* 0xa7b3c */
 uint32_t guest_fn_b3b90(uint32_t a); /* 0xb3b90 */
-void guest_fn_dc2e0(void); /* 0xdc2e0 */
 uint32_t guest_fn_eb9f8(uint32_t a, uint32_t b); /* 0xeb9f8 */
 
 /* entity_helpers2.c */
@@ -2014,7 +1820,6 @@ uint32_t guest_fn_b3ae0(int32_t x, int32_t y); /* 0xb3ae0 */
 uint32_t guest_fn_bd508(ef_addr32 o); /* 0xbd508 */
 uint32_t guest_fn_bd554(ef_addr32 o); /* 0xbd554 */
 void guest_fn_cbf00(void); /* 0xcbf00 */
-uint32_t guest_fn_cf94a(uint32_t v); /* 0xcf94a */
 void guest_fn_f8f8(void); /* 0xf8f8 */
 
 /* engine_helpers.c */
@@ -2037,15 +1842,9 @@ void mouse_request_de12c(void);
 uint32_t mouse_request_de2d8(void);
 void mouse_request_de4b0(void);
 void guest_fn_8b8(uint32_t code, ef_addr32 block); /* 0x8b8 */
-uint32_t guest_fn_a0de0(int32_t n, uint32_t v); /* 0xa0de0 */
-uint32_t guest_fn_a1a10(int32_t n); /* 0xa1a10 */
-uint32_t guest_fn_a45b3(void); /* 0xa45b3 */
-void guest_fn_abde4(void); /* 0xabde4 */
-uint32_t guest_fn_c3f50(int32_t x, int32_t y); /* 0xc3f50 */
 void guest_fn_c4a50(ef_addr32 a); /* 0xc4a50 */
 void guest_fn_ca874(ef_addr32 a, ef_addr32 b); /* 0xca874 */
 void purge_groups_cb9f4(ef_addr32 head, ef_addr32 tail, ef_addr32 list, uint32_t extra, ef_addr32 updates, int32_t update_count); /* 0xcb9f4 EAX/EDX/EBX/ECX + 2 stack, ret 8 */
-void guest_fn_d663c(ef_addr32 a); /* 0xd663c */
 void guest_fn_d7bf0(void); /* 0xd7bf0 */
 void render_terrain_quad(ef_addr32 stream); /* 0xd8170 */
 void draw_horizon_last_quad(void);
@@ -2059,7 +1858,6 @@ int32_t rescale_horizon_corners(void);
 #pragma aux rescale_horizon_corners parm [] value [eax] modify exact [eax]
 #endif
 
-void guest_fn_dc2c0(void); /* 0xdc2c0 */
 
 /* runtime_helpers2.c */
 void fill_channel_e0870(void);
@@ -2080,7 +1878,6 @@ uint8_t query_video_mode_fc478(uint32_t mode);
 void initialize_vesa_fc534(void);
 void release_vesa_buffers(void); /* 0xfc440 */
 uint32_t find_linear_mode_fc4e4(void);
-uint32_t guest_fn_b3db0(uint32_t a); /* 0xb3db0 */
 void guest_fn_e06ac(void); /* 0xe06ac */
 uint32_t guest_fn_e0b10(ef_addr32 a); /* 0xe0b10 */
 uint32_t guest_fn_e0b88(ef_addr32 a); /* 0xe0b88 */
@@ -2111,7 +1908,6 @@ void set_owner_slot_114994(ef_addr32 owner, uint32_t slot, uint32_t index);
 #pragma aux free_block_1047c4 parm caller [] modify [eax ebx ecx edx]
 #pragma aux stack_range_104908 parm caller [] modify [eax ebx ecx edx]
 #pragma aux stack_range_104920 parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_104920 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_104840 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_1048b4 parm caller [] modify [eax ebx ecx edx]
 #pragma aux trace_call_101ff4 parm caller [] modify [eax ebx ecx edx]
@@ -2150,10 +1946,7 @@ void free_records_11c06c(void);
 int32_t trig_lookup_11f308(int32_t x);
 int32_t trig_lookup_11f460(int32_t x);
 int32_t trig_full_circle_11f4d8(int32_t angle);
-uint8_t guest_fn_9c430(uint32_t port); /* 0x9c430 EAX -> AL, inb */
 void guest_fn_117b0c(uint32_t port, uint32_t value); /* 0x117b0c EAX/EDX, outb */
-void guest_fn_11f2d3(void); /* 0x11f2d3 */
-void guest_fn_11f2d5(void); /* 0x11f2d5 */
 ef_addr32 guest_fn_e8733(uint32_t count, uint32_t size); /* 0xe8733 EAX/EDX -> EAX */
 
 /* ui_widget_helpers.c */
@@ -2180,8 +1973,6 @@ void enable_widget_a72d8(ef_addr32 widget);
 void save_table_a7e4c(void);
 void restore_table_a7e88(void);
 void apply_operation_a983c(ef_addr32 op);
-void guest_fn_a66cc(ef_addr32 widget, uint32_t mode); /* 0xa66cc EAX/EDX */
-void guest_fn_a6808(ef_addr32 widget); /* 0xa6808 EAX */
 
 /* list_helpers.c */
 void append_node_aa1e4(ef_addr32 node);
@@ -2227,8 +2018,6 @@ void build_path_d7040(ef_addr32 buffer, ef_addr32 second);
 void reset_clip_dcc10(void);
 void reset_clip_dcc54(void);
 void guest_fn_eb478(ef_addr32 text); /* 0xeb478 EAX */
-void guest_fn_ce830(ef_addr32 object, uint32_t value); /* 0xce830 EAX/EDX */
-void guest_fn_cf3a4(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0xcf3a4 EAX/EDX/EBX/ECX/stack */
 void guest_fn_101c54(void); /* 0x101c54 */
 void initialize_ail_trace_101c54(void); /* 0x101c54, cold no-debug branch */
 void initialize_ail_irq_tables_110fd4(void); /* 0x110fd4, before INT 21h */
@@ -2241,7 +2030,6 @@ void guest_ail_irq8_install_111097(uint32_t vector, uint32_t handler,
 void guest_ail_timer_setup_1110ab(uint32_t slot_offset, uint32_t callback);
 void guest_ail_irq_exit_1110b3(void);
 void guest_fn_d6df0(void); /* 0xd6df0 */
-void guest_fn_cdf48(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xcdf48 EAX/EDX/EBX/ECX */
 
 /* runtime_helpers4.c */
 uint32_t open_device_e0b88(ef_addr32 value);
@@ -2312,9 +2100,7 @@ uint8_t disable_x87_emulator_10e7b5(uint32_t offset, uint32_t selector); /* 0x10
 #ifdef __WATCOMC__
 #pragma aux disable_x87_emulator_10e7b5 parm [eax] [edx] value [al] modify exact [eax edx]
 #endif
-uint32_t guest_fn_bc4da(ef_addr32 key, uint32_t extra); /* 0xbc4da EAX/EDX -> EAX */
 void guest_fn_cbcc5(uint32_t value, ef_addr32 buffer, uint32_t base); /* 0xcbcc5 EAX/EDX/EBX */
-void guest_fn_d16d0(uint32_t value, uint32_t mode); /* 0xd16d0 EAX/EDX */
 
 /* runtime_helpers5.c */
 void emit_display_list_d17d0(void);
@@ -2323,10 +2109,6 @@ void merge_flag_fields_f8010(void);
 uint32_t set_video_mode_fc600(uint32_t mode);
 void set_vesa_bank_fc69c(uint32_t bank);
 void present_vesa_banked_c3d7c(void);
-void guest_fn_d170c(uint32_t value); /* 0xd170c EAX */
-void guest_fn_d175c(uint32_t value); /* 0xd175c EAX */
-void guest_fn_d1860(uint32_t value); /* 0xd1860 EAX */
-void guest_fn_cd7a0(void); /* 0xcd7a0 */
 
 /* ui_state_helpers.c */
 void recompute_total_a4030(void);
@@ -2334,12 +2116,6 @@ uint32_t handle_key_a7be8(uint8_t modifier);
 void toggle_view_state_a9d48(void);
 void swap_records_e65d8(ef_addr32 a, ef_addr32 b);
 uint8_t scan_code_class_faa30(uint8_t code);
-void guest_fn_a3fe0(void); /* 0xa3fe0 */
-void guest_fn_a410c(void); /* 0xa410c */
-void guest_fn_a3da0(void); /* 0xa3da0 */
-void guest_fn_a7df4(void); /* 0xa7df4 */
-void guest_fn_a7e20(void); /* 0xa7e20 */
-void guest_fn_f41c4(void); /* 0xf41c4 */
 
 /* game_helpers4.c */
 void reinit_screens_5fd8(void);
@@ -2356,7 +2132,6 @@ uint32_t find_slot_kind_17434(int16_t unit_id);
 uint32_t unit_target_differs_174c8(uint32_t index, int32_t value);
 uint32_t unit_kind_allows_174f8(uint32_t index);
 uint32_t selected_unit_visible_1b52c(void);
-uint16_t guest_fn_173c4(uint32_t index); /* 0x173c4 EAX -> AX */
 
 /* game_helpers5.c */
 ef_addr32 alloc_cleared_e744(uint32_t count);
@@ -2397,22 +2172,15 @@ void request_68a2c(void);
 void clear_unit_flag_73d1c(int16_t unit_id);
 void reset_selection_7597c(void);
 void reset_slots_77be0(void);
-uint8_t guest_fn_1d8e8(ef_addr32 object); /* 0x1d8e8 EAX -> AL */
-void guest_fn_a42f4(void); /* 0xa42f4 */
 void guest_fn_b1e0(void); /* 0xb1e0 */
 void launch_group_mission_b1e0(void);
 void guest_fn_ab74(void); /* 0xab74 */
 void guest_fn_413b0(void); /* 0x413b0 */
-void guest_fn_45ba0(void); /* 0x45ba0 */
 void guest_fn_4ce4c(uint32_t a, uint32_t b); /* 0x4ce4c EAX/EDX */
-void guest_fn_50d04(void); /* 0x50d04 */
 void guest_fn_56d40(uint32_t value); /* 0x56d40 EAX */
-void guest_fn_789d0(uint32_t a, ef_addr32 b); /* 0x789d0 EAX/EDX */
-void guest_fn_56ed0(void); /* 0x56ed0 */
 void guest_fn_cd2e8(int32_t value); /* 0xcd2e8 EAX */
 void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter);
 void guest_fn_e7c50(int32_t a, int32_t b, uint32_t c); /* 0xe7c50 EAX/EDX/EBX */
-uint16_t guest_fn_631bc(void); /* 0x631bc -> AX */
 
 /* game_helpers6.c */
 void refresh_all_624f4(void);
@@ -2441,20 +2209,12 @@ ef_addr32 alloc_zeroed_984f0(uint32_t size);
 ef_addr32 pool_alloc_zeroed_9850c(uint32_t size);
 void shift_tables_9bb64(ef_addr32 record);
 void record_tally_history_9b8a0(void);
-void guest_fn_6454c(void); /* 0x6454c */
 void collect_node_contacts_62edc(void); /* 0x62edc */
 void rank_air_contacts_633ac(void); /* 0x633ac */
 void guest_fn_62b84(void); /* 0x62b84 */
 void collect_view_contacts_62b84(void);
-void guest_fn_7a480(void); /* 0x7a480 */
 void guest_fn_b3d00(void); /* 0xb3d00 */
-void guest_fn_d76f4(uint32_t value, uint32_t flags); /* 0xd76f4 EAX/EDX */
-void guest_fn_802ac(uint32_t value); /* 0x802ac EAX */
-uint32_t guest_fn_d771c(uint32_t value); /* 0xd771c EAX -> EAX */
-void guest_fn_878c8(ef_addr32 node); /* 0x878c8 EAX */
-void guest_fn_725dc(int32_t unit); /* 0x725dc EAX */
 void park_on_carrier_725dc(int16_t object); /* 0x725dc, carrier_deck.c */
-void guest_fn_980e8(uint32_t value); /* 0x980e8 EAX */
 uint8_t guest_fn_ddbe0(void); /* 0xddbe0 -> AL */
 
 /* game_helpers7.c */
@@ -2480,16 +2240,12 @@ void set_buttons_36964(void);
 void set_buttons_369ac(void);
 int32_t count_live_38674(int16_t index);
 uint32_t node_position_386f8(int16_t index);
-uint8_t guest_fn_7d20(ef_addr32 a, ef_addr32 b); /* 0x7d20 EAX/EDX -> AL */
 void step_table_slot_8cc4(uint8_t table, uint8_t index); /* 0x8cc4 AL/DL */
 void dispatch_unit_event_46254(uint32_t source, int32_t target, uint32_t kind, uint32_t arg,
                                uint32_t stack_a, uint32_t stack_b); /* 0x46254, unit_event_dispatch.c; ret 8 */
 void guest_fn_b39ec(uint32_t a, uint32_t b, uint32_t c); /* 0xb39ec EAX/EDX/EBX */
-void guest_fn_26744(ef_addr32 object); /* 0x26744 EAX */
-void guest_fn_26960(ef_addr32 object); /* 0x26960 EAX */
 void guest_fn_26b60(int32_t value); /* 0x26b60 EAX */
 void update_scene_weapon_26b60(int16_t index, uint8_t part); /* 0x26b60, scene_turret.c */
-uint16_t guest_fn_2c454(ef_addr32 a, int32_t b, uint32_t c, uint32_t d); /* 0x2c454 EAX/EDX/EBX/ECX -> AX */
 void guest_fn_2b558(int32_t unit, int32_t neighbor); /* 0x2b558 AX/DX */
 void guest_fn_33630(void); /* 0x33630 */
 void guest_fn_a520c(ef_addr32 button, int32_t value, uint32_t mode, uint32_t flag); /* 0xa520c EAX/EDX/EBX/ECX */
@@ -2507,11 +2263,7 @@ int32_t max_difference_50770(void);
 void release_slot_55784(ef_addr32 message);
 void apply_action_55b80(ef_addr32 message);
 void bump_counter_562d8(uint32_t key, int16_t slot);
-void guest_fn_ceccc(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e); /* 0xceccc EAX/EDX/EBX/ECX/stack */
-uint8_t guest_fn_a0e98(int32_t id); /* 0xa0e98 EAX -> AL */
 ef_addr32 guest_fn_bfcfc(ef_addr32 a, ef_addr32 b); /* 0xbfcfc EAX/EDX -> EAX */
-void guest_fn_2b708(int32_t unit); /* 0x2b708 EAX */
-void guest_fn_8873c(int32_t a, ef_addr32 unit, uint32_t c, ef_addr32 target); /* 0x8873c EAX/EDX/EBX/ECX */
 
 /* game_helpers9.c */
 void handle_owner_message_57218(ef_addr32 message);
@@ -2528,10 +2280,6 @@ void assign_slot_77088(ef_addr32 unit, uint8_t slot);
 uint32_t map_value_7ae0c(int32_t a, int32_t b);
 uint32_t squared_distance_7f7dc(ef_addr32 vector);
 void show_menu_value_8018c(int16_t item, uint32_t value);
-void guest_fn_56004(void); /* 0x56004 */
-void guest_fn_56208(void); /* 0x56208 */
-uint32_t guest_fn_9d524(ef_addr32 a, ef_addr32 b); /* 0x9d524 EAX/EDX */
-void guest_fn_76f58(ef_addr32 unit, ef_addr32 record); /* 0x76f58 EAX/EDX */
 uint8_t guest_fn_d70a0(uint32_t value); /* 0xd70a0 AL -> AL */
 
 /* game_helpers10.c */
@@ -2542,10 +2290,6 @@ void show_status_34a38(void);
 void show_status_34a68(void);
 void init_list_391d0(void);
 void send_unit_command_7ae4(int16_t unit_id, uint8_t a, uint8_t b, uint8_t kind);
-uint32_t guest_fn_c3670(ef_addr32 a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0xc3670 EAX/EDX/EBX/ECX/stack, ret 4 */
-void guest_fn_2da54(int32_t owner); /* 0x2da54 EAX */
-void guest_fn_c36b4(ef_addr32 a, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t f); /* 0xc36b4 EAX/EDX/EBX/ECX/stack, ret 8 */
-void guest_fn_740e4(int32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0x740e4 EAX/EDX/EBX/ECX/stack, ret 4 */
 
 /* game_helpers11.c */
 void plot_trail_3cc94(ef_addr32 start);
@@ -2555,10 +2299,6 @@ uint32_t wait_command_50e84(void);
 void reset_selection_540d0(void);
 void request_name_54e80(uint32_t value);
 void send_slot_command_77034(int16_t unit_id, int16_t value, uint8_t kind);
-void guest_fn_3cc28(ef_addr32 text); /* 0x3cc28 EAX */
-ef_addr32 guest_fn_3c994(ef_addr32 text); /* 0x3c994 EAX -> EAX */
-void guest_fn_50ca4(void); /* 0x50ca4 */
-void guest_fn_50d9c(void); /* 0x50d9c */
 
 /* game_helpers12.c */
 void send_unit_pending_54688(int16_t unit_id, uint8_t value);
@@ -2573,7 +2313,6 @@ void send_unit_params_55e94(int16_t unit_id, uint8_t kind);
 void send_object_words_55f0c(int16_t object_id, uint16_t b, uint16_t c, uint16_t d);
 void send_triple_56f6c(void);
 void send_player_57_570c8(void);
-void guest_fn_78aa8(ef_addr32 text); /* 0x78aa8 EAX */
 
 /* runtime_helpers6.c */
 uint32_t call_9de08_9ddfc(ef_addr32 text);
@@ -2585,7 +2324,6 @@ uint32_t get_global_b3f50(void);
 uint32_t get_global_c3824(void);
 uint32_t get_global_c382c(void);
 int32_t random_modulo_b55a4(ef_addr32 record);
-uint16_t guest_fn_9de08(ef_addr32 text, uint32_t flag); /* 0x9de08 EAX/EDX */
 
 /* runtime_helpers7.c */
 void build_path_9c9c0(ef_addr32 buffer, ef_addr32 name);
@@ -2598,7 +2336,6 @@ int32_t find_chain_entry_a0018(uint16_t key_high, uint16_t key_low);
 uint32_t find_page_pair_a1a90(int16_t page, int32_t key);
 void set_page_entry_a2634(int16_t index, int16_t entry, uint32_t value);
 uint32_t guest_fn_9c858(ef_addr32 text); /* 0x9c858 EAX -> EAX */
-void guest_fn_a207c(ef_addr32 target, ef_addr32 slot); /* 0xa207c EAX/EDX */
 
 /* runtime_helpers8.c */
 void install_handlers_a3acc(void);
@@ -2608,37 +2345,25 @@ ef_addr32 find_registered_a4678(ef_addr32 key);
 ef_addr32 run_widget_a4dd0(ef_addr32 widget);
 void move_widget_a5484(ef_addr32 widget, int16_t x, int16_t y);
 void toggle_children_a570c(ef_addr32 widget, uint8_t state);
-void guest_fn_a32e8(uint32_t entry); /* 0xa32e8 EAX */
-void guest_fn_a334c(uint32_t entry); /* 0xa334c EAX */
-void guest_fn_a3824(uint32_t entry); /* 0xa3824 EAX */
 void guest_fn_ac5f8(uint32_t value); /* 0xac5f8 EAX */
 void guest_fn_ac9e8(void); /* 0xac9e8 */
-void guest_fn_a51dc(ef_addr32 widget); /* 0xa51dc EAX */
 void guest_fn_a739c(ef_addr32 widget, uint32_t state); /* 0xa739c EAX/EDX */
 void guest_fn_a56f8(ef_addr32 widget); /* 0xa56f8 EAX */
-void guest_fn_a6038(void); /* 0xa6038 */
 
 /* runtime_helpers9.c */
 void store_params_10710(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint16_t stack_e, uint8_t stack_f);
 void set_widget_params_a5b1c(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t c, uint16_t stack_d);
 uint32_t query_device_d9ba0(uint32_t code, uint32_t arg, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 stack_out_c, ef_addr32 stack_out_d);
-void guest_fn_a32e8(uint32_t entry); /* 0xa32e8 EAX */
-void guest_fn_a334c(uint32_t entry); /* 0xa334c EAX */
-void guest_fn_a3824(uint32_t entry); /* 0xa3824 EAX */
 void guest_fn_ac5f8(uint32_t value); /* 0xac5f8 EAX */
 void guest_fn_ac9e8(void); /* 0xac9e8 */
-void guest_fn_a51dc(ef_addr32 widget); /* 0xa51dc EAX */
 void guest_fn_a739c(ef_addr32 widget, uint32_t state); /* 0xa739c EAX/EDX */
 void guest_fn_a56f8(ef_addr32 widget); /* 0xa56f8 EAX */
-void guest_fn_a6038(void); /* 0xa6038 */
 
 /* game_helpers13.c */
 void reset_selection_state_1ad8(void);
 uint8_t schedule_allows_2d78(uint8_t owner, uint8_t other, int16_t index, uint32_t time);
 uint8_t refresh_selection_3d74(void);
 uint8_t slot_matches_unit_7b38(uint8_t group, uint8_t slot, int16_t unit_id);
-uint8_t guest_fn_3aa8(uint32_t value); /* 0x3aa8 EAX -> AL */
-uint8_t guest_fn_3b1c(uint32_t value); /* 0x3b1c EAX -> AL */
 
 /* game_helpers14.c */
 void sort_pairs_946c(void);
@@ -2648,18 +2373,12 @@ uint32_t read_record_ed80(ef_addr32 dest);
 uint32_t text_width_159a0(ef_addr32 text);
 void guest_fn_e810(void); /* 0xe810 */
 void guest_fn_e89c(void); /* 0xe89c */
-uint32_t guest_fn_e980(void); /* 0xe980 */
-uint32_t guest_fn_e95c(void); /* 0xe95c */
-uint32_t guest_fn_ed30(void); /* 0xed30 AL */
 
 /* game_helpers15.c */
 uint32_t find_special_slot_173c4(int16_t owner);
 void reset_loop_state_1d318(void);
 void build_circle_1fd88(void);
 void build_circle_1fe4c(void);
-void guest_fn_1a580(void); /* 0x1a580 */
-void guest_fn_18a68(void); /* 0x18a68 */
-void guest_fn_5331c(void); /* 0x5331c */
 
 /* game_helpers16.c */
 void confirm_dialog_277d8(int16_t slot);
@@ -2667,13 +2386,7 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind);
 void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind);
 uint8_t owner_check_fails_2c6dc(int16_t owner);
 void guest_fn_dd370(uint32_t a, uint32_t b, uint32_t c, ef_addr32 d); /* 0xdd370 EAX/EDX/EBX/ECX */
-void guest_fn_dc250(void); /* 0xdc250 */
-void guest_fn_474b8(int32_t a, int32_t b, uint32_t c); /* 0x474b8 EAX/EDX/EBX */
 void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind); /* 0x474b8, contact_report.c */
-uint8_t guest_fn_2c0ec(int32_t a); /* 0x2c0ec EAX -> AL */
-uint16_t guest_fn_2bbd0(int32_t a); /* 0x2bbd0 EAX -> AX */
-uint8_t guest_fn_2bfcc(int32_t a); /* 0x2bfcc EAX -> AL */
-uint8_t guest_fn_2c17c(int32_t a); /* 0x2c17c EAX -> AL */
 
 /* game_helpers17.c */
 void draw_markers_2f740(void);
@@ -2683,9 +2396,6 @@ void build_circle_39960(void);
 void draw_percent_ring_39a0c(ef_addr32 point, int16_t percent); /* 0x39a0c EAX/DX */
 void refresh_selected_unit_40428(void);
 uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry);
-void guest_fn_a0ea8(int32_t a, uint32_t b, int32_t c, uint32_t d); /* 0xa0ea8 EAX/EDX/EBX/ECX */
-uint32_t guest_fn_cd7f0(int32_t value); /* 0xcd7f0 EAX -> EAX */
-void guest_fn_401ac(int32_t owner, uint32_t b, uint32_t c); /* 0x401ac EAX/EDX/EBX */
 void guest_fn_cd12e(ef_addr32 format, uint32_t a, uint32_t b); /* 0xcd12e cdecl */
 
 /* game_helpers18.c */
@@ -2695,7 +2405,6 @@ void apply_part_message_54804(ef_addr32 message);
 void apply_unit_message_54f4c(ef_addr32 message);
 void send_record_state_55aac(ef_addr32 record);
 void send_unit_options_56444(int16_t unit_id, uint16_t word_a, uint16_t word_b);
-void guest_fn_548e0(int32_t unit); /* 0x548e0 EAX */
 void send_unit_state_548e0(int32_t index); /* 0x548e0, unit_packet.c */
 
 /* game_helpers19.c */
@@ -2722,8 +2431,6 @@ uint32_t select_slot_8c930(int16_t page_id);
 void draw_record_8e5f0(ef_addr32 record);
 void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z); /* EAX/EDX/EBX */
 void install_handlers_8f9e8(void);
-uint32_t guest_fn_8fdf0(int32_t value); /* 0x8fdf0 EAX -> EAX */
-void guest_fn_8e664(uint32_t x, uint32_t y, uint32_t z); /* 0x8e664 EAX/EDX/EBX */
 void guest_fn_9e094(int32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0x9e094 EAX/EDX/EBX/ECX/stack, ret 4 */
 
 /* game_helpers22.c */
@@ -2731,7 +2438,6 @@ void init_menu_entries_8fa84(void);
 void build_path_8fd70(ef_addr32 buffer, ef_addr32 first, ef_addr32 second, ef_addr32 third);
 void draw_chain_97464(void);
 void init_chain_97a4c(void);
-void guest_fn_978e8(ef_addr32 record); /* 0x978e8 EAX */
 void guest_fn_974b8(void); /* 0x974b8 */
 
 /* game_helpers23.c */
@@ -2740,7 +2446,6 @@ uint32_t sum_owner_weights_2af78(int16_t owner, uint8_t filter);
 void draw_cross_3bc60(uint32_t marker, int32_t x, int32_t y);
 void draw_box_3bc90(int16_t colour, int32_t x, int32_t y);
 void blit_cursor_4d1ec(int32_t x, int32_t y, uint32_t key);
-void guest_fn_cec00(int32_t colour, int32_t x1, int32_t y1, int32_t x2, int32_t y2); /* 0xcec00 EAX/EDX/EBX/ECX/stack, ret 4 */
 
 /* tiny_helpers2.c */
 void nop_106a8(void);
@@ -2811,7 +2516,6 @@ void show_widget_a7588(ef_addr32 widget, ef_addr32 text);
 ef_addr32 find_child_by_name_a788c(ef_addr32 widget, ef_addr32 key);
 void fill_entries_a8060(void);
 uint32_t select_list_node_a9d0c(void);
-uint32_t guest_fn_e284c(uint32_t a, uint32_t b); /* 0xe284c EAX/EDX */
 void guest_fn_a7510(ef_addr32 widget, ef_addr32 text); /* 0xa7510 EAX/EDX */
 
 /* runtime_helpers11.c */
@@ -2838,7 +2542,6 @@ uint32_t count_special_entries_bd508(ef_addr32 record);
 uint32_t count_entries_bd554(ef_addr32 record);
 ef_addr32 find_target_be438(uint32_t key_a, uint32_t key_b, ef_addr32 list);
 uint16_t guest_fn_b0208(ef_addr32 list, uint32_t column, uint32_t field); /* 0xb0208 EAX/EDX/EBX -> AX */
-uint16_t guest_fn_cc1ac(uint32_t a, uint32_t b, uint32_t c); /* 0xcc1ac EAX/EDX/EBX -> AX */
 uint16_t guest_fn_b549c(int32_t value); /* 0xb549c EAX -> AX */
 
 /* runtime_helpers13.c */
@@ -2858,7 +2561,6 @@ void free_kind2_nodes_ca838(ef_addr32 head, ef_addr32 other);
 void translate_bytes_cabb0(ef_addr32 destination, ef_addr32 source);
 void copy_matching_fields_cabe8(ef_addr32 list_a, ef_addr32 list_b);
 void tick_slot_timers_cb688(ef_addr32 head);
-uint8_t guest_fn_cbef4(uint32_t value); /* 0xcbef4 EAX -> AL */
 
 /* runtime_helpers15.c */
 void lookup_tiles_cbc54(ef_addr32 grid, ef_addr32 list);
@@ -2949,8 +2651,6 @@ void advance_countdown_x_658cc(void);
 void pick_random_pair_7aa3c(void);
 void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind);
 int32_t muldiv_saturate_833a0(int32_t a, int32_t b, int32_t c);
-void guest_fn_29dd0(int32_t value); /* 0x29dd0 EAX */
-void guest_fn_29b14(int32_t value); /* 0x29b14 EAX */
 
 /* game_helpers28.c */
 uint8_t all_ready_56ba8(void);
@@ -3018,7 +2718,6 @@ void remember_request_f41a8(void);
 void apply_request_f41c4(void);
 void latch_words_f5e6c(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint32_t stack_e, uint32_t stack_f);
 void guest_fn_f25b0(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph); /* 0xf25b0 EAX/EDX/EBX/ECX */
-void guest_fn_f2960(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph); /* 0xf2960 EAX/EDX/EBX/ECX */
 
 /* game_helpers30.c */
 void tick_object_timer_6330(ef_addr32 object);
@@ -3035,7 +2734,6 @@ uint32_t count_filled_entries_f8a30(ef_addr32 object);
 uint32_t decrement_last_entry_f8acc(ef_addr32 object);
 uint32_t count_set_entries_f8e14(ef_addr32 object);
 int32_t has_active_entry_fabf0(ef_addr32 object);
-void guest_fn_56a4c(void); /* 0x56a4c */
 ef_addr32 guest_fn_9d060(uint32_t size); /* 0x9d060 EAX -> EAX */
 
 /* game_helpers31.c */
@@ -3056,10 +2754,6 @@ void emit_and_advance_d628(void);
 #endif
 void guest_fn_2b0(ef_addr32 request, ef_addr32 result); /* 0x2b0 EAX/EDX */
 void guest_fn_15b7c(uint32_t slot, uint32_t extra); /* 0x15b7c EAX/EDX */
-uint16_t guest_fn_169b4(uint32_t slot); /* 0x169b4 EAX -> AX */
-uint16_t guest_fn_16a04(uint32_t slot); /* 0x16a04 EAX -> AX */
-uint16_t guest_fn_16a3c(uint32_t slot); /* 0x16a3c EAX -> AX */
-void guest_fn_16034(uint32_t slot, uint32_t extra); /* 0x16034 EAX/EDX */
 void scan_engagements_16034(uint32_t index, uint32_t skip); /* 0x16034 EAX/DL */
 void send_unit_state_packet_54c10(uint32_t index); /* 0x54c10 EAX */
 void handle_unit_contact_73ec(ef_addr32 a, ef_addr32 b); /* 0x73ec EAX/EDX */
@@ -3067,18 +2761,8 @@ void integrate_flight_1d954(ef_addr32 obj); /* 0x1d954 EAX */
 void steer_pitch_to_waypoint_1dc20(ef_addr32 obj); /* 0x1dc20 EAX */
 void guest_fn_161d4(uint32_t slot, uint32_t extra); /* 0x161d4 EAX/EDX */
 void guest_fn_16588(uint32_t slot, uint32_t extra); /* 0x16588 EAX/EDX */
-void guest_fn_1d420(void); /* 0x1d420 */
-void guest_fn_801e4(uint32_t a, uint32_t b, uint32_t c); /* 0x801e4 EAX/EDX/EBX */
-uint8_t guest_fn_6aeb4(int32_t index); /* 0x6aeb4 EAX -> AL */
 uint8_t choose_fighter_target_6aeb4(int16_t index); /* 0x6aeb4 AX -> AL, fighter_target.c */
-void guest_fn_abe44(ef_addr32 text); /* 0xabe44 EAX */
-void guest_fn_a42f4(void); /* 0xa42f4 */
 void guest_fn_a4030(void); /* 0xa4030 */
-uint16_t guest_fn_7b2f4(uint32_t a, int32_t b, int32_t c); /* 0x7b2f4 EAX/EDX/EBX -> AX */
-void guest_fn_47f9c(void); /* 0x47f9c */
-void guest_fn_8f4c(uint32_t frame); /* 0x8f4c EAX */
-uint8_t guest_fn_40820(ef_addr32 address); /* 0x40820 EAX -> AL */
-void guest_fn_1d700(int32_t index); /* 0x1d700 EAX */
 void guest_fn_1e130(void); /* 0x1e130 */
 void guest_fn_a78bc_name(ef_addr32 root, ef_addr32 name); /* 0xa78bc EAX/EDX */
 void guest_fn_43020(void); /* 0x43020 */
@@ -3099,9 +2783,6 @@ int32_t advance_camera_chain_97b18(void); /* 0x97b18 */
 void step_camera_chain_974b8(void); /* 0x974b8 */
 void read_camera_record_97ca8(ef_addr32 out_x, ef_addr32 out_y, ef_addr32 out_z, ef_addr32 out_a,
                               ef_addr32 stack_b, ef_addr32 stack_c);
-void guest_fn_5b2f0(void); /* 0x5b2f0 */
-void guest_fn_8f07c(ef_addr32 object); /* 0x8f07c EAX */
-uint8_t guest_fn_906b4(int32_t id); /* 0x906b4 EAX -> AL */
 
 /* game_helpers33.c */
 void store_pending_name_57714(void);
@@ -3109,9 +2790,7 @@ void update_flight_62454(void);
 void collect_marked_objects_7775c(void);
 void install_input_tables_97f90(void);
 uint8_t read_stream_char_9d170(ef_addr32 stream);
-void guest_fn_625d8(void); /* 0x625d8 */
 void collect_radar_contacts_625d8(void); /* 0x625d8, view_contacts.c */
-void guest_fn_6322c(void); /* 0x6322c */
 uint32_t guest_fn_d5d18(ef_addr32 name); /* 0xd5d18 EAX -> EAX */
 uint32_t guest_fn_9cde8(ef_addr32 buffer, uint32_t count, uint32_t owner); /* 0x9cde8 EAX/EDX/EBX -> EAX */
 
@@ -3123,7 +2802,6 @@ void accumulate_offsets_a36b0(void);
 void remove_id_a4718(uint16_t id);
 void append_id_a479c(uint16_t id);
 void push_front_id_a4820(uint16_t id);
-void guest_fn_a2728(int32_t slot, int32_t a, int32_t b, int32_t c); /* 0xa2728 EAX/EDX/EBX/ECX */
 
 /* game_helpers35.c */
 uint8_t has_enemy_link_2c17c(int16_t owner);
@@ -3134,11 +2812,6 @@ void init_name_entries_80a18(void);
 void release_object_878c8(ef_addr32 object);
 void update_nearest_link_90880(ef_addr32 object, ef_addr32 candidate);
 void guest_fn_78848(void); /* 0x78848 */
-void guest_fn_77c34(void); /* 0x77c34 */
-void guest_fn_78934(void); /* 0x78934 */
-void guest_fn_78a0c(void); /* 0x78a0c */
-void guest_fn_78ac0(void); /* 0x78ac0 */
-void guest_fn_78b4c(void); /* 0x78b4c */
 void publish_view_799d4(void); /* 0x799d4, view_matrix.c */
 void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, double angle_z,
                         double accel_scale, double altitude, uint32_t trimmed, uint32_t mode,
@@ -3147,7 +2820,6 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
 #pragma aux start_flight_79d18 parm routine [eax]
 #endif
 void draw_cockpit_messages_78b4c(void); /* 0x78b4c, cockpit_messages.c */
-void guest_fn_78f3c(void); /* 0x78f3c */
 
 /* game_helpers36.c */
 void classify_angle_92070(void);
@@ -3155,7 +2827,6 @@ void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d);
 void stamp_page_cell_a1424(int16_t column, int16_t value, uint32_t code, uint8_t flag);
 void latch_order_target_a905c(ef_addr32 message);
 void notify_group_links_ab0dc(uint32_t target);
-void guest_fn_a0c04(int32_t column, int32_t row); /* 0xa0c04 EAX/EDX */
 void guest_fn_ab0b0(uint32_t target, uint32_t link); /* 0xab0b0 EAX/EDX */
 void guest_fn_ab060(uint32_t target); /* 0xab060 EAX */
 
@@ -3184,7 +2855,6 @@ void update_air_data_e6990(void); /* 0xe6990, flight_step.c */
 void reset_flight_model_e78b4(void); /* 0xe78b4 */
 void reset_cockpit_view_52f38(void); /* 0x52f38, cockpit_reset.c */
 void derive_geometry_records_109ec0(void); /* 0x109ec0 */
-void guest_fn_10a220(void); /* 0x10a220, preserves all but EAX */
 void update_aero_scales_e6e58(void); /* 0xe6e58, aero_scales.c */
 void release_sink_warning_109704(void);
 void update_sink_warning_10958c(void); /* 0x10958c */
@@ -3202,7 +2872,6 @@ void reset_flight_state_54010(void);
 void reset_unit_teams_54410(void);
 void apply_owner_summary_56af4(ef_addr32 message);
 uint8_t turn_direction_5f588(ef_addr32 a, ef_addr32 b, ef_addr32 c);
-uint32_t guest_fn_7574c(int32_t value); /* 0x7574c EAX -> AL */
 
 /* game_helpers39.c */
 void rotate_vector_6456c(ef_addr32 vector);
@@ -3240,7 +2909,6 @@ void latch_input_state_1c3d0(void);
 /* game_helpers42.c */
 void select_mode_from_record_45a4(void);
 void reset_menu_state_4738(void);
-uint32_t guest_fn_105a4(ef_addr32 a, ef_addr32 b, ef_addr32 c, ef_addr32 d, ef_addr32 name); /* 0x105a4 EAX/EDX/EBX/ECX + stack */
 
 /* game_helpers43.c */
 void check_data_file_283c8(void);
@@ -3248,7 +2916,6 @@ void draw_debug_counters_404bc(void);
 void guest_fn_275a4(void); /* 0x275a4 */
 uint16_t prompt_name_27fec(ef_addr32 key, ef_addr32 fallback, int32_t row, int32_t half_width);
 void EF_CDECL guest_fn_a4342_plain(ef_addr32 destination, ef_addr32 format); /* 0xa4342 cdecl */
-uint32_t guest_fn_a7900(ef_addr32 name); /* 0xa7900 cdecl */
 void EF_CDECL guest_fn_48c90(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text); /* 0x48c90 cdecl, caller cleanup */
 
 /* runtime_helpers19.c */
@@ -3285,8 +2952,6 @@ ef_addr32 make_record_16_82024(uint32_t a, uint32_t b,
                                uint32_t c, uint32_t d);
 void set_table_value_8c0c8(int16_t index, uint32_t value);
 void guest_fn_a3eac_args(uint32_t a, uint32_t b); /* 0xa3eac EAX/EDX */
-uint32_t guest_fn_e2a94(uint32_t size); /* 0xe2a94 EAX -> EAX */
-void guest_fn_3c5b8(void); /* 0x3c5b8 */
 
 /* runtime_helpers21.c */
 ef_addr32 find_entry_by_id_8fdf0(int16_t id);
@@ -3310,13 +2975,8 @@ void start_device_a42d0(void);
 void stop_device_a42f4(void);
 ef_addr32 find_named_or_abort_a46cc(ef_addr32 name);
 void guest_fatal_arg(ef_addr32 format, uint32_t value); /* [0x132a74] cdecl, one argument */
-void guest_fn_d5ec0(ef_addr32 slot); /* 0xd5ec0 EAX */
 uint32_t guest_fn_a79d4_ret(uint32_t a, uint32_t b, uint32_t c); /* 0xa79d4 stack -> EAX */
 uint32_t guest_fn_a7a1c_ret(uint32_t a, uint32_t b, uint32_t c); /* 0xa7a1c stack -> EAX */
-void guest_fn_a42f4(void); /* 0xa42f4 */
-void guest_fn_a3fe0(void); /* 0xa3fe0 */
-uint8_t guest_fn_a292c(void); /* 0xa292c -> AL */
-ef_addr32 guest_fn_a4678(ef_addr32 name); /* 0xa4678 EAX -> EAX */
 
 /* runtime_helpers22.c */
 void set_object_name_a75cc(ef_addr32 object, ef_addr32 name);
@@ -3332,7 +2992,6 @@ uint8_t write_whole_file_b3d00(ef_addr32 name, uint32_t buffer, uint32_t count);
 uint32_t lookup_id_b3f58(int16_t id);
 void alloc_work_block_c32dc(int32_t size);
 uint32_t start_driver_c34cc(uint32_t request);
-ef_addr32 guest_fn_a788c(ef_addr32 root, ef_addr32 name); /* 0xa788c EAX/EDX */
 uint32_t read_stream_elements_f1d90(ef_addr32 destination, uint32_t element_size,
                                   uint32_t count, ef_addr32 stream);
 uint32_t write_stream_elements_f1f5a(ef_addr32 source, uint32_t element_size,
@@ -3341,16 +3000,12 @@ uint32_t guest_fn_f1d90(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xf1
 uint32_t guest_fn_f1f5a(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xf1f5a EAX/EDX/EBX/ECX */
 void guest_fn_f2183(uint32_t a, uint32_t b, uint32_t c); /* 0xf2183 EAX/EDX/EBX */
 void guest_fn_f227f(uint32_t a); /* 0xf227f EAX */
-uint32_t guest_fn_a7948(ef_addr32 name); /* 0xa7948 cdecl */
-uint32_t guest_fn_e2b54(void); /* 0xe2b54 -> EAX */
-uint8_t guest_fn_c3430(uint32_t a); /* 0xc3430 EAX -> AL */
 uint8_t load_iff_file_c3430(ef_addr32 name); /* 0xc3430, misc_drafts1.c */
 void guest_fn_c3364(ef_addr32 path, ef_addr32 name); /* 0xc3364 EAX/EDX */
 void guest_fn_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32 dest); /* 0xc3584 EAX/EDX/EBX/ECX + 1 stack, callee pops */
 void decode_iff_body_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32 dest); /* 0xc3584, misc_drafts1.c */
 void planes_to_pixels_c1ee8(ef_addr32 pixels, ef_addr32 planes, ef_addr32 pattern); /* 0xc1ee8 EAX/EDX/EBX, keeps ECX/ESI/EDI/EBP */
 void draw_iff_to_buffer_c36b4(ef_addr32 name, uint32_t x, uint32_t y, uint32_t w, uint32_t h, ef_addr32 dest); /* 0xc36b4, misc_drafts1.c */
-void guest_fn_e3cac(ef_addr32 name); /* 0xe3cac one stack argument, callee pops */
 uint8_t guest_callptr_esi_carry_x(ef_addr32 fn, uint32_t esi); /* indirect call, ESI in, carry out as AL; EBP saved */
 void guest_callptr_esi_x(ef_addr32 fn, uint32_t esi); /* indirect call, ESI in; EBP saved */
 void guest_callptr_esi_frame_x(ef_addr32 fn, uint32_t esi, uint32_t frame_arg); /* indirect call, ESI in, [EBP+8] = frame_arg */
@@ -3362,7 +3017,6 @@ char *format_float_field_11d3f0(char *out, const double *value, int32_t precisio
                                 uint8_t plus, int32_t width, int32_t scale,
                                 int32_t exp_width, uint8_t exp_char, uint8_t fmt); /* 0x11d3f0 */
 void double_to_extended_effb4(uint32_t lo, uint32_t hi, ef_addr32 out); /* 0xeffb4, runtime_float.c */
-void guest_fn_c3328(void); /* 0xc3328 */
 
 /* runtime_helpers23.c */
 uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 second);
@@ -3370,8 +3024,6 @@ void blit_screen_c3f1c(void);
 uint32_t find_name_index_ca780(ef_addr32 name);
 uint32_t alloc_checked_cc744(uint32_t size);
 void guest_fn_c3a28(void); /* 0xc3a28 */
-uint32_t guest_fn_9d524(ef_addr32 a, ef_addr32 b); /* 0x9d524 EAX/EDX */
-uint32_t guest_fn_c3f78(uint32_t size); /* 0xc3f78 EAX */
 
 /* runtime_helpers24.c */
 void store_offset_cd2a8(uint32_t pointer);
@@ -3395,16 +3047,7 @@ void channel_call_1027cc_d7530(uint8_t channel);
 void run_named_handler_da190(ef_addr32 table, ef_addr32 name);
 void toggle_page_dc250(void);
 void cycle_page_dc280(void);
-void guest_fn_eb35c(void); /* 0xeb35c */
-void guest_fn_fc534(void); /* 0xfc534 */
-uint8_t guest_fn_fc600(uint32_t mode); /* 0xfc600 EAX -> AL */
-void guest_fn_d1d40(uint32_t width, uint32_t height); /* 0xd1d40 EAX/EDX */
-void guest_fn_d16fc(ef_addr32 text); /* 0xd16fc EAX */
-void guest_fn_d170c(uint32_t value); /* 0xd170c EAX */
-void guest_fn_104920(uint32_t a, uint32_t b); /* 0x104920 cdecl */
-void guest_fn_1027f8(uint32_t a); /* 0x1027f8 cdecl */
 void guest_fn_1027a0(uint32_t a); /* 0x1027a0 cdecl */
-void guest_fn_1027cc(uint32_t a); /* 0x1027cc cdecl */
 
 /* runtime_helpers25.c */
 uint32_t find_table_entry_dead0(uint32_t stack_key);
@@ -3425,9 +3068,7 @@ void install_exit_handler_ea470(uint32_t mode);
 void open_data_file_eaab0(void);
 void read_data_block_eaaf4(void);
 void guest_fn_e2a1c(void); /* 0xe2a1c */
-uint32_t guest_fn_1092b0(ef_addr32 pointer); /* 0x1092b0 EAX */
 void guest_fn_9cc28(uint32_t a, uint32_t b); /* 0x9cc28 EAX/EDX */
-uint8_t guest_fn_10da50(ef_addr32 a, uint32_t b); /* 0x10da50 cdecl -> AL */
 void guest_fn_10dc7f(uint32_t a, uint32_t b); /* 0x10dc7f EAX/EDX */
 void guest_fn_81c(void); /* 0x81c */
 uint32_t guest_fn_9ccb8(ef_addr32 name); /* 0x9ccb8 EAX -> EAX */
@@ -3437,8 +3078,6 @@ void build_data_path_eabe8(ef_addr32 name);
 uint32_t alloc_block_checked_eb4a0(uint32_t size);
 void select_entry_kind_f1850(ef_addr32 entry);
 void restart_driver_f2dfc(void);
-void guest_fn_f2cd0(void); /* 0xf2cd0 */
-void guest_fn_f2dcc(ef_addr32 path); /* 0xf2dcc EAX */
 uint32_t guest_fn_c34cc_ret(uint32_t request); /* 0xc34cc EAX -> EAX */
 void guest_fn_c3f80(uint32_t block); /* 0xc3f80 EAX */
 
@@ -3468,7 +3107,6 @@ uint64_t guest_fn_348(uint32_t a); /* 0x348 EAX -> EDX:EAX */
 void guest_fn_484(uint32_t a, uint32_t b, uint32_t c,
                   uint32_t selector); /* 0x484 EAX/EDX/EBX/ECX */
 void guest_fn_b3c04(uint32_t a, uint32_t b); /* 0xb3c04 EAX/EDX */
-void guest_fn_f13c(ef_addr32 entry); /* 0xf13c EAX */
 void guest_fn_f314(ef_addr32 entry, uint32_t value); /* 0xf314 EAX/EDX */
 void guest_fn_ed80(ef_addr32 point); /* 0xed80 EAX */
 
@@ -3484,20 +3122,15 @@ void end_session_34e18(void);
 void open_stream_36054(ef_addr32 name, uint8_t volume);
 uint32_t take_table_record_3730c(void);
 void claim_unit_slot_39e0c(int16_t unit_id);
-uint32_t guest_fn_cd150(int32_t cell); /* 0xcd150 EAX */
-uint32_t guest_fn_1e214(int32_t a, int32_t b, int32_t c, int32_t d); /* 0x1e214 EAX/EDX/EBX/ECX */
-uint16_t guest_fn_cd258(void); /* 0xcd258 -> AX */
 uint32_t save_parser_state_ab324(uint32_t handle, uint32_t mode); /* 0xab324 */
 #ifdef __WATCOMC__
 #pragma aux save_parser_state_ab324 parm [eax] [edx] value [eax] modify exact [eax edx]
 #endif
-void guest_fn_ab47c(uint32_t a); /* 0xab47c EAX */
 void guest_fn_a29f8(void); /* 0xa29f8 */
 void guest_fn_a2bdc(void); /* 0xa2bdc */
 void guest_fn_a41d0(void); /* 0xa41d0 */
 uint8_t guest_fn_e1780(void); /* 0xe1780 -> AL */
 uint8_t guest_fn_e1744(uint32_t a); /* 0xe1744 EAX -> AL */
-void guest_fn_a3da0(void); /* 0xa3da0 */
 void guest_fn_a3e04(void); /* 0xa3e04 */
 void guest_fn_35fbc(void); /* 0x35fbc */
 void guest_fn_9ce84(uint32_t handle); /* 0x9ce84 EAX */
@@ -3506,7 +3139,6 @@ void guest_fn_9ce84(uint32_t handle); /* 0x9ce84 EAX */
 void resolve_entry_cells_3ce70(void);
 void run_matching_handler_f478c(void);
 void store_range_fddf0(ef_addr32 center, uint32_t radius);
-uint16_t guest_fn_8b9e8(uint32_t a, uint32_t b); /* 0x8b9e8 EAX/EDX -> AX */
 
 /* game_helpers44.c */
 void seek_segment_49d2c(ef_addr32 list);
@@ -3515,8 +3147,6 @@ void locate_segment_4b0d0(ef_addr32 list);
 uint8_t dispatch_command_50f54(uint8_t mask);
 void skip_to_word_50fcc(ef_addr32 name);
 void guest_fatal_arg3(ef_addr32 format, uint32_t a, uint32_t b, uint32_t c); /* [0x132a74] cdecl, three arguments */
-void guest_fn_50ca4(void); /* 0x50ca4 */
-void guest_fn_50d04(void); /* 0x50d04 */
 
 /* game_helpers45.c */
 void finish_marker_round_558b0(void);
@@ -3527,12 +3157,8 @@ void set_session_text_7c4fc(ef_addr32 name, uint32_t target);
 uint8_t claim_players_7e5a0(void);
 uint8_t sync_players_7e758(void);
 void wait_round_clear_7e7e0(void);
-uint8_t guest_fn_56ba8(void); /* 0x56ba8 -> AL */
-uint8_t guest_fn_56ffc(void); /* 0x56ffc -> AL */
-void guest_fn_e2988(uint32_t ticks); /* 0xe2988 EAX */
 void guest_fn_58094(void); /* 0x58094 */
 void guest_fn_e1e6c_3(uint32_t a, uint32_t b, uint32_t c); /* 0xe1e6c EAX/EDX/EBX */
-uint8_t guest_fn_7e670(void); /* 0x7e670 -> AL */
 
 /* game_helpers46.c */
 void wait_target_count_7eccc(void);
@@ -3541,12 +3167,10 @@ void init_sound_bank_81230(void);
 void alloc_grid_table_82060(int16_t rows);
 void rewrite_settings_830b8(void);
 uint8_t project_point_83424(int16_t x, int16_t y, uint32_t scale, ef_addr32 out_x, ef_addr32 out_y);
-void guest_fn_7eda4(void); /* 0x7eda4 */
 uint8_t guest_fn_e94ec(ef_addr32 path, uint32_t flags); /* 0xe94ec EAX/EDX -> AL */
 void guest_fn_e93dc(uint32_t a, uint32_t b); /* 0xe93dc EAX/EDX */
 void guest_fn_d6f90(ef_addr32 list); /* 0xd6f90 */
 uint32_t guest_fn_d7764_7(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s1, uint32_t s2, uint32_t s3); /* 0xd7764 EAX/EDX/EBX/ECX + stack */
-void guest_fn_d7758(uint32_t a, uint32_t b); /* 0xd7758 EAX/EDX */
 
 /* game_helpers47.c */
 void center_view_842b4(void);
@@ -3559,9 +3183,7 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count);
 uint16_t find_next_slot_8600c(uint8_t kind);
 void guest_fn_dc91c(ef_addr32 out, ef_addr32 a, ef_addr32 b); /* 0xdc91c EAX/EDX/EBX */
 void guest_fn_91afc(int32_t a, uint32_t b); /* 0x91afc EAX/EDX */
-void guest_fn_c4654(uint32_t a, uint32_t b, uint32_t c); /* 0xc4654 cdecl */
 void guest_fn_c5d8f(uint32_t id); /* 0xc5d8f stack word, callee pops 4 */
-void guest_fn_6d38c(int32_t index, ef_addr32 pos, double heading, double a, double b, double c, double d, uint32_t mode); /* 0x6d38c EAX/EDX + 0x2c stack bytes, callee pops */
 void guest_fn_6d38c_w(int32_t index, ef_addr32 pos, uint32_t heading_lo, uint32_t heading_hi, uint32_t a_lo, uint32_t a_hi,
                       uint32_t b_lo, uint32_t b_hi, uint32_t c_lo, uint32_t c_hi, uint32_t d_lo, uint32_t d_hi, uint32_t mode); /* 0x6d38c doubles as dword pairs, 0x2c stack bytes, callee pops */
 #ifdef __WATCOMC__
@@ -3605,13 +3227,7 @@ void step_object_883cc(ef_addr32 object);
 void step_objects_8846c(void);
 void set_unit_speed_8cc40(int16_t unit_id);
 void check_cell_trigger_8d030(void);
-void guest_fn_55aac(ef_addr32 object); /* 0x55aac EAX */
-void guest_fn_89e08(ef_addr32 object); /* 0x89e08 EAX */
 void check_object_contact_88134(ef_addr32 object); /* 0x88134 EAX */
-void guest_fn_88574(ef_addr32 object); /* 0x88574 EAX */
-uint32_t guest_fn_237c8(ef_addr32 point); /* 0x237c8 EAX */
-void guest_fn_80b14(ef_addr32 record); /* 0x80b14 EAX */
-void guest_fn_8cd78(int32_t unit); /* 0x8cd78 EAX */
 
 /* game_helpers49.c */
 void track_closer_object_8f3f4(ef_addr32 object, ef_addr32 other);
@@ -3619,8 +3235,6 @@ void publish_entry_position_8f930(void);
 void fade_effect_slots_8fc24(void);
 void name_formation_units_8fcec(int16_t player);
 void load_record_table_8fe58(void);
-uint16_t guest_fn_8fdb8(ef_addr32 record); /* 0x8fdb8 EAX -> AX */
-uint32_t guest_fn_81354(ef_addr32 text); /* 0x81354 EAX */
 
 /* game_helpers50.c */
 uint16_t create_effect_record_8ff48(void);
@@ -3630,7 +3244,6 @@ void reset_angle_limits_93f44(void);
 void update_navigation_target_94954(int16_t unit_id);
 uint32_t guest_fn_cd2e8_ret(int32_t value); /* 0xcd2e8 EAX -> EAX */
 void guest_fn_10a9c(int32_t a, int32_t b); /* 0x10a9c EAX/EDX */
-void guest_fn_55f0c(int32_t a, int32_t b, int32_t c, int32_t d); /* 0x55f0c EAX/EDX/EBX/ECX */
 void guest_fn_d9cb4(ef_addr32 a, ef_addr32 b, ef_addr32 c); /* 0xd9cb4 EAX/EDX/EBX */
 
 /* runtime_helpers30.c */
@@ -3682,7 +3295,6 @@ void append_packet_a3f74(ef_addr32 bytes, uint16_t size);
 void update_frame_delta_a4138(void);
 uint8_t start_device_a41dc(void);
 void activate_widget_a4cb4(uint16_t index);
-void guest_fn_a1cb4(void); /* 0xa1cb4 */
 void guest_fn_a4104(void); /* 0xa4104 */
 uint8_t guest_fn_a2f70(void); /* 0xa2f70 -> AL */
 
@@ -3719,9 +3331,6 @@ uint16_t draw_scaled_sprite_ca620(ef_addr32 bitmap, uint32_t x, uint32_t y, uint
 #pragma aux guest_fn_e26bc parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
 #endif
 void guest_fn_c92e4(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, int32_t g, uint32_t color); /* 0xc92e4 */
-uint16_t guest_fn_aa2f8(ef_addr32 node); /* 0xaa2f8 */
-void guest_fn_aa198(ef_addr32 node); /* 0xaa198 */
-void guest_fn_aa1c0(ef_addr32 node); /* 0xaa1c0 */
 
 /* runtime_helpers33.c */
 void patch_group_pointers_aa4d4(void);
@@ -3766,7 +3375,6 @@ uint32_t parse_open_mode_bc1d3(ef_addr32 mode);
 uint32_t clear_unusable_slots_bd5f8(ef_addr32 rec);
 void link_matching_entries_be320(ef_addr32 listp, ef_addr32 otherp);
 uint16_t guest_fn_b2e64(ef_addr32 record); /* 0xb2e64 -> AX */
-uint32_t guest_fn_a7ae0(uint32_t handle, uint32_t flag); /* 0xa7ae0 stack */
 void guest_fn_ebe6d(uint32_t code); /* 0xebe6d EAX */
 uint16_t guest_fn_bdbc8(ef_addr32 record); /* 0xbdbc8 -> AX */
 uint16_t guest_fn_bd5a8(ef_addr32 record); /* 0xbd5a8 -> AX */
@@ -3787,14 +3395,8 @@ void step_animation_f36a4(void);
 uint32_t count_matching_entries_fba6c(uint32_t a, uint32_t b, ef_addr32 listp);
 uint32_t guest_fn_fc6c8(void); /* 0xfc6c8 -> EAX */
 void guest_fn_fc39c(uint32_t count, uint32_t step); /* 0xfc39c two stack arguments */
-void guest_fn_c3ae8(void); /* 0xc3ae8 */
 void guest_fn_fef26(void); /* 0xfef26 */
-void guest_fn_d663c(ef_addr32 table); /* 0xd663c EAX */
-void guest_fn_c37ec(void); /* 0xc37ec */
 void guest_fn_c3770(void); /* 0xc3770 */
-void guest_fn_dc2c0(void); /* 0xdc2c0 */
-void guest_fn_e95c0(uint32_t a, uint32_t b, uint32_t c); /* 0xe95c0 EAX/EDX/EBX */
-void guest_fn_e977c(uint32_t a, uint32_t b, uint32_t c); /* 0xe977c EAX/EDX/EBX */
 void guest_fn_10f071(ef_addr32 file); /* 0x10f071 EAX */
 void guest_fn_f3610(int32_t value); /* 0xf3610 EAX */
 void guest_fn_f35f0(void); /* 0xf35f0 */
@@ -3814,17 +3416,11 @@ uint8_t record_close_and_active_2dc84(int16_t index);
 double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index);
 double guest_fn_a4470(double value); /* 0xa4470 ST0 -> ST0 */
 double guest_fn_9d72c_x(double value); /* 0x9d72c ST0 truncate, ST0 -> ST0 */
-double guest_fn_6a760(int32_t a, int32_t b); /* 0x6a760 EAX/EDX -> ST0 */
 void select_nearest_route_point_78c0(uint32_t unit, uint32_t roster, uint32_t feature,
                                     uint32_t direction, uint32_t first_point, uint32_t path_list);
 #ifdef __WATCOMC__
 #pragma aux select_nearest_route_point_78c0 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax edx ebx ecx]
 #endif
-double guest_fn_b4230(int32_t value); /* 0xb4230 EAX -> ST0 */
-double guest_fn_80f4(ef_addr32 context, uint32_t index); /* 0x80f4 EAX/EDX -> ST0 */
-double guest_fn_b42f0(double value); /* 0xb42f0 stack -> ST0 */
-double guest_fn_b4620(double first, double second); /* 0xb4620 stack -> ST0 */
-double guest_fn_b415c(ef_addr32 a, ef_addr32 b); /* 0xb415c EAX/EDX -> ST0 */
 
 /* float_helpers2.c */
 uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit);
@@ -3841,14 +3437,6 @@ void add_float_time_4fdf4(ef_addr32 minutes, ef_addr32 seconds, float amount);
 double float_vector_length_53330(float x, float y, float z);
 void refresh_frame_tables_54110(void);
 void fill_sine_table_5f944(void);
-void guest_fn_5414c(void); /* 0x5414c */
-void guest_fn_54210(void); /* 0x54210 */
-void guest_fn_54274(void); /* 0x54274 */
-void guest_fn_54328(void); /* 0x54328 */
-void guest_fn_5437c(void); /* 0x5437c */
-double guest_fn_b45fa(double value); /* 0xb45fa ST0 -> ST0 */
-double guest_fn_b45ac(double value); /* 0xb45ac ST0 sin */
-double guest_fn_b45a2(double value); /* 0xb45a2 ST0 cos */
 double guest_fn_b427c_x(double value); /* 0xb427c stack double, callee cleanup, ST0 result */
 double guest_fn_e86f7_x(double value); /* 0xe86f7 floor: stack double, callee cleanup, ST0 result */
 double guest_fn_b42b0_x(double value); /* 0xb42b0 stack double, callee cleanup, ST0 result */
@@ -3866,11 +3454,6 @@ void update_camera_state_6bd88(void);
 double unit_slot_value_84f60(int16_t unit, uint8_t slot);
 void sum_slot_weights_86720(void);
 void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec);
-ef_addr32 guest_fn_6a1b4(int32_t unit); /* 0x6a1b4 EAX */
-double guest_fn_b41bc(ef_addr32 a, ef_addr32 b); /* 0xb41bc EAX/EDX -> ST0 */
-void guest_fn_6c2a4(void); /* 0x6c2a4 */
-void guest_fn_6bee8(void); /* 0x6bee8 */
-void guest_fn_6be28(void); /* 0x6be28 */
 
 /* float_helpers4.c */
 void store_scaled_angles_88ddc(ef_addr32 out, double a0, double a1, double a2);
@@ -3885,13 +3468,7 @@ void matrix_vector_88f6c(ef_addr32 out, ef_addr32 vec, ef_addr32 m);
 int32_t unit_vector_distance_8bf58(int16_t unit, ef_addr32 vec);
 void reset_scene_record_92f10(void);
 uint8_t object_faces_camera_97534(ef_addr32 object);
-void guest_fn_18a68(void); /* 0x18a68 */
-void guest_fn_9357c(void); /* 0x9357c */
 void update_scene_intro_9596c(void);
-void guest_fn_d0ebc(ef_addr32 record, uint32_t value); /* 0xd0ebc EAX/EDX */
-void guest_fn_ea864(ef_addr32 vec, uint32_t a, uint32_t b, uint32_t c); /* 0xea864 EAX/EDX/EBX/ECX */
-void guest_fn_ea9ec(ef_addr32 a, ef_addr32 b); /* 0xea9ec EAX/EDX */
-int32_t guest_fn_ea9b8(ef_addr32 a, ef_addr32 b); /* 0xea9b8 EAX/EDX -> EAX */
 
 /* float_helpers5.c */
 void convert_entry_vector_9ffc8(int16_t index, int16_t value);
@@ -3917,9 +3494,7 @@ double abs_double_b427c(double value);
 double sign_double_b42b0(double value);
 double wrap_angle_b42f0(double value);
 double vector_length_b4364(ef_addr32 vec);
-void guest_fn_ea9a0(ef_addr32 out, int32_t a, int32_t b, int32_t c); /* 0xea9a0 EAX/EDX/EBX/ECX */
 void guest_fn_a558c(ef_addr32 record); /* 0xa558c EAX */
-double guest_fn_b3fd0(double value); /* 0xb3fd0 stack -> ST0 */
 
 /* float_helpers6.c */
 void dispatch_entry_ratio_a3824(uint8_t index);
@@ -3935,12 +3510,7 @@ double atan2_b4620(double y, double x);
 int32_t default_range_cbfa0(ef_addr32 object);
 double scale_view_x_ce0b0(float value, float factor);
 double scale_view_y_ce0cc(float value, float factor);
-void guest_fn_a3804(uint32_t kind); /* 0xa3804 EAX */
-void guest_fn_a37c4(uint32_t kind); /* 0xa37c4 EAX */
-void guest_fn_a37e4(uint32_t kind); /* 0xa37e4 EAX */
-uint16_t guest_fn_cc1ac(uint32_t a, uint32_t b, uint32_t c); /* 0xcc1ac EAX/EDX/EBX -> AX */
 uint16_t guest_fn_cc22c(uint32_t a, uint32_t b, uint32_t c); /* 0xcc22c EAX/EDX/EBX -> AX */
-double guest_fn_dc1e9(double a, double b); /* 0xdc1e9 ST1/ST0 -> ST0 */
 
 /* leaf_helpers1.c */
 ef_addr32 log_alloc_e764(uint32_t a);
@@ -4165,8 +3735,6 @@ void guest_fn_bc421_w(uint32_t obj); /* 0xbc421 EAX */
 void guest_fn_e6990_w(void); /* 0xe6990 */
 void guest_fn_109440_w(void); /* 0x109440 */
 void total_forces_1098f0(void); /* 0x1098f0 */
-void guest_fn_119be0(void); /* 0x119be0 */
-void guest_fn_11a6e4(void); /* 0x11a6e4 */
 void apply_ground_forces_11a6e4(void); /* 0x11a6e4, ground_forces.c */
 #ifdef __WATCOMC__
 #pragma aux apply_ground_forces_11a6e4 modify [eax]
@@ -4433,9 +4001,7 @@ void aim_scene_at_station_93060(void);
 void setup_scene_camera_95ae0(void);
 void guest_fn_cd20c_w(uint32_t a); /* 0xcd20c EAX */
 void run_grid_unit_passes_8dd48(void);
-void guest_fn_8d59c(int16_t unit); /* 0x8d59c */
 void update_unit_frame_8d59c(int16_t index); /* 0x8d59c AX */
-void guest_fn_6b6c8(int16_t unit); /* 0x6b6c8 AX */
 void step_ai_flight_6b6c8(int16_t index); /* 0x6b6c8, ai_flight_step.c */
 void update_unit_pass_8d3d4(int16_t unit);
 void guest_fn_90828_w(void); /* 0x90828 */
@@ -4519,7 +4085,6 @@ uint16_t guest_fn_85d00_w(int32_t a); /* 0x85d00 EAX -> AX */
 void snapshot_unit_state_7222c(int16_t unit);
 void select_cursor_mode_6697c(void);
 void select_panel_target_66548(void);
-void guest_fn_65e10(void); /* 0x65e10: blocked ground pick, preserves all but EAX */
 void pick_ground_target_65e10(void); /* 0x65e10, ground_pick.c */
 void guest_fn_73d50_w(int32_t a); /* 0x73d50 EAX */
 
@@ -4551,13 +4116,11 @@ void guest_fn_791e0_x(void); /* 0x791e0 */
 void record_flight_snapshot_791e0(void); /* 0x791e0, flight_snapshot.c */
 void advance_player_frame_53ecc(void); /* 0x53ecc */
 void guest_fn_819b0_x(void); /* 0x819b0 */
-double guest_fn_82478(int16_t unit, double depth); /* 0x82478 AX, [ESP+4] double -> ST0 */
 void step_replay_drift(void); /* 0x53c80 */
 double terrain_pitch_limit_82478(int16_t unit, double depth); /* 0x82478, terrain_pitch.c */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux advance_player_frame_53ecc modify [eax]
 #pragma aux guest_fn_819b0_x modify [eax]
-#pragma aux guest_fn_82478 parm routine [eax] value [8087] modify [eax]
 #pragma aux terrain_pitch_limit_82478 parm routine [eax] value [8087] modify [eax]
 #pragma aux step_replay_drift modify exact [eax]
 #endif
@@ -5246,18 +4809,14 @@ void guest_fn_8e940_x(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, ui
 void build_clip_records_d7f0c(void); /* 0xd7f0c */
 void draw_tactical_marker_5c518(void); /* 0x5c518 */
 void guest_fn_39cb4(uint32_t out, uint32_t out_pct); /* 0x39cb4 EAX/EDX */
-uint8_t guest_fn_5c8e0(ef_addr32 out); /* 0x5c8e0 EAX -> AL */
 int32_t guest_fn_86f7c_b(int32_t a, uint32_t b, int32_t c); /* 0x86f7c EAX/EDX/EBX -> EAX */
 int32_t guest_fn_48da0(ef_addr32 fmt); /* 0x48da0 1 stack, caller cleanup -> EAX */
 void guest_fn_48bb0(uint32_t color, uint32_t mode, int32_t x, int32_t y, ef_addr32 fmt); /* 0x48bb0 5 stack, caller cleanup */
 void draw_range_marker_5df08(void); /* 0x5df08 */
 void draw_contact_labels_5d1c4(void); /* 0x5d1c4 */
 void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 object); /* 0x5d87c AX/DX/EBX */
-void guest_fn_5de14(uint32_t a, uint32_t b, uint32_t c, ef_addr32 obj); /* 0x5de14 EAX/EDX/EBX/ECX */
-uint8_t guest_fn_62548(int32_t unit); /* 0x62548 AX -> AL */
 void update_player_target_6bee8(void); /* 0x6bee8 */
 void report_contact_73964(int16_t a, int16_t b); /* 0x73964 AX/DX */
-uint32_t guest_fn_2bb64(int32_t id); /* 0x2bb64 AX -> AX */
 void compute_view_marker_75f00(void);
 void update_frame_display(void);
 void update_tactical_cursor_5cbc8(void); /* 0x5cbc8 */
@@ -5268,7 +4827,6 @@ void update_warning_lamps(ef_addr32 previous_unit);
 #pragma aux update_warning_lamps parm [ecx] modify exact [eax]
 #endif
 void select_frame_palette(void);
-uint32_t guest_fn_dec4c(int32_t x, int32_t y); /* 0xdec4c EAX/EDX */
 void draw_object_marker_5d520(int32_t a, int32_t b, ef_addr32 obj);
 void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 object); /* 0x5dc20 AX/DX/BX/ECX */
 void update_flight_options_widgets_7e2a8(void);
@@ -5288,7 +4846,6 @@ void guest_fn_b5800(uint32_t a, uint32_t b, uint32_t c); /* 0xb5800 EAX/EDX/EBX 
 void guest_fn_b570c(uint32_t a, uint32_t b, uint32_t c); /* 0xb570c EAX/EDX/EBX */
 void guest_fn_b4e74(int16_t a, uint8_t d, uint8_t b, uint16_t c, uint32_t s0, uint32_t s1); /* 0xb4e74 AX/DL/BL/CX + 2 stack */
 void render_table_entry_63d5c(uint32_t ax);
-void guest_fn_c39f0(uint32_t value, uint32_t width, uint32_t height); /* 0xc39f0 EAX/EDX/EBX */
 void guest_fn_dc21c_s(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xdc21c 4 stack, callee cleanup */
 void guest_fn_dc334_s(uint32_t a, uint32_t b); /* 0xdc334 2 stack, callee cleanup */
 void guest_fn_d86e0_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xd86e0 EAX/EDX/EBX/ECX */
@@ -5297,18 +4854,15 @@ void guest_fn_87fe4(void); /* 0x87fe4 */
 void guest_fn_dc314(void); /* 0xdc314 */
 void guest_fn_5fc80(uint32_t a); /* 0x5fc80 EAX */
 void draw_waypoint_boxes_5f220(void);
-uint32_t guest_fn_5f588(uint32_t a, uint32_t b, uint32_t c); /* 0x5f588 EAX/EDX/EBX -> AL */
 void guest_fn_59420_w(uint32_t a, uint32_t b, uint32_t c); /* 0x59420 EAX/EDX/EBX */
 void draw_tactical_gear_indicator_5c0cc(void); /* 0x5c0cc */
 void show_next_arcade_mission(void);
 void arcEndgameAccept(ef_addr32 widget);
 void select_view_target_92290(uint32_t edxin);
-uint32_t guest_fn_92668(void); /* 0x92668 -> EAX */
 void guest_fn_d0fb8_q(uint32_t record, uint32_t value); /* 0xd0fb8 EAX/EDX */
 void guest_fn_d0b68_q(uint32_t record); /* 0xd0b68 EAX */
 void guest_fn_d0dbc_q(uint32_t record, uint32_t value); /* 0xd0dbc EAX/EDX */
 void guest_fn_dc7bc(uint32_t angle); /* 0xdc7bc EAX */
-void guest_fn_dc7e4(uint32_t out, uint32_t a, uint32_t b); /* 0xdc7e4 EAX/EDX/EBX */
 void project_preview_record_873a4(int16_t kind, ef_addr32 out); /* 0x873a4 AX/EDX */
 #ifdef __WATCOMC__
 #pragma aux project_preview_record_873a4 parm [eax] [edx] modify exact [eax edx]
@@ -5796,7 +5350,6 @@ void draw_bar_9bca4(uint32_t colour, uint32_t unused, uint32_t x, uint32_t h);
 void draw_class_summary_98eac(ef_addr32 screen); /* 0x98eac EAX, summary_screen.c */
 void sumgengraph(ef_addr32 screen); /* 0x98c1c EAX, summary_screen.c */
 void guest_fn_c9734(uint32_t colour, uint32_t cx, uint32_t cy, int32_t start, int32_t end, uint32_t rx, uint32_t ry); /* 0xc9734 pie slice, EAX/EDX/EBX/ECX + 3 stack, callee pops */
-double guest_fn_9d55d(ef_addr32 text, ef_addr32 end); /* 0x9d55d EAX/EDX -> ST0, decimal reader */
 void draw_air_summary_9921c(ef_addr32 screen); /* 0x9921c EAX, summary_screen.c */
 void draw_site_summary_99660(ef_addr32 screen); /* 0x99660 EAX, summary_screen.c */
 void draw_summary_key_99c38(ef_addr32 screen); /* 0x99c38 EAX, summary_screen.c */
@@ -6626,13 +6179,7 @@ void load_vertices_c48dc(ef_addr32 src, uint32_t count);
  * RET 4. A future splice shim supplies the actual saved ESP (the word in
  * guest RAM at 0x159064); this remains a draft, not a drop-in guest ABI. */
 uint32_t renderer_stream_saved_esp(void);
-void guest_fn_c48dc(ef_addr32 src, uint32_t count); /* original 0xc48dc: ESI source, ECX count */
-void guest_fn_d2500(ef_addr32 list, uint32_t count); /* original polygon builders: ESI index list, ECX count */
-void guest_fn_d2584(ef_addr32 list, uint32_t count);
-void guest_fn_d2634(ef_addr32 list, uint32_t count);
-void guest_fn_d2704(ef_addr32 list, uint32_t count);
 void guest_fn_d2a7c(ef_addr32 list, uint32_t count);
-void guest_fn_d2d7c(ef_addr32 list, uint32_t count);
 void render_colour_stream_c49c4(ef_addr32 stream);
 void render_texture_stream_c4a50(ef_addr32 stream);
 void render_texture_stream_c4aeb(ef_addr32 stream);
@@ -7220,13 +6767,9 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate); 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux step_grid_cell_2e740 parm routine [eax]
 #endif
-void guest_fn_2ced4(int32_t cell, double rate); /* 0x2ced4 EAX + stack double, ret 8 */
-void guest_fn_2e184(int32_t cell); /* 0x2e184 EAX */
 void place_group_members_2e184(int16_t group); /* 0x2e184, group_spawn.c */
-void guest_fn_2c778(int32_t cell); /* 0x2c778 EAX */
 void update_follower_37eac(int16_t index, double value, uint32_t immediate); /* 0x37eac AX + stack double and dword, ret 0xc */
 void advance_follower_37fe4(int16_t index, double value);
-void guest_fn_37934(ef_addr32 record); /* 0x37934 EAX, preserves all */
 
 void create_unit_87db8(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5);
 ef_addr32 guest_fn_879c4_x(void); /* 0x879c4 -> EAX */
@@ -7744,12 +7287,6 @@ void fill_target_list_4d668(void); /* 0x4d668 */
 void fill_atc_list_4fa64(void); /* 0x4fa64 */
 void mpUpdateMap(ef_addr32 widget); /* 0x4b6a0 */
 void spawn_record_flights_4aa4c(ef_addr32 record); /* 0x4aa4c */
-uint32_t guest_fn_37498(int32_t x, int32_t y, int32_t z, uint32_t ecx, int32_t slot, uint32_t planned,
-	uint32_t side, uint32_t kind, uint32_t type, uint32_t shape, uint32_t data, uint32_t flight,
-	int32_t owner); /* 0x37498, callee pops nine dwords */
-#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux guest_fn_37498 modify [eax ebx ecx edx]
-#endif
 uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int32_t slot, uint32_t formation,
 	uint32_t side, uint32_t kind, uint32_t count, uint32_t site, uint32_t data, uint32_t flight,
 	int32_t owner); /* 0x37498, make_group.c */
@@ -7796,20 +7333,14 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action); /* 0x913dc AL/
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux unpack_ra_10da50 parm routine [] modify [eax ecx edx]
 #endif
-void guest_fn_3122c(void); /* 0x3122c, preserves all but EAX */
-#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux guest_fn_3122c parm [] modify [eax]
-#endif
 void start_selected_scene_transition(void);
 void load_object_view_92c28(ef_addr32 object); /* 0x92c28 */
 void update_follow_camera_93170(void); /* 0x93170 */
-void guest_fn_94d08(void); /* 0x94d08 */
 void update_flyby_view_95020(void); /* 0x95020 */
 void scene_view_dispatch_95e58(void); /* 0x95e58 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux start_selected_scene_transition parm [] modify [eax ebx]
 #pragma aux update_follow_camera_93170 parm [] modify [eax]
-#pragma aux guest_fn_94d08 parm [] modify [eax esi]
 #pragma aux shift_triples_to_1590c0_c4680 parm routine [] modify [eax ebx ecx edx] /* 0xc4680, ret 4 */
 #pragma aux shift_triples_c59b7 parm [esi] [edi] [ecx] modify [eax ebx ecx edx esi edi] /* 0xc59b7 */
 #endif
@@ -7824,19 +7355,13 @@ void assign_slot_68a60(int32_t slot, int32_t value);
 void copy_view_state_6b620(uint32_t ax);
 void sync_selected_view_state_6b608(void); /* 0x6b608 */
 void update_player_unit_72944(void); /* 0x72944 */
-void guest_fn_74fb4(int32_t slot); /* 0x74fb4 */
 void step_player_unit_6c488(void); /* 0x6c488 */
 void update_player_departure_712e8(void); /* 0x712e8 */
 void fly_runway_approach_7156c(void); /* 0x7156c */
 void steer_taxi_route_70a58(void); /* 0x70a58 */
 void update_chase_grid_view_6e59c(void); /* 0x6e59c */
 void update_target_view_6f15c(void); /* 0x6f15c */
-void guest_fn_239ac(void); /* 0x239ac */
-void guest_fn_294ec(int16_t unit); /* 0x294ec AX */
 void fire_unit_weapons_294ec(int16_t index); /* 0x294ec AX */
-void guest_fn_24f08(void); /* 0x24f08 */
-void guest_fn_257d0(uint8_t flag); /* 0x257d0 AL */
-void guest_fn_25c98(uint8_t flag); /* 0x25c98 AL */
 void update_linked_unit_slots_770d4(int16_t slot); /* 0x770d4 */
 void update_current_object_engagement_6c710(void);
 
@@ -8728,10 +8253,8 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux set_rm_vector_111142 parm caller [] modify [eax ecx edx] /* 0x111142 */
 #pragma aux restore_flags_1111e5 parm caller [] modify [eax] /* 0x1111e5 */
 #pragma aux guest_fn_1111ca parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_106894 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_111142 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_110f0c parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux guest_fn_1027cc parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_111118_t parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_1111b1_t parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_106718_t parm caller [] value [eax] modify [eax ebx ecx edx]
@@ -8883,7 +8406,6 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_cd12e parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_e9e7c_x parm routine [eax] modify [eax]
 #pragma aux guest_fn_e9cd8_x parm routine [eax] modify [eax]
-#pragma aux guest_fn_dc1e9 parm [8087] [8087] value [8087] modify [eax ebx edi]
 #pragma aux atan2_dc1e9 parm [8087] [8087] value [8087] modify [eax ebx edi]
 #pragma aux atan_dc1d4 parm [8087] value [8087] modify [eax ebx edi]
 #pragma aux tan_b45fa parm [8087] value [8087] modify [eax]
@@ -8891,8 +8413,6 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_fn_103778 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_104464 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_106634 parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_106644 parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_1068b8 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_10677c parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_10682c parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_9c2d3 parm caller [] value [eax] modify [eax ebx ecx edx]
@@ -8940,17 +8460,12 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux trace_call_102670 parm caller [] modify [eax ebx ecx edx]
 #pragma aux trace_call_102774 parm caller [] modify [eax ebx ecx edx]
 #pragma aux trace_call_1021f4 modify [eax ebx ecx edx]
-#pragma aux guest_fn_10683c parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_10679c parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_1067cc parm caller [] modify [eax ebx ecx edx]
 #pragma aux set_field_1067cc parm caller [] modify [eax ebx ecx edx]
 #pragma aux init_entries_90a70 modify [eax ebx ecx]
 #pragma aux guest_fn_33630 modify [eax ebx ecx]
-#pragma aux guest_fn_cec00 modify [eax ebx ecx edx esi edi]
 #pragma aux return_zero_10d9e0 modify [eax ebx]
-#pragma aux guest_fn_1027f8 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_9c220 modify [eax ebx ecx edx]
-#pragma aux guest_fn_b4620 modify [eax ebx]
 #pragma aux guest_fn_5c9d4_x modify [eax edx edi]
 #pragma aux dispatch_code_table_a_dcc98 modify [eax ebx ecx edx edi]
 #pragma aux dispatch_code_table_b_dd164 modify [eax ebx ecx edx edi]
@@ -8970,16 +8485,16 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux draw_cursor_ticks_5c9d4 modify [eax edx edi]
 #pragma aux put_block2_feddc modify [eax ebx ecx esi]
 #pragma aux select_shade_table_c47e0 modify [eax ebx ecx]
-#pragma aux load_vertices_c48dc modify [eax ecx esi edi]
+#pragma aux load_vertices_c48dc parm [esi] [ecx] modify [eax ecx esi edi]
 #pragma aux bsearch_10d9e3 modify [eax ebx ecx edx esi]
-#pragma aux build_render_object_d2584 modify [eax ecx esi]
-#pragma aux build_textured_object_d2634 modify [eax ecx esi]
+#pragma aux build_render_object_d2584 parm [esi] [ecx] modify [ecx esi]
+#pragma aux build_textured_object_d2634 parm [esi] [ecx] modify [ecx esi]
 #pragma aux project_if_outside_c46f8 modify [eax ebx ecx edx esi edi]
 #pragma aux split_words_10e08d modify [eax ecx esi edi]
-#pragma aux build_render_list_d2500 modify [eax ecx esi]
-#pragma aux build_render_list_d2704 modify [eax ecx esi]
+#pragma aux build_render_list_d2500 parm [esi] [ecx] modify [ecx esi]
+#pragma aux build_render_list_d2704 parm [esi] [ecx] modify [ecx esi]
 #pragma aux build_render_list_d2c84 modify [eax ecx esi]
-#pragma aux build_render_list_d2d7c modify [eax ecx esi]
+#pragma aux build_render_list_d2d7c parm [esi] [ecx] modify [ecx esi]
 #pragma aux guest_fn_88ff8_x modify [eax edx edi]
 #pragma aux angle_between_88ff8 modify [eax edx edi]
 #pragma aux set_dos_vector_11d614 modify [eax ebx ecx]
@@ -9091,21 +8606,12 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux edit_buffer_key_e6144 parm [eax] value [eax] modify exact [eax]
 #pragma aux update_key_view_3122c parm [] modify exact [eax]
 #pragma aux guest_fn_9d72c_x parm [8087] value [8087] modify [eax]
-#pragma aux guest_fn_b45fa parm [8087] value [8087] modify [eax]
-#pragma aux guest_fn_b45ac parm [8087] value [8087] modify [eax]
-#pragma aux guest_fn_b45a2 parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b427c_x modify exact []
-#pragma aux guest_fn_74fb4 modify [eax]
 #pragma aux update_player_departure_712e8 modify exact [eax]
 #pragma aux fly_runway_approach_7156c modify [eax]
 #pragma aux steer_taxi_route_70a58 modify [eax]
 #pragma aux update_chase_grid_view_6e59c modify exact [eax]
 #pragma aux update_target_view_6f15c modify [eax]
-#pragma aux guest_fn_239ac modify [eax]
-#pragma aux guest_fn_294ec modify [eax]
-#pragma aux guest_fn_24f08 modify [eax]
-#pragma aux guest_fn_257d0 modify [eax]
-#pragma aux guest_fn_25c98 modify [eax]
 #pragma aux update_linked_unit_slots_770d4 parm [eax] modify exact [eax]
 #pragma aux update_current_object_engagement_6c710 parm [] modify exact [eax]
 #pragma aux refresh_scene_formation_37934 parm [eax] modify exact [eax]
@@ -9137,7 +8643,6 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 
 uint16_t guest_fn_bf444(int32_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3); /* 0xbf444, ret 0xc, result AX */
 uint16_t plan_request_pairs_bf444(uint16_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3);
-void guest_fn_7ee8(int32_t index, uint32_t value); /* 0x7ee8 AX/DL */
 void guest_fn_913dc(uint32_t mode, uint32_t value); /* 0x913dc AL/DL */
 void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
@@ -9153,7 +8658,6 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_fn_b59a8 modify [eax ebx ecx edx]
 #pragma aux plan_orbit_route_b59a8 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx] /* ret 0x24 */
 #pragma aux guest_fn_bf444 modify [eax ebx ecx edx]
-#pragma aux guest_fn_7ee8 modify [eax ebx ecx edx]
 #pragma aux guest_fn_913dc modify [eax ebx ecx edx]
 #pragma aux build_waypoint_route_b5d8c modify [eax ebx ecx edx]
 #pragma aux guest_fn_112808_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
@@ -9177,14 +8681,11 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_fn_440f4_e value [ecx] modify [eax ebx edx]
 #pragma aux guest_fn_dc519_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_c8ccc_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_92668 modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_5f588 modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_59420_w modify [eax ebx ecx edx esi edi ebp]
 #pragma aux show_next_arcade_mission modify exact [eax ecx]
 #pragma aux arcEndgameAccept modify exact [eax ecx]
 #pragma aux update_follower_37eac parm routine [eax] /* AX + 12 stack bytes, ret 0xc */
 #pragma aux advance_follower_37fe4 parm routine [eax] /* AX + 8 stack bytes, ret 8 */
-#pragma aux guest_fn_37934 parm [eax] modify [eax]
 #pragma aux guest_fn_dc21c_s parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_dc334_s parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_d86e0_w modify [eax ebx ecx edx esi edi ebp]
@@ -9221,22 +8722,15 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_mode_36_hook parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_a7a1c parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_a79d4 parm routine [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_fc8cc parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_a7b3c parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_c4a50 parm routine [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_a7900 parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_a79d4_ret parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_a7a1c_ret parm routine [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_a7948 parm routine [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_10da50 parm routine [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_c4654 parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_c5d8f parm routine [] modify [eax]
-#pragma aux guest_fn_a7ae0 parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_e6120_s parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_fe710_w parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_fc39c_s parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux renderer_normalize_scene_c4db4 parm routine [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_e3cac parm routine [] modify [eax ebx ecx edx]
 #pragma aux draw_iff_to_buffer_c36b4 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
 #pragma aux guest_fn_c3584 modify [eax ebx ecx edx]
 #pragma aux decode_iff_body_c3584 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
@@ -9280,13 +8774,7 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux draw_scaled_outline_c9a98 parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux draw_centered_outline_c9cac parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux draw_indexed_arc_c9734 parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_c48dc parm [esi] [ecx] modify [eax ecx esi edi]
-#pragma aux guest_fn_d2500 parm [esi] [ecx] modify [ecx esi]
-#pragma aux guest_fn_d2584 parm [esi] [ecx] modify [ecx esi]
-#pragma aux guest_fn_d2634 parm [esi] [ecx] modify [ecx esi]
-#pragma aux guest_fn_d2704 parm [esi] [ecx] modify [ecx esi]
 #pragma aux guest_fn_d2a7c parm [esi] [ecx] modify [ecx esi]
-#pragma aux guest_fn_d2d7c parm [esi] [ecx] modify [ecx esi]
 #pragma aux rotate_view_test_160122 parm routine [] value [eax] modify [eax ebx ecx edx]
 #pragma aux rotate_view_test_160156 parm routine [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_10d63b parm routine [] value [eax] modify [eax ebx ecx edx esi edi ebp]
@@ -9913,7 +9401,6 @@ uint32_t guest_fn_114318(uint32_t driver); /* 0x114318 cdecl */
 #pragma aux guest_fn_1069c8 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_114318 parm caller [] modify [eax ebx ecx edx]
 #pragma aux trace_call_102a98 parm caller [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_106988 parm caller [] modify [eax ebx ecx edx]
 #pragma aux set_and_notify_106988 parm caller [] modify [eax ebx ecx edx]
 #endif
 /* Scene display hooks and their helpers (cockpit_panels.c). */

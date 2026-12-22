@@ -21,7 +21,7 @@ void set_black_palette_d65e8(void)
     uint8_t buf[0x300];
 
     fill_bytes_b3fb0((uint32_t)(uintptr_t)buf, 0, 0x300);
-    guest_fn_d663c((uint32_t)(uintptr_t)buf);
+    apply_palette_d663c((uint32_t)(uintptr_t)buf);
 #endif
 }
 

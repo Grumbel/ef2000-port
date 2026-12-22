@@ -14,7 +14,7 @@ void open_network_service_34140(ef_addr32 selection)
     ef_addr32 window;
     ef_addr32 widget;
 
-    g_selected_network_service = guest_fn_9d4cd(selection + offsetof(ef_network_selection, number)) - 1u;
+    g_selected_network_service = (uint32_t)parse_int(selection + offsetof(ef_network_selection, number)) - 1u;
     if (guest_fn_e1780() == 0) {
         if (guest_fn_e1744(g_selected_network_service) == 0)
             ui_report_missing_record(0x00182d98u);

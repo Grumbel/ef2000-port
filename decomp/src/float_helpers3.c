@@ -27,7 +27,7 @@ double entry_distance_80f4(ef_addr32 context, uint32_t index)
     v[0] = (double)(int32_t)((EF_U32(entry + 0xcu) << 11) + 0x400u) * scale;
     v[1] = (double)(int32_t)((EF_U32(entry + 8u) << 11) + 0x400u) * scale;
     v[2] = 0.0;
-    return guest_fn_b415c(context, ef_guest_address(v));
+    return distance_2d_b415c(context, ef_guest_address(v));
 }
 
 /* 0x8394, 144 bytes. Flag a sub-entry as ahead (1) or behind (0xff) from a direction test. */
@@ -35,7 +35,7 @@ void flag_sub_entry_side_8394(uint8_t index, uint8_t sub)
 {
     ef_addr32 entry = g_route_roster + (uint32_t)index * 34u;
     ef_addr32 rec = EF_U32(entry + 0x16u) + (uint32_t)sub * 56u;
-    double d = guest_fn_b42f0(guest_fn_b4620(EF_F64(0x001a3120u), EF_F64(0x001a3118u)) - EF_F64(rec + 0x18u));
+    double d = wrap_angle_b42f0(atan2_b4620(EF_F64(0x001a3120u), EF_F64(0x001a3118u)) - EF_F64(rec + 0x18u));
 
     if (d >= EF_F64(0x00180420u))
         EF_U8(EF_U32(g_route_roster + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 0xff;
@@ -60,7 +60,7 @@ int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub)
 /* 0x18118, 154 bytes. Toggle the autopilot hint flag when the player is in the right state. */
 void toggle_hint_flag_18118(void)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
 
     if (unit == 0 || g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0
         || g_aid_reference_override != 0 || g_scene_selection_inhibited != 0 || g_player_airborne != 0)
@@ -100,11 +100,11 @@ void init_autopilot_context_1d7a4(ef_addr32 context)
 /* 0x6a5ac, 66 bytes. Helper result for the offset from a position to a unit, or 0.0. */
 double unit_offset_value_6a5ac(ef_addr32 position, int16_t unit)
 {
-    ef_addr32 u = guest_fn_7489c(unit);
+    ef_addr32 u = lookup_filtered_indexed_object(unit);
 
     if (u == 0)
         return 0.0;
-    return guest_fn_b4620(EF_F64(u + 0x51u) - EF_F64(position + 8u), EF_F64(u + 0x49u) - EF_F64(position));
+    return atan2_b4620(EF_F64(u + 0x51u) - EF_F64(position + 8u), EF_F64(u + 0x49u) - EF_F64(position));
 }
 
 /* 0x6a66c, 121 bytes. Distance between two units, or 0.0 when either is missing. */
@@ -112,8 +112,8 @@ double unit_distance_6a66c(int16_t first, int16_t second)
 {
     double v[3];
     double w[3];
-    ef_addr32 a = guest_fn_6a1b4(first);
-    ef_addr32 b = guest_fn_6a1b4(second);
+    ef_addr32 a = lookup_indexed_object(first);
+    ef_addr32 b = lookup_indexed_object(second);
 
     if (a == 0 || b == 0)
         return 0.0;
@@ -123,14 +123,14 @@ double unit_distance_6a66c(int16_t first, int16_t second)
     w[0] = 0.0;
     w[1] = 0.0;
     w[2] = 0.0;
-    return guest_fn_b41bc(ef_guest_address(v), ef_guest_address(w));
+    return distance_3d_b41bc(ef_guest_address(v), ef_guest_address(w));
 }
 
 /* 0x6a6e8, 117 bytes. Difference of two units' weighted axes, stored as three doubles. */
 void unit_axis_difference_6a6e8(ef_addr32 out, int16_t first, int16_t second)
 {
-    ef_addr32 a = guest_fn_6a1b4(first);
-    ef_addr32 b = guest_fn_6a1b4(second);
+    ef_addr32 a = lookup_indexed_object(first);
+    ef_addr32 b = lookup_indexed_object(second);
 
     if (a == 0 || b == 0)
         return;
@@ -155,16 +155,16 @@ void update_camera_state_6bd88(void)
     EF_U32(0x001f7050u) = 0;
     EF_U32(0x001f7054u) = 0x3ff00000u;
     EF_F64(0x001f70c8u) = -g_chase_turn_limit * EF_F64(0x00186404u);
-    guest_fn_6c2a4();
+    update_drag_terms_6c2a4();
     if (EF_U8(g_current_object + 0x18du) == 0)
-        guest_fn_6bee8();
-    guest_fn_6be28();
+        update_player_target_6bee8();
+    follow_target_6be28();
 }
 
 /* 0x84f60, 144 bytes. Double stored in a unit's slot table, or 0.0 when the unit is missing. */
 double unit_slot_value_84f60(int16_t unit, uint8_t slot)
 {
-    ef_addr32 u = guest_fn_7489c(unit);
+    ef_addr32 u = lookup_filtered_indexed_object(unit);
     ef_addr32 base;
     ef_addr32 p;
 
@@ -181,7 +181,7 @@ double unit_slot_value_84f60(int16_t unit, uint8_t slot)
 /* 0x86720, 146 bytes. Sum the weighted entries of the player's slot list into two doubles. */
 void sum_slot_weights_86720(void)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     uint8_t i;
 
     if (unit == 0)

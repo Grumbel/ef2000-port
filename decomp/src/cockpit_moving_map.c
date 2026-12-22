@@ -113,10 +113,10 @@ void draw_cockpit_moving_map(int16_t index)
     char position_label[20];
 
     if (box->background_slot != -1) {
-        uint32_t surface = guest_fn_cd7f0(box->background_slot);
+        uint32_t surface = get_text_slot_cd7f0(box->background_slot);
         if (!surface)
             return;
-        guest_fn_c39f0(surface, 256, 192);
+        enter_scroll_mode_c39f0(surface, 256, 192);
     }
     if (!g_cockpit_map_texture)
         return;

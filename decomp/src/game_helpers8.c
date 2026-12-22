@@ -54,7 +54,7 @@ void draw_grid_3d904(void)
         int16_t x = (int16_t)((i & 0xf) * 10);
         int16_t y = (int16_t)((i >> 4) * 10);
 
-        guest_fn_ceccc(i, x, y, x + 9, y + 9);
+        fill_rect_ceccc(i, x, y, x + 9, y + 9);
     }
 }
 
@@ -68,7 +68,7 @@ uint8_t all_entries_ready_3da24(void)
     if (count == 0)
         return 0;
     for (i = 0; (int16_t)i < (int16_t)count; i++) {
-        if ((guest_fn_a0e98(EF_S16(0x0012b268u + (uint32_t)i * 0x1au)) & 0xffu) != 0)
+        if ((record_flag_bit4(EF_S16(0x0012b268u + (uint32_t)i * 0x1au)) & 0xffu) != 0)
             ready++;
     }
     return ready == EF_U16(0x001a5a86u);
@@ -153,7 +153,7 @@ int32_t max_difference_50770(void)
 /* 0x55784, 97 bytes. Release a unit's slot if it still refers to the unit's target. */
 void release_slot_55784(ef_addr32 message)
 {
-    ef_addr32 unit = guest_fn_7489c(EF_S16(message + 3u));
+    ef_addr32 unit = lookup_filtered_indexed_object(EF_S16(message + 3u));
     ef_addr32 units;
     ef_addr32 record;
     int32_t target;
@@ -167,7 +167,7 @@ void release_slot_55784(ef_addr32 message)
         return;
     EF_U16(record + 0x50u) = 0xff;
     EF_U8(units + (uint32_t)((int32_t)EF_S16(message + 1u) * 0xca) + 0x4fu) -= 1u;
-    guest_fn_2b708(EF_S16(message + 1u));
+    compact_slot_list_2b708(EF_S16(message + 1u));
 }
 
 /* 0x55b80, 79 bytes. */
@@ -178,13 +178,13 @@ void apply_action_55b80(ef_addr32 message)
 
     if (EF_S16(message + 1u) == 0xff)
         return;
-    unit = guest_fn_7489c(EF_S16(message + 1u));
+    unit = lookup_filtered_indexed_object(EF_S16(message + 1u));
     if (unit == 0)
         return;
-    target = guest_fn_87f9c(EF_U8(message + 8u), EF_S16(message + 6u));
+    target = find_ui_linked_tag(EF_U8(message + 8u), EF_S16(message + 6u));
     if (target == 0)
         return;
-    guest_fn_8873c(EF_S16(message + 3u), unit, EF_U8(message + 5u), target);
+    relink_random_objects_8873c(EF_S16(message + 3u), unit, EF_U8(message + 5u), target);
 }
 
 /* 0x562d8, 61 bytes. Bump the per-slot counter of the first record whose key equals value. */

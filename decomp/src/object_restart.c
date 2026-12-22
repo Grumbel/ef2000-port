@@ -30,7 +30,7 @@
  * re-entered with two 0xc events and the scene subject is placed at the object. */
 void restart_object_8d11c(int16_t index)
 {
-    ef_addr32 obj = guest_fn_7489c(index);
+    ef_addr32 obj = lookup_filtered_indexed_object(index);
     ef_addr32 cell;
     int16_t i;
 
@@ -69,7 +69,7 @@ void restart_object_8d11c(int16_t index)
         EF_U8(0x0012d7aau) = 0;
         reset_menu_7eec4();
         cell = EF_U32(WORLD_GRID_BASE) + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
-        guest_fn_7ee8(index, EF_U8(cell + 0x5fu));
+        place_unit_in_formation_7ee8(index, EF_U8(cell + 0x5fu));
         cell = EF_U32(WORLD_GRID_BASE) + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
         /* The original compares the sign-extended side with the zero-extended owner word,
          * so a negative side never matches. Watcom folds the mixed-sign compare into a
@@ -113,7 +113,7 @@ void tilt_page_matrix_8e494(int16_t page)
 {
     uint16_t angles[3];
     uint16_t zero[3];
-    ef_addr32 player = guest_fn_7489c(EF_S32(PLAYER_SLOT) >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object(EF_S32(PLAYER_SLOT) >> 16);
 
     angles[0] = angles[1] = angles[2] = 0;
     zero[0] = zero[1] = zero[2] = 0;
@@ -136,7 +136,7 @@ void tilt_page_matrix_8e494(int16_t page)
 
 static int player_shows_page(int16_t page)
 {
-    ef_addr32 player = guest_fn_7489c(EF_S32(PLAYER_SLOT) >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object(EF_S32(PLAYER_SLOT) >> 16);
 
     return player != 0 && (int16_t)EF_U16(player + OBJ_PAGE) == page;
 }

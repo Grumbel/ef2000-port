@@ -44,7 +44,7 @@ void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d)
     int32_t row;
 
     g_active_page_identifier = (uint16_t)page;
-    table = guest_fn_b3f58((int32_t)page);
+    table = lookup_id_b3f58((int32_t)page);
     g_active_page_record_data = table;
     layout = EF_U32(0x0040d200u + (uint32_t)EF_U16(table) * 4u);
     g_page_point_word_offsets[0] = b;
@@ -56,11 +56,11 @@ void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d)
     if ((EF_U8(layout + 5u) & 1u) != 0) {
         for (column = 0; column < (int32_t)EF_U8(g_active_page_point_data + 1u); column++) {
             for (row = 0; row < 8; row++)
-                guest_fn_a0c04((int32_t)(int16_t)column, (int32_t)(int16_t)row);
+                step_page_value_script_a0c04((int32_t)(int16_t)column, (int32_t)(int16_t)row);
         }
     } else {
         for (column = 0; column < (int32_t)EF_U8(g_active_page_point_data + 1u); column++)
-            guest_fn_a0c04((int32_t)(int16_t)column, 0);
+            step_page_value_script_a0c04((int32_t)(int16_t)column, 0);
     }
 }
 

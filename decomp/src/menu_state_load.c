@@ -64,7 +64,7 @@ uint32_t load_named_state_aad7c(ef_addr32 name)
 	} else {
 		guest_sprintf_a4342(data, 0x0018d7dcu, guest_fn_a7b70_x(), name);
 	}
-	h = guest_fn_a7900(look);
+	h = (uint32_t)open_slot_a7900(look);
 	if (h == 0xffffffffu) {
 		h = open_resource_9ccb8(data);
 		if (h == 0xffffffffu)

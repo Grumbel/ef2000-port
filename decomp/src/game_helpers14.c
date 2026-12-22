@@ -63,15 +63,15 @@ uint32_t read_record_ed80(ef_addr32 dest)
     guest_fn_e810();
     guest_fn_e89c();
     guest_fn_e89c();
-    EF_U32(dest) = guest_fn_e980();
-    EF_U32(dest + 4u) = guest_fn_e980();
-    EF_U16(dest + 0xcu) = (uint16_t)guest_fn_e980();
-    EF_U16(dest + 8u) = (uint16_t)guest_fn_e95c();
-    EF_U16(dest + 0xau) = (uint16_t)guest_fn_e95c();
-    EF_U8(dest + 0x18u) = (uint8_t)guest_fn_ed30();
-    EF_U16(dest + 0x10u) = (uint16_t)guest_fn_e95c();
-    EF_U16(dest + 0x12u) = (uint16_t)guest_fn_e95c();
-    EF_U16(dest + 0x14u) = (uint16_t)guest_fn_e95c();
+    EF_U32(dest) = read_parser_decimal();
+    EF_U32(dest + 4u) = read_parser_decimal();
+    EF_U16(dest + 0xcu) = (uint16_t)read_parser_decimal();
+    EF_U16(dest + 8u) = (uint16_t)read_parser_integer();
+    EF_U16(dest + 0xau) = (uint16_t)read_parser_integer();
+    EF_U8(dest + 0x18u) = (uint8_t)read_parser_enum_19_names();
+    EF_U16(dest + 0x10u) = (uint16_t)read_parser_integer();
+    EF_U16(dest + 0x12u) = (uint16_t)read_parser_integer();
+    EF_U16(dest + 0x14u) = (uint16_t)read_parser_integer();
     if ((int16_t)EF_U16(dest + 0xcu) > 0x3e8)
         EF_U16(dest + 0xcu) = (uint16_t)((int16_t)EF_U16(dest + 0xcu) / 100);
     return 1;

@@ -28,8 +28,8 @@ int32_t formatted_text_width_48c34(uint32_t mode, ef_addr32 fmt, ...)
     if ((uint8_t)mode == 1)
         return (int32_t)text_width_159a0(ef_guest_address(buf));
     if ((uint8_t)mode == 2)
-        return (int32_t)guest_fn_b1b8b(ef_guest_address(buf)) * 6;
-    return (int32_t)(guest_fn_b1b8b(ef_guest_address(buf)) << 3);
+        return (int32_t)strlen_ds(ef_guest_address(buf)) * 6;
+    return (int32_t)(strlen_ds(ef_guest_address(buf)) << 3);
 }
 
 /* 0x3d308, 97 bytes. Draw a formatted string at character cell (col, row) with a one-pixel shadow: col * 8, row * 9 pixels (cdecl, variadic). */
@@ -143,7 +143,7 @@ void update_box_view_97d10(int16_t x1, int16_t x2, int16_t y1, int16_t y2)
     set_view_origin_dc21c((uint32_t)d, (uint32_t)b, (uint32_t)(int32_t)(int16_t)mid_y, (uint32_t)(int32_t)(int16_t)mid_x);
     guest_fn_ce328_w(a, b, c, d);
     guest_fn_dc71b_x((uint32_t)(int32_t)(int16_t)mid_y, (uint32_t)d, (uint32_t)c, (uint32_t)b, (uint32_t)a);
-    guest_fn_cdf48((uint32_t)a, (uint32_t)b, (uint32_t)c, (uint32_t)d);
+    store_four_dwords_17cf9c((uint32_t)a, (uint32_t)b, (uint32_t)c, (uint32_t)d);
 }
 
 /* 0x109dd0, 53 bytes. Copy count rows of len bytes from src to dst, advancing both by the row pitch at 0x1631f4. */
@@ -161,7 +161,7 @@ void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count)
 void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count)
 {
     uint32_t offset = EF_U32(0x00163200u + idx * 4u) + x;
-    copy_rows_109dd0(g_raster_framebuffer + offset, guest_fn_c382c() + offset, len, count);
+    copy_rows_109dd0(g_raster_framebuffer + offset, get_global_c382c() + offset, len, count);
 }
 
 #ifdef EF_DECOMP_NATIVE

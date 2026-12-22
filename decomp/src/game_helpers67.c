@@ -17,7 +17,7 @@ void snapshot_unit_state_7222c(int16_t unit)
         {0xb9, 0x1a2f90}, {0xbd, 0x1a2f94}, {0xc1, 0x1a2ec8}, {0xc5, 0x1a2ecc}, {0xc9, 0x1a2ed0}, {0xcd, 0x1a2ed4},
         {0xd1, 0x1a2f50}, {0xd5, 0x1a2f54}, {0xd9, 0x1a2f48}, {0xdd, 0x1a2f4c}, {0xe1, 0x1a2f70}, {0xe5, 0x1a2f74}
     };
-    ef_addr32 obj = guest_fn_7489c(unit);
+    ef_addr32 obj = lookup_filtered_indexed_object(unit);
     uint32_t i;
 
     if (obj == 0)
@@ -30,7 +30,7 @@ void snapshot_unit_state_7222c(int16_t unit)
 /* 0x6697c, 330 bytes. Pick the cursor mode from the player's selected station kind and the panel mode. */
 void select_cursor_mode_6697c(void)
 {
-    ef_addr32 obj = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     int32_t slot;
     int16_t kind;
 

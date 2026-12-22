@@ -159,12 +159,12 @@ static void configure_tactical_cursor_view(void)
         g_tactical_angles_locked = 0;
 
     if (g_tactical_angles_locked == 1) {
-        guest_fn_c4654(g_scene_last_angles[2], g_scene_last_angles[1], g_scene_last_angles[0]);
+        set_params_and_run_c4654(g_scene_last_angles[2], g_scene_last_angles[1], g_scene_last_angles[0]);
         g_scene_input_triplet.x = g_scene_runtime_triplet[2];
         g_scene_input_triplet.y = g_scene_runtime_triplet[1];
         g_scene_input_triplet.z = g_scene_runtime_triplet[0];
     } else {
-        guest_fn_c4654(-(int32_t)g_palette_index_y, -(int32_t)g_tactical_view_yaw,
+        set_params_and_run_c4654(-(int32_t)g_palette_index_y, -(int32_t)g_tactical_view_yaw,
                         -(int32_t)g_palette_index_x);
         g_scene_input_triplet.x = (uint32_t)g_tactical_view_origin[0] << 8;
         g_scene_input_triplet.y = (uint32_t)g_tactical_view_origin[1] << 8;

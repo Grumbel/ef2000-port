@@ -77,12 +77,12 @@ static ef_addr32 viewed_unit(void)
 	int32_t flight;
 
 	if (VIEW_KIND == 0x3e)
-		unit = guest_fn_7489c(VIEW_TARGET_UNIT);
+		unit = lookup_filtered_indexed_object(VIEW_TARGET_UNIT);
 	if (VIEW_KIND == 0x2d)
-		unit = guest_fn_7489c(VIEW_PLAYER_UNIT);
+		unit = lookup_filtered_indexed_object(VIEW_PLAYER_UNIT);
 	flight = VIEW_FLIGHT;
 	if (flight != 0xff && VIEW_KIND == 0x2b)
-		unit = guest_fn_7489c(INT_AT(FLIGHTS + (uint32_t)(flight * FLIGHT_SIZE),
+		unit = lookup_filtered_indexed_object(INT_AT(FLIGHTS + (uint32_t)(flight * FLIGHT_SIZE),
 				0x4eu + (uint32_t)VIEW_MEMBER * 2u));
 	return unit;
 }
@@ -123,7 +123,7 @@ void draw_unit_debug_page_3f7fc(void)
 	}
 	uppercase_string(part);
 	strcat_9ca57(text, part);
-	other = guest_fn_7489c(INT_AT(unit, 0x41));
+	other = lookup_filtered_indexed_object(INT_AT(unit, 0x41));
 	if (other != 0) {
 		strcat_9ca57(text, 0x00183f5cu);
 		if (other + UNIT_NAME != 0)
@@ -138,7 +138,7 @@ void draw_unit_debug_page_3f7fc(void)
 		guest_sprintf_a4342(part, 0x00183f7cu, (int32_t)INT_AT(unit, 0x168));
 		strcat_9ca57(text, part);
 	} else {
-		target = guest_fn_7489c(INT_AT(unit, 0x144));
+		target = lookup_filtered_indexed_object(INT_AT(unit, 0x144));
 		if (target != 0)
 			append_unit_name(text, part, target);
 	}
@@ -150,7 +150,7 @@ void draw_unit_debug_page_3f7fc(void)
 		EF_U8(text + index) = EF_U8(source + index);
 	guest_sprintf_a4342(part, 0x00183f70u, F64_AT(unit, 0x15a), (uint32_t)U16_AT(unit, 0x158));
 	strcat_9ca57(text, part);
-	target = guest_fn_7489c(INT_AT(unit, 0x156));
+	target = lookup_filtered_indexed_object(INT_AT(unit, 0x156));
 	if (target != 0)
 		append_unit_name(text, part, target);
 	draw_shadowed_text_48c90(0, 0x14, 0xa, text);

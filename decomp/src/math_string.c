@@ -19,8 +19,8 @@ void clear_buffer_dc2c0(void)
 void update_view_scale_dc314(void)
 {
     if (EF_U32(0x0015bdd4u) != 0x100u || EF_U32(0x0015bdd8u) != 0x100u) {
-        guest_fn_dc3d5();
-        guest_fn_ce354();
+        reset_scale_dc3d5();
+        rebuild_clip_planes_ce354();
     }
 }
 
@@ -95,7 +95,7 @@ uint32_t integer_sqrt(uint32_t value)
  * bits 16..30. Returns 0 when the seed pointer is null. */
 uint32_t random_lcg(void)
 {
-    ef_addr32 seed = guest_fn_e2fd5();
+    ef_addr32 seed = get_address_e2fd5();
     uint32_t next;
     if (seed == 0)
         return 0;
@@ -195,7 +195,7 @@ uint8_t apply_record_e5870(ef_addr32 record)
 /* 0xe588c, 25 bytes. As 0xe5870 through 0xe5960. */
 uint8_t apply_record_e588c(ef_addr32 record)
 {
-    guest_fn_e5960(record);
+    compute_rect_e5960(record);
     return clip_against_windows_e52a4(EF_U8(record + 0x10u), 1u);
 }
 
@@ -203,7 +203,7 @@ uint8_t apply_record_e588c(ef_addr32 record)
 ef_addr32 call_e67a0(ef_addr32 object, int16_t x, int16_t y, int16_t z)
 {
     int32_t sum = (int32_t)(int16_t)((int32_t)y + (int32_t)x);
-    guest_fn_e67a0(object, (int32_t)x, sum, (int32_t)z);
+    quicksort_range_e67a0(object, (int32_t)x, sum, (int32_t)z);
     return object;
 }
 
@@ -261,7 +261,7 @@ void store_bytes_46437d(uint8_t first, uint8_t second)
 ef_addr32 allocate_cleared(uint32_t count, uint32_t size)
 {
     uint32_t total = count * size;
-    ef_addr32 block = guest_fn_fc795(total);
+    ef_addr32 block = allocate_heap_fc795(total);
     if (block != 0)
         guest_fn_b3fb0(block, 0, total);
     return block;

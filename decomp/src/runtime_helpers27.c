@@ -118,13 +118,13 @@ void copy_pending_name_6b50(void)
         length = (int16_t)guest_callptr_eax_ret_x(g_resource_size_hook, 0x001971b4u);
         if ((int16_t)length == 0)
             return;
-        EF_U32(0x00197228u) = guest_fn_b3f58((int16_t)guest_fn_b3db0((uint32_t)(length + 1)));
+        EF_U32(0x00197228u) = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
         guest_callptr_eaxedx_x(g_resource_load_hook, 0x001971b4u, EF_U32(0x00197228u));
     } else if (mode == 3) {
         length = (int16_t)guest_fn_b3b90(0x00180380u);
         if ((int16_t)length == 0)
             return;
-        EF_U32(0x00197228u) = guest_fn_b3f58((int16_t)guest_fn_b3db0((uint32_t)(length + 1)));
+        EF_U32(0x00197228u) = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
         guest_fn_b3c04(0x00180380u, EF_U32(0x00197228u));
     } else {
         return;
@@ -142,12 +142,12 @@ uint32_t read_header_list_f198(void)
     read_parser_token();
     header = guest_allocate_parser_text(0xe, 0);
     g_parser_active_buffer = header;
-    EF_U16(g_parser_active_buffer) = (uint16_t)guest_fn_e95c();
-    EF_U16(g_parser_active_buffer + 2u) = (uint16_t)guest_fn_e95c();
-    EF_U16(g_parser_active_buffer + 4u) = (uint16_t)guest_fn_e95c();
-    EF_U16(g_parser_active_buffer + 6u) = (uint16_t)guest_fn_e95c();
+    EF_U16(g_parser_active_buffer) = (uint16_t)read_parser_integer();
+    EF_U16(g_parser_active_buffer + 2u) = (uint16_t)read_parser_integer();
+    EF_U16(g_parser_active_buffer + 4u) = (uint16_t)read_parser_integer();
+    EF_U16(g_parser_active_buffer + 6u) = (uint16_t)read_parser_integer();
     header = g_parser_active_buffer;
-    EF_U16(header + 8u) = (uint16_t)guest_fn_e95c();
+    EF_U16(header + 8u) = (uint16_t)read_parser_integer();
     if ((int16_t)EF_U16(header + 4u) > 0) {
         int32_t count = (int32_t)EF_U32(header + 2u) >> 16;
 
@@ -159,7 +159,7 @@ uint32_t read_header_list_f198(void)
         ef_addr32 entry = EF_U32(g_parser_active_buffer + 0xau) + (uint32_t)((int32_t)i * 0x2c);
 
         i++;
-        guest_fn_f13c(entry);
+        read_record_f13c(entry);
     }
     return 1;
 }
@@ -176,12 +176,12 @@ uint32_t read_record_header_f604(ef_addr32 record)
     EF_U8(record + 9u) = (uint8_t)read_parser_enum_two_families();
     EF_U16(0x00197abau) = EF_U8(record + 9u);
     EF_U8(record + 0xbu) = (uint8_t)read_parser_enum();
-    EF_U8(record + 0xau) = (uint8_t)guest_fn_eaf8();
+    EF_U8(record + 0xau) = (uint8_t)read_parser_enum_30_names();
     EF_U16(0x00197abcu) = EF_U8(record + 0xau);
     EF_U8(record + 0xcu) = (uint8_t)read_parser_enum_10_names();
-    EF_U16(record + 0xeu) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 0x10u) = (uint16_t)guest_fn_e95c();
-    count = guest_fn_e95c() & 0xffu;
+    EF_U16(record + 0xeu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0x10u) = (uint16_t)read_parser_integer();
+    count = (uint32_t)read_parser_integer() & 0xffu;
     EF_U8(record + 0x12u) = (uint8_t)count;
     EF_U32(record + 0x13u) = guest_allocate_parser_text(count * 124u, count);
     while (i < EF_U8(record + 0x12u)) {
@@ -201,7 +201,7 @@ uint32_t read_point_list_fb10(ef_addr32 list)
 
     read_parser_line();
     read_parser_token();
-    count = (int16_t)guest_fn_e95c();
+    count = (int16_t)read_parser_integer();
     EF_U16(list) = (uint16_t)count;
     EF_U32(list + 2u) = guest_allocate_parser_text((uint32_t)(count * 25), 0);
     if (EF_U32(list + 2u) == 0)
@@ -236,9 +236,9 @@ uint32_t read_polyline_list_fbcc(ef_addr32 record)
     read_parser_line();
     read_parser_token();
     read_parser_token();
-    EF_U16(record + 4u) = (uint16_t)guest_fn_e95c();
-    EF_U16(record) = (uint16_t)guest_fn_e95c();
-    EF_U16(record + 2u) = (uint16_t)guest_fn_e95c();
+    EF_U16(record + 4u) = (uint16_t)read_parser_integer();
+    EF_U16(record) = (uint16_t)read_parser_integer();
+    EF_U16(record + 2u) = (uint16_t)read_parser_integer();
     EF_U32(record + 6u) = guest_allocate_parser_text((uint32_t)(((int32_t)EF_U32(record + 2u) >> 16) * 6), 0);
     if (EF_U32(record + 6u) == 0)
         guest_fatal_arg(0x001810ecu, EF_U32(record + 2u) >> 16);
@@ -260,11 +260,11 @@ uint32_t read_group_header_fc54(ef_addr32 group)
 
     read_parser_line();
     read_parser_token();
-    EF_U8(group + 0x1bu) = (uint8_t)guest_fn_ec8c();
-    EF_U16(group + 0x1cu) = (uint16_t)guest_fn_e95c();
+    EF_U8(group + 0x1bu) = (uint8_t)read_parser_enum_106_names();
+    EF_U16(group + 0x1cu) = (uint16_t)read_parser_integer();
     /* ORIGINAL BUG: the byte at +0x1b is overwritten by the next number. */
-    EF_U8(group + 0x1bu) = (uint8_t)guest_fn_e95c();
-    EF_U16(group + 0x1eu) = (uint16_t)guest_fn_e95c();
+    EF_U8(group + 0x1bu) = (uint8_t)read_parser_integer();
+    EF_U16(group + 0x1eu) = (uint16_t)read_parser_integer();
     read_parser_line();
     read_parser_six_field_record(group + 9u);
     EF_U32(group + 0x20u) = guest_allocate_parser_text((uint32_t)(((int32_t)EF_U32(group + 0x1cu) >> 16) * 10), 0);
@@ -287,13 +287,13 @@ ef_addr32 find_unique_node_ffb4(ef_addr32 name, ef_addr32 head)
     int16_t matches = 0;
 
     for (node = EF_U32(head); node != 0; node = EF_U32(node + 4u)) {
-        if (guest_fn_a4380(name, EF_U32(node + 0xcu)) == 0)
+        if ((uint32_t)guest_strcmp(name, EF_U32(node + 0xcu)) == 0)
             matches++;
     }
     if (matches != 1)
         guest_report_parser_enum_error(0x00181220u, name, (uint32_t)(int32_t)matches);
     for (node = EF_U32(head); node != 0; node = EF_U32(node + 4u)) {
-        if (guest_fn_a4380(name, EF_U32(node + 0xcu)) == 0)
+        if ((uint32_t)guest_strcmp(name, EF_U32(node + 0xcu)) == 0)
             return node;
     }
     return 0;

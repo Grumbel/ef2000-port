@@ -171,8 +171,8 @@ void calculate_contact_load_11c584(ef_addr32 force_address, ef_addr32 moment_add
     drag_load = square_double_b3fd0(speed) * density * profile[0] * drag;
     lateral_moment = square_double_b3fd0(speed) * density * profile[0] * profile[1] * zero;
     moment[0] = square_double_b3fd0(speed) * density * profile[0] * profile[2] * moment_coefficient;
-    cosine = guest_fn_b45a2(incidence);
-    sine = guest_fn_b45ac(incidence);
+    cosine = cos_b45a2(incidence);
+    sine = sin_b45ac(incidence);
     force[0] = -cosine * drag_load + lift_load * sine;
     force[1] = 0.0;
     force[2] = -lift_load * cosine + -sine * drag_load;

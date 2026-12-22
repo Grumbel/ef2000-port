@@ -14,13 +14,13 @@ void plot_trail_3cc94(ef_addr32 start)
     uint32_t first;
     uint32_t second;
 
-    guest_fn_3cc28(start);
+    normalize_script_line_endings(start);
     if (EF_U8(start) == 0)
         return;
     do {
-        cursor = guest_fn_3c994(cursor);
-        first = guest_fn_9d4cd(EF_U32(0x001a2e8cu));
-        second = guest_fn_9d4cd(EF_U32(0x001a2e90u));
+        cursor = parse_table_line_3c994(cursor);
+        first = (uint32_t)parse_int(EF_U32(0x001a2e8cu));
+        second = (uint32_t)parse_int(EF_U32(0x001a2e90u));
         store_plane_pixel_3c94c((int16_t)first, (int16_t)second, (int16_t)((int32_t)EF_U32(0x001a2ea0u) >> 16));
     } while (EF_U8(cursor) != 0);
 }
@@ -29,37 +29,37 @@ void plot_trail_3cc94(ef_addr32 start)
 void init_screen_413b0(void)
 {
     if (g_map_sprite_sheet == 0) {
-        uint32_t handle = guest_fn_b3db0(0x4b000u);
+        uint32_t handle = take_pool_block_b3db0(0x4b000u);
 
-        g_map_sprite_sheet = guest_fn_b3f58((int32_t)(int16_t)handle);
+        g_map_sprite_sheet = lookup_id_b3f58((int32_t)(int16_t)handle);
     }
-    guest_fn_c36b4(0x001843fcu, 0, 0, 0x280, 0x1e0, g_map_sprite_sheet);
+    draw_iff_to_buffer_c36b4(0x001843fcu, 0, 0, 0x280, 0x1e0, g_map_sprite_sheet);
 }
 
 /* 0x507dc, 23 bytes. */
 void refresh_widget_507dc(void)
 {
-    ef_addr32 widget = guest_fn_a46cc(0x00184eccu);
+    ef_addr32 widget = find_named_or_abort_a46cc(0x00184eccu);
 
-    guest_fn_a4cb4(EF_U8(widget + 0x10u));
+    activate_widget_a4cb4(EF_U8(widget + 0x10u));
 }
 
 /* 0x50e84, 69 bytes. Wait for a key other than 0x3b with a long enough name, then handle it. */
 uint32_t wait_command_50e84(void)
 {
     for (;;) {
-        guest_fn_50ca4();
+        copy_next_text_line();
         if (g_text_line_buffer[0] == 0x3bu)
             continue;
-        if (guest_fn_b1b8b(0x001a5986u) < 3u)
+        if (strlen_ds(0x001a5986u) < 3u)
             continue;
         break;
     }
-    guest_fn_50d04();
+    next_token_50d04();
     EF_U8(0x00127d30u) = 0;
     if ((text_ends_with_colon_50dc8() & 0xffffu) != 0)
         return 0;
-    guest_fn_50d9c();
+    transform_string_1a5968();
     return 1;
 }
 

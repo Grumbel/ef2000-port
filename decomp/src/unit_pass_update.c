@@ -60,7 +60,7 @@ void update_unit_pass_8d3d4(int16_t unit)
             advance_object_position_724a8((uint32_t)(int32_t)unit, object);
     }
     if (locally_owned(object) && (EF_U8(object + OBJECT_FLAGS) & 8u) == 0u && g_world_grid_mode == 1u) {
-        guest_fn_548e0((int32_t)unit);
+        send_unit_state_548e0((int32_t)unit);
         EF_U8(object + OBJECT_STATE_BITS) &= 0xdfu;
     }
     source = EF_U32(object + OBJECT_PANEL_SOURCE);

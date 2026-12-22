@@ -35,5 +35,5 @@ void set_record_name_a7510(ef_addr32 record, ef_addr32 name)
     }
     /* ORIGINAL BUG: an error callback that returns still permits the
      * unchecked copy, including after failed allocation or overflow. */
-    guest_fn_9d749(EF_U32(record + 0x27u), name);
+    copy_string_9d749(EF_U32(record + 0x27u), name);
 }

@@ -157,7 +157,7 @@ static double show_percent(ef_addr32 screen, ef_addr32 widget, int16_t degrees, 
     double value;
 
     guest_sprintf_a4342(ef_guest_address(text), PERCENT_FORMAT, (double)degrees * PER_DEGREE * PERCENT);
-    value = guest_fn_9d55d(ef_guest_address(text), 0);
+    value = parse_decimal_9d55d(ef_guest_address(text), 0);
     strcat_9ca57(ef_guest_address(text), PERCENT_SUFFIX);
     show_widget_a7588(find_widget_checked_a78bc(screen, widget), ef_guest_address(text));
     return value;

@@ -34,7 +34,7 @@ uint32_t renderer_stream_saved_esp(void)
     return 0x3ffdd00u;
 }
 
-void guest_fn_c48dc(ef_addr32 src, uint32_t count)
+void load_vertices_c48dc(ef_addr32 src, uint32_t count)
 {
     ++vertices_calls;
     source_seen = src;
@@ -66,17 +66,17 @@ static void observe_dispatch(uint32_t list, uint32_t count, uint32_t target)
     depth_seen = EF_U32(0x159084u);
 }
 
-void guest_fn_d2584(ef_addr32 list, uint32_t count)
+void build_render_object_d2584(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2584u);
 }
 
-void guest_fn_d2634(ef_addr32 list, uint32_t count)
+void build_textured_object_d2634(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2634u);
 }
 
-void guest_fn_d2704(ef_addr32 list, uint32_t count)
+void build_render_list_d2704(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2704u);
 }
@@ -86,12 +86,12 @@ void guest_fn_d2a7c(ef_addr32 list, uint32_t count)
     observe_dispatch(list, count, 0xd2a7cu);
 }
 
-void guest_fn_d2d7c(ef_addr32 list, uint32_t count)
+void build_render_list_d2d7c(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2d7cu);
 }
 
-void guest_fn_d2500(ef_addr32 list, uint32_t count)
+void build_render_list_d2500(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2500u);
 }

@@ -15,7 +15,7 @@ void enter_mode_1a358(uint32_t stack_arg)
     /* The flag is stored before the call. */
     EF_U16(0x00122c78u) = 1;
     guest_fn_d6340_x(stack_arg, stack_arg, stack_arg);
-    guest_fn_d663c(0x001f74e0u);
+    apply_palette_d663c(0x001f74e0u);
 }
 
 /* 0x1a390, 57 bytes. Leave the mode: restore the saved driver parameters and refresh its table. */
@@ -25,7 +25,7 @@ void leave_mode_1a390(void)
         return;
     guest_fn_d6340_x(EF_U32(0x00122c6cu), EF_U32(0x00122c70u), EF_U32(0x00122c74u));
     EF_U16(0x00122c78u) = 0;
-    guest_fn_d663c(0x001f74e0u);
+    apply_palette_d663c(0x001f74e0u);
 }
 
 /* 0x3dccc, 56 bytes. Reset the drivers and step the four channels, then refresh the matching table. */
@@ -33,12 +33,12 @@ void reset_channels_3dccc(void)
 {
     uint32_t i;
 
-    guest_fn_d65e8();
+    set_black_palette_d65e8();
     for (i = 0; i < 4; i++) {
         guest_fn_dc2c0_x(0, i);
         guest_fn_dc280_x(0, i + 1);
     }
-    guest_fn_d663c(g_alternate_palette_active == 0 ? 0x001f74e0u : 0x00425190u);
+    apply_palette_d663c(g_alternate_palette_active == 0 ? 0x001f74e0u : 0x00425190u);
 }
 
 /* 0xbc421, 47 bytes. Find the list node with the given key and open it; -1 when absent. */

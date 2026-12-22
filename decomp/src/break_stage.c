@@ -87,9 +87,9 @@ void run_break_stage_257d0(uint8_t side)
 		if ((uint16_t)g_watched_unit == EF_U16(g_current_object + OBJECT_TARGET))
 			raise_event(side == 1u ? 0x1c : 0x1d);
 		leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
-		if (leader == 0u && guest_fn_6aeb4(CURRENT_INDEX) == 0u)
+		if (leader == 0u && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
 			update_current_mode_2546c();
-		if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && guest_fn_6aeb4(CURRENT_INDEX) == 0u)
+		if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
 			update_current_mode_2546c();
 		EF_U8(g_current_object + OBJECT_STAGE)++;
 		break;

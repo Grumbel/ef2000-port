@@ -43,7 +43,7 @@ void advance_player_frame_53ecc(void)
 	EF_U32(PREVIOUS_POSITION) = EF_U32(POSITION + 8);
 	EF_U32(PREVIOUS_POSITION + 8) = EF_U32(POSITION);
 	guest_fn_819b0_x();
-	EF_F64(GROUND_HEIGHT) = guest_fn_82478(EF_S16(PLAYER_UNIT_WORD), HEIGHT_PROBE_DEPTH);
+	EF_F64(GROUND_HEIGHT) = terrain_pitch_limit_82478(EF_S16(PLAYER_UNIT_WORD), HEIGHT_PROBE_DEPTH);
 
 	if (EF_U8(REPLAY_ACTIVE) != 0) {
 		step_replay_drift();

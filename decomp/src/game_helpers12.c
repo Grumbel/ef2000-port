@@ -35,7 +35,7 @@ static void put_params(uint8_t *bytes, uint32_t offset)
 /* 0x54688, 53 bytes. Mark the unit as pending (0xfe) and send command 0x0d. */
 void send_unit_pending_54688(int16_t unit_id, uint8_t value)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     uint8_t bytes[4] = {0};
 
     if (unit == 0)
@@ -149,7 +149,7 @@ void send_unit_params_55e94(int16_t unit_id, uint8_t kind)
 {
     uint8_t bytes[0x10] = {0};
 
-    if (guest_fn_7489c((int32_t)unit_id) == 0)
+    if (lookup_filtered_indexed_object((int32_t)unit_id) == 0)
         return;
     bytes[0] = 0x23;
     put16(bytes, 1, (uint16_t)unit_id);
@@ -192,11 +192,11 @@ void send_player_57_570c8(void)
 {
     uint8_t bytes[2];
 
-    guest_fn_78aa8(0x0012f3d3u);
+    configure_navigation_record(0x0012f3d3u);
     bytes[0] = 0x37;
     bytes[1] = g_world_grid_marker;
     emit_command_packet(bytes, sizeof(bytes));
-    guest_fn_a3f30();
+    flush_pending_bytes_a3f30();
 }
 
 /* 0x5674c, 321 bytes: apply a 0x14-byte unit status packet. PACKET holds

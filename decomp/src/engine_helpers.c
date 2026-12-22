@@ -28,15 +28,15 @@ void reset_view_c4105(void)
 void redraw_ca17c(void)
 {
     g_ui_state_byte_13725c = 1;
-    guest_fn_dc2c0();
+    clear_buffer_dc2c0();
     if (EF_U8(0x0015b5fau) != 0)
-        guest_fn_d65e8();
+        set_black_palette_d65e8();
     else
-        guest_fn_d663c(0x004195d0u);
-    guest_fn_a6038();
+        apply_palette_d663c(0x004195d0u);
+    redraw_entries_a6038();
     g_ui_state_byte_13725d = 0;
     g_ui_state_byte_13725c = 0;
-    guest_fn_abde4();
+    run_entry_callbacks_abde4();
     present_frame_c9fc4();
 }
 
@@ -73,7 +73,7 @@ uint32_t pick_variant_cc894(uint8_t code)
         return 3;
     if (code == 0x0b || code == 0x56)
         return 2;
-    return ((guest_fn_a45b3() & 0xffffu) % 2u) + 1u;
+    return ((step_generator_a45b3() & 0xffffu) % 2u) + 1u;
 }
 
 /* 0xcd150, 113 bytes. Open a numbered entry in the progress resource. */
@@ -85,12 +85,12 @@ uint8_t open_entry_cd150(int16_t number)
     table = guest_fn_a1a40_key(0x0018f560u);
     if (table == 0)
         return 0;
-    entry = guest_fn_a1a90((int32_t)number, table);
+    entry = find_page_pair_a1a90((int32_t)number, table);
     if (entry == 0)
         return 0;
     EF_U32(0x0015b628u) = entry;
-    EF_U32(0x0041f700u) = guest_fn_a0de0((int32_t)number, 0);
-    EF_U32(0x0041f704u) = guest_fn_a1a10((int32_t)number);
+    EF_U32(0x0041f700u) = select_page_slot_a0de0((int32_t)number, 0);
+    EF_U32(0x0041f704u) = record_entry_address((int32_t)number);
     EF_U16(0x0041f708u) = (uint16_t)number;
     return EF_U16(EF_U32(0x0015b628u)) != 0;
 }
@@ -140,7 +140,7 @@ void install_handlers_d1f10(void)
 void count_hit_d37f4(ef_addr32 object)
 {
     ef_addr32 cell = EF_U32(EF_U32(object + 0x4cu) + 4u);
-    uint32_t hit = (uint8_t)guest_fn_c3f50(EF_S32(cell + 0x18u) >> 16, EF_S32(cell + 0x1cu) >> 16) ==
+    uint32_t hit = (uint8_t)read_buffer_byte(EF_S32(cell + 0x18u) >> 16, EF_S32(cell + 0x1cu) >> 16) ==
                    EF_U32(0x00159144u) + 0xe0u;
     uint32_t total = EF_U32(0x00420a54u) + hit;
     EF_U32(0x004209ccu) = EF_U32(0x004209ccu) + total;

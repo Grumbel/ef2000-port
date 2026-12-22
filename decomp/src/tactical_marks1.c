@@ -188,7 +188,7 @@ void draw_path_segments_f3610(uint32_t index)
 {
     uint32_t rec = (uint32_t)((int32_t)(int16_t)index * 0x2a);
     int16_t i;
-    guest_fn_c39ac();
+    leave_scroll_mode_c39ac();
     call_e9a24_c386c();
     for (i = 0; (int32_t)i < (int32_t)EF_S16(rec + 0x484be0u) - 1; i++) {
         uint32_t p = rec + (uint32_t)(int32_t)i * 4u;
@@ -199,15 +199,15 @@ void draw_path_segments_f3610(uint32_t index)
                          EF_U8(0x00161e10u + (uint32_t)(int32_t)g_path_animation_stage),
                          (uint32_t)(int32_t)EF_S16(0x00161e1cu));
     }
-    guest_fn_dc250();
-    guest_fn_c3990();
-    guest_fn_dd8dc();
+    toggle_page_dc250();
+    select_buffer_15b758();
+    save_and_draw_block_dd8dc();
 }
 
 /* 0x85f78, 148 bytes. Starting after the current slot (byte +0x1d7) of the player's unit, scan its 20 three-byte slots (+0x198) cyclically for one of class key whose count word (+0x19c) is non-zero and whose type byte is not 0x21/0x22. Returns the slot, 0x13 (after storing key at 0x12bd25) or 0x14 for none. */
 uint16_t next_matching_slot_85f78(uint32_t key)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_watched_unit);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_watched_unit);
     int16_t slot;
     key &= 0xffu;
     if ((EF_U32(unit + 0x1d4u) >> 24) == 0x14u)
@@ -243,7 +243,7 @@ void select_page_9e3f8(uint32_t page)
     ef_addr32 obj, entry;
     uint32_t i, j;
     g_active_page_identifier = (uint16_t)page;
-    obj = (uint32_t)guest_fn_b3f58((int32_t)(int16_t)page);
+    obj = (uint32_t)lookup_id_b3f58((int32_t)(int16_t)page);
     entry = EF_U32(0x0040d200u + (uint32_t)EF_U16(obj) * 4u);
     g_active_page_record_data = obj;
     if (EF_U8(entry + 5u) & 1u) {
@@ -306,7 +306,7 @@ void set_clip_and_shade_c9238(uint32_t a, uint32_t b, uint32_t c, uint32_t d, ui
 /* 0x74ed8, 219 bytes. Randomly raise the twelve 0..100 counters (+0x18e) of the object found for key by up to n, redrawing its entries first when the counter is zero and the object is not flagged 4 or 8. */
 void raise_random_counters_74ed8(uint32_t key, uint32_t n)
 {
-    ef_addr32 obj = guest_fn_7489c((int32_t)(int16_t)key);
+    ef_addr32 obj = lookup_filtered_indexed_object((int32_t)(int16_t)key);
     uint32_t j;
     if (obj == 0u || (int16_t)n <= 0)
         return;
@@ -331,7 +331,7 @@ void draw_indicator_22f28(uint32_t index)
     int32_t idx = (int16_t)index;
     uint32_t rec = (uint32_t)(idx * 10);
     int32_t px, py;
-    if (guest_fn_cd7f0(EF_S32(rec + 0x127a9du) >> 24) == 0u)
+    if (get_text_slot_cd7f0(EF_S32(rec + 0x127a9du) >> 24) == 0u)
         return;
     if (EF_U8(0x001a81d8u + (uint32_t)(idx - (idx > 2 ? 5 : 0))) == 0u)
         return;

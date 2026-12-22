@@ -11,7 +11,7 @@
 void copy_rows_from_screen_109e08(uint32_t x, uint32_t idx, uint32_t len, int32_t count)
 {
     uint32_t offset = EF_U32(0x00163200u + idx * 4u) + x;
-    copy_rows_109dd0(guest_fn_c382c() + offset, g_raster_framebuffer + offset, len, count);
+    copy_rows_109dd0(get_global_c382c() + offset, g_raster_framebuffer + offset, len, count);
 }
 
 /* 0xe5114, 88 bytes. Copy every rectangle of the list at 0x43399e (8-byte entries, count in the word at 0x433eac) from the screen into the backing buffer. */

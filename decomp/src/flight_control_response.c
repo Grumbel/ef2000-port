@@ -355,7 +355,7 @@ static void update_approach_pitch(double requested)
 
     if (g_approach_horizontal_range > g_approach_distance_scale)
         feedforward = fabs((sin_b45ac(g_control_roll_angle) * g_approach_gravity) *
-            guest_fn_b45fa(g_control_roll_angle) / g_sink_height_before);
+            tan_b45fa(g_control_roll_angle) / g_sink_height_before);
     else
         feedforward = 0.0;
 

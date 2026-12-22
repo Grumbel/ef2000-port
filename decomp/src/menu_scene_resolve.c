@@ -16,15 +16,15 @@ void resolve_scene_groups_aa350(void)
         for (j = 0u; (int32_t)(int16_t)j < (int32_t)EF_U16(group + 12u); ++j) {
             uint8_t opcode = EF_U8(node);
             if (opcode == 3u) {
-                if (guest_fn_aa2f8(EF_U32(node + 9u)) != 0u) {
+                if ((uint16_t)position_out_of_range_aa2f8(EF_U32(node + 9u)) != 0u) {
                     guest_callptr3_x(g_gui_error_hook, 0x18d888u,
                                      (uint32_t)(int32_t)(int16_t)i,
                                      (uint32_t)(int32_t)(int16_t)j);
                 }
                 resolve_child_aa2b4(EF_U32(node + 9u));
-                guest_fn_aa198(EF_U32(node + 9u));
+                resolve_link_at_1(EF_U32(node + 9u));
             } else if (opcode == 10u) {
-                guest_fn_aa1c0(EF_U32(node + 9u));
+                resolve_link_at_0(EF_U32(node + 9u));
             }
             node = EF_U32(node + 1u);
         }

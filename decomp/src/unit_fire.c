@@ -105,10 +105,10 @@ void fire_unit_weapons_294ec(int16_t index)
 	int8_t kind;
 	double cone;
 
-	unit = guest_fn_7489c(index);
+	unit = lookup_filtered_indexed_object(index);
 	if (unit == 0u)
 		return;
-	target = guest_fn_7489c(EF_S16(unit + UNIT_TARGET));
+	target = lookup_filtered_indexed_object(EF_S16(unit + UNIT_TARGET));
 	if (target == 0u)
 		return;
 

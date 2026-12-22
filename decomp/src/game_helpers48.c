@@ -18,7 +18,7 @@ void step_object_883cc(ef_addr32 object)
     }
     refresh_object_child_slot(object);
     if (g_world_grid_mode != 0 && (EF_U8(object + 0x67u) & 1u) == 0)
-        guest_fn_55aac(object);
+        send_record_state_55aac(object);
     EF_U32(object + 0x1au) = EF_U32(object);
     EF_U32(object + 0x1eu) = EF_U32(object + 4u);
     EF_U32(object + 0x22u) = EF_U32(object + 8u);
@@ -43,23 +43,23 @@ void step_objects_8846c(void)
     do {
         next = EF_U32(object + 0x34u);
         if (g_world_grid_mode != 0 && g_world_grid_marker != EF_U8(object + 0x50u))
-            guest_fn_89e08(object);
+            advance_object_89e08(object);
         else
             step_object_883cc(object);
         check_object_contact_88134(object);
-        guest_fn_88574(object);
+        track_closest_link_88574(object);
         if (EF_U8(object + 0x58u) != 0) {
             EF_S32(0x0020f16cu) = EF_S32(object) >> 8;
             EF_S32(0x0020f170u) = EF_S32(object + 4u) >> 8;
             EF_S32(0x0020f174u) = EF_S32(object + 8u) >> 8;
-            if ((int32_t)guest_fn_237c8(0x0020f16cu) < 0xfa0) {
+            if ((int32_t)translate_and_call_237c8(0x0020f16cu) < 0xfa0) {
                 EF_U16(object + 0x78u) = EF_U16(object + 0xcu);
                 EF_U16(object + 0x7au) = EF_U16(object + 0xeu);
                 EF_U16(object + 0x7cu) = EF_U16(object + 0x10u);
                 EF_U32(object + 0x6au) = EF_U32(object);
                 EF_U32(object + 0x6eu) = EF_U32(object + 4u);
                 EF_U32(object + 0x72u) = EF_U32(object + 8u);
-                guest_fn_80b14(object + 0x68u);
+                register_update_message_80b14(object + 0x68u);
             }
         }
         object = next;
@@ -69,7 +69,7 @@ void step_objects_8846c(void)
 /* 0x8cc40, 171 bytes. Set a unit's base speed from its type and add 2 when the trigger fires. */
 void set_unit_speed_8cc40(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     uint8_t speed;
 
     if (unit == 0)
@@ -78,7 +78,7 @@ void set_unit_speed_8cc40(int16_t unit_id)
     EF_U8(unit + 0x140u) = speed;
     if (EF_U8(unit + 0x2au) == 0)
         EF_U8(g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) = speed;
-    if ((guest_fn_2949c((int32_t)unit_id, 0x23u) & 0xffu) != 0xffu) {
+    if (((uint32_t)query_indexed_object_feature((int32_t)unit_id, 0x23u) & 0xffu) != 0xffu) {
         EF_U8(unit + 0x140u) = (uint8_t)(EF_U8(unit + 0x140u) + 2u);
         if (EF_U8(unit + 0x2au) == 0)
             EF_U8(g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) =
@@ -96,7 +96,7 @@ void check_cell_trigger_8d030(void)
 
     if (g_palette_in_cloud != 0)
         return;
-    unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     if (unit == 0)
         return;
     if ((EF_U8(unit + 0x24u) & 4u) != 0 || (EF_U8(unit + 0x24u) & 8u) != 0 || EF_U8(unit + 0x18du) == 0)
@@ -105,7 +105,7 @@ void check_cell_trigger_8d030(void)
     pos[1] = EF_S32(unit + 4u) >> 8;
     pos[2] = EF_S32(unit + 8u) >> 8;
     cell = read_plane_cell(0, EF_S32(unit) >> 0x13, EF_S32(unit + 8u) >> 0x13);
-    value = guest_fn_39744((int16_t)cell, (uint16_t)pos[0], (int16_t)((uint32_t)pos[1] >> 0), 0) & 0xffu;
+    value = (uint32_t)centre_view_sample_39744((int16_t)cell, (uint16_t)pos[0], (int16_t)((uint32_t)pos[1] >> 0), 0) & 0xffu;
     if (value >= 0x70 && value <= 0x8f)
-        guest_fn_8cd78((int32_t)g_grid_secondary_selector >> 16);
+        reset_object_position_8cd78((int32_t)g_grid_secondary_selector >> 16);
 }

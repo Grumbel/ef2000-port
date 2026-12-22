@@ -56,7 +56,7 @@ void update_engine_thrust_119be0(void)
 	if (EF_U8(ENGINE_MODE) == 1u) {
 		if (EF_F64(SPOOL) >= 0.6 && !(EF_F64(SPOOL) > 0.9))
 			EF_F64(THRUST) =
-			    guest_fn_b3fd0((EF_F64(SPOOL) + -0.6) * 3.333333333333333) * (EF_F64(MAX_DRY_THRUST) * 0.5);
+			    square_double_b3fd0((EF_F64(SPOOL) + -0.6) * 3.333333333333333) * (EF_F64(MAX_DRY_THRUST) * 0.5);
 		else if (EF_F64(SPOOL) > 0.9)
 			EF_F64(THRUST) = ((EF_F64(SPOOL) + -0.9) * 10.0 + 1.0) * (EF_F64(MAX_DRY_THRUST) * 0.5);
 		else
@@ -87,10 +87,10 @@ void update_engine_thrust_119be0(void)
 	EF_F64(THRUST) = EF_F64(THRUST) * output * 0.5;
 	thrust = EF_F64(THRUST);
 	if (EF_U8(VECTORED) != 0u) {
-		sin_a = guest_fn_b45ac(EF_F64(0x00432768u));
-		sin_b = guest_fn_b45ac(EF_F64(0x004327f0u));
+		sin_a = sin_b45ac(EF_F64(0x00432768u));
+		sin_b = sin_b45ac(EF_F64(0x004327f0u));
 		EF_F64(FORCE_X) =
-		    (guest_fn_b45a2(EF_F64(0x00432768u)) + guest_fn_b45a2(EF_F64(0x004327f0u))) * thrust * 0.5;
+		    (cos_b45a2(EF_F64(0x00432768u)) + cos_b45a2(EF_F64(0x004327f0u))) * thrust * 0.5;
 		side = (sin_a + sin_b) * -thrust;
 		EF_F64(FORCE_Z) = side * 0.5;
 		EF_F64(MOMENT_PITCH) = thrust * (sin_a - sin_b) * EF_F64(0x00432780u) * 0.5;

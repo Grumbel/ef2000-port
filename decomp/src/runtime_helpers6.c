@@ -10,7 +10,7 @@
 /* 0x9ddfc, 10 bytes. Call 0x9de08 with a zero second argument. */
 uint32_t call_9de08_9ddfc(ef_addr32 text)
 {
-    return guest_fn_9de08(text, 0);
+    return load_page_9de08(text, 0);
 }
 
 /* 0xa28f2, 7 bytes. Absolute value. */
@@ -61,7 +61,7 @@ uint32_t get_global_c382c(void)
 int32_t random_modulo_b55a4(ef_addr32 record)
 {
     int32_t divisor = (int32_t)EF_U32(record + 2u) >> 16;
-    uint32_t value = guest_fn_a45b3() & 0xffffu;
+    uint32_t value = step_generator_a45b3() & 0xffffu;
 
     /* A zero divisor faults in the original (divide error). */
     return (int32_t)value % divisor;

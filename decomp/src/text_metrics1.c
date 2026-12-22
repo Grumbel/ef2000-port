@@ -21,7 +21,7 @@ static uint32_t formatted_width_common(ef_addr32 fmt, va_list ap, uint32_t shift
 #endif
     if (g_tactical_display_mode == 0u)
         return text_width_159a0(ef_guest_address(buf));
-    w = guest_fn_b1b8b(ef_guest_address(buf));
+    w = strlen_ds(ef_guest_address(buf));
     return w << shift;
 }
 

@@ -84,10 +84,10 @@ void render_colour_stream_c49c4(ef_addr32 stream)
 	stream += 2u;
 	for (i = 0; i < count; ++i)
 		EF_U32(STREAM_SHADES + 4u * i) = (uint32_t)EF_U8(stream++) << 8;
-	guest_fn_c48dc(stream, count);
+	load_vertices_c48dc(stream, count);
 	make_renderer_indices(count);
 	EF_U32(STREAM_SHADE_MODE) = 4u;
-	guest_fn_d2584(STREAM_INDICES, count);
+	build_render_object_d2584(STREAM_INDICES, count);
 	EF_U32(STREAM_SHADE_MODE) = 0;
 }
 
@@ -108,23 +108,23 @@ static void render_textured_stream(ef_addr32 stream, uint32_t saved_esp,
 		return;
 	begin_renderer_stream(saved_esp);
 	stream = read_renderer_texture_pairs(stream + 2u, count);
-	guest_fn_c48dc(stream, count);
+	load_vertices_c48dc(stream, count);
 	make_renderer_indices(count);
 	update_fc9f8((int32_t)EF_U32(STREAM_TEXTURE_ORIGIN));
 	platform_select_texture_window(EF_U16(TEXTURE_WINDOW_SEL));
 	switch (builder) {
 	case TEXTURED_PLAIN:
-		guest_fn_d2634(STREAM_INDICES, count);
+		build_textured_object_d2634(STREAM_INDICES, count);
 		break;
 	case TEXTURED_BIASED:
 		EF_U32(STREAM_DEPTH) = EF_U32(STREAM_DEPTH_BASE) + 0x8000u;
-		guest_fn_d2704(STREAM_INDICES, count);
+		build_render_list_d2704(STREAM_INDICES, count);
 		break;
 	case TEXTURED_ATLAS:
 		guest_fn_d2a7c(STREAM_INDICES, count);
 		break;
 	default:
-		guest_fn_d2d7c(STREAM_INDICES, count);
+		build_render_list_d2d7c(STREAM_INDICES, count);
 		break;
 	}
 }
@@ -163,9 +163,9 @@ void render_index_stream_c4ccb(ef_addr32 stream)
 	begin_renderer_stream(renderer_stream_saved_esp());
 	EF_U32(STREAM_SHADE_SELECTOR) = EF_U16(stream);
 	EF_U8(STREAM_COLOUR_MODE) = (uint8_t)EF_U16(stream + 2u);
-	guest_fn_c48dc(stream + 6u, count);
+	load_vertices_c48dc(stream + 6u, count);
 	make_renderer_indices(count);
-	guest_fn_d2500(STREAM_INDICES, count);
+	build_render_list_d2500(STREAM_INDICES, count);
 }
 
 /* 0xc4d43, 112 bytes: colour mode word, COUNT, then the 2D positions. */
@@ -176,7 +176,7 @@ void render_index_stream_c4d43(ef_addr32 stream)
 		return;
 	begin_renderer_stream(renderer_stream_saved_esp());
 	EF_U8(STREAM_COLOUR_MODE) = (uint8_t)EF_U16(stream);
-	guest_fn_c48dc(stream + 4u, count);
+	load_vertices_c48dc(stream + 4u, count);
 	make_renderer_indices(count);
-	guest_fn_d2500(STREAM_INDICES, count);
+	build_render_list_d2500(STREAM_INDICES, count);
 }

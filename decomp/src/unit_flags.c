@@ -40,8 +40,8 @@ void refresh_player_6c8e0(void)
     for (i = 0; i < 8; ++i)
         scan_unit_contact_links_73500((int16_t)g_grid_secondary_selector);
     if (EF_U8(g_current_object + 0x141u) != 0)
-        guest_fn_73c38(EF_S32(0x001f71c6u) >> 16);
-    guest_fn_73d1c(EF_S32(0x001f71c6u) >> 16);
+        hail_next_unit_73c38(EF_S32(0x001f71c6u) >> 16);
+    clear_unit_flag_73d1c(EF_S32(0x001f71c6u) >> 16);
 }
 
 /* 0x7104c, 87 bytes. Advance the state byte +0x16e of the player record. */
@@ -102,14 +102,14 @@ void reset_menu_80120(void)
     EF_U8(0x0012b089u) = 1;
     EF_U32(0x0012b084u) = 0;
     g_ui_control_initialized = 0;
-    if (guest_fn_d6f88() != 0)
-        guest_fn_7fe8c();
+    if (read_byte_d6f88() != 0)
+        ui_release_all_controls();
 }
 
 /* 0x81308, 74 bytes. Prepare the 0x28-byte block at 0x1fc980; returns its descriptor or 0. */
 uint32_t prepare_block_81308(void)
 {
-    if (g_mode_output_b == 0 || (uint8_t)guest_fn_d75fc(0xb) != 0)
+    if (g_mode_output_b == 0 || (uint8_t)device_state_is_4(0xb) != 0)
         return 0;
     g_speech_buffer_remaining = 0x32000;
     guest_fn_b3fb0(0x001fc980u, 0, 0x28);
@@ -186,14 +186,14 @@ uint32_t play_queued_speech_81448(void)
 /* 0x8160c, 111 bytes. */
 void trigger_sound_8160c(uint16_t index)
 {
-    ef_addr32 player = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     if (player == 0 || (EF_U8(player + 0x24u) & 0x10u) || index == 0xffffu)
         return;
     if (EF_U8(0x0021454au) != 0 || g_mode_output_b == 0 || g_mode_output_c == 0)
         return;
-    if ((uint8_t)guest_fn_d75fc(0xc) != 0)
+    if ((uint8_t)device_state_is_4(0xc) != 0)
         return;
-    guest_fn_d7158(0xc, 1, EF_U32(g_speech_sample_table + (uint32_t)(int32_t)(int16_t)index * 4u), 0x7f);
+    start_sample_d7158(0xc, 1, EF_U32(g_speech_sample_table + (uint32_t)(int32_t)(int16_t)index * 4u), 0x7f);
 }
 
 /* 0x895bc, 77 bytes. */
@@ -207,7 +207,7 @@ void select_object_895bc(ef_addr32 object)
     }
     EF_U8(object + 0x58u) = 1;
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(object + 0x2cu) >> 16, 3);
+        run_page_text_9e508(EF_S32(object + 0x2cu) >> 16, 3);
     step_flight_object_8a318(object);
 }
 
@@ -222,7 +222,7 @@ void select_object_8960c(ef_addr32 object)
     }
     EF_U8(object + 0x58u) = 0;
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(object + 0x2cu) >> 16, 4);
+        run_page_text_9e508(EF_S32(object + 0x2cu) >> 16, 4);
     step_flight_object_8a318(object);
 }
 
@@ -238,7 +238,7 @@ void force_select_898d4(ef_addr32 object)
     if (type == 5 || type == 8)
         EF_U8(object + 0x58u) = 0;
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(object + 0x2cu) >> 16, 3);
+        run_page_text_9e508(EF_S32(object + 0x2cu) >> 16, 3);
     step_flight_object_8a318(object);
     EF_U8(object + 0x5au) = saved;
 }
@@ -260,66 +260,66 @@ uint32_t find_cell_8b9e8(int16_t x, int16_t z)
 /* 0x8daa0, 126 bytes. Copy flag bit 2 of word +0x26 into bit 3 and announce it. */
 void toggle_flag_8daa0(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
         return;
     copy_flag_bit(record, 0x26u, 2, 3);
     if (EF_U8(0x001285a1u + (uint32_t)EF_U8(record + 0xe9u) * 0xe5u) != 1 || g_tactical_action_enabled == 0)
         return;
-    guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 8u) == 0) + 7u);
+    run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 8u) == 0) + 7u);
 }
 
 /* 0x8db20, 95 bytes. Copy flag bit 6 of word +0x24 into bit 7. */
 void toggle_flag_8db20(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 6, 7);
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x80u) == 0) + 3u);
+        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x80u) == 0) + 3u);
 }
 
 /* 0x8db80, 95 bytes. Copy flag bit 10 of word +0x24 into bit 11. */
 void toggle_flag_8db80(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 10, 11);
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 8u) == 0) + 0x0du);
+        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 8u) == 0) + 0x0du);
 }
 
 /* 0x8dbe0, 95 bytes. Copy flag bit 8 of word +0x24 into bit 9. */
 void toggle_flag_8dbe0(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 8, 9);
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 2u) != 0) + 0x14u);
+        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 2u) != 0) + 0x14u);
 }
 
 /* 0x8dc40, 82 bytes. Copy flag bit 0 of word +0x24 into bit 5. */
 void toggle_flag_8dc40(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 0, 5);
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x20u) == 0) + 9u);
+        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x20u) == 0) + 9u);
 }
 
 /* 0x8dc94, 95 bytes. Copy flag bit 12 of word +0x24 into bit 14. */
 void toggle_flag_8dc94(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 12, 14);
     if (g_tactical_action_enabled != 0)
-        guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 0x40u) == 0) + 5u);
+        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 0x40u) == 0) + 5u);
 }

@@ -44,7 +44,7 @@ void translate_bytes_cabb0(ef_addr32 destination, ef_addr32 source)
     int16_t i;
 
     for (i = 0; i < 0x190; i++)
-        EF_U8(destination + (uint32_t)(int32_t)i) = (uint8_t)guest_fn_cbef4(EF_U8(source + (uint32_t)(int32_t)i));
+        EF_U8(destination + (uint32_t)(int32_t)i) = (uint8_t)code_if_one_to_four(EF_U8(source + (uint32_t)(int32_t)i));
 }
 
 /* 0xcabe8, 98 bytes. Copy fields from the first node of list A into every matching node of list B. */

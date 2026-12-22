@@ -105,7 +105,7 @@ uint32_t take_free_slot_38584(void)
 /* 0x3c410, 34 bytes. Allocate the 0x9202-byte work area. */
 void alloc_work_area_3c410(void)
 {
-    g_scenery_name_table = guest_fn_e2a94(0x9202u);
+    g_scenery_name_table = arena_alloc_e2a94(0x9202u);
     if (g_scenery_name_table == 0)
         ui_report_missing_record(0x00183638u);
 }
@@ -118,12 +118,12 @@ void register_string_3c6c0(ef_addr32 text)
     EF_U32(0x001a2e70u) = guest_callptr_eax_ret_x(g_resource_size_hook, text);
     if (EF_U32(0x001a2e70u) == 0)
         guest_report_parser_enum_error(0x00183664u, text, 0);
-    copy = guest_fn_e2a94(EF_U32(0x001a2e70u));
+    copy = arena_alloc_e2a94(EF_U32(0x001a2e70u));
     if (copy == 0)
         ui_report_missing_record(0x0018367cu);
     guest_callptr_eaxedx_x(g_resource_load_hook, text, copy);
     EF_U32(0x001a2e6cu) = copy;
-    guest_fn_3c5b8();
+    load_table_3c5b8();
     guest_fn_e2af4(copy);
 }
 
@@ -150,7 +150,7 @@ ef_addr32 duplicate_string_3ccec(ef_addr32 text)
 
     if (length == 0)
         return 0;
-    copy = guest_fn_e2a94(length + 1u);
+    copy = arena_alloc_e2a94(length + 1u);
     guest_callptr_eaxedx_x(g_resource_load_hook, text, copy);
     EF_U8(copy + length) = 0;
     return copy;

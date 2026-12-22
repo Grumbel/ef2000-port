@@ -115,7 +115,7 @@ static uint16_t layout_key(ef_addr32 base, int16_t x, int16_t y)
 	record = (int16_t)find_record_at_cell_37b44(y, x);
 	if (record == NO_RECORD)
 		return key;
-	node = guest_fn_8ffe8(EF_S16(GROUND_RECORDS + (uint32_t)((int32_t)record * (int32_t)GROUND_RECORD_SIZE) +
+	node = lookup_scene_node(EF_S16(GROUND_RECORDS + (uint32_t)((int32_t)record * (int32_t)GROUND_RECORD_SIZE) +
 	                             GROUND_NODE));
 	if (node != 0u)
 		key = EF_U16(node + NODE_LAYOUT);

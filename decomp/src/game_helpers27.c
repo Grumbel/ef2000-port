@@ -58,7 +58,7 @@ void advance_countdown_y_6583c(void)
         if ((int16_t)value > limit) {
             value = (uint16_t)(value - (uint16_t)limit);
             EF_U16(0x001a81a8u) = value;
-            guest_fn_29dd0((int32_t)g_grid_secondary_selector >> 16);
+            unit_damage_tick_29dd0((int32_t)g_grid_secondary_selector >> 16);
             frame = (uint8_t)(EF_U8(0x001a81dcu) + 1u);
             value = EF_U16(0x001a81a8u);
             if (frame >= 4)
@@ -87,7 +87,7 @@ void advance_countdown_x_658cc(void)
         if ((int16_t)value > limit) {
             value = (uint16_t)(value - (uint16_t)limit);
             EF_U16(0x001a81a6u) = value;
-            guest_fn_29b14((int32_t)g_grid_secondary_selector >> 16);
+            unit_attack_tick_29b14((int32_t)g_grid_secondary_selector >> 16);
             frame = (uint8_t)(EF_U8(0x001a81dbu) + 1u);
             value = EF_U16(0x001a81a6u);
             if (frame >= 4)
@@ -107,10 +107,10 @@ void pick_random_pair_7aa3c(void)
     uint32_t second;
 
     EF_U32(0x001f8e08u + slot * 12u) = g_active_plane_aux;
-    first = guest_fn_b3f58((int32_t)(int16_t)guest_fn_b3db0(0x27100u));
+    first = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(0x27100u));
     EF_U32(0x001f8e00u + g_scenery_stream_slot * 12u) = first;
     g_active_plane_low = first;
-    second = guest_fn_b3f58((int32_t)(int16_t)guest_fn_b3db0(0x27100u));
+    second = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(0x27100u));
     EF_U32(0x001f8e04u + g_scenery_stream_slot * 12u) = second;
     g_active_plane_high = second;
 }

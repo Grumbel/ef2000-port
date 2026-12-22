@@ -16,7 +16,7 @@ void resolve_entry_cells_3ce70(void)
         ef_addr32 entry = 0x001a57d1u + (uint32_t)((int32_t)i * 11);
 
         if (EF_U8(entry + 9u) == 0) {
-            int32_t cell = (int16_t)guest_fn_8b9e8(EF_U8(entry), EF_U8(entry + 1u));
+            int32_t cell = (int16_t)find_cell_8b9e8(EF_U8(entry), EF_U8(entry + 1u));
 
             if (cell == -1)
                 cell = (int16_t)read_plane_cell(0, EF_U8(entry), EF_U8(entry + 1u));
@@ -37,7 +37,7 @@ void run_matching_handler_f478c(void)
         ef_addr32 name = EF_U32(0x00161e34u + (uint32_t)((int32_t)(int16_t)i * 8));
 
         if (name != 0) {
-            if (guest_fn_9d524(name, 0x00485e08u) == 0) {
+            if ((uint32_t)ascii_stricmp_9d524(name, 0x00485e08u) == 0) {
                 guest_callptr_eaxedx_x(EF_U32(0x00161e38u + (uint32_t)((int32_t)(int16_t)i * 8)), 0, 1);
                 done = 1;
             } else {

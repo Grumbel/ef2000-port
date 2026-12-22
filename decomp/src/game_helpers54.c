@@ -125,7 +125,7 @@ void init_scene_angles_93e58(void)
     g_view_offset[2] = 0;
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
     init_bounds_d0b68(0x0012dbecu);
-    guest_fn_d0ebc(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214360u)));
+    update_scene_angle_first(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214360u)));
     update_scene_angle_second(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0021435cu)));
     update_scene_angle_third(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)));
     x = (int32_t)EF_U32(0x0021435cu);
@@ -133,8 +133,8 @@ void init_scene_angles_93e58(void)
     g_scene_direction_changed = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
     EF_U16(0x0012dc80u) = 0x30;
     EF_U16(0x0012db9au) = EF_U16(0x00214360u);
-    guest_fn_93a8c();
-    guest_fn_95018();
+    update_offset_camera_93a8c();
+    request_scene_refresh();
 }
 
 /* 0x91f30, 249 bytes. Apply the pending yaw and roll input to the scene orientation. */
@@ -142,13 +142,13 @@ void apply_orientation_input_91f30(void)
 {
     uint8_t flags;
 
-    guest_fn_d099c(0x0021439cu, 0x0012dbecu);
+    transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
     flags = EF_U8(0x002144aau);
     if (flags & 1)
-        guest_fn_d0ebc(0x0021439cu, EF_U16(0x0012dc7cu));
+        update_scene_angle_first(0x0021439cu, EF_U16(0x0012dc7cu));
     if (flags & 2)
-        guest_fn_d0ebc(0x0021439cu, (uint16_t)(-(int32_t)EF_U16(0x0012dc7cu)));
-    guest_fn_d099c(0x0012dbecu, 0x0021439cu);
+        update_scene_angle_first(0x0021439cu, (uint16_t)(-(int32_t)EF_U16(0x0012dc7cu)));
+    transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
     if (flags & 4)
         update_scene_angle_second(0x0012dbecu, EF_U16(0x0012dc7cu));
     if (flags & 8)

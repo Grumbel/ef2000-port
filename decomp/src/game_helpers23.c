@@ -12,7 +12,7 @@ void refresh_record_2a1c4(ef_addr32 record)
 {
     int32_t id = (int16_t)EF_U16(record + 0x16u);
 
-    uint8_t slot = (uint8_t)guest_fn_2949c(id, 0x1e);
+    uint8_t slot = (uint8_t)query_indexed_object_feature(id, 0x1e);
 
     /* The state byte is the weapon slot 0x2a1fc fires (DL). */
     if (slot != 0x14)
@@ -47,7 +47,7 @@ void draw_box_3bc90(int16_t colour, int32_t x, int32_t y)
 {
     int32_t half = (g_tactical_contact_style == 3) ? 2 : 1;
 
-    guest_fn_cec00((int32_t)colour, x - half, y - half, x + half, y + half);
+    fill_rect_clipped_cec00((int32_t)colour, x - half, y - half, x + half, y + half);
 }
 
 /* 0x4d1ec, 94 bytes. Blit the cursor image for the current screen (when the page matches key). */

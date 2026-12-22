@@ -32,7 +32,7 @@ void draw_record_text_f3aa8(uint32_t index)
     uint32_t rec = 0x00485400u + (uint32_t)((int32_t)(int16_t)index * 22);
     if (EF_U8(0x004859dbu) == 0u)
         guest_fn_f3904_x((int32_t)EF_S16(rec), (int32_t)EF_S16(rec + 2u), (int32_t)EF_S16(rec + 4u), (int32_t)EF_S16(rec + 6u));
-    guest_fn_f3a1c(rec + 8u);
+    skip_to_section_f3a1c(rec + 8u);
 }
 
 /* 0x287bc, 114 bytes. Build a file name from a format (one of two, chosen by 0x15ee9a), open it, and if that succeeds run 0xab47c and close the handle. */
@@ -47,7 +47,7 @@ void open_named_file_287bc(void)
         guest_sprintf_a4342(buf, 0x001823c8u, 0x00125208u);
     handle = open_slot_a7900(buf);
     if (handle != -1) {
-        guest_fn_ab47c((uint32_t)handle);
+        restore_parser_state_ab47c((uint32_t)handle);
         close_handle_a7990((uint32_t)handle);
     }
 }
@@ -97,7 +97,7 @@ void run_text_on_page_9e494(uint32_t page, ef_addr32 text)
     uint32_t saved_fn = EF_U32(0x00417178u);
     uint32_t cur;
     g_active_page_identifier = (uint16_t)page;
-    cur = (uint32_t)guest_fn_b3f58((int32_t)(int16_t)page);
+    cur = (uint32_t)lookup_id_b3f58((int32_t)(int16_t)page);
     g_active_page_record_data = cur;
     g_active_page_point_data = EF_U32(0x0040d200u + (uint32_t)EF_U16(cur) * 4u);
     EF_U32(0x00417178u) = 0x000a0b5cu;

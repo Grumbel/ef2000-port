@@ -745,7 +745,7 @@ void flush_pending_a374c(uint32_t code)
 /* 0xd7764, 118 bytes. (ret 12) Allocate and clear a 0x25-byte entry, copy the name from EAX into it and fill in the bytes/words at +0x0d, +0x0e, +0x0f, +0x11, +0x13 and +0x17 from EDX, EBX, ECX and the three stack arguments. Reports an error through 0x132a74 when allocation fails. */
 uint32_t create_entry_d7764(uint32_t name, uint32_t b13, uint32_t b14, uint32_t w15, uint32_t w17, uint32_t d19, uint32_t b23)
 {
-    uint32_t rec = guest_fn_fc795(0x25u);
+    uint32_t rec = allocate_heap_fc795(0x25u);
     if (rec == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018fa70u);
     fill_bytes_b3fb0(rec, 0u, 0x25u);
@@ -1921,7 +1921,7 @@ ef_addr32 alloc_stream_slot_fa6d3(void)
         slot = 0x00160424u;
         for (;;) {
             if (slot >= 0x0016062cu) {
-                node = guest_fn_fc795(0x22u);
+                node = allocate_heap_fc795(0x22u);
                 flags = 0x4003u;
                 slot = node;
                 if (node == 0u) {
@@ -1932,7 +1932,7 @@ ef_addr32 alloc_stream_slot_fa6d3(void)
                 break;
             }
             if ((EF_U8(slot + 0xcu) & 3u) == 0u) {
-                node = guest_fn_fc795(8u);
+                node = allocate_heap_fc795(8u);
                 if (node == 0u) {
                     store_through_ebd30(5u);
                     return 0u;
@@ -3102,7 +3102,7 @@ void scan_triggers_3d950(void)
     if ((int16_t)EF_U16(0x001a5a86u) > 0) {
         do {
             uint32_t rec = (uint32_t)(int32_t)i * 0x1au;
-            if ((guest_fn_a0e98((int16_t)EF_U16(0x0012b268u + rec)) & 0xffu) != 0u && EF_U8(0x001a35d8u + (uint32_t)(int32_t)i) == 0u) {
+            if ((record_flag_bit4((int16_t)EF_U16(0x0012b268u + rec)) & 0xffu) != 0u && EF_U8(0x001a35d8u + (uint32_t)(int32_t)i) == 0u) {
                 uint32_t cb;
                 uint32_t v;
                 EF_U8(0x001a35d8u + (uint32_t)(int32_t)i) = 1u;
@@ -3738,7 +3738,7 @@ uint32_t find_node_b4db0(uint32_t head_a, uint32_t head_b, uint32_t kind, uint32
     }
     while (node != 0u) {
         if (EF_U8(node + 0xcu) == 0x31u &&
-            (guest_fn_cc1ac(k, EF_U8(node + 0xbu), param) & 0xffffu) != 0u)
+            ((uint16_t)group_flag_negative_cc1ac(k, EF_U8(node + 0xbu), param) & 0xffffu) != 0u)
             return node;
         node = EF_U32(node + link);
     }
@@ -4295,8 +4295,8 @@ void update_group_flags_cb6fc(uint32_t head, uint32_t arg)
     uint32_t node = EF_U32(head);
     while (node != 0u) {
         if (EF_U8(node + 0xbu) == 0u &&
-            (guest_fn_cc1ac(0u, 1u, head) & 0xffffu) != 0u &&
-            (guest_fn_cc1ac(2u, 1u, head) & 0xffffu) != 0u &&
+            ((uint16_t)group_flag_negative_cc1ac(0u, 1u, head) & 0xffffu) != 0u &&
+            ((uint16_t)group_flag_negative_cc1ac(2u, 1u, head) & 0xffffu) != 0u &&
             (group_flag_zero_cc1ec(0u, 2u, head) & 0xffffu) != 0u &&
             (group_flag_zero_cc1ec(2u, 0u, head) & 0xffffu) != 0u &&
             (int16_t)(uint16_t)g_campaign_day > 2 &&
@@ -6086,7 +6086,7 @@ void draw_map_markers_436dc(uint32_t head, uint32_t list)
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x00134325u) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x00134327u) * 0x280);
                 have = 1u;
-            } else if ((guest_fn_cc1ac(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
+            } else if (((uint16_t)group_flag_negative_cc1ac(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x0013431cu) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x0013431eu) * 0x280);
                 have = 1u;
@@ -6192,7 +6192,7 @@ void draw_map_markers_4357c(uint32_t head, uint32_t list)
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x001344f9u) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x001344fbu) * 0x280);
                 have = 1u;
-            } else if ((guest_fn_cc1ac(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
+            } else if (((uint16_t)group_flag_negative_cc1ac(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x001344f0u) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x001344f2u) * 0x280);
                 have = 1u;
@@ -7147,7 +7147,7 @@ void init_weapon_slots_8ca24(uint32_t rec, uint32_t index)
     EF_U8(rec + 0x1d4u) = 1u;
     EF_U16(rec + 0x1d8u) = 0x96u;
     EF_U16(rec + 0x1dau) = 0x96u;
-    guest_fn_8f07c(rec);
+    set_pylon_shapes_8f07c(rec);
 }
 
 /* 0x369fc, 180 bytes. Open the stream file NAME for the player (flag byte MODE goes to 0x19f5a0): complain through the callback at 0x132a74 when one is already open (byte 0x19f5a9), reset the buttons (0x36964), initialise the stream state (bytes 0x19f5a1 = 1, 0x19f5a2 = 0x48, 0x19f5a5 = 0, 0x19f59f = 0, 0x19f59e = 1, word 0x19f586 = 1, state 0x19f5a9 = 2, name 0x19f330), run the setup 0x35de0 (its result goes to 0x19f32c), open the file (0xa7948 -> 0x19f35c, error 0x183220 on -1) and allocate the buffer of (signed word 0x125900) * 8 bytes into 0x19f354. */
@@ -7288,7 +7288,7 @@ void setup_external_view_95704(uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
     g_view_offset[2] = (uint16_t)(0u - c);
     if ((scene_lookup_named_word((int32_t)EF_U32(tgt + 0x2cu) >> 16) & 0xffffu) != 0u)
         g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(EF_U32(0x0020f15cu) + 0x2cu) >> 16);
-    guest_fn_9357c();
+    update_chase_camera_9357c();
 }
 
 /* 0x1e6f0, 207 bytes. Draw an icon (sprite pair) for COLOR (EAX) with SHADOW flag (EDX) at the position (X, Y) (stack arguments, ret 8) displaced by the word pair 0x123688[IDX]: the sprite index comes from the word table 0x1235e0[KIND] (0 = nothing, otherwise minus one); the sprite from the pointer table 0x123640 is drawn centred (position minus half its byte width/height) with 0xcf7c4 in colour 3 when SHADOW is set, else COLOR; with SHADOW set the sprite from table 0x123664 is drawn on top in COLOR. */
@@ -7728,13 +7728,13 @@ uint32_t find_nearest_object_2c454(uint32_t pos, uint32_t id, uint32_t side, uin
 uint8_t open_resource_file_e378c(uint32_t name)
 {
     uint32_t pos[2];
-    uint32_t h = guest_fn_a7900(name);
+    uint32_t h = (uint32_t)open_slot_a7900(name);
     EF_U32(0x0015f8fcu) = h;
     if (h == 0xffffffffu)
         return 0u;
     read_resource_e3170(0x0015f900u, 2u);
     if (EF_U16(0x0015f900u) == 0u) {
-        guest_fn_a7990(EF_U32(0x0015f8fcu));
+        close_handle_a7990(EF_U32(0x0015f8fcu));
         EF_U32(0x0015f8fcu) = 0xffffffffu;
         return 0u;
     }
@@ -8839,7 +8839,7 @@ void setup_camera_955c0(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t
     g_scene_camera_position[0] = EF_U32(p);
     g_scene_camera_position[1] = EF_U32(p + 4u);
     g_scene_camera_position[2] = EF_U32(p + 8u);
-    guest_fn_9357c();
+    update_chase_camera_9357c();
 }
 
 /* 0xc8f38, 163 bytes. Load the two fixed data files: the path 0x18ef60 is loaded with the hook at 0x132ab8 into 0x425c8c (failure reported through 0x132a74 with 0x18ef70), 0xe9a24(0x300, 0x425c8c, 0x4195d0) is run, then the path 0x18efa0 is loaded into 0x433f34; on success set dword 0x433f30 to 1, rebuild the remap table and clear dword 0x160000, otherwise report 0x18efac. */
@@ -8868,7 +8868,7 @@ void show_preview_picture_41314(uint32_t name)
     if (guest_strcmp(0x001a49d8u, name) != 0u || g_sim_scenario_texture == 0u) {
         if (g_sim_scenario_texture == 0u)
             g_sim_scenario_texture = lookup_id_b3f58((int16_t)take_pool_block_b3db0(0x3e800u));
-        guest_fn_c36b4(name, 0u, 0u, 0x200u, 0x190u, g_sim_scenario_texture);
+        draw_iff_to_buffer_c36b4(name, 0u, 0u, 0x200u, 0x190u, g_sim_scenario_texture);
     }
     copy_string_9d749(0x001a49d8u, name);
     w = find_named_or_abort_a46cc(g_ui_alternate_message == 0u ? 0x001843f0u : 0x001843f4u);
@@ -10183,7 +10183,7 @@ void apply_pending_notices_6563c(void)
                 EF_U8(o + 0x3du) = 1u;
             break;
         case 4:
-            (void)guest_fn_87f9c((uint32_t)(((int32_t)EF_U32(b) >> 28) & 0xff), (uint32_t)(int32_t)(int16_t)(EF_U16(b + 2u) & 0x0fffu));
+            (void)find_ui_linked_tag((uint32_t)(((int32_t)EF_U32(b) >> 28) & 0xff), (uint32_t)(int32_t)(int16_t)(EF_U16(b + 2u) & 0x0fffu));
             break;
         default:
             break;
@@ -11500,7 +11500,7 @@ void rebuild_angle_record_942cc(void)
     memcpy_dc832(0x002143c0u, 0x0021439cu, 36u);
     update_scene_angle_second(0x0021439cu, 0xf800u);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
-    guest_fn_93a8c();
+    update_offset_camera_93a8c();
     transpose_matrix3_d099c(0x0012dbecu, 0x002143c0u);
 }
 
@@ -11518,7 +11518,7 @@ void rebuild_angle_record_rev_94370(void)
     memcpy_dc832(0x002143c0u, 0x0021439cu, 36u);
     update_scene_angle_second(0x0021439cu, 0xf800u);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
-    guest_fn_93a8c();
+    update_offset_camera_93a8c();
     transpose_matrix3_d099c(0x0012dbecu, 0x002143c0u);
 }
 
@@ -12184,7 +12184,7 @@ void load_camera_92e30(uint32_t unit)
     update_scene_angle_third(0x00214378u, EF_U16(obj + 0x10u));
     if ((uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16) != 0u)
         g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16);
-    guest_fn_9357c();
+    update_chase_camera_9357c();
 }
 
 /* 0xd299c, 223 bytes. Clip the segment between two points of the table at [0x17bf70] (byte offsets A = AX and B = EDX, 16 bit) against the view planes and return the result: build the clip record 0x420970 (flags 0x42099c = 1 & the dwords at +0x20 of both points after clearing bits 1 and 2 there, point count 2, points at 0x4209d4/0x4209d8), classify it with 0xd2130 and return 0 when bit 3 of the flag byte is set or the clip 0xce9a4 rejects it; otherwise run 0xd2110 and copy the words +0x1a and +0x1e of the two clipped points into the four words at *OUT (EBX) and return 1. */
@@ -12816,7 +12816,7 @@ uint32_t run_unit_setup_7e670(void)
     uint32_t deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
     uint32_t count;
     int16_t i;
-    guest_fn_e2988(0x1eu);
+    wait_for_counter_15f748(0x1eu);
     do {
         count = 0u;
         for (i = 0; i < (int16_t)g_ui_record_pool_count; i++) {
@@ -14281,7 +14281,7 @@ void start_mission_step_1b70(void)
     g_key_view_track_selected[1] = 1u;
     EF_U8(0x0019e555u) = 1u;
     g_key_view_save_requested = 1u;
-    guest_fn_2fbc4(0x0017f5c4u);
+    set_general_view_2fbc4(0x0017f5c4u);
     g_scene_control_code = 0x49u;
 }
 
@@ -15081,7 +15081,7 @@ void refresh_node_progress_1e28c(void)
     node = g_campaign_targets.head;
     g_page_value_updates_enabled = 1u;
     while (node != 0u) {
-        w = (int16_t)guest_fn_7b2f4(0u, (int32_t)EF_U32(node + 0x16u), (int32_t)EF_U32(node + 0x1au));
+        w = (int16_t)read_plane_cell(0u, (int32_t)EF_U32(node + 0x16u), (int32_t)EF_U32(node + 0x1au));
         if (open_entry_cd150((int32_t)w) == 0u)
             guest_callptr3_x(g_gui_error_hook, 0x00181a18u, EF_U32(node + 0x16u), EF_U32(node + 0x1au));
         esi = EF_U32(node + 0x2cu);
@@ -15234,7 +15234,7 @@ void draw_node_markers_44aec(uint32_t group, ef_addr32 head_addr)
 			pos = g_map_sprite_sheet + (uint32_t)(((int32_t)EF_U32(0x00134445u) >> 16) * 0x280)
 				+ (uint32_t)((int32_t)EF_U32(0x00134443u) >> 16);
 			have = 1;
-		} else if ((guest_fn_cc1ac(0u, EF_U8(node + 9u), group) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
+		} else if (((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), group) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
 			pos = g_map_sprite_sheet + (uint32_t)(((int32_t)EF_U32(0x0013443cu) >> 16) * 0x280)
 				+ (uint32_t)((int32_t)EF_U32(0x0013443au) >> 16);
 			have = 1;
@@ -16029,7 +16029,7 @@ void step_transfer_36ad8(void)
 		rescale_dialog_widgets_35de0(d);
 		if (g_session_first_handle_owned != 0u) {
 			g_session_first_handle_owned = 0u;
-			guest_fn_a7990(g_session_first_handle);
+			close_handle_a7990(g_session_first_handle);
 		}
 		EF_U8(0x0019f5a9u) = 0xau;
 		EF_U16(0x0019f58eu) = 10u;
@@ -16214,7 +16214,7 @@ void step_host_transfer_36438(void)
 		sync_list_363c4();
 		remaining = (int32_t)EF_U32(0x0019f350u);
 		if (remaining <= 0) {
-			guest_fn_a7990(g_session_second_handle);
+			close_handle_a7990(g_session_second_handle);
 			g_session_second_handle_owned = 0u;
 			arena_free_e2af4(EF_U32(0x0019f34cu));
 			EF_U8(0x0019f5aau) = 8u;
@@ -16374,7 +16374,7 @@ void write_settings_file_a2bdc(void)
 	uint32_t h, esi;
 	uint8_t v;
 
-	h = guest_fn_a7948(0x0018cc18u);
+	h = (uint32_t)open_slot_a7948(0x0018cc18u);
 	EF_U32(0x00136df8u) = h;
 	if (h == 0xffffffffu)
 		guest_callptr1_x(g_gui_error_hook, 0x0018cc74u);
@@ -16409,7 +16409,7 @@ void write_settings_file_a2bdc(void)
 	write_config_entry_a2a90(0x0018cb94u, 0x0015f688u, 0x00136f9cu, 3u);
 	write_config_entry_a2a90(0x0018cba0u, 0x0015f53du, 0u, 4u);
 	write_config_entry_a2a90(0x0018cbacu, 0x0015f57du, 0u, 4u);
-	guest_fn_a7990(EF_U32(0x00136df8u));
+	close_handle_a7990(EF_U32(0x00136df8u));
 }
 
 /* 0xa9aa8, 273 bytes. Report the fatal text EAX. With byte 0x1371ff set only byte 0x137200 is set. Otherwise clear byte 0x1371ee and, unless byte 0x1371f9 is set, clear the screen buffer (0xdc2c0), blacken the palette (0xd65e8), print the upper-cased text with format 0x18d818 at (15, 20) and the hint 0x18d82c at (15, 20, colour 0x12) with 0xdd370, show the page 0x18d698 (0xf2660, 0xdc250), load the palette 0x464060 (0xd663c) and wait for the key code 0x15 or 0x31 in byte 0x41f833; code 0x31 raises the error text 0x18d840 through the error hook. Then, with byte 0x137206 set, run 0xde4b0, format the text with 0x18d7e8 into 0x419160 and set byte 0x1371f8. */
@@ -16515,7 +16515,7 @@ void load_saved_state_a99c0(uint32_t number)
 	}
 	save_state_a98d0();
 	guest_sprintf_a4342(ef_guest_address(alt), 0x0018d7e8u, number);
-	h = guest_fn_a7900(ef_guest_address(alt));
+	h = (uint32_t)open_slot_a7900(ef_guest_address(alt));
 	if (h == 0xffffffffu) {
 		h = open_resource_9ccb8((uint32_t)(uintptr_t)name);
 		if (h == 0xffffffffu)
@@ -16787,7 +16787,7 @@ void update_cursor_window_69740(void)
 	EF_U16(0x001f6f44u) = (uint16_t)r2;
 	EF_U16(0x001f6f3au) = (uint16_t)r3;
 	rotate_offset_c8d30(0u, 0u, 0u, (uint32_t)(int32_t)r1, (uint32_t)(int32_t)r2, (uint32_t)(int32_t)r3);
-	guest_fn_c4654(0u, (uint32_t)(int32_t)r2, (uint32_t)(int32_t)r1);
+	set_params_and_run_c4654(0u, (uint32_t)(int32_t)r2, (uint32_t)(int32_t)r1);
 	unit = (uint32_t)((int32_t)g_object_pair_root_packed >> 16);
 	render_page_9e0c4((int32_t)unit, 0u, 0u, 0u);
 	x = (int16_t)((uint16_t)g_pointer_y - EF_U16(0x0015bdbcu));
@@ -17307,7 +17307,7 @@ void resize_widget_a520c(ef_addr32 obj, uint32_t dx, uint32_t bx, uint32_t cl)
 		}
 	}
 	update_widget_child_a51dc(obj);
-	guest_fn_a5764(obj);
+	layout_window_scrollbars_a5764(obj);
 	walk_children_a66a0(obj);
 	redraw_entries_a6038();
 }
@@ -18417,7 +18417,7 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 uint8_t row_wins_over_neighbour_2bcb8(uint32_t ax)
 {
 	int32_t x = (int32_t)(int16_t)ax;
-	int32_t s = (int32_t)(int16_t)guest_fn_2bbd0(x);
+	int32_t s = (int32_t)(int16_t)find_grid_neighbor_with_detail(x);
 	uint32_t rows = g_world_grid_base;
 	uint32_t rx, rs, tab;
 	uint8_t cl, ch;
@@ -19600,7 +19600,7 @@ uint8_t load_file_unpacked_b3c04(ef_addr32 name, ef_addr32 dest)
 
 	if (size == 0u)
 		return 0u;
-	h = guest_fn_a7900(name);
+	h = (uint32_t)open_slot_a7900(name);
 	if (h == 0xffffffffu)
 		return 0u;
 	EF_U16(0x0041f360u) = 0u;
@@ -19608,7 +19608,7 @@ uint8_t load_file_unpacked_b3c04(ef_addr32 name, ef_addr32 dest)
 	seek_start_a7ab4(h, 0u);
 	tag = EF_U16(0x0041f360u);
 	if (tag == 0x524au) {
-		n = guest_fn_a7ae0(h, 0u) + 0x10u;
+		n = seek_end_a7ae0(h, 0u) + 0x10u;
 		buf = tail_jump_c3f70(n);
 		if (buf == 0u) {
 			buf = size + dest - n;
@@ -19619,16 +19619,16 @@ uint8_t load_file_unpacked_b3c04(ef_addr32 name, ef_addr32 dest)
 			guest_fn_f9ee0_x(dest, buf);
 			tail_jump_c3f80(buf);
 		}
-		guest_fn_a7990(h);
+		close_handle_a7990(h);
 		return 1u;
 	}
 	if (tag == 0x4152u) {
 		guest_fn_fa02c_x(h, dest);
-		guest_fn_a7990(h);
+		close_handle_a7990(h);
 		return 1u;
 	}
 	guest_fn_a79d4(h, size, dest);
-	guest_fn_a7990(h);
+	close_handle_a7990(h);
 	return 1u;
 }
 
@@ -20185,7 +20185,7 @@ void build_shade_tables_d6478(void)
 /* 0xcf788, 4 bytes. Implicit-register fragment (ESI = record pointer): jumps into 0xcf794, the body of 0xcf78c, with EAX = ESI. Forward the five words of the record at RECORD to cf3a4. */
 void forward_record_cf788(ef_addr32 record)
 {
-	guest_fn_cf3a4(EF_U16(record + 2u), EF_U16(record + 4u), EF_U16(record + 6u), EF_U16(record + 8u), EF_U16(record));
+	draw_line_cf3a4(EF_U16(record + 2u), EF_U16(record + 4u), EF_U16(record + 6u), EF_U16(record + 8u), EF_U16(record));
 }
 
 /* 0x1111e1, 4 bytes. Save the flags register and disable interrupts (PUSHF; POP EAX; CLI). The flags image is modelled as 0x202 (interrupts enabled), as the guest runs with them enabled. */
@@ -20552,7 +20552,7 @@ ef_addr32 strdup_fc354(ef_addr32 s)
         len++;
     }
     len++;
-    p = guest_fn_fc795(len);
+    p = allocate_heap_fc795(len);
     if (p != 0) {
         for (i = 0; i < len; i++) {
             EF_U8(p + i) = EF_U8(s + i);
@@ -20727,7 +20727,7 @@ double ratio_formula_11b134(uint32_t obj, double arg, double unused)
 
 	(void)unused;
 	t = guest_fn_11af14_x(arg);
-	q = guest_fn_b45fa(md_rd_f64(obj + 0x30u)) / t;
+	q = tan_b45fa(md_rd_f64(obj + 0x30u)) / t;
 	a = square_double_b3fd0(q) + 1.0;
 	r = square_double_b3fd0(md_rd_f64(obj + 0x18u) * t) * a + md_rd_f64(0x00195834u);
 	x = guest_fn_a4470(r);
@@ -21901,7 +21901,7 @@ uint32_t alloc_picture_c3670(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 
 	blk = take_pool_block_b3db0((uint32_t)(w * s));
 	blk = lookup_id_b3f58((int16_t)blk);
-	guest_fn_c36b4(eax, (uint32_t)(int32_t)(int16_t)edx, (uint32_t)(int32_t)(int16_t)ebx, (uint32_t)w, (uint32_t)s, blk);
+	draw_iff_to_buffer_c36b4(eax, (uint32_t)(int32_t)(int16_t)edx, (uint32_t)(int32_t)(int16_t)ebx, (uint32_t)w, (uint32_t)s, blk);
 	return blk;
 }
 
@@ -24297,14 +24297,6 @@ void write_config_entry_a2a90(ef_addr32 name, ef_addr32 data, ef_addr32 table, u
 	strcat_9ca57(b, 0x18cc70u);
 	write_handle_a7a1c(EF_U32(0x136df8u), strlen_ds(b), b);
 }
-
-#ifdef EF_DECOMP_NATIVE
-/* Callers that pass ESI/ECX by name reach the same builder. */
-void guest_fn_d2500(ef_addr32 list, uint32_t count)
-{
-    build_render_list_d2500(list, count);
-}
-#endif
 
 #ifdef EF_DECOMP_NATIVE
 /* Callers pass the three angles of 0xe9cd8 as six stack dwords. */

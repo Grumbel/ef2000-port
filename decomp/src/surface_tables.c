@@ -46,7 +46,7 @@ double surface_coefficient_11bcc4(ef_addr32 surface, double eta, double mach)
 
 	query.axis[0] = EF_F64(surface + SURFACE_TABLE_AXIS);
 	query.axis[1] = factor * EF_F64(surface + SURFACE_SCALE);
-	angle = guest_fn_dc1e9_st(guest_fn_b45fa(EF_F64(surface + SURFACE_ANGLE)), factor);
+	angle = guest_fn_dc1e9_st(tan_b45fa(EF_F64(surface + SURFACE_ANGLE)), factor);
 	query.cell[0] = 0;
 	query.cell[1] = 0;
 	if (query.axis[1] > EF_F64(SCALE_LIMIT))

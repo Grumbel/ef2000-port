@@ -42,12 +42,12 @@ static ef_addr32 read_record_words(void)
     for (i = 0; i < 4; i++) {
         int32_t v;
 
-        guest_fn_f2cd0();
+        read_script_token_f2cd0();
         v = guest_convert_parser_integer(0x0048592cu);
         rec = 0x00485400u + (uint32_t)(EF_S32(0x001616e4u) >> 16) * 0x16u;
         EF_U16(rec + i * 2u) = (uint16_t)v;
     }
-    guest_fn_f2cd0();
+    read_script_token_f2cd0();
     rec = 0x00485400u + (uint32_t)(EF_S32(0x001616e4u) >> 16) * 0x16u;
     guest_string_copy(rec + 8u, 0x0048592cu);
     guest_string_append(rec + 8u, 0x00191918u);
@@ -75,7 +75,7 @@ void read_entry_f2fbc(void)
     }
     rec = read_record_words();
     EF_U8(rec + 0x13u) = 1;
-    guest_fn_f2cd0();
+    read_script_token_f2cd0();
     v = guest_convert_parser_integer(0x0048592cu);
     rec = 0x00485400u + (uint32_t)(EF_S32(0x001616e4u) >> 16) * 0x16u;
     EF_U16(rec + 0x14u) = (uint16_t)v;

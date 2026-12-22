@@ -85,7 +85,7 @@ void draw_flight_model_page_3efa8(void)
 	double yaw;
 
 	latch_values_ce328(0u, SCREEN_WIDTH - 1u, 0u, SCREEN_HEIGHT - 1u);
-	guest_fn_cdf48(0u, SCREEN_WIDTH - 1u, 0u, SCREEN_HEIGHT - 1u);
+	store_four_dwords_17cf9c(0u, SCREEN_WIDTH - 1u, 0u, SCREEN_HEIGHT - 1u);
 	draw_shadowed_text_48c90(COLOUR_TITLE, COLUMN_1, 2, TEXT_TITLE);
 
 	mass = MASS_BASE + 10000.0 + MASS_STORES;
@@ -199,7 +199,7 @@ void draw_flight_model_page_3efa8(void)
 void draw_flight_coefficients_page_3f370(void)
 {
 	latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
-	guest_fn_cdf48(0u, 0x13fu, 0u, 0xc7u);
+	store_four_dwords_17cf9c(0u, 0x13fu, 0u, 0xc7u);
 	draw_shadowed_text_48c90(COLOUR_INPUT, COEFF_COLUMN, 0x7c, TEXT_STICKS, STICK_X, STICK_Y, STICK2_X, STICK2_Y,
 	                         RUDDER_Y);
 	draw_shadowed_text_48c90(COLOUR_INPUT, COEFF_COLUMN, 0x82, TEXT_AILERONS, ALPHA_MAX, PILOT_AILERON, AILERON,

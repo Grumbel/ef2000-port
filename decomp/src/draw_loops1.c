@@ -19,10 +19,10 @@ void draw_record_entries_461e8(uint32_t x, uint32_t index, uint32_t y, uint32_t 
     }
 }
 
-/* 0x46168, 128 bytes. For the object found by guest_fn_7489c, call 0x46254 for each of its page record's seven 16-bit entries (+0x50) that differ from the key. */
+/* 0x46168, 128 bytes. For the object found by 0x7489c, call 0x46254 for each of its page record's seven 16-bit entries (+0x50) that differ from the key. */
 void draw_object_entries_46168(uint32_t key, uint32_t b, uint32_t c, uint32_t d, uint32_t s0)
 {
-    ef_addr32 obj = guest_fn_7489c((int32_t)(int16_t)key);
+    ef_addr32 obj = lookup_filtered_indexed_object((int32_t)(int16_t)key);
     uint32_t i;
     if (obj == 0u)
         return;
@@ -62,9 +62,9 @@ void draw_linked_pages_2c600(uint32_t page, uint32_t arg)
 static void transfer_link_common(uint32_t a, uint32_t b, uint32_t link_off, uint32_t copy_off, uint32_t colour)
 {
     int16_t sa = (int16_t)a, sb = (int16_t)b;
-    ef_addr32 u1 = guest_fn_7489c((int32_t)sa);
-    ef_addr32 u2 = guest_fn_7489c((int32_t)sb);
-    ef_addr32 u3 = guest_fn_7489c((int32_t)EF_S16(u1 + link_off + 2u));
+    ef_addr32 u1 = lookup_filtered_indexed_object((int32_t)sa);
+    ef_addr32 u2 = lookup_filtered_indexed_object((int32_t)sb);
+    ef_addr32 u3 = lookup_filtered_indexed_object((int32_t)EF_S16(u1 + link_off + 2u));
     uint32_t base, p1, p2, p3;
     if (u2 == 0u || u3 == 0u || u1 == u2 || u1 == u3 || u2 == u3)
         return;

@@ -12,7 +12,7 @@ void load_resource_1f0c8(void)
 {
     g_cockpit_map_texture = 0;
     if (EF_U8(0x00425c6du) != 0)
-        g_cockpit_map_texture = guest_fn_c3670(0x00425c6du, 0, 0, 0x200, 0x190);
+        g_cockpit_map_texture = alloc_picture_c3670(0x00425c6du, 0, 0, 0x200, 0x190);
 }
 
 /* 0x2d894, 54 bytes. Store two words in the owner record and refresh it. */
@@ -25,17 +25,17 @@ void set_owner_pair_2d894(int16_t owner, uint32_t stack_first, uint32_t stack_se
     record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca);
     EF_U32(record + 0xc1u) = stack_first;
     EF_U32(record + 0xc5u) = stack_second;
-    guest_fn_2da54((int32_t)owner);
+    refresh_grid_category((int32_t)owner);
 }
 
 /* 0x34a04, 52 bytes. */
 void show_status_34a04(void)
 {
-    ef_addr32 widget = guest_fn_a46cc(0x00182e64u);
+    ef_addr32 widget = find_named_or_abort_a46cc(0x00182e64u);
 
     if (widget != 0) {
         wrap_text_lines_e1e6c(widget, 0x00130ef6u, 0);
-        guest_fn_a4cb4(EF_U8(widget + 0x10u));
+        activate_widget_a4cb4(EF_U8(widget + 0x10u));
         EF_U8(0x0019f59du) = 1;
     }
 }
@@ -43,22 +43,22 @@ void show_status_34a04(void)
 /* 0x34a38, 45 bytes. */
 void show_status_34a38(void)
 {
-    ef_addr32 widget = guest_fn_a46cc(0x00182e64u);
+    ef_addr32 widget = find_named_or_abort_a46cc(0x00182e64u);
 
     if (widget != 0) {
         wrap_text_lines_e1e6c(widget, 0x00130f14u, 0);
-        guest_fn_a4cb4(EF_U8(widget + 0x10u));
+        activate_widget_a4cb4(EF_U8(widget + 0x10u));
     }
 }
 
 /* 0x34a68, 45 bytes. */
 void show_status_34a68(void)
 {
-    ef_addr32 widget = guest_fn_a46cc(0x00182e64u);
+    ef_addr32 widget = find_named_or_abort_a46cc(0x00182e64u);
 
     if (widget != 0) {
         wrap_text_lines_e1e6c(widget, 0x00130f35u, 0);
-        guest_fn_a4cb4(EF_U8(widget + 0x10u));
+        activate_widget_a4cb4(EF_U8(widget + 0x10u));
     }
 }
 
@@ -67,13 +67,13 @@ void init_list_391d0(void)
 {
     EF_U16(0x0040cd72u) = 0xffffu;
     EF_U16(0x0040cd74u) = 0xffffu;
-    guest_fn_c36b4(0x001834f8u, 0, 0, 0x23, 0x1e, 0x0040c958u);
+    draw_iff_to_buffer_c36b4(0x001834f8u, 0, 0, 0x23, 0x1e, 0x0040c958u);
 }
 
 /* 0x7ae4, 81 bytes. Forward a command for a unit; kind 10 uses 0xff in place of its byte. */
 void send_unit_command_7ae4(int16_t unit_id, uint8_t a, uint8_t b, uint8_t kind)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     uint32_t extra;
 
     if (unit == 0)
@@ -82,6 +82,6 @@ void send_unit_command_7ae4(int16_t unit_id, uint8_t a, uint8_t b, uint8_t kind)
         extra = 0xff;
     else
         extra = EF_U8(unit + 0x20bu);
-    guest_fn_740e4((int32_t)unit_id, a, b, kind, extra);
+    assign_roster_slot_740e4((int32_t)unit_id, a, b, kind, extra);
     transition_indexed_object_state((int32_t)unit_id, 0xb);
 }

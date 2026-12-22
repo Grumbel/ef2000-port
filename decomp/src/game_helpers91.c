@@ -29,8 +29,8 @@ void fade_palette_in_slow_de5f4(ef_addr32 palette)
         wait_vsync_dc2e0();
         apply_palette_d663c(frame);
 #else
-        guest_fn_dc2e0();
-        guest_fn_d663c((uint32_t)(uintptr_t)buf);
+        wait_vsync_dc2e0();
+        apply_palette_d663c((uint32_t)(uintptr_t)buf);
 #endif
     }
 }
@@ -41,7 +41,7 @@ void build_path_with_name_e7cec(ef_addr32 part_a, ef_addr32 part_b, ef_addr32 na
     build_default_path_9c980(buffer);
     guest_fn_9ca57(buffer, part_a);
     guest_fn_9ca57(buffer, part_b);
-    if (guest_fn_a4380(name, 0x00190c50u) != 0)
+    if ((uint32_t)guest_strcmp(name, 0x00190c50u) != 0)
         append_two_e7cd0(buffer, name);
 }
 

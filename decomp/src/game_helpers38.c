@@ -84,9 +84,9 @@ static void copy_link_if_enemy(ef_addr32 source, ef_addr32 dest, ef_addr32 linke
 /* 0x48798, 175 bytes. Set the target mode and share the link with an enemy-owned linked unit. */
 void share_link_48798(int16_t first, int16_t second, uint8_t mode)
 {
-    ef_addr32 source = guest_fn_7489c((int32_t)first);
-    ef_addr32 dest = guest_fn_7489c((int32_t)second);
-    ef_addr32 linked = guest_fn_7489c((int32_t)(int16_t)EF_U16(source + 0x146u));
+    ef_addr32 source = lookup_filtered_indexed_object((int32_t)first);
+    ef_addr32 dest = lookup_filtered_indexed_object((int32_t)second);
+    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(source + 0x146u));
 
     if (mode == 1)
         set_indexed_object_mode(second, 4);
@@ -102,9 +102,9 @@ void share_link_48798(int16_t first, int16_t second, uint8_t mode)
 /* 0x48848, 175 bytes. Like 0x48798 with modes 6 and 7; the flag test comes first. */
 void share_link_48848(int16_t first, int16_t second, uint8_t mode)
 {
-    ef_addr32 source = guest_fn_7489c((int32_t)first);
-    ef_addr32 dest = guest_fn_7489c((int32_t)second);
-    ef_addr32 linked = guest_fn_7489c((int32_t)(int16_t)EF_U16(source + 0x146u));
+    ef_addr32 source = lookup_filtered_indexed_object((int32_t)first);
+    ef_addr32 dest = lookup_filtered_indexed_object((int32_t)second);
+    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(source + 0x146u));
 
     if (mode == 1)
         set_indexed_object_mode(second, 6);
@@ -151,7 +151,7 @@ void reset_unit_teams_54410(void)
     int16_t owner_count;
 
     for (i = 0; i < 0x898; i++) {
-        ef_addr32 unit = guest_fn_7489c((int32_t)i);
+        ef_addr32 unit = lookup_filtered_indexed_object((int32_t)i);
 
         if (unit == 0)
             continue;
@@ -188,7 +188,7 @@ void apply_owner_summary_56af4(ef_addr32 message)
     owner = (int16_t)EF_U16(message + 1u);
     if (owner < 8) {
         if (EF_U8(message + 0x1eu) != 0 &&
-            (guest_fn_7574c((int32_t)(int16_t)EF_U16(message + 3u)) & 0xffu) != 0)
+            ((uint32_t)object_uses_secondary_grid((int32_t)(int16_t)EF_U16(message + 3u)) & 0xffu) != 0)
             g_flight_finished = 1;
         owner = (int16_t)EF_U16(message + 1u);
         EF_U16(0x001a63b0u + (uint32_t)(owner * 2)) = EF_U16(message + 3u);

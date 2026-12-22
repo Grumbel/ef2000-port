@@ -10,7 +10,7 @@
 /* 0x1abbc, 195 bytes. Run the fire action when the selected weapon kind allows it. */
 void try_fire_selected_weapon_1abbc(void)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     ef_addr32 player;
     int32_t slot;
     int32_t kindIndex;
@@ -31,7 +31,7 @@ void try_fire_selected_weapon_1abbc(void)
 /* 0x8cb60, 222 bytes. Refresh the player's weapon state and the activity display. */
 void refresh_weapon_state_8cb60(void)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     int32_t slot;
     int32_t kindIndex;
 
@@ -70,7 +70,7 @@ void init_scene_angles_94000(void)
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
     init_bounds_d0b68(0x0012dbecu);
     a = (uint16_t)(-(int32_t)EF_U16(0x00214360u));
-    guest_fn_d0ebc(0x0012dbecu, a);
+    update_scene_angle_first(0x0012dbecu, a);
     b = (uint16_t)(-(int32_t)EF_U16(0x0021435cu));
     update_scene_angle_second(0x0012dbecu, b);
     update_scene_angle_third(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)));
@@ -78,8 +78,8 @@ void init_scene_angles_94000(void)
     y = (int32_t)EF_U32(0x00214360u);
     g_scene_direction_changed = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
     EF_U16(0x0012dc80u) = 0x47;
-    guest_fn_93a8c();
-    guest_fn_95018();
+    update_offset_camera_93a8c();
+    request_scene_refresh();
 }
 
 /* 0x9a8b4, 228 bytes. Count a destroyed ground object in the statistics table by its class. */

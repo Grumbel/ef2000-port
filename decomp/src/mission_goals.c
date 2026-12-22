@@ -214,7 +214,7 @@ void check_mission_goals_11820(void)
 					if (GAME_MODE != GAME_MODE_CAMPAIGN)
 						complete = 0;
 				} else if (TARGET_REPORTED == 0u) {
-					guest_fn_78aa8(TEXT_TARGET_DESTROYED);
+					configure_navigation_record(TEXT_TARGET_DESTROYED);
 					TARGET_REPORTED = 1;
 				}
 				break;
@@ -237,7 +237,7 @@ void check_mission_goals_11820(void)
 		if (groups > 0 && QUOTA_REPORTED == 0u) {
 			if (groups_met != 0u || (EF_S16(GOALS + GOAL_PERCENT) < 100 &&
 			                         group_percent / groups >= EF_S16(GOALS + GOAL_PERCENT))) {
-				guest_fn_78aa8(TEXT_ENOUGH_KILLS);
+				configure_navigation_record(TEXT_ENOUGH_KILLS);
 				QUOTA_REPORTED = 1;
 			} else {
 				complete = 0;
@@ -251,13 +251,13 @@ void check_mission_goals_11820(void)
 		DECIDED_AT = clock_seconds();
 		if (complete != 0u) {
 			if (GAME_MODE != GAME_MODE_CAMPAIGN)
-				guest_fn_78aa8(TEXT_ORDER_DONE);
+				configure_navigation_record(TEXT_ORDER_DONE);
 			else if (CAMPAIGN_ENDED == 0u)
-				guest_fn_78aa8(TEXT_LEVEL_COMPLETE);
+				configure_navigation_record(TEXT_LEVEL_COMPLETE);
 			MISSION_DECIDED = 1;
 			RESTART_CLOCK = 1;
 		} else if (spent != 0 && !round_in_flight()) {
-			guest_fn_78aa8(TEXT_NO_WEAPONS);
+			configure_navigation_record(TEXT_NO_WEAPONS);
 			MISSION_DECIDED = 1;
 			RESTART_CLOCK = 1;
 		}

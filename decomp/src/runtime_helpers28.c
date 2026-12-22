@@ -21,10 +21,10 @@ uint32_t read_four_words_105a4(ef_addr32 first, ef_addr32 second, ef_addr32 thir
     guest_fn_e810();
     guest_fn_e810();
     guest_fn_e89c();
-    EF_U16(first) = (uint16_t)guest_fn_e95c();
-    EF_U16(second) = (uint16_t)guest_fn_e95c();
-    EF_U16(third) = (uint16_t)guest_fn_e95c();
-    EF_U16(fourth) = (uint16_t)guest_fn_e95c();
+    EF_U16(first) = (uint16_t)read_parser_integer();
+    EF_U16(second) = (uint16_t)read_parser_integer();
+    EF_U16(third) = (uint16_t)read_parser_integer();
+    EF_U16(fourth) = (uint16_t)read_parser_integer();
     guest_fn_9ce84(g_campaign_variable_handle);
     return 1;
 }
@@ -39,13 +39,13 @@ void reroll_list_entries_1e3c4(void)
         ef_addr32 entry;
         int32_t i;
 
-        if (guest_fn_cd150(cell) == 0)
+        if ((uint32_t)open_entry_cd150(cell) == 0)
             guest_report_parser_enum_error(0x00181a44u, EF_U32(node + 0x16u), EF_U32(node + 0x1au));
         entry = EF_U32(node + 0x2cu);
         for (i = 0; i < ((int32_t)EF_U32(node + 0x28u) >> 16); i++) {
-            if (guest_fn_1e214(cell, (int32_t)EF_U32(entry + 5u) >> 16,
+            if (point_in_entry_boxes_1e214(cell, (int32_t)EF_U32(entry + 5u) >> 16,
                                (int32_t)EF_U32(entry + 9u) >> 16, (int32_t)EF_U32(entry + 7u) >> 16) != 0)
-                EF_U8(entry + 5u) = (uint8_t)(100 - (int16_t)guest_fn_cd258());
+                EF_U8(entry + 5u) = (uint8_t)(100 - (int16_t)cursor_table_word());
             entry += 0x15u;
         }
         node = EF_U32(node + 4u);
@@ -62,11 +62,11 @@ void write_save_header_285b8(void)
         format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
         format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);
-    handle = guest_fn_a7948(ef_guest_address(name));
+    handle = (uint32_t)open_slot_a7948(ef_guest_address(name));
     if (handle == 0xffffffffu)
         ui_report_missing_record(0x00182378u);
     save_parser_state_ab324(handle, 0);
-    guest_fn_a7990(handle);
+    close_handle_a7990(handle);
 }
 
 /* 0x2863c, 130 bytes. Read the save file header block of the current game file. */
@@ -79,11 +79,11 @@ void read_save_header_2863c(void)
         format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
         format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);
-    handle = guest_fn_a7900(ef_guest_address(name));
+    handle = (uint32_t)open_slot_a7900(ef_guest_address(name));
     if (handle == 0xffffffffu)
         ui_report_missing_record(0x0018239cu);
-    guest_fn_ab47c(handle);
-    guest_fn_a7990(handle);
+    restore_parser_state_ab47c(handle);
+    close_handle_a7990(handle);
 }
 
 /* 0x34ca4, 170 bytes. Start a new session: clear the flags and open the device if needed. */
@@ -151,7 +151,7 @@ void end_session_34e18(void)
     if (g_comms_initialized != 0) {
         if (g_comms_device_ready == 0
             || (g_device_event_mode != 0 && ((int32_t)EF_U32(0x001357aeu) >> 16) < 2)) {
-            guest_fn_a3da0();
+            shutdown_device_a3da0();
             clear_session_34ea4();
         }
     }
@@ -172,8 +172,8 @@ void open_stream_36054(ef_addr32 name, uint8_t volume)
     if (EF_U8(0x0019f5aau) != 0)
         ui_report_missing_record(0x00183124u);
     guest_fn_35fbc();
-    EF_U32(0x0019f34cu) = guest_fn_e2a94(((uint32_t)((int32_t)EF_U32(0x001258feu) >> 16)) << 3);
-    handle = guest_fn_a7900(name);
+    EF_U32(0x0019f34cu) = arena_alloc_e2a94(((uint32_t)((int32_t)EF_U32(0x001258feu) >> 16)) << 3);
+    handle = (uint32_t)open_slot_a7900(name);
     g_session_second_handle = handle;
     if (handle != 0xffffffffu) {
         block = guest_fn_a7b3c(name);
@@ -216,7 +216,7 @@ uint32_t take_table_record_3730c(void)
 /* 0x39e0c, 208 bytes. Claim a free slot in the 4-byte slot table for a unit and mark its owner. */
 void claim_unit_slot_39e0c(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     ef_addr32 slots;
     uint8_t count;
     uint8_t i;

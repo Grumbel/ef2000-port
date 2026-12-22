@@ -54,12 +54,12 @@ void place_dummy_plane_73084(ef_addr32 source)
 	EF_F64(object + OBJ_ANGLE_B) = scaled_angle(-(int32_t)EF_S16(source + 0x10u));
 	EF_F64(object + OBJ_SPEED) = (double)EF_S32(source + 0x26u) * SPEED_SCALE * FIXED_8;
 
-	ca = guest_fn_b45a2(EF_F64(object + OBJ_ANGLE_A));
-	sa = guest_fn_b45ac(EF_F64(object + OBJ_ANGLE_A));
-	cb = guest_fn_b45a2(EF_F64(object + OBJ_ANGLE_B));
-	sb = guest_fn_b45ac(EF_F64(object + OBJ_ANGLE_B));
-	cc = guest_fn_b45a2(EF_F64(object + OBJ_ANGLE_C));
-	sc = guest_fn_b45ac(EF_F64(object + OBJ_ANGLE_C));
+	ca = cos_b45a2(EF_F64(object + OBJ_ANGLE_A));
+	sa = sin_b45ac(EF_F64(object + OBJ_ANGLE_A));
+	cb = cos_b45a2(EF_F64(object + OBJ_ANGLE_B));
+	sb = sin_b45ac(EF_F64(object + OBJ_ANGLE_B));
+	cc = cos_b45a2(EF_F64(object + OBJ_ANGLE_C));
+	sc = sin_b45ac(EF_F64(object + OBJ_ANGLE_C));
 
 	m = object + OBJ_MATRIX;
 	EF_F64(m + 0x00u) = ca * cc;

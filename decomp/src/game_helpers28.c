@@ -35,7 +35,7 @@ void mark_ready_56efc(ef_addr32 message)
 /* 0x56f30, 60 bytes. Forward a message to 0x8f22c when its unit has a nonzero slot word. */
 void forward_slot_message_56f30(ef_addr32 message)
 {
-    ef_addr32 unit = guest_fn_7489c((int16_t)EF_U16(message + 1u));
+    ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(message + 1u));
     uint32_t slot;
 
     if (unit == 0)

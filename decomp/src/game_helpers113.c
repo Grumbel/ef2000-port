@@ -30,7 +30,7 @@ void recharge_sub_entries_cac4c(ef_addr32 list)
                     div = 10;
                 else
                     div = 5;
-                r = (uint16_t)guest_fn_a45b3() % div;
+                r = (uint16_t)step_generator_a45b3() % div;
                 EF_U8(sub + 5u) = (uint8_t)(EF_U8(sub + 5u) + r);
                 v = EF_U8(EF_U32(rec + 0x2cu) + (uint32_t)(int32_t)i * 0x15u + 5u);
                 if (v > 100)

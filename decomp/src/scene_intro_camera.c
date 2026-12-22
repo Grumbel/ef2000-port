@@ -53,7 +53,7 @@ void update_scene_intro_9596c(void)
         initialize_scene_angle_record(ef_guest_address(g_scene_view_matrix));
         update_scene_angle_second(ef_guest_address(g_scene_view_matrix), 0x1000u);
         g_scene_event_armed = 1;
-        guest_fn_9357c();
+        update_chase_camera_9357c();
     }
     request_scene_refresh();
 }

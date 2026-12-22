@@ -77,7 +77,7 @@ void park_on_carrier_725dc(int16_t object)
                              EF_S16(aircraft + OBJ_CARRIER));
     for (i = 0; i < 3u; ++i)
         position[i] += EF_F64(carrier + OBJ_POSITION + i * 8u);
-    guest_fn_6d38c(object, ef_guest_address(position), EF_F64(carrier + OBJ_ANGLES),
+    place_object_6d38c(object, ef_guest_address(position), EF_F64(carrier + OBJ_ANGLES),
                    EF_F64(carrier + OBJ_ANGLES + 8u), EF_F64(carrier + OBJ_ANGLES + 16u),
                    EF_F64(carrier + OBJ_ACCEL_SCALE),
                    EF_F64(DECK_HEAVE) * EF_F64(DECK_HEAVE_SCALE) + EF_F64(aircraft + OBJ_ALTITUDE),

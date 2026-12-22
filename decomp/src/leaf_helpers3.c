@@ -55,10 +55,10 @@ uint8_t refresh_view_844b0(void)
 /* 0x9202c, 65 bytes. Recompute the two scene extents. */
 void recompute_scene_extents_9202c(void)
 {
-    guest_fn_d099c(0x0021439cu, 0x0012dbecu);
+    transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
     EF_U16(0x0012db98u) = (uint16_t)guest_fn_d13ac_w(0x0021439cu);
     EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
-    guest_fn_d099c(0x0012dbecu, 0x0021439cu);
+    transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
 }
 
 /* 0x9ab30, 57 bytes. Run the sound bank update chain on the object from 0x9a544. */
@@ -96,7 +96,7 @@ void refresh_named_widget_abce8(void)
     if (widget == 0)
         return;
     g_title_selection_flag = 0;
-    guest_fn_a4b80(EF_U8(widget + 0x10u));
+    close_widget_a4b80(EF_U8(widget + 0x10u));
     guest_fn_e1e6c_3(widget, 0, (uint32_t)((uint8_t)(EF_U8(widget + 0xcbu) << 3) >> 4));
 }
 

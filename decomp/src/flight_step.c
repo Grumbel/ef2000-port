@@ -66,8 +66,8 @@ static void update_alpha(void)
     yaw_term = EF_F64(RATE_TERMS + Z) - EF_F64(BODY_RATES + Y) * EF_F64(AIR_BODY + Y) +
                p * EF_F64(AIR_BODY + X);
     alpha = EF_F64(ALPHA);
-    c = guest_fn_b45a2(alpha);
-    s = guest_fn_b45ac(alpha);
+    c = cos_b45a2(alpha);
+    s = sin_b45ac(alpha);
     EF_F64(ALPHA_RATE) = (yaw_term * c - pitch_term * s) * (c / EF_F64(AIR_BODY + X));
     EF_F64(SIDESLIP) = guest_fn_dc1e9_st(EF_F64(AIR_BODY + Y), EF_F64(AIR_BODY + X));
 }

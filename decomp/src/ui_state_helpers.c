@@ -15,8 +15,8 @@ void recompute_total_a4030(void)
 
     if (g_comms_device_ready == 0 || g_comms_initialize_flag_2 != 0)
         return;
-    guest_fn_a3fe0();
-    guest_fn_a410c();
+    poll_device_a3fe0();
+    pump_device_events_a410c();
     for (i = 0; (int32_t)i < (int32_t)EF_U8(g_device_event_count_pointer); i++) {
         ef_addr32 entry = EF_U32(0x00135878u + ((uint32_t)EF_U8(g_device_event_ids + i) << 5));
 
@@ -31,7 +31,7 @@ void recompute_total_a4030(void)
     EF_U32(0x00135838u) = total;
     if (g_comms_initialize_flag_1 != 0) {
         g_comms_initialize_flag_2 = 1;
-        guest_fn_a3da0();
+        shutdown_device_a3da0();
     }
 }
 
@@ -83,9 +83,9 @@ void toggle_view_state_a9d48(void)
         g_parser_state_1371ff = 1;
         EF_U32(0x004195b0u) = EF_U32(0x004191d4u);
         save_table_a7e4c();
-        guest_fn_a7df4();
+        save_table_418e38();
         if (EF_U8(0x00137206u) != 0)
-            guest_fn_de4b0();
+            mouse_request_de4b0();
     } else {
         g_script_current_instruction = EF_U32(0x004195bcu);
         EF_U32(0x004191f8u) = EF_U32(0x004195b8u);
@@ -95,11 +95,11 @@ void toggle_view_state_a9d48(void)
         g_parser_state_137201 = 1;
         EF_U32(0x004191d4u) = EF_U32(0x004195b0u);
         restore_table_a7e88();
-        guest_fn_a7e20();
+        restore_table_418e38();
         if (EF_U8(0x00137208u) != 0) {
             g_script_current_instruction = EF_U32(g_script_current_instruction + 1u);
             EF_U8(0x00137208u) = 0;
-            guest_fn_f41c4();
+            apply_request_f41c4();
         }
     }
     g_parser_state_137200 = 0;

@@ -122,7 +122,7 @@ static void settle_pursuit_bank(void)
         pursuit_relation()->maneuver = 0;
         g_chase_bank_target = 0.0;
     } else if (!(g_pursuit_ground_height + g_pursuit_deep_margin >= obj->position[2])) {
-        if (guest_fn_82478((int16_t)g_grid_secondary_selector, -50.0) > obj->minimum_pitch) {
+        if (terrain_pitch_limit_82478((int16_t)g_grid_secondary_selector, -50.0) > obj->minimum_pitch) {
             g_chase_bank_angle = g_chase_turn_limit;
             g_chase_bank_target = 0.0;
             pursuit_relation()->maneuver = 0;

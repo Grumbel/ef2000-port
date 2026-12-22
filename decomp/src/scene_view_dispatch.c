@@ -104,7 +104,7 @@ static void cockpit_view(void)
 {
 	SUBJECT_LOCKED = 1;
 	KEY_VIEW_ACTIVE = 1;
-	guest_fn_3122c();
+	update_key_view_3122c();
 	request_scene_refresh();
 }
 
@@ -254,7 +254,7 @@ static void key_view_countdown(void)
 		}
 	}
 	SUBJECT_LOCKED = 1;
-	guest_fn_3122c();
+	update_key_view_3122c();
 	request_scene_refresh();
 }
 
@@ -386,7 +386,7 @@ static int dispatch_view(void)
 			g_scene_control_code = 6;
 		}
 		SUBJECT_LOCKED = 1;
-		guest_fn_3122c();
+		update_key_view_3122c();
 		request_scene_refresh();
 		break;
 	case 0x06:
@@ -411,7 +411,7 @@ static int dispatch_view(void)
 		g_scene_event_armed = 1;
 		g_scene_update_latch = 0u;
 		SCENE_ANGLE_WORD = (uint16_t)forward_pair_d13dc(VIEW_MATRIX);
-		guest_fn_93a8c();
+		update_offset_camera_93a8c();
 		request_scene_refresh();
 		break;
 	case 0x20:
@@ -618,7 +618,7 @@ static int dispatch_view(void)
 		subject_entry_view(0x0018ac1cu, 1);
 		break;
 	case 0x22: case 0x42: case 0x45:
-		guest_fn_94d08();
+		update_flyby_camera_94d08();
 		break;
 	default:
 		break;

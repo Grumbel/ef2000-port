@@ -25,13 +25,13 @@ void scale_words_1c60c(void)
 /* 0x238c0, 161 bytes. Can unit AX attack the target of its own target? */
 uint8_t can_support_238c0(int32_t unit)
 {
-    ef_addr32 first = guest_fn_7489c((int32_t)(int16_t)unit);
+    ef_addr32 first = lookup_filtered_indexed_object((int32_t)(int16_t)unit);
     ef_addr32 second;
     ef_addr32 base;
     uint8_t flags;
     if (first == 0)
         return 0;
-    second = guest_fn_7489c(EF_S32(first + 0x156u) >> 16);
+    second = lookup_filtered_indexed_object(EF_S32(first + 0x156u) >> 16);
     if (second == 0)
         return 0;
     if ((uint32_t)EF_U16(second + 0x146u) != (uint32_t)unit)
@@ -44,7 +44,7 @@ uint8_t can_support_238c0(int32_t unit)
     if ((flags & 4u) || (flags & 8u))
         return 0;
     if (flags & 2u)
-        return (uint8_t)(guest_fn_7574c(EF_S32(second + 0x14u) >> 16) != 0);
+        return (uint8_t)((uint32_t)object_uses_secondary_grid(EF_S32(second + 0x14u) >> 16) != 0);
     return 1;
 }
 
@@ -82,7 +82,7 @@ void setup_dialog_41028(void)
     if (g_socket_pending_ready != 0) {
         ef_addr32 dialog;
         g_custom_player_mode = 1;
-        dialog = guest_fn_a46cc(0x001843b8u);
+        dialog = find_named_or_abort_a46cc(0x001843b8u);
         if (dialog != 0) {
             guest_fn_a73cc(dialog, 0x001843c0u, 1);
             guest_fn_a73cc(dialog, 0x001843ccu, 0);
@@ -90,7 +90,7 @@ void setup_dialog_41028(void)
     } else {
         g_custom_player_mode = 0;
     }
-    guest_fn_abe44(0x001843d8u);
+    copy_last_token_abe44(0x001843d8u);
     g_ui_reset_flag = 0;
     g_credits_text_buffer = 0;
     if (g_custom_player_mode == 1 && (g_network_driver_mode == 1 || g_network_driver_mode == 2))
@@ -102,9 +102,9 @@ void setup_dialog_41028(void)
 /* 0x5a8d0, 197 bytes. */
 void submit_view_5a8d0(void)
 {
-    if (guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16) == 0)
+    if (lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16) == 0)
         return;
-    guest_fn_5af50(EF_U8(0x001a6d1cu));
+    draw_outline_5af50(EF_U8(0x001a6d1cu));
     draw_tactical_status_5aa64(EF_U8(0x001a6d1cu));
     if (EF_U8(0x001a6d20u) == 0)
         return;
@@ -113,13 +113,13 @@ void submit_view_5a8d0(void)
     g_tactical_pending_line.y0 = (uint16_t)g_tactical_min_y;
     g_tactical_pending_line.x1 = (uint16_t)g_tactical_max_x;
     g_tactical_pending_line.y1 = (uint16_t)g_tactical_max_y;
-    guest_fn_cf78c();
+    forward_record_cf78c();
     g_tactical_pending_line.color = g_tactical_marker_code;
     g_tactical_pending_line.x0 = (uint16_t)g_tactical_min_x;
     g_tactical_pending_line.y0 = (uint16_t)g_tactical_max_y;
     g_tactical_pending_line.x1 = (uint16_t)g_tactical_max_x;
     g_tactical_pending_line.y1 = (uint16_t)g_tactical_min_y;
-    guest_fn_cf78c();
+    forward_record_cf78c();
 }
 
 /* 0x66bf4, 224 bytes. Line-of-sight request from the viewpoint at 0x1a5bec to the object. */
@@ -148,7 +148,7 @@ uint8_t request_los_66bf4(ef_addr32 object)
     g_projectile_segment[3] = EF_U16(0x00420914u);
     g_projectile_segment[4] = EF_U16(0x00420908u);
     g_projectile_segment[5] = EF_U16(0x0042091cu);
-    result = (uint8_t)guest_fn_7b7d8();
+    result = (uint8_t)draw_marker_line_7b7d8();
     EF_U8(0x001a8244u) = result;
     return result;
 }
@@ -156,7 +156,7 @@ uint8_t request_los_66bf4(ef_addr32 object)
 /* 0x66cd4, 169 bytes. Line-of-sight request from `object` to unit AX. */
 uint8_t request_los_66cd4(int16_t unit, ef_addr32 object)
 {
-    ef_addr32 target = guest_fn_8ffe8((int32_t)unit);
+    ef_addr32 target = lookup_scene_node((int32_t)unit);
     int32_t y;
     if (target == 0 || object == 0)
         return 1;
@@ -173,7 +173,7 @@ uint8_t request_los_66cd4(int16_t unit, ef_addr32 object)
     g_projectile_segment[3] = EF_U16(0x00420914u);
     g_projectile_segment[4] = EF_U16(0x00420908u);
     g_projectile_segment[5] = EF_U16(0x0042091cu);
-    return (uint8_t)guest_fn_7b7d8();
+    return (uint8_t)draw_marker_line_7b7d8();
 }
 
 /* 0x66d80, 165 bytes. As 0x66bf4 from the point at 0x21444c. */
@@ -196,7 +196,7 @@ uint8_t request_los_66d80(ef_addr32 object)
     g_projectile_segment[3] = EF_U16(0x00420914u);
     g_projectile_segment[4] = (uint16_t)above;
     g_projectile_segment[5] = EF_U16(0x0042091cu);
-    result = (uint8_t)guest_fn_7b7d8();
+    result = (uint8_t)draw_marker_line_7b7d8();
     EF_U8(0x001a8244u) = result;
     return result;
 }

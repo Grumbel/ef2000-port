@@ -93,21 +93,21 @@ void write_log_d16d0(uint32_t buffer, uint32_t count)
 /* 0xd1774, 72 bytes. Open the log file and write its header. */
 void open_log_d1774(ef_addr32 name)
 {
-    EF_U32(0x00420944u) = guest_fn_a7948(name);
+    EF_U32(0x00420944u) = (uint32_t)open_slot_a7948(name);
     if (EF_U32(0x00420944u) == 0xffffffffu)
         guest_fatal_arg(0x0018f6c0u, name);
-    guest_fn_d16fc(0x0018f6d4u);
-    guest_fn_d170c(0x10370u);
-    guest_fn_d16fc(0x0018f6dcu);
+    call_d16d0_d16fc(0x0018f6d4u);
+    write_log_dword_swapped_d170c(0x10370u);
+    call_d16d0_d16fc(0x0018f6dcu);
 }
 
 /* 0xd1da8, 61 bytes. Pick the 640x400 video mode if either mode is available. */
 void set_mode_640x400_d1da8(uint32_t first, uint32_t second)
 {
-    guest_fn_fc534();
-    if ((guest_fn_fc600(first) & 0xffu) == 0 && (guest_fn_fc600(second) & 0xffu) == 0)
+    initialize_vesa_fc534();
+    if (((uint8_t)set_video_mode_fc600(first) & 0xffu) == 0 && ((uint8_t)set_video_mode_fc600(second) & 0xffu) == 0)
         ui_report_missing_record(0x0018f73cu);
-    guest_fn_d1d40(0x280u, 0x190u);
+    init_video_d1d40(0x280u, 0x190u);
 }
 
 /* 0xd1de8, 82 bytes. Set up the 640x480 video mode; other modes abort but continue. */
@@ -120,10 +120,10 @@ void set_video_mode_d1de8(uint32_t mode, uint32_t mode_id, uint32_t height, uint
     } else {
         ui_report_missing_record(0x0018f75cu);
     }
-    guest_fn_fc534();
-    if ((guest_fn_fc600(mode_id) & 0xffu) == 0)
+    initialize_vesa_fc534();
+    if (((uint8_t)set_video_mode_fc600(mode_id) & 0xffu) == 0)
         ui_report_missing_record(0x0018f77cu);
-    guest_fn_d1d40(width, height);
+    init_video_d1d40(width, height);
 }
 
 /* 0xd6fa8, 83 bytes. Allocate the text buffer of an object and fill it from the default text. */
@@ -189,10 +189,10 @@ void channel_start_d74d0(uint8_t channel)
         if (channel >= 0xe)
             guest_fatal_arg(0x0018fa34u, channel);
         object = EF_U32(0x00420dd0u + (uint32_t)channel * 4u);
-        guest_fn_1027f8(object);
+        trace_call_1027f8(object);
         follow_up = EF_U32(object + 8u);
         if (follow_up != 0)
-            guest_fn_104920(follow_up, EF_U32(object + 0x10u) - 1u);
+            stack_range_104920(follow_up, EF_U32(object + 0x10u) - 1u);
         EF_U32(0x0015bad4u) = EF_U32(0x0015bad4u) + 1u;
     }
 }
@@ -203,7 +203,7 @@ void channel_call_1027cc_d7530(uint8_t channel)
     if (EF_U8(0x0015bac4u) != 0) {
         if (channel >= 0xe)
             guest_fatal_arg(0x0018fa50u, channel);
-        guest_fn_1027cc(EF_U32(0x00420dd0u + (uint32_t)channel * 4u));
+        trace_call_1027cc(EF_U32(0x00420dd0u + (uint32_t)channel * 4u));
     }
 }
 
@@ -211,7 +211,7 @@ void channel_call_1027cc_d7530(uint8_t channel)
 void run_named_handler_da190(ef_addr32 table, ef_addr32 name)
 {
     EF_U32(table + 0x1c0u) = name;
-    while (guest_fn_a4380(EF_U32(table), name) != 0)
+    while ((uint32_t)guest_strcmp(EF_U32(table), name) != 0)
         table += 8u;
     guest_callptr0_x(EF_U32(table + 4u));
 }
@@ -219,7 +219,7 @@ void run_named_handler_da190(ef_addr32 table, ef_addr32 name)
 /* 0xdc250, 46 bytes. Toggle the page flag between 0 and 1 around the page callbacks. */
 void toggle_page_dc250(void)
 {
-    guest_fn_eb35c();
+    check_error_flag_eb35c();
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(g_video_present_callback, EF_U8(0x0015bdd1u));
 #else
@@ -236,7 +236,7 @@ void toggle_page_dc250(void)
 /* 0xdc280, 60 bytes. Cycle the page flag through 0..2 around the page callbacks. */
 void cycle_page_dc280(void)
 {
-    guest_fn_eb35c();
+    check_error_flag_eb35c();
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(g_video_present_callback, EF_U8(0x0015bdd1u));
 #else

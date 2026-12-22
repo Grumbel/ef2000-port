@@ -30,7 +30,7 @@ int32_t stream_flush_fa8a0(ef_addr32 stream)
         if ((EF_U8(stream + 0xdu) & 0x20) == 0) {
             int32_t pos = (int32_t)EF_U32(stream + 4u);
             if (pos != 0)
-                pos = (int32_t)guest_fn_fa95f(EF_U32(stream + 0x10u), (uint32_t)(-pos), 1u);
+                pos = (int32_t)lseek_fa95f(EF_U32(stream + 0x10u), (uint32_t)(-pos), 1u);
             if (pos == -1) {
                 EF_U8(stream + 0xcu) |= 0x20;
                 result = pos;

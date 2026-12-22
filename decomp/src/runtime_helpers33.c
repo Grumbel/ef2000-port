@@ -10,13 +10,13 @@
 /* 0x115989, 61 bytes. Size of an open file: remember the position, seek to the end, seek back; -1 when the position query fails. */
 uint32_t file_size_115989(uint32_t handle)
 {
-    uint32_t pos = guest_fn_fa95f(handle, 0, 1);
+    uint32_t pos = lseek_fa95f(handle, 0, 1);
     uint32_t size;
 
     if (pos == 0xffffffffu)
         return pos;
-    size = guest_fn_fa95f(handle, 0, 2);
-    guest_fn_fa95f(handle, pos, 0);
+    size = lseek_fa95f(handle, 0, 2);
+    lseek_fa95f(handle, pos, 0);
     return size;
 }
 

@@ -42,11 +42,11 @@ void announce_ready_56bdc(void)
     }
     EF_U16(0x001a5dd0u + (uint32_t)g_world_grid_marker * 2u) = 1;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x96u;
-    while ((guest_fn_56ba8() & 0xffu) == 0 && g_flight_finished == 0
+    while ((all_ready_56ba8() & 0xffu) == 0 && g_flight_finished == 0
            && guest_callptr0_ret_x(g_clock_callback) < deadline) {
         emit_command_packet(packet, 1);
-        guest_fn_a3f30();
-        guest_fn_e2988(5);
+        flush_pending_bytes_a3f30();
+        wait_for_counter_15f748(5);
         get_net_data_581b0();
     }
     g_flight_finished = 1;
@@ -69,11 +69,11 @@ void announce_ready_57030(void)
     }
     EF_U16(0x001a5de0u + (uint32_t)g_world_grid_marker * 2u) = 1;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x64u;
-    while ((guest_fn_56ffc() & 0xffu) == 0 && g_flight_finished == 0
+    while ((all_ready_56ffc() & 0xffu) == 0 && g_flight_finished == 0
            && guest_callptr0_ret_x(g_clock_callback) < deadline) {
         emit_command_packet(packet, 1);
-        guest_fn_a3f30();
-        guest_fn_e2988(2);
+        flush_pending_bytes_a3f30();
+        wait_for_counter_15f748(2);
         get_net_data_581b0();
     }
 }
@@ -88,11 +88,11 @@ void init_status_text_7a4a4(void)
 
         if (length == 0)
             guest_report_parser_enum_error(0x00187bacu, text, 0);
-        copy = guest_fn_e2a94(length);
+        copy = arena_alloc_e2a94(length);
         g_buffer_start = copy;
         guest_callptr_eaxedx_ret_x(g_resource_load_hook, text, copy);
     } else {
-        g_buffer_start = guest_fn_e2a94(0x4000u);
+        g_buffer_start = arena_alloc_e2a94(0x4000u);
     }
     g_buffer_cursor = g_buffer_start;
 }
@@ -128,7 +128,7 @@ uint8_t claim_players_7e5a0(void)
         int16_t count = (int16_t)(uint16_t)g_unit_count;
         int16_t i = 0;
 
-        guest_fn_e2988(0x1e);
+        wait_for_counter_15f748(0x1e);
         pending = 0;
         if (count > 0) {
             do {
@@ -160,7 +160,7 @@ uint8_t sync_players_7e758(void)
 
     if ((claim_players_7e5a0() & 0xffu) == 0)
         return 0;
-    if ((guest_fn_7e670() & 0xffu) == 0)
+    if (((uint8_t)run_unit_setup_7e670() & 0xffu) == 0)
         return 0;
     EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 0;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
@@ -169,7 +169,7 @@ uint8_t sync_players_7e758(void)
         while (g_flight_finished == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
             send_command_1d();
             guest_fn_58094();
-            guest_fn_e2988(0x1e);
+            wait_for_counter_15f748(0x1e);
             get_net_data_581b0();
             if (g_external_grid_marked_count == 0)
                 break;
@@ -185,7 +185,7 @@ void wait_round_clear_7e7e0(void)
 
     if (EF_U8(0x0019bc02u) != 0) {
         while (g_flight_finished == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
-            guest_fn_e2988(0x1e);
+            wait_for_counter_15f748(0x1e);
             get_net_data_581b0();
             guest_fn_58094();
             if (EF_U8(0x0019bc02u) == 0)

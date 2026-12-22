@@ -17,7 +17,7 @@ void run_timed_events_3cf08(void)
             if (EF_U8(e + 0xau) != 0)
                 EF_U16(0x00159130u) = (uint16_t)(EF_U16(0x00159130u) ^ EF_U8(e));
             else
-                guest_fn_9e508(EF_S32(e + 5u) >> 16, EF_U8(e));
+                run_page_text_9e508(EF_S32(e + 5u) >> 16, EF_U8(e));
             EF_U8(e + 9u) = 1;
         }
     }
@@ -64,7 +64,7 @@ void set_unit_mode_488f8(int16_t unit, uint8_t mode)
         code = 0x0d;
     else
         return;
-    guest_fn_46168(EF_S32(record + 0x4eu) >> 16, code, 0, 0, 0);
+    draw_object_entries_46168(EF_S32(record + 0x4eu) >> 16, code, 0, 0, 0);
 }
 
 /* 0x4bc80, 82 bytes. */
@@ -132,7 +132,7 @@ void step_sequence_54328(void)
         return;
     if ((int16_t)g_tracked_pair_count <= (int16_t)EF_U16(0x001a5c1au))
         EF_U16(0x001a5c1au) = 0;
-    guest_fn_759c((int16_t)EF_U16(g_tracked_pairs + (EF_U32(0x001a5c18u) >> 16) * 5u + 1u));
+    update_tracked_pair_759c((int16_t)EF_U16(g_tracked_pairs + (EF_U32(0x001a5c18u) >> 16) * 5u + 1u));
     EF_U16(0x001a5c1au) = (uint16_t)(EF_U16(0x001a5c1au) + 1u);
 }
 
@@ -156,8 +156,8 @@ void handle_message_54ff4(ef_addr32 message)
     unit = (int16_t)EF_U16(message + 1u);
     owner = EF_U8(g_world_grid_base + (uint32_t)(int32_t)unit * 0xcau);
     if (owner == g_world_grid_marker || owner == 0xffu || owner == 0xfeu) {
-        guest_fn_54c10((int32_t)unit);
-        guest_fn_546e8((int32_t)unit, EF_U8(message + 3u));
+        send_unit_state_packet_54c10((int32_t)unit);
+        send_owner_pending_546e8((int32_t)unit, EF_U8(message + 3u));
     }
 }
 
@@ -168,14 +168,14 @@ void update_view_557e8(void)
         uint32_t player;
         if (((int32_t)g_grid_secondary_selector >> 16) != 0xff) {
             EF_U16(0x001f71ceu) = (uint16_t)g_watched_unit;
-            guest_fn_8f644(0xff);
+            take_control_8f644(0xff);
         }
         player = g_world_grid_marker;
         EF_U8(0x0019bc02u) = 1;
         EF_U8(0x001a5c32u + player * 27u) = 0;
-        guest_fn_544c0();
+        count_external_grid_markers();
     }
-    guest_fn_54600();
+    send_marker_packet_26();
 }
 
 /* 0x56018, 106 bytes. Record a value in the history of twenty dwords at 0x1a5d70; returns 1 if already present. */
@@ -224,17 +224,17 @@ void adjust_level_5c07c(void)
 /* 0x5f8d4, 106 bytes. Switch indicator 0x1a6d18 on (mode 1) or off. */
 void set_indicator_5f8d4(uint8_t mode)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     if (unit == 0)
         return;
     if (mode == 1) {
         if (EF_U8(0x001a6d18u) == 0)
-            guest_fn_9e508(EF_S32(unit + 0x1eu) >> 16, 0x23);
+            run_page_text_9e508(EF_S32(unit + 0x1eu) >> 16, 0x23);
         EF_U8(0x001a6d18u) = 1;
         return;
     }
     if (EF_U8(0x001a6d18u) != 0)
-        guest_fn_9e508(EF_S32(unit + 0x1eu) >> 16, 0x24);
+        run_page_text_9e508(EF_S32(unit + 0x1eu) >> 16, 0x24);
     EF_U8(0x001a6d18u) = 0;
 }
 
@@ -289,7 +289,7 @@ void release_entry_65360(uint8_t type, uint16_t id)
 /* 0x65748, 124 bytes. Flag 4 or 1 in byte 0x1a81de when the object is within range of the viewpoint (positions scaled by 256). */
 void check_range_65748(ef_addr32 object)
 {
-    ef_addr32 target = guest_fn_87f9c((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
+    ef_addr32 target = find_ui_linked_tag((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
     int32_t dx, dz, distance;
     if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
         return;
@@ -307,7 +307,7 @@ void check_range_65748(ef_addr32 object)
 /* 0x657c4, 120 bytes. As 0x65748 without the second shift, flags in byte 0x1a81dd. */
 void check_range_657c4(ef_addr32 object)
 {
-    ef_addr32 target = guest_fn_87f9c((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
+    ef_addr32 target = find_ui_linked_tag((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
     int32_t dx, dz, distance;
     if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
         return;
@@ -339,14 +339,14 @@ uint8_t any_special_slot_6a090(void)
 /* 0x6b444, 104 bytes. */
 void notify_unit_6b444(int16_t unit)
 {
-    ef_addr32 record = guest_fn_7489c((int32_t)unit);
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     uint8_t type;
     if (record == 0 || (uint16_t)unit == (uint16_t)g_watched_unit)
         return;
     type = EF_U8(record + 0x16cu);
     if (type != 1 && type != 5 && type != 6)
         return;
-    if (guest_fn_7489c(EF_S32(record + 0x156u) >> 16) == 0)
+    if (lookup_filtered_indexed_object(EF_S32(record + 0x156u) >> 16) == 0)
         return;
-    guest_fn_46168((int32_t)unit, 0x2e, EF_U16(record + 0x158u), 0, 0);
+    draw_object_entries_46168((int32_t)unit, 0x2e, EF_U16(record + 0x158u), 0, 0);
 }

@@ -40,28 +40,28 @@ void update_target_view_6f15c(void)
 		check_contact_254e4();
 		break;
 	case 2:
-		guest_fn_24f08();
+		update_steering_24f08();
 		check_contact_254e4();
 		break;
 	case 3:
 		camera_follow_target_255f0();
 		break;
 	case 4:
-		guest_fn_257d0(1);
+		run_break_stage_257d0(1);
 		break;
 	case 5:
-		guest_fn_257d0(0);
+		run_break_stage_257d0(0);
 		break;
 	case 6:
-		guest_fn_25c98(1);
+		run_attack_stage_25c98(1);
 		break;
 	case 7:
-		guest_fn_25c98(0);
+		run_attack_stage_25c98(0);
 		break;
 	case 8:
 		update_target_2631c(PLAYER_TARGET_UNIT);
 		break;
 	}
-	guest_fn_239ac();
-	guest_fn_294ec(PLAYER_SLOT);
+	update_object_mode_239ac();
+	fire_unit_weapons_294ec(PLAYER_SLOT);
 }

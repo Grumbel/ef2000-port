@@ -20,9 +20,9 @@ uint8_t has_enemy_link_2c17c(int16_t owner)
 
         if (!((int32_t)i < (int32_t)EF_U8(record + 0x4fu)))
             return 0;
-        unit = guest_fn_7489c((int32_t)(int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u));
+        unit = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u));
         if (unit != 0) {
-            target = guest_fn_7489c((int32_t)(int16_t)EF_U16(unit + 0x146u));
+            target = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(unit + 0x146u));
             if (target != 0) {
                 ef_addr32 unit_owner = base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
                 ef_addr32 target_owner = base + (uint32_t)((int32_t)(int16_t)EF_U16(target + 0x28u) * 0xca);
@@ -102,22 +102,22 @@ void send_owner_summary_56a4c(void)
 void update_hud_79128(void)
 {
     latch_values_ce328(0, g_video_width - 1u, 0, g_video_height - 1u);
-    guest_fn_cdf48(0, g_video_width - 1u, 0, g_video_height - 1u);
+    store_four_dwords_17cf9c(0, g_video_width - 1u, 0, g_video_height - 1u);
     if (g_radio_menu_open)
         draw_entry_list_78848();
     if ((int16_t)EF_U16(0x001f8d52u) > 0)
-        guest_fn_77c34();
+        redraw_message_line_77c34();
     else if (EF_U8(0x00126655u) != 0)
         update_radio_message();
     if (EF_U8(0x001f8d58u) != 0)
-        guest_fn_78934();
-    guest_fn_78a0c();
+        draw_clock_text_78934();
+    update_slot_texts_78a0c();
     if (g_navigation_record.marker != 0)
-        guest_fn_78ac0();
+        redraw_pending_message_78ac0();
     if (g_pilot_aids_enabled != 0) {
         if (g_aid_reference_override == 0)
-            guest_fn_78b4c();
-        guest_fn_78f3c();
+            draw_cockpit_messages_78b4c();
+        draw_unit_info_78f3c();
     }
 }
 
@@ -160,7 +160,7 @@ void release_object_878c8(ef_addr32 object)
     if (object == EF_U32(0x0020f15cu))
         EF_U32(0x0020f15cu) = 0;
     if (g_tactical_action_enabled != 0 && EF_U16(object + 0x2eu) != 0)
-        guest_fn_9e508((int32_t)EF_U32(object + 0x2cu) >> 16, 0);
+        run_page_text_9e508((int32_t)EF_U32(object + 0x2cu) >> 16, 0);
     head = g_ui_record_head;
     if (object == head)
         g_ui_record_head = EF_U32(head + 0x38u);

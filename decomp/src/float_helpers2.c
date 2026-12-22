@@ -17,8 +17,8 @@ uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
 
     if (index == 0xff)
         return 0;
-    if (guest_fn_7489c(EF_S32(0x001a5c2eu + off) >> 16) != 0) {
-        if (guest_fn_b415c(g_world_grid_base + (uint32_t)(int32_t)index * 0xcau + 0x61u,
+    if (lookup_filtered_indexed_object(EF_S32(0x001a5c2eu + off) >> 16) != 0) {
+        if (distance_2d_b415c(g_world_grid_base + (uint32_t)(int32_t)index * 0xcau + 0x61u,
                            0x001a5c30u + off + 3u) < g_grid_visibility_distance)
             result = 1;
     }
@@ -35,7 +35,7 @@ double report_point_offset_37c0c(ef_addr32 position, int16_t index)
     double a = (double)EF_S32(entry + 0xfu) * scale;
     double b = (double)EF_S32(entry + 7u) * scale;
 
-    return guest_fn_b4620(b - EF_F64(position + 8u), a - EF_F64(position));
+    return atan2_b4620(b - EF_F64(position + 8u), a - EF_F64(position));
 }
 
 /* 0x37c64, 117 bytes. True when a table point is close to a unit's position. */
@@ -49,7 +49,7 @@ uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
+    d = distance_2d_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
     return !(d >= EF_F64(0x001833c0u));
 }
 
@@ -64,7 +64,7 @@ uint8_t point_near_player_37cdc(int16_t index)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c(0x001a3020u, ef_guest_address(v));
+    d = distance_2d_b415c(0x001a3020u, ef_guest_address(v));
     return !(d >= EF_F64(0x001833d0u));
 }
 
@@ -79,7 +79,7 @@ uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
+    d = distance_2d_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
     return d >= EF_F64(0x001833e0u);
 }
 
@@ -94,7 +94,7 @@ uint8_t point_not_far_from_player_37e00(int16_t index)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = guest_fn_b415c(0x001a3020u, ef_guest_address(v));
+    d = distance_2d_b415c(0x001a3020u, ef_guest_address(v));
     return d >= EF_F64(0x001833f0u);
 }
 
@@ -105,7 +105,7 @@ double clock_rate_difference_40870(uint32_t a, ef_addr32 b, uint32_t c, double d
     double later = (double)clock_words_to_seconds(a);
     double x = later - base;
 
-    return x - guest_fn_b415c(b, c) / divisor;
+    return x - distance_2d_b415c(b, c) / divisor;
 }
 
 /* 0x45b60, 50 bytes. Double value of an object, reporting an error when its check fails. */
@@ -158,11 +158,11 @@ double float_vector_length_53330(float x, float y, float z)
 void refresh_frame_tables_54110(void)
 {
     g_control_elapsed = (double)g_simulation_tick_step * EF_F64(0x00185ba4u);
-    guest_fn_5414c();
-    guest_fn_54210();
-    guest_fn_54274();
-    guest_fn_54328();
-    guest_fn_5437c();
+    tick_cycle_list_5414c();
+    cycle_frame_54210();
+    tick_cycle_list_54274();
+    step_sequence_54328();
+    update_records_5437c();
 }
 
 /* 0x5f944, 88 bytes. Fill a 90-entry scaled sine table. */
@@ -172,6 +172,6 @@ void fill_sine_table_5f944(void)
 
     for (i = 0; i < 0x5a; i++) {
         double angle = (double)i * EF_F64(0x00186034u) * EF_F64(0x0018603cu);
-        EF_U16(0x001a7c5cu + (uint32_t)(int32_t)i * 2u) = (uint16_t)(int32_t)(guest_fn_b45fa(angle) * EF_F64(0x00186044u));
+        EF_U16(0x001a7c5cu + (uint32_t)(int32_t)i * 2u) = (uint16_t)(int32_t)(tan_b45fa(angle) * EF_F64(0x00186044u));
     }
 }

@@ -59,7 +59,7 @@ void refresh_owner_entries_544f8(void)
         return;
     for (i = 0; i < g_external_grid_count; i++) {
         ef_addr32 entry = 0x001a5c2eu + (uint32_t)i * 0x1bu;
-        ef_addr32 unit = guest_fn_7489c((int16_t)EF_U16(entry + 2u));
+        ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 2u));
 
         if (unit != 0) {
             ef_addr32 owner = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
@@ -95,7 +95,7 @@ void apply_part_message_54804(ef_addr32 message)
 /* 0x54f4c, 168 bytes. Apply a unit-state message when it concerns the local player or is open. */
 void apply_unit_message_54f4c(ef_addr32 message)
 {
-    ef_addr32 unit = guest_fn_7489c((int16_t)EF_U16(message + 1u));
+    ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(message + 1u));
     int16_t id;
     int16_t owner;
 
@@ -110,7 +110,7 @@ void apply_unit_message_54f4c(ef_addr32 message)
     if ((uint16_t)g_world_grid_marker != (uint16_t)owner && owner != 0xff && owner != 0xfe)
         return;
     if (owner != 0xfe)
-        guest_fn_548e0(id);
+        send_unit_state_548e0(id);
     send_unit_pending_54688(id, EF_U8(message + 3u));
 }
 
@@ -146,7 +146,7 @@ void send_record_state_55aac(ef_addr32 record)
 /* 0x56444, 175 bytes. Send the unit's twelve option bytes and flag bits (command 0x11). */
 void send_unit_options_56444(int16_t unit_id, uint16_t word_a, uint16_t word_b)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     uint8_t bytes[0x14] = {0};
     uint8_t flags;
     uint8_t i;

@@ -70,10 +70,10 @@ void steer_pitch_to_waypoint_1dc20(ef_addr32 obj)
 	dy = (double)EF_S32(wp + WP_Y) * scale - EF_F64(obj + OBJ_Y);
 
 	if (abs_f64(dx) > NEAR_DISTANCE || abs_f64(dy) > NEAR_DISTANCE) {
-		double cos_heading = guest_fn_b45a2(EF_F64(obj + OBJ_HEADING));
-		double sin_heading = guest_fn_b45ac(EF_F64(obj + OBJ_HEADING));
+		double cos_heading = cos_b45a2(EF_F64(obj + OBJ_HEADING));
+		double sin_heading = sin_b45ac(EF_F64(obj + OBJ_HEADING));
 		double ahead_x = cos_heading * LOOKAHEAD;
-		double cos_pitch = guest_fn_b45a2(EF_F64(obj + OBJ_PITCH));
+		double cos_pitch = cos_b45a2(EF_F64(obj + OBJ_PITCH));
 		int32_t cell_x, cell_y;
 		int32_t height;
 
@@ -99,9 +99,9 @@ void steer_pitch_to_waypoint_1dc20(ef_addr32 obj)
 	if (aim_x == 0.0 || aim_y == 0.0)
 		return;
 
-	sq_x = guest_fn_b3fd0(aim_x);
-	dist = guest_fn_a4470(guest_fn_b3fd0(aim_y) + sq_x);
-	err = guest_fn_b4620(EF_F64(obj + OBJ_Z) - target_z, dist)
+	sq_x = square_double_b3fd0(aim_x);
+	dist = guest_fn_a4470(square_double_b3fd0(aim_y) + sq_x);
+	err = atan2_b4620(EF_F64(obj + OBJ_Z) - target_z, dist)
 		- EF_F64(obj + OBJ_PITCH);
 	mag = abs_f64(err);
 	if (!(mag > MIN_PITCH_ERROR))

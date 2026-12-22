@@ -14,7 +14,7 @@ void update_scene_roll_941e4(void)
     int32_t roll;
     uint16_t neg;
 
-    guest_fn_d099c(0x0021439cu, 0x0012dbecu);
+    transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
     EF_U16(0x0012db98u) = (uint16_t)angle_d13ac(0x0021439cu);
     old_roll = EF_U16(0x0012db9au);
     roll = (int32_t)forward_pair_d13dc(0x0021439cu);
@@ -28,12 +28,12 @@ void update_scene_roll_941e4(void)
     } else if (neg != 0) {
         update_scene_angle_first(0x0021439cu, (uint16_t)(EF_S32(0x0012db98u) >> 18));
     }
-    guest_fn_d099c(0x0012dbecu, 0x0021439cu);
+    transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
     if ((int16_t)EF_U16(0x0012db9au) >= 0 && (EF_S32(0x0012db98u) >> 16) < 0xa0)
         request_scene_refresh();
     if ((int16_t)EF_U16(0x0012db9au) <= 0 && (EF_S32(0x0012db98u) >> 16) > -0xa0)
         request_scene_refresh();
-    guest_fn_93a8c();
+    update_offset_camera_93a8c();
 }
 
 /* 0x9586c, 256 bytes. Chase-camera distance control driven by the speed input bits. */

@@ -29,7 +29,7 @@ void set_widget_params_a5b1c(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t 
     EF_U16(widget + 0x9du) = stack_d;
     EF_U16(widget + 0x9bu) = c;
     if ((EF_U8(widget + 0x3bu) & 4u) && g_title_redraw_pending != 0)
-        guest_fn_a6038();
+        redraw_entries_a6038();
 }
 
 /* 0xd9ba0, 106 bytes. Mouse-style call 0x33 (entry value ORed with 0x70); results through four pointers. */

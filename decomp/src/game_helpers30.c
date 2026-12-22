@@ -23,7 +23,7 @@ void tick_object_timer_6330(ef_addr32 object)
     value = (int16_t)(EF_U16(0x00121e4cu) - g_simulation_tick_step);
     EF_U16(0x00121e4cu) = (uint16_t)value;
     if (value < 0) {
-        guest_fn_56a4c();
+        send_owner_summary_56a4c();
         EF_U16(0x00121e4cu) = (uint16_t)(EF_U16(0x00121e4cu) + 0x32u);
     }
 }
@@ -61,7 +61,7 @@ void copy_row_words_49cd4(ef_addr32 object)
 /* 0x8ccec, 90 bytes. Reset a unit's link slots to 0xff. */
 void reset_unit_links_8ccec(int16_t unit_id)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     uint32_t i;
 
     if (unit == 0)
@@ -124,7 +124,7 @@ void tidy_chain_a7204(ef_addr32 object)
             EF_U16(EF_U32(node + 0x51u) + 0xdau) == 0)
             skip = 1;
         if (!skip)
-            guest_fn_a6d00(node);
+            draw_widget_a6d00(node);
         if (EF_U32(node + 0x21u) == 0)
             EF_U16(EF_U32(node + 0x51u) + 0xdau) = 0;
         node = EF_U32(node + 0x21u);

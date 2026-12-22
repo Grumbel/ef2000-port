@@ -246,7 +246,7 @@ static void draw_horizon_bands(int32_t pitch, int32_t depth)
 
 static void fill_horizon(uint32_t colour)
 {
-    guest_fn_ceccc(colour, g_view_clip_left, g_view_clip_top,
+    fill_rect_ceccc(colour, g_view_clip_left, g_view_clip_top,
                     g_view_clip_right, g_view_clip_bottom);
     if (g_horizon_overlay)
         guest_callptr0_x(g_horizon_overlay);

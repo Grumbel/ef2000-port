@@ -42,7 +42,7 @@ void forward_command_message_572b4(ef_addr32 message)
 {
     int16_t id = (int16_t)EF_U16(message + 1u);
     int16_t extra = (int16_t)EF_U16(message + 3u);
-    ef_addr32 unit = guest_fn_7489c((int32_t)id);
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)id);
     uint8_t kind;
 
     if (unit == 0)

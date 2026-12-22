@@ -47,7 +47,7 @@ void refresh_type_widgets_5086c(void)
  * "mp_base_flights" to the role list "mp_ac_types" of a multiplayer game. */
 void open_role_page(void)
 {
-    guest_fn_a4b80(EF_U8(find_named_or_abort_a46cc(0x00184a8cu) + WIDGET_SLOT));
-    guest_fn_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184af0u) + WIDGET_SLOT));
+    close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x00184a8cu) + WIDGET_SLOT));
+    activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184af0u) + WIDGET_SLOT));
     refresh_type_widgets_5086c();
 }

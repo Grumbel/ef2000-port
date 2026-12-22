@@ -34,6 +34,6 @@ void select_table_entry_10922c(ef_addr32 name)
     EF_U32(tbl + idx * 8u - 8u) = name;
     do {
         off += 8;
-    } while (guest_fn_a4380(EF_U32(EF_U32(0x004dd898u) + (uint32_t)off), name) != 0u);
+    } while ((uint32_t)guest_strcmp(EF_U32(EF_U32(0x004dd898u) + (uint32_t)off), name) != 0u);
     EF_U32(0x004dd890u) = EF_U32(EF_U32(0x004dd898u) + (uint32_t)off + 4u);
 }

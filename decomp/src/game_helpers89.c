@@ -27,8 +27,8 @@ static void fade_step(ef_addr32 src, uint8_t level, uint32_t denominator)
     wait_vsync_dc2e0();
     apply_palette_d663c(frame);
 #else
-    guest_fn_dc2e0();
-    guest_fn_d663c((uint32_t)(uintptr_t)buf);
+    wait_vsync_dc2e0();
+    apply_palette_d663c((uint32_t)(uintptr_t)buf);
 #endif
 }
 
@@ -53,7 +53,7 @@ void fade_palette_out_de648(ef_addr32 palette)
         level--;
     } while (level > 0);
     clear_buffer_dc2c0();
-    guest_fn_d65e8();
+    set_black_palette_d65e8();
 }
 
 /* 0xde6c4, 121 bytes. Same as de648 but over 80 steps. */
@@ -66,7 +66,7 @@ void fade_palette_out_slow_de6c4(ef_addr32 palette)
         level--;
     } while (level > 0);
     clear_buffer_dc2c0();
-    guest_fn_d65e8();
+    set_black_palette_d65e8();
 }
 
 /* 0xe1df0, 123 bytes. Pixel width of up to len characters of a string for the given font (spaces use the font's space width). */

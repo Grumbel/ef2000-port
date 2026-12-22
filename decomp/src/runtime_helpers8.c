@@ -29,11 +29,11 @@ void dispatch_entry_a33a4(uint32_t entry)
     uint8_t kind = EF_U8(EF_U32(0x00135878u + (index << 5)) + 0xdu) & 0xfu;
 
     if (kind == 1)
-        guest_fn_a32e8(index);
+        request_status_for_a32e8(index);
     else if (kind == 3)
-        guest_fn_a334c(index);
+        request_entry_details_a334c(index);
     else if (kind == 7)
-        guest_fn_a3824(entry & 0xffu);
+        dispatch_entry_ratio_a3824(entry & 0xffu);
 }
 
 /* 0xa33f0, 52 bytes. Dispatch every entry of the list at 0x136b84. */
@@ -55,7 +55,7 @@ ef_addr32 find_registered_a4678(ef_addr32 key)
     for (i = 1; i <= g_ui_state_word_41eed8; i++) {
         ef_addr32 entry = EF_U32(0x0041edfcu + (uint32_t)i * 4u);
 
-        if (entry != 0 && guest_fn_9d524(entry, key) == 0)
+        if (entry != 0 && (uint32_t)ascii_stricmp_9d524(entry, key) == 0)
             return entry;
     }
     return 0;
@@ -65,7 +65,7 @@ ef_addr32 find_registered_a4678(ef_addr32 key)
 ef_addr32 run_widget_a4dd0(ef_addr32 widget)
 {
     g_ui_state_byte_41f2de = 1;
-    guest_fn_a4cb4(EF_U8(widget + 0x10u));
+    activate_widget_a4cb4(EF_U8(widget + 0x10u));
     guest_fn_ac9a0(widget);
     if (EF_U8(widget + 0x3bu) & 4u) {
         do {
@@ -96,7 +96,7 @@ void move_widget_a5484(ef_addr32 widget, int16_t x, int16_t y)
     }
     EF_U16(widget + 0x41u) = (uint16_t)x;
     EF_U16(widget + 0x43u) = (uint16_t)y;
-    guest_fn_a51dc(widget);
+    update_widget_child_a51dc(widget);
 }
 
 /* 0xa570c, 87 bytes. Toggle the child controls of kinds 5, 6, 0xd, 0xe and 0xf. */

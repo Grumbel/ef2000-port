@@ -53,8 +53,8 @@ void env_set_nb_craters_dae40(void)
                      (uintptr_t)&g_crater_slot_count);
     if (g_crater_type_count > MAX_CRATER_TYPES)
         guest_callptr1_x(g_gui_error_hook, 0x00190264u);  /* "Nb Crater types > limit" */
-    g_crater_records = guest_fn_e29e8((uint32_t)g_crater_count * CRATER_RECORD_SIZE);
-    g_crater_slots = guest_fn_e29e8((uint32_t)g_crater_slot_count * CRATER_RECORD_SIZE);
+    g_crater_records = arena_take_e29e8((uint32_t)g_crater_count * CRATER_RECORD_SIZE);
+    g_crater_slots = arena_take_e29e8((uint32_t)g_crater_slot_count * CRATER_RECORD_SIZE);
 }
 
 /* 0xdb730, 214 bytes, "cloud_fade". At most two cloud levels; a third
@@ -309,7 +309,7 @@ void env_ref_point_dac2c(void)
                      (uintptr_t)&kind, (uintptr_t)name);
     point->kind = (int16_t)kind == 1 || (int16_t)kind == 2 ? (uint8_t)kind : 0u;
     uppercase_string(text);
-    copy = guest_fn_e29e8(strlen_ds(text) + 1u);
+    copy = arena_take_e29e8(strlen_ds(text) + 1u);
     point->name = copy;
     copy_string_9d749(copy, text);
     if (++g_ref_point_count == 0u)

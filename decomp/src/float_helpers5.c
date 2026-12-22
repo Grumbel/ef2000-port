@@ -14,7 +14,7 @@ void convert_entry_vector_9ffc8(int16_t index, int16_t value)
 {
     ef_addr32 entry = g_active_page_point_data + (uint32_t)(int32_t)index * 6u;
 
-    guest_fn_ea9a0(0x00132b28u, EF_S16(entry + 0xau), EF_S32(entry + 0xau) >> 16, EF_S32(entry + 0xcu) >> 16);
+    set_vector3_from_words(0x00132b28u, EF_S16(entry + 0xau), EF_S32(entry + 0xau) >> 16, EF_S32(entry + 0xcu) >> 16);
     *(float *)ef_guest_memory_ptr(0x00132b34u) = (float)((double)value * EF_F64(0x0018b308u));
 }
 
@@ -31,7 +31,7 @@ void set_record_offsets_a5508(ef_addr32 record, int16_t a, int16_t b)
     v = (double)b * EF_F64(record + 0x9fu) - (double)half;
     EF_U16(record + 0x6bu) = (uint16_t)(int32_t)v;
     guest_fn_a558c(record);
-    guest_fn_a5ef8(EF_U8(record + 0x10u));
+    redraw_item_a5ef8(EF_U8(record + 0x10u));
 }
 
 /* 0xa56b0, 69 bytes. Store a positive scale factor in a record and redraw it. */
@@ -46,9 +46,9 @@ void set_record_scale_a56b0(ef_addr32 record, double scale)
 /* 0xb415c, 93 bytes. Distance between two 2D double points, 0.0 when degenerate. */
 double distance_2d_b415c(ef_addr32 a, ef_addr32 b)
 {
-    double sum = guest_fn_b3fd0(EF_F64(a) - EF_F64(b));
+    double sum = square_double_b3fd0(EF_F64(a) - EF_F64(b));
 
-    sum = guest_fn_b3fd0(EF_F64(a + 8u) - EF_F64(b + 8u)) + sum;
+    sum = square_double_b3fd0(EF_F64(a + 8u) - EF_F64(b + 8u)) + sum;
     if (0.0 >= sum)
         return 0.0;
     return guest_fn_a4470(sum);
@@ -57,10 +57,10 @@ double distance_2d_b415c(ef_addr32 a, ef_addr32 b)
 /* 0xb41bc, 116 bytes. Distance between two 3D double points, 0.0 when degenerate. */
 double distance_3d_b41bc(ef_addr32 a, ef_addr32 b)
 {
-    double sum = guest_fn_b3fd0(EF_F64(a) - EF_F64(b));
+    double sum = square_double_b3fd0(EF_F64(a) - EF_F64(b));
 
-    sum = guest_fn_b3fd0(EF_F64(a + 8u) - EF_F64(b + 8u)) + sum;
-    sum = guest_fn_b3fd0(EF_F64(a + 0x10u) - EF_F64(b + 0x10u)) + sum;
+    sum = square_double_b3fd0(EF_F64(a + 8u) - EF_F64(b + 8u)) + sum;
+    sum = square_double_b3fd0(EF_F64(a + 0x10u) - EF_F64(b + 0x10u)) + sum;
     if (0.0 >= sum)
         return 0.0;
     return guest_fn_a4470(sum);
@@ -109,10 +109,10 @@ double wrap_angle_b42f0(double value)
 /* 0xb4364, 118 bytes. Length of a 3D vector of doubles, 0.0 when degenerate. */
 double vector_length_b4364(ef_addr32 vec)
 {
-    double sum = guest_fn_b3fd0(EF_F64(vec));
+    double sum = square_double_b3fd0(EF_F64(vec));
 
-    sum = guest_fn_b3fd0(EF_F64(vec + 8u)) + sum;
-    sum = guest_fn_b3fd0(EF_F64(vec + 0x10u)) + sum;
+    sum = square_double_b3fd0(EF_F64(vec + 8u)) + sum;
+    sum = square_double_b3fd0(EF_F64(vec + 0x10u)) + sum;
     if (0.0 >= sum)
         return 0.0;
     return guest_fn_a4470(sum);
@@ -122,7 +122,7 @@ double vector_length_b4364(ef_addr32 vec)
  * and publish the resulting zoom level as a float. */
 void mp_zoom_out_map_4c6a0(void)
 {
-    ef_addr32 map = guest_fn_a46cc(g_ui_alternate_message == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 map = find_named_or_abort_a46cc(g_ui_alternate_message == 0u ? 0x00184c38u : 0x00184a40u);
 
     if (EF_F64(map + 0x9fu) < EF_F64(0x00184c3cu)) {
         set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + EF_F64(0x00184c44u));
@@ -135,7 +135,7 @@ void mp_zoom_out_map_4c6a0(void)
  * and publish the resulting zoom level as a float. */
 void mp_strike_list_selected_4c718(void)
 {
-    ef_addr32 map = guest_fn_a46cc(g_ui_alternate_message == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 map = find_named_or_abort_a46cc(g_ui_alternate_message == 0u ? 0x00184c38u : 0x00184a40u);
 
     if (1.0 < EF_F64(map + 0x9fu)) {
         set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + EF_F64(0x00184c5cu));

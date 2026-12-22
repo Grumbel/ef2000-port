@@ -24,12 +24,12 @@ void shutdown_menu_session_34d94(void)
     if (g_session_first_handle_owned != 0) {
         handle = g_session_first_handle;
         g_session_first_handle_owned = 0;
-        guest_fn_a7990(handle);
+        close_handle_a7990(handle);
     }
     if (g_session_second_handle_owned != 0) {
         handle = g_session_second_handle;
         g_session_second_handle_owned = 0;
-        guest_fn_a7990(handle);
+        close_handle_a7990(handle);
     }
     g_session_state_byte = 0xff;
 }

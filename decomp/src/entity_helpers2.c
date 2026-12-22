@@ -10,19 +10,19 @@
 /* 0xb038c, 92 bytes. Random orientation words at 0x41f32e (mod 3), 0x41f32c (mod 360) and 0x41f32a (mod 46). */
 void randomize_orientation_b038c(void)
 {
-    g_campaign_orientation_kind = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 3);
-    g_campaign_orientation_heading = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 0x168);
-    g_campaign_orientation_spread = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 0x2e);
+    g_campaign_orientation_kind = (uint16_t)((int32_t)(half_word_9c960() & 0xffffu) % 3);
+    g_campaign_orientation_heading = (uint16_t)((int32_t)(half_word_9c960() & 0xffffu) % 0x168);
+    g_campaign_orientation_spread = (uint16_t)((int32_t)(half_word_9c960() & 0xffffu) % 0x2e);
 }
 
 /* 0xb0448, 136 bytes. As 0xb038c but offset by the previous values (high words of the neighbouring dwords). */
 void perturb_orientation_b0448(void)
 {
     int32_t value;
-    g_campaign_orientation_kind = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 3);
-    value = (int32_t)(guest_fn_9c960() & 0xffffu) % 0x2d + (EF_S32(0x0041f32au) >> 16);
+    g_campaign_orientation_kind = (uint16_t)((int32_t)(half_word_9c960() & 0xffffu) % 3);
+    value = (int32_t)(half_word_9c960() & 0xffffu) % 0x2d + (EF_S32(0x0041f32au) >> 16);
     g_campaign_orientation_heading = (uint16_t)(value % 0x168);
-    value = (int32_t)(guest_fn_9c960() & 0xffffu) % 10 + (EF_S32(0x0041f328u) >> 16);
+    value = (int32_t)(half_word_9c960() & 0xffffu) % 10 + (EF_S32(0x0041f328u) >> 16);
     g_campaign_orientation_spread = (uint16_t)(value % 0x2d);
 }
 
@@ -68,8 +68,8 @@ void reset_view_tables_b1b10(void)
 /* 0xb3988, 100 bytes. Approximate length from two components: max - max/32 - max/128 + 3/8 min + 3/128 min... */
 int32_t approx_length_b3988(uint32_t first, uint32_t second)
 {
-    int32_t x = (int32_t)guest_fn_cf94a(first);
-    int32_t y = (int32_t)guest_fn_cf94a(second);
+    int32_t x = (int32_t)abs_cf94a(first);
+    int32_t y = (int32_t)abs_cf94a(second);
     int32_t high = x > y ? x : y;
     int32_t low = x > y ? y : x;
     int32_t low_scaled = low + (low >> 1);

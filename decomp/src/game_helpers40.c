@@ -87,15 +87,15 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
 
     if (first == 0xff || second == 0xff)
         return 0;
-    attacker = guest_fn_7489c((int32_t)first);
+    attacker = lookup_filtered_indexed_object((int32_t)first);
     if (attacker == 0)
         return 0;
-    target = guest_fn_7489c((int32_t)second);
+    target = lookup_filtered_indexed_object((int32_t)second);
     if (target == 0)
         return 0;
     if ((EF_U8(target + 0x24u) & 4u) != 0 || (EF_U8(target + 0x24u) & 8u) != 0 || EF_U8(target + 0x18du) != 0)
         return 0;
-    if ((EF_U8(target + 0x24u) & 2u) != 0 && (guest_fn_7574c((int32_t)second) & 0xffu) == 0)
+    if ((EF_U8(target + 0x24u) & 2u) != 0 && ((uint32_t)object_uses_secondary_grid((int32_t)second) & 0xffu) == 0)
         return 0;
     base = g_world_grid_base;
     attacker_team = EF_U8(base + (uint32_t)(((int32_t)EF_U32(attacker + 0x26u) >> 16) * 0xca) + 0x15u);
@@ -142,7 +142,7 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
     ef_addr32 leader;
 
     for (i = 0; i < 7; i++) {
-        ef_addr32 unit = guest_fn_7489c((int32_t)EF_U32(formation + (uint32_t)i * 2u + 3u) >> 16);
+        ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_U32(formation + (uint32_t)i * 2u + 3u) >> 16);
         uint32_t value = 0xffu;
 
         if (unit != 0) {
@@ -154,7 +154,7 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
         attach_object_link_child(roster, (int16_t)value, i);
     }
     attach_object_link_child(roster, 0xff, 7);
-    leader = guest_fn_7489c((int32_t)EF_U32(formation + 0xdu) >> 16);
+    leader = lookup_filtered_indexed_object((int32_t)EF_U32(formation + 0xdu) >> 16);
     if (leader != 0) {
         ef_addr32 owner = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(leader + 0x26u) >> 16) * 0xca);
         uint32_t current = EF_U16(owner + (uint32_t)EF_U8(owner + 0x4fu) * 2u + 0x4eu);

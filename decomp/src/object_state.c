@@ -108,7 +108,7 @@ void transition_indexed_object_state(int16_t index, uint8_t state)
     switch (state) {
     case STATE_LAUNCH:
         set_indexed_object_state(index);
-        if (guest_fn_6aeb4(index) == 0 && EF_U32(object + OBJECT_ROUTE) == 0)
+        if (choose_fighter_target_6aeb4(index) == 0 && EF_U32(object + OBJECT_ROUTE) == 0)
             break;
         if (EF_U8(object + OBJECT_ANNOUNCE) != 0)
             draw_object_entries_46168((uint32_t)(int32_t)index, 0x28, 0, 0, 0);

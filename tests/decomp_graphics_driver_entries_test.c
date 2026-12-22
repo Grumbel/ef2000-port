@@ -32,7 +32,7 @@ void guest_callptr1_x(ef_addr32 target, uint32_t message)
     assert(target == EF_U32(0x00132a74u));
     scene_error = message;
 }
-void guest_fn_e3cac(ef_addr32 location) { scene_zero = location; }
+void load_named_resource_e3cac(ef_addr32 location) { scene_zero = location; }
 void guest_callptr_esi_frame_x(ef_addr32 target, ef_addr32 record, ef_addr32 scene)
 {
     assert(target == 0xc4e3bu && scene == 0x200u);
