@@ -18,7 +18,7 @@ void clear_buffer_dc2c0(void)
  * run 0xdc3d5 and 0xce354. */
 void update_view_scale_dc314(void)
 {
-    if (EF_U32(0x0015bdd4u) != 0x100u || EF_U32(0x0015bdd8u) != 0x100u) {
+    if ((uint32_t)g_view_scale_x != 0x100u || (uint32_t)g_view_scale_y != 0x100u) {
         reset_scale_dc3d5();
         rebuild_clip_planes_ce354();
     }
@@ -164,10 +164,10 @@ void reset_buffer_e2a1c(void)
     uint32_t pointer;
     EF_U32(0x0015f764u) = 0;
     EF_U32(0x0015f768u) = 0;
-    EF_U32(0x0015f758u) = EF_U32(0x0015f760u);
+    g_arena_free_bytes = EF_U32(0x0015f760u);
     pointer = EF_U32(0x0015f75cu);
     EF_U32(0x0015f754u) = pointer;
-    guest_fn_b3fb0(pointer, 0, EF_U32(0x0015f758u));
+    guest_fn_b3fb0(pointer, 0, g_arena_free_bytes);
 }
 
 /* 0xe4304, 14 bytes. Byte 0x15f930 equals 1. */

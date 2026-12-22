@@ -26,7 +26,7 @@ void update_panel_pages_42e8c(void)
         return;
     if (g_flightinfo_toggle == 0) {
         guest_callptr0_x(EF_U32(0x00126620u + (uint32_t)g_campaign_step_state * 4u));
-        if ((EF_S32(0x00126572u) >> 16) != -1)
+        if (g_adjacency_selected_value != -1)
             show_flight_info_421c0();
     }
     if ((uint16_t)g_campaign_hour == (uint16_t)g_flight_window_x && (uint16_t)g_campaign_minute == (uint16_t)g_flight_window_y) {

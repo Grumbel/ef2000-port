@@ -526,8 +526,8 @@ void terrain_normal_7a2b0(int32_t x, int32_t z)
  * the negated terrain height of the map cell under it (16.16 fixed point). */
 void ground_point_7a338(ef_addr32 dst, ef_addr32 src)
 {
-    int32_t x = (EF_S32(src) >> 16) - (EF_S32(0x00159092u) >> 16) + (int32_t)g_scene_query_pair[0];
-    int32_t y = (EF_S32(src + 8u) >> 16) - (EF_S32(0x0015909au) >> 16) + (int32_t)g_scene_query_pair[1];
+    int32_t x = (EF_S32(src) >> 16) - g_scene_input_high.x + (int32_t)g_scene_query_pair[0];
+    int32_t y = (EF_S32(src + 8u) >> 16) - g_scene_input_high.z + (int32_t)g_scene_query_pair[1];
     uint32_t height = cell_distance_at_7b16c(0u, x, y);
 
     EF_U32(dst) = EF_U32(src);

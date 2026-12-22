@@ -36,12 +36,12 @@ uint32_t start_request_628(uint32_t first, uint32_t second, int32_t third)
     extern void ef_decomp_x32_request_guard(uint32_t, uint32_t, int32_t);
     ef_decomp_x32_request_guard(first, second, third);
 #endif
-    EF_U32(0x00196144u) = EF_U32(0x00196144u) - 1u;
-    if ((int32_t)EF_U32(0x00196144u) < 0)
+    g_free_request_slots = (uint32_t)g_free_request_slots - 1u;
+    if (g_free_request_slots < 0)
         ui_report_missing_record(0x0017f098u);
     if (third <= 0)
         guest_fatal_arg(0x0017f0acu, (uint32_t)third);
-    free_index = EF_U8(0x00195fb0u + EF_U32(0x00196144u));
+    free_index = EF_U8(0x00195fb0u + (uint32_t)g_free_request_slots);
     slot = free_index * 5u;
     EF_U16(0x00196026u + slot * 2u) = (uint16_t)second;
     write_packed_dword(0x00196022u + slot * 2u, first);
@@ -65,9 +65,9 @@ void finish_request_6b8(uint32_t index)
     if (guest_fn_9c23d(first, second, third) != 0)
         ui_report_missing_record(0x0017f0e8u);
     write_packed_dword(0x00196028u + slot * 2u, 0u);
-    next = EF_U32(0x00196144u) + 1u;
+    next = (uint32_t)g_free_request_slots + 1u;
     EF_U8(0x00195fafu + next) = (uint8_t)index;
-    EF_U32(0x00196144u) = next;
+    g_free_request_slots = next;
 }
 
 /* 0x734, 120 bytes. Take a free 14-byte timer slot, fill it from the source and start it. */
@@ -79,10 +79,10 @@ uint32_t start_timer_734(uint32_t source, uint32_t unused_dx, uint32_t flags,
     uint64_t result;
 
     (void)unused_dx;
-    EF_U32(0x00196140u) = EF_U32(0x00196140u) - 1u;
-    if ((int32_t)EF_U32(0x00196140u) < 0)
+    g_free_vector_slots = (uint32_t)g_free_vector_slots - 1u;
+    if (g_free_vector_slots < 0)
         ui_report_missing_record(0x0017f0fcu);
-    free_index = EF_U8(0x00196134u + EF_U32(0x00196140u));
+    free_index = EF_U8(0x00196134u + (uint32_t)g_free_vector_slots);
     slot = free_index * 7u;
     write_packed_dword(0x001960c4u + slot * 2u, source);
     write_packed_dword(0x001960c8u + slot * 2u, guest_fn_324(source));

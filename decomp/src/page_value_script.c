@@ -60,13 +60,13 @@ void step_page_value_script_a0c04(uint32_t record_index, uint32_t channel_index)
         case 6:
             EF_U16(cursor) = (uint16_t)(EF_U16(cursor) + 2u);
             /* Read the operand after the cursor store, including aliasing. */
-            run_page_text_9e508(EF_S32(0x00417228u) >> 16,
+            run_page_text_9e508(g_active_page_identifier,
                 (uint32_t)(EF_S32(code) >> 16));
             break;
         case 7:
             EF_U16(cursor) = (uint16_t)(EF_U16(cursor) + 2u);
             code += 2u + (uint32_t)EF_U16(code + 2u) * 2u;
-            run_text_on_page_9e494((uint32_t)(EF_S32(0x00417228u) >> 16), code);
+            run_text_on_page_9e494((uint32_t)g_active_page_identifier, code);
             break;
         default:
             EF_U16(cursor) = 0u;

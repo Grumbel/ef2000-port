@@ -55,17 +55,17 @@ uint32_t cd_media_check(void)
 
 	EF_U8(block) = 9u;
 	EF_U8(request) = 0x1au;
-	EF_U8(request + 1u) = EF_U8(0x0015ee98u);
+	EF_U8(request + 1u) = g_cd_subunit;
 	EF_U8(request + 2u) = 3u;
 	EF_U16(request + 0x0eu) = (uint16_t)address;
 	EF_U16(request + 0x10u) = (uint16_t)(address >> 16);
 	EF_U16(request + 0x12u) = 11u;
 	address = encode_runtime_segment_offset(request);
 	EF_U16(0x004260d6u) = (uint16_t)(address >> 16);
-	EF_U32(0x004260c4u) = address & 0xffffu;
-	EF_U32(0x004260c8u) = 0u;
-	EF_U32(0x004260ccu) = (uint32_t)(int32_t)EF_S16(0x00426120u);
-	EF_U32(0x004260d0u) = 0x1510u;
+	g_cd_int_ebx = address & 0xffffu;
+	g_cd_int_edx = 0u;
+	g_cd_int_ecx = (uint32_t)(int32_t)EF_S16(0x00426120u);
+	g_cd_int_eax = 0x1510u;
 	guest_fn_8b8(0x2fu, 0x004260b4u);
 	return EF_U8(EF_U32(0x004260a4u) + 1u);
 }

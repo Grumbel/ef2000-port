@@ -16,7 +16,7 @@ uint8_t menu_step_back_df4f4(void)
     int32_t sel;
 
     EF_U8(0x0015f4fcu) = 1;
-    EF_U8(0x0015f089u) = 0;
+    g_serial_receive_state = 0;
     EF_U8(0x0015f093u) = 0;
     EF_U8(0x0015ef60u) = 0;
     if (EF_U8(0x0015eff4u) == 0) {
@@ -30,12 +30,12 @@ uint8_t menu_step_back_df4f4(void)
         EF_U32(0x0015f080u) = shifted + 0x12u;
         return 0;
     }
-    if (EF_U8(0x0015f089u) != 0) {
+    if (g_serial_receive_state != 0) {
         EF_U8(0x0015f4fcu) = 0;
         EF_U32(0x0015f080u) = shifted + 0x13u;
         return 0;
     }
-    if (EF_U8(0x0015f088u) == 0) {
+    if (g_serial_link_up == 0) {
         EF_U8(0x0015f4fcu) = 0;
         EF_U32(0x0015f080u) = shifted + 0x14u;
         return 0;
@@ -50,12 +50,12 @@ uint8_t menu_step_back_df4f4(void)
     EF_U32(0x0015ef58u) = EF_U32(0x0015ef34u);
     EF_U32(0x0015ef5cu) = EF_U32(0x0015ef38u);
     EF_U8(EF_U32(entry) + 1u) = 3;
-    if (EF_U8(0x0015f0a2u) != 0) {
-        EF_U8(0x0015f089u) = 1;
+    if (g_serial_framed != 0) {
+        g_serial_receive_state = 1;
     } else {
-        EF_U8(0x0015f089u) = 2;
-        EF_U8(0x0015f08fu) = 1;
-        EF_U16(0x0015f090u) = 0x1f6;
+        g_serial_receive_state = 2;
+        g_serial_sync_match = 1;
+        g_serial_sync_timeout = 0x1f6;
     }
     EF_U8(0x0015f4fcu) = 0;
     EF_U32(0x0015f080u) = edx;

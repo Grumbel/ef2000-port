@@ -63,8 +63,8 @@ void restart_object_8d11c(int16_t index)
 
     if (EF_U8(LINKED_SESSION) != 0) {
         mark_ui_links_by_slot(index);
-        EF_U16(0x001a823eu) = 0xffffu;
-        EF_U16(0x001a8238u) = 0xffffu;
+        g_target_unit = 0xffffu;
+        g_target_unit_mirror = 0xffffu;
         EF_U32(obj + OBJ_TARGET) = 0;
         EF_U8(0x0012d7aau) = 0;
         reset_menu_7eec4();

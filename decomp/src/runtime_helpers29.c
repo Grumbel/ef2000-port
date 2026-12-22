@@ -44,7 +44,7 @@ void run_matching_handler_f478c(void)
                 i++;
             }
         } else {
-            guest_report_parser_enum_error(0x00191c74u, 0x00485e08u, EF_U32(0x00161ea8u));
+            guest_report_parser_enum_error(0x00191c74u, 0x00485e08u, g_gui_script_line);
         }
     } while (done == 0);
 }

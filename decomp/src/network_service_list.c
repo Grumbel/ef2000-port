@@ -17,7 +17,7 @@ void show_network_service_list_340a4(ef_addr32 root)
     uint32_t height;
 
     for (;;) {
-        count = (int32_t)(uint32_t)g_network_service_count;
+        count = g_network_service_count;
         if ((int32_t)index >= count)
             break;
         show_widget_a7588(widget, text);

@@ -10,14 +10,14 @@
 /* 0xc3770, 121 bytes. Allocate the two work buffers at 0x146e40/0x146e44 (size 0x164600) if needed, complain when either failed, then zero both. */
 void init_work_buffers_c3770(void)
 {
-    if (EF_U32(0x00146e40u) == 0u)
-        EF_U32(0x00146e40u) = guest_fn_c3f70(g_video_frame_bytes);
-    if (EF_U32(0x00146e44u) == 0u)
-        EF_U32(0x00146e44u) = guest_fn_c3f70(g_video_frame_bytes);
-    if (EF_U32(0x00146e40u) == 0u || EF_U32(0x00146e44u) == 0u)
+    if (g_work_frame_a == 0u)
+        g_work_frame_a = guest_fn_c3f70(g_video_frame_bytes);
+    if (g_work_frame_b == 0u)
+        g_work_frame_b = guest_fn_c3f70(g_video_frame_bytes);
+    if (g_work_frame_a == 0u || g_work_frame_b == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018ee8cu);
-    fill_bytes_b3fb0(EF_U32(0x00146e40u), 0u, g_video_frame_bytes);
-    fill_bytes_b3fb0(EF_U32(0x00146e44u), 0u, g_video_frame_bytes);
+    fill_bytes_b3fb0(g_work_frame_a, 0u, g_video_frame_bytes);
+    fill_bytes_b3fb0(g_work_frame_b, 0u, g_video_frame_bytes);
 }
 
 /* 0x8bd58, 121 bytes. Reset the UI state (record table, four work areas, pool) and then run 0x8bad4 with the caller's two arguments. */
@@ -107,7 +107,7 @@ void measure_page_point_a0aa0(uint32_t index)
     g_page_point_work_coordinates[1] = (uint16_t)y;
     g_page_point_work_coordinates[2] = (uint16_t)z;
     g_page_scene_distance = (uint16_t)length_squared_dec90((int16_t)(x - (int16_t)(uint16_t)g_scene_input_high.x),
-                                                          (int16_t)(y - (int16_t)(uint16_t)g_horizon_height),
+                                                          (int16_t)(y - g_horizon_height),
                                                           (int16_t)(z - (int16_t)(uint16_t)g_scene_input_high.z));
 }
 

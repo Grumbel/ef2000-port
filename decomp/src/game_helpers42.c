@@ -68,7 +68,7 @@ void reset_menu_state_4738(void)
     if ((EF_U8(guest_select_dialog_widget(root, 0x0017f6c4u) + 0x1du) & 1u) != 0)
         g_difficulty_word = 3;
     /* ORIGINAL BUG: the word at 0x121e44 is written but its high word (0x121e46) is read. */
-    index = ((int32_t)EF_U32(0x00121e44u) >> 16) - 1;
+    index = g_arcade_mission - 1;
     copy_string_9d749(0x00125828u, g_difficulty_row_pool + (uint32_t)(index * 0x4c) + 0x3au);
     select_mode_from_record_45a4();
     EF_U32(lookup_key_a7ec4(0x0017f6ccu)) = g_marker_selection_value;

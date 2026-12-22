@@ -141,9 +141,9 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
         }
     }
 
-    x = (uint16_t)(EF_S32(0x00417222u) >> 16);
-    y = (uint16_t)(EF_S32(0x00417224u) >> 16);
-    z = (uint16_t)(EF_S32(0x00417226u) >> 16);
+    x = (uint16_t)(int16_t)g_page_point_work_coordinates[0];
+    y = (uint16_t)(int16_t)g_page_point_work_coordinates[1];
+    z = (uint16_t)(int16_t)g_page_point_work_coordinates[2];
     if ((uint8_t)rotate_view_test_160122(EF_U16(g_active_page_point_data + 2u),
             (uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y,
             (uint32_t)(int32_t)(int16_t)x, frame) != 0u) {

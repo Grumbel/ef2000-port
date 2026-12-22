@@ -81,7 +81,7 @@ void prepare_gui_icon_defaults_a7794(void)
 
     EF_U32(0x0041ec49u) = 0u;
     fill_bytes_b3fb0(0x0041ec67u, 0u, 0x11u);
-    flags = EF_U8(0x0041ec45u);
+    flags = g_gui_new_control_flags;
     if ((flags & 0x10u) != 0u) {
         EF_U32(0x0041ec4fu) = alloc_zeroed_ab840((uint32_t)EF_U16(0x0041ec65u) + 1u);
         if (EF_U32(0x0041ec4fu) == 0u)
@@ -644,7 +644,7 @@ void define_gui_title_f6924(void)
     TEMPLATE_KIND = (uint8_t)((TEMPLATE_KIND & 0xe0u) | 9u);
     EF_U16(0x0041ecdeu) = 0x12u;
     EF_U8(0x0041ecf6u) &= 0xc7u;
-    EF_U32(0x0041ed49u) = 0x000e1d14u;
+    g_gui_part_routine = 0x000e1d14u;
     EF_U16(0x0041ece0u) = 0x1050u;
     copy_guest_bytes(0x0041ed17u, 0x00192970u, 6u);
     EF_U8(0x0041ed63u) = (uint8_t)((EF_U8(0x0041ed63u) & 0x0fu) |
@@ -687,7 +687,7 @@ void define_gui_close_f6af4(void)
     start_gui_system_icon(1u);
     EF_U16(0x0041ece0u) = 0x20u;
     EF_U8(GUI_WINDOW + 0x3au) |= 0x40u;
-    EF_U32(0x0041ed49u) = 0x000f1840u;
+    g_gui_part_routine = 0x000f1840u;
     name_gui_system_icon(0x00192978u, 6u, 0x00192978u, 6u, 0x00192db8u, 8u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
 }
@@ -699,7 +699,7 @@ void define_gui_back_f6bcc(void)
         report_gui_window_parameter_f614c();
     start_gui_system_icon(2u);
     EF_U8(GUI_WINDOW + 0x3au) |= 0x20u;
-    EF_U32(0x0041ed49u) = 0x000a4b4cu;
+    g_gui_part_routine = 0x000a4b4cu;
     name_gui_system_icon(0x00192980u, 5u, 0x00192980u, 5u, 0x00192dc0u, 7u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
 }
@@ -712,7 +712,7 @@ void define_gui_fullsize_f6c68(void)
     start_gui_system_icon(3u);
     EF_U16(0x0041ece0u) = 0x20u;
     EF_U8(GUI_WINDOW + 0x3au) |= 0x80u;
-    EF_U32(0x0041ed49u) = 0x000a534cu;
+    g_gui_part_routine = 0x000a534cu;
     name_gui_system_icon(0x00192988u, 9u, 0x00192dc8u, 9u, 0x00192dd4u, 11u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
 }
@@ -724,7 +724,7 @@ void define_gui_resize_f6d14(void)
         report_gui_window_parameter_f614c();
     start_gui_system_icon(4u);
     EF_U8(GUI_WINDOW + 0x3bu) |= 0x01u;
-    EF_U32(0x0041ed49u) = 0x000f12f0u;
+    g_gui_part_routine = 0x000f12f0u;
     EF_U16(0x0041ece0u) = 0xc0u;
     name_gui_system_icon(0x00192994u, 7u, 0x001927a0u, 7u, 0x00192de0u, 9u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
@@ -740,7 +740,7 @@ static void start_gui_scroll_part(uint8_t set, uint8_t keep, ef_addr32 routine)
     size_gui_system_icon_f6dbc(GUI_TEMPLATE);
     kind = (uint8_t)(TEMPLATE_KIND | set);
     TEMPLATE_KIND = kind;
-    EF_U32(0x0041ed49u) = routine;
+    g_gui_part_routine = routine;
     TEMPLATE_KIND = (uint8_t)(kind & keep);
     EF_U32(0x0041ed6du) =
         EF_U32(GUI_SYSTEM_ICON_ROUTINES + (uint32_t)(kind & set) * 4u);
@@ -755,7 +755,7 @@ static void append_gui_scroll_slider(uint8_t set, uint8_t keep, ef_addr32 routin
     reset_gui_icon_template_a6ab4();
     size_gui_system_icon_f6dbc(GUI_TEMPLATE);
     EF_U16(0x0041ece0u) = 0xc6u;
-    EF_U32(0x0041ed49u) = routine;
+    g_gui_part_routine = routine;
     kind = (uint8_t)(TEMPLATE_KIND | set);
     TEMPLATE_KIND = kind;
     EF_U8(0x0041ecf6u) = (uint8_t)((EF_U8(0x0041ecf6u) & 0xc0u) | 0x1bu);
@@ -776,14 +776,14 @@ void define_gui_yscroll_f6e34(void)
     EF_U8(GUI_WINDOW + 0x3au) |= 0x04u;
 
     start_gui_system_icon(5u);
-    EF_U32(0x0041ed49u) = 0x000f1520u;
+    g_gui_part_routine = 0x000f1520u;
     EF_U8(0x0041ece1u) |= 0x04u;
     name_gui_system_icon(0x00192decu, 3u, 0x0019273cu, 3u, 0x00192df0u, 5u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
 
     start_gui_system_icon(6u);
     EF_U8(0x0041ece1u) |= 0x04u;
-    EF_U32(0x0041ed49u) = 0x000f1570u;
+    g_gui_part_routine = 0x000f1570u;
     name_gui_system_icon(0x00192df8u, 5u, 0x00192704u, 5u, 0x00192e00u, 7u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
 
@@ -804,13 +804,13 @@ void define_gui_xscroll_f70a4(void)
     EF_U8(GUI_WINDOW + 0x3au) |= 0x08u;
 
     start_gui_system_icon(7u);
-    EF_U32(0x0041ed49u) = 0x000f13c8u;
+    g_gui_part_routine = 0x000f13c8u;
     EF_U8(0x0041ece1u) |= 0x04u;
     name_gui_system_icon(0x0019286cu, 5u, 0x0019271cu, 5u, 0x00192e10u, 7u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
 
     start_gui_system_icon(8u);
-    EF_U32(0x0041ed49u) = 0x000f1418u;
+    g_gui_part_routine = 0x000f1418u;
     EF_U8(0x0041ece1u) |= 0x04u;
     name_gui_system_icon(0x00192874u, 6u, 0x00192734u, 6u, 0x00192e18u, 8u);
     (void)append_gui_icon_a6b28(GUI_WINDOW);
@@ -1060,7 +1060,7 @@ void set_gui_disabled_f7aa0(void)
     if (GUI_CONTEXT != GUI_CONTEXT_ICON)
         format_global_option_line();
     EF_U8(GUI_ICON + 0x1du) |= 0x40u;
-    EF_U8(0x0041ec45u) |= 0x40u;
+    g_gui_new_control_flags |= 0x40u;
 }
 
 /* 0xf7ac4, 25 bytes. "Enable": later icons start enabled. */
@@ -1068,7 +1068,7 @@ void set_gui_enabled_f7ac4(void)
 {
     if (GUI_CONTEXT != GUI_CONTEXT_ICON)
         format_global_option_line();
-    EF_U8(0x0041ec45u) &= 0xbfu;
+    g_gui_new_control_flags &= 0xbfu;
 }
 
 /* 0xf7b5c, 108 bytes. "Data": a private copy of the text at +0x87. */
@@ -1152,7 +1152,7 @@ void set_gui_editable_f7d84(void)
     EF_U16(icon + 0x08u) = 0x10u;
     EF_U16(0x0041ec30u) = 0x10u;
     EF_U16(0x0041ec65u) = (uint16_t)CFG_VALUE;
-    EF_U8(0x0041ec45u) |= 0x10u;
+    g_gui_new_control_flags |= 0x10u;
 }
 
 /* 0xf7e88, 194 bytes. "TextLen": a fixed text buffer (defaults flag
@@ -1163,7 +1163,7 @@ void set_gui_text_length_f7e88(void)
         format_global_option_line();
     allocate_gui_icon_text(0x00193168u, 0x001931a0u, 0x001931e8u, 0u);
     EF_U16(0x0041ec65u) = (uint16_t)CFG_VALUE;
-    EF_U8(0x0041ec45u) |= 0x20u;
+    g_gui_new_control_flags |= 0x20u;
 }
 
 /* 0xf7f4c, 34 bytes. "EditableOff". */
@@ -1171,14 +1171,14 @@ void clear_gui_editable_f7f4c(void)
 {
     EF_U16(0x0041ec65u) = 0u;
     EF_U16(0x0041ec30u) = 0u;
-    EF_U8(0x0041ec45u) &= 0xefu;
+    g_gui_new_control_flags &= 0xefu;
 }
 
 /* 0xf7f70, 27 bytes. "TextLenOff". */
 void clear_gui_text_length_f7f70(void)
 {
     EF_U16(0x0041ec65u) = 0u;
-    EF_U8(0x0041ec45u) &= 0xdfu;
+    g_gui_new_control_flags &= 0xdfu;
 }
 
 /* 0xf7f8c, 129 bytes. "TextPos": +0x1c bits 0-1 horizontal and bits 2-3

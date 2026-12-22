@@ -32,7 +32,7 @@ void update_trigger_hold_17754(void)
     slot = obj + (uint32_t)(EF_S32(obj + 0x1d4u) >> 24) * 3u;
     if (EF_U16(slot + 0x19cu) == 0)
         return;
-    if ((EF_S32(slot + 0x198u) >> 24) == 1 && (EF_S32(0x00122c54u) >> 16) <= 0xaa && EF_U8(0x00198463u) != 0) {
+    if ((EF_S32(slot + 0x198u) >> 24) == 1 && EF_S16(0x00122c56u) <= 0xaa && EF_U8(0x00198463u) != 0) {
         EF_U16(0x00122c56u) = (uint16_t)(EF_U16(0x00122c56u) + g_simulation_tick_step);
         return;
     }
@@ -84,7 +84,7 @@ void simulation_frame_1cde8(void)
     EF_U32(0x001258f8u) = EF_U32(0x001258f8u) + 1u;
     g_control_damping = g_aid_slow_clock;
     g_control_damping = (uint8_t)(g_control_damping | (EF_U16(0x00127daau) != 0 ? 1u : 0u));
-    e = (uint32_t)(EF_S32(0x00127da8u) >> 16);
+    e = (uint32_t)EF_S16(0x00127daau);
     d = g_simulation_tick_step;
     if ((int32_t)d >= (int32_t)e)
         d = e;
@@ -115,7 +115,7 @@ void simulation_frame_1cde8(void)
     }
     if (g_flight_control_mode == 1)
         guest_fn_5331c_x();
-    if (((int32_t)g_grid_secondary_selector >> 16) != 0xff && EF_U8(0x00122c5du) == 0) {
+    if (((int32_t)g_grid_secondary_selector >> 16) != 0xff && g_frame_paused == 0) {
         steps = g_control_damping != 0 ? 5u : 1u;
         for (i = 1; i <= steps; i++) {
             if (g_cockpit_update_view_target != 0)

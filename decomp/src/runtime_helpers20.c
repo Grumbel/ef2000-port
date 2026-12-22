@@ -51,11 +51,11 @@ void run_progress_delay_34d50(void)
 {
     int32_t step;
 
-    EF_U16(0x001357b2u) = 7;
+    g_outgoing_packet_type = 7;
     for (step = 0; step < 0x3c; step++) {
         guest_fn_a3eac_args(0x00125921u, 0x14u);
-        EF_U32(0x0019f338u) = guest_callptr0_ret_x(g_clock_callback);
-        while (guest_callptr0_ret_x(g_clock_callback) - EF_U32(0x0019f338u) < 5u)
+        g_transfer_clock = guest_callptr0_ret_x(g_clock_callback);
+        while (guest_callptr0_ret_x(g_clock_callback) - g_transfer_clock < 5u)
             ;
     }
 }
@@ -63,14 +63,14 @@ void run_progress_delay_34d50(void)
 /* 0x35748, 90 bytes. Arm the timer record unless one is already active. */
 void arm_timer_record_35748(uint8_t kind, uint16_t duration, uint8_t flag)
 {
-    if (EF_U8(0x0019f5a9u) != 0)
+    if (g_incoming_transfer_state != 0)
         ui_report_missing_record(0x00182fbcu);
     EF_U8(0x0019f5a2u) = kind;
-    EF_U16(0x0019f586u) = duration;
+    g_expected_packet_type = duration;
     EF_U32(0x0019f340u) = 0;
-    EF_U8(0x0019f5a1u) = 2;
-    EF_U8(0x0019f5a0u) = flag;
-    EF_U8(0x0019f5a9u) = 1;
+    g_incoming_transfer_kind = 2;
+    g_menu_screen_next_state = flag;
+    g_incoming_transfer_state = 1;
     EF_U16(0x0019f58au) = 0;
     EF_U8(0x0019f5a5u) = 0;
 }
@@ -92,7 +92,7 @@ uint32_t take_free_slot_38584(void)
 {
     uint32_t index = 0;
 
-    if (((int32_t)EF_U32(0x001a1502u) >> 16) < 0x7d0) {
+    if (EF_S16(0x001a1504u) < 0x7d0) {
         index = EF_U16(0x001a1504u);
         EF_U32(0x0019f5b0u + (uint32_t)((int32_t)(int16_t)index * 4)) = 0;
         EF_U16(0x001a1504u) = (uint16_t)(index + 1u);

@@ -30,7 +30,7 @@ void gui_options_display_f3f84(void)
         apply_request_f41c4();
     present_status_frame_f34cc();
 
-    index = EF_S32(0x161e1cu) >> 16;
+    index = EF_S16(0x00161e1eu);
     record = 0x161d98u + (uint32_t)index * 20u;
     arg_eax = EF_U32(record);
     arg_edx = EF_U32(record + 4u);

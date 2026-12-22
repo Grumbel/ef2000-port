@@ -12,10 +12,10 @@ void store_offset_cd2a8(uint32_t pointer)
 {
     int32_t offset;
 
-    if (EF_U16(EF_U32(0x0015b628u)) == 0)
+    if (EF_U16(g_step_script_cursor) == 0)
         ui_report_missing_record(0x0018f570u);
     offset = ((int32_t)(pointer - EF_U32(0x0041f704u))) >> 1;
-    EF_U16(EF_U32(0x0041f700u) + (uint32_t)(((int32_t)EF_U32(EF_U32(0x0015b628u) + 2u) >> 16) * 2) + 2u) =
+    EF_U16(g_step_script_values + (uint32_t)(((int32_t)EF_U32(g_step_script_cursor + 2u) >> 16) * 2) + 2u) =
         (uint16_t)offset;
 }
 
@@ -86,15 +86,15 @@ uint32_t get_text_slot_cd7f0(int16_t slot)
 /* 0xd16d0, 41 bytes. Write to the log file and abort if the count is short. */
 void write_log_d16d0(uint32_t buffer, uint32_t count)
 {
-    if (guest_fn_a7a1c_ret(EF_U32(0x00420944u), count, buffer) != count)
+    if (guest_fn_a7a1c_ret(g_picture_file_handle, count, buffer) != count)
         ui_report_missing_record(0x0018f6a4u);
 }
 
 /* 0xd1774, 72 bytes. Open the log file and write its header. */
 void open_log_d1774(ef_addr32 name)
 {
-    EF_U32(0x00420944u) = (uint32_t)open_slot_a7948(name);
-    if (EF_U32(0x00420944u) == 0xffffffffu)
+    g_picture_file_handle = (uint32_t)open_slot_a7948(name);
+    if (g_picture_file_handle == 0xffffffffu)
         guest_fatal_arg(0x0018f6c0u, name);
     call_d16d0_d16fc(0x0018f6d4u);
     write_log_dword_swapped_d170c(0x10370u);
@@ -151,7 +151,7 @@ void alloc_object_text_d6fa8(ef_addr32 object)
  * with VALUE (EDX) as its second argument. */
 void channel_call_102858_d73b8(uint8_t channel, uint32_t value)
 {
-    if (EF_U8(0x0015bac4u) != 0) {
+    if (g_sfx_driver_ready != 0) {
         if (channel >= 0xe)
             ui_report_missing_record(0x0018f9c0u);
         trace_call_102858(EF_U32(0x00420dd0u + (uint32_t)channel * 4u), value);
@@ -162,7 +162,7 @@ void channel_call_102858_d73b8(uint8_t channel, uint32_t value)
  * with VALUE (EDX) as its second argument. */
 void channel_call_102824_d7458(uint8_t channel, uint32_t value)
 {
-    if (EF_U8(0x0015bac4u) != 0) {
+    if (g_sfx_driver_ready != 0) {
         if (channel >= 0xe)
             ui_report_missing_record(0x0018f9f0u);
         trace_call_102824(EF_U32(0x00420dd0u + (uint32_t)channel * 4u), value);
@@ -172,7 +172,7 @@ void channel_call_102824_d7458(uint8_t channel, uint32_t value)
 /* 0xd7490, 61 bytes. Run channel call 0x1027a0 on the driver channel (0..13). */
 void channel_call_1027a0_d7490(uint8_t channel)
 {
-    if (EF_U8(0x0015bac4u) != 0) {
+    if (g_sfx_driver_ready != 0) {
         if (channel >= 0xe)
             guest_fatal_arg(0x0018fa18u, channel);
         guest_fn_1027a0(EF_U32(0x00420dd0u + (uint32_t)channel * 4u));
@@ -182,7 +182,7 @@ void channel_call_1027a0_d7490(uint8_t channel)
 /* 0xd74d0, 96 bytes. Start the driver channel and queue its follow-up request. */
 void channel_start_d74d0(uint8_t channel)
 {
-    if (EF_U8(0x0015bac4u) != 0) {
+    if (g_sfx_driver_ready != 0) {
         ef_addr32 object;
         uint32_t follow_up;
 
@@ -200,7 +200,7 @@ void channel_start_d74d0(uint8_t channel)
 /* 0xd7530, 61 bytes. Run channel call 0x1027cc on the driver channel (0..13). */
 void channel_call_1027cc_d7530(uint8_t channel)
 {
-    if (EF_U8(0x0015bac4u) != 0) {
+    if (g_sfx_driver_ready != 0) {
         if (channel >= 0xe)
             guest_fatal_arg(0x0018fa50u, channel);
         trace_call_1027cc(EF_U32(0x00420dd0u + (uint32_t)channel * 4u));
@@ -221,15 +221,15 @@ void toggle_page_dc250(void)
 {
     check_error_flag_eb35c();
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(g_video_present_callback, EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_present_callback, g_video_display_page);
 #else
-    guest_callptr_eax_x(g_video_present_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_present_callback, (uint32_t)(g_video_display_page));
 #endif
-    EF_U8(0x0015bdd1u) = (uint8_t)((EF_U8(0x0015bdd1u) ^ 1u) & 1u);
+    g_video_display_page = (uint8_t)((g_video_display_page ^ 1u) & 1u);
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(g_video_prepare_callback, EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_prepare_callback, g_video_display_page);
 #else
-    guest_callptr_eax_x(g_video_prepare_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_prepare_callback, (uint32_t)(g_video_display_page));
 #endif
 }
 
@@ -238,16 +238,16 @@ void cycle_page_dc280(void)
 {
     check_error_flag_eb35c();
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(g_video_present_callback, EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_present_callback, g_video_display_page);
 #else
-    guest_callptr_eax_x(g_video_present_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_present_callback, (uint32_t)(g_video_display_page));
 #endif
-    EF_U8(0x0015bdd1u) = (uint8_t)(EF_U8(0x0015bdd1u) + 1u);
-    if (EF_U8(0x0015bdd1u) > 2)
-        EF_U8(0x0015bdd1u) = 0;
+    g_video_display_page = (uint8_t)(g_video_display_page + 1u);
+    if (g_video_display_page > 2)
+        g_video_display_page = 0;
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(g_video_prepare_callback, EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_prepare_callback, g_video_display_page);
 #else
-    guest_callptr_eax_x(g_video_prepare_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_prepare_callback, (uint32_t)(g_video_display_page));
 #endif
 }

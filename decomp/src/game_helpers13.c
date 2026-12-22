@@ -10,8 +10,8 @@
 /* 0x1ad8, 150 bytes. Reset the selection state block at 0x196fe8. */
 void reset_selection_state_1ad8(void)
 {
-    EF_U8(0x00196fe8u) = 0;
-    EF_U8(0x00196fe9u) = 5;
+    g_aid_active = 0;
+    g_aid_filter = 5;
     g_aid_group_timer_hold = 0;
     EF_U8(0x00196ff2u) = 0;
     g_aid_object = 0;
@@ -22,12 +22,12 @@ void reset_selection_state_1ad8(void)
     g_aid_target = 0;
     g_aid_group_companion = 0;
     g_aid_selector_ticks = 0;
-    EF_U8(0x00197080u) = 0xff;
+    g_aid_situation = 0xff;
     g_aid_selector_interval = 0;
     g_aid_subject = 0;
     g_aid_priority_target = 0;
     g_aid_threat = 0;
-    EF_U8(0x0019707fu) = 0;
+    g_aid_priority = 0;
 }
 
 /* 0x2d78, 117 bytes. True when both owner bytes of the 62-byte record match and the time is in range. */
@@ -54,16 +54,16 @@ uint8_t schedule_allows_2d78(uint8_t owner, uint8_t other, int16_t index, uint32
 uint8_t refresh_selection_3d74(void)
 {
     uint8_t changed = 0; /* ORIGINAL BUG: the unchanged path returns an uninitialised DL. */
-    uint32_t owner = (uint32_t)((int32_t)EF_U32(0x0019707fu) >> 16);
+    uint32_t owner = (uint32_t)g_aid_group_index;
     ef_addr32 record = g_world_grid_base + owner * 0xcau;
     uint8_t state = (uint8_t)map_code_3aa8(EF_U8(record + 0x1au));
 
-    record = g_world_grid_base + (uint32_t)((int32_t)EF_U32(0x0019707fu) >> 16) * 0xcau;
+    record = g_world_grid_base + (uint32_t)g_aid_group_index * 0xcau;
     if (EF_U8(record + 0x1au) == 2)
         state = (uint8_t)map_code_3b1c(EF_U8(g_aid_player + 0x16du));
-    if (state != EF_U8(0x00197080u)) {
-        EF_U8(0x0019707fu) = EF_U8(0x00196fcau + state);
-        EF_U8(0x00197080u) = state;
+    if (state != g_aid_situation) {
+        g_aid_priority = EF_U8(0x00196fcau + state);
+        g_aid_situation = state;
         changed = 1;
     }
     return changed;

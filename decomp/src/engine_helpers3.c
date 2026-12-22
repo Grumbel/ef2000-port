@@ -35,12 +35,12 @@ void release_mode_buffer_c3328(void)
 /* 0xc37ec, 55 bytes. Free the two buffers at 0x146e40/0x146e44. */
 void free_buffers_c37ec(void)
 {
-    if (EF_U32(0x00146e40u) != 0)
-        guest_fn_c3f80(EF_U32(0x00146e40u));
-    if (EF_U32(0x00146e44u) != 0)
-        guest_fn_c3f80(EF_U32(0x00146e44u));
-    EF_U32(0x00146e40u) = 0;
-    EF_U32(0x00146e44u) = 0;
+    if (g_work_frame_a != 0)
+        guest_fn_c3f80(g_work_frame_a);
+    if (g_work_frame_b != 0)
+        guest_fn_c3f80(g_work_frame_b);
+    g_work_frame_a = 0;
+    g_work_frame_b = 0;
 }
 
 /* 0xca5e4, 60 bytes. Clear the flag bytes of records from the start index upward. */
@@ -112,14 +112,14 @@ uint32_t group_flag_positive_cc22c(uint8_t group, uint32_t index, ef_addr32 head
 /* 0xcd20c, 63 bytes. Store value into the output table and step the script cursor. */
 uint32_t script_store_step_cd20c(uint32_t value)
 {
-    ef_addr32 cursor = EF_U32(0x0015b628u);
+    ef_addr32 cursor = g_step_script_cursor;
     int32_t slot = EF_S16(cursor + 4u);
     uint16_t next;
 
-    EF_U16(EF_U32(0x0041f700u) + (uint32_t)(slot * 2)) = (uint16_t)value;
+    EF_U16(g_step_script_values + (uint32_t)(slot * 2)) = (uint16_t)value;
     cursor += (uint32_t)((int32_t)EF_S16(cursor) * 2);
     next = EF_U16(cursor);
-    EF_U32(0x0015b628u) = cursor;
+    g_step_script_cursor = cursor;
     return next != 0;
 }
 

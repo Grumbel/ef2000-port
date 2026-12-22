@@ -162,7 +162,7 @@ void reset_sound_state_984b4(void)
 void forward_sound_state_982d4(void)
 {
     if (g_sound_slot_mode == 2 && g_ui_status_flag_c != 0 && EF_U8(0x00426147u) == 0)
-        guest_fn_de3b4(EF_S32(0x0012dcf6u) >> 16);
+        guest_fn_de3b4(EF_S16(0x0012dcf8u));
 }
 
 /* 0xa0e98, 16 bytes. Bit 4 of byte +0xa of the record from 0xb3f58. */

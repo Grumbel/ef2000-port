@@ -58,7 +58,7 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
                 if ((int32_t)abs_cf94a((int32_t)EF_U32(obj + 8u) - z) > ZONE_REACH)
                     continue;
                 entry = EF_U32(ZONE_TABLE) + record + (uint32_t)((int32_t)slot * 2);
-                player = (int16_t)(uint16_t)g_watched_unit;
+                player = g_watched_unit;
                 if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player) {
                     EF_U32(0x001a3588u) = EF_U32(obj) << 8;
                     EF_U32(0x001a358cu) = EF_U32(obj + 4u) << 8;
@@ -68,7 +68,7 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
                     EF_U32(0x001a3578u) = (uint32_t)(int32_t)(int16_t)EF_U16(obj + 0x10u);
                 }
                 entry = EF_U32(ZONE_TABLE) + record + (uint32_t)((int32_t)slot * 2);
-                player = (int16_t)(uint16_t)g_watched_unit;
+                player = g_watched_unit;
                 if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player &&
                     (g_scene_control_code == 0x0c || g_scene_control_code == 0x32))
                     continue;

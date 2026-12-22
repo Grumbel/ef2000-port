@@ -21,8 +21,8 @@ void set_view_origin_dc21c(uint32_t stack_a, uint32_t stack_b, uint32_t stack_y,
 /* 0xdc7e4, 78 bytes. Rotate (b, a) by the sine/cosine pair at 0x425f90 and store two words. */
 void rotate_point_dc7e4(ef_addr32 out, int16_t a, int16_t b)
 {
-    int32_t sine = (int32_t)EF_U32(0x00425f90u) >> 16;
-    int32_t cosine = (int32_t)EF_U32(0x00425f8eu) >> 16;
+    int32_t sine = EF_S16(0x00425f92u);
+    int32_t cosine = EF_S16(0x00425f90u);
     int32_t x = ((int32_t)a * cosine - (int32_t)b * sine) >> 15;
     int32_t y = ((int32_t)b * cosine + (int32_t)a * sine) >> 15;
 

@@ -12,7 +12,7 @@ void step_animation_f36a4(void)
     int32_t path;
     uint16_t delta, stage;
 
-    path = EF_S32(0x00161e18u) >> 16;
+    path = EF_S16(0x00161e1au);
     draw_path_segments_f3610((uint32_t)path);
     delta = EF_U16(0x00161e18u);
     stage = EF_U16(0x00161e16u);
@@ -24,7 +24,7 @@ void step_animation_f36a4(void)
         return;
     }
     /* Re-read the original overlapping dword; only exactly five stops. */
-    if ((EF_S32(0x00161e14u) >> 16) == 5) {
+    if (EF_S16(0x00161e16u) == 5) {
         refresh_f35f0();
         EF_U16(0x00161e18u) = 0;
         EF_U16(0x00161e16u) = 4;

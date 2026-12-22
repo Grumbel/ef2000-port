@@ -97,7 +97,7 @@ void copy_page_byte_a0b98(int16_t from, int16_t row, int16_t to)
     if (EF_U16(0x00132ad2u) == 0xffffu)
         return;
     dest = (ef_addr32)((int32_t)row * 29) + g_active_page_record_data + 0xbu;
-    source = lookup_id_b3f58((int32_t)EF_U32(0x00132ad0u) >> 16) + 0xbu + (uint32_t)(int32_t)to;
+    source = lookup_id_b3f58(EF_S16(0x00132ad2u)) + 0xbu + (uint32_t)(int32_t)to;
     EF_U8(dest + (uint32_t)(int32_t)from + 0x14u) = EF_U8(source + 0x14u);
 }
 
@@ -130,11 +130,11 @@ int32_t rate_divisor_df2b0(void)
 /* 0xe3b58, 34 bytes. Release the saved handle, if any. */
 void release_saved_handle_e3b58(void)
 {
-    int32_t handle = EF_S32(0x0015f8fcu);
+    int32_t handle = (int32_t)g_resource_read_handle;
 
     if (handle != -1) {
         close_handle_a7990((uint32_t)handle);
-        EF_S32(0x0015f8fcu) = -1;
+        g_resource_read_handle = -1;
     }
 }
 
@@ -188,7 +188,7 @@ void remember_request_f41a8(void)
 {
     if (EF_U8(0x00137206u) == 0)
         return;
-    EF_U32(0x00161e2cu) = (uint32_t)((int32_t)EF_U32(0x00426124u) >> 16);
+    EF_U32(0x00161e2cu) = (uint32_t)EF_S16(0x00426126u);
     mouse_request_de4b0();
 }
 
@@ -197,7 +197,7 @@ void apply_request_f41c4(void)
 {
     if (EF_U8(0x00137206u) == 0)
         return;
-    guest_fn_de3b4((int32_t)EF_U32(0x00161e2au) >> 16);
+    guest_fn_de3b4(EF_S16(0x00161e2cu));
 }
 
 /* 0xf5e6c, 61 bytes. Latch six words and install the 0xf5eac handler. */

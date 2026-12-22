@@ -9,7 +9,7 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PLAYER_UNIT ((int32_t)EF_S32(0x001f71c8u) >> 16)
+#define PLAYER_UNIT (EF_S16(0x001f71cau))
 #define PLAYER_UNIT_WORD 0x1f71cau
 
 /* Moving object fields. */

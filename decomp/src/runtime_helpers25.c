@@ -17,7 +17,7 @@
 uint32_t find_table_entry_dead0(uint32_t stack_key)
 {
     int16_t i = 1;
-    int16_t count = (int16_t)(uint16_t)g_shape_count;
+    int16_t count = g_shape_count;
 
     if (i < count) {
         do {
@@ -69,9 +69,9 @@ void init_arena_e29a0(void)
 /* 0xe29e8, 50 bytes. Take bytes from the arena without a header; abort when it runs out. */
 uint32_t arena_take_e29e8(uint32_t bytes)
 {
-    int32_t left = (int32_t)(EF_U32(0x0015f758u) - bytes);
+    int32_t left = (int32_t)(g_arena_free_bytes - bytes);
 
-    EF_U32(0x0015f758u) = (uint32_t)left;
+    g_arena_free_bytes = (uint32_t)left;
     if (left >= 0)
         return EF_U32(0x0015f754u) + (uint32_t)left;
     guest_report_parser_enum_error(0x001908a4u, bytes + (uint32_t)left, bytes);
@@ -82,10 +82,10 @@ uint32_t arena_take_e29e8(uint32_t bytes)
 uint32_t arena_alloc_e2a94(uint32_t bytes)
 {
     uint32_t total = bytes + 4u;
-    int32_t left = (int32_t)(EF_U32(0x0015f758u) - total);
+    int32_t left = (int32_t)(g_arena_free_bytes - total);
     uint32_t block;
 
-    EF_U32(0x0015f758u) = (uint32_t)left;
+    g_arena_free_bytes = (uint32_t)left;
     if (left < 0)
         guest_fatal_arg(0x001908bcu, total);
     block = EF_U32(0x0015f754u);
@@ -111,7 +111,7 @@ void arena_free_e2af4(uint32_t block)
         uint32_t used = EF_U32(0x0015f768u);
 
         EF_U32(0x0015f768u) = 0;
-        EF_U32(0x0015f758u) = EF_U32(0x0015f758u) + used;
+        g_arena_free_bytes = g_arena_free_bytes + used;
         EF_U32(0x0015f754u) = EF_U32(0x0015f754u) - used;
     }
 }
@@ -119,7 +119,7 @@ void arena_free_e2af4(uint32_t block)
 /* 0xe3170, 45 bytes. Read from the resource handle and abort when the count is short. */
 void read_resource_e3170(uint32_t buffer, uint16_t count)
 {
-    if (guest_fn_a79d4_ret(EF_U32(0x0015f8fcu), count, buffer) != count)
+    if (guest_fn_a79d4_ret(g_resource_read_handle, count, buffer) != count)
         ui_report_missing_record(0x001908e0u);
 }
 
@@ -154,12 +154,12 @@ void append_translated_e3fbc(uint32_t value)
 /* 0xe9574, 70 bytes. Release the buffer at 0x1600a0 once and mark it released. */
 void release_buffer_e9574(void)
 {
-    if (EF_U8(0x001600a4u) == 0)
+    if (g_text_parser_mode == 0)
         ui_report_missing_record(0x0019139cu);
-    if (EF_U8(0x001600a4u) == 2)
+    if (g_text_parser_mode == 2)
         ui_report_missing_record(0x001913d4u);
     arena_free_e2af4(EF_U32(0x001600a0u));
-    EF_U8(0x001600a4u) = 2;
+    g_text_parser_mode = 2;
 }
 
 /* 0xea100, 46 bytes. Allocate and zero a block, aborting on failure. */

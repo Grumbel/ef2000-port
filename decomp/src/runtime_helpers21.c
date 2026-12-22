@@ -33,7 +33,7 @@ void init_buffer_8fee0(void)
 {
     g_scene_head = 0;
     EF_U16(0x001a1504u) = 0;
-    EF_U16(0x00211ae2u) = 0;
+    g_scene_scan_cursor = 0;
     g_scene_node_count = 0;
     EF_U16(0x00211adeu) = 1;
     g_scene_node_table = call_allocator_12dd9c(0x5dc0u, 1);
@@ -70,7 +70,7 @@ void start_transfer_985b0(uint8_t mode, uint32_t target, uint32_t start, uint32_
     EF_U32(0x0040c118u) = (uint32_t)length;
     if (length < 0)
         ui_report_missing_record(0x0018ad5cu);
-    EF_U32(0x0040c11cu) = 0;
+    g_transfer_percent = 0;
     draw_progress_panel_98658(mode);
 }
 
@@ -106,14 +106,14 @@ uint32_t countdown_record_a00a4(ef_addr32 record)
 /* 0xa1afc, 41 bytes. Read from the stream and abort if the count is short. */
 void read_checked_a1afc(uint32_t buffer, uint32_t count)
 {
-    if (guest_fn_a79d4_ret(EF_U32(0x00132b18u), count, buffer) != count)
+    if (guest_fn_a79d4_ret(g_state_file_handle, count, buffer) != count)
         ui_report_missing_record(0x0018b348u);
 }
 
 /* 0xa1b28, 41 bytes. Write to the stream and abort if the count is short. */
 void write_checked_a1b28(uint32_t buffer, uint32_t count)
 {
-    if (guest_fn_a7a1c_ret(EF_U32(0x00132b18u), count, buffer) != count)
+    if (guest_fn_a7a1c_ret(g_state_file_handle, count, buffer) != count)
         ui_report_missing_record(0x0018b35cu);
 }
 
@@ -201,7 +201,7 @@ void poll_device_a3fe0(void)
 
     guest_callptr0_x(EF_U32(0x00136bc0u));
     first = g_device_event_count_pointer;
-    second = EF_U32(0x00136b78u);
+    second = g_session_id_count_ptr;
     EF_U32(0x0013582cu) = (uint32_t)EF_U8(first) + (uint32_t)EF_U8(second);
     total = EF_U32(0x00135824u) + EF_U8(first);
     EF_U32(0x00135824u) = total;

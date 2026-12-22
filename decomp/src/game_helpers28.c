@@ -10,7 +10,7 @@
 /* 0x56ba8, 52 bytes. True when every ready word in table 0x1a5dd0 is nonzero. */
 uint8_t all_ready_56ba8(void)
 {
-    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
+    int16_t count = g_dialog_active_index_count;
     int16_t i;
 
     for (i = 0; i < count; i++) {
@@ -49,7 +49,7 @@ void forward_slot_message_56f30(ef_addr32 message)
 /* 0x56ffc, 52 bytes. True when every ready word in table 0x1a5de0 is nonzero. */
 uint8_t all_ready_56ffc(void)
 {
-    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
+    int16_t count = g_dialog_active_index_count;
     int16_t i;
 
     for (i = 0; i < count; i++) {
@@ -80,7 +80,7 @@ void count_and_forward_577e8(ef_addr32 message)
 /* 0x6319c, 32 bytes. Append a word to the 100-entry history ring. */
 void push_history_6319c(uint16_t value)
 {
-    int32_t count = (int32_t)EF_U32(0x001a81aeu) >> 16;
+    int32_t count = g_round_robin_count;
 
     if (count < 0x64) {
         EF_U16(0x001a78e0u + (uint32_t)(count * 2)) = value;
@@ -180,8 +180,8 @@ void update_mouse_request_a9cd0(void)
         return;
     value = mouse_request_de2d8();
     EF_U32(0x00419158u) = value;
-    if ((int32_t)value != ((int32_t)EF_U32(0x00426122u) >> 16))
-        guest_fn_de3b4((int32_t)EF_U32(0x00426124u) >> 16);
+    if ((int32_t)value != EF_S16(0x00426124u))
+        guest_fn_de3b4(EF_S16(0x00426126u));
 }
 
 /* 0xac7a8, 24 bytes. Set the pending flag and copy a name into the message buffer. */

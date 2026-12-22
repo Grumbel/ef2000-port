@@ -38,7 +38,7 @@ void refresh_selection_frame_8bb50(void)
     guest_fn_90828_w();
     if ((uint16_t)g_render_feature_enabled != 0) {
         if (g_external_grid_marked_count == g_external_grid_count || g_world_grid_marker == 0)
-            take_control_8f644(EF_S32(0x00198440u) >> 16);
+            take_control_8f644(g_render_feature_index);
     }
     if (g_world_grid_mode != 0) {
         uint8_t i = g_world_grid_marker;
@@ -72,17 +72,17 @@ void aim_scene_at_station_93060(void)
     ef_addr32 obj;
 
     initialize_scene_angle_record(0x00214404u);
-    idx = EF_S32(0x0019bb5cu) >> 16;
+    idx = g_active_grid_index;
     if (idx == 0xff)
         return;
     rec = g_world_grid_base + (uint32_t)idx * 0xcau;
-    if (EF_U8(0x0012dc34u) >= EF_U8(rec + 0x4fu))
+    if (g_view_member_index >= EF_U8(rec + 0x4fu))
         guest_fn_92ffc_w();
-    rec = g_world_grid_base + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
-    obj = lookup_filtered_indexed_object(EF_S32(rec + (uint32_t)EF_U8(0x0012dc34u) * 2u + 0x4eu) >> 16);
+    rec = g_world_grid_base + (uint32_t)g_active_grid_index * 0xcau;
+    obj = lookup_filtered_indexed_object(EF_S32(rec + (uint32_t)g_view_member_index * 2u + 0x4eu) >> 16);
     if (obj == 0) {
         g_scene_change_pending = 1;
-        g_scene_control_code = EF_U8(0x00214486u);
+        g_scene_control_code = g_previous_scene_control_code;
         return;
     }
     g_scene_camera_position[0] = EF_U32(obj);
@@ -105,7 +105,7 @@ void setup_scene_camera_95ae0(void)
     ef_addr32 p;
 
     g_scene_update_latch = 7;
-    p = EF_U32(0x0020f15cu);
+    p = g_follow_target;
     if (p == 0) {
         g_scene_update_latch = 0x14;
         initialize_scene_angle_record(0x0012dbecu);
@@ -124,9 +124,9 @@ void setup_scene_camera_95ae0(void)
     EF_U32(0x0021433cu) = 0xa00u;
     g_scene_event_armed = 1;
     initialize_scene_angle_record(0x00214378u);
-    update_scene_angle_first(0x00214378u, EF_U16(EF_U32(0x0020f15cu) + 0xeu));
-    update_scene_angle_second(0x00214378u, EF_U16(EF_U32(0x0020f15cu) + 0xcu));
-    update_scene_angle_third(0x00214378u, EF_U16(EF_U32(0x0020f15cu) + 0x10u));
+    update_scene_angle_first(0x00214378u, EF_U16(g_follow_target + 0xeu));
+    update_scene_angle_second(0x00214378u, EF_U16(g_follow_target + 0xcu));
+    update_scene_angle_third(0x00214378u, EF_U16(g_follow_target + 0x10u));
     guest_fn_957c8_w(0x0018abdcu);
     request_scene_refresh();
 }

@@ -70,7 +70,7 @@ uint8_t scan_code_weight_cbd30(uint8_t code)
 /* 0xe34e8, 467 bytes. Read back the saved table blocks through the indirect readers; returns whether a record id is set. */
 uint8_t read_saved_tables_e34e8(void)
 {
-    ef_addr32 rd = EF_U32(0x0042922cu);
+    ef_addr32 rd = g_resource_write_hook;
     ef_addr32 rx = EF_U32(0x00429220u);
 
     guest_callptr_eaxedx_x(rd, 0x0015f904u, 8);
@@ -93,6 +93,6 @@ uint8_t read_saved_tables_e34e8(void)
     guest_callptr_eaxedx_x(rd, 0x00150e58u, (g_renderer_handler_count * 4u) & 0xffffu);
     guest_callptr_eaxedx_x(rd, 0x00152e58u, (g_renderer_handler_count * 4u) & 0xffffu);
     guest_callptr_eaxedx_x(rd, 0x00154e58u, (g_renderer_handler_count * 4u) & 0xffffu);
-    EF_U16(0x0015f900u) = (uint16_t)(EF_U16(0x0015f900u) + 1);
-    return EF_U32(0x0015f8f8u) != 0xffffffffu;
+    g_resource_entry_count = (uint16_t)(g_resource_entry_count + 1);
+    return g_resource_write_handle != 0xffffffffu;
 }

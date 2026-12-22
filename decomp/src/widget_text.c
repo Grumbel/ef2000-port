@@ -15,18 +15,18 @@ void draw_widget_text_a6c20(ef_addr32 widget)
     uint32_t x, y, style;
 
     start = (int32_t)EF_U32(widget + 0x2bu) >> 16;
-    start += (int32_t)EF_U32(0x0041ec00u) >> 16;
-    clip_size = (int32_t)EF_U32(0x0041ec0cu) >> 16;
-    clip_start = (int32_t)EF_U32(0x0041ec08u) >> 16;
+    start += g_element_rect_y;
+    clip_size = g_element_clip_h;
+    clip_start = g_element_clip_y;
     if (start >= clip_start + clip_size)
         return;
     start += EF_U16(widget + 0x31u);
     if (start < clip_start)
         return;
     start = (int32_t)EF_U32(widget + 0x29u) >> 16;
-    start += (int32_t)EF_U32(0x0041ebfeu) >> 16;
-    clip_size = (int32_t)EF_U32(0x0041ec0au) >> 16;
-    clip_start = (int32_t)EF_U32(0x0041ec06u) >> 16;
+    start += g_element_rect_x;
+    clip_size = g_element_clip_w;
+    clip_start = g_element_clip_x;
     if (start >= clip_start + clip_size)
         return;
     start += EF_U16(widget + 0x2fu);

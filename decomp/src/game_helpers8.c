@@ -61,7 +61,7 @@ void draw_grid_3d904(void)
 /* 0x3da24, 92 bytes. Are all entries of the table at 0x12b268 satisfied? */
 uint8_t all_entries_ready_3da24(void)
 {
-    uint16_t count = EF_U16(0x001a5a86u);
+    uint16_t count = (uint16_t)g_trigger_count;
     uint16_t ready = 0;
     uint16_t i;
 
@@ -71,7 +71,7 @@ uint8_t all_entries_ready_3da24(void)
         if ((record_flag_bit4(EF_S16(0x0012b268u + (uint32_t)i * 0x1au)) & 0xffu) != 0)
             ready++;
     }
-    return ready == EF_U16(0x001a5a86u);
+    return ready == (uint16_t)g_trigger_count;
 }
 
 /* 0x45694, 82 bytes. */
@@ -86,7 +86,7 @@ void reset_words_45694(void)
     g_map_show_polit = 0;
     EF_U16(0x00126562u) = 0;
     g_map_show_comms = 0;
-    EF_U16(0x0012656au) = 1;
+    g_map_marker_labels_shown = 1;
 }
 
 /* 0x45ba0, 91 bytes. Reset the 10-entry id table and the four 0x190-byte pages. */

@@ -24,7 +24,7 @@ void load_list_names_aa3dc(void)
     uint32_t slot = 0x00419218u;
     uint32_t node = EF_U32(0x004191fcu);
     uint32_t idx = 0u;
-    while ((int32_t)(int16_t)(uint16_t)g_parser_variable_count > (int32_t)idx) {
+    while ((int32_t)g_parser_variable_count > (int32_t)idx) {
         uint32_t cell = 0x00418708u + idx * 4u;
         /* ORIGINAL BUG: a returning diagnostic does not stop null-node use. */
         if (node == 0u)

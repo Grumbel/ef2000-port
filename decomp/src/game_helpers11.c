@@ -21,7 +21,7 @@ void plot_trail_3cc94(ef_addr32 start)
         cursor = parse_table_line_3c994(cursor);
         first = (uint32_t)parse_int(EF_U32(0x001a2e8cu));
         second = (uint32_t)parse_int(EF_U32(0x001a2e90u));
-        store_plane_pixel_3c94c((int16_t)first, (int16_t)second, (int16_t)((int32_t)EF_U32(0x001a2ea0u) >> 16));
+        store_plane_pixel_3c94c((int16_t)first, (int16_t)second, (int16_t)EF_S16(0x001a2ea2u));
     } while (EF_U8(cursor) != 0);
 }
 
@@ -68,7 +68,7 @@ void reset_selection_540d0(void)
 {
     uint16_t cached = EF_U16(0x001a5c1eu);
 
-    EF_U16(0x001a5c18u) = 0;
+    g_tracked_pair_cursor = 0;
     EF_U8(0x001a5c20u) = 0;
     EF_U16(0x001a5c1cu) = 0;
     EF_U16(0x001a5c1au) = 0;

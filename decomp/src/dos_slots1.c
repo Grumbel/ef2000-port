@@ -16,10 +16,10 @@ void release_hook_slot_7b4(uint32_t idx)
         return;
     dos_call_2505_3d0(EF_U32(rec), EF_U32(rec + 4u));
     guest_fn_3f8_x(EF_U32(rec), EF_U32(rec + 8u), EF_U16(rec + 0xcu));
-    count = EF_U32(0x00196140u) + 1u;
+    count = (uint32_t)g_free_vector_slots + 1u;
     EF_U32(rec) = 0u;
     EF_U8(0x00196133u + count) = (uint8_t)idx;
-    EF_U32(0x00196140u) = count;
+    g_free_vector_slots = count;
 }
 
 /* 0x106dc4, 103 bytes. Wait on a ring record until its data arrives (0), the end marker 0x4f (0) or 0x45 (8) is popped, or the timeout expires (3). */

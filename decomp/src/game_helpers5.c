@@ -56,14 +56,14 @@ void forget_record_1e130(int16_t index)
 /* 0x28a34, 57 bytes. Move the head of the used list to the free list. */
 void free_list_node_28a34(void)
 {
-    ef_addr32 node = EF_U32(0x0019b8c4u);
+    ef_addr32 node = g_effect_node_list;
     uint32_t old_free;
 
     if (node == EF_U32(0x0019b8c8u)) {
-        EF_U32(0x0019b8c4u) = 0;
+        g_effect_node_list = 0;
         EF_U32(0x0019b8c8u) = 0;
     } else {
-        EF_U32(0x0019b8c4u) = EF_U32(node + 0xau);
+        g_effect_node_list = EF_U32(node + 0xau);
     }
     old_free = EF_U32(0x0019b8ccu);
     EF_U32(0x0019b8ccu) = node;
@@ -121,7 +121,7 @@ void start_screen_357a4(void)
     stop_device_a42f4();
     recompute_total_a4030();
     recompute_total_a4030();
-    EF_U16(0x001357b2u) = 0;
+    g_outgoing_packet_type = 0;
     if (g_frontend_connection_mode == 3u)
         launch_group_mission_b1e0();
     copy_last_token_abe44(0x00182f24u);
@@ -130,9 +130,9 @@ void start_screen_357a4(void)
 /* 0x35cc8, 49 bytes. */
 void mark_slot_35cc8(void)
 {
-    EF_U16(0x0019f58eu) = 1;
+    g_transfer_counter = 1;
     guest_fn_b3fb0(0x0019f318u, 0, 8);
-    EF_U8(0x0019f318u + EF_U16(0x001357aeu)) = 1;
+    EF_U8(0x0019f318u + g_local_machine_id) = 1;
 }
 
 /* 0x3cd6c, 45 bytes. Find the node with tag 0x2117b0 in the ring starting after the head. */
@@ -152,11 +152,11 @@ ef_addr32 find_tagged_node_3cd6c(void)
 /* 0x3ce30, 61 bytes. Count down the timer at 0x1a35ac, firing 151c4 when it runs out. */
 void tick_timer_3ce30(void)
 {
-    int32_t timer = EF_S32(0x001a35acu);
+    int32_t timer = (int32_t)g_mission_timer;
 
     if (timer > 0 && timer - (int32_t)g_simulation_tick_step <= 0)
         guest_fn_151c4(0x0012fc88u);
-    EF_U32(0x001a35acu) = EF_U32(0x001a35acu) - g_simulation_tick_step;
+    g_mission_timer = g_mission_timer - g_simulation_tick_step;
 }
 
 /* 0x41ec8, 54 bytes. Is the kind in 3..10? */
@@ -188,22 +188,22 @@ void reset_queue_46038(void)
 {
     reset_tables_45ba0();
     g_unit_event_entry_delay = 0;
-    EF_U16(0x00126658u) = 0;
+    g_message_timer = 0;
     g_radio_menu_ticks = 0;
     reset_pointer_126688();
-    EF_U8(0x00126655u) = 0;
+    g_message_visible = 0;
 }
 
 /* 0x48020, 68 bytes. Advance the tick counter at 0x126658 by the frame time (a third in slow mode). */
 void advance_ticks_48020(void)
 {
-    uint16_t ticks = EF_U16(0x00126658u);
+    uint16_t ticks = g_message_timer;
 
     if (g_control_damping == 0)
         ticks = (uint16_t)(ticks + g_simulation_tick_step);
     else
         ticks = (uint16_t)((int16_t)ticks + (int32_t)(g_simulation_tick_step / 3u));
-    EF_U16(0x00126658u) = ticks;
+    g_message_timer = ticks;
 }
 
 /* 0x4be88, 56 bytes. */

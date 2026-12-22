@@ -32,8 +32,8 @@ void reset_pointer_126688(void)
 void sync_scene_marker(void)
 {
     shift_history_46070();
-    if ((EF_S32(0x0012668eu) >> 16) == 0xff)
-        EF_U8(0x00126655u) = 0;
+    if (EF_S16(0x00126690u) == 0xff)
+        g_message_visible = 0;
 }
 
 /* 0x50d9c, 41 bytes. Pass each nonzero byte of the string at 0x1a5968
@@ -73,7 +73,7 @@ void forward_record_to_46454(ef_addr32 record)
  * activity record chosen by record byte +1; always call 0x544c0. */
 void set_activity_record_flag(ef_addr32 record)
 {
-    if (EF_U8(0x001f9012u) == 0)
+    if (g_time_skip_running == 0)
         EF_U8(0x001a5c32u + (uint32_t)EF_U8(record + 1u) * 27u) = 1;
     guest_refresh_activity_records();
 }
@@ -161,7 +161,7 @@ void notify_selected_object(void)
 uint32_t record_field_16_or_default(ef_addr32 record)
 {
     if (record == 0)
-        return EF_U32(0x001a7c54u);
+        return g_notice_list;
     return EF_U32(record + 0x16u);
 }
 
@@ -252,7 +252,7 @@ uint32_t call_b1a10_1379bc(void)
  * not 0xff and 0x2c358 on it returns a nonzero low byte. */
 uint8_t scene_slot_valid(void)
 {
-    int32_t slot = EF_S32(0x0019bb5cu) >> 16;
+    int32_t slot = g_active_grid_index;
     if (slot != 0xff && (guest_fn_2c358(slot) & 0xffu) != 0)
         return 1;
     return 0;

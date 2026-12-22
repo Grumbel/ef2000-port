@@ -77,7 +77,7 @@ void redraw_pending_message_78ac0(void)
         return;
     }
     limit = (int32_t)g_simulation_tick_step;
-    count = EF_S32(0x001f8d54u) >> 16;
+    count = (int16_t)g_navigation_record.marker;
     if (limit >= count)
         limit = count;
     g_navigation_record.marker = (uint16_t)(count - limit);
@@ -95,7 +95,7 @@ void commit_mode_selection_35b2c(void)
     if (g_frontend_connection_mode != 1u)
         g_reference_mirror[3] = EF_U8(0x001357aeu);
     if (g_frontend_connection_mode == 3u)
-        guest_sprintf_a4342(0x00125828u, 0x00183080u, (uint32_t)EF_U16(0x001357aeu));
+        guest_sprintf_a4342(0x00125828u, 0x00183080u, (uint32_t)g_local_machine_id);
     g_world_grid_marker = EF_U8(0x001357aeu);
     g_world_grid_mode = 1u;
     value = g_marker_selection_value;

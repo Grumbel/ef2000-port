@@ -11,13 +11,13 @@
 uint32_t find_in_archives_9cb20(uint32_t key)
 {
     uint32_t r;
-    if (EF_U32(0x0040d1f0u) != 0 && (EF_U8(0x00132ab0u) & 1u)) {
-        r = guest_fn_eb9f8(key, EF_U32(0x0040d1f0u));
+    if (g_archive_first != 0 && (g_archive_enable_bits & 1u)) {
+        r = guest_fn_eb9f8(key, g_archive_first);
         if (r != 0)
             return r;
     }
-    if (EF_U32(0x0040d1f4u) != 0 && (EF_U8(0x00132ab0u) & 2u)) {
-        r = guest_fn_eb9f8(key, EF_U32(0x0040d1f4u));
+    if (g_archive_second != 0 && (g_archive_enable_bits & 2u)) {
+        r = guest_fn_eb9f8(key, g_archive_second);
         if (r != 0)
             return r;
     }
@@ -28,13 +28,13 @@ uint32_t find_in_archives_9cb20(uint32_t key)
 uint32_t lookup_in_archives_9cb70(uint32_t key)
 {
     uint32_t r;
-    if (EF_U32(0x0040d1f0u) != 0 && (EF_U8(0x00132ab0u) & 1u)) {
-        r = lookup_field_eba4c(key, EF_U32(0x0040d1f0u));
+    if (g_archive_first != 0 && (g_archive_enable_bits & 1u)) {
+        r = lookup_field_eba4c(key, g_archive_first);
         if (r != 0)
             return r;
     }
-    if (EF_U32(0x0040d1f4u) != 0 && (EF_U8(0x00132ab0u) & 2u)) {
-        r = lookup_field_eba4c(key, EF_U32(0x0040d1f4u));
+    if (g_archive_second != 0 && (g_archive_enable_bits & 2u)) {
+        r = lookup_field_eba4c(key, g_archive_second);
         if (r != 0)
             return r;
     }
@@ -48,14 +48,14 @@ void close_request_9ce84(uint32_t flags)
     uint32_t rest = flags & 0xfffcffffu;
     if (flags & 0x30000u) {
         if (flags & 0x10000u)
-            release_or_forward_ebcd8(rest, EF_U32(0x0040d1f0u));
+            release_or_forward_ebcd8(rest, g_archive_first);
         else
-            release_or_forward_ebcd8(rest, EF_U32(0x0040d1f4u));
+            release_or_forward_ebcd8(rest, g_archive_second);
         return;
     }
     if (flags & 0x40000u) {
-        guest_fn_c3f80(EF_U32(0x0040d1e8u));
-        EF_U32(0x0040d1e8u) = 0;
+        guest_fn_c3f80(g_unpacked_resource);
+        g_unpacked_resource = 0;
         return;
     }
     close_handle_a7990(flags);
@@ -192,7 +192,7 @@ void wait_for_key_a89f0(void)
 static void script_branch_taken(ef_addr32 op)
 {
     if (EF_U8(op + 0xau) == 1) {
-        EF_U32(0x00418e38u + (uint32_t)(EF_S32(0x004194aau) >> 16) * 4u) = g_script_current_instruction;
+        EF_U32(0x00418e38u + (uint32_t)g_script_return_count * 4u) = g_script_current_instruction;
         g_script_return_count = (uint16_t)((uint16_t)g_script_return_count + 1u);
     }
     g_script_pending_branch = EF_U32(op + 0xdu);

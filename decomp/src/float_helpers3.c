@@ -17,7 +17,7 @@ double entry_distance_80f4(ef_addr32 context, uint32_t index)
     double scale;
     uint32_t raw[2];
 
-    if ((int32_t)index >= (EF_S32(0x001972e4u) >> 16)) {
+    if ((int32_t)index >= g_table_slot_count) {
         raw[0] = 0x78b58c40u;
         raw[1] = 0x4415af1du;
         return *(double *)raw;

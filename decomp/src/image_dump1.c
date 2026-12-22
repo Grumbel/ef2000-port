@@ -17,7 +17,7 @@ void write_planar_image_d1afc(void)
     ef_addr32 row = 0u;
     ef_addr32 packed = 0u;
     uint32_t row_size = (g_video_width + 3u) & ~3u;
-    uint32_t packed_size = ((EF_U32(0x0015b7ccu) + 1u) * 8u + 0x3bu) & ~3u;
+    uint32_t packed_size = (((uint32_t)g_picture_row_bytes + 1u) * 8u + 0x3bu) & ~3u;
     int32_t y;
     uint32_t total;
 

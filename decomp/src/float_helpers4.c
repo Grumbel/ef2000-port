@@ -64,9 +64,9 @@ void reset_scene_record_92f10(void)
 {
     ef_addr32 object;
 
-    if (EF_U16(0x00211ae2u) == 0)
+    if (g_scene_scan_cursor == 0)
         scan_nodes_near_unit_18a68();
-    object = guest_lookup_object_8ffe8(EF_S32(0x00211ae0u) >> 16);
+    object = guest_lookup_object_8ffe8((int16_t)g_scene_scan_cursor);
     g_player_height = (int32_t)*(float *)ef_guest_memory_ptr(0x001a5bb8u);
     init_bounds_d0b68(0x00214404u);
     if (object != 0) {

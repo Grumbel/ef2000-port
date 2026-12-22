@@ -7,7 +7,7 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_UNIT_INDEX ((int16_t)(EF_S32(0x001f71c6u) >> 16))
+#define CURRENT_UNIT_INDEX ((int16_t)EF_S16(0x001f71c8u))
 #define GRID_RECORD_SIZE 0xca
 
 /* Current object fields. */

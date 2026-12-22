@@ -60,7 +60,7 @@ ef_addr32 find_node_653d8(uint32_t kind, uint32_t id)
 {
     ef_addr32 node;
 
-    for (node = EF_U32(0x001a7c54u); node != 0; node = EF_U32(node + 0x16u)) {
+    for (node = g_notice_list; node != 0; node = EF_U32(node + 0x16u)) {
         if ((uint16_t)EF_U8(node + 0xcu) == (uint16_t)kind && EF_U16(node + 0xeu) == (uint16_t)id)
             return node;
     }

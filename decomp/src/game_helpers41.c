@@ -79,9 +79,9 @@ void latch_input_state_1c3d0(void)
         || g_aid_reference_override != 0)
         return;
     EF_U16(0x00198434u) = g_keyboard_held_keys[24];
-    pending = EF_U16(0x00198422u);
-    if (pending != 0 || EF_U16(0x00198420u) != 0 || EF_U16(0x0019843cu) != 0) {
-        uint16_t latched = EF_U16(0x0019843cu);
+    pending = g_control_held;
+    if (pending != 0 || g_alt_held != 0 || g_shift_held != 0) {
+        uint16_t latched = g_shift_held;
 
         g_key_pitch_up = 0;
         g_key_pitch_down = 0;

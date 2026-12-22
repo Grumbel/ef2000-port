@@ -468,7 +468,7 @@ void set_mobile_id_51a60(void)
 /* "countdown <seconds>" */
 void countdown_51a78(void)
 {
-    EF_U32(0x001a35acu) = (uint32_t)(next_long() * TICKS_PER_SECOND);
+    g_mission_timer = (uint32_t)(next_long() * TICKS_PER_SECOND);
 }
 
 /* "targ <n> <x> <y> [countdown <seconds>] [text ... END_TEXT]": targets

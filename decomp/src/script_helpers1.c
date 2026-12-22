@@ -54,11 +54,11 @@ void run_text_script_1093d8(ef_addr32 text, uint32_t table, uint32_t count)
 /* 0x9cbc4, 98 bytes. Try the two optional handlers (0x40d1f0 gated by bit 0 and 0x40d1f4 gated by bit 1 of 0x132ab0); return 1 if one accepts, else fall back to 0xb3c04. */
 uint32_t try_handlers_9cbc4(uint32_t a, uint32_t b)
 {
-    uint32_t h = EF_U32(0x0040d1f0u);
-    if (h != 0u && (EF_U8(0x00132ab0u) & 1u) && (uint8_t)guest_fn_eba64_x(a, b, h))
+    uint32_t h = g_archive_first;
+    if (h != 0u && (g_archive_enable_bits & 1u) && (uint8_t)guest_fn_eba64_x(a, b, h))
         return 1u;
-    h = EF_U32(0x0040d1f4u);
-    if (h != 0u && (EF_U8(0x00132ab0u) & 2u) && (uint8_t)guest_fn_eba64_x(a, b, h))
+    h = g_archive_second;
+    if (h != 0u && (g_archive_enable_bits & 2u) && (uint8_t)guest_fn_eba64_x(a, b, h))
         return 1u;
     return guest_fn_b3c04_x(a, b);
 }

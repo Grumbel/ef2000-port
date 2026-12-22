@@ -191,7 +191,7 @@ ef_addr32 signed_to_digits_cbd0f(int32_t value, ef_addr32 buffer, uint32_t base)
 /* 0xcd29c, 9 bytes. */
 ef_addr32 script_cursor_data_cd29c(void)
 {
-    return EF_U32(0x0015b628u) + 0xeu;
+    return g_step_script_cursor + 0xeu;
 }
 
 /* 0xd16fc, 13 bytes. */
@@ -203,7 +203,7 @@ void call_d16d0_d16fc(uint32_t value)
 /* 0xd6f88, 8 bytes. */
 uint32_t read_byte_d6f88(void)
 {
-    return EF_U8(0x0015bac4u);
+    return g_sfx_driver_ready;
 }
 
 /* 0xd7070, 20 bytes. */

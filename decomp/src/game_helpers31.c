@@ -60,7 +60,7 @@ void fire_idle_action_1851c(void)
 /* 0x2546c, 118 bytes. Reset or advance the current object's mode after a transition test. */
 void update_current_mode_2546c(void)
 {
-    int32_t index = (int32_t)EF_U32(0x001f71c6u) >> 16;
+    int32_t index = EF_S16(0x001f71c8u);
 
     if (lookup_filtered_indexed_object(index) == 0)
         return;
@@ -118,7 +118,7 @@ void reset_list_view_3711c(void)
     stop_device_a42f4();
     guest_fn_a4030();
     guest_fn_a4030();
-    EF_U16(0x001357b2u) = 0;
+    g_outgoing_packet_type = 0;
 }
 
 /* 0x3a2d0, 117 bytes. Build a 36-entry table of scaled sine/cosine pairs (radius 60). */
@@ -141,8 +141,8 @@ void build_ring_table_3a2d0(void)
 /* 0x3cd9c, 101 bytes. Convert the 11-bit fixed-point cursor and probe the cell under it. */
 void probe_cursor_cell_3cd9c(void)
 {
-    int32_t y = (int32_t)(uint32_t)g_mission_start_x / 2048;
-    int32_t x = (int32_t)(uint32_t)g_mission_start_y / 2048;
+    int32_t y = g_mission_start_x / 2048;
+    int32_t x = g_mission_start_y / 2048;
 
     EF_U8(0x001a361eu) = 0;
     if (EF_U8(0x001a5a9du) != 0) {
@@ -162,10 +162,10 @@ void tick_countdown_47fbc(void)
     if ((device_state_is_4(0x0b) & 0xffu) != 0)
         return;
     if (g_control_damping == 0)
-        EF_U16(0x00126658u) = (uint16_t)(EF_U16(0x00126658u) - g_simulation_tick_step);
+        g_message_timer = (uint16_t)(g_message_timer - g_simulation_tick_step);
     else
-        EF_U16(0x00126658u) = (uint16_t)(EF_U16(0x00126658u) - (uint16_t)((int32_t)g_simulation_tick_step / 3));
-    if ((int16_t)EF_U16(0x00126658u) < 0)
+        g_message_timer = (uint16_t)(g_message_timer - (uint16_t)((int32_t)g_simulation_tick_step / 3));
+    if ((int16_t)g_message_timer < 0)
         sync_scene_marker();
 }
 
@@ -182,7 +182,7 @@ void cycle_frame_54210(void)
     EF_U8(0x00127da1u) = (uint8_t)(EF_U8(0x00127da1u) - 1u);
     frame = (uint8_t)(EF_U8(0x001a5c20u) + 1u);
     EF_U8(0x001a5c20u) = frame;
-    if (!((int16_t)frame < (int16_t)(uint16_t)g_table_slot_count))
+    if (!((int16_t)frame < g_table_slot_count))
         EF_U8(0x001a5c20u) = 0;
     update_table_slots_8f4c(EF_U8(0x001a5c20u));
 }
@@ -194,7 +194,7 @@ void update_records_5437c(void)
 
     if ((uint16_t)g_reference_record_count == 0)
         return;
-    for (i = 0; i < (int16_t)(uint16_t)g_reference_record_count; i++) {
+    for (i = 0; i < g_reference_record_count; i++) {
         ef_addr32 record = g_reference_records + (uint32_t)((int32_t)i * 0xab);
 
         if (EF_U8(record + 0x47u) == 0) {
@@ -215,7 +215,7 @@ void emit_and_advance_d628(void)
     ui_emit_selected_message();
     if ((uint16_t)g_target_window_open != 0)
         return;
-    if ((int16_t)max_difference_50770() > (int16_t)(uint16_t)g_dialog_active_index_count) {
+    if ((int16_t)max_difference_50770() > g_dialog_active_index_count) {
         refresh_widget_507dc();
         return;
     }

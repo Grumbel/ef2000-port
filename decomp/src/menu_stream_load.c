@@ -73,7 +73,7 @@ void load_menu_stream_aa5c4(uint32_t handle)
     for (i = 0; (int32_t)(int16_t)i < (int32_t)group_count; ++i) {
         group = read_record(0x19u, handle);
         EF_U32(group) = EF_U32(group + 4u) = 0u;
-        EF_U32(0x4191f8u) = group;
+        g_current_menu_strip = group;
         child_count = EF_U16(group + 0xcu);
         EF_U32(group + 8u) = 0u;
         EF_U16(group + 0xcu) = 0u;

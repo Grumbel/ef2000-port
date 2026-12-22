@@ -99,7 +99,7 @@ void apply_unit_message_54f4c(ef_addr32 message)
     int16_t id;
     int16_t owner;
 
-    if (unit == 0 || EF_U8(0x001f9012u) != 0)
+    if (unit == 0 || g_time_skip_running != 0)
         return;
     id = (int16_t)EF_U16(unit + 0x16u);
     owner = (int16_t)EF_U16(unit + 0x18u);

@@ -120,8 +120,8 @@ void interpolate_line_e85f0(ef_addr32 out_x, ef_addr32 out_y)
         return;
     EF_S32(out_x) = EF_S32(out_x) -
         (int32_t)(((int64_t)(int32_t)((uint32_t)g_projectile_old_x - (uint32_t)g_projectile_new_x) *
-                   (int64_t)(int32_t)(uint32_t)g_projectile_new_y) / span);
+                   (int64_t)g_projectile_new_y) / span);
     EF_S32(out_y) = EF_S32(out_y) -
         (int32_t)(((int64_t)(int32_t)((uint32_t)g_projectile_old_z - (uint32_t)g_projectile_new_z) *
-                   (int64_t)(int32_t)(uint32_t)g_projectile_new_y) / span);
+                   (int64_t)g_projectile_new_y) / span);
 }

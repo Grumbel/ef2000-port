@@ -10,29 +10,29 @@
 /* 0xa1cb4, 76 bytes. Close the log handle at 0x132b18 (writing a -1 marker first when 0x132b1c is 1) and mark it closed. */
 void close_log_handle_a1cb4(void)
 {
-    if (EF_U32(0x00132b18u) == 0xffffffffu)
+    if (g_state_file_handle == 0xffffffffu)
         return;
     if (EF_U8(0x00132b1cu) == 1u) {
         g_page_load_remaining = 0xffffffffu;
         write_checked_a1b28(0x00417160u, 4u);
     }
-    close_handle_a7990(EF_U32(0x00132b18u));
-    EF_U32(0x00132b18u) = 0xffffffffu;
+    close_handle_a7990(g_state_file_handle);
+    g_state_file_handle = 0xffffffffu;
 }
 
 /* 0x105024, 76 bytes. Open a file and return its size; the error code is left at 0x17d2d8 (3 open failed, 5 size failed). */
 uint32_t file_size_by_name_105024(ef_addr32 name)
 {
     uint32_t handle, size;
-    EF_U32(0x0017d2d8u) = 0u;
+    g_ail_file_error = 0u;
     handle = (uint32_t)open_file_fa485(name, 0x200u);
     if (handle == 0xffffffffu) {
-        EF_U32(0x0017d2d8u) = 3u;
+        g_ail_file_error = 3u;
         return handle;
     }
     size = file_size_115989(handle);
     if (size == 0xffffffffu)
-        EF_U32(0x0017d2d8u) = 5u;
+        g_ail_file_error = 5u;
     tail_jump_115984(handle);
     return size;
 }

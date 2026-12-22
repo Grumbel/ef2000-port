@@ -10,7 +10,7 @@
 /* 0xc448b, 191 bytes. Install the graphics dispatch pointers (including the patched code words). */
 void install_graphics_dispatch_c448b(void)
 {
-    EF_U32(0x0015907cu) = 0;
+    g_renderer_shade_mode = 0;
     EF_U32(0x000c6438u) = 0x0015908au;
     EF_U32(0x000c6497u) = 0x00159138u;
     EF_U32(0x000c64e5u) = 0x00159138u;
@@ -20,7 +20,7 @@ void install_graphics_dispatch_c448b(void)
     EF_U32(0x0015917cu) = 0x000d2634u;
     EF_U32(0x00159184u) = 0x000d2a7cu;
     EF_U32(0x00159188u) = 0x000d2d7cu;
-    EF_U32(0x00159160u) = 0x000d2500u;
+    g_polygon_hook = 0x000d2500u;
     EF_U32(0x00159164u) = 0x000d2500u;
     g_renderer_vertex_hook = 0x000c64d0u;
     EF_U32(0x0015915cu) = 0x000c6482u;

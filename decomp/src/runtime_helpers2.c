@@ -117,7 +117,7 @@ ef_addr32 parse_format_flags(ef_addr32 text, ef_addr32 spec)
 /* 0xf2c78, 87 bytes. Read the next script line (after leading blanks) from dword 0x485924 into 0x485956. */
 void read_script_line_f2c78(void)
 {
-    ef_addr32 p = EF_U32(0x00485924u);
+    ef_addr32 p = g_remote_script_cursor;
     uint32_t i = 0;
     uint8_t c;
     while (EF_U8(p) == 9 || EF_U8(p) == 0x20)
@@ -131,7 +131,7 @@ void read_script_line_f2c78(void)
     EF_U8(0x00485956u + i) = 0;
     EF_U16(0x001616eau) = 0;
     EF_U8(0x001616ecu) = (uint8_t)(EF_U8(0x001616ecu) + 1u);
-    EF_U32(0x00485924u) = p;
+    g_remote_script_cursor = p;
 }
 
 /* 0xf2cd0, 131 bytes. Copy the next token of the line at 0x485956 to 0x48592c. */

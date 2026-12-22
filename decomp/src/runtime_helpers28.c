@@ -150,7 +150,7 @@ void end_session_34e18(void)
     }
     if (g_comms_initialized != 0) {
         if (g_comms_device_ready == 0
-            || (g_device_event_mode != 0 && ((int32_t)EF_U32(0x001357aeu) >> 16) < 2)) {
+            || (g_device_event_mode != 0 && g_dialog_active_index_count < 2)) {
             shutdown_device_a3da0();
             clear_session_34ea4();
         }
@@ -169,31 +169,31 @@ void open_stream_36054(ef_addr32 name, uint8_t volume)
     uint32_t handle;
     uint32_t block = 0;
 
-    if (EF_U8(0x0019f5aau) != 0)
+    if (g_outgoing_transfer_state != 0)
         ui_report_missing_record(0x00183124u);
     guest_fn_35fbc();
-    EF_U32(0x0019f34cu) = arena_alloc_e2a94(((uint32_t)((int32_t)EF_U32(0x001258feu) >> 16)) << 3);
+    g_outgoing_buffer = arena_alloc_e2a94(((uint32_t)EF_S16(0x00125900u)) << 3);
     handle = (uint32_t)open_slot_a7900(name);
     g_session_second_handle = handle;
     if (handle != 0xffffffffu) {
         block = guest_fn_a7b3c(name);
-        EF_U32(0x0019f350u) = block;
+        g_outgoing_length = block;
     }
     if (handle == 0xffffffffu || block == 0)
         guest_report_parser_enum_error(0x00183148u, name, 0);
     g_session_second_handle_owned = 1;
-    EF_U32(0x0019f348u) = EF_U32(0x0019f350u);
-    EF_U8(0x0019f5aau) = 2;
+    EF_U32(0x0019f348u) = g_outgoing_length;
+    g_outgoing_transfer_state = 2;
     EF_U16(0x0019f594u) = 0;
-    EF_U8(0x0019f5afu) = 1;
-    EF_U8(0x0019f5acu) = volume;
+    g_outgoing_transfer_kind = 1;
+    g_setup_screen_next_state = volume;
     EF_U32(0x0019f358u) = 0;
 }
 
 /* 0x3730c, 141 bytes. Take the next 69-byte record of the table, linking it to the previous one. */
 uint32_t take_table_record_3730c(void)
 {
-    int32_t index = (int32_t)EF_U32(0x001a1504u) >> 16;
+    int32_t index = g_map_row_count;
     ef_addr32 table;
     ef_addr32 record;
     uint16_t counter;
@@ -202,11 +202,11 @@ uint32_t take_table_record_3730c(void)
         return 0;
     if (g_external_grid_base == 0)
         ui_report_missing_record(0x00183334u);
-    index = (int32_t)EF_U32(0x001a1504u) >> 16;
+    index = g_map_row_count;
     table = g_external_grid_base;
     record = table + (uint32_t)(index * 69);
     EF_U32(record + 0x40u) = 0;
-    if ((int16_t)(uint16_t)g_map_row_count > 0)
+    if (g_map_row_count > 0)
         EF_U32(table + (uint32_t)((index - 1) * 69) + 0x40u) = record;
     counter = (uint16_t)g_map_row_count;
     g_map_row_count = (uint16_t)(counter + 1u);

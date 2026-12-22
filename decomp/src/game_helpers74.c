@@ -29,9 +29,9 @@ void update_scene_roll_941e4(void)
         update_scene_angle_first(0x0021439cu, (uint16_t)(EF_S32(0x0012db98u) >> 18));
     }
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
-    if ((int16_t)EF_U16(0x0012db9au) >= 0 && (EF_S32(0x0012db98u) >> 16) < 0xa0)
+    if ((int16_t)EF_U16(0x0012db9au) >= 0 && EF_S16(0x0012db9au) < 0xa0)
         request_scene_refresh();
-    if ((int16_t)EF_U16(0x0012db9au) <= 0 && (EF_S32(0x0012db98u) >> 16) > -0xa0)
+    if ((int16_t)EF_U16(0x0012db9au) <= 0 && EF_S16(0x0012db9au) > -0xa0)
         request_scene_refresh();
     update_offset_camera_93a8c();
 }
@@ -44,21 +44,21 @@ void update_chase_distance_9586c(void)
     ef_addr32 p;
 
     if (EF_U8(0x002144aau) & 0x10u)
-        EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) + step;
+        g_overhead_camera_height = g_overhead_camera_height + step;
     if (EF_U8(0x002144aau) & 0x20u)
-        EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) - (uint32_t)g_simulation_tick_step * 20u;
+        g_overhead_camera_height = g_overhead_camera_height - (uint32_t)g_simulation_tick_step * 20u;
     p = g_scene_subject;
-    if ((int32_t)(EF_U32(0x0012dc84u) << 8) > EF_S32(p + 4u) - 0x400)
-        EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) - (uint32_t)g_simulation_tick_step * 20u;
+    if ((int32_t)(g_overhead_camera_height << 8) > EF_S32(p + 4u) - 0x400)
+        g_overhead_camera_height = g_overhead_camera_height - (uint32_t)g_simulation_tick_step * 20u;
     p = g_scene_subject;
-    v = EF_S32(0x0012dc84u);
+    v = (int32_t)g_overhead_camera_height;
     g_scene_query_pair[0] = (uint32_t)(EF_S32(p) >> 8);
     g_scene_query_pair[1] = (uint32_t)(EF_S32(p + 8u) >> 8);
     g_scene_gate_limit = (uint32_t)v;
     guest_fn_c4105_x();
     request_scene_pair((int32_t)0xffffc000, 0);
     p = g_scene_subject;
-    set_scene_input_triplet(EF_S32(p) << 8, EF_S32(0x0012dc84u) << 16, EF_S32(p + 8u) << 8);
+    set_scene_input_triplet(EF_S32(p) << 8, (int32_t)g_overhead_camera_height << 16, EF_S32(p + 8u) << 8);
     set_scene_angles((int16_t)0xc000, 0, 0);
 }
 

@@ -18,7 +18,7 @@ void WarWonLostStartup(uint32_t arg)
         gpwUpdateMap(arg);
         g_map_markers_changed = 0u;
     }
-    if (EF_S32(0x0012661au) >> 16 > 12 ||
+    if (EF_S16(0x0012661cu) > 12 ||
         ((uint16_t)g_war_hour == (uint16_t)g_war_end_hour &&
          (uint16_t)g_war_minute == (uint16_t)g_war_end_minute)) {
         EF_U16(0x0012661cu) = 0u;

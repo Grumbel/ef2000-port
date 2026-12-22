@@ -47,7 +47,7 @@ void copy_row_words_49cd4(ef_addr32 object)
     uint32_t dest = 0;
 
     while (source < (int16_t)EF_U8(object + 0x12u)) {
-        int32_t row = (int32_t)EF_U32(0x00125833u) >> 16;
+        int32_t row = EF_S16(0x00125835u);
         ef_addr32 entry = (ef_addr32)(row * 0x11) + rows + (uint32_t)((int32_t)source * 2);
 
         EF_U16(0x001a5280u + (uint32_t)(int32_t)(int16_t)dest * 2u) = EF_U16(entry + 1u);

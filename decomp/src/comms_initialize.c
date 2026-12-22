@@ -83,9 +83,9 @@ uint8_t initialize_comms_a3c18(void)
         EF_U8(output) = 0u;
     status = g_comms_initialize_status;
     g_comms_device_ready = 0u;
-    EF_U16(0x001357aeu) = 0u;
-    EF_U16(0x00136bd0u) = 0u;
-    EF_U16(0x001357b2u) = 0u;
+    g_local_machine_id = 0u;
+    g_pending_packet_length = 0u;
+    g_outgoing_packet_type = 0u;
     output &= 0xffff0000u;
     {
         uint32_t message = EF_U32(0x00135710u + (uint32_t)status * 4u);

@@ -2,13 +2,14 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x9cde8, 154 bytes. Read count bytes into dst: with flag bits 16/17 from the archive context at 0x40d1f0/0x40d1f4 (0xebc50), with bit 18 from the in-memory block at 0x40d1ec/0x40d1e4 (padding with 0xff), otherwise from the handle in flags. */
 uint32_t read_bytes_9cde8(uint32_t dst, uint32_t count, uint32_t flags)
 {
     if (flags & 0x30000u) {
         uint32_t rest = flags & 0xfffcffffu;
-        uint32_t ctx = (flags & 0x10000u) ? EF_U32(0x0040d1f0u) : EF_U32(0x0040d1f4u);
+        uint32_t ctx = (flags & 0x10000u) ? g_archive_first : g_archive_second;
         return read_archive_ebc50(dst, count, rest, ctx);
     }
     if (flags & 0x40000u) {

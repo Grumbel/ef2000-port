@@ -27,7 +27,7 @@ void dispatch_menu_state_a9e70(void)
     menu_call_dcc10();
     EF_U8(0x161e30u) = 0u;
     g_script_pending_branch = 0u;
-    g_script_current_instruction = EF_U32(EF_U32(0x4191f8u) + 8u);
+    g_script_current_instruction = EF_U32(g_current_menu_strip + 8u);
     do {
         EF_U8(0x1371fau) = 0u;
         menu_call_dcc54();
@@ -82,7 +82,7 @@ void dispatch_menu_state_a9e70(void)
             g_script_current_instruction = g_script_pending_branch;
             g_script_pending_branch = 0u;
         } else if (g_parser_state_1371ed == 2u) {
-            g_script_current_instruction = EF_U32(EF_U32(0x4191f8u) + 8u);
+            g_script_current_instruction = EF_U32(g_current_menu_strip + 8u);
             g_parser_state_1371ed = 1u;
         } else {
             g_script_current_instruction = EF_U32(g_script_current_instruction + 1u);

@@ -13,7 +13,7 @@ void reset_menu_page_5f634(void)
     uint32_t index;
 
     guest_fn_5e658_w();
-    index = (uint32_t)(EF_S32(0x0012813eu) >> 16);
+    index = (uint32_t)EF_S16(0x00128140u);
     g_tactical_target = 0;
     g_tactical_marker_code = EF_U8(index * 2u + 0x00128142u);
     g_tactical_tracked = 0;
@@ -72,7 +72,7 @@ uint8_t refresh_panel_84544(void)
     center_view_842b4();
     update_ui_composite();
     if (((uint16_t)g_cursor_screen_shift_x != 0 || (uint16_t)g_cursor_screen_shift_y != 0)
-        && shift_cursor_ray_834e8(EF_S32(0x001fcc3cu) >> 16, EF_S32(0x001fcc3eu) >> 16) != 0) {
+        && shift_cursor_ray_834e8(g_designator_point_x, g_designator_point_y) != 0) {
         center_view_842b4();
         update_ui_composite();
     }

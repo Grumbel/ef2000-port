@@ -59,7 +59,7 @@ void apply_selection_f1d54(void)
         return;
     if (EF_U16(0x0041f290u) != 0)
         return;
-    if (EF_U16(0x0041eed6u) == 0)
+    if (g_open_widget_count == 0)
         return;
     if ((g_ui_state_table_41f284[39] & 0x10) == 0)
         return;

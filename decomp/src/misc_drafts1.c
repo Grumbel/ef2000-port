@@ -46,17 +46,17 @@ void open_named_file_28744(void)
 void queue_request_36100(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1)
 {
     int32_t v = (int32_t)(int16_t)edx;
-    if (EF_U8(0x0019f5aau) != 0u)
+    if (g_outgoing_transfer_state != 0u)
         guest_callptr1_x(g_gui_error_hook, 0x00183178u);
     if ((uint32_t)v > 0x1f6u)
         guest_callptr1_x(g_gui_error_hook, 0x0018319cu);
-    EF_U16(0x001357b2u) = (uint16_t)ecx;
-    EF_U32(0x0019f34cu) = eax;
-    EF_U8(0x0019f5afu) = 2u;
-    EF_U32(0x0019f350u) = (uint32_t)v;
-    EF_U8(0x0019f5a6u) = (uint8_t)ebx;
-    EF_U8(0x0019f5acu) = (uint8_t)s0;
-    EF_U8(0x0019f5aau) = 1u;
+    g_outgoing_packet_type = (uint16_t)ecx;
+    g_outgoing_buffer = eax;
+    g_outgoing_transfer_kind = 2u;
+    g_outgoing_length = (uint32_t)v;
+    g_outgoing_packet_key = (uint8_t)ebx;
+    g_setup_screen_next_state = (uint8_t)s0;
+    g_outgoing_transfer_state = 1u;
     EF_U8(0x0019f5adu) = (uint8_t)s1;
     guest_fn_35de0_x(0u, 0u);
 }
@@ -181,13 +181,13 @@ uint32_t project_position_5ca88(uint32_t pos, uint32_t arg)
 /* 0x9cc28, 143 bytes. Load the resource with key into buffer: try the two archive contexts at 0x40d1f0/0x40d1f4 (enabled by bits 0 and 1 of 0x132ab0), then fall back to opening the file through the archive lookup. Returns 1 on success. */
 uint8_t load_resource_9cc28(uint32_t key, uint32_t buffer)
 {
-    uint32_t ctx = EF_U32(0x0040d1f0u);
+    uint32_t ctx = g_archive_first;
     uint32_t count;
     int32_t handle;
-    if (ctx != 0u && (EF_U8(0x00132ab0u) & 1u) && read_entry_block_ebb10(key, buffer, ctx) != 0u)
+    if (ctx != 0u && (g_archive_enable_bits & 1u) && read_entry_block_ebb10(key, buffer, ctx) != 0u)
         return 1u;
-    ctx = EF_U32(0x0040d1f4u);
-    if (ctx != 0u && (EF_U8(0x00132ab0u) & 2u) && read_entry_block_ebb10(key, buffer, ctx) != 0u)
+    ctx = g_archive_second;
+    if (ctx != 0u && (g_archive_enable_bits & 2u) && read_entry_block_ebb10(key, buffer, ctx) != 0u)
         return 1u;
     count = lookup_in_archives_9cb70(key);
     if (count == 0u)
@@ -227,7 +227,7 @@ void update_distance_minima_3237c(void)
     int32_t d = -(int32_t)cell_distance_at_7b16c(0u, (uint32_t)(g_camera_view_target[0] >> 8), (uint32_t)(g_camera_view_target[2] >> 8));
     int32_t v = (int32_t)((uint32_t)d << 8) + EF_S32(0x0019e55bu);
     if (v < g_camera_view_target[1]) {
-        int32_t idx = EF_S32(0x0019e547u) >> 16;
+        int32_t idx = g_key_view_track_cursor;
         g_camera_view_target[1] = v;
         g_sam_coverage_width = EF_U16((uint32_t)(idx * 161) + 0x0019cc33u);
     }
@@ -361,7 +361,7 @@ uint32_t seek_context_9cee8(uint32_t amount, uint32_t flags)
 {
     if ((flags & 0x30000u) != 0u) {
         uint32_t rest = flags & 0xfffcffffu;
-        uint32_t ctx = (flags & 0x10000u) ? EF_U32(0x0040d1f0u) : EF_U32(0x0040d1f4u);
+        uint32_t ctx = (flags & 0x10000u) ? g_archive_first : g_archive_second;
         return advance_cursor_ebcfc(amount, rest, ctx);
     }
     return seek_current_a7ac8(flags, amount);
@@ -414,7 +414,7 @@ void enable_state_widget_362c4(void)
     uint8_t idx;
     if (widget == 0u)
         return;
-    idx = (uint8_t)(EF_U8(0x0019f5aau) - 2u);
+    idx = (uint8_t)(g_outgoing_transfer_state - 2u);
     if (idx > 5u) {
         clear_children_dirty(widget);
         return;
@@ -475,7 +475,7 @@ void send_key_request_35220(uint32_t key)
 {
     uint8_t req[0x14];
     uint16_t word;
-    EF_U16(0x001357b2u) = 3u;
+    g_outgoing_packet_type = 3u;
     if ((key & 0xffu) == 0x48u)
         word = (uint16_t)(EF_U16(0x0019f592u) - 1u);
     else
@@ -495,7 +495,7 @@ void update_widget_chain_7ca78(void)
     uint32_t i = 0u;
     uint32_t off = 0u;
     while (node != 0u) {
-        if ((int32_t)i < (EF_S32(0x0012b054u) >> 16))
+        if ((int32_t)i < EF_S16(0x0012b056u))
             show_widget_a7588(node, g_training_row_pool + off);
         else
             set_widget_bit6(node, 1u);
@@ -890,9 +890,9 @@ void run_command_loop_f4bdc(void)
         } while (EF_U8(0x00485e08u) != 0u);
     }
     if (EF_U8(0x00485f70u) == 0u)
-        guest_callptr2_x(g_gui_error_hook, 0x00191f44u, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, 0x00191f44u, g_gui_script_line);
     if (EF_U8(0x00485f71u) == 0u)
-        guest_callptr2_x(g_gui_error_hook, 0x00191f74u, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, 0x00191f74u, g_gui_script_line);
     EF_U8(0x00485f75u) = 1u;
 }
 
@@ -903,10 +903,10 @@ void enable_state_widget_36340(void)
     uint8_t idx;
     if (widget == 0u)
         return;
-    idx = (uint8_t)(EF_U8(0x0019f5a9u) - 2u);
+    idx = (uint8_t)(g_incoming_transfer_state - 2u);
     switch (idx <= 8u ? idx : 3u) {
     case 0: case 2: case 4: case 6:
-        guest_fn_a7318_2_x(widget, EF_U8(0x0019f598u) != 0u ? 0x001831dcu : 0x001831e8u);
+        guest_fn_a7318_2_x(widget, g_packet_received != 0u ? 0x001831dcu : 0x001831e8u);
         return;
     case 1: case 5:
         guest_fn_a7318_2_x(widget, 0x001831f4u);
@@ -1027,7 +1027,7 @@ void unpack_planes_c38cc(uint32_t src)
             int32_t x = plane;
             if (w > x) {
                 do {
-                    EF_U8(EF_U32(0x00146e40u) + EF_U32(0x00163200u + (uint32_t)row * 4u) + (uint32_t)x) = EF_U8(src++);
+                    EF_U8(g_work_frame_a + EF_U32(0x00163200u + (uint32_t)row * 4u) + (uint32_t)x) = EF_U8(src++);
                     x += 4;
                 } while (x < w);
             }
@@ -1648,19 +1648,19 @@ void finish_resource_file_e3444(void)
 {
     uint32_t pos_a;
     uint32_t pos_b;
-    uint32_t h = EF_U32(0x0015f8f8u);
+    uint32_t h = g_resource_write_handle;
     if (h == 0xffffffffu)
         return;
     pos_a = seek_end_a7ae0(h, 0u);
     write_string_table_e36bc();
-    pos_b = seek_end_a7ae0(EF_U32(0x0015f8f8u), 0u);
-    seek_start_a7ab4(EF_U32(0x0015f8f8u), 2u);
-    guest_callptr_eaxedx_x(EF_U32(0x0042922cu), (uint32_t)(uintptr_t)&pos_b, 4u);
-    guest_callptr_eaxedx_x(EF_U32(0x0042922cu), (uint32_t)(uintptr_t)&pos_a, 4u);
-    seek_start_a7ab4(EF_U32(0x0015f8f8u), 0u);
-    guest_callptr_eaxedx_x(EF_U32(0x0042922cu), 0x0015f900u, 2u);
-    close_handle_a7990(EF_U32(0x0015f8f8u));
-    EF_U32(0x0015f8f8u) = 0xffffffffu;
+    pos_b = seek_end_a7ae0(g_resource_write_handle, 0u);
+    seek_start_a7ab4(g_resource_write_handle, 2u);
+    guest_callptr_eaxedx_x(g_resource_write_hook, (uint32_t)(uintptr_t)&pos_b, 4u);
+    guest_callptr_eaxedx_x(g_resource_write_hook, (uint32_t)(uintptr_t)&pos_a, 4u);
+    seek_start_a7ab4(g_resource_write_handle, 0u);
+    guest_callptr_eaxedx_x(g_resource_write_hook, 0x0015f900u, 2u);
+    close_handle_a7990(g_resource_write_handle);
+    g_resource_write_handle = 0xffffffffu;
 }
 
 /* 0x98ac0, 166 bytes. Restore the screen strip saved at 0x40cd72/0x40cd74: when a saved position exists, put the 0x23x0x1e strip at 0x12dda4 back there; otherwise capture two strips (AL selects the left or right panel position) from the screen into 0x40c124 and redraw them from 0x408590. Marks the position as unset afterwards. */
@@ -1728,7 +1728,7 @@ uint32_t format_signed_11d27b(uint32_t out, int32_t value, int32_t width, int32_
 /* 0xcd2e8, 166 bytes. Add DELTA to the 16-bit progress value of the current entry (clamped to 100, stored in the table at 0x41f700). When the value crosses a 25-step boundary, run the text for the new step on the page at 0x41f708. Returns 1 when the value reached 100 (or the entry at 0x15b628 is empty). */
 uint32_t add_progress_cd2e8(uint32_t delta)
 {
-    uint32_t p = EF_U32(0x0015b628u);
+    uint32_t p = g_step_script_cursor;
     int32_t idx;
     int32_t v;
     int32_t before;
@@ -1737,15 +1737,15 @@ uint32_t add_progress_cd2e8(uint32_t delta)
     if (EF_U16(p) == 0u)
         return 1u;
     idx = (int16_t)EF_U16(p + 4u);
-    v = (int16_t)EF_U16(EF_U32(0x0041f700u) + (uint32_t)idx * 2u);
+    v = (int16_t)EF_U16(g_step_script_values + (uint32_t)idx * 2u);
     before = v / 25;
     v += (int16_t)delta;
     if (v > 100)
         v = 100;
     after = v / 25;
-    p = EF_U32(0x0015b628u);
+    p = g_step_script_cursor;
     idx = (int16_t)EF_U16(p + 4u);
-    EF_U16(EF_U32(0x0041f700u) + (uint32_t)idx * 2u) = (uint16_t)v;
+    EF_U16(g_step_script_values + (uint32_t)idx * 2u) = (uint16_t)v;
     if (before != after) {
         t = p + (uint32_t)(after * 2 + 4);
         t += (uint32_t)((int32_t)(int16_t)EF_U16(t) * 2);
@@ -1876,21 +1876,21 @@ void initialize_ail_trace_101c54(void)
     if (getenv_9c858(0x001937bcu) != 0u)
         EF_U32(0x004dd628u) = 1u;
     stream = run_if_available_bc36a(debug_file, 0x001937ccu);
-    EF_U32(0x004dd620u) = stream;
+    g_ail_trace_stream = stream;
     if (stream == 0u) {
         reset_settings_104580();
         return;
     }
     if (is_device_handle_1101be(EF_U32(stream + 0x10u)) != 0u)
-        set_default_file_buffer_11159a(EF_U32(0x004dd620u), 0u);
+        set_default_file_buffer_11159a(g_ail_trace_stream, 0u);
     get_time_seconds_a4574(ef_guest_address(&now));
     copy_string_9d749(0x004dd644u,
         asctime_f9ed2(localtime_110123((uint32_t)(uintptr_t)&now)));
     EF_U8(0x004dd65cu) = 0u;
-    stream_printf_bc400(EF_U32(0x004dd620u), 0x001937d0u);
-    stream_printf_bc400(EF_U32(0x004dd620u), 0x0019382cu, 0x00193824u);
-    stream_printf_bc400(EF_U32(0x004dd620u), 0x00193874u, 0x004dd644u);
-    stream_printf_bc400(EF_U32(0x004dd620u), 0x00193884u);
+    stream_printf_bc400(g_ail_trace_stream, 0x001937d0u);
+    stream_printf_bc400(g_ail_trace_stream, 0x0019382cu, 0x00193824u);
+    stream_printf_bc400(g_ail_trace_stream, 0x00193874u, 0x004dd644u);
+    stream_printf_bc400(g_ail_trace_stream, 0x00193884u);
     reset_settings_104580();
     EF_U32(0x004dd62cu) = 0u;
     EF_U32(0x004dd63cu) = 0u;
@@ -1904,7 +1904,7 @@ void initialize_ail_trace_101c54(void)
     EF_U32(0x004dd634u) = 1u;
     write_status_lines_101ba8();
     EF_U32(0x004dd634u) = 0u;
-    stream_printf_bc400(EF_U32(0x004dd620u), 0x001938d8u);
+    stream_printf_bc400(g_ail_trace_stream, 0x001938d8u);
 }
 
 /* 0xfa6d3, 168 bytes. Allocate a stream slot (26 bytes): reuse a node from the free list at 0x4644e0 (keeping its 0x4000 flag), else take an unused slot of the table 0x160424..0x16062c (flags & 3 clear) with a fresh 8-byte list node, else allocate node and slot together (flag 0x4003). The slot is cleared, flagged 3 and linked into the list at 0x485f9c. Returns the slot, or 0 after reporting error 5. */
@@ -1994,12 +1994,12 @@ void finish_log_d1bec(void)
     uint32_t v;
     if (EF_U8(0x00420940u) & 1u)
         log_value_d175c(0u);
-    seek_start_a7ab4(EF_U32(0x00420944u), 4u);
+    seek_start_a7ab4(g_picture_file_handle, 4u);
     v = EF_U32(0x00420940u);
     write_log_dword_swapped_d170c(v + 0x330u + (v & 1u));
-    seek_start_a7ab4(EF_U32(0x00420944u), 0x334u);
+    seek_start_a7ab4(g_picture_file_handle, 0x334u);
     write_log_dword_swapped_d170c(EF_U32(0x00420940u));
-    seek_end_a7ae0(EF_U32(0x00420944u), 0u);
+    seek_end_a7ae0(g_picture_file_handle, 0u);
 }
 
 /* 0x5e1b0, 106 bytes. Draw the format string FMT at cell (A, B) (scaled by the shift at 0x12b369, offset by 0x1a6cfc/0x1a6cfa) and continue with 0x5e21c at the column after the text. */
@@ -2088,7 +2088,7 @@ void show_main_widgets_7cc5c(void)
 /* 0xd1c54, 70 bytes. Start a log: remember [0x15b744] / 8 at 0x15b7cc, open the log file NAME, emit the display list, log the palette SRC (mode MODE), run 0xd1afc, finish the log and close the file. */
 void write_log_d1c54(ef_addr32 name, ef_addr32 src, int32_t mode)
 {
-    EF_U32(0x0015b7ccu) = (uint32_t)((int32_t)g_video_width / 8);
+    g_picture_row_bytes = (uint32_t)((int32_t)g_video_width / 8);
     open_log_d1774(name);
     emit_display_list_d17d0();
     log_palette_d1894(src, (int16_t)mode);
@@ -2354,12 +2354,12 @@ void update_bearing_9f664(int32_t index)
 void add_time_offset_b54d0(ef_addr32 hours, ef_addr32 minutes, ef_addr32 seconds, int32_t rate, uint32_t rate_code)
 {
     int16_t step = (int16_t)divisor_for_rate((int16_t)rate_code);
-    int32_t base = (int16_t)(uint16_t)g_campaign_minute + (int32_t)(int16_t)(uint16_t)g_campaign_hour * 60;
+    int32_t base = g_campaign_minute + (int32_t)g_campaign_hour * 60;
     int32_t total = (int32_t)(int16_t)rate * step + base;
     EF_U16(hours) = (uint16_t)(total / 60);
     if ((int16_t)EF_U16(hours) >= 0x18)
         EF_U16(hours) = (uint16_t)(EF_U16(hours) - 0x18u);
-    total = (int32_t)(int16_t)(uint16_t)g_campaign_hour * 60 + (int16_t)(uint16_t)g_campaign_minute + step * (int32_t)(int16_t)rate;
+    total = (int32_t)g_campaign_hour * 60 + g_campaign_minute + step * (int32_t)(int16_t)rate;
     EF_U16(minutes) = (uint16_t)(total % 60);
     EF_U16(seconds) = 0u;
 }
@@ -2368,7 +2368,7 @@ void add_time_offset_b54d0(ef_addr32 hours, ef_addr32 minutes, ef_addr32 seconds
 void refresh_current_object_598e8(void)
 {
     uint32_t v;
-    if (lookup_filtered_indexed_object((int16_t)(uint16_t)g_watched_unit) == 0u)
+    if (lookup_filtered_indexed_object(g_watched_unit) == 0u)
         return;
     switch ((uint8_t)(g_tactical_panel_mode - 2u)) {
     case 0:
@@ -2430,22 +2430,22 @@ void step_demo_script_1a3cc(void)
 {
     if (g_keyboard_held_keys[56] == 0u || g_key_scancode == 0u)
         return;
-    if (g_key_scancode == EF_U8(0x00122c80u + (uint32_t)(int32_t)(int16_t)EF_U16(0x00122c7eu))) {
+    if (g_key_scancode == EF_U8(0x00122c80u + (uint32_t)(int32_t)(int16_t)g_demo_script_position)) {
         g_key_scancode = 0u;
-        EF_U16(0x00122c7eu) = (uint16_t)(EF_U16(0x00122c7eu) + 1u);
-        if (EF_U8(0x00122c80u + (uint32_t)(int32_t)(int16_t)EF_U16(0x00122c7eu)) != 0u)
+        g_demo_script_position = (uint16_t)(g_demo_script_position + 1u);
+        if (EF_U8(0x00122c80u + (uint32_t)(int32_t)(int16_t)g_demo_script_position) != 0u)
             return;
-        if ((int16_t)(uint16_t)g_tactical_full_picture != 1) {
-            EF_U16(0x00122c7eu) = 0u;
+        if (g_tactical_full_picture != 1) {
+            g_demo_script_position = 0u;
             g_tactical_full_picture = 1u;
             push_event_1f878(0x0018188cu);
         } else {
             g_tactical_full_picture = 0u;
-            EF_U16(0x00122c7eu) = 0u;
+            g_demo_script_position = 0u;
             push_event_1f878(0x0018189cu);
         }
     } else {
-        EF_U16(0x00122c7eu) = 0u;
+        g_demo_script_position = 0u;
     }
 }
 
@@ -2456,15 +2456,15 @@ void count_matching_tiles_d3844(ef_addr32 obj)
     uint32_t rec = EF_U32(EF_U32(obj + 0x4cu) + 4u);
     int32_t x = (int16_t)EF_U16(rec + 0x1au);
     int32_t y = (int16_t)EF_U16(rec + 0x1eu);
-    uint32_t want = EF_U32(0x00159144u) + 0xe0u;
+    uint32_t want = g_span_probe_colour + 0xe0u;
     uint32_t n = 0u;
     uint32_t total;
     n += (read_buffer_byte(x, y) & 0xffu) == want;
     n += (read_buffer_byte(x + 1, y) & 0xffu) == want;
     n += (read_buffer_byte(x + 1, y + 1) & 0xffu) == want;
     n += (read_buffer_byte(x, y + 1) & 0xffu) == want;
-    total = EF_U32(0x00420a54u) + n;
-    EF_U32(0x00420a54u) = total;
+    total = g_span_pixel_count + n;
+    g_span_pixel_count = total;
     EF_U32(0x004209ccu) += total;
 }
 
@@ -2491,17 +2491,17 @@ void update_grid_nodes_2a7f8(void)
 uint32_t register_trace_block_d5e0c(ef_addr32 rec)
 {
     uint32_t off;
-    if (EF_U8(0x0015b968u) == 0u)
+    if (g_midi_driver_ready == 0u)
         return 0u;
     if (rec == 0u)
         return 1u;
     for (off = 0u; (int32_t)off < (int32_t)EF_U32(rec + 5u); off += 0x1000u)
         (void)EF_U8(EF_U32(rec + 9u) + off);
     stack_range_104908(EF_U32(rec + 9u), EF_U32(rec + 5u));
-    if ((int32_t)trace_call_1030bc(EF_U32(0x00420a64u), EF_U32(rec + 9u), 0u) <= 0)
+    if ((int32_t)trace_call_1030bc(g_midi_sequence, EF_U32(rec + 9u), 0u) <= 0)
         guest_callptr1_x(g_gui_error_hook, 0x0018f880u);
-    trace_call_103244(EF_U32(0x00420a64u), 0u);
-    trace_call_10311c(EF_U32(0x00420a64u));
+    trace_call_103244(g_midi_sequence, 0u);
+    trace_call_10311c(g_midi_sequence);
     EF_U32(0x00420a68u) = rec;
     return 0u;
 }
@@ -2597,7 +2597,7 @@ void prepare_shape_list_d2320(ef_addr32 obj)
 /* 0xe58a8, 183 bytes. Clip the rectangle at 0x41ec08 (x, y, width, height words) to the screen: a negative origin moves into the size, a rectangle reaching past the screen width 0x15b744 / height 0x15b748 is shortened. */
 void clip_rect_to_screen_e58a8(void)
 {
-    int16_t x = (int16_t)(uint16_t)g_element_clip_x;
+    int16_t x = g_element_clip_x;
     int16_t y;
     uint16_t extent;
     int32_t end, origin;
@@ -2608,18 +2608,18 @@ void clip_rect_to_screen_e58a8(void)
         g_element_clip_w = extent;
     }
     /* Keep the original overlapping dword reads and origin-first writes. */
-    end = EF_S32(0x0041ec0au) >> 16;
-    origin = EF_S32(0x0041ec06u) >> 16;
+    end = g_element_clip_w;
+    origin = g_element_clip_x;
     if (end + origin >= (int32_t)g_video_width)
         g_element_clip_w = (uint16_t)((uint16_t)g_video_width - (uint16_t)g_element_clip_x);
-    y = (int16_t)(uint16_t)g_element_clip_y;
+    y = g_element_clip_y;
     if (y < 0) {
         extent = (uint16_t)((uint16_t)g_element_clip_h + (uint16_t)y);
         g_element_clip_y = 0u;
         g_element_clip_h = extent;
     }
-    origin = EF_S32(0x0041ec08u) >> 16;
-    end = EF_S32(0x0041ec0cu) >> 16;
+    origin = g_element_clip_y;
+    end = g_element_clip_h;
     if (end + origin >= (int32_t)g_video_height)
         g_element_clip_h = (uint16_t)((uint16_t)g_video_height - (uint16_t)g_element_clip_y);
 }
@@ -2706,20 +2706,20 @@ void teardown_once_106b1c(void)
 /* 0x35f04, 184 bytes. Walk the byte list at [0x136b74] (length byte at [[0x136b78]]): for every entry whose descriptor (32-byte records at 0x135878) has type 3 and whose key byte equals [0x19f5a6] (for key 0x48 also the word at +1 must equal [0x19f594]), set the per-slot flag 0x19f318 + slot (slot = byte at descriptor +6) and count newly set flags in the word 0x19f58e. */
 void mark_matching_slots_35f04(void)
 {
-    uint16_t found = EF_U16(0x0019f58eu);
-    uint32_t list = EF_U32(0x00136b74u);
+    uint16_t found = g_transfer_counter;
+    uint32_t list = g_session_id_list;
     int32_t i;
-    for (i = 0; i < (int32_t)EF_U8(EF_U32(0x00136b78u)); i++) {
+    for (i = 0; i < (int32_t)EF_U8(g_session_id_count_ptr); i++) {
         uint32_t id = EF_U8(list + (uint32_t)i);
         uint32_t desc = EF_U32(0x00135878u + (id << 5));
         uint32_t key = EF_U32(0x0013587cu + (id << 5));
         uint32_t slot;
         if (EF_U16(desc + 7u) != 3u)
             continue;
-        if (EF_U8(key) != EF_U8(0x0019f5a6u))
+        if (EF_U8(key) != g_outgoing_packet_key)
             continue;
         /* The original compares the key against 0x48 and then edx with itself, so the word test below is always taken for key 0x48. */
-        if (EF_U8(0x0019f5a6u) == 0x48u && EF_U16(key + 1u) != EF_U16(0x0019f594u))
+        if (g_outgoing_packet_key == 0x48u && EF_U16(key + 1u) != EF_U16(0x0019f594u))
             continue;
         slot = EF_U8(EF_U32(0x00135878u + (id << 5)) + 6u);
         if (EF_U8(0x0019f318u + slot) == 0u) {
@@ -2727,30 +2727,30 @@ void mark_matching_slots_35f04(void)
             found++;
         }
     }
-    EF_U32(0x00136b74u) = list;
-    EF_U16(0x0019f58eu) = found;
+    g_session_id_list = list;
+    g_transfer_counter = found;
 }
 
 /* 0xd5d18, 188 bytes. Start the trace layer once (returns -1 when already started): set the started flag 0x15b968, configure it with A, initialise the module, open the trace file named at 0x420a6c (undoing the start and reporting through 0x132a74 when that fails), obtain the handle 0x420a64, note the level byte 0x420a71, register the handler 0xd5cc4 and finish with 0x1034b0. */
 uint32_t start_trace_d5d18(uint32_t a)
 {
-    if (EF_U8(0x0015b968u) != 0u)
+    if (g_midi_driver_ready != 0u)
         return 0xffffffffu;
-    EF_U8(0x0015b968u) = 1u;
+    g_midi_driver_ready = 1u;
     trace_call_103504(a);
     init_module_d6dc4();
     if (trace_call_102f60(0x00420a6cu) != 0u) {
         trace_call_101ddc();
-        EF_U8(0x0015b968u) = 0u;
+        g_midi_driver_ready = 0u;
         EF_U8(0x0015bac5u) = 0u;
         guest_callptr2_x(g_gui_error_hook, 0x0018f858u, EF_U32(0x0015b964u));
     }
-    EF_U32(0x00420a64u) = trace_call_10303c(EF_U32(0x00420a6cu));
-    if (EF_U32(0x00420a64u) == 0u)
+    g_midi_sequence = trace_call_10303c(g_midi_driver);
+    if (g_midi_sequence == 0u)
         guest_callptr2_x(g_gui_error_hook, 0x0018f868u, 0x004dd6b0u);
     note_value_d5fc8(g_ui_status_flag_b);
     push_handler_9c3cf(0x000d5cc4u);
-    return trace_call_1034b0(EF_U32(0x00420a6cu));
+    return trace_call_1034b0(g_midi_driver);
 }
 
 /* 0x105230, 191 bytes. One-time runtime init guarded by the flag at 0x17d360: register the handler pair (0x105230, 0x106b1c), mark nine ranges (0x17d2dc..0x4dd850) through 0x104908, run 0x117ace and set the flag. */
@@ -2826,16 +2826,16 @@ void draw_glyph_7x7_e5cf0(int32_t x, int32_t y, int32_t glyph)
     uint32_t dst = g_raster_framebuffer + EF_U32(0x00163200u + (uint32_t)y * 4u) + (uint32_t)x;
     uint32_t bits = 0x0015fab0u + (uint32_t)glyph * 7u;
     int32_t end = y + 7;
-    int32_t left = (int32_t)(uint32_t)g_draw_clip_left;
+    int32_t left = g_draw_clip_left;
     for (; y != end; y++) {
         uint32_t row = EF_U8(bits);
         bits++;
-        if (y >= (int32_t)(uint32_t)g_draw_clip_top && y <= (int32_t)(uint32_t)g_draw_clip_bottom) {
+        if (y >= g_draw_clip_top && y <= g_draw_clip_bottom) {
             uint8_t mask = 0x80u;
             uint32_t d = dst;
             int32_t cx = x;
             for (; d != dst + 7u; d++, cx++) {
-                if (cx >= left && cx <= (int32_t)(uint32_t)g_draw_clip_right && (row & mask) != 0u)
+                if (cx >= left && cx <= g_draw_clip_right && (row & mask) != 0u)
                     EF_U8(d) = EF_U8(0x00433eb0u);
                 mask >>= 1;
             }
@@ -2847,7 +2847,7 @@ void draw_glyph_7x7_e5cf0(int32_t x, int32_t y, int32_t glyph)
 /* 0xd1924, 197 bytes. Run-length encode [0x15b7cc] bytes from SRC into DST (PackBits style: a control byte 1-L followed by one byte for a run of L equal bytes, or L-1 followed by L literal bytes). When the encoding is longer than the input, store the input raw instead (first byte length-1). Returns the number of bytes written. */
 uint32_t rle_encode_d1924(ef_addr32 dst, ef_addr32 src)
 {
-    int32_t n = (int32_t)EF_U32(0x0015b7ccu);
+    int32_t n = g_picture_row_bytes;
     uint32_t in = src;
     uint32_t out = dst;
     int32_t used = 0;
@@ -2881,10 +2881,10 @@ uint32_t rle_encode_d1924(ef_addr32 dst, ef_addr32 src)
             EF_U8(ctl) = (uint8_t)(EF_U8(ctl) - 1u);
         }
     }
-    if (used > (int32_t)EF_U32(0x0015b7ccu)) {
-        EF_U8(dst) = (uint8_t)(EF_U32(0x0015b7ccu) - 1u);
-        memcpy_dc832(dst + 1u, src, EF_U32(0x0015b7ccu));
-        used = (int32_t)EF_U32(0x0015b7ccu) + 1;
+    if (used > g_picture_row_bytes) {
+        EF_U8(dst) = (uint8_t)((uint32_t)g_picture_row_bytes - 1u);
+        memcpy_dc832(dst + 1u, src, (uint32_t)g_picture_row_bytes);
+        used = g_picture_row_bytes + 1;
     }
     return (uint32_t)used;
 }
@@ -3045,8 +3045,8 @@ void insert_nearest_65570(ef_addr32 rec)
 {
     int16_t count = (int16_t)EF_U16(0x001a81b2u);
     if (g_ecm_enabled != 0u) {
-        int32_t d1 = ((int32_t)(uint32_t)g_player_y - ((int32_t)EF_U32(rec + 8u) >> 8)) >> 8;
-        int32_t d0 = ((int32_t)(uint32_t)g_player_x - ((int32_t)EF_U32(rec) >> 8)) >> 8;
+        int32_t d1 = (g_player_y - ((int32_t)EF_U32(rec + 8u) >> 8)) >> 8;
+        int32_t d0 = (g_player_x - ((int32_t)EF_U32(rec) >> 8)) >> 8;
         int32_t dist = d0 * d0 + d1 * d1;
         int16_t i = 0;
         int16_t k;
@@ -3082,16 +3082,16 @@ void write_string_table_e36bc(void)
 {
     uint32_t total = 0u;
     int16_t i;
-    if ((int16_t)(uint16_t)g_shape_count < 2)
+    if (g_shape_count < 2)
         guest_callptr1_x(g_gui_error_hook, 0x00190938u);
-    guest_callptr_eaxedx_x(EF_U32(0x0042922cu), 0x0015eea0u, 2u);
-    guest_callptr_eaxedx_x(EF_U32(0x0042922cu), 0x00428090u, (uint16_t)((uint16_t)g_shape_count * 2u));
-    for (i = 1; i < (int16_t)(uint16_t)g_shape_count; i++)
+    guest_callptr_eaxedx_x(g_resource_write_hook, 0x0015eea0u, 2u);
+    guest_callptr_eaxedx_x(g_resource_write_hook, 0x00428090u, (uint16_t)((uint16_t)g_shape_count * 2u));
+    for (i = 1; i < g_shape_count; i++)
         total += strlen_ds(EF_U32(g_shape_names + (uint32_t)(int32_t)i * 4u)) + 1u;
-    guest_callptr_eaxedx_x(EF_U32(0x0042922cu), (uint32_t)(uintptr_t)&total, 4u);
-    for (i = 1; i < (int16_t)(uint16_t)g_shape_count; i++) {
+    guest_callptr_eaxedx_x(g_resource_write_hook, (uint32_t)(uintptr_t)&total, 4u);
+    for (i = 1; i < g_shape_count; i++) {
         uint32_t s = EF_U32(g_shape_names + (uint32_t)(int32_t)i * 4u);
-        guest_callptr_eaxedx_x(EF_U32(0x0042922cu), s, (uint16_t)(strlen_ds(s) + 1u));
+        guest_callptr_eaxedx_x(g_resource_write_hook, s, (uint16_t)(strlen_ds(s) + 1u));
     }
 }
 
@@ -3099,27 +3099,27 @@ void write_string_table_e36bc(void)
 void scan_triggers_3d950(void)
 {
     int16_t i = 0;
-    if ((int16_t)EF_U16(0x001a5a86u) > 0) {
+    if (g_trigger_count > 0) {
         do {
             uint32_t rec = (uint32_t)(int32_t)i * 0x1au;
             if ((record_flag_bit4((int16_t)EF_U16(0x0012b268u + rec)) & 0xffu) != 0u && EF_U8(0x001a35d8u + (uint32_t)(int32_t)i) == 0u) {
                 uint32_t cb;
                 uint32_t v;
                 EF_U8(0x001a35d8u + (uint32_t)(int32_t)i) = 1u;
-                EF_U16(0x001a5a82u) = (uint16_t)(EF_U16(0x001a5a82u) + 1u);
+                g_fired_trigger_count = (uint16_t)(g_fired_trigger_count + 1u);
                 EF_U32(0x00127d14u) += 1u;
                 cb = EF_U32(0x0012b272u + rec);
                 if (cb != 0u)
                     guest_fn_151c4(cb);
                 v = EF_U32(0x0012b26eu + rec);
                 if (v != 0xffffffffu)
-                    EF_U32(0x001a35acu) = v;
+                    g_mission_timer = v;
                 EF_U16(0x0012b360u) = (uint16_t)(EF_U16(0x0012b360u) + 1u);
-                if ((int16_t)EF_U16(0x0012b360u) >= (int16_t)EF_U16(0x001a5a86u))
+                if ((int16_t)EF_U16(0x0012b360u) >= g_trigger_count)
                     EF_U16(0x0012b360u) = 0u;
             }
             i++;
-        } while (i < (int16_t)EF_U16(0x001a5a86u));
+        } while (i < g_trigger_count);
     }
 }
 
@@ -3161,7 +3161,7 @@ uint32_t heading_to_current_object_66fc(void)
     int32_t bx;
     int32_t dx;
     uint8_t mode;
-    if (lookup_filtered_indexed_object((int16_t)(uint16_t)g_watched_unit) == 0u)
+    if (lookup_filtered_indexed_object(g_watched_unit) == 0u)
         return 0u;
     mode = g_cockpit_mode;
     if (mode == 2u) {
@@ -3173,11 +3173,11 @@ uint32_t heading_to_current_object_66fc(void)
             pos[1] = (int32_t)EF_U32(p + 8u) >> 8;
         }
     } else {
-        uint32_t rec = (uint32_t)(int32_t)(int16_t)(uint16_t)g_active_grid_index * 0xcau;
-        fetch_entry_pair_84e3c((uint32_t)(uintptr_t)pos, (int16_t)(uint16_t)g_watched_unit, EF_U8(g_world_grid_base + rec + 0x8eu));
+        uint32_t rec = (uint32_t)(int32_t)g_active_grid_index * 0xcau;
+        fetch_entry_pair_84e3c((uint32_t)(uintptr_t)pos, g_watched_unit, EF_U8(g_world_grid_base + rec + 0x8eu));
     }
-    bx = pos[0] - (int32_t)(uint32_t)g_player_x;
-    dx = pos[1] - (int32_t)(uint32_t)g_player_y;
+    bx = pos[0] - g_player_x;
+    dx = pos[1] - g_player_y;
     while ((int32_t)abs_a28f2(bx) > 0x7fff || (int32_t)abs_a28f2(dx) > 0x7fff) {
         bx >>= 2;
         dx >>= 2;
@@ -3301,7 +3301,7 @@ uint32_t lookup_plane_cell_7af60(uint32_t mode, int32_t x, uint32_t y, int32_t z
     int32_t row;
     uint32_t off;
     uint32_t v;
-    if ((int32_t)(uint32_t)g_projectile_old_y >= 0)
+    if (g_projectile_old_y >= 0)
         return 1u;
     select_plane_source((int32_t)mode);
     gx = x >> 11;
@@ -3340,8 +3340,8 @@ uint32_t open_numbered_log_9a544(void)
         guest_callptr1_x(g_gui_error_hook, 0x0018b0f4u);
     stream_printf_bc400(h, 0x00131754u);
     stream_printf_bc400(h, 0x0013177fu);
-    stream_printf_bc400(h, 0x00131792u, (int16_t)(uint16_t)g_campaign_day + 1);
-    stream_printf_bc400(h, 0x0018b114u, (int16_t)(uint16_t)g_campaign_hour, (int16_t)(uint16_t)g_campaign_minute, (int16_t)EF_U16(0x001379a4u));
+    stream_printf_bc400(h, 0x00131792u, g_campaign_day + 1);
+    stream_printf_bc400(h, 0x0018b114u, g_campaign_hour, g_campaign_minute, (int16_t)EF_U16(0x001379a4u));
     return h;
 }
 
@@ -3356,7 +3356,7 @@ void set_record_state_14c5c(int32_t idx, uint32_t state)
     EF_U8(rec) = st;
     if (old == st)
         return;
-    obj = lookup_filtered_indexed_object((int16_t)(uint16_t)g_watched_unit);
+    obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj != 0u && (EF_U8(obj + 0x24u) & 0x10u) != 0u)
         return;
     draw_framed_box_14d58((int16_t)idx);
@@ -3600,7 +3600,7 @@ void run_page_text_9e508(int32_t page, uint32_t index)
 {
     uint16_t saved_page = (uint16_t)g_active_page_identifier;
     uint32_t saved_rec = g_active_page_record_data;
-    uint32_t saved_handler = EF_U32(0x00417178u);
+    uint32_t saved_handler = g_page_text_handler;
     uint32_t saved_table = g_active_page_point_data;
     uint32_t rec;
     uint32_t table;
@@ -3611,14 +3611,14 @@ void run_page_text_9e508(int32_t page, uint32_t index)
     table = EF_U32(0x0040d200u + (uint32_t)EF_U16(rec) * 4u);
     g_active_page_point_data = table;
     if ((index & 0xffffu) < (uint32_t)EF_U8(table + 8u)) {
-        EF_U32(0x00417178u) = 0x000a0b5cu;
+        g_page_text_handler = 0x000a0b5cu;
         p = (uint32_t)EF_U8(table + 9u) * 6u + (table + 0xau) + (uint32_t)(int32_t)(int16_t)index * 2u;
         p += (uint32_t)((int32_t)(int16_t)EF_U16(p) * 2);
         run_page_script_9e7bc(p);
     }
     g_active_page_identifier = saved_page;
     g_active_page_record_data = saved_rec;
-    EF_U32(0x00417178u) = saved_handler;
+    g_page_text_handler = saved_handler;
     g_active_page_point_data = saved_table;
 }
 
@@ -3796,7 +3796,7 @@ uint8_t check_data_file_e3b7c(uint32_t name)
         return 0u;
     }
     close_handle_a7990((uint32_t)h);
-    return EF_U16(0x0015f900u) != 0u ? 1u : 0u;
+    return g_resource_entry_count != 0u ? 1u : 0u;
 }
 
 /* 0xe2ba0, 157 bytes. Fill a diamond of colour COLOR (byte) into the 8-bit frame buffer: top row at Y - SIZE, starting 1 pixel wide at column X and widening by two pixels per row (shifting one column left) until 2 * SIZE, then narrowing again. */
@@ -4011,14 +4011,14 @@ uint32_t write_status_lines_101ba8(void)
     d = EF_U32(0x004dd640u);
     guest_tail_110dd9(0u);
     if (EF_U32(0x004dd634u) == 1u) {
-        stream_printf_bc400(EF_U32(0x004dd620u), 0x0019378cu, value, b, c, d);
+        stream_printf_bc400(g_ail_trace_stream, 0x0019378cu, value, b, c, d);
     } else {
         for (i = 0u; i < 14u; i++)
-            stream_printf_bc400(EF_U32(0x004dd620u), 0x001937a8u);
+            stream_printf_bc400(g_ail_trace_stream, 0x001937a8u);
     }
     n = EF_U32(0x004dd634u);
     for (i = 1u; i < n; i++) {
-        stream_printf_bc400(EF_U32(0x004dd620u), 0x001937acu);
+        stream_printf_bc400(g_ail_trace_stream, 0x001937acu);
         n = EF_U32(0x004dd634u);
     }
     return 1u;
@@ -4212,8 +4212,8 @@ void draw_planar_sprite_cdd18(uint32_t dst, uint32_t src, uint32_t xmin, uint32_
 void compute_view_corners_d8528(void)
 {
     int32_t a = (int16_t)(uint16_t)g_horizon_far_point[1];
-    int32_t b = (int16_t)(uint16_t)g_horizon_slope_sine;
-    int32_t c = (int16_t)(uint16_t)g_horizon_slope_cosine;
+    int32_t b = g_horizon_slope_sine;
+    int32_t c = g_horizon_slope_cosine;
     int32_t d0 = (int16_t)(uint16_t)g_horizon_far_point[0];
     int32_t one = (int32_t)g_view_clip_bottom + 1;
     int32_t e = (int16_t)(uint16_t)g_horizon_near_point[1];
@@ -4243,15 +4243,15 @@ int32_t dos_date_request_dde80(uint32_t value)
     EF_U8(regs) = 0x1au;
     EF_U16(regs + 0x12u) = 7u;
     EF_U8(regs + 2u) = 3u;
-    EF_U8(regs + 1u) = EF_U8(0x0015ee98u);
+    EF_U8(regs + 1u) = g_cd_subunit;
     EF_U16(regs + 0x10u) = (uint16_t)(r >> 16);
     EF_U16(regs + 0x0eu) = (uint16_t)(r & 0xfu);
     r = encode_runtime_segment_offset(regs);
     EF_U16(0x004260d6u) = (uint16_t)(r >> 16);
-    EF_U32(0x004260c4u) = r & 0xffffu;
-    EF_U32(0x004260d0u) = 0x1510u;
-    EF_U32(0x004260ccu) = (uint32_t)(int32_t)(int16_t)EF_U16(0x00426120u);
-    EF_U32(0x004260c8u) = 0u;
+    g_cd_int_ebx = r & 0xffffu;
+    g_cd_int_eax = 0x1510u;
+    g_cd_int_ecx = (uint32_t)(int32_t)(int16_t)EF_U16(0x00426120u);
+    g_cd_int_edx = 0u;
     guest_fn_8b8(0x2fu, 0x004260b4u);
     blk = EF_U32(0x004260b0u);
     v = (int16_t)EF_U16(blk + 4u);
@@ -4299,7 +4299,7 @@ void update_group_flags_cb6fc(uint32_t head, uint32_t arg)
             ((uint16_t)group_flag_negative_cc1ac(2u, 1u, head) & 0xffffu) != 0u &&
             (group_flag_zero_cc1ec(0u, 2u, head) & 0xffffu) != 0u &&
             (group_flag_zero_cc1ec(2u, 0u, head) & 0xffffu) != 0u &&
-            (int16_t)(uint16_t)g_campaign_day > 2 &&
+            g_campaign_day > 2 &&
             (int16_t)count_positive_filtered_node_matches(0u, head, arg) < 7) {
             mark_list_entry_64(0u, 2u, head);
             mark_list_entry_64(2u, 0u, head);
@@ -4371,8 +4371,8 @@ void insert_ordered_id_a48ac(uint32_t id, uint32_t after)
 /* 0x39cb4, 238 bytes. Distance between the player unit (word 0x1f71ca) and the unit named by 0x1a823e, from the position longs (+0, +4, +8) scaled by >> 8; any axis difference above 0x444 (or a negative sum) saturates the squared distance at 0x123210. Stores 100 * sqrt / 0x444 as a word at OUT_PCT and asks 0x86968 to fill the two-word result at OUT; when it declines both words become 0xffff. */
 void compute_unit_distance_39cb4(uint32_t out, uint32_t out_pct)
 {
-    uint32_t a = lookup_filtered_indexed_object((int16_t)(uint16_t)g_watched_unit);
-    uint32_t b = lookup_filtered_indexed_object((int16_t)EF_U16(0x001a823eu));
+    uint32_t a = lookup_filtered_indexed_object(g_watched_unit);
+    uint32_t b = lookup_filtered_indexed_object(g_target_unit);
     int32_t dx;
     int32_t dy;
     int32_t dz;
@@ -4403,8 +4403,8 @@ void compute_unit_distance_39cb4(uint32_t out, uint32_t out_pct)
 void accumulate_samples_a35bc(void)
 {
     int32_t i;
-    for (i = 0; i < (int32_t)EF_U8(EF_U32(0x00136b78u)); i++) {
-        uint32_t id = EF_U8(EF_U32(0x00136b74u) + (uint32_t)i);
+    for (i = 0; i < (int32_t)EF_U8(g_session_id_count_ptr); i++) {
+        uint32_t id = EF_U8(g_session_id_list + (uint32_t)i);
         uint32_t rec = EF_U32(0x00135878u + id * 32u);
         int16_t diff = (int16_t)(g_comms_initial_clock_dx - EF_U16(rec + 0xbu));
         uint32_t kind = EF_U8(rec + 6u);
@@ -4536,7 +4536,7 @@ void reset_remote_cursor_f2b7c(void)
     int32_t v;
     uint8_t b;
     mouse_button_count_cdf60();
-    EF_U32(0x00485924u) = EF_U32(0x00485928u);
+    g_remote_script_cursor = g_remote_script;
     EF_U16(0x001616eau) = 0u;
     EF_U16(0x00161e16u) = 0u;
     EF_U16(0x00161e18u) = 0u;
@@ -4548,13 +4548,13 @@ void reset_remote_cursor_f2b7c(void)
     EF_U8(0x00485956u) = b;
     EF_U8(0x0048592cu) = b;
     EF_U16(0x001616e8u) = 0u;
-    v = (int16_t)(uint16_t)g_menu_cursor_x;
+    v = g_menu_cursor_x;
     if (v < 0)
         v = 0;
     if (v > 0x13f)
         v = 0x13f;
     g_menu_cursor_x = (uint16_t)v;
-    v = (int16_t)(uint16_t)g_menu_cursor_y;
+    v = g_menu_cursor_y;
     if (v < 0)
         v = 0;
     if (v > 0xc7)
@@ -4690,9 +4690,9 @@ void dispatch_pending_key_1a47c(void)
 {
     uint32_t key;
     uint32_t fn;
-    EF_U16(0x0019843cu) = (uint16_t)(g_save_menu_report_quit | g_keyboard_held_keys[54]);
-    EF_U16(0x00198420u) = g_keyboard_held_keys[56];
-    EF_U16(0x00198422u) = g_keyboard_held_keys[29];
+    g_shift_held = (uint16_t)(g_save_menu_report_quit | g_keyboard_held_keys[54]);
+    g_alt_held = g_keyboard_held_keys[56];
+    g_control_held = g_keyboard_held_keys[29];
     if (g_key_scancode == 0u)
         return;
     key = g_key_scancode;
@@ -4700,11 +4700,11 @@ void dispatch_pending_key_1a47c(void)
         int32_t mode = (int8_t)g_scene_transition_flags;
         if (mode >= 1 && mode <= 4)
             find_letter_entry_11de0(key);
-    } else if (EF_U16(0x0019843cu) != 0u) {
+    } else if (g_shift_held != 0u) {
         fn = EF_U32(0x00198000u + key * 4u);
         if (fn != 0u)
             guest_callptr0_x(fn);
-    } else if (EF_U16(0x00198420u) != 0u) {
+    } else if (g_alt_held != 0u) {
         fn = EF_U32(0x00197e00u + key * 4u);
         if (fn != 0u)
             guest_callptr0_x(fn);
@@ -4900,7 +4900,7 @@ void step_animation_script_a207c(uint32_t obj, uint32_t other)
 uint32_t pack_bit_planes_d19ec(uint32_t dst, uint32_t src)
 {
     uint8_t row[0x800];
-    int32_t groups = EF_S32(0x0015b7ccu);
+    int32_t groups = g_picture_row_bytes;
     uint32_t total = 0u;
     int plane;
     int32_t i;
@@ -5063,23 +5063,23 @@ uint32_t traced_lookup_102028(uint32_t p1, uint32_t p2)
 {
     uint32_t r;
     uint32_t s;
-    if (EF_U32(0x0017d2c8u) == 1u)
-        stream_printf_bc400(EF_U32(0x004dd620u), 0x001939e4u, p1, p2);
+    if (g_ail_trace_enabled == 1u)
+        stream_printf_bc400(g_ail_trace_stream, 0x001939e4u, p1, p2);
     r = guest_fn_103f04_x(p1, p2);
     if (r != 0u) {
-        if (EF_U32(0x0017d2c8u) == 1u) {
-            s = EF_U32(0x004dd620u);
+        if (g_ail_trace_enabled == 1u) {
+            s = g_ail_trace_stream;
             stream_printf_bc400(s, 0x00193a00u, p1 + 0x80u);
-            stream_printf_bc400(EF_U32(0x004dd620u), 0x00193a10u, p1);
-            stream_printf_bc400(EF_U32(0x004dd620u), 0x00193a20u, (int32_t)(int16_t)EF_U16(p1 + 0x100u));
-            stream_printf_bc400(EF_U32(0x004dd620u), 0x00193a30u, (int32_t)(int16_t)EF_U16(p1 + 0x102u));
-            stream_printf_bc400(EF_U32(0x004dd620u), 0x00193a40u, (int32_t)(int16_t)EF_U16(p1 + 0x104u));
-            stream_printf_bc400(EF_U32(0x004dd620u), 0x00193a50u, (int32_t)(int16_t)EF_U16(p1 + 0x106u));
+            stream_printf_bc400(g_ail_trace_stream, 0x00193a10u, p1);
+            stream_printf_bc400(g_ail_trace_stream, 0x00193a20u, (int32_t)(int16_t)EF_U16(p1 + 0x100u));
+            stream_printf_bc400(g_ail_trace_stream, 0x00193a30u, (int32_t)(int16_t)EF_U16(p1 + 0x102u));
+            stream_printf_bc400(g_ail_trace_stream, 0x00193a40u, (int32_t)(int16_t)EF_U16(p1 + 0x104u));
+            stream_printf_bc400(g_ail_trace_stream, 0x00193a50u, (int32_t)(int16_t)EF_U16(p1 + 0x106u));
         }
         return r;
     }
-    if (EF_U32(0x0017d2c8u) == 1u)
-        stream_printf_bc400(EF_U32(0x004dd620u), 0x00193a60u, r);
+    if (g_ail_trace_enabled == 1u)
+        stream_printf_bc400(g_ail_trace_stream, 0x00193a60u, r);
     return r;
 }
 
@@ -5098,7 +5098,7 @@ void draw_tactical_header_3b58(void)
     if (EF_U8(0x00197088u) == 0xffu)
         guest_fn_a4342_va(b, 0x00131fe6u);
     if (!live)
-        guest_fn_a4342_va(b, 0x0017f620u, 0x0013208fu, EF_U32(0x00121110u + (uint32_t)EF_U8(0x00197080u) * 4u));
+        guest_fn_a4342_va(b, 0x0017f620u, 0x0013208fu, EF_U32(0x00121110u + (uint32_t)g_aid_situation * 4u));
     uppercase_string(b);
     w = formatted_width_48d5c(b);
     g_tactical_text_shadow = 1u;
@@ -5252,7 +5252,7 @@ void advance_follow_slot_3a148(int32_t a)
         return;
     cnt = g_slot_pointer_table + (uint32_t)EF_U8(unit + 0x187u) * 4u;
     EF_U16(cnt)++;
-    if ((int16_t)(uint16_t)g_map_row_count <= (int16_t)EF_U16(cnt))
+    if (g_map_row_count <= (int16_t)EF_U16(cnt))
         EF_U16(cnt) = 0u;
     v = (int16_t)EF_U16(cnt);
     e = g_external_grid_base + (uint32_t)(v * 0x45);
@@ -5339,7 +5339,7 @@ uint8_t find_nearest_target_89698(uint32_t obj)
     int16_t g;
     int16_t s;
     EF_U32(obj + 0x5bu) = 0u;
-    for (g = 0; g < (int16_t)(uint16_t)g_map_row_count; g++) {
+    for (g = 0; g < g_map_row_count; g++) {
         uint32_t grp = g_external_grid_base + (uint32_t)((int32_t)g * 0x45);
         int32_t dx = (int32_t)(int16_t)EF_U16(obj + 2u) - (EF_S32(grp + 7u) >> 8);
         int32_t dy = (int32_t)(int16_t)EF_U16(obj + 6u) - (EF_S32(grp + 0xbu) >> 8);
@@ -5381,13 +5381,13 @@ uint32_t open_resource_9ccb8(uint32_t name)
     uint32_t r;
     uint32_t magic;
     uint32_t size;
-    if (EF_U32(0x0040d1f0u) != 0u && (EF_U8(0x00132ab0u) & 1u) != 0u) {
-        r = start_stream_ebb58(name, EF_U32(0x0040d1f0u));
+    if (g_archive_first != 0u && (g_archive_enable_bits & 1u) != 0u) {
+        r = start_stream_ebb58(name, g_archive_first);
         if (r != 0xffffffffu)
             return r | 0x10000u;
     }
-    if (EF_U32(0x0040d1f4u) != 0u && (EF_U8(0x00132ab0u) & 2u) != 0u) {
-        r = start_stream_ebb58(name, EF_U32(0x0040d1f4u));
+    if (g_archive_second != 0u && (g_archive_enable_bits & 2u) != 0u) {
+        r = start_stream_ebb58(name, g_archive_second);
         if (r != 0xffffffffu)
             return r | 0x20000u;
     }
@@ -5402,16 +5402,16 @@ uint32_t open_resource_9ccb8(uint32_t name)
         return (uint32_t)h;
     }
     close_handle_a7990((uint32_t)h);
-    if (EF_U32(0x0040d1e8u) != 0u)
+    if (g_unpacked_resource != 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018b178u);
     if (magic == 0x524au)
         size += 0x10u;
-    EF_U32(0x0040d1e8u) = tail_jump_c3f70(size);
-    if (EF_U32(0x0040d1e8u) == 0u)
+    g_unpacked_resource = tail_jump_c3f70(size);
+    if (g_unpacked_resource == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018b190u);
-    guest_callptr_eaxedx_x(g_resource_load_hook, name, EF_U32(0x0040d1e8u));
-    EF_U32(0x0040d1ecu) = EF_U32(0x0040d1e8u);
-    EF_U32(0x0040d1e4u) = EF_U32(0x0040d1e8u) + size;
+    guest_callptr_eaxedx_x(g_resource_load_hook, name, g_unpacked_resource);
+    EF_U32(0x0040d1ecu) = g_unpacked_resource;
+    EF_U32(0x0040d1e4u) = g_unpacked_resource + size;
     return (uint32_t)h | 0x40000u;
 }
 
@@ -5444,7 +5444,7 @@ uint32_t count_typed_nodes_b0b00(uint32_t kind, uint32_t head, uint32_t arg)
 void skip_to_section_f3a1c(uint32_t name)
 {
     uint8_t buf[0x64];
-    EF_U32(0x00485924u) = EF_U32(0x00485928u);
+    g_remote_script_cursor = g_remote_script;
     EF_U8(0x001616ecu) = 0u;
     read_script_line_f2c78();
     read_script_token_f2cd0();
@@ -5637,7 +5637,7 @@ void format_event_message_57820(uint32_t rec)
     char unknown[8] = { 'U', 'N', 'K', 'N', 'O', 'W', 'N', 0 };
     uint32_t n1, n2, name1, name2;
     uint32_t colour;
-    int32_t limit = (int16_t)(uint16_t)g_tactical_lookup_count;
+    int32_t limit = g_tactical_lookup_count;
     g_scoreboard_caption[0] = 0u;
     if ((int32_t)EF_U8(rec + 1u) >= limit)
         return;
@@ -5680,7 +5680,7 @@ void update_camera_position_319ac(void)
     angles[2] = 0u;
     vec[0] = 0;
     vec[1] = 0;
-    vec[2] = -(int32_t)(uint32_t)g_sam_coverage_range;
+    vec[2] = -g_sam_coverage_range;
     rotate_vector_by_angles_32414((uint32_t)(uintptr_t)angles, (uint32_t)(uintptr_t)vec, 0x0019e5c1u);
     if (g_key_view_position_mode == 2u) {
         angles[0] = (uint16_t)g_key_view_focus_angles[0];
@@ -5839,13 +5839,13 @@ void draw_table_sprite_cde00(uint32_t y, uint32_t x, uint32_t idx, uint32_t tabl
     sx -= (int32_t)(w >> 1);
     sy -= (int32_t)(h >> 1);
     src += 2u;
-    if (sx + (int32_t)w < (int32_t)(uint32_t)g_draw_clip_left)
+    if (sx + (int32_t)w < g_draw_clip_left)
         return;
-    if (sy + (int32_t)h < (int32_t)(uint32_t)g_draw_clip_top)
+    if (sy + (int32_t)h < g_draw_clip_top)
         return;
-    if (sx > (int32_t)(uint32_t)g_draw_clip_right)
+    if (sx > g_draw_clip_right)
         return;
-    if (sy > (int32_t)(uint32_t)g_draw_clip_bottom)
+    if (sy > g_draw_clip_bottom)
         return;
     rx0 = (uint16_t)(EF_U16(0x0017cf9cu) - (uint32_t)sx);
     rx1 = (uint16_t)(EF_U16(0x0017cfa0u) - (uint32_t)sx);
@@ -5988,15 +5988,15 @@ void run_top_script_f4a88(void)
         gui_script_next_token_f46cc();
     }
     if (EF_U8(0x00485f77u) == 0u)
-        guest_callptr2_x(g_gui_error_hook, 0x00191e3cu, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, 0x00191e3cu, g_gui_script_line);
     if (EF_U8(0x00485f74u) == 0u)
-        guest_callptr2_x(g_gui_error_hook, 0x00191e70u, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, 0x00191e70u, g_gui_script_line);
     if (EF_U8(0x00485f75u) == 0u)
-        guest_callptr2_x(g_gui_error_hook, 0x00191ea4u, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, 0x00191ea4u, g_gui_script_line);
     if (EF_U8(0x00485f76u) == 0u)
-        guest_callptr2_x(g_gui_error_hook, 0x00191ed8u, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, 0x00191ed8u, g_gui_script_line);
     if (EF_U8(0x00485f78u) == 0u)
-        guest_callptr2_x(g_gui_error_hook, 0x00191f0cu, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, 0x00191f0cu, g_gui_script_line);
 }
 
 /* 0x777f4, 339 bytes. Test the position POS (three dwords) against the entries of the pointer table at dword 0x1f8900 (count word 0x1f891c, scanned from the end, key word 0x1f891e must not be 0xffff): for each entry without flag 8 (byte +0x24) and within 0x40000 units on all three axes, call 0xa0ea8; then ask 0xd0470 (coordinates >> 8) whether the entry is hit and, if so, trigger the two impact effects (0x106b0 at the entry and at POS, each followed by 0x748f4 on the object ID word +0x16 with kind 0x64) and stop. Returns 1 when something was hit, else 0. */
@@ -6100,7 +6100,7 @@ void draw_map_markers_436dc(uint32_t head, uint32_t list)
                 int32_t x = (int16_t)(EF_U16(obj + 8u) - 10u);
                 int32_t y = (int16_t)(0x190u - EF_U16(obj + 0xcu) - 10u);
                 guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
-                if (EF_U16(0x0012656au) != 0u)
+                if (g_map_marker_labels_shown != 0u)
                     guest_fn_440f4_x(idx, x, y, 0x14u, 0x1au, 0x280u);
             }
         }
@@ -6114,7 +6114,7 @@ void start_sample_d7158(uint32_t chan, uint32_t pan, uint32_t rec, uint32_t vol)
     uint32_t r = rec;
     uint32_t len, i, h, v;
     uint8_t c = (uint8_t)chan;
-    if (EF_U32(r + 0x1cu) == 0u || EF_U8(0x0015bac4u) == 0u || EF_U8(r + 0xdu) == 0u)
+    if (EF_U32(r + 0x1cu) == 0u || g_sfx_driver_ready == 0u || EF_U8(r + 0xdu) == 0u)
         return;
     if (c >= 0xeu)
         guest_callptr2_x(g_gui_error_hook, 0x0018f998u, c);
@@ -6206,7 +6206,7 @@ void draw_map_markers_4357c(uint32_t head, uint32_t list)
                 int32_t x = (int16_t)(EF_U16(obj) - 10u);
                 int32_t y = (int16_t)(0x190u - EF_U16(obj + 4u) - 10u);
                 guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
-                if (EF_U16(0x0012656au) != 0u)
+                if (g_map_marker_labels_shown != 0u)
                     guest_fn_440f4_x(idx, x, y, 0x14u, 0x1au, 0x280u);
             }
         }
@@ -7010,7 +7010,7 @@ void reposition_camera_31774(void)
     direction_angles_dc91c((uint32_t)(uintptr_t)angles, 0x0019e572u, 0x0019e560u);
     vec[0] = 0;
     vec[1] = 0;
-    vec[2] = -(int32_t)(uint32_t)g_sam_coverage_range;
+    vec[2] = -g_sam_coverage_range;
     rotate_vector_by_angles_32414((uint32_t)(uintptr_t)angles, (uint32_t)(uintptr_t)vec, 0x0019e5c1u);
     g_camera_view_target[0] += (uint32_t)g_key_view_focus[0] + EF_U32(0x0019e57eu);
     g_camera_view_target[1] += (uint32_t)g_key_view_focus[1] + EF_U32(0x0019e582u);
@@ -7023,16 +7023,16 @@ void serial_status_dfeb8(void)
     uint32_t st = ((inp_9c430(g_serial_io_base + 5u) & 0xffu) >> 1) & 0xfu;
     EF_U8(0x0015eed5u) = (uint8_t)st;
     if ((EF_U8(0x0015eed5u) & 8u) != 0u) {
-        if (EF_U8(0x0015f089u) == 1u) {
-            EF_U8(0x0015f08fu) = 1u;
-            EF_U16(0x0015f090u) = 0xeu;
-            EF_U8(0x0015f089u) = 2u;
+        if (g_serial_receive_state == 1u) {
+            g_serial_sync_match = 1u;
+            g_serial_sync_timeout = 0xeu;
+            g_serial_receive_state = 2u;
         }
         EF_U16(0x0015f09cu) = 0u;
         EF_U16(0x0015f0a0u) = (uint16_t)(EF_U16(0x0015f0a0u) + 1u);
         return;
     }
-    if (EF_U8(0x0015f089u) == 3u && EF_U8(0x0015f088u) != 0u) {
+    if (g_serial_receive_state == 3u && g_serial_link_up != 0u) {
         EF_U32(0x0015f084u) = 5u;
         (void)latch_menu_entry_df65c();
     }
@@ -7155,16 +7155,16 @@ void init_weapon_slots_8ca24(uint32_t rec, uint32_t index)
 /* 0x369fc, 180 bytes. Open the stream file NAME for the player (flag byte MODE goes to 0x19f5a0): complain through the callback at 0x132a74 when one is already open (byte 0x19f5a9), reset the buttons (0x36964), initialise the stream state (bytes 0x19f5a1 = 1, 0x19f5a2 = 0x48, 0x19f5a5 = 0, 0x19f59f = 0, 0x19f59e = 1, word 0x19f586 = 1, state 0x19f5a9 = 2, name 0x19f330), run the setup 0x35de0 (its result goes to 0x19f32c), open the file (0xa7948 -> 0x19f35c, error 0x183220 on -1) and allocate the buffer of (signed word 0x125900) * 8 bytes into 0x19f354. */
 void open_stream_369fc(uint32_t name, uint32_t mode)
 {
-    if (EF_U8(0x0019f5a9u) != 0u)
+    if (g_incoming_transfer_state != 0u)
         guest_callptr1_x(g_gui_error_hook, 0x001831fcu);
     set_buttons_36964();
     EF_U32(0x0019f330u) = name;
-    EF_U8(0x0019f5a1u) = 1u;
+    g_incoming_transfer_kind = 1u;
     EF_U8(0x0019f5a2u) = 0x48u;
-    EF_U8(0x0019f5a0u) = (uint8_t)mode;
+    g_menu_screen_next_state = (uint8_t)mode;
     EF_U8(0x0019f5a5u) = 0u;
-    EF_U16(0x0019f586u) = 1u;
-    EF_U8(0x0019f5a9u) = 2u;
+    g_expected_packet_type = 1u;
+    g_incoming_transfer_state = 2u;
     guest_fn_35de0_x(0u, 0u); /* result in EDX is stored in 0x19f32c */
     EF_U8(0x0019f59fu) = 0u;
     g_session_first_handle = (uint32_t)open_slot_a7948(EF_U32(0x0019f330u));
@@ -7209,7 +7209,7 @@ ef_addr32 build_render_object_d2584(ef_addr32 list, uint32_t count)
     g_current_render_object_flags = 0u;
     g_current_render_object_vertex_list = slot;
     g_current_render_object_prepare = 0x001016e0u;
-    g_current_render_object_span = EF_U32(((EF_U32(0x0015907cu) >> 2) * 4u) + 0x0015b86cu);
+    g_current_render_object_span = EF_U32(((g_renderer_shade_mode >> 2) * 4u) + 0x0015b86cu);
     for (i = 0; i < (int32_t)count; i++) {
         uint32_t v = g_renderer_vertex_base + EF_U16(list);
         uint32_t shade = (uint32_t)((int32_t)EF_U32(0x0015977cu + (uint32_t)i * 4u) >> 8);
@@ -7233,7 +7233,7 @@ void load_text_file_510d0(void)
     uint32_t size;
     build_default_path_9c980((uint32_t)(uintptr_t)path);
     strcat_9ca57((uint32_t)(uintptr_t)path, 0x0018515cu);
-    guest_sprintf_a4342((uint32_t)(uintptr_t)num, 0x0018516cu, (uint32_t)((int32_t)EF_U32(0x001a5a86u) >> 16));
+    guest_sprintf_a4342((uint32_t)(uintptr_t)num, 0x0018516cu, (uint32_t)g_mission_argument_value);
     strcat_9ca57((uint32_t)(uintptr_t)path, (uint32_t)(uintptr_t)num);
     strcat_9ca57((uint32_t)(uintptr_t)path, 0x00185170u);
     size = guest_callptr_eax_ret_x(g_resource_size_hook, (uint32_t)(uintptr_t)path);
@@ -7278,7 +7278,7 @@ void setup_external_view_95704(uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
     init_bounds_d0b68(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (uint16_t)(0u - e));
     update_scene_angle_second(0x0012dbecu, (uint16_t)(0u - d));
-    tgt = EF_U32(0x0020f15cu);
+    tgt = g_follow_target;
     g_view_offset[0] = (uint16_t)a;
     g_view_offset[1] = (uint16_t)b;
     g_view_offset[2] = (uint16_t)c;
@@ -7290,7 +7290,7 @@ void setup_external_view_95704(uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
     g_scene_camera_position[2] = EF_U32(tgt + 8u);
     g_view_offset[2] = (uint16_t)(0u - c);
     if ((scene_lookup_named_word((int32_t)EF_U32(tgt + 0x2cu) >> 16) & 0xffffu) != 0u)
-        g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(EF_U32(0x0020f15cu) + 0x2cu) >> 16);
+        g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(g_follow_target + 0x2cu) >> 16);
     update_chase_camera_9357c();
 }
 
@@ -7490,7 +7490,7 @@ void add_dirty_rect_e51c4(uint32_t a, uint32_t c, uint32_t b, uint32_t d, uint32
         if (!(vd < lim)) vd = lim;
         EF_U16(e + 6u) = (uint16_t)(vd - vc);
         idx++;
-        EF_U16(0x00433eacu) = (uint16_t)(EF_U16(0x00433eacu) + 1u);
+        g_dirty_rect_count = (uint16_t)(g_dirty_rect_count + 1u);
     }
     EF_U8(0x00433eaeu) = 1u;
     EF_U32(0x00433ea0u) = idx;
@@ -7499,8 +7499,8 @@ void add_dirty_rect_e51c4(uint32_t a, uint32_t c, uint32_t b, uint32_t d, uint32
 /* 0xa38f8, 225 bytes. Find the lowest rank (byte +5 of the entry record) among the flagged entries of two index lists: with byte 0x135798 set, scan the byte lists at dwords 0x136b84 (count byte at the pointer in 0x136b88; flag bit 0 of (byte +0xd of the record >> 5) &3) and 0x136b74 (count at the pointer in 0x136b78; same test), each index selecting a record pointer in the table at 0x135878 (32-byte stride); every entry whose rank is below the running minimum (word 0x1357b0) and whose flag is set updates the minimum and sets byte 0x13583c. */
 void find_lowest_rank_a38f8(void)
 {
-    int16_t best = (int16_t)(uint16_t)g_tactical_lookup_count;
-    uint32_t list_b = EF_U32(0x00136b74u);
+    int16_t best = g_tactical_lookup_count;
+    uint32_t list_b = g_session_id_list;
     uint32_t list_a = g_device_event_ids;
     uint16_t i;
     if (g_comms_device_ready != 0u) {
@@ -7514,7 +7514,7 @@ void find_lowest_rank_a38f8(void)
                 best = rank;
             }
         }
-        for (i = 0u; i < EF_U8(EF_U32(0x00136b78u)); i++) {
+        for (i = 0u; i < EF_U8(g_session_id_count_ptr); i++) {
             uint32_t rec = EF_U32(0x00135878u + ((uint32_t)EF_U8(list_b + i) << 5));
             int16_t rank = (int16_t)EF_U8(rec + 5u);
             if (best >= rank)
@@ -7526,7 +7526,7 @@ void find_lowest_rank_a38f8(void)
         }
     }
     g_device_event_ids = list_a;
-    EF_U32(0x00136b74u) = list_b;
+    g_session_id_list = list_b;
     g_tactical_lookup_count = (int16_t)(uint16_t)best;
 }
 
@@ -7544,7 +7544,7 @@ void assign_table_slot_8fe4(uint32_t index, uint32_t table)
     EF_U8(EF_U32(ent + 0x16u) + base + 0x25u) = 0u;
     EF_U8(base + EF_U32(ent + 0x16u) + 0x26u) = 1u;
     flag_sub_entry_side_8394((uint8_t)tbl, (uint8_t)slot);
-    if (idx >= (int16_t)(uint16_t)g_unit_count)
+    if (idx >= g_unit_count)
         return;
     obj = g_world_grid_base + (uint32_t)((int32_t)idx * 0xca);
     if (EF_U8(obj + 0x1au) != 0xcu)
@@ -7703,7 +7703,7 @@ uint32_t find_nearest_object_2c454(uint32_t pos, uint32_t id, uint32_t side, uin
     double best = 0.0;
     uint32_t result = 0xffu;
     int16_t i;
-    for (i = 0; i < (int16_t)(uint16_t)g_unit_count; i++) {
+    for (i = 0; i < g_unit_count; i++) {
         uint32_t obj, base;
         double d;
         if ((int32_t)i == 0xff)
@@ -7733,13 +7733,13 @@ uint8_t open_resource_file_e378c(uint32_t name)
 {
     uint32_t pos[2];
     uint32_t h = (uint32_t)open_slot_a7900(name);
-    EF_U32(0x0015f8fcu) = h;
+    g_resource_read_handle = h;
     if (h == 0xffffffffu)
         return 0u;
     read_resource_e3170(0x0015f900u, 2u);
-    if (EF_U16(0x0015f900u) == 0u) {
-        close_handle_a7990(EF_U32(0x0015f8fcu));
-        EF_U32(0x0015f8fcu) = 0xffffffffu;
+    if (g_resource_entry_count == 0u) {
+        close_handle_a7990(g_resource_read_handle);
+        g_resource_read_handle = 0xffffffffu;
         return 0u;
     }
     EF_U32(0x00429224u) = arena_take_e29e8(0x7d0u);
@@ -7748,9 +7748,9 @@ uint8_t open_resource_file_e378c(uint32_t name)
     fill_bytes_b3fb0(EF_U32(0x00429228u), 0xffu, 0xfa0u);
     read_resource_e3170((uint32_t)(uintptr_t)&pos[0], 4u);
     read_resource_e3170((uint32_t)(uintptr_t)&pos[0], 4u);
-    seek_start_a7ab4(EF_U32(0x0015f8fcu), pos[0]);
+    seek_start_a7ab4(g_resource_read_handle, pos[0]);
     load_string_table_e3868();
-    seek_start_a7ab4(EF_U32(0x0015f8fcu), 10u);
+    seek_start_a7ab4(g_resource_read_handle, 10u);
     return 1u;
 }
 
@@ -7899,21 +7899,21 @@ uint32_t apply_default_record_1132b8(uint32_t obj, uint32_t rec)
 /* 0x18a68, 222 bytes. Advance the scene-node scan cursor (word 0x211ae2, starting at 0x2001) for the unit whose index is the signed word at 0x1f71ca: step through the nodes (0x8ffe8) until one has its position (three ints scaled by the double at 0x181830, taken from the 0x45-byte records at 0x1a14f8 indexed by the high word of node +0x36) within the distance (double 0x181838) of the unit's position at +0x49, or the node list runs out (cursor reset to 0x2001, at most twice). */
 void scan_nodes_near_unit_18a68(void)
 {
-    uint32_t unit = lookup_filtered_indexed_object((int32_t)(int16_t)(uint16_t)g_watched_unit);
+    uint32_t unit = lookup_filtered_indexed_object((int32_t)g_watched_unit);
     uint8_t left = 2u, found = 0u;
     double pos[3];
     if (unit == 0u)
         return;
-    if (EF_U16(0x00211ae2u) == 0u)
-        EF_U16(0x00211ae2u) = 0x2001u;
+    if (g_scene_scan_cursor == 0u)
+        g_scene_scan_cursor = 0x2001u;
     else
-        EF_U16(0x00211ae2u) = (uint16_t)(EF_U16(0x00211ae2u) + 1u);
+        g_scene_scan_cursor = (uint16_t)(g_scene_scan_cursor + 1u);
     unit += 0x49u;
     do {
-        uint32_t node = lookup_scene_node((int32_t)(int16_t)EF_U16(0x00211ae2u));
+        uint32_t node = lookup_scene_node((int32_t)(int16_t)g_scene_scan_cursor);
         if (node == 0u) {
             left--;
-            EF_U16(0x00211ae2u) = 0x2001u;
+            g_scene_scan_cursor = 0x2001u;
         } else {
             uint32_t base = g_external_grid_base;
             uint32_t rec = base + (uint32_t)((int32_t)(int16_t)EF_U16(node + 0x38u) * 0x45);
@@ -7924,7 +7924,7 @@ void scan_nodes_near_unit_18a68(void)
             if (distance_2d_b415c((uint32_t)(uintptr_t)pos, unit) < *(double *)ef_guest_memory_ptr(0x00181838u))
                 found = 1u;
             else
-                EF_U16(0x00211ae2u) = (uint16_t)(EF_U16(0x00211ae2u) + 1u);
+                g_scene_scan_cursor = (uint16_t)(g_scene_scan_cursor + 1u);
         }
     } while (!found && left != 0u);
 }
@@ -8013,8 +8013,8 @@ void draw_effect_records_80c3c(void)
 void prepare_briefing_file_35cfc(void)
 {
     uint32_t i;
-    EF_U8(0x0019f5aau) = 0u;
-    EF_U8(0x0019f5afu) = 0u;
+    g_outgoing_transfer_state = 0u;
+    g_outgoing_transfer_kind = 0u;
     apply_a4cb4_a4d90(0x00182f4cu);
     show_status_34a68();
     copy_counts_35bb8();
@@ -8035,7 +8035,7 @@ void prepare_briefing_file_35cfc(void)
     } else {
         EF_U32(0x0019f364u) = 0u;
     }
-    EF_U8(0x0019f5a8u) = 0u;
+    g_setup_screen_state = 0u;
 }
 
 /* 0x39874, 227 bytes. Proximity level of the point (X = EAX word, Y = EDX word signed, Z = EBX word) to the reference position (dwords 0x19e5b5, 0x19e5b9, 0x19e5bd, each >> 8): take the largest axis distance (capped at 250), turn it into a percentage 100*(250-d)/250 (low byte, capped at 100) and raise the maximum in word 0x12651c to it. */
@@ -8125,7 +8125,7 @@ uint32_t register_resource_9dcf8(uint32_t name, uint32_t text)
     copy_string_9d749(key, text);
     slot = EF_U16(0x00132b10u);
     EF_U16(0x00132b10u) = (uint16_t)(slot + 1u);
-    if ((int32_t)EF_U32(0x00132b0eu) >> 16 == 0x7d0)
+    if (EF_S16(0x00132b10u) == 0x7d0)
         guest_callptr1_x(g_gui_error_hook, 0x0018b2c0u);
     off = (uint32_t)(int32_t)(int16_t)slot << 2;
     EF_U32(0x00412fc0u + off) = name_hash_ebfd0(key);
@@ -8293,14 +8293,14 @@ uint32_t strstr_e7d27(uint32_t hay, uint32_t needle)
 /* 0xd4510, 197 bytes. Fill one horizontal span with the colour byte 0x159138: from the signed word 0x485fea to the signed word 0x485fd2 (inclusive; nothing when the end is before the start) on the row signed word 0x485fee, whose start offset is the dword at 0x163200[row] plus the frame base dword 0x15b754. The original uses aligned dword stores and a computed jump for short spans; the stored bytes are the same. */
 void fill_span_d4510(void)
 {
-    int32_t x0 = (int16_t)(uint16_t)g_texture_left_x;
-    int32_t n = (int32_t)(int16_t)(uint16_t)g_texture_right_x - x0;
+    int32_t x0 = g_texture_left_x;
+    int32_t n = (int32_t)g_texture_right_x - x0;
     uint32_t dst, i;
-    uint8_t col = EF_U8(0x00159138u);
+    uint8_t col = g_renderer_colour;
     if (n < 0)
         return;
     n++;
-    dst = EF_U32(0x00163200u + (uint32_t)(int32_t)(int16_t)(uint16_t)g_texture_span_y * 4u) + g_raster_framebuffer + (uint32_t)x0;
+    dst = EF_U32(0x00163200u + (uint32_t)(int32_t)g_texture_span_y * 4u) + g_raster_framebuffer + (uint32_t)x0;
     for (i = 0; i < (uint32_t)n; i++)
         EF_U8(dst + i) = col;
 }
@@ -8432,14 +8432,14 @@ void normalise_globals_109a80(void)
 /* 0xd4430, 117 bytes. Draw one dithered shaded span: from the signed word 0x485fea to the signed word 0x485fd2 (nothing unless the end is after the start) on the row signed word 0x485fee, stepping the shade value from dword 0x485ff8 towards dword 0x485fe0 (signed step = difference / length), fetching each pixel from the shade table whose base is dword 0x159084 at (dither + shade) >> 16. The dither word comes from 0x486014[(row * 2) ^ x0] and is advanced with the add/adc pair on its two bytes. The span is length + 1 pixels long. */
 void draw_dithered_span_d4430(void)
 {
-    int32_t x0 = (int16_t)(uint16_t)g_texture_left_x;
-    int32_t n = (int32_t)(int16_t)(uint16_t)g_texture_right_x - x0;
+    int32_t x0 = g_texture_left_x;
+    int32_t n = (int32_t)g_texture_right_x - x0;
     int32_t row, step;
     uint32_t dst, end, v, base;
     uint8_t cl, ch, c;
     if (n <= 0)
         return;
-    row = (int16_t)(uint16_t)g_texture_span_y;
+    row = g_texture_span_y;
     dst = EF_U32(0x00163200u + (uint32_t)row * 4u) + g_raster_framebuffer + (uint32_t)x0;
     step = ((int32_t)EF_U32(0x00485fe0u) - (int32_t)EF_U32(0x00485ff8u)) / n;
     v = EF_U32(0x00485ff8u);
@@ -8520,15 +8520,15 @@ uint32_t double_bits_to_float_118b10(uint32_t lo, uint32_t hi)
 /* 0xd44b0, 84 bytes. Draw one shaded span: from the signed word 0x485fea to the signed word 0x485fd2 (nothing unless the end is after the start) on the row signed word 0x485fee, stepping the shade value from dword 0x485ff8 towards dword 0x485fe0 (signed step = difference / length) and fetching each of the length + 1 pixels from the shade table at dword 0x159084 indexed by the shade value >> 16. */
 void draw_shaded_span_d44b0(void)
 {
-    int32_t x0 = (int16_t)(uint16_t)g_texture_left_x;
-    int32_t n = (int32_t)(int16_t)(uint16_t)g_texture_right_x - x0;
+    int32_t x0 = g_texture_left_x;
+    int32_t n = (int32_t)g_texture_right_x - x0;
     int32_t step, k;
     uint32_t v, dst, base;
     if (n <= 0)
         return;
     v = EF_U32(0x00485ff8u);
     step = ((int32_t)EF_U32(0x00485fe0u) - (int32_t)v) / n;
-    dst = EF_U32(0x00163200u + (uint32_t)(int32_t)(int16_t)(uint16_t)g_texture_span_y * 4u) + g_raster_framebuffer + (uint32_t)x0;
+    dst = EF_U32(0x00163200u + (uint32_t)(int32_t)g_texture_span_y * 4u) + g_raster_framebuffer + (uint32_t)x0;
     base = g_texture_shade_page;
     for (k = n; k >= 0; k--) {
         EF_U8(dst) = EF_U8(base + (v >> 16));
@@ -8713,8 +8713,8 @@ void set_object_target_26670(uint32_t index, uint32_t x, uint32_t y, uint32_t z)
     EF_U32(0x0019b390u) = z;
     EF_U32(obj + 0x5cu) = z;
     EF_U32(obj + 0x54u) = x;
-    EF_U32(0x0019b380u) = x - EF_U32(obj);
-    EF_U32(0x0019b384u) = z - EF_U32(obj + 8u);
+    g_steer_offset_x = x - EF_U32(obj);
+    g_steer_offset_z = z - EF_U32(obj + 8u);
     if (EF_U8(obj + 0x3bu) == 0u) {
         uint32_t heading = EF_U16(obj + 0xeu);
         EF_U32(0x0019b394u) = EF_U32(obj + 0x12u);
@@ -8792,7 +8792,7 @@ void read_script_line_f4640(void)
             c = read_buffered_char_f45d8();
         }
         EF_U8(0x004859e0u + idx) = 0u;
-        EF_U32(0x00161ea8u) = EF_U32(0x00161ea8u) + 1u;
+        g_gui_script_line = g_gui_script_line + 1u;
         first = EF_U8(0x004859e0u);
         if (first == 0x3bu)
             continue;
@@ -8987,7 +8987,7 @@ void advance_position_cef3c(uint32_t v, uint32_t ang, uint32_t scale)
 /* 0xffe78, 211 bytes. Draw one texture-displaced span: from x = high word of dword 0x485fe8 to x = high word of dword 0x485fd0 (clipped to dword 0x15bdc4 - 3) on the row high word of 0x485fec, with the texture coordinates stepping from the dwords 0x485ff0 (u) / 0x485ff4 (v) towards 0x485fd8 / 0x485fdc. Each of the n + 1 pixels is replaced by the screen byte (dword 0x159080 texture at (v >> 8 & 0xff00) + (u >> 16), low two bits) that many bytes further along the row. */
 void draw_displaced_span_ffe78(void)
 {
-    int32_t y = (int32_t)(uint32_t)g_polygon_left_y >> 16;
+    int32_t y = g_polygon_left_y >> 16;
     int32_t x0 = (int32_t)g_polygon_left_x >> 16;
     int32_t x1 = (int32_t)g_polygon_right_x >> 16;
     int32_t lim = (int32_t)g_view_clip_right - 3;
@@ -9020,7 +9020,7 @@ ef_addr32 build_render_list_d2500(uint32_t list, uint32_t count)
     g_current_render_object_clip_mask = 1u;
     g_current_render_object_flags = 0u;
     g_current_render_object_vertex_list = tbl;
-    g_current_render_object_span = EF_U32(0x0015b800u + EF_U32(0x0015918cu) * 4u);
+    g_current_render_object_span = EF_U32(0x0015b800u + g_polygon_span_index * 4u);
     if ((int32_t)count > 0) {
         for (i = 0; i < count; i++) {
             obj = g_renderer_vertex_base + EF_U16(list);
@@ -9113,7 +9113,7 @@ void advance_view_queue_91c98(void)
         g_scene_event_counters.secondary = 0u;
     } else {
         int16_t idx;
-        if (EF_U8(0x00214486u) != g_scene_control_code)
+        if (g_previous_scene_control_code != g_scene_control_code)
             EF_U16(0x00214486u) = g_scene_control_code;
         idx = (int16_t)(uint16_t)g_scene_event_counters.secondary;
         g_scene_control_code = EF_U8(0x00214428u + (uint32_t)(int32_t)idx * 2u);
@@ -9160,9 +9160,9 @@ void queue_message_47764(uint32_t di, uint32_t si, uint32_t ebx, uint32_t ecx, u
             EF_U32(rec + 0xau) = ebx;
             EF_U32(rec + 0x12u) = s0;
             EF_U32(rec + 6u) = EF_U32(0x0012668cu);
-            EF_U16(0x00126658u) = 0x6eu;
+            g_message_timer = 0x6eu;
             EF_U32(0x0012668cu) = EF_U32(0x0012668cu) + 1u;
-            EF_U8(0x00126655u) = 1u;
+            g_message_visible = 1u;
             done = 1u;
         }
     }
@@ -9193,9 +9193,9 @@ void refresh_list_widget_348e4(void)
         a = EF_U32(a + 0x21u);
         b = EF_U32(b + 0x21u);
     }
-    limit = (int32_t)(int16_t)(uint16_t)g_tactical_lookup_count * 18 + 0x1e;
+    limit = (int32_t)g_tactical_lookup_count * 18 + 0x1e;
     if (((int32_t)EF_U32(root + 0x45u) >> 16) < limit) {
-        int16_t h = (int16_t)((int16_t)(uint16_t)g_tactical_lookup_count * 0x12 + 0x1e);
+        int16_t h = (int16_t)(g_tactical_lookup_count * 0x12 + 0x1e);
         resize_widget_a520c(root, (int32_t)EF_U32(root + 0x43u) >> 16, (uint32_t)(int32_t)h, 1u);
     }
     if ((uint16_t)active == (uint16_t)g_tactical_lookup_count)
@@ -9221,15 +9221,15 @@ void draw_table_sprite_440f4(uint32_t sel, uint32_t edx, uint32_t ebx, uint32_t 
 /* 0x8b6e0, 262 bytes. Fetch the next token of a word list into OUT (ECX): with MODE (EAX, signed word) 1 the list file is (re)loaded first (default path + 0x18a854, sized with the hook 0x132ab4, read with 0x132ab8 into a fresh arena block kept in 0x20f424, NUL terminated) and the read cursor 0x20f42c is rewound to it. Then OUT = PREFIX (EDX) followed by the next characters up to the next separator (ctype table 0x195af0, bit 2 of entry byte + 1), the following separators are skipped and the cursor stored. Returns 1 when a token was produced; returns 0 with OUT empty at the end of the data (the block is freed) or when nothing is loaded. */
 uint32_t next_list_token_8b6e0(uint32_t mode, uint32_t prefix, uint32_t out)
 {
-    uint32_t cur = EF_U32(0x0020f42cu);
+    uint32_t cur = g_token_cursor;
     uint32_t size, blk;
     if ((int32_t)(int16_t)mode == 1) {
         build_default_path_9c980(out);
         cur = 0u;
         strcat_9ca57(out, 0x0018a854u);
-        EF_U32(0x0020f42cu) = 0u;
+        g_token_cursor = 0u;
         size = guest_callptr_eax_ret_x(g_resource_size_hook, out);
-        cur = EF_U32(0x0020f42cu);
+        cur = g_token_cursor;
         if (size != 0u) {
             blk = arena_alloc_e2a94(size + 1u);
             EF_U32(0x0020f424u) = blk;
@@ -9240,30 +9240,30 @@ uint32_t next_list_token_8b6e0(uint32_t mode, uint32_t prefix, uint32_t out)
     }
     if (cur != 0u) {
         uint8_t c = EF_U8(cur);
-        EF_U32(0x0020f42cu) = cur;
+        g_token_cursor = cur;
         if (c != 0u) {
             copy_string_9d749(out, prefix);
             out += strlen_ds(out);
             for (;;) {
-                cur = EF_U32(0x0020f42cu);
+                cur = g_token_cursor;
                 if (EF_U8(0x00195af0u + (uint8_t)(EF_U8(cur) + 1u)) & 2u)
                     break;
                 cur++;
                 out++;
                 EF_U8(out - 1u) = EF_U8(cur - 1u);
-                EF_U32(0x0020f42cu) = cur;
+                g_token_cursor = cur;
             }
             while (EF_U8(0x00195af0u + (uint8_t)(EF_U8(cur) + 1u)) & 2u)
                 cur++;
             EF_U8(out) = 0u;
-            EF_U32(0x0020f42cu) = cur;
+            g_token_cursor = cur;
             return 1u;
         }
         arena_free_e2af4(EF_U32(0x0020f424u));
         cur = 0u;
     }
     EF_U8(out) = 0u;
-    EF_U32(0x0020f42cu) = cur;
+    g_token_cursor = cur;
     return 0u;
 }
 
@@ -9344,7 +9344,7 @@ void update_item_dialog_34298(void)
     }
     w = find_named_or_abort_a46cc(0x00182dc4u);
     EF_U16(w + 0x67u) = (uint16_t)(EF_U16(0x00429210u) * 0x14u);
-    if ((int32_t)(uint32_t)g_directplay_row_count < 5) {
+    if (g_directplay_row_count < 5) {
         int16_t h;
         toggle_children_a570c(w, 0u);
         h = (int16_t)((int16_t)EF_U16(0x00429210u) * 0x14 + 0x18);
@@ -9454,13 +9454,13 @@ void poll_mouse_ddae0(void)
     y = (uint16_t)((uint16_t)g_menu_cursor_y + (uint16_t)d[1]);
     g_menu_cursor_x = x;
     g_menu_cursor_y = y;
-    if ((int32_t)(int16_t)(uint16_t)g_menu_cursor_x < (int32_t)g_view_clip_left)
+    if ((int32_t)g_menu_cursor_x < (int32_t)g_view_clip_left)
         g_menu_cursor_x = (uint16_t)g_view_clip_left;
-    if ((int32_t)(int16_t)(uint16_t)g_menu_cursor_x > (int32_t)g_view_clip_right)
+    if ((int32_t)g_menu_cursor_x > (int32_t)g_view_clip_right)
         g_menu_cursor_x = (uint16_t)g_view_clip_right;
-    if ((int32_t)(int16_t)(uint16_t)g_menu_cursor_y < (int32_t)g_view_clip_top)
+    if ((int32_t)g_menu_cursor_y < (int32_t)g_view_clip_top)
         g_menu_cursor_y = (uint16_t)g_view_clip_top;
-    if ((int32_t)(int16_t)(uint16_t)g_menu_cursor_y > (int32_t)g_view_clip_bottom)
+    if ((int32_t)g_menu_cursor_y > (int32_t)g_view_clip_bottom)
         g_menu_cursor_y = (uint16_t)g_view_clip_bottom;
     g_menu_mouse_buttons = (uint16_t)mouse_read_buttons_ce064();
     g_gameport_cursor_primary_button = (uint8_t)(EF_U8(0x00425fc4u) & 1u);
@@ -9543,13 +9543,13 @@ void show_splash_picture_f41dc(uint32_t name)
         if (size == 0u)
             guest_callptr2_x(g_gui_error_hook, 0x00191a9cu, p);
     }
-    EF_U32(0x00485928u) = tail_jump_c3f70(size);
-    if (EF_U32(0x00485928u) == 0u)
+    g_remote_script = tail_jump_c3f70(size);
+    if (g_remote_script == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x00191ad0u);
-    guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, EF_U32(0x00485928u));
+    guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, g_remote_script);
     latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
     reset_flags_f4178();
-    tail_jump_c3f80(EF_U32(0x00485928u));
+    tail_jump_c3f80(g_remote_script);
 }
 
 /* 0xabe44, 127 bytes. Split the string at STR (EAX) into whitespace-separated tokens (character class table 0x195af0 indexed by c+1, flag 2 = blank); after clearing the 0x150-byte token buffer at 0x41eab0 (0xabe24) each token is copied to its start, so on return the buffer holds the last token of the string. */
@@ -9754,19 +9754,19 @@ void handle_event_record_a348c(uint32_t index)
         copy_name_and_flag_a3424((uint16_t)i);
         return;
     case 2:
-        if (EF_U8(ptr) == EF_U16(0x001357aeu))
+        if (EF_U8(ptr) == g_local_machine_id)
             flush_pending_a374c(index & 0xffu);
         return;
     case 4:
-        if (EF_U8(ptr) == EF_U16(0x001357aeu))
+        if (EF_U8(ptr) == g_local_machine_id)
             g_comms_initial_tick = g_comms_initial_tick - 1u;
         return;
     case 5:
-        if (EF_U8(ptr) == EF_U16(0x001357aeu))
+        if (EF_U8(ptr) == g_local_machine_id)
             g_comms_initial_tick = g_comms_initial_tick + 1u;
         return;
     case 6:
-        if (EF_U8(ptr) == EF_U16(0x001357aeu)) {
+        if (EF_U8(ptr) == g_local_machine_id) {
             g_comms_initial_clock_dx = EF_U16(rec + 0xbu);
             g_comms_initial_tick = guest_callptr0_ret_x(g_clock_callback) - g_comms_initial_clock_dx;
         }
@@ -9845,17 +9845,17 @@ void send_mouse_requests_de3b4(uint32_t start)
         blk = EF_U32(0x0042609cu);
         fill_bytes_b3fb0(blk, 0u, 0x16u);
         tab = EF_U32(ent);
-        EF_U8(blk + 1u) = EF_U8(0x0015ee98u);
+        EF_U8(blk + 1u) = g_cd_subunit;
         EF_U32(blk + 0xeu) = tab;
         EF_U8(blk + 2u) = 0x84u;
         EF_U8(blk) = 0x16u;
         EF_U32(blk + 0x12u) = EF_U32(0x004260acu) - tab;
         enc = encode_runtime_segment_offset(blk);
-        EF_U32(0x004260d0u) = 0x1510u;
-        EF_U32(0x004260c4u) = enc & 0xffffu;
+        g_cd_int_eax = 0x1510u;
+        g_cd_int_ebx = enc & 0xffffu;
         EF_U16(0x004260d6u) = (uint16_t)((int32_t)enc >> 16);
-        EF_U32(0x004260ccu) = (uint32_t)((int32_t)EF_U32(0x0042611eu) >> 16);
-        EF_U32(0x004260c8u) = 0u;
+        g_cd_int_ecx = (uint32_t)EF_S16(0x00426120u);
+        g_cd_int_edx = 0u;
         guest_fn_8b8(0x2fu, 0x004260b4u);
         blk = EF_U32(0x0042609cu);
         if (((int32_t)EF_U32(blk + 1u) >> 16) == 0x300)
@@ -9883,9 +9883,9 @@ void draw_framed_panel_38be8(uint32_t id, uint32_t y, uint32_t x)
     enter_scroll_mode_c39f0(img, 0x100u, 0xc0u);
     store_four_dwords_17cf9c(0u, 0xffu, 0u, 0xbfu);
     latch_values_ce328(0u, 0xffu, 0u, 0xbfu);
-    hi_c4 = (int32_t)EF_U32(0x00125ac4u) >> 16;
-    hi_c8 = (int32_t)EF_U32(0x00125ac8u) >> 16;
-    hi_c6 = (int32_t)EF_U32(0x00125ac6u) >> 16;
+    hi_c4 = EF_S16(0x00125ac6u);
+    hi_c8 = EF_S16(0x00125acau);
+    hi_c6 = EF_S16(0x00125ac8u);
     draw_mono_glyph_cf7c4(0x00125a24u, (uint32_t)(hi_c6 - hi_c8), (uint32_t)(hi_c4 - hi_c8), 0u);
     t = get_text_slot_cd7f0((int16_t)id);
     if (t != 0u) {
@@ -9963,18 +9963,18 @@ void close_widget_a4b80(uint32_t id)
         guest_callptr_eaxedx_x(EF_U32(obj + 0xbdu), obj, obj);
     if (EF_U8(EF_U32(0x0041edfcu + w * 4u) + 0xc1u) == 1u) {
         idx = -1;
-        for (k = 0; k < (int32_t)EF_U16(0x0041eed6u) && idx == -1; k++) {
+        for (k = 0; k < (int32_t)g_open_widget_count && idx == -1; k++) {
             if ((uint16_t)w == EF_U16(0x0041ed84u + (uint32_t)k * 2u))
                 idx = k;
         }
         if (idx >= 0) {
-            if (idx < (int32_t)EF_U16(0x0041eed6u) - 1) {
-                for (k = idx + 1; k < (int32_t)EF_U16(0x0041eed6u); k++)
+            if (idx < (int32_t)g_open_widget_count - 1) {
+                for (k = idx + 1; k < (int32_t)g_open_widget_count; k++)
                     remove_entry_and_children_a4a94(EF_U16(0x0041ed84u + (uint32_t)k * 2u));
             }
-            EF_U16(0x0041eed6u) = (uint16_t)idx;
+            g_open_widget_count = (uint16_t)idx;
         }
-        if (EF_U16(0x0041eed6u) == 0u)
+        if (g_open_widget_count == 0u)
             EF_U8(0x0041f2e0u) = 0u;
     }
     redraw_entries_a6038();
@@ -10197,7 +10197,7 @@ void apply_pending_notices_6563c(void)
         }
     }
     g_radar_altitude_filter = (uint16_t)((uint16_t)g_radar_altitude_filter + g_simulation_tick_step);
-    if ((int16_t)(uint16_t)g_radar_altitude_filter > 0x19)
+    if (g_radar_altitude_filter > 0x19)
         g_radar_altitude_filter = (uint16_t)((uint16_t)g_radar_altitude_filter - 0x19u);
 }
 
@@ -10269,13 +10269,13 @@ void draw_shadow_box_f3904(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
     draw_tactical_line((uint32_t)(u1 + 1), (uint32_t)(v1 + 1), (uint32_t)(u0 + 1), (uint32_t)(v1 + 1), 0u);
     draw_tactical_line((uint32_t)(u1 + 1), (uint32_t)(v0 + 1), (uint32_t)(u1 + 1), (uint32_t)(v1 + 1), 0u);
     draw_tactical_line((uint32_t)(u0 + 1), (uint32_t)(v0 + 1), (uint32_t)(u1 + 1), (uint32_t)(v0 + 1), 0u);
-    c = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+    c = (uint32_t)EF_S16(0x00161e1cu);
     draw_tactical_line((uint32_t)u0, (uint32_t)v1, (uint32_t)u0, (uint32_t)v0, c);
-    c = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+    c = (uint32_t)EF_S16(0x00161e1cu);
     draw_tactical_line((uint32_t)u1, (uint32_t)v1, (uint32_t)u0, (uint32_t)v1, c);
-    c = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+    c = (uint32_t)EF_S16(0x00161e1cu);
     draw_tactical_line((uint32_t)u1, (uint32_t)v0, (uint32_t)u1, (uint32_t)v1, c);
-    c = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+    c = (uint32_t)EF_S16(0x00161e1cu);
     draw_tactical_line((uint32_t)u0, (uint32_t)v0, (uint32_t)u1, (uint32_t)v0, c);
     save_and_draw_block_dd8dc();
     if (EF_U8(0x004859deu) != 0u)
@@ -10376,7 +10376,7 @@ void update_notice_list_654b8(void)
     ef_addr32 next;
     uint8_t kind;
     EF_U16(0x001a81b2u) = 0u;
-    for (node = EF_U32(0x001a7c54u); node != 0u; node = next) {
+    for (node = g_notice_list; node != 0u; node = next) {
         kind = EF_U8(node + 0xcu);
         next = EF_U32(node + 0x16u);
         switch ((uint8_t)(kind - 1u)) {
@@ -10418,7 +10418,7 @@ void refresh_status_widgets_d550(void)
     w = find_named_or_abort_a46cc(0x00180728u);
     if (g_custom_player_mode == 1u) {
         resize_widget_a520c(w, (int32_t)EF_U32(w + 0x43u) >> 16, 0xa1u, 0u);
-        idx = (int32_t)EF_U32(0x00121e98u) >> 16;
+        idx = (int16_t)g_debrief_player_slot;
         child = find_widget_checked_a78bc(w, 0x00180aecu);
         if (idx <= (int32_t)g_external_grid_count - 1)
             show_widget_a7588(child, 0x001a62f0u + (uint32_t)(idx * 17));
@@ -10529,7 +10529,7 @@ void select_mode_byte_9338(uint32_t kind)
         cls = 1u;
     else
         cls = 2u;
-    col = (int32_t)EF_U32(0x0041f32cu) >> 16;
+    col = g_campaign_orientation_kind;
     c = (col == 2) ? 0u : (col == 1) ? 1u : 2u;
     {
         static const uint8_t mode[3][3] = { { 9u, 7u, 8u }, { 3u, 1u, 2u }, { 6u, 4u, 5u } };
@@ -10545,7 +10545,7 @@ uint32_t start_voice_sample_d72b4(uint32_t idx, ef_addr32 obj, uint32_t size)
     uint32_t off;
     uint32_t p;
     volatile uint8_t touch;
-    if (EF_U8(0x0015bac4u) == 0u || obj == 0u)
+    if (g_sfx_driver_ready == 0u || obj == 0u)
         return 0u;
     if ((uint8_t)device_state_is_2(voice) == 0u)
         return 0u;
@@ -10654,7 +10654,7 @@ uint32_t find_object_near_90940(ef_addr32 pos)
 {
     int16_t k;
     int16_t j;
-    for (k = 0; k < (int16_t)(uint16_t)g_map_row_count; k++) {
+    for (k = 0; k < g_map_row_count; k++) {
         ef_addr32 rec;
         if (k == 0xff)
             continue;
@@ -11226,9 +11226,9 @@ uint32_t expand_placeholders_a80b0(ef_addr32 text)
         L[0x50 + (int16_t)si] = 0;
         cx = 0;
         while (guest_strcmp(l + 0x50u, 0x00419218u + (uint32_t)((int32_t)cx * 0x15)) != 0u
-               && cx < (int16_t)(uint16_t)g_parser_variable_count)
+               && cx < g_parser_variable_count)
             cx++;
-        if (cx >= (int16_t)(uint16_t)g_parser_variable_count) {
+        if (cx >= g_parser_variable_count) {
             if (g_script_condition_automatic != 0u) {
                 (void)guest_sprintf_a4342(l, 0x0018d634u, l + 0x50u);
                 guest_callptr1_x(g_gui_error_hook, l);
@@ -11259,10 +11259,10 @@ void send_packets_3617c(uint32_t total, uint32_t flag)
     int32_t csz;
     int32_t chunk;
     memset(buf, 0, sizeof(buf));
-    EF_U16(0x001357b2u) = 2u;
-    EF_U8(0x0019f5a6u) = 0x48u;
+    g_outgoing_packet_type = 2u;
+    g_outgoing_packet_key = 0x48u;
     while (left > 0) {
-        csz = (int32_t)EF_U32(0x001258feu) >> 16;
+        csz = EF_S16(0x00125900u);
         chunk = (left > csz) ? csz : left;
         buf[0] = (uint8_t)((buf[0] & 0xc0u) | (idx & 0x3fu));
         {
@@ -11277,7 +11277,7 @@ void send_packets_3617c(uint32_t total, uint32_t flag)
             buf[0] |= 0x80u;
         else
             buf[0] &= 0x7fu;
-        (void)memcpy_dc832(b + 3u, EF_U32(0x0019f34cu) + (uint32_t)(csz * (int32_t)idx), (uint32_t)chunk);
+        (void)memcpy_dc832(b + 3u, g_outgoing_buffer + (uint32_t)(csz * (int32_t)idx), (uint32_t)chunk);
         run_idle_callback_a41a0();
         issue_request_ready_a3eac(b, (uint16_t)(chunk + 3));
         run_idle_callback_a41a0();
@@ -11288,11 +11288,11 @@ void send_packets_3617c(uint32_t total, uint32_t flag)
         idx++;
         left -= csz;
     }
-    EF_U8(0x0019f5aau) = 6u;
+    g_outgoing_transfer_state = 6u;
     recompute_total_a4030();
     mark_matching_slots_35f04();
     run_idle_callback_a41a0();
-    EF_U32(0x0019f338u) = guest_callptr0_ret_x(g_clock_callback);
+    g_transfer_clock = guest_callptr0_ret_x(g_clock_callback);
 }
 
 /* 0xd6e58, 303 bytes. Initialise the sound driver. When both configuration bytes 0x15bac6 and 0x15bac7 are zero clear the three state bytes (0x15bac4, 0x15bac6, 0x15bac7) and return -1. Otherwise, unless already initialised (byte 0x15bac4), initialise the module (0xd6dc4), program the driver settings (0x101e14: 1/0x5622, 0/0x64, 8/0, 7/1, 4/0xe), open the device description at 0x420e0c (0x1024b4; a failure shuts down 0x101ddc, clears the state bytes and reports 0x18f938 with dword 0x15bac8) and create, check (report 0x18f950 when missing) and reset the 14 voice handles in dword table 0x420dd0 (0x102a98, 0x102590, 0x102670), then set byte 0x15bac4. Returns 0 on success. */
@@ -11301,11 +11301,11 @@ uint32_t init_sound_driver_d6e58(void)
     uint32_t i;
     if (g_mode_input_enabled_b == 0u && g_mode_input_enabled_a == 0u) {
         g_mode_input_enabled_a = 0u;
-        EF_U8(0x0015bac4u) = 0u;
+        g_sfx_driver_ready = 0u;
         g_mode_input_enabled_b = 0u;
         return 0xffffffffu;
     }
-    if (EF_U8(0x0015bac4u) != 0u)
+    if (g_sfx_driver_ready != 0u)
         return 0u;
     init_module_d6dc4();
     (void)trace_call_101e14(1u, 0x5622u);
@@ -11315,7 +11315,7 @@ uint32_t init_sound_driver_d6e58(void)
     (void)trace_call_101e14(4u, 0xeu);
     if (trace_call_1024b4(0x00420e0cu) != 0u) {
         (void)trace_call_101ddc();
-        EF_U8(0x0015bac4u) = 0u;
+        g_sfx_driver_ready = 0u;
         g_mode_input_enabled_a = 0u;
         g_mode_input_enabled_b = 0u;
         guest_callptr2_x(g_gui_error_hook, 0x0018f938u, EF_U32(0x0015bac8u));
@@ -11327,7 +11327,7 @@ uint32_t init_sound_driver_d6e58(void)
             guest_callptr1_x(g_gui_error_hook, 0x0018f950u);
         trace_call_102670(EF_U32(0x00420dd0u + i));
     }
-    EF_U8(0x0015bac4u) = 1u;
+    g_sfx_driver_ready = 1u;
     return 0u;
 }
 
@@ -11434,14 +11434,14 @@ void set_serial_divisor_e06ac(void)
 /* 0x8fbc8, 91 bytes. Append the 24-byte record at SRC (EAX) to the ring of ten records at 0x20f460 (index word 0x2119f0), announce the high half of its dword +0x14 with 0x9e508 and advance the index, wrapping to 0 at ten. */
 void push_ring_record_8fbc8(ef_addr32 src)
 {
-    int32_t idx = (int32_t)EF_U32(0x002119eeu) >> 16;
+    int32_t idx = EF_S16(0x002119f0u);
     ef_addr32 dst = 0x0020f460u + (uint32_t)(idx * 24);
     uint32_t i;
     for (i = 0u; i < 24u; i++)
         EF_U8(dst + i) = EF_U8(src + i);
     run_page_text_9e508((int32_t)EF_U32(dst + 0x14u) >> 16, 0u);
     EF_U16(0x002119f0u) = (uint16_t)(EF_U16(0x002119f0u) + 1u);
-    if (((int32_t)EF_U32(0x002119eeu) >> 16) >= 10)
+    if (EF_S16(0x002119f0u) >= 10)
         EF_U16(0x002119f0u) = 0u;
 }
 
@@ -11482,9 +11482,9 @@ void finish_trace_c594(void)
 {
     if (g_campaign_step_state == 0u && g_campaign_goal_one == 0u && g_campaign_goal_two == 0u) {
         guest_fn_b3084_x(0x0018086cu, 0x00137988u, 0x00137970u, 0x00137980u, 0x00134d8au,
-                         (uint32_t)((int32_t)EF_U32(0x0013799cu) >> 16), (uint32_t)((int32_t)EF_U32(0x0013799eu) >> 16),
-                         (uint32_t)((int32_t)EF_U32(0x001379a0u) >> 16), (uint32_t)((int32_t)EF_U32(0x0041f32cu) >> 16),
-                         (uint32_t)((int32_t)EF_U32(0x0041f328u) >> 16), (uint32_t)((int32_t)EF_U32(0x0041f32au) >> 16));
+                         (uint32_t)g_campaign_day, (uint32_t)g_campaign_hour,
+                         (uint32_t)g_campaign_minute, (uint32_t)g_campaign_orientation_kind,
+                         (uint32_t)g_campaign_orientation_spread, (uint32_t)g_campaign_orientation_heading);
     }
     reset_view_tables_b1b10();
     g_runtime_input_byte_c = 0u;
@@ -11500,7 +11500,7 @@ void rebuild_angle_record_942cc(void)
     EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     classify_angle_92070();
     update_scene_angle_first(0x0021439cu, 0x400u);
-    if (((int32_t)EF_U32(0x0012db98u) >> 16) > 0x6800) {
+    if (EF_S16(0x0012db9au) > 0x6800) {
         request_scene_refresh();
         update_scene_angle_first(0x0021439cu, 0xfc00u);
     }
@@ -11518,7 +11518,7 @@ void rebuild_angle_record_rev_94370(void)
     EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     classify_angle_92070();
     update_scene_angle_first(0x0021439cu, 0xfc00u);
-    if (((int32_t)EF_U32(0x0012db98u) >> 16) < -0x6800) {
+    if (EF_S16(0x0012db9au) < -0x6800) {
         request_scene_refresh();
         update_scene_angle_first(0x0021439cu, 0x400u);
     }
@@ -11621,27 +11621,27 @@ void update_target_2631c(uint32_t flag)
     if (flag == 0u)
         return;
     place_dummy_plane_73084(flag); /* FLAG is also the source record */
-    a = (int32_t)EF_U32(0x001f71c6u) >> 16;
-    b = (int32_t)EF_U32(0x001f71ceu) >> 16;
+    a = EF_S16(0x001f71c8u);
+    b = g_excluded_object_index;
     guest_fn_2479c_x(a, b, 0u);
-    b = (int32_t)EF_U32(0x001f71ceu) >> 16;
+    b = g_excluded_object_index;
     if (lookup_indexed_object(b) == 0u) {
         guest_fn_24f94_x();
     } else {
-        a = (int32_t)EF_U32(0x001f71c6u) >> 16;
-        b = (int32_t)EF_U32(0x001f71ceu) >> 16;
+        a = EF_S16(0x001f71c8u);
+        b = g_excluded_object_index;
         memcpy(&c1, ef_guest_memory_ptr(0x00181e88u), sizeof c1);
         if (guest_fn_6a5f0_x(a, b) > c1) {
-            guest_fn_2541c_x((int32_t)EF_U32(0x001f71c6u) >> 16, 2u);
+            guest_fn_2541c_x(EF_S16(0x001f71c8u), 2u);
             return;
         }
         memcpy(&num, ef_guest_memory_ptr(0x001f7000u), sizeof num);
         memcpy(&den, ef_guest_memory_ptr(0x0019b2c8u), sizeof den);
         memcpy(&c2, ef_guest_memory_ptr(0x00181e90u), sizeof c2);
         if (num / den < c2)
-            focus_camera_side_2611c((int32_t)EF_U32(0x001f71ceu) >> 16);
+            focus_camera_side_2611c(g_excluded_object_index);
         else
-            focus_camera_on_unit_24c40((int32_t)EF_U32(0x001f71ceu) >> 16);
+            focus_camera_on_unit_24c40(g_excluded_object_index);
     }
     guest_fn_24f24_x();
 }
@@ -11728,7 +11728,7 @@ void pack_settings_record_35c08(void)
     EF_U8(0x0019f3acu) = g_gear_damage_enabled;
     EF_U8(0x0019f3adu) = g_mission_difficulty;
     memcpy_dc832(0x0019f3aeu, 0x0019bbf0u, 18u);
-    queue_request_36100(0x0019f370u, (uint32_t)((int32_t)EF_U32(0x001258feu) >> 16), 0x45u, 6u, 3u, 1u);
+    queue_request_36100(0x0019f370u, (uint32_t)EF_S16(0x00125900u), 0x45u, 6u, 3u, 1u);
 }
 
 /* 0x6be28, 190 bytes. Follow-up for the current ship (record at [0x1f71bc]) when its mode byte at +0x16c is 6: look up the object named by the high word at +0x168 (0x8ffe8). Unless the lookup is empty or has a nonzero +0x1c or flags 1/2 at +0x30 clear and 0x6ae30(target) reports done, send the target (high word of 0x1f71c6) through 0x6a1d0(.., 1); then, if an object was found, scale its three dwords (+8, +0, +4) by the doubles 0x18640c and 0x186414 into a vector and pass it to 0x2461c with the target. */
@@ -11743,7 +11743,7 @@ void follow_target_6be28(void)
     if (EF_U8(cur + 0x16cu) != 6u)
         return;
     obj = lookup_scene_node((int32_t)EF_U32(cur + 0x168u) >> 16);
-    target = (int32_t)EF_U32(0x001f71c6u) >> 16;
+    target = EF_S16(0x001f71c8u);
     if (obj == 0u) {
         if ((uint8_t)guest_fn_6ae30_x(target) == 0u)
             transition_indexed_object_state(target, 1u);
@@ -11772,7 +11772,7 @@ void tick_cycle_list_5414c(void)
     int32_t n;
     int32_t j;
     uint8_t sum;
-    int16_t count = (int16_t)(uint16_t)g_unit_count;
+    int16_t count = g_unit_count;
     memcpy(&c, ef_guest_memory_ptr(0x00185bacu), sizeof c);
     scale = (double)count * c;
     if (count == 0)
@@ -11785,13 +11785,13 @@ void tick_cycle_list_5414c(void)
     EF_U8(0x00127da0u) = (uint8_t)(sum - 5u);
     for (j = 1; j <= n; j++) {
         double cur;
-        uint16_t pos = (uint16_t)(EF_U16(0x001a5c18u) + 1u);
-        EF_U16(0x001a5c18u) = pos;
-        if ((int16_t)pos >= (int16_t)(uint16_t)g_unit_count)
-            EF_U16(0x001a5c18u) = 0u;
-        cur = (double)(int16_t)EF_U16(0x001a5c18u);
+        uint16_t pos = (uint16_t)(g_tracked_pair_cursor + 1u);
+        g_tracked_pair_cursor = pos;
+        if ((int16_t)pos >= g_unit_count)
+            g_tracked_pair_cursor = 0u;
+        cur = (double)(int16_t)g_tracked_pair_cursor;
         memcpy(ef_guest_memory_ptr(0x001a3148u), &cur, sizeof cur);
-        step_grid_cell_2e740((int32_t)(int16_t)EF_U16(0x001a5c18u), scale, 0u);
+        step_grid_cell_2e740((int32_t)(int16_t)g_tracked_pair_cursor, scale, 0u);
     }
 }
 
@@ -11804,7 +11804,7 @@ void tick_cycle_list_54274(void)
     int32_t j;
     uint8_t sum;
     uint16_t pos = EF_U16(0x001a5c1cu);
-    int16_t count = (int16_t)(uint16_t)g_map_row_count;
+    int16_t count = g_map_row_count;
     memcpy(&c, ef_guest_memory_ptr(0x00185bb4u), sizeof c);
     scale = (double)count * c;
     if (count == 0)
@@ -11817,7 +11817,7 @@ void tick_cycle_list_54274(void)
     EF_U8(0x00127da2u) = (uint8_t)(sum - 5u);
     for (j = 1; j <= n; j++) {
         pos = (uint16_t)(pos + 1u);
-        if ((int16_t)pos >= (int16_t)(uint16_t)g_map_row_count)
+        if ((int16_t)pos >= g_map_row_count)
             pos = 0u;
         EF_U16(0x001a5c1cu) = pos;
         update_follower_37eac((int16_t)pos, scale, 0u);
@@ -12125,13 +12125,13 @@ void spawn_at_selected_872c8(uint32_t a, uint32_t b)
     vec[0] = (uint32_t)g_player_x << 8;
     vec[1] = (uint32_t)g_player_height << 8;
     vec[2] = (uint32_t)g_player_y << 8;
-    w3a = (uint32_t)((int32_t)EF_U32(0x00127d3au) >> 16);
-    w3c = (uint32_t)((int32_t)EF_U32(0x00127d3cu) >> 16);
-    w3e = (uint32_t)((int32_t)EF_U32(0x00127d3eu) >> 16);
+    w3a = (uint32_t)g_palette_index_x;
+    w3c = (uint32_t)g_tactical_view_yaw;
+    w3e = (uint32_t)g_palette_index_y;
     guest_fn_e9b38_x(page_row_85c90((int16_t)((int32_t)EF_U32(obj + 0x1d4u) >> 24)), w3e, w3c, w3a,
                      (uint32_t)(uintptr_t)vec);
     g_preview_initializing = 1u;
-    guest_fn_87a20_x(0x0020f1a0u, vec[0], vec[1], vec[2], w3a, w3c, w3e, EF_U32(0x001a5be4u),
+    guest_fn_87a20_x(0x0020f1a0u, vec[0], vec[1], vec[2], w3a, w3c, w3e, (uint32_t)g_player_speed,
                      (uint32_t)(int32_t)(int16_t)a, b, obj);
     g_preview_initializing = 0u;
 }
@@ -12177,7 +12177,7 @@ void load_camera_92e30(uint32_t unit)
     obj = lookup_filtered_indexed_object((int32_t)(int16_t)unit);
     if (obj == 0u) {
         g_scene_change_pending = 1u;
-        g_scene_control_code = EF_U8(0x00214486u);
+        g_scene_control_code = g_previous_scene_control_code;
         return;
     }
     g_scene_camera_position[0] = EF_U32(obj);
@@ -12263,10 +12263,10 @@ uint8_t can_reach_target_89060(ef_addr32 rec, uint32_t target)
 /* 0x5a220, 176 bytes. Refresh the map cursor: latch (0xce328) and apply (0xcdf48) the four signed high words 0x1a6cf0, 0x1a6cee, 0x1a6cf6 and 0x1a6cf4. When the selected node [0x1a821c] exists and projects (0x5ca88) to a point (two signed words), update it with 0x5d520 and, if it is also the current node [0x1a8210], run 0x5dbc8 on the point and 0x5df08. */
 void refresh_map_cursor_5a220(void)
 {
-    uint32_t a = (uint32_t)((int32_t)EF_U32(0x001a6cf0u) >> 16);
-    uint32_t b = (uint32_t)((int32_t)EF_U32(0x001a6cf6u) >> 16);
-    uint32_t c = (uint32_t)((int32_t)EF_U32(0x001a6ceeu) >> 16);
-    uint32_t d = (uint32_t)((int32_t)EF_U32(0x001a6cf4u) >> 16);
+    uint32_t a = (uint32_t)g_tactical_min_x;
+    uint32_t b = (uint32_t)g_tactical_max_x;
+    uint32_t c = (uint32_t)g_tactical_min_y;
+    uint32_t d = (uint32_t)g_tactical_max_y;
     ef_addr32 node;
     int16_t pt[2];
     latch_values_ce328(a, b, c, d);
@@ -12293,7 +12293,7 @@ void select_view_object_24e58(uint32_t id)
     double ox, oy, cx, cy;
     if (obj == 0u)
         return;
-    guest_fn_2479c_x((int32_t)EF_U32(0x001f71c6u) >> 16, sid, 1u);
+    guest_fn_2479c_x(EF_S16(0x001f71c8u), sid, 1u);
     if (sid != 0xff) {
         cur = g_current_object;
         memcpy(&ox, ef_guest_memory_ptr(obj + 0x49u), sizeof ox);
@@ -12411,7 +12411,7 @@ void maybe_fire_message_7308(ef_addr32 a, ef_addr32 b)
     double scale;
     uint32_t r;
     uint32_t div;
-    int32_t target = (int32_t)EF_U32(0x00197262u) >> 16;
+    int32_t target = g_contact_player_cell;
     if (id == 0xff) {
         id = (int16_t)find_nearest_object_2c454(p, (int32_t)EF_U32(a + 0x13u) >> 16, 0u, 1u);
         if (id == 0xff)
@@ -12803,11 +12803,11 @@ void maybe_radio_call_6f48(ef_addr32 a, ef_addr32 b)
         EF_U16(b + 0x22u) = 0xffu;
         return;
     }
-    hw = (int32_t)EF_U32(0x00197262u) >> 16;
+    hw = g_contact_player_cell;
     pos = owner + 0x61u;
     angle = (int16_t)scale_to_angle_45fc4(guest_fn_2bab0_x(pos, hw));
     memcpy(&k, ef_guest_memory_ptr(0x0018039cu), sizeof k);
-    v = guest_fn_2bae0_x(pos, (int32_t)EF_U32(0x00197262u) >> 16) * k;
+    v = guest_fn_2bae0_x(pos, g_contact_player_cell) * k;
     rounded = (int32_t)truncate_9d72c(v);
     memcpy(&b71, ef_guest_memory_ptr(b + 0x71u), sizeof b71);
     ctl = scale_to_byte_4600c(b71);
@@ -12983,12 +12983,12 @@ void check_player_altitude_711f0(void)
     double a;
     double b;
     double c;
-    int32_t id = (int32_t)EF_U32(0x001f71c6u) >> 16;
+    int32_t id = EF_S16(0x001f71c8u);
     memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
     memcpy(&lim, ef_guest_memory_ptr(0x001868d1u), sizeof lim);
     if (alt < lim) {
         assign_roster_slot_740e4(id, 0xffu, 0xffu, 0u, 0xffu);
-        transition_indexed_object_state((int32_t)EF_U32(0x001f71c6u) >> 16, 1u);
+        transition_indexed_object_state(EF_S16(0x001f71c8u), 1u);
     }
     cur = g_current_object;
     memcpy(&a, ef_guest_memory_ptr(0x001868d9u), sizeof a);
@@ -13007,7 +13007,7 @@ void check_player_altitude_711f0(void)
         memcpy(&l2, ef_guest_memory_ptr(0x0012847cu), sizeof l2);
         memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
         if (lim - l2 > alt) {
-            draw_object_entries_46168((uint32_t)((int32_t)EF_U32(0x001f71c6u) >> 16), 0x5bu, 0u, 0u, 0u);
+            draw_object_entries_46168((uint32_t)EF_S16(0x001f71c8u), 0x5bu, 0u, 0u, 0u);
             cur = g_current_object;
             EF_U8(cur + 0x24u) = (uint8_t)(EF_U8(cur + 0x24u) & 0xbfu);
         }
@@ -13043,9 +13043,9 @@ void pick_nearest_unit_65c1c(void)
             int32_t x = (int32_t)EF_U32(u) >> 16;
             int32_t y = (int32_t)EF_U32(u + 4u) >> 16;
             int32_t z = (int32_t)EF_U32(u + 8u) >> 16;
-            int32_t dy = y - ((int32_t)(uint32_t)g_player_height >> 8);
-            int32_t dx = x - ((int32_t)(uint32_t)g_player_x >> 8);
-            int32_t dz = z - ((int32_t)(uint32_t)g_player_y >> 8);
+            int32_t dy = y - (g_player_height >> 8);
+            int32_t dx = x - (g_player_x >> 8);
+            int32_t dz = z - (g_player_y >> 8);
             int32_t d = dx * dx + dy * dy + dz * dz;
             if (d <= bestd) {
                 bestd = d;
@@ -13067,8 +13067,8 @@ uint32_t any_nearby_flagged_2c358(void)
     int32_t i;
     uint32_t group;
     uint8_t n;
-    if (EF_U8(0x00196fe8u) == 1u) {
-        p = (int32_t)EF_U32(0x0019bb5cu) >> 16;
+    if (g_aid_active == 1u) {
+        p = g_active_grid_index;
         group = EF_U16(g_world_grid_base + (uint32_t)p * 0xcau + 0x1cu);
         start = p - 4 > 0 ? p - 4 : 0;
         end = p + 4 < (int32_t)EF_U32(0x0019bb54u) ? p + 4 : (int32_t)EF_U32(0x0019bb54u);
@@ -13078,7 +13078,7 @@ uint32_t any_nearby_flagged_2c358(void)
                 found = 1u;
         }
     }
-    p = (int32_t)EF_U32(0x0019bb5cu) >> 16;
+    p = g_active_grid_index;
     if (p != 0xff && (uint8_t)row_needs_attention_2c224(p) != 0u)
         found = 1u;
     if (g_world_grid_mode != 0u) {
@@ -13157,13 +13157,13 @@ void integrate_drift_5375c(void)
     float *p1 = (float *)ef_guest_memory_ptr(0x001a5bb8u);
     float *p2 = (float *)ef_guest_memory_ptr(0x001a5bbcu);
     float c = *(float *)ef_guest_memory_ptr(0x00185b68u);
-    int32_t ticks = (int32_t)EF_U32(0x001a5b5cu) + (int32_t)g_simulation_tick_step;
+    int32_t ticks = (int32_t)g_drift_ticks + (int32_t)g_simulation_tick_step;
     double dt;
     float thrust;
 
-    EF_U32(0x001a5b5cu) = (uint32_t)ticks;
+    g_drift_ticks = (uint32_t)ticks;
     if (ticks >= 0x96) {
-        EF_U8(0x001a364eu) = (uint8_t)(EF_U8(0x001a364eu) + 1u);
+        g_drift_phase = (uint8_t)(g_drift_phase + 1u);
         return;
     }
     dt = (double)g_simulation_tick_step;
@@ -13207,8 +13207,8 @@ void integrate_drift_538e4(void)
     *v1 = (float)(r * dt * (double)k2 * (double)k2 + (double)*v1);
     r = scale_float_52eb0(5.0f);
     if (!(r * (double)k2 >= (double)*v1)) {
-        EF_U8(0x001a364eu) = (uint8_t)(EF_U8(0x001a364eu) + 1u);
-        EF_U32(0x001a5b5cu) = 0u;
+        g_drift_phase = (uint8_t)(g_drift_phase + 1u);
+        g_drift_ticks = 0u;
     }
 }
 
@@ -13264,10 +13264,10 @@ uint32_t sum_scores_8bde8(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32
 /* 0x5c7dc, 258 bytes. Like 0x5a220 (apply 0xcdf48 then latch 0xce328 with the four signed high words at 0x1a6cf4/0x1a6cee/0x1a6cf6/0x1a6cf0; project the selected node [0x1a821c] with 0x5ca88 and update it with 0x5d520) but then draw the label: format 0x185fac with dword 0x1971b0 and print it with 0x48bb0 (colour byte 0x128148, mode (1 - shift) & 0xff), centred on the projected x (half the text width, 0x48da0) and placed above the projected y by (word 0x1a6ce2 + 7) << shift, shift being the byte 0x12b369. */
 void refresh_map_label_5c7dc(void)
 {
-    uint32_t a = (uint32_t)((int32_t)EF_U32(0x001a6cf0u) >> 16);
-    uint32_t b = (uint32_t)((int32_t)EF_U32(0x001a6cf6u) >> 16);
-    uint32_t c = (uint32_t)((int32_t)EF_U32(0x001a6ceeu) >> 16);
-    uint32_t d = (uint32_t)((int32_t)EF_U32(0x001a6cf4u) >> 16);
+    uint32_t a = (uint32_t)g_tactical_min_x;
+    uint32_t b = (uint32_t)g_tactical_max_x;
+    uint32_t c = (uint32_t)g_tactical_min_y;
+    uint32_t d = (uint32_t)g_tactical_max_y;
     ef_addr32 node;
     char text[16];
     int16_t pt[2];
@@ -13303,7 +13303,7 @@ void integrate_drift_539e0(void)
     float *p2 = (float *)ef_guest_memory_ptr(0x001a5bbcu);
     float k = *(float *)ef_guest_memory_ptr(0x00185b74u);
     float k2 = *(float *)ef_guest_memory_ptr(0x00185b78u);
-    uint32_t counter = EF_U32(0x001a5b5cu) + g_simulation_tick_step;
+    uint32_t counter = g_drift_ticks + g_simulation_tick_step;
     double dt = (double)g_simulation_tick_step;
     double r;
     *p0 = (float)((double)*v0 * dt + (double)*p0);
@@ -13312,12 +13312,12 @@ void integrate_drift_539e0(void)
     *v0 = (float)((double)*v0 - (double)*v0 * (double)k * dt);
     *v1 = (float)((double)*v1 - (double)*v1 * (double)k * dt);
     *v2 = (float)((double)*v2 - dt * ((double)k * (double)*v2));
-    EF_U32(0x001a5b5cu) = counter;
+    g_drift_ticks = counter;
     r = scale_float_52eb0(10.0f);
     dt = (double)g_simulation_tick_step;
     *v1 = (float)((double)k2 * (r * dt * (double)k2) + (double)*v1);
-    if ((int32_t)EF_U32(0x001a5b5cu) > 0x19) {
-        EF_U8(0x001a364eu) = (uint8_t)(EF_U8(0x001a364eu) + 1u);
+    if ((int32_t)g_drift_ticks > 0x19) {
+        g_drift_phase = (uint8_t)(g_drift_phase + 1u);
         EF_U32(0x001a5b38u) = 1u;
     }
 }
@@ -13338,7 +13338,7 @@ void assign_task_71fc(ef_addr32 a, ef_addr32 b)
     {
         double lim;
         memcpy(&lim, ef_guest_memory_ptr(0x001803acu), sizeof lim);
-        if (grid_cell_distance((int16_t)((int32_t)EF_U32(0x00197262u) >> 16), (int16_t)id) > lim)
+        if (grid_cell_distance((int16_t)g_contact_player_cell, (int16_t)id) > lim)
             return;
     }
     task = EF_U32(rec + 0x8au);
@@ -13363,7 +13363,7 @@ uint8_t wander_view_point_843b0(void)
     if ((uint16_t)g_cursor_screen_shift_x != 0u || (uint16_t)g_cursor_screen_shift_y != 0u) {
         center_view_842b4();
         update_ui_composite();
-        if (shift_cursor_ray_834e8((int32_t)EF_U32(0x001fcc3cu) >> 16, (int32_t)EF_U32(0x001fcc3eu) >> 16) != 0u) {
+        if (shift_cursor_ray_834e8(g_designator_point_x, g_designator_point_y) != 0u) {
             center_view_842b4();
             update_ui_composite();
         }
@@ -13398,7 +13398,7 @@ void init_runtime_globals_9d834(void)
     EF_U32(0x00411080u) = 0x0018b22cu;
     g_campaign_ended = 0u;
     g_page_load_remaining = 0xffffffffu;
-    EF_U32(0x00132b18u) = 0xffffffffu;
+    g_state_file_handle = 0xffffffffu;
     EF_U8(0x00132b1cu) = 0u;
     g_page_point_request_hook = 0x0009d778u;
     EF_U32(0x00132ae0u) = 0x0009d77cu;
@@ -13440,7 +13440,7 @@ uint32_t camera_distance_sq_7f6d8(ef_addr32 rec)
             if (g_control_damping != 0u)
                 return 0x40u;
             {
-                int32_t diff = (int32_t)abs_a28f2((int32_t)EF_U32(0x0012b0c2u) >> 16) - (int32_t)abs_a28f2(sz);
+                int32_t diff = (int32_t)abs_a28f2(EF_S16(0x0012b0c4u)) - (int32_t)abs_a28f2(sz);
                 if ((int32_t)abs_a28f2(diff) > 0x1f4)
                     return EF_U32(0x0012b0c0u);
             }
@@ -13497,17 +13497,17 @@ void draw_overlay_polys_f3378(void)
     n = (int16_t)EF_U16(0x001616e6u);
     for (i = 0; n > 0 && i < (int16_t)EF_U16(0x001616e6u); i++) {
         ef_addr32 p = 0x004853feu + (uint32_t)((int32_t)i * 0x16);
-        uint32_t col = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+        uint32_t col = (uint32_t)EF_S16(0x00161e1cu);
         uint32_t a = (uint32_t)((int32_t)EF_U32(p) >> 16);
         uint32_t b = (uint32_t)((int32_t)EF_U32(p + 2u) >> 16);
         uint32_t c = (uint32_t)((int32_t)EF_U32(p + 4u) >> 16);
         uint32_t d = (uint32_t)((int32_t)EF_U32(p + 6u) >> 16);
         draw_tactical_line(b, c, b, a, col);
-        col = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+        col = (uint32_t)EF_S16(0x00161e1cu);
         draw_tactical_line(d, c, b, c, col);
-        col = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+        col = (uint32_t)EF_S16(0x00161e1cu);
         draw_tactical_line(d, a, d, c, col);
-        col = (uint32_t)((int32_t)EF_U32(0x00161e1au) >> 16);
+        col = (uint32_t)EF_S16(0x00161e1cu);
         draw_tactical_line(b, a, d, a, col);
     }
     leave_scroll_mode_c39ac();
@@ -13529,7 +13529,7 @@ int32_t hit_test_markers_45a54(uint32_t x, uint32_t y)
                 ef_addr32 e = EF_U32(g_current_map_record + 0x20u) + (uint32_t)((int32_t)(int16_t)i * 0x19);
                 int32_t ex = (int16_t)EF_U16(e);
                 int32_t ey = (int16_t)(uint16_t)(0x190 - (int32_t)(int16_t)EF_U16(e + 4u));
-                int32_t m = 8 / ((int32_t)EF_U32(0x0019769cu) >> 16);
+                int32_t m = 8 / EF_S16(0x0019769eu);
                 kind = EF_U8(e + 0x18u);
                 if (px > ex - m && px < ex + m && py > ey - m && py < ey + m) {
                     result = i;
@@ -13610,12 +13610,12 @@ void check_contact_254e4(void)
         if (um150 <= m150) {
             code = 0x13u;
         } else {
-            dispatch_unit_event_46254((uint32_t)((int32_t)EF_U32(0x001f71c6u) >> 16), (int32_t)EF_U32(p + 0x41u) >> 16, 0x14u, 0u, 0u, 0u);
-            guest_fn_2541c_x((int32_t)EF_U32(0x001f71c6u) >> 16, 3u);
+            dispatch_unit_event_46254((uint32_t)EF_S16(0x001f71c8u), (int32_t)EF_U32(p + 0x41u) >> 16, 0x14u, 0u, 0u, 0u);
+            guest_fn_2541c_x(EF_S16(0x001f71c8u), 3u);
             return;
         }
     }
-    dispatch_unit_event_46254((uint32_t)((int32_t)EF_U32(0x001f71c6u) >> 16), (int32_t)EF_U32(p + 0x41u) >> 16, code, 0u, 0u, 0u);
+    dispatch_unit_event_46254((uint32_t)EF_S16(0x001f71c8u), (int32_t)EF_U32(p + 0x41u) >> 16, code, 0u, 0u, 0u);
 }
 
 /* 0xd6b80, 268 bytes. Read an axis from the latched position 0x420dac against the calibration words 0x420db8 (centre), 0x420da8 (max) and 0x420dc0 (min) when bit 4 of byte 0x15bac0 is set (otherwise return 0): ratio = (centre - pos) / (pos <= centre ? max - pos : pos - min), squared with its sign kept (-ratio * |ratio|) times the double 0x18f914; if that float is not above the float 0x18f91c the value becomes -1.0, it is capped at 1.0, negated and stored as a float at OUT (EAX). Returns 1 when written. */
@@ -14022,9 +14022,9 @@ uint8_t parse_script_text_e93dc(ef_addr32 text, uint32_t flag)
     cur = EF_U32(0x001600a0u);
     g_cfg_cursor = cur;
     g_cfg_line_number = 1u;
-    if (EF_U8(0x001600a4u) == 0u)
+    if (g_text_parser_mode == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x001912c0u);
-    if (EF_U8(0x001600a4u) == 2u)
+    if (g_text_parser_mode == 2u)
         guest_callptr1_x(g_gui_error_hook, 0x00191304u);
     line = g_cfg_line_number;
     cur = g_cfg_cursor;
@@ -14079,17 +14079,17 @@ void setup_disk_request_ddd48(void)
     EF_U8(req) = 0x0au;
     ctl = EF_U32(0x00426098u);
     EF_U8(ctl) = 0x1au;
-    EF_U8(ctl + 1u) = EF_U8(0x0015ee98u);
+    EF_U8(ctl + 1u) = g_cd_subunit;
     EF_U8(ctl + 2u) = 3u;
     EF_U16(ctl + 0x12u) = 7u;
     EF_U16(ctl + 0xeu) = (uint16_t)(r & 0xfu);
     EF_U16(ctl + 0x10u) = (uint16_t)((int32_t)r >> 16);
     r2 = encode_runtime_segment_offset(ctl);
     EF_U16(0x004260d6u) = (uint16_t)((int32_t)r2 >> 16);
-    EF_U32(0x004260c4u) = r2 & 0xffffu;
-    EF_U32(0x004260d0u) = 0x1510u;
-    EF_U32(0x004260ccu) = (uint32_t)((int32_t)EF_U32(0x0042611eu) >> 16);
-    EF_U32(0x004260c8u) = 0u;
+    g_cd_int_ebx = r2 & 0xffffu;
+    g_cd_int_eax = 0x1510u;
+    g_cd_int_ecx = (uint32_t)EF_S16(0x00426120u);
+    g_cd_int_edx = 0u;
     guest_fn_8b8(0x2fu, 0x004260b4u);
     req = EF_U32(0x004260a0u);
     hi = (int32_t)EF_U32(req + 3u) >> 16;
@@ -14116,7 +14116,7 @@ uint8_t point_in_window_10f70(ef_addr32 base, uint32_t index)
     v[0] = EF_U16(p + 0x18u);
     v[1] = EF_U16(p + 0x1au);
     if (g_runtime_coordinate_latch == 0u) {
-        uint32_t mode = record_flag_bits56((int16_t)((int32_t)EF_U32(0x001f8ec0u) >> 16));
+        uint32_t mode = record_flag_bits56((int16_t)EF_S16(0x001f8ec2u));
         transform_runtime_word_pair((uint16_t)(int16_t)mode, ef_guest_address(&v[1]), ef_guest_address(&v[0]));
         r = script_cursor_data_cd29c();
         x = (int16_t)v[1];
@@ -14126,7 +14126,7 @@ uint8_t point_in_window_10f70(ef_addr32 base, uint32_t index)
             return 1u;
         return 0u;
     }
-    if ((int16_t)v[1] == (int16_t)(uint16_t)g_runtime_residual_x && (int16_t)v[0] == (int16_t)(uint16_t)g_runtime_residual_y)
+    if ((int16_t)v[1] == g_runtime_residual_x && (int16_t)v[0] == g_runtime_residual_y)
         return 1u;
     return 0u;
 }
@@ -14160,18 +14160,18 @@ uint32_t cell_distance_at_7b16c(uint32_t mode, int32_t x, int32_t y)
 void update_view_target_817a8(void)
 {
     int taken = 0;
-    if (g_scene_gate_enabled != 0u && (int32_t)((int32_t)g_scene_gate_target_packed >> 16) > (int32_t)(uint32_t)g_player_height)
+    if (g_scene_gate_enabled != 0u && (int32_t)((int32_t)g_scene_gate_target_packed >> 16) > g_player_height)
         taken = 1;
     else if (g_scene_gate_enabled == 0u)
         taken = 1;
     if (taken) {
         if ((uint16_t)g_heavenly_shape != 0u) {
-            EF_U32(0x0015bde0u) = (uint32_t)((int32_t)EF_U32(0x00425bb6u) >> 16);
+            EF_U32(0x0015bde0u) = (uint32_t)g_heavenly_shape;
             EF_U32(0x0015bde8u) = g_scene_query_pair[0];
             EF_U32(0x0015bddcu) = 0u;
-            EF_U32(0x0015bdecu) = g_scene_gate_limit - (uint32_t)((int32_t)EF_U32(0x00425bb2u) >> 16);
+            EF_U32(0x0015bdecu) = g_scene_gate_limit - (uint32_t)g_heavenly_value2;
             EF_U32(0x0015bde4u) = 0u;
-            EF_U32(0x0015bdf0u) = g_scene_query_pair[1] - (uint32_t)((int32_t)EF_U32(0x00425baeu) >> 16);
+            EF_U32(0x0015bdf0u) = g_scene_query_pair[1] - (uint32_t)g_heavenly_value3;
             EF_U32(0x0015be0cu) = 0xfa0u;
             append_projected_global_record();
         }
@@ -14209,7 +14209,7 @@ void update_follower_381a0(uint32_t index)
     link = EF_U32(rec + 0x18u);
     if (EF_U8(link + 0xcu) == 1u) {
         int32_t stamp = (int32_t)EF_U32(link + 0xdu);
-        if (stamp == -1 || stamp > (int32_t)(uint32_t)g_follower_clock)
+        if (stamp == -1 || stamp > g_follower_clock)
             return;
     }
     refresh_link_pointer(rec);
@@ -14222,7 +14222,7 @@ void classify_view_axis_83a40(void)
     int32_t off[3];
     int32_t dot, len, q;
     uint8_t cond;
-    build_rotation_e994c(0u, (uint32_t)((int32_t)EF_U32(0x001fcc1eu) >> 16), (uint32_t)((int32_t)EF_U32(0x001fcc20u) >> 16), (uint32_t)((int32_t)EF_U32(0x001fcc22u) >> 16));
+    build_rotation_e994c(0u, (uint32_t)EF_S16(0x001fcc20u), (uint32_t)g_designator_heading, (uint32_t)EF_S16(0x001fcc24u));
     scale_vector_down_16(ef_guest_address(fwd), 0, 0x4000, 0);
     store_scaled_vector_831a4(ef_guest_address(off),
                               (int32_t)(g_cursor_ray_to_x - g_cursor_ray_from_x),
@@ -14232,7 +14232,7 @@ void classify_view_axis_83a40(void)
     len = (int32_t)length_3d_decc4(off[0], off[1], off[2]);
     q = (int32_t)((uint32_t)dot * 2u) / len;
     g_designator_depression = (uint32_t)q;
-    cond = ((int32_t)EF_U32(0x00143ee8u) >> 16) > q ? 1u : 0u;
+    cond = g_sine_table[4209] > q ? 1u : 0u;
     g_designator_view_flags = (uint8_t)((g_designator_view_flags & 0x7fu) | (uint8_t)(cond << 7));
 }
 
@@ -14243,29 +14243,29 @@ void start_mission_step_1b70(void)
     uint32_t x, y, z;
     if (g_linked_session != 0u && g_kots_lock == 3u)
         return;
-    if (EF_U8(0x00196fe8u) == 1u) {
+    if (g_aid_active == 1u) {
         if (g_aid_reference_override != 0u)
             return;
         if (g_campaign_ended != 0u)
             return;
-        EF_U8(0x00196fe8u) = 0u;
+        g_aid_active = 0u;
         g_scene_control_code = 0x12u;
         return;
     }
     g_aid_slow_clock = 0u;
-    EF_U8(0x00197080u) = 0x1au;
+    g_aid_situation = 0x1au;
     g_aid_selector_interval = 0u;
     EF_U16(0x00196feau) = 0xfau;
     g_aid_player = 0u;
-    EF_U8(0x0019707fu) = 0u;
-    EF_U8(0x00196fe8u) = 1u;
+    g_aid_priority = 0u;
+    g_aid_active = 1u;
     g_aid_group_interval = 0u;
     g_aid_selector_ticks = 1u;
     g_aid_group_ticks = 1u;
     guest_fn_2e04_x();
     if (g_aid_player == 0u && g_world_grid_mode == 0u) {
         g_flight_finished = 1u;
-        EF_U8(0x00196fe8u) = 0u;
+        g_aid_active = 0u;
         return;
     }
     select_active_entry_1f64();
@@ -14603,7 +14603,7 @@ uint32_t build_scenery_map_7a844(void)
             if (hi != 0xffu) {
                 uint32_t lo = EF_U8(g_active_plane_low + off + (uint32_t)col);
                 int32_t id = (int32_t)((hi << 8) | lo);
-                int32_t count = (int32_t)(uint32_t)g_scenery_name_count;
+                int32_t count = g_scenery_name_count;
                 ef_addr32 ent;
                 int32_t n, rem, base;
                 uint32_t r;
@@ -14727,10 +14727,10 @@ void outline_box_c9360(uint32_t color, uint32_t style)
         col = EF_U8(0x0013793cu + (uint32_t)col);
     c = (uint8_t)col;
     pat = EF_U16(0x0015b5ccu + (style & 0xffu) * 2u);
-    x = (int32_t)EF_U32(0x0041ec06u) >> 16;
-    y = (int32_t)EF_U32(0x0041ec08u) >> 16;
-    w = (int32_t)EF_U32(0x0041ec0au) >> 16;
-    h = (int32_t)EF_U32(0x0041ec0cu) >> 16;
+    x = g_element_clip_x;
+    y = g_element_clip_y;
+    w = g_element_clip_w;
+    h = g_element_clip_h;
     if (x >= (int32_t)g_video_width)
         return;
     if (y >= (int32_t)g_video_height)
@@ -14741,28 +14741,28 @@ void outline_box_c9360(uint32_t color, uint32_t style)
         return;
     if ((uint16_t)g_element_clip_x == (uint16_t)g_element_rect_x)
         guest_fn_e7a34_x((uint32_t)(h + y - 1), (uint32_t)x, (uint32_t)y, (uint32_t)x, pat, c);
-    y = (int32_t)EF_U32(0x0041ec08u) >> 16;
-    h = (int32_t)EF_U32(0x0041ec0cu) >> 16;
+    y = g_element_clip_y;
+    h = g_element_clip_h;
     {
         int32_t b = y + h;
-        if (b == ((int32_t)EF_U32(0x0041ec00u) >> 16) + ((int32_t)EF_U32(0x0041ec04u) >> 16)) {
-            int32_t xx = (int32_t)EF_U32(0x0041ec06u) >> 16;
-            int32_t ww = (int32_t)EF_U32(0x0041ec0au) >> 16;
+        if (b == g_element_rect_y + g_element_rect_h) {
+            int32_t xx = g_element_clip_x;
+            int32_t ww = g_element_clip_w;
             guest_fn_e7a34_x((uint32_t)(b - 1), (uint32_t)(xx + ww - 1), (uint32_t)(b - 1), (uint32_t)xx, pat, c);
         }
     }
     {
-        int32_t r = ((int32_t)EF_U32(0x0041ec0au) >> 16) + ((int32_t)EF_U32(0x0041ec06u) >> 16);
-        if (r == ((int32_t)EF_U32(0x0041ec02u) >> 16) + ((int32_t)EF_U32(0x0041ebfeu) >> 16)) {
-            int32_t yy = (int32_t)EF_U32(0x0041ec08u) >> 16;
-            int32_t hh = (int32_t)EF_U32(0x0041ec0cu) >> 16;
+        int32_t r = g_element_clip_w + g_element_clip_x;
+        if (r == g_element_rect_w + g_element_rect_x) {
+            int32_t yy = g_element_clip_y;
+            int32_t hh = g_element_clip_h;
             guest_fn_e7a34_x((uint32_t)yy, (uint32_t)(r - 1), (uint32_t)(hh + yy - 1), (uint32_t)(r - 1), pat, c);
         }
     }
     if ((uint16_t)g_element_clip_y == (uint16_t)g_element_rect_y) {
-        int32_t xx = (int32_t)EF_U32(0x0041ec06u) >> 16;
-        int32_t yy = (int32_t)EF_U32(0x0041ec08u) >> 16;
-        int32_t ww = (int32_t)EF_U32(0x0041ec0au) >> 16;
+        int32_t xx = g_element_clip_x;
+        int32_t yy = g_element_clip_y;
+        int32_t ww = g_element_clip_w;
         guest_fn_e7a34_x((uint32_t)yy, (uint32_t)xx, (uint32_t)yy, (uint32_t)(ww + xx - 1), pat, c);
     }
 }
@@ -14785,14 +14785,14 @@ void draw_map_cursor_5a2d0(void)
     idx = g_tactical_layout_index;
     sh = 1u - g_tactical_display_mode;
     half = ((int32_t)EF_U32(0x00128172u + idx * 15u) >> 16) >> sh;
-    latch_values_ce328((uint32_t)((int32_t)EF_U32(0x001a6cf0u) >> 16), (uint32_t)((int32_t)EF_U32(0x001a6cf6u) >> 16),
-                       (uint32_t)(((int32_t)EF_U32(0x001a6ceeu) >> 16) - half), (uint32_t)((int32_t)EF_U32(0x001a6cf4u) >> 16));
+    latch_values_ce328((uint32_t)g_tactical_min_x, (uint32_t)g_tactical_max_x,
+                       (uint32_t)(g_tactical_min_y - half), (uint32_t)g_tactical_max_y);
     idx = g_tactical_layout_index;
     sh = 1u - g_tactical_display_mode;
     half = ((int32_t)EF_U32(0x00128172u + idx * 15u) >> 16) >> sh;
-    store_four_dwords_17cf9c((uint32_t)((int32_t)EF_U32(0x001a6cf0u) >> 16), (uint32_t)((int32_t)EF_U32(0x001a6cf6u) >> 16),
-                   (uint32_t)(((int32_t)EF_U32(0x001a6ceeu) >> 16) - half), (uint32_t)((int32_t)EF_U32(0x001a6cf4u) >> 16));
-    owner = EF_U8(g_world_grid_base + (uint32_t)((int32_t)EF_U32(0x0019bb5cu) >> 16) * 0xcau + 0x8eu);
+    store_four_dwords_17cf9c((uint32_t)g_tactical_min_x, (uint32_t)g_tactical_max_x,
+                   (uint32_t)(g_tactical_min_y - half), (uint32_t)g_tactical_max_y);
+    owner = EF_U8(g_world_grid_base + (uint32_t)g_active_grid_index * 0xcau + 0x8eu);
     fetch_entry_pair_84e3c(ef_guest_address(pos), (uint32_t)((int32_t)g_grid_secondary_selector >> 16), owner);
     d = cell_distance_at_7b16c(0u, (int32_t)pos[0], (int32_t)pos[1]);
     if (guest_fn_5cb1c_x((uint32_t)(uintptr_t)pr, (int32_t)pos[0], (int32_t)(0u - d), (int32_t)pos[1]) == 0u)
@@ -14944,9 +14944,9 @@ uint32_t land_object_9775c(ef_addr32 u)
     speed = guest_fn_ea884_x(u + 0x18u);
     memcpy(&lim, ef_guest_memory_ptr(0x0018ac6au), sizeof lim);
     if (speed < (double)lim) {
-        run_page_text_9e508((int32_t)EF_U32(0x0021448au) >> 16, 4u);
+        run_page_text_9e508(g_view_data_page, 4u);
     } else {
-        run_page_text_9e508((int32_t)EF_U32(0x0021448au) >> 16, 5u);
+        run_page_text_9e508(g_view_data_page, 5u);
         g_campaign_ended = 0u;
     }
     if (EF_U32(0x002143e8u) == 0u)
@@ -14972,22 +14972,22 @@ void click_panel_slot_4e0d0(uint32_t x, uint32_t y)
     memcpy(&hw, ef_guest_memory_ptr(0x00184d47u), sizeof hw);
     memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), sizeof den);
     hw = hw / den;
-    cx = (double)(int16_t)EF_U16(0x001a54feu);
+    cx = (double)g_picked_x;
     px = (double)(float)(int16_t)x;
     if (cx - (double)hw > px)
         return;
     if (cx + (double)hw < px)
         return;
-    cy = (double)(int16_t)EF_U16(0x001a5500u);
+    cy = (double)g_picked_y;
     py = (double)(float)(int16_t)y;
     if (cy - (double)hw > py)
         return;
     if (cy + (double)hw < py)
         return;
     slot = g_route_selected_slot;
-    EF_U16(0x001a55a2u + slot * 2u) = EF_U16(0x001a54feu);
+    EF_U16(0x001a55a2u + slot * 2u) = (uint16_t)g_picked_x;
     slot = g_route_selected_slot;
-    EF_U16(0x001a55d6u + slot * 2u) = EF_U16(0x001a5500u);
+    EF_U16(0x001a55d6u + slot * 2u) = (uint16_t)g_picked_y;
     slot = g_route_selected_slot;
     EF_U32(0x001a560au + slot * 4u) = EF_U32(0x001a5502u);
     slot = g_route_selected_slot;
@@ -15007,11 +15007,11 @@ void integrate_drift_53aec(void)
     float *q0 = (float *)ef_guest_memory_ptr(0x001a5c00u);
     float *q1 = (float *)ef_guest_memory_ptr(0x001a5bb8u);
     float *q2 = (float *)ef_guest_memory_ptr(0x001a5bbcu);
-    v1 = convert_signed_short_scale((int16_t)((int32_t)EF_U32(0x001a5bdau) >> 16));
+    v1 = convert_signed_short_scale((int16_t)EF_S16(0x001a5bdcu));
     t1 = (float)(v1 + (double)*p2);
-    v2 = convert_signed_short_scale((int16_t)((int32_t)EF_U32(0x001a5bceu) >> 16));
+    v2 = convert_signed_short_scale((int16_t)EF_S16(0x001a5bd0u));
     t2 = (float)(v2 + (double)*p1);
-    v3 = convert_signed_short_scale((int16_t)((int32_t)EF_U32(0x001a5bc2u) >> 16));
+    v3 = convert_signed_short_scale((int16_t)EF_S16(0x001a5bc4u));
     t3 = (float)(v3 + (double)*p0);
     memcpy(&b1, &t1, sizeof b1);
     memcpy(&b3, &t3, sizeof b3);
@@ -15057,12 +15057,12 @@ void measure_view_range_67d4(void)
             pt[1] = (uint32_t)((int32_t)EF_U32(rec + 8u) >> 8);
         }
     } else {
-        idx = (int32_t)EF_U32(0x0019bb5cu) >> 16;
+        idx = g_active_grid_index;
         flag = EF_U8(g_world_grid_base + (uint32_t)(idx * 0xca) + 0x8eu);
         fetch_entry_pair_84e3c(ef_guest_address(pt), (uint32_t)((int32_t)g_grid_secondary_selector >> 16), flag);
     }
-    dy = (int32_t)pt[1] - (int32_t)(uint32_t)g_player_y;
-    dx = (int32_t)pt[0] - (int32_t)(uint32_t)g_player_x;
+    dy = (int32_t)pt[1] - g_player_y;
+    dx = (int32_t)pt[0] - g_player_x;
     range = (double)approx_length_b3988((uint32_t)dx, (uint32_t)dy) * 3.0 * 0.00048828125;
     ang = (uint16_t)((uint16_t)g_info_heading - (uint16_t)g_tactical_view_yaw);
     EF_U32(0x0019722cu) = (uint32_t)(int32_t)truncate_9d72c(range);
@@ -15153,7 +15153,7 @@ void unit_damage_tick_29dd0(uint32_t ax)
     if (object_uses_secondary_grid((int16_t)ax)) {
         level = (int16_t)EF_U8(0x001264e5u + g_combat_skill_level * 5u);
     } else {
-        row = (uint32_t)(((int32_t)EF_U32(0x00126302u) >> 16) * 0xe5);
+        row = (uint32_t)(EF_S16(0x00126304u) * 0xe5);
         memcpy(&d, ef_guest_memory_ptr(0x00128637u + row), sizeof d);
         if (d > 9.0)
             d = 9.0;
@@ -15183,7 +15183,7 @@ void clear_state_block_9a348(void)
 		fill_bytes_b3fb0(rec[i], 0u, 6u);
 	EF_U16(0x0040d02cu) = 0u;
 	EF_U16(0x0040d026u) = 0u;
-	EF_U16(0x0040d02au) = 0u;
+	g_tally_history_count = 0u;
 	EF_U16(0x0040d02eu) = 0u;
 }
 
@@ -15238,21 +15238,21 @@ void draw_node_markers_44aec(uint32_t group, ef_addr32 head_addr)
 			continue;
 		have = 0;
 		if ((group_flag_positive_cc22c(0u, EF_U8(node + 9u), group) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
-			pos = g_map_sprite_sheet + (uint32_t)(((int32_t)EF_U32(0x00134445u) >> 16) * 0x280)
-				+ (uint32_t)((int32_t)EF_U32(0x00134443u) >> 16);
+			pos = g_map_sprite_sheet + (uint32_t)(EF_S16(0x00134447u) * 0x280)
+				+ (uint32_t)EF_S16(0x00134445u);
 			have = 1;
 		} else if (((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), group) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
-			pos = g_map_sprite_sheet + (uint32_t)(((int32_t)EF_U32(0x0013443cu) >> 16) * 0x280)
-				+ (uint32_t)((int32_t)EF_U32(0x0013443au) >> 16);
+			pos = g_map_sprite_sheet + (uint32_t)(EF_S16(0x0013443eu) * 0x280)
+				+ (uint32_t)EF_S16(0x0013443cu);
 			have = 1;
 		} else if ((group_flag_zero_cc1ec(0u, EF_U8(node + 9u), group) & 0xffffu) != 0u && (uint16_t)g_map_show_neutral != 0u) {
-			pos = g_map_sprite_sheet + (uint32_t)(((int32_t)EF_U32(0x0013444eu) >> 16) * 0x280)
-				+ (uint32_t)((int32_t)EF_U32(0x0013444cu) >> 16);
+			pos = g_map_sprite_sheet + (uint32_t)(EF_S16(0x00134450u) * 0x280)
+				+ (uint32_t)EF_S16(0x0013444eu);
 			have = 1;
 		}
 		if ((guest_fn_bc7ec(node) & 0xffffu) != 0u) {
-			pos = g_map_sprite_sheet + (uint32_t)(((int32_t)EF_U32(0x00134742u) >> 16) * 0x280)
-				+ (uint32_t)((int32_t)EF_U32(0x00134740u) >> 16);
+			pos = g_map_sprite_sheet + (uint32_t)(EF_S16(0x00134744u) * 0x280)
+				+ (uint32_t)EF_S16(0x00134742u);
 			have = 1;
 		}
 		if (!have)
@@ -15260,7 +15260,7 @@ void draw_node_markers_44aec(uint32_t group, ef_addr32 head_addr)
 		y = (int16_t)(0x190 - EF_U16(node + 0x1au) - 10);
 		x = (int16_t)EF_U16(node + 0x16u) - 10;
 		guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
-		if (EF_U16(0x0012656au) != 0u)
+		if (g_map_marker_labels_shown != 0u)
 			guest_fn_440f4_x(EF_U8(node + 9u), x, y, 0x14u, 0x1au, 0x280u);
 	}
 }
@@ -15302,7 +15302,7 @@ void pack_key_state_bits_1c16c(void)
 	uint8_t v;
 	int i;
 
-	if (EF_U16(0x0019843cu) != 0u && step_view_transition_913dc(0xff, 2) == 0u) {	/* EBX/ECX are not set by the original */
+	if (g_shift_held != 0u && step_view_transition_913dc(0xff, 2) == 0u) {	/* EBX/ECX are not set by the original */
 		v = EF_U8(0x002144aau);
 		for (i = 0; i < 8; i++)
 			v = (uint8_t)((v & ~(1u << i)) | ((EF_U8(a[i]) & 1u) << i));
@@ -15708,9 +15708,9 @@ uint32_t load_data_file_f6a8(ef_addr32 count_a, ef_addr32 owner_a, ef_addr32 cou
 	g_secondary_parser_text = 0u;
 	read_parser_token();
 	g_burst_zone_count = (uint16_t)read_parser_integer();
-	if ((int16_t)(uint16_t)g_burst_zone_count > 0) {
-		g_secondary_parser_text = guest_callptr_eax_ret_x(g_parser_text_allocator, (uint32_t)(int32_t)(int16_t)(uint16_t)g_burst_zone_count << 4);
-		for (i = 0; (int32_t)i < (int16_t)(uint16_t)g_burst_zone_count; i++)
+	if (g_burst_zone_count > 0) {
+		g_secondary_parser_text = guest_callptr_eax_ret_x(g_parser_text_allocator, (uint32_t)(int32_t)g_burst_zone_count << 4);
+		for (i = 0; (int32_t)i < g_burst_zone_count; i++)
 			fill_random_ef5c(g_secondary_parser_text + i * 16u);
 	}
 	close_request_9ce84(g_campaign_variable_handle);
@@ -15722,10 +15722,10 @@ void process_packets_3527c(void)
 {
 	uint32_t esi, count, idx, hdr, pay, type, st, b0, n, bit6, last, seq, e, off, len, dst;
 
-	count = EF_U8(EF_U32(0x00136b78u));
+	count = EF_U8(g_session_id_count_ptr);
 	for (esi = 0; (int32_t)esi < (int32_t)count; esi++) {
-		EF_U8(0x0019f598u) = 1u;
-		idx = EF_U8(EF_U32(0x00136b74u) + esi);
+		g_packet_received = 1u;
+		idx = EF_U8(g_session_id_list + esi);
 		hdr = EF_U32(0x00135878u + idx * 32u);
 		pay = EF_U32(0x0013587cu + idx * 32u);
 		type = EF_U16(hdr + 7u);
@@ -15737,14 +15737,14 @@ void process_packets_3527c(void)
 			guest_fn_34d94(0u);
 			continue;
 		}
-		st = EF_U8(0x0019f5a1u);
+		st = g_incoming_transfer_kind;
 		if (type == 4u) {
 			if ((st == 2u || st == 1u) && EF_U8(0x0019f5a5u) != 0u)
-				EF_U8(0x0019f5a9u) = 9u;
+				g_incoming_transfer_state = 9u;
 			continue;
 		}
 		if (st == 2u) {
-			if ((uint16_t)type != EF_U16(0x0019f586u))
+			if ((uint16_t)type != g_expected_packet_type)
 				continue;
 			if (EF_U32(0x0019f340u) == 0u) {
 				EF_U16(0x0019f58au) = EF_U16(hdr + 9u);
@@ -15754,18 +15754,18 @@ void process_packets_3527c(void)
 				memcpy_dc832(EF_U32(0x0019f340u), pay, EF_U16(0x0019f58au));
 				EF_U8(0x0019f5a5u) = 1u;
 			}
-			EF_U8(0x0019f5a9u) = 7u;
+			g_incoming_transfer_state = 7u;
 		} else if (st == 1u) {
 			if (type == 1u) {
-				if (EF_U16(0x0019f586u) == 1u) {
-					EF_U8(0x0019f5a9u) = 3u;
+				if (g_expected_packet_type == 1u) {
+					g_incoming_transfer_state = 3u;
 					EF_U32(0x0019f344u) = EF_U32(pay);
 					EF_U8(0x0019f59fu) = 1u;
 				}
-				if (EF_U16(0x0019f586u) == 2u)
-					EF_U8(0x0019f5a9u) = 3u;
+				if (g_expected_packet_type == 2u)
+					g_incoming_transfer_state = 3u;
 			}
-			if (type != 2u || EF_U16(0x0019f586u) != 2u || EF_U32(0x0019f354u) == 0u)
+			if (type != 2u || g_expected_packet_type != 2u || EF_U32(0x0019f354u) == 0u)
 				continue;
 			b0 = EF_U8(pay);
 			n = b0 & 0x3fu;
@@ -15775,14 +15775,14 @@ void process_packets_3527c(void)
 			EF_U16(0x0019f590u) = (uint16_t)seq;
 			if (seq != EF_U16(0x0019f592u)) {
 				if (seq < EF_U16(0x0019f592u) && bit6 != 0u)
-					EF_U8(0x0019f5a9u) = 7u;
+					g_incoming_transfer_state = 7u;
 				continue;
 			}
 			if (bit6 != 0u)
 				EF_U16(0x0019f588u) = (uint16_t)(n + 1u);
 			if (EF_U8(0x0019f310u + n) == 1u)
 				continue;
-			e = (uint32_t)((int32_t)EF_U32(0x001258feu) >> 16);
+			e = (uint32_t)EF_S16(0x00125900u);
 			EF_U8(0x0019f310u + n) = 1u;
 			off = n * e;
 			len = EF_U16(hdr + 9u) - 3u;
@@ -15803,13 +15803,13 @@ void process_packets_3527c(void)
 /* 0x367f0, 369 bytes. One step of the connection state machine in byte 0x19f5a9 (states 1..11, the dispatch is a jump table in the code segment). 1 sets state 4; 4 and 8 recompute the total (0xa4030) and process the received packets (0x3527c); 6 does the same and moves to state 8; 7 sends the key request for byte 0x19f5a2 (0x35220) and moves to 6; 9 starts the retry timer (state 10, ten retries in word 0x19f58e, clock into dword 0x19f338, random delay 18 + random % 10 in dword 0x19f328) and sends request 0x46; 10 recomputes the total and, once the delay has elapsed, restarts the timer, sends request 0x46 again and counts the retries down to state 11; 11 resets state, byte 0x19f5a1 and copies byte 0x19f5a0 to 0x19f5a7. When the state or byte 0x19f598 changed the state widget is refreshed (0x36340). */
 void step_connection_367f0(void)
 {
-	uint8_t state = EF_U8(0x0019f5a9u);
-	uint8_t flag = EF_U8(0x0019f598u);
+	uint8_t state = g_incoming_transfer_state;
+	uint8_t flag = g_packet_received;
 	uint32_t r;
 
 	switch (state) {
 	case 1:
-		EF_U8(0x0019f5a9u) = 4u;
+		g_incoming_transfer_state = 4u;
 		break;
 	case 4:
 	case 8:
@@ -15819,60 +15819,60 @@ void step_connection_367f0(void)
 	case 6:
 		recompute_total_a4030();
 		process_packets_3527c();
-		EF_U8(0x0019f5a9u) = 8u;
+		g_incoming_transfer_state = 8u;
 		break;
 	case 7:
 		send_key_request_35220(EF_U8(0x0019f5a2u));
-		EF_U8(0x0019f5a9u) = 6u;
+		g_incoming_transfer_state = 6u;
 		break;
 	case 9:
-		EF_U8(0x0019f5a9u) = 0xau;
-		EF_U16(0x0019f58eu) = 10u;
-		EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		g_incoming_transfer_state = 0xau;
+		g_transfer_counter = 10u;
+		g_transfer_clock = guest_read_runtime_tick();
 		r = step_generator_a45b3() & 0xffffu;
 		EF_U32(0x0019f328u) = r % 10u + 0x12u;
 		send_key_request_35220(0x46u);
 		break;
 	case 10:
 		recompute_total_a4030();
-		if (guest_read_runtime_tick() - EF_U32(0x0019f338u) > EF_U32(0x0019f328u)) {
-			EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		if (guest_read_runtime_tick() - g_transfer_clock > EF_U32(0x0019f328u)) {
+			g_transfer_clock = guest_read_runtime_tick();
 			r = step_generator_a45b3() & 0xffffu;
 			EF_U32(0x0019f328u) = r % 10u + 0x12u;
 			send_key_request_35220(0x46u);
-			EF_U16(0x0019f58eu) = (uint16_t)(EF_U16(0x0019f58eu) - 1u);
-			if (EF_U16(0x0019f58eu) == 0u)
-				EF_U8(0x0019f5a9u) = 0xbu;
+			g_transfer_counter = (uint16_t)(g_transfer_counter - 1u);
+			if (g_transfer_counter == 0u)
+				g_incoming_transfer_state = 0xbu;
 		}
 		break;
 	case 11:
-		EF_U8(0x0019f5a9u) = 0u;
-		EF_U8(0x0019f5a1u) = 0u;
-		EF_U8(0x0019f5a7u) = EF_U8(0x0019f5a0u);
+		g_incoming_transfer_state = 0u;
+		g_incoming_transfer_kind = 0u;
+		g_menu_screen_state = g_menu_screen_next_state;
 		break;
 	default:
 		break;
 	}
-	if (state != EF_U8(0x0019f5a9u) || flag != EF_U8(0x0019f598u))
+	if (state != g_incoming_transfer_state || flag != g_packet_received)
 		enable_state_widget_36340();
 }
 
 /* 0x36f84, 406 bytes. Setup-screen state machine in byte 0x19f5a8. Updates the frame delta (0xa4138), stores word 0x1357ac - 3 in word 0x125900, then runs 0x36438 when byte 0x19f5af is 1, 0x36d30 when it is 2 and otherwise steps the state: 0 -> 1; 1 queues request 0x36100 (0x12590e, 0x13, 0x44, 5, 2, 0); 2 packs the settings record (0x35c08); 3 goes to 4 when byte 0x125846 is 3, to 5 when the name at 0x125828 equals the text 0x182f7c and to 6 otherwise; 4 opens the stream 0x183260 (volume 5); 5 opens the stream named at 0x125828 (volume 6); 6 refreshes the widgets (0xaca88, 0xa4c84), applies the text 0x182f94 (byte 0x125846 equal to 3) or 0x182fa0 (0xa4d90) and sets byte 0x41f2e8. When the state changed the label widget (key 0x182fa8 in the dialog named 0x1830f8) is bound to the state text (0x130fde, 0x130ff1, none, 0x13101f, 0x13100a, 0x130fa8 for states 1..6). */
 void step_setup_screen_36f84(void)
 {
-	uint8_t saved = EF_U8(0x0019f5a8u);
+	uint8_t saved = g_setup_screen_state;
 	uint32_t dlg, widget, text;
 
 	update_frame_delta_a4138();
 	EF_U16(0x00125900u) = (uint16_t)(EF_U16(0x001357acu) - 3u);
-	if (EF_U8(0x0019f5afu) == 1u) {
+	if (g_outgoing_transfer_kind == 1u) {
 		step_host_transfer_36438();
-	} else if (EF_U8(0x0019f5afu) == 2u) {
+	} else if (g_outgoing_transfer_kind == 2u) {
 		step_lobby_36d30();
 	} else {
-		switch (EF_U8(0x0019f5a8u)) {
+		switch (g_setup_screen_state) {
 		case 0:
-			EF_U8(0x0019f5a8u) = 1u;
+			g_setup_screen_state = 1u;
 			break;
 		case 1:
 			queue_request_36100(0x0012590eu, 0x13u, 0x44u, 5u, 2u, 0u);
@@ -15882,11 +15882,11 @@ void step_setup_screen_36f84(void)
 			break;
 		case 3:
 			if (g_frontend_connection_mode == 3u)
-				EF_U8(0x0019f5a8u) = 4u;
+				g_setup_screen_state = 4u;
 			else if (guest_strcmp(0x00125828u, 0x00182f7cu) == 0u)
-				EF_U8(0x0019f5a8u) = 5u;
+				g_setup_screen_state = 5u;
 			else
-				EF_U8(0x0019f5a8u) = 6u;
+				g_setup_screen_state = 6u;
 			break;
 		case 4:
 			open_stream_36054(0x00183260u, 5u);
@@ -15904,11 +15904,11 @@ void step_setup_screen_36f84(void)
 			break;
 		}
 	}
-	if (saved != EF_U8(0x0019f5a8u)) {
+	if (saved != g_setup_screen_state) {
 		dlg = find_named_or_abort_a46cc(0x001830f8u);
 		widget = find_widget_checked_a78bc(dlg, 0x00182fa8u);
 		if (widget != 0u) {
-			switch (EF_U8(0x0019f5a8u)) {
+			switch (g_setup_screen_state) {
 			case 1: text = 0x00130fdeu; break;
 			case 2: text = 0x00130ff1u; break;
 			case 4: text = 0x0013101fu; break;
@@ -15924,21 +15924,21 @@ void step_setup_screen_36f84(void)
 /* 0x35590, 438 bytes. Menu-screen state machine in byte 0x19f5a7, the client twin of 0x36f84. Stores word 0x1357ac - 3 in word 0x125900, updates the frame delta (0xa4138) and clears bytes 0x19f598 and 0x19f599, then runs 0x36ad8 when byte 0x19f5a1 is 1, the connection step 0x367f0 when it is 2 and otherwise steps the state: 0 -> 1 and shows the status (0x34a38); 1 arms timer 0x45 for 6 ticks with flag 2 (0x35748); 2 unpacks the settings at dword 0x19f340 (0x3519c), commits the mode selection (0x35b2c), mirrors the reference state (0x37294), sets byte 0x19f5ab and goes to 3 (byte 0x125846 equal to 3), 4 (name 0x125828 equals the text 0x182f7c) or 5; 3 opens stream 0x182f88 (mode 4) and 4 opens the stream named at 0x125828 (mode 5) with 0x369fc; 5 refreshes the widgets (0xaca88, 0xa4c84), applies the text 0x182f94 or 0x182fa0 (0xa4d90), sets byte 0x41f2e8 and runs 0xabe44 on 0x182f2c. When the state changed the label widget (key 0x182fa8 in the dialog named 0x182fb0) is bound to the state text (0x130f5c, 0x130f78, 0x131030, 0x130f92, 0x130fa8 for states 1..5). */
 void step_menu_screen_35590(void)
 {
-	uint8_t saved = EF_U8(0x0019f5a7u);
+	uint8_t saved = g_menu_screen_state;
 	uint32_t dlg, widget, text;
 
 	EF_U16(0x00125900u) = (uint16_t)(EF_U16(0x001357acu) - 3u);
 	update_frame_delta_a4138();
-	EF_U8(0x0019f598u) = 0u;
+	g_packet_received = 0u;
 	EF_U8(0x0019f599u) = 0u;
-	if (EF_U8(0x0019f5a1u) == 1u) {
+	if (g_incoming_transfer_kind == 1u) {
 		step_transfer_36ad8();
-	} else if (EF_U8(0x0019f5a1u) == 2u) {
+	} else if (g_incoming_transfer_kind == 2u) {
 		step_connection_367f0();
 	} else {
-		switch (EF_U8(0x0019f5a7u)) {
+		switch (g_menu_screen_state) {
 		case 0:
-			EF_U8(0x0019f5a7u) = 1u;
+			g_menu_screen_state = 1u;
 			show_status_34a38();
 			break;
 		case 1:
@@ -15950,11 +15950,11 @@ void step_menu_screen_35590(void)
 			mirror_reference_state();
 			EF_U8(0x0019f5abu) = 1u;
 			if (g_frontend_connection_mode == 3u)
-				EF_U8(0x0019f5a7u) = 3u;
+				g_menu_screen_state = 3u;
 			else if (guest_strcmp(0x00125828u, 0x00182f7cu) == 0u)
-				EF_U8(0x0019f5a7u) = 4u;
+				g_menu_screen_state = 4u;
 			else
-				EF_U8(0x0019f5a7u) = 5u;
+				g_menu_screen_state = 5u;
 			break;
 		case 3:
 			open_stream_369fc(0x00182f88u, 4u);
@@ -15973,11 +15973,11 @@ void step_menu_screen_35590(void)
 			break;
 		}
 	}
-	if (saved != EF_U8(0x0019f5a7u)) {
+	if (saved != g_menu_screen_state) {
 		dlg = find_named_or_abort_a46cc(0x00182fb0u);
 		widget = find_widget_checked_a78bc(dlg, 0x00182fa8u);
 		if (widget != 0u) {
-			switch (EF_U8(0x0019f5a7u)) {
+			switch (g_menu_screen_state) {
 			case 1: text = 0x00130f5cu; break;
 			case 2: text = 0x00130f78u; break;
 			case 3: text = 0x00131030u; break;
@@ -15993,8 +15993,8 @@ void step_menu_screen_35590(void)
 /* 0x36ad8, 564 bytes. Transfer-side connection state machine in byte 0x19f5a9 (states 2..11 through a jump table; 6 and 8 do nothing). 2 recomputes the total (0xa4030), processes the packets (0x3527c) and moves to 3 once byte 0x19f59f is set; 3 sends request 0x47 and moves to 5; 4 recomputes, processes the packets and, when byte 0x19f59f is exactly 1, moves to 7, writes the received block to the handle in dword 0x19f35c (0xa7a1c; length dword 0x19f33c, buffer dword 0x19f354), adds the length to dword 0x19f32c, resets the transfer state (0x35528) and rescales the progress widgets (0x35de0) by 0x19f32c / dword 0x19f344; 5 resets the transfer state, clears word 0x19f592, goes to 4 and sets word 0x19f586 = 2; 7 sends request 0x48 and moves to 4; 9 clears the progress (0x35de0 with 0), closes the handle in dword 0x19f35c (0xa7990) when byte 0x19f59e is set, then starts the retry timer exactly as 0x367f0; 10 is the retry step of 0x367f0; 11 resets the state, byte 0x19f5a1, copies 0x19f5a0 to 0x19f5a7 and refreshes the buttons (0x369ac). The state widget is refreshed (0x36340) when the state or byte 0x19f598 changed. */
 void step_transfer_36ad8(void)
 {
-	uint8_t state = EF_U8(0x0019f5a9u);
-	uint8_t flag = EF_U8(0x0019f598u);
+	uint8_t state = g_incoming_transfer_state;
+	uint8_t flag = g_packet_received;
 	uint32_t r;
 	double ratio, d;
 
@@ -16003,17 +16003,17 @@ void step_transfer_36ad8(void)
 		recompute_total_a4030();
 		process_packets_3527c();
 		if (EF_U8(0x0019f59fu) != 0u)
-			EF_U8(0x0019f5a9u) = 3u;
+			g_incoming_transfer_state = 3u;
 		break;
 	case 3:
 		send_key_request_35220(0x47u);
-		EF_U8(0x0019f5a9u) = 5u;
+		g_incoming_transfer_state = 5u;
 		break;
 	case 4:
 		recompute_total_a4030();
 		process_packets_3527c();
 		if (EF_U8(0x0019f59fu) == 1u) {
-			EF_U8(0x0019f5a9u) = 7u;
+			g_incoming_transfer_state = 7u;
 			guest_fn_a7a1c(g_session_first_handle, EF_U32(0x0019f33cu), EF_U32(0x0019f354u));
 			EF_U32(0x0019f32cu) += EF_U32(0x0019f33cu);
 			reset_state_35528();
@@ -16024,12 +16024,12 @@ void step_transfer_36ad8(void)
 	case 5:
 		reset_state_35528();
 		EF_U16(0x0019f592u) = 0u;
-		EF_U8(0x0019f5a9u) = 4u;
-		EF_U16(0x0019f586u) = 2u;
+		g_incoming_transfer_state = 4u;
+		g_expected_packet_type = 2u;
 		break;
 	case 7:
 		send_key_request_35220(0x48u);
-		EF_U8(0x0019f5a9u) = 4u;
+		g_incoming_transfer_state = 4u;
 		break;
 	case 9:
 		d = 0.0;
@@ -16038,130 +16038,130 @@ void step_transfer_36ad8(void)
 			g_session_first_handle_owned = 0u;
 			close_handle_a7990(g_session_first_handle);
 		}
-		EF_U8(0x0019f5a9u) = 0xau;
-		EF_U16(0x0019f58eu) = 10u;
-		EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		g_incoming_transfer_state = 0xau;
+		g_transfer_counter = 10u;
+		g_transfer_clock = guest_read_runtime_tick();
 		r = step_generator_a45b3() & 0xffffu;
 		EF_U32(0x0019f328u) = r % 10u + 0x12u;
 		send_key_request_35220(0x46u);
 		break;
 	case 10:
 		recompute_total_a4030();
-		if (guest_read_runtime_tick() - EF_U32(0x0019f338u) > EF_U32(0x0019f328u)) {
-			EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		if (guest_read_runtime_tick() - g_transfer_clock > EF_U32(0x0019f328u)) {
+			g_transfer_clock = guest_read_runtime_tick();
 			r = step_generator_a45b3() & 0xffffu;
 			EF_U32(0x0019f328u) = r % 10u + 0x12u;
 			send_key_request_35220(0x46u);
-			EF_U16(0x0019f58eu) = (uint16_t)(EF_U16(0x0019f58eu) - 1u);
-			if (EF_U16(0x0019f58eu) == 0u)
-				EF_U8(0x0019f5a9u) = 0xbu;
+			g_transfer_counter = (uint16_t)(g_transfer_counter - 1u);
+			if (g_transfer_counter == 0u)
+				g_incoming_transfer_state = 0xbu;
 		}
 		break;
 	case 11:
-		EF_U8(0x0019f5a9u) = 0u;
-		EF_U8(0x0019f5a1u) = 0u;
-		EF_U8(0x0019f5a7u) = EF_U8(0x0019f5a0u);
+		g_incoming_transfer_state = 0u;
+		g_incoming_transfer_kind = 0u;
+		g_menu_screen_state = g_menu_screen_next_state;
 		set_buttons_369ac();
 		break;
 	default:
 		break;
 	}
-	if (state != EF_U8(0x0019f5a9u) || flag != EF_U8(0x0019f598u))
+	if (state != g_incoming_transfer_state || flag != g_packet_received)
 		enable_state_widget_36340();
 }
 
 /* 0x36d30, 543 bytes. Host-lobby state machine in byte 0x19f5aa (states 1..9 through a jump table; 2, 3 and 4 do nothing). 1 -> 5; 5 marks the slot (0x35cc8), moves to 6 and issues the request in dword 0x19f34c with the size in word 0x19f350 (0xa3eac between idle callbacks 0xa41a0) and stamps the clock into dword 0x19f338; 6 recomputes the total (0xa4030), marks the matching slots (0x35f04) and, while the count word 0x19f58e is below the high half of dword 0x1357ae, waits 16 ticks before incrementing dword 0x19f358 and moving to 7, otherwise syncs the list (0x363c4) and moves to 8; 7 re-issues the request, stamps the clock, syncs the list and returns to 6; 8 with byte 0x19f5ad set sends the 11-byte request at 0x125903 (word 0x1357b2 = 4, byte 0x19f5a6 = 0x46, counter word 0x19f596 cleared) and moves to 9, otherwise ends the lobby (state 0, byte 0x19f5af cleared, byte 0x19f5a8 = byte 0x19f5ac); 9 resends the request every 16 ticks until byte 0x12583a players have joined or the counter exceeds 30, then ends the lobby the same way. When the state changed the state widget is refreshed (0x362c4). */
 void step_lobby_36d30(void)
 {
-	uint8_t state = EF_U8(0x0019f5aau);
+	uint8_t state = g_outgoing_transfer_state;
 	int32_t limit;
 
 	switch (state) {
 	case 1:
-		EF_U8(0x0019f5aau) = 5u;
+		g_outgoing_transfer_state = 5u;
 		break;
 	case 5:
 		mark_slot_35cc8();
-		EF_U8(0x0019f5aau) = 6u;
+		g_outgoing_transfer_state = 6u;
 		run_idle_callback_a41a0();
-		guest_fn_a3eac_args(EF_U32(0x0019f34cu), EF_U16(0x0019f350u));
+		guest_fn_a3eac_args(g_outgoing_buffer, EF_U16(0x0019f350u));
 		run_idle_callback_a41a0();
-		EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		g_transfer_clock = guest_read_runtime_tick();
 		break;
 	case 6:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		limit = (int32_t)EF_U32(0x001357aeu) >> 16;
-		if ((int32_t)EF_U16(0x0019f58eu) < limit) {
-			if (guest_read_runtime_tick() - EF_U32(0x0019f338u) > 0xfu) {
+		limit = g_dialog_active_index_count;
+		if ((int32_t)g_transfer_counter < limit) {
+			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu) {
 				EF_U32(0x0019f358u) += 1u;
-				EF_U8(0x0019f5aau) = 7u;
+				g_outgoing_transfer_state = 7u;
 			}
 		} else {
 			sync_list_363c4();
-			EF_U8(0x0019f5aau) = 8u;
+			g_outgoing_transfer_state = 8u;
 		}
 		break;
 	case 7:
 		run_idle_callback_a41a0();
-		guest_fn_a3eac_args(EF_U32(0x0019f34cu), EF_U16(0x0019f350u));
+		guest_fn_a3eac_args(g_outgoing_buffer, EF_U16(0x0019f350u));
 		run_idle_callback_a41a0();
-		EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		g_transfer_clock = guest_read_runtime_tick();
 		sync_list_363c4();
-		EF_U8(0x0019f5aau) = 6u;
+		g_outgoing_transfer_state = 6u;
 		break;
 	case 8:
 		if (EF_U8(0x0019f5adu) != 0u) {
 			mark_slot_35cc8();
-			EF_U16(0x001357b2u) = 4u;
-			EF_U8(0x0019f5a6u) = 0x46u;
+			g_outgoing_packet_type = 4u;
+			g_outgoing_packet_key = 0x46u;
 			run_idle_callback_a41a0();
 			guest_fn_a3eac_args(0x00125903u, 0xbu);
 			run_idle_callback_a41a0();
-			EF_U32(0x0019f338u) = guest_read_runtime_tick();
+			g_transfer_clock = guest_read_runtime_tick();
 			EF_U16(0x0019f596u) = 0u;
-			EF_U8(0x0019f5aau) = 9u;
+			g_outgoing_transfer_state = 9u;
 		} else {
-			EF_U8(0x0019f5aau) = 0u;
-			EF_U8(0x0019f5afu) = 0u;
-			EF_U8(0x0019f5a8u) = EF_U8(0x0019f5acu);
+			g_outgoing_transfer_state = 0u;
+			g_outgoing_transfer_kind = 0u;
+			g_setup_screen_state = g_setup_screen_next_state;
 		}
 		break;
 	case 9:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		if ((int32_t)EF_U16(0x0019f58eu) < (int32_t)g_external_grid_count) {
-			if (guest_read_runtime_tick() - EF_U32(0x0019f338u) > 0xfu) {
+		if ((int32_t)g_transfer_counter < (int32_t)g_external_grid_count) {
+			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu) {
 				uint16_t old;
 				run_idle_callback_a41a0();
 				guest_fn_a3eac_args(0x00125903u, 0xbu);
 				run_idle_callback_a41a0();
-				EF_U32(0x0019f338u) = guest_read_runtime_tick();
+				g_transfer_clock = guest_read_runtime_tick();
 				old = EF_U16(0x0019f596u);
 				EF_U16(0x0019f596u) = (uint16_t)(old + 1u);
 				if (old > 0x1eu) {
-					EF_U8(0x0019f5aau) = 0u;
-					EF_U8(0x0019f5afu) = 0u;
-					EF_U8(0x0019f5a8u) = EF_U8(0x0019f5acu);
+					g_outgoing_transfer_state = 0u;
+					g_outgoing_transfer_kind = 0u;
+					g_setup_screen_state = g_setup_screen_next_state;
 				}
 			}
 		} else {
-			EF_U8(0x0019f5aau) = 0u;
-			EF_U8(0x0019f5afu) = 0u;
-			EF_U8(0x0019f5a8u) = EF_U8(0x0019f5acu);
+			g_outgoing_transfer_state = 0u;
+			g_outgoing_transfer_kind = 0u;
+			g_setup_screen_state = g_setup_screen_next_state;
 		}
 		break;
 	default:
 		break;
 	}
-	if (state != EF_U8(0x0019f5aau))
+	if (state != g_outgoing_transfer_state)
 		enable_state_widget_362c4();
 }
 
 /* 0x36438, 905 bytes. Host-side transfer state machine in byte 0x19f5aa (states 2..9 through a jump table). 2 saves dword 0x19f350 in 0x19f324, marks the slot (0x35cc8), sets word 0x1357b2 = 1 and byte 0x19f5a6 = 0x47, sends the 4-byte request at 0x19f324 (0xa3eac between idle callbacks 0xa41a0), stamps the clock into 0x19f338 and moves to 4; 4 recomputes the total (0xa4030) and marks the matching slots (0x35f04) and, while word 0x19f58e is below byte 0x12583a, waits 16 ticks and moves to 3 (else syncs the list 0x363c4 and moves to 5); 3 resends the request, syncs the list and returns to 4; 5 reads the next block from the handle in dword 0x19f360 (0xa79d4, size = high half of dword 0x1258fe * 8, buffer dword 0x19f34c), keeps the length in dword 0x19f368, subtracts it from the remaining count 0x19f350 and sends the packets (0x3617c); 6 waits for the receivers as in 0x36d30 and then either, with nothing left, closes the handle (0xa7990), clears byte 0x19f5a3, frees the buffer (0xe2af4), clears the progress and moves to 8 or increments word 0x19f594, shows the progress (0x35de0, (total - remaining) / total) and returns to 5; 7 resends the packets and syncs; 8 and 9 end the transfer like the lobby states 8 and 9 of 0x36d30 (state 9 also refreshes the buttons 0x36004 when it ends). The state widget is refreshed (0x362c4) when the state changed. */
 void step_host_transfer_36438(void)
 {
-	uint8_t state = EF_U8(0x0019f5aau);
+	uint8_t state = g_outgoing_transfer_state;
 	int32_t remaining;
 	uint32_t n;
 	uint16_t old;
@@ -16169,120 +16169,120 @@ void step_host_transfer_36438(void)
 
 	switch (state) {
 	case 2:
-		EF_U32(0x0019f324u) = EF_U32(0x0019f350u);
+		EF_U32(0x0019f324u) = g_outgoing_length;
 		mark_slot_35cc8();
-		EF_U16(0x001357b2u) = 1u;
-		EF_U8(0x0019f5a6u) = 0x47u;
-		EF_U8(0x0019f5aau) = 4u;
+		g_outgoing_packet_type = 1u;
+		g_outgoing_packet_key = 0x47u;
+		g_outgoing_transfer_state = 4u;
 		run_idle_callback_a41a0();
 		guest_fn_a3eac_args(0x0019f324u, 4u);
 		run_idle_callback_a41a0();
-		EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		g_transfer_clock = guest_read_runtime_tick();
 		break;
 	case 4:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		if ((int32_t)EF_U16(0x0019f58eu) < (int32_t)g_external_grid_count) {
-			if (guest_read_runtime_tick() - EF_U32(0x0019f338u) > 0xfu)
-				EF_U8(0x0019f5aau) = 3u;
+		if ((int32_t)g_transfer_counter < (int32_t)g_external_grid_count) {
+			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu)
+				g_outgoing_transfer_state = 3u;
 		} else {
 			sync_list_363c4();
-			EF_U8(0x0019f5aau) = 5u;
+			g_outgoing_transfer_state = 5u;
 		}
 		break;
 	case 3:
 		run_idle_callback_a41a0();
 		guest_fn_a3eac_args(0x0019f324u, 4u);
 		run_idle_callback_a41a0();
-		EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		g_transfer_clock = guest_read_runtime_tick();
 		sync_list_363c4();
-		EF_U8(0x0019f5aau) = 4u;
+		g_outgoing_transfer_state = 4u;
 		break;
 	case 5:
-		EF_U16(0x001357b2u) = 2u;
-		n = guest_fn_a79d4_ret(g_session_second_handle, (uint32_t)(((int32_t)EF_U32(0x001258feu) >> 16) << 3), EF_U32(0x0019f34cu));
+		g_outgoing_packet_type = 2u;
+		n = guest_fn_a79d4_ret(g_session_second_handle, (uint32_t)(EF_S16(0x00125900u) << 3), g_outgoing_buffer);
 		EF_U32(0x0019f368u) = n;
-		EF_U32(0x0019f350u) = EF_U32(0x0019f350u) - n;
+		g_outgoing_length = g_outgoing_length - n;
 		recompute_total_a4030();
 		mark_slot_35cc8();
-		send_packets_3617c(EF_U32(0x0019f368u), EF_U32(0x0019f350u));
-		EF_U32(0x0019f338u) = guest_read_runtime_tick();
+		send_packets_3617c(EF_U32(0x0019f368u), g_outgoing_length);
+		g_transfer_clock = guest_read_runtime_tick();
 		break;
 	case 6:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		if ((int32_t)EF_U16(0x0019f58eu) < ((int32_t)EF_U32(0x001357aeu) >> 16)) {
-			if (guest_read_runtime_tick() - EF_U32(0x0019f338u) > 0xfu) {
-				EF_U8(0x0019f5aau) = 7u;
+		if ((int32_t)g_transfer_counter < g_dialog_active_index_count) {
+			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu) {
+				g_outgoing_transfer_state = 7u;
 				EF_U32(0x0019f358u) += 1u;
 			}
 			break;
 		}
 		sync_list_363c4();
-		remaining = (int32_t)EF_U32(0x0019f350u);
+		remaining = (int32_t)g_outgoing_length;
 		if (remaining <= 0) {
 			close_handle_a7990(g_session_second_handle);
 			g_session_second_handle_owned = 0u;
-			arena_free_e2af4(EF_U32(0x0019f34cu));
-			EF_U8(0x0019f5aau) = 8u;
+			arena_free_e2af4(g_outgoing_buffer);
+			g_outgoing_transfer_state = 8u;
 			rescale_dialog_widgets_35de0(0.0);
 		} else {
 			ratio = (double)(uint32_t)(EF_U32(0x0019f348u) - (uint32_t)remaining) / (double)EF_U32(0x0019f348u);
-			EF_U8(0x0019f5aau) = 5u;
+			g_outgoing_transfer_state = 5u;
 			EF_U16(0x0019f594u) = (uint16_t)(EF_U16(0x0019f594u) + 1u);
 			rescale_dialog_widgets_35de0(ratio);
 		}
 		break;
 	case 7:
-		send_packets_3617c(EF_U32(0x0019f368u), EF_U32(0x0019f350u));
+		send_packets_3617c(EF_U32(0x0019f368u), g_outgoing_length);
 		sync_list_363c4();
 		break;
 	case 8:
 		if (EF_U8(0x0019f5adu) != 0u) {
 			mark_slot_35cc8();
-			EF_U16(0x001357b2u) = 4u;
-			EF_U8(0x0019f5a6u) = 0x46u;
+			g_outgoing_packet_type = 4u;
+			g_outgoing_packet_key = 0x46u;
 			run_idle_callback_a41a0();
 			guest_fn_a3eac_args(0x00125903u, 0xbu);
 			run_idle_callback_a41a0();
-			EF_U32(0x0019f338u) = guest_read_runtime_tick();
+			g_transfer_clock = guest_read_runtime_tick();
 			EF_U16(0x0019f596u) = 0u;
-			EF_U8(0x0019f5aau) = 9u;
+			g_outgoing_transfer_state = 9u;
 		} else {
-			EF_U8(0x0019f5aau) = 0u;
-			EF_U8(0x0019f5afu) = 0u;
-			EF_U8(0x0019f5a8u) = EF_U8(0x0019f5acu);
+			g_outgoing_transfer_state = 0u;
+			g_outgoing_transfer_kind = 0u;
+			g_setup_screen_state = g_setup_screen_next_state;
 		}
 		break;
 	case 9:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		if ((int32_t)EF_U16(0x0019f58eu) < (int32_t)g_external_grid_count) {
-			if (guest_read_runtime_tick() - EF_U32(0x0019f338u) > 0xfu) {
+		if ((int32_t)g_transfer_counter < (int32_t)g_external_grid_count) {
+			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu) {
 				run_idle_callback_a41a0();
 				guest_fn_a3eac_args(0x00125903u, 0xbu);
 				run_idle_callback_a41a0();
-				EF_U32(0x0019f338u) = guest_read_runtime_tick();
+				g_transfer_clock = guest_read_runtime_tick();
 				old = EF_U16(0x0019f596u);
 				EF_U16(0x0019f596u) = (uint16_t)(old + 1u);
 				if (old > 0x1eu) {
-					EF_U8(0x0019f5aau) = 0u;
-					EF_U8(0x0019f5afu) = 0u;
-					EF_U8(0x0019f5a8u) = EF_U8(0x0019f5acu);
+					g_outgoing_transfer_state = 0u;
+					g_outgoing_transfer_kind = 0u;
+					g_setup_screen_state = g_setup_screen_next_state;
 					set_buttons_36004();
 				}
 			}
 		} else {
-			EF_U8(0x0019f5aau) = 0u;
-			EF_U8(0x0019f5afu) = 0u;
-			EF_U8(0x0019f5a8u) = EF_U8(0x0019f5acu);
+			g_outgoing_transfer_state = 0u;
+			g_outgoing_transfer_kind = 0u;
+			g_setup_screen_state = g_setup_screen_next_state;
 			set_buttons_36004();
 		}
 		break;
 	default:
 		break;
 	}
-	if (state != EF_U8(0x0019f5aau))
+	if (state != g_outgoing_transfer_state)
 		enable_state_widget_362c4();
 }
 
@@ -16294,7 +16294,7 @@ uint32_t find_session_entry_a312c(uint32_t packet)
 	int32_t cnt;
 
 	packet &= 0xffffu;
-	cnt = (int32_t)EF_U32(0x001357aeu) >> 16;
+	cnt = g_dialog_active_index_count;
 	for (i = 0; (int32_t)(i & 0xffffu) < cnt; i++) {
 		ent = EF_U32(0x001368bcu + (i & 0xffffu) * 4u);
 		if ((EF_U8(ent + 0x1cu) & 1u) == 0u)
@@ -16314,12 +16314,12 @@ uint32_t find_session_entry_a312c(uint32_t packet)
 		return (uint32_t)(int32_t)(int16_t)a & 0xffffu;
 	}
 	if (a == -1 && b == -1) {
-		n = (uint32_t)((int32_t)EF_U32(0x001357aeu) >> 16);
+		n = (uint32_t)g_dialog_active_index_count;
 		if ((int32_t)n < (int32_t)EF_U16(0x001357b4u)) {
 			ent = EF_U32(0x001368bcu + n * 4u);
 			name = EF_U32(0x0013587cu + packet * 32u) + 6u;
 			copy_blocks_e9a24(0x21u, name, ent);
-			n = (uint32_t)((int32_t)EF_U32(0x001357aeu) >> 16);
+			n = (uint32_t)g_dialog_active_index_count;
 			EF_U8(EF_U32(0x001368bcu + n * 4u) + 0x1cu) |= 1u;
 			EF_U8(EF_U32(0x001368bcu + n * 4u) + 0x1cu) |= 2u;
 			old = (uint16_t)g_tactical_lookup_count;
@@ -16349,8 +16349,8 @@ uint32_t discover_session_a2f70(void)
 					continue;
 				g_comms_initial_clock_dx = EF_U16(desc + 0xbu);
 				g_comms_initial_tick = guest_read_runtime_tick() - g_comms_initial_clock_dx;
-				EF_U16(0x001357aeu) = EF_U16(pay + 8u);
-				format_entry_a2e90(EF_U16(0x001357aeu));
+				g_local_machine_id = EF_U16(pay + 8u);
+				format_entry_a2e90(g_local_machine_id);
 				EF_U8(0x001357c9u) = 1u;
 				found = 1;
 				g_tactical_lookup_count = (int16_t)(uint16_t)EF_U8(desc + 5u);
@@ -16488,7 +16488,7 @@ void select_first_entry_487c(void)
 	g_hiscore_new_rank = (uint16_t)num;
 	if (num < 0)
 		guest_callptr1_x(g_gui_error_hook, 0x0017f6f4u);
-	num = (int16_t)(uint16_t)g_hiscore_new_rank;
+	num = g_hiscore_new_rank;
 	EF_U8(0x001970b8u + (uint32_t)((int32_t)num * 25)) = g_difficulty;
 	guest_fn_40dc_x(0u);
 	guest_fn_42a4_x();
@@ -16530,7 +16530,7 @@ void load_saved_state_a99c0(uint32_t number)
 	}
 	load_flow_stream_aaa50(h);
 	close_request_9ce84(h);
-	EF_U32(0x004191f8u) = g_parser_group_head;
+	g_current_menu_strip = g_parser_group_head;
 	g_parser_state_1371ed = 2u;
 }
 
@@ -16627,9 +16627,9 @@ void latch_box_69540(ef_addr32 first, ef_addr32 second)
 	idx = (int16_t)cursor_word_at_2();
 	EF_U32(0x001282e0u) = (uint32_t)idx;
 	if (idx != -1
-	    && (test_indexed_object_bit((int16_t)((int32_t)EF_U32(0x001f6f48u) >> 16), (uint16_t)((int32_t)EF_U32(0x001282deu) >> 16)) & 0xffu) != 0u
+	    && (test_indexed_object_bit((int16_t)g_current_weapon, (uint16_t)EF_S16(0x001282e0u)) & 0xffu) != 0u
 	    && EF_U16(0x001f6ef5u + (uint32_t)(idx * 3)) == 0u)
-		set_page_word_e7c50((int32_t)g_object_pair_root_packed >> 16, (int32_t)EF_U32(0x001f6f40u) >> 16, (uint32_t)((int32_t)EF_U32(0x001282deu) >> 16));
+		set_page_word_e7c50((int32_t)g_object_pair_root_packed >> 16, EF_S16(0x001f6f42u), (uint32_t)EF_S16(0x001282e0u));
 	EF_U32(0x001282e0u) = 0xffffffffu;
 }
 
@@ -16665,7 +16665,7 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 			}
 		}
 		steps++;
-		if ((int32_t)(int16_t)steps > ((int32_t)EF_U32(0x00211adeu) >> 16) * 2)
+		if ((int32_t)(int16_t)steps > g_scene_node_count * 2)
 			return 0u;
 		if ((uint16_t)remembered == EF_U16(unit + 0x16au) || found != 0u
 		    || ((int32_t)EF_U32(unit + 0x168u) >> 16) == 0xff)
@@ -16748,13 +16748,13 @@ void apply_selection_69374(ef_addr32 first, ef_addr32 second)
 	EF_U32(0x001282e0u) = (uint32_t)idx;
 	if (idx == -1)
 		return;
-	slot = (int32_t)EF_U32(0x001f6f48u) >> 16;
-	tgt = (int32_t)EF_U32(0x001282deu) >> 16;
+	slot = g_current_weapon;
+	tgt = EF_S16(0x001282e0u);
 	if ((test_indexed_object_bit((int16_t)slot, (uint16_t)tgt) & 0xffu) != 0u) {
 		if ((uint16_t)g_weapon_page_flag != 0u) {
 			if (slot == 0x1d && (test_indexed_object_bit(0x1e, (uint16_t)tgt) & 0xffu) != 0u) {
 				g_current_weapon = 0x1eu;
-				assign_slot_68a60(tgt, (int32_t)EF_U32(0x0012cd86u) >> 16);
+				assign_slot_68a60(tgt, EF_S16(0x0012cd88u));
 				g_current_weapon = 0x1du;
 			} else {
 				assign_slot_68a60(tgt, (int32_t)EF_U32((uint32_t)slot * 145u + 0x0012bc88u) >> 16);
@@ -16802,7 +16802,7 @@ void update_cursor_window_69740(void)
 	transform_point_69680(ef_guest_address(pt), ef_guest_address(pt + 8), (int16_t)y, (int16_t)x);
 	for (i = 0; i < 13; i++)
 		set_page_word_e7c50((int32_t)unit, -1, (uint32_t)i);
-	assign_page_words_68e84((uint32_t)((int32_t)EF_U32(0x001f6f48u) >> 16));
+	assign_page_words_68e84((uint32_t)g_current_weapon);
 	for (i = 0; i < 13; i++) {
 		if (EF_U8(0x001f6ef4u + (uint32_t)(i * 3)) == 0u || EF_U16(0x001f6ef5u + (uint32_t)(i * 3)) == 0u)
 			continue;
@@ -16822,15 +16822,15 @@ void refresh_slot_list_69d10(void)
 {
 	uint32_t mode = g_frontend_connection_mode, p, i, k, row;
 	int32_t hi_players;
-	uint32_t w34 = (uint32_t)((int32_t)EF_U32(0x001f6f34u) >> 16);
-	uint32_t w30 = (uint32_t)((int32_t)EF_U32(0x001f6f30u) >> 16);
-	uint32_t w2e = (uint32_t)((int32_t)EF_U32(0x001f6f2eu) >> 16);
-	uint32_t w32 = (uint32_t)((int32_t)EF_U32(0x001f6f32u) >> 16);
+	uint32_t w34 = (uint32_t)EF_S16(0x001f6f36u);
+	uint32_t w30 = (uint32_t)EF_S16(0x001f6f32u);
+	uint32_t w2e = (uint32_t)EF_S16(0x001f6f30u);
+	uint32_t w32 = (uint32_t)EF_S16(0x001f6f34u);
 
 	if (mode != 3u) {
 		i = 0;
 		for (p = g_group_list_head; p != 0u; p = EF_U32(p + 4u), i++) {
-			hi_players = (int32_t)EF_U32(0x001357aeu) >> 16;
+			hi_players = g_dialog_active_index_count;
 			if (!(mode == 1u || i == 0u || (hi_players > 4 && i == 1u)))
 				continue;
 			row = EF_U32(p + 0x13u) + g_reference_mirror[2] * 0x7cu;
@@ -16846,7 +16846,7 @@ void refresh_slot_list_69d10(void)
 	}
 	i = 0;
 	p = g_group_list_head;
-	while (p != 0u && (int32_t)i < ((int32_t)EF_U32(0x00125833u) >> 16)) {
+	while (p != 0u && (int32_t)i < EF_S16(0x00125835u)) {
 		p = EF_U32(p + 4u);
 		i++;
 	}
@@ -16859,7 +16859,7 @@ void refresh_slot_list_69d10(void)
 		else
 			EF_U8(row + k + 0x55u) = (uint8_t)tfx2_weapon_type_8ac64((int32_t)EF_U32(0x001f6ef1u + k * 3u) >> 24);
 	}
-	guest_fn_b3168_x(0x00186348u, 0x00137960u, 0x00137970u, 0x00137958u, (uint32_t)((int32_t)EF_U32(0x0041f31eu) >> 16), w32, w2e, w30, w34);
+	guest_fn_b3168_x(0x00186348u, 0x00137960u, 0x00137970u, 0x00137958u, (uint32_t)EF_S16(0x0041f320u), w32, w2e, w30, w34);
 }
 
 /* 0x68a60, 401 bytes. Assign slot EAX (signed) of the three-byte slot table at 0x1f6ef1 (kind byte +3, word +4) to the mode byte of word 0x1f6f4a and attach it with value EDX (signed) through 0xe7c50. With word 0x1f6f4a clear both the slot and its partner (word at 0x1282e4 + 2 * slot) are marked with byte 0x1f6f4a, their words cleared and both detached (0xe7c50 with -1). Otherwise the slot is skipped when a special slot exists (0x6a090) and its kind is 0x22; else it is marked with the byte and word 1 and attached; the partner is then treated the same way (skipped for kind 0x22 when a special slot exists) and, after the partner is attached, 0x68a2c runs when the byte at 0x12bc97 + 145 * high half of dword 0x1f6f48 equals 3. */
@@ -16888,7 +16888,7 @@ void assign_slot_68a60(int32_t slot, int32_t value)
 	EF_U8(0x001f6ef4u + (uint32_t)(j * 3)) = EF_U8(0x001f6f4au);
 	EF_U16(0x001f6ef5u + (uint32_t)(j * 3)) = 1u;
 	set_page_word_e7c50(unit, v, (uint32_t)j);
-	if (EF_U8(0x0012bc97u + (uint32_t)(((int32_t)EF_U32(0x001f6f48u) >> 16) * 145)) == 3u)
+	if (EF_U8(0x0012bc97u + (uint32_t)(g_current_weapon * 145)) == 3u)
 		request_68a2c();
 }
 
@@ -16923,7 +16923,7 @@ void age_effect_nodes_288c8(void)
 {
 	uint32_t node, head;
 
-	node = EF_U32(0x0019b8c4u);
+	node = g_effect_node_list;
 	if (node == 0u)
 		return;
 	do {
@@ -16944,12 +16944,12 @@ void age_effect_nodes_288c8(void)
 		}
 		node = EF_U32(node + 0xau);
 	} while (node != 0u);
-	head = EF_U32(0x0019b8c4u);
+	head = g_effect_node_list;
 	if (((int32_t)EF_U32(head + 6u) >> 16) != 7)
 		return;
 	do {
 		free_list_node_28a34();
-		head = EF_U32(0x0019b8c4u);
+		head = g_effect_node_list;
 	} while (head != 0u && ((int32_t)EF_U32(head + 6u) >> 16) == 7);
 }
 
@@ -17195,25 +17195,25 @@ void dump_state_block_a_9ac84(ef_addr32 stream)
 {
 	stream_printf_bc400(stream, 0x0013185cu);
 	stream_printf_bc400(stream, 0x00131871u);
-	stream_printf_bc400(stream, 0x00131894u, (uint32_t)((int32_t)EF_U32(0x0040cfb2u) >> 16));
-	stream_printf_bc400(stream, 0x001318abu, (uint32_t)((int32_t)EF_U32(0x0040cfb4u) >> 16));
-	stream_printf_bc400(stream, 0x001318c5u, (uint32_t)((int32_t)EF_U32(0x0040cfb6u) >> 16));
+	stream_printf_bc400(stream, 0x00131894u, (uint32_t)EF_S16(0x0040cfb4u));
+	stream_printf_bc400(stream, 0x001318abu, (uint32_t)EF_S16(0x0040cfb6u));
+	stream_printf_bc400(stream, 0x001318c5u, (uint32_t)EF_S16(0x0040cfb8u));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x001318deu, (uint32_t)((int32_t)EF_U32(0x0040cfb8u) >> 16));
-	stream_printf_bc400(stream, 0x001318f0u, (uint32_t)((int32_t)EF_U32(0x0040cfbau) >> 16));
-	stream_printf_bc400(stream, 0x00131905u, (uint32_t)((int32_t)EF_U32(0x0040cfbcu) >> 16));
+	stream_printf_bc400(stream, 0x001318deu, (uint32_t)EF_S16(0x0040cfbau));
+	stream_printf_bc400(stream, 0x001318f0u, (uint32_t)EF_S16(0x0040cfbcu));
+	stream_printf_bc400(stream, 0x00131905u, (uint32_t)EF_S16(0x0040cfbeu));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131919u, (uint32_t)((int32_t)EF_U32(0x0040cfbeu) >> 16));
-	stream_printf_bc400(stream, 0x00131930u, (uint32_t)((int32_t)EF_U32(0x0040cfc0u) >> 16));
-	stream_printf_bc400(stream, 0x0013194au, (uint32_t)((int32_t)EF_U32(0x0040cfc2u) >> 16));
+	stream_printf_bc400(stream, 0x00131919u, (uint32_t)EF_S16(0x0040cfc0u));
+	stream_printf_bc400(stream, 0x00131930u, (uint32_t)EF_S16(0x0040cfc2u));
+	stream_printf_bc400(stream, 0x0013194au, (uint32_t)EF_S16(0x0040cfc4u));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131963u, (uint32_t)((int32_t)EF_U32(0x0040cfcau) >> 16));
-	stream_printf_bc400(stream, 0x0013197cu, (uint32_t)((int32_t)EF_U32(0x0040cfccu) >> 16));
-	stream_printf_bc400(stream, 0x00131998u, (uint32_t)((int32_t)EF_U32(0x0040cfceu) >> 16));
+	stream_printf_bc400(stream, 0x00131963u, (uint32_t)EF_S16(0x0040cfccu));
+	stream_printf_bc400(stream, 0x0013197cu, (uint32_t)EF_S16(0x0040cfceu));
+	stream_printf_bc400(stream, 0x00131998u, (uint32_t)EF_S16(0x0040cfd0u));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x001319b3u, (uint32_t)((int32_t)EF_U32(0x0040cfd0u) >> 16));
-	stream_printf_bc400(stream, 0x001319c4u, (uint32_t)((int32_t)EF_U32(0x0040cfd2u) >> 16));
-	stream_printf_bc400(stream, 0x001319d8u, (uint32_t)((int32_t)EF_U32(0x0040cfd4u) >> 16));
+	stream_printf_bc400(stream, 0x001319b3u, (uint32_t)EF_S16(0x0040cfd2u));
+	stream_printf_bc400(stream, 0x001319c4u, (uint32_t)EF_S16(0x0040cfd4u));
+	stream_printf_bc400(stream, 0x001319d8u, (uint32_t)EF_S16(0x0040cfd6u));
 	stream_printf_bc400(stream, 0x0018b128u);
 }
 
@@ -17221,29 +17221,29 @@ void dump_state_block_a_9ac84(ef_addr32 stream)
 void dump_state_block_b_9ae44(ef_addr32 stream)
 {
 	stream_printf_bc400(stream, 0x001319ebu);
-	stream_printf_bc400(stream, 0x001319fdu, (uint32_t)((int32_t)EF_U32(0x0040cf8eu) >> 16));
-	stream_printf_bc400(stream, 0x00131a14u, (uint32_t)((int32_t)EF_U32(0x0040cf90u) >> 16));
-	stream_printf_bc400(stream, 0x00131a2du, (uint32_t)((int32_t)EF_U32(0x0040cf92u) >> 16));
+	stream_printf_bc400(stream, 0x001319fdu, (uint32_t)EF_S16(0x0040cf90u));
+	stream_printf_bc400(stream, 0x00131a14u, (uint32_t)EF_S16(0x0040cf92u));
+	stream_printf_bc400(stream, 0x00131a2du, (uint32_t)EF_S16(0x0040cf94u));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131a46u, (uint32_t)((int32_t)EF_U32(0x0040cf94u) >> 16));
-	stream_printf_bc400(stream, 0x00131a5du, (uint32_t)((int32_t)EF_U32(0x0040cf96u) >> 16));
-	stream_printf_bc400(stream, 0x00131a77u, (uint32_t)((int32_t)EF_U32(0x0040cf98u) >> 16));
+	stream_printf_bc400(stream, 0x00131a46u, (uint32_t)EF_S16(0x0040cf96u));
+	stream_printf_bc400(stream, 0x00131a5du, (uint32_t)EF_S16(0x0040cf98u));
+	stream_printf_bc400(stream, 0x00131a77u, (uint32_t)EF_S16(0x0040cf9au));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131a90u, (uint32_t)((int32_t)EF_U32(0x0040cf9au) >> 16));
-	stream_printf_bc400(stream, 0x00131aa3u, (uint32_t)((int32_t)EF_U32(0x0040cf9cu) >> 16));
-	stream_printf_bc400(stream, 0x00131ab9u, (uint32_t)((int32_t)EF_U32(0x0040cf9eu) >> 16));
+	stream_printf_bc400(stream, 0x00131a90u, (uint32_t)EF_S16(0x0040cf9cu));
+	stream_printf_bc400(stream, 0x00131aa3u, (uint32_t)EF_S16(0x0040cf9eu));
+	stream_printf_bc400(stream, 0x00131ab9u, (uint32_t)EF_S16(0x0040cfa0u));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131aceu, (uint32_t)((int32_t)EF_U32(0x0040cfa0u) >> 16));
-	stream_printf_bc400(stream, 0x00131aedu, (uint32_t)((int32_t)EF_U32(0x0040cfa2u) >> 16));
-	stream_printf_bc400(stream, 0x00131b0fu, (uint32_t)((int32_t)EF_U32(0x0040cfa4u) >> 16));
+	stream_printf_bc400(stream, 0x00131aceu, (uint32_t)EF_S16(0x0040cfa2u));
+	stream_printf_bc400(stream, 0x00131aedu, (uint32_t)EF_S16(0x0040cfa4u));
+	stream_printf_bc400(stream, 0x00131b0fu, (uint32_t)EF_S16(0x0040cfa6u));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131b30u, (uint32_t)((int32_t)EF_U32(0x0040cfa6u) >> 16));
-	stream_printf_bc400(stream, 0x00131b4au, (uint32_t)((int32_t)EF_U32(0x0040cfa8u) >> 16));
-	stream_printf_bc400(stream, 0x00131b66u, (uint32_t)((int32_t)EF_U32(0x0040cfaau) >> 16));
+	stream_printf_bc400(stream, 0x00131b30u, (uint32_t)EF_S16(0x0040cfa8u));
+	stream_printf_bc400(stream, 0x00131b4au, (uint32_t)EF_S16(0x0040cfaau));
+	stream_printf_bc400(stream, 0x00131b66u, (uint32_t)EF_S16(0x0040cfacu));
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131b82u, (uint32_t)((int32_t)EF_U32(0x0040cfacu) >> 16));
-	stream_printf_bc400(stream, 0x00131b9eu, (uint32_t)((int32_t)EF_U32(0x0040cfaeu) >> 16));
-	stream_printf_bc400(stream, 0x00131bbdu, (uint32_t)((int32_t)EF_U32(0x0040cfb0u) >> 16));
+	stream_printf_bc400(stream, 0x00131b82u, (uint32_t)EF_S16(0x0040cfaeu));
+	stream_printf_bc400(stream, 0x00131b9eu, (uint32_t)EF_S16(0x0040cfb0u));
+	stream_printf_bc400(stream, 0x00131bbdu, (uint32_t)EF_S16(0x0040cfb2u));
 	stream_printf_bc400(stream, 0x0018b128u);
 }
 
@@ -17251,33 +17251,33 @@ void dump_state_block_b_9ae44(ef_addr32 stream)
 void dump_state_block_c_9b04c(ef_addr32 stream)
 {
 	stream_printf_bc400(stream, 0x00131bdbu);
-	stream_printf_bc400(stream, 0x00131bf6u, (uint32_t)((int32_t)EF_U32(0x0040cfdcu) >> 16));
-	stream_printf_bc400(stream, 0x00131c11u, (uint32_t)((int32_t)EF_U32(0x0040cfdeu) >> 16));
-	stream_printf_bc400(stream, 0x00131c2fu, (uint32_t)((int32_t)EF_U32(0x0040cfe0u) >> 16));
+	stream_printf_bc400(stream, 0x00131bf6u, (uint32_t)(int16_t)g_event_counter_row_0[0]);
+	stream_printf_bc400(stream, 0x00131c11u, (uint32_t)(int16_t)g_event_counter_row_0[1]);
+	stream_printf_bc400(stream, 0x00131c2fu, (uint32_t)(int16_t)g_event_counter_row_0[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131c4cu, (uint32_t)((int32_t)EF_U32(0x0040cfe2u) >> 16));
-	stream_printf_bc400(stream, 0x00131c67u, (uint32_t)((int32_t)EF_U32(0x0040cfe4u) >> 16));
-	stream_printf_bc400(stream, 0x00131c85u, (uint32_t)((int32_t)EF_U32(0x0040cfe6u) >> 16));
+	stream_printf_bc400(stream, 0x00131c4cu, (uint32_t)(int16_t)g_event_counter_row_1[0]);
+	stream_printf_bc400(stream, 0x00131c67u, (uint32_t)(int16_t)g_event_counter_row_1[1]);
+	stream_printf_bc400(stream, 0x00131c85u, (uint32_t)(int16_t)g_event_counter_row_1[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131ca2u, (uint32_t)((int32_t)EF_U32(0x0040cfe8u) >> 16));
-	stream_printf_bc400(stream, 0x00131cbcu, (uint32_t)((int32_t)EF_U32(0x0040cfeau) >> 16));
-	stream_printf_bc400(stream, 0x00131cd9u, (uint32_t)((int32_t)EF_U32(0x0040cfecu) >> 16));
+	stream_printf_bc400(stream, 0x00131ca2u, (uint32_t)(int16_t)g_event_counter_row_2[0]);
+	stream_printf_bc400(stream, 0x00131cbcu, (uint32_t)(int16_t)g_event_counter_row_2[1]);
+	stream_printf_bc400(stream, 0x00131cd9u, (uint32_t)(int16_t)g_event_counter_row_2[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131cf5u, (uint32_t)((int32_t)EF_U32(0x0040cfeeu) >> 16));
-	stream_printf_bc400(stream, 0x00131d0eu, (uint32_t)((int32_t)EF_U32(0x0040cff0u) >> 16));
-	stream_printf_bc400(stream, 0x00131d2au, (uint32_t)((int32_t)EF_U32(0x0040cff2u) >> 16));
+	stream_printf_bc400(stream, 0x00131cf5u, (uint32_t)(int16_t)g_event_counter_row_3[0]);
+	stream_printf_bc400(stream, 0x00131d0eu, (uint32_t)(int16_t)g_event_counter_row_3[1]);
+	stream_printf_bc400(stream, 0x00131d2au, (uint32_t)(int16_t)g_event_counter_row_3[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131d45u, (uint32_t)((int32_t)EF_U32(0x0040cff4u) >> 16));
-	stream_printf_bc400(stream, 0x00131d5bu, (uint32_t)((int32_t)EF_U32(0x0040cff6u) >> 16));
-	stream_printf_bc400(stream, 0x00131d72u, (uint32_t)((int32_t)EF_U32(0x0040cff8u) >> 16));
+	stream_printf_bc400(stream, 0x00131d45u, (uint32_t)(int16_t)g_event_counter_row_4[0]);
+	stream_printf_bc400(stream, 0x00131d5bu, (uint32_t)(int16_t)g_event_counter_row_4[1]);
+	stream_printf_bc400(stream, 0x00131d72u, (uint32_t)(int16_t)g_event_counter_row_4[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131d88u, (uint32_t)((int32_t)EF_U32(0x0040cffau) >> 16));
-	stream_printf_bc400(stream, 0x00131d99u, (uint32_t)((int32_t)EF_U32(0x0040cffcu) >> 16));
-	stream_printf_bc400(stream, 0x00131dadu, (uint32_t)((int32_t)EF_U32(0x0040cffeu) >> 16));
+	stream_printf_bc400(stream, 0x00131d88u, (uint32_t)(int16_t)g_event_counter_row_5[0]);
+	stream_printf_bc400(stream, 0x00131d99u, (uint32_t)(int16_t)g_event_counter_row_5[1]);
+	stream_printf_bc400(stream, 0x00131dadu, (uint32_t)(int16_t)g_event_counter_row_5[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131dc0u, (uint32_t)((int32_t)EF_U32(0x0040d000u) >> 16));
-	stream_printf_bc400(stream, 0x00131dd1u, (uint32_t)((int32_t)EF_U32(0x0040d002u) >> 16));
-	stream_printf_bc400(stream, 0x00131de5u, (uint32_t)((int32_t)EF_U32(0x0040d004u) >> 16));
+	stream_printf_bc400(stream, 0x00131dc0u, (uint32_t)(int16_t)g_event_counter_row_6[0]);
+	stream_printf_bc400(stream, 0x00131dd1u, (uint32_t)(int16_t)g_event_counter_row_6[1]);
+	stream_printf_bc400(stream, 0x00131de5u, (uint32_t)(int16_t)g_event_counter_row_6[2]);
 	stream_printf_bc400(stream, 0x0018b128u);
 }
 
@@ -17391,19 +17391,19 @@ void scan_ui_record_files_8b7e8(void)
 		if (p != 0u) {
 			kind = EF_U8(p);
 			if (kind == 0u) {
-				if (((int32_t)EF_U32(0x0012db4eu) >> 16) < 0x28) {
+				if (EF_S16(0x0012db50u) < 0x28) {
 					n = EF_U16(0x0012db50u);
 					EF_U32(0x0020f240u + (uint32_t)((int32_t)(int16_t)n * 4)) = p;
 					EF_U16(0x0012db50u) = (uint16_t)(n + 1u);
 				}
 			} else if (kind == 1u) {
-				if (((int32_t)EF_U32(0x0012db4cu) >> 16) < 0x28) {
+				if (EF_S16(0x0012db4eu) < 0x28) {
 					n = EF_U16(0x0012db4eu);
 					EF_U32(0x0020f2e0u + (uint32_t)((int32_t)(int16_t)n * 4)) = p;
 					EF_U16(0x0012db4eu) = (uint16_t)(n + 1u);
 				}
 			} else if (kind == 2u) {
-				if (((int32_t)EF_U32(0x0012db4au) >> 16) < 0x28) {
+				if (EF_S16(0x0012db4cu) < 0x28) {
 					n = EF_U16(0x0012db4cu);
 					EF_U32(0x0020f380u + (uint32_t)((int32_t)(int16_t)n * 4)) = p;
 					EF_U16(0x0012db4cu) = (uint16_t)(n + 1u);
@@ -17495,23 +17495,23 @@ void draw_target_readout_5acf0(void)
 	int32_t off = (int32_t)EF_U32(0x00128174u + row) >> 16;
 	uint16_t di = EF_U16(0x00128172u + row);
 	int32_t esi = (off * 3) / 6;
-	int32_t a = (int32_t)EF_U32(0x001a823cu) >> 16;
-	int32_t b = (int32_t)EF_U32(0x001a8236u) >> 16;
+	int32_t a = g_target_unit;
+	int32_t b = g_target_unit_mirror;
 
 	if (a == -1 && b == -1)
 		return;
 	if (a == -1 && EF_U8(0x001a81e1u) != 0u)
 		return;
-	guest_fn_ce328_w((int32_t)EF_U32(0x001a6cf0u) >> 16, (int32_t)EF_U32(0x001a6cf6u) >> 16,
-	    (int32_t)EF_U32(0x001a6ceeu) >> 16, (int32_t)EF_U32(0x001a6cf4u) >> 16);
-	store_four_dwords_17cf9c((uint32_t)((int32_t)EF_U32(0x001a6cf0u) >> 16), (uint32_t)((int32_t)EF_U32(0x001a6cf6u) >> 16),
-	    (uint32_t)((int32_t)EF_U32(0x001a6ceeu) >> 16), (uint32_t)((int32_t)EF_U32(0x001a6cf4u) >> 16));
+	guest_fn_ce328_w(g_tactical_min_x, g_tactical_max_x,
+	    g_tactical_min_y, g_tactical_max_y);
+	store_four_dwords_17cf9c((uint32_t)g_tactical_min_x, (uint32_t)g_tactical_max_x,
+	    (uint32_t)g_tactical_min_y, (uint32_t)g_tactical_max_y);
 	guest_fn_a4342_va(bufp, 0x00185ee8u, EF_U32(0x0019723cu));
 	draw_tactical_coordinates((int16_t)(di - (uint16_t)draw_tactical_item_metric(bufp)), (int16_t)esi, bufp);
 	guest_fn_a4342_va(bufp, 0x00185ef0u, EF_U32(0x0012818cu + (uint32_t)EF_U8(0x00197258u) * 4u), EF_U32(0x001971b0u));
 	esi -= 6;
 	draw_tactical_coordinates((int16_t)(di - (uint16_t)draw_tactical_item_metric(bufp)), (int16_t)esi, bufp);
-	guest_fn_a4342_va(bufp, 0x00185ef8u, (uint32_t)((int32_t)EF_U32(0x00197220u) / 0x2aa));
+	guest_fn_a4342_va(bufp, 0x00185ef8u, (uint32_t)(g_info_range / 0x2aa));
 	esi -= 6;
 	draw_tactical_coordinates((int16_t)(di - (uint16_t)draw_tactical_item_metric(bufp)), (int16_t)esi, bufp);
 }
@@ -17543,7 +17543,7 @@ void draw_group_icons_433fc(uint32_t a, ef_addr32 head)
 				y = (int32_t)(int16_t)(0x190u - EF_U16(rec + 0xcu) - 10u);
 				x = (int32_t)(int16_t)(EF_U16(rec + 8u) - 10u);
 				guest_fn_ca620((int32_t)ebp, x, y, 0x14u, 0x14u, 0x280u);
-				if (EF_U16(0x0012656au) != 0u && g_ui_alternate_message == 0u)
+				if (g_map_marker_labels_shown != 0u && g_ui_alternate_message == 0u)
 					guest_fn_440f4_x(EF_U8(node + 0xbu), x, y, 0x14u, 0x1au, 0x280u);
 			}
 		}
@@ -17581,7 +17581,7 @@ void draw_unit_icons_44f68(uint32_t a, ef_addr32 head)
 				y = (int32_t)(int16_t)(0x190u - EF_U16(node + 0x1au) - 10u);
 				x = (int32_t)(int16_t)(EF_U16(node + 0x16u) - 10u);
 				guest_fn_ca620((int32_t)ebp, x, y, 0x14u, 0x14u, 0x280u);
-				if (EF_U16(0x0012656au) != 0u)
+				if (g_map_marker_labels_shown != 0u)
 					guest_fn_440f4_x(EF_U8(node + 9u), x, y, 0x14u, 0x1au, 0x280u);
 			}
 		}
@@ -17664,7 +17664,7 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 	if (g_kots_lock == 1u) {
 		send_packet_2c(EF_U8(rec + 4u), (uint8_t)player, 0u, 0u, 0u);
 	} else {
-		other = lookup_filtered_indexed_object((int32_t)EF_U32(0x00197c26u) >> 16);
+		other = lookup_filtered_indexed_object(g_runtime_heading);
 		if (other != 0u) {
 			rows = g_world_grid_base;
 			rowa = rows + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
@@ -17891,7 +17891,7 @@ void setup_renderer_tables_c4412(uint32_t value)
 	EF_U32(0x000c6438u) = 0x0015913au;
 	EF_U32(0x000c6497u) = 0x0015913au;
 	EF_U32(0x000c64e5u) = 0x0015913au;
-	EF_U8(0x00159138u) = (uint8_t)value;
+	g_renderer_colour = (uint8_t)value;
 	EF_U8(0x0015908au) = (uint8_t)value;
 	EF_U32(0x0015916cu) = 0x000d2500u;
 	EF_U32(0x00159178u) = 0x000d2500u;
@@ -17899,7 +17899,7 @@ void setup_renderer_tables_c4412(uint32_t value)
 	EF_U32(0x0015917cu) = 0x000d2500u;
 	EF_U32(0x00159184u) = 0x000d2500u;
 	EF_U32(0x00159188u) = 0x000d2500u;
-	EF_U32(0x00159160u) = 0x000d2500u;
+	g_polygon_hook = 0x000d2500u;
 	EF_U32(0x00159164u) = 0x000d2500u;
 }
 
@@ -17997,7 +17997,7 @@ void advance_object_position_724a8(uint32_t index, uint32_t obj)
 		return;
 	a = (double)(int32_t)dt * 0.02;
 	b = (double)(int32_t)EF_U32(obj + 0x12u) * 7.857254924047374e-06;
-	if (EF_U8(0x001f9012u) != 0u)
+	if (g_time_skip_running != 0u)
 		a = a * 5.0;
 	memcpy(&v, ef_guest_memory_ptr(obj + 0xa1u), 8);
 	memcpy(&p, ef_guest_memory_ptr(obj + 0x49u), 8);
@@ -18078,11 +18078,11 @@ void integrate_camera_motion_53618(void)
 	wr_f32_53618(0x001a5bb8u, t + rd_f32_53618(0x001a5bb8u));
 	t = convert_signed_short_scale((int16_t)EF_U16(0x001a5bdcu)) * -1.0;
 	wr_f32_53618(0x001a5bbcu, t + rd_f32_53618(0x001a5bbcu));
-	t = convert_signed_short_scale((int16_t)EF_U16(0x001a5bc8u)) * (double)(int32_t)EF_U32(0x001a5be4u);
+	t = convert_signed_short_scale((int16_t)EF_U16(0x001a5bc8u)) * (double)g_player_speed;
 	wr_f32_53618(0x001a5ba0u, t * 0.00390625);
-	t = convert_signed_short_scale((int16_t)EF_U16(0x001a5bd4u)) * (double)(int32_t)EF_U32(0x001a5be4u);
+	t = convert_signed_short_scale((int16_t)EF_U16(0x001a5bd4u)) * (double)g_player_speed;
 	wr_f32_53618(0x001a5ba4u, t * 0.00390625);
-	t = convert_signed_short_scale((int16_t)EF_U16(0x001a5be0u)) * (double)(int32_t)EF_U32(0x001a5be4u);
+	t = convert_signed_short_scale((int16_t)EF_U16(0x001a5be0u)) * (double)g_player_speed;
 	wr_f32_53618(0x001a5ba8u, t * 0.00390625);
 	t = (double)(int32_t)g_simulation_tick_step;
 	s = rd_f32_53618(0x001a5ba0u) * t;
@@ -18092,8 +18092,8 @@ void integrate_camera_motion_53618(void)
 	s = t * rd_f32_53618(0x001a5ba8u);
 	EF_U32(0x001a5b4cu) = 0u;
 	EF_U32(0x001a5b38u) = 0u;
-	EF_U32(0x001a5b5cu) = 0u;
-	EF_U8(0x001a364eu) = (uint8_t)(EF_U8(0x001a364eu) + 1u);
+	g_drift_ticks = 0u;
+	g_drift_phase = (uint8_t)(g_drift_phase + 1u);
 	wr_f32_53618(0x001a5bbcu, s + rd_f32_53618(0x001a5bbcu));
 }
 
@@ -18348,8 +18348,8 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 			yw = (uint16_t)(0x190u - EF_U16(node + 0x1au));
 			cx = (float)(int16_t)xw;
 			cy = (float)(int16_t)yw;
-			xf = (float)(int16_t)(uint16_t)g_gui_cursor_x;
-			yf = (float)(int16_t)(uint16_t)g_gui_cursor_y;
+			xf = (float)g_gui_cursor_x;
+			yf = (float)g_gui_cursor_y;
 			if ((double)cx + (double)r > (double)xf && (double)cx - (double)r < (double)xf &&
 			    (double)cy + (double)r > (double)yf && (double)cy - (double)r < (double)yf) {
 				g_target_list_changed = 1u;
@@ -18398,16 +18398,16 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 			yw = (uint16_t)(0x190u - EF_U16(node + 0x1au));
 			cx = (float)(int16_t)xw;
 			cy = (float)(int16_t)yw;
-			xf = (float)(int16_t)(uint16_t)g_gui_cursor_x;
-			yf = (float)(int16_t)(uint16_t)g_gui_cursor_y;
+			xf = (float)g_gui_cursor_x;
+			yf = (float)g_gui_cursor_y;
 			if ((double)cx + (double)r > (double)xf && (double)cx - (double)r < (double)xf &&
 			    (double)cy + (double)r > (double)yf && (double)cy - (double)r < (double)yf) {
 				g_target_list_changed = 1u;
 				g_assignment_selected_record = node;
 				g_route_side = (uint8_t)(((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), a) == 0u) + 1u);
-				EF_U16(0x001a54feu) = xw;
+				g_picked_x = xw;
 				g_assignment_target_record = 0u;
-				EF_U16(0x001a5500u) = yw;
+				g_picked_y = yw;
 				EF_U8(0x001a559au) = g_target_ship_class;
 				EF_U32(0x001a5502u) = 0x1f4u;
 				advance_first_tactical_status();
@@ -18491,7 +18491,7 @@ void update_gun_mount_70278(void)
 		return;
 	if ((EF_U8(m + 0x30u) & 2u) != 0u || EF_U32(m + 0x1cu) != 0u) {
 		if (guest_fn_6ae30_x((int32_t)EF_U32(unit + 0x14u) >> 16) == 0u) {
-			transition_indexed_object_state((int32_t)EF_U32(0x001f71c6u) >> 16, 1u);
+			transition_indexed_object_state(EF_S16(0x001f71c8u), 1u);
 			return;
 		}
 	}
@@ -18502,7 +18502,7 @@ void update_gun_mount_70278(void)
 		for (i = 0; ok && i < 4; i++)
 			ok = (query_indexed_object_feature((int32_t)EF_U32(g_current_object + 0x14u) >> 16, feats[i]) & 0xffu) == 0x14u;
 		if (ok)
-			transition_indexed_object_state((int32_t)EF_U32(0x001f71c6u) >> 16, 1u);
+			transition_indexed_object_state(EF_S16(0x001f71c8u), 1u);
 	}
 	v[0] = (double)(int32_t)EF_U32(m + 8u) * 2.4384 * 0.00390625;
 	v[1] = (double)(int32_t)EF_U32(m) * 2.4384 * 0.00390625;
@@ -18575,7 +18575,7 @@ void focus_camera_on_unit_24c40(uint32_t ax)
 		memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
 	if (u == 0u)
 		return;
-	guest_fn_2479c_x((int32_t)EF_U32(0x001f71c6u) >> 16, id, 0u);
+	guest_fn_2479c_x(EF_S16(0x001f71c8u), id, 0u);
 	player = g_current_object;
 	memcpy(&dx, ef_guest_memory_ptr(u + 0x49u), 8);
 	memcpy(&c, ef_guest_memory_ptr(player + 0x49u), 8);
@@ -18593,7 +18593,7 @@ void focus_camera_on_unit_24c40(uint32_t ax)
 	if (h > lim)
 		memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
 	row = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(g_current_object + 0x26u) >> 16) * 0xca);
-	if ((int32_t)EF_U16(row + 0x50u) != ((int32_t)EF_U32(0x001f71c6u) >> 16)) {
+	if ((int32_t)EF_U16(row + 0x50u) != EF_S16(0x001f71c8u)) {
 		v = lookup_filtered_indexed_object((int32_t)EF_U32(row + 0x4eu) >> 16);
 		if (v != 0u && (EF_U8(v + 0x24u) & 2u) == 0u && (EF_U8(v + 0x24u) & 4u) == 0u) {
 			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
@@ -18632,7 +18632,7 @@ void focus_camera_side_2611c(uint32_t ax)
 
 	if (u == 0u)
 		return;
-	guest_fn_2479c_x((int32_t)EF_U32(0x001f71c6u) >> 16, id, 3u);
+	guest_fn_2479c_x(EF_S16(0x001f71c8u), id, 3u);
 	player = g_current_object;
 	memcpy(&dx, ef_guest_memory_ptr(u + 0x49u), 8);
 	memcpy(&c, ef_guest_memory_ptr(player + 0x49u), 8);
@@ -18650,7 +18650,7 @@ void focus_camera_side_2611c(uint32_t ax)
 	if (h > lim)
 		memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
 	row = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(g_current_object + 0x26u) >> 16) * 0xca);
-	if ((int32_t)EF_U16(row + 0x50u) != ((int32_t)EF_U32(0x001f71c6u) >> 16)) {
+	if ((int32_t)EF_U16(row + 0x50u) != EF_S16(0x001f71c8u)) {
 		v = lookup_filtered_indexed_object((int32_t)EF_U32(row + 0x4eu) >> 16);
 		if (v != 0u && (EF_U8(v + 0x24u) & 4u) == 0u && (EF_U8(v + 0x24u) & 8u) == 0u &&
 		    ((EF_U8(v + 0x24u) & 2u) == 0u || (uint8_t)object_uses_secondary_grid((int32_t)EF_U32(v + 0x14u) >> 16) != 0u)) {
@@ -18713,19 +18713,19 @@ void update_record_speed_26960(ef_addr32 rec)
 	} else {
 		a = (int32_t)EF_U32(rec + 0x5cu) - (int32_t)EF_U32(rec + 8u);
 		b = (int32_t)EF_U32(rec + 0x54u) - (int32_t)EF_U32(rec);
-		EF_U32(0x0019b384u) = (uint32_t)a;
-		EF_U32(0x0019b380u) = (uint32_t)b;
-		if ((int32_t)EF_U32(0x0019b384u) > 0x3fff)
-			EF_U32(0x0019b384u) = 0x3fffu;
-		if ((int32_t)EF_U32(0x0019b384u) < -0x3fff)
-			EF_U32(0x0019b384u) = (uint32_t)-0x3fff;
-		if ((int32_t)EF_U32(0x0019b380u) > 0x3fff)
-			EF_U32(0x0019b380u) = 0x3fffu;
-		if ((int32_t)EF_U32(0x0019b380u) < -0x3fff)
-			EF_U32(0x0019b380u) = (uint32_t)-0x3fff;
+		g_steer_offset_z = (uint32_t)a;
+		g_steer_offset_x = (uint32_t)b;
+		if (g_steer_offset_z > 0x3fff)
+			g_steer_offset_z = 0x3fffu;
+		if (g_steer_offset_z < -0x3fff)
+			g_steer_offset_z = (uint32_t)-0x3fff;
+		if (g_steer_offset_x > 0x3fff)
+			g_steer_offset_x = 0x3fffu;
+		if (g_steer_offset_x < -0x3fff)
+			g_steer_offset_x = (uint32_t)-0x3fff;
 		idx = (uint32_t)EF_U16(t + 0xeu) >> 3;
-		x = (((int32_t)(int16_t)EF_U16(0x00141e08u + idx * 2u) * (int32_t)EF_U32(0x0019b380u)) +
-		     ((int32_t)(int16_t)EF_U16(0x00142e08u + idx * 2u) * (int32_t)EF_U32(0x0019b384u))) >> 15;
+		x = (((int32_t)(int16_t)EF_U16(0x00141e08u + idx * 2u) * g_steer_offset_x) +
+		     ((int32_t)(int16_t)EF_U16(0x00142e08u + idx * 2u) * g_steer_offset_z)) >> 15;
 		q = x / 64;
 		if (q > lim)
 			q = lim;
@@ -18752,7 +18752,7 @@ void camera_follow_target_255f0(void)
 
 	if (t == 0u)
 		return;
-	guest_fn_2479c_x((int32_t)EF_U32(0x001f71c6u) >> 16, (int32_t)EF_U32(p + 0x144u) >> 16, 0u);
+	guest_fn_2479c_x(EF_S16(0x001f71c8u), (int32_t)EF_U32(p + 0x144u) >> 16, 0u);
 	dist = distance_2d_b415c(p + 0x49u, t + 0x49u);
 	wgt = guest_fn_dcb96_x(-dist * 0.0025);
 	memcpy(ef_guest_memory_ptr(0x001f7068u), &wgt, 8);
@@ -18821,19 +18821,19 @@ void steer_record_26744(ef_addr32 rec)
 		ang = (int32_t)(int16_t)angle_of_b3b1c((uint32_t)(int32_t)(int16_t)dx, (uint32_t)(int32_t)(int16_t)dz);
 		ang = (int16_t)ang;
 	} else {
-		EF_U32(0x0019b384u) = EF_U32(rec + 0x5cu) - EF_U32(rec + 8u);
-		EF_U32(0x0019b380u) = EF_U32(rec + 0x54u) - EF_U32(rec);
-		if ((int32_t)EF_U32(0x0019b384u) > 0x3fff)
-			EF_U32(0x0019b384u) = 0x3fffu;
-		if ((int32_t)EF_U32(0x0019b384u) < -0x3fff)
-			EF_U32(0x0019b384u) = (uint32_t)-0x3fff;
-		if ((int32_t)EF_U32(0x0019b380u) > 0x3fff)
-			EF_U32(0x0019b380u) = 0x3fffu;
-		if ((int32_t)EF_U32(0x0019b380u) < -0x3fff)
-			EF_U32(0x0019b380u) = (uint32_t)-0x3fff;
+		g_steer_offset_z = EF_U32(rec + 0x5cu) - EF_U32(rec + 8u);
+		g_steer_offset_x = EF_U32(rec + 0x54u) - EF_U32(rec);
+		if (g_steer_offset_z > 0x3fff)
+			g_steer_offset_z = 0x3fffu;
+		if (g_steer_offset_z < -0x3fff)
+			g_steer_offset_z = (uint32_t)-0x3fff;
+		if (g_steer_offset_x > 0x3fff)
+			g_steer_offset_x = 0x3fffu;
+		if (g_steer_offset_x < -0x3fff)
+			g_steer_offset_x = (uint32_t)-0x3fff;
 		idx = (uint32_t)EF_U16(t + 0xeu) >> 3;
-		a = (((int32_t)(int16_t)EF_U16(0x00142e08u + idx * 2u) * (int32_t)EF_U32(0x0019b380u)) -
-		     ((int32_t)(int16_t)EF_U16(0x00141e08u + idx * 2u) * (int32_t)EF_U32(0x0019b384u))) >> 15;
+		a = (((int32_t)(int16_t)EF_U16(0x00142e08u + idx * 2u) * g_steer_offset_x) -
+		     ((int32_t)(int16_t)EF_U16(0x00141e08u + idx * 2u) * g_steer_offset_z)) >> 15;
 		if (a > 0x3fff)
 			a = 0x3fff;
 		if (a < -0x3fff)
@@ -18850,7 +18850,7 @@ void steer_record_26744(ef_addr32 rec)
 	ctl = EF_U32(EF_U32(rec + 0x34u) + 0x18u);
 	if (EF_U8(ctl + 0xcu) != 0u) {
 		if ((int32_t)EF_U8(rec + 0x3au) < 0x1b ||
-		    ((int32_t)EF_U32(0x0019b380u) < 0xa && (int32_t)EF_U32(0x0019b384u) < 0xa))
+		    (g_steer_offset_x < 0xa && g_steer_offset_z < 0xa))
 			turn = 0;
 	}
 	EF_U16(rec + 0x24u) = (uint16_t)turn;
@@ -18870,7 +18870,7 @@ void classify_radio_target_8883c(ef_addr32 rec, ef_addr32 out1, ef_addr32 out2)
 	if (EF_U16(0x001f8ec2u) == 0u)
 		return;
 	name = (uint32_t)lookup_name_value_a1a40(0x0018a460u);
-	entry = find_page_pair_a1a90((int32_t)EF_U32(0x001f8ec0u) >> 16, name);
+	entry = find_page_pair_a1a90(EF_S16(0x001f8ec2u), name);
 	if (entry == 0u) {
 		EF_U8(out2) = 0u;
 		EF_U8(out1) = 6u;
@@ -18942,8 +18942,8 @@ void load_placement_script_3cb2c(ef_addr32 text)
 		EF_U16(rec + 0x26u) = 0u;
 		EF_U32(rec + 0x1eu) = v;
 		EF_U16(rec + 0x14u) = EF_U16(0x001a2ea4u);
-		copy_table_entry_to_record((int16_t)((int32_t)EF_U32(0x001a2ea0u) >> 16));
-		load_placement_list_3c790((uint32_t)((int32_t)EF_U32(0x001a2ea0u) >> 16));
+		copy_table_entry_to_record((int16_t)EF_S16(0x001a2ea2u));
+		load_placement_list_3c790((uint32_t)EF_S16(0x001a2ea2u));
 		EF_U32(EF_U32(0x001264c8u) + 0x2cu) = EF_U32(0x001a2e84u);
 	} while (EF_U8(cur) != 0u);
 }
@@ -19346,7 +19346,7 @@ void destroy_unit_8cf10(int32_t unit)
 		return;
 	if ((EF_U8(u + 0x24u) & 4u) != 0u)
 		return;
-	if ((uint16_t)unit == EF_U16(0x001f71ceu)) {
+	if ((uint16_t)unit == g_player_unit) {
 		EF_U8(0x001a363au) = 1u;
 		reset_working_state_e76c8();
 		g_right_engine_running = 0u;
@@ -19455,8 +19455,8 @@ void init_record_slot_9fea8(uint32_t a, int32_t b, uint32_t c)
 
 	EF_U16(r + 2u) = (uint16_t)a;
 	EF_U16(r) = (uint16_t)g_active_page_identifier;
-	old = EF_U16(0x00132b26u);
-	EF_U16(0x00132b26u) = (uint16_t)idx;
+	old = (uint16_t)g_page_record_chain_head;
+	g_page_record_chain_head = (uint16_t)idx;
 	EF_U16(r + 4u) = old;
 	EF_U16(r + 6u) = 10u;
 	EF_U32(r + 0x3cu) = EF_U32(0x00132b28u);
@@ -19551,14 +19551,14 @@ void update_random_effect_81680(void)
 	EF_U16(0x0012b254u) = (uint16_t)(old & 0xfu);
 	s = (int32_t)(int16_t)old;
 	EF_U16(0x0012b250u) = (uint16_t)(old + EF_U16(0x0012b252u));
-	EF_U16(0x0012b252u) = (uint16_t)((s >> 1) + (int32_t)((uint32_t)s << 15) + ((int32_t)EF_U32(0x0012b250u) >> 16));
+	EF_U16(0x0012b252u) = (uint16_t)((s >> 1) + (int32_t)((uint32_t)s << 15) + EF_S16(0x0012b252u));
 	load_sincos_dc7bc(old);
-	rotate_point_dc7e4(ef_guest_address(out), 0, (int16_t)((int32_t)EF_U32(0x0012b250u) >> 16));
+	rotate_point_dc7e4(ef_guest_address(out), 0, (int16_t)EF_S16(0x0012b252u));
 	EF_U32(0x001fcae0u) = (uint32_t)g_player_x + (uint32_t)((int32_t)out[0] * 4);
 	EF_U32(0x001fcae4u) = (uint32_t)g_player_y + (uint32_t)((int32_t)out[1] * 4);
 	EF_U32(0x0015be0cu) = 0xfa0u;
 	EF_U32(0x0015bddcu) = 0u;
-	EF_U32(0x0015bde0u) = (uint32_t)((int32_t)EF_U32(0x001fcaeau) >> 16);
+	EF_U32(0x0015bde0u) = (uint32_t)EF_S16(0x001fcaecu);
 	EF_U32(0x0015bde4u) = 0u;
 	EF_U32(0x0015bde8u) = EF_U32(0x001fcae0u);
 	EF_U32(0x0015bdecu) = 0u;
@@ -19648,10 +19648,10 @@ uint32_t read_device_angles_d9cb4(ef_addr32 out1, ef_addr32 out2, ef_addr32 out3
 
 	if (EF_S32(0x0015bb4cu) == 0x7fffffff)
 		read_stream_header_d9dc0();
-	EF_U8(0x00420f54u) = serial_read_packet_107070(0x00420f00u, (uint32_t)times_100(1));
-	if (EF_U8(0x00420f54u) != 0u) {
-		EF_U8(0x00420f54u) = poll_device_106d34(0x00420f00u, (uint32_t)times_100_div_10(1));
-		if (EF_U8(0x00420f54u) != 0u)
+	g_head_tracker_error = serial_read_packet_107070(0x00420f00u, (uint32_t)times_100(1));
+	if (g_head_tracker_error != 0u) {
+		g_head_tracker_error = poll_device_106d34(0x00420f00u, (uint32_t)times_100_div_10(1));
+		if (g_head_tracker_error != 0u)
 			return 0u;
 	}
 	send_command_107060(0x00420f00u);
@@ -19681,7 +19681,7 @@ void enter_hiscore_screen_4e14(void)
 	g_hiscore_current = 0u;
 	g_arcade_mission = 1u;
 	apply_a4cb4_a4d90(0x0017f648u);
-	switch (EF_S32(0x00121e42u) >> 16) {
+	switch ((int16_t)g_difficulty_word) {
 	case 1:
 		root = find_named_or_abort_a46cc(0x0017f6acu);
 		widget = find_widget_checked_a78bc(root, 0x0017f6b8u);
@@ -19740,7 +19740,7 @@ void present_status_frame_f34cc(void)
 	for (i = 0; i < 10u; i++)
 		EF_U8(g_menu_animation_effect_buffer + i) = EF_U8(0x00191994u + i);
 	if ((uint16_t)guest_fn_eac48_x(7u, 0x00417250u) != 0u) {
-		tail_jump_c3f80(EF_U32(0x00485928u));
+		tail_jump_c3f80(g_remote_script);
 		guest_callptr2_x(g_gui_error_hook, 0x001919a0u, 0x00485908u);
 	}
 	refresh_f3480();
@@ -19830,7 +19830,7 @@ void scan_nearest_record_5eaa4(void)
 	ef_addr32 base, rec;
 	int32_t dx, dy, dist;
 
-	if (cx >= (int16_t)(uint16_t)g_table_slot_count)
+	if (cx >= g_table_slot_count)
 		cx = 0;
 	base = g_route_roster;
 	if (base != 0u) {
@@ -19909,7 +19909,7 @@ ef_addr32 queue_effect_slot_d35b0(ef_addr32 p)
 	EF_U32(slot + 0x6e0u) = 1u;
 	EF_U32(slot + 0x69cu) = v;
 	EF_U32(slot + 0x6a0u) = v;
-	EF_U32(slot + 0x6e8u) = EF_U32(0x00159144u);
+	EF_U32(slot + 0x6e8u) = g_span_probe_colour;
 	return p;
 }
 
@@ -20009,7 +20009,7 @@ void rebuild_word_map_49e00(void)
 
 	if (g_reference_copy_mode == 1u) {
 		fill_bytes_b3fb0(0x001a5290u, 0u, 0x20u);
-		n = (int16_t)(uint16_t)g_tactical_lookup_count;
+		n = g_tactical_lookup_count;
 		si = 0;
 		if (n <= 0)
 			return;
@@ -20024,10 +20024,10 @@ void rebuild_word_map_49e00(void)
 			dx = (int16_t)acc;
 			EF_U16(0x001a5290u + (uint32_t)(int32_t)dx * 2u) = (uint16_t)(si + 1);
 			si++;
-		} while (si < (int16_t)(uint16_t)g_tactical_lookup_count);
+		} while (si < g_tactical_lookup_count);
 		return;
 	}
-	p = list_nth(0x00137960u, (uint32_t)((int32_t)EF_U32(0x00125833u) >> 16));
+	p = list_nth(0x00137960u, (uint32_t)EF_S16(0x00125835u));
 	ax = 0;
 	cx = 0;
 	bx = 1;
@@ -20046,7 +20046,7 @@ void rebuild_word_map_49e00(void)
 			return;
 		dx = 0;
 		while (dx < (int16_t)EF_U16(0x001a53b0u + (uint32_t)(int32_t)cx * 2u)) {
-			if (bx > (int16_t)(uint16_t)g_tactical_lookup_count) {
+			if (bx > g_tactical_lookup_count) {
 				EF_U16(0x001a5290u + (uint32_t)(int32_t)ax * 2u) = 0u;
 				ax++;
 			} else {
@@ -20084,7 +20084,7 @@ void compute_view_window_abb00(ef_addr32 p)
 	g_map_marker_x_offset = (uint16_t)dx;
 	EF_U16(0x0041eee4u) = EF_U16(p + 0x65u);
 	EF_U16(0x0041eee2u) = EF_U16(p + 0x67u);
-	i1 = ((int32_t)EF_U32(0x0041eefcu) >> 16) - (int32_t)si + ((int32_t)EF_U32(p + 0x67u) >> 16);
+	i1 = g_pointer_x - (int32_t)si + ((int32_t)EF_U32(p + 0x67u) >> 16);
 	double d;
 	memcpy(&d, ef_guest_memory_ptr(p + 0x9fu), sizeof d);
 	inv = 1.0 / d;
@@ -20140,7 +20140,7 @@ uint32_t alloc_object_entry_d36c4(uint32_t s0)
 	q = EF_U32(g_current_render_object_vertex_list + 4u);
 	EF_U32(e + 0x6e0u) = 4u;
 	EF_U32(e + 0x6a0u) = EF_U32(q + 0x1cu) + 1u;
-	EF_U32(e + 0x6e8u) = EF_U32(0x00159144u);
+	EF_U32(e + 0x6e8u) = g_span_probe_colour;
 	return s0;
 }
 
@@ -20646,9 +20646,9 @@ void draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x)
         if (ys <= (int32_t)g_view_clip_top || ys >= (int32_t)g_view_clip_bottom)
             return;
         if (r == 0u)
-            put_pixel_fedcc((uint32_t)ys, (uint32_t)xs, (uint32_t)EF_U8(0x00159138u) << 8);
+            put_pixel_fedcc((uint32_t)ys, (uint32_t)xs, (uint32_t)g_renderer_colour << 8);
         else if (r == 1u)
-            put_block2_feddc((uint32_t)ys, (uint32_t)xs, (uint32_t)EF_U8(0x00159138u) << 8);
+            put_block2_feddc((uint32_t)ys, (uint32_t)xs, (uint32_t)g_renderer_colour << 8);
         return;
     }
     if (s > 0xc8)
@@ -20706,13 +20706,13 @@ void patch_view_shift_dc34e(uint32_t al_in, uint32_t bl_in)
 	if (n < 0) {
 		while (n != 0) { EF_U32(0x0015bdd4u) >>= 1; n++; }
 	} else {
-		while (n != 0) { EF_U32(0x0015bdd4u) <<= 1; n--; }
+		while (n != 0) { g_view_scale_x <<= 1; n--; }
 	}
 	n = (int8_t)bl;
 	if (n < 0) {
 		while (n != 0) { EF_U32(0x0015bdd8u) >>= 1; n++; }
 	} else {
-		while (n != 0) { EF_U32(0x0015bdd8u) <<= 1; n--; }
+		while (n != 0) { g_view_scale_y <<= 1; n--; }
 	}
 }
 
@@ -22728,7 +22728,7 @@ void age_record_chain_a00e8(void)
 	if (1.0 >= (double)*acc)
 		return;
 	*acc = (float)((double)*acc + md_rd_f64(0x18b310));
-	idx = (int16_t)EF_U16(0x132b26);
+	idx = g_page_record_chain_head;
 	for (;;) {
 		uint32_t off;
 		if (idx == -1)
@@ -22736,7 +22736,7 @@ void age_record_chain_a00e8(void)
 		off = (uint32_t)idx * 0x4e;
 		if (countdown_record_a00a4(0x416e40 + off) != 0) {
 			cx = EF_U16(0x416e46 + off);
-			EF_U16(0x132b26) = EF_U16(0x416e44 + off);
+			g_page_record_chain_head = EF_U16(0x416e44 + off);
 			EF_U16(0x416e46 + off) = (uint16_t)(cx - 1);
 		}
 		idx = (int16_t)EF_U16(0x416e44 + off);
@@ -22909,7 +22909,7 @@ uint32_t setup_rotation_c4565(uint32_t *esi)
 	uint32_t i;
 
 	g_texture_shade_page = g_texture_remap_base;
-	EF_U32(0x159168u) = EF_U32(0x159160u);
+	g_object_polygon_hook = g_polygon_hook;
 	EF_U32(0x159174u) = EF_U32(0x15916cu);
 	EF_U32(0x159180u) = EF_U32(0x159178u);
 	for (i = 0; i < 9u; i++) {
@@ -23504,7 +23504,7 @@ void draw_textured_span_ff3bc(void)
 	uint32_t ebx;
 	if (width <= 0)
 		return;
-	dst = x0 + (int32_t)(g_raster_framebuffer + EF_U32(0x163200u + 4u * (uint32_t)((int32_t)(uint32_t)g_polygon_left_y >> 16)));
+	dst = x0 + (int32_t)(g_raster_framebuffer + EF_U32(0x163200u + 4u * (uint32_t)(g_polygon_left_y >> 16)));
 	g_affine_texture_u = g_texture_left_u;
 	g_affine_texture_v = g_texture_left_v;
 	g_affine_texture_u_step = (uint32_t)((int32_t)(g_texture_right_u - g_affine_texture_u) / width);
@@ -23825,26 +23825,26 @@ void load_named_resource_e3cac(ef_addr32 p)
 uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer)
 {
 	uint32_t size, buf, handle;
-	EF_U32(0x0017d2d8u) = 0;
+	g_ail_file_error = 0;
 	size = file_size_by_name_105024(name);
 	if (size == 0xffffffffu) {
-		EF_U32(0x0017d2d8u) = 3;
+		g_ail_file_error = 3;
 		return 0;
 	}
 	buf = buffer != 0 ? buffer : tail_jump_c3f70(size);
 	if (buf == 0) {
-		EF_U32(0x0017d2d8u) = 2;
+		g_ail_file_error = 2;
 		return 0;
 	}
 	handle = (uint32_t)open_file_fa485(name, 0x200u);
 	if (handle == 0xffffffffu) {
 		tail_jump_c3f80(buf);
-		EF_U32(0x0017d2d8u) = 3;
+		g_ail_file_error = 3;
 		return 0;
 	}
 	if (dos_read_115871(handle, buf, size) != size) {
 		tail_jump_c3f80(buf);
-		EF_U32(0x0017d2d8u) = 5;
+		g_ail_file_error = 5;
 		return 0;
 	}
 	tail_jump_115984(handle);

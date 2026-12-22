@@ -48,7 +48,7 @@ void run_entry_chain_a0060(void)
     EF_U32(0x00132b20u) = 0x3e000000u;
     if (g_page_value_updates_enabled == 0u)
         return;
-    idx = (int32_t)EF_S16(0x00132b26u);
+    idx = (int32_t)g_page_record_chain_head;
     while (idx != -1) {
         guest_fn_a0174_x(0x00416e40u + (uint32_t)(idx * 0x4e));
         idx = (int32_t)EF_S16(0x00416e44u + (uint32_t)(idx * 0x4e));
@@ -108,9 +108,9 @@ uint32_t owner_has_weight_8557c(uint32_t owner)
 /* 0xd5ec0, 75 bytes. Tear down a loaded block record: trace-call 0x1031a0 with the handle at 0x420a64, release its range (+9 pointer, +5 length - 1), reset the MIDI channels and forget it if it is the current block at 0x420a68. */
 void release_block_d5ec0(ef_addr32 block)
 {
-    if (EF_U8(0x0015b968u) == 0u)
+    if (g_midi_driver_ready == 0u)
         return;
-    trace_call_1031a0(EF_U32(0x00420a64u));
+    trace_call_1031a0(g_midi_sequence);
     stack_range_104920(EF_U32(block + 9u), EF_U32(block + 5u) - 1u);
     midi_reset_channels_d6024();
     if (block == EF_U32(0x00420a68u))

@@ -36,7 +36,7 @@ void reset_scroll_state_1f960(void)
 void toggle_named_widget_7bc00(void)
 {
     g_sim_debrief_group = (uint16_t)(1 - g_sim_debrief_group);
-    guest_fn_c768_w(EF_S32(0x001f8fd4u) >> 16);
+    guest_fn_c768_w((int16_t)g_sim_debrief_group);
     show_debrief_status_7bc40(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187c90u), 0x00187c98u));
 }
 
@@ -78,13 +78,13 @@ void update_sound_chain_9ab30(void)
 /* 0xa3f30, 67 bytes. Flush the pending byte buffer through 0xa3eac. */
 void flush_pending_bytes_a3f30(void)
 {
-    uint16_t count = EF_U16(0x00136bd0u);
+    uint16_t count = g_pending_packet_length;
 
     if (count == 0)
         return;
     EF_U8(EF_U32(0x00136dccu) + count) = EF_U8(0x00135799u);
     issue_request_ready_a3eac(EF_U32(0x00136dccu), (uint16_t)(count + 1));
-    EF_U16(0x00136bd0u) = 0;
+    g_pending_packet_length = 0;
     EF_U8(0x00136bd2u) = 0;
 }
 

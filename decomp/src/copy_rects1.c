@@ -18,7 +18,7 @@ void copy_rows_from_screen_109e08(uint32_t x, uint32_t idx, uint32_t len, int32_
 void save_rect_list_e5114(void)
 {
     uint32_t i;
-    for (i = 0; i < 0xffffu && (uint16_t)i < EF_U16(0x00433eacu); i++) {
+    for (i = 0; i < 0xffffu && (uint16_t)i < g_dirty_rect_count; i++) {
         uint32_t e = 0x0043399eu + i * 8u;
         copy_rows_from_screen_109e08((uint32_t)(int32_t)EF_S16(e + 2u), (uint32_t)(int32_t)EF_S16(e + 4u),
                                      (uint32_t)(int32_t)EF_S16(e + 6u), (int32_t)EF_S16(e + 8u));
@@ -29,7 +29,7 @@ void save_rect_list_e5114(void)
 void restore_rect_list_e516c(void)
 {
     uint32_t i;
-    for (i = 0; i < 0xffffu && (uint16_t)i < EF_U16(0x00433eacu); i++) {
+    for (i = 0; i < 0xffffu && (uint16_t)i < g_dirty_rect_count; i++) {
         uint32_t e = 0x0043399eu + i * 8u;
         copy_rows_at_109e40((uint32_t)(int32_t)EF_S16(e + 2u), (uint32_t)(int32_t)EF_S16(e + 4u),
                             (uint32_t)(int32_t)EF_S16(e + 6u), (int32_t)EF_S16(e + 8u));

@@ -106,7 +106,7 @@ void reset_scene_words_and_update(void)
  * through into 0x95018. */
 void select_scene_object(void)
 {
-    ef_addr32 object = lookup_filtered_indexed_object((int16_t)(EF_S32(0x0021449eu) >> 16));
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)EF_S16(0x002144a0u));
     if (object != 0) {
         g_scene_subject = object;
         guest_scene_apply();

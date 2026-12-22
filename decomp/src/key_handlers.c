@@ -258,7 +258,7 @@ void key_next_aam_17f38(void)
     clear_aam_lock();
     select_next_weapon(1u);
     EF_U8(WEAPON_PANEL_MODE) = 0u;
-    if (((int32_t)EF_U32(0x1a5a82u) >> 16) == 1 && owner_type() == OWNER_TYPE_GUN)
+    if (EF_S16(0x001a5a84u) == 1 && owner_type() == OWNER_TYPE_GUN)
         select_next_weapon(1u);
     type = owner_type();
     if (type == OWNER_TYPE_AAM) {
@@ -378,7 +378,7 @@ void key_drag_chute_183fc(void)
     if (flight_keys_blocked() || EF_U8(0x1a362du) == 0u || EF_U8(0x1a363du) != 0u ||
         EF_U8(0x1a3631u) != 0u)
         return;
-    speed = (int32_t)EF_U32(0x1a5be4u);
+    speed = g_player_speed;
     if (speed < 20 || speed > 150 || !afterburner_off())
         return;
     EF_U8(0x1a3631u) = 1u;
@@ -470,14 +470,14 @@ void key_toggle_map_grid_1857c(void)
 /* 0x1858c: decline the latest radio message. */
 void key_decline_message_1858c(void)
 {
-    if (EF_U8(0x126655u) != 0u)
+    if (g_message_visible != 0u)
         decline_radio_message();
 }
 
 /* 0x1859c: accept the latest radio message. */
 void key_accept_message_1859c(void)
 {
-    if (EF_U8(0x126655u) != 0u)
+    if (g_message_visible != 0u)
         accept_radio_message();
 }
 
@@ -639,7 +639,7 @@ void key_aid_next_member_18b48(void)
         g_aid_group_interval = 0u;
         g_aid_group_timer_hold = 1u;
         EF_U8(0x196ff2u) = 2u;
-        EF_U8(0x196fe9u) = 5u;
+        g_aid_filter = 5u;
         return;
     }
     select_next_reference_record();
@@ -655,7 +655,7 @@ void key_aid_previous_member_18b90(void)
         EF_U8(0x196ff2u) = 1u;
         g_aid_group_interval = 0u;
         g_aid_group_timer_hold = 1u;
-        EF_U8(0x196fe9u) = 5u;
+        g_aid_filter = 5u;
         return;
     }
     view_previous_unit();
@@ -967,7 +967,7 @@ void key_pause_1987c(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
 
-    if (EF_U8(0x1f9012u) == 0u) {
+    if (g_time_skip_running == 0u) {
         EF_U8(SUMMARY_SENT) = (uint8_t)(1u - EF_U8(SUMMARY_SENT));
         if (g_world_grid_mode != 0u) {
             if (object == 0u ||
@@ -986,13 +986,13 @@ void key_pause_1987c(void)
 void key_skip_time_198f4(void)
 {
     if (flight_keys_blocked() || g_message_filter != 0u || selected_object_index() == 0xff ||
-        EF_U8(0x1f9012u) != 0u || EF_U8(0x19bc02u) != 0u)
+        g_time_skip_running != 0u || EF_U8(0x19bc02u) != 0u)
         return;
     if (g_linked_session != 0u) {
         configure_navigation_record(0x12f3d3u);
         return;
     }
-    if (EF_U8(0x122c5du) != 0u)
+    if (g_frame_paused != 0u)
         return;
     if (g_world_grid_marker != 0u && g_world_grid_mode != 0u) {
         send_time_skip_request();
@@ -1479,7 +1479,7 @@ void key_drop_camera_1b22c(void)
     offset_x = random_camera_offset();
     offset_y = random_camera_offset();
     offset_z = random_camera_offset();
-    if (EF_U16(0x19843cu) == 0u) {
+    if (g_shift_held == 0u) {
         double lead = EF_F64(0x1818b5u);
         double velocity_scale = (double)EF_F32(0x1818bdu);
 
@@ -1571,7 +1571,7 @@ void target_view_1b6b0(void)
     if (camera_keys_blocked() || object == 0u)
         return;
     EF_U8(SCENE_TRANSITION_FLAGS) = 0u;
-    if (EF_U16(0x19843cu) != 0u) {
+    if (g_shift_held != 0u) {
         arm_scene_event(0x14u, 0x31);
         return;
     }
@@ -1710,13 +1710,13 @@ void key_flight_view_1bbf8(void)
     if (unit == 0xff)
         return;
     unit_record = g_world_grid_base + (ef_addr32)(unit * 0xca);
-    if (EF_U8(0x12dc34u) >= EF_U8(unit_record + 0x4fu))
+    if (g_view_member_index >= EF_U8(unit_record + 0x4fu))
         step_list_92ffc();
     unit_record = g_world_grid_base + (ef_addr32)(g_active_grid_index * 0xca);
-    if ((int32_t)EF_U16(unit_record + 0x50u + 2u * EF_U8(0x12dc34u)) == (int32_t)selected_object_index())
+    if ((int32_t)EF_U16(unit_record + 0x50u + 2u * g_view_member_index) == (int32_t)selected_object_index())
         step_list_92ffc();
     unit_record = g_world_grid_base + (ef_addr32)(g_active_grid_index * 0xca);
-    member = lookup_filtered_indexed_object(EF_S16(unit_record + 0x50u + 2u * EF_U8(0x12dc34u)));
+    member = lookup_filtered_indexed_object(EF_S16(unit_record + 0x50u + 2u * g_view_member_index));
     if (member == 0u || (EF_U8(member + 0x24u) & 8u) != 0u)
         return;
     member_target = lookup_filtered_indexed_object(EF_S16(member + 0x158u));
@@ -1833,9 +1833,9 @@ void key_aid_group_mode_3e54(void)
     if (EF_U8(AID_GROUP_MODE) == 0u)
         return;
     g_aid_group_timer_hold = 0u;
-    EF_U8(0x196fe9u) = (uint8_t)(EF_U8(0x196fe9u) + 1u);
-    if (EF_U8(0x196fe9u) == 6u)
-        EF_U8(0x196fe9u) = 0u;
+    g_aid_filter = (uint8_t)(g_aid_filter + 1u);
+    if (g_aid_filter == 6u)
+        g_aid_filter = 0u;
     EF_U16(0x196feau) = 0x64u;
 }
 

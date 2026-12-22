@@ -11,7 +11,7 @@
 void unlink_record_9fe1c(int16_t id)
 {
     int16_t previous = -1;
-    int16_t current = (int16_t)EF_U16(0x00132b26u);
+    int16_t current = g_page_record_chain_head;
 
     while (current != -1 && current != id) {
         previous = current;
@@ -20,7 +20,7 @@ void unlink_record_9fe1c(int16_t id)
     if (current != id)
         return;
     if (previous == -1)
-        EF_U16(0x00132b26u) = EF_U16(0x00416e44u + (uint32_t)((int32_t)current * 0x4e));
+        g_page_record_chain_head = EF_U16(0x00416e44u + (uint32_t)((int32_t)current * 0x4e));
     else
         EF_U16(0x00416e44u + (uint32_t)((int32_t)previous * 0x4e)) =
             EF_U16(0x00416e44u + (uint32_t)((int32_t)current * 0x4e));
@@ -70,8 +70,8 @@ void apply_page_cell_a2698(int16_t slot, int16_t column)
 void accumulate_offsets_a36b0(void)
 {
     uint16_t now = g_comms_initial_clock_dx;
-    ef_addr32 ids = EF_U32(0x00136b74u);
-    ef_addr32 header = EF_U32(0x00136b78u);
+    ef_addr32 ids = g_session_id_list;
+    ef_addr32 header = g_session_id_count_ptr;
     uint32_t i;
 
     for (i = 0; i < EF_U8(header); i++) {
@@ -89,8 +89,8 @@ void accumulate_offsets_a36b0(void)
         EF_U32(0x001357ecu) = EF_U32(0x001357ecu) + (uint32_t)(int32_t)delta;
         EF_U16(0x001357dau) = (uint16_t)(EF_U16(0x001357dau) + 1u);
     }
-    EF_U32(0x00136b78u) = header;
-    EF_U32(0x00136b74u) = ids;
+    g_session_id_count_ptr = header;
+    g_session_id_list = ids;
     g_comms_initial_clock_dx = now;
 }
 

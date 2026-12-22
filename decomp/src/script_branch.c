@@ -59,7 +59,7 @@ static void branch_copy(ef_addr32 destination, ef_addr32 source, uint32_t n)
 static void take_script_branch(ef_addr32 record, uint32_t prompted)
 {
     if (EF_U8(record + 0x0au) == 1u) {
-        uint32_t index = (uint32_t)(EF_S32(0x004194aau) >> 16);
+        uint32_t index = (uint32_t)g_script_return_count;
 
         /* Preserve the two original store orders, including overflow aliasing
          * between the unchecked return table and its count word. */

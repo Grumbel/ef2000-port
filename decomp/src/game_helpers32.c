@@ -126,14 +126,14 @@ uint32_t next_free_object_9075c(uint32_t start)
 
     if ((int16_t)start < 0x2000)
         cursor = 0x2000;
-    base = (int32_t)EF_U32(0x00211adeu) >> 16;
+    base = g_scene_node_count;
     if ((int16_t)cursor >= base + 0x2000)
         cursor = (cursor & 0xffff0000u) | (uint16_t)((uint16_t)g_scene_node_count + 0x1fffu);
     id = cursor;
     for (;;) {
         ef_addr32 object;
 
-        base = (int32_t)EF_U32(0x00211adeu) >> 16;
+        base = g_scene_node_count;
         id++;
         if ((int16_t)id >= base + 0x2000)
             id = 0x2000;
@@ -158,7 +158,7 @@ void pair_with_target_948c4(int16_t target_id)
 
     if (target == 0 || target_id == 0xff || self == 0 || EF_U16(self + 0x20u) == 0) {
         g_scene_change_pending = 1;
-        g_scene_control_code = EF_U8(0x00214486u);
+        g_scene_control_code = g_previous_scene_control_code;
         return;
     }
     word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
@@ -187,7 +187,7 @@ void apply_camera_record_97a94(int16_t index)
 void read_camera_record_97ca8(ef_addr32 out_x, ef_addr32 out_y, ef_addr32 out_z, ef_addr32 out_a,
                               ef_addr32 stack_b, ef_addr32 stack_c)
 {
-    ef_addr32 record = (ef_addr32)(((int32_t)EF_U32(0x0012dc72u) >> 16) * 78);
+    ef_addr32 record = (ef_addr32)(g_camera_chain_head * 78);
 
     EF_U16(out_a) = EF_U16(record + 0x00212294u);
     EF_U16(stack_b) = EF_U16(record + 0x00212298u);

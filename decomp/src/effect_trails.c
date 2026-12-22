@@ -142,10 +142,10 @@ uint32_t project_trail_pair_80410(ef_addr32 a, ef_addr32 b)
     pb[2] = EF_S32(b + 0x20u);
     if ((uint8_t)clip_point_pair_cea70(ef_guest_address(pa), ef_guest_address(pb)) == 0u)
         return 0u;
-    EF_S32(a + 0x30u) = divide_signed_product(pa[0], EF_S32(0x0015bdd4u), pa[2]);
-    EF_S32(a + 0x34u) = divide_signed_product(pa[1], EF_S32(0x0015bdd8u), pa[2]);
-    EF_S32(b + 0x30u) = divide_signed_product(pb[0], EF_S32(0x0015bdd4u), pb[2]);
-    EF_S32(b + 0x34u) = divide_signed_product(pb[1], EF_S32(0x0015bdd8u), pb[2]);
+    EF_S32(a + 0x30u) = divide_signed_product(pa[0], g_view_scale_x, pa[2]);
+    EF_S32(a + 0x34u) = divide_signed_product(pa[1], g_view_scale_y, pa[2]);
+    EF_S32(b + 0x30u) = divide_signed_product(pb[0], g_view_scale_x, pb[2]);
+    EF_S32(b + 0x34u) = divide_signed_product(pb[1], g_view_scale_y, pb[2]);
     if (half_width < EF_S32(a + 0x30u) && half_width < EF_S32(b + 0x30u))
         return 0u;
     if (-half_width > EF_S32(a + 0x30u) && -half_width > EF_S32(b + 0x30u))

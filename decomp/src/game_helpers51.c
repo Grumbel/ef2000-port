@@ -13,10 +13,10 @@ void create_state_file_a1b54(ef_addr32 name, uint16_t version)
 {
     uint16_t header[6];
 
-    if (EF_U32(0x00132b18u) != 0xffffffffu)
+    if (g_state_file_handle != 0xffffffffu)
         ui_report_missing_record(0x0018b374u);
-    EF_U32(0x00132b18u) = (uint32_t)open_slot_a7948(name);
-    if (EF_U32(0x00132b18u) == 0xffffffffu)
+    g_state_file_handle = (uint32_t)open_slot_a7948(name);
+    if (g_state_file_handle == 0xffffffffu)
         ui_report_missing_record(0x0018b388u);
     header[0] = 0xc;
     header[1] = 0xb;
@@ -34,10 +34,10 @@ void open_state_file_a1bf4(ef_addr32 name, uint16_t version)
 {
     uint16_t header[6];
 
-    if (EF_U32(0x00132b18u) != 0xffffffffu)
+    if (g_state_file_handle != 0xffffffffu)
         ui_report_missing_record(0x0018b374u);
-    EF_U32(0x00132b18u) = (uint32_t)open_slot_a7900(name);
-    if (EF_U32(0x00132b18u) == 0xffffffffu) {
+    g_state_file_handle = (uint32_t)open_slot_a7900(name);
+    if (g_state_file_handle == 0xffffffffu) {
         g_page_load_remaining = 0xffffffffu;
         return;
     }
@@ -92,10 +92,10 @@ void append_packet_a3f74(ef_addr32 bytes, uint16_t size)
         guest_fatal_arg3(0x0018cf1cu, (uint32_t)length, (uint32_t)limit, 0);
         return;
     }
-    if (length + (int32_t)EF_U16(0x00136bd0u) > limit)
+    if (length + (int32_t)g_pending_packet_length > limit)
         flush_pending_bytes_a3f30();
-    guest_fn_e9a24(size, bytes, EF_U32(0x00136dccu) + EF_U16(0x00136bd0u));
-    EF_U16(0x00136bd0u) = (uint16_t)(EF_U16(0x00136bd0u) + size);
+    guest_fn_e9a24(size, bytes, EF_U32(0x00136dccu) + g_pending_packet_length);
+    g_pending_packet_length = (uint16_t)(g_pending_packet_length + size);
 }
 
 /* 0xa4138, 101 bytes. Update the frame delta (clamped to 100) and clear the frame counters. */
@@ -176,10 +176,10 @@ void activate_widget_a4cb4(uint16_t index)
         uint16_t count;
 
         EF_U8(0x0041f2e0u) = 1;
-        count = EF_U16(0x0041eed6u);
-        EF_U16(0x0041eed6u) = (uint16_t)(count + 1u);
+        count = g_open_widget_count;
+        g_open_widget_count = (uint16_t)(count + 1u);
         EF_U16(0x0041ed84u + (uint32_t)count * 2u) = index;
-        if (EF_U16(0x0041eed6u) > 0x10)
+        if (g_open_widget_count > 0x10)
             guest_fatal_arg(0x0018cfc8u, 0x10);
     }
     g_ui_state_byte_13725c = 1;

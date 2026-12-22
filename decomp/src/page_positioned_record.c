@@ -27,9 +27,9 @@ void start_positioned_page_record_a04b4(uint32_t record_index, uint32_t point_in
     uint8_t flag;
 
     build_rotation_e994c(1u,
-        (uint32_t)(EF_S32(0x0041718cu) >> 16),
-        (uint32_t)(EF_S32(0x0041718eu) >> 16),
-        (uint32_t)(EF_S32(0x00417190u) >> 16));
+        (uint32_t)g_page_record_rotation[0],
+        (uint32_t)g_page_record_rotation[1],
+        (uint32_t)g_page_record_rotation[2]);
     transform_vector_e99b8(frame, EF_S16(point),
         EF_S32(point) >> 16, EF_S32(point + 2u) >> 16);
     EF_U32(world) = g_page_record_world_origin[0] + EF_U32(frame);
@@ -68,7 +68,7 @@ void start_rotated_page_record_a08c8(uint32_t record_index)
     uint16_t x, y, z;
     uint8_t flag;
 
-    if ((EF_S32(0x00417194u) >> 16) <= -0x400)
+    if (g_page_record_visibility_gate <= -0x400)
         return;
     if (g_page_record_visibility_gate > 0)
         return;
@@ -134,11 +134,11 @@ void start_offset_page_record_a0704(uint32_t record_index, uint32_t point_index)
     y = (uint16_t)(g_page_point_work_coordinates[1] + g_page_point_word_offsets[1]);
     z = (uint16_t)(g_page_point_work_coordinates[2] + g_page_point_word_offsets[2]);
     g_page_point_work_coordinates[0] = x;
-    vx = (uint32_t)(EF_S32(0x00417222u) >> 16);
+    vx = (uint32_t)(int16_t)g_page_point_work_coordinates[0];
     g_page_point_work_coordinates[1] = y;
-    vy = (uint32_t)(EF_S32(0x00417224u) >> 16);
+    vy = (uint32_t)(int16_t)g_page_point_work_coordinates[1];
     g_page_point_work_coordinates[2] = z;
-    vz = (uint32_t)(EF_S32(0x00417226u) >> 16);
+    vz = (uint32_t)(int16_t)g_page_point_work_coordinates[2];
     if ((uint8_t)rotate_view_test_160122(
             EF_U16(g_active_page_point_data + 2u), vz, vy, vx, world) != 0u) {
         g_page_record_adjusted_rotation[0] = (uint16_t)g_page_record_rotation[0];
@@ -195,11 +195,11 @@ void start_coordinate_page_record_a2728(uint32_t record_index, uint32_t point_x,
     y = (uint16_t)(g_page_point_work_coordinates[1] + g_page_point_word_offsets[1]);
     z = (uint16_t)(g_page_point_work_coordinates[2] + g_page_point_word_offsets[2]);
     g_page_point_work_coordinates[0] = x;
-    vx = (uint32_t)(EF_S32(0x00417222u) >> 16) << 16;
+    vx = (uint32_t)(int16_t)g_page_point_work_coordinates[0] << 16;
     g_page_point_work_coordinates[1] = y;
-    vy = (uint32_t)(EF_S32(0x00417224u) >> 16) << 16;
+    vy = (uint32_t)(int16_t)g_page_point_work_coordinates[1] << 16;
     g_page_point_work_coordinates[2] = z;
-    vz = (uint32_t)(EF_S32(0x00417226u) >> 16) << 16;
+    vz = (uint32_t)(int16_t)g_page_point_work_coordinates[2] << 16;
     if ((uint8_t)rotate_view_test_160156(
             EF_U16(g_active_page_point_data + 2u), vz, vy, vx, world) != 0u) {
         x = (uint16_t)((uint16_t)g_page_record_rotation[0] + EF_U16(rotation));
@@ -247,7 +247,7 @@ void start_chain_page_record_a0228(uint32_t record_index, uint32_t point_index)
     uint8_t flag;
 
     index = (int32_t)(int16_t)find_chain_entry_a0018((uint16_t)record_index,
-        (uint16_t)(EF_S32(0x00417228u) >> 16));
+        (uint16_t)g_active_page_identifier);
     if (index == -1)
         return;
     record = g_active_page_record_data + 0x0bu
@@ -267,16 +267,16 @@ void start_chain_page_record_a0228(uint32_t record_index, uint32_t point_index)
     g_page_point_work_coordinates[2] = z;
     g_page_point_work_coordinates[0] = x;
     component = (uint32_t)(EF_S32(entry + 12u) >> 8);
-    x = (uint16_t)((uint32_t)(EF_S32(0x00417222u) >> 16) + component);
+    x = (uint16_t)((uint32_t)(int16_t)g_page_point_work_coordinates[0] + component);
     g_page_point_work_coordinates[1] = y;
     g_page_point_work_coordinates[0] = x;
     component = (uint32_t)(EF_S32(entry + 16u) >> 8);
-    g_page_point_work_coordinates[1] = (uint16_t)((uint32_t)(EF_S32(0x00417224u) >> 16) + component);
+    g_page_point_work_coordinates[1] = (uint16_t)((uint32_t)(int16_t)g_page_point_work_coordinates[1] + component);
     component = (uint32_t)(EF_S32(entry + 20u) >> 8);
-    g_page_point_work_coordinates[2] = (uint16_t)((uint32_t)(EF_S32(0x00417226u) >> 16) + component);
-    vx = (uint32_t)(EF_S32(0x00417222u) >> 16) << 16;
-    vy = (uint32_t)(EF_S32(0x00417224u) >> 16) << 16;
-    vz = (uint32_t)(EF_S32(0x00417226u) >> 16) << 16;
+    g_page_point_work_coordinates[2] = (uint16_t)((uint32_t)(int16_t)g_page_point_work_coordinates[2] + component);
+    vx = (uint32_t)(int16_t)g_page_point_work_coordinates[0] << 16;
+    vy = (uint32_t)(int16_t)g_page_point_work_coordinates[1] << 16;
+    vz = (uint32_t)(int16_t)g_page_point_work_coordinates[2] << 16;
     if ((uint8_t)rotate_view_test_160156(
             EF_U16(g_active_page_point_data + 2u), vz, vy, vx, world) != 0u) {
         x = (uint16_t)g_page_record_rotation[0];
@@ -348,11 +348,11 @@ void dispatch_offset_page_record_9f940(uint32_t record_index, uint32_t point_ind
     y = (uint16_t)(g_page_point_work_coordinates[1] + g_page_point_word_offsets[1]);
     z = (uint16_t)(g_page_point_work_coordinates[2] + g_page_point_word_offsets[2]);
     g_page_point_work_coordinates[0] = x;
-    vx = (uint32_t)(EF_S32(0x00417222u) >> 16);
+    vx = (uint32_t)(int16_t)g_page_point_work_coordinates[0];
     g_page_point_work_coordinates[1] = y;
-    vy = (uint32_t)(EF_S32(0x00417224u) >> 16);
+    vy = (uint32_t)(int16_t)g_page_point_work_coordinates[1];
     g_page_point_work_coordinates[2] = z;
-    vz = (uint32_t)(EF_S32(0x00417226u) >> 16);
+    vz = (uint32_t)(int16_t)g_page_point_work_coordinates[2];
     if ((uint8_t)rotate_view_test_160122(
             EF_U16(g_active_page_point_data + 2u), vz, vy, vx, world) != 0u) {
         x = (uint16_t)g_page_record_rotation[0];
@@ -410,11 +410,11 @@ void start_biased_page_record_9fc00(uint32_t record_index, uint32_t point_index)
     y = (uint16_t)(g_page_point_work_coordinates[1] + g_page_point_word_offsets[1]);
     z = (uint16_t)(g_page_point_work_coordinates[2] + g_page_point_word_offsets[2]);
     g_page_point_work_coordinates[0] = x;
-    vx = (uint32_t)(EF_S32(0x00417222u) >> 16) << 16;
+    vx = (uint32_t)(int16_t)g_page_point_work_coordinates[0] << 16;
     g_page_point_work_coordinates[1] = y;
-    vy = (uint32_t)(EF_S32(0x00417224u) >> 16) << 16;
+    vy = (uint32_t)(int16_t)g_page_point_work_coordinates[1] << 16;
     g_page_point_work_coordinates[2] = z;
-    vz = (uint32_t)(EF_S32(0x00417226u) >> 16) << 16;
+    vz = (uint32_t)(int16_t)g_page_point_work_coordinates[2] << 16;
     if ((uint8_t)rotate_view_test_160156(
             EF_U16(g_active_page_point_data + 2u), vz, vy, vx, world) != 0u) {
         x = (uint16_t)g_page_record_rotation[0];

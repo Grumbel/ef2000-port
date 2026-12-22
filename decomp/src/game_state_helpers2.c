@@ -31,7 +31,7 @@ void update_record_1d700(int16_t index)
 /* 0x1f878, 74 bytes. Push an entry onto the ten-entry stack at 0x19b0d0 and request an event. */
 void push_event_1f878(uint32_t entry)
 {
-    int32_t index = EF_S32(0x0019b112u) >> 16;
+    int32_t index = (int16_t)g_scroll_text_queue_count;
     if (index >= 10)
         return;
     EF_U32(0x0019b0d0u + (uint32_t)index * 4u) = entry;
@@ -63,7 +63,7 @@ void init_chain_28830(void)
     EF_U16(0x0019b8c0u) = (uint16_t)load_shape_de864(0x001823ccu);
     EF_U16(0x0019b8c2u) = (uint16_t)load_shape_de864(0x001823d8u);
     previous = 0;
-    EF_U32(0x0019b8c4u) = 0;
+    g_effect_node_list = 0;
     EF_U32(0x0019b8c8u) = 0;
     for (i = 0; i < 10; ++i) {
         uint32_t entry = (uint32_t)(int32_t)i * 14u + 0x0019b8d0u;
@@ -221,8 +221,8 @@ void compact_table_3458c(void)
 void scan_entries_34f30(void)
 {
     uint32_t i;
-    for (i = 0; i < EF_U8(EF_U32(0x00136b78u)); ++i) {
-        uint32_t type = EF_U8(EF_U32(0x00136b74u) + i);
+    for (i = 0; i < EF_U8(g_session_id_count_ptr); ++i) {
+        uint32_t type = EF_U8(g_session_id_list + i);
         uint16_t state = EF_U16(EF_U32(0x00135878u + (type << 5)) + 7u);
         if (state == 5) {
             guest_fn_ac7a8(0x00182f2cu);
@@ -237,13 +237,13 @@ void scan_entries_34f30(void)
 /* 0x35144, 85 bytes. */
 void reset_flags_35144(void)
 {
-    EF_U8(0x0019f5a9u) = 0;
-    EF_U8(0x0019f5a6u) = 0x43;
-    EF_U8(0x0019f5a7u) = 0;
+    g_incoming_transfer_state = 0;
+    g_outgoing_packet_key = 0x43;
+    g_menu_screen_state = 0;
     EF_U8(0x0019f5abu) = 0;
     g_session_first_handle_owned = 0;
     g_session_second_handle_owned = 0;
-    EF_U8(0x0019f5a1u) = 0;
+    g_incoming_transfer_kind = 0;
     g_plane_window_redrawn = 0;
     EF_U8(0x0019f5a4u) = 1;
     g_custom_player_mode = 1;
@@ -291,7 +291,7 @@ void sync_list_363c4(void)
 {
     ef_addr32 node = g_network_loop_widget;
     int32_t i;
-    for (i = 0; i < (EF_S32(0x001357aeu) >> 16); ++i) {
+    for (i = 0; i < g_dialog_active_index_count; ++i) {
         if (EF_U8(0x0019f318u + (uint32_t)i) == 0) {
             if (!(EF_U8(node + 0x1du) & 1u))
                 enable_widget_a72d8(node);
@@ -354,8 +354,8 @@ void apply_pending_394e0(void)
     uint32_t extra;
     if (EF_U8(0x001a3608u) == 0)
         return;
-    x = EF_S32(0x001a360bu) >> 16;
-    y = EF_S32(0x001a3613u) >> 16;
+    x = EF_S16(0x001a360du);
+    y = EF_S16(0x001a3615u);
     size = EF_U16(0x001a3611u);
     EF_U8(0x001a3608u) = 0;
     type = EF_U16(0x001a3609u);

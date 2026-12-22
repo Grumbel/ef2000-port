@@ -45,7 +45,7 @@ void switch_player_mode_17f10(void)
         EF_U8(g_preview_fallback_owner + 0x1d7u) = 0;
     set_secondary_object_byte((uint8_t)guest_fn_85d00_w(1));
     EF_U8(0x00128168u) = 0;
-    if ((EF_S32(0x001a5a82u) >> 16) == 1 && (EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24) == 0x13)
+    if (EF_S16(0x001a5a84u) == 1 && (EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24) == 0x13)
         set_secondary_object_byte((uint8_t)guest_fn_85d00_w(1));
     kind = EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24;
     if (kind == 0x14) {

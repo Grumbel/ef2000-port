@@ -84,7 +84,7 @@ void find_free_save_slot_ac57c(void)
 /* 0xa2ef4, 123 bytes. Scan the first 0x1357b0 table entries for one without flag 1 (+0x1c); if found, queue request 0x137198 with its index and set 0x13583c. Returns 1 when all entries have the flag. */
 uint32_t scan_entries_a2ef4(void)
 {
-    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
+    int16_t count = g_dialog_active_index_count;
     uint8_t ok = 1u;
     uint16_t i = 0u;
     while ((int32_t)i < (int32_t)count && ok == 1u) {

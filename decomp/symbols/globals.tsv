@@ -2409,3 +2409,121 @@ addr	size	type	name	evidence	notes
 0x0041ecb3	1	uint8_t	g_gui_new_icon_fonts	f80cc	font byte copied to new icons
 0x0041eee0	2	uint16_t	g_gui_sprite_count	ca46c, ca5e4	entries used in g_gui_sprites
 0x0013727e	1625	ef_gui_sprite[65]	g_gui_sprites	ca46c, ca780	named sprite rectangles, empty name ends the list
+0x00122c5d	1	uint8_t	g_frame_paused	0x198f4, 0x3dd30	this frame does not move the simulation
+0x00122c7e	2	uint16_t	g_demo_script_position	0x1a3cc	index of the next demo key
+0x0012656a	2	uint16_t	g_map_marker_labels_shown	0x43df4, 0x43b14	map markers get a label
+0x00126655	1	uint8_t	g_message_visible	0x46038, 0x47764	the message list holds something
+0x00126658	2	uint16_t	g_message_timer	0x47fbc, 0x47764	ticks until the message list scrolls
+0x0012b36c	4	ef_addr32	g_settings_file_name	0x82e40, 0x830b8	name of the settings file
+0x0012db9c	2	int16_t	g_scene_camera_distance	0x92984	10 to 1000, set by the zoom keys
+0x0012dc34	1	uint8_t	g_view_member_index	0x92ffc, 0x92668	member of the own group the view shows
+0x0012dc84	4	uint32_t	g_overhead_camera_height	0x9586c	height of the camera that looks straight down
+0x00132ab0	1	uint8_t	g_archive_enable_bits	0x9cb20, 0x9cc28	bit 0 first archive, bit 1 second archive
+0x00132b18	4	uint32_t	g_state_file_handle	0xa1b54, 0xa1bf4, 0xa1cb4	-1 when closed
+0x00132b26	2	int16_t	g_page_record_chain_head	0x9fe1c, 0x9fea8	first record of the page chain, -1 for none
+0x001357ae	2	uint16_t	g_local_machine_id	0xa3c18, 0x35cc8	index of this machine in the session
+0x001357b2	2	uint16_t	g_outgoing_packet_type	0x3617c, 0x36d30	type word of the next packet
+0x00136b74	4	ef_addr32	g_session_id_list	0x35f04, 0xa36b0	byte list of machine ids
+0x00136b78	4	ef_addr32	g_session_id_count_ptr	0x35f04, 0xa36b0	points at the length byte of the id list
+0x00136bd0	2	uint16_t	g_pending_packet_length	0xa3f30, 0xa3f74	bytes collected and not yet sent
+0x00146e40	4	ef_addr32	g_work_frame_a	0xc3770, 0xc3834	frame-sized buffer, swapped with the screen buffer
+0x00146e44	4	ef_addr32	g_work_frame_b	0xc3770, 0xc3850	second frame-sized buffer
+0x0015907c	4	uint32_t	g_renderer_shade_mode	0xd2584, 0xc49c4	byte offset into the shaded span table 0x15b86c
+0x00159138	1	uint8_t	g_renderer_colour	0xd4510, 0xfdf60	palette index of spans, points and discs
+0x00159144	4	uint32_t	g_span_probe_colour	0xd37f4, 0xd3844	palette index less 0xe0 that the probe spans count
+0x00159160	4	uint32_t	g_polygon_hook	0xc4565, 0xc448b	polygon builder installed for flat polygons
+0x00159168	4	uint32_t	g_object_polygon_hook	0xc4565	polygon hook of the object being drawn, copied from g_polygon_hook
+0x0015918c	4	uint32_t	g_polygon_span_index	0xd2500	entry of the span table 0x15b800, 0xffffffff for none
+0x0015b628	4	ef_addr32	g_step_script_cursor	0xcd150, 0xcd24c	current entry of a page step script
+0x0015b7cc	4	int32_t	g_picture_row_bytes	0xd1c54, 0xd1924	bytes of one bit plane row in a saved picture
+0x0015b968	1	uint8_t	g_midi_driver_ready	0xd5d18	music playback is available
+0x0015bac4	1	uint8_t	g_sfx_driver_ready	0xd6e58, 0xd7158	sample playback is available
+0x0015bdd1	1	uint8_t	g_video_display_page	0xdc250, 0xdc280	page number handed to the present callback
+0x0015bdd4	4	int32_t	g_view_scale_x	0xdc314, 0xdc34e	0x100 is normal size
+0x0015bdd8	4	int32_t	g_view_scale_y	0xdc314, 0xdc34e	0x100 is normal size
+0x0015ee98	1	uint8_t	g_cd_subunit	0xdde80, 0xde4b0	subunit byte of every CD driver request
+0x0015f088	1	uint8_t	g_serial_link_up	0xdfeb8	the serial partner answered
+0x0015f089	1	uint8_t	g_serial_receive_state	0xdfeb8	state of the serial packet receiver
+0x0015f08f	1	uint8_t	g_serial_sync_match	0xdfeb8	sync bytes seen so far
+0x0015f090	2	uint16_t	g_serial_sync_timeout	0xdfeb8	timer steps left to find the sync bytes
+0x0015f0a2	1	uint8_t	g_serial_framed	0xdf7b4	segments go out one byte at a time
+0x0015f758	4	uint32_t	g_arena_free_bytes	0xe29e8, 0xe2af4	space left in the arena
+0x0015f8f8	4	uint32_t	g_resource_write_handle	0xe3444	resource file being built, -1 when closed
+0x0015f8fc	4	uint32_t	g_resource_read_handle	0xe378c, 0xe3170	resource file being read, -1 when closed
+0x0015f900	2	uint16_t	g_resource_entry_count	0xe378c, 0xe34e8	first word of a resource file
+0x001600a4	1	uint8_t	g_text_parser_mode	0xe93dc, 0xe94ec, 0xe9574	0 no text, 1 loaded, 2 released
+0x00161ea8	4	uint32_t	g_gui_script_line	0xf4640	line number for GUI script errors
+0x0017d2c8	4	uint32_t	g_ail_trace_enabled	0x101f44, 0x102028	1 logs every AIL API call to the trace stream
+0x0017d2d8	4	uint32_t	g_ail_file_error	0x105024, 0x105070	3 open failed, 5 size failed
+0x00196140	4	int32_t	g_free_vector_slots	0x734, 0x7b4	free slots for hooked interrupt vectors
+0x00196144	4	int32_t	g_free_request_slots	0x628, 0x6b8	free real mode request slots
+0x00196fe8	1	uint8_t	g_aid_active	0x1b70, 0x2c358	1 while the tactical aid runs
+0x00196fe9	1	uint8_t	g_aid_filter	0x3e54, 0x18b48	0 squadron to 5 all aircraft
+0x0019707f	1	uint8_t	g_aid_priority	0x3d74, 0x1ad8	priority of the reported situation
+0x00197080	1	uint8_t	g_aid_situation	0x3d74, 0x3b58	situation code, indexes the text table 0x121110
+0x00197220	4	int32_t	g_info_range	0x5c518, 0x5acf0	range of the unit shown in the target panel
+0x00198420	2	uint16_t	g_alt_held	0x1a47c	scan code 0x38
+0x00198422	2	uint16_t	g_control_held	0x1a47c	scan code 0x1d
+0x0019843c	2	uint16_t	g_shift_held	0x1a47c	either shift key
+0x0019b380	4	int32_t	g_steer_offset_x	0x26670, 0x26744	target position less own position
+0x0019b384	4	int32_t	g_steer_offset_z	0x26670, 0x26744	target position less own position
+0x0019b8c4	4	ef_addr32	g_effect_node_list	0x28830, 0x288c8	first effect node, link at +0xa
+0x0019f338	4	uint32_t	g_transfer_clock	0x3617c, 0x36d30	clock value when the last packet was sent
+0x0019f34c	4	ef_addr32	g_outgoing_buffer	0x3617c, 0x36054	data sent in packets
+0x0019f350	4	uint32_t	g_outgoing_length	0x36100, 0x36054	bytes left to send
+0x0019f586	2	uint16_t	g_expected_packet_type	0x3527c	packet type the receiver waits for
+0x0019f58e	2	uint16_t	g_transfer_counter	0x35f04, 0x367f0	receivers that answered, or retries left
+0x0019f598	1	uint8_t	g_packet_received	0x3527c, 0x36340	set for every packet, selects the status label
+0x0019f5a0	1	uint8_t	g_menu_screen_next_state	0x367f0, 0x36ad8	menu state to enter when the incoming transfer ends
+0x0019f5a1	1	uint8_t	g_incoming_transfer_kind	0x35590, 0x369fc	1 stream (0x36ad8), 2 connection (0x367f0)
+0x0019f5a6	1	uint8_t	g_outgoing_packet_key	0x35f04, 0x3617c	key byte 'C', 'F' or 'H' of the request being answered
+0x0019f5a7	1	uint8_t	g_menu_screen_state	0x35590	state of the menu screen
+0x0019f5a8	1	uint8_t	g_setup_screen_state	0x36f84	state of the setup screen
+0x0019f5a9	1	uint8_t	g_incoming_transfer_state	0x367f0, 0x36ad8	0 idle, 2 to 11 while data is received
+0x0019f5aa	1	uint8_t	g_outgoing_transfer_state	0x36d30, 0x36438	0 idle, 2 to 11 while data is sent
+0x0019f5ac	1	uint8_t	g_setup_screen_next_state	0x36100, 0x36d30	setup state to enter when the outgoing transfer ends
+0x0019f5af	1	uint8_t	g_outgoing_transfer_kind	0x36f84, 0x36054, 0x36100	1 stream (0x36438), 2 queued request (0x36d30)
+0x001a35ac	4	uint32_t	g_mission_timer	0x3ce30, 0x51a78	ticks until the mission ends, -1 when off
+0x001a364e	1	uint8_t	g_drift_phase	0x5375c, 0x538e4, 0x539e0	step of the camera drift sequence
+0x001a54fe	2	int16_t	g_picked_x	0x4c78c, 0x4d114	map point picked with the pointer
+0x001a5500	2	int16_t	g_picked_y	0x4c78c, 0x4d114	map point picked with the pointer
+0x001a5a82	2	uint16_t	g_fired_trigger_count	0x3d950	triggers that have fired
+0x001a5a86	2	int16_t	g_trigger_count	0x3d950, 0x3da24	entries of the trigger table 0x12b268
+0x001a5b5c	4	uint32_t	g_drift_ticks	0x53c10, 0x5375c	ticks spent in the current drift step
+0x001a5be4	4	int32_t	g_player_speed	0x53618, 0x183fc	speed along the direction words 0x1a5bc8, 0x1a5bd4 and 0x1a5be0
+0x001a5c18	2	uint16_t	g_tracked_pair_cursor	0x5414c, 0x540d0	position in the tracked pair list
+0x001a7c54	4	ef_addr32	g_notice_list	0x653d8, 0x654b8	first notice, link at +0x16
+0x001a81aa	2	uint16_t	g_rwr_contact_count	0x64fa4, 0x65030	contacts of the radar warning display
+0x001a8238	2	int16_t	g_target_unit_mirror	0x92668, 0x65a88	written together with g_target_unit
+0x001a823e	2	int16_t	g_target_unit	0x92668, 0x65a88	selected target, -1 for none
+0x001f71ce	2	uint16_t	g_player_unit	0x557e8, 0x56a4c, 0x8cd78	unit of the local player
+0x001f9012	1	uint8_t	g_time_skip_running	0x198f4, 0x3cfc0	set while a time skip runs, blocks keys and messages
+0x0020f15c	4	ef_addr32	g_follow_target	0x87700, 0x95704	object the external camera follows
+0x0020f42c	4	ef_addr32	g_token_cursor	0x8b6e0	read position in the token list
+0x00211ae2	2	uint16_t	g_scene_scan_cursor	0x18a68, 0x92f10	object number the scene scan continues from
+0x00214486	1	uint8_t	g_previous_scene_control_code	0x91c98, 0x947c4	view mode to return to
+0x0040c11c	4	int32_t	g_transfer_percent	0x985f4, 0x98658	progress shown in the transfer panel
+0x0040d02a	2	int16_t	g_tally_history_count	0x9b8a0	rows of the score history
+0x0040d1e8	4	ef_addr32	g_unpacked_resource	0x9ccb8, 0x9ce84	buffer of a compressed resource opened as a file
+0x0040d1f0	4	ef_addr32	g_archive_first	0x9cb20, 0x9cc28	first archive searched for resources
+0x0040d1f4	4	ef_addr32	g_archive_second	0x9cb20, 0x9cc28	second archive searched for resources
+0x00417178	4	uint32_t	g_page_text_handler	0x9e494, 0x9e508, 0x9e7bc	routine that receives page text
+0x004191f8	4	ef_addr32	g_current_menu_strip	0xa98d0, 0xaa228	menu strip being built or stepped
+0x0041ec45	1	uint8_t	g_gui_new_control_flags	0xf7aa0, 0xf7d84	bit 4 editable, bit 5 text length set, bit 6 disabled
+0x0041ed49	4	uint32_t	g_gui_part_routine	0xf6924, 0xf6af4	handler of the window part being defined
+0x0041eed6	2	uint16_t	g_open_widget_count	0xa4b80, 0xa4cb4	entries of the open widget stack 0x41ed84
+0x0041f700	4	ef_addr32	g_step_script_values	0xcd150, 0xcd258	word table the step script reads and writes
+0x00420944	4	uint32_t	g_picture_file_handle	0xd1774, 0xd1bec	picture file being written
+0x00420a54	4	uint32_t	g_span_pixel_count	0xd37f4, 0xd3844	pixels drawn or matched by the probe spans
+0x00420a64	4	uint32_t	g_midi_sequence	0xd5d18, 0xd5e0c	AIL sequence handle
+0x00420a6c	4	uint32_t	g_midi_driver	0xd5d18	AIL MDI driver handle
+0x00420f54	1	uint8_t	g_head_tracker_error	0xd9c30, 0xd9dc0	result of the last head tracker call, 0 for success
+0x004260c4	4	uint32_t	g_cd_int_ebx	0xddc88, 0xde3b4	EBX of the real mode registers for int 2Fh AX=1510h
+0x004260c8	4	uint32_t	g_cd_int_edx	0xddc88, 0xde3b4	EDX of the real mode registers
+0x004260cc	4	uint32_t	g_cd_int_ecx	0xddc88, 0xde3b4	ECX of the real mode registers, the CD drive
+0x004260d0	4	uint32_t	g_cd_int_eax	0xddc88, 0xde3b4	EAX of the real mode registers, 0x1510
+0x0042922c	4	uint32_t	g_resource_write_hook	0xe3444, 0xe36bc	routine that writes to the resource file
+0x00433eac	2	uint16_t	g_dirty_rect_count	0xe51c4, 0xe5114	entries of the dirty rectangle list 0x4339a0
+0x00485924	4	ef_addr32	g_remote_script_cursor	0xf2b7c, 0xf3a1c	read position in g_remote_script
+0x00485928	4	ef_addr32	g_remote_script	0xf41dc, 0xf2b7c	text of the running overlay script
+0x004dd620	4	uint32_t	g_ail_trace_stream	0x101c54, 0x101ba8	stream of the AIL debug trace file

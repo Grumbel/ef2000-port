@@ -20,7 +20,7 @@ void activate_node_65410(uint32_t a, uint32_t b, uint32_t c, uint8_t kind,
         next_free = EF_U32(node + 0x16u);
         if (next_free != 0)
             EF_U32(next_free + 0x12u) = 0;
-        head = EF_U32(0x001a7c54u);
+        head = g_notice_list;
         EF_U32(node + 0x12u) = 0;
         if (head != 0)
             EF_U32(head + 0x12u) = node;
@@ -33,9 +33,9 @@ void activate_node_65410(uint32_t a, uint32_t b, uint32_t c, uint8_t kind,
         EF_U16(node + 0xeu) = stack_word;
         EF_U8(node + 0x10u) = stack_b;
         EF_U8(node + 0x11u) = stack_c;
-        head = EF_U32(0x001a7c54u);
-        EF_U32(0x001a7c54u) = node;
-        EF_U16(0x001a81aau) = (uint16_t)(EF_U16(0x001a81aau) + 1u);
+        head = g_notice_list;
+        g_notice_list = node;
+        g_rwr_contact_count = (uint16_t)(g_rwr_contact_count + 1u);
         EF_U32(node + 0x16u) = head;
     }
     EF_U32(0x001a7c58u) = next_free;

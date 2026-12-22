@@ -35,7 +35,7 @@ uint8_t load_text_file_e94ec(ef_addr32 name, uint32_t flag)
     uint32_t n, buf, end, last;
     g_cfg_file_name = name;
     g_cfg_current_language = (uint8_t)flag;
-    if (EF_U8(0x001600a4u) == 1u)
+    if (g_text_parser_mode == 1u)
         guest_callptr1_x(g_gui_error_hook, 0x0019135cu);
     n = guest_callptr_eax_ret_x(g_resource_size_hook, name);
     if ((uint16_t)n == 0u)
@@ -52,7 +52,7 @@ uint8_t load_text_file_e94ec(ef_addr32 name, uint32_t flag)
     EF_U8(end - 1u) = 0u;
     if (last == 0x1au)
         EF_U8(end - 2u) = 0u;
-    EF_U8(0x001600a4u) = 1u;
+    g_text_parser_mode = 1u;
     return 0u;
 }
 

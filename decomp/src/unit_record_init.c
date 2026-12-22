@@ -99,7 +99,7 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     if (EF_U16(BUILDING_UNITS) == 0u) {
         if (lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16)) == EF_U32(unit + 0x4bu) &&
             k != 0x20 && k != 0x1f && k != 1 && EF_U16(0x0012d7a8u) == 0u)
-            EF_U32(0x0020f15cu) = unit;
+            g_follow_target = unit;
         link = EF_U8(CLASS_RECORD(k) + 0x30u);
         if (link != 4u && link != 0u && k != 1)
             update_object_remove_link(route, unit);

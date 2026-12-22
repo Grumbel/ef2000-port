@@ -48,13 +48,13 @@ uint32_t get_global_b3f50(void)
 /* 0xc3824, 6 bytes. */
 uint32_t get_global_c3824(void)
 {
-    return EF_U32(0x00146e40u);
+    return g_work_frame_a;
 }
 
 /* 0xc382c, 6 bytes. */
 uint32_t get_global_c382c(void)
 {
-    return EF_U32(0x00146e44u);
+    return g_work_frame_b;
 }
 
 /* 0xb55a4, 34 bytes. Random number modulo the signed high word at +0x2 of the record. */

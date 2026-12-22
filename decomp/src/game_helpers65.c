@@ -19,7 +19,7 @@ uint8_t latch_menu_entry_df65c(void)
         EF_U32(0x0015f080u) = pos + 0x22u;
         return 0;
     }
-    if (EF_U8(0x0015f088u) == 0) {
+    if (g_serial_link_up == 0) {
         EF_U32(0x0015f080u) = pos + 0x21u;
         return 0;
     }
@@ -31,12 +31,12 @@ uint8_t latch_menu_entry_df65c(void)
     EF_U32(0x0015ef5cu) = EF_U32(0x0015ef38u);
     sub = EF_U32(entry);
     EF_U8(sub + 1u) = 3;
-    if (EF_U8(0x0015f0a2u) != 0) {
-        EF_U8(0x0015f089u) = 1;
+    if (g_serial_framed != 0) {
+        g_serial_receive_state = 1;
     } else {
-        EF_U8(0x0015f089u) = 2;
-        EF_U8(0x0015f08fu) = 1;
-        EF_U16(0x0015f090u) = 0x1f6;
+        g_serial_receive_state = 2;
+        g_serial_sync_match = 1;
+        g_serial_sync_timeout = 0x1f6;
     }
     EF_U8(0x0015ef60u) = 0;
     return 1;
@@ -45,7 +45,7 @@ uint8_t latch_menu_entry_df65c(void)
 /* 0xe3ad0, 134 bytes. Reload the halfword table one step at a time; returns whether more steps remain. */
 uint8_t reload_halfword_table_e3ad0(void)
 {
-    if (EF_U16(0x0015f900u) != 0) {
+    if (g_resource_entry_count != 0) {
         int16_t count;
         int16_t i;
 
@@ -58,7 +58,7 @@ uint8_t reload_halfword_table_e3ad0(void)
                 load_shape_de864(EF_U32(EF_U32(0x00429228u) + (uint32_t)(int32_t)(int16_t)r * 4u));
         }
         set_params_and_run_c4654(EF_U32(0x001590b0u), EF_U32(0x001590acu), EF_U32(0x001590a8u));
-        EF_U16(0x0015f900u) = (uint16_t)(EF_U16(0x0015f900u) - 1);
+        g_resource_entry_count = (uint16_t)(g_resource_entry_count - 1);
     }
-    return EF_U16(0x0015f900u) != 0;
+    return g_resource_entry_count != 0;
 }

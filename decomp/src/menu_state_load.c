@@ -76,7 +76,7 @@ uint32_t load_named_state_aad7c(ef_addr32 name)
 	guest_fn_aa4d4_x();
 	guest_fn_aa350_x();
 #endif
-	EF_U32(0x004191f8u) = g_parser_group_head;
+	g_current_menu_strip = g_parser_group_head;
 	EF_U8(0x00419160u) = EF_U8(0x0018d544u);
 	return 1u;
 }

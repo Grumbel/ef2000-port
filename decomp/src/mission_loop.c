@@ -237,7 +237,7 @@ static void run_frame(uint8_t *last_sent)
 	update_frame_display();
 	store_runtime_control_word(0xe);
 	run_timed_events_3cf08();
-	if (EF_U32(0x001a35acu) != 0xffffffffu)
+	if (g_mission_timer != 0xffffffffu)
 		tick_timer_3ce30();
 	if ((EF_U8(0x00425bc4u) & 8) != 0)
 		nop_81864();

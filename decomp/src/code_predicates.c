@@ -121,23 +121,23 @@ uint32_t pair_matches_cc81c(uint8_t value, uint8_t kind)
 /* 0xcd24c, 10 bytes. Word at +2 of the structure at dword 0x15b628. */
 uint16_t cursor_word_at_2(void)
 {
-    return EF_U16(EF_U32(0x0015b628u) + 2u);
+    return EF_U16(g_step_script_cursor + 2u);
 }
 
 /* 0xcd258, 24 bytes. Word table 0x41f700 indexed by the signed high word of
  * the cursor's dword +2. */
 uint16_t cursor_table_word(void)
 {
-    int32_t index = EF_S32(EF_U32(0x0015b628u) + 2u) >> 16;
-    return EF_U16(EF_U32(0x0041f700u) + (uint32_t)(index * 2));
+    int32_t index = EF_S32(g_step_script_cursor + 2u) >> 16;
+    return EF_U16(g_step_script_values + (uint32_t)(index * 2));
 }
 
 /* 0xcd270, 42 bytes. Dword table 0x41f700 selects a signed high word; the
  * result is twice that plus dword 0x41f704. */
 int32_t cursor_table_address(void)
 {
-    int32_t index = EF_S32(EF_U32(0x0015b628u) + 2u) >> 16;
-    int32_t entry = EF_S32(EF_U32(0x0041f700u) + (uint32_t)(index * 2));
+    int32_t index = EF_S32(g_step_script_cursor + 2u) >> 16;
+    int32_t entry = EF_S32(g_step_script_values + (uint32_t)(index * 2));
     return (entry >> 16) * 2 + EF_S32(0x0041f704u);
 }
 
@@ -145,9 +145,9 @@ int32_t cursor_table_address(void)
  * return whether the word at the new position is nonzero. */
 uint32_t advance_cursor(void)
 {
-    uint32_t cursor = EF_U32(0x0015b628u);
+    uint32_t cursor = g_step_script_cursor;
     cursor += (uint32_t)((int32_t)EF_S16(cursor) * 2);
-    EF_U32(0x0015b628u) = cursor;
+    g_step_script_cursor = cursor;
     return EF_U16(cursor) != 0;
 }
 
@@ -222,7 +222,7 @@ int32_t angle_d13ec(ef_addr32 record)
 /* 0xd17bc, 19 bytes. 0xa7990(dword 0x420944), callee pops 4. */
 void call_a7990_420944(void)
 {
-    close_handle_a7990(EF_U32(0x00420944u));
+    close_handle_a7990(g_picture_file_handle);
 }
 
 /* 0xd1f5c, 41 bytes. Copy dwords 0x15b88c..98 to 0x15b87c..88. */
@@ -245,8 +245,8 @@ void forward_record_d2110(ef_addr32 record)
 /* 0xd5fa8, 31 bytes. When byte 0x15b968 is set call cdecl 0x103778(dword 0x420a64, EAX, EDX). */
 void call_103778_if_enabled(uint32_t first, uint32_t second)
 {
-    if (EF_U8(0x0015b968u) != 0)
-        guest_fn_103778(EF_U32(0x00420a64u), first, second);
+    if (g_midi_driver_ready != 0)
+        guest_fn_103778(g_midi_sequence, first, second);
 }
 
 /* 0xd6410, 26 bytes. Sum of the first three bytes. */
@@ -277,7 +277,7 @@ void process_string_list(ef_addr32 list)
 /* 0xd7594, 50 bytes. With byte 0x15bac4 set, 0x1028f4(dword 0x420dd0[AL]) equals 2. */
 uint8_t device_state_is_2(uint8_t index)
 {
-    if (EF_U8(0x0015bac4u) != 0 && trace_call_1028f4(EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 2u)
+    if (g_sfx_driver_ready != 0 && trace_call_1028f4(EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 2u)
         return 1;
     return 0;
 }
@@ -285,7 +285,7 @@ uint8_t device_state_is_2(uint8_t index)
 /* 0xd75fc, 49 bytes. As 0xd7594, comparing with 4. */
 uint8_t device_state_is_4(uint8_t index)
 {
-    if (EF_U8(0x0015bac4u) != 0)
+    if (g_sfx_driver_ready != 0)
         return (uint8_t)(trace_call_1028f4(EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 4u);
     return 0;
 }

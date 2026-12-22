@@ -171,9 +171,9 @@ void gpw_map_mode_selected_42a98(ef_addr32 root)
     if (widget != 0u) {
         buf[EF_U16(widget + 0x3du)] = 0;
         guest_sprintf_a4342(ef_guest_address(buf), 0x0018451cu,
-                            (int32_t)((int32_t)EF_U32(0x0013799cu) >> 16) + 1,
-                            (int32_t)EF_U32(0x0013799eu) >> 16,
-                            (int32_t)EF_U32(0x001379a0u) >> 16, 0);
+                            (int32_t)g_campaign_day + 1,
+                            g_campaign_hour,
+                            g_campaign_minute, 0);
         if (buf[EF_U16(widget + 0x3du)] == 0) {
             show_widget_a7588(widget, ef_guest_address(buf));
         }
@@ -184,9 +184,9 @@ void gpw_map_mode_selected_42a98(ef_addr32 root)
 void onleaveOptions(void)
 {
 	guest_fn_b3084_x(0x0018086cu, 0x00137988u, 0x00137970u, 0x00137980u, 0x00134d8au,
-	                 (uint32_t)((int32_t)EF_U32(0x0013799cu) >> 16), (uint32_t)((int32_t)EF_U32(0x0013799eu) >> 16),
-	                 (uint32_t)((int32_t)EF_U32(0x001379a0u) >> 16), (uint32_t)((int32_t)EF_U32(0x0041f32cu) >> 16),
-	                 (uint32_t)((int32_t)EF_U32(0x0041f328u) >> 16), (uint32_t)((int32_t)EF_U32(0x0041f32au) >> 16));
+	                 (uint32_t)g_campaign_day, (uint32_t)g_campaign_hour,
+	                 (uint32_t)g_campaign_minute, (uint32_t)g_campaign_orientation_kind,
+	                 (uint32_t)g_campaign_orientation_spread, (uint32_t)g_campaign_orientation_heading);
 }
 
 /* 0xab908, 54 bytes. gnInitSettingsWindow: format the dword at 0x137278 with "%d" (0x18da74) into a 0x18-byte stack buffer and apply it to the "number" widget (0x18da78) under the root in EAX. */

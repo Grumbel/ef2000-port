@@ -109,7 +109,7 @@ void copy_page_words_a0d58(int16_t offset, uint16_t count, ef_addr32 source)
 /* 0xa0018, 69 bytes. Find the entry in the 0x4e-byte chain whose two keys match, or -1. */
 int32_t find_chain_entry_a0018(uint16_t key_high, uint16_t key_low)
 {
-    int32_t index = (int16_t)EF_U16(0x00132b26u);
+    int32_t index = g_page_record_chain_head;
 
     while (index != -1) {
         ef_addr32 entry = 0x00416e40u + (uint32_t)(index * 0x4e);

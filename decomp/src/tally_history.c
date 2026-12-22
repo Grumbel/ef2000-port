@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define HISTORY_LENGTH 0x13 /* last index; 20 entries */
 
@@ -39,8 +40,8 @@ void record_tally_history_9b8a0(void)
     advance_history(0x0040d02cu, 0x0040cf00u);
     advance_history(0x0040d026u, 0x0040cd80u);
     advance_history(0x0040d02eu, 0x0040ce88u);
-    if ((int16_t)EF_U16(0x0040d02au) < HISTORY_LENGTH)
-        EF_U16(0x0040d02au) = (uint16_t)(EF_U16(0x0040d02au) + 1u);
+    if (g_tally_history_count < HISTORY_LENGTH)
+        g_tally_history_count = (uint16_t)((uint16_t)g_tally_history_count + 1u);
 
     i = (int16_t)EF_U16(0x0040d02cu);
     store_entry(0x0040cf00u, i, (int16_t)(((int32_t)CURRENT(0) - BASELINE(0)) / 2));
@@ -54,7 +55,7 @@ void record_tally_history_9b8a0(void)
     store_entry(0x0040ce88u, i, (int16_t)(CURRENT(0x12) - BASELINE(0x12)));
     store_entry(0x0040ceb0u, i, (int16_t)(CURRENT(0x14) - BASELINE(0x14)));
     store_entry(0x0040ced8u, i, (int16_t)(CURRENT(0x16) - BASELINE(0x16)));
-    i = (int16_t)EF_U16(0x0040d02au);
+    i = g_tally_history_count;
     total = (int16_t)((CURRENT(0) + CURRENT(0xc) + CURRENT(0x12)) -
                       (BASELINE(0) + BASELINE(0xc) + BASELINE(0x12)));
     store_entry(0x0040cdf8u, i, (int16_t)(total / 4));

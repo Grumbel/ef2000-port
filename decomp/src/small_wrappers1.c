@@ -10,5 +10,5 @@
 /* 0xd605c, 23 bytes. Forward three register values to the AIL trace call 0x103c28 with the global handle at 0x420a6c. */
 void forward_trace_call_d605c(uint32_t a, uint32_t b, uint32_t c)
 {
-    trace_call_103c28(EF_U32(0x00420a6cu), 0u, a, b, c);
+    trace_call_103c28(g_midi_driver, 0u, a, b, c);
 }

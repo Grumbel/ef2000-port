@@ -22,9 +22,9 @@ uint16_t create_effect_record_8ff48(void)
     if (head != 0)
         EF_U32(head + 0x4cu) = record;
     g_scene_head = record;
-    if (((int32_t)EF_U32(0x00211adcu) >> 16) > 0x3770)
+    if (EF_S16(0x00211adeu) > 0x3770)
         ui_report_missing_record(0x0018aa9cu);
-    index = (int32_t)EF_U32(0x00211adcu) >> 16;
+    index = EF_S16(0x00211adeu);
     EF_U32(g_scene_node_table + (uint32_t)(index * 4) - 4u) = record;
     EF_U16(record + 0x18u) = 0;
     EF_U16(record + 0x16u) = (uint16_t)(EF_U16(0x00211adeu) + 0x2000u);

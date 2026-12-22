@@ -14,8 +14,8 @@
 void mpWPZoomToggle(void)
 {
     int32_t scale = EF_U8(0x001a55a1u) == 0u ? 500 : 10;
-    int32_t span = 120 - (int32_t)(int16_t)(uint16_t)g_gui_cursor_y;
-    int32_t slot = ((int32_t)(int16_t)(uint16_t)g_gui_cursor_x + 10) / 20;
+    int32_t span = 120 - (int32_t)g_gui_cursor_y;
+    int32_t slot = ((int32_t)g_gui_cursor_x + 10) / 20;
     int32_t value = scale * span;
     if (value < 0)
         value = 0;

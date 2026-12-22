@@ -29,8 +29,8 @@ void shift_history_46070(void)
     EF_U32(0x0012674cu) = 0;
     EF_U32(0x00126750u) = 0;
     EF_U32(0x00126754u) = 0;
-    if (((int32_t)EF_U32(0x0012668eu) >> 16) != 0xff)
-        EF_U16(0x00126658u) = 0x6e;
+    if (EF_S16(0x00126690u) != 0xff)
+        g_message_timer = 0x6e;
 }
 
 /* 0x48064, 179 bytes. Advance the countdowns and age the four 140-entry timer tables. */
@@ -42,7 +42,7 @@ void update_timers_48064(void)
 
     if (g_radio_menu_open)
         tick_countdown_47f48();
-    if (EF_U8(0x00126655u) != 0)
+    if (g_message_visible != 0)
         tick_countdown_47fbc();
     frame = g_simulation_tick_step;
     if (g_unit_event_cooldown_active != 0) {
@@ -129,7 +129,7 @@ void reset_flight_state_54010(void)
     EF_U32(0x00127d74u) = 0;
     g_scene_selection_inhibited = 0;
     EF_U8(0x00127d42u) = 0;
-    EF_U8(0x001a364eu) = 0;
+    g_drift_phase = 0;
     EF_U32(0x00127d38u) = 0x3c03126fu;
     EF_U32(0x00127d64u) = 0;
     EF_U32(0x00127d68u) = 0;
@@ -164,14 +164,14 @@ void reset_unit_teams_54410(void)
             EF_U16(unit + 0x18u) = 0;
         }
     }
-    owner_count = (int16_t)(uint16_t)g_unit_count;
+    owner_count = g_unit_count;
     if (owner_count > 0) {
         int16_t j = 0;
 
         do {
             EF_U8(g_world_grid_base + (uint32_t)((int32_t)j * 0xca)) = 0;
             j++;
-        } while (j < (int16_t)(uint16_t)g_unit_count);
+        } while (j < g_unit_count);
     }
     for (i = 0; i < 8; i++) {
         EF_U16(0x001a6388u + (uint32_t)i * 2u) = 0;

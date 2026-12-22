@@ -27,11 +27,11 @@ void initialize_x32_services_e20(void)
 
     for (i = 0u; i < 16u; ++i)
         EF_U8(0x00195fb0u + i) = (uint8_t)i;
-    EF_U32(0x00196144u) = 16u;
+    g_free_request_slots = 16u;
 
     for (i = 0u; i < 8u; ++i)
         EF_U8(0x00196134u + i) = (uint8_t)i;
-    EF_U32(0x00196140u) = 8u;
+    g_free_vector_slots = 8u;
 
     cs = guest_seg_x(1u);
     ds = guest_seg_x(3u);

@@ -317,43 +317,43 @@ ef_addr32 list_nth_word(uint16_t index, ef_addr32 head)
 /* 0xc3834, 27 bytes. 0xe9a24(dword 0x164600, dword 0x15b754, dword 0x146e40). */
 void call_e9a24_c3834(void)
 {
-    guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, EF_U32(0x00146e40u));
+    guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, g_work_frame_a);
 }
 
 /* 0xc3850, 27 bytes. 0xe9a24(dword 0x164600, dword 0x15b754, dword 0x146e44). */
 void call_e9a24_c3850(void)
 {
-    guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, EF_U32(0x00146e44u));
+    guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, g_work_frame_b);
 }
 
 /* 0xc386c, 27 bytes. 0xe9a24(dword 0x164600, dword 0x146e40, dword 0x15b754). */
 void call_e9a24_c386c(void)
 {
-    guest_fn_e9a24(g_video_frame_bytes, EF_U32(0x00146e40u), g_raster_framebuffer);
+    guest_fn_e9a24(g_video_frame_bytes, g_work_frame_a, g_raster_framebuffer);
 }
 
 /* 0xc3888, 27 bytes. 0xe9a24(dword 0x164600, dword 0x146e44, dword 0x15b754). */
 void call_e9a24_c3888(void)
 {
-    guest_fn_e9a24(g_video_frame_bytes, EF_U32(0x00146e44u), g_raster_framebuffer);
+    guest_fn_e9a24(g_video_frame_bytes, g_work_frame_b, g_raster_framebuffer);
 }
 
 /* 0xc38a4, 18 bytes. Tail-call 0xb3fb0(dword 0x146e40, 0, dword 0x164600). */
 void clear_buffer_c38a4(void)
 {
-    guest_fn_b3fb0(EF_U32(0x00146e40u), 0, g_video_frame_bytes);
+    guest_fn_b3fb0(g_work_frame_a, 0, g_video_frame_bytes);
 }
 
 /* 0xc3974, 11 bytes. Dword 0x15b754 = dword 0x146e40. */
 void select_buffer_146e40(void)
 {
-    g_raster_framebuffer = EF_U32(0x00146e40u);
+    g_raster_framebuffer = g_work_frame_a;
 }
 
 /* 0xc3980, 11 bytes. Dword 0x15b754 = dword 0x146e44. */
 void select_buffer_146e44(void)
 {
-    g_raster_framebuffer = EF_U32(0x00146e44u);
+    g_raster_framebuffer = g_work_frame_b;
 }
 
 /* 0xc3990, 11 bytes. Dword 0x15b754 = dword 0x15b758. */
@@ -374,9 +374,9 @@ void select_buffer_15b758_both(void)
  * 0x15b758 and store the old value at 0x15b758. */
 void swap_buffers_c3a28(void)
 {
-    uint32_t old = EF_U32(0x00146e40u);
+    uint32_t old = g_work_frame_a;
     if (old != 0) {
-        EF_U32(0x00146e40u) = g_video_frame_buffer;
+        g_work_frame_a = g_video_frame_buffer;
         g_video_frame_buffer = old;
     }
 }

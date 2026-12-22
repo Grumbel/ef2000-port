@@ -91,9 +91,9 @@ void transform_point_69680(ef_addr32 out_xyz, ef_addr32 out_base, int16_t x, int
     EF_U16(out_base) = (uint16_t)g_scene_input_high.x;
     EF_U16(out_base + 2u) = (uint16_t)g_horizon_height;
     EF_U16(out_base + 4u) = (uint16_t)g_scene_input_high.z;
-    EF_U16(out_xyz) = (uint16_t)(((int32_t)EF_U32(0x00159092u) >> 16) + ((int32_t)a >> 11));
-    EF_U16(out_xyz + 2u) = (uint16_t)(((int32_t)EF_U32(0x00159096u) >> 16) + ((int32_t)b >> 11));
-    EF_U16(out_xyz + 4u) = (uint16_t)(((int32_t)EF_U32(0x0015909au) >> 16) + ((int32_t)c >> 11));
+    EF_U16(out_xyz) = (uint16_t)(g_scene_input_high.x + ((int32_t)a >> 11));
+    EF_U16(out_xyz + 2u) = (uint16_t)(g_horizon_height + ((int32_t)b >> 11));
+    EF_U16(out_xyz + 4u) = (uint16_t)(g_scene_input_high.z + ((int32_t)c >> 11));
 }
 
 /* 0x758c0, 186 bytes. Blend a 256-entry RGB palette towards a target colour by factor/50. */

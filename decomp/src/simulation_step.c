@@ -124,7 +124,7 @@ void step_replay_drift(void)
 	for (i = 0; i < 9; i++)
 		EF_U32(0x00433f08u + (ef_addr32)i * 4u) = EF_U32(0x001a5bc0u + (ef_addr32)i * 4u);
 	EF_U8(REPLAY_ACTIVE) = 10;
-	EF_U32(0x001a5b5cu) = 0;
+	g_drift_ticks = 0;
 	EF_S32(POSITION + 4) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5c00u));
 	EF_S32(POSITION + 8) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bb8u));
 	EF_S32(POSITION) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bbcu));

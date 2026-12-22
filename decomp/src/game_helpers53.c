@@ -18,7 +18,7 @@ void try_fire_selected_weapon_1abbc(void)
 
     if (unit == 0 || (EF_U8(unit + 0x24u) & 4) || (EF_U8(unit + 0x24u) & 8) || g_campaign_ended != 0
         || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0
-        || EF_U8(0x00122c5du) != 0)
+        || g_frame_paused != 0)
         return;
     player = g_preview_fallback_owner;
     slot = EF_S32(player + 0x1d4u) >> 24;
@@ -93,7 +93,7 @@ void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
     kind &= 0xff;
     if (kind == 0xff)
         return;
-    base = (uint32_t)(EF_S32(0x0040d026u) >> 16) * 2u;
+    base = (uint32_t)g_event_counter_slot * 2u;
     if ((uint16_t)guest_fn_cc584_w(kind) != 0)
         EF_U16(base + 0x0040cfb4u)++;
     else if ((uint16_t)guest_fn_cc5fc_w(kind) != 0)
@@ -112,7 +112,7 @@ void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
 void count_air_kill_9a998(ef_addr32 record)
 {
     uint32_t kind = EF_U8(guest_fn_c1b8c_w(EF_S32(record + 0x18u) >> 16, 0x00137970u) + 0xcu);
-    uint32_t base = (uint32_t)(EF_S32(0x0040d026u) >> 16) * 2u;
+    uint32_t base = (uint32_t)g_event_counter_slot * 2u;
 
     if ((EF_S32(record + 0xeu) >> 16) == 2) {
         if (guest_fn_41e24_w(kind) != 0)

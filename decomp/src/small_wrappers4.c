@@ -27,7 +27,7 @@ void redraw_message_line_77c34(void)
     if (EF_S16(0x001f8d52u) <= 0)
         return;
     limit = (int32_t)g_simulation_tick_step;
-    count = EF_S32(0x001f8d50u) >> 16;
+    count = EF_S16(0x001f8d52u);
     if (limit >= count)
         limit = count;
     EF_U16(0x001f8d52u) = (uint16_t)(count - limit);

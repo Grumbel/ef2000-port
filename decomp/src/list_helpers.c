@@ -40,7 +40,7 @@ void append_node_aa1e4(ef_addr32 node)
 /* 0xaa228, 69 bytes. Append a child (links at +1/+5) to the list of the current owner. */
 void append_child_aa228(ef_addr32 node)
 {
-    ef_addr32 owner = EF_U32(0x004191f8u);
+    ef_addr32 owner = g_current_menu_strip;
     ef_addr32 first;
 
     EF_U16(owner + 0xcu) = (uint16_t)(EF_U16(owner + 0xcu) + 1u);
@@ -355,7 +355,7 @@ void restore_table_418e38(void)
 void pop_table_entry_4191dc(void)
 {
     g_script_return_count = (uint16_t)((uint16_t)g_script_return_count - 1u);
-    g_script_current_instruction = EF_U32(0x00418e38u + (uint32_t)((EF_S32(0x004194aau) >> 16) * 4));
+    g_script_current_instruction = EF_U32(0x00418e38u + (uint32_t)(g_script_return_count * 4));
 }
 
 /* 0xa9468, 40 bytes. Random 16-bit value times signed SI, divided by 65536
@@ -372,7 +372,7 @@ void save_state_a98d0(void)
     latch_b3f50();
     EF_U16(0x004194beu) = g_parser_group_count;
     EF_U32(0x004191f4u) = g_parser_group_head;
-    EF_U32(0x004191e0u) = EF_U32(0x004191f8u);
+    EF_U32(0x004191e0u) = g_current_menu_strip;
     EF_U32(0x004191e8u) = g_script_current_instruction;
 }
 
@@ -381,7 +381,7 @@ void restore_state_a9900(void)
 {
     g_parser_group_count = EF_U16(0x004194beu);
     g_parser_group_head = EF_U32(0x004191f4u);
-    EF_U32(0x004191f8u) = EF_U32(0x004191e0u);
+    g_current_menu_strip = EF_U32(0x004191e0u);
     g_script_current_instruction = EF_U32(0x004191e8u);
 }
 
@@ -391,7 +391,7 @@ uint32_t restore_state_a9990(void)
 {
     g_parser_group_count = EF_U16(0x004194bcu);
     g_parser_group_head = EF_U32(0x004191d8u);
-    EF_U32(0x004191f8u) = EF_U32(0x004191e4u);
+    g_current_menu_strip = EF_U32(0x004191e4u);
     g_script_current_instruction = EF_U32(0x004191f0u);
     return get_global_b3f50();
 }

@@ -20,13 +20,13 @@ void store_pending_name_57714(void)
         EF_U16((uint32_t)i * 2u + 0x001a6398u) = 0;
         EF_U8((uint32_t)i + 0x001a63a8u) = 0;
     }
-    if (EF_U16(0x001357aeu) >= 8)
+    if (g_local_machine_id >= 8)
         return;
     if (guest_string_length(0x0013579bu) >= 0x11u)
         return;
-    slot = (uint32_t)EF_U16(0x001357aeu) * 17u + 0x001a62f0u;
+    slot = (uint32_t)g_local_machine_id * 17u + 0x001a62f0u;
     copy_string_9d749(slot, 0x0013579bu);
-    uppercase_string((ef_addr32)((uint32_t)EF_U16(0x001357aeu) * 17u + 0x001a62f0u));
+    uppercase_string((ef_addr32)((uint32_t)g_local_machine_id * 17u + 0x001a62f0u));
 }
 
 /* 0x62454, 160 bytes. Refresh the flight timers and run the per-frame entry updates. */
@@ -65,7 +65,7 @@ void collect_marked_objects_7775c(void)
 
         EF_U16(0x001f891eu) = (uint16_t)guest_lookup_value(0x00186d94u);
         select_page_9e3f8((int32_t)(int16_t)EF_U16(0x001f891eu));
-        table = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(((uint32_t)((int32_t)EF_U32(0x001f891au) >> 16)) << 2));
+        table = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(((uint32_t)EF_S16(0x001f891cu)) << 2));
         remaining = EF_U16(0x001f891cu);
         while (remaining != 0) {
             if ((int16_t)i != 0xff) {

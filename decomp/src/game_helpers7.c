@@ -452,7 +452,7 @@ int32_t count_live_38674(int16_t index)
     uint32_t count = 0;
     uint32_t i;
 
-    if (index >= (int16_t)(uint16_t)g_map_row_count)
+    if (index >= g_map_row_count)
         return 0;
     slot = g_external_grid_base + (uint32_t)((int32_t)index * 69) + 0x28u;
     for (i = 0; i < 10; i++, slot += 2u) {

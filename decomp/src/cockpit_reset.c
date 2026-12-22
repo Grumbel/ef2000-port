@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -76,7 +77,7 @@ void reset_cockpit_view_52f38(void)
     EF_F32(EYE_X) = (float)EF_S32(VIEW_X);
     EF_U32(0x00127d70u) = 0u;
     EF_U32(0x00127d78u) = 0u;
-    EF_U32(0x001a5be4u) = 0u;
+    g_player_speed = 0u;
     EF_F32(EYE_Y) = (float)EF_S32(VIEW_Y);
     EF_U32(0x00127d74u) = 0u;
     EF_F32(EYE_Z) = (float)EF_S32(VIEW_Z);

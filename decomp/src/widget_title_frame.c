@@ -39,7 +39,7 @@ void draw_widget_frame_a713c(ef_addr32 widget)
     y = (int16_t)(EF_U16(widget + 0x43u) + 1u);
     height = (int32_t)EF_U32(title + 4u) >> 16;
     x = (int16_t)x;
-    stride = (int32_t)EF_U32(0x0015b742u) >> 16;
+    stride = EF_S16(0x0015b744u);
     width = (int16_t)width;
     draw_clipped_c92e4((uint32_t)x, (uint32_t)y, (uint32_t)width,
                       (uint32_t)height, (uint32_t)stride,

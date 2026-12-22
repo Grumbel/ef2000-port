@@ -33,7 +33,7 @@ uint32_t find_record_at_cell_37b44(int16_t x, int16_t y)
     uint32_t found = 0xff;
     int16_t i;
 
-    for (i = 0; i < (int16_t)(uint16_t)g_map_row_count; i++) {
+    for (i = 0; i < g_map_row_count; i++) {
         ef_addr32 record = table + (uint32_t)((int32_t)i * 0x45);
 
         if ((int32_t)EF_U32(record + 7u) / 2048 == (int32_t)x && (int32_t)EF_U32(record + 0xbu) / 2048 == (int32_t)y)
@@ -147,9 +147,9 @@ void refresh_selected_unit_40428(void)
     store_four_dwords_17cf9c(0, 0x13f, 0, 0xc7);
     unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
     if (g_scene_control_code == 0x3e)
-        unit = lookup_filtered_indexed_object((int16_t)(uint16_t)g_view_target_unit);
+        unit = lookup_filtered_indexed_object(g_view_target_unit);
     if (g_scene_control_code == 0x2d)
-        unit = lookup_filtered_indexed_object((int16_t)(uint16_t)g_scene_alternate_target);
+        unit = lookup_filtered_indexed_object(g_scene_alternate_target);
     if (g_scene_control_code == 0x2b && unit != 0)
         unit = lookup_filtered_indexed_object((int16_t)EF_U16(unit + 0x43u));
     if (unit != 0)

@@ -35,7 +35,7 @@ void latch_scene_camera_944f4(void)
     g_scene_query_pair[1] = (uint32_t)g_player_y;
     request_scene_pair((int16_t)(-(int32_t)(uint16_t)g_palette_index_x), 0);
     rotate_offset_c8d30((uint32_t)g_tactical_view_origin[0] << 8, (uint32_t)g_tactical_view_origin[1] << 8, (uint32_t)g_tactical_view_origin[2] << 8,
-                     (uint32_t)(-(EF_S32(0x00127d3au) >> 16)),
-                        (uint32_t)(-(EF_S32(0x00127d3cu) >> 16)), 0x3c);
+                     (uint32_t)(-g_palette_index_x),
+                        (uint32_t)(-g_tactical_view_yaw), 0x3c);
     set_scene_angles((int16_t)(-(int32_t)(uint16_t)g_palette_index_x), (int16_t)(-(int32_t)(uint16_t)g_tactical_view_yaw), 0);
 }

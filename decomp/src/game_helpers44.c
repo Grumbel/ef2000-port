@@ -60,7 +60,7 @@ uint16_t grid_cell_word_49f28(int16_t a, int16_t b, int16_t c)
     unit = (int16_t)EF_U16(row + (uint32_t)((int32_t)b * 2) + 1u);
     if (EF_U8(row) != 0)
         guest_fatal_arg3(0x00184844u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
-    if (unit == 0xff || unit >= (int16_t)(uint16_t)g_unit_count)
+    if (unit == 0xff || unit >= g_unit_count)
         guest_fatal_arg3(0x00184884u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
     return EF_U16(g_world_grid_base + (uint32_t)((int32_t)unit * 0xca) + (uint32_t)((int32_t)c * 2) + 0x50u);
 }
@@ -69,7 +69,7 @@ uint16_t grid_cell_word_49f28(int16_t a, int16_t b, int16_t c)
 void locate_segment_4b0d0(ef_addr32 list)
 {
     ef_addr32 node = list;
-    uint16_t budget = EF_U16(0x001357aeu);
+    uint16_t budget = g_local_machine_id;
     uint8_t found = 0;
     uint16_t index = 0;
     uint32_t group = 0;
@@ -101,9 +101,9 @@ void locate_segment_4b0d0(ef_addr32 list)
         g_reference_mirror[2] = (uint8_t)index;
         g_reference_mirror[3] = (uint8_t)budget;
     } else {
-        guest_fatal_arg(0x00184998u, EF_U16(0x001357aeu));
+        guest_fatal_arg(0x00184998u, g_local_machine_id);
     }
-    EF_U16(0x001f71ceu) = grid_cell_word_49f28((int16_t)((int32_t)EF_U32(0x00125833u) >> 16),
+    g_player_unit = grid_cell_word_49f28((int16_t)EF_S16(0x00125835u),
                                                (int16_t)g_reference_mirror[2], (int16_t)g_reference_mirror[3]);
 }
 

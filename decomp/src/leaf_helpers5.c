@@ -75,7 +75,7 @@ void init_camera_table_d7b6c(void)
         g_horizon_draw_quad = g_horizon_draw_last_quad;
         return;
     }
-    g_renderer_texture_source = get_text_slot_cd7f0(EF_S32(0x0015bb3cu) >> 16);
+    g_renderer_texture_source = get_text_slot_cd7f0(EF_S16(0x0015bb3eu));
     EF_U16(0x00420e80u) = 4;
     EF_U16(0x00420e8eu) = 0;
     EF_U16(0x00420e90u) = 0;
@@ -94,14 +94,14 @@ uint32_t open_stream_formats_d9c30(void)
 
     EF_U32(0x00420f00u) = 0;
     h = times_100(1);
-    EF_U8(0x00420f54u) = guest_fn_107004_w(0x00420f00u, 0x00420f55u, 0x4b00, h);
-    if (EF_U8(0x00420f54u) != 0) {
+    g_head_tracker_error = guest_fn_107004_w(0x00420f00u, 0x00420f55u, 0x4b00, h);
+    if (g_head_tracker_error != 0) {
         guest_fn_10703c_w(0x00420f00u);
         return 0;
     }
     h = times_100(2);
-    EF_U8(0x00420f54u) = guest_fn_106e2c_w(0x00420f00u, 0x0018fad4u, h);
-    if (EF_U8(0x00420f54u) != 0) {
+    g_head_tracker_error = guest_fn_106e2c_w(0x00420f00u, 0x0018fad4u, h);
+    if (g_head_tracker_error != 0) {
         guest_fn_10703c_w(0x00420f00u);
         return 0;
     }
@@ -114,9 +114,9 @@ void read_stream_header_d9dc0(void)
     int32_t delta;
     int32_t rem;
 
-    EF_U8(0x00420f54u) = guest_fn_107070_w(0x00420f00u, times_100(1));
-    if (EF_U8(0x00420f54u) != 0)
-        EF_U8(0x00420f54u) = guest_fn_106d34_w(0x00420f00u, guest_fn_106bfc_w(1));
+    g_head_tracker_error = guest_fn_107070_w(0x00420f00u, times_100(1));
+    if (g_head_tracker_error != 0)
+        g_head_tracker_error = guest_fn_106d34_w(0x00420f00u, guest_fn_106bfc_w(1));
     guest_fn_107060_w(0x00420f00u);
     EF_U32(0x0015bb4cu) = EF_U32(0x00420f18u);
     delta = (int32_t)EF_U32(0x00420f18u) - 0x1554;

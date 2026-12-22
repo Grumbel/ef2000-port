@@ -10,7 +10,7 @@
 /* 0x1f64, 331 bytes. Select the active entry: a direct code match first, else the best flagged candidate. */
 void select_active_entry_1f64(void)
 {
-    uint8_t code = EF_U8(0x00197080u);
+    uint8_t code = g_aid_situation;
     static const uint32_t flags[7] = {
         0x00197061u, 0x00197065u, 0x00197069u, 0x0019706du, 0x00197079u, 0x00197071u, 0x00197075u
     };

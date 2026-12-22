@@ -48,8 +48,8 @@ int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...)
 /* 0xd5fc8, 52 bytes. When the flag at 0x15b968 is set, trace-call 0x1033c8 with the pointer at 0x420a6c and the value, and remember the low byte at 0x420a71. */
 void note_value_d5fc8(uint32_t value)
 {
-    if (EF_U8(0x0015b968u) != 0) {
-        trace_call_1033c8(EF_U32(0x00420a6cu), value);
+    if (g_midi_driver_ready != 0) {
+        trace_call_1033c8(g_midi_driver, value);
         g_ui_status_flag_b = (uint8_t)value;
     }
 }

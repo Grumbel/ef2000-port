@@ -89,6 +89,6 @@ void draw_player_coordinates_5a998(void)
         return;
     guest_fn_5c7dc_w(obj);
     draw_tactical_coordinates(x, (int16_t)y, 0x00185ed0u);
-    if ((EF_S32(0x001a8240u) >> 16) != -1)
+    if (g_cockpit_tracked_unit != -1)
         guest_fn_59adc_w();
 }

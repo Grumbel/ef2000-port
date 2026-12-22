@@ -121,7 +121,7 @@ void draw_textured_span_d3cb0(void)
         } while (--count != 0u);
         g_texture_span_blocks = (uint32_t)g_texture_span_blocks - 1u;
         count = 8u;
-    } while ((int32_t)(uint32_t)g_texture_span_blocks >= 0);
+    } while (g_texture_span_blocks >= 0);
 }
 
 /* 0xd3e50, 1015 bytes. Perspective-correct transparent span. No GPRs are
@@ -581,7 +581,7 @@ void draw_blended_texture_span_d5a90(void)
         } while (--count != 0u);
         g_texture_span_blocks = (uint32_t)g_texture_span_blocks - 1u;
         count = 8u;
-    } while ((int32_t)(uint32_t)g_texture_span_blocks >= 0);
+    } while (g_texture_span_blocks >= 0);
 }
 
 typedef struct {

@@ -54,7 +54,7 @@ void restart_driver_f2dfc(void)
     strip_extension(ef_guest_address(saved));
     select_buffer_146e40();
     if ((uint16_t)guest_fn_c34cc_ret(0x0048592cu) == 0) {
-        guest_fn_c3f80(EF_U32(0x00485928u));
+        guest_fn_c3f80(g_remote_script);
         guest_report_parser_enum_error(0x00191900u, 0x0048592cu, 0);
     }
 }

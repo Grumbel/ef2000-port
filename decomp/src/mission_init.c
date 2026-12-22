@@ -42,13 +42,13 @@ static void reset_mission_state(void)
 {
     int i;
 
-    EF_U16(0x001a5a86u) = 0;
+    g_trigger_count = 0;
     g_mission_sections = 0;
     EF_U16(0x001a5a8cu) = 0xffff;
     EF_U16(0x001a5a8au) = 0xffff;
     EF_U16(0x00159130u) = 0;
     EF_U32(0x00127d14u) = 0;
-    EF_U32(0x001a5be4u) = 0;
+    g_player_speed = 0;
     EF_U32(0x00127d08u) = 0;
     EF_U32(0x00127d0cu) = 0;
     EF_U32(0x00127d10u) = 0;
@@ -76,12 +76,12 @@ static void reset_mission_state(void)
     EF_U8(0x001a5a9cu) = 99;
     EF_U8(0x001a5a9bu) = 99;
     EF_U16(0x001a5a84u) = 0;
-    EF_U32(0x001a35acu) = 0xffffffffu;
+    g_mission_timer = 0xffffffffu;
     EF_U8(0x001a5a99u) = 0;
     g_palette_index_x = 0;
     EF_U32(0x00127d28u) = 0;
     EF_U32(0x00127d2cu) = 0;
-    EF_U16(0x001a5a82u) = 0;
+    g_fired_trigger_count = 0;
     EF_U16(0x0019bf74u) = 0;
 }
 

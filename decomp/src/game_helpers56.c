@@ -10,9 +10,9 @@
 /* 0x53c10, 69 bytes. Accumulate the frame ticks and clear the idle flag once past the limit. */
 void accumulate_ticks_53c10(void)
 {
-    EF_S32(0x001a5b5cu) += (int32_t)g_simulation_tick_step;
+    g_drift_ticks += (int32_t)g_simulation_tick_step;
     guest_fn_53350_w(0, 0, 0, 0, 0, 1.0f, 0);
-    if (g_flight_finished == 0 && EF_S32(0x001a5b5cu) > 0xfa)
+    if (g_flight_finished == 0 && (int32_t)g_drift_ticks > 0xfa)
         EF_U8(0x001a363au) = 0;
 }
 

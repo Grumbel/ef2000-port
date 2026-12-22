@@ -23,7 +23,7 @@ void step_letter_table_11d44(void)
         mode = -1;
     if (g_runtime_slot_generation == 0)
         return;
-    if ((EF_S32(0x00122888u) >> 16) == 1) {
+    if ((int16_t)g_runtime_slot_generation == 1) {
         if ((int16_t)mode >= 0 && mode < 4) {
             int16_t bx = (int16_t)EF_U16(0x00121ec8u + (uint32_t)mode * 2u);
             int16_t i;

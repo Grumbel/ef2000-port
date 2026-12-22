@@ -139,12 +139,12 @@ void save_joystick_factor(void)
 {
     char text[SETTINGS_MAX + 1];
     ef_addr32 buffer = ef_guest_address(text);
-    uint32_t size = read_file_payload_size_b3b90(EF_U32(0x0012b36cu));
+    uint32_t size = read_file_payload_size_b3b90(g_settings_file_name);
     int16_t i;
 
     if (size == 0 || size > SETTINGS_MAX)
         return;
-    load_file_unpacked_b3c04(EF_U32(0x0012b36cu), buffer);
+    load_file_unpacked_b3c04(g_settings_file_name, buffer);
     text[size] = 0;
     for (i = 0; i < (int32_t)size; i++) {
         if (text[i] == DOS_EOF)
@@ -152,5 +152,5 @@ void save_joystick_factor(void)
     }
     compact_ui_fragment(find_matching_ui_fragment(buffer, 0x00188b14u)); /* "JOY_FACTOR" */
     write_status_dword_122dc4(buffer + strlen_ds(buffer));
-    write_whole_file_b3d00(EF_U32(0x0012b36cu), buffer, strlen_ds(buffer));
+    write_whole_file_b3d00(g_settings_file_name, buffer, strlen_ds(buffer));
 }

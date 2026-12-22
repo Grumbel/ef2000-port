@@ -44,7 +44,7 @@ static void drop_message(void)
 {
     shift_history_46070();
     if (g_radio_message.code == NO_MESSAGE)
-        EF_U8(0x00126655u) = 0;
+        g_message_visible = 0;
 }
 
 /* 0x47868, 501 bytes. Accept the request in the latest message. */

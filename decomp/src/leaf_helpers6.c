@@ -55,12 +55,12 @@ void bind_page_widgets_42f7c(void)
 /* 0x5cff0, 141 bytes. Redraw the panel frame, then the selection or the help text. */
 void redraw_panel_5cff0(void)
 {
-    guest_fn_ce328_w(EF_S32(0x001a6cf0u) >> 16, EF_S32(0x001a6cf6u) >> 16, EF_S32(0x001a6ceeu) >> 16,
-                     EF_S32(0x001a6cf4u) >> 16);
-    store_four_dwords_17cf9c(EF_S32(0x001a6cf0u) >> 16, EF_S32(0x001a6cf6u) >> 16, EF_S32(0x001a6ceeu) >> 16,
-                   EF_S32(0x001a6cf4u) >> 16);
+    guest_fn_ce328_w(g_tactical_min_x, g_tactical_max_x, g_tactical_min_y,
+                     g_tactical_max_y);
+    store_four_dwords_17cf9c(g_tactical_min_x, g_tactical_max_x, g_tactical_min_y,
+                   g_tactical_max_y);
     if (g_tactical_cursor_visible != 0)
-        guest_fn_5d48c_w(EF_S32(0x001a6cd6u) >> 16, EF_S32(0x001a6cd4u) >> 16);
+        guest_fn_5d48c_w(g_tactical_target_cursor_x, g_tactical_target_cursor_y);
     else if (g_tactical_cursor_offscreen != 0)
         guest_fn_5d080_w(0x001a6b0cu);
 }
@@ -71,9 +71,9 @@ void apply_options_82cec(void)
     guest_fn_9cfdc_w(EF_U32(0x0012ddb0u));
     EF_U8(0x001371efu) = EF_U8(0x0012ddb4u);
     guest_fn_d6694();
-    g_stick_centre_x = EF_S32(0x00420d9au) >> 16;
-    g_stick_centre_y = EF_S32(0x00420d98u) >> 16;
-    if ((uint8_t)guest_fn_e94ec(EF_U32(0x0012b36cu), 0) == 0) {
+    g_stick_centre_x = g_gameport_cursor_calibration.x_center;
+    g_stick_centre_y = g_gameport_cursor_calibration.y_center;
+    if ((uint8_t)guest_fn_e94ec(g_settings_file_name, 0) == 0) {
         guest_fn_e93dc_r(0x0012b370u, 0);
         release_buffer_e9574();
     }

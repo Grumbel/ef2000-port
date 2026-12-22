@@ -14,7 +14,7 @@ uint32_t claim_device_slot_d70a0(uint8_t priority)
     uint8_t best_priority = 0x64;
     uint8_t slot;
 
-    if (EF_U8(0x0015bac4u) == 0)
+    if (g_sfx_driver_ready == 0)
         return 0x0eu;
 
     for (slot = 0; slot < 10; ++slot) {

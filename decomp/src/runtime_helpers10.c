@@ -72,7 +72,7 @@ ef_addr32 find_child_by_name_a788c(ef_addr32 widget, ef_addr32 key)
 /* 0xa8060, 80 bytes. Write the fill byte to every live entry of the table, clear dead ones. */
 void fill_entries_a8060(void)
 {
-    int16_t count = (int16_t)(uint16_t)g_parser_variable_count;
+    int16_t count = g_parser_variable_count;
     uint8_t fill = EF_U8(0x0018d544u);
     int16_t i;
 
@@ -98,7 +98,7 @@ uint32_t select_list_node_a9d0c(void)
         i++;
         node = EF_U32(node);
     }
-    EF_U32(0x004191f8u) = node;
+    g_current_menu_strip = node;
     g_parser_group_count = count;
     return EF_U32(node + 8u);
 }

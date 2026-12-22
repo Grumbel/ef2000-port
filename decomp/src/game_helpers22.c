@@ -35,7 +35,7 @@ void draw_chain_97464(void)
 {
     EF_U32(0x00132b20u) = 0x3e000000u;
     if (g_page_value_updates_enabled != 0) {
-        int32_t index = (int16_t)(uint16_t)g_camera_chain_head;
+        int32_t index = g_camera_chain_head;
 
         while (index != -1) {
             ef_addr32 record = 0x00212270u + (uint32_t)(index * 0x4e);

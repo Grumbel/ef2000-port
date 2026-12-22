@@ -20,9 +20,9 @@ void perturb_orientation_b0448(void)
 {
     int32_t value;
     g_campaign_orientation_kind = (uint16_t)((int32_t)(half_word_9c960() & 0xffffu) % 3);
-    value = (int32_t)(half_word_9c960() & 0xffffu) % 0x2d + (EF_S32(0x0041f32au) >> 16);
+    value = (int32_t)(half_word_9c960() & 0xffffu) % 0x2d + g_campaign_orientation_heading;
     g_campaign_orientation_heading = (uint16_t)(value % 0x168);
-    value = (int32_t)(half_word_9c960() & 0xffffu) % 10 + (EF_S32(0x0041f328u) >> 16);
+    value = (int32_t)(half_word_9c960() & 0xffffu) % 10 + g_campaign_orientation_spread;
     g_campaign_orientation_spread = (uint16_t)(value % 0x2d);
 }
 

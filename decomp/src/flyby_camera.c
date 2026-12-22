@@ -58,7 +58,7 @@ void update_flyby_camera_94d08(void)
     EF_S32(0x00214340u) = approx_distance3_b39ec(EF_S32(CAMERA_X) / 256 - (EF_S32(object) >> 8),
                                                  EF_S32(CAMERA_Y) / 256 - (EF_S32(object + 4u) >> 8),
                                                  EF_S32(CAMERA_Z) / 256 - (EF_S32(object + 8u) >> 8));
-    pass = (int16_t)(angles[1] - (int16_t)(uint16_t)g_tactical_view_yaw);
+    pass = (int16_t)(angles[1] - g_tactical_view_yaw);
     if ((pass > 0 && pass < 0x4000) || (pass < 0 && pass > -0x4000)) {
         if (g_key_view_stepped_in_scene_8 != 0) {
             uint8_t model = EF_U8(EF_U32(TRACKED) + 0xe9u);

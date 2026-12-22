@@ -270,7 +270,7 @@ void set_dword_d7800(ef_addr32 record, uint32_t value)
 /* 0xe2b54, 6 bytes. */
 uint32_t get_global_e2b54(void)
 {
-    return EF_U32(0x0015f758u);
+    return g_arena_free_bytes;
 }
 
 /* 0xe2fd5, 6 bytes. */

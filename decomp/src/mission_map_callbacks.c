@@ -13,11 +13,11 @@
 /* 0x4c610, 37 bytes: 16-bit map selection toggles as 1 - old. */
 void mp_cycle_map_4c610(void)
 {
-    uint16_t mode = EF_U16(0x12656au);
+    uint16_t mode = g_map_marker_labels_shown;
 
     g_map_markers_changed = 1u;
     g_target_list_changed = 1u;
-    EF_U16(0x12656au) = (uint16_t)(1u - mode);
+    g_map_marker_labels_shown = (uint16_t)(1u - mode);
 }
 
 /* 0x4bc40, 62 bytes: dispatch zoom by the map's one-based mode. */

@@ -29,7 +29,7 @@ void notify_player_unit_6c3d0(void)
     if (kind == 1 || kind == 3) {
         player = g_current_object;
         type = EF_U8(g_world_grid_base + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
-        transition_indexed_object_state(EF_S32(0x001f71c6u) >> 16, type);
+        transition_indexed_object_state(EF_S16(0x001f71c8u), type);
     }
 }
 
@@ -40,8 +40,8 @@ void refresh_player_6c8e0(void)
     for (i = 0; i < 8; ++i)
         scan_unit_contact_links_73500((int16_t)g_grid_secondary_selector);
     if (EF_U8(g_current_object + 0x141u) != 0)
-        hail_next_unit_73c38(EF_S32(0x001f71c6u) >> 16);
-    clear_unit_flag_73d1c(EF_S32(0x001f71c6u) >> 16);
+        hail_next_unit_73c38(EF_S16(0x001f71c8u));
+    clear_unit_flag_73d1c(EF_S16(0x001f71c8u));
 }
 
 /* 0x7104c, 87 bytes. Advance the state byte +0x16e of the player record. */
@@ -51,7 +51,7 @@ void advance_state_7104c(void)
     uint8_t state = EF_U8(player + 0x16eu);
     if (state == 1) {
         uint32_t value = EF_U8(g_world_grid_base + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x5fu);
-        guest_fn_7bc0(EF_S32(0x001f71c6u) >> 16, value);
+        guest_fn_7bc0(EF_S16(0x001f71c8u), value);
         EF_U8(g_current_object + 0x16eu) = 2;
     } else if (state == 2 || state == 3) {
         update_approach_710a4();

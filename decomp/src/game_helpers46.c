@@ -131,7 +131,7 @@ void rewrite_settings_830b8(void)
 {
     uint8_t text[0x400];
     ef_addr32 buf = ef_guest_address(text);
-    ef_addr32 name = EF_U32(0x0012b36cu);
+    ef_addr32 name = g_settings_file_name;
     uint32_t length = guest_fn_b3b90(name);
     uint32_t i;
 
@@ -149,7 +149,7 @@ void rewrite_settings_830b8(void)
     write_ui_status_flags_a(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188abcu));
     write_ui_status_flags_b(buf + guest_string_length(buf));
-    write_whole_file_b3d00(EF_U32(0x0012b36cu), buf, guest_string_length(buf));
+    write_whole_file_b3d00(g_settings_file_name, buf, guest_string_length(buf));
 }
 
 /* 0x83424, 194 bytes. Project a point through the view matrix; false when it is behind the viewer. */
@@ -157,7 +157,7 @@ uint8_t project_point_83424(int16_t x, int16_t y, uint32_t scale, ef_addr32 out_
 {
     int32_t yy = y;
     int32_t xx = x;
-    int32_t shift = (int32_t)(0x800 >> (4 - ((int32_t)EF_U32(0x001fcbdeu) >> 16)));
+    int32_t shift = (int32_t)(0x800 >> (4 - EF_S16(0x001fcbe0u)));
     int32_t zz = (int16_t)shift;
     int32_t sum_x = (int32_t)EF_U32(0x0015ffdau) * xx + (int32_t)EF_U32(0x0015ffe6u) * yy
                     + (int32_t)EF_U32(0x0015fff2u) * zz;

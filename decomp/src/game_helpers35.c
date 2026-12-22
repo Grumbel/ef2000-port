@@ -75,8 +75,8 @@ void send_owner_summary_56a4c(void)
     packet[0] = 0x12;
     packet[1] = (uint8_t)owner;
     packet[2] = 0;
-    packet[3] = (uint8_t)EF_U16(0x001f71ceu);
-    packet[4] = (uint8_t)(EF_U16(0x001f71ceu) >> 8);
+    packet[3] = (uint8_t)g_player_unit;
+    packet[4] = (uint8_t)(g_player_unit >> 8);
     for (i = 0; i < 0x11; i++) {
         uint8_t c = EF_U8(0x001a62f0u + owner * 17u + i);
 
@@ -107,7 +107,7 @@ void update_hud_79128(void)
         draw_entry_list_78848();
     if ((int16_t)EF_U16(0x001f8d52u) > 0)
         redraw_message_line_77c34();
-    else if (EF_U8(0x00126655u) != 0)
+    else if (g_message_visible != 0)
         update_radio_message();
     if (EF_U8(0x001f8d58u) != 0)
         draw_clock_text_78934();
@@ -157,8 +157,8 @@ void release_object_878c8(ef_addr32 object)
         claim_page_slot_a1770((uint32_t)((int32_t)EF_U32(object + 0x45u) >> 16),
                               (uint32_t)((int32_t)EF_U32(object + 0x47u) >> 16));
     update_object_with_link(EF_U32(object + 0x30u), object);
-    if (object == EF_U32(0x0020f15cu))
-        EF_U32(0x0020f15cu) = 0;
+    if (object == g_follow_target)
+        g_follow_target = 0;
     if (g_tactical_action_enabled != 0 && EF_U16(object + 0x2eu) != 0)
         run_page_text_9e508((int32_t)EF_U32(object + 0x2cu) >> 16, 0);
     head = g_ui_record_head;

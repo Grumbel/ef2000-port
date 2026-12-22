@@ -54,7 +54,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     EF_U8(0x001a6d1du) = 1;
     EF_U8(0x001a3645u) = 1;
     g_aid_reference_override = 0;
-    EF_U8(0x001a364eu) = 0;
+    g_drift_phase = 0;
     g_follow_target_override = 0;
     EF_U16(0x001a35e8u) = 1;
     EF_U8(0x001a3644u) = 0;
@@ -72,7 +72,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     EF_U16(0x0012b054u) = 0;
     g_arcade_mission_won = 0;
     g_war_track_count = 0;
-    EF_U8(0x001f9012u) = 0;
+    g_time_skip_running = 0;
     g_scoreboard_team_points[1] = 0;
     EF_U8(0x001264e1u) = 0;
     EF_U16(0x001a35f0u) = 0;

@@ -23,7 +23,7 @@ void center_view_842b4(void)
     g_horizon_height = (uint16_t)((int32_t)(uint32_t)g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (uint16_t)((int32_t)(uint32_t)g_scene_input_triplet.z >> 16);
     EF_U16(0x001fcc38u) = (uint16_t)(offset[0] - (int16_t)EF_U16(0x001fcc20u));
-    g_designator_bearing = (uint16_t)(offset[1] - (int16_t)(uint16_t)g_designator_heading);
+    g_designator_bearing = (uint16_t)(offset[1] - g_designator_heading);
 }
 
 /* 0x846c8, 190 bytes. Reset a unit record to its idle state and rebuild the draw defaults. */

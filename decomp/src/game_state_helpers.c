@@ -83,7 +83,7 @@ void select_entry_4bf8(void)
     int32_t index;
     ef_addr32 slot;
     guest_fn_e710();
-    index = (EF_S32(0x00121e44u) >> 16) - 1;
+    index = g_arcade_mission - 1;
     copy_string_9d749(0x00125828u, (uint32_t)index * 76u + g_difficulty_row_pool + 0x3au);
     guest_fn_45a4();
     slot = lookup_key_a7ec4(0x0017f6ccu);
@@ -297,7 +297,7 @@ void sync_flag_12ec8(void)
         *record = 1;
     }
 #else
-    int32_t index = EF_S32(0x0012287eu) >> 16;
+    int32_t index = (int16_t)g_runtime_active_slot_index;
     uint32_t address = 0x00121fb4u + (uint32_t)index * 29u;
     if (g_runtime_reinitializing_slots == 0) {
         EF_U8(0x00123790u) = EF_U8(address);
@@ -336,7 +336,7 @@ uint32_t record_kind_matches_16ab4(uint32_t index)
 uint32_t cell_blocked_17480(uint32_t index, int32_t x)
 {
     int32_t row = EF_S32(g_world_grid_base + index * 0xcau + 0x15u) >> 16;
-    int32_t column = EF_S32(0x001379cau) >> 16;
+    int32_t column = (int16_t)g_campaign_saved_side_count;
     int8_t cell = (int8_t)EF_U8(g_campaign_saved_sides + (uint32_t)(column * row + x));
     if (cell > 0)
         return 0;

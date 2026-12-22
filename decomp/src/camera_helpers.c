@@ -28,7 +28,7 @@ void update_ticker_90828(void)
     int16_t i;
     int16_t id = 0x2001;
     EF_U8(0x001251acu) = (int32_t)(random % 20u) < (int32_t)g_simulation_tick_step;
-    for (i = 0; i < (int16_t)(uint16_t)g_scene_node_count; ++i) {
+    for (i = 0; i < g_scene_node_count; ++i) {
         steer_formation_member_38284((int32_t)id);
         ++id;
     }
@@ -66,15 +66,15 @@ void update_viewpoint_92f98(void)
 /* 0x92ffc, 99 bytes. Step byte 0x12dc34 through the list of words at +0x50 of the current record, skipping the player. */
 void step_list_92ffc(void)
 {
-    uint8_t index = EF_U8(0x0012dc34u);
-    ef_addr32 record = g_world_grid_base + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
+    uint8_t index = g_view_member_index;
+    ef_addr32 record = g_world_grid_base + (uint32_t)g_active_grid_index * 0xcau;
     ++index;
     if (index >= EF_U8(record + 0x4fu))
         index = 0;
-    record = g_world_grid_base + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
+    record = g_world_grid_base + (uint32_t)g_active_grid_index * 0xcau;
     if ((int32_t)EF_U16(record + (uint32_t)index * 2u + 0x50u) == ((int32_t)g_grid_secondary_selector >> 16))
         ++index;
-    EF_U8(0x0012dc34u) = index;
+    g_view_member_index = index;
 }
 
 /* 0x94484, 109 bytes. */
@@ -84,7 +84,7 @@ void update_camera_94484(void)
     EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     classify_angle_92070();
     update_scene_angle_first(0x0021439cu, 0xfc00u);
-    if ((EF_S32(0x0012db98u) >> 16) < -0x1800) {
+    if (EF_S16(0x0012db9au) < -0x1800) {
         request_scene_refresh();
         update_scene_angle_first(0x0021439cu, 0x400u);
     }
@@ -99,7 +99,7 @@ void look_at_unit_947c4(int16_t unit)
     ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
     if (target == 0) {
         g_scene_change_pending = 1;
-        g_scene_control_code = EF_U8(0x00214486u);
+        g_scene_control_code = g_previous_scene_control_code;
         return;
     }
     if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
@@ -143,9 +143,9 @@ void update_progress_985f4(uint8_t channel, int32_t value)
         percent = 0;
     else if (percent >= 100)
         percent = 100;
-    if (percent == EF_S32(0x0040c11cu))
+    if (percent == g_transfer_percent)
         return;
-    EF_S32(0x0040c11cu) = percent;
+    g_transfer_percent = percent;
     draw_progress_panel_98658(channel);
 }
 
@@ -158,7 +158,7 @@ void clear_tables_9a4d8(void)
     guest_fn_b3fb0(0x0040ce88u, 0, 0x78);
     EF_U16(0x0040d02cu) = 0;
     EF_U16(0x0040d026u) = 0;
-    EF_U16(0x0040d02au) = 0;
+    g_tally_history_count = 0;
     EF_U16(0x0040d02eu) = 0;
     guest_fn_9a348();
 }

@@ -39,7 +39,7 @@ static void draw_hotspots_common(ef_addr32 head, ef_addr32 holder, uint32_t code
         y = (int16_t)(0x190 - EF_S16(node + 0x1au) - 0xa);
         x = (int16_t)(EF_S16(node + 0x16u) - 0xa);
         guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
-        if (EF_U16(0x0012656au) != 0)
+        if (g_map_marker_labels_shown != 0)
             guest_fn_440f4_x(EF_U8(node + 9u), x, y, 0x14u, 0x1au, 0x280u);
     }
 }
@@ -116,7 +116,7 @@ static void draw_extent_markers_common(ef_addr32 head, ef_addr32 holder, uint32_
         y = (int16_t)(0x190 - EF_S16(ext + 0xcu) - 0xa);
         x = (int16_t)(EF_S16(ext + 8u) - 0xa);
         guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
-        if (EF_U16(0x0012656au) != 0)
+        if (g_map_marker_labels_shown != 0)
             guest_fn_440f4_x(EF_U8(node + 0xbu), x, y, 0x14u, 0x1au, 0x280u);
     }
 }

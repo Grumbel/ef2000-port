@@ -17,9 +17,9 @@ void finish_marker_round_558b0(void)
         EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
         count_external_grid_markers();
         if (g_message_filter == 0) {
-            if ((int16_t)EF_U16(0x001f71ceu) > (int16_t)g_ui_record_pool_count)
+            if ((int16_t)g_player_unit > (int16_t)g_ui_record_pool_count)
                 ui_report_missing_record(0x00185c3cu);
-            configure_scene_feature((int16_t)((int32_t)EF_U32(0x001f71ccu) >> 16));
+            configure_scene_feature((int16_t)g_player_unit);
         }
     }
     send_marker_packet_1e();
@@ -29,7 +29,7 @@ void finish_marker_round_558b0(void)
 void announce_ready_56bdc(void)
 {
     uint8_t packet[1];
-    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
+    int16_t count = g_dialog_active_index_count;
     int16_t i = 0;
     uint32_t deadline;
 
@@ -56,7 +56,7 @@ void announce_ready_56bdc(void)
 void announce_ready_57030(void)
 {
     uint8_t packet[1];
-    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
+    int16_t count = g_dialog_active_index_count;
     int16_t i = 0;
     uint32_t deadline;
 
@@ -125,7 +125,7 @@ uint8_t claim_players_7e5a0(void)
     int16_t pending;
 
     do {
-        int16_t count = (int16_t)(uint16_t)g_unit_count;
+        int16_t count = g_unit_count;
         int16_t i = 0;
 
         wait_for_counter_15f748(0x1e);
@@ -141,7 +141,7 @@ uint8_t claim_players_7e5a0(void)
                     pending++;
                 }
                 i++;
-            } while (i < (int16_t)(uint16_t)g_unit_count);
+            } while (i < g_unit_count);
         }
         get_net_data_581b0();
         guest_fn_58094();
@@ -198,9 +198,9 @@ void wait_round_clear_7e7e0(void)
         EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
         count_external_grid_markers();
         if (g_message_filter == 0) {
-            if ((int16_t)EF_U16(0x001f71ceu) > (int16_t)g_ui_record_pool_count)
+            if ((int16_t)g_player_unit > (int16_t)g_ui_record_pool_count)
                 ui_report_missing_record(0x00188698u);
-            configure_scene_feature((int16_t)((int32_t)EF_U32(0x001f71ccu) >> 16));
+            configure_scene_feature((int16_t)g_player_unit);
         }
     }
 }

@@ -14,7 +14,7 @@ void step_damage_level_6322c(void)
 
     if (g_cockpit_range_toggle_enabled != 0) {
         if (EF_U16(0x001a81ceu) == 0) {
-            if ((int8_t)(uint8_t)g_cockpit_range_index != 4)
+            if (g_cockpit_range_index != 4)
                 g_cockpit_range_index = (uint8_t)((uint8_t)g_cockpit_range_index + 1u);
         } else {
             int32_t lowest = (int32_t)g_cockpit_range_squared;
@@ -32,7 +32,7 @@ void step_damage_level_6322c(void)
                 }
             }
             if (lowest < (int32_t)g_cockpit_range_squared && (uint8_t)g_cockpit_range_index != 0) {
-                int32_t level = (int8_t)(uint8_t)g_cockpit_range_index;
+                int32_t level = g_cockpit_range_index;
                 int32_t base = EF_S32(0x0012823cu + (uint32_t)(level * 4));
 
                 base = (int32_t)((uint32_t)base * (uint32_t)base);
@@ -53,10 +53,10 @@ void reset_target_state_65960(void)
     g_tactical_cursor_lock = 0;
     g_tactical_panel_mode = 0;
     EF_U8(0x001a8245u) = 0;
-    owner = (int32_t)EF_U32(0x001f71cau) >> 16;
+    owner = g_watched_group;
     EF_U16(0x001a823au) = 0xffffu;
-    EF_U16(0x001a8238u) = 0xffffu;
-    EF_U16(0x001a823eu) = 0xffffu;
+    g_target_unit_mirror = 0xffffu;
+    g_target_unit = 0xffffu;
     EF_U16(0x001a8240u) = 0xffffu;
     g_cockpit_tracked_unit = 0xffffu;
     EF_U16(0x001a8234u) = 0xffffu;

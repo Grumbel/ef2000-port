@@ -17,7 +17,7 @@
 #define GRAVITY 9.81
 #define NEAR_LOOKAHEAD 200.0
 #define FAR_LOOKAHEAD 800.0
-#define TERRAIN_PLANE (EF_S32(0x001a35f8u) >> 16)
+#define TERRAIN_PLANE (EF_S16(0x001a35fau))
 
 /* The flight-model state of the current aircraft. */
 #define CURRENT_INDEX EF_S16(0x001f71c8u)

@@ -52,7 +52,7 @@ void set_unit_mode_488f8(int16_t unit, uint8_t mode)
 {
     ef_addr32 record;
     uint32_t code;
-    if ((EF_S32(0x0019bb5cu) >> 16) == 0xff)
+    if (g_active_grid_index == 0xff)
         return;
     record = g_world_grid_base + (uint32_t)(int32_t)unit * 0xcau;
     EF_U8(record + 0x5eu) = mode;
@@ -101,8 +101,8 @@ void draw_sprite_4d114(void)
 {
     if (g_ui_alternate_message == 0 || g_assignment_selected_record == 0)
         return;
-    guest_fn_ca620((EF_S32(0x001346cbu) >> 16) + (EF_S32(0x001346cdu) >> 16) * 640 + (int32_t)g_map_sprite_sheet,
-                   (int16_t)(EF_U16(0x001a54feu) - 0x16u), (int16_t)(EF_U16(0x001a5500u) - 0x15u),
+    guest_fn_ca620(EF_S16(0x001346cdu) + EF_S16(0x001346cfu) * 640 + (int32_t)g_map_sprite_sheet,
+                   (int16_t)((uint16_t)g_picked_x - 0x16u), (int16_t)((uint16_t)g_picked_y - 0x15u),
                    0x2c, 0x2a, 0x280);
 }
 
@@ -111,18 +111,18 @@ void draw_sprite_4d180(void)
 {
     if (g_ui_alternate_message == 0 || g_assignment_target_record == 0)
         return;
-    guest_fn_ca620((EF_S32(0x001346cbu) >> 16) + (EF_S32(0x001346cdu) >> 16) * 640 + (int32_t)g_map_sprite_sheet,
-                   (int16_t)(EF_U16(0x001a54feu) - 0x16u), (int16_t)(EF_U16(0x001a5500u) - 0x15u),
+    guest_fn_ca620(EF_S16(0x001346cdu) + EF_S16(0x001346cfu) * 640 + (int32_t)g_map_sprite_sheet,
+                   (int16_t)((uint16_t)g_picked_x - 0x16u), (int16_t)((uint16_t)g_picked_y - 0x15u),
                    0x2c, 0x2a, 0x280);
 }
 
 /* 0x4d5f0, 100 bytes. */
 void set_ranges_4d5f0(void)
 {
-    guest_fn_9e0c4(EF_S32(0x001a53d0u) >> 16, 0, 0, 0);
-    guest_fn_9e0c4(EF_S32(0x001a53d4u) >> 16, 0x007a1200u, 0, 0xff676980u);
-    guest_fn_9e0c4(EF_S32(0x001a53d2u) >> 16, 0xfff85ee0u, 0, 0x00e4e1c0u);
-    guest_fn_9e0c4(EF_S32(0x001a53ceu) >> 16, 0x003d0900u, 0, 0xfe363c80u);
+    guest_fn_9e0c4(EF_S16(0x001a53d2u), 0, 0, 0);
+    guest_fn_9e0c4(EF_S16(0x001a53d6u), 0x007a1200u, 0, 0xff676980u);
+    guest_fn_9e0c4(EF_S16(0x001a53d4u), 0xfff85ee0u, 0, 0x00e4e1c0u);
+    guest_fn_9e0c4(EF_S16(0x001a53d0u), 0x003d0900u, 0, 0xfe363c80u);
 }
 
 /* 0x54328, 82 bytes. */
@@ -151,7 +151,7 @@ void handle_message_54ff4(ef_addr32 message)
 {
     int16_t unit;
     uint8_t owner;
-    if (EF_U8(0x001f9012u) != 0)
+    if (g_time_skip_running != 0)
         return;
     unit = (int16_t)EF_U16(message + 1u);
     owner = EF_U8(g_world_grid_base + (uint32_t)(int32_t)unit * 0xcau);
@@ -167,7 +167,7 @@ void update_view_557e8(void)
     if (g_world_grid_marker != 0 && EF_U8(0x0019bc02u) == 0 && g_message_filter == 0) {
         uint32_t player;
         if (((int32_t)g_grid_secondary_selector >> 16) != 0xff) {
-            EF_U16(0x001f71ceu) = (uint16_t)g_watched_unit;
+            g_player_unit = (uint16_t)g_watched_unit;
             take_control_8f644(0xff);
         }
         player = g_world_grid_marker;
@@ -206,7 +206,7 @@ uint8_t remember_value_56018(uint32_t value)
 /* 0x5c07c, 77 bytes. Move word 0x1281f6 towards 0 or 100 by word 0x127d92. */
 void adjust_level_5c07c(void)
 {
-    int16_t level = (int16_t)(uint16_t)g_tactical_gear_level;
+    int16_t level = g_tactical_gear_level;
     if (g_landing_gear_down != 0) {
         if (level != 0) {
             level = (int16_t)(level - (int16_t)g_simulation_tick_step);
@@ -242,9 +242,9 @@ void set_indicator_5f8d4(uint8_t mode)
 void init_free_list_64fa4(void)
 {
     int16_t i;
-    EF_U16(0x001a81aau) = 0;
+    g_rwr_contact_count = 0;
     EF_U32(0x001a7c58u) = 0x001a6d60u;
-    EF_U32(0x001a7c54u) = 0;
+    g_notice_list = 0;
     for (i = 0; i < 100; ++i) {
         uint32_t entry = (uint32_t)(int32_t)i * 0x1cu;
         EF_U8(entry + 0x001a6d6cu) = 0;
@@ -261,7 +261,7 @@ void init_free_list_64fa4(void)
 /* 0x65360, 118 bytes. Find the active entry with type AL and id DX, unlink it and return it to the free list. */
 void release_entry_65360(uint8_t type, uint16_t id)
 {
-    ef_addr32 node = EF_U32(0x001a7c54u);
+    ef_addr32 node = g_notice_list;
     ef_addr32 next;
     ef_addr32 previous;
     while (node != 0) {
@@ -279,11 +279,11 @@ void release_entry_65360(uint8_t type, uint16_t id)
     if (previous != 0)
         EF_U32(previous + 0x16u) = next;
     else
-        EF_U32(0x001a7c54u) = next;
+        g_notice_list = next;
     EF_U32(node + 0x16u) = EF_U32(0x001a7c58u);
     EF_U32(node + 0x12u) = 0;
     EF_U32(0x001a7c58u) = node;
-    EF_U32(0x001a81aau) = EF_U16(0x001a81aau) - 1u;
+    EF_U32(0x001a81aau) = g_rwr_contact_count - 1u;
 }
 
 /* 0x65748, 124 bytes. Flag 4 or 1 in byte 0x1a81de when the object is within range of the viewpoint (positions scaled by 256). */
@@ -293,8 +293,8 @@ void check_range_65748(ef_addr32 object)
     int32_t dx, dz, distance;
     if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
         return;
-    dx = ((int32_t)(uint32_t)g_player_x - (EF_S32(object) >> 8)) >> 8;
-    dz = ((int32_t)(uint32_t)g_player_y - (EF_S32(object + 8u) >> 8)) >> 8;
+    dx = (g_player_x - (EF_S32(object) >> 8)) >> 8;
+    dz = (g_player_y - (EF_S32(object + 8u) >> 8)) >> 8;
     distance = dx * dx + dz * dz;
     if (distance >= 0x288)
         return;
@@ -311,8 +311,8 @@ void check_range_657c4(ef_addr32 object)
     int32_t dx, dz, distance;
     if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
         return;
-    dx = (int32_t)(uint32_t)g_player_x - (EF_S32(object) >> 8);
-    dz = (int32_t)(uint32_t)g_player_y - (EF_S32(object + 8u) >> 8);
+    dx = g_player_x - (EF_S32(object) >> 8);
+    dz = g_player_y - (EF_S32(object + 8u) >> 8);
     distance = dx * dx + dz * dz;
     if (distance >= 0x288)
         return;

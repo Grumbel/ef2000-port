@@ -162,7 +162,7 @@ static void finish_aborted_stream(void)
 {
     set_pointer_e3c60();
     install_graphics_dispatch_c448b();
-    EF_U32(0x0015918cu) = 0xffffffffu;
+    g_polygon_span_index = 0xffffffffu;
 }
 
 static int32_t add_overflows(int32_t a, int32_t b, int32_t *sum)
@@ -364,7 +364,7 @@ static void run_colour_hook(ef_addr32 hook, ef_addr32 *cursor, uint32_t count,
         uint32_t i;
 
         EF_U8(0x0015913cu) = (uint8_t)colour;
-        EF_U8(0x00159138u) = (uint8_t)((uint8_t)colour + EF_U8(0x00159140u));
+        g_renderer_colour = (uint8_t)((uint8_t)colour + EF_U8(0x00159140u));
         for (i = 0; i < count; i++)
             EF_U32(0x0015977cu + i * 4u) =
                 EF_U16(vertex(EF_U16(*cursor + i * 2u)) + 0x0au);
@@ -410,7 +410,7 @@ static void run_polygon_hook_at(ef_addr32 hook, ef_addr32 *cursor, uint32_t coun
 
 static void run_polygon_hook(ef_addr32 *cursor, uint32_t count)
 {
-    run_polygon_hook_at(EF_U32(0x00159168u), cursor, count);
+    run_polygon_hook_at(g_object_polygon_hook, cursor, count);
 }
 
 /* A polygon of COUNT (or a leading count word) through the hook at SLOT. */
@@ -472,19 +472,19 @@ enum { POLYGON_COLOUR = 1, POLYGON_SPAN = 2, POLYGON_COUNT = 4, POLYGON_RECOLOUR
 
 static void draw_polygon(ef_addr32 *cursor, uint32_t count, unsigned form)
 {
-    uint32_t saved = EF_U32(0x0015918cu);
+    uint32_t saved = g_polygon_span_index;
 
     if (form & POLYGON_COUNT)
         count = (uint16_t)read_word(cursor);
     if (form & POLYGON_SPAN)
-        EF_U32(0x0015918cu) = (uint16_t)read_word(cursor);
+        g_polygon_span_index = (uint16_t)read_word(cursor);
     if (form & POLYGON_COLOUR)
         run_colour_hook(g_renderer_vertex_hook, cursor, count, 0u);
     if (form & POLYGON_RECOLOUR)
         run_colour_hook(EF_U32(0x0015915cu), cursor, count, EF_U8(0x0015913cu));
     run_polygon_hook(cursor, count);
     if (form & POLYGON_SPAN)
-        EF_U32(0x0015918cu) = saved;
+        g_polygon_span_index = saved;
 }
 
 /* 0xc6370: a shaded colour and two vertices into the line endpoints at
@@ -580,7 +580,7 @@ static void draw_point(ef_addr32 *cursor, ef_addr32 hook_slot)
     v = vertex((uint16_t)read_word(cursor));
     if (vertex_on_screen(v))
         guest_callptr_point_x(EF_U32(hook_slot), EF_U16(v + 0x1au),
-                              EF_U16(v + 0x1eu), EF_U8(0x00159138u));
+                              EF_U16(v + 0x1eu), g_renderer_colour);
 }
 
 /* 0xc6ffc and 0xc70b0: in effect mode (0x159148 == 1) the point is an
@@ -596,18 +596,18 @@ static void draw_effect_point(ef_addr32 *cursor, ef_addr32 hook_slot, int queued
         draw_point(cursor, hook_slot);
         return;
     }
-    saved = EF_U32(0x00159144u);
-    EF_U32(0x00159144u) = index;
-    EF_U8(0x00159138u) = (uint8_t)(index + 0xe0u);
+    saved = g_span_probe_colour;
+    g_span_probe_colour = index;
+    g_renderer_colour = (uint8_t)(index + 0xe0u);
     *cursor += 2u;
     v = vertex((uint16_t)read_word(cursor));
     if (vertex_on_screen(v)) {
         ef_addr32 slot = queued ? queue_effect_slot_d35b0(v) : alloc_object_entry_d36c4(v);
 
         guest_callptr_point_x(EF_U32(hook_slot), EF_U16(slot + 0x1au),
-                              EF_U16(slot + 0x1eu), EF_U8(0x00159138u));
+                              EF_U16(slot + 0x1eu), g_renderer_colour);
     }
-    EF_U32(0x00159144u) = saved;
+    g_span_probe_colour = saved;
 }
 
 /* 0xc71dc: a disc from four vertices, its edge as four quadratic curves
@@ -1028,20 +1028,20 @@ void shape_stream_run(ef_addr32 cursor)
             break;
         case 0x000c7550u: /* 0x57 curve colour from a parameter */
             operand = (uint16_t)read_word(&cursor);
-            EF_U32(0x0015918cu) = EF_U8(PARAMETER_TABLE + (uint8_t)operand);
+            g_polygon_span_index = EF_U8(PARAMETER_TABLE + (uint8_t)operand);
             break;
         case 0x000c756cu: /* 0x58 restore the polygon hooks */
             install_graphics_dispatch_c448b();
             break;
         case 0x000c7580u: /* 0x59 */
-            EF_U32(0x0015918cu) = 0xffffffffu;
+            g_polygon_span_index = 0xffffffffu;
             break;
         case 0x000c7598u: { /* 0x5b curve with its own colour */
-            uint32_t saved = EF_U32(0x0015918cu);
+            uint32_t saved = g_polygon_span_index;
 
-            EF_U32(0x0015918cu) = (uint16_t)read_word(&cursor);
+            g_polygon_span_index = (uint16_t)read_word(&cursor);
             draw_curve(&cursor);
-            EF_U32(0x0015918cu) = saved;
+            g_polygon_span_index = saved;
             break;
         }
         case 0x000c75c0u: /* 0x5a curve */
@@ -1093,12 +1093,12 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c672cu: draw_polygon(&cursor, 0u, POLYGON_COUNT); break;                /* 0x73 */
         case 0x000c6744u: draw_polygon(&cursor, 0u, POLYGON_COUNT | POLYGON_RECOLOUR); break;
         case 0x000c6944u: { /* 0x2b as 0x2a, with a span */
-            uint32_t saved = EF_U32(0x0015918cu);
+            uint32_t saved = g_polygon_span_index;
 
-            EF_U32(0x0015918cu) = (uint16_t)read_word(&cursor);
+            g_polygon_span_index = (uint16_t)read_word(&cursor);
             cursor += 6u;
             draw_polygon(&cursor, 0u, POLYGON_COUNT);
-            EF_U32(0x0015918cu) = saved;
+            g_polygon_span_index = saved;
             break;
         }
         case 0x000c6984u: /* 0x2a three words for an empty hook, then a polygon */
@@ -1128,33 +1128,33 @@ void shape_stream_run(ef_addr32 cursor)
             break;
         }
         case 0x000c67a0u: { /* 0x5d sphere with a span */
-            uint32_t saved = EF_U32(0x0015918cu);
+            uint32_t saved = g_polygon_span_index;
 
-            EF_U32(0x0015918cu) = (uint16_t)read_word(&cursor);
+            g_polygon_span_index = (uint16_t)read_word(&cursor);
             draw_sphere(&cursor);
-            EF_U32(0x0015918cu) = saved;
+            g_polygon_span_index = saved;
             break;
         }
         case 0x000c6768u: { /* 0x60 spheres, each with a span */
-            uint32_t saved = EF_U32(0x0015918cu);
+            uint32_t saved = g_polygon_span_index;
 
             EF_U32(0x00159074u) = (uint16_t)read_word(&cursor);
             do {
-                EF_U32(0x0015918cu) = (uint16_t)read_word(&cursor);
+                g_polygon_span_index = (uint16_t)read_word(&cursor);
                 draw_sphere(&cursor);
             } while (--EF_U32(0x00159074u) != 0u);
-            EF_U32(0x0015918cu) = saved;
+            g_polygon_span_index = saved;
             break;
         }
         case 0x000c6847u: { /* 0x5e disc in the parameter colours */
-            uint32_t saved = EF_U32(0x0015918cu);
+            uint32_t saved = g_polygon_span_index;
             uint32_t p = cursor;
 
-            EF_U8(0x00159138u) = EF_U8(PARAMETER_TABLE);
-            EF_U32(0x0015918cu) = EF_U8(PARAMETER_TABLE + 1u);
+            g_renderer_colour = EF_U8(PARAMETER_TABLE);
+            g_polygon_span_index = EF_U8(PARAMETER_TABLE + 1u);
             draw_object_disc_c680b(&p);
             cursor = p;
-            EF_U32(0x0015918cu) = saved;
+            g_polygon_span_index = saved;
             break;
         }
         case 0x000c687cu: cursor += 14u; break; /* 0x1e */
@@ -1241,9 +1241,9 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c8a1cu: case 0x000c8a23u: case 0x000c8a2au: { /* 0x80..0x82 */
             uint32_t count = handler == 0x000c8a1cu ? 3u : handler == 0x000c8a23u ? 4u : 0u;
 
-            EF_U32(0x0015907cu) += 4u;
+            g_renderer_shade_mode += 4u;
             draw_hooked_polygon(&cursor, 0x00159174u, count);
-            EF_U32(0x0015907cu) -= 4u;
+            g_renderer_shade_mode -= 4u;
             break;
         }
         case 0x000c8a50u: { /* 0x83 use a portion of the texture page */
@@ -1290,25 +1290,25 @@ void shape_stream_run(ef_addr32 cursor)
         }
         case 0x000c71c8u: draw_quad_curves(&cursor); break; /* 0x38 */
         case 0x000c71a0u: { /* 0x3e disc with a span */
-            uint32_t saved = EF_U32(0x0015918cu);
+            uint32_t saved = g_polygon_span_index;
 
-            EF_U32(0x0015918cu) = (uint16_t)read_word(&cursor);
+            g_polygon_span_index = (uint16_t)read_word(&cursor);
             draw_quad_curves(&cursor);
-            EF_U32(0x0015918cu) = saved;
+            g_polygon_span_index = saved;
             break;
         }
 
         case 0x000c8304u: run_facing_submesh(&cursor, 0); break; /* 0x4b */
         case 0x000c841cu: run_facing_submesh(&cursor, 1); break; /* 0x91 */
         case 0x000c853cu: { /* 0x79 substream into the free-slot polygon list */
-            uint32_t saved = EF_U32(0x00159168u);
+            uint32_t saved = g_object_polygon_hook;
 
             EF_U16(0x00159142u) = (uint16_t)read_word(&cursor);
-            EF_U32(0x00159168u) = 0x000fd2b4u;
+            g_object_polygon_hook = 0x000fd2b4u;
             set_pointer_fd371();
             shape_stream_run(relative_target(cursor));
             fill_free_slots_fd3ce();
-            EF_U32(0x00159168u) = saved;
+            g_object_polygon_hook = saved;
             cursor += 2u;
             break;
         }
@@ -1330,7 +1330,7 @@ void shape_stream_run(ef_addr32 cursor)
                                                     0x000d33c0u, 0x000d33c0u };
                 int replace = !default_colour_target();
 
-                EF_U32(0x00159144u) = (uint16_t)read_word(&cursor);
+                g_span_probe_colour = (uint16_t)read_word(&cursor);
                 run_with_hooks(&cursor, slots, values, 5u, replace);
             } else {
                 cursor += 2u;
@@ -1358,11 +1358,11 @@ void shape_stream_run(ef_addr32 cursor)
         }
         case 0x000c880cu: draw_offset_quad_curves(&cursor); break; /* 0x7d */
         case 0x000c87e4u: { /* 0x7e */
-            uint32_t saved = EF_U32(0x0015918cu);
+            uint32_t saved = g_polygon_span_index;
 
-            EF_U32(0x0015918cu) = (uint16_t)read_word(&cursor);
+            g_polygon_span_index = (uint16_t)read_word(&cursor);
             draw_offset_quad_curves(&cursor);
-            EF_U32(0x0015918cu) = saved;
+            g_polygon_span_index = saved;
             break;
         }
         case 0x000c8c0cu: /* 0x87 substream on the renderer's page */
@@ -1394,9 +1394,9 @@ void shape_stream_run(ef_addr32 cursor)
             values[3] = 0x000c66b4u;
             values[4] = 0x000c6744u;
             values[5] = 0x000c6d48u;
-            values[6] = EF_U32(0x00159168u) == EF_U32(0x00159160u)
+            values[6] = g_object_polygon_hook == g_polygon_hook
                       ? EF_U32(0x0015916cu) : EF_U32(0x00159170u);
-            values[7] = EF_U32(0x0015907cu) + 8u;
+            values[7] = g_renderer_shade_mode + 8u;
             values[8] = EF_U32(0x0015916cu);
             values[9] = EF_U32(0x00159170u);
             run_with_hooks(&cursor, slots, values, 10u, 1);
@@ -1463,7 +1463,7 @@ static void begin_object_stream(uint32_t index)
     g_renderer_page_selector = EF_U16(OBJECT_PAGE + index * 2u);
     select_shade_table_c47e0(index);
     patch_object_position_c4824(index);
-    EF_U32(0x00159168u) = EF_U32(0x00159160u);
+    g_object_polygon_hook = g_polygon_hook;
     EF_U32(0x00159174u) = EF_U32(0x0015916cu);
     EF_U32(0x00159180u) = EF_U32(0x00159178u);
 }
@@ -1532,7 +1532,7 @@ static void run_axis_object_detail(ef_addr32 cursor)
 {
     shape_stream_run(cursor);
     install_graphics_dispatch_c448b();
-    EF_U32(0x0015918cu) = 0xffffffffu;
+    g_polygon_span_index = 0xffffffffu;
 }
 
 /* 0xc57e7: an object aligned to the axis vector gets
@@ -1555,9 +1555,9 @@ static void run_object_stream_axis(uint32_t index, ef_addr32 cursor)
     g_renderer_page_selector = EF_U16(OBJECT_PAGE + index * 2u);
     select_shade_table_c47e0(index);
     patch_object_position_c4824(index);
-    EF_S32(0x0015918cu) = EF_S16(0x0015b264u);
+    g_polygon_span_index = EF_S16(0x0015b264u);
     setup_renderer_tables_c4412(EF_U16(0x0015b266u));
-    EF_U32(0x00159168u) = EF_U32(0x00159160u);
+    g_object_polygon_hook = g_polygon_hook;
     EF_U32(0x00159174u) = EF_U32(0x0015916cu);
     EF_U32(0x00159180u) = EF_U32(0x00159178u);
     run_object_stream_guarded(cursor + 2u, run_axis_object_detail);

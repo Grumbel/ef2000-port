@@ -58,7 +58,7 @@ uint8_t find_min_metric_index_8184(ef_addr32 context)
     raw[0] = 0x78b58c40u;
     raw[1] = 0x4415af1du;
     best = *(double *)raw;
-    for (i = 0; i < (EF_S32(0x001972e4u) >> 16); i++) {
+    for (i = 0; i < g_table_slot_count; i++) {
         double value = entry_distance_80f4(context, (uint32_t)i);
         if (value < best) {
             best = value;

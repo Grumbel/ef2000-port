@@ -12,11 +12,11 @@ uint32_t restore_list_state_a992c(void)
 {
     EF_U16(0x004194bcu) = g_parser_group_count;
     EF_U32(0x004191d8u) = g_parser_group_head;
-    EF_U32(0x004191e4u) = EF_U32(0x004191f8u);
+    EF_U32(0x004191e4u) = g_current_menu_strip;
     EF_U32(0x004191f0u) = g_script_current_instruction;
     g_parser_group_count = EF_U16(0x004194beu);
     g_parser_group_head = EF_U32(0x004191f4u);
-    EF_U32(0x004191f8u) = EF_U32(0x004191e0u);
+    g_current_menu_strip = EF_U32(0x004191e0u);
     g_script_current_instruction = EF_U32(0x004191e8u);
     g_script_current_instruction = EF_U32(EF_U32(0x004191e8u) + 5u);
     return get_global_b3f48();
@@ -25,8 +25,8 @@ uint32_t restore_list_state_a992c(void)
 /* 0xac7f0, 97 bytes. Clamp the cursor (0x13725e, 0x137260) into the window rectangle. */
 void clamp_cursor_ac7f0(void)
 {
-    int16_t y = (int16_t)(uint16_t)g_ui_cursor_y;
-    int16_t x = (int16_t)(uint16_t)g_ui_cursor_x;
+    int16_t y = g_ui_cursor_y;
+    int16_t x = g_ui_cursor_x;
 
     if (!(x >= (int16_t)EF_U16(0x00137950u)))
         x = (int16_t)EF_U16(0x00137950u);
@@ -147,7 +147,7 @@ ef_addr32 find_sibling_b4c7c(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32
 int32_t frame_index_b56d0(int16_t column, int16_t row, ef_addr32 object)
 {
     int16_t divisor = (int16_t)guest_fn_b549c((int16_t)EF_U16(object + 0x48u));
-    int16_t offset = (int16_t)(column - (int16_t)(uint16_t)g_campaign_hour);
+    int16_t offset = (int16_t)(column - g_campaign_hour);
 
     return ((int32_t)offset * 60 + (int32_t)row) / (int32_t)divisor;
 }
