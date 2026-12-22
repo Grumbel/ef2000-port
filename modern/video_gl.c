@@ -206,10 +206,12 @@ static void draw_window(const ef_scene_frame *frame, int width, int height)
     }
     ef_matrix_from_angles(ef_video_gl.yaw, ef_video_gl.pitch, ef_video_gl.roll, seat_from_head);
     ef_matrix_transpose(seat_from_head, eyes[0].from_seat);
+    if (frame)
+        memcpy(eyes[0].position, ef_video_gl.position, sizeof(eyes[0].position));
     eyes[1] = eyes[0];
     for (i = 0; i < count; ++i)
         for (k = 0; k < 3 && count == 2; ++k)
-            eyes[i].position[k] = seat_from_head[3 * k] * ((float)i - 0.5f) *
+            eyes[i].position[k] += seat_from_head[3 * k] * ((float)i - 0.5f) *
                 (ef_video_gl.eye_distance < 0 ? 0.064f : ef_video_gl.eye_distance);
     request_view(eyes, count);
     for (i = 0; i < count; ++i) {

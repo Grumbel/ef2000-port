@@ -489,7 +489,7 @@
         dontStrip = true;
         buildPhase = ''
           runHook preBuild
-          OPENXR=1 bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
+          OPENXR=1 CHECK_SHAPE_SCALE=1 bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
           ./ef2000-modern --self-test
           runHook postBuild
         '';

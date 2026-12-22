@@ -18,6 +18,7 @@ typedef struct ef_video_gl_options {
     float eye_distance;       /* metres; < 0: the headset's */
     float overlay_distance;   /* metres; 0: infinitely far */
     float yaw, pitch, roll;   /* degrees; fixed head for testing */
+    float position[3];        /* seat coordinates in metres for testing */
     float field_of_view;      /* degrees per eye for testing, 0 = the game's */
 } ef_video_gl_options;
 

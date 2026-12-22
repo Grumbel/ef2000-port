@@ -4,6 +4,7 @@
 /* ef2000-modern: the options of the OpenGL port, then the common main of
  * decomp/standalone (renamed ef_decomp_main by the build). */
 
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,10 +28,11 @@ static void print_usage(void)
          "                       direction you look in straight ahead\n"
          "  --stereo             both eyes side by side in the window\n"
          "  --eye-distance MM    instead of the headset's (0 = no depth)\n"
-         "  --overlay-distance M cockpit and HUD this many metres away (default:\n"
+         "  --overlay-distance M HUD and messages this many metres away (default:\n"
          "                       infinitely far, which keeps the HUD on its targets)\n"
          "  --head Y,P,R[,FOV]   test: a fixed head, degrees right, up, clockwise, and\n"
          "                       the horizontal field of view\n"
+         "  --head-position X,Y,Z  test: lean right, up, forward in metres in flight\n"
          "\n"
          "All options of ef2000-decomp work too:\n");
 }
@@ -64,6 +66,21 @@ static void head_argument(int argc, char **argv, int *i)
     ++*i;
 }
 
+static void position_argument(int argc, char **argv, int *i)
+{
+    float *p = ef_video_gl.position;
+    char rest;
+
+    if (*i + 1 >= argc ||
+        sscanf(argv[*i + 1], "%f,%f,%f%c", &p[0], &p[1], &p[2], &rest) != 3 ||
+        !isfinite(p[0]) || !isfinite(p[1]) || !isfinite(p[2])) {
+        fputs("ef2000-modern: --head-position needs RIGHT,UP,FORWARD in metres\n", stderr);
+        exit(2);
+    }
+    p[1] = -p[1]; /* seat Y points down */
+    ++*i;
+}
+
 int main(int argc, char **argv)
 {
     int kept = 1, i;
@@ -90,6 +107,8 @@ int main(int argc, char **argv)
             ef_video_gl.overlay_distance = number_argument(argc, argv, &i, 0, 1000);
         } else if (strcmp(argv[i], "--head") == 0) {
             head_argument(argc, argv, &i);
+        } else if (strcmp(argv[i], "--head-position") == 0) {
+            position_argument(argc, argv, &i);
         } else {
             if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
                 print_usage();

@@ -22,9 +22,11 @@ appear on a flat screen 2 m away. The mouse uses the whole window.
 
 ## How it stays apart from the decompilation
 
-Nothing in `decomp/src/` knows about this renderer. `ef2000-modern` links the
+No code in `decomp/src/` depends on this renderer. `ef2000-modern` links the
 same objects as `ef2000-decomp`, and the other Nix targets build without the
-two directories below.
+two directories below. One thing in `decomp/src/` exists only for the renderer:
+the native shape interpreter (`shape_stream.c`) remembers the scale of each
+vertex, outside the game's memory.
 
 - `modern/link_hooks.txt` lists the recovered functions that the renderer
   replaces. `tools/link_hooks.py` makes them weak in copies of the objects;
@@ -42,8 +44,9 @@ two directories below.
 ## How a frame is made
 
 1. The game runs its own render pass. The hooks record each polygon, line,
-   point and disc in camera space instead of filling pixels. The cockpit, HUD
-   and texts still go into the frame buffer, on a key colour.
+   point and disc in camera space instead of filling pixels. This includes the
+   cockpit, which is part of the aircraft's mesh. The HUD and texts still go
+   into the frame buffer, on a key colour.
 2. For a wider or turned view, the hooks widen the clip window and turn the
    camera before the pass, so the game culls and sorts for that direction.
    They restore the game's values afterwards.
@@ -54,9 +57,12 @@ two directories below.
 Details that are easy to get wrong:
 
 - **Scale.** One world unit is 16 feet. To gain precision, shape streams
-  multiply an object's position by a number of their own (14, 210 and 1100
-  occur) and use vertices as much larger. One eye cannot see that; two can.
-  `origin_scale` finds the number and divides by it.
+  multiply an object's position by a number of their own (14, 210, 1100 and
+  1500 occur) and use vertices as much larger. One eye cannot see that; two
+  eyes or a moving head can. The number cannot be worked out from the vertices
+  when the object is at the camera, as the own aircraft is in the cockpit
+  view, so the interpreter keeps it for each vertex (`ef_shape_vertex_scale`)
+  and the capture divides by it.
 - **Sky.** The game draws a flat panel for a level camera. The capture bends
   it into a dome.
 - **Pacing.** `xrWaitFrame` runs in its own thread. In the game's thread it
@@ -65,9 +71,10 @@ Details that are easy to get wrong:
 ## Limits
 
 - Tested in Monado's simulated headset only, never in a real one.
-- The cockpit and HUD are one flat picture. It is infinitely far away by
+- The HUD and messages are one flat picture. It is infinitely far away by
   default, which keeps the HUD on its targets; `--overlay-distance` brings
-  all of it closer. There is no cockpit or own aircraft to the side or behind.
+  all of it closer. The HUD is not cut off at the edge of its glass when the
+  head moves aside.
 - Not drawn: sun flare, water ripples, heat haze. HUD effects that read the
   picture behind them read the key colour.
 - Cockpit art that uses the key colour (0xff) would become transparent. None
@@ -84,6 +91,8 @@ falls back to OpenGL ES.
 - `--stereo` shows both eyes. `--eye-distance 1000` exaggerates the depth and
   reveals objects at a wrong scale.
 - `--head 70,0,0,110` looks 70 degrees right with a 110 degree field of view.
+- `--head-position 0.15,0.05,0.1` leans 15 cm right, 5 cm up and 10 cm forward.
+  The cockpit must shift against the landscape, the HUD must not.
 - `--vr` works with Monado's null compositor. The service needs a pipe as
   standard input, and both programs the same `XDG_RUNTIME_DIR`:
 
@@ -93,6 +102,10 @@ sleep 1000 | XRT_COMPOSITOR_NULL=1 "$monado/bin/monado-service" &
 XR_RUNTIME_JSON=$monado/share/openxr/1/openxr_monado.json \
   nix run .#ef2000-modern -- --vr /path/to/EF2000
 ```
+
+The Nix build runs `decomp/modern/tests/shape_scale.c`, which checks the scales
+of an object at the camera with a made-up shape. `CHECK_SHAPE_SCALE=1` does the
+same in `modern/build.sh`.
 
 For quick rebuilds, `OPENXR=1 modern/build.sh OBJECTS BUILD_DIR OUTPUT` takes
 the objects of `.#ef2000-decomp-objects` and compiles only what changed.

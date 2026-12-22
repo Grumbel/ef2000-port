@@ -5283,6 +5283,11 @@ uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, ui
 void guest_callptr0_x(ef_addr32 fn); /* indirect call, no arguments */
 void guest_callptr_point_x(ef_addr32 fn, uint32_t x, uint32_t y, uint8_t colour); /* EBX, ESI, CH */
 void shape_stream_run(ef_addr32 cursor); /* native shape bytecode loop */
+#ifdef EF_DECOMP_NATIVE
+/* Shape units per world unit during a native object stream. */
+float ef_shape_scale(void);
+float ef_shape_vertex_scale(ef_addr32 vertex);
+#endif
 void patch_object_position_c4824(uint32_t index); /* 0xc4824 EDI */
 void render_object_stream_a_c5551(uint32_t index); /* 0xc5551 ESI */
 void render_object_stream_b_c5681(uint32_t index); /* 0xc5681 ESI */

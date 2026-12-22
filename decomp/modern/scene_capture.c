@@ -5,16 +5,16 @@
  *
  * modern/link_hooks.txt lists the functions this file replaces. The build
  * makes the recovered ones weak and keeps them callable as ef_original_*,
- * so decomp/src stays untouched and shares nothing with this file.
+ * so the recovered functions need no OpenGL dependencies.
  *
  * Every polygon passes process_render_object_d23d8 with its vertices in
  * camera space, after the depth sort and before clipping; the 2D streams of
  * the horizon use a fixed depth of 256 there. During the world
  * pass of the mission loop the polygons are recorded there, and the
  * original runs on with its rasterizer switched off, so that the vertex
- * flags its shape streams test later stay the same. Everything else (HUD,
- * cockpit, displays) still draws into the game's frame
- * buffer, which was filled with EF_SCENE_KEY to tell it apart. */
+ * flags its shape streams test later stay the same. The cockpit is part
+ * of the aircraft mesh. The HUD and messages still draw into the game's
+ * frame buffer, filled with EF_SCENE_KEY to tell them apart. */
 
 #include "scene_capture.h"
 
@@ -49,15 +49,6 @@
 #define CENTRE_Y        EF_S32(0x0016465cu)
 #define VERTEX_BYTES    0x30u
 #define VERTEX_SCAN     1024u       /* vertices to search for a screen point */
-#define OBJECT_PLACE_X  EF_S32(0x000c6e78u) /* the object in camera space, 16.16 */
-#define OBJECT_PLACE_Y  EF_S32(0x000c6e7du)
-#define OBJECT_PLACE_Z  EF_S32(0x000c6e82u)
-#define STREAM_X        EF_S32(0x000c8c3fu) /* the same as its shape stream has it */
-#define STREAM_Y        EF_S32(0x000c8c4bu)
-#define STREAM_Z        EF_S32(0x000c8c56u)
-#define SHAPE_ID        EF_U16(0x00158f48u)
-#define SHAPES          4096u
-#define SCALES          8u
 #define LINE_ENDS       0x0015908cu /* two screen points: x, y words */
 #define LINE_COLOUR     EF_U8(0x0015908au)
 #define TRAIL_WIDTH(r)  EF_S32((r) + 4u)
@@ -97,8 +88,6 @@ void ef_original_plot_double_pixel_fedfc(uint32_t colour, int32_t y, int32_t x);
 void ef_original_plot_pixel_fee30(uint32_t colour, int32_t y, int32_t x);
 
 typedef struct point3 { float x, y, z; } point3;
-/* The factors a shape multiplies its position by, see origin_scale. */
-typedef struct shape_scales { unsigned count; float scales[SCALES]; } shape_scales;
 typedef struct window { int32_t left, right, top, bottom; } window;
 
 static struct {
@@ -114,7 +103,6 @@ static struct {
     ef_scene_view next_view, view; /* view: of the frame being built */
     window game_window, wide_window;
     int widened;      /* the clip window is wide_window */
-    shape_scales shapes[SHAPES];
     int sky;          /* inside request_scene_pair */
     int turned;       /* the camera follows the head */
     int dome;         /* level camera for the sky, make rings */
@@ -294,64 +282,13 @@ static int describe_span(ef_scene_frame *frame, uint32_t span, ef_scene_vertex *
     return lookup >= 0 && page >= 0;
 }
 
-/* To gain precision, shape streams multiply the object's position by a whole
- * number and use as much larger vertices (0x30, 0x36, 0x37). That looks the
- * same to one eye only, so find the factor. Parts of a shape can have an
- * offset too; for them take the likeliest factor that their shape has ever
- * used. */
-static float origin_scale(const double origin[3])
-{
-    double place[3] = { OBJECT_PLACE_X, OBJECT_PLACE_Y, OBJECT_PLACE_Z };
-    double square = 0, product = 0, off = 0, scale, best;
-    shape_scales *shape = &capture.shapes[SHAPE_ID % SHAPES];
-    unsigned i;
-
-    for (i = 0; i < 3u; ++i) {
-        square += place[i] * place[i];
-        product += place[i] * origin[i];
-    }
-    if (capture.sky || square <= 0 || product <= 0)
-        return 1.0f;
-    scale = product / square;
-    for (i = 0; i < 3u; ++i)
-        off = fmax(off, fabs(origin[i] - scale * place[i]));
-    if (off < 2.0 && scale > 0.9) {
-        scale = round(scale);
-        for (i = 0; i < shape->count; ++i)
-            if (shape->scales[i] == (float)scale)
-                return (float)scale;
-        if (shape->count < SCALES)
-            shape->scales[shape->count++] = (float)scale;
-        return (float)scale;
-    }
-    best = 1.0;
-    for (i = 0; i < shape->count; ++i)
-        if (fabs(log(scale / shape->scales[i])) < fabs(log(scale / best)))
-            best = shape->scales[i];
-    return (float)best;
-}
-
-/* The stream may have changed the factor since it made this vertex, but the
- * vertex keeps its offset from the origin it was made with. */
-static float vertex_scale(ef_addr32 v)
-{
-    double origin[3] = { (double)VERTEX_X(v) - EF_S32(v + 0x0cu),
-                         (double)VERTEX_Y(v) - EF_S32(v + 0x10u),
-                         (double)VERTEX_Z(v) - EF_S32(v + 0x14u) };
-    return origin_scale(origin);
-}
-
-static float current_scale(void)
-{
-    double origin[3] = { STREAM_X, STREAM_Y, STREAM_Z };
-    return origin_scale(origin);
-}
-
 static void read_vertex(ef_scene_vertex *out, ef_addr32 v)
 {
-    out->x = (float)VERTEX_X(v) / 65536.0f;
-    out->y = (float)VERTEX_Y(v) / 65536.0f;
-    out->z = (float)VERTEX_Z(v) / 65536.0f;
+    float divisor = 65536.0f * ef_shape_vertex_scale(v);
+
+    out->x = (float)VERTEX_X(v) / divisor;
+    out->y = (float)VERTEX_Y(v) / divisor;
+    out->z = (float)VERTEX_Z(v) / divisor;
     out->w = capture.sky ? 0.0f : 1.0f;
     /* The rasterizer rounds texels and shades to the nearest. */
     out->u = (float)VERTEX_U(v) / 65536.0f + 0.5f;
@@ -394,8 +331,6 @@ static void record_polygon(uint32_t object)
         memcpy(out, corner, sizeof(corner));
         out += 3;
     }
-    to_world_scale(&frame->vertices[frame->vertex_count], 3u * (unsigned)(count - 2),
-                   vertex_scale(EF_U32(list + 4u)));
     frame->vertex_count = (unsigned)(out - frame->vertices);
 }
 
@@ -645,7 +580,7 @@ static void record_line(point3 a, point3 b, uint8_t colour)
     dy = (b.y / b.z - a.y / a.z) * frame->focal_y;
     length = sqrtf(dx * dx + dy * dy);
     if (length < 1.0f) {
-        record_square(a, 1.0f, colour, current_scale());
+        record_square(a, 1.0f, colour, ef_shape_scale());
         return;
     }
     dx *= 0.5f / length;
@@ -660,7 +595,7 @@ static void record_line(point3 a, point3 b, uint8_t colour)
     corner[2].y += dx * b.z / frame->focal_y;
     corner[3].x -= dy * a.z / frame->focal_x;
     corner[3].y += dx * a.z / frame->focal_y;
-    record_solid(corner, 4u, colour, current_scale());
+    record_solid(corner, 4u, colour, ef_shape_scale());
 }
 
 /* A shape's line with an end outside the view goes through here first... */
@@ -716,7 +651,7 @@ void put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour_ch)
 {
     if (recording())
         record_square(find_point((int16_t)x, (int16_t)row), 1.0f, (uint8_t)(colour_ch >> 8),
-                      current_scale());
+                      ef_shape_scale());
     else
         ef_original_put_pixel_fedcc(row, x, colour_ch);
 }
@@ -725,7 +660,7 @@ void put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour_ch)
 {
     if (recording())
         record_square(find_point((int16_t)x, (int16_t)row), 2.0f, (uint8_t)(colour_ch >> 8),
-                      current_scale());
+                      ef_shape_scale());
     else
         ef_original_put_block2_feddc(row, x, colour_ch);
 }
@@ -750,7 +685,7 @@ void draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x)
         corner[i].x += cosf(angle) * radius * centre.z / capture.back->focal_x;
         corner[i].y += sinf(angle) * radius * centre.z / capture.back->focal_y;
     }
-    record_solid(corner, CORNERS, LOGIC_COLOUR, current_scale());
+    record_solid(corner, CORNERS, LOGIC_COLOUR, ef_shape_scale());
 }
 
 /* Smoke trails scatter pixels around the line between two records. The

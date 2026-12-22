@@ -73,3 +73,11 @@ python3 tools/gen_native_callbacks.py "$build/callbacks.c" \
 	--baseline "$build/baseline" "${host[@]}" "${game[@]}"
 "$cc" "${cflags[@]}" -c "$build/callbacks.c" -o "$build/callbacks.o"
 "$cc" "${host[@]}" "${game[@]}" "$build/callbacks.o" "${libs[@]}" -o "$output"
+
+# Exercise the real interpreter with a synthetic stream and a test dispatcher.
+if [ -n "${CHECK_SHAPE_SCALE:-}" ]; then
+	"$cc" "${cflags[@]}" decomp/modern/tests/shape_scale.c "${host[@]}" "${game[@]}" \
+		"$build/callbacks.o" "${libs[@]}" -Wl,--wrap=main,--wrap=guest_callptr0_x \
+		-o "$build/shape-scale-test"
+	"$build/shape-scale-test"
+fi

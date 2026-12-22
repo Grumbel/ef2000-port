@@ -19,6 +19,7 @@
 
 #include <setjmp.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "ef_abi.h"
 #include "ef_platform.h"
@@ -149,6 +150,58 @@ static ef_addr32 next_vertex;
  * returns from the object or detail stream that saved it. */
 static jmp_buf *abort_frame;
 
+/* The interpreter scales the object translation to match each mesh. The
+ * projected image loses that factor, especially at the camera origin.
+ * Keep it alongside the native vertex table (16-bit byte offsets), outside
+ * guest RAM. A polygon may use vertices translated before a scale change. */
+#define VERTEX_BYTES 0x30u
+static float translation_scale = 1.0f;
+static float vertex_scales[UINT16_MAX / VERTEX_BYTES + 1u];
+
+float ef_shape_scale(void)
+{
+    return abort_frame && translation_scale > 0 ? translation_scale : 1.0f;
+}
+
+float ef_shape_vertex_scale(ef_addr32 v)
+{
+    uint32_t offset = v - g_renderer_vertex_base;
+
+    if (abort_frame && offset <= UINT16_MAX && offset % VERTEX_BYTES == 0u) {
+        float scale = vertex_scales[offset / VERTEX_BYTES];
+        if (scale > 0)
+            return scale;
+    }
+    return ef_shape_scale();
+}
+
+/* Displaced substreams, global shapes and moving parts all borrow the
+ * position and units of an existing vertex for the duration of a call. */
+typedef struct shape_translation {
+    uint32_t x, y, z;
+    float scale;
+} shape_translation;
+
+static shape_translation move_to_vertex(ef_addr32 v)
+{
+    shape_translation saved = { g_renderer_translate_x_operand, g_renderer_translate_y_operand,
+                                g_renderer_detail_operand, translation_scale };
+
+    translation_scale = ef_shape_vertex_scale(v);
+    g_renderer_translate_x_operand = EF_U32(v);
+    g_renderer_translate_y_operand = EF_U32(v + 4u);
+    g_renderer_detail_operand = EF_U32(v + 8u);
+    return saved;
+}
+
+static void restore_translation(shape_translation saved)
+{
+    g_renderer_detail_operand = saved.z;
+    g_renderer_translate_y_operand = saved.y;
+    g_renderer_translate_x_operand = saved.x;
+    translation_scale = saved.scale;
+}
+
 static void abort_object_stream(void)
 {
     longjmp(*abort_frame, 1);
@@ -175,6 +228,7 @@ static void translate_vertices(ef_addr32 v, uint32_t count)
 {
     while (count-- != 0u) {
         int32_t x, y, z;
+        uint32_t offset = v - g_renderer_vertex_base;
 
         if (add_overflows(EF_S32(v + 0x0cu), (int32_t)g_renderer_translate_x_operand, &x)
             || add_overflows(EF_S32(v + 0x10u), (int32_t)g_renderer_translate_y_operand, &y)
@@ -184,7 +238,9 @@ static void translate_vertices(ef_addr32 v, uint32_t count)
         EF_U32(v + 4u) = (uint32_t)y;
         EF_U32(v + 8u) = (uint32_t)z;
         EF_U16(v + 0x20u) = 0u;
-        v += 0x30u;
+        if (offset <= UINT16_MAX && offset % VERTEX_BYTES == 0u)
+            vertex_scales[offset / VERTEX_BYTES] = translation_scale;
+        v += VERTEX_BYTES;
     }
     next_vertex = v;
 }
@@ -532,15 +588,11 @@ static void draw_sphere(ef_addr32 *cursor)
 static void run_displaced_substream(ef_addr32 *cursor)
 {
     ef_addr32 v = vertex(EF_U16(*cursor));
-    uint32_t x = g_renderer_translate_x_operand, y = g_renderer_translate_y_operand, z = g_renderer_detail_operand;
+    shape_translation saved;
 
-    g_renderer_translate_x_operand = EF_U32(v);
-    g_renderer_translate_y_operand = EF_U32(v + 4u);
-    g_renderer_detail_operand = EF_U32(v + 8u);
+    saved = move_to_vertex(v);
     shape_stream_run(relative_target(*cursor + 2u));
-    g_renderer_detail_operand = z;
-    g_renderer_translate_y_operand = y;
-    g_renderer_translate_x_operand = x;
+    restore_translation(saved);
     *cursor += 4u;
 }
 
@@ -803,6 +855,10 @@ static void run_object_stream_guarded(ef_addr32 cursor, void (*run)(ef_addr32))
     jmp_buf frame;
     jmp_buf *volatile outer = abort_frame;
 
+    if (!outer) {
+        translation_scale = 1.0f;
+        memset(vertex_scales, 0, sizeof(vertex_scales));
+    }
     abort_frame = &frame;
     if (setjmp(frame) == 0)
         run(cursor);
@@ -839,18 +895,14 @@ static void render_global_shape(uint16_t operand)
 static void render_global_shape_at_vertex(ef_addr32 *cursor)
 {
     ef_addr32 v = vertex(EF_U16(*cursor));
-    uint32_t x = g_renderer_translate_x_operand, y = g_renderer_translate_y_operand, z = g_renderer_detail_operand;
+    shape_translation saved;
     uint16_t operand;
 
     *cursor += 2u;
-    g_renderer_translate_x_operand = EF_U32(v);
-    g_renderer_translate_y_operand = EF_U32(v + 4u);
-    g_renderer_detail_operand = EF_U32(v + 8u);
+    saved = move_to_vertex(v);
     operand = (uint16_t)read_word(cursor);
     render_global_shape(operand);
-    g_renderer_detail_operand = z;
-    g_renderer_translate_y_operand = y;
-    g_renderer_translate_x_operand = x;
+    restore_translation(saved);
 }
 
 /* 0xc5d8f for native callers: render global shape INDEX of the table
@@ -866,7 +918,7 @@ static void draw_part_at_vertex(ef_addr32 *cursor)
 {
     uint32_t matrix[9];
     ef_addr32 v = vertex(EF_U16(*cursor));
-    uint32_t x = g_renderer_translate_x_operand, y = g_renderer_translate_y_operand, z = g_renderer_detail_operand;
+    shape_translation saved;
     int16_t page = (int16_t)g_renderer_page_selector;
     ef_addr32 handler;
     int i;
@@ -874,9 +926,7 @@ static void draw_part_at_vertex(ef_addr32 *cursor)
     for (i = 0; i < 9; i++)
         matrix[i] = EF_U32(0x00159108u + 4u * (uint32_t)i);
     *cursor += 2u;
-    g_renderer_translate_x_operand = EF_U32(v);
-    g_renderer_translate_y_operand = EF_U32(v + 4u);
-    g_renderer_detail_operand = EF_U32(v + 8u);
+    saved = move_to_vertex(v);
     handler = EF_U32(0x00158f4cu + EF_U16(*cursor));
     *cursor += 2u;
     switch (handler) {
@@ -894,9 +944,7 @@ static void draw_part_at_vertex(ef_addr32 *cursor)
     case 0x0008078cu: draw_effect_trails_8078c(page); break;
     default: guest_callptr0_x(handler); break;
     }
-    g_renderer_detail_operand = z;
-    g_renderer_translate_y_operand = y;
-    g_renderer_translate_x_operand = x;
+    restore_translation(saved);
     for (i = 0; i < 9; i++)
         EF_U32(0x00159108u + 4u * (uint32_t)i) = matrix[i];
 }
@@ -1166,6 +1214,7 @@ void shape_stream_run(ef_addr32 cursor)
                 int32_t y = scale_or_abort(EF_S32(0x000c6e7du), unit);
                 int32_t z = scale_or_abort(EF_S32(0x000c6e82u), unit);
 
+                translation_scale = (float)unit;
                 g_renderer_translate_x_operand = (uint32_t)x;
                 g_renderer_translate_y_operand = (uint32_t)y;
                 g_renderer_detail_operand = (uint32_t)z;
@@ -1178,6 +1227,7 @@ void shape_stream_run(ef_addr32 cursor)
             int32_t y = scale_or_abort((int32_t)g_renderer_translate_y_operand, unit);
             int32_t z = scale_or_abort((int32_t)g_renderer_detail_operand, unit);
 
+            translation_scale *= (float)unit;
             g_renderer_translate_x_operand = (uint32_t)x;
             g_renderer_translate_y_operand = (uint32_t)y;
             g_renderer_detail_operand = (uint32_t)z;
@@ -1186,6 +1236,7 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c6f10u: { /* 0x37 translation = object position / word */
             int32_t unit = read_word(&cursor);
 
+            translation_scale = 1.0f / (float)unit;
             g_renderer_translate_x_operand = (uint32_t)(EF_S32(0x000c6f16u) / unit);
             g_renderer_translate_y_operand = (uint32_t)(EF_S32(0x000c6f23u) / unit);
             g_renderer_detail_operand = (uint32_t)(EF_S32(0x000c6f30u) / unit);

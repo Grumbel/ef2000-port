@@ -10,7 +10,7 @@
  *
  *   background  what the game drew before the first world polygon
  *   vertices    the world, as camera-space triangles in painter's order
- *   overlay     what it drew afterwards (cockpit, HUD, messages);
+ *   overlay     what it drew afterwards (HUD, messages);
  *               EF_SCENE_KEY marks the pixels nobody touched
  *
  * All colours are palette indices. */
