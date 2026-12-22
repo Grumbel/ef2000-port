@@ -319,6 +319,7 @@ decomp/src/base_contact.c
 decomp/src/game_helpers63.c
 decomp/src/game_helpers32.c
 decomp/src/tactical_io.c
+decomp/src/map_message.c
 decomp/src/marker_packets.c
 decomp/src/runtime_predicates.c
 decomp/src/ui_grid_helpers.c

@@ -6,9 +6,7 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 
-typedef void (EF_CDECL *ef_flow_error)(ef_addr32, ...);
 #define ERROR_HOOK           EF_U32(0x00132a74u)
-#define REPORT_ERROR         ((ef_flow_error)(uintptr_t)ERROR_HOOK)
 
 #define LIST_HEAD            EF_U32(0x004191fcu)
 #define STRIP_HEAD           EF_U32(0x00419200u)
@@ -75,7 +73,7 @@ static void read_node(uint32_t handle)
 	ef_addr32 payload;
 
 	if (kind == KIND_ULTRA_BOX)
-		REPORT_ERROR(MSG_ULTRA_BOX);
+		guest_callptr1_x(ERROR_HOOK, MSG_ULTRA_BOX);
 	if (size != 0u) {
 		payload = state_allocate_a7bbc(size);
 		EF_U32(node + NODE_PAYLOAD) = payload;
@@ -108,7 +106,7 @@ void load_flow_stream_aaa50(uint32_t handle)
 	STRIP_COUNT = 0;
 	guest_fn_9cde8(ef_guest_address(&strip_count), 2u, handle);
 	if (strip_count > 1u)
-		REPORT_ERROR(MSG_MANY_STRIPS);
+		guest_callptr1_x(ERROR_HOOK, MSG_MANY_STRIPS);
 	for (i = 0; (int32_t)(int16_t)i < (int32_t)strip_count; ++i) {
 		strip = read_block(STRIP_SIZE, handle);
 		EF_U32(strip) = 0;

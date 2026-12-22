@@ -6,27 +6,48 @@
 
 /* Leaf helpers from the unknown-function tranche (Stream B, tranche 1). */
 
-/* 0xdc5a9, 158 bytes. Three caller-stack arguments (ret 0xc): X, Y, DST.
- * S = (X + Y) * 0x12345678 (wrapping). The divisor is S >> 16 (arithmetic),
- * raised to at least 0x20. The quotient is (S >> 8) / divisor, clamped to
- * +-0x3e80. The word quotient + 0x1234 is stored at DST and again at DST+2,
- * as both original stos instructions compute the same value. */
+/* Operands of 0xdc5a9. The original patches them into the instructions:
+ * 0xdc519 the rotation terms, 0xdc34e the shifts for the video mode and
+ * 0xdc71b the screen centre. */
+#define DEPTH_FROM_Y  EF_U32(0x000dc5b6u)
+#define DEPTH_FROM_X  EF_U32(0x000dc5bfu)
+#define COLUMN_FROM_Y EF_U32(0x000dc5d7u)
+#define COLUMN_FROM_X EF_U32(0x000dc5e0u)
+#define COLUMN_SHIFT  EF_U8(0x000dc5e8u)
+#define COLUMN_CENTRE EF_U16(0x000dc606u)
+#define ROW_FROM_Y    EF_U32(0x000dc60fu)
+#define ROW_FROM_X    EF_U32(0x000dc618u)
+#define ROW_SHIFT     EF_U8(0x000dc620u)
+#define ROW_CENTRE    EF_U16(0x000dc63eu)
+
+#define MIN_DEPTH     0x20
+#define SCREEN_LIMIT  0x3e80
+
+static uint16_t project_axis(uint32_t sum, uint32_t shift, int32_t depth, uint16_t centre)
+{
+    int32_t offset = ((int32_t)sum >> (shift & 31u)) / depth;
+
+    if (offset > SCREEN_LIMIT)
+        offset = SCREEN_LIMIT;
+    if (offset < -SCREEN_LIMIT)
+        offset = -SCREEN_LIMIT;
+    return (uint16_t)(offset + centre);
+}
+
+/* 0xdc5a9, 158 bytes. Rotate the point X, Y of a vertical plane by the
+ * current view and store its screen column and row as two words at DST.
+ * Three stack arguments (ret 0xc). */
 #pragma aux pair_word_dc5a9 parm routine [] modify [eax ecx edx]
 void pair_word_dc5a9(int32_t x, int32_t y, ef_addr32 dst)
 {
-    uint32_t sum = (uint32_t)x * 0x12345678u + (uint32_t)y * 0x12345678u;
-    int32_t divisor = (int32_t)sum >> 16;
-    int32_t quotient;
-    uint16_t word;
+    uint32_t ux = (uint32_t)x;
+    uint32_t uy = (uint32_t)y;
+    int32_t depth = (int32_t)(uy * DEPTH_FROM_Y + ux * DEPTH_FROM_X) >> 16;
 
-    if (divisor <= 0x20)
-        divisor = 0x20;
-    quotient = ((int32_t)sum >> 8) / divisor;
-    if (quotient >= 0x3e80)
-        quotient = 0x3e80;
-    if (quotient <= -0x3e80)
-        quotient = -0x3e80;
-    word = (uint16_t)(quotient + 0x1234);
-    EF_U16(dst) = word;
-    EF_U16(dst + 2u) = word;
+    if (depth < MIN_DEPTH)
+        depth = MIN_DEPTH;
+    EF_U16(dst) = project_axis(uy * COLUMN_FROM_Y + ux * COLUMN_FROM_X,
+                               COLUMN_SHIFT, depth, COLUMN_CENTRE);
+    EF_U16(dst + 2u) = project_axis(uy * ROW_FROM_Y + ux * ROW_FROM_X,
+                                    ROW_SHIFT, depth, ROW_CENTRE);
 }

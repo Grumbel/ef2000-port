@@ -5,8 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-typedef void (*tactical_text_submit)(void);
-
 enum {
     text_entry_pending,
     text_entry_confirmed,
@@ -81,7 +79,7 @@ uint8_t update_tactical_text_entry_48e7c(void)
     if (result == text_entry_confirmed) {
         copy_string_9d749(g_tactical_text_entry.destination, text);
         if (g_tactical_text_entry.submit_callback != 0)
-            ((tactical_text_submit)(uintptr_t)g_tactical_text_entry.submit_callback)();
+            guest_callptr0_x(g_tactical_text_entry.submit_callback);
     }
     if (result == text_entry_confirmed || result == text_entry_cancelled)
         clear_tactical_accumulators();

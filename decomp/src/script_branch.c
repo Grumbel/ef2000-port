@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_key_wait.h"
 #include "ef_mem.h"
 
 typedef struct {
@@ -54,12 +55,6 @@ static void branch_copy(ef_addr32 destination, ef_addr32 source, uint32_t n)
 #define branch_copy9(d, s) branch_copy((d), (s), 9u)
 #endif
 
-static uint8_t branch_key(void)
-{
-    /* The IRQ handler changes this byte while the original busy-waits. */
-    return *(volatile uint8_t *)ef_guest_memory_ptr(0x0041f833u);
-}
-
 static void take_script_branch(ef_addr32 record, uint32_t prompted)
 {
     if (EF_U8(record + 0x0au) == 1u) {
@@ -85,6 +80,7 @@ static void take_script_branch(ef_addr32 record, uint32_t prompted)
  * Sole direct caller: opcode3 operand at a9f73/a9f76; EAX result unused. */
 void execute_script_branch_a9130(ef_addr32 record)
 {
+    uint8_t key;
     ef_script_branch_frame frame;
     ef_addr32 local = ef_guest_address(&frame);
     ef_addr32 target;
@@ -158,9 +154,10 @@ void execute_script_branch_a9130(ef_addr32 record)
     toggle_page_dc250();
     apply_palette_d663c(0x00464060u);
     EF_U8(0x0041f833u) = 0u;
-    while (branch_key() != 0x39u && branch_key() != 0x1cu) {
-    }
-    if (branch_key() == 0x39u)
+    do {
+        key = poll_key_scancode();
+    } while (key != 0x39u && key != 0x1cu);
+    if (key == 0x39u)
         take_script_branch(record, 1u);
     set_black_palette_d65e8();
 }

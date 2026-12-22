@@ -1569,9 +1569,12 @@ static void run_object_stream_axis(uint32_t index, ef_addr32 cursor)
 
 /* 0xc59da and 0xc5a54: a distant object is a single dot in its first
  * colour, drawn through the point hooks 0xfc898 and 0xfc894. The second
- * form accepts points on the right and bottom clip edges. */
+ * form accepts points on the right and bottom clip edges. The video mode
+ * patches the shift counts of both forms (0xdc34e). */
 static void draw_object_dot(uint32_t index, ef_addr32 cursor, int inclusive)
 {
+    uint32_t shift_x = EF_U8(inclusive ? 0x000c5a77u : 0x000c59fdu) & 31u;
+    uint32_t shift_y = EF_U8(inclusive ? 0x000c5aa3u : 0x000c5a29u) & 31u;
     uint8_t colour;
     int16_t depth, x, y;
 
@@ -1580,13 +1583,13 @@ static void draw_object_dot(uint32_t index, ef_addr32 cursor, int inclusive)
     depth = EF_S16(OBJECT_Z + index * 4u + 2u);
     if (depth <= 0x10)
         return;
-    x = (int16_t)((int16_t)((EF_S32(OBJECT_X + index * 4u) >> 8) / depth)
+    x = (int16_t)((int16_t)((EF_S32(OBJECT_X + index * 4u) >> shift_x) / depth)
         + EF_S16(0x0015bdb8u));
     if (inclusive ? x > EF_S16(0x0015bdc4u) : x >= EF_S16(0x0015bdc4u))
         return;
     if (x < EF_S16(0x0015bdc0u))
         return;
-    y = (int16_t)((int16_t)((EF_S32(OBJECT_Y + index * 4u) >> 8) / depth)
+    y = (int16_t)((int16_t)((EF_S32(OBJECT_Y + index * 4u) >> shift_y) / depth)
         + EF_S16(0x0015bdbcu));
     if (inclusive ? y > EF_S16(0x0015bdccu) : y >= EF_S16(0x0015bdccu))
         return;

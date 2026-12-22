@@ -1883,6 +1883,15 @@ uint32_t guest_fn_eba64_x(ef_addr32 name, ef_addr32 dest, ef_addr32 archive)
     return 0;
 }
 
+/* The player's ways to quit also leave through the message hook: the
+ * in-flight menu, the options page and the save-slot menu. */
+static int is_quit_message(uint32_t format)
+{
+    return format == 0x00181848u ||  /* "Quit Program" */
+           format == 0x0018611cu ||  /* "Quit to DOS" */
+           format == 0x001822c4u;    /* "Returning to dos" */
+}
+
 /* Through the message hook at 0x132a74 (0xea50c, or 0xeb2c0 before the
  * menus) the game reports a fatal error such as Gui.c SetIconText's
  * "longer than old string" and leaves; the original exits there too.
@@ -1897,6 +1906,11 @@ static void report_game_error(ef_addr32 fn, uint32_t format, uint32_t a,
         return;
     guest_format(message, format, a, b, c);
     fflush(stdout);
+    if (is_quit_message(format)) {
+        puts("EF2000 quit.");
+        fflush(stdout);
+        _exit(0);
+    }
     fprintf(stderr, "ef2000-decomp: game error: %s\n", message);
     stop_at_guest_boundary(fn);
 }
@@ -3511,6 +3525,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x000199e0u: key_camera_zoom_199e0(); break;
     case 0x00019a10u: key_flyby_camera_19a10(); break;
     case 0x00019a80u: run_flight_menu_19a80(); break;
+    case 0x00056dc8u: send_map_message_56dc8(); break; /* map message prompt */
     case 0x00019bb8u: key_toggle_197257_19bb8(); break;
     case 0x00019bf0u: key_map_message_all_19bf0(); break;
     case 0x00019c2cu: key_map_message_team_19c2c(); break;

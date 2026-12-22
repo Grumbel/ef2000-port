@@ -136,7 +136,6 @@ extern int16_t g_speech_sample_queue[MAX_QUEUED_SPEECH];
 extern ef_addr32 g_speech_sample_table;
 #endif
 
-typedef void (EF_CDECL *SpeechErrorHandler)(ef_addr32);
 
 static ef_addr32 queued_speech_sample(unsigned index)
 {
@@ -157,14 +156,14 @@ uint32_t play_queued_speech_81448(void)
     g_combined_speech_sample =
         create_entry_d7764(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
     if (g_combined_speech_sample == 0)
-        ((SpeechErrorHandler)(uintptr_t)g_gui_error_hook)(0x00188998u);
+        guest_callptr1_x(g_gui_error_hook, 0x00188998u);
 
     set_dword_d7758(g_combined_speech_sample,
                     SPEECH_BUFFER_CAPACITY - g_speech_buffer_remaining);
     alloc_object_text_d6fa8(g_combined_speech_sample);
     destination = get_dword_d775c(g_combined_speech_sample);
     if (destination == 0) {
-        ((SpeechErrorHandler)(uintptr_t)g_gui_error_hook)(0x001889b8u);
+        guest_callptr1_x(g_gui_error_hook, 0x001889b8u);
         return 1;
     }
 

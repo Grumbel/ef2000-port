@@ -7,9 +7,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-typedef void (EF_CDECL *ef_rwr_error)(ef_addr32, ...);
 #define ERROR_HOOK           EF_U32(0x00132a74u)
-#define REPORT_ERROR         ((ef_rwr_error)(uintptr_t)ERROR_HOOK)
 
 #define RWR_CONTACT_COUNT    EF_S16(0x001a81aau)
 #define RWR_MAX_CONTACTS     100
@@ -81,7 +79,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 		case KIND_PLANE:
 			source = lookup_filtered_indexed_object(id);
 			if (source == 0u) {
-				REPORT_ERROR(MSG_NO_PLANE, (int32_t)id);
+				guest_callptr2_x(ERROR_HOOK, MSG_NO_PLANE, (uint32_t)(int32_t)id);
 				return;
 			}
 			break;
@@ -93,7 +91,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 			source = player_tag(id);
 			break;
 		default:
-			REPORT_ERROR(MSG_UNKNOWN_KIND_1);
+			guest_callptr1_x(ERROR_HOOK, MSG_UNKNOWN_KIND_1);
 			return;
 		}
 		if (source != 0u)
@@ -126,7 +124,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 			add_contact(source, kind, id, 0, 0);
 		break;
 	default:
-		REPORT_ERROR(MSG_UNKNOWN_KIND_2);
+		guest_callptr1_x(ERROR_HOOK, MSG_UNKNOWN_KIND_2);
 		break;
 	}
 }

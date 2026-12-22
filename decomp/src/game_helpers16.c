@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_key_wait.h"
 #include "ef_mem.h"
 
 /* Confirmation dialog, command broadcast and owner checks, 0x277d8..0x2c6dc. */
@@ -16,13 +17,16 @@ static const uint8_t strike_kind_by_mode[15] = {
 /* 0x277d8, 127 bytes. Show the confirm dialog; Enter (0x15) marks the slot record. */
 void confirm_dialog_277d8(int16_t slot)
 {
+    uint8_t key;
+
     guest_fn_dd370(0, 0x6b, 0x87, 0x0018217cu);
     guest_fn_dd370(0x9c, 0x6a, 0x86, 0x001821b4u);
     guest_fn_dc250();
+    EF_U8(0x0041f833u) = 0;
     do {
-        EF_U8(0x0041f833u) = 0;
-    } while (EF_U8(0x0041f833u) != 0x15 && EF_U8(0x0041f833u) != 0x31);
-    if (EF_U8(0x0041f833u) == 0x15)
+        key = poll_key_scancode();
+    } while (key != 0x15 && key != 0x31);
+    if (key == 0x15)
         EF_U8(0x0019b438u + (uint32_t)((int32_t)slot * 0x73)) = 1;
     EF_U8(0x0041f833u) = 0x2d;
 }

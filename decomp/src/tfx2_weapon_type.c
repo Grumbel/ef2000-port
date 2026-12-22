@@ -22,7 +22,6 @@
 #define TEXT_SAN9_INVALID     0x0018a758u
 #define TEXT_UNKNOWN_TYPE     0x0018a780u /* "TFX2ConGen - Unknown weapon type %d" */
 
-typedef void (EF_CDECL *error_hook_fn)(ef_addr32 format, ...);
 
 struct tfx2_weapon {
 	uint8_t number;      /* TFX2 weapon number */
@@ -51,23 +50,18 @@ static const struct tfx2_weapon tfx2_weapons[WEAPON_TYPES] = {
 	{ 0, TEXT_SAN9_INVALID },       /* 44 */
 };
 
-static error_hook_fn error_hook(void)
-{
-	return (error_hook_fn)(uintptr_t)g_gui_error_hook;
-}
-
 /* 0x8ac64  size 0x172  Return the TFX2 weapon number of weapon TYPE. */
 uint8_t tfx2_weapon_type_8ac64(int32_t type)
 {
 	const struct tfx2_weapon *weapon;
 
 	if ((uint32_t)type >= WEAPON_TYPES) {
-		error_hook()(TEXT_UNKNOWN_TYPE, type);
+		guest_callptr2_x(g_gui_error_hook, TEXT_UNKNOWN_TYPE, (uint32_t)type);
 		return 0;
 	}
 	weapon = &tfx2_weapons[type];
 	if (weapon->invalid != 0) {
-		error_hook()(weapon->invalid);
+		guest_callptr1_x(g_gui_error_hook, weapon->invalid);
 		return 0;
 	}
 	return weapon->number;

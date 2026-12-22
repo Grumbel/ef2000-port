@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_key_wait.h"
 #include "ef_mem.h"
 
 /* Game-state helpers, 0x1d700..0x39dc4. */
@@ -42,14 +43,16 @@ void push_event_1f878(uint32_t entry)
 /* 0x27858, 104 bytes. Show two panels and wait for key 0x15 or 0x31; true for 0x15. */
 uint8_t confirm_dialog_27858(void)
 {
+    uint8_t key;
+
     guest_fn_dd370(0, 0x6b, 0x87, 0x001821ecu);
     guest_fn_dd370(0x9c, 0x6a, 0x86, 0x00182224u);
     guest_fn_dc250();
     EF_U8(0x0041f833u) = 0;
-    while (*(volatile uint8_t *)ef_guest_memory_ptr(0x0041f833u) != 0x15u &&
-           *(volatile uint8_t *)ef_guest_memory_ptr(0x0041f833u) != 0x31u) {
-    }
-    return EF_U8(0x0041f833u) == 0x15u;
+    do {
+        key = poll_key_scancode();
+    } while (key != 0x15u && key != 0x31u);
+    return key == 0x15u;
 }
 
 /* 0x28830, 90 bytes. Reset the ten 14-byte entries at 0x19b8d0 and chain them. */

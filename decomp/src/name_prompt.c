@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_key_wait.h"
 #include "ef_mem.h"
 
 #define SCAN_ESCAPE        0x01u
@@ -23,10 +24,13 @@
 /* The keyboard interrupt stores each scancode in g_key_scancode. */
 static uint8_t wait_for_scancode(void)
 {
+    uint8_t key;
+
     g_key_scancode = 0;
-    while (*(volatile uint8_t *)&g_key_scancode == 0)
-        ;
-    return *(volatile uint8_t *)&g_key_scancode;
+    do {
+        key = poll_key_scancode();
+    } while (key == 0);
+    return key;
 }
 
 static int is_modifier(uint8_t scan)

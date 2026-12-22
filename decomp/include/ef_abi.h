@@ -6668,7 +6668,7 @@ void draw_indexed_arc_c9734(uint32_t index, uint32_t y, uint32_t x, uint32_t sta
 
 double box_shape_ratio_11afb4(uint32_t box);
 
-uint32_t project_point_pair_c737c(ef_addr32 p1, ef_addr32 p2, ef_addr32 dst);
+uint32_t project_point_pair_c737c(ef_addr32 p1, ef_addr32 p2, ef_addr32 dst); /* 0xc737c */
 
 void update_counter_widget_4e7b8(uint32_t show);
 
@@ -7788,6 +7788,8 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
 void update_chase_camera_9357c(void); /* 0x9357c */
 uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 list, ef_addr32 nodes, uint32_t context, ef_addr32 box, uint32_t unused); /* 0xc0b04 */
 void get_net_data_581b0(void); /* 0x581b0 */
+uint8_t message_received_by_all_56d94(void); /* 0x56d94 */
+void send_map_message_56dc8(void); /* 0x56dc8 */
 void net_packet_0b_55144(ef_addr32 data, uint32_t slot); /* 0x55144 EAX/EDX; packet type 0x0b */
 void update_object_orientation_73ee0(int16_t index); /* 0x73ee0 AX */
 void net_packet_14_554b0(ef_addr32 data); /* 0x554b0 EAX; packet type 0x14 */
@@ -9077,6 +9079,7 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux double_to_extended_effb4 frame parm [eax] [edx] [ebx] modify [eax edx]
 #pragma aux renderer_viewport_five_c8ccc parm routine [] modify [eax ebx ecx edx]
 #pragma aux pair_word_dc5a9 parm routine [] modify [eax ecx edx]
+#pragma aux project_point_pair_c737c parm [esi] [ebx] [edi] value [edi] modify exact [eax ecx edx edi]
 #pragma aux renderer_viewport_six_e7a34 parm routine [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_c3364 modify [eax ebx ecx edx]
 #pragma aux setup_renderer_tables_c4412 parm routine [] modify [eax]

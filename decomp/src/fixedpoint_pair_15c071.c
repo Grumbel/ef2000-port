@@ -14,7 +14,11 @@ extern int32_t recip_2p32(int32_t d);
 #pragma aux imul_high = "imul edx" parm [eax] [edx] value [edx] modify exact [eax edx]
 extern int32_t imul_high(int32_t a, int32_t b);
 
-/* 0x15c071, 83 bytes. Project a pair of 24.8 fixed-point offsets (x, y) by
+/* Shift counts of the two projections, patched by the video mode (0xdc34e). */
+#define SHIFT_X EF_U8(0x0015c090u)
+#define SHIFT_Y EF_U8(0x0015c0a4u)
+
+/* 0x15c071, 83 bytes. Project a pair of fixed-point offsets (x, y) by
  * 1/(depth>>16) and store them, biased by the screen centre words at
  * 0x15bdb8/0x15bdbc, as two 16-bit values at out. Depth outside 16..20000
  * stores 0xffffffff and returns 0. */
@@ -28,7 +32,7 @@ uint32_t write_projected_fixedpoint_pair(ef_addr32 out, int32_t depth, int32_t x
         return 0u;
     }
     inv = recip_2p32(d);
-    EF_U16(out) = (uint16_t)((uint32_t)imul_high(x >> 8, inv) + EF_U16(0x0015bdb8u));
-    EF_U16(out + 2u) = (uint16_t)((uint32_t)imul_high(y >> 8, inv) + EF_U16(0x0015bdbcu));
+    EF_U16(out) = (uint16_t)((uint32_t)imul_high(x >> (SHIFT_X & 31u), inv) + EF_U16(0x0015bdb8u));
+    EF_U16(out + 2u) = (uint16_t)((uint32_t)imul_high(y >> (SHIFT_Y & 31u), inv) + EF_U16(0x0015bdbcu));
     return 1u;
 }

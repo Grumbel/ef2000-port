@@ -1225,6 +1225,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00056d18	40	set_name_56d18	game_helpers5	compiles	game	confirmed	decomp/tests/0x00056d18.json	docs/compiler-abi.md; ; callers 581b0@584a0; guest pending
 0x00056d40	37	send_marker_word_packet_30	marker_packets	compiles	game	confirmed	decomp/tests/0x00056d40.json	docs/compiler-abi.md; Packet 30 with marker zero-extended word size 3; sole direct caller 56d18@56d1b; guest pending
 0x00056d68	42	clear_flag_bit_1a662e	mid_helpers	compiles	game	confirmed	decomp/tests/0x00056d68.json	docs/compiler-abi.md; when byte 0x1357c8 clear bit record[1] of word 0x1a662e; callers 581b0@584af; guest pending
+0x00056d94	52	message_received_by_all_56d94	map_message	compiles	game	confirmed	decomp/tests/0x00056d94.json	docs/compiler-abi.md; whether every player confirmed the map message; caller 56dc8@56e4c
+0x00056dc8	202	send_map_message_56dc8	map_message	compiles	game	confirmed	decomp/tests/0x00056dc8.json	docs/compiler-abi.md; submit callback of the map message prompt (packet 0x31), stored by 0x19bf0..0x1a1a0
 0x00056e94	59	handle_message_56e94	game_helpers5	compiles	game	confirmed	decomp/tests/0x00056e94.json	docs/compiler-abi.md; ; callers 581b0@584be; guest pending
 0x00056ed0	42	send_marker_word_packet_33	mid_helpers	compiles	game	confirmed	decomp/tests/0x00056ed0.json	docs/compiler-abi.md; packet 33 marker word then 0xa3f30; callers 56e94@56ec7; guest pending
 0x00056efc	15	mark_ready_56efc	game_helpers28	compiles	game	confirmed	decomp/tests/0x00056efc.json	docs/compiler-abi.md; Mark the ready word of the unit in a message at +1 (table 0x1a5dc0).; callers 581b0@584cd; guest pending

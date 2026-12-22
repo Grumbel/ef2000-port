@@ -10,6 +10,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_gui_script_095.h"
+#include "ef_key_wait.h"
 #include "ef_mem.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_config.h"
@@ -6765,12 +6766,12 @@ double box_shape_ratio_11afb4(uint32_t box)
     return num / square_double_b3fd0(ext);
 }
 
-/* 0xc737c, 50 bytes. Project the sum of two 3D points to a 2D screen point (implicit registers ESI = first point, EBX = second point, EDI = destination word pair): depth = (z1 + z2) >> 16, x = ((x1 + x2) >> 8) / depth + word 0x15bdb8, y = ((y1 + y2) >> 8) / depth + word 0x15bdbc, stored as two words; returns the advanced destination pointer. Parameters in the order ESI, EBX, EDI. */
+/* 0xc737c, 50 bytes. Project the sum of two 3D points to a 2D screen point (implicit registers ESI = first point, EBX = second point, EDI = destination word pair): depth = (z1 + z2) >> 16, x = ((x1 + x2) >> XS) / depth + word 0x15bdb8, y = ((y1 + y2) >> YS) / depth + word 0x15bdbc, stored as two words; XS and YS are the shift counts at 0xc738b and 0xc73a0, which the video mode patches (0xdc34e; 8 in 320x200); returns the advanced destination pointer. Parameters in the order ESI, EBX, EDI. */
 uint32_t project_point_pair_c737c(ef_addr32 p1, ef_addr32 p2, ef_addr32 dst)
 {
     int32_t depth = ((int32_t)EF_U32(p2 + 8u) + (int32_t)EF_U32(p1 + 8u)) >> 16;
-    int32_t x = (((int32_t)EF_U32(p2) + (int32_t)EF_U32(p1)) >> 8) / depth;
-    int32_t y = (((int32_t)EF_U32(p2 + 4u) + (int32_t)EF_U32(p1 + 4u)) >> 8) / depth;
+    int32_t x = (((int32_t)EF_U32(p2) + (int32_t)EF_U32(p1)) >> (EF_U8(0x000c738bu) & 31u)) / depth;
+    int32_t y = (((int32_t)EF_U32(p2 + 4u) + (int32_t)EF_U32(p1 + 4u)) >> (EF_U8(0x000c73a0u) & 31u)) / depth;
     EF_U16(dst) = (uint16_t)(x + (int32_t)EF_U16(0x0015bdb8u));
     EF_U16(dst + 2u) = (uint16_t)(y + (int32_t)EF_U16(0x0015bdbcu));
     return dst + 4u;
@@ -9819,7 +9820,7 @@ uint32_t run_choice_prompt_7a194(void)
     while (!done) {
         g_key_scancode = 0u;
         do {
-            key = g_key_scancode;
+            key = poll_key_scancode();
         } while (key == 0u);
         switch (key) {
         case 0x01: case 0x2e:
@@ -20603,9 +20604,9 @@ uint32_t project_point_15c071(uint32_t depth, int32_t x, int32_t y, ef_addr32 ou
         return 0;
     }
     q = (int32_t)((int64_t)0x100000000LL / d);
-    p = (int64_t)(x >> 8) * q;
+    p = (int64_t)(x >> (EF_U8(0x0015c090u) & 31u)) * q;
     EF_U16(outp) = (uint16_t)((uint32_t)(p >> 32) + (uint32_t)EF_U16(0x0015bdb8u));
-    p = (int64_t)(y >> 8) * q;
+    p = (int64_t)(y >> (EF_U8(0x0015c0a4u) & 31u)) * q;
     EF_U16(outp + 2u) = (uint16_t)((uint32_t)(p >> 32) + (uint32_t)EF_U16(0x0015bdbcu));
     return 1;
 }
@@ -21652,7 +21653,7 @@ uint32_t set_timer_vector_23b(uint32_t requested, uint32_t skip, uint32_t *carry
 	return old;
 }
 
-/* 0xc680b, 60 bytes. Implicit-register fragment (ESI = stream pointer, advanced by 4): read an object index and a word value; the record is 0x17bf70[index]. When bit 0 of the record's word at +0x20 is clear, the record is first projected with project_if_outside_c46f8 (margin = the value) and the fragment ends if that reports zero. Then draw a disc with radius (int16 value << 8) / (2 * int16 at +0xa), centre (word +0x1a, word +0x1e). */
+/* 0xc680b, 60 bytes. Implicit-register fragment (ESI = stream pointer, advanced by 4): read an object index and a word value; the record is 0x17bf70[index]. When bit 0 of the record's word at +0x20 is clear, the record is first projected with project_if_outside_c46f8 (margin = the value) and the fragment ends if that reports zero. Then draw a disc with radius (int16 value << S) / (2 * int16 at +0xa), S being the shift count at 0xc682c that the video mode patches (0xdc34e), centre (word +0x1a, word +0x1e). */
 void draw_object_disc_c680b(uint32_t *esi)
 {
 	uint32_t p = *esi;
@@ -21668,7 +21669,7 @@ void draw_object_disc_c680b(uint32_t *esi)
 	}
 	den = 2 * (int32_t)(int16_t)EF_U16(rec + 0xau);
 	draw_disc_fdf60(0u, 0u, 0u, 0u,
-	                (uint32_t)(((int32_t)(int16_t)val << 8) / den),
+	                (uint32_t)((int32_t)((uint32_t)(int32_t)(int16_t)val << (EF_U8(0x000c682cu) & 31u)) / den),
 	                EF_U16(rec + 0x1eu), EF_U16(rec + 0x1au));
 }
 

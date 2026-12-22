@@ -27,8 +27,6 @@ enum flight_menu_choice {
 	CHOICE_REDO_ON
 };
 
-typedef void (EF_CDECL *error_hook_fn)(ef_addr32 format, ...);
-
 /* In a network game everyone has to agree first; alone the main loop
  * just sees the quit request. */
 static void request_quit(void)
@@ -52,7 +50,7 @@ void run_flight_menu_19a80(void)
 		ui_release_all_controls();
 		reset_sound_state_984b4();
 		rewrite_settings_830b8();
-		((error_hook_fn)(uintptr_t)g_gui_error_hook)(TEXT_QUIT_PROGRAM);
+		guest_callptr1_x(g_gui_error_hook, TEXT_QUIT_PROGRAM);
 		break;
 	case CHOICE_END_MISSION:
 		set_latches_1371fc();
