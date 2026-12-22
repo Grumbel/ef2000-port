@@ -23,7 +23,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00017d68	key_toggle_right_engine_17d68			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017d68; flight key handler; docs/compiler-abi.md
 0x00017e0c	key_toggle_brakes_17e0c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017e0c; flight key handler; docs/compiler-abi.md
 0x00017e4c	key_tactical_map_17e4c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017e4c; flight key handler; docs/compiler-abi.md
-0x00017eb4	key_briefing_page_17eb4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017eb4; flight key handler; docs/compiler-abi.md
+0x00017eb4	key_map_page_17eb4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017eb4; flight key handler; docs/compiler-abi.md
 0x00017f38	key_next_aam_17f38			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017f38; flight key handler; docs/compiler-abi.md
 0x00018030	key_select_gun_18030			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018030; flight key handler; docs/compiler-abi.md
 0x000180e8	key_cockpit_mode2_180e8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000180e8; flight key handler; docs/compiler-abi.md
@@ -31,7 +31,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00018258	key_afterburner_on_18258			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018258; flight key handler; docs/compiler-abi.md
 0x000182f0	key_afterburner_off_182f0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000182f0; flight key handler; docs/compiler-abi.md
 0x00018358	key_afterburner_toggle_18358			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018358; flight key handler; docs/compiler-abi.md
-0x000183a0	key_end_flight_183a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000183a0; flight key handler; docs/compiler-abi.md
+0x000183a0	key_eject_183a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000183a0; flight key handler; docs/compiler-abi.md
 0x000183fc	key_drag_chute_183fc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000183fc; flight key handler; docs/compiler-abi.md
 0x00018480	key_toggle_hold_18480			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018480; flight key handler; docs/compiler-abi.md
 0x0001857c	key_toggle_map_grid_1857c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001857c; flight key handler; docs/compiler-abi.md
@@ -4665,3 +4665,14 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000cd5e8	clear_key_queue_cd5e8			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000ddcf4	fill_cd_track_starts			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000de1bc	cd_media_check		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0002e950	build_map_circle			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0002e9c8	draw_map_player	AL:uint8_t,EDX:int32_t,EBX:int32_t		ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0002eac4	draw_map_magnifier			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0002ebdc	draw_map_view_from_above			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0002ede8	draw_map_groups			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0002eed8	draw_map_sites	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0002f040	run_world_map_page			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000972d4	claim_camera_chain_record		AX:int16_t	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0009731c	unlink_camera_chain_record	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000973a8	launch_camera_chain_record	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32		esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00097b60	eject_watched_pilot			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch

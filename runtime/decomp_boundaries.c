@@ -325,8 +325,6 @@ uint32_t guest_fn_cc6c0_z(uint32_t size, ef_addr32 tag, uint32_t n) { (void)n; r
 uint32_t guest_fn_cc6c0_q(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { (void)c; (void)d; return native_alloc_zeroed(a, b); }
 uint32_t guest_fn_cc6c0(uint32_t size, ef_addr32 tag, uint32_t size2, uint32_t count) { (void)size2; (void)count; return native_alloc_zeroed(size, tag); }
 uint32_t guest_alloc_fmt_cc6c0(uint32_t size, ef_addr32 fmt, ...) { return native_alloc_zeroed(size, fmt); }
-void guest_fn_2f040(void) { native_menu_boundary(0x0002f040u); }
-void guest_fn_97b60(void) { native_menu_boundary(0x00097b60u); }
 
 /* AIL volume services behind the traced wrappers of the options page and
  * the music volume note (0xd5fc8); only the digital driver is installed. */

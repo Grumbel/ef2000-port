@@ -2059,6 +2059,20 @@ extern int16_t g_view_target_unit; /* 0x001a823c */
 extern int32_t g_cd_track; /* 0x0012dcf8 */
 extern int32_t g_cd_playing_track; /* 0x0012dcfc */
 
+/* In-flight map page (0x2f040). */
+extern uint8_t g_map_files[125]; /* 0x00425bf0 */
+extern ef_spatial_slot g_map_circle[20]; /* 0x0019bb90 */
+extern ef_spatial_slot g_map_pointer_tip; /* 0x0019bbe0 */
+extern uint8_t g_map_view_ready; /* 0x0019bbe6 */
+extern int32_t g_map_view_height; /* 0x00125820 */
+extern uint8_t g_map_circle_ready; /* 0x00125824 */
+extern uint8_t g_tactical_highlight_unresolved; /* 0x00122c52 */
+extern uint8_t g_menu_picture_palette[0x300]; /* 0x00425c8c */
+extern uint8_t g_frame_palette[0x300]; /* 0x001f74e0 */
+extern double g_saved_flight_angle_x; /* 0x001a2fa0 */
+extern double g_saved_flight_angle_y; /* 0x001a2fb0 */
+extern double g_saved_flight_angle_z; /* 0x001a2fd8 */
+
 /* Radio command menu and shared message text table. */
 typedef struct EF_PACKED radio_phrase {
     ef_addr32 text;

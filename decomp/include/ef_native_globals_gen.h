@@ -514,6 +514,16 @@
 #define g_view_target_unit (*(int16_t *)ef_guest_memory_ptr(0x001a823cu))
 #define g_cd_track (*(int32_t *)ef_guest_memory_ptr(0x0012dcf8u))
 #define g_cd_playing_track (*(int32_t *)ef_guest_memory_ptr(0x0012dcfcu))
+#define g_map_files (*(uint8_t (*)[125])ef_guest_memory_ptr(0x00425bf0u))
+#define g_map_circle (*(ef_spatial_slot (*)[20])ef_guest_memory_ptr(0x0019bb90u))
+#define g_map_pointer_tip (*(ef_spatial_slot *)ef_guest_memory_ptr(0x0019bbe0u))
+#define g_map_view_ready (*(uint8_t *)ef_guest_memory_ptr(0x0019bbe6u))
+#define g_map_view_height (*(int32_t *)ef_guest_memory_ptr(0x00125820u))
+#define g_map_circle_ready (*(uint8_t *)ef_guest_memory_ptr(0x00125824u))
+#define g_menu_picture_palette (*(uint8_t (*)[0x300])ef_guest_memory_ptr(0x00425c8cu))
+#define g_saved_flight_angle_x (*(double *)ef_guest_memory_ptr(0x001a2fa0u))
+#define g_saved_flight_angle_y (*(double *)ef_guest_memory_ptr(0x001a2fb0u))
+#define g_saved_flight_angle_z (*(double *)ef_guest_memory_ptr(0x001a2fd8u))
 #define g_radio_menu_open (*(uint8_t *)ef_guest_memory_ptr(0x00126654u))
 #define g_radio_menu_ticks (*(int16_t *)ef_guest_memory_ptr(0x00126656u))
 #define g_radio_main_menu (*(uint8_t (*)[9])ef_guest_memory_ptr(0x0012665cu))
@@ -547,6 +557,7 @@
 #define g_menu_mouse_buttons (*(int16_t *)ef_guest_memory_ptr(0x00425fc4u))
 
 /* Guest addresses for EF_GLOBAL_ADDRESS (ef_guest_memory.h). */
+#define EF_ADDRESS_g_grid_reference_position 0x001a3020u
 #define EF_ADDRESS_g_sim_glacier 0x00187f9cu
 #define EF_ADDRESS_g_sim_fjord 0x001880c0u
 #define EF_ADDRESS_g_sim_city 0x001880c8u
@@ -626,6 +637,7 @@
 #define EF_ADDRESS_g_kots_russian_timeslot_5 0x0018024cu
 #define EF_ADDRESS_g_kots_russian_timeslot_6 0x00180274u
 #define EF_ADDRESS_g_kots_russian_timeslot_7 0x0018029cu
+#define EF_ADDRESS_g_map_files 0x00425bf0u
 #define EF_ADDRESS_g_options_pointer_x 0x001282ccu
 #define EF_ADDRESS_g_options_pointer_y 0x001282ceu
 

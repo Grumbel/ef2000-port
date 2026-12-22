@@ -662,6 +662,8 @@ decomp/src/key_handlers.c
 decomp/src/flight_key_actions.c
 decomp/src/radio_reply.c
 decomp/src/options_page.c
+decomp/src/world_map_page.c
+decomp/src/pilot_ejection.c
 decomp/src/polygon_effect_spans.c
 decomp/src/round_damage.c
 decomp/src/effect_trails.c

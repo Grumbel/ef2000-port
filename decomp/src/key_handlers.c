@@ -213,12 +213,12 @@ void key_tactical_map_17e4c(void)
         ui_finalize_releases();
 }
 
-/* 0x17eb4: show the mission briefing page. */
-void key_briefing_page_17eb4(void)
+/* 0x17eb4: show the map page. */
+void key_map_page_17eb4(void)
 {
     ui_initialize_releases();
     announce_summary(1u);
-    guest_fn_2f040();
+    run_world_map_page();
     (void)step_view_transition_913dc(0xffu, 3u);
     announce_summary(0u);
     ui_finalize_releases();
@@ -353,8 +353,8 @@ void key_afterburner_toggle_18358(void)
         g_player_afterburner = 1.0 - g_player_afterburner;
 }
 
-/* 0x183a0: pressing Esc twice ends the flight (unless the unit forbids it). */
-void key_end_flight_183a0(void)
+/* 0x183a0: pressing Shift+Esc twice ejects (unless the unit forbids it). */
+void key_eject_183a0(void)
 {
     ef_addr32 object;
 
@@ -366,7 +366,7 @@ void key_end_flight_183a0(void)
     EF_U8(0x1264e0u) = (uint8_t)(EF_U8(0x1264e0u) + 1u);
     if (EF_U8(0x1264e0u) == 2u) {
         EF_U8(CAMPAIGN_ENDED) = 1u;
-        guest_fn_97b60();
+        eject_watched_pilot();
     }
 }
 

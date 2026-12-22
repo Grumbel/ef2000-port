@@ -9517,7 +9517,7 @@ void key_toggle_left_engine_17cc4(void);
 void key_toggle_right_engine_17d68(void);
 void key_toggle_brakes_17e0c(void);
 void key_tactical_map_17e4c(void);
-void key_briefing_page_17eb4(void);
+void key_map_page_17eb4(void);
 void key_next_aam_17f38(void);
 void key_select_gun_18030(void);
 void key_cockpit_mode2_180e8(void);
@@ -9525,7 +9525,7 @@ void key_next_agm_181b4(void);
 void key_afterburner_on_18258(void);
 void key_afterburner_off_182f0(void);
 void key_afterburner_toggle_18358(void);
-void key_end_flight_183a0(void);
+void key_eject_183a0(void);
 void key_drag_chute_183fc(void);
 void key_toggle_hold_18480(void);
 void key_toggle_map_grid_1857c(void);
@@ -9643,9 +9643,19 @@ void toggle_attitude_freeze(void); /* 0xd6080 */
 void capture_rudder_center(void); /* 0xd6c8c */
 void fill_cd_track_starts(void); /* 0xddcf4 */
 uint32_t cd_media_check(void); /* 0xde1bc */
-/* Callees of the flight key handlers that have no C yet. */
-void guest_fn_2f040(void);
-void guest_fn_97b60(void);
+/* In-flight map page (world_map_page.c). */
+void build_map_circle(void); /* 0x2e950 */
+void draw_map_player(uint8_t colour, int32_t x, int32_t y); /* 0x2e9c8 */
+void draw_map_magnifier(void); /* 0x2eac4 */
+void draw_map_view_from_above(void); /* 0x2ebdc */
+void draw_map_groups(void); /* 0x2ede8 */
+void draw_map_sites(uint8_t with_routes); /* 0x2eed8 */
+void run_world_map_page(void); /* 0x2f040 */
+/* Ejection (pilot_ejection.c). */
+int16_t claim_camera_chain_record(void); /* 0x972d4 */
+void unlink_camera_chain_record(int16_t index); /* 0x9731c */
+void launch_camera_chain_record(ef_addr32 position, ef_addr32 velocity, ef_addr32 angles, ef_addr32 angle_rates); /* 0x973a8 */
+void eject_watched_pilot(void); /* 0x97b60 */
 /* In-flight options page (options_page.c). */
 void run_options_page_66e30(void); /* 0x66e30 */
 uint8_t options_pending_action_670f0(void); /* 0x670f0 */

@@ -330,7 +330,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00017d68	162	key_toggle_right_engine_17d68	key_handlers	compiles	game	confirmed		Toggle the right engine.
 0x00017e0c	64	key_toggle_brakes_17e0c	key_handlers	compiles	game	confirmed		Toggle the wheel brakes while airborne.
 0x00017e4c	101	key_tactical_map_17e4c	key_handlers	compiles	game	confirmed		Show the tactical map page.
-0x00017eb4	92	key_briefing_page_17eb4	key_handlers	compiles	game	confirmed		Show the mission briefing page.
+0x00017eb4	92	key_map_page_17eb4	key_handlers	compiles	game	confirmed		Show the in-flight map page.
 0x00017f10	289	switch_player_mode_17f10	game_helpers66	compiles	game	confirmed	decomp/tests/0x00017f10.json	docs/compiler-abi.md; Switch the player unit's mode when no blocking state is active.; callers 601c@60d3; guest pending
 0x00017f38	248	key_next_aam_17f38	key_handlers	compiles	game	confirmed		Step to the next air-to-air weapon and show the weapon page.
 0x00018030	181	key_select_gun_18030	key_handlers	compiles	game	confirmed		Step through the air-to-air weapons until the gun is chosen.
@@ -340,7 +340,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00018258	150	key_afterburner_on_18258	key_handlers	compiles	game	confirmed		Light the afterburner when an engine runs and the warning level is positive.
 0x000182f0	104	key_afterburner_off_182f0	key_handlers	compiles	game	confirmed		Cut the afterburner.
 0x00018358	70	key_afterburner_toggle_18358	key_handlers	compiles	game	confirmed		Toggle the afterburner between 0 and 1.
-0x000183a0	89	key_end_flight_183a0	key_handlers	compiles	game	confirmed		Pressing Esc twice ends the flight (unless the unit forbids it).
+0x000183a0	89	key_eject_183a0	key_handlers	compiles	game	confirmed		Count Shift+Esc presses; the second one ejects.
 0x000183fc	129	key_drag_chute_183fc	key_handlers	compiles	game	confirmed		Deploy the drag chute after touchdown at 20..150 knots.
 0x00018480	154	key_toggle_hold_18480	key_handlers	compiles	game	confirmed		Toggle the autopilot hold when the system is fitted.
 0x0001851c	96	fire_idle_action_1851c	game_helpers31	compiles	game	confirmed	decomp/tests/0x0001851c.json	docs/compiler-abi.md; Fire the one-shot action when the idle conditions hold.; callers 72944@72ce2,72944@72d3f; guest pending
@@ -636,7 +636,13 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0002e494	681	record_track_sample_2e494	game_helpers130	compiles	game	confirmed	decomp/tests/0x0002e494.json	Original 0x2e494 (681 bytes)
 0x0002e740	461	step_grid_cell_2e740	grid_cell_step	spliced	game	confirmed	decomp/tests/0x0002e740.json	docs/compiler-abi.md; Step one active grid cell with a rate: pick the advance helper, update it and report it in multiplayer.
 0x0002e910	57	grid_event_matches	world_grid_queries	compiles	game	confirmed	decomp/tests/0x0002e910.json	AL/DL truth table tested across all 65536 byte pairs
-0x0002f040	1679	unrecovered_2f040		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x0002e950	117	build_map_circle	world_map_page	compiles	game	confirmed	decomp/tests/0x0002e950.json	Points of the player circle on the map page.
+0x0002e9c8	251	draw_map_player	world_map_page	compiles	game	confirmed	decomp/tests/0x0002e9c8.json	Draw the player circle and view pointer on the map page.
+0x0002eac4	278	draw_map_magnifier	world_map_page	compiles	game	confirmed	decomp/tests/0x0002eac4.json	Magnify the map around the player ten times.
+0x0002ebdc	522	draw_map_view_from_above	world_map_page	compiles	game	confirmed	decomp/tests/0x0002ebdc.json	Terrain view from above on the map page.
+0x0002ede8	240	draw_map_groups	world_map_page	compiles	game	confirmed	decomp/tests/0x0002ede8.json	Mark every air group on the map page.
+0x0002eed8	360	draw_map_sites	world_map_page	compiles	game	confirmed	decomp/tests/0x0002eed8.json	Mark every ground site on the map page.
+0x0002f040	1679	run_world_map_page	world_map_page	compiles	game	confirmed	decomp/tests/0x0002f040.json	In-flight map page (keypad .), also the placement tool.
 0x0002f740	160	draw_markers_2f740	game_helpers17	compiles	game	confirmed	decomp/tests/0x0002f740.json	docs/compiler-abi.md; Draw every marker of the 16-byte table that is in range.; callers 3dd30@3e1e4; guest pending
 0x0002fbc4	895	set_general_view_2fbc4	general_view	compiles	game	confirmed	decomp/tests/0x0002fbc4.json	SetGenView: match the name against the 20 presets at 0x19bf80 (view type +0x4c) or, via the page table, the 40 view types at 0x19cbb0; copy the type fields, labels and jittered offsets into 0x19e4d8..; type 3 takes the alternative offsets and calls 0x316b8; the indirect call is only the unknown-type diagnostic; general_view.c
 0x0002ff44	720	read_sequence_lists_2ff44	seq_lists	compiles	game	confirmed	decomp/tests/0x0002ff44.json	Views.c seq2.dat reader: # records with three strings, ON flag and camera/scale/length lines up to END; Watcom C with the original tokenizer, stricmp and decimal reader; seq_lists.c
@@ -2159,6 +2165,9 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00095bf4	313	apply_rotated_offset_95bf4	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00095bf4.json	docs/compiler-abi.md; Rotates a small vector by the object's angles and adds the result to the camera position words.; callers 92c28@92e12,92e30@92e8e,93170@931b2; guest pending
 0x00095e58	4618	scene_view_dispatch_95e58	scene_view_dispatch	spliced	game	confirmed	decomp/tests/0x00095e58.json	Per-frame camera dispatcher: switch over 0x4a views of g_scene_control_code with same-frame re-dispatch (second switch forces view 0x35), then player-motion feed to 0xd8358 and view transition step; mis-triaged as segment code; callers 3dd30@3e13c
 0x00097064	620	reset_view_97064	view_reset	spliced	game	confirmed	decomp/tests/0x00097064.json	docs/compiler-abi.md; Reset the view to the current camera record: with a scene camera take the COLS_CAM1 view data offset and angles (reporting lookup failures), else apply and settle the view shake and clear offset and motion; rebuild camera matrix and position and update the scene.; callers 95e58@9670d
+0x000972d4	72	claim_camera_chain_record	pilot_ejection	compiles	game	confirmed	decomp/tests/0x000972d4.json	Index of the chain record to fill next.
+0x0009731c	139	unlink_camera_chain_record	pilot_ejection	compiles	game	confirmed	decomp/tests/0x0009731c.json	Take a record out of the camera chain.
+0x000973a8	188	launch_camera_chain_record	pilot_ejection	compiles	game	confirmed	decomp/tests/0x000973a8.json	Start a record at the head of the camera chain.
 0x00097464	81	draw_chain_97464	game_helpers22	compiles	game	confirmed	decomp/tests/0x00097464.json	docs/compiler-abi.md; Walk the 0x4e-byte chain of records from 0x12dc74 and draw those of depth >= 2.; callers 3dd30@3e14f; guest pending
 0x000974b8	121	step_camera_chain_974b8	camera_chain	spliced	game	confirmed	decomp/tests/0x000974b8.json	Both exits jump to the shared POP EDX/POP EBX/RET at 0x94a70; structured C advances the chain clock, wraps it past 1.0 and steps every record through step_animation_97860. 34 original/C differential cases pass; private-Xvfb regression 4/4; golden equivalence pending.
 0x00097534	163	object_faces_camera_97534	float_helpers4	compiles	game	confirmed	decomp/tests/0x00097534.json	docs/compiler-abi.md; True when an object faces the camera closely enough and is active.; callers 97860@978ad,97860@978c6; guest pending
@@ -2173,7 +2182,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00097a4c	69	init_chain_97a4c	game_helpers22	compiles	game	confirmed	decomp/tests/0x00097a4c.json	docs/compiler-abi.md; Load two string handles and reset the chain head.; callers 3dd30@3de0b; guest pending
 0x00097a94	131	apply_camera_record_97a94	game_helpers32	compiles	game	confirmed	decomp/tests/0x00097a94.json	docs/compiler-abi.md; Apply a 78-byte camera record through 0xa0ea8 and 0x9e0c4.; callers 97b18@97b51; guest pending
 0x00097b18	71	advance_camera_chain_97b18	camera_chain	spliced	game	confirmed	decomp/tests/0x00097b18.json	Both exits jump to the shared POP EDX/POP EBX/RET at 0x97a8e; structured C advances the float chain clock and applies records of depth >= 2 through apply_camera_record_97a94. 33 original/C differential cases pass; private-Xvfb regression 4/4; golden equivalence pending.
-0x00097b60	328	unrecovered_97b60		named	game	unverified		Callee of the flight key handlers (key_handlers.c); no C yet
+0x00097b60	328	eject_watched_pilot	pilot_ejection	compiles	game	confirmed	decomp/tests/0x00097b60.json	Eject the pilot of the watched aircraft (Shift+Esc twice).
 0x00097ca8	102	read_camera_record_97ca8	game_helpers32	compiles	game	confirmed	decomp/tests/0x00097ca8.json	docs/compiler-abi.md; Copy the current 78-byte camera record to six output pointers.; callers 97064@970f1,97064@971c2; guest pending
 0x00097d10	125	update_box_view_97d10	game_helpers131	compiles	game	confirmed	decomp/tests/0x00097d10.json	docs/compiler-abi.md; Set the view origin to the centre of the box (x1, x2, y1, y2), latch its corners and run the 0xdc71b / 0xcdf48 box updat; callers 97dcc@97ea1; guest pending
 0x00097d90	48	draw_pair_97d90	scene_helpers	compiles	game	confirmed	decomp/tests/0x00097d90.json	docs/compiler-abi.md; 0xe30e0(0,x+1,y+1,EBX) and (6,x,y,EBX); callers 97dcc@97f1d; guest pending

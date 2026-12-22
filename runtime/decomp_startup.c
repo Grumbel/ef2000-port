@@ -646,6 +646,7 @@ void guest_outp_x(uint32_t port, uint32_t value)
 #define VIRTUAL_RETRACE_READ_US 7143u
 #define VIRTUAL_BIOS_TICK_US 54925u
 static uint64_t virtual_time_us;
+static uint64_t virtual_motion_read_us = UINT64_MAX;
 static uint64_t virtual_time_budget_us = 600000000u; /* 10 virtual minutes */
 static uint32_t virtual_pit_us, virtual_bios_us;
 static int virtual_retrace_waited;
@@ -3176,6 +3177,12 @@ void native_real_mode_call(const uint32_t in[7], uint32_t out[7])
                             virtual_mouse.buttons);
         break;
     case 0xbu: /* motion counters in CX/DX, cleared by the read */
+        /* The map page (0x2f040) waits for motion or a key with nothing
+         * but this call. A second read in the same instant costs 1 ms, so
+         * that events arrive; one read per frame stays free. */
+        if (virtual_motion_read_us == virtual_time_us)
+            advance_virtual_time(1000u);
+        virtual_motion_read_us = virtual_time_us;
         out[0] = EF_U32(in[3] + 10u);
         out[2] = (uint32_t)virtual_mouse.motion_x & 0xffffu;
         EF_U32(in[3] + 14u) = (uint32_t)virtual_mouse.motion_y & 0xffffu;
@@ -3448,7 +3455,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00017d68u: key_toggle_right_engine_17d68(); break;
     case 0x00017e0cu: key_toggle_brakes_17e0c(); break;
     case 0x00017e4cu: key_tactical_map_17e4c(); break;
-    case 0x00017eb4u: key_briefing_page_17eb4(); break;
+    case 0x00017eb4u: key_map_page_17eb4(); break;
     case 0x00017f38u: key_next_aam_17f38(); break;
     case 0x00018030u: key_select_gun_18030(); break;
     case 0x000180e8u: key_cockpit_mode2_180e8(); break;
@@ -3457,7 +3464,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00018258u: key_afterburner_on_18258(); break;
     case 0x000182f0u: key_afterburner_off_182f0(); break;
     case 0x00018358u: key_afterburner_toggle_18358(); break;
-    case 0x000183a0u: key_end_flight_183a0(); break;
+    case 0x000183a0u: key_eject_183a0(); break;
     case 0x000183fcu: key_drag_chute_183fc(); break;
     case 0x00018480u: key_toggle_hold_18480(); break;
     case 0x0001851cu: fire_idle_action_1851c(); break;

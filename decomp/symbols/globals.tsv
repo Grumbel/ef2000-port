@@ -2312,3 +2312,12 @@ addr	size	type	name	evidence	notes
 0x001a823c	2	int16_t	g_view_target_unit	66af0	Unit shown by the object view, 0xff for none
 0x0012dcf8	4	int32_t	g_cd_track	98350, 983f8	Selected CD track
 0x0012dcfc	4	int32_t	g_cd_playing_track	98350, 983f8, 984b4	Track of the last play request
+0x00425bf0	125	uint8_t[125]	g_map_files	2f040, d9f61, daa37	Five 25-byte map picture names from the environment file
+0x0019bb90	80	ef_spatial_slot[20]	g_map_circle	2e950, 2e9c8	Points of the player circle on the map page
+0x0019bbe0	4	ef_spatial_slot	g_map_pointer_tip	2f1ec	Rotated view direction, never read
+0x0019bbe6	1	uint8_t	g_map_view_ready	2ed4e, 2f040	set after the first frame of the map page
+0x00125820	4	int32_t	g_map_view_height	2ebdc	Height of the view from above on the map page
+0x00125824	1	uint8_t	g_map_circle_ready	2e950, 2e9c8	set once g_map_circle is built
+0x001a2fa0	8	double	g_saved_flight_angle_x	2f56e, 79d18	Attitude passed to the flight restart
+0x001a2fb0	8	double	g_saved_flight_angle_y	2f562, 79d18	Attitude passed to the flight restart
+0x001a2fd8	8	double	g_saved_flight_angle_z	2f554, 79d18	Attitude passed to the flight restart
