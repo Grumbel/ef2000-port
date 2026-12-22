@@ -17,13 +17,23 @@
 #include "ef_ui_thunks_089.h"
 
 static int dispatch_gui_jump_thunk(ef_addr32 fn);
+static int run_cockpit_slot_callback(ef_addr32 fn);
+
 /* Generated fallback (decomp_callbacks.c) for register-argument indirect
- * calls without a hand-written case; RESULT may be NULL. */
+ * calls without a hand-written case; RESULT may be NULL. Cockpit button
+ * actions come first, as they are called through several shapes: by a
+ * mouse click with the record offset in EAX, by keys without arguments. */
 static int native_callback(ef_addr32 fn, unsigned available, uint32_t a, uint32_t b,
                            uint32_t c, uint32_t d, uint32_t *result)
 {
     uint32_t registers[4] = { a, b, c, d };
     uint32_t ignored;
+
+    if (run_cockpit_slot_callback(fn)) {
+        if (result)
+            *result = 0u;
+        return 1;
+    }
     return ef_native_callback(fn, available, registers, result ? result : &ignored);
 }
 #include "ef_platform.h"
@@ -1787,8 +1797,6 @@ static int run_cockpit_slot_callback(ef_addr32 fn)
 void guest_callptr_eaxedx_x(ef_addr32 fn, uint32_t name, uint32_t dest)
 {
     uint32_t result;
-    if (run_cockpit_slot_callback(fn))
-        return;
     if (run_page_hook(fn, name, dest))
         return;
     if (fn == 0x0007a338u) {
@@ -3423,8 +3431,6 @@ ef_addr32 native_iff_frame(void)
  * (0xc3150, 0xc3170, 0xc31cc) is not recovered yet. */
 void guest_callptr0_x(ef_addr32 fn)
 {
-    if (run_cockpit_slot_callback(fn))
-        return;
     if (fn == 0x0009d770u || fn == 0x0009d77cu)
         return;
     switch (fn) {
