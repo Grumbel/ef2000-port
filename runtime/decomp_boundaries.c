@@ -191,11 +191,11 @@ void guest_fn_6d38c_w(int32_t index, ef_addr32 pos, uint32_t heading_lo, uint32_
                        native_pair_double(a_lo, a_hi), native_pair_double(b_lo, b_hi),
                        native_pair_double(c_lo, c_hi), native_pair_double(d_lo, d_hi), mode);
 }
-void guest_fn_6e8d8_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double v) { damp_chase_bank_6e8d8(v); }
-void guest_fn_6e8d8_x(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg) { damp_chase_bank_6e8d8(arg); }
+void guest_fn_6e8d8_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double v) { demand_pitch_rate_6e8d8(v); }
+void guest_fn_6e8d8_x(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg) { demand_pitch_rate_6e8d8(arg); }
 void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7, uint32_t s8, uint32_t s9)
 {
-    update_camera_pitch_6ebe0(stack_double(s0, s1), stack_double(s2, s3), stack_double(s4, s5),
+    steer_ai_aircraft_6ebe0(stack_double(s0, s1), stack_double(s2, s3), stack_double(s4, s5),
                               stack_double(s6, s7), stack_double(s8, s9));
 }
 void guest_fn_7e7e0_w(uint32_t a, uint32_t b) { (void)forward_or_stop(0x0007e7e0u, a, b, 0u, 0u); }

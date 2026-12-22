@@ -1716,8 +1716,8 @@ void guest_fn_9e0c4(int32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x9e0c4 *
 void guest_fn_ca620(int32_t address, int32_t y, int32_t x, uint32_t a, uint32_t b, uint32_t c); /* 0xca620 */
 
 /* unit_flags.c */
-void notify_player_unit_6c3d0(void);
-void refresh_player_6c8e0(void);
+void follow_group_state_6c3d0(void);
+void scan_ai_contacts_6c8e0(void);
 void advance_state_7104c(void);
 void adjust_zoom_7baa4(void);
 uint8_t object_glyph_7fb9c(ef_addr32 object);
@@ -3450,7 +3450,7 @@ void init_autopilot_context_1d7a4(ef_addr32 context);
 double unit_offset_value_6a5ac(ef_addr32 position, int16_t unit);
 double unit_distance_6a66c(int16_t first, int16_t second);
 void unit_axis_difference_6a6e8(ef_addr32 out, int16_t first, int16_t second);
-void update_camera_state_6bd88(void);
+void prepare_ai_limits_6bd88(void);
 double unit_slot_value_84f60(int16_t unit, uint8_t slot);
 void sum_slot_weights_86720(void);
 void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec);
@@ -3459,8 +3459,8 @@ void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec);
 void store_scaled_angles_88ddc(ef_addr32 out, double a0, double a1, double a2);
 void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch); /* 0x88fb4 */
 void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed); /* 0x88ddc */
-void update_player_speed_response_6cf00(void); /* 0x6cf00 */
-void update_player_speed_response_6cc5c(void); /* 0x6cc5c */
+void update_jet_speed_6cf00(void); /* 0x6cf00 */
+void update_hover_speed_6cc5c(void); /* 0x6cc5c */
 void steer_flight_vector_89fbc(void); /* 0x89fbc */
 void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out); /* 0x88e98 */
 void matrix_vector_88e50(ef_addr32 out, ef_addr32 vec, ef_addr32 m);
@@ -3937,7 +3937,7 @@ void step_activity_slot_8654(uint8_t group, uint8_t slot);
 /* game_helpers55.c */
 void step_activity_slot_8654(uint8_t group, uint8_t slot);
 void accumulate_ticks_53c10(void);
-void reset_motion_limits_70698(void);
+void hold_on_ground_70698(void);
 void start_page_7feb0(void);
 void leave_scroll_mode_c39ac(void);
 void enter_scroll_mode_c39f0(uint32_t value, uint32_t width, uint32_t height);
@@ -3952,7 +3952,7 @@ void guest_fn_80120_w(void); /* 0x80120 */
 
 /* game_helpers56.c */
 void accumulate_ticks_53c10(void);
-void reset_motion_limits_70698(void);
+void hold_on_ground_70698(void);
 void start_page_7feb0(void);
 void leave_scroll_mode_c39ac(void);
 void enter_scroll_mode_c39f0(uint32_t value, uint32_t width, uint32_t height);
@@ -4815,7 +4815,7 @@ void guest_fn_48bb0(uint32_t color, uint32_t mode, int32_t x, int32_t y, ef_addr
 void draw_range_marker_5df08(void); /* 0x5df08 */
 void draw_contact_labels_5d1c4(void); /* 0x5d1c4 */
 void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 object); /* 0x5d87c AX/DX/EBX */
-void update_player_target_6bee8(void); /* 0x6bee8 */
+void update_ai_target_6bee8(void); /* 0x6bee8 */
 void report_contact_73964(int16_t a, int16_t b); /* 0x73964 AX/DX */
 void compute_view_marker_75f00(void);
 void update_frame_display(void);
@@ -6328,7 +6328,7 @@ void guest_fn_c565e_x(uint32_t esi); /* 0xc565e ESI = slot index */
 void guest_fn_c552e_x(uint32_t esi); /* 0xc552e ESI = slot index */
 
 double scale_by_table_ebee4(double x, int32_t n);
-void compute_turn_rate_6eaf4(double arg);
+void demand_roll_rate_6eaf4(double arg);
 
 double estimate_coefficient_6c1f0(double x);
 
@@ -6733,7 +6733,7 @@ void guest_fn_56f0c_x(int32_t unit, uint32_t index); /* 0x56f0c EAX/EDX */
 void update_target_2631c(uint32_t flag);
 void place_dummy_plane_73084(ef_addr32 source); /* 0x73084 */
 void guest_fn_2479c_x(int32_t a, int32_t b, uint32_t c); /* 0x2479c EAX/EDX/EBX */
-uint8_t register_view_target_2479c(int32_t source, int32_t target, uint32_t mode); /* 0x2479c AX/DX/BL, AL 0 when an object is missing, target_geometry.c */
+uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode); /* 0x2479c AX/DX/BL, AL 0 when an object is missing, target_geometry.c */
 double weapon_effective_range_28b80(int16_t unit, int16_t weapon); /* 0x28b80 AX/DX -> ST0, weapon_reach.c */
 int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t steps); /* 0x86f7c AX/EDX/BX -> EAX, probe_path.c */
 uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out); /* 0x86968 EAX/EDX -> AL, probe_impact.c */
@@ -6855,7 +6855,7 @@ void guest_fn_5d520_x(int32_t a, int32_t b, ef_addr32 obj); /* 0x5d520 EAX/EDX/E
 void guest_fn_5dbc8_x(int32_t a, int32_t b); /* 0x5dbc8 EAX/EDX */
 void guest_fn_5df08_x(void); /* 0x5df08 */
 
-void select_view_object_24e58(uint32_t id);
+void pursue_object_24e58(uint32_t id);
 void update_pursuit_controls(void); /* 0x6d948 */
 
 void check_target_range_2d9a4(uint32_t id);
@@ -6920,7 +6920,7 @@ void set_record_state_2b0b4(uint32_t id, uint32_t mode);
 void guest_fn_2afcc_x(int32_t id, uint32_t mode); /* 0x2afcc EAX/EDX */
 void guest_fn_2b95c_x(int32_t id); /* 0x2b95c EAX */
 
-void check_player_altitude_711f0(void);
+void lift_off_711f0(void);
 void guest_fn_6e8d8_x(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg); /* 0x6e8d8 stack double, ret 8 */
 
 void pick_nearest_unit_65c1c(void);
@@ -7355,15 +7355,15 @@ void guest_fn_b3168_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s
 
 void assign_slot_68a60(int32_t slot, int32_t value);
 
-void copy_view_state_6b620(uint32_t ax);
+void store_ai_state_6b620(uint32_t ax);
 void sync_selected_view_state_6b608(void); /* 0x6b608 */
 void update_player_unit_72944(void); /* 0x72944 */
-void step_player_unit_6c488(void); /* 0x6c488 */
-void update_player_departure_712e8(void); /* 0x712e8 */
+void run_ai_state_6c488(void); /* 0x6c488 */
+void take_off_712e8(void); /* 0x712e8 */
 void fly_runway_approach_7156c(void); /* 0x7156c */
 void steer_taxi_route_70a58(void); /* 0x70a58 */
-void update_chase_grid_view_6e59c(void); /* 0x6e59c */
-void update_target_view_6f15c(void); /* 0x6f15c */
+void fly_to_waypoint_6e59c(void); /* 0x6e59c */
+void run_air_combat_6f15c(void); /* 0x6f15c */
 void fire_unit_weapons_294ec(int16_t index); /* 0x294ec AX */
 void update_linked_unit_slots_770d4(int16_t slot); /* 0x770d4 */
 void update_current_object_engagement_6c710(void);
@@ -7431,8 +7431,8 @@ void update_atmosphere_e6c54(void);
 
 
 
-void aim_chase_camera_6f2bc(void);
-void aim_camera_fixed_6f3e0(void);
+void fly_to_group_point_6f2bc(void);
+void fly_high_to_group_point_6f3e0(void);
 void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7, uint32_t s8, uint32_t s9); /* 0x6ebe0 ten stack dwords, callee cleanup (ret 0x28); s0 is the last pushed */
 
 void check_row_target_85604(uint32_t id, double scale);
@@ -7459,36 +7459,36 @@ void advance_grid_clock_point_8516c(int16_t row); /* 0x8516c AX */
 #pragma aux advance_grid_clock_point_8516c parm [eax] modify exact [eax]
 #endif
 
-void update_gun_mount_70278(void);
+void attack_ground_target_70278(void);
 
 void apply_impulse_74d98(uint32_t ax, ef_addr32 va, ef_addr32 vb);
 
-void update_chase_camera_6e3e0(double grow_out, double grow_in);
+void steer_formation_6e3e0(double grow_out, double grow_in);
 #ifdef __WATCOMC__
-#pragma aux update_chase_camera_6e3e0 parm routine [] modify [eax] /* 0x6e3e0, ret 0x10 */
+#pragma aux steer_formation_6e3e0 parm routine [] modify [eax] /* 0x6e3e0, ret 0x10 */
 #endif
-void update_camera_pitch_6ebe0(double damp_rate, double turn_rate, double bank_bias, double pitch_bias, double range);
+void steer_ai_aircraft_6ebe0(double damp_rate, double turn_rate, double bank_bias, double pitch_bias, double range);
 #ifdef __WATCOMC__
-#pragma aux update_camera_pitch_6ebe0 parm routine [] modify [eax] /* 0x6ebe0, ret 0x28 */
+#pragma aux steer_ai_aircraft_6ebe0 parm routine [] modify [eax] /* 0x6ebe0, ret 0x28 */
 #endif
-void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate);
+void steer_ai_at_pitch_6ef74(double pitch, double damp_rate, double turn_rate);
 #ifdef __WATCOMC__
-#pragma aux update_chase_bank_6ef74 parm routine [] modify [eax] /* 0x6ef74, ret 0x18 */
+#pragma aux steer_ai_at_pitch_6ef74 parm routine [] modify [eax] /* 0x6ef74, ret 0x18 */
 #endif
-void damp_chase_bank_6e8d8(double damp_rate);
+void demand_pitch_rate_6e8d8(double damp_rate);
 #ifdef __WATCOMC__
-#pragma aux damp_chase_bank_6e8d8 parm routine [] modify exact [eax] /* 0x6e8d8, ret 8 */
+#pragma aux demand_pitch_rate_6e8d8 parm routine [] modify exact [eax] /* 0x6e8d8, ret 8 */
 #endif
 
-void focus_camera_on_unit_24c40(uint32_t ax);
+void steer_to_unit_24c40(uint32_t ax);
 
-void focus_camera_side_2611c(uint32_t ax);
+void steer_beside_unit_2611c(uint32_t ax);
 
 void update_record_speed_26960(ef_addr32 rec);
 
 
 
-void camera_follow_target_255f0(void);
+void evade_target_255f0(void);
 
 
 
@@ -8366,7 +8366,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux send_command_packet_55f54 parm routine [eax] [edx] [ebx] [ecx] modify [eax ecx edx]
 #pragma aux activate_node_65410 parm routine [eax] [edx] [ebx] [ecx] modify [eax edx]
 #pragma aux estimate_coefficient_6c1f0 parm routine [] value [8087] modify [eax]
-#pragma aux compute_turn_rate_6eaf4 parm routine [] modify [eax]
+#pragma aux demand_roll_rate_6eaf4 parm routine [] modify [eax]
 #pragma aux append_entry_7ff0c parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
 #pragma aux make_record_17_82000 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax edx]
 #pragma aux fill_unit_entry_84ff0 parm routine [eax] [edx] modify [eax edx]
@@ -8618,18 +8618,18 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux update_key_view_3122c parm [] modify exact [eax]
 #pragma aux guest_fn_9d72c_x parm [8087] value [8087] modify [eax]
 #pragma aux guest_fn_b427c_x modify exact []
-#pragma aux update_player_departure_712e8 modify exact [eax]
+#pragma aux take_off_712e8 modify exact [eax]
 #pragma aux fly_runway_approach_7156c modify [eax]
 #pragma aux steer_taxi_route_70a58 modify [eax]
-#pragma aux update_chase_grid_view_6e59c modify exact [eax]
-#pragma aux update_target_view_6f15c modify [eax]
+#pragma aux fly_to_waypoint_6e59c modify exact [eax]
+#pragma aux run_air_combat_6f15c modify [eax]
 #pragma aux update_linked_unit_slots_770d4 parm [eax] modify exact [eax]
 #pragma aux update_current_object_engagement_6c710 parm [] modify exact [eax]
 #pragma aux refresh_scene_formation_37934 parm [eax] modify exact [eax]
 #pragma aux scan_unit_contact_links_73500 parm [eax] modify exact [eax]
 #pragma aux check_unit_link_candidate_73210 parm routine [eax] [edx] value [al] modify exact [eax edx]
 #pragma aux guest_fn_2479c_x modify [eax ebx edx]
-#pragma aux register_view_target_2479c parm [eax] [edx] [ebx] modify exact [eax ebx edx]
+#pragma aux set_pursuit_geometry_2479c parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux weapon_effective_range_28b80 parm [eax] [edx] modify exact [eax edx]
 #pragma aux query_projected_object_position parm [eax] [edx] [ebx] value [eax] modify exact [eax ebx edx]
 #pragma aux project_gun_impact_86968 parm [eax] [edx] value [al] modify exact [eax edx]

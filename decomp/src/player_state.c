@@ -39,9 +39,9 @@ static int kind_flag_39_6c488(ef_addr32 unit)
 static void run_state_7(ef_addr32 unit)
 {
     if (kind_flag_39_6c488(unit))
-        check_player_altitude_711f0();
+        lift_off_711f0();
     else
-        update_player_departure_712e8();
+        take_off_712e8();
 }
 
 static void run_state_9(ef_addr32 unit)
@@ -67,7 +67,7 @@ static int state_may_hand_over(void)
  * runs 0x770d4, and class 9 hands over when its configured target type
  * matches the target's while its byte 0xbb is clear; handing over needs states 1, 3, 4
  * and 0x6aeb4's consent. Finish by updating the current object's engagement. */
-void step_player_unit_6c488(void)
+void run_ai_state_6c488(void)
 {
     ef_addr32 unit = g_current_object;
     ef_addr32 type;
@@ -81,7 +81,7 @@ void step_player_unit_6c488(void)
             run_state_9(unit);
             break;
         case 10:
-            reset_motion_limits_70698();
+            hold_on_ground_70698();
             break;
         case 11:
             steer_taxi_route_70a58();
@@ -90,26 +90,26 @@ void step_player_unit_6c488(void)
         return;
     }
 
-    refresh_player_6c8e0();
+    scan_ai_contacts_6c8e0();
     unit = g_current_object;
     switch (EF_U8(unit + UNIT_STATE)) {
     case 1:
-        update_chase_grid_view_6e59c();
+        fly_to_waypoint_6e59c();
         break;
     case 2:
-        update_target_view_6f15c();
+        run_air_combat_6f15c();
         break;
     case 3:
-        aim_chase_camera_6f2bc();
+        fly_to_group_point_6f2bc();
         break;
     case 4:
-        aim_camera_fixed_6f3e0();
+        fly_high_to_group_point_6f3e0();
         break;
     case 5:
         fly_to_target_waypoint_6f504();
         break;
     case 6:
-        update_gun_mount_70278();
+        attack_ground_target_70278();
         break;
     case 7:
         run_state_7(unit);
@@ -149,7 +149,7 @@ void step_player_unit_6c488(void)
     update_current_object_engagement_6c710();
 }
 
-static double departure_pitch(double height)
+static double take_off_pitch(double height)
 {
     return (height * g_ai_takeoff_pitch_height_factor *
         g_ai_takeoff_pitch_height_gain + g_ai_takeoff_pitch_degrees) *
@@ -158,11 +158,11 @@ static double departure_pitch(double height)
 
 /* 0x712e8, 641 bytes. Hold the departure height until the speed threshold,
  * then update pitch and report the transition to the next state. */
-void update_player_departure_712e8(void)
+void take_off_712e8(void)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 
-    if (object->flight_state != 0) {
+    if (object->on_ground != 0) {
         const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_group_table +
             (int32_t)object->world_grid_row * (int32_t)sizeof(ef_world_grid_cell));
         volatile double heading = sub_entry_value_81ec(cell->heading_entry, cell->heading_subentry);
@@ -171,29 +171,29 @@ void update_player_departure_712e8(void)
         g_ai_bank_target = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
         object->flags |= 0x40u;
-        compute_turn_rate_6eaf4(1.3);
+        demand_roll_rate_6eaf4(1.3);
         g_ai_pitch_target = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
         if (g_ai_speed > g_ai_minimum_speed) {
             g_speed_demand = g_ai_minimum_speed * g_ai_takeoff_climb_speed_scale;
-            g_ai_pitch_target = departure_pitch(object->position[2]);
+            g_ai_pitch_target = take_off_pitch(object->position[2]);
             if (g_ai_gear_height * g_ai_takeoff_release_scale >
                 object->position[2])
-                object->flight_state = 0;
+                object->on_ground = 0;
         } else {
             object->position[2] = g_ai_gear_height;
         }
-        damp_chase_bank_6e8d8(2.5);
+        demand_pitch_rate_6e8d8(2.5);
         g_ai_heading_target = heading;
         store_scaled_angle_difference_6ebbc();
         return;
     }
 
     g_ai_bank_target = 0.0;
-    compute_turn_rate_6eaf4(1.3);
+    demand_roll_rate_6eaf4(1.3);
     object = ef_guest_memory_ptr(g_current_object);
-    g_ai_pitch_target = departure_pitch(object->position[2]);
-    damp_chase_bank_6e8d8(2.5);
+    g_ai_pitch_target = take_off_pitch(object->position[2]);
+    demand_pitch_rate_6e8d8(2.5);
     object = ef_guest_memory_ptr(g_current_object);
     if ((object->flags & 0x40u) != 0 &&
         g_ai_gear_height - g_ai_takeoff_clearance > object->position[2] &&
@@ -259,7 +259,7 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
             continue;
 
         if ((uint16_t)half_word_9c960() % 10u == 0u &&
-            !(object_type_limit(linked_address) * g_linked_unit_limit_factor >= linked->current_limit)) {
+            !(object_type_limit(linked_address) * g_linked_unit_limit_factor >= linked->fuel)) {
             int16_t selected;
 
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x4bu, 0u, 0u, 0u);

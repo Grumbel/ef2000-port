@@ -15,5 +15,5 @@ void sync_selected_view_state_6b608(void)
     if (g_view_state_sync_enabled == 0u)
         return;
     update_player_unit_72944();
-    copy_view_state_6b620((uint16_t)g_watched_unit);
+    store_ai_state_6b620((uint16_t)g_watched_unit);
 }

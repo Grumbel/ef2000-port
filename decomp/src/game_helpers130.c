@@ -5748,7 +5748,7 @@ void draw_contact_labels_5d1c4(void)
 }
 
 /* 0x6bee8: update the player's target/lock slot (+0x146) and copy the target's state. */
-void update_player_target_6bee8(void)
+void update_ai_target_6bee8(void)
 {
 	ef_addr32 P = g_current_object;
 	ef_addr32 obj;

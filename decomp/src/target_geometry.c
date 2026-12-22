@@ -50,7 +50,7 @@ static void copy_f64(ef_addr32 to, ef_addr32 from)
  * lowered for the vertical separation (other modes outside formation 1);
  * from it the aim bearing, the heading, turn and pitch demands and the
  * source's bearing in degrees. Returns 0 when either object is missing. */
-uint8_t register_view_target_2479c(int32_t source, int32_t target, uint32_t mode)
+uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode)
 {
 	ef_addr32 src;
 	ef_addr32 tgt;

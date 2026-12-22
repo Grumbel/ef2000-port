@@ -61,9 +61,9 @@ static void turn_away(uint8_t side)
  * announces the break when the target is the selected object (event 0x1c
  * for side 1, else 0x1d) and drops the mode (0x2546c) when the leader is
  * gone or shares the grid key without 0x6aeb4. Stage 2 views the leader,
- * sets the camera distance and keeps the heading; it advances on a closing
+ * sets the speed demand and keeps the heading; it advances on a closing
  * rate above 0.18 (twice above 0.75, once on a relation). Stage 3 eases the
- * view weight, turns away, starts the camera and syncs the slot on a
+ * pursuit weight, turns away, steers and syncs the slot on a
  * relation; otherwise it drops the mode once the heading is within 0.35 of
  * 0x1f7130 (event 0x20 in the selected cell). Damage above 0.5 saves the
  * slot and moves on (with event 0x21, or 0x20 and a dropped mode without a
@@ -73,7 +73,7 @@ void run_break_stage_257d0(uint8_t side)
 {
 	double shake;
 
-	register_view_target_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
+	set_pursuit_geometry_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
 	switch (EF_U8(g_current_object + OBJECT_STAGE)) {
 	case 1: {
 		ef_addr32 leader;
@@ -89,7 +89,7 @@ void run_break_stage_257d0(uint8_t side)
 		break;
 	}
 	case 2:
-		select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
+		pursue_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
 		g_speed_demand = (g_ai_target_range * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
 		EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
 		EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
@@ -108,7 +108,7 @@ void run_break_stage_257d0(uint8_t side)
 		g_ai_turn_gain = shake;
 		if (0.0 > g_ai_turn_gain)
 			g_ai_turn_gain = 3.0;
-		update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
+		steer_ai_aircraft_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
 		guest_fn_24f24_x();
 		if (check_current_object_relation() != 0u) {
 			sync_current_object_slot();
@@ -132,7 +132,7 @@ void run_break_stage_257d0(uint8_t side)
 		sync_current_object_slot();
 		turn_away(side);
 		g_ai_turn_gain = 1.0;
-		update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
+		steer_ai_aircraft_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
 		guest_fn_24f24_x();
 		if (check_current_object_relation() == 0u)
 			update_current_mode_2546c();

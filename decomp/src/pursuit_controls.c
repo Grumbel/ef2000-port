@@ -117,12 +117,12 @@ static void settle_pursuit_bank(void)
 
     if (!(g_ai_ground_ahead + g_pursuit_ground_margin +
           (g_ai_speed * g_pursuit_prediction_scale / g_pursuit_prediction_divisor) *
-          sin_b45ac(obj->minimum_pitch) >= obj->position[2])) {
+          sin_b45ac(obj->pitch_angle) >= obj->position[2])) {
         g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
         pursuit_relation()->maneuver = 0;
         g_ai_bank_target = 0.0;
     } else if (!(g_ai_ground_ahead + g_pursuit_deep_margin >= obj->position[2])) {
-        if (terrain_pitch_limit_82478(g_current_unit_index, -50.0) > obj->minimum_pitch) {
+        if (terrain_pitch_limit_82478(g_current_unit_index, -50.0) > obj->pitch_angle) {
             g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
             g_ai_bank_target = 0.0;
             pursuit_relation()->maneuver = 0;
@@ -144,11 +144,11 @@ void update_pursuit_controls(void)
 
     if (g_ai_speed < 1.0)
         return;
-    if (!register_view_target_2479c(g_current_unit_index,
+    if (!set_pursuit_geometry_2479c(g_current_unit_index,
                                     (int16_t)pursuit_relation()->active_slot, 1))
         return;
     if (in_maneuver_state() &&
-        !register_view_target_2479c(g_current_unit_index,
+        !set_pursuit_geometry_2479c(g_current_unit_index,
                                     (int16_t)pursuit_relation()->active_slot, 0))
         return;
 
@@ -172,7 +172,7 @@ void update_pursuit_controls(void)
         g_ai_bank_target = bank_for_heading();
         g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
         if (!(g_ai_speed >= g_ai_minimum_speed))
-            g_ai_bank_target = 0.0 >= pursuit_object()->minimum_pitch ?
+            g_ai_bank_target = 0.0 >= pursuit_object()->pitch_angle ?
                 -g_ai_bank_limit : g_ai_bank_limit;
     } else {
         if (!record_mode_is_four(pursuit_object_type()) &&
@@ -183,7 +183,7 @@ void update_pursuit_controls(void)
         g_ai_pitch_rate_limit = (1.0 - ratio) * g_ai_pitch_rate_limit;
 
         if (in_maneuver_state() &&
-            !(abs_double_b427c(pursuit_object()->minimum_pitch) >= g_pursuit_maneuver_pitch_limit) &&
+            !(abs_double_b427c(pursuit_object()->pitch_angle) >= g_pursuit_maneuver_pitch_limit) &&
             g_combat_skill_level >= 6 && pursuit_relation()->maneuver_enabled == 1 &&
             object_kind_is_eligible(pursuit_object_type()) &&
             !record_mode_is_four(pursuit_object_type()))
@@ -193,6 +193,6 @@ void update_pursuit_controls(void)
     }
 
     settle_pursuit_bank();
-    compute_turn_rate_6eaf4(1.3);
+    demand_roll_rate_6eaf4(1.3);
     update_speed_demand_24f24();
 }

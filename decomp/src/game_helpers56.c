@@ -17,7 +17,7 @@ void accumulate_ticks_53c10(void)
 }
 
 /* 0x70698, 67 bytes. Clear the motion accumulators and set the default scale limits. */
-void reset_motion_limits_70698(void)
+void hold_on_ground_70698(void)
 {
     EF_U32(0x001f7100u) = 0;
     EF_U32(0x001f7104u) = 0;

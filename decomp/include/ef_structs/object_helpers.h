@@ -26,13 +26,13 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t unknown_2c[0x1d];
     double position[3];               /* +0x49 */
     double route_heading;             /* +0x61 */
-    double minimum_pitch;             /* +0x69 */
+    double pitch_angle;               /* +0x69 */
     double roll_angle;                /* +0x71 */
     uint8_t unknown_79[0x18];
-    double reference_axis_offset;     /* +0x91 */
-    double filtered_pitch_response;   /* +0x99 */
+    double speed;                     /* +0x91 */
+    double climb_rate;                /* +0x99 */
     uint8_t unknown_a1[0x30];
-    double forward_acceleration;      /* +0xd1 */
+    double gravity_along_path;        /* +0xd1 */
     uint8_t unknown_d9[8];
     double vertical_alignment;        /* +0xe1 */
     uint8_t class_code;               /* +0xe9 */
@@ -40,12 +40,12 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t route_manoeuvre;          /* +0x16d */
     uint8_t runway_phase;
     uint8_t unknown_16f[8];
-    double current_limit;             /* +0x177 */
+    double fuel;                      /* +0x177 */
     uint8_t unknown_17f[0x0e];
-    uint8_t flight_state;             /* +0x18d */
+    uint8_t on_ground;                /* +0x18d */
     uint8_t unknown_18e[2];
-    uint8_t propulsion_damage[2];      /* +0x190 */
-    uint8_t reserve_damage[2];         /* +0x192 */
+    uint8_t engine_damage[2];         /* +0x190 */
+    uint8_t afterburner_damage[2];    /* +0x192 */
     uint8_t unknown_194[0x43];
     uint8_t target_route_feature;
     uint8_t unknown_1d8[0x0c];
@@ -69,20 +69,20 @@ EF_STATIC_ASSERT(ef_motion_object_association_off, offsetof(ef_motion_object, as
 EF_STATIC_ASSERT(ef_motion_object_tactical_label_off, offsetof(ef_motion_object, tactical_label) == 0x2b);
 EF_STATIC_ASSERT(ef_motion_object_flags_off, offsetof(ef_motion_object, flags) == 0x24);
 EF_STATIC_ASSERT(ef_motion_object_motion_flags_off, offsetof(ef_motion_object, motion_flags) == 0x25);
-EF_STATIC_ASSERT(ef_motion_object_pitch_response_off, offsetof(ef_motion_object, filtered_pitch_response) == 0x99);
-EF_STATIC_ASSERT(ef_motion_object_acceleration_off, offsetof(ef_motion_object, forward_acceleration) == 0xd1);
+EF_STATIC_ASSERT(ef_motion_object_climb_rate_off, offsetof(ef_motion_object, climb_rate) == 0x99);
+EF_STATIC_ASSERT(ef_motion_object_gravity_along_path_off, offsetof(ef_motion_object, gravity_along_path) == 0xd1);
 EF_STATIC_ASSERT(ef_motion_object_grid_row_off, offsetof(ef_motion_object, world_grid_row) == 0x28);
 EF_STATIC_ASSERT(ef_motion_object_step_off, offsetof(ef_motion_object, step_level) == 0x2a);
 EF_STATIC_ASSERT(ef_motion_object_position_off, offsetof(ef_motion_object, position) == 0x49);
-EF_STATIC_ASSERT(ef_motion_object_min_pitch_off, offsetof(ef_motion_object, minimum_pitch) == 0x69);
+EF_STATIC_ASSERT(ef_motion_object_pitch_angle_off, offsetof(ef_motion_object, pitch_angle) == 0x69);
 EF_STATIC_ASSERT(ef_motion_object_roll_off, offsetof(ef_motion_object, roll_angle) == 0x71);
 EF_STATIC_ASSERT(ef_motion_object_vertical_off, offsetof(ef_motion_object, vertical_alignment) == 0xe1);
-EF_STATIC_ASSERT(ef_motion_object_propulsion_damage_off, offsetof(ef_motion_object, propulsion_damage) == 0x190);
-EF_STATIC_ASSERT(ef_motion_object_reserve_damage_off, offsetof(ef_motion_object, reserve_damage) == 0x192);
-EF_STATIC_ASSERT(ef_motion_object_flight_state_off, offsetof(ef_motion_object, flight_state) == 0x18d);
-EF_STATIC_ASSERT(ef_motion_object_axis_off, offsetof(ef_motion_object, reference_axis_offset) == 0x91);
+EF_STATIC_ASSERT(ef_motion_object_engine_damage_off, offsetof(ef_motion_object, engine_damage) == 0x190);
+EF_STATIC_ASSERT(ef_motion_object_afterburner_damage_off, offsetof(ef_motion_object, afterburner_damage) == 0x192);
+EF_STATIC_ASSERT(ef_motion_object_on_ground_off, offsetof(ef_motion_object, on_ground) == 0x18d);
+EF_STATIC_ASSERT(ef_motion_object_axis_off, offsetof(ef_motion_object, speed) == 0x91);
 EF_STATIC_ASSERT(ef_motion_object_class_off, offsetof(ef_motion_object, class_code) == 0xe9);
-EF_STATIC_ASSERT(ef_motion_object_limit_off, offsetof(ef_motion_object, current_limit) == 0x177);
+EF_STATIC_ASSERT(ef_motion_object_limit_off, offsetof(ef_motion_object, fuel) == 0x177);
 
 EF_STATIC_ASSERT(ef_motion_object_target_route_feature_off, offsetof(ef_motion_object, target_route_feature) == 0x1d7);
 EF_STATIC_ASSERT(ef_motion_object_target_route_step_off, offsetof(ef_motion_object, target_route_step) == 0x1e4);

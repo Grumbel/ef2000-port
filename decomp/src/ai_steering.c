@@ -11,55 +11,56 @@
 #define EF_U8(a)  (*(uint8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U32(a) (*(uint32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CAM_DISTANCE_RATE EF_F64(0x001f6f70u)
-#define CAM_BEARING_Y     EF_F64(0x001f6f78u)
-#define CAM_BANK          EF_F64(0x001f6fd0u)
-#define CAM_BASE_DISTANCE EF_F64(0x001f6fe0u)
-#define CAM_HEADING_BIAS  EF_F64(0x001f6ff0u)
-#define CAM_ROLL          0x001f7060u          /* double passed by halves */
+#define STATION_ERROR EF_F64(0x001f6f70u)
+#define LATERAL_ERROR     EF_F64(0x001f6f78u)
+#define LEADER_BANK          EF_F64(0x001f6fd0u)
+#define LEADER_SPEED EF_F64(0x001f6fe0u)
+#define LEADER_HEADING  EF_F64(0x001f6ff0u)
+#define LEADER_PITCH          0x001f7060u          /* double passed by halves */
 
 #define OBJ_Y              0x59
 #define OBJ_TYPE           0xe9                /* uint8 aircraft type */
 #define OBJ_MODE           0x16c               /* uint8 */
 #define OBJ_SUBMODE        0x16e               /* uint8 */
 #define OBJ_ROW            0x28                /* int16 world grid row */
-#define OBJ_MIN_PITCH      0x69                /* double */
+#define OBJ_PITCH      0x69                /* double */
 
 #define GRID_ROW_SIZE      0xca
 #define GRID_ROW_SECONDARY 0x50                /* uint16 */
 
-#define CAM_PITCH_MAX      0.7853981634000001  /* about pi/4, 0x3fe921fb544486e1 */
+#define PITCH_MAX      0.7853981634000001  /* about pi/4, 0x3fe921fb544486e1 */
 
-enum { MODE_HOVER = 0x10 };
+enum { MODE_REFUEL = 0x10 };
 
 #define GRAVITY 9.81
 
-/* 0x6e3e0, 443 bytes (ret 0x10). Follow the player aircraft with the
-   chase camera. GROW_OUT and GROW_IN scale the per-frame distance change
-   when the camera rate is negative or positive. The distance restarts at
-   the base distance, a hovering aircraft keeps at least one unit beyond
-   it, and the aircraft type caps it. The bank term is
-   tan(bank) * g / base distance, or 0 for a base distance <= 1. */
-void update_chase_camera_6e3e0(double grow_out, double grow_in)
+/* 0x6e3e0, 443 bytes (ret 0x10). Fly the formation position that
+   0x6e1c4 worked out relative to the leader. The speed demand is the
+   leader's speed plus the station error times GROW_IN when behind or
+   GROW_OUT when ahead; towards a tanker it is at least one unit faster than
+   the leader, and never above the type's top speed. The heading target is
+   the leader's heading plus the lateral error; the leader's bank becomes a
+   turn rate tan(bank) * g / speed, 0 for a leader speed <= 1. */
+void steer_formation_6e3e0(double grow_out, double grow_in)
 {
 	uint32_t unit = g_current_object;
 	double rate, limit, bank;
 	uint32_t bank_bits[2];
 
 	g_ai_height_target = EF_F64(unit + OBJ_Y) + g_ai_formation_height;
-	g_speed_demand = CAM_BASE_DISTANCE;
-	rate = CAM_DISTANCE_RATE;
+	g_speed_demand = LEADER_SPEED;
+	rate = STATION_ERROR;
 	if (!(0.0 >= rate)) {
 		g_speed_demand = rate * grow_in + g_speed_demand;
-		if (EF_U8(unit + OBJ_MODE) == MODE_HOVER) {
-			limit = 1.0 + CAM_BASE_DISTANCE;
+		if (EF_U8(unit + OBJ_MODE) == MODE_REFUEL) {
+			limit = 1.0 + LEADER_SPEED;
 			if (!(g_speed_demand >= limit))
 				g_speed_demand = limit;
 		}
 	} else {
 		g_speed_demand = rate * grow_out + g_speed_demand;
 	}
-	g_ai_heading_target = atan2_b4620(CAM_BEARING_Y, g_ai_speed * 15.0) + CAM_HEADING_BIAS;
+	g_ai_heading_target = atan2_b4620(LATERAL_ERROR, g_ai_speed * 15.0) + LEADER_HEADING;
 
 	limit = g_ai_type_speeds[EF_U8(g_current_object + OBJ_TYPE)].maximum_speed;
 	if (!(g_speed_demand < limit))
@@ -67,15 +68,22 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
 	g_ai_target_range = 2000.0;
 	g_ai_turn_gain = 1.0;
 
-	if (1.0 < CAM_BASE_DISTANCE)
-		bank = tan_b45fa(CAM_BANK) * GRAVITY / CAM_BASE_DISTANCE;
+	if (1.0 < LEADER_SPEED)
+		bank = tan_b45fa(LEADER_BANK) * GRAVITY / LEADER_SPEED;
 	else
 		bank = 0.0;
 	memcpy(bank_bits, &bank, sizeof bank_bits);
-	/* 0x6ebe0 takes five doubles as ten stack dwords: 3.0, 1.3, bank,
-	   roll, far plane. */
+	/* 0x6ebe0, 916 bytes (ret 0x28). Turn the current aircraft towards the
+   heading target and fly to the height target. Nothing happens below a
+   speed of 1. The pitch target is the angle to the height target over
+   RANGE; within 3000 of the ground it is held above a terrain limit
+   (doubling DAMP_RATE when that limit exceeds the present pitch), then it
+   is clamped to +-pi/4. When the lift can carry the weight, the bank target
+   follows the heading error within the pitch rate limit and 0.95 of the bank
+   at which lift and weight balance; otherwise the wings are levelled and
+   the nose goes down. */
 	guest_fn_6ebe0_x(0u, 0x40080000u, 0xcccccccdu, 0x3ff4ccccu,
-	    bank_bits[0], bank_bits[1], EF_U32(CAM_ROLL), EF_U32(CAM_ROLL + 4u),
+	    bank_bits[0], bank_bits[1], EF_U32(LEADER_PITCH), EF_U32(LEADER_PITCH + 4u),
 	    EF_U32(0x001f70a0u), EF_U32(0x001f70a4u));
 }
 
@@ -87,7 +95,7 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
    lift ratio lies inside (-1, 1) the bank target follows the heading
    delta within +-the turn limit and +-0.95 acos(ratio); otherwise the bank
    target is zeroed. */
-void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
+void steer_ai_aircraft_6ebe0(double damp_rate, double turn_rate,
 	double bank_bias, double pitch_bias, double range)
 {
 	ef_addr32 obj;
@@ -110,7 +118,7 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 			else
 				limit = -0.175;
 		} else if (!(g_ai_ground_ahead + -20.0 >= EF_F64(obj + OBJ_Y))) {
-			g_ai_pitch_target = CAM_PITCH_MAX;
+			g_ai_pitch_target = PITCH_MAX;
 			limit = 0.0;
 			g_ai_heading_error = 0.0;
 		} else {
@@ -122,14 +130,14 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 		}
 		if (!(g_ai_pitch_target >= limit)) {
 			g_ai_pitch_target = limit;
-			if (limit > EF_F64(obj + OBJ_MIN_PITCH))
+			if (limit > EF_F64(obj + OBJ_PITCH))
 				damp_rate *= 2.0;
 		}
 	}
-	if (g_ai_pitch_target > CAM_PITCH_MAX)
-		g_ai_pitch_target = CAM_PITCH_MAX;
-	if (!(g_ai_pitch_target >= -CAM_PITCH_MAX))
-		g_ai_pitch_target = -CAM_PITCH_MAX;
+	if (g_ai_pitch_target > PITCH_MAX)
+		g_ai_pitch_target = PITCH_MAX;
+	if (!(g_ai_pitch_target >= -PITCH_MAX))
+		g_ai_pitch_target = -PITCH_MAX;
 
 	ratio = (g_ai_mass * 2.0 * GRAVITY)
 		/ (((g_ai_speed * (g_ai_air_density * g_ai_speed)) * g_ai_wing_area)
@@ -147,17 +155,17 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 			g_ai_bank_target = g_ai_bank_limit;
 		if (!(g_ai_bank_target >= -g_ai_bank_limit))
 			g_ai_bank_target = -g_ai_bank_limit;
-		damp_chase_bank_6e8d8(damp_rate);
+		demand_pitch_rate_6e8d8(damp_rate);
 	} else {
 		g_ai_bank_target = 0.0;
 		g_ai_pitch_rate_demand = -g_ai_pitch_rate_limit * (1.0 / 3.0);
 	}
-	compute_turn_rate_6eaf4(turn_rate);
+	demand_roll_rate_6eaf4(turn_rate);
 }
 
-/* 0x6ef74, 450 bytes. Update chase bank from the heading and lift ratio,
-   then apply the damping and turn rate supplied by the caller. */
-void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate)
+/* 0x6ef74, 450 bytes. Turn towards the heading target like 0x6ebe0 with a
+   given pitch target and 0.9 of the balanced bank. */
+void steer_ai_at_pitch_6ef74(double pitch, double damp_rate, double turn_rate)
 {
 	volatile double ratio;
 	volatile double lower_limit;
@@ -190,53 +198,55 @@ void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate)
 	if (!(g_ai_bank_target >= lower_limit))
 		g_ai_bank_target = lower_limit;
 
-	damp_chase_bank_6e8d8(damp_rate);
-	compute_turn_rate_6eaf4(turn_rate);
+	demand_pitch_rate_6e8d8(damp_rate);
+	demand_roll_rate_6eaf4(turn_rate);
 }
 
 /* Keep the left operand in the x87 format while a trig call produces
    the right operand. Watcom otherwise spills the left operand as binary64. */
 #ifdef __WATCOMC__
-typedef struct chase_extended {
+typedef struct ai_extended {
 	uint8_t bytes[10];
-} chase_extended;
+} ai_extended;
 
-static void save_chase_extended(chase_extended *saved, double value);
-static double multiply_chase_extended(const chase_extended *saved, double value);
-static double divide_chase_extended(const chase_extended *saved, double value);
-#pragma aux save_chase_extended = "fstp tbyte ptr ss:[eax]" \
+static void save_ai_extended(ai_extended *saved, double value);
+static double multiply_ai_extended(const ai_extended *saved, double value);
+static double divide_ai_extended(const ai_extended *saved, double value);
+#pragma aux save_ai_extended = "fstp tbyte ptr ss:[eax]" \
 	parm [eax] [8087] modify exact []
-#pragma aux multiply_chase_extended = "fld tbyte ptr ss:[eax]" "fxch st(1)" "fmulp st(1),st" \
+#pragma aux multiply_ai_extended = "fld tbyte ptr ss:[eax]" "fxch st(1)" "fmulp st(1),st" \
 	parm [eax] [8087] value [8087] modify exact []
-#pragma aux divide_chase_extended = "fld tbyte ptr ss:[eax]" "fxch st(1)" "fdivp st(1),st" \
+#pragma aux divide_ai_extended = "fld tbyte ptr ss:[eax]" "fxch st(1)" "fdivp st(1),st" \
 	parm [eax] [8087] value [8087] modify exact []
 #else
-typedef long double chase_extended;
+typedef long double ai_extended;
 
-static void save_chase_extended(chase_extended *saved, long double value)
+static void save_ai_extended(ai_extended *saved, long double value)
 {
 	*saved = value;
 }
 
-static long double multiply_chase_extended(const chase_extended *saved, double value)
+static long double multiply_ai_extended(const ai_extended *saved, double value)
 {
 	return *saved * value;
 }
 
-static long double divide_chase_extended(const chase_extended *saved, double value)
+static long double divide_ai_extended(const ai_extended *saved, double value)
 {
 	return *saved / value;
 }
 #endif
 
-/* 0x6e8d8, 537 bytes. Damp bank against the object's pitch and roll.
-   Aircraft profiles can also update pitch from the current speed. */
-void damp_chase_bank_6e8d8(double damp_rate)
+/* 0x6e8d8, 537 bytes. Demand the pitch rate that holds a level turn at the
+   present bank and brings the nose to the pitch target, within the pitch
+   rate limit. In flight, types that climb without pitching turn the pitch
+   target into a climb rate and pitch for speed instead. */
+void demand_pitch_rate_6e8d8(double damp_rate)
 {
 	const ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 	volatile double lower_limit;
 	volatile double one = 1.0;
-	chase_extended term;
+	ai_extended term;
 
 	if (0.0 > object->vertical_alignment) {
 		g_ai_pitch_rate_demand = 0.0;
@@ -245,8 +255,8 @@ void damp_chase_bank_6e8d8(double damp_rate)
 	}
 
 	if (!(one >= g_ai_speed)) {
-		save_chase_extended(&term, sin_b45ac(object->roll_angle) * GRAVITY);
-		g_ai_pitch_rate_demand = multiply_chase_extended(&term, tan_b45fa(object->roll_angle)) /
+		save_ai_extended(&term, sin_b45ac(object->roll_angle) * GRAVITY);
+		g_ai_pitch_rate_demand = multiply_ai_extended(&term, tan_b45fa(object->roll_angle)) /
 		                     g_ai_speed;
 	} else {
 		g_ai_pitch_rate_demand = 0.0;
@@ -254,10 +264,10 @@ void damp_chase_bank_6e8d8(double damp_rate)
 	if (0.0 > g_ai_pitch_rate_demand)
 		g_ai_pitch_rate_demand = -g_ai_pitch_rate_demand;
 
-	if (object->flight_state == 0 && g_ai_type_speeds[object->class_code].hovers == 1) {
-		save_chase_extended(&term, (tan_b45fa(g_ai_pitch_target) * g_ai_speed) * damp_rate);
+	if (object->on_ground == 0 && g_ai_type_speeds[object->class_code].hovers == 1) {
+		save_ai_extended(&term, (tan_b45fa(g_ai_pitch_target) * g_ai_speed) * damp_rate);
 		g_ai_climb_rate_demand = g_ai_climb_rate_demand -
-			divide_chase_extended(&term, cos_b45a2(object->roll_angle));
+			divide_ai_extended(&term, cos_b45a2(object->roll_angle));
 		g_ai_pitch_target = atan2_b4620(g_ai_speed - g_speed_demand, 100.0);
 		if (g_ai_pitch_target > 0.436332313)
 			g_ai_pitch_target = 0.436332313;
@@ -266,12 +276,12 @@ void damp_chase_bank_6e8d8(double damp_rate)
 			g_ai_pitch_target = lower_limit;
 	}
 
-	save_chase_extended(&term, (g_ai_pitch_target - object->minimum_pitch) * damp_rate);
-	if (g_ai_pitch_target > object->minimum_pitch)
-		g_ai_pitch_rate_demand = divide_chase_extended(&term, cos_b45a2(object->roll_angle)) +
+	save_ai_extended(&term, (g_ai_pitch_target - object->pitch_angle) * damp_rate);
+	if (g_ai_pitch_target > object->pitch_angle)
+		g_ai_pitch_rate_demand = divide_ai_extended(&term, cos_b45a2(object->roll_angle)) +
 		                     g_ai_pitch_rate_demand;
 	else
-		g_ai_pitch_rate_demand = multiply_chase_extended(&term, cos_b45a2(object->roll_angle)) +
+		g_ai_pitch_rate_demand = multiply_ai_extended(&term, cos_b45a2(object->roll_angle)) +
 		                     g_ai_pitch_rate_demand;
 	g_ai_pitch_rate_demand = g_ai_pitch_rate_demand - g_body_rate_q * 0.5;
 	if (g_ai_pitch_rate_demand > g_ai_pitch_rate_limit)
@@ -281,20 +291,22 @@ void damp_chase_bank_6e8d8(double damp_rate)
 		g_ai_pitch_rate_demand = lower_limit;
 }
 
-static const ef_world_grid_cell *chase_grid_cell(const ef_motion_object *object)
+static const ef_world_grid_cell *waypoint_grid_cell(const ef_motion_object *object)
 {
 	return ef_guest_memory_ptr(g_group_table + (int32_t)object->world_grid_row *
 	                           (int32_t)sizeof(ef_world_grid_cell));
 }
 
-static const ef_grid_clock_point *chase_grid_position(const ef_world_grid_cell *cell)
+static const ef_grid_clock_point *waypoint_position(const ef_world_grid_cell *cell)
 {
 	const ef_grid_clock_point *points = ef_guest_memory_ptr(cell->clock_base);
 	return &points[cell->activity_countdown];
 }
 
-/* 0x6e59c, 828 bytes. Follow the active position of the current grid row. */
-void update_chase_grid_view_6e59c(void)
+/* 0x6e59c, 828 bytes. Fly to the group's active waypoint, at the speed that
+   arrives on time when the group follows a clock, else at cruise speed.
+   Groups of kind 2 and 11 wait for or catch up with their neighbour. */
+void fly_to_waypoint_6e59c(void)
 {
 	const ef_motion_object *object;
 	const ef_world_grid_cell *cell;
@@ -310,8 +322,8 @@ void update_chase_grid_view_6e59c(void)
 		return;
 
 	object = ef_guest_memory_ptr(g_current_object);
-	cell = chase_grid_cell(object);
-	point = chase_grid_position(cell);
+	cell = waypoint_grid_cell(object);
+	point = waypoint_position(cell);
 	target[0] = point->x * 2.4384;
 	target[1] = point->y * 2.4384;
 	target[2] = 0.0;
@@ -322,7 +334,7 @@ void update_chase_grid_view_6e59c(void)
 		g_speed_demand = g_ai_cruise_speed;
 
 	object = ef_guest_memory_ptr(g_current_object);
-	cell = chase_grid_cell(object);
+	cell = waypoint_grid_cell(object);
 	row = object->world_grid_row;
 	if (cell->detail_mode == 2 || cell->detail_mode == 11) {
 		threshold = cell->detail_mode == 2 ? 7000.0 : 14000.0;
@@ -347,16 +359,16 @@ void update_chase_grid_view_6e59c(void)
 	if (0.0 > g_speed_demand)
 		g_speed_demand = 0.0;
 
-	cell = chase_grid_cell(object);
+	cell = waypoint_grid_cell(object);
 	if (apply_step_6e390(object->step_level, cell->step_mode) == 0) {
 		object = ef_guest_memory_ptr(g_current_object);
 		g_ai_heading_target = atan2_b4620(target[1] - object->position[1],
 		                             target[0] - object->position[0]);
 		object = ef_guest_memory_ptr(g_current_object);
-		point = chase_grid_position(chase_grid_cell(object));
+		point = waypoint_position(waypoint_grid_cell(object));
 		g_ai_height_target = point->height;
 		g_ai_target_range = distance_2d_b415c(ef_guest_address(object->position),
 		                                ef_guest_address(target));
-		update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
+		steer_ai_aircraft_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
 	}
 }

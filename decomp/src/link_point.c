@@ -28,7 +28,7 @@
  * the point (+0x18b) of the model row its link slot names, rotate it by
  * the linked object's pitch and roll, subtract the current object's model
  * origin and, from the x part, its squared lift times a scale. When
- * 0x6e1c4 accepts the point, step the chase camera (0.2, 0.05); then
+ * 0x6e1c4 accepts the point, fly to it with 0x6e3e0 (0.2, 0.05); then
  * update the link to the selected unit (low word of
  * g_current_unit_index, 0x772d0). The game runs this under control
  * word 0x127f (53-bit precision), where spilled intermediates are exact. */
@@ -56,7 +56,7 @@ void place_link_point_70438(void)
     v[2] = EF_F64(p + 8u) * cos_b45a2(pitch) * sin_b45ac(roll) - sin_b45ac(pitch) * EF_F64(p) +
            EF_F64(p + 16u) * cos_b45a2(pitch) * cos_b45a2(roll) - EF_F64(origin + 16u);
     if (formation_offset_6e1c4(ef_guest_address(v)))
-        update_chase_camera_6e3e0(0.2, 0.05);
+        steer_formation_6e3e0(0.2, 0.05);
     check_link_contact_772d0((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), g_current_unit_index);
 }
 
@@ -470,7 +470,7 @@ static void line_up_with_runway(const ef_route_roster_entry *entry,
                             (g_ai_mass * 0.0001);
     g_ai_target_range = distance_2d_b415c(
         g_current_object + offsetof(ef_motion_object, position), taxi_point_address(point));
-    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
+    steer_ai_aircraft_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
 
     approach_distance = g_ai_mass * 0.0001;
     object = ef_guest_memory_ptr(g_current_object);
@@ -531,7 +531,7 @@ static void descend_to_runway(const ef_route_roster_entry *entry,
         g_ai_height_target += 10.0;
     g_ai_turn_gain = 1.0;
     g_ai_target_range = 400.0;
-    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, 400.0);
+    steer_ai_aircraft_6ebe0(2.5, 1.3, 0.0, 0.0, 400.0);
 
     object = ef_guest_memory_ptr(g_current_object);
     if ((object->flags & 0x40u) == 0 && object->position[2] > -400.0) {
@@ -541,7 +541,7 @@ static void descend_to_runway(const ef_route_roster_entry *entry,
         object->flags |= 0x40u;
     }
     if (object->position[2] > g_ai_gear_height)
-        object->flight_state = 1;
+        object->on_ground = 1;
 }
 
 static void finish_runway_roll(uint8_t roster, uint8_t feature)
@@ -551,11 +551,11 @@ static void finish_runway_roll(uint8_t roster, uint8_t feature)
     g_speed_demand = 0.0;
     g_ai_bank_target = 0.0;
     object->flags |= 0x40u;
-    compute_turn_rate_6eaf4(1.3);
+    demand_roll_rate_6eaf4(1.3);
     g_ai_pitch_target = 0.0;
     object = ef_guest_memory_ptr(g_current_object);
     object->position[2] = g_ai_gear_height;
-    damp_chase_bank_6e8d8(2.5);
+    demand_pitch_rate_6e8d8(2.5);
 
     if (!(g_ai_speed >= 10.0)) {
         (void)pick_roster_slot_7bc0(g_current_unit_index, roster);
@@ -587,7 +587,7 @@ void fly_runway_approach_7156c(void)
     feature_index = cell->heading_subentry;
     heading = sub_entry_value_81ec(roster, feature_index);
     object = ef_guest_memory_ptr(g_current_object);
-    if (phase != 1 && object->flight_state != 0) {
+    if (phase != 1 && object->on_ground != 0) {
         finish_runway_roll(roster, feature_index);
         return;
     }

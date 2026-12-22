@@ -39,7 +39,7 @@ void update_current_object_engagement_6c710(void)
     update_indexed_object_relation(engagement_unit_index());
     if (g_current_object_target != 0) {
         place_dummy_plane_73084(g_current_object_target);
-        register_view_target_2479c(engagement_unit_index(), g_excluded_object_index, 0);
+        set_pursuit_geometry_2479c(engagement_unit_index(), g_excluded_object_index, 0);
         object = current_engagement_object();
         if (engagement_can_transition(object->state)) {
             draw_object_entries_46168((uint32_t)(int32_t)engagement_unit_index(),

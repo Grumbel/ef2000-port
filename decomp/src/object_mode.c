@@ -72,7 +72,7 @@ void update_object_mode_239ac(void)
     if (EF_U8(g_current_object + OBJECT_MODE) != 8u) {
         if (target != 0u) {
             place_dummy_plane_73084(target);
-            register_view_target_2479c(g_current_unit_index, g_excluded_object_index, 3u);
+            set_pursuit_geometry_2479c(g_current_unit_index, g_excluded_object_index, 3u);
             if (indexed_object_distance(g_current_unit_index, g_excluded_object_index) < 6000.0 &&
                 lookup_indexed_object(g_excluded_object_index) != 0u)
                 set_indexed_object_mode(g_current_unit_index, 8u);

@@ -140,7 +140,7 @@ void unit_axis_difference_6a6e8(ef_addr32 out, int16_t first, int16_t second)
 }
 
 /* 0x6bd88, 157 bytes. Copy the camera position and recompute the closing-speed state. */
-void update_camera_state_6bd88(void)
+void prepare_ai_limits_6bd88(void)
 {
     ef_addr32 unit = g_current_object;
 
@@ -157,7 +157,7 @@ void update_camera_state_6bd88(void)
     g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * EF_F64(0x00186404u);
     update_drag_terms_6c2a4();
     if (EF_U8(g_current_object + 0x18du) == 0)
-        update_player_target_6bee8();
+        update_ai_target_6bee8();
     follow_target_6be28();
 }
 

@@ -18,7 +18,7 @@ static void copy_flag_bit(ef_addr32 record, uint32_t offset, uint32_t from, uint
 }
 
 /* 0x6c3d0, 99 bytes. */
-void notify_player_unit_6c3d0(void)
+void follow_group_state_6c3d0(void)
 {
     ef_addr32 player = g_current_object;
     uint32_t type = EF_U8(g_group_table + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
@@ -34,7 +34,7 @@ void notify_player_unit_6c3d0(void)
 }
 
 /* 0x6c8e0, 73 bytes. */
-void refresh_player_6c8e0(void)
+void scan_ai_contacts_6c8e0(void)
 {
     uint8_t i;
     for (i = 0; i < 8; ++i)

@@ -16,7 +16,7 @@ typedef struct EF_PACKED ef_linked_object {
     uint8_t unknown_2a[0x142];
     uint8_t state;                     /* +0x16c */
     uint8_t unknown_16d[0x0a];
-    double current_limit;             /* +0x177 */
+    double fuel;                      /* +0x177 */
     uint8_t unknown_17f[8];
     uint8_t link_owner_slot;           /* +0x187 */
     int16_t linked_parent;             /* +0x188 */
@@ -27,7 +27,7 @@ typedef struct EF_PACKED ef_linked_object {
 EF_STATIC_ASSERT(ef_linked_object_id_off, offsetof(ef_linked_object, parent_identifier) == 0x16);
 EF_STATIC_ASSERT(ef_linked_object_grid_off, offsetof(ef_linked_object, grid_index_packed) == 0x26);
 EF_STATIC_ASSERT(ef_linked_object_state_byte_off, offsetof(ef_linked_object, state) == 0x16c);
-EF_STATIC_ASSERT(ef_linked_object_limit_off, offsetof(ef_linked_object, current_limit) == 0x177);
+EF_STATIC_ASSERT(ef_linked_object_fuel_off, offsetof(ef_linked_object, fuel) == 0x177);
 EF_STATIC_ASSERT(ef_linked_object_owner_off, offsetof(ef_linked_object, link_owner_slot) == 0x187);
 EF_STATIC_ASSERT(ef_linked_object_parent_off, offsetof(ef_linked_object, linked_parent) == 0x188);
 EF_STATIC_ASSERT(ef_linked_object_state_off, offsetof(ef_linked_object, linked_state) == 0x18a);

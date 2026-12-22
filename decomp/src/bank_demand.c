@@ -80,9 +80,9 @@ void update_bank_demand_24f94(void)
 	double low;
 
 	if (EF_U8(g_current_object + OBJECT_MODE) == 8u)
-		register_view_target_2479c(g_current_unit_index, g_excluded_object_index, 3u);
+		set_pursuit_geometry_2479c(g_current_unit_index, g_excluded_object_index, 3u);
 	else
-		register_view_target_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 1u);
+		set_pursuit_geometry_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 1u);
 	leader = lookup_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
 	if (leader == 0u)
 		return;

@@ -39,11 +39,11 @@ static void dispatch_event(uint32_t kind)
  * mode (7 against 6, 6 against 7) or flagged 2, 4 or 8 drops the mode
  * (0x2546c). Stage 1 announces the run (event 0x1e for side 1, else 0x1f)
  * and drops the mode when the leader (+0x146) is gone or shares the grid
- * key without 0x6aeb4. Stage 2 views the leader, sets the camera distance
+ * key without 0x6aeb4. Stage 2 pursues the leader, sets the speed demand
  * 0x1f7100 and keeps the heading; it advances on a closing rate above 0.01
  * (twice above 0.05, once on a relation). Stage 3 eases the view weight
  * with the distance, turns the heading by +-0.2 pi, clamps the height to
- * 200 below 0x1284d4, starts the camera (0x6ebe0) and, beyond the range
+ * 200 below 0x1284d4, steers (0x6ebe0) and, beyond the range
  * 0x1f7000, saves the slot and raises event 0x22. Stage 4 restores the slot
  * and, once the closing rate is negative, takes over the target's leader
  * when that one is usable before dropping the mode. */
@@ -55,7 +55,7 @@ void run_attack_stage_25c98(uint8_t side)
     double limit;
     uint8_t flags;
 
-    register_view_target_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
+    set_pursuit_geometry_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
     target = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET));
     if (target == 0u)
         return;
@@ -77,7 +77,7 @@ void run_attack_stage_25c98(uint8_t side)
         EF_U8(g_current_object + OBJECT_STAGE)++;
         break;
     case 2:
-        select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
+        pursue_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
         g_speed_demand = (g_ai_target_range * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
         EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
         EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
@@ -104,7 +104,7 @@ void run_attack_stage_25c98(uint8_t side)
         g_ai_turn_gain = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
         if (0.0 > g_ai_turn_gain)
             g_ai_turn_gain = 3.0;
-        update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
+        steer_ai_aircraft_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
         guest_fn_24f24_x();
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();
@@ -115,7 +115,7 @@ void run_attack_stage_25c98(uint8_t side)
         EF_U8(g_current_object + OBJECT_STAGE)++;
         break;
     case 4:
-        select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
+        pursue_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
         EF_U16(g_current_object + OBJECT_SLOT) = g_attack_stage_saved_slot;
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();

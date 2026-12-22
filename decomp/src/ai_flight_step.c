@@ -143,7 +143,7 @@ static void build_matrix(ef_addr32 object)
  * constants and the object's speed, fuel, throttle and rates, rebuild its
  * direction matrix and velocity. A dying aircraft only integrates; one on
  * the ground only accelerates along its pitch up to the type's top speed;
- * otherwise the camera, player hand-over, state machine, lift and drag and
+ * otherwise the limits, group orders, state machine, lift and drag and
  * the type's speed response run. Then the attitude is integrated, the
  * damage advanced and the state stored back into the object. */
 void step_ai_flight_6b6c8(int16_t index)
@@ -208,18 +208,18 @@ void step_ai_flight_6b6c8(int16_t index)
 			if (F64(SPEED) > F64(type + TYPE_MAX_SPEED))
 				copy_double(SPEED, type + TYPE_MAX_SPEED);
 		} else {
-			update_camera_state_6bd88();
-			notify_player_unit_6c3d0();
-			step_player_unit_6c488();
+			prepare_ai_limits_6bd88();
+			follow_group_state_6c3d0();
+			run_ai_state_6c488();
 			update_lift_and_drag_6c92c();
 			if (EF_U8(TYPE(EF_U8(g_current_object + OBJ_CLASS)) + TYPE_ENGINE_MODEL) == 1u)
-				update_player_speed_response_6cc5c();
+				update_hover_speed_6cc5c();
 			else
-				update_player_speed_response_6cf00();
+				update_jet_speed_6cf00();
 		}
 	}
 	integrate_ai_attitude_71cb8();
 	progress_damage_74fb4(g_current_unit_index);
-	copy_view_state_6b620((uint32_t)(int32_t)g_current_unit_index);
+	store_ai_state_6b620((uint32_t)(int32_t)g_current_unit_index);
 	g_current_object = 0;
 }

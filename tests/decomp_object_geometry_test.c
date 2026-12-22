@@ -87,14 +87,14 @@ int main(void)
     assert(object_type_limit(0x1000) == 22);
     feature_1d = 0x14;
     assert(object_type_limit(0x1000) == 10);
-    object->current_limit = 20;
+    object->fuel = 20;
     assert(lower_object_limit(0x1000) == 1);
-    assert(object->current_limit == 10);
+    assert(object->fuel == 10);
     assert(lower_object_limit(0x1000) == 0);
-    object->current_limit = NAN;
+    object->fuel = NAN;
     assert(lower_object_limit(0x1000) == 0);
     reset_object_limit(5);
-    assert(object->current_limit == 10);
+    assert(object->fuel == 10);
     reset_object_limit(31); /* rejected lookup */
 
     row->position_a = 3;

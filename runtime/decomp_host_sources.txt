@@ -580,7 +580,7 @@ decomp/src/player_state.c
 decomp/src/flight_coefficients.c
 decomp/src/lift_drag.c
 decomp/src/wheel_force.c
-decomp/src/chase_camera.c
+decomp/src/ai_steering.c
 decomp/src/target_flight.c
 decomp/src/formation_offset.c
 decomp/src/packed_vector.c

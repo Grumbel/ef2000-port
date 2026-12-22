@@ -295,7 +295,7 @@ static void limit_target_route_range(double limit)
 
 static void update_target_route_pitch(void)
 {
-    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
+    steer_ai_aircraft_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
 }
 
 static void probe_target_route_slot(const double point[3], int16_t kind,
@@ -338,11 +338,11 @@ static void approach_target_step(const double point[3], double distance, uint8_t
                 g_ai_heading_target = g_ai_heading;
             update_target_route_pitch();
         } else if (g_ai_speed * 36.0 / g_pursuit_prediction_divisor *
-                   sin_b45ac(target_route_object()->minimum_pitch) +
+                   sin_b45ac(target_route_object()->pitch_angle) +
                    (g_ai_ground_ahead - 30.0) >= target_route_object()->position[2]) {
             object_fire_request_298f0(g_current_unit_index, mode);
             g_ai_turn_gain = 5.0;
-            update_chase_bank_6ef74(pitch, 2.5, 1.3);
+            steer_ai_at_pitch_6ef74(pitch, 2.5, 1.3);
         } else {
             g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
             g_ai_bank_target = 0.0;
@@ -420,7 +420,7 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
     g_ai_height_target = step->z * scale + point[2];
 
     if (step->kind > 1) {
-        update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
+        steer_ai_aircraft_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
     } else {
         course = g_target_route_course_bias + heading;
         cosine = cos_b45a2(course);

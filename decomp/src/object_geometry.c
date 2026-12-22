@@ -55,8 +55,8 @@ uint8_t lower_object_limit(ef_addr32 object)
 {
     ef_motion_object *obj = (ef_motion_object *)ef_guest_memory_ptr(object);
     double limit = object_type_limit(object);
-    if (obj->current_limit > limit) {
-        obj->current_limit = limit;
+    if (obj->fuel > limit) {
+        obj->fuel = limit;
         return 1;
     }
     return 0;
@@ -69,7 +69,7 @@ void reset_object_limit(int16_t object)
     ef_addr32 address = lookup_filtered_indexed_object(object);
     if (address != 0) {
         ef_motion_object *obj = (ef_motion_object *)ef_guest_memory_ptr(address);
-        obj->current_limit = object_type_limit(address);
+        obj->fuel = object_type_limit(address);
     }
 }
 

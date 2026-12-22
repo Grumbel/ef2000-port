@@ -1,41 +1,40 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Player state 2 of the per-frame player update (player_state.c): the
- * view follows the player's target. The camera mode byte selects how the
- * target is framed; without a target only mode 8 keeps this state, every
- * other mode falls back to the state 1 handler 0x6e59c. */
+/* State 2 of an AI aircraft (player_state.c), air combat: the stage byte
+ * selects how the target is fought. Without a target only stage 8 keeps
+ * this state, every other stage flies to the waypoint (0x6e59c). */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define PLAYER_UNIT        g_current_object                            /* 0x1f71bc */
-#define PLAYER_SLOT        ((int16_t)EF_U16(0x001f71c8u))
+#define CURRENT_UNIT        g_current_object                            /* 0x1f71bc */
+#define CURRENT_INDEX        ((int16_t)EF_U16(0x001f71c8u))
 
 #define UNIT_TARGET        0x146u /* int16 object index, 0xff none */
-#define UNIT_CAMERA_MODE   0x16du /* byte */
+#define UNIT_COMBAT_STAGE  0x16du /* byte */
 
 #define NO_TARGET          0xffu
-#define MODE_WITHOUT_TARGET 8u
+#define STAGE_WITHOUT_TARGET 8u
 
-/* 0x6f15c  size 0x15d  Update the view of player state 2. */
-void update_target_view_6f15c(void)
+/* 0x6f15c, 349 bytes. Run the air combat stage of the current aircraft. */
+void run_air_combat_6f15c(void)
 {
-	ef_addr32 unit = PLAYER_UNIT;
-	uint8_t mode = EF_U8(unit + UNIT_CAMERA_MODE);
+	ef_addr32 unit = CURRENT_UNIT;
+	uint8_t mode = EF_U8(unit + UNIT_COMBAT_STAGE);
 
-	if (EF_U16(unit + UNIT_TARGET) == NO_TARGET && mode != MODE_WITHOUT_TARGET) {
-		update_chase_grid_view_6e59c();
+	if (EF_U16(unit + UNIT_TARGET) == NO_TARGET && mode != STAGE_WITHOUT_TARGET) {
+		fly_to_waypoint_6e59c();
 		return;
 	}
 
 	switch (mode) {
 	case 0:
-		focus_camera_on_unit_24c40((uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TARGET));
+		steer_to_unit_24c40((uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TARGET));
 		break;
 	case 1:
-		select_view_object_24e58((uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TARGET));
+		pursue_object_24e58((uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TARGET));
 		check_contact_254e4();
 		break;
 	case 2:
@@ -43,7 +42,7 @@ void update_target_view_6f15c(void)
 		check_contact_254e4();
 		break;
 	case 3:
-		camera_follow_target_255f0();
+		evade_target_255f0();
 		break;
 	case 4:
 		run_break_stage_257d0(1);
@@ -62,5 +61,5 @@ void update_target_view_6f15c(void)
 		break;
 	}
 	update_object_mode_239ac();
-	fire_unit_weapons_294ec(PLAYER_SLOT);
+	fire_unit_weapons_294ec(CURRENT_INDEX);
 }

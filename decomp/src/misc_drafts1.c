@@ -8211,8 +8211,10 @@ double scale_by_table_ebee4(double x, int32_t n)
 #undef EF_D
 }
 
-/* 0x6eaf4, 200 bytes. Stack (ret 8): clamp the double at 0x1f7110 to +-the limit at 0x1f7098, take its difference to the current object's field +0x71 (object pointer 0x1f71bc), wrap it with the constants 0x1866cc/0x1866d4 and 0x1866dc/0x1866e4 into 0x1f7090 and store (difference * ARG * 0x1866ec * 0x1f70b8) in 0x1f7080. */
-void compute_turn_rate_6eaf4(double arg)
+/* 0x6eaf4, 200 bytes, ret 8. Limit the bank target to +-g_ai_bank_limit and
+ * demand a roll rate: the bank error g_ai_bank_error, wrapped to half a turn,
+ * times ARG, a constant and the type's roll rate, stored in 0x1f7080. */
+void demand_roll_rate_6eaf4(double arg)
 {
 #define EF_D(a) (*(double *)ef_guest_memory_ptr(a))
     double t;
@@ -11636,9 +11638,9 @@ void update_target_2631c(uint32_t flag)
         memcpy(&den, ef_guest_memory_ptr(0x0019b2c8u), sizeof den);
         memcpy(&c2, ef_guest_memory_ptr(0x00181e90u), sizeof c2);
         if (num / den < c2)
-            focus_camera_side_2611c(g_excluded_object_index);
+            steer_beside_unit_2611c(g_excluded_object_index);
         else
-            focus_camera_on_unit_24c40(g_excluded_object_index);
+            steer_to_unit_24c40(g_excluded_object_index);
     }
     guest_fn_24f24_x();
 }
@@ -11728,7 +11730,10 @@ void pack_settings_record_35c08(void)
     queue_request_36100(0x0019f370u, (uint32_t)EF_S16(0x00125900u), 0x45u, 6u, 3u, 1u);
 }
 
-/* 0x6be28, 190 bytes. Follow-up for the current ship (record at [0x1f71bc]) when its mode byte at +0x16c is 6: look up the object named by the high word at +0x168 (0x8ffe8). Unless the lookup is empty or has a nonzero +0x1c or flags 1/2 at +0x30 clear and 0x6ae30(target) reports done, send the target (high word of 0x1f71c6) through 0x6a1d0(.., 1); then, if an object was found, scale its three dwords (+8, +0, +4) by the doubles 0x18640c and 0x186414 into a vector and pass it to 0x2461c with the target. */
+/* 0x6be28, 190 bytes. Aim of an aircraft that attacks a ground target (mode
+ * byte +0x16c is 6): look up the scene node named by word +0x16a. When it is
+ * missing or destroyed and the aircraft has no grid link, return the aircraft
+ * to state 1. If there is a node, pass its position in metres to 0x2461c. */
 void follow_target_6be28(void)
 {
     ef_addr32 cur = g_current_object;
@@ -12280,8 +12285,12 @@ void refresh_map_cursor_5a220(void)
     }
 }
 
-/* 0x24e58, 175 bytes. Point the view at object ID (AX, word; nothing for an unknown object): select it for the current target (0x2479c with the high word of 0x1f71c6, ID and 1) and, unless ID is 0xff, store the bearing atan2(dy, dx) to the object, relative to the current ship ([0x1f71bc], doubles at +0x51 / +0x49), at 0x1f70f8, copy the double at object+0x59 to 0x1f7088 clamped to at most double 0x1284d4 + double 0x181d30, and run 0x24f24. Always finish with 0x6d948. */
-void select_view_object_24e58(uint32_t id)
+/* 0x24e58, 175 bytes. Pursue object ID (nothing for an unknown object): set
+ * up the pursuit geometry in mode 1 and, unless ID is 0xff, turn to the
+ * bearing of the object, fly to its height but not lower than 200 below the
+ * terrain clearance ahead, and set the speed demand (0x24f24). Always finish
+ * with the pursuit controls 0x6d948. */
+void pursue_object_24e58(uint32_t id)
 {
     int32_t sid = (int16_t)id;
     ef_addr32 obj = lookup_filtered_indexed_object(sid);
@@ -12971,8 +12980,14 @@ void set_record_state_2b0b4(uint32_t id, uint32_t mode)
     EF_U8(g_group_table + (uint32_t)sid * 0xcau + 0x1au) = m;
 }
 
-/* 0x711f0, 248 bytes. Altitude check of the player ship (record at [0x1f71bc]; altitude double at +0x59): below the double 0x1868d1 the ship is dropped from its roster slot (0x740e4(.., 0xff, 0xff, 0, 0xff) and 0x6a1d0(.., 1) for the id in the high word of 0x1f71c6). The double 0x1f6f68 is set to (double 0x1868d9 - altitude) * double 0x1868e1; below the double 0x1284fc the byte +0x18d is cleared. When bit 6 of +0x24 is set and the altitude is below 0x1284fc - 0x12847c, send 0x46168(id, 0x5b, 0, 0, 0) and clear that bit. Always finish by zeroing the controls (dwords 0x1f7100/04/10/14 and 0x1f70b0/b4) and running 0x6eaf4(1.3) and 0x6e8d8(2.5). */
-void check_player_altitude_711f0(void)
+/* 0x711f0, 248 bytes. Vertical take-off of types that climb without pitching.
+ * Above the height 0x1868d1 the aircraft leaves its roster slot and goes to
+ * state 1. The climb rate demand is (0x1868d9 - height) * 0x1868e1; once
+ * higher than its wheels the aircraft no longer counts as on the ground, and
+ * at g_ai_takeoff_clearance above that the take-off is reported (event 0x5b)
+ * and the take-off flag bit 6 of +0x24 cleared. Speed, pitch and bank demands
+ * are zero. */
+void lift_off_711f0(void)
 {
     ef_addr32 cur = g_current_object;
     double alt;
@@ -13015,7 +13030,7 @@ void check_player_altitude_711f0(void)
     EF_U32(0x001f7114u) = 0u;
     EF_U32(0x001f70b0u) = 0u;
     EF_U32(0x001f70b4u) = 0u;
-    compute_turn_rate_6eaf4(1.3);
+    demand_roll_rate_6eaf4(1.3);
     guest_fn_6e8d8_x(0u, 0u, 0u, 0u, 2.5);
 }
 
@@ -16889,8 +16904,11 @@ void assign_slot_68a60(int32_t slot, int32_t value)
 		request_68a2c();
 }
 
-/* 0x6b620, 196 bytes. Copy the pending view state into unit AX (signed): dwords 0x1f71b0/0x1f71b4 to +0x91/+0x95, 0x12850c/0x128510 to +0x16f/+0x173, the double at 0x1284cc to +0x79, dwords 0x1284c4/0x1284c8 to +0x81/+0x85 and 0x1f71a8/0x1f71ac to +0x89/+0x8d (after normalising the angles with 0x6bca8). Bit 0 of byte +0x24 is set when the double at 0x1f6f50 is nonzero (ignoring its sign) and cleared otherwise; dwords 0x1f7018/0x1f701c are stored at +0x148/+0x14c. Nothing happens for a missing unit. */
-void copy_view_state_6b620(uint32_t ax)
+/* 0x6b620, 196 bytes. Store the result of the flight step in aircraft AX:
+ * speed, thrust, the three body rates, the remaining double 0x1f7018 at
+ * +0x148, and flag bit 0 of +0x24 while the afterburner is on. The angles are
+ * normalised first (0x6bca8). Nothing happens for a missing aircraft. */
+void store_ai_state_6b620(uint32_t ax)
 {
 	uint32_t unit = lookup_filtered_indexed_object((int32_t)(int16_t)ax);
 
@@ -18169,8 +18187,10 @@ void update_atmosphere_e6c54(void)
 	memcpy(ef_guest_memory_ptr(0x00432db8u), &w, 8);
 }
 
-/* 0x6f2bc, 290 bytes. Aim the chase camera at the point stored in the class row of the player unit (dword 0x1f71bc; row 0xca bytes, doubles +0x27, +0x2f, +0x37), unless the double 0x1f71b0 is below 1.0 or (for unit kinds 1 and 3, byte +0x2a) the check 0x6e390(1, 1) holds: heading 0x1f70f8 = atan2(y distance, x distance) (0xb4620), target height 0x1f7088 = z + (-304.8), distance 0x1f70a0 = 2d distance to the unit (0xb415c), the double 0x1f7100 is set to 100000.0 and the camera is started with 0x6ebe0 (3.0, 1.3, 0.0, 0.0, 1000.0 passed as ten stack dwords). */
-void aim_chase_camera_6f2bc(void)
+/* 0x6f2bc, 290 bytes. Fly to the point stored in the group record (doubles
+ * +0x27, +0x2f, +0x37) at 304.8 m above it, at top speed; nothing while
+ * slower than 1 or while 0x6e390(1, 1) takes over for step levels 1 and 3. */
+void fly_to_group_point_6f2bc(void)
 {
 	uint32_t unit = g_current_object;
 	uint32_t row = g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
@@ -18200,8 +18220,9 @@ void aim_chase_camera_6f2bc(void)
 	guest_fn_6ebe0_x(0u, 0x40080000u, 0xcccccccdu, 0x3ff4ccccu, 0u, 0u, 0u, 0u, 0u, 0x408f4000u);
 }
 
-/* 0x6f3e0, 289 bytes. Variant of 0x6f2bc for a fixed height: when the double 0x1f71b0 is at least 1.0 and (for unit kinds 1 and 3) 0x6e390(0, byte row+0x5e) is false, the heading 0x1f70f8 is the bearing from the unit to the row point (doubles +0x27, +0x2f), the target 0x1f7088 is set to -5000.0, 0x1f70a0 is the distance to the unit and the camera is started with 0x6ebe0 like 0x6f2bc. */
-void aim_camera_fixed_6f3e0(void)
+/* 0x6f3e0, 289 bytes. Like 0x6f2bc, but at a fixed height of 5000 m, with the
+ * current speed demand and 0x6e390(0, group byte +0x5e) as the check. */
+void fly_high_to_group_point_6f3e0(void)
 {
 	uint32_t unit, row;
 	double p[3], lim, v, w, h;
@@ -18473,8 +18494,13 @@ uint8_t row_wins_over_neighbour_2bcb8(uint32_t ax)
 	return 0u;
 }
 
-/* 0x70278, 416 bytes. Per-frame update of the player unit's (dword 0x1f71bc) gun mount: look up the mount record M (0x8ffe8 with the signed word at unit +0x16a); nothing when missing. If M has flag 2 in byte +0x30 or a non-zero dword +0x1c and the unit has no grid link (0x6ae30 on the word at unit +0x16), the unit is released (0x6a1d0(word 0x1f71c8, 1)) and the function ends. For a row of kind 0xb (byte +0x1b) whose features 0xbc-byte, 6, 7, 9 and 0xf (0x2949c) all return 0x14 the unit is released the same way. Finally the vector (M dwords +8, +0, +4) * 2.4384 * (1/256) is passed with the row's byte +0xbc and its double +0xc1 to 0x6f758. */
-void update_gun_mount_70278(void)
+/* 0x70278, 416 bytes. Attack a ground target: the scene node named by word
+ * +0x16a. When it is destroyed and the aircraft has no grid link, or when an
+ * aircraft of role 0xb has no weapon left for it (features group byte +0xbc,
+ * 6, 7, 9 and 0xf), return to state 1. Otherwise fly the attack profile
+ * 0x6f758 with the position of the node in metres and the group's attack kind
+ * +0xbc and heading +0xc1. */
+void attack_ground_target_70278(void)
 {
 	uint32_t unit = g_current_object;
 	uint32_t m = lookup_scene_node((int32_t)EF_U32(unit + 0x168u) >> 16);
@@ -18557,8 +18583,13 @@ void apply_impulse_74d98(uint32_t ax, ef_addr32 va, ef_addr32 vb)
 	}
 }
 
-/* 0x24c40, 533 bytes. Point the chase camera at unit AX (signed 16-bit id; 0x6a1b4; nothing but the height clamp when missing). The target height 0x1f7088 is limited to [0x1284d4] - 200.0. The unit is registered with 0x2479c (word 0x1f71c8, id, 0), the heading 0x1f70f8 is the wrapped bearing (0xb42f0 of atan2) from the player unit (dword 0x1f71bc) to it, and the height is the unit's double +0x59 (clamped again). If the player's class row (dword +0x26) lists another current unit (word +0x50 differing from word 0x1f71c8) that is alive (byte +0x24 flags 2 and 4 clear) the height comes from that unit and the distance 0x1f7100 from its double +0x91, raised to at least [0x1f7010]. The shake value 0x1f7050 = [0x1f7058] * 3.0 + [0x1f6ff8] + 1.0 (3.0 when negative) is set and the camera starts via 0x6ebe0 (2.5, 1.3, 0.0 x4, double 0x1f70a0 as ten stack dwords). */
-void focus_camera_on_unit_24c40(uint32_t ax)
+/* 0x24c40, 533 bytes. Turn to unit AX and fly at its height, but not lower
+ * than 200 below the terrain clearance ahead; a missing unit only limits the
+ * height. When another aircraft leads the group, take height and speed from
+ * the leader, at least the minimum speed. The turn gain is 3 * [0x1f7058] +
+ * g_pursuit_relative_turn + 1 (3 when negative); steer with 0x6ebe0 (2.5,
+ * 1.3, 0, 0, target range). */
+void steer_to_unit_24c40(uint32_t ax)
 {
 	int32_t id = (int32_t)(int16_t)ax;
 	uint32_t u = lookup_indexed_object(id);
@@ -18619,8 +18650,10 @@ void focus_camera_on_unit_24c40(uint32_t ax)
 	guest_fn_6ebe0_x(0u, 0x40040000u, 0xcccccccdu, 0x3ff4ccccu, 0u, 0u, 0u, 0u, EF_U32(0x001f70a0u), EF_U32(0x001f70a4u));
 }
 
-/* 0x2611c, 512 bytes. Variant of 0x24c40 for a side view of unit AX (signed 16-bit id; nothing when missing): the unit is registered with 0x2479c (word 0x1f71c8, id, 3), the heading 0x1f70f8 is the wrapped bearing from the player unit minus pi/2 (-1.5707963268 added), and the height 0x1f7088 comes from the unit's double +0x59 (limited to [0x1284d4] - 200.0). Another current unit of the player's row (word +0x50 differing from word 0x1f71c8) replaces height and distance (0x1f7100 from double +0x91, at least [0x1f7010]) unless its flags 4 or 8 are set, or flag 2 is set without 0x7574c holding for it. The shake value 0x1f7050 = 3.0 * ([0x1f7058] * 3.0 + [0x1f6ff8] + 1.0) (3.0 when negative) is set and the camera starts via 0x6ebe0 (5.0, 0.0, 2.5, 0.3, 0.0 x3, 1000.0). */
-void focus_camera_side_2611c(uint32_t ax)
+/* 0x2611c, 512 bytes. Like 0x24c40, but fly beside unit AX: pursuit geometry
+ * mode 3, the bearing turned by a quarter, a turn gain three times as high
+ * and 0x6ebe0 (5.0, 0.0, 2.5, 0.3, 0.0 x3, 1000.0). */
+void steer_beside_unit_2611c(uint32_t ax)
 {
 	int32_t id = (int32_t)(int16_t)ax;
 	uint32_t u = lookup_indexed_object(id);
@@ -18738,8 +18771,13 @@ void update_record_speed_26960(ef_addr32 rec)
 	advance_position_cef3c(rec, rec + 0xcu, (uint32_t)((int32_t)g_simulation_tick_step * (int32_t)EF_U32(rec + 0x12u)));
 }
 
-/* 0x255f0, 461 bytes. Chase camera for the player unit's (dword 0x1f71bc) wingman: the unit named by word +0x146 is looked up (0x7489c; nothing if missing), registered with 0x2479c (word 0x1f71c8, id, 0) and the weight 0x1f7068 = exp(-distance * 0.0025) (0xb415c, 0xdcb96) is stored. The heading 0x1f70f8 is the wrapped bearing to that unit plus weight * pi. The unit named by the high word of dword +0x41 (word +0x43) is then looked up; if it is missing, is not of mode 2 (byte +0x16c) with sub-mode 1 or 2 (byte +0x16d) or has flags 2, 4 or 8 set the current mode is updated (0x2546c) instead. Otherwise the height 0x1f7088 is that unit's double +0x59 (limited to [0x1284d4] - 200.0), the distance 0x1f7100 comes from the aircraft table (double 0x128591 + 0xe5 * byte +0xe9), the player's wingman word +0x146 is replaced when its double +0x15a is negative, 0x1f7050 = 1.0 and the camera starts via 0x6ebe0 (2.5, 1.3, 0.0 x4, double 0x1f70a0). */
-void camera_follow_target_255f0(void)
+/* 0x255f0, 461 bytes. Break away from the target named by word +0x146: the
+ * heading target is the bearing to it plus half a turn, weighted with
+ * exp(-distance * 0.0025), so that a near target is turned away from and a
+ * far one approached. The height comes from the unit named by word +0x43;
+ * when that is missing, dead or not in air combat stage 1 or 2, the mode is
+ * updated (0x2546c) instead. The speed is the type's cruise speed. */
+void evade_target_255f0(void)
 {
 	uint32_t p = g_current_object;
 	uint32_t t = lookup_filtered_indexed_object((int32_t)EF_U32(p + 0x144u) >> 16);

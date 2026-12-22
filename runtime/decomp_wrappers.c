@@ -281,10 +281,10 @@ double guest_fn_11b540_x(double a0) { return scaled_call_11b540(a0); }
 void guest_fn_16e60_x(uint32_t a0, uint32_t a1) { resolve_flight_duel_16e60(a0, a1); }
 void guest_fn_913dc(uint32_t a0, uint32_t a1) { (void)step_view_transition_913dc(a0, a1); }
 int32_t guest_fn_a312c_w(uint32_t a0) { return find_session_entry_a312c(a0); }
-void guest_fn_2479c_x(int32_t a0, int32_t a1, uint32_t a2) { (void)register_view_target_2479c(a0, a1, a2); }
+void guest_fn_2479c_x(int32_t a0, int32_t a1, uint32_t a2) { (void)set_pursuit_geometry_2479c(a0, a1, a2); }
 uint8_t guest_fn_6ae30_x(int32_t a0) { return indexed_object_has_grid_link(a0); }
 uint8_t guest_fn_6e320_w(uint32_t a0, uint32_t a1) { return forward_table_entry_6e320(a0, a1); }
-void guest_fn_6eaf4_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, double a4) { (void)a0; (void)a1; (void)a2; (void)a3; compute_turn_rate_6eaf4(a4); }
+void guest_fn_6eaf4_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, double a4) { (void)a0; (void)a1; (void)a2; (void)a3; demand_roll_rate_6eaf4(a4); }
 void guest_fn_7bc0(int32_t a0, uint32_t a1) { (void)pick_roster_slot_7bc0(a0, a1); }
 void guest_fn_24f24_x(void) { update_speed_demand_24f24(); }
 void guest_fn_24f94_x(void) { update_bank_demand_24f94(); }

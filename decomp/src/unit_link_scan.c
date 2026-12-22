@@ -140,7 +140,7 @@ uint8_t check_unit_link_candidate_73210(int16_t source, int16_t target, double r
         if (indexed_object_distance(source, target) > distance_limit)
             return 0;
         if (!(abs_double_b427c(axis_offset_6a760(source, target) -
-                               source_unit->reference_axis_offset) >= g_unit_link_axis_tolerance) &&
+                               source_unit->speed) >= g_unit_link_axis_tolerance) &&
             target_unit->position[2] > source_unit->position[2])
             return 0;
     }
