@@ -121,7 +121,7 @@ static void render_textured_stream(ef_addr32 stream, uint32_t saved_esp,
 		build_render_list_d2704(STREAM_INDICES, count);
 		break;
 	case TEXTURED_ATLAS:
-		guest_fn_d2a7c(STREAM_INDICES, count);
+		build_atlas_textured_object_d2a7c(STREAM_INDICES, count);
 		break;
 	default:
 		build_render_list_d2d7c(STREAM_INDICES, count);

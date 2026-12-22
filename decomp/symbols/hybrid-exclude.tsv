@@ -57,46 +57,24 @@ addr	reason
 0x00035de0	abi_check --stack-clobbers: stack-cleaning original preserves esi, which the C clobbers and Watcom cannot save; keep original
 0x0009e094	abi_check --stack-clobbers: stack-cleaning original preserves ecx,edi, which the C clobbers and Watcom cannot save; keep original
 0x00110130	abi_check --stack-clobbers: stack-cleaning original preserves eax, which the C clobbers and Watcom cannot save; keep original
-0x00000484	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,ecx, C reads eax,edx); fix the register declaration before linking
-0x0007af60	abi_check --inputs: C reads different entry registers than the original (reads ebx,ecx,edx, C reads eax); fix the register declaration before linking
-0x000a46f0	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax,ebx,edx); fix the register declaration before linking
-0x000b2e28	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,edx, C reads eax,ecx,edx); fix the register declaration before linking
 0x000c4565	abi_check --inputs: C reads different entry registers than the original (reads ebx,ecx, C reads eax); fix the register declaration before linking
-0x000c46f8	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax,edx); fix the register declaration before linking
+0x000c46f8	Original returns its result in the zero flag and the record in EBX, and its callers branch on the flag; C cannot return a flag.
 0x000c474c	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,ecx, C reads eax,ebx,edx); fix the register declaration before linking
-0x000c47e0	abi_check --inputs: C reads different entry registers than the original (reads ecx,edi, C reads eax); fix the register declaration before linking
-0x000c48dc	Original returns ESI advanced by 4 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
 0x000c5372	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax); fix the register declaration before linking
-0x000c5409	abi_check --inputs: C reads different entry registers than the original (reads eax,esi, C reads eax,edx); fix the register declaration before linking
-0x000c5441	abi_check --inputs: C reads different entry registers than the original (reads eax,esi, C reads eax,edx); fix the register declaration before linking
+0x000c5441	Original returns its result in the overflow flag, which its callers test with JNO; C cannot return a flag.
 0x000c5e56	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax); fix the register declaration before linking
 0x000c5f08	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax); fix the register declaration before linking
 0x000c8720	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax); fix the register declaration before linking
-0x000c89cc	abi_check --inputs: C reads different entry registers than the original (reads ebx,esi, C reads eax,edx); fix the register declaration before linking
-0x000c89f4	abi_check --inputs: C reads different entry registers than the original (reads ebx,esi, C reads eax,edx); fix the register declaration before linking
 0x000c8c34	abi_check --inputs: C reads different entry registers than the original (reads edi, C reads eax); fix the register declaration before linking
-0x000c8c78	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,edx); fix the register declaration before linking
 0x000cf788	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax); fix the register declaration before linking
-0x000d2500	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
-0x000d2584	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
-0x000d2634	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
-0x000d2704	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
-0x000d2d7c	Original returns ESI advanced by 2 * count and the original stream handlers read on from there; the C returns nothing, so Quick Fight faults when flight starts. Return the advanced pointer in ESI (as 0xd2a7c does) before linking.
-0x000dc34e	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx, C reads eax,edx); fix the register declaration before linking
-0x000ded60	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,ebx,edx); fix the register declaration before linking
-0x000ea49a	abi_check --inputs: C reads different entry registers than the original (reads eax,edx,esi, C reads eax,ebx,edx); fix the register declaration before linking
 0x000ebe17	abi_check --inputs: C reads different entry registers than the original (reads eax,edx,esi, C reads eax,ebx,edx); fix the register declaration before linking
 0x000ee584	Recovered memory operations run inside the decoder redirect at 0xee22c and consume its decoded address and segment.
 0x000eed60	Recovered stack operations run inside the decoder redirect at 0xee22c; the C helper consumes decoded operands and has no standalone interrupt entry.
 0x000ef140	Recovered D9 F0–FF operations run inside the decoder redirect at 0xee22c and consume its decoded stack operands.
 0x000ef41f	abi_check --inputs: C reads different entry registers than the original (reads edi, C reads eax); fix the register declaration before linking
 0x000f064b	abi_check --inputs: C reads different entry registers than the original (reads edi,esi, C reads eax); fix the register declaration before linking
-0x000fedcc	abi_check --inputs: C reads different entry registers than the original (reads ebx,ecx,esi, C reads eax,ebx,edx); fix the register declaration before linking
-0x000feddc	abi_check --inputs: C reads different entry registers than the original (reads ebx,ecx,esi, C reads eax,edx); fix the register declaration before linking
-0x0010e08d	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,ebx,edx); fix the register declaration before linking
-0x001104b8	abi_check --inputs: C reads different entry registers than the original (reads eax,edx, C reads eax,ebx); fix the register declaration before linking
+0x0010e08d	Original returns both ESI and EDI advanced and its caller 0x10dfec, which stays original, continues from both; C can return one register only.
 0x001177ad	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax,ebx); fix the register declaration before linking
-0x0011d614	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax,edx); fix the register declaration before linking
 0x00120a2d	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax); fix the register declaration before linking
 0x001600c4	abi_check --inputs: C reads different entry registers than the original (reads edi,edx,esi, C reads eax,ebx,edx); fix the register declaration before linking
 0x000bc287	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
@@ -127,7 +105,6 @@ addr	reason
 0x000caea0	tools/func_fuzz.py isolated run (only this redirect): 23: patched: fuzz23: instruction budget 20000 exceeded (ip=0x303a784); keep original pending triage
 0x000cd957	tools/func_fuzz.py isolated run (only this redirect): 16: patched: fuzz16: guest fault at 0x302ad01: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000cec00	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x3fff004: original 0x0c, patched 0x05; keep original pending triage
-0x000d2c84	tools/func_fuzz.py isolated run (only this redirect): 17: patched: fuzz17: guest fault at 0x3038787: Invalid memory read (UC_ERR_READ_UNMAPPED); 38: patched: fuzz38: guest fault at 0x1f7: Unhand; keep original pending triage
 0x000dc334	tools/func_fuzz.py isolated run (only this redirect): 4: patched: fuzz4: guest fault at 0xedb11: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x000e9cd8	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x000e9e7c	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 3: patched: fuzz3: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage

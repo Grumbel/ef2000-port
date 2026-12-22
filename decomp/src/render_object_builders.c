@@ -4,7 +4,7 @@
 /* Polygon builders that the shape substreams 0x7a, 0x7b/0x93 and 0x7c
  * install in the hook slots 0x159178..0x159188. Each fills the current
  * render object at 0x420970 from COUNT vertex words at LIST (ESI, ECX in
- * the original; every register is preserved) and hands it to 0xd23d8. */
+ * the original), hands it to 0xd23d8 and returns the advanced ESI. */
 
 #include <stdint.h>
 
@@ -60,7 +60,7 @@ static uint32_t masked_texture_allowed(void)
 }
 
 /* 0xd27c4: textured polygon, edge setup 0x1018a0. */
-void build_textured_polygon_d27c4(ef_addr32 list, uint32_t count)
+ef_addr32 build_textured_polygon_d27c4(ef_addr32 list, uint32_t count)
 {
     unsigned shift = 16u;
 
@@ -75,11 +75,12 @@ void build_textured_polygon_d27c4(ef_addr32 list, uint32_t count)
     g_current_render_object_prepare = 0x001018a0u;
     add_textured_vertices(list, count, shift, 0u);
     process_render_object_d23d8(RENDER_OBJECT);
+    return list + count * 2u;
 }
 
 /* 0xd28e0: shaded and textured polygon with per-vertex shades from
  * 0x15977c and texture coordinates from 0x15b89c / 0x15b8c4. */
-void build_shaded_textured_polygon_d28e0(ef_addr32 list, uint32_t count)
+ef_addr32 build_shaded_textured_polygon_d28e0(ef_addr32 list, uint32_t count)
 {
     uint32_t i;
 
@@ -97,10 +98,11 @@ void build_shaded_textured_polygon_d28e0(ef_addr32 list, uint32_t count)
         EF_U32(RENDER_VERTICES + 4u + i * 4u) = v;
     }
     process_render_object_d23d8(RENDER_OBJECT);
+    return list + count * 2u;
 }
 
 /* 0xd2e88: transparent textured polygon. */
-void build_transparent_textured_polygon_d2e88(ef_addr32 list, uint32_t count)
+ef_addr32 build_transparent_textured_polygon_d2e88(ef_addr32 list, uint32_t count)
 {
     int fixed = g_renderer_fixed_texture_mode != 0u;
 
@@ -110,11 +112,12 @@ void build_transparent_textured_polygon_d2e88(ef_addr32 list, uint32_t count)
     RENDER_SPAN_ARG = EF_U32(fixed ? 0x0015b884u : 0x0015b888u);
     add_textured_vertices(list, count, fixed ? 9u : 16u, 0u);
     process_render_object_d23d8(RENDER_OBJECT);
+    return list + count * 2u;
 }
 
 /* 0xd2fb0: textured polygon that may use the masked spans, which take
  * coordinates biased by half a texel row. */
-void build_masked_textured_polygon_d2fb0(ef_addr32 list, uint32_t count)
+ef_addr32 build_masked_textured_polygon_d2fb0(ef_addr32 list, uint32_t count)
 {
     uint32_t masked;
     unsigned shift;
@@ -143,12 +146,13 @@ void build_masked_textured_polygon_d2fb0(ef_addr32 list, uint32_t count)
     g_current_render_object_prepare = 0x001018a0u;
     add_textured_vertices(list, count, shift, masked << 15);
     process_render_object_d23d8(RENDER_OBJECT);
+    return list + count * 2u;
 }
 
 /* 0xd321c: transparent form of 0xd2fb0. Its masked flag starts at zero and
  * the shade-page checks only ever clear it, so the unmasked spans are
  * always used. */
-void build_transparent_masked_polygon_d321c(ef_addr32 list, uint32_t count)
+ef_addr32 build_transparent_masked_polygon_d321c(ef_addr32 list, uint32_t count)
 {
     int fixed = g_renderer_fixed_texture_mode != 0u;
 
@@ -158,4 +162,5 @@ void build_transparent_masked_polygon_d321c(ef_addr32 list, uint32_t count)
     RENDER_SPAN_ARG = g_current_render_object_span;
     add_textured_vertices(list, count, fixed ? 9u : 16u, 0u);
     process_render_object_d23d8(RENDER_OBJECT);
+    return list + count * 2u;
 }

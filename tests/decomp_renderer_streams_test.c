@@ -34,11 +34,12 @@ uint32_t renderer_stream_saved_esp(void)
     return 0x3ffdd00u;
 }
 
-void load_vertices_c48dc(ef_addr32 src, uint32_t count)
+ef_addr32 load_vertices_c48dc(ef_addr32 src, uint32_t count)
 {
     ++vertices_calls;
     source_seen = src;
     count_seen = count;
+    return src + count * 4u;
 }
 
 void platform_select_texture_window(uint16_t selector)
@@ -66,34 +67,40 @@ static void observe_dispatch(uint32_t list, uint32_t count, uint32_t target)
     depth_seen = EF_U32(0x159084u);
 }
 
-void build_render_object_d2584(ef_addr32 list, uint32_t count)
+ef_addr32 build_render_object_d2584(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2584u);
+    return list + count * 2u;
 }
 
-void build_textured_object_d2634(ef_addr32 list, uint32_t count)
+ef_addr32 build_textured_object_d2634(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2634u);
+    return list + count * 2u;
 }
 
-void build_render_list_d2704(ef_addr32 list, uint32_t count)
+ef_addr32 build_render_list_d2704(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2704u);
+    return list + count * 2u;
 }
 
-void guest_fn_d2a7c(ef_addr32 list, uint32_t count)
+ef_addr32 build_atlas_textured_object_d2a7c(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2a7cu);
+    return list + count * 2u;
 }
 
-void build_render_list_d2d7c(ef_addr32 list, uint32_t count)
+ef_addr32 build_render_list_d2d7c(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2d7cu);
+    return list + count * 2u;
 }
 
-void build_render_list_d2500(ef_addr32 list, uint32_t count)
+ef_addr32 build_render_list_d2500(ef_addr32 list, uint32_t count)
 {
     observe_dispatch(list, count, 0xd2500u);
+    return list + count * 2u;
 }
 
 static void reset(void)

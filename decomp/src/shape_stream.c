@@ -387,29 +387,25 @@ static uint32_t screen_point(ef_addr32 v)
 }
 
 /* The polygon hook at 0x159168 (copied from 0x159160 per object). The
- * builders take the vertex words at the cursor and their count. */
+ * builders take the vertex words at the cursor and their count, and return
+ * the cursor behind them. */
 static void run_polygon_hook_at(ef_addr32 hook, ef_addr32 *cursor, uint32_t count)
 {
     switch (hook) {
-    case 0x000d2500u: build_render_list_d2500(*cursor, count); break;
-    case 0x000d2584u: build_render_object_d2584(*cursor, count); break;
-    case 0x000d2634u: build_textured_object_d2634(*cursor, count); break;
-    case 0x000d2704u: build_render_list_d2704(*cursor, count); break;
-    case 0x000d27c4u: build_textured_polygon_d27c4(*cursor, count); break;
-    case 0x000d28e0u: build_shaded_textured_polygon_d28e0(*cursor, count); break;
-    case 0x000d2e88u: build_transparent_textured_polygon_d2e88(*cursor, count); break;
-    case 0x000d2fb0u: build_masked_textured_polygon_d2fb0(*cursor, count); break;
-    case 0x000d321cu: build_transparent_masked_polygon_d321c(*cursor, count); break;
-    case 0x000d2d7cu: build_render_list_d2d7c(*cursor, count); break;
-    case 0x000d2c84u: build_render_list_d2c84(*cursor, count); break;
-    case 0x000d2a7cu:
-        *cursor = build_atlas_textured_object_d2a7c(*cursor, count);
-        return;
-    default:
-        guest_callptr0_x(hook);
-        return;
+    case 0x000d2500u: *cursor = build_render_list_d2500(*cursor, count); break;
+    case 0x000d2584u: *cursor = build_render_object_d2584(*cursor, count); break;
+    case 0x000d2634u: *cursor = build_textured_object_d2634(*cursor, count); break;
+    case 0x000d2704u: *cursor = build_render_list_d2704(*cursor, count); break;
+    case 0x000d27c4u: *cursor = build_textured_polygon_d27c4(*cursor, count); break;
+    case 0x000d28e0u: *cursor = build_shaded_textured_polygon_d28e0(*cursor, count); break;
+    case 0x000d2e88u: *cursor = build_transparent_textured_polygon_d2e88(*cursor, count); break;
+    case 0x000d2fb0u: *cursor = build_masked_textured_polygon_d2fb0(*cursor, count); break;
+    case 0x000d321cu: *cursor = build_transparent_masked_polygon_d321c(*cursor, count); break;
+    case 0x000d2d7cu: *cursor = build_render_list_d2d7c(*cursor, count); break;
+    case 0x000d2c84u: *cursor = build_render_list_d2c84(*cursor, count); break;
+    case 0x000d2a7cu: *cursor = build_atlas_textured_object_d2a7c(*cursor, count); break;
+    default: guest_callptr0_x(hook); break;
     }
-    *cursor += count * 2u;
 }
 
 static void run_polygon_hook(ef_addr32 *cursor, uint32_t count)

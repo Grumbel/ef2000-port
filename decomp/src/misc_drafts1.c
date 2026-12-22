@@ -6645,16 +6645,16 @@ void divmod_store_ea49a(int32_t dividend, int32_t divisor, ef_addr32 result)
 }
 
 /* 0xfedcc, 16 bytes. Plot one pixel with implicit registers (ESI = row, EBX = x offset, CH = colour): address = row table 0x163200[row] + X + frame base 0x15b754. Parameters are given in that register order. */
-void put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour)
+void put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour_ch)
 {
-    EF_U8(x + EF_U32(0x00163200u + row * 4u) + g_raster_framebuffer) = (uint8_t)colour;
+    EF_U8(x + EF_U32(0x00163200u + row * 4u) + g_raster_framebuffer) = (uint8_t)(colour_ch >> 8);
 }
 
 /* 0xfeddc, 29 bytes. Plot a two-pixel-wide, two-row block with implicit registers (ESI = row, EBX = x offset, CH = colour): both bytes of the word at the row address and at the next row (stride dword 0x1631f4) get the colour. Parameters are given in that register order. */
-void put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour)
+void put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour_ch)
 {
     uint32_t addr = x + EF_U32(0x00163200u + row * 4u) + g_raster_framebuffer;
-    uint16_t w = (uint16_t)(((colour & 0xffu) << 8) | (colour & 0xffu));
+    uint16_t w = (uint16_t)((colour_ch & 0xff00u) | ((colour_ch >> 8) & 0xffu));
     EF_U16(addr) = w;
     EF_U16(addr + g_small_glyph_stride) = w;
 }
@@ -6708,8 +6708,8 @@ uint32_t fetch_scaled_value_c54ef(uint32_t index)
     return (uint32_t)v;
 }
 
-/* 0xc47e0, 66 bytes. Select the shade table for table index EDI (implicit register): take the signed word 0x14fe58[index] >> 5 clamped to 0..255, look up that entry in the byte table 0x463f60 and set the shading base dword 0x159084 to (byte << 8) + dword 0x164604; clear byte 0x159140. */
-void select_shade_table_c47e0(uint32_t index)
+/* 0xc47e0, 66 bytes. Select the shade table for table index EDI (implicit register): take the signed word 0x14fe58[index] >> 5 clamped to 0..255, look up that entry in the byte table 0x463f60 and set the shading base dword 0x159084 to (byte << 8) + dword 0x164604; clear byte 0x159140. Returns the page address (EBX), which callers index with XLAT. */
+uint32_t select_shade_table_c47e0(uint32_t index)
 {
     int32_t v = (int32_t)(int16_t)EF_U16(0x0014fe58u + index * 2u) >> 5;
     uint32_t b;
@@ -6720,10 +6720,11 @@ void select_shade_table_c47e0(uint32_t index)
     b = EF_U8(0x00463f60u + (uint32_t)v);
     g_texture_shade_page = (b << 8) + g_texture_remap_base;
     EF_U8(0x00159140u) = 0u;
+    return g_texture_shade_page;
 }
 
-/* 0xc48dc, 112 bytes. Load COUNT 2D vertices (word pairs) starting at SRC (implicit registers ESI = source, ECX = count) into the 48-byte vertex records at dword 0x17bf70: x and y are translated by the words 0x15bdb8/0x15bdbc and scaled left by 0x18 minus the bytes 0x164660/0x164664, depth +8 is set to 0x1000000, flag word +0x20 to 1 and the raw coordinates shifted left 16 stored at +0x18/+0x1c. Parameters in the order source, count. */
-void load_vertices_c48dc(ef_addr32 src, uint32_t count)
+/* 0xc48dc, 112 bytes. Load COUNT 2D vertices (word pairs) starting at SRC (implicit registers ESI = source, ECX = count) into the 48-byte vertex records at dword 0x17bf70: x and y are translated by the words 0x15bdb8/0x15bdbc and scaled left by 0x18 minus the bytes 0x164660/0x164664, depth +8 is set to 0x1000000, flag word +0x20 to 1 and the raw coordinates shifted left 16 stored at +0x18/+0x1c. Parameters in the order source, count. Returns the advanced source pointer (ESI). */
+ef_addr32 load_vertices_c48dc(ef_addr32 src, uint32_t count)
 {
     ef_addr32 dst = g_renderer_vertex_base;
     ef_addr32 end = src + count * 4u;
@@ -6741,6 +6742,7 @@ void load_vertices_c48dc(ef_addr32 src, uint32_t count)
         src += 4u;
         dst += 0x30u;
     }
+    return src;
 }
 
 /* 0x11afb4, 46 bytes. Box shape ratio for the doubles at BOX: 2 * area (0x11af60) / (extent sum (0x11af9c))^2; the constant 2.0 sits at 0x195814. Returns the result in ST0. */
@@ -7196,8 +7198,8 @@ uint32_t print_matching_records_b2758(uint32_t x, uint32_t y, uint32_t max, uint
     return n;
 }
 
-/* 0xd2584, 176 bytes. Build the render object at 0x420970 from COUNT vertex indices (word list at LIST, implicit ESI; COUNT in ECX): set dword 0x42099c = 1, the count at 0x4209d0, 0x420974 = 0, the vertex pointer array 0x4209d0 (pointers stored from +4), the callback 0x1016e0 and the shade table entry selected by dword 0x15907c; every vertex (record in the buffer at dword 0x17bf70 indexed by the word) gets flag 4 set and flag 2 cleared, its dword +0x2c set to the shade value 0x15977c[i] >> 8 << 16, and the object's clip mask (+0x2c) is ANDed with the vertex flags. Finishes with 0xd23d8 on the object. Parameters in the order LIST, COUNT. */
-void build_render_object_d2584(ef_addr32 list, uint32_t count)
+/* 0xd2584, 176 bytes. Build the render object at 0x420970 from COUNT vertex indices (word list at LIST, implicit ESI; COUNT in ECX): set dword 0x42099c = 1, the count at 0x4209d0, 0x420974 = 0, the vertex pointer array 0x4209d0 (pointers stored from +4), the callback 0x1016e0 and the shade table entry selected by dword 0x15907c; every vertex (record in the buffer at dword 0x17bf70 indexed by the word) gets flag 4 set and flag 2 cleared, its dword +0x2c set to the shade value 0x15977c[i] >> 8 << 16, and the object's clip mask (+0x2c) is ANDed with the vertex flags. Finishes with 0xd23d8 on the object. Parameters in the order LIST, COUNT. Returns the advanced list pointer (ESI). */
+ef_addr32 build_render_object_d2584(ef_addr32 list, uint32_t count)
 {
     uint32_t obj = 0x00420970u;
     uint32_t slot = 0x004209d0u;
@@ -7220,6 +7222,7 @@ void build_render_object_d2584(ef_addr32 list, uint32_t count)
         slot += 4u;
     }
     process_render_object_d23d8(obj);
+    return list;
 }
 
 /* 0x510d0, 175 bytes. Load the language text file: build the path (default directory + 0x18515c + the decimal word from the high half of dword 0x1a5a86 (format 0x18516c) + suffix 0x185170) in a stack buffer, ask the size callback at 0x132ab4 (error 0x185178 when 0), allocate that many bytes into 0x1a58b0 (error 0x18519c when out of memory), read the file with 0xb3c04 and fall back to the load callback at 0x132ab8 when that fails, then reset the text state (0x50c70). */
@@ -7435,8 +7438,8 @@ void project_vertices_fc8cc(uint32_t count, uint32_t list)
     } while (--n != 0u);
 }
 
-/* 0xd2634, 205 bytes. Textured variant of 0xd2584: build the render object at 0x420970 from COUNT vertex indices (word list at LIST, implicit ESI; count in ECX; parameters in the order LIST, COUNT) with the span routine 0xd3cb0 when dword 0x158f0c is set, else 0xff3bc (stored at object +0x24); every vertex gets its texture coordinates (+0x24 / +0x28 = word pair 0x15997c[i] << 9), flag 2 set and flag 4 cleared, and the clip mask is ANDed with the vertex flags. Finishes with 0xd23d8. */
-void build_textured_object_d2634(ef_addr32 list, uint32_t count)
+/* 0xd2634, 205 bytes. Textured variant of 0xd2584: build the render object at 0x420970 from COUNT vertex indices (word list at LIST, implicit ESI; count in ECX; parameters in the order LIST, COUNT) with the span routine 0xd3cb0 when dword 0x158f0c is set, else 0xff3bc (stored at object +0x24); every vertex gets its texture coordinates (+0x24 / +0x28 = word pair 0x15997c[i] << 9), flag 2 set and flag 4 cleared, and the clip mask is ANDed with the vertex flags. Finishes with 0xd23d8. Returns the advanced list pointer (ESI). */
+ef_addr32 build_textured_object_d2634(ef_addr32 list, uint32_t count)
 {
     uint32_t obj = 0x00420970u;
     uint32_t slot = 0x004209d0u;
@@ -7458,6 +7461,7 @@ void build_textured_object_d2634(ef_addr32 list, uint32_t count)
         slot += 4u;
     }
     process_render_object_d23d8(obj);
+    return list;
 }
 
 /* 0xe51c4, 224 bytes. Add a clipped rectangle to the dirty-rectangle list at 0x4339a0 (8-byte entries, running index in dword 0x433ea0, count word 0x433eac): the rectangle given by A (EAX), C (EDX), B (EBX), D (ECX) is rejected unless A < word 0x433ea4, B > word 0x433ea6, C < word 0x433ea8 and D > word 0x433eaa; with the stack flag ADD (ret 4) nonzero it is clamped to those bounds and stored as (A', C', B' - A', D' - C') at the current entry, the index and the count are advanced; the byte 0x433eae is set to 1 whenever the rectangle passed the bounds. */
@@ -9007,8 +9011,8 @@ void draw_displaced_span_ffe78(void)
     }
 }
 
-/* 0xd2500, 129 bytes. Implicit-register fragment (ESI = list of object word offsets, ECX = count; params in that order): fill the render object at 0x420970 (member table at 0x4209d0: count, then the object pointers; fields 0x42099c = 1, 0x420974 = 0, 0x4209bc = table, 0x420990 = 0x1016e0, 0x420994 = the dword 0x15b800[byte... dword 0x15918c]); for each listed object (base dword 0x17bf70 + word) clear flag bits 1 and 2 of byte +0x20, AND its flags dword into the render object's flags (+0x2c) and store its pointer in the table; then run 0xd23d8 on the render object. */
-void build_render_list_d2500(uint32_t list, uint32_t count)
+/* 0xd2500, 129 bytes. Implicit-register fragment (ESI = list of object word offsets, ECX = count; params in that order): fill the render object at 0x420970 (member table at 0x4209d0: count, then the object pointers; fields 0x42099c = 1, 0x420974 = 0, 0x4209bc = table, 0x420990 = 0x1016e0, 0x420994 = the dword 0x15b800[byte... dword 0x15918c]); for each listed object (base dword 0x17bf70 + word) clear flag bits 1 and 2 of byte +0x20, AND its flags dword into the render object's flags (+0x2c) and store its pointer in the table; then run 0xd23d8 on the render object. Returns the advanced list pointer (ESI). */
+ef_addr32 build_render_list_d2500(uint32_t list, uint32_t count)
 {
     uint32_t ro = 0x00420970u, tbl = 0x004209d0u, i, obj, t = tbl;
     EF_U32(tbl) = count;
@@ -9028,10 +9032,11 @@ void build_render_list_d2500(uint32_t list, uint32_t count)
         }
     }
     process_render_object_d23d8(ro);
+    return list;
 }
 
-/* 0xd2704, 191 bytes. Implicit-register fragment (ESI = list of object word offsets, ECX = count; params in that order): as 0xd2500 but with the fixed value 0xffdb0 in 0x420994, and each object also gets its fields +0x24 / +0x28 from the word pairs at 0x15997c[4 * i] / 0x15997e[4 * i] shifted left 9, and flag bit 1 set, bit 2 cleared. */
-void build_render_list_d2704(uint32_t list, uint32_t count)
+/* 0xd2704, 191 bytes. Implicit-register fragment (ESI = list of object word offsets, ECX = count; params in that order): as 0xd2500 but with the fixed value 0xffdb0 in 0x420994, and each object also gets its fields +0x24 / +0x28 from the word pairs at 0x15997c[4 * i] / 0x15997e[4 * i] shifted left 9, and flag bit 1 set, bit 2 cleared. Returns the advanced list pointer (ESI). */
+ef_addr32 build_render_list_d2704(uint32_t list, uint32_t count)
 {
     uint32_t ro = 0x00420970u, tbl = 0x004209d0u, i, obj, t = tbl;
     g_current_render_object_clip_mask = 1u;
@@ -9055,10 +9060,11 @@ void build_render_list_d2704(uint32_t list, uint32_t count)
         }
     }
     process_render_object_d23d8(ro);
+    return list;
 }
 
 /* Shared body of 0xd2c84 / 0xd2d7c: like 0xd2704 with the coordinate shift 9 when dword 0x158f0c is set (else 0x10) and a caller-chosen handler value in render object +0x24 (0x420994). */
-static void build_render_list_shifted(uint32_t list, uint32_t count, uint32_t handler)
+static ef_addr32 build_render_list_shifted(uint32_t list, uint32_t count, uint32_t handler)
 {
     uint32_t ro = 0x00420970u, tbl = 0x004209d0u, i, obj, t = tbl;
     uint32_t sh = g_renderer_fixed_texture_mode != 0u ? 9u : 0x10u;
@@ -9083,18 +9089,19 @@ static void build_render_list_shifted(uint32_t list, uint32_t count, uint32_t ha
         }
     }
     process_render_object_d23d8(ro);
+    return list;
 }
 
-/* 0xd2c84, 245 bytes. Implicit-register fragment (ESI = list of object word offsets, ECX = count; params in that order): build the render list with handler value 0xffe78. */
-void build_render_list_d2c84(uint32_t list, uint32_t count)
+/* 0xd2c84, 245 bytes. Implicit-register fragment (ESI = list of object word offsets, ECX = count; params in that order): build the render list with handler value 0xffe78. Returns the advanced list pointer (ESI). */
+ef_addr32 build_render_list_d2c84(uint32_t list, uint32_t count)
 {
-    build_render_list_shifted(list, count, 0x000ffe78u);
+    return build_render_list_shifted(list, count, 0x000ffe78u);
 }
 
-/* 0xd2d7c, 267 bytes. As 0xd2c84 but the handler value is the dword 0x15b884 when dword 0x158f0c is set, else 0x15b888. */
-void build_render_list_d2d7c(uint32_t list, uint32_t count)
+/* 0xd2d7c, 267 bytes. As 0xd2c84 but the handler value is the dword 0x15b884 when dword 0x158f0c is set, else 0x15b888. Returns the advanced list pointer (ESI). */
+ef_addr32 build_render_list_d2d7c(uint32_t list, uint32_t count)
 {
-    build_render_list_shifted(list, count, g_renderer_fixed_texture_mode != 0u ? EF_U32(0x0015b884u) : EF_U32(0x0015b888u));
+    return build_render_list_shifted(list, count, g_renderer_fixed_texture_mode != 0u ? EF_U32(0x0015b884u) : EF_U32(0x0015b888u));
 }
 
 /* 0x91c98, 257 bytes. Advance the camera-preset queue: when the read index (word 0x2144ae) has not caught up with the write index (word 0x2144ac), switch the viewpoint byte 0x12db9e to the queued entry (byte table 0x214428, 2 bytes per entry; the previous value is remembered in 0x214486), set byte 0x1f88fc to 3, move the pending words 0x122c7a / 0x122c7c to 0x1f88f4 / 0x1f88f2 (unless -1), reset them to -1 and set word 0x2144b2 to 0xfa; otherwise reset both indices. Then apply a pending roll (word 0x122c54 into 0x12dba0) and, if word 0x2144a2 is set, copy the record 0x12dc10 over 0x12dbec; finally clear 0x2144a2, 0x122c54 and byte 0x12dbc4. */
@@ -20639,9 +20646,9 @@ void draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x)
         if (ys <= (int32_t)g_view_clip_top || ys >= (int32_t)g_view_clip_bottom)
             return;
         if (r == 0u)
-            put_pixel_fedcc((uint32_t)ys, (uint32_t)xs, EF_U8(0x00159138u));
+            put_pixel_fedcc((uint32_t)ys, (uint32_t)xs, (uint32_t)EF_U8(0x00159138u) << 8);
         else if (r == 1u)
-            put_block2_feddc((uint32_t)ys, (uint32_t)xs, EF_U8(0x00159138u));
+            put_block2_feddc((uint32_t)ys, (uint32_t)xs, (uint32_t)EF_U8(0x00159138u) << 8);
         return;
     }
     if (s > 0xc8)
@@ -23476,11 +23483,11 @@ void dosx_int21_2502_3f8(uint32_t vector, uint32_t offset, uint32_t selector)
 	dosx_call_196148(0x2502u, vector, offset, selector);
 }
 
-/* 0x484, 140 bytes. DOS-extender int 21h AX=2506h through the register block at 0x196148. */
+/* 0x484, 140 bytes. DOS-extender int 21h AX=2506h (set the real and protected mode vector A) through the register block at 0x196148. The handler is SELECTOR:C; the original ignores B (EDX). */
 void dosx_int21_2506_484(uint32_t a, uint32_t b, uint32_t c, uint32_t selector)
 {
-	(void)c;
-    dosx_call_196148(0x2506u, a, b, selector);
+	(void)b;
+	dosx_call_196148(0x2506u, a, c, selector);
 }
 
 /* 0xff3bc, 217 bytes. Textured horizontal span: from X0 (0x485fe8>>16) to X1 (0x485fd0>>16) on the row at table 0x163200[0x485fec>>16] into the screen base 0x15b754, stepping the 8.8 texture coordinates (0x485ff0/0x485ff4 to 0x485fd8/0x485fdc) through the colour map at 0x159084 (mask 0x158f20). Writes width+1 pixels. */

@@ -3848,8 +3848,8 @@ void guest_callptr_ebxesi_x(ef_addr32 fn, uint32_t kind, uint32_t index)
 void guest_callptr_point_x(ef_addr32 fn, uint32_t x, uint32_t y, uint8_t colour)
 {
     switch (fn) {
-    case 0x000fedccu: put_pixel_fedcc(y, x, colour); return;
-    case 0x000feddcu: put_block2_feddc(y, x, colour); return;
+    case 0x000fedccu: put_pixel_fedcc(y, x, (uint32_t)colour << 8); return;
+    case 0x000feddcu: put_block2_feddc(y, x, (uint32_t)colour << 8); return;
     default: stop_at_guest_boundary(fn);
     }
 }
@@ -4142,7 +4142,6 @@ uint32_t guest_fn_a79d4_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return read
 uint32_t guest_fn_a7a1c_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return write_handle_a7a1c(a0, a1, a2); }
 uint32_t guest_fn_bc450_x(uint32_t a0, uint32_t a1) { return (uint32_t)release_by_key_bc450(a0, a1); }
 void guest_fn_c4b95_x(ef_addr32 a0) { render_texture_stream_c4b95(a0); }
-void guest_fn_d2a7c(ef_addr32 a0, uint32_t a1) { (void)build_atlas_textured_object_d2a7c(a0, a1); }
 uint32_t guest_tail_c3f80(uint32_t a0) { return (uint32_t)tail_jump_c3f80(a0); }
 uint32_t guest_fn_e2af4(uint32_t block)
 {

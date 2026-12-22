@@ -5664,11 +5664,11 @@ void circle_walk_up_fde20(int32_t x, int32_t y, int32_t err, int32_t y_end, uint
 
 void init_pattern_buffer_e40e4(void);
 void process_render_object_d23d8(uint32_t obj);
-void build_textured_polygon_d27c4(ef_addr32 list, uint32_t count);
-void build_shaded_textured_polygon_d28e0(ef_addr32 list, uint32_t count);
-void build_transparent_textured_polygon_d2e88(ef_addr32 list, uint32_t count);
-void build_masked_textured_polygon_d2fb0(ef_addr32 list, uint32_t count);
-void build_transparent_masked_polygon_d321c(ef_addr32 list, uint32_t count);
+ef_addr32 build_textured_polygon_d27c4(ef_addr32 list, uint32_t count);
+ef_addr32 build_shaded_textured_polygon_d28e0(ef_addr32 list, uint32_t count);
+ef_addr32 build_transparent_textured_polygon_d2e88(ef_addr32 list, uint32_t count);
+ef_addr32 build_masked_textured_polygon_d2fb0(ef_addr32 list, uint32_t count);
+ef_addr32 build_transparent_masked_polygon_d321c(ef_addr32 list, uint32_t count);
 void guest_fn_d2130_x(ef_addr32 obj); /* 0xd2130 EAX */
 void guest_fn_d2320_x(ef_addr32 obj); /* 0xd2320 EAX */
 
@@ -5749,11 +5749,9 @@ int32_t open_serial_driver_117f68(ef_addr32 record, uint32_t port,
 #pragma aux open_tracker_106f10 parm [eax] [edx] [ebx] [ecx] value [al] modify [eax ebx ecx edx]
 #endif
 void draw_quad_curve_fd164(uint32_t shift, uint32_t control, uint32_t end, uint32_t start);
-void guest_fn_c8c78_si(ef_addr32 points, uint32_t count); /* 0xc8c78 ESI/ECX, may clobber EBP */
 /* Curve drawer: four stack arguments popped by the callee; the polyline renderer it calls clobbers everything. */
 #ifdef __WATCOMC__
 #pragma aux draw_quad_curve_fd164 parm routine [] modify [eax ecx edx edi]
-#pragma aux guest_fn_c8c78_si parm [esi] [ecx] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux try_open_slot_107004 parm [eax] [edx] [ebx] [ecx] value [al] modify [eax ebx ecx edx]
 #pragma aux guest_fn_107004_w parm [eax] [edx] [ebx] [ecx] value [al] modify [eax ebx ecx edx]
 #endif
@@ -6161,9 +6159,10 @@ void copy_dta_in_ded3d(uint32_t u0, uint32_t src);
 uint32_t strnlen_far_ed542(uint32_t offset, uint32_t seg, uint32_t max);
 
 void divmod_store_ea49a(int32_t dividend, int32_t divisor, ef_addr32 result);
-void put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour);
+/* The colour is in bits 8 to 15: the original takes it in CH. */
+void put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour_ch);
 
-void put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour);
+void put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour_ch);
 void shift_triples_c59b7(ef_addr32 src, ef_addr32 dst, uint32_t shift);
 
 void divide_table_entries_c5409(uint32_t div, uint32_t index);
@@ -6171,15 +6170,14 @@ void multiply_table_entries_c5441(uint32_t mul, uint32_t index);
 
 uint32_t fetch_scaled_value_c54ef(uint32_t index);
 
-void select_shade_table_c47e0(uint32_t index);
+uint32_t select_shade_table_c47e0(uint32_t index);
 
-void load_vertices_c48dc(ef_addr32 src, uint32_t count);
+ef_addr32 load_vertices_c48dc(ef_addr32 src, uint32_t count);
 
 /* Renderer stream entry points, all with one original stack argument and
  * RET 4. A future splice shim supplies the actual saved ESP (the word in
  * guest RAM at 0x159064); this remains a draft, not a drop-in guest ABI. */
 uint32_t renderer_stream_saved_esp(void);
-void guest_fn_d2a7c(ef_addr32 list, uint32_t count);
 void render_colour_stream_c49c4(ef_addr32 stream);
 void render_texture_stream_c4a50(ef_addr32 stream);
 void render_texture_stream_c4aeb(ef_addr32 stream);
@@ -6252,7 +6250,7 @@ void open_stream_369fc(uint32_t name, uint32_t mode);
 
 uint32_t print_matching_records_b2758(uint32_t x, uint32_t y, uint32_t max, uint32_t head_ptr, uint32_t out);
 
-void build_render_object_d2584(ef_addr32 list, uint32_t count);
+ef_addr32 build_render_object_d2584(ef_addr32 list, uint32_t count);
 
 void load_text_file_510d0(void);
 
@@ -6273,7 +6271,7 @@ int32_t setup_edge_step_1014a4(uint32_t out, uint32_t step, uint32_t p0, uint32_
 
 void project_vertices_fc8cc(uint32_t count, uint32_t list);
 
-void build_textured_object_d2634(ef_addr32 list, uint32_t count);
+ef_addr32 build_textured_object_d2634(ef_addr32 list, uint32_t count);
 ef_addr32 build_atlas_textured_object_d2a7c(ef_addr32 list, uint32_t count);
 
 void add_dirty_rect_e51c4(uint32_t a, uint32_t c, uint32_t b, uint32_t d, uint32_t add);
@@ -6428,11 +6426,11 @@ void advance_projectile_8de9c(int32_t id);
 
 void draw_displaced_span_ffe78(void);
 
-void build_render_list_d2500(uint32_t list, uint32_t count);
-void build_render_list_d2704(uint32_t list, uint32_t count);
+ef_addr32 build_render_list_d2500(uint32_t list, uint32_t count);
+ef_addr32 build_render_list_d2704(uint32_t list, uint32_t count);
 
-void build_render_list_d2c84(uint32_t list, uint32_t count);
-void build_render_list_d2d7c(uint32_t list, uint32_t count);
+ef_addr32 build_render_list_d2c84(uint32_t list, uint32_t count);
+ef_addr32 build_render_list_d2d7c(uint32_t list, uint32_t count);
 
 void advance_view_queue_91c98(void);
 
@@ -8483,24 +8481,32 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux fill_rect_clipped_cec00 modify [eax ebx ecx edx esi edi]
 #pragma aux draw_text_font0_dd788 modify [eax ebx ecx edx esi edi ebp]
 #pragma aux draw_cursor_ticks_5c9d4 modify [eax edx edi]
-#pragma aux put_block2_feddc modify [eax ebx ecx esi]
-#pragma aux select_shade_table_c47e0 modify [eax ebx ecx]
-#pragma aux load_vertices_c48dc parm [esi] [ecx] modify [eax ecx esi edi]
+#pragma aux put_block2_feddc parm [esi] [ebx] [ecx] modify exact [eax ebx ecx esi]
+#pragma aux select_shade_table_c47e0 parm [edi] value [ebx] modify exact [eax ebx ecx]
+#pragma aux load_vertices_c48dc parm [esi] [ecx] value [esi] modify [eax ecx edi]
 #pragma aux bsearch_10d9e3 modify [eax ebx ecx edx esi]
-#pragma aux build_render_object_d2584 parm [esi] [ecx] modify [ecx esi]
-#pragma aux build_textured_object_d2634 parm [esi] [ecx] modify [ecx esi]
-#pragma aux project_if_outside_c46f8 modify [eax ebx ecx edx esi edi]
-#pragma aux split_words_10e08d modify [eax ecx esi edi]
-#pragma aux build_render_list_d2500 parm [esi] [ecx] modify [ecx esi]
-#pragma aux build_render_list_d2704 parm [esi] [ecx] modify [ecx esi]
-#pragma aux build_render_list_d2c84 modify [eax ecx esi]
-#pragma aux build_render_list_d2d7c parm [esi] [ecx] modify [ecx esi]
+#pragma aux build_render_object_d2584 parm [esi] [ecx] value [esi] modify [ecx]
+#pragma aux build_textured_object_d2634 parm [esi] [ecx] value [esi] modify [ecx]
+#pragma aux project_if_outside_c46f8 parm [eax] [ebx] value [eax] modify [ebx ecx edx]
+#pragma aux split_words_10e08d parm [esi] [edi] [ecx] modify exact [eax ecx esi edi]
+#pragma aux build_render_list_d2500 parm [esi] [ecx] value [esi] modify [ecx]
+#pragma aux build_render_list_d2704 parm [esi] [ecx] value [esi] modify [ecx]
+#pragma aux build_render_list_d2c84 parm [esi] [ecx] value [esi] modify [ecx]
+#pragma aux build_render_list_d2d7c parm [esi] [ecx] value [esi] modify [ecx]
 #pragma aux guest_fn_88ff8_x modify [eax edx edi]
 #pragma aux angle_between_88ff8 modify [eax edx edi]
-#pragma aux set_dos_vector_11d614 modify [eax ebx ecx]
+#pragma aux set_dos_vector_11d614 parm [eax] [ebx] [ecx] modify exact [eax ebx ecx]
 #pragma aux bitstream_read_bits_10dc0d modify [eax ecx esi]
-#pragma aux render_vertex_list_c8c78 modify [eax ebx ecx edx esi edi]
-#pragma aux patch_view_shift_dc34e modify [eax ebx]
+#pragma aux render_vertex_list_c8c78 parm [esi] [ecx] modify [eax ebx ecx edx esi edi ebp]
+#pragma aux lookup_named_widget_pair_a46f0 parm [esi] [eax] [edx] value [eax] modify [edx esi]
+#pragma aux divide_table_entries_c5409 parm [eax] [esi] modify exact [eax ebx ecx edx]
+#pragma aux multiply_table_entries_c5441 parm [eax] [esi] modify exact [eax ebx ecx edx ebp]
+#pragma aux project_relative_point_c89cc parm [ebx] [esi] [edi] value [edi] modify exact [eax ecx edx edi]
+#pragma aux project_offset_point_c89f4 parm [ebx] [esi] [edi] value [edi] modify exact [eax ecx edx edi]
+#pragma aux swap_buffers_ded60 parm [esi] [edi] [ecx] modify exact [eax ecx edx esi edi]
+#pragma aux divmod_store_ea49a parm [eax] [edx] [esi] modify exact [eax edx]
+#pragma aux put_pixel_fedcc parm [esi] [ebx] [ecx] modify exact [eax ebx ecx]
+#pragma aux patch_view_shift_dc34e parm [eax] [ebx] modify exact [eax ebx]
 #pragma aux project_three_vertices_c7408 modify [eax ebx ecx edx esi edi ebp]
 #pragma aux combine_records_negated_ef942 modify [eax esi]
 #pragma aux dispatch_word_c5e56 modify [eax esi]
@@ -8774,7 +8780,7 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux draw_scaled_outline_c9a98 parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux draw_centered_outline_c9cac parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
 #pragma aux draw_indexed_arc_c9734 parm routine [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
-#pragma aux guest_fn_d2a7c parm [esi] [ecx] modify [ecx esi]
+#pragma aux build_atlas_textured_object_d2a7c parm [esi] [ecx] value [esi] modify [ecx]
 #pragma aux rotate_view_test_160122 parm routine [] value [eax] modify [eax ebx ecx edx]
 #pragma aux rotate_view_test_160156 parm routine [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_10d63b parm routine [] value [eax] modify [eax ebx ecx edx esi edi ebp]

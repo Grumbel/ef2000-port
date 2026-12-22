@@ -76,5 +76,5 @@ void draw_quad_curve_fd164(uint32_t shift, uint32_t control, uint32_t end, uint3
     EF_U16(out) = (uint16_t)end;
     EF_U16(out + 2u) = (uint16_t)(end >> 16);
     out += 4u;
-    guest_fn_c8c78_si(CURVE_POINTS, (out - CURVE_POINTS) >> 2);
+    render_vertex_list_c8c78(CURVE_POINTS, (out - CURVE_POINTS) >> 2);
 }

@@ -355,7 +355,6 @@ void guest_fn_6b54c(ef_addr32 a0) { (void)lower_object_limit(a0); }
 void guest_fn_10e4dd_s(uint32_t a0, uint32_t a1, uint32_t a2) { (void)eval_binary_record_10e4dd(a0, a1, a2); }
 ef_addr32 guest_fn_b3f58_id(uint32_t a0) { return lookup_id_b3f58(a0); }
 void guest_fn_d1f88_x(void) { set_resource_addresses_d1f88(); }
-void guest_fn_c8c78_si(ef_addr32 a0, uint32_t a1) { render_vertex_list_c8c78(a0, a1); }
 void guest_fn_1ff0c_x(int32_t a0, int32_t a1, int32_t a2) { draw_fuel_gauges_1ff0c(a0, a1, a2); }
 void guest_fn_2065c_x(int32_t a0, int32_t a1, int32_t a2, int32_t a3, uint32_t a4) { draw_engine_gauge_2065c(a0, a1, a2, a3, a4); }
 void guest_fn_387e0_x(uint32_t a0, uint32_t a1) { draw_dial_387e0(a0, a1); }

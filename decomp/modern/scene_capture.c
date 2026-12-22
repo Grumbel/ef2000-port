@@ -83,8 +83,8 @@ uint8_t ef_original_clip_segment_points_d299c(uint32_t a, uint32_t b, ef_addr32 
 uint8_t ef_original_clip_line_to_viewport(ef_addr32 endpoints);
 void ef_original_forward_record_cf788(ef_addr32 record);
 void ef_original_draw_patterned_line_10d188(ef_addr32 ends);
-void ef_original_put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour);
-void ef_original_put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour);
+void ef_original_put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour_ch);
+void ef_original_put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour_ch);
 void ef_original_draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x);
 void ef_original_rebuild_clip_planes_ce354(void);
 void ef_original_set_scene_angles(int16_t x, int16_t y, int16_t z);
@@ -712,22 +712,22 @@ void draw_patterned_line_10d188(ef_addr32 ends)
         ef_original_draw_patterned_line_10d188(ends);
 }
 
-void put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour)
+void put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour_ch)
 {
     if (recording())
-        record_square(find_point((int16_t)x, (int16_t)row), 1.0f, (uint8_t)colour,
+        record_square(find_point((int16_t)x, (int16_t)row), 1.0f, (uint8_t)(colour_ch >> 8),
                       current_scale());
     else
-        ef_original_put_pixel_fedcc(row, x, colour);
+        ef_original_put_pixel_fedcc(row, x, colour_ch);
 }
 
-void put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour)
+void put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour_ch)
 {
     if (recording())
-        record_square(find_point((int16_t)x, (int16_t)row), 2.0f, (uint8_t)colour,
+        record_square(find_point((int16_t)x, (int16_t)row), 2.0f, (uint8_t)(colour_ch >> 8),
                       current_scale());
     else
-        ef_original_put_block2_feddc(row, x, colour);
+        ef_original_put_block2_feddc(row, x, colour_ch);
 }
 
 void draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x)
