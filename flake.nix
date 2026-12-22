@@ -347,12 +347,14 @@
         buildPhase = ''
           runHook preBuild
           mkdir -p objects
-          for module in decomp/src/*.c; do
-            name="$(basename "$module" .c)"
-            $CC -std=c11 -O2 -g -DEF_DECOMP_NATIVE=1 \
-              -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
-              -Idecomp/include -c "$module" -o "objects/$name.o"
-          done
+          # As in decompWatcom, compile the independent modules in parallel.
+          export CC
+          printf '%s\0' decomp/src/*.c | \
+            xargs -0 -P "''${NIX_BUILD_CORES:-1}" -n 1 sh -c '
+              name="$(basename "$1" .c)"
+              exec $CC -std=c11 -O2 -g -DEF_DECOMP_NATIVE=1 \
+                -fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections \
+                -Idecomp/include -c "$1" -o "objects/$name.o"' sh
           $AR rcs libef2000-decomp.a objects/*.o
           runHook postBuild
         '';
