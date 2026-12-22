@@ -248,13 +248,13 @@ void reset_flags_35144(void)
     guest_fn_a4d90(0x00182f4cu);
 }
 
-/* 0x35ab8, 113 bytes. */
-void select_screen_35ab8(void)
+/* 0x35ab8, 113 bytes. Show the text for the session kind in the widget. */
+void select_screen_35ab8(ef_addr32 widget)
 {
     uint8_t mode = EF_U8(0x00125846u);
     uint32_t text;
     if (mode == 2) {
-        guest_fn_e1e6c(0x00130fc8u, 0);
+        wrap_text_lines_e1e6c(widget, 0x00130fc8u, 0);
     } else if (mode == 1) {
         uint8_t variant = EF_U8(0x0012584bu);
         if (variant == 1)
@@ -263,7 +263,7 @@ void select_screen_35ab8(void)
             text = 0x00132155u;
         else
             text = 0x00132171u;
-        guest_fn_e1e6c(text, 0);
+        wrap_text_lines_e1e6c(widget, text, 0);
         EF_U16(0x00125835u) = EF_U8(0x001a666bu);
         EF_U8(0x00125837u) = 0;
         EF_U8(0x00125838u) = 0;

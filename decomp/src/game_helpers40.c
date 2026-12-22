@@ -151,9 +151,9 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
             if (EF_U8(owner + 0x20u) == 1)
                 value = (uint32_t)((int32_t)EF_U32(unit + 0x14u) >> 16);
         }
-        guest_fn_76b30(roster, i, value);
+        attach_object_link_child(roster, (int16_t)value, i);
     }
-    guest_fn_76b30(roster, 7, 0xffu);
+    attach_object_link_child(roster, 0xff, 7);
     leader = guest_fn_7489c((int32_t)EF_U32(formation + 0xdu) >> 16);
     if (leader != 0) {
         ef_addr32 owner = EF_U32(0x0019bb58u) + (uint32_t)(((int32_t)EF_U32(leader + 0x26u) >> 16) * 0xca);
@@ -162,7 +162,7 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
         if ((uint32_t)((int32_t)EF_U32(leader + 0x14u) >> 16) != current) {
             uint16_t word = EF_U16(owner + (uint32_t)EF_U8(leader + 0x2au) * 2u + 0x52u);
 
-            guest_fn_76b30(roster, 7, (uint32_t)(int32_t)(int16_t)word);
+            attach_object_link_child(roster, (int16_t)word, 7);
         }
     }
 }

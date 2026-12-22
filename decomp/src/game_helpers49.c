@@ -118,7 +118,7 @@ void load_record_table_8fe58(void)
     int16_t i = 0;
 
     clear_blocks_8fe30();
-    guest_fn_8fd70(buf, 0x0012db7cu, 0x0018aa98u);
+    build_path_8fd70(buf, 0x0012db7cu, 0x0018aa98u, 0x0018aa98u);
     {
         int16_t size = (int16_t)guest_callptr_eax_ret_x(
             EF_U32(0x00132ab4u), buf);

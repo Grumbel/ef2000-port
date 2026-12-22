@@ -250,5 +250,5 @@ void show_menu_value_8018c(int16_t item, uint32_t value)
     if (kind == 0xe)
         return;
     clamped = value < 0x7fu ? value : 0x7fu;
-    guest_fn_7fbec(kind, 1, (uint32_t)(int32_t)item, clamped);
+    ui_dispatch_indexed_control(kind, (int32_t)item, 1, (int32_t)clamped);
 }

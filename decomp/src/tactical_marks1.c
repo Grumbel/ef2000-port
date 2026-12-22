@@ -330,7 +330,7 @@ void draw_indicator_22f28(uint32_t index)
     int32_t idx = (int16_t)index;
     uint32_t rec = (uint32_t)(idx * 10);
     int32_t px, py;
-    if (guest_fn_cd7f0((int32_t)(EF_U32(rec + 0x127a9du) >> 24)) == 0u)
+    if (guest_fn_cd7f0(EF_S32(rec + 0x127a9du) >> 24) == 0u)
         return;
     if (EF_U8(0x001a81d8u + (uint32_t)(idx - (idx > 2 ? 5 : 0))) == 0u)
         return;
@@ -338,7 +338,7 @@ void draw_indicator_22f28(uint32_t index)
     guest_fn_387e0_x(EF_U16(0x00127d3cu), EF_U16(0x00127d40u));
     px = (int32_t)EF_S16(rec + 0x127a9eu) / 4 + (int32_t)EF_S16(rec + 0x127a9au);
     py = (int32_t)EF_S16(rec + 0x127a9cu) * 3 / 8 + (int32_t)EF_S16(rec + 0x127a98u);
-    guest_fn_38be8_x(EF_U32(rec + 0x127a9du) >> 24, (int32_t)(int16_t)py, (int32_t)(int16_t)px);
+    guest_fn_38be8_x((uint32_t)(EF_S32(rec + 0x127a9du) >> 24), (int32_t)(int16_t)py, (int32_t)(int16_t)px);
 }
 
 /* 0x5c8e0, 242 bytes. Walk the 12-byte point table at 0x1fd098 from the current index (0x20f19a) backwards in steps of n = remaining/50 + 1, projecting each point with 0x15c0ea and drawing a line between consecutive visible projections; stores the last projection at *out. Returns 0 when nothing is left to draw, else 1. */

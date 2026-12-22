@@ -428,7 +428,6 @@ void EF_CDECL draw_tactical_coordinate_marker(uint8_t mark, uint32_t mode,
 int32_t draw_tactical_item_metric(ef_addr32 item); /* 0x594a4 EAX */
 void draw_tactical_coordinates(int16_t x, int16_t y, uint32_t aux); /* 0x59420 AX/DX/EBX */
 void update_position_bin(void); /* 0x66ac8 */
-uint16_t bin_coordinate_to_slot(int32_t coordinate); /* 0x663a4 EAX, EDX=0 */
 void report_tactical_object_action(ef_addr32 object); /* 0x741f0 EAX */
 void notify_tactical_action(int32_t index, uint32_t action); /* 0x9e508 EAX/EDX */
 ef_addr32 build_status_description(ef_addr32 suffix); /* 0x7a3b0 EAX */
@@ -706,8 +705,6 @@ ef_addr32 next_scene_node_with_active_children(ef_addr32 node); /* 0x907f0, EAX 
 ef_addr32 lookup_scene_node(int16_t index);
 void steer_formation_member_38284(int16_t index); /* 0x38284 AX */
 void notify_scene_owner(int16_t index); /* 0x3739c, signed AX */
-void dispatch_scene_node_direct(int16_t index, int16_t event, uint8_t code); /* 0x90124 */
-void dispatch_scene_node_external(int16_t index, int16_t event, uint8_t code); /* 0x55e1c */
 void visit_scene_node_standard(ef_addr32 node); /* 0x9021c */
 void visit_scene_node_extended(ef_addr32 node); /* 0x90378 */
 
@@ -745,7 +742,6 @@ void clear_paired_object_marks(int16_t index); /* 0x68c18, AX */
 void copy_navigation_record(ef_addr32 target, ef_addr32 source); /* 0x9d749, EAX/EDX */
 int16_t check_special_object_grid_link(int16_t index); /* 0x6aa70, AX -> AX */
 uint8_t dispatch_object_grid_link(int16_t index, int16_t linked); /* 0x6abac, AX/EDX -> AL */
-void clear_object_pair_reference(int16_t root, int16_t other, int32_t sentinel); /* 0xe7c50, EAX/EBX/EDX */
 
 /* Buffer cursor / planar lookup and indexed-object identity helpers. */
 void check_buffer_capacity(void); /* 0x7a480, no inputs */
@@ -1745,7 +1741,7 @@ uint8_t check_files_343dc(void);
 void compact_table_3458c(void);
 void scan_entries_34f30(void);
 void reset_flags_35144(void);
-void select_screen_35ab8(void);
+void select_screen_35ab8(ef_addr32 widget);
 void copy_counts_35bb8(void);
 void sync_list_363c4(void);
 uint8_t any_accepts_37d3c(int16_t index);
@@ -1842,7 +1838,6 @@ void guest_fn_dd370(uint32_t a, uint32_t b, uint32_t c, ef_addr32 d); /* 0xdd370
 void guest_fn_de580(ef_addr32 p); /* 0xde580 */
 uint32_t load_shape_de864(ef_addr32 name); /* 0xde864 */
 void guest_fn_e1730(void); /* 0xe1730 */
-void guest_fn_e1e6c(ef_addr32 text, uint32_t flag); /* 0xe1e6c */
 
 /* game_state_helpers3.c */
 void run_timed_events_3cf08(void);
@@ -2291,7 +2286,7 @@ void call_edd49_a455b(uint32_t incoming);
 ef_addr32 apply_a4cb4_a4d90(ef_addr32 key);
 ef_addr32 apply_a4b80_a4db0(ef_addr32 key);
 ef_addr32 apply_a5ef8_a6018(ef_addr32 key);
-ef_addr32 enable_found_widget_a7318(ef_addr32 key);
+ef_addr32 enable_found_widget_a7318(ef_addr32 root, ef_addr32 name);
 uint32_t first_link_a75fc(ef_addr32 object);
 ef_addr32 default_path_a7b70(void);
 uint32_t read_counter_b3d68(void);
@@ -2326,7 +2321,6 @@ uint8_t disable_x87_emulator_10e7b5(uint32_t offset, uint32_t selector); /* 0x10
 #ifdef __WATCOMC__
 #pragma aux disable_x87_emulator_10e7b5 parm [eax] [edx] value [al] modify exact [eax edx]
 #endif
-ef_addr32 guest_fn_a78bc(ef_addr32 key); /* 0xa78bc EAX -> EAX */
 uint32_t guest_fn_bc4da(ef_addr32 key, uint32_t extra); /* 0xbc4da EAX/EDX -> EAX */
 void guest_fn_cbcc5(uint32_t value, ef_addr32 buffer, uint32_t base); /* 0xcbcc5 EAX/EDX/EBX */
 void guest_fn_d16d0(uint32_t value, uint32_t mode); /* 0xd16d0 EAX/EDX */
@@ -2467,7 +2461,6 @@ void guest_fn_b3d00(void); /* 0xb3d00 */
 void guest_fn_d76f4(uint32_t value, uint32_t flags); /* 0xd76f4 EAX/EDX */
 void guest_fn_802ac(uint32_t value); /* 0x802ac EAX */
 uint32_t guest_fn_d771c(uint32_t value); /* 0xd771c EAX -> EAX */
-void guest_fn_7fbec(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x7fbec EAX/EDX/EBX/ECX */
 void guest_fn_878c8(ef_addr32 node); /* 0x878c8 EAX */
 void guest_fn_725dc(int32_t unit); /* 0x725dc EAX */
 void park_on_carrier_725dc(int16_t object); /* 0x725dc, carrier_deck.c */
@@ -2720,7 +2713,6 @@ void apply_params_message_566b4(ef_addr32 message);
 void forward_command_message_572b4(ef_addr32 message);
 void send_table_entry_573d0(int16_t index, uint8_t value);
 void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y);
-void guest_fn_900c0(int32_t id, uint32_t a, int32_t b); /* 0x900c0 EAX/EDX/EBX */
 
 /* game_helpers20.c */
 ef_addr32 find_named_entry_81354(ef_addr32 key);
@@ -3249,7 +3241,6 @@ void reset_target_state_65960(void);
 uint8_t is_valid_target_6a82c(int16_t first, int16_t second);
 void fade_palette_76948(void);
 void report_formation_76f58(uint32_t roster, ef_addr32 formation);
-void guest_fn_76b30(uint32_t roster, uint32_t slot, uint32_t value); /* 0x76b30 EAX/EDX/EBX */
 
 /* game_helpers41.c */
 void select_chord_mode_5488(void);
@@ -3646,7 +3637,6 @@ void publish_entry_position_8f930(void);
 void fade_effect_slots_8fc24(void);
 void name_formation_units_8fcec(int16_t player);
 void load_record_table_8fe58(void);
-void guest_fn_8fd70(ef_addr32 buffer, ef_addr32 a, ef_addr32 b); /* 0x8fd70 EAX/EDX/EBX */
 uint16_t guest_fn_8fdb8(ef_addr32 record); /* 0x8fdb8 EAX -> AX */
 uint32_t guest_fn_81354(ef_addr32 text); /* 0x81354 EAX */
 
@@ -4246,7 +4236,6 @@ void guest_fn_ac7c0_w(void); /* 0xac7c0 */
 void guest_fn_ac0e0_w(void); /* 0xac0e0 */
 void guest_fn_ac408_w(uint32_t text); /* 0xac408 EAX */
 uint32_t guest_fn_ac5f8_w(uint32_t a); /* 0xac5f8 EAX -> EAX */
-void guest_fn_e9a24_w(uint32_t a, uint32_t b); /* 0xe9a24 cdecl */
 
 /* leaf_helpers5.c */
 uint8_t probe_data_file_a2948(uint8_t key);
@@ -4615,7 +4604,6 @@ uint8_t forward_cursor_vector_845c0(void);
 void latch_scene_camera_944f4(void);
 void guest_fn_842b4_x(void); /* 0x842b4 */
 void guest_fn_84394_x(uint32_t vec, uint32_t dx, uint32_t bx); /* 0x84394 EAX/EDX/EBX */
-void guest_fn_c8d30_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s); /* 0xc8d30 EAX/EDX/EBX/ECX + stack */
 
 /* game_helpers73.c */
 void step_letter_table_11d44(void);
@@ -4705,7 +4693,6 @@ uint8_t scene_record_unset_940e0(void);
 #endif
 uint32_t real_mode_to_linear_9c1bb(uint32_t seg_off);
 void apply_stream_value_5ca60(void);
-int32_t guest_fn_86f7c_x(uint32_t a, uint32_t b); /* 0x86f7c EAX/EDX -> EAX */
 void guest_fn_5c9d4_x(uint32_t a, uint32_t b); /* 0x5c9d4 EAX/EDX */
 
 /* game_helpers78.c */
@@ -7782,7 +7769,6 @@ void fill_mission_overview_9820(void); /* 0x9820, campaign_briefing.c */
 void draw_target_zoom_b69c(void); /* 0xb69c, campaign_briefing.c */
 void fill_mission_brief_9ea0(void); /* 0x9ea0, campaign_briefing.c */
 void mpSamCoverage(ef_addr32 widget); /* 0x4d920 */
-ef_addr32 show_named_widget_a7318(ef_addr32 root, ef_addr32 name); /* 0xa7318 EAX/EDX, EAX widget, EDX clobbered */
 uint32_t set_widget_bit6_r(ef_addr32 widget, uint8_t value); /* 0xa739c EAX/DL, EAX result, EDX clobbered */
 uint32_t show_widget_a7588_r(ef_addr32 widget, ef_addr32 text); /* 0xa7588 EAX/EDX, EAX result */
 uint32_t mpMission2Click(ef_addr32 widget); /* 0x4f3e0 */

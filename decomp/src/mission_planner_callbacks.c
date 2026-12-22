@@ -120,13 +120,13 @@ void mpFlyMission(ef_addr32 widget)
         return;
     }
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e78u, (int32_t)slot); /* "t%d" */
-    show_named_widget_a7318(list, ef_guest_address(name));
+    enable_found_widget_a7318(list, ef_guest_address(name));
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e7cu, (int32_t)slot); /* "s%d" */
-    show_named_widget_a7318(list, ef_guest_address(name));
+    enable_found_widget_a7318(list, ef_guest_address(name));
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e80u, (int32_t)slot); /* "l%d" */
-    show_named_widget_a7318(list, ef_guest_address(name));
+    enable_found_widget_a7318(list, ef_guest_address(name));
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e84u, (int32_t)slot); /* "w%d" */
-    show_named_widget_a7318(list, ef_guest_address(name));
+    enable_found_widget_a7318(list, ef_guest_address(name));
     g_atc_selected_slot = (uint8_t)slot;
 }
 
@@ -519,7 +519,7 @@ void mpSetWindows(void)
 	enable_widget_a72d8(find_widget_checked_a78bc(widget, 0x00184a18u)); /* "mp_strike" */
 	widget = find_named_or_abort_a46cc(0x00184a24u); /* "mp_strike_list" */
 	activate_widget_a4cb4(EF_U8(widget + 0x10u));
-	show_named_widget_a7318(widget, 0x00184a34u); /* "ewr_site" */
+	enable_found_widget_a7318(widget, 0x00184a34u); /* "ewr_site" */
 	widget = find_named_or_abort_a46cc(0x00184a40u); /* "mp_map" */
 	activate_widget_a4cb4(EF_U8(widget + 0x10u));
 	*(float *)ef_guest_memory_ptr(PLANNER_SCALE) = (float)((*(double *)ef_guest_memory_ptr(widget + 0x9fu) + *(double *)ef_guest_memory_ptr(0x00184ab0u))
@@ -922,7 +922,7 @@ void mpUpdateMap(ef_addr32 widget)
 			list = find_named_or_abort_a46cc(MP_TARGET_LIST);
 			activate_widget_a4cb4(EF_U8(list + 0x10u));
 			clear_children_dirty(list);
-			show_named_widget_a7318(list, 0x00184b7cu); /* "1" */
+			enable_found_widget_a7318(list, 0x00184b7cu); /* "1" */
 			widget = find_widget_checked_a78bc(list, 0x00184b7cu);
 			mpSamCoverage(widget);
 		}

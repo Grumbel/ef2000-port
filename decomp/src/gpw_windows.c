@@ -55,12 +55,12 @@ uint32_t onopenCurrentMission(ef_addr32 root)
 {
     uint32_t result;
 
-    show_named_widget_a7318(root, g_ground_effects_enabled != 0u ? 0x00187f44u  /* "geffecty" */
+    enable_found_widget_a7318(root, g_ground_effects_enabled != 0u ? 0x00187f44u  /* "geffecty" */
                                                                  : 0x00187f50u); /* "geffectn" */
-    show_named_widget_a7318(root, g_mission_difficulty != 0u ? 0x00187eecu  /* "high" */
+    enable_found_widget_a7318(root, g_mission_difficulty != 0u ? 0x00187eecu  /* "high" */
                                                              : 0x00187ee8u); /* "low" */
-    show_named_widget_a7318(root, 0x00187f10u);          /* "defweapyes" */
-    result = show_named_widget_a7318(root, 0x00187f5cu); /* "revweapno" */
+    enable_found_widget_a7318(root, 0x00187f10u);          /* "defweapyes" */
+    result = enable_found_widget_a7318(root, 0x00187f5cu); /* "revweapno" */
     if (g_mission_option_word == 0u || g_socket_pending_ready != 0u) {
         set_widget_bit6_r(find_widget_checked_a78bc(root, 0x00187f68u), 1u); /* "defweapno" */
         result = set_widget_bit6_r(find_widget_checked_a78bc(root, 0x00187f04u), 1u); /* "revweapyes" */

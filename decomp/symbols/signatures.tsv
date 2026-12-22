@@ -1071,7 +1071,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0003458c	compact_table_3458c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003458c (71 bytes); Compact the four-entry dword table at 0x13577c: an empty entry shifts the later ones down.; callers 345e8@34695,345e8@346fc,34bcc@34c43; docs/compiler-abi.md
 0x00034f30	scan_entries_34f30			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00034f30 (97 bytes); ; callers 34f94@34ff6; docs/compiler-abi.md
 0x00035144	reset_flags_35144			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00035144 (85 bytes); ; callers none direct; docs/compiler-abi.md
-0x00035ab8	select_screen_35ab8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00035ab8 (113 bytes); ; callers none direct; docs/compiler-abi.md
+0x00035ab8	select_screen_35ab8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00035ab8 (113 bytes); ; callers none direct; docs/compiler-abi.md
 0x00035bb8	copy_counts_35bb8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00035bb8 (78 bytes); ; callers 35cfc@35d1e; docs/compiler-abi.md
 0x000363c4	sync_list_363c4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000363c4 (80 bytes); Walk the list from dword 0x19f320 (next at +0x21), toggling each node by the flag bytes at 0x19f318.; callers 36438@364f6,36438@3652a,36438@365e9; docs/compiler-abi.md
 0x00037d3c	any_accepts_37d3c	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00037d3c (76 bytes); True when 0x37cdc, or 0x37c64 for any subitem, accepts the index.; callers 37eac@37f7b; docs/compiler-abi.md
@@ -1302,7 +1302,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000a4d90	apply_a4cb4_a4d90	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a4d90 (29 bytes); ; callers 4738@4856,487c@48d7,487c@48e1; docs/compiler-abi.md
 0x000a4db0	apply_a4b80_a4db0	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a4db0 (29 bytes); ; callers 487c@4917,487c@4921,494c@49e8; docs/compiler-abi.md
 0x000a6018	apply_a5ef8_a6018	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a6018 (29 bytes); ; callers 5110@51c6,ba5c@bbab,bfcc@c4aa; docs/compiler-abi.md
-0x000a7318	enable_found_widget_a7318	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7318 (15 bytes); ; callers 362c4@362f4,362c4@36300,362c4@3630c; docs/compiler-abi.md
+0x000a7318	enable_found_widget_a7318	EAX:ef_addr32,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,esi,edi,ebp	0	Original 0x000a7318 (15 bytes); ; callers 362c4@362f4,362c4@36300,362c4@3630c; docs/compiler-abi.md
 0x000a75fc	first_link_a75fc	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a75fc (8 bytes); ; callers 4c50@4c66; docs/compiler-abi.md
 0x000a7b70	default_path_a7b70		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a7b70 (16 bytes); ; callers a81e4@a8243,a9878@a9882,a99c0@a99f2; docs/compiler-abi.md
 0x000b3d68	read_counter_b3d68		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000b3d68 (9 bytes); ; callers 3d4b0@3d729; docs/compiler-abi.md
@@ -1454,7 +1454,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00077088	assign_slot_77088	EAX:ef_addr32,DL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00077088 (74 bytes); ; callers 770d4@772a7; docs/compiler-abi.md
 0x0007ae0c	map_value_7ae0c	EAX:int32_t,EDX:int32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007ae0c (123 bytes); Read the 16-bit value at wrapped (a, b) of the 0x190x0x190 two-plane map.; callers 7bb00@7bb2c; docs/compiler-abi.md
 0x0007f7dc	squared_distance_7f7dc	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007f7dc (115 bytes); Squared distance between a vector (>>8, 16-bit) and the origin at 0x21444c.; callers 7ef14@7f103,7ef14@7f1bc; docs/compiler-abi.md
-0x0008018c	show_menu_value_8018c	AX:int16_t,EDX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008018c (87 bytes); ; callers 3122c@314fe,94d08@94f51; docs/compiler-abi.md
+0x0008018c	show_menu_value_8018c	AX:int16_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	Original 0x0008018c (87 bytes); ; callers 3122c@314fe,94d08@94f51; docs/compiler-abi.md
 0x0001f0c8	load_resource_1f0c8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001f0c8 (52 bytes); ; callers 5f60@5f84; docs/compiler-abi.md
 0x0002d894	set_owner_pair_2d894	AX:int16_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		ebx,ecx,edx,esi,edi,ebp	8	Original 0x0002d894 (54 bytes); Store two words in the owner record and refresh it.; callers 2b1f4@2b2fe,2b1f4@2b358; docs/compiler-abi.md
 0x00034a04	show_status_34a04			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00034a04 (52 bytes); ; callers 33630@33e6c; docs/compiler-abi.md
@@ -1823,7 +1823,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00065960	reset_target_state_65960			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00065960 (202 bytes); Reset the target-tracking state.; callers 5f60@5f75,5fd8@5fe3; docs/compiler-abi.md
 0x0006a82c	is_valid_target_6a82c	AX:int16_t,DX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006a82c (207 bytes); True when the second unit is a valid hostile target for the first.; callers 6a8fc@6a95b,6aeb4@6af2b,6aeb4@6afa6; docs/compiler-abi.md
 0x00076948	fade_palette_76948			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00076948 (213 bytes); Fade the 256-entry palette towards white by the fade counter.; callers 76370@765d8; docs/compiler-abi.md
-0x00076f58	report_formation_76f58	EAX:uint32_t,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00076f58 (218 bytes); Report the formation members and leader to the roster function 0x76b30.; callers 77088@770c9; docs/compiler-abi.md
+0x00076f58	report_formation_76f58	EAX:uint32_t,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original 0x00076f58 (218 bytes); Report the formation members and leader to the roster function 0x76b30.; callers 77088@770c9; docs/compiler-abi.md
 0x00005488	select_chord_mode_5488			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00005488 (389 bytes); Pick the mode value from which row/column button pair is pressed.; callers 5630@566e; docs/compiler-abi.md
 0x00016d60	count_down_slots_16d60	EAX:ef_addr32,DL:uint8_t,BX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00016d60 (255 bytes); Count down the 20 three-byte slots of the given kind by the given amount.; callers 15b7c@15eab,16588@168a2,16e60@16f72; docs/compiler-abi.md
 0x00016e60	resolve_flight_duel_16e60	EAX:uint32_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	Original 0x00016e60 (1105 bytes); callers 168d8; docs/compiler-abi.md
@@ -4064,7 +4064,6 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0004f608	mpClickATC	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
 0x000a7588	show_widget_a7588_r	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0xa7588; EAX result as left by 0xa6d00/0xa66cc (or the null widget); used where the caller returns it
 0x0007cad4	onopenCurrentMission	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; EAX root, EAX out from the last 0xa7318/0xa739c call; GUI open callback
-0x000a7318	show_named_widget_a7318	EAX:ef_addr32,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,esi,edi,ebp	0	Original 0xa7318 (15 bytes): EDX = 0xa78bc(root, name), 0xa72d8(widget), EAX = widget; EDX left as the widget
 0x000a739c	set_widget_bit6_r	EAX:ef_addr32,DL:uint8_t	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0xa739c (48 bytes) modifies DL/DH; EAX = 0 for a null widget, the widget when byte 0x41f2e5 is set, else the 0xa5ef8 result
 0x0007cb70	gpwTurnXPlane	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; EAX widget, scratch; GUI click callback (dispatch sites discard EAX)
 0x0007d138	RedrawEnemyView	EAX:ef_addr32		ebx,edx,edi	0	Original pushes EBX EDX EDI only; ECX/ESI/EBP follow the callees (0x9125c does not promise ECX); GUI redraw callback

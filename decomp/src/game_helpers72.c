@@ -34,7 +34,8 @@ void latch_scene_camera_944f4(void)
     EF_U32(0x00214448u) = EF_U32(0x001a5bf0u);
     EF_U32(0x00214450u) = EF_U32(0x001a5be8u);
     request_scene_pair((int16_t)(-(int32_t)EF_U16(0x00127d3cu)), 0);
-    guest_fn_c8d30_x(EF_U32(0x002117b0u) << 8, EF_U32(0x002117b4u) << 8, EF_U32(0x002117b8u) << 8,
-                     (uint32_t)(-(EF_S32(0x00127d3au) >> 16)), 0x3c);
+    rotate_offset_c8d30(EF_U32(0x002117b0u) << 8, EF_U32(0x002117b4u) << 8, EF_U32(0x002117b8u) << 8,
+                     (uint32_t)(-(EF_S32(0x00127d3au) >> 16)),
+                        (uint32_t)(-(EF_S32(0x00127d3cu) >> 16)), 0x3c);
     set_scene_angles((int16_t)(-(int32_t)EF_U16(0x00127d3cu)), (int16_t)(-(int32_t)EF_U16(0x00127d3eu)), 0);
 }

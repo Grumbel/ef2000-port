@@ -193,7 +193,6 @@ addr	reason
 0x0006e0b0	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,edx, C reads eax,ecx,edx); fix the register declaration before linking
 0x000748f4	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,edx, C reads eax,ecx,edx); fix the register declaration before linking
 0x0007af60	abi_check --inputs: C reads different entry registers than the original (reads ebx,ecx,edx, C reads eax); fix the register declaration before linking
-0x0008018c	abi_check --inputs: C reads different entry registers than the original (reads edx, C reads eax); fix the register declaration before linking
 0x00085420	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx, C reads eax,esi); fix the register declaration before linking
 0x00092254	abi_check --inputs: C reads different entry registers than the original (reads edx, C reads eax); fix the register declaration before linking
 0x000a46f0	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax,ebx,edx); fix the register declaration before linking
@@ -323,7 +322,6 @@ addr	reason
 0x000942cc	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xdc850: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x00094370	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xdc850: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x00094484	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x129526: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000944f4	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1629f4: Invalid instruction (UC_ERR_INSN_INVALID); keep original pending triage
 0x00094948	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x159064: original 0x78, patched 0x58; keep original pending triage
 0x000955c0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x2014cbb: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x00095704	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x159094: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage

@@ -61,7 +61,7 @@ int32_t draw_tactical_item_metric(ef_addr32 item)
 void update_position_bin(void)
 {
     int32_t coordinate = (int32_t)g_position_bin_packed >> 16;
-    int16_t index = (int16_t)bin_coordinate_to_slot(coordinate);
+    int16_t index = (int16_t)find_next_unit_663a4((uint32_t)coordinate, 0u);
     uint16_t stored = index < 0 ? 0x00ffu : (uint16_t)index;
     g_position_bin_packed = (g_position_bin_packed & 0xffffu) |
                             ((uint32_t)stored << 16);

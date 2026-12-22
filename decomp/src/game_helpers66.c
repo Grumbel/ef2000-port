@@ -25,7 +25,7 @@ void clear_named_references_8ef38(ef_addr32 object)
     for (i = 0; i < 9; i++) {
         int16_t v = (int16_t)load_shape_de864(names[i]);
 
-        clear_object_pair_reference((int16_t)(EF_S32(object + 0x1eu) >> 16), (int16_t)(0x15u + i), v);
+        set_page_word_e7c50((int16_t)(EF_S32(object + 0x1eu) >> 16), (uint16_t)v, (int16_t)(0x15u + i));
     }
 }
 

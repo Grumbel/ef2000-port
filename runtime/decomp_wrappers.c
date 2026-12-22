@@ -21,14 +21,6 @@ uint8_t guest_parser_next_character(void) { return read_buffered_char(); }
 int32_t guest_convert_parser_integer(ef_addr32 text) { return parse_int(text); }
 void guest_parser_line_overflow(ef_addr32 message) { guest_callptr1_x(g_gui_error_hook, message); }
 
-/* 0xa7318: find the widget NAME of ROOT and enable it (EAX ROOT, EDX NAME). */
-ef_addr32 show_named_widget_a7318(ef_addr32 root, ef_addr32 name)
-{
-    ef_addr32 widget = find_widget_checked_a78bc(root, name);
-    enable_widget_a72d8(widget);
-    return widget;
-}
-
 /* 0xa739c with its EAX result; every caller discards it. */
 uint32_t set_widget_bit6_r(ef_addr32 widget, uint8_t value)
 {
@@ -445,7 +437,6 @@ void guest_fn_8f9c(int32_t a0) { run_unit_slots_8f9c(a0); }
 uint32_t guest_fn_8fdf0(int32_t a0) { return find_entry_by_id_8fdf0(a0); }
 void guest_fn_8fe4(int32_t a0, uint32_t a1) { assign_table_slot_8fe4(a0, a1); }
 ef_addr32 guest_fn_8ffe8(int32_t a0) { return lookup_scene_node(a0); }
-void guest_fn_900c0(int32_t a0, uint32_t a1, int32_t a2) { dispatch_scene_node_event(a0, a1, a2); }
 uint32_t guest_fn_92668(void) { return select_target_object_92668(); }
 void guest_fn_955c0_x(int32_t a0, int32_t a1, int32_t a2, int32_t a3, int32_t a4) { setup_camera_955c0(a0, a1, a2, a3, a4); }
 void guest_fn_95704_x(int32_t a0, int32_t a1, int32_t a2, int32_t a3, int32_t a4) { setup_external_view_95704(a0, a1, a2, a3, a4); }
@@ -601,15 +592,11 @@ void guest_fn_257d0(uint8_t a0) { run_break_stage_257d0(a0); }
 void guest_fn_25c98(uint8_t a0) { run_attack_stage_25c98(a0); }
 void guest_fn_294ec(int16_t a0) { fire_unit_weapons_294ec(a0); }
 double guest_fn_6a5f0_x(int32_t a0, int32_t a1) { return indexed_object_distance(a0, a1); }
-void guest_fn_76b30(uint32_t a0, uint32_t a1, uint32_t a2) { attach_object_link_child(a0, a1, a2); }
 int16_t check_special_object_grid_link(int16_t a0) { return advance_to_nearby_object_6aa70(a0); }
 /* The alias lists EAX, EBX, EDX: the word index arrives second, the value third. */
-void clear_object_pair_reference(int16_t a0, int16_t a1, int32_t a2) { set_page_word_e7c50(a0, (uint16_t)a2, a1); }
 void copy_navigation_record(ef_addr32 a0, ef_addr32 a1) { (void)copy_string_9d749(a0, a1); }
 void dispatch_indexed_object_event(int16_t a0, int16_t a1, int32_t a2, int32_t a3, int32_t a4) { draw_object_entries_46168(a0, a1, a2, a3, a4); }
 uint8_t dispatch_object_grid_link(int16_t a0, int16_t a1) { return assign_unit_object_6abac(a0, a1); }
-void dispatch_scene_node_direct(int16_t a0, int16_t a1, uint8_t a2) { apply_slot_result_90124(a0, a1, a2); }
-void dispatch_scene_node_external(int16_t a0, int16_t a1, uint8_t a2) { send_object_params_55e1c(a0, a1, a2); }
 void emit_command_packet(const uint8_t * a0, uint32_t a1) { append_packet_a3f74(ef_guest_address(a0), a1); }
 int32_t evaluate_scene_metric(int32_t a0, ef_addr32 a1, ef_addr32 a2) { return cell_distance_at_7b16c(a0, a1, a2); }
 uint8_t external_grid_link_matches(int16_t a0, uint8_t a1) { return unit_has_id_2db64(a0, a1); }

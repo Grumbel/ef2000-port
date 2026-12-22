@@ -139,7 +139,6 @@ static double stack_double(uint32_t low, uint32_t high)
 }
 
 /* BEGIN GENERATED */
-uint16_t bin_coordinate_to_slot(int32_t coordinate) { return (uint16_t)find_next_unit_663a4((uint32_t)coordinate, 0u); }
 /* 0xc4654 takes three stack angles, the first at [ESP+4]. */
 void configure_scene_angles(int16_t z, int16_t y, int16_t x)
 {
@@ -206,7 +205,6 @@ uint32_t guest_fn_7b2f4_4(int32_t a, int32_t b, int32_t c, uint32_t d) { return 
 void guest_fn_7e7e0_w(uint32_t a, uint32_t b) { (void)forward_or_stop(0x0007e7e0u, a, b, 0u, 0u); }
 uint8_t guest_fn_8ecdc_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0) { return scan_neighbours_8ecdc(a, b, c, d, s0); }
 /* The only caller (0x8fe58) loads ECX = EBX = the third argument. */
-void guest_fn_8fd70(ef_addr32 buffer, ef_addr32 a, ef_addr32 b) { build_path_8fd70(buffer, a, b, b); }
 uint16_t guest_fn_a1858_x(int32_t id, uint32_t arg) { (void)arg; return record_flag_bits56((int16_t)id); }
 void guest_fn_a1b54_w(uint32_t a, uint32_t b, uint32_t c) { (void)forward_or_stop(0x000a1b54u, a, b, c, 0u); }
 /* 0xa4470: checked square root, domain code 3. Negative operands and NaN
@@ -226,7 +224,6 @@ void guest_fn_c4654_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
     (void)a;
     set_params_and_run_c4654(0, 0, 0, 0, d, c, b);
 }
-void guest_fn_c8d30_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s) { native_menu_boundary(0x000c8d30u); }
 uint32_t guest_fn_d0b68(ef_addr32 a, uint32_t b) { (void)b; init_bounds_d0b68(a); return 0; }
 void guest_fn_d0dbc(ef_addr32 record, uint32_t value, uint32_t scale) { (void)scale; update_scene_angle_second(record, (uint16_t)value); }
 void guest_fn_d0fb8(ef_addr32 record, uint32_t value, uint32_t flag) { (void)flag; update_scene_angle_third(record, (uint16_t)value); }
@@ -258,7 +255,6 @@ void guest_fn_e7a7c_x(void)
 {
     build_rotation_matrix_e7a7c(EF_U32(0x001590a8u), EF_U32(0x001590acu), EF_U32(0x001590b0u));
 }
-void guest_fn_e9a24_w(uint32_t a, uint32_t b) { native_menu_boundary(0x000e9a24u); }
 void guest_fn_e9b38_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4) { rotate_add_words_e9b38(0, 0, 0, 0, s0, s1, s2, s3, s4); }
 void guest_fn_e9e7c_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
 { euler_to_matrix_e9e7c(obj, native_pair_double(s0, s1), native_pair_double(s2, s3), native_pair_double(s4, s5)); }
@@ -293,7 +289,6 @@ void guest_set_scale_pair_x(uint32_t value) { set_scale_pair_c486c(0, 0, 0, 0, v
 void guest_fn_d86e0_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { (void)c; (void)d; draw_horizon_d86e0(a, b); }
 void guest_fn_dc334_s(uint32_t a, uint32_t b) { set_view_shift_dc334(0u, 0u, 0u, 0u, a, b); }
 void guest_fn_5c7dc_w(uint32_t a) { (void)a; refresh_map_label_5c7dc(); }
-int32_t guest_fn_86f7c_x(uint32_t a, uint32_t b) { native_menu_boundary(0x00086f7cu); return 0; }
 void EF_CDECL guest_fn_a4342_plain(ef_addr32 destination, ef_addr32 format) { native_menu_boundary(0x000a4342u); }
 void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch) { direction_vector_88fb4(out, 0u, 0u, 0u, heading, pitch); }
 void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out) { rotation_matrix_88e98(0u, 0u, 0u, 0u, heading, pitch, bank, out); }

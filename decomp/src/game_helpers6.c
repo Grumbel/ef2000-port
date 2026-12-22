@@ -106,8 +106,8 @@ void show_menu_item_802e0(int16_t item)
 {
     if (EF_U8(0x0012b070u) == 0 || item == 0x47)
         return;
-    guest_fn_7fbec(0xa, 0, (uint32_t)(int32_t)item,
-                   guest_fn_d771c(EF_U32(EF_U32(0x001f9078u) + (uint32_t)((int32_t)item * 4))));
+    ui_dispatch_indexed_control(0xa, (int32_t)item, 0,
+                                (int32_t)guest_fn_d771c(EF_U32(EF_U32(0x001f9078u) + (uint32_t)((int32_t)item * 4))));
 }
 
 /* 0x80314, 62 bytes. */
@@ -117,7 +117,7 @@ void show_menu_item_80314(void)
         return;
     if ((guest_fn_d7594(0xd) & 0xffu) == 0)
         return;
-    guest_fn_7fbec(0xd, 0, 0xf, EF_U32(0x0012b07cu));
+    ui_dispatch_indexed_control(0xd, 0xf, 0, EF_S32(0x0012b07cu));
 }
 
 /* 0x815b4, 64 bytes. Find the 8-byte entry whose two words match those at pointer. */

@@ -123,7 +123,7 @@ void request_entry_details_a334c(uint16_t index)
 
     if ((EF_U8(EF_U32(0x001368bcu + (uint32_t)id * 4u) + 0x1cu) & 1) == 1) {
         EF_U16(0x00137174u) = id;
-        guest_fn_e9a24_w(0x21, 0x00137176u);
+        copy_blocks_e9a24(0x21, EF_U32(0x001368bcu + (uint32_t)id * 4u), 0x00137176u);
         issue_request_a3e50(0x00137174u, 0x23, 4);
     }
 }

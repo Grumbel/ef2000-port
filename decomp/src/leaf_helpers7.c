@@ -92,8 +92,8 @@ uint32_t real_mode_to_linear_9c1bb(uint32_t seg_off)
 void apply_stream_value_5ca60(void)
 {
     uint32_t local;
-    int32_t r = guest_fn_86f7c_x(9, (uint32_t)(uintptr_t)&local);
+    int32_t r = query_projected_object_position(9, ef_guest_address(&local), 9);
 
     if (r >= 0)
-        guest_fn_5c9d4_x((uint32_t)(uintptr_t)&local, (uint32_t)r);
+        guest_fn_5c9d4_x(ef_guest_address(&local), (uint32_t)r);
 }

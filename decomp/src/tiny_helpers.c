@@ -110,10 +110,10 @@ ef_addr32 apply_a5ef8_a6018(ef_addr32 key)
     return object;
 }
 
-/* 0xa7318, 15 bytes. */
-ef_addr32 enable_found_widget_a7318(ef_addr32 key)
+/* 0xa7318, 15 bytes. Find the widget NAME of ROOT and enable it. */
+ef_addr32 enable_found_widget_a7318(ef_addr32 root, ef_addr32 name)
 {
-    ef_addr32 widget = guest_fn_a78bc(key);
+    ef_addr32 widget = find_widget_checked_a78bc(root, name);
 
     enable_widget_a72d8(widget);
     return widget;

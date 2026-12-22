@@ -1395,13 +1395,6 @@ uint8_t texture_byte_fs(uint32_t offset)
 }
 
 /* Sound device helpers used by show_menu_value_8018c. */
-void guest_fn_7fbec(uint32_t channel, uint32_t loops, uint32_t sample, uint32_t volume)
-{
-    /* The recovered dispatch signature takes EBX before EDX. */
-    ui_dispatch_indexed_control((uint8_t)channel, (int32_t)sample,
-                                (int32_t)loops, (int32_t)volume);
-}
-
 uint8_t guest_fn_d70a0(uint32_t value)
 {
     return (uint8_t)claim_device_slot_d70a0((uint8_t)value);

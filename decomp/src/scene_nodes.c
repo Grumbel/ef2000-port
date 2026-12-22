@@ -53,9 +53,9 @@ void dispatch_scene_node_event(int16_t index, int16_t event, uint8_t code)
     if (address != 0) {
         ef_scene_node *node = scene_node(address);
         if (g_world_grid_mode != 0 && node->subkind != g_world_grid_marker) {
-            dispatch_scene_node_external(index, event, code);
+            send_object_params_55e1c(index, code, (uint16_t)event);
         } else {
-            dispatch_scene_node_direct(index, event, code);
+            apply_slot_result_90124(index, code, (uint16_t)event);
             node->event_state = 5;
         }
     }

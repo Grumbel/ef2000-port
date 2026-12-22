@@ -255,7 +255,10 @@ def read_x87_state(cpu, sentinel, stack):
 
 
 def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
-            function_size, flat_segments=False, interrupt_stubs=None, compare_x87_stack=False):
+            function_size, flat_segments=False, interrupt_stubs=None, compare_x87_stack=False,
+            setup=None, timeout=0):
+    """Run one scenario. SETUP(cpu) may install further hooks before the run;
+    TIMEOUT limits it to that many microseconds (0: no limit)."""
     # Deferred so pure unit tests do not require Python Unicorn installed.
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_32, UC_HOOK_MEM_WRITE, UC_HOOK_MEM_READ, UC_HOOK_BLOCK
     from unicorn.x86_const import UC_X86_REG_EIP, UC_X86_REG_EFLAGS
@@ -359,8 +362,10 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
         port_writes.append((port, size, value & ((1 << (8 * size)) - 1)))
 
     cpu.hook_add(_UC_HOOK_INSN, port_write, None, 1, 0, UC_X86_INS_OUT)
+    if setup is not None:
+        setup(cpu)
     try:
-        cpu.emu_start(signature.address, sentinel, count=budget)
+        cpu.emu_start(signature.address, sentinel, timeout, budget)
     except Exception as error:
         ip = cpu.reg_read(UC_X86_REG_EIP)
         raise RuntimeError(f'{name}: guest fault at 0x{ip:x}: {error}') from error

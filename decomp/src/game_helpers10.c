@@ -34,7 +34,7 @@ void show_status_34a04(void)
     ef_addr32 widget = guest_fn_a46cc(0x00182e64u);
 
     if (widget != 0) {
-        guest_fn_e1e6c(0x00130ef6u, 0);
+        wrap_text_lines_e1e6c(widget, 0x00130ef6u, 0);
         guest_fn_a4cb4(EF_U8(widget + 0x10u));
         EF_U8(0x0019f59du) = 1;
     }
@@ -46,7 +46,7 @@ void show_status_34a38(void)
     ef_addr32 widget = guest_fn_a46cc(0x00182e64u);
 
     if (widget != 0) {
-        guest_fn_e1e6c(0x00130f14u, 0);
+        wrap_text_lines_e1e6c(widget, 0x00130f14u, 0);
         guest_fn_a4cb4(EF_U8(widget + 0x10u));
     }
 }
@@ -57,7 +57,7 @@ void show_status_34a68(void)
     ef_addr32 widget = guest_fn_a46cc(0x00182e64u);
 
     if (widget != 0) {
-        guest_fn_e1e6c(0x00130f35u, 0);
+        wrap_text_lines_e1e6c(widget, 0x00130f35u, 0);
         guest_fn_a4cb4(EF_U8(widget + 0x10u));
     }
 }

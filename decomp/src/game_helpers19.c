@@ -34,7 +34,7 @@ void apply_params_message_566b4(ef_addr32 message)
     EF_U8(0x00121ec6u) = EF_U8(message + 0xfu);
     EF_U8(0x00197c2eu) = EF_U8(message + 0x10u);
     if ((uint16_t)EF_U8(0x001a666bu) == EF_U16(object + 0x18u))
-        guest_fn_900c0((int16_t)EF_U16(message + 1u), EF_U8(message + 3u), (int16_t)EF_U16(message + 0x10u));
+        dispatch_scene_node_event((int16_t)EF_U16(message + 1u), (int16_t)EF_U16(message + 0x10u), EF_U8(message + 3u));
 }
 
 /* 0x572b4, 148 bytes. Forward a command message as packet 0x48/0x49/0x47 plus a closing 0x4a. */

@@ -5732,7 +5732,7 @@ void bind_unit_entry_76b80(uint32_t id)
     for (i = 0u; i < 3u; i++)
         EF_U16(tbl + slot * 25u + 0x13u + i * 2u) = 0xffu;
     for (i = 0u; i < 8u; i++)
-        attach_object_link_child(unit, i, 0xffu);
+        attach_object_link_child(unit, 0xff, i);
     EF_U8(tbl + slot * 25u) = EF_U8(unit + 0xe9u) == 0x21u ? 1u : 0u;
 }
 
@@ -10736,7 +10736,7 @@ void refresh_unit_roster_76e2c(uint32_t a, uint32_t b)
                 continue;
             if ((int16_t)EF_U16(row + (uint32_t)cl * 2u + 3u) != 0xff)
                 continue;
-            attach_object_link_child(u, cl, (uint32_t)(int32_t)(int16_t)EF_U16(crec + (uint32_t)ch * 2u + 0x50u));
+            attach_object_link_child(u, (int16_t)EF_U16(crec + (uint32_t)ch * 2u + 0x50u), cl);
             found = 1u;
             if (EF_U16(crec + (uint32_t)ch * 2u + 0x50u) == (uint32_t)((int32_t)g_grid_secondary_selector >> 16))
                 matched = 1u;
@@ -13781,7 +13781,7 @@ void label_box_5fc80(uint32_t entry)
     memcpy(&b, ef_guest_memory_ptr(0x00186072u), sizeof b);
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(sx - hw + 5), y, 0x0018604cu, a * b);
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(hw + sx - 0x1e), y, 0x00186064u, EF_U32(0x00197238u));
-    run_with_temp_state_5b288(0xfu, (uint16_t)sx, 0u, 0u);
+    run_with_temp_state_5b288(0xfu, (uint16_t)sx, (uint16_t)y, 0u);
 }
 
 /* 0x83200, 145 bytes. Convert the world point (EDX, EBX, ECX) to camera-relative 8.8 fixed point for OUT (EAX): subtract the camera dwords 0x1fcc14, 0x1fcc18, 0x1fcc1c, halve all three differences until none needs more than 16 bits, add the camera back and pass the values shifted left by 8 to 0x15c0ea (z, y, x order of the stack arguments, result pointer last). */

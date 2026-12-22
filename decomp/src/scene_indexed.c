@@ -114,9 +114,9 @@ void clear_paired_object_marks(int16_t index)
     g_object_pair_marks[index].option = 0;
     g_object_pair_marks[paired].option = 0;
     int16_t root = (int16_t)((uint32_t)g_object_pair_root_packed >> 16);
-    clear_object_pair_reference(root, index, -1);
+    set_page_word_e7c50(root, 0xffffu, index);
     /* The original reloads both the pairing and root from guest globals. */
     paired = g_object_paired_index_words[(int32_t)index + 1];
     root = (int16_t)((uint32_t)g_object_pair_root_packed >> 16);
-    clear_object_pair_reference(root, paired, -1);
+    set_page_word_e7c50(root, 0xffffu, paired);
 }
