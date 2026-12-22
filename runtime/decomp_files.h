@@ -23,6 +23,13 @@ void ef_decomp_files_end(void);
  * file in the data directory, which stays untouched. NULL NAME clears it. */
 int ef_decomp_files_override(const char *name, const void *data, size_t size);
 
+/* Also keep files the game writes in DIRECTORY, which is created on the first
+ * write, and prefer them to the data directory. FILTER may return a malloc'ed
+ * replacement for the bytes about to be saved (updating SIZE), or NULL.
+ * NULL DIRECTORY keeps writes in memory only. */
+typedef void *(*ef_decomp_save_filter)(const char *name, const void *data, size_t *size);
+int ef_decomp_files_saves(const char *directory, ef_decomp_save_filter filter);
+
 /* Probe-only uncompressed read: 1 read, 0 absent, -1 compressed/unsupported. */
 int ef_decomp_files_read_plain(uint32_t path, uint32_t dest, uint32_t length);
 

@@ -63,6 +63,108 @@ static void test_digital_audio(void)
         assert(block[i] == 0);
 }
 
+/* Write through the game's fopen/fwrite/fclose; CLOSE 0 stops mid-write. */
+static void game_write(const char *name, const char *text, int close)
+{
+    uint32_t stream, size = (uint32_t)strlen(text);
+    strcpy(ef_decomp_memory_span(0x3000u, 64), name);
+    memcpy(ef_decomp_memory_span(0x3100u, size), text, size);
+    stream = guest_fn_bc36a_w(0x3000u, 0x0018d530u);
+    assert(stream != 0);
+    assert(guest_fn_f1f5a(0x3100u, 1u, size, stream) == size);
+    if (close)
+        guest_fn_bc421(stream, stream - 1u, 0u);
+}
+
+static int game_reads(const char *name, const char *text)
+{
+    uint32_t stream, size = (uint32_t)strlen(text), got;
+    strcpy(ef_decomp_memory_span(0x3000u, 64), name);
+    if (!(stream = guest_fn_bc36a_w(0x3000u, 0x0018d52cu)))
+        return 0;
+    got = guest_fn_f1d90(0x3200u, 1u, 64u, stream);
+    guest_fn_bc421(stream, stream - 1u, 0u);
+    return got == size && memcmp(ef_decomp_memory_span(0x3200u, 64), text, size) == 0;
+}
+
+static void *upper_first(const char *name, const void *data, size_t *size)
+{
+    char *copy;
+    if (strcmp(name, "FILTER.CFG") != 0)
+        return NULL;
+    copy = malloc(*size);
+    assert(copy);
+    memcpy(copy, data, *size);
+    copy[0] = 'X';
+    return copy;
+}
+
+static void test_saves(void)
+{
+    char top[] = "/tmp/ef2000-saves-XXXXXX", game[64], saves[96], path[160], text[16] = {0};
+    FILE *file;
+    assert(mkdtemp(top));
+    snprintf(game, sizeof(game), "%s/game", top);
+    snprintf(saves, sizeof(saves), "%s/state/ef2000/saves", top);
+    assert(mkdir(game, 0700) == 0);
+    snprintf(path, sizeof(path), "%s/CAMPAIGN.CG", game);
+    file = fopen(path, "wb");
+    assert(file && fputs("original", file) >= 0 && fclose(file) == 0);
+    memcpy(ef_decomp_memory_span(0x0018d52cu, 3), "rb", 3);
+    memcpy(ef_decomp_memory_span(0x0018d530u, 3), "wb", 3);
+
+    /* Nothing is created before the first write. */
+    assert(ef_decomp_files_saves(saves, upper_first) == 0);
+    assert(ef_decomp_files_begin(game) == 0);
+    assert(game_reads("campaign.cg", "original"));
+    assert(access(saves, F_OK) != 0);
+    game_write("campaign.cg", "first", 1);
+    game_write("c:\\Sub\\new.cfg", "nested", 1);
+    game_write("FILTER.CFG", "abc", 1);
+    assert(game_reads("FILTER.CFG", "abc"));
+    game_write("..\\escape", "bad", 1);
+    snprintf(path, sizeof(path), "%s/state/ef2000/escape", top);
+    assert(access(path, F_OK) != 0);
+
+    /* A later session: overlay gone, saves found under any case. */
+    ef_decomp_files_end();
+    ef_decomp_files_override(NULL, NULL, 0);
+    assert(ef_decomp_files_begin(game) == 0);
+    assert(game_reads("Campaign.CG", "first"));
+    assert(game_reads("sub/NEW.cfg", "nested"));
+    assert(game_reads("filter.cfg", "Xbc"));
+    game_write("CAMPAIGN.cg", "second", 1);
+    /* The game stops in the middle of a write: the old save stays. */
+    game_write("campaign.cg", "par", 0);
+    ef_decomp_files_end();
+    ef_decomp_files_override(NULL, NULL, 0);
+    assert(ef_decomp_files_begin(game) == 0);
+    assert(game_reads("campaign.cg", "second"));
+
+    /* Without a saves directory the original data is what it was. */
+    assert(ef_decomp_files_saves(NULL, NULL) == 0);
+    assert(game_reads("campaign.cg", "original"));
+    game_write("campaign.cg", "memory", 1);
+    assert(game_reads("campaign.cg", "memory"));
+    ef_decomp_files_end();
+    ef_decomp_files_override(NULL, NULL, 0);
+    snprintf(path, sizeof(path), "%s/CAMPAIGN.CG", saves);
+    file = fopen(path, "rb");
+    assert(file && fread(text, 1, 15, file) == 6 && !strcmp(text, "second") && fclose(file) == 0);
+    assert(unlink(path) == 0);
+    snprintf(path, sizeof(path), "%s/FILTER.CFG", saves);
+    assert(unlink(path) == 0);
+    snprintf(path, sizeof(path), "%s/SUB/NEW.CFG", saves);
+    assert(unlink(path) == 0);
+    *strrchr(path, '/') = 0;
+    while (strlen(path) > strlen(top)) { /* SUB, saves, ef2000, state: no temporary left */
+        assert(rmdir(path) == 0);
+        *strrchr(path, '/') = 0;
+    }
+    snprintf(path, sizeof(path), "%s/CAMPAIGN.CG", game);
+    assert(unlink(path) == 0 && rmdir(game) == 0 && rmdir(top) == 0);
+}
+
 /* One entry with directory code '0' and extension code 'A'. The hash
  * of "0itemA" comes from the independent tools/did_archive.py reader. */
 static void test_archive_member(const char *directory)
@@ -1151,6 +1253,7 @@ static int run_tests(int argc, char **argv)
         assert(read_file_payload_size_b3b90(0x3000u) == 0u);
         test_archive_member(dirname);
         ef_decomp_files_end();
+        test_saves();
         ef_decomp_memory_release();
 
         /* The original callback concatenates the selected language prefix

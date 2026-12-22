@@ -4,7 +4,8 @@
 /* Read-only Linux bindings for the original game's five file-handle slots.
  * DOS paths are resolved under an explicit data root; guest pointers never
  * become native pointers, and no original game asset can be modified here.
- * Files the game writes live in an in-memory overlay for the session. */
+ * Files the game writes live in an in-memory overlay for the session, and
+ * in a separate saves directory when the caller names one. */
 
 #define _POSIX_C_SOURCE 200809L
 
@@ -15,6 +16,7 @@
 
 #include <ctype.h>
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <stdint.h>
@@ -39,6 +41,9 @@ static uint8_t *members[FILE_SLOTS];
 static char write_names[FILE_SLOTS][MAX_DOS_PATH];
 static int archives_enabled;
 static overlay_file overlay[OVERLAY_FILES];
+static char saves_path[PATH_MAX];
+static ef_decomp_save_filter saves_filter;
+static int saves_warned;
 
 void ef_decomp_files_enable_archives(void)
 {
@@ -46,22 +51,27 @@ void ef_decomp_files_enable_archives(void)
 }
 
 static int overlay_store(const char *name, const void *data, size_t size);
+static void save_file(const char *key, const void *data, size_t size);
 
-/* Closing a write stream keeps its contents in the overlay. */
-static void close_stream(unsigned int index)
+/* When the game closes a write stream, its contents are kept. A run that
+ * stops in the middle of a write discards them, so that a partial file
+ * never replaces a good one. */
+static void close_stream(unsigned int index, int keep)
 {
-    if (streams[index] && write_names[index][0]) {
+    if (streams[index] && write_names[index][0] && keep) {
         FILE *stream = streams[index];
         long size;
         uint8_t *data = NULL;
         if (fflush(stream) == 0 && fseek(stream, 0, SEEK_END) == 0 &&
             (size = ftell(stream)) >= 0 && fseek(stream, 0, SEEK_SET) == 0 &&
             (size == 0 || (data = (uint8_t *)malloc((size_t)size)) != NULL) &&
-            fread(data, 1, (size_t)size, stream) == (size_t)size)
+            fread(data, 1, (size_t)size, stream) == (size_t)size) {
             (void)overlay_store(write_names[index], data, (size_t)size);
+            save_file(write_names[index], data, (size_t)size);
+        }
         free(data);
-        write_names[index][0] = 0;
     }
+    write_names[index][0] = 0;
     if (streams[index])
         fclose(streams[index]);
     streams[index] = NULL;
@@ -79,7 +89,7 @@ void ef_decomp_files_end(void)
 {
     unsigned int index;
     for (index = 0; index < FILE_SLOTS; index++)
-        close_stream(index);
+        close_stream(index, 0);
     archives_enabled = 0;
     if (root_fd >= 0)
         close(root_fd);
@@ -229,16 +239,13 @@ static int open_override(const char *path)
 
 /* Skip a DOS drive prefix, but never permit '..', alternate streams or
  * symlinks to escape the explicitly selected directory. */
-static int open_dos_path(const char *path)
+static int open_under(int root, const char *path)
 {
     const char *cursor = path;
-    int directory, result = open_override(path);
-    if (result != -2)
-        return result;
-    result = -1;
+    int directory, result = -1;
     if (isalpha((unsigned char)cursor[0]) && cursor[1] == ':')
         cursor += 2;
-    directory = openat(root_fd, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    directory = openat(root, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     if (directory < 0)
         return -1;
 
@@ -285,6 +292,181 @@ finish:
     if (directory >= 0)
         close(directory);
     return result;
+}
+
+/* "a\\b" or "a/b": copy the next component; 0 at the end, -1 if invalid. */
+static int next_component(const char **path, char *name, size_t capacity)
+{
+    size_t length = 0;
+    while (**path == '\\' || **path == '/')
+        ++*path;
+    for (; **path && **path != '\\' && **path != '/'; ++*path) {
+        unsigned char c = (unsigned char)**path;
+        if (c < 32 || c == ':' || length + 1 >= capacity)
+            return -1;
+        name[length++] = (char)c;
+    }
+    name[length] = 0;
+    if (strcmp(name, "..") == 0 || strcmp(name, ".") == 0)
+        return -1;
+    return length != 0;
+}
+
+/* The spelling already used in DIRECTORY, else upper case as on DOS. */
+static void stored_name(int directory, char *name)
+{
+    DIR *entries = fdopendir(openat(directory, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC));
+    struct dirent *entry;
+    int found = 0;
+    while (entries && !found && (entry = readdir(entries)) != NULL)
+        if (ascii_same_name(name, entry->d_name)) {
+            strcpy(name, entry->d_name);
+            found = 1;
+        }
+    if (entries)
+        closedir(entries);
+    for (; !found && *name; name++)
+        if (*name >= 'a' && *name <= 'z')
+            *name = (char)(*name - 32);
+}
+
+/* Open the saves directory, creating it and its parents if asked. */
+static int open_saves(int create)
+{
+    const int flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC;
+    char path[PATH_MAX];
+    char *slash;
+    int fd;
+    if (!saves_path[0]) {
+        errno = ENOENT;
+        return -1;
+    }
+    fd = open(saves_path, flags);
+    if (fd >= 0 || errno != ENOENT || !create)
+        return fd;
+    strcpy(path, saves_path);
+    for (slash = path + 1; (slash = strchr(slash, '/')) != NULL; slash++) {
+        *slash = 0;
+        if (mkdir(path, 0700) != 0 && errno != EEXIST)
+            return -1;
+        *slash = '/';
+    }
+    if (mkdir(path, 0700) != 0 && errno != EEXIST)
+        return -1;
+    return open(path, flags);
+}
+
+/* Replace the file in one step: a full disk or a crash leaves the old one. */
+static int replace_file(int directory, const char *name, const void *data, size_t size)
+{
+    static const char temporary[] = ".ef2000-save.tmp";
+    const uint8_t *bytes = (const uint8_t *)data;
+    size_t written = 0;
+    int failed, error;
+    int fd = openat(directory, temporary,
+                    O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC | O_NOFOLLOW, 0600);
+    if (fd < 0)
+        return -1;
+    while (written < size) {
+        ssize_t n = write(fd, bytes + written, size - written);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+            break;
+        written += (size_t)n;
+    }
+    failed = written != size || fsync(fd) != 0;
+    error = errno;
+    if (close(fd) != 0 && !failed) {
+        failed = 1;
+        error = errno;
+    }
+    if (!failed && renameat(directory, temporary, directory, name) == 0)
+        return 0;
+    if (!failed)
+        error = errno;
+    unlinkat(directory, temporary, 0);
+    errno = error;
+    return -1;
+}
+
+static int write_save(const char *key, const void *data, size_t size)
+{
+    char name[NAME_MAX + 1], next[NAME_MAX + 1];
+    int more, result = -1, directory = open_saves(1);
+    if (directory < 0)
+        return -1;
+    errno = EINVAL;
+    if (next_component(&key, name, sizeof(name)) != 1) {
+        close(directory);
+        return -1;
+    }
+    while ((more = next_component(&key, next, sizeof(next))) == 1) {
+        int child;
+        stored_name(directory, name);
+        if (mkdirat(directory, name, 0700) != 0 && errno != EEXIST)
+            break;
+        child = openat(directory, name, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+        if (child < 0)
+            break;
+        close(directory);
+        directory = child;
+        strcpy(name, next);
+    }
+    if (more == 0) {
+        stored_name(directory, name);
+        result = replace_file(directory, name, data, size);
+    } else if (more < 0) {
+        errno = EINVAL;
+    }
+    more = errno;
+    close(directory);
+    errno = more;
+    return result;
+}
+
+static void save_file(const char *key, const void *data, size_t size)
+{
+    void *replacement = NULL;
+    if (!saves_path[0])
+        return;
+    if (saves_filter)
+        replacement = saves_filter(key, data, &size);
+    if (write_save(key, replacement ? replacement : data, size) != 0 && !saves_warned) {
+        fprintf(stderr, "ef2000-decomp: cannot save %s in %s: %s "
+                "(kept only until the game ends)\n", key, saves_path, strerror(errno));
+        saves_warned = 1;
+    }
+    free(replacement);
+}
+
+int ef_decomp_files_saves(const char *directory, ef_decomp_save_filter filter)
+{
+    saves_path[0] = 0;
+    saves_filter = NULL;
+    saves_warned = 0;
+    if (!directory)
+        return 0;
+    if (!directory[0] || strlen(directory) >= sizeof(saves_path))
+        return -1;
+    strcpy(saves_path, directory);
+    saves_filter = filter;
+    return 0;
+}
+
+/* This session's files first, then earlier saves, then the original data. */
+static int open_dos_path(const char *path)
+{
+    int saves, result = open_override(path);
+    if (result != -2)
+        return result;
+    if ((saves = open_saves(0)) >= 0) {
+        result = open_under(saves, path);
+        close(saves);
+        if (result >= 0)
+            return result;
+    }
+    return open_under(root_fd, path);
 }
 
 /* Keep loose files as overrides in the native data directory. */
@@ -372,9 +554,9 @@ int ef_decomp_files_read_raw(uint32_t name, uint32_t dest, uint32_t length)
 /* 0xbc36a: Watcom fopen wrapper, EAX pathname and EDX mode. Reads use
  * 'rb' (at the game's read-mode constant 0x18d52c). The data directory is
  * read-only: 'wb' (0x18d530: EF2000.CFG on quit, the custom mission
- * files, high scores) writes to an anonymous temporary file whose contents
- * replace the file in the session overlay on close, and any other write
- * mode fails like a write-protected DOS disk. */
+ * files, campaigns, high scores) writes to an anonymous temporary file whose
+ * contents go to the session overlay and the saves directory on close, and
+ * any other write mode fails like a write-protected DOS disk. */
 uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
 {
     const char *dos_path, *access;
@@ -416,7 +598,7 @@ uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
             return 0;
         stream = fmemopen(members[i], bytes, "rb");
         if (!stream) {
-            close_stream(i);
+            close_stream(i, 0);
             return 0;
         }
     } else {
@@ -481,5 +663,5 @@ void guest_fn_bc421(uint32_t stream, uint32_t index, uint32_t unused)
     if (unused != 0 || index >= FILE_SLOTS || stream != index + 1u)
         invalid_file_service("close mismatch");
     (void)get_stream(stream);
-    close_stream(index);
+    close_stream(index, 1);
 }

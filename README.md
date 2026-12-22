@@ -218,7 +218,16 @@ Windowed mode plays digital effects and speech through SDL by default,
 using the `SOUNDFX` and `SPEECH` settings in `EF2000.CFG`. Use `--sound off`
 to mute both. If SDL cannot open a playback device, the game continues
 silently. Headless runs disable audio and joystick input. Music remains
-disabled. All changes to the configuration stay in memory.
+disabled.
+
+The game directory is never modified. Campaigns, missions, high scores and
+settings that the game writes are kept in `$XDG_STATE_HOME/ef2000/saves/`
+(default `~/.local/state/ef2000/saves/`) and take precedence over the files
+of the installation. `--state-dir DIR` uses `DIR/saves` instead, `--no-save`
+keeps them only until the game ends. Settings that a run overrides, such as
+music or a missing joystick, are saved with their own value. Headless runs
+save only with `--state-dir`. Delete a file in `saves` to get the original
+one back.
 
 The *standalone decomp builds* now have distinct compilers, binaries, and apps:
 

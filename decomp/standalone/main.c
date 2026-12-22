@@ -7,6 +7,7 @@
 
 #if !defined(__WATCOMC__)
 #define _POSIX_C_SOURCE 200809L
+#define _XOPEN_SOURCE 700 /* realpath */
 #endif
 
 #include <stdio.h>
@@ -210,8 +211,12 @@ static void print_usage(FILE *out)
           "                       0 runs until the game stops)\n"
           "  --sound on|off       play configured effects and speech (default on in\n"
           "                       a window). Music is disabled.\n"
+          "  --state-dir DIR      keep saved games, settings, custom missions and high\n"
+          "                       scores in DIR/saves (default in a window:\n"
+          "                       $XDG_STATE_HOME/ef2000, else ~/.local/state/ef2000)\n"
+          "  --no-save            keep them only until the game ends\n"
           "  --original-config    probe the original driver setup with EF2000.CFG\n"
-          "                       unchanged. The file on disk is never modified.\n"
+          "                       unchanged; saves only with --state-dir\n"
           "  --probe NAME         run probe NAME (default: startup); --probe-NAME works too\n"
           "  --list-probes        list the probe names\n"
           "  --replay-call ADDR   lockstep replay (tools/native_lockstep.py): call\n"
@@ -299,22 +304,133 @@ static char *find_dos_file(const char *dir, const char *name)
     return result;
 }
 
-/* Only the virtual file changes. The hardware options are decimal
- * integers, optionally followed by a comma and a volume. */
-static int configure_devices(const char *data_dir, int axes, int audio)
+/* EF2000.CFG settings that depend on the host devices of this run. */
+static const char *const device_keys[] = {
+    "MUSIC", "SOUNDFX", "SPEECH", "CONTROL", "JOY_FACTOR", "STICK"
+};
+#define DEVICE_KEYS (sizeof(device_keys) / sizeof(device_keys[0]))
+
+/* The player's own value and the one this run uses instead. */
+typedef struct device_setting {
+    int forced;
+    long own, used;
+} device_setting;
+static device_setting device_settings[DEVICE_KEYS];
+static int device_axes, device_audio;
+
+static long device_value(size_t key, long old)
 {
-    static const char *const keys[] = {
-        "MUSIC", "SOUNDFX", "SPEECH", "CONTROL", "JOY_FACTOR", "STICK"
-    };
-    char *path = find_dos_file(data_dir, "EF2000.CFG");
+    const char *name = device_keys[key];
+    long value = 0;
+    if (device_audio && (!strcmp(name, "SOUNDFX") || !strcmp(name, "SPEECH")))
+        value = old;
+    if (!strcmp(name, "CONTROL"))
+        value = device_axes != 0;
+    if (!strcmp(name, "JOY_FACTOR"))
+        value = device_axes && !old ? 100 : old;
+    if (!strcmp(name, "STICK")) {
+        value = old;
+        if (device_axes && device_axes < 4)
+            value &= ~(2 | 16); /* throttle and hat */
+        if (device_axes && device_axes < 3)
+            value &= ~4; /* rudder */
+    }
+    if (old != value) {
+        device_settings[key].forced = 1;
+        device_settings[key].own = old;
+        device_settings[key].used = value;
+    }
+    return value;
+}
+
+/* A setting the player did not change is saved with its own value. */
+static long own_value(size_t key, long written)
+{
+    const device_setting *setting = &device_settings[key];
+    return setting->forced && written == setting->used ? setting->own : written;
+}
+
+/* Pass the integer of each device setting in TEXT (NUL-terminated) through
+ * VALUE_OF: 1 with a malloc'ed copy, 0 if nothing changed, -1 on failure.
+ * An optional comma and volume after the integer stay as they are. */
+static int rewrite_settings(const char *text, size_t size, long (*value_of)(size_t, long),
+                            char **result, size_t *length)
+{
+    size_t i, line, copied = 0;
+    int changed = 0, failed;
+    FILE *output = open_memstream(result, length);
+    if (!output)
+        return -1;
+    for (line = 0; line < size; ) {
+        for (i = 0; i < DEVICE_KEYS; ++i) {
+            size_t n = strlen(device_keys[i]);
+            const char *start = text + line + n;
+            char *end;
+            long old, value;
+            if (strncasecmp(text + line, device_keys[i], n) != 0)
+                continue;
+            start += strspn(start, " \t");
+            if (*start != '=')
+                continue;
+            ++start;
+            start += strspn(start, " \t");
+            if (*start == '\r' || *start == '\n')
+                break;
+            old = strtol(start, &end, 10);
+            if (end == start)
+                break;
+            value = value_of(i, old);
+            if (old != value) {
+                fwrite(text + copied, 1, (size_t)(start - text) - copied, output);
+                fprintf(output, "%ld", value);
+                copied = (size_t)(end - text);
+                changed = 1;
+            }
+            break;
+        }
+        line += strcspn(text + line, "\r\n") + 1;
+    }
+    fwrite(text + copied, 1, size - copied, output);
+    failed = ferror(output);
+    if (fclose(output) || failed) {
+        free(*result);
+        return -1;
+    }
+    if (!changed)
+        free(*result);
+    return changed;
+}
+
+/* Settings forced for this run's devices do not reach the saved file. */
+static void *filter_save(const char *name, const void *data, size_t *size)
+{
+    char *text, *result = NULL;
+    size_t length;
+    int changed;
+    if (strcasecmp(name, "EF2000.CFG") != 0 || !(text = (char *)malloc(*size + 1)))
+        return NULL;
+    memcpy(text, data, *size);
+    text[*size] = 0;
+    changed = rewrite_settings(text, *size, own_value, &result, &length);
+    free(text);
+    if (changed <= 0)
+        return NULL;
+    *size = length;
+    return result;
+}
+
+/* Fit the settings to this run's devices. Only the virtual file changes.
+ * Settings the game saved earlier take precedence. */
+static int configure_devices(const char *data_dir, const char *saves_dir, int axes, int audio)
+{
+    char *path = saves_dir ? find_dos_file(saves_dir, "EF2000.CFG") : NULL;
     FILE *input;
     char *text = NULL;
     long size;
-    size_t i, line, length, copied = 0;
+    size_t length;
     char *config = NULL;
-    FILE *output;
-    int changed = 0;
-    if (!path)
+    int changed;
+    if (!path && !(path = find_dos_file(data_dir, "EF2000.CFG")))
         return 0;
     input = fopen(path, "rb");
     free(path);
@@ -329,60 +445,64 @@ static int configure_devices(const char *data_dir, int axes, int audio)
     }
     fclose(input);
     text[size] = 0;
-    output = open_memstream(&config, &length);
-    if (!output) {
-        free(text);
-        return -1;
+    device_axes = axes;
+    device_audio = audio;
+    changed = rewrite_settings(text, (size_t)size, device_value, &config, &length);
+    if (changed > 0) {
+        if (ef_decomp_files_override("EF2000.CFG", config, length) != 0)
+            changed = -1;
+        free(config);
     }
-    for (line = 0; line < (size_t)size; ) {
-        for (i = 0; i < sizeof(keys) / sizeof(keys[0]); ++i) {
-            size_t n = strlen(keys[i]);
-            if (strncasecmp(text + line, keys[i], n) != 0)
-                continue;
-            char *start = text + line + n;
-            start += strspn(start, " \t");
-            if (*start != '=')
-                continue;
-            ++start;
-            start += strspn(start, " \t");
-            char *end;
-            if (*start == '\r' || *start == '\n')
-                break;
-            long old = strtol(start, &end, 10);
-            if (end == start)
-                break;
-            long value = 0;
-            if (audio && (!strcmp(keys[i], "SOUNDFX") || !strcmp(keys[i], "SPEECH")))
-                value = old;
-            if (!strcmp(keys[i], "CONTROL"))
-                value = axes != 0;
-            if (!strcmp(keys[i], "JOY_FACTOR"))
-                value = axes && !old ? 100 : old;
-            if (!strcmp(keys[i], "STICK")) {
-                value = old;
-                if (axes && axes < 4)
-                    value &= ~(2 | 16); /* throttle and hat */
-                if (axes && axes < 3)
-                    value &= ~4; /* rudder */
-            }
-            if (old != value) {
-                fwrite(text + copied, 1, (size_t)(start - text) - copied, output);
-                fprintf(output, "%ld", value);
-                copied = (size_t)(end - text);
-                changed = 1;
-            }
-            break;
-        }
-        line += strcspn(text + line, "\r\n") + 1;
-    }
-    fwrite(text + copied, 1, (size_t)size - copied, output);
-    int failed = ferror(output);
-    if (fclose(output) || failed ||
-        (changed && ef_decomp_files_override("EF2000.CFG", config, length) != 0))
-        changed = -1;
-    free(config);
     free(text);
     return changed;
+}
+
+/* STATE_DIR/saves, by default under $XDG_STATE_HOME/ef2000. The other
+ * runners keep their own files beside it. NULL if there is no home. */
+static char *saves_directory(const char *state_dir)
+{
+    const char *parts[2] = { state_dir, "" };
+    size_t size;
+    char *path;
+    if (!state_dir) {
+        parts[0] = getenv("XDG_STATE_HOME");
+        parts[1] = "/ef2000";
+        if (!parts[0] || parts[0][0] != '/') {
+            parts[0] = getenv("HOME");
+            parts[1] = "/.local/state/ef2000";
+            if (!parts[0] || parts[0][0] != '/')
+                return NULL;
+        }
+    }
+    size = strlen(parts[0]) + strlen(parts[1]) + sizeof("/saves");
+    if ((path = (char *)malloc(size)) != NULL)
+        snprintf(path, size, "%s%s/saves", parts[0], parts[1]);
+    return path;
+}
+
+/* Whether PATH, which need not exist yet, is DIR or lies below it. */
+static int is_inside(const char *path, const char *dir)
+{
+    struct stat root, st;
+    char *copy, *slash, *real;
+    int inside = 0;
+    if (stat(dir, &root) != 0 || !(copy = strdup(path)))
+        return 0;
+    while (!(real = realpath(copy, NULL)) && (slash = strrchr(copy, '/')) != NULL &&
+           slash != copy)
+        *slash = 0;
+    free(copy);
+    if (!real)
+        real = realpath(".", NULL);
+    while (real && !inside) {
+        inside = stat(real, &st) == 0 && st.st_dev == root.st_dev && st.st_ino == root.st_ino;
+        slash = strrchr(real, '/');
+        if (!slash || slash[1] == 0)
+            break;
+        slash[slash == real] = 0;
+    }
+    free(real);
+    return inside;
 }
 
 static int standalone_main(int argc, char **argv)
@@ -391,7 +511,9 @@ static int standalone_main(int argc, char **argv)
     const char *probe_type = NULL, *value;
     int self_test_only = 0, original_config = 0, options_done = 0, i;
     static frame_dump dump;
-    char *found_image = NULL;
+    char *found_image = NULL, *saves_dir = NULL;
+    const char *state_dir = NULL;
+    int no_save = 0;
     unsigned long time_limit = 600u, scale = 4u;
     int headless = 0, time_limit_given = 0;
     int joystick_index = -1, axes = 0, sound = 1, audio = 0;
@@ -425,6 +547,14 @@ static int standalone_main(int argc, char **argv)
             self_test_only = 1;
         } else if (strcmp(arg, "--original-config") == 0) {
             original_config = 1;
+        } else if (strcmp(arg, "--no-save") == 0) {
+            no_save = 1;
+        } else if ((matched = option_value(argc, argv, &i, "--state-dir", &value)) != 0) {
+            if (matched < 0 || !*value)
+                return usage_error("--state-dir needs a directory", NULL);
+            if (state_dir)
+                return usage_error("--state-dir given twice", NULL);
+            state_dir = value;
         } else if ((matched = option_value(argc, argv, &i, "--sound", &value)) != 0) {
             if (matched < 0 || (strcmp(value, "on") && strcmp(value, "off")))
                 return usage_error("--sound needs on or off", NULL);
@@ -640,8 +770,27 @@ static int standalone_main(int argc, char **argv)
         printf("EF2000 decomp bootstrap (%s)\n", EF_BUILD_PLATFORM);
         printf("Original image mapped: %u initialized bytes, BSS through 0x%08x\n",
                info.initialized_size, info.bss_end);
+        /* Automated headless runs save only where they are told to. */
+        if (startup_run && !no_save && (state_dir || (!headless && !original_config))) {
+            const char *problem = NULL;
+            if (!(saves_dir = saves_directory(state_dir)))
+                problem = "no absolute XDG_STATE_HOME or HOME";
+            else if (is_inside(saves_dir, data_dir ? data_dir : image_dir))
+                problem = "the directory is inside the game directory";
+            else if (ef_decomp_files_saves(saves_dir, filter_save) != 0)
+                problem = "path too long";
+            if (problem) {
+                fprintf(stderr, "ef2000-decomp: saves are kept only until the game ends: %s\n",
+                        problem);
+                free(saves_dir);
+                saves_dir = NULL;
+            } else {
+                printf("Saves: %s\n", saves_dir);
+            }
+        }
         if (startup_run && !original_config) {
-            int changed = configure_devices(data_dir ? data_dir : image_dir, axes, audio);
+            int changed = configure_devices(data_dir ? data_dir : image_dir, saves_dir,
+                                            axes, audio);
             if (changed < 0) {
                 fprintf(stderr, "ef2000-decomp: cannot read EF2000.CFG in %s\n",
                         data_dir ? data_dir : image_dir);
@@ -1029,6 +1178,8 @@ static int standalone_main(int argc, char **argv)
         free(image_dir);
         free(found_image);
         ef_decomp_files_override(NULL, NULL, 0);
+        ef_decomp_files_saves(NULL, NULL);
+        free(saves_dir);
         ef_decomp_memory_release();
         return 0;
     }
