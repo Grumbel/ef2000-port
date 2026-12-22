@@ -798,3 +798,33 @@ void guest_mode_36_hook(uint32_t first, uint32_t second)
 uint32_t guest_fn_106708_t(uint32_t sample) { return get_state_106708(sample); }
 void guest_fn_d6fa8(uint32_t entry) { alloc_object_text_d6fa8(entry); }
 void ui_reset_panel_memory(ef_addr32 list) { release_record_ranges_d6ffc(list); }
+
+/* Aliases of recovered functions whose parameters differ from the C body,
+ * which the generated stubs therefore do not forward. */
+
+/* The original reads its vertex count from DI for an unknown shape; no
+ * caller passes one. */
+void guest_fn_4110c(int32_t shape, int32_t color, int32_t y, int32_t x, uint32_t angle)
+{
+    draw_map_marker_outline_4110c((uint32_t)shape, (int16_t)color, (int16_t)y, (int16_t)x, 0, angle);
+}
+
+void guest_fn_35de0_x(uint32_t low, uint32_t high)
+{
+    const uint64_t bits = (uint64_t)high << 32 | low;
+    double scale;
+
+    memcpy(&scale, &bits, sizeof(scale));
+    rescale_dialog_widgets_35de0(0u, 0u, 0u, 0u, scale);
+}
+
+double guest_fn_9d55d(ef_addr32 text, ef_addr32 end)
+{
+    return parse_decimal_9d55d(text, end);
+}
+
+void guest_fn_c9734(uint32_t colour, uint32_t y, uint32_t x, int32_t start, int32_t end,
+                    uint32_t y_radius, uint32_t x_radius)
+{
+    draw_indexed_arc_c9734(colour, y, x, (uint32_t)start, (uint32_t)end, y_radius, x_radius);
+}

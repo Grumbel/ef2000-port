@@ -493,7 +493,7 @@ void mpSetWindows(void)
 	int16_t i, count, value;
 	char name[20];
 
-	if (g_frontend_network_active != 0u)
+	if (g_campaign_step_state != 0u)
 		return;
 
 	for (i = 0; i < EF_S16(g_current_map_record + 0x1cu); ++i) {

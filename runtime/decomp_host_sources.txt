@@ -878,3 +878,5 @@ decomp/src/x87_stack_divide.c
 decomp/src/x87_tangent.c
 decomp/src/xmidi_sequence.c
 decomp/src/xmidi_service.c
+decomp/src/campaign_clock_step.c
+decomp/src/gui_definition_handlers.c

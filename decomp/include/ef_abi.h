@@ -5156,7 +5156,10 @@ uint16_t create_request_mission_be59c(ef_addr32 template_, uint32_t arg_edx, ef_
                                       uint32_t arg_s8, uint32_t arg_s9, uint32_t arg_s10); /* 0xbe59c, ret 0x2c, result AX */
 uint16_t scan_nodes_bfa58(uint16_t value, ef_addr32 head, uint32_t arg_b, uint32_t arg_c, uint32_t s1, uint32_t s2, uint32_t s3);
 void guest_fn_b3648(uint32_t a, uint32_t handle, ef_addr32 header); /* 0xb3648 */
-void dump_state_b3084(ef_addr32 name, ef_addr32 list_a, ef_addr32 list_b, uint32_t block, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7);
+void dump_state_b3084(ef_addr32 name, ef_addr32 targets, ef_addr32 mobiles, uint32_t sides,
+                      ef_addr32 territory, uint32_t day, uint32_t hour, uint32_t minute,
+                      uint32_t orientation_kind, uint32_t orientation_spread,
+                      uint32_t orientation_heading);
 void parse_angle_line_db32c(void);
 void pick_target_at_4e204(int16_t x, int16_t y);
 uint8_t ray_hits_plane_cfde4(ef_addr32 out, ef_addr32 dir, ef_addr32 origin, ef_addr32 plane);
@@ -9702,6 +9705,14 @@ void apply_joyscale_setting(void); /* 0x82bbc */
 void apply_vrhelmet_setting(void); /* 0x82c34 */
 void apply_serial_port_setting(void); /* 0xe0a48 */
 void add_network_segment(void); /* 0xec120 */
+/* Campaign clock (campaign_clock_step.c). */
+void prepare_campaign_minute(void); /* 0x42b88 */
+void finish_campaign_minute(void); /* 0x42c9c */
+void move_campaign_units(void); /* 0x42d08 */
+/* GUI definition lines (gui_definition_handlers.c). */
+void define_gui_sprite(void); /* 0xca46c */
+void set_gui_font(void); /* 0xf80cc */
+void open_role_page(void); /* 0x5083c */
 /* Ejection (pilot_ejection.c). */
 int16_t claim_camera_chain_record(void); /* 0x972d4 */
 void unlink_camera_chain_record(int16_t index); /* 0x9731c */

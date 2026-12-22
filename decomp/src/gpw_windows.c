@@ -213,7 +213,7 @@ void gpwCampAccepted(ef_addr32 widget)
     g_reference_mirror[0] = (uint8_t)choice->group;
     g_reference_mirror[1] = (uint8_t)((uint16_t)choice->group >> 8);
     g_reference_mirror[3] = 0u;
-    if (g_frontend_network_active != 0u) {
+    if (g_campaign_step_state != 0u) {
         g_adjacency_selected_value =
             (int16_t)EF_U16(g_grid_adjacency_base + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                             (uint32_t)((int32_t)g_target_member_index * 2));
@@ -285,7 +285,7 @@ void gpwClosePilots(void)
     uint8_t performance;
     ef_addr32 widget;
 
-    if (g_frontend_network_active != 0u)
+    if (g_campaign_step_state != 0u)
         return;
     apply_a4b80_a4db0(0x00184558u);                         /* "menu" */
     for (i = 0; (int16_t)i < (int16_t)EF_U16(g_current_map_record + 0x1cu); ++i) {
@@ -295,7 +295,7 @@ void gpwClosePilots(void)
     clear_word_41eeda();
     release_pointer_b1a10(0x001379bcu);
     g_active_record_pool = allocate_weighted_node_records(0x00137970u, 0x001379a8u);
-    g_frontend_network_active = 1u;
+    g_campaign_step_state = 1u;
     apply_a4cb4_a4d90(0x00184550u);                         /* "test" */
     apply_a4cb4_a4d90(0x001844a4u);                         /* "flightinfo" */
     g_flight_window_x = (int16_t)(g_flight_origin_x + 8);
@@ -425,7 +425,7 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
         delta = -10;
     else
         return;
-    if (g_frontend_network_active == 0u)
+    if (g_campaign_step_state == 0u)
         return;
     step_selected_unit(delta);
     show_flight_info_421c0();
@@ -486,11 +486,11 @@ void gpwUpdateMap(ef_addr32 widget)
                 return;
             member = EF_U32(node + 0x13u) + (uint32_t)((int32_t)slot * (int32_t)GROUP_MEMBER_SIZE);
             g_current_map_record = member;
-            if (g_adjacency_selected_value > -1 || g_frontend_network_active == 0u)
+            if (g_adjacency_selected_value > -1 || g_campaign_step_state == 0u)
                 draw_segment_records_418c4(member, 9);
         }
     }
-    if (g_group_list_head != 0u && g_frontend_network_active != 0u) {
+    if (g_group_list_head != 0u && g_campaign_step_state != 0u) {
         for (i = 0; i < g_map_row_count; ++i)
             draw_map_row_41b98(i);
         for (i = 0; i < g_unit_count;) {

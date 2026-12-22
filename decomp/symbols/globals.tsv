@@ -660,7 +660,7 @@ addr	size	type	name	evidence	notes
 0x00197670	4	float	g_match_ratio	c964 final x87 store	single precision result
 0x00125846	1	uint8_t	g_frontend_connection_mode	37260 branch and 37254 store	mode one socket, mode three alternate path
 0x00125935	1	uint8_t	g_socket_pending_ready	shared 3718e tail tests	controls name scheduling versus byte latch
-0x00126576	1	uint8_t	g_frontend_network_active	37270 branch	nonzero suppresses alternate path
+0x00126576	1	uint8_t	g_campaign_step_state	37270 branch, 42e8c table index, 42b88/42c9c	campaign time running: 0 off, 1 prepare a minute, 2 move units
 0x0041f2e8	1	uint8_t	g_frontend_pending_latch	371a6 writes 100	mode-one fallback
 0x0019769e	4	int32_t	g_frontend_selected_pair	3727d overlapping high-word read	signed high word minus one suppresses alternate path
 0x001a5531	1	uint8_t	g_assignment_entry_count	4d9cc/4da2c wrap bound	fresh read after intermediate index store
@@ -2393,3 +2393,19 @@ addr	size	type	name	evidence	notes
 0x001fc9a8	80	char[80]	g_speech_sample_name	811d0	speech sample file
 0x00484665	1	uint8_t	g_network_segment_count	ec120, ece90	segments in COMMS.CFG
 0x0017d49c	4	ef_addr32	g_float_input_conversion	edba8, 108afd	scanf of floating point
+0x001972e6	2	int16_t	g_table_slot_count	42b88, 42d08, 7e8c0	number of tables moved by 0x8f4c
+0x0019726a	1	uint8_t	g_tracked_pair_count	42b88, 42d08, 7e8c0	number of tracked pairs
+0x00197260	4	ef_addr32	g_tracked_pairs	42d08, 7e8c0	5-byte records, id at +1
+0x001a49fc	4	int32_t	g_step_next_unit	42b88, 42d08	next unit to move this campaign minute
+0x001a49f4	4	int32_t	g_step_next_follower	42b88, 42d08	next follower to move this campaign minute
+0x001a49e8	4	int32_t	g_step_next_table	42b88, 42d08	next table to move this campaign minute
+0x001a49f0	4	int32_t	g_step_next_pair	42b88, 42d08	next tracked pair to move this campaign minute
+0x001a49ec	4	int32_t	g_step_unit_batch	42b88, 42d08	units moved per frame
+0x001a49f8	4	int32_t	g_step_follower_batch	42b88, 42d08	followers moved per frame
+0x001a4a00	4	int32_t	g_step_table_batch	42b88, 42d08	tables moved per frame
+0x001a4a04	4	int32_t	g_step_pair_batch	42b88, 42d08	tracked pairs moved per frame
+0x0041f2e2	1	uint8_t	g_gui_section	f80cc	GUI definition section: 1 icon, 2 screen
+0x0041eccc	4	ef_addr32	g_gui_screen	f80cc	screen the GUI parser is filling in
+0x0041ecb3	1	uint8_t	g_gui_new_icon_fonts	f80cc	font byte copied to new icons
+0x0041eee0	2	uint16_t	g_gui_sprite_count	ca46c, ca5e4	entries used in g_gui_sprites
+0x0013727e	1625	ef_gui_sprite[65]	g_gui_sprites	ca46c, ca780	named sprite rectangles, empty name ends the list

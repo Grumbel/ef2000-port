@@ -1096,6 +1096,19 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c670cu: draw_polygon(&cursor, 0u, POLYGON_COUNT | POLYGON_COLOUR); break; /* 0x04 */
         case 0x000c672cu: draw_polygon(&cursor, 0u, POLYGON_COUNT); break;                /* 0x73 */
         case 0x000c6744u: draw_polygon(&cursor, 0u, POLYGON_COUNT | POLYGON_RECOLOUR); break;
+        case 0x000c6944u: { /* 0x2b as 0x2a, with a span */
+            uint32_t saved = EF_U32(0x0015918cu);
+
+            EF_U32(0x0015918cu) = (uint16_t)read_word(&cursor);
+            cursor += 6u;
+            draw_polygon(&cursor, 0u, POLYGON_COUNT);
+            EF_U32(0x0015918cu) = saved;
+            break;
+        }
+        case 0x000c6984u: /* 0x2a three words for an empty hook, then a polygon */
+            cursor += 6u;
+            draw_polygon(&cursor, 0u, POLYGON_COUNT);
+            break;
 
         case 0x000c6408u: /* 0x01 line */
             if (prepare_line(&cursor))

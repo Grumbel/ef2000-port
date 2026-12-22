@@ -1,0 +1,89 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+/* "Font" and "SpriteDef" lines of the GUI definition files. The parser has
+ * stored the text in g_cfg_text and a list value in g_cfg_value. */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+#ifdef EF_DECOMP_NATIVE
+#include "ef_native_config.h"
+#endif
+
+enum {
+    SECTION_ICON = 1,
+    SECTION_SCREEN = 2,
+    ICON_FONT_MASK = 0x1e,         /* bits 1..4 */
+    FONT_MASK = 0x0f,
+    TEXT_STYLE_SIZE = 0x800,
+    TEXT_STYLE_LOADED = 0x20a,     /* a byte of glyph metrics, 0: no such font */
+    MAXIMUM_SPRITES = 64,
+    SPRITE_NAME_SIZE = 16,
+    SOURCE_PICTURE_SIZE = 256
+};
+
+#define ICON_FONT(icon)         EF_U8((icon) + 0xcbu)
+#define SCREEN_FONTS(screen)    EF_U8((screen) + 0x8bu)
+
+#define SPRITE_FORMAT           0x0018f160u /* "%s %d %d %d %d" */
+#define TOO_MANY_SPRITES        0x0018f108u
+#define BAD_SPRITE_LINE         0x0018f170u
+#define SPRITE_NAME_TOO_LONG    0x0018f210u
+#define SPRITE_OUTSIDE_PICTURE  0x0018f26cu
+
+/* 0xf80cc, 207 bytes. "Font": the font of the current icon, or the one new
+ * icons of the current screen get. A font that is not loaded counts as 0. */
+void set_gui_font(void)
+{
+    uint8_t font = (uint8_t)(g_cfg_value & FONT_MASK);
+    int loaded;
+
+    if (g_gui_section != SECTION_ICON && g_gui_section != SECTION_SCREEN) {
+        report_gui_stray_parameter_f60fc();
+        return;
+    }
+    loaded = EF_U8(0x004198d0u + g_cfg_value * TEXT_STYLE_SIZE + TEXT_STYLE_LOADED) != 0;
+    if (!loaded)
+        font = 0;
+    if (g_gui_section == SECTION_ICON) {
+        ICON_FONT(g_renderer_view_context) = (uint8_t)
+            ((ICON_FONT(g_renderer_view_context) & ~ICON_FONT_MASK) | (font << 1));
+        return;
+    }
+    SCREEN_FONTS(g_gui_screen) = (uint8_t)((SCREEN_FONTS(g_gui_screen) & FONT_MASK) | (font << 4));
+    g_gui_new_icon_fonts = (uint8_t)((g_gui_new_icon_fonts & FONT_MASK) |
+                                     (SCREEN_FONTS(g_gui_screen) & ~FONT_MASK));
+}
+
+/* 0xca46c, 376 bytes. "SpriteDef NAME X Y WIDTH HEIGHT": a named part of the
+ * 256x256 source picture. Mistakes are reported but the sprite is stored. */
+void define_gui_sprite(void)
+{
+    char name[68];
+    int32_t x, y, width, height;
+    ef_gui_sprite *sprite;
+
+    if (g_gui_sprite_count >= MAXIMUM_SPRITES)
+        guest_callptr4c_x(g_gui_error_hook, TOO_MANY_SPRITES, g_cfg_file_name,
+                         g_cfg_line_number, MAXIMUM_SPRITES);
+    name[0] = 0;
+    x = y = width = height = 0;
+    if (guest_fn_df26f_x(ef_guest_address(g_cfg_text), SPRITE_FORMAT, name, &x, &y,
+                         &width, &height) != 5)
+        guest_callptr4c_x(g_gui_error_hook, BAD_SPRITE_LINE, g_cfg_file_name,
+                         g_cfg_line_number, ef_guest_address(g_cfg_text));
+    if (strlen_ds(ef_guest_address(name)) > SPRITE_NAME_SIZE)
+        guest_callptr5_x(g_gui_error_hook, SPRITE_NAME_TOO_LONG, g_cfg_file_name,
+                         g_cfg_line_number, ef_guest_address(name), SPRITE_NAME_SIZE);
+    if (x + width > SOURCE_PICTURE_SIZE || y + height > SOURCE_PICTURE_SIZE)
+        guest_callptr7_x(g_gui_error_hook, SPRITE_OUTSIDE_PICTURE, g_cfg_file_name,
+                         g_cfg_line_number, ef_guest_address(g_cfg_text), 256u, 192u, 0u);
+    sprite = &g_gui_sprites[g_gui_sprite_count];
+    copy_string_9d749(ef_guest_address(sprite->name), ef_guest_address(name));
+    sprite->x = (uint16_t)x;
+    sprite->y = (uint16_t)y;
+    sprite->width = (uint16_t)width;
+    sprite->height = (uint16_t)height;
+    g_gui_sprite_count++;
+}

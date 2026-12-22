@@ -4,6 +4,8 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 
+#define WIDGET_SLOT 0x10u
+
 /* 0x5086c: entry 5086c..5089a, continuation 50a52..50b34 (273 bytes).
  * No inputs; EAX scratch, six other GPRs preserved, plain RET.
  * The intervening bytes belong to four callbacks and their lookup helper. */
@@ -39,4 +41,13 @@ void refresh_type_widgets_5086c(void)
         enable_widget_a72d8(find_widget_checked_a78bc(
             root, ef_guest_address(name)));
     }
+}
+
+/* 0x5083c, 48 bytes (falls through into 0x5086c). From the flight list
+ * "mp_base_flights" to the role list "mp_ac_types" of a multiplayer game. */
+void open_role_page(void)
+{
+    guest_fn_a4b80(EF_U8(find_named_or_abort_a46cc(0x00184a8cu) + WIDGET_SLOT));
+    guest_fn_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184af0u) + WIDGET_SLOT));
+    refresh_type_widgets_5086c();
 }

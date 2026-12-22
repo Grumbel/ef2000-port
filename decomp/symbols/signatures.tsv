@@ -3662,14 +3662,14 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000a2a90	write_config_entry_a2a90	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	"Original 0x000a2a90 (331 bytes); Formats ""<name><sep><value><end>"" into a 96-byte host buffer and writes it to the handle at 0x136df8. type: 1 byte hex, ; callers a2bdc@a2c16,a2bdc@a2c26,a2bdc@a2c36; docs/compiler-abi.md"
 0x000cd4d4	initialize_input_services_cd4d4			ebx,ecx,edx,esi,edi,ebp	0	Original 0xcd4d4 (125 bytes); no inputs, EAX scratch; preserves EBX/ECX/EDX/ESI/EDI/EBP. Initializes keyboard buffers/timer and conditionally installs 0xcd554; callers 8b477@8b477,a9878@a98c2,aaee8@aaf90; docs/compiler-abi.md
 0x000a9e70	dispatch_menu_state_a9e70			ebx,ecx,edx,esi,edi,ebp	0	Original 0xa9e70 (768 bytes); no inputs or outputs; preserves EBX/ECX/EDX/ESI, leaves EDI/EBP untouched. Caller aaee8@aafc4 immediately forwards preserved ECX in EDX to a4380; docs/compiler-abi.md
-0x000b3168	dump_lists_to_file_b3168	EAX:ef_addr32,EDX:ef_addr32,EBX:uint32_t,ECX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t		ebx,ecx,edx,esi,edi,ebp	20	Original 0x000b3168 (136 bytes); debug dump of a list to a named file; callers 69d10; ret 0x14
+0x000b3168	dump_lists_to_file_b3168	EAX:ef_addr32,EDX:ef_addr32,EBX:uint32_t,ECX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t		esi,edi,ebp	20	Original 0x000b3168 (136 bytes); debug dump of a list to a named file; callers 69d10; ret 0x14
 0x000d1afc	write_planar_image_d1afc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d1afc (237 bytes); write the image to the log file row by row
 0x000bfb88	position_in_box_bfb88	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32	EAX:uint32_t	ecx,esi,edi,ebp	0	Original 0xbfb88 (336 bytes); box test of a record position
 0x0010d94f	align_block_size_10d94f	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x10d94f (119 bytes); round a block size up; confirmed PUSH/POP EBX EDX ESI, other GPRs untouched/preserved by 10d63b
 0x000c1034	loop_objects_c1034	EAX:int32_t,EDX:uint32_t,EBX:ef_addr32,ECX:uint32_t	EAX:uint32_t	esi,edi,ebp	20	Original 0xc1034 (142 bytes); per-index loop calling 0xc1210
 0x000418c4	draw_segment_records_418c4	EAX:ef_addr32,EDX:int16_t		ebx,ecx,esi,edi,ebp	0	Original 0x418c4 (210 bytes)
 0x000bfa58	scan_nodes_bfa58	AX:uint16_t,EDX:ef_addr32,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t	AX:uint16_t	esi,edi,ebp	12	Original 0xbfa58 (212 bytes)
-0x000b3084	dump_state_b3084	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:uint32_t		esi,edi,ebp	28	Original 0xb3084 (226 bytes)
+0x000b3084	dump_state_b3084	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:uint32_t,[ESP+4]:ef_addr32,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t		esi,edi,ebp	28	Original 0xb3084 (226 bytes)
 0x000db32c	parse_angle_line_db32c			ebx,ecx,edx,esi,edi,ebp	0	Original 0xdb32c (244 bytes)
 0x0004e204	pick_target_at_4e204	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Original 0x4e204 (347 bytes)
 0x000cfde4	ray_hits_plane_cfde4	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	AL:uint8_t	esi,edi,ebp	0	Original 0xcfde4 (381 bytes)
@@ -4726,3 +4726,9 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0009731c	unlink_camera_chain_record	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000973a8	launch_camera_chain_record	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32		esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00097b60	eject_watched_pilot			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00042b88	prepare_campaign_minute			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
+0x00042c9c	finish_campaign_minute			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
+0x00042d08	move_campaign_units			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
+0x0005083c	open_role_page			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
+0x000ca46c	define_gui_sprite			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
+0x000f80cc	set_gui_font			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch

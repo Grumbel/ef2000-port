@@ -214,7 +214,7 @@ extern uint16_t g_parser_group_count; /* 0x004194c2 */
 extern uint32_t g_default_file_translation_mode; /* 0x0016062d */
 extern uint32_t g_record_pool_active_count; /* 0x001379b0 */
 extern uint8_t g_frontend_connection_mode; /* 0x00125846 */
-extern uint8_t g_frontend_network_active; /* 0x00126576 */
+extern uint8_t g_campaign_step_state; /* 0x00126576 */
 extern uint8_t g_frontend_pending_latch; /* 0x0041f2e8 */
 extern uint8_t g_assignment_entry_count; /* 0x001a5531 */
 extern uint32_t g_file_creation_permission_mask; /* 0x0017d5bc */
@@ -818,7 +818,7 @@ extern uint16_t g_parser_group_count; /* 0x004194c2 */
 extern uint32_t g_default_file_translation_mode; /* 0x0016062d */
 extern uint32_t g_record_pool_active_count; /* 0x001379b0 */
 extern uint8_t g_frontend_connection_mode; /* 0x00125846 */
-extern uint8_t g_frontend_network_active; /* 0x00126576 */
+extern uint8_t g_campaign_step_state; /* 0x00126576 */
 extern uint8_t g_frontend_pending_latch; /* 0x0041f2e8 */
 extern uint8_t g_assignment_entry_count; /* 0x001a5531 */
 extern uint32_t g_file_creation_permission_mask; /* 0x0017d5bc */
@@ -2197,6 +2197,26 @@ extern char g_effect_sample_line[80]; /* 0x001f9028 */
 extern uint32_t g_speech_sample_total; /* 0x001fc9fc */
 extern char g_speech_sample_name[80]; /* 0x001fc9a8 */
 extern uint8_t g_network_segment_count; /* 0x00484665 */
+
+/* Campaign clock (campaign_clock_step.c) and GUI definitions
+ * (gui_definition_handlers.c). */
+extern int16_t g_table_slot_count; /* 0x001972e6 */
+extern uint8_t g_tracked_pair_count; /* 0x0019726a */
+extern ef_addr32 g_tracked_pairs; /* 0x00197260 */
+extern int32_t g_step_next_unit; /* 0x001a49fc */
+extern int32_t g_step_next_follower; /* 0x001a49f4 */
+extern int32_t g_step_next_table; /* 0x001a49e8 */
+extern int32_t g_step_next_pair; /* 0x001a49f0 */
+extern int32_t g_step_unit_batch; /* 0x001a49ec */
+extern int32_t g_step_follower_batch; /* 0x001a49f8 */
+extern int32_t g_step_table_batch; /* 0x001a4a00 */
+extern int32_t g_step_pair_batch; /* 0x001a4a04 */
+#include "ef_structs/gui_sprite.h"
+extern uint8_t g_gui_section; /* 0x0041f2e2 */
+extern ef_addr32 g_gui_screen; /* 0x0041eccc */
+extern uint8_t g_gui_new_icon_fonts; /* 0x0041ecb3 */
+extern uint16_t g_gui_sprite_count; /* 0x0041eee0 */
+extern ef_gui_sprite g_gui_sprites[65]; /* 0x0013727e */
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"

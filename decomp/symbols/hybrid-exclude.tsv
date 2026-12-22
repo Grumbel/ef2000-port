@@ -92,7 +92,6 @@ addr	reason
 0x000ab908	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000b0208	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000b1b8b	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x000b3168	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000cd4d4	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000d7f0c	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000db32c	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
@@ -599,7 +598,6 @@ addr	reason
 0x000b1ae4	no compiled hand-written public definition found
 0x000b1bb0	stack arguments need a stack-aware trampoline
 0x000b2e64	no compiled hand-written public definition found
-0x000b3084	stack arguments need a stack-aware trampoline
 0x000b33ac	no compiled hand-written public definition found
 0x000b43f4	no compiled hand-written public definition found
 0x000b44d0	no compiled hand-written public definition found
