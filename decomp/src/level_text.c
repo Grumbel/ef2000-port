@@ -10,10 +10,6 @@
 #include "ef_mem.h"
 
 
-#define FILE_SIZE_HOOK       EF_U32(0x00132ab4u)
-#define FILE_LOAD_HOOK       EF_U32(0x00132ab8u)
-#define ERROR_HOOK           EF_U32(0x00132a74u)
-
 #define LEVEL_DIR            0x0018fee0u  /* "\lev\" */
 #define TEXT_EXTENSION       0x0018fedcu  /* "txt" */
 #define MSG_CANNOT_LOAD      0x0018fee8u  /* "READCOLS ERROR: Unable to load '%s'" */
@@ -23,7 +19,6 @@
 #define INIT_TEXT_NAME       0x0018fed0u  /* "init3d.txt" */
 
 #define COMMAND_TABLE        0x0015bb78u
-#define TEXT_CURSOR          EF_U32(0x00425af8u)  /* next line; commands may advance it */
 #define LINE_START           EF_U32(0x00425af0u)
 #define GAME_TYPE_SET        EF_U16(0x00425bc4u)
 #define SLOT_COUNT           5
@@ -88,7 +83,7 @@ static void run_lines(ef_addr32 text)
 {
 	ef_addr32 cursor = text, line;
 
-	TEXT_CURSOR = cursor;
+	g_env_script_cursor = cursor;
 	while (EF_U8(cursor) != 0u) {
 		line = cursor;
 		LINE_START = cursor;
@@ -97,9 +92,9 @@ static void run_lines(ef_addr32 text)
 		EF_U8(cursor) = 0;
 		cursor++;
 		EF_U8(cursor - 2u) = 0;
-		TEXT_CURSOR = cursor;
+		g_env_script_cursor = cursor;
 		run_named_handler_da190(COMMAND_TABLE, line);
-		cursor = TEXT_CURSOR;
+		cursor = g_env_script_cursor;
 	}
 }
 
@@ -134,20 +129,20 @@ void load_level_text_d9e50(ef_addr32 name)
 	set_scale_pair_c486c(9);
 	reset_parser_state();
 	build_path_with_name_e7cec(LEVEL_DIR, name, TEXT_EXTENSION, path);
-	size = guest_callptr_eax_ret_x(FILE_SIZE_HOOK, path);
+	size = guest_callptr_eax_ret_x(g_resource_size_hook, path);
 	if (size == 0u) {
 		guest_sprintf_a4342(message, MSG_CANNOT_LOAD, path);
-		guest_callptr1_x(ERROR_HOOK, message);
+		guest_callptr1_x(g_gui_error_hook, message);
 	}
 	text = arena_alloc_e2a94(size + 1u);
 	if (text == 0u)
-		guest_callptr1_x(ERROR_HOOK, MSG_NO_MEMORY);
-	(void)guest_callptr_eaxedx_ret_x(FILE_LOAD_HOOK, path, text);
+		guest_callptr1_x(g_gui_error_hook, MSG_NO_MEMORY);
+	(void)guest_callptr_eaxedx_ret_x(g_resource_load_hook, path, text);
 	EF_U8(text + size) = 0;
 	copy_string_9d749(0x00422348u, 0x00425490u);
 	run_lines(text);
 	arena_free_e2af4(text);
 	set_palette_tables();
 	if (GAME_TYPE_SET == 0u)
-		guest_callptr1_x(ERROR_HOOK, MSG_NO_GAME_TYPE);
+		guest_callptr1_x(g_gui_error_hook, MSG_NO_GAME_TYPE);
 }

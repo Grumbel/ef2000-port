@@ -9,7 +9,7 @@
 #include <string.h>
 
 static uint8_t guest[0x20000];
-ef_addr32 g_scene_query_pair[2];
+ef_addr32 g_camera_ground_position[2];
 int32_t g_scene_metric_ref_packed;
 ef_scene_triplet_packed g_scene_input_triplet;
 ef_scene_triplet_high g_scene_input_high;
@@ -17,8 +17,8 @@ int32_t g_scene_runtime_triplet[3];
 int16_t g_scene_last_angles[3];
 ef_scene_event_counter g_scene_event_counters;
 int16_t g_scene_event_history[64];
-int16_t g_scene_event_armed;
-uint8_t g_scene_control_code;
+int16_t g_view_snap_frames;
+uint8_t g_view_mode;
 
 static ef_addr32 named_group;
 static ef_addr32 named_entry;
@@ -118,8 +118,8 @@ int main(void)
     named_entry = 0;
     assert(scene_lookup_named_word(3) == 0 && entry_calls == 3);
 
-    g_scene_query_pair[0] = 0x7000;
-    g_scene_query_pair[1] = 0x9000;
+    g_camera_ground_position[0] = 0x7000;
+    g_camera_ground_position[1] = 0x9000;
     metric_return = 7;
     assert(scene_metric_remaining() == -9);
     assert(metric_calls == 1 && observed_metric_args[0] == 0);
@@ -176,18 +176,18 @@ int main(void)
     assert(g_scene_event_counters.count == 0 && g_scene_event_counters.secondary == 0);
 
     g_scene_event_counters.count = 9;
-    g_scene_control_code = 0;
+    g_view_mode = 0;
     record_scene_event(0x12345);
     assert(g_scene_event_history[9] == 0x2345);
     assert(g_scene_event_counters.count == 10 && callback_calls == 1);
     record_scene_event(88);
     assert(g_scene_event_counters.count == 10 && callback_calls == 2);
-    g_scene_control_code = 15;
+    g_view_mode = 15;
     record_scene_event(0x34567);
-    assert(g_scene_event_armed == 1);
+    assert(g_view_snap_frames == 1);
     assert(g_scene_event_counters.count == 1 && g_scene_event_counters.secondary == 0);
     assert(g_scene_event_history[0] == 0x4567 && callback_calls == 3);
-    g_scene_control_code = 16;
+    g_view_mode = 16;
     record_scene_event(-1);
     assert(g_scene_event_history[0] == -1 && g_scene_event_counters.count == 1);
     assert(callback_calls == 4 && g_scene_event_counters.unknown_aa == 0xabcd);

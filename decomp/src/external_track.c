@@ -17,7 +17,7 @@
 
 static ef_addr32 grid_cell(uint32_t cell)
 {
-	return g_world_grid_base + cell * CELL_STRIDE;
+	return g_group_table + cell * CELL_STRIDE;
 }
 
 static ef_addr32 tracked_cell(int16_t node)

@@ -60,7 +60,7 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
     if (response == 1)
         clear_scene_node_children(slot);
     record_node_result_10a9c(slot, response, kind);
-    if (g_world_grid_mode != 0)
+    if (g_network_game != 0)
         send_object_words_55f0c((int32_t)slot, (int32_t)local, (int32_t)response, (int32_t)extra);
 }
 
@@ -71,12 +71,12 @@ void drop_object_near_camera_90378(ef_addr32 object)
     int32_t z;
     int32_t metric;
 
-    if (abs_a28f2(x - (int32_t)g_scene_query_pair[0]) >= 0x4000)
+    if (abs_a28f2(x - (int32_t)g_camera_ground_position[0]) >= 0x4000)
         return;
-    if (abs_a28f2((EF_S32(object + 4u) >> 8) - g_scene_gate_limit) >= 0x4000)
+    if (abs_a28f2((EF_S32(object + 4u) >> 8) - g_camera_height) >= 0x4000)
         return;
     z = EF_S32(object + 8u) >> 8;
-    if (abs_a28f2(z - (int32_t)g_scene_query_pair[1]) >= 0x4000)
+    if (abs_a28f2(z - (int32_t)g_camera_ground_position[1]) >= 0x4000)
         return;
     metric = evaluate_scene_metric(0, (ef_addr32)x, (ef_addr32)z) << 8;
     EF_S32(object + 4u) = metric;
@@ -95,7 +95,7 @@ void reset_angle_limits_93f44(void)
     uint32_t limits[3];
     uint8_t flag;
 
-    g_scene_update_latch = 0;
+    g_view_distance = 0;
     g_view_offset[2] = 0;
     guest_fn_d9cb4(ef_guest_address(&limits[2]), ef_guest_address(&limits[1]), ef_guest_address(&limits[0]));
     initialize_scene_angle_record(0x0012dbecu);

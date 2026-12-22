@@ -14,7 +14,7 @@ void reset_view_c4105(void)
     EF_U32(0x004209c4u) = 0;
     EF_U32(0x004209c8u) = 0;
     g_renderer_handler_count = 0;
-    g_script_queue_slot = 0;
+    g_render_queue_count = 0;
     EF_U8(0x000c41c4u) = 0x1b;
     if (g_page_value_updates_enabled != 0) {
         EF_U16(0x0015af80u) = EF_U16(0x0015af84u);
@@ -27,7 +27,7 @@ void reset_view_c4105(void)
 /* 0xca17c, 74 bytes. */
 void redraw_ca17c(void)
 {
-    g_ui_state_byte_13725c = 1;
+    g_gui_direct_draw = 1;
     clear_buffer_dc2c0();
     if (EF_U8(0x0015b5fau) != 0)
         set_black_palette_d65e8();
@@ -35,7 +35,7 @@ void redraw_ca17c(void)
         apply_palette_d663c(0x004195d0u);
     redraw_entries_a6038();
     g_ui_state_byte_13725d = 0;
-    g_ui_state_byte_13725c = 0;
+    g_gui_direct_draw = 0;
     run_entry_callbacks_abde4();
     present_frame_c9fc4();
 }

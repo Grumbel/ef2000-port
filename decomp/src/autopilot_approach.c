@@ -45,7 +45,7 @@
 void update_approach_710a4(void)
 {
 	ef_addr32 self = g_current_object;
-	uint8_t entry = EF_U8(g_world_grid_base + (uint32_t)(EF_S32(self + OBJ_CELL) >> 16) * GRID_RECORD_SIZE +
+	uint8_t entry = EF_U8(g_group_table + (uint32_t)(EF_S32(self + OBJ_CELL) >> 16) * GRID_RECORD_SIZE +
 	                      CELL_ENTRY_INDEX);
 	double point[3];
 	double heading;

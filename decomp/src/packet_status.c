@@ -42,7 +42,7 @@ void send_packet_41(int16_t dx, int16_t bx, uint8_t code, uint16_t stack_index)
     pack16(bytes + 3, (uint16_t)bx);
     bytes[5] = code;
     pack16(bytes + 6, stack_index);
-    bytes[8] = g_world_grid_marker;
+    bytes[8] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
 }
 
@@ -55,8 +55,8 @@ void send_packet_2b(int16_t ax, int16_t dx, int16_t bx)
     pack16(bytes + 1, (uint16_t)ax);
     pack16(bytes + 3, (uint16_t)bx);
     pack16(bytes + 5, (uint16_t)dx);
-    pack16(bytes + 7, g_packet_2b_word);
-    bytes[9] = g_packet_2b_byte;
+    pack16(bytes + 7, g_hit_shooter);
+    bytes[9] = g_hit_weapon;
     emit_command_packet(bytes, sizeof(bytes));
 }
 

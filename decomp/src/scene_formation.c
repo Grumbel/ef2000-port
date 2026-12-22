@@ -65,7 +65,7 @@ void refresh_scene_formation_37934(ef_addr32 address)
                              formation, member);
         }
         previous = node;
-        if (node->subkind == g_world_grid_marker && g_world_grid_mode == 1)
+        if (node->subkind == g_local_player && g_network_game == 1)
             send_object_block_54720((int16_t)(node->index_packed >> 16));
     }
 }

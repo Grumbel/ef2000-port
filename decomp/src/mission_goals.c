@@ -6,17 +6,12 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define PLAYER_SELECTOR EF_S32(0x001f71c8u) /* unit index in the high word */
-#define MENU_DONE EF_U16(0x00126518u)
-#define GAME_MODE EF_U8(0x00125846u)
 #define GAME_MODE_CAMPAIGN 1u
-#define CAMPAIGN_ENDED EF_U8(0x00132ac2u)
-#define NETWORK_GAME EF_U8(0x00127da9u)
-#define PLAYER_CRASHED EF_U8(0x001a363fu)
-#define PLAYER_EJECTED EF_U8(0x001a3638u)
 #define GUN_ROUNDS EF_S16(0x0020f19eu)
 
 /* The mission clock (hours, minutes, seconds) and its value when the
@@ -36,11 +31,9 @@
 #define QUOTA_REPORTED EF_U8(0x00121ec2u)
 #define LANDING_ALLOWED EF_U8(0x00121ec3u)
 #define TARGET_REPORTED EF_U8(0x00121ec4u)
-#define ARCADE_WON EF_U8(0x00121ec5u)
 #define DECIDED_AT EF_S32(0x00197c20u) /* clock in seconds */
 
 /* The goal block of the mission. */
-#define GOALS EF_U32(0x001379c4u)
 #define GOAL_MINUTES 0x00u /* s16, time to survive */
 #define GOAL_SECONDS 0x02u /* s16 */
 #define GOAL_COUNT 0x04u   /* s16 */
@@ -77,8 +70,6 @@
 
 /* Rounds in flight, linked through +0x34 between the head and the
  * sentinel record. */
-#define ROUND_HEAD EF_U32(0x0020f160u)
-#define ROUND_END EF_U32(0x0020f164u)
 #define ROUND_NEXT 0x34u
 #define ROUND_OWNER 0x4bu
 
@@ -112,8 +103,8 @@ static int time_left(ef_addr32 goals)
 	if (EF_U16(CLOCK_MINUTES) == EF_U16(START_MINUTES) &&
 	    EF_S16(CLOCK_SECONDS) - EF_S16(START_SECONDS) < EF_S16(goals + GOAL_SECONDS))
 		return 1;
-	if (GAME_MODE == GAME_MODE_CAMPAIGN)
-		ARCADE_WON = 1;
+	if (g_frontend_connection_mode == GAME_MODE_CAMPAIGN)
+		g_arcade_mission_won = 1;
 	return 0;
 }
 
@@ -148,7 +139,7 @@ static int round_in_flight(void)
 	ef_addr32 next;
 	int found = 0;
 
-	for (round = EF_U32(ROUND_HEAD + ROUND_NEXT); round != ROUND_END; round = next) {
+	for (round = EF_U32(g_object_list_head + ROUND_NEXT); round != g_object_list_end; round = next) {
 		next = EF_U32(round + ROUND_NEXT);
 		if (player_object() == EF_U32(round + ROUND_OWNER))
 			found = 1;
@@ -179,19 +170,19 @@ void check_mission_goals_11820(void)
 	int32_t now;
 
 	player = player_object();
-	if (player == 0u || MENU_DONE != 0u || GOALS == 0u)
+	if (player == 0u || g_flight_finished != 0u || g_current_mission == 0u)
 		return;
 
 	if (MISSION_DECIDED == 0u) {
-		if (EF_S16(GOALS + GOAL_MINUTES) > 0 || EF_S16(GOALS + GOAL_SECONDS) > 0) {
-			if (time_left(GOALS))
+		if (EF_S16(g_current_mission + GOAL_MINUTES) > 0 || EF_S16(g_current_mission + GOAL_SECONDS) > 0) {
+			if (time_left(g_current_mission))
 				complete = 0;
 		}
-		for (i = 0; i < EF_S16(GOALS + GOAL_COUNT); i++) {
-			goal = EF_U32(GOALS + GOAL_LIST) + (uint32_t)((int32_t)i * GOAL_SIZE);
+		for (i = 0; i < EF_S16(g_current_mission + GOAL_COUNT); i++) {
+			goal = EF_U32(g_current_mission + GOAL_LIST) + (uint32_t)((int32_t)i * GOAL_SIZE);
 			switch (EF_U8(goal + GOAL_KIND)) {
 			case KIND_LAND:
-				if (EF_U8(player + OBJECT_GROUNDED) == 0u || PLAYER_CRASHED != 0u || PLAYER_EJECTED != 0u ||
+				if (EF_U8(player + OBJECT_GROUNDED) == 0u || g_left_engine_running != 0u || g_right_engine_running != 0u ||
 				    EF_S32(player + OBJECT_SPEED) >= TAXI_SPEED || (EF_U8(player + OBJECT_FLAGS) & FLAG_DYING) != 0u)
 					complete = 0;
 				else
@@ -210,8 +201,8 @@ void check_mission_goals_11820(void)
 				group_percent = (int16_t)(group_percent + EF_U8(goal + GOAL_DONE));
 				break;
 			case KIND_TARGET:
-				if ((int16_t)EF_U8(goal + GOAL_DONE) < EF_S16(GOALS + GOAL_PERCENT)) {
-					if (GAME_MODE != GAME_MODE_CAMPAIGN)
+				if ((int16_t)EF_U8(goal + GOAL_DONE) < EF_S16(g_current_mission + GOAL_PERCENT)) {
+					if (g_frontend_connection_mode != GAME_MODE_CAMPAIGN)
 						complete = 0;
 				} else if (TARGET_REPORTED == 0u) {
 					configure_navigation_record(TEXT_TARGET_DESTROYED);
@@ -235,8 +226,8 @@ void check_mission_goals_11820(void)
 		}
 
 		if (groups > 0 && QUOTA_REPORTED == 0u) {
-			if (groups_met != 0u || (EF_S16(GOALS + GOAL_PERCENT) < 100 &&
-			                         group_percent / groups >= EF_S16(GOALS + GOAL_PERCENT))) {
+			if (groups_met != 0u || (EF_S16(g_current_mission + GOAL_PERCENT) < 100 &&
+			                         group_percent / groups >= EF_S16(g_current_mission + GOAL_PERCENT))) {
 				configure_navigation_record(TEXT_ENOUGH_KILLS);
 				QUOTA_REPORTED = 1;
 			} else {
@@ -250,9 +241,9 @@ void check_mission_goals_11820(void)
 	if (MISSION_DECIDED == 0u) {
 		DECIDED_AT = clock_seconds();
 		if (complete != 0u) {
-			if (GAME_MODE != GAME_MODE_CAMPAIGN)
+			if (g_frontend_connection_mode != GAME_MODE_CAMPAIGN)
 				configure_navigation_record(TEXT_ORDER_DONE);
-			else if (CAMPAIGN_ENDED == 0u)
+			else if (g_campaign_ended == 0u)
 				configure_navigation_record(TEXT_LEVEL_COMPLETE);
 			MISSION_DECIDED = 1;
 			RESTART_CLOCK = 1;
@@ -263,15 +254,15 @@ void check_mission_goals_11820(void)
 		}
 	}
 
-	if (EF_U16(GOALS + GOAL_END) == 0u)
+	if (EF_U16(g_current_mission + GOAL_END) == 0u)
 		return;
 	now = clock_seconds();
 	if (now < DECIDED_AT)
 		now += DAY_SECONDS;
 	if (now - DECIDED_AT > END_DELAY) {
-		if (NETWORK_GAME == 0u) {
+		if (g_network_game == 0u) {
 			run_flight_menu_19a80();
-			EF_U16(GOALS + GOAL_END) = 0;
+			EF_U16(g_current_mission + GOAL_END) = 0;
 		} else {
 			announce_ready_56bdc();
 		}

@@ -47,7 +47,7 @@ static void world_point(double out[3], ef_addr32 model, int16_t unit, ef_addr32 
 
 /* 0x772d0, 610 bytes. Check whether UNIT has reached the link point of
  * OBJECT (its link slot's model point against UNIT's model origin, both in
- * world space). The watched unit must be within 20 * g_link_range_scale
+ * world space). The watched unit must be within 20 * g_frame_seconds
  * (twice that for another side), at most 25 above OBJECT and flagged
  * linkable; any other unit within 1.0. On contact, a linked session with
  * OBJECT owned by another valid side sends the link packet and moves UNIT
@@ -67,7 +67,7 @@ void check_link_contact_772d0(int16_t object, int16_t unit)
     if (rec == 0)
         return;
     if (unit == g_watched_unit) {
-        range = g_link_range_scale * RANGE_SCALE;
+        range = g_frame_seconds * RANGE_SCALE;
         if (EF_U16(rec + UNIT_SIDE) != EF_U16(obj + UNIT_SIDE))
             range *= RANGE_OTHER_SIDE;
         if (EF_F64(rec + UNIT_HEIGHT) - EF_F64(obj + UNIT_HEIGHT) > MAX_HEIGHT_ABOVE)
@@ -87,7 +87,7 @@ void check_link_contact_772d0(int16_t object, int16_t unit)
     if (vector_length_b4364(ADDR(d)) >= range)
         return;
 
-    if (g_world_grid_mode != 0 && EF_U16(obj + UNIT_SIDE) != (uint16_t)g_world_grid_marker
+    if (g_network_game != 0 && EF_U16(obj + UNIT_SIDE) != (uint16_t)g_local_player
         && EF_S16(obj + UNIT_SIDE) != SIDE_NONE) {
         send_two_word_byte_packet_3b((uint16_t)object, (uint16_t)unit, EF_U8(rec + UNIT_LINK_SLOT));
         transition_indexed_object_state(unit, STATE_LINKED);

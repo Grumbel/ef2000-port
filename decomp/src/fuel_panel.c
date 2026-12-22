@@ -66,12 +66,12 @@ static void draw_fuel_needed_bar(int x, int y, int width, double needed)
 
 static ef_addr32 fuel_panel_grid_row(int16_t index)
 {
-    return g_world_grid_base + (uint32_t)((int32_t)index * 202);
+    return g_group_table + (uint32_t)((int32_t)index * 202);
 }
 
 static unsigned selected_waypoint_number(void)
 {
-    return EF_U8(fuel_panel_grid_row(g_active_grid_index) + 0x8eu) + 1u;
+    return EF_U8(fuel_panel_grid_row(g_active_group) + 0x8eu) + 1u;
 }
 
 void draw_fuel_panel_21654(uint32_t panel_arg)

@@ -48,7 +48,7 @@ void update_follower_37eac(int16_t index, double value, uint32_t immediate)
 
     g_follower_clock = (int32_t)clock[0] * 3600 + (int32_t)clock[1] * 60 + clock[2];
     record = follower(index);
-    if (record->marker != g_world_grid_marker)
+    if (record->marker != g_local_player)
         return;
     if (record->active != 0u) {
         if ((uint8_t)immediate != 0u) {
@@ -68,7 +68,7 @@ void update_follower_37eac(int16_t index, double value, uint32_t immediate)
             }
         }
     }
-    if (g_world_grid_mode != 0u && (uint8_t)immediate == 0u && follower(index)->level >= 0x1bu)
+    if (g_network_game != 0u && (uint8_t)immediate == 0u && follower(index)->level >= 0x1bu)
         nop_54b9c();
 }
 

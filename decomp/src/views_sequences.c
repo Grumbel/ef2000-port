@@ -549,12 +549,12 @@ void read_sequence_lists_prefix_2ff44(ef_addr32 frame)
     guest_tactcom_view_release_stream_9d088(stream);
     guest_tactcom_view_close_handle_9ce84(handle);
     EF_U8(0x0019e5e0u) = 1u;
-    g_scene_control_code = 0x49u;
+    g_view_mode = 0x49u;
     g_key_view_preset_cursor = UINT16_MAX;
     EF_U8(0x0019e555u) = 1u;
     g_key_view_save_requested = 0u;
     g_camera_view_keep_target_yaw = 0u;
-    g_ui_alternate_message = 0u;
+    g_planner_mode = 0u;
     EF_U16(0x0019e5e5u) = (uint16_t)g_watched_unit;
 }
 

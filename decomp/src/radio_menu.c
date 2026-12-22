@@ -14,7 +14,7 @@ enum {
 
 static const ef_world_grid_cell *radio_group(int16_t index)
 {
-    return ef_guest_memory_ptr(g_world_grid_base +
+    return ef_guest_memory_ptr(g_group_table +
                                (int32_t)index * (int32_t)sizeof(ef_world_grid_cell));
 }
 
@@ -49,15 +49,15 @@ static int can_start_attack_run(const ef_world_grid_cell *group)
  * role checks treat group 255 as absent. The command tests still index it. */
 uint8_t radio_command_available(int16_t code)
 {
-    const ef_world_grid_cell *group = radio_group(g_active_grid_index);
-    int leader = g_active_grid_index != 0xff &&
+    const ef_world_grid_cell *group = radio_group(g_active_group);
+    int leader = g_active_group != 0xff &&
                  (uint16_t)group_leader(group) == g_watched_unit;
     uint8_t role = g_radio_phrases[code].required_role;
 
     if (role == 1 && !leader)
         return 0;
     if (role == 2 && !leader &&
-        (g_active_grid_index == 0xff || group->second_pair_leader != g_watched_unit))
+        (g_active_group == 0xff || group->second_pair_leader != g_watched_unit))
         return 0;
 
     switch (code) {
@@ -140,12 +140,12 @@ static void report_attack(const ef_object_relation_fields *object)
         other = ef_guest_memory_ptr(target);
         group = other->grid_index;
     }
-    draw_linked_pages_2c600(g_active_grid_index, group);
+    draw_linked_pages_2c600(g_active_group, group);
 }
 
 static void request_fuel(ef_addr32 unit)
 {
-    int16_t locator = (int16_t)(radio_group(g_active_grid_index)->locator_packed >> 16);
+    int16_t locator = (int16_t)(radio_group(g_active_group)->locator_packed >> 16);
     int16_t tanker = (int16_t)find_nearest_object_2c454(
         unit + offsetof(ef_object_relation_fields, position), locator, 5, 1);
 
@@ -178,9 +178,9 @@ void select_radio_command(void)
     case 2: change_radio_menu(g_radio_formation_menu); break;
     case 3: change_radio_menu(g_radio_group_menu); break;
     case 4:
-        if (g_active_grid_index == 0xff)
+        if (g_active_group == 0xff)
             return;
-        if (radio_group(g_active_grid_index)->current_mode == 2)
+        if (radio_group(g_active_group)->current_mode == 2)
             change_radio_menu(g_radio_attack_menu);
         break;
     case 5: change_radio_menu(g_radio_report_menu); break;
@@ -189,35 +189,35 @@ void select_radio_command(void)
         draw_object_entries_46168(g_watched_unit, code, 0, 0, 0);
         break;
     case 0x0e: /* Attack */
-        if (g_active_grid_index == 0xff)
+        if (g_active_group == 0xff)
             return;
-        set_grid_link_state(g_active_grid_index, 2);
+        set_grid_link_state(g_active_group, 2);
         g_radio_menu = ef_guest_address(g_radio_main_menu);
         break;
     case 0x0f: /* Retreat */
-        set_grid_link_state(g_active_grid_index, 1);
+        set_grid_link_state(g_active_group, 1);
         break;
     case 0x10: case 0x12: case 0x13: case 0x15: case 0x16: case 0x17: case 0x18:
     case 0x2c:
         dispatch_unit_event_46254(g_watched_unit, object->wingman, code, 0, 0, 0);
         break;
     case 0x1b: /* Request permission to attack */
-        dispatch_unit_event_46254(g_watched_unit, group_leader(radio_group(g_active_grid_index)),
+        dispatch_unit_event_46254(g_watched_unit, group_leader(radio_group(g_active_group)),
                                   code, 0, 0, 0);
         break;
     case 0x3e:
         report_attack(object);
         break;
     case 0x60:
-        set_grid_link_state(g_active_grid_index,
-                            radio_group(g_active_grid_index)->detail_mode == 1 ? 5 : 6);
+        set_grid_link_state(g_active_group,
+                            radio_group(g_active_group)->detail_mode == 1 ? 5 : 6);
         break;
     case 0x75:
         order_wingman_break(g_watched_unit, object->wingman);
         break;
     case 0x76: case 0x77: case 0x78:
         if (g_watched_group != 0xff)
-            set_unit_mode_488f8(g_active_grid_index, (uint8_t)(code - 0x76));
+            set_unit_mode_488f8(g_active_group, (uint8_t)(code - 0x76));
         break;
     case 0x79:
         request_fuel(unit);

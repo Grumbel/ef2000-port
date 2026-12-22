@@ -65,7 +65,7 @@ static void write_kots_pylons(uint32_t handle)
 
         if (pylon < 4)
             format = g_kots_pylon_sidewinder;
-        else if (g_kots_lock == 3 && pylon < 8)
+        else if (g_kots_mode == 3 && pylon < 8)
             format = pylon < 6 ? g_kots_pylon_crv7 : g_kots_pylon_mk83;
         print_to_handle_b1bb0(handle, ADDRESS(format), (int32_t)pylon);
     }
@@ -76,10 +76,10 @@ static void write_kots_aircraft(uint32_t handle, int index)
     int side;
     int team_game;
 
-    if (g_kots_lock == 1) {
+    if (g_kots_mode == 1) {
         print_to_handle_b1bb0(handle, ADDRESS(g_kots_solo_mission),
             (uint32_t)g_kots_home_base_choice[index], (int32_t)index);
-    } else if (g_kots_lock == 2) {
+    } else if (g_kots_mode == 2) {
         print_to_handle_b1bb0(handle, ADDRESS(g_kots_team_mission),
             g_parser_enum_names[g_kots_base_side[index]],
             (uint32_t)g_kots_home_base_choice[index], (int32_t)index);
@@ -92,7 +92,7 @@ static void write_kots_aircraft(uint32_t handle, int index)
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_interceptor));
     write_kots_pylons(handle);
 
-    team_game = g_kots_lock == 2;
+    team_game = g_kots_mode == 2;
     side = team_game ? g_kots_home_base_choice[index] : g_kots_base_side[index];
     write_base_position(handle, ADDRESS(team_game ? g_kots_team_position : g_kots_base_position), side);
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_air_route));
@@ -146,9 +146,8 @@ void initialize_campaign_5630(void)
     g_combat_skill_level = 3;
     copy_last_token_abe44(ADDRESS(g_kots_setup_token));
     g_frontend_connection_mode = 1;
-    g_reference_mirror[0] = 0;
-    g_reference_mirror[1] = 0;
-    g_reference_mirror[2] = 0;
+    g_player_mission_group = 0;
+    g_player_mission_flight = 0;
     select_chord_mode_5488();
     g_tactical_action_enabled = 1;
     g_sim_session_active = 1;
@@ -160,7 +159,7 @@ void initialize_campaign_5630(void)
         guest_callptr1_x(g_gui_error_hook, ADDRESS(g_kots_create_error));
     dialog = find_named_or_abort_a46cc(ADDRESS(g_kots_dialog_name));
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_mission_count),
-        (int32_t)g_dialog_active_index_count + (g_kots_lock == 3 ? 8 : 0));
+        (int32_t)g_dialog_active_index_count + (g_kots_mode == 3 ? 8 : 0));
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_world_status));
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_completion));
     find_widget_checked_a78bc(dialog, ADDRESS(g_kots_team_widget_name));
@@ -168,7 +167,7 @@ void initialize_campaign_5630(void)
 
     for (i = 0; i < g_dialog_active_index_count; ++i)
         write_kots_aircraft(handle, i);
-    if (g_kots_lock == 3)
+    if (g_kots_mode == 3)
         write_kots_ground_missions(handle);
     write_kots_bases(handle);
 

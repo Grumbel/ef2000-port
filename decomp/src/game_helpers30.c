@@ -18,7 +18,7 @@ void tick_object_timer_6330(ef_addr32 object)
     flags = EF_U8(object + 0x24u);
     if ((flags & 4u) != 0 || (flags & 8u) != 0)
         return;
-    if (g_world_grid_mode == 0)
+    if (g_network_game == 0)
         return;
     value = (int16_t)(EF_U16(0x00121e4cu) - g_simulation_tick_step);
     EF_U16(0x00121e4cu) = (uint16_t)value;
@@ -42,12 +42,12 @@ void tick_countdown_47f48(void)
 /* 0x49cd4, 86 bytes. Copy the row words selected by an object's count into the 0x1a5280 list. */
 void copy_row_words_49cd4(ef_addr32 object)
 {
-    ef_addr32 rows = g_grid_adjacency_base;
+    ef_addr32 rows = g_group_routes;
     int16_t source = 0;
     uint32_t dest = 0;
 
     while (source < (int16_t)EF_U8(object + 0x12u)) {
-        int32_t row = EF_S16(0x00125835u);
+        int32_t row = g_player_mission_group;
         ef_addr32 entry = (ef_addr32)(row * 0x11) + rows + (uint32_t)((int32_t)source * 2);
 
         EF_U16(0x001a5280u + (uint32_t)(int32_t)(int16_t)dest * 2u) = EF_U16(entry + 1u);
@@ -55,7 +55,7 @@ void copy_row_words_49cd4(ef_addr32 object)
         dest++;
     }
     g_match_group_count = (uint16_t)dest;
-    g_grid_adjacency_base = rows;
+    g_group_routes = rows;
 }
 
 /* 0x8ccec, 90 bytes. Reset a unit's link slots to 0xff. */
@@ -96,7 +96,7 @@ ef_addr32 new_stream_9d114(uint32_t owner)
 /* 0xa4e14, 86 bytes. Rebuild the id table from the objects that are flagged and not kind 1. */
 void rebuild_id_table_a4e14(void)
 {
-    uint16_t count = g_ui_state_word_41eed8;
+    uint16_t count = g_gui_windows_counted;
     uint16_t id;
     uint32_t out = 0;
 
@@ -108,7 +108,7 @@ void rebuild_id_table_a4e14(void)
             out++;
         }
     }
-    g_ui_state_word_41eed8 = count;
+    g_gui_windows_counted = count;
 }
 
 /* 0xa7204, 90 bytes. Walk a chain of children and tidy each one that is not a basic kind. */

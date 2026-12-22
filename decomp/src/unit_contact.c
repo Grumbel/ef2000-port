@@ -7,10 +7,7 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_TABLE        0x0019bb58u /* pointer to 0xca-byte unit records */
 #define UNIT_RECORD_SIZE  0xcau
-#define ACTIVE_UNIT       0x0019bb5eu /* word: active unit index, 0xff = none */
-#define PLAYER_UNIT       0x00197264u /* word */
 #define CONTACT_SOUND_ON  0x00121e5cu /* double: nonzero enables the contact sound */
 
 #define NO_UNIT           0xff
@@ -58,12 +55,12 @@ void handle_unit_contact_73ec(ef_addr32 a, ef_addr32 b)
 	    EF_F64(CONTACT_SOUND_ON) != 0.0)
 		guest_fn_47764_x((int32_t)EF_S16(a + REC_UNIT), 0x39u, (int32_t)EF_U8(b + REC_SOUND), 0u, 0u);
 
-	active = EF_S16(ACTIVE_UNIT);
+	active = g_active_group;
 	if (active != NO_UNIT) {
-		ef_addr32 rec = EF_U32(UNIT_TABLE) + (uint32_t)(int32_t)active * UNIT_RECORD_SIZE;
+		ef_addr32 rec = g_group_table + (uint32_t)(int32_t)active * UNIT_RECORD_SIZE;
 
 		if (EF_S16(rec + REC_TASK) == NO_UNIT) {
-			if (EF_U16(PLAYER_UNIT) == EF_U16(ACTIVE_UNIT))
+			if ((uint16_t)g_contact_player_cell == (uint16_t)g_active_group)
 				assign_task_71fc(a, b);
 		} else if (EF_S16(b + REC_TASK) == NO_UNIT) {
 			assign_task_71fc(a, b);
@@ -101,7 +98,7 @@ static int32_t truncate_escort_distance(double value)
 
 static const ef_world_grid_cell *contact_grid_cell(int16_t index)
 {
-    return ef_guest_memory_ptr(g_world_grid_base + (int32_t)index *
+    return ef_guest_memory_ptr(g_group_table + (int32_t)index *
                                (int32_t)sizeof(ef_world_grid_cell));
 }
 
@@ -120,7 +117,7 @@ void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
         return;
 
     for (slot = 0; slot < 8; ++slot) {
-        const ef_grid_adjacency *list = ef_guest_memory_ptr(g_grid_adjacency_base +
+        const ef_grid_adjacency *list = ef_guest_memory_ptr(g_group_routes +
             (int32_t)escort->adjacency_group * (int32_t)sizeof(ef_grid_adjacency));
         int16_t index = list->neighbors[slot];
         const ef_world_grid_cell *neighbor;

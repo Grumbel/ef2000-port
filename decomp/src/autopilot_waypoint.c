@@ -19,9 +19,9 @@ static int active_row_is_player(void)
 {
     ef_addr32 row;
 
-    if (g_active_grid_index == NO_GRID_ROW)
+    if (g_active_group == NO_GRID_ROW)
         return 0;
-    row = g_world_grid_base + (uint32_t)(g_active_grid_index * GRID_ROW_SIZE);
+    row = g_group_table + (uint32_t)(g_active_group * GRID_ROW_SIZE);
     return (int32_t)EF_U16(row + GRID_ROW_UNIT) == (int32_t)g_watched_unit;
 }
 
@@ -30,7 +30,7 @@ static int active_row_is_player(void)
 void refresh_player_row_target(void)
 {
     if (active_row_is_player())
-        refresh_row_target_857bc(g_active_grid_index);
+        refresh_row_target_857bc(g_active_group);
 }
 
 /* 0x85a60. AUTOPILOT NIEDRIGER on the waypoint axis: go back to the
@@ -43,15 +43,15 @@ void step_player_row_back(void)
 
     if (!active_row_is_player())
         return;
-    decrement_grid_activity(g_active_grid_index);
-    waypoint = EF_U8(g_world_grid_base + (uint32_t)(g_active_grid_index * GRID_ROW_SIZE)
+    decrement_grid_activity(g_active_group);
+    waypoint = EF_U8(g_group_table + (uint32_t)(g_active_group * GRID_ROW_SIZE)
                      + GRID_ROW_WAYPOINT);
     altitude = unit_slot_value_84f60(g_watched_unit, waypoint);
     g_grid_remembered_slot_height = altitude == 0.0 ? DEFAULT_WAYPOINT_ALTITUDE : altitude;
-    if (g_cockpit_view_target_mode == 0)
+    if (g_autopilot_mode == 0)
         g_grid_displayed_slot_height = g_grid_remembered_slot_height;
-    if (g_world_grid_mode)
-        send_two_word_byte_packet_42((uint16_t)g_active_grid_index,
-            EF_U8(g_world_grid_base + (uint32_t)(g_active_grid_index * GRID_ROW_SIZE)
+    if (g_network_game)
+        send_two_word_byte_packet_42((uint16_t)g_active_group,
+            EF_U8(g_group_table + (uint32_t)(g_active_group * GRID_ROW_SIZE)
                   + GRID_ROW_WAYPOINT), 0);
 }

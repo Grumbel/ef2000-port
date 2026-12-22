@@ -45,9 +45,9 @@ static void publish_key_view(void)
     int16_t roll = (int16_t)-g_camera_view_angles.roll;
     int16_t yaw = (int16_t)-g_camera_view_angles.yaw;
 
-    g_scene_query_pair[0] = (uint32_t)(g_key_view_eye[0] >> 8);
-    g_scene_gate_limit = g_key_view_eye[1] >> 8;
-    g_scene_query_pair[1] = (uint32_t)(g_key_view_eye[2] >> 8);
+    g_camera_ground_position[0] = (uint32_t)(g_key_view_eye[0] >> 8);
+    g_camera_height = g_key_view_eye[1] >> 8;
+    g_camera_ground_position[1] = (uint32_t)(g_key_view_eye[2] >> 8);
     g_scene_runtime_triplet[2] = g_key_view_eye[0];
     g_scene_runtime_triplet[1] = g_key_view_eye[1];
     g_scene_runtime_triplet[0] = g_key_view_eye[2];
@@ -114,6 +114,6 @@ void update_key_view_3122c(void)
     build_mode_label_326d8();
     publish_key_view();
 
-    if (g_scene_control_code == 8)
+    if (g_view_mode == 8)
         finish_key_view_step();
 }

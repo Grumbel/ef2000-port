@@ -6,12 +6,12 @@
 #include <malloc.h>
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define REGION(i) (0x00127a98u + (uint32_t)(int32_t)(i) * 10u) /* x, y, w, h words, slot byte */
 #define WAVE_ROLL 0x00123806u   /* int16, rows rolled up so far */
 #define WAVE_SHEAR 0x00123808u  /* int16, horizontal shift of the first row */
 #define WAVE_PHASE 0x0012380au  /* int16, index into the 0x141e08 table */
-#define FRAME_TICKS 0x00127d92u /* uint16 */
 #define ROW_PITCH 256
 
 /* 0x233c4, 920 bytes. Animate the image region INDEX of a text-slot block
@@ -67,14 +67,14 @@ void wave_image_region_233c4(int16_t index, int16_t flags)
         if (step < 0)
             step = 0;
         EF_U16(WAVE_PHASE) = (uint16_t)((int16_t)EF_U16(WAVE_PHASE) +
-                                        (int32_t)EF_U16(FRAME_TICKS) * (int32_t)((uint16_t)step_generator_a45b3() % 10u) * 0xb6);
+                                        (int32_t)g_simulation_tick_step * (int32_t)((uint16_t)step_generator_a45b3() % 10u) * 0xb6);
         if ((int16_t)EF_U16(WAVE_PHASE) > 0x4000)
             EF_U16(WAVE_PHASE) -= 0x4000u;
     } else {
         step = 0;
     }
     if ((flags & 1) != 0) {
-        EF_U16(WAVE_ROLL) += EF_U16(FRAME_TICKS);
+        EF_U16(WAVE_ROLL) += g_simulation_tick_step;
         if ((int16_t)EF_U16(WAVE_ROLL) > w * 3 / 4)
             EF_U16(WAVE_ROLL) = 0;
     }

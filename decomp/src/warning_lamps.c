@@ -45,7 +45,7 @@ extern int16_t g_master_warning_delay;
 #ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern double g_warning_value;
+extern double g_fuel_remaining;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_warning_value_minimum;
@@ -93,7 +93,7 @@ void update_warning_lamps(ef_addr32 previous_unit)
     set_record_state_14c5c(19, 2);
     set_record_state_14c5c(15, 2);
 
-    if (!(g_warning_value >= g_warning_value_minimum) && g_low_value_warning_latched == 0u) {
+    if (!(g_fuel_remaining >= g_warning_value_minimum) && g_low_value_warning_latched == 0u) {
         set_record_state_14c5c(11, 10);
         trigger_sound_8160c(56);
         g_low_value_warning_latched = 1;

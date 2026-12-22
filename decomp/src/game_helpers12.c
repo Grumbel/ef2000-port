@@ -24,9 +24,9 @@ static void put32(uint8_t *bytes, uint32_t offset, uint32_t value)
 /* Shared tail of the 0x197c24 parameter block, bytes 0x5..0xf (or 0x4..0xe). */
 static void put_params(uint8_t *bytes, uint32_t offset)
 {
-    put16(bytes, offset, g_packet_2b_word);
-    put16(bytes, offset + 2, (uint16_t)g_runtime_coarse_x);
-    put16(bytes, offset + 4, (uint16_t)g_runtime_coarse_y);
+    put16(bytes, offset, g_hit_shooter);
+    put16(bytes, offset + 2, (uint16_t)g_hit_x);
+    put16(bytes, offset + 4, (uint16_t)g_hit_z);
     put16(bytes, offset + 6, (uint16_t)g_runtime_residual_x);
     put16(bytes, offset + 8, (uint16_t)g_runtime_residual_y);
     bytes[offset + 10] = g_runtime_coordinate_latch;
@@ -52,7 +52,7 @@ void send_owner_pending_546e8(int16_t owner, uint8_t value)
 {
     uint8_t bytes[4] = {0};
 
-    EF_U8(g_world_grid_base + (uint32_t)((int32_t)owner * 0xca)) = 0xfe;
+    EF_U8(g_group_table + (uint32_t)((int32_t)owner * 0xca)) = 0xfe;
     bytes[0] = 0x17;
     put16(bytes, 1, (uint16_t)owner);
     bytes[3] = value;
@@ -108,7 +108,7 @@ void send_vector_55dac(ef_addr32 vector, uint16_t value)
     put32(bytes, 1, EF_U32(vector));
     put32(bytes, 5, EF_U32(vector + 4u));
     put32(bytes, 9, EF_U32(vector + 8u));
-    bytes[0xd] = g_world_grid_marker;
+    bytes[0xd] = g_local_player;
     put16(bytes, 0xf, value);
     emit_command_packet(bytes, sizeof(bytes));
 }
@@ -119,7 +119,7 @@ void send_record_word_55dec(ef_addr32 record)
     uint8_t bytes[0x10] = {0};
 
     bytes[0] = 0x10;
-    bytes[0xd] = g_world_grid_marker;
+    bytes[0xd] = g_local_player;
     put16(bytes, 0xe, EF_U16(record + 0x54u));
     emit_command_packet(bytes, sizeof(bytes));
 }
@@ -134,9 +134,9 @@ void send_object_params_55e1c(int16_t object_id, uint8_t kind, uint16_t extra)
     bytes[0] = 0x28;
     put16(bytes, 1, (uint16_t)object_id);
     put16(bytes, 3, kind);
-    put16(bytes, 5, g_packet_2b_word);
-    put16(bytes, 7, (uint16_t)g_runtime_coarse_x);
-    put16(bytes, 9, (uint16_t)g_runtime_coarse_y);
+    put16(bytes, 5, g_hit_shooter);
+    put16(bytes, 7, (uint16_t)g_hit_x);
+    put16(bytes, 9, (uint16_t)g_hit_z);
     put16(bytes, 0xb, (uint16_t)g_runtime_residual_x);
     put16(bytes, 0xd, (uint16_t)g_runtime_residual_y);
     bytes[0xf] = g_runtime_coordinate_latch;
@@ -154,7 +154,7 @@ void send_unit_params_55e94(int16_t unit_id, uint8_t kind)
     bytes[0] = 0x23;
     put16(bytes, 1, (uint16_t)unit_id);
     bytes[3] = kind;
-    bytes[4] = g_world_grid_marker;
+    bytes[4] = g_local_player;
     put_params(bytes, 5);
     emit_command_packet(bytes, sizeof(bytes));
 }
@@ -170,7 +170,7 @@ void send_object_words_55f0c(int16_t object_id, uint16_t b, uint16_t c, uint16_t
     put16(bytes, 1, (uint16_t)object_id);
     put16(bytes, 6, b);
     put16(bytes, 8, c);
-    put16(bytes, 0xa, g_packet_2b_word);
+    put16(bytes, 0xa, g_hit_shooter);
     put16(bytes, 0xc, d);
     emit_command_packet(bytes, sizeof(bytes));
 }
@@ -194,7 +194,7 @@ void send_player_57_570c8(void)
 
     configure_navigation_record(0x0012f3d3u);
     bytes[0] = 0x37;
-    bytes[1] = g_world_grid_marker;
+    bytes[1] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
     flush_pending_bytes_a3f30();
 }

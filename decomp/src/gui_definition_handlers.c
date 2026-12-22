@@ -47,8 +47,8 @@ void set_gui_font(void)
     if (!loaded)
         font = 0;
     if (g_gui_section == SECTION_ICON) {
-        ICON_FONT(g_renderer_view_context) = (uint8_t)
-            ((ICON_FONT(g_renderer_view_context) & ~ICON_FONT_MASK) | (font << 1));
+        ICON_FONT(g_gui_window) = (uint8_t)
+            ((ICON_FONT(g_gui_window) & ~ICON_FONT_MASK) | (font << 1));
         return;
     }
     SCREEN_FONTS(g_gui_screen) = (uint8_t)((SCREEN_FONTS(g_gui_screen) & FONT_MASK) | (font << 4));

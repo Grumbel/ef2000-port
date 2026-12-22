@@ -9,8 +9,8 @@
 
 #ifndef EF_DECOMP_NATIVE
 extern double g_sink_height_now;
-extern double g_sink_height_before;
-extern double g_sink_factor_load;
+extern double g_ground_speed;
+extern double g_total_mass;
 #endif
 #ifndef EF_DECOMP_NATIVE
 #endif
@@ -26,20 +26,20 @@ static void update_approach_control(void)
     if (g_approach_minimum_command < g_control_measured_command &&
         !((double)(int32_t)abs_a28f2((int32_t)truncate_9d72c(g_control_sample_angle)) >=
           g_approach_angle_limit)) {
-        pressure = g_control_dynamic_pressure * g_control_air_density *
+        pressure = g_air_density * g_airspeed_squared *
             g_control_reference_area;
-        load = g_sink_factor_load * g_control_speed_scale * g_control_load_scale;
-        if (!(pressure * g_control_upper_bound >= load) ||
+        load = g_total_mass * g_control_speed_scale * g_control_load_scale;
+        if (!(pressure * g_lift_coefficient_max >= load) ||
             !(pressure * g_control_upper_force >= load))
             release_sink_warning_109704();
     }
 
     if (!(g_control_sample_angle >= g_approach_angle_limit) &&
         g_control_sample_angle > g_approach_minimum_angle) {
-        pressure = g_control_dynamic_pressure * g_control_air_density *
+        pressure = g_air_density * g_airspeed_squared *
             g_control_reference_area;
-        load = g_sink_factor_load * g_control_speed_scale * g_control_load_scale;
-        if (pressure * g_control_upper_bound > load &&
+        load = g_total_mass * g_control_speed_scale * g_control_load_scale;
+        if (pressure * g_lift_coefficient_max > load &&
             pressure * g_control_upper_force > load)
             update_approach_autopilot_11fd90();
     }
@@ -65,7 +65,7 @@ static void blend_attitude_commands(void)
     g_control_filtered_warning = ((double)g_sink_warning_active - g_control_filtered_warning) *
         g_flight_control_time_step + g_control_filtered_warning;
     g_control_below_height_limit = g_control_height_limit_enabled &&
-        !(g_sink_height_before >= g_control_height_limit);
+        !(g_ground_speed >= g_control_height_limit);
 }
 
 static void update_lift_command(void)
@@ -73,13 +73,13 @@ static void update_lift_command(void)
     if (g_control_lift_enabled) {
         double effective_gain = g_control_lift_gain * g_control_lift_gain_scale;
 
-        g_control_lift_command = ((g_sink_factor_load * g_control_speed_scale * g_control_load_scale) /
-            (g_control_dynamic_pressure * g_control_air_density * g_control_reference_area) -
+        g_control_lift_command = ((g_total_mass * g_control_speed_scale * g_control_load_scale) /
+            (g_air_density * g_airspeed_squared * g_control_reference_area) -
             g_control_lift_offset) / effective_gain;
         g_control_lift_response = g_control_lift_gain_scale *
             (g_control_lift_gain * g_control_lift_command) + g_control_lift_offset;
         g_control_lift_command += ((g_control_measured_lift - g_control_target_lift) *
-            g_control_lift_feedback) * effective_gain;
+            g_angle_of_attack) * effective_gain;
         if (!(1.0 >= g_control_lift_command))
             g_control_lift_command = 1.0;
         if (0.0 > g_control_lift_command)
@@ -100,17 +100,17 @@ static void update_dynamic_forces(void)
 {
     double lateral_inverse = 1.0 / (g_control_lateral_gain * g_control_lateral_response);
     double directional_inverse = 1.0 / (g_control_directional_response * g_control_directional_gain);
-    double scaled_speed = g_control_speed * g_control_speed_scale;
+    double scaled_speed = g_airspeed * g_control_speed_scale;
     double speed_inverse = 1.0 / scaled_speed;
     double trim_inverse = 1.0 / (g_control_trim_gain * g_control_trim_response);
-    double pitch_pressure_inverse = 1.0 / (g_control_dynamic_pressure *
-        g_control_roll_scale * g_control_air_density * g_control_reference_area *
+    double pitch_pressure_inverse = 1.0 / (g_air_density *
+        g_control_roll_scale * g_airspeed_squared * g_control_reference_area *
         g_control_pitch_arm);
     volatile double pitch_moment = g_control_pitch_moment * pitch_pressure_inverse;
     double trim_bias;
 
     g_control_lateral_demand += (g_control_lateral_base - g_control_lateral_reference) *
-        g_control_coupling * lateral_inverse;
+        g_sideslip_angle * lateral_inverse;
     g_control_lateral_demand += lateral_inverse *
         ((g_control_lateral_derivative - g_control_lateral_trim) * g_control_yaw_rate) *
         g_control_yaw_arm * speed_inverse;
@@ -119,7 +119,7 @@ static void update_dynamic_forces(void)
         g_control_roll_command * g_control_yaw_arm /
         (scaled_speed * g_control_directional_gain * g_control_directional_response);
     g_control_directional_demand -= ((g_control_cross_gain * g_control_lateral_demand) *
-        g_control_lateral_response + g_control_cross_feedback * g_control_coupling) *
+        g_control_lateral_response + g_control_cross_feedback * g_sideslip_angle) *
         directional_inverse;
     g_control_directional_demand += g_control_yaw_arm * (directional_inverse *
         ((g_control_directional_derivative - g_control_directional_trim) *
@@ -129,7 +129,7 @@ static void update_dynamic_forces(void)
     g_control_pitch_demand = -g_control_pitch_feedback * g_control_pitch_command *
         g_control_pitch_arm / (scaled_speed * g_control_trim_gain * g_control_trim_response);
     trim_bias = ((g_control_pitch_rate * g_control_pitch_derivative) * g_control_pitch_arm *
-        speed_inverse + (g_control_lift_feedback * g_control_trim_feedback +
+        speed_inverse + (g_angle_of_attack * g_control_trim_feedback +
         g_control_pitch_bias)) + pitch_moment;
     g_control_pitch_offset = -(pitch_pressure_inverse * g_control_pitch_coupling +
         trim_bias) * trim_inverse;
@@ -140,33 +140,33 @@ static void update_dynamic_forces(void)
 
 static void update_dynamic_limits(void)
 {
-    volatile double pressure = g_control_dynamic_pressure * g_control_air_density *
+    volatile double pressure = g_air_density * g_airspeed_squared *
         g_control_reference_area;
     volatile double pressure_inverse = 1.0 / pressure;
     double lower_position = g_control_lower_position;
     double upper_position = g_control_upper_position;
-    volatile double upper_limit = g_control_upper_bound + g_control_upper_offset;
-    double scaled_speed = g_control_speed * g_control_speed_scale;
+    volatile double upper_limit = g_lift_coefficient_max + g_control_upper_offset;
+    double scaled_speed = g_airspeed * g_control_speed_scale;
     double speed_inverse = 1.0 / scaled_speed;
-    double load_speed_inverse = 1.0 / (g_control_speed * g_sink_factor_load);
+    double load_speed_inverse = 1.0 / (g_airspeed * g_total_mass);
     double trim_inverse = 1.0 / (g_control_trim_gain * g_control_trim_response);
     double load_pitch_gain = g_control_pitch_feedback * g_control_pitch_arm *
-        speed_inverse * g_sink_factor_load * g_control_load_scale;
+        speed_inverse * g_total_mass * g_control_load_scale;
 
     g_control_upper_force = upper_position * g_control_speed_scale *
-        g_sink_factor_load * g_control_load_scale * pressure_inverse;
+        g_total_mass * g_control_load_scale * pressure_inverse;
     g_control_lower_force = lower_position * g_control_speed_scale *
-        g_sink_factor_load * g_control_load_scale * pressure_inverse;
+        g_total_mass * g_control_load_scale * pressure_inverse;
     if (g_control_upper_force > upper_limit) {
-        upper_position = (upper_limit / (g_sink_factor_load * g_control_speed_scale *
+        upper_position = (upper_limit / (g_total_mass * g_control_speed_scale *
             g_control_load_scale)) * pressure;
         g_control_upper_force = upper_limit;
     }
-    if (!(g_control_lower_force >= g_control_lower_bound)) {
-        g_control_lower_force = g_control_lower_bound;
-        lower_position = (g_control_lower_bound / (g_sink_factor_load *
+    if (!(g_control_lower_force >= g_lift_coefficient_min)) {
+        g_control_lower_force = g_lift_coefficient_min;
+        lower_position = (g_lift_coefficient_min / (g_total_mass *
             g_control_speed_scale * g_control_load_scale)) *
-            (g_control_dynamic_pressure * g_control_air_density * g_control_reference_area);
+            (g_air_density * g_airspeed_squared * g_control_reference_area);
     }
 
     g_control_lower_pitch_limit = -(((lower_position - g_control_measured_command) *
@@ -182,27 +182,27 @@ static void update_dynamic_limits(void)
         (g_control_lateral_gain * g_control_lateral_response);
     if (!(1.0 >= g_control_yaw_response))
         g_control_yaw_response = 1.0;
-    g_control_yaw_response *= 1.0 - g_control_speed * g_control_neutral_band;
+    g_control_yaw_response *= 1.0 - g_airspeed * g_control_neutral_band;
     if (0.0 > g_control_yaw_response)
         g_control_yaw_response = 0.0;
 
     g_control_upper_position_error = (upper_position - g_control_measured_command) *
-        g_control_load_scale * (1.0 / g_control_speed);
-    g_control_lower_position_error = (1.0 / g_control_speed) *
+        g_control_load_scale * (1.0 / g_airspeed);
+    g_control_lower_position_error = (1.0 / g_airspeed) *
         (g_control_load_scale * (lower_position - g_control_measured_command));
     g_control_roll_reference = g_control_roll_scale_input;
 }
 
 static void use_fixed_control_geometry(void)
 {
-    volatile double pressure_without_area = g_control_air_density * g_control_dynamic_pressure;
+    volatile double pressure_without_area = g_airspeed_squared * g_air_density;
     double pressure_inverse = 1.0 / (g_control_reference_area * pressure_without_area);
     volatile double pitch_moment = g_control_pitch_moment /
-        (g_control_dynamic_pressure * g_control_roll_scale * g_control_air_density *
+        (g_air_density * g_control_roll_scale * g_airspeed_squared *
          g_control_reference_area * g_control_pitch_arm);
     double lift_per_speed = ((g_control_pitch_arm * g_control_pitch_derivative) /
-        (g_control_speed_scale * g_control_speed)) * g_sink_factor_load * g_control_load_scale;
-    double load_speed_inverse = 1.0 / (g_control_speed * g_sink_factor_load);
+        (g_control_speed_scale * g_airspeed)) * g_total_mass * g_control_load_scale;
+    double load_speed_inverse = 1.0 / (g_airspeed * g_total_mass);
     double trim_inverse = 1.0 / (g_control_trim_gain * g_control_trim_response);
     double trim_bias = g_control_pitch_bias + pitch_moment;
     double trim_feedback = 1.0 / g_control_measured_lift;
@@ -210,9 +210,9 @@ static void use_fixed_control_geometry(void)
     g_control_pitch_offset = g_control_fixed_pitch;
     g_control_pitch_demand = g_control_fixed_pitch_bias + g_control_pitch_offset;
     g_control_upper_force = g_control_upper_position * g_control_speed_scale *
-        g_sink_factor_load * g_control_load_scale * pressure_inverse;
+        g_total_mass * g_control_load_scale * pressure_inverse;
     g_control_lower_force = pressure_inverse * (g_control_lower_position * g_control_speed_scale *
-        g_sink_factor_load * g_control_load_scale);
+        g_total_mass * g_control_load_scale);
     g_control_lower_pitch_limit =
         -((g_control_lower_position * lift_per_speed) * load_speed_inverse +
           (((g_control_lower_force - g_control_force_reference) * g_control_trim_feedback) *
@@ -237,10 +237,10 @@ static double limit_demand(double demand)
 
 static void check_control_sink_warning(void)
 {
-    if (g_control_sink_check && g_control_sink_angle_limit > g_control_sink_angle) {
+    if (g_control_sink_check && g_mach_number > g_control_sink_angle) {
         double previous_height = g_sink_height_now;
 
-        g_sink_height_now = g_control_sink_scale * g_control_sink_angle *
+        g_sink_height_now = g_speed_of_sound * g_control_sink_angle *
             g_control_sink_height_scale;
         update_sink_warning_10958c();
         g_sink_height_now = previous_height;
@@ -253,7 +253,7 @@ void update_flight_control_response_118b60(void)
 {
     update_approach_control();
     blend_attitude_commands();
-    if (!(g_control_speed >= g_control_minimum_speed)) {
+    if (!(g_airspeed >= g_control_minimum_speed)) {
         g_control_directional_demand = g_control_saved_directional_demand;
         g_control_pitch_demand = g_control_saved_pitch_demand;
         g_control_filtered_lift = 0.0;
@@ -321,25 +321,25 @@ static double clamp_approach_ratio(double value)
 
 static double approach_bank_limit(double force)
 {
-    double available = g_control_dynamic_pressure * g_control_air_density *
+    double available = g_air_density * g_airspeed_squared *
         g_control_reference_area * force;
-    double required = g_sink_factor_load * g_approach_weight_scale * g_approach_gravity;
+    double required = g_total_mass * g_approach_weight_scale * g_approach_gravity;
 
     return acos_neg_e7df4(clamp_approach_ratio(required / available)) * g_approach_bank_scale;
 }
 
 static double approach_target_bank(void)
 {
-    volatile double limit = approach_bank_limit(g_control_upper_bound);
+    volatile double limit = approach_bank_limit(g_lift_coefficient_max);
     double bearing_error;
     double turn_component;
     double bank;
 
-    if (!(g_control_upper_force >= g_control_upper_bound))
+    if (!(g_control_upper_force >= g_lift_coefficient_max))
         limit = approach_bank_limit(g_control_upper_force);
     bearing_error = wrap_angle_b42f0(g_approach_bearing - g_approach_heading);
     turn_component = sin_b45ac(bearing_error * g_approach_gain) *
-        g_control_upper_position_error * g_sink_height_before;
+        g_control_upper_position_error * g_ground_speed;
     bank = guest_fn_dc1e9_st(turn_component, g_approach_gravity);
     if (bank > limit)
         bank = limit;
@@ -355,7 +355,7 @@ static void update_approach_pitch(double requested)
 
     if (g_approach_horizontal_range > g_approach_distance_scale)
         feedforward = fabs((sin_b45ac(g_control_roll_angle) * g_approach_gravity) *
-            tan_b45fa(g_control_roll_angle) / g_sink_height_before);
+            tan_b45fa(g_control_roll_angle) / g_ground_speed);
     else
         feedforward = 0.0;
 
@@ -393,7 +393,7 @@ static void update_approach_roll(double requested)
 static void update_approach_warning(void)
 {
     if (g_approach_mode == APPROACH_LEVEL_AND_RELEASE) {
-        if (!(g_sink_height_before >= g_approach_release_height)) {
+        if (!(g_ground_speed >= g_approach_release_height)) {
             double previous_height = g_sink_height_now;
 
             g_sink_height_now = 1000.0;
@@ -407,9 +407,9 @@ static void update_approach_warning(void)
             !(fabs(g_control_pitch_rate) >= g_approach_release_pitch_rate))
             g_approach_control_enabled = 0u;
     } else {
-        if (!(g_sink_height_before >= g_sink_height_now))
+        if (!(g_ground_speed >= g_sink_height_now))
             release_sink_warning_109704();
-        if (g_sink_height_before > g_sink_height_now)
+        if (g_ground_speed > g_sink_height_now)
             update_sink_warning_10958c();
     }
 }
@@ -430,7 +430,7 @@ void update_approach_autopilot_11fd90(void)
         pitch = -0.7853981634000001;
 
     g_approach_flight_path_angle = -guest_fn_deb1a_x(clamp_approach_ratio(
-        g_approach_vertical_speed / g_sink_height_before));
+        g_approach_vertical_speed / g_ground_speed));
     if (g_approach_mode == APPROACH_LEVEL_AND_RELEASE) {
         pitch = 0.0;
         bank = 0.0;
@@ -440,7 +440,7 @@ void update_approach_autopilot_11fd90(void)
 
     if (!(pitch >= g_approach_minimum_pitch))
         pitch = g_approach_minimum_pitch;
-    if (g_approach_horizontal_range < 0.0 || g_sink_height_before <= 1.0) {
+    if (g_approach_horizontal_range < 0.0 || g_ground_speed <= 1.0) {
         g_approach_pitch_output = 0.0;
         bank = 0.0;
     } else {

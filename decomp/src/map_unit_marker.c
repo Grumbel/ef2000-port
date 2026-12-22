@@ -41,7 +41,7 @@ static int16_t clamp_map(int16_t value)
  * gets a highlight box. */
 void draw_map_unit_41998(int16_t unit)
 {
-	ef_addr32 rec = g_world_grid_base + (uint32_t)((int32_t)unit * UNIT_STRIDE);
+	ef_addr32 rec = g_group_table + (uint32_t)((int32_t)unit * UNIT_STRIDE);
 	int16_t x = clamp_map((int16_t)double_to_scaled_b4250(EF_F64(rec + UNIT_X)));
 	int16_t y = clamp_map((int16_t)(MAP_SIZE - double_to_scaled_b4250(EF_F64(rec + UNIT_Y))));
 	int16_t heading;

@@ -7,15 +7,8 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define DIAGNOSTIC 0x00132a74u   /* fatal message hook */
-#define FILE_EXISTS 0x00132ab4u  /* EAX path -> nonzero if present */
 #define DETAIL_MODE 0x0015b7e4u  /* byte */
-#define RENDER_FLAGS 0x00159130u /* byte */
 #define OPTIONS 0x00425bc4u      /* word of option bits */
-#define VIEW_X0 0x0015bdc0u
-#define VIEW_X1 0x0015bdc4u
-#define VIEW_Y0 0x0015bdc8u
-#define VIEW_Y1 0x0015bdccu
 
 /* 0x3cfc0, 840 bytes. Check that check.cd is on the data path, reset the
  * mission state (0x8f5f4, 0x58d64, many flags and counters), set the render
@@ -31,22 +24,22 @@ void setup_level_3cfc0(ef_addr32 scenery)
 
     build_default_path_9c980(ef_guest_address(path));
     strcat_9ca57(ef_guest_address(path), 0x00183808u /* "\\check.cd" */);
-    if (guest_callptr_eax_ret_x(EF_U32(FILE_EXISTS), ef_guest_address(path)) == 0u)
-        guest_callptr1_x(EF_U32(DIAGNOSTIC), 0x00132884u /* "Datenset nicht gefunden. ..." */);
+    if (guest_callptr_eax_ret_x(g_resource_size_hook, ef_guest_address(path)) == 0u)
+        guest_callptr1_x(g_gui_error_hook, 0x00132884u /* "Datenset nicht gefunden. ..." */);
     reset_ui_record_pool();
     init_game_state_58d64();
     store_runtime_control_word(0u);
 
     switch (EF_U8(DETAIL_MODE)) {
     case 0:
-        EF_U8(RENDER_FLAGS) |= 0x44u;
+        g_campaign_render_flags |= 0x44u;
         break;
     case 1:
-        EF_U8(RENDER_FLAGS) |= 0x40u;
-        EF_U8(RENDER_FLAGS) &= 0xfbu;
+        g_campaign_render_flags |= 0x40u;
+        g_campaign_render_flags &= 0xfbu;
         break;
     case 2:
-        EF_U8(RENDER_FLAGS) &= 0xbbu;
+        g_campaign_render_flags &= 0xbbu;
         break;
     }
 
@@ -104,20 +97,20 @@ void setup_level_3cfc0(ef_addr32 scenery)
         EF_U16(0x0012651au) = 0;
 
     latch_values_ce328(0u, g_video_width - 1u, 0u, g_video_height - 1u);
-    store_four_dwords_17cf9c(EF_U32(VIEW_X0), EF_U32(VIEW_X1), EF_U32(VIEW_Y0), EF_U32(VIEW_Y1));
-    set_view_origin_dc21c(EF_U32(VIEW_Y1), EF_U32(VIEW_X1),
-                          (uint32_t)((EF_S32(VIEW_Y0) + EF_S32(VIEW_Y1)) / 2),
-                          (uint32_t)((EF_S32(VIEW_X0) + EF_S32(VIEW_X1)) / 2));
+    store_four_dwords_17cf9c(g_view_clip_left, g_view_clip_right, g_view_clip_top, g_view_clip_bottom);
+    set_view_origin_dc21c(g_view_clip_bottom, g_view_clip_right,
+                          (uint32_t)(((int32_t)g_view_clip_top + (int32_t)g_view_clip_bottom) / 2),
+                          (uint32_t)(((int32_t)g_view_clip_left + (int32_t)g_view_clip_right) / 2));
     select_handlers_9cfdc(0u);
     result = (int16_t)load_scenery_stream_7ab00(scenery);
     EF_U16(0x001a35fau) = (uint16_t)result;
     if (result < 0)
-        guest_callptr1_x(EF_U32(DIAGNOSTIC), 0x00183828u /* "SetupLevel failure !" */);
+        guest_callptr1_x(g_gui_error_hook, 0x00183828u /* "SetupLevel failure !" */);
     if ((uint16_t)g_scene_gate_enabled != 0u) {
         result = (int16_t)load_scenery_stream_7ab00(0x00425490u);
         g_ceiling_scenery = (uint16_t)result;
         if (result < 0)
-            guest_callptr1_x(EF_U32(DIAGNOSTIC), 0x00183840u /* "SetupLevel failure altitude !" */);
+            guest_callptr1_x(g_gui_error_hook, 0x00183840u /* "SetupLevel failure altitude !" */);
     }
     reset_ui_state_8bd58(0x001a58b4u, 0x001a5a1cu);
     init_entries_90a70();

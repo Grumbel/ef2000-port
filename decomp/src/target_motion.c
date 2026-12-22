@@ -42,7 +42,7 @@ void move_targets_90c6c(void)
 
         if ((T8(i, 0x24u) & 2u) != 0 || (T8(i, 0x24u) & 1u) != 0)
             continue;
-        if (T16(i, 0x18u) != (uint16_t)g_world_grid_marker)
+        if (T16(i, 0x18u) != (uint16_t)g_local_player)
             continue;
         ticks = (int32_t)g_simulation_tick_step;
         T32(i, 0u) += T32(i, 0x26u) * ticks / 50;
@@ -97,7 +97,7 @@ void move_targets_90c6c(void)
             }
             T8(i, 0x24u) |= 1u;
         }
-        if (g_world_grid_mode != 0)
+        if (g_network_game != 0)
             send_table_entry_573d0(i, 0);
     }
 }

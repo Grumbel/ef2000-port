@@ -3,9 +3,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Day counter, advanced when the 8-step clock at 0x1379a0 wraps (0xb0404). */
-#define CAMPAIGN_DAY 0x0013799eu
 
 /* 0xbc610, 475 bytes. Run the node passes over LIST for VALUE, threading
    the 16-bit accumulator through each pass. On odd days after day 3 the
@@ -14,7 +14,7 @@
 uint16_t run_node_passes_bc610(int16_t value, ef_addr32 list, uint32_t arg_b, uint32_t arg_c,
                                uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
 {
-    int32_t day = EF_S16(CAMPAIGN_DAY);
+    int32_t day = g_campaign_day;
     int objects_first = day > 3 && day % 2 != 0;
     int16_t acc;
 

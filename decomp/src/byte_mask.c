@@ -33,7 +33,7 @@ ef_addr32 draw_byte_mask_11dab0(ef_addr32 bitmap)
     ef_addr32 pixel = g_raster_framebuffer + g_raster_row_offsets[row] +
                       g_byte_mask_x;
     int32_t row_bytes = (mask->width + 7) >> 3;
-    int16_t row_skip = (int16_t)(g_small_glyph_stride - row_bytes * 8);
+    int16_t row_skip = (int16_t)(g_raster_pitch - row_bytes * 8);
     uint8_t colour = g_byte_mask_colour;
     ef_addr32 source = mask->bits;
     uint16_t rows = mask->height;

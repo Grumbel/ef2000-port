@@ -24,7 +24,7 @@ enum {
 
 static ef_addr32 radio_grid_cell(int32_t index)
 {
-    return g_world_grid_base + (uint32_t)index * sizeof(ef_world_grid_cell);
+    return g_group_table + (uint32_t)index * sizeof(ef_world_grid_cell);
 }
 
 static int16_t radio_unit_row(ef_addr32 unit)
@@ -72,11 +72,11 @@ static ef_addr32 append_radio_prefix(int16_t code, int16_t sender, ef_addr32 uni
     } else {
         ef_addr32 callsign;
         if (sender == RADIO_TOWER_CALLSIGN) {
-            uint8_t index = EF_U8(radio_grid_cell(g_active_grid_index) +
+            uint8_t index = EF_U8(radio_grid_cell(g_active_group) +
                                   offsetof(ef_world_grid_cell, heading_entry));
             copy_string_9d749(MESSAGE_TEXT, radio_roster(index)->callsign);
             uppercase_string(MESSAGE_TEXT);
-            index = EF_U8(radio_grid_cell(g_active_grid_index) +
+            index = EF_U8(radio_grid_cell(g_active_group) +
                           offsetof(ef_world_grid_cell, heading_entry));
             callsign = radio_roster(index)->callsign_speech;
         } else {
@@ -102,7 +102,7 @@ static ef_addr32 append_radio_prefix(int16_t code, int16_t sender, ef_addr32 uni
         /* Fall through to the active row's name. */
     case 0x4d:
     case 0x4f:
-        queue = append_grid_name(g_active_grid_index, ADDRESS(g_radio_active_row_speech), queue);
+        queue = append_grid_name(g_active_group, ADDRESS(g_radio_active_row_speech), queue);
         break;
     case 0x5b:
     case 0x5c:
@@ -141,7 +141,7 @@ static void append_grid_report(ef_addr32 queue)
         append_phrase(g_radio_grid_units[g_radio_message.first]);
     }
     queue = queue_number(g_radio_message.first, queue);
-    if (!grid_has_cross_object_relation(g_active_grid_index)) {
+    if (!grid_has_cross_object_relation(g_active_group)) {
         guest_sprintf_a4342(MESSAGE_PART, ADDRESS(g_radio_business));
         append_part();
         queue_phrase(g_radio_business_speech, queue);

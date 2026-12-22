@@ -9,7 +9,7 @@
 
 static uint8_t contact_target_valid_7f9e4(ef_addr32 unit)
 {
-    ef_addr32 target = g_world_grid_base + (uint32_t)(EF_S32(unit + 0x26u) >> 16) * 0xcau;
+    ef_addr32 target = g_group_table + (uint32_t)(EF_S32(unit + 0x26u) >> 16) * 0xcau;
 
     return EF_U8(target + 0x20u) != 0 && EF_U8(unit + 0x16cu) != 0xc;
 }

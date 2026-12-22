@@ -9,12 +9,8 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_INDEX EF_S16(0x001f71c8u) /* index of the current object */
 #define RANGE EF_F64(0x001f70a0u)         /* range to the target */
-#define HEADING EF_F64(0x001f70f8u)
-#define HEIGHT EF_F64(0x001f7088u)
 #define SAVED_SLOT 0x0019b2d0u   /* word */
-#define SELECTED_CELL 0x0019bb5eu /* word */
 
 /* Object record fields. */
 #define OBJECT_GRID_CELL 0x28u
@@ -29,18 +25,18 @@
 
 static uint16_t grid_key(ef_addr32 object)
 {
-	return EF_U16(g_world_grid_base + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + 0x15u);
+	return EF_U16(g_group_table + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + 0x15u);
 }
 
 static void raise_event(int16_t event)
 {
-	dispatch_indexed_object_event(CURRENT_INDEX, event, 0, 0, 0);
+	dispatch_indexed_object_event(g_current_unit_index, event, 0, 0, 0);
 }
 
 /* Event EVENT for the object in the selected cell only. */
 static void raise_selected_event(int16_t event)
 {
-	if (EF_U16(SELECTED_CELL) == EF_U16(g_current_object + OBJECT_GRID_CELL))
+	if ((uint16_t)g_active_group == EF_U16(g_current_object + OBJECT_GRID_CELL))
 		raise_event(event);
 }
 
@@ -50,16 +46,16 @@ static void turn_away(uint8_t side)
 {
 	double limit;
 
-	HEADING = EF_F64(g_current_object + OBJECT_HEADING);
+	g_chase_heading = EF_F64(g_current_object + OBJECT_HEADING);
 	if (side == 1u)
-		HEADING += 2.3561944902;
+		g_chase_heading += 2.3561944902;
 	if (side == 0u)
-		HEADING += -2.3561944902;
+		g_chase_heading += -2.3561944902;
 	EF_U32(0x001f7088u) = EF_U32(0x001f7030u);
 	EF_U32(0x001f708cu) = EF_U32(0x001f7034u);
 	limit = g_pursuit_ground_height + -200.0;
-	if (HEIGHT > limit)
-		HEIGHT = limit;
+	if (g_target_route_height > limit)
+		g_target_route_height = limit;
 }
 
 /* 0x257d0, 1207 bytes. Advance the current object's break-away from its
@@ -79,7 +75,7 @@ void run_break_stage_257d0(uint8_t side)
 {
 	double shake;
 
-	register_view_target_2479c(CURRENT_INDEX, EF_S16(g_current_object + OBJECT_LEADER), 0u);
+	register_view_target_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
 	switch (EF_U8(g_current_object + OBJECT_STAGE)) {
 	case 1: {
 		ef_addr32 leader;
@@ -87,16 +83,16 @@ void run_break_stage_257d0(uint8_t side)
 		if ((uint16_t)g_watched_unit == EF_U16(g_current_object + OBJECT_TARGET))
 			raise_event(side == 1u ? 0x1c : 0x1d);
 		leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
-		if (leader == 0u && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
+		if (leader == 0u && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
 			update_current_mode_2546c();
-		if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
+		if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
 			update_current_mode_2546c();
 		EF_U8(g_current_object + OBJECT_STAGE)++;
 		break;
 	}
 	case 2:
 		select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
-		g_chase_distance = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
+		g_speed_demand = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
 		EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
 		EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
 		if (!(EF_F64(g_current_object + OBJECT_CLOSING) > 0.18))
@@ -118,7 +114,7 @@ void run_break_stage_257d0(uint8_t side)
 		guest_fn_24f24_x();
 		if (check_current_object_relation() != 0u) {
 			sync_current_object_slot();
-		} else if (!(abs_double_b427c(g_chase_heading_reference - HEADING) >= 0.3490658504)) {
+		} else if (!(abs_double_b427c(g_chase_heading_reference - g_chase_heading) >= 0.3490658504)) {
 			raise_selected_event(0x20);
 			update_current_mode_2546c();
 		}

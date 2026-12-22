@@ -29,7 +29,7 @@ void apply_tactical_code_509bc(ef_addr32 record)
 /* 0x3dbf0, 189 bytes. Flag the player unit as out of the map when its cell leaves the valid range. */
 void check_unit_leaves_map_3dbf0(void)
 {
-    int32_t id = (int32_t)g_grid_secondary_selector >> 16;
+    int32_t id = g_watched_unit;
     int16_t x;
     int16_t y;
 
@@ -47,7 +47,7 @@ void check_unit_leaves_map_3dbf0(void)
     if (x < 0x18e && y < 0x18e && x >= 1 && y >= 1)
         return;
     EF_U8(0x001a3623u) = 1;
-    if (g_world_grid_mode != 0) {
+    if (g_network_game != 0) {
         configure_scene_feature(0xff);
         return;
     }
@@ -83,7 +83,7 @@ void draw_player_coordinates_5a998(void)
     ef_addr32 row = 0x00128170u + (uint32_t)g_tactical_layout_index * 15u;
     int16_t x = (int16_t)EF_U16(row);
     int32_t y = ((EF_S32(row + 4u) >> 16) * 3) / 6;
-    ef_addr32 obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 obj = lookup_filtered_indexed_object(g_watched_unit);
 
     if (obj == 0)
         return;

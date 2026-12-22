@@ -14,11 +14,6 @@
 #define PANEL_CLIP_B         0x001f88f4u /* word */
 #define DISPLAY_FLICKER      0x00197244u /* four words, bit 3 blanks a display */
 #define LEFT_ENABLED         0x00123790u /* byte */
-#define LEFT_PAGE            0x00123791u /* byte */
-#define CENTRE_ENABLED       0x00123792u /* byte */
-#define CENTRE_PAGE          0x00123793u /* byte */
-#define RIGHT_ENABLED        0x00123794u /* byte */
-#define RIGHT_PAGE           0x00123795u /* byte */
 #define CLIMB_SCALE          0x00185e3eu /* double */
 
 /* 0xc6dd0, 16 bytes. Select the second half of the texture remap page. */
@@ -40,8 +35,8 @@ static void draw_instrument_row(void)
     int32_t climb;
 
     set_scaled_table_38750(0xdau, 0x17u, 0x17u, 0x66u, 0xb4u, 0xfu, 0u);
-    draw_dial_387e0((uint16_t)g_palette_index_x, (uint16_t)g_palette_index_y);
-    draw_compass_38ce4(g_tactical_view_yaw, EF_S16(DISPLAY_FLICKER + 6u));
+    draw_dial_387e0((uint16_t)g_view_pitch, (uint16_t)g_view_roll);
+    draw_compass_38ce4(g_view_heading, EF_S16(DISPLAY_FLICKER + 6u));
     climb = (int32_t)truncate_9d72c(g_tactical_climb_rate * *(double *)ef_guest_memory_ptr(CLIMB_SCALE));
     draw_climb_ladder_390a4((int16_t)climb);
 }
@@ -170,7 +165,7 @@ void draw_target_camera_2206c(int16_t panel)
     int32_t half_width = EF_S16(layout + 4u) >> 1, half_height = EF_S16(layout + 6u) >> 1;
     int32_t left, right, top, bottom, distance;
     int8_t slot = (int8_t)EF_U8(layout + 8u);
-    ef_addr32 player = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
+    ef_addr32 player = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     ef_addr32 target = g_tactical_cursor_lock;
     int32_t from[3], to[3];
     int16_t angles[2];
@@ -221,7 +216,7 @@ void draw_target_camera_2206c(int16_t panel)
     g_scene_input_high.x = (uint16_t)((uint32_t)g_scene_input_triplet.x >> 16);
     g_horizon_height = (uint16_t)((uint32_t)g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (uint16_t)((uint32_t)g_scene_input_triplet.z >> 16);
-    set_params_and_run_c4654((uint32_t)-(int32_t)g_palette_index_y,
+    set_params_and_run_c4654((uint32_t)-(int32_t)g_view_roll,
                              (uint32_t)-(int32_t)angles[1], (uint32_t)-(int32_t)angles[0]);
     reset_view_c4105();
     draw_effects_at_camera_8bb18();
@@ -252,7 +247,7 @@ static void clip_tactical_area(int32_t top_inset)
 void draw_tactical_map_5951c(uint8_t layout)
 {
     ef_addr32 entry = TACTICAL_LAYOUTS + 15u * layout;
-    ef_addr32 player = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
+    ef_addr32 player = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     uint8_t shift;
     uint8_t failure;
 
@@ -349,9 +344,9 @@ void draw_left_display_2301c(int16_t page)
     if (EF_U8(LEFT_ENABLED) != 0u) {
         if (g_tactical_panel_mode == 4u)
             draw_seeker_page(page);
-        else if (EF_U8(LEFT_PAGE) == 1u)
+        else if (g_cockpit_stores_panel == 1u)
             draw_marker_box_21e04(page);
-        else if (EF_U8(LEFT_PAGE) == 2u) {
+        else if (g_cockpit_stores_panel == 2u) {
             if (g_cockpit_alert_enabled != 0u)
                 draw_radar_page_632fc(page);
             else
@@ -372,13 +367,13 @@ void draw_centre_display_2310c(int16_t page)
         highlight_widget_22e98(page);
         return;
     }
-    if (EF_U8(CENTRE_ENABLED) == 0u) {
+    if (g_mfd2_enabled == 0u) {
         highlight_widget_22e98(page);
     } else {
         if (g_tactical_entry_retains_lock != 0u) {
             draw_designator_page(page);
         } else {
-            switch (EF_U8(CENTRE_PAGE)) {
+            switch (g_cockpit_map_panel) {
             case 1u:
                 draw_marker_box_21e04(page);
                 break;
@@ -410,12 +405,12 @@ void draw_centre_display_2310c(int16_t page)
  * never flickers. */
 void draw_right_display_2326c(int16_t page)
 {
-    if (EF_U8(RIGHT_PAGE) != 3u && display_flickers(2u))
+    if (g_cockpit_radar_panel != 3u && display_flickers(2u))
         return;
-    if (EF_U8(RIGHT_ENABLED) == 0u) {
+    if (g_mfd3_enabled == 0u) {
         highlight_widget_22e98(page);
     } else {
-        switch (EF_U8(RIGHT_PAGE)) {
+        switch (g_cockpit_radar_panel) {
         case 1u: draw_marker_box_21e04(page); break;
         case 3u: draw_text_page(page, 0x2f); break;
         case 4u: draw_stores_page_1e7c0(page); break;
@@ -433,7 +428,7 @@ void draw_right_display_2326c(int16_t page)
         draw_indicator_22f28((uint32_t)(int32_t)page);
     }
     leave_scroll_mode_c39ac();
-    if (EF_U8(RIGHT_PAGE) != 3u)
+    if (g_cockpit_radar_panel != 3u)
         wave_image_region_233c4(page, EF_S16(DISPLAY_FLICKER + 4u));
 }
 
@@ -449,13 +444,12 @@ void draw_right_display_2326c(int16_t page)
 #define PANEL_SCROLL_SETTLE  0x001f88fcu /* byte, frames since it moved */
 #define SCENE_DISPLAY_ENTRIES 0x00125ad0u /* 28-byte entries */
 #define TACTICAL_PANEL_TAB   0x00128150u /* byte */
-#define TACTICAL_MAP_OVERLAY 0x00197256u /* byte */
 #define RADAR_PAGE_SHOWN     0x00122886u /* byte */
 #define MAP_OVERLAY_WORD     0x00197246u /* word */
 
 static ef_addr32 scene_display_entry(void)
 {
-    return SCENE_DISPLAY_ENTRIES + 28u * g_scene_control_code;
+    return SCENE_DISPLAY_ENTRIES + 28u * g_view_mode;
 }
 
 /* 0x15910, 137 bytes. Draw TEXT with the sprite font at (X, Y), four
@@ -527,7 +521,7 @@ void draw_message_ticker_151f4(void)
     }
     EF_U16(TICKER_POSITION) = (uint16_t)((int32_t)position + step);
 
-    if (g_scene_control_code == 9u)
+    if (g_view_mode == 9u)
         draw_sprite_text_15910((int16_t)(EF_U16(PANEL_CLIP_B) + 0x7au),
                                (int16_t)(EF_U16(PANEL_CLIP_A) + 0x7au),
                                ef_guest_address(window));
@@ -678,7 +672,7 @@ void draw_full_tactical_map_58f50(void)
     if (EF_U8(TACTICAL_ACTIVE) == 0u)
         return;
     draw_tactical_map_5951c(0u);
-    if (EF_U8(TACTICAL_MAP_OVERLAY) != 0u && g_scene_transition_flags == 0u)
+    if (g_pilot_aids_enabled != 0u && g_scene_transition_flags == 0u)
         draw_tactical_displays_6392c();
     if (EF_U8(FULL_SCREEN_LATCHED) == 0u) {
         store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);

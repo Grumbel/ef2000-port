@@ -36,7 +36,7 @@ void switch_player_mode_17f10(void)
 
     if (g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0)
         return;
-    if (lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16) == 0)
+    if (lookup_filtered_indexed_object(g_watched_unit) == 0)
         return;
     if (g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0)
         return;

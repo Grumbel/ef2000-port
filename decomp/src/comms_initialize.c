@@ -96,7 +96,7 @@ uint8_t initialize_comms_a3c18(void)
         g_comms_status_message = message;
     }
     EF_U8(0x00136dd0u) = 0u;
-    g_comms_initial_counter = 0u;
+    g_serial_packet_errors = 0u;
     clock.pair = initialize_comms_clock(output);
     g_comms_initial_clock_dx = (uint16_t)clock.words[1];
     clear_tables_a38c8();

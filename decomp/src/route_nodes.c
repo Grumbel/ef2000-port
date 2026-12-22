@@ -5,16 +5,14 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define WAYPOINT_SIZE 17u
 #define SEGMENT_SIZE 6u
 #define FLIGHT_SIZE 0x7cu
 #define ROUTE_SLOT_SIZE 0xcau
-#define ERROR_HOOK 0x00132a74u
 #define NO_WAYPOINTS_TEXT 0x00184968u
 #define MAP_SCALE 0x00184990u
-#define GROUP_ROUTE_TABLE 0x001fcb40u
-#define ROUTE_SLOTS 0x0019bb58u
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -84,12 +82,12 @@ void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index)
         distance = guest_fn_a4470(square_double_b3fd0((double)EF_S32(node + 4u) *
                                                       EF_F64(MAP_SCALE)) + first);
     } else {
-        guest_callptr3_x(EF_U32(ERROR_HOOK), NO_WAYPOINTS_TEXT, (uint32_t)(int32_t)group_id,
+        guest_callptr3_x(g_gui_error_hook, NO_WAYPOINTS_TEXT, (uint32_t)(int32_t)group_id,
                          (uint32_t)index);
     }
-    slot = EF_S16(EF_U32(GROUP_ROUTE_TABLE) + (int32_t)group_id * 17 + (uint32_t)index * 2u + 1u);
+    slot = EF_S16(g_group_routes + (int32_t)group_id * 17 + (uint32_t)index * 2u + 1u);
     head = make_node_8204c(list);
-    EF_U32(EF_U32(ROUTE_SLOTS) + (int32_t)slot * (int32_t)ROUTE_SLOT_SIZE + 0xbdu) = head;
+    EF_U32(g_group_table + (int32_t)slot * (int32_t)ROUTE_SLOT_SIZE + 0xbdu) = head;
     EF_U32(head + 4u) = ((uint32_t *)&distance)[0];
     EF_U32(head + 8u) = ((uint32_t *)&distance)[1];
 }

@@ -1033,6 +1033,7 @@
             -o work/scene_indexed_host_test
           work/scene_indexed_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -DEF_DECOMP_NATIVE=1 -I${source}/decomp/standalone -I${source}/runtime \
             -I${source}/decomp/include \
             ${source}/tests/decomp_renderer_streams_test.c \
             ${source}/decomp/src/renderer_streams.c \

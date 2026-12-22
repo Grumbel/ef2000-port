@@ -14,7 +14,7 @@
 
 static uint16_t unit_side(ef_addr32 object)
 {
-	return EF_U16(g_world_grid_base + (int32_t)EF_S16(object + 0x28) * UNIT_STRIDE + 0x15);
+	return EF_U16(g_group_table + (int32_t)EF_S16(object + 0x28) * UNIT_STRIDE + 0x15);
 }
 
 /* Occasionally (one step in 80) report a contact between object

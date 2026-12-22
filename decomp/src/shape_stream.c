@@ -26,12 +26,10 @@
 #include "ef_mem.h"
 
 #define STREAM_DISPATCH   0x0015b270u
-#define VERTEX_BASE       EF_U32(0x0017bf70u)
 #define ACTIVE_PARAMETER  EF_U8(0x0015913eu)
 #define PARAMETER_TABLE   0x0015914cu
 #define RENDER_FLAGS      EF_U16(0x00159130u)
 #define DETAIL_DISTANCE   EF_U16(0x0015912cu)
-#define DISTANCE_SHIFT    EF_U8(0x0015912eu)
 
 #define OBJECT_IDENTIFIER 0x0014ae58u
 #define OBJECT_ANGLE_X    0x0014be58u
@@ -76,7 +74,7 @@ static ef_addr32 branch(ef_addr32 cursor, int taken, int call)
 
 static ef_addr32 vertex(uint32_t offset)
 {
-    return VERTEX_BASE + offset;
+    return g_renderer_vertex_base + offset;
 }
 
 /* 0xc5e92, shared by opcodes 0x3a..0x3d. Twice the signed screen area of
@@ -985,7 +983,7 @@ void shape_stream_run(ef_addr32 cursor)
             ef_addr32 v = vertex(EF_U16(cursor));
 
             cursor += 2u;
-            DETAIL_DISTANCE = (uint16_t)(EF_S32(v + 8u) >> (DISTANCE_SHIFT & 31u));
+            DETAIL_DISTANCE = (uint16_t)(EF_S32(v + 8u) >> (g_view_scale_shift & 31u));
             break;
         }
         case 0x000c61f4u: { /* 0x11 jump if vertex A is nearer than B */

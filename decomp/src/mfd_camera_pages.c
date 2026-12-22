@@ -188,7 +188,7 @@ void draw_designator_page(int16_t page)
     x = g_tactical_view_origin[0] >> 8;
     y = g_tactical_view_origin[1] >> 8;
     z = g_tactical_view_origin[2] >> 8;
-    if (g_scene_gate_enabled != 0 && g_scene_gate_target_packed >> 16 >= g_scene_gate_limit)
+    if (g_scene_gate_enabled != 0 && g_scene_gate_target_packed >> 16 >= g_camera_height)
         draw_tile_window_7ac74(g_ceiling_scenery, x, (uint32_t)y, z,
                                (uint32_t)((g_scene_gate_target_packed >> 16) + g_ceiling_offset));
     else
@@ -221,8 +221,8 @@ static void place_seeker_camera(void)
     g_scene_input_high.x = (int16_t)(g_scene_input_triplet.x >> 16);
     g_scene_input_high.y = (int16_t)(g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (int16_t)(g_scene_input_triplet.z >> 16);
-    set_params_and_run_c4654((uint32_t)-g_palette_index_y, (uint32_t)-(g_tactical_view_yaw + g_seeker_yaw),
-                   (uint32_t)-(g_palette_index_x + g_seeker_pitch));
+    set_params_and_run_c4654((uint32_t)-g_view_roll, (uint32_t)-(g_view_heading + g_seeker_yaw),
+                   (uint32_t)-(g_view_pitch + g_seeker_pitch));
 }
 
 /* The terrain is only drawn on the zoomed page. */
@@ -232,7 +232,7 @@ static void draw_seeker_terrain(void)
     uint32_t offset = 0;
 
     if (g_scene_gate_enabled != 0) {
-        if (g_scene_gate_target_packed >> 16 < g_scene_gate_limit) {
+        if (g_scene_gate_target_packed >> 16 < g_camera_height) {
             set_global_39310(0);
         } else {
             set_global_39310(2);
@@ -240,36 +240,36 @@ static void draw_seeker_terrain(void)
             offset = (uint32_t)(g_ceiling_offset + (g_scene_gate_target_packed >> 16));
         }
     }
-    draw_tile_window_7ac74(scenery, (int32_t)g_scene_query_pair[0], (uint32_t)g_scene_gate_limit,
-                           (int32_t)g_scene_query_pair[1], offset);
+    draw_tile_window_7ac74(scenery, (int32_t)g_camera_ground_position[0], (uint32_t)g_camera_height,
+                           (int32_t)g_camera_ground_position[1], offset);
 }
 
 static void draw_seeker_scene(int with_terrain)
 {
-    ef_addr32 query_x = g_scene_query_pair[0];
-    ef_addr32 query_z = g_scene_query_pair[1];
-    int32_t gate_limit = g_scene_gate_limit;
+    ef_addr32 query_x = g_camera_ground_position[0];
+    ef_addr32 query_z = g_camera_ground_position[1];
+    int32_t gate_limit = g_camera_height;
     uint8_t view_code;
 
-    g_scene_query_pair[0] = (ef_addr32)g_player_x;
-    g_scene_gate_limit = g_player_height;
-    g_scene_query_pair[1] = (ef_addr32)g_player_y;
+    g_camera_ground_position[0] = (ef_addr32)g_player_x;
+    g_camera_height = g_player_height;
+    g_camera_ground_position[1] = (ef_addr32)g_player_y;
     reset_view_c4105();
     if (with_terrain)
         draw_seeker_terrain();
-    view_code = g_scene_control_code;
-    g_scene_control_code = SEEKER_VIEW_CODE;
+    view_code = g_view_mode;
+    g_view_mode = SEEKER_VIEW_CODE;
     draw_effects_at_camera_8bb18();
-    g_scene_control_code = view_code;
+    g_view_mode = view_code;
     visit_all_scene_nodes();
     draw_nearby_entries_87fe4();
     age_effect_nodes_288c8();
     play_queued_effects_1d474();
     draw_placed_pages();
     renderer_finish_queue_c4167();
-    g_scene_query_pair[0] = query_x;
-    g_scene_gate_limit = gate_limit;
-    g_scene_query_pair[1] = query_z;
+    g_camera_ground_position[0] = query_x;
+    g_camera_height = gate_limit;
+    g_camera_ground_position[1] = query_z;
 }
 
 /* Move the seeker cross to the target and lock on once it is there. False
@@ -406,8 +406,8 @@ void draw_seeker_page(int16_t page)
     set_camera_viewport(&view);
     if (zoomed)
         select_view_angles_91afc(
-            (uint32_t)(int32_t)(int16_t)-(g_palette_index_x + g_seeker_pitch),
-            (uint32_t)(int32_t)(int16_t)-g_palette_index_y);
+            (uint32_t)(int32_t)(int16_t)-(g_view_pitch + g_seeker_pitch),
+            (uint32_t)(int32_t)(int16_t)-g_view_roll);
     else
         fill_rect_ceccc(0x66u, view.left, view.top, view.right, view.bottom);
     place_seeker_camera();

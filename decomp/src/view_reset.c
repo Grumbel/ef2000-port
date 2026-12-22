@@ -5,7 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define g_gui_message_hook   EF_U32(0x00132a74u)  /* cdecl message sink */
 
 #define STR_CAMERA_NAME      0x0018abdcu  /* "COLS_CAM1" */
 #define STR_NO_VIEW_DATA     0x0018ab60u  /* "Views: No Data Found!" */
@@ -67,7 +66,7 @@ void reset_view_97064(void)
         key = lookup_name_value_a1a40(STR_CAMERA_NAME);
         if (key == 0) {
             /* The original keeps its caller's ESI as the record here. */
-            guest_callptr1_x(g_gui_message_hook, STR_NO_CAMERA);
+            guest_callptr1_x(g_gui_error_hook, STR_NO_CAMERA);
         } else {
             record = find_page_pair_a1a90(g_view_data_page, key);
             if (record != 0) {
@@ -75,7 +74,7 @@ void reset_view_97064(void)
                 g_view_offset[1] = EF_S16(record + 2);
                 g_view_offset[2] = EF_S16(record + 4);
             } else {
-                guest_callptr1_x(g_gui_message_hook, STR_NO_VIEW_DATA);
+                guest_callptr1_x(g_gui_error_hook, STR_NO_VIEW_DATA);
             }
         }
         read_camera_pose(&pose);
@@ -84,7 +83,7 @@ void reset_view_97064(void)
         update_scene_angle_first(VIEW_MATRIX, (uint16_t)-EF_U16(record + 8));
         update_scene_angle_second(VIEW_MATRIX, (uint16_t)-EF_U16(record + 6));
         set_camera_position(&pose);
-        g_scene_update_latch = 0;
+        g_view_distance = 0;
         g_view_data_word = 0;
         update_chase_camera_9357c();
         return;
@@ -100,13 +99,13 @@ void reset_view_97064(void)
             update_scene_angle_second(VIEW_MATRIX, SHAKE_SETTLE_HEADING);
         }
     }
-    g_view_motion[0] = 0;
-    g_view_motion[1] = 0;
-    g_view_motion[2] = 0;
+    g_eye_offset[0] = 0;
+    g_eye_offset[1] = 0;
+    g_eye_offset[2] = 0;
     g_view_offset[0] = 0;
     g_view_offset[1] = 0;
     g_view_offset[2] = 0;
-    g_scene_update_latch = 0;
+    g_view_distance = 0;
     g_view_data_word = 0;
     set_camera_position(&pose);
     saved_mode = g_view_update_mode;

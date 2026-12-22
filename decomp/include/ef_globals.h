@@ -114,8 +114,8 @@ extern ef_chase_pitch_profile g_chase_pitch_profiles[]; /* 0x128599 */
 extern double g_chase_grid_distance; /* 0x1f70d0 */
 extern double g_chase_bank_angle; /* 0x1f70e0 */
 extern double g_chase_speed_pitch_integral; /* 0x1f6f68 */
-extern double g_chase_attitude_bias; /* 0x1284cc */
-extern double g_chase_distance; /* 0x1f7100 */
+extern double g_body_rate_q; /* 0x1284cc */
+extern double g_speed_demand; /* 0x1f7100 */
 extern uint8_t g_difficulty;          /* 0x00121e44 */
 extern ef_addr32 g_tactcom_error_path; /* 0x00132a78 */
 extern uint16_t g_tactcom_hardware_mode; /* 0x00464472 */
@@ -175,7 +175,7 @@ extern uint16_t g_registered_callback_count; /* 0x0041eecc */
 extern uint32_t g_script_record_repeat; /* 0x001600b8 */
 extern uint32_t g_script_record_lookup_result; /* 0x001600c0 */
 extern uint16_t g_page_record_rotation_bias; /* 0x00417222 */
-extern uint16_t g_script_queue_slot; /* 0x00146e52 */
+extern uint16_t g_render_queue_count; /* 0x00146e52 */
 extern uint8_t g_page_value_updates_enabled; /* 0x00137a00 */
 extern uint8_t g_device_event_mode; /* 0x001357c8 */
 extern uint8_t g_device_event_scan_enabled; /* 0x0013583c */
@@ -189,19 +189,19 @@ extern uint8_t g_parser_state_1371fb; /* 0x001371fb */
 extern uint8_t g_parser_state_1371ed; /* 0x001371ed */
 extern uint8_t g_parser_state_1371ff; /* 0x001371ff */
 extern uint8_t g_parser_state_137200; /* 0x00137200 */
-extern uint32_t g_small_glyph_stride; /* 0x001631f4 */
+extern uint32_t g_raster_pitch; /* 0x001631f4 */
 extern uint16_t g_default_entry_override; /* 0x0041eede */
 extern uint32_t g_ui_reset_state; /* 0x0041eeac */
 extern uint8_t g_ui_reset_flag; /* 0x0041f2e7 */
 extern uint8_t g_key_scancode; /* 0x0041f833 */
 extern uint8_t g_ui_state_flag_41f2e6; /* 0x0041f2e6 */
-extern uint16_t g_ui_state_word_41eed8; /* 0x0041eed8 */
+extern uint16_t g_gui_windows_counted; /* 0x0041eed8 */
 extern ef_addr32 g_ui_state_dword_41ec18;
 extern ef_addr32 g_widget_pointer_table[];
 extern uint16_t g_widget_display_order[];
 extern uint8_t g_ui_pointer_device_enabled; /* 0x0041f2e1 */
 extern uint8_t g_ui_state_byte_13725d; /* 0x0013725d */
-extern uint8_t g_ui_state_byte_13725c; /* 0x0013725c */
+extern uint8_t g_gui_direct_draw; /* 0x0013725c */
 extern uint8_t g_ui_state_byte_41f2e5; /* 0x0041f2e5 */
 extern uint8_t g_ui_state_byte_41f2e4; /* 0x0041f2e4 */
 extern uint8_t g_ui_state_byte_41f2de; /* 0x0041f2de */
@@ -243,7 +243,7 @@ extern ef_addr32 g_comms_status_message; /* 0x00135790 */
 extern ef_addr32 g_device_event_ids; /* 0x00136b84 */
 extern ef_addr32 g_device_event_count_pointer; /* 0x00136b88 */
 extern ef_addr32 g_active_record_pool; /* 0x001379bc */
-extern ef_addr32 g_parser_active_buffer; /* 0x001379c4 */
+extern ef_addr32 g_current_mission; /* 0x001379c4 */
 extern ef_addr32 g_texture_shade_page; /* 0x00159084 */
 extern ef_addr32 g_clock_callback; /* 0x0015b620 */
 extern ef_addr32 g_video_present_callback; /* 0x0015b74c */
@@ -289,7 +289,7 @@ extern uint32_t g_filtered_object_lookup_calls; /* 0x001a3580 */
 extern int16_t g_excluded_object_index; /* 0x001f71d0 */
 extern uint8_t g_object_type_flags[]; /* 0x00128636, 0xe5-byte stride */
 extern double g_grid_cell_step_rate; /* 0x1a3140, rate of the current 0x2e740 step */
-extern ef_addr32 g_world_grid_base; /* 0x0019bb58, pointer to 0xca-byte records */
+extern ef_addr32 g_group_table; /* 0x0019bb58, pointer to 0xca-byte records */
 extern ef_addr32 g_current_object; /* 0x001f71bc, pointer to active object */
 extern ef_addr32 g_current_object_target;
 #include "ef_structs/unit_link_scan.h"
@@ -333,8 +333,8 @@ extern uint32_t g_view_clip_top; /* 0x0015bdc8 */
 extern uint32_t g_view_clip_bottom; /* 0x0015bdcc */
 extern uint32_t g_view_latched_width; /* 0x0015b76c */
 extern uint32_t g_view_latched_height; /* 0x0015b770 */
-extern uint8_t g_world_grid_mode; /* 0x00127da9, gates alternate grid lookup */
-extern uint8_t g_world_grid_marker; /* 0x001a666b, compares neighboring rows */
+extern uint8_t g_network_game; /* 0x00127da9, gates alternate grid lookup */
+extern uint8_t g_local_player; /* 0x001a666b, compares neighboring rows */
 #include "ef_structs/scene_formation.h"
 extern ef_scene_formation_slot g_scene_formation_slots[][EF_SCENE_FORMATION_MEMBERS];
 extern const char g_scene_formation_type_error[];
@@ -346,10 +346,10 @@ extern uint16_t g_menu_ring_cursor; /* 0x1a6cd0 */
 extern uint16_t g_menu_ring_count; /* 0x1a6cd2 */
 extern uint16_t g_menu_ring_shown; /* 0x1a6cd4 */
 extern uint8_t g_external_grid_count; /* 0x0012583a, number of external rows */
-extern int16_t g_active_grid_index; /* 0x0019bb5e, current selected grid row */
+extern int16_t g_active_group; /* 0x0019bb5e, current selected grid row */
 extern double g_grid_remembered_slot_height; /* 0x12379c */
 extern double g_grid_displayed_slot_height; /* 0x1a3108 */
-extern uint8_t g_cockpit_view_target_mode; /* 0x1a363c */
+extern uint8_t g_autopilot_mode; /* 0x1a363c */
 extern double g_child_target_grid_scale; /* 0x00182039 */
 extern double g_child_target_extent_scale; /* 0x00182041 */
 extern double g_child_target_category_one_extent_scale; /* 0x00182049 */
@@ -367,8 +367,8 @@ extern ef_addr32 g_grid_node_free; /* 0x0019bb40, linked free-node list */
 extern int16_t g_contact_player_cell; /* 0x00197264 */
 extern uint8_t g_contact_reply_odds; /* 0x00197269 */
 extern double g_escort_report_distance_scale; /* 0x001803a4 */
-extern ef_addr32 g_grid_adjacency_base; /* 0x001fcb40, 17-byte lists */
-extern uint32_t g_grid_secondary_selector; /* 0x001f71c8, signed high index */
+extern ef_addr32 g_group_routes; /* 0x001fcb40, 17-byte lists */
+extern int16_t g_current_unit_index; /* 0x001f71c8, unit index of g_current_object; g_watched_unit follows */
 extern ef_grid_category_type g_grid_category_types[]; /* 0x0012bc94, stride 0x91 */
 extern ef_grid_external_probe g_grid_external_probes[]; /* 0x001a5c2e, stride 0x1b */
 extern int16_t g_aid_player_index; /* 0x0019705f */
@@ -406,7 +406,7 @@ extern uint8_t g_object_kind_modes[]; /* 0x00128568, stride 0xe5 */
 extern uint8_t g_reference_clock[8]; /* 0x0012583c, hours/minutes/seconds/ticks */
 extern ef_addr32 g_scene_head; /* 0x00211ad4, singly linked scene nodes */
 extern uint8_t g_scene_kind_child_counts[]; /* 0x00123819, stride 0xa4 */
-extern ef_addr32 g_scene_query_pair[2]; /* 0x0021444c, 0x214450 */
+extern ef_addr32 g_camera_ground_position[2]; /* 0x0021444c, 0x214450 */
 extern int32_t g_scene_metric_ref_packed; /* 0x001a35f8 */
 extern ef_scene_triplet_packed g_scene_input_triplet; /* 0x000c4756 */
 extern ef_scene_triplet_high g_scene_input_high; /* 0x00159094 */
@@ -414,8 +414,8 @@ extern int32_t g_scene_runtime_triplet[3]; /* 0x002143ec, Z/Y/X order */
 extern int16_t g_scene_last_angles[3]; /* 0x002144a4, AX/DX/BX */
 extern ef_scene_event_counter g_scene_event_counters; /* 0x002144aa */
 extern int16_t g_scene_event_history[]; /* 0x00214428 */
-extern int16_t g_scene_event_armed; /* 0x00214492 */
-extern uint8_t g_scene_control_code; /* 0x0012db9e */
+extern int16_t g_view_snap_frames; /* 0x00214492 */
+extern uint8_t g_view_mode; /* 0x0012db9e */
 extern ef_addr32 g_scene_node_table; /* 0x00211ad0, index table pointer */
 extern int16_t g_scene_node_count; /* 0x00211ae0, signed count */
 extern float g_g_stress; /* 0x00128550, G-load vision stress */
@@ -441,7 +441,7 @@ extern int16_t g_render_feature_limit; /* 0x0019842e */
 extern int16_t g_render_feature_enabled; /* 0x00198444 */
 extern int16_t g_scene_gate_enabled; /* 0x00425bc8 */
 extern int32_t g_scene_gate_target_packed; /* 0x00425bce, signed high word */
-extern int32_t g_scene_gate_limit; /* 0x00214448 */
+extern int32_t g_camera_height; /* 0x00214448 */
 extern uint16_t g_scene_angle_saved_first; /* 0x002144b6 */
 extern uint16_t g_scene_angle_saved_second; /* 0x002144b4 */
 extern uint16_t g_scene_angle_saved_third; /* 0x002144b0 */
@@ -455,7 +455,7 @@ extern double g_navigation_vector_scale_b; /* 0x0018aa13, unaligned */
 extern uint32_t g_runtime_segment_base; /* 0x00120cc6 */
 extern ef_addr32 g_link_pointer_table[]; /* 0x0019f5b0, raw 4-byte slots */
 extern uint32_t g_runtime_control_word; /* 0x001a35bc */
-extern int16_t g_runtime_phase_word; /* 0x001a35ec */
+extern int16_t g_control_delay; /* 0x001a35ec */
 extern int16_t g_mode_limit_first; /* 0x001a6ce2 */
 extern int16_t g_mode_limit_second; /* 0x001a6ce8 */
 extern int16_t g_unit_counter; /* 0x0012814e */
@@ -463,8 +463,8 @@ extern uint32_t g_buffer_pointer_source; /* 0x0012afc4 */
 extern uint32_t g_buffer_pointer_copy; /* 0x001f8e9c */
 extern uint8_t g_mode_input_enabled_a; /* 0x0015bac6 */
 extern uint8_t g_mode_input_enabled_b; /* 0x0015bac7 */
-extern uint8_t g_mode_output_a; /* 0x0012b070 */
-extern uint8_t g_mode_output_b; /* 0x0012b104 */
+extern uint8_t g_sound_effects_on; /* 0x0012b070 */
+extern uint8_t g_speech_on; /* 0x0012b104 */
 extern uint8_t g_mode_output_c; /* 0x0012b105 */
 
 /* Short tactical-control, clock and coordinate helpers, 0x40820..0x5f1ec. */
@@ -475,8 +475,8 @@ extern int16_t g_tactical_text_caret_ticks; /* 0x00127b28 */
 extern uint8_t g_tactical_text_shadow; /* 0x00127b1a */
 extern uint8_t g_tactical_slots[16]; /* 0x001a5544 */
 extern uint8_t g_tactical_reset_mode; /* 0x001a5532 */
-extern uint8_t g_tactical_low_flag; /* 0x001a5598 */
-extern uint8_t g_tactical_status_entries[26]; /* 0x001a5672, indices 1..25 */
+extern uint8_t g_planner_flight_cursor; /* 0x001a5598 */
+extern uint8_t g_waypoint_types[26]; /* 0x001a5672, indices 1..25 */
 extern uint8_t g_tactical_status_changed; /* 0x001a5708 */
 extern uint8_t g_external_grid_marked_count; /* 0x00127da4 */
 extern int16_t g_tactical_min_x; /* 0x001a6cf2 */
@@ -488,18 +488,15 @@ extern ef_addr32 g_active_coordinate_source; /* 0x001a6b08 */
 /* Grid/list/query helpers, 0x40774 and 0x809bc..0x8d0e0. */
 extern int16_t g_tactical_lookup_count; /* 0x001357b0 */
 extern uint8_t g_tactical_lookup_codes[]; /* 0x001a5510 */
-extern uint16_t g_ui_panel_defaults[5]; /* 0x0020f182 */
-extern uint16_t g_ui_panel_zero_a[2]; /* 0x0020f18e */
-extern uint16_t g_ui_panel_zero_b[2]; /* 0x0020f19a */
-extern ef_addr32 g_ui_linked_list_head; /* 0x0020f160 */
-extern ef_addr32 g_ui_linked_list_sentinel; /* 0x0020f164 */
+extern uint16_t g_probe_flight_times[5]; /* 0x0020f182 */
+extern ef_addr32 g_object_list_head; /* 0x0020f160 */
+extern ef_addr32 g_object_list_end; /* 0x0020f164 */
 
 /* Parser, tactical event and activity-array helpers. */
 extern uint8_t g_reference_copy_mode; /* 0x00125849 */
 extern uint16_t g_reference_source_word; /* 0x0019bbf0 */
 extern uint8_t g_reference_source_a[8]; /* 0x0019bbf2 */
 extern uint8_t g_reference_source_b[8]; /* 0x0019bbfa */
-extern uint8_t g_reference_mirror[4]; /* 0x00125835, word + two bytes */
 extern ef_tactical_ring_entry g_tactical_ring[20]; /* 0x001a4a0c */
 extern int16_t g_tactical_ring_cursor; /* 0x001a4b9a */
 extern ef_addr32 g_text_scan_cursor; /* 0x001a58ac */
@@ -535,15 +532,15 @@ extern uint32_t g_effect_distances[8]; /* 0x0012b094 */
 extern uint32_t g_speech_sample_limit; /* 0x0012b10c */
 extern uint32_t g_speech_sample_count; /* 0x0012b110 */
 extern int32_t g_ui_control_limit; /* 0x0012b0b4 */
-extern ef_addr32 g_ui_control_table; /* 0x001f9078 */
-extern uint8_t g_ui_button_code_table[10]; /* 0x001f9088 */
+extern ef_addr32 g_effect_samples; /* 0x001f9078 */
+extern uint8_t g_voice_kinds[10]; /* 0x001f9088 */
 extern uint8_t g_ui_control_initialized; /* 0x001f9095 */
 extern ef_addr32 g_ui_panel_config_ptr; /* 0x001f9020 */
-extern uint8_t g_ui_alternate_message; /* 0x001a53dc */
+extern uint8_t g_planner_mode; /* 0x001a53dc */
 
 /* Packed message command and status-output operands. */
-extern uint16_t g_packet_2b_word; /* 0x00197c28 */
-extern uint8_t g_packet_2b_byte; /* 0x00197c2e */
+extern uint16_t g_hit_shooter; /* 0x00197c28 */
+extern uint8_t g_hit_weapon; /* 0x00197c2e */
 extern uint8_t g_ui_status_flag_a; /* 0x00420e10 */
 extern uint8_t g_ui_status_flag_b; /* 0x00420a71 */
 extern uint8_t g_ui_status_flag_c; /* 0x00420a72 */
@@ -558,10 +555,7 @@ extern int16_t g_tactical_bearing_vertices[3][2]; /* 0x1281fa, y then x */
 extern uint32_t g_position_bin_packed; /* 0x001a823a, high word rewritten */
 extern uint8_t g_tactical_action_enabled; /* 0x00125847 */
 extern ef_addr32 g_ui_record_head; /* 0x0020f158 */
-extern ef_addr32 g_ui_record_anchor; /* 0x0020f160 */
-extern ef_addr32 g_ui_record_end; /* 0x0020f164 */
 extern ef_addr32 g_ui_record_cursor; /* 0x0020f168 */
-extern uint16_t g_ui_record_pool_count; /* 0x002119f4 */
 extern uint32_t g_ui_record_pool_pointer; /* 0x002119e8 */
 extern ef_tactical_layout g_tactical_layouts[]; /* 0x00128170 */
 extern uint8_t g_tactical_layout_index; /* 0x001a6d1b */
@@ -583,9 +577,9 @@ extern double g_tactical_climb_rate; /* 0x001a30c8 */
 extern double g_tactical_climb_ft_per_meter; /* 0x00185f10 */
 extern double g_tactical_climb_scale; /* 0x00185f18 */
 extern double g_tactical_climb_step; /* 0x00185f20 */
-extern double g_warning_value; /* 0x001a30a0 */
-extern int16_t g_palette_index_x; /* 0x00127d3c */
-extern int16_t g_palette_index_y; /* 0x00127d40 */
+extern double g_fuel_remaining; /* 0x001a30a0 */
+extern int16_t g_view_pitch; /* 0x00127d3c */
+extern int16_t g_view_roll; /* 0x00127d40 */
 extern double g_tactical_mach; /* 0x001a30a8 */
 extern double g_tactical_airspeed; /* 0x001a3078 */
 extern double g_tactical_airspeed_scale; /* 0x00185f5a */
@@ -623,7 +617,7 @@ extern double g_cockpit_map_height_factor; /* 0x00181ac8 */
 extern double g_cockpit_tick_speed_factor; /* 0x00181ad0 */
 extern double g_cockpit_tick_scale_factor; /* 0x00181ad8 */
 extern double g_player_horizontal_speed; /* 0x001a3048 */
-extern int16_t g_tactical_view_yaw; /* 0x00127d3e */
+extern int16_t g_view_heading; /* 0x00127d3e */
 extern ef_addr32 g_tactical_selected_object; /* 0x001a821c */
 extern ef_addr32 g_tactical_cursor_lock; /* 0x001a8210 */
 extern uint8_t g_tactical_panel_mode; /* 0x001282c5 */
@@ -701,9 +695,9 @@ extern double g_flight_acceleration; /* 0x001fcca8 */
 extern double g_flight_thrust; /* 0x001fcef8 */
 extern double g_flight_world_position[3]; /* 0x001fcf58 */
 extern double g_flight_target_position[3]; /* 0x001fcf88 */
-extern uint8_t g_flight_model_rows[]; /* 0x0012bc94 */
+extern uint8_t g_weapon_types[]; /* 0x0012bc94 */
 extern double g_player_frame_seconds; /* 0x001f7188 */
-extern double g_player_speed_bias; /* 0x0012848c */
+extern double g_total_drag; /* 0x0012848c */
 extern double g_player_speed_response; /* 0x0012850c */
 extern double g_player_speed_response_limit; /* 0x00128514 */
 extern double g_player_speed_response_reserve; /* 0x0012851c */
@@ -782,7 +776,7 @@ extern uint16_t g_registered_callback_count; /* 0x0041eecc */
 extern uint32_t g_script_record_repeat; /* 0x001600b8 */
 extern uint32_t g_script_record_lookup_result; /* 0x001600c0 */
 extern uint16_t g_page_record_rotation_bias; /* 0x00417222 */
-extern uint16_t g_script_queue_slot; /* 0x00146e52 */
+extern uint16_t g_render_queue_count; /* 0x00146e52 */
 extern uint8_t g_page_value_updates_enabled; /* 0x00137a00 */
 extern uint8_t g_device_event_mode; /* 0x001357c8 */
 extern uint8_t g_device_event_scan_enabled; /* 0x0013583c */
@@ -796,16 +790,16 @@ extern uint8_t g_parser_state_1371fb; /* 0x001371fb */
 extern uint8_t g_parser_state_1371ed; /* 0x001371ed */
 extern uint8_t g_parser_state_1371ff; /* 0x001371ff */
 extern uint8_t g_parser_state_137200; /* 0x00137200 */
-extern uint32_t g_small_glyph_stride; /* 0x001631f4 */
+extern uint32_t g_raster_pitch; /* 0x001631f4 */
 extern uint16_t g_default_entry_override; /* 0x0041eede */
 extern uint32_t g_ui_reset_state; /* 0x0041eeac */
 extern uint8_t g_ui_reset_flag; /* 0x0041f2e7 */
 extern uint8_t g_key_scancode; /* 0x0041f833 */
 extern uint8_t g_ui_state_flag_41f2e6; /* 0x0041f2e6 */
-extern uint16_t g_ui_state_word_41eed8; /* 0x0041eed8 */
+extern uint16_t g_gui_windows_counted; /* 0x0041eed8 */
 extern uint8_t g_ui_pointer_device_enabled; /* 0x0041f2e1 */
 extern uint8_t g_ui_state_byte_13725d; /* 0x0013725d */
-extern uint8_t g_ui_state_byte_13725c; /* 0x0013725c */
+extern uint8_t g_gui_direct_draw; /* 0x0013725c */
 extern uint8_t g_ui_state_byte_41f2e5; /* 0x0041f2e5 */
 extern uint8_t g_ui_state_byte_41f2e4; /* 0x0041f2e4 */
 extern uint8_t g_ui_state_byte_41f2de; /* 0x0041f2de */
@@ -847,7 +841,7 @@ extern ef_addr32 g_comms_status_message; /* 0x00135790 */
 extern ef_addr32 g_device_event_ids; /* 0x00136b84 */
 extern ef_addr32 g_device_event_count_pointer; /* 0x00136b88 */
 extern ef_addr32 g_active_record_pool; /* 0x001379bc */
-extern ef_addr32 g_parser_active_buffer; /* 0x001379c4 */
+extern ef_addr32 g_current_mission; /* 0x001379c4 */
 extern ef_addr32 g_texture_shade_page; /* 0x00159084 */
 extern ef_addr32 g_clock_callback; /* 0x0015b620 */
 extern ef_addr32 g_video_present_callback; /* 0x0015b74c */
@@ -882,7 +876,7 @@ extern float g_follow_position_scale; /* 0x18ab40 */
 extern float g_player_eye_x; /* 0x1a5bbc */
 extern float g_player_eye_y; /* 0x1a5c00 */
 extern float g_player_eye_z; /* 0x1a5bb8 */
-extern uint16_t g_scene_update_latch; /* 0x12dba0 */
+extern uint16_t g_view_distance; /* 0x12dba0 */
 extern int32_t g_scene_distance_packed; /* 0x12dba4 */
 extern int32_t g_scene_view_matrix[9]; /* 0x12dbec */
 extern int32_t g_scene_subject_matrix[9]; /* 0x2143c0 */
@@ -992,7 +986,7 @@ extern uint8_t g_score_file_name[13]; /* 0x1f8fc8, "arcXXX.txt" or a training fi
 extern uint8_t g_base_contact_blocked; /* 0x1972ef, contact while +0x12 of the object is 6 or more */
 extern uint8_t g_base_contact; /* 0x1972f0, object touches a base area this frame */
 extern uint8_t g_base_contact_latched; /* 0x1972f1, contact already handled */
-extern uint8_t g_kots_lock; /* 0x12584b, play mode set by 0x522c: 1 solo (base buttons ignored), 2 team, 3 bases */
+extern uint8_t g_kots_mode; /* 0x12584b, play mode set by 0x522c: 1 solo (base buttons ignored), 2 team, 3 bases */
 extern uint8_t g_kots_base_side[]; /* 0x197098, 0/1 per base */
 extern uint8_t g_kots_base_side_mirror[]; /* 0x12584c, advanced and reset with the side */
 extern ef_addr32 g_kots_side_labels[2]; /* 0x121e28, "GRUN" (0x9a umlaut) / "ROT" */
@@ -1042,8 +1036,6 @@ extern int16_t g_current_weapon; /* 0x1f6f4a, 0 = none */
 extern int16_t g_weapon_page_flag; /* 0x1282d8 */
 
 /* Pilot selection close, 0x43020. */
-extern int16_t g_flight_origin_x; /* 0x1379a0 */
-extern int16_t g_flight_origin_y; /* 0x1379a2 */
 extern int16_t g_flight_window_x; /* 0x126580 */
 extern int16_t g_flight_window_y; /* 0x126582 */
 extern uint8_t g_performance_value; /* 0x1a364b */
@@ -1112,7 +1104,7 @@ extern int16_t g_vertical_slider_grab; /* 0x484678 */
 extern int16_t g_horizontal_slider_grab; /* 0x48467a */
 extern int16_t g_ui_cursor_x;
 extern int16_t g_ui_cursor_y;
-extern uint16_t g_selected_entry_field21;
+extern uint16_t g_cursor_width;
 extern const char g_view_edit_overwrite_mode[];
 extern const char g_view_edit_insert_mode[];
 extern int16_t g_active_area_height; /* 0x41ef00 */
@@ -1224,13 +1216,13 @@ extern int32_t g_info_altitude; /* 0x00197238 */
 extern int16_t g_info_heading; /* 0x0019724a */
 extern uint16_t g_info_waypoint_num; /* 0x0019724c */
 extern int16_t g_info_percent; /* 0x0019724e */
-extern uint16_t g_info_target_id; /* 0x00197250 */
+extern uint16_t g_watched_side; /* 0x00197250 */
 extern uint8_t g_info_radar_altitude; /* 0x00197255 */
 extern uint8_t g_info_cockpit_mode; /* 0x001a6d1e */
 extern uint8_t g_cockpit_mode; /* 0x0012814c */
 extern uint8_t g_linked_session; /* 0x00127da8 */
 extern double g_gauge_fraction; /* 0x001a30d0 */
-extern double g_link_range_scale; /* 0x001a5b30 */
+extern double g_frame_seconds; /* 0x001a5b30 */
 extern uint8_t g_mission_sections; /* 0x001a5a9a */
 extern uint8_t g_waypoint_extension[5]; /* 0x001a5a1c */
 extern uint32_t g_mission_file_block; /* 0x001a58b0 */
@@ -1240,7 +1232,7 @@ extern int16_t g_view_scene_camera; /* 0x0012dc76 */
 extern uint16_t g_view_data_word; /* 0x0021448a */
 extern int16_t g_view_data_page; /* 0x0021448c */
 extern int16_t g_view_offset[3]; /* 0x0012dba2 */
-extern int32_t g_view_motion[3]; /* 0x0012dba8 */
+extern int32_t g_eye_offset[3]; /* 0x0012dba8 */
 extern int16_t g_view_shake_ticks; /* 0x0012dbc6 */
 extern uint32_t g_view_update_mode; /* 0x0012dc7c */
 extern int16_t g_route_target_x; /* 0x0019768c */
@@ -1276,7 +1268,7 @@ extern ef_text_edit_state g_text_edit_state;
 
 extern uint32_t g_ail_drivers[16]; /* 0x004dd670 */
 extern ef_addr32 g_map_sprite_sheet; /* 0x00126570 */
-extern ef_addr32 g_renderer_view_context; /* 0x0041eea0 */
+extern ef_addr32 g_gui_window; /* 0x0041eea0 */
 extern ef_addr32 g_map_marker_outline; /* 0x001a4a08 */
 extern int16_t g_map_marker_y_offset; /* 0x0041eee6 */
 extern int16_t g_map_marker_x_offset; /* 0x0041eee8 */
@@ -1352,7 +1344,7 @@ extern char g_renderer_not_global_shape_message[]; /* 0x00158eb9 */
 extern ef_addr32 g_texture_remap_base; /* 0x00164604 */
 extern ef_addr32 g_renderer_object_dispatch_a[4]; /* 0x000c558b */
 extern ef_addr32 g_renderer_object_dispatch_b[4]; /* 0x000c56bb */
-extern uint16_t g_script_queue_identifier; /* 0x0014ae58 */
+extern uint16_t g_render_queue_identifier; /* 0x0014ae58 */
 extern uint32_t g_renderer_line_points[2]; /* 0x0015908c */
 extern ef_addr32 g_renderer_vertex_hook; /* 0x00159158 */
 extern ef_addr32 g_renderer_projection_vertices[4]; /* 0x0015b558 */
@@ -1434,7 +1426,7 @@ extern double g_player_right_brake; /* 0x001a2fa8 */
 extern uint16_t g_key_left_brake; /* 0x0019843a */
 extern uint16_t g_key_right_brake; /* 0x0019843e */
 extern uint8_t g_brakes_forced; /* 0x001a362e */
-extern double g_player_trim_state; /* 0x001a3110 */
+extern double g_player_damage; /* 0x001a3110 */
 extern uint8_t g_control_damping; /* 0x001a3647 */
 
 extern ef_addr32 g_default_key_handlers[128]; /* 0x00198200 */
@@ -1823,12 +1815,12 @@ extern double g_control_measured_command; /* 0x004644c0 */
 extern double g_control_sample_angle; /* 0x004644b8 */
 extern const double g_approach_angle_limit; /* 0x00195634 */
 extern const double g_approach_minimum_angle; /* 0x0019564c */
-extern double g_control_dynamic_pressure; /* 0x00432da0 */
-extern double g_control_air_density; /* 0x00432278 */
+extern double g_air_density; /* 0x00432da0 */
+extern double g_airspeed_squared; /* 0x00432278 */
 extern double g_control_reference_area; /* 0x00433058 */
 extern const double g_control_speed_scale; /* 0x0019563c */
 extern const double g_control_load_scale; /* 0x00195644 */
-extern double g_control_upper_bound; /* 0x00432c40 */
+extern double g_lift_coefficient_max; /* 0x00432c40 */
 extern double g_control_upper_force; /* 0x004328c8 */
 extern uint8_t g_cancel_pitch_requested; /* 0x00433978 */
 extern double g_control_cancel_speed; /* 0x00432170 */
@@ -1850,7 +1842,7 @@ extern uint8_t g_control_height_limit_enabled; /* 0x0043397c */
 extern double g_control_height_limit; /* 0x00432468 */
 extern uint8_t g_control_below_height_limit; /* 0x0043398a */
 extern const double g_control_minimum_speed; /* 0x0019567c */
-extern double g_control_speed; /* 0x00432200 */
+extern double g_airspeed; /* 0x00432200 */
 extern double g_control_saved_directional_demand; /* 0x004328e8 */
 extern double g_control_directional_demand; /* 0x00432998 */
 extern double g_control_saved_pitch_demand; /* 0x004328f0 */
@@ -1865,7 +1857,7 @@ extern double g_control_lift_offset; /* 0x00432ca0 */
 extern double g_control_lift_response; /* 0x00432c38 */
 extern double g_control_measured_lift; /* 0x00432cb0 */
 extern double g_control_target_lift; /* 0x00432c68 */
-extern double g_control_lift_feedback; /* 0x00432c28 */
+extern double g_angle_of_attack; /* 0x00432c28 */
 extern const double g_control_height_lift_scale; /* 0x00195684 */
 extern double g_control_lateral_gain; /* 0x00432b28 */
 extern double g_control_lateral_response; /* 0x00432908 */
@@ -1877,7 +1869,7 @@ extern double g_control_pitch_arm; /* 0x00433068 */
 extern double g_control_pitch_moment; /* 0x00432980 */
 extern double g_control_lateral_base; /* 0x00432b20 */
 extern double g_control_lateral_reference; /* 0x00432a40 */
-extern double g_control_coupling; /* 0x00432c48 */
+extern double g_sideslip_angle; /* 0x00432c48 */
 extern double g_control_lateral_derivative; /* 0x00432b40 */
 extern double g_control_lateral_trim; /* 0x00432ac0 */
 extern double g_control_yaw_rate; /* 0x00432348 */
@@ -1886,7 +1878,7 @@ extern double g_control_directional_derivative; /* 0x00432b30 */
 extern double g_control_cross_gain; /* 0x00432ae8 */
 extern double g_control_cross_feedback; /* 0x00432be0 */
 extern double g_control_directional_trim; /* 0x00432af0 */
-extern double g_contact_linear_velocity[3]; /* 0x004322c8 */
+extern double g_air_velocity[3]; /* 0x004322c8 */
 extern double g_contact_body_origin[3]; /* 0x00433070 */
 extern double g_contact_profile_mix; /* 0x00432c80 */
 extern double g_contact_density_scale; /* 0x001959d4 */
@@ -1902,7 +1894,7 @@ extern double g_control_pitch_coupling; /* 0x004329c8 */
 extern double g_control_lower_position; /* 0x00432880 */
 extern double g_control_upper_position; /* 0x00432840 */
 extern double g_control_upper_offset; /* 0x00432c30 */
-extern double g_control_lower_bound; /* 0x00432ca8 */
+extern double g_lift_coefficient_min; /* 0x00432ca8 */
 extern double g_control_lower_force; /* 0x00432858 */
 extern double g_control_lower_pitch_limit; /* 0x00432838 */
 extern double g_control_upper_pitch_limit; /* 0x00432888 */
@@ -1920,9 +1912,9 @@ extern uint8_t g_control_attitude_held; /* 0x00433983 */
 extern uint8_t g_control_previous_dynamic_mode; /* 0x0043397e */
 extern const double g_control_minimum_demand; /* 0x0019568c */
 extern uint8_t g_control_sink_check; /* 0x0043397d */
-extern double g_control_sink_angle_limit; /* 0x00432ad8 */
+extern double g_mach_number; /* 0x00432ad8 */
 extern double g_control_sink_angle; /* 0x00432358 */
-extern double g_control_sink_scale; /* 0x00432d98 */
+extern double g_speed_of_sound; /* 0x00432d98 */
 extern const double g_control_sink_height_scale; /* 0x00195694 */
 
 extern const double g_cap_orbit_shape_x[6]; /* 0x000b46c0 */
@@ -2066,7 +2058,7 @@ extern ef_spatial_slot g_map_pointer_tip; /* 0x0019bbe0 */
 extern uint8_t g_map_view_ready; /* 0x0019bbe6 */
 extern int32_t g_map_view_height; /* 0x00125820 */
 extern uint8_t g_map_circle_ready; /* 0x00125824 */
-extern uint8_t g_tactical_highlight_unresolved; /* 0x00122c52 */
+extern uint8_t g_debug_page; /* 0x00122c52 */
 extern uint8_t g_menu_picture_palette[0x300]; /* 0x00425c8c */
 extern uint8_t g_frame_palette[0x300]; /* 0x001f74e0 */
 extern double g_saved_flight_angle_x; /* 0x001a2fa0 */
@@ -2152,8 +2144,8 @@ extern uint16_t g_designator_bearing; /* 0x001fcc3a */
 extern int16_t g_designator_point_x; /* 0x001fcc3e */
 extern int16_t g_designator_point_y; /* 0x001fcc40 */
 extern uint8_t g_designator_box_radius; /* 0x001fcc42 */
-extern uint8_t g_saved_view_page_counter; /* 0x001fcc48 */
-extern uint8_t g_view_page_counter; /* 0x0015912e */
+extern uint8_t g_saved_view_scale_shift; /* 0x001fcc48 */
+extern uint8_t g_view_scale_shift; /* 0x0015912e */
 extern int16_t g_designator_scale_shift; /* 0x0012b4a4 */
 extern float g_designator_miles_per_unit; /* 0x00188c45 */
 extern char g_designator_miles_format[6]; /* 0x00188c28 */
@@ -2236,7 +2228,6 @@ extern uint8_t g_contact_range_ring_ready; /* 0x0012635e */
 extern uint8_t g_tactical_contact_style; /* 0x0012635f */
 extern uint16_t g_unit_event_entry_delay; /* 0x0012665a */
 extern uint8_t g_scene_selection_inhibited; /* 0x00127d43 */
-extern uint8_t g_tactical_air_coverage_override; /* 0x00127da8 */
 extern int16_t g_cockpit_aperture_x; /* 0x00128214 */
 extern int16_t g_cockpit_aperture_y; /* 0x00128216 */
 extern int8_t g_cockpit_range_index; /* 0x0012821e */
@@ -2260,7 +2251,7 @@ extern uint16_t g_network_socket_number; /* 0x001357b8 */
 extern uint8_t g_network_player_fields_enabled; /* 0x001357ba */
 extern uint32_t g_selected_network_loop; /* 0x001357bc */
 extern uint32_t g_menu_name_identifier; /* 0x001357c0 */
-extern uint16_t g_comms_initial_counter; /* 0x001357d4 */
+extern uint16_t g_serial_packet_errors; /* 0x001357d4 */
 extern uint8_t g_comms_initial_clock_dl; /* 0x0013581c */
 extern uint8_t g_comms_initialize_flag_1; /* 0x0013581d */
 extern uint8_t g_parser_state_137201; /* 0x00137201 */
@@ -2314,15 +2305,12 @@ extern uint16_t g_runtime_input_word_a; /* 0x00197696 */
 extern uint32_t g_runtime_previous_tick; /* 0x00197c10 */
 extern int16_t g_runtime_residual_x; /* 0x00197c24 */
 extern int16_t g_runtime_residual_y; /* 0x00197c26 */
-extern int16_t g_runtime_heading; /* 0x00197c28 */
-extern int16_t g_runtime_coarse_x; /* 0x00197c2a */
-extern int16_t g_runtime_coarse_y; /* 0x00197c2c */
-extern uint8_t g_runtime_coordinate_code; /* 0x00197c2e */
+extern int16_t g_hit_x; /* 0x00197c2a */
+extern int16_t g_hit_z; /* 0x00197c2c */
 extern int16_t g_tactical_full_picture; /* 0x00198438 */
 extern uint16_t g_scroll_text_queue_count; /* 0x0019b114 */
 extern uint8_t g_radar_zoom; /* 0x0019b117 */
 extern uint8_t g_autopilot_adjust_axis; /* 0x0019b119 */
-extern uint16_t g_runtime_input_word_b; /* 0x0019bb5e */
 extern ef_addr32 g_network_loop_widget; /* 0x0019f320 */
 extern ef_addr32 g_credits_text_buffer; /* 0x0019f36c */
 extern uint8_t g_session_shutdown_requested; /* 0x0019f59c */
@@ -2330,7 +2318,7 @@ extern int32_t g_scenery_name_count; /* 0x001a2e74 */
 extern ef_addr32 g_scenery_name_table; /* 0x001a2e78 */
 extern double g_cockpit_view_target_z; /* 0x001a30f0 */
 extern uint8_t g_cockpit_tracking_active; /* 0x001a3637 */
-extern uint8_t g_cockpit_update_view_target; /* 0x001a363b */
+extern uint8_t g_autopilot_engaged; /* 0x001a363b */
 extern uint8_t g_unit_event_cooldown_active; /* 0x001a5228 */
 extern uint16_t g_scene_latch_a; /* 0x001a6630 */
 extern uint32_t g_cockpit_range_squared; /* 0x001a7d10 */
@@ -2386,12 +2374,12 @@ extern int16_t g_scrolling_text_line_count; /* 0x004194b8 */
 extern uint16_t g_scrolling_text_tick_remainder; /* 0x004194ba */
 extern int16_t g_parser_variable_count; /* 0x004194c4 */
 extern uint32_t g_ui_state_dword_41ecd0; /* 0x0041ecd0 */
-extern uint16_t g_ui_state_word_41eeb6; /* 0x0041eeb6 */
+extern uint16_t g_gui_windows_defined; /* 0x0041eeb6 */
 extern uint32_t g_default_entry_kind_state; /* 0x0041eec0 */
-extern uint16_t g_selected_entry_field23; /* 0x0041eec8 */
-extern uint16_t g_ui_state_word_41eece; /* 0x0041eece */
-extern uint16_t g_ui_state_word_41eed0; /* 0x0041eed0 */
-extern uint16_t g_selected_named_entry; /* 0x0041eedc */
+extern uint16_t g_cursor_height; /* 0x0041eec8 */
+extern uint16_t g_gui_entries_defined; /* 0x0041eece */
+extern uint16_t g_gui_entries_counted; /* 0x0041eed0 */
+extern uint16_t g_cursor_index; /* 0x0041eedc */
 extern uint8_t g_ui_state_table_41f284[]; /* 0x0041f284 */
 extern int32_t g_view_minimum_plane_distance; /* 0x004208a8 */
 extern int32_t g_render_clip_max_y; /* 0x004208b4 */
@@ -2404,15 +2392,15 @@ extern int16_t g_scrolling_text_visible_characters; /* 0x00425fa6 */
 extern uint32_t g_selected_network_service; /* 0x00428cf0 */
 extern int32_t g_network_service_count; /* 0x00428cf4 */
 extern int32_t g_directplay_row_count; /* 0x00429210 */
-extern double g_sink_drive_a; /* 0x00432800 */
-extern double g_sink_drive_b; /* 0x00432810 */
+extern double g_left_engine_output; /* 0x00432800 */
+extern double g_right_engine_output; /* 0x00432810 */
 extern uint8_t g_sink_warning_active; /* 0x00433991 */
 extern uint32_t g_rotation_matrix[9]; /* 0x00464440 */
 extern uint16_t g_data_playback_planar_layout; /* 0x00484464 */
 extern uint16_t g_data_playback_fade_applied; /* 0x0048446a */
 extern uint32_t g_heap_dos_reservation_size; /* 0x004ddee8 */
 
-extern uint16_t g_runtime_active_slot_index; /* 0x00122880 */
+extern uint16_t g_current_button; /* 0x00122880 */
 extern uint8_t g_frame_paused; /* 0x00122c5d */
 extern uint16_t g_demo_script_position; /* 0x00122c7e */
 extern uint16_t g_map_marker_labels_shown; /* 0x0012656a */
@@ -2505,7 +2493,7 @@ extern uint8_t g_time_skip_running; /* 0x001f9012 */
 extern ef_addr32 g_follow_target; /* 0x0020f15c */
 extern ef_addr32 g_token_cursor; /* 0x0020f42c */
 extern uint16_t g_scene_scan_cursor; /* 0x00211ae2 */
-extern uint8_t g_previous_scene_control_code; /* 0x00214486 */
+extern uint8_t g_previous_view_mode; /* 0x00214486 */
 extern int32_t g_transfer_percent; /* 0x0040c11c */
 extern int16_t g_tally_history_count; /* 0x0040d02a */
 extern ef_addr32 g_unpacked_resource; /* 0x0040d1e8 */
@@ -2532,6 +2520,32 @@ extern ef_addr32 g_remote_script_cursor; /* 0x00485924 */
 extern ef_addr32 g_remote_script; /* 0x00485928 */
 extern uint32_t g_ail_trace_stream; /* 0x004dd620 */
 
+extern int16_t g_autopilot_repeat_ticks; /* 0x00121ece */
+extern uint16_t g_button_hover_time; /* 0x00121ed0 */
+extern uint8_t g_cockpit_stores_panel; /* 0x00123791 */
+extern uint8_t g_mfd2_enabled; /* 0x00123792 */
+extern uint8_t g_cockpit_map_panel; /* 0x00123793 */
+extern uint8_t g_mfd3_enabled; /* 0x00123794 */
+extern uint8_t g_cockpit_radar_panel; /* 0x00123795 */
+extern double g_autopilot_mode1_heading; /* 0x001237b4 */
+extern int32_t g_texture_reciprocal_table_first; /* 0x00159b7c */
+extern double g_autopilot_speed; /* 0x001a30f8 */
+extern int16_t g_match_group_ids[]; /* 0x001a5280 */
+extern int32_t g_cockpit_extent_right; /* 0x001a7d1c */
+extern int32_t g_cockpit_extent_left; /* 0x001a7d20 */
+extern double g_ground_speed; /* 0x00432218 */
+extern double g_throttle_demand; /* 0x004327c0 */
+extern double g_reheat_level; /* 0x004327f8 */
+extern double g_body_force; /* 0x00432a90 */
+extern double g_total_mass; /* 0x00433050 */
+
+extern int16_t g_player_mission_group; /* 0x00125835 */
+extern uint8_t g_player_mission_flight; /* 0x00125837 */
+extern uint8_t g_player_mission_target; /* 0x00125838 */
+extern int16_t g_probe_sample_index; /* 0x0020f18e */
+extern int16_t g_probe_sample_count; /* 0x0020f190 */
+extern int16_t g_probe_trail_index; /* 0x0020f19a */
+extern uint16_t g_probe_flight_time; /* 0x0020f19c */
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"
 #endif

@@ -19,7 +19,7 @@
  * blitter's CX (0x4d24c's caller reads it as a default count). RET 8. */
 uint16_t draw_scaled_sprite_ca620(ef_addr32 bitmap, uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t stride)
 {
-    ef_addr32 view = g_renderer_view_context;
+    ef_addr32 view = g_gui_window;
     int16_t origin_x = (int16_t)(EF_U16(view + 0x41u) + EF_U16(view + 0x71u) - EF_U16(view + 0x69u));
     int16_t origin_y = (int16_t)(EF_U16(view + 0x43u) + EF_U16(view + 0x73u) - EF_U16(view + 0x6bu));
     int32_t w = (int16_t)width;
@@ -36,7 +36,7 @@ uint16_t draw_scaled_sprite_ca620(ef_addr32 bitmap, uint32_t x, uint32_t y, uint
                                           - (double)(w / 2) + (double)origin_x);
     sy = (int16_t)(int32_t)truncate_9d72c((double)(2 * (int32_t)(int16_t)y + h) * scale * factor
                                           - (double)(h / 2) + (double)origin_y);
-    left = (int16_t)EF_U16(SPRITE_CLIP_RECT);
+    left = (int16_t)(uint16_t)g_element_clip_x;
     top = (int16_t)EF_U16(SPRITE_CLIP_RECT + 2u);
     if (sx >= left + (int16_t)EF_U16(SPRITE_CLIP_RECT + 4u))
         return (uint16_t)w;

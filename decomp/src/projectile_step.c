@@ -68,7 +68,7 @@ void advance_projectile_8de9c(int32_t id_in)
 
     if (obj == 0)
         return;
-    if (EF_U16(obj + OBJ_OWNER) != (uint16_t)g_world_grid_marker && EF_S16(obj + OBJ_OWNER) != UNIT_NONE)
+    if (EF_U16(obj + OBJ_OWNER) != (uint16_t)g_local_player && EF_S16(obj + OBJ_OWNER) != UNIT_NONE)
         return;
     if (EF_U8(obj + OBJ_FLAGS) & OBJ_FLAG_GONE)
         return;

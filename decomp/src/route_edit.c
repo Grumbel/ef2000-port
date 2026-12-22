@@ -13,7 +13,7 @@
 
 #define MAP_COORD_MAX         0x18f
 #define ROUTE_SLOTS           25
-#define ROUTE_SLOT_FREE       0x11u    /* g_tactical_status_entries value */
+#define ROUTE_SLOT_FREE       0x11u    /* g_waypoint_types value */
 #define ROUTE_NO_SLOT         0x32u    /* g_route_selected_slot: nothing picked */
 
 static int16_t clamp_map_coord(int16_t v)
@@ -86,7 +86,7 @@ void adjust_route_view_4dcd8(ef_addr32 widget)
         int16_t k;
 
         for (k = 1; k < ROUTE_SLOTS; ++k) {
-            if (g_tactical_status_entries[k] == ROUTE_SLOT_FREE) {
+            if (g_waypoint_types[k] == ROUTE_SLOT_FREE) {
                 slot = k;
                 break;
             }

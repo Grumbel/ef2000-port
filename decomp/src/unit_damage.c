@@ -7,12 +7,7 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define LOCAL_OWNER 0x1a666bu        /* byte */
-#define WATCHED_OBJECT 0x1f71cau     /* word */
-#define NETWORK_GAME 0x127da9u       /* byte */
 #define PAGE_TEXT_ENABLED 0x125847u  /* byte */
-#define WATCHED_DAMAGE 0x1a3110u     /* double, damage percentage / 100 */
-#define OPTION_WORD 0x197c28u        /* word */
 
 #define O_OWNER 0x18u        /* word, 0xff = nobody */
 #define O_ENTRY 0x20u        /* word, damage table entry */
@@ -24,7 +19,7 @@
 
 static int object_is_local(ef_addr32 object)
 {
-	return EF_U16(object + O_OWNER) == (uint16_t)EF_U8(LOCAL_OWNER) || EF_S16(object + O_OWNER) == 0xff;
+	return EF_U16(object + O_OWNER) == (uint16_t)g_local_player || EF_S16(object + O_OWNER) == 0xff;
 }
 
 static void damage_page_text(ef_addr32 object, uint32_t odd_page, uint32_t even_page)
@@ -43,7 +38,7 @@ static void credit_hit(ef_addr32 object, int16_t id)
 static void report_state(int16_t id, int16_t state, uint8_t weapon)
 {
 	record_combat_result_10750(id, state, weapon);
-	if (EF_U8(NETWORK_GAME) != 0)
+	if (g_network_game != 0)
 		send_packet_2b(id, state, weapon);
 }
 
@@ -81,8 +76,8 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 		damage = 100.0;
 		kind = 1;
 	}
-	if (id == EF_S16(WATCHED_OBJECT))
-		EF_F64(WATCHED_DAMAGE) = damage * 0.01;
+	if (id == g_watched_unit)
+		g_player_damage = damage * 0.01;
 
 	switch (kind) {
 	case 1:
@@ -97,7 +92,7 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 			words[1] = (uint16_t)(EF_S32(object + 4u) >> 8);
 			words[2] = (uint16_t)(EF_S32(object + 8u) >> 8);
 			start_positional_sound_7fcdc(8, ef_guest_address(words));
-			if (id != EF_S16(WATCHED_OBJECT))
+			if (id != g_watched_unit)
 				draw_object_entries_46168((uint32_t)(int32_t)id, 0x11, 0, 0, 0);
 		}
 		if (object_uses_secondary_grid(id)) {
@@ -123,7 +118,7 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 
 	if (damage > 25.0)
 		raise_random_counters_74ed8((uint32_t)(int32_t)id, (uint32_t)weapon + 1u);
-	if (EF_U8(NETWORK_GAME) != 0 && object_is_local(object))
-		send_unit_options_56444(id, (uint16_t)(int32_t)truncate_9d72c(damage), EF_U16(OPTION_WORD));
+	if (g_network_game != 0 && object_is_local(object))
+		send_unit_options_56444(id, (uint16_t)(int32_t)truncate_9d72c(damage), g_hit_shooter);
 	apply_impulse_74d98((uint32_t)(int32_t)id, va, vb);
 }

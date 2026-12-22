@@ -7,7 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define GROUND_SPEED 0x1a3078u      /* double, m/s */
 #define KNOTS_PER_MPS 0x188718u     /* double 1 / 0.515 */
 #define ROLL_KNOTS 0x12b084u        /* dword, rounded ground speed */
 #define ROLL_SOUND_ON 0x12b088u     /* byte, rolling loop (control 3) active */
@@ -48,7 +47,7 @@ void update_rolling_sound_7f850(ef_addr32 unit)
 		return;
 	}
 	EF_S32(ROLL_KNOTS) = (int32_t)truncate_9d72c(
-		guest_fn_e86f7_x(EF_F64(GROUND_SPEED) * EF_F64(KNOTS_PER_MPS)));
+		guest_fn_e86f7_x(g_tactical_airspeed * EF_F64(KNOTS_PER_MPS)));
 
 	if (EF_U8(ROLL_START_PLAYED) == 0 && EF_U8(SOUND_ENABLED) != 0
 	    && (EF_U8(unit + UNIT_FLAGS) & 0x10u) == 0 && EF_S32(ROLL_KNOTS) > 5) {
@@ -83,8 +82,6 @@ void update_rolling_sound_7f850(ef_addr32 unit)
 	EF_U8(ROLL_SOUND_ON) = 0;
 }
 
-#define VIEW_SOUND_ON 0x12b070u      /* byte, sound feature enabled */
-#define VIEW_MODE 0x12db9eu          /* byte, current view mode */
 #define VIEW_SAMPLE 0x12b080u        /* dword, sample playing on voice 10 */
 #define VIEW_DISTANCE 0x1f907cu      /* dword, squared distance of the source */
 #define VIEW_VOLUME 0x12b07cu        /* dword, volume from the sample share */
@@ -93,22 +90,9 @@ void update_rolling_sound_7f850(ef_addr32 unit)
 #define VIEW_PITCH 0x1f9080u         /* dword, pitch sent to voice 10 */
 #define VIEW_THROTTLE_SENT 0x12b0bcu /* word */
 #define VIEW_INSIDE 0x21454au        /* byte, cockpit view */
-#define VIEW_TARGET_TYPE 0x19bb5eu   /* word, type index of the viewed group */
-#define VIEW_TARGET_MEMBER 0x12dc34u /* byte */
 #define VIEW_CHASE_UNIT 0x1a8236u    /* word, 0xff = none */
-#define VIEW_CHASE_A 0x1a821cu       /* dword, record */
 #define VIEW_CHASE_B 0x1a8210u       /* dword, record */
-#define VIEW_TRACK_UNIT 0x1a823cu    /* word */
-#define VIEW_OBJECT 0x20f15cu        /* dword, viewed object */
-#define VIEW_MODE_24_BUSY 0x12dc76u  /* word */
 #define REPLAY_ACTIVE 0x196fe8u      /* byte */
-#define REPLAY_KIND 0x19707du        /* byte, 1..7 */
-#define REPLAY_UNIT 0x197061u        /* dword */
-#define REPLAY_OBJECT 0x197065u      /* dword */
-#define PLAYER_UNIT_WORD 0x1f71cau
-#define PLAYER_THROTTLE 0x19724eu    /* word */
-#define PLAYER_BURNER 0x1a3040u      /* double */
-#define UNIT_TYPES 0x19bb58u
 #define SOUND_BANK 0x1f9078u
 #define FLAG_SOUND_1B 0x1f909bu      /* byte, 0 off, 1 started, 2 running */
 #define FLAG_SOUND_D 0x1f9096u       /* byte */
@@ -183,19 +167,19 @@ void update_view_sound_7ef14(void)
 	int32_t limit, level, saved_level;
 	uint16_t saved_pitch = 0;
 
-	if (EF_U8(VIEW_SOUND_ON) == 0)
+	if (g_sound_effects_on == 0)
 		return;
 
-	switch (EF_U8(VIEW_MODE)) {
+	switch (g_view_mode) {
 	case 0x2b:
 	case 0x3c:
 		unit = view_unit_source(lookup_filtered_indexed_object(EF_S16(
-			EF_U32(UNIT_TYPES) + (int32_t)EF_S16(VIEW_TARGET_TYPE) * 0xca
-			+ (uint32_t)EF_U8(VIEW_TARGET_MEMBER) * 2u + 0x50u)), &sample);
+			g_group_table + (int32_t)g_active_group * 0xca
+			+ (uint32_t)g_view_member_index * 2u + 0x50u)), &sample);
 		view_set_audible_outside();
 		break;
 	case 0x3b:
-		unit = lookup_filtered_indexed_object(EF_S16(PLAYER_UNIT_WORD));
+		unit = lookup_filtered_indexed_object(g_watched_unit);
 		if (unit != 0)
 			unit = lookup_filtered_indexed_object(EF_S16(unit + 0x43u));
 		view_unit_source(unit, &sample);
@@ -206,9 +190,9 @@ void update_view_sound_7ef14(void)
 	case 0x48:
 		if (EF_S16(VIEW_CHASE_UNIT) != 0xff)
 			unit = lookup_filtered_indexed_object(EF_S16(VIEW_CHASE_UNIT));
-		else if (EF_U32(VIEW_CHASE_A) != 0) {
-			if (EF_U16(EF_U32(VIEW_CHASE_A) + 0x1au) == 0)
-				unit = EF_U32(VIEW_CHASE_A);
+		else if (g_tactical_selected_object != 0) {
+			if (EF_U16(g_tactical_selected_object + 0x1au) == 0)
+				unit = g_tactical_selected_object;
 		} else if (EF_U32(VIEW_CHASE_B) != 0 && EF_U16(EF_U32(VIEW_CHASE_B) + 0x1au) == 0)
 			unit = EF_U32(VIEW_CHASE_B);
 		view_unit_source(unit, &sample);
@@ -216,7 +200,7 @@ void update_view_sound_7ef14(void)
 		break;
 	case 0x3e:
 	case 0x3f:
-		unit = view_unit_source(lookup_filtered_indexed_object(EF_S16(VIEW_TRACK_UNIT)), &sample);
+		unit = view_unit_source(lookup_filtered_indexed_object(g_view_target_unit), &sample);
 		EF_U8(VIEW_AUDIBLE) = 0;
 		break;
 	case 0x06:
@@ -224,18 +208,18 @@ void update_view_sound_7ef14(void)
 	case 0x43:
 	case 0x44:
 		fixed_sample = 1;
-		sample = object_glyph_7fb9c(EF_U32(VIEW_OBJECT));
-		EF_U32(VIEW_DISTANCE) = squared_distance_7f7dc(EF_U32(VIEW_OBJECT));
+		sample = object_glyph_7fb9c(g_follow_target);
+		EF_U32(VIEW_DISTANCE) = squared_distance_7f7dc(g_follow_target);
 		EF_U8(VIEW_AUDIBLE) = 0;
 		break;
 	case 0x10:
 		fixed_sample = 1;
-		sample = object_glyph_7fb9c(EF_U32(VIEW_OBJECT));
+		sample = object_glyph_7fb9c(g_follow_target);
 		EF_U32(VIEW_DISTANCE) = 0;
 		EF_U8(VIEW_AUDIBLE) = 0;
 		break;
 	case 0x24:
-		if (EF_U16(VIEW_MODE_24_BUSY) == 0) {
+		if ((uint16_t)g_view_scene_camera == 0) {
 			sample = 0x46;
 			fixed_sample = 1;
 			EF_U32(VIEW_DISTANCE) = 0;
@@ -243,23 +227,23 @@ void update_view_sound_7ef14(void)
 		break;
 	default:
 		if (EF_U8(REPLAY_ACTIVE) != 1) {
-			unit = view_unit_source(lookup_filtered_indexed_object(EF_S16(PLAYER_UNIT_WORD)), &sample);
+			unit = view_unit_source(lookup_filtered_indexed_object(g_watched_unit), &sample);
 			view_set_audible_outside();
 			break;
 		}
-		switch (EF_U8(REPLAY_KIND)) {
+		switch (g_aid_subject_kind) {
 		case 1:
 		case 3:
 		case 5:
 		case 6:
-			unit = view_unit_source(EF_U32(REPLAY_UNIT), &sample);
+			unit = view_unit_source(g_aid_player, &sample);
 			EF_U32(VIEW_DISTANCE) >>= 2;
 			view_set_audible_outside();
 			break;
 		case 2:
 		case 7:
-			sample = object_glyph_7fb9c(EF_U32(REPLAY_OBJECT));
-			EF_U32(VIEW_DISTANCE) = squared_distance_7f7dc(EF_U32(REPLAY_OBJECT)) >> 2;
+			sample = object_glyph_7fb9c(g_aid_weapon);
+			EF_U32(VIEW_DISTANCE) = squared_distance_7f7dc(g_aid_weapon) >> 2;
 			fixed_sample = 1;
 			EF_U8(VIEW_AUDIBLE) = 0;
 			break;
@@ -270,20 +254,20 @@ void update_view_sound_7ef14(void)
 	EF_U32(VIEW_VOLUME) = remaining_share_7fc34(EF_U32(VIEW_DISTANCE), sample);
 	if (unit != 0 && (EF_U8(unit + 0x24u) & 0x0cu) == 0) {
 		record = SAMPLE_RECORD(sample);
-		if (EF_U16(unit + 0x16u) == EF_U16(PLAYER_UNIT_WORD)) {
-			limit = EF_S16(PLAYER_THROTTLE);
+		if (EF_U16(unit + 0x16u) == (uint16_t)g_watched_unit) {
+			limit = g_info_percent;
 			level = limit < get_high_word_d771c(record) ? limit : get_high_word_d771c(record);
 			if ((uint32_t)level < EF_U32(VIEW_VOLUME))
 				EF_U32(VIEW_VOLUME) = (uint32_t)level;
 			EF_S32(VIEW_PITCH) = (int32_t)get_word_d76fc(record)
-				+ (EF_S16(PLAYER_THROTTLE) - 60) * 100;
+				+ (g_info_percent - 60) * 100;
 			if (EF_S32(VIEW_PITCH) < 0)
 				EF_U32(VIEW_PITCH) = NO_PITCH;
 			channel_call_102824_d7458(VIEW_VOICE, EF_U32(VIEW_PITCH));
-			EF_U16(VIEW_THROTTLE_SENT) = EF_U16(PLAYER_THROTTLE);
-			if (EF_F64(PLAYER_BURNER) > 8.5) {
+			EF_U16(VIEW_THROTTLE_SENT) = (uint16_t)g_info_percent;
+			if (g_load_factor > 8.5) {
 				add_to_word_11(SAMPLE_RECORD(BURNER_SAMPLE), (uint16_t)(int32_t)
-					truncate_9d72c(EF_F64(PLAYER_BURNER) * 3.0 + 20.0));
+					truncate_9d72c(g_load_factor * 3.0 + 20.0));
 				claim_ui_slot_801e4(BURNER_SAMPLE, 1, 0);
 			}
 		} else if (EF_U32(VIEW_PITCH) != NO_PITCH) {

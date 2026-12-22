@@ -12,8 +12,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define PAGE_LAYOUT 0x00127a98u /* 10-byte records: cx, cy, w, h, slot, mode */
-#define SCENE_STATE 0x00122c53u
-#define RADAR_PLAN_MODE 0x0012823eu
 #define SCAN_AZIMUTH 0x00128214u /* half-width of the azimuth scan */
 #define SCAN_ELEVATION 0x00128216u
 #define MAP_HEADING 0x00128212u
@@ -22,7 +20,6 @@
 
 #define CENTRE_Y 0x001a81b4u
 #define CENTRE_X 0x001a81b6u
-#define UNIT_COUNT 0x001a81c2u
 #define MAP_SHIFT 0x001a81c4u
 #define PAGE_WIDTH 0x001a81c8u
 #define PAGE_HEIGHT 0x001a81ccu
@@ -31,11 +28,8 @@
 #define SYMBOL_SIZE 0x001a81e0u
 #define JAMMED 0x001a81e1u
 #define MAP_OVERLAY 0x001a81e2u
-#define LOCKED_ID 0x001a8238u
 #define ZOOM_ID 0x001a8240u
-#define SELECTED_OBJECT 0x001a821cu
 
-#define RANGE_SCALE 0x001a7d24u
 #define OWN_Z 0x001a7d14u
 #define OWN_X 0x001a7d18u
 #define SCAN_FAR 0x001a7d1cu
@@ -143,11 +137,11 @@ static void draw_range_labels_5fd28(int16_t page)
     guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, EF_S32(SCAN_NEAR) / 1000);
     text(0xfu, text_x, y - 10, ef_guest_address(label));
     draw_formatted_text_mode_48bb0(0xfu, 1u, text_x, (int16_t)(y - 2), 0x00186080u,
-                                   EF_S32(RANGE_SCALE) / 10);
+                                   (int32_t)g_cockpit_range / 10);
     guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, EF_S32(SCAN_FAR) / 1000);
     text(0xfu, text_x, y + 6, ef_guest_address(label));
     dashed_line(x, y, tick + x, y, 6u);
-    load_sincos_dc7bc((uint16_t)(EF_U16(0x001a81cau) + (uint16_t)g_palette_index_x));
+    load_sincos_dc7bc((uint16_t)(EF_U16(0x001a81cau) + (uint16_t)g_view_pitch));
     rotate_point_dc7e4(ef_guest_address(offset), (int16_t)tick, (int16_t)(-width >> 5));
     line(x, y, x + offset[0], y + offset[1], 6u);
     rotate_point_dc7e4(ef_guest_address(offset), (int16_t)tick, (int16_t)(width >> 5));
@@ -294,7 +288,7 @@ static void draw_map_page_610a8(uint8_t page)
         EF_S32(OWN_Z) = EF_S32(own + 8u);
         EF_S32(OWN_X) = EF_S32(own);
         shift = EF_S16(MAP_SHIFT);
-        divisor = EF_S32(RANGE_SCALE) >> shift;
+        divisor = (int32_t)g_cockpit_range >> shift;
         cx -= EF_S32(OWN_X) * scale / divisor;
         cy += EF_S32(OWN_Z) * scale / divisor - (scale << shift) / 2;
     }
@@ -316,7 +310,7 @@ static void draw_map_page_610a8(uint8_t page)
     }
     step = height * 10;
     for (radius = height; radius > 0;
-         radius -= step / (EF_S32(RANGE_SCALE) / 10)) {
+         radius -= step / ((int32_t)g_cockpit_range / 10)) {
         int32_t index = angle_index(MAP_HEADING);
         int32_t sp = table_sine((uint32_t)index) * radius >> 15;
         int32_t cp = table_cosine((uint32_t)index) * radius >> 15;
@@ -440,7 +434,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
         line(x + 8, y - 8, x - 8, y + 8, 0xfu);
     }
     if (EF_U8(rec + 8u) & 1u) {
-        ef_addr32 selected = EF_U32(SELECTED_OBJECT);
+        ef_addr32 selected = g_tactical_selected_object;
 
         /* ORIGINAL BUG: without a selected target the original compares
          * Y against uninitialised bracket ends; here the cue is skipped. */
@@ -457,8 +451,8 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
             ceiling = g_weapon_reach / 64;
             floor_ = EF_S32(0x00197240u) / 64;
             scale = EF_S16(PAGE_HEIGHT);
-            top = y - (ceiling - metric) * scale / EF_S32(RANGE_SCALE);
-            bottom = y + (metric - floor_) * scale / EF_S32(RANGE_SCALE);
+            top = y - (ceiling - metric) * scale / (int32_t)g_cockpit_range;
+            bottom = y + (metric - floor_) * scale / (int32_t)g_cockpit_range;
             if (ceiling < floor_)
                 top = bottom = 1000;
             line(x, top, x, bottom, 0xfu);
@@ -557,12 +551,12 @@ static void plot_plan_contact_61dd8(uint8_t page, int32_t px, int32_t pz, ef_add
         int32_t shift = EF_S16(MAP_SHIFT);
 
         blip.x = (int16_t)(EF_S16(layout) +
-                           ((px - EF_S32(OWN_X)) * scale << shift) / EF_S32(RANGE_SCALE));
+                           ((px - EF_S32(OWN_X)) * scale << shift) / (int32_t)g_cockpit_range);
         blip.y = (int16_t)(EF_S16(layout + 2u) -
-                           ((pz - EF_S32(OWN_Z)) * scale << shift) / EF_S32(RANGE_SCALE));
+                           ((pz - EF_S32(OWN_Z)) * scale << shift) / (int32_t)g_cockpit_range);
     } else {
-        blip.x = (int16_t)(px * scale / EF_S32(RANGE_SCALE) + EF_S16(layout));
-        blip.y = (int16_t)(EF_S16(layout + 2u) + scale / 2 - pz * scale / EF_S32(RANGE_SCALE));
+        blip.x = (int16_t)(px * scale / (int32_t)g_cockpit_range + EF_S16(layout));
+        blip.y = (int16_t)(EF_S16(layout + 2u) + scale / 2 - pz * scale / (int32_t)g_cockpit_range);
     }
     if (!jitter(&blip))
         return;
@@ -582,8 +576,8 @@ static void plot_side_contact_61fac(uint8_t page, int32_t pz, int32_t py, ef_add
     int32_t scale = EF_S16(PAGE_WIDTH);
 
     blip.colour = 0xc;
-    blip.x = (int16_t)(pz * scale / EF_S32(RANGE_SCALE) + (EF_S16(layout) - scale / 2));
-    blip.y = (int16_t)(py * scale / EF_S32(RANGE_SCALE) + EF_S16(layout + 2u));
+    blip.x = (int16_t)(pz * scale / (int32_t)g_cockpit_range + (EF_S16(layout) - scale / 2));
+    blip.y = (int16_t)(py * scale / (int32_t)g_cockpit_range + EF_S16(layout + 2u));
     if (!jitter(&blip))
         return;
     if (EF_U16(rec) != 0u)
@@ -600,8 +594,8 @@ static void plot_cross_contact_620c8(uint8_t page, int32_t px, int32_t py, ef_ad
     int32_t scale = EF_S16(PAGE_HEIGHT);
 
     blip.colour = 6;
-    blip.x = (int16_t)(px * scale / EF_S32(RANGE_SCALE) + EF_S16(layout));
-    blip.y = (int16_t)(py * scale / EF_S32(RANGE_SCALE) + EF_S16(layout + 2u));
+    blip.x = (int16_t)(px * scale / (int32_t)g_cockpit_range + EF_S16(layout));
+    blip.y = (int16_t)(py * scale / (int32_t)g_cockpit_range + EF_S16(layout + 2u));
     if (!jitter(&blip))
         return;
     if (EF_U16(rec) != 0u)
@@ -616,7 +610,7 @@ typedef void (*contact_plotter)(uint8_t page, int32_t a, int32_t b, ef_addr32 re
  * the position words at offsets A and B. */
 static void plot_contacts(uint8_t page, contact_plotter plot, uint32_t a, uint32_t b)
 {
-    uint16_t i = EF_U16(UNIT_COUNT);
+    uint16_t i = g_active_unit_record_count;
 
     while (i != 0u) {
         ef_addr32 rec, pos;
@@ -644,14 +638,14 @@ static void plot_plan_contacts_621cc(uint8_t page)
     ef_addr32 locked;
 
     plot_contacts(page, plot_plan_contact_61dd8, 0u, 8u);
-    if (EF_U8(PAGE_MODE) != 2u || EF_S16(LOCKED_ID) == -1)
+    if (EF_U8(PAGE_MODE) != 2u || g_target_unit_mirror == -1)
         return;
-    locked = lookup_filtered_indexed_object(EF_S16(LOCKED_ID));
+    locked = lookup_filtered_indexed_object(g_target_unit_mirror);
     if (locked == 0u)
         return;
     label_box_5fc80(page);
-    if (EF_S16(LOCKED_ID) != -1 && EF_U8(MAP_OVERLAY) == 0u &&
-        active_unit_record_contains(EF_S16(LOCKED_ID)))
+    if (g_target_unit_mirror != -1 && EF_U8(MAP_OVERLAY) == 0u &&
+        active_unit_record_contains(g_target_unit_mirror))
         draw_target_data_5f99c(locked, page);
 }
 
@@ -660,8 +654,8 @@ static void finish_scope_contacts(uint8_t page)
     if (EF_U8(PAGE_MODE) != 2u)
         return;
     label_box_5fc80(page);
-    if (EF_S16(LOCKED_ID) != -1 && active_unit_record_contains(EF_S16(LOCKED_ID)))
-        draw_target_data_5f99c(EF_U32(SELECTED_OBJECT), page);
+    if (g_target_unit_mirror != -1 && active_unit_record_contains(g_target_unit_mirror))
+        draw_target_data_5f99c(g_tactical_selected_object, page);
 }
 
 /* 0x622b8: contacts of a side page. */
@@ -683,10 +677,10 @@ static void draw_page(uint8_t page)
     if (EF_U8(MAP_OVERLAY) != 0u) {
         draw_map_page_610a8(page);
         plot_plan_contacts_621cc(page);
-    } else if (EF_U8(RADAR_PLAN_MODE) == 0u) {
+    } else if (g_radar_scan_mode == 0u) {
         draw_plan_page_60310(page);
         plot_plan_contacts_621cc(page);
-    } else if (EF_U8(RADAR_PLAN_MODE) == 2u) {
+    } else if (g_radar_scan_mode == 2u) {
         draw_cross_page_60ec4(page);
         plot_cross_contacts_62388(page);
     } else {
@@ -700,7 +694,7 @@ static void draw_page(uint8_t page)
  * transitions 1, 2 and 4 the radar is drawn on page 5 (0x63654). */
 void draw_radar_page_632fc(int32_t page)
 {
-    uint8_t state = EF_U8(SCENE_STATE);
+    uint8_t state = g_scene_transition_flags;
 
     if (state == 0u)
         draw_page((uint8_t)page);

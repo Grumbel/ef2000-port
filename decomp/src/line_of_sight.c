@@ -36,7 +36,7 @@ uint8_t can_support_238c0(int32_t unit)
         return 0;
     if ((uint32_t)EF_U16(second + 0x146u) != (uint32_t)unit)
         return 0;
-    base = g_world_grid_base;
+    base = g_group_table;
     if (EF_U16(base + (uint32_t)(EF_S32(second + 0x26u) >> 16) * 0xcau + 0x15u) ==
         EF_U16(base + (uint32_t)(EF_S32(first + 0x26u) >> 16) * 0xcau + 0x15u))
         return 0;
@@ -102,7 +102,7 @@ void setup_dialog_41028(void)
 /* 0x5a8d0, 197 bytes. */
 void submit_view_5a8d0(void)
 {
-    if (lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16) == 0)
+    if (lookup_filtered_indexed_object(g_watched_unit) == 0)
         return;
     draw_outline_5af50(EF_U8(0x001a6d1cu));
     draw_tactical_status_5aa64(EF_U8(0x001a6d1cu));
@@ -183,9 +183,9 @@ uint8_t request_los_66d80(ef_addr32 object)
     uint8_t result;
     if (object == 0)
         return 0;
-    g_projectile_new_x = g_scene_query_pair[0];
-    g_projectile_new_y = (uint32_t)g_scene_gate_limit;
-    g_projectile_new_z = g_scene_query_pair[1];
+    g_projectile_new_x = g_camera_ground_position[0];
+    g_projectile_new_y = (uint32_t)g_camera_height;
+    g_projectile_new_z = g_camera_ground_position[1];
     g_projectile_old_x = EF_S32(object) >> 8;
     g_projectile_old_z = EF_S32(object + 8u) >> 8;
     g_projectile_segment[0] = EF_U16(0x0021444cu);

@@ -5,19 +5,16 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_OBJECT EF_U32(0x001f71bcu) /* guest pointer */
-#define CURRENT_INDEX EF_S16(0x001f71c8u)  /* high word of 0x1f71c6 */
 #define FLIGHT_STATE 0x001f6fe8u           /* double */
 #define CRUISE_SPEED EF_F64(0x001f6fe0u)
 #define ALTITUDE EF_F64(0x001f70a0u)
-#define TARGET_RANGE EF_F64(0x001f7000u)
 #define MINIMUM_SPEED 0x001f7010u /* double */
 #define SPEED_DEMAND 0x001f7100u  /* double, output */
 #define DEFAULT_SPEED 0x001284ecu /* double */
-#define THROTTLE_DECAY EF_F64(0x001f7068u)
 #define THROTTLE_LEVEL EF_F64(0x001f70e0u)
 
 /* Per-type records of 0xe5 bytes; +0x128599 is the type's top speed. */
@@ -40,7 +37,7 @@ static void copy_f64(ef_addr32 to, ef_addr32 from)
  * matches every value. A plain == becomes an integer bit compare. */
 static int state_is(double value)
 {
-	volatile double state = EF_F64(FLIGHT_STATE);
+	volatile double state = g_pursuit_flight_state;
 
 	return state == value;
 }
@@ -64,17 +61,17 @@ void update_speed_demand_24f24(void)
 	uint8_t manoeuvre;
 
 	if (state_is(4.0)) {
-		if ((uint8_t)pick_weapon_slot_293b0((uint32_t)(int32_t)CURRENT_INDEX) == SLOT_NONE)
+		if ((uint8_t)pick_weapon_slot_293b0((uint32_t)(int32_t)g_current_unit_index) == SLOT_NONE)
 			base = 247.2;
 		else
 			base = 824.0;
-		object = CURRENT_OBJECT;
-		EF_F64(SPEED_DEMAND) = ((ALTITUDE - base) * 12.0 + 1.0) * CRUISE_SPEED;
-		if (EF_F64(SPEED_DEMAND) > EF_F64(TYPE_TOP_SPEED(EF_U8(object + OBJECT_TYPE))))
+		object = g_current_object;
+		g_speed_demand = ((ALTITUDE - base) * 12.0 + 1.0) * CRUISE_SPEED;
+		if (g_speed_demand > EF_F64(TYPE_TOP_SPEED(EF_U8(object + OBJECT_TYPE))))
 			use_top_speed(object);
 	}
 	if (state_is(5.0)) {
-		object = CURRENT_OBJECT;
+		object = g_current_object;
 		if (EF_U8(object + OBJECT_MODE) != 2u && EF_U8(object + OBJECT_MODE) != 1u) {
 			copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
 		} else {
@@ -82,16 +79,16 @@ void update_speed_demand_24f24(void)
 			if (manoeuvre == 1u || manoeuvre == 5u) {
 				if (manoeuvre > 4u)
 					use_top_speed(object);
-				else if (TARGET_RANGE > 500.0 || !(TARGET_RANGE >= 100.0))
-					EF_F64(SPEED_DEMAND) = CRUISE_SPEED * 0.5;
+				else if (g_target_route_range > 500.0 || !(g_target_route_range >= 100.0))
+					g_speed_demand = CRUISE_SPEED * 0.5;
 				else
 					use_top_speed(object);
-			} else if (TARGET_RANGE > 500.0) {
-				EF_F64(SPEED_DEMAND) = CRUISE_SPEED * 0.5;
-			} else if (TARGET_RANGE > 100.0) {
+			} else if (g_target_route_range > 500.0) {
+				g_speed_demand = CRUISE_SPEED * 0.5;
+			} else if (g_target_route_range > 100.0) {
 				copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
 			} else if (EF_U8(object + OBJECT_MANOEUVRE) <= 4u) {
-				EF_F64(SPEED_DEMAND) = CRUISE_SPEED * 0.5;
+				g_speed_demand = CRUISE_SPEED * 0.5;
 			} else {
 				use_top_speed(object);
 			}
@@ -103,7 +100,7 @@ void update_speed_demand_24f24(void)
 		copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
 	if (EF_U32(FLIGHT_STATE + 4u) == 0x3ff00000u && EF_U32(FLIGHT_STATE) == 0u)
 		copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
-	if (EF_F64(SPEED_DEMAND) < EF_F64(MINIMUM_SPEED))
+	if (g_speed_demand < g_player_minimum_ground_speed_demand)
 		copy_f64(SPEED_DEMAND, MINIMUM_SPEED);
 }
 
@@ -113,6 +110,6 @@ void update_speed_demand_24f24(void)
 void update_steering_24f08(void)
 {
 	update_bank_demand_24f94();
-	THROTTLE_LEVEL = (1.0 - THROTTLE_DECAY) * THROTTLE_LEVEL;
+	THROTTLE_LEVEL = (1.0 - g_pursuit_skill_weight) * THROTTLE_LEVEL;
 	update_speed_demand_24f24();
 }

@@ -9,11 +9,7 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_INDEX EF_S16(0x001f71c8u) /* index of the current object */
 #define RANGE EF_F64(0x001f70a0u)         /* range to the target */
-#define WEIGHT EF_F64(0x001f7068u)
-#define HEADING EF_F64(0x001f70f8u)
-#define HEIGHT EF_F64(0x001f7088u)
 #define SAVED_SLOT 0x0019b2d2u            /* word */
 
 /* Object record fields. */
@@ -30,12 +26,12 @@
 
 static uint16_t grid_key(ef_addr32 object)
 {
-    return EF_U16(g_world_grid_base + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + 0x15u);
+    return EF_U16(g_group_table + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + 0x15u);
 }
 
 static void dispatch_event(uint32_t kind)
 {
-    dispatch_unit_event_46254((uint32_t)(int32_t)CURRENT_INDEX, EF_S16(g_current_object + OBJECT_TARGET), kind, 0u,
+    dispatch_unit_event_46254((uint32_t)(int32_t)g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET), kind, 0u,
                               0u, 0u);
 }
 
@@ -61,7 +57,7 @@ void run_attack_stage_25c98(uint8_t side)
     double limit;
     uint8_t flags;
 
-    register_view_target_2479c(CURRENT_INDEX, EF_S16(g_current_object + OBJECT_LEADER), 0u);
+    register_view_target_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
     target = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET));
     if (target == 0u)
         return;
@@ -76,15 +72,15 @@ void run_attack_stage_25c98(uint8_t side)
     case 1:
         dispatch_event(side == 1u ? 0x1eu : 0x1fu);
         leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
-        if (leader == 0u && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
+        if (leader == 0u && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
             update_current_mode_2546c();
-        if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(CURRENT_INDEX) == 0u)
+        if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
             update_current_mode_2546c();
         EF_U8(g_current_object + OBJECT_STAGE)++;
         break;
     case 2:
         select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
-        g_chase_distance = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
+        g_speed_demand = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
         EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
         EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
         if (!(EF_F64(g_current_object + OBJECT_CLOSING) > 0.01))
@@ -95,18 +91,18 @@ void run_attack_stage_25c98(uint8_t side)
             EF_U8(g_current_object + OBJECT_STAGE)++;
         break;
     case 3:
-        WEIGHT = guest_fn_dcb96_x(-distance_2d_b415c(g_current_object + OBJECT_POSITION, 0x001f7020u) * 0.0025);
-        HEADING = EF_F64(g_current_object + OBJECT_HEADING);
+        g_pursuit_skill_weight = guest_fn_dcb96_x(-distance_2d_b415c(g_current_object + OBJECT_POSITION, 0x001f7020u) * 0.0025);
+        g_chase_heading = EF_F64(g_current_object + OBJECT_HEADING);
         if (side == 1u)
-            HEADING += 0.6283185307200001;
+            g_chase_heading += 0.6283185307200001;
         if (side == 0u)
-            HEADING += -0.6283185307200001;
-        HEADING = wrap_angle_b42f0(HEADING);
+            g_chase_heading += -0.6283185307200001;
+        g_chase_heading = wrap_angle_b42f0(g_chase_heading);
         EF_U32(0x001f7088u) = EF_U32(0x001f7030u);
         EF_U32(0x001f708cu) = EF_U32(0x001f7034u);
         limit = g_pursuit_ground_height + -200.0;
-        if (HEIGHT > limit)
-            HEIGHT = limit;
+        if (g_target_route_height > limit)
+            g_target_route_height = limit;
         g_chase_shake = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
         if (0.0 > g_chase_shake)
             g_chase_shake = 3.0;
@@ -114,7 +110,7 @@ void run_attack_stage_25c98(uint8_t side)
         guest_fn_24f24_x();
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();
-        if (!(indexed_object_distance(CURRENT_INDEX, EF_S16(g_current_object + OBJECT_TARGET)) > g_target_route_range))
+        if (!(indexed_object_distance(g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET)) > g_target_route_range))
             break;
         EF_U16(SAVED_SLOT) = EF_U16(g_current_object + OBJECT_SLOT);
         dispatch_event(0x22u);

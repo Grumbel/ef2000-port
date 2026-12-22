@@ -57,7 +57,7 @@ uint8_t clock_triplet_is_present(ef_addr32 clock)
 void decrement_grid_activity(int16_t row)
 {
     ef_world_grid_cell *cell =
-        (ef_world_grid_cell *)ef_guest_memory_ptr(g_world_grid_base + (int32_t)row * 0xca);
+        (ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table + (int32_t)row * 0xca);
     if (cell->activity_countdown != 0) { --cell->activity_countdown; }
 }
 
@@ -66,9 +66,9 @@ void decrement_grid_activity(int16_t row)
 uint32_t reset_ui_panel_selection(void)
 {
     unsigned i;
-    g_ui_panel_zero_a[0] = g_ui_panel_zero_a[1] = 0;
-    g_ui_panel_zero_b[0] = g_ui_panel_zero_b[1] = 0;
-    for (i = 0; i < 5; ++i) { g_ui_panel_defaults[i] = 1; }
+    g_probe_sample_index = g_probe_sample_count = 0;
+    g_probe_trail_index = g_probe_flight_time = 0;
+    for (i = 0; i < 5; ++i) { g_probe_flight_times[i] = 1; }
     return 5;
 }
 
@@ -76,9 +76,9 @@ uint32_t reset_ui_panel_selection(void)
  * a separate global; the header's +0x34 field points to the first node. */
 ef_addr32 find_ui_linked_tag(uint8_t tag, int16_t value)
 {
-    const uint8_t *head = (const uint8_t *)ef_guest_memory_ptr(g_ui_linked_list_head);
+    const uint8_t *head = (const uint8_t *)ef_guest_memory_ptr(g_object_list_head);
     ef_addr32 node = read_dword(head + 0x34);
-    while (node != g_ui_linked_list_sentinel) {
+    while (node != g_object_list_end) {
         const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(node);
         if (p[0x50] == tag && (int16_t)read_word(p + 0x51) == value) {
             return node;
@@ -92,9 +92,9 @@ ef_addr32 find_ui_linked_tag(uint8_t tag, int16_t value)
  * EAX returns the sentinel after the final +0x34 traversal. */
 ef_addr32 mark_ui_links_by_slot(int16_t slot)
 {
-    const uint8_t *head = (const uint8_t *)ef_guest_memory_ptr(g_ui_linked_list_head);
+    const uint8_t *head = (const uint8_t *)ef_guest_memory_ptr(g_object_list_head);
     ef_addr32 node = read_dword(head + 0x34);
-    while (node != g_ui_linked_list_sentinel) {
+    while (node != g_object_list_end) {
         uint8_t *p = (uint8_t *)ef_guest_memory_ptr(node);
         ef_addr32 next = read_dword(p + 0x34);
         if ((int16_t)read_word(p + 0x56) == slot) { p[0x42] = 1; }

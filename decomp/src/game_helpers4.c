@@ -27,7 +27,7 @@ void update_flag_6b1c(void)
 {
     uint8_t value;
 
-    if (g_world_grid_mode == 0)
+    if (g_network_game == 0)
         return;
     value = g_linked_session;
     if (value != 0) {
@@ -79,7 +79,7 @@ void run_12d90_pair_13950(void)
 /* Address of unit record index (0xca bytes each). */
 static ef_addr32 unit_record(uint32_t index)
 {
-    return g_world_grid_base + index * 0xcau;
+    return g_group_table + index * 0xcau;
 }
 
 /* 0x16984, 45 bytes. Is the unit alive and not of kind 0xc? */

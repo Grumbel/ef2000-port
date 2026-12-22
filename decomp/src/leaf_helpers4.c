@@ -48,7 +48,7 @@ void select_page_handler_81110(void)
         return;
     }
     guest_fn_7fe8c_w();
-    if (g_mode_output_b == 0) {
+    if (g_speech_on == 0) {
         guest_fn_810d0_w(1);
         guest_fn_810f4_w(0);
     }
@@ -57,12 +57,12 @@ void select_page_handler_81110(void)
 /* 0x83b50, 73 bytes. Advance the page counter by 3 or 1 depending on a flag bit. */
 void advance_page_counter_83b50(void)
 {
-    uint8_t before = g_view_page_counter;
+    uint8_t before = g_view_scale_shift;
     uint16_t step = ((EF_U16(0x001fcbe2u) & 1) == 1) ? 3 : 1;
 
-    g_saved_view_page_counter = before;
+    g_saved_view_scale_shift = before;
     EF_U16(0x001fcbe0u) = step;
-    g_view_page_counter = (uint8_t)(before + step);
+    g_view_scale_shift = (uint8_t)(before + step);
     set_view_shift_dc334(step, step);
 }
 
@@ -133,7 +133,7 @@ void run_pending_callbacks_a5abc(void)
 {
     uint32_t i;
 
-    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
+    for (i = 1; i <= g_gui_windows_counted; i++) {
         ef_addr32 widget = EF_U32(0x0041edfcu + i * 4u);
 
         if (EF_U8(widget + 0x3bu) & 0x80) {

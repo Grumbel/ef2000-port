@@ -7,17 +7,12 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CONTACT_RECORDS 0x4ddee0u /* pointer to five 0xd5-byte records */
 #define CONTACT_RECORD_SIZE 0xd5
 #define CONTACT_COUNT 5
 #define ACCUMULATE_TOTALS 0x433985u
 #define TOTAL_FORCE 0x432950u /* three doubles */
 #define TOTAL_MOMENT 0x432910u /* three doubles */
 #define SHARED_RECORD_VALUE 0x432990u
-#define INPUT_A 0x432da0u
-#define INPUT_B 0x432200u
-#define INPUT_C 0x432ad8u
-#define INPUT_D 0x432c28u
 
 /* Per-record work vectors, laid out as the original stack frame. */
 struct contact_frame {
@@ -29,7 +24,7 @@ struct contact_frame {
 
 static ef_addr32 contact_record(int index)
 {
-	return EF_U32(CONTACT_RECORDS) + (uint32_t)index * CONTACT_RECORD_SIZE;
+	return g_model_contacts + (uint32_t)index * CONTACT_RECORD_SIZE;
 }
 
 #define FRAME_ADDR(field) (ef_guest_address(field))
@@ -59,7 +54,7 @@ void update_contact_points_11c20c(void)
 	for (i = 0; i < CONTACT_COUNT; i++) {
 		project_triple_11c484(FRAME_ADDR(frame.projected), contact_record(i));
 		calculate_contact_load_11c584(FRAME_ADDR(frame.force), FRAME_ADDR(frame.moment), contact_record(i),
-		                EF_F64(INPUT_A), EF_F64(INPUT_B), EF_F64(INPUT_C), EF_F64(INPUT_D));
+		                g_air_density, g_airspeed, g_mach_number, g_angle_of_attack);
 		build_matrix_11c4ec(FRAME_ADDR(frame.rotation), contact_record(i));
 		accumulate_contact_load_11c350(FRAME_ADDR(frame.force), FRAME_ADDR(frame.moment), FRAME_ADDR(frame.rotation),
 		                contact_record(i));
@@ -105,7 +100,7 @@ static double contact_incidence(ef_addr32 address, const double profile[10],
         arm[i] = rotation[3 * i] * profile[8] + record->position[i] -
                  g_contact_body_origin[i];
     cross_product_doubles(FRAME_ADDR(local_velocity), angular_rate, FRAME_ADDR(arm));
-    add_vectors_doubles(FRAME_ADDR(local_velocity), FRAME_ADDR(g_contact_linear_velocity),
+    add_vectors_doubles(FRAME_ADDR(local_velocity), FRAME_ADDR(g_air_velocity),
                         FRAME_ADDR(local_velocity));
     matrix_mul_vector_b4550(FRAME_ADDR(projected_velocity), FRAME_ADDR(local_velocity),
                            FRAME_ADDR(rotation));
@@ -152,7 +147,7 @@ void calculate_contact_load_11c584(ef_addr32 force_address, ef_addr32 moment_add
         interp_blend_10a164(FRAME_ADDR(&profile_offset), segment_address, address);
         segment->lift = guest_fn_11b5a8_x(address, profile_address, segment_address,
                                            FRAME_ADDR(&profile_offset),
-                                           g_control_sink_angle_limit, 6.0) * segment->weight;
+                                           g_mach_number, 6.0) * segment->weight;
         segment->lateral = zero * segment->weight;
         segment->moment = surface_coefficient_delta_11bdc0(profile_address,
                             FRAME_ADDR(&profile_offset), segment_address, mach, 6.0) * segment->weight;

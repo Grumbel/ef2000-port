@@ -17,11 +17,6 @@ EF_STATIC_ASSERT(ef_input_repeat_action_size, sizeof(ef_input_repeat_action) == 
 #define JOYSTICK_FLAGS EF_U8(0x00198466u)
 #define VIEW_NUDGE_FLAGS EF_U8(0x002144aau)
 #define HAT_REPEAT_COUNT EF_U32(0x00122dc8u)
-#define AXIS_MAXIMUM EF_S16(0x00198448u)
-#define AXIS_CURRENT EF_S16(0x00198450u)
-#define AXIS_CENTRE EF_S16(0x00198446u)
-#define AXIS_MINIMUM EF_S16(0x0019844cu)
-#define AXIS_BASELINE EF_S32(0x0015ba60u)
 #define F64(a) (*(const double *)ef_guest_memory_ptr(a))
 
 /* 0x1c53c, 9 bytes. Clear the repeat latch and the high byte of AX. */
@@ -94,13 +89,13 @@ static void update_analog_flight_input(void)
     } else if (store_inverse_ratio_d6cac(ef_guest_address(&axis))) {
         demand = (double)axis * F64(0x001818c9u) + F64(0x001818c1u);
         g_player_throttle = demand > 1.0 ? 1.0 : demand;
-    } else if ((JOYSTICK_FLAGS & 2u) != 0u && AXIS_MAXIMUM > AXIS_CURRENT) {
+    } else if ((JOYSTICK_FLAGS & 2u) != 0u && g_throttle_axis_high > g_throttle_axis_low) {
         int32_t capped = g_stick_position_y;
-        if (capped > AXIS_MAXIMUM)
-            capped = AXIS_MAXIMUM;
+        if (capped > g_throttle_axis_high)
+            capped = g_throttle_axis_high;
         if (g_player_throttle >= F64(0x001818c1u)) {
-            int32_t span = AXIS_MAXIMUM - AXIS_CURRENT;
-            g_player_throttle = 1.0 - ((int16_t)capped - AXIS_CURRENT) * F64(0x001818c9u) / span;
+            int32_t span = g_throttle_axis_high - g_throttle_axis_low;
+            g_player_throttle = 1.0 - ((int16_t)capped - g_throttle_axis_low) * F64(0x001818c9u) / span;
         }
         if (g_player_throttle > 1.0)
             g_player_throttle = 1.0;
@@ -109,9 +104,9 @@ static void update_analog_flight_input(void)
     if (read_axis_d6b80(ef_guest_address(&axis))) {
         g_saved_player_rudder = axis;
         g_rudder_hold_mode = 3u;
-    } else if ((JOYSTICK_FLAGS & 4u) != 0u && AXIS_CENTRE != 0 && AXIS_MINIMUM != 0) {
-        int32_t offset = (int32_t)((uint32_t)(int32_t)AXIS_MINIMUM - (uint32_t)AXIS_BASELINE);
-        demand = offset / (AXIS_CENTRE * F64(0x001818d1u));
+    } else if ((JOYSTICK_FLAGS & 4u) != 0u && g_rudder_axis_span != 0 && g_rudder_axis_centre != 0) {
+        int32_t offset = (int32_t)((uint32_t)(int32_t)g_rudder_axis_centre - (uint32_t)(int32_t)g_gameport_axes[2].average);
+        demand = offset / (g_rudder_axis_span * F64(0x001818d1u));
         if (demand < F64(0x001818d9u))
             demand = -1.0;
         g_saved_player_rudder = demand > 1.0 ? 1.0 : demand;
@@ -141,9 +136,9 @@ static void update_joystick_hat(void)
         uint8_t flag = 0u;
         if ((JOYSTICK_FLAGS & 16u) == 0u || scene_words_differ())
             return;
-        angle = ((double)(int32_t)g_gameport_axis_four_first_sample - AXIS_CURRENT)
+        angle = ((double)(int32_t)g_gameport_axis_four_first_sample - g_throttle_axis_low)
                 * *(const float *)ef_guest_memory_ptr(0x001818e1u)
-                / (AXIS_MAXIMUM - AXIS_CURRENT);
+                / (g_throttle_axis_high - g_throttle_axis_low);
         position = (int16_t)(int32_t)truncate_9d72c(angle);
         if (position >= 7 && position <= 13)
             flag = 2u;

@@ -13,7 +13,7 @@ uint8_t has_enemy_link_2c17c(int16_t owner)
     int16_t i = 0;
 
     for (;;) {
-        ef_addr32 base = g_world_grid_base;
+        ef_addr32 base = g_group_table;
         ef_addr32 record = base + (uint32_t)((int32_t)owner * 0xca);
         ef_addr32 unit;
         ef_addr32 target;
@@ -42,7 +42,7 @@ void shift_queue_4e6bc(void)
     uint32_t i;
     uint8_t code;
 
-    if (g_tactical_status_entries[2] == 0x11)
+    if (g_waypoint_types[2] == 0x11)
         return;
     i = g_route_selected_slot;
     code = EF_U8(0x001a5672u + i);
@@ -57,14 +57,14 @@ void shift_queue_4e6bc(void)
         EF_U8(0x001a5672u + i) = EF_U8(0x001a5673u + i);
         EF_U32(0x001a560au + i * 4u) = EF_U32(0x001a560eu + i * 4u);
     }
-    g_tactical_status_entries[24] = 0x11;
+    g_waypoint_types[24] = 0x11;
 }
 
 /* 0x56a4c, 166 bytes. Send packet 0x12 with the local owner's name and counters. */
 void send_owner_summary_56a4c(void)
 {
     uint8_t packet[0x20];
-    uint32_t owner = g_world_grid_marker;
+    uint32_t owner = g_local_player;
     uint32_t i;
     uint8_t flag;
 
@@ -84,7 +84,7 @@ void send_owner_summary_56a4c(void)
         if (c == 0)
             break;
     }
-    owner = g_world_grid_marker;
+    owner = g_local_player;
     packet[0x16] = (uint8_t)EF_U16(0x001a6388u + owner * 2u);
     packet[0x17] = (uint8_t)(EF_U16(0x001a6388u + owner * 2u) >> 8);
     packet[0x18] = (uint8_t)EF_U16(0x001a6378u + owner * 2u);

@@ -13,10 +13,11 @@ static uint8_t guest[0x10000];
 int16_t g_render_feature_index;
 int16_t g_render_feature_limit;
 int16_t g_render_feature_enabled;
-uint32_t g_grid_secondary_selector;
+int16_t g_current_unit_index;
+int16_t g_watched_unit;
 int16_t g_scene_gate_enabled;
 int32_t g_scene_gate_target_packed;
-int32_t g_scene_gate_limit;
+int32_t g_camera_height;
 uint16_t g_scene_angle_saved_first;
 uint16_t g_scene_angle_saved_second;
 uint16_t g_scene_angle_saved_third;
@@ -84,7 +85,7 @@ static void test_scene_controls(void)
     configure_scene_feature(300);
     assert(g_render_feature_index == 300);
 
-    g_grid_secondary_selector = 0xfff90000u; /* signed high word -7 */
+    g_watched_unit = -7;
     selected_object = 0x200;
     set_secondary_object_byte(0xc5);
     assert(lookup_count == 1 && selected_index == -7);
@@ -96,7 +97,7 @@ static void test_scene_controls(void)
     g_scene_gate_enabled = 0;
     assert(scene_gate_allows(INT32_MIN) == 1);
     g_scene_gate_enabled = 1;
-    g_scene_gate_limit = 120;
+    g_camera_height = 120;
     g_scene_gate_target_packed = 100 << 16;
     assert(scene_gate_allows(99 * 256) == 0);
     assert(scene_gate_allows(100 * 256) == 1);
@@ -106,7 +107,7 @@ static void test_scene_controls(void)
     assert(scene_gate_allows(120 * 256) == 1);
     assert(scene_gate_allows(121 * 256) == 0);
     g_scene_gate_target_packed = (int32_t)(uint32_t)0xfffd0000u;
-    g_scene_gate_limit = 0;
+    g_camera_height = 0;
     assert(scene_gate_allows(-1024) == 0);
     assert(scene_gate_allows(-768) == 1);
 

@@ -13,10 +13,10 @@ void clear_ui_state_ac16c(void)
 
     clear_pool_ab8c4();
     clear_record_flags_ca5e4();
-    g_ui_state_word_41eeb6 = 0u;
-    g_ui_state_word_41eed8 = 0u;
-    g_ui_state_word_41eed0 = 0u;
-    g_ui_state_word_41eece = 0u;
+    g_gui_windows_defined = 0u;
+    g_gui_windows_counted = 0u;
+    g_gui_entries_counted = 0u;
+    g_gui_entries_defined = 0u;
     g_ui_state_dword_41ecd0 = 0u;
     clear_widget_table_a4e98();
     fill_bytes_b3fb0(0x0041e960u, 0u, 0x150u);
@@ -26,7 +26,7 @@ void clear_ui_state_ac16c(void)
         mouse_read_motion_ce02c(0x0041eeb0u, 0x0041eeb0u);
     device = g_ui_pointer_device_enabled;
     g_ui_state_byte_13725d = 0u;
-    g_ui_state_byte_13725c = 0u;
+    g_gui_direct_draw = 0u;
     g_ui_state_byte_41f2e5 = 0u;
     select_video_mode_acac0(device != 0u ? 0x0018db9cu : 0x0018dba4u);
     g_ui_state_byte_41f2e4 = 1u;

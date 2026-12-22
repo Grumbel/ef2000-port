@@ -209,13 +209,12 @@ void gpwCampAccepted(ef_addr32 widget)
     choice = &g_campaign_target_choices[guest_convert_parser_integer(widget + 0x3fu) - 1];
     g_target_member_index = choice->member;
     g_target_group_index = choice->group;
-    g_reference_mirror[2] = (uint8_t)g_target_member_index;
-    g_reference_mirror[0] = (uint8_t)choice->group;
-    g_reference_mirror[1] = (uint8_t)((uint16_t)choice->group >> 8);
-    g_reference_mirror[3] = 0u;
+    g_player_mission_flight = (uint8_t)g_target_member_index;
+    g_player_mission_group = choice->group;
+    g_player_mission_target = 0u;
     if (g_campaign_step_state != 0u) {
         g_adjacency_selected_value =
-            (int16_t)EF_U16(g_grid_adjacency_base + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
+            (int16_t)EF_U16(g_group_routes + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                             (uint32_t)((int32_t)g_target_member_index * 2));
         show_flight_info_421c0();
     }
@@ -298,15 +297,15 @@ void gpwClosePilots(void)
     g_campaign_step_state = 1u;
     apply_a4cb4_a4d90(0x00184550u);                         /* "test" */
     apply_a4cb4_a4d90(0x001844a4u);                         /* "flightinfo" */
-    g_flight_window_x = (int16_t)(g_flight_origin_x + 8);
-    g_flight_window_y = g_flight_origin_y;
+    g_flight_window_x = (int16_t)(g_campaign_hour + 8);
+    g_flight_window_y = g_campaign_minute;
     if (g_flight_window_x > 0x17)
         g_flight_window_x = (int16_t)(g_flight_window_x - 0x18);
     clear_slots_41f24();
     reset_world_state_410d0();
     dos_commit_f44();
     g_adjacency_selected_value =
-        (int16_t)EF_U16(g_grid_adjacency_base + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
+        (int16_t)EF_U16(g_group_routes + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                         (uint32_t)((int32_t)g_target_member_index * 2));
     show_flight_info_421c0();
     apply_a4b80_a4db0(0x0018457cu);                         /* "timeadjust" */
@@ -469,7 +468,7 @@ void gpwUpdateMap(ef_addr32 widget)
             }
         } else {
             if (g_adjacency_selected_value > -1) {
-                ef_addr32 unit = g_world_grid_base + (uint32_t)((int32_t)g_adjacency_selected_value * 0xca);
+                ef_addr32 unit = g_group_table + (uint32_t)((int32_t)g_adjacency_selected_value * 0xca);
 
                 group = (int16_t)EF_U16(unit + (uint32_t)offsetof(ef_world_grid_cell, adjacency_group));
                 slot = find_row_slot_821f8((uint16_t)g_adjacency_selected_value, group);

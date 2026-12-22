@@ -6,11 +6,6 @@
 #include "ef_globals.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_config.h"
-#define g_pool_handle_config EF_S32(0x001264dcu)
-#define g_pool_size_config EF_U32(0x001264d8u)
-#define g_pool_allocation EF_U32(0x00146e0cu)
-#define g_pool_initialized EF_U8(0x001631ecu)
-#define g_stack_pool_base EF_U32(0x00146e28u)
 #endif
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)

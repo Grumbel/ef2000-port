@@ -18,11 +18,11 @@ int16_t g_indexed_object_count;
 ef_addr32 g_indexed_object_table[10];
 uint32_t g_filtered_object_lookup_calls;
 int16_t g_excluded_object_index;
-ef_addr32 g_world_grid_base;
-uint8_t g_world_grid_mode;
-uint8_t g_world_grid_marker;
+ef_addr32 g_group_table;
+uint8_t g_network_game;
+uint8_t g_local_player;
 uint8_t g_external_grid_count;
-int16_t g_active_grid_index;
+int16_t g_active_group;
 
 static ef_world_grid_cell grid[8];
 static ef_world_grid_cell alternate_grid[8];
@@ -77,15 +77,15 @@ void reset_grid_cell_derived(int16_t cell)
     assert(cell == 1);
     assert(grid[1].reset_state == 0);
     ++reset_calls;
-    if (move_grid_on_reset) g_world_grid_base = GRID2_ADDR;
+    if (move_grid_on_reset) g_group_table = GRID2_ADDR;
 }
 
 void update_grid_visual_state(int16_t cell)
 {
     assert(cell == 1);
     ++visual_calls;
-    assert((g_world_grid_base == GRID2_ADDR ? alternate_grid : grid)[1].retained_a ==
-           (g_world_grid_base == GRID2_ADDR ? alternate_grid : grid)[1].pending_a);
+    assert((g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].retained_a ==
+           (g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].pending_a);
 }
 
 static void reset_fixture(void)
@@ -100,11 +100,11 @@ static void reset_fixture(void)
     g_indexed_object_table[2] = OBJ2_ADDR;
     g_excluded_object_index = -1;
     g_filtered_object_lookup_calls = 0;
-    g_world_grid_base = GRID_ADDR;
-    g_world_grid_mode = 0;
-    g_world_grid_marker = 0x61;
+    g_group_table = GRID_ADDR;
+    g_network_game = 0;
+    g_local_player = 0x61;
     g_external_grid_count = 0;
-    g_active_grid_index = -1;
+    g_active_group = -1;
     link_set_calls = link_position_calls = 0;
     last_link_cell = last_link_mode = -1;
     external_calls = external_hit_at = 0;
@@ -168,14 +168,14 @@ static void test_grid_link(void)
     assert(last_link_cell == 1 && last_link_mode == 3);
 
     reset_fixture();
-    g_world_grid_mode = 1;
+    g_network_game = 1;
     grid[2].unknown_00[0] = 0;
     link_grid_cell(1, 2);
     assert(grid[2].reverse_link == 0);
 
     reset_fixture();
-    g_world_grid_mode = 1;
-    grid[2].unknown_00[0] = g_world_grid_marker;
+    g_network_game = 1;
+    grid[2].unknown_00[0] = g_local_player;
     link_grid_cell(1, 2);
     assert(grid[2].reverse_link == 1);
 }
@@ -183,14 +183,14 @@ static void test_grid_link(void)
 static void test_current_or_external(void)
 {
     reset_fixture();
-    g_active_grid_index = 3;
+    g_active_group = 3;
     assert(grid_is_current_or_external(0xff) == 0);
     assert(grid_is_current_or_external(3) == 1);
     assert(grid_is_current_or_external(4) == 0);
     assert(external_calls == 0);
 
     reset_fixture();
-    g_world_grid_mode = 1;
+    g_network_game = 1;
     g_external_grid_count = 4;
     external_hit_at = 3;
     assert(grid_is_current_or_external(3) == 1);
@@ -219,7 +219,7 @@ static void test_reset_grid_state(void)
     grid[1].reset_state = 6;
     alternate_grid[1].pending_a = 0x87654321u;
     alternate_grid[1].pending_b = 0x1234abcdu;
-    g_world_grid_mode = 1;
+    g_network_game = 1;
     move_grid_on_reset = 1;
     reset_grid_cell_state(1);
     assert(grid[1].reset_state == 0);

@@ -32,7 +32,7 @@ void store_pending_name_57714(void)
 /* 0x62454, 160 bytes. Refresh the flight timers and run the per-frame entry updates. */
 void update_flight_62454(void)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
     if (unit != 0 && g_local_paused == 0)
         EF_U8(0x001a81e1u) = EF_U8(unit + 0x13fu);

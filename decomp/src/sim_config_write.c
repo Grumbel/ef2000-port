@@ -213,10 +213,9 @@ void close_simulator_7d2f8(void)
 
     read_button_selection_7cf64();
     copy_last_token_abe44(ADDRESS(g_sim_custom_token));
-    g_reference_mirror[0] = 0;
-    g_reference_mirror[1] = 0;
-    g_reference_mirror[2] = 0;
-    g_reference_mirror[3] = 0;
+    g_player_mission_group = 0;
+    g_player_mission_flight = 0;
+    g_player_mission_target = 0;
     g_frontend_connection_mode = 2;
     g_tactical_action_enabled = 1;
 

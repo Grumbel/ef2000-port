@@ -10,8 +10,10 @@ static uint8_t guest[0x220000];
 
 uint8_t g_reference_copy_mode;
 uint16_t g_reference_source_word;
-uint8_t g_reference_mirror[4];
-uint8_t g_world_grid_marker;
+int16_t g_player_mission_group;
+uint8_t g_player_mission_flight;
+uint8_t g_player_mission_target;
+uint8_t g_local_player;
 ef_tactical_ring_entry g_tactical_ring[20];
 int16_t g_tactical_ring_cursor;
 ef_addr32 g_text_scan_cursor;
@@ -35,18 +37,19 @@ void *ef_guest_memory_ptr(ef_addr32 address)
 static void test_reference_mirror(void)
 {
     g_reference_copy_mode = 2;
-    memset(g_reference_mirror, 0x55, sizeof(g_reference_mirror));
+    g_player_mission_group = 0x5555;
+    g_player_mission_flight = g_player_mission_target = 0x55;
     assert(mirror_reference_state() == 2);
-    assert(g_reference_mirror[0] == 0x55);
+    assert(g_player_mission_group == 0x5555);
     g_reference_copy_mode = 1;
     g_reference_source_word = 0x1234;
-    g_world_grid_marker = 2;
+    g_local_player = 2;
     guest[0x19bbf2 + 2] = 0xa2;
     guest[0x19bbfa + 2] = 0xb4;
     assert(mirror_reference_state() == 0xb4);
-    assert(g_reference_mirror[0] == 0x34 && g_reference_mirror[1] == 0x12);
-    assert(g_reference_mirror[2] == 0xa2 && g_reference_mirror[3] == 0xb4);
-    g_world_grid_marker = 0;
+    assert(g_player_mission_group == 0x1234);
+    assert(g_player_mission_flight == 0xa2 && g_player_mission_target == 0xb4);
+    g_local_player = 0;
     guest[0x19bbf2] = 0x19;
     guest[0x19bbfa] = 0x23;
     assert(mirror_reference_state() == 0x23);

@@ -78,10 +78,10 @@ void move_flight_2ced4(int16_t index, double dt)
 
 	if (index == 0xff)
 		return;
-	if (EF_U32(g_world_grid_base + (uint32_t)(int32_t)index * 0xcau + FLIGHT_WAYPOINTS) == 0u)
+	if (EF_U32(g_group_table + (uint32_t)(int32_t)index * 0xcau + FLIGHT_WAYPOINTS) == 0u)
 		guest_callptr2_x(g_gui_error_hook, 0x0018258cu /* "InactiveLogic() - Flight %d has no waypoint list" */,
 		                 (uint32_t)(int32_t)index);
-	flight = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
+	flight = g_group_table + (uint32_t)(int32_t)index * 0xcau;
 	waypoint = EF_U32(flight + FLIGHT_WAYPOINTS) + (uint32_t)EF_U8(flight + FLIGHT_WAYPOINT) * 25u;
 	goal[0] = (double)EF_S32(waypoint) * FEET_TO_METRES;
 	goal[1] = (double)EF_S32(waypoint + 4u) * FEET_TO_METRES;

@@ -22,7 +22,7 @@ void set_owner_pair_2d894(int16_t owner, uint32_t stack_first, uint32_t stack_se
 
     if ((int32_t)owner == 0xff)
         return;
-    record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca);
+    record = g_group_table + (uint32_t)((int32_t)owner * 0xca);
     EF_U32(record + 0xc1u) = stack_first;
     EF_U32(record + 0xc5u) = stack_second;
     refresh_grid_category((int32_t)owner);

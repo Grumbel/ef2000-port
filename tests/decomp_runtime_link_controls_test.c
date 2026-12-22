@@ -11,7 +11,7 @@
 static uint8_t guest[0x10000];
 ef_addr32 g_link_pointer_table[32];
 uint32_t g_runtime_control_word;
-int16_t g_runtime_phase_word;
+int16_t g_control_delay;
 int16_t g_mode_limit_first;
 int16_t g_mode_limit_second;
 int16_t g_unit_counter;
@@ -19,8 +19,8 @@ uint32_t g_buffer_pointer_source;
 uint32_t g_buffer_pointer_copy;
 uint8_t g_mode_input_enabled_a;
 uint8_t g_mode_input_enabled_b;
-uint8_t g_mode_output_a;
-uint8_t g_mode_output_b;
+uint8_t g_sound_effects_on;
+uint8_t g_speech_on;
 uint8_t g_mode_output_c;
 
 void *ef_guest_memory_ptr(ef_addr32 address)
@@ -68,9 +68,9 @@ static void test_control_words(void)
 {
     store_runtime_control_word(0xfedcba98u);
     assert(g_runtime_control_word == 0xfedcba98u);
-    g_runtime_phase_word = -1;
+    g_control_delay = -1;
     set_runtime_phase_five();
-    assert(g_runtime_phase_word == 5);
+    assert(g_control_delay == 5);
 
     initialize_mode_limits();
     assert(g_mode_limit_first == 8 && g_mode_limit_second == 10);
@@ -85,20 +85,20 @@ static void test_control_words(void)
 
     g_mode_input_enabled_a = 0;
     g_mode_input_enabled_b = 0;
-    g_mode_output_a = 31;
-    g_mode_output_b = 32;
+    g_sound_effects_on = 31;
+    g_speech_on = 32;
     g_mode_output_c = 33;
     assert(set_control_mode_a(255) == 0);
     assert(set_control_mode_b(123) == 0);
     assert(set_control_mode_c(19) == 0);
-    assert(g_mode_output_a == 0 && g_mode_output_b == 0 && g_mode_output_c == 0);
+    assert(g_sound_effects_on == 0 && g_speech_on == 0 && g_mode_output_c == 0);
 
     g_mode_input_enabled_a = 1;
     g_mode_input_enabled_b = 2;
     assert(set_control_mode_a(0xd3) == 0xd3);
     assert(set_control_mode_b(0xff) == 0xff);
     assert(set_control_mode_c(0x81) == 0x81);
-    assert(g_mode_output_a == 0xd3 && g_mode_output_b == 0xff && g_mode_output_c == 0x81);
+    assert(g_sound_effects_on == 0xd3 && g_speech_on == 0xff && g_mode_output_c == 0x81);
     g_mode_input_enabled_b = 0;
     assert(set_control_mode_b(0xe4) == 0);
     assert(g_mode_output_c == 0x81); /* independent output latches */

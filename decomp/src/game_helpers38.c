@@ -74,7 +74,7 @@ static void copy_link_if_enemy(ef_addr32 source, ef_addr32 dest, ef_addr32 linke
 
     if (linked == 0)
         return;
-    base = g_world_grid_base;
+    base = g_group_table;
     if (EF_U16(base + (uint32_t)((int32_t)(int16_t)EF_U16(linked + 0x28u) * 0xca) + 0x15u) ==
         EF_U16(base + (uint32_t)((int32_t)(int16_t)EF_U16(source + 0x28u) * 0xca) + 0x15u))
         return;
@@ -122,9 +122,9 @@ void reset_flight_state_54010(void)
 {
     g_flight_exited_early = 0;
     EF_U16(0x00127d34u) = 1;
-    g_palette_index_x = 0;
-    g_tactical_view_yaw = 0;
-    g_palette_index_y = 0;
+    g_view_pitch = 0;
+    g_view_heading = 0;
+    g_view_roll = 0;
     EF_U32(0x00127d70u) = 0;
     EF_U32(0x00127d74u) = 0;
     g_scene_selection_inhibited = 0;
@@ -155,9 +155,9 @@ void reset_unit_teams_54410(void)
 
         if (unit == 0)
             continue;
-        if (g_world_grid_marker == 0) {
+        if (g_local_player == 0) {
             if (EF_U16(unit + 0x16u) == (uint16_t)g_watched_unit)
-                EF_U16(unit + 0x18u) = g_world_grid_marker;
+                EF_U16(unit + 0x18u) = g_local_player;
             else
                 EF_U16(unit + 0x18u) = 0xff;
         } else {
@@ -169,7 +169,7 @@ void reset_unit_teams_54410(void)
         int16_t j = 0;
 
         do {
-            EF_U8(g_world_grid_base + (uint32_t)((int32_t)j * 0xca)) = 0;
+            EF_U8(g_group_table + (uint32_t)((int32_t)j * 0xca)) = 0;
             j++;
         } while (j < g_unit_count);
     }

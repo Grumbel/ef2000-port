@@ -13,9 +13,6 @@
 #define CURSOR_Y 0x0012287eu
 #define CURSOR_DISPLAY 0x0012288eu
 #define PRESS_STATE 0x00122883u /* 0 held, 1 released, 2 repeating */
-#define LAST_BUTTON 0x00122880u
-#define HOVER_TIME 0x00121ed0u
-#define RELEASE_TIME 0x00121eceu
 #define FIRST_BUTTON 0x00121ec8u /* word per display */
 #define BUTTONS 0x00121fb4u /* 0x1d-byte entries */
 #define ORIGIN_X 0x00128236u
@@ -91,7 +88,7 @@ static void move_cursor(uint8_t display, int16_t *moved_x, int16_t *moved_y)
                                      EF_S16(ORIGIN_Y));
     }
     if (dx != 0 || dy != 0)
-        EF_U16(HOVER_TIME) = 0u;
+        g_button_hover_time = 0u;
     if (EF_U16(CURSOR_DISPLAY) != display) {
         EF_U16(CURSOR_DISPLAY) = display;
         EF_U16(CURSOR_X) = 0x6eu;
@@ -171,7 +168,7 @@ static void press_button(int32_t hit)
         draw_button_11e7c((int16_t)hit);
         refresh_group_entries_12210((int16_t)hit);
     }
-    EF_U16(LAST_BUTTON) = (uint16_t)hit;
+    g_current_button = (uint16_t)hit;
     if (EF_U32(entry + BUTTON_ACTION) != 0u)
         guest_callptr_eax_x(EF_U32(entry + BUTTON_ACTION), (uint32_t)hit * 0x1du);
     if ((EF_U16(entry + BUTTON_FLAGS) & 4u) == 0u)
@@ -252,7 +249,7 @@ void draw_display_cursor_12318(int32_t display_arg)
         hit = (int16_t)hit_test_buttons_12e10(EF_S16(FIRST_BUTTON + display * 2u), 0x12);
         if (!click) {
             EF_U8(PRESS_STATE) = 1u;
-            EF_U16(RELEASE_TIME) = 0u;
+            g_autopilot_repeat_ticks = 0u;
         } else if (EF_U8(PRESS_STATE) != 0u && hit != -1) {
             press_button(hit);
         }
@@ -264,7 +261,7 @@ void draw_display_cursor_12318(int32_t display_arg)
     }
     x = EF_S16(ORIGIN_X) + EF_S16(CURSOR_X);
     y = EF_S16(ORIGIN_Y) + EF_S16(CURSOR_Y);
-    if (EF_S16(HOVER_TIME) < 0x96) {
+    if ((int16_t)g_button_hover_time < 0x96) {
         if (hit == -1) {
             line((x - 5) * zoom, y * zoom, (x + 5) * zoom, y * zoom, 0xfu);
             line(x * zoom, (y - 5) * zoom, x * zoom, (y + 5) * zoom, 0xfu);
@@ -273,11 +270,11 @@ void draw_display_cursor_12318(int32_t display_arg)
             line((x + 5) * zoom, (y - 5) * zoom, (x + 5) * zoom, (y + 5) * zoom, 0xfu);
             line((x + 5) * zoom, (y + 5) * zoom, (x - 5) * zoom, (y + 5) * zoom, 0xfu);
             line((x - 5) * zoom, (y + 5) * zoom, (x - 5) * zoom, (y - 5) * zoom, 0xfu);
-            if (EF_S16(HOVER_TIME) < 0x96)
+            if ((int16_t)g_button_hover_time < 0x96)
                 draw_help_text(hit);
         }
     }
-    EF_U16(HOVER_TIME) = (uint16_t)(EF_U16(HOVER_TIME) + g_simulation_tick_step);
+    g_button_hover_time = (uint16_t)(g_button_hover_time + g_simulation_tick_step);
 }
 
 /* 0x636e8: stretch the page bitmap of DISPLAY over the view as a textured

@@ -9,15 +9,8 @@
 
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define VIEW_X 0x001a5becu          /* fixed point, 2048 units per cell */
-#define VIEW_Y 0x001a5bf0u
-#define VIEW_Z 0x001a5be8u
 #define VIEW_MATRIX 0x001a5bc0u     /* 3x3 fixed point, 0x7fff = 1 */
-#define EYE_X 0x001a5c00u
-#define EYE_Y 0x001a5bb8u
-#define EYE_Z 0x001a5bbcu
 #define VIEW_ANGLES 0x00127d3cu     /* three u16 angles */
-#define OBJECT_TABLE 0x0019bb58u
 #define VIEWED_OBJECT 0x0019bb5cu   /* high word: object index, 0xff none */
 #define OBJECT_SIZE 0xcau
 #define ONE_FIXED 0x7fffu
@@ -62,8 +55,8 @@ void reset_cockpit_view_52f38(void)
     uint32_t i;
 
     EF_U8(0x001a363au) = 0u;
-    EF_S32(VIEW_X) = center_in_cell(EF_S32(VIEW_X));
-    EF_S32(VIEW_Z) = center_in_cell(EF_S32(VIEW_Z));
+    g_player_x = center_in_cell(g_player_x);
+    g_player_y = center_in_cell(g_player_y);
     latch_tick_counter();
     for (i = 0u; i < 9u; ++i)
         EF_U32(VIEW_MATRIX + i * 4u) = (i % 4u) == 0u ? ONE_FIXED : 0u;
@@ -71,19 +64,19 @@ void reset_cockpit_view_52f38(void)
         set_double(unit_attitude[i], 0x3ff00000u);
     for (i = 0u; i < sizeof zero_attitude / sizeof zero_attitude[0]; ++i)
         set_double(zero_attitude[i], 0u);
-    update_scene_angle_second(VIEW_MATRIX, EF_U16(VIEW_ANGLES));
+    update_scene_angle_second(VIEW_MATRIX, (uint16_t)g_view_pitch);
     update_scene_angle_first(VIEW_MATRIX, EF_U16(VIEW_ANGLES + 2u));
     update_scene_angle_third(VIEW_MATRIX, EF_U16(VIEW_ANGLES + 4u));
-    EF_F32(EYE_X) = (float)EF_S32(VIEW_X);
+    g_player_eye_y = (float)g_player_x;
     EF_U32(0x00127d70u) = 0u;
     EF_U32(0x00127d78u) = 0u;
     g_player_speed = 0u;
-    EF_F32(EYE_Y) = (float)EF_S32(VIEW_Y);
+    g_player_eye_z = (float)g_player_height;
     EF_U32(0x00127d74u) = 0u;
-    EF_F32(EYE_Z) = (float)EF_S32(VIEW_Z);
+    g_player_eye_x = (float)g_player_y;
     reset_flight_model_e78b4();
     viewed = (int16_t)(EF_S32(VIEWED_OBJECT) >> 16);
-    object = EF_U32(OBJECT_TABLE);
+    object = g_group_table;
     if (viewed != 0xff)
         object += (int32_t)viewed * OBJECT_SIZE;
     EF_U32(0x001a3034u) = 0u;

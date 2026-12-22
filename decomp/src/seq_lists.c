@@ -116,11 +116,11 @@ void read_sequence_lists_2ff44(void)
     tail_jump_9d088(stream);
     close_request_9ce84(handle);
     EF_U8(0x0019e5e0u) = 1;
-    g_scene_control_code = 0x49;
+    g_view_mode = 0x49;
     g_key_view_preset_cursor = 0xffffu;
     EF_U8(0x0019e555u) = 1;
     g_key_view_save_requested = 0;
     g_camera_view_keep_target_yaw = 0;
-    g_ui_alternate_message = 0;
+    g_planner_mode = 0;
     EF_U16(0x0019e5e5u) = (uint16_t)g_watched_unit;
 }

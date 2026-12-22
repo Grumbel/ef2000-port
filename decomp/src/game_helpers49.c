@@ -44,7 +44,7 @@ void track_closer_object_8f3f4(ef_addr32 object, ef_addr32 other)
 /* 0x8f930, 181 bytes. Publish the current entry position of the player's unit through the 0x831a0 block. */
 void publish_entry_position_8f930(void)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 block;
     ef_addr32 owner;
     uint32_t offset;
@@ -55,11 +55,11 @@ void publish_entry_position_8f930(void)
     }
     block = g_active_entry_block;
     EF_U8(block + 0x23u) = (uint8_t)(EF_U8(block + 0x23u) | 0x10u);
-    owner = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
+    owner = g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
     offset = (uint32_t)EF_U8(owner + 0x8eu) * 25u;
     EF_U32(block + 4u) = 0;
     EF_U32(block) = EF_U32(EF_U32(owner + 0x8au) + offset + 4u) << 8;
-    owner = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
+    owner = g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
     offset = (uint32_t)EF_U8(owner + 0x8eu) * 25u;
     EF_U32(block + 8u) = EF_U32(EF_U32(owner + 0x8au) + offset) << 8;
 }
@@ -94,7 +94,7 @@ void name_formation_units_8fcec(int16_t player)
 
     if (player == 0xff)
         return;
-    owner = g_world_grid_base + (uint32_t)((int32_t)player * 0xca);
+    owner = g_group_table + (uint32_t)((int32_t)player * 0xca);
     if (owner == 0)
         return;
     slot = owner;

@@ -7,17 +7,17 @@
 
 #ifndef EF_DECOMP_NATIVE
 extern double g_sink_height_now;
-extern double g_sink_height_before;
+extern double g_ground_speed;
 #endif
 #ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern double g_sink_factor;
-extern double g_sink_hold_counter;
+extern double g_throttle_demand;
+extern double g_reheat_level;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern double g_sink_factor_load;
-extern double g_sink_factor_base;
+extern double g_total_mass;
+extern double g_body_force;
 #endif
 #ifndef EF_DECOMP_NATIVE
 #endif
@@ -52,21 +52,21 @@ static int is_nonzero(const double *value)
    (when enabled) and off otherwise. */
 void update_sink_warning_10958c(void)
 {
-	if (is_nonzero(&g_sink_drive_a) || is_nonzero(&g_sink_drive_b)) {
-		if (!is_nonzero(&g_sink_hold_counter)) {
-			g_sink_factor = (g_sink_height_now - g_sink_height_before) * 0.01 + g_sink_factor;
-			g_sink_factor = g_sink_factor - g_sink_factor_base / (g_sink_factor_load * 25.0);
+	if (is_nonzero(&g_left_engine_output) || is_nonzero(&g_right_engine_output)) {
+		if (!is_nonzero(&g_reheat_level)) {
+			g_throttle_demand = (g_sink_height_now - g_ground_speed) * 0.01 + g_throttle_demand;
+			g_throttle_demand = g_throttle_demand - g_body_force / (g_total_mass * 25.0);
 		}
-		if (g_sink_factor < 0.6)
-			g_sink_factor = 0.6;
-		if (is_nonzero(&g_sink_hold_counter)) {
-			g_sink_factor = 1.0;
-			if (g_sink_height_now - g_sink_height_before < -5.0)
-				g_sink_hold_counter = g_sink_hold_counter + -1.0;
+		if (g_throttle_demand < 0.6)
+			g_throttle_demand = 0.6;
+		if (is_nonzero(&g_reheat_level)) {
+			g_throttle_demand = 1.0;
+			if (g_sink_height_now - g_ground_speed < -5.0)
+				g_reheat_level = g_reheat_level + -1.0;
 		}
 	}
 
-	if (g_sink_height_now - g_sink_height_before < -5.0 && EF_U8(WARNING_ENABLED) != 0) {
+	if (g_sink_height_now - g_ground_speed < -5.0 && EF_U8(WARNING_ENABLED) != 0) {
 		if (g_sink_warning_active != 1)
 			claim_ui_slot_801e4(WARNING_CONTROL, 1, 0);
 		g_sink_warning_active = 1;
@@ -81,32 +81,32 @@ void update_sink_warning_10958c(void)
 /* 0x109704. Update the hold state and release the active warning control. */
 void release_sink_warning_109704(void)
 {
-	if (is_nonzero(&g_sink_drive_a) || is_nonzero(&g_sink_drive_b)) {
+	if (is_nonzero(&g_left_engine_output) || is_nonzero(&g_right_engine_output)) {
 		double saved_height = g_sink_height_now;
 
 		/* The original x87 comparisons also take these branches for an
 		   unordered height or factor. */
-		if (!(g_sink_height_now >= g_sink_height_before))
-			g_sink_height_now = g_sink_height_before * g_sink_minimum_height_multiplier;
+		if (!(g_sink_height_now >= g_ground_speed))
+			g_sink_height_now = g_ground_speed * g_sink_minimum_height_multiplier;
 
-		if (!is_nonzero(&g_sink_hold_counter)) {
-			g_sink_factor = (g_sink_height_now - g_sink_height_before) *
-				g_sink_height_factor_scale + g_sink_factor;
-			g_sink_factor = g_sink_factor -
-				g_sink_factor_base / (g_sink_factor_load * g_sink_load_scale);
+		if (!is_nonzero(&g_reheat_level)) {
+			g_throttle_demand = (g_sink_height_now - g_ground_speed) *
+				g_sink_height_factor_scale + g_throttle_demand;
+			g_throttle_demand = g_throttle_demand -
+				g_body_force / (g_total_mass * g_sink_load_scale);
 		}
-		if (!(g_sink_factor >= g_sink_factor_minimum))
-			g_sink_factor = 0.6;
-		if (g_sink_factor >= 1.0) {
-			g_sink_factor = 1.0;
-			if (g_sink_height_now - g_sink_height_before >
-			    (1.0 + g_sink_hold_counter) * g_sink_hold_threshold &&
-			    !is_nonzero(&g_sink_hold_counter)) {
-				g_sink_hold_counter = 1.0 + g_sink_hold_counter;
-			} else if (g_sink_height_now - g_sink_height_before <
-			           g_sink_hold_counter * g_sink_hold_threshold &&
-			           is_nonzero(&g_sink_hold_counter)) {
-				g_sink_hold_counter = g_sink_hold_counter + g_sink_hold_step;
+		if (!(g_throttle_demand >= g_sink_factor_minimum))
+			g_throttle_demand = 0.6;
+		if (g_throttle_demand >= 1.0) {
+			g_throttle_demand = 1.0;
+			if (g_sink_height_now - g_ground_speed >
+			    (1.0 + g_reheat_level) * g_sink_hold_threshold &&
+			    !is_nonzero(&g_reheat_level)) {
+				g_reheat_level = 1.0 + g_reheat_level;
+			} else if (g_sink_height_now - g_ground_speed <
+			           g_reheat_level * g_sink_hold_threshold &&
+			           is_nonzero(&g_reheat_level)) {
+				g_reheat_level = g_reheat_level + g_sink_hold_step;
 			}
 		}
 

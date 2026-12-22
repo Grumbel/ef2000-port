@@ -19,11 +19,7 @@
 #define TRAIL_SPECKLE_INDEX 0x0012b0feu
 #define TRAIL_SPECKLE_TABLE 0x001a3150u
 #define VIEW_VERTEX 0x00158f34u
-#define SCREEN_WIDTH 0x0015b744u
-#define SCREEN_HEIGHT 0x0015b748u
 #define SCREEN_ROWS 0x00163200u
-#define SCREEN_BASE 0x0015b754u
-#define SCREEN_PITCH 0x001631f4u
 
 #ifdef __WATCOMC__
 /* The guest needs the signed divide's zero and quotient overflow traps. */
@@ -57,17 +53,17 @@ static int32_t speckle_offset(uint16_t index, int32_t radius)
  * low-resolution screen: one colour word in this row and the next. */
 void plot_double_pixel_fedfc(uint32_t colour, int32_t y, int32_t x)
 {
-    ef_addr32 pixel = (ef_addr32)x + EF_U32(SCREEN_ROWS + (uint32_t)y * 4u) + EF_U32(SCREEN_BASE);
+    ef_addr32 pixel = (ef_addr32)x + EF_U32(SCREEN_ROWS + (uint32_t)y * 4u) + g_raster_framebuffer;
     uint16_t pair = (uint16_t)((colour & 0xffu) * 0x101u);
 
     EF_U16(pixel) = pair;
-    EF_U16(pixel + EF_U32(SCREEN_PITCH)) = pair;
+    EF_U16(pixel + g_raster_pitch) = pair;
 }
 
 /* 0xfee30, 41 bytes. Plot COLOUR at (X, Y) as a single screen byte. */
 void plot_pixel_fee30(uint32_t colour, int32_t y, int32_t x)
 {
-    EF_U8((ef_addr32)x + EF_U32(SCREEN_ROWS + (uint32_t)y * 4u) + EF_U32(SCREEN_BASE)) = (uint8_t)colour;
+    EF_U8((ef_addr32)x + EF_U32(SCREEN_ROWS + (uint32_t)y * 4u) + g_raster_framebuffer) = (uint8_t)colour;
 }
 
 /* 0xc461c, 54 bytes. Copy the vertex patched into the shape-stream
@@ -128,8 +124,8 @@ uint32_t clip_point_pair_cea70(ef_addr32 a, ef_addr32 b)
  * the segment is not wholly off one side of the screen. */
 uint32_t project_trail_pair_80410(ef_addr32 a, ef_addr32 b)
 {
-    int32_t half_width = EF_S32(SCREEN_WIDTH) / 2;
-    int32_t half_height = EF_S32(SCREEN_HEIGHT) / 2;
+    int32_t half_width = (int32_t)g_video_width / 2;
+    int32_t half_height = (int32_t)g_video_height / 2;
     /* Whole clip vertices: the clipper also reads their flag word. */
     int32_t pa[12] = { 0 };
     int32_t pb[12] = { 0 };
@@ -206,8 +202,8 @@ void draw_trail_segment_80568(ef_addr32 a, ef_addr32 b, int16_t shade)
             index++;
             py = (int16_t)((int32_t)((uint32_t)speckle_offset(index, radius) + (uint32_t)y) >> 16);
             index++;
-            if ((int32_t)px < EF_S32(SCREEN_WIDTH) && px > -1 &&
-                (int32_t)py < EF_S32(SCREEN_HEIGHT) && py > -1) {
+            if ((int32_t)px < (int32_t)g_video_width && px > -1 &&
+                (int32_t)py < (int32_t)g_video_height && py > -1) {
                 uint32_t pixel_colour = (uint32_t)(speckle(index) & 3) + (uint32_t)(int32_t)colour;
 
                 index++;

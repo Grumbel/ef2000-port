@@ -22,12 +22,12 @@
  * Past 0x28 windows the error hook reports "Too many windows". */
 void count_gui_window_f5fb0(void)
 {
-    uint16_t count = (uint16_t)(g_ui_state_word_41eed8 + 1u);
+    uint16_t count = (uint16_t)(g_gui_windows_counted + 1u);
 
-    g_ui_state_word_41eed8 = count;
+    g_gui_windows_counted = count;
     if (count > GUI_WINDOW_LIMIT)
         GUI_REPORT1(0x00192ba4u, GUI_WINDOW_LIMIT);
-    count = g_ui_state_word_41eed8;
+    count = g_gui_windows_counted;
     copy_string_9d749(0x0041efa9u + (uint32_t)count * 17u, 0x004643b7u);
 }
 
@@ -52,7 +52,7 @@ void store_gui_routine2_f604c(void)
 /* 0xf6074, 8 bytes. "Icon", "back", "close", ...: one more entry. */
 void count_gui_entry_f6074(void)
 {
-    g_ui_state_word_41eed0 = (uint16_t)(g_ui_state_word_41eed0 + 1u);
+    g_gui_entries_counted = (uint16_t)(g_gui_entries_counted + 1u);
 }
 
 /* 0xf607c, 42 bytes. "title": an entry plus its non-empty text. */
@@ -62,7 +62,7 @@ void count_gui_title_f607c(void)
 
     if (length != 0u)
         g_ui_state_dword_41ecd0 += (uint32_t)length + 1u;
-    g_ui_state_word_41eed0 = (uint16_t)(g_ui_state_word_41eed0 + 1u);
+    g_gui_entries_counted = (uint16_t)(g_gui_entries_counted + 1u);
 }
 
 /* 0xf60a8, 35 bytes. "Text": text bytes of the current entry. */
@@ -78,13 +78,13 @@ void count_gui_text_f60a8(void)
 void count_gui_submenu_f60cc(void)
 {
     g_ui_state_dword_41ecd0 += strlen_ds(0x00192be4u) + 1u;
-    g_ui_state_word_41eed0 = (uint16_t)(g_ui_state_word_41eed0 + 1u);
+    g_gui_entries_counted = (uint16_t)(g_gui_entries_counted + 1u);
 }
 
 /* 0xf60f0, 9 bytes. "xscroll"/"yscroll": a scroll bar takes five entries. */
 void count_gui_scroll_f60f0(void)
 {
-    g_ui_state_word_41eed0 = (uint16_t)(g_ui_state_word_41eed0 + 5u);
+    g_gui_entries_counted = (uint16_t)(g_gui_entries_counted + 5u);
 }
 
 /* 0xf60fc, 38 bytes. Report a parameter outside any icon or window. */
@@ -97,6 +97,6 @@ void report_gui_stray_parameter_f60fc(void)
 /* 0xa6a90, 33 bytes. "PReportIcons": report the entry and icon counts. */
 void report_gui_counts_a6a90(void)
 {
-    GUI_REPORT2(0x0018d14cu, (uint32_t)g_ui_state_word_41eed0,
-                (uint32_t)g_ui_state_word_41eece);
+    GUI_REPORT2(0x0018d14cu, (uint32_t)g_gui_entries_counted,
+                (uint32_t)g_gui_entries_defined);
 }

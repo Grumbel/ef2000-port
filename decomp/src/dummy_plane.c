@@ -7,7 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define DUMMY_PLANE_UNIT 0x1f71d0u /* signed word */
 #define NO_DUMMY_PLANE_MESSAGE 0x186ae4u /* "No Dummy Plane!" */
 
 /* Source record: dword coordinates +0/+4/+8, signed angle words
@@ -39,7 +38,7 @@ static double scaled_angle(int32_t value)
    built from the three angles. */
 void place_dummy_plane_73084(ef_addr32 source)
 {
-	ef_addr32 object = lookup_indexed_object((int16_t)EF_U16(DUMMY_PLANE_UNIT));
+	ef_addr32 object = lookup_indexed_object((int16_t)(uint16_t)g_excluded_object_index);
 	double ca, sa, cb, sb, cc, sc;
 	ef_addr32 m;
 

@@ -160,7 +160,7 @@ void release_slot_55784(ef_addr32 message)
 
     if (unit == 0)
         return;
-    units = g_world_grid_base;
+    units = g_group_table;
     record = units + (uint32_t)((int32_t)EF_S16(message + 1u) * 0xca) + (uint32_t)EF_U8(unit + 0x2au) * 2u;
     target = EF_S16(unit + 0x16u);
     if ((int32_t)EF_U16(record + 0x50u) != target)

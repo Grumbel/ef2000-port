@@ -13,14 +13,9 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define VIEW_OBJECT          EF_U32(0x001a821cu)
-#define TARGET_UNIT          EF_S16(0x001a823eu)
-#define PLAYER_UNIT          EF_S16(0x001a8238u)
 #define NO_UNIT              (-1)
 
-#define INFO_TARGET_RANGE    EF_U32(0x00197218u)
 #define INFO_SPEED           EF_U32(0x001971b0u)
-#define INFO_RANGE           EF_U32(0x00197220u)
 #define INFO_HEIGHT          EF_U32(0x0019723cu)
 #define INFO_HEADING         EF_U32(0x00197224u)
 #define INFO_CATEGORY        EF_U8(0x00197258u)
@@ -46,12 +41,12 @@ static void object_position(ef_addr32 object, int32_t position[3])
 
 static ef_addr32 readout_object(void)
 {
-	if (VIEW_OBJECT != 0)
-		return VIEW_OBJECT;
-	if (TARGET_UNIT != NO_UNIT)
-		return lookup_filtered_indexed_object(TARGET_UNIT);
-	if (PLAYER_UNIT != NO_UNIT)
-		return lookup_filtered_indexed_object(PLAYER_UNIT);
+	if (g_tactical_selected_object != 0)
+		return g_tactical_selected_object;
+	if (g_target_unit != NO_UNIT)
+		return lookup_filtered_indexed_object(g_target_unit);
+	if (g_target_unit_mirror != NO_UNIT)
+		return lookup_filtered_indexed_object(g_target_unit_mirror);
 	return 0;
 }
 
@@ -64,7 +59,7 @@ static void update_object_readouts(void)
 
 	if (object == 0) {
 		INFO_SPEED = 0;
-		INFO_RANGE = 0;
+		g_info_range = 0;
 		INFO_HEIGHT = 0;
 		INFO_HEADING = 0;
 		INFO_CATEGORY = 0;
@@ -74,7 +69,7 @@ static void update_object_readouts(void)
 	speed = current_object_metric_66c4();
 	object_position(object, position);
 	INFO_SPEED = (uint32_t)(int32_t)truncate_9d72c((double)speed * SPEED_SCALE);
-	INFO_RANGE = (uint32_t)position_delta_metric(ef_guest_address(position));
+	g_info_range = (uint32_t)position_delta_metric(ef_guest_address(position));
 	height = (-EF_S32(object + OBJECT_Y) >> 8)
 		- (int32_t)cell_distance_at_7b16c(0, EF_S32(object + OBJECT_X) >> 8, EF_S32(object + OBJECT_Z) >> 8);
 	INFO_HEIGHT = (uint32_t)(height * 8 / HEIGHT_STEP * HEIGHT_STEP);
@@ -88,13 +83,13 @@ void update_target_info_6924(void)
 	switch (g_cockpit_mode) {
 	case 2:
 	case 4: {
-		ef_addr32 object = VIEW_OBJECT;
+		ef_addr32 object = g_tactical_selected_object;
 		int32_t position[3];
 
 		if (object != 0) {
 			object_position(object, position);
-			INFO_TARGET_RANGE = (uint32_t)position_delta_metric(ef_guest_address(position));
-			INFO_RANGE = (uint32_t)position_delta_metric(ef_guest_address(position));
+			g_target_range = (uint32_t)position_delta_metric(ef_guest_address(position));
+			g_info_range = (uint32_t)position_delta_metric(ef_guest_address(position));
 		}
 		break;
 	}

@@ -8,24 +8,20 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Chase-camera state around 0x12db9e and 0x214370..0x2144b6. */
-#define VIEW_MODE            0x0012db9eu /* byte: current view code */
 #define VIEW_DISTANCE        0x0012dba0u /* int16, zoomed in steps of 5 */
 #define VIEW_OFFSET          0x0012dba2u /* int16[3]: x, y, z offset */
 #define VIEW_POSITION        0x0012dba8u /* int32[3], smoothed */
 #define VIEW_SAVED_MATRIX    0x0012dbc8u /* 9 dwords */
 #define VIEW_SUBJECT_MATRIX  0x0012dbecu /* 9 dwords */
-#define VIEW_ZOOM_LOCK       0x0012dc76u /* word */
 #define VIEW_CAMERA_MATRIX   0x00214378u /* 9 dwords */
 #define VIEW_PREVIOUS_MATRIX 0x0021439cu /* 9 dwords */
 #define VIEW_COMBINED_MATRIX 0x00214404u /* 9 dwords */
 #define VIEW_MIN_DISTANCE    0x0021448au /* int16 */
-#define VIEW_SNAP_FRAMES     0x00214492u /* int16: frames left without smoothing */
 #define VIEW_ZOOM_KEYS       0x002144aau /* byte: 0x10 zoom in, 0x20 zoom out */
 #define VIEW_ANGLE_B0        0x002144b0u /* int16 angles, smoothed */
 #define VIEW_ANGLE_B4        0x002144b4u
 #define VIEW_ANGLE_B6        0x002144b6u
 #define VIEW_BASE            0x0021446cu /* int32[3], 24.8 */
-#define VIEW_WORLD           0x0021444cu /* int32: x (0x21444c), y (0x214448), z (0x214450) */
 #define VIEW_GROUND_Y        0x00214344u /* int32 */
 
 static void copy_dwords_9357c(ef_addr32 dst, ef_addr32 src, uint32_t count)
@@ -74,10 +70,10 @@ static void view_smooth_angle(ef_addr32 angle, uint32_t target, unsigned shift)
  * position (0x214370/6c/74) from the camera base and smoothed position. */
 static void view_set_world_position(void)
 {
-    g_scene_query_pair[0] = (uint32_t)((view_s32(VIEW_BASE) >> 8) + (view_s32(VIEW_POSITION) >> 16));
-    g_scene_gate_limit = (uint32_t)((view_s32(VIEW_BASE + 4u) >> 8) + (view_s32(VIEW_POSITION + 4u) >> 16));
-    g_scene_query_pair[1] = (uint32_t)((view_s32(VIEW_BASE + 8u) >> 8) + (view_s32(VIEW_POSITION + 8u) >> 16));
-    g_scene_eye_position[1] = (EF_U32(VIEW_BASE) << 8) + EF_U32(VIEW_POSITION);
+    g_camera_ground_position[0] = (uint32_t)((view_s32(VIEW_BASE) >> 8) + (view_s32(VIEW_POSITION) >> 16));
+    g_camera_height = (uint32_t)((view_s32(VIEW_BASE + 4u) >> 8) + (view_s32(VIEW_POSITION + 4u) >> 16));
+    g_camera_ground_position[1] = (uint32_t)((view_s32(VIEW_BASE + 8u) >> 8) + (view_s32(VIEW_POSITION + 8u) >> 16));
+    g_scene_eye_position[1] = ((uint32_t)g_scene_camera_position[0] << 8) + (uint32_t)g_eye_offset[0];
     g_scene_eye_position[0] = (EF_U32(VIEW_BASE + 4u) << 8) + EF_U32(VIEW_POSITION + 4u);
     g_scene_eye_position[2] = (EF_U32(VIEW_BASE + 8u) << 8) + EF_U32(VIEW_POSITION + 8u);
 }
@@ -88,7 +84,7 @@ static void view_keep_above_ground(void)
 {
     int32_t ground = scene_metric_remaining();
 
-    g_scene_gate_limit = (uint32_t)ground;
+    g_camera_height = (uint32_t)ground;
     g_scene_eye_position[0] = (uint32_t)ground << 16;
     if (view_s32(VIEW_GROUND_Y) <= view_s32(VIEW_POSITION + 4u))
         copy_record9_d0858(VIEW_SUBJECT_MATRIX, VIEW_SAVED_MATRIX);
@@ -149,27 +145,27 @@ void update_chase_camera_9357c(void)
 
     copy_record9_d0858(VIEW_SAVED_MATRIX, VIEW_SUBJECT_MATRIX);
     copy_dwords_9357c(VIEW_COMBINED_MATRIX, VIEW_CAMERA_MATRIX, 9u);
-    if (!view_mode_in(EF_U8(VIEW_MODE), 1, 1))
+    if (!view_mode_in(g_view_mode, 1, 1))
         apply_orientation_input_91f30();
-    if (EF_U8(VIEW_MODE) == 0x24u && EF_U16(VIEW_ZOOM_LOCK) == 0u)
+    if (g_view_mode == 0x24u && (uint16_t)g_view_scene_camera == 0u)
         apply_orientation_input_91f30();
     copy_dwords_9357c(VIEW_PREVIOUS_MATRIX, VIEW_COMBINED_MATRIX, 9u);
     matrix_multiply_d08fc(VIEW_COMBINED_MATRIX, VIEW_PREVIOUS_MATRIX, VIEW_SUBJECT_MATRIX);
     update_scene_angle_third(VIEW_COMBINED_MATRIX, EF_U16(0x0012db96u));
 
-    if (EF_U8(VIEW_MODE) != 0x24u && (EF_U8(VIEW_ZOOM_KEYS) & 0x10u)
+    if (g_view_mode != 0x24u && (EF_U8(VIEW_ZOOM_KEYS) & 0x10u)
         && view_s16(VIEW_DISTANCE) > view_s16(VIEW_MIN_DISTANCE))
-        EF_U16(VIEW_DISTANCE) = (uint16_t)(EF_U16(VIEW_DISTANCE) - 5u);
-    if (!view_mode_in(EF_U8(VIEW_MODE), 1, 0) && view_s16(VIEW_DISTANCE) < view_s16(VIEW_MIN_DISTANCE))
-        EF_U16(VIEW_DISTANCE) = EF_U16(VIEW_MIN_DISTANCE);
-    if (EF_U8(VIEW_MODE) != 0x24u && (EF_U8(VIEW_ZOOM_KEYS) & 0x20u))
-        EF_U16(VIEW_DISTANCE) = (uint16_t)(EF_U16(VIEW_DISTANCE) + 5u);
+        g_view_distance = (uint16_t)(g_view_distance - 5u);
+    if (!view_mode_in(g_view_mode, 1, 0) && view_s16(VIEW_DISTANCE) < view_s16(VIEW_MIN_DISTANCE))
+        g_view_distance = g_view_data_word;
+    if (g_view_mode != 0x24u && (EF_U8(VIEW_ZOOM_KEYS) & 0x20u))
+        g_view_distance = (uint16_t)(g_view_distance + 5u);
 
     view_set_target_offset(target);
 
     distance = view_s16(VIEW_DISTANCE);
     back = -(int32_t)distance;
-    if (EF_U16(VIEW_SNAP_FRAMES) != 0u) {
+    if ((uint16_t)g_view_snap_frames != 0u) {
         for (i = 0; i < 3u; ++i)
             EF_U32(VIEW_POSITION + i * 4u) = view_forward(i, back) - (uint32_t)target[i];
     } else {
@@ -181,11 +177,11 @@ void update_chase_camera_9357c(void)
         }
     }
 
-    if (EF_U16(VIEW_SNAP_FRAMES) != 0u) {
-        EF_U16(VIEW_ANGLE_B6) = (uint16_t)angle_d13ac(VIEW_COMBINED_MATRIX);
-        EF_U16(VIEW_ANGLE_B4) = (uint16_t)forward_pair_d13dc(VIEW_COMBINED_MATRIX);
-        EF_U16(VIEW_ANGLE_B0) = (uint16_t)angle_d13ec(VIEW_COMBINED_MATRIX);
-        EF_U16(VIEW_SNAP_FRAMES) = (uint16_t)(EF_U16(VIEW_SNAP_FRAMES) - 1u);
+    if ((uint16_t)g_view_snap_frames != 0u) {
+        g_scene_angle_saved_first = (uint16_t)angle_d13ac(VIEW_COMBINED_MATRIX);
+        g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(VIEW_COMBINED_MATRIX);
+        g_scene_angle_saved_third = (uint16_t)angle_d13ec(VIEW_COMBINED_MATRIX);
+        g_view_snap_frames = (uint16_t)((uint16_t)g_view_snap_frames - 1u);
     } else {
         view_smooth_angle(VIEW_ANGLE_B6, (uint32_t)angle_d13ac(VIEW_COMBINED_MATRIX), 2);
         view_smooth_angle(VIEW_ANGLE_B4, forward_pair_d13dc(VIEW_COMBINED_MATRIX), 2);
@@ -193,7 +189,7 @@ void update_chase_camera_9357c(void)
     }
 
     view_set_world_position();
-    mode = EF_U8(VIEW_MODE);
+    mode = g_view_mode;
     if (!view_mode_in(mode, 0, 1)
         && !scene_metric_reaches_threshold(view_s32(0x0021444cu), view_s32(0x00214448u)))
         view_keep_above_ground();
@@ -223,14 +219,14 @@ void update_follow_camera_93170(void)
 
     EF_U16(VIEW_OFFSET + 4u) = 0;
     EF_U16(VIEW_OFFSET + 2u) = 0;
-    EF_U16(VIEW_OFFSET) = 0;
-    EF_U32(VIEW_BASE) = EF_U32(subject);
+    g_view_offset[0] = 0;
+    g_scene_camera_position[0] = EF_U32(subject);
     EF_U32(VIEW_BASE + 4u) = EF_U32(subject + 4u);
     EF_U32(VIEW_BASE + 8u) = EF_U32(subject + 8u);
     apply_rotated_offset_95bf4();
     copy_record9_d0858(VIEW_CAMERA_MATRIX, VIEW_START_MATRIX);
     if (scene_lookup_named_word((int32_t)EF_U32(g_scene_subject + 0x1eu) >> 16) != 0)
-        EF_U16(VIEW_MIN_DISTANCE)
+        g_view_data_word
             = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(g_scene_subject + 0x1eu) >> 16);
 
     copy_record9_d0858(VIEW_SAVED_MATRIX, VIEW_SUBJECT_MATRIX);
@@ -240,9 +236,9 @@ void update_follow_camera_93170(void)
     update_scene_angle_third(VIEW_COMBINED_MATRIX, EF_U16(0x0012db96u));
 
     distance = (int16_t)(int32_t)truncate_9d72c(EF_F64(0x001a2f58u) * EF_F64(0x0018ab44u) + EF_F64(0x0018ab4cu));
-    EF_U16(VIEW_DISTANCE) = (uint16_t)distance;
+    g_view_distance = (uint16_t)distance;
     if (distance < view_s16(VIEW_MIN_DISTANCE))
-        EF_U16(VIEW_DISTANCE) = EF_U16(VIEW_MIN_DISTANCE);
+        g_view_distance = g_view_data_word;
 
     view_set_target_offset(target);
     back = -(int32_t)view_s16(VIEW_DISTANCE);

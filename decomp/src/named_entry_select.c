@@ -14,7 +14,7 @@ void select_video_mode_acac0(ef_addr32 name)
     if (ascii_stricmp_9d524(name, 0x0018dc7cu) == 0) {
         g_named_entry_enabled = 0u;
         g_default_entry_override = 1u;
-        g_selected_named_entry = (uint16_t)find_name_index_ca780(name);
+        g_cursor_index = (uint16_t)find_name_index_ca780(name);
     } else if (ascii_stricmp_9d524(name, 0x0018dc84u) == 0) {
         g_named_entry_enabled = 1u;
         g_default_entry_override = 0u;
@@ -22,10 +22,10 @@ void select_video_mode_acac0(ef_addr32 name)
     } else {
         g_named_entry_enabled = 1u;
         g_default_entry_override = 1u;
-        g_selected_named_entry = (uint16_t)find_name_index_ca780(name);
+        g_cursor_index = (uint16_t)find_name_index_ca780(name);
     }
-    entry = (uint32_t)g_selected_named_entry * 25u;
+    entry = (uint32_t)g_cursor_index * 25u;
     /* Unlike aca14, this stores the first word before reading the second. */
-    g_selected_entry_field21 = EF_U16(0x00137293u + entry);
-    g_selected_entry_field23 = EF_U16(0x00137295u + entry);
+    g_cursor_width = EF_U16(0x00137293u + entry);
+    g_cursor_height = EF_U16(0x00137295u + entry);
 }

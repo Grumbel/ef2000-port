@@ -93,7 +93,7 @@ ef_addr32 utoa_cbcc5(uint32_t value, ef_addr32 dst, uint32_t base)
 uint32_t owner_has_weight_8557c(uint32_t owner)
 {
     int16_t o = (int16_t)owner;
-    uint32_t type = EF_U8(g_world_grid_base + (uint32_t)((int32_t)o * 0xca) + 0x1bu);
+    uint32_t type = EF_U8(g_group_table + (uint32_t)((int32_t)o * 0xca) + 0x1bu);
     uint8_t filter;
     switch (type) {
     case 0: case 1: case 2: case 9: case 13: filter = 1u; break;

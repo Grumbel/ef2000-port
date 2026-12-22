@@ -23,7 +23,7 @@ static void begin_render_object(uint32_t count)
     g_current_render_object_clip_mask = 1u;
     g_current_render_object_flags = 0u;
     g_current_render_object_vertex_list = RENDER_VERTICES;
-    EF_U32(RENDER_VERTICES) = count;
+    g_current_render_vertex_count = count;
 }
 
 /* Texture coordinates from the polygon UVs at 0x15997c, shifted into the

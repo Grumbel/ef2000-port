@@ -18,7 +18,7 @@ static ef_object_relation_fields *pursuit_relation(void)
 
 static uint8_t pursuit_object_type(void)
 {
-    const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_world_grid_base +
+    const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_group_table +
         (int32_t)pursuit_object()->world_grid_row * (int32_t)sizeof(ef_world_grid_cell));
     return cell->object_type;
 }
@@ -63,7 +63,7 @@ static void follow_heading(ef_addr32 target)
     if (g_pursuit_vertical_angle >= g_pursuit_demand_angle)
         g_chase_bank_angle = (g_pursuit_vertical_angle * g_pursuit_maneuver_state *
                               g_pursuit_demand_scale * g_chase_turn_limit) -
-                             (g_chase_attitude_bias * g_pursuit_bias_scale);
+                             (g_body_rate_q * g_pursuit_bias_scale);
     else
         g_chase_bank_angle = g_chase_turn_limit;
 
@@ -122,7 +122,7 @@ static void settle_pursuit_bank(void)
         pursuit_relation()->maneuver = 0;
         g_chase_bank_target = 0.0;
     } else if (!(g_pursuit_ground_height + g_pursuit_deep_margin >= obj->position[2])) {
-        if (terrain_pitch_limit_82478((int16_t)g_grid_secondary_selector, -50.0) > obj->minimum_pitch) {
+        if (terrain_pitch_limit_82478(g_current_unit_index, -50.0) > obj->minimum_pitch) {
             g_chase_bank_angle = g_chase_turn_limit;
             g_chase_bank_target = 0.0;
             pursuit_relation()->maneuver = 0;
@@ -144,11 +144,11 @@ void update_pursuit_controls(void)
 
     if (g_chase_forward_speed < 1.0)
         return;
-    if (!register_view_target_2479c((int16_t)g_grid_secondary_selector,
+    if (!register_view_target_2479c(g_current_unit_index,
                                     (int16_t)pursuit_relation()->active_slot, 1))
         return;
     if (in_maneuver_state() &&
-        !register_view_target_2479c((int16_t)g_grid_secondary_selector,
+        !register_view_target_2479c(g_current_unit_index,
                                     (int16_t)pursuit_relation()->active_slot, 0))
         return;
 

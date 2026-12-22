@@ -158,7 +158,7 @@ void update_unit_90c0(int16_t index)
     uint32_t type;
     if ((uint8_t)grid_is_current_or_external(index) != 0)
         g_watched_unit_alert = 1;
-    record = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
+    record = g_group_table + (uint32_t)(int32_t)index * 0xcau;
     type = (uint32_t)EF_U8(record + 0x19u) * 0xe5u;
     if (EF_U8(0x001285a1u + type) != 0) {
         run_unit_slots_8f9c((int32_t)index);
@@ -264,7 +264,7 @@ void read_record_f13c(ef_addr32 record)
  * and byte +0x2b not 100? */
 uint8_t has_free_entry_117d4(void)
 {
-    ef_addr32 table = g_parser_active_buffer;
+    ef_addr32 table = g_current_mission;
     uint8_t result = 0;
     if (table == 0)
         return 0;
@@ -278,7 +278,7 @@ uint8_t has_free_entry_117d4(void)
             }
         }
     }
-    g_parser_active_buffer = table;
+    g_current_mission = table;
     return result;
 }
 
@@ -297,7 +297,7 @@ void sync_flag_12ec8(void)
         *record = 1;
     }
 #else
-    int32_t index = (int16_t)g_runtime_active_slot_index;
+    int32_t index = (int16_t)g_current_button;
     uint32_t address = 0x00121fb4u + (uint32_t)index * 29u;
     if (g_runtime_reinitializing_slots == 0) {
         EF_U8(0x00123790u) = EF_U8(address);
@@ -311,7 +311,7 @@ void sync_flag_12ec8(void)
 /* 0x169b4, 79 bytes. */
 uint32_t unit_in_state_169b4(int32_t index)
 {
-    uint8_t state = EF_U8(g_world_grid_base + (uint32_t)index * 0xcau + 0x1bu);
+    uint8_t state = EF_U8(g_group_table + (uint32_t)index * 0xcau + 0x1bu);
     if ((uint16_t)unit_active_16984(index) == 0)
         return 0;
     if (state == 0)
@@ -335,7 +335,7 @@ uint32_t record_kind_matches_16ab4(uint32_t index)
 /* 0x17480, 71 bytes. */
 uint32_t cell_blocked_17480(uint32_t index, int32_t x)
 {
-    int32_t row = EF_S32(g_world_grid_base + index * 0xcau + 0x15u) >> 16;
+    int32_t row = EF_S32(g_group_table + index * 0xcau + 0x15u) >> 16;
     int32_t column = (int16_t)g_campaign_saved_side_count;
     int8_t cell = (int8_t)EF_U8(g_campaign_saved_sides + (uint32_t)(column * row + x));
     if (cell > 0)
@@ -441,7 +441,7 @@ void update_aid_selection_1cd8(void)
 {
     uint16_t ticks = g_simulation_tick_step;
 
-    if (g_aid_reference_override != 0 && g_world_grid_mode == 0) {
+    if (g_aid_reference_override != 0 && g_network_game == 0) {
         const ef_aid_reference_record *player = ef_guest_memory_ptr(g_aid_player);
 
         g_grid_reference_position[1] = (double)(truncate_aid_coordinate(

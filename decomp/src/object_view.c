@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define PLAYER_SLOT          EF_S16(0x001f71cau)
 #define UNIT_ROLE_INDEX      0x1d7u   /* int8: entry of the role table, 0x14 = none */
 #define UNIT_ROLES           0x19bu   /* 3-byte entries, int8 role first */
 #define ROLE_NONE            0x14     /* its entry would alias the index byte (role 0x14) */
@@ -17,9 +16,7 @@
 #define ROLE_FLIGHT_FIRST    9        /* roles 9..15: camera on the flight path */
 #define ROLE_LAST            15
 
-#define VIEW_FLIGHT          EF_S16(0x0019bb5eu)  /* 0xff = none */
 #define NO_FLIGHT            0xff
-#define FLIGHTS              EF_U32(0x0019bb58u)
 #define FLIGHT_SIZE          0xca
 #define FLIGHT_PATH          0xb5u    /* pointer: two int16 origin words, then 6-byte waypoints */
 #define WAYPOINTS            0x18u    /* three int16 per waypoint: z, x, height */
@@ -37,7 +34,7 @@ static void clear_view_offset(void)
 {
 	EF_U16(VIEW_OFFSET + 4u) = 0;
 	EF_U16(VIEW_OFFSET + 2u) = 0;
-	EF_U16(VIEW_OFFSET) = 0;
+	g_view_offset[0] = 0;
 }
 
 static void place_camera_at(ef_addr32 object)
@@ -53,15 +50,15 @@ static int place_camera_on_flight(ef_addr32 unit)
 {
 	ef_addr32 path, point;
 
-	if (VIEW_FLIGHT == NO_FLIGHT)
+	if (g_active_group == NO_FLIGHT)
 		return 0;
-	path = EF_U32(FLIGHTS + (uint32_t)((int32_t)VIEW_FLIGHT * FLIGHT_SIZE) + FLIGHT_PATH);
+	path = EF_U32(g_group_table + (uint32_t)((int32_t)g_active_group * FLIGHT_SIZE) + FLIGHT_PATH);
 	if (path == 0u || REPLAY_FLAG == 0u) {
 		begin_mode_35();
 		return 0;
 	}
 	point = path + WAYPOINTS + (uint32_t)EF_U8(unit + UNIT_WAYPOINT) * 6u;
-	EF_U16(VIEW_OFFSET) = 0;
+	g_view_offset[0] = 0;
 	FLIGHT_VIEW = 1;
 	g_scene_camera_position[0] = (int32_t)((uint32_t)(int32_t)EF_S16(path + 2u) << 19) +
 	                             (int32_t)((uint32_t)(int32_t)EF_S16(point + 2u) << 8) + 0x40000;
@@ -84,7 +81,7 @@ static int place_camera_on_flight(ef_addr32 unit)
  * takes the last branch. */
 void load_object_view_92c28(ef_addr32 object)
 {
-	ef_addr32 unit = lookup_filtered_indexed_object(PLAYER_SLOT);
+	ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 	int16_t role = 0;
 
 	if (unit != 0u) {

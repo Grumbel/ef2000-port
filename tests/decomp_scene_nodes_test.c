@@ -11,8 +11,8 @@ static uint8_t guest[0x20000];
 static ef_addr32 indexed[16];
 ef_addr32 g_scene_head = 0x1000;
 uint8_t g_scene_kind_child_counts[256 * 0xa4];
-uint8_t g_world_grid_mode;
-uint8_t g_world_grid_marker;
+uint8_t g_network_game;
+uint8_t g_local_player;
 static int direct_calls;
 static int external_calls;
 static int owner_calls;
@@ -118,12 +118,12 @@ int main(void)
     assert(direct_calls == 1 && a->event_state == 5);
     assert(last_event == -7 && last_code == 0xa5);
     a->event_state = 0;
-    g_world_grid_mode = 1;
-    g_world_grid_marker = 8;
+    g_network_game = 1;
+    g_local_player = 8;
     dispatch_scene_node_event(0x2001, 15, 0x33);
     assert(external_calls == 1 && a->event_state == 0);
     assert(last_event == 15 && last_code == 0x33);
-    g_world_grid_marker = 4;
+    g_local_player = 4;
     dispatch_scene_node_event(0x2001, 0, 0);
     assert(direct_calls == 2 && a->event_state == 5);
 

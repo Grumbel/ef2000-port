@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <string.h>
 
-uint8_t g_world_grid_marker;
+uint8_t g_local_player;
 
 typedef struct observed_packet {
     uint8_t bytes[8];
@@ -52,9 +52,9 @@ int main(void)
     send_object_code_4a(0x102);
     send_object_code_4b(0x102);
     send_object_code_4c(0x102);
-    g_world_grid_marker = 0xa9;
+    g_local_player = 0xa9;
     send_grid_marker_packet(-257, 0xd4);
-    g_world_grid_marker = 0x7e;
+    g_local_player = 0x7e;
     send_grid_marker_short_packet(0x1020);
 
     assert(count == 9);

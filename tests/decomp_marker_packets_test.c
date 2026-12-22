@@ -7,8 +7,8 @@
 #include <assert.h>
 #include <string.h>
 
-uint8_t g_world_grid_marker;
-ef_addr32 g_world_grid_base;
+uint8_t g_local_player;
+ef_addr32 g_group_table;
 
 static uint8_t mem[0x200000];
 static struct { uint8_t bytes[8]; uint32_t size; } seen[16];
@@ -70,7 +70,7 @@ int main(void)
     const uint8_t p24[4] = {0x24, 0x01, 0x80, 0xe5};
     const uint8_t p1b[2] = {0x1b, 0x9c};
 
-    g_world_grid_marker = 0x9c;
+    g_local_player = 0x9c;
     send_command_1d();
     send_marker_packet_26();
     send_marker_packet_1e();
@@ -93,7 +93,7 @@ int main(void)
     expect(6, p1b, 2);
 
     /* apply_marker_to_grid_row: matching marker uses a signed word index. */
-    g_world_grid_base = 0x180000;
+    g_group_table = 0x180000;
     mem[0x2000] = 0;
     mem[0x2001] = 0xff;
     mem[0x2002] = 0xff; /* index -1 */
@@ -141,12 +141,12 @@ int main(void)
     assert(mem[0x1a5c32 + 255 * 23] == 0 && refreshed == 2);
 
     /* forward_marker_matched_record: low nibble compares with the marker. */
-    g_world_grid_marker = 0x05;
+    g_local_player = 0x05;
     mem[0x3101] = 0xf5; mem[0x3102] = 0x12; mem[0x3103] = 0x34; mem[0x3104] = 0x56;
     mem[0x3105] = 0xc3;
     forward_marker_matched_record(0x3100);
     assert(applied == 1 && applied_value == 0x563412f5u && applied_flag == 0xc3);
-    g_world_grid_marker = 0x06;
+    g_local_player = 0x06;
     forward_marker_matched_record(0x3100);
     assert(applied == 1);
 

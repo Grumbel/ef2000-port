@@ -12,7 +12,6 @@
 #define THROTTLE_TITLE 0x0012f905u
 #define HEIGHT_TITLE 0x0012f90eu
 #define AIRSPEED_TITLE 0x0012f915u
-#define AUTOPILOT_EDIT_FIELD EF_U8(0x0019b119u)
 #define F64(a) (*(const double *)ef_guest_memory_ptr(a))
 
 static void autopilot_panel_text(uint32_t colour, int x, int y, ef_addr32 title)
@@ -32,7 +31,7 @@ static void autopilot_panel_divider(int x, int top)
 
 static void autopilot_panel_height(int left, int top, ef_addr32 value)
 {
-    unsigned colour = AUTOPILOT_EDIT_FIELD == 3u ? 2u : 1u;
+    unsigned colour = g_autopilot_adjust_axis == 3u ? 2u : 1u;
     autopilot_panel_text(colour, left + 15, top + 65, HEIGHT_TITLE);
     draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
                                  (int16_t)(top + 65), 0x00181b2cu,
@@ -95,7 +94,7 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
         autopilot_panel_divider(throttle_column - 3, top);
     }
 
-    switch (g_cockpit_view_target_mode) {
+    switch (g_autopilot_mode) {
     case 0: {
         ef_addr32 row;
         fill_rect_ceccc(2u, left + 4, top + 31, heading_column + 1, top + 39);
@@ -106,14 +105,14 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
                                          (unsigned)(uint16_t)g_info_heading / 182u);
         }
         autopilot_panel_text(7u, centre_x + 7, top + 52, HEADING_TITLE);
-        colour = AUTOPILOT_EDIT_FIELD == 1u ? 2u : 1u;
+        colour = g_autopilot_adjust_axis == 1u ? 2u : 1u;
         autopilot_panel_text(colour, left + 15, top + 52, WAYPOINT_TITLE);
-        row = g_world_grid_base + (uint32_t)((int32_t)g_active_grid_index * 202);
+        row = g_group_table + (uint32_t)((int32_t)g_active_group * 202);
         draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
                                      (int16_t)(top + 52), 0x00181b28u,
                                      (unsigned)EF_U8(row + 0x8eu) + 1u);
         autopilot_panel_height(left, top, 0x0012379cu);
-        colour = AUTOPILOT_EDIT_FIELD == 4u ? 2u : 1u;
+        colour = g_autopilot_adjust_axis == 4u ? 2u : 1u;
         autopilot_panel_speed(left, top + 78, colour, 0x001237a4u);
         break;
     }
@@ -125,12 +124,12 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
         degrees = F64(0x001237b4u) * F64(0x00181b3au) * F64(0x00181b42u);
         if (degrees < 0.0)
             degrees += F64(0x00181b4au);
-        colour = AUTOPILOT_EDIT_FIELD == 2u ? 2u : 1u;
+        colour = g_autopilot_adjust_axis == 2u ? 2u : 1u;
         autopilot_panel_text(colour, left + 15, top + 52, HEADING_TITLE);
         draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
                                      (int16_t)(top + 52), 0x00181b2cu, degrees);
         autopilot_panel_height(left, top, 0x001237bcu);
-        colour = AUTOPILOT_EDIT_FIELD == 4u ? 2u : 1u;
+        colour = g_autopilot_adjust_axis == 4u ? 2u : 1u;
         autopilot_panel_speed(left, top + 78, colour, 0x001237c4u);
         break;
     }

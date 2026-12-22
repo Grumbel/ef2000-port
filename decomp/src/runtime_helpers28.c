@@ -124,8 +124,8 @@ void clear_session_34ea4(void)
     g_socket_pending_ready = 0;
     g_linked_session = 0;
     g_custom_player_mode = 0;
-    g_world_grid_mode = 0;
-    g_world_grid_marker = 0;
+    g_network_game = 0;
+    g_local_player = 0;
     g_session_state_byte = 0xff;
     g_sim_scenario_texture = 0;
     if (g_network_driver_mode == 3) {
@@ -225,7 +225,7 @@ void claim_unit_slot_39e0c(int16_t unit_id)
         return;
     slots = g_slot_pointer_table;
     if (EF_U8(unit + 0xe9u) == 0x22)
-        EF_U8(((int32_t)EF_U32(g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x13u) >> 16)
+        EF_U8(((int32_t)EF_U32(g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x13u) >> 16)
               + 0x001fcc66u) = 1;
     count = EF_U8(0x001a1864u);
     for (i = 0; i < count; i++) {

@@ -75,7 +75,7 @@ double guest_fn_2ccf0_flight(int16_t index, uint8_t aircraft, double a, double b
 
 static const diagnostic_flight *diagnostic_flight_at(int16_t index)
 {
-    return ef_guest_memory_ptr(g_world_grid_base + (uint32_t)(index * 0xca));
+    return ef_guest_memory_ptr(g_group_table + (uint32_t)(index * 0xca));
 }
 
 static void draw_flight_diagnostic_line(int16_t x, int16_t y, int offset, ef_addr32 text)

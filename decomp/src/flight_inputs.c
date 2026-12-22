@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define AUTOPILOT_HOLD 0x00433979u   /* input 0x4338e5 */
-#define ATTITUDE_HELD 0x00433983u    /* input 0x433918 */
 #define FREEZE_INPUTS 0x0043397fu
 #define RESTORE_STATE 0x004332c8u
 
@@ -91,17 +90,17 @@ void load_flight_inputs_e70fc(void)
     frozen = EF_U8(FREEZE_INPUTS);
     copy_words(0x00432028u, 0x00433921u, 6u); /* position */
     g_model_mode_flags[15] = EF_U8(0x00433843u);
-    EF_U8(ATTITUDE_HELD) = EF_U8(0x00433918u);
+    g_control_attitude_held = EF_U8(0x00433918u);
     g_control_previous_dynamic_mode = EF_U8(0x00433917u);
     if (frozen == 0u) {
         if (EF_U8(0x00433917u) == 0u)
             copy_words(0x004323b0u, 0x004338c9u, 2u);
-        if (EF_U8(ATTITUDE_HELD) == 0u)
+        if (g_control_attitude_held == 0u)
             copy_words(0x004322e0u, 0x004338d1u, 2u);
     }
     copy_table(input_doubles, COUNT(input_doubles), 8u);
-    g_sink_drive_a = (double)EF_U8(0x0043385fu);
-    g_sink_drive_b = (double)EF_U8(0x00433860u);
+    g_left_engine_output = (double)EF_U8(0x0043385fu);
+    g_right_engine_output = (double)EF_U8(0x00433860u);
     copy_table(input_bytes, COUNT(input_bytes), 1u);
     if (EF_U8(AUTOPILOT_HOLD) != 0u)
         copy_words(0x004321b0u, 0x004338ffu, 6u);

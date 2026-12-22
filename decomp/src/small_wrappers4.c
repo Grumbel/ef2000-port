@@ -46,7 +46,7 @@ void copy_rows_to_screen_eb0b0(uint32_t x, uint32_t y, uint32_t width, uint32_t 
     do {
         n--;
         guest_fn_e9a24(width & 0xffffu, src, dst);
-        dst += g_small_glyph_stride;
+        dst += g_raster_pitch;
         src += src_stride & 0xffffu;
     } while ((uint16_t)n > 0u);
 }

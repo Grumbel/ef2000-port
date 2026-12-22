@@ -5,10 +5,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define GROUP_TABLE 0x0019bb58u
 #define GROUP_STRIDE 0xcau
 #define SITE_TABLE 0x001a14f8u
 #define SITE_STRIDE 0x45u
@@ -29,7 +29,7 @@ static int32_t store_integer(double x)
 
 static ef_addr32 object_group(ef_addr32 object)
 {
-    return EF_U32(GROUP_TABLE) + (int32_t)EF_S16(object + 0x28) * GROUP_STRIDE;
+    return g_group_table + (int32_t)EF_S16(object + 0x28) * GROUP_STRIDE;
 }
 
 static void report(int16_t unit, int16_t other, uint32_t event)
@@ -65,7 +65,7 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
         position = target + 0x49u;
         index = EF_S16(group + 0x24u);
         if (EF_U8(group + 0x26u) == 0u) {
-            height = scale_to_byte_4600c(EF_F64(EF_U32(GROUP_TABLE) +
+            height = scale_to_byte_4600c(EF_F64(g_group_table +
                                                 (int32_t)index * GROUP_STRIDE + 0x71u));
             range = store_integer(truncate_9d72c(
                 scaled_grid_distance_to_point(position, EF_S16(object_group(object) + 0x24u)) *

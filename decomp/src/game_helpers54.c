@@ -90,7 +90,7 @@ void reset_scene_angle_state_919d4(void)
     EF_U16(0x002144a2u) = 0;
     g_scene_change_pending = 0;
     EF_U16(0x0021449eu) = 0;
-    g_scene_update_latch = 0x14;
+    g_view_distance = 0x14;
     EF_U16(0x0012db96u) = 0;
     EF_U16(0x0012db98u) = 0;
     EF_U16(0x0012db9au) = 0;
@@ -99,11 +99,11 @@ void reset_scene_angle_state_919d4(void)
     g_view_offset[2] = 0;
     g_scene_event_counters.secondary = 0;
     g_scene_event_counters.count = 0;
-    g_scene_control_code = 0x12;
+    g_view_mode = 0x12;
     g_scene_refresh_pending = 0x12;
     init_bounds_d0b68(0x0012dbecu);
     EF_U16(0x00214490u) = 0xffff;
-    g_scene_event_armed = 0;
+    g_view_snap_frames = 0;
     pair = guest_fn_d9b30_w();
     EF_U32(0x00214358u) = (uint32_t)pair;
     EF_U32(0x00214360u) = (uint32_t)(pair >> 32);
@@ -121,7 +121,7 @@ void init_scene_angles_93e58(void)
     int32_t x;
     int32_t y;
 
-    g_scene_update_latch = 0;
+    g_view_distance = 0;
     g_view_offset[2] = 0;
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
     init_bounds_d0b68(0x0012dbecu);
@@ -166,7 +166,7 @@ void apply_orientation_input_91f30(void)
  * view back by one step in scene 0x36. */
 void shift_view_back_9199c(void)
 {
-    if (g_scene_control_code == 0x36)
+    if (g_view_mode == 0x36)
         set_view_shift_dc334(0xffffffffu, 0xffffffffu);
 }
 
@@ -174,6 +174,6 @@ void shift_view_back_9199c(void)
  * view forward by one step in scene 0x36. */
 void shift_view_forward_919b8(void)
 {
-    if (g_scene_control_code == 0x36)
+    if (g_view_mode == 0x36)
         set_view_shift_dc334(1, 1);
 }

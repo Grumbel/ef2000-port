@@ -103,11 +103,11 @@ void tally_unit_records_11560(int32_t side_in, int32_t group_in, int32_t member_
             inc_word(ready);
     }
 
-    if (g_parser_active_buffer != 0) {
+    if (g_current_mission != 0) {
         int16_t k;
 
-        for (k = 0; k < EF_S16(g_parser_active_buffer + 4u); ++k) {
-            ef_addr32 e = EF_U32(g_parser_active_buffer + 0xau) + (uint32_t)((int32_t)k * (int32_t)PARSED_ENTRY_SIZE);
+        for (k = 0; k < EF_S16(g_current_mission + 4u); ++k) {
+            ef_addr32 e = EF_U32(g_current_mission + 0xau) + (uint32_t)((int32_t)k * (int32_t)PARSED_ENTRY_SIZE);
 
             if (EF_U8(e) == PARSED_KIND_UNIT) {
                 ++parsed;

@@ -40,7 +40,7 @@ void restore_rect_list_e516c(void)
 static void blit_glyph_common(uint32_t x, uint32_t y, uint32_t glyph, uint32_t font, uint32_t rows, uint32_t colour_addr)
 {
     uint8_t colour = EF_U8(colour_addr);
-    uint32_t stride = g_small_glyph_stride;
+    uint32_t stride = g_raster_pitch;
     uint32_t dst = x + g_raster_framebuffer + EF_U32(0x00163200u + y * 4u);
     uint32_t src = font + glyph * 7u;
     uint32_t row, bit;
@@ -52,7 +52,7 @@ static void blit_glyph_common(uint32_t x, uint32_t y, uint32_t glyph, uint32_t f
         }
         dst += stride;
     }
-    g_small_glyph_stride = stride;
+    g_raster_pitch = stride;
     EF_U8(colour_addr) = colour;
 }
 

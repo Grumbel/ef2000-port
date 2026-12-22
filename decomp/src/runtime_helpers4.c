@@ -23,7 +23,7 @@ uint32_t open_device_e0b88(ef_addr32 value)
  * a6d49 branches on 0/1/2 to save, skip or restore dirty rectangles. */
 uint8_t refresh_slot_e5830(ef_addr32 object)
 {
-    uint8_t flag = g_ui_state_byte_13725c != 2u;
+    uint8_t flag = g_gui_direct_draw != 2u;
 
     place_window_element_e59cc(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
     return clip_against_windows_e52a4(EF_U8(object + 0x50u), flag);

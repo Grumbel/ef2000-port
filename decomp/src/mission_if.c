@@ -11,7 +11,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define g_message_hook       EF_U32(0x00132a74u)
 
 #define WORD                 0x001a5968u  /* current script word */
 #define LINE                 0x001a5986u  /* current script line */
@@ -19,7 +18,6 @@
 #define g_script_returned    EF_U8(0x00127d00u)
 #define g_return_value       EF_U32(0x001a58a4u)  /* where "return" stores */
 
-#define g_target_count       EF_S16(0x001a5a86u)
 #define TARGET_IDS           0x0012b268u  /* word in each 26-byte target */
 #define TARGET_SIZE          26
 
@@ -37,12 +35,12 @@ enum { JOIN_AND = 0, JOIN_OR = 1 };
 
 static void report(ef_addr32 message)
 {
-    guest_callptr1_x(g_message_hook, message);
+    guest_callptr1_x(g_gui_error_hook, message);
 }
 
 static void report_word(ef_addr32 format)
 {
-    guest_callptr2_x(g_message_hook, format, WORD);
+    guest_callptr2_x(g_gui_error_hook, format, WORD);
 }
 
 static int word_is(ef_addr32 text)
@@ -97,7 +95,7 @@ uint32_t peek_script_line_50eec(void)
 
     do
         copy_next_text_line();
-    while (EF_U8(LINE) == ';' || strlen_ds(LINE) < 3u);
+    while (g_text_line_buffer[0] == ';' || strlen_ds(LINE) < 3u);
     next_token_50d04();
     g_text_scan_cursor = cursor;
     g_text_line_count = line_count;
@@ -129,8 +127,8 @@ int16_t if_target_id_523c8(void)
 
     next_token_50d04();
     target = (int16_t)((uint32_t)parse_int(WORD) - 1);
-    if (target >= g_target_count)
-        guest_callptr2_x(g_message_hook, 0x00185660u, (uint32_t)((int32_t)target + 1));
+    if (target >= g_trigger_count)
+        guest_callptr2_x(g_gui_error_hook, 0x00185660u, (uint32_t)((int32_t)target + 1));
     return (int16_t)EF_U16(TARGET_IDS + (uint32_t)((int32_t)target * TARGET_SIZE));
 }
 
@@ -220,7 +218,7 @@ uint8_t if_compare_525e8(void)
 /* "else" outside an "if". */
 void misplaced_else_52694(void)
 {
-    guest_callptr2_x(g_message_hook, 0x001857b8u, g_text_line_count);
+    guest_callptr2_x(g_gui_error_hook, 0x001857b8u, g_text_line_count);
 }
 
 /* Skip lines until the block opened depth levels up is closed. Returns 1

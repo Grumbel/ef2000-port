@@ -20,6 +20,6 @@ void fill_rect_ceccc(uint32_t colour, int32_t x0, int32_t y0, int32_t x1, int32_
     while (y0 <= y1) {
         fill_bytes_b3fb0(dst, (uint8_t)colour, width);
         y0++;
-        dst += g_small_glyph_stride;
+        dst += g_raster_pitch;
     }
 }

@@ -16,12 +16,12 @@ void seek_segment_49d2c(ef_addr32 list)
     int16_t remaining;
 
     if (g_frontend_connection_mode != 3) {
-        g_reference_mirror[2] = 0;
-        EF_U16(0x00125835u) = 0;
-        g_reference_mirror[3] = 0;
+        g_player_mission_flight = 0;
+        g_player_mission_group = 0;
+        g_player_mission_target = 0;
     }
     if (node != 0) {
-        int16_t limit = (int16_t)EF_U16(0x00125835u);
+        int16_t limit = (int16_t)(uint16_t)g_player_mission_group;
 
         while (i < limit) {
             node = EF_U32(node + 4u);
@@ -30,22 +30,22 @@ void seek_segment_49d2c(ef_addr32 list)
                 break;
         }
     }
-    remaining = g_world_grid_marker;
+    remaining = g_local_player;
     for (;;) {
-        int16_t step = EF_U8(EF_U32(node + 0x13u) + (uint32_t)g_reference_mirror[2] * 0x7cu + 1u);
+        int16_t step = EF_U8(EF_U32(node + 0x13u) + (uint32_t)g_player_mission_flight * 0x7cu + 1u);
 
         if (step > remaining)
             break;
         remaining = (int16_t)(remaining - step);
-        g_reference_mirror[2] = (uint8_t)(g_reference_mirror[2] + 1u);
-        while (EF_U8(EF_U32(node + 0x13u) + (uint32_t)g_reference_mirror[2] * 0x7cu) != 0) {
+        g_player_mission_flight = (uint8_t)(g_player_mission_flight + 1u);
+        while (EF_U8(EF_U32(node + 0x13u) + (uint32_t)g_player_mission_flight * 0x7cu) != 0) {
             if (count > (int16_t)EF_U8(node + 0x12u))
                 ui_report_missing_record(0x001847d0u);
-            g_reference_mirror[2] = (uint8_t)(g_reference_mirror[2] + 1u);
+            g_player_mission_flight = (uint8_t)(g_player_mission_flight + 1u);
             count++;
         }
     }
-    g_reference_mirror[3] = (uint8_t)remaining;
+    g_player_mission_target = (uint8_t)remaining;
 }
 
 /* 0x49f28, 171 bytes. Look up a word of the unit record owning grid cell (a, b); abort on a bad cell. */
@@ -56,13 +56,13 @@ uint16_t grid_cell_word_49f28(int16_t a, int16_t b, int16_t c)
 
     if (a >= (int16_t)EF_U16(0x001a53c2u))
         guest_fatal_arg3(0x00184804u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
-    row = g_grid_adjacency_base + (uint32_t)((int32_t)a * 17);
+    row = g_group_routes + (uint32_t)((int32_t)a * 17);
     unit = (int16_t)EF_U16(row + (uint32_t)((int32_t)b * 2) + 1u);
     if (EF_U8(row) != 0)
         guest_fatal_arg3(0x00184844u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
     if (unit == 0xff || unit >= g_unit_count)
         guest_fatal_arg3(0x00184884u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
-    return EF_U16(g_world_grid_base + (uint32_t)((int32_t)unit * 0xca) + (uint32_t)((int32_t)c * 2) + 0x50u);
+    return EF_U16(g_group_table + (uint32_t)((int32_t)unit * 0xca) + (uint32_t)((int32_t)c * 2) + 0x50u);
 }
 
 /* 0x4b0d0, 183 bytes. Find the segment holding the budget in 0x1357ae and publish its cell word. */
@@ -97,14 +97,14 @@ void locate_segment_4b0d0(ef_addr32 list)
             break;
     }
     if (node != 0) {
-        EF_U16(0x00125835u) = (uint16_t)group;
-        g_reference_mirror[2] = (uint8_t)index;
-        g_reference_mirror[3] = (uint8_t)budget;
+        g_player_mission_group = (uint16_t)group;
+        g_player_mission_flight = (uint8_t)index;
+        g_player_mission_target = (uint8_t)budget;
     } else {
         guest_fatal_arg(0x00184998u, g_local_machine_id);
     }
-    g_player_unit = grid_cell_word_49f28((int16_t)EF_S16(0x00125835u),
-                                               (int16_t)g_reference_mirror[2], (int16_t)g_reference_mirror[3]);
+    g_player_unit = grid_cell_word_49f28((int16_t)g_player_mission_group,
+                                               (int16_t)g_player_mission_flight, (int16_t)g_player_mission_target);
 }
 
 /* 0x50f54, 117 bytes. Dispatch the current word through the 10-byte command table. */

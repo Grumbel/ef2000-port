@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
@@ -20,25 +21,14 @@ static int32_t store_integer(double x)
 }
 #endif
 
-#define VIEW_GROUP 0x0019bb5eu
-#define GROUP_TABLE 0x0019bb58u
 #define GROUP_SIZE 0xcau
 #define NO_GROUP 0xff
 #define MATRIX_SCALE 0x00187b5cu
 #define POSITION_SCALE 0x00187b64u
 #define ANGLE_SCALE 0x00187b6cu
 #define POSITION 0x001a3020u     /* 3 doubles */
-#define ANGLE_X 0x001a2fa0u
-#define ANGLE_Y 0x001a2fb0u
-#define ANGLE_Z 0x001a2fd8u
 #define FIXED_MATRIX 0x001a5bc0u /* 9 dwords */
 #define VIEW_MATRIX 0x00433f08u  /* 9 dwords */
-#define EYE_X 0x001a5bbcu
-#define EYE_Y 0x001a5c00u
-#define EYE_Z 0x001a5bb8u
-#define EYE_FIXED_X 0x001a5be8u
-#define EYE_FIXED_Y 0x001a5becu
-#define EYE_FIXED_Z 0x001a5bf0u
 #define VIEW_ANGLES 0x00127d3cu  /* 3 words */
 
 /* The attitude matrix, row by row, as kept by the flight model. */
@@ -69,8 +59,8 @@ void publish_view_799d4(void)
 
     offset[0] = 0.0;
     offset[1] = 0.0;
-    if (EF_S16(VIEW_GROUP) != NO_GROUP) {
-        group = EF_U32(GROUP_TABLE) + (uint32_t)((int32_t)EF_S16(VIEW_GROUP) * GROUP_SIZE);
+    if (g_active_group != NO_GROUP) {
+        group = g_group_table + (uint32_t)((int32_t)g_active_group * GROUP_SIZE);
         model = EF_U8(group + 0x19u);
         if (model == 0u) {
             ((uint32_t *)&offset[0])[0] = 0xcc81e6d8u; /* 3.4834 */
@@ -85,19 +75,19 @@ void publish_view_799d4(void)
     for (i = 0; i < 9u; ++i)
         EF_S32(FIXED_MATRIX + i * 4u) = fixed(EF_F64(attitude[i]) * scale);
     position_scale = EF_F64(POSITION_SCALE);
-    EF_F32(EYE_X) = (float)((EF_F64(attitude[8]) * offset[0] + EF_F64(POSITION) +
+    g_player_eye_x = (float)((EF_F64(attitude[8]) * offset[0] + g_grid_reference_position[0] +
                              EF_F64(attitude[7]) * offset[1]) * position_scale);
-    EF_F32(EYE_Y) = (float)((EF_F64(attitude[2]) * offset[0] + EF_F64(POSITION + 8u) +
+    g_player_eye_y = (float)((EF_F64(attitude[2]) * offset[0] + EF_F64(POSITION + 8u) +
                              EF_F64(attitude[1]) * offset[1]) * position_scale);
-    EF_F32(EYE_Z) = (float)((EF_F64(attitude[5]) * offset[0] + EF_F64(POSITION + 16u) +
+    g_player_eye_z = (float)((EF_F64(attitude[5]) * offset[0] + EF_F64(POSITION + 16u) +
                              EF_F64(attitude[4]) * offset[1]) * position_scale);
     for (i = 0; i < 9u; ++i)
         EF_U32(VIEW_MATRIX + i * 4u) = EF_U32(FIXED_MATRIX + i * 4u);
-    EF_S32(EYE_FIXED_Y) = store_integer(truncate_9d72c(EF_F32(EYE_Y)));
-    EF_S32(EYE_FIXED_Z) = store_integer(truncate_9d72c(EF_F32(EYE_Z)));
-    EF_S32(EYE_FIXED_X) = store_integer(truncate_9d72c(EF_F32(EYE_X)));
+    g_player_x = store_integer(truncate_9d72c(g_player_eye_y));
+    g_player_height = store_integer(truncate_9d72c(g_player_eye_z));
+    g_player_y = store_integer(truncate_9d72c(g_player_eye_x));
     angle_scale = EF_F64(ANGLE_SCALE);
-    EF_U16(VIEW_ANGLES) = (uint16_t)store_integer(truncate_9d72c(-EF_F64(ANGLE_Y) * scale * angle_scale));
-    EF_U16(VIEW_ANGLES + 2u) = (uint16_t)store_integer(truncate_9d72c(EF_F64(ANGLE_X) * scale * angle_scale));
-    EF_U16(VIEW_ANGLES + 4u) = (uint16_t)store_integer(truncate_9d72c(-EF_F64(ANGLE_Z) * scale * angle_scale));
+    g_view_pitch = (uint16_t)store_integer(truncate_9d72c(-g_saved_flight_angle_y * scale * angle_scale));
+    EF_U16(VIEW_ANGLES + 2u) = (uint16_t)store_integer(truncate_9d72c(g_saved_flight_angle_x * scale * angle_scale));
+    EF_U16(VIEW_ANGLES + 4u) = (uint16_t)store_integer(truncate_9d72c(-g_saved_flight_angle_z * scale * angle_scale));
 }

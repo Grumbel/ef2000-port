@@ -52,7 +52,7 @@ void dispatch_scene_node_event(int16_t index, int16_t event, uint8_t code)
     ef_addr32 address = lookup_scene_node(index);
     if (address != 0) {
         ef_scene_node *node = scene_node(address);
-        if (g_world_grid_mode != 0 && node->subkind != g_world_grid_marker) {
+        if (g_network_game != 0 && node->subkind != g_local_player) {
             send_object_params_55e1c(index, code, (uint16_t)event);
         } else {
             apply_slot_result_90124(index, code, (uint16_t)event);

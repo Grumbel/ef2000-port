@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define SEGMENT_START        0x00420930u  /* three words: x, y, z */
 #define SEGMENT_END          0x00420936u  /* three words: x, y, z */
@@ -93,10 +94,10 @@ int32_t segment_hits_object_d0470(int16_t id, int32_t x, int32_t y, int32_t z)
 
 	if (!open_entry_cd150(id))
 		return 0;
-	sx = (int16_t)(EF_U16(SEGMENT_START) - x);
+	sx = (int16_t)((uint16_t)g_projectile_segment[0] - x);
 	sy = (int16_t)(EF_U16(SEGMENT_START + 2u) - y);
 	sz = (int16_t)(EF_U16(SEGMENT_START + 4u) - z);
-	ex = (int16_t)(EF_U16(SEGMENT_END) - x);
+	ex = (int16_t)((uint16_t)g_projectile_segment[3] - x);
 	ey = (int16_t)(EF_U16(SEGMENT_END + 2u) - y);
 	ez = (int16_t)(EF_U16(SEGMENT_END + 4u) - z);
 	copy_record_header_a1824(ef_guest_address(header), id);

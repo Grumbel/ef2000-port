@@ -64,7 +64,7 @@ static void draw_pause_status(void)
         g_scoreboard_caption[0] = '\0';
         g_scoreboard_y = 40;
         g_scoreboard_timer = 150;
-    } else if (g_world_grid_mode == 0) {
+    } else if (g_network_game == 0) {
         width = measure_label(PAUSED_TEXT, 100);
         draw_shadowed_text_48c90(RED, (320 - width) >> 1, 100, PAUSED_TEXT);
     } else {
@@ -104,14 +104,14 @@ void draw_multiplayer_scoreboard_5795c(uint8_t paused)
 
     set_scoreboard_viewport();
     y = g_scoreboard_y;
-    color = g_scoreboard_red_caption != 0 || g_kots_lock == SOLO_MODE ? RED : GREEN;
+    color = g_scoreboard_red_caption != 0 || g_kots_mode == SOLO_MODE ? RED : GREEN;
     width = measure_label(caption, y);
     draw_shadowed_text_48c90(color, (320 - width) >> 1, y, caption);
 
     y += 20;
     draw_label(WHITE, 50, y, PLAYER_LABEL);
     draw_label(WHITE, 160, y, KILLS_LABEL);
-    if (g_kots_lock == SOLO_MODE) {
+    if (g_kots_mode == SOLO_MODE) {
         draw_label(WHITE, 270, y, LOSSES_LABEL);
     } else {
         draw_label(WHITE, 215, y, LOSSES_LABEL);
@@ -126,7 +126,7 @@ void draw_multiplayer_scoreboard_5795c(uint8_t paused)
         losses = g_scoreboard_losses[player];
         kills = g_scoreboard_kills[player];
         score = 2 * (int32_t)kills + g_scoreboard_bonus[player]
-            - (g_kots_lock == BASES_MODE ? 2 : 1) * (int32_t)losses;
+            - (g_kots_mode == BASES_MODE ? 2 : 1) * (int32_t)losses;
         g_scoreboard_team_points[side] = (uint16_t)(g_scoreboard_team_points[side] + score);
 
         g_tactical_text_shadow = 1;
@@ -135,7 +135,7 @@ void draw_multiplayer_scoreboard_5795c(uint8_t paused)
         color = side ? RED : GREEN;
         draw_label(color, 50, y, player_name(player));
         draw_score(color, 160, y, kills);
-        if (g_kots_lock == SOLO_MODE) {
+        if (g_kots_mode == SOLO_MODE) {
             draw_score(color, 270, y, losses);
         } else {
             draw_score(color, 215, y, losses);
@@ -143,7 +143,7 @@ void draw_multiplayer_scoreboard_5795c(uint8_t paused)
         }
     }
 
-    if (g_kots_lock != SOLO_MODE) {
+    if (g_kots_mode != SOLO_MODE) {
         y += 10;
         draw_label(GREEN, 50, y, GREEN_LABEL);
         draw_score(GREEN, 160, y, (int16_t)g_scoreboard_team_points[0]);

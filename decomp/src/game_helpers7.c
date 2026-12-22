@@ -147,7 +147,7 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
         step_activity_slot_8654(table, index);
         return;
     }
-    unit = g_world_grid_base + (uint32_t)(unit_id * 0xca);
+    unit = g_group_table + (uint32_t)(unit_id * 0xca);
     if (EF_U8(unit + UNIT_ACTIVE) == 0) {
         if (EF_U8(unit + UNIT_KIND) != 0xb && EF_U8(unit + UNIT_KIND) != 7)
             EF_U16(slot + TSLOT_UNIT) = 0xff;
@@ -201,7 +201,7 @@ void update_table_slots_8f4c(uint8_t table)
     ef_addr32 entry;
     uint32_t i;
 
-    if (g_world_grid_mode != 0 && g_world_grid_marker != 0)
+    if (g_network_game != 0 && g_local_player != 0)
         return;
     entry = g_route_roster + (uint32_t)table * 34u;
     for (i = 0; (int32_t)i < (int32_t)EF_U8(entry + 0x13u); i++)
@@ -214,7 +214,7 @@ void run_unit_slots_8f9c(int16_t unit_id)
     uint32_t offset;
 
     for (offset = 0; offset != 0xe; offset += 2u) {
-        ef_addr32 unit = g_world_grid_base + (uint32_t)((int32_t)unit_id * 0xca);
+        ef_addr32 unit = g_group_table + (uint32_t)((int32_t)unit_id * 0xca);
 
         dispatch_unit_event_46254(0x899, EF_S16(unit + offset + 0x50u), 0x4f, 0, 0, 0);
     }
@@ -332,9 +332,9 @@ uint32_t queue_pop_1f8c4(void)
 /* 0x237c8, 48 bytes. Distance (approx_distance3_b39ec) of a vector from the origin at 0x21444c... */
 int32_t translate_and_call_237c8(ef_addr32 vector)
 {
-    return guest_fn_b39ec_q((int32_t)(EF_U32(vector) - g_scene_query_pair[0]),
-                            (int32_t)(EF_U32(vector + 4u) - (uint32_t)g_scene_gate_limit),
-                            (int32_t)(EF_U32(vector + 8u) - g_scene_query_pair[1]));
+    return guest_fn_b39ec_q((int32_t)(EF_U32(vector) - g_camera_ground_position[0]),
+                            (int32_t)(EF_U32(vector + 4u) - (uint32_t)g_camera_height),
+                            (int32_t)(EF_U32(vector + 8u) - g_camera_ground_position[1]));
 }
 
 /* 0x266f8, 74 bytes. */
@@ -365,7 +365,7 @@ uint32_t max_magnitude_2888c(uint32_t a, uint32_t b, uint32_t c)
 /* 0x2b508, 79 bytes. */
 uint8_t try_assign_2b508(int16_t unit_id)
 {
-    ef_addr32 unit = g_world_grid_base + (uint32_t)((int32_t)unit_id * 0xca);
+    ef_addr32 unit = g_group_table + (uint32_t)((int32_t)unit_id * 0xca);
     int16_t result = (int16_t)find_nearest_object_2c454(unit + 0x61u, EF_S16(unit + 0x15u), 5, 1);
 
     if (result == 0xff)
@@ -377,8 +377,8 @@ uint8_t try_assign_2b508(int16_t unit_id)
 /* 0x2bb64, 108 bytes. Find the unit linked to unit_id whose kind is 0xb, or 0xff. */
 uint32_t find_linked_unit_2bb64(int16_t unit_id)
 {
-    ef_addr32 units = g_world_grid_base;
-    ef_addr32 table = g_grid_adjacency_base;
+    ef_addr32 units = g_group_table;
+    ef_addr32 table = g_group_routes;
     int16_t i;
 
     for (i = 0; i < 8; i++) {

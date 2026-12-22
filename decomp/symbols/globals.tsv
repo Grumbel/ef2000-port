@@ -7,7 +7,7 @@ addr	size	type	name	evidence	notes
 0x0020f430	4	ef_addr32	g_current_scene_node	0x90438 pointer compare	scene node skipped by the weapon scan
 0x001252a4	8	double	g_grid_visibility_distance	0x2dcac and 0x2dc56 x87 comparisons	threshold for reference/external distance predicates
 0x0012583a	1	uint8_t	g_external_grid_count	0x2dba4 reads count	upper bound for external grid link predicate loop
-0x00127da9	1	uint8_t	g_world_grid_mode	0x2b558/0x2dba4/0x2e030 read	conditional grid update and external search mode
+0x00127da9	1	uint8_t	g_network_game	0x2b558/0x2dba4/0x2e030 read	set while a network game runs
 0x001285d5	256 * 0xe5	struct ef_grid_type_record[]	g_grid_type_records	0x2e0bc/0x2e0c2/0x2e0c8 typed threshold reads	three unaligned doubles at +0/+8/+16; +0x61 overlaps g_object_type_flags
 0x0012bc94	256 * 0x91	struct ef_grid_category_type[]	g_grid_category_types	0x2dacf reads type*0x91+0x12bc94	first-byte qualifier; negative signed codes need bounded guest memory
 0x00128636	256 * 0xe5	uint8_t[]	g_object_type_flags	0x6a3ad reads kind*0xe5 byte	base points at flag byte within repeated 0xe5-byte records; remaining layout unknown
@@ -29,17 +29,17 @@ addr	size	type	name	evidence	notes
 0x0019bb38	4	ef_addr32	g_grid_node_tail	0x2a93b compares with head	last active grid-queue node; zero if empty
 0x0019bb3c	4	ef_addr32	g_grid_node_head	0x2a936 reads and updates	oldest active grid-queue node
 0x0019bb40	4	ef_addr32	g_grid_node_free	0x2a95c reads and 0x2a962 stores	free-list head; reuses node +0x12 next pointer
-0x0019bb58	4	ef_addr32	g_world_grid_base	0x2b895/0x2b93c/0x2ba21 loads	pointer to 0xca-byte records; reload after event dispatch
-0x0019bb5e	2	int16_t	g_active_grid_index	0x2dba4 compares signed AX	active row index; independent from grid-base pointer
+0x0019bb58	4	ef_addr32	g_group_table	0x2b895/0x2b93c/0x2ba21 loads	pointer to 0xca-byte group records; unit ids from +0x50; reload after event dispatch
+0x0019bb5e	2	int16_t	g_active_group	0x2dba4 compares signed AX	group of the watched unit, row of g_group_table
 0x001a14f8	4	ef_addr32	g_external_grid_base	0x2b5f2/0x2b6b8 loads	pointer to 0x45-byte external node rows
 0x001a3020	16	double[2]	g_grid_reference_position	0x2dca7 uses immediate as 2D point	used by unrecovered reference distance helper 0x2dc84
 0x001a5c2e	8 * 0x1b	struct ef_grid_external_probe[]	g_grid_external_probes	0x2dc26 probes index*27	packed index at +0 and two position doubles at +5
 0x001a3580	4	uint32_t	g_filtered_object_lookup_calls	0x7489e INC	lookup counter increases even for invalid indices; wraps modulo 2^32
-0x001a666b	1	uint8_t	g_world_grid_marker	0x2b558 compares neighbor byte 0	used for conditional back-link
+0x001a666b	1	uint8_t	g_local_player	0x2b558 compares neighbor byte 0	player number of this machine in a network game
 0x001f71bc	4	ef_addr32	g_current_object	0x238aa reads; 0x23800 reads	current object pointer; slot-sync uses byte offsets +0x146/+0x158
-0x001f71c8	4	uint32_t	g_grid_secondary_selector	0x2da77 loads high signed half	compared to unsigned word at row +0x50 before selecting attached index
+0x001f71c8	2	int16_t	g_current_unit_index	0x2da77 loads high signed half	unit index of the current object; the next word is g_watched_unit
 0x001f71d0	2	int16_t	g_excluded_object_index	0x748c9 equality guard	provisional name; filtered lookup rejects matching AX
-0x001fcb40	4	ef_addr32	g_grid_adjacency_base	0x2bbdd reads via EDI	pointer to 17-byte adjacency lists indexed by row +0x1c
+0x001fcb40	4	ef_addr32	g_group_routes	0x2bbdd reads via EDI	pointer to 17-byte route rows, word slots from +1
 0x0020f550	4 * count	uint32_t[]	g_indexed_object_table	0x6a1c3 indexed read	32-bit guest pointer entries; bounds stored at 0x2119f4
 0x002119f4	2	int16_t	g_indexed_object_count	0x6a1b4 signed comparison	signed bound for the pointer table at 0x20f550
 0x00123819	256 * 0xa4	uint8_t[]	g_scene_kind_child_counts	0x900a7/0x906f4 loop bounds	first byte in each 0xa4-byte scene kind descriptor
@@ -51,12 +51,12 @@ addr	size	type	name	evidence	notes
 0x00159094	10	ef_scene_triplet_high	g_scene_input_high	0x91921/0x91933/0x91950 write	Signed high words at +0/+4/+8 with two-byte gaps
 0x002143ec	12	int32_t[3]	g_scene_runtime_triplet	0x91933/0x91941/0x9194a write	Z/Y/X order, original inputs EBX/EDX/EAX
 0x002144a4	6	int16_t[3]	g_scene_last_angles	0x91980/0x91987/0x9198e write	Original AX/DX/BX low words in X/Y/Z order
-0x0021444c	8	ef_addr32[2]	g_scene_query_pair	0x91298 loads EDX/EBX	Original metric query pointers or IDs, guest meaning unresolved
+0x0021444c	8	ef_addr32[2]	g_camera_ground_position	0x91298 loads EDX/EBX	camera x and z, 24.8 position >> 8
 0x001a35f8	4	int32_t	g_scene_metric_ref_packed	0x918f4 high-signed-word read	Loaded for call to 0x91298, whose body ignores its input
 0x002144aa	6	ef_scene_event_counter	g_scene_event_counters	0x91c20/0x91c48 reads/writes	Low unknown word at +0, signed count at +2, secondary at +4
 0x00214428	2 * count	int16_t[]	g_scene_event_history	0x91c82 indexed write	Stores low AX of each event, no lower bound on signed index
-0x00214492	2	int16_t	g_scene_event_armed	0x91c5c writes one	Rearmed by scene control code 15 or 16
-0x0012db9e	1	uint8_t	g_scene_control_code	0x91c4c reads	Controls event history restart for modes 15/16
+0x00214492	2	int16_t	g_view_snap_frames	0x91c5c writes one	frames left without camera smoothing
+0x0012db9e	1	uint8_t	g_view_mode	0x91c4c reads	current view mode
 0x00211ad0	4	ef_addr32	g_scene_node_table	0x8ffff read	Guest pointer to four-byte scene node addresses; signed bound 0x211ae0
 0x00211ae0	2	int16_t	g_scene_node_count	0x8fff6 signed comparison	Count of scene nodes for 0x8ffe8 signed low-word index lookup
 0x00128550	4	float	g_g_stress	0x75c87 clears; 0x75ca0 updates	G-load vision stress, -50 (red-out) .. 50 (black-out)
@@ -79,7 +79,7 @@ addr	size	type	name	evidence	notes
 0x00198444	2	int16_t	g_render_feature_enabled	0x8f639 writes	Literal 1 stored as word
 0x00425bc8	2	int16_t	g_scene_gate_enabled	0x8bf21 reads	Zero bypasses scene gate
 0x00425bce	4	int32_t	g_scene_gate_target_packed	0x8bf2f reads	Signed high-word target threshold
-0x00214448	4	int32_t	g_scene_gate_limit	0x8bf35 reads	Selects lower or upper bound mode
+0x00214448	4	int32_t	g_camera_height	0x8bf35 reads	camera height, 24.8 position >> 8, negative is up
 0x002144b6	2	uint16_t	g_scene_angle_saved_first	0x91dd9 writes	Original CX low word from EAX first input
 0x002144b4	2	uint16_t	g_scene_angle_saved_second	0x91de0 writes	Original SI low word from EDX second input
 0x002144b0	2	uint16_t	g_scene_angle_saved_third	0x91de7 writes	Original BX low word third input
@@ -90,7 +90,7 @@ addr	size	type	name	evidence	notes
 0x0018aa13	8	double	g_navigation_vector_scale_b	0x8fa63 loads	Unaligned x87 navigation scale B
 0x0019f5b0	4 * count	ef_addr32[]	g_link_pointer_table	0x38669 reads signed AX table slot	No original bounds check; raw indexed guest pointers
 0x001a35bc	4	uint32_t	g_runtime_control_word	0x3cd64 stores full EAX	Short runtime control setter
-0x001a35ec	2	int16_t	g_runtime_phase_word	0x3dcc0 stores literal five	Phase state word
+0x001a35ec	2	int16_t	g_control_delay	0x3dcc0 stores literal five	frames until the controls work again
 0x001a6ce2	2	int16_t	g_mode_limit_first	0x58d30 stores eight	First mode limit
 0x001a6ce8	2	int16_t	g_mode_limit_second	0x58d37 stores ten	Second mode limit
 0x0012814e	2	int16_t	g_unit_counter	0x5e65b clears	Unit word count
@@ -98,8 +98,8 @@ addr	size	type	name	evidence	notes
 0x001f8e9c	4	uint32_t	g_buffer_pointer_copy	0x7a42d writes	Cached buffer pointer
 0x0015bac6	1	uint8_t	g_mode_input_enabled_a	0x7eea1 tests	Gate for mode A
 0x0015bac7	1	uint8_t	g_mode_input_enabled_b	0x810d1/0x810f5 tests	Shared gate for modes B/C
-0x0012b070	1	uint8_t	g_mode_output_a	0x7eeb1 writes	Mode A latch
-0x0012b104	1	uint8_t	g_mode_output_b	0x810e1 writes	Mode B latch
+0x0012b070	1	uint8_t	g_sound_effects_on	0x7eeb1 writes	sound effects switch, returned by 0x7eebc
+0x0012b104	1	uint8_t	g_speech_on	0x810e1 writes	speech switch, returned by 0x810ec
 0x0012b105	1	uint8_t	g_mode_output_c	0x81105 writes	Mode C latch
 0x001a5240	63	ef_tactical_text_entry	g_tactical_text_entry	49094 sets up the text prompt; 48e7c processes a frame	destination, prompt, completion callback and current text
 0x00127b20	4	uint32_t	g_tactical_text_caret	490ee clears; e6144 updates through a pointer	caret offset in the tactical text buffer
@@ -108,8 +108,8 @@ addr	size	type	name	evidence	notes
 0x00127b1a	1	uint8_t	g_tactical_text_shadow	48eda sets; 48c90 consumes	one-shot text drawing shadow
 0x001a5544	16	uint8_t[16]	g_tactical_slots	0x4d8fd writes	Indexes zero through fifteen
 0x001a5532	1	uint8_t	g_tactical_reset_mode	0x4d90b reads	Low-flag reset gate
-0x001a5598	1	uint8_t	g_tactical_low_flag	0x4d915 writes	Conditional clear
-0x001a5672	26	uint8_t[26]	g_tactical_status_entries	0x4dcac/0x4dcb7	1..24 byte status search
+0x001a5598	1	uint8_t	g_planner_flight_cursor	0x4d915 writes	selected flight 0 to 15, 0xff for none
+0x001a5672	26	uint8_t[26]	g_waypoint_types	0x4dcac/0x4dcb7	type byte of each waypoint in the planner
 0x001a5708	1	uint8_t	g_tactical_status_changed	0x4dcc0 writes	Clear on first conversion
 0x00127da4	1	uint8_t	g_external_grid_marked_count	0x544ed writes	8-bit count of probe +4 flags
 0x001a6cf0	2	int16_t	g_tactical_min_y	0x5cbae	Inclusive signed Y minimum
@@ -119,18 +119,22 @@ addr	size	type	name	evidence	notes
 0x001a6b08	4	ef_addr32	g_active_coordinate_source	0x5f1ee reads	Record's signed/unsigned packed words at +8/+12
 0x001357b0	2	int16_t	g_tactical_lookup_count	0x50a1e reads and 0x50a48 writes unchanged	Signed table length
 0x001a5510	variable	uint8_t[]	g_tactical_lookup_codes	0x50a2f reads	Byte-code table; overlaps tactical slots when length too high
-0x0020f182	10	uint16_t[5]	g_ui_panel_defaults	0x86954 writes	Set 5 indices to one
-0x0020f18e	4	uint16_t[2]	g_ui_panel_zero_a	0x86939/0x86940 writes	Two zeroed panel words
-0x0020f19a	4	uint16_t[2]	g_ui_panel_zero_b	0x8692b/0x86932 writes	Two zeroed panel words
-0x0020f160	4	ef_addr32	g_ui_linked_list_head	0x87fa9/0x8d0ec reads	Head contains first node pointer at +0x34
-0x0020f164	4	ef_addr32	g_ui_linked_list_sentinel	0x87f9f/0x8d0e4 reads	Sentinel terminates circular list
-0x001f90a0	variable	uint8_t[]	g_panel_strip_flags	0x809e5 writes	One byte every 0x38 across signed 16-slot bands
+0x0020f182	10	uint16_t[5]	g_probe_flight_times	0x86954 writes	last five flight times of the impact probe
+0x0020f18e	2	int16_t	g_probe_sample_index	0x86939/0x86940 writes	next entry of g_probe_flight_times
+0x0020f190	2	int16_t	g_probe_sample_count	0x86939/0x86940 writes	flight times taken, up to five
+0x0020f19a	2	int16_t	g_probe_trail_index	0x8692b/0x86932 writes	next entry of the impact probe trail
+0x0020f19c	2	uint16_t	g_probe_flight_time	0x8692b/0x86932 writes	steps the impact probe has flown
+0x0020f160	4	ef_addr32	g_object_list_head	0x87fa9/0x8d0ec reads	head node of the object list; next at +0x34
+0x0020f164	4	ef_addr32	g_object_list_end	0x87f9f/0x8d0e4 reads	end node of the object list
+0x001f90a0	variable	uint8_t[]	g_trail_records	0x809e5 writes	0x38-byte smoke trail records
 0x001fc8a2	variable	uint8_t[]	g_panel_strip_metadata	0x80a00/0x80a08 writes	12-byte bands, word +0 =ffff word +4=zero
 0x00125849	1	uint8_t	g_reference_copy_mode	0x37297 reads	Only value one enables the copy
 0x0019bbf0	2	uint16_t	g_reference_source_word	0x372a1 reads	Word mirrored to 0x125835
 0x0019bbf2	8	uint8_t[8]	g_reference_source_a	0x372b4 reads	Byte indexed by 0x1a666b; bound is not checked
 0x0019bbfa	8	uint8_t[8]	g_reference_source_b	0x372ba reads	Byte indexed by 0x1a666b; bound is not checked
-0x00125835	4	uint8_t[4]	g_reference_mirror	0x372a7/0x372c0/0x372c6 writes	Word followed by two bytes
+0x00125835	2	int16_t	g_player_mission_group	0x372a7/0x372c0/0x372c6 writes	group of the player's mission
+0x00125837	1	uint8_t	g_player_mission_flight	0x372a7/0x372c0/0x372c6 writes	flight in that group
+0x00125838	1	uint8_t	g_player_mission_target	0x372a7/0x372c0/0x372c6 writes	target of that flight
 0x001a4a0c	140	ef_tactical_ring_entry[20]	g_tactical_ring	0x41f78 writes	Seven-byte entries; +1/+3 signed words
 0x001a4b9a	2	int16_t	g_tactical_ring_cursor	0x41f6b/0x41fb0	20-entry signed index
 0x001a58ac	4	ef_addr32	g_text_scan_cursor	0x50ca7 reads 0x50cf9 writes	NUL not checked before LF
@@ -157,13 +161,13 @@ addr	size	type	name	evidence	notes
 0x0018a488	8	double	g_transform_scale_c	0x88d5e FLD	First angle conversion factor
 0x0018a490	8	double	g_transform_scale_d	0x88d69 FLD	Second angle conversion factor
 0x0012b0b4	4	int32_t	g_ui_control_limit	0x7fbed compare	Signed upper bound
-0x001f9078	4	ef_addr32	g_ui_control_table	0x7fc05 pointer read	Pointer table with 4-byte slots
-0x001f9088	10	uint8_t[10]	g_ui_button_code_table	0x802c2 reads	Ten zero-extended button codes
+0x001f9078	4	ef_addr32	g_effect_samples	0x7fc05 pointer read	pointer to one sample handle per sound effect
+0x001f9088	10	uint8_t[10]	g_voice_kinds	0x802c2 reads	kind of sound on each of ten voices, 3 = rolling loop
 0x001f9095	1	uint8_t	g_ui_control_initialized	0x7fe22/0x7fe60	Release initialization latch
 0x001f9020	4	ef_addr32	g_ui_panel_config_ptr	0x803d5 reads	Passed to 0xd7158 in EBX
-0x001a53dc	1	uint8_t	g_ui_alternate_message	0x42548 reads	Selects two constant text messages
-0x00197c28	2	uint16_t	g_packet_2b_word	0x56984 reads	Packet 2b word at offset 7
-0x00197c2e	1	uint8_t	g_packet_2b_byte	0x56994 reads	Packet 2b byte at offset 9
+0x001a53dc	1	uint8_t	g_planner_mode	0x42548 reads	mission planner mode: 3 assignment, 5 tactical target
+0x00197c28	2	uint16_t	g_hit_shooter	0x56984 reads	unit that fired the hitting round
+0x00197c2e	1	uint8_t	g_hit_weapon	0x56994 reads	weapon type of the hit
 0x00420e10	1	uint8_t	g_ui_status_flag_a	0x82793 reads	First status formatter second argument
 0x00420a71	1	uint8_t	g_ui_status_flag_b	0x827d3 reads	Second status formatter second argument
 0x00420a72	1	uint8_t	g_ui_status_flag_c	0x827dc reads	Second status formatter first argument
@@ -177,10 +181,7 @@ addr	size	type	name	evidence	notes
 0x001a823a	4	uint32_t	g_position_bin_packed	0x66ac9 reads 0x66ad8 writes upper word	Overlapping word/dword pair
 0x00125847	1	uint8_t	g_tactical_action_enabled	0x741f7/0x7420a reads	Gates tactical action reporting
 0x0020f158	4	ef_addr32	g_ui_record_head	0x879cf read 0x879f8 write	List selection head
-0x0020f160	4	ef_addr32	g_ui_record_anchor	0x879e7/0x879fd reads	List splice anchor
-0x0020f164	4	ef_addr32	g_ui_record_end	0x879ed reads	List end sentinel
 0x0020f168	4	ef_addr32	g_ui_record_cursor	0x879c6 read 0x879e1 write	Rotating selection cursor
-0x002119f4	2	uint16_t	g_ui_record_pool_count	0x8f602 writes	Reset to zero
 0x002119e8	4	uint32_t	g_ui_record_pool_pointer	0x8f612 writes	Reset to zero
 0x001a6ce2	2	uint16_t	g_tactical_cross_radius	0x5dbcd reads	Radius pre-shifted by display mode
 0x0012d7b4	variable	ef_addr32[]	g_ui_active_record_slots	0x866ed reads	Null-terminated pointer array
@@ -200,7 +201,7 @@ addr	size	type	name	evidence	notes
 0x00121eb4	4	uint32_t	g_parser_input_offset	0xe7e7 clears	Token stream cache cursor
 0x00121ebc	4	guest_function_ptr	g_parser_text_allocator	0xe9a7 indirect call	Allocates strlen plus one for parser token
 0x00132f5c	44	ef_addr32[11]	g_parser_enum_names	0xe9cd reads	Eleven candidate text pointers
-0x001379c4	4	ef_addr32	g_parser_active_buffer	0xe713 reads 0xe739 clears	Optional owned parser buffer with +0a child
+0x001379c4	4	ef_addr32	g_current_mission	0xe713 reads 0xe739 clears	mission record: +4 mode, +0xa record pointer
 0x001976b0	variable	char[]	g_parser_input_text	0xe8ab reads	Command input buffer including whitespace and quote bytes
 0x00197abe	81	char[81]	g_parser_token_text	0xe8f2 writes	Eighty payload bytes plus trailing NUL
 0x00180c08	1	uint8_t	g_parser_initializer_byte	0xe7de reads	Initialization byte for input and token buffers
@@ -212,24 +213,21 @@ addr	size	type	name	evidence	notes
 0x0013336c	40	ef_addr32[10]	g_parser_enum_names_10	0xecf1 reads	Ten-name command enum dictionary
 0x00132c2c	76	ef_addr32[19]	g_parser_enum_names_19	0xed41 and b2d8c read	Nineteen-name command enum dictionary
 0x00197696	2	uint16_t	g_runtime_input_word_a	0xd531 reads	Copied to caller word A
-0x0019bb5e	2	uint16_t	g_runtime_input_word_b	0xd53b reads	Copied to caller word B, aliases grid index
 0x00121e8c	1	uint8_t	g_runtime_input_byte_c	0xd544 reads	Copied to caller byte C
 0x001a5904	4	ef_addr32	g_secondary_parser_text	0xf8fa reads 0xf90d clears	Optional allocated parser text
 0x00197c10	4	uint32_t	g_runtime_previous_tick	0x10669 reads 0x10673 writes	Wrapped millisecond tick
 0x00197c14	4	uint32_t	g_runtime_current_tick	0x10646 writes	Indirect tick result
 0x00197c24	2	int16_t	g_runtime_residual_x	0x106e4 writes	Position x modulo 2048 centered -1024
 0x00197c26	2	int16_t	g_runtime_residual_y	0x106ff writes	Position y modulo 2048 centered -1024
-0x00197c28	2	int16_t	g_runtime_heading	0x106b0 writes	Heading passed in AX
-0x00197c2a	2	int16_t	g_runtime_coarse_x	0x106bb writes	Signed x >>11
-0x00197c2c	2	int16_t	g_runtime_coarse_y	0x106c8 writes	Signed y >>11
-0x00197c2e	1	uint8_t	g_runtime_coordinate_code	0x10706 writes	Caller stack-byte code
+0x00197c2a	2	int16_t	g_hit_x	0x106bb writes	map x of the hit, >> 11
+0x00197c2c	2	int16_t	g_hit_z	0x106c8 writes	map z of the hit, >> 11
 0x00121ec6	1	uint8_t	g_runtime_coordinate_latch	0x106f5 clears; 0x121cf overlaps dword	First byte of indexed overlapping packed dword table at 0x121ec6
 0x00120cc6	4	ef_addr32	g_runtime_segment_base	0x606 reads	X-32 pointer conversion base
 0x00121fb4	1566	uint8_t[54][29]	g_runtime_slot_records	0x12178/0x12192 reads/writes	54 runtime callback rows at 29-byte stride; callback at +25
-0x00122880	2	uint16_t	g_runtime_active_slot_index	0x12181 writes	Current callback index
+0x00122880	2	uint16_t	g_current_button	0x12181 writes	button whose handler runs
 0x00122882	1	uint8_t	g_runtime_reinitializing_slots	0x12166/0x121ab writes	Global active-iteration gate
 0x0012288a	2	uint16_t	g_runtime_slot_generation	0x1216c resets	Generation counter cleared before slot iteration
-0x00121ed0	2	uint16_t	g_runtime_probe_latch	0x121ff writes	Constant 0x96 after guest pair query
+0x00121ed0	2	uint16_t	g_button_hover_time	0x121ff writes	ticks the pointer rests on a cockpit button
 0x001357b0	2	int16_t	g_dialog_active_index_count	0x4f6f5 reads	Signed bound for byte-index slot scan
 0x001a5510	variable	uint8_t[]	g_dialog_slot_indices	0x4f6c6 reads	Mapping loop byte index to active dialog slot
 0x001a553b	variable	uint8_t[]	g_dialog_slot_flags	0x4f6d1 reads 0x4f6dc clears	Per-slot active flag byte
@@ -350,21 +348,21 @@ addr	size	type	name	evidence	notes
 0x00132ac8	4	ef_addr32	g_page_request_scale_pointer	original a1590 ASM	points to signed word scaling request rate by percent
 0x00132ad4	4	ef_addr32	g_page_point_request_hook	original a1590 ASM	EAX points to18-byte request; AL acceptance result
 0x00416e40	78	ef_page_chain_record	g_page_chain_records	original a0018/a0228 ASM	first78-byte entry; table capacity unrecovered; position dwords at12/16/20 and rotation low words at36/40/44
-0x00146e52	2	uint16_t	g_script_queue_slot	original160329 ASM	live queue slot
-0x00148e58	1	uint8_t	g_script_queue_kind	original160329 ASM	parallel table base; 1-byte element stride, unchecked word slot
-0x00149658	1	uint8_t	g_script_queue_value	original160329 ASM	parallel table base; 1-byte element stride, unchecked word slot
-0x00149e58	1	uint8_t	g_script_queue_repeat	original160329 ASM	parallel table base; 1-byte element stride, unchecked word slot
-0x0014a658	1	uint8_t	g_script_queue_flags	original160329 ASM	parallel table base; 1-byte element stride, unchecked word slot
-0x0014ae58	2	uint16_t	g_script_queue_identifier	original160329 ASM	parallel table base; 2-byte element stride, unchecked word slot
-0x0014be58	2	uint16_t	g_script_queue_rotation_x	original160329 ASM	parallel table base; 2-byte element stride, unchecked word slot
-0x0014ce58	2	uint16_t	g_script_queue_rotation_y	original160329 ASM	parallel table base; 2-byte element stride, unchecked word slot
-0x0014de58	2	uint16_t	g_script_queue_rotation_z	original160329 ASM	parallel table base; 2-byte element stride, unchecked word slot
-0x0014ee58	2	uint16_t	g_script_queue_parameter	original160329 ASM	parallel table base; 2-byte element stride, unchecked word slot
-0x0014fe58	2	uint16_t	g_script_queue_length	original160329 ASM	parallel table base; 2-byte element stride, unchecked word slot
-0x00150e58	4	uint32_t	g_script_queue_world_x	original160329 ASM	parallel table base; 4-byte element stride, unchecked word slot
-0x00152e58	4	uint32_t	g_script_queue_world_y	original160329 ASM	parallel table base; 4-byte element stride, unchecked word slot
-0x00154e58	4	uint32_t	g_script_queue_world_z	original160329 ASM	parallel table base; 4-byte element stride, unchecked word slot
-0x00156e58	4	ef_addr32	g_script_queue_values	original160329 ASM	parallel table base; 4-byte element stride, unchecked word slot
+0x00146e52	2	uint16_t	g_render_queue_count	original160329 ASM	objects queued for drawing
+0x00148e58	1	uint8_t	g_render_queue_kind	original160329 ASM	object type or sprite colour, one byte per entry
+0x00149658	1	uint8_t	g_render_queue_frame	original160329 ASM	flags or sprite frame, one byte per entry
+0x00149e58	1	uint8_t	g_render_queue_repeat	original160329 ASM	one byte per entry
+0x0014a658	1	uint8_t	g_render_queue_flags	original160329 ASM	one byte per entry
+0x0014ae58	2	uint16_t	g_render_queue_identifier	original160329 ASM	one word per entry
+0x0014be58	2	uint16_t	g_render_queue_rotation_x	original160329 ASM	one word per entry
+0x0014ce58	2	uint16_t	g_render_queue_rotation_y	original160329 ASM	one word per entry
+0x0014de58	2	uint16_t	g_render_queue_rotation_z	original160329 ASM	one word per entry
+0x0014ee58	2	uint16_t	g_render_queue_page	original160329 ASM	one word per entry
+0x0014fe58	2	uint16_t	g_render_queue_depth	original160329 ASM	absolute high word of the camera z, one word per entry
+0x00150e58	4	uint32_t	g_render_queue_world_x	original160329 ASM	one dword per entry
+0x00152e58	4	uint32_t	g_render_queue_world_y	original160329 ASM	one dword per entry
+0x00154e58	4	uint32_t	g_render_queue_world_z	original160329 ASM	one dword per entry
+0x00156e58	4	ef_addr32	g_render_queue_values	original160329 ASM	one dword per entry
 0x00132b08	4	ef_addr32	g_quoted_string_table	original9da80 ASM	nonzero bypasses page-name initialization
 0x00417184	4	uint32_t	g_page_name_count	original9da80 ASM	live count used for parallel allocations
 0x00417180	4	ef_addr32	g_page_name_pointers	original9da80 ASM	parallel dword pointer table
@@ -383,7 +381,7 @@ addr	size	type	name	evidence	notes
 0x0013578e	1	uint8_t	g_comms_initialize_status	0xa3c18 original initialization accesses	Static recovery; docs/compiler-abi.md
 0x00135790	4	ef_addr32	g_comms_status_message	0xa3c18 original initialization accesses	Static recovery; docs/compiler-abi.md
 0x00135794	4	ef_addr32	g_comms_output_buffer	0xa3c18 original initialization accesses	Static recovery; docs/compiler-abi.md
-0x001357d4	2	uint16_t	g_comms_initial_counter	0xa3c18 original initialization accesses	Static recovery; docs/compiler-abi.md
+0x001357d4	2	uint16_t	g_serial_packet_errors	0xa3c18 original initialization accesses	packets with a wrong check sum
 0x001357d6	2	uint16_t	g_comms_initial_clock_dx	0xa3c18 original initialization accesses	Static recovery; docs/compiler-abi.md
 0x00136dd4	4	uint32_t	g_comms_initial_tick	0xa3c18 original initialization accesses	Static recovery; docs/compiler-abi.md
 0x0013581c	1	uint8_t	g_comms_initial_clock_dl	0xa3c18 original initialization accesses	Static recovery; docs/compiler-abi.md
@@ -433,7 +431,7 @@ addr	size	type	name	evidence	notes
 0x00161e18	2	int16_t	g_path_animation_delta	f36a4 original ASM	Cleared on either stop condition
 0x00161e1a	2	int16_t	g_path_animation_path_index	f36a4 original ASM	Read as signed high word of dword161e18 before drawing
 0x00464440	36	uint32_t[9]	g_rotation_matrix	e99b8 original ASM	Three columns; doubled low-dword products; destination may alias coefficients
-0x001631f4	4	uint32_t	g_small_glyph_stride	f25b0 original ASM	Captured at entry and restored after all six rows
+0x001631f4	4	uint32_t	g_raster_pitch	f25b0 original ASM	bytes per screen row
 0x00160cc4	384	uint8_t[64][6]	g_small_glyph_rows	f25b0 original ASM	Three low bits per row; caller masks to64 glyphs, callee indexing unchecked
 0x0015b744	4	uint32_t	g_video_width	d1d4d store; d1d5d reload	video startup row-table step
 0x0015b748	4	uint32_t	g_video_height	d1d42 store; d1d64 reload	video startup row-table count
@@ -443,9 +441,9 @@ addr	size	type	name	evidence	notes
 0x0015b74c	4	ef_addr32	g_video_present_callback	d1d9d indirect call with EAX zero	called after framebuffer clear
 0x0041eede	2	uint16_t	g_default_entry_override	aca15 gates default selection	nonzero suppresses selection
 0x0041eec0	4	uint32_t	g_default_entry_kind_state	aca1f reads high byte	high byte one/two chooses Plane2/Plane3; otherwise Plane1
-0x0041eedc	2	uint16_t	g_selected_named_entry	aca4d stores lookup result	reloaded unsigned for 25-byte table indexing
-0x0041eed4	2	uint16_t	g_selected_entry_field21	aca78 stores table word at +21	meaning not established
-0x0041eec8	2	uint16_t	g_selected_entry_field23	aca7f stores table word at +23	meaning not established
+0x0041eedc	2	uint16_t	g_cursor_index	aca4d stores lookup result	entry of the 25-byte mouse pointer table
+0x0041eed4	2	uint16_t	g_cursor_width	aca78 stores table word at +21	width of the mouse pointer picture
+0x0041eec8	2	uint16_t	g_cursor_height	aca7f stores table word at +23	height of the mouse pointer picture
 0x0041eea8	4	ef_addr32	g_ui_style_bitmap_source	ac10d reads before style bitmap store	reset copies into 1378dd
 0x0041eeac	4	uint32_t	g_ui_reset_state	ac123 clears after glyph rebuild	meaning otherwise unestablished
 0x0013725e	2	int16_t	g_ui_cursor_x	ac133 writes signed width/2 minus one	word-narrowed cursor coordinate
@@ -453,16 +451,16 @@ addr	size	type	name	evidence	notes
 0x0041f2e7	1	uint8_t	g_ui_reset_flag	ac152 sets before ac16c	meaning otherwise unestablished
 0x0041f833	1	uint8_t	g_key_scancode	ac15d clears after ac16c	last keyboard scancode, stored by the keyboard interrupt; pollers clear it and wait
 0x0041f2e6	1	uint8_t	g_ui_state_flag_41f2e6	ac163 clears after ac16c	also cleared by ac16c
-0x0041eeb6	2	uint16_t	g_ui_state_word_41eeb6	ac16c ordered reset or device query	neutral name where meaning unresolved
-0x0041eed8	2	uint16_t	g_ui_state_word_41eed8	ac16c ordered reset or device query	neutral name where meaning unresolved
-0x0041eed0	2	uint16_t	g_ui_state_word_41eed0	ac16c ordered reset or device query	neutral name where meaning unresolved
-0x0041eece	2	uint16_t	g_ui_state_word_41eece	ac16c ordered reset or device query	neutral name where meaning unresolved
+0x0041eeb6	2	uint16_t	g_gui_windows_defined	ac16c ordered reset or device query	windows defined so far
+0x0041eed8	2	uint16_t	g_gui_windows_counted	ac16c ordered reset or device query	windows found by the counting pass
+0x0041eed0	2	uint16_t	g_gui_entries_counted	ac16c ordered reset or device query	entries found by the counting pass
+0x0041eece	2	uint16_t	g_gui_entries_defined	ac16c ordered reset or device query	entries defined so far
 0x0041ecd0	4	uint32_t	g_ui_state_dword_41ecd0	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0041e960	336	uint8_t[]	g_ui_state_table_41e960	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0041f2e1	1	uint8_t	g_ui_pointer_device_enabled	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0041eeb0	2	int16_t	g_ui_discarded_motion	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0013725d	1	uint8_t	g_ui_state_byte_13725d	ac16c ordered reset or device query	neutral name where meaning unresolved
-0x0013725c	1	uint8_t	g_ui_state_byte_13725c	ac16c ordered reset or device query	neutral name where meaning unresolved
+0x0013725c	1	uint8_t	g_gui_direct_draw	ac16c ordered reset or device query	1: widgets draw straight to the screen
 0x0041f2e5	1	uint8_t	g_ui_state_byte_41f2e5	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0041f2e4	1	uint8_t	g_ui_state_byte_41f2e4	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0041ec18	4	uint32_t	g_ui_state_dword_41ec18	ac16c ordered reset or device query	neutral name where meaning unresolved
@@ -528,7 +526,7 @@ addr	size	type	name	evidence	notes
 0x0019e597	4	int32_t	g_sam_coverage_range	4d9be stores	10000..39999
 0x00121e44	2	uint16_t	g_difficulty_word	4d73/4d9b/4db3 word stores	same storage as g_difficulty; the byte above is cleared
 0x001f8fc8	13	uint8_t[13]	g_score_file_name	4dba movs of 11 bytes; 7c351.. movs up to 13	arcade score file or training mission file name
-0x0012584b	1	uint8_t	g_kots_lock	511a compares with 1; 5316/53c3/5474 store 1/2/3	kots play mode: 1 solo (base buttons ignored), 2 team, 3 bases
+0x0012584b	1	uint8_t	g_kots_mode	511a compares with 1; 5316/53c3/5474 store 1/2/3	kots play mode: 1 solo (base buttons ignored), 2 team, 3 bases
 0x00197098	variable	uint8_t[]	g_kots_base_side	5136/5154 read-modify-write	side 0/1 per base, wraps at 2
 0x0012584c	variable	uint8_t[]	g_kots_base_side_mirror	5144 increments, 5167 clears	advanced and reset together with g_kots_base_side
 0x00121e28	8	ef_addr32[2]	g_kots_side_labels	517a reads	side names GRUN/ROT
@@ -550,8 +548,6 @@ addr	size	type	name	evidence	notes
 0x0012bced	145 * count	ef_weapon_record[]	g_weapon_records	69c42/69cb0 picture-name reads	anchored at the picture names; record start may be earlier
 0x001f6f4a	2	int16_t	g_current_weapon	69c02 stores; read via dword 0x1f6f48 shifted 16	selected weapon record, 0 none
 0x001282d8	2	int16_t	g_weapon_page_flag	69d01 stores 1	meaning unknown
-0x001379a0	2	int16_t	g_flight_origin_x	430b8 reads	source position of the flight window
-0x001379a2	2	int16_t	g_flight_origin_y	430c9 reads	source position of the flight window
 0x00126580	2	int16_t	g_flight_window_x	430c3 stores; read via dword 0x12657e shifted 16	x + 8, minus 24 when past 23
 0x00126582	2	int16_t	g_flight_window_y	430cf stores	copied from the origin
 0x001a364b	1	uint8_t	g_performance_value	43141 reads, 4314d/4315a stores	shown as percent, lowered by 10 per close
@@ -737,7 +733,7 @@ addr	size	type	name	evidence	notes
 0x0015b770	4	uint32_t	g_view_latched_height	0xce328 store before fallthrough into 0xce354	viewport bounds or latched video dimensions
 0x00127d92	2	uint16_t	g_simulation_tick_step	0x29f71 unsigned zero gate; 0x2a03b unsigned load	frame step used in engagement rate divisor
 0x001264e2	1	uint8_t	g_combat_skill_level	0x2a073 zero-extended load; thresholds 3 and 6	combat skill band for engagement frequency
-0x0012dba0	2	uint16_t	g_scene_update_latch	0x94a74 original assembly	Cleared before selecting the tracked-camera target
+0x0012dba0	2	uint16_t	g_view_distance	0x94a74 original assembly	distance back along the view axis
 0x0012dba4	4	int32_t	g_scene_distance_packed	0x94a74 original assembly	Signed high word scales the camera offset
 0x0012dbec	36	int32_t[9]	g_scene_view_matrix	0x94a74 original assembly	Row-major fixed-point camera rotation
 0x002143c0	36	int32_t[9]	g_scene_subject_matrix	0x94a74 original assembly	Row-major fixed-point subject rotation
@@ -847,13 +843,13 @@ addr	size	type	name	evidence	notes
 0x0019724a	2	int16_t	g_info_heading	0x6460 sets from 0x66fc	displayed heading
 0x0019724c	2	uint16_t	g_info_waypoint_num	0x6460 sets and checks 0xff	display_wp_num of avionics.c GetStandardInfo
 0x0019724e	2	int16_t	g_info_percent	0x6460 sets; cleared by other setup code	percentage readout 0..100 from g_gauge_fraction
-0x00197250	2	uint16_t	g_info_target_id	0x6460 sets; game_helpers39 compares to owner+0x15	watched unit target id or 0xffff
+0x00197250	2	uint16_t	g_watched_side	0x6460 sets; game_helpers39 compares to owner+0x15	side of the watched unit's group, 0xffff for none
 0x00197255	1	uint8_t	g_info_radar_altitude	0x6460 sets	1 when g_info_altitude is above ground, 0 barometric
 0x001a6d1e	1	uint8_t	g_info_cockpit_mode	0x6460 compares and copies	last g_cockpit_mode seen by 0x6460
 0x0012814c	1	uint8_t	g_cockpit_mode	0x6460 reads; set to 3/4 elsewhere	cockpit mode; entering 3 adjusts runtime slots
 0x00127da8	1	uint8_t	g_linked_session	set when 0x125846 == 1	linked session flag; hides the target id in solo play
 0x001a30d0	8	double	g_gauge_fraction	0x6460 and 0x21e04 read	fraction shown as a 0..100 percentage
-0x001a5b30	8	double	g_link_range_scale	0x772d0 reads	scales the watched unit link range (20 * scale)
+0x001a5b30	8	double	g_frame_seconds	0x772d0 reads	length of the frame in seconds
 0x001a5a9a	1	uint8_t	g_mission_sections	0x52164 clears and checks	INIT: items seen: 1 waypoint file, 2 level file, 4 world type, 8 start position
 0x001a5a1c	5	uint8_t[5]	g_waypoint_extension	0x52164 sets to ".WAY"	waypoint file extension
 0x001a58b0	4	uint32_t	g_mission_file_block	0x52164 frees via 0xe2af4	arena block holding the loaded mission text
@@ -863,7 +859,7 @@ addr	size	type	name	evidence	notes
 0x0021448a	2	uint16_t	g_view_data_word	0x97064 clears	low word beside the view data page
 0x0021448c	2	int16_t	g_view_data_page	0x97064 passes to 0xa1a90	page holding the view data pairs
 0x0012dba2	6	int16_t[3]	g_view_offset	0x97064 sets or clears	view offset words from the camera view data
-0x0012dba8	12	int32_t[3]	g_view_motion	0x97064 clears	view motion
+0x0012dba8	12	int32_t[3]	g_eye_offset	0x97064 clears	offset from the tracked object to the eye
 0x0012dbc6	2	int16_t	g_view_shake_ticks	0x97064 counts down	remaining view shake steps
 0x0012dc7c	4	uint32_t	g_view_update_mode	0x97064 sets 0x200 around 0x9357c	scene update mode
 0x0019768c	2	int16_t	g_route_target_x	0xe490 sets	x of the first route slot with status 8
@@ -919,20 +915,20 @@ addr	size	type	name	evidence	notes
 0x001f88fa	1	uint8_t	g_palette_flash_level	0x76794 starts the blend at level 12	Frame display update.
 0x001fcae0	2	int16_t	g_flash_world_x	0x76745 projects the signed X	Frame display update.
 0x001fcae4	2	int16_t	g_flash_world_z	0x7674e projects the signed Z	Frame display update.
-0x00127d3c	2	int16_t	g_palette_index_x	0x767ae extracts the high word	Frame display update.
-0x00127d40	2	int16_t	g_palette_index_y	0x767a8 extracts the high word	Frame display update.
+0x00127d3c	2	int16_t	g_view_pitch	0x767ae extracts the high word	angle of the view matrix 0x1a5bc0, atan2(-m[5], horizontal length)
+0x00127d40	2	int16_t	g_view_roll	0x767a8 extracts the high word	roll word after pitch and heading
 0x001f88e0	4	int32_t	g_palette_last_position	759c7 caches	Last negated scene position for palette selection.
 0x001f88e4	4	uint32_t	g_palette_selected_bank	75b5c selects	Palette bank selected by the midpoint.
 0x001f88e8	2	uint16_t	g_palette_in_cloud	75ac0 sets	Whether the current camera is inside a cloud level.
 0x001f88ec	2	int16_t	g_cloud_marker_ticks	75a13 decrements	Positive values force a palette refresh while counting down.
 0x001f74e0	0x300	uint8_t[0x300]	g_frame_palette	75c15 blends into	Frame palette before its display upload.
 0x001a8242	2	int16_t	g_cockpit_tracked_unit	0x601c	Mode-six tracking unit.
-0x001a363c	1	uint8_t	g_cockpit_view_target_mode	0x601c	Coordinate source for the view target.
+0x001a363c	1	uint8_t	g_autopilot_mode	0x601c	autopilot mode
 0x001802d8	8	double	g_cockpit_view_scale	0x601c	Scale for cockpit view distances.
 0x00197253	1	uint8_t	g_watched_unit_matches_grid	0x601c	Whether the active row owns the watched unit.
 0x00197252	1	uint8_t	g_cockpit_mode_initialized	0x601c	Set after the first mode switch.
 0x001a3637	1	uint8_t	g_cockpit_tracking_active	0x601c	Set in cockpit mode six.
-0x001a363b	1	uint8_t	g_cockpit_update_view_target	0x601c	Enables view target refresh.
+0x001a363b	1	uint8_t	g_autopilot_engaged	0x601c	autopilot steers the aircraft
 0x001a30e0	8	double	g_cockpit_view_target_x	0x601c	View target X coordinate.
 0x001a30e8	8	double	g_cockpit_view_target_y	0x601c	View target Y coordinate.
 0x001a30f0	8	double	g_cockpit_view_target_z	0x601c	View target Z coordinate.
@@ -944,7 +940,7 @@ addr	size	type	name	evidence	notes
 0x00128138	2	int16_t	g_master_warning_delay	0x589e0 counts down	Minimum spacing for slot-zero warning cues.
 0x001f9099	1	uint8_t	g_low_value_warning_latched	0x58a7c reads and sets	Low-value warning has played.
 0x001f909a	1	uint8_t	g_unit_warning_latched	0x58add reads and sets	Watched-unit warning has played.
-0x001a30a0	8	double	g_warning_value	0x58a6b compares	Input to the one-shot low-value warning.
+0x001a30a0	8	double	g_fuel_remaining	0x58a6b compares	fuel, stored at unit +0x177; compared with the bingo limit
 0x00185e22	8	double	g_warning_value_minimum	0x58a71 compares	Threshold for the one-shot low-value warning.
 0x001a81ae	40	ef_cockpit_geometry	g_cockpit_geometry	0x5fefc	Cockpit geometry.
 0x001a7d20	4	int32_t	g_cockpit_extent_left	0x5fefc	Cockpit geometry.
@@ -1183,7 +1179,7 @@ addr	size	type	name	evidence	notes
 0x0018b0e4	11	const char[11]	g_dead_object_tally_dialog	0x98c01	deadobjtxt GUI tally dialog name
 0x000c8df0	64	struct arc_stream	g_renderer_arc_template	c976d copies 16 dwords	initial index stream for each arc
 0x0018f04e	8	double	g_renderer_arc_x_scale	c982e scales the cosine displacement	horizontal sign inversion
-0x0041eea0	4	ef_addr32	g_renderer_view_context	c9782 and c9829 read the context pointer	contains two pairs of screen offsets
+0x0041eea0	4	ef_addr32	g_gui_window	c9782 and c9829 read the context pointer	window being defined or drawn
 0x001f8d60	80	char[]	g_scenery_source_path	7ab45 copies the source path	rejoined with the shortened basename
 0x001f8db0	80	char[]	g_scenery_save_path	7ab95 builds the save path	basename and SAV extension only
 0x001f8e98	4	uint32_t	g_scenery_name_slot	7ab27 resets and 9de08 increments	next scenery name slot
@@ -1248,13 +1244,13 @@ addr	size	type	name	evidence	notes
 0x00184228	33	const char[]	g_flight_debug_fuel_format	4038d passes it to sprintf	fuel diagnostics row format
 0x0018424c	33	const char[]	g_flight_debug_intercept_format	403f7 passes it to sprintf	intercept row format
 0x00432198	8	double	g_sink_height_now	109753 and 1098a9	current altitude temporarily substituted by sink warning
-0x00432218	8	double	g_sink_height_before	109757 compares it	previous altitude
-0x00432800	8	double	g_sink_drive_a	10970d tests its bits	first drive input to the warning calculation
-0x00432810	8	double	g_sink_drive_b	109725 tests its bits	second drive input to the warning calculation
-0x004327c0	8	double	g_sink_factor	1097a4 stores it	sink warning factor
-0x004327f8	8	double	g_sink_hold_counter	109774 tests its bits	warning hold counter
-0x00433050	8	double	g_sink_factor_load	1097aa loads it	load divisor input
-0x00432a90	8	double	g_sink_factor_base	1097b6 divides it	factor correction numerator
+0x00432218	8	double	g_ground_speed	109757 compares it	length of the world velocity
+0x00432800	8	double	g_left_engine_output	10970d tests its bits	left engine output, 0 when off
+0x00432810	8	double	g_right_engine_output	109725 tests its bits	right engine output, 0 when off
+0x004327c0	8	double	g_throttle_demand	1097a4 stores it	demanded engine spool
+0x004327f8	8	double	g_reheat_level	109774 tests its bits	reheat share of the thrust
+0x00433050	8	double	g_total_mass	1097aa loads it	mass of aircraft, fuel and stores
+0x00432a90	8	double	g_body_force	1097b6 divides it	first component of the total force in body axes
 0x00433991	1	uint8_t	g_sink_warning_active	1098bb tests and 1098d7 clears it	sink warning latch
 0x00195040	8	const double	g_sink_minimum_height_multiplier	109768 multiplies by 2.0	substitute when current height is below previous height
 0x00195048	8	const double	g_sink_height_factor_scale	109798 multiplies by 0.01	altitude difference contribution
@@ -1332,8 +1328,8 @@ addr	size	type	name	evidence	notes
 0x00128599	variable	ef_chase_pitch_profile[]	g_chase_pitch_profiles	6e59c and 6e8d8 read settings by aircraft class	0xe5-byte aircraft profile stride
 0x001f70e0	8	double	g_chase_bank_angle	6ea76 writes the damped correction	chase bank
 0x001f6f68	8	double	g_chase_speed_pitch_integral	6e9b0 subtracts the speed-dependent pitch term	chase pitch integral
-0x001284cc	8	double	g_chase_attitude_bias	6ea64 reads the source of the bank offset	chase bank bias source
-0x001f7100	8	double	g_chase_distance	6e9b6 subtracts it from forward speed	chase distance
+0x001284cc	8	double	g_body_rate_q	6ea64 reads the source of the bank offset	pitch rate of the current object
+0x001f7100	8	double	g_speed_demand	6e9b6 subtracts it from forward speed	speed the current object should reach
 0x001f70d0	8	double	g_chase_grid_distance	6e59c uses it as the base chase distance	default distance for the grid chase view
 0x0012379c	8	double	g_grid_remembered_slot_height	8516c compares the previous slot value and records the next	remembered height of the active grid slot
 0x001a3108	8	double	g_grid_displayed_slot_height	8516c updates when the target mode permits it	displayed height of the active grid slot
@@ -1380,7 +1376,7 @@ addr	size	type	name	evidence	notes
 0x0018f320	8	double	g_campaign_event_weight	0xcafc8	Scale from event share to campaign record statistic
 0x00214549	1	uint8_t	g_tactical_angles_locked	0x5cbc8	Select the saved camera orientation and origin
 0x002117b0	12	int32_t[3]	g_tactical_view_origin	0x5cbc8	Three tactical camera coordinates
-0x00127d3e	2	int16_t	g_tactical_view_yaw	0x5cbc8	Tactical camera yaw word
+0x00127d3e	2	int16_t	g_view_heading	0x5cbc8	angle of the view matrix 0x1a5bc0, atan2(m[2], m[8])
 0x001a821c	4	ef_addr32	g_tactical_selected_object	0x5cbc8	Selected object position
 0x001a8210	4	ef_addr32	g_tactical_cursor_lock	0x5cbc8	Target reached by the cursor
 0x001282c5	1	uint8_t	g_tactical_panel_mode	0x5cbc8	Active tactical panel mode
@@ -1435,9 +1431,9 @@ addr	size	type	name	evidence	notes
 0x001fcef8	8	double	g_flight_thrust	0x8a318	Flight model thrust coefficient
 0x001fcf58	24	double[3]	g_flight_world_position	0x8a318	Integrated flight position
 0x001fcf88	24	double[3]	g_flight_target_position	0x8a318	Target position for aim vector calculation
-0x0012bc94	145	uint8_t[]	g_flight_model_rows	0x8a318	145-byte flight model rows with a mode byte at offset zero
+0x0012bc94	145	uint8_t[]	g_weapon_types	0x8a318	145-byte weapon type rows, guidance kind at +0
 0x001f7188	8	double	g_player_frame_seconds	0x6cc5c	Frame time used by the player flight model
-0x0012848c	8	double	g_player_speed_bias	0x6cc5c	Speed response bias
+0x0012848c	8	double	g_total_drag	0x6cc5c	drag: induced by lift demand plus parasite drag
 0x0012850c	8	double	g_player_speed_response	0x6cc5c	Damped speed response
 0x00128514	8	double	g_player_speed_response_limit	0x6cc5c	Nominal speed response limit
 0x0012851c	8	double	g_player_speed_response_reserve	0x6cc5c	Additional speed response reserve
@@ -1560,7 +1556,7 @@ addr	size	type	name	evidence	notes
 0x0019843a	2	uint16_t	g_key_left_brake	819b0 disassembly	key left brake
 0x0019843e	2	uint16_t	g_key_right_brake	819b0 disassembly	key right brake
 0x001a362e	1	uint8_t	g_brakes_forced	819b0 disassembly	brakes forced
-0x001a3110	8	double	g_player_trim_state	819b0 disassembly	player trim state
+0x001a3110	8	double	g_player_damage	819b0 disassembly	damage of the player's aircraft, 0 to 1
 0x001a3647	1	uint8_t	g_control_damping	819b0 disassembly	control damping
 0x00198200	512	ef_addr32	g_default_key_handlers	1a580 disassembly	default key handlers
 0x00198000	512	ef_addr32	g_alternate_key_handlers	1a580 disassembly	alternate key handlers
@@ -1940,12 +1936,12 @@ addr	size	type	name	evidence	notes
 0x004644b8	8	double	g_control_sample_angle	original control response 118b60	control sample angle
 0x00195634	8	const double	g_approach_angle_limit	original control response 118b60	approach angle limit
 0x0019564c	8	const double	g_approach_minimum_angle	original control response 118b60	approach minimum angle
-0x00432da0	8	double	g_control_dynamic_pressure	original control response 118b60	control dynamic pressure
-0x00432278	8	double	g_control_air_density	original control response 118b60	control air density
+0x00432da0	8	double	g_air_density	original control response 118b60	air density at the current altitude
+0x00432278	8	double	g_airspeed_squared	original control response 118b60	sum of the squared air velocity components
 0x00433058	8	double	g_control_reference_area	original control response 118b60	control reference area
 0x0019563c	8	const double	g_control_speed_scale	original control response 118b60	control speed scale
 0x00195644	8	const double	g_control_load_scale	original control response 118b60	control load scale
-0x00432c40	8	double	g_control_upper_bound	original control response 118b60	control upper bound
+0x00432c40	8	double	g_lift_coefficient_max	original control response 118b60	upper limit of the lift coefficient
 0x004328c8	8	double	g_control_upper_force	original control response 118b60	control upper force
 0x00433978	1	uint8_t	g_cancel_pitch_requested	original control response 118b60	cancel pitch requested
 0x00432170	8	double	g_control_cancel_speed	original control response 118b60	control cancel speed
@@ -1967,7 +1963,7 @@ addr	size	type	name	evidence	notes
 0x00432468	8	double	g_control_height_limit	original control response 118b60	control height limit
 0x0043398a	1	uint8_t	g_control_below_height_limit	original control response 118b60	control below height limit
 0x0019567c	8	const double	g_control_minimum_speed	original control response 118b60	control minimum speed
-0x00432200	8	double	g_control_speed	original control response 118b60	control speed
+0x00432200	8	double	g_airspeed	original control response 118b60	true airspeed, square root of g_airspeed_squared
 0x004328e8	8	double	g_control_saved_directional_demand	original control response 118b60	control saved directional demand
 0x00432998	8	double	g_control_directional_demand	original control response 118b60	control directional demand
 0x004328f0	8	double	g_control_saved_pitch_demand	original control response 118b60	control saved pitch demand
@@ -1982,7 +1978,7 @@ addr	size	type	name	evidence	notes
 0x00432c38	8	double	g_control_lift_response	original control response 118b60	control lift response
 0x00432cb0	8	double	g_control_measured_lift	original control response 118b60	control measured lift
 0x00432c68	8	double	g_control_target_lift	original control response 118b60	control target lift
-0x00432c28	8	double	g_control_lift_feedback	original control response 118b60	control lift feedback
+0x00432c28	8	double	g_angle_of_attack	original control response 118b60	angle of attack in radians
 0x00195684	8	const double	g_control_height_lift_scale	original control response 118b60	control height lift scale
 0x00432b28	8	double	g_control_lateral_gain	original control response 118b60	control lateral gain
 0x00432908	8	double	g_control_lateral_response	original control response 118b60	control lateral response
@@ -1994,7 +1990,7 @@ addr	size	type	name	evidence	notes
 0x00432980	8	double	g_control_pitch_moment	original control response 118b60	control pitch moment
 0x00432b20	8	double	g_control_lateral_base	original control response 118b60	control lateral base
 0x00432a40	8	double	g_control_lateral_reference	original control response 118b60	control lateral reference
-0x00432c48	8	double	g_control_coupling	original control response 118b60	control coupling
+0x00432c48	8	double	g_sideslip_angle	original control response 118b60	sideslip angle in radians
 0x00432b40	8	double	g_control_lateral_derivative	original control response 118b60	control lateral derivative
 0x00432ac0	8	double	g_control_lateral_trim	original control response 118b60	control lateral trim
 0x00432348	8	double	g_control_yaw_rate	original control response 118b60	control yaw rate
@@ -2015,7 +2011,7 @@ addr	size	type	name	evidence	notes
 0x00432880	8	double	g_control_lower_position	original control response 118b60	control lower position
 0x00432840	8	double	g_control_upper_position	original control response 118b60	control upper position
 0x00432c30	8	double	g_control_upper_offset	original control response 118b60	control upper offset
-0x00432ca8	8	double	g_control_lower_bound	original control response 118b60	control lower bound
+0x00432ca8	8	double	g_lift_coefficient_min	original control response 118b60	lower limit of the lift coefficient
 0x00432858	8	double	g_control_lower_force	original control response 118b60	control lower force
 0x00432838	8	double	g_control_lower_pitch_limit	original control response 118b60	control lower pitch limit
 0x00432888	8	double	g_control_upper_pitch_limit	original control response 118b60	control upper pitch limit
@@ -2033,9 +2029,9 @@ addr	size	type	name	evidence	notes
 0x0043397e	1	uint8_t	g_control_previous_dynamic_mode	original control response 118b60	control previous dynamic mode
 0x0019568c	8	const double	g_control_minimum_demand	original control response 118b60	control minimum demand
 0x0043397d	1	uint8_t	g_control_sink_check	original control response 118b60	control sink check
-0x00432ad8	8	double	g_control_sink_angle_limit	original control response 118b60	control sink angle limit
+0x00432ad8	8	double	g_mach_number	original control response 118b60	airspeed over speed of sound
 0x00432358	8	double	g_control_sink_angle	original control response 118b60	control sink angle
-0x00432d98	8	double	g_control_sink_scale	original control response 118b60	control sink scale
+0x00432d98	8	double	g_speed_of_sound	original control response 118b60	speed of sound at the current altitude
 0x00195694	8	const double	g_control_sink_height_scale	original control response 118b60	control sink height scale
 0x000b46c0	48	const double[6]	g_cap_orbit_shape_x	original CAP route b5fe8	CAP orbit longitudinal shape
 0x000b46f0	48	const double[6]	g_cap_orbit_shape_y	original CAP route b5fe8	CAP orbit lateral shape
@@ -2155,7 +2151,7 @@ addr	size	type	name	evidence	notes
 0x001f7000	8	double	g_target_route_range	original 6f758 ASM	Direct range to the target flight point
 0x001f7088	8	double	g_target_route_height	original 6f758 ASM	Desired altitude for target flight
 0x001f6fa8	8	double	g_target_route_course_bias	original 6f758 ASM	Heading bias for target flight
-0x004322c8	24	double[3]	g_contact_linear_velocity	original 11c584 ASM	Body velocity added to angular velocity at the contact point
+0x004322c8	24	double[3]	g_air_velocity	original 11c584 ASM	velocity relative to the air in body axes
 0x00433070	24	double[3]	g_contact_body_origin	original 11c584 ASM	Body reference origin for the contact arm
 0x00432c80	8	double	g_contact_profile_mix	original 11c584 ASM	Contact profile mix output
 0x001959d4	8	double	g_contact_density_scale	original 11c584 ASM	Scale applied to contact force density
@@ -2188,8 +2184,7 @@ addr	size	type	name	evidence	notes
 0x0012636e	14	int16_t[]	g_tactical_range_nm	3a3a8	Signed range presets in nautical miles
 0x00122888	1	uint8_t	g_tactical_compact_display	3a3a8	Use the moving-map projection
 0x00198438	2	int16_t	g_tactical_full_picture	3a3a8	Show contacts without coverage
-0x00122c52	1	uint8_t	g_tactical_highlight_unresolved	3a3a8	Mark contacts using grid positions
-0x00127da8	1	uint8_t	g_tactical_air_coverage_override	3a3a8	Allow air markers without AWACS coverage
+0x00122c52	1	uint8_t	g_debug_page	3a3a8	debug page shown by the mission loop; 1 also marks map cells
 0x001fcc63	3	uint8_t[]	g_tactical_awacs_by_side	3a3a8	AWACS coverage indexed by side
 0x001fcc66	3	uint8_t[]	g_tactical_jstars_by_side	3a3a8	JSTARS coverage indexed by side
 0x00183583	8	double	g_tactical_grid_to_world	3a3a8	Ground range coordinate conversion
@@ -2355,8 +2350,8 @@ addr	size	type	name	evidence	notes
 0x001fcc3e	2	int16_t	g_designator_point_x	83f3c	Tracked point on the page
 0x001fcc40	2	int16_t	g_designator_point_y	83f3c	Tracked point on the page
 0x001fcc42	1	uint8_t	g_designator_box_radius	83f3c, 84020	Half the size of the box
-0x001fcc48	1	uint8_t	g_saved_view_page_counter	83b38, 83b50	g_view_page_counter before the zoom
-0x0015912e	1	uint8_t	g_view_page_counter	83b38, 83b50	Scale of the 3D view
+0x001fcc48	1	uint8_t	g_saved_view_scale_shift	83b38, 83b50	g_view_scale_shift before the zoom
+0x0015912e	1	uint8_t	g_view_scale_shift	83b38, 83b50	scale of the 3D view as a shift count
 0x0012b4a4	2	int16_t	g_designator_scale_shift	839d0, 84020	Symbol scale: 1 in the high resolution
 0x00188c45	4	float	g_designator_miles_per_unit	841cc	Nautical miles per unit
 0x00188c28	6	char[6]	g_designator_miles_format	841cc	Range format
@@ -2501,7 +2496,7 @@ addr	size	type	name	evidence	notes
 0x0020f15c	4	ef_addr32	g_follow_target	0x87700, 0x95704	object the external camera follows
 0x0020f42c	4	ef_addr32	g_token_cursor	0x8b6e0	read position in the token list
 0x00211ae2	2	uint16_t	g_scene_scan_cursor	0x18a68, 0x92f10	object number the scene scan continues from
-0x00214486	1	uint8_t	g_previous_scene_control_code	0x91c98, 0x947c4	view mode to return to
+0x00214486	1	uint8_t	g_previous_view_mode	0x91c98, 0x947c4	view mode to return to
 0x0040c11c	4	int32_t	g_transfer_percent	0x985f4, 0x98658	progress shown in the transfer panel
 0x0040d02a	2	int16_t	g_tally_history_count	0x9b8a0	rows of the score history
 0x0040d1e8	4	ef_addr32	g_unpacked_resource	0x9ccb8, 0x9ce84	buffer of a compressed resource opened as a file

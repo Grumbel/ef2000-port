@@ -13,7 +13,7 @@ uint32_t find_special_slot_173c4(int16_t owner)
     int32_t offset;
 
     for (offset = 0; offset < 0xe; offset += 2) {
-        ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca) + (uint32_t)offset;
+        ef_addr32 record = g_group_table + (uint32_t)((int32_t)owner * 0xca) + (uint32_t)offset;
         uint32_t linked = EF_U16(record + 0x50u);
         ef_addr32 unit;
         int32_t slot;
@@ -53,10 +53,10 @@ void reset_loop_state_1d318(void)
     scan_nodes_near_unit_18a68();
     for (i = 0; i < 10; i++)
         refresh_tactical_indicator();
-    g_cockpit_update_view_target = 0;
+    g_autopilot_engaged = 0;
     EF_U16(0x0019844au) = 0;
     EF_U8(0x00198465u) = 0;
-    g_cockpit_view_target_mode = 0;
+    g_autopilot_mode = 0;
     EF_U16(0x0019844eu) = 0;
 }
 

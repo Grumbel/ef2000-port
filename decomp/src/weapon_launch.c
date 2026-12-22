@@ -5,14 +5,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FRAME_RATE 0x00127d92u
-#define SHOOTER 0x001f71bcu         /* the attacking object */
-#define SHOOTER_UNIT 0x001f71c8u    /* s16 unit index of the shooter */
-#define TARGET_RANGE 0x001f7000u
-#define TARGET_HEIGHT 0x001f7018u
 #define RANGE_UNIT 0x00182414u
 #define LOW_TARGET_HEIGHT 0x0018241cu
 #define DEGREES 0x00182424u
@@ -64,50 +60,50 @@ uint8_t should_fire_weapon_28ed8(uint8_t weapon)
     double bearing;
     uint8_t kind;
 
-    if (EF_U16(FRAME_RATE) == 0u)
+    if (g_simulation_tick_step == 0u)
         return 0;
-    if (random_below(25 / (int32_t)EF_U16(FRAME_RATE) + 1) != 0)
+    if (random_below(25 / (int32_t)g_simulation_tick_step + 1) != 0)
         return 0;
     record = WEAPON_TABLE + (uint32_t)weapon * WEAPON_SIZE;
-    if ((double)EF_S32(record + WEAPON_MAX_RANGE) * EF_F64(RANGE_UNIT) < EF_F64(TARGET_RANGE))
+    if ((double)EF_S32(record + WEAPON_MAX_RANGE) * EF_F64(RANGE_UNIT) < g_target_route_range)
         return 0;
-    if ((double)EF_S16(record + WEAPON_MIN_RANGE) * EF_F64(RANGE_UNIT) > EF_F64(TARGET_RANGE))
+    if ((double)EF_S16(record + WEAPON_MIN_RANGE) * EF_F64(RANGE_UNIT) > g_target_route_range)
         return 0;
-    shooter = EF_U32(SHOOTER);
+    shooter = g_current_object;
     if (filtered_object_has_link(EF_S16(shooter + OBJ_TARGET)) != 0u &&
         random_below(100) != 0 && weapon != WEAPON_GUN)
         return 0;
-    shooter = EF_U32(SHOOTER);
-    bearing = abs_double_b427c(unit_bearing_6a3e4((uint32_t)(int32_t)EF_S16(SHOOTER_UNIT),
+    shooter = g_current_object;
+    bearing = abs_double_b427c(unit_bearing_6a3e4((uint32_t)(int32_t)g_current_unit_index,
                                                   (uint32_t)(int32_t)EF_S16(shooter + OBJ_TARGET)));
-    if (is_dogfighter(EF_U8(EF_U32(SHOOTER) + OBJ_MODEL)) &&
+    if (is_dogfighter(EF_U8(g_current_object + OBJ_MODEL)) &&
         (weapon == WEAPON_SHORT_A || weapon == WEAPON_SHORT_B)) {
         if ((double)(random_below(50) + 51) * EF_F64(PERCENT) * EF_F64(DEGREES) < bearing)
             return 0;
         if ((double)(random_below(40) + 61) * EF_F64(PERCENT) * EF_F64(HEIGHT_UNIT) <
-            EF_F64(TARGET_HEIGHT))
+            g_tactical_target_angle)
             return 0;
     } else {
         kind = EF_U8(record + WEAPON_KIND);
         if (kind == KIND_HEAT_SEEKER) {
             if ((double)((random_below(50) + 51) / 100) * EF_F64(DEGREES) < bearing)
                 return 0;
-            if (EF_F64(TARGET_HEIGHT) > EF_F64(LOW_TARGET_HEIGHT))
+            if (g_tactical_target_angle > EF_F64(LOW_TARGET_HEIGHT))
                 return 0;
         } else if (kind == KIND_RADAR) {
-            if (EF_U8(EF_U32(SHOOTER) + OBJ_EVADING) != 0u && random_below(5) != 0)
+            if (EF_U8(g_current_object + OBJ_EVADING) != 0u && random_below(5) != 0)
                 return 0;
-            if (EF_F64(TARGET_HEIGHT) > EF_F64(LOW_TARGET_HEIGHT))
+            if (g_tactical_target_angle > EF_F64(LOW_TARGET_HEIGHT))
                 return 0;
         }
     }
-    shooter = EF_U32(SHOOTER);
+    shooter = g_current_object;
     if (EF_U16(shooter + OBJ_TARGET) == NO_TARGET)
         return 0;
     target = lookup_filtered_indexed_object(EF_S16(shooter + OBJ_TARGET));
-    if (target != 0u && setup_line_query_28aa8(target, EF_U32(SHOOTER), weapon) != 0u)
+    if (target != 0u && setup_line_query_28aa8(target, g_current_object, weapon) != 0u)
         return 0;
-    if (weapon_effective_range_28b80(EF_S16(EF_U32(SHOOTER) + OBJ_UNIT), (int16_t)weapon) < EF_F64(TARGET_RANGE))
+    if (weapon_effective_range_28b80(EF_S16(g_current_object + OBJ_UNIT), (int16_t)weapon) < g_target_route_range)
         return 0;
     return 1;
 }

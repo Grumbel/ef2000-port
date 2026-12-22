@@ -33,7 +33,7 @@ enum {
 
 static ef_addr32 row_record(int16_t row)
 {
-    return g_world_grid_base + (uint32_t)((int32_t)row * GRID_RECORD_SIZE);
+    return g_group_table + (uint32_t)((int32_t)row * GRID_RECORD_SIZE);
 }
 
 static ef_addr32 current_entry(ef_addr32 rec)
@@ -84,11 +84,11 @@ void refresh_row_target_857bc(int16_t row)
         return;
     }
 
-    if (row == g_active_grid_index) {
-        ef_addr32 own = row_record(g_active_grid_index);
+    if (row == g_active_group) {
+        ef_addr32 own = row_record(g_active_group);
 
         if ((int32_t)EF_U16(own + ROW_WATCHED_UNIT) == (int32_t)g_watched_unit && EF_U8(own + ROW_PLAYER_FLAG) == 1) {
-            advance_grid_clock_point_8516c(g_active_grid_index);
+            advance_grid_clock_point_8516c(g_active_group);
             return;
         }
     }

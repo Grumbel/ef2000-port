@@ -10,14 +10,11 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define REPLAY_WINDOW_OPEN   EF_U8(0x0012b052u)
 #define ENEMY_TYPES          0x0012afdcu   /* int16 unit type per enemy entry */
 #define ENEMY_ENTRIES        36
 #define TYPE_NAMES           0x00132dd0u   /* string pointer per unit type */
 #define FULL_ARMAMENT_TEXT   0x00131eebu
 #define MEDIUM_ALTITUDE_TEXT 0x00131f0bu
-#define GLOBAL_TEXT_SIZE     EF_U16(0x001f8fdcu)
-#define GLOBAL_TEXT_ID       EF_U16(0x001f8fd8u)
 #define CUSTOM_PENDING_A     EF_U8(0x001f9004u)
 #define CUSTOM_PENDING_B     EF_U8(0x001f9008u)
 #define SLOTS                5
@@ -52,7 +49,7 @@ void finish_enemy_selection_7ccdc(void)
 	g_page_value_updates_enabled = 1;
 	if (g_custom_player_mode == 1u)
 		activate_named(0x00187f74u);                          /* "network" */
-	if (REPLAY_WINDOW_OPEN != 0u)
+	if (g_sim_replay_window_open != 0u)
 		activate_named(0x00187f7cu);                          /* "replaywin" */
 
 	entry = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f88u), 0x00187c98u); /* "enemysel", "1" */
@@ -84,8 +81,8 @@ void finish_enemy_selection_7ccdc(void)
 	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188020u), ef_guest_address(text)); /* "slot5" */
 
 	enable_widget_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f88u), 0x00187c98u)); /* "enemysel", "1" */
-	GLOBAL_TEXT_ID = (uint16_t)call_9de08_9ddfc(0x00188028u);   /* "efa_glob" */
-	GLOBAL_TEXT_SIZE = 0xdac;
+	g_enemy_view_page = (uint16_t)call_9de08_9ddfc(0x00188028u);   /* "efa_glob" */
+	g_enemy_view_detail = 0xdac;
 	g_custom_slot = 0;
 	for (i = 0; i < SLOTS; ++i) {
 		g_custom_slot_type[i] = 0;

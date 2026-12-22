@@ -10,7 +10,7 @@
  * Sole caller f2644 masks glyph to six bits and advances X by four. */
 void draw_glyph_f25b0(uint8_t value, uint32_t x, uint32_t row, uint32_t glyph)
 {
-    uint32_t stride = g_small_glyph_stride;
+    uint32_t stride = g_raster_pitch;
     ef_addr32 pixel = g_raster_framebuffer;
     ef_addr32 source;
     uint32_t i;
@@ -31,5 +31,5 @@ void draw_glyph_f25b0(uint8_t value, uint32_t x, uint32_t row, uint32_t glyph)
         pixel += stride;
     }
     /* Preserve the original final write, even if pixels alias this field. */
-    g_small_glyph_stride = stride;
+    g_raster_pitch = stride;
 }

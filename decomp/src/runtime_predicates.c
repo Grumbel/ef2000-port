@@ -46,7 +46,7 @@ void reset_tactical_slots(void)
 {
     unsigned i;
     for (i = 0; i < 16; ++i) { g_tactical_slots[i] = 0xff; }
-    if (g_tactical_reset_mode == 0) { g_tactical_low_flag = 0; }
+    if (g_tactical_reset_mode == 0) { g_planner_flight_cursor = 0; }
 }
 
 /* 0x4dc98, 0x3d bytes. Starts at index one and changes only the first 8. */
@@ -54,8 +54,8 @@ void advance_first_tactical_status(void)
 {
     unsigned i;
     for (i = 1; i < 25; ++i) {
-        if (g_tactical_status_entries[i] == 8) {
-            g_tactical_status_entries[i] = 0x12;
+        if (g_waypoint_types[i] == 8) {
+            g_waypoint_types[i] = 0x12;
             g_tactical_status_changed = 0;
             return;
         }

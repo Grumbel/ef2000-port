@@ -9,9 +9,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define NETWORK_GAME      g_world_grid_mode         /* 0x127da9 */
-#define QUIT_REQUEST      EF_U16(0x00126518u)
-#define MISSION_ENDED     EF_U8(0x001a364du)
+#define NETWORK_GAME      g_network_game         /* 0x127da9 */
 
 #define TEXT_QUIT_PROGRAM 0x00181848u /* "Quit Program" */
 #define KEY_REDO          0x00181858u /* "REDO" */
@@ -34,7 +32,7 @@ static void request_quit(void)
 	if (NETWORK_GAME != 0)
 		announce_ready_56bdc();
 	else
-		QUIT_REQUEST = 1;
+		g_flight_finished = 1;
 }
 
 /* 0x19a80  size 0x138  Run the in-flight menu and act on the choice. */
@@ -56,7 +54,7 @@ void run_flight_menu_19a80(void)
 		set_latches_1371fc();
 		ui_release_all_controls();
 		request_quit();
-		MISSION_ENDED = 1;
+		g_mission_ended = 1;
 		break;
 	case CHOICE_REDO_OFF:
 		request_quit();

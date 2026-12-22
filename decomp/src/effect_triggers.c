@@ -7,8 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define ZONE_TABLE 0x0019bb58u /* pointer to 0xca-byte zone records */
-#define ZONE_COUNT 0x0019bb5cu /* int16 record count */
 #define ZONE_SIZE 0xcau
 #define ZONE_OBJECTS 6
 #define ZONE_REACH 0x300000
@@ -35,7 +33,7 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
             EF_U16(0x0012db6au) = 0x19;
     }
     zone = 0;
-    if ((int16_t)EF_U16(ZONE_COUNT) <= 0)
+    if ((int16_t)(uint16_t)g_unit_count <= 0)
         return;
     qx = x >> 8;
     qy = y >> 8;
@@ -43,21 +41,21 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
     do {
         uint32_t record = (uint32_t)((int32_t)zone * ZONE_SIZE);
 
-        if (EF_U8(EF_U32(ZONE_TABLE) + record + 0x20u) == 1) {
+        if (EF_U8(g_group_table + record + 0x20u) == 1) {
             for (slot = 0; slot < ZONE_OBJECTS; slot++) {
-                ef_addr32 entry = EF_U32(ZONE_TABLE) + record + (uint32_t)((int32_t)slot * 2);
+                ef_addr32 entry = g_group_table + record + (uint32_t)((int32_t)slot * 2);
                 ef_addr32 obj = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 0x50u));
                 int16_t player;
 
                 if (obj == 0 || (EF_U8(obj + 0x24u) & 8u) != 0)
                     continue;
-                advance_projectile_8de9c((int16_t)EF_U16(EF_U32(ZONE_TABLE) + record +
+                advance_projectile_8de9c((int16_t)EF_U16(g_group_table + record +
                                                           (uint32_t)((int32_t)slot * 2) + 0x50u));
                 if ((int32_t)abs_cf94a((int32_t)EF_U32(obj) - x) > ZONE_REACH)
                     continue;
                 if ((int32_t)abs_cf94a((int32_t)EF_U32(obj + 8u) - z) > ZONE_REACH)
                     continue;
-                entry = EF_U32(ZONE_TABLE) + record + (uint32_t)((int32_t)slot * 2);
+                entry = g_group_table + record + (uint32_t)((int32_t)slot * 2);
                 player = g_watched_unit;
                 if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player) {
                     EF_U32(0x001a3588u) = EF_U32(obj) << 8;
@@ -67,10 +65,10 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
                     EF_U32(0x001a3574u) = (uint32_t)(int32_t)(int16_t)EF_U16(obj + 0xeu);
                     EF_U32(0x001a3578u) = (uint32_t)(int32_t)(int16_t)EF_U16(obj + 0x10u);
                 }
-                entry = EF_U32(ZONE_TABLE) + record + (uint32_t)((int32_t)slot * 2);
+                entry = g_group_table + record + (uint32_t)((int32_t)slot * 2);
                 player = g_watched_unit;
                 if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player &&
-                    (g_scene_control_code == 0x0c || g_scene_control_code == 0x32))
+                    (g_view_mode == 0x0c || g_view_mode == 0x32))
                     continue;
                 if (scene_gate_allows((int32_t)EF_U32(obj + 4u)) == 0)
                     continue;
@@ -100,5 +98,5 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
             }
         }
         zone++;
-    } while (zone < (int16_t)EF_U16(ZONE_COUNT));
+    } while (zone < (int16_t)(uint16_t)g_unit_count);
 }

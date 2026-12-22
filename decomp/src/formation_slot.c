@@ -7,9 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define PLAYER_SIDE 0x001a666bu  /* byte */
-#define NETWORK_GAME 0x00127da9u /* byte */
-#define FORMATIONS_HELD 0x00126518u
 #define TARGET_X 0x001a1500u
 #define TARGET_Z 0x001a14fcu
 /* Formation layouts: 70 bytes per formation, ten 7-byte slots of x, y, z
@@ -41,13 +38,13 @@ void steer_formation_member_38284(int16_t index)
 
     if (node == 0u)
         return;
-    if ((uint16_t)EF_U8(PLAYER_SIDE) != EF_U16(node + 0x18u)) {
-        if (EF_U8(NETWORK_GAME) != 0u)
+    if ((uint16_t)g_local_player != EF_U16(node + 0x18u)) {
+        if (g_network_game != 0u)
             detach_parts_27348(node);
         return;
     }
     ctrl = EF_U32(node + 0x34u);
-    if (ctrl == 0u || EF_U8(ctrl) != 1u || EF_U16(FORMATIONS_HELD) != 0u)
+    if (ctrl == 0u || EF_U8(ctrl) != 1u || g_flight_finished != 0u)
         return;
     if ((EF_U8(node + 0x30u) & 3u) == 0u) {
         formation = (int16_t)EF_U8(ctrl + 0x25u);
@@ -98,6 +95,6 @@ void steer_formation_member_38284(int16_t index)
         set_object_target_26670((uint32_t)(int32_t)(int16_t)EF_U16(node + 0x16u), (uint32_t)x, (uint32_t)y,
                                 (uint32_t)z);
     }
-    if (EF_U8(NETWORK_GAME) == 1u && EF_U32(node + 0x12u) != 0u)
+    if (g_network_game == 1u && EF_U32(node + 0x12u) != 0u)
         send_object_block_54720((int16_t)EF_U16(node + 0x16u));
 }

@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 /* Per-frame camera dispatcher: one step of the view selected by
- * g_scene_control_code. */
+ * g_view_mode. */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
@@ -27,19 +27,14 @@
 #define LOCK_SUBJECT_B  EF_U8(0x00196fe8u)
 
 /* Key-view (0x5/0x6) and cockpit (0x0..0x8, 0x49) state. */
-#define KEY_VIEW_ACTIVE EF_U8(0x0019e5dfu)
 #define KEY_VIEW_KIND   EF_U8(0x0019e555u)
 #define KEY_VIEW_FLAG   EF_U8(0x0019e556u)
-#define KEY_VIEW_OBJECT EF_U32(0x0019e54du)
 #define KEY_VIEW_UNIT   EF_U32(0x0019e551u)
-#define KEY_VIEW_DONE   EF_U8(0x0019e5e1u)
 #define KEY_VIEW_X      EF_U32(0x0019e57eu)
 #define KEY_VIEW_Y      EF_U32(0x0019e582u)
 
 #define TRACKED_UNIT    EF_U32(0x001a8234u) /* signed high word: unit id, 0xff = none */
-#define TRACKED_OBJECT  EF_U32(0x001a821cu)
 #define TRACKED_OTHER   EF_U32(0x001a8210u)
-#define FOLLOW_TARGET   EF_U32(0x0020f15cu)
 #define FOLLOW_ENABLED  EF_U32(0x0020f154u)
 
 #define FOLLOW_DISTANCE EF_U32(0x0021433cu)
@@ -49,7 +44,6 @@
 #define LAST_PLAYER_Z   EF_U16(0x0021455cu)
 #define RETURN_MODE     EF_U8(0x00214486u)
 #define VIEW_TRANSITION EF_U8(0x00214547u)
-#define ANGLES_LOCKED   EF_U8(0x00214549u)
 #define SUBJECT_LOCKED  EF_U8(0x0021454au)
 
 #define NO_UNIT 0xff
@@ -89,13 +83,13 @@ static void take_subject_view_word(void)
 /* Fall back to the view stored in RETURN_MODE and dispatch again. */
 static void return_to_saved_mode(void)
 {
-	g_scene_control_code = RETURN_MODE;
+	g_view_mode = g_previous_view_mode;
 	g_scene_change_pending = 1;
 }
 
 static void request_mode(uint8_t mode)
 {
-	g_scene_control_code = mode;
+	g_view_mode = mode;
 	g_scene_change_pending = 1;
 }
 
@@ -103,7 +97,7 @@ static void request_mode(uint8_t mode)
 static void cockpit_view(void)
 {
 	SUBJECT_LOCKED = 1;
-	KEY_VIEW_ACTIVE = 1;
+	g_camera_view_keep_target_yaw = 1;
 	update_key_view_3122c();
 	request_scene_refresh();
 }
@@ -113,9 +107,9 @@ static void cockpit_view(void)
 static void aim_camera_at_follow_target(void)
 {
 	init_bounds_d0b68(CAMERA_MATRIX);
-	update_scene_angle_first(CAMERA_MATRIX, (uint16_t)(EF_U16(FOLLOW_TARGET + 0xeu) - 0x100u));
-	update_scene_angle_second(CAMERA_MATRIX, (uint16_t)(EF_U16(FOLLOW_TARGET + 0xcu) + 0x100u));
-	update_scene_angle_third(CAMERA_MATRIX, EF_U16(FOLLOW_TARGET + 0x10u));
+	update_scene_angle_first(CAMERA_MATRIX, (uint16_t)(EF_U16(g_follow_target + 0xeu) - 0x100u));
+	update_scene_angle_second(CAMERA_MATRIX, (uint16_t)(EF_U16(g_follow_target + 0xcu) + 0x100u));
+	update_scene_angle_third(CAMERA_MATRIX, EF_U16(g_follow_target + 0x10u));
 }
 
 static void start_follow_camera(ef_addr32 target)
@@ -145,16 +139,16 @@ static void place_camera_on_follow_target(ef_addr32 target)
 /* Missing follow target: reset the view matrix and leave in view 0x3d. */
 static void abandon_follow_camera(void)
 {
-	g_scene_update_latch = 0x14u;
+	g_view_distance = 0x14u;
 	init_bounds_d0b68(VIEW_MATRIX);
 	g_scene_change_pending = 1;
-	g_scene_control_code = 0x3d;
+	g_view_mode = 0x3d;
 }
 
 /* Views 0x37..0x3a, 0x41: subject-aligned camera plus a named scene entry. */
 static void subject_entry_view(ef_addr32 entry, int clear_offset)
 {
-	g_scene_event_armed = 1;
+	g_view_snap_frames = 1;
 	init_bounds_d0b68(CAMERA_MATRIX);
 	update_scene_angle_first(CAMERA_MATRIX, EF_U16(g_scene_subject + 0xeu));
 	update_scene_angle_second(CAMERA_MATRIX, EF_U16(g_scene_subject + 0xcu));
@@ -167,7 +161,7 @@ static void subject_entry_view(ef_addr32 entry, int clear_offset)
 
 static void tracked_camera_view(void)
 {
-	ANGLES_LOCKED = 1;
+	g_tactical_angles_locked = 1;
 	g_view_offset[2] = 0;
 	update_tracked_camera_94a74();
 	request_scene_refresh();
@@ -185,9 +179,9 @@ static void player_angle_view(void)
 	subject = g_scene_subject;
 	set_scene_input_triplet((int32_t)(EF_U32(subject) << 8), (int32_t)(EF_U32(subject + 4u) << 8),
 	                        (int32_t)(EF_U32(subject + 8u) << 8));
-	g_scene_query_pair[0] = (ef_addr32)(EF_S32(subject) >> 8);
-	g_scene_gate_limit = EF_S32(subject + 4u) >> 8;
-	g_scene_query_pair[1] = (ef_addr32)(EF_S32(subject + 8u) >> 8);
+	g_camera_ground_position[0] = (ef_addr32)(EF_S32(subject) >> 8);
+	g_camera_height = EF_S32(subject + 4u) >> 8;
+	g_camera_ground_position[1] = (ef_addr32)(EF_S32(subject + 8u) >> 8);
 	select_page_layout_9dfc0(subject_field_id(subject, 0x1eu), (uint16_t)(EF_S32(subject) >> 8),
 	                         (uint16_t)(EF_S32(subject + 4u) >> 8), (uint16_t)(EF_S32(subject + 8u) >> 8));
 	request_scene_refresh();
@@ -201,28 +195,28 @@ static void flyby_view(void)
 
 	set_view_shift_dc334(0xffffffffu, 0xffffffffu);
 	request_scene_refresh();
-	target = FOLLOW_TARGET;
+	target = g_follow_target;
 	if (target == 0u) {
 		request_mode(0x0f);
 		return;
 	}
-	g_scene_query_pair[0] = (ef_addr32)((EF_S32(target) >> 8) + (g_view_motion[0] >> 16));
-	g_scene_gate_limit = (EF_S32(target + 4u) >> 8) + (g_view_motion[1] >> 16);
-	g_scene_query_pair[1] = (ef_addr32)((EF_S32(target + 8u) >> 8) + (g_view_motion[2] >> 16));
+	g_camera_ground_position[0] = (ef_addr32)((EF_S32(target) >> 8) + (g_eye_offset[0] >> 16));
+	g_camera_height = (EF_S32(target + 4u) >> 8) + (g_eye_offset[1] >> 16);
+	g_camera_ground_position[1] = (ef_addr32)((EF_S32(target + 8u) >> 8) + (g_eye_offset[2] >> 16));
 	eye[0] = EF_S32(target);
 	eye[1] = EF_S32(target + 4u);
 	eye[2] = EF_S32(target + 8u);
 	advance_position_cef3c(ef_guest_address(eye), target + 0xcu, EF_U32(target + 0x26u) * 0x32u);
-	if (scene_metric_reaches_threshold((int32_t)g_scene_query_pair[0], g_scene_gate_limit) == 0u) {
-		g_scene_gate_limit = scene_metric_remaining();
-		eye[1] = (int32_t)((uint32_t)g_scene_gate_limit << 8);
+	if (scene_metric_reaches_threshold((int32_t)g_camera_ground_position[0], g_camera_height) == 0u) {
+		g_camera_height = scene_metric_remaining();
+		eye[1] = (int32_t)((uint32_t)g_camera_height << 8);
 	}
 	set_scene_input_triplet((int32_t)((uint32_t)eye[0] << 8), (int32_t)((uint32_t)eye[1] << 8),
 	                        (int32_t)((uint32_t)eye[2] << 8));
-	target = FOLLOW_TARGET;
+	target = g_follow_target;
 	set_scene_angles((int16_t)(-EF_U16(target + 0xcu)), (int16_t)(-EF_U16(target + 0xeu)),
 	                 (int16_t)(-EF_U16(target + 0x10u)));
-	target = FOLLOW_TARGET;
+	target = g_follow_target;
 	guest_fn_d86e0_x((uint16_t)(-EF_U16(target + 0xcu)), (uint16_t)(-EF_U16(target + 0x10u)));
 }
 
@@ -231,26 +225,26 @@ static void key_view_countdown(void)
 {
 	ef_addr32 target;
 
-	KEY_VIEW_ACTIVE = 1;
-	target = FOLLOW_TARGET;
+	g_camera_view_keep_target_yaw = 1;
+	target = g_follow_target;
 	if (target != 0u) {
 		MODE6_TIMER = 0xc8u;
-		KEY_VIEW_OBJECT = target;
+		g_camera_view_subject = target;
 		KEY_VIEW_KIND = 5;
 	} else {
 		uint16_t timer = (uint16_t)(MODE6_TIMER - g_simulation_tick_step);
 
-		KEY_VIEW_DONE = 0;
+		g_key_view_track_selected[0] = 0;
 		KEY_VIEW_X += 0xfau;
 		MODE6_TIMER = timer;
 		KEY_VIEW_Y -= 0xfau;
 		if ((int16_t)timer < 0) {
 			MODE6_TIMER = 0u;
-			KEY_VIEW_DONE = 1;
+			g_key_view_track_selected[0] = 1;
 			KEY_VIEW_KIND = 1;
-			KEY_VIEW_OBJECT = lookup_filtered_indexed_object(high_word(g_grid_secondary_selector));
+			g_camera_view_subject = lookup_filtered_indexed_object(g_watched_unit);
 			select_key_view_f8_32b90();
-			g_scene_control_code = 5;
+			g_view_mode = 5;
 		}
 	}
 	SUBJECT_LOCKED = 1;
@@ -269,7 +263,7 @@ static void position_bin_view(void)
 		if (object != 0u) {
 			int32_t cell = (int32_t)subject_field_id(object, 0x26u) * 0xca;
 
-			if (EF_U8(g_world_grid_base + (uint32_t)cell + 0x20u) == 0u ||
+			if (EF_U8(g_group_table + (uint32_t)cell + 0x20u) == 0u ||
 			    (EF_U8(object + 0x24u) & 0x08u) != 0u)
 				update_position_bin();
 		}
@@ -294,7 +288,7 @@ static void position_bin_navigation_view(void)
 		if (object != 0u) {
 			int32_t cell = (int32_t)subject_field_id(object, 0x26u) * 0xca;
 
-			navigate = EF_U8(g_world_grid_base + (uint32_t)cell + 0x20u) != 0u &&
+			navigate = EF_U8(g_group_table + (uint32_t)cell + 0x20u) != 0u &&
 			           (EF_U8(object + 0x24u) & 0x08u) == 0u &&
 			           EF_U16(object + 0x146u) != NO_UNIT;
 		}
@@ -332,8 +326,8 @@ static void tracked_pair_view(void)
 {
 	if (high_word(TRACKED_UNIT) != NO_UNIT) {
 		pair_with_target_948c4(high_word(TRACKED_UNIT));
-	} else if (TRACKED_OBJECT != 0u) {
-		update_view_94880(TRACKED_OBJECT);
+	} else if (g_tactical_selected_object != 0u) {
+		update_view_94880(g_tactical_selected_object);
 	} else if (TRACKED_OTHER != 0u) {
 		update_view_94880(TRACKED_OTHER);
 	} else {
@@ -346,8 +340,8 @@ static void tracked_camera_load_view(void)
 {
 	if (high_word(TRACKED_UNIT) != NO_UNIT)
 		load_camera_92e30((uint32_t)(int32_t)high_word(TRACKED_UNIT));
-	else if (TRACKED_OBJECT != 0u)
-		load_object_view_92c28(TRACKED_OBJECT);
+	else if (g_tactical_selected_object != 0u)
+		load_object_view_92c28(g_tactical_selected_object);
 	else if (TRACKED_OTHER != 0u)
 		load_object_view_92c28(TRACKED_OTHER);
 	else if (REPLAY_FLAG != 0u)
@@ -362,7 +356,7 @@ static int16_t subject_partner_unit(ef_addr32 object)
 {
 	if (subject_field_id(object, 0x41u) != NO_UNIT)
 		return subject_field_id(object, 0x41u);
-	return (int16_t)FALLBACK_UNIT;
+	return (int16_t)g_view_member_index;
 }
 
 /* Dispatch one view; returns 0 when the frame ends without the tail. */
@@ -370,20 +364,20 @@ static int dispatch_view(void)
 {
 	ef_addr32 object;
 
-	switch (g_scene_control_code) {
+	switch (g_view_mode) {
 	case 0x00: case 0x01: case 0x02: case 0x03: case 0x04: case 0x08: case 0x49:
 		cockpit_view();
 		break;
 	case 0x05:
-		KEY_VIEW_ACTIVE = 1;
-		object = FOLLOW_TARGET;
+		g_camera_view_keep_target_yaw = 1;
+		object = g_follow_target;
 		if (object != 0u) {
 			KEY_VIEW_KIND = 5;
-			KEY_VIEW_OBJECT = object;
+			g_camera_view_subject = object;
 			KEY_VIEW_FLAG = 1;
-			KEY_VIEW_UNIT = lookup_filtered_indexed_object(high_word(g_grid_secondary_selector));
+			KEY_VIEW_UNIT = lookup_filtered_indexed_object(g_watched_unit);
 			call_32c04_182af8();
-			g_scene_control_code = 6;
+			g_view_mode = 6;
 		}
 		SUBJECT_LOCKED = 1;
 		update_key_view_3122c();
@@ -393,23 +387,23 @@ static int dispatch_view(void)
 		key_view_countdown();
 		break;
 	case 0x30:
-		ANGLES_LOCKED = 1;
+		g_tactical_angles_locked = 1;
 		init_scene_angles_93e58();
 		break;
 	case 0x46:
-		ANGLES_LOCKED = 1;
+		g_tactical_angles_locked = 1;
 		reset_angle_limits_93f44();
 		break;
 	case 0x47:
-		ANGLES_LOCKED = 1;
+		g_tactical_angles_locked = 1;
 		init_scene_angles_94000();
 		break;
 	case 0x29:
 		clear_view_offset();
 		init_bounds_d0b68(VIEW_MATRIX);
 		update_scene_angle_first(VIEW_MATRIX, 0x8000u);
-		g_scene_event_armed = 1;
-		g_scene_update_latch = 0u;
+		g_view_snap_frames = 1;
+		g_view_distance = 0u;
 		SCENE_ANGLE_WORD = (uint16_t)forward_pair_d13dc(VIEW_MATRIX);
 		update_offset_camera_93a8c();
 		request_scene_refresh();
@@ -431,19 +425,19 @@ static int dispatch_view(void)
 		rebuild_angle_record_rev_94370();
 		break;
 	case 0x12:
-		ANGLES_LOCKED = 1;
+		g_tactical_angles_locked = 1;
 		clear_view_offset();
 		reset_scene_update_94194();
 		break;
 	case 0x3c:
-		object = lookup_filtered_indexed_object(high_word(g_grid_secondary_selector));
+		object = lookup_filtered_indexed_object(g_watched_unit);
 		clear_view_offset();
 		if (object != 0u)
 			g_scene_subject = lookup_filtered_indexed_object(subject_field_id(object, 0x41u));
 		reset_scene_update_94194();
 		break;
 	case 0x35:
-		ANGLES_LOCKED = 1;
+		g_tactical_angles_locked = 1;
 		clear_view_offset();
 		reset_scene_update_941bc();
 		break;
@@ -458,7 +452,7 @@ static int dispatch_view(void)
 		copy_subject_position();
 		clear_view_offset();
 		apply_rotated_offset_95bf4();
-		if (g_scene_control_code == 0x0d)
+		if (g_view_mode == 0x0d)
 			copy_record9_d0858(CAMERA_MATRIX, PLAYER_ROTATION);
 		else
 			init_bounds_d0b68(CAMERA_MATRIX);
@@ -478,7 +472,7 @@ static int dispatch_view(void)
 		break;
 	}
 	case 0x44:
-		object = FOLLOW_TARGET;
+		object = g_follow_target;
 		if (object == 0u) {
 			abandon_follow_camera();
 			return 0;
@@ -491,7 +485,7 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x43:
-		object = FOLLOW_TARGET;
+		object = g_follow_target;
 		if (object == 0u) {
 			abandon_follow_camera();
 			return 0;
@@ -517,9 +511,9 @@ static int dispatch_view(void)
 		break;
 	case 0x2c:
 	case 0x3b:
-		object = lookup_filtered_indexed_object(high_word(g_grid_secondary_selector));
+		object = lookup_filtered_indexed_object(g_watched_unit);
 		if (object != 0u) {
-			if (g_scene_control_code == 0x2c)
+			if (g_view_mode == 0x2c)
 				look_from_player_94830(subject_partner_unit(object));
 			else
 				look_at_unit_947c4(subject_partner_unit(object));
@@ -531,7 +525,7 @@ static int dispatch_view(void)
 		tracked_navigation_view();
 		break;
 	case 0x48:
-		if (high_word(TRACKED_UNIT) != NO_UNIT || TRACKED_OBJECT != 0u)
+		if (high_word(TRACKED_UNIT) != NO_UNIT || g_tactical_selected_object != 0u)
 			look_at_target_94a1c(high_word(TRACKED_UNIT));
 		else
 			return_to_saved_mode();
@@ -560,7 +554,7 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x2a:
-		g_scene_update_latch = 0x1f4u;
+		g_view_distance = 0x1f4u;
 		latch_scene_camera_944f4();
 		break;
 	case 0x13: case 0x14: case 0x15: case 0x16: case 0x17:
@@ -568,7 +562,7 @@ static int dispatch_view(void)
 		break;
 	case 0x18:
 		if (FOLLOW_ENABLED != 0u) {
-			ANGLES_LOCKED = 1;
+			g_tactical_angles_locked = 1;
 			g_view_offset[2] = 0;
 			update_tracked_camera_94a74();
 		} else {
@@ -577,7 +571,7 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x36:
-		ANGLES_LOCKED = 1;
+		g_tactical_angles_locked = 1;
 		g_view_offset[2] = 0;
 		reset_scene_words_and_update();
 		request_scene_refresh();
@@ -646,7 +640,7 @@ static void track_player_motion(void)
 
 /* 0x95e58, 4618 bytes. One frame of the external camera. Looks up the
  * scene subject (falling back to view 0x3e when it is gone), then runs
- * the handler of view g_scene_control_code. A handler that switches view
+ * the handler of view g_view_mode. A handler that switches view
  * sets g_scene_change_pending and the new view runs in the same frame;
  * after a second switch the loop forces view 0x35. Views 0x43/0x44
  * without a follow target return at once; otherwise the player's motion
@@ -662,17 +656,17 @@ void scene_view_dispatch_95e58(void)
 		init_bounds_d0b68(VIEW_MATRIX);
 		update_scene_angle_second(VIEW_MATRIX, 0x1000u);
 	}
-	g_scene_subject = lookup_filtered_indexed_object(high_word(g_grid_secondary_selector));
+	g_scene_subject = lookup_filtered_indexed_object(g_watched_unit);
 	if (g_scene_subject == 0u) {
-		mode = g_scene_control_code;
+		mode = g_view_mode;
 		if (mode != 0x3e && mode != 0x09 && LOCK_SUBJECT_A == 0u && LOCK_SUBJECT_B == 0u)
-			g_scene_control_code = 0x3e;
+			g_view_mode = 0x3e;
 	}
 	SUBJECT_LOCKED = 0;
-	ANGLES_LOCKED = 0;
+	g_tactical_angles_locked = 0;
 	g_view_data_word = REPLAY_FLAG != 0u ? 100u : 10u;
 	VIEW_TRANSITION = 1;
-	if (g_scene_control_code == 0x30)
+	if (g_view_mode == 0x30)
 		enter_mode_1a358(0x3e99999au); /* 0.3f */
 	else
 		leave_mode_1a390();
@@ -680,23 +674,23 @@ void scene_view_dispatch_95e58(void)
 	g_scene_change_pending = 0;
 	do {
 		if (redispatched != 0)
-			g_scene_control_code = 0x35;
+			g_view_mode = 0x35;
 		if (g_scene_change_pending != 0) {
 			redispatched = 1;
 			g_scene_change_pending = 0;
 		}
-		if (g_scene_control_code != 0x49)
+		if (g_view_mode != 0x49)
 			LOCK_SUBJECT_B = 0;
 		if (!dispatch_view())
 			return;
 	} while (g_scene_change_pending != 0);
 
-	mode = g_scene_control_code;
+	mode = g_view_mode;
 	if (mode != 0x0d && mode != 0x32)
 		track_player_motion();
 	if (VIEW_TRANSITION != 0u)
 		step_view_transition_913dc(0xff, 4);
-	g_scene_event_armed = 0;
+	g_view_snap_frames = 0;
 }
 
 enum {
@@ -733,11 +727,11 @@ void start_selected_scene_transition(void)
     if ((uint16_t)selected_unit_visible_1b52c() == 0)
         update_position_bin();
     if ((uint16_t)selected_unit_visible_1b52c() == 0 ||
-        (g_linked_session != 0 && g_kots_lock == 3))
+        (g_linked_session != 0 && g_kots_mode == 3))
         return;
 
     mode = g_scene_requested_mode;
-    if ((uint8_t)mode == g_scene_control_code) {
+    if ((uint8_t)mode == g_view_mode) {
         switch (mode) {
         case SCENE_MODE_FIXED:
             g_scene_requested_mode = SCENE_MODE_TRACKED;
@@ -759,20 +753,20 @@ void start_selected_scene_transition(void)
     case SCENE_MODE_ALTERNATE:
         break;
     case SCENE_MODE_TRACKED:
-        g_scene_update_latch = 20;
+        g_view_distance = 20;
         if (watched != 0)
-            g_scene_update_latch = (uint16_t)scene_lookup_named_word(EF_S16(watched + 0x20u));
-        if (g_scene_update_latch == 0)
-            g_scene_update_latch = 20;
-        delay = g_scene_update_latch;
+            g_view_distance = (uint16_t)scene_lookup_named_word(EF_S16(watched + 0x20u));
+        if (g_view_distance == 0)
+            g_view_distance = 20;
+        delay = g_view_distance;
         break;
     default:
         return;
     }
 
-    g_scene_update_latch = delay;
+    g_view_distance = delay;
     g_scene_transition_ticks = delay;
-    g_scene_event_armed = 1;
+    g_view_snap_frames = 1;
     record_scene_event(mode);
     if (mode == SCENE_MODE_FIXED) {
         ef_addr32 matrix = VIEW_MATRIX;

@@ -71,7 +71,7 @@ static int32_t project_outline(int16_t coordinate, int16_t offset, const outline
 void draw_scaled_outline_c9a98(uint32_t color, uint32_t first_y, uint32_t first_x,
                               uint32_t second_y, uint32_t second_x)
 {
-    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    const outline_view *view = ef_guest_memory_ptr(g_gui_window);
     uint32_t marker = (uint8_t)color;
     int16_t y_offset;
     int16_t x_offset;
@@ -92,19 +92,19 @@ void draw_scaled_outline_c9a98(uint32_t color, uint32_t first_y, uint32_t first_
     far_x = project_outline((int16_t)second_x, x_offset, view);
     draw_tactical_line(far_x, near_y, near_x, near_y, marker);
 
-    view = ef_guest_memory_ptr(g_renderer_view_context);
+    view = ef_guest_memory_ptr(g_gui_window);
     near_y = project_outline((int16_t)first_y, y_offset, view);
     far_x = project_outline((int16_t)second_x, x_offset, view);
     far_y = project_outline((int16_t)second_y, y_offset, view);
     draw_tactical_line(far_x, far_y, far_x, near_y, marker);
 
-    view = ef_guest_memory_ptr(g_renderer_view_context);
+    view = ef_guest_memory_ptr(g_gui_window);
     far_y = project_outline((int16_t)second_y, y_offset, view);
     far_x = project_outline((int16_t)second_x, x_offset, view);
     near_x = project_outline((int16_t)first_x, x_offset, view);
     draw_tactical_line(near_x, far_y, far_x, far_y, marker);
 
-    view = ef_guest_memory_ptr(g_renderer_view_context);
+    view = ef_guest_memory_ptr(g_gui_window);
     far_y = project_outline((int16_t)second_y, y_offset, view);
     near_x = project_outline((int16_t)first_x, x_offset, view);
     near_y = project_outline((int16_t)first_y, y_offset, view);
@@ -149,7 +149,7 @@ static int32_t project_centered(int16_t coordinate, int16_t offset, int32_t half
 void draw_centered_outline_c9cac(uint32_t color, uint32_t center_y, uint32_t center_x,
                                 uint32_t height, uint32_t width)
 {
-    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    const outline_view *view = ef_guest_memory_ptr(g_gui_window);
     uint32_t marker = (uint8_t)color;
     int32_t half_height = (int16_t)height / 2;
     int32_t half_width = (int16_t)width / 2;
@@ -171,19 +171,19 @@ void draw_centered_outline_c9cac(uint32_t color, uint32_t center_y, uint32_t cen
     right = project_centered((int16_t)center_x, x_offset, half_width, view);
     draw_tactical_line(right, top, left, top, marker);
 
-    view = ef_guest_memory_ptr(g_renderer_view_context);
+    view = ef_guest_memory_ptr(g_gui_window);
     top = project_centered((int16_t)center_y, y_offset, -half_height, view);
     right = project_centered((int16_t)center_x, x_offset, half_width, view);
     bottom = project_centered((int16_t)center_y, y_offset, half_height, view);
     draw_tactical_line(right, bottom, right, top, marker);
 
-    view = ef_guest_memory_ptr(g_renderer_view_context);
+    view = ef_guest_memory_ptr(g_gui_window);
     bottom = project_centered((int16_t)center_y, y_offset, half_height, view);
     right = project_centered((int16_t)center_x, x_offset, half_width, view);
     left = project_centered((int16_t)center_x, x_offset, -half_width, view);
     draw_tactical_line(left, bottom, right, bottom, marker);
 
-    view = ef_guest_memory_ptr(g_renderer_view_context);
+    view = ef_guest_memory_ptr(g_gui_window);
     bottom = project_centered((int16_t)center_y, y_offset, half_height, view);
     left = project_centered((int16_t)center_x, x_offset, -half_width, view);
     top = project_centered((int16_t)center_y, y_offset, -half_height, view);
@@ -212,7 +212,7 @@ extern const marker_vertex g_map_rectangle[], g_map_octagon[], g_map_dodecagon[]
 void draw_map_marker_outline_4110c(uint32_t shape, int16_t marker, int16_t y, int16_t x,
                                  int16_t fallback_count, uint32_t angle)
 {
-    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    const outline_view *view = ef_guest_memory_ptr(g_gui_window);
     const marker_vertex *outline;
     int16_t center_y = (int16_t)project_outline(y, g_map_marker_y_offset, view);
     int16_t center_x = (int16_t)project_outline(x, g_map_marker_x_offset, view);
@@ -301,7 +301,7 @@ static int32_t round_cursor_axis(void)
 /* Each stroke shares the projected axes across multiple integer conversions. */
 static void draw_cursor_vertical(void)
 {
-    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    const outline_view *view = ef_guest_memory_ptr(g_gui_window);
     int32_t top;
     int32_t bottom;
     int32_t right;
@@ -322,7 +322,7 @@ static void draw_cursor_vertical(void)
 
 static void draw_cursor_diagonal(const double *end_y_offset)
 {
-    const outline_view *view = ef_guest_memory_ptr(g_renderer_view_context);
+    const outline_view *view = ef_guest_memory_ptr(g_gui_window);
     int32_t start_y;
     int32_t start_x;
     int32_t end_y;
@@ -390,7 +390,7 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
 {
     const ef_motion_object *object = ef_guest_memory_ptr(address);
     const ef_motion_object *watched = ef_guest_memory_ptr(
-        lookup_filtered_indexed_object((int16_t)(g_grid_secondary_selector >> 16)));
+        lookup_filtered_indexed_object(g_watched_unit));
     int16_t screen[3][2];
     volatile double dx;
     volatile double dy;
@@ -423,7 +423,6 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
 }
 
 #define TACTICAL_LABELS_ENABLED 0x001a6636u
-#define TACTICAL_WATCHED_ROW 0x001f71ccu
 #define TACTICAL_PLAYER_IDS 0x001a63b0u
 #define TACTICAL_PLAYER_NAMES 0x001a62f0u
 #define TACTICAL_PLAYER_NAME_LENGTH 17u
@@ -436,7 +435,7 @@ static void draw_tactical_dashes(int32_t y0, int32_t x0, int32_t y1, int32_t x1)
 static uint16_t tactical_marker_locator(const ef_motion_object *object)
 {
     const ef_world_grid_cell *cell = ef_guest_memory_ptr(
-        g_world_grid_base + (int32_t)object->world_grid_row * sizeof(*cell));
+        g_group_table + (int32_t)object->world_grid_row * sizeof(*cell));
     return (uint32_t)cell->locator_packed >> 16;
 }
 
@@ -470,7 +469,7 @@ void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 address)
     if (address != 0)
         draw_tactical_bearing_5dc20(x, y, size, address);
 
-    if (tactical_marker_locator(object) == g_info_target_id) {
+    if (tactical_marker_locator(object) == g_watched_side) {
         draw_tactical_dashes(bottom, right, top, left);
         draw_tactical_dashes(top, right, bottom, left);
     }
@@ -478,7 +477,7 @@ void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 address)
     if (EF_U16(TACTICAL_LABELS_ENABLED) == 0)
         return;
 
-    if (g_world_grid_mode != 0) {
+    if (g_network_game != 0) {
         int32_t player = object->network_player;
         uint32_t color = 2u;
         uint16_t object_id = (uint32_t)object->index_packed >> 16;
@@ -489,13 +488,13 @@ void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 address)
         if (label == 0)
             return;
         draw_centered_tactical_label(label, 3u, x + 1, (int16_t)(label_y + 1));
-        if (g_kots_lock == 1 || tactical_marker_locator(object) == 0)
+        if (g_kots_mode == 1 || tactical_marker_locator(object) == 0)
             color = 12u;
         draw_centered_tactical_label(label, color, x, (int16_t)label_y);
         return;
     }
 
-    if (object->world_grid_row != EF_S16(TACTICAL_WATCHED_ROW) ||
+    if (object->world_grid_row != g_watched_group ||
         (object->flags & 4u) != 0)
         return;
     label = address + offsetof(ef_motion_object, tactical_label);
@@ -696,14 +695,14 @@ void draw_tactical_flight_readout_5bd8c(void)
     if (g_scene_direction_changed == 0) {
         latch_tactical_readout_clip();
         draw_compass_strip_3bf44(g_tactical_marker_code,
-                                 (int16_t)-(int32_t)g_palette_index_x,
-                                 (int16_t)-(int32_t)g_palette_index_y);
+                                 (int16_t)-(int32_t)g_view_pitch,
+                                 (int16_t)-(int32_t)g_view_roll);
         draw_offset_frame_5b080();
     }
 
     /* The original x87 comparisons also enter the warning path on NaN. */
-    if (!(g_warning_value >= g_tactical_bingo_limit) && g_tactical_warning_phase < 30) {
-        format = ef_guest_address(g_warning_value <= 1.0 ?
+    if (!(g_fuel_remaining >= g_tactical_bingo_limit) && g_tactical_warning_phase < 30) {
+        format = ef_guest_address(g_fuel_remaining <= 1.0 ?
             g_tactical_bingo_text : g_tactical_fuel_low_text);
         half_width = (int16_t)draw_tactical_item_metric(format) >> 1;
         draw_tactical_coordinates((int16_t)-half_width, -40, format);

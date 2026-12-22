@@ -19,7 +19,6 @@
 
 /* The body rates: pitch (Q), roll (P) and yaw (R), and the Euler angle
  * rates they give. */
-#define RATE_Q EF_F64(0x001284ccu)
 #define RATE_P EF_F64(0x001284c4u)
 #define RATE_R EF_F64(0x001f71a8u)
 #define YAW_RATE EF_F64(0x001f7148u)
@@ -33,7 +32,6 @@
 #define AIRBRAKE EF_F64(0x001f6fb0u)
 #define YAW_BIAS EF_F64(0x001f6f60u)
 #define LAG_LEVEL EF_U8(0x001a3647u)
-#define CURRENT_INDEX EF_S16(0x001f71c8u)
 
 #define TYPE_AIRBRAKE(c) EF_U8(0x001285a2u + (uint32_t)(c) * 0xe5u)
 #define TYPE_YAW_BIAS(c) EF_U8(0x001285a1u + (uint32_t)(c) * 0xe5u)
@@ -114,7 +112,7 @@ void integrate_ai_attitude_71cb8(void)
 		if (!(PITCH_DEMAND >= low))
 			PITCH_DEMAND = low;
 		blend = 1.0 - guest_fn_dcb96_x(-g_player_frame_seconds * (1.0 / lag));
-		RATE_Q = (PITCH_DEMAND - RATE_Q) * blend + RATE_Q;
+		g_body_rate_q = (PITCH_DEMAND - g_body_rate_q) * blend + g_body_rate_q;
 		RATE_P = (ROLL_DEMAND - RATE_P) * blend + RATE_P;
 	} else {
 		EF_U32(0x001284ccu) = 0;
@@ -127,7 +125,7 @@ void integrate_ai_attitude_71cb8(void)
 		RATE_R = EF_F64(object + OBJECT_LOAD) * GRAVITY * 0.02;
 
 	if ((EF_U8(object + OBJECT_FLAGS) & FLAG_DAMAGED) != 0u) {
-		RATE_Q = (-EF_F64(object + OBJECT_PITCH) + -HALF_PI) * 0.05;
+		g_body_rate_q = (-EF_F64(object + OBJECT_PITCH) + -HALF_PI) * 0.05;
 		RATE_P = (0.2 - EF_F64(object + OBJECT_PITCH) * 2.0 * 0.3183098861827565) * 2.7;
 		if (EF_U8(object + OBJECT_CLASS) == 0u && EF_U8(object + OBJECT_PLAYER_SIDE) == 0u)
 			RATE_P_SIGN ^= 0x80u;
@@ -149,11 +147,11 @@ void integrate_ai_attitude_71cb8(void)
 
 	s = sin_b45ac(EF_F64(object + OBJECT_ROLL));
 	c = cos_b45a2(EF_F64(object + OBJECT_ROLL));
-	qs = RATE_Q * s;
+	qs = g_body_rate_q * s;
 	sec = 1.0 / cos_b45a2(EF_F64(object + OBJECT_PITCH));
 	rc = RATE_R * c;
 	YAW_RATE = qs * sec + rc * sec;
-	PITCH_RATE = RATE_Q * c - RATE_R * s;
+	PITCH_RATE = g_body_rate_q * c - RATE_R * s;
 	t = tan_b45fa(EF_F64(object + OBJECT_PITCH));
 	ROLL_RATE = qs * t + RATE_P + rc * t;
 
@@ -178,5 +176,5 @@ void integrate_ai_attitude_71cb8(void)
 	limit_pitch(object);
 
 	g_current_object = object;
-	unit_rotation_matrix_7215c(CURRENT_INDEX);
+	unit_rotation_matrix_7215c(g_current_unit_index);
 }

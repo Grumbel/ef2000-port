@@ -139,7 +139,7 @@ static void announce_view_shortcut(int *announced)
 /* 0xf1a70, 488 bytes. Dispatch the first eligible entry for the pending key. */
 ef_addr32 dispatch_view_shortcut_f1a70(void)
 {
-    uint16_t count = g_ui_state_word_41eed8;
+    uint16_t count = g_gui_windows_counted;
     ef_addr32 address;
     const ef_view_entry *entry;
     int announced = 0;

@@ -65,7 +65,7 @@ uint8_t rows_clear_e17b8(uint32_t column, int32_t first_row, int32_t count)
 /* 0xe3040, 160 bytes. Draw a 8x6 glyph, each set bit writes the colour byte. */
 void draw_glyph_e3040(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph)
 {
-    uint32_t stride = g_small_glyph_stride;
+    uint32_t stride = g_raster_pitch;
     ef_addr32 dest = g_raster_framebuffer + EF_U32(0x00163200u + y * 4u) + x;
     ef_addr32 bits = 0x0015f770u + glyph * 6u;
     int32_t row;
@@ -81,7 +81,7 @@ void draw_glyph_e3040(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph)
         }
         dest += stride;
     }
-    g_small_glyph_stride = stride;
+    g_raster_pitch = stride;
 }
 
 /* 0xe30e0, 61 bytes. Draw a string with 9-pixel glyph spacing. */

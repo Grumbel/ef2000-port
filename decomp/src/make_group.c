@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define REPORT_HOOK EF_U32(0x00132a74u)
 #define UNKNOWN_FTYPE_TEXT 0x00183344u /* "MakeGroup() - Unknown ftype in formation %d %d" */
 #define WORLD_LAYOUTS EF_U8(0x00125847u)
 #define GROUP_SIZE 0x45u
@@ -205,7 +204,7 @@ uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int
 			EF_U32(obj + OB_Y) = EF_U32(prev + OB_Y);
 			EF_U32(obj + OB_Z) = EF_U32(prev + OB_Z) + (uint32_t)dz;
 		} else {
-			guest_callptr3_x(REPORT_HOOK, UNKNOWN_FTYPE_TEXT, (uint32_t)(int32_t)(int16_t)formation,
+			guest_callptr3_x(g_gui_error_hook, UNKNOWN_FTYPE_TEXT, (uint32_t)(int32_t)(int16_t)formation,
 			                 (uint32_t)(int32_t)i);
 		}
 		EF_U16(obj + OB_HEADING) = (uint16_t)heading;

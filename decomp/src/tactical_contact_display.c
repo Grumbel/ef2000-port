@@ -56,7 +56,7 @@ extern int16_t g_tactical_range_nm[];
 #ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_tactical_highlight_unresolved;
+extern uint8_t g_debug_page;
 #endif
 #ifndef EF_DECOMP_NATIVE
 #endif
@@ -101,7 +101,7 @@ static int32_t truncate_contact_double(double value);
 
 static ef_world_grid_cell *contact_cell(int16_t index)
 {
-    return &((ef_world_grid_cell *)ef_guest_memory_ptr(g_world_grid_base))[index];
+    return &((ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table))[index];
 }
 
 static ef_external_grid_node *contact_external_cell(int16_t index)
@@ -111,7 +111,7 @@ static ef_external_grid_node *contact_external_cell(int16_t index)
 
 static uint16_t contact_rotation(void)
 {
-    return (uint16_t)(0xffffu - (uint16_t)g_tactical_view_yaw);
+    return (uint16_t)(0xffffu - (uint16_t)g_view_heading);
 }
 
 static int32_t project_contact_axis(int32_t delta, int16_t size, int32_t divisor)
@@ -155,9 +155,9 @@ static void draw_contact_route(const tactical_projection *view, ef_addr32 player
         uint8_t kind;
         const ef_grid_clock_point *route;
         fetch_entry_pair_84e3c(ef_guest_address(position),
-                              (int16_t)((int32_t)g_grid_secondary_selector >> 16),
+                              (int16_t)g_watched_unit,
                               (uint8_t)i);
-        route = ef_guest_memory_ptr(contact_cell(g_active_grid_index)->clock_base);
+        route = ef_guest_memory_ptr(contact_cell(g_active_group)->clock_base);
         kind = route[i].kind;
         contact_screen_position(view, position[0], position[1], 1, &screen);
         append_spatial_slot((int16_t)screen.x, (int16_t)screen.y, kind);
@@ -191,7 +191,7 @@ static void draw_ground_contact(const tactical_projection *view, ef_addr32 objec
         north = location->component_c;
     }
     contact_screen_position(view, east, north, 0, &screen);
-    if (g_tactical_highlight_unresolved == 1 && location->unknown_00 != 1)
+    if (g_debug_page == 1 && location->unknown_00 != 1)
         fill_clipped_diamond_e2c40(13, (int16_t)screen.x, (int16_t)screen.y, 2);
 
     switch (side) {
@@ -253,8 +253,8 @@ static uint16_t tactical_contact_color(uint16_t side, const tactical_projection 
         }
     }
     if (side == 1 && view->side == 1) {
-        if (g_active_grid_index != 0xff &&
-            row->adjacency_group == contact_cell(g_active_grid_index)->adjacency_group) {
+        if (g_active_group != 0xff &&
+            row->adjacency_group == contact_cell(g_active_group)->adjacency_group) {
             switch (mode) {
             case 1: return 6;
             case 2: return 13;
@@ -310,9 +310,9 @@ static void draw_air_contact(const tactical_projection *view, tactical_contact_p
             *(double *)((uint8_t *)cell + 0x81u) * g_tactical_contact_heading_scale) * 182u);
     }
     contact_screen_position(view, east, north, 0, &screen);
-    if (g_tactical_highlight_unresolved == 1 && contact_cell(index)->reset_state != 1)
+    if (g_debug_page == 1 && contact_cell(index)->reset_state != 1)
         fill_clipped_diamond_e2c40(13, (int16_t)screen.x, (int16_t)screen.y, 2);
-    load_sincos_dc7bc((uint16_t)(heading - g_tactical_view_yaw));
+    load_sincos_dc7bc((uint16_t)(heading - g_view_heading));
     rotate_point_dc7e4(ef_guest_address(&heading_tip), 0, 6);
     box_mode = grid_row_state_allowed(index) ? 1 : 3;
 
@@ -357,7 +357,7 @@ static void collect_air_contacts(const tactical_projection *view,
         }
         for (i = 0; i < 6; ++i) {
             uint16_t slot = EF_U16(ef_guest_address(contact_cell(row)) + 0x50u + i * 2u);
-            if (slot != 0xffu && (int32_t)slot != (int32_t)g_grid_secondary_selector >> 16)
+            if (slot != 0xffu && (int32_t)slot != g_watched_unit)
                 draw_air_contact(view, pixels, row, lookup_filtered_indexed_object((int16_t)slot));
         }
     }
@@ -424,7 +424,7 @@ void draw_tactical_contact_display_3a3a8(int16_t widget)
     view.height = box->height;
     view.range = g_tactical_range_nm[g_tactical_range_index];
     view.divisor = g_tactical_range_divisors[g_tactical_range_index];
-    player = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
+    player = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     if (player == 0)
         return;
 
@@ -456,7 +456,7 @@ void draw_tactical_contact_display_3a3a8(int16_t widget)
     draw_tactical_range_rings(g_contact_range_ring, view.x, view.y,
         g_tactical_contact_style == 3 ? 7 : 12, g_tactical_contact_style == 3, 0);
 
-    view.side = (int16_t)(contact_cell(g_active_grid_index)->locator_packed >> 16);
+    view.side = (int16_t)(contact_cell(g_active_group)->locator_packed >> 16);
     awacs = g_tactical_awacs_by_side[view.side];
     jstars = g_tactical_jstars_by_side[view.side];
     load_sincos_dc7bc(contact_rotation());
@@ -467,7 +467,7 @@ void draw_tactical_contact_display_3a3a8(int16_t widget)
 
     pixels.friendly_count = pixels.other_count = pixels.neutral_count = pixels.highlighted_count = 0;
     if (g_tactical_show_air_contacts != 0 &&
-        (g_tactical_air_coverage_override != 0 || awacs || g_tactical_full_picture != 0))
+        (g_linked_session != 0 || awacs || g_tactical_full_picture != 0))
         collect_air_contacts(&view, &pixels, player);
     plot_contact_pixels(pixels.friendly, pixels.friendly_count);
     plot_contact_pixels(pixels.other, pixels.other_count);

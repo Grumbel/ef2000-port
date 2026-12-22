@@ -42,8 +42,8 @@ void alloc_unit_table_2aef8(int16_t count)
     uint32_t bytes = (uint32_t)total * 0xcau;
 
     EF_U32(0x0019bb54u) = (uint32_t)total;
-    g_world_grid_base = call_allocator_12dd9c(bytes, 0);
-    guest_fn_b3fb0(g_world_grid_base, 0, bytes);
+    g_group_table = call_allocator_12dd9c(bytes, 0);
+    guest_fn_b3fb0(g_group_table, 0, bytes);
 }
 
 /* 0x34d50, 68 bytes. Show the 60-step progress sequence, waiting five clock ticks per step. */

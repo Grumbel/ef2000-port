@@ -7,6 +7,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Call block. */
 #define SPRITE_COLOUR     0x0015bddcu /* dword, low byte stored */
@@ -25,7 +26,6 @@
 #define CAMERA_MATRIX     0x001590c0u
 
 /* Renderer record arrays, indexed by the record count. */
-#define RECORD_COUNT      0x00146e52u /* word */
 #define RECORD_COLOUR     0x00148e58u /* bytes */
 #define RECORD_FRAME      0x00149658u /* bytes */
 #define RECORD_FLAGS_A    0x00149e58u /* bytes */
@@ -74,7 +74,7 @@ uint32_t append_projected_global_record(void)
 	                               cam[2], cam[1], cam[0]) & 1u)
 		return 0;
 
-	n = EF_U16(RECORD_COUNT);
+	n = g_render_queue_count;
 	EF_U8(RECORD_COLOUR + n) = (uint8_t)EF_U32(SPRITE_COLOUR);
 	EF_U8(RECORD_FRAME + n) = (uint8_t)EF_U32(SPRITE_FRAME);
 	EF_U8(RECORD_FLAGS_A + n) = 0;

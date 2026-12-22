@@ -23,7 +23,7 @@ void interleave_planes_cdc90(ef_addr32 dst, ef_addr32 src)
                 d += 4u;
             }
             src += width;
-            line += g_small_glyph_stride;
+            line += g_raster_pitch;
         }
     }
     EF_U32(0x004201a0u) = width;

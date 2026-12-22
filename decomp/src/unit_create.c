@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define UNIT_TYPES           EF_U32(0x0019bb58u)
 #define UNIT_TYPE_SIZE       0xca
 #define TYPE_CLASS           0x19u  /* byte */
 #define TYPE_PLACEMENT       0x1au  /* byte */
@@ -49,7 +48,7 @@
 
 static ef_addr32 unit_type(int16_t type)
 {
-    return UNIT_TYPES + (uint32_t)((int32_t)type * UNIT_TYPE_SIZE);
+    return g_group_table + (uint32_t)((int32_t)type * UNIT_TYPE_SIZE);
 }
 
 static ef_addr32 type_member(int16_t type, uint32_t index)

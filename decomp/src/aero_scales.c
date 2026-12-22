@@ -30,11 +30,11 @@ void update_aero_scales_e6e58(void)
 
     g_model_aero_seed[90] = 0u;
     g_model_aero_seed[91] = 0u;
-    if (g_control_sink_angle_limit > EF_F64(0x00432bb8u)) {
+    if (g_mach_number > EF_F64(0x00432bb8u)) {
         copy_double(0x00432bd8u, 0x00432bb0u);
-        if (g_control_sink_angle_limit < EF_F64(0x00432bc0u))
+        if (g_mach_number < EF_F64(0x00432bc0u))
             EF_F64(0x00432bd8u) =
-                (1.0 + sin_b45ac(((g_control_sink_angle_limit - EF_F64(0x00432bb8u)) * EF_F64(0x00190becu) /
+                (1.0 + sin_b45ac(((g_mach_number - EF_F64(0x00432bb8u)) * EF_F64(0x00190becu) /
                                         (EF_F64(0x00432bc0u) - EF_F64(0x00432bb8u)) +
                                         EF_F64(0x00190bf4u)) *
                                        EF_F64(0x00190bfcu))) *
@@ -55,7 +55,7 @@ void update_aero_scales_e6e58(void)
         copy_double(0x00432b40u, 0x00432ac0u);
         return;
     }
-    q = g_control_dynamic_pressure * EF_F64(0x00190c0cu) * (1.0 + g_control_speed) * g_control_reference_area;
+    q = g_air_density * EF_F64(0x00190c0cu) * (1.0 + g_airspeed) * g_control_reference_area;
     g_model_aero_seed[94] = 0u;
     g_model_aero_seed[95] = 0u;
     q = square_double_b3fd0(g_control_pitch_arm) * q;
@@ -67,11 +67,11 @@ void update_aero_scales_e6e58(void)
         (EF_F64(0x00432c88u) * g_control_lift_gain_scale + EF_F64(0x00432c20u) -
          (g_control_lift_gain_scale * g_control_lift_gain + g_control_lift_offset)) /
         g_control_target_lift;
-    t = (1.0 + g_control_speed) * g_control_dynamic_pressure * g_control_reference_area;
+    t = (1.0 + g_airspeed) * g_air_density * g_control_reference_area;
     g_control_directional_derivative =
         EF_F64(0x00432f30u) * EF_F64(0x00190c14u) / (square_double_b3fd0(g_control_yaw_arm) * t);
-    t = square_double_b3fd0(1.0 + g_control_speed) * g_control_dynamic_pressure;
+    t = square_double_b3fd0(1.0 + g_airspeed) * g_air_density;
     g_control_lateral_base = EF_F64(0x00432da8u) * EF_F64(0x00190c1cu) / t;
     g_control_lateral_derivative =
-        EF_F64(0x00432da8u) * EF_F64(0x00190c24u) / ((1.0 + g_control_speed) * g_control_dynamic_pressure);
+        EF_F64(0x00432da8u) * EF_F64(0x00190c24u) / ((1.0 + g_airspeed) * g_air_density);
 }

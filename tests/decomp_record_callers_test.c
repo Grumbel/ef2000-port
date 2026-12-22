@@ -9,7 +9,7 @@
 
 static uint8_t guest[0x230000];
 float g_short_to_float_scale;
-ef_addr32 g_world_grid_base;
+ef_addr32 g_group_table;
 uint16_t g_panel_sequence_cursor;
 ef_addr32 g_last_transform_child;
 double g_transform_scale_a, g_transform_scale_b, g_transform_scale_c, g_transform_scale_d;
@@ -88,8 +88,8 @@ static void test_short_scale(void)
 static void test_clock_row(void)
 {
     ef_world_grid_cell *row;
-    g_world_grid_base = 0x21000;
-    row = (ef_world_grid_cell *)(guest + g_world_grid_base + 2 * 0xca);
+    g_group_table = 0x21000;
+    row = (ef_world_grid_cell *)(guest + g_group_table + 2 * 0xca);
     row->clock_base = 0x18000;
     row->activity_countdown = 3;
     assert(grid_clock_reaches_reference(2) == ((0x18000 + 3 * 25 + 16) & 1));

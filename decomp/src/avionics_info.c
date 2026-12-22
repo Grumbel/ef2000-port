@@ -16,13 +16,12 @@
 #define COCKPIT_MODE_FLIGHT   3
 
 #define g_waypoint_kind_values ((ef_addr32)0x0012bc3cu) /* uint32_t[], by waypoint kind */
-#define g_avionics_error_hook  EF_U32(0x00132a74u)      /* cdecl message sink */
 #define MSG_INVALID_WP_NUM     0x00180310u /* "avionics.c : GetStandardInfo : display_wp_num INVALID" */
 #define PERCENT_SCALE          EF_F64(0x00180346u)  /* 100.0 */
 
 static ef_addr32 grid_record(int16_t index)
 {
-    return g_world_grid_base + (uint32_t)((int32_t)index * GRID_RECORD_SIZE);
+    return g_group_table + (uint32_t)((int32_t)index * GRID_RECORD_SIZE);
 }
 
 /* Entering the flight cockpit mode clears runtime slot 7/0 and sets slots
@@ -76,13 +75,13 @@ void get_standard_info_6460(void)
         ef_addr32 rec;
         uint8_t wp;
 
-        if (g_linked_session != 0 && g_kots_lock == 1)
-            g_info_target_id = 0xffff;
+        if (g_linked_session != 0 && g_kots_mode == 1)
+            g_watched_side = 0xffff;
         else
-            g_info_target_id = EF_U16(grid_record((int16_t)(EF_S32(unit + 0x26) >> 16)) + 0x15);
+            g_watched_side = EF_U16(grid_record((int16_t)(EF_S32(unit + 0x26) >> 16)) + 0x15);
         if (g_info_waypoint_num == WAYPOINT_INVALID)
-            guest_callptr1_x(g_avionics_error_hook, MSG_INVALID_WP_NUM);
-        rec = grid_record(g_active_grid_index);
+            guest_callptr1_x(g_gui_error_hook, MSG_INVALID_WP_NUM);
+        rec = grid_record(g_active_group);
         wp = EF_U8(rec + 0x8e);
         g_info_waypoint_num = wp;
         g_info_waypoint_value = EF_U32(g_waypoint_kind_values +

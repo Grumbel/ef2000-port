@@ -41,12 +41,12 @@ void reset_page_record_2ce18(uint32_t page)
     if ((int32_t)p == 0xff)
         return;
     for (i = 0; i < 6; i++) {
-        uint32_t base = g_world_grid_base + (uint32_t)((int32_t)p * 0xca) + (uint32_t)i * 2u;
+        uint32_t base = g_group_table + (uint32_t)((int32_t)p * 0xca) + (uint32_t)i * 2u;
         if (EF_U16(base + 0x50u) != 0xffu)
             reset_object_limit((int16_t)EF_S16(base + 0x50u));
     }
     recompute_grid_limit(p);
-    rec = g_world_grid_base + (uint32_t)((int32_t)p * 0xca);
+    rec = g_group_table + (uint32_t)((int32_t)p * 0xca);
     EF_U32(rec + 0x91u) = EF_U32(rec + 0x99u);
     EF_U32(rec + 0x95u) = EF_U32(rec + 0x9du);
 }
@@ -93,11 +93,11 @@ void commit_mode_selection_35b2c(void)
     uint32_t value;
     ef_addr32 setting;
     if (g_frontend_connection_mode != 1u)
-        g_reference_mirror[3] = EF_U8(0x001357aeu);
+        g_player_mission_target = EF_U8(0x001357aeu);
     if (g_frontend_connection_mode == 3u)
         guest_sprintf_a4342(0x00125828u, 0x00183080u, (uint32_t)g_local_machine_id);
-    g_world_grid_marker = EF_U8(0x001357aeu);
-    g_world_grid_mode = 1u;
+    g_local_player = EF_U8(0x001357aeu);
+    g_network_game = 1u;
     value = g_marker_selection_value;
     setting = lookup_key_a7ec4(0x0018308cu);
     EF_U32(setting) = value;

@@ -15,11 +15,11 @@
 #define OBJECT1_ADDR 0x002a0000u
 #define OBJECT2_ADDR 0x002a1000u
 
-ef_addr32 g_world_grid_base;
+ef_addr32 g_group_table;
 ef_addr32 g_external_grid_base;
-uint8_t g_world_grid_mode;
-uint8_t g_world_grid_marker;
-int16_t g_active_grid_index;
+uint8_t g_network_game;
+uint8_t g_local_player;
+int16_t g_active_group;
 double g_external_grid_scale;
 double g_grid_limit_scale;
 ef_grid_type_record g_grid_type_records[256];
@@ -60,11 +60,11 @@ static void reset_fixture(void)
     memset(g_indexed_object_table, 0, sizeof(g_indexed_object_table));
     memset(object1, 0, sizeof(object1));
     memset(object2, 0, sizeof(object2));
-    g_world_grid_base = GRID_ADDR;
+    g_group_table = GRID_ADDR;
     g_external_grid_base = EXTERNAL_ADDR;
-    g_world_grid_mode = 0;
-    g_world_grid_marker = 0x61;
-    g_active_grid_index = -1;
+    g_network_game = 0;
+    g_local_player = 0x61;
+    g_active_group = -1;
     g_external_grid_scale = 1.25;
     g_grid_limit_scale = 10.0;
     g_indexed_object_count = 8;
@@ -116,7 +116,7 @@ static void test_grid_unlink(void)
     reset_fixture();
     grid[1].current_mode = 6;
     grid[1].detail_mode = 6;
-    g_active_grid_index = 1;
+    g_active_group = 1;
     detach_grid_link_on_mode_change(1, 4);
     assert(grid[1].link_pending_marker == 0);
 }
@@ -149,13 +149,13 @@ static void test_external_link(void)
     assert(grid[1].inherited_position_c == -25);
 
     reset_fixture();
-    g_world_grid_mode = 1;
+    g_network_game = 1;
     external[2].marker = 0x22;
     link_external_grid_cell(1, 2);
     assert(external[2].back_reference == 0);
     reset_fixture();
-    g_world_grid_mode = 1;
-    external[2].marker = g_world_grid_marker;
+    g_network_game = 1;
+    external[2].marker = g_local_player;
     link_external_grid_cell(1, 2);
     assert(external[2].back_reference == 1);
 }

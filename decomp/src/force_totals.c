@@ -17,7 +17,6 @@
 #define MOMENT_C 0x4329c0u
 #define MOMENT_D 0x4329f8u
 
-#define MASS 0x433050u
 #define ATTITUDE 0x464480u      /* 3x3 doubles, rows 0x18 bytes apart */
 #define DOWN (ATTITUDE + 0x30u) /* third row: gravity direction in the body frame */
 #define GRAVITY 0x195070u       /* 9.81 */
@@ -49,8 +48,8 @@ void total_forces_1098f0(void)
 	update_engine_thrust_119be0();
 	apply_ground_forces_11a6e4();
 
-	mass = EF_F64(MASS);
-	EF_F64(BODY_FORCE) = sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 0) + EF_F64(DOWN) * mass * EF_F64(GRAVITY);
+	mass = g_total_mass;
+	g_body_force = sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 0) + EF_F64(DOWN) * mass * EF_F64(GRAVITY);
 	EF_F64(BODY_FORCE + 8) =
 		sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 1) + EF_F64(DOWN + 8) * mass * EF_F64(GRAVITY);
 	fz = sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 2);

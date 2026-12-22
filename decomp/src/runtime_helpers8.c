@@ -52,7 +52,7 @@ ef_addr32 find_registered_a4678(ef_addr32 key)
 {
     uint16_t i;
 
-    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
+    for (i = 1; i <= g_gui_windows_counted; i++) {
         ef_addr32 entry = EF_U32(0x0041edfcu + (uint32_t)i * 4u);
 
         if (entry != 0 && (uint32_t)ascii_stricmp_9d524(entry, key) == 0)

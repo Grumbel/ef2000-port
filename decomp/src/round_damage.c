@@ -5,13 +5,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_INDEX EF_U16(0x001f71cau) /* high word of 0x1f71c8 */
-#define LOCAL_SIDE EF_U8(0x001a666bu)
-#define NETWORK_GAME EF_U8(0x00127da9u)
-#define NETWORK_HOST EF_U8(0x00127da8u)
 #define SIDE_HITS 0x001a6378u /* words per side */
 #define SIDE_COUNT 8u
 
@@ -72,8 +69,8 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 	if (object == 0u || round == 0u)
 		return;
 	gun = (uint8_t)tfx2_weapon_type_8ac64(EF_U8(round + ROUND_TYPE));
-	if (EF_U16(object + OBJECT_UNIT) == CURRENT_INDEX && LOCAL_SIDE < SIDE_COUNT && NETWORK_GAME != 0u) {
-		EF_U16(SIDE_HITS + (uint32_t)LOCAL_SIDE * 2u)++;
+	if (EF_U16(object + OBJECT_UNIT) == (uint16_t)g_watched_unit && g_local_player < SIDE_COUNT && g_network_game != 0u) {
+		EF_U16(SIDE_HITS + (uint32_t)g_local_player * 2u)++;
 		send_owner_summary_56a4c();
 	}
 
@@ -99,13 +96,13 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 	else
 		damage = (uint8_t)lookup_mapped_code_bbdc4(0u, EF_U8(object + OBJECT_TYPE), gun);
 
-	if (NETWORK_HOST != 0u && gun == TFX_GUN) {
+	if (g_linked_session != 0u && gun == TFX_GUN) {
 		damage = (uint8_t)((uint32_t)random_word() % damage + damage);
 	} else if (object_uses_secondary_grid(index) != 0u) {
 		if (gun != TFX_GUN && damage == BOMB_DAMAGE && random_word() % 5u < 1u)
 			damage = DAMAGE_CRIPPLE;
 		if (gun == TFX_GUN && indexed_object_is_canonical(EF_U32(round + ROUND_OWNER)) != 0u) {
-			if ((uint16_t)index == CURRENT_INDEX)
+			if ((uint16_t)index == (uint16_t)g_watched_unit)
 				claim_ui_slot_801e4(SOUND_HIT, 1u, 0u);
 			if (random_word() % 20u > 7u)
 				damage = DAMAGE_LIGHT;
@@ -117,7 +114,7 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 	if (gun == TFX_GUN && indexed_object_is_canonical(EF_U32(round + ROUND_OWNER)) == 0u) {
 		if (random_word() % 50u != 0u)
 			return;
-		if ((uint16_t)index == CURRENT_INDEX)
+		if ((uint16_t)index == (uint16_t)g_watched_unit)
 			claim_ui_slot_801e4(SOUND_HIT, 1u, 0u);
 		damage = (uint8_t)(random_word() % 6u + 8u);
 	}

@@ -20,8 +20,6 @@
 /* Grab offset of the pointer within the window being dragged. */
 #define DRAG_OFFSET_X EF_S16(0x0041f2d9u)
 #define DRAG_OFFSET_Y EF_S16(0x0041f2dbu)
-#define POINTER_Y EF_S16(0x0041eefcu)
-#define POINTER_X EF_S16(0x0041eefeu)
 
 static ef_addr32 widget_window(uint8_t id)
 {
@@ -40,7 +38,7 @@ void move_window_group_a5400(ef_addr32 window, int16_t x, int16_t y)
         return;
     move_widget_a5484(window, x, y);
     for (index = 1u; (EF_U8(window + WINDOW_FLAGS) & 0x10u) != 0u &&
-                     index <= g_ui_state_word_41eed8; ++index) {
+                     index <= g_gui_windows_counted; ++index) {
         ef_addr32 linked = EF_U32(0x0041edfcu + (uint32_t)index * 4u);
 
         if (linked == 0u || EF_U8(linked + WINDOW_LINK_GROUP) != EF_U8(window + WINDOW_GROUP) ||
@@ -80,6 +78,6 @@ void default_view_entry_e1d14(ef_addr32 address)
         update_entities_a5a68();
     }
     if ((events & 0x40u) != 0u && (EF_U8(window + WINDOW_STATE) & 2u) != 0u)
-        move_window_group_a5400(window, (int16_t)(POINTER_X + DRAG_OFFSET_X),
-                                (int16_t)(POINTER_Y + DRAG_OFFSET_Y));
+        move_window_group_a5400(window, (int16_t)(g_pointer_x + DRAG_OFFSET_X),
+                                (int16_t)(g_pointer_y + DRAG_OFFSET_Y));
 }

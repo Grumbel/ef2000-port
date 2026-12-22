@@ -26,7 +26,7 @@ void update_scene_intro_9596c(void)
     int16_t timer = g_scene_intro_timer;
 
     if (timer <= 0) {
-        g_scene_event_armed = 1;
+        g_view_snap_frames = 1;
         initialize_scene_angle_record(camera_matrix());
         update_scene_angle_first(camera_matrix(), EF_U16(g_scene_subject + 0xeu));
         update_scene_angle_second(camera_matrix(), EF_U16(g_scene_subject + 0xcu));
@@ -48,11 +48,11 @@ void update_scene_intro_9596c(void)
         }
         for (i = 0; i < 3; ++i)
             g_scene_camera_position[i] = g_scene_focus_position[i];
-        g_scene_update_latch = (uint16_t)(g_scene_update_latch + 0xfu);
+        g_view_distance = (uint16_t)(g_view_distance + 0xfu);
         initialize_scene_angle_record(camera_matrix());
         initialize_scene_angle_record(ef_guest_address(g_scene_view_matrix));
         update_scene_angle_second(ef_guest_address(g_scene_view_matrix), 0x1000u);
-        g_scene_event_armed = 1;
+        g_view_snap_frames = 1;
         update_chase_camera_9357c();
     }
     request_scene_refresh();

@@ -87,7 +87,6 @@ void build_circle_39960(void)
 
 #define RING_TABLES_READY 0x00126350u /* byte, set by 0x39960 */
 #define RING_COLOR        0x00128148u /* byte */
-#define RING_SHIFT        0x0012b369u /* byte, left shift applied to ring offsets */
 #define RING_OUTER        0x001a17c0u /* 20 (x, y) word offsets, radius 10 */
 #define RING_INNER        0x001a1810u /* 20 (x, y) word offsets, radius 8 */
 #define RING_SEGMENTS     20
@@ -97,7 +96,7 @@ static int32_t ring_coordinate(ef_addr32 table, int32_t index, uint32_t axis, in
 {
     int32_t offset = (int16_t)EF_U16(table + (uint32_t)(index * 4) + axis * 2u);
 
-    return (int32_t)((uint32_t)offset << (EF_U8(RING_SHIFT) & 31u)) + origin;
+    return (int32_t)((uint32_t)offset << (g_tactical_display_mode & 31u)) + origin;
 }
 
 static void ring_line(ef_addr32 table_a, int32_t a, ef_addr32 table_b, int32_t b, int32_t x, int32_t y)
@@ -145,12 +144,12 @@ void refresh_selected_unit_40428(void)
 
     latch_values_ce328(0, 0x13f, 0, 0xc7);
     store_four_dwords_17cf9c(0, 0x13f, 0, 0xc7);
-    unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
-    if (g_scene_control_code == 0x3e)
+    unit = lookup_filtered_indexed_object(g_watched_unit);
+    if (g_view_mode == 0x3e)
         unit = lookup_filtered_indexed_object(g_view_target_unit);
-    if (g_scene_control_code == 0x2d)
+    if (g_view_mode == 0x2d)
         unit = lookup_filtered_indexed_object(g_scene_alternate_target);
-    if (g_scene_control_code == 0x2b && unit != 0)
+    if (g_view_mode == 0x2b && unit != 0)
         unit = lookup_filtered_indexed_object((int16_t)EF_U16(unit + 0x43u));
     if (unit != 0)
         draw_flight_diagnostics_401ac((int16_t)EF_U16(unit + 0x28u), 0, 0);
@@ -172,7 +171,7 @@ uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry)
     unit = lookup_filtered_indexed_object((int32_t)unit_id);
     if (unit == 0)
         return 0;
-    record = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+    record = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
     if (EF_U16(record + 0x50u) == (uint32_t)(int32_t)unit_id)
         return 0;
     return 1;

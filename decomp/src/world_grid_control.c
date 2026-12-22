@@ -7,7 +7,7 @@
 
 static ef_world_grid_cell *grid_cell(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_world_grid_base)
+    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -20,8 +20,8 @@ void link_grid_cell(int16_t cell, int16_t neighbor)
     row->link_state = 0;
     row->forward_link = neighbor;
 
-    if (g_world_grid_mode == 0 ||
-        ((const uint8_t *)grid_cell(neighbor))[0] == g_world_grid_marker) {
+    if (g_network_game == 0 ||
+        ((const uint8_t *)grid_cell(neighbor))[0] == g_local_player) {
         grid_cell(neighbor)->reverse_link = cell;
     }
 
@@ -41,7 +41,7 @@ void reset_grid_cell_state(int16_t cell)
         row = grid_cell(cell);
         row->retained_a = row->pending_a;
         row->retained_b = row->pending_b;
-        if (g_world_grid_mode != 0) {
+        if (g_network_game != 0) {
             update_grid_visual_state(cell);
         }
     }

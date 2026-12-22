@@ -5,9 +5,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define RESULT_TABLE    EF_U32(0x001379bcu) /* pointer to 54-byte result records */
-#define RESULT_COUNT    EF_S32(0x001379b0u)
 #define RESULT_CAPACITY EF_S32(0x001379a8u)
 #define RESULT_SIZE     0x36
 
@@ -37,33 +37,21 @@
 #define NO_SHOOTER_MISSION 0xffffu
 
 /* The pending hit, filled in by 0x106b0. */
-#define HIT_SHOOTER     EF_S16(0x00197c28u)
-#define HIT_X           EF_S16(0x00197c2au)
-#define HIT_Z           EF_S16(0x00197c2cu)
-#define HIT_WEAPON      EF_U8(0x00197c2eu)
 #define HIT_UNGUIDED    EF_U8(0x00197c2fu)
 #define NO_SHOOTER      (-1)
 
-#define TACTICAL_EVENTS EF_U8(0x00126576u)
 #define CLOCK_HOUR      EF_U16(0x0012583cu)
 #define CLOCK_MINUTE    EF_U16(0x0012583eu)
-#define GAME_MODE       EF_U8(0x00125846u)
 #define MODE_SINGLE     1u
 #define MODE_CAMPAIGN   3u
 #define TARGETS_ACTIVE  EF_U8(0x00125847u)
-#define PLAYER_INDEX    EF_S16(0x001f71cau) /* high word of 0x1f71c8 */
 
 /* Team scoring of network games: a hit on the team's own target scores
  * 5, any other hit costs 10. */
-#define SCORE_RULE      EF_U8(0x0012584bu)
 #define SCORE_LOSSES    3u
 #define SCORING_OFF     EF_U8(0x00121ec6u)
 #define TEAM(side)      EF_U8(0x0012584cu + (uint32_t)(side))
 #define SCORE(side)     EF_U16(0x001a6398u + (uint32_t)(side) * 2u)
-#define TARGET0_X       EF_S16(0x00121e3cu)
-#define TARGET0_Z       EF_S16(0x00121e3eu)
-#define TARGET1_X       EF_S16(0x00121e34u)
-#define TARGET1_Z       EF_S16(0x00121e36u)
 #define TARGET_BONUS    5
 #define WRONG_TARGET    10
 
@@ -72,7 +60,6 @@
 #define STATIC_NEXT     0x04u
 #define STATIC_X        0x16u /* int32 */
 #define STATIC_Z        0x1au
-#define REPLAY_ACTIVE   EF_U8(0x00127da8u)
 
 /* Scene nodes (0x8ffe8): ground units and the like. */
 #define NODE_SIDE_STRENGTH 0x32u /* word, campaign */
@@ -126,7 +113,6 @@
 #define DONE_NEARLY     0x5f
 #define DONE_FULL       100u
 
-#define GROUP_ROUTES    EF_U32(0x001fcb40u) /* 17-byte records, word slots from +1 */
 #define ROUTE_SIZE      0x11
 
 static ef_addr32 result_at(int32_t index)
@@ -145,8 +131,8 @@ static void credit_goals(ef_addr32 target)
 	int16_t slot;
 	int32_t share;
 
-	for (i = 0; i < EF_S16(CURRENT_MISSION + MISSION_COUNT); i++) {
-		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+	for (i = 0; i < EF_S16(g_current_mission + MISSION_COUNT); i++) {
+		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_KIND) != KIND_KILL_FLIGHT)
 			continue;
 		mission = EF_U16(goal + GOAL_MISSION);
@@ -154,12 +140,12 @@ static void credit_goals(ef_addr32 target)
 		flight = FLIGHT(EF_S16(target + OBJECT_FLIGHT));
 		if (mission != EF_U16(flight + FLIGHT_MISSION))
 			continue;
-		if (EF_U16(GROUP_ROUTES + (uint32_t)((int16_t)mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
+		if (EF_U16(g_group_routes + (uint32_t)((int16_t)mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
 		    EF_U16(target + OBJECT_FLIGHT))
 			continue;
 		share = 100 / (int32_t)EF_U8(flight + FLIGHT_SIZE);
 		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + share);
-		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if ((int32_t)EF_U8(goal + GOAL_DONE) > DONE_NEARLY)
 			EF_U8(goal + GOAL_DONE) = DONE_FULL;
 	}
@@ -184,12 +170,12 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	ef_addr32 flight;
 	int32_t index;
 
-	x = HIT_X;
-	z = HIT_Z;
-	if (TACTICAL_EVENTS != 0u)
+	x = g_hit_x;
+	z = g_hit_z;
+	if (g_campaign_step_state != 0u)
 		append_tactical_ring_event((int16_t)x, (int16_t)z, 0);
-	if (HIT_SHOOTER != NO_SHOOTER)
-		shooter = lookup_filtered_indexed_object(HIT_SHOOTER);
+	if ((int16_t)g_hit_shooter != NO_SHOOTER)
+		shooter = lookup_filtered_indexed_object((int16_t)g_hit_shooter);
 	else
 		shooter = 0;
 	target = lookup_filtered_indexed_object(unit);
@@ -204,7 +190,7 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 			outcome = OUTCOME_NONE;
 	}
 
-	result = result_at(RESULT_COUNT);
+	result = result_at((int32_t)g_record_pool_active_count);
 	EF_U16(result + RESULT_TARGET_CATEGORY) = 0;
 	EF_U16(result + RESULT_OUTCOME) = (uint16_t)outcome;
 	EF_U16(result + RESULT_DAMAGE) = (uint16_t)damage;
@@ -217,30 +203,30 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	EF_U16(result + RESULT_Z) = (uint16_t)z;
 	EF_U16(result + RESULT_HOUR) = CLOCK_HOUR;
 	EF_U16(result + RESULT_MINUTE) = CLOCK_MINUTE;
-	EF_U8(result + RESULT_WEAPON) = HIT_WEAPON;
+	EF_U8(result + RESULT_WEAPON) = g_hit_weapon;
 
-	if (EF_S16(result + RESULT_OUTCOME) == OUTCOME_HIT && CURRENT_MISSION != 0u)
+	if (EF_S16(result + RESULT_OUTCOME) == OUTCOME_HIT && g_current_mission != 0u)
 		credit_goals(target);
 
 	if (shooter != 0u) {
-		result = result_at(RESULT_COUNT);
+		result = result_at((int32_t)g_record_pool_active_count);
 		EF_U16(result + RESULT_SHOOTER_MISSION) = EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_MISSION);
 		EF_U16(result + RESULT_SHOOTER_GROUP) = EF_U16(shooter + OBJECT_FLIGHT);
 		EF_U16(result + RESULT_SHOOTER) = EF_U16(shooter + OBJECT_ID);
-		if (GAME_MODE == MODE_SINGLE && outcome == OUTCOME_HIT && EF_U16(result + RESULT_SHOOTER_MISSION) == 0u &&
+		if (g_frontend_connection_mode == MODE_SINGLE && outcome == OUTCOME_HIT && EF_U16(result + RESULT_SHOOTER_MISSION) == 0u &&
 		    EF_U16(result + RESULT_SHOOTER_GROUP) == 0u && EF_U8(shooter + OBJECT_COMPUTER) == 0u &&
-		    REPLAY_ACTIVE == 0u) {
+		    g_linked_session == 0u) {
 			flight = FLIGHT(EF_S16(target + OBJECT_FLIGHT));
 			apply_total_adjustment_4430(0u, EF_U8(flight + FLIGHT_SIDE), HIT_UNGUIDED,
 			                            (uint32_t)(int32_t)EF_S16(flight + FLIGHT_GROUP));
 		}
 	} else {
-		EF_U16(result_at(RESULT_COUNT) + RESULT_SHOOTER_MISSION) = NO_SHOOTER_MISSION;
+		EF_U16(result_at((int32_t)g_record_pool_active_count) + RESULT_SHOOTER_MISSION) = NO_SHOOTER_MISSION;
 	}
 
-	index = RESULT_COUNT;
+	index = (int32_t)g_record_pool_active_count;
 	if (RESULT_CAPACITY - 1 > index)
-		RESULT_COUNT = index + 1;
+		g_record_pool_active_count = index + 1;
 }
 
 /* Whether the hit at X, Z lies in the target zone of OBJECT's flight. */
@@ -259,9 +245,9 @@ static void score_team_hit(ef_addr32 shooter, int32_t x, int32_t z)
 	int on_target;
 
 	if (TEAM(side) == 0u)
-		on_target = TARGET0_X == x && TARGET0_Z == z;
+		on_target = g_kots_side_bases[1].position[0] == x && g_kots_side_bases[1].position[1] == z;
 	else
-		on_target = TARGET1_X == x && TARGET1_Z == z;
+		on_target = g_kots_side_bases[0].position[0] == x && g_kots_side_bases[0].position[1] == z;
 	if (on_target) {
 		SCORE(side) = (uint16_t)(SCORE(side) + TARGET_BONUS);
 		send_packet_2c(EF_U8(shooter + OBJECT_SIDE), 0, 0, 1, 0);
@@ -277,16 +263,16 @@ static void credit_target_goals(int16_t outcome, int16_t damage)
 	int16_t i;
 	ef_addr32 goal;
 
-	for (i = 0; i < EF_S16(CURRENT_MISSION + MISSION_COUNT); i++) {
-		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+	for (i = 0; i < EF_S16(g_current_mission + MISSION_COUNT); i++) {
+		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_KIND) != KIND_DESTROY_TARGET)
 			continue;
 		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + (uint8_t)damage);
-		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_DONE) < DONE_FULL)
 			continue;
 		EF_U8(goal + GOAL_DONE) = DONE_FULL;
-		if (GAME_MODE == MODE_SINGLE && outcome == OUTCOME_HIT && REPLAY_ACTIVE == 0u)
+		if (g_frontend_connection_mode == MODE_SINGLE && outcome == OUTCOME_HIT && g_linked_session == 0u)
 			apply_total_adjustment_4430(ADJUST_TARGET, 0u, HIT_UNGUIDED, 0u);
 	}
 }
@@ -310,19 +296,19 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 	uint16_t index;
 	int32_t count;
 
-	x = HIT_X;
-	z = HIT_Z;
+	x = g_hit_x;
+	z = g_hit_z;
 	found = 0;
 	index = 0;
-	if (TACTICAL_EVENTS != 0u)
+	if (g_campaign_step_state != 0u)
 		append_tactical_ring_event((int16_t)x, (int16_t)z, 1);
 
-	if (GAME_MODE == MODE_CAMPAIGN) {
-		for (node = STATIC_LIST; found == 0 && node != 0u;) {
+	if (g_frontend_connection_mode == MODE_CAMPAIGN) {
+		for (node = g_campaign_targets.head; found == 0 && node != 0u;) {
 			if (EF_S32(node + STATIC_X) == x && EF_S32(node + STATIC_Z) == z) {
 				found = 1;
 				if (RESULT_CAPACITY != 0)
-					EF_U16(result_at(RESULT_COUNT) + RESULT_TARGET_PART) =
+					EF_U16(result_at((int32_t)g_record_pool_active_count) + RESULT_TARGET_PART) =
 						(uint16_t)find_entry_at_cursor_11014(node);
 			} else {
 				index++;
@@ -333,14 +319,14 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 			return;
 	}
 
-	if (HIT_SHOOTER != NO_SHOOTER)
-		shooter = lookup_filtered_indexed_object(HIT_SHOOTER);
+	if ((int16_t)g_hit_shooter != NO_SHOOTER)
+		shooter = lookup_filtered_indexed_object((int16_t)g_hit_shooter);
 	else
 		shooter = 0;
 	if (RESULT_CAPACITY == 0)
 		return;
 
-	result = result_at(RESULT_COUNT);
+	result = result_at((int32_t)g_record_pool_active_count);
 	EF_U16(result + RESULT_TARGET_MISSION) = 0xffffu;
 	EF_U16(result + RESULT_TARGET_CATEGORY) = CATEGORY_STATIC;
 	EF_U16(result + RESULT_TARGET_STATIC) = index;
@@ -350,14 +336,14 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 	EF_U16(result + RESULT_Z) = (uint16_t)z;
 	EF_U16(result + RESULT_HOUR) = CLOCK_HOUR;
 	EF_U16(result + RESULT_MINUTE) = CLOCK_MINUTE;
-	EF_U8(result + RESULT_WEAPON) = HIT_WEAPON;
+	EF_U8(result + RESULT_WEAPON) = g_hit_weapon;
 	if (shooter != 0u) {
 		if (TARGETS_ACTIVE != 0u && hit_in_zone(shooter, x, z))
-			EF_U16(result_at(RESULT_COUNT) + RESULT_IN_ZONE) = 1;
-		result = result_at(RESULT_COUNT);
+			EF_U16(result_at((int32_t)g_record_pool_active_count) + RESULT_IN_ZONE) = 1;
+		result = result_at((int32_t)g_record_pool_active_count);
 		EF_U16(result + RESULT_SHOOTER_MISSION) = EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_MISSION);
 		EF_U16(result + RESULT_SHOOTER_GROUP) = EF_U16(shooter + OBJECT_FLIGHT);
-		if (GAME_MODE == MODE_CAMPAIGN)
+		if (g_frontend_connection_mode == MODE_CAMPAIGN)
 			EF_U16(result + RESULT_SHOOTER) = EF_U16(shooter + OBJECT_ID);
 		else
 			EF_U16(result + RESULT_SHOOTER) = EF_U8(shooter + OBJECT_COMPUTER);
@@ -366,17 +352,17 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 	}
 
 	if (TARGETS_ACTIVE != 0u) {
-		if (outcome == OUTCOME_HIT && SCORING_OFF == 0u && REPLAY_ACTIVE != 0u && SCORE_RULE == SCORE_LOSSES &&
+		if (outcome == OUTCOME_HIT && SCORING_OFF == 0u && g_linked_session != 0u && g_kots_mode == SCORE_LOSSES &&
 		    shooter != 0u)
 			score_team_hit(shooter, x, z);
-		player = lookup_filtered_indexed_object(PLAYER_INDEX);
-		if (player != 0u && hit_in_zone(player, x, z) && CURRENT_MISSION != 0u)
+		player = lookup_filtered_indexed_object(g_watched_unit);
+		if (player != 0u && hit_in_zone(player, x, z) && g_current_mission != 0u)
 			credit_target_goals(outcome, damage);
 	}
 
-	count = RESULT_COUNT;
+	count = (int32_t)g_record_pool_active_count;
 	if (RESULT_CAPACITY - 1 > count)
-		RESULT_COUNT = count + 1;
+		g_record_pool_active_count = count + 1;
 }
 
 /* Credit the objectives of the current mission that ask for NODE's group:
@@ -390,8 +376,8 @@ static void credit_node_goals(ef_addr32 node)
 	int16_t slot;
 	int32_t share;
 
-	for (i = 0; i < EF_S16(CURRENT_MISSION + MISSION_COUNT); i++) {
-		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+	for (i = 0; i < EF_S16(g_current_mission + MISSION_COUNT); i++) {
+		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_KIND) != KIND_KILL_FLIGHT)
 			continue;
 		slot = EF_S16(goal + GOAL_SLOT);
@@ -399,13 +385,13 @@ static void credit_node_goals(ef_addr32 node)
 		mission = EF_S16(goal + GOAL_MISSION);
 		if ((uint16_t)mission != EF_U16(group + GROUP_MISSION))
 			continue;
-		if (EF_U16(GROUP_ROUTES + (uint32_t)(mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
+		if (EF_U16(g_group_routes + (uint32_t)(mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
 		    EF_U16(node + NODE_GROUP))
 			continue;
 		share = 100 / (int32_t)EF_S16(group + GROUP_SIZE) + 1;
 		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + share);
-		EF_U16(result_at(RESULT_COUNT) + RESULT_IN_ZONE) = 1;
-		goal = EF_U32(CURRENT_MISSION + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		EF_U16(result_at((int32_t)g_record_pool_active_count) + RESULT_IN_ZONE) = 1;
+		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if ((int32_t)EF_U8(goal + GOAL_DONE) > (int32_t)DONE_FULL)
 			EF_U8(goal + GOAL_DONE) = DONE_FULL;
 	}
@@ -427,37 +413,37 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 	ef_addr32 group;
 	int32_t index;
 
-	if (HIT_SHOOTER != NO_SHOOTER)
-		shooter = lookup_filtered_indexed_object(HIT_SHOOTER);
+	if ((int16_t)g_hit_shooter != NO_SHOOTER)
+		shooter = lookup_filtered_indexed_object((int16_t)g_hit_shooter);
 	else
 		shooter = 0;
 	node = lookup_scene_node(node_index);
 	if (node == 0u || RESULT_CAPACITY == 0)
 		return;
 
-	result = result_at(RESULT_COUNT);
+	result = result_at((int32_t)g_record_pool_active_count);
 	EF_U16(result + RESULT_OUTCOME) = (uint16_t)outcome;
 	EF_U16(result + RESULT_DAMAGE) = (uint16_t)damage;
 	if (command_code_is_group_1b(EF_U8(node + NODE_COMMAND)) != 0u)
-		EF_U16(result_at(RESULT_COUNT) + RESULT_TARGET_CATEGORY) = CATEGORY_COMMAND;
+		EF_U16(result_at((int32_t)g_record_pool_active_count) + RESULT_TARGET_CATEGORY) = CATEGORY_COMMAND;
 	else
-		EF_U16(result_at(RESULT_COUNT) + RESULT_TARGET_CATEGORY) = CATEGORY_UNIT;
+		EF_U16(result_at((int32_t)g_record_pool_active_count) + RESULT_TARGET_CATEGORY) = CATEGORY_UNIT;
 	group = GROUP(EF_S16(node + NODE_GROUP));
-	result = result_at(RESULT_COUNT);
+	result = result_at((int32_t)g_record_pool_active_count);
 	EF_U16(result + RESULT_TARGET_MISSION) = EF_U16(group + GROUP_MISSION);
 	EF_U16(result + RESULT_TARGET_GROUP) = EF_U16(node + NODE_GROUP);
-	if (GAME_MODE == MODE_CAMPAIGN)
+	if (g_frontend_connection_mode == MODE_CAMPAIGN)
 		EF_U16(result + RESULT_TARGET) = EF_U16(node + NODE_SIDE_STRENGTH);
 	else
 		EF_U16(result + RESULT_TARGET) = EF_U8(node + NODE_STRENGTH);
 	EF_U16(result + RESULT_TARGET_SLOT) = EF_U16(GROUP(EF_S16(node + NODE_GROUP)) + GROUP_SLOT);
-	EF_U16(result + RESULT_X) = (uint16_t)HIT_X;
-	EF_U16(result + RESULT_Z) = (uint16_t)HIT_Z;
+	EF_U16(result + RESULT_X) = (uint16_t)g_hit_x;
+	EF_U16(result + RESULT_Z) = (uint16_t)g_hit_z;
 	EF_U16(result + RESULT_HOUR) = CLOCK_HOUR;
 	EF_U16(result + RESULT_MINUTE) = CLOCK_MINUTE;
-	EF_U8(result + RESULT_WEAPON) = HIT_WEAPON;
+	EF_U8(result + RESULT_WEAPON) = g_hit_weapon;
 
-	if (outcome == OUTCOME_HIT && REPLAY_ACTIVE != 0u && SCORE_RULE == SCORE_LOSSES && shooter != 0u) {
+	if (outcome == OUTCOME_HIT && g_linked_session != 0u && g_kots_mode == SCORE_LOSSES && shooter != 0u) {
 		if (EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_GROUP) != EF_U16(node + NODE_OWNER)) {
 			SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) + NODE_SCORE);
 			send_packet_2c(EF_U8(shooter + OBJECT_SIDE), 0, 0, 1, 0);
@@ -465,31 +451,31 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 			SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) - NODE_PENALTY);
 		}
 	}
-	if (outcome == OUTCOME_HIT && CURRENT_MISSION != 0u)
+	if (outcome == OUTCOME_HIT && g_current_mission != 0u)
 		credit_node_goals(node);
 
 	if (shooter != 0u) {
-		result = result_at(RESULT_COUNT);
+		result = result_at((int32_t)g_record_pool_active_count);
 		EF_U16(result + RESULT_SHOOTER_MISSION) = EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_MISSION);
 		EF_U16(result + RESULT_SHOOTER_GROUP) = EF_U16(shooter + OBJECT_FLIGHT);
-		if (GAME_MODE == MODE_CAMPAIGN)
+		if (g_frontend_connection_mode == MODE_CAMPAIGN)
 			EF_U16(result + RESULT_SHOOTER) = EF_U16(shooter + OBJECT_ID);
 		else
 			EF_U16(result + RESULT_SHOOTER) = EF_U8(shooter + OBJECT_COMPUTER);
-		if (GAME_MODE == MODE_SINGLE && outcome == OUTCOME_HIT) {
-			result = result_at(RESULT_COUNT);
+		if (g_frontend_connection_mode == MODE_SINGLE && outcome == OUTCOME_HIT) {
+			result = result_at((int32_t)g_record_pool_active_count);
 			if (EF_U16(result + RESULT_SHOOTER_MISSION) == 0u && EF_U16(result + RESULT_SHOOTER_GROUP) == 0u &&
-			    EF_U8(shooter + OBJECT_COMPUTER) == 0u && REPLAY_ACTIVE == 0u) {
+			    EF_U8(shooter + OBJECT_COMPUTER) == 0u && g_linked_session == 0u) {
 				group = GROUP(EF_S16(node + NODE_GROUP));
 				apply_total_adjustment_4430(ADJUST_GROUND, EF_U8(group + GROUP_SIDE), HIT_UNGUIDED,
 				                            (uint32_t)(int32_t)EF_S16(group + GROUP_SLOT));
 			}
 		}
 	} else {
-		EF_U16(result_at(RESULT_COUNT) + RESULT_SHOOTER_MISSION) = NO_SHOOTER_MISSION;
+		EF_U16(result_at((int32_t)g_record_pool_active_count) + RESULT_SHOOTER_MISSION) = NO_SHOOTER_MISSION;
 	}
 
-	index = RESULT_COUNT;
+	index = (int32_t)g_record_pool_active_count;
 	if (RESULT_CAPACITY - 1 > index)
-		RESULT_COUNT = index + 1;
+		g_record_pool_active_count = index + 1;
 }

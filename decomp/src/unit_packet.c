@@ -5,12 +5,12 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define PACKET_UNIT_STATE 0x0b
 #define PACKET_SIZE 0x2a
-#define PLAYER_OBJECT_ID 0x001f71cau
 #define NETWORK_HOST 0x00127daeu
 #define BYTE_SCALE 0x00185bbcu /* 127.0 */
 
@@ -89,6 +89,6 @@ void send_unit_state_548e0(int32_t index)
     target = EF_U32(unit + 0x1cu);
     put16(packet + 0x26, target != 0u ? EF_U16(target + 0x51u) : 0xffffu);
     packet[0x18] = (uint8_t)(((EF_U8(unit + 0x45u) & 0x1fu) << 3) |
-                             ((int16_t)index == EF_S16(PLAYER_OBJECT_ID) ? 1u : 0u));
+                             ((int16_t)index == g_watched_unit ? 1u : 0u));
     append_packet_a3f74(ef_guest_address(packet), PACKET_SIZE);
 }

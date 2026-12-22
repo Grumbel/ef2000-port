@@ -5,19 +5,15 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* The two shared widget bitmaps; they are drawn unscaled and clipped. */
-#define BITMAP_SELECTED EF_U32(0x0041ec1cu)
-#define BITMAP_NORMAL EF_U32(0x0041ec24u)
 
-#define SCREEN_WIDTH EF_S32(0x0015b744u)
-#define SCREEN_HEIGHT EF_S32(0x0015b748u)
 
 /* The textured quad stream of a zoomed background: a corner count, four
  * source corners, then four screen corners. */
-#define TEXTURE_SOURCE EF_U32(0x00159080u)
 #define STREAM 0x0015fa8cu
 #define STREAM_WORD(i) EF_U16(STREAM + (uint32_t)(i) * 2u)
 
@@ -63,7 +59,7 @@ void draw_window_background_e4c9c(ef_addr32 win)
 	int direct;
 
 	bitmap = EF_U32(win + WIN_BITMAP);
-	direct = bitmap == BITMAP_SELECTED || bitmap == BITMAP_NORMAL;
+	direct = bitmap == g_selected_title_bitmap || bitmap == g_unselected_title_bitmap;
 	width = EF_S16(win + WIN_CLIENT_W);
 	height = EF_S16(win + WIN_CLIENT_H);
 	x = (int16_t)(EF_U16(win + WIN_X) + EF_U16(win + WIN_CLIENT_X));
@@ -89,10 +85,10 @@ void draw_window_background_e4c9c(ef_addr32 win)
 		      stride * (uint32_t)chop((double)EF_S16(win + WIN_SCROLL_Y) * inv);
 	}
 
-	if (EF_S16(win + WIN_X) + EF_S16(win + WIN_CLIENT_X) + width > SCREEN_WIDTH)
-		width = (int16_t)((uint16_t)SCREEN_WIDTH - (uint16_t)(EF_U16(win + WIN_X) + EF_U16(win + WIN_CLIENT_X)));
-	if (EF_S16(win + WIN_Y) + EF_S16(win + WIN_CLIENT_Y) + height > SCREEN_HEIGHT)
-		height = (int16_t)((uint16_t)SCREEN_HEIGHT - (uint16_t)(EF_U16(win + WIN_Y) + EF_U16(win + WIN_CLIENT_Y)));
+	if (EF_S16(win + WIN_X) + EF_S16(win + WIN_CLIENT_X) + width > (int32_t)g_video_width)
+		width = (int16_t)((uint16_t)(int32_t)g_video_width - (uint16_t)(EF_U16(win + WIN_X) + EF_U16(win + WIN_CLIENT_X)));
+	if (EF_S16(win + WIN_Y) + EF_S16(win + WIN_CLIENT_Y) + height > (int32_t)g_video_height)
+		height = (int16_t)((uint16_t)(int32_t)g_video_height - (uint16_t)(EF_U16(win + WIN_Y) + EF_U16(win + WIN_CLIENT_Y)));
 
 	if (x < 0) {
 		width = (int16_t)(width + x);
@@ -141,6 +137,6 @@ void draw_window_background_e4c9c(ef_addr32 win)
 	STREAM_WORD(14) = (uint16_t)(y + height);
 	STREAM_WORD(15) = (uint16_t)x;
 	STREAM_WORD(16) = (uint16_t)(y + height);
-	TEXTURE_SOURCE = src;
+	g_renderer_texture_source = src;
 	render_texture_stream_c4aeb(STREAM);
 }

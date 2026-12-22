@@ -14,7 +14,6 @@
 
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define g_message_hook       EF_U32(0x00132a74u)
 
 #define WORD                 0x001a5968u  /* current script word */
 #define LINE                 0x001a5986u  /* current script line */
@@ -52,7 +51,6 @@
 #define MAX_SHAPES           50
 
 #define g_plane_index        EF_S16(0x001a5a84u)
-#define g_target_count       EF_S16(0x001a5a86u)
 #define TARGETS              0x0012b25cu  /* 26-byte entries */
 #define TARGET_SIZE          26
 #define MAX_TARGETS          9
@@ -99,17 +97,17 @@ enum {
 
 static void report(ef_addr32 message)
 {
-    guest_callptr1_x(g_message_hook, message);
+    guest_callptr1_x(g_gui_error_hook, message);
 }
 
 static void report_word(ef_addr32 format)
 {
-    guest_callptr2_x(g_message_hook, format, WORD);
+    guest_callptr2_x(g_gui_error_hook, format, WORD);
 }
 
 static void report_line(ef_addr32 format)
 {
-    guest_callptr2_x(g_message_hook, format, g_text_line_count);
+    guest_callptr2_x(g_gui_error_hook, format, g_text_line_count);
 }
 
 static int word_is(ef_addr32 text)
@@ -477,13 +475,13 @@ void target_51aa0(void)
 {
     ef_addr32 entry;
 
-    if (g_target_count == MAX_TARGETS)
+    if (g_trigger_count == MAX_TARGETS)
         report(0x001853a8u);  /* "Max number of targets exceeded." */
-    if ((int32_t)g_target_count != (int32_t)(int16_t)next_int() - 1)
+    if ((int32_t)g_trigger_count != (int32_t)(int16_t)next_int() - 1)
         report(0x001853d8u);  /* "Targets are not in order." */
-    entry = TARGETS + (uint32_t)((int32_t)g_target_count * TARGET_SIZE);
+    entry = TARGETS + (uint32_t)((int32_t)g_trigger_count * TARGET_SIZE);
     EF_U32(entry + 0x00u) = ((uint32_t)next_long() << 11) + 0x400u;
-    entry = TARGETS + (uint32_t)((int32_t)g_target_count * TARGET_SIZE);
+    entry = TARGETS + (uint32_t)((int32_t)g_trigger_count * TARGET_SIZE);
     EF_U32(entry + 0x08u) = ((uint32_t)next_long() << 11) + 0x400u;
     EF_U32(entry + 0x04u) = 0;
     EF_U32(entry + 0x12u) = 0xffffffffu;
@@ -492,20 +490,20 @@ void target_51aa0(void)
     if (word_is(0x00185014u)) {  /* "countdown" */
         int32_t countdown = next_long() * TICKS_PER_SECOND;
 
-        entry = TARGETS + (uint32_t)((int32_t)g_target_count * TARGET_SIZE);
+        entry = TARGETS + (uint32_t)((int32_t)g_trigger_count * TARGET_SIZE);
         EF_U32(entry + 0x12u) = (uint32_t)countdown;
         next_lower_word();
     }
     if (word_is(0x00185368u)) {  /* "text" */
         ef_addr32 text = read_text_51758();
 
-        entry = TARGETS + (uint32_t)((int32_t)g_target_count * TARGET_SIZE);
+        entry = TARGETS + (uint32_t)((int32_t)g_trigger_count * TARGET_SIZE);
         EF_U32(entry + 0x16u) = text;
     } else {
-        entry = TARGETS + (uint32_t)((int32_t)g_target_count * TARGET_SIZE);
+        entry = TARGETS + (uint32_t)((int32_t)g_trigger_count * TARGET_SIZE);
         EF_U32(entry + 0x16u) = 0;
     }
-    g_target_count++;
+    g_trigger_count++;
 }
 
 /* "storestart <x> <height> <y>" */

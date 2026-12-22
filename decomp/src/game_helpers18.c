@@ -62,7 +62,7 @@ void refresh_owner_entries_544f8(void)
         ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 2u));
 
         if (unit != 0) {
-            ef_addr32 owner = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+            ef_addr32 owner = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
 
             EF_U32(entry + 5u) = EF_U32(owner + 0x61u);
             EF_U32(entry + 9u) = EF_U32(owner + 0x65u);
@@ -103,11 +103,11 @@ void apply_unit_message_54f4c(ef_addr32 message)
         return;
     id = (int16_t)EF_U16(unit + 0x16u);
     owner = (int16_t)EF_U16(unit + 0x18u);
-    if ((uint16_t)g_world_grid_marker == (uint16_t)owner && EF_U8(message + 4u) == 0) {
+    if ((uint16_t)g_local_player == (uint16_t)owner && EF_U8(message + 4u) == 0) {
         send_word_byte_packet_24(id, EF_U8(message + 3u));
         return;
     }
-    if ((uint16_t)g_world_grid_marker != (uint16_t)owner && owner != 0xff && owner != 0xfe)
+    if ((uint16_t)g_local_player != (uint16_t)owner && owner != 0xff && owner != 0xfe)
         return;
     if (owner != 0xfe)
         send_unit_state_548e0(id);
@@ -128,7 +128,7 @@ void send_record_state_55aac(ef_addr32 record)
     put16(bytes, 0xd, EF_U16(record + 0xcu));
     put16(bytes, 0xf, EF_U16(record + 0xeu));
     put16(bytes, 0x11, EF_U16(record + 0x10u));
-    bytes[0x13] = g_world_grid_marker;
+    bytes[0x13] = g_local_player;
     put16(bytes, 0x14, EF_U16(record + 0x54u));
     if (kind == 0x20 || kind == 0x1f) {
         ef_addr32 linked = EF_U32(record + 0x4bu);

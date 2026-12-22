@@ -17,8 +17,8 @@ void ui_dispatch_indexed_control(uint8_t code, int32_t index,
                                   int32_t value, int32_t extra)
 {
     if (index < g_ui_control_limit) {
-        if (g_mode_output_a != 0) {
-            ef_addr32 slot = g_ui_control_table + (uint32_t)index * 4u;
+        if (g_sound_effects_on != 0) {
+            ef_addr32 slot = g_effect_samples + (uint32_t)index * 4u;
             uint32_t control = read32((const uint8_t *)ef_guest_memory_ptr(slot));
             ui_control_update(code, (uint32_t)value, control, (uint32_t)extra);
         }
@@ -41,7 +41,7 @@ void ui_initialize_releases(void)
 void ui_finalize_releases(void)
 {
     unsigned i;
-    if (g_mode_input_enabled_a == 0 || g_mode_output_a == 0 ||
+    if (g_mode_input_enabled_a == 0 || g_sound_effects_on == 0 ||
         g_ui_control_initialized == 0) { return; }
     for (i = 0; i < 14; ++i) { ui_control_deactivate(i); }
     g_ui_control_initialized = 0;
@@ -61,16 +61,16 @@ void ui_release_all_controls(void)
 void ui_release_matching_control(uint16_t code)
 {
     unsigned i;
-    if (g_mode_output_a == 0) { return; }
+    if (g_sound_effects_on == 0) { return; }
     for (i = 0; i < 10; ++i) {
-        if (g_ui_button_code_table[i] == code) { ui_control_release(i); }
+        if (g_voice_kinds[i] == code) { ui_control_release(i); }
     }
 }
 
 /* 0x803c4, 36 bytes. Only the original EAX/EDX/EBX/ECX tuple matters. */
 void ui_reset_active_panel(void)
 {
-    if (g_mode_output_a != 0) { ui_control_update(0, 1, g_ui_panel_config_ptr, 0); }
+    if (g_sound_effects_on != 0) { ui_control_update(0, 1, g_ui_panel_config_ptr, 0); }
 }
 
 /* 0x80400, 15 bytes. Original dispatch ends in a tail jump; keep order. */
@@ -83,5 +83,5 @@ void ui_reset_panel_and_release(void)
 /* 0x42548, 29 bytes. Two constant strings selected by a global byte. */
 void ui_emit_selected_message(void)
 {
-    ui_show_message(g_ui_alternate_message ? 0x001843f4u : 0x001843f0u);
+    ui_show_message(g_planner_mode ? 0x001843f4u : 0x001843f0u);
 }

@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PLAYER_UNIT_WORD 0x1f71cau
 #define PREVIOUS_POSITION 0x1a5bf4u
 #define POSITION 0x1a5be8u
 #define GROUND_HEIGHT 0x1a2f28u
@@ -18,9 +17,7 @@
 #define TIME_SKIP_ACTIVE 0x125935u
 #define TIME_SKIP_TICKS 0x12afd4u
 #define FAST_TIME 0x1a3634u
-#define FRAME_SECONDS 0x1a5b30u
 #define AIRSPEED 0x4331c3u
-#define AIRSPEED_KNOTS 0x1a5be4u
 #define KNOTS_PER_METRE_SECOND 0x185b94u /* 1.942 */
 #define HEIGHT_PROBE_DEPTH (-60.96) /* metres (200 ft) */
 #define MAX_SKIP_TICKS 10
@@ -41,9 +38,9 @@ void advance_player_frame_53ecc(void)
 {
 	EF_U32(PREVIOUS_POSITION + 4) = EF_U32(POSITION + 4);
 	EF_U32(PREVIOUS_POSITION) = EF_U32(POSITION + 8);
-	EF_U32(PREVIOUS_POSITION + 8) = EF_U32(POSITION);
+	EF_U32(PREVIOUS_POSITION + 8) = (uint32_t)g_player_y;
 	guest_fn_819b0_x();
-	EF_F64(GROUND_HEIGHT) = terrain_pitch_limit_82478(EF_S16(PLAYER_UNIT_WORD), HEIGHT_PROBE_DEPTH);
+	EF_F64(GROUND_HEIGHT) = terrain_pitch_limit_82478(g_watched_unit, HEIGHT_PROBE_DEPTH);
 
 	if (EF_U8(REPLAY_ACTIVE) != 0) {
 		step_replay_drift();
@@ -63,14 +60,14 @@ void advance_player_frame_53ecc(void)
 		}
 	} else {
 		int32_t steps = EF_U8(FAST_TIME) != 0 ? 4 : 1;
-		double seconds = EF_F64(FRAME_SECONDS) / (double)steps;
+		double seconds = g_frame_seconds / (double)steps;
 		int32_t i;
 
 		for (i = 0; i < steps; i++)
 			advance_simulation_time(seconds);
 	}
 
-	EF_S32(AIRSPEED_KNOTS) = (int32_t)truncate_9d72c(EF_F64(AIRSPEED) * EF_F64(KNOTS_PER_METRE_SECOND));
+	g_player_speed = (int32_t)truncate_9d72c(EF_F64(AIRSPEED) * EF_F64(KNOTS_PER_METRE_SECOND));
 }
 
 /* 0x53c80, 446 bytes. One replay frame. Byte 0x1a364e selects the
@@ -104,7 +101,7 @@ void step_replay_drift(void)
 	}
 
 	cell = (int32_t)(int16_t)read_plane_cell(0, EF_S32(POSITION + 4) / 2048,
-	                                         EF_S32(POSITION) / 2048);
+	                                         g_player_y / 2048);
 	if (cell == -1)
 		kind = -1;
 	else
@@ -127,8 +124,8 @@ void step_replay_drift(void)
 	g_drift_ticks = 0;
 	EF_S32(POSITION + 4) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5c00u));
 	EF_S32(POSITION + 8) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bb8u));
-	EF_S32(POSITION) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bbcu));
-	g_palette_index_x = (uint16_t)angle_d13ac(0x001a5bc0u);
-	g_tactical_view_yaw = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
-	g_palette_index_y = (uint16_t)angle_d13ec(0x001a5bc0u);
+	g_player_y = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bbcu));
+	g_view_pitch = (uint16_t)angle_d13ac(0x001a5bc0u);
+	g_view_heading = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
+	g_view_roll = (uint16_t)angle_d13ec(0x001a5bc0u);
 }

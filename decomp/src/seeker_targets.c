@@ -42,10 +42,10 @@ ef_addr32 next_seeker_object(ef_addr32 object)
         unit = lookup_filtered_indexed_object(index);
         if (unit == 0 || (EF_U8(unit + OBJECT_STATE) & OBJECT_STATE_IGNORED) != 0)
             continue;
-        group = g_world_grid_base +
+        group = g_group_table +
                 (uint32_t)(EF_S16(unit + OBJECT_GROUP) * (int32_t)sizeof(ef_world_grid_cell));
         if (EF_U8(group + offsetof(ef_world_grid_cell, reset_state)) != 0 &&
-            EF_U16(group + GROUP_SIDE) != g_info_target_id)
+            EF_U16(group + GROUP_SIDE) != g_watched_side)
             return unit;
     }
     return next_scene_node(0);

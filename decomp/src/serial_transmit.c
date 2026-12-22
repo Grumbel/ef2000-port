@@ -6,10 +6,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_S8(a) (*(int8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PORT_BASE EF_U32(0x0015eed0u)
 #define UART_DATA 0u
 #define UART_IER 1u
 #define UART_LCR 3u
@@ -24,9 +24,7 @@
 #define TX_SENT EF_U16(0x0015f09eu)
 #define TX_CRC EF_U32(0x0015ef30u)
 #define TX_SAVED_CRC EF_U32(0x0015ef2cu)
-#define USE_FIFO EF_U8(0x0015f099u)
 #define FIFO_SIZE EF_U32(0x0015f0a4u)
-#define FRAMED EF_U8(0x0015f0a2u) /* framing segments go out one byte at a time */
 #define CRC_TABLE 0x0015f0f8u
 
 /* Segment pointer and length pairs; 3 is the packet header, 4 its data. */
@@ -52,14 +50,14 @@ static void send_byte(void)
 
 	TX_POINTER++;
 	TX_SENT++;
-	outp_117b0c(PORT_BASE + UART_DATA, value);
+	outp_117b0c(g_serial_io_base + UART_DATA, value);
 	if (TX_SEGMENT > 2)
 		TX_CRC = (TX_CRC << 8) ^ EF_U32(CRC_TABLE + ((value ^ (TX_CRC >> 24)) & 0xffu) * 4u);
 }
 
 static void stop_transmit_interrupt(void)
 {
-	outp_117b0c(PORT_BASE + UART_IER, inp_9c430(PORT_BASE + UART_IER) & 0xfdu);
+	outp_117b0c(g_serial_io_base + UART_IER, inp_9c430(g_serial_io_base + UART_IER) & 0xfdu);
 }
 
 /* 0xdf7b4, 786 bytes. UART transmit-ready handler: send the next byte of
@@ -79,14 +77,14 @@ void transmit_serial_df7b4(void)
 		return;
 	}
 
-	if (USE_FIFO == 0u) {
+	if (g_serial_fifo_mode == 0u) {
 		send_byte();
 		TX_LEFT--;
 	} else {
 		count = FIFO_SIZE;
 		if (count > TX_LEFT)
 			count = TX_LEFT;
-		if (FRAMED != 0u && (TX_SEGMENT < 2 || TX_SEGMENT > 5))
+		if (g_serial_framed != 0u && (TX_SEGMENT < 2 || TX_SEGMENT > 5))
 			count = 1;
 		TX_LEFT -= count;
 		for (; count != 0u; count--)
@@ -96,8 +94,8 @@ void transmit_serial_df7b4(void)
 		return;
 
 	TX_SEGMENT++;
-	if (FRAMED != 0u && TX_SEGMENT == 1)
-		outp_117b0c(PORT_BASE + UART_LCR, EF_U8(LINE_SETTINGS + 5u));
+	if (g_serial_framed != 0u && TX_SEGMENT == 1)
+		outp_117b0c(g_serial_io_base + UART_LCR, EF_U8(LINE_SETTINGS + 5u));
 	if (TX_SEGMENT == SEGMENT_CRC)
 		TX_SAVED_CRC = TX_CRC;
 	if (TX_SEGMENT != SEGMENT_COUNT) {
@@ -123,9 +121,9 @@ void transmit_serial_df7b4(void)
 	TX_SEGMENT = 0;
 	TX_POINTER = SEGMENT_POINTER(0);
 	TX_LEFT = SEGMENT_LENGTH(0);
-	if (FRAMED != 0u)
-		outp_117b0c(PORT_BASE + UART_LCR, EF_U8(LINE_SETTINGS + 5u) | LCR_BREAK);
+	if (g_serial_framed != 0u)
+		outp_117b0c(g_serial_io_base + UART_LCR, EF_U8(LINE_SETTINGS + 5u) | LCR_BREAK);
 	TX_SENT = 0;
 	TX_POINTER++;
-	outp_117b0c(PORT_BASE + UART_DATA, EF_U8(TX_POINTER - 1u));
+	outp_117b0c(g_serial_io_base + UART_DATA, EF_U8(TX_POINTER - 1u));
 }

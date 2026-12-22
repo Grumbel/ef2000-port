@@ -41,7 +41,7 @@ double convert_signed_short_scale(int16_t value)
 uint8_t grid_clock_reaches_reference(int32_t row)
 {
     const ef_world_grid_cell *cell = (const ef_world_grid_cell *)
-        ef_guest_memory_ptr(g_world_grid_base + (uint32_t)row * 0xcau);
+        ef_guest_memory_ptr(g_group_table + (uint32_t)row * 0xcau);
     return reference_clock_reaches(cell->clock_base +
                                    (uint32_t)cell->activity_countdown * 25u + 16u);
 }

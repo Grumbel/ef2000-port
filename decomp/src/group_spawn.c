@@ -5,10 +5,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define GROUP_TABLE 0x0019bb58u
 #define GROUP_STRIDE 0xcau
 #define NO_GROUP 0xff
 #define GROUP_PLACED 0x20u
@@ -28,12 +28,11 @@
 #define WAYPOINT_SCALE 0x0018260du
 #define GROUND_CLEARANCE 0x00182615u
 #define CLAMP_TO_GROUND 0x00125847u
-#define NETWORK_GAME 0x00127da9u
 #define OBJECT_ALTITUDE 0x177u
 
 static ef_addr32 group_record(int16_t group)
 {
-    return EF_U32(GROUP_TABLE) + (int32_t)group * GROUP_STRIDE;
+    return g_group_table + (int32_t)group * GROUP_STRIDE;
 }
 
 /* 0x0002e184, 783 bytes. Place the up to seven members of GROUP (0xff:
@@ -130,6 +129,6 @@ void place_group_members_2e184(int16_t group)
                              ((uint32_t *)&altitude)[0], ((uint32_t *)&altitude)[1], mode);
         }
     }
-    if (EF_U8(NETWORK_GAME) != 0u)
+    if (g_network_game != 0u)
         send_unit_state_packet_54c10((uint32_t)(int32_t)group);
 }

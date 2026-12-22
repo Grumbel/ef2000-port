@@ -3,12 +3,11 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_TABLE          0x0019bb58u /* pointer to 0xca-byte unit records */
 #define UNIT_RECORD_SIZE    0xcau
-#define LOCAL_OWNER         0x001a666bu /* byte: owner id of this machine */
 #define WORLD_SCALE         0x00185bc4u /* double: position/velocity scale */
 #define HEADING_SCALE_A     0x00185bccu /* double */
 #define HEADING_SCALE_B     0x00185bd4u /* double */
@@ -45,12 +44,12 @@ static int32_t scaled(double value, double scale)
 void send_unit_state_packet_54c10(uint32_t index)
 {
     uint8_t bytes[UNIT_STATE_SIZE] = { 0 };
-    ef_addr32 unit = EF_U32(UNIT_TABLE) + (int32_t)(int16_t)index * UNIT_RECORD_SIZE;
+    ef_addr32 unit = g_group_table + (int32_t)(int16_t)index * UNIT_RECORD_SIZE;
     double k;
     uint32_t i;
     uint8_t owner = EF_U8(unit);
 
-    if (owner != 0xffu && owner != EF_U8(LOCAL_OWNER))
+    if (owner != 0xffu && owner != g_local_player)
         return;
 
     k = EF_F64(WORLD_SCALE);

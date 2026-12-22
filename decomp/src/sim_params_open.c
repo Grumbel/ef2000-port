@@ -7,7 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define SELECTION 0x0012583bu /* g_marker_selection_value */
 
 static uint16_t widget_checked(ef_addr32 dialog, ef_addr32 name)
 {
@@ -50,23 +49,23 @@ void open_simulator_parameters_7c770(void)
         if (widget_checked(dialog, 0x00187ec4u))
             col2 = 1;
         if (row0 != 0 && col0 != 0)
-            EF_U8(SELECTION) = 9;
+            g_marker_selection_value = 9;
         if (row0 != 0 && col1 != 0)
-            EF_U8(SELECTION) = 7;
+            g_marker_selection_value = 7;
         if (row0 != 0 && col2 != 0)
-            EF_U8(SELECTION) = 8;
+            g_marker_selection_value = 8;
         if (row1 != 0 && col0 != 0)
-            EF_U8(SELECTION) = 3;
+            g_marker_selection_value = 3;
         if (row1 != 0 && col1 != 0)
-            EF_U8(SELECTION) = 1;
+            g_marker_selection_value = 1;
         if (row1 != 0 && col2 != 0)
-            EF_U8(SELECTION) = 2;
+            g_marker_selection_value = 2;
         if (row2 != 0 && col0 != 0)
-            EF_U8(SELECTION) = 6;
+            g_marker_selection_value = 6;
         if (row2 != 0 && col1 != 0)
-            EF_U8(SELECTION) = 4;
+            g_marker_selection_value = 4;
         if (row2 != 0 && col2 != 0)
-            EF_U8(SELECTION) = 5;
+            g_marker_selection_value = 5;
         if (widget_checked(dialog, 0x00187ed0u))
             g_combat_skill_level = 0;
         if (widget_checked(dialog, 0x00187eccu))
@@ -74,18 +73,18 @@ void open_simulator_parameters_7c770(void)
         if (widget_checked(dialog, 0x00187ed8u))
             g_combat_skill_level = 9;
     }
-    EF_U32(lookup_key_a7ec4(0x00187ee0u)) = EF_U8(SELECTION);
+    EF_U32(lookup_key_a7ec4(0x00187ee0u)) = g_marker_selection_value;
     if (widget_checked(dialog, 0x00187ee8u))
         g_mission_difficulty = 0;
     if (widget_checked(dialog, 0x00187eecu))
         g_mission_difficulty = 2;
     copy_last_token_abe44((uint16_t)g_training_mission_flag != 0 ? 0x00187ef4u : 0x00187efcu);
     g_frontend_connection_mode = 2;
-    EF_U16(0x00125835u) = 0;
-    g_reference_mirror[3] = 0;
+    g_player_mission_group = 0;
+    g_player_mission_target = 0;
     g_sim_scenario_texture = 0;
     g_map_sprite_sheet = 0;
-    g_reference_mirror[2] = 0;
+    g_player_mission_flight = 0;
     if (widget_checked(dialog, 0x00187f04u))
         EF_U8(0x0012b024u) = 1;
     g_sim_session_active = 0;

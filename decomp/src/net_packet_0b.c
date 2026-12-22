@@ -11,7 +11,6 @@
 
 #define NET_SENDER 0x1a6668u
 #define NET_SLOTS 0x135878u         /* 32-byte slots, +0 header pointer */
-#define NET_KEEP_OWNER 0x1f9012u    /* uint8_t: do not take over ownership */
 #define OWNER_TRACKS 0x1a5c30u      /* 27-byte entries per owner */
 #define OWNER_TRACK_SIZE 27
 #define OBJECT_FLAGS 0x24           /* flag byte pairs at +0x24 and +0x26 */
@@ -42,7 +41,7 @@ void net_packet_0b_55144(ef_addr32 data, uint32_t slot)
 	state = EF_U8(data + 0x19);
 	if ((EF_U8(object + OBJECT_FLAGS) & 8) == 0)
 		set_bit(object + OBJECT_FLAGS, 3, BIT(flags, 2));
-	if (EF_U16(object + OBJECT_OWNER) == (uint16_t)g_world_grid_marker)
+	if (EF_U16(object + OBJECT_OWNER) == (uint16_t)g_local_player)
 		return;
 	if (EF_S16(object + OBJECT_OWNER) == 0xff)
 		return;
@@ -87,7 +86,7 @@ void net_packet_0b_55144(ef_addr32 data, uint32_t slot)
 	EF_F64(object + 0x177) = (double)EF_S16(data + 0x24);
 	if (EF_S16(data + 0x26) == -1)
 		EF_U32(object + 0x1c) = 0;
-	if (EF_U8(NET_KEEP_OWNER) == 0)
+	if (g_time_skip_running == 0)
 		EF_U16(object + OBJECT_OWNER) = EF_U8(NET_SENDER);
 
 	if ((EF_U8(data + 0x18) & 7) == 0)

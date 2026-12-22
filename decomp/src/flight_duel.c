@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
@@ -25,7 +26,6 @@
 /* The distance between the pair, left by the range test 0x16b0c. */
 #define RANGE F32(0x00197df0u)
 #define TO_GAME_UNITS F64(0x001817fbu) /* 1 / 2.4384 */
-#define NETWORK_GAME EF_U8(0x00127da9u)
 
 #define OBJECT_FLIGHT 0x28u   /* s16 */
 #define OBJECT_ID 0x47u       /* word */
@@ -35,7 +35,6 @@
 /* Lists of object ids whose losses are counted per list position. */
 #define TALLY_IDS 0x001a52b0u
 #define TALLY_LENGTHS 0x001a53b0u
-#define TALLY_LISTS EF_S16(0x001a53c0u)
 #define TALLY_LOSSES 0x0019b96cu
 
 #define KIND_MISSILE 1u
@@ -48,7 +47,7 @@ static void tally_loss(ef_addr32 object)
 	int16_t list;
 	int16_t n;
 
-	for (list = 0; list < TALLY_LISTS; list++)
+	for (list = 0; list < g_match_group_count; list++)
 		for (n = 0; n < EF_S16(TALLY_LENGTHS + (uint32_t)((int32_t)list * 2)); n++)
 			if (EF_U16(TALLY_IDS + (uint32_t)((int32_t)list * 16) + (uint32_t)((int32_t)n * 2)) ==
 			    EF_U16(object + OBJECT_ID))
@@ -99,7 +98,7 @@ static void kill(uint32_t victim, uint16_t id, uint8_t weapon)
 	lost = (int16_t)release_pending_item_172b4(victim);
 	pack_runtime_position((int16_t)id, x, z, weapon);
 	record_combat_result_10750(lost, KILL_OUTCOME, KILL_DAMAGE);
-	if (NETWORK_GAME != 0u)
+	if (g_network_game != 0u)
 		send_packet_2b(lost, KILL_OUTCOME, KILL_DAMAGE);
 }
 

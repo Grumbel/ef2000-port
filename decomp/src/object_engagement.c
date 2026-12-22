@@ -13,7 +13,7 @@ static const ef_object_relation_fields *current_engagement_object(void)
 
 static const ef_world_grid_cell *engagement_grid_row(int16_t index)
 {
-    return ef_guest_memory_ptr(g_world_grid_base +
+    return ef_guest_memory_ptr(g_group_table +
         (uint32_t)((int32_t)index * (int32_t)sizeof(ef_world_grid_cell)));
 }
 
@@ -24,7 +24,7 @@ static int engagement_can_transition(uint8_t state)
 
 static int16_t engagement_unit_index(void)
 {
-    return (int16_t)g_grid_secondary_selector;
+    return g_current_unit_index;
 }
 
 /* 0x6c710, 463 bytes. Update the current object and its engagement state. */
@@ -66,7 +66,7 @@ void update_current_object_engagement_6c710(void)
     } else {
         object = current_engagement_object();
         if (!(object->target_score > g_engagement_default_threshold) ||
-            object->grid_index == g_active_grid_index)
+            object->grid_index == g_active_group)
             return;
     }
     transition_indexed_object_state(engagement_unit_index(), 2);

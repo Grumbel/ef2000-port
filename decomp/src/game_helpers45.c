@@ -14,10 +14,10 @@ void finish_marker_round_558b0(void)
     if (EF_U8(0x0019bc02u) != 0) {
         EF_U8(0x0019bc02u) = 0;
         EF_U8(0x001a5c32u) = 1;
-        EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
+        EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
         count_external_grid_markers();
         if (g_message_filter == 0) {
-            if ((int16_t)g_player_unit > (int16_t)g_ui_record_pool_count)
+            if ((int16_t)g_player_unit > (int16_t)g_indexed_object_count)
                 ui_report_missing_record(0x00185c3cu);
             configure_scene_feature((int16_t)g_player_unit);
         }
@@ -40,7 +40,7 @@ void announce_ready_56bdc(void)
             i++;
         } while (i < count);
     }
-    EF_U16(0x001a5dd0u + (uint32_t)g_world_grid_marker * 2u) = 1;
+    EF_U16(0x001a5dd0u + (uint32_t)g_local_player * 2u) = 1;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x96u;
     while ((all_ready_56ba8() & 0xffu) == 0 && g_flight_finished == 0
            && guest_callptr0_ret_x(g_clock_callback) < deadline) {
@@ -67,7 +67,7 @@ void announce_ready_57030(void)
             i++;
         } while (i < count);
     }
-    EF_U16(0x001a5de0u + (uint32_t)g_world_grid_marker * 2u) = 1;
+    EF_U16(0x001a5de0u + (uint32_t)g_local_player * 2u) = 1;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x64u;
     while ((all_ready_56ffc() & 0xffu) == 0 && g_flight_finished == 0
            && guest_callptr0_ret_x(g_clock_callback) < deadline) {
@@ -132,11 +132,11 @@ uint8_t claim_players_7e5a0(void)
         pending = 0;
         if (count > 0) {
             do {
-                ef_addr32 player = g_world_grid_base + (uint32_t)((int32_t)i * 0xca);
+                ef_addr32 player = g_group_table + (uint32_t)((int32_t)i * 0xca);
 
                 if (EF_U8(player) == 0xfe)
-                    EF_U8(player) = g_world_grid_marker;
-                if (EF_U8(g_world_grid_base + (uint32_t)((int32_t)i * 0xca)) != g_world_grid_marker) {
+                    EF_U8(player) = g_local_player;
+                if (EF_U8(g_group_table + (uint32_t)((int32_t)i * 0xca)) != g_local_player) {
                     send_grid_marker_short_packet(i);
                     pending++;
                 }
@@ -162,7 +162,7 @@ uint8_t sync_players_7e758(void)
         return 0;
     if (((uint8_t)run_unit_setup_7e670() & 0xffu) == 0)
         return 0;
-    EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 0;
+    EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 0;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
     pending = g_external_grid_marked_count;
     if (pending != 0) {
@@ -195,10 +195,10 @@ void wait_round_clear_7e7e0(void)
     if (guest_callptr0_ret_x(g_clock_callback) >= deadline) {
         EF_U8(0x001a5c32u) = 1;
         EF_U8(0x0019bc02u) = 0;
-        EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
+        EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
         count_external_grid_markers();
         if (g_message_filter == 0) {
-            if ((int16_t)g_player_unit > (int16_t)g_ui_record_pool_count)
+            if ((int16_t)g_player_unit > (int16_t)g_indexed_object_count)
                 ui_report_missing_record(0x00188698u);
             configure_scene_feature((int16_t)g_player_unit);
         }

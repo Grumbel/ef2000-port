@@ -78,7 +78,7 @@ void select_kots_team_4f18(void)
     ef_addr32 root;
     unsigned row, column;
 
-    g_kots_lock = 1u;
+    g_kots_mode = 1u;
     root = find_named_or_abort_a46cc(ef_guest_address(g_kots_dialog_name));
     enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_solo_name)));
     enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_day_name)));
@@ -133,7 +133,7 @@ void kotsClickBase(ef_addr32 widget)
     char name[20];
     int16_t base;
 
-    if (g_kots_lock == 1u)
+    if (g_kots_mode == 1u)
         return;
     base = (int16_t)(guest_convert_parser_integer(widget + 0x43u) - 1);
     ++g_kots_base_side[base];
@@ -192,7 +192,7 @@ void kotsAccept(ef_addr32 widget)
         base = EF_U32(base + 0x21u);
         abase = EF_U32(abase + 0x21u);
     }
-    g_kots_lock = mode;
+    g_kots_mode = mode;
 }
 
 /* 0x494c, 323 bytes, behind the "gpwSelectLevel" thunk: end of an arcade mission. Show the

@@ -41,13 +41,13 @@ void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y)
         e->jitter[1] = random_jitter();
         e->index = slot;
         e->id = id;
-        e->marker = g_world_grid_marker;
+        e->marker = g_local_player;
         e->score = 100u;
         run_page_text_9e508(e->kind, 0u);
         select_page_9e3f8((uint32_t)(int32_t)e->kind);
         open_entry_cd150(e->kind);
         script_store_step_cd20c(0u);
-        if (g_world_grid_mode != 0u)
+        if (g_network_game != 0u)
             send_table_entry_573d0(slot, 1u);
         return;
     }

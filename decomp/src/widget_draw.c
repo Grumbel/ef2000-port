@@ -8,15 +8,7 @@
 #include "ef_mem.h"
 
 #define WIDGET_TABLE      0x0041edfcu /* window pointers by widget +0x50 */
-#define RECT_X            EF_U16(0x0041ec00u)
-#define RECT_Y            EF_U16(0x0041ec02u)
-#define CLIP_X            EF_S16(0x0041ec08u)
-#define CLIP_Y            EF_S16(0x0041ec0au)
-#define CLIP_W            EF_S16(0x0041ec0cu)
-#define CLIP_H            EF_S16(0x0041ec0eu)
 #define CLIP_RECT         0x0041ec08u
-#define SELECTED_BITMAP   EF_U32(0x0041ec1cu)
-#define DIRECT_DRAW       EF_U8(0x0013725cu) /* 1: no slot refresh or rect save */
 
 /* Widget fields. Colours and bitmaps come in pairs: normal, then hot. */
 #define W_WIDTH           0x04u /* word */
@@ -70,16 +62,16 @@ static int is_title(ef_addr32 widget)
 
 static void draw_background(ef_addr32 widget, ef_addr32 bitmap)
 {
-    draw_clipped_c92e4((uint32_t)(int32_t)CLIP_X, (uint32_t)(int32_t)CLIP_Y, (uint32_t)(int32_t)CLIP_W,
-                       (uint32_t)(int32_t)CLIP_H, (uint32_t)(int32_t)EF_S16(widget + W_BACKGROUND_ARG),
-                       (uint32_t)(int32_t)CLIP_X, (uint32_t)(int32_t)CLIP_Y, bitmap);
+    draw_clipped_c92e4((uint32_t)(int32_t)g_element_clip_x, (uint32_t)(int32_t)g_element_clip_y, (uint32_t)(int32_t)g_element_clip_w,
+                       (uint32_t)(int32_t)g_element_clip_h, (uint32_t)(int32_t)EF_S16(widget + W_BACKGROUND_ARG),
+                       (uint32_t)(int32_t)g_element_clip_x, (uint32_t)(int32_t)g_element_clip_y, bitmap);
 }
 
 static void draw_shade(ef_addr32 widget)
 {
-    set_clip_and_shade_c9238((uint32_t)(int32_t)CLIP_X, (uint32_t)(int32_t)CLIP_Y,
-                             (uint32_t)(int32_t)(int16_t)(CLIP_X + CLIP_W),
-                             (uint32_t)(int32_t)(int16_t)(CLIP_Y + CLIP_H), hot_byte(widget, W_FILL));
+    set_clip_and_shade_c9238((uint32_t)(int32_t)g_element_clip_x, (uint32_t)(int32_t)g_element_clip_y,
+                             (uint32_t)(int32_t)(int16_t)(g_element_clip_x + g_element_clip_w),
+                             (uint32_t)(int32_t)(int16_t)(g_element_clip_y + g_element_clip_h), hot_byte(widget, W_FILL));
 }
 
 /* 0xa6d00, 1025 bytes. Draw a widget of a visible window unless it is
@@ -102,22 +94,22 @@ void draw_widget_a6d00(ef_addr32 widget)
     window = widget_window(widget);
     if ((EF_U8(window + WINDOW_FLAGS_B) & 0x04u) == 0u || (EF_U8(widget + W_FLAGS) & FLAG_HIDDEN) != 0u)
         return;
-    if (DIRECT_DRAW == 1u) {
+    if (g_gui_direct_draw == 1u) {
         place_window_element_e59cc(window, widget);
-        if ((int32_t)CLIP_X + CLIP_W <= 0 || (int32_t)CLIP_Y + CLIP_H <= 0)
+        if ((int32_t)g_element_clip_x + g_element_clip_w <= 0 || (int32_t)g_element_clip_y + g_element_clip_h <= 0)
             return;
-        if ((int32_t)CLIP_X >= (int32_t)g_video_width || (int32_t)CLIP_Y >= (int32_t)g_video_height)
+        if ((int32_t)g_element_clip_x >= (int32_t)g_video_width || (int32_t)g_element_clip_y >= (int32_t)g_video_height)
             return;
         clip_rect_to_screen_e58a8();
     } else {
         slot = refresh_slot_e5830(widget);
         if (slot == SLOT_SKIP)
             return;
-        if (slot == SLOT_SAVE && DIRECT_DRAW == 0u)
+        if (slot == SLOT_SAVE && g_gui_direct_draw == 0u)
             save_rect_list_e5114();
     }
 
-    if (CLIP_W != 0) {
+    if (g_element_clip_w != 0) {
         if (EF_U16(widget + W_WIDTH) != 0u && EF_U16(widget + W_HEIGHT) != 0u) {
             if (widget_hot(widget))
                 style = (EF_U8(widget + W_STYLES) >> 3) & 7u;
@@ -126,7 +118,7 @@ void draw_widget_a6d00(ef_addr32 widget)
             switch (style) {
             case 0:
                 if (is_title(widget) && widget_hot(widget))
-                    draw_background(widget, SELECTED_BITMAP);
+                    draw_background(widget, g_selected_title_bitmap);
                 else if (EF_U32(widget + W_BACKGROUND) != 0u)
                     draw_background(widget, EF_U32(widget + W_BACKGROUND));
                 break;
@@ -150,8 +142,8 @@ void draw_widget_a6d00(ef_addr32 widget)
                 blit_bitmap_clipped_ca290(bitmap, CLIP_RECT, 0, 0,
                                           (uint32_t)(int32_t)EF_S16(widget + W_BITMAP_X + 4u),
                                           (uint32_t)(int32_t)EF_S16(widget + W_BITMAP_X + 6u),
-                                          (uint32_t)(int32_t)(int16_t)(RECT_X + EF_U16(widget + W_BITMAP_X)),
-                                          (uint32_t)(int32_t)(int16_t)(RECT_Y + EF_U16(widget + W_BITMAP_X + 2u)),
+                                          (uint32_t)(int32_t)(int16_t)((uint16_t)g_element_rect_x + EF_U16(widget + W_BITMAP_X)),
+                                          (uint32_t)(int32_t)(int16_t)((uint16_t)g_element_rect_y + EF_U16(widget + W_BITMAP_X + 2u)),
                                           EF_U16(widget + W_BITMAP_X + 8u));
             outlines = EF_U8(widget + W_OUTLINES);
             if ((outlines & 0x20u) != 0u)
@@ -169,7 +161,7 @@ void draw_widget_a6d00(ef_addr32 widget)
             (EF_U8(window + WINDOW_FLAGS_A) & 0x20u) != 0u)
             draw_widget_frame_a713c(widget_window(widget));
     }
-    if (slot == SLOT_SAVE && DIRECT_DRAW == 0u)
+    if (slot == SLOT_SAVE && g_gui_direct_draw == 0u)
         restore_rect_list_e516c();
     if (is_title(widget))
         redraw_children_a7104(widget_window(widget));

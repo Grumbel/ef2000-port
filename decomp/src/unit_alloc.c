@@ -14,7 +14,6 @@
 #define UNIT_FREE            0x08u    /* flag at +0x24: record may be reused */
 #define ALLOCATE(size)       guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), (size))
 #define DEFAULT_SHORT_NAME   0x0018a8c8u  /* 5 bytes */
-#define UNIT_SERIAL          EF_U16(0x002119f4u)
 #define DOUBLE_ONE_HIGH      0x3ff00000u
 
 static void clear_dwords(ef_addr32 at, uint32_t count)
@@ -105,7 +104,7 @@ int32_t allocate_unit_slot_8c0f0(ef_addr32 template_unit)
 		else
 			fill_bytes_b3fb0(unit, 0, UNIT_RECORD_SIZE);
 		reset_unit_record(unit);
-		UNIT_SERIAL += (g_indexed_object_count == RESERVED_SLOT) ? 2u : 1u;
+		g_indexed_object_count += (g_indexed_object_count == RESERVED_SLOT) ? 2u : 1u;
 		return slot;
 	}
 	return -1;

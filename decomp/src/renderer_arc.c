@@ -27,7 +27,7 @@ typedef struct arc_sample {
 
 extern const arc_stream g_renderer_arc_template;
 extern const double g_renderer_arc_x_scale;
-extern ef_addr32 g_renderer_view_context;
+extern ef_addr32 g_gui_window;
 
 static const double arc_radians_per_degree = 0.01745;
 
@@ -57,7 +57,7 @@ void draw_indexed_arc_c9734(uint32_t index, uint32_t y, uint32_t x, uint32_t sta
     if ((int16_t)end < (int16_t)start)
         end += 360u;
 
-    view = g_renderer_view_context;
+    view = g_gui_window;
     stream.index = (uint8_t)index;
     stream.vertices[0].y = (uint16_t)(y + EF_U16(view + 0x41) + EF_U16(view + 0x71));
     stream.vertices[0].x = (uint16_t)(x + EF_U16(view + 0x43) + EF_U16(view + 0x73));
@@ -72,7 +72,7 @@ void draw_indexed_arc_c9734(uint32_t index, uint32_t y, uint32_t x, uint32_t sta
             reached_end = (int16_t)start == (int16_t)end;
             sample.angle = (int16_t)start;
             sample_arc(&sample, &arc_radians_per_degree, &g_renderer_arc_x_scale);
-            view = g_renderer_view_context;
+            view = g_gui_window;
             ++vertex;
             stream.vertices[vertex].y =
                 (uint16_t)(y + (uint16_t)sample.y + EF_U16(view + 0x41) + EF_U16(view + 0x71));

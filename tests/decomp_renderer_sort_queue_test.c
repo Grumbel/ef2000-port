@@ -11,7 +11,7 @@
 
 static uint8_t __attribute__((used)) ram[0x200000];
 RAM_GLOBAL(g_renderer_handler_count, 0x146e50);
-RAM_GLOBAL(g_script_queue_slot, 0x146e52);
+RAM_GLOBAL(g_render_queue_count, 0x146e52);
 static unsigned draw_calls;
 static unsigned callback_calls;
 ef_addr32 g_renderer_frame_callback;

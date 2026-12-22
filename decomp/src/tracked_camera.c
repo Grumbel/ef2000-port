@@ -25,9 +25,9 @@ void init_follow_angles_9211c(void)
     ef_addr32 target;
 
     if (g_follow_fixed_point_active != 0) {
-        eye[0] = (int32_t)(g_scene_query_pair[0] << 8);
-        eye[1] = (int32_t)((uint32_t)g_scene_gate_limit << 8);
-        eye[2] = (int32_t)(g_scene_query_pair[1] << 8);
+        eye[0] = (int32_t)(g_camera_ground_position[0] << 8);
+        eye[1] = (int32_t)((uint32_t)g_camera_height << 8);
+        eye[2] = (int32_t)(g_camera_ground_position[1] << 8);
         target = ef_guest_address(g_follow_fixed_point);
     } else {
         double scale = g_follow_position_scale;
@@ -76,11 +76,11 @@ void update_tracked_camera_94a74(void)
     ef_addr32 rotation = ef_guest_address(g_scene_subject_matrix);
     ef_addr32 combined = ef_guest_address(g_scene_combined_matrix);
 
-    g_scene_update_latch = 0;
+    g_view_distance = 0;
     select_view_target_92290(0);
     if (g_scene_target == 0 || g_scene_subject == 0) {
         g_scene_change_pending = 1;
-        g_scene_control_code = 12;
+        g_view_mode = 12;
         return;
     }
     subject = (const ef_scene_subject *)ef_guest_memory_ptr(g_scene_subject);
@@ -112,9 +112,9 @@ void update_tracked_camera_94a74(void)
                                       ((uint32_t)subject->position[1] << 8));
     g_scene_eye_position[2] = (int32_t)((uint32_t)g_scene_offset_z +
                                       ((uint32_t)subject->position[2] << 8));
-    g_scene_query_pair[0] = (uint32_t)(subject->position[0] >> 8);
-    g_scene_gate_limit = subject->position[1] >> 8;
-    g_scene_query_pair[1] = (uint32_t)(subject->position[2] >> 8);
+    g_camera_ground_position[0] = (uint32_t)(subject->position[0] >> 8);
+    g_camera_height = subject->position[1] >> 8;
+    g_camera_ground_position[1] = (uint32_t)(subject->position[2] >> 8);
     request_scene_pair((int16_t)-g_scene_angle_saved_first,
                        (int16_t)-g_scene_angle_saved_third);
     set_scene_angles((int16_t)-g_scene_angle_saved_first,

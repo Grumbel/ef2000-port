@@ -7,7 +7,7 @@
 
 static ef_world_grid_cell *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_world_grid_base)
+    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -23,7 +23,7 @@ static uint8_t category_priority(uint8_t type)
 /* 0x0002da54  size 0x10d  drafted. Callers 0x161d4, 0x16588, 0x2d894.
  * Two possible object indices occupy +0x50/+0x52 in the grid row.
  * The original selects the +0x52 index only when the low unsigned word
- * of +0x50 equals the high signed word of g_grid_secondary_selector.
+ * of +0x50 equals g_watched_unit.
  * Object feature entries are three bytes and begin at +0x19b, with a
  * following two-byte nonzero gate checked at +0x19c. */
 void refresh_grid_category(int16_t cell)
@@ -41,7 +41,7 @@ void refresh_grid_category(int16_t cell)
         const uint8_t *p = (const uint8_t *)row;
         uint16_t index_at_50 = (uint16_t)p[0x50] | ((uint16_t)p[0x51] << 8);
         uint16_t offset = (int32_t)index_at_50 ==
-                          (int32_t)(int16_t)(g_grid_secondary_selector >> 16) ?
+                          g_watched_unit ?
                           0x52 : 0x50;
         object_index = (int16_t)((uint16_t)p[offset] | ((uint16_t)p[offset + 1] << 8));
     }
@@ -79,7 +79,7 @@ uint8_t grid_is_visible_from_reference(int16_t cell)
     if (cell == 0xff) return 0;
 
     result = (uint8_t)(grid_reference_distance_matches(cell) != 0);
-    if (g_world_grid_mode != 0) {
+    if (g_network_game != 0) {
         for (i = 0; i < g_external_grid_count; ++i) {
             if (grid_external_distance_matches(cell, (uint8_t)i) != 0) result = 1;
         }

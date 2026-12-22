@@ -13,12 +13,14 @@ static uint8_t memory[GUEST_SIZE];
 static uint8_t low_memory[0x4000];
 int16_t g_tactical_lookup_count;
 uint8_t g_tactical_lookup_codes[256];
-uint16_t g_ui_panel_defaults[5];
-uint16_t g_ui_panel_zero_a[2];
-uint16_t g_ui_panel_zero_b[2];
-ef_addr32 g_ui_linked_list_head;
-ef_addr32 g_ui_linked_list_sentinel;
-ef_addr32 g_world_grid_base;
+uint16_t g_probe_flight_times[5];
+int16_t g_probe_sample_index;
+int16_t g_probe_sample_count;
+int16_t g_probe_trail_index;
+uint16_t g_probe_flight_time;
+ef_addr32 g_object_list_head;
+ef_addr32 g_object_list_end;
+ef_addr32 g_group_table;
 
 void *ef_guest_memory_ptr(ef_addr32 addr)
 {
@@ -73,8 +75,8 @@ static void test_tactical_lookup(void)
 static void test_grid_activity(void)
 {
     ef_world_grid_cell *row;
-    g_world_grid_base = 0x400;
-    row = (ef_world_grid_cell *)ef_guest_memory_ptr(g_world_grid_base + 2 * 0xca);
+    g_group_table = 0x400;
+    row = (ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table + 2 * 0xca);
     row->activity_countdown = 0;
     decrement_grid_activity(2);
     assert(row->activity_countdown == 0);
@@ -89,17 +91,14 @@ static void test_grid_activity(void)
 static void test_ui_panel(void)
 {
     unsigned i;
-    for (i = 0; i < 5; ++i) { g_ui_panel_defaults[i] = 0xff; }
-    for (i = 0; i < 2; ++i) {
-        g_ui_panel_zero_a[i] = 0xff;
-        g_ui_panel_zero_b[i] = 0xff;
-    }
+    for (i = 0; i < 5; ++i) { g_probe_flight_times[i] = 0xff; }
+    g_probe_sample_index = g_probe_sample_count = 0xff;
+    g_probe_trail_index = 0xff;
+    g_probe_flight_time = 0xff;
     assert(reset_ui_panel_selection() == 5);
-    for (i = 0; i < 5; ++i) { assert(g_ui_panel_defaults[i] == 1); }
-    for (i = 0; i < 2; ++i) {
-        assert(g_ui_panel_zero_a[i] == 0);
-        assert(g_ui_panel_zero_b[i] == 0);
-    }
+    for (i = 0; i < 5; ++i) { assert(g_probe_flight_times[i] == 1); }
+    assert(g_probe_sample_index == 0 && g_probe_sample_count == 0);
+    assert(g_probe_trail_index == 0 && g_probe_flight_time == 0);
 }
 
 static void test_ui_list(void)
@@ -108,8 +107,8 @@ static void test_ui_list(void)
     ef_addr32 first = 0x001f1100;
     ef_addr32 second = 0x001f1200;
     ef_addr32 tail = 0x001f1300;
-    g_ui_linked_list_head = head;
-    g_ui_linked_list_sentinel = tail;
+    g_object_list_head = head;
+    g_object_list_end = tail;
     put32(head + 0x34, first);
     put32(first + 0x34, second);
     put32(second + 0x34, tail);

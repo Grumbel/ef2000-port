@@ -5,18 +5,12 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FRAME_RATE 0x00127d92u      /* frames per second, u16 */
 #define FRAME_DAMAGE_SCALE 0x00186beeu
-#define FUEL_LEAK_PER_FRAME 0x001f7188u
-#define PLAYER_ID 0x001f71cau
-#define LEFT_ENGINE_ON 0x001a363fu
-#define RIGHT_ENGINE_ON 0x001a3638u
 #define THRUST 0x001a3100u
-#define MISSION_OVER 0x00127da8u
-#define NETWORK_GAME 0x00127da9u
 
 #define OBJ_X 0x00u
 #define OBJ_Z 0x08u
@@ -73,13 +67,13 @@ void progress_damage_74fb4(int16_t slot)
     aircraft = lookup_filtered_indexed_object(slot);
     if (aircraft == 0u)
         return;
-    EF_F64(FUEL_LEAK_PER_FRAME) = (double)(int32_t)EF_U16(FRAME_RATE) * EF_F64(FRAME_DAMAGE_SCALE);
-    if (slot == EF_S16(PLAYER_ID) &&
-        random_below(200 / (int32_t)EF_U16(FRAME_RATE)) == 1) {
-        worsen(aircraft + OBJ_LEFT_ENGINE, EF_U8(LEFT_ENGINE_ON), 2, 0);
-        worsen(aircraft + OBJ_RIGHT_ENGINE, EF_U8(RIGHT_ENGINE_ON), 2, 0);
-        worsen(aircraft + OBJ_RIGHT_INTAKE, EF_U8(RIGHT_ENGINE_ON), 10, 1);
-        worsen(aircraft + OBJ_LEFT_INTAKE, EF_U8(LEFT_ENGINE_ON), 10, 1);
+    g_player_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(FRAME_DAMAGE_SCALE);
+    if (slot == g_watched_unit &&
+        random_below(200 / (int32_t)g_simulation_tick_step) == 1) {
+        worsen(aircraft + OBJ_LEFT_ENGINE, g_left_engine_running, 2, 0);
+        worsen(aircraft + OBJ_RIGHT_ENGINE, g_right_engine_running, 2, 0);
+        worsen(aircraft + OBJ_RIGHT_INTAKE, g_right_engine_running, 10, 1);
+        worsen(aircraft + OBJ_LEFT_INTAKE, g_left_engine_running, 10, 1);
         if (EF_U8(aircraft + OBJ_FIRE_A) != 0u && aircraft + OBJ_POSITION < 0xfffff63cu)
             EF_U8(aircraft + OBJ_FIRE_A) = (uint8_t)(EF_U8(aircraft + OBJ_FIRE_A) + 1u);
         if (EF_U8(aircraft + OBJ_FIRE_B) != 0u && aircraft + OBJ_POSITION < 0xfffff448u)
@@ -89,20 +83,20 @@ void progress_damage_74fb4(int16_t slot)
         if (EF_U8(aircraft + OBJ_FUEL_LEAK) != 0u && is_nonzero_double(aircraft + OBJ_FUEL)) {
             leak = (uint8_t)(EF_U8(aircraft + OBJ_FUEL_LEAK) + 2u);
             EF_F64(aircraft + OBJ_FUEL) =
-                EF_F64(aircraft + OBJ_FUEL) - (double)(int16_t)leak * EF_F64(FUEL_LEAK_PER_FRAME);
+                EF_F64(aircraft + OBJ_FUEL) - (double)(int16_t)leak * g_player_frame_seconds;
             EF_U8(aircraft + OBJ_FUEL_LEAK) = leak;
         }
         if ((EF_U8(aircraft + OBJ_LEFT_ENGINE) >= DESTROYED ||
              EF_U8(aircraft + OBJ_RIGHT_ENGINE) >= DESTROYED ||
              EF_U8(aircraft + OBJ_LEFT_INTAKE) >= DESTROYED ||
              EF_U8(aircraft + OBJ_RIGHT_INTAKE) >= DESTROYED) &&
-            EF_U8(MISSION_OVER) == 0u) {
+            g_linked_session == 0u) {
             open_entry_cd150(EF_S16(aircraft + OBJ_PAGE));
             if (add_progress_cd2e8(DESTROYED_PROGRESS) != 0u) {
                 pack_runtime_position(-1, EF_S32(aircraft + OBJ_X) >> 8,
                                       EF_S32(aircraft + OBJ_Z) >> 8, 0u);
                 release_object_74584(slot);
-                if (EF_U8(NETWORK_GAME) != 0u)
+                if (g_network_game != 0u)
                     send_unit_options_56444(slot, DESTROYED, 0xffffu);
             }
         }

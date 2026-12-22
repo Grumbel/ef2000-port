@@ -247,7 +247,7 @@ void reset_flags_35144(void)
     g_plane_window_redrawn = 0;
     EF_U8(0x0019f5a4u) = 1;
     g_custom_player_mode = 1;
-    g_world_grid_mode = 1;
+    g_network_game = 1;
     guest_fn_a4d90(0x00182f4cu);
 }
 
@@ -259,7 +259,7 @@ void select_screen_35ab8(ef_addr32 widget)
     if (mode == 2) {
         wrap_text_lines_e1e6c(widget, 0x00130fc8u, 0);
     } else if (mode == 1) {
-        uint8_t variant = g_kots_lock;
+        uint8_t variant = g_kots_mode;
         if (variant == 1)
             text = 0x00132137u;
         else if (variant == 2)
@@ -267,9 +267,9 @@ void select_screen_35ab8(ef_addr32 widget)
         else
             text = 0x00132171u;
         wrap_text_lines_e1e6c(widget, text, 0);
-        EF_U16(0x00125835u) = g_world_grid_marker;
-        g_reference_mirror[2] = 0;
-        g_reference_mirror[3] = 0;
+        g_player_mission_group = g_local_player;
+        g_player_mission_flight = 0;
+        g_player_mission_target = 0;
     }
 }
 
@@ -279,9 +279,9 @@ void copy_counts_35bb8(void)
     g_external_grid_count = EF_U8(0x001357b0u);
     g_custom_player_mode = 1;
     if (g_frontend_connection_mode != 1)
-        g_reference_mirror[3] = EF_U8(0x001357aeu);
-    g_world_grid_marker = EF_U8(0x001357aeu);
-    g_world_grid_mode = 1;
+        g_player_mission_target = EF_U8(0x001357aeu);
+    g_local_player = EF_U8(0x001357aeu);
+    g_network_game = 1;
     if (g_frontend_connection_mode == 1)
         g_linked_session = 1;
 }
@@ -306,7 +306,7 @@ void sync_list_363c4(void)
 uint8_t any_accepts_37d3c(int16_t index)
 {
     uint8_t result = (uint8_t)((uint8_t)point_near_player_37cdc((int32_t)index) != 0);
-    if (g_world_grid_mode != 0) {
+    if (g_network_game != 0) {
         uint8_t i;
         for (i = 0; i < g_external_grid_count; ++i) {
             if ((uint8_t)point_near_unit_37c64((int32_t)index, i) != 0)
@@ -322,7 +322,7 @@ uint8_t all_accept_37e60(int16_t index)
     uint8_t result = 1;
     if ((uint8_t)point_not_far_from_player_37e00((int32_t)index) == 0)
         result = 0;
-    if (g_world_grid_mode != 0) {
+    if (g_network_game != 0) {
         uint8_t i;
         for (i = 0; i < g_external_grid_count; ++i) {
             if ((uint8_t)point_not_far_from_unit_37d88((int32_t)index, i) == 0)

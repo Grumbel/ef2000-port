@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -35,7 +36,6 @@
 #define OBJECT_STATION 0x1d7u               /* signed byte, 0x14 or above for none */
 #define OBJECT_STATIONS 0x198u              /* 3-byte entries, weapon type at +3 */
 #define STATION_LIMIT 0x14
-#define SELECTED_OBJECT EF_U32(0x001a821cu)
 #define OBJECT_UNIT 0x16u                   /* s16 */
 #define OBJECT_GRID_X 0x00u                 /* int32, 1/256 units of 8 ft */
 #define OBJECT_GRID_Y 0x04u
@@ -184,10 +184,10 @@ double player_weapon_range_8a6d4(void)
 	weapon = (int8_t)EF_U8(shooter + OBJECT_STATIONS + (uint32_t)((int32_t)station * 3) + 3u);
 	type = WEAPON(weapon);
 	result = (double)EF_S32(type + WEAPON_RANGE) * 2.4384;
-	target = SELECTED_OBJECT;
+	target = g_tactical_selected_object;
 	if (target == 0u)
 		return result;
-	if (lookup_filtered_indexed_object(EF_S16(target + OBJECT_UNIT)) != SELECTED_OBJECT)
+	if (lookup_filtered_indexed_object(EF_S16(target + OBJECT_UNIT)) != g_tactical_selected_object)
 		return result;
 	if (EF_U8(type + WEAPON_CLASS) != CLASS_AIR || weapon == WEAPON_GUN)
 		return result;

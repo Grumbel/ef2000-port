@@ -37,7 +37,7 @@ void rotate_vector_64618(ef_addr32 vector)
 /* 0x663a4, 186 bytes. Find the next unit after an index that matches a team mode; return its id or -1. */
 uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
 {
-    uint16_t remaining = g_ui_record_pool_count;
+    uint16_t remaining = (uint16_t)g_indexed_object_count;
     int16_t index = (int16_t)start;
     ef_addr32 unit = 0;
     uint16_t step = 0;
@@ -46,24 +46,24 @@ uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
     while (remaining != 0) {
         step = 0;
         index++;
-        if (index >= (int16_t)g_ui_record_pool_count)
+        if (index >= (int16_t)g_indexed_object_count)
             index = 0;
         unit = lookup_filtered_indexed_object((int32_t)index);
         if (unit != 0) {
             if ((EF_U8(unit + 0x24u) & 8u) != 0) {
                 unit = 0;
             } else {
-                ef_addr32 owner = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+                ef_addr32 owner = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
 
                 if (EF_U8(owner + 0x20u) == 0) {
                     unit = 0;
                 } else if (mode == 1) {
-                    if (g_info_target_id == EF_U16(owner + 0x15u))
+                    if (g_watched_side == EF_U16(owner + 0x15u))
                         ; /* kept */
                     else
                         unit = 0;
                 } else if (mode == 2) {
-                    if (g_info_target_id == EF_U16(owner + 0x15u))
+                    if (g_watched_side == EF_U16(owner + 0x15u))
                         unit = 0;
                 }
             }

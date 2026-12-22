@@ -6,11 +6,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define FRAME_STEP EF_U16(0x00127d92u)
-#define NETWORK_HOST EF_U8(0x00127da8u)
-#define NETWORK_GAME EF_U8(0x00127da9u)
-#define SKILL EF_U8(0x001264e2u)
 #define RARE_FRAME EF_U8(0x001251acu) /* set on about one frame in twenty */
 #define WEAPON_RANGE(kind) EF_S32(0x0012bca3u + (uint32_t)(kind) * 0x91u)
 
@@ -73,7 +71,7 @@ static int16_t part_target(ef_addr32 part)
 
 static int32_t frames(int32_t span)
 {
-	return span / (int32_t)FRAME_STEP;
+	return span / (int32_t)g_simulation_tick_step;
 }
 
 /* Whether one roll in SPAN / FRAME_STEP + 1 came up zero. */
@@ -156,7 +154,7 @@ static int32_t reload_frames(ef_addr32 part)
 {
 	if (EF_U8(part + PART_KIND) == KIND_MISSILE)
 		return frames(100);
-	switch (SKILL) {
+	switch (g_combat_skill_level) {
 	case 1:
 		return frames(1200);
 	case 2:
@@ -193,7 +191,7 @@ void update_scene_weapon_26b60(int16_t index, uint8_t part_index)
 		return;
 
 	if (part_target(part) == NO_TARGET) {
-		if ((int32_t)EF_U8(part + PART_TIMER) < 400 / ((int32_t)FRAME_STEP + 1)) {
+		if ((int32_t)EF_U8(part + PART_TIMER) < 400 / ((int32_t)g_simulation_tick_step + 1)) {
 			EF_U8(part + PART_TIMER)++;
 			return;
 		}
@@ -219,7 +217,7 @@ void update_scene_weapon_26b60(int16_t index, uint8_t part_index)
 			return;
 	}
 
-	if (NETWORK_HOST != 0u)
+	if (g_linked_session != 0u)
 		return;
 	if (!timer_ready(part, reload_frames(part)))
 		return;
@@ -247,7 +245,7 @@ void update_scene_weapon_26b60(int16_t index, uint8_t part_index)
 	                  0u, EF_U8(part + PART_KIND), target, node);
 	if (EF_U8(part + PART_KIND) == KIND_MISSILE)
 		EF_U8(part + PART_FLAGS) |= FLAG_FIRED;
-	if (NETWORK_GAME != 0u)
+	if (g_network_game != 0u)
 		send_object_part_54784(EF_S16(node + NODE_ID), (int16_t)part_index);
 	EF_U16(part + PART_ROUNDS)--;
 }

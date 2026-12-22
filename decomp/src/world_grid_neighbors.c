@@ -9,7 +9,7 @@
 
 static ef_world_grid_cell *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_world_grid_base)
+    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -26,7 +26,7 @@ int16_t find_grid_neighbor_with_detail(int16_t cell)
 {
     const ef_world_grid_cell *row = grid_row(cell);
     const ef_grid_adjacency *tables =
-        (const ef_grid_adjacency *)ef_guest_memory_ptr(g_grid_adjacency_base);
+        (const ef_grid_adjacency *)ef_guest_memory_ptr(g_group_routes);
     int16_t group = row->adjacency_group;
     uint16_t slot;
     for (slot = 0; slot < 8; ++slot) {
@@ -60,8 +60,8 @@ double grid_cell_distance(int16_t first, int16_t second)
  * a neighbor, and the neighbor must have a nonzero current mode. */
 double grid_neighbor_distance(int16_t cell)
 {
-    if (g_active_grid_index != 0xff) {
-        const ef_world_grid_cell *selected = grid_row(g_active_grid_index);
+    if (g_active_group != 0xff) {
+        const ef_world_grid_cell *selected = grid_row(g_active_group);
         const ef_world_grid_cell *row = grid_row(cell);
         if (selected->adjacency_group == row->adjacency_group) {
             int16_t neighbor = find_grid_neighbor_with_detail(cell);

@@ -7,7 +7,7 @@
 
 static ef_world_grid_cell *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_world_grid_base)
+    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -36,7 +36,7 @@ void detach_grid_link_on_mode_change(int16_t cell, uint8_t next_mode)
         }
     } else if (row->current_mode == 6) {
         if ((row->detail_mode == 6 || row->detail_mode == 7) &&
-            cell != g_active_grid_index) {
+            cell != g_active_group) {
             grid_row(cell)->link_pending_marker = 0xff;
         }
     }
@@ -49,8 +49,8 @@ void link_external_grid_cell(int16_t cell, int16_t node)
     ef_world_grid_cell *row = grid_row(cell);
     row->link_state = 1;
     row->forward_link = node;
-    if (g_world_grid_mode == 0 ||
-        external_node(node)->marker == g_world_grid_marker) {
+    if (g_network_game == 0 ||
+        external_node(node)->marker == g_local_player) {
         external_node(node)->back_reference = (uint8_t)cell;
     }
     set_grid_link_state(cell, 3);

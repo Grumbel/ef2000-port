@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define TIME_STEP 0x004330d0u
 #define HALF 0x0018f8ecu
 #define RATE_FLOOR 0x0018f8f4u
 #define PAUSED 0x00420a80u
@@ -33,23 +32,23 @@ void integrate_attitude_d6090(void)
     double sec;
 
     if (EF_U8(PAUSED) == 0u && EF_U8(FROZEN) == 0u) {
-        g_approach_aircraft_position[0] = EF_F64(0x004322a8u) * EF_F64(TIME_STEP) -
-                              EF_F64(0x00432360u) * EF_F64(TIME_STEP) * EF_F64(TIME_STEP) * EF_F64(HALF) +
+        g_approach_aircraft_position[0] = EF_F64(0x004322a8u) * g_flight_control_time_step -
+                              EF_F64(0x00432360u) * g_flight_control_time_step * g_flight_control_time_step * EF_F64(HALF) +
                               g_approach_aircraft_position[0];
-        g_approach_aircraft_position[1] = EF_F64(0x004322b0u) * EF_F64(TIME_STEP) -
-                              EF_F64(0x00432368u) * EF_F64(TIME_STEP) * EF_F64(TIME_STEP) * EF_F64(HALF) +
+        g_approach_aircraft_position[1] = EF_F64(0x004322b0u) * g_flight_control_time_step -
+                              EF_F64(0x00432368u) * g_flight_control_time_step * g_flight_control_time_step * EF_F64(HALF) +
                               g_approach_aircraft_position[1];
-        g_approach_aircraft_position[2] = g_approach_vertical_speed * EF_F64(TIME_STEP) -
-                              EF_F64(0x00432370u) * EF_F64(TIME_STEP) * EF_F64(TIME_STEP) * EF_F64(HALF) +
+        g_approach_aircraft_position[2] = g_approach_vertical_speed * g_flight_control_time_step -
+                              EF_F64(0x00432370u) * g_flight_control_time_step * g_flight_control_time_step * EF_F64(HALF) +
                               g_approach_aircraft_position[2];
         if (!(g_approach_aircraft_position[2] >= EF_F64(RATE_FLOOR))) {
             g_model_motion_seed[106] = 0u;
             g_model_motion_seed[107] = 0xc0f86a00u;
         }
     }
-    rate[0] = g_control_roll_rate - EF_F64(0x00432398u) * EF_F64(TIME_STEP) * EF_F64(HALF);
-    rate[1] = g_control_pitch_rate - EF_F64(0x004323a0u) * EF_F64(TIME_STEP) * EF_F64(HALF);
-    rate[2] = g_control_yaw_rate - EF_F64(0x004323a8u) * EF_F64(TIME_STEP) * EF_F64(HALF);
+    rate[0] = g_control_roll_rate - EF_F64(0x00432398u) * g_flight_control_time_step * EF_F64(HALF);
+    rate[1] = g_control_pitch_rate - EF_F64(0x004323a0u) * g_flight_control_time_step * EF_F64(HALF);
+    rate[2] = g_control_yaw_rate - EF_F64(0x004323a8u) * g_flight_control_time_step * EF_F64(HALF);
     if (EF_U8(ATTITUDE_MODE) == 1u) {
         c = cos_b45a2(EF_F64(0x004321f0u));
         s = sin_b45ac(EF_F64(0x004321f0u));
@@ -58,9 +57,9 @@ void integrate_attitude_d6090(void)
         EF_F64(0x004321a0u) = rate[0] * c - rate[1] * s;
         t = rate[2] - u / tan_b45fa(EF_F64(0x00432288u));
         EF_F64(0x004321e0u) = t;
-        EF_F64(0x004321f0u) = t * EF_F64(TIME_STEP) + EF_F64(0x004321f0u);
-        EF_F64(0x00432288u) = EF_F64(0x004321a0u) * EF_F64(TIME_STEP) + EF_F64(0x00432288u);
-        EF_F64(0x00432220u) = EF_F64(TIME_STEP) * EF_F64(0x00432190u) + EF_F64(0x00432220u);
+        EF_F64(0x004321f0u) = t * g_flight_control_time_step + EF_F64(0x004321f0u);
+        EF_F64(0x00432288u) = EF_F64(0x004321a0u) * g_flight_control_time_step + EF_F64(0x00432288u);
+        EF_F64(0x00432220u) = g_flight_control_time_step * EF_F64(0x00432190u) + EF_F64(0x00432220u);
     } else {
         s = sin_b45ac(g_control_roll_angle);
         c = cos_b45a2(g_control_roll_angle);
@@ -70,9 +69,9 @@ void integrate_attitude_d6090(void)
         t = tan_b45fa(g_control_pitch_angle);
         EF_F64(0x004322a0u) = rate[0] + rate[1] * s * t + rate[2] * c * t;
         if (EF_U8(FROZEN) == 0u) {
-            EF_F64(0x00432230u) = EF_F64(0x00432280u) * EF_F64(TIME_STEP) + EF_F64(0x00432230u);
-            g_control_pitch_angle = EF_F64(0x00432250u) * EF_F64(TIME_STEP) + g_control_pitch_angle;
-            g_control_roll_angle = EF_F64(TIME_STEP) * EF_F64(0x004322a0u) + g_control_roll_angle;
+            EF_F64(0x00432230u) = EF_F64(0x00432280u) * g_flight_control_time_step + EF_F64(0x00432230u);
+            g_control_pitch_angle = EF_F64(0x00432250u) * g_flight_control_time_step + g_control_pitch_angle;
+            g_control_roll_angle = g_flight_control_time_step * EF_F64(0x004322a0u) + g_control_roll_angle;
         }
     }
     update_mode_e9c00();

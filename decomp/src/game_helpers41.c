@@ -48,7 +48,7 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
                 type = (int32_t)EF_U32(slot + 0x198u) >> 24;
                 if (type != 9 && type != 0x14) {
                     update_station_part_8f22c((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
-                    if (g_world_grid_mode != 0)
+                    if (g_network_game != 0)
                         send_object_state_packet((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                 }
             }
@@ -62,7 +62,7 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
 
                 if (type != 9 && type != 0x14) {
                     update_station_part_8f22c((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
-                    if (g_world_grid_mode != 0)
+                    if (g_network_game != 0)
                         send_object_state_packet((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                 }
             }

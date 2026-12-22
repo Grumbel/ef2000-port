@@ -38,7 +38,7 @@ void merge_pending_flags_f75e0(void)
     uint8_t mode = g_gui_section;
 
     if (mode == 1) {
-        EF_U16(g_renderer_view_context + 0xa9u) = (uint16_t)(EF_U16(g_renderer_view_context + 0xa9u) | EF_U16(0x0046438cu));
+        EF_U16(g_gui_window + 0xa9u) = (uint16_t)(EF_U16(g_gui_window + 0xa9u) | EF_U16(0x0046438cu));
         return;
     }
     if (mode != 2)

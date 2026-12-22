@@ -58,10 +58,10 @@ void allocate_effect_samples(void)
     uint32_t count = g_effect_sample_total;
 
     g_ui_control_limit = (int32_t)count;
-    g_ui_control_table = allocate_cleared(count + 1u, 4u);
-    if (g_ui_control_table == 0u)
+    g_effect_samples = allocate_cleared(count + 1u, 4u);
+    if (g_effect_samples == 0u)
         guest_callptr1_x(g_gui_error_hook, NO_EFFECT_MEMORY);
-    EF_U32(g_ui_control_table + count * 4u) =
+    EF_U32(g_effect_samples + count * 4u) =
         create_entry_d7764(EMPTY_EFFECT_NAME, 0u, 0u, 0u, 0u, 0u, 0u);
 }
 

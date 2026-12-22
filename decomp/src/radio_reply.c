@@ -31,8 +31,8 @@ enum {
 
 static ef_world_grid_cell *watched_group(void)
 {
-    return ef_guest_memory_ptr(g_world_grid_base +
-                               (uint32_t)(g_active_grid_index * (int32_t)sizeof(ef_world_grid_cell)));
+    return ef_guest_memory_ptr(g_group_table +
+                               (uint32_t)(g_active_group * (int32_t)sizeof(ef_world_grid_cell)));
 }
 
 static void reply(int16_t event)
@@ -52,7 +52,7 @@ void accept_radio_message(void)
 {
     ef_world_grid_cell *group;
 
-    if (g_active_grid_index == NO_GROUP)
+    if (g_active_group == NO_GROUP)
         return;
     if (g_radio_message.sender != g_watched_unit) {
         switch ((uint16_t)g_radio_message.code) {
@@ -69,15 +69,15 @@ void accept_radio_message(void)
             reply(EVENT_RETURNING);
             break;
         case 0x1b:
-            set_grid_link_state(g_active_grid_index, 2);
+            set_grid_link_state(g_active_group, 2);
             break;
         case 0x3a: case 0x3b:
             reply(EVENT_ACCEPT);
-            link_grid_cell(g_active_grid_index, (int16_t)g_radio_message.first);
+            link_grid_cell(g_active_group, (int16_t)g_radio_message.first);
             break;
         case 0x64:
             reply(EVENT_ACCEPT);
-            link_external_grid_cell(g_active_grid_index, (int16_t)g_radio_message.first);
+            link_external_grid_cell(g_active_group, (int16_t)g_radio_message.first);
             group = watched_group();
             group->link_pending_marker = 1;
             group->row_link_packed = (int32_t)(((uint32_t)group->row_link_packed & 0xffffu) |
@@ -110,13 +110,13 @@ void decline_radio_message(void)
             reply(EVENT_PATROL);
             break;
         case 0x3a: case 0x3b: case 0x64:
-            if (g_active_grid_index == NO_GROUP)
+            if (g_active_group == NO_GROUP)
                 return;
             reply(EVENT_DECLINE);
             EF_U8(ef_guest_address(watched_group()) + GROUP_LINK_DELAY) = DECLINED_LINK_DELAY;
             /* ORIGINAL BUG: 0x47bbd tests the flags left by the row
              * offset computation, so group 0 gets no cooldown. */
-            quiet = g_active_grid_index != 0;
+            quiet = g_active_group != 0;
             break;
         }
         if (quiet) {

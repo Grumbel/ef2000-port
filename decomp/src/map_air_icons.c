@@ -20,8 +20,6 @@
 #define ICON_SIZE       9u
 #define ICON_LEVELS     5
 #define ICON_MARKED     0x00134742u
-#define SPRITE_SHEET    EF_U32(0x00126570u)
-#define SHOW_LABELS     EF_S16(0x0012656au)
 
 #define SHEET_STRIDE    0x280
 #define MAP_HEIGHT      400
@@ -32,7 +30,7 @@ enum { SIDE_RUSSIAN, SIDE_NEUTRAL, SIDE_NATO };
 
 static ef_addr32 icon_address(ef_addr32 record)
 {
-    return SPRITE_SHEET + (uint32_t)((int32_t)EF_S16(record + 2u) * SHEET_STRIDE + EF_S16(record));
+    return g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(record + 2u) * SHEET_STRIDE + EF_S16(record));
 }
 
 static int is_air_kind(uint32_t kind)
@@ -84,7 +82,7 @@ void draw_air_icons_443fc(ef_addr32 view, ef_addr32 list)
         y = (int16_t)(MAP_HEIGHT - EF_U16(node + NODE_Y) - 10);
         draw_scaled_sprite_ca620(sprite, (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, ICON_PIXELS, ICON_PIXELS,
                                  SHEET_STRIDE);
-        if (SHOW_LABELS != 0)
+        if ((int16_t)g_map_marker_labels_shown != 0)
             guest_fn_440f4_s(EF_U8(node + NODE_INDEX), x, y, ICON_PIXELS, sprite, LABEL_HEIGHT, SHEET_STRIDE);
     }
 }

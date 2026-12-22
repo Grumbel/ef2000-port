@@ -6,11 +6,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FRAME_STEP EF_U16(0x00127d92u)
-#define FLIGHT_TOTAL EF_S16(0x0019bb5cu)
 #define FLIGHT(index) (EF_U32(0x0019bb58u) + (uint32_t)((int32_t)(index) * 0xca))
 #define FLIGHT_SIDE 0x15u    /* byte */
 #define FLIGHT_CLASS 0x19u   /* byte, aircraft type */
@@ -105,7 +104,7 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 		return 0;
 	best = SEARCH_RANGE;
 	found = 0;
-	roll = (int16_t)((int32_t)(uint16_t)half_word_9c960() % (RECHECK_CHANCE / (int32_t)FRAME_STEP + 1));
+	roll = (int16_t)((int32_t)(uint16_t)half_word_9c960() % (RECHECK_CHANCE / (int32_t)g_simulation_tick_step + 1));
 
 	if (is_valid_target_6a82c(index, EF_S16(object + OBJECT_TARGET)) != 0u) {
 		target = lookup_filtered_indexed_object(EF_S16(object + OBJECT_TARGET));
@@ -125,7 +124,7 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 	}
 
 	if (found == 0) {
-		for (i = 0; i < FLIGHT_TOTAL; i++) {
+		for (i = 0; i < g_unit_count; i++) {
 			flight = FLIGHT(i);
 			if (EF_U8(flight + FLIGHT_ACTIVE) != 1u ||
 			    grid_event_matches(EF_U8(flight + FLIGHT_SIDE),

@@ -17,8 +17,6 @@
 #define ROUTE_ALLOC_MESSAGE  0x0018e9bcu /* "Unable to alloc [%d] for AWACS wproute" */
 #define ROUTE_POINT_SIZE     0x19u
 #define ROUTE_POINTS         8
-#define ROUTE_ALTITUDE       0x001379a0u /* word */
-#define ROUTE_MINUTE         0x001379a2u /* word */
 
 /* Group: byte +0xa kind, word +0x10, byte +0x12 flight count, dword +0x13 flights. */
 #define GROUP_KIND           0x0au
@@ -194,9 +192,9 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 		last = route_point(flight, EF_S16(flight + FLIGHT_POINTS) - 1);
 		value = rate * EF_S16(last + POINT_SLOT);
 		EF_U16(last + POINT_HOUR) = (uint16_t)(int32_t)truncate_9d72c(
-			(double)value * (1.0 / 60.0) + (double)EF_S16(ROUTE_ALTITUDE));
+			(double)value * (1.0 / 60.0) + (double)g_campaign_hour);
 		last = route_point(flight, EF_S16(flight + FLIGHT_POINTS) - 1);
-		EF_U16(last + POINT_MINUTE) = (uint16_t)(EF_S16(ROUTE_MINUTE) + rate * EF_S16(last + POINT_SLOT) % 60);
+		EF_U16(last + POINT_MINUTE) = (uint16_t)(g_campaign_minute + rate * EF_S16(last + POINT_SLOT) % 60);
 		EF_U16(last + POINT_FIELD_14) = 0;
 		EF_U8(last + POINT_KIND) = 2;
 		EF_U16(last + POINT_SPEED) = 0;

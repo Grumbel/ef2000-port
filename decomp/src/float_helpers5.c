@@ -122,7 +122,7 @@ double vector_length_b4364(ef_addr32 vec)
  * and publish the resulting zoom level as a float. */
 void mp_zoom_out_map_4c6a0(void)
 {
-    ef_addr32 map = find_named_or_abort_a46cc(g_ui_alternate_message == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
     if (EF_F64(map + 0x9fu) < EF_F64(0x00184c3cu)) {
         set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + EF_F64(0x00184c44u));
@@ -135,7 +135,7 @@ void mp_zoom_out_map_4c6a0(void)
  * and publish the resulting zoom level as a float. */
 void mp_strike_list_selected_4c718(void)
 {
-    ef_addr32 map = find_named_or_abort_a46cc(g_ui_alternate_message == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
     if (1.0 < EF_F64(map + 0x9fu)) {
         set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + EF_F64(0x00184c5cu));
@@ -222,7 +222,7 @@ void open_hiscores_a870(ef_addr32 map)
     }
 
     level = (EF_F64(map + 0x9fu) - 1.0) * 0.5 + 1.0;
-    if (g_ui_alternate_message == 0)
+    if (g_planner_mode == 0)
         EF_U16(0x0019769eu) = (uint16_t)(int32_t)truncate_9d72c(level);
     else
         *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)level;

@@ -9,17 +9,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define AID_HELD          EF_U8(0x00196ff1u)  /* the current object is held */
 #define AID_FILTER        EF_U8(0x00196fe9u)  /* 0 squadron .. 5 all aircraft */
 #define AID_COUNTDOWN     EF_U16(0x00196feau) /* int16, banner shown while >= 0 */
-#define AID_SCAN_FIRST    EF_U16(0x00196fecu)
-#define AID_REQUEST       EF_U16(0x00196feeu)
-#define AID_CHANGED       EF_U8(0x00196ff0u)
-#define AID_PRIORITY      EF_U8(0x0019707fu)
-#define AID_SITUATION     EF_U8(0x00197080u)
-#define AID_MESSAGE_TIME  EF_U16(0x00197089u)
-#define AID_NEXT_CHECK    EF_U32(0x0019708bu)
-#define TEXT_SHADOW       EF_U8(0x00127b1au)  /* one-shot drop shadow, cleared by 0x48c90 */
 
 #define SITUATION_START   0x1a
 
@@ -47,9 +38,9 @@ void draw_aid_filter_banner_3ea8(void)
 	int16_t width;
 	int16_t countdown;
 
-	if (AID_HELD != 0) {
+	if (g_aid_group_timer_hold != 0) {
 		formatted_width_48d5c(TEXT_HELD);
-		TEXT_SHADOW = 1;
+		g_tactical_text_shadow = 1;
 		draw_shadowed_text_48c90(COLOUR_TITLE, 0x82, 1, TEXT_HELD);
 	}
 	if ((int16_t)AID_COUNTDOWN < 0)
@@ -58,29 +49,29 @@ void draw_aid_filter_banner_3ea8(void)
 	countdown = (int16_t)(AID_COUNTDOWN - g_simulation_tick_step);
 	AID_COUNTDOWN = (uint16_t)countdown;
 	if (countdown < 0) {
-		AID_PRIORITY = 0;
-		AID_SITUATION = SITUATION_START;
-		AID_SCAN_FIRST = 1;
-		AID_REQUEST = 1;
-		AID_MESSAGE_TIME = 0;
-		AID_NEXT_CHECK = 0;
+		g_aid_priority = 0;
+		g_aid_situation = SITUATION_START;
+		g_aid_selector_ticks = 1;
+		g_aid_group_ticks = 1;
+		g_aid_selector_interval = 0;
+		g_aid_group_interval = 0;
 		select_aid_group_2e04();
 		select_active_entry_1f64();
 		select_aid_message_20ec();
-		if (AID_CHANGED != 0) {
-			AID_REQUEST = 0;
-			AID_SCAN_FIRST = 0;
+		if (g_aid_reset_pending != 0) {
+			g_aid_group_ticks = 0;
+			g_aid_selector_ticks = 0;
 			reset_selection_3cf0();
 		}
 	}
 
-	TEXT_SHADOW = 1;
+	g_tactical_text_shadow = 1;
 	draw_shadowed_text_48c90(COLOUR_TITLE, 0x7e, 0x6c, TEXT_SMART_FILTER);
 
 	/* The original leaves the buffer uninitialized for filters above 5,
 	 * which the game never sets; this draws an empty caption instead. */
 	text = 0;
-	switch (AID_FILTER) {
+	switch (g_aid_filter) {
 	case 0: text = TEXT_SQUADRON; break;
 	case 1: text = TEXT_MISSION; break;
 	case 2: text = TEXT_FRIENDLY; break;
@@ -92,7 +83,7 @@ void draw_aid_filter_banner_3ea8(void)
 	if (text != 0)
 		guest_sprintf_a4342(ef_guest_address(caption), text);
 	width = (int16_t)formatted_width_48d5c(ef_guest_address(caption));
-	TEXT_SHADOW = 1;
+	g_tactical_text_shadow = 1;
 	draw_shadowed_text_48c90(COLOUR_CAPTION, (int16_t)(CAPTION_CENTRE - width / 2), 0x74,
 			ef_guest_address(caption));
 }

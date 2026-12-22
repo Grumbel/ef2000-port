@@ -24,10 +24,10 @@ void select_default_video_aca14(void)
         name = 0x0018dc6cu;
     else
         name = 0x0018dc74u;
-    g_selected_named_entry = (uint16_t)find_name_index_ca780(name);
-    entry = (uint32_t)g_selected_named_entry * 25u;
+    g_cursor_index = (uint16_t)find_name_index_ca780(name);
+    entry = (uint32_t)g_cursor_index * 25u;
     first = EF_U16(0x00137293u + entry);
     second = EF_U16(0x00137295u + entry);
-    g_selected_entry_field21 = first;
-    g_selected_entry_field23 = second;
+    g_cursor_width = first;
+    g_cursor_height = second;
 }

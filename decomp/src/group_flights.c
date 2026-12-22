@@ -43,13 +43,7 @@
 #define TARGET_ENTRY_SIZE 6u
 #define TARGET_ENTRIES 0x18u         /* in the allocated target block */
 
-#define CONNECTION_MODE 0x125846u
 #define LOAD_FROM_FILE 0x125847u
-#define NETWORK_GAME 0x127da9u
-#define NETWORK_PLAYERS 0x12583au
-#define START_MISSION 0x125835u
-#define START_FLIGHT 0x125837u
-#define UNIT_TYPES 0x19bb58u
 #define UNIT_TYPE_SIZE 0xcau
 #define TARGET_ALLOCATIONS 0x127b2cu
 #define TARGET_BLOCK_SIZE 0xbdu
@@ -81,7 +75,7 @@ static uint8_t group_mission_class(uint8_t type)
 	case 0: case 13: case 14: case 25:
 		return 3;
 	case 1:
-		return EF_U8(CONNECTION_MODE) == 3 ? 0xd : 0;
+		return g_frontend_connection_mode == 3 ? 0xd : 0;
 	case 2: case 4: case 27:
 		return 0;
 	case 3:
@@ -143,7 +137,7 @@ static void flight_position(ef_addr32 flight, double pos[3])
 	pos[0] = word_to_scaled_b4230(EF_S16(flight + FLIGHT_GRID_X)) + fine;
 	fine = (double)EF_S16(flight + FLIGHT_FINE_Y) * FINE_TO_METRES;
 	pos[1] = word_to_scaled_b4230(EF_S16(flight + FLIGHT_GRID_Y)) + fine;
-	if (EF_U8(CONNECTION_MODE) == 3)
+	if (g_frontend_connection_mode == 3)
 		pos[2] = (double)(int32_t)EF_U32(flight + FLIGHT_GRID_Z) * FEET_TO_METRES_DOWN;
 	else {
 		fine = (double)EF_S16(flight + FLIGHT_FINE_Z) * FINE_TO_METRES;
@@ -175,7 +169,7 @@ static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index, ef_addr32 
 	for (i = 0; i < EF_U8(flight + FLIGHT_AIRCRAFT); ++i) {
 		entry = block + (uint32_t)i * TARGET_ENTRY_SIZE + TARGET_ENTRIES;
 		target = EF_U32(flight + FLIGHT_TARGET);
-		if (!(EF_U8(NETWORK_GAME) != 0 && i < EF_U8(NETWORK_PLAYERS) && EF_U8(CONNECTION_MODE) != 3))
+		if (!(g_network_game != 0 && i < g_external_grid_count && g_frontend_connection_mode != 3))
 			target += (uint32_t)i * TARGET_SIZE;
 		EF_U16(entry) = EF_U16(target + 9u);
 		EF_U16(entry + 2u) = EF_U16(target + 7u);
@@ -207,9 +201,9 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 	uint8_t side_kind, side_class, mission_class = 0, waypoint_kind = 0;
 	uint8_t flight_kind, start_kind, index, i, v;
 
-	EF_U8(g_grid_adjacency_base + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
+	EF_U8(g_group_routes + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
 	side_kind = EF_U8(group + GROUP_SIDE_KIND);
-	if (EF_U8(CONNECTION_MODE) == 3) {
+	if (g_frontend_connection_mode == 3) {
 		if ((uint16_t)group_flag_negative_cc1ac(0, side_kind, 0x137980u) != 0)
 			side_class = 0;
 		else if (guest_fn_cc1ec_x(0, EF_U8(group + GROUP_SIDE_KIND), 0x137980u) != 0)
@@ -258,10 +252,10 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 			ef_guest_address(pos), (uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_B),
 			(uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_C), EF_U8(flight + FLIGHT_WAYPOINT_COUNT),
 			EF_U8(group + GROUP_SIDE_KIND), EF_U32(flight + FLIGHT_PARAM_A), EF_U32(flight + FLIGHT_PARAM_D));
-		if (EF_U16(group + GROUP_MISSION) == EF_U16(START_MISSION) && index == EF_U8(START_FLIGHT))
+		if (EF_U16(group + GROUP_MISSION) == (uint16_t)g_player_mission_group && index == g_player_mission_flight)
 			name_formation_units_8fcec(unit);
 		claim_slot_82168(unit, EF_S16(group + GROUP_MISSION), 0);
-		EF_U8(EF_U32(UNIT_TYPES) + (int32_t)unit * UNIT_TYPE_SIZE + 0x89u) = 0;
+		EF_U8(g_group_table + (int32_t)unit * UNIT_TYPE_SIZE + 0x89u) = 0;
 		if (unit != NO_UNIT) {
 			for (i = 0; (int16_t)i < EF_S16(flight + FLIGHT_WAYPOINT_COUNT); ++i) {
 				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
@@ -283,7 +277,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
 			}
 		}
-		EF_U8(EF_U32(UNIT_TYPES) + (int32_t)unit * UNIT_TYPE_SIZE + 0x8eu) = 0;
+		EF_U8(g_group_table + (int32_t)unit * UNIT_TYPE_SIZE + 0x8eu) = 0;
 		flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
 		if (EF_U32(flight + FLIGHT_PARTNER) != 0)
 			build_flight_route_4ae5c(group, return_false_4b188(), index);

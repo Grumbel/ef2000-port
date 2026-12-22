@@ -50,7 +50,6 @@ static void initialize_ail_irq_tables_body(void)
 #define g_ail_timer_elapsed ((volatile uint32_t *)ef_guest_memory_ptr(0x0017d6a4u))
 #define g_ail_timer_periods ((volatile uint32_t *)ef_guest_memory_ptr(0x0017d6e4u))
 #define g_ail_timer_pending ((volatile uint32_t *)ef_guest_memory_ptr(0x0017d724u))
-#define g_ail_timer_data_selector EF_U16(0x0017d7beu)
 
 void initialize_ail_irq_tables_110fd4(void)
 #endif

@@ -6,13 +6,8 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
-#define FRAME_STEP EF_U16(0x00127d92u)
-#define NETWORK_HOST EF_U8(0x00127da8u)
-#define NETWORK_GAME EF_U8(0x00127da9u)
-#define LOCAL_SIDE EF_U8(0x001a666bu)
-#define CURRENT_INDEX EF_S16(0x001f71cau)
-#define FLIGHTS EF_U32(0x0019bb58u)
 #define FLIGHT_SIZE 0xcau
 #define FLIGHT_ACTIVE 0x20u /* byte */
 #define FLIGHT_COUNT 0x4fu  /* byte, members in the slots */
@@ -20,16 +15,12 @@
 #define NO_UNIT 0xffu
 
 /* The mission end sequence. */
-#define CAMPAIGN_ENDED EF_U8(0x00132ac2u)
-#define GAME_MODE EF_U8(0x00125846u)
 #define GAME_MODE_CAMPAIGN 1u
 #define PILOT_NAME 0x00125828u
 #define DEFAULT_PILOT 0x0018a8e8u
 #define MISSION_STEP EF_U8(0x00196fe8u)
-#define MISSION_PHASE EF_U8(0x00196fe9u)
 #define MISSION_PHASE_END 5u
 #define MISSION_OVER EF_U16(0x00126516u)
-#define MENU_DONE EF_U16(0x00126518u)
 #define HARD_TARGETS EF_U8(0x001357c8u)
 #define SCENE_ALL 0xff
 
@@ -68,7 +59,7 @@
 
 static int is_local_or_neutral(ef_addr32 unit)
 {
-	return EF_U16(unit + UNIT_SIDE) == LOCAL_SIDE || EF_S16(unit + UNIT_SIDE) == SIDE_NEUTRAL;
+	return EF_U16(unit + UNIT_SIDE) == g_local_player || EF_S16(unit + UNIT_SIDE) == SIDE_NEUTRAL;
 }
 
 static int bit(ef_addr32 unit, uint32_t field, unsigned n)
@@ -86,7 +77,7 @@ static void burn_down(int16_t index, ef_addr32 unit)
 		EF_U16(unit + UNIT_TIMER) = 0;
 		return;
 	}
-	step = (int32_t)FRAME_STEP > timer ? timer : (int16_t)FRAME_STEP;
+	step = (int32_t)g_simulation_tick_step > timer ? timer : (int16_t)g_simulation_tick_step;
 	EF_U16(unit + UNIT_TIMER) = (uint16_t)(EF_S16(unit + UNIT_TIMER) - step);
 	if (object_uses_secondary_grid(index) != 0u)
 		return;
@@ -107,25 +98,25 @@ static void burn_down(int16_t index, ef_addr32 unit)
 /* The player's aircraft is gone: end the mission. */
 static void end_player_mission(void)
 {
-	if (NETWORK_GAME != 0u) {
+	if (g_network_game != 0u) {
 		configure_scene_feature(SCENE_ALL);
-		MISSION_PHASE = MISSION_PHASE_END;
+		g_aid_filter = MISSION_PHASE_END;
 		MISSION_OVER = 1u;
 		MISSION_STEP = 0;
 		start_mission_step_1b70();
 		return;
 	}
-	if (CAMPAIGN_ENDED != 0u)
+	if (g_campaign_ended != 0u)
 		return;
-	if (GAME_MODE == GAME_MODE_CAMPAIGN && guest_strcmp(PILOT_NAME, DEFAULT_PILOT) != 0) {
+	if (g_frontend_connection_mode == GAME_MODE_CAMPAIGN && guest_strcmp(PILOT_NAME, DEFAULT_PILOT) != 0) {
 		MISSION_OVER = 1u;
-		MENU_DONE = 1u;
+		g_flight_finished = 1u;
 		return;
 	}
-	MISSION_PHASE = MISSION_PHASE_END;
+	g_aid_filter = MISSION_PHASE_END;
 	MISSION_STEP = 0;
 	start_mission_step_1b70();
-	if (MENU_DONE == 0u)
+	if (g_flight_finished == 0u)
 		run_flight_menu_19a80();
 	MISSION_OVER = 1u;
 }
@@ -139,20 +130,20 @@ static void finish_dying(int16_t index, ef_addr32 unit)
 	retire_entries_46128(unit);
 	EF_U8(unit + UNIT_FLAGS) = (uint8_t)((EF_U8(unit + UNIT_FLAGS) | FLAG_DEAD) & ~FLAG_DYING);
 	transition_indexed_object_state(index, 0u);
-	if (is_local_or_neutral(unit) || NETWORK_GAME == 0u) {
+	if (is_local_or_neutral(unit) || g_network_game == 0u) {
 		flight = EF_S16(unit + UNIT_FLIGHT);
-		slot = FLIGHTS + (uint32_t)(flight * (int32_t)FLIGHT_SIZE) + (uint32_t)EF_U8(unit + UNIT_SLOT) * 2u;
+		slot = g_group_table + (uint32_t)(flight * (int32_t)FLIGHT_SIZE) + (uint32_t)EF_U8(unit + UNIT_SLOT) * 2u;
 		if ((int32_t)EF_U16(slot + FLIGHT_SLOTS) == (int32_t)index) {
 			EF_U16(slot + FLIGHT_SLOTS) = NO_UNIT;
-			EF_U8(FLIGHTS + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_COUNT)--;
+			EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_COUNT)--;
 			compact_slot_list_2b708((uint32_t)(int32_t)EF_S16(unit + UNIT_FLIGHT));
-			if (NETWORK_GAME != 0u)
+			if (g_network_game != 0u)
 				send_two_word_packet_4f((uint16_t)EF_S16(unit + UNIT_FLIGHT), EF_U16(unit + UNIT_ID));
 		}
-		if (NETWORK_GAME != 0u)
+		if (g_network_game != 0u)
 			send_unit_state_548e0(index);
 	}
-	if (index == CURRENT_INDEX)
+	if (index == g_watched_unit)
 		end_player_mission();
 }
 
@@ -171,7 +162,7 @@ void update_unit_frame_8d59c(int16_t index)
 		return;
 	burn_down(index, unit);
 
-	if (NETWORK_HOST != 0u) {
+	if (g_linked_session != 0u) {
 		if (EF_U16(unit + UNIT_TIMER) == 0u && (EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) != 0u) {
 			restart_object_8d11c(index);
 			return;
@@ -185,8 +176,8 @@ void update_unit_frame_8d59c(int16_t index)
 	}
 
 	store_runtime_control_word(PHASE_FLAGS);
-	if (NETWORK_GAME != 0u && (EF_U8(unit + UNIT_FLAGS2) & FLAGS2_HOSTILE) != 0u &&
-	    EF_U16(unit + UNIT_SIDE) != LOCAL_SIDE && EF_S16(unit + UNIT_SIDE) != SIDE_NEUTRAL &&
+	if (g_network_game != 0u && (EF_U8(unit + UNIT_FLAGS2) & FLAGS2_HOSTILE) != 0u &&
+	    EF_U16(unit + UNIT_SIDE) != g_local_player && EF_S16(unit + UNIT_SIDE) != SIDE_NEUTRAL &&
 	    (HARD_TARGETS == 0u || EF_S16(unit + UNIT_SIDE) != SIDE_NONE)) {
 		if (EF_U16(unit + UNIT_ALERT) == 0u)
 			EF_U16(unit + UNIT_ALERT) = ALERT_FRAMES;
@@ -195,14 +186,14 @@ void update_unit_frame_8d59c(int16_t index)
 
 	if ((EF_U8(unit + UNIT_FLAGS) & FLAG_DEAD) != 0u)
 		return;
-	if (EF_U8(FLIGHTS + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_ACTIVE) == 0u)
+	if (EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_ACTIVE) == 0u)
 		return;
 	weapon = EF_U8(unit + UNIT_WEAPON);
-	if (weapon != 0u && weapon != WEAPON_GUN && index != CURRENT_INDEX &&
+	if (weapon != 0u && weapon != WEAPON_GUN && index != g_watched_unit &&
 	    ((EF_S16(unit + UNIT_SIDE) == SIDE_NEUTRAL && (EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) == 0u) ||
-	     EF_U16(unit + UNIT_SIDE) == LOCAL_SIDE))
+	     EF_U16(unit + UNIT_SIDE) == g_local_player))
 		step_ai_flight_6b6c8(index);
-	if (index == CURRENT_INDEX)
+	if (index == g_watched_unit)
 		sync_selected_view_state_6b608();
 	if (EF_U8(unit + UNIT_WEAPON) != 0u)
 		propagate_target_record_242b8((uint32_t)(int32_t)index, (uint32_t)(int32_t)EF_S16(unit + UNIT_TARGET));

@@ -7,31 +7,16 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CONNECTION_MODE 0x125846u    /* byte, 1..3 */
 #define LOAD_FROM_FILE 0x125847u     /* byte */
-#define START_KIND 0x125839u         /* byte, 1 = pick from the side table */
 #define CONFIG_NAME 0x125828u        /* string */
-#define SELECTION_VALUE 0x12583bu    /* byte, 1..9 */
-#define LOCAL_OWNER 0x1a666bu        /* byte */
-#define NETWORK_ACTIVE 0x126576u     /* byte */
-#define NETWORK_GAME 0x127da9u       /* byte */
 #define MODE_3_FLAG 0x125848u        /* byte, connection mode was 3 */
-#define START_GRID_X 0x125835u       /* word */
-#define START_GRID_Y 0x125837u       /* byte */
-#define START_GRID_Z 0x125838u       /* byte */
 
 #define GROUP_COUNT 0x1a53c2u        /* word, records in GROUP_LIST */
-#define SIDE_COUNT 0x1a53c0u         /* word */
 #define SIDE_CELL_COUNT 0x1a53b0u    /* word per side */
 #define SIDE_ID 0x1a5280u            /* word per side */
 #define SIDE_CELLS 0x1a5330u         /* 8 words per side */
 #define GROUP_LIST 0x137960u         /* list, head dword */
 #define BASE_LIST 0x137958u          /* list, head dword */
-#define WATCHED_GROUP 0x1f71ccu      /* word */
-#define PLAYER_ID 0x1f71ceu          /* word */
-#define PLAYER_UNIT_WORD 0x1f71cau
-#define UNIT_TYPES 0x19bb58u
-#define START_SLOT_VALUE 0x12379cu   /* double */
 
 #define REC_NEXT 0x4u
 #define REC_OWNER 0x9u               /* byte, 0 = own side */
@@ -51,10 +36,10 @@ static void mission_build_side_cells(void)
 {
 	int16_t side, cell;
 
-	EF_U16(SIDE_COUNT) = (uint16_t)((EF_S16(g_grid_adjacency_base + 3u) != 0xff) + 1);
-	for (side = 0; side < EF_S16(SIDE_COUNT); ++side) {
+	g_match_group_count = (uint16_t)((EF_S16(g_group_routes + 3u) != 0xff) + 1);
+	for (side = 0; side < g_match_group_count; ++side) {
 		EF_U16(SIDE_CELL_COUNT + (uint32_t)side * 2u) =
-			EF_U8(EF_U32(UNIT_TYPES) + (uint32_t)side * 0xcau + 0x4eu);
+			EF_U8(g_group_table + (uint32_t)side * 0xcau + 0x4eu);
 		EF_U16(SIDE_ID + (uint32_t)side * 2u) = (uint16_t)side;
 		for (cell = 0; cell < EF_S16(SIDE_CELL_COUNT + (uint32_t)side * 2u); ++cell)
 			EF_U16(SIDE_CELLS + (uint32_t)side * 16u + (uint32_t)cell * 2u) =
@@ -64,7 +49,7 @@ static void mission_build_side_cells(void)
 
 static uint16_t mission_start_cell(void)
 {
-	return grid_cell_word_49f28(EF_S16(START_GRID_X), EF_U8(START_GRID_Y), EF_U8(START_GRID_Z));
+	return grid_cell_word_49f28(g_player_mission_group, g_player_mission_flight, g_player_mission_target);
 }
 
 /* Base side class for a base record outside connection mode 3. */
@@ -113,10 +98,10 @@ void setup_mission_world_49228(void)
 
 	g_sim_scenario_texture = 0;
 	reset_pair_counter();
-	if (EF_U8(LOAD_FROM_FILE) != 0 && (EF_U8(CONNECTION_MODE) != 3
-	    || (EF_U8(START_KIND) == 1 && EF_U8(LOCAL_OWNER) != 0))) {
+	if (EF_U8(LOAD_FROM_FILE) != 0 && (g_frontend_connection_mode != 3
+	    || (g_custom_player_mode == 1 && g_local_player != 0))) {
 		set_handler_9854c();
-		if (EF_U8(CONNECTION_MODE) != 3) {
+		if (g_frontend_connection_mode != 3) {
 			if (guest_strcmp(CONFIG_NAME, 0x184768u) != 0 && guest_strcmp(CONFIG_NAME, 0x184774u) != 0
 			    && guest_strcmp(CONFIG_NAME, 0x184780u) != 0 && guest_strcmp(CONFIG_NAME, 0x18478cu) != 0
 			    && guest_strcmp(CONFIG_NAME, 0x184798u) != 0) {
@@ -151,8 +136,8 @@ void setup_mission_world_49228(void)
 		g_active_record_pool = alloc_record_pool_b0138(ef_guest_address(&groups), 0x1379a8u);
 		g_campaign_hour = (uint16_t)header1;
 		g_campaign_minute = (uint16_t)header2;
-		if (EF_U8(CONNECTION_MODE) == 2) {
-			step = (uint8_t)(EF_U8(SELECTION_VALUE) - 1);
+		if (g_frontend_connection_mode == 2) {
+			step = (uint8_t)(g_marker_selection_value - 1);
 			if (step < 3)
 				side = 12;
 			else if (step >= 6 && step < 9)
@@ -169,8 +154,8 @@ void setup_mission_world_49228(void)
 			install_allocator_hooks();
 		EF_U16(GROUP_COUNT) = (uint16_t)list_count(GROUP_LIST);
 		base_count = (uint16_t)list_count(BASE_LIST);
-		groups = EF_U32(GROUP_LIST);
-		bases = EF_U32(BASE_LIST);
+		groups = g_group_list_head;
+		bases = g_campaign_ports.head;
 		header0 = (uint16_t)g_campaign_day;
 		header1 = (uint16_t)g_campaign_hour;
 		header2 = (uint16_t)g_campaign_minute;
@@ -214,7 +199,7 @@ void setup_mission_world_49228(void)
 		if (EF_U8(rec + REC_KIND) == BASE_KIND) {
 			base_pos[0] = EF_U16(rec + REC_X);
 			base_pos[1] = EF_U16(rec + REC_Y);
-			if (EF_U8(CONNECTION_MODE) == 3 && EF_U8(LOCAL_OWNER) == 0) {
+			if (g_frontend_connection_mode == 3 && g_local_player == 0) {
 				if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(rec + REC_SIDE_KIND), 0x137980u) != 0)
 					side = 0;
 				else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(rec + REC_SIDE_KIND), 0x137980u) != 0)
@@ -229,14 +214,14 @@ void setup_mission_world_49228(void)
 	}
 
 	g_excluded_object_index = NO_ID;
-	EF_U16(PLAYER_UNIT_WORD) = NO_ID;
-	g_runtime_input_word_b = NO_ID;
+	g_watched_unit = NO_ID;
+	g_active_group = NO_ID;
 	select_object_8cd48();
-	if (EF_U8(NETWORK_ACTIVE) == 0)
+	if (g_campaign_step_state == 0)
 		start_transfer_985b0(2, 0x13296cu, 0, (uint32_t)(EF_S16(GROUP_COUNT) - 1));
 	rec = groups;
 	for (i = 0; i < EF_S16(GROUP_COUNT); ++i) {
-		if (EF_U8(NETWORK_ACTIVE) == 0)
+		if (g_campaign_step_state == 0)
 			update_progress_985f4(2, i);
 		if (rec == 0)
 			continue;
@@ -260,43 +245,43 @@ void setup_mission_world_49228(void)
 	EF_U16(0x125844u) = (uint16_t)header3;
 	EF_U16(0x125840u) = 0;
 	EF_U16(0x125842u) = 0;
-	mode = EF_U8(CONNECTION_MODE);
+	mode = g_frontend_connection_mode;
 	EF_U8(MODE_3_FLAG) = mode == 3;
-	if (EF_U8(START_KIND) == 1) {
+	if (g_custom_player_mode == 1) {
 		if (mode == 2) {
 			locate_segment_4b0d0(groups);
 			mission_build_side_cells();
-			EF_U16(WATCHED_GROUP) = EF_U16(SIDE_ID);
+			g_watched_group = (uint16_t)g_match_group_ids[0];
 		} else if (mode == 1) {
-			EF_U16(PLAYER_ID) = mission_start_cell();
-			EF_U16(WATCHED_GROUP) = EF_U8(LOCAL_OWNER);
+			g_player_unit = mission_start_cell();
+			g_watched_group = g_local_player;
 		} else {
 			if (EF_U8(LOAD_FROM_FILE) != 0 && mode == 3) {
 				rebuild_group_tables_49bdc(groups);
 				if (g_device_event_mode != 0)
 					rebuild_word_map_49e00();
 			}
-			EF_U16(WATCHED_GROUP) = EF_U16(SIDE_ID);
-			EF_U16(PLAYER_ID) = mission_start_cell();
+			g_watched_group = (uint16_t)g_match_group_ids[0];
+			g_player_unit = mission_start_cell();
 		}
-		if (EF_U8(LOCAL_OWNER) == 0)
-			configure_scene_feature(EF_S16(PLAYER_ID));
+		if (g_local_player == 0)
+			configure_scene_feature((int16_t)g_player_unit);
 		else {
 			EF_U8(0x19bc02u) = 1;
-			EF_U16(PLAYER_UNIT_WORD) = NO_ID;
+			g_watched_unit = NO_ID;
 		}
 		g_external_grid_marked_count = 1;
 	} else {
-		EF_U16(PLAYER_ID) = mission_start_cell();
+		g_player_unit = mission_start_cell();
 		g_external_grid_count = 1;
-		configure_scene_feature(EF_S16(PLAYER_ID));
+		configure_scene_feature((int16_t)g_player_unit);
 		g_external_grid_marked_count = 1;
-		if (EF_U8(CONNECTION_MODE) == 3) {
+		if (g_frontend_connection_mode == 3) {
 			rebuild_group_tables_49bdc(groups);
-			EF_U16(WATCHED_GROUP) = EF_U16(SIDE_ID + (uint32_t)EF_U8(START_GRID_Y) * 2u);
-		} else if (EF_U8(CONNECTION_MODE) == 2) {
+			g_watched_group = EF_U16(SIDE_ID + (uint32_t)g_player_mission_flight * 2u);
+		} else if (g_frontend_connection_mode == 2) {
 			mission_build_side_cells();
-			EF_U16(WATCHED_GROUP) = EF_U16(SIDE_ID);
+			g_watched_group = (uint16_t)g_match_group_ids[0];
 		}
 	}
 
@@ -314,12 +299,12 @@ void setup_mission_world_49228(void)
 	}
 	if (EF_U8(LOAD_FROM_FILE) != 0)
 		collect_marked_objects_7775c();
-	if (EF_U8(NETWORK_GAME) != 0) {
+	if (g_network_game != 0) {
 		poll_device_ready_a42c4();
 		reset_unit_teams_54410();
 	}
-	value = unit_slot_value_84f60(EF_S16(PLAYER_ID),
-		EF_U8(EF_U32(UNIT_TYPES) + (int32_t)EF_S16(WATCHED_GROUP) * 0xca + 0x8eu));
-	EF_F64(START_SLOT_VALUE) = value == 0.0 ? -304.8 : value;
+	value = unit_slot_value_84f60((int16_t)g_player_unit,
+		EF_U8(g_group_table + (int32_t)g_watched_group * 0xca + 0x8eu));
+	g_grid_remembered_slot_height = value == 0.0 ? -304.8 : value;
 	reset_working_state_e76c8();
 }

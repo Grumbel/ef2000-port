@@ -7,6 +7,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -32,10 +33,7 @@ static uint8_t equal_or_unordered(const double *a, const double *b)
 }
 #endif
 
-#define VIEWED_OBJECT_ID 0x001f71ceu
 #define TERRAIN_ENABLED 0x00125847u
-#define REPLAY_RECORDING 0x00127da9u
-#define LOCAL_SLOT 0x001a666bu
 #define GROUND_CLEARANCE 0x00186594u
 #define KEEP_ALTITUDE 0x0018659cu
 #define MODEL_TABLE 0x00128579u  /* 0xe5 bytes per model, ground height */
@@ -77,9 +75,9 @@ static void announce(ef_addr32 object, uint32_t page, int landed)
     if ((model != 0x20u && model != 0x21u) || EF_U8(TERRAIN_ENABLED) == 0u)
         return;
     run_page_text_9e508(EF_S16(object + OBJ_PAGE), page);
-    if (EF_U8(REPLAY_RECORDING) == 0u)
+    if (g_network_game == 0u)
         return;
-    if (EF_U16(object + OBJ_OWNER) != (uint16_t)EF_U8(LOCAL_SLOT) &&
+    if (EF_U16(object + OBJ_OWNER) != (uint16_t)g_local_player &&
         EF_S16(object + OBJ_OWNER) != NO_OWNER)
         return;
     if (landed)
@@ -166,7 +164,7 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
     fpu_copy(ef_guest_memory_ptr(aircraft + OBJ_POSITION + 16u), ef_guest_memory_ptr(position + 16u));
     unit_rotation_matrix_7215c(object);
     store_fixed_point_state_73d50(object);
-    if (object != EF_S16(VIEWED_OBJECT_ID))
+    if (object != (int16_t)g_player_unit)
         return;
     start_flight_79d18(position, angle_x, angle_y, angle_z, EF_F64(aircraft + OBJ_ACCEL_SCALE),
                        EF_F64(aircraft + OBJ_ALTITUDE), EF_U8(aircraft + OBJ_GROUNDED), running,

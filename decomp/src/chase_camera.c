@@ -18,10 +18,8 @@
 #define CAM_BASE_DISTANCE EF_F64(0x001f6fe0u)
 #define CAM_HEADING_BIAS  EF_F64(0x001f6ff0u)
 #define CAM_ROLL          0x001f7060u          /* double passed by halves */
-#define CAM_TARGET_HEIGHT EF_F64(0x001f7088u)
 #define CAM_FAR_PLANE     EF_F64(0x001f70a0u)
 #define CAM_HEIGHT_DELTA  EF_F64(0x001f70a8u)
-#define GROUND_HEIGHT     EF_F64(0x001284d4u)
 
 #define OBJ_Y              0x59
 #define OBJ_TYPE           0xe9                /* uint8 aircraft type */
@@ -51,24 +49,24 @@ void update_chase_camera_6e3e0(double grow_out, double grow_in)
 	double rate, limit, bank;
 	uint32_t bank_bits[2];
 
-	CAM_TARGET_HEIGHT = EF_F64(unit + OBJ_Y) + CAM_HEIGHT_OFFSET;
-	g_chase_distance = CAM_BASE_DISTANCE;
+	g_target_route_height = EF_F64(unit + OBJ_Y) + CAM_HEIGHT_OFFSET;
+	g_speed_demand = CAM_BASE_DISTANCE;
 	rate = CAM_DISTANCE_RATE;
 	if (!(0.0 >= rate)) {
-		g_chase_distance = rate * grow_in + g_chase_distance;
+		g_speed_demand = rate * grow_in + g_speed_demand;
 		if (EF_U8(unit + OBJ_MODE) == MODE_HOVER) {
 			limit = 1.0 + CAM_BASE_DISTANCE;
-			if (!(g_chase_distance >= limit))
-				g_chase_distance = limit;
+			if (!(g_speed_demand >= limit))
+				g_speed_demand = limit;
 		}
 	} else {
-		g_chase_distance = rate * grow_out + g_chase_distance;
+		g_speed_demand = rate * grow_out + g_speed_demand;
 	}
 	g_chase_heading = atan2_b4620(CAM_BEARING_Y, g_chase_forward_speed * 15.0) + CAM_HEADING_BIAS;
 
 	limit = g_chase_pitch_profiles[EF_U8(g_current_object + OBJ_TYPE)].maximum_distance;
-	if (!(g_chase_distance < limit))
-		g_chase_distance = limit;
+	if (!(g_speed_demand < limit))
+		g_speed_demand = limit;
 	CAM_FAR_PLANE = 2000.0;
 	g_chase_shake = 1.0;
 
@@ -105,22 +103,22 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 		return;
 	g_chase_heading_delta = wrap_angle_b42f0(g_chase_heading - g_chase_heading_reference);
 	obj = g_current_object;
-	CAM_HEIGHT_DELTA = CAM_TARGET_HEIGHT - EF_F64(obj + OBJ_Y);
+	CAM_HEIGHT_DELTA = g_target_route_height - EF_F64(obj + OBJ_Y);
 	g_chase_pitch = pitch_bias - atan2_b4620(CAM_HEIGHT_DELTA, range);
 	if (EF_F64(obj + OBJ_Y) > -3000.0) {
-		unit = (int16_t)g_grid_secondary_selector;  /* low word at 0x1f71c8 */
+		unit = g_current_unit_index;  /* low word at 0x1f71c8 */
 		if (EF_U8(obj + OBJ_MODE) == 9 && EF_U8(obj + OBJ_SUBMODE) == 3) {
-			if (!(CAM_TARGET_HEIGHT >= -130.0))
+			if (!(g_target_route_height >= -130.0))
 				limit = terrain_pitch_limit_82478(unit, -100.0);
 			else
 				limit = -0.175;
-		} else if (!(GROUND_HEIGHT + -20.0 >= EF_F64(obj + OBJ_Y))) {
+		} else if (!(g_pursuit_ground_height + -20.0 >= EF_F64(obj + OBJ_Y))) {
 			g_chase_pitch = CAM_PITCH_MAX;
 			limit = 0.0;
 			g_chase_heading_delta = 0.0;
 		} else {
 			int16_t row = EF_U16(obj + OBJ_ROW);
-			uint16_t secondary = EF_U16(g_world_grid_base
+			uint16_t secondary = EF_U16(g_group_table
 				+ (int32_t)row * GRID_ROW_SIZE + GRID_ROW_SECONDARY);
 			limit = terrain_pitch_limit_82478(unit,
 				(int32_t)unit == (int32_t)secondary ? -200.0 : -50.0);
@@ -263,7 +261,7 @@ void damp_chase_bank_6e8d8(double damp_rate)
 		save_chase_extended(&term, (tan_b45fa(g_chase_pitch) * g_chase_forward_speed) * damp_rate);
 		g_chase_speed_pitch_integral = g_chase_speed_pitch_integral -
 			divide_chase_extended(&term, cos_b45a2(object->roll_angle));
-		g_chase_pitch = atan2_b4620(g_chase_forward_speed - g_chase_distance, 100.0);
+		g_chase_pitch = atan2_b4620(g_chase_forward_speed - g_speed_demand, 100.0);
 		if (g_chase_pitch > 0.436332313)
 			g_chase_pitch = 0.436332313;
 		lower_limit = -0.1745329252;
@@ -278,7 +276,7 @@ void damp_chase_bank_6e8d8(double damp_rate)
 	else
 		g_chase_bank_angle = multiply_chase_extended(&term, cos_b45a2(object->roll_angle)) +
 		                     g_chase_bank_angle;
-	g_chase_bank_angle = g_chase_bank_angle - g_chase_attitude_bias * 0.5;
+	g_chase_bank_angle = g_chase_bank_angle - g_body_rate_q * 0.5;
 	if (g_chase_bank_angle > g_chase_turn_limit)
 		g_chase_bank_angle = g_chase_turn_limit;
 	lower_limit = -g_chase_turn_limit * (1.0 / 3.0);
@@ -288,7 +286,7 @@ void damp_chase_bank_6e8d8(double damp_rate)
 
 static const ef_world_grid_cell *chase_grid_cell(const ef_motion_object *object)
 {
-	return ef_guest_memory_ptr(g_world_grid_base + (int32_t)object->world_grid_row *
+	return ef_guest_memory_ptr(g_group_table + (int32_t)object->world_grid_row *
 	                           (int32_t)sizeof(ef_world_grid_cell));
 }
 
@@ -310,7 +308,7 @@ void update_chase_grid_view_6e59c(void)
 	volatile double distance_floor;
 	int16_t row;
 
-	g_chase_distance = g_chase_grid_distance;
+	g_speed_demand = g_chase_grid_distance;
 	if (1.0 > g_chase_forward_speed)
 		return;
 
@@ -321,10 +319,10 @@ void update_chase_grid_view_6e59c(void)
 	target[1] = point->y * 2.4384;
 	target[2] = 0.0;
 	if (cell->use_activity_clock != 0)
-		g_chase_distance = object_speed_from_clock(ef_guest_address(object->position),
+		g_speed_demand = object_speed_from_clock(ef_guest_address(object->position),
 		                      ef_guest_address(target), ef_guest_address(point->clock));
 	else
-		g_chase_distance = g_chase_grid_distance;
+		g_speed_demand = g_chase_grid_distance;
 
 	object = ef_guest_memory_ptr(g_current_object);
 	cell = chase_grid_cell(object);
@@ -334,23 +332,23 @@ void update_chase_grid_view_6e59c(void)
 		if (grid_neighbor_distance(row) > threshold) {
 			object = ef_guest_memory_ptr(g_current_object);
 			if (row_wins_over_neighbour_2bcb8(object->world_grid_row) != 0)
-				g_chase_distance *= 0.5;
+				g_speed_demand *= 0.5;
 			else {
 				object = ef_guest_memory_ptr(g_current_object);
-				g_chase_distance = g_chase_pitch_profiles[object->class_code].maximum_distance;
+				g_speed_demand = g_chase_pitch_profiles[object->class_code].maximum_distance;
 			}
 		}
 	}
 
 	object = ef_guest_memory_ptr(g_current_object);
 	profile = &g_chase_pitch_profiles[object->class_code];
-	if (g_chase_distance >= profile->maximum_distance)
-		g_chase_distance = profile->maximum_distance;
+	if (g_speed_demand >= profile->maximum_distance)
+		g_speed_demand = profile->maximum_distance;
 	distance_floor = g_chase_grid_distance - 100.0;
-	if (!(g_chase_distance > distance_floor))
-		g_chase_distance = distance_floor;
-	if (0.0 > g_chase_distance)
-		g_chase_distance = 0.0;
+	if (!(g_speed_demand > distance_floor))
+		g_speed_demand = distance_floor;
+	if (0.0 > g_speed_demand)
+		g_speed_demand = 0.0;
 
 	cell = chase_grid_cell(object);
 	if (apply_step_6e390(object->step_level, cell->step_mode) == 0) {
@@ -359,7 +357,7 @@ void update_chase_grid_view_6e59c(void)
 		                             target[0] - object->position[0]);
 		object = ef_guest_memory_ptr(g_current_object);
 		point = chase_grid_position(chase_grid_cell(object));
-		CAM_TARGET_HEIGHT = point->height;
+		g_target_route_height = point->height;
 		CAM_FAR_PLANE = distance_2d_b415c(ef_guest_address(object->position),
 		                                ef_guest_address(target));
 		update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);

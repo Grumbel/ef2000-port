@@ -50,7 +50,7 @@ void mp_no_quit_50604(void)
     g_map_show_russian = EF_U8(0x1a53d9u);
     g_map_show_neutral = EF_U8(0x1a53dau);
     reset_view_ac9e8();
-    g_ui_alternate_message = 6u;
+    g_planner_mode = 6u;
 }
 
 /* 0x50750, 32 bytes: task toggle is zero-vs-nonzero, not XOR 1. */

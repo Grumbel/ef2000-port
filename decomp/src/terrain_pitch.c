@@ -19,7 +19,6 @@
 #define AIM_RANGE 0x00188a68u
 #define AIM_DIRECTION 0x001a2f30u
 #define CELL_SCALE 0x00188a70u
-#define REPLAY_ACTIVE 0x00122c5cu
 #define VIEW_EXTERNAL 0x001a3634u
 #define CROSS_SOUND 0x3eu
 
@@ -106,7 +105,7 @@ double terrain_pitch_limit_82478(int16_t unit, double depth)
         g_projectile_segment[4] = (int16_t)end_z;
         g_projectile_segment[2] = (int16_t)g_projectile_new_z;
         g_projectile_segment[5] = (int16_t)end_x;
-        if (EF_U8(REPLAY_ACTIVE) == 0u && EF_U8(VIEW_EXTERNAL) == 0u &&
+        if (g_local_paused == 0u && EF_U8(VIEW_EXTERNAL) == 0u &&
             g_landing_gear_down == 0u &&
             lookup_plane_cell_7af60(0u, g_projectile_new_x, 0u, g_projectile_new_z) != 0u) {
             g_tactical_cross_visible = 1;

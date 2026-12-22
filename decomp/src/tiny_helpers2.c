@@ -166,13 +166,13 @@ void copy_byte_57134(ef_addr32 record)
 /* 0x7eebc, 8 bytes. */
 uint32_t get_flag_7eebc(void)
 {
-    return g_mode_output_a;
+    return g_sound_effects_on;
 }
 
 /* 0x810ec, 8 bytes. */
 uint32_t get_flag_810ec(void)
 {
-    return g_mode_output_b;
+    return g_speech_on;
 }
 
 /* 0x85cf8, 8 bytes. */

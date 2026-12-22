@@ -11,8 +11,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define TIME_STEP 0x004330d0u
-#define LOAD_FACTOR 0x00432200u
 #define FROZEN 0x0043399cu
 #define DAMPED 0x0043397fu
 #define LOCKED 0x0043397cu
@@ -37,11 +35,11 @@ static void relax_rate(double factor, double limit, ef_addr32 rate, ef_addr32 ac
 {
     double e;
 
-    if (EF_U8(LOCKED) != 0u || !(EF_F64(LOAD_FACTOR) > EF_F64(0x00195098u)))
+    if (EF_U8(LOCKED) != 0u || !(g_airspeed > EF_F64(0x00195098u)))
         return;
     if (factor / limit >= EF_F64(0x001950a0u))
         return;
-    e = guest_fn_dcb96_x(factor * EF_F64(TIME_STEP) * EF_F64(0x00195088u));
+    e = guest_fn_dcb96_x(factor * g_flight_control_time_step * EF_F64(0x00195088u));
     zero_double(accel);
     EF_F64(rate) = (1.0 - e) * EF_F64(target) + e * EF_F64(rate);
 }
@@ -63,17 +61,17 @@ void integrate_angular_rates_109b20(void)
         zero_double(0x004322a8u);
         zero_double(0x004322b0u);
         zero_double(0x004322b8u);
-    } else if (!(EF_F64(LOAD_FACTOR) >= EF_F64(0x00195080u))) {
-        EF_F64(0x004322a8u) = EF_F64(0x00432360u) * EF_F64(TIME_STEP) + EF_F64(0x004322a8u);
-        EF_F64(0x004322b0u) = EF_F64(0x00432368u) * EF_F64(TIME_STEP) + EF_F64(0x004322b0u);
-        g_approach_vertical_speed = EF_F64(TIME_STEP) * EF_F64(0x00432370u) + g_approach_vertical_speed;
+    } else if (!(g_airspeed >= EF_F64(0x00195080u))) {
+        EF_F64(0x004322a8u) = EF_F64(0x00432360u) * g_flight_control_time_step + EF_F64(0x004322a8u);
+        EF_F64(0x004322b0u) = EF_F64(0x00432368u) * g_flight_control_time_step + EF_F64(0x004322b0u);
+        g_approach_vertical_speed = g_flight_control_time_step * EF_F64(0x00432370u) + g_approach_vertical_speed;
     }
-    g_control_roll_rate = EF_F64(0x00432398u) * EF_F64(TIME_STEP) + g_control_roll_rate;
-    g_control_pitch_rate = EF_F64(0x004323a0u) * EF_F64(TIME_STEP) + g_control_pitch_rate;
-    g_control_yaw_rate = EF_F64(TIME_STEP) * EF_F64(0x004323a8u) + g_control_yaw_rate;
+    g_control_roll_rate = EF_F64(0x00432398u) * g_flight_control_time_step + g_control_roll_rate;
+    g_control_pitch_rate = EF_F64(0x004323a0u) * g_flight_control_time_step + g_control_pitch_rate;
+    g_control_yaw_rate = g_flight_control_time_step * EF_F64(0x004323a8u) + g_control_yaw_rate;
     if (EF_U8(DAMPED) != 0u) {
-        pressure = g_control_dynamic_pressure * EF_F64(0x00195088u) * EF_F64(LOAD_FACTOR) * g_control_reference_area;
-        step = EF_F64(TIME_STEP) * EF_F64(0x00195090u);
+        pressure = g_air_density * EF_F64(0x00195088u) * g_airspeed * g_control_reference_area;
+        step = g_flight_control_time_step * EF_F64(0x00195090u);
         factor = square_double_b3fd0(g_control_yaw_arm) * pressure / EF_F64(0x00432f30u) *
                  g_control_directional_derivative;
         relax_rate(factor, step, 0x00432338u, 0x00432398u, 0x00432890u);

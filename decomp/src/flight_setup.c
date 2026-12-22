@@ -5,10 +5,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PLAYER_OBJECT_ID 0x001f71cau
 #define START_POSITION 0x001a3020u  /* 3 doubles */
 #define START_ALTITUDE 0x001a30a0u
 #define START_ANGLES_X 0x001a2fa0u
@@ -24,12 +24,9 @@
 #define SAVED_FLAPS 0x004332d1u
 #define RESTORE_STATE 0x004332c8u
 #define ON_GROUND 0x00126528u
-#define REPLAY 0x00127da8u
 #define GEAR_DOWN 0x001a362du
 #define AIRBRAKE 0x001a363du
 #define WHEEL_BRAKE 0x001a3632u
-#define ENGINE_LEFT 0x001a363fu
-#define ENGINE_RIGHT 0x001a3638u
 #define FORCES 0x001a2ed8u          /* 3 doubles */
 #define MOMENTS 0x001a2ef8u         /* 3 doubles */
 
@@ -86,19 +83,19 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
     copy_double(SAVED_ANGLES, &angle_x);
     copy_double(SAVED_ANGLES + 8u, &angle_y);
     copy_double(SAVED_ANGLES + 16u, &angle_z);
-    EF_F64(SAVED_RATES) = EF_F64(START_POSITION);
+    EF_F64(SAVED_RATES) = g_grid_reference_position[0];
     EF_F64(SAVED_RATES + 8u) = EF_F64(START_POSITION + 8u);
     EF_F64(SAVED_RATES + 16u) = EF_F64(START_POSITION + 16u);
     copy_double(SAVED_ACCEL_SCALE, &accel_scale);
     EF_U8(ON_GROUND) = (uint8_t)trimmed != 0u ? 1u : 0u;
     for (i = 0; i < sizeof(saved_switches) / sizeof(saved_switches[0]); ++i)
         EF_U8(saved_switches[i][1]) = EF_U8(saved_switches[i][0]);
-    if (EF_U8(REPLAY) != 0u)
+    if (g_linked_session != 0u)
         mode = 1u;
     if ((uint8_t)mode == 1u) {
         if ((uint8_t)keep_engines == 0u) {
-            EF_U8(ENGINE_LEFT) = 1u;
-            EF_U8(ENGINE_RIGHT) = 1u;
+            g_left_engine_running = 1u;
+            g_right_engine_running = 1u;
             EF_U32(THROTTLE) = 0x33333333u; /* 0.85 */
             EF_U32(THROTTLE + 4u) = 0x3feb3333u;
         }
@@ -108,21 +105,21 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
         }
     }
     if ((uint8_t)mode == 0u) {
-        EF_U8(ENGINE_LEFT) = 0u;
-        EF_U8(ENGINE_RIGHT) = 0u;
+        g_left_engine_running = 0u;
+        g_right_engine_running = 0u;
         clear_doubles(THROTTLE, 1u);
     }
     clear_doubles(AFTERBURNER, 1u);
     EF_U8(RESTORE_STATE) = 1u;
     EF_U8(SAVED_MODEL) = MODEL_DEFAULT;
-    aircraft = lookup_filtered_indexed_object(EF_S16(PLAYER_OBJECT_ID));
+    aircraft = lookup_filtered_indexed_object(g_watched_unit);
     if (aircraft != 0u) {
         kind = EF_U8(aircraft + 0xe9u);
         if (kind == 0u)
             EF_U8(SAVED_MODEL) = MODEL_DEFAULT;
         else if (kind == 0x20u || kind == 0x22u || kind == 0x23u)
             EF_U8(SAVED_MODEL) = MODEL_TWO_SEAT;
-        EF_F64(START_ALTITUDE) = EF_F64(aircraft + 0x177u);
+        g_fuel_remaining = EF_F64(aircraft + 0x177u);
         if ((EF_U8(aircraft + 0x25u) & 0x20u) != 0u) {
             EF_U8(GEAR_DOWN) = 1u;
             EF_U8(AIRBRAKE) = 0u;

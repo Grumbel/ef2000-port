@@ -12,7 +12,6 @@
 
 #define PLAYER_UNIT        g_current_object                            /* 0x1f71bc */
 #define PLAYER_SLOT        ((int16_t)EF_U16(0x001f71c8u))
-#define PLAYER_TARGET_UNIT EF_U32(0x001f71c0u)
 
 #define UNIT_TARGET        0x146u /* int16 object index, 0xff none */
 #define UNIT_CAMERA_MODE   0x16du /* byte */
@@ -59,7 +58,7 @@ void update_target_view_6f15c(void)
 		run_attack_stage_25c98(0);
 		break;
 	case 8:
-		update_target_2631c(PLAYER_TARGET_UNIT);
+		update_target_2631c(g_current_object_target);
 		break;
 	}
 	update_object_mode_239ac();

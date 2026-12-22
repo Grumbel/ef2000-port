@@ -90,11 +90,11 @@ static void refresh_loaded_missions(void)
     fill_mission_list_94fc();
     g_target_group_index = g_campaign_target_choices[0].group;
     g_target_member_index = g_campaign_target_choices[0].member;
-    g_reference_mirror[3] = 0;
-    g_ui_alternate_message = 0;
-    g_reference_mirror[2] = (uint8_t)g_target_member_index;
+    g_player_mission_target = 0;
+    g_planner_mode = 0;
+    g_player_mission_flight = (uint8_t)g_target_member_index;
     g_reference_copy_mode = 0;
-    EF_U16(ef_guest_address(g_reference_mirror)) = (uint16_t)g_target_group_index;
+    g_player_mission_group = g_target_group_index;
     fill_mission_overview_9820();
     fill_mission_brief_9ea0();
     show_preview_picture_41314(DEFAULT_MAP_IMAGE);
@@ -193,11 +193,11 @@ void load_saved_campaign_bfcc(void)
     ef_addr32 dialog, widget;
 
     g_map_zoom_mode = 0;
-    if (g_ui_alternate_message != 6)
+    if (g_planner_mode != 6)
         prepare_loaded_campaign();
 
     g_reference_copy_mode = 0;
-    g_ui_alternate_message = 0;
+    g_planner_mode = 0;
     g_camera_view_keep_target_yaw = 1;
     init_screen_413b0();
     if (g_performance_display != 0) {

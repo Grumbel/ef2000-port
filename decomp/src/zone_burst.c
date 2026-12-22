@@ -44,7 +44,7 @@ static void burst_near_player(void)
 
     range = (int16_t)(g_burst_angle & BURST_RANGE_MASK);
     if (range < BURST_NEAR) {
-        uint32_t unit = (uint32_t)((int32_t)g_grid_secondary_selector >> 16);
+        uint32_t unit = (uint32_t)g_watched_unit;
         double push[3];
         double size[3];
 

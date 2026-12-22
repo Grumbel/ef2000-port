@@ -84,7 +84,7 @@ int32_t fill_completion_events_d290(void)
             call_completion_error(g_gui_error_hook,
                                   ef_guest_address(g_too_many_completion_events));
         }
-        cell = (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_world_grid_base) +
+        cell = (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table) +
                                       index * 0xca);
         for (slot = 0; slot < 6; ++slot) {
             const uint16_t *links = (const uint16_t *)((const uint8_t *)cell + 0x50);

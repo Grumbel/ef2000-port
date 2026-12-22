@@ -30,7 +30,7 @@
  * origin and, from the x part, its squared lift times a scale. When
  * 0x6e1c4 accepts the point, step the chase camera (0.2, 0.05); then
  * update the link to the selected unit (low word of
- * g_grid_secondary_selector, 0x772d0). The game runs this under control
+ * g_current_unit_index, 0x772d0). The game runs this under control
  * word 0x127f (53-bit precision), where spilled intermediates are exact. */
 void place_link_point_70438(void)
 {
@@ -57,7 +57,7 @@ void place_link_point_70438(void)
            EF_F64(p + 16u) * cos_b45a2(pitch) * cos_b45a2(roll) - EF_F64(origin + 16u);
     if (formation_offset_6e1c4(ef_guest_address(v)))
         update_chase_camera_6e3e0(0.2, 0.05);
-    check_link_contact_772d0((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), (int16_t)g_grid_secondary_selector);
+    check_link_contact_772d0((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), g_current_unit_index);
 }
 
 #define CURRENT_ROUTE_PATH_INDEX 0x209u
@@ -224,7 +224,7 @@ static ef_motion_object *taxi_object(void)
 
 static const ef_world_grid_cell *taxi_grid_cell(void)
 {
-    return ef_guest_memory_ptr(g_world_grid_base +
+    return ef_guest_memory_ptr(g_group_table +
         (uint32_t)(int32_t)taxi_object()->world_grid_row * sizeof(ef_world_grid_cell));
 }
 
@@ -426,15 +426,15 @@ void steer_taxi_route_70a58(void)
             break;
         default:
             guest_callptr3_x(g_gui_error_hook, ef_guest_address(g_taxi_manoeuvre_error),
-                             taxi_object()->route_manoeuvre, (int16_t)g_grid_secondary_selector);
+                             taxi_object()->route_manoeuvre, g_current_unit_index);
             break;
         }
 
         route_point = taxi_object()->route_point;
         if (route_point == TAXI_FEATURE_END + 1)
-            transition_indexed_object_state((int16_t)g_grid_secondary_selector, 10);
+            transition_indexed_object_state(g_current_unit_index, 10);
         else if (route_point == 0xfe)
-            transition_indexed_object_state((int16_t)g_grid_secondary_selector, 12);
+            transition_indexed_object_state(g_current_unit_index, 12);
     }
 }
 
@@ -464,7 +464,7 @@ static void line_up_with_runway(const ef_route_roster_entry *entry,
     point[1] -= (sine * 5000.0) * approach_distance;
     g_chase_heading = atan2_b4620(point[1] - object->position[1],
                                   point[0] - object->position[0]);
-    g_chase_distance = g_player_minimum_ground_speed_demand * 2.3;
+    g_speed_demand = g_player_minimum_ground_speed_demand * 2.3;
     g_chase_shake = 5.0;
     g_target_route_height = (-sin_b45ac(0.05235987756) * 5000.0) *
                             (g_chase_lift * 0.0001);
@@ -489,14 +489,14 @@ static void line_up_with_runway(const ef_route_roster_entry *entry,
         return;
 
     object->runway_phase = 2;
-    draw_object_entries_46168((int16_t)g_grid_secondary_selector, 0x5du, 0, 0, 0);
+    draw_object_entries_46168(g_current_unit_index, 0x5du, 0, 0, 0);
     object = ef_guest_memory_ptr(g_current_object);
     if ((object->class_code == 0x20 || object->class_code == 0x21) &&
         g_tactical_action_enabled != 0) {
         run_page_text_9e508(object->tactical_text_page, 0x28u);
         object = ef_guest_memory_ptr(g_current_object);
-        if (g_world_grid_mode != 0 &&
-            (object->network_player == g_world_grid_marker || object->network_player == 0xff))
+        if (g_network_game != 0 &&
+            (object->network_player == g_local_player || object->network_player == 0xff))
             send_object_code_3a((int16_t)(object->index_packed >> 16));
     }
 }
@@ -524,7 +524,7 @@ static void descend_to_runway(const ef_route_roster_entry *entry,
     if (along < 0.0)
         along = 0.0;
 
-    g_chase_distance = g_player_minimum_ground_speed_demand * 1.2;
+    g_speed_demand = g_player_minimum_ground_speed_demand * 1.2;
     g_chase_heading = atan2_b4620(across, 1000.0) + heading;
     g_target_route_height = -sin_b45ac(0.05235987756) * along;
     if (!(object->position[2] >= -5.0))
@@ -535,7 +535,7 @@ static void descend_to_runway(const ef_route_roster_entry *entry,
 
     object = ef_guest_memory_ptr(g_current_object);
     if ((object->flags & 0x40u) == 0 && object->position[2] > -400.0) {
-        draw_object_entries_46168((int16_t)g_grid_secondary_selector, 0x5eu, 0, 0, 0);
+        draw_object_entries_46168(g_current_unit_index, 0x5eu, 0, 0, 0);
         object = ef_guest_memory_ptr(g_current_object);
         object->runway_phase = 3;
         object->flags |= 0x40u;
@@ -548,7 +548,7 @@ static void finish_runway_roll(uint8_t roster, uint8_t feature)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 
-    g_chase_distance = 0.0;
+    g_speed_demand = 0.0;
     g_chase_bank_target = 0.0;
     object->flags |= 0x40u;
     compute_turn_rate_6eaf4(1.3);
@@ -558,12 +558,12 @@ static void finish_runway_roll(uint8_t roster, uint8_t feature)
     damp_chase_bank_6e8d8(2.5);
 
     if (!(g_chase_forward_speed >= 10.0)) {
-        (void)pick_roster_slot_7bc0((int16_t)g_grid_secondary_selector, roster);
+        (void)pick_roster_slot_7bc0(g_current_unit_index, roster);
         object = ef_guest_memory_ptr(g_current_object);
-        select_nearest_route_point_78c0((int16_t)g_grid_secondary_selector, roster,
+        select_nearest_route_point_78c0(g_current_unit_index, roster,
                                         feature, -1, 9u, object->route_entry);
         object = ef_guest_memory_ptr(g_current_object);
-        send_unit_command_7ae4((int16_t)g_grid_secondary_selector, object->route_path,
+        send_unit_command_7ae4(g_current_unit_index, object->route_path,
                                object->route_point, 9);
     }
 }

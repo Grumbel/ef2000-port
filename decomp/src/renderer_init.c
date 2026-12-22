@@ -26,7 +26,6 @@
 #define DIVIDE_HANDLER_REMOVE  0x0015906cu
 #define RENDERER_HANDLERS      0x00158f4cu /* g_renderer_object_handlers, 0x40 slots */
 #define RENDERER_HANDLER_RET   0x000c428cu /* a bare RET */
-#define RENDERER_SHADE_SEL     0x0015918cu
 
 /* 0xfcca0, 127 bytes. One sine value per 1/8192 turn: the dword table holds
  * sin * 16777215 and the word table sin * 32767, both truncated. The
@@ -115,10 +114,10 @@ void init_renderer_c428d(void)
 		EF_U32(RENDERER_HANDLERS + 4u * n) = RENDERER_HANDLER_RET;
 	for (n = RECIPROCAL_ENTRIES; n != 0; --n)
 		EF_U32(RECIPROCAL_TABLE + 4u * n) = 0x1000000u / n;
-	EF_U32(RECIPROCAL_TABLE) = 0;
+	g_texture_reciprocal_table_first = 0;
 	init_dither_seeds_fc8c2();
 	init_texture_window_fc9b0();
-	EF_U32(RENDERER_SHADE_SEL) = 0xffffffffu;
+	g_polygon_span_index = 0xffffffffu;
 }
 
 /* 0xe3e38, 24 bytes. C runtime initializer (priority 200). */

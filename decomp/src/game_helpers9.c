@@ -13,12 +13,12 @@ void handle_owner_message_57218(ef_addr32 message)
     ef_addr32 unit;
     ef_addr32 record;
 
-    if (EF_U8(message + 1u) != g_world_grid_marker || EF_S16(message + 2u) == 0xff)
+    if (EF_U8(message + 1u) != g_local_player || EF_S16(message + 2u) == 0xff)
         return;
     unit = lookup_filtered_indexed_object(EF_S16(message + 2u));
     if (unit == 0)
         return;
-    record = g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
+    record = g_group_table + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
     EF_U8(record + 0xc9u) = EF_U8(message + 4u);
     draw_object_entries_46168(EF_S16(unit + 0x16u), 0x23, EF_U8(record + 0xc9u), 0, 0);
 }
@@ -31,7 +31,7 @@ void clear_owner_slot_5736c(ef_addr32 message)
 
     if (unit == 0)
         return;
-    if ((uint16_t)g_world_grid_marker != EF_U16(unit + 0x18u) && EF_S16(unit + 0x18u) != 0xff)
+    if ((uint16_t)g_local_player != EF_U16(unit + 0x18u) && EF_S16(unit + 0x18u) != 0xff)
         return;
     EF_U16(g_object_link_record_base + (uint32_t)EF_U8(unit + 0x187u) * 25u + (uint32_t)slot * 2u + 0x13u) = 0xff;
 }
@@ -131,11 +131,11 @@ uint32_t next_unit_6a148(uint32_t start)
 
     do {
         cursor++;
-        if ((int16_t)cursor >= (int16_t)g_ui_record_pool_count)
+        if ((int16_t)cursor >= (int16_t)g_indexed_object_count)
             cursor = 0;
         unit = lookup_filtered_indexed_object((int16_t)cursor);
         if (unit != 0) {
-            ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
+            ef_addr32 record = g_group_table + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
 
             if (EF_U8(record + 0x20u) != 1u)
                 unit = 0;
@@ -157,7 +157,7 @@ void load_waypoint_752d0(int16_t unit_id)
 
     if (unit == 0)
         return;
-    list = EF_U32(g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca) + 0xbdu);
+    list = EF_U32(g_group_table + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca) + 0xbdu);
     if (list == 0)
         return;
     node = EF_U32(list);
@@ -232,9 +232,9 @@ uint32_t squared_distance_7f7dc(ef_addr32 vector)
 
     if (vector == 0)
         return vector;
-    dx = (int16_t)((g_scene_query_pair[0] & 0xffffu) - (((int32_t)EF_U32(vector) >> 8) & 0xffffu));
-    dy = (int16_t)(((uint32_t)g_scene_gate_limit & 0xffffu) - (((int32_t)EF_U32(vector + 4u) >> 8) & 0xffffu));
-    dz = (int16_t)((g_scene_query_pair[1] & 0xffffu) - (((int32_t)EF_U32(vector + 8u) >> 8) & 0xffffu));
+    dx = (int16_t)((g_camera_ground_position[0] & 0xffffu) - (((int32_t)EF_U32(vector) >> 8) & 0xffffu));
+    dy = (int16_t)(((uint32_t)g_camera_height & 0xffffu) - (((int32_t)EF_U32(vector + 4u) >> 8) & 0xffffu));
+    dz = (int16_t)((g_camera_ground_position[1] & 0xffffu) - (((int32_t)EF_U32(vector + 8u) >> 8) & 0xffffu));
     return (uint32_t)((int32_t)dy * dy + (int32_t)dx * dx + (int32_t)dz * dz);
 }
 
@@ -244,9 +244,9 @@ void show_menu_value_8018c(int16_t item, uint32_t value)
     uint8_t kind;
     uint32_t clamped;
 
-    if (g_mode_output_a == 0)
+    if (g_sound_effects_on == 0)
         return;
-    kind = (uint8_t)guest_fn_d70a0(read_field_d7738(EF_U32(g_ui_control_table + (uint32_t)((int32_t)item * 4))) & 0xffu);
+    kind = (uint8_t)guest_fn_d70a0(read_field_d7738(EF_U32(g_effect_samples + (uint32_t)((int32_t)item * 4))) & 0xffu);
     if (kind == 0xe)
         return;
     clamped = value < 0x7fu ? value : 0x7fu;

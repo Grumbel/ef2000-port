@@ -21,7 +21,7 @@ void net_packet_29_56084(ef_addr32 data)
 	int16_t target = EF_S16(data + 0x25);
 	uint32_t i;
 
-	if (target != -1 && (uint16_t)target != (uint16_t)g_world_grid_marker)
+	if (target != -1 && (uint16_t)target != (uint16_t)g_local_player)
 		return;
 	if (remember_value_56018(EF_U32(data + 0x27)) != 0)
 		return;

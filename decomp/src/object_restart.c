@@ -5,9 +5,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define CONTROLLED_SIDE      0x001f71ceu /* word compared with object +0x16 */
-#define LINKED_SESSION       0x00127da8u /* byte */
-#define WORLD_GRID_BASE      0x0019bb58u /* pointer to 0xca-byte records */
 #define GRID_RECORD_SIZE     0xca
 
 #define OBJ_X                0x00u /* 24.8 fixed point */
@@ -36,13 +33,13 @@ void restart_object_8d11c(int16_t index)
 
     if (obj == 0)
         return;
-    if (EF_U16(obj + OBJ_SIDE) != EF_U16(CONTROLLED_SIDE)) {
+    if (EF_U16(obj + OBJ_SIDE) != g_player_unit) {
         EF_U8(obj + OBJ_FLAGS24) = (uint8_t)((EF_U8(obj + OBJ_FLAGS24) | FLAG24_RESTART) & ~FLAG24_PENDING);
         return;
     }
 
     EF_U8(0x001a363au) = 0;
-    g_cockpit_update_view_target = 0;
+    g_autopilot_engaged = 0;
     g_realism_option_3 = 0;
     set_runtime_phase_five();
     reset_working_state_e76c8();
@@ -61,16 +58,16 @@ void restart_object_8d11c(int16_t index)
     EF_U8(obj + OBJ_FLAGS24) &= 0xe1u;
     EF_U8(obj + OBJ_FLAGS26) &= 0xbfu;
 
-    if (EF_U8(LINKED_SESSION) != 0) {
+    if (g_linked_session != 0) {
         mark_ui_links_by_slot(index);
         g_target_unit = 0xffffu;
         g_target_unit_mirror = 0xffffu;
         EF_U32(obj + OBJ_TARGET) = 0;
         EF_U8(0x0012d7aau) = 0;
         reset_menu_7eec4();
-        cell = EF_U32(WORLD_GRID_BASE) + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
+        cell = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
         place_unit_in_formation_7ee8(index, EF_U8(cell + 0x5fu));
-        cell = EF_U32(WORLD_GRID_BASE) + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
+        cell = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
         /* The original compares the sign-extended side with the zero-extended owner word,
          * so a negative side never matches. Watcom folds the mixed-sign compare into a
          * 16-bit one, hence the explicit sign test. */
@@ -91,10 +88,10 @@ void restart_object_8d11c(int16_t index)
     record_scene_event(0xc);
     EF_U16(0x00122c98u) = 0xc;
     guest_fn_913dc(0, 4);
-    g_scene_query_pair[0] = (uint32_t)((int32_t)EF_U32(obj + OBJ_X) >> 8);
+    g_camera_ground_position[0] = (uint32_t)((int32_t)EF_U32(obj + OBJ_X) >> 8);
     g_scene_subject = obj;
-    g_scene_gate_limit = (uint32_t)((int32_t)EF_U32(obj + OBJ_Y) >> 8);
-    g_scene_query_pair[1] = (uint32_t)((int32_t)EF_U32(obj + OBJ_Z) >> 8);
+    g_camera_height = (uint32_t)((int32_t)EF_U32(obj + OBJ_Y) >> 8);
+    g_camera_ground_position[1] = (uint32_t)((int32_t)EF_U32(obj + OBJ_Z) >> 8);
     set_scene_input_triplet((int32_t)(EF_U32(obj + OBJ_X) << 8), (int32_t)(EF_U32(obj + OBJ_Y) << 8),
                             (int32_t)(EF_U32(obj + OBJ_Z) << 8));
 }
@@ -132,7 +129,6 @@ void tilt_page_matrix_8e494(int16_t page)
  * page in EAX, else drawn at rest. Some parts slew toward their target
  * by a fixed step per simulation tick. */
 #define F64(a)               (*(double *)ef_guest_memory_ptr(a))
-#define SIM_TICK_STEP        0x00127d92u /* word */
 
 static int player_shows_page(int16_t page)
 {
@@ -149,7 +145,7 @@ static int16_t angle_units(double value)
 /* Move the word at STATE toward TARGET by RATE per tick and return it. */
 static uint16_t slew_angle(ef_addr32 state, int16_t target, int16_t rate)
 {
-    int16_t step = (int16_t)(EF_S16(SIM_TICK_STEP) * rate);
+    int16_t step = (int16_t)((int16_t)g_simulation_tick_step * rate);
 
     if (target > EF_S16(state))
         EF_U16(state) = (uint16_t)(EF_S16(state) + step);

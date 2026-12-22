@@ -9,8 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PLAYER_UNIT (EF_S16(0x001f71cau))
-#define PLAYER_UNIT_WORD 0x1f71cau
 
 /* Moving object fields. */
 #define OBJ_TYPE 0x18
@@ -52,7 +50,7 @@ static int16_t object_id(ef_addr32 object)
    position (lowered by 3) and report the hit by the type's hit kind. */
 void check_object_contact_88134(ef_addr32 object)
 {
-	ef_addr32 player = lookup_filtered_indexed_object(PLAYER_UNIT);
+	ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
 	int32_t target = EF_S32(object + OBJ_TARGET) >> 16;
 	double scene[3], eye[3];
 
@@ -66,7 +64,7 @@ void check_object_contact_88134(ef_addr32 object)
 	}
 
 	if (player == 0 || EF_U32(player + UNIT_ALIVE) == 0 ||
-	    EF_U16(PLAYER_UNIT_WORD) != EF_U16(object + OBJ_TARGET_UNIT))
+	    (uint16_t)g_watched_unit != EF_U16(object + OBJ_TARGET_UNIT))
 		return;
 
 	convert_scene_vector(object, ef_guest_address(scene));

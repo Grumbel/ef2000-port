@@ -15,7 +15,7 @@ enum {
 extern uint8_t g_runtime_slot_records[54][29];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint16_t g_runtime_active_slot_index;
+extern uint16_t g_current_button;
 #endif
 #ifndef EF_DECOMP_NATIVE
 #endif
@@ -66,7 +66,7 @@ extern uint8_t g_scroll_default_text[17];
 
 static uint8_t *active_slot_flag(void)
 {
-    return &g_runtime_slot_records[(int16_t)g_runtime_active_slot_index][0];
+    return &g_runtime_slot_records[(int16_t)g_current_button][0];
 }
 
 /* 0x122a0. Clear a page's secondary highlights, then redraw one group. */
@@ -124,7 +124,7 @@ void step_cockpit_range(void)
             toggle_page_button(4, 0);
         g_cockpit_range_index = (int8_t)(g_cockpit_range_index + 1);
     }
-    set_runtime_slot_flag((int16_t)g_runtime_active_slot_index, 0);
+    set_runtime_slot_flag((int16_t)g_current_button, 0);
 }
 
 typedef struct {
@@ -140,7 +140,7 @@ void select_entry_lock_mode(void)
     ef_entry_lock_fields *entry;
 
     if (g_runtime_reinitializing_slots || !g_tactical_entry_retains_lock) {
-        set_runtime_slot_flag((int16_t)g_runtime_active_slot_index, 0);
+        set_runtime_slot_flag((int16_t)g_current_button, 0);
         g_entry_lock_mode = 0;
         return;
     }
@@ -305,7 +305,7 @@ enum {
 
 static void release_active_slot(void)
 {
-    set_runtime_slot_flag((int16_t)g_runtime_active_slot_index, 0);
+    set_runtime_slot_flag((int16_t)g_current_button, 0);
 }
 
 /* The TIALD buttons work only while the tactical entry keeps its lock. */
@@ -627,7 +627,7 @@ uint8_t aim_tiald_at_waypoint(void)
     entry = g_active_entry_block;
     if (EF_U8(entry + ENTRY_LOCK_FLAGS) & LOCK_LASER)
         return 1;
-    waypoint = EF_U8(g_world_grid_base + (uint32_t)(g_active_grid_index * 0xca) + 0x8eu);
+    waypoint = EF_U8(g_group_table + (uint32_t)(g_active_group * 0xca) + 0x8eu);
     fetch_entry_pair_84e3c(ef_guest_address(point),
         (uint32_t)(int32_t)g_watched_unit, waypoint);
     if (approx_length_b3988((uint32_t)(point[0] - g_player_x),
@@ -635,7 +635,7 @@ uint8_t aim_tiald_at_waypoint(void)
         point[2] = point[1];
     } else {
         angles[0] = 0;
-        angles[1] = g_tactical_view_yaw;
+        angles[1] = g_view_heading;
         point[0] = g_player_x;
         point[2] = g_player_y;
         point[1] = 0;
@@ -829,18 +829,18 @@ enum {
 /* 0x13ff0. AUTOPILOT EIN/AUS: engage with the current mode's targets. */
 void toggle_autopilot(void)
 {
-    if (g_cockpit_view_target_mode == AUTOPILOT_DISENGAGED)
+    if (g_autopilot_mode == AUTOPILOT_DISENGAGED)
         return;
     if (g_runtime_reinitializing_slots) {
-        g_cockpit_update_view_target = 0;
-        g_cockpit_view_target_mode = 0;
+        g_autopilot_engaged = 0;
+        g_autopilot_mode = 0;
         *active_slot_flag() = 0;
         return;
     }
-    g_cockpit_update_view_target = *active_slot_flag();
-    if (!g_cockpit_update_view_target)
+    g_autopilot_engaged = *active_slot_flag();
+    if (!g_autopilot_engaged)
         return;
-    switch (g_cockpit_view_target_mode) {
+    switch (g_autopilot_mode) {
     case 0:
         g_grid_displayed_slot_height = g_grid_remembered_slot_height;
         g_autopilot_speed = g_autopilot_mode0_speed;
@@ -891,38 +891,38 @@ void cycle_autopilot_mode(void)
     }
     if (g_autopilot_speed == 0.0)
         g_autopilot_speed = g_tactical_airspeed;
-    switch (g_cockpit_view_target_mode) {
+    switch (g_autopilot_mode) {
     case 0:
         if (g_autopilot_mode1_altitude == 0.0)
             g_autopilot_mode1_altitude = AUTOPILOT_DEFAULT_MODE1_ALTITUDE;
-        if (g_cockpit_update_view_target)
+        if (g_autopilot_engaged)
             g_grid_displayed_slot_height = g_autopilot_mode1_altitude;
         g_autopilot_heading = g_autopilot_mode1_heading;
         g_autopilot_speed = g_autopilot_mode1_speed;
-        g_cockpit_view_target_mode = 1;
+        g_autopilot_mode = 1;
         g_autopilot_adjust_axis = AXIS_HEADING;
         break;
     case 1:
         g_autopilot_speed = g_autopilot_mode2_speed;
-        g_cockpit_view_target_mode = 2;
+        g_autopilot_mode = 2;
         g_autopilot_adjust_axis = AXIS_SPEED;
         break;
     case 2:
         g_autopilot_speed = g_autopilot_mode3_speed;
-        g_cockpit_view_target_mode = 3;
+        g_autopilot_mode = 3;
         g_autopilot_adjust_axis = AXIS_SPEED;
         break;
     case 3:
         g_grid_remembered_slot_height = player_waypoint_altitude(
-            EF_U8(g_world_grid_base + (uint32_t)(g_active_grid_index * 0xca) + 0x8eu));
-        if (g_cockpit_update_view_target)
+            EF_U8(g_group_table + (uint32_t)(g_active_group * 0xca) + 0x8eu));
+        if (g_autopilot_engaged)
             g_grid_displayed_slot_height = g_grid_remembered_slot_height;
         g_autopilot_speed = g_autopilot_mode0_speed;
-        g_cockpit_view_target_mode = 0;
+        g_autopilot_mode = 0;
         g_autopilot_adjust_axis = AXIS_WAYPOINT;
         break;
     default:
-        g_cockpit_view_target_mode = 3;
+        g_autopilot_mode = 3;
         break;
     }
     release_active_slot();
@@ -933,21 +933,21 @@ void cycle_autopilot_mode(void)
 void select_autopilot_axis(void)
 {
     if (g_runtime_reinitializing_slots) {
-        if (g_cockpit_view_target_mode == 0)
+        if (g_autopilot_mode == 0)
             g_autopilot_adjust_axis = AXIS_WAYPOINT;
-        else if (g_cockpit_view_target_mode == 1)
+        else if (g_autopilot_mode == 1)
             g_autopilot_adjust_axis = AXIS_HEADING;
         *active_slot_flag() = 0;
         return;
     }
-    if (g_cockpit_view_target_mode == 0) {
+    if (g_autopilot_mode == 0) {
         if (g_autopilot_adjust_axis == AXIS_WAYPOINT)
             g_autopilot_adjust_axis = AXIS_ALTITUDE;
         else if (g_autopilot_adjust_axis == AXIS_SPEED)
             g_autopilot_adjust_axis = AXIS_WAYPOINT;
         else
             g_autopilot_adjust_axis++;
-    } else if (g_cockpit_view_target_mode == 1) {
+    } else if (g_autopilot_mode == 1) {
         if (g_autopilot_adjust_axis == AXIS_SPEED)
             g_autopilot_adjust_axis = AXIS_HEADING;
         else
@@ -971,7 +971,7 @@ static int autopilot_repeat_waiting(void)
 
 static double *autopilot_mode_speed(void)
 {
-    switch (g_cockpit_view_target_mode) {
+    switch (g_autopilot_mode) {
     case 0: return &g_autopilot_mode0_speed;
     case 1: return &g_autopilot_mode1_speed;
     case 2: return &g_autopilot_mode2_speed;
@@ -1000,7 +1000,7 @@ void autopilot_higher(void)
             refresh_player_row_target();
             break;
         case AXIS_HEADING:
-            if (g_cockpit_view_target_mode == 0)
+            if (g_autopilot_mode == 0)
                 break;
             if (g_autopilot_mode1_heading * RADIANS_TO_DEGREES_SCALE * INVERSE_PI > 179.0)
                 g_autopilot_mode1_heading = -3.12413936108;
@@ -1009,7 +1009,7 @@ void autopilot_higher(void)
             g_autopilot_heading = g_autopilot_mode1_heading;
             break;
         case AXIS_ALTITUDE:
-            if (g_cockpit_view_target_mode == 0) {
+            if (g_autopilot_mode == 0) {
                 if (g_grid_remembered_slot_height > -18257.52)
                     g_grid_remembered_slot_height -= ALTITUDE_STEP;
                 g_grid_displayed_slot_height = g_grid_remembered_slot_height;
@@ -1046,7 +1046,7 @@ void autopilot_lower(void)
             step_player_row_back();
             break;
         case AXIS_HEADING:
-            if (g_cockpit_view_target_mode == 0)
+            if (g_autopilot_mode == 0)
                 break;
             if (g_autopilot_mode1_heading * RADIANS_TO_DEGREES_SCALE * INVERSE_PI >= -178.0)
                 g_autopilot_mode1_heading -= HEADING_STEP;
@@ -1055,7 +1055,7 @@ void autopilot_lower(void)
             g_autopilot_heading = g_autopilot_mode1_heading;
             break;
         case AXIS_ALTITUDE:
-            if (g_cockpit_view_target_mode == 0) {
+            if (g_autopilot_mode == 0) {
                 if (!(g_grid_remembered_slot_height >= -60.96))
                     g_grid_remembered_slot_height += ALTITUDE_STEP;
                 else

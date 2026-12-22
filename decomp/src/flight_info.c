@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define UNIT_TYPES           EF_U32(0x0019bb58u)
 #define UNIT_TYPE_SIZE       0xca
 #define CURRENT_TYPE         EF_S16(0x00126574u)
 #define TYPE_CLASS           0x19u   /* byte */
@@ -51,7 +50,7 @@ static const ef_addr32 role_names[13] = {
 
 static ef_addr32 current_type(void)
 {
-	return UNIT_TYPES + (uint32_t)((int32_t)CURRENT_TYPE * UNIT_TYPE_SIZE);
+	return g_group_table + (uint32_t)((int32_t)CURRENT_TYPE * UNIT_TYPE_SIZE);
 }
 
 /* 0x421c0, 904 bytes. Each field gets its text through a 32-byte

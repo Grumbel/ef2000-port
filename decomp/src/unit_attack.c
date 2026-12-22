@@ -5,19 +5,17 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PLAYER_OBJECT_ID 0x001f71cau
 #define PLAYER_DAMAGE 0x001a3100u
 #define PLAYER_HEALTH 0x001a30d0u
 #define HEALTH_BIAS 0x001824a4u
-#define SKILL_INDEX 0x001264e2u
 #define SKILL_TABLE 0x001264e3u /* 5-byte rows: air, ground ... */
 #define SKILL_SCALE 0x001824bcu
 #define AIR_SCALE 0x001824b4u
 #define GROUND_SCALE 0x001824acu
-#define CURRENT_SCREEN 0x0041f833u
 #define OBJECT_TARGET 0x1cu
 #define OBJECT_SHOTS 0x1dau
 #define TARGET_KIND 0x18u
@@ -65,7 +63,7 @@ void unit_attack_tick_29b14(int32_t index)
     object = lookup_filtered_indexed_object((int16_t)index);
     if (object == 0u)
         return;
-    if ((int16_t)index == EF_S16(PLAYER_OBJECT_ID)) {
+    if ((int16_t)index == g_watched_unit) {
         if ((EF_U32(PLAYER_DAMAGE + 4u) & 0x7fffffffu) != 0u || EF_U32(PLAYER_DAMAGE) != 0u)
             factor = 0.5;
         else
@@ -78,7 +76,7 @@ void unit_attack_tick_29b14(int32_t index)
         if (EF_U16(object + OBJECT_SHOTS) != 0u) {
             unit_event_886d0(object, 0u);
             EF_U16(object + OBJECT_SHOTS)--;
-        } else if (EF_U8(CURRENT_SCREEN) == COCKPIT_SCREEN) {
+        } else if (g_key_scancode == COCKPIT_SCREEN) {
             trigger_sound_8160c(OUT_OF_AMMO_SOUND);
         }
         return;
@@ -105,9 +103,9 @@ void unit_attack_tick_29b14(int32_t index)
     angle = angle_between_88ff8(ef_guest_address(line_of_sight), ef_guest_address(heading));
     if (object_uses_secondary_grid((int16_t)index) != 0u) {
         if (EF_U8(target + TARGET_KIND) == KIND_AIRCRAFT)
-            skill = EF_U8(SKILL_TABLE + (uint32_t)EF_U8(SKILL_INDEX) * 5u);
+            skill = EF_U8(SKILL_TABLE + (uint32_t)g_combat_skill_level * 5u);
         else
-            skill = EF_U8(SKILL_TABLE + 1u + (uint32_t)EF_U8(SKILL_INDEX) * 5u);
+            skill = EF_U8(SKILL_TABLE + 1u + (uint32_t)g_combat_skill_level * 5u);
         chance = (double)(int16_t)skill * EF_F64(SKILL_SCALE) * factor * angle;
     } else if (EF_U8(target + TARGET_KIND) == KIND_AIRCRAFT) {
         chance = angle * EF_F64(AIR_SCALE);

@@ -87,8 +87,8 @@ void send_or_defer_748f4(int16_t unit_id, uint32_t b, uint32_t c, uint8_t kind)
 
     if (unit == 0)
         return;
-    if (g_world_grid_mode != 0 &&
-        EF_U16(unit + 0x18u) != (uint16_t)g_world_grid_marker &&
+    if (g_network_game != 0 &&
+        EF_U16(unit + 0x18u) != (uint16_t)g_local_player &&
         ((int32_t)EF_U32(unit + 0x16u) >> 16) != 0xff) {
         send_unit_params_55e94(unit_id, kind);
         return;
@@ -152,13 +152,13 @@ uint32_t next_free_object_9075c(uint32_t start)
 /* 0x948c4, 132 bytes. Pair the current unit with a target unit, or reset the target state. */
 void pair_with_target_948c4(int16_t target_id)
 {
-    ef_addr32 self = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 self = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 target = lookup_filtered_indexed_object((int32_t)target_id);
     uint16_t word;
 
     if (target == 0 || target_id == 0xff || self == 0 || EF_U16(self + 0x20u) == 0) {
         g_scene_change_pending = 1;
-        g_scene_control_code = g_previous_scene_control_code;
+        g_view_mode = g_previous_view_mode;
         return;
     }
     word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);

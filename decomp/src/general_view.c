@@ -7,14 +7,10 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define DIAGNOSTIC 0x00132a74u
 #define PRESETS 0x0019bf80u      /* 20 named presets of 0x9c bytes */
 #define PRESET_SIZE 0x9cu
 #define VIEW_TYPES 0x0019cbb0u   /* 40 named view types of 0xa1 bytes */
 #define VIEW_TYPE_SIZE 0xa1u
-#define VIEW_FIRST 0x0019e5e4u   /* byte, 1 before the first view is set */
-#define VIEW_PRESET 0x0019e543u  /* int16, matched preset or -1 */
-#define VIEW_TYPE 0x0019e549u    /* int16 */
 #define VIEW_PAGE 0x0019e54bu    /* int16 */
 #define VIEW_OFFSETS 0x0019e57eu /* three dwords */
 
@@ -47,14 +43,14 @@ void set_general_view_2fbc4(ef_addr32 name)
     int16_t index = -1;
     int16_t i;
 
-    if (EF_U8(VIEW_FIRST) == 1u)
-        EF_U16(VIEW_PRESET) = 0xffffu;
-    EF_U8(VIEW_FIRST) = 1;
+    if (g_key_view_from_preset == 1u)
+        g_key_view_preset_cursor = 0xffffu;
+    g_key_view_from_preset = 1;
     copy_string_9d749(ef_guest_address(buffer), name);
     for (i = 0; i < 20; ++i) {
         preset = PRESETS + (uint32_t)(int32_t)i * PRESET_SIZE;
         if (guest_strcmp(ef_guest_address(buffer), preset) == 0) {
-            EF_U16(VIEW_PRESET) = (uint16_t)i;
+            g_key_view_preset_cursor = (uint16_t)i;
             g_key_view_hold = EF_U16(preset + 0x60u);
             g_key_view_step = 0;
             index = (int16_t)EF_U16(preset + 0x4cu);
@@ -78,7 +74,7 @@ void set_general_view_2fbc4(ef_addr32 name)
         }
     }
     if (index == -1)
-        guest_callptr2_x(EF_U32(DIAGNOSTIC), 0x001826ccu /* "Views.c, SetGenView: Failed to find view type in table - %s" */,
+        guest_callptr2_x(g_gui_error_hook, 0x001826ccu /* "Views.c, SetGenView: Failed to find view type in table - %s" */,
                          (uint32_t)(uintptr_t)buffer);
 
     type = VIEW_TYPES + (uint32_t)(int32_t)index * VIEW_TYPE_SIZE;
@@ -94,7 +90,7 @@ void set_general_view_2fbc4(ef_addr32 name)
     EF_U16(0x0019e5dau) = EF_U16(type + 0x9cu);
     EF_U16(0x0019e5dcu) = EF_U16(type + 0x9eu);
     EF_U8(0x0019e5deu) = EF_U8(type + 0xa0u);
-    EF_U16(VIEW_TYPE) = (uint16_t)index;
+    g_key_view_track_cursor = (uint16_t)index;
     g_sam_coverage_width = EF_U16(type + 0x83u);
     g_key_view_coverage_offset = EF_U16(type + 0x85u);
     EF_U16(0x0019e5a3u) = EF_U16(type + 0x8du);

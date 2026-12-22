@@ -12,9 +12,7 @@
 
 #define SHADOW_REMAP       0x00164670u /* 256 bytes: colour seen in shadow */
 #define TRANSLUCENT_REMAP  0x00164770u /* 256 bytes: colour seen through the surface */
-#define SPAN_PIXEL_COUNT   0x00420a54u /* dword, pixels drawn or matched by the probe spans */
 #define SPAN_PROBE_COLOUR  0x00159144u /* byte, probe colour index (offset by 0xe0) */
-#define SPAN_LOGIC_COLOUR  0x00159138u /* byte, operand of the logical spans */
 #define PROBE_COLOUR_BASE  0xe0
 #define SPAN_SHADE_LEFT    0x00485ff8u /* dword, 16.16 shade at the left end */
 #define SPAN_SHADE_RIGHT   0x00485fe0u /* dword, 16.16 shade at the right end */
@@ -66,7 +64,7 @@ void draw_probe_span_fef9c(void)
         return;
     dst = span_row(x0);
     colour = probe_colour();
-    EF_U32(SPAN_PIXEL_COUNT) += (uint32_t)count + 1u;
+    g_span_pixel_count += (uint32_t)count + 1u;
     do {
         EF_U8(dst++) = colour;
     } while (--count >= 0);
@@ -76,7 +74,7 @@ void draw_probe_span_fef9c(void)
  * the probe colour, i.e. those not covered since the probe fill. */
 void count_probe_span_feff4(void)
 {
-    uint32_t matched = EF_U32(SPAN_PIXEL_COUNT);
+    uint32_t matched = g_span_pixel_count;
     int32_t x0;
     int32_t count = span_extent(&x0);
 
@@ -88,7 +86,7 @@ void count_probe_span_feff4(void)
             matched += EF_U8(src++) == colour;
         } while (--count >= 0);
     }
-    EF_U32(SPAN_PIXEL_COUNT) = matched;
+    g_span_pixel_count = matched;
 }
 
 /* 0xff054, 88 bytes. Stippled span: every other pixel, offset by the row
@@ -104,7 +102,7 @@ void draw_stipple_span_ff054(void)
     if (count <= 0)
         return;
     dst = span_row(x0);
-    colour = EF_U8(g_texture_shade_page + EF_U8(SPAN_LOGIC_COLOUR));
+    colour = EF_U8(g_texture_shade_page + g_renderer_colour);
     if (y & 1) {
         ++dst;
         --count;
@@ -125,7 +123,7 @@ static void draw_logic_span(enum span_logic_op op)
     if (count <= 0)
         return;
     dst = span_row(x0);
-    operand = EF_U8(SPAN_LOGIC_COLOUR);
+    operand = g_renderer_colour;
     do {
         uint8_t pixel = EF_U8(dst);
 

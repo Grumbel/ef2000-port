@@ -25,7 +25,7 @@ static void append_script_entry(uint8_t kind)
     uint32_t z = EF_U32(world + 8u);
     uint32_t repeat = g_script_record_repeat;
     uint8_t value = EF_U8(g_script_record_parameters);
-    uint32_t slot = g_script_queue_slot;
+    uint32_t slot = g_render_queue_count;
     uint32_t dword_offset = slot * 4u;
     uint32_t word_offset = slot * 2u;
     uint32_t length, sign, signed_length, bias, magnitude;

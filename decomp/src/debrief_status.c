@@ -6,10 +6,7 @@
 #include "ef_mem.h"
 
 #define DEBRIEF_SCREEN       0x00187c90u /* "debrief" */
-#define CURRENT_MISSION      0x001379c4u /* pointer; +4 word mode, +0xa record pointer */
-#define DEBRIEF_GROUP        0x001f8fd6u /* word */
 #define DEBRIEF_PERCENT      0x001f8fdau /* word, kept from the lead member */
-#define CUSTOM_PLAYER_COUNT  0x0012583au /* byte */
 #define CUSTOM_PLAYER_NAMES  0x001a62f0u /* 17-byte names */
 #define MISSION_FAILED       0x00121ec0u /* byte */
 
@@ -36,15 +33,15 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     ef_addr32 record = 0;
     ef_addr32 screen, status;
 
-    if (EF_U32(CURRENT_MISSION) != 0)
-        record = EF_U32(EF_U32(CURRENT_MISSION) + 0xau);
+    if (g_current_mission != 0)
+        record = EF_U32(g_current_mission + 0xau);
     member = (int16_t)(parse_int(widget + WIDGET_NUMBER) - 1);
-    player = EF_U16(DEBRIEF_GROUP) != 0 ? (int16_t)(member + 4) : member;
+    player = g_sim_debrief_group != 0 ? (int16_t)(member + 4) : member;
 
     screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);
     if (g_custom_player_mode == 1) {
         resize_widget_a520c(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xc9, 0);
-        if ((int32_t)player <= (int32_t)EF_U8(CUSTOM_PLAYER_COUNT) - 1)
+        if ((int32_t)player <= (int32_t)g_external_grid_count - 1)
             show_widget_a7588(find_widget_checked_a78bc(screen, 0x00187c9cu),
                               CUSTOM_PLAYER_NAMES + (uint32_t)((int32_t)player * 17));
         else
@@ -53,7 +50,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
         resize_widget_a520c(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xaf, 0);
     }
 
-    tally_unit_records_11560(0, (int16_t)EF_U16(DEBRIEF_GROUP), member, ef_guest_address(&kills),
+    tally_unit_records_11560(0, (int16_t)g_sim_debrief_group, member, ef_guest_address(&kills),
                              ef_guest_address(&home), ef_guest_address(&percent),
                              ef_guest_address(&ready), ef_guest_address(&missing));
     if (member == 0)
@@ -71,7 +68,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
         score = 0;
 
     if (record != 0 && (EF_U8(record) == 0 || EF_U8(record) == 1 || EF_U8(record) == 5)
-        && (int16_t)EF_U16(EF_U32(CURRENT_MISSION) + 4u) == 1)
+        && (int16_t)EF_U16(g_current_mission + 4u) == 1)
         score = EF_U8(MISSION_FAILED) != 0 ? 0 : (int16_t)EF_U8(record + 0x2bu);
 
     screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);

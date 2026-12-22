@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -55,11 +56,9 @@
  * 0x1a53b0, the list count at 0x1a53c0 and a byte counter per position. */
 #define TALLY_IDS 0x001a52b0u
 #define TALLY_LENGTHS 0x001a53b0u
-#define TALLY_LISTS EF_S16(0x001a53c0u)
 #define TALLY_HITS 0x0019b966u
 #define TALLY_LOSSES 0x0019b960u
 
-#define NO_DEFERRAL EF_U16(0x00126518u)
 #define STRIKE_PENDING EF_U8(0x001f9011u)
 
 static void tally_hit(ef_addr32 object, ef_addr32 counters)
@@ -67,7 +66,7 @@ static void tally_hit(ef_addr32 object, ef_addr32 counters)
 	int16_t list;
 	int16_t n;
 
-	for (list = 0; list < TALLY_LISTS; list++)
+	for (list = 0; list < g_match_group_count; list++)
 		for (n = 0; n < EF_S16(TALLY_LENGTHS + (uint32_t)((int32_t)list * 2)); n++)
 			if (EF_U16(TALLY_IDS + (uint32_t)((int32_t)list * 16) + (uint32_t)((int32_t)n * 2)) ==
 			    EF_U16(object + OBJECT_ID))
@@ -109,7 +108,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 		return;
 	if (EF_U8(record + FLIGHT_STATE) != STATE_ATTACK)
 		return;
-	if (NO_DEFERRAL == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
+	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
 		STRIKE_PENDING = 1u;
 		return;
 	}
@@ -193,27 +192,21 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 #define STRIKE_CHANCE 0x10u
 
 /* The terrain line query in progress. */
-#define QUERY_FROM_X 0x00420910u
-#define QUERY_FROM_Y 0x00420904u
-#define QUERY_FROM_Z 0x00420918u
-#define QUERY_TO_X 0x00420914u
-#define QUERY_TO_Y 0x00420908u
-#define QUERY_TO_Z 0x0042091cu
 #define QUERY_WORDS 0x00420930u /* from x, y, z, to x, y, z as words */
 #define QUERY_TOP (-8000)
 #define QUERY_BOTTOM 1
 
 static void set_vertical_query(int32_t x, int32_t z)
 {
-	EF_U32(QUERY_FROM_X) = (uint32_t)x;
-	EF_U32(QUERY_FROM_Z) = (uint32_t)z;
-	EF_U32(QUERY_TO_X) = (uint32_t)x;
-	EF_U32(QUERY_TO_Z) = (uint32_t)z;
-	EF_U16(QUERY_WORDS) = (uint16_t)x;
+	g_projectile_new_x = (uint32_t)x;
+	g_projectile_new_z = (uint32_t)z;
+	g_projectile_old_x = (uint32_t)x;
+	g_projectile_old_z = (uint32_t)z;
+	g_projectile_segment[0] = (uint16_t)x;
 	EF_U16(QUERY_WORDS + 4u) = (uint16_t)z;
 	EF_U16(QUERY_WORDS + 6u) = (uint16_t)x;
-	EF_U32(QUERY_FROM_Y) = (uint32_t)QUERY_TOP;
-	EF_U32(QUERY_TO_Y) = (uint32_t)QUERY_BOTTOM;
+	g_projectile_new_y = (uint32_t)QUERY_TOP;
+	g_projectile_old_y = (uint32_t)QUERY_BOTTOM;
 	EF_U16(QUERY_WORDS + 8u) = (uint16_t)QUERY_BOTTOM;
 	EF_U16(QUERY_WORDS + 2u) = (uint16_t)QUERY_TOP;
 	EF_U16(QUERY_WORDS + 10u) = (uint16_t)z;
@@ -267,7 +260,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 			set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, 1u);
 		return;
 	}
-	if (NO_DEFERRAL == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
+	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
 		STRIKE_PENDING = 1u;
 		return;
 	}
@@ -317,7 +310,6 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 
 /* Target groups: position dwords, the site type and two s16 owners. */
 #define GROUP(index) (EF_U32(0x001a14f8u) + (uint32_t)((int32_t)(index) * 0x45))
-#define GROUP_COUNT EF_S16(0x001a1506u)
 #define GROUP_X 0x07u
 #define GROUP_ALTITUDE 0x0bu
 #define GROUP_Z 0x0fu
@@ -344,10 +336,6 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 #define LOSS_COUNT 1
 #define LOSS_DAMAGE 100
 
-#define GAME_MODE EF_U8(0x00125846u)
-#define PLAYER_SIDE EF_U16(0x00125835u)
-#define NETWORK_GAME EF_U8(0x00127da9u)
-#define ERROR_HOOK EF_U32(0x00132a74u)
 #define NOT_ENOUGH_UNITS 0x00181790u /* "combat: v_KillGBased: Not enough units found ..." */
 
 static int32_t distance_to(int32_t from, int32_t to)
@@ -366,7 +354,7 @@ static int16_t first_element(ef_addr32 group)
 	while (element == 0) {
 		k++;
 		if (k > GROUP_LIST_LAST)
-			guest_callptr1_x(ERROR_HOOK, NOT_ENOUGH_UNITS);
+			guest_callptr1_x(g_gui_error_hook, NOT_ENOUGH_UNITS);
 		element = EF_S16(group + GROUP_LIST + (uint32_t)(k * 2));
 	}
 	return element;
@@ -375,7 +363,7 @@ static int16_t first_element(ef_addr32 group)
 /* Is GROUP hostile to FLIGHT and still has units to fight with? */
 static uint8_t group_engages(uint32_t flight, ef_addr32 group, int16_t index)
 {
-	if (GAME_MODE == CAMPAIGN_MODE) {
+	if (g_frontend_connection_mode == CAMPAIGN_MODE) {
 		if (!(uint8_t)cell_blocked_17480(flight, EF_S16(group + GROUP_CAMPAIGN_OWNER)))
 			return 0;
 	} else {
@@ -431,7 +419,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 	index = -1;
 	attacking = (int16_t)unit_kind_b_or_flag_16a74(flight);
 
-	for (j = 0; GROUP_COUNT > j; j += (j == SKIPPED_GROUP) + 1) {
+	for (j = 0; g_map_row_count > j; j += (j == SKIPPED_GROUP) + 1) {
 		index++;
 		group = GROUP(index);
 		group_x = EF_S32(group + GROUP_X);
@@ -456,7 +444,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		if (dy * dy + dx * dx + dz * dz >= range * range)
 			continue;
 
-		if (NO_DEFERRAL == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
+		if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
 			STRIKE_PENDING = 1u;
 			return;
 		}
@@ -484,7 +472,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 					continue;
 				count_down_slots_16d60(object, (uint8_t)kind, 1);
 				wing = FLIGHT(EF_S16(object + OBJECT_FLIGHT));
-				if (PLAYER_SIDE == EF_U16(wing + FLIGHT_SIDE) && GAME_MODE == CAMPAIGN_MODE &&
+				if ((uint16_t)g_player_mission_group == EF_U16(wing + FLIGHT_SIDE) && g_frontend_connection_mode == CAMPAIGN_MODE &&
 				    EF_U8(wing + FLIGHT_TYPE) == TYPE_RECON)
 					tally_hit(object, TALLY_LOSSES);
 			}
@@ -500,7 +488,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 			EF_U8(FLIGHT(flight) + FLIGHT_COUNT) = 0u;
 		pack_runtime_position(-1, x, z, type);
 		record_combat_result_10750((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
-		if (NETWORK_GAME != 0u)
+		if (g_network_game != 0u)
 			send_packet_2b((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
 		take_charge_17538((int16_t)index);
 	}

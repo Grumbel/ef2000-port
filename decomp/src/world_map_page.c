@@ -97,7 +97,7 @@ void draw_map_player(uint8_t colour, int32_t x, int32_t y)
                        g_map_circle[CIRCLE_POINTS - 1].y + y,
                        g_map_circle[CIRCLE_POINTS - 1].x + x, colour);
     plot_byte_clipped(colour, x, y);
-    load_sincos_dc7bc((uint16_t)g_tactical_view_yaw);
+    load_sincos_dc7bc((uint16_t)g_view_heading);
     rotate_point_dc7e4(ef_guest_address(&tip), 0, -5);
     draw_tactical_line(tip.y * 2 + y, tip.x * 2 + x, tip.y + y, tip.x + x, colour);
 }
@@ -170,7 +170,7 @@ void draw_map_view_from_above(void)
 
 static uint32_t map_marker_colour(uint16_t id)
 {
-    return id == g_info_target_id ? WATCHED_COLOUR : OTHER_COLOUR;
+    return id == g_watched_side ? WATCHED_COLOUR : OTHER_COLOUR;
 }
 
 /* 0x2ede8, 240 bytes. Mark every air group with a square. */
@@ -185,7 +185,7 @@ void draw_map_groups(void)
 
         if (i == NO_GROUP)
             continue;
-        group = ef_guest_memory_ptr(g_world_grid_base + (uint32_t)(i * WORLD_ROW_SIZE));
+        group = ef_guest_memory_ptr(g_group_table + (uint32_t)(i * WORLD_ROW_SIZE));
         x = (int16_t)(int32_t)truncate_9d72c(group->position_b * UNITS_PER_METRE * CELLS_PER_UNIT);
         x = (int16_t)(x + MAP_LEFT);
         y = (int16_t)(int32_t)truncate_9d72c(
@@ -250,7 +250,7 @@ static void collect_watched_route(ef_addr32 object)
         return;
     for (i = 0; ; i++) {
         const ef_world_grid_cell *group = ef_guest_memory_ptr(
-            g_world_grid_base + (uint32_t)(EF_S16(object + 0x28u) * WORLD_ROW_SIZE));
+            g_group_table + (uint32_t)(EF_S16(object + 0x28u) * WORLD_ROW_SIZE));
         const ef_world_grid_cell *active;
         int32_t point[2];
         int16_t x;
@@ -263,7 +263,7 @@ static void collect_watched_route(ef_addr32 object)
         x = (int16_t)((point[0] >> MAP_CELL_SHIFT) + MAP_LEFT);
         y = (int16_t)(MAP_CELLS - 1 - (point[1] >> MAP_CELL_SHIFT));
         active = ef_guest_memory_ptr(
-            g_world_grid_base + (uint32_t)(g_active_grid_index * WORLD_ROW_SIZE));
+            g_group_table + (uint32_t)(g_active_group * WORLD_ROW_SIZE));
         append_spatial_slot(x, y, EF_U8(active->clock_base + (uint32_t)(i * 25) + 0x18u));
     }
 }
@@ -282,7 +282,7 @@ static void load_map(int16_t index)
     clip_to_map();
     draw_spatial_route_26424(0, 0);
     draw_map_groups();
-    draw_map_sites(g_tactical_highlight_unresolved);
+    draw_map_sites(g_debug_page);
 }
 
 static void draw_map_position(void)
@@ -324,7 +324,7 @@ static void move_player_on_map(int16_t motion_x, int16_t motion_y)
     g_grid_reference_position[0] = (double)g_player_y * METRES_PER_UNIT;
     start_flight_79d18(EF_GLOBAL_ADDRESS(g_grid_reference_position), g_saved_flight_angle_x,
                        g_saved_flight_angle_y, g_saved_flight_angle_z, g_tactical_airspeed,
-                       g_warning_value, g_player_airborne, 1, 0);
+                       g_fuel_remaining, g_player_airborne, 1, 0);
 }
 
 /* 0x2f040, 1679 bytes. Show the map until a key is pressed; the placement
@@ -350,7 +350,7 @@ void run_world_map_page(void)
     load_map(map);
     leave_scroll_mode_c39ac();
     g_key_scancode = 0;
-    load_sincos_dc7bc((uint16_t)g_tactical_view_yaw);
+    load_sincos_dc7bc((uint16_t)g_view_heading);
     rotate_point_dc7e4(ef_guest_address(&g_map_pointer_tip), 0, -20);
     guest_callptr0_ret_x(g_clock_callback);
 
@@ -362,7 +362,7 @@ void run_world_map_page(void)
         draw_map_player(2, g_player_x >> MAP_CELL_SHIFT,
                         MAP_CELLS - 1 - (g_player_y >> MAP_CELL_SHIFT));
         clip_to_screen();
-        if (g_tactical_highlight_unresolved != 0) {
+        if (g_debug_page != 0) {
             draw_map_magnifier();
             draw_map_view_from_above();
             draw_map_position();
@@ -386,7 +386,7 @@ void run_world_map_page(void)
             mouse_read_motion_ce02c(ef_guest_address(&motion_x), ef_guest_address(&motion_y));
         } while (g_key_scancode == 0 && motion_x == 0 && motion_y == 0);
 
-        if (g_tactical_highlight_unresolved != 0) {
+        if (g_debug_page != 0) {
             draw_map_position();
             move_player_on_map(motion_x, motion_y);
         }
@@ -406,7 +406,7 @@ void run_world_map_page(void)
             }
             g_key_scancode = 0;
         }
-    } while (g_tactical_highlight_unresolved != 0 ? g_key_scancode != KEY_ESCAPE
+    } while (g_debug_page != 0 ? g_key_scancode != KEY_ESCAPE
                                                   : g_key_scancode == 0);
 
     if (restore_display != 0)

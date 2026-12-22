@@ -53,9 +53,9 @@ void limit_widget_size_a5070(ef_addr32 widget)
 	lower_to_content(widget, widget + WIDGET_HEIGHT, WIDGET_ROWS, WIDGET_PAD_TOP, WIDGET_PAD_BOTTOM);
 
 	if ((EF_U8(widget + WIDGET_FLAGS) & WIDGET_NO_SCREEN_CLAMP) == 0) {
-		if ((int32_t)EF_S16(widget + WIDGET_WIDTH) > EF_S32(SCREEN_MAX_WIDTH))
+		if ((int32_t)EF_S16(widget + WIDGET_WIDTH) > (int32_t)g_video_width)
 			EF_U16(widget + WIDGET_WIDTH) = EF_U16(SCREEN_MAX_WIDTH);
-		if ((int32_t)EF_S16(widget + WIDGET_HEIGHT) > EF_S32(SCREEN_MAX_HEIGHT))
+		if ((int32_t)EF_S16(widget + WIDGET_HEIGHT) > (int32_t)g_video_height)
 			EF_U16(widget + WIDGET_HEIGHT) = EF_U16(SCREEN_MAX_HEIGHT);
 	}
 }

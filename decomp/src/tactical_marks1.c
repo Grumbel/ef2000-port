@@ -23,9 +23,9 @@ void draw_diamond_5d48c(uint32_t x, uint32_t y)
 /* 0x8873c, 148 bytes. Walk the object ring at 0x20f160: for each object of the current side whose link equals link, whose class byte matches kind and for which a random percentage is below chance, re-link it to new_link. */
 void relink_random_objects_8873c(int32_t chance, ef_addr32 link, uint32_t kind, ef_addr32 new_link)
 {
-    uint32_t node = EF_U32(g_ui_linked_list_head + 0x34u);
-    while (node != g_ui_linked_list_sentinel) {
-        if (EF_U8(node + 0x50u) == g_world_grid_marker &&
+    uint32_t node = EF_U32(g_object_list_head + 0x34u);
+    while (node != g_object_list_end) {
+        if (EF_U8(node + 0x50u) == g_local_player &&
             link == EF_U32(node + 0x30u) &&
             (uint8_t)kind == EF_U8(0x0012bc97u + EF_U8(node + 0x18u) * 0x91u)) {
             int16_t r = (int16_t)(half_word_9c960() % 100u);
@@ -336,7 +336,7 @@ void draw_indicator_22f28(uint32_t index)
     if (EF_U8(0x001a81d8u + (uint32_t)(idx - (idx > 2 ? 5 : 0))) == 0u)
         return;
     set_scaled_table_38750(0xedu, 0x1eu, 0xfu, 6u, 0xdu, 1u, 1u);
-    guest_fn_387e0_x((uint16_t)g_palette_index_x, (uint16_t)g_palette_index_y);
+    guest_fn_387e0_x((uint16_t)g_view_pitch, (uint16_t)g_view_roll);
     px = (int32_t)EF_S16(rec + 0x127a9eu) / 4 + (int32_t)EF_S16(rec + 0x127a9au);
     py = (int32_t)EF_S16(rec + 0x127a9cu) * 3 / 8 + (int32_t)EF_S16(rec + 0x127a98u);
     guest_fn_38be8_x((uint32_t)(EF_S32(rec + 0x127a9du) >> 24), (int32_t)(int16_t)py, (int32_t)(int16_t)px);
@@ -345,8 +345,8 @@ void draw_indicator_22f28(uint32_t index)
 /* 0x5c8e0, 242 bytes. Walk the 12-byte point table at 0x1fd098 from the current index (0x20f19a) backwards in steps of n = remaining/50 + 1, projecting each point with 0x15c0ea and drawing a line between consecutive visible projections; stores the last projection at *out. Returns 0 when nothing is left to draw, else 1. */
 uint32_t draw_trail_5c8e0(ef_addr32 out)
 {
-    int16_t left = (int16_t)g_ui_panel_zero_b[1];
-    int16_t pos = (int16_t)g_ui_panel_zero_b[0];
+    int16_t left = (int16_t)g_probe_flight_time;
+    int16_t pos = (int16_t)g_probe_trail_index;
     int32_t step = (int32_t)left / 50 + 1;
     uint32_t cur = 0u, prev = 0u;
     uint8_t flag = 0u, prev_flag = 0u;
@@ -355,7 +355,7 @@ uint32_t draw_trail_5c8e0(ef_addr32 out)
     while (left > 0) {
         uint32_t ent = 0x001fd098u + (uint32_t)((int32_t)pos * 12);
         flag = (uint8_t)guest_fn_15c0ea_x(EF_U32(ent + 8u) << 8, EF_U32(ent + 4u) << 8, EF_U32(ent) << 8, (uint32_t)(uintptr_t)&cur);
-        if ((uint16_t)left != g_ui_panel_zero_b[1] && flag != 0u && prev_flag != 0u)
+        if ((uint16_t)left != g_probe_flight_time && flag != 0u && prev_flag != 0u)
             draw_tactical_line((int16_t)(cur >> 16), (int16_t)cur, (int16_t)(prev >> 16), (int16_t)prev, g_tactical_marker_code);
         prev = cur;
         pos = (int16_t)(pos - step);

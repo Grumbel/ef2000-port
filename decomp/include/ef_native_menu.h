@@ -30,7 +30,7 @@
 #define g_draw_clip_bottom EF_S32(0x0017cfa8u)
 #endif
 #define g_runtime_segment_base EF_U32(0x00120cc6u)
-#define g_small_glyph_stride EF_U32(0x001631f4u)
+#define g_raster_pitch EF_U32(0x001631f4u)
 #define g_gui_error_hook EF_U32(0x00132a74u)
 #define g_conventional_free_list EF_U32(0x00132a70u)
 /* Command-line parser and mission option state. */

@@ -60,7 +60,7 @@ int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub)
 /* 0x18118, 154 bytes. Toggle the autopilot hint flag when the player is in the right state. */
 void toggle_hint_flag_18118(void)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
     if (unit == 0 || g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0
         || g_aid_reference_override != 0 || g_scene_selection_inhibited != 0 || g_player_airborne != 0)
@@ -170,10 +170,10 @@ double unit_slot_value_84f60(int16_t unit, uint8_t slot)
 
     if (u == 0)
         return 0.0;
-    base = g_world_grid_base + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
+    base = g_group_table + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
     if (EF_U32(base + 0x8au) == 0)
         guest_report_parser_enum_error(0x00189c1cu, (uint32_t)(int32_t)unit, (uint32_t)(EF_S32(u + 0x26u) >> 16));
-    base = g_world_grid_base + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
+    base = g_group_table + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
     p = EF_U32(base + 0x8au) + (uint32_t)slot * 25u;
     return EF_F64(p + 8u);
 }
@@ -181,7 +181,7 @@ double unit_slot_value_84f60(int16_t unit, uint8_t slot)
 /* 0x86720, 146 bytes. Sum the weighted entries of the player's slot list into two doubles. */
 void sum_slot_weights_86720(void)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     uint8_t i;
 
     if (unit == 0)

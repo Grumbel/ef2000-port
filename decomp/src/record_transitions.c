@@ -114,8 +114,8 @@ ef_addr32 rotate_ui_record_ring(void)
     }
     current = g_ui_record_cursor;
     g_ui_record_cursor = read32(current + 0x34);
-    anchor = g_ui_record_anchor;
-    if (g_ui_record_end == read32(anchor + 0x34)) {
+    anchor = g_object_list_head;
+    if (g_object_list_end == read32(anchor + 0x34)) {
         g_ui_record_head = current;
     }
     after_anchor = read32(anchor + 0x34);
@@ -130,7 +130,7 @@ ef_addr32 rotate_ui_record_ring(void)
 /* 0x8f5f4, 41 bytes. Guest 0xb3fb0 clears exactly 0x2260 bytes here. */
 void reset_ui_record_pool(void)
 {
-    g_ui_record_pool_count = 0;
+    g_indexed_object_count = 0;
     memset(ef_guest_memory_ptr(0x0020f550), 0, 0x2260);
     g_ui_record_pool_pointer = 0;
 }

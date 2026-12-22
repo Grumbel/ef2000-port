@@ -54,7 +54,7 @@ void drain_kind_two_chain_85380(uint32_t owner)
 {
     int16_t o = (int16_t)owner;
     for (;;) {
-        uint32_t rec = g_world_grid_base + (uint32_t)((int32_t)o * 0xca);
+        uint32_t rec = g_group_table + (uint32_t)((int32_t)o * 0xca);
         uint32_t n = EF_U8(rec + 0x8eu);
         if (n == 0u)
             break;

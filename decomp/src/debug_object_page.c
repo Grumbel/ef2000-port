@@ -11,22 +11,12 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define VIEW_KIND        EF_U8(0x0012db9eu)
-#define VIEW_TARGET_UNIT EF_S16(0x001a823cu)  /* view kind 0x3e */
 #define VIEW_PLAYER_UNIT EF_S16(0x001a8236u)  /* view kind 0x2d */
-#define VIEW_FLIGHT      EF_S16(0x0019bb5eu)  /* view kind 0x2b, 0xff = none */
-#define VIEW_MEMBER      EF_U8(0x0012dc34u)
-#define NETWORK_GAME     EF_U8(0x00127da9u)
-#define TOP_POINTER      EF_U32(0x00136b78u)
-#define MACHINE_ID       EF_U16(0x001357aeu)
 #define TAXI_SHOWN       EF_U8(0x001a3628u)
 #define INDICATOR        0x001a3148u           /* double */
 
-#define FLIGHTS          EF_U32(0x0019bb58u)   /* 0xca-byte records */
 #define FLIGHT_SIZE      0xca
-#define BASES            EF_U32(0x001972e0u)   /* 0x22-byte records */
 #define BASE_SIZE        0x22
-#define REFUEL_RECORDS   EF_U32(0x001f8918u)   /* 0x19-byte records */
 #define REFUEL_SIZE      0x19
 #define SQUADRONS        0x001252acu           /* 0x117-byte records */
 #define SQUADRON_SIZE    0x117
@@ -50,12 +40,12 @@
 
 static ef_addr32 flight_record(ef_addr32 unit)
 {
-	return FLIGHTS + (uint32_t)((int32_t)INT_AT(unit, 0x26) * FLIGHT_SIZE);
+	return g_group_table + (uint32_t)((int32_t)INT_AT(unit, 0x26) * FLIGHT_SIZE);
 }
 
 static ef_addr32 base_record(uint8_t base)
 {
-	return BASES + (uint32_t)base * BASE_SIZE;
+	return g_route_roster + (uint32_t)base * BASE_SIZE;
 }
 
 /* Copies the unit's name in upper case into part, then appends it to text. */
@@ -76,14 +66,14 @@ static ef_addr32 viewed_unit(void)
 	ef_addr32 unit = 0;
 	int32_t flight;
 
-	if (VIEW_KIND == 0x3e)
-		unit = lookup_filtered_indexed_object(VIEW_TARGET_UNIT);
-	if (VIEW_KIND == 0x2d)
+	if (g_view_mode == 0x3e)
+		unit = lookup_filtered_indexed_object(g_view_target_unit);
+	if (g_view_mode == 0x2d)
 		unit = lookup_filtered_indexed_object(VIEW_PLAYER_UNIT);
-	flight = VIEW_FLIGHT;
-	if (flight != 0xff && VIEW_KIND == 0x2b)
-		unit = lookup_filtered_indexed_object(INT_AT(FLIGHTS + (uint32_t)(flight * FLIGHT_SIZE),
-				0x4eu + (uint32_t)VIEW_MEMBER * 2u));
+	flight = g_active_group;
+	if (flight != 0xff && g_view_mode == 0x2b)
+		unit = lookup_filtered_indexed_object(INT_AT(g_group_table + (uint32_t)(flight * FLIGHT_SIZE),
+				0x4eu + (uint32_t)g_view_member_index * 2u));
 	return unit;
 }
 
@@ -107,8 +97,8 @@ void draw_unit_debug_page_3f7fc(void)
 	guest_sprintf_a4342(text, 0x00183f3cu, F64_AT(INDICATOR, 0));
 	draw_shadowed_text_48c90(0, 0x14, 0x3c, text);
 	unit = viewed_unit();
-	if (NETWORK_GAME != 0) {
-		guest_sprintf_a4342(text, 0x00183f4cu, (uint32_t)EF_U8(TOP_POINTER));
+	if (g_network_game != 0) {
+		guest_sprintf_a4342(text, 0x00183f4cu, (uint32_t)EF_U8(g_session_id_count_ptr));
 		draw_shadowed_text_48c90(0, 0x28, 0xc8, text);
 	}
 	if (unit == 0)
@@ -166,7 +156,7 @@ void draw_unit_debug_page_3f7fc(void)
 
 	index = U8_AT(unit, 0x187);
 	if (index != 0xff) {
-		refuel = REFUEL_RECORDS + (uint32_t)index * REFUEL_SIZE;
+		refuel = g_object_link_record_base + (uint32_t)index * REFUEL_SIZE;
 		guest_sprintf_a4342(text, 0x00183fc0u, (uint32_t)index,
 				(int32_t)INT_AT(refuel, 0x11), (int32_t)INT_AT(refuel, 0x13),
 				(int32_t)INT_AT(refuel, 0x15), (int32_t)INT_AT(refuel, 0x01),
@@ -238,7 +228,7 @@ void draw_unit_debug_page_3f7fc(void)
 			(uint32_t)U8_AT(unit, 0x18b), (uint32_t)U8_AT(unit, 0x18c));
 	draw_prop_text_15a14(0xfe, 0xa, 0x82, text);
 
-	guest_sprintf_a4342(text, 0x00184174u, (uint32_t)MACHINE_ID, (int32_t)INT_AT(unit, 0x16),
+	guest_sprintf_a4342(text, 0x00184174u, (uint32_t)g_local_machine_id, (int32_t)INT_AT(unit, 0x16),
 			FLAG_AT(unit, 2), FLAG_AT(unit, 3), F64_AT(unit, 0x1dc), F64_AT(unit, 0x91),
 			(uint32_t)U8_AT(unit, 0x18d), F64_AT(unit, 0x177));
 	draw_prop_text_15a14(0xc, 0xa, 0xa0, text);

@@ -4,18 +4,12 @@
 #include "ef_abi.h"
 #include "ef_guest_memory.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define VIEW_INDEX          0x001a6d1bu /* byte, row of the 15-byte view table */
 #define VIEW_TABLE          0x00128170u /* +0 x, +2 right edge, +6 y (words) */
-#define PLAYER_OBJECT_ID    0x001f71cau
-#define G_LOAD              0x001a3040u /* double */
-#define ECM_ACTIVE          0x001a81e5u
 #define LABELS_HIDDEN       0x001a81e1u
-#define TARGET_PRIMARY      0x001a823eu
-#define TARGET_SECONDARY    0x001a8238u
-#define TACTICAL_MODE       0x001282c5u
 #define SHOW_GUIDED_STORES  0x00122886u
 
 #define STORE_RECORD_SIZE   0x91u
@@ -51,7 +45,7 @@ static int32_t station_store(ef_addr32 object, int32_t station)
 void draw_tactical_status_5aa64(uint8_t marker)
 {
     struct status_frame f;
-    uint32_t row = 15u * EF_U8(VIEW_INDEX);
+    uint32_t row = 15u * g_tactical_layout_index;
     ef_addr32 object;
     int32_t station;
     int32_t store;
@@ -60,7 +54,7 @@ void draw_tactical_status_5aa64(uint8_t marker)
     uint8_t draw_marker;
 
     f.x = (int16_t)EF_U16(VIEW_TABLE + row);
-    object = lookup_filtered_indexed_object(EF_S16(PLAYER_OBJECT_ID));
+    object = lookup_filtered_indexed_object(g_watched_unit);
     if (object == 0)
         return;
     station = (int8_t)EF_U8(object + OBJECT_STATION);
@@ -85,10 +79,10 @@ void draw_tactical_status_5aa64(uint8_t marker)
         f.text[0] = (char)EF_U8(0x00185edcu);
     }
     draw_tactical_coordinates(f.x, f.y, (uint32_t)(uintptr_t)f.text);
-    guest_sprintf_a4342(ef_guest_address(f.text), 0x00185ee0u, EF_F64(G_LOAD));
+    guest_sprintf_a4342(ef_guest_address(f.text), 0x00185ee0u, g_load_factor);
     draw_tactical_coordinates(-0x3c, -0x20, (uint32_t)(uintptr_t)f.text);
 
-    if (EF_U8(ECM_ACTIVE) != 0) {
+    if (g_ecm_enabled != 0) {
         int16_t y;
         int32_t width;
 
@@ -105,9 +99,9 @@ void draw_tactical_status_5aa64(uint8_t marker)
         return;
     if (draw_marker != 0)
         draw_range_marker_5df08();
-    if (EF_S16(TARGET_PRIMARY) != -1 || EF_S16(TARGET_SECONDARY) != -1)
+    if (g_target_unit != -1 || g_target_unit_mirror != -1)
         draw_target_readout_5acf0();
-    switch (EF_U8(TACTICAL_MODE)) {
+    switch (g_tactical_panel_mode) {
     case 0:
     case 1:
         if (EF_U8(LABELS_HIDDEN) == 0)

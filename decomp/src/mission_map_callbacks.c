@@ -24,11 +24,11 @@ void mp_cycle_map_4c610(void)
 void mp_zoom_in_map_4bc40(ef_addr32 widget)
 {
     /* Each original CMP loads the byte again after a possible callback. */
-    if (g_ui_alternate_message == 1u)
+    if (g_planner_mode == 1u)
         update_marker_4bc80(widget);
-    if (g_ui_alternate_message == 2u)
+    if (g_planner_mode == 2u)
         check_flags_4be88(widget);
-    if (g_ui_alternate_message == 4u)
+    if (g_planner_mode == 4u)
         adjust_route_view_4dcd8(widget);
 }
 
@@ -48,7 +48,7 @@ void mp_map_select_4bef0(void)
 {
     /* Original EBX/EAX/EDX: 137960, 137980, 137988. */
     draw_map_layers_4bf1c(0x137980u, 0x137988u, 0x137960u);
-    if (g_ui_alternate_message == 4u)
+    if (g_planner_mode == 4u)
         draw_route_overlay_4e360();
 }
 
@@ -89,7 +89,7 @@ void mp_clear_wp_route_4dae8(void)
     }
     if (g_assignment_selected_record == 0u)
         return;
-    index = g_tactical_low_flag;
+    index = g_planner_flight_cursor;
     item = EF_U8(0x1a5544u + index);
     if (item == 0xffu)
         return;
@@ -97,7 +97,7 @@ void mp_clear_wp_route_4dae8(void)
     node = find_named_or_abort_a46cc(0x184b1cu);
     clear_children_dirty(node);
     /* Clearing the children can change the selection. */
-    index = g_tactical_low_flag;
+    index = g_planner_flight_cursor;
     enable_widget_a72d8(EF_U32(0x1a5558u + 4u * index));
 }
 

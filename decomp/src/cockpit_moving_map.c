@@ -67,7 +67,7 @@ static void draw_speed_ticks(int16_t x, int32_t center_y, int32_t top)
 
 static const ef_world_grid_cell *map_grid_cell(int16_t index)
 {
-    return ef_guest_memory_ptr(g_world_grid_base +
+    return ef_guest_memory_ptr(g_group_table +
                               (uint32_t)((int32_t)index * (int32_t)sizeof(ef_world_grid_cell)));
 }
 
@@ -76,7 +76,7 @@ static void draw_map_route(int16_t x, int32_t center_y)
     ef_addr32 unit;
     int32_t i;
 
-    load_sincos_dc7bc((uint16_t)-g_tactical_view_yaw);
+    load_sincos_dc7bc((uint16_t)-g_view_heading);
     unit = lookup_filtered_indexed_object(g_watched_unit);
     reset_spatial_slot_count();
 
@@ -90,7 +90,7 @@ static void draw_map_route(int16_t x, int32_t center_y)
         fetch_entry_pair_84e3c(ef_guest_address(position), g_watched_unit, (uint8_t)i);
         dx = (int16_t)((int32_t)((uint32_t)position[0] - g_player_x) >> 11);
         dy = (int16_t)((int32_t)((uint32_t)g_player_y - position[1]) >> 11);
-        route = ef_guest_memory_ptr(map_grid_cell(g_active_grid_index)->clock_base);
+        route = ef_guest_memory_ptr(map_grid_cell(g_active_group)->clock_base);
         rotate_point_dc7e4(ef_guest_address(&point),
                            (int16_t)((int32_t)((uint32_t)dx * g_cockpit_map_scale) / 200),
                            (int16_t)((int32_t)((uint32_t)dy * g_cockpit_map_scale) / 200));
@@ -132,7 +132,7 @@ void draw_cockpit_moving_map(int16_t index)
     offset_y = (int32_t)((uint32_t)(399 - (g_player_y >> 11)) * scale) / 400;
 
     quad.count = 4;
-    load_sincos_dc7bc((uint16_t)-g_tactical_view_yaw);
+    load_sincos_dc7bc((uint16_t)-g_view_heading);
     for (i = 0; i < 4; ++i) {
         int east = i == 1 || i == 2;
         int south = i >= 2;

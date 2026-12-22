@@ -5,9 +5,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define PLAYER_UNIT          EF_U32(0x001f71bcu)
 #define PLAYER_SLOT          ((int16_t)EF_U16(0x001f71c8u))
-#define UNIT_TYPES           EF_U32(0x0019bb58u)
 #define UNIT_TYPE_SIZE       0xcau
 
 #define UNIT_TYPE            0x28u   /* int16, index into the type table */
@@ -29,7 +27,7 @@ enum {
 
 static ef_addr32 unit_type_6c488(ef_addr32 unit)
 {
-    return UNIT_TYPES + (uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TYPE) * UNIT_TYPE_SIZE;
+    return g_group_table + (uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TYPE) * UNIT_TYPE_SIZE;
 }
 
 static int kind_flag_39_6c488(ef_addr32 unit)
@@ -56,7 +54,7 @@ static void run_state_9(ef_addr32 unit)
 
 static int state_may_hand_over(void)
 {
-    uint8_t state = EF_U8(PLAYER_UNIT + UNIT_STATE);
+    uint8_t state = EF_U8(g_current_object + UNIT_STATE);
 
     return state == 1u || state == 3u || state == 4u;
 }
@@ -71,7 +69,7 @@ static int state_may_hand_over(void)
  * and 0x6aeb4's consent. Finish by updating the current object's engagement. */
 void step_player_unit_6c488(void)
 {
-    ef_addr32 unit = PLAYER_UNIT;
+    ef_addr32 unit = g_current_object;
     ef_addr32 type;
 
     if (EF_U8(unit + UNIT_AIRBORNE) != 0u) {
@@ -93,7 +91,7 @@ void step_player_unit_6c488(void)
     }
 
     refresh_player_6c8e0();
-    unit = PLAYER_UNIT;
+    unit = g_current_object;
     switch (EF_U8(unit + UNIT_STATE)) {
     case 1:
         update_chase_grid_view_6e59c();
@@ -127,7 +125,7 @@ void step_player_unit_6c488(void)
         break;
     }
 
-    switch (EF_U8(unit_type_6c488(PLAYER_UNIT) + TYPE_CLASS)) {
+    switch (EF_U8(unit_type_6c488(g_current_object) + TYPE_CLASS)) {
     case CLASS_RANDOM_0:
     case CLASS_RANDOM_2:
     case CLASS_RANDOM_13:
@@ -139,9 +137,9 @@ void step_player_unit_6c488(void)
         break;
     case CLASS_TARGET_TYPE:
         if (state_may_hand_over() && choose_fighter_target_6aeb4(PLAYER_SLOT)) {
-            ef_addr32 target = lookup_filtered_indexed_object((int16_t)EF_U16(PLAYER_UNIT + UNIT_TARGET));
+            ef_addr32 target = lookup_filtered_indexed_object((int16_t)EF_U16(g_current_object + UNIT_TARGET));
 
-            type = unit_type_6c488(PLAYER_UNIT);
+            type = unit_type_6c488(g_current_object);
             if (EF_U8(type + TYPE_NO_TARGET_TYPE) == 0u
                 && EF_U16(target + UNIT_TYPE) == EF_U16(type + TYPE_TARGET_TYPE))
                 unit_owner_update_6b344((uint32_t)(int32_t)PLAYER_SLOT);
@@ -165,11 +163,11 @@ void update_player_departure_712e8(void)
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 
     if (object->flight_state != 0) {
-        const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_world_grid_base +
+        const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_group_table +
             (int32_t)object->world_grid_row * (int32_t)sizeof(ef_world_grid_cell));
         volatile double heading = sub_entry_value_81ec(cell->heading_entry, cell->heading_subentry);
 
-        g_chase_distance = g_player_minimum_ground_speed_demand * g_player_departure_initial_demand_scale;
+        g_speed_demand = g_player_minimum_ground_speed_demand * g_player_departure_initial_demand_scale;
         g_chase_bank_target = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
         object->flags |= 0x40u;
@@ -177,7 +175,7 @@ void update_player_departure_712e8(void)
         g_chase_pitch = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
         if (g_chase_forward_speed > g_player_minimum_ground_speed_demand) {
-            g_chase_distance = g_player_minimum_ground_speed_demand * g_player_departure_accelerated_demand_scale;
+            g_speed_demand = g_player_minimum_ground_speed_demand * g_player_departure_accelerated_demand_scale;
             g_chase_pitch = departure_pitch(object->position[2]);
             if (g_player_departure_reference_height * g_player_departure_release_height_scale >
                 object->position[2])
@@ -200,21 +198,21 @@ void update_player_departure_712e8(void)
     if ((object->flags & 0x40u) != 0 &&
         g_player_departure_reference_height - g_player_departure_clearance > object->position[2] &&
         (object->flags & 0x10u) == 0) {
-        draw_object_entries_46168((uint32_t)(int32_t)(int16_t)g_grid_secondary_selector, 0x5bu, 0u, 0u, 0u);
+        draw_object_entries_46168((uint32_t)g_current_unit_index, 0x5bu, 0u, 0u, 0u);
         object = ef_guest_memory_ptr(g_current_object);
         object->flags &= (uint8_t)~0x40u;
     }
     if (!(object->position[2] >= g_player_departure_transition_height)) {
-        transition_indexed_object_state((int16_t)g_grid_secondary_selector, 1u);
-        g_chase_distance = g_chase_grid_distance;
+        transition_indexed_object_state(g_current_unit_index, 1u);
+        g_speed_demand = g_chase_grid_distance;
 
         object = ef_guest_memory_ptr(g_current_object);
         if ((object->class_code == 0x20u || object->class_code == 0x21u) &&
             g_tactical_action_enabled != 0) {
             run_page_text_9e508(object->tactical_text_page, 0x29u);
             object = ef_guest_memory_ptr(g_current_object);
-            if (g_world_grid_mode != 0 &&
-                (object->network_player == g_world_grid_marker || object->network_player == 0xff))
+            if (g_network_game != 0 &&
+                (object->network_player == g_local_player || object->network_player == 0xff))
                 send_object_code_39((int16_t)(object->index_packed >> 16));
         }
     }
@@ -251,7 +249,7 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
             continue;
         }
         linked = ef_guest_memory_ptr(linked_address);
-        cell = ef_guest_memory_ptr(g_world_grid_base +
+        cell = ef_guest_memory_ptr(g_group_table +
             (linked->grid_index_packed >> 16) * (int32_t)sizeof(ef_world_grid_cell));
         if (cell->reset_state != 1) {
             assign_slot_77088(unit_address, slot);
@@ -266,7 +264,7 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
 
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x4bu, 0u, 0u, 0u);
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x46u, 0u, 0u, 0u);
-            selected = (int16_t)(g_grid_secondary_selector >> 16);
+            selected = g_watched_unit;
             if (selected == linked->parent_identifier && linked->state == 0x0e &&
                 !(g_gauge_fraction >= g_linked_unit_transition_gauge))
                 transition_indexed_object_state(selected, 1u);

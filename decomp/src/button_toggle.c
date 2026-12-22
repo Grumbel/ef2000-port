@@ -15,7 +15,6 @@
 #define BUTTON_STATE       0x00u       /* byte: 0/1 toggle state */
 #define BUTTON_FLAGS       0x0eu       /* byte: bit 3 = locked */
 #define BUTTON_CALLBACK    0x19u       /* dword: handler or 0 */
-#define CURRENT_BUTTON     0x00122880u /* word: button whose handler runs */
 
 #define BUTTON_LOCKED      0x08u
 
@@ -25,7 +24,7 @@
  * restored afterwards. Index -1 does nothing. */
 void toggle_page_button(int16_t slot, int16_t page)
 {
-	uint16_t saved = EF_U16(CURRENT_BUTTON);
+	uint16_t saved = g_current_button;
 	int16_t index = (int16_t)(slot + EF_U16(BUTTON_PAGE_BASE + (uint32_t)(int32_t)page * 2u));
 
 	if (index != -1) {
@@ -38,10 +37,10 @@ void toggle_page_button(int16_t slot, int16_t page)
 			draw_button_11e7c(index);
 			refresh_group_entries_12210(index);
 			handler = EF_U32(rec + BUTTON_CALLBACK);
-			EF_U16(CURRENT_BUTTON) = (uint16_t)index;
+			g_current_button = (uint16_t)index;
 			if (handler != 0u)
 				guest_callptr0_x(handler);
 		}
 	}
-	EF_U16(CURRENT_BUTTON) = saved;
+	g_current_button = saved;
 }

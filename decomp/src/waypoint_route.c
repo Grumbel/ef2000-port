@@ -18,7 +18,6 @@
 #define ROUTE_POINT_SIZE     0x19u
 #define ROUTE_POINT_SLOTS    0x1f4
 #define ROUTE_START_POINTS   4
-#define ROUTE_ALTITUDE       0x001379a0u /* word */
 
 /* Object: dword +0x13 is the flight record. */
 #define OBJECT_FLIGHT        0x13u
@@ -91,7 +90,7 @@ void build_waypoint_route_b5d8c(ef_addr32 object, int16_t x, int16_t y, int16_t 
     EF_U16(flight + FLIGHT_POINTS) = ROUTE_START_POINTS;
     EF_U16(flight + FLIGHT_MODE) = 1;
     EF_U32(flight + FLIGHT_FIELD_74) = 0;
-    EF_U16(route + POINT_ALTITUDE) = EF_U16(ROUTE_ALTITUDE);
+    EF_U16(route + POINT_ALTITUDE) = (uint16_t)g_campaign_hour;
     EF_U16(route + POINT_FIELD_12) = 0;
     EF_U16(route + POINT_FIELD_14) = 0;
 
@@ -104,7 +103,7 @@ void build_waypoint_route_b5d8c(ef_addr32 object, int16_t x, int16_t y, int16_t 
 
     /* The last start point closes the route. */
     point = EF_U32(flight + FLIGHT_ROUTE) + ROUTE_POINT_SIZE * (uint32_t)(EF_S16(flight + FLIGHT_POINTS) - 1);
-    EF_U16(point + POINT_ALTITUDE) = (uint16_t)(EF_U16(ROUTE_ALTITUDE) + 8u);
+    EF_U16(point + POINT_ALTITUDE) = (uint16_t)((uint16_t)g_campaign_hour + 8u);
     EF_U16(point + POINT_FIELD_12) = 0;
     EF_U16(point + POINT_FIELD_14) = 0;
     EF_U8(point + POINT_KIND) = POINT_KIND_END;

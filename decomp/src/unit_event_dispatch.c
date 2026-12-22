@@ -34,7 +34,7 @@ static int message_allowed(int32_t kind)
 /* Objects owned by another player belong to a remote machine. */
 static int owned_remotely(ef_addr32 obj)
 {
-    return EF_U16(obj + OBJECT_OWNER) != (uint16_t)g_world_grid_marker &&
+    return EF_U16(obj + OBJECT_OWNER) != (uint16_t)g_local_player &&
            EF_S16(obj + OBJECT_OWNER) != UNIT_NONE;
 }
 
@@ -75,7 +75,7 @@ void dispatch_unit_event_46254(uint32_t source_in, int32_t target_in, uint32_t k
         kind_notifies_player(kind) && message_allowed(kind))
         g_watched_unit_alert = 1;
     if (source == g_watched_unit &&
-        (EF_U8(g_world_grid_base + (uint32_t)((int32_t)g_active_grid_index * (int32_t)GRID_CELL_SIZE) + GRID_CELL_PLAYER) == 1 ||
+        (EF_U8(g_group_table + (uint32_t)((int32_t)g_active_group * (int32_t)GRID_CELL_SIZE) + GRID_CELL_PLAYER) == 1 ||
          kind_notifies_player(kind)) &&
         message_allowed(kind))
         queue_message_47764((uint32_t)(int32_t)source, (uint32_t)(int32_t)kind, arg, stack_a, stack_b);
@@ -83,7 +83,7 @@ void dispatch_unit_event_46254(uint32_t source_in, int32_t target_in, uint32_t k
     if (target_obj != 0) {
         if (EF_U8(target_obj + OBJECT_FLAGS) & OBJECT_FLAG_GONE)
             return;
-        if (owned_remotely(target_obj) && g_world_grid_mode != 0) {
+        if (owned_remotely(target_obj) && g_network_game != 0) {
             send_packet_15(source, target, (uint8_t)kind, arg, stack_a, stack_b);
             return;
         }
@@ -133,7 +133,7 @@ static int16_t object_grid_index(ef_addr32 object)
 
 static ef_world_grid_cell *unit_event_cell(int16_t index)
 {
-    return &((ef_world_grid_cell *)ef_guest_memory_ptr(g_world_grid_base))[index];
+    return &((ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table))[index];
 }
 
 /* row_link_packed's high word holds the destination cell. */
@@ -242,7 +242,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         break;
     case 0x72:
         EF_U8(dst + 0x13fu) = (uint8_t)arg;
-        if (g_active_grid_index != object_grid_index(dst)) {
+        if (g_active_group != object_grid_index(dst)) {
             draw_object_entries_46168(target, 10, 0, 0, 0);
         } else if (g_unit_event_entry_delay == 0) {
             draw_object_entries_46168(target, 10, 0, 0, 0);
@@ -367,7 +367,7 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
         break;
     case 0x19: case 0x1a:
         if (EF_U8(dst + 0x16cu) == 2)
-            set_indexed_object_mode((int16_t)g_grid_secondary_selector, EF_U32(dst + 0x1cu) != 0 ? 8 : 2);
+            set_indexed_object_mode(g_current_unit_index, EF_U32(dst + 0x1cu) != 0 ? 8 : 2);
         break;
     case 0x1b:
         set_grid_link_state(object_grid_index(dst), 2);
@@ -461,7 +461,7 @@ void apply_unit_event_46454(uint32_t source_arg, int32_t target_arg, uint32_t ki
         return;
 
     if (target == g_watched_unit && src != 0 &&
-        g_active_grid_index == object_grid_index(src)) {
+        g_active_group == object_grid_index(src)) {
         uint16_t *cooldown = &g_unit_event_cooldowns[EF_U8(src + 0x2au)][(int16_t)kind];
         if (*cooldown != 0)
             return;
@@ -473,7 +473,7 @@ void apply_unit_event_46454(uint32_t source_arg, int32_t target_arg, uint32_t ki
     apply_common_unit_event(source, target, kind, arg, extra_a, src, dst);
     mark_event_alert(dst, kind);
     if (target == g_watched_unit &&
-        (unit_event_cell(g_active_grid_index)->reset_state == 1 ||
+        (unit_event_cell(g_active_group)->reset_state == 1 ||
          kind_notifies_player((int16_t)kind)) && message_allowed((int16_t)kind)) {
         apply_player_unit_event(source, target, kind, arg, extra_a, extra_b, dst);
     } else {

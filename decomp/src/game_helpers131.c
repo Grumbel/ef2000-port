@@ -152,8 +152,8 @@ void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count)
     while (count > 0) {
         guest_fn_e9a24(len, src, dst);
         count--;
-        src += g_small_glyph_stride;
-        dst += g_small_glyph_stride;
+        src += g_raster_pitch;
+        dst += g_raster_pitch;
     }
 }
 

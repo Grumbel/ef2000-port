@@ -16,7 +16,6 @@
 #define OFFSET_SHAKE_A     0x0012dc3cu /* three int16 added to OFFSET_SHAKE_B */
 #define OFFSET_SHAKE_B     0x0012dc42u /* three int16 */
 #define SNAP_BYTE          0x0012dc72u /* any of these three snaps the angles */
-#define SNAP_WORD_A        0x00214492u
 #define SNAP_WORD_B        0x0012dc80u
 
 /* Signed 32-bit dot product of a matrix row with three words, wrapping. */
@@ -76,7 +75,7 @@ void update_offset_camera_93a8c(void)
     g_scene_offset_y = (int32_t)row_dot(&g_scene_subject_matrix[3], a, b, c) / 4;
     g_scene_offset_z = (int32_t)row_dot(&g_scene_subject_matrix[6], a, b, c) / 4;
 
-    if (EF_U8(SNAP_BYTE) != 0u || EF_U16(SNAP_WORD_A) != 0u || EF_U16(SNAP_WORD_B) != 0u) {
+    if (EF_U8(SNAP_BYTE) != 0u || (uint16_t)g_view_snap_frames != 0u || EF_U16(SNAP_WORD_B) != 0u) {
         g_scene_angle_saved_first = (uint16_t)angle_d13ac(combined);
         g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(combined);
         g_scene_angle_saved_third = (uint16_t)angle_d13ec(combined);
@@ -88,7 +87,7 @@ void update_offset_camera_93a8c(void)
     }
 
     back = -(int32_t)word_at(OFFSET_DISTANCE);
-    EF_U32(OFFSET_RESULT) = (uint32_t)g_scene_offset_x + (uint32_t)g_scene_combined_matrix[2] * (uint32_t)back;
+    g_eye_offset[0] = (uint32_t)g_scene_offset_x + (uint32_t)g_scene_combined_matrix[2] * (uint32_t)back;
     EF_U32(OFFSET_RESULT + 4u) = (uint32_t)g_scene_offset_y + (uint32_t)g_scene_combined_matrix[5] * (uint32_t)back;
     EF_U32(OFFSET_RESULT + 8u) = (uint32_t)g_scene_offset_z + (uint32_t)g_scene_combined_matrix[8] * (uint32_t)back;
     a = (int32_t)word_at(OFFSET_SHAKE_A) + (int32_t)word_at(OFFSET_SHAKE_B);
@@ -97,10 +96,10 @@ void update_offset_camera_93a8c(void)
     for (k = 0; k < 3u; k++)
         EF_U32(OFFSET_RESULT + k * 4u) += (uint32_t)((int32_t)row_dot(&g_scene_camera_matrix[k * 3u], a, b, c) >> 15);
 
-    g_scene_query_pair[0] = (uint32_t)((int32_t)EF_U32(subject) >> 8);
-    g_scene_gate_limit = (int32_t)EF_U32(subject + 4u) >> 8;
-    g_scene_query_pair[1] = (uint32_t)((int32_t)EF_U32(subject + 8u) >> 8);
-    g_scene_eye_position[1] = (int32_t)((EF_U32(subject) << 8) + EF_U32(OFFSET_RESULT));
+    g_camera_ground_position[0] = (uint32_t)((int32_t)EF_U32(subject) >> 8);
+    g_camera_height = (int32_t)EF_U32(subject + 4u) >> 8;
+    g_camera_ground_position[1] = (uint32_t)((int32_t)EF_U32(subject + 8u) >> 8);
+    g_scene_eye_position[1] = (int32_t)((EF_U32(subject) << 8) + (uint32_t)g_eye_offset[0]);
     g_scene_eye_position[2] = (int32_t)((EF_U32(subject + 8u) << 8) + EF_U32(OFFSET_RESULT + 8u));
     g_scene_eye_position[0] = (int32_t)((EF_U32(subject + 4u) << 8) + EF_U32(OFFSET_RESULT + 4u));
     request_scene_pair((int16_t)-g_scene_angle_saved_first, (int16_t)-g_scene_angle_saved_third);

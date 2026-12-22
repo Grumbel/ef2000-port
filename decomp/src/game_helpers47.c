@@ -83,7 +83,7 @@ void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position,
                            uint32_t stack_a, uint32_t stack_b, uint32_t stack_index, uint32_t stack_flag,
                            ef_addr32 stack_words)
 {
-    ef_addr32 owner = g_world_grid_base + (uint32_t)((int32_t)unit * 0xca);
+    ef_addr32 owner = g_group_table + (uint32_t)((int32_t)unit * 0xca);
     uint32_t offset = (stack_index & 0xffu) * 25u;
     ef_addr32 entry;
 
@@ -105,15 +105,15 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
     ef_addr32 owner;
     ef_addr32 table;
 
-    if (g_world_grid_base == 0)
+    if (g_group_table == 0)
         guest_fatal_arg(0x00189c40u, (uint32_t)(int32_t)unit);
     if (g_route_roster == 0)
         guest_fatal_arg(0x00189c60u, (uint32_t)(int32_t)unit);
     table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)count * 25u);
-    EF_U32(g_world_grid_base + (uint32_t)((int32_t)unit * 0xca) + 0x8au) = table;
+    EF_U32(g_group_table + (uint32_t)((int32_t)unit * 0xca) + 0x8au) = table;
     if (table == 0)
         guest_fatal_arg(0x00189c84u, (uint32_t)(int32_t)unit);
-    owner = g_world_grid_base + (uint32_t)((int32_t)unit * 0xca);
+    owner = g_group_table + (uint32_t)((int32_t)unit * 0xca);
     EF_U8(owner + 0x8eu) = 0;
     EF_U8(owner + 0x8fu) = count;
 }
@@ -121,7 +121,7 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
 /* 0x8600c, 179 bytes. Find the next slot after the current one that holds the given kind. */
 uint16_t find_next_slot_8600c(uint8_t kind)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     int32_t type = (int32_t)EF_U32(unit + 0x1d4u) >> 24;
     int16_t index = (int8_t)EF_U8(unit + 0x1d7u);
     int16_t wanted;

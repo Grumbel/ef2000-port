@@ -11,7 +11,6 @@
 #define EF_U32(a) (*(uint32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define ADDR(p)   (ef_guest_address(p))
 
-#define FRAME_TICKS       0x00127d92u  /* uint16 */
 #define TICK_SECONDS      EF_F64(0x00181978u)
 #define FRAME_DT          EF_F64(0x0019af70u)
 #define HOVER_SPEED_LIMIT EF_F64(0x00181980u)
@@ -41,7 +40,7 @@ void integrate_flight_1d954(ef_addr32 obj)
 	double dt, heading;
 	double cos_heading, sin_heading, cos_pitch;
 
-	dt = (double)(int32_t)EF_U16(FRAME_TICKS) * TICK_SECONDS;
+	dt = (double)(int32_t)g_simulation_tick_step * TICK_SECONDS;
 	FRAME_DT = dt;
 
 	if ((EF_U32(obj + OBJ_SPEED + 4) & 0x7fffffffu) != 0 || EF_U32(obj + OBJ_SPEED) != 0)

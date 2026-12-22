@@ -7,8 +7,8 @@
 
 #define ROUTE_LEGS            24
 #define ROUTE_HOME_SLOT       25       /* the route ends back at this point */
-#define ROUTE_SLOT_FREE       0x11u    /* g_tactical_status_entries: no waypoint */
-#define ROUTE_SLOT_TARGET     8u       /* g_tactical_status_entries: target waypoint */
+#define ROUTE_SLOT_FREE       0x11u    /* g_waypoint_types: no waypoint */
+#define ROUTE_SLOT_TARGET     8u       /* g_waypoint_types: target waypoint */
 #define ROUTE_NO_TARGET       100
 #define NM_PER_MAP_UNIT       3.0
 
@@ -58,12 +58,12 @@ void update_route_summary_4ec70(void)
 
     g_route_before_target = ROUTE_NO_TARGET;
     for (i = 0; i < ROUTE_LEGS; ++i) {
-        if (g_tactical_status_entries[i + 1] == ROUTE_SLOT_FREE)
+        if (g_waypoint_types[i + 1] == ROUTE_SLOT_FREE)
             break;
         total = add_leg(total, leg_length(i, i + 1));
-        if (g_tactical_status_entries[i + 2] == ROUTE_SLOT_TARGET)
+        if (g_waypoint_types[i + 2] == ROUTE_SLOT_TARGET)
             g_route_before_target = total;
-        if (g_tactical_status_entries[i + 1] == ROUTE_SLOT_TARGET)
+        if (g_waypoint_types[i + 1] == ROUTE_SLOT_TARGET)
             target = total;
     }
     total = add_leg(total, leg_length(i, ROUTE_HOME_SLOT));
@@ -92,7 +92,6 @@ void update_route_summary_4ec70(void)
 #define GAUGE_X               12
 #define GAUGE_TOP             0x73
 #define GAUGE_BOTTOM          0x82
-#define ICON_SHEET            0x00126570u /* pointer to the 640-byte wide icon sheet */
 #define ICON_A_POS            0x00134727u /* x, y words */
 #define ICON_B_POS            0x00134730u
 
@@ -103,7 +102,7 @@ static void draw_gauge_tick(uint32_t colour, uint32_t x)
 
 static void draw_gauge_icon(ef_addr32 pos, int32_t a, int32_t b)
 {
-    int32_t source = (int32_t)EF_U32(ICON_SHEET) + (int16_t)EF_U16(pos + 2u) * 0x280 + (int16_t)EF_U16(pos);
+    int32_t source = (int32_t)g_map_sprite_sheet + (int16_t)EF_U16(pos + 2u) * 0x280 + (int16_t)EF_U16(pos);
 
     guest_fn_ca620(source, a, b, 0x11u, 6u, 0x280u);
 }
@@ -157,7 +156,7 @@ void mpToggleIcons(void)
 #define DENSITY_SCALE         (*(double *)ef_guest_memory_ptr(0x00184defu)) /* 20000.0 */
 #define MIN_DENSITY           (*(double *)ef_guest_memory_ptr(0x00184df7u)) /* 0.075 */
 #define FULL_FUEL             206010
-#define SLOT_REFUEL           5u       /* g_tactical_status_entries: tanker */
+#define SLOT_REFUEL           5u       /* g_waypoint_types: tanker */
 #define EMPTY_GAUGE_VALUE     7000.0f
 
 /* Same as leg_length, but the squared length is converted as a signed
@@ -189,13 +188,13 @@ void route_fuel_4f0d4(void)
         int16_t next = i + 1;
         double density, speed, lift, drag, range, left;
 
-        if (g_tactical_status_entries[i] == ROUTE_SLOT_FREE)
+        if (g_waypoint_types[i] == ROUTE_SLOT_FREE)
             break;
-        if (g_tactical_status_entries[i + 1] == ROUTE_SLOT_FREE)
+        if (g_waypoint_types[i + 1] == ROUTE_SLOT_FREE)
             next = ROUTE_HOME_SLOT;
-        if (g_tactical_status_entries[i] == SLOT_REFUEL)
+        if (g_waypoint_types[i] == SLOT_REFUEL)
             fuel = (double)FULL_FUEL;
-        if (g_tactical_status_entries[i] == ROUTE_SLOT_TARGET)
+        if (g_waypoint_types[i] == ROUTE_SLOT_TARGET)
             base_drag = 0.035f;
 
         density = (double)(int32_t)EF_U32(ROUTE_SLOT_ALT + (uint32_t)i * 4u) * FEET_TO_METRES;

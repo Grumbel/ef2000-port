@@ -7,24 +7,18 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define CAMPAIGN_FREE_FLIGHT EF_U8(0x00125849u)
 #define CAMPAIGN_SAVE_KEPT   EF_U8(0x00125935u)  /* nonzero: keep the old config name */
-#define SKIP_TALLIES         EF_U8(0x00127da9u)
 
 #define GROUP_LIST           0x00137960u  /* g_group_list_head */
 #define CAMPAIGN_LISTS       0x00137958u
 #define CAMPAIGN_NODES       0x00137970u
 #define CAMPAIGN_NODE_STORE  0x001379bcu
 #define CAMPAIGN_NODE_COUNT  0x001379a8u
-#define CAMPAIGN_DAY         EF_S16(0x0013799eu)
-#define CLOCK_HOURS          EF_S16(0x001379a0u)
-#define CLOCK_MINUTES        EF_S16(0x001379a2u)
 
 #define SAVE_NAME            0x00180818u  /* 12 bytes, copied to g_config_file_name */
 #define SAVE_TOKEN           0x00180824u
 #define BRIEFING_SCREEN      0x0018082cu
 
-#define MISSION_START_MINUTES EF_U32(0x0019766cu)
 #define SLOT_WIDTHS          0x00197310u  /* 8 words */
 #define SLOT_HEIGHTS         0x00197320u  /* 8 words */
 #define DEFAULT_WIDTH        0x28
@@ -86,9 +80,9 @@ void launch_group_mission_b1e0(void)
     int16_t index;
     uint8_t skip_tallies;
 
-    if (g_world_grid_marker != 0u)
+    if (g_local_player != 0u)
         return;
-    if (CAMPAIGN_FREE_FLIGHT == 0u && (g_target_group_index == -1 || g_target_window_open == 0))
+    if (g_reference_copy_mode == 0u && (g_target_group_index == -1 || g_target_window_open == 0))
         return;
 
     g_runtime_input_word_a = g_target_group_index;
@@ -96,7 +90,7 @@ void launch_group_mission_b1e0(void)
     EF_U16(0x00121e88u) = EF_U16(0x00121e8au);
     g_debrief_performance_pending = 1;
     EF_U16(0x00121e92u) = EF_U16(0x00121e90u);
-    if (CAMPAIGN_FREE_FLIGHT == 0u && g_world_grid_marker == 0u) {
+    if (g_reference_copy_mode == 0u && g_local_player == 0u) {
         guest_fn_ab74();
         build_marker_rects_f918(GROUP_LIST);
     }
@@ -105,8 +99,8 @@ void launch_group_mission_b1e0(void)
     clear_word_41eeda();
     refresh_all_widgets_a4c84();
     dump_lists_to_file_b3168(SAVE_NAME, GROUP_LIST, CAMPAIGN_NODES, CAMPAIGN_LISTS,
-                             (uint32_t)(int32_t)EF_S16(0x0041f320u), (uint32_t)(int32_t)CAMPAIGN_DAY,
-                             (uint32_t)(int32_t)CLOCK_HOURS, (uint32_t)(int32_t)CLOCK_MINUTES,
+                             (uint32_t)(int32_t)EF_S16(0x0041f320u), (uint32_t)(int32_t)g_campaign_day,
+                             (uint32_t)(int32_t)g_campaign_hour, (uint32_t)(int32_t)g_campaign_minute,
                              (uint32_t)(int32_t)g_campaign_orientation_kind);
     copy_last_token_abe44(SAVE_TOKEN);
     if (CAMPAIGN_SAVE_KEPT == 0u) {
@@ -131,11 +125,11 @@ void launch_group_mission_b1e0(void)
     g_map_sprite_sheet = 0;
     if (g_war_events != 0u)
         tail_jump_c3f80(g_war_events);
-    skip_tallies = SKIP_TALLIES;
-    MISSION_START_MINUTES = (uint32_t)(CLOCK_MINUTES + CLOCK_HOURS * 60 + 8 * 60);
+    skip_tallies = g_network_game;
+    g_campaign_start_minutes = (uint32_t)(g_campaign_minute + g_campaign_hour * 60 + 8 * 60);
     g_war_events = 0;
     g_debrief_first_slot = 0;
-    if (skip_tallies == 0u || g_world_grid_marker == 0u)
+    if (skip_tallies == 0u || g_local_player == 0u)
         count_side_tallies_9b668();
 
     for (index = 0; index < 8; index++) {
@@ -147,7 +141,7 @@ void launch_group_mission_b1e0(void)
         group = EF_U32(group + GROUP_NEXT);
     if (group == 0u)
         return;
-    if (CAMPAIGN_FREE_FLIGHT == 0u)
+    if (g_reference_copy_mode == 0u)
         copy_map_route(group);
     for (index = 0; index < (int16_t)EF_U8(group + GROUP_MEMBER_COUNT); index++) {
         ef_addr32 member = (uint32_t)((int32_t)index * MEMBER_SIZE);

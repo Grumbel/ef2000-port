@@ -21,15 +21,15 @@ static void copy_flag_bit(ef_addr32 record, uint32_t offset, uint32_t from, uint
 void notify_player_unit_6c3d0(void)
 {
     ef_addr32 player = g_current_object;
-    uint32_t type = EF_U8(g_world_grid_base + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
+    uint32_t type = EF_U8(g_group_table + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
     uint8_t kind;
     if (type != 2)
         return;
     kind = EF_U8(player + 0x16cu);
     if (kind == 1 || kind == 3) {
         player = g_current_object;
-        type = EF_U8(g_world_grid_base + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
-        transition_indexed_object_state(EF_S16(0x001f71c8u), type);
+        type = EF_U8(g_group_table + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
+        transition_indexed_object_state(g_current_unit_index, type);
     }
 }
 
@@ -38,10 +38,10 @@ void refresh_player_6c8e0(void)
 {
     uint8_t i;
     for (i = 0; i < 8; ++i)
-        scan_unit_contact_links_73500((int16_t)g_grid_secondary_selector);
+        scan_unit_contact_links_73500(g_current_unit_index);
     if (EF_U8(g_current_object + 0x141u) != 0)
-        hail_next_unit_73c38(EF_S16(0x001f71c8u));
-    clear_unit_flag_73d1c(EF_S16(0x001f71c8u));
+        hail_next_unit_73c38(g_current_unit_index);
+    clear_unit_flag_73d1c(g_current_unit_index);
 }
 
 /* 0x7104c, 87 bytes. Advance the state byte +0x16e of the player record. */
@@ -50,8 +50,8 @@ void advance_state_7104c(void)
     ef_addr32 player = g_current_object;
     uint8_t state = EF_U8(player + 0x16eu);
     if (state == 1) {
-        uint32_t value = EF_U8(g_world_grid_base + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x5fu);
-        guest_fn_7bc0(EF_S16(0x001f71c8u), value);
+        uint32_t value = EF_U8(g_group_table + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x5fu);
+        guest_fn_7bc0(g_current_unit_index, value);
         EF_U8(g_current_object + 0x16eu) = 2;
     } else if (state == 2 || state == 3) {
         update_approach_710a4();
@@ -84,7 +84,7 @@ uint8_t object_glyph_7fb9c(ef_addr32 object)
     if (EF_U8(object + 0x58u) != 0 || type == 5)
         return 0x26;
     if (type == 8)
-        return g_scene_control_code == 0x10 ? 0x26 : 0x43;
+        return g_view_mode == 0x10 ? 0x26 : 0x43;
     return 0x47;
 }
 
@@ -109,7 +109,7 @@ void reset_menu_80120(void)
 /* 0x81308, 74 bytes. Prepare the 0x28-byte block at 0x1fc980; returns its descriptor or 0. */
 uint32_t prepare_block_81308(void)
 {
-    if (g_mode_output_b == 0 || (uint8_t)device_state_is_4(0xb) != 0)
+    if (g_speech_on == 0 || (uint8_t)device_state_is_4(0xb) != 0)
         return 0;
     g_speech_buffer_remaining = 0x32000;
     guest_fn_b3fb0(0x001fc980u, 0, 0x28);
@@ -147,7 +147,7 @@ uint32_t play_queued_speech_81448(void)
     ef_addr32 destination;
     unsigned i;
 
-    if (g_mode_output_b == 0 || !device_state_is_2(SPEECH_CHANNEL))
+    if (g_speech_on == 0 || !device_state_is_2(SPEECH_CHANNEL))
         return 1;
 
     if (g_combined_speech_sample != 0)
@@ -186,10 +186,10 @@ uint32_t play_queued_speech_81448(void)
 /* 0x8160c, 111 bytes. */
 void trigger_sound_8160c(uint16_t index)
 {
-    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
     if (player == 0 || (EF_U8(player + 0x24u) & 0x10u) || index == 0xffffu)
         return;
-    if (EF_U8(0x0021454au) != 0 || g_mode_output_b == 0 || g_mode_output_c == 0)
+    if (EF_U8(0x0021454au) != 0 || g_speech_on == 0 || g_mode_output_c == 0)
         return;
     if ((uint8_t)device_state_is_4(0xc) != 0)
         return;

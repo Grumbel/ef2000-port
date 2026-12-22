@@ -141,7 +141,7 @@ void update_player_controls_819b0(void)
         g_player_left_brake = 1.0;
     }
 
-    if (g_flight_control_mode == 1 && g_player_trim_state >= 0.75) {
+    if (g_flight_control_mode == 1 && g_player_damage >= 0.75) {
         g_player_roll_input *= 0.5;
         g_player_pitch_input *= 0.75;
         g_player_roll_input += aircraft->pitch_trim_up ? 0.1 : -0.1;

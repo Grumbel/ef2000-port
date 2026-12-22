@@ -218,16 +218,12 @@ void mpTargetListSelected(ef_addr32 widget)
 }
 
 /* Planner state used by mpNextAssign. */
-#define PLANNER_MODE           0x001a53dcu /* 3 assignment, 5 tactical target */
-#define PLANNER_PANEL_X        0x0041eee6u
-#define PLANNER_PANEL_Y        0x0041eee8u
 #define PLANNER_TARGET_KIND    0x001a559au
 #define PLANNER_TACTICAL_RECORD 0x001a5506u
 #define PLANNER_TACTICAL_ENTRY 0x001a5533u
 #define PLANNER_TACTICAL_PAGE  0x001a550eu
 #define PLANNER_ASSIGNMENT_PAGE 0x001a5542u
 #define CAMERA_YAW             0x0019e5a7u
-
 
 
 /* Position of entry INDEX (21-byte entries at dword +0x2c) of RECORD, as
@@ -273,23 +269,23 @@ static void draw_preview_corners(int32_t x, int32_t y)
  * preview box gets its corner brackets. */
 void mpNextAssign(void)
 {
-	int32_t panel_x = EF_S16(PLANNER_PANEL_X);
-	int32_t panel_y = EF_S16(PLANNER_PANEL_Y);
+	int32_t panel_x = g_map_marker_y_offset;
+	int32_t panel_y = g_map_marker_x_offset;
 	int32_t x = 0, y = 0, height = 0, t;
 	uint16_t heading = 0;
 	int16_t page = 0;
 	uint8_t kind;
 
 	reset_view_c4105();
-	if (EF_U8(PLANNER_MODE) != 3u && EF_U8(PLANNER_MODE) != 5u)
+	if (g_planner_mode != 3u && g_planner_mode != 5u)
 		return;
-	if (EF_U8(PLANNER_MODE) == 3u && g_assignment_selected_record == 0u
+	if (g_planner_mode == 3u && g_assignment_selected_record == 0u
 		&& g_assignment_target_record == 0u)
 		return;
-	if (EF_U8(PLANNER_MODE) == 5u && EF_U32(PLANNER_TACTICAL_RECORD) == 0u)
+	if (g_planner_mode == 5u && EF_U32(PLANNER_TACTICAL_RECORD) == 0u)
 		return;
 
-	if (EF_U8(PLANNER_MODE) == 3u) {
+	if (g_planner_mode == 3u) {
 		ef_addr32 record = g_assignment_selected_record;
 		if (record != 0u) {
 			planner_entry_position(record, g_assignment_current_byte,
@@ -301,7 +297,7 @@ void mpNextAssign(void)
 		}
 		page = EF_S16(PLANNER_ASSIGNMENT_PAGE);
 	}
-	if (EF_U8(PLANNER_MODE) == 5u) {
+	if (g_planner_mode == 5u) {
 		ef_addr32 record = EF_U32(PLANNER_TACTICAL_RECORD);
 		planner_entry_position(record, EF_U8(PLANNER_TACTICAL_ENTRY),
 			&x, &height, &y);
@@ -328,18 +324,17 @@ void mpNextAssign(void)
 
 	kind = EF_U8(PLANNER_TARGET_KIND);
 	render_page_9e0c4((uint32_t)(int32_t)page, 0,
-		((kind == 2u || kind == 1u) && EF_U8(PLANNER_MODE) == 3u) ? 0xffce0000u : 0u, 0);
+		((kind == 2u || kind == 1u) && g_planner_mode == 3u) ? 0xffce0000u : 0u, 0);
 
-	if (g_assignment_selected_record == 0u && EF_U8(PLANNER_MODE) == 3u
+	if (g_assignment_selected_record == 0u && g_planner_mode == 3u
 		&& EF_U8(PLANNER_TARGET_KIND) == 3u)
 		set_ranges_4d5f0();
 	renderer_finish_queue_c4167();
-	if (EF_U8(PLANNER_MODE) == 3u)
+	if (g_planner_mode == 3u)
 		draw_preview_corners(panel_x, panel_y);
 }
 
 /* Waypoint height graph of the planner. */
-#define SPRITE_SHEET           0x00126570u /* dword: 640-byte-wide sprite sheet */
 #define WP_HEIGHT_ZOOM         0x001a55a1u /* 0 = 500 units per pixel, else 10 */
 #define WP_HEIGHTS             0x001a560au /* int32 per waypoint */
 #define WP_TYPES               0x001a5672u /* byte per waypoint */
@@ -358,7 +353,7 @@ void mpNextAssign(void)
 /* Address of the sprite at the (x, y) pair POS, DX bytes further right. */
 static ef_addr32 sheet_sprite(ef_addr32 pos, int32_t dx)
 {
-	return EF_U32(SPRITE_SHEET) + EF_S16(pos + 2u) * SHEET_STRIDE + EF_S16(pos) + dx;
+	return g_map_sprite_sheet + EF_S16(pos + 2u) * SHEET_STRIDE + EF_S16(pos) + dx;
 }
 
 /* Graph row of waypoint I's height. */
@@ -445,7 +440,7 @@ static void reset_planner_state(void)
 	g_route_speed = 0x1e0;
 	g_assignment_current_byte = 0;
 	g_target_list_changed = 1;
-	EF_U8(PLANNER_MODE) = 1;
+	g_planner_mode = 1;
 	g_map_mode = 0;
 	g_ewr_overlay_mode = 0;
 	EF_U8(0x001a559eu) = 0;
@@ -599,8 +594,6 @@ void mpSetWindows(void)
 #define PLANNER_TARGET_COUNT  0x001a5541u /* byte: rows in "mp_target_list" */
 #define TARGET_KIND_NAMES     0x0013315cu /* dword string per target code */
 #define VIEW_TARGET           0x0019e5c1u /* int32[3], like g_key_view_eye */
-#define VIEW_PITCH            0x0019e5cdu /* word */
-#define VIEW_ROLL             0x0019e5cfu /* word */
 #define VIEW_EYE_FAR          (-300000)
 
 /* Shape name for a target kind without a map record, 0 for none. */
@@ -645,14 +638,14 @@ void fill_target_list_4d668(void)
 	g_camera_view_subject = 0;
 	g_aid_camera_object = 0;
 	call_32c04_182afc();
-	EF_U16(VIEW_PITCH) = 0x4000;
+	g_camera_view_angles.pitch = 0x4000;
 	g_key_view_eye[0] = 0;
 	g_key_view_eye[1] = VIEW_EYE_FAR;
 	g_key_view_eye[2] = 0;
-	EF_S32(VIEW_TARGET) = 0;
+	g_camera_view_target[0] = 0;
 	EF_S32(VIEW_TARGET + 4u) = VIEW_EYE_FAR;
 	EF_S32(VIEW_TARGET + 8u) = 0;
-	EF_U16(VIEW_ROLL) = 0;
+	g_camera_view_angles.roll = 0;
 	g_sam_coverage_width = 0x2000;
 
 	if (g_assignment_selected_record != 0) {
@@ -700,7 +693,6 @@ void fill_target_list_4d668(void)
 #define PLANNER_TACTICAL_SLOTS 0x001a550au /* dword: record of the take-off slots */
 #define ATC_SLOT_TIMES       0x001a5736u /* 10 entries of 9 bytes: 0, hour, minute */
 #define ATC_SLOT_COUNTS      0x001a571au /* 4 words */
-#define MISSION_START_HOUR   0x001379a0u /* word, see 0xb54d0 */
 #define TIME_TEXT            0x00184e94u /* "%02d:%02d" */
 
 static ef_addr32 atc_slot_entry(uint8_t slot)
@@ -740,14 +732,14 @@ void fill_atc_list_4fa64(void)
 	g_camera_view_subject = 0;
 	g_aid_camera_object = 0;
 	guest_fn_2fbc4_r(0x00184e88u); /* "MP_TARGET" */
-	EF_U16(VIEW_ROLL) = 0;
+	g_camera_view_angles.roll = 0;
 	g_key_view_eye[2] = 0;
 	g_key_view_eye[0] = 0;
 	g_key_view_eye[1] = VIEW_EYE_FAR;
 	EF_S32(VIEW_TARGET + 8u) = 0;
-	EF_S32(VIEW_TARGET) = 0;
+	g_camera_view_target[0] = 0;
 	EF_S32(VIEW_TARGET + 4u) = VIEW_EYE_FAR;
-	EF_U16(VIEW_PITCH) = 0x4000;
+	g_camera_view_angles.pitch = 0x4000;
 	g_sam_coverage_width = 0x800;
 	g_sam_coverage_range = 0xffff;
 	tally_roster_kinds_50658();
@@ -794,7 +786,7 @@ void fill_atc_list_4fa64(void)
 		minutes = EF_U8(entry + 2u);
 		add_float_time_4fdf4(ef_guest_address(&hours), ef_guest_address(&minutes),
 			g_route_total_hours);
-		if ((int16_t)hours >= EF_S16(MISSION_START_HOUR) + 8) {
+		if ((int16_t)hours >= g_campaign_hour + 8) {
 			guest_sprintf_a4342(ef_guest_address(buf), 0x00184ea8u, /* "*%02d:%02d*" */
 				(int32_t)(int16_t)hours, (int32_t)(int16_t)minutes);
 			g_atc_slot_flights[slot] = -1;
@@ -804,7 +796,7 @@ void fill_atc_list_4fa64(void)
 		}
 		show_widget_a7588(row, ef_guest_address(buf));
 
-		weather_hour = (int16_t)(EF_U8(entry + 1u) - EF_U16(MISSION_START_HOUR));
+		weather_hour = (int16_t)(EF_U8(entry + 1u) - (uint16_t)g_campaign_hour);
 		if (weather_hour > 9)
 			weather_hour = 9;
 		row = atc_row_widget(list, buf, 0x00184e84u, slot); /* "w%d" */
@@ -819,7 +811,6 @@ void fill_atc_list_4fa64(void)
 	g_atc_selected_slot = 0x14;
 }
 
-#define PLANNER_FLIGHT_CURSOR 0x001a5598u /* byte, 0..15 */
 #define PLANNER_FLIGHT_STATE  0x001a5510u /* byte per flight */
 
 static int widget_named(ef_addr32 widget, ef_addr32 name)
@@ -895,14 +886,14 @@ void mpUpdateMap(ef_addr32 widget)
 	g_atc_selected_slot = 0x14;
 
 	if (widget_named(widget, MP_STRIKE)) {
-		EF_U8(PLANNER_MODE) = 1;
+		g_planner_mode = 1;
 		open_planner_widget(MP_STRIKE_LIST);
 		open_planner_widget(MP_MAP);
 		open_planner_widget(MP_MAP_OPTIONS);
 		open_planner_widget(MP_STRIKE_INFO);
 	}
 	if (widget_named(widget, MP_BASE)) {
-		EF_U8(PLANNER_MODE) = 2;
+		g_planner_mode = 2;
 		open_planner_widget(MP_BASE_SET);
 		open_planner_widget(MP_BASE_FLIGHTS);
 		open_planner_widget(MP_MAP);
@@ -914,7 +905,7 @@ void mpUpdateMap(ef_addr32 widget)
 		fill_button_widgets_4f7d0();
 	}
 	if (widget_named(widget, MP_TARGETS)) {
-		EF_U8(PLANNER_MODE) = 3;
+		g_planner_mode = 3;
 		fill_target_list_4d668();
 		open_planner_widget(MP_ASSIGN_TARG);
 		open_planner_widget(MP_TARGET_VIEW);
@@ -928,18 +919,18 @@ void mpUpdateMap(ef_addr32 widget)
 		}
 		/* Advance to the next flight in state 3 or 4; there must be one. */
 		if (g_tactical_reset_mode == 1u) {
-			EF_U8(PLANNER_FLIGHT_CURSOR) = 0xff;
+			g_planner_flight_cursor = 0xff;
 			do {
-				++EF_U8(PLANNER_FLIGHT_CURSOR);
-				if (EF_U8(PLANNER_FLIGHT_CURSOR) >= 16u)
-					EF_U8(PLANNER_FLIGHT_CURSOR) = 0;
-			} while (EF_U8(PLANNER_FLIGHT_STATE + EF_U8(PLANNER_FLIGHT_CURSOR)) != 3u
-			         && EF_U8(PLANNER_FLIGHT_STATE + EF_U8(PLANNER_FLIGHT_CURSOR)) != 4u);
+				++g_planner_flight_cursor;
+				if (g_planner_flight_cursor >= 16u)
+					g_planner_flight_cursor = 0;
+			} while (EF_U8(PLANNER_FLIGHT_STATE + g_planner_flight_cursor) != 3u
+			         && EF_U8(PLANNER_FLIGHT_STATE + g_planner_flight_cursor) != 4u);
 		}
 		fill_selection_dialog_4db60();
 	}
 	if (widget_named(widget, MP_WP)) {
-		EF_U8(PLANNER_MODE) = 4;
+		g_planner_mode = 4;
 		open_planner_widget(MP_WP_SET);
 		open_planner_widget(MP_WP_HEIGHTS);
 		open_planner_widget(MP_HEIGHT_OPTS);
@@ -948,7 +939,7 @@ void mpUpdateMap(ef_addr32 widget)
 		update_route_summary_4ec70();
 	}
 	if (widget_named(widget, MP_ATC)) {
-		EF_U8(PLANNER_MODE) = 5;
+		g_planner_mode = 5;
 		open_planner_widget(MP_ATC_SET);
 		list = find_named_or_abort_a46cc(MP_ATC_LIST);
 		activate_widget_a4cb4(EF_U8(list + 0x10u));
@@ -978,7 +969,7 @@ static uint8_t record_side(ef_addr32 record)
 {
 	uint8_t kind = EF_U8(record + 0x0bu);
 
-	if (g_frontend_connection_mode == 3u && g_world_grid_marker == 0) {
+	if (g_frontend_connection_mode == 3u && g_local_player == 0) {
 		if ((uint16_t)group_flag_negative_cc1ac(0, kind, SIDE_GROUP_HEAD) != 0)
 			return 0;
 		if ((uint16_t)group_flag_zero_cc1ec(0, kind, SIDE_GROUP_HEAD) == 0)
@@ -1013,7 +1004,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 	uint8_t planned;
 	uint8_t i, j;
 
-	EF_U8(g_grid_adjacency_base + (uint32_t)((int32_t)owner * 17)) = 1;
+	EF_U8(g_group_routes + (uint32_t)((int32_t)owner * 17)) = 1;
 	for (i = 0; i < EF_U8(record + 0x12u); ++i) {
 		ef_addr32 flight = EF_U32(record + 0x13u) + (uint32_t)i * FLIGHT_SIZE;
 		int32_t x = (int32_t)(cell_position(flight + 0x08u, flight + 0x14u, centre) << 8);

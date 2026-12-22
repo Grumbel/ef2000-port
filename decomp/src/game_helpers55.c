@@ -11,7 +11,7 @@
 void step_activity_slot_8654(uint8_t group, uint8_t slot)
 {
     ef_addr32 entry = EF_U32(g_route_roster + (uint32_t)group * 0x22u + 0x16u) + (uint32_t)slot * 0x38u;
-    ef_addr32 rec = g_world_grid_base + (uint32_t)(EF_S32(entry + 0x1eu) >> 16) * 0xcau;
+    ef_addr32 rec = g_group_table + (uint32_t)(EF_S32(entry + 0x1eu) >> 16) * 0xcau;
 
     if (EF_U8(rec + 0x20u) == 0) {
         uint8_t kind = EF_U8(rec + 0x1au);

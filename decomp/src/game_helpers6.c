@@ -23,7 +23,7 @@ uint32_t unit_slot_value_7556c(int16_t unit_id)
 
     if (unit == 0)
         return 0;
-    if (g_runtime_input_word_b == EF_U16(unit + 0x28u)) {
+    if ((uint16_t)g_active_group == EF_U16(unit + 0x28u)) {
         if (unit + 0x2bu != 0)
             return EF_U32(unit + 0x3fu);
         slot = EF_U8(unit + 0x2au);
@@ -92,7 +92,7 @@ void alloc_buffers_7b3c8(void)
 /* 0x7eec4, 50 bytes. */
 void reset_menu_7eec4(void)
 {
-    ef_addr32 menu = g_ui_control_table;
+    ef_addr32 menu = g_effect_samples;
 
     EF_U8(0x001f9094u) = 0;
     EF_U8(0x001f9098u) = 0;
@@ -104,16 +104,16 @@ void reset_menu_7eec4(void)
 /* 0x802e0, 52 bytes. */
 void show_menu_item_802e0(int16_t item)
 {
-    if (g_mode_output_a == 0 || item == 0x47)
+    if (g_sound_effects_on == 0 || item == 0x47)
         return;
     ui_dispatch_indexed_control(0xa, (int32_t)item, 0,
-                                (int32_t)get_high_word_d771c(EF_U32(g_ui_control_table + (uint32_t)((int32_t)item * 4))));
+                                (int32_t)get_high_word_d771c(EF_U32(g_effect_samples + (uint32_t)((int32_t)item * 4))));
 }
 
 /* 0x80314, 62 bytes. */
 void show_menu_item_80314(void)
 {
-    if (g_mode_output_a == 0 || EF_U32(0x0012b07cu) == 0)
+    if (g_sound_effects_on == 0 || EF_U32(0x0012b07cu) == 0)
         return;
     if ((guest_fn_d7594(0xd) & 0xffu) == 0)
         return;
@@ -125,7 +125,7 @@ ef_addr32 find_entry_815b4(ef_addr32 key)
 {
     uint32_t i;
 
-    if (g_mode_output_b == 0)
+    if (g_speech_on == 0)
         return 0;
     for (i = 0; (int32_t)i < 0x40; i += 8u) {
         if (EF_U16(key) == EF_U16(0x0012b16au + i) && EF_U16(key + 2u) == EF_U16(0x0012b168u + i))
@@ -178,9 +178,9 @@ void reset_flags_85b70(void)
 /* 0x880c8, 53 bytes. Run 878c8 for every ring node of kind 1. */
 void process_ring_880c8(void)
 {
-    ef_addr32 node = EF_U32(g_ui_linked_list_head + 0x34u);
+    ef_addr32 node = EF_U32(g_object_list_head + 0x34u);
 
-    while (node != g_ui_linked_list_sentinel) {
+    while (node != g_object_list_end) {
         ef_addr32 next = EF_U32(node + 0x34u);
 
         if (EF_U8(node + 0x42u) == 1u)
@@ -234,7 +234,7 @@ void maybe_retarget_8d554(int16_t unit_id)
 
     if (unit == 0 || EF_U8(unit + 0x16cu) != 0xe)
         return;
-    if (EF_U16(unit + 0x18u) != (uint16_t)g_world_grid_marker && EF_S16(unit + 0x18u) != 0xff)
+    if (EF_U16(unit + 0x18u) != (uint16_t)g_local_player && EF_S16(unit + 0x18u) != 0xff)
         return;
     park_on_carrier_725dc(unit_id);
 }

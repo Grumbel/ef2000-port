@@ -18,7 +18,7 @@ void put_screen_rows_eb050(uint32_t x, uint32_t y, uint32_t width, uint32_t rows
         return;
     do {
         guest_fn_e9a24(width & 0xffffu, buf, dst);
-        dst += g_small_glyph_stride;
+        dst += g_raster_pitch;
         (*rowsSlot)--;
         buf += width & 0xffffu;
     } while ((uint16_t)*rowsSlot > 0u);
@@ -35,7 +35,7 @@ void get_screen_rows_eb1f0(uint32_t x, uint32_t y, uint32_t width, uint32_t rows
         return;
     do {
         guest_fn_e9a24(width & 0xffffu, dst, buf);
-        dst += g_small_glyph_stride;
+        dst += g_raster_pitch;
         (*rowsSlot)--;
         buf += width & 0xffffu;
     } while ((uint16_t)*rowsSlot > 0u);

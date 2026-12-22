@@ -20,7 +20,7 @@
 
 static uint16_t grid_cell_key(ef_addr32 object)
 {
-    return EF_U16(g_world_grid_base + GRID_RECORD_SIZE * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL)
+    return EF_U16(g_group_table + GRID_RECORD_SIZE * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL)
                   + GRID_RECORD_KEY);
 }
 
@@ -35,7 +35,7 @@ uint8_t check_current_object_relation(void)
 
     if (target == 0)
         return 0;
-    if ((int32_t)EF_U16(target + OBJECT_SELECTOR) != (int32_t)(int16_t)g_grid_secondary_selector)
+    if ((int32_t)EF_U16(target + OBJECT_SELECTOR) != g_current_unit_index)
         return 0;
     if (grid_cell_key(target) == grid_cell_key(g_current_object))
         return 0;

@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -17,14 +18,12 @@
 #define UNIT_STATIONS 0x19bu /* 3-byte stations, the first byte is the store kind */
 #define STATION_SIZE 3u
 
-#define CURRENT_TARGET EF_S16(0x001f71cau)
 #define LINK_CHECKED EF_U16(0x00127dc4u)
 #define TYPE_LINKED(type) EF_U8(0x00128636u + (uint32_t)(type) * 0xe5u)
 #define TYPE_RANGE(type) EF_U32(0x0012863fu + (uint32_t)(type) * 0xe5u) /* kilometres */
 #define LINK_AZIMUTH 0.5235987756
 #define LINK_ELEVATION 1.0471975512
 
-#define FLIGHTS EF_U32(0x0019bb58u)
 #define FLIGHT_SIZE 0xcau
 #define FLIGHT_KIND 0x19u   /* byte */
 #define FLIGHT_TASK 0x1bu   /* byte */
@@ -34,15 +33,10 @@
 #define TASK_ATTACK 0xdu
 #define TASK_SEAD 7u
 
-#define PLAYER_MISSION EF_U16(0x00125835u)
-#define NETWORK_MODE EF_U8(0x00125839u)
-#define GAME_MODE EF_U8(0x00125846u)
 #define GAME_MODE_CAMPAIGN_MISSION 3u
 #define HARD_TARGETS EF_U8(0x001357c8u)
-#define SKILL EF_U8(0x001264e2u)
 
 /* Per group the units to report, one row of 8 words per group. */
-#define GROUP_COUNT EF_S16(0x001a53c0u)
 #define GROUP_LENGTH(i) EF_S16(0x001a53b0u + (uint32_t)((int32_t)(i) * 2))
 #define GROUP_UNIT(i, j) EF_U16(0x001a52b0u + (uint32_t)((int32_t)(i) * 16) + (uint32_t)((int32_t)(j) * 2))
 #define BOMBS_DROPPED(j) EF_U8(0x0019b96cu + (uint32_t)(int32_t)(j))
@@ -78,7 +72,7 @@ static void count_releases(ef_addr32 unit, uint32_t counters)
 	int16_t i;
 	int16_t j;
 
-	for (i = 0; i < GROUP_COUNT; i++)
+	for (i = 0; i < g_match_group_count; i++)
 		for (j = 0; j < GROUP_LENGTH(i); j++)
 			if (GROUP_UNIT(i, j) == EF_U16(unit + UNIT_GROUP))
 				EF_U8(counters + (uint32_t)(int32_t)j)++;
@@ -86,7 +80,7 @@ static void count_releases(ef_addr32 unit, uint32_t counters)
 
 static int reports_releases(void)
 {
-	return NETWORK_MODE == 1u && HARD_TARGETS == 0u;
+	return g_custom_player_mode == 1u && HARD_TARGETS == 0u;
 }
 
 /* 0x294ec, 1025 bytes. Let unit INDEX (AX) fire at its target: note when
@@ -112,9 +106,9 @@ void fire_unit_weapons_294ec(int16_t index)
 	if (target == 0u)
 		return;
 
-	if (CURRENT_TARGET >= 0 && EF_U16(unit + UNIT_TARGET) == (uint16_t)CURRENT_TARGET &&
+	if (g_watched_unit >= 0 && EF_U16(unit + UNIT_TARGET) == (uint16_t)g_watched_unit &&
 	    TYPE_LINKED(EF_U8(unit + UNIT_TYPE)) != 0u &&
-	    check_unit_link_candidate_73210(EF_S16(unit + UNIT_ID), CURRENT_TARGET,
+	    check_unit_link_candidate_73210(EF_S16(unit + UNIT_ID), g_watched_unit,
 	                                    (double)(int32_t)(TYPE_RANGE(EF_U8(unit + UNIT_TYPE)) * 1000u), 0.0, 0.0,
 	                                    LINK_AZIMUTH, LINK_ELEVATION, EF_U8(unit + UNIT_LINK_MODE)) != 0u)
 		LINK_CHECKED = 1u;
@@ -131,8 +125,8 @@ void fire_unit_weapons_294ec(int16_t index)
 				draw_object_entries_46168((uint32_t)(int32_t)index, EVENT_GUIDED, 0u, 0u, 0u);
 			if (store_kind(unit, slot) == STORE_RETARDED)
 				draw_object_entries_46168((uint32_t)(int32_t)index, EVENT_RETARDED, 0u, 0u, 0u);
-			flight = FLIGHTS + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE);
-			if (PLAYER_MISSION == EF_U16(flight + FLIGHT_MISSION) && GAME_MODE == GAME_MODE_CAMPAIGN_MISSION) {
+			flight = g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE);
+			if ((uint16_t)g_player_mission_group == EF_U16(flight + FLIGHT_MISSION) && g_frontend_connection_mode == GAME_MODE_CAMPAIGN_MISSION) {
 				task = EF_U8(flight + FLIGHT_TASK);
 				kind = store_kind(unit, slot);
 				if ((task == TASK_STRIKE || task == TASK_NONE || task == TASK_ATTACK) &&
@@ -141,7 +135,7 @@ void fire_unit_weapons_294ec(int16_t index)
 					if (reports_releases())
 						send_object_code_4b(EF_S16(unit + UNIT_GROUP));
 				}
-				if (EF_U8(FLIGHTS + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_TASK) ==
+				if (EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_TASK) ==
 				        TASK_SEAD &&
 				    store_kind(unit, slot) == STORE_ANTI_RADAR) {
 					count_releases(unit, 0x0019b966u);
@@ -154,11 +148,11 @@ void fire_unit_weapons_294ec(int16_t index)
 
 	if (slot != NO_SLOT)
 		return;
-	cone = SKILL < SKILL_HARD ? GUN_CONE_EASY : GUN_CONE_HARD;
+	cone = g_combat_skill_level < SKILL_HARD ? GUN_CONE_EASY : GUN_CONE_HARD;
 	if (abs_double_b427c(TARGET_BEARING) >= cone)
 		return;
 	if (object_kind_is_eligible(
-		    EF_U8(FLIGHTS + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_KIND)) == 0u)
+		    EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_KIND)) == 0u)
 		return;
 	if (!((double)GUN_RANGE * 2.4384 >= TARGET_RANGE))
 		return;

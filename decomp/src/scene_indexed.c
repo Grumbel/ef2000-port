@@ -34,8 +34,8 @@ uint32_t classify_object_percentage(uint8_t percentage)
 uint8_t object_uses_secondary_grid(int16_t index)
 {
     if (lookup_filtered_indexed_object(index) == 0) { return 0; }
-    if (index == (int16_t)(g_grid_secondary_selector >> 16)) { return 1; }
-    if (g_world_grid_mode != 0) {
+    if (index == g_watched_unit) { return 1; }
+    if (g_network_game != 0) {
         for (unsigned i = 0; i < g_external_grid_count; ++i) {
             int16_t matched = (int16_t)(g_grid_external_probes[i].object_index_packed >> 16);
             if (index == matched) { return 1; }
@@ -90,7 +90,7 @@ uint8_t indexed_object_has_grid_link(int16_t index)
 
     const ef_linked_object *object = (const ef_linked_object *)ef_guest_memory_ptr(object_address);
     int16_t grid_index = (int16_t)(object->grid_index_packed >> 16);
-    ef_addr32 grid_address = g_world_grid_base + (ef_addr32)(int32_t)grid_index * 0xcau;
+    ef_addr32 grid_address = g_group_table + (ef_addr32)(int32_t)grid_index * 0xcau;
     ef_world_grid_cell *grid = (ef_world_grid_cell *)ef_guest_memory_ptr(grid_address);
 
     if (grid->detail_mode == 11) {

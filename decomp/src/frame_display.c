@@ -32,8 +32,8 @@ extern uint8_t g_palette_flash_level;
 #ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_palette_index_x;
-extern int16_t g_palette_index_y;
+extern int16_t g_view_pitch;
+extern int16_t g_view_roll;
 #endif
 
 #ifndef EF_DECOMP_NATIVE
@@ -75,10 +75,10 @@ void update_frame_display(void)
     }
 
     select_frame_palette();
-    (void)update_screen_palette_76370((uint32_t)(int32_t)g_palette_index_x,
-                                     (uint32_t)(int32_t)g_palette_index_y);
+    (void)update_screen_palette_76370((uint32_t)(int32_t)g_view_pitch,
+                                     (uint32_t)(int32_t)g_view_roll);
     update_cockpit_frame();
-    draw = g_scene_display_entries[g_scene_control_code].draw;
+    draw = g_scene_display_entries[g_view_mode].draw;
     if (draw != 0u)
         guest_callptr0_x(draw);
     guest_callptr0_x(g_frame_overlay_hook);
@@ -94,7 +94,7 @@ static int32_t palette_midpoint(int32_t lower, int32_t upper)
 /* 0x759b8, 714 bytes. Select the scene palette and apply the cloud remap. */
 void select_frame_palette(void)
 {
-    int32_t position = (int32_t)(0u - (uint32_t)g_scene_gate_limit);
+    int32_t position = (int32_t)(0u - (uint32_t)g_camera_height);
     int32_t upper = 1;
     int32_t lower, midpoint, cloud;
     int32_t intensity = 0;

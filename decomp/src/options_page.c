@@ -55,12 +55,7 @@
 #define OPTIONS_PICTURE_ERROR 0x00186240u
 
 /* Sound driver state behind the volume wrappers. */
-#define SFX_DRIVER_READY EF_U8(0x0015bac4u)
 #define SFX_DRIVER_HANDLE EF_U32(0x00420e0cu)
-#define MIDI_DRIVER_READY EF_U8(0x0015b968u)
-#define MIDI_DRIVER_HANDLE EF_U32(0x00420a6cu)
-#define AIL_TRACE_ENABLED EF_U32(0x0017d2c8u)
-#define AIL_TRACE_STREAM EF_U32(0x004dd620u)
 
 /* The original's double constants, stored to the last bit as they are. */
 #define JOYSTICK_SLIDER_SCALE 0.1212121212121212 /* 0x1861d4 */
@@ -121,11 +116,11 @@ uint32_t trace_call_102acc(uint32_t driver)
 {
     uint32_t result;
 
-    if (AIL_TRACE_ENABLED == 1u)
-        guest_fn_bc400(AIL_TRACE_STREAM, 0x00193f1cu, driver);
+    if (g_ail_trace_enabled == 1u)
+        guest_fn_bc400(g_ail_trace_stream, 0x00193f1cu, driver);
     result = guest_fn_1069c8(driver);
-    if (AIL_TRACE_ENABLED == 1u)
-        guest_fn_bc400(AIL_TRACE_STREAM, 0x00193914u, result);
+    if (g_ail_trace_enabled == 1u)
+        guest_fn_bc400(g_ail_trace_stream, 0x00193914u, result);
     return result;
 }
 
@@ -134,18 +129,18 @@ uint32_t trace_call_1033fc(uint32_t driver)
 {
     uint32_t result;
 
-    if (AIL_TRACE_ENABLED == 1u)
-        guest_fn_bc400(AIL_TRACE_STREAM, 0x00194378u, driver);
+    if (g_ail_trace_enabled == 1u)
+        guest_fn_bc400(g_ail_trace_stream, 0x00194378u, driver);
     result = guest_fn_114318(driver);
-    if (AIL_TRACE_ENABLED == 1u)
-        guest_fn_bc400(AIL_TRACE_STREAM, 0x00193914u, result);
+    if (g_ail_trace_enabled == 1u)
+        guest_fn_bc400(g_ail_trace_stream, 0x00193914u, result);
     return result;
 }
 
 /* 0xd73f0, 37 bytes. Sound effect volume of the open driver, else 0. */
 uint32_t sfx_volume_d73f0(void)
 {
-    if (SFX_DRIVER_READY == 0u)
+    if (g_sfx_driver_ready == 0u)
         return 0u;
     return trace_call_102acc(SFX_DRIVER_HANDLE);
 }
@@ -153,7 +148,7 @@ uint32_t sfx_volume_d73f0(void)
 /* 0xd7418, 63 bytes. Set the sound effect volume (0..127) and remember it. */
 void set_sfx_volume_d7418(int32_t volume)
 {
-    if (SFX_DRIVER_READY == 0u || volume > 0x7f || volume < 0)
+    if (g_sfx_driver_ready == 0u || volume > 0x7f || volume < 0)
         return;
     trace_call_102a98(SFX_DRIVER_HANDLE, (uint32_t)volume);
     g_ui_status_flag_a = (uint8_t)volume;
@@ -162,9 +157,9 @@ void set_sfx_volume_d7418(int32_t volume)
 /* 0xd5ffc, 37 bytes. Music volume of the open driver, else 0. */
 uint32_t music_volume_d5ffc(void)
 {
-    if (MIDI_DRIVER_READY == 0u)
+    if (g_midi_driver_ready == 0u)
         return 0u;
-    return trace_call_1033fc(MIDI_DRIVER_HANDLE);
+    return trace_call_1033fc(g_midi_driver);
 }
 
 /* 0x80354, 16 bytes. Sound effect volume while sound effects are enabled. */

@@ -17,10 +17,10 @@ static void position_edit_caret(ef_view_entry *entry, int16_t origin, int16_t le
     int32_t end;
 
     g_pointer_x = (int16_t)x;
-    end = g_pointer_x + g_selected_entry_field21;
+    end = g_pointer_x + g_cursor_width;
     if (end >= right) {
         entry->edit_x = (uint16_t)(entry->edit_x - (end - right));
-        g_pointer_x = (int16_t)(right - g_selected_entry_field21);
+        g_pointer_x = (int16_t)(right - g_cursor_width);
     } else if (clamp_left && g_pointer_x < left) {
         entry->edit_x = (uint16_t)(entry->edit_x + (left - g_pointer_x));
         g_pointer_x = left;

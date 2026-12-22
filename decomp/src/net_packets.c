@@ -7,8 +7,6 @@
 
 /* Network packet reader state. */
 #define NET_READ_DEPTH   0x00127dbcu /* word: nesting of get_net_data_581b0 */
-#define NET_SLOT_LIST    0x00136b74u /* dword: pointer to the slot numbers */
-#define NET_SLOT_COUNT   0x00136b78u /* dword: pointer to the slot count byte */
 #define NET_SLOTS        0x00135878u /* 32-byte slots: +0 header, +4 packet data */
 #define NET_SENDER       0x001a6668u /* byte: sender of the packets being read */
 #define NET_STOP         0x001a6669u /* byte: stop reading this slot */
@@ -110,8 +108,8 @@ void get_net_data_581b0(void)
         ui_report_missing_record(NET_LOST_MESSAGE);
     recompute_total_a4030();
 
-    for (index = 0; (int16_t)index < (int16_t)EF_U8(EF_U32(NET_SLOT_COUNT)); index++) {
-        slot = EF_U8(EF_U32(NET_SLOT_LIST) + (uint32_t)(int32_t)(int16_t)index);
+    for (index = 0; (int16_t)index < (int16_t)EF_U8(g_session_id_count_ptr); index++) {
+        slot = EF_U8(g_session_id_list + (uint32_t)(int32_t)(int16_t)index);
         header = EF_U32(NET_SLOTS + 32u * slot);
         if (EF_U16(header + 7u) != 0u)
             continue;

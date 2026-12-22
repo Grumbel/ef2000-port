@@ -127,7 +127,7 @@ void draw_symbol_line(int16_t colour, int16_t x0, int16_t y0, int16_t x1, int16_
 void restore_designator_zoom(void)
 {
     update_view_scale_dc314();
-    g_view_page_counter = g_saved_view_page_counter;
+    g_view_scale_shift = g_saved_view_scale_shift;
 }
 
 /* 0x83b9c, 116 bytes. Frame of the field of view. */

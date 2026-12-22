@@ -17,7 +17,6 @@
 
 /* Text handler (0xa0b5c for page texts), called with a kind and the
  * script position of the opcode's operands. */
-#define TEXT_HANDLER     EF_U32(0x00417178u)
 #define TEXT_HANDLER_PAGE 0x000a0b5cu
 #define PAGE_HOOK_POINTS EF_U32(0x00132ae4u)
 #define PAGE_HOOK_PAIR   EF_U32(0x00132ae8u)
@@ -36,7 +35,6 @@
 #define RESUME_A         EF_U16(0x00417150u)
 #define RESUME_B         EF_U16(0x00417152u)
 
-#define SCRIPT_STOP      EF_U8(0x00132ac2u)
 #define SCRIPT_STATE     EF_U8(0x00132ac3u)
 #define SAVED_VALUE      EF_U16(0x00132ac4u)
 #define SAVED_PAGE       EF_U16(0x00132ad0u)
@@ -73,7 +71,7 @@ static void report_recompile(void)
  * at +2 plus its header. */
 static ef_addr32 run_text(ef_addr32 pc, uint32_t kind)
 {
-	guest_callptr_eaxedx_x(TEXT_HANDLER, kind, pc);
+	guest_callptr_eaxedx_x(g_page_text_handler, kind, pc);
 	return pc + (uint32_t)(arg(pc, 1u) * 2 + 2);
 }
 
@@ -225,7 +223,7 @@ void run_page_script_9e7bc(ef_addr32 script)
 			pc += 0xeu;
 			break;
 		case 0x21:
-			SCRIPT_STOP = 1u;
+			g_campaign_ended = 1u;
 			break;
 		case 0x25:
 			pc = entry_word_equals(pc) ? branch(pc + 4u) : pc + 6u;
@@ -395,7 +393,7 @@ void run_page_script_9e7bc(ef_addr32 script)
 				report_recompile();
 			break;
 		case 0x6a:
-			if (TEXT_HANDLER == TEXT_HANDLER_PAGE)
+			if (g_page_text_handler == TEXT_HANDLER_PAGE)
 				guest_callptr_eaxedx_x(PAGE_HOOK_PAIR, (uint32_t)arg(pc, 0u), (uint32_t)arg(pc, 1u));
 			pc += 4u;
 			break;

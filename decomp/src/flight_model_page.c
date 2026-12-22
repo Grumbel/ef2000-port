@@ -5,11 +5,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define SCREEN_WIDTH EF_U32(0x0015b744u)
-#define SCREEN_HEIGHT EF_U32(0x0015b748u)
 
 /* Flight model doubles. */
 #define MASS_BASE F64(0x001a30a0u)  /* kg, plus 10000 */
@@ -84,8 +83,8 @@ void draw_flight_model_page_3efa8(void)
 	double root;
 	double yaw;
 
-	latch_values_ce328(0u, SCREEN_WIDTH - 1u, 0u, SCREEN_HEIGHT - 1u);
-	store_four_dwords_17cf9c(0u, SCREEN_WIDTH - 1u, 0u, SCREEN_HEIGHT - 1u);
+	latch_values_ce328(0u, g_video_width - 1u, 0u, g_video_height - 1u);
+	store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
 	draw_shadowed_text_48c90(COLOUR_TITLE, COLUMN_1, 2, TEXT_TITLE);
 
 	mass = MASS_BASE + 10000.0 + MASS_STORES;
@@ -123,11 +122,6 @@ void draw_flight_model_page_3efa8(void)
 }
 
 /* The inputs and aerodynamic coefficients of page 4, named by their labels. */
-#define STICK_X EF_S32(0x00420dc4u)
-#define STICK_Y EF_S32(0x00420dc8u)
-#define STICK2_X EF_S32(0x0015ba60u)
-#define STICK2_Y EF_S32(0x0015ba78u)
-#define RUDDER_Y EF_S32(0x0015ba90u)
 #define ALPHA_MAX F64(0x00432830u)
 #define PILOT_AILERON F64(0x00432928u)
 #define AILERON F64(0x00432998u)
@@ -200,8 +194,8 @@ void draw_flight_coefficients_page_3f370(void)
 {
 	latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
 	store_four_dwords_17cf9c(0u, 0x13fu, 0u, 0xc7u);
-	draw_shadowed_text_48c90(COLOUR_INPUT, COEFF_COLUMN, 0x7c, TEXT_STICKS, STICK_X, STICK_Y, STICK2_X, STICK2_Y,
-	                         RUDDER_Y);
+	draw_shadowed_text_48c90(COLOUR_INPUT, COEFF_COLUMN, 0x7c, TEXT_STICKS, g_mouse_motion_x, g_mouse_motion_y, (int32_t)g_gameport_axes[2].average, g_stick_position_y,
+	                         (int32_t)g_gameport_axis_four_first_sample);
 	draw_shadowed_text_48c90(COLOUR_INPUT, COEFF_COLUMN, 0x82, TEXT_AILERONS, ALPHA_MAX, PILOT_AILERON, AILERON,
 	                         deg(ROLL_RATE_DEMAND));
 	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0x88, TEXT_FLAPS, FLAP, CL_FLAP, LE_FLAP, TRIM,

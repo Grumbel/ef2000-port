@@ -22,7 +22,7 @@ void update_trigger_hold_17754(void)
 
     if (player_blocked_17754())
         return;
-    obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj == 0)
         return;
     if ((EF_U8(obj + 0x24u) & 4u) != 0 || (EF_U8(obj + 0x24u) & 8u) != 0)
@@ -65,7 +65,7 @@ void simulation_frame_1cde8(void)
     uint32_t i;
 
     g_control_damping = EF_U8(0x00198430u);
-    obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj != 0) {
         EF_U8(obj + 0x26u) = (uint8_t)(EF_U8(obj + 0x26u) & 0xdfu);
         if (EF_U8(0x00198463u) != 0) {
@@ -75,7 +75,7 @@ void simulation_frame_1cde8(void)
         }
     }
     if (guest_fn_4904c_x() == 0) {
-        if (g_scene_control_code != 0x21)
+        if (g_view_mode != 0x21)
             guest_fn_1c16c_x();
         guest_fn_1a3cc_x();
         guest_fn_1a47c_x();
@@ -106,7 +106,7 @@ void simulation_frame_1cde8(void)
     }
     EF_U16(0x00198430u) = g_control_damping;
     guest_fn_53270_x();
-    if (g_scene_control_code == 0x45 || g_scene_control_code == 0x42) {
+    if (g_view_mode == 0x45 || g_view_mode == 0x42) {
         uint32_t q = g_simulation_tick_step / 3u;
 
         if ((int32_t)q <= 1)
@@ -115,10 +115,10 @@ void simulation_frame_1cde8(void)
     }
     if (g_flight_control_mode == 1)
         guest_fn_5331c_x();
-    if (((int32_t)g_grid_secondary_selector >> 16) != 0xff && g_frame_paused == 0) {
+    if (g_watched_unit != 0xff && g_frame_paused == 0) {
         steps = g_control_damping != 0 ? 5u : 1u;
         for (i = 1; i <= steps; i++) {
-            if (g_cockpit_update_view_target != 0)
+            if (g_autopilot_engaged != 0)
                 guest_fn_1cfd8_x();
             guest_fn_791e0_x();
             advance_player_frame_53ecc();

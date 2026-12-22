@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Request block: the objects the current situation refers to. */
 #define AID_PLAYER        0x00197061u /* own aircraft */
@@ -20,15 +21,9 @@
 #define AID_ALT_SET       0x00197087u
 
 /* Chosen message. */
-#define AID_PENDING       0x00196fecu /* word */
-#define AID_SUBJECT       0x00196ff3u
-#define AID_OBJECT        0x00196ff7u
 #define AID_SUBJECT_TEXT  0x00196ffbu
 #define AID_OBJECT_TEXT   0x0019702du
-#define AID_KIND          0x0019707du
-#define AID_OBJECT_KIND   0x0019707eu
 #define AID_RULE          0x00197088u
-#define AID_PARAM         0x00197089u /* word */
 
 #define AID_RULES         0x00196398u /* 50 records of 0x3e bytes */
 #define AID_RULE_SIZE     0x3eu
@@ -46,12 +41,8 @@
 #define TYPE_NAMES        0x0012bc68u /* dword name pointer in each type record */
 #define TYPE_CLASSES      0x0012bc94u /* byte class: 1 weapon-on-target, 2 weapon-on-ground */
 #define OBJECT_NAMES      0x00132d34u
-#define CALLSIGN_COUNT    0x001357b0u /* int16 */
 #define CALLSIGN_IDS      0x001a5c30u /* word, 0x1b-byte stride */
 #define CALLSIGN_NAMES    0x001a62f0u /* 0x11-byte strings */
-#define PLAYER_ID         0x001f71ceu /* word */
-#define NETWORK_GAME      0x00127da9u
-#define PARACHUTE_AID     0x00120d30u
 
 #define STR_S             0x0017f5d8u /* "%s" */
 #define STR_S_PAREN       0x0017f5dcu /* "%s (%s)" */
@@ -111,18 +102,18 @@ static int32_t slot_distance(ef_addr32 slot)
  * "SPIELER" when it is the player's own aircraft. */
 static void use_callsign(ef_addr32 text, ef_addr32 slot)
 {
-	if (EF_U8(NETWORK_GAME) != 0u) {
+	if (g_network_game != 0u) {
 		int16_t i;
 
-		if ((int16_t)EF_U16(CALLSIGN_COUNT) <= 0)
+		if ((int16_t)(uint16_t)g_dialog_active_index_count <= 0)
 			return;
 		i = 0;
 		do {
 			if (EF_U16(obj(slot) + OBJECT_ID) == EF_U16(CALLSIGN_IDS + (int32_t)i * 0x1b))
 				guest_sprintf_a4342(text, STR_S, CALLSIGN_NAMES + (int32_t)i * 0x11);
 			++i;
-		} while (i < (int16_t)EF_U16(CALLSIGN_COUNT));
-	} else if (EF_U16(PLAYER_ID) == EF_U16(obj(slot) + OBJECT_ID)) {
+		} while (i < (int16_t)(uint16_t)g_dialog_active_index_count);
+	} else if (g_player_unit == EF_U16(obj(slot) + OBJECT_ID)) {
 		guest_sprintf_a4342(text, STR_S, STR_PLAYER);
 	}
 }
@@ -197,15 +188,15 @@ void select_aid_message_20ec(void)
 	}
 
 	if (found == 0u) {
-		EF_U16(AID_PENDING) = 0u;
-		EF_U8(AID_KIND) = 1u;
-		EF_U32(AID_SUBJECT) = obj(AID_PLAYER);
-		EF_U8(AID_OBJECT_KIND) = 0u;
-		EF_U32(AID_OBJECT) = 0u;
-		EF_U16(AID_PARAM) = 100u;
+		g_aid_selector_ticks = 0u;
+		g_aid_subject_kind = 1u;
+		g_aid_subject = obj(AID_PLAYER);
+		g_aid_object_kind = 0u;
+		g_aid_object = 0u;
+		g_aid_selector_interval = 100u;
 		EF_U8(AID_RULE) = 0u;
 		(void)guest_fn_2fbc4_r(STR_AID_FIXED);
-		if (EF_U8(PARACHUTE_AID) != 0u)
+		if (g_aid_target_switch_blocked != 0u)
 			(void)guest_fn_2fbc4_r(STR_AID_PARA);
 		return;
 	}
@@ -213,88 +204,88 @@ void select_aid_message_20ec(void)
 	rec = AID_RULES + rule * AID_RULE_SIZE;
 	switch (EF_U8(rec + RULE_KIND)) {
 	case 1:
-		EF_U32(AID_SUBJECT) = obj(AID_PLAYER);
+		g_aid_subject = obj(AID_PLAYER);
 		(void)copy_string_9d749(buf, object_name(obj(AID_PLAYER)));
 		use_callsign(buf, AID_PLAYER);
 		(void)copy_string_9d749(AID_SUBJECT_TEXT, buf);
 		break;
 	case 2:
-		EF_U32(AID_SUBJECT) = obj(AID_WEAPON);
-		if (EF_U8(PARACHUTE_AID) != 0u)
+		g_aid_subject = obj(AID_WEAPON);
+		if (g_aid_target_switch_blocked != 0u)
 			(void)copy_string_9d749(AID_SUBJECT_TEXT, STR_BAILED_PILOT);
 		else
 			guest_sprintf_a4342(AID_SUBJECT_TEXT, STR_S_PAREN, STR_WEAPON, type_name(obj(AID_WEAPON)));
 		break;
 	case 3:
-		EF_U32(AID_SUBJECT) = obj(AID_TARGET);
+		g_aid_subject = obj(AID_TARGET);
 		named(buf, AID_TARGET);
 		guest_sprintf_a4342(AID_SUBJECT_TEXT, STR_S_PAREN, STR_TARGET, buf);
 		break;
 	case 4:
-		EF_U32(AID_SUBJECT) = obj(AID_GROUND_TARGET);
+		g_aid_subject = obj(AID_GROUND_TARGET);
 		(void)copy_string_9d749(AID_SUBJECT_TEXT, STR_GROUND_TARGET);
 		break;
 	case 5:
-		EF_U32(AID_SUBJECT) = obj(AID_WINGMAN);
+		g_aid_subject = obj(AID_WINGMAN);
 		named(buf, AID_WINGMAN);
 		guest_sprintf_a4342(AID_SUBJECT_TEXT, STR_S_PAREN, STR_WINGMAN, buf);
 		break;
 	case 6:
-		EF_U32(AID_SUBJECT) = obj(AID_THREAT);
+		g_aid_subject = obj(AID_THREAT);
 		guest_sprintf_a4342(AID_SUBJECT_TEXT, STR_S_PAREN, STR_THREAT, object_name(obj(AID_THREAT)));
 		break;
 	case 7:
-		EF_U32(AID_SUBJECT) = obj(AID_THREAT_TYPE);
+		g_aid_subject = obj(AID_THREAT_TYPE);
 		guest_sprintf_a4342(AID_SUBJECT_TEXT, STR_S_PAREN, STR_THREAT, type_name(obj(AID_THREAT_TYPE)));
 		break;
 	}
 
 	switch (EF_U8(rec + RULE_OBJECT_KIND)) {
 	case 0:
-		EF_U32(AID_OBJECT) = 0u;
+		g_aid_object = 0u;
 		EF_U8(AID_OBJECT_TEXT) = EF_U8(STR_EMPTY);
 		break;
 	case 1:
-		EF_U32(AID_OBJECT) = obj(AID_PLAYER);
+		g_aid_object = obj(AID_PLAYER);
 		named(buf, AID_PLAYER);
 		guest_sprintf_a4342(AID_OBJECT_TEXT, STR_DASH_S, buf);
 		break;
 	case 2:
-		EF_U32(AID_OBJECT) = obj(AID_WEAPON);
+		g_aid_object = obj(AID_WEAPON);
 		guest_sprintf_a4342(AID_OBJECT_TEXT, STR_DASH_S_PAREN, STR_WEAPON, type_name(obj(AID_WEAPON)));
 		break;
 	case 3:
-		EF_U32(AID_OBJECT) = obj(AID_TARGET);
+		g_aid_object = obj(AID_TARGET);
 		named(buf, AID_TARGET);
 		guest_sprintf_a4342(AID_OBJECT_TEXT, STR_DASH_S_PAREN, STR_TARGET2, buf);
 		break;
 	case 4:
-		EF_U32(AID_OBJECT) = obj(AID_GROUND_TARGET);
+		g_aid_object = obj(AID_GROUND_TARGET);
 		guest_sprintf_a4342(AID_OBJECT_TEXT, STR_DASH_S, STR_GROUND_TARGET);
 		break;
 	case 5:
-		EF_U32(AID_OBJECT) = obj(AID_WINGMAN);
+		g_aid_object = obj(AID_WINGMAN);
 		named(buf, AID_WINGMAN);
 		guest_sprintf_a4342(AID_OBJECT_TEXT, STR_DASH_S_PAREN, STR_WINGMAN, buf);
 		break;
 	case 6:
-		EF_U32(AID_OBJECT) = obj(AID_THREAT);
+		g_aid_object = obj(AID_THREAT);
 		guest_sprintf_a4342(AID_OBJECT_TEXT, STR_DASH_S_PAREN, STR_THREAT, object_name(obj(AID_THREAT)));
 		break;
 	case 7:
-		EF_U32(AID_OBJECT) = obj(AID_THREAT_TYPE);
+		g_aid_object = obj(AID_THREAT_TYPE);
 		guest_sprintf_a4342(AID_OBJECT_TEXT, STR_DASH_S_PAREN, STR_THREAT, type_name(obj(AID_THREAT_TYPE)));
 		break;
 	}
 
-	EF_U8(AID_KIND) = EF_U8(rec + RULE_KIND);
-	EF_U8(AID_OBJECT_KIND) = EF_U8(rec + RULE_OBJECT_KIND);
-	EF_U16(AID_PARAM) = EF_U16(rec + RULE_PARAM);
+	g_aid_subject_kind = EF_U8(rec + RULE_KIND);
+	g_aid_object_kind = EF_U8(rec + RULE_OBJECT_KIND);
+	g_aid_selector_interval = EF_U16(rec + RULE_PARAM);
 	EF_U8(AID_RULE) = (uint8_t)rule;
-	EF_U16(AID_PENDING) = 0u;
+	g_aid_selector_ticks = 0u;
 	if (guest_strcmp(rec, STR_EMPTY) != 0) {
 		(void)guest_fn_2fbc4_r(rec);
-		if (EF_U8(PARACHUTE_AID) != 0u)
+		if (g_aid_target_switch_blocked != 0u)
 			(void)guest_fn_2fbc4_r(STR_AID_PARA);
 	}
 }

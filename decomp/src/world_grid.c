@@ -9,7 +9,7 @@
  * supplied by the test fixture; original guest code uses the raw pointer. */
 static ef_world_grid_cell *grid_cell(int16_t index)
 {
-    uint8_t *base = (uint8_t *)ef_guest_memory_ptr(g_world_grid_base);
+    uint8_t *base = (uint8_t *)ef_guest_memory_ptr(g_group_table);
     return (ef_world_grid_cell *)(base + (int32_t)index * 0xca);
 }
 

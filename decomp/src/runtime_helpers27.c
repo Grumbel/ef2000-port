@@ -141,22 +141,22 @@ uint32_t read_header_list_f198(void)
     read_parser_line();
     read_parser_token();
     header = guest_allocate_parser_text(0xe, 0);
-    g_parser_active_buffer = header;
-    EF_U16(g_parser_active_buffer) = (uint16_t)read_parser_integer();
-    EF_U16(g_parser_active_buffer + 2u) = (uint16_t)read_parser_integer();
-    EF_U16(g_parser_active_buffer + 4u) = (uint16_t)read_parser_integer();
-    EF_U16(g_parser_active_buffer + 6u) = (uint16_t)read_parser_integer();
-    header = g_parser_active_buffer;
+    g_current_mission = header;
+    EF_U16(g_current_mission) = (uint16_t)read_parser_integer();
+    EF_U16(g_current_mission + 2u) = (uint16_t)read_parser_integer();
+    EF_U16(g_current_mission + 4u) = (uint16_t)read_parser_integer();
+    EF_U16(g_current_mission + 6u) = (uint16_t)read_parser_integer();
+    header = g_current_mission;
     EF_U16(header + 8u) = (uint16_t)read_parser_integer();
     if ((int16_t)EF_U16(header + 4u) > 0) {
         int32_t count = (int32_t)EF_U32(header + 2u) >> 16;
 
-        EF_U32(g_parser_active_buffer + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
+        EF_U32(g_current_mission + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
     } else {
         EF_U32(header + 0xau) = 0;
     }
-    while (i < (int16_t)EF_U16(g_parser_active_buffer + 4u)) {
-        ef_addr32 entry = EF_U32(g_parser_active_buffer + 0xau) + (uint32_t)((int32_t)i * 0x2c);
+    while (i < (int16_t)EF_U16(g_current_mission + 4u)) {
+        ef_addr32 entry = EF_U32(g_current_mission + 0xau) + (uint32_t)((int32_t)i * 0x2c);
 
         i++;
         read_record_f13c(entry);

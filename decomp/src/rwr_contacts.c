@@ -7,14 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define ERROR_HOOK           EF_U32(0x00132a74u)
 
-#define RWR_CONTACT_COUNT    EF_S16(0x001a81aau)
 #define RWR_MAX_CONTACTS     100
-#define PLAYER_SLOT          EF_U16(0x001f71cau)
-#define PLAYER_SIDE          EF_S16(0x00197250u)
 #define NO_SIDE              4
-#define UNIT_TYPES           EF_U32(0x0019bb58u)
 #define UNIT_TYPE_SIZE       0xca
 #define TYPE_SIDE            0x15u   /* word */
 
@@ -40,7 +35,7 @@ static ef_addr32 player_tag(int16_t id)
 {
 	ef_addr32 tag = find_ui_linked_tag((uint8_t)(id >> 12), (int16_t)(id & 0xfff));
 
-	if (tag == 0u || EF_U16(tag + TAG_OWNER_SLOT) != PLAYER_SLOT)
+	if (tag == 0u || EF_U16(tag + TAG_OWNER_SLOT) != (uint16_t)g_watched_unit)
 		return 0;
 	return tag;
 }
@@ -79,7 +74,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 		case KIND_PLANE:
 			source = lookup_filtered_indexed_object(id);
 			if (source == 0u) {
-				guest_callptr2_x(ERROR_HOOK, MSG_NO_PLANE, (uint32_t)(int32_t)id);
+				guest_callptr2_x(g_gui_error_hook, MSG_NO_PLANE, (uint32_t)(int32_t)id);
 				return;
 			}
 			break;
@@ -91,7 +86,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 			source = player_tag(id);
 			break;
 		default:
-			guest_callptr1_x(ERROR_HOOK, MSG_UNKNOWN_KIND_1);
+			guest_callptr1_x(g_gui_error_hook, MSG_UNKNOWN_KIND_1);
 			return;
 		}
 		if (source != 0u)
@@ -99,16 +94,16 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 		return;
 	}
 
-	if (RWR_CONTACT_COUNT >= RWR_MAX_CONTACTS)
+	if ((int16_t)g_rwr_contact_count >= RWR_MAX_CONTACTS)
 		return;
 	switch (kind) {
 	case KIND_PLANE:
 		source = lookup_filtered_indexed_object(id);
 		if (source == 0u)
 			return;
-		friendly = PLAYER_SIDE == (int16_t)EF_U16(UNIT_TYPES + (uint32_t)((int32_t)EF_S16(source + UNIT_TYPE) *
+		friendly = (int16_t)g_watched_side == (int16_t)EF_U16(g_group_table + (uint32_t)((int32_t)EF_S16(source + UNIT_TYPE) *
 		                                                              UNIT_TYPE_SIZE) + TYPE_SIDE) &&
-		           PLAYER_SIDE != NO_SIDE;
+		           (int16_t)g_watched_side != NO_SIDE;
 		add_contact(source, kind, id, friendly, emitter);
 		break;
 	case KIND_NODE:
@@ -124,7 +119,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 			add_contact(source, kind, id, 0, 0);
 		break;
 	default:
-		guest_callptr1_x(ERROR_HOOK, MSG_UNKNOWN_KIND_2);
+		guest_callptr1_x(g_gui_error_hook, MSG_UNKNOWN_KIND_2);
 		break;
 	}
 }

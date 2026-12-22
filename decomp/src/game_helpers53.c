@@ -10,7 +10,7 @@
 /* 0x1abbc, 195 bytes. Run the fire action when the selected weapon kind allows it. */
 void try_fire_selected_weapon_1abbc(void)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 player;
     int32_t slot;
     int32_t kindIndex;
@@ -31,7 +31,7 @@ void try_fire_selected_weapon_1abbc(void)
 /* 0x8cb60, 222 bytes. Refresh the player's weapon state and the activity display. */
 void refresh_weapon_state_8cb60(void)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     int32_t slot;
     int32_t kindIndex;
 
@@ -65,7 +65,7 @@ void init_scene_angles_94000(void)
     int32_t x;
     int32_t y;
 
-    g_scene_update_latch = 0;
+    g_view_distance = 0;
     g_view_offset[2] = 0;
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
     init_bounds_d0b68(0x0012dbecu);

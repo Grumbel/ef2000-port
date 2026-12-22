@@ -23,7 +23,7 @@
 
 static ef_addr32 current_cell_record(void)
 {
-	return g_world_grid_base + (uint32_t)(EF_S32(g_current_object + OBJ_CELL) >> 16) * GRID_RECORD_SIZE;
+	return g_group_table + (uint32_t)(EF_S32(g_current_object + OBJ_CELL) >> 16) * GRID_RECORD_SIZE;
 }
 
 /* Fly the current object towards the active waypoint of its cell's
@@ -165,7 +165,7 @@ static void steer_flight_step(flight_step_record *record, ef_addr32 address)
 
     if (indexed_object_is_canonical(target) && EF_U8(target + 0x141u) != 0 &&
         guest_random_word() % (600 / g_simulation_tick_step + 1) == 6 &&
-        EF_S16(target + 0x28u) == g_active_grid_index)
+        EF_S16(target + 0x28u) == g_active_group)
         record->suppress_steering = 1;
 
     if ((EF_U8(target + 0x24u) & 8u) != 0 || record->target == 0 ||
@@ -195,7 +195,7 @@ static void steer_flight_step(flight_step_record *record, ef_addr32 address)
     else
         lock_on_target_899d8(address);
 
-    mode = g_flight_model_rows[(uint32_t)record->type * 145u];
+    mode = g_weapon_types[(uint32_t)record->type * 145u];
     if ((mode == 1 || mode == 3) && record->alternate_target == 0 &&
         indexed_object_is_canonical(record->target) && g_flight_speed != 0.0)
         update_best_direction_8a1dc(address);
@@ -289,8 +289,8 @@ static void advance_target_step(void)
 
 static void limit_target_route_range(double limit)
 {
-    if (g_chase_distance > limit)
-        g_chase_distance = limit;
+    if (g_speed_demand > limit)
+        g_speed_demand = limit;
 }
 
 static void update_target_route_pitch(void)
@@ -312,7 +312,7 @@ static void probe_target_route_slot(const double point[3], int16_t kind,
     if ((mode == 15 ? range > g_target_route_range :
          range + correction >= g_target_route_range) &&
         !(fabs(range - g_target_route_range) >= 500.0))
-        object_fire_request_298f0((int16_t)g_grid_secondary_selector, mode);
+        object_fire_request_298f0(g_current_unit_index, mode);
     update_target_route_pitch();
     if (cap != 0.0)
         limit_target_route_range(cap);
@@ -340,7 +340,7 @@ static void approach_target_step(const double point[3], double distance, uint8_t
         } else if (g_chase_forward_speed * 36.0 / g_pursuit_prediction_divisor *
                    sin_b45ac(target_route_object()->minimum_pitch) +
                    (g_pursuit_ground_height - 30.0) >= target_route_object()->position[2]) {
-            object_fire_request_298f0((int16_t)g_grid_secondary_selector, mode);
+            object_fire_request_298f0(g_current_unit_index, mode);
             g_chase_shake = 5.0;
             update_chase_bank_6ef74(pitch, 2.5, 1.3);
         } else {
@@ -392,7 +392,7 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
     aim[0] = point[0];
     aim[1] = point[1];
     g_target_route_range = distance_2d_b415c(FLIGHT_ADDRESS(aim), target_route_position());
-    tracked_index = (int16_t)g_grid_secondary_selector;
+    tracked_index = g_current_unit_index;
     selected_mode = select_target_route_mode(mode, tracked_index);
     if (selected_mode < 0) {
         transition_indexed_object_state(tracked_index, 1);
@@ -416,7 +416,7 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
     g_chase_heading = atan2_b4620(y, x);
     g_route_along_track = distance_2d_b415c(target_route_position(), FLIGHT_ADDRESS(aim));
     step_range = distance_2d_b415c(target_route_position(), FLIGHT_ADDRESS(aim)) * 0.001;
-    g_chase_distance = g_chase_grid_distance;
+    g_speed_demand = g_chase_grid_distance;
     g_target_route_height = step->z * scale + point[2];
 
     if (step->kind > 1) {
@@ -459,7 +459,7 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
                 g_chase_heading = g_chase_heading_reference;
                 g_target_route_height = point[2] - 200.0;
             }
-            fired = object_fire_request_298f0((int16_t)g_grid_secondary_selector, mode);
+            fired = object_fire_request_298f0(g_current_unit_index, mode);
             update_target_route_pitch();
             break;
         }
@@ -479,5 +479,5 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
             advance_target_step();
     }
     if (target_route_object()->target_route_step == 0)
-        transition_indexed_object_state((int16_t)g_grid_secondary_selector, 1);
+        transition_indexed_object_state(g_current_unit_index, 1);
 }

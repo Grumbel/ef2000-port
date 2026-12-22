@@ -18,7 +18,7 @@ void send_marker_packet_26(void)
 {
     uint8_t bytes[2];
     bytes[0] = 0x26;
-    bytes[1] = g_world_grid_marker;
+    bytes[1] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
 }
 
@@ -27,7 +27,7 @@ void send_marker_packet_1e(void)
 {
     uint8_t bytes[2];
     bytes[0] = 0x1e;
-    bytes[1] = g_world_grid_marker;
+    bytes[1] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
 }
 
@@ -56,7 +56,7 @@ void send_marker_packet_1b(void)
 {
     uint8_t bytes[2];
     bytes[0] = 0x1b;
-    bytes[1] = g_world_grid_marker;
+    bytes[1] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
 }
 
@@ -75,10 +75,10 @@ void commit_marker_selection(ef_addr32 record)
 void apply_marker_to_grid_row(ef_addr32 record)
 {
     const uint8_t *source = (const uint8_t *)ef_guest_memory_ptr(record);
-    if (g_world_grid_marker == source[3]) {
+    if (g_local_player == source[3]) {
         int32_t index = (int16_t)(source[1] | (uint16_t)(source[2] << 8));
-        ef_addr32 row = g_world_grid_base + (ef_addr32)(index * 0xca);
-        *(uint8_t *)ef_guest_memory_ptr(row) = g_world_grid_marker;
+        ef_addr32 row = g_group_table + (ef_addr32)(index * 0xca);
+        *(uint8_t *)ef_guest_memory_ptr(row) = g_local_player;
     }
 }
 
@@ -124,7 +124,7 @@ void send_dword_marker_packet_2a(uint32_t value)
     bytes[2] = (uint8_t)(value >> 8);
     bytes[3] = (uint8_t)(value >> 16);
     bytes[4] = (uint8_t)(value >> 24);
-    bytes[5] = g_world_grid_marker;
+    bytes[5] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
 }
 
@@ -134,7 +134,7 @@ void send_marker_word_packet_30(void)
 {
     uint8_t bytes[3];
     bytes[0] = 0x30;
-    bytes[1] = g_world_grid_marker;
+    bytes[1] = g_local_player;
     bytes[2] = 0;
     emit_command_packet(bytes, sizeof(bytes));
 }
@@ -155,7 +155,7 @@ void forward_marker_matched_record(ef_addr32 record)
     const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(record);
     uint32_t value = (uint32_t)p[1] | (uint32_t)p[2] << 8 |
                      (uint32_t)p[3] << 16 | (uint32_t)p[4] << 24;
-    if ((value & 0xfu) == (uint32_t)g_world_grid_marker)
+    if ((value & 0xfu) == (uint32_t)g_local_player)
         guest_apply_marker_update(value, p[5]);
 }
 

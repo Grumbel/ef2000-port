@@ -51,7 +51,7 @@ static int validate_campaign_launch(void)
         }
     }
     for (i = 1; i < 25; ++i) {
-        if (g_tactical_status_entries[i] == 8u && g_tactical_status_entries[i - 1] != 18u) {
+        if (g_waypoint_types[i] == 8u && g_waypoint_types[i - 1] != 18u) {
             update_dialog_bindings(0x00132655u, 0x00132669u);
             return 0;
         }
@@ -78,17 +78,17 @@ static void prepare_campaign_waypoints(void)
         EF_U8(0x001a55a0u)++;
         WAYPOINT_ALTITUDE(i) /= 100;
         g_route_slot_y[i] = (int16_t)(400 - g_route_slot_y[i]);
-        if (g_tactical_status_entries[i] == 8u)
+        if (g_waypoint_types[i] == 8u)
             EF_U8(0x001a5671u + (uint32_t)i) = 3u;
-        if (g_tactical_status_entries[i] == 17u) {
-            g_tactical_status_entries[i] = g_tactical_status_entries[25];
+        if (g_waypoint_types[i] == 17u) {
+            g_waypoint_types[i] = g_waypoint_types[25];
             g_route_slot_x[i] = g_route_slot_x[25];
             g_route_slot_y[i] = (int16_t)(400 - g_route_slot_y[25]);
             WAYPOINT_ALTITUDE(i) = EF_S32(0x001a566eu) / 100;
             break;
         }
-        if (g_tactical_status_entries[i] == 18u)
-            g_tactical_status_entries[i] = 0u;
+        if (g_waypoint_types[i] == 18u)
+            g_waypoint_types[i] = 0u;
     }
 }
 
@@ -164,7 +164,7 @@ void launch_campaign_from_planner_4fe50(void)
     if (!validate_campaign_launch())
         return;
 
-    g_ui_alternate_message = 7u;
+    g_planner_mode = 7u;
     refresh_all_widgets_a4c84();
     prepare_campaign_waypoints();
     assign_campaign_groups();
@@ -178,8 +178,8 @@ void launch_campaign_from_planner_4fe50(void)
     selected_slot = 0x001a5737u + (uint32_t)g_atc_selected_slot * 9u;
     region = EF_U8(selected_slot);
     weather = CAMPAIGN_WEATHER((uint8_t)(region - EF_U8(0x001379a0u)));
-    g_target_member_index = g_reference_mirror[2];
-    g_target_group_index = EF_U16(0x00125835u);
+    g_target_member_index = g_player_mission_flight;
+    g_target_group_index = (uint16_t)g_player_mission_group;
     EF_U16(0x00125844u) = weather;
     g_campaign_orientation_kind = weather;
     EF_U16(0x0012583cu) = region;
@@ -195,7 +195,7 @@ void launch_campaign_from_planner_4fe50(void)
                              (uint32_t)(int32_t)g_campaign_day,
                              EF_U8(selected_slot), EF_U8(selected_slot + 1u),
                              CAMPAIGN_WEATHER(g_atc_selected_slot));
-    g_reference_source_word = EF_U16(0x00125835u);
+    g_reference_source_word = (uint16_t)g_player_mission_group;
     for (i = 0; i < g_tactical_lookup_count; ++i) {
         EF_U8(0x0019bbf2u + (uint32_t)i) = MEMBER_GROUP(i);
         EF_U8(0x0019bbfau + (uint32_t)i) = MEMBER_POSITION(i);

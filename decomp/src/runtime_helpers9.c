@@ -10,13 +10,13 @@
 /* 0x10710, 61 bytes. Store six parameters in the 0x197c24 block and mark it valid. */
 void store_params_10710(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint16_t stack_e, uint8_t stack_f)
 {
-    g_packet_2b_word = a;
-    g_runtime_coarse_x = b;
+    g_hit_shooter = a;
+    g_hit_x = b;
     g_runtime_residual_y = stack_e;
-    g_runtime_coarse_y = c;
+    g_hit_z = c;
     g_runtime_coordinate_latch = 1;
     g_runtime_residual_x = d;
-    g_packet_2b_byte = stack_f;
+    g_hit_weapon = stack_f;
 }
 
 /* 0xa5b1c, 60 bytes. Store four parameters in a widget and redraw it when visible. */

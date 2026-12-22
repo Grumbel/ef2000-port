@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef struct polygon_span_job {
     uint32_t reserved;
@@ -39,13 +40,6 @@ typedef int32_t polygon_edge_setup(ef_addr32 position, ef_addr32 step,
 
 #ifdef EF_DECOMP_NATIVE
 /* The native build reaches these globals and routines by guest address. */
-#define g_view_clip_top EF_U32(0x0015bdc8u)
-#define g_view_clip_bottom EF_U32(0x0015bdccu)
-#define g_texture_left_u EF_U32(0x00485ff0u)
-#define g_texture_left_v EF_U32(0x00485ff4u)
-#define g_texture_right_u EF_U32(0x00485fd8u)
-#define g_texture_right_v EF_U32(0x00485fdcu)
-#define g_polygon_left_y EF_S32(0x00485fecu)
 #define g_polygon_right_y EF_S32(0x00485fd4u)
 #define g_polygon_setup_edge EF_U32(0x00486da8u)
 #define g_polygon_advance_edges EF_U32(0x00486da0u)

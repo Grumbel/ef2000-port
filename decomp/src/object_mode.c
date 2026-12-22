@@ -9,9 +9,7 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_INDEX EF_S16(0x001f71c8u) /* index of the current object */
 #define RANGE EF_F64(0x001f70a0u)         /* range to the target */
-#define GROUND_LEVEL EF_F64(0x001284d4u)
 
 /* Object record fields. */
 #define OBJECT_ROLE 0x2au      /* byte, 0 or 2 may engage */
@@ -34,12 +32,12 @@ static int x87_equals(double value, double constant)
 
 static uint8_t grid_byte(ef_addr32 object, uint32_t field)
 {
-    return EF_U8(g_world_grid_base + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + field);
+    return EF_U8(g_group_table + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + field);
 }
 
 static void dispatch_event(uint32_t kind)
 {
-    dispatch_unit_event_46254((uint32_t)(int32_t)CURRENT_INDEX, EF_S16(g_current_object + OBJECT_TARGET), kind, 0u,
+    dispatch_unit_event_46254((uint32_t)(int32_t)g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET), kind, 0u,
                               0u, 0u);
 }
 
@@ -75,10 +73,10 @@ void update_object_mode_239ac(void)
     if (EF_U8(g_current_object + OBJECT_MODE) != 8u) {
         if (target != 0u) {
             place_dummy_plane_73084(target);
-            register_view_target_2479c(CURRENT_INDEX, g_excluded_object_index, 3u);
-            if (indexed_object_distance(CURRENT_INDEX, g_excluded_object_index) < 6000.0 &&
+            register_view_target_2479c(g_current_unit_index, g_excluded_object_index, 3u);
+            if (indexed_object_distance(g_current_unit_index, g_excluded_object_index) < 6000.0 &&
                 lookup_indexed_object(g_excluded_object_index) != 0u)
-                set_indexed_object_mode(CURRENT_INDEX, 8u);
+                set_indexed_object_mode(g_current_unit_index, 8u);
         } else if (EF_U16(g_current_object + OBJECT_LEADER) == 0xffu) {
             update_current_mode_2546c();
         } else {
@@ -90,14 +88,14 @@ void update_object_mode_239ac(void)
         role = EF_U8(g_current_object + OBJECT_ROLE);
         if ((role == 0u || role == 2u) && EF_U8(g_current_object + OBJECT_MODE) == 0u && RANGE > 6000.0 &&
             RANGE < 40000.0 && lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET)) != 0u &&
-            indexed_object_distance(CURRENT_INDEX, EF_S16(g_current_object + OBJECT_TARGET)) < 2000.0) {
+            indexed_object_distance(g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET)) < 2000.0) {
             if (grid_byte(g_current_object, 0x1bu) != 0u && (uint16_t)half_word_9c960() % 2u == 0u) {
                 dispatch_event((uint16_t)half_word_9c960() % 2u == 0u ? 0x15u : 0x16u);
             } else if ((uint16_t)half_word_9c960() % 4u == 0u) {
-                set_indexed_object_mode(CURRENT_INDEX, 6u);
+                set_indexed_object_mode(g_current_unit_index, 6u);
                 dispatch_event(0x17u);
             } else {
-                set_indexed_object_mode(CURRENT_INDEX, 7u);
+                set_indexed_object_mode(g_current_unit_index, 7u);
                 dispatch_event(0x18u);
             }
         }
@@ -106,41 +104,41 @@ void update_object_mode_239ac(void)
     switch (EF_U8(g_current_object + OBJECT_MODE)) {
     case 0:
         if (RANGE < 10000.0)
-            set_indexed_object_mode(CURRENT_INDEX, 1u);
+            set_indexed_object_mode(g_current_unit_index, 1u);
         break;
     case 1:
         leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
         if (leader == 0u)
             break;
         if ((uint8_t)store_scaled_vectors_7b08c(g_current_object + OBJECT_POSITION, leader + OBJECT_POSITION) != 0u) {
-            set_indexed_object_mode(CURRENT_INDEX, 0u);
+            set_indexed_object_mode(g_current_unit_index, 0u);
             break;
         }
         if (g_chase_turn_limit == 0.0)
             break;
         ratio = g_chase_forward_speed / g_chase_turn_limit;
-        if (RANGE < 6000.0 && ratio * -3.0 > EF_F64(g_current_object + OBJECT_ALTITUDE) - GROUND_LEVEL) {
+        if (RANGE < 6000.0 && ratio * -3.0 > EF_F64(g_current_object + OBJECT_ALTITUDE) - g_pursuit_ground_height) {
             kind = grid_byte(g_current_object, 0x19u);
             if (object_kind_is_eligible(kind) != 0u && kind != 0x16u)
-                set_indexed_object_mode(CURRENT_INDEX, 2u);
+                set_indexed_object_mode(g_current_unit_index, 2u);
         }
         break;
     case 2:
         if (leader_reached())
-            set_indexed_object_mode(CURRENT_INDEX, 0u);
+            set_indexed_object_mode(g_current_unit_index, 0u);
         if (g_chase_turn_limit == 0.0)
             break;
         ratio = g_chase_forward_speed / g_chase_turn_limit;
-        if (ratio * 2.0 > GROUND_LEVEL - EF_F64(g_current_object + OBJECT_ALTITUDE) || RANGE > 8000.0)
-            set_indexed_object_mode(CURRENT_INDEX, 0u);
+        if (ratio * 2.0 > g_pursuit_ground_height - EF_F64(g_current_object + OBJECT_ALTITUDE) || RANGE > 8000.0)
+            set_indexed_object_mode(g_current_unit_index, 0u);
         break;
     case 8:
         target = g_current_object_target;
         if (target == 0u || EF_U8(target + 0x42u) != 0u)
-            set_indexed_object_mode(CURRENT_INDEX, 2u);
+            set_indexed_object_mode(g_current_unit_index, 2u);
         break;
     default:
-        set_indexed_object_mode(CURRENT_INDEX, 0u);
+        set_indexed_object_mode(g_current_unit_index, 0u);
         break;
     }
 

@@ -5,15 +5,12 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PLAYER_OBJECT_ID 0x001f71cau
-#define DECK_CLOCK 0x00127d92u
 #define DECK_CLOCK_SCALE 0x00186a89u
-#define DECK_HEAVE 0x001f7188u
 #define DECK_HEAVE_SCALE 0x00186a91u
-#define CARRIER_CLASSES 0x001f8918u  /* 25-byte records, byte 0 = class */
 #define CARRIER_CLASS_SIZE 25u
 #define DECK_SPOTS 0x0012a6cdu       /* 73 bytes per class, 3 doubles per spot */
 #define DECK_SPOT_SIZE 73u
@@ -64,9 +61,9 @@ void park_on_carrier_725dc(int16_t object)
     carrier = lookup_filtered_indexed_object(EF_S16(aircraft + OBJ_CARRIER));
     if (carrier == 0u)
         return;
-    EF_F64(DECK_HEAVE) = (double)(int32_t)EF_U16(DECK_CLOCK) * EF_F64(DECK_CLOCK_SCALE);
+    g_player_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(DECK_CLOCK_SCALE);
     spot = DECK_SPOTS +
-           (uint32_t)EF_U8(EF_U32(CARRIER_CLASSES) +
+           (uint32_t)EF_U8(g_object_link_record_base +
                            (uint32_t)EF_U8(carrier + OBJ_CARRIER_SLOT) * CARRIER_CLASS_SIZE) *
                DECK_SPOT_SIZE +
            (uint32_t)EF_U8(aircraft + OBJ_SPOT) * 24u;
@@ -80,9 +77,9 @@ void park_on_carrier_725dc(int16_t object)
     place_object_6d38c(object, ef_guest_address(position), EF_F64(carrier + OBJ_ANGLES),
                    EF_F64(carrier + OBJ_ANGLES + 8u), EF_F64(carrier + OBJ_ANGLES + 16u),
                    EF_F64(carrier + OBJ_ACCEL_SCALE),
-                   EF_F64(DECK_HEAVE) * EF_F64(DECK_HEAVE_SCALE) + EF_F64(aircraft + OBJ_ALTITUDE),
+                   g_player_frame_seconds * EF_F64(DECK_HEAVE_SCALE) + EF_F64(aircraft + OBJ_ALTITUDE),
                    0u);
-    if (object != EF_S16(PLAYER_OBJECT_ID))
+    if (object != g_watched_unit)
         return;
     unit_rotation_matrix_7215c(object);
     for (i = 0; i < 9u; ++i)

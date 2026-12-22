@@ -5,7 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define g_gui_message_hook   EF_U32(0x00132a74u)  /* cdecl message sink */
 
 #define STR_WAY_EXTENSION    0x001854fcu  /* ".WAY" */
 #define STR_INIT_SECTION     0x00185504u  /* "INIT:" */
@@ -34,7 +33,7 @@ enum { COMMAND_OK = 0, COMMAND_NOT_ALLOWED = 1, COMMAND_UNKNOWN = 2 };
 
 static void report(ef_addr32 message)
 {
-    guest_callptr1_x(g_gui_message_hook, message);
+    guest_callptr1_x(g_gui_error_hook, message);
 }
 
 /* Reset the mission state the INIT: section fills in. */
@@ -58,11 +57,11 @@ static void reset_mission_state(void)
     EF_U32(0x001a58f8u) = EF_U32(0x00127ce8u);
     EF_U32(0x00127d24u) = 0;
     EF_U32(0x001a5900u) = 0;
-    g_tactical_view_yaw = 0;
+    g_view_heading = 0;
     EF_U32(0x001a58a8u) = 0xffffffffu;
     EF_U32(0x001a58fcu) = EF_U32(0x00127cf4u);
     EF_U8(0x001a5aa0u) = 0;
-    g_palette_index_y = 0;
+    g_view_roll = 0;
     g_cloud_level_count = 0;
     EF_U8(0x001a5a90u) = 0xff;
     EF_U8(0x001a5a9fu) = 0;
@@ -78,7 +77,7 @@ static void reset_mission_state(void)
     EF_U16(0x001a5a84u) = 0;
     g_mission_timer = 0xffffffffu;
     EF_U8(0x001a5a99u) = 0;
-    g_palette_index_x = 0;
+    g_view_pitch = 0;
     EF_U32(0x00127d28u) = 0;
     EF_U32(0x00127d2cu) = 0;
     g_fired_trigger_count = 0;
@@ -101,9 +100,9 @@ int16_t load_mission_init_52164(void)
     while ((uint16_t)wait_command_50e84() != 0) {
         status = dispatch_command_50f54(INIT_COMMANDS);
         if (status == COMMAND_UNKNOWN)
-            guest_callptr2_x(g_gui_message_hook, STR_UNKNOWN_COMMAND, ADDR_MISSION_WORD);
+            guest_callptr2_x(g_gui_error_hook, STR_UNKNOWN_COMMAND, ADDR_MISSION_WORD);
         else if (status == COMMAND_NOT_ALLOWED)
-            guest_callptr2_x(g_gui_message_hook, STR_NOT_ALLOWED, ADDR_MISSION_WORD);
+            guest_callptr2_x(g_gui_error_hook, STR_NOT_ALLOWED, ADDR_MISSION_WORD);
     }
     arena_free_e2af4(g_mission_file_block);
 

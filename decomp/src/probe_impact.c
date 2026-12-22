@@ -5,21 +5,13 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define CURRENT_OBJECT EF_U32(0x001f71c4u)
-#define CURRENT_INDEX EF_S16(0x001f71cau) /* high word of 0x1f71c8 */
-#define FRAME_STEP EF_U16(0x00127d92u)
 
 /* Muzzle position (floats) and view angles. */
-#define MUZZLE_X EF_F32(0x001a5c00u)
-#define MUZZLE_Y EF_F32(0x001a5bb8u)
-#define MUZZLE_Z EF_F32(0x001a5bbcu)
-#define VIEW_SPEED EF_U32(0x001a5be4u)
-#define VIEW_ANGLE_0 EF_S16(0x00127d3cu)
-#define VIEW_ANGLE_1 EF_S16(0x00127d3eu)
-#define VIEW_ANGLE_2 EF_S16(0x00127d40u)
 
 /* The probe's unit record. */
 #define PROBE 0x0020f1a0u
@@ -32,11 +24,7 @@
 
 /* Time-of-flight statistics. */
 #define FLIGHT_SAMPLES 0x0020f182u /* five words */
-#define SAMPLE_INDEX EF_S16(0x0020f18eu)
-#define SAMPLES_TAKEN EF_S16(0x0020f190u)
 #define PROBE_ACTIVE EF_U16(0x0020f194u)
-#define TRAIL_INDEX EF_S16(0x0020f19au)
-#define FLIGHT_TIME EF_U16(0x0020f19cu)
 #define TRAIL 0x001fd098u /* 200 points of three dwords */
 
 #define SAMPLE_COUNT 5
@@ -87,28 +75,28 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 	int16_t i;
 	uint16_t sum;
 
-	FLIGHT_TIME = 0;
-	shooter = lookup_filtered_indexed_object(CURRENT_INDEX);
+	g_probe_flight_time = 0;
+	shooter = lookup_filtered_indexed_object(g_watched_unit);
 	if (shooter == 0u)
 		return 0;
 
-	position[0] = (int32_t)truncate_9d72c(MUZZLE_X * 256.0);
-	position[1] = (int32_t)truncate_9d72c(MUZZLE_Y * 256.0);
-	position[2] = (int32_t)truncate_9d72c(256.0 * MUZZLE_Z);
+	position[0] = (int32_t)truncate_9d72c(g_player_eye_y * 256.0);
+	position[1] = (int32_t)truncate_9d72c(g_player_eye_z * 256.0);
+	position[2] = (int32_t)truncate_9d72c(256.0 * g_player_eye_x);
 	PROBE_ACTIVE = 1u;
 	rotate_add_words_e9b38(page_row_85c90((int16_t)(EF_S32(shooter + OBJECT_PAGE) >> 24)),
-	                       (uint32_t)(int32_t)VIEW_ANGLE_2, (uint32_t)(int32_t)VIEW_ANGLE_1,
-	                       (uint32_t)(int32_t)VIEW_ANGLE_0, ef_guest_address(position));
+	                       (uint32_t)(int32_t)g_view_roll, (uint32_t)(int32_t)g_view_heading,
+	                       (uint32_t)(int32_t)g_view_pitch, ef_guest_address(position));
 	init_unit_record_87a20(PROBE, (uint32_t)position[0], (uint32_t)position[1], (uint32_t)position[2],
-	                       (uint32_t)(int32_t)VIEW_ANGLE_0, (uint32_t)(int32_t)VIEW_ANGLE_1,
-	                       (uint32_t)(int32_t)VIEW_ANGLE_2, VIEW_SPEED, PROBE_KIND_ROUND, 0u, PROBE_OWNER);
+	                       (uint32_t)(int32_t)g_view_pitch, (uint32_t)(int32_t)g_view_heading,
+	                       (uint32_t)(int32_t)g_view_roll, (uint32_t)g_player_speed, PROBE_KIND_ROUND, 0u, PROBE_OWNER);
 
-	saved_step = FRAME_STEP;
-	FRAME_STEP = 1u;
+	saved_step = g_simulation_tick_step;
+	g_simulation_tick_step = 1u;
 	adjust_record_scalar(PROBE);
 	for (;;) {
 		recalculate_object_temporarily(PROBE);
-		FLIGHT_TIME = (uint16_t)(FLIGHT_TIME + FRAME_STEP);
+		g_probe_flight_time = (uint16_t)(g_probe_flight_time + g_simulation_tick_step);
 		distance = probe_distance_squared(shooter);
 		if (distance < 0)
 			distance = FAR_DISTANCE;
@@ -122,35 +110,35 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 			break;
 	}
 
-	TRAIL_INDEX++;
-	if (TRAIL_INDEX >= TRAIL_COUNT)
-		TRAIL_INDEX = 0;
-	EF_U32(TRAIL + (uint32_t)(TRAIL_INDEX * 12)) = (uint32_t)PROBE_X;
-	EF_U32(TRAIL + (uint32_t)(TRAIL_INDEX * 12) + 4u) = (uint32_t)PROBE_Y;
-	EF_U32(TRAIL + (uint32_t)(TRAIL_INDEX * 12) + 8u) = (uint32_t)PROBE_Z;
+	g_probe_trail_index++;
+	if (g_probe_trail_index >= TRAIL_COUNT)
+		g_probe_trail_index = 0;
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12)) = (uint32_t)PROBE_X;
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 4u) = (uint32_t)PROBE_Y;
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 8u) = (uint32_t)PROBE_Z;
 	guest_fn_15c0ea_x((uint32_t)PROBE_Z << 8, (uint32_t)PROBE_Y << 8, (uint32_t)PROBE_X << 8, out);
-	FRAME_STEP = saved_step;
+	g_simulation_tick_step = saved_step;
 
 	/* Average the flight time over the last five shots. */
-	FLIGHT_TIME = (uint16_t)(FLIGHT_TIME / saved_step);
-	if (FLIGHT_TIME == 0u)
-		FLIGHT_TIME = 1u;
-	SAMPLE_INDEX++;
-	if (SAMPLE_INDEX >= SAMPLE_COUNT)
-		SAMPLE_INDEX = 0;
-	EF_U16(FLIGHT_SAMPLES + (uint32_t)(SAMPLE_INDEX * 2)) = FLIGHT_TIME;
+	g_probe_flight_time = (uint16_t)(g_probe_flight_time / saved_step);
+	if (g_probe_flight_time == 0u)
+		g_probe_flight_time = 1u;
+	g_probe_sample_index++;
+	if (g_probe_sample_index >= SAMPLE_COUNT)
+		g_probe_sample_index = 0;
+	EF_U16(FLIGHT_SAMPLES + (uint32_t)(g_probe_sample_index * 2)) = g_probe_flight_time;
 	sum = 0;
 	for (i = 0; i < SAMPLE_COUNT; i++)
 		sum = (uint16_t)(sum + EF_U16(FLIGHT_SAMPLES + (uint32_t)(i * 2)));
-	FLIGHT_TIME = (uint16_t)((int16_t)sum / SAMPLE_COUNT);
-	if (FLIGHT_TIME == 0u)
-		FLIGHT_TIME = 1u;
-	if ((int16_t)FLIGHT_TIME > (int16_t)FLIGHT_TIME_LIMIT)
-		FLIGHT_TIME = FLIGHT_TIME_LIMIT;
-	if (SAMPLES_TAKEN < SAMPLES_LIMIT)
-		SAMPLES_TAKEN++;
-	if ((int16_t)FLIGHT_TIME >= SAMPLES_TAKEN)
-		FLIGHT_TIME = (uint16_t)SAMPLES_TAKEN;
+	g_probe_flight_time = (uint16_t)((int16_t)sum / SAMPLE_COUNT);
+	if (g_probe_flight_time == 0u)
+		g_probe_flight_time = 1u;
+	if ((int16_t)g_probe_flight_time > (int16_t)FLIGHT_TIME_LIMIT)
+		g_probe_flight_time = FLIGHT_TIME_LIMIT;
+	if (g_probe_sample_count < SAMPLES_LIMIT)
+		g_probe_sample_count++;
+	if ((int16_t)g_probe_flight_time >= g_probe_sample_count)
+		g_probe_flight_time = (uint16_t)g_probe_sample_count;
 	PROBE_ACTIVE = 0;
 	return (uint8_t)SAMPLE_COUNT;
 }

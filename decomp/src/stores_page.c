@@ -6,8 +6,8 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
-#define CURRENT_INDEX EF_S16(0x001f71cau) /* high word of 0x1f71c8 */
 
 /* Display boxes, 10 bytes each at 0x127a98. */
 #define BOX(index) (0x00127a98u + (uint32_t)((int32_t)(index) * 10))
@@ -79,7 +79,7 @@ void draw_stores_page_1e7c0(int16_t index)
 	text_y = (int16_t)(y + 4);
 	height = EF_S16(box + BOX_HEIGHT);
 	name = 0;
-	object = lookup_filtered_indexed_object(CURRENT_INDEX);
+	object = lookup_filtered_indexed_object(g_watched_unit);
 	if (object == 0u)
 		return;
 	if ((int8_t)EF_U8(box + BOX_SLOT) != -1) {

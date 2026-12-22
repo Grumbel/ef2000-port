@@ -33,7 +33,7 @@
 
 static int large_groups(void)
 {
-    return g_custom_player_mode == 1u && g_world_grid_marker == 0u;
+    return g_custom_player_mode == 1u && g_local_player == 0u;
 }
 
 static void set_slot_size(ef_addr32 record, uint8_t size)

@@ -131,7 +131,7 @@ void read_stream_header_d9dc0(void)
 /* 0xe5088, 139 bytes. Draw the active unit's marker, then flag it as refreshed. */
 void draw_active_marker_e5088(void)
 {
-    ef_addr32 unit = g_renderer_view_context;
+    ef_addr32 unit = g_gui_window;
 
     if (unit == 0)
         return;
@@ -142,5 +142,5 @@ void draw_active_marker_e5088(void)
                                (uint16_t)((uint16_t)g_active_area_x + (uint16_t)g_active_area_width),
                                (uint16_t)((uint16_t)g_active_area_y + (uint16_t)g_active_area_height));
     }
-    EF_U16(g_renderer_view_context + 0xdau) = 1;
+    EF_U16(g_gui_window + 0xdau) = 1;
 }

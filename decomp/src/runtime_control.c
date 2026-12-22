@@ -34,7 +34,7 @@ void set_runtime_phase_five(void)
 #if defined(__WATCOMC__)
     write_runtime_phase_five();
 #else
-    g_runtime_phase_word = 5;
+    g_control_delay = 5;
 #endif
 }
 
@@ -115,7 +115,7 @@ uint32_t set_control_mode_a(uint8_t value)
     return set_control_mode_a_original_sequence();
 #else
     uint8_t selected = (g_mode_input_enabled_a != 0) ? value : 0;
-    g_mode_output_a = selected;
+    g_sound_effects_on = selected;
     return (uint32_t)selected;
 #endif
 }
@@ -141,7 +141,7 @@ uint32_t set_control_mode_b(uint8_t value)
     return set_control_mode_b_original_sequence();
 #else
     uint8_t selected = (g_mode_input_enabled_b != 0) ? value : 0;
-    g_mode_output_b = selected;
+    g_speech_on = selected;
     return (uint32_t)selected;
 #endif
 }

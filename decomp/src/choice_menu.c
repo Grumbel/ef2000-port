@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* A menu: a pointer to the item strings, the item count and an optional
  * title string. */
@@ -12,11 +13,6 @@
 #define MENU_COUNT 0x08u /* word */
 #define MENU_TITLE 0x0au
 
-#define KEY EF_U8(0x0041f833u)
-#define CURSOR_Y EF_S16(0x00425fc6u)
-#define CURSOR_X EF_S16(0x00425fc8u)
-#define VERBOSE EF_U8(0x0041f7bau)
-#define MESSAGE_HOOK EF_U32(0x00132a74u)
 #define MESSAGE_LEAVING 0x001822c4u /* "Returning to dos" */
 
 #define MENU_PALETTE 0x001251b0u
@@ -91,13 +87,13 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu)
 		toggle_page_dc250();
 		select_buffer_15b758();
 
-		KEY = 0;
+		g_key_scancode = 0;
 		save_and_draw_block_dd8dc();
 		do {
 			run_shutdown_pair_dd8d0();
 			buttons = (uint8_t)(mouse_read_buttons_ce064() & 1u);
 			wait_vsync_dc2e0();
-		} while (KEY == 0u && buttons == 0u && waiting != 0);
+		} while (g_key_scancode == 0u && buttons == 0u && waiting != 0);
 		if (waiting == 0)
 			running = 0;
 		leave_scroll_mode_c39ac();
@@ -106,8 +102,8 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu)
 			poll_mouse_ddae0();
 			y = top;
 			for (i = 0; i < EF_S16(menu + MENU_COUNT); i++) {
-				if (CURSOR_X >= CENTRE_X - half && CURSOR_X <= half + CENTRE_X && y <= CURSOR_Y &&
-				    CURSOR_Y <= y + HIT_HEIGHT) {
+				if (g_menu_cursor_x >= CENTRE_X - half && g_menu_cursor_x <= half + CENTRE_X && y <= g_menu_cursor_y &&
+				    g_menu_cursor_y <= y + HIT_HEIGHT) {
 					selection = i;
 					i = EF_S16(menu + MENU_COUNT);
 					waiting--;
@@ -116,7 +112,7 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu)
 			}
 		}
 
-		switch (KEY) {
+		switch (g_key_scancode) {
 		case KEY_UP:
 			if (selection != 0)
 				selection--;
@@ -129,11 +125,11 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu)
 			running = 0;
 			/* fall through */
 		case KEY_QUIT:
-			if (VERBOSE != 0u)
-				guest_callptr1_x(MESSAGE_HOOK, MESSAGE_LEAVING);
+			if (g_keyboard_held_keys[42] != 0u)
+				guest_callptr1_x(g_gui_error_hook, MESSAGE_LEAVING);
 			break;
 		}
-		KEY = 0;
+		g_key_scancode = 0;
 	}
 	return (uint16_t)selection;
 }

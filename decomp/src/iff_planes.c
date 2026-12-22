@@ -8,9 +8,6 @@
 #include "ef_mem.h"
 
 #ifdef EF_DECOMP_NATIVE
-#define g_iff_plane_count EF_U8(0x00146e34u)
-#define g_iff_plane_bytes EF_U32(0x00146e38u)
-#define g_iff_file_size EF_U32(0x0041f3c8u)
 #define BITMAP_HEADER 0x0041f3a8u
 #else
 #define BITMAP_HEADER (ef_guest_address(g_iff_bitmap_header))

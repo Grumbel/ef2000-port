@@ -6,8 +6,6 @@
 #include "ef_mem.h"
 
 #define UNIT(n) (EF_U32(0x19bb58u) + (uint32_t)(int32_t)(n) * 0xcau)
-#define ACTIVE_UNIT 0x19bb5eu       /* word */
-#define WATCHED_OBJECT 0x1f71cau    /* word */
 #define LAST_DISTANCE 0x19bb50u     /* dword */
 #define NO_UNIT 0xff
 
@@ -34,7 +32,7 @@
    against the sign-extended watched object. */
 static int is_watched_object(ef_addr32 unit)
 {
-	return EF_S16(WATCHED_OBJECT) >= 0 && EF_U16(unit + U_OBJECT) == EF_U16(WATCHED_OBJECT);
+	return g_watched_unit >= 0 && EF_U16(unit + U_OBJECT) == (uint16_t)g_watched_unit;
 }
 
 static void check_partner(int16_t n)
@@ -89,7 +87,7 @@ void update_unit_2d488(int16_t n, double rate)
 	switch (EF_U8(unit + U_STATE)) {
 	case 1:
 		if (is_watched_object(unit)) {
-			ef_addr32 object = lookup_filtered_indexed_object(EF_S16(WATCHED_OBJECT));
+			ef_addr32 object = lookup_filtered_indexed_object(g_watched_unit);
 
 			if (object != 0 && EF_S16(object + 0x28) == n) {
 				int32_t distance = (int32_t)truncate_9d72c(entry_distance_80f4(UNIT(n) + U_POS,
@@ -123,7 +121,7 @@ void update_unit_2d488(int16_t n, double rate)
 	}
 
 	unit = UNIT(n);
-	if (EF_U8(unit + U_ACTIVE) == 1 && n == EF_S16(ACTIVE_UNIT) && is_watched_object(unit))
+	if (EF_U8(unit + U_ACTIVE) == 1 && n == g_active_group && is_watched_object(unit))
 		return;
 
 	unit = UNIT(n);

@@ -7,8 +7,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define PLAYER_COUNT      EF_S16(0x001357b0u)
-#define QUIT_REQUEST      EF_U16(0x00126518u)
 #define MESSAGE_CHANNEL   EF_U8(0x001a666au)
 #define RECEIVED_BY(i)    EF_U16(0x001a5dc0u + (uint32_t)((int32_t)(i) * 2))
 #define PLAYER_NAME(i)    (0x001a62f0u + (uint32_t)(i) * 0x11u)
@@ -28,7 +26,7 @@
 /* 0x56d94, 52 bytes. Whether every player has confirmed the message. */
 uint8_t message_received_by_all_56d94(void)
 {
-	int16_t count = PLAYER_COUNT;
+	int16_t count = g_dialog_active_index_count;
 	int16_t i;
 
 	for (i = 0; i < count; i++)
@@ -46,18 +44,18 @@ void send_map_message_56dc8(void)
 	int16_t i;
 	uint32_t deadline;
 
-	for (i = 0; i < PLAYER_COUNT; i++)
+	for (i = 0; i < g_dialog_active_index_count; i++)
 		RECEIVED_BY(i) = 0;
-	RECEIVED_BY(g_world_grid_marker) = 1;
+	RECEIVED_BY(g_local_player) = 1;
 
 	packet[0] = PACKET_MESSAGE;
-	packet[PACKET_PLAYER] = g_world_grid_marker;
+	packet[PACKET_PLAYER] = g_local_player;
 	packet[PACKET_CHANNEL] = MESSAGE_CHANNEL;
 	guest_sprintf_a4342(ef_guest_address(packet + PACKET_TEXT), MESSAGE_FORMAT,
 	                    PLAYER_NAME(packet[PACKET_PLAYER]), MESSAGE_TEXT);
 
 	deadline = guest_callptr0_ret_x(g_clock_callback) + ANSWER_TICKS;
-	while (!message_received_by_all_56d94() && QUIT_REQUEST == 0 &&
+	while (!message_received_by_all_56d94() && g_flight_finished == 0 &&
 	       guest_callptr0_ret_x(g_clock_callback) < deadline) {
 		append_packet_a3f74(ef_guest_address(packet), PACKET_SIZE);
 		flush_pending_bytes_a3f30();

@@ -7,11 +7,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define CURSOR_INDEX         EF_U16(0x0041eedcu)   /* entry of the 25-byte cursor sprites */
-#define CURSOR_X             EF_U16(0x0041eefeu)
-#define CURSOR_Y             EF_U16(0x0041eefcu)
-#define CURSOR_WIDTH         EF_U16(0x0041eed4u)
-#define CURSOR_HEIGHT        EF_U16(0x0041eec8u)
 #define CURSOR_SPRITES       0x0013728du
 #define SPRITE_SIZE          25u
 #define SPRITE_SOURCE_X      0x2u    /* int16 */
@@ -28,7 +23,7 @@ struct clip_rect {
 
 static int cursor_shown(void)
 {
-	return g_named_entry_enabled != 0u && CURSOR_INDEX != 0u;
+	return g_named_entry_enabled != 0u && g_cursor_index != 0u;
 }
 
 /* 0xc9fc4, 439 bytes. Run the pending handlers; while the cursor is
@@ -48,20 +43,20 @@ void present_frame_c9fc4(void)
 	if (cursor_shown()) {
 		screen.width = (int16_t)g_video_width;
 		screen.height = (int16_t)g_video_height;
-		width = CURSOR_WIDTH;
-		height = CURSOR_HEIGHT;
-		if ((int32_t)(int16_t)CURSOR_X + (int16_t)width > (int32_t)g_video_width)
-			width = (uint16_t)(g_video_width - CURSOR_X);
-		if ((int32_t)(int16_t)CURSOR_Y + (int16_t)height > (int32_t)g_video_height)
-			height = (uint16_t)(g_video_height - CURSOR_Y);
-		get_screen_rows_eb1f0(CURSOR_X, CURSOR_Y, width, height, get_global_c382c());
-		sprite = CURSOR_SPRITES + (uint32_t)CURSOR_INDEX * SPRITE_SIZE;
+		width = g_cursor_width;
+		height = g_cursor_height;
+		if ((int32_t)(int16_t)(uint16_t)g_pointer_x + (int16_t)width > (int32_t)g_video_width)
+			width = (uint16_t)(g_video_width - (uint16_t)g_pointer_x);
+		if ((int32_t)(int16_t)(uint16_t)g_pointer_y + (int16_t)height > (int32_t)g_video_height)
+			height = (uint16_t)(g_video_height - (uint16_t)g_pointer_y);
+		get_screen_rows_eb1f0((uint16_t)g_pointer_x, (uint16_t)g_pointer_y, width, height, get_global_c382c());
+		sprite = CURSOR_SPRITES + (uint32_t)g_cursor_index * SPRITE_SIZE;
 		blit_bitmap_clipped_ca290(g_ui_style_bitmap_source, ef_guest_address(&screen),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_SOURCE_X),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_SOURCE_Y),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_WIDTH),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_HEIGHT),
-		                          (uint32_t)(int32_t)(int16_t)CURSOR_X, (uint32_t)(int32_t)(int16_t)CURSOR_Y,
+		                          (uint32_t)(int32_t)(int16_t)(uint16_t)g_pointer_x, (uint32_t)(int32_t)(int16_t)(uint16_t)g_pointer_y,
 		                          SPRITE_STRIDE);
 	}
 	toggle_page_dc250();
@@ -70,5 +65,5 @@ void present_frame_c9fc4(void)
 		fade_palette_in_de580(FADE_PALETTE);
 	}
 	if (cursor_shown())
-		put_screen_rows_eb050(CURSOR_X, CURSOR_Y, width, height, get_global_c382c());
+		put_screen_rows_eb050((uint16_t)g_pointer_x, (uint16_t)g_pointer_y, width, height, get_global_c382c());
 }

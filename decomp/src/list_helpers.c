@@ -291,7 +291,7 @@ void clear_word_41eeda(void)
 /* 0xaca94, 41 bytes. Set the named-entry enable word 0x41eeda; without a selected video mode (0x41eedc), clear 0x41eede and select the default one. */
 void set_word_41eeda(void)
 {
-    uint16_t selected = g_selected_named_entry;
+    uint16_t selected = g_cursor_index;
 
     g_named_entry_enabled = 1u;
     if (selected == 0u) {

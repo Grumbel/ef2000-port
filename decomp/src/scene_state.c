@@ -43,7 +43,7 @@ int16_t scene_lookup_named_word(int32_t key)
  * The subtraction wraps modulo 32 bits, not at a C signed overflow trap. */
 int32_t scene_metric_remaining(void)
 {
-    int32_t value = evaluate_scene_metric(0, g_scene_query_pair[0], g_scene_query_pair[1]);
+    int32_t value = evaluate_scene_metric(0, g_camera_ground_position[0], g_camera_ground_position[1]);
     return (int32_t)(0xfffffffeu - (uint32_t)value);
 }
 
@@ -110,8 +110,8 @@ void clear_scene_event_counters(void)
  * insertion. There is deliberately no lower-bound test on the counter. */
 void record_scene_event(int32_t packed_event)
 {
-    if (g_scene_control_code == 15 || g_scene_control_code == 16) {
-        g_scene_event_armed = 1;
+    if (g_view_mode == 15 || g_view_mode == 16) {
+        g_view_snap_frames = 1;
         clear_scene_event_counters();
     }
     if (g_scene_event_counters.count < 10) {

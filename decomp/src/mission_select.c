@@ -7,12 +7,7 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define GROUP_LIST 0x00137960u     /* first group node, next at +4 */
-#define PLAYER_RANK 0x001379a0u    /* int16 */
-#define PILOT_MODE 0x00125839u     /* byte */
-#define PILOTS_FREE 0x001357b0u    /* int16 */
 #define PAIRS 0x00197370u          /* (group id, flight) word pairs */
-#define PAIR_COUNT 0x0019769au     /* int16 */
 #define FLIGHT_SIZE 0x7cu
 #define ENTRY_SIZE 0x19u
 
@@ -45,15 +40,15 @@ void fill_mission_list_94fc(void)
     int16_t pilots;
     int16_t i;
 
-    if (EF_U32(GROUP_LIST) == 0u)
+    if (g_group_list_head == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018055cu /* "Null mission list ptr in setmisssel" */);
     mission = find_group_node_b4aec(0x00137958u, 0x0013795cu, 0u, 0x00137980u);
     for (i = 0; i < 10; ++i)
         EF_U16(PAIRS + (uint32_t)i * 4u) = 0xffffu;
     for (; mission != 0u; ++mission_index) {
         number = (int16_t)EF_U16(mission + 9u);
-        for (group = EF_U32(GROUP_LIST); group != 0u; group = EF_U32(group + 4u)) {
-            limit = (int16_t)(EF_U16(PLAYER_RANK) + 8u);
+        for (group = g_group_list_head; group != 0u; group = EF_U32(group + 4u)) {
+            limit = (int16_t)((uint16_t)g_campaign_hour + 8u);
             if (EF_U8(group + 9u) != 0u || EF_U8(group + 0xau) == 1u ||
                 (int16_t)EF_U16(group + 0xeu) != number)
                 continue;
@@ -71,18 +66,18 @@ void fill_mission_list_94fc(void)
                                             0x10u);
                 if (EF_U8(flight) != 0u || EF_U16(flight + 0x1eu) != 0u)
                     continue;
-                if (first_rank < (int16_t)EF_U16(PLAYER_RANK) && (EF_U16(PLAYER_RANK) != 0u || first_rank >= 8))
+                if (first_rank < (int16_t)(uint16_t)g_campaign_hour && ((uint16_t)g_campaign_hour != 0u || first_rank >= 8))
                     continue;
                 if (last_rank >= limit)
                     continue;
-                if (EF_U8(PILOT_MODE) != 0u && pilots < (int16_t)EF_U16(PILOTS_FREE))
+                if (g_custom_player_mode != 0u && pilots < (int16_t)(uint16_t)g_dialog_active_index_count)
                     continue;
                 if (EF_U8(group + 0xau) == 2u) {
                     if (kind2 >= 5 || mission_index >= 2)
                         continue;
                     ++kind2;
                 }
-                if (i > 0 && EF_U8(PILOT_MODE) != 0u)
+                if (i > 0 && g_custom_player_mode != 0u)
                     continue;
                 EF_U16(PAIRS + (uint32_t)(int32_t)count * 4u) = EF_U16(group + 0x10u);
                 EF_U16(PAIRS + 2u + (uint32_t)(int32_t)count * 4u) = (uint16_t)i;
@@ -99,10 +94,10 @@ void fill_mission_list_94fc(void)
         close_widget_a4b80(EF_U8(list + 0x10u));
     else
         activate_widget_a4cb4(EF_U8(list + 0x10u));
-    EF_U16(PAIR_COUNT) = (uint16_t)count;
+    g_target_window_open = (uint16_t)count;
     sort_pairs_946c();
     item = find_widget_checked_a78bc(list, 0x00180580u /* "1" */);
-    for (i = 0; i < (int16_t)EF_U16(PAIR_COUNT); ++i) {
+    for (i = 0; i < (int16_t)(uint16_t)g_target_window_open; ++i) {
         guest_sprintf_a4342(ef_guest_address(line), 0x0012f682u /* "Einsatz  %d,   Gruppe#  %d" */,
                             (int32_t)(int16_t)EF_U16(PAIRS + (uint32_t)(int32_t)i * 4u) + 1,
                             (int32_t)(int16_t)EF_U16(PAIRS + 2u + (uint32_t)(int32_t)i * 4u) + 1);

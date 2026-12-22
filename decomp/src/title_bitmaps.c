@@ -9,12 +9,6 @@
 #include "ef_native_menu.h"
 #define g_title_slots ((ef_title_slot *)ef_guest_memory_ptr(0x001621beu))
 #define TITLE_WORDS 0x0041eab0u
-#define g_title_word_count EF_U16(0x0041eecau)
-#define g_registered_callback_count EF_U16(0x0041eeccu)
-#define g_ui_pointer_device_enabled EF_U8(0x0041f2e1u)
-#define g_title_lookup_hook EF_U32(0x0041ec20u)
-#define g_title_bitmap_bytes EF_U32(0x0041ec10u)
-#define g_title_frame_state EF_U32(0x00137258u)
 #else
 #define TITLE_WORDS (ef_guest_address(g_title_words))
 typedef void (EF_CDECL *TitleErrorHandler)(ef_addr32);

@@ -18,7 +18,7 @@
 
 static int16_t player_unit(void)
 {
-    return (int16_t)(g_grid_secondary_selector >> 16);
+    return g_watched_unit;
 }
 
 /* The object is the local player's or unowned. */
@@ -26,7 +26,7 @@ static int locally_owned(ef_addr32 object)
 {
     int16_t owner = EF_S16(object + OBJECT_OWNER);
 
-    return (uint16_t)owner == (uint16_t)g_world_grid_marker || owner == OWNER_NONE;
+    return (uint16_t)owner == (uint16_t)g_local_player || owner == OWNER_NONE;
 }
 
 /* 0x8d3d4, 384 bytes. Second per-frame pass for UNIT (from
@@ -48,7 +48,7 @@ void update_unit_pass_8d3d4(int16_t unit)
     if (object == 0u || (EF_U8(object + OBJECT_FLAGS) & 8u) != 0u)
         return;
     row = EF_S16(object + OBJECT_GRID_ROW);
-    if (((const ef_world_grid_cell *)ef_guest_memory_ptr(g_world_grid_base + (uint32_t)((int32_t)row * (int32_t)sizeof(ef_world_grid_cell))))->reset_state == 0u)
+    if (((const ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table + (uint32_t)((int32_t)row * (int32_t)sizeof(ef_world_grid_cell))))->reset_state == 0u)
         return;
     if (unit == player_unit())
         snapshot_unit_state_7222c(unit);
@@ -59,7 +59,7 @@ void update_unit_pass_8d3d4(int16_t unit)
         else
             advance_object_position_724a8((uint32_t)(int32_t)unit, object);
     }
-    if (locally_owned(object) && (EF_U8(object + OBJECT_FLAGS) & 8u) == 0u && g_world_grid_mode == 1u) {
+    if (locally_owned(object) && (EF_U8(object + OBJECT_FLAGS) & 8u) == 0u && g_network_game == 1u) {
         send_unit_state_548e0((int32_t)unit);
         EF_U8(object + OBJECT_STATE_BITS) &= 0xdfu;
     }

@@ -12,8 +12,6 @@
 /* Immediate operands patched into the 0xc4654 eye setup code. */
 #define EYE_OPERAND(i) EF_U32(0x000c4756u + (uint32_t)(i) * 6u)
 #define EYE_HIGH(i) EF_U16(0x00159094u + (uint32_t)(i) * 4u)
-#define SCREEN_WIDTH 0x0015b744u
-#define SCREEN_HEIGHT 0x0015b748u
 #define TRACKED_NODE 0x00211ae0u    /* high word: scene node, 0 none */
 #define CROSS_COLOR 6u
 
@@ -29,7 +27,7 @@ static int32_t fixed_to_int16(ef_addr32 address)
 
 static void reset_clip(void)
 {
-    store_four_dwords_17cf9c(0u, EF_U32(SCREEN_WIDTH) - 1u, 0u, EF_U32(SCREEN_HEIGHT) - 1u);
+    store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
 }
 
 /* Two diagonals of size 2 * HALF through the projected point. */
@@ -61,7 +59,7 @@ void draw_debug_view_page_3d4b0(void)
     EYE_HIGH(0) = (uint16_t)high_word(EYE_OPERAND(0));
     EYE_HIGH(1) = (uint16_t)high_word(EYE_OPERAND(1));
     EYE_HIGH(2) = (uint16_t)high_word(EYE_OPERAND(2));
-    latch_values_ce328(0u, EF_U32(SCREEN_WIDTH) - 1u, 0u, EF_U32(SCREEN_HEIGHT) - 1u);
+    latch_values_ce328(0u, g_video_width - 1u, 0u, g_video_height - 1u);
     reset_clip();
     draw_formatted_text_3d308(0, 3, 0x001838b8u, g_gameport_axis_four_first_sample);
     draw_formatted_text_3d308(0, 4, 0x001838c0u, g_gameport_axes[2].average);

@@ -28,7 +28,7 @@ int32_t current_object_metric_66c4(void)
     ef_addr32 object = g_tactical_selected_object;
 
     if (object != 0)
-        result = (int32_t)axis_offset_6a760((int32_t)g_grid_secondary_selector >> 16, EF_S32(object + 0x14u) >> 16);
+        result = (int32_t)axis_offset_6a760(g_watched_unit, EF_S32(object + 0x14u) >> 16);
     return result;
 }
 
@@ -136,10 +136,10 @@ uint8_t record_close_and_active_2dc84(int16_t index)
 
     if (index == 0xff)
         return 0;
-    base = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
+    base = g_group_table + (uint32_t)(int32_t)index * 0xcau;
     if (distance_2d_b415c(0x001a3020u, base + 0x61u) < g_grid_visibility_distance)
         result = 1;
-    if (EF_U8(g_world_grid_base + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
+    if (EF_U8(g_group_table + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
         result = 0;
     return result;
 }

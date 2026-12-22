@@ -24,7 +24,7 @@
 /* The record is looked up afresh for every field, as in the original. */
 static ef_addr32 unit_record(ef_addr32 data)
 {
-	return g_world_grid_base + (int32_t)EF_S16(data + 1) * UNIT_STRIDE;
+	return g_group_table + (int32_t)EF_S16(data + 1) * UNIT_STRIDE;
 }
 
 void net_packet_14_554b0(ef_addr32 data)
@@ -57,7 +57,7 @@ void net_packet_14_554b0(ef_addr32 data)
 	target = EF_S16(data + 0x20);
 	if (side == 0) {
 		if (target != 0xff && g_unit_count > EF_S16(data + 0x20))
-			EF_U16(g_world_grid_base + target * UNIT_STRIDE + 0x22) = EF_U16(data + 1);
+			EF_U16(g_group_table + target * UNIT_STRIDE + 0x22) = EF_U16(data + 1);
 	} else if (side == 1) {
 		if (target != 0xff && g_map_row_count > EF_S16(data + 0x20))
 			EF_U8(g_external_grid_base + target * EXTERNAL_STRIDE + 1) = EF_U8(data + 1);

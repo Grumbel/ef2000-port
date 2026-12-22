@@ -26,7 +26,7 @@ void check_base_contact_9114(void)
 
     g_base_contact = 0u;
     g_base_contact_blocked = 0u;
-    obj = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
+    obj = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     if (obj == 0u)
         return;
     if (EF_U8(obj + 0x18du) == 0u || (EF_U8(obj + 0x24u) & 0x0cu) != 0u) {
@@ -46,7 +46,7 @@ void check_base_contact_9114(void)
     g_base_contact_latched = 1u;
 
     if (g_linked_session != 0u) {
-        uint32_t owner = g_world_grid_marker;
+        uint32_t owner = g_local_player;
         int owned = g_kots_base_side_mirror[owner] == 0u
             ? EF_S16(area + 0x10u) == 1
             : EF_U16(area + 0x10u) == 0u;
@@ -55,11 +55,11 @@ void check_base_contact_9114(void)
             refresh_weapon_state_8cb60();
             return;
         }
-        if (g_kots_lock != KOTS_MODE_BASES)
+        if (g_kots_mode != KOTS_MODE_BASES)
             return;
         EF_U16(OWNER_SCORES + owner * 2u) = (uint16_t)(EF_U16(OWNER_SCORES + owner * 2u) + BASE_SCORE_BONUS);
         send_owner_summary_56a4c();
-        send_packet_2c((uint8_t)g_world_grid_marker, 0u, 0u, 0u, 1u);
+        send_packet_2c((uint8_t)g_local_player, 0u, 0u, 0u, 1u);
         return;
     }
 
@@ -68,7 +68,7 @@ void check_base_contact_9114(void)
             refresh_weapon_state_8cb60();
         return;
     }
-    if (g_world_grid_mode != 0u)
+    if (g_network_game != 0u)
         return;
     g_flight_finished = 1u;
     pack_runtime_position(-1, EF_S32(obj) >> 8, EF_S32(obj + 8u) >> 8, 0u);

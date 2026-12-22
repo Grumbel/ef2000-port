@@ -9,7 +9,6 @@
 #include "ef_mem.h"
 
 #define RESULT_TABLE      0x001379bcu /* pointer to 54-byte result records */
-#define RESULT_COUNT      0x001379b0u /* int32 */
 #define RESULT_SIZE       0x36u
 #define GROUP_LIST        0x00137960u /* group nodes, record pointer +0x13 (type byte +0) */
 #define UNIT_LIST         0x00137970u /* unit nodes keyed by word +0x13, type byte +0xc */
@@ -115,7 +114,7 @@ void write_combat_log_9b2a4(ef_addr32 stream)
     int16_t i;
 
     guest_fn_bc400(stream, FMT_HEADER);
-    for (i = 0; (int32_t)i < (int32_t)EF_U32(RESULT_COUNT); i++) {
+    for (i = 0; (int32_t)i < (int32_t)g_record_pool_active_count; i++) {
         ef_addr32 result = result_at(i);
         int16_t target_type, shooter_type;
         int32_t category;

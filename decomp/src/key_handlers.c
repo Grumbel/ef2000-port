@@ -63,13 +63,13 @@ void key_bump_counter_175a4(void)
  * overlay is up; otherwise reset it. */
 void key_cycle_highlight_175ac(void)
 {
-    uint8_t mode = g_tactical_highlight_unresolved;
+    uint8_t mode = g_debug_page;
 
     if ((uint16_t)g_tactical_full_picture != 0u && (uint8_t)(mode + 1u) <= 11u)
         mode = (uint8_t)(mode + 1u);
     else
         mode = 0u;
-    g_tactical_highlight_unresolved = mode;
+    g_debug_page = mode;
 }
 
 /* 0x175d4: request a runtime slot refresh. */
@@ -333,7 +333,7 @@ void key_afterburner_on_18258(void)
 {
     if (throttle_keys_blocked() || !afterburner_off())
         return;
-    if (0.0 >= g_warning_value)
+    if (0.0 >= g_fuel_remaining)
         return;
     if (EF_U8(LEFT_ENGINE) != 0u || EF_U8(RIGHT_ENGINE) != 0u)
         set_afterburner(0x3ff00000u);
@@ -358,7 +358,7 @@ void key_eject_183a0(void)
 {
     ef_addr32 object;
 
-    if (EF_U8(CAMPAIGN_ENDED) != 0u || g_world_grid_mode != 0u || EF_U16(AID_OVERRIDE) != 0u)
+    if (EF_U8(CAMPAIGN_ENDED) != 0u || g_network_game != 0u || EF_U16(AID_OVERRIDE) != 0u)
         return;
     object = lookup_filtered_indexed_object(selected_object_index());
     if (object == 0u || (EF_U8(object + 0x24u) & 4u) != 0u)
@@ -393,7 +393,7 @@ void key_toggle_hold_18480(void)
         return;
     if (EF_U8(object + 0x195u) >= 100u || EF_U8(0x1a3629u) == 0u)
         return;
-    if (EF_U8(VIEW_TARGET_LOCK) != 0u && g_cockpit_view_target_mode != 4u)
+    if (EF_U8(VIEW_TARGET_LOCK) != 0u && g_autopilot_mode != 4u)
         return;
     EF_U8(0x1a3632u) = (uint8_t)(1u - EF_U8(0x1a3632u));
     claim_ui_slot_801e4(0x2d, 1u, 0u);
@@ -518,7 +518,7 @@ void key_release_ground_stores_185e8(void)
         if (kind != STORE_KIND_TANK)
             continue;
         update_station_part_8f22c(selected_object_index(), (uint8_t)slot);
-        if (g_world_grid_mode != 0u)
+        if (g_network_game != 0u)
             send_object_state_packet(selected_object_index(), (uint8_t)slot);
         EF_U16(object + (ef_addr32)(slot * 3) + STORE_COUNT) = 0u;
     }
@@ -543,7 +543,7 @@ void key_release_cell_stores_1872c(void)
     selected_slot = (int8_t)EF_U8(owner + 0x1d7u);
     for (slot = 0; slot < STORE_SLOTS; ++slot) {
         for (member = 0; member < 7; ++member) {
-            ef_addr32 cell = g_world_grid_base +
+            ef_addr32 cell = g_group_table +
                 (ef_addr32)((int32_t)EF_S16(g_preview_fallback_owner + 0x28u) * 0xca);
             int16_t unit = EF_S16(cell + (ef_addr32)(member * 2) + 0x50u);
             ef_addr32 object;
@@ -561,7 +561,7 @@ void key_release_cell_stores_1872c(void)
                 continue;
             }
             update_station_part_8f22c(unit, (uint8_t)slot);
-            if (g_world_grid_mode != 0u)
+            if (g_network_game != 0u)
                 send_object_state_packet(unit, (uint8_t)slot);
             EF_U16(object + (ef_addr32)(slot * 3) + STORE_COUNT) = 0u;
         }
@@ -591,14 +591,14 @@ void send_aid_clock_packet_57110(void)
  * overlay forces it off. */
 void key_toggle_slow_clock_1897c(void)
 {
-    if (g_world_grid_mode != 0u && flight_keys_blocked())
+    if (g_network_game != 0u && flight_keys_blocked())
         return;
     if ((uint16_t)g_tactical_full_picture == 0u && g_linked_session != 0u) {
         g_aid_slow_clock = 0u;
         return;
     }
     g_aid_slow_clock = (uint8_t)(1u - g_aid_slow_clock);
-    if (g_world_grid_mode != 0u)
+    if (g_network_game != 0u)
         send_aid_clock_packet_57110();
 }
 
@@ -771,9 +771,9 @@ void key_toggle_autothrottle_18e48(void)
 
     if (object == 0u || EF_U8(object + 0x18du) != 0u || flight_keys_blocked())
         return;
-    if (g_cockpit_view_target_mode == 4u) {
+    if (g_autopilot_mode == 4u) {
         EF_U8(VIEW_TARGET_LOCK) = EF_U8(0x19844eu);
-        g_cockpit_view_target_mode = EF_U8(0x19844au);
+        g_autopilot_mode = EF_U8(0x19844au);
         g_player_throttle = EF_F64(0x198400u);
         g_player_afterburner = (double)EF_U8(0x198465u);
         return;
@@ -782,8 +782,8 @@ void key_toggle_autothrottle_18e48(void)
         return;
     EF_F64(0x198400u) = g_player_throttle;
     EF_U16(0x19844eu) = EF_U8(VIEW_TARGET_LOCK);
-    EF_U16(0x19844au) = g_cockpit_view_target_mode;
-    g_cockpit_view_target_mode = 4u;
+    EF_U16(0x19844au) = g_autopilot_mode;
+    g_autopilot_mode = 4u;
     EF_U8(VIEW_TARGET_LOCK) = 1u;
     EF_U8(0x198465u) = (uint8_t)(int32_t)truncate_9d72c(g_player_afterburner);
 }
@@ -797,7 +797,7 @@ static void toggle_page_when_free(int16_t slot, int16_t page)
 /* 0x18f48: toggle page button 12 unless the autothrottle is on. */
 void key_page12_18f48(void)
 {
-    if (g_cockpit_view_target_mode != 4u)
+    if (g_autopilot_mode != 4u)
         toggle_page_when_free(0xc, 2);
 }
 
@@ -969,7 +969,7 @@ void key_pause_1987c(void)
 
     if (g_time_skip_running == 0u) {
         EF_U8(SUMMARY_SENT) = (uint8_t)(1u - EF_U8(SUMMARY_SENT));
-        if (g_world_grid_mode != 0u) {
+        if (g_network_game != 0u) {
             if (object == 0u ||
                 (EF_U8(object + 0x24u) & 4u) != 0u || (EF_U8(object + 0x24u) & 8u) != 0u ||
                 EF_U16(object + 0x22u) != 0u)
@@ -994,15 +994,15 @@ void key_skip_time_198f4(void)
     }
     if (g_frame_paused != 0u)
         return;
-    if (g_world_grid_marker != 0u && g_world_grid_mode != 0u) {
+    if (g_local_player != 0u && g_network_game != 0u) {
         send_time_skip_request();
         return;
     }
-    if ((double)(int32_t)EF_U32(0x12b06cu) * EF_F64(0x181840u) >= g_warning_value) {
+    if ((double)(int32_t)EF_U32(0x12b06cu) * EF_F64(0x181840u) >= g_fuel_remaining) {
         configure_navigation_record(0x12f3ecu);
         return;
     }
-    if (skip_time_7e8c0((int32_t)EF_U32(0x12b06cu)) == 0u && g_world_grid_mode != 0u)
+    if (skip_time_7e8c0((int32_t)EF_U32(0x12b06cu)) == 0u && g_network_game != 0u)
         announce_ready_57030();
 }
 
@@ -1019,9 +1019,9 @@ void key_flyby_camera_19a10(void)
     if (flight_keys_blocked())
         return;
     EF_U8(SCENE_TRANSITION_FLAGS) = 0u;
-    g_scene_update_latch = 0x14;
+    g_view_distance = 0x14;
     g_scene_transition_ticks = 0x14;
-    g_scene_event_armed = 1;
+    g_view_snap_frames = 1;
     record_scene_event(SCENE_EVENT_FLYBY);
 }
 
@@ -1045,15 +1045,15 @@ static void open_map_message(ef_addr32 text, uint32_t channel)
 /* 0x19bf0: map message to everyone. */
 void key_map_message_all_19bf0(void)
 {
-    if (g_world_grid_mode != 0u && g_world_grid_marker < 8u)
+    if (g_network_game != 0u && g_local_player < 8u)
         open_map_message(0x122c60u, 0u);
 }
 
 /* 0x19c2c: map message to the team in a linked team game. */
 void key_map_message_team_19c2c(void)
 {
-    if (g_world_grid_mode != 0u && g_linked_session != 0u && g_kots_lock != 1u &&
-        g_world_grid_marker < 8u)
+    if (g_network_game != 0u && g_linked_session != 0u && g_kots_mode != 1u &&
+        g_local_player < 8u)
         open_map_message(0x122c64u, 1u);
 }
 
@@ -1419,9 +1419,9 @@ void key_look_back_1b004(void)
 
 static void arm_scene_event(uint16_t ticks, int32_t event)
 {
-    g_scene_update_latch = ticks;
+    g_view_distance = ticks;
     g_scene_transition_ticks = ticks;
-    g_scene_event_armed = 1;
+    g_view_snap_frames = 1;
     record_scene_event(event);
 }
 
@@ -1435,8 +1435,8 @@ void key_wingman_view_1b088(void)
 
     if (flight_keys_blocked() || object == 0u)
         return;
-    unit = g_active_grid_index;
-    if (unit == 0xff || EF_U8(g_world_grid_base + (ef_addr32)(unit * 0xca) + 0x4fu) < 2u)
+    unit = g_active_group;
+    if (unit == 0xff || EF_U8(g_group_table + (ef_addr32)(unit * 0xca) + 0x4fu) < 2u)
         return;
     EF_U8(SCENE_TRANSITION_FLAGS) = 0u;
     choice = EF_U16(VIEW_WINGMAN_CHOICE);
@@ -1593,12 +1593,12 @@ void target_view_1b6b0(void)
             EF_U8(SCENE_CONTROL_CODE) = 0x2du;
             EF_U16(VIEW_TARGET_CHOICE) = 0x2du;
             record_scene_event(0x2d);
-            g_scene_update_latch = named_camera_ticks(tactical_focus());
+            g_view_distance = named_camera_ticks(tactical_focus());
         }
         EF_U16(VIEW_TARGET_PADLOCK) = 1u;
         EF_U16(VIEW_TARGET_GROUND) = 0u;
         if (store == 6)
-            g_scene_update_latch = 0x50u;
+            g_view_distance = 0x50u;
         return;
     }
     if (store >= 9 && store <= 15) {
@@ -1606,7 +1606,7 @@ void target_view_1b6b0(void)
         EF_U16(VIEW_TARGET_GROUND) = 1u;
         EF_U8(SCENE_CONTROL_CODE) = 0x2du;
         EF_U16(VIEW_TARGET_CHOICE) = 0x2du;
-        g_scene_update_latch = 0xb4u;
+        g_view_distance = 0xb4u;
         return;
     }
 
@@ -1645,9 +1645,9 @@ void target_view_1b6b0(void)
     case 0x19: {
         uint16_t ticks = named_camera_ticks(object);
 
-        g_scene_update_latch = ticks != 0u ? ticks : 0x14u;
-        g_scene_transition_ticks = g_scene_update_latch;
-        g_scene_event_armed = 2;
+        g_view_distance = ticks != 0u ? ticks : 0x14u;
+        g_scene_transition_ticks = g_view_distance;
+        g_view_snap_frames = 2;
         record_scene_event(0x19);
         break;
     }
@@ -1655,23 +1655,23 @@ void target_view_1b6b0(void)
         EF_U16(SCENE_CAMERA_ACTIVE) = 1u;
         init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
         if (target != 0xff) {
-            g_scene_update_latch = 0x14u;
+            g_view_distance = 0x14u;
             update_scene_angle_first(SCENE_CAMERA_BOUNDS, 0x500u);
             update_scene_angle_second(SCENE_CAMERA_BOUNDS, 0x500u);
         } else {
-            g_scene_update_latch = 0x12cu;
+            g_view_distance = 0x12cu;
             update_scene_angle_first(SCENE_CAMERA_BOUNDS, 0x500u);
             update_scene_angle_second(SCENE_CAMERA_BOUNDS, 0x2000u);
         }
         (void)copy_record9_d0858(CAMERA_VIEW_MATRIX, SCENE_CAMERA_BOUNDS);
-        g_scene_transition_ticks = g_scene_update_latch;
-        g_scene_event_armed = 2;
+        g_scene_transition_ticks = g_view_distance;
+        g_view_snap_frames = 2;
         record_scene_event(0x2d);
         break;
     case 0x2e:
-        g_scene_update_latch = 0x14u;
+        g_view_distance = 0x14u;
         g_scene_transition_ticks = 0x14u;
-        g_scene_event_armed = 2;
+        g_view_snap_frames = 2;
         record_scene_event(0x2e);
         break;
     case 0x48:
@@ -1706,16 +1706,16 @@ void key_flight_view_1bbf8(void)
 
     if (lookup_filtered_indexed_object(selected) == 0u)
         return;
-    unit = g_active_grid_index;
+    unit = g_active_group;
     if (unit == 0xff)
         return;
-    unit_record = g_world_grid_base + (ef_addr32)(unit * 0xca);
+    unit_record = g_group_table + (ef_addr32)(unit * 0xca);
     if (g_view_member_index >= EF_U8(unit_record + 0x4fu))
         step_list_92ffc();
-    unit_record = g_world_grid_base + (ef_addr32)(g_active_grid_index * 0xca);
+    unit_record = g_group_table + (ef_addr32)(g_active_group * 0xca);
     if ((int32_t)EF_U16(unit_record + 0x50u + 2u * g_view_member_index) == (int32_t)selected_object_index())
         step_list_92ffc();
-    unit_record = g_world_grid_base + (ef_addr32)(g_active_grid_index * 0xca);
+    unit_record = g_group_table + (ef_addr32)(g_active_group * 0xca);
     member = lookup_filtered_indexed_object(EF_S16(unit_record + 0x50u + 2u * g_view_member_index));
     if (member == 0u || (EF_U8(member + 0x24u) & 8u) != 0u)
         return;
@@ -1779,7 +1779,7 @@ void key_weapon_flight_view_1be6c(void)
     }
     switch (EF_U16(VIEW_WEAPON_CHOICE)) {
     case 0xf:
-        g_scene_event_armed = 1;
+        g_view_snap_frames = 1;
         record_scene_event(0xf);
         break;
     case 0x10:
@@ -1791,7 +1791,7 @@ void key_weapon_flight_view_1be6c(void)
         update_scene_angle_first(CAMERA_VIEW_MATRIX, 0x500u);
         update_scene_angle_second(CAMERA_VIEW_MATRIX, 0x500u);
         g_scene_transition_ticks = 0x14u;
-        g_scene_update_latch = 0x14u;
+        g_view_distance = 0x14u;
         record_scene_event(0x43);
         break;
     case 0x44:

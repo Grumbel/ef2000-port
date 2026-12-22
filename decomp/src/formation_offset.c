@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_UNIT_INDEX (EF_S16(0x001f71c8u))
 #define GRID_RECORD_SIZE 0xca
 #define CELL_LEAD_UNIT 0x50
 
@@ -54,7 +53,7 @@ uint8_t formation_offset_6e1c4(ef_addr32 station)
 	if (leader == 0)
 		return 0;
 	if (EF_U8(self + OBJ_FORMATION_MODE) == 1 &&
-	    CURRENT_UNIT_INDEX == (int32_t)EF_U16(g_world_grid_base +
+	    g_current_unit_index == (int32_t)EF_U16(g_group_table +
 	                                          (uint32_t)(EF_S32(self + OBJ_CELL) >> 16) * GRID_RECORD_SIZE +
 	                                          CELL_LEAD_UNIT))
 		return 0;

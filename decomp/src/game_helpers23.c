@@ -27,7 +27,7 @@ uint32_t sum_owner_weights_2af78(int16_t owner, uint8_t filter)
     int16_t i;
 
     for (i = 0; i < 6; i++) {
-        ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca);
+        ef_addr32 record = g_group_table + (uint32_t)((int32_t)owner * 0xca);
         int16_t id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
 
         total += sum_slot_weights_755c8(id, filter);
@@ -53,7 +53,7 @@ void draw_box_3bc90(int16_t colour, int32_t x, int32_t y)
 /* 0x4d1ec, 94 bytes. Blit the cursor image for the current screen (when the page matches key). */
 void blit_cursor_4d1ec(int32_t x, int32_t y, uint32_t key)
 {
-    if (g_ui_alternate_message == 0 || key != EF_U32(0x001a5506u))
+    if (g_planner_mode == 0 || key != EF_U32(0x001a5506u))
         return;
     {
         int32_t row = (int16_t)EF_U16(0x001346cfu);

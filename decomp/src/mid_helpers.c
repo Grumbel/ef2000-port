@@ -56,8 +56,8 @@ void transform_string_1a5968(void)
 void mark_filtered_object(ef_addr32 record)
 {
     ef_addr32 object = lookup_filtered_indexed_object(EF_S16(record + 1u));
-    if (object != 0 && g_world_grid_marker == EF_U8(record + 3u))
-        EF_U16(object + 0x18u) = g_world_grid_marker;
+    if (object != 0 && g_local_player == EF_U8(record + 3u))
+        EF_U16(object + 0x18u) = g_local_player;
 }
 
 /* 0x5511c, 38 bytes. Marshal record fields to 0x46454 (callee pops the two
@@ -94,7 +94,7 @@ void send_marker_word_packet_4e(void)
 {
     uint8_t bytes[3];
     bytes[0] = 0x4e;
-    bytes[1] = g_world_grid_marker;
+    bytes[1] = g_local_player;
     bytes[2] = 0;
     emit_command_packet(bytes, sizeof(bytes));
     flush_pending_bytes_a3f30();
@@ -105,7 +105,7 @@ void send_marker_word_packet_33(void)
 {
     uint8_t bytes[3];
     bytes[0] = 0x33;
-    bytes[1] = g_world_grid_marker;
+    bytes[1] = g_local_player;
     bytes[2] = 0;
     emit_command_packet(bytes, sizeof(bytes));
     flush_pending_bytes_a3f30();
@@ -132,7 +132,7 @@ void copy_record_words_12583c(ef_addr32 record)
 /* 0x56fe8, 17 bytes. If the grid marker is zero set byte 0x1264e1 to 1. */
 void flag_marker_zero(void)
 {
-    if (g_world_grid_marker == 0)
+    if (g_local_player == 0)
         EF_U8(0x001264e1u) = 1;
 }
 
@@ -151,7 +151,7 @@ uint32_t forward_filtered_object(ef_addr32 record)
  * byte 0x1a6d18 on all paths. */
 void notify_selected_object(void)
 {
-    ef_addr32 object = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     if (object != 0)
         run_page_text_9e508(EF_S32(object + 0x1eu) >> 16, 0x24);
     EF_U8(0x001a6d18u) = 0;
@@ -252,7 +252,7 @@ uint32_t call_b1a10_1379bc(void)
  * not 0xff and 0x2c358 on it returns a nonzero low byte. */
 uint8_t scene_slot_valid(void)
 {
-    int32_t slot = g_active_grid_index;
+    int32_t slot = g_active_group;
     if (slot != 0xff && (guest_fn_2c358(slot) & 0xffu) != 0)
         return 1;
     return 0;
@@ -264,7 +264,7 @@ uint32_t record_mismatches_marker(ef_addr32 record)
 {
     if ((EF_S32(record + 0x16u) >> 16) > 7)
         return 0;
-    if ((uint16_t)g_world_grid_marker == EF_U16(record + 0x18u))
+    if ((uint16_t)g_local_player == EF_U16(record + 0x18u))
         return 0;
     return 1;
 }

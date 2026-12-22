@@ -52,9 +52,9 @@ void update_chase_distance_9586c(void)
         g_overhead_camera_height = g_overhead_camera_height - (uint32_t)g_simulation_tick_step * 20u;
     p = g_scene_subject;
     v = (int32_t)g_overhead_camera_height;
-    g_scene_query_pair[0] = (uint32_t)(EF_S32(p) >> 8);
-    g_scene_query_pair[1] = (uint32_t)(EF_S32(p + 8u) >> 8);
-    g_scene_gate_limit = (uint32_t)v;
+    g_camera_ground_position[0] = (uint32_t)(EF_S32(p) >> 8);
+    g_camera_ground_position[1] = (uint32_t)(EF_S32(p + 8u) >> 8);
+    g_camera_height = (uint32_t)v;
     guest_fn_c4105_x();
     request_scene_pair((int32_t)0xffffc000, 0);
     p = g_scene_subject;

@@ -10,19 +10,12 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Held keys, latched each frame by 0x1c3d0. */
-#define KEY_RAISE 0x0019845au
-#define KEY_LOWER 0x00198452u
-#define KEY_ZOOM_OUT 0x00198454u
-#define KEY_ZOOM_IN 0x00198456u
-#define KEY_TURN_LEFT 0x0019845cu
-#define KEY_TURN_RIGHT 0x00198458u
 
 /* View distances (one per view mode) and their shared copy. */
 #define DISTANCE_MODE0 0x001237a4u
 #define DISTANCE_MODE1 0x001237c4u
 #define DISTANCE_MODE2 0x001237ccu
 #define DISTANCE_MODE3 0x001237d4u
-#define DISTANCE_SHOWN 0x001a30f8u
 /* Mode 1 also has its own height and an orbit angle (radians). */
 #define HEIGHT_MODE1 0x001237bcu
 #define ORBIT_ANGLE 0x001237b4u
@@ -42,10 +35,10 @@ static void copy_f64(ef_addr32 to, ef_addr32 from)
  * within -60.96 .. -18257.52 (heights grow downwards). */
 static void adjust_height(ef_addr32 height)
 {
-	if (EF_U16(KEY_RAISE) != 0u && !(g_grid_displayed_slot_height >= -60.96)) {
+	if (g_key_pitch_up != 0u && !(g_grid_displayed_slot_height >= -60.96)) {
 		EF_F64(height) = EF_F64(height) + HEIGHT_STEP;
 		g_grid_displayed_slot_height = EF_F64(height);
-	} else if (EF_U16(KEY_LOWER) != 0u && g_grid_displayed_slot_height > -18257.52) {
+	} else if (g_key_pitch_down != 0u && g_grid_displayed_slot_height > -18257.52) {
 		EF_F64(height) = EF_F64(height) + -HEIGHT_STEP;
 		g_grid_displayed_slot_height = EF_F64(height);
 	}
@@ -57,18 +50,18 @@ static void adjust_distance(ef_addr32 distance, uint16_t zoom_out, uint16_t zoom
 	if (zoom_out != 0u) {
 		if (!(EF_F64(distance) >= 500.0)) {
 			EF_F64(distance) = EF_F64(distance) + DISTANCE_STEP;
-			EF_F64(DISTANCE_SHOWN) = EF_F64(distance);
+			g_autopilot_speed = EF_F64(distance);
 		}
 	} else if (zoom_in != 0u && EF_F64(distance) > 52.0) {
 		EF_F64(distance) = EF_F64(distance) + -DISTANCE_STEP;
-		EF_F64(DISTANCE_SHOWN) = EF_F64(distance);
+		g_autopilot_speed = EF_F64(distance);
 	}
 }
 
 /* The orbit angle in degrees, multiplied in the original's order. */
 static double degrees(void)
 {
-	return EF_F64(ORBIT_ANGLE) * 180.0 * 0.3183098861827565;
+	return g_autopilot_mode1_heading * 180.0 * 0.3183098861827565;
 }
 
 /* 0x1cfd8, 829 bytes. Apply the held view keys to the external view of
@@ -78,15 +71,15 @@ static double degrees(void)
  * zooms (0x1237c4); modes 2 and 3 only zoom (0x1237cc, 0x1237d4). */
 void adjust_view_1cfd8(void)
 {
-	uint8_t mode = g_cockpit_view_target_mode;
-	uint16_t zoom_in = EF_U16(KEY_ZOOM_IN);
-	uint16_t zoom_out = EF_U16(KEY_ZOOM_OUT);
+	uint8_t mode = g_autopilot_mode;
+	uint16_t zoom_in = g_key_throttle_decrease;
+	uint16_t zoom_out = g_key_throttle_increase;
 
 	if (mode == 0u) {
-		if (EF_U16(KEY_RAISE) != 0u && !(g_grid_displayed_slot_height >= -60.96)) {
+		if (g_key_pitch_up != 0u && !(g_grid_displayed_slot_height >= -60.96)) {
 			g_grid_remembered_slot_height = g_grid_remembered_slot_height + HEIGHT_STEP;
 			g_grid_displayed_slot_height = g_grid_remembered_slot_height;
-		} else if (EF_U16(KEY_LOWER) != 0u && g_grid_displayed_slot_height > -18257.52) {
+		} else if (g_key_pitch_down != 0u && g_grid_displayed_slot_height > -18257.52) {
 			g_grid_remembered_slot_height = g_grid_remembered_slot_height + -HEIGHT_STEP;
 			g_grid_displayed_slot_height = g_grid_remembered_slot_height;
 		} else {
@@ -95,20 +88,20 @@ void adjust_view_1cfd8(void)
 	}
 	if (mode == 1u) {
 		adjust_height(HEIGHT_MODE1);
-		if (EF_U16(KEY_TURN_LEFT) != 0u) {
+		if (g_key_roll_left != 0u) {
 			if (!(degrees() >= -178.0)) {
 				EF_U32(ORBIT_ANGLE) = 0x544486e0u; /* 3.1415926536 */
 				EF_U32(ORBIT_ANGLE + 4u) = 0x400921fbu;
 			} else {
-				EF_F64(ORBIT_ANGLE) = EF_F64(ORBIT_ANGLE) + -ANGLE_STEP;
+				g_autopilot_mode1_heading = g_autopilot_mode1_heading + -ANGLE_STEP;
 			}
 			copy_f64(ORBIT_ANGLE_SHOWN, ORBIT_ANGLE);
-		} else if (EF_U16(KEY_TURN_RIGHT) != 0u) {
+		} else if (g_key_roll_right != 0u) {
 			if (degrees() > 179.0) {
 				EF_U32(ORBIT_ANGLE) = 0xc6ffe126u; /* -3.12413936108 */
 				EF_U32(ORBIT_ANGLE + 4u) = 0xc008fe3cu;
 			} else {
-				EF_F64(ORBIT_ANGLE) = EF_F64(ORBIT_ANGLE) + ANGLE_STEP;
+				g_autopilot_mode1_heading = g_autopilot_mode1_heading + ANGLE_STEP;
 			}
 			copy_f64(ORBIT_ANGLE_SHOWN, ORBIT_ANGLE);
 		} else {

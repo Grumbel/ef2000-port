@@ -69,7 +69,7 @@ void mark_ready_570fc(ef_addr32 message)
 void count_and_forward_577e8(ef_addr32 message)
 {
     if (EF_U8(message + 3u) == 0 && EF_U8(message + 4u) == 0 && EF_U8(message + 5u) == 0) {
-        uint8_t owner = g_world_grid_marker;
+        uint8_t owner = g_local_player;
 
         if (owner == EF_U8(message + 1u) && owner < 8)
             EF_U16(0x001a6388u + (uint32_t)owner * 2u) = (uint16_t)(EF_U16(0x001a6388u + (uint32_t)owner * 2u) + 1u);
@@ -117,7 +117,7 @@ void set_owner_name_789d0(uint8_t owner, ef_addr32 name)
     uint32_t index = owner;
     uint32_t offset;
 
-    if (owner > g_world_grid_marker)
+    if (owner > g_local_player)
         index = (uint8_t)(owner - 1u);
     offset = index * 122u;
     copy_string_9d749(0x001f8930u + offset, name);
@@ -151,7 +151,7 @@ uint32_t step_generator_a45b3(void)
 /* 0xa4640, 53 bytes. Find a word in the 0x41eda8 id table; returns its index, or a cleared low byte. */
 uint32_t find_id_a4640(uint16_t id)
 {
-    uint16_t count = g_ui_state_word_41eed8;
+    uint16_t count = g_gui_windows_counted;
     uint16_t i = 0;
 
     while (i < count) {

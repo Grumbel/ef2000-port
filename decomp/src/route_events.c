@@ -49,7 +49,7 @@ void spawn_route_events_e490(void)
     int16_t count, i;
     int16_t x, y;
 
-    while (g_tactical_status_entries[slot] != ROUTE_TARGET_STATUS)
+    while (g_waypoint_types[slot] != ROUTE_TARGET_STATUS)
         slot++;
     g_route_target_x = ROUTE_SLOT_X(slot);
     g_route_target_y = ROUTE_SLOT_Y(slot);

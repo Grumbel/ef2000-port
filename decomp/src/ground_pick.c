@@ -5,20 +5,17 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PLAYER_OBJECT_ID 0x001f71cau
-#define CURRENT_TARGET 0x001a820cu
 #define CANDIDATE_TARGET 0x001a8218u
 #define TARGET_EXTRA 0x001a8224u
 #define SQUADRON_TABLE 0x001a14f8u
-#define SQUADRON_COUNT 0x001a1506u
 #define SQUADRON_STRIDE 0x45u
 #define SQUADRON_EVENT 0x1du
 #define SQUADRON_MEMBERS 0x28u
 #define SQUADRON_MEMBER_COUNT 10
-#define GROUP_TABLE 0x0019bb58u
 #define GROUP_STRIDE 0xcau
 #define GROUP_EVENT 0x15u
 #define OBJECT_GROUP 0x28u
@@ -45,7 +42,7 @@ static void clear_targets(void)
 {
     EF_U32(TARGET_EXTRA) = 0u;
     EF_U32(CANDIDATE_TARGET) = 0u;
-    EF_U32(CURRENT_TARGET) = 0u;
+    g_tactical_target = 0u;
 }
 
 /* 0x00065e10, 673 bytes. Keep or replace the current ground target
@@ -66,25 +63,25 @@ void pick_ground_target_65e10(void)
     int16_t member;
     int32_t id;
 
-    object = lookup_filtered_indexed_object(EF_S16(PLAYER_OBJECT_ID));
+    object = lookup_filtered_indexed_object(g_watched_unit);
     if (object == 0u) {
         clear_targets();
         return;
     }
-    target = EF_U32(CURRENT_TARGET);
+    target = g_tactical_target;
     if (target != 0u && (EF_U8(target + NODE_FLAGS) & NODE_LOCKED) == 0u &&
         (EF_U8(target + NODE_FLAGS) & NODE_DESTROYED) == 0u &&
         !(scaled_pair_distance_37bc8(object + OBJECT_POINT, EF_S16(target + NODE_SQUADRON)) >
           EF_F64(PICK_RANGE)) &&
-        node_visible(EF_U32(CURRENT_TARGET)) != 0u &&
-        request_los_66bf4(EF_U32(CURRENT_TARGET)) == 0u)
+        node_visible(g_tactical_target) != 0u &&
+        request_los_66bf4(g_tactical_target) == 0u)
         return;
-    for (index = 0; index < EF_S16(SQUADRON_COUNT); index++) {
+    for (index = 0; index < g_map_row_count; index++) {
         id = index;
         if (id == NO_SQUADRON)
             continue;
         if (grid_event_matches(
-                EF_U8(EF_U32(GROUP_TABLE) + (int32_t)EF_S16(object + OBJECT_GROUP) * GROUP_STRIDE +
+                EF_U8(g_group_table + (int32_t)EF_S16(object + OBJECT_GROUP) * GROUP_STRIDE +
                       GROUP_EVENT),
                 EF_U8(EF_U32(SQUADRON_TABLE) + id * SQUADRON_STRIDE + SQUADRON_EVENT)) == 0u)
             continue;
@@ -102,27 +99,27 @@ void pick_ground_target_65e10(void)
             if ((EF_U8(node + NODE_FLAGS) & NODE_DESTROYED) != 0u)
                 continue;
             EF_U32(CANDIDATE_TARGET) = node;
-            if (EF_U32(CURRENT_TARGET) == 0u) {
-                EF_U32(CURRENT_TARGET) = node;
+            if (g_tactical_target == 0u) {
+                g_tactical_target = node;
                 continue;
             }
             if ((int32_t)abs_a28f2(EF_S32(node) - EF_S32(object)) >=
-                (int32_t)abs_a28f2(EF_S32(EF_U32(CURRENT_TARGET)) - EF_S32(object)))
+                (int32_t)abs_a28f2(EF_S32(g_tactical_target) - EF_S32(object)))
                 continue;
             if ((int32_t)abs_a28f2(EF_S32(EF_U32(CANDIDATE_TARGET) + 8u) - EF_S32(object + 8u)) >=
-                (int32_t)abs_a28f2(EF_S32(EF_U32(CURRENT_TARGET) + 8u) - EF_S32(object + 8u)))
+                (int32_t)abs_a28f2(EF_S32(g_tactical_target + 8u) - EF_S32(object + 8u)))
                 continue;
             if (node_visible(EF_U32(CANDIDATE_TARGET)) == 0u)
                 continue;
             if (request_los_66bf4(EF_U32(CANDIDATE_TARGET)) == 0u)
                 continue;
-            EF_U32(CURRENT_TARGET) = EF_U32(CANDIDATE_TARGET);
+            g_tactical_target = EF_U32(CANDIDATE_TARGET);
         }
     }
-    target = EF_U32(CURRENT_TARGET);
+    target = g_tactical_target;
     if (target != 0u && (EF_U8(target + NODE_FLAGS) & NODE_DESTROYED) != 0u)
         clear_targets();
-    target = EF_U32(CURRENT_TARGET);
+    target = g_tactical_target;
     if (target != 0u && request_los_66bf4(target) != 0u)
         clear_targets();
 }

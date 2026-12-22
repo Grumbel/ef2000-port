@@ -10,7 +10,7 @@
 #ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_view_target_mode;
+extern uint8_t g_autopilot_mode;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_view_scale;
@@ -63,9 +63,9 @@ static void update_tracking_range(ef_addr32 watched, ef_addr32 tracked)
 
 static void update_view_target(ef_addr32 watched)
 {
-    if (g_cockpit_view_target_mode == 0u) {
+    if (g_autopilot_mode == 0u) {
         int32_t position[2];
-        uint32_t sub = EF_U8(g_world_grid_base +
+        uint32_t sub = EF_U8(g_group_table +
                             (uint32_t)(EF_S16(watched + 0x28u) * 202) + 0x8eu);
         fetch_entry_pair_84e3c(ef_guest_address(position),
                               (uint32_t)(int32_t)g_watched_unit, sub);
@@ -75,7 +75,7 @@ static void update_view_target(ef_addr32 watched)
         EF_U32(0x001a30f4u) = EF_U32(0x001237a0u);
     }
 
-    if (g_cockpit_view_target_mode == 2u) {
+    if (g_autopilot_mode == 2u) {
         ef_addr32 target = lookup_filtered_indexed_object(EF_S16(watched + 0x146u));
 
         if (target != 0u) {
@@ -98,7 +98,7 @@ void update_cockpit_frame(void)
     int16_t active_grid;
 
     g_watched_unit_matches_grid = 0;
-    if (g_world_grid_mode != 0u)
+    if (g_network_game != 0u)
         send_chat_line_56ccc();
     watched = lookup_filtered_indexed_object(g_watched_unit);
     if (watched == 0u) {
@@ -138,7 +138,7 @@ void update_cockpit_frame(void)
     }
     if (g_cockpit_mode == 2u)
         EF_U8(0x001a3642u) = 1;
-    if (g_cockpit_update_view_target != 0u)
+    if (g_autopilot_engaged != 0u)
         update_view_target(watched);
 
     update_warning_lamps(watched);
@@ -146,9 +146,9 @@ void update_cockpit_frame(void)
     scan_nearest_record_5eaa4();
     tick_object_timer_6330(watched);
 
-    active_grid = g_active_grid_index;
+    active_grid = g_active_group;
     if (active_grid != 0xff && g_watched_unit != 0xff &&
-        EF_U16(g_world_grid_base + (uint32_t)(active_grid * 202) + 0x50u) ==
+        EF_U16(g_group_table + (uint32_t)(active_grid * 202) + 0x50u) ==
             (int32_t)g_watched_unit)
         g_watched_unit_matches_grid = 1;
 }
@@ -164,8 +164,8 @@ static void configure_tactical_cursor_view(void)
         g_scene_input_triplet.y = g_scene_runtime_triplet[1];
         g_scene_input_triplet.z = g_scene_runtime_triplet[0];
     } else {
-        set_params_and_run_c4654(-(int32_t)g_palette_index_y, -(int32_t)g_tactical_view_yaw,
-                        -(int32_t)g_palette_index_x);
+        set_params_and_run_c4654(-(int32_t)g_view_roll, -(int32_t)g_view_heading,
+                        -(int32_t)g_view_pitch);
         g_scene_input_triplet.x = (uint32_t)g_tactical_view_origin[0] << 8;
         g_scene_input_triplet.y = (uint32_t)g_tactical_view_origin[1] << 8;
         g_scene_input_triplet.z = (uint32_t)g_tactical_view_origin[2] << 8;

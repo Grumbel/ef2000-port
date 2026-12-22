@@ -17,18 +17,19 @@
 #define NODE_A_ADDRESS 0x002d0000u
 #define NODE_B_ADDRESS 0x002d0100u
 
-ef_addr32 g_world_grid_base;
-ef_addr32 g_grid_adjacency_base;
+ef_addr32 g_group_table;
+ef_addr32 g_group_routes;
 ef_addr32 g_grid_node_head;
 ef_addr32 g_grid_node_tail;
 ef_addr32 g_grid_node_free;
-uint32_t g_grid_secondary_selector;
+int16_t g_current_unit_index;
+int16_t g_watched_unit;
 ef_grid_category_type g_grid_category_types[256];
 ef_grid_external_probe g_grid_external_probes[8];
 double g_grid_reference_position[2];
 double g_grid_visibility_distance;
-int16_t g_active_grid_index;
-uint8_t g_world_grid_mode;
+int16_t g_active_group;
+uint8_t g_network_game;
 uint8_t g_external_grid_count;
 
 static ef_world_grid_cell grid[12];
@@ -98,14 +99,14 @@ static void reset_fixture(void)
     memset(objects_by_index, 0, sizeof(objects_by_index));
     memset(g_grid_category_types, 0, sizeof(g_grid_category_types));
     memset(external_near, 0, sizeof(external_near));
-    g_world_grid_base = GRID_ADDRESS;
-    g_grid_adjacency_base = ADJACENCY_ADDRESS;
+    g_group_table = GRID_ADDRESS;
+    g_group_routes = ADJACENCY_ADDRESS;
     g_grid_node_head = 0;
     g_grid_node_tail = 0;
     g_grid_node_free = 0;
-    g_grid_secondary_selector = 0;
-    g_active_grid_index = 0xff;
-    g_world_grid_mode = 0;
+    g_watched_unit = 0;
+    g_active_group = 0xff;
+    g_network_game = 0;
     g_external_grid_count = 0;
     lookup_calls = reference_calls = external_calls = 0;
     reference_near = 0;
@@ -147,7 +148,7 @@ static void test_neighbor_and_distance(void)
     grid[4].detail_mode = 1;
     grid[4].current_mode = 2;
     assert(find_grid_neighbor_with_detail(1) == 4);
-    g_active_grid_index = 0;
+    g_active_group = 0;
     grid[1].position_a = 3.0;
     grid[1].position_b = 4.0;
     grid[4].position_a = 0.0;
@@ -160,9 +161,9 @@ static void test_neighbor_and_distance(void)
     grid[0].adjacency_group = 1;
     assert(grid_neighbor_distance(1) == 0.0);
     grid[0].adjacency_group = 2;
-    g_active_grid_index = 0xff;
+    g_active_group = 0xff;
     assert(grid_neighbor_distance(1) == 0.0);
-    g_active_grid_index = 0;
+    g_active_group = 0;
     adjacency[2].neighbors[2] = 0xff;
     assert(find_grid_neighbor_with_detail(1) == 0xff);
     assert(grid_neighbor_distance(1) == 0.0);
@@ -226,13 +227,13 @@ static void test_category_selection(void)
     assert(grid[1].category_code == 12 && lookup_calls == 1);
 
     lookup_calls = 0;
-    g_grid_secondary_selector = 1u << 16;
+    g_watched_unit = 1;
     set_attached(1, 1, 3); /* Switch to +0x52 if unsigned +0x50 equals 1. */
     refresh_grid_category(1);
     assert(grid[1].category_code == 12 && lookup_calls == 1);
 
     lookup_calls = 0;
-    g_grid_secondary_selector = 0;
+    g_watched_unit = 0;
     objects_by_index[1] = 0;
     grid[1].category_code = 0xaa;
     refresh_grid_category(1);
@@ -243,7 +244,7 @@ static void test_category_selection(void)
     reset_fixture();
     set_attached(1, 0, -1);
     set_attached(1, 1, 2);
-    g_grid_secondary_selector = 0xffff0000u;
+    g_watched_unit = -1;
     grid[1].category_code = 0xaa;
     refresh_grid_category(1);
     assert(grid[1].category_code == 0xaa && lookup_calls == 1);
@@ -264,7 +265,7 @@ static void test_visibility(void)
     assert(reference_calls == 1 && external_calls == 0);
 
     reference_near = 0;
-    g_world_grid_mode = 1;
+    g_network_game = 1;
     g_external_grid_count = 3;
     external_near[0] = 1;
     external_near[2] = 1;

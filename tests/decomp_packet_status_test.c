@@ -7,10 +7,10 @@
 #include <assert.h>
 #include <string.h>
 
-uint8_t g_world_grid_marker;
+uint8_t g_local_player;
 uint8_t g_mode_input_enabled_a;
-uint16_t g_packet_2b_word;
-uint8_t g_packet_2b_byte;
+uint16_t g_hit_shooter;
+uint8_t g_hit_weapon;
 uint8_t g_ui_status_flag_a, g_ui_status_flag_b, g_ui_status_flag_c;
 float g_ui_status_scalar;
 uint8_t g_tactical_display_mode;
@@ -81,11 +81,11 @@ static void test_packets(void)
 
     send_packet_15(0x1234, -2, 0x67, 0x89abcdefu, 0x01020304u, 0x11223344u);
     packet_equals(a, sizeof(a));
-    g_world_grid_marker = 0x91;
+    g_local_player = 0x91;
     send_packet_41((int16_t)0xba98, 0x1357, 0x24, 0xface);
     packet_equals(b, sizeof(b));
-    g_packet_2b_word = 0x7925;
-    g_packet_2b_byte = 0x86;
+    g_hit_shooter = 0x7925;
+    g_hit_weapon = 0x86;
     send_packet_2b(0x1234, (int16_t)0xcdef, 0x2468);
     packet_equals(c, sizeof(c));
     assert(packet_count == 3);

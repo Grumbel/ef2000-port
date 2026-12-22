@@ -53,7 +53,7 @@ static int16_t score_fraction(uint8_t completed, uint8_t total, double scale)
 
 static int is_local_player(int16_t member)
 {
-    return g_world_grid_mode == 0 && member == 0
+    return g_network_game == 0 && member == 0
         && g_debrief_player_group == g_debrief_group;
 }
 

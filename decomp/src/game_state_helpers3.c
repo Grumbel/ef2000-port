@@ -52,9 +52,9 @@ void set_unit_mode_488f8(int16_t unit, uint8_t mode)
 {
     ef_addr32 record;
     uint32_t code;
-    if (g_active_grid_index == 0xff)
+    if (g_active_group == 0xff)
         return;
-    record = g_world_grid_base + (uint32_t)(int32_t)unit * 0xcau;
+    record = g_group_table + (uint32_t)(int32_t)unit * 0xcau;
     EF_U8(record + 0x5eu) = mode;
     if (mode == 0)
         code = 0x0b;
@@ -99,7 +99,7 @@ void clear_pending_4ca90(void)
 /* 0x4d114, 107 bytes. Draw the sprite described at 0x1a54f6. */
 void draw_sprite_4d114(void)
 {
-    if (g_ui_alternate_message == 0 || g_assignment_selected_record == 0)
+    if (g_planner_mode == 0 || g_assignment_selected_record == 0)
         return;
     guest_fn_ca620(EF_S16(0x001346cdu) + EF_S16(0x001346cfu) * 640 + (int32_t)g_map_sprite_sheet,
                    (int16_t)((uint16_t)g_picked_x - 0x16u), (int16_t)((uint16_t)g_picked_y - 0x15u),
@@ -109,7 +109,7 @@ void draw_sprite_4d114(void)
 /* 0x4d180, 107 bytes. As 0x4d114 for the sprite at 0x1a54fa. */
 void draw_sprite_4d180(void)
 {
-    if (g_ui_alternate_message == 0 || g_assignment_target_record == 0)
+    if (g_planner_mode == 0 || g_assignment_target_record == 0)
         return;
     guest_fn_ca620(EF_S16(0x001346cdu) + EF_S16(0x001346cfu) * 640 + (int32_t)g_map_sprite_sheet,
                    (int16_t)((uint16_t)g_picked_x - 0x16u), (int16_t)((uint16_t)g_picked_y - 0x15u),
@@ -154,8 +154,8 @@ void handle_message_54ff4(ef_addr32 message)
     if (g_time_skip_running != 0)
         return;
     unit = (int16_t)EF_U16(message + 1u);
-    owner = EF_U8(g_world_grid_base + (uint32_t)(int32_t)unit * 0xcau);
-    if (owner == g_world_grid_marker || owner == 0xffu || owner == 0xfeu) {
+    owner = EF_U8(g_group_table + (uint32_t)(int32_t)unit * 0xcau);
+    if (owner == g_local_player || owner == 0xffu || owner == 0xfeu) {
         send_unit_state_packet_54c10((int32_t)unit);
         send_owner_pending_546e8((int32_t)unit, EF_U8(message + 3u));
     }
@@ -164,13 +164,13 @@ void handle_message_54ff4(ef_addr32 message)
 /* 0x557e8, 117 bytes. */
 void update_view_557e8(void)
 {
-    if (g_world_grid_marker != 0 && EF_U8(0x0019bc02u) == 0 && g_message_filter == 0) {
+    if (g_local_player != 0 && EF_U8(0x0019bc02u) == 0 && g_message_filter == 0) {
         uint32_t player;
-        if (((int32_t)g_grid_secondary_selector >> 16) != 0xff) {
+        if (g_watched_unit != 0xff) {
             g_player_unit = (uint16_t)g_watched_unit;
             take_control_8f644(0xff);
         }
-        player = g_world_grid_marker;
+        player = g_local_player;
         EF_U8(0x0019bc02u) = 1;
         EF_U8(0x001a5c32u + player * 27u) = 0;
         count_external_grid_markers();
@@ -224,7 +224,7 @@ void adjust_level_5c07c(void)
 /* 0x5f8d4, 106 bytes. Switch indicator 0x1a6d18 on (mode 1) or off. */
 void set_indicator_5f8d4(uint8_t mode)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     if (unit == 0)
         return;
     if (mode == 1) {

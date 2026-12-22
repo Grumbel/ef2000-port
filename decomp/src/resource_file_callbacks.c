@@ -12,8 +12,6 @@ extern char g_iff_secondary_directory[10];
 #define g_iff_stripped_extension 0x0018ee2cu
 #define g_iff_primary_directory 0x0018ee34u
 #define g_iff_secondary_directory 0x0018ee40u
-#define g_iff_file_size EF_U32(0x0041f3c8u)
-#define g_resource_size_hook EF_U32(0x00132ab4u)
 #endif
 #ifdef EF_DECOMP_NATIVE
 #define g_pattern_file_prefix 0x00190ad4u

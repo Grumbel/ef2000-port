@@ -3,11 +3,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_TABLE          0x0019bb58u /* pointer to 0xca-byte unit records */
-#define UNIT_COUNT          0x0019bb5cu /* signed word */
 #define UNIT_RECORD_SIZE    0xcau
 #define UNIT_SIDE           0x15u       /* signed word: side compared outside mode 3 */
 #define UNIT_GROUP          0x17u       /* signed word: row/column in the relation grid */
@@ -15,7 +14,6 @@
 #define UNIT_POSITION_Y     0x69u       /* double */
 #define RELATION_GRID       0x001379c8u /* pointer to signed bytes */
 #define RELATION_WIDTH      0x001379ccu /* signed word */
-#define CONNECTION_MODE     0x00125846u
 #define ENGAGE_RANGE        0x001817d3u /* double */
 
 static int32_t unit_word(ef_addr32 record, uint32_t field)
@@ -45,7 +43,7 @@ static int out_of_range(double a, double b)
 void scan_engagements_16034(uint32_t index, uint32_t skip)
 {
     uint32_t offset = index * UNIT_RECORD_SIZE;
-    int32_t my_side = unit_word(EF_U32(UNIT_TABLE) + offset, UNIT_SIDE);
+    int32_t my_side = unit_word(g_group_table + offset, UNIT_SIDE);
     ef_addr32 me, position, them;
     int32_t row, their_group, column;
     int32_t counter;
@@ -56,21 +54,21 @@ void scan_engagements_16034(uint32_t index, uint32_t skip)
         return;
     if ((uint8_t)unit_kind_allows_174f8(index) == 0u)
         return;
-    me = EF_U32(UNIT_TABLE) + offset;
+    me = g_group_table + offset;
     row = unit_word(me, UNIT_GROUP) * (int16_t)EF_U16(RELATION_WIDTH);
     position = me + UNIT_POSITION_X;
     j = 0;
-    for (counter = 0; counter < (int16_t)EF_U16(UNIT_COUNT);
+    for (counter = 0; counter < (int16_t)(uint16_t)g_unit_count;
          counter += 1 + (counter == (int32_t)index) + (counter == 0xff), j++) {
-        them = EF_U32(UNIT_TABLE) + j * UNIT_RECORD_SIZE;
+        them = g_group_table + j * UNIT_RECORD_SIZE;
         their_group = unit_word(them, UNIT_GROUP);
         column = their_group * (int16_t)EF_U16(RELATION_WIDTH);
         if (out_of_range(EF_F64(them + UNIT_POSITION_X), EF_F64(position)))
             continue;
         if (out_of_range(EF_F64(them + UNIT_POSITION_Y), EF_F64(position + 8u)))
             continue;
-        if (EF_U8(CONNECTION_MODE) == 3u) {
-            me = EF_U32(UNIT_TABLE) + offset;
+        if (g_frontend_connection_mode == 3u) {
+            me = g_group_table + offset;
             mine_to_theirs = (int8_t)EF_U8(EF_U32(RELATION_GRID) + row + their_group);
             theirs_to_mine = (int8_t)EF_U8(EF_U32(RELATION_GRID) + column + unit_word(me, UNIT_GROUP));
             if ((uint8_t)unit_kind_allows_174f8(j) == 0u)
@@ -80,7 +78,7 @@ void scan_engagements_16034(uint32_t index, uint32_t skip)
         } else {
             if ((uint8_t)unit_kind_allows_174f8(j) == 0u)
                 continue;
-            if (unit_word(EF_U32(UNIT_TABLE) + j * UNIT_RECORD_SIZE, UNIT_SIDE) == my_side)
+            if (unit_word(g_group_table + j * UNIT_RECORD_SIZE, UNIT_SIDE) == my_side)
                 continue;
         }
         try_engagement_168d8(index, j, skip & 0xffu);

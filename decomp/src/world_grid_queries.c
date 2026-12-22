@@ -9,7 +9,7 @@
 
 static uint8_t *row_bytes(int16_t cell)
 {
-    return (uint8_t *)ef_guest_memory_ptr(g_world_grid_base) + (int32_t)cell * 0xca;
+    return (uint8_t *)ef_guest_memory_ptr(g_group_table) + (int32_t)cell * 0xca;
 }
 
 /* A row's attached-object count is the byte at +0x4f; each signed index
@@ -78,10 +78,10 @@ uint8_t grid_is_current_or_external(int16_t cell)
     if (cell == 0xff) {
         return 0;
     }
-    if (cell == g_active_grid_index) {
+    if (cell == g_active_group) {
         return 1;
     }
-    if (g_world_grid_mode != 0) {
+    if (g_network_game != 0) {
         for (i = 0; i < g_external_grid_count; ++i) {
             if (external_grid_link_matches(cell, (uint8_t)i) != 0) {
                 return 1;

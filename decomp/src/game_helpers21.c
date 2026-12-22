@@ -52,9 +52,9 @@ void link_effect_8ba30(ef_addr32 effect)
 /* 0x8bb18, 54 bytes. Draw the effects around the camera position. */
 void draw_effects_at_camera_8bb18(void)
 {
-    uint32_t x = g_scene_query_pair[0] << 8;
-    uint32_t y = (uint32_t)g_scene_gate_limit << 8;
-    uint32_t z = g_scene_query_pair[1] << 8;
+    uint32_t x = g_camera_ground_position[0] << 8;
+    uint32_t y = (uint32_t)g_camera_height << 8;
+    uint32_t z = g_camera_ground_position[1] << 8;
 
     scan_trigger_zones_8e664(x, y, z);
     draw_nearby_effects_8b988((int32_t)x, (int32_t)z);

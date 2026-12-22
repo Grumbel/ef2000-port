@@ -8,7 +8,7 @@
 /* 0x85400, 31 bytes. Grid row (signed AX) byte 0x8e = byte 0x8f - 1. */
 void decrement_grid_row_link(int16_t cell)
 {
-    ef_addr32 row = g_world_grid_base + (ef_addr32)((int32_t)cell * 0xca);
+    ef_addr32 row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
     EF_U8(row + 0x8e) = (uint8_t)(EF_U8(row + 0x8f) - 1u);
 }
 
@@ -60,7 +60,7 @@ void clear_matching_link_b(ef_addr32 record, uint32_t value)
 /* 0x91238, 33 bytes. Byte 0x12db9e = 0x35, word 0x21449c = 1, 0xd0b68(0x12dbec). */
 void begin_mode_35(void)
 {
-    g_scene_control_code = 0x35;
+    g_view_mode = 0x35;
     g_scene_change_pending = 1;
     guest_runtime_acquire(0x0012dbecu);
 }
@@ -68,7 +68,7 @@ void begin_mode_35(void)
 /* 0x919b8, 25 bytes. If mode byte 0x12db9e is 0x36 call 0xdc334(1, 1). */
 void end_mode_36(void)
 {
-    if (g_scene_control_code == 0x36)
+    if (g_view_mode == 0x36)
         guest_mode_36_hook(1, 1);
 }
 

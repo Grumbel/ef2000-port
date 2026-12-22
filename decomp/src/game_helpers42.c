@@ -74,12 +74,12 @@ void reset_menu_state_4738(void)
     EF_U32(lookup_key_a7ec4(0x0017f6ccu)) = g_marker_selection_value;
     copy_last_token_abe44(0x0017f6d4u);
     g_frontend_connection_mode = 1;
-    EF_U16(0x00125835u) = 0;
-    g_reference_mirror[2] = 0;
+    g_player_mission_group = 0;
+    g_player_mission_flight = 0;
     g_sim_scenario_texture = 0;
     g_map_sprite_sheet = 0;
     g_plane_window_redrawn = 0;
-    g_reference_mirror[3] = 0;
+    g_player_mission_target = 0;
     if (g_socket_pending_ready == 1) {
         guest_fn_ac7a8(0x0017f6dcu);
     } else {

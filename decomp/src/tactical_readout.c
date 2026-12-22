@@ -5,29 +5,18 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define VIEW_INDEX EF_U8(0x001a6d1bu)
 #define VIEW_Y(row) EF_S16(0x00128176u + (row)) /* word +6 of the 15-byte view entry */
-#define SCREEN_HEIGHT EF_S32(0x0015b748u)
 
-#define DISPLAY_SCALE EF_U8(0x0012b369u) /* g_tactical_display_mode: shift of the coordinates */
 #define TEXT_COLOUR EF_U8(0x00128148u)
-#define ORIGIN_Y EF_S16(0x001a6cfau)
-#define ORIGIN_X EF_S16(0x001a6cfcu)
 
 #define MISSION_TIME 0x0019721cu        /* dword, seconds; shown when positive */
 #define WAYPOINT_DISTANCE EF_U32(0x0019722cu)
-#define WAYPOINT_LABEL EF_U32(0x00197230u)
-#define HEADING EF_U16(0x0019724au)     /* in 1/182 degrees */
-#define WAYPOINT_INDEX EF_S16(0x0019724cu)
-#define COCKPIT_MODE EF_U8(0x0012814cu)
 #define COCKPIT_ATTACK 6u
-#define SELECTED_OBJECT EF_U32(0x001a821cu)
 
-#define FLIGHTS EF_U32(0x0019bb58u)
-#define PLAYER_FLIGHT EF_S16(0x0019bb5eu)
 #define FLIGHT_SIZE 0xcau
 #define FLIGHT_HAS_ROUTE 0x89u /* byte */
 #define FLIGHT_ROUTE 0x8au     /* dword, 25-byte route points */
@@ -36,7 +25,6 @@
 #define POINT_TIME 0x10u
 
 #define ROUTE_ORIGIN 0x001a3020u
-#define ROUTE_SPEED EF_F64(0x001a3078u)
 #define GRID_TO_METRES 2.4384
 
 #define FORMAT_TIME 0x00185e94u     /* "%02hd:%02hd" */
@@ -58,12 +46,12 @@ static void draw_centred(ef_addr32 text, int16_t y)
 
 static int32_t sx(int32_t x)
 {
-	return (x << DISPLAY_SCALE) + ORIGIN_X;
+	return (x << g_tactical_display_mode) + g_tactical_coordinate_offset_x;
 }
 
 static int32_t sy(int32_t y)
 {
-	return (y << DISPLAY_SCALE) + ORIGIN_Y;
+	return (y << g_tactical_display_mode) + g_tactical_coordinate_offset_y;
 }
 
 static void draw_line(int32_t y1, int32_t x1, int32_t y2, int32_t x2)
@@ -73,7 +61,7 @@ static void draw_line(int32_t y1, int32_t x1, int32_t y2, int32_t x2)
 
 static void draw_letter(int32_t x, int16_t y, ef_addr32 text)
 {
-	draw_formatted_text_mode_48bb0(TEXT_COLOUR, (uint8_t)(1u - DISPLAY_SCALE), (int16_t)sx(x), (int16_t)sy(y), text);
+	draw_formatted_text_mode_48bb0(TEXT_COLOUR, (uint8_t)(1u - g_tactical_display_mode), (int16_t)sx(x), (int16_t)sy(y), text);
 }
 
 /* 0x59adc, 1222 bytes. Draw the readout below the selected unit label:
@@ -97,41 +85,41 @@ void draw_tactical_readout_59adc(void)
 	int32_t half;
 	int16_t seconds;
 
-	y = VIEW_Y((uint32_t)VIEW_INDEX * 15u) * 3 / 6;
+	y = VIEW_Y((uint32_t)g_tactical_layout_index * 15u) * 3 / 6;
 	if (EF_S32(MISSION_TIME) > 0) {
 		seconds = EF_S16(MISSION_TIME);
 		guest_fn_a4342_va(buf, FORMAT_TIME, seconds / 60, seconds % 60);
 		draw_centred(buf, (int16_t)y);
 	}
-	guest_fn_a4342_va(buf, FORMAT_COURSE, WAYPOINT_DISTANCE, (int32_t)HEADING / 0xb6);
+	guest_fn_a4342_va(buf, FORMAT_COURSE, WAYPOINT_DISTANCE, (int32_t)(uint16_t)g_info_heading / 0xb6);
 	y -= LINE;
 	draw_centred(buf, (int16_t)y);
 	row_y = (int16_t)(y - LINE);
 
-	if (COCKPIT_MODE == COCKPIT_ATTACK) {
-		if (SELECTED_OBJECT == 0u)
+	if (g_cockpit_mode == COCKPIT_ATTACK) {
+		if (g_tactical_selected_object == 0u)
 			return;
-		guest_fn_a4342_va(buf, FORMAT_ALTITUDE, -(EF_S32(SELECTED_OBJECT + 4u) / 0xc80) * 100);
+		guest_fn_a4342_va(buf, FORMAT_ALTITUDE, -(EF_S32(g_tactical_selected_object + 4u) / 0xc80) * 100);
 		draw_centred(buf, row_y);
 		return;
 	}
 
-	guest_fn_a4342_va(buf, FORMAT_WAYPOINT, WAYPOINT_INDEX + 1);
-	if (WAYPOINT_LABEL != 0u) {
+	guest_fn_a4342_va(buf, FORMAT_WAYPOINT, (int16_t)g_info_waypoint_num + 1);
+	if (g_info_waypoint_value != 0u) {
 		strcat_9ca57(buf, TEXT_SPACE);
-		strcat_9ca57(buf, WAYPOINT_LABEL);
+		strcat_9ca57(buf, g_info_waypoint_value);
 	}
 	draw_centred(buf, row_y);
 
-	flight = FLIGHTS + (uint32_t)(PLAYER_FLIGHT * (int32_t)FLIGHT_SIZE);
+	flight = g_group_table + (uint32_t)(g_active_group * (int32_t)FLIGHT_SIZE);
 	if (EF_U8(flight + FLIGHT_HAS_ROUTE) == 0u)
 		return;
-	half = SCALE_HALF << DISPLAY_SCALE;
-	store_four_dwords_17cf9c((uint32_t)(CENTRE - half), (uint32_t)(half + CENTRE), 0u, (uint32_t)(SCREEN_HEIGHT - 1));
-	half = SCALE_HALF << DISPLAY_SCALE;
-	latch_values_ce328((uint32_t)(CENTRE - half), (uint32_t)(CENTRE + half), 0u, (uint32_t)(SCREEN_HEIGHT - 1));
+	half = SCALE_HALF << g_tactical_display_mode;
+	store_four_dwords_17cf9c((uint32_t)(CENTRE - half), (uint32_t)(half + CENTRE), 0u, (uint32_t)((int32_t)g_video_height - 1));
+	half = SCALE_HALF << g_tactical_display_mode;
+	latch_values_ce328((uint32_t)(CENTRE - half), (uint32_t)(CENTRE + half), 0u, (uint32_t)((int32_t)g_video_height - 1));
 
-	flight = FLIGHTS + (uint32_t)(PLAYER_FLIGHT * (int32_t)FLIGHT_SIZE);
+	flight = g_group_table + (uint32_t)(g_active_group * (int32_t)FLIGHT_SIZE);
 	entry = EF_U32(flight + FLIGHT_ROUTE) + (uint32_t)EF_U8(flight + FLIGHT_POINT) * POINT_SIZE;
 	point[0] = (double)EF_S32(entry) * GRID_TO_METRES;
 	entry = EF_U32(flight + FLIGHT_ROUTE) + (uint32_t)EF_U8(flight + FLIGHT_POINT) * POINT_SIZE;
@@ -139,14 +127,14 @@ void draw_tactical_readout_59adc(void)
 	point[2] = 0.0;
 	entry = EF_U32(flight + FLIGHT_ROUTE) + (uint32_t)EF_U8(flight + FLIGHT_POINT) * POINT_SIZE;
 	late = (int16_t)(int32_t)truncate_9d72c(clock_rate_difference_40870(entry + POINT_TIME, ROUTE_ORIGIN,
-	                                                                     (uint32_t)(uintptr_t)point, ROUTE_SPEED));
+	                                                                     (uint32_t)(uintptr_t)point, g_tactical_airspeed));
 
 	row_y = (int16_t)(row_y - LINE);
 	draw_letter(CENTRE - SCALE_HALF, row_y, TEXT_EARLY);
 	draw_line(row_y + 3, CENTRE, row_y, CENTRE);
 	draw_letter(CENTRE + LINE, row_y, TEXT_LATE);
 
-	caret = (int16_t)(((late * 10) / 100 << DISPLAY_SCALE) + CENTRE);
+	caret = (int16_t)(((late * 10) / 100 << g_tactical_display_mode) + CENTRE);
 	draw_line(row_y - 1, caret, row_y - 3, caret - 2);
 	draw_line(row_y - 1, caret, row_y - 3, caret + 2);
 }

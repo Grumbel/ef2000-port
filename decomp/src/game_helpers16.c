@@ -37,7 +37,7 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
     int16_t i;
 
     for (i = 0; i < 7; i++) {
-        ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca);
+        ef_addr32 record = g_group_table + (uint32_t)((int32_t)owner * 0xca);
         int16_t id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
         ef_addr32 unit = lookup_filtered_indexed_object((int32_t)id);
 
@@ -62,14 +62,14 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
 void set_grid_link_state(int16_t cell, int16_t mode_word)
 {
     uint8_t mode = (uint8_t)mode_word;
-    ef_addr32 row = g_world_grid_base + (ef_addr32)((int32_t)cell * 0xca);
+    ef_addr32 row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
     int16_t peer;
     int32_t link;
     union { double value; uint32_t word[2]; } bits;
     uint8_t unpacked[0x18];
 
     detach_grid_link_on_mode_change(cell, mode);
-    row = g_world_grid_base + (ef_addr32)((int32_t)cell * 0xca);
+    row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
     if (mode > 14u) {
         peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
         command_unit_and_peers_2b444(peer, mode);
@@ -77,13 +77,13 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
         peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
         command_unit_and_peers_2b444(peer, strike_kind_by_mode[mode]);
         if (mode == 4u) {
-            row = g_world_grid_base + (ef_addr32)((int32_t)cell * 0xca);
+            row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
             EF_U8(row + 0x48u) = 3;
         }
     } else if (mode == 5u) {
         peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
         command_unit_and_peers_2b444(peer, 5);
-        row = g_world_grid_base + (ef_addr32)((int32_t)cell * 0xca);
+        row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
         link = EF_S32(row + 0xb5u);
         if (link == 0) {
             guest_fatal_arg(0x001824e4u, (uint32_t)(int32_t)cell);
@@ -100,7 +100,7 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
         EF_U8(row + 0xbbu) = 1;
         peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
         command_unit_and_peers_2b444(peer, 6);
-        row = g_world_grid_base + (ef_addr32)((int32_t)cell * 0xca);
+        row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
         link = EF_S32(row + 0xb7u);
         bits.value = wrap_angle_b42f0(report_point_offset_37c0c(row + 0x61u,
                                                                 (int16_t)(link >> 16)));
@@ -109,7 +109,7 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
         peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
         command_unit_and_peers_2b444(peer, mode);
     }
-    row = g_world_grid_base + (ef_addr32)((int32_t)cell * 0xca);
+    row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
     EF_U8(row + 0x1au) = mode;
 }
 
@@ -123,7 +123,7 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
         return;
     transition_indexed_object_state((int32_t)unit_id, kind);
     for (i = 0; i < 7; i++) {
-        ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+        ef_addr32 record = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
         int16_t peer_id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
         ef_addr32 peer = lookup_filtered_indexed_object((int32_t)peer_id);
 
@@ -137,7 +137,7 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
 /* 0x2c6dc, 127 bytes. Nonzero (1) when the owner fails the check selected by its record type. */
 uint8_t owner_check_fails_2c6dc(int16_t owner)
 {
-    uint8_t type = EF_U8(g_world_grid_base + (uint32_t)((int32_t)owner * 0xca) + 0x1bu);
+    uint8_t type = EF_U8(g_group_table + (uint32_t)((int32_t)owner * 0xca) + 0x1bu);
 
     if (type == 0 || type == 0xd) {
         if (grid_has_cross_object_relation((int32_t)owner) & 0xffu)

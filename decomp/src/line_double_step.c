@@ -5,10 +5,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
-#define SCREEN EF_U32(0x0015b754u)            /* screen buffer base */
 #define ROW_OFFSET(y) EF_U32(0x00163200u + (uint32_t)(y) * 4u)
-#define ROW_STEP 0x001631f4u                  /* dword, bytes per screen row */
 #define LINE_MAJOR 0x004208d0u                /* dword, major-axis length */
 #define LINE_MINOR 0x004208d4u                /* dword, minor-axis length */
 #define MINOR_STEP 0x004208d8u                /* dword, byte step along the minor axis */
@@ -163,24 +162,24 @@ static void draw_pixels_both_ends(ef_addr32 top, ef_addr32 bottom, int32_t lengt
  * major length plots only the upper end. */
 void draw_line_double_step_cf050(int32_t y0, int32_t x0, int32_t y1, int32_t x1, uint8_t color)
 {
-    uint32_t major = EF_U32(ROW_STEP);
+    uint32_t major = g_raster_pitch;
     uint32_t minor = EF_U32(MINOR_STEP);
     ef_addr32 top;
     ef_addr32 bottom;
 
     if (y0 > y1) {
-        top = ROW_OFFSET(y1) + (uint32_t)x1 + SCREEN;
-        bottom = ROW_OFFSET(y0) + (uint32_t)x0 + SCREEN;
+        top = ROW_OFFSET(y1) + (uint32_t)x1 + g_raster_framebuffer;
+        bottom = ROW_OFFSET(y0) + (uint32_t)x0 + g_raster_framebuffer;
     } else {
-        top = ROW_OFFSET(y0) + (uint32_t)x0 + SCREEN;
-        bottom = ROW_OFFSET(y1) + (uint32_t)x1 + SCREEN;
+        top = ROW_OFFSET(y0) + (uint32_t)x0 + g_raster_framebuffer;
+        bottom = ROW_OFFSET(y1) + (uint32_t)x1 + g_raster_framebuffer;
     }
     if (EF_S32(LINE_MAJOR) == 0)
         PLOT(top);
     else
         draw_pixels_both_ends(top, bottom, EF_S32(LINE_MAJOR), EF_S32(LINE_MINOR), major, minor, color);
     EF_U32(MINOR_STEP) = minor;
-    EF_U32(ROW_STEP) = major;
+    g_raster_pitch = major;
 }
 
 /* 0xcf3a4, 993 bytes. Draw the line from (X0, Y0) to (X1, Y1) in COLOR.
@@ -212,17 +211,17 @@ void draw_line_cf3a4(int32_t x0, int32_t y0, int32_t x1, int32_t y1, uint8_t col
         return;
     }
     if (x0 > x1) {
-        left = ROW_OFFSET(y1) + (uint32_t)x1 + SCREEN;
-        right = ROW_OFFSET(y0) + (uint32_t)x0 + SCREEN;
+        left = ROW_OFFSET(y1) + (uint32_t)x1 + g_raster_framebuffer;
+        right = ROW_OFFSET(y0) + (uint32_t)x0 + g_raster_framebuffer;
     } else {
-        left = ROW_OFFSET(y0) + (uint32_t)x0 + SCREEN;
-        right = ROW_OFFSET(y1) + (uint32_t)x1 + SCREEN;
+        left = ROW_OFFSET(y0) + (uint32_t)x0 + g_raster_framebuffer;
+        right = ROW_OFFSET(y1) + (uint32_t)x1 + g_raster_framebuffer;
     }
     if (EF_S32(LINE_MAJOR) == 0) {
         PLOT(left);
         return;
     }
-    EF_U32(MINOR_STEP) = (uint32_t)(direction * EF_S32(ROW_STEP));
+    EF_U32(MINOR_STEP) = (uint32_t)(direction * (int32_t)g_raster_pitch);
     draw_pixels_both_ends(left, right, EF_S32(LINE_MAJOR), EF_S32(LINE_MINOR),
                           1u, EF_U32(MINOR_STEP), color);
 }

@@ -58,7 +58,7 @@ void advance_countdown_y_6583c(void)
         if ((int16_t)value > limit) {
             value = (uint16_t)(value - (uint16_t)limit);
             EF_U16(0x001a81a8u) = value;
-            unit_damage_tick_29dd0((int32_t)g_grid_secondary_selector >> 16);
+            unit_damage_tick_29dd0(g_watched_unit);
             frame = (uint8_t)(EF_U8(0x001a81dcu) + 1u);
             value = EF_U16(0x001a81a8u);
             if (frame >= 4)
@@ -87,7 +87,7 @@ void advance_countdown_x_658cc(void)
         if ((int16_t)value > limit) {
             value = (uint16_t)(value - (uint16_t)limit);
             EF_U16(0x001a81a6u) = value;
-            unit_attack_tick_29b14((int32_t)g_grid_secondary_selector >> 16);
+            unit_attack_tick_29b14(g_watched_unit);
             frame = (uint8_t)(EF_U8(0x001a81dbu) + 1u);
             value = EF_U16(0x001a81a6u);
             if (frame >= 4)
@@ -122,14 +122,14 @@ void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind)
     uint8_t i;
 
     for (i = 0; i < 8; i++) {
-        ef_addr32 base = (ef_addr32)((int32_t)row * 0x11) + g_grid_adjacency_base;
+        ef_addr32 base = (ef_addr32)((int32_t)row * 0x11) + g_group_routes;
         ef_addr32 entry = base + (uint32_t)i * 2u;
 
         if ((int16_t)EF_U16(entry + 1u) == 0xff && claimed == 0) {
             EF_U16(entry + 1u) = (uint16_t)owner;
             EF_U8(base) = kind;
             if (kind == 0)
-                EF_U16(g_world_grid_base + (uint32_t)((int32_t)owner * 0xca) + 0x1cu) = (uint16_t)row;
+                EF_U16(g_group_table + (uint32_t)((int32_t)owner * 0xca) + 0x1cu) = (uint16_t)row;
             else
                 EF_U16(g_external_grid_base + (uint32_t)((int32_t)owner * 0x45) + 0x21u) = (uint16_t)row;
             claimed = 1;

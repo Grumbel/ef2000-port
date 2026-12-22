@@ -5,21 +5,16 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define PYLON_SLOTS 20
 #define STORE_NAMES 0x25
 #define PYLON_RECORDS 0x001f6eacu /* 20 x {uint8_t store; uint16_t loaded} */
 #define PYLON_RECORD_SIZE 3u
 #define STORE_NAME_TABLE 0x001335a0u
-#define CONNECTION_MODE 0x00125846u
-#define SELECTED_GROUP 0x00125835u
-#define SELECTED_AIRCRAFT 0x00125837u
 #define CUSTOM_LOADOUT 0x00125935u
 #define MISSION_NAME 0x00125828u
 #define GROUP_LIST 0x00137960u
-#define FILE_SIZE_HOOK 0x00132ab4u
-#define FILE_LOAD_HOOK 0x00132ab8u
-#define ERROR_HOOK 0x00132a74u
 #define CUSTOM_CFG_TEXT 0x00186284u
 #define EMPTY_TEXT 0x00186290u
 #define CFG_DIR_TEXT 0x00186294u
@@ -62,11 +57,11 @@ void load_pylon_config_69094(ef_addr32 name)
     int32_t row;
     int32_t i;
 
-    if (EF_U8(CONNECTION_MODE) == 3u) {
-        aircraft = list_nth(GROUP_LIST, (uint32_t)(int32_t)EF_S16(SELECTED_GROUP));
+    if (g_frontend_connection_mode == 3u) {
+        aircraft = list_nth(GROUP_LIST, (uint32_t)(int32_t)g_player_mission_group);
         for (i = 0; i < PYLON_SLOTS; i++)
             set_pylon((uint32_t)i, EF_U8(EF_U32(aircraft + 0x13u) +
-                                         EF_U8(SELECTED_AIRCRAFT) * AIRCRAFT_SIZE +
+                                         g_player_mission_flight * AIRCRAFT_SIZE +
                                          (uint32_t)i + AIRCRAFT_STORES));
         return;
     }
@@ -74,27 +69,27 @@ void load_pylon_config_69094(ef_addr32 name)
         set_handler_9854c();
         load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&header), 0x00137958u,
                             0x001f6f34u, 0x001f6f30u, 0x001f6f32u, 0x001f6f36u, CUSTOM_CFG_TEXT);
-        aircraft = EF_U32(GROUP_LIST);
+        aircraft = g_group_list_head;
         for (i = 0; i < PYLON_SLOTS; i++)
             set_pylon((uint32_t)i, EF_U8(EF_U32(aircraft + 0x13u) + (uint32_t)i + AIRCRAFT_STORES));
         return;
     }
     build_path_with_name_e7cec(CFG_DIR_TEXT, name, EMPTY_TEXT, ef_guest_address(path));
-    size = guest_callptr_eax_ret_x(EF_U32(FILE_SIZE_HOOK), ef_guest_address(path));
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, ef_guest_address(path));
     if (size == 0u) {
         copy_string_9d749(ef_guest_address(path), name);
-        size = guest_callptr_eax_ret_x(EF_U32(FILE_SIZE_HOOK), ef_guest_address(path));
+        size = guest_callptr_eax_ret_x(g_resource_size_hook, ef_guest_address(path));
         if (size == 0u) {
             guest_fn_a4342_va(ef_guest_address(message), LOAD_ERROR_TEXT,
                               ef_guest_address(path));
-            guest_callptr1_x(EF_U32(ERROR_HOOK), ef_guest_address(message));
+            guest_callptr1_x(g_gui_error_hook, ef_guest_address(message));
         }
     }
     size++;
     text = arena_alloc_e2a94(size);
     if (text == 0u)
-        guest_callptr1_x(EF_U32(ERROR_HOOK), NO_MEMORY_TEXT);
-    (void)guest_callptr_eaxedx_ret_x(EF_U32(FILE_LOAD_HOOK), ef_guest_address(path), text);
+        guest_callptr1_x(g_gui_error_hook, NO_MEMORY_TEXT);
+    (void)guest_callptr_eaxedx_ret_x(g_resource_load_hook, ef_guest_address(path), text);
     EF_U8(text + size - 1u) = 0u;
     line = text;
     for (row = 0; row < PYLON_SLOTS; row++) {

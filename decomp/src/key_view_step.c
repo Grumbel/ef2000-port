@@ -35,7 +35,7 @@ void advance_key_view_31514(void)
     g_key_view_hold = (int16_t)(g_key_view_hold - (int16_t)g_simulation_tick_step);
     if (g_key_view_hold >= 0 && distance <= current_preset()->range[g_key_view_step])
         return;
-    if (g_scene_control_code == SCENE_CODE_STEP_MARK)
+    if (g_view_mode == SCENE_CODE_STEP_MARK)
         g_key_view_stepped_in_scene_8 = 1u;
     ++g_key_view_step;
     track = current_preset()->track[g_key_view_step];

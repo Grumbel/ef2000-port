@@ -16,7 +16,7 @@ typedef struct EF_PACKED ef_follower_record {
     uint8_t unknown_14[8];
     uint8_t level;                    /* +0x1c */
     uint8_t unknown_1d[0x27];
-    uint8_t marker;                   /* +0x44, matches g_world_grid_marker */
+    uint8_t marker;                   /* +0x44, matches g_local_player */
 } ef_follower_record;
 
 EF_STATIC_ASSERT(ef_follower_size, sizeof(ef_follower_record) == 0x45);

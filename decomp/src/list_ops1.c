@@ -12,7 +12,7 @@ void remove_entry_and_children_a4a94(uint32_t id)
 {
     uint16_t i;
     id &= 0xffffu;
-    if (id == 0u || id > g_ui_state_word_41eed8)
+    if (id == 0u || id > g_gui_windows_counted)
         return;
     {
         uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
@@ -20,7 +20,7 @@ void remove_entry_and_children_a4a94(uint32_t id)
             return;
     }
     remove_id_a4718((uint16_t)id);
-    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
+    for (i = 1; i <= g_gui_windows_counted; i++) {
         if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
             remove_id_a4718(i);
     }
@@ -74,7 +74,7 @@ void promote_entry_and_children_a4a20(uint32_t id)
 {
     uint16_t i;
     id &= 0xffffu;
-    if (id == 0u || id > g_ui_state_word_41eed8)
+    if (id == 0u || id > g_gui_windows_counted)
         return;
     {
         uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
@@ -82,7 +82,7 @@ void promote_entry_and_children_a4a20(uint32_t id)
             return;
     }
     push_front_id_a4820((uint16_t)id);
-    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
+    for (i = 1; i <= g_gui_windows_counted; i++) {
         if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
             insert_ordered_id_a48ac(i, id);
     }

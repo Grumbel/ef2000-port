@@ -14,8 +14,8 @@ uint8_t g_tactical_status_byte;
 uint32_t g_tactical_runtime_count;
 uint8_t g_tactical_slots[16];
 uint8_t g_tactical_reset_mode;
-uint8_t g_tactical_low_flag;
-uint8_t g_tactical_status_entries[25];
+uint8_t g_planner_flight_cursor;
+uint8_t g_waypoint_types[25];
 uint8_t g_tactical_status_changed;
 uint8_t g_external_grid_count;
 uint8_t g_external_grid_marked_count;
@@ -67,21 +67,21 @@ static void test_tactical_reset(void)
 
     memset(g_tactical_slots, 0x11, sizeof(g_tactical_slots));
     g_tactical_reset_mode = 1;
-    g_tactical_low_flag = 9;
+    g_planner_flight_cursor = 9;
     reset_tactical_slots();
     for (i = 0; i < 16; ++i) { assert(g_tactical_slots[i] == 0xff); }
-    assert(g_tactical_low_flag == 9);
+    assert(g_planner_flight_cursor == 9);
     g_tactical_reset_mode = 0;
     reset_tactical_slots();
-    assert(g_tactical_low_flag == 0);
+    assert(g_planner_flight_cursor == 0);
 
-    memset(g_tactical_status_entries, 8, sizeof(g_tactical_status_entries));
+    memset(g_waypoint_types, 8, sizeof(g_waypoint_types));
     g_tactical_status_changed = 0x7f;
     advance_first_tactical_status();
-    assert(g_tactical_status_entries[0] == 8);
-    assert(g_tactical_status_entries[1] == 0x12);
-    assert(g_tactical_status_entries[2] == 8 && g_tactical_status_changed == 0);
-    memset(g_tactical_status_entries, 0, sizeof(g_tactical_status_entries));
+    assert(g_waypoint_types[0] == 8);
+    assert(g_waypoint_types[1] == 0x12);
+    assert(g_waypoint_types[2] == 8 && g_tactical_status_changed == 0);
+    memset(g_waypoint_types, 0, sizeof(g_waypoint_types));
     g_tactical_status_changed = 0xa5;
     advance_first_tactical_status();
     assert(g_tactical_status_changed == 0xa5);

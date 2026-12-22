@@ -5,13 +5,10 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
-#define ERROR_HOOK           EF_U32(0x00132a74u)
 
 #define LIST_HEAD            EF_U32(0x004191fcu)
-#define STRIP_HEAD           EF_U32(0x00419200u)
-#define STRIP_COUNT          EF_U16(0x004194c2u)
-#define CURRENT_STRIP        EF_U32(0x004191f8u)
 
 #define LIST_RECORD_SIZE     0x1eu
 #define STRIP_SIZE           0x19u
@@ -73,7 +70,7 @@ static void read_node(uint32_t handle)
 	ef_addr32 payload;
 
 	if (kind == KIND_ULTRA_BOX)
-		guest_callptr1_x(ERROR_HOOK, MSG_ULTRA_BOX);
+		guest_callptr1_x(g_gui_error_hook, MSG_ULTRA_BOX);
 	if (size != 0u) {
 		payload = state_allocate_a7bbc(size);
 		EF_U32(node + NODE_PAYLOAD) = payload;
@@ -102,16 +99,16 @@ void load_flow_stream_aaa50(uint32_t handle)
 	LIST_HEAD = 0;
 	guest_fn_9cde8(ef_guest_address(&list_count), 2u, handle);
 	seek_context_9cee8((uint32_t)list_count * LIST_RECORD_SIZE, handle);
-	STRIP_HEAD = 0;
-	STRIP_COUNT = 0;
+	g_parser_group_head = 0;
+	g_parser_group_count = 0;
 	guest_fn_9cde8(ef_guest_address(&strip_count), 2u, handle);
 	if (strip_count > 1u)
-		guest_callptr1_x(ERROR_HOOK, MSG_MANY_STRIPS);
+		guest_callptr1_x(g_gui_error_hook, MSG_MANY_STRIPS);
 	for (i = 0; (int32_t)(int16_t)i < (int32_t)strip_count; ++i) {
 		strip = read_block(STRIP_SIZE, handle);
 		EF_U32(strip) = 0;
 		EF_U32(strip + 4u) = 0;
-		CURRENT_STRIP = strip;
+		g_current_menu_strip = strip;
 		node_count = EF_U16(strip + STRIP_NODE_COUNT);
 		EF_U32(strip + STRIP_FIRST_NODE) = 0;
 		EF_U16(strip + STRIP_NODE_COUNT) = 0;

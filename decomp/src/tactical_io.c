@@ -16,12 +16,11 @@ uint32_t mirror_reference_state(void)
 {
     uint8_t marker;
     if (g_reference_copy_mode != 1) { return g_reference_copy_mode; }
-    g_reference_mirror[0] = (uint8_t)g_reference_source_word;
-    g_reference_mirror[1] = (uint8_t)(g_reference_source_word >> 8);
-    marker = g_world_grid_marker;
-    g_reference_mirror[2] = *(uint8_t *)ef_guest_memory_ptr(0x0019bbf2u + marker);
-    g_reference_mirror[3] = *(uint8_t *)ef_guest_memory_ptr(0x0019bbfau + marker);
-    return g_reference_mirror[3];
+    g_player_mission_group = g_reference_source_word;
+    marker = g_local_player;
+    g_player_mission_flight = *(uint8_t *)ef_guest_memory_ptr(0x0019bbf2u + marker);
+    g_player_mission_target = *(uint8_t *)ef_guest_memory_ptr(0x0019bbfau + marker);
+    return g_player_mission_target;
 }
 
 /* 0x3cc28, 105 bytes. Three consecutive *in-place* passes: remove CR,

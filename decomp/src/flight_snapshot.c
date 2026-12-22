@@ -27,10 +27,7 @@ static void copy_double(ef_addr32 dst, ef_addr32 src)
     fpu_copy(ef_guest_memory_ptr(dst), ef_guest_memory_ptr(src));
 }
 
-#define PLAYER_OBJECT_ID 0x001f71cau
-#define SNAPSHOT_FROZEN 0x00132ac2u
 #define DAMAGE_LIMIT 100u
-#define ENGINE_FIRE 0x001a363bu
 #define SNAP_ENGINE_FIRE 0x004338e5u
 
 /* (destination, source) pairs. */
@@ -88,8 +85,8 @@ void record_flight_snapshot_791e0(void)
     ef_addr32 aircraft;
     unsigned i;
 
-    aircraft = lookup_filtered_indexed_object(EF_S16(PLAYER_OBJECT_ID));
-    if (EF_U8(SNAPSHOT_FROZEN) == 0u) {
+    aircraft = lookup_filtered_indexed_object(g_watched_unit);
+    if (g_campaign_ended == 0u) {
         for (i = 0; i < COUNT(control_doubles); ++i)
             copy_double(control_doubles[i].dst, control_doubles[i].src);
         for (i = 0; i < COUNT(control_bytes); ++i)
@@ -97,9 +94,9 @@ void record_flight_snapshot_791e0(void)
         if (aircraft != 0u && EF_U8(aircraft + 0x195u) >= DAMAGE_LIMIT)
             EF_U8(SNAP_ENGINE_FIRE) = 0u;
         else
-            EF_U8(SNAP_ENGINE_FIRE) = EF_U8(ENGINE_FIRE);
+            EF_U8(SNAP_ENGINE_FIRE) = g_autopilot_engaged;
         copy_double(0x004338e7u, 0x001a3138u);
-        EF_U8(0x004338e6u) = g_cockpit_view_target_mode;
+        EF_U8(0x004338e6u) = g_autopilot_mode;
         copy_double(0x004338efu, 0x001a3108u);
         for (i = 0; i < COUNT(control_dwords); ++i)
             EF_U32(control_dwords[i].dst) = EF_U32(control_dwords[i].src);

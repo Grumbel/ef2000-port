@@ -18,7 +18,7 @@ typedef struct EF_PACKED ef_map_entry {
     int16_t words[3];                 /* +0x0c */
     uint32_t clock;                   /* +0x12 */
     int16_t index;                    /* +0x16, own slot number */
-    uint16_t marker;                  /* +0x18, g_world_grid_marker */
+    uint16_t marker;                  /* +0x18, g_local_player */
     uint8_t unknown_1a[6];
     int16_t kind;                     /* +0x20 */
     uint16_t score;                   /* +0x22 */

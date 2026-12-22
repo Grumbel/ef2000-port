@@ -50,7 +50,7 @@ void init_entries_90a70(void)
 void update_viewpoint_92f98(void)
 {
     ef_addr32 position;
-    if (lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16) == 0) {
+    if (lookup_filtered_indexed_object(g_watched_unit) == 0) {
         record_scene_event(0x12);
         init_bounds_d0b68(0x0012dc10u);
         EF_U16(0x002144a2u) = 1u;
@@ -58,21 +58,21 @@ void update_viewpoint_92f98(void)
     }
     run_state_handler_84678();
     position = g_scene_subject;
-    g_scene_query_pair[0] = EF_S32(position) >> 8;
-    g_scene_gate_limit = EF_S32(position + 4u) >> 8;
-    g_scene_query_pair[1] = EF_S32(position + 8u) >> 8;
+    g_camera_ground_position[0] = EF_S32(position) >> 8;
+    g_camera_height = EF_S32(position + 4u) >> 8;
+    g_camera_ground_position[1] = EF_S32(position + 8u) >> 8;
 }
 
 /* 0x92ffc, 99 bytes. Step byte 0x12dc34 through the list of words at +0x50 of the current record, skipping the player. */
 void step_list_92ffc(void)
 {
     uint8_t index = g_view_member_index;
-    ef_addr32 record = g_world_grid_base + (uint32_t)g_active_grid_index * 0xcau;
+    ef_addr32 record = g_group_table + (uint32_t)g_active_group * 0xcau;
     ++index;
     if (index >= EF_U8(record + 0x4fu))
         index = 0;
-    record = g_world_grid_base + (uint32_t)g_active_grid_index * 0xcau;
-    if ((int32_t)EF_U16(record + (uint32_t)index * 2u + 0x50u) == ((int32_t)g_grid_secondary_selector >> 16))
+    record = g_group_table + (uint32_t)g_active_group * 0xcau;
+    if ((int32_t)EF_U16(record + (uint32_t)index * 2u + 0x50u) == g_watched_unit)
         ++index;
     g_view_member_index = index;
 }
@@ -95,11 +95,11 @@ void update_camera_94484(void)
 /* 0x947c4, 108 bytes. */
 void look_at_unit_947c4(int16_t unit)
 {
-    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
     if (target == 0) {
         g_scene_change_pending = 1;
-        g_scene_control_code = g_previous_scene_control_code;
+        g_view_mode = g_previous_view_mode;
         return;
     }
     if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
@@ -110,7 +110,7 @@ void look_at_unit_947c4(int16_t unit)
 /* 0x94830, 78 bytes. */
 void look_from_player_94830(int16_t unit)
 {
-    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
     if ((uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16) != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16);
@@ -120,7 +120,7 @@ void look_from_player_94830(int16_t unit)
 /* 0x94a1c, 87 bytes. Unit 0xff means the record at dword 0x1a821c. */
 void look_at_target_94a1c(int16_t unit)
 {
-    ef_addr32 player = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 target;
     if (unit == 0xff)
         target = g_tactical_selected_object;

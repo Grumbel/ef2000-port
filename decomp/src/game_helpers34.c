@@ -97,7 +97,7 @@ void accumulate_offsets_a36b0(void)
 /* 0xa4718, 129 bytes. Remove an object id from the id table and clear its flag 4. */
 void remove_id_a4718(uint16_t id)
 {
-    uint16_t count = g_ui_state_word_41eed8;
+    uint16_t count = g_gui_windows_counted;
     uint16_t i;
 
     if (id == 0 || id > count)
@@ -122,7 +122,7 @@ void remove_id_a4718(uint16_t id)
 /* 0xa479c, 131 bytes. Add a flagged object id to the first free slot of the id table. */
 void append_id_a479c(uint16_t id)
 {
-    uint16_t count = g_ui_state_word_41eed8;
+    uint16_t count = g_gui_windows_counted;
     ef_addr32 object;
     uint16_t i;
 
@@ -147,7 +147,7 @@ void append_id_a479c(uint16_t id)
 /* 0xa4820, 137 bytes. Push a flagged object id to the front of the id table. */
 void push_front_id_a4820(uint16_t id)
 {
-    uint16_t count = g_ui_state_word_41eed8;
+    uint16_t count = g_gui_windows_counted;
     ef_addr32 object;
     uint16_t i;
 

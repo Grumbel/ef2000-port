@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_platform.h"
 
 /* Seven renderer stream entry points 0xc49c4..0xc4d43. Each takes one
@@ -12,18 +13,10 @@
  * ESI (index list or source) and ECX (count), so they are called through
  * the guest_fn_* declarations in ef_abi.h. */
 
-#define STREAM_SHADE_SELECTOR  0x0015918cu /* -1 = none */
-#define STREAM_DEPTH           0x00159084u
-#define STREAM_DEPTH_BASE      0x00164604u
-#define STREAM_SHADE_MODE      0x0015907cu
 #define STREAM_CLIP_FLAG       0x00158ed8u
-#define STREAM_ABORT_ESP       0x00159064u /* overflow escape, see 0xc454a */
-#define STREAM_COLOUR_MODE     0x00159138u
 #define STREAM_INDICES         0x00159190u
 #define STREAM_SHADES          0x0015977cu
 #define STREAM_TEXTURE_UV      0x0015997cu
-#define STREAM_TEXTURE_SHIFT   0x00158f0cu
-#define STREAM_TEXTURE_ORIGIN  0x00159080u
 #define TEXTURE_WINDOW_SEL     0x00485fa8u
 #define VERTEX_STRIDE          0x30u
 
@@ -36,11 +29,11 @@
 
 static void begin_renderer_stream(uint32_t saved_esp)
 {
-	EF_U32(STREAM_SHADE_SELECTOR) = 0xffffffffu;
-	EF_U32(STREAM_DEPTH) = EF_U32(STREAM_DEPTH_BASE);
-	EF_U32(STREAM_SHADE_MODE) = 0;
+	g_polygon_span_index = 0xffffffffu;
+	g_texture_shade_page = g_texture_remap_base;
+	g_renderer_shade_mode = 0;
 	EF_U8(STREAM_CLIP_FLAG) = 0;
-	EF_U32(STREAM_ABORT_ESP) = saved_esp;
+	g_renderer_stream_stack = saved_esp;
 }
 
 /* Index list 0, 0x30, 0x60, ...: the byte offsets of the vertices that the
@@ -57,7 +50,7 @@ static void make_renderer_indices(uint32_t count)
  * pair. Returns the stream position after the pairs. */
 static ef_addr32 read_renderer_texture_pairs(ef_addr32 src, uint32_t count)
 {
-	uint32_t shift = EF_U32(STREAM_TEXTURE_SHIFT) & 31u;
+	uint32_t shift = g_renderer_fixed_texture_mode & 31u;
 	uint32_t i;
 	for (i = 0; i < count; ++i) {
 		EF_U16(STREAM_TEXTURE_UV + 4u * i) = (uint16_t)((uint32_t)EF_U16(src) << shift);
@@ -86,9 +79,9 @@ void render_colour_stream_c49c4(ef_addr32 stream)
 		EF_U32(STREAM_SHADES + 4u * i) = (uint32_t)EF_U8(stream++) << 8;
 	load_vertices_c48dc(stream, count);
 	make_renderer_indices(count);
-	EF_U32(STREAM_SHADE_MODE) = 4u;
+	g_renderer_shade_mode = 4u;
 	build_render_object_d2584(STREAM_INDICES, count);
-	EF_U32(STREAM_SHADE_MODE) = 0;
+	g_renderer_shade_mode = 0;
 }
 
 enum textured_builder {
@@ -110,14 +103,14 @@ static void render_textured_stream(ef_addr32 stream, uint32_t saved_esp,
 	stream = read_renderer_texture_pairs(stream + 2u, count);
 	load_vertices_c48dc(stream, count);
 	make_renderer_indices(count);
-	update_fc9f8((int32_t)EF_U32(STREAM_TEXTURE_ORIGIN));
+	update_fc9f8((int32_t)g_renderer_texture_source);
 	platform_select_texture_window(EF_U16(TEXTURE_WINDOW_SEL));
 	switch (builder) {
 	case TEXTURED_PLAIN:
 		build_textured_object_d2634(STREAM_INDICES, count);
 		break;
 	case TEXTURED_BIASED:
-		EF_U32(STREAM_DEPTH) = EF_U32(STREAM_DEPTH_BASE) + 0x8000u;
+		g_texture_shade_page = g_texture_remap_base + 0x8000u;
 		build_render_list_d2704(STREAM_INDICES, count);
 		break;
 	case TEXTURED_ATLAS:
@@ -161,8 +154,8 @@ void render_index_stream_c4ccb(ef_addr32 stream)
 	if (count == 0)
 		return;
 	begin_renderer_stream(renderer_stream_saved_esp());
-	EF_U32(STREAM_SHADE_SELECTOR) = EF_U16(stream);
-	EF_U8(STREAM_COLOUR_MODE) = (uint8_t)EF_U16(stream + 2u);
+	g_polygon_span_index = EF_U16(stream);
+	g_renderer_colour = (uint8_t)EF_U16(stream + 2u);
 	load_vertices_c48dc(stream + 6u, count);
 	make_renderer_indices(count);
 	build_render_list_d2500(STREAM_INDICES, count);
@@ -175,7 +168,7 @@ void render_index_stream_c4d43(ef_addr32 stream)
 	if (count == 0)
 		return;
 	begin_renderer_stream(renderer_stream_saved_esp());
-	EF_U8(STREAM_COLOUR_MODE) = (uint8_t)EF_U16(stream);
+	g_renderer_colour = (uint8_t)EF_U16(stream);
 	load_vertices_c48dc(stream + 4u, count);
 	make_renderer_indices(count);
 	build_render_list_d2500(STREAM_INDICES, count);

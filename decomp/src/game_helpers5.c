@@ -138,8 +138,8 @@ void mark_slot_35cc8(void)
 /* 0x3cd6c, 45 bytes. Find the node with tag 0x2117b0 in the ring starting after the head. */
 ef_addr32 find_tagged_node_3cd6c(void)
 {
-    ef_addr32 stop = g_ui_linked_list_sentinel;
-    ef_addr32 node = EF_U32(g_ui_linked_list_head + 0x34u);
+    ef_addr32 stop = g_object_list_end;
+    ef_addr32 node = EF_U32(g_object_list_head + 0x34u);
 
     while (node != stop) {
         if (EF_U32(node + 0x30u) == 0x002117b0u)
@@ -282,7 +282,7 @@ void mark_slot_54f04(ef_addr32 message)
 /* 0x55050, 52 bytes. */
 void clear_pending_55050(ef_addr32 message)
 {
-    if (EF_U8(message + 3u) == g_world_grid_marker && (uint16_t)g_render_feature_index == EF_U16(message + 1u)) {
+    if (EF_U8(message + 3u) == g_local_player && (uint16_t)g_render_feature_index == EF_U16(message + 1u)) {
         g_render_feature_enabled = 0;
         g_render_feature_index = 0xff;
     }
@@ -318,7 +318,7 @@ void set_name_56d18(uint32_t value)
 void handle_message_56e94(ef_addr32 message)
 {
     if (EF_U8(message + 0x7au) == 0 ||
-        EF_U8(0x0012584cu + g_world_grid_marker) == EF_U8(0x0012584cu + EF_U8(message + 1u)))
+        EF_U8(0x0012584cu + g_local_player) == EF_U8(0x0012584cu + EF_U8(message + 1u)))
         set_owner_name_789d0(EF_U8(message + 1u), message + 2u);
     send_marker_word_packet_33();
 }

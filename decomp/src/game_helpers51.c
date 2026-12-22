@@ -162,7 +162,7 @@ void activate_widget_a4cb4(uint16_t index)
 {
     ef_addr32 widget, on_open;
 
-    if (index == 0 || index > g_ui_state_word_41eed8)
+    if (index == 0 || index > g_gui_windows_counted)
         return;
     if ((EF_U8(EF_U32(0x0041edfcu + (uint32_t)index * 4u) + 0x3bu) & 4u) != 0)
         return;
@@ -182,8 +182,8 @@ void activate_widget_a4cb4(uint16_t index)
         if (g_open_widget_count > 0x10)
             guest_fatal_arg(0x0018cfc8u, 0x10);
     }
-    g_ui_state_byte_13725c = 1;
+    g_gui_direct_draw = 1;
     redraw_item_a5ef8(index);
     g_ui_state_byte_13725d = 0;
-    g_ui_state_byte_13725c = 0;
+    g_gui_direct_draw = 0;
 }

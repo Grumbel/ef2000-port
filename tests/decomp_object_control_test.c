@@ -18,7 +18,7 @@ ef_addr32 g_indexed_object_table[8];
 uint32_t g_filtered_object_lookup_calls;
 int16_t g_excluded_object_index;
 uint8_t g_object_type_flags[256 * 0xe5];
-ef_addr32 g_world_grid_base;
+ef_addr32 g_group_table;
 ef_addr32 g_current_object;
 
 static uint8_t object[0x170];
@@ -61,7 +61,7 @@ void dispatch_indexed_object_event(int16_t index, int16_t event,
     last_aux_b = aux_b;
     last_aux_c = aux_c;
     last_stack_arg = stack_arg;
-    if (move_grid_on_dispatch) g_world_grid_base = SECOND_GRID_ADDRESS;
+    if (move_grid_on_dispatch) g_group_table = SECOND_GRID_ADDRESS;
 }
 
 void process_object_state_29(ef_addr32 address)
@@ -87,7 +87,7 @@ static void reset_fixture(void)
     g_excluded_object_index = -1;
     g_indexed_object_table[1] = OBJECT_ADDRESS;
     g_filtered_object_lookup_calls = 0;
-    g_world_grid_base = GRID_ADDRESS;
+    g_group_table = GRID_ADDRESS;
     g_current_object = OBJECT_ADDRESS;
     grid[2].indexed_object_packed = 1 << 16;
     object[0x28] = 2; /* high word of original object dword at +0x26 */

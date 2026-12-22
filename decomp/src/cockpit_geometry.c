@@ -120,7 +120,7 @@ void prepare_cockpit_geometry(void)
         g_cockpit_range = cockpit_table_lookup(g_cockpit_alternate_range_table, g_cockpit_range_index);
         g_cockpit_aperture_x = 60;
         g_cockpit_aperture_y = 60;
-        geo->tilt = (int16_t)(-60 - g_palette_index_x);
+        geo->tilt = (int16_t)(-60 - g_view_pitch);
         if (g_radar_zoom != 0u && EF_S16(0x001a8240u) != -1)
             geo->tracking_flag = 3;
     }
@@ -145,7 +145,7 @@ void prepare_cockpit_geometry(void)
     g_cockpit_extent_left = old_left;
     g_cockpit_extent_right = old_right;
     initialize_scene_angle_record(matrix_address);
-    update_scene_angle_second(matrix_address, (uint16_t)(geo->tilt + g_palette_index_x));
+    update_scene_angle_second(matrix_address, (uint16_t)(geo->tilt + g_view_pitch));
 
     phase = (uint16_t)(g_cockpit_aperture_y * 182 / 2) >> 3;
     range_scaled = g_cockpit_range << 5;

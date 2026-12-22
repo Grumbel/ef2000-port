@@ -13,7 +13,7 @@ void wait_target_count_7eccc(void)
 {
     uint32_t deadline;
 
-    EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
+    EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
     count_external_grid_markers();
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
     if (g_external_grid_count <= g_external_grid_marked_count)
@@ -63,7 +63,7 @@ void init_sound_bank_80058(void)
     release_buffer_e9574();
     if (g_effect_sample_count != (uint32_t)g_ui_control_limit)
         ui_report_missing_record(0x00188840u);
-    guest_fn_d6f90(g_ui_control_table);
+    guest_fn_d6f90(g_effect_samples);
     EF_U32(0x0012b074u) = 1;
     guest_fn_9c3cf(0x0007fef8u);
 }
@@ -107,11 +107,11 @@ void alloc_grid_table_82060(int16_t rows)
     ef_addr32 table;
     int16_t i = 0;
 
-    table = g_grid_adjacency_base;
+    table = g_group_routes;
     table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)bytes);
-    g_grid_adjacency_base = table;
+    g_group_routes = table;
     guest_fn_b3fb0(table, 0, (uint32_t)bytes);
-    table = g_grid_adjacency_base;
+    table = g_group_routes;
     if (rows > 0) {
         do {
             int16_t j = 0;
@@ -123,7 +123,7 @@ void alloc_grid_table_82060(int16_t rows)
             i++;
         } while (i < rows);
     }
-    g_grid_adjacency_base = table;
+    g_group_routes = table;
 }
 
 /* 0x830b8, 219 bytes. Rewrite the settings file with the status text lines appended. */

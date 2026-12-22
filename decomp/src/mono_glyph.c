@@ -141,7 +141,7 @@ void draw_mono_glyph_cf7c4(ef_addr32 glyph, uint32_t y, uint32_t x, uint32_t col
 			++dst;
 			--bit;
 		} while (--cols != 0u);
-		line += g_small_glyph_stride;
+		line += g_raster_pitch;
 		clip.src += clip.skip;
 	} while (--rows != 0u);
 }

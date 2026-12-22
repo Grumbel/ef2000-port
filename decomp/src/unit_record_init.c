@@ -70,9 +70,9 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     EF_U8(unit + 0x59u) = 0;
     flags &= 0xfcu;
     EF_U8(unit + 0x67u) = flags;
-    if (g_world_grid_mode != 0u && k == 1) {
+    if (g_network_game != 0u && k == 1) {
         EF_U8(unit + 0x67u) = flags | 1u;
-        if ((uint16_t)g_world_grid_marker != EF_U16(owner + 0x18u) &&
+        if ((uint16_t)g_local_player != EF_U16(owner + 0x18u) &&
             (g_device_event_mode == 0u || (int16_t)EF_U16(owner + 0x18u) != 0xff))
             EF_U8(unit + 0x67u) |= 2u;
     }
@@ -93,11 +93,11 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
         run_page_text_9e508((int16_t)EF_U16(unit + 0x2eu), 0u);
         select_page_9e3f8((uint32_t)(int32_t)(int16_t)EF_U16(unit + 0x2eu));
     }
-    if ((uint16_t)a0 == (uint16_t)g_palette_index_x && (uint16_t)a1 == (uint16_t)g_tactical_view_yaw &&
-        (uint16_t)a2 == (uint16_t)g_palette_index_y)
+    if ((uint16_t)a0 == (uint16_t)g_view_pitch && (uint16_t)a1 == (uint16_t)g_view_heading &&
+        (uint16_t)a2 == (uint16_t)g_view_roll)
         EF_U8(unit + 0x4fu) = EF_U8(g_preview_fallback_owner + 0x1d7u);
     if (EF_U16(BUILDING_UNITS) == 0u) {
-        if (lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16)) == EF_U32(unit + 0x4bu) &&
+        if (lookup_filtered_indexed_object((int16_t)g_watched_unit) == EF_U32(unit + 0x4bu) &&
             k != 0x20 && k != 0x1f && k != 1 && EF_U16(0x0012d7a8u) == 0u)
             g_follow_target = unit;
         link = EF_U8(CLASS_RECORD(k) + 0x30u);
@@ -106,7 +106,7 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     }
     update_ui_record_from_template((int16_t)EF_U16(unit + 0x2eu), unit + 0x68u);
     if (EF_U16(BUILDING_UNITS) == 0u &&
-        lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16)) == EF_U32(unit + 0x4bu) &&
+        lookup_filtered_indexed_object((int16_t)g_watched_unit) == EF_U32(unit + 0x4bu) &&
         (uint16_t)kind == 1u) {
         if (EF_U8(0x001f9096u) == 0u)
             show_menu_item_80314();

@@ -12,12 +12,12 @@ enum {
 
 static ef_world_grid_cell *clock_row(int16_t row)
 {
-    return ef_guest_memory_ptr(g_world_grid_base + (int32_t)row * (int32_t)sizeof(ef_world_grid_cell));
+    return ef_guest_memory_ptr(g_group_table + (int32_t)row * (int32_t)sizeof(ef_world_grid_cell));
 }
 
 static int16_t slot_height_unit(void)
 {
-    return (int16_t)(g_grid_secondary_selector >> 16);
+    return g_watched_unit;
 }
 
 #ifdef __WATCOMC__
@@ -43,19 +43,19 @@ static void refresh_active_slot_height(void)
     double previous;
     double next;
 
-    if (g_world_grid_mode != 0) {
-        int16_t row = g_active_grid_index;
+    if (g_network_game != 0) {
+        int16_t row = g_active_group;
         send_two_word_byte_packet_42((uint16_t)row, clock_row(row)->activity_countdown, 1);
     }
-    slot = clock_row(g_active_grid_index)->activity_countdown;
+    slot = clock_row(g_active_group)->activity_countdown;
     previous = unit_slot_value_84f60(slot_height_unit(), (uint8_t)(slot - 1));
     if (!slot_height_matches(previous) && previous != 0.0)
         return;
 
-    slot = clock_row(g_active_grid_index)->activity_countdown;
+    slot = clock_row(g_active_group)->activity_countdown;
     next = unit_slot_value_84f60(slot_height_unit(), slot);
     g_grid_remembered_slot_height = next == 0.0 ? -304.8 : next;
-    if (g_cockpit_view_target_mode == 0)
+    if (g_autopilot_mode == 0)
         g_grid_displayed_slot_height = g_grid_remembered_slot_height;
 }
 
@@ -74,7 +74,7 @@ void advance_grid_clock_point_8516c(int16_t row)
     if (row == grid_row_none)
         return;
 
-    if (row == g_active_grid_index)
+    if (row == g_active_group)
         refresh_active_slot_height();
 
     cell = clock_row(row);

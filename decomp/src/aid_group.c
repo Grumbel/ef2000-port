@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 /* Aid.c: choose the unit group the in-flight aid talks about. Groups are
- * the 0xca-byte records at g_world_grid_base; each group's situation code
+ * the 0xca-byte records at g_group_table; each group's situation code
  * (map_code_3aa8 of its type byte +0x1a) has a priority in the table that
  * init_aid_data_tables_f80 reads from the aid data file. */
 
@@ -14,15 +14,7 @@
 
 #define AID_PRIORITIES    0x00196fcau /* 27 bytes, priority per situation */
 #define AID_FILTER        0x00196fe9u /* which groups the scan considers, see below */
-#define AID_REQUEST       0x00196feeu /* word, cleared on every selection */
-#define AID_CHANGED       0x00196ff0u
 #define AID_STEP          0x00196ff2u /* 0 scan, 2 next group, other values previous group */
-#define AID_PLAYER        0x00197061u /* object picked from the group by 0x33b4 */
-#define AID_PRIORITY      0x0019707fu /* priority of the current situation */
-#define AID_SITUATION     0x00197080u
-#define AID_GROUP         0x00197081u /* word */
-#define AID_NEXT_CHECK    0x0019708bu /* dword, time until the next selection */
-#define WATCHED_GROUP     0x001f71ccu /* word, group of the watched unit (g_watched_unit) */
 
 /* Group record fields. */
 #define GROUP_KIND        0x15u /* int16 */
@@ -39,7 +31,7 @@
 
 static ef_addr32 group_record(int16_t group)
 {
-    return g_world_grid_base + (uint32_t)((int32_t)group * 0xca);
+    return g_group_table + (uint32_t)((int32_t)group * 0xca);
 }
 
 static ef_addr32 group_leader(int16_t group)
@@ -91,18 +83,18 @@ static uint32_t reference_distance(ef_addr32 obj, ef_addr32 ref)
 void select_aid_group_2e04(void)
 {
     uint8_t best = SITUATION_NONE;
-    uint32_t best_priority = EF_U8(AID_PRIORITY);
+    uint32_t best_priority = g_aid_priority;
     uint32_t best_distance = 0xffffffffu;
     int16_t best_group = 0; /* the original leaves it unset when nothing is chosen; then it is unused */
     int16_t watched_side;
     uint8_t step;
 
-    EF_U16(AID_REQUEST) = 0;
-    watched_side = (int16_t)EF_U16(group_record((int16_t)EF_U16(WATCHED_GROUP)) + GROUP_SIDE);
+    g_aid_group_ticks = 0;
+    watched_side = (int16_t)EF_U16(group_record((int16_t)(uint16_t)g_watched_group) + GROUP_SIDE);
     step = EF_U8(AID_STEP);
     if (step != 0u) {
         int16_t delta = step == 2u ? 1 : -1;
-        uint16_t start = EF_U16(AID_GROUP);
+        uint16_t start = (uint16_t)g_aid_group_index;
         uint16_t last = (uint16_t)(g_unit_count - 1);
         uint16_t group = start;
 
@@ -136,9 +128,9 @@ void select_aid_group_2e04(void)
             if (EF_U8(rec + GROUP_ACTIVE) == 0u || EF_U8(rec + GROUP_TYPE) == 0u ||
                 EF_U8(rec + GROUP_MEMBERS) == 0u)
                 continue;
-            switch (EF_U8(AID_FILTER)) {
+            switch (g_aid_filter) {
             case 0:
-                if (i != (int16_t)EF_U16(WATCHED_GROUP))
+                if (i != (int16_t)(uint16_t)g_watched_group)
                     continue;
                 break;
             case 1:
@@ -222,20 +214,20 @@ void select_aid_group_2e04(void)
     }
 
     if (best != SITUATION_NONE) {
-        ef_addr32 before = EF_U32(AID_PLAYER);
+        ef_addr32 before = g_aid_player;
 
         find_nearest_object_33b4(best_group);
-        if (before != EF_U32(AID_PLAYER)) {
-            EF_U8(AID_SITUATION) = best;
-            EF_U8(AID_PRIORITY) = EF_U8(AID_PRIORITIES + best);
-            EF_U8(AID_CHANGED) = 1;
-            EF_U16(AID_GROUP) = (uint16_t)best_group;
+        if (before != g_aid_player) {
+            g_aid_situation = best;
+            g_aid_priority = EF_U8(AID_PRIORITIES + best);
+            g_aid_reset_pending = 1;
+            g_aid_group_index = (uint16_t)best_group;
         }
     }
     if (best == 3u)
-        EF_U32(AID_NEXT_CHECK) = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 10 * 50 + 500);
+        g_aid_group_interval = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 10 * 50 + 500);
     else
-        EF_U32(AID_NEXT_CHECK) = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 30 * 50 + 1500);
+        g_aid_group_interval = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 30 * 50 + 1500);
 }
 
 typedef struct EF_PACKED ef_aid_group_record {
@@ -331,7 +323,7 @@ static ef_addr32 build_aid_grid_reference(ef_addr32 address)
 /* 0x3668, 1022 bytes. Refresh aid contacts from the player, map and scene. */
 uint8_t update_aid_situation_3668(void)
 {
-    const ef_aid_scene_entry *head = ef_guest_memory_ptr(g_ui_linked_list_head);
+    const ef_aid_scene_entry *head = ef_guest_memory_ptr(g_object_list_head);
     ef_addr32 scene_address = head->next;
     const ef_object_relation_fields *player = ef_guest_memory_ptr(g_aid_player);
     const ef_aid_group_record *group = current_aid_group();
@@ -351,7 +343,7 @@ uint8_t update_aid_situation_3668(void)
 
     g_aid_target_switch_blocked = 0;
     map_contact = find_aid_map_contact();
-    while (scene_address != g_ui_linked_list_sentinel) {
+    while (scene_address != g_object_list_end) {
         const ef_aid_scene_entry *scene = ef_guest_memory_ptr(scene_address);
 
         if (scene->kind != 0x20 && scene->kind != 0x1f && scene->kind != 1 && scene->owner != 0) {

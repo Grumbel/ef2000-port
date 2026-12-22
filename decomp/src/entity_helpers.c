@@ -110,7 +110,7 @@ void clamp_extents_a5000(ef_addr32 object)
 void init_entities_a59d8(void)
 {
     uint32_t i;
-    for (i = 1; (uint16_t)i <= g_ui_state_word_41eed8; ++i) {
+    for (i = 1; (uint16_t)i <= g_gui_windows_counted; ++i) {
         ef_addr32 object = EF_U32(0x0041edfcu + i * 4u);
         if (EF_U8(object + 0x3bu) & 0x80u)
             continue;
@@ -134,7 +134,7 @@ void init_entities_a59d8(void)
 void update_entities_a5a68(void)
 {
     uint32_t i;
-    for (i = 1; (uint16_t)i <= g_ui_state_word_41eed8; ++i) {
+    for (i = 1; (uint16_t)i <= g_gui_windows_counted; ++i) {
         ef_addr32 object = EF_U32(0x0041edfcu + i * 4u);
         if (object != 0 && (EF_U8(object + 0x3bu) & 2u) && (EF_U8(object + 0x3bu) & 4u)) {
             remove_entry_and_children_a4a94(i);

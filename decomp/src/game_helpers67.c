@@ -30,7 +30,7 @@ void snapshot_unit_state_7222c(int16_t unit)
 /* 0x6697c, 330 bytes. Pick the cursor mode from the player's selected station kind and the panel mode. */
 void select_cursor_mode_6697c(void)
 {
-    ef_addr32 obj = lookup_filtered_indexed_object((int32_t)g_grid_secondary_selector >> 16);
+    ef_addr32 obj = lookup_filtered_indexed_object(g_watched_unit);
     int32_t slot;
     int16_t kind;
 

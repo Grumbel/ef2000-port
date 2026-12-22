@@ -68,7 +68,7 @@ void send_grid_marker_packet(int16_t index, uint8_t value)
     bytes[0] = 0x0c;
     bytes[1] = (uint8_t)word;
     bytes[2] = (uint8_t)(word >> 8);
-    bytes[3] = g_world_grid_marker;
+    bytes[3] = g_local_player;
     bytes[4] = value;
     emit_command_packet(bytes, sizeof(bytes));
 }
@@ -81,6 +81,6 @@ void send_grid_marker_short_packet(int16_t index)
     bytes[0] = 0x16;
     bytes[1] = (uint8_t)word;
     bytes[2] = (uint8_t)(word >> 8);
-    bytes[3] = g_world_grid_marker;
+    bytes[3] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
 }

@@ -70,9 +70,6 @@ static const copy_pair attitude[] = {
 #define AIRSPEED 0x001a3078u
 #define ON_GROUND 0x00126528u
 #define PITCH 0x001a2fb0u
-#define KEEP_ALTITUDE 0x00125846u
-#define ENGINE_FIRE 0x001a363bu
-#define FIRE_STAGE 0x001a363cu
 #define FIRE_STAGE_OUT 4u
 
 /* 0x0007957c, 1111 bytes. Load the flight model from the saved flight
@@ -95,9 +92,9 @@ void load_saved_flight_7957c(void)
     copy_dwords(0x001a30c8u, 0x00433133u, 2u);
     copy_dwords(0x001a30d8u, 0x004331cbu, 2u);
     copy_dwords(AIRSPEED, 0x004331c3u, 2u);
-    if (EF_F64(AIRSPEED) > EF_F64(STALL_SPEED) && EF_U8(ON_GROUND) != 0u)
+    if (g_tactical_airspeed > EF_F64(STALL_SPEED) && EF_U8(ON_GROUND) != 0u)
         toggle_hint_flag_18118();
-    g_player_horizontal_speed = cos_b45a2(EF_F64(PITCH)) * EF_F64(0x004331c3u);
+    g_player_horizontal_speed = cos_b45a2(g_saved_flight_angle_y) * EF_F64(0x004331c3u);
     copy_dwords(0x001a3020u, 0x004330dbu, 6u);
     copy_dwords(0x001a3038u, 0x00433233u, 2u);
     copy_dwords(0x001a3050u, 0x00433243u, 2u);
@@ -117,9 +114,9 @@ void load_saved_flight_7957c(void)
     g_saved_flight_angle_x = roll;
     g_saved_flight_angle_z = heading;
     copy_dwords(0x001a2f10u, 0x0043313bu, 6u);
-    EF_F64(0x001a3010u) = EF_F64(PITCH);
+    EF_F64(0x001a3010u) = g_saved_flight_angle_y;
     copy_dwords(0x001a3040u, 0x00433203u, 2u);
-    if (EF_U8(KEEP_ALTITUDE) != 1u)
+    if (g_frontend_connection_mode != 1u)
         copy_dwords(0x001a30a0u, 0x004331f3u, 2u);
     copy_double(0x001a3068u, 0x004331fbu);
     copy_dwords(0x001a30a8u, 0x004331ebu, 2u);
@@ -135,9 +132,9 @@ void load_saved_flight_7957c(void)
     EF_U8(0x001a363au) = EF_U8(0x004332c7u);
     g_cockpit_tracking_active = EF_U8(0x00433293u);
     EF_U8(0x001a3642u) = EF_U8(0x00433294u);
-    if (EF_U8(0x00433295u) == 0u && EF_U8(ENGINE_FIRE) != 0u &&
-        EF_U8(FIRE_STAGE) != FIRE_STAGE_OUT)
-        EF_U8(ENGINE_FIRE) = 0u;
+    if (EF_U8(0x00433295u) == 0u && g_autopilot_engaged != 0u &&
+        g_autopilot_mode != FIRE_STAGE_OUT)
+        g_autopilot_engaged = 0u;
     copy_dwords(0x001a3108u, 0x0043329fu, 2u);
     for (i = 0; i < sizeof(attitude) / sizeof(attitude[0]); ++i)
         copy_dwords(attitude[i].dst, attitude[i].src, 2u);

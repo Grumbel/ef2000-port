@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define FEET_TO_METRES 2.4384 /* waypoint units (8 ft) to metres */
-#define SELECTED_FLIGHT 0x0019bb5eu /* word */
 
 /* Flight record fields (0xca bytes per flight). */
 #define FLIGHT_ACTIVE 0x20u    /* byte */
@@ -101,7 +100,7 @@ void track_flight_2c778(int16_t index)
 
 	if (index == 0xff)
 		return;
-	flight = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
+	flight = g_group_table + (uint32_t)(int32_t)index * 0xcau;
 	if (EF_U8(flight + FLIGHT_ACTIVE) == 0u || EF_U8(flight + FLIGHT_STATE) == 12u)
 		return;
 	waypoint = EF_U32(flight + FLIGHT_WAYPOINTS) + (uint32_t)EF_U8(flight + FLIGHT_WAYPOINT) * 25u;
@@ -169,17 +168,17 @@ void track_flight_2c778(int16_t index)
 		break;
 	}
 
-	if (EF_U16(SELECTED_FLIGHT) == (uint16_t)index) {
-		flight = g_world_grid_base + (uint32_t)(int32_t)EF_S16(SELECTED_FLIGHT) * 0xcau;
+	if ((uint16_t)g_active_group == (uint16_t)index) {
+		flight = g_group_table + (uint32_t)(int32_t)g_active_group * 0xcau;
 		if (g_watched_unit >= 0 && EF_U16(flight + FLIGHT_MEMBERS) == (uint16_t)g_watched_unit)
 			return;
 	}
-	flight = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
+	flight = g_group_table + (uint32_t)(int32_t)index * 0xcau;
 	switch (EF_U8(flight + FLIGHT_STATE)) {
 	case 2:
 		if (owner_check_fails_2c6dc(index) == 0u)
 			break;
-		if (EF_U16(SELECTED_FLIGHT) == (uint16_t)index) {
+		if ((uint16_t)g_active_group == (uint16_t)index) {
 			set_grid_link_state(index, 1);
 			break;
 		}

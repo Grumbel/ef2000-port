@@ -10,7 +10,6 @@
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FRAME_STEP EF_U16(0x00127d92u)
 #define FRAME_SECONDS_PER_STEP 0.02
 #define FEET_TO_GRID 0.4101049868766404
 #define GRID_TO_METRES 2.4384
@@ -20,7 +19,6 @@
 #define TERRAIN_PLANE (EF_S16(0x001a35fau))
 
 /* The flight-model state of the current aircraft. */
-#define CURRENT_INDEX EF_S16(0x001f71c8u)
 #define FRAME_SECONDS 0x001f7188u
 #define STEP_SECONDS 0x001a3140u
 #define YAW_BIAS 0x001f6f60u
@@ -38,7 +36,6 @@
 #define VELOCITY_Z 0x001f7180u
 #define VERTICAL_ACCEL 0x001f6f50u
 #define FUEL 0x001f7018u
-#define THROTTLE 0x001f71c0u
 #define THRUST 0x001f6fa8u
 #define GEAR 0x001f71d4u
 #define PENDING_ALTITUDE 0x0012850cu
@@ -161,12 +158,12 @@ void step_ai_flight_6b6c8(int16_t index)
 	if (object == 0u)
 		return;
 	g_current_object = object;
-	CURRENT_INDEX = index;
+	g_current_unit_index = index;
 	EF_U32(SIDE_FORCE) = 0;
 	EF_U32(SIDE_FORCE + 4u) = 0;
 	EF_U32(YAW_BIAS) = 0;
 	EF_U32(YAW_BIAS + 4u) = 0;
-	F64(STEP_SECONDS) = F64(FRAME_SECONDS) = (double)(int32_t)FRAME_STEP * FRAME_SECONDS_PER_STEP;
+	F64(STEP_SECONDS) = F64(FRAME_SECONDS) = (double)(int32_t)g_simulation_tick_step * FRAME_SECONDS_PER_STEP;
 	if (0.0 > F64(DISTANCE)) {
 		EF_U32(DISTANCE) = 0;
 		EF_U32(DISTANCE + 4u) = 0;
@@ -188,7 +185,7 @@ void step_ai_flight_6b6c8(int16_t index)
 		copy_double(type_copies[i].to, type + type_copies[i].from);
 
 	F64(FUEL) = F64(object + OBJ_FUEL);
-	EF_U32(THROTTLE) = EF_U32(object + OBJ_THROTTLE);
+	g_current_object_target = EF_U32(object + OBJ_THROTTLE);
 	copy_double(THRUST, object + OBJ_THRUST);
 	copy_double(SPEED, object + OBJ_SPEED);
 	EF_U8(GEAR) = EF_U8(object + OBJ_GEAR);
@@ -223,7 +220,7 @@ void step_ai_flight_6b6c8(int16_t index)
 		}
 	}
 	integrate_ai_attitude_71cb8();
-	progress_damage_74fb4(CURRENT_INDEX);
-	copy_view_state_6b620((uint32_t)(int32_t)CURRENT_INDEX);
+	progress_damage_74fb4(g_current_unit_index);
+	copy_view_state_6b620((uint32_t)(int32_t)g_current_unit_index);
 	g_current_object = 0;
 }

@@ -8,7 +8,7 @@
 /* 0x815f4. Forward all three playback arguments when speech is enabled. */
 uint32_t play_voice_if_enabled_815f4(uint8_t channel, ef_addr32 sample, uint32_t length)
 {
-    if (g_mode_output_b != 0)
+    if (g_speech_on != 0)
         return start_voice_sample_d72b4(channel, sample, length);
     return 0;
 }
@@ -49,7 +49,7 @@ void reset_target_search(void)
 {
     EF_U32(0x0020f14cu) = 0x7fffffffu;
     EF_U32(0x0020f154u) = 0;
-    EF_U32(0x0020f150u) = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
+    EF_U32(0x0020f150u) = lookup_filtered_indexed_object((int16_t)g_watched_unit);
 }
 
 /* 0x88d08, 37 bytes. Copy six dwords from EDX to EAX. */
@@ -74,7 +74,7 @@ void finish_record_89960(ef_addr32 record)
  * the signed high word of 0x1f71c8 to 0x2117b0. */
 void copy_selected_object(void)
 {
-    ef_addr32 object = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     if (object != 0) {
         uint32_t i;
         for (i = 0; i < 0x8e; ++i)
@@ -108,7 +108,7 @@ void clear_blocks_8fe30(void)
  * 0x93a8c, then request a scene refresh. */
 void reset_scene_update_94194(void)
 {
-    g_scene_update_latch = 0;
+    g_view_distance = 0;
     g_view_offset[2] = 0;
     nudge_view_orientation_91df4();
     recompute_scene_extents_9202c();
@@ -119,7 +119,7 @@ void reset_scene_update_94194(void)
 /* 0x941bc, 39 bytes. Identical body to 0x94194 at a second entry point. */
 void reset_scene_update_941bc(void)
 {
-    g_scene_update_latch = 0;
+    g_view_distance = 0;
     g_view_offset[2] = 0;
     nudge_view_orientation_91df4();
     recompute_scene_extents_9202c();
@@ -298,7 +298,7 @@ void refresh_widget_a4b5c(ef_addr32 widget)
 void refresh_all_widgets_a4c84(void)
 {
     uint32_t i = 1;
-    while (i <= g_ui_state_word_41eed8) {
+    while (i <= g_gui_windows_counted) {
         close_widget_a4b80(i);
         ++i;
     }
@@ -353,7 +353,7 @@ void clear_widget_words_a56f8(ef_addr32 widget)
 void update_all_widgets_a5980(void)
 {
     uint16_t i = 1;
-    while (i <= g_ui_state_word_41eed8) {
+    while (i <= g_gui_windows_counted) {
         layout_window_scrollbars_a5764(EF_U32(0x0041edfcu + (uint32_t)i * 4u));
         ++i;
     }
@@ -455,7 +455,6 @@ void latch_b3f48(void)
     EF_U32(0x004191c8u) = get_global_b3f48();
 }
 
-#define SCENE_SCRIPT_DONE 0x00126518u /* word, set by the final step */
 #define SCENE_VIEW_MATRIX 0x0012dbecu /* g_scene_view_matrix */
 
 /* 0x975f0, 363 bytes: advance a scene script record by one step. The step
@@ -501,7 +500,7 @@ uint32_t step_scene_script_975f0(ef_addr32 record)
 			g_view_scene_camera = 1;
 		} else {
 			g_view_scene_camera = 0;
-			g_scene_event_armed = 1;
+			g_view_snap_frames = 1;
 			init_bounds_d0b68(SCENE_VIEW_MATRIX);
 			update_scene_angle_first(SCENE_VIEW_MATRIX, 0xc000u);
 			update_scene_angle_second(SCENE_VIEW_MATRIX, 0xc001u);
@@ -509,7 +508,7 @@ uint32_t step_scene_script_975f0(ef_addr32 record)
 		g_view_shake_ticks = 0x20;
 		break;
 	case 5:
-		EF_U16(SCENE_SCRIPT_DONE) = 1;
+		g_flight_finished = 1;
 		return 1;
 	}
 	return 0;

@@ -13,8 +13,6 @@
 
 #define LIFT_DEMAND EF_F64(0x00128494u)
 #define PARASITE_DRAG EF_F64(0x00128484u)
-#define TOTAL_DRAG EF_F64(0x0012848cu)
-#define TURN_LIMIT EF_F64(0x001f7138u)       /* upper pitch-rate limit */
 #define TURN_LIMIT_LOW EF_F64(0x001f70c8u)   /* lower pitch-rate limit */
 #define DRAG_COEFFICIENT EF_F64(0x001f7168u)
 #define AIRBRAKE EF_F64(0x001f6fb0u)          /* above 1: extra drag */
@@ -62,7 +60,7 @@ void update_lift_and_drag_6c92c(void)
 	double load;
 	double q;
 
-	LIFT_DEMAND = (EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY + g_chase_attitude_bias * g_chase_forward_speed) *
+	LIFT_DEMAND = (EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY + g_body_rate_q * g_chase_forward_speed) *
 	              g_chase_lift;
 	max_lift = pressure() * g_chase_area_scale;
 	if (LIFT_DEMAND > max_lift)
@@ -72,19 +70,19 @@ void update_lift_and_drag_6c92c(void)
 		LIFT_DEMAND = min_lift;
 
 	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
-	if (lift_at(TURN_LIMIT) > max_lift) {
-		TURN_LIMIT = rate_for(max_lift, load);
-		if (!(TURN_LIMIT >= 0.01745329252)) {
+	if (lift_at(g_chase_turn_limit) > max_lift) {
+		g_chase_turn_limit = rate_for(max_lift, load);
+		if (!(g_chase_turn_limit >= 0.01745329252)) {
 			EF_U32(0x001f7138u) = 0xa252dd11u; /* 0.01745329252 */
 			EF_U32(0x001f713cu) = 0x3f91df46u;
 		}
-		TURN_LIMIT_LOW = -TURN_LIMIT * 0.3333333333333333;
+		TURN_LIMIT_LOW = -g_chase_turn_limit * 0.3333333333333333;
 	}
 	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
 	min_lift = -max_lift * 0.3333333333333333;
-	if (!(lift_at(TURN_LIMIT) >= min_lift)) {
+	if (!(lift_at(g_chase_turn_limit) >= min_lift)) {
 		TURN_LIMIT_LOW = rate_for(min_lift, load);
-		TURN_LIMIT = -TURN_LIMIT_LOW * 3.0;
+		g_chase_turn_limit = -TURN_LIMIT_LOW * 3.0;
 	}
 
 	if (EF_F64(g_current_object + OBJECT_ALTITUDE) >= g_player_departure_reference_height &&
@@ -98,11 +96,11 @@ void update_lift_and_drag_6c92c(void)
 			PARASITE_DRAG = (DRAG_COEFFICIENT + 0.025) * q;
 		if ((EF_U8(g_current_object + OBJECT_FLAGS) & 0x40u) != 0u)
 			PARASITE_DRAG = pressure() * STORES_DRAG + PARASITE_DRAG;
-		TOTAL_DRAG = INDUCED_DRAG * LIFT_DEMAND * LIFT_DEMAND / pressure() + PARASITE_DRAG;
+		g_total_drag = INDUCED_DRAG * LIFT_DEMAND * LIFT_DEMAND / pressure() + PARASITE_DRAG;
 	} else {
-		TOTAL_DRAG = 0.0;
+		g_total_drag = 0.0;
 		PARASITE_DRAG = 0.0;
 	}
-	if (0.0 > TOTAL_DRAG)
-		TOTAL_DRAG = 0.0;
+	if (0.0 > g_total_drag)
+		g_total_drag = 0.0;
 }

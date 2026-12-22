@@ -11,7 +11,6 @@
 #define LIST_CURSOR       0x001f8f70u /* parse position in the loaded file */
 #define LIST_COUNT        0x0012b056u /* int16, number of rows */
 #define NETWORK_SESSION   0x00125935u /* nonzero: skip rows below the minimum level */
-#define MINIMUM_LEVEL     0x001357b0u /* int16 */
 
 #define ROW_SIZE          0x4cu
 #define ROW_TITLE         0x00u /* 0x28 bytes */
@@ -131,7 +130,7 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
             EF_U32(LIST_CURSOR) = cursor;
             EF_U8(row + ROW_CONFIG - 1u + (uint32_t)(int32_t)j) = 0;
         }
-        if (EF_U8(NETWORK_SESSION) != 0u && level < (int16_t)EF_U16(MINIMUM_LEVEL)) {
+        if (EF_U8(NETWORK_SESSION) != 0u && level < (int16_t)(uint16_t)g_dialog_active_index_count) {
             EF_U16(LIST_COUNT) = (uint16_t)(EF_U16(LIST_COUNT) - 1u);
             i--;
         }
