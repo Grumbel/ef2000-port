@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x9cf2c, 72 bytes. Construct the selected-language candidate path.
  * FRAME is the destination in the caller's 0x90-byte local buffer.
@@ -10,10 +11,10 @@
 void build_localized_path_9cf2c(ef_addr32 frame, ef_addr32 name)
 {
     ef_addr32 suffix = name;
-    uint32_t prefix_length = EF_U32(0x0040d1e0u);
+    uint32_t prefix_length = g_localized_default_prefix_length;
     if (prefix_length != 0 &&
         compare_strings_e5c03(name, 0x0040d0c0u, prefix_length) == 0)
-        suffix += EF_U32(0x0040d1e0u);
+        suffix += g_localized_default_prefix_length;
     copy_string_9d749(frame, 0x0040d150u);
     (void)strcat_9ca57(frame, suffix);
 }

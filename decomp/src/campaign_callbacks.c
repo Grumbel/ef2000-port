@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 static void copy_campaign_key(uint32_t source)
 {
@@ -23,14 +24,14 @@ static void select_campaign_dialog(void)
     detail = find_widget_checked_a78bc(root, 0x184388u);
     clear_widget_dirty(detail);
     enable_widget_a72d8(detail);
-    EF_U8(0x12584au) = 6u;
+    g_campaign_difficulty = 6u;
 }
 
 /* 0x40e50, 107 bytes: start new campaign and enter difficulty selector. */
 void gc_set_difficulty_40e50(void)
 {
-    EF_U8(0x1a364bu) = 0x32u;
-    EF_U8(0x1a364cu) = 1u;
+    g_performance_value = 0x32u;
+    g_performance_display = 1u;
     refresh_all_widgets_a4c84();
     apply_a4cb4_a4d90(0x18436cu);
     apply_a4cb4_a4d90(0x184374u);
@@ -41,8 +42,8 @@ void gc_set_difficulty_40e50(void)
 int32_t gc_performance_no_40ed0(ef_addr32 widget)
 {
     int32_t value = parse_int(widget + 0x3fu);
-    EF_U8(0x1264e2u) = (uint8_t)value;
-    EF_U8(0x12584au) = (uint8_t)value;
+    g_combat_skill_level = (uint8_t)value;
+    g_campaign_difficulty = (uint8_t)value;
     return value;
 }
 
@@ -53,7 +54,7 @@ void gc_load_old_campaign_40ee4(void)
     refresh_all_widgets_a4c84();
     apply_a4cb4_a4d90(0x18438cu);
     present_frame_c9fc4();
-    EF_U16(0x137992u) = 1u;
+    g_campaign_conflict = 1u;
     copy_campaign_key(0x184358u);
 }
 
@@ -61,8 +62,8 @@ void gc_load_old_campaign_40ee4(void)
 void gc_loadfile_accepted_40f18(void)
 {
     apply_a4b80_a4db0(0x18436cu);
-    EF_U16(0x137992u) = 0u;
-    EF_U16(0x137994u) = 1u;
+    g_campaign_conflict = 0u;
+    g_campaign_load_mode = 1u;
     copy_campaign_key(0x18439cu);
     set_pending_name_ac7a8(0x184364u);
     clear_word_41eeda();
@@ -72,8 +73,8 @@ void gc_loadfile_accepted_40f18(void)
 /* 0x40f64, 53 bytes: initialize menu with the current campaign key. */
 void gc_init_main_menu_40f64(void)
 {
-    EF_U16(0x137992u) = 0u;
-    EF_U16(0x137994u) = 1u;
+    g_campaign_conflict = 0u;
+    g_campaign_load_mode = 1u;
     copy_campaign_key(0x18439cu);
     set_pending_name_ac7a8(0x184364u);
 }
@@ -84,13 +85,13 @@ void gc_set_campaign_difficulty_40f9c(void)
 {
     uint32_t decision;
     refresh_all_widgets_a4c84();
-    decision = guest_callptr_eax_ret_x(EF_U32(0x132ab4u), 0x18439cu);
+    decision = guest_callptr_eax_ret_x(g_resource_size_hook, 0x18439cu);
     if (decision != 0u) {
         apply_a4cb4_a4d90(0x18436cu);
         apply_a4cb4_a4d90(0x1843a8u);
     } else {
-        EF_U8(0x1a364bu) = 0x32u;
-        EF_U8(0x1a364cu) = 1u;
+        g_performance_value = 0x32u;
+        g_performance_display = 1u;
         apply_a4cb4_a4d90(0x184374u);
         select_campaign_dialog();
         present_frame_c9fc4();

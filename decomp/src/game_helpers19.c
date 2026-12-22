@@ -26,14 +26,14 @@ void apply_params_message_566b4(ef_addr32 message)
 
     if (object == 0)
         return;
-    EF_U16(0x00197c28u) = EF_U16(message + 5u);
-    EF_U16(0x00197c2au) = EF_U16(message + 7u);
-    EF_U16(0x00197c2cu) = EF_U16(message + 9u);
-    EF_U16(0x00197c24u) = EF_U16(message + 0xbu);
-    EF_U16(0x00197c26u) = EF_U16(message + 0xdu);
-    EF_U8(0x00121ec6u) = EF_U8(message + 0xfu);
-    EF_U8(0x00197c2eu) = EF_U8(message + 0x10u);
-    if ((uint16_t)EF_U8(0x001a666bu) == EF_U16(object + 0x18u))
+    g_packet_2b_word = EF_U16(message + 5u);
+    g_runtime_coarse_x = EF_U16(message + 7u);
+    g_runtime_coarse_y = EF_U16(message + 9u);
+    g_runtime_residual_x = EF_U16(message + 0xbu);
+    g_runtime_residual_y = EF_U16(message + 0xdu);
+    g_runtime_coordinate_latch = EF_U8(message + 0xfu);
+    g_packet_2b_byte = EF_U8(message + 0x10u);
+    if ((uint16_t)g_world_grid_marker == EF_U16(object + 0x18u))
         dispatch_scene_node_event((int16_t)EF_U16(message + 1u), (int16_t)EF_U16(message + 0x10u), EF_U8(message + 3u));
 }
 
@@ -47,7 +47,7 @@ void forward_command_message_572b4(ef_addr32 message)
 
     if (unit == 0)
         return;
-    if ((uint16_t)EF_U8(0x001a666bu) != EF_U16(unit + 0x18u) && (int16_t)EF_U16(unit + 0x18u) != 0xff)
+    if ((uint16_t)g_world_grid_marker != EF_U16(unit + 0x18u) && (int16_t)EF_U16(unit + 0x18u) != 0xff)
         return;
     kind = EF_U8(message + 5u);
     if (kind == 0)
@@ -75,7 +75,7 @@ void send_table_entry_573d0(int16_t index, uint8_t value)
     bytes[0x13] = (uint8_t)(EF_U16(entry + 0x24u) & 1u);
     bytes[0x14] = (uint8_t)((EF_U16(entry + 0x24u) >> 1) & 1u);
     put16(bytes, 0x15, (uint16_t)index);
-    put16(bytes, 0x19, EF_U8(0x001a666bu));
+    put16(bytes, 0x19, g_world_grid_marker);
     put16(bytes, 0x17, EF_U16(entry + 0x2eu));
     bytes[0x1b] = value;
     emit_command_packet(bytes, sizeof(bytes));

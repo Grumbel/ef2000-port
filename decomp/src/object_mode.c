@@ -144,6 +144,6 @@ void update_object_mode_239ac(void)
         break;
     }
 
-    if (x87_equals(EF_F64(0x001f6fe8u), 5.0) && EF_F64(g_current_object + OBJECT_DAMAGE) > 0.6)
+    if (x87_equals(g_pursuit_flight_state, 5.0) && EF_F64(g_current_object + OBJECT_DAMAGE) > 0.6)
         dispatch_event(0x10u);
 }

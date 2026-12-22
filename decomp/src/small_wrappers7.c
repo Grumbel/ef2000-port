@@ -21,7 +21,7 @@ uint32_t random_step_aaec(void)
 uint32_t sum_list_9c1e0(void)
 {
     uint32_t total = guest_fn_eb2a8_x() << 4;
-    uint32_t seg = EF_U32(0x00132a70u);
+    uint32_t seg = g_conventional_free_list;
     while (seg != 0u) {
         uint32_t node = real_mode_to_linear_9c1bb(seg);
         total += EF_U32(node + 4u);
@@ -46,7 +46,7 @@ void run_entry_chain_a0060(void)
 {
     int32_t idx;
     EF_U32(0x00132b20u) = 0x3e000000u;
-    if (EF_U8(0x00137a00u) == 0u)
+    if (g_page_value_updates_enabled == 0u)
         return;
     idx = (int32_t)EF_S16(0x00132b26u);
     while (idx != -1) {
@@ -93,7 +93,7 @@ ef_addr32 utoa_cbcc5(uint32_t value, ef_addr32 dst, uint32_t base)
 uint32_t owner_has_weight_8557c(uint32_t owner)
 {
     int16_t o = (int16_t)owner;
-    uint32_t type = EF_U8(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)o * 0xca) + 0x1bu);
+    uint32_t type = EF_U8(g_world_grid_base + (uint32_t)((int32_t)o * 0xca) + 0x1bu);
     uint8_t filter;
     switch (type) {
     case 0: case 1: case 2: case 9: case 13: filter = 1u; break;
@@ -128,7 +128,7 @@ void run_state_handler_84678(void)
     case 4: advance_state_8461c(); break;
     default: break;
     }
-    guest_callptr0_x(EF_U32(0x0012b4a8u + (uint32_t)EF_U16(0x0012b4a6u) * 4u));
+    guest_callptr0_x(EF_U32(0x0012b4a8u + (uint32_t)g_ui_component_enabled * 4u));
 }
 
 /* 0x912b8, 79 bytes. While the pending-message count at 0x2144b2 is positive, shrink it by the limit at 0x127d92 and draw the message at row 5 near the right edge. */
@@ -138,8 +138,8 @@ void draw_pending_message_912b8(ef_addr32 text)
     int32_t width;
     if (count <= 0)
         return;
-    EF_U16(0x002144b2u) = (uint16_t)(count - (int32_t)EF_U16(0x00127d92u));
-    EF_U8(0x00127b1au) = 1u;
+    EF_U16(0x002144b2u) = (uint16_t)(count - (int32_t)g_simulation_tick_step);
+    g_tactical_text_shadow = 1u;
     width = (int16_t)guest_fn_48d5c_x(text);
     guest_fn_48c90(0xfu, (uint32_t)(int32_t)(int16_t)(0x136 - width), 5u, text);
 }
@@ -206,7 +206,7 @@ ef_addr32 claim_page_slot_a1770(uint32_t page, uint32_t idx)
     int32_t i = (int16_t)idx;
     ef_addr32 slot = obj + 0xbu + count * 29u + (uint32_t)(i * 2);
     if ((int16_t)(EF_U16(slot) & 0x7c00u) != 0x2c00)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x0018b334u, (uint32_t)i);
+        guest_callptr2_x(g_gui_error_hook, 0x0018b334u, (uint32_t)i);
     EF_U8(slot + 5u) = (uint8_t)(EF_U8(slot + 5u) + 1u);
     return slot;
 }

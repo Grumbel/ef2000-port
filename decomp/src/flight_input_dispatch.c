@@ -95,7 +95,7 @@ static void update_analog_flight_input(void)
         demand = (double)axis * F64(0x001818c9u) + F64(0x001818c1u);
         g_player_throttle = demand > 1.0 ? 1.0 : demand;
     } else if ((JOYSTICK_FLAGS & 2u) != 0u && AXIS_MAXIMUM > AXIS_CURRENT) {
-        int32_t capped = EF_S32(0x0015ba78u);
+        int32_t capped = g_stick_position_y;
         if (capped > AXIS_MAXIMUM)
             capped = AXIS_MAXIMUM;
         if (g_player_throttle >= F64(0x001818c1u)) {
@@ -169,7 +169,7 @@ static void update_joystick_hat(void)
 
 void dispatch_flight_input_1c780(void)
 {
-    if (EF_U8(0x00132ac2u) != 0u || EF_U8(0x001a363au) != 0u ||
+    if (g_campaign_ended != 0u || EF_U8(0x001a363au) != 0u ||
         EF_U8(0x00127d42u) != 0u || g_aid_reference_override != 0u)
         return;
 

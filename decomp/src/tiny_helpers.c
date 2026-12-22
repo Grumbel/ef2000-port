@@ -44,15 +44,15 @@ void copy_head_9d780(ef_addr32 destination, ef_addr32 source)
 /* 0x9d794, 23 bytes. */
 void set_axis_9d794(uint32_t a, uint32_t b)
 {
-    EF_U16(0x00417228u) = (uint16_t)b;
-    EF_U16(0x00417224u) = (uint16_t)a;
-    EF_U16(0x00417222u) = 0;
+    g_page_point_work_coordinates[2] = (uint16_t)b;
+    g_page_point_work_coordinates[0] = (uint16_t)a;
+    g_page_record_rotation_bias = 0;
 }
 
 /* 0x9dde0, 27 bytes. Store the converted table entry index into the 16-bit slot at destination. */
 uint16_t store_table_entry_9dde0(ef_addr32 destination, uint32_t index)
 {
-    uint16_t value = (uint16_t)load_shape_de864(EF_U32(EF_U32(0x00132b08u) + (index & 0xffffu) * 4u));
+    uint16_t value = (uint16_t)load_shape_de864(EF_U32(g_quoted_string_table + (index & 0xffffu) * 4u));
 
     EF_U16(destination) = value;
     return value;
@@ -75,7 +75,7 @@ void call_edd49_a455b(uint32_t incoming)
 {
     uint32_t saved = EF_U32(0x00132a60u);
 
-    EF_U8(0x00132a60u) = 0;
+    g_x87_extender_restore_enabled = 0;
     uninstall_x87_emulation_edd49(incoming);
     EF_U32(0x00132a60u) = saved;
 }
@@ -137,7 +137,7 @@ ef_addr32 default_path_a7b70(void)
 /* 0xb3d68, 9 bytes. */
 uint32_t read_counter_b3d68(void)
 {
-    return EF_U16(0x00146e24u);
+    return g_stack_pool_handle_count;
 }
 
 /* 0xbaf24, 8 bytes. */

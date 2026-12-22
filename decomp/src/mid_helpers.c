@@ -115,7 +115,7 @@ void send_marker_word_packet_33(void)
  * of word 0x1a662e. The shift count is masked to five bits as by SHL. */
 void clear_flag_bit_1a662e(ef_addr32 record)
 {
-    if (EF_U8(0x001357c8u) != 0) {
+    if (g_device_event_mode != 0) {
         uint32_t bit = 1u << (EF_U8(record + 1u) & 31u);
         EF_U16(0x001a662eu) = (uint16_t)(EF_U16(0x001a662eu) & ~bit);
     }
@@ -151,7 +151,7 @@ uint32_t forward_filtered_object(ef_addr32 record)
  * byte 0x1a6d18 on all paths. */
 void notify_selected_object(void)
 {
-    ef_addr32 object = lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16));
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
     if (object != 0)
         guest_fn_9e508(EF_S32(object + 0x1eu) >> 16, 0x24);
     EF_U8(0x001a6d18u) = 0;
@@ -169,7 +169,7 @@ uint32_t record_field_16_or_default(ef_addr32 record)
  * low byte) and 3 to 0x6e390 and return its EAX. */
 uint32_t forward_object_level(void)
 {
-    uint8_t level = (uint8_t)(EF_U8(EF_U32(0x001f71bcu) + 0x18cu) + 2u);
+    uint8_t level = (uint8_t)(EF_U8(g_current_object + 0x18cu) + 2u);
     return guest_fn_6e390(level, 3);
 }
 
@@ -215,7 +215,7 @@ uint32_t random_table_77bb0(void) { return EF_U32(0x0012ad84u + (uint32_t)(guest
 /* 0x77c18, 15 bytes. Copy dword 0x126694 to 0x12adf8, then tail into 0x47f9c. */
 void copy_and_sync_scene_marker(void)
 {
-    EF_U32(0x0012adf8u) = EF_U32(0x00126694u);
+    g_radio_previous_sequence = EF_U32(0x00126694u);
     sync_scene_marker();
 }
 
@@ -229,17 +229,17 @@ uint32_t call_79ff0_12af60(void)
  * 0x1f8ea0 and 0x12afd0 and set 0x12afc0 to 0xffffffff. */
 void reset_sound_state_7a454(void)
 {
-    if (EF_U32(0x0012afd0u) != 0)
+    if (g_scenery_initialized != 0)
         guest_fn_7a9bc();
-    EF_U32(0x001f8ea0u) = 0;
-    EF_U32(0x0012afd0u) = 0;
-    EF_U32(0x0012afc0u) = 0xffffffffu;
+    g_scenery_stream_slot = 0;
+    g_scenery_initialized = 0;
+    g_plane_selected_mode = 0xffffffffu;
 }
 
 /* 0x7a510, 10 bytes. Tail-call 0xe2af4 with dword 0x1f8e90. */
 uint32_t forward_value_1f8e90(void)
 {
-    return guest_fn_e2af4(EF_U32(0x001f8e90u));
+    return guest_fn_e2af4(g_buffer_start);
 }
 
 /* 0x7ccd0, 10 bytes. Tail-call 0xb1a10 with EAX = 0x1379bc. */
@@ -273,7 +273,7 @@ uint32_t record_mismatches_marker(ef_addr32 record)
  * returns a nonzero low byte. */
 void wait_for_event_803e8(void)
 {
-    if (EF_U8(0x0015bac6u) != 0) {
+    if (g_mode_input_enabled_a != 0) {
         do {
 #ifdef EF_DECOMP_NATIVE
             native_busy_wait(); /* the DOS driver progresses on interrupts */

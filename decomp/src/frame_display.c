@@ -23,17 +23,13 @@ extern ef_addr32 g_frame_overlay_hook;
 extern uint16_t g_environment_view_flags;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_view_marker_enabled;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_palette_flash_request;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_palette_flash_level;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_flash_world_x;
-extern int16_t g_flash_world_z;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern int16_t g_palette_index_x;
@@ -41,16 +37,12 @@ extern int16_t g_palette_index_y;
 #endif
 
 #ifndef EF_DECOMP_NATIVE
-extern int32_t g_palette_last_position;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint32_t g_palette_selected_bank;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint16_t g_palette_in_cloud;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_cloud_marker_ticks;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_frame_palette[0x300];

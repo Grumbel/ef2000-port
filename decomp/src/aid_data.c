@@ -3,9 +3,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #if defined(__WATCOMC__)
-#include "ef_globals.h"
 
 /* Convert at x87 precision, preserving the original integer store width. */
 static uint32_t store_aid_long(double value);
@@ -299,7 +299,7 @@ static void read_aid_data(ef_addr32 frame, ef_addr32 stream)
     handle = guest_fn_9ccb8(frame);
     EF_U32(frame + 0x70u) = handle;
     if (handle == UINT32_MAX)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x0017f3d4u, frame);
+        guest_callptr2_x(g_gui_error_hook, 0x0017f3d4u, frame);
     stream = new_stream_9d114(handle);
 #endif
     read_text_line_9d1e8(stream); /* first mapping block heading */

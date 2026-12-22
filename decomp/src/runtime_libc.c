@@ -156,13 +156,13 @@ uint32_t lookup_slot_11024e(int32_t index)
 /* 0x110dcc, 13 bytes. */
 void increment_17d7ba(void)
 {
-    EF_U32(0x0017d7bau) = EF_U32(0x0017d7bau) + 1u;
+    g_ail_timer_lock_depth = g_ail_timer_lock_depth + 1u;
 }
 
 /* 0x110dd9, 13 bytes. */
 void decrement_17d7ba(void)
 {
-    EF_U32(0x0017d7bau) = EF_U32(0x0017d7bau) - 1u;
+    g_ail_timer_lock_depth = g_ail_timer_lock_depth - 1u;
 }
 
 /* 0x110f3c, 51 bytes. 0x110f0c(value < 0xd68d ? value * 10000 / 0x20bc : 0). */
@@ -177,7 +177,7 @@ uint32_t scale_110f3c(uint32_t value)
 /* 0x111359, 12 bytes. */
 uint32_t value_17d7b6(void)
 {
-    return EF_U32(0x0017d7b6u);
+    return g_ail_irq_depth;
 }
 
 /* 0x111569, 12 bytes. */

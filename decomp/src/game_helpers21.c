@@ -11,12 +11,12 @@
 uint8_t period_elapsed_89bf0(void)
 {
     uint8_t result = 0;
-    int16_t period = (int16_t)EF_U8(0x001264e6u + (uint32_t)EF_U8(0x001264e2u) * 5u);
+    int16_t period = (int16_t)EF_U8(0x001264e6u + (uint32_t)g_combat_skill_level * 5u);
 
     if (period != 0) {
         int32_t value = (int32_t)(half_word_9c960() & 0xffffu);
 
-        if (!((value % (int32_t)period) > (int32_t)EF_U16(0x00127d92u)))
+        if (!((value % (int32_t)period) > (int32_t)g_simulation_tick_step))
             result = 1;
     }
     return result;
@@ -52,9 +52,9 @@ void link_effect_8ba30(ef_addr32 effect)
 /* 0x8bb18, 54 bytes. Draw the effects around the camera position. */
 void draw_effects_at_camera_8bb18(void)
 {
-    uint32_t x = EF_U32(0x0021444cu) << 8;
-    uint32_t y = EF_U32(0x00214448u) << 8;
-    uint32_t z = EF_U32(0x00214450u) << 8;
+    uint32_t x = g_scene_query_pair[0] << 8;
+    uint32_t y = (uint32_t)g_scene_gate_limit << 8;
+    uint32_t z = g_scene_query_pair[1] << 8;
 
     guest_fn_8e664(x, y, z);
     draw_nearby_effects_8b988((int32_t)x, (int32_t)z);
@@ -92,13 +92,13 @@ void draw_record_8e5f0(ef_addr32 record)
 /* 0x8f9e8, 111 bytes. Install the table of nine handler addresses at 0x158f4c. */
 void install_handlers_8f9e8(void)
 {
-    EF_U32(0x00158f4cu) = 0x8e0f0u;
-    EF_U32(0x00158f50u) = 0x8e1acu;
-    EF_U32(0x00158f54u) = 0x8e1fcu;
-    EF_U32(0x00158f58u) = 0x8e2b8u;
-    EF_U32(0x00158f5cu) = 0x8e430u;
-    EF_U32(0x00158f60u) = 0x8e374u;
-    EF_U32(0x00158f64u) = 0x8e494u;
-    EF_U32(0x00158f68u) = 0x8e518u;
-    EF_U32(0x00158f6cu) = 0x8e584u;
+    g_renderer_object_handlers[0] = 0x8e0f0u;
+    g_renderer_object_handlers[1] = 0x8e1acu;
+    g_renderer_object_handlers[2] = 0x8e1fcu;
+    g_renderer_object_handlers[3] = 0x8e2b8u;
+    g_renderer_object_handlers[4] = 0x8e430u;
+    g_renderer_object_handlers[5] = 0x8e374u;
+    g_renderer_object_handlers[6] = 0x8e494u;
+    g_renderer_object_handlers[7] = 0x8e518u;
+    g_renderer_object_handlers[8] = 0x8e584u;
 }

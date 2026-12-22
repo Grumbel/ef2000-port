@@ -160,7 +160,7 @@ static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index, ef_addr32 
 	uint8_t i;
 
 	++EF_U32(TARGET_ALLOCATIONS);
-	block = guest_callptr_eax_ret_x(EF_U32(0x12dd9cu), TARGET_BLOCK_SIZE);
+	block = guest_callptr_eax_ret_x(g_allocation_callback, TARGET_BLOCK_SIZE);
 	if (block == 0)
 		guest_callptr5_x(g_gui_error_hook, 0x184900u, (uint32_t)(int32_t)EF_S16(group + GROUP_MISSION),
 			index, TARGET_BLOCK_SIZE, EF_U32(TARGET_ALLOCATIONS));
@@ -207,7 +207,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 	uint8_t side_kind, side_class, mission_class = 0, waypoint_kind = 0;
 	uint8_t flight_kind, start_kind, index, i, v;
 
-	EF_U8(EF_U32(0x1fcb40u) + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
+	EF_U8(g_grid_adjacency_base + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
 	side_kind = EF_U8(group + GROUP_SIDE_KIND);
 	if (EF_U8(CONNECTION_MODE) == 3) {
 		if (guest_fn_cc1ac(0, side_kind, 0x137980u) != 0)

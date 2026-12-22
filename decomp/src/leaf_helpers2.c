@@ -10,27 +10,27 @@
 /* 0x324, 35 bytes. DOS call 0x2503 with one argument; returns the result word. */
 uint32_t dos_call_2503_324(uint32_t a)
 {
-    EF_U32(0x00196148u) = 0x2503;
-    EF_U32(0x00196150u) = a;
+    g_x32_dos_registers[0] = 0x2503;
+    g_x32_dos_registers[2] = a;
     guest_fn_2b0(0x00196148u, 0x00196148u);
-    return EF_U32(0x0019614cu);
+    return g_x32_dos_registers[1];
 }
 
 /* 0x3d0, 37 bytes. DOS call 0x2505 with two arguments. */
 void dos_call_2505_3d0(uint32_t a, uint32_t b)
 {
-    EF_U32(0x0019614cu) = b;
-    EF_U32(0x00196150u) = a;
-    EF_U32(0x00196148u) = 0x2505;
+    g_x32_dos_registers[1] = b;
+    g_x32_dos_registers[2] = a;
+    g_x32_dos_registers[0] = 0x2505;
     guest_fn_2b0(0x00196148u, 0x00196148u);
 }
 
 /* 0xc24, 38 bytes. DOS call 0x3503 with a signed word and a second argument. */
 void dos_call_3503_c24(int16_t a, uint32_t b)
 {
-    EF_U32(0x00196150u) = b;
-    EF_U32(0x0019614cu) = (uint32_t)(int32_t)a;
-    EF_U32(0x00196148u) = 0x3503;
+    g_x32_dos_registers[2] = b;
+    g_x32_dos_registers[1] = (uint32_t)(int32_t)a;
+    g_x32_dos_registers[0] = 0x3503;
     guest_fn_2b0(0x00196148u, 0x00196148u);
 }
 
@@ -54,8 +54,8 @@ uint8_t latch_decoded_key_a29cc(uint8_t key)
 
     reset_input_state_a29f8();
     decoded = probe_data_file_a2948(key);
-    EF_U8(0x0013578eu) = decoded;
-    EF_U32(0x00135790u) = EF_U32(0x00135710u + (uint32_t)decoded * 4u);
+    g_comms_initialize_status = decoded;
+    g_comms_status_message = EF_U32(0x00135710u + (uint32_t)decoded * 4u);
     return decoded;
 }
 
@@ -69,9 +69,9 @@ void issue_state_request_a32c8(uint8_t value)
 /* 0xc469b, 33 bytes. Copy three constant dwords from the code area into the work area. */
 void copy_constants_c469b(void)
 {
-    EF_U32(0x001590b4u) = EF_U32(0x000c4756u);
-    EF_U32(0x001590b8u) = EF_U32(0x000c475cu);
-    EF_U32(0x001590bcu) = EF_U32(0x000c4762u);
+    EF_U32(0x001590b4u) = (uint32_t)g_scene_input_triplet.x;
+    EF_U32(0x001590b8u) = (uint32_t)g_scene_input_triplet.y;
+    EF_U32(0x001590bcu) = (uint32_t)g_scene_input_triplet.z;
 }
 
 /* 0xcdc64, 40 bytes. Re-apply the stored video mode if it differs from the current one. */

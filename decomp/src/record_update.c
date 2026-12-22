@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x9a624,213 bytes. No inputs, six registers preserved, EAX scratch,
  * plain RET. Sole caller 98bf1 discards EAX. */
@@ -15,8 +16,8 @@ void update_records_9a624(void)
     uint16_t total;
     uint16_t term;
 
-    while ((int32_t)(int16_t)index < EF_S32(0x001379b0u)) {
-        rec = EF_U32(0x001379bcu)
+    while ((int32_t)(int16_t)index < (int32_t)g_record_pool_active_count) {
+        rec = g_active_record_pool
             + (uint32_t)(int32_t)(int16_t)index * 54u;
         if ((EF_S32(rec + 10u) >> 16) == 1) {
             classification = classify_target_flags_9a6fc(rec);
@@ -31,15 +32,15 @@ void update_records_9a624(void)
         index++;
     }
     for (index = 0u; index < 4u; index++) {
-        total = EF_U16(0x0040d008u);
+        total = g_event_totals[0];
         term = EF_U16(0x0040d00eu + index * 2u);
-        EF_U16(0x0040d008u) = (uint16_t)(total + term);
-        total = EF_U16(0x0040d00au);
+        g_event_totals[0] = (uint16_t)(total + term);
+        total = g_event_totals[1];
         term = EF_U16(0x0040d016u + index * 2u);
-        EF_U16(0x0040d00au) = (uint16_t)(total + term);
-        total = EF_U16(0x0040d00cu);
+        g_event_totals[1] = (uint16_t)(total + term);
+        total = g_event_totals[2];
         term = EF_U16(0x0040d01eu + index * 2u);
-        EF_U16(0x0040d00cu) = (uint16_t)(total + term);
+        g_event_totals[2] = (uint16_t)(total + term);
     }
     uncount_side_tallies_9b780();
     guest_fn_9b8a0();

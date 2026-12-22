@@ -103,12 +103,12 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
             autopilot_panel_text(3u, left + 5, top + 33, WAYPOINT_TITLE);
             draw_formatted_text_mode_48bb0(7u, 1u, (int16_t)(centre_x + 49),
                                          (int16_t)(top + 52), 0x00181b24u,
-                                         (unsigned)EF_U16(0x0019724au) / 182u);
+                                         (unsigned)(uint16_t)g_info_heading / 182u);
         }
         autopilot_panel_text(7u, centre_x + 7, top + 52, HEADING_TITLE);
         colour = AUTOPILOT_EDIT_FIELD == 1u ? 2u : 1u;
         autopilot_panel_text(colour, left + 15, top + 52, WAYPOINT_TITLE);
-        row = g_world_grid_base + (uint32_t)((int32_t)EF_S16(0x0019bb5eu) * 202);
+        row = g_world_grid_base + (uint32_t)((int32_t)g_active_grid_index * 202);
         draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
                                      (int16_t)(top + 52), 0x00181b28u,
                                      (unsigned)EF_U8(row + 0x8eu) + 1u);
@@ -135,7 +135,7 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
         break;
     }
     case 2: {
-        ef_addr32 watched = lookup_filtered_indexed_object(EF_S16(0x001f71cau));
+        ef_addr32 watched = lookup_filtered_indexed_object(g_watched_unit);
         lookup_filtered_indexed_object(EF_S16(watched + 0x146u));
         fill_rect_ceccc(2u, centre_x + 1, top + 31, throttle_column - 3, top + 39);
         if (labels)

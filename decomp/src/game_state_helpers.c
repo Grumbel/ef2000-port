@@ -63,15 +63,15 @@ void tick_selector_1ef8(void)
 void reset_selection_3cf0(void)
 {
     ef_addr32 record;
-    EF_U16(0x00196fecu) = 0;
-    EF_U8(0x0019707du) = 1;
-    EF_U8(0x00196ff0u) = 0;
-    record = EF_U32(0x00197061u);
-    EF_U32(0x00196ff3u) = record;
+    g_aid_selector_ticks = 0;
+    g_aid_subject_kind = 1;
+    g_aid_reset_pending = 0;
+    record = g_aid_player;
+    g_aid_subject = record;
     guest_fn_9d749(0x00196ffbu, EF_U32(0x00132d34u + (uint32_t)EF_U8(record + 0xe9u) * 4u));
-    EF_U16(0x00197089u) = 0x12c;
-    EF_U8(0x0019707eu) = 0;
-    EF_U32(0x00196ff7u) = 0;
+    g_aid_selector_interval = 0x12c;
+    g_aid_object_kind = 0;
+    g_aid_object = 0;
     EF_U8(0x00197088u) = 0xffu;
     EF_U8(0x0019702du) = EF_U8(0x0017f5f8u);
     guest_fn_2fbc4(0x0017f630u);
@@ -84,10 +84,10 @@ void select_entry_4bf8(void)
     ef_addr32 slot;
     guest_fn_e710();
     index = (EF_S32(0x00121e44u) >> 16) - 1;
-    guest_fn_9d749(0x00125828u, (uint32_t)index * 76u + EF_U32(0x00121e40u) + 0x3au);
+    guest_fn_9d749(0x00125828u, (uint32_t)index * 76u + g_difficulty_row_pool + 0x3au);
     guest_fn_45a4();
     slot = guest_fn_a7ec4(0x0017f6ccu);
-    EF_U32(slot) = EF_U8(0x0012583bu);
+    EF_U32(slot) = g_marker_selection_value;
     guest_fn_aca88();
 }
 
@@ -103,17 +103,17 @@ void init_sequence_5f60(void)
     guest_fn_1f960();
     guest_fn_1f0c8();
     guest_fn_5f8a8();
-    EF_U8(0x00197256u) = 1;
+    g_pilot_aids_enabled = 1;
     EF_U8(0x00197257u) = 0;
     guest_fn_5f8d4(1);
-    EF_U8(0x00197252u) = 0;
+    g_cockpit_mode_initialized = 0;
     guest_fn_6bf4();
     guest_fn_6b1c();
     guest_fn_6b50();
     guest_fn_14ef4();
     guest_fn_150d4();
-    EF_U16(0x0019724eu) = 0;
-    EF_U8(0x00197253u) = 0;
+    g_info_percent = 0;
+    g_watched_unit_matches_grid = 0;
 }
 
 /* 0x6acc, 78 bytes. Category of an object from the byte at +0xe9: 1 (<=0xf), 2 (0x10..0x15), 3 (0x20..0x21), 4 (0x22..0x24). */
@@ -139,12 +139,12 @@ void reset_slots_6e18(void)
 {
     uint8_t count = EF_U8(0x00121e55u);
     uint8_t i;
-    EF_U8(0x0019726au) = 0;
+    g_tracked_pair_count = 0;
     EF_U8(0x00121e54u) = 1;
     guest_fn_6df0(count);
     count = EF_U8(0x00121e55u);
     for (i = 0; i < count; ++i) {
-        ef_addr32 slot = EF_U32(0x00197260u) + (uint32_t)i * 5u;
+        ef_addr32 slot = g_tracked_pairs + (uint32_t)i * 5u;
         EF_U16(slot + 1u) = 0xffu;
         EF_U16(slot + 3u) = 0;
     }
@@ -157,8 +157,8 @@ void update_unit_90c0(int16_t index)
     ef_addr32 record;
     uint32_t type;
     if ((uint8_t)guest_fn_2dba4(index) != 0)
-        EF_U8(0x001f9011u) = 1;
-    record = EF_U32(0x0019bb58u) + (uint32_t)(int32_t)index * 0xcau;
+        g_watched_unit_alert = 1;
+    record = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
     type = (uint32_t)EF_U8(record + 0x19u) * 0xe5u;
     if (EF_U8(0x001285a1u + type) != 0) {
         guest_fn_8f9c((int32_t)index);
@@ -172,15 +172,15 @@ void update_unit_90c0(int16_t index)
  * skipped and 0x1a (end of file) becomes 0. */
 uint8_t read_buffered_char(void)
 {
-    uint32_t position = EF_U32(0x00121eb4u);
+    uint32_t position = g_parser_input_offset;
     uint8_t c;
     for (;;) {
-        if ((int32_t)position >= EF_S32(0x00121eb0u)) {
+        if ((int32_t)position >= (int32_t)g_parser_input_length) {
             uint32_t got;
-            EF_U32(0x00121eb4u) = 0;
-            got = guest_fn_9cde8(0x00197b0fu, 0x100u, EF_U32(0x00197ab0u));
-            position = EF_U32(0x00121eb4u);
-            EF_U32(0x00121eb0u) = got;
+            g_parser_input_offset = 0;
+            got = guest_fn_9cde8(0x00197b0fu, 0x100u, g_campaign_variable_handle);
+            position = g_parser_input_offset;
+            g_parser_input_length = got;
             if (got == 0)
                 EF_U8(0x00197b0fu) = 0;
         }
@@ -191,7 +191,7 @@ uint8_t read_buffered_char(void)
     }
     if (c == 0x1a)
         c = 0;
-    EF_U32(0x00121eb4u) = position;
+    g_parser_input_offset = position;
     return c;
 }
 
@@ -264,7 +264,7 @@ void read_record_f13c(ef_addr32 record)
  * and byte +0x2b not 100? */
 uint8_t has_free_entry_117d4(void)
 {
-    ef_addr32 table = EF_U32(0x001379c4u);
+    ef_addr32 table = g_parser_active_buffer;
     uint8_t result = 0;
     if (table == 0)
         return 0;
@@ -278,7 +278,7 @@ uint8_t has_free_entry_117d4(void)
             }
         }
     }
-    EF_U32(0x001379c4u) = table;
+    g_parser_active_buffer = table;
     return result;
 }
 
@@ -299,7 +299,7 @@ void sync_flag_12ec8(void)
 #else
     int32_t index = EF_S32(0x0012287eu) >> 16;
     uint32_t address = 0x00121fb4u + (uint32_t)index * 29u;
-    if (EF_U8(0x00122882u) == 0) {
+    if (g_runtime_reinitializing_slots == 0) {
         EF_U8(0x00123790u) = EF_U8(address);
     } else {
         EF_U8(0x00123790u) = 1;
@@ -311,7 +311,7 @@ void sync_flag_12ec8(void)
 /* 0x169b4, 79 bytes. */
 uint32_t unit_in_state_169b4(int32_t index)
 {
-    uint8_t state = EF_U8(EF_U32(0x0019bb58u) + (uint32_t)index * 0xcau + 0x1bu);
+    uint8_t state = EF_U8(g_world_grid_base + (uint32_t)index * 0xcau + 0x1bu);
     if ((uint16_t)guest_fn_16984(index) == 0)
         return 0;
     if (state == 0)
@@ -322,7 +322,7 @@ uint32_t unit_in_state_169b4(int32_t index)
 /* 0x16ab4, 87 bytes. Active record whose kind byte +0x1c is one of a fixed set. */
 uint32_t record_kind_matches_16ab4(uint32_t index)
 {
-    ef_addr32 record = EF_U32(0x001a14f8u) + index * 69u;
+    ef_addr32 record = g_external_grid_base + index * 69u;
     uint8_t kind;
     if (EF_U8(record + 0x13u) == 0)
         return 0;
@@ -335,9 +335,9 @@ uint32_t record_kind_matches_16ab4(uint32_t index)
 /* 0x17480, 71 bytes. */
 uint32_t cell_blocked_17480(uint32_t index, int32_t x)
 {
-    int32_t row = EF_S32(EF_U32(0x0019bb58u) + index * 0xcau + 0x15u) >> 16;
+    int32_t row = EF_S32(g_world_grid_base + index * 0xcau + 0x15u) >> 16;
     int32_t column = EF_S32(0x001379cau) >> 16;
-    int8_t cell = (int8_t)EF_U8(EF_U32(0x001379c8u) + (uint32_t)(column * row + x));
+    int8_t cell = (int8_t)EF_U8(g_campaign_saved_sides + (uint32_t)(column * row + x));
     if (cell > 0)
         return 0;
     return (uint8_t)guest_fn_174f8(index) != 0;
@@ -347,13 +347,13 @@ uint32_t cell_blocked_17480(uint32_t index, int32_t x)
 void adjust_level_1cd90(void)
 {
     int16_t value = (int16_t)EF_U16(0x0012b366u);
-    if (EF_U8(0x0041f7a5u) != 0) {
+    if (g_keyboard_held_keys[21] != 0) {
         ++value;
-        EF_U8(0x00128548u) = 1;
+        g_vision_tint_changed = 1;
     }
-    if (EF_U8(0x0041f7a6u) != 0) {
+    if (g_keyboard_held_keys[22] != 0) {
         --value;
-        EF_U8(0x00128548u) = 1;
+        g_vision_tint_changed = 1;
     }
     if (value > 0x7f)
         value = 0x7f;
@@ -377,8 +377,8 @@ void select_tables_1d3c4(uint16_t code)
         first = 0x0001a1f0u;
         second = 0x0001d3acu;
     }
-    EF_U32(0x00198410u) = second;
-    EF_U32(0x0019840cu) = first;
+    g_modifier_f5_handler = second;
+    g_modifier_f1_handler = first;
 }
 
 typedef struct EF_PACKED ef_aid_reference_record {

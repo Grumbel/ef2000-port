@@ -25,17 +25,17 @@ int32_t vector_length_3c74(int32_t x, int32_t y, int32_t z)
 int32_t current_object_metric_66c4(void)
 {
     int32_t result = 0;
-    ef_addr32 object = EF_U32(0x001a821cu);
+    ef_addr32 object = g_tactical_selected_object;
 
     if (object != 0)
-        result = (int32_t)guest_fn_6a760(EF_S32(0x001f71c8u) >> 16, EF_S32(object + 0x14u) >> 16);
+        result = (int32_t)guest_fn_6a760((int32_t)g_grid_secondary_selector >> 16, EF_S32(object + 0x14u) >> 16);
     return result;
 }
 
 /* 0x7ca8, 120 bytes. Scaled point from a table entry and one sub-entry, stored as two doubles. */
 void scaled_entry_point_7ca8(ef_addr32 out, uint8_t index, uint8_t sub)
 {
-    ef_addr32 entry = EF_U32(0x001972e0u) + (uint32_t)index * 34u;
+    ef_addr32 entry = g_route_roster + (uint32_t)index * 34u;
     ef_addr32 data;
     double scale;
 
@@ -71,7 +71,7 @@ uint8_t find_min_metric_index_8184(ef_addr32 context)
 /* 0x81ec, 111 bytes. Double value of a sub-entry, wrapped through a helper unless its kind is 1. */
 double sub_entry_value_81ec(uint8_t index, uint8_t sub)
 {
-    ef_addr32 entry = EF_U32(0x001972e0u) + (uint32_t)index * 34u;
+    ef_addr32 entry = g_route_roster + (uint32_t)index * 34u;
     ef_addr32 rec = EF_U32(entry + 0x16u) + (uint32_t)sub * 56u;
 
     if ((EF_S32(rec + 0x21u) >> 24) == 1)
@@ -136,10 +136,10 @@ uint8_t record_close_and_active_2dc84(int16_t index)
 
     if (index == 0xff)
         return 0;
-    base = EF_U32(0x0019bb58u) + (uint32_t)(int32_t)index * 0xcau;
-    if (guest_fn_b415c(0x001a3020u, base + 0x61u) < EF_F64(0x001252a4u))
+    base = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;
+    if (guest_fn_b415c(0x001a3020u, base + 0x61u) < g_grid_visibility_distance)
         result = 1;
-    if (EF_U8(EF_U32(0x0019bb58u) + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
+    if (EF_U8(g_world_grid_base + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
         result = 0;
     return result;
 }
@@ -148,7 +148,7 @@ uint8_t record_close_and_active_2dc84(int16_t index)
 double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index)
 {
     double pair[2];
-    ef_addr32 entry = EF_U32(0x001a14f8u) + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833a8u);
 
     pair[0] = (double)EF_S32(entry + 0xfu) * scale;

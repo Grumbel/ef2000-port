@@ -10,8 +10,6 @@ extern double g_sink_height_now;
 extern double g_sink_height_before;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern double g_sink_drive_a;
-extern double g_sink_drive_b;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_sink_factor;
@@ -22,7 +20,6 @@ extern double g_sink_factor_load;
 extern double g_sink_factor_base;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_sink_warning_active;
 #endif
 
 #ifndef EF_DECOMP_NATIVE

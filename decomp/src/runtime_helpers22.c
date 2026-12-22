@@ -74,17 +74,17 @@ void seek_handle_a7a64(uint32_t first, uint32_t second, uint32_t handle)
 int32_t clock_delta_a7d40(void)
 {
 #ifdef EF_DECOMP_NATIVE
-    uint32_t last = EF_U32(0x0041915cu);
+    uint32_t last = g_remembered_clock;
     remember_clock_a7d34();
-    uint32_t now = EF_U32(0x0041915cu);
+    uint32_t now = g_remembered_clock;
 #else
-    uint32_t now = guest_callptr0_ret_x(EF_U32(0x0015b620u));
-    uint32_t last = EF_U32(0x0041915cu);
+    uint32_t now = guest_callptr0_ret_x(g_clock_callback);
+    uint32_t last = g_remembered_clock;
 #endif
     int16_t delta = (int16_t)(now - last);
     int32_t value;
 
-    EF_U32(0x0041915cu) = now;
+    g_remembered_clock = now;
     value = delta < 0x32 ? delta : 0x32;
     if (value <= 1)
         return 1;
@@ -96,7 +96,7 @@ void run_entry_callbacks_abde4(void)
 {
     uint16_t i;
 
-    for (i = 0; i < EF_U16(0x0041eeccu); i++) {
+    for (i = 0; i < g_registered_callback_count; i++) {
         uint32_t offset = (uint32_t)i * 0x15u;
 
         if (EF_U32(offset + 0x0041e96du) != 0)
@@ -134,8 +134,8 @@ uint32_t lookup_id_b3f58(int16_t id)
     uint32_t index = ((uint32_t)(int32_t)id - 1u) & 0xffffu;
 
     index -= EF_U32(0x00146e2cu);
-    if (index < EF_U16(0x00146e24u))
-        return EF_U32(EF_U32(0x0041f370u) + index * 4u);
+    if (index < g_stack_pool_handle_count)
+        return EF_U32(g_stack_pool_handle_table + index * 4u);
     guest_report_parser_enum_error(0x0018e814u, (uint32_t)(int32_t)id, EF_U32(0x00146e08u));
     return 0;
 }
@@ -145,12 +145,12 @@ void alloc_work_block_c32dc(int32_t size)
 {
     if ((int32_t)guest_fn_e2b54() > size) {
         EF_U8(0x00146e3cu) = 1;
-        EF_U32(0x0041f3bcu) = guest_fn_e2a94((uint32_t)size);
+        g_iff_buffer = guest_fn_e2a94((uint32_t)size);
         return;
     }
     EF_U8(0x00146e3cu) = 2;
-    EF_U32(0x0041f3bcu) = guest_fn_c3f70((uint32_t)size);
-    if (EF_U32(0x0041f3bcu) == 0)
+    g_iff_buffer = guest_fn_c3f70((uint32_t)size);
+    if (g_iff_buffer == 0)
         ui_report_missing_record(0x0018ee18u);
 }
 

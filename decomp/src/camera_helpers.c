@@ -17,7 +17,7 @@ void toggle_flag_8dcf4(int16_t unit)
     bit = (uint16_t)(EF_U16(record + 0x24u) >> 15);
     EF_U8(record + 0x26u) = (uint8_t)(EF_U8(record + 0x26u) & 0xfeu);
     EF_U16(record + 0x26u) = (uint16_t)(EF_U16(record + 0x26u) | bit);
-    if (EF_U8(0x00125847u) != 0)
+    if (g_tactical_action_enabled != 0)
         guest_fn_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 1u) == 0) + 7u);
 }
 
@@ -27,8 +27,8 @@ void update_ticker_90828(void)
     uint32_t random = guest_fn_9c960() & 0xffffu;
     int16_t i;
     int16_t id = 0x2001;
-    EF_U8(0x001251acu) = (int32_t)(random % 20u) < (int32_t)EF_U16(0x00127d92u);
-    for (i = 0; i < (int16_t)EF_U16(0x00211ae0u); ++i) {
+    EF_U8(0x001251acu) = (int32_t)(random % 20u) < (int32_t)g_simulation_tick_step;
+    for (i = 0; i < (int16_t)(uint16_t)g_scene_node_count; ++i) {
         guest_fn_38284((int32_t)id);
         ++id;
     }
@@ -50,29 +50,29 @@ void init_entries_90a70(void)
 void update_viewpoint_92f98(void)
 {
     ef_addr32 position;
-    if (guest_fn_7489c(EF_S32(0x001f71c8u) >> 16) == 0) {
+    if (guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16) == 0) {
         guest_fn_91c48(0x12);
         init_bounds_d0b68(0x0012dc10u);
         EF_U16(0x002144a2u) = 1u;
         return;
     }
     guest_fn_84678();
-    position = EF_U32(0x00214458u);
-    EF_S32(0x0021444cu) = EF_S32(position) >> 8;
-    EF_S32(0x00214448u) = EF_S32(position + 4u) >> 8;
-    EF_S32(0x00214450u) = EF_S32(position + 8u) >> 8;
+    position = g_scene_subject;
+    g_scene_query_pair[0] = EF_S32(position) >> 8;
+    g_scene_gate_limit = EF_S32(position + 4u) >> 8;
+    g_scene_query_pair[1] = EF_S32(position + 8u) >> 8;
 }
 
 /* 0x92ffc, 99 bytes. Step byte 0x12dc34 through the list of words at +0x50 of the current record, skipping the player. */
 void step_list_92ffc(void)
 {
     uint8_t index = EF_U8(0x0012dc34u);
-    ef_addr32 record = EF_U32(0x0019bb58u) + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
+    ef_addr32 record = g_world_grid_base + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
     ++index;
     if (index >= EF_U8(record + 0x4fu))
         index = 0;
-    record = EF_U32(0x0019bb58u) + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
-    if ((int32_t)EF_U16(record + (uint32_t)index * 2u + 0x50u) == (EF_S32(0x001f71c8u) >> 16))
+    record = g_world_grid_base + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
+    if ((int32_t)EF_U16(record + (uint32_t)index * 2u + 0x50u) == ((int32_t)g_grid_secondary_selector >> 16))
         ++index;
     EF_U8(0x0012dc34u) = index;
 }
@@ -95,39 +95,39 @@ void update_camera_94484(void)
 /* 0x947c4, 108 bytes. */
 void look_at_unit_947c4(int16_t unit)
 {
-    ef_addr32 player = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 player = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     ef_addr32 target = guest_fn_7489c((int32_t)unit);
     if (target == 0) {
-        EF_U16(0x0021449cu) = 1;
-        EF_U8(0x0012db9eu) = EF_U8(0x00214486u);
+        g_scene_change_pending = 1;
+        g_scene_control_code = EF_U8(0x00214486u);
         return;
     }
     if ((uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16) != 0)
-        EF_U16(0x0021448au) = (uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16);
+        g_view_data_word = (uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16);
     guest_fn_9457c(target, player);
 }
 
 /* 0x94830, 78 bytes. */
 void look_from_player_94830(int16_t unit)
 {
-    ef_addr32 player = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 player = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     ef_addr32 target = guest_fn_7489c((int32_t)unit);
     if ((uint16_t)guest_fn_9125c(EF_S32(player + 0x1eu) >> 16) != 0)
-        EF_U16(0x0021448au) = (uint16_t)guest_fn_9125c(EF_S32(player + 0x1eu) >> 16);
+        g_view_data_word = (uint16_t)guest_fn_9125c(EF_S32(player + 0x1eu) >> 16);
     guest_fn_9457c(player, target);
 }
 
 /* 0x94a1c, 87 bytes. Unit 0xff means the record at dword 0x1a821c. */
 void look_at_target_94a1c(int16_t unit)
 {
-    ef_addr32 player = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 player = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     ef_addr32 target;
     if (unit == 0xff)
-        target = EF_U32(0x001a821cu);
+        target = g_tactical_selected_object;
     else
         target = guest_fn_7489c((int32_t)unit);
     if ((uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16) != 0)
-        EF_U16(0x0021448au) = (uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16);
+        g_view_data_word = (uint16_t)guest_fn_9125c(EF_S32(target + 0x1eu) >> 16);
     guest_fn_9457c(target, player);
 }
 

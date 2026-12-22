@@ -138,13 +138,13 @@ int32_t default_range_cbfa0(ef_addr32 object)
 /* 0xce0b0, 25 bytes. Scale a value relative to the horizontal viewport origin and size. */
 double scale_view_x_ce0b0(float value, float factor)
 {
-    return ((double)value - (double)EF_S32(0x0015bdb8u)) * (double)factor / (double)EF_S32(0x0015bdd4u);
+    return ((double)value - (double)(int32_t)g_view_origin_x) * (double)factor / (double)EF_S32(0x0015bdd4u);
 }
 
 /* 0xce0cc, 25 bytes. Scale a value relative to the vertical viewport origin and size. */
 double scale_view_y_ce0cc(float value, float factor)
 {
-    return ((double)value - (double)EF_S32(0x0015bdbcu)) * (double)factor / (double)EF_S32(0x0015bdd8u);
+    return ((double)value - (double)(int32_t)g_view_origin_y) * (double)factor / (double)EF_S32(0x0015bdd8u);
 }
 
 /* 0xb0c34, 102 bytes (ret 4). Nonzero when no node matches the kind filter

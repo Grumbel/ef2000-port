@@ -18,11 +18,11 @@ uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
     if (index == 0xff)
         return 0;
     if (guest_fn_7489c(EF_S32(0x001a5c2eu + off) >> 16) != 0) {
-        if (guest_fn_b415c(EF_U32(0x0019bb58u) + (uint32_t)(int32_t)index * 0xcau + 0x61u,
-                           0x001a5c30u + off + 3u) < EF_F64(0x001252a4u))
+        if (guest_fn_b415c(g_world_grid_base + (uint32_t)(int32_t)index * 0xcau + 0x61u,
+                           0x001a5c30u + off + 3u) < g_grid_visibility_distance)
             result = 1;
     }
-    if (EF_U8(EF_U32(0x0019bb58u) + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
+    if (EF_U8(g_world_grid_base + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
         result = 0;
     return result;
 }
@@ -30,7 +30,7 @@ uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
 /* 0x37c0c, 86 bytes. Return the helper result for the offset between a table point and a position (ST0). */
 double report_point_offset_37c0c(ef_addr32 position, int16_t index)
 {
-    ef_addr32 entry = EF_U32(0x001a14f8u) + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833b0u);
     double a = (double)EF_S32(entry + 0xfu) * scale;
     double b = (double)EF_S32(entry + 7u) * scale;
@@ -42,7 +42,7 @@ double report_point_offset_37c0c(ef_addr32 position, int16_t index)
 uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
 {
     double v[3];
-    ef_addr32 entry = EF_U32(0x001a14f8u) + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833b8u);
     double d;
 
@@ -57,7 +57,7 @@ uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
 uint8_t point_near_player_37cdc(int16_t index)
 {
     double v[3];
-    ef_addr32 entry = EF_U32(0x001a14f8u) + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833c8u);
     double d;
 
@@ -72,7 +72,7 @@ uint8_t point_near_player_37cdc(int16_t index)
 uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
 {
     double v[3];
-    ef_addr32 entry = EF_U32(0x001a14f8u) + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833d8u);
     double d;
 
@@ -87,7 +87,7 @@ uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
 uint8_t point_not_far_from_player_37e00(int16_t index)
 {
     double v[3];
-    ef_addr32 entry = EF_U32(0x001a14f8u) + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833e8u);
     double d;
 
@@ -157,7 +157,7 @@ double float_vector_length_53330(float x, float y, float z)
 /* 0x54110, 58 bytes. Store the scaled frame step and refresh the dependent tables. */
 void refresh_frame_tables_54110(void)
 {
-    EF_F64(0x001a5c10u) = (double)EF_U16(0x00127d92u) * EF_F64(0x00185ba4u);
+    g_control_elapsed = (double)g_simulation_tick_step * EF_F64(0x00185ba4u);
     guest_fn_5414c();
     guest_fn_54210();
     guest_fn_54274();

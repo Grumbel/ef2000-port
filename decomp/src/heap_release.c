@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Documented segment-read adapter; native bindings supply a guest selector. */
 #ifdef __WATCOMC__
@@ -130,7 +131,7 @@ link:
 /* 0xfa9d2, 94 bytes. Find the heap that owns the pointer, free it there and update the high-water mark. */
 void heap_free_find_fa9d2(uint32_t ptr)
 {
-	uint32_t ecx = EF_U32(0x16464c);
+	uint32_t ecx = g_heap_list_head;
 	for (;;) {
 		uint32_t edx = EF_U32(ecx + 8);
 		if (edx == 0) {

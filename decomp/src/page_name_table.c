@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef struct {
     uint8_t text[144];
@@ -46,28 +47,28 @@ void load_page_name_table_9da80(void)
     uint32_t length, pointer_offset, identifier_offset;
     uint8_t byte;
 
-    if (EF_U32(0x00132b08u) != 0u)
+    if (g_quoted_string_table != 0u)
         return;
     load_string_table_9d990();
-    EF_U32(0x00417184u) = 0u;
+    g_page_name_count = 0u;
     copy_string_9d749(frame, 0x0041719au);
     strcat_9ca57(frame, 0x0018b258u);
-    length = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), frame);
+    length = guest_callptr_eax_ret_x(g_resource_size_hook, frame);
     if (length == 0u)
         return;
     buffer = arena_alloc_e2a94(length + 1u);
-    returned.pair = read_page_names(EF_U32(0x00132ab8u), frame, buffer);
+    returned.pair = read_page_names(g_resource_load_hook, frame, buffer);
     cursor = returned.words[1];
     EF_U8(returned.words[0] + length) = 0u;
     byte = EF_U8(returned.words[0]);
-    EF_U32(0x00417184u) = 0u;
+    g_page_name_count = 0u;
     while (byte != 0u) {
-        EF_U32(0x00417184u) = EF_U32(0x00417184u) + 1u;
+        g_page_name_count = g_page_name_count + 1u;
         cursor = skip_line_9da50(cursor);
         byte = EF_U8(cursor);
     }
-    EF_U32(0x00417180u) = arena_take_e29e8((EF_U32(0x00417184u) + 1u) * 4u);
-    EF_U32(0x00417170u) = arena_take_e29e8((EF_U32(0x00417184u) + 1u) * 2u);
+    g_page_name_pointers = arena_take_e29e8((g_page_name_count + 1u) * 4u);
+    g_page_name_identifiers = arena_take_e29e8((g_page_name_count + 1u) * 2u);
     cursor = buffer;
     if (EF_U8(buffer) != 0u) {
         pointer_offset = 0u;
@@ -93,8 +94,8 @@ void load_page_name_table_9da80(void)
             name = arena_take_e29e8(strlen_ds(frame) + 1u);
             copy_string_9d749(name, frame);
             identifier_offset += 2u;
-            EF_U32(EF_U32(0x00417180u) + pointer_offset) = name;
-            EF_U16(EF_U32(0x00417170u) + identifier_offset - 2u) = (uint16_t)EF_U32(frame + 144u);
+            EF_U32(g_page_name_pointers + pointer_offset) = name;
+            EF_U16(g_page_name_identifiers + identifier_offset - 2u) = (uint16_t)EF_U32(frame + 144u);
             pointer_offset += 4u;
             cursor = skip_line_9da50(cursor);
         } while (EF_U8(cursor) != 0u);

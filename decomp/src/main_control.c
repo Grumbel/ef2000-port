@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
 #endif
@@ -11,14 +12,14 @@
 static void report_main_message(ef_addr32 message)
 {
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr1_x(EF_U32(0x00132a74u), message);
+    guest_callptr1_x(g_gui_error_hook, message);
 #else
 #ifdef __WATCOMC__
     typedef void (__cdecl *Reporter)(ef_addr32);
 #else
     typedef void (*Reporter)(ef_addr32);
 #endif
-    ((Reporter)(uintptr_t)EF_U32(0x00132a74u))(message);
+    ((Reporter)(uintptr_t)g_gui_error_hook)(message);
 #endif
 }
 

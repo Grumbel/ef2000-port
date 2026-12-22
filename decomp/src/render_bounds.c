@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Accessed prefix only, not the complete render-object allocation. */
 typedef struct {
@@ -41,21 +42,21 @@ void classify_render_bounds_d2130(ef_addr32 object)
         int32_t clip_min_x;
 
         compute_vertex_bounds_d1fc0(object);
-        clip_min_x = EF_S32(0x004208bcu);
+        clip_min_x = g_render_clip_min_x;
         if (clip_min_x > EF_S32(object + 0x14u) ||
-            EF_S32(0x004208b8u) < EF_S32(object + 0x10u) ||
-            EF_S32(0x004208c0u) > EF_S32(object + 0x1cu) ||
-            EF_S32(0x004208b4u) < EF_S32(object + 0x18u)) {
+            g_render_clip_max_x < EF_S32(object + 0x10u) ||
+            g_render_clip_min_y > EF_S32(object + 0x1cu) ||
+            g_render_clip_max_y < EF_S32(object + 0x18u)) {
             EF_U8(object + 0x2cu) |= 8u;
             return;
         }
         if (clip_min_x > EF_S32(object + 0x10u))
             EF_U8(object + 0x2cu) |= 0x10u;
-        if (EF_S32(0x004208b8u) < EF_S32(object + 0x14u))
+        if (g_render_clip_max_x < EF_S32(object + 0x14u))
             EF_U8(object + 0x2cu) |= 0x20u;
-        if (EF_S32(0x004208c0u) > EF_S32(object + 0x18u))
+        if (g_render_clip_min_y > EF_S32(object + 0x18u))
             EF_U8(object + 0x2cu) |= 0x40u;
-        if (EF_S32(0x004208b4u) < EF_S32(object + 0x1cu))
+        if (g_render_clip_max_y < EF_S32(object + 0x1cu))
             EF_U8(object + 0x2cu) |= 0x80u;
         return;
     }

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef union {
     uint64_t pair;
@@ -43,45 +44,45 @@ uint8_t initialize_comms_a3c18(void)
     ef_addr32 output;
     ef_comms_clock_registers clock;
 
-    if (EF_U8(0x0013578cu) == 1u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018cee8u);
-    EF_U8(0x0013581du) = 0u;
-    EF_U8(0x0013581eu) = 0u;
+    if (g_comms_initialized == 1u)
+        guest_callptr1_x(g_gui_error_hook, 0x0018cee8u);
+    g_comms_initialize_flag_1 = 0u;
+    g_comms_initialize_flag_2 = 0u;
     check_name_a39ec();
-    EF_U8(0x0013578du) = 0u;
-    EF_U32(0x001357c0u) = 0u;
+    g_comms_initialize_gate = 0u;
+    g_menu_name_identifier = 0u;
     fill_block_a3b48();
     init_entry_table_a3bfc();
-    if (EF_U8(0x001357bau) == 0u) {
+    if (g_network_player_fields_enabled == 0u) {
         latch_decoded_key_a29cc(1u);
-        status = EF_U8(0x0013578eu);
+        status = g_comms_initialize_status;
         if (status != 0u)
             return status;
     } else {
-        EF_U8(0x0013578eu) = 0u;
+        g_comms_initialize_status = 0u;
     }
     install_handlers_a3acc();
     install_render_table_e1570();
     status = initialize_comms_driver();
-    EF_U8(0x0013578eu) = status;
+    g_comms_initialize_status = status;
     if (status != 0u && status != 0x16u) {
-        EF_U32(0x00135790u) = EF_U32(0x00135710u + (uint32_t)status * 4u);
+        g_comms_status_message = EF_U32(0x00135710u + (uint32_t)status * 4u);
         return status;
     }
     clear_all_entries_a2e6c();
-    mode = EF_U8(0x001357c8u);
-    EF_U16(0x001357b0u) = 0u;
+    mode = g_device_event_mode;
+    g_dialog_active_index_count = 0u;
     if (mode != 0u) {
         format_entry_a2e90(0u);
-        EF_U16(0x001357b0u) = 1u;
+        g_dialog_active_index_count = 1u;
     }
-    if (EF_U8(0x0013578du) == 0u)
-        EF_U8(0x0013578cu) = 1u;
-    output = EF_U32(0x00135794u);
+    if (g_comms_initialize_gate == 0u)
+        g_comms_initialized = 1u;
+    output = g_comms_output_buffer;
     if (output != 0u)
         EF_U8(output) = 0u;
-    status = EF_U8(0x0013578eu);
-    EF_U8(0x00135798u) = 0u;
+    status = g_comms_initialize_status;
+    g_comms_device_ready = 0u;
     EF_U16(0x001357aeu) = 0u;
     EF_U16(0x00136bd0u) = 0u;
     EF_U16(0x001357b2u) = 0u;
@@ -90,17 +91,17 @@ uint8_t initialize_comms_a3c18(void)
         uint32_t message = EF_U32(0x00135710u + (uint32_t)status * 4u);
         EF_U8(0x001357c9u) = 0u;
         EF_U8(0x00136bc9u) = 0u;
-        EF_U8(0x0013583cu) = 0u;
+        g_device_event_scan_enabled = 0u;
         EF_U8(0x00136bd2u) = 0u;
-        EF_U32(0x00135790u) = message;
+        g_comms_status_message = message;
     }
     EF_U8(0x00136dd0u) = 0u;
-    EF_U16(0x001357d4u) = 0u;
+    g_comms_initial_counter = 0u;
     clock.pair = initialize_comms_clock(output);
-    EF_U16(0x001357d6u) = (uint16_t)clock.words[1];
+    g_comms_initial_clock_dx = (uint16_t)clock.words[1];
     clear_tables_a38c8();
-    status = EF_U8(0x0013578eu);
+    status = g_comms_initialize_status;
     EF_U16(0x001357d8u) = (uint16_t)clock.words[0];
-    EF_U8(0x0013581cu) = (uint8_t)clock.words[1];
+    g_comms_initial_clock_dl = (uint8_t)clock.words[1];
     return status;
 }

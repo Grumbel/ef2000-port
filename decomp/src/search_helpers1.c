@@ -19,8 +19,8 @@ uint32_t find_text_in_buffer_e0b10(ef_addr32 text)
     limit = (int32_t)EF_U8(0x0015f684u) - (int32_t)len;
     for (i = 0; (int32_t)i <= limit; i++, pos++) {
         if (compare_nocase_10901d(pos, text, len) == 0) {
-            EF_U32(0x0015f68cu) = pos;
-            EF_U8(0x0015f695u) = 1u;
+            g_serial_reply_text = pos;
+            g_serial_reply_pending = 1u;
             return 1u;
         }
     }
@@ -30,7 +30,7 @@ uint32_t find_text_in_buffer_e0b10(ef_addr32 text)
 /* 0x3a268, 94 bytes. Return 1 when the cell found for the 69-byte record's coordinates (dwords at +7/+0xf divided by 2048) differs from the record's expected cell (word +0x1d). */
 uint32_t cell_changed_3a268(uint32_t index)
 {
-    uint32_t rec = EF_U32(0x001a14f8u) + (uint32_t)((int32_t)(int16_t)index * 69);
+    uint32_t rec = g_external_grid_base + (uint32_t)((int32_t)(int16_t)index * 69);
     int16_t pt[2];
     uint32_t cell;
     pt[0] = (int16_t)((int32_t)EF_S32(rec + 0xfu) / 2048);
@@ -44,9 +44,9 @@ void place_rotated_vector_3170c(void)
 {
     int16_t angles[3] = { 0, 0, 0 };
     rotate_vector_by_angles_32414((uint32_t)(uintptr_t)angles, 0x0019e57eu, 0x0019e5c1u);
-    EF_U32(0x0019e5c1u) = EF_U32(0x0019e5c1u) + EF_U32(0x0019e560u);
-    EF_U32(0x0019e5c5u) = EF_U32(0x0019e5c5u) + EF_U32(0x0019e564u);
-    EF_U32(0x0019e5c9u) = EF_U32(0x0019e5c9u) + EF_U32(0x0019e568u);
+    g_camera_view_target[0] = (uint32_t)g_camera_view_target[0] + (uint32_t)g_key_view_focus[0];
+    g_camera_view_target[1] = (uint32_t)g_camera_view_target[1] + (uint32_t)g_key_view_focus[1];
+    g_camera_view_target[2] = (uint32_t)g_camera_view_target[2] + (uint32_t)g_key_view_focus[2];
 }
 
 /* 0x85380, 104 bytes. While the owner record has an active chain (byte +0x8e) whose last 0x19-byte entry has kind 2, run 0x85358. */
@@ -54,7 +54,7 @@ void drain_kind_two_chain_85380(uint32_t owner)
 {
     int16_t o = (int16_t)owner;
     for (;;) {
-        uint32_t rec = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)o * 0xca);
+        uint32_t rec = g_world_grid_base + (uint32_t)((int32_t)o * 0xca);
         uint32_t n = EF_U8(rec + 0x8eu);
         if (n == 0u)
             break;
@@ -84,7 +84,7 @@ void find_free_save_slot_ac57c(void)
 /* 0xa2ef4, 123 bytes. Scan the first 0x1357b0 table entries for one without flag 1 (+0x1c); if found, queue request 0x137198 with its index and set 0x13583c. Returns 1 when all entries have the flag. */
 uint32_t scan_entries_a2ef4(void)
 {
-    int16_t count = (int16_t)EF_U16(0x001357b0u);
+    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
     uint8_t ok = 1u;
     uint16_t i = 0u;
     while ((int32_t)i < (int32_t)count && ok == 1u) {
@@ -95,13 +95,13 @@ uint32_t scan_entries_a2ef4(void)
         }
         i++;
     }
-    EF_U16(0x001357b0u) = (uint16_t)count;
+    g_dialog_active_index_count = (uint16_t)count;
     if (ok == 0u) {
         EF_U16(0x00137198u) = i;
         issue_request_a3e50(0x00137198u, 2u, 3u);
-        EF_U8(0x0013583cu) = 1u;
+        g_device_event_scan_enabled = 1u;
     } else {
-        EF_U8(0x0013583cu) = 0u;
+        g_device_event_scan_enabled = 0u;
     }
     return ok;
 }

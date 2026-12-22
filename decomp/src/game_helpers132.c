@@ -25,7 +25,7 @@ void reset_name_record_40e20(void)
     EF_U32(0x0041f314u) = EF_U32(0x00184360u);
     set_pending_name_ac7a8(0x00184364u);
     clear_word_41eeda();
-    EF_U16(0x00137992u) = 1;
+    g_campaign_conflict = 1;
 }
 
 #ifndef EF_DECOMP_NATIVE /* the native runtime formats with host vsprintf */
@@ -50,6 +50,6 @@ void note_value_d5fc8(uint32_t value)
 {
     if (EF_U8(0x0015b968u) != 0) {
         trace_call_1033c8(EF_U32(0x00420a6cu), value);
-        EF_U8(0x00420a71u) = (uint8_t)value;
+        g_ui_status_flag_b = (uint8_t)value;
     }
 }

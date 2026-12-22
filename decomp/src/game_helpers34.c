@@ -29,7 +29,7 @@ void unlink_record_9fe1c(int16_t id)
 /* 0xa0ebc, 142 bytes. Fill a page row cell from a 9-word descriptor and mark it present. */
 void fill_page_cell_a0ebc(ef_addr32 source)
 {
-    ef_addr32 row = EF_U32(0x00417174u) + 0xbu + (uint32_t)EF_U8(EF_U32(0x0041717cu) + 1u) * 29u;
+    ef_addr32 row = g_active_page_record_data + 0xbu + (uint32_t)EF_U8(g_active_page_point_data + 1u) * 29u;
     ef_addr32 cell = row + (uint32_t)((int32_t)(int16_t)EF_U16(source) * 2);
 
     EF_U16(cell) = 1;
@@ -48,20 +48,20 @@ void fill_page_cell_a0ebc(ef_addr32 source)
 /* 0xa2698, 141 bytes. Apply a page cell to a slot unless the slot is locked, and refresh it. */
 void apply_page_cell_a2698(int16_t slot, int16_t column)
 {
-    ef_addr32 base = EF_U32(0x00417174u) + 0xbu;
+    ef_addr32 base = g_active_page_record_data + 0xbu;
     ef_addr32 record = base + (uint32_t)((int32_t)slot * 29);
     ef_addr32 cell;
 
     if ((EF_U8(record + 0x1cu) & 0x80u) != 0)
         return;
-    cell = base + (uint32_t)EF_U8(EF_U32(0x0041717cu) + 1u) * 29u + (uint32_t)((int32_t)column * 2);
+    cell = base + (uint32_t)EF_U8(g_active_page_point_data + 1u) * 29u + (uint32_t)((int32_t)column * 2);
     guest_fn_a2728((int32_t)slot,
                    (int32_t)(int16_t)EF_U16(cell + 8u),
                    (int32_t)(int16_t)EF_U16(cell + 0xau),
                    (int32_t)(int16_t)EF_U16(cell + 0xcu));
     if ((EF_U8(record + 0x1cu) & 0x40u) != 0)
         return;
-    if (EF_U8(0x00137a00u) == 0)
+    if (g_page_value_updates_enabled == 0)
         return;
     guest_fn_a207c(cell, record);
 }
@@ -69,7 +69,7 @@ void apply_page_cell_a2698(int16_t slot, int16_t column)
 /* 0xa36b0, 156 bytes. Accumulate clamped timing offsets of the listed entries. */
 void accumulate_offsets_a36b0(void)
 {
-    uint16_t now = EF_U16(0x001357d6u);
+    uint16_t now = g_comms_initial_clock_dx;
     ef_addr32 ids = EF_U32(0x00136b74u);
     ef_addr32 header = EF_U32(0x00136b78u);
     uint32_t i;
@@ -91,13 +91,13 @@ void accumulate_offsets_a36b0(void)
     }
     EF_U32(0x00136b78u) = header;
     EF_U32(0x00136b74u) = ids;
-    EF_U16(0x001357d6u) = now;
+    g_comms_initial_clock_dx = now;
 }
 
 /* 0xa4718, 129 bytes. Remove an object id from the id table and clear its flag 4. */
 void remove_id_a4718(uint16_t id)
 {
-    uint16_t count = EF_U16(0x0041eed8u);
+    uint16_t count = g_ui_state_word_41eed8;
     uint16_t i;
 
     if (id == 0 || id > count)
@@ -122,7 +122,7 @@ void remove_id_a4718(uint16_t id)
 /* 0xa479c, 131 bytes. Add a flagged object id to the first free slot of the id table. */
 void append_id_a479c(uint16_t id)
 {
-    uint16_t count = EF_U16(0x0041eed8u);
+    uint16_t count = g_ui_state_word_41eed8;
     ef_addr32 object;
     uint16_t i;
 
@@ -147,7 +147,7 @@ void append_id_a479c(uint16_t id)
 /* 0xa4820, 137 bytes. Push a flagged object id to the front of the id table. */
 void push_front_id_a4820(uint16_t id)
 {
-    uint16_t count = EF_U16(0x0041eed8u);
+    uint16_t count = g_ui_state_word_41eed8;
     ef_addr32 object;
     uint16_t i;
 

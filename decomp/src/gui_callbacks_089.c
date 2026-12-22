@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x4b54, 39 bytes. EAX widget; six other GPRs preserved. The two
  * terminal branches enter complete functions with no extra stack arguments. */
@@ -26,6 +27,6 @@ void gui_show_summary_info_84ddc(ef_addr32 widget)
  * RET. The C identity input/output explicitly retains incoming EAX. */
 uint32_t env_clouds_da2b0(uint32_t preserved_eax)
 {
-    EF_U8(0x00425c88u) = 1u;
+    g_clouds_enabled = 1u;
     return preserved_eax;
 }

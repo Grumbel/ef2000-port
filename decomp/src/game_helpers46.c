@@ -13,26 +13,26 @@ void wait_target_count_7eccc(void)
 {
     uint32_t deadline;
 
-    EF_U8(0x001a5c32u + (uint32_t)EF_U8(0x001a666bu) * 27u) = 1;
+    EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
     count_external_grid_markers();
-    deadline = guest_callptr0_ret_x(EF_U32(0x0015b620u)) + 0x4074u;
-    if (EF_U8(0x0012583au) <= EF_U8(0x00127da4u))
+    deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
+    if (g_external_grid_count <= g_external_grid_marked_count)
         return;
-    while (EF_U16(0x00126518u) == 0 && guest_callptr0_ret_x(EF_U32(0x0015b620u)) < deadline) {
-        if (EF_U8(0x00127da4u) < EF_U8(0x0012583au))
+    while (g_flight_finished == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
+        if (g_external_grid_marked_count < g_external_grid_count)
             send_command_1f();
         guest_fn_58094();
         guest_fn_e2988(0x1e);
         get_net_data_581b0();
         guest_fn_58094();
         guest_fn_7eda4();
-        if (EF_U8(0x0041f791u) != 0
-            || ((EF_U8(0x0041f7bau) != 0 || EF_U8(0x0041f7c6u) != 0) && EF_U8(0x0041f7a0u) != 0)) {
-            EF_U8(0x0012583au) = EF_U8(0x00127da4u);
+        if (g_keyboard_held_keys[1] != 0
+            || ((g_save_menu_report_quit != 0 || g_keyboard_held_keys[54] != 0) && g_keyboard_held_keys[16] != 0)) {
+            g_external_grid_count = g_external_grid_marked_count;
             return;
         }
         guest_fn_53270();
-        if (EF_U8(0x00127da4u) >= EF_U8(0x0012583au))
+        if (g_external_grid_marked_count >= g_external_grid_count)
             break;
     }
 }
@@ -61,9 +61,9 @@ void init_sound_bank_80058(void)
     }
     guest_fn_e93dc(0x0012b0d0u, 1);
     release_buffer_e9574();
-    if (EF_U32(0x0012b090u) != EF_U32(0x0012b0b4u))
+    if (g_effect_sample_count != (uint32_t)g_ui_control_limit)
         ui_report_missing_record(0x00188840u);
-    guest_fn_d6f90(EF_U32(0x001f9078u));
+    guest_fn_d6f90(g_ui_control_table);
     EF_U32(0x0012b074u) = 1;
     guest_fn_9c3cf(0x0007fef8u);
 }
@@ -92,7 +92,7 @@ void init_sound_bank_81230(void)
     }
     guest_fn_e93dc(0x0012b228u, 1);
     release_buffer_e9574();
-    guest_fn_d6f90(EF_U32(0x001fca00u));
+    guest_fn_d6f90(g_speech_sample_table);
     EF_U32(0x0012b108u) = 1;
     EF_U32(0x0012b114u) = guest_fn_d7764_7(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
     guest_fn_d7758(EF_U32(0x0012b114u), 0x32000u);
@@ -107,11 +107,11 @@ void alloc_grid_table_82060(int16_t rows)
     ef_addr32 table;
     int16_t i = 0;
 
-    table = EF_U32(0x001fcb40u);
-    table = guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), (uint32_t)bytes);
-    EF_U32(0x001fcb40u) = table;
+    table = g_grid_adjacency_base;
+    table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)bytes);
+    g_grid_adjacency_base = table;
     guest_fn_b3fb0(table, 0, (uint32_t)bytes);
-    table = EF_U32(0x001fcb40u);
+    table = g_grid_adjacency_base;
     if (rows > 0) {
         do {
             int16_t j = 0;
@@ -123,7 +123,7 @@ void alloc_grid_table_82060(int16_t rows)
             i++;
         } while (i < rows);
     }
-    EF_U32(0x001fcb40u) = table;
+    g_grid_adjacency_base = table;
 }
 
 /* 0x830b8, 219 bytes. Rewrite the settings file with the status text lines appended. */

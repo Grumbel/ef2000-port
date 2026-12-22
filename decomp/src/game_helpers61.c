@@ -23,14 +23,14 @@ void reset_working_state_e76c8(void)
     clear_dwords(0x00432360u, 12);
     clear_dwords(0x004327f8u, 2);
     clear_dwords(0x004327c0u, 2);
-    EF_U32(0x004327e4u) = 0x3fe33333u;
+    g_model_power_seed[33] = 0x3fe33333u;
     clear_dwords(0x00432218u, 2);
     clear_dwords(0x00432a50u, 6);
     clear_dwords(0x004329f8u, 6);
     clear_dwords(0x00432338u, 6);
     clear_dwords(0x00432398u, 6);
     EF_U8(0x0043399cu) = 0;
-    EF_U32(0x004327e0u) = 0x33333333u;
+    g_model_power_seed[32] = 0x33333333u;
 }
 
 /* Read four parser integers into the current 0x16-byte record. */

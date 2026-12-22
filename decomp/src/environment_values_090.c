@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_environment_090.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Give the original scanner its output addresses in format order. Scanning
  * directly into game RAM retains prior values when a conversion fails. */
@@ -23,7 +24,7 @@ void env_coltab_da224(void)
                      (uintptr_t)&lower, (uintptr_t)&upper, (uintptr_t)0x17d3c4u);
     EF_U16(0x12afd8u) = EF_U16(0x17d3c4u);
     if (build_ramp_table_e7ea4(lower, upper) == 0u)
-        guest_callptr1_x(EF_U32(0x132a74u), 0x18ff80u);
+        guest_callptr1_x(g_gui_error_hook, 0x18ff80u);
 }
 
 /* Reporting a full altitude table does not cancel the append. */
@@ -34,7 +35,7 @@ void env_altitude_da2b8(void)
     uint32_t index;
 
     if (EF_S32(0x425b18u) >= 1)
-        guest_callptr1_x(EF_U32(0x132a74u), 0x18ffc4u);
+        guest_callptr1_x(g_gui_error_hook, 0x18ffc4u);
     guest_fn_df26f_x(env_take_line_090(), 0x18ffe8u,
                      (uintptr_t)&altitude, (uintptr_t)name);
     index = EF_U32(0x425b18u);

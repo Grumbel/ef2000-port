@@ -54,7 +54,7 @@ void set_unit_mode_488f8(int16_t unit, uint8_t mode)
     uint32_t code;
     if ((EF_S32(0x0019bb5cu) >> 16) == 0xff)
         return;
-    record = EF_U32(0x0019bb58u) + (uint32_t)(int32_t)unit * 0xcau;
+    record = g_world_grid_base + (uint32_t)(int32_t)unit * 0xcau;
     EF_U8(record + 0x5eu) = mode;
     if (mode == 0)
         code = 0x0b;
@@ -73,7 +73,7 @@ void update_marker_4bc80(ef_addr32 object)
     uint16_t flags = EF_U16(object + 0xa7u);
     if ((flags & 0x1000u) != 0 || (flags & 0x10u) == 0)
         return;
-    if (EF_U8(0x001a559bu) == 0)
+    if (g_target_ship_class == 0)
         guest_fn_4c78c(0x00137980u, 0x00137988u);
     else
         pick_marker_4c900(0x00137980u, 0x00137960u);
@@ -84,7 +84,7 @@ void clear_pending_4ca90(void)
 {
     uint8_t any = 0;
     uint8_t i;
-    for (i = 0; i < EF_U8(0x001a5531u); ++i) {
+    for (i = 0; i < g_assignment_entry_count; ++i) {
         if (EF_U8(0x001a5510u + i) == 1) {
             EF_U8(0x001a5510u + i) = 0;
             any = 1;
@@ -99,9 +99,9 @@ void clear_pending_4ca90(void)
 /* 0x4d114, 107 bytes. Draw the sprite described at 0x1a54f6. */
 void draw_sprite_4d114(void)
 {
-    if (EF_U8(0x001a53dcu) == 0 || EF_U32(0x001a54f6u) == 0)
+    if (g_ui_alternate_message == 0 || g_assignment_selected_record == 0)
         return;
-    guest_fn_ca620((EF_S32(0x001346cbu) >> 16) + (EF_S32(0x001346cdu) >> 16) * 640 + (int32_t)EF_U32(0x00126570u),
+    guest_fn_ca620((EF_S32(0x001346cbu) >> 16) + (EF_S32(0x001346cdu) >> 16) * 640 + (int32_t)g_map_sprite_sheet,
                    (int16_t)(EF_U16(0x001a54feu) - 0x16u), (int16_t)(EF_U16(0x001a5500u) - 0x15u),
                    0x2c, 0x2a, 0x280);
 }
@@ -109,9 +109,9 @@ void draw_sprite_4d114(void)
 /* 0x4d180, 107 bytes. As 0x4d114 for the sprite at 0x1a54fa. */
 void draw_sprite_4d180(void)
 {
-    if (EF_U8(0x001a53dcu) == 0 || EF_U32(0x001a54fau) == 0)
+    if (g_ui_alternate_message == 0 || g_assignment_target_record == 0)
         return;
-    guest_fn_ca620((EF_S32(0x001346cbu) >> 16) + (EF_S32(0x001346cdu) >> 16) * 640 + (int32_t)EF_U32(0x00126570u),
+    guest_fn_ca620((EF_S32(0x001346cbu) >> 16) + (EF_S32(0x001346cdu) >> 16) * 640 + (int32_t)g_map_sprite_sheet,
                    (int16_t)(EF_U16(0x001a54feu) - 0x16u), (int16_t)(EF_U16(0x001a5500u) - 0x15u),
                    0x2c, 0x2a, 0x280);
 }
@@ -128,18 +128,18 @@ void set_ranges_4d5f0(void)
 /* 0x54328, 82 bytes. */
 void step_sequence_54328(void)
 {
-    if (EF_U8(0x0019726au) == 0)
+    if (g_tracked_pair_count == 0)
         return;
-    if ((int16_t)EF_U8(0x0019726au) <= (int16_t)EF_U16(0x001a5c1au))
+    if ((int16_t)g_tracked_pair_count <= (int16_t)EF_U16(0x001a5c1au))
         EF_U16(0x001a5c1au) = 0;
-    guest_fn_759c((int16_t)EF_U16(EF_U32(0x00197260u) + (EF_U32(0x001a5c18u) >> 16) * 5u + 1u));
+    guest_fn_759c((int16_t)EF_U16(g_tracked_pairs + (EF_U32(0x001a5c18u) >> 16) * 5u + 1u));
     EF_U16(0x001a5c1au) = (uint16_t)(EF_U16(0x001a5c1au) + 1u);
 }
 
 /* 0x54ba0, 109 bytes. Copy three dwords and a byte from a message into record +7/+0xb/+0xf/+0x13. */
 void copy_message_54ba0(ef_addr32 message)
 {
-    ef_addr32 record = EF_U32(0x001a14f8u) + (uint32_t)(int32_t)(int16_t)EF_U16(message + 1u) * 69u;
+    ef_addr32 record = g_external_grid_base + (uint32_t)(int32_t)(int16_t)EF_U16(message + 1u) * 69u;
     EF_U32(record + 7u) = EF_U32(message + 3u);
     EF_U32(record + 0xbu) = EF_U32(message + 7u);
     EF_U32(record + 0xfu) = EF_U32(message + 0xbu);
@@ -154,8 +154,8 @@ void handle_message_54ff4(ef_addr32 message)
     if (EF_U8(0x001f9012u) != 0)
         return;
     unit = (int16_t)EF_U16(message + 1u);
-    owner = EF_U8(EF_U32(0x0019bb58u) + (uint32_t)(int32_t)unit * 0xcau);
-    if (owner == EF_U8(0x001a666bu) || owner == 0xffu || owner == 0xfeu) {
+    owner = EF_U8(g_world_grid_base + (uint32_t)(int32_t)unit * 0xcau);
+    if (owner == g_world_grid_marker || owner == 0xffu || owner == 0xfeu) {
         guest_fn_54c10((int32_t)unit);
         guest_fn_546e8((int32_t)unit, EF_U8(message + 3u));
     }
@@ -164,13 +164,13 @@ void handle_message_54ff4(ef_addr32 message)
 /* 0x557e8, 117 bytes. */
 void update_view_557e8(void)
 {
-    if (EF_U8(0x001a666bu) != 0 && EF_U8(0x0019bc02u) == 0 && EF_U8(0x001f9010u) == 0) {
+    if (g_world_grid_marker != 0 && EF_U8(0x0019bc02u) == 0 && g_message_filter == 0) {
         uint32_t player;
-        if ((EF_S32(0x001f71c8u) >> 16) != 0xff) {
-            EF_U16(0x001f71ceu) = EF_U16(0x001f71cau);
+        if (((int32_t)g_grid_secondary_selector >> 16) != 0xff) {
+            EF_U16(0x001f71ceu) = (uint16_t)g_watched_unit;
             guest_fn_8f644(0xff);
         }
-        player = EF_U8(0x001a666bu);
+        player = g_world_grid_marker;
         EF_U8(0x0019bc02u) = 1;
         EF_U8(0x001a5c32u + player * 27u) = 0;
         guest_fn_544c0();
@@ -181,7 +181,7 @@ void update_view_557e8(void)
 /* 0x56018, 106 bytes. Record a value in the history of twenty dwords at 0x1a5d70; returns 1 if already present. */
 uint8_t remember_value_56018(uint32_t value)
 {
-    int16_t count = (int16_t)EF_U16(0x001a6630u);
+    int16_t count = (int16_t)g_scene_latch_a;
     int16_t i;
     uint8_t result = 0;
     for (i = 0; i < count; ++i) {
@@ -199,32 +199,32 @@ uint8_t remember_value_56018(uint32_t value)
             --count;
         }
     }
-    EF_U16(0x001a6630u) = (uint16_t)count;
+    g_scene_latch_a = (uint16_t)count;
     return result;
 }
 
 /* 0x5c07c, 77 bytes. Move word 0x1281f6 towards 0 or 100 by word 0x127d92. */
 void adjust_level_5c07c(void)
 {
-    int16_t level = (int16_t)EF_U16(0x001281f6u);
-    if (EF_U8(0x00126528u) != 0) {
+    int16_t level = (int16_t)(uint16_t)g_tactical_gear_level;
+    if (g_landing_gear_down != 0) {
         if (level != 0) {
-            level = (int16_t)(level - (int16_t)EF_U16(0x00127d92u));
+            level = (int16_t)(level - (int16_t)g_simulation_tick_step);
             if (level < 0)
                 level = 0;
         }
     } else if (level < 100) {
-        level = (int16_t)(level + (int16_t)EF_U16(0x00127d92u));
+        level = (int16_t)(level + (int16_t)g_simulation_tick_step);
         if (level > 100)
             level = 100;
     }
-    EF_U16(0x001281f6u) = (uint16_t)level;
+    g_tactical_gear_level = (uint16_t)level;
 }
 
 /* 0x5f8d4, 106 bytes. Switch indicator 0x1a6d18 on (mode 1) or off. */
 void set_indicator_5f8d4(uint8_t mode)
 {
-    ef_addr32 unit = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     if (unit == 0)
         return;
     if (mode == 1) {
@@ -291,10 +291,10 @@ void check_range_65748(ef_addr32 object)
 {
     ef_addr32 target = guest_fn_87f9c((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
     int32_t dx, dz, distance;
-    if (target == 0 || EF_U16(0x001f71cau) != EF_U16(target + 0x56u))
+    if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
         return;
-    dx = ((int32_t)EF_U32(0x001a5becu) - (EF_S32(object) >> 8)) >> 8;
-    dz = ((int32_t)EF_U32(0x001a5be8u) - (EF_S32(object + 8u) >> 8)) >> 8;
+    dx = ((int32_t)(uint32_t)g_player_x - (EF_S32(object) >> 8)) >> 8;
+    dz = ((int32_t)(uint32_t)g_player_y - (EF_S32(object + 8u) >> 8)) >> 8;
     distance = dx * dx + dz * dz;
     if (distance >= 0x288)
         return;
@@ -309,10 +309,10 @@ void check_range_657c4(ef_addr32 object)
 {
     ef_addr32 target = guest_fn_87f9c((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
     int32_t dx, dz, distance;
-    if (target == 0 || EF_U16(0x001f71cau) != EF_U16(target + 0x56u))
+    if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
         return;
-    dx = (int32_t)EF_U32(0x001a5becu) - (EF_S32(object) >> 8);
-    dz = (int32_t)EF_U32(0x001a5be8u) - (EF_S32(object + 8u) >> 8);
+    dx = (int32_t)(uint32_t)g_player_x - (EF_S32(object) >> 8);
+    dz = (int32_t)(uint32_t)g_player_y - (EF_S32(object + 8u) >> 8);
     distance = dx * dx + dz * dz;
     if (distance >= 0x288)
         return;
@@ -341,7 +341,7 @@ void notify_unit_6b444(int16_t unit)
 {
     ef_addr32 record = guest_fn_7489c((int32_t)unit);
     uint8_t type;
-    if (record == 0 || (uint16_t)unit == EF_U16(0x001f71cau))
+    if (record == 0 || (uint16_t)unit == (uint16_t)g_watched_unit)
         return;
     type = EF_U8(record + 0x16cu);
     if (type != 1 && type != 5 && type != 6)

@@ -27,7 +27,7 @@ static uint16_t truncate_scroll_word(double value);
 #define g_window_layout_type_error 0x0018d008u
 static scroll_window *report_window_layout_error(ef_addr32 message, scroll_window *window)
 {
-    guest_callptr1_x(EF_U32(0x00132a74u), message);
+    guest_callptr1_x(g_gui_error_hook, message);
     return window;
 }
 

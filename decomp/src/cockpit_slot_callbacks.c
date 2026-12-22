@@ -18,16 +18,13 @@ extern uint8_t g_runtime_slot_records[54][29];
 extern uint16_t g_runtime_active_slot_index;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_runtime_reinitializing_slots;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern int16_t g_runtime_slot_groups[28];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_alert_enabled;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_radar_page_enabled;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_entry_lock_mode;
@@ -42,34 +39,26 @@ extern uint8_t g_cockpit_map_panel;
 extern uint8_t g_cockpit_radar_panel;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_range_toggle_enabled;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_entry_retains_lock;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int8_t g_cockpit_range_index;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern ef_addr32 g_active_entry_block;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_radar_range_index;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint16_t g_scroll_text_column;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint16_t g_scroll_text_row;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern ef_addr32 g_scroll_text_cursor;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern ef_addr32 g_scroll_last_text;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint16_t g_scroll_text_queue_count;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_scroll_default_text[17];
@@ -227,22 +216,17 @@ void select_cockpit_radar_panel(void)
  * button's latched state. */
 
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_alternate_geometry;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_radar_priority_mode;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_radar_scan_mode;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_tilt_index;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_mfd_attitude_ball[3];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_radar_zoom;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_mfd2_enabled;
@@ -257,7 +241,6 @@ extern uint8_t g_tiald_fov_index;
 extern uint8_t g_tiald_fov_codes[3];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_tactical_compact_display;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_range_index;
@@ -269,13 +252,10 @@ extern uint8_t g_tactical_show_ground_contacts;
 extern uint8_t g_tactical_show_air_contacts;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_ecm_enabled;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_update_view_target;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_autopilot_adjust_axis;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern int16_t g_autopilot_repeat_ticks;

@@ -53,7 +53,7 @@ ef_addr32 mark_entry_at_point_82b8(int32_t x, int32_t y)
     int32_t count = EF_S32(0x001972e4u) >> 16;
 
     for (i = 0; i < count; i++) {
-        ef_addr32 rec = EF_U32(0x001972e0u) + (uint32_t)i * 0x22u;
+        ef_addr32 rec = g_route_roster + (uint32_t)i * 0x22u;
         uint32_t j;
 
         if (cell_y != EF_S32(rec + 0xcu) || cell_x != EF_S32(rec + 8u))

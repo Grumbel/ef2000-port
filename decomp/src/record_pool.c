@@ -75,7 +75,7 @@ ef_addr32 alloc_record_pool_b0138(ef_addr32 listp, ef_addr32 countp)
             cursor += 54u;
         } while ((int32_t)index < (int32_t)count);
     }
-    EF_U32(0x001379b0u) = 0u;
-    EF_U16(0x001379b8u) = 0u;
+    g_record_pool_active_count = 0u;
+    g_record_pool_state_word = 0u;
     return pool;
 }

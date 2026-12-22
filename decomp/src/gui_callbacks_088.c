@@ -28,7 +28,7 @@ void gui_mainloop_4318(ef_addr32 widget)
 /* 0xa960 (19 bytes): both alternatives tail-jump out of this function. */
 void gui_change_mode_a960(ef_addr32 widget)
 {
-    if (EF_U16(0x121e8eu) != 0u)
+    if (g_map_zoom_mode != 0u)
         open_hiscores_a870(widget);
     else
         generate_gui_help_4595c(widget);
@@ -101,8 +101,8 @@ uint32_t gui_alter_size_ca40(uint32_t eax)
         uint16_t word[2];
     } result;
     result.eax = eax;
-    EF_U16(0x1a4ba2u) = EF_U16(0x1a365eu);
+    g_war_hour = EF_U16(0x1a365eu);
     result.word[0] = EF_U16(0x1a3660u);
-    EF_U16(0x1a4ba0u) = result.word[0];
+    g_war_minute = result.word[0];
     return result.eax;
 }

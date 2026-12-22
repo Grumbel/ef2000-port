@@ -22,7 +22,7 @@ double entry_distance_80f4(ef_addr32 context, uint32_t index)
         raw[1] = 0x4415af1du;
         return *(double *)raw;
     }
-    entry = EF_U32(0x001972e0u) + index * 34u;
+    entry = g_route_roster + index * 34u;
     scale = EF_F64(0x00180400u);
     v[0] = (double)(int32_t)((EF_U32(entry + 0xcu) << 11) + 0x400u) * scale;
     v[1] = (double)(int32_t)((EF_U32(entry + 8u) << 11) + 0x400u) * scale;
@@ -33,20 +33,20 @@ double entry_distance_80f4(ef_addr32 context, uint32_t index)
 /* 0x8394, 144 bytes. Flag a sub-entry as ahead (1) or behind (0xff) from a direction test. */
 void flag_sub_entry_side_8394(uint8_t index, uint8_t sub)
 {
-    ef_addr32 entry = EF_U32(0x001972e0u) + (uint32_t)index * 34u;
+    ef_addr32 entry = g_route_roster + (uint32_t)index * 34u;
     ef_addr32 rec = EF_U32(entry + 0x16u) + (uint32_t)sub * 56u;
     double d = guest_fn_b42f0(guest_fn_b4620(EF_F64(0x001a3120u), EF_F64(0x001a3118u)) - EF_F64(rec + 0x18u));
 
     if (d >= EF_F64(0x00180420u))
-        EF_U8(EF_U32(EF_U32(0x001972e0u) + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 0xff;
+        EF_U8(EF_U32(g_route_roster + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 0xff;
     else
-        EF_U8(EF_U32(EF_U32(0x001972e0u) + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 1;
+        EF_U8(EF_U32(g_route_roster + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 1;
 }
 
 /* 0x8424, 145 bytes. Scaled heading of a sub-entry as an integer angle, wrapped positive. */
 int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub)
 {
-    ef_addr32 entry = EF_U32(0x001972e0u) + (uint32_t)index * 34u;
+    ef_addr32 entry = g_route_roster + (uint32_t)index * 34u;
     ef_addr32 rec = EF_U32(entry + 0x16u) + (uint32_t)sub * 56u;
     double value = EF_F64(rec + 0x18u) * EF_F64(0x00180428u);
 
@@ -60,16 +60,16 @@ int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub)
 /* 0x18118, 154 bytes. Toggle the autopilot hint flag when the player is in the right state. */
 void toggle_hint_flag_18118(void)
 {
-    ef_addr32 unit = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
 
-    if (unit == 0 || EF_U8(0x00132ac2u) != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0
-        || EF_U16(0x00126516u) != 0 || EF_U8(0x00127d43u) != 0 || EF_U8(0x001a3634u) != 0)
+    if (unit == 0 || g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0
+        || g_aid_reference_override != 0 || g_scene_selection_inhibited != 0 || g_player_airborne != 0)
         return;
     if (EF_U8(unit + 0x197u) > 0x32 || EF_U8(unit + 0x195u) >= 0x64)
         return;
-    if (EF_F64(unit + 0x91u) > EF_F64(0x00181819u) && EF_U8(0x00126528u) == 0)
+    if (EF_F64(unit + 0x91u) > EF_F64(0x00181819u) && g_landing_gear_down == 0)
         return;
-    EF_U8(0x00126528u) = (uint8_t)(1 - EF_U8(0x00126528u));
+    g_landing_gear_down = (uint8_t)(1 - g_landing_gear_down);
 }
 
 /* 0x1d7a4, 159 bytes. Initialise an autopilot context from its waypoint table. */
@@ -93,7 +93,7 @@ void init_autopilot_context_1d7a4(ef_addr32 context)
     EF_U32(context + 0x9du) = 0x3ff00000u;
     EF_F64(context + 0x81u) = report_waypoint_offset_1d844(context);
     EF_U32(context + 0x89u) = 0;
-    EF_U32(0x0019af78u) = context;
+    g_selected_reference_record = context;
     EF_U32(context + 0x8du) = 0;
 }
 
@@ -142,21 +142,21 @@ void unit_axis_difference_6a6e8(ef_addr32 out, int16_t first, int16_t second)
 /* 0x6bd88, 157 bytes. Copy the camera position and recompute the closing-speed state. */
 void update_camera_state_6bd88(void)
 {
-    ef_addr32 unit = EF_U32(0x001f71bcu);
+    ef_addr32 unit = g_current_object;
 
     EF_U32(0x001f7130u) = EF_U32(unit + 0x61u);
     EF_U32(0x001f7134u) = EF_U32(unit + 0x65u);
-    if (1.0 < EF_F64(0x001f71b0u)) {
-        EF_F64(0x001f7138u) = (EF_F64(0x001f6f88u) + EF_F64(0x001f7068u)) * EF_F64(0x001863fcu) / EF_F64(0x001f71b0u);
+    if (1.0 < g_chase_forward_speed) {
+        g_chase_turn_limit = (g_pursuit_prediction_divisor + g_pursuit_skill_weight) * EF_F64(0x001863fcu) / g_chase_forward_speed;
     } else {
         EF_U32(0x001f7138u) = 0;
         EF_U32(0x001f713cu) = 0;
     }
     EF_U32(0x001f7050u) = 0;
     EF_U32(0x001f7054u) = 0x3ff00000u;
-    EF_F64(0x001f70c8u) = -EF_F64(0x001f7138u) * EF_F64(0x00186404u);
+    EF_F64(0x001f70c8u) = -g_chase_turn_limit * EF_F64(0x00186404u);
     guest_fn_6c2a4();
-    if (EF_U8(EF_U32(0x001f71bcu) + 0x18du) == 0)
+    if (EF_U8(g_current_object + 0x18du) == 0)
         guest_fn_6bee8();
     guest_fn_6be28();
 }
@@ -170,10 +170,10 @@ double unit_slot_value_84f60(int16_t unit, uint8_t slot)
 
     if (u == 0)
         return 0.0;
-    base = EF_U32(0x0019bb58u) + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
+    base = g_world_grid_base + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
     if (EF_U32(base + 0x8au) == 0)
         guest_report_parser_enum_error(0x00189c1cu, (uint32_t)(int32_t)unit, (uint32_t)(EF_S32(u + 0x26u) >> 16));
-    base = EF_U32(0x0019bb58u) + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
+    base = g_world_grid_base + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
     p = EF_U32(base + 0x8au) + (uint32_t)slot * 25u;
     return EF_F64(p + 8u);
 }
@@ -181,7 +181,7 @@ double unit_slot_value_84f60(int16_t unit, uint8_t slot)
 /* 0x86720, 146 bytes. Sum the weighted entries of the player's slot list into two doubles. */
 void sum_slot_weights_86720(void)
 {
-    ef_addr32 unit = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     uint8_t i;
 
     if (unit == 0)

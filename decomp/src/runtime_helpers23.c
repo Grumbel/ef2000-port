@@ -46,9 +46,9 @@ void blit_screen_c3f1c(void)
     if (g_video_use_alternate_copy != 0)
         swap_buffers_c3a28();
 #else
-    ((screen_blit_callback_t)EF_U32(0x0041f3d0u))(
-        EF_U32(0x00164600u), EF_U32(0x0015b754u), EF_U32(0x00120cc6u) + 0xa0000u);
-    if (EF_U8(0x00146e49u) != 0)
+    ((screen_blit_callback_t)g_video_copy_callback)(
+        g_video_frame_bytes, g_raster_framebuffer, g_runtime_segment_base + 0xa0000u);
+    if (g_video_use_alternate_copy != 0)
         guest_fn_c3a28();
 #endif
 }
@@ -57,12 +57,12 @@ void blit_screen_c3f1c(void)
  * at a time, when the scan line is exactly the frame width. */
 void present_vesa_banked_c3d7c(void)
 {
-    int32_t left = (int32_t)EF_U32(0x00164600u);
-    ef_addr32 source = EF_U32(0x0015b754u);
+    int32_t left = (int32_t)g_video_frame_bytes;
+    ef_addr32 source = g_raster_framebuffer;
     uint32_t bank = 0u;
 
     while (left > 0) {
-        uint32_t chunk = EF_U32(0x0041f3dcu);
+        uint32_t chunk = g_vesa_window_bytes;
         if (left <= (int32_t)chunk)
             chunk = (uint32_t)left;
         set_vesa_bank_fc69c(bank);
@@ -74,12 +74,12 @@ void present_vesa_banked_c3d7c(void)
         }
         copy_blocks_e9a24(chunk, source, g_vesa_window_base);
 #else
-        ((screen_blit_callback_t)EF_U32(0x0041f3d0u))(chunk, source, EF_U32(0x0041f3e4u));
+        ((screen_blit_callback_t)g_video_copy_callback)(chunk, source, g_vesa_window_base);
 #endif
         source += chunk;
-        bank += EF_U32(0x0041f3e8u);
+        bank += g_vesa_bank_step;
     }
-    if (EF_U8(0x00146e49u) != 0)
+    if (g_video_use_alternate_copy != 0)
 #ifdef EF_DECOMP_NATIVE
         swap_buffers_c3a28();
 #else

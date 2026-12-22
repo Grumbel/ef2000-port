@@ -180,9 +180,9 @@ static void translate_vertices(ef_addr32 v, uint32_t count)
     while (count-- != 0u) {
         int32_t x, y, z;
 
-        if (add_overflows(EF_S32(v + 0x0cu), EF_S32(0x000c8c3fu), &x)
-            || add_overflows(EF_S32(v + 0x10u), EF_S32(0x000c8c4bu), &y)
-            || add_overflows(EF_S32(v + 0x14u), EF_S32(0x000c8c56u), &z))
+        if (add_overflows(EF_S32(v + 0x0cu), (int32_t)g_renderer_translate_x_operand, &x)
+            || add_overflows(EF_S32(v + 0x10u), (int32_t)g_renderer_translate_y_operand, &y)
+            || add_overflows(EF_S32(v + 0x14u), (int32_t)g_renderer_detail_operand, &z))
             abort_object_stream();
         EF_U32(v) = (uint32_t)x;
         EF_U32(v + 4u) = (uint32_t)y;
@@ -326,7 +326,7 @@ static void select_depth_shade(int32_t depth)
         level = 0;
     if (level > 0xff)
         level = 0xff;
-    EF_U32(0x00159084u) = EF_U32(0x00164604u)
+    g_texture_shade_page = g_texture_remap_base
         + ((uint32_t)EF_U8(0x00463f60u + (uint32_t)level) << 8);
 }
 
@@ -336,7 +336,7 @@ static void store_shaded_colour(ef_addr32 target_operand, uint16_t colour)
 {
     uint8_t index = (uint8_t)((uint8_t)colour + EF_U8(0x00159140u));
 
-    EF_U8(EF_U32(target_operand)) = EF_U8(EF_U32(0x00159084u) + index);
+    EF_U8(EF_U32(target_operand)) = EF_U8(g_texture_shade_page + index);
 }
 
 /* The polygon colour hooks at 0x159158 and 0x15915c. They read the colour
@@ -444,12 +444,12 @@ static void fetch_polygon_uv(ef_addr32 *cursor)
     uint32_t count, shift;
     ef_addr32 out = 0x0015997cu;
 
-    EF_U32(0x00159080u) = source;
+    g_renderer_texture_source = source;
     update_fc9f8((int32_t)source);
     /* Reload FS so the moved texture window base takes effect (0xc6d0e). */
     platform_select_texture_window(EF_U16(0x00485fa8u));
     count = (uint16_t)read_word(cursor);
-    shift = EF_U32(0x00158f0cu) & 31u;
+    shift = g_renderer_fixed_texture_mode & 31u;
     do {
         EF_U16(out) = (uint16_t)(EF_U16(*cursor) << shift);
         EF_U16(out + 2u) = (uint16_t)(EF_U16(*cursor + 2u) << shift);
@@ -483,7 +483,7 @@ static void draw_polygon(ef_addr32 *cursor, uint32_t count, unsigned form)
     if (form & POLYGON_SPAN)
         EF_U32(0x0015918cu) = (uint16_t)read_word(cursor);
     if (form & POLYGON_COLOUR)
-        run_colour_hook(EF_U32(0x00159158u), cursor, count, 0u);
+        run_colour_hook(g_renderer_vertex_hook, cursor, count, 0u);
     if (form & POLYGON_RECOLOUR)
         run_colour_hook(EF_U32(0x0015915cu), cursor, count, EF_U8(0x0015913cu));
     run_polygon_hook(cursor, count);
@@ -505,8 +505,8 @@ static int prepare_line(ef_addr32 *cursor)
     va = vertex(a);
     vb = vertex(b);
     if ((EF_U8(va + 0x20u) & EF_U8(vb + 0x20u) & 1u) != 0u) {
-        EF_U32(0x0015908cu) = screen_point(va);
-        EF_U32(0x00159090u) = screen_point(vb);
+        g_renderer_line_points[0] = screen_point(va);
+        g_renderer_line_points[1] = screen_point(vb);
     } else if (clip_segment_points_d299c(a, b, 0x0015908cu) == 0u) {
         return 0;
     }
@@ -529,7 +529,7 @@ static void draw_sphere(ef_addr32 *cursor)
 {
     uint32_t p;
 
-    run_colour_hook(EF_U32(0x00159158u), cursor, 1u, 0u);
+    run_colour_hook(g_renderer_vertex_hook, cursor, 1u, 0u);
     p = *cursor;
     draw_object_disc_c680b(&p);
     *cursor = p;
@@ -540,15 +540,15 @@ static void draw_sphere(ef_addr32 *cursor)
 static void run_displaced_substream(ef_addr32 *cursor)
 {
     ef_addr32 v = vertex(EF_U16(*cursor));
-    uint32_t x = EF_U32(0x000c8c3fu), y = EF_U32(0x000c8c4bu), z = EF_U32(0x000c8c56u);
+    uint32_t x = g_renderer_translate_x_operand, y = g_renderer_translate_y_operand, z = g_renderer_detail_operand;
 
-    EF_U32(0x000c8c3fu) = EF_U32(v);
-    EF_U32(0x000c8c4bu) = EF_U32(v + 4u);
-    EF_U32(0x000c8c56u) = EF_U32(v + 8u);
+    g_renderer_translate_x_operand = EF_U32(v);
+    g_renderer_translate_y_operand = EF_U32(v + 4u);
+    g_renderer_detail_operand = EF_U32(v + 8u);
     shape_stream_run(relative_target(*cursor + 2u));
-    EF_U32(0x000c8c56u) = z;
-    EF_U32(0x000c8c4bu) = y;
-    EF_U32(0x000c8c3fu) = x;
+    g_renderer_detail_operand = z;
+    g_renderer_translate_y_operand = y;
+    g_renderer_translate_x_operand = x;
     *cursor += 4u;
 }
 
@@ -622,7 +622,7 @@ static void draw_quad_curves(ef_addr32 *cursor)
     int32_t left, right;
     unsigned i;
 
-    run_colour_hook(EF_U32(0x00159158u), cursor, 4u, 0u);
+    run_colour_hook(g_renderer_vertex_hook, cursor, 4u, 0u);
     for (i = 0; i < 4u; i++) {
         v[i] = vertex(EF_U16(*cursor + i * 2u));
         EF_U32(0x0015b558u + i * 4u) = v[i];
@@ -671,7 +671,7 @@ static void draw_offset_quad_curves(ef_addr32 *cursor)
     int32_t left, right;
     unsigned i;
 
-    run_colour_hook(EF_U32(0x00159158u), cursor, 4u, 0u);
+    run_colour_hook(g_renderer_vertex_hook, cursor, 4u, 0u);
     for (i = 0; i < 4u; i++) {
         v[i] = vertex(EF_U16(*cursor + i * 2u));
         EF_U32(0x0015b558u + i * 4u) = v[i];
@@ -762,15 +762,15 @@ static void draw_curve(ef_addr32 *cursor)
     ef_addr32 a, b, c;
     int32_t left, right;
 
-    run_colour_hook(EF_U32(0x00159158u), cursor, 3u, 0u);
+    run_colour_hook(g_renderer_vertex_hook, cursor, 3u, 0u);
     a = vertex(EF_U16(*cursor));
     b = vertex(EF_U16(*cursor + 2u));
     c = vertex(EF_U16(*cursor + 4u));
     *cursor += 6u;
     if ((EF_U8(a + 0x20u) & EF_U8(b + 0x20u) & EF_U8(c + 0x20u) & 1u) == 0u) {
-        EF_U32(0x0015b558u) = a;
-        EF_U32(0x0015b55cu) = b;
-        EF_U32(0x0015b560u) = c;
+        g_renderer_projection_vertices[0] = a;
+        g_renderer_projection_vertices[1] = b;
+        g_renderer_projection_vertices[2] = c;
         if (project_three_vertices_c7408() == 0u)
             return;
     }
@@ -787,7 +787,7 @@ static void draw_curve(ef_addr32 *cursor)
  * top byte of the patched Z translation. */
 static void run_global_shape_detail(ef_addr32 cursor)
 {
-    int16_t detail = (int16_t)(EF_S32(0x000c8c56u) >> 24);
+    int16_t detail = (int16_t)((int32_t)g_renderer_detail_operand >> 24);
     uint16_t limit = (uint16_t)read_word(&cursor);
     ef_addr32 next;
 
@@ -823,15 +823,15 @@ static void run_object_stream_guarded(ef_addr32 cursor, void (*run)(ef_addr32))
  * offset in the table at 0x159134. */
 static void render_global_shape(uint16_t operand)
 {
-    uint16_t id = EF_U16(EF_U32(0x00159134u) + operand);
+    uint16_t id = EF_U16(g_renderer_global_shape_ids + operand);
     uint32_t saved_stack, saved_active;
     ef_addr32 shape;
 
     if (id == 0xffffu)
         return;
-    saved_stack = EF_U32(0x00159064u);
-    saved_active = EF_U32(0x0015b554u);
-    EF_U32(0x0015b554u) = 1u;
+    saved_stack = g_renderer_stream_stack;
+    saved_active = g_renderer_global_shape_active;
+    g_renderer_global_shape_active = 1u;
     shape = lookup_id_b3f58((int16_t)id);
     if ((EF_U8(shape + 0x20u) & 4u) == 0u) {
         guest_callptr2_x(g_gui_error_hook, 0x00158eb9u,
@@ -839,26 +839,26 @@ static void render_global_shape(uint16_t operand)
         return;
     }
     run_object_stream_guarded(shape, run_global_shape_detail);
-    EF_U32(0x0015b554u) = saved_active;
-    EF_U32(0x00159064u) = saved_stack;
+    g_renderer_global_shape_active = saved_active;
+    g_renderer_stream_stack = saved_stack;
 }
 
 /* 0xc7460: render a global shape translated to a vertex. */
 static void render_global_shape_at_vertex(ef_addr32 *cursor)
 {
     ef_addr32 v = vertex(EF_U16(*cursor));
-    uint32_t x = EF_U32(0x000c8c3fu), y = EF_U32(0x000c8c4bu), z = EF_U32(0x000c8c56u);
+    uint32_t x = g_renderer_translate_x_operand, y = g_renderer_translate_y_operand, z = g_renderer_detail_operand;
     uint16_t operand;
 
     *cursor += 2u;
-    EF_U32(0x000c8c3fu) = EF_U32(v);
-    EF_U32(0x000c8c4bu) = EF_U32(v + 4u);
-    EF_U32(0x000c8c56u) = EF_U32(v + 8u);
+    g_renderer_translate_x_operand = EF_U32(v);
+    g_renderer_translate_y_operand = EF_U32(v + 4u);
+    g_renderer_detail_operand = EF_U32(v + 8u);
     operand = (uint16_t)read_word(cursor);
     render_global_shape(operand);
-    EF_U32(0x000c8c56u) = z;
-    EF_U32(0x000c8c4bu) = y;
-    EF_U32(0x000c8c3fu) = x;
+    g_renderer_detail_operand = z;
+    g_renderer_translate_y_operand = y;
+    g_renderer_translate_x_operand = x;
 }
 
 /* 0xc5d8f for native callers: render global shape INDEX of the table
@@ -874,17 +874,17 @@ static void draw_part_at_vertex(ef_addr32 *cursor)
 {
     uint32_t matrix[9];
     ef_addr32 v = vertex(EF_U16(*cursor));
-    uint32_t x = EF_U32(0x000c8c3fu), y = EF_U32(0x000c8c4bu), z = EF_U32(0x000c8c56u);
-    int16_t page = (int16_t)EF_U32(0x00158f48u);
+    uint32_t x = g_renderer_translate_x_operand, y = g_renderer_translate_y_operand, z = g_renderer_detail_operand;
+    int16_t page = (int16_t)g_renderer_page_selector;
     ef_addr32 handler;
     int i;
 
     for (i = 0; i < 9; i++)
         matrix[i] = EF_U32(0x00159108u + 4u * (uint32_t)i);
     *cursor += 2u;
-    EF_U32(0x000c8c3fu) = EF_U32(v);
-    EF_U32(0x000c8c4bu) = EF_U32(v + 4u);
-    EF_U32(0x000c8c56u) = EF_U32(v + 8u);
+    g_renderer_translate_x_operand = EF_U32(v);
+    g_renderer_translate_y_operand = EF_U32(v + 4u);
+    g_renderer_detail_operand = EF_U32(v + 8u);
     handler = EF_U32(0x00158f4cu + EF_U16(*cursor));
     *cursor += 2u;
     switch (handler) {
@@ -902,9 +902,9 @@ static void draw_part_at_vertex(ef_addr32 *cursor)
     case 0x0008078cu: draw_effect_trails_8078c(page); break;
     default: guest_callptr0_x(handler); break;
     }
-    EF_U32(0x000c8c56u) = z;
-    EF_U32(0x000c8c4bu) = y;
-    EF_U32(0x000c8c3fu) = x;
+    g_renderer_detail_operand = z;
+    g_renderer_translate_y_operand = y;
+    g_renderer_translate_x_operand = x;
     for (i = 0; i < 9; i++)
         EF_U32(0x00159108u + 4u * (uint32_t)i) = matrix[i];
 }
@@ -1023,7 +1023,7 @@ void shape_stream_run(ef_addr32 cursor)
             render_global_shape_at_vertex(&cursor);
             break;
         case 0x000c751bu: /* 0x54 reset the shade page */
-            EF_U32(0x00159084u) = EF_U32(0x00164604u);
+            g_texture_shade_page = g_texture_remap_base;
             break;
         case 0x000c7534u: /* 0x56 fixed colour from a parameter */
             operand = (uint16_t)read_word(&cursor);
@@ -1169,34 +1169,34 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c6e68u: { /* 0x30 translation = object position * unit */
             int32_t unit = read_word(&cursor);
 
-            if ((EF_U32(0x0015b554u) & 1u) == 0u) {
+            if ((g_renderer_global_shape_active & 1u) == 0u) {
                 int32_t x = scale_or_abort(EF_S32(0x000c6e78u), unit);
                 int32_t y = scale_or_abort(EF_S32(0x000c6e7du), unit);
                 int32_t z = scale_or_abort(EF_S32(0x000c6e82u), unit);
 
-                EF_U32(0x000c8c3fu) = (uint32_t)x;
-                EF_U32(0x000c8c4bu) = (uint32_t)y;
-                EF_U32(0x000c8c56u) = (uint32_t)z;
+                g_renderer_translate_x_operand = (uint32_t)x;
+                g_renderer_translate_y_operand = (uint32_t)y;
+                g_renderer_detail_operand = (uint32_t)z;
             }
             break;
         }
         case 0x000c6ec0u: { /* 0x36 translation *= word */
             int32_t unit = read_word(&cursor);
-            int32_t x = scale_or_abort(EF_S32(0x000c8c3fu), unit);
-            int32_t y = scale_or_abort(EF_S32(0x000c8c4bu), unit);
-            int32_t z = scale_or_abort(EF_S32(0x000c8c56u), unit);
+            int32_t x = scale_or_abort((int32_t)g_renderer_translate_x_operand, unit);
+            int32_t y = scale_or_abort((int32_t)g_renderer_translate_y_operand, unit);
+            int32_t z = scale_or_abort((int32_t)g_renderer_detail_operand, unit);
 
-            EF_U32(0x000c8c3fu) = (uint32_t)x;
-            EF_U32(0x000c8c4bu) = (uint32_t)y;
-            EF_U32(0x000c8c56u) = (uint32_t)z;
+            g_renderer_translate_x_operand = (uint32_t)x;
+            g_renderer_translate_y_operand = (uint32_t)y;
+            g_renderer_detail_operand = (uint32_t)z;
             break;
         }
         case 0x000c6f10u: { /* 0x37 translation = object position / word */
             int32_t unit = read_word(&cursor);
 
-            EF_U32(0x000c8c3fu) = (uint32_t)(EF_S32(0x000c6f16u) / unit);
-            EF_U32(0x000c8c4bu) = (uint32_t)(EF_S32(0x000c6f23u) / unit);
-            EF_U32(0x000c8c56u) = (uint32_t)(EF_S32(0x000c6f30u) / unit);
+            g_renderer_translate_x_operand = (uint32_t)(EF_S32(0x000c6f16u) / unit);
+            g_renderer_translate_y_operand = (uint32_t)(EF_S32(0x000c6f23u) / unit);
+            g_renderer_detail_operand = (uint32_t)(EF_S32(0x000c6f30u) / unit);
             break;
         }
         case 0x000c6f48u: fetch_vertex_shades(&cursor, 3u); break; /* 0x4c */
@@ -1223,10 +1223,10 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c6d7cu: draw_hooked_polygon(&cursor, 0x00159184u, 0u); break; /* 0x88 */
         case 0x000c6d94u: draw_hooked_polygon(&cursor, 0x00159188u, 0u); break; /* 0x8e */
         case 0x000c6db7u: /* 0x8b */
-            EF_U32(0x00159084u) = EF_U32(0x00164604u);
+            g_texture_shade_page = g_texture_remap_base;
             break;
         case 0x000c6de0u: /* 0x8c */
-            EF_U32(0x00159084u) = EF_U32(0x00164604u) + 0x8000u;
+            g_texture_shade_page = g_texture_remap_base + 0x8000u;
             break;
         case 0x000c6dfcu: { /* 0x8d afterburner polygon */
             uint32_t count = (uint16_t)read_word(&cursor);
@@ -1237,8 +1237,8 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c6e14u: copy_four_dwords_15b87c(); break;     /* 0x8f */
         case 0x000c6e28u: set_resource_addresses_d1f88(); break; /* 0x90 */
         case 0x000c6e3cu: /* 0x89 textured polygon on a shade page */
-            EF_U32(0x00159084u) = ((uint32_t)(uint16_t)read_word(&cursor) << 8)
-                + EF_U32(0x00164604u);
+            g_texture_shade_page = ((uint32_t)(uint16_t)read_word(&cursor) << 8)
+                + g_texture_remap_base;
             draw_hooked_polygon(&cursor, 0x00159180u, 0u);
             break;
 
@@ -1257,22 +1257,22 @@ void shape_stream_run(ef_addr32 cursor)
             EF_U32(0x00158f14u) = (uint32_t)(int32_t)read_word(&cursor);
             u_mask = (((uint32_t)(int32_t)read_word(&cursor) - 1u) << 16) | 0xffffu;
             v_mask = (((uint32_t)(int32_t)read_word(&cursor) - 1u) << 16) | 0xffffu;
-            EF_U32(0x00158f18u) = u_mask;
-            EF_U32(0x00158f1cu) = v_mask;
+            g_masked_texture_u_mask = u_mask;
+            g_masked_texture_v_mask = v_mask;
             index_mask = ((v_mask >> 8) & 0xffffff00u) | ((u_mask >> 16) & 0xffu);
-            EF_U32(0x00158f20u) = index_mask;
-            EF_U32(0x00158f24u) = index_mask | 0xffff0000u;
-            EF_U32(0x00158f0cu) = 0u;
+            g_affine_texture_index_mask = index_mask;
+            g_texture_coordinate_mask = index_mask | 0xffff0000u;
+            g_renderer_fixed_texture_mode = 0u;
             break;
         }
         case 0x000c8ac0u: /* 0x84 use the whole texture page */
-            EF_U32(0x00158f0cu) = 7u;
+            g_renderer_fixed_texture_mode = 7u;
             EF_U32(0x00158f10u) = 0u;
             EF_U32(0x00158f14u) = 0u;
-            EF_U32(0x00158f18u) = 0x00ffffffu;
-            EF_U32(0x00158f1cu) = 0x00ffffffu;
-            EF_U32(0x00158f20u) = 0x0000ffffu;
-            EF_U32(0x00158f24u) = 0xffffffffu;
+            g_masked_texture_u_mask = 0x00ffffffu;
+            g_masked_texture_v_mask = 0x00ffffffu;
+            g_affine_texture_index_mask = 0x0000ffffu;
+            g_texture_coordinate_mask = 0xffffffffu;
             break;
         case 0x000c8b14u: /* 0x85 colour offset from a parameter */
             operand = (uint16_t)read_word(&cursor);
@@ -1287,8 +1287,8 @@ void shape_stream_run(ef_addr32 cursor)
             uint16_t margin = (uint16_t)read_word(&cursor);
 
             if (point_in_view_volume_ceb40(margin,
-                                           EF_S32(0x000c8c56u), EF_S32(0x000c8c4bu),
-                                           EF_S32(0x000c8c3fu)) & 1u)
+                                           (int32_t)g_renderer_detail_operand, (int32_t)g_renderer_translate_y_operand,
+                                           (int32_t)g_renderer_translate_x_operand) & 1u)
                 cursor += 2u;
             break;
         }
@@ -1370,7 +1370,7 @@ void shape_stream_run(ef_addr32 cursor)
             break;
         }
         case 0x000c8c0cu: /* 0x87 substream on the renderer's page */
-            select_page_e3c6c(EF_U32(0x00158f48u));
+            select_page_e3c6c(g_renderer_page_selector);
             shape_stream_run(relative_target(cursor));
             cursor += 2u;
             set_pointer_e3c60();
@@ -1454,9 +1454,9 @@ void patch_object_position_c4824(uint32_t index)
     uint32_t y = EF_U32(OBJECT_Y + index * 4u);
     uint32_t z = EF_U32(OBJECT_Z + index * 4u);
 
-    EF_U32(0x000c8c3fu) = x; EF_U32(0x000c6e78u) = x; EF_U32(0x000c6f16u) = x;
-    EF_U32(0x000c8c4bu) = y; EF_U32(0x000c6e7du) = y; EF_U32(0x000c6f23u) = y;
-    EF_U32(0x000c8c56u) = z; EF_U32(0x000c6e82u) = z; EF_U32(0x000c6f30u) = z;
+    g_renderer_translate_x_operand = x; EF_U32(0x000c6e78u) = x; EF_U32(0x000c6f16u) = x;
+    g_renderer_translate_y_operand = y; EF_U32(0x000c6e7du) = y; EF_U32(0x000c6f23u) = y;
+    g_renderer_detail_operand = z; EF_U32(0x000c6e82u) = z; EF_U32(0x000c6f30u) = z;
 }
 
 static void begin_object_stream(uint32_t index)
@@ -1464,7 +1464,7 @@ static void begin_object_stream(uint32_t index)
     ACTIVE_PARAMETER = EF_U8(OBJECT_FLAGS + index);
     /* The original loads only AX. Its upper half is zero on every path
      * except after 0xfceb4 in rotated objects; readers use the low word. */
-    EF_U32(0x00158f48u) = EF_U16(OBJECT_PAGE + index * 2u);
+    g_renderer_page_selector = EF_U16(OBJECT_PAGE + index * 2u);
     select_shade_table_c47e0(index);
     patch_object_position_c4824(index);
     EF_U32(0x00159168u) = EF_U32(0x00159160u);
@@ -1556,7 +1556,7 @@ static void run_object_stream_axis(uint32_t index, ef_addr32 cursor)
     matrix_mul_fcffb(0x001590e4u, 0x0015b210u, 0x0015b234u);
     matrix_mul_transposed_fceb4(0x001590c0u, 0x0015b234u, 0x00159108u);
     ACTIVE_PARAMETER = EF_U8(OBJECT_FLAGS + index);
-    EF_U32(0x00158f48u) = EF_U16(OBJECT_PAGE + index * 2u);
+    g_renderer_page_selector = EF_U16(OBJECT_PAGE + index * 2u);
     select_shade_table_c47e0(index);
     patch_object_position_c4824(index);
     EF_S32(0x0015918cu) = EF_S16(0x0015b264u);
@@ -1579,7 +1579,7 @@ static void draw_object_dot(uint32_t index, ef_addr32 cursor, int inclusive)
     int16_t depth, x, y;
 
     select_shade_table_c47e0(index);
-    colour = EF_U8(EF_U32(0x00159084u) + EF_U8(cursor));
+    colour = EF_U8(g_texture_shade_page + EF_U8(cursor));
     depth = EF_S16(OBJECT_Z + index * 4u + 2u);
     if (depth <= 0x10)
         return;

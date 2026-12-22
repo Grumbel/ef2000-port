@@ -39,7 +39,7 @@ void read_ilbm_palette_c1d94(void)
 	fill_bytes_b3fb0(IFF_PALETTE, 0u, 0x300u);
 	count = (uint16_t)((int32_t)find_chunk_c1c24(IFF_CMAP_CHUNK) / 3);
 	if ((int16_t)count > 0x100)
-		guest_callptr1_x(EF_U32(0x00132a74u), IFF_PALETTE_ERROR);
+		guest_callptr1_x(g_gui_error_hook, IFF_PALETTE_ERROR);
 	source = EF_U32(IFF_CURSOR);
 	do {
 		EF_U8(IFF_PALETTE + (uint32_t)(int32_t)(int16_t)index++) = (uint8_t)(EF_U8(source) >> 2);
@@ -122,7 +122,7 @@ void decode_iff_screen_c3000(void)
 	if (size < stack_used_dcb74())
 		scaled = ef_guest_address(iff_screen_alloca(size));
 	if (planes == 0u || pixels == 0u || scaled == 0u)
-		guest_callptr1_x(EF_U32(0x00132a74u), IFF_NO_STACK_ERROR);
+		guest_callptr1_x(g_gui_error_hook, IFF_NO_STACK_ERROR);
 #endif
 	find_chunk_c1c24(IFF_BODY_CHUNK);
 	fill_bit_pattern_table_c2f80(pattern);

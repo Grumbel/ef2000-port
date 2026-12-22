@@ -10,31 +10,31 @@
 /* 0x42e8c, 238 bytes. Switch the panel pages or finish the pending camera move. */
 void update_panel_pages_42e8c(void)
 {
-    if (EF_U16(0x00137998u) != 0) {
+    if (g_campaign_goal_one != 0) {
         guest_fn_a4c84_w();
         guest_fn_cbc9b_w(0x00184534u);
         guest_fn_ac7a8_w(0x00184540u);
         return;
     }
-    if (EF_U16(0x0013799au) != 0) {
+    if (g_campaign_goal_two != 0) {
         guest_fn_a4c84_w();
         guest_fn_cbc9b_w(0x00184534u);
         guest_fn_ac7a8_w(0x00184548u);
         return;
     }
-    if (EF_U8(0x00126576u) == 0)
+    if (g_campaign_step_state == 0)
         return;
-    if (EF_U8(0x00126577u) == 0) {
-        guest_callptr0_x(EF_U32(0x00126620u + (uint32_t)EF_U8(0x00126576u) * 4u));
+    if (g_flightinfo_toggle == 0) {
+        guest_callptr0_x(EF_U32(0x00126620u + (uint32_t)g_campaign_step_state * 4u));
         if ((EF_S32(0x00126572u) >> 16) != -1)
             show_flight_info_421c0();
     }
-    if (EF_U16(0x001379a0u) == EF_U16(0x00126580u) && EF_U16(0x001379a2u) == EF_U16(0x00126582u)) {
-        EF_U16(0x00126574u) = 0xffff;
+    if ((uint16_t)g_campaign_hour == (uint16_t)g_flight_window_x && (uint16_t)g_campaign_minute == (uint16_t)g_flight_window_y) {
+        g_adjacency_selected_value = 0xffff;
         guest_fn_aca88_w();
         apply_a4b80_a4db0(0x00184550u);
         apply_a4b80_a4db0(0x001844a4u);
-        EF_U8(0x00126576u) = 0;
+        g_campaign_step_state = 0;
         guest_fn_d290_w();
         return_to_campaign_ba5c();
         guest_fn_a6018_w(0x001843f0u);
@@ -51,29 +51,29 @@ uint8_t box_outside_bounds_832b8(int32_t a, int32_t b, int32_t c)
     int32_t z = c >> 8;
     int32_t limit;
 
-    EF_S32(0x00420910u) = EF_S32(0x001fcc14u) >> 8;
-    EF_S32(0x00420914u) = x;
-    EF_S32(0x00420904u) = EF_S32(0x001fcc18u) >> 8;
-    EF_S32(0x00420908u) = y;
-    EF_S32(0x0042091cu) = z;
-    EF_S32(0x00420918u) = EF_S32(0x001fcc1cu) >> 8;
-    EF_U16(0x00420936u) = (uint16_t)x;
-    EF_U16(0x00420930u) = EF_U16(0x00420910u);
-    EF_U16(0x00420938u) = (uint16_t)y;
-    EF_U16(0x00420932u) = EF_U16(0x00420904u);
-    EF_U16(0x0042093au) = (uint16_t)z;
-    EF_U16(0x00420934u) = EF_U16(0x00420918u);
+    g_projectile_new_x = (int32_t)g_cursor_ray_from_x >> 8;
+    g_projectile_old_x = x;
+    g_projectile_new_y = (int32_t)g_cursor_ray_from_y >> 8;
+    g_projectile_old_y = y;
+    g_projectile_old_z = z;
+    g_projectile_new_z = (int32_t)g_cursor_ray_from_z >> 8;
+    g_projectile_segment[3] = (uint16_t)x;
+    g_projectile_segment[0] = EF_U16(0x00420910u);
+    g_projectile_segment[4] = (uint16_t)y;
+    g_projectile_segment[1] = EF_U16(0x00420904u);
+    g_projectile_segment[5] = (uint16_t)z;
+    g_projectile_segment[2] = EF_U16(0x00420918u);
     if (guest_fn_7b7d8_w() == 0)
         return 0;
-    if (EF_S32(0x001f8eacu) == 0)
+    if (g_cursor_target_y == 0)
         return 0;
-    limit = EF_S32(0x001f8eb0u);
+    limit = g_cursor_target_x;
     if (!(x - 3 > limit) && !(x + 3 < limit))
         return 0;
-    limit = EF_S32(0x001f8eacu);
+    limit = g_cursor_target_y;
     if (!(y - 3 > limit) && !(y + 3 < limit))
         return 0;
-    limit = EF_S32(0x001f8ea8u);
+    limit = g_cursor_target_z;
     if (!(z - 3 > limit) && !(z + 3 < limit))
         return 0;
     return 1;
@@ -84,35 +84,35 @@ void reset_scene_angle_state_919d4(void)
 {
     uint64_t pair;
 
-    EF_U16(0x0012dbc6u) = 0;
+    g_view_shake_ticks = 0;
     EF_U32(0x002143e8u) = 0;
     EF_U16(0x00214488u) = (uint16_t)guest_fn_9ddfc_n(0x0018ab3cu);
     EF_U16(0x002144a2u) = 0;
-    EF_U16(0x0021449cu) = 0;
+    g_scene_change_pending = 0;
     EF_U16(0x0021449eu) = 0;
-    EF_U16(0x0012dba0u) = 0x14;
+    g_scene_update_latch = 0x14;
     EF_U16(0x0012db96u) = 0;
     EF_U16(0x0012db98u) = 0;
     EF_U16(0x0012db9au) = 0;
-    EF_U16(0x0012dba2u) = 0;
-    EF_U16(0x0012dba4u) = 0;
-    EF_U16(0x0012dba6u) = 0;
-    EF_U16(0x002144aeu) = 0;
-    EF_U16(0x002144acu) = 0;
-    EF_U8(0x0012db9eu) = 0x12;
-    EF_U8(0x0012dbc4u) = 0x12;
+    g_view_offset[0] = 0;
+    g_view_offset[1] = 0;
+    g_view_offset[2] = 0;
+    g_scene_event_counters.secondary = 0;
+    g_scene_event_counters.count = 0;
+    g_scene_control_code = 0x12;
+    g_scene_refresh_pending = 0x12;
     init_bounds_d0b68(0x0012dbecu);
     EF_U16(0x00214490u) = 0xffff;
-    EF_U16(0x00214492u) = 0;
+    g_scene_event_armed = 0;
     pair = guest_fn_d9b30_w();
     EF_U32(0x00214358u) = (uint32_t)pair;
     EF_U32(0x00214360u) = (uint32_t)(pair >> 32);
     EF_U32(0x00214364u) = (uint32_t)(pair >> 32);
     EF_U32(0x00214368u) = (uint32_t)(pair >> 32);
-    EF_U32(0x00158f74u) = 0x0009199cu;
+    g_renderer_object_handlers[10] = 0x0009199cu;
     EF_U32(0x0021435cu) = 0;
     EF_U8(0x00214548u) = 0;
-    EF_U32(0x00158f78u) = 0x000919b8u;
+    g_renderer_object_handlers[11] = 0x000919b8u;
 }
 
 /* 0x93e58, 234 bytes. Compute the scene angles from the stored vector (variant with heading latch). */
@@ -121,8 +121,8 @@ void init_scene_angles_93e58(void)
     int32_t x;
     int32_t y;
 
-    EF_U16(0x0012dba0u) = 0;
-    EF_U16(0x0012dba6u) = 0;
+    g_scene_update_latch = 0;
+    g_view_offset[2] = 0;
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
     init_bounds_d0b68(0x0012dbecu);
     guest_fn_d0ebc(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214360u)));
@@ -130,7 +130,7 @@ void init_scene_angles_93e58(void)
     update_scene_angle_third(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)));
     x = (int32_t)EF_U32(0x0021435cu);
     y = (int32_t)EF_U32(0x00214360u);
-    EF_U8(0x001a6d1fu) = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
+    g_scene_direction_changed = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
     EF_U16(0x0012dc80u) = 0x30;
     EF_U16(0x0012db9au) = EF_U16(0x00214360u);
     guest_fn_93a8c();
@@ -166,7 +166,7 @@ void apply_orientation_input_91f30(void)
  * view back by one step in scene 0x36. */
 void shift_view_back_9199c(void)
 {
-    if (EF_U8(0x0012db9eu) == 0x36)
+    if (g_scene_control_code == 0x36)
         set_view_shift_dc334(0xffffffffu, 0xffffffffu);
 }
 
@@ -174,6 +174,6 @@ void shift_view_back_9199c(void)
  * view forward by one step in scene 0x36. */
 void shift_view_forward_919b8(void)
 {
-    if (EF_U8(0x0012db9eu) == 0x36)
+    if (g_scene_control_code == 0x36)
         set_view_shift_dc334(1, 1);
 }

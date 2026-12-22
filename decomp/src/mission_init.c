@@ -58,11 +58,11 @@ static void reset_mission_state(void)
     EF_U32(0x001a58f8u) = EF_U32(0x00127ce8u);
     EF_U32(0x00127d24u) = 0;
     EF_U32(0x001a5900u) = 0;
-    EF_U16(0x00127d3eu) = 0;
+    g_tactical_view_yaw = 0;
     EF_U32(0x001a58a8u) = 0xffffffffu;
     EF_U32(0x001a58fcu) = EF_U32(0x00127cf4u);
     EF_U8(0x001a5aa0u) = 0;
-    EF_U16(0x00127d40u) = 0;
+    g_palette_index_y = 0;
     g_cloud_level_count = 0;
     EF_U8(0x001a5a90u) = 0xff;
     EF_U8(0x001a5a9fu) = 0;
@@ -78,7 +78,7 @@ static void reset_mission_state(void)
     EF_U16(0x001a5a84u) = 0;
     EF_U32(0x001a35acu) = 0xffffffffu;
     EF_U8(0x001a5a99u) = 0;
-    EF_U16(0x00127d3cu) = 0;
+    g_palette_index_x = 0;
     EF_U32(0x00127d28u) = 0;
     EF_U32(0x00127d2cu) = 0;
     EF_U16(0x001a5a82u) = 0;

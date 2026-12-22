@@ -11,9 +11,9 @@
 /* 0x5d48c, 148 bytes. Draw a diamond of four lines around (x, y); the half-size is the word at 0x1a6ce8 shifted by the zoom byte 0x12b369 and the colour is 0x128148. */
 void draw_diamond_5d48c(uint32_t x, uint32_t y)
 {
-    int32_t s = (int16_t)(uint16_t)((uint32_t)EF_U16(0x001a6ce8u) << EF_U8(0x0012b369u));
+    int32_t s = (int16_t)(uint16_t)((uint32_t)(uint16_t)g_mode_limit_second << g_tactical_display_mode);
     int32_t cx = (int16_t)x, cy = (int16_t)y;
-    uint32_t colour = EF_U8(0x00128148u);
+    uint32_t colour = g_tactical_marker_code;
     draw_tactical_line(cy - s, cx, cy, cx - s, colour);
     draw_tactical_line(cy, cx + s, cy - s, cx, colour);
     draw_tactical_line(cy + s, cx, cy, cx + s, colour);
@@ -23,9 +23,9 @@ void draw_diamond_5d48c(uint32_t x, uint32_t y)
 /* 0x8873c, 148 bytes. Walk the object ring at 0x20f160: for each object of the current side whose link equals link, whose class byte matches kind and for which a random percentage is below chance, re-link it to new_link. */
 void relink_random_objects_8873c(int32_t chance, ef_addr32 link, uint32_t kind, ef_addr32 new_link)
 {
-    uint32_t node = EF_U32(EF_U32(0x0020f160u) + 0x34u);
-    while (node != EF_U32(0x0020f164u)) {
-        if (EF_U8(node + 0x50u) == EF_U8(0x001a666bu) &&
+    uint32_t node = EF_U32(g_ui_linked_list_head + 0x34u);
+    while (node != g_ui_linked_list_sentinel) {
+        if (EF_U8(node + 0x50u) == g_world_grid_marker &&
             link == EF_U32(node + 0x30u) &&
             (uint8_t)kind == EF_U8(0x0012bc97u + EF_U8(node + 0x18u) * 0x91u)) {
             int16_t r = (int16_t)(half_word_9c960() % 100u);
@@ -207,7 +207,7 @@ void draw_path_segments_f3610(uint32_t index)
 /* 0x85f78, 148 bytes. Starting after the current slot (byte +0x1d7) of the player's unit, scan its 20 three-byte slots (+0x198) cyclically for one of class key whose count word (+0x19c) is non-zero and whose type byte is not 0x21/0x22. Returns the slot, 0x13 (after storing key at 0x12bd25) or 0x14 for none. */
 uint16_t next_matching_slot_85f78(uint32_t key)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)EF_S16(0x001f71cau));
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_watched_unit);
     int16_t slot;
     key &= 0xffu;
     if ((EF_U32(unit + 0x1d4u) >> 24) == 0x14u)
@@ -242,10 +242,10 @@ void select_page_9e3f8(uint32_t page)
 {
     ef_addr32 obj, entry;
     uint32_t i, j;
-    EF_U16(0x0041722au) = (uint16_t)page;
+    g_active_page_identifier = (uint16_t)page;
     obj = (uint32_t)guest_fn_b3f58((int32_t)(int16_t)page);
     entry = EF_U32(0x0040d200u + (uint32_t)EF_U16(obj) * 4u);
-    EF_U32(0x00417174u) = obj;
+    g_active_page_record_data = obj;
     if (EF_U8(entry + 5u) & 1u) {
         for (i = 0; i < EF_U8(entry + 1u); i++) {
             uint32_t base = obj + 0xbu + i * 0x1du;
@@ -255,7 +255,7 @@ void select_page_9e3f8(uint32_t page)
             }
         }
     }
-    EF_U32(0x0041717cu) = entry;
+    g_active_page_point_data = entry;
     notify_tactical_action((int32_t)(int16_t)page, 0u);
 }
 
@@ -298,8 +298,8 @@ void set_clip_and_shade_c9238(uint32_t a, uint32_t b, uint32_t c, uint32_t d, ui
             for (k = 0; k < 0x40u; k++)
                 fill_bytes_b3fb0(0x0041f3f0u + t * 0x100u + k * 4u, (uint8_t)k, 4u);
     }
-    EF_U32(0x00160000u) = 0u;
-    EF_U32(0x00159080u) = 0x0041f3f0u + (shade & 0xffu) * 4u;
+    g_texture_atlas_page_index = 0u;
+    g_renderer_texture_source = 0x0041f3f0u + (shade & 0xffu) * 4u;
     guest_fn_c4b95_x(0x0015b5fcu);
 }
 
@@ -336,7 +336,7 @@ void draw_indicator_22f28(uint32_t index)
     if (EF_U8(0x001a81d8u + (uint32_t)(idx - (idx > 2 ? 5 : 0))) == 0u)
         return;
     set_scaled_table_38750(0xedu, 0x1eu, 0xfu, 6u, 0xdu, 1u, 1u);
-    guest_fn_387e0_x(EF_U16(0x00127d3cu), EF_U16(0x00127d40u));
+    guest_fn_387e0_x((uint16_t)g_palette_index_x, (uint16_t)g_palette_index_y);
     px = (int32_t)EF_S16(rec + 0x127a9eu) / 4 + (int32_t)EF_S16(rec + 0x127a9au);
     py = (int32_t)EF_S16(rec + 0x127a9cu) * 3 / 8 + (int32_t)EF_S16(rec + 0x127a98u);
     guest_fn_38be8_x((uint32_t)(EF_S32(rec + 0x127a9du) >> 24), (int32_t)(int16_t)py, (int32_t)(int16_t)px);
@@ -345,8 +345,8 @@ void draw_indicator_22f28(uint32_t index)
 /* 0x5c8e0, 242 bytes. Walk the 12-byte point table at 0x1fd098 from the current index (0x20f19a) backwards in steps of n = remaining/50 + 1, projecting each point with 0x15c0ea and drawing a line between consecutive visible projections; stores the last projection at *out. Returns 0 when nothing is left to draw, else 1. */
 uint32_t draw_trail_5c8e0(ef_addr32 out)
 {
-    int16_t left = (int16_t)EF_U16(0x0020f19cu);
-    int16_t pos = (int16_t)EF_U16(0x0020f19au);
+    int16_t left = (int16_t)g_ui_panel_zero_b[1];
+    int16_t pos = (int16_t)g_ui_panel_zero_b[0];
     int32_t step = (int32_t)left / 50 + 1;
     uint32_t cur = 0u, prev = 0u;
     uint8_t flag = 0u, prev_flag = 0u;
@@ -355,8 +355,8 @@ uint32_t draw_trail_5c8e0(ef_addr32 out)
     while (left > 0) {
         uint32_t ent = 0x001fd098u + (uint32_t)((int32_t)pos * 12);
         flag = (uint8_t)guest_fn_15c0ea_x(EF_U32(ent + 8u) << 8, EF_U32(ent + 4u) << 8, EF_U32(ent) << 8, (uint32_t)(uintptr_t)&cur);
-        if ((uint16_t)left != EF_U16(0x0020f19cu) && flag != 0u && prev_flag != 0u)
-            draw_tactical_line((int16_t)(cur >> 16), (int16_t)cur, (int16_t)(prev >> 16), (int16_t)prev, EF_U8(0x00128148u));
+        if ((uint16_t)left != g_ui_panel_zero_b[1] && flag != 0u && prev_flag != 0u)
+            draw_tactical_line((int16_t)(cur >> 16), (int16_t)cur, (int16_t)(prev >> 16), (int16_t)prev, g_tactical_marker_code);
         prev = cur;
         pos = (int16_t)(pos - step);
         left = (int16_t)(left - step);

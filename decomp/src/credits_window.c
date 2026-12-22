@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef uint32_t (*ef_credits_size)(ef_addr32);
 typedef uint32_t (*ef_credits_load)(ef_addr32, ef_addr32);
@@ -18,30 +19,30 @@ void load_credits_window_371b0(ef_addr32 widget)
 
     build_path_9c9c0(path, 0x00183298u);
 #ifdef EF_DECOMP_NATIVE
-    size = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), path);
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, path);
     if (size == 0)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x001832b0u, path);
-    if (EF_U32(0x0019f36cu) == 0) {
-        EF_U32(0x0019f36cu) = alloc_zeroed_ab840(size + 16u);
-        if (EF_U32(0x0019f36cu) == 0)
-            guest_callptr1_x(EF_U32(0x00132a74u), 0x001832d4u);
+        guest_callptr2_x(g_gui_error_hook, 0x001832b0u, path);
+    if (g_credits_text_buffer == 0) {
+        g_credits_text_buffer = alloc_zeroed_ab840(size + 16u);
+        if (g_credits_text_buffer == 0)
+            guest_callptr1_x(g_gui_error_hook, 0x001832d4u);
     }
-    if ((uint8_t)guest_callptr_eaxedx_ret_x(EF_U32(0x00132ab8u), path,
-                                            EF_U32(0x0019f36cu)) == 0)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x001832fcu, path);
+    if ((uint8_t)guest_callptr_eaxedx_ret_x(g_resource_load_hook, path,
+                                            g_credits_text_buffer) == 0)
+        guest_callptr2_x(g_gui_error_hook, 0x001832fcu, path);
 #else
-    size = ((ef_credits_size)(uintptr_t)EF_U32(0x00132ab4u))(path);
+    size = ((ef_credits_size)(uintptr_t)g_resource_size_hook)(path);
     if (size == 0)
-        ((ef_credits_error)(uintptr_t)EF_U32(0x00132a74u))(0x001832b0u, path);
-    if (EF_U32(0x0019f36cu) == 0) {
-        EF_U32(0x0019f36cu) = alloc_zeroed_ab840(size + 16u);
-        if (EF_U32(0x0019f36cu) == 0)
-            ((ef_credits_error)(uintptr_t)EF_U32(0x00132a74u))(0x001832d4u);
+        ((ef_credits_error)(uintptr_t)g_gui_error_hook)(0x001832b0u, path);
+    if (g_credits_text_buffer == 0) {
+        g_credits_text_buffer = alloc_zeroed_ab840(size + 16u);
+        if (g_credits_text_buffer == 0)
+            ((ef_credits_error)(uintptr_t)g_gui_error_hook)(0x001832d4u);
     }
-    if ((uint8_t)((ef_credits_load)(uintptr_t)EF_U32(0x00132ab8u))(
-            path, EF_U32(0x0019f36cu)) == 0)
-        ((ef_credits_error)(uintptr_t)EF_U32(0x00132a74u))(0x001832fcu, path);
+    if ((uint8_t)((ef_credits_load)(uintptr_t)g_resource_load_hook)(
+            path, g_credits_text_buffer) == 0)
+        ((ef_credits_error)(uintptr_t)g_gui_error_hook)(0x001832fcu, path);
 #endif
     redraw_widget_ac9a0(widget);
-    wrap_text_lines_e1e6c(widget, EF_U32(0x0019f36cu), 0);
+    wrap_text_lines_e1e6c(widget, g_credits_text_buffer, 0);
 }

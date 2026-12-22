@@ -9,7 +9,7 @@
 
 static uint8_t contact_target_valid_7f9e4(ef_addr32 unit)
 {
-    ef_addr32 target = EF_U32(0x0019bb58u) + (uint32_t)(EF_S32(unit + 0x26u) >> 16) * 0xcau;
+    ef_addr32 target = g_world_grid_base + (uint32_t)(EF_S32(unit + 0x26u) >> 16) * 0xcau;
 
     return EF_U8(target + 0x20u) != 0 && EF_U8(unit + 0x16cu) != 0xc;
 }
@@ -45,14 +45,14 @@ uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
             return 0x43;
         return flag ? 0x42 : 0x26;
     }
-    if (EF_U16(0x001f71cau) == EF_U16(unit + 0x16u)) {
+    if ((uint16_t)g_watched_unit == EF_U16(unit + 0x16u)) {
         update_rolling_sound_7f850(unit);
-        if (EF_U8(0x001a363fu) != 0 || EF_U8(0x001a3638u) != 0) {
+        if (g_left_engine_running != 0 || g_right_engine_running != 0) {
             if ((EF_U8(unit + 0x24u) & 0x20u) == 0)
                 return flag ? 0x42 : 0x3e;
             return flag ? 0x43 : 0x26;
         }
-        if (EF_U16(0x0019724eu) == 0)
+        if ((uint16_t)g_info_percent == 0)
             return 0x47;
         return flag ? 0x42 : 0x3e;
     }

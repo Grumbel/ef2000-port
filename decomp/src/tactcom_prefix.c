@@ -12,10 +12,7 @@ typedef uint32_t (__watcall *TactcomResourceSize)(ef_addr32 path);
 /* The native startup probe uses its own mapped guest RAM. */
 #include "ef_mem.h"
 #define g_gui_error_hook EF_U32(0x00132a74u)
-#define g_tactcom_error_path EF_U32(0x00132a78u)
-#define g_tactcom_hardware_mode EF_U16(0x00464472u)
 #define g_mode_input_enabled_a EF_U8(0x0015bac6u)
-#define g_mode_input_enabled_b EF_U8(0x0015bac7u)
 #define g_ui_status_flag_c EF_U8(0x00420a72u)
 #endif
 

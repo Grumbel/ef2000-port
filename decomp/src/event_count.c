@@ -3,12 +3,13 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x9aa78, 182 bytes. DX kind only; six registers preserved, EAX scratch.
  * Sole caller 9a683 also sets EAX, but the original never reads it. */
 void count_event_9aa78(int16_t kind)
 {
-    uint16_t slot = EF_U16(0x0040d028u);
+    uint16_t slot = (uint16_t)g_event_counter_slot;
     ef_addr32 counter = 0u;
     uint32_t offset = (uint32_t)(int32_t)(int16_t)slot * 2u;
 
@@ -26,5 +27,5 @@ void count_event_9aa78(int16_t kind)
         EF_U16(counter) = (uint16_t)(EF_U16(counter) + 1u);
     }
     /* Preserve original writeback, including when counter aliases slot. */
-    EF_U16(0x0040d028u) = slot;
+    g_event_counter_slot = slot;
 }

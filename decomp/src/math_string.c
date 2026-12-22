@@ -11,7 +11,7 @@
 /* 0xdc2c0, 23 bytes. 0xb3fb0(dword 0x15b754, 0, dword 0x164600). */
 void clear_buffer_dc2c0(void)
 {
-    guest_fn_b3fb0(EF_U32(0x0015b754u), 0, EF_U32(0x00164600u));
+    guest_fn_b3fb0(g_raster_framebuffer, 0, g_video_frame_bytes);
 }
 
 /* 0xdc314, 32 bytes. Unless both dwords 0x15bdd4 and 0x15bdd8 equal 0x100,
@@ -40,18 +40,18 @@ void halve_pair_to_fit16(ef_addr32 first, ef_addr32 second)
 /* 0xdec00, 21 bytes. Byte at dword 0x15b754 + EDX + dword 0x163200[EBX] = AL. */
 void plot_byte(uint8_t value, uint32_t x, uint32_t y)
 {
-    EF_U8(EF_U32(0x0015b754u) + x + EF_U32(0x00163200u + y * 4u)) = value;
+    EF_U8(g_raster_framebuffer + x + EF_U32(0x00163200u + y * 4u)) = value;
 }
 
 /* 0xdec18, 51 bytes. As 0xdec00 but only inside the signed clip rectangle
  * 0x15bdc0..c4 (x) and 0x15bdc8..cc (y). */
 void plot_byte_clipped(uint8_t value, int32_t x, int32_t y)
 {
-    if (x < EF_S32(0x0015bdc0u) || x > EF_S32(0x0015bdc4u))
+    if (x < (int32_t)g_view_clip_left || x > (int32_t)g_view_clip_right)
         return;
-    if (y < EF_S32(0x0015bdc8u) || y > EF_S32(0x0015bdccu))
+    if (y < (int32_t)g_view_clip_top || y > (int32_t)g_view_clip_bottom)
         return;
-    EF_U8(EF_U32(0x0015b754u) + (uint32_t)x + EF_U32(0x00163200u + (uint32_t)y * 4u)) = value;
+    EF_U8(g_raster_framebuffer + (uint32_t)x + EF_U32(0x00163200u + (uint32_t)y * 4u)) = value;
 }
 
 /* 0xdec90, 30 bytes. 0xe2b60 of the sum of squares of three signed words. */
@@ -107,7 +107,7 @@ uint32_t random_lcg(void)
 /* 0xdf2e4, 15 bytes. Byte 0x15f07d = (byte + 1) & 7. */
 void advance_counter_15f07d(void)
 {
-    EF_U8(0x0015f07du) = (uint8_t)((EF_U8(0x0015f07du) + 1u) & 7u);
+    g_serial_parity_index = (uint8_t)((g_serial_parity_index + 1u) & 7u);
 }
 
 /* 0xe10e0, 48 bytes. Byte 0x15f685 = 0, fill 0x80 bytes at 0x15f5fd with 0xff,
@@ -179,10 +179,10 @@ uint8_t flag_is_one_15f930(void)
 /* 0xe599c, 46 bytes. Copy words +0x41..+0x47 to 0x41ec08..0e. */
 void copy_record_words_e599c(ef_addr32 record)
 {
-    EF_U16(0x0041ec08u) = EF_U16(record + 0x41u);
-    EF_U16(0x0041ec0au) = EF_U16(record + 0x43u);
-    EF_U16(0x0041ec0cu) = EF_U16(record + 0x45u);
-    EF_U16(0x0041ec0eu) = EF_U16(record + 0x47u);
+    g_element_clip_x = EF_U16(record + 0x41u);
+    g_element_clip_y = EF_U16(record + 0x43u);
+    g_element_clip_w = EF_U16(record + 0x45u);
+    g_element_clip_h = EF_U16(record + 0x47u);
 }
 
 /* 0xe5870, 25 bytes. 0xe599c(record), then 0xe52a4(byte +0x10, 1); returns its AL result. */

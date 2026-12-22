@@ -13,7 +13,6 @@ extern double g_sink_height_before;
 extern double g_sink_factor_load;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_sink_warning_active;
 #endif
 
 static void update_approach_control(void)

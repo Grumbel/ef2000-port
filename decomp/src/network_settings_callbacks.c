@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_structs/widget_links.h"
 
 /* 0x335c0, 89 bytes. EAX=widget; both setup calls preserve its saved EDX.
@@ -16,7 +17,7 @@ void net_new_baud_335c0(ef_addr32 widget)
                         ef_guest_address(&parsed)) != 1 ||
         parsed < 1 || parsed > 4)
         parsed = 0;
-    EF_U8(0x0015f07fu) = (uint8_t)((uint32_t)parsed - 1u);
+    g_serial_port_index = (uint8_t)((uint32_t)parsed - 1u);
     write_settings_file_a2bdc();
     refresh_network_controls_33630();
 }

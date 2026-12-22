@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xbc1d3, 180 bytes. EAX mode -> EAX flags, six registers preserved,
  * plain RET. Sole caller bc291 retains EDX mode and ECX stream. */
@@ -23,7 +24,7 @@ uint32_t parse_open_mode_bc1d3(ef_addr32 mode)
         suffix = text[2];
         if (suffix == 'b')
             flags = 0x43u;
-        else if (suffix != 't' && EF_U32(0x0016062du) == 0x200u)
+        else if (suffix != 't' && g_default_file_translation_mode == 0x200u)
             flags = 0x43u;
     } else if (text[1] == 'b') {
         flags = 0x40u;
@@ -32,7 +33,7 @@ uint32_t parse_open_mode_bc1d3(ef_addr32 mode)
     } else if (text[1] == 't') {
         if (text[2] == '+')
             flags = 3u;
-    } else if (EF_U32(0x0016062du) == 0x200u) {
+    } else if (g_default_file_translation_mode == 0x200u) {
         flags = 0x40u;
     }
     if (first == 'w')

@@ -11,8 +11,8 @@
 void fill_rect_clipped_c91c8(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1)
 {
     uint32_t c = colour & 0xffffu;
-    uint32_t width = EF_U32(0x0015b744u);
-    uint32_t height = EF_U32(0x0015b748u);
+    uint32_t width = g_video_width;
+    uint32_t height = g_video_height;
     if ((int32_t)c <= 0x10)
         c = EF_U8(0x0013793cu + c);
     c &= 0xffu;

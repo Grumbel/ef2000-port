@@ -10,10 +10,10 @@
 /* 0xaafe8, 120 bytes. Find a node in the nested group lists; report its index and group index. */
 uint32_t find_node_position_aafe8(ef_addr32 out_index, ef_addr32 out_group, ef_addr32 target)
 {
-    ef_addr32 group = EF_U32(0x00419200u);
+    ef_addr32 group = g_parser_group_head;
     int16_t group_index = 0;
 
-    while ((int32_t)group_index < (int32_t)EF_U16(0x004194c2u)) {
+    while ((int32_t)group_index < (int32_t)g_parser_group_count) {
         ef_addr32 node = EF_U32(group + 8u);
         int16_t i = 0;
 

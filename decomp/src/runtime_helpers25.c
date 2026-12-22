@@ -17,12 +17,12 @@
 uint32_t find_table_entry_dead0(uint32_t stack_key)
 {
     int16_t i = 1;
-    int16_t count = (int16_t)EF_U16(0x0015eea0u);
+    int16_t count = (int16_t)(uint16_t)g_shape_count;
 
     if (i < count) {
         do {
             if ((int16_t)stack_key == (int16_t)EF_U16(0x00428090u + (uint32_t)((int32_t)i * 2)))
-                return EF_U32(EF_U32(0x00428860u) + (uint32_t)((int32_t)i * 4));
+                return EF_U32(g_shape_names + (uint32_t)((int32_t)i * 4));
             i++;
         } while (i < count);
     }
@@ -33,23 +33,23 @@ uint32_t find_table_entry_dead0(uint32_t stack_key)
 /* 0xe1130, 43 bytes. Wait for the given ticks or until the abort bit 0x80 is set. */
 void wait_ticks_or_key_e1130(uint32_t ticks)
 {
-    uint32_t end = (ticks & 0xffffu) + guest_callptr0_ret_x(EF_U32(0x0015b620u));
+    uint32_t end = (ticks & 0xffffu) + guest_callptr0_ret_x(g_clock_callback);
 
     do {
         if ((EF_U8(0x0015eed4u) & 0x80u) != 0)
             break;
-    } while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) < end);
+    } while (guest_callptr0_ret_x(g_clock_callback) < end);
 }
 
 /* 0xe115c, 53 bytes. Wait for the given ticks or until the input poll reports a press. */
 void wait_ticks_or_press_e115c(uint32_t ticks)
 {
-    uint32_t end = (ticks & 0xffffu) + guest_callptr0_ret_x(EF_U32(0x0015b620u));
+    uint32_t end = (ticks & 0xffffu) + guest_callptr0_ret_x(g_clock_callback);
 
     do {
         if ((guest_fn_e0b10(0x001905f8u) & 0xffu) != 0)
             break;
-    } while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) < end);
+    } while (guest_callptr0_ret_x(g_clock_callback) < end);
     guest_fn_e1110(3);
 }
 
@@ -216,10 +216,10 @@ void install_exit_handler_ea470(uint32_t mode)
 /* 0xeaab0, 65 bytes. Open the data file and read its 0x306-byte header. */
 void open_data_file_eaab0(void)
 {
-    EF_U32(0x00160644u) = guest_fn_9ccb8(0x004644f0u);
-    if (EF_U32(0x00160644u) == 0xffffffffu)
+    g_data_playback_file_context = guest_fn_9ccb8(0x004644f0u);
+    if (g_data_playback_file_context == 0xffffffffu)
         guest_report_parser_enum_error(0x00191550u, 0x004644f0u, 0);
-    guest_fn_9cde8(0x00484160u, 0x306u, EF_U32(0x00160644u));
+    guest_fn_9cde8(0x00484160u, 0x306u, g_data_playback_file_context);
 }
 
 /* 0xeaaf4, 79 bytes. Read the data file's size-prefixed block into 0x474368. */
@@ -230,12 +230,12 @@ void read_data_block_eaaf4(void)
 #ifdef EF_DECOMP_NATIVE
     ef_addr32 cell = native_playback_size_cell;
     EF_U32(cell) = size;
-    guest_fn_9cde8(cell, 4u, EF_U32(0x00160644u));
+    guest_fn_9cde8(cell, 4u, g_data_playback_file_context);
     size = EF_U32(cell);
 #else
-    guest_fn_9cde8(ef_guest_address(&size), 4u, EF_U32(0x00160644u));
+    guest_fn_9cde8(ef_guest_address(&size), 4u, g_data_playback_file_context);
 #endif
     if (size > 0xfde8u)
         ui_report_missing_record(0x00191568u);
-    guest_fn_9cde8(0x00474368u, size, EF_U32(0x00160644u));
+    guest_fn_9cde8(0x00474368u, size, g_data_playback_file_context);
 }

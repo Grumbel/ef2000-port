@@ -164,7 +164,7 @@ double pow_b3fec(double x, double y)
         memcpy(py, &p, 8);
         memcpy(yb, &y, 8);
         /* ORIGINAL BUG: the second dword of the product is read from the saved EDI slot instead of the product's high word; 0 is passed here. */
-        guest_callptr7_x(EF_U32(0x00132a74u), 0x0018e830u, EF_U32(0x0041f380u), EF_U32(0x0041f384u), yb[0], yb[1], 0u, py[0]);
+        guest_callptr7_x(g_gui_error_hook, 0x0018e830u, EF_U32(0x0041f380u), EF_U32(0x0041f384u), yb[0], yb[1], 0u, py[0]);
     }
     return guest_fn_dcb96_x(p);
 }
@@ -182,10 +182,10 @@ double falloff_11bbdc(double a0, double a1)
 void project_triple_11c484(uint32_t dst, uint32_t src)
 {
     double t = tan_b45fa(EF_F64(src + 0x58u));
-    double v = (EF_F64(src + 0x50u) - EF_F64(src + 0x48u) * t) / (1.0 + square_double_b3fd0(t)) - EF_F64(0x00433080u);
+    double v = (EF_F64(src + 0x50u) - EF_F64(src + 0x48u) * t) / (1.0 + square_double_b3fd0(t)) - g_contact_body_origin[2];
     EF_F64(dst + 0x10u) = v;
-    EF_F64(dst + 8u) = (-v) * tan_b45fa(EF_F64(src + 0x58u)) - EF_F64(0x00433078u);
-    EF_F64(dst) = EF_F64(src + 0x40u) - EF_F64(0x00433070u);
+    EF_F64(dst + 8u) = (-v) * tan_b45fa(EF_F64(src + 0x58u)) - g_contact_body_origin[1];
+    EF_F64(dst) = EF_F64(src + 0x40u) - g_contact_body_origin[0];
 }
 
 /* 0xf8250, 19 bytes (ret 8). Degrees to radians with the game's constants
@@ -249,8 +249,8 @@ double sqrt_branch_11af14(double a)
 /* 0x1198ec, 75 bytes. Combine the double globals: 0x432a70 = g[432ae0] * g[432948] * g[432908] + g[432c48] * g[432ac8]; 0x432b38 = g[432da0] * g[1956b4] * g[432278] * g[433058] * 0x432a70. */
 void update_globals_1198ec(void)
 {
-    EF_F64(0x00432a70u) = EF_F64(0x00432ae0u) * EF_F64(0x00432948u) * EF_F64(0x00432908u) + EF_F64(0x00432c48u) * EF_F64(0x00432ac8u);
-    EF_F64(0x00432b38u) = EF_F64(0x00432da0u) * EF_F64(0x001956b4u) * EF_F64(0x00432278u) * EF_F64(0x00433058u) * EF_F64(0x00432a70u);
+    EF_F64(0x00432a70u) = EF_F64(0x00432ae0u) * g_control_lateral_demand * g_control_lateral_response + g_control_coupling * EF_F64(0x00432ac8u);
+    EF_F64(0x00432b38u) = g_control_dynamic_pressure * EF_F64(0x001956b4u) * g_control_air_density * g_control_reference_area * EF_F64(0x00432a70u);
 }
 
 /* 0x11016c, 82 bytes. Pentium FDIV bug probe: when the CPU level 0x13719d is at least 3, compute 4195835 - (4195835 / 3145727) * 3145727 and set bit 0 of 0x1631f0 (use the FPU emulation) when the residue exceeds the constant at 0x1952cc. */

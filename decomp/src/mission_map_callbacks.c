@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* For each callback, check the original call sites and use the named
  * declaration that matches the callee's registers and stack arguments.
@@ -14,8 +15,8 @@ void mp_cycle_map_4c610(void)
 {
     uint16_t mode = EF_U16(0x12656au);
 
-    EF_U8(0x12654cu) = 1u;
-    EF_U8(0x1a54f3u) = 1u;
+    g_map_markers_changed = 1u;
+    g_target_list_changed = 1u;
     EF_U16(0x12656au) = (uint16_t)(1u - mode);
 }
 
@@ -23,11 +24,11 @@ void mp_cycle_map_4c610(void)
 void mp_zoom_in_map_4bc40(ef_addr32 widget)
 {
     /* Each original CMP loads the byte again after a possible callback. */
-    if (EF_U8(0x1a53dcu) == 1u)
+    if (g_ui_alternate_message == 1u)
         update_marker_4bc80(widget);
-    if (EF_U8(0x1a53dcu) == 2u)
+    if (g_ui_alternate_message == 2u)
         check_flags_4be88(widget);
-    if (EF_U8(0x1a53dcu) == 4u)
+    if (g_ui_alternate_message == 4u)
         adjust_route_view_4dcd8(widget);
 }
 
@@ -35,10 +36,10 @@ void mp_zoom_in_map_4bc40(ef_addr32 widget)
 /* The widget arrives in EAX, but neither this body nor mpMapSelect reads it. */
 void mp_redraw_map_4bec0(void)
 {
-    if (EF_U8(0x1a54f3u) || EF_U8(0x1a559eu)) {
+    if (g_target_list_changed || EF_U8(0x1a559eu)) {
         draw_active_marker_e5088();
         mp_map_select_4bef0();
-        EF_U8(0x1a54f3u) = 0u;
+        g_target_list_changed = 0u;
     }
 }
 
@@ -47,7 +48,7 @@ void mp_map_select_4bef0(void)
 {
     /* Original EBX/EAX/EDX: 137960, 137980, 137988. */
     draw_map_layers_4bf1c(0x137980u, 0x137988u, 0x137960u);
-    if (EF_U8(0x1a53dcu) == 4u)
+    if (g_ui_alternate_message == 4u)
         draw_route_overlay_4e360();
 }
 
@@ -55,8 +56,8 @@ static void increment_three_way_flag(uint32_t address)
 {
     uint8_t value = EF_U8(address);
 
-    EF_U8(0x12654cu) = 1u;
-    EF_U8(0x1a54f3u) = 1u;
+    g_map_markers_changed = 1u;
+    g_target_list_changed = 1u;
     value = (uint8_t)(value + 1u);
     EF_U8(address) = value;
     if (value == 3u)
@@ -82,21 +83,21 @@ void mp_clear_wp_route_4dae8(void)
     uint8_t index;
     uint8_t item;
     ef_addr32 node;
-    if (EF_U8(0x1a5532u) == 0u) {
+    if (g_tactical_reset_mode == 0u) {
         update_dialog_bindings(0x132351u, 0x132373u);
         return;
     }
-    if (EF_U32(0x1a54f6u) == 0u)
+    if (g_assignment_selected_record == 0u)
         return;
-    index = EF_U8(0x1a5598u);
+    index = g_tactical_low_flag;
     item = EF_U8(0x1a5544u + index);
     if (item == 0xffu)
         return;
-    EF_U8(0x1a5540u) = item;
+    g_assignment_current_byte = item;
     node = find_named_or_abort_a46cc(0x184b1cu);
     clear_children_dirty(node);
     /* Clearing the children can change the selection. */
-    index = EF_U8(0x1a5598u);
+    index = g_tactical_low_flag;
     enable_widget_a72d8(EF_U32(0x1a5558u + 4u * index));
 }
 
@@ -105,13 +106,13 @@ void mp_clear_wp_route_4dae8(void)
 void mp_redraw_wp_heights_4e768(void)
 {
     uint32_t i;
-    EF_U8(0x1a54f3u) = 1u;
+    g_target_list_changed = 1u;
     for (i = 1u; i < 25u; ++i) {
         EF_U8(0x1a5672u + i) = 0x11u;
         EF_U32(0x1a560au + i * 4u) = 1000u;
     }
-    EF_U8(0x1a559fu) = 1u;
-    EF_U8(0x1a5708u) = 0u;
+    g_route_selected_slot = 1u;
+    g_tactical_status_changed = 0u;
     EF_U8(0x1a5709u) = 0u;
     update_counter_widget_4e7b8(0u);
 }
@@ -128,9 +129,9 @@ uint32_t mp_inc_speed_4eb78(void)
  * then checks against 900. This deliberately retains the wrap behavior. */
 void mp_dec_speed_4ec14(void)
 {
-    uint16_t speed = (uint16_t)(EF_U16(0x1a56f4u) + 60u);
-    EF_U16(0x1a56f4u) = speed;
+    uint16_t speed = (uint16_t)(g_route_speed + 60u);
+    g_route_speed = speed;
     if (speed > 900u)
-        EF_U16(0x1a56f4u) = 900u;
+        g_route_speed = 900u;
     update_route_summary_4ec70();
 }

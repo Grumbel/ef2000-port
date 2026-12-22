@@ -36,31 +36,31 @@ void refresh_selection_frame_8bb50(void)
     copy_selected_object();
     run_grid_unit_passes_8dd48();
     guest_fn_90828_w();
-    if (EF_U16(0x00198444u) != 0) {
-        if (EF_U8(0x00127da4u) == EF_U8(0x0012583au) || EF_U8(0x001a666bu) == 0)
+    if ((uint16_t)g_render_feature_enabled != 0) {
+        if (g_external_grid_marked_count == g_external_grid_count || g_world_grid_marker == 0)
             guest_fn_8f644(EF_S32(0x00198440u) >> 16);
     }
-    if (EF_U8(0x00127da9u) != 0) {
-        uint8_t i = EF_U8(0x001a666bu);
+    if (g_world_grid_mode != 0) {
+        uint8_t i = g_world_grid_marker;
         uint32_t base = (uint32_t)i * 27u + 0x001a5c33u;
         uint32_t k;
 
         for (k = 0; k < 6; k++)
             EF_U32(base + k * 4u) = EF_U32(0x001a3020u + k * 4u);
-        if (i == 0 && EF_U8(0x00127da4u) < EF_U8(0x0012583au))
+        if (i == 0 && g_external_grid_marked_count < g_external_grid_count)
             guest_fn_7eccc_w();
-        if (EF_U8(0x001f9010u) != 0 && EF_U8(0x001a666bu) == 0) {
+        if (g_message_filter != 0 && g_world_grid_marker == 0) {
             guest_fn_7e8c0_w(0x7080u);
-            EF_U8(0x001f9010u) = 0;
+            g_message_filter = 0;
         }
         if (EF_U8(0x0019bc02u) != 0) {
             guest_fn_7e7e0_w(0, 0);
-            EF_U8(0x001f9010u) = 0;
+            g_message_filter = 0;
         }
     }
-    if (EF_U8(0x00127da9u) == 0 && EF_U8(0x001f9010u) != 0) {
+    if (g_world_grid_mode == 0 && g_message_filter != 0) {
         guest_fn_7e8c0_w(0x7080u);
-        EF_U8(0x001f9010u) = 0;
+        g_message_filter = 0;
     }
 }
 
@@ -75,19 +75,19 @@ void aim_scene_at_station_93060(void)
     idx = EF_S32(0x0019bb5cu) >> 16;
     if (idx == 0xff)
         return;
-    rec = EF_U32(0x0019bb58u) + (uint32_t)idx * 0xcau;
+    rec = g_world_grid_base + (uint32_t)idx * 0xcau;
     if (EF_U8(0x0012dc34u) >= EF_U8(rec + 0x4fu))
         guest_fn_92ffc_w();
-    rec = EF_U32(0x0019bb58u) + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
+    rec = g_world_grid_base + (uint32_t)(EF_S32(0x0019bb5cu) >> 16) * 0xcau;
     obj = guest_fn_7489c(EF_S32(rec + (uint32_t)EF_U8(0x0012dc34u) * 2u + 0x4eu) >> 16);
     if (obj == 0) {
-        EF_U16(0x0021449cu) = 1;
-        EF_U8(0x0012db9eu) = EF_U8(0x00214486u);
+        g_scene_change_pending = 1;
+        g_scene_control_code = EF_U8(0x00214486u);
         return;
     }
-    EF_U32(0x0021446cu) = EF_U32(obj);
-    EF_U32(0x00214470u) = EF_U32(obj + 4u);
-    EF_U32(0x00214474u) = EF_U32(obj + 8u);
+    g_scene_camera_position[0] = EF_U32(obj);
+    g_scene_camera_position[1] = EF_U32(obj + 4u);
+    g_scene_camera_position[2] = EF_U32(obj + 8u);
     initialize_scene_angle_record(0x00214378u);
     update_scene_angle_first(0x00214378u, EF_U16(obj + 0xeu));
     if (EF_U8(0x0021454bu) != 0) {
@@ -95,7 +95,7 @@ void aim_scene_at_station_93060(void)
         update_scene_angle_third(0x00214378u, EF_U16(obj + 0x10u));
     }
     if (scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16) != 0)
-        EF_U16(0x0021448au) = (uint16_t)scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16);
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16);
     guest_fn_9357c();
 }
 
@@ -104,25 +104,25 @@ void setup_scene_camera_95ae0(void)
 {
     ef_addr32 p;
 
-    EF_U16(0x0012dba0u) = 7;
+    g_scene_update_latch = 7;
     p = EF_U32(0x0020f15cu);
     if (p == 0) {
-        EF_U16(0x0012dba0u) = 0x14;
+        g_scene_update_latch = 0x14;
         initialize_scene_angle_record(0x0012dbecu);
-        EF_U16(0x0021449cu) = 1;
-        EF_U8(0x0012db9eu) = 0x3d;
+        g_scene_change_pending = 1;
+        g_scene_control_code = 0x3d;
         return;
     }
-    EF_U16(0x00214464u) = 0x2000;
-    EF_U16(0x00214466u) = 0;
-    EF_U32(0x00214338u) = EF_U32(p + 0x30u);
+    g_scene_follow_angles[0] = 0x2000;
+    g_scene_follow_angles[1] = 0;
+    g_scene_follow_object = EF_U32(p + 0x30u);
     EF_U16(0x00214468u) = 0;
-    EF_U32(0x00214320u) = EF_U32(p);
-    EF_U16(0x0012dc88u) = 0xc8;
-    EF_U32(0x00214328u) = EF_U32(p + 8u);
-    EF_U32(0x00214324u) = EF_U32(p + 4u);
+    g_scene_start_position[0] = EF_U32(p);
+    g_scene_intro_timer = 0xc8;
+    g_scene_start_position[2] = EF_U32(p + 8u);
+    g_scene_start_position[1] = EF_U32(p + 4u);
     EF_U32(0x0021433cu) = 0xa00u;
-    EF_U16(0x00214492u) = 1;
+    g_scene_event_armed = 1;
     initialize_scene_angle_record(0x00214378u);
     update_scene_angle_first(0x00214378u, EF_U16(EF_U32(0x0020f15cu) + 0xeu));
     update_scene_angle_second(0x00214378u, EF_U16(EF_U32(0x0020f15cu) + 0xcu));

@@ -39,7 +39,7 @@ void clear_dword_12db5c(void)
 /* 0x8bdd4, 11 bytes. */
 void copy_dword_20f420_to_132ad4(void)
 {
-    EF_U32(0x00132ad4u) = EF_U32(0x0020f420u);
+    g_page_point_request_hook = EF_U32(0x0020f420u);
 }
 
 /* 0x8f5d8, 26 bytes. If guest check 0x8c09c(record, value) is nonzero and
@@ -60,15 +60,15 @@ void clear_matching_link_b(ef_addr32 record, uint32_t value)
 /* 0x91238, 33 bytes. Byte 0x12db9e = 0x35, word 0x21449c = 1, 0xd0b68(0x12dbec). */
 void begin_mode_35(void)
 {
-    EF_U8(0x0012db9eu) = 0x35;
-    EF_U16(0x0021449cu) = 1;
+    g_scene_control_code = 0x35;
+    g_scene_change_pending = 1;
     guest_runtime_acquire(0x0012dbecu);
 }
 
 /* 0x919b8, 25 bytes. If mode byte 0x12db9e is 0x36 call 0xdc334(1, 1). */
 void end_mode_36(void)
 {
-    if (EF_U8(0x0012db9eu) == 0x36)
+    if (g_scene_control_code == 0x36)
         guest_mode_36_hook(1, 1);
 }
 
@@ -83,7 +83,7 @@ uint32_t length_squared_word_triple(int16_t x, int16_t y, int16_t z)
 /* 0x91c34, 17 bytes. AL = word 0x2144ae != word 0x2144ac. */
 uint8_t scene_words_differ(void)
 {
-    return (uint8_t)(EF_U16(0x002144aeu) != EF_U16(0x002144acu));
+    return (uint8_t)((uint16_t)g_scene_event_counters.secondary != (uint16_t)g_scene_event_counters.count);
 }
 
 /* 0x94948, 11 bytes. Forward record and its dword +0x30 to 0x9457c. */
@@ -95,9 +95,9 @@ uint32_t forward_record_field_30(ef_addr32 record)
 /* 0x94ce8, 31 bytes. Clear three words 0x12dba2/a4/a6 then call 0x94a74. */
 void reset_scene_words_and_update(void)
 {
-    EF_U16(0x0012dba6u) = 0;
-    EF_U16(0x0012dba4u) = 0;
-    EF_U16(0x0012dba2u) = 0;
+    g_view_offset[2] = 0;
+    g_view_offset[1] = 0;
+    g_view_offset[0] = 0;
     update_tracked_camera_94a74();
 }
 
@@ -108,7 +108,7 @@ void select_scene_object(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object((int16_t)(EF_S32(0x0021449eu) >> 16));
     if (object != 0) {
-        EF_U32(0x00214458u) = object;
+        g_scene_subject = object;
         guest_scene_apply();
     }
     request_scene_refresh();
@@ -126,7 +126,7 @@ uint32_t reset_record_range(ef_addr32 record, uint32_t count)
 uint32_t sample_tick_counter(void)
 {
     guest_tick_sample();
-    return EF_U32(0x00197c14u);
+    return g_runtime_current_tick;
 }
 
 /* 0x97f70, 21 bytes. Result of 0x9c858, or 0x18acb0 when it returns 0. */
@@ -142,15 +142,15 @@ uint32_t pointer_or_default(void)
  * 0x12dd98; otherwise return (EAX left as the caller's). */
 void forward_if_enabled(void)
 {
-    if (EF_U8(0x00420a72u) != 0)
-        guest_forward_value(EF_U32(0x0012dd98u));
+    if (g_ui_status_flag_c != 0)
+        guest_forward_value(g_sound_slot_records);
 }
 
 /* 0x98558, 27 bytes. Install allocator entry 0x9850c at 0x12dd9c and
  * pool top 0x1f4000 at 0x408580. */
 void install_allocator_hooks(void)
 {
-    EF_U32(0x0012dd9cu) = 0x0009850cu;
+    g_allocation_callback = 0x0009850cu;
     EF_U32(0x00408580u) = 0x001f4000u;
 }
 

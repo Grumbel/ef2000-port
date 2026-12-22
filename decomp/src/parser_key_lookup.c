@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 static uint32_t signed_key_index(uint16_t index)
 {
@@ -23,13 +24,13 @@ ef_addr32 lookup_key_a7ec4(ef_addr32 name)
     while (guest_compare_parser_token(name,
                0x00419218u + signed_key_index(index) * 21u) != 0)
         index++;
-    if ((int16_t)index >= EF_S16(0x004194c4u)) {
-        if (EF_U8(0x001371f9u) == 0u)
+    if ((int16_t)index >= g_parser_variable_count) {
+        if (g_script_condition_automatic == 0u)
             return 0x001371e8u;
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x0018d584u, name);
+        guest_callptr2_x(g_gui_error_hook, 0x0018d584u, name);
     }
     if (EF_U8(0x0041948eu + signed_key_index(index)) != 0u)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x0018d5acu, name);
+        guest_callptr2_x(g_gui_error_hook, 0x0018d5acu, name);
     return 0x00418708u + signed_key_index(index) * 4u;
 }
 
@@ -48,19 +49,19 @@ ef_addr32 find_key_checked_a7f64(ef_addr32 name)
                 0x00419218u + signed_key_index(index) * 21u) == 0)
             break;
         /* The comparison happens before the bound check, even at count. */
-        if ((int16_t)index >= EF_S16(0x004194c4u))
+        if ((int16_t)index >= g_parser_variable_count)
             break;
         index++;
     }
-    if ((int16_t)index >= EF_S16(0x004194c4u)) {
-        if (EF_U8(0x001371f9u) == 0u)
+    if ((int16_t)index >= g_parser_variable_count) {
+        if (g_script_condition_automatic == 0u)
             return 0x001371d8u;
         guest_sprintf_a4342(text, 0x0018d5dcu, name);
-        guest_callptr1_x(EF_U32(0x00132a74u), text);
+        guest_callptr1_x(g_gui_error_hook, text);
     }
     if (EF_U8(0x0041948eu + signed_key_index(index)) != 1u) {
         guest_sprintf_a4342(text, 0x0018d604u, name);
-        guest_callptr1_x(EF_U32(0x00132a74u), text);
+        guest_callptr1_x(g_gui_error_hook, text);
     }
     /* ORIGINAL BUG: returning error callbacks still permit this access. */
     return EF_U32(0x00418708u + signed_key_index(index) * 4u);

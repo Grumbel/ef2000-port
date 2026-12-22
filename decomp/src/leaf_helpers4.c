@@ -14,13 +14,13 @@ void reset_menu_page_5f634(void)
 
     guest_fn_5e658_w();
     index = (uint32_t)(EF_S32(0x0012813eu) >> 16);
-    EF_U32(0x001a820cu) = 0;
-    EF_U8(0x00128148u) = EF_U8(index * 2u + 0x00128142u);
-    EF_U32(0x001a8224u) = 0;
+    g_tactical_target = 0;
+    g_tactical_marker_code = EF_U8(index * 2u + 0x00128142u);
+    g_tactical_tracked = 0;
     layout_menu_ring_5e4c4(0, 0, 0x1e, 0x41, 0u, 3);
-    EF_U8(0x0012814cu) = 3;
-    EF_U8(0x001a6d1eu) = 0;
-    EF_U8(0x001a3637u) = 0;
+    g_cockpit_mode = 3;
+    g_info_cockpit_mode = 0;
+    g_cockpit_tracking_active = 0;
     guest_fn_5ea64_w();
     guest_fn_86920_w();
 }
@@ -32,7 +32,7 @@ uint8_t apply_step_6e390(uint8_t a, uint8_t b)
 
     if (guest_fn_6e320_w(a, b) == 0)
         return 0;
-    k = (EF_U8(EF_U32(0x001f71bcu) + 0x16cu) == 0xf) ? 0.05 : 0.2;
+    k = (EF_U8(g_current_object + 0x16cu) == 0xf) ? 0.05 : 0.2;
     update_chase_camera_6e3e0(0.2, k);
     return 1;
 }
@@ -42,13 +42,13 @@ void select_page_handler_81110(void)
 {
     EF_U32(0x0015bac8u) = 0x001327d8u;
     if (guest_fn_d6e58_w() != 0) {
-        EF_U8(0x0015bac6u) = 0;
-        EF_U8(0x0015bac7u) = 0;
+        g_mode_input_enabled_a = 0;
+        g_mode_input_enabled_b = 0;
         guest_fn_82e40_w();
         return;
     }
     guest_fn_7fe8c_w();
-    if (EF_U8(0x0012b104u) == 0) {
+    if (g_mode_output_b == 0) {
         guest_fn_810d0_w(1);
         guest_fn_810f4_w(0);
     }
@@ -57,12 +57,12 @@ void select_page_handler_81110(void)
 /* 0x83b50, 73 bytes. Advance the page counter by 3 or 1 depending on a flag bit. */
 void advance_page_counter_83b50(void)
 {
-    uint8_t before = EF_U8(0x0015912eu);
+    uint8_t before = g_view_page_counter;
     uint16_t step = ((EF_U16(0x001fcbe2u) & 1) == 1) ? 3 : 1;
 
-    EF_U8(0x001fcc48u) = before;
+    g_saved_view_page_counter = before;
     EF_U16(0x001fcbe0u) = step;
-    EF_U8(0x0015912eu) = (uint8_t)(before + step);
+    g_view_page_counter = (uint8_t)(before + step);
     set_view_shift_dc334(step, step);
 }
 
@@ -71,7 +71,7 @@ uint8_t refresh_panel_84544(void)
 {
     center_view_842b4();
     update_ui_composite();
-    if ((EF_U16(0x001fcbd0u) != 0 || EF_U16(0x001fcbd2u) != 0)
+    if (((uint16_t)g_cursor_screen_shift_x != 0 || (uint16_t)g_cursor_screen_shift_y != 0)
         && shift_cursor_ray_834e8(EF_S32(0x001fcc3cu) >> 16, EF_S32(0x001fcc3eu) >> 16) != 0) {
         center_view_842b4();
         update_ui_composite();
@@ -109,10 +109,10 @@ void request_status_string_a3280(uint16_t index)
     uint16_t saved;
 
     EF_U16(0x00137160u) = index;
-    saved = EF_U16(0x001357d6u);
+    saved = g_comms_initial_clock_dx;
     copy_string_9d749(0x00137162u, EF_U32(0x001368bcu + (uint32_t)index * 4u));
     update_frame_delta_a4138();
-    EF_U16(0x001357d6u) = saved;
+    g_comms_initial_clock_dx = saved;
     issue_request_a3e50(0x00137158u, 0x1b, 2);
 }
 
@@ -133,7 +133,7 @@ void run_pending_callbacks_a5abc(void)
 {
     uint32_t i;
 
-    for (i = 1; i <= EF_U16(0x0041eed8u); i++) {
+    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
         ef_addr32 widget = EF_U32(0x0041edfcu + i * 4u);
 
         if (EF_U8(widget + 0x3bu) & 0x80) {
@@ -152,7 +152,7 @@ void step_list_cursor_a9490(ef_addr32 list, int16_t n)
     int16_t count;
     int16_t i;
 
-    if (EF_U8(0x001371ffu) != 0)
+    if (g_parser_state_1371ff != 0)
         EF_U16(list + 0x12u) = (uint16_t)(n + 1);
     count = (int16_t)(n * (int16_t)EF_U16(list + 6u));
     if (count > 0) {
@@ -162,9 +162,9 @@ void step_list_cursor_a9490(ef_addr32 list, int16_t n)
             node = EF_U32(node + 1u);
         } while (i < count);
     }
-    EF_U32(0x004191ecu) = node;
+    g_script_pending_branch = node;
     if (EF_U8(list + 0xcu) != 0) {
-        EF_U32(0x004191d4u) = EF_U32(EF_U32(0x004191dcu) + 1u);
+        EF_U32(0x004191d4u) = EF_U32(g_script_current_instruction + 1u);
         EF_U8(0x0041955fu) = 2;
     }
 }

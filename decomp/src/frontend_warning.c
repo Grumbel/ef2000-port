@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x4b1a4,75 bytes. No inputs; EAX scratch, six preserved registers,
  * plain RET. Original registry cgWarningOkClick. */
@@ -10,12 +11,12 @@ void gui_campaign_warning_ok_4b1a4(void)
 {
     int16_t difference;
 
-    if (EF_U8(0x00126576u) != 0u) {
+    if (g_campaign_step_state != 0u) {
         bind_dialog_values_4f388(0x00132202u, 0x00132223u);
         return;
     }
     difference = (int16_t)max_difference_50770();
-    if (difference < EF_S16(0x001357b0u)) {
+    if (difference < g_dialog_active_index_count) {
         bind_dialog_values_4f388(0x001321b7u, 0x001321d8u);
         return;
     }

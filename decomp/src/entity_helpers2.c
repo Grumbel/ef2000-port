@@ -10,20 +10,20 @@
 /* 0xb038c, 92 bytes. Random orientation words at 0x41f32e (mod 3), 0x41f32c (mod 360) and 0x41f32a (mod 46). */
 void randomize_orientation_b038c(void)
 {
-    EF_U16(0x0041f32eu) = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 3);
-    EF_U16(0x0041f32cu) = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 0x168);
-    EF_U16(0x0041f32au) = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 0x2e);
+    g_campaign_orientation_kind = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 3);
+    g_campaign_orientation_heading = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 0x168);
+    g_campaign_orientation_spread = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 0x2e);
 }
 
 /* 0xb0448, 136 bytes. As 0xb038c but offset by the previous values (high words of the neighbouring dwords). */
 void perturb_orientation_b0448(void)
 {
     int32_t value;
-    EF_U16(0x0041f32eu) = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 3);
+    g_campaign_orientation_kind = (uint16_t)((int32_t)(guest_fn_9c960() & 0xffffu) % 3);
     value = (int32_t)(guest_fn_9c960() & 0xffffu) % 0x2d + (EF_S32(0x0041f32au) >> 16);
-    EF_U16(0x0041f32cu) = (uint16_t)(value % 0x168);
+    g_campaign_orientation_heading = (uint16_t)(value % 0x168);
     value = (int32_t)(guest_fn_9c960() & 0xffffu) % 10 + (EF_S32(0x0041f328u) >> 16);
-    EF_U16(0x0041f32au) = (uint16_t)(value % 0x2d);
+    g_campaign_orientation_spread = (uint16_t)(value % 0x2d);
 }
 
 /* 0xb1740, 146 bytes. Free the sub-allocations of an object. */
@@ -46,7 +46,7 @@ void free_object_b1740(ef_addr32 object)
         guest_fn_cc768(EF_U32(object + 0x24u));
     if (EF_U32(object + 0x78u) != 0)
         guest_fn_cc768(EF_U32(object + 0x78u));
-    if (EF_U8(0x00125846u) != 3 && EF_U32(object + 0x74u) != 0)
+    if (g_frontend_connection_mode != 3 && EF_U32(object + 0x74u) != 0)
         guest_fn_cc768(EF_U32(object + 0x74u));
 }
 
@@ -124,7 +124,7 @@ uint32_t slot_type_is_special_bd490(uint8_t type, uint8_t flag)
 {
     if (type == 2 || type == 3 || type == 4 || type == 0x0c || type == 6 || type == 7 || type == 8 || type == 9)
         return 1;
-    return EF_U8(0x0012583au) > 4 && type == 0 && flag == 0;
+    return g_external_grid_count > 4 && type == 0 && flag == 0;
 }
 
 /* 0xbd5a8, 78 bytes. */

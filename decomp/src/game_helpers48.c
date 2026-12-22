@@ -17,13 +17,13 @@ void step_object_883cc(ef_addr32 object)
         return;
     }
     refresh_object_child_slot(object);
-    if (EF_U8(0x00127da9u) != 0 && (EF_U8(object + 0x67u) & 1u) == 0)
+    if (g_world_grid_mode != 0 && (EF_U8(object + 0x67u) & 1u) == 0)
         guest_fn_55aac(object);
     EF_U32(object + 0x1au) = EF_U32(object);
     EF_U32(object + 0x1eu) = EF_U32(object + 4u);
     EF_U32(object + 0x22u) = EF_U32(object + 8u);
     store_runtime_control_word(0x193);
-    EF_U8(0x0020f22fu) = 0;
+    g_preview_approach_phase = 0;
     if (original_record_selection_check(object) == 1)
         guest_callptr_eax_x(EF_U32(object + 0x3cu), object);
     store_runtime_control_word(0x194);
@@ -37,12 +37,12 @@ void step_objects_8846c(void)
 
     clear_input_state_block();
     reset_target_search();
-    object = EF_U32(EF_U32(0x0020f160u) + 0x34u);
-    if (object == EF_U32(0x0020f164u))
+    object = EF_U32(g_ui_linked_list_head + 0x34u);
+    if (object == g_ui_linked_list_sentinel)
         return;
     do {
         next = EF_U32(object + 0x34u);
-        if (EF_U8(0x00127da9u) != 0 && EF_U8(0x001a666bu) != EF_U8(object + 0x50u))
+        if (g_world_grid_mode != 0 && g_world_grid_marker != EF_U8(object + 0x50u))
             guest_fn_89e08(object);
         else
             step_object_883cc(object);
@@ -63,7 +63,7 @@ void step_objects_8846c(void)
             }
         }
         object = next;
-    } while (object != EF_U32(0x0020f164u));
+    } while (object != g_ui_linked_list_sentinel);
 }
 
 /* 0x8cc40, 171 bytes. Set a unit's base speed from its type and add 2 when the trigger fires. */
@@ -77,12 +77,12 @@ void set_unit_speed_8cc40(int16_t unit_id)
     speed = EF_U8(0x00128647u + (uint32_t)EF_U8(unit + 0xe9u) * 0xe5u);
     EF_U8(unit + 0x140u) = speed;
     if (EF_U8(unit + 0x2au) == 0)
-        EF_U8(EF_U32(0x0019bb58u) + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) = speed;
+        EF_U8(g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) = speed;
     if ((guest_fn_2949c((int32_t)unit_id, 0x23u) & 0xffu) != 0xffu) {
         EF_U8(unit + 0x140u) = (uint8_t)(EF_U8(unit + 0x140u) + 2u);
         if (EF_U8(unit + 0x2au) == 0)
-            EF_U8(EF_U32(0x0019bb58u) + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) =
-                (uint8_t)(EF_U8(EF_U32(0x0019bb58u) + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) + 2u);
+            EF_U8(g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) =
+                (uint8_t)(EF_U8(g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) + 2u);
     }
 }
 
@@ -94,9 +94,9 @@ void check_cell_trigger_8d030(void)
     uint32_t cell;
     uint32_t value;
 
-    if (EF_U16(0x001f88e8u) != 0)
+    if (g_palette_in_cloud != 0)
         return;
-    unit = guest_fn_7489c((int32_t)EF_U32(0x001f71c8u) >> 16);
+    unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     if (unit == 0)
         return;
     if ((EF_U8(unit + 0x24u) & 4u) != 0 || (EF_U8(unit + 0x24u) & 8u) != 0 || EF_U8(unit + 0x18du) == 0)
@@ -107,5 +107,5 @@ void check_cell_trigger_8d030(void)
     cell = read_plane_cell(0, EF_S32(unit) >> 0x13, EF_S32(unit + 8u) >> 0x13);
     value = guest_fn_39744((int16_t)cell, (uint16_t)pos[0], (int16_t)((uint32_t)pos[1] >> 0), 0) & 0xffu;
     if (value >= 0x70 && value <= 0x8f)
-        guest_fn_8cd78((int32_t)EF_U32(0x001f71c8u) >> 16);
+        guest_fn_8cd78((int32_t)g_grid_secondary_selector >> 16);
 }

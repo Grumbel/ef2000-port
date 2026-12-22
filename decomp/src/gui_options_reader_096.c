@@ -4,6 +4,7 @@
 #include "ef_gui_options_096.h"
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_gui_report.h"
 
 #include <stdint.h>
@@ -47,14 +48,14 @@ void gui_options_read_command_f2d74(void)
 void format_global_option_line(void)
 {
 #ifdef EF_DECOMP_HOST_TEST
-    (void)gui_options_format_096(0x192c4cu, EF_U32(0x464390u),
-                                 EF_U16(0x16007cu), 0x464396u);
+    (void)gui_options_format_096(0x192c4cu, g_cfg_file_name,
+                                 g_cfg_line_number, 0x464396u);
 #elif defined(EF_DECOMP_NATIVE)
-    GUI_REPORT3(0x192c4cu, EF_U32(0x464390u), EF_U16(0x16007cu), 0x464396u);
+    GUI_REPORT3(0x192c4cu, g_cfg_file_name, g_cfg_line_number, 0x464396u);
 #else
     typedef void (EF_CDECL *GuiOptionFormatter)(ef_addr32, uint32_t,
                                                 uint32_t, ef_addr32);
-    GuiOptionFormatter formatter = (GuiOptionFormatter)(uintptr_t)EF_U32(0x132a74u);
-    formatter(0x192c4cu, EF_U32(0x464390u), EF_U16(0x16007cu), 0x464396u);
+    GuiOptionFormatter formatter = (GuiOptionFormatter)(uintptr_t)g_gui_error_hook;
+    formatter(0x192c4cu, g_cfg_file_name, g_cfg_line_number, 0x464396u);
 #endif
 }

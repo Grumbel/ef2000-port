@@ -41,10 +41,8 @@ extern ef_warning_lamp_sounds g_warning_lamp_sounds[];
 extern int16_t g_master_warning_delay;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_low_value_warning_latched;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_unit_warning_latched;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_warning_value;

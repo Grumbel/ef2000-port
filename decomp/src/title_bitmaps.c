@@ -11,22 +11,10 @@
 #define TITLE_WORDS 0x0041eab0u
 #define g_title_word_count EF_U16(0x0041eecau)
 #define g_registered_callback_count EF_U16(0x0041eeccu)
-#define g_selected_title_bitmap EF_U32(0x0041ec1cu)
-#define g_unselected_title_bitmap EF_U32(0x0041ec24u)
 #define g_ui_pointer_device_enabled EF_U8(0x0041f2e1u)
-#define g_optional_word_callback EF_U32(0x0041ed80u)
 #define g_title_lookup_hook EF_U32(0x0041ec20u)
 #define g_title_bitmap_bytes EF_U32(0x0041ec10u)
-#define g_title_theme EF_U8(0x0041f2dfu)
-#define g_title_initialized EF_U8(0x00137254u)
-#define g_title_state_flag EF_U8(0x00137255u)
-#define g_title_redraw_pending EF_U8(0x0013727du)
-#define g_title_selection_flag EF_U8(0x0041f2e3u)
 #define g_title_frame_state EF_U32(0x00137258u)
-#define g_selected_title_width EF_S16(0x0041eeb4u)
-#define g_selected_title_height EF_S16(0x0041eebeu)
-#define g_unselected_title_width EF_S16(0x0041eeb8u)
-#define g_unselected_title_height EF_S16(0x0041eebcu)
 #else
 #define TITLE_WORDS (ef_guest_address(g_title_words))
 typedef void (EF_CDECL *TitleErrorHandler)(ef_addr32);

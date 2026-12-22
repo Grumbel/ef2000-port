@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_heap_services.h"
 
 EF_STATIC_ASSERT(dpmi_result_handle_low_offset, offsetof(ef_heap_dpmi_result, handle_low) == 4);
@@ -66,9 +67,9 @@ ef_addr32 heap_alloc_mode1_10d689(uint32_t size)
         return address + 8u;
     }
     if ((EF_U16(0x4ddeeau) & 0xfff0u) != 0u)
-        EF_U32(0x4ddee8u) = 0xfffffu;
+        g_heap_dos_reservation_size = 0xfffffu;
     if (size > 0x10000u) return 0u;
-    reservation = ef_heap_allocate_dos((EF_U32(0x4ddee8u) >> 4) | 1u);
+    reservation = ef_heap_allocate_dos((g_heap_dos_reservation_size >> 4) | 1u);
     if ((reservation & 0x80000000u) != 0u) return 0u;
     selector = ef_heap_allocate_dos(size >> 4);
     /* Always release the temporary allocation before testing the second. */

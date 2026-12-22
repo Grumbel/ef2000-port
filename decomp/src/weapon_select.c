@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Keep the original FILD/FMUL result in ST0 without a double spill. */
 static double scale_weapon_rating(const int32_t *rating);
@@ -33,7 +34,7 @@ double pick_best_weapon_16bac(int32_t record_index, ef_addr32 kind_out,
     int32_t best = -1;
 
     for (slot_offset = 0u; slot_offset != 14u; slot_offset += 2u) {
-        id = EF_U16(EF_U32(0x0019bb58u) + record_offset + slot_offset + 80u);
+        id = EF_U16(g_world_grid_base + record_offset + slot_offset + 80u);
         if (id == 255u || id == 0u)
             continue;
         unit = guest_fn_7489c((int32_t)(int16_t)id);

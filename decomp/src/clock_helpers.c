@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
@@ -28,11 +29,11 @@ uint32_t read_ticks_e28e0(void)
 void remember_clock_a7d34(void)
 {
 #ifdef EF_DECOMP_NATIVE
-    if (EF_U32(0x0015b620u) != 0xe28e0u)
+    if (g_clock_callback != 0xe28e0u)
         native_menu_boundary(0xa7d34u);
-    EF_U32(0x0041915cu) = read_ticks_e28e0();
+    g_remembered_clock = read_ticks_e28e0();
 #else
-    EF_U32(0x0041915cu) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
+    g_remembered_clock = guest_callptr0_ret_x(g_clock_callback);
 #endif
 }
 
@@ -43,11 +44,11 @@ void wait_ticks_e1110(uint32_t ticks)
     uint32_t deadline;
     uint32_t now;
 
-    deadline = guest_callptr0_ret_x(EF_U32(0x0015b620u))
+    deadline = guest_callptr0_ret_x(g_clock_callback)
         + (ticks & 0xffffu);
     /* ORIGINAL BUG: plain unsigned deadline comparison across clock wrap.
      * Poll at least once, even for a zero delay; reload callback each time. */
     do {
-        now = guest_callptr0_ret_x(EF_U32(0x0015b620u));
+        now = guest_callptr0_ret_x(g_clock_callback);
     } while (now < deadline);
 }

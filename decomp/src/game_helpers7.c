@@ -15,7 +15,7 @@ uint32_t apply_slot_7dec(int16_t unit_id, uint8_t table, uint8_t index)
 
     if (unit == 0)
         return 0;
-    entry = EF_U32(0x001972e0u) + (uint32_t)table * 34u;
+    entry = g_route_roster + (uint32_t)table * 34u;
     return guest_fn_7d20(unit + 0x49u, EF_U32(entry + 0x16u) + (uint32_t)index * 56u);
 }
 
@@ -36,7 +36,7 @@ void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table)
     if (slot == 0xff)
         return;
     scaled_entry_point_7ca8(ef_guest_address(pos), table, slot);
-    entry = EF_U32(EF_U32(0x001972e0u) + (uint32_t)table * 34u + 0x1eu) + (uint32_t)slot * 25u;
+    entry = EF_U32(g_route_roster + (uint32_t)table * 34u + 0x1eu) + (uint32_t)slot * 25u;
     guest_fn_6d38c(unit_id, ef_guest_address(pos),
                    wrap_angle_b42f0(*(double *)ef_guest_memory_ptr(entry + 4u)), 0.0, 0.0, 0.0, -1.0, 0xc);
 }
@@ -61,17 +61,17 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
 
     if (unit == 0)
         return;
-    entry = EF_U32(0x001972e0u) + (uint32_t)table * 34u;
+    entry = g_route_roster + (uint32_t)table * 34u;
     for (i = 0; i < EF_U8(entry + 0x13u); i++)
         if (EF_U16(EF_U32(entry + 0x16u) + (uint32_t)i * 0x38u + 0x20u) == EF_U16(unit + 0x28u))
             slot = i;
-    if (EF_U8(0x00127da8u) != 0)
+    if (g_linked_session != 0)
         slot = 0;
     if (slot == 0xff)
         return;
 
     heading = sub_entry_value_81ec(table, slot);
-    entry = EF_U32(0x001972e0u) + (uint32_t)table * 34u;
+    entry = g_route_roster + (uint32_t)table * 34u;
     pos[0] = guest_fn_b4230(EF_S32(entry + 0xau) >> 16);
     pos[1] = guest_fn_b4230(EF_S32(entry + 6u) >> 16);
     cells = EF_U32(entry + 0x16u) + (uint32_t)slot * 0x38u;
@@ -92,7 +92,7 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
 /* 0x825c, 92 bytes. Find the first free slot of table al (0xfe if all are used, 0xff if none usable). */
 uint8_t find_free_slot_825c(uint8_t table)
 {
-    ef_addr32 entry = EF_U32(0x001972e0u) + (uint32_t)table * 34u;
+    ef_addr32 entry = g_route_roster + (uint32_t)table * 34u;
     uint32_t used = 0;
     uint32_t count = EF_U8(entry + 0x13u);
     uint32_t i;
@@ -125,7 +125,7 @@ uint8_t find_free_slot_825c(uint8_t table)
 
 static ef_addr32 table_slot(uint8_t table, uint8_t index)
 {
-    return EF_U32(EF_U32(0x001972e0u) + (uint32_t)table * 34u + 0x16u) + (uint32_t)index * 56u;
+    return EF_U32(g_route_roster + (uint32_t)table * 34u + 0x16u) + (uint32_t)index * 56u;
 }
 
 /* 0x8cc4, 648 bytes. Advance slot INDEX of table TABLE: mode-1 slots use
@@ -147,7 +147,7 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
         step_activity_slot_8654(table, index);
         return;
     }
-    unit = EF_U32(0x0019bb58u) + (uint32_t)(unit_id * 0xca);
+    unit = g_world_grid_base + (uint32_t)(unit_id * 0xca);
     if (EF_U8(unit + UNIT_ACTIVE) == 0) {
         if (EF_U8(unit + UNIT_KIND) != 0xb && EF_U8(unit + UNIT_KIND) != 7)
             EF_U16(slot + TSLOT_UNIT) = 0xff;
@@ -201,9 +201,9 @@ void update_table_slots_8f4c(uint8_t table)
     ef_addr32 entry;
     uint32_t i;
 
-    if (EF_U8(0x00127da9u) != 0 && EF_U8(0x001a666bu) != 0)
+    if (g_world_grid_mode != 0 && g_world_grid_marker != 0)
         return;
-    entry = EF_U32(0x001972e0u) + (uint32_t)table * 34u;
+    entry = g_route_roster + (uint32_t)table * 34u;
     for (i = 0; (int32_t)i < (int32_t)EF_U8(entry + 0x13u); i++)
         step_table_slot_8cc4(table, (uint8_t)i);
 }
@@ -214,7 +214,7 @@ void run_unit_slots_8f9c(int16_t unit_id)
     uint32_t offset;
 
     for (offset = 0; offset != 0xe; offset += 2u) {
-        ef_addr32 unit = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)unit_id * 0xca);
+        ef_addr32 unit = g_world_grid_base + (uint32_t)((int32_t)unit_id * 0xca);
 
         dispatch_unit_event_46254(0x899, EF_S16(unit + offset + 0x50u), 0x4f, 0, 0, 0);
     }
@@ -239,10 +239,10 @@ uint32_t find_entry_11770(uint32_t a, uint32_t b, uint32_t c)
 {
     int16_t i;
 
-    if (EF_U8(0x00132ac2u) != 0)
+    if (g_campaign_ended != 0)
         return 1;
-    for (i = 0; (int32_t)i < EF_S32(0x001379b0u); i++) {
-        ef_addr32 entry = EF_U32(0x001379bcu) + (uint32_t)((int32_t)i * 0x36);
+    for (i = 0; (int32_t)i < (int32_t)g_record_pool_active_count; i++) {
+        ef_addr32 entry = g_active_record_pool + (uint32_t)((int32_t)i * 0x36);
 
         if (EF_U16(entry + 0x16u) == (uint16_t)a && EF_U16(entry + 0x18u) == (uint16_t)b &&
             EF_U16(entry + 0x1au) == (uint16_t)c && EF_S16(entry + 0xcu) == 1)
@@ -254,7 +254,7 @@ uint32_t find_entry_11770(uint32_t a, uint32_t b, uint32_t c)
 /* 0x17538, 95 bytes. Take one charge from the first of the ten word slots that has one. */
 uint32_t take_charge_17538(int16_t index)
 {
-    ef_addr32 slot = EF_U32(0x001a14f8u) + (uint32_t)((int32_t)index * 69) + 0x28u;
+    ef_addr32 slot = g_external_grid_base + (uint32_t)((int32_t)index * 69) + 0x28u;
     uint32_t i;
 
     for (i = 0; i < 10; i++, slot += 2u) {
@@ -291,7 +291,7 @@ uint32_t point_in_box_1e1c0(ef_addr32 box, int32_t x, int32_t y, int32_t z)
 /* 0x1e684, 107 bytes. Age the twelve timers; those in state 0xe expire back to state 2. */
 void age_timers_1e684(void)
 {
-    uint16_t delta = EF_U16(0x00127d92u);
+    uint16_t delta = g_simulation_tick_step;
     int16_t i;
 
     for (i = 0; i < 12; i++) {
@@ -307,34 +307,34 @@ void age_timers_1e684(void)
             EF_U16(0x0019b0f8u + offset) = 0;
         }
     }
-    EF_U16(0x00127d92u) = delta;
+    g_simulation_tick_step = delta;
 }
 
 /* 0x1f8c4, 75 bytes. Pop the head of the queue at 0x19b0d0. */
 uint32_t queue_pop_1f8c4(void)
 {
-    int16_t count = EF_S16(0x0019b114u);
+    int16_t count = (int16_t)g_scroll_text_queue_count;
     uint32_t head = 0;
     int16_t i;
 
     if (count == 0) {
-        EF_U16(0x0019b114u) = 0;
+        g_scroll_text_queue_count = 0;
         return 0;
     }
     head = EF_U32(0x0019b0d0u);
-    EF_U32(0x001237f4u) = head;
+    g_scroll_last_text = head;
     for (i = 0; i < count; i++)
         EF_U32(0x0019b0d0u + (uint32_t)((int32_t)i * 4)) = EF_U32(0x0019b0d4u + (uint32_t)((int32_t)i * 4));
-    EF_U16(0x0019b114u) = (uint16_t)(count - 1);
+    g_scroll_text_queue_count = (uint16_t)(count - 1);
     return head;
 }
 
 /* 0x237c8, 48 bytes. Distance (approx_distance3_b39ec) of a vector from the origin at 0x21444c... */
 int32_t translate_and_call_237c8(ef_addr32 vector)
 {
-    return guest_fn_b39ec_q((int32_t)(EF_U32(vector) - EF_U32(0x0021444cu)),
-                            (int32_t)(EF_U32(vector + 4u) - EF_U32(0x00214448u)),
-                            (int32_t)(EF_U32(vector + 8u) - EF_U32(0x00214450u)));
+    return guest_fn_b39ec_q((int32_t)(EF_U32(vector) - g_scene_query_pair[0]),
+                            (int32_t)(EF_U32(vector + 4u) - (uint32_t)g_scene_gate_limit),
+                            (int32_t)(EF_U32(vector + 8u) - g_scene_query_pair[1]));
 }
 
 /* 0x266f8, 74 bytes. */
@@ -365,7 +365,7 @@ uint32_t max_magnitude_2888c(uint32_t a, uint32_t b, uint32_t c)
 /* 0x2b508, 79 bytes. */
 uint8_t try_assign_2b508(int16_t unit_id)
 {
-    ef_addr32 unit = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)unit_id * 0xca);
+    ef_addr32 unit = g_world_grid_base + (uint32_t)((int32_t)unit_id * 0xca);
     int16_t result = (int16_t)guest_fn_2c454(unit + 0x61u, EF_S16(unit + 0x15u), 5, 1);
 
     if (result == 0xff)
@@ -377,8 +377,8 @@ uint8_t try_assign_2b508(int16_t unit_id)
 /* 0x2bb64, 108 bytes. Find the unit linked to unit_id whose kind is 0xb, or 0xff. */
 uint32_t find_linked_unit_2bb64(int16_t unit_id)
 {
-    ef_addr32 units = EF_U32(0x0019bb58u);
-    ef_addr32 table = EF_U32(0x001fcb40u);
+    ef_addr32 units = g_world_grid_base;
+    ef_addr32 table = g_grid_adjacency_base;
     int16_t i;
 
     for (i = 0; i < 8; i++) {
@@ -401,7 +401,7 @@ void update_buttons_33e78(void)
     uint8_t flag = 1;
 
     guest_fn_33630();
-    if (EF_U8(0x0013578eu) == 4u)
+    if (g_comms_initialize_status == 4u)
         flag = 0;
     guest_fn_a73cc(button, 0x00182d78u, flag);
     guest_fn_a73cc(button, 0x00182d80u, (uint32_t)(flag ^ 1u));
@@ -452,9 +452,9 @@ int32_t count_live_38674(int16_t index)
     uint32_t count = 0;
     uint32_t i;
 
-    if (index >= (int16_t)EF_U16(0x001a1506u))
+    if (index >= (int16_t)(uint16_t)g_map_row_count)
         return 0;
-    slot = EF_U32(0x001a14f8u) + (uint32_t)((int32_t)index * 69) + 0x28u;
+    slot = g_external_grid_base + (uint32_t)((int32_t)index * 69) + 0x28u;
     for (i = 0; i < 10; i++, slot += 2u) {
         uint16_t id = EF_U16(slot);
         ef_addr32 object;
@@ -471,7 +471,7 @@ int32_t count_live_38674(int16_t index)
 /* 0x386f8, 80 bytes. Position of the entry's node in its list. */
 uint32_t node_position_386f8(int16_t index)
 {
-    ef_addr32 entry = EF_U32(0x001a14f8u) + (uint32_t)((int32_t)index * 69);
+    ef_addr32 entry = g_external_grid_base + (uint32_t)((int32_t)index * 69);
     ef_addr32 node = EF_U32(0x0019f5b0u + (uint32_t)((int32_t)EF_S16(entry + 0x16u) * 4));
     uint32_t position = 0;
 
@@ -485,7 +485,7 @@ uint32_t node_position_386f8(int16_t index)
 /* 0x23760, 48 bytes. Approximate 3D distance (b39ec) from the position record to the reference at 0x1a5bec/0x1a5bf0/0x1a5be8. */
 int32_t position_delta_metric(ef_addr32 position)
 {
-    return guest_fn_b39ec_q((int32_t)(EF_U32(position) - EF_U32(0x001a5becu)),
-                            (int32_t)(EF_U32(position + 4u) - EF_U32(0x001a5bf0u)),
-                            (int32_t)(EF_U32(position + 8u) - EF_U32(0x001a5be8u)));
+    return guest_fn_b39ec_q((int32_t)(EF_U32(position) - (uint32_t)g_player_x),
+                            (int32_t)(EF_U32(position + 4u) - (uint32_t)g_player_height),
+                            (int32_t)(EF_U32(position + 8u) - (uint32_t)g_player_y));
 }

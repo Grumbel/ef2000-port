@@ -9,8 +9,6 @@
 #include "ef_mem.h"
 
 #ifndef EF_DECOMP_NATIVE
-extern ef_addr32 g_active_entry_block;
-extern uint8_t g_radar_zoom;
 #endif
 
 enum {

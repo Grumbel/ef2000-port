@@ -10,7 +10,7 @@
 /* Address of the 29-byte (0x1d) slot record for a page index in the table at 0x417174. */
 static ef_addr32 page_slot(uint32_t index)
 {
-    return EF_U32(0x00417174u) + 0xbu + index * 29u;
+    return g_active_page_record_data + 0xbu + index * 29u;
 }
 
 /* 0x9c9c0, 86 bytes. Build a search path: default directory + separator + name. */
@@ -33,11 +33,11 @@ void build_path_9c9c0(ef_addr32 buffer, ef_addr32 name)
 /* 0x9d7d4, 54 bytes. Reset the clip words; the first stores are overwritten in the original. */
 void set_clip_9d7d4(int32_t x, int32_t y)
 {
-    EF_U16(0x00417224u) = (uint16_t)x;
-    EF_U16(0x00417228u) = (uint16_t)y;
-    EF_U16(0x00417222u) = 0x8000u;
-    EF_U16(0x00417224u) = (uint16_t)(0u - (uint32_t)x);
-    EF_U16(0x00417228u) = (uint16_t)(0u - (uint32_t)y);
+    g_page_point_work_coordinates[0] = (uint16_t)x;
+    g_page_point_work_coordinates[2] = (uint16_t)y;
+    g_page_record_rotation_bias = 0x8000u;
+    g_page_point_work_coordinates[0] = (uint16_t)(0u - (uint32_t)x);
+    g_page_point_work_coordinates[2] = (uint16_t)(0u - (uint32_t)y);
 }
 
 /* 0x9dc88,110 bytes. Lower-case at most eight base-name characters and
@@ -76,7 +76,7 @@ void clear_page_slot_9f7d0(int16_t index, uint32_t value)
 
     EF_U8(slot + 0x1cu) = 0;
     store_table_entry_9dde0(slot, value & 0xffffu);
-    EF_U8(EF_U32(0x00417174u) + 0xau) |= 0x80u;
+    EF_U8(g_active_page_record_data + 0xau) |= 0x80u;
 }
 
 /* 0x9f808, 69 bytes. Set flags and a relative word offset in a page slot and mark the page dirty. */
@@ -85,15 +85,15 @@ void set_page_slot_9f808(int16_t index, uint32_t value, uint8_t flags, uint32_t 
     ef_addr32 slot = page_slot((uint32_t)(int32_t)index);
 
     EF_U8(slot + 0x1cu) = flags;
-    EF_U16(slot + 0x12u) = (uint16_t)(((int32_t)(position - EF_U32(0x0041717cu))) >> 1);
+    EF_U16(slot + 0x12u) = (uint16_t)(((int32_t)(position - g_active_page_point_data)) >> 1);
     store_table_entry_9dde0(slot, value & 0xffffu);
-    EF_U8(EF_U32(0x00417174u) + 0xau) |= 0x80u;
+    EF_U8(g_active_page_record_data + 0xau) |= 0x80u;
 }
 
 /* 0xa0d58, 80 bytes. Copy count words into the current page from source. */
 void copy_page_words_a0d58(int16_t offset, uint16_t count, ef_addr32 source)
 {
-    ef_addr32 page = page_slot(EF_U8(EF_U32(0x0041717cu) + 1u));
+    ef_addr32 page = page_slot(EF_U8(g_active_page_point_data + 1u));
     ef_addr32 destination = page + (uint32_t)((int32_t)offset * 2);
     uint16_t remaining = count;
 
@@ -103,7 +103,7 @@ void copy_page_words_a0d58(int16_t offset, uint16_t count, ef_addr32 source)
         destination += 2u;
         remaining--;
     } while (remaining != 0);
-    EF_U8(EF_U32(0x00417174u) + 0xau) |= 0x80u;
+    EF_U8(g_active_page_record_data + 0xau) |= 0x80u;
 }
 
 /* 0xa0018, 69 bytes. Find the entry in the 0x4e-byte chain whose two keys match, or -1. */
@@ -150,7 +150,7 @@ void set_page_entry_a2634(int16_t index, int16_t entry, uint32_t value)
     ef_addr32 target;
 
     EF_U8(slot + 0x1cu) &= 0x3fu;
-    page = page_slot(EF_U8(EF_U32(0x0041717cu) + 1u));
+    page = page_slot(EF_U8(g_active_page_point_data + 1u));
     target = page + (uint32_t)((int32_t)entry * 2);
     EF_U16(target + 4u) = 0x4000;
     EF_U32(target) = value;

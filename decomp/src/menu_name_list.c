@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_structs/widget_links.h"
 
 /* 0x347bc, 136 bytes. EAX=root; saved EBX/ECX/EDX/ESI, callees preserve
@@ -16,7 +17,7 @@ void refresh_menu_name_list_347bc(ef_addr32 root)
     uint32_t offset;
     uint32_t value;
 
-    (void)guest_sprintf_a4342(buffer, 0x00182e38u, EF_U32(0x001357c0u));
+    (void)guest_sprintf_a4342(buffer, 0x00182e38u, g_menu_name_identifier);
     show_widget_a7588(widget, buffer);
     widget = EF_U32(widget + offsetof(ef_widget_link, next));
     for (offset = 0u; offset < 16u; offset += 4u) {

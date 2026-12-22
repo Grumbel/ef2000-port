@@ -51,7 +51,7 @@ static void mission_build_side_cells(void)
 {
 	int16_t side, cell;
 
-	EF_U16(SIDE_COUNT) = (uint16_t)((EF_S16(EF_U32(0x1fcb40u) + 3u) != 0xff) + 1);
+	EF_U16(SIDE_COUNT) = (uint16_t)((EF_S16(g_grid_adjacency_base + 3u) != 0xff) + 1);
 	for (side = 0; side < EF_S16(SIDE_COUNT); ++side) {
 		EF_U16(SIDE_CELL_COUNT + (uint32_t)side * 2u) =
 			EF_U8(EF_U32(UNIT_TYPES) + (uint32_t)side * 0xcau + 0x4eu);
@@ -111,7 +111,7 @@ void setup_mission_world_49228(void)
 	int16_t own_size = 0, other_size = 0, side;
 	uint8_t mode, step;
 
-	EF_U32(0x12656cu) = 0;
+	g_sim_scenario_texture = 0;
 	reset_pair_counter();
 	if (EF_U8(LOAD_FROM_FILE) != 0 && (EF_U8(CONNECTION_MODE) != 3
 	    || (EF_U8(START_KIND) == 1 && EF_U8(LOCAL_OWNER) != 0))) {
@@ -127,14 +127,14 @@ void setup_mission_world_49228(void)
 				copy_string_9d749(path_addr, CONFIG_NAME);
 		} else {
 			copy_string_9d749(path_addr, CONFIG_NAME);
-			EF_U16(0x137994u) = 1;
-			EF_U16(0x137992u) = 0;
-			EF_U32(0x137974u) = 0;
-			EF_U32(0x137970u) = 0;
-			EF_U32(0x137984u) = 0;
-			EF_U32(0x137980u) = 0;
-			EF_U32(0x13798cu) = 0;
-			EF_U32(0x137988u) = 0;
+			g_campaign_load_mode = 1;
+			g_campaign_conflict = 0;
+			g_campaign_mobiles.tail = 0;
+			g_campaign_mobiles.head = 0;
+			g_campaign_sides.tail = 0;
+			g_campaign_sides.head = 0;
+			g_campaign_targets.tail = 0;
+			g_campaign_targets.head = 0;
 			open_resource_by_name_ad440(0x1847acu, 0x137988u);
 			sort_nodes_by_order_e6848(0x1379ceu, 0x18, 0x137988u, 0x31);
 			adjust_list_e6818(0x137988u);
@@ -142,15 +142,15 @@ void setup_mission_world_49228(void)
 				0x137970u, 0x137974u, 0x137980u, 0x137984u, 0x134d8au, 0x1847b8u, 0);
 			reset_list_entries_ca874(0x137970u, GROUP_LIST);
 			init_nodes_from_grids_caa28(0x137988u, 0x13474au, 0x134d8au);
-			EF_U16(0x137994u) = 0;
+			g_campaign_load_mode = 0;
 			lookup_tiles_cbc54(0x134d8au, 0x137988u);
 		}
 		load_data_file_f6a8(GROUP_COUNT, ef_guest_address(&groups), ef_guest_address(&base_count),
 			ef_guest_address(&bases), ef_guest_address(&header0), ef_guest_address(&header1),
 			ef_guest_address(&header2), ef_guest_address(&header3), path_addr);
-		EF_U32(0x1379bcu) = alloc_record_pool_b0138(ef_guest_address(&groups), 0x1379a8u);
-		EF_U16(0x1379a0u) = (uint16_t)header1;
-		EF_U16(0x1379a2u) = (uint16_t)header2;
+		g_active_record_pool = alloc_record_pool_b0138(ef_guest_address(&groups), 0x1379a8u);
+		g_campaign_hour = (uint16_t)header1;
+		g_campaign_minute = (uint16_t)header2;
 		if (EF_U8(CONNECTION_MODE) == 2) {
 			step = (uint8_t)(EF_U8(SELECTION_VALUE) - 1);
 			if (step < 3)
@@ -159,7 +159,7 @@ void setup_mission_world_49228(void)
 				side = 6;
 			else
 				side = 0x17;
-			EF_U16(0x12b054u) = (uint16_t)(side - EF_U16(0x1379a0u));
+			EF_U16(0x12b054u) = (uint16_t)(side - (uint16_t)g_campaign_hour);
 		}
 		translate_bytes_cabb0(0x134d8au, 0x13474au);
 	} else {
@@ -171,10 +171,10 @@ void setup_mission_world_49228(void)
 		base_count = (uint16_t)list_count(BASE_LIST);
 		groups = EF_U32(GROUP_LIST);
 		bases = EF_U32(BASE_LIST);
-		header0 = EF_U16(0x13799eu);
-		header1 = EF_U16(0x1379a0u);
-		header2 = EF_U16(0x1379a2u);
-		header3 = EF_U16(0x41f32eu);
+		header0 = (uint16_t)g_campaign_day;
+		header1 = (uint16_t)g_campaign_hour;
+		header2 = (uint16_t)g_campaign_minute;
+		header3 = (uint16_t)g_campaign_orientation_kind;
 		c = cos_b45a2(heading);
 		s = sin_b45ac(heading);
 		EF_F64(0x1a3118u) = c * range;
@@ -228,9 +228,9 @@ void setup_mission_world_49228(void)
 		rec = EF_U32(rec + REC_NEXT);
 	}
 
-	EF_U16(0x1f71d0u) = NO_ID;
+	g_excluded_object_index = NO_ID;
 	EF_U16(PLAYER_UNIT_WORD) = NO_ID;
-	EF_U16(0x19bb5eu) = NO_ID;
+	g_runtime_input_word_b = NO_ID;
 	select_object_8cd48();
 	if (EF_U8(NETWORK_ACTIVE) == 0)
 		start_transfer_985b0(2, 0x13296cu, 0, (uint32_t)(EF_S16(GROUP_COUNT) - 1));
@@ -273,7 +273,7 @@ void setup_mission_world_49228(void)
 		} else {
 			if (EF_U8(LOAD_FROM_FILE) != 0 && mode == 3) {
 				rebuild_group_tables_49bdc(groups);
-				if (EF_U8(0x1357c8u) != 0)
+				if (g_device_event_mode != 0)
 					rebuild_word_map_49e00();
 			}
 			EF_U16(WATCHED_GROUP) = EF_U16(SIDE_ID);
@@ -285,12 +285,12 @@ void setup_mission_world_49228(void)
 			EF_U8(0x19bc02u) = 1;
 			EF_U16(PLAYER_UNIT_WORD) = NO_ID;
 		}
-		EF_U8(0x127da4u) = 1;
+		g_external_grid_marked_count = 1;
 	} else {
 		EF_U16(PLAYER_ID) = mission_start_cell();
-		EF_U8(0x12583au) = 1;
+		g_external_grid_count = 1;
 		configure_scene_feature(EF_S16(PLAYER_ID));
-		EF_U8(0x127da4u) = 1;
+		g_external_grid_marked_count = 1;
 		if (EF_U8(CONNECTION_MODE) == 3) {
 			rebuild_group_tables_49bdc(groups);
 			EF_U16(WATCHED_GROUP) = EF_U16(SIDE_ID + (uint32_t)EF_U8(START_GRID_Y) * 2u);
@@ -300,7 +300,7 @@ void setup_mission_world_49228(void)
 		}
 	}
 
-	EF_U8(0x1f9010u) = EF_U8(MODE_3_FLAG) != 0;
+	g_message_filter = EF_U8(MODE_3_FLAG) != 0;
 	for (i = 0; i < 8; ++i) {
 		rec = 0x1a5c30u + (uint32_t)i * 0x1bu;
 		EF_U16(rec) = NO_ID;

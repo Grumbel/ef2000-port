@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define PLAYER_SIDE 0x001a666bu  /* byte */
 #define NETWORK_GAME 0x00127da9u /* byte */
@@ -82,7 +83,7 @@ void steer_formation_member_38284(int16_t index)
                 z += EF_S32(ahead + 8u);
                 break;
             default:
-                guest_callptr3_x(EF_U32(0x00132a74u), 0x00183400u, (uint32_t)(int32_t)formation,
+                guest_callptr3_x(g_gui_error_hook, 0x00183400u, (uint32_t)(int32_t)formation,
                                  EF_U8(node + 0x3bu));
                 break;
             }

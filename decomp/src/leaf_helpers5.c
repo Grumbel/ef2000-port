@@ -12,14 +12,14 @@ uint8_t probe_data_file_a2948(uint8_t key)
 {
     uint8_t probe;
 
-    EF_U8(0x0013579au) = 0;
+    g_network_driver_mode = 0;
     probe = (uint8_t)guest_fn_e94ec(0x0018cc18u, 0);
     if (probe == 1) {
-        EF_U8(0x0013578eu) = 8;
+        g_comms_initialize_status = 8;
         return 8;
     }
     if (probe == 2) {
-        EF_U8(0x0013578eu) = 9;
+        g_comms_initialize_status = 9;
         return 9;
     }
     if (guest_fn_e93dc_r(0x00136fb4u, key) == 0) {
@@ -27,7 +27,7 @@ uint8_t probe_data_file_a2948(uint8_t key)
         return 0xc;
     }
     release_buffer_e9574();
-    EF_U8(0x001357bau) = 1;
+    g_network_player_fields_enabled = 1;
     if (EF_U16(0x001357b4u) > 8)
         EF_U16(0x001357b4u) = 8;
     return 0;
@@ -60,10 +60,10 @@ void draw_named_widget_abc98(void)
     ef_addr32 widget = find_named_or_abort_a46cc(0x0018da8cu);
 
     if (widget == 0) {
-        EF_U8(0x0041f2e3u) = 0;
+        g_title_selection_flag = 0;
         return;
     }
-    EF_U8(0x0041f2e3u) = 1;
+    g_title_selection_flag = 1;
     guest_fn_e1e6c_3(widget, 0, (uint32_t)((uint8_t)(EF_U8(widget + 0xcbu) << 3) >> 4));
     activate_widget_a4cb4(EF_U8(widget + 0x10u));
 }
@@ -72,10 +72,10 @@ void draw_named_widget_abc98(void)
 void init_camera_table_d7b6c(void)
 {
     if (EF_U16(0x0015bb3eu) == 0xffff) {
-        EF_U32(0x0015bb30u) = EF_U32(0x0015bb34u);
+        g_horizon_draw_quad = g_horizon_draw_last_quad;
         return;
     }
-    EF_U32(0x00159080u) = guest_fn_cd7f0(EF_S32(0x0015bb3cu) >> 16);
+    g_renderer_texture_source = guest_fn_cd7f0(EF_S32(0x0015bb3cu) >> 16);
     EF_U16(0x00420e80u) = 4;
     EF_U16(0x00420e8eu) = 0;
     EF_U16(0x00420e90u) = 0;
@@ -131,16 +131,16 @@ void read_stream_header_d9dc0(void)
 /* 0xe5088, 139 bytes. Draw the active unit's marker, then flag it as refreshed. */
 void draw_active_marker_e5088(void)
 {
-    ef_addr32 unit = EF_U32(0x0041eea0u);
+    ef_addr32 unit = g_renderer_view_context;
 
     if (unit == 0)
         return;
     if (EF_U32(unit + 0x95u) != 0) {
         guest_fn_e4c9c_w(unit);
     } else if (EF_U8(unit + 0xc4u) & 1) {
-        fill_rect_clipped_c91c8(EF_U8(unit + 0xc2u), EF_U16(0x0041eef6u), EF_U16(0x0041eef8u),
-                               (uint16_t)(EF_U16(0x0041eef6u) + EF_U16(0x0041eefau)),
-                               (uint16_t)(EF_U16(0x0041eef8u) + EF_U16(0x0041ef00u)));
+        fill_rect_clipped_c91c8(EF_U8(unit + 0xc2u), (uint16_t)g_active_area_x, (uint16_t)g_active_area_y,
+                               (uint16_t)((uint16_t)g_active_area_x + (uint16_t)g_active_area_width),
+                               (uint16_t)((uint16_t)g_active_area_y + (uint16_t)g_active_area_height));
     }
-    EF_U16(EF_U32(0x0041eea0u) + 0xdau) = 1;
+    EF_U16(g_renderer_view_context + 0xdau) = 1;
 }

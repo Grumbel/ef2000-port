@@ -44,11 +44,11 @@ int32_t open_slot_a7948(uint32_t stack_arg)
 /* 0xeae10, 54 bytes. Release the pending handle and the status message. */
 void release_pending_handle_eae10(void)
 {
-    if (EF_U16(0x0048446au) != 0)
+    if (g_data_playback_fade_applied != 0)
         guest_fn_de648_w(0x00425c8cu);
-    if (EF_U32(0x00160644u) != 0xffffffffu) {
-        guest_fn_9ce84(EF_U32(0x00160644u));
-        EF_U32(0x00160644u) = 0xffffffffu;
+    if (g_data_playback_file_context != 0xffffffffu) {
+        guest_fn_9ce84(g_data_playback_file_context);
+        g_data_playback_file_context = 0xffffffffu;
     }
 }
 
@@ -61,7 +61,7 @@ void apply_selection_f1d54(void)
         return;
     if (EF_U16(0x0041eed6u) == 0)
         return;
-    if ((EF_U8(0x0041f2abu) & 0x10) == 0)
+    if ((g_ui_state_table_41f284[39] & 0x10) == 0)
         return;
     guest_fn_a4b80(EF_U16(0x0041ed84u));
 }

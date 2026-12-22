@@ -3,15 +3,16 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x4ec44, 44 bytes: the Mission1Click body subtracts 60 from the
  * unsigned 16-bit speed (wrapping) then clamps only small values. */
 void mp_mission_1_click_4ec44(void)
 {
-    uint16_t speed = (uint16_t)(EF_U16(0x1a56f4u) - 60u);
-    EF_U16(0x1a56f4u) = speed;
+    uint16_t speed = (uint16_t)(g_route_speed - 60u);
+    g_route_speed = speed;
     if (speed < 120u)
-        EF_U16(0x1a56f4u) = 120u;
+        g_route_speed = 120u;
     update_route_summary_4ec70();
 }
 
@@ -45,11 +46,11 @@ void mp_return_to_campaign_505e4(void)
 /* 0x50604, 52 bytes: restore three saved menu state bytes and leave. */
 void mp_no_quit_50604(void)
 {
-    EF_U16(0x126554u) = EF_U8(0x1a53d8u);
-    EF_U16(0x126556u) = EF_U8(0x1a53d9u);
-    EF_U16(0x126558u) = EF_U8(0x1a53dau);
+    g_map_show_nato = EF_U8(0x1a53d8u);
+    g_map_show_russian = EF_U8(0x1a53d9u);
+    g_map_show_neutral = EF_U8(0x1a53dau);
     reset_view_ac9e8();
-    EF_U8(0x1a53dcu) = 6u;
+    g_ui_alternate_message = 6u;
 }
 
 /* 0x50750, 32 bytes: task toggle is zero-vs-nonzero, not XOR 1. */
@@ -57,8 +58,8 @@ void mp_miss_plan_task_50750(void)
 {
     uint8_t task = EF_U8(0x1a553au);
 
-    EF_U8(0x12654cu) = 1u;
-    EF_U8(0x1a54f3u) = 1u;
+    g_map_markers_changed = 1u;
+    g_target_list_changed = 1u;
     EF_U8(0x1a553au) = task == 0u;
 }
 

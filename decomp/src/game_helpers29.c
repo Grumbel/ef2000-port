@@ -29,7 +29,7 @@ void send_chat_line_56ccc(void)
     uint8_t packet[0x68];
     uint32_t i;
 
-    if (EF_U8(0x001357c8u) == 0)
+    if (g_device_event_mode == 0)
         return;
     if (guest_fn_b1b8b(0x001971b4u) == 0)
         return;
@@ -55,7 +55,7 @@ void release_pending_73924(int16_t unit_id, int16_t slot_id)
 
     if (unit == 0)
         return;
-    if ((uint16_t)unit_id == EF_U16(0x001f71cau))
+    if ((uint16_t)unit_id == (uint16_t)g_watched_unit)
         release_entry_65360(1, (uint16_t)slot_id);
     if ((uint16_t)slot_id == EF_U16(unit + 0x143u))
         EF_U16(unit + 0x143u) = 0xff;
@@ -96,7 +96,7 @@ void copy_page_byte_a0b98(int16_t from, int16_t row, int16_t to)
 
     if (EF_U16(0x00132ad2u) == 0xffffu)
         return;
-    dest = (ef_addr32)((int32_t)row * 29) + EF_U32(0x00417174u) + 0xbu;
+    dest = (ef_addr32)((int32_t)row * 29) + g_active_page_record_data + 0xbu;
     source = guest_fn_b3f58((int32_t)EF_U32(0x00132ad0u) >> 16) + 0xbu + (uint32_t)(int32_t)to;
     EF_U8(dest + (uint32_t)(int32_t)from + 0x14u) = EF_U8(source + 0x14u);
 }
@@ -120,7 +120,7 @@ void refresh_flagged_object_a4b08(ef_addr32 object)
 /* 0xdf2b0, 51 bytes. Divide 115200 by the table entry for the current rate index. */
 int32_t rate_divisor_df2b0(void)
 {
-    uint32_t index = EF_U8(0x0015f07du);
+    uint32_t index = g_serial_parity_index;
 
     if (index >= 8)
         return 0;

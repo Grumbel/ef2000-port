@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_key_wait.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef struct {
     uint8_t conditional, variable[4], comparison, value[4], subroutine;
@@ -63,17 +64,17 @@ static void take_script_branch(ef_addr32 record, uint32_t prompted)
         /* Preserve the two original store orders, including overflow aliasing
          * between the unchecked return table and its count word. */
         if (prompted == 0u) {
-            EF_U32(0x00418e38u + index * 4u) = EF_U32(0x004191dcu);
-            EF_U16(0x004194acu) = (uint16_t)(EF_U16(0x004194acu) + 1u);
+            EF_U32(0x00418e38u + index * 4u) = g_script_current_instruction;
+            g_script_return_count = (uint16_t)((uint16_t)g_script_return_count + 1u);
         } else {
-            uint16_t count = EF_U16(0x004194acu);
-            ef_addr32 instruction = EF_U32(0x004191dcu);
+            uint16_t count = (uint16_t)g_script_return_count;
+            ef_addr32 instruction = g_script_current_instruction;
 
-            EF_U16(0x004194acu) = (uint16_t)(count + 1u);
+            g_script_return_count = (uint16_t)(count + 1u);
             EF_U32(0x00418e38u + index * 4u) = instruction;
         }
     }
-    EF_U32(0x004191ecu) = EF_U32(record + 0x0du);
+    g_script_pending_branch = EF_U32(record + 0x0du);
 }
 
 /* 0xa9130, 794 bytes. EAX=record, preserve all other GPRs, plain RET.
@@ -91,19 +92,19 @@ void execute_script_branch_a9130(ef_addr32 record)
         take_script_branch(record, 0u);
         return;
     }
-    if (EF_U8(record + 5u) == 0u && EF_U8(0x001371f9u) != 0u) {
+    if (EF_U8(record + 5u) == 0u && g_script_condition_automatic != 0u) {
         script_if_equal_a8f80(record);
         return;
     }
-    if (EF_U8(record + 5u) == 1u && EF_U8(0x001371f9u) != 0u) {
+    if (EF_U8(record + 5u) == 1u && g_script_condition_automatic != 0u) {
         script_if_not_equal_a8fcc(record);
         return;
     }
-    if (EF_U8(record + 5u) == 3u && EF_U8(0x001371f9u) != 0u) {
+    if (EF_U8(record + 5u) == 3u && g_script_condition_automatic != 0u) {
         script_if_not_greater_a9014(record);
         return;
     }
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), 0x0018d698u, 0x00464060u);
+    guest_callptr_eaxedx_x(g_resource_load_hook, 0x0018d698u, 0x00464060u);
     toggle_page_dc250();
     clear_buffer_dc2c0();
     copy_string_9d749(local + 0x64u, EF_U32(record + 1u) + 9u);
@@ -153,7 +154,7 @@ void execute_script_branch_a9130(ef_addr32 record)
     draw_text_f23ac(0xffu, 0, 20, local);
     toggle_page_dc250();
     apply_palette_d663c(0x00464060u);
-    EF_U8(0x0041f833u) = 0u;
+    g_key_scancode = 0u;
     do {
         key = poll_key_scancode();
     } while (key != 0x39u && key != 0x1cu);

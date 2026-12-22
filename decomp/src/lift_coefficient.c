@@ -27,14 +27,14 @@ void update_lift_coefficient_1196c8(void)
 {
 	uint8_t limited = 0;
 
-	EF_F64(CL_TERM) = EF_F64(0x432828u) * EF_F64(0x432c10u) * EF_F64(0x432818u) + EF_F64(0x432ca0u);
-	EF_F64(CL_MAX) = EF_F64(0x432828u) * EF_F64(0x432c88u) * EF_F64(0x432818u) + EF_F64(0x432c20u);
+	EF_F64(CL_TERM) = g_control_filtered_lift * g_control_lift_gain * g_control_lift_gain_scale + g_control_lift_offset;
+	EF_F64(CL_MAX) = g_control_filtered_lift * EF_F64(0x432c88u) * g_control_lift_gain_scale + EF_F64(0x432c20u);
 	EF_F64(CL_MIN) = -EF_F64(CL_MAX);
-	EF_F64(CL_RAW) = EF_F64(0x432c68u) * EF_F64(0x432c28u) + EF_F64(CL_TERM);
+	EF_F64(CL_RAW) = g_control_target_lift * g_control_lift_feedback + EF_F64(CL_TERM);
 
 	if (EF_F64(CL_RAW) > EF_F64(CL_MAX)) {
 		if (EF_U8(SOFT_STALL) != 0) {
-			double width = EF_F64(0x432c30u) * EF_F64(0x4328d0u);
+			double width = g_control_upper_offset * EF_F64(0x4328d0u);
 			EF_F64(STALL_RATIO) = (EF_F64(CL_RAW) - EF_F64(CL_MAX)) / width;
 			if (1.0 < EF_F64(STALL_RATIO)) {
 				EF_F64(STALL_RATIO) = 1.0;
@@ -50,8 +50,8 @@ void update_lift_coefficient_1196c8(void)
 	if (EF_F64(CL_RAW) < EF_F64(CL_MIN))
 		EF_F64(CL_RAW) = EF_F64(CL_MIN);
 
-	EF_F64(CL_EXTRA) = EF_F64(0x432cd0u) * EF_F64(0x432990u) * EF_F64(0x432968u);
+	EF_F64(CL_EXTRA) = EF_F64(0x432cd0u) * g_control_pitch_demand * g_control_trim_response;
 	EF_F64(CL_TOTAL) = EF_F64(CL_RAW) + EF_F64(CL_EXTRA);
-	EF_F64(LIFT_FORCE) = EF_F64(0x432da0u) * 0.5 * EF_F64(0x432278u) * EF_F64(0x433058u) * EF_F64(CL_TOTAL);
+	EF_F64(LIFT_FORCE) = g_control_dynamic_pressure * 0.5 * g_control_air_density * g_control_reference_area * EF_F64(CL_TOTAL);
 	EF_U8(LIMITED) = limited;
 }

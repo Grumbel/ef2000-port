@@ -73,7 +73,7 @@ void renderer_partial_quicksort_c3fd4(int32_t low, int32_t high)
  * pass is NOT stable. Assumes key[0] holds a suitable lower-bound sentinel. */
 void renderer_insertion_sort_c409c(void)
 {
-    uint32_t count = EF_U16(0x146e50u);
+    uint32_t count = g_renderer_handler_count;
     uint32_t i;
     for (i = 1u; i < count; ++i) {
         int16_t key = key_at(i + 1u);
@@ -93,7 +93,7 @@ void renderer_insertion_sort_c409c(void)
 void renderer_finish_queue_c4167(void)
 {
     if (EF_U8(0xc41c4u) != 0x6eu) {
-        uint32_t count = EF_U16(0x146e50u);
+        uint32_t count = g_renderer_handler_count;
         if (count >= 15u)
             queue_partial_quicksort(1u, count);
         if (count >= 2u) {
@@ -115,27 +115,27 @@ void renderer_finish_queue_c4167(void)
  * changing the JGE rel8 displacement from 0x1b to 0x6e. */
 void renderer_enqueue_c41b0(uint16_t key)
 {
-    uint16_t count = (uint16_t)(EF_U16(0x146e50u) + 1u);
-    EF_U16(0x146e50u) = count;
-    count = EF_U16(0x146e50u);
+    uint16_t count = (uint16_t)(g_renderer_handler_count + 1u);
+    g_renderer_handler_count = count;
+    count = g_renderer_handler_count;
     if ((int16_t)count < 0x800) {
-        uint16_t slot = EF_U16(0x146e52u);
-        EF_U16(0x146e52u) = count;
+        uint16_t slot = g_script_queue_slot;
+        g_script_queue_slot = count;
         EF_U16(0x147e56u + 2u * slot) = slot;
         EF_U16(0x146e56u + 2u * slot) = key;
     } else if (EF_U8(0xc41c4u) == 0x6eu) {
         EF_U16(0x147e54u) = key;
-        EF_U16(0x146e50u) = 0x800u;
+        g_renderer_handler_count = 0x800u;
         queue_insertion_sort();
-        EF_U16(0x146e52u) = EF_U16(0x148e54u);
+        g_script_queue_slot = EF_U16(0x148e54u);
     } else {
-        uint32_t slot = EF_U16(0x146e52u);
+        uint32_t slot = g_script_queue_slot;
         EF_U16(0x146e56u + 2u * slot) = key;
         EF_U16(0x147e56u + 2u * slot) = 0x7ffu;
-        EF_U16(0x146e50u) = 0x800u;
-        queue_partial_quicksort(1u, EF_U16(0x146e50u));
+        g_renderer_handler_count = 0x800u;
+        queue_partial_quicksort(1u, g_renderer_handler_count);
         queue_insertion_sort();
-        EF_U16(0x146e52u) = EF_U16(0x148e54u);
+        g_script_queue_slot = EF_U16(0x148e54u);
         EF_U8(0xc41c4u) = 0x6eu;
     }
 }

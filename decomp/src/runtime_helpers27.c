@@ -13,7 +13,6 @@
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
 #else
-extern uint32_t g_conventional_free_list;
 #endif
 
 typedef struct {
@@ -94,7 +93,7 @@ uint32_t alloc_aligned_510(uint32_t size)
     if (far_ptr == 0)
         return far_ptr;
     linear = (far_ptr & 0xffffu) + (far_ptr >> 16) * 16u;
-    aligned = linear + (0x10u - (linear & 0xfu)) + EF_U32(0x00120cc6u);
+    aligned = linear + (0x10u - (linear & 0xfu)) + g_runtime_segment_base;
     index = EF_U32(0x00120d20u);
     EF_U32(0x00195fc0u + index * 8u) = far_ptr;
     EF_U32(0x00195fc4u + index * 8u) = aligned;
@@ -107,7 +106,7 @@ uint32_t alloc_aligned_510(uint32_t size)
 /* 0x6b50, 163 bytes. Copy the pending name into a fresh string slot according to the mode. */
 void copy_pending_name_6b50(void)
 {
-    uint8_t mode = EF_U8(0x00125846u);
+    uint8_t mode = g_frontend_connection_mode;
     int32_t length;
 
     EF_U32(0x00197228u) = 0;
@@ -116,11 +115,11 @@ void copy_pending_name_6b50(void)
     if (mode <= 2) {
         if (guest_string_length(0x001971b4u) == 0)
             return;
-        length = (int16_t)guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), 0x001971b4u);
+        length = (int16_t)guest_callptr_eax_ret_x(g_resource_size_hook, 0x001971b4u);
         if ((int16_t)length == 0)
             return;
         EF_U32(0x00197228u) = guest_fn_b3f58((int16_t)guest_fn_b3db0((uint32_t)(length + 1)));
-        guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), 0x001971b4u, EF_U32(0x00197228u));
+        guest_callptr_eaxedx_x(g_resource_load_hook, 0x001971b4u, EF_U32(0x00197228u));
     } else if (mode == 3) {
         length = (int16_t)guest_fn_b3b90(0x00180380u);
         if ((int16_t)length == 0)
@@ -142,22 +141,22 @@ uint32_t read_header_list_f198(void)
     read_parser_line();
     read_parser_token();
     header = guest_allocate_parser_text(0xe, 0);
-    EF_U32(0x001379c4u) = header;
-    EF_U16(EF_U32(0x001379c4u)) = (uint16_t)guest_fn_e95c();
-    EF_U16(EF_U32(0x001379c4u) + 2u) = (uint16_t)guest_fn_e95c();
-    EF_U16(EF_U32(0x001379c4u) + 4u) = (uint16_t)guest_fn_e95c();
-    EF_U16(EF_U32(0x001379c4u) + 6u) = (uint16_t)guest_fn_e95c();
-    header = EF_U32(0x001379c4u);
+    g_parser_active_buffer = header;
+    EF_U16(g_parser_active_buffer) = (uint16_t)guest_fn_e95c();
+    EF_U16(g_parser_active_buffer + 2u) = (uint16_t)guest_fn_e95c();
+    EF_U16(g_parser_active_buffer + 4u) = (uint16_t)guest_fn_e95c();
+    EF_U16(g_parser_active_buffer + 6u) = (uint16_t)guest_fn_e95c();
+    header = g_parser_active_buffer;
     EF_U16(header + 8u) = (uint16_t)guest_fn_e95c();
     if ((int16_t)EF_U16(header + 4u) > 0) {
         int32_t count = (int32_t)EF_U32(header + 2u) >> 16;
 
-        EF_U32(EF_U32(0x001379c4u) + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
+        EF_U32(g_parser_active_buffer + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
     } else {
         EF_U32(header + 0xau) = 0;
     }
-    while (i < (int16_t)EF_U16(EF_U32(0x001379c4u) + 4u)) {
-        ef_addr32 entry = EF_U32(EF_U32(0x001379c4u) + 0xau) + (uint32_t)((int32_t)i * 0x2c);
+    while (i < (int16_t)EF_U16(g_parser_active_buffer + 4u)) {
+        ef_addr32 entry = EF_U32(g_parser_active_buffer + 0xau) + (uint32_t)((int32_t)i * 0x2c);
 
         i++;
         guest_fn_f13c(entry);
@@ -206,7 +205,7 @@ uint32_t read_point_list_fb10(ef_addr32 list)
     EF_U16(list) = (uint16_t)count;
     EF_U32(list + 2u) = guest_allocate_parser_text((uint32_t)(count * 25), 0);
     if (EF_U32(list + 2u) == 0)
-        guest_report_parser_enum_error(0x001810c0u, (uint32_t)(int32_t)(int16_t)EF_U16(list), EF_U32(0x00121eacu));
+        guest_report_parser_enum_error(0x001810c0u, (uint32_t)(int32_t)(int16_t)EF_U16(list), g_parser_error_context);
     while (i < (int16_t)EF_U16(list)) {
         ef_addr32 point = EF_U32(list + 2u) + offset;
 
@@ -270,7 +269,7 @@ uint32_t read_group_header_fc54(ef_addr32 group)
     read_parser_six_field_record(group + 9u);
     EF_U32(group + 0x20u) = guest_allocate_parser_text((uint32_t)(((int32_t)EF_U32(group + 0x1cu) >> 16) * 10), 0);
     if (EF_U32(group + 0x20u) == 0)
-        guest_report_parser_enum_error(0x0018110cu, EF_U32(group + 0x1cu) >> 16, EF_U32(0x00121eacu));
+        guest_report_parser_enum_error(0x0018110cu, EF_U32(group + 0x1cu) >> 16, g_parser_error_context);
     while (i < ((int32_t)EF_U32(group + 0x1cu) >> 16)) {
         ef_addr32 entry = EF_U32(group + 0x20u) + offset;
 

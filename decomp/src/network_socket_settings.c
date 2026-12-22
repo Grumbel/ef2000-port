@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_structs/widget_links.h"
 
 /* 0x33ee8, 208 bytes. EAX=widget; first four characters only are checked.
@@ -30,10 +31,10 @@ void change_network_socket_33ee8(ef_addr32 widget)
     if (valid != 0 &&
         (uint8_t)guest_fn_df26f_x(EF_U32(widget + offsetof(ef_widget_link, text)),
                                 0x00182d90u, ef_guest_address(&parsed)) == 1u &&
-        parsed != 0u && parsed != 0xffffu && parsed != EF_U16(0x001357b8u)) {
+        parsed != 0u && parsed != 0xffffu && parsed != g_network_socket_number) {
         clear_session_34ea4();
         shutdown_device_a3da0();
-        EF_U16(0x001357b8u) = (uint16_t)parsed;
+        g_network_socket_number = (uint16_t)parsed;
         write_settings_file_a2bdc();
     }
     guest_fn_33630();

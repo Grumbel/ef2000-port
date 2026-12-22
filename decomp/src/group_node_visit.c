@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xab28c, 149 bytes. EAX context, six other registers preserved, RET.
  * Sole caller ab5a8 forwards its stream handle. */
@@ -10,12 +11,12 @@ void visit_group_nodes_ab28c(ef_addr32 context)
 {
     uint32_t group_index = 0u;
     uint32_t item_index;
-    ef_addr32 group = EF_U32(0x00419200u);
+    ef_addr32 group = g_parser_group_head;
     ef_addr32 item;
     ef_addr32 record;
     ef_addr32 field;
 
-    while ((int32_t)(int16_t)group_index < (int32_t)EF_U16(0x004194c2u)) {
+    while ((int32_t)(int16_t)group_index < (int32_t)g_parser_group_count) {
         item = EF_U32(group + 8u);
         item_index = 0u;
         while ((int32_t)(int16_t)item_index < (int32_t)EF_U16(group + 12u)) {

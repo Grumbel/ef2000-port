@@ -24,27 +24,27 @@ int32_t push_handler_9c3cf(uint32_t handler)
 /* 0x9d7ac, 39 bytes. */
 void set_axis_9d7ac(uint32_t a, uint32_t b)
 {
-    EF_U16(0x00417224u) = (uint16_t)b;
-    EF_U16(0x00417228u) = (uint16_t)a;
-    EF_U16(0x00417222u) = 0x4000;
-    EF_U16(0x00417228u) = (uint16_t)(0u - a);
+    g_page_point_work_coordinates[0] = (uint16_t)b;
+    g_page_point_work_coordinates[2] = (uint16_t)a;
+    g_page_record_rotation_bias = 0x4000;
+    g_page_point_work_coordinates[2] = (uint16_t)(0u - a);
 }
 
 /* 0x9d80c, 37 bytes. */
 void set_axis_9d80c(uint32_t a, uint32_t b)
 {
-    EF_U16(0x00417224u) = (uint16_t)b;
-    EF_U16(0x00417228u) = (uint16_t)a;
-    EF_U16(0x00417222u) = 0xc000;
-    EF_U16(0x00417224u) = (uint16_t)(0u - b);
+    g_page_point_work_coordinates[0] = (uint16_t)b;
+    g_page_point_work_coordinates[2] = (uint16_t)a;
+    g_page_record_rotation_bias = 0xc000;
+    g_page_point_work_coordinates[0] = (uint16_t)(0u - b);
 }
 
 /* 0x9d938, 41 bytes. */
 void reset_parser_state_9d938(void)
 {
     EF_U8(0x00132b12u) = 0;
-    EF_U32(0x00132b08u) = 0;
-    EF_U32(0x00132b0cu) = 0;
+    g_quoted_string_table = 0;
+    g_quoted_string_storage = 0;
     EF_U16(0x00132b10u) = 1;
 }
 
@@ -87,9 +87,9 @@ ef_addr32 skip_line_9da50(ef_addr32 text)
 /* 0xa0da8, 54 bytes. Address of 16-bit slot index in the current page record. */
 ef_addr32 page_slot_a0da8(int16_t index)
 {
-    uint32_t page = EF_U8(EF_U32(0x0041717cu) + 1u);
+    uint32_t page = EF_U8(g_active_page_point_data + 1u);
 
-    return EF_U32(0x00417174u) + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u;
+    return g_active_page_record_data + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u;
 }
 
 /* 0xa0de0, 68 bytes. Select page record and return the address of slot index. */
@@ -99,25 +99,25 @@ ef_addr32 select_page_slot_a0de0(int16_t page_id, int16_t index)
     ef_addr32 type = EF_U32(0x0040d200u + (uint32_t)EF_U16(record) * 4u);
     uint32_t page = EF_U8(type + 1u);
 
-    EF_U32(0x00417174u) = record;
-    EF_U32(0x0041717cu) = type;
+    g_active_page_record_data = record;
+    g_active_page_point_data = type;
     return record + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u;
 }
 
 /* 0xa0f4c, 56 bytes. Clear slot index of the current page. */
 void clear_page_slot_a0f4c(int16_t index)
 {
-    uint32_t page = EF_U8(EF_U32(0x0041717cu) + 1u);
+    uint32_t page = EF_U8(g_active_page_point_data + 1u);
 
-    EF_U16(EF_U32(0x00417174u) + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u) = 0;
+    EF_U16(g_active_page_record_data + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u) = 0;
 }
 
 /* 0xa14c8, 55 bytes. Set the high flag of slot index of the current page. */
 void flag_page_slot_a14c8(int16_t index)
 {
-    uint32_t page = EF_U8(EF_U32(0x0041717cu) + 1u);
+    uint32_t page = EF_U8(g_active_page_point_data + 1u);
 
-    EF_U8(EF_U32(0x00417174u) + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u + 1u) |= 0x80u;
+    EF_U8(g_active_page_record_data + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u + 1u) |= 0x80u;
 }
 
 /* 0xa17e8, 58 bytes. Value of the type byte (bits 2..7) if bit 1 is set, else -1. */
@@ -204,7 +204,7 @@ void enable_widget_a72d8(ef_addr32 widget)
 /* 0xa7e4c, 60 bytes. Copy table 0x418708 to 0x418690 for unlocked entries. */
 void save_table_a7e4c(void)
 {
-    int16_t count = EF_S16(0x004194c4u);
+    int16_t count = g_parser_variable_count;
     int16_t i;
 
     for (i = 0; i < count; i++) {
@@ -212,13 +212,13 @@ void save_table_a7e4c(void)
             EF_U32(0x00418690u + (uint32_t)(int32_t)i * 4u) =
                 EF_U32(0x00418708u + (uint32_t)(int32_t)i * 4u);
     }
-    EF_U16(0x004194c4u) = (uint16_t)count;
+    g_parser_variable_count = (uint16_t)count;
 }
 
 /* 0xa7e88, 60 bytes. Copy table 0x418690 back to 0x418708 for unlocked entries. */
 void restore_table_a7e88(void)
 {
-    int16_t count = EF_S16(0x004194c4u);
+    int16_t count = g_parser_variable_count;
     int16_t i;
 
     for (i = 0; i < count; i++) {
@@ -226,7 +226,7 @@ void restore_table_a7e88(void)
             EF_U32(0x00418708u + (uint32_t)(int32_t)i * 4u) =
                 EF_U32(0x00418690u + (uint32_t)(int32_t)i * 4u);
     }
-    EF_U16(0x004194c4u) = (uint16_t)count;
+    g_parser_variable_count = (uint16_t)count;
 }
 
 /* 0xa983c, 60 bytes. Apply a set/add/subtract operation to a guest value. */

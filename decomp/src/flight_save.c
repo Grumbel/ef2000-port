@@ -8,6 +8,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -89,7 +90,7 @@ void save_flight_e4340(void)
 	copy_double(0x004331b3u, 0x00432200u);
 	copy_dwords(0x004331bbu, 0x00432278u, 2u);
 	copy_dwords(0x004331c3u, 0x00432218u, 2u);
-	EF_F64(0x004331cbu) = EF_F64(0x00432200u) * guest_fn_a4470(EF_F64(0x00432da0u) / EF_F64(0x00432da8u));
+	EF_F64(0x004331cbu) = g_control_speed * guest_fn_a4470(g_control_dynamic_pressure / EF_F64(0x00432da8u));
 	for (i = 0; i < sizeof fpu_doubles / sizeof fpu_doubles[0]; ++i)
 		copy_double(fpu_doubles[i].dst, fpu_doubles[i].src);
 	for (i = 0; i < sizeof bytes / sizeof bytes[0]; ++i)

@@ -58,7 +58,6 @@ extern int16_t g_match_group_object_slots[][8];
 extern uint16_t g_match_group_member_ids[][8];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint16_t g_runtime_input_word_a;
 #endif
 
 enum {

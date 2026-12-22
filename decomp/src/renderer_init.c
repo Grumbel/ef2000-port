@@ -109,7 +109,7 @@ void init_renderer_c428d(void)
 	/* Install the divide fault handler through DPMI (0xfcbb0) or, with a
 	 * runtime segment base, through INT 21h (0xfcc20); keep its remover. */
 	EF_U32(DIVIDE_HANDLER_REMOVE) =
-		EF_U32(0x00120cc6u) != 0 ? guest_fn_fcc20() : guest_fn_fcbb0();
+		g_runtime_segment_base != 0 ? guest_fn_fcc20() : guest_fn_fcbb0();
 	build_sine_tables_fcca0();
 	for (n = 0; n < 0x40u; ++n)
 		EF_U32(RENDERER_HANDLERS + 4u * n) = RENDERER_HANDLER_RET;

@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define DIAGNOSTIC 0x00132a74u
 #define PRESETS 0x0019bf80u      /* 20 named presets of 0x9c bytes */
@@ -54,8 +55,8 @@ void set_general_view_2fbc4(ef_addr32 name)
         preset = PRESETS + (uint32_t)(int32_t)i * PRESET_SIZE;
         if (guest_strcmp(ef_guest_address(buffer), preset) == 0) {
             EF_U16(VIEW_PRESET) = (uint16_t)i;
-            EF_U16(0x0019e547u) = EF_U16(preset + 0x60u);
-            EF_U16(0x0019e545u) = 0;
+            g_key_view_hold = EF_U16(preset + 0x60u);
+            g_key_view_step = 0;
             index = (int16_t)EF_U16(preset + 0x4cu);
             copy_string_9d749(0x0019e516u, preset + 0x1eu);
             break;
@@ -81,21 +82,21 @@ void set_general_view_2fbc4(ef_addr32 name)
                          (uint32_t)(uintptr_t)buffer);
 
     type = VIEW_TYPES + (uint32_t)(int32_t)index * VIEW_TYPE_SIZE;
-    EF_U16(0x0019e4d8u) = 0;
-    EF_U8(0x0019e557u) = EF_U8(type + 0x3du);
+    g_key_view_elapsed = 0;
+    g_key_view_orbit_mode = EF_U8(type + 0x3du);
     EF_U8(0x0019e58au) = EF_U8(type + 0x7cu);
-    EF_U8(0x0019e558u) = EF_U8(type + 0x3cu);
-    EF_U8(0x0019e559u) = EF_U8(type + 0x3eu);
-    EF_U8(0x0019e55au) = EF_U8(type + 0x3fu);
+    g_key_view_position_mode = EF_U8(type + 0x3cu);
+    g_camera_view_position_percent = EF_U8(type + 0x3eu);
+    g_camera_view_blend_percent = EF_U8(type + 0x3fu);
     EF_U32(0x0019e55bu) = EF_U32(type + 0x4fu);
-    EF_U8(0x0019e55fu) = EF_U8(type + 0x53u);
+    g_camera_view_mode = EF_U8(type + 0x53u);
     EF_U8(0x0019e5d9u) = EF_U8(type + 0x9bu);
     EF_U16(0x0019e5dau) = EF_U16(type + 0x9cu);
     EF_U16(0x0019e5dcu) = EF_U16(type + 0x9eu);
     EF_U8(0x0019e5deu) = EF_U8(type + 0xa0u);
     EF_U16(VIEW_TYPE) = (uint16_t)index;
-    EF_U16(0x0019e5a5u) = EF_U16(type + 0x83u);
-    EF_U16(0x0019e5a7u) = EF_U16(type + 0x85u);
+    g_sam_coverage_width = EF_U16(type + 0x83u);
+    g_key_view_coverage_offset = EF_U16(type + 0x85u);
     EF_U16(0x0019e5a3u) = EF_U16(type + 0x8du);
     EF_U16(0x002144b2u) = 0xfa;
     copy_string_9d749(0x0019e534u, type + 0x40u);

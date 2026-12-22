@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 /* The guest sscanf wrapper takes three stack arguments (caller pops) and
@@ -24,14 +25,14 @@
  * case even writes to start-1, as in the original instruction stream. */
 static uint32_t scan_parameter_line(ef_addr32 destination)
 {
-    ef_addr32 start = EF_U32(0x425af8u);
+    ef_addr32 start = g_env_script_cursor;
     ef_addr32 end = start;
     while (EF_U8(end) != 0u && EF_U8(end) != 10u)
         ++end;
     EF_U8(end) = 0u;
     ++end;
     EF_U8(end - 2u) = 0u;
-    EF_U32(0x425af8u) = end;
+    g_env_script_cursor = end;
     return environment_scan_value_087(start, 0x18fffcu, destination);
 }
 

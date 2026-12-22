@@ -5,10 +5,8 @@
 #include "ef_globals.h"
 
 extern uint8_t g_x87_emulation_installed;
-extern uint8_t g_x87_extender_restore_enabled;
 extern ef_addr32 g_x87_dpmi_host;
 extern uint16_t g_x87_mode1_restore_selector;
-extern uint16_t g_saved_x87_machine_status;
 
 void restore_x87_dpmi_host(ef_addr32 host);
 void restore_x87_dos_status(uint32_t service);

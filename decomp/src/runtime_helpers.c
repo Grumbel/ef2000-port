@@ -440,8 +440,8 @@ void unlink_node_10d427(ef_addr32 node)
     ef_addr32 next;
     if (node == EF_U32(0x00164650u))
         EF_U32(0x00164650u) = EF_U32(node + 8u);
-    if (node == EF_U32(0x0016464cu))
-        EF_U32(0x0016464cu) = EF_U32(node + 8u);
+    if (node == g_heap_list_head)
+        g_heap_list_head = EF_U32(node + 8u);
     previous = EF_U32(node + 4u);
     next = EF_U32(node + 8u);
     if (previous != 0)
@@ -473,6 +473,6 @@ uint32_t field_10dfe0(void)
 #if defined(__WATCOMC__)
     return *(uint32_t *)ef_guest_memory_ptr(g_runtime_segment_base + 0x46cu);
 #else
-    return EF_U32(EF_U32(0x00120cc6u) + 0x46cu);
+    return EF_U32(g_runtime_segment_base + 0x46cu);
 #endif
 }

@@ -22,7 +22,6 @@ EF_STATIC_ASSERT(radar_contact_label, offsetof(radar_contact, label) == 0x11);
 extern ef_tactical_ring_offset g_radar_ring[36];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_radar_ring_ready;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_radar_range_index;
@@ -31,10 +30,8 @@ extern uint8_t g_radar_range_index;
 extern int32_t g_radar_ranges[];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_radar_altitude_filter;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_map_marker_alternate;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern char g_radar_range_label[];

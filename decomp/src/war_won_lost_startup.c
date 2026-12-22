@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x42b04, 131 bytes. WarWonLostStartup(EAX = map argument): if the
  * refresh flag 0x12654c or 0x1a559e is set, redraw the active marker and
@@ -12,16 +13,16 @@
  * 0x121e8c flag then triggers the 0x456e8 refresh) or increment it. */
 void WarWonLostStartup(uint32_t arg)
 {
-    if (EF_U8(0x0012654cu) != 0u || EF_U8(0x001a559eu) != 0u) {
+    if (g_map_markers_changed != 0u || EF_U8(0x001a559eu) != 0u) {
         draw_active_marker_e5088();
         gpwUpdateMap(arg);
-        EF_U8(0x0012654cu) = 0u;
+        g_map_markers_changed = 0u;
     }
     if (EF_S32(0x0012661au) >> 16 > 12 ||
-        (EF_U16(0x001a4ba2u) == EF_U16(0x001a4ba4u) &&
-         EF_U16(0x001a4ba0u) == EF_U16(0x001a4b9eu))) {
+        ((uint16_t)g_war_hour == (uint16_t)g_war_end_hour &&
+         (uint16_t)g_war_minute == (uint16_t)g_war_end_minute)) {
         EF_U16(0x0012661cu) = 0u;
-        if (EF_U8(0x00121e8cu) != 0u)
+        if (g_runtime_input_byte_c != 0u)
             draw_war_replay_456e8();
     } else {
         EF_U16(0x0012661cu) = (uint16_t)(EF_U16(0x0012661cu) + 1u);

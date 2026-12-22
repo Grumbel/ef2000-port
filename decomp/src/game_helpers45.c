@@ -14,10 +14,10 @@ void finish_marker_round_558b0(void)
     if (EF_U8(0x0019bc02u) != 0) {
         EF_U8(0x0019bc02u) = 0;
         EF_U8(0x001a5c32u) = 1;
-        EF_U8(0x001a5c32u + (uint32_t)EF_U8(0x001a666bu) * 27u) = 1;
+        EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
         count_external_grid_markers();
-        if (EF_U8(0x001f9010u) == 0) {
-            if ((int16_t)EF_U16(0x001f71ceu) > (int16_t)EF_U16(0x002119f4u))
+        if (g_message_filter == 0) {
+            if ((int16_t)EF_U16(0x001f71ceu) > (int16_t)g_ui_record_pool_count)
                 ui_report_missing_record(0x00185c3cu);
             configure_scene_feature((int16_t)((int32_t)EF_U32(0x001f71ccu) >> 16));
         }
@@ -29,7 +29,7 @@ void finish_marker_round_558b0(void)
 void announce_ready_56bdc(void)
 {
     uint8_t packet[1];
-    int16_t count = (int16_t)EF_U16(0x001357b0u);
+    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
     int16_t i = 0;
     uint32_t deadline;
 
@@ -40,23 +40,23 @@ void announce_ready_56bdc(void)
             i++;
         } while (i < count);
     }
-    EF_U16(0x001a5dd0u + (uint32_t)EF_U8(0x001a666bu) * 2u) = 1;
+    EF_U16(0x001a5dd0u + (uint32_t)g_world_grid_marker * 2u) = 1;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x96u;
-    while ((guest_fn_56ba8() & 0xffu) == 0 && EF_U16(0x00126518u) == 0
+    while ((guest_fn_56ba8() & 0xffu) == 0 && g_flight_finished == 0
            && guest_callptr0_ret_x(g_clock_callback) < deadline) {
         emit_command_packet(packet, 1);
         guest_fn_a3f30();
         guest_fn_e2988(5);
         get_net_data_581b0();
     }
-    EF_U16(0x00126518u) = 1;
+    g_flight_finished = 1;
 }
 
 /* 0x57030, 152 bytes. Announce readiness (command 0x36) until everyone answers or 100 ticks pass. */
 void announce_ready_57030(void)
 {
     uint8_t packet[1];
-    int16_t count = (int16_t)EF_U16(0x001357b0u);
+    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
     int16_t i = 0;
     uint32_t deadline;
 
@@ -67,9 +67,9 @@ void announce_ready_57030(void)
             i++;
         } while (i < count);
     }
-    EF_U16(0x001a5de0u + (uint32_t)EF_U8(0x001a666bu) * 2u) = 1;
+    EF_U16(0x001a5de0u + (uint32_t)g_world_grid_marker * 2u) = 1;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x64u;
-    while ((guest_fn_56ffc() & 0xffu) == 0 && EF_U16(0x00126518u) == 0
+    while ((guest_fn_56ffc() & 0xffu) == 0 && g_flight_finished == 0
            && guest_callptr0_ret_x(g_clock_callback) < deadline) {
         emit_command_packet(packet, 1);
         guest_fn_a3f30();
@@ -81,7 +81,7 @@ void announce_ready_57030(void)
 /* 0x7a4a4, 106 bytes. Allocate the status text buffer, copying the description when enabled. */
 void init_status_text_7a4a4(void)
 {
-    if (EF_U32(0x0012afc8u) != 0) {
+    if ((uint32_t)g_quick_mission_flag != 0) {
         ef_addr32 text = build_status_description(0x00187ba8u);
         uint32_t length = guest_callptr_eaxedx_ret_x(g_resource_size_hook, text, 0u);
         ef_addr32 copy;
@@ -89,12 +89,12 @@ void init_status_text_7a4a4(void)
         if (length == 0)
             guest_report_parser_enum_error(0x00187bacu, text, 0);
         copy = guest_fn_e2a94(length);
-        EF_U32(0x001f8e90u) = copy;
+        g_buffer_start = copy;
         guest_callptr_eaxedx_ret_x(g_resource_load_hook, text, copy);
     } else {
-        EF_U32(0x001f8e90u) = guest_fn_e2a94(0x4000u);
+        g_buffer_start = guest_fn_e2a94(0x4000u);
     }
-    EF_U32(0x001f8e94u) = EF_U32(0x001f8e90u);
+    g_buffer_cursor = g_buffer_start;
 }
 
 /* 0x7c4fc, 119 bytes. Build a path from a name, remember it and hand a copy to the loader. */
@@ -125,29 +125,29 @@ uint8_t claim_players_7e5a0(void)
     int16_t pending;
 
     do {
-        int16_t count = (int16_t)EF_U16(0x0019bb5cu);
+        int16_t count = (int16_t)(uint16_t)g_unit_count;
         int16_t i = 0;
 
         guest_fn_e2988(0x1e);
         pending = 0;
         if (count > 0) {
             do {
-                ef_addr32 player = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)i * 0xca);
+                ef_addr32 player = g_world_grid_base + (uint32_t)((int32_t)i * 0xca);
 
                 if (EF_U8(player) == 0xfe)
-                    EF_U8(player) = EF_U8(0x001a666bu);
-                if (EF_U8(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)i * 0xca)) != EF_U8(0x001a666bu)) {
+                    EF_U8(player) = g_world_grid_marker;
+                if (EF_U8(g_world_grid_base + (uint32_t)((int32_t)i * 0xca)) != g_world_grid_marker) {
                     send_grid_marker_short_packet(i);
                     pending++;
                 }
                 i++;
-            } while (i < (int16_t)EF_U16(0x0019bb5cu));
+            } while (i < (int16_t)(uint16_t)g_unit_count);
         }
         get_net_data_581b0();
         guest_fn_58094();
-    } while (pending != 0 && EF_U16(0x00126518u) == 0
+    } while (pending != 0 && g_flight_finished == 0
              && guest_callptr0_ret_x(g_clock_callback) < deadline);
-    if (pending != 0 && EF_U16(0x00126518u) == 0)
+    if (pending != 0 && g_flight_finished == 0)
         guest_report_parser_enum_error(0x00188640u, (uint32_t)(int32_t)pending, 0);
     return 1;
 }
@@ -162,16 +162,16 @@ uint8_t sync_players_7e758(void)
         return 0;
     if ((guest_fn_7e670() & 0xffu) == 0)
         return 0;
-    EF_U8(0x001a5c32u + (uint32_t)EF_U8(0x001a666bu) * 27u) = 0;
+    EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 0;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
-    pending = EF_U8(0x00127da4u);
+    pending = g_external_grid_marked_count;
     if (pending != 0) {
-        while (EF_U16(0x00126518u) == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
+        while (g_flight_finished == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
             send_command_1d();
             guest_fn_58094();
             guest_fn_e2988(0x1e);
             get_net_data_581b0();
-            if (EF_U8(0x00127da4u) == 0)
+            if (g_external_grid_marked_count == 0)
                 break;
         }
     }
@@ -184,7 +184,7 @@ void wait_round_clear_7e7e0(void)
     uint32_t deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
 
     if (EF_U8(0x0019bc02u) != 0) {
-        while (EF_U16(0x00126518u) == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
+        while (g_flight_finished == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
             guest_fn_e2988(0x1e);
             get_net_data_581b0();
             guest_fn_58094();
@@ -195,10 +195,10 @@ void wait_round_clear_7e7e0(void)
     if (guest_callptr0_ret_x(g_clock_callback) >= deadline) {
         EF_U8(0x001a5c32u) = 1;
         EF_U8(0x0019bc02u) = 0;
-        EF_U8(0x001a5c32u + (uint32_t)EF_U8(0x001a666bu) * 27u) = 1;
+        EF_U8(0x001a5c32u + (uint32_t)g_world_grid_marker * 27u) = 1;
         count_external_grid_markers();
-        if (EF_U8(0x001f9010u) == 0) {
-            if ((int16_t)EF_U16(0x001f71ceu) > (int16_t)EF_U16(0x002119f4u))
+        if (g_message_filter == 0) {
+            if ((int16_t)EF_U16(0x001f71ceu) > (int16_t)g_ui_record_pool_count)
                 ui_report_missing_record(0x00188698u);
             configure_scene_feature((int16_t)((int32_t)EF_U32(0x001f71ccu) >> 16));
         }

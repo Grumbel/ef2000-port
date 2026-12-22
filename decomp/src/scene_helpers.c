@@ -37,9 +37,9 @@ void forward_vector_to_83708(ef_addr32 vector)
  * byte 0x1fcc43 = 0; returns AL = 0. */
 uint8_t reset_pending_mode_844e4(void)
 {
-    EF_U16(0x0012b4a6u) = 1;
+    g_ui_component_enabled = 1;
     guest_fn_dc832(0x001fcc2cu, 0x001fcbc0u, 0x0c);
-    EF_U8(0x001fcc43u) = 0;
+    g_ui_component_latch = 0;
     return 0;
 }
 
@@ -49,7 +49,7 @@ void reset_target_search(void)
 {
     EF_U32(0x0020f14cu) = 0x7fffffffu;
     EF_U32(0x0020f154u) = 0;
-    EF_U32(0x0020f150u) = lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16));
+    EF_U32(0x0020f150u) = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
 }
 
 /* 0x88d08, 37 bytes. Copy six dwords from EDX to EAX. */
@@ -64,8 +64,8 @@ void copy_24_bytes(ef_addr32 destination, ef_addr32 source)
  * 0x9e508(high word of dword +0x2c, 4); then 0x8a318(record). */
 void finish_record_89960(ef_addr32 record)
 {
-    EF_U8(0x0012d7b3u) = 0;
-    if (EF_U8(0x00125847u) != 0)
+    g_ui_active_record_scan_latch = 0;
+    if (g_tactical_action_enabled != 0)
         guest_fn_9e508(EF_S32(record + 0x2cu) >> 16, 4);
     step_flight_object_8a318(record);
 }
@@ -74,7 +74,7 @@ void finish_record_89960(ef_addr32 record)
  * the signed high word of 0x1f71c8 to 0x2117b0. */
 void copy_selected_object(void)
 {
-    ef_addr32 object = lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16));
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
     if (object != 0) {
         uint32_t i;
         for (i = 0; i < 0x8e; ++i)
@@ -92,7 +92,7 @@ void select_object_8cd48(void)
     value = (int16_t)allocate_unit_slot_8c0f0(0);
     if ((int32_t)value != -1) {
         ef_addr32 object = guest_fn_8c0bc((int32_t)value);
-        EF_U16(0x001f71d0u) = (uint16_t)value;
+        g_excluded_object_index = (uint16_t)value;
         EF_U16(object + 0x16u) = (uint16_t)value;
     }
 }
@@ -108,8 +108,8 @@ void clear_blocks_8fe30(void)
  * 0x93a8c, then request a scene refresh. */
 void reset_scene_update_94194(void)
 {
-    EF_U16(0x0012dba0u) = 0;
-    EF_U16(0x0012dba6u) = 0;
+    g_scene_update_latch = 0;
+    g_view_offset[2] = 0;
     guest_fn_91df4();
     guest_fn_9202c();
     guest_fn_93a8c();
@@ -119,8 +119,8 @@ void reset_scene_update_94194(void)
 /* 0x941bc, 39 bytes. Identical body to 0x94194 at a second entry point. */
 void reset_scene_update_941bc(void)
 {
-    EF_U16(0x0012dba0u) = 0;
-    EF_U16(0x0012dba6u) = 0;
+    g_scene_update_latch = 0;
+    g_view_offset[2] = 0;
     guest_fn_91df4();
     guest_fn_9202c();
     guest_fn_93a8c();
@@ -151,9 +151,9 @@ void draw_pair_97d90(int16_t x, int16_t y, uint32_t extra)
  * 0xffffffff and byte 0x12dd00 = 1. */
 void reset_sound_state_984b4(void)
 {
-    if (EF_U8(0x00420a72u) == 2)
+    if (g_ui_status_flag_c == 2)
         guest_fn_de4b0();
-    EF_U32(0x0012dcfcu) = 0xffffffffu;
+    g_cd_playing_track = 0xffffffffu;
     EF_U8(0x0012dd00u) = 1;
 }
 
@@ -161,7 +161,7 @@ void reset_sound_state_984b4(void)
  * is clear, tail-call 0xde3b4 with the signed high word of dword 0x12dcf6. */
 void forward_sound_state_982d4(void)
 {
-    if (EF_U8(0x00420a70u) == 2 && EF_U8(0x00420a72u) != 0 && EF_U8(0x00426147u) == 0)
+    if (g_sound_slot_mode == 2 && g_ui_status_flag_c != 0 && EF_U8(0x00426147u) == 0)
         guest_fn_de3b4(EF_S32(0x0012dcf6u) >> 16);
 }
 
@@ -223,7 +223,7 @@ void format_entry_a2e90(uint16_t index)
  * two low words, else return 0 (AL). */
 uint32_t forward_if_clear_a3108(uint16_t first, uint16_t second)
 {
-    if (EF_U8(0x0013579au) == 0)
+    if (g_network_driver_mode == 0)
         return guest_fn_ec0ec(first, second);
     return 0;
 }
@@ -298,7 +298,7 @@ void refresh_widget_a4b5c(ef_addr32 widget)
 void refresh_all_widgets_a4c84(void)
 {
     uint32_t i = 1;
-    while (i <= EF_U16(0x0041eed8u)) {
+    while (i <= g_ui_state_word_41eed8) {
         guest_fn_a4b80(i);
         ++i;
     }
@@ -353,7 +353,7 @@ void clear_widget_words_a56f8(ef_addr32 widget)
 void update_all_widgets_a5980(void)
 {
     uint16_t i = 1;
-    while (i <= EF_U16(0x0041eed8u)) {
+    while (i <= g_ui_state_word_41eed8) {
         guest_fn_a5764(EF_U32(0x0041edfcu + (uint32_t)i * 4u));
         ++i;
     }
@@ -413,7 +413,7 @@ void set_widget_bit6(ef_addr32 widget, uint8_t value)
     if (widget != 0) {
         uint8_t flags = (uint8_t)((EF_U8(widget + 0x1du) & 0xbfu) | ((value & 1u) << 6));
         EF_U8(widget + 0x1du) = flags;
-        if (EF_U8(0x0041f2e5u) == 0)
+        if (g_ui_state_byte_41f2e5 == 0)
             guest_fn_a5ef8(EF_U8(widget + 0x50u));
     }
 }

@@ -10,7 +10,7 @@
 void install_runtime_hook_120485(void)
 {
     if (EF_U32(0x00160790u) != 0x001207a3u) {
-        EF_U32(0x00132a69u) = 0x0010dc4bu;
+        g_soft_float_signal_callback = 0x0010dc4bu;
         initialize_x87_runtime_120746();
         EF_U32(0x00160790u) = 0x001207a3u;
     }
@@ -20,7 +20,6 @@ void install_runtime_hook_120485(void)
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_x87.h"
 #else
-extern uint16_t g_saved_x87_vector_selector;
 extern uint8_t g_x87_hardware_type;
 
 uint16_t read_extra_segment(void);

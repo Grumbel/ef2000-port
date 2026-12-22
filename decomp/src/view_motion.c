@@ -74,12 +74,12 @@ static void view_smooth_angle(ef_addr32 angle, uint32_t target, unsigned shift)
  * position (0x214370/6c/74) from the camera base and smoothed position. */
 static void view_set_world_position(void)
 {
-    EF_U32(0x0021444cu) = (uint32_t)((view_s32(VIEW_BASE) >> 8) + (view_s32(VIEW_POSITION) >> 16));
-    EF_U32(0x00214448u) = (uint32_t)((view_s32(VIEW_BASE + 4u) >> 8) + (view_s32(VIEW_POSITION + 4u) >> 16));
-    EF_U32(0x00214450u) = (uint32_t)((view_s32(VIEW_BASE + 8u) >> 8) + (view_s32(VIEW_POSITION + 8u) >> 16));
-    EF_U32(0x00214370u) = (EF_U32(VIEW_BASE) << 8) + EF_U32(VIEW_POSITION);
-    EF_U32(0x0021436cu) = (EF_U32(VIEW_BASE + 4u) << 8) + EF_U32(VIEW_POSITION + 4u);
-    EF_U32(0x00214374u) = (EF_U32(VIEW_BASE + 8u) << 8) + EF_U32(VIEW_POSITION + 8u);
+    g_scene_query_pair[0] = (uint32_t)((view_s32(VIEW_BASE) >> 8) + (view_s32(VIEW_POSITION) >> 16));
+    g_scene_gate_limit = (uint32_t)((view_s32(VIEW_BASE + 4u) >> 8) + (view_s32(VIEW_POSITION + 4u) >> 16));
+    g_scene_query_pair[1] = (uint32_t)((view_s32(VIEW_BASE + 8u) >> 8) + (view_s32(VIEW_POSITION + 8u) >> 16));
+    g_scene_eye_position[1] = (EF_U32(VIEW_BASE) << 8) + EF_U32(VIEW_POSITION);
+    g_scene_eye_position[0] = (EF_U32(VIEW_BASE + 4u) << 8) + EF_U32(VIEW_POSITION + 4u);
+    g_scene_eye_position[2] = (EF_U32(VIEW_BASE + 8u) << 8) + EF_U32(VIEW_POSITION + 8u);
 }
 
 /* A camera below the ground metric is lifted onto it; the subject matrix
@@ -88,8 +88,8 @@ static void view_keep_above_ground(void)
 {
     int32_t ground = scene_metric_remaining();
 
-    EF_U32(0x00214448u) = (uint32_t)ground;
-    EF_U32(0x0021436cu) = (uint32_t)ground << 16;
+    g_scene_gate_limit = (uint32_t)ground;
+    g_scene_eye_position[0] = (uint32_t)ground << 16;
     if (view_s32(VIEW_GROUND_Y) <= view_s32(VIEW_POSITION + 4u))
         copy_record9_d0858(VIEW_SUBJECT_MATRIX, VIEW_SAVED_MATRIX);
     EF_U32(VIEW_GROUND_Y) = EF_U32(VIEW_POSITION + 4u);
@@ -116,9 +116,9 @@ static void view_set_target_offset(int32_t target[3])
 
     for (i = 0; i < 3u; ++i)
         target[i] = view_row_dot(i, x, y, z) / 4;
-    EF_U32(0x00214460u) = (uint32_t)target[0];
-    EF_U32(0x002143fcu) = (uint32_t)target[1];
-    EF_U32(0x0021445cu) = (uint32_t)target[2];
+    g_scene_offset_x = (uint32_t)target[0];
+    g_scene_offset_y = (uint32_t)target[1];
+    g_scene_offset_z = (uint32_t)target[2];
 }
 
 static int view_mode_in(uint8_t mode, int with_41, int with_24)

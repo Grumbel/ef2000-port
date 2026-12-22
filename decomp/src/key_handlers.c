@@ -63,20 +63,20 @@ void key_bump_counter_175a4(void)
  * overlay is up; otherwise reset it. */
 void key_cycle_highlight_175ac(void)
 {
-    uint8_t mode = EF_U8(0x122c52u);
+    uint8_t mode = g_tactical_highlight_unresolved;
 
-    if (EF_U16(0x198438u) != 0u && (uint8_t)(mode + 1u) <= 11u)
+    if ((uint16_t)g_tactical_full_picture != 0u && (uint8_t)(mode + 1u) <= 11u)
         mode = (uint8_t)(mode + 1u);
     else
         mode = 0u;
-    EF_U8(0x122c52u) = mode;
+    g_tactical_highlight_unresolved = mode;
 }
 
 /* 0x175d4: request a runtime slot refresh. */
 void key_refresh_slots_175d4(void)
 {
     if (!flight_keys_blocked())
-        EF_U16(0x12288au) = 1u;
+        g_runtime_slot_generation = 1u;
 }
 
 static void pan_scene_view(uint16_t angle)
@@ -593,7 +593,7 @@ void key_toggle_slow_clock_1897c(void)
 {
     if (g_world_grid_mode != 0u && flight_keys_blocked())
         return;
-    if (EF_U16(0x198438u) == 0u && g_linked_session != 0u) {
+    if ((uint16_t)g_tactical_full_picture == 0u && g_linked_session != 0u) {
         g_aid_slow_clock = 0u;
         return;
     }
@@ -636,8 +636,8 @@ enum {
 void key_aid_next_member_18b48(void)
 {
     if (EF_U8(AID_GROUP_MODE) == 1u) {
-        EF_U32(0x19708bu) = 0u;
-        EF_U8(0x196ff1u) = 1u;
+        g_aid_group_interval = 0u;
+        g_aid_group_timer_hold = 1u;
         EF_U8(0x196ff2u) = 2u;
         EF_U8(0x196fe9u) = 5u;
         return;
@@ -653,8 +653,8 @@ void key_aid_previous_member_18b90(void)
 {
     if (EF_U8(AID_GROUP_MODE) == 1u) {
         EF_U8(0x196ff2u) = 1u;
-        EF_U32(0x19708bu) = 0u;
-        EF_U8(0x196ff1u) = 1u;
+        g_aid_group_interval = 0u;
+        g_aid_group_timer_hold = 1u;
         EF_U8(0x196fe9u) = 5u;
         return;
     }
@@ -778,7 +778,7 @@ void key_toggle_autothrottle_18e48(void)
         g_player_afterburner = (double)EF_U8(0x198465u);
         return;
     }
-    if (EF_U8(0x15b7e6u) == 0u)
+    if (g_realism_option_7 == 0u)
         return;
     EF_F64(0x198400u) = g_player_throttle;
     EF_U16(0x19844eu) = EF_U8(VIEW_TARGET_LOCK);
@@ -885,16 +885,16 @@ void key_cycle_detail_1944c(void)
         g_campaign_render_flags = (uint8_t)(flags | 0x40u);
     } else if (level == 1u) {
         g_mission_difficulty = 2u;
-    } else if (level == 2u && EF_U8(0x15b960u) == 0u && EF_U8(0x137204u) != 0u) {
+    } else if (level == 2u && g_texture_atlas_bias == 0u && EF_U8(0x137204u) != 0u) {
         install_handlers_d1f10();
-        EF_U8(0x15b960u) = 1u;
+        g_texture_atlas_bias = 1u;
         return;
     } else {
         g_mission_difficulty = 0u;
         g_campaign_render_flags = (uint8_t)(g_campaign_render_flags | 0x44u);
     }
     install_handlers_d1f10();
-    EF_U8(0x15b960u) = 0u;
+    g_texture_atlas_bias = 0u;
 }
 
 /* 0x194f0: centre the free camera, or leave a camera direction. */
@@ -1073,7 +1073,7 @@ static void toggle_page_off(int16_t page)
 /* 0x19cb4: page 10 when the cockpit layout is 1 or 2, else page 9. */
 void key_layout_page_19cb4(void)
 {
-    uint8_t layout = EF_U8(0x12823eu);
+    uint8_t layout = g_radar_scan_mode;
 
     toggle_page_off(layout == 1u || layout == 2u ? 0xa : 9);
 }
@@ -1186,7 +1186,7 @@ void key_music_1a03c(void) { refresh_cd_track_starts(); }
 /* 0x1a044: training: rearm the selected aircraft. */
 void key_rearm_1a044(void)
 {
-    if (flight_keys_blocked() || EF_U16(0x198438u) == 0u || g_linked_session != 0u ||
+    if (flight_keys_blocked() || (uint16_t)g_tactical_full_picture == 0u || g_linked_session != 0u ||
         lookup_filtered_indexed_object(selected_object_index()) == 0u)
         return;
     refresh_weapon_state_8cb60();
@@ -1196,14 +1196,14 @@ void key_rearm_1a044(void)
 /* 0x1a0a0: training: toggle invulnerability. */
 void key_toggle_invulnerable_1a0a0(void)
 {
-    if (EF_U16(0x198438u) != 0u)
+    if ((uint16_t)g_tactical_full_picture != 0u)
         toggle_byte_when_free(0x1a364au);
 }
 
 /* 0x1a0e4: training: toggle the attitude freeze. */
 void key_attitude_freeze_1a0e4(void)
 {
-    if (EF_U16(0x198438u) != 0u && g_linked_session == 0u)
+    if ((uint16_t)g_tactical_full_picture != 0u && g_linked_session == 0u)
         toggle_attitude_freeze();
 }
 
@@ -1435,7 +1435,7 @@ void key_wingman_view_1b088(void)
 
     if (flight_keys_blocked() || object == 0u)
         return;
-    unit = EF_S16(0x19bb5eu);
+    unit = g_active_grid_index;
     if (unit == 0xff || EF_U8(g_world_grid_base + (ef_addr32)(unit * 0xca) + 0x4fu) < 2u)
         return;
     EF_U8(SCENE_TRANSITION_FLAGS) = 0u;
@@ -1486,19 +1486,19 @@ void key_drop_camera_1b22c(void)
         if (g_tactical_airspeed < EF_F64(0x1818adu))
             return;
         EF_S32(DROP_CAMERA_POSITION) = (int32_t)truncate_9d72c(
-            EF_F64(0x1a2f38u) * lead + EF_F32(0x1a5c00u) * velocity_scale + offset_x);
+            EF_F64(0x1a2f38u) * lead + g_player_eye_y * velocity_scale + offset_x);
         EF_S32(DROP_CAMERA_POSITION + 4u) = (int32_t)truncate_9d72c(
-            EF_F64(0x1a2f40u) * lead + EF_F32(0x1a5bb8u) * velocity_scale + offset_y);
+            EF_F64(0x1a2f40u) * lead + g_player_eye_z * velocity_scale + offset_y);
         EF_S32(DROP_CAMERA_POSITION + 8u) = (int32_t)truncate_9d72c(
-            velocity_scale * EF_F32(0x1a5bbcu) + lead * EF_F64(0x1a2f30u) + offset_z);
+            velocity_scale * g_player_eye_x + lead * EF_F64(0x1a2f30u) + offset_z);
         record_scene_event(0x22);
         g_key_view_stepped_in_scene_8 = 1u;
         return;
     }
     if (g_tactical_selected_object != 0u)
         target = lookup_filtered_indexed_object(EF_S16(g_tactical_selected_object + 0x16u));
-    else if (EF_S16(0x1a823cu) != 0xff)
-        target = lookup_filtered_indexed_object(EF_S16(0x1a823cu));
+    else if (g_view_target_unit != 0xff)
+        target = lookup_filtered_indexed_object(g_view_target_unit);
     if (target == 0u || EF_F64(target + 0x91u) < EF_F64(0x1818adu))
         return;
     EF_U16(DROP_CAMERA_HEADING) = EF_U16(target + 0x16u);
@@ -1706,16 +1706,16 @@ void key_flight_view_1bbf8(void)
 
     if (lookup_filtered_indexed_object(selected) == 0u)
         return;
-    unit = EF_S16(0x19bb5eu);
+    unit = g_active_grid_index;
     if (unit == 0xff)
         return;
     unit_record = g_world_grid_base + (ef_addr32)(unit * 0xca);
     if (EF_U8(0x12dc34u) >= EF_U8(unit_record + 0x4fu))
         step_list_92ffc();
-    unit_record = g_world_grid_base + (ef_addr32)(EF_S16(0x19bb5eu) * 0xca);
+    unit_record = g_world_grid_base + (ef_addr32)(g_active_grid_index * 0xca);
     if ((int32_t)EF_U16(unit_record + 0x50u + 2u * EF_U8(0x12dc34u)) == (int32_t)selected_object_index())
         step_list_92ffc();
-    unit_record = g_world_grid_base + (ef_addr32)(EF_S16(0x19bb5eu) * 0xca);
+    unit_record = g_world_grid_base + (ef_addr32)(g_active_grid_index * 0xca);
     member = lookup_filtered_indexed_object(EF_S16(unit_record + 0x50u + 2u * EF_U8(0x12dc34u)));
     if (member == 0u || (EF_U8(member + 0x24u) & 8u) != 0u)
         return;
@@ -1812,12 +1812,12 @@ void key_rescale_clock_1c570(void)
     object = lookup_filtered_indexed_object(selected_object_index());
     if (object == 0u || (EF_U8(object + 0x24u) & 0x10u) != 0u)
         return;
-    if (EF_U32(0x1fcba8u) == 0u)
-        EF_S32(0x1fcba8u) = EF_S16(0x420d9cu);
-    EF_U16(0x420d9cu) = EF_U16(0x15ba30u);
-    EF_U16(0x420d9au) = EF_U16(0x15ba48u);
-    EF_U16(0x19844cu) = EF_U16(0x15ba60u);
-    EF_S32(0x122dc4u) = EF_S32(0x15ba30u) * 100 / EF_S32(0x1fcba8u);
+    if ((uint32_t)g_stick_centre_x == 0u)
+        g_stick_centre_x = g_gameport_cursor_calibration.x_center;
+    g_gameport_cursor_calibration.x_center = EF_U16(0x15ba30u);
+    g_gameport_cursor_calibration.y_center = EF_U16(0x15ba48u);
+    g_rudder_axis_centre = EF_U16(0x15ba60u);
+    EF_S32(0x122dc4u) = (int32_t)g_gameport_axes[0].average * 100 / g_stick_centre_x;
     capture_rudder_center();
     save_joystick_factor();
 }

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
 #endif
@@ -68,10 +69,10 @@ static void draw_menu_animation_frame(ef_addr32 record)
     if (EF_U8(record + 0x11u) != 0u)
         draw_scrolling_text_a8718();
     else
-        EF_U16(0x00425fa6u) = EF_U16(0x004194aeu);
+        g_scrolling_text_visible_characters = g_scrolling_text_total_characters;
     if (EF_U8(record + 0x11u) != 0u &&
         EF_U8(EF_U32(record + 0x13u) + 0x0fu) == 0u)
-        EF_U16(0x00425fa6u) = EF_U16(0x004194aeu);
+        g_scrolling_text_visible_characters = g_scrolling_text_total_characters;
     toggle_page_dc250();
 }
 
@@ -103,9 +104,9 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     if (guest_strcmp(source, 0x0018d6b0u) != 0 && (int32_t)result_f2800() < 5)
         goto restore_mode;
     switch_display_mode_d1e50(1u);
-    EF_U8(0x00137205u) = 0u;
+    g_menu_picture_state = 0u;
     /* Original early return deliberately bypasses the mode-2 restore. */
-    if (EF_U8(0x001371eeu) != 0u)
+    if (g_menu_presentation_disabled != 0u)
         return;
 
     record = tail_jump_c3f70(0x17u);
@@ -124,24 +125,24 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         memcpy_dc832(text, EF_U32(original_text + 0x14u), EF_U16(original_text + 0x12u));
         EF_U32(record + 0x13u) = text_record;
         EF_U32(text_record + 0x14u) = EF_U32(local + 4u);
-        if (EF_U8(0x0015bac6u) != 0u)
+        if (g_mode_input_enabled_a != 0u)
             EF_U8(local + 0x10u) = 1u;
     }
     if (EF_U8(record + 0x11u) != 0u &&
         EF_U8(EF_U32(record + 0x13u) + 0x0fu) == 0u)
         prepare_scrolling_text_a82f0(EF_U32(record + 0x13u));
-    copy_string_9d749(EF_U32(0x00417254u), record);
-    menu_animation_copy_effect(EF_U32(0x00417260u));
+    copy_string_9d749(g_menu_picture_path_buffer, record);
+    menu_animation_copy_effect(g_menu_animation_effect_buffer);
 #ifdef EF_DECOMP_NATIVE
-    native_menu_interval(EF_U32(0x00417258u), EF_S32(record + 9u) >> 16);
+    native_menu_interval(g_menu_animation_interval_buffer, EF_S32(record + 9u) >> 16);
 #else
-    guest_sprintf_a4342(EF_U32(0x00417258u), 0x0018d6c4u, EF_S32(record + 9u) >> 16);
+    guest_sprintf_a4342(g_menu_animation_interval_buffer, 0x0018d6c4u, EF_S32(record + 9u) >> 16);
 #endif
     if (EF_U8(record + 9u) != 0u)
         set_black_palette_d65e8();
     if (EF_U8(local + 0x10u) != 0u)
         init_sound_entries_80374(0x0018d6c8u);
-    if (EF_U8(0x0012b0f4u) == 0u && EF_U8(local + 0x10u) != 0u)
+    if (g_menu_animation_panel_active == 0u && EF_U8(local + 0x10u) != 0u)
         EF_U8(local + 0x10u) = 0u;
 
     if (initialize_data_playback_eac48(7, 0x00417250u) == 0u) {
@@ -172,7 +173,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
                     pending = pump_records_eab44();
                 draw_menu_animation_frame(record);
                 /* Both original audio branches have this same test. */
-                if (pending == 0u && EF_S16(0x00425fa6u) >= EF_S16(0x004194aeu))
+                if (pending == 0u && g_scrolling_text_visible_characters >= (int16_t)g_scrolling_text_total_characters)
                     EF_U8(local + 0x0cu) = 0u;
                 if (EF_U8(local + 0x0cu) == 0u)
                     break;
@@ -189,7 +190,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
                 draw_menu_animation_frame(record);
                 remaining--;
                 if (EF_U8(local + 0x10u) != 0u) {
-                    if (EF_S16(0x00425fa6u) >= EF_S16(0x004194aeu))
+                    if (g_scrolling_text_visible_characters >= (int16_t)g_scrolling_text_total_characters)
                         remaining = 0u;
                     else if (remaining == 0u)
                         remaining = 1u;

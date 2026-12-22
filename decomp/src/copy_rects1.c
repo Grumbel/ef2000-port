@@ -11,7 +11,7 @@
 void copy_rows_from_screen_109e08(uint32_t x, uint32_t idx, uint32_t len, int32_t count)
 {
     uint32_t offset = EF_U32(0x00163200u + idx * 4u) + x;
-    copy_rows_109dd0(guest_fn_c382c() + offset, EF_U32(0x0015b754u) + offset, len, count);
+    copy_rows_109dd0(guest_fn_c382c() + offset, g_raster_framebuffer + offset, len, count);
 }
 
 /* 0xe5114, 88 bytes. Copy every rectangle of the list at 0x43399e (8-byte entries, count in the word at 0x433eac) from the screen into the backing buffer. */
@@ -40,8 +40,8 @@ void restore_rect_list_e516c(void)
 static void blit_glyph_common(uint32_t x, uint32_t y, uint32_t glyph, uint32_t font, uint32_t rows, uint32_t colour_addr)
 {
     uint8_t colour = EF_U8(colour_addr);
-    uint32_t stride = EF_U32(0x001631f4u);
-    uint32_t dst = x + EF_U32(0x0015b754u) + EF_U32(0x00163200u + y * 4u);
+    uint32_t stride = g_small_glyph_stride;
+    uint32_t dst = x + g_raster_framebuffer + EF_U32(0x00163200u + y * 4u);
     uint32_t src = font + glyph * 7u;
     uint32_t row, bit;
     for (row = 0; row < rows; row++) {
@@ -52,7 +52,7 @@ static void blit_glyph_common(uint32_t x, uint32_t y, uint32_t glyph, uint32_t f
         }
         dst += stride;
     }
-    EF_U32(0x001631f4u) = stride;
+    g_small_glyph_stride = stride;
     EF_U8(colour_addr) = colour;
 }
 

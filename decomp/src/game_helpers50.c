@@ -11,24 +11,24 @@
 /* 0x8ff48, 159 bytes. Create an effect record, link it at the head of the list and number it. */
 uint16_t create_effect_record_8ff48(void)
 {
-    ef_addr32 record = guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), 0x60u);
+    ef_addr32 record = guest_callptr_eax_ret_x(g_allocation_callback, 0x60u);
     ef_addr32 head;
     int32_t index;
 
     EF_U32(record + 0x4cu) = 0;
-    head = EF_U32(0x00211ad4u);
+    head = g_scene_head;
     EF_U16(record + 0x1au) = 1;
     EF_U32(record + 0x50u) = head;
     if (head != 0)
         EF_U32(head + 0x4cu) = record;
-    EF_U32(0x00211ad4u) = record;
+    g_scene_head = record;
     if (((int32_t)EF_U32(0x00211adcu) >> 16) > 0x3770)
         ui_report_missing_record(0x0018aa9cu);
     index = (int32_t)EF_U32(0x00211adcu) >> 16;
-    EF_U32(EF_U32(0x00211ad0u) + (uint32_t)(index * 4) - 4u) = record;
+    EF_U32(g_scene_node_table + (uint32_t)(index * 4) - 4u) = record;
     EF_U16(record + 0x18u) = 0;
     EF_U16(record + 0x16u) = (uint16_t)(EF_U16(0x00211adeu) + 0x2000u);
-    EF_U16(0x00211ae0u) = (uint16_t)(EF_U16(0x00211ae0u) + 1u);
+    g_scene_node_count = (uint16_t)((uint16_t)g_scene_node_count + 1u);
     EF_U16(0x00211adeu) = (uint16_t)(EF_U16(0x00211adeu) + 1u);
     return EF_U16(record + 0x16u);
 }
@@ -42,7 +42,7 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
 
     if (record == 0 || (EF_U8(record + 0x30u) & 2u) != 0)
         return;
-    if (EF_U8(0x00125847u) != 0) {
+    if (g_tactical_action_enabled != 0) {
         guest_fn_cd150((int32_t)EF_U32(record + 0x1eu) >> 16);
         if (guest_fn_cd2e8_ret((int32_t)kind) == 0) {
             local = (int16_t)guest_fn_cd258();
@@ -60,7 +60,7 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
     if (response == 1)
         clear_scene_node_children(slot);
     record_node_result_10a9c(slot, response, kind);
-    if (EF_U8(0x00127da9u) != 0)
+    if (g_world_grid_mode != 0)
         guest_fn_55f0c((int32_t)slot, (int32_t)local, (int32_t)response, (int32_t)extra);
 }
 
@@ -71,12 +71,12 @@ void drop_object_near_camera_90378(ef_addr32 object)
     int32_t z;
     int32_t metric;
 
-    if (abs_a28f2(x - EF_S32(0x0021444cu)) >= 0x4000)
+    if (abs_a28f2(x - (int32_t)g_scene_query_pair[0]) >= 0x4000)
         return;
-    if (abs_a28f2((EF_S32(object + 4u) >> 8) - EF_S32(0x00214448u)) >= 0x4000)
+    if (abs_a28f2((EF_S32(object + 4u) >> 8) - g_scene_gate_limit) >= 0x4000)
         return;
     z = EF_S32(object + 8u) >> 8;
-    if (abs_a28f2(z - EF_S32(0x00214450u)) >= 0x4000)
+    if (abs_a28f2(z - (int32_t)g_scene_query_pair[1]) >= 0x4000)
         return;
     metric = evaluate_scene_metric(0, (ef_addr32)x, (ef_addr32)z) << 8;
     EF_S32(object + 4u) = metric;
@@ -95,8 +95,8 @@ void reset_angle_limits_93f44(void)
     uint32_t limits[3];
     uint8_t flag;
 
-    EF_U16(0x0012dba0u) = 0;
-    EF_U16(0x0012dba6u) = 0;
+    g_scene_update_latch = 0;
+    g_view_offset[2] = 0;
     guest_fn_d9cb4(ef_guest_address(&limits[2]), ef_guest_address(&limits[1]), ef_guest_address(&limits[0]));
     initialize_scene_angle_record(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (uint16_t)limits[2]);
@@ -107,7 +107,7 @@ void reset_angle_limits_93f44(void)
         flag = 1;
     else
         flag = 0;
-    EF_U8(0x001a6d1fu) = flag;
+    g_scene_direction_changed = flag;
     EF_U16(0x0012dc80u) = 0x46;
     guest_fn_93a8c();
     request_scene_refresh();
@@ -119,7 +119,7 @@ void update_navigation_target_94954(int16_t unit_id)
     ef_addr32 unit = guest_fn_7489c((int32_t)unit_id);
     ef_addr32 target;
 
-    EF_U16(0x0021448au) = 0x14;
+    g_view_data_word = 0x14;
     if (unit == 0)
         return;
     if (EF_U8(unit + 0x16cu) == 6) {
@@ -133,7 +133,7 @@ void update_navigation_target_94954(int16_t unit_id)
         if (target == 0 || (EF_U8(target + 0x24u) & 8u) != 0)
             return;
         if (scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16) != 0)
-            EF_U16(0x0021448au) = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16);
+            g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16);
         if (guest_fn_7489c((int32_t)EF_U32(target + 0x14u) >> 16) == target)
             prepare_navigation_component(unit, target);
     }

@@ -19,7 +19,7 @@
 static int validate_campaign_launch(void)
 {
     uint8_t leader_count = EF_U8(0x001a5534u);
-    uint8_t group_count = EF_U8(0x001a5535u);
+    uint8_t group_count = g_campaign_launch_group_count;
     int i;
 
     if (g_atc_selected_slot == 20u) {
@@ -81,9 +81,9 @@ static void prepare_campaign_waypoints(void)
         if (g_tactical_status_entries[i] == 8u)
             EF_U8(0x001a5671u + (uint32_t)i) = 3u;
         if (g_tactical_status_entries[i] == 17u) {
-            g_tactical_status_entries[i] = EF_U8(0x001a568bu);
-            g_route_slot_x[i] = EF_S16(0x001a55d4u);
-            g_route_slot_y[i] = (int16_t)(400 - EF_S16(0x001a5608u));
+            g_tactical_status_entries[i] = g_tactical_status_entries[25];
+            g_route_slot_x[i] = g_route_slot_x[25];
+            g_route_slot_y[i] = (int16_t)(400 - g_route_slot_y[25]);
             WAYPOINT_ALTITUDE(i) = EF_S32(0x001a566eu) / 100;
             break;
         }
@@ -178,10 +178,10 @@ void launch_campaign_from_planner_4fe50(void)
     selected_slot = 0x001a5737u + (uint32_t)g_atc_selected_slot * 9u;
     region = EF_U8(selected_slot);
     weather = CAMPAIGN_WEATHER((uint8_t)(region - EF_U8(0x001379a0u)));
-    g_target_member_index = EF_U8(0x00125837u);
-    EF_U16(0x001976a0u) = EF_U16(0x00125835u);
+    g_target_member_index = g_reference_mirror[2];
+    g_target_group_index = EF_U16(0x00125835u);
     EF_U16(0x00125844u) = weather;
-    EF_U16(0x0041f32eu) = weather;
+    g_campaign_orientation_kind = weather;
     EF_U16(0x0012583cu) = region;
     EF_U16(0x00125842u) = 0u;
     EF_U16(0x0012583eu) = EF_U8(selected_slot + 1u);
@@ -192,10 +192,10 @@ void launch_campaign_from_planner_4fe50(void)
     selected_slot = 0x001a5737u + (uint32_t)g_atc_selected_slot * 9u;
     dump_lists_to_file_b3168(0x00184eb8u, 0x00137960u, 0x00137970u, 0x00137958u,
                              (uint32_t)(int32_t)EF_S16(0x0041f320u),
-                             (uint32_t)(int32_t)EF_S16(0x0013799eu),
+                             (uint32_t)(int32_t)g_campaign_day,
                              EF_U8(selected_slot), EF_U8(selected_slot + 1u),
                              CAMPAIGN_WEATHER(g_atc_selected_slot));
-    EF_U16(0x0019bbf0u) = EF_U16(0x00125835u);
+    g_reference_source_word = EF_U16(0x00125835u);
     for (i = 0; i < g_tactical_lookup_count; ++i) {
         EF_U8(0x0019bbf2u + (uint32_t)i) = MEMBER_GROUP(i);
         EF_U8(0x0019bbfau + (uint32_t)i) = MEMBER_POSITION(i);

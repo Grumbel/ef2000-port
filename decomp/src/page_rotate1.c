@@ -37,7 +37,7 @@ void rebuild_remap_table_e7e30(uint32_t a, uint32_t b, uint32_t c)
     uint32_t tbl, i, base;
     if (a == EF_U32(0x00160004u) && b == EF_U32(0x00160008u))
         return;
-    tbl = EF_U32(0x00164604u);
+    tbl = g_texture_remap_base;
     EF_U32(0x00160004u) = a;
     EF_U32(0x00160008u) = b;
     base = ((b << 12) + b) * 4u + (a << 8) + (c << 13);

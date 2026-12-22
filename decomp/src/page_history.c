@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef struct {
     uint32_t world[3];
@@ -17,8 +18,8 @@ EF_STATIC_ASSERT(page_history_frame_size, sizeof(ef_page_history_frame) == 36);
 
 static ef_addr32 page_history_state(ef_addr32 frame)
 {
-    uint32_t count = EF_U8(EF_U32(0x0041717cu) + 1u);
-    ef_addr32 base = EF_U32(0x00417174u) + 11u + count * 29u;
+    uint32_t count = EF_U8(g_active_page_point_data + 1u);
+    ef_addr32 base = g_active_page_record_data + 11u + count * 29u;
     return base + (uint32_t)(int32_t)EF_S16(frame + 20u) * 2u;
 }
 
@@ -38,36 +39,36 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
     uint8_t updates, repeat;
 
     EF_U16(frame + 20u) = (uint16_t)channel;
-    resource = EF_U32(0x0041717cu);
+    resource = g_active_page_point_data;
     /* Entry uses the initially captured resource, unlike later reloads. */
     count = EF_U8(resource + 1u);
-    state = EF_U32(0x00417174u) + 11u + (uint32_t)count * 29u
+    state = g_active_page_record_data + 11u + (uint32_t)count * 29u
         + (uint32_t)(int32_t)(int16_t)channel * 2u;
-    source = EF_U32(0x00417174u) + 11u
+    source = g_active_page_record_data + 11u
         + (uint32_t)(int32_t)(int16_t)source_index * 29u;
     rotation = resource + (uint32_t)(EF_S32(source + 16u) >> 16) * 2u;
     EF_U32(frame + 12u) = rotation;
     point = resource + 10u + (uint32_t)(int32_t)(int16_t)point_index * 6u;
-    EF_U16(0x00417226u) = EF_U16(point + 2u);
+    g_page_point_work_coordinates[1] = EF_U16(point + 2u);
     setup_z = EF_S32(point + 2u) >> 16;
     EF_U32(frame + 16u) = source;
     setup_x = EF_S16(point);
-    guest_callptr_eaxedx_x(EF_U32(0x00132af4u),
+    guest_callptr_eaxedx_x(g_page_point_setup_hook,
         (uint32_t)setup_x, (uint32_t)setup_z);
 
-    step = EF_U16(0x00417194u);
-    x = EF_U16(0x00417224u);
-    y = EF_U16(0x00417226u);
-    z = EF_U16(0x00417228u);
+    step = g_page_point_word_offsets[0];
+    x = g_page_point_work_coordinates[0];
+    y = g_page_point_work_coordinates[1];
+    z = g_page_point_work_coordinates[2];
     x = (uint16_t)(x + step);
-    step = EF_U16(0x00417196u);
-    EF_U16(0x00417224u) = x;
+    step = g_page_point_word_offsets[1];
+    g_page_point_work_coordinates[0] = x;
     y = (uint16_t)(y + step);
-    step = EF_U16(0x00417198u);
-    EF_U16(0x00417226u) = y;
+    step = g_page_point_word_offsets[2];
+    g_page_point_work_coordinates[1] = y;
     z = (uint16_t)(z + step);
-    updates = EF_U8(0x00137a00u);
-    EF_U16(0x00417228u) = z;
+    updates = g_page_value_updates_enabled;
+    g_page_point_work_coordinates[2] = z;
     if (updates != 0u) {
         if (EF_U16(state) != 0u) {
             step = EF_U16(state + 6u);
@@ -97,13 +98,13 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
                 }
                 entry = state + 22u;
                 life = EF_U16(state + 16u);
-                yaw = EF_U16(0x00417222u);
+                yaw = g_page_record_rotation_bias;
                 EF_U16(entry) = life;
-                yaw = (uint16_t)(yaw + EF_U16(0x00417190u));
+                yaw = (uint16_t)(yaw + (uint16_t)g_page_record_rotation[1]);
                 yaw = (uint16_t)(yaw + EF_U16(state + 8u));
-                EF_U16(entry + 4u) = EF_U16(0x00417224u);
-                EF_U16(entry + 6u) = EF_U16(0x00417226u);
-                EF_U16(entry + 8u) = EF_U16(0x00417228u);
+                EF_U16(entry + 4u) = g_page_point_work_coordinates[0];
+                EF_U16(entry + 6u) = g_page_point_work_coordinates[1];
+                EF_U16(entry + 8u) = g_page_point_work_coordinates[2];
                 source = EF_U32(frame + 16u);
                 EF_U16(entry + 2u) = yaw;
                 if (EF_U8(source + 28u) != 0u) {
@@ -143,50 +144,50 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
     x = (uint16_t)(EF_S32(0x00417222u) >> 16);
     y = (uint16_t)(EF_S32(0x00417224u) >> 16);
     z = (uint16_t)(EF_S32(0x00417226u) >> 16);
-    if ((uint8_t)rotate_view_test_160122(EF_U16(EF_U32(0x0041717cu) + 2u),
+    if ((uint8_t)rotate_view_test_160122(EF_U16(g_active_page_point_data + 2u),
             (uint32_t)(int32_t)(int16_t)z, (uint32_t)(int32_t)(int16_t)y,
             (uint32_t)(int32_t)(int16_t)x, frame) != 0u) {
-        x = EF_U16(0x0041718eu);
-        yaw = EF_U16(0x00417222u);
-        EF_U16(0x00417188u) = x;
-        yaw = (uint16_t)(yaw + EF_U16(0x00417190u));
+        x = (uint16_t)g_page_record_rotation[0];
+        yaw = g_page_record_rotation_bias;
+        g_page_record_adjusted_rotation[0] = x;
+        yaw = (uint16_t)(yaw + (uint16_t)g_page_record_rotation[1]);
         yaw = (uint16_t)(yaw + EF_U16(state + 8u));
-        EF_U16(0x0041718cu) = EF_U16(0x00417192u);
+        g_page_record_adjusted_rotation[2] = (uint16_t)g_page_record_rotation[2];
         source = EF_U32(frame + 16u);
-        EF_U32(0x001600a8u) = (uint32_t)(int32_t)EF_S16(source);
+        g_script_record_identifier = (uint32_t)(int32_t)EF_S16(source);
         source = EF_U32(frame + 16u);
-        EF_U32(0x001600acu) = source + 20u;
-        EF_U32(0x001600b8u) = 1u;
-        EF_U32(0x001600b0u) = frame;
+        g_script_record_parameters = source + 20u;
+        g_script_record_repeat = 1u;
+        g_script_record_world_position = frame;
         source = EF_U32(frame + 16u);
-        EF_U16(0x0041718au) = yaw;
+        g_page_record_adjusted_rotation[1] = yaw;
         repeat = EF_U8(source + 28u);
-        EF_U32(0x001600b4u) = 0x00417188u;
+        g_script_record_rotation = 0x00417188u;
         if (repeat != 0u) {
             rotation = EF_U32(frame + 12u);
-            x = (uint16_t)(EF_U16(0x00417188u) + EF_U16(rotation));
+            x = (uint16_t)(g_page_record_adjusted_rotation[0] + EF_U16(rotation));
             rotation = EF_U32(frame + 12u);
-            y = (uint16_t)(EF_U16(0x0041718au) + EF_U16(rotation + 2u));
+            y = (uint16_t)(g_page_record_adjusted_rotation[1] + EF_U16(rotation + 2u));
             rotation = EF_U32(frame + 12u);
             source = EF_U32(frame + 16u);
-            z = (uint16_t)(EF_U16(0x0041718cu) + EF_U16(rotation + 4u));
-            EF_U16(0x00417188u) = x;
-            EF_U16(0x0041718au) = y;
+            z = (uint16_t)(g_page_record_adjusted_rotation[2] + EF_U16(rotation + 4u));
+            g_page_record_adjusted_rotation[0] = x;
+            g_page_record_adjusted_rotation[1] = y;
             repeat = EF_U8(source + 28u);
-            EF_U16(0x0041718cu) = z;
-            EF_U32(0x001600b8u) = repeat;
+            g_page_record_adjusted_rotation[2] = z;
+            g_script_record_repeat = repeat;
         }
         source = EF_U32(frame + 16u);
-        EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
-            EF_U32(0x00132b14u), (uint32_t)(int32_t)EF_S16(source));
+        g_script_record_lookup_result = guest_callptr_stack1_ret_x(
+            g_script_record_lookup_hook, (uint32_t)(int32_t)EF_S16(source));
         append_positioned_script_entry_160255();
         state = page_history_state(frame);
         count = EF_S16(state + 20u);
         if (count != 0) {
             EF_U32(frame + 24u) = (uint16_t)count;
-            EF_U16(0x00417188u) = EF_U16(state + 10u);
+            g_page_record_adjusted_rotation[0] = EF_U16(state + 10u);
             index = 0u;
-            EF_U16(0x0041718cu) = 0u;
+            g_page_record_adjusted_rotation[2] = 0u;
             if (count > 0) {
                 do {
                     entry = state + 22u + (uint32_t)(int32_t)(int16_t)index * 10u;
@@ -197,16 +198,16 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
                             (uint32_t)(int32_t)(int16_t)z,
                             (uint32_t)(int32_t)(int16_t)y,
                             (uint32_t)(int32_t)(int16_t)x, frame) != 0u) {
-                        EF_U16(0x0041718au) = EF_U16(entry + 2u);
-                        EF_U32(0x001600a8u) = (uint32_t)(EF_S32(state + 10u) >> 16);
-                        EF_U32(0x001600b0u) = frame;
+                        g_page_record_adjusted_rotation[1] = EF_U16(entry + 2u);
+                        g_script_record_identifier = (uint32_t)(EF_S32(state + 10u) >> 16);
+                        g_script_record_world_position = frame;
                         source = EF_U32(frame + 16u);
-                        EF_U32(0x001600acu) = 0x00132b3cu;
+                        g_script_record_parameters = 0x00132b3cu;
                         identifier = (uint32_t)(int32_t)EF_S16(source);
-                        EF_U32(0x001600b4u) = 0x00417188u;
-                        EF_U32(0x001600b8u) = 1u;
-                        EF_U32(0x001600c0u) = guest_callptr_stack1_ret_x(
-                            EF_U32(0x00132b14u), identifier);
+                        g_script_record_rotation = 0x00417188u;
+                        g_script_record_repeat = 1u;
+                        g_script_record_lookup_result = guest_callptr_stack1_ret_x(
+                            g_script_record_lookup_hook, identifier);
                         append_positioned_script_entry_160255();
                     }
                     state = page_history_state(frame);
@@ -216,8 +217,8 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
             }
         }
     }
-    guest_callptr4_x(EF_U32(0x00132ad8u),
+    guest_callptr4_x(g_positioned_record_hook,
         (uint32_t)(EF_S32(frame) >> 16), (uint32_t)(EF_S32(frame + 4u) >> 16),
         (uint32_t)(EF_S32(frame + 8u) >> 16),
-        EF_U8(EF_U32(0x00417174u) + 10u) & 15u);
+        EF_U8(g_active_page_record_data + 10u) & 15u);
 }

@@ -13,10 +13,10 @@ void reset_view_c4105(void)
     EF_U32(0x004209c0u) = 0;
     EF_U32(0x004209c4u) = 0;
     EF_U32(0x004209c8u) = 0;
-    EF_U16(0x00146e50u) = 0;
-    EF_U16(0x00146e52u) = 0;
+    g_renderer_handler_count = 0;
+    g_script_queue_slot = 0;
     EF_U8(0x000c41c4u) = 0x1b;
-    if (EF_U8(0x00137a00u) != 0) {
+    if (g_page_value_updates_enabled != 0) {
         EF_U16(0x0015af80u) = EF_U16(0x0015af84u);
         EF_U16(0x0015af82u) = EF_U16(0x0015af86u);
     }
@@ -27,15 +27,15 @@ void reset_view_c4105(void)
 /* 0xca17c, 74 bytes. */
 void redraw_ca17c(void)
 {
-    EF_U8(0x0013725cu) = 1;
+    g_ui_state_byte_13725c = 1;
     guest_fn_dc2c0();
     if (EF_U8(0x0015b5fau) != 0)
         guest_fn_d65e8();
     else
         guest_fn_d663c(0x004195d0u);
     guest_fn_a6038();
-    EF_U8(0x0013725du) = 0;
-    EF_U8(0x0013725cu) = 0;
+    g_ui_state_byte_13725d = 0;
+    g_ui_state_byte_13725c = 0;
     guest_fn_abde4();
     present_frame_c9fc4();
 }
@@ -48,7 +48,7 @@ void rebuild_tables_ca7e0(void)
     purge_groups_cb9f4(0x00137960u, 0x00137964u, 0x00137958u, 0x00137980u,
                        g_completion_entries, (int32_t)g_completion_entry_count);
     guest_fn_ca874(0x00137970u, 0x00137960u);
-    block = EF_U32(0x0041f324u);
+    block = g_campaign_node_scratch;
     if (block != 0)
         guest_fn_cc768(block);
     perturb_orientation_b0448();
@@ -160,7 +160,7 @@ void copy_block_d7c40(void)
 /* 0xd7e94, 118 bytes. */
 void permute_block_d7e94(void)
 {
-    EF_U16(0x0015bb02u) = EF_U16(0x0015baeeu);
+    EF_U16(0x0015bb02u) = g_terrain_current_quad_index;
     EF_U16(0x0015bb06u) = EF_U16(0x0015bafeu);
     EF_U16(0x0015bb08u) = EF_U16(0x0015bb00u);
     EF_U16(0x0015bb0au) = EF_U16(0x0015bafau);
@@ -176,12 +176,12 @@ void permute_block_d7e94(void)
 void advance_position_d8358(int16_t delta)
 {
     int16_t limit = EF_U16(0x0015bb40u) == 0 ? 0x55f : 0xabe;
-    int16_t position = (int16_t)((int16_t)EF_U16(0x0015bb3cu) + ((int32_t)delta >> 2));
+    int16_t position = (int16_t)((int16_t)(uint16_t)g_horizon_clip_distance + ((int32_t)delta >> 2));
     if (position > limit)
         position = (int16_t)(position - limit);
     if (position < 0)
         position = (int16_t)(position + limit);
-    EF_U16(0x0015bb3cu) = (uint16_t)position;
+    g_horizon_clip_distance = (uint16_t)position;
 }
 
 /* 0xdc3d5, 91 bytes. Reset the scale factors and the patched shift counts to 8. */

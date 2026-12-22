@@ -28,12 +28,12 @@ void plot_trail_3cc94(ef_addr32 start)
 /* 0x413b0, 68 bytes. */
 void init_screen_413b0(void)
 {
-    if (EF_U32(0x00126570u) == 0) {
+    if (g_map_sprite_sheet == 0) {
         uint32_t handle = guest_fn_b3db0(0x4b000u);
 
-        EF_U32(0x00126570u) = guest_fn_b3f58((int32_t)(int16_t)handle);
+        g_map_sprite_sheet = guest_fn_b3f58((int32_t)(int16_t)handle);
     }
-    guest_fn_c36b4(0x001843fcu, 0, 0, 0x280, 0x1e0, EF_U32(0x00126570u));
+    guest_fn_c36b4(0x001843fcu, 0, 0, 0x280, 0x1e0, g_map_sprite_sheet);
 }
 
 /* 0x507dc, 23 bytes. */
@@ -49,7 +49,7 @@ uint32_t wait_command_50e84(void)
 {
     for (;;) {
         guest_fn_50ca4();
-        if (EF_U8(0x001a5986u) == 0x3bu)
+        if (g_text_line_buffer[0] == 0x3bu)
             continue;
         if (guest_fn_b1b8b(0x001a5986u) < 3u)
             continue;

@@ -13,8 +13,8 @@ uint32_t open_device_e0b88(ef_addr32 value)
     guest_fn_e10e0();
     guest_fn_e10a0(value);
     guest_fn_e10a0(0x001905f4u);
-    EF_U8(0x0015f694u) = 1;
-    EF_U32(0x0015f690u) = value;
+    g_serial_command_pending = 1;
+    g_serial_command_text = value;
     guest_fn_e1110(0x1e);
     return (guest_fn_e0b10(0x001905f8u) & 0xffu) != 0;
 }
@@ -23,7 +23,7 @@ uint32_t open_device_e0b88(ef_addr32 value)
  * a6d49 branches on 0/1/2 to save, skip or restore dirty rectangles. */
 uint8_t refresh_slot_e5830(ef_addr32 object)
 {
-    uint8_t flag = EF_U8(0x0013725cu) != 2u;
+    uint8_t flag = g_ui_state_byte_13725c != 2u;
 
     place_window_element_e59cc(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
     return clip_against_windows_e52a4(EF_U8(object + 0x50u), flag);
@@ -35,10 +35,10 @@ void compute_rect_e5960(ef_addr32 record)
     uint16_t x = (uint16_t)(EF_U16(record + 0x41u) + EF_U16(record + 0x71u));
     uint32_t y = EF_U16(record + 0x43u) + (uint32_t)EF_U16(record + 0x73u);
 
-    EF_U16(0x0041ec08u) = x;
-    EF_U16(0x0041ec0au) = (uint16_t)y;
-    EF_U16(0x0041ec0cu) = EF_U16(record + 0x75u);
-    EF_U16(0x0041ec0eu) = EF_U16(record + 0x77u);
+    g_element_clip_x = x;
+    g_element_clip_y = (uint16_t)y;
+    g_element_clip_w = EF_U16(record + 0x75u);
+    g_element_clip_h = EF_U16(record + 0x77u);
 }
 
 /* 0xe5c03, 41 bytes. strncmp. */
@@ -95,9 +95,9 @@ void or_flag_mask_f79b0(void)
     uint16_t mask;
     ef_addr32 object;
 
-    if (EF_U8(0x0041f2e2u) != 2u)
+    if (g_gui_section != 2u)
         guest_fn_f6124();
-    object = EF_U32(0x0041ecccu);
+    object = g_gui_screen;
     mask = EF_U16(0x0046438cu);
     EF_U16(0x0041ec3cu) = (uint16_t)(EF_U16(0x0041ec3cu) | mask);
     EF_U16(object + 0x14u) = (uint16_t)(EF_U16(object + 0x14u) | mask);
@@ -162,7 +162,7 @@ void query_video_fc6c8(uint32_t value)
     EF_U32(0x00164628u) = 0;
     guest_fn_8b8(0x10, 0x00164618u);
     EF_U16(0x0016462au) = 0;
-    info = EF_U32(0x00164610u);
+    info = g_vesa_mode_info;
     width = EF_U16(info + 0x12u);
     if ((int32_t)width < EF_S32(0x00164628u))
         width = EF_U32(0x00164628u);

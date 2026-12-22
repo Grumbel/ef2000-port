@@ -36,16 +36,16 @@ static uint32_t read_shape_block(ef_addr32 path, ef_addr32 name, uint32_t *block
     }
 
     make_path_e80d0(path, SHAPE_DRIVE, SHAPE_DIR, name, SHAPE_EXTENSION);
-    size = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), path);
+    size = guest_callptr_eax_ret_x(g_resource_size_hook, path);
     if (size == 0) {
         make_path_e80d0(path, EMPTY_STRING, EMPTY_STRING, name, SHAPE_EXTENSION);
-        size = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), path);
+        size = guest_callptr_eax_ret_x(g_resource_size_hook, path);
         if (size == 0)
-            guest_callptr2_x(EF_U32(0x00132a74u), 0x00190578u, path); /* "Couldn't find %s" */
+            guest_callptr2_x(g_gui_error_hook, 0x00190578u, path); /* "Couldn't find %s" */
     }
     id = take_pool_block_b3db0(size);
     *block = lookup_id_b3f58((int16_t)id);
-    guest_callptr_eaxedx_ret_x(EF_U32(0x00132ab8u), path, *block);
+    guest_callptr_eaxedx_ret_x(g_resource_load_hook, path, *block);
     return id;
 }
 
@@ -106,6 +106,6 @@ uint32_t load_shape_de864(ef_addr32 name)
     g_shape_hashes[slot] = name_hash_ebfd0(copy);
     g_shape_count++;
     if (g_shape_count == SHAPE_CACHE_SLOTS)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0019058cu); /* "Out of space for shapes" */
+        guest_callptr1_x(g_gui_error_hook, 0x0019058cu); /* "Out of space for shapes" */
     return id;
 }

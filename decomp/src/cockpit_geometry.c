@@ -52,21 +52,14 @@ extern int32_t g_cockpit_extent_left;
 extern int32_t g_cockpit_extent_right;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint32_t g_cockpit_range;
-extern uint32_t g_cockpit_range_squared;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int8_t g_cockpit_range_index;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_alternate_geometry;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_cockpit_aperture_x;
-extern int16_t g_cockpit_aperture_y;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_tilt_index;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern int32_t g_cockpit_range_table[];
@@ -127,8 +120,8 @@ void prepare_cockpit_geometry(void)
         g_cockpit_range = cockpit_table_lookup(g_cockpit_alternate_range_table, g_cockpit_range_index);
         g_cockpit_aperture_x = 60;
         g_cockpit_aperture_y = 60;
-        geo->tilt = (int16_t)(-60 - EF_S16(0x00127d3cu));
-        if (EF_U8(0x0019b117u) != 0u && EF_S16(0x001a8240u) != -1)
+        geo->tilt = (int16_t)(-60 - g_palette_index_x);
+        if (g_radar_zoom != 0u && EF_S16(0x001a8240u) != -1)
             geo->tracking_flag = 3;
     }
     g_cockpit_range_squared = g_cockpit_range * g_cockpit_range;
@@ -136,15 +129,15 @@ void prepare_cockpit_geometry(void)
         geo->tilt = (int16_t)cockpit_table_lookup(g_cockpit_tilt_table, g_cockpit_tilt_index);
 
     geo->active_record_count = 0;
-    geo->mirror_x = geo->alternate_origin_x = geo->origin_x = EF_S16(0x00127a98u);
-    geo->alternate_origin_y = geo->origin_y = geo->mirror_y = EF_S16(0x00127a9au);
+    geo->mirror_x = geo->alternate_origin_x = geo->origin_x = g_map_display_boxes[0].x;
+    geo->alternate_origin_y = geo->origin_y = geo->mirror_y = g_map_display_boxes[0].y;
     range_scaled = g_cockpit_range * 100u;
     geo->vertical_extent = (int16_t)((int32_t)(range_scaled *
         (uint32_t)EF_S16(0x001a7c5cu + (uint32_t)(g_cockpit_aperture_x / 2) * 2u)) / 564);
     geo->horizontal_extent = (int16_t)((int32_t)(range_scaled *
         (uint32_t)EF_S16(0x001a7c5cu + (uint32_t)(g_cockpit_aperture_y / 2) * 2u)) / 564);
-    geo->view_depth = EF_S16(0x00127a9cu);
-    geo->view_limit = EF_S16(0x00127a9eu);
+    geo->view_depth = g_map_display_boxes[0].width;
+    geo->view_limit = g_map_display_boxes[0].height;
     EF_U8(0x001a81e0u) = 4;
     decrement = (int16_t)(EF_U16(0x00128234u) - g_simulation_tick_step);
     EF_U16(0x00128234u) = (uint16_t)(decrement < 0 ? 50 : decrement);
@@ -152,7 +145,7 @@ void prepare_cockpit_geometry(void)
     g_cockpit_extent_left = old_left;
     g_cockpit_extent_right = old_right;
     initialize_scene_angle_record(matrix_address);
-    update_scene_angle_second(matrix_address, (uint16_t)(geo->tilt + EF_S16(0x00127d3cu)));
+    update_scene_angle_second(matrix_address, (uint16_t)(geo->tilt + g_palette_index_x));
 
     phase = (uint16_t)(g_cockpit_aperture_y * 182 / 2) >> 3;
     range_scaled = g_cockpit_range << 5;

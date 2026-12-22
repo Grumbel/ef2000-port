@@ -53,12 +53,12 @@ void advance_countdown_y_6583c(void)
     } else {
         int16_t limit;
 
-        value = (uint16_t)(value + (uint16_t)(EF_U8(0x001a81deu) * EF_U16(0x00127d92u)));
+        value = (uint16_t)(value + (uint16_t)(EF_U8(0x001a81deu) * g_simulation_tick_step));
         limit = (int16_t)EF_U16(0x001282b2u + (uint32_t)frame * 2u);
         if ((int16_t)value > limit) {
             value = (uint16_t)(value - (uint16_t)limit);
             EF_U16(0x001a81a8u) = value;
-            guest_fn_29dd0((int32_t)EF_U32(0x001f71c8u) >> 16);
+            guest_fn_29dd0((int32_t)g_grid_secondary_selector >> 16);
             frame = (uint8_t)(EF_U8(0x001a81dcu) + 1u);
             value = EF_U16(0x001a81a8u);
             if (frame >= 4)
@@ -82,12 +82,12 @@ void advance_countdown_x_658cc(void)
     } else {
         int16_t limit;
 
-        value = (uint16_t)(value + (uint16_t)(EF_U8(0x001a81ddu) * EF_U16(0x00127d92u)));
+        value = (uint16_t)(value + (uint16_t)(EF_U8(0x001a81ddu) * g_simulation_tick_step));
         limit = (int16_t)EF_U16(0x001282bau + (uint32_t)frame * 2u);
         if ((int16_t)value > limit) {
             value = (uint16_t)(value - (uint16_t)limit);
             EF_U16(0x001a81a6u) = value;
-            guest_fn_29b14((int32_t)EF_U32(0x001f71c8u) >> 16);
+            guest_fn_29b14((int32_t)g_grid_secondary_selector >> 16);
             frame = (uint8_t)(EF_U8(0x001a81dbu) + 1u);
             value = EF_U16(0x001a81a6u);
             if (frame >= 4)
@@ -102,17 +102,17 @@ void advance_countdown_x_658cc(void)
 /* 0x7aa3c, 132 bytes. Pick two random table values for the current stream slot. */
 void pick_random_pair_7aa3c(void)
 {
-    uint32_t slot = EF_U32(0x001f8ea0u);
+    uint32_t slot = g_scenery_stream_slot;
     uint32_t first;
     uint32_t second;
 
-    EF_U32(0x001f8e08u + slot * 12u) = EF_U32(0x001f8ea4u);
+    EF_U32(0x001f8e08u + slot * 12u) = g_active_plane_aux;
     first = guest_fn_b3f58((int32_t)(int16_t)guest_fn_b3db0(0x27100u));
-    EF_U32(0x001f8e00u + EF_U32(0x001f8ea0u) * 12u) = first;
-    EF_U32(0x001f8eb8u) = first;
+    EF_U32(0x001f8e00u + g_scenery_stream_slot * 12u) = first;
+    g_active_plane_low = first;
     second = guest_fn_b3f58((int32_t)(int16_t)guest_fn_b3db0(0x27100u));
-    EF_U32(0x001f8e04u + EF_U32(0x001f8ea0u) * 12u) = second;
-    EF_U32(0x001f8eb4u) = second;
+    EF_U32(0x001f8e04u + g_scenery_stream_slot * 12u) = second;
+    g_active_plane_high = second;
 }
 
 /* 0x82168, 142 bytes. Claim the first free (0xff) slot in a row of eight and link both tables. */
@@ -122,16 +122,16 @@ void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind)
     uint8_t i;
 
     for (i = 0; i < 8; i++) {
-        ef_addr32 base = (ef_addr32)((int32_t)row * 0x11) + EF_U32(0x001fcb40u);
+        ef_addr32 base = (ef_addr32)((int32_t)row * 0x11) + g_grid_adjacency_base;
         ef_addr32 entry = base + (uint32_t)i * 2u;
 
         if ((int16_t)EF_U16(entry + 1u) == 0xff && claimed == 0) {
             EF_U16(entry + 1u) = (uint16_t)owner;
             EF_U8(base) = kind;
             if (kind == 0)
-                EF_U16(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)owner * 0xca) + 0x1cu) = (uint16_t)row;
+                EF_U16(g_world_grid_base + (uint32_t)((int32_t)owner * 0xca) + 0x1cu) = (uint16_t)row;
             else
-                EF_U16(EF_U32(0x001a14f8u) + (uint32_t)((int32_t)owner * 0x45) + 0x21u) = (uint16_t)row;
+                EF_U16(g_external_grid_base + (uint32_t)((int32_t)owner * 0x45) + 0x21u) = (uint16_t)row;
             claimed = 1;
         }
     }

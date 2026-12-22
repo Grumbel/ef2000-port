@@ -19,10 +19,10 @@ uint8_t code_if_one_to_four(uint8_t code)
 /* 0xcbf00, 30 bytes. Release dword 0x1379c8 through 0xcc768 when set, then clear it. */
 void release_pointer_1379c8(void)
 {
-    uint32_t pointer = EF_U32(0x001379c8u);
+    uint32_t pointer = g_campaign_saved_sides;
     if (pointer != 0)
         guest_fn_cc768(pointer);
-    EF_U32(0x001379c8u) = 0;
+    g_campaign_saved_sides = 0;
 }
 
 /* 0xcc164, 36 bytes. In list EBX node number AL, set byte [dword +0xc + DL]
@@ -176,10 +176,10 @@ void release_buffer_cdc38(void)
 {
     uint32_t buffer;
     guest_fn_c37ec();
-    buffer = EF_U32(0x0015b758u);
-    if (buffer != 0 && EF_U8(0x00146e4au) == 0) {
+    buffer = g_video_frame_buffer;
+    if (buffer != 0 && g_video_direct_render == 0) {
         guest_fn_c3f80(buffer);
-        EF_U32(0x0015b758u) = 0;
+        g_video_frame_buffer = 0;
     }
 }
 

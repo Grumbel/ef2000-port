@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_structs/widget_links.h"
 
 /* 0x340a4, 153 bytes. EAX=root, all other GPRs preserved.
@@ -16,7 +17,7 @@ void show_network_service_list_340a4(ef_addr32 root)
     uint32_t height;
 
     for (;;) {
-        count = (int32_t)EF_U32(0x00428cf4u);
+        count = (int32_t)(uint32_t)g_network_service_count;
         if ((int32_t)index >= count)
             break;
         show_widget_a7588(widget, text);

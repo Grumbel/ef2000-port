@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
@@ -13,7 +14,7 @@ static void report_missing_state(ef_addr32 path)
 #else
     typedef void (*Reporter)(ef_addr32, ef_addr32);
 #endif
-    ((Reporter)(uintptr_t)EF_U32(0x132a74u))(0x18d930u, path);
+    ((Reporter)(uintptr_t)g_gui_error_hook)(0x18d930u, path);
 }
 
 #endif
@@ -75,7 +76,7 @@ uint32_t load_named_state_aad7c(ef_addr32 name)
 	guest_fn_aa4d4_x();
 	guest_fn_aa350_x();
 #endif
-	EF_U32(0x004191f8u) = EF_U32(0x00419200u);
+	EF_U32(0x004191f8u) = g_parser_group_head;
 	EF_U8(0x00419160u) = EF_U8(0x0018d544u);
 	return 1u;
 }

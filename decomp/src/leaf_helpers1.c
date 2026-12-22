@@ -40,7 +40,7 @@ double scale_float_52eb0(float value)
 void run_mode_one_56c7c(uint32_t a)
 {
     guest_fn_56c90_m(a, 1);
-    EF_U16(0x00126518u) = 1;
+    g_flight_finished = 1;
 }
 
 /* 0x7a290, 8 bytes. Low byte of 0x7a194's result. */
@@ -53,7 +53,7 @@ uint8_t low_byte_7a290(void)
 void register_handler_7a38c(void)
 {
     install_handler_e7fa4(0x007a2b0u);
-    EF_U32(0x00132af0u) = 0x007a338u;
+    g_page_point_transform_hook = 0x007a338u;
 }
 
 /* 0x9d778, 4 bytes. Return zero. */
@@ -251,7 +251,7 @@ uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
                                       ef_addr32 insert_mode, uint32_t limit)
 {
     set_settings_e6120(text, caret, insert_mode, limit, 0);
-    return edit_buffer_key_e6144(EF_U8(0x0041f833u));
+    return edit_buffer_key_e6144(g_key_scancode);
 }
 
 /* 0x109440, 10 bytes. Run 0x10944c then 0x118b60. */
@@ -338,13 +338,13 @@ double constant_double_11b3c0(void)
 /* 0x11b694, 19 bytes. Scaled distance below the reference level. */
 double level_below_11b694(ef_addr32 box, double value)
 {
-    return (EF_F64(0x00433070u) - EF_F64(box + 0x40u)) * value / EF_F64(box + 0x10u);
+    return (g_contact_body_origin[0] - EF_F64(box + 0x40u)) * value / EF_F64(box + 0x10u);
 }
 
 /* 0x11b6a8, 19 bytes. Scaled distance above the reference level. */
 double level_above_11b6a8(ef_addr32 box, double value)
 {
-    return (EF_F64(box + 0x40u) - EF_F64(0x00433070u)) * value / EF_F64(box + 0x10u);
+    return (EF_F64(box + 0x40u) - g_contact_body_origin[0]) * value / EF_F64(box + 0x10u);
 }
 
 /* 0x11f2d3, 2 bytes. Disable interrupts (no-op on the host). */
@@ -507,8 +507,8 @@ void terrain_normal_7a2b0(int32_t x, int32_t z)
     ef_addr32 normal;
 
     (void)select_plane_source(0);
-    z += EF_S32(0x00214450u);
-    x += EF_S32(0x0021444cu);
+    z += (int32_t)g_scene_query_pair[1];
+    x += (int32_t)g_scene_query_pair[0];
     row = z >> 11;
     column = x >> 11;
     value = (int32_t)map_value_7ae0c(x, z);
@@ -526,8 +526,8 @@ void terrain_normal_7a2b0(int32_t x, int32_t z)
  * the negated terrain height of the map cell under it (16.16 fixed point). */
 void ground_point_7a338(ef_addr32 dst, ef_addr32 src)
 {
-    int32_t x = (EF_S32(src) >> 16) - (EF_S32(0x00159092u) >> 16) + EF_S32(0x0021444cu);
-    int32_t y = (EF_S32(src + 8u) >> 16) - (EF_S32(0x0015909au) >> 16) + EF_S32(0x00214450u);
+    int32_t x = (EF_S32(src) >> 16) - (EF_S32(0x00159092u) >> 16) + (int32_t)g_scene_query_pair[0];
+    int32_t y = (EF_S32(src + 8u) >> 16) - (EF_S32(0x0015909au) >> 16) + (int32_t)g_scene_query_pair[1];
     uint32_t height = cell_distance_at_7b16c(0u, x, y);
 
     EF_U32(dst) = EF_U32(src);

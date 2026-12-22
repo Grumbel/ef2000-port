@@ -4,10 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 
-extern uint8_t g_x87_delivery_mode;
 extern uint8_t g_x87_irq_number;
-extern uint16_t g_saved_x87_vector_selector;
-extern uint32_t g_saved_x87_vector_offset;
 extern uint32_t g_saved_x87_real_vector;
 
 enum { legacy_vector = 0x50 };

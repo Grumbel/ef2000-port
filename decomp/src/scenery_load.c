@@ -28,19 +28,14 @@ extern char g_scenery_source_path[80];
 extern char g_scenery_save_path[80];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint32_t g_scenery_name_slot;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint32_t g_scenery_stream_slot;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint32_t g_scenery_initialized;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern ef_addr32 g_scenery_name_table;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int32_t g_scenery_name_count;
 #endif
 
 #ifndef EF_DECOMP_NATIVE

@@ -22,11 +22,11 @@ static void run_section_common(uint16_t mode, uint32_t flag_a, uint32_t flag_b, 
         } while (EF_U8(0x00485e08u) != 0u);
     }
     if (EF_U8(flag_a) == 0u)
-        guest_callptr2_x(EF_U32(0x00132a74u), msg_a, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, msg_a, EF_U32(0x00161ea8u));
     if (EF_U8(flag_b) == 0u)
-        guest_callptr2_x(EF_U32(0x00132a74u), msg_b, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, msg_b, EF_U32(0x00161ea8u));
     if (EF_U8(flag_c) == 0u)
-        guest_callptr2_x(EF_U32(0x00132a74u), msg_c, EF_U32(0x00161ea8u));
+        guest_callptr2_x(g_gui_error_hook, msg_c, EF_U32(0x00161ea8u));
     EF_U8(done_flag) = 1u;
 }
 

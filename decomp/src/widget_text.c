@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xa6c20, 203 bytes. EAX widget, six other GPRs preserved, plain RET.
  * Sole caller a7082 retains ESI widget. The original copies unchecked into
@@ -33,8 +34,8 @@ void draw_widget_text_a6c20(ef_addr32 widget)
         return;
 
     guest_fn_9d749(ef_guest_address(text), EF_U32(widget + 0x27u));
-    x = EF_U16(0x0041ec00u);
-    y = EF_U16(0x0041ec02u);
+    x = (uint16_t)g_element_rect_x;
+    y = (uint16_t)g_element_rect_y;
     x += EF_U16(widget + 0x2bu);
     y += EF_U16(widget + 0x2du);
     style = EF_U8(widget + 0x8bu) >> 4;

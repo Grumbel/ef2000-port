@@ -10,9 +10,9 @@
 /* 0x53c10, 69 bytes. Accumulate the frame ticks and clear the idle flag once past the limit. */
 void accumulate_ticks_53c10(void)
 {
-    EF_S32(0x001a5b5cu) += (int32_t)EF_U16(0x00127d92u);
+    EF_S32(0x001a5b5cu) += (int32_t)g_simulation_tick_step;
     guest_fn_53350_w(0, 0, 0, 0, 0, 1.0f, 0);
-    if (EF_U16(0x00126518u) == 0 && EF_S32(0x001a5b5cu) > 0xfa)
+    if (g_flight_finished == 0 && EF_S32(0x001a5b5cu) > 0xfa)
         EF_U8(0x001a363au) = 0;
 }
 
@@ -34,8 +34,8 @@ void start_page_7feb0(void)
 {
     EF_U32(0x0015bac8u) = 0x001327d8u;
     if (guest_fn_d6e58_w() != 0) {
-        EF_U8(0x0015bac6u) = 0;
-        EF_U8(0x0015bac7u) = 0;
+        g_mode_input_enabled_a = 0;
+        g_mode_input_enabled_b = 0;
         guest_fn_82e40_w();
         return;
     }
@@ -47,14 +47,14 @@ void start_page_7feb0(void)
 /* 0xc39ac, 68 bytes. Latch the view scroll and leave the pending-scroll mode. */
 void leave_scroll_mode_c39ac(void)
 {
-    EF_U32(0x0015b754u) = EF_U32(0x00146e4cu);
+    g_raster_framebuffer = g_video_frame_target;
     if (EF_U8(0x00146e4bu) == 0)
         return;
     EF_U8(0x00146e4bu) = 0;
     EF_U8(0x0041f3ecu) = 0;
-    EF_U32(0x00164604u) = EF_U32(0x00164608u);
+    g_texture_remap_base = EF_U32(0x00164608u);
     EF_U32(0x0041f3d4u) = EF_U32(0x00164608u);
-    build_row_table_fc39c(EF_U32(0x0015b748u), EF_U32(0x0015b744u));
+    build_row_table_fc39c(g_video_height, g_video_width);
 }
 
 /* 0xc39f0, 54 bytes. Enter the pending-scroll mode with the given latch value. */
@@ -63,9 +63,9 @@ void enter_scroll_mode_c39f0(uint32_t value, uint32_t width, uint32_t height)
     uint32_t base = EF_U32(0x00164608u) + 0x4000u;
 
     EF_U8(0x00146e4bu) = 1;
-    EF_U32(0x00164604u) = base;
+    g_texture_remap_base = base;
     EF_U32(0x0041f3d4u) = base;
-    EF_U32(0x0015b754u) = value;
+    g_raster_framebuffer = value;
     EF_U8(0x0041f3ecu) = 1;
     build_row_table_fc39c(height, width);
 }

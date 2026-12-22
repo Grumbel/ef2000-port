@@ -15,7 +15,7 @@ void scale_words_1c60c(void)
     uint32_t i;
     if ((uint16_t)guest_fn_d6694() == 0)
         return;
-    if (EF_U8(0x0015bac6u) == 0 && EF_U8(0x00420a72u) == 0)
+    if (g_mode_input_enabled_a == 0 && g_ui_status_flag_c == 0)
         return;
     percent = EF_S32(0x00122dc4u);
     for (i = 0; i < 6; ++i)
@@ -36,7 +36,7 @@ uint8_t can_support_238c0(int32_t unit)
         return 0;
     if ((uint32_t)EF_U16(second + 0x146u) != (uint32_t)unit)
         return 0;
-    base = EF_U32(0x0019bb58u);
+    base = g_world_grid_base;
     if (EF_U16(base + (uint32_t)(EF_S32(second + 0x26u) >> 16) * 0xcau + 0x15u) ==
         EF_U16(base + (uint32_t)(EF_S32(first + 0x26u) >> 16) * 0xcau + 0x15u))
         return 0;
@@ -51,22 +51,22 @@ uint8_t can_support_238c0(int32_t unit)
 /* 0x327e0, 156 bytes. Latch the position and target vectors. */
 void latch_vectors_327e0(void)
 {
-    ef_addr32 position = EF_U32(0x0019e54du);
+    ef_addr32 position = g_camera_view_subject;
     ef_addr32 target;
     if (position == 0) {
         EF_U8(0x0019e555u) = 0;
         return;
     }
-    if (EF_U8(0x0019e5e1u) == 1) {
-        EF_U32(0x0019e560u) = EF_U32(position);
-        EF_U32(0x0019e564u) = EF_U32(position + 4u);
-        EF_U32(0x0019e568u) = EF_U32(position + 8u);
-        EF_U16(0x0019e56cu) = EF_U16(position + 0xcu);
-        EF_U16(0x0019e56eu) = EF_U16(position + 0xeu);
-        EF_U16(0x0019e570u) = EF_U16(position + 0x10u);
+    if (g_key_view_track_selected[0] == 1) {
+        g_key_view_focus[0] = EF_U32(position);
+        g_key_view_focus[1] = EF_U32(position + 4u);
+        g_key_view_focus[2] = EF_U32(position + 8u);
+        g_key_view_focus_angles[0] = EF_U16(position + 0xcu);
+        g_key_view_focus_angles[1] = EF_U16(position + 0xeu);
+        g_key_view_focus_angles[2] = EF_U16(position + 0x10u);
     }
-    target = EF_U32(0x0019e551u);
-    if (target != 0 && EF_U8(0x0019e5e2u) == 1) {
+    target = g_aid_camera_object;
+    if (target != 0 && g_key_view_track_selected[1] == 1) {
         EF_U32(0x0019e572u) = EF_U32(target);
         EF_U32(0x0019e576u) = EF_U32(target + 4u);
         EF_U32(0x0019e57au) = EF_U32(target + 8u);
@@ -78,22 +78,22 @@ void latch_vectors_327e0(void)
 /* 0x41028, 167 bytes. */
 void setup_dialog_41028(void)
 {
-    EF_U8(0x00125849u) = 0;
-    if (EF_U8(0x00125935u) != 0) {
+    g_reference_copy_mode = 0;
+    if (g_socket_pending_ready != 0) {
         ef_addr32 dialog;
-        EF_U8(0x00125839u) = 1;
+        g_custom_player_mode = 1;
         dialog = guest_fn_a46cc(0x001843b8u);
         if (dialog != 0) {
             guest_fn_a73cc(dialog, 0x001843c0u, 1);
             guest_fn_a73cc(dialog, 0x001843ccu, 0);
         }
     } else {
-        EF_U8(0x00125839u) = 0;
+        g_custom_player_mode = 0;
     }
     guest_fn_abe44(0x001843d8u);
-    EF_U8(0x0041f2e7u) = 0;
-    EF_U32(0x0019f36cu) = 0;
-    if (EF_U8(0x00125839u) == 1 && (EF_U8(0x0013579au) == 1 || EF_U8(0x0013579au) == 2))
+    g_ui_reset_flag = 0;
+    g_credits_text_buffer = 0;
+    if (g_custom_player_mode == 1 && (g_network_driver_mode == 1 || g_network_driver_mode == 2))
         guest_fn_a4db0(0x001843e4u);
     else
         guest_fn_a4d90(0x001843e4u);
@@ -102,23 +102,23 @@ void setup_dialog_41028(void)
 /* 0x5a8d0, 197 bytes. */
 void submit_view_5a8d0(void)
 {
-    if (guest_fn_7489c(EF_S32(0x001f71c8u) >> 16) == 0)
+    if (guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16) == 0)
         return;
     guest_fn_5af50(EF_U8(0x001a6d1cu));
     draw_tactical_status_5aa64(EF_U8(0x001a6d1cu));
     if (EF_U8(0x001a6d20u) == 0)
         return;
-    EF_U16(0x004208e4u) = EF_U8(0x00128148u);
-    EF_U16(0x004208e6u) = EF_U16(0x001a6cf2u);
-    EF_U16(0x004208e8u) = EF_U16(0x001a6cf0u);
-    EF_U16(0x004208eau) = EF_U16(0x001a6cf8u);
-    EF_U16(0x004208ecu) = EF_U16(0x001a6cf6u);
+    g_tactical_pending_line.color = g_tactical_marker_code;
+    g_tactical_pending_line.x0 = (uint16_t)g_tactical_min_x;
+    g_tactical_pending_line.y0 = (uint16_t)g_tactical_min_y;
+    g_tactical_pending_line.x1 = (uint16_t)g_tactical_max_x;
+    g_tactical_pending_line.y1 = (uint16_t)g_tactical_max_y;
     guest_fn_cf78c();
-    EF_U16(0x004208e4u) = EF_U8(0x00128148u);
-    EF_U16(0x004208e6u) = EF_U16(0x001a6cf2u);
-    EF_U16(0x004208e8u) = EF_U16(0x001a6cf6u);
-    EF_U16(0x004208eau) = EF_U16(0x001a6cf8u);
-    EF_U16(0x004208ecu) = EF_U16(0x001a6cf0u);
+    g_tactical_pending_line.color = g_tactical_marker_code;
+    g_tactical_pending_line.x0 = (uint16_t)g_tactical_min_x;
+    g_tactical_pending_line.y0 = (uint16_t)g_tactical_max_y;
+    g_tactical_pending_line.x1 = (uint16_t)g_tactical_max_x;
+    g_tactical_pending_line.y1 = (uint16_t)g_tactical_min_y;
     guest_fn_cf78c();
 }
 
@@ -129,25 +129,25 @@ uint8_t request_los_66bf4(ef_addr32 object)
     uint8_t result;
     if (object == 0)
         return 0;
-    EF_U32(0x001a81fcu) = EF_U32(0x001a5becu);
-    EF_U32(0x001a8200u) = EF_U32(0x001a5bf0u);
-    EF_U32(0x001a8204u) = EF_U32(0x001a5be8u);
+    EF_U32(0x001a81fcu) = (uint32_t)g_player_x;
+    EF_U32(0x001a8200u) = (uint32_t)g_player_height;
+    EF_U32(0x001a8204u) = (uint32_t)g_player_y;
     EF_S32(0x001a81f0u) = EF_S32(object) >> 8;
     EF_S32(0x001a81f8u) = EF_S32(object + 8u) >> 8;
     above = EF_S32(object + 4u) >> 8;
-    EF_U32(0x00420910u) = EF_U32(0x001a5becu);
-    EF_U32(0x00420904u) = EF_U32(0x001a5bf0u);
-    EF_U32(0x00420918u) = EF_U32(0x001a5be8u);
+    g_projectile_new_x = (uint32_t)g_player_x;
+    g_projectile_new_y = (uint32_t)g_player_height;
+    g_projectile_new_z = (uint32_t)g_player_y;
     EF_S32(0x001a81f4u) = above;
-    EF_U32(0x00420914u) = EF_U32(0x001a81f0u);
-    EF_S32(0x00420908u) = above - 10;
-    EF_U32(0x0042091cu) = EF_U32(0x001a81f8u);
-    EF_U16(0x00420930u) = EF_U16(0x001a5becu);
-    EF_U16(0x00420932u) = EF_U16(0x001a5bf0u);
-    EF_U16(0x00420934u) = EF_U16(0x001a5be8u);
-    EF_U16(0x00420936u) = EF_U16(0x00420914u);
-    EF_U16(0x00420938u) = EF_U16(0x00420908u);
-    EF_U16(0x0042093au) = EF_U16(0x0042091cu);
+    g_projectile_old_x = EF_U32(0x001a81f0u);
+    g_projectile_old_y = above - 10;
+    g_projectile_old_z = EF_U32(0x001a81f8u);
+    g_projectile_segment[0] = EF_U16(0x001a5becu);
+    g_projectile_segment[1] = EF_U16(0x001a5bf0u);
+    g_projectile_segment[2] = EF_U16(0x001a5be8u);
+    g_projectile_segment[3] = EF_U16(0x00420914u);
+    g_projectile_segment[4] = EF_U16(0x00420908u);
+    g_projectile_segment[5] = EF_U16(0x0042091cu);
     result = (uint8_t)guest_fn_7b7d8();
     EF_U8(0x001a8244u) = result;
     return result;
@@ -160,19 +160,19 @@ uint8_t request_los_66cd4(int16_t unit, ef_addr32 object)
     int32_t y;
     if (target == 0 || object == 0)
         return 1;
-    EF_S32(0x00420910u) = EF_S32(object) >> 8;
+    g_projectile_new_x = EF_S32(object) >> 8;
     y = (EF_S32(object + 4u) >> 8) + 0x19;
-    EF_S32(0x00420918u) = EF_S32(object + 8u) >> 8;
-    EF_S32(0x00420914u) = EF_S32(target) >> 8;
-    EF_S32(0x00420904u) = y;
-    EF_U16(0x00420932u) = (uint16_t)y;
-    EF_S32(0x0042091cu) = EF_S32(target + 8u) >> 8;
-    EF_U16(0x00420930u) = EF_U16(0x00420910u);
-    EF_U16(0x00420934u) = EF_U16(0x00420918u);
-    EF_S32(0x00420908u) = (EF_S32(target + 4u) >> 8) - 2;
-    EF_U16(0x00420936u) = EF_U16(0x00420914u);
-    EF_U16(0x00420938u) = EF_U16(0x00420908u);
-    EF_U16(0x0042093au) = EF_U16(0x0042091cu);
+    g_projectile_new_z = EF_S32(object + 8u) >> 8;
+    g_projectile_old_x = EF_S32(target) >> 8;
+    g_projectile_new_y = y;
+    g_projectile_segment[1] = (uint16_t)y;
+    g_projectile_old_z = EF_S32(target + 8u) >> 8;
+    g_projectile_segment[0] = EF_U16(0x00420910u);
+    g_projectile_segment[2] = EF_U16(0x00420918u);
+    g_projectile_old_y = (EF_S32(target + 4u) >> 8) - 2;
+    g_projectile_segment[3] = EF_U16(0x00420914u);
+    g_projectile_segment[4] = EF_U16(0x00420908u);
+    g_projectile_segment[5] = EF_U16(0x0042091cu);
     return (uint8_t)guest_fn_7b7d8();
 }
 
@@ -183,19 +183,19 @@ uint8_t request_los_66d80(ef_addr32 object)
     uint8_t result;
     if (object == 0)
         return 0;
-    EF_U32(0x00420910u) = EF_U32(0x0021444cu);
-    EF_U32(0x00420904u) = EF_U32(0x00214448u);
-    EF_U32(0x00420918u) = EF_U32(0x00214450u);
-    EF_S32(0x00420914u) = EF_S32(object) >> 8;
-    EF_S32(0x0042091cu) = EF_S32(object + 8u) >> 8;
-    EF_U16(0x00420930u) = EF_U16(0x0021444cu);
-    EF_U16(0x00420932u) = EF_U16(0x00214448u);
+    g_projectile_new_x = g_scene_query_pair[0];
+    g_projectile_new_y = (uint32_t)g_scene_gate_limit;
+    g_projectile_new_z = g_scene_query_pair[1];
+    g_projectile_old_x = EF_S32(object) >> 8;
+    g_projectile_old_z = EF_S32(object + 8u) >> 8;
+    g_projectile_segment[0] = EF_U16(0x0021444cu);
+    g_projectile_segment[1] = EF_U16(0x00214448u);
     above = (EF_S32(object + 4u) >> 8) - 2;
-    EF_U16(0x00420934u) = EF_U16(0x00214450u);
-    EF_S32(0x00420908u) = above;
-    EF_U16(0x00420936u) = EF_U16(0x00420914u);
-    EF_U16(0x00420938u) = (uint16_t)above;
-    EF_U16(0x0042093au) = EF_U16(0x0042091cu);
+    g_projectile_segment[2] = EF_U16(0x00214450u);
+    g_projectile_old_y = above;
+    g_projectile_segment[3] = EF_U16(0x00420914u);
+    g_projectile_segment[4] = (uint16_t)above;
+    g_projectile_segment[5] = EF_U16(0x0042091cu);
     result = (uint8_t)guest_fn_7b7d8();
     EF_U8(0x001a8244u) = result;
     return result;

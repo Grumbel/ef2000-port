@@ -13,7 +13,7 @@ uint8_t has_enemy_link_2c17c(int16_t owner)
     int16_t i = 0;
 
     for (;;) {
-        ef_addr32 base = EF_U32(0x0019bb58u);
+        ef_addr32 base = g_world_grid_base;
         ef_addr32 record = base + (uint32_t)((int32_t)owner * 0xca);
         ef_addr32 unit;
         ef_addr32 target;
@@ -42,13 +42,13 @@ void shift_queue_4e6bc(void)
     uint32_t i;
     uint8_t code;
 
-    if (EF_U8(0x001a5674u) == 0x11)
+    if (g_tactical_status_entries[2] == 0x11)
         return;
-    i = EF_U8(0x001a559fu);
+    i = g_route_selected_slot;
     code = EF_U8(0x001a5672u + i);
     if (code == 8)
-        EF_U8(0x001a5708u) = 0;
-    code = EF_U8(0x001a5672u + EF_U8(0x001a559fu));
+        g_tactical_status_changed = 0;
+    code = EF_U8(0x001a5672u + g_route_selected_slot);
     if (code == 5)
         EF_U8(0x001a5709u) = 0;
     for (; (int16_t)i < 0x18; i++) {
@@ -57,14 +57,14 @@ void shift_queue_4e6bc(void)
         EF_U8(0x001a5672u + i) = EF_U8(0x001a5673u + i);
         EF_U32(0x001a560au + i * 4u) = EF_U32(0x001a560eu + i * 4u);
     }
-    EF_U8(0x001a568au) = 0x11;
+    g_tactical_status_entries[24] = 0x11;
 }
 
 /* 0x56a4c, 166 bytes. Send packet 0x12 with the local owner's name and counters. */
 void send_owner_summary_56a4c(void)
 {
     uint8_t packet[0x20];
-    uint32_t owner = EF_U8(0x001a666bu);
+    uint32_t owner = g_world_grid_marker;
     uint32_t i;
     uint8_t flag;
 
@@ -84,14 +84,14 @@ void send_owner_summary_56a4c(void)
         if (c == 0)
             break;
     }
-    owner = EF_U8(0x001a666bu);
+    owner = g_world_grid_marker;
     packet[0x16] = (uint8_t)EF_U16(0x001a6388u + owner * 2u);
     packet[0x17] = (uint8_t)(EF_U16(0x001a6388u + owner * 2u) >> 8);
     packet[0x18] = (uint8_t)EF_U16(0x001a6378u + owner * 2u);
     packet[0x19] = (uint8_t)(EF_U16(0x001a6378u + owner * 2u) >> 8);
     packet[0x1a] = (uint8_t)EF_U16(0x001a6398u + owner * 2u);
     packet[0x1b] = (uint8_t)(EF_U16(0x001a6398u + owner * 2u) >> 8);
-    packet[0x1c] = EF_U8(0x00122c5cu);
+    packet[0x1c] = g_local_paused;
     packet[0x1e] = EF_U8(0x00126518u);
     flag = packet[0x1c];
     EF_U8(0x001a63a8u + owner) = (uint8_t)(flag * 0xf4u);
@@ -101,8 +101,8 @@ void send_owner_summary_56a4c(void)
 /* 0x79128, 169 bytes. Per-frame HUD pass: latch the screen rectangle and run the overlay updates. */
 void update_hud_79128(void)
 {
-    latch_values_ce328(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);
-    guest_fn_cdf48(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);
+    latch_values_ce328(0, g_video_width - 1u, 0, g_video_height - 1u);
+    guest_fn_cdf48(0, g_video_width - 1u, 0, g_video_height - 1u);
     if (g_radio_menu_open)
         draw_entry_list_78848();
     if ((int16_t)EF_U16(0x001f8d52u) > 0)
@@ -112,10 +112,10 @@ void update_hud_79128(void)
     if (EF_U8(0x001f8d58u) != 0)
         guest_fn_78934();
     guest_fn_78a0c();
-    if (EF_U16(0x001f8d56u) != 0)
+    if (g_navigation_record.marker != 0)
         guest_fn_78ac0();
-    if (EF_U8(0x00197256u) != 0) {
-        if (EF_U16(0x00126516u) == 0)
+    if (g_pilot_aids_enabled != 0) {
+        if (g_aid_reference_override == 0)
             guest_fn_78b4c();
         guest_fn_78f3c();
     }
@@ -141,8 +141,8 @@ void init_name_entries_80a18(void)
         EF_U16((uint32_t)((int32_t)i * 12) + 0x001fc8a4u) = (uint16_t)(i * 0x10);
         EF_U16((uint32_t)((int32_t)i * 12) + 0x001fc8a2u) = 0xffffu;
     }
-    EF_U16(0x001fc96cu) = 0xffffu;
-    EF_U32(0x00158f70u) = 0x0008078cu;
+    g_panel_sequence_cursor = 0xffffu;
+    g_renderer_object_handlers[9] = 0x0008078cu;
 }
 
 /* 0x878c8, 165 bytes. Remove an object from the active list and put it on the free list. */
@@ -159,17 +159,17 @@ void release_object_878c8(ef_addr32 object)
     update_object_with_link(EF_U32(object + 0x30u), object);
     if (object == EF_U32(0x0020f15cu))
         EF_U32(0x0020f15cu) = 0;
-    if (EF_U8(0x00125847u) != 0 && EF_U16(object + 0x2eu) != 0)
+    if (g_tactical_action_enabled != 0 && EF_U16(object + 0x2eu) != 0)
         guest_fn_9e508((int32_t)EF_U32(object + 0x2cu) >> 16, 0);
-    head = EF_U32(0x0020f158u);
+    head = g_ui_record_head;
     if (object == head)
-        EF_U32(0x0020f158u) = EF_U32(head + 0x38u);
+        g_ui_record_head = EF_U32(head + 0x38u);
     next = EF_U32(object + 0x34u);
     EF_U32(EF_U32(object + 0x38u) + 0x34u) = next;
     EF_U32(next + 0x38u) = EF_U32(object + 0x38u);
     flag = EF_U8(object + 0x58u);
-    next = EF_U32(0x0020f168u);
-    EF_U32(0x0020f168u) = object;
+    next = g_ui_record_cursor;
+    g_ui_record_cursor = object;
     EF_U32(object + 0x34u) = next;
     if (flag != 0)
         clear_panel_strip((int16_t)((int32_t)EF_U32(object + 0x66u) >> 16));

@@ -6,9 +6,6 @@
 #include "ef_globals.h"
 
 #ifndef EF_DECOMP_NATIVE
-extern int32_t g_script_record_identifier;
-extern uint32_t g_script_record_page;
-extern int32_t g_view_minimum_plane_distance;
 #endif
 
 /* Match the fixed-point rounding in 0x1600c4, including 32-bit wrap. */

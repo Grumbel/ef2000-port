@@ -12,21 +12,21 @@ void reset_selection_state_1ad8(void)
 {
     EF_U8(0x00196fe8u) = 0;
     EF_U8(0x00196fe9u) = 5;
-    EF_U8(0x00196ff1u) = 0;
+    g_aid_group_timer_hold = 0;
     EF_U8(0x00196ff2u) = 0;
-    EF_U32(0x00196ff7u) = 0;
-    EF_U8(0x0019707du) = 0;
-    EF_U8(0x0019707eu) = 0;
-    EF_U32(0x00197061u) = 0;
-    EF_U32(0x00197065u) = 0;
-    EF_U32(0x00197069u) = 0;
-    EF_U32(0x00197079u) = 0;
-    EF_U16(0x00196fecu) = 0;
+    g_aid_object = 0;
+    g_aid_subject_kind = 0;
+    g_aid_object_kind = 0;
+    g_aid_player = 0;
+    g_aid_weapon = 0;
+    g_aid_target = 0;
+    g_aid_group_companion = 0;
+    g_aid_selector_ticks = 0;
     EF_U8(0x00197080u) = 0xff;
-    EF_U16(0x00197089u) = 0;
-    EF_U32(0x00196ff3u) = 0;
-    EF_U32(0x00197071u) = 0;
-    EF_U32(0x00197075u) = 0;
+    g_aid_selector_interval = 0;
+    g_aid_subject = 0;
+    g_aid_priority_target = 0;
+    g_aid_threat = 0;
     EF_U8(0x0019707fu) = 0;
 }
 
@@ -55,12 +55,12 @@ uint8_t refresh_selection_3d74(void)
 {
     uint8_t changed = 0; /* ORIGINAL BUG: the unchanged path returns an uninitialised DL. */
     uint32_t owner = (uint32_t)((int32_t)EF_U32(0x0019707fu) >> 16);
-    ef_addr32 record = EF_U32(0x0019bb58u) + owner * 0xcau;
+    ef_addr32 record = g_world_grid_base + owner * 0xcau;
     uint8_t state = (uint8_t)guest_fn_3aa8(EF_U8(record + 0x1au));
 
-    record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)EF_U32(0x0019707fu) >> 16) * 0xcau;
+    record = g_world_grid_base + (uint32_t)((int32_t)EF_U32(0x0019707fu) >> 16) * 0xcau;
     if (EF_U8(record + 0x1au) == 2)
-        state = (uint8_t)guest_fn_3b1c(EF_U8(EF_U32(0x00197061u) + 0x16du));
+        state = (uint8_t)guest_fn_3b1c(EF_U8(g_aid_player + 0x16du));
     if (state != EF_U8(0x00197080u)) {
         EF_U8(0x0019707fu) = EF_U8(0x00196fcau + state);
         EF_U8(0x00197080u) = state;
@@ -78,7 +78,7 @@ uint8_t slot_matches_unit_7b38(uint8_t group, uint8_t slot, int16_t unit_id)
 
     if (unit == 0)
         return 0;
-    entry = EF_U32(EF_U32(0x001972e0u) + (uint32_t)group * 34u + 0x1eu) + (uint32_t)slot * 25u;
+    entry = EF_U32(g_route_roster + (uint32_t)group * 34u + 0x1eu) + (uint32_t)slot * 25u;
     if (EF_U8(entry + 0xcu) != EF_U8(0x00128568u + (uint32_t)EF_U8(unit + 0xe9u) * 0xe5u))
         return 0;
     target = (int16_t)EF_U16(entry + 0xdu);

@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define DIAGNOSTIC 0x00132a74u   /* fatal message hook */
 #define FILE_EXISTS 0x00132ab4u  /* EAX path -> nonzero if present */
@@ -52,39 +53,39 @@ void setup_level_3cfc0(ef_addr32 scenery)
     EF_U8(0x001a364au) = 0;
     EF_U8(0x001a6d1du) = 1;
     EF_U8(0x001a3645u) = 1;
-    EF_U16(0x00126516u) = 0;
+    g_aid_reference_override = 0;
     EF_U8(0x001a364eu) = 0;
-    EF_U32(0x001f890cu) = 0;
+    g_follow_target_override = 0;
     EF_U16(0x001a35e8u) = 1;
     EF_U8(0x001a3644u) = 0;
     EF_U16(0x00126520u) = 0;
     EF_U32(0x001228a4u) = 0;
-    EF_U8(0x00132ac2u) = 0;
-    EF_U8(0x0041f833u) = 0;
-    EF_U8(0x0012b25au) = 0;
+    g_campaign_ended = 0;
+    g_key_scancode = 0;
+    g_control_failure_kick = 0;
     EF_U8(0x00121ec2u) = 0;
     EF_U8(0x00121ec3u) = 0;
     EF_U8(0x00121ec4u) = 0;
     EF_U8(0x0012651eu) = 0;
-    EF_U8(0x001972f0u) = 0;
-    EF_U8(0x001972f1u) = 0;
+    g_base_contact = 0;
+    g_base_contact_latched = 0;
     EF_U16(0x0012b054u) = 0;
-    EF_U8(0x00121ec5u) = 0;
-    EF_U16(0x00126550u) = 0;
+    g_arcade_mission_won = 0;
+    g_war_track_count = 0;
     EF_U8(0x001f9012u) = 0;
-    EF_U16(0x001a663au) = 0;
+    g_scoreboard_team_points[1] = 0;
     EF_U8(0x001264e1u) = 0;
     EF_U16(0x001a35f0u) = 0;
     EF_U8(0x00121ec1u) = 1;
     EF_U16(0x001a6636u) = 1;
-    EF_U16(0x001a6638u) = 0;
+    g_scoreboard_team_points[0] = 0;
     EF_U8(0x001a8246u) = 1;
-    EF_U16(0x001f71d2u) = 0;
+    g_player_landed = 0;
     EF_U32(lookup_key_a7ec4(0x00183814u /* "REDO" */)) = 0;
     load_halfword_1fcaec();
     EF_S32(0x0015b7c0u) = -0x4000;
     EF_U32(0x0015b7c4u) = 0;
-    EF_U16(0x001a35f6u) = 0;
+    g_mission_success = 0;
     if ((EF_U8(OPTIONS) & 0x08u) != 0u || (EF_U8(OPTIONS) & 0x10u) != 0u || (EF_U8(OPTIONS) & 0x04u) != 0u ||
         ((EF_U8(OPTIONS) & 0x02u) != 0u && (EF_U8(OPTIONS) & 0x40u) != 0u)) {
         EF_U32(0x0015b7c4u) = 0x4000;
@@ -102,7 +103,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     else
         EF_U16(0x0012651au) = 0;
 
-    latch_values_ce328(0u, EF_U32(0x0015b744u) - 1u, 0u, EF_U32(0x0015b748u) - 1u);
+    latch_values_ce328(0u, g_video_width - 1u, 0u, g_video_height - 1u);
     store_four_dwords_17cf9c(EF_U32(VIEW_X0), EF_U32(VIEW_X1), EF_U32(VIEW_Y0), EF_U32(VIEW_Y1));
     set_view_origin_dc21c(EF_U32(VIEW_Y1), EF_U32(VIEW_X1),
                           (uint32_t)((EF_S32(VIEW_Y0) + EF_S32(VIEW_Y1)) / 2),
@@ -112,9 +113,9 @@ void setup_level_3cfc0(ef_addr32 scenery)
     EF_U16(0x001a35fau) = (uint16_t)result;
     if (result < 0)
         guest_callptr1_x(EF_U32(DIAGNOSTIC), 0x00183828u /* "SetupLevel failure !" */);
-    if (EF_U16(0x00425bc8u) != 0u) {
+    if ((uint16_t)g_scene_gate_enabled != 0u) {
         result = (int16_t)load_scenery_stream_7ab00(0x00425490u);
-        EF_U16(0x00425bc2u) = (uint16_t)result;
+        g_ceiling_scenery = (uint16_t)result;
         if (result < 0)
             guest_callptr1_x(EF_U32(DIAGNOSTIC), 0x00183840u /* "SetupLevel failure altitude !" */);
     }

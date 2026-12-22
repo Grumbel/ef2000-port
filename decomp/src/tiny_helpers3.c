@@ -28,7 +28,7 @@ void set_timer_77c28(void)
 /* 0x9854c, 11 bytes. Install the 0x984f0 handler. */
 void set_handler_9854c(void)
 {
-    EF_U32(0x0012dd9cu) = 0x000984f0u;
+    g_allocation_callback = 0x000984f0u;
 }
 
 /* 0xa45a8, 11 bytes. Reseed the generator. */
@@ -40,7 +40,7 @@ void reseed_generator_a45a8(void)
 /* 0xe3c60, 11 bytes. Set the 0x159134 pointer to its default. */
 void set_pointer_e3c60(void)
 {
-    EF_U32(0x00159134u) = 0x00431ef0u;
+    g_renderer_global_shape_ids = 0x00431ef0u;
 }
 
 /* 0xeb24e, 11 bytes. Set the 0x17d400 limit to 0x8000. */

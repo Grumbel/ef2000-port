@@ -102,7 +102,7 @@ void update_bank_demand_24f94(void)
 		g_chase_bank_target = EF_F64(HEADING_OFFSET) + EF_F64(g_current_object + OBJECT_HEADING);
 	g_chase_bank_target = g_chase_bank_target - atan2_b4620(EF_F64(0x001f71a8u), g_chase_attitude_bias);
 	LEADER_BEARING = wrap_angle_b42f0(g_chase_bank_target - EF_F64(leader + OBJECT_HEADING));
-	if (abs_double_b427c(LEADER_BEARING) > HALF_PI && EF_F64(0x001f7068u) > 0.3 &&
+	if (abs_double_b427c(LEADER_BEARING) > HALF_PI && g_pursuit_skill_weight > 0.3 &&
 	    EF_U8(g_current_object + OBJECT_FORMATION) == 1u) {
 		LEADER_BEARING = PI - LEADER_BEARING;
 		g_chase_bank_target = EF_F64(leader + OBJECT_HEADING) + LEADER_BEARING;
@@ -145,7 +145,7 @@ void update_bank_demand_24f94(void)
 	if (state_is_five())
 		copy_f64(0x001f70e0u, 0x001f7138u);
 	else
-		g_chase_bank_angle = EF_F64(0x001f7008u) * 1.273239544731026 * 8.0 * g_chase_turn_limit * g_chase_shake;
+		g_chase_bank_angle = g_pursuit_vertical_angle * 1.273239544731026 * 8.0 * g_chase_turn_limit * g_chase_shake;
 	if (BANK_DEMAND > BANK_LIMIT)
 		copy_f64(0x001f7080u, 0x001f70b8u);
 	low = -BANK_LIMIT;

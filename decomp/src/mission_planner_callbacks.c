@@ -447,7 +447,7 @@ static void reset_planner_state(void)
 	g_target_list_changed = 1;
 	EF_U8(PLANNER_MODE) = 1;
 	g_map_mode = 0;
-	EF_U8(0x001a559du) = 0;
+	g_ewr_overlay_mode = 0;
 	EF_U8(0x001a559eu) = 0;
 	EF_U8(WP_HEIGHT_ZOOM) = 0;
 	EF_U32(0x001a56fcu) = 0;
@@ -472,7 +472,7 @@ static void reset_planner_state(void)
 	}
 	EF_S32(WP_HEIGHTS) = 0;
 	EF_S32(WP_HEIGHTS + 4u * 25u) = 0;
-	EF_U8(0x001a5535u) = 0;
+	g_campaign_launch_group_count = 0;
 	for (i = 0; i < 4; ++i) {
 		EF_U8(0x001a5536u + i) = 0;
 		EF_U8(0x001a553cu + i) = 0;
@@ -561,11 +561,11 @@ void mpSetWindows(void)
 		if (value > 2)
 			value = 2;
 	}
-	EF_U16(0x0019e56cu) = 0;
-	EF_U16(0x0019e56eu) = 0;
-	EF_U16(0x0019e570u) = 0;
-	EF_U8(0x0019e5dfu) = 0;
-	EF_U8(0x0019e5e3u) = 1;
+	g_key_view_focus_angles[0] = 0;
+	g_key_view_focus_angles[1] = 0;
+	g_key_view_focus_angles[2] = 0;
+	g_camera_view_keep_target_yaw = 0;
+	g_key_view_save_requested = 1;
 	show_preview_picture_41314(0x00184aa4u); /* "norgeog.lbm" */
 }
 
@@ -642,8 +642,8 @@ void fill_target_list_4d668(void)
 	if (g_assignment_selected_record != 0 || shape != 0)
 		EF_U16(PLANNER_ASSIGNMENT_PAGE) = (uint16_t)call_9de08_9ddfc(shape);
 
-	EF_U32(0x0019e54du) = 0;
-	EF_U32(0x0019e551u) = 0;
+	g_camera_view_subject = 0;
+	g_aid_camera_object = 0;
 	call_32c04_182afc();
 	EF_U16(VIEW_PITCH) = 0x4000;
 	g_key_view_eye[0] = 0;
@@ -737,8 +737,8 @@ void fill_atc_list_4fa64(void)
 	uint8_t weather;
 	int16_t flight;
 
-	EF_U32(0x0019e54du) = 0;
-	EF_U32(0x0019e551u) = 0;
+	g_camera_view_subject = 0;
+	g_aid_camera_object = 0;
 	guest_fn_2fbc4_r(0x00184e88u); /* "MP_TARGET" */
 	EF_U16(VIEW_ROLL) = 0;
 	g_key_view_eye[2] = 0;

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 static uint16_t byteswap16(uint16_t value)
 {
@@ -29,7 +30,7 @@ void renderer_normalize_scene_c4db4(ef_addr32 scene)
 
     EF_U16(scene + 0x20u) = flags;
     if ((flags & 3u) != 0u) {
-        guest_callptr1_x(EF_U32(0x00132a74u), SCENE_BAD_FORMAT);
+        guest_callptr1_x(g_gui_error_hook, SCENE_BAD_FORMAT);
         return;
     }
     EF_U32(SCENE_INDEX_HOOK) = (flags & 4u) ? 0xc53b4u : 0xc53cfu;

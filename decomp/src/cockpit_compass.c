@@ -67,7 +67,7 @@ void draw_compass_38ce4(int32_t heading, int32_t tape)
     blit_masked_cd82c(0x77u, 0x52u, 0x1au, 0x1au, 0xa4u, 0x63u, face);
     compass_needle(12u, (uint16_t)tape);
     compass_needle(2u, angle);
-    store_four_dwords_17cf9c(0u, EF_U32(0x0015b744u) - 1u, 0u, EF_U32(0x0015b748u) - 1u);
+    store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
     guest_sprintf_a4342(ef_guest_address(text), HEADING_FORMAT,
                         (int32_t)(int16_t)((int32_t)angle / 0xb6));
     width = (int16_t)formatted_text_width_48c34(1u, ef_guest_address(text));

@@ -47,10 +47,10 @@ uint32_t advance_stage_1d8a8(ef_addr32 object)
 /* 0x1e130, 53 bytes. Forget the cached record pointer if it equals record index. */
 void forget_record_1e130(int16_t index)
 {
-    ef_addr32 record = EF_U32(0x0019af7cu) + (uint32_t)((int32_t)index * 171);
+    ef_addr32 record = g_reference_records + (uint32_t)((int32_t)index * 171);
 
-    if (record == EF_U32(0x0019af78u))
-        EF_U32(0x0019af78u) = 0;
+    if (record == g_selected_reference_record)
+        g_selected_reference_record = 0;
 }
 
 /* 0x28a34, 57 bytes. Move the head of the used list to the free list. */
@@ -87,7 +87,7 @@ void set_flag_ranges_2af20(void)
 void reset_flag_ranges_2af64(void)
 {
     set_flag_ranges_2af20();
-    EF_U16(0x0019bb5cu) = 0;
+    g_unit_count = 0;
 }
 
 /* 0x2db64, 63 bytes. Does the unit named by table entry slot carry id? */
@@ -115,14 +115,14 @@ void reset_state_35528(void)
 /* 0x357a4, 70 bytes. */
 void start_screen_357a4(void)
 {
-    if (EF_U8(0x0019f59cu) != 0)
+    if (g_session_shutdown_requested != 0)
         return;
-    EF_U8(0x0041f2e8u) = 1;
+    g_frontend_pending_latch = 1;
     guest_fn_a42f4();
     recompute_total_a4030();
     recompute_total_a4030();
     EF_U16(0x001357b2u) = 0;
-    if (EF_U8(0x00125846u) == 3u)
+    if (g_frontend_connection_mode == 3u)
         launch_group_mission_b1e0();
     guest_fn_abe44(0x00182f24u);
 }
@@ -138,8 +138,8 @@ void mark_slot_35cc8(void)
 /* 0x3cd6c, 45 bytes. Find the node with tag 0x2117b0 in the ring starting after the head. */
 ef_addr32 find_tagged_node_3cd6c(void)
 {
-    ef_addr32 stop = EF_U32(0x0020f164u);
-    ef_addr32 node = EF_U32(EF_U32(0x0020f160u) + 0x34u);
+    ef_addr32 stop = g_ui_linked_list_sentinel;
+    ef_addr32 node = EF_U32(g_ui_linked_list_head + 0x34u);
 
     while (node != stop) {
         if (EF_U32(node + 0x30u) == 0x002117b0u)
@@ -154,9 +154,9 @@ void tick_timer_3ce30(void)
 {
     int32_t timer = EF_S32(0x001a35acu);
 
-    if (timer > 0 && timer - (int32_t)EF_U16(0x00127d92u) <= 0)
+    if (timer > 0 && timer - (int32_t)g_simulation_tick_step <= 0)
         guest_fn_151c4(0x0012fc88u);
-    EF_U32(0x001a35acu) = EF_U32(0x001a35acu) - EF_U16(0x00127d92u);
+    EF_U32(0x001a35acu) = EF_U32(0x001a35acu) - g_simulation_tick_step;
 }
 
 /* 0x41ec8, 54 bytes. Is the kind in 3..10? */
@@ -179,7 +179,7 @@ void clear_slots_41f24(void)
         EF_U16(0x001a4a0fu + record) = 0;
         EF_U8(0x001a4a12u + record) = 0;
     }
-    EF_U16(0x001a4b9au) = 0;
+    g_tactical_ring_cursor = 0;
     guest_fn_413b0();
 }
 
@@ -187,7 +187,7 @@ void clear_slots_41f24(void)
 void reset_queue_46038(void)
 {
     guest_fn_45ba0();
-    EF_U16(0x0012665au) = 0;
+    g_unit_event_entry_delay = 0;
     EF_U16(0x00126658u) = 0;
     g_radio_menu_ticks = 0;
     reset_pointer_126688();
@@ -199,10 +199,10 @@ void advance_ticks_48020(void)
 {
     uint16_t ticks = EF_U16(0x00126658u);
 
-    if (EF_U8(0x001a3647u) == 0)
-        ticks = (uint16_t)(ticks + EF_U16(0x00127d92u));
+    if (g_control_damping == 0)
+        ticks = (uint16_t)(ticks + g_simulation_tick_step);
     else
-        ticks = (uint16_t)((int16_t)ticks + (int32_t)(EF_U16(0x00127d92u) / 3u));
+        ticks = (uint16_t)((int16_t)ticks + (int32_t)(g_simulation_tick_step / 3u));
     EF_U16(0x00126658u) = ticks;
 }
 
@@ -223,12 +223,12 @@ void reset_text_50c70(void)
 {
     uint8_t value;
 
-    EF_U32(0x001a58acu) = EF_U32(0x001a58b0u);
-    EF_U8(0x00127ce4u) = 0;
+    g_text_scan_cursor = g_mission_file_block;
+    g_text_line_count = 0;
     EF_U8(0x00127d30u) = 0;
     value = EF_U8(0x00185120u);
-    EF_U16(0x00127ce2u) = 0;
-    EF_U8(0x001a5986u) = value;
+    g_text_line_column = 0;
+    g_text_line_buffer[0] = value;
     EF_U8(0x001a5968u) = value;
 }
 
@@ -282,9 +282,9 @@ void mark_slot_54f04(ef_addr32 message)
 /* 0x55050, 52 bytes. */
 void clear_pending_55050(ef_addr32 message)
 {
-    if (EF_U8(message + 3u) == EF_U8(0x001a666bu) && EF_U16(0x00198442u) == EF_U16(message + 1u)) {
-        EF_U16(0x00198444u) = 0;
-        EF_U16(0x00198442u) = 0xff;
+    if (EF_U8(message + 3u) == g_world_grid_marker && (uint16_t)g_render_feature_index == EF_U16(message + 1u)) {
+        g_render_feature_enabled = 0;
+        g_render_feature_index = 0xff;
     }
 }
 
@@ -318,7 +318,7 @@ void set_name_56d18(uint32_t value)
 void handle_message_56e94(ef_addr32 message)
 {
     if (EF_U8(message + 0x7au) == 0 ||
-        EF_U8(0x0012584cu + EF_U8(0x001a666bu)) == EF_U8(0x0012584cu + EF_U8(message + 1u)))
+        EF_U8(0x0012584cu + g_world_grid_marker) == EF_U8(0x0012584cu + EF_U8(message + 1u)))
         guest_fn_789d0(EF_U8(message + 1u), message + 2u);
     guest_fn_56ed0();
 }
@@ -362,10 +362,10 @@ void handle_entry_57620(ef_addr32 message)
 void reset_range_5ea64(void)
 {
     EF_U16(0x001a6cccu) = 0;
-    EF_U16(0x001a6ccau) = 0;
+    g_tactical_feature_count = 0;
     EF_U16(0x001a6cceu) = 0xffff;
-    EF_U32(0x001a6b08u) = 0;
-    EF_U32(0x001a6b04u) = 0;
+    g_active_coordinate_source = 0;
+    g_tactical_feature_source = 0;
     EF_U32(0x001a6b00u) = 0x7fffffffu;
 }
 
@@ -374,7 +374,7 @@ void process_entries_62504(void)
 {
     int16_t i;
 
-    for (i = 0; i < EF_S16(0x001a81c2u); i++) {
+    for (i = 0; i < (int16_t)g_active_unit_record_count; i++) {
         uint32_t record = (uint32_t)(int32_t)i * 0x17u;
 
         add_to_rwr_65030(EF_U8(0x001a7d33u + record), EF_S16(0x001a7d34u + record), 0xff);
@@ -420,11 +420,11 @@ void clear_unit_flag_73d1c(int16_t unit_id)
 /* 0x7597c, 58 bytes. */
 void reset_selection_7597c(void)
 {
-    EF_U32(0x001f88e4u) = 0xffffffffu;
-    EF_U32(0x001f88e0u) = 0xffffffffu;
+    g_palette_selected_bank = 0xffffffffu;
+    g_palette_last_position = 0xffffffffu;
     EF_U16(0x001f88eau) = 0xffff;
-    EF_U8(0x00128548u) = 1;
-    EF_U16(0x001f88ecu) = 0;
+    g_vision_tint_changed = 1;
+    g_cloud_marker_ticks = 0;
     EF_U16(0x0012855cu) = 0;
 }
 
@@ -435,6 +435,6 @@ void reset_slots_77be0(void)
 
     for (i = 0; i < 8; i++)
         EF_U16(0x001f89a8u + (uint32_t)i * 0x7au) = 0;
-    EF_U32(0x0012adf8u) = 0xffffffffu;
-    EF_U16(0x001f8d56u) = 0;
+    g_radio_previous_sequence = 0xffffffffu;
+    g_navigation_record.marker = 0;
 }

@@ -12,9 +12,9 @@ uint32_t position_out_of_range_aa2f8(ef_addr32 rec)
 {
     uint32_t row = EF_U8(rec + 0xbu);
     uint32_t col = EF_U8(rec + 0xcu);
-    uint32_t node = EF_U32(0x00419200u);
+    uint32_t node = g_parser_group_head;
     uint32_t i;
-    if (row >= EF_U16(0x004194c2u))
+    if (row >= g_parser_group_count)
         return 1u;
     for (i = 0; i < row; i++)
         node = EF_U32(node);

@@ -147,7 +147,7 @@ static void draw_range_labels_5fd28(int16_t page)
     guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, EF_S32(SCAN_FAR) / 1000);
     text(0xfu, text_x, y + 6, ef_guest_address(label));
     dashed_line(x, y, tick + x, y, 6u);
-    load_sincos_dc7bc((uint16_t)(EF_U16(0x001a81cau) + EF_U16(0x00127d3cu)));
+    load_sincos_dc7bc((uint16_t)(EF_U16(0x001a81cau) + (uint16_t)g_palette_index_x));
     rotate_point_dc7e4(ef_guest_address(offset), (int16_t)tick, (int16_t)(-width >> 5));
     line(x, y, x + offset[0], y + offset[1], 6u);
     rotate_point_dc7e4(ef_guest_address(offset), (int16_t)tick, (int16_t)(width >> 5));
@@ -342,7 +342,7 @@ static void draw_map_page_610a8(uint8_t page)
             sp = s2;
         }
     }
-    if (EF_U8(PAGE_MODE) == 2u && EF_U8(0x0019b117u) != 0u && EF_S16(ZOOM_ID) != -1)
+    if (EF_U8(PAGE_MODE) == 2u && g_radar_zoom != 0u && EF_S16(ZOOM_ID) != -1)
         text(0xfu, EF_S16(CENTRE_X) - (EF_S16(PAGE_WIDTH) >> 1) + 5,
              (int16_t)(EF_S16(CENTRE_Y) + (EF_S16(PAGE_HEIGHT) >> 1) - 10),
              0x0012ff24u /* "8-FACHES ZOOM" */);
@@ -392,7 +392,7 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
     position[2] = EF_S32(object + 8u) >> 8;
     altitude = EF_S32(0x0019723cu);
     range = position_delta_metric(ef_guest_address(position)) * 3 / 2048;
-    if (EF_U8(0x00127da8u) != 0u)
+    if (g_linked_session != 0u)
         text(0xcu, cx - half_w + 5, cy + half_h - 20, object + 0x2bu);
     y = (int16_t)(cy + half_h - 10);
     draw_formatted_text_mode_48bb0(0xcu, 1u, (int16_t)(cx - half_w + 5), y, 0x0018604cu,
@@ -454,7 +454,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
             position[1] = EF_S32(selected + 4u) >> 8;
             position[2] = EF_S32(selected + 8u) >> 8;
             metric = position_delta_metric(ef_guest_address(position)) / 64;
-            ceiling = EF_S32(0x00197234u) / 64;
+            ceiling = g_weapon_reach / 64;
             floor_ = EF_S32(0x00197240u) / 64;
             scale = EF_S16(PAGE_HEIGHT);
             top = y - (ceiling - metric) * scale / EF_S32(RANGE_SCALE);

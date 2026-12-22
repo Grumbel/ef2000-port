@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -95,7 +96,7 @@ void update_air_data_e6990(void)
     if ((EF_F64(VELOCITY + X) > EF_F64(KILO) || !(EF_F64(VELOCITY + X) >= EF_F64(MINUS_KILO))) &&
         EF_F64(BODY_VELOCITY + X) > EF_F64(TRACK_MIN_SPEED))
         EF_F64(TRACK) = guest_fn_dc1e9_st(EF_F64(VELOCITY + Y), EF_F64(VELOCITY + X));
-    EF_F64(0x00432248u) = EF_F64(0x00432230u);
+    g_approach_heading = EF_F64(0x00432230u);
     copy_double(0x00432228u, 0x00432298u);
     copy_double(0x00432290u, 0x004321f8u);
     EF_F64(TOTAL_MASS) = EF_F64(0x00433048u) + EF_F64(0x00432f58u) + EF_F64(0x00432f50u);

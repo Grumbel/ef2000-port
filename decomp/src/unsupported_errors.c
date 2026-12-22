@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux guest_callptr1_x parm [eax] [edx] modify [eax ecx edx]
@@ -13,31 +14,31 @@
  * Report first, then return zero even if the error callback returns. */
 uint8_t unsupported_84650(void)
 {
-    guest_callptr1_x(EF_U32(0x00132a74u), 0x00188c4cu);
+    guest_callptr1_x(g_gui_error_hook, 0x00188c4cu);
     return 0u;
 }
 
 uint8_t unsupported_query_e1730(void)
 {
-    guest_callptr1_x(EF_U32(0x00132a74u), 0x001906ccu);
+    guest_callptr1_x(g_gui_error_hook, 0x001906ccu);
     return 0u;
 }
 
 uint8_t unsupported_query_e1744(void)
 {
-    guest_callptr1_x(EF_U32(0x00132a74u), 0x001906f4u);
+    guest_callptr1_x(g_gui_error_hook, 0x001906f4u);
     return 0u;
 }
 
 uint8_t unsupported_query_e1758(void)
 {
-    guest_callptr1_x(EF_U32(0x00132a74u), 0x0019071cu);
+    guest_callptr1_x(g_gui_error_hook, 0x0019071cu);
     return 0u;
 }
 
 uint8_t unsupported_query_e1780(void)
 {
-    guest_callptr1_x(EF_U32(0x00132a74u), 0x0019075cu);
+    guest_callptr1_x(g_gui_error_hook, 0x0019075cu);
     return 0u;
 }
 
@@ -45,5 +46,5 @@ uint8_t unsupported_query_e1780(void)
  * argument on the cdecl stack; callers e1efb/e1fc8 continue after return. */
 void fatal_with_arg_e1948(uint32_t value)
 {
-    guest_callptr2_x(EF_U32(0x00132a74u), 0x00190810u, value);
+    guest_callptr2_x(g_gui_error_hook, 0x00190810u, value);
 }

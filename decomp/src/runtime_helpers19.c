@@ -10,25 +10,25 @@
 /* Call the original allocator stored at 0x12dd9c. */
 static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
 {
-    return guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), bytes);
+    return guest_callptr_eax_ret_x(g_allocation_callback, bytes);
 }
 
 /* 0x880, 53 bytes. Issue DOS service 0x350b and return the result register. */
 uint32_t dos_call_350b_880(void)
 {
-    EF_U32(0x00196148u) = 0x350b;
+    g_x32_dos_registers[0] = 0x350b;
     guest_fn_2b0(0x00196148u, 0x00196148u);
     if (EF_U32(0x00196160u) != 0)
         ui_report_missing_record(0x0017f128u);
-    return EF_U32(0x00196148u);
+    return g_x32_dos_registers[0];
 }
 
 /* 0xa9c, 60 bytes. Issue DOS service 0x2505 with two register values. */
 void dos_call_2505_a9c(uint32_t first, uint32_t second)
 {
-    EF_U32(0x0019614cu) = second;
-    EF_U32(0x00196150u) = first;
-    EF_U32(0x00196148u) = 0x2505;
+    g_x32_dos_registers[1] = second;
+    g_x32_dos_registers[2] = first;
+    g_x32_dos_registers[0] = 0x2505;
     guest_fn_2b0(0x00196148u, 0x00196148u);
     if (EF_U32(0x00196160u) != 0)
         ui_report_missing_record(0x0017f140u);
@@ -37,8 +37,8 @@ void dos_call_2505_a9c(uint32_t first, uint32_t second)
 /* 0xc74, 55 bytes. Issue DOS service 0x3502 with a sign-extended 16-bit argument. */
 void dos_call_3502_c74(int16_t value)
 {
-    EF_U32(0x00196148u) = 0x3502;
-    EF_U32(0x0019614cu) = (uint32_t)(int32_t)value;
+    g_x32_dos_registers[0] = 0x3502;
+    g_x32_dos_registers[1] = (uint32_t)(int32_t)value;
     guest_fn_2b0(0x00196148u, 0x00196148u);
     if (EF_U32(0x00196160u) != 0)
         ui_report_missing_record(0x0017f188u);
@@ -60,7 +60,7 @@ void alloc_zero_5x_6df0(uint8_t count)
     uint32_t bytes = (uint32_t)count * 5u;
     uint32_t block = call_allocator_12dd9c(bytes, 0);
 
-    EF_U32(0x00197260u) = block;
+    g_tracked_pairs = block;
     guest_fn_b3fb0(block, 0, bytes);
 }
 
@@ -87,7 +87,7 @@ uint32_t parse_enum_ec3c(void)
         if (guest_fn_a4380(0x00197abeu, EF_U32(0x00133304u + i * 4u)) == 0)
             return i;
     }
-    guest_report_parser_enum_error(0x00180ddcu, 0x00197abeu, EF_U32(0x00121eacu));
+    guest_report_parser_enum_error(0x00180ddcu, 0x00197abeu, g_parser_error_context);
     return 0;
 }
 
@@ -104,7 +104,7 @@ uint32_t parse_enum_eea0(void)
         if (guest_fn_a4380(0x00197abeu, EF_U32(0x001335a0u + (uint32_t)((int32_t)i * 4))) == 0)
             return (uint32_t)(int32_t)i;
     }
-    guest_report_parser_enum_error(0x00180ec4u, 0x00197abeu, EF_U32(0x00121eacu));
+    guest_report_parser_enum_error(0x00180ec4u, 0x00197abeu, g_parser_error_context);
     return 0;
 }
 
@@ -118,7 +118,7 @@ uint32_t parse_enum_ef98(void)
         if (guest_fn_a4380(0x00197abeu, EF_U32(0x00132cc4u + i * 4u)) == 0)
             return i;
     }
-    guest_report_parser_enum_error(0x00180efcu, 0x00197abeu, EF_U32(0x00121eacu));
+    guest_report_parser_enum_error(0x00180efcu, 0x00197abeu, g_parser_error_context);
     return 0;
 }
 
@@ -132,7 +132,7 @@ uint32_t parse_enum_f0ec(void)
         if (guest_fn_a4380(0x00197abeu, EF_U32(0x00132d1cu + i * 4u)) == 0)
             return i;
     }
-    guest_report_parser_enum_error(0x00180f34u, 0x00197abeu, EF_U32(0x00121eacu));
+    guest_report_parser_enum_error(0x00180f34u, 0x00197abeu, g_parser_error_context);
     return 0;
 }
 

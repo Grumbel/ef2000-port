@@ -12,7 +12,7 @@ uint32_t point_in_view_volume_ceb40(int32_t margin, int32_t z, int32_t y, int32_
 {
     int32_t negmargin = -margin;
     uint32_t i;
-    EF_S32(0x004208a8u) = 0x7d00;
+    g_view_minimum_plane_distance = 0x7d00;
     if (z > 0x40000000 || z < (int32_t)0xc0000000)
         return 1;
     if (x > 0x40000000 || x < (int32_t)0xc0000000)
@@ -24,8 +24,8 @@ uint32_t point_in_view_volume_ceb40(int32_t margin, int32_t z, int32_t y, int32_
         if (dist < negmargin)
             return 1;
         dist += negmargin;
-        if (dist < EF_S32(0x004208a8u))
-            EF_S32(0x004208a8u) = dist;
+        if (dist < g_view_minimum_plane_distance)
+            g_view_minimum_plane_distance = dist;
     }
     return 0;
 }

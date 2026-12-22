@@ -86,13 +86,13 @@ void prepare_gui_icon_defaults_a7794(void)
         EF_U32(0x0041ec4fu) = alloc_zeroed_ab840((uint32_t)EF_U16(0x0041ec65u) + 1u);
         if (EF_U32(0x0041ec4fu) == 0u)
             GUI_REPORT1(0x0018d420u,
-                        0x0041e960u + ((uint32_t)EF_U16(0x0041eeccu) - 1u) * 21u);
+                        0x0041e960u + ((uint32_t)g_registered_callback_count - 1u) * 21u);
         EF_U8(EF_U32(0x0041ec4fu)) = 0u;
     } else if ((flags & 0x20u) != 0u) {
         EF_U32(0x0041ec4fu) = alloc_zeroed_ab840((uint32_t)EF_U16(0x0041ec65u) + 1u);
         if (EF_U32(0x0041ec4fu) == 0u)
             GUI_REPORT1(0x0018d470u,
-                        0x0041e960u + ((uint32_t)EF_U16(0x0041eeccu) - 1u) * 21u);
+                        0x0041e960u + ((uint32_t)g_registered_callback_count - 1u) * 21u);
     } else {
         EF_U32(0x0041ec4fu) = 0u;
     }
@@ -204,10 +204,10 @@ void define_gui_window_a61ec(void)
     EF_U32(window + 0xa3u) = 0x3ff00000u;   /* high dword of 1.0 */
     GUI_PLACED_IN_FRONT = 0u;
     EF_U8(window + 0xc4u) = (uint8_t)((EF_U8(window + 0xc4u) & 0xf8u) | 3u);
-    EF_U32(window + 0x95u) = EF_U32(0x0041ec1cu);
-    EF_U16(window + 0x99u) = EF_U16(0x0041eeb4u);
-    EF_U16(window + 0x9bu) = EF_U16(0x0041eebeu);
-    EF_U16(window + 0x9du) = EF_U16(0x0041eeb4u);
+    EF_U32(window + 0x95u) = g_selected_title_bitmap;
+    EF_U16(window + 0x99u) = (uint16_t)g_selected_title_width;
+    EF_U16(window + 0x9bu) = (uint16_t)g_selected_title_height;
+    EF_U16(window + 0x9du) = (uint16_t)g_selected_title_width;
 }
 
 /* 0xa63a0, 18 bytes. "Menu": a window flagged as a menu. */
@@ -237,10 +237,10 @@ void define_gui_icon_a7604(void)
     copy_gui_icon_defaults_a786c(GUI_TEMPLATE);
     TEMPLATE_KIND &= 0xe0u;
     copy_string_9d749(0x0041ed17u, CFG_TEXT);
-    EF_U32(0x0041ed72u) = EF_U32(0x0041ec1cu);
-    EF_U16(0x0041ed76u) = EF_U16(0x0041eeb4u);
-    EF_U16(0x0041ed78u) = EF_U16(0x0041eebeu);
-    EF_U16(0x0041ed7au) = EF_U16(0x0041eeb4u);
+    EF_U32(0x0041ed72u) = g_selected_title_bitmap;
+    EF_U16(0x0041ed76u) = (uint16_t)g_selected_title_width;
+    EF_U16(0x0041ed78u) = (uint16_t)g_selected_title_height;
+    EF_U16(0x0041ed7au) = (uint16_t)g_selected_title_width;
     (void)append_gui_icon_a6b28(GUI_WINDOW);
 }
 
@@ -314,7 +314,7 @@ void set_gui_ysize_f6324(void)
 {
     switch (GUI_CONTEXT) {
     case GUI_CONTEXT_WINDOW:
-        clamp_gui_window_size((int32_t)EF_U32(0x0015b748u));
+        clamp_gui_window_size((int32_t)g_video_height);
         EF_U16(GUI_WINDOW + 0x47u) = (uint16_t)CFG_VALUE;
         break;
     case GUI_CONTEXT_ICON:
@@ -650,10 +650,10 @@ void define_gui_title_f6924(void)
     EF_U8(0x0041ed63u) = (uint8_t)((EF_U8(0x0041ed63u) & 0x0fu) |
                                    (((EF_U8(GUI_WINDOW + 0xcbu) >> 1) & 0x0fu) << 4));
     EF_U8(0x0041ecf4u) = (uint8_t)((EF_U8(0x0041ecf4u) | 1u) & 0xf1u);
-    EF_U32(0x0041ed72u) = EF_U32(0x0041ec24u);
-    EF_U16(0x0041ed76u) = EF_U16(0x0041eeb8u);
-    EF_U16(0x0041ed78u) = EF_U16(0x0041eebcu);
-    EF_U16(0x0041ed7au) = EF_U16(0x0041eeb8u);
+    EF_U32(0x0041ed72u) = g_unselected_title_bitmap;
+    EF_U16(0x0041ed76u) = (uint16_t)g_unselected_title_width;
+    EF_U16(0x0041ed78u) = (uint16_t)g_unselected_title_height;
+    EF_U16(0x0041ed7au) = (uint16_t)g_unselected_title_width;
     title = append_gui_icon_a6b28(GUI_WINDOW);
     set_record_name_a7510(title, GUI_WINDOW + 0x12u);
     update_widget_metrics_a63c0(title);
@@ -923,7 +923,7 @@ void merge_gui_close_mask_f79f0(void)
 /* 0xf7658, 58 bytes. "Routine": window or icon routine (0x464388). */
 void set_gui_routine_f7658(void)
 {
-    uint32_t routine = EF_U32(0x00464388u);
+    uint32_t routine = g_cfg_routine;
 
     switch (GUI_CONTEXT) {
     case GUI_CONTEXT_WINDOW:
@@ -950,7 +950,7 @@ static void set_gui_window_routine(uint32_t offset)
 {
     if (GUI_CONTEXT != GUI_CONTEXT_WINDOW)
         report_gui_window_parameter_f614c();
-    EF_U32(GUI_WINDOW + offset) = EF_U32(0x00464388u);
+    EF_U32(GUI_WINDOW + offset) = g_cfg_routine;
 }
 
 /* 0xf76b0, 0xf76d8, 0xf7700, 0xf7728, 37 bytes each. "Redraw", "Update",
@@ -966,7 +966,7 @@ uint32_t find_gui_window_number_a4600(ef_addr32 name)
     ef_addr32 slot = 0x0041efa9u;
     int32_t number;
 
-    for (number = 1; number <= (int32_t)EF_U16(0x0041eed8u); ++number) {
+    for (number = 1; number <= (int32_t)g_ui_state_word_41eed8; ++number) {
         slot += 17u;
         if (guest_strcmp(slot, name) == 0)
             return (uint32_t)number;

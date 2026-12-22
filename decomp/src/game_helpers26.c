@@ -16,7 +16,7 @@ uint32_t assign_page_words_68e84(uint32_t object)
     if ((uint16_t)object == 0)
         return object;
     for (i = 0; i < 0x14; i++) {
-        int16_t page = (int16_t)(EF_U32(0x001282dau) >> 16);
+        int16_t page = (int16_t)((uint32_t)g_object_pair_root_packed >> 16);
         uint16_t word = get_page_word_e7c90(page, i);
 
         if ((int16_t)word != -1 && word != EF_U16(0x001f6f42u))
@@ -34,14 +34,14 @@ uint32_t assign_page_words_68e84(uint32_t object)
 /* 0x7a5f0, 121 bytes. Append a word to the recorder table from the stream or a 73-byte record. */
 void record_word_7a5f0(uint32_t index)
 {
-    if (EF_U32(0x0012afc8u) != 0) {
+    if ((uint32_t)g_quick_mission_flag != 0) {
         uint16_t word = (uint16_t)buffer_read_word();
-        ef_addr32 table = EF_U32(0x001f8ea4u);
+        ef_addr32 table = g_active_plane_aux;
 
         EF_U16(table + (uint32_t)((int32_t)(int16_t)EF_U16(table) * 6) + 6u) = word;
     } else {
-        ef_addr32 table = EF_U32(0x001f8ea4u);
-        ef_addr32 record = EF_U32(0x001a2e78u) + index * 73u;
+        ef_addr32 table = g_active_plane_aux;
+        ef_addr32 record = g_scenery_name_table + index * 73u;
         int16_t slot = (int16_t)EF_U16(table);
 
         EF_U16(table + (uint32_t)((int32_t)slot * 6) + 6u) = EF_U16(record + 0x3eu);

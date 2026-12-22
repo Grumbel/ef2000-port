@@ -24,7 +24,7 @@ void read_text_line_9d1e8(ef_addr32 stream)
             c = read_stream_char_9d170(stream);
         while (c != 0 && c != '\n') {
             if (length >= 0x400u)
-                guest_callptr1_x(EF_U32(0x00132a74u), 0x0018b1f0u);
+                guest_callptr1_x(g_gui_error_hook, 0x0018b1f0u);
             EF_U8(stream + length) = c;
             ++length;
             c = read_stream_char_9d170(stream);

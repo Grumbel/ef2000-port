@@ -14,12 +14,12 @@ void reinit_screens_5fd8(void)
     guest_fn_12160();
     guest_fn_65960();
     guest_fn_5f634();
-    guest_fn_5f8d4(EF_U8(0x00197256u));
-    EF_U8(0x00197252u) = 0;
+    guest_fn_5f8d4(g_pilot_aids_enabled);
+    g_cockpit_mode_initialized = 0;
     clear_command_state_6bf4();
     guest_fn_14ef4();
     guest_fn_150d4();
-    EF_U16(0x0019724eu) = 0;
+    g_info_percent = 0;
 }
 
 /* 0x6b1c, 50 bytes. */
@@ -27,14 +27,14 @@ void update_flag_6b1c(void)
 {
     uint8_t value;
 
-    if (EF_U8(0x00127da9u) == 0)
+    if (g_world_grid_mode == 0)
         return;
-    value = EF_U8(0x00127da8u);
+    value = g_linked_session;
     if (value != 0) {
         EF_U8(0x001971b4u) = 0;
         return;
     }
-    if (EF_U8(0x001357c8u) == 0)
+    if (g_device_event_mode == 0)
         EF_U8(0x001971b4u) = value;
 }
 
@@ -42,7 +42,7 @@ void update_flag_6b1c(void)
 int32_t pick_count_a9a8(void)
 {
     int32_t limit = (int32_t)(half_word_9c960() & 0xffffu) % 3 + 2;
-    int32_t entry = (int32_t)EF_U8(0x001264e7u + (uint32_t)EF_U8(0x001264e2u) * 5u) + 1;
+    int32_t entry = (int32_t)EF_U8(0x001264e7u + (uint32_t)g_combat_skill_level * 5u) + 1;
 
     return entry < limit ? entry : limit;
 }
@@ -68,18 +68,18 @@ uint32_t fill_random_ef5c(ef_addr32 destination)
 /* 0x13950, 55 bytes. */
 void run_12d90_pair_13950(void)
 {
-    uint8_t saved = EF_U8(0x0012b4c4u);
+    uint8_t saved = g_tactical_entry_retains_lock;
 
-    EF_U8(0x0012b4c4u) = 0;
+    g_tactical_entry_retains_lock = 0;
     toggle_page_button(3, 1);
     toggle_page_button(4, 1);
-    EF_U8(0x0012b4c4u) = saved;
+    g_tactical_entry_retains_lock = saved;
 }
 
 /* Address of unit record index (0xca bytes each). */
 static ef_addr32 unit_record(uint32_t index)
 {
-    return EF_U32(0x0019bb58u) + index * 0xcau;
+    return g_world_grid_base + index * 0xcau;
 }
 
 /* 0x16984, 45 bytes. Is the unit alive and not of kind 0xc? */
@@ -161,7 +161,7 @@ uint32_t unit_kind_allows_174f8(uint32_t index)
 /* 0x1b52c, 42 bytes. */
 uint32_t selected_unit_visible_1b52c(void)
 {
-    int32_t id = EF_S16(0x001a823cu);
+    int32_t id = g_view_target_unit;
     ef_addr32 unit;
 
     if (id == 0xff)

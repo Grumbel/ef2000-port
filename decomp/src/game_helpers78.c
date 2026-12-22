@@ -38,7 +38,7 @@ void reset_channels_3dccc(void)
         guest_fn_dc2c0_x(0, i);
         guest_fn_dc280_x(0, i + 1);
     }
-    guest_fn_d663c(EF_U8(0x0012854cu) == 0 ? 0x001f74e0u : 0x00425190u);
+    guest_fn_d663c(g_alternate_palette_active == 0 ? 0x001f74e0u : 0x00425190u);
 }
 
 /* 0xbc421, 47 bytes. Find the list node with the given key and open it; -1 when absent. */

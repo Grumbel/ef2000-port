@@ -110,7 +110,7 @@ void clamp_extents_a5000(ef_addr32 object)
 void init_entities_a59d8(void)
 {
     uint32_t i;
-    for (i = 1; (uint16_t)i <= EF_U16(0x0041eed8u); ++i) {
+    for (i = 1; (uint16_t)i <= g_ui_state_word_41eed8; ++i) {
         ef_addr32 object = EF_U32(0x0041edfcu + i * 4u);
         if (EF_U8(object + 0x3bu) & 0x80u)
             continue;
@@ -134,7 +134,7 @@ void init_entities_a59d8(void)
 void update_entities_a5a68(void)
 {
     uint32_t i;
-    for (i = 1; (uint16_t)i <= EF_U16(0x0041eed8u); ++i) {
+    for (i = 1; (uint16_t)i <= g_ui_state_word_41eed8; ++i) {
         ef_addr32 object = EF_U32(0x0041edfcu + i * 4u);
         if (object != 0 && (EF_U8(object + 0x3bu) & 2u) && (EF_U8(object + 0x3bu) & 4u)) {
             guest_fn_a4a94(i);
@@ -177,11 +177,11 @@ void wait_for_key_a89f0(void)
     int16_t i;
     if (EF_U8(0x001371fdu) == 0)
         return;
-    EF_U8(0x0041f833u) = 0;
+    g_key_scancode = 0;
     for (i = 0; i < 0x258; ++i) {
         guest_fn_dc2e0();
-        if (EF_U8(0x0041f833u) == 0x19) {
-            EF_U8(0x0041f833u) = 0;
+        if (g_key_scancode == 0x19) {
+            g_key_scancode = 0;
             break;
         }
     }
@@ -192,10 +192,10 @@ void wait_for_key_a89f0(void)
 static void script_branch_taken(ef_addr32 op)
 {
     if (EF_U8(op + 0xau) == 1) {
-        EF_U32(0x00418e38u + (uint32_t)(EF_S32(0x004194aau) >> 16) * 4u) = EF_U32(0x004191dcu);
-        EF_U16(0x004194acu) = (uint16_t)(EF_U16(0x004194acu) + 1u);
+        EF_U32(0x00418e38u + (uint32_t)(EF_S32(0x004194aau) >> 16) * 4u) = g_script_current_instruction;
+        g_script_return_count = (uint16_t)((uint16_t)g_script_return_count + 1u);
     }
-    EF_U32(0x004191ecu) = EF_U32(op + 0xdu);
+    g_script_pending_branch = EF_U32(op + 0xdu);
 }
 
 /* 0xa8f80, 73 bytes. Branch when the variable equals the operand. */

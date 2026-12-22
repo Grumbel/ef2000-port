@@ -12,10 +12,10 @@ void merge_pending_flags2_f7518(void)
 {
     ef_addr32 rec;
 
-    if (EF_U8(0x0041f2e2u) != 2)
+    if (g_gui_section != 2)
         guest_fn_f6124_x();
-    rec = EF_U32(0x0041ecccu);
-    if (EF_U32(0x0046438cu) != 0xffffu) {
+    rec = g_gui_screen;
+    if (g_cfg_value != 0xffffu) {
         uint16_t flags = EF_U16(0x0046438cu);
 
         EF_U16(0x0041ec38u) = (uint16_t)(EF_U16(0x0041ec38u) | flags);

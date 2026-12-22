@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef struct {
     uint8_t name[80];
@@ -69,7 +70,7 @@ uint16_t load_page_9de08(ef_addr32 filename, uint32_t mode)
                 if (page_record_mode(record) == EF_U8(frame + 160u)) {
                     EF_U8(frame + 164u) = 1u;
                     if ((uint16_t)page_id == 0xffffu)
-                        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018b2ccu);
+                        guest_callptr1_x(g_gui_error_hook, 0x0018b2ccu);
                 } else {
                     page_id = take_pool_block_b3db0(size);
                     EF_U16(record + 8u) = (uint16_t)page_id;
@@ -93,8 +94,8 @@ uint16_t load_page_9de08(ef_addr32 filename, uint32_t mode)
         run_page_text_9e508((int16_t)page_id, 0u);
         EF_U8(record + 10u) &= 0x7fu;
     }
-    remaining = EF_U32(0x00417160u) - 1u;
-    EF_U32(0x00417160u) = remaining;
+    remaining = g_page_load_remaining - 1u;
+    g_page_load_remaining = remaining;
     if (remaining == 0u)
         load_record_a1ec8();
     return (uint16_t)page_id;

@@ -172,8 +172,8 @@ void get_view_state_dd988(ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c, ef_
 /* 0xdec4c, 65 bytes. Read a byte from the clipped 8-bit plane, or -1 outside the window. */
 uint32_t read_plane_pixel_dec4c(int32_t x, int32_t y)
 {
-    if (x < EF_S32(0x0015bdc0u) || x > EF_S32(0x0015bdc4u) ||
-        y < EF_S32(0x0015bdc8u) || y > EF_S32(0x0015bdccu))
+    if (x < (int32_t)g_view_clip_left || x > (int32_t)g_view_clip_right ||
+        y < (int32_t)g_view_clip_top || y > (int32_t)g_view_clip_bottom)
         return 0xffffffffu;
-    return EF_U8(EF_U32(0x00163200u + (uint32_t)y * 4u) + (uint32_t)x + EF_U32(0x0015b754u));
+    return EF_U8(EF_U32(0x00163200u + (uint32_t)y * 4u) + (uint32_t)x + g_raster_framebuffer);
 }

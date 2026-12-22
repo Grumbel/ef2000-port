@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -111,14 +112,14 @@ void step_replay_drift(void)
 
 	altitude = *(float *)ef_guest_memory_ptr(0x001a5bb8u);
 	limit = *(float *)ef_guest_memory_ptr(0x00185b80u);
-	direct = EF_S16(0x00126518u) == 0 && EF_U8(0x001a363au) != 0;
+	direct = (int16_t)g_flight_finished == 0 && EF_U8(0x001a363au) != 0;
 	if (direct || (altitude > limit && ((int16_t)kind == 1 ||
 	                                    (EF_U8(0x00425bc4u) & 0x40u) != 0))) {
-		EF_U16(0x00126518u) = 1;
+		g_flight_finished = 1;
 		EF_U8(0x001a363au) = (uint8_t)(EF_U32(0x001a5b38u) == 0);
 	}
 	if (EF_U32(0x001a5b38u) == 0)
-		EF_U8(0x001a5c0cu) = 1;
+		g_flight_exited_early = 1;
 
 	for (i = 0; i < 9; i++)
 		EF_U32(0x00433f08u + (ef_addr32)i * 4u) = EF_U32(0x001a5bc0u + (ef_addr32)i * 4u);
@@ -127,7 +128,7 @@ void step_replay_drift(void)
 	EF_S32(POSITION + 4) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5c00u));
 	EF_S32(POSITION + 8) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bb8u));
 	EF_S32(POSITION) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bbcu));
-	EF_U16(0x00127d3cu) = (uint16_t)angle_d13ac(0x001a5bc0u);
-	EF_U16(0x00127d3eu) = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
-	EF_U16(0x00127d40u) = (uint16_t)angle_d13ec(0x001a5bc0u);
+	g_palette_index_x = (uint16_t)angle_d13ac(0x001a5bc0u);
+	g_tactical_view_yaw = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
+	g_palette_index_y = (uint16_t)angle_d13ec(0x001a5bc0u);
 }

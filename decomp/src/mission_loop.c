@@ -178,16 +178,16 @@ static void run_frame(uint8_t *last_sent)
 	if (!FRAME_PAUSED)
 		draw_chain_97464();
 	store_runtime_control_word(5);
-	if (EF_U16(0x00425bc8u) != 0 && high_word(EF_U32(0x00425bceu)) >= EF_S32(0x00214448u)) {
+	if ((uint16_t)g_scene_gate_enabled != 0 && high_word((uint32_t)g_scene_gate_target_packed) >= g_scene_gate_limit) {
 		set_global_39310(2);
-		draw_tile_window_7ac74(high_word(EF_U32(0x00425bc0u)), EF_S32(0x0021444cu),
-			EF_U32(0x00214448u), EF_S32(0x00214450u),
-			(uint32_t)((int32_t)high_word(EF_U32(0x00425ba8u)) + high_word(EF_U32(0x00425bceu))));
+		draw_tile_window_7ac74(high_word(EF_U32(0x00425bc0u)), (int32_t)g_scene_query_pair[0],
+			(uint32_t)g_scene_gate_limit, (int32_t)g_scene_query_pair[1],
+			(uint32_t)((int32_t)high_word(EF_U32(0x00425ba8u)) + high_word((uint32_t)g_scene_gate_target_packed)));
 	} else {
-		if (EF_U16(0x00425bc8u) != 0)
+		if ((uint16_t)g_scene_gate_enabled != 0)
 			set_global_39310(0);
-		draw_tile_window_7ac74(high_word(EF_U32(0x001a35f8u)), EF_S32(0x0021444cu),
-			EF_U32(0x00214448u), EF_S32(0x00214450u), 0);
+		draw_tile_window_7ac74(high_word((uint32_t)g_scene_metric_ref_packed), (int32_t)g_scene_query_pair[0],
+			(uint32_t)g_scene_gate_limit, (int32_t)g_scene_query_pair[1], 0);
 	}
 	draw_nearby_entries_87fe4();
 	draw_effects_at_camera_8bb18();
@@ -199,8 +199,8 @@ static void run_frame(uint8_t *last_sent)
 	fade_effect_slots_8fc24();
 	draw_effect_records_80c3c();
 	store_runtime_control_word(6);
-	if (EF_U16(0x001a35f2u) != 0)
-		EF_U16(0x001a35f2u) = read_saved_tables_e34e8();
+	if (g_mission_recording_open != 0)
+		g_mission_recording_open = read_saved_tables_e34e8();
 	visit_all_scene_nodes();
 	store_runtime_control_word(7);
 	if (step_view_transition_913dc(0xff, 2) < 4) {
@@ -219,18 +219,18 @@ static void run_frame(uint8_t *last_sent)
 			advance_clock_ticks_407c4(0x0012583cu, high_word(FRAME_STEP_HIGH));
 			if (NETWORK_GAME && *last_sent != EF_U16(0x00125840u)) {
 				send_triple_56f6c();
-				*last_sent = EF_U8(0x00125840u);
+				*last_sent = g_reference_clock[4];
 			}
 		}
 	}
 	store_runtime_control_word(0xa);
 	if (VIEW_MODE == 1)
 		draw_tactical_header_3b58();
-	slot = (uint32_t)EF_U8(0x0012db9eu) * 0x1cu;
+	slot = (uint32_t)g_scene_control_code * 0x1cu;
 	if (EF_U32(0x00125ad4u + slot) != 0 && EF_U8(0x001282c4u) == 0)
 		message = EF_U32(0x00125ad4u + slot);
 	else
-		message = EF_U32(0x00125ad0u + (uint32_t)EF_U8(0x0012db9eu) * 0x1cu);
+		message = EF_U32(0x00125ad0u + (uint32_t)g_scene_control_code * 0x1cu);
 	draw_pending_message_912b8(message);
 	store_runtime_control_word(0xc);
 	store_runtime_control_word(0xd);
@@ -243,9 +243,9 @@ static void run_frame(uint8_t *last_sent)
 		nop_81864();
 	EF_U32(0x00127dc0u) = find_tagged_node_3cd6c();
 	store_runtime_control_word(0xf);
-	EYE_OPERAND(0) = EF_U32(0x002143f4u);
-	EYE_OPERAND(1) = EF_U32(0x002143f0u);
-	EYE_OPERAND(2) = EF_U32(0x002143ecu);
+	EYE_OPERAND(0) = (uint32_t)g_scene_runtime_triplet[2];
+	EYE_OPERAND(1) = (uint32_t)g_scene_runtime_triplet[1];
+	EYE_OPERAND(2) = (uint32_t)g_scene_runtime_triplet[0];
 	EYE_HIGH(0) = (uint16_t)high_word(EYE_OPERAND(0));
 	EYE_HIGH(1) = (uint16_t)high_word(EYE_OPERAND(1));
 	EYE_HIGH(2) = (uint16_t)high_word(EYE_OPERAND(2));
@@ -260,7 +260,7 @@ static void run_frame(uint8_t *last_sent)
 	update_timers_48064();
 	update_tactical_text_entry_48e7c();
 	update_hud_79128();
-	if (EF_U16(0x001a35f2u) != 0) {
+	if (g_mission_recording_open != 0) {
 		draw_text_e30e0(0, 0x137, 1, EF_U32(0x00126544u));
 		draw_text_e30e0(6, 0x136, 0, EF_U32(0x00126544u));
 	}
@@ -311,7 +311,7 @@ void mission_loop_3dd30(void)
 	reset_tables_45ba0();
 	FRAME_STEP = 5;
 	advance_runtime_tick();
-	EF_U8(0x0041f833u) = 0;
+	g_key_scancode = 0;
 	LOCAL_PAUSED = 0;
 	EF_U8(0x001a3623u) = 0;
 	reset_selection_540d0();
@@ -388,7 +388,7 @@ void mission_loop_3dd30(void)
 		reset_view_c4105();
 		latch_values_ce328(0, SCREEN_WIDTH - 1, 0, SCREEN_HEIGHT - 1);
 		update_view_scale_dc314();
-		if (EF_U8(0x0012b369u))
+		if (g_tactical_display_mode)
 			set_view_shift_dc334(1, 1);
 		store_runtime_control_word(0x28);
 		if (NETWORK_GAME) {
@@ -402,9 +402,9 @@ void mission_loop_3dd30(void)
 			}
 			EF_U8(0x001264e1u) = 0;
 		}
-		if ((SELECTED_UNIT == 0xff && EF_U16(0x00126516u) == 0) || EF_U8(0x0019bc02u)
-				|| EF_U8(0x001f9010u)
-				|| (LOCAL_PLAYER == 0 && EF_U8(0x00127da4u) < EF_U8(0x0012583au))) {
+		if ((SELECTED_UNIT == 0xff && g_aid_reference_override == 0) || EF_U8(0x0019bc02u)
+				|| g_message_filter
+				|| (LOCAL_PLAYER == 0 && g_external_grid_marked_count < g_external_grid_count)) {
 			clear_buffer_dc2c0();
 			if (NETWORK_GAME)
 				draw_shadowed_text_48c90(0xf,
@@ -416,7 +416,7 @@ void mission_loop_3dd30(void)
 		}
 		cycle_page_dc280();
 		process_ring_880c8();
-		if (EF_U8(0x0012dbc4u))
+		if (g_scene_refresh_pending)
 			advance_view_queue_91c98();
 		if (END_TIMER != 0) {
 			END_TIMER -= FRAME_STEP;
@@ -426,7 +426,7 @@ void mission_loop_3dd30(void)
 	} while (MISSION_DONE == 0);
 
 	VIEW_MODE = 0;
-	if (EF_U8(0x00125846u) == 3 && LOCAL_PLAYER == 0) {
+	if (g_frontend_connection_mode == 3 && LOCAL_PLAYER == 0) {
 		call_79ff0_12af60();
 		replay_elapsed_steps_c630();
 		reset_menu_80120();

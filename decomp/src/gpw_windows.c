@@ -475,7 +475,7 @@ void gpwUpdateMap(ef_addr32 widget)
                 slot = find_row_slot_821f8((uint16_t)g_adjacency_selected_value, group);
                 /* ORIGINAL: EDX (the slot) is not reloaded after the message call. */
                 if (slot > 7)
-                    guest_callptr1_x(EF_U32(0x00132a74u), 0x001844f0u); /* "Failed to find expected group!!" */
+                    guest_callptr1_x(g_gui_error_hook, 0x001844f0u); /* "Failed to find expected group!!" */
             } else {
                 group = g_target_group_index;
                 slot = g_target_member_index;

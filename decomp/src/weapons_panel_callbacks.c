@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Original aircraft-view presets are three adjacent halfwords. */
 static void set_view(uint16_t distance, uint16_t yaw, uint16_t pitch)
@@ -30,14 +31,14 @@ void gpw_place_missile_68fe0(void) { set_view(0xaf0u, 0x1920u, 0x66e0u); }
 /* 0x6931c, 26 bytes: set mode pair 1,0. */
 void gpw_set_clear_missile_6931c(void)
 {
-    EF_U16(0x1282d8u) = 1u;
+    g_weapon_page_flag = 1u;
     EF_U16(0x1282dau) = 0u;
 }
 
 /* 0x69338, 26 bytes: set mode pair 0,1. */
 void gpw_set_clear_all_missiles_69338(void)
 {
-    EF_U16(0x1282d8u) = 0u;
+    g_weapon_page_flag = 0u;
     EF_U16(0x1282dau) = 1u;
 }
 

@@ -9,13 +9,8 @@
 #define g_pool_handle_config EF_S32(0x001264dcu)
 #define g_pool_size_config EF_U32(0x001264d8u)
 #define g_pool_allocation EF_U32(0x00146e0cu)
-#define g_stack_pool_capacity EF_U32(0x00146e14u)
-#define g_menu_pool_base EF_U32(0x00146e18u)
-#define g_state_pool_base EF_U32(0x00146e1cu)
 #define g_pool_initialized EF_U8(0x001631ecu)
-#define g_stack_pool_handle_limit EF_S32(0x00146e10u)
 #define g_stack_pool_base EF_U32(0x00146e28u)
-#define g_stack_pool_handle_table EF_U32(0x0041f370u)
 #endif
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
@@ -27,7 +22,7 @@
  * six other registers preserved, plain RET. e74e/bc4f consume signed AX. */
 uint32_t take_pool_block_b3db0(uint32_t size)
 {
-    uint32_t remaining = EF_U32(0x00146e20u) - size;
+    uint32_t remaining = g_stack_pool_remaining - size;
     uint32_t index;
     uint32_t base;
     uint32_t table;
@@ -36,23 +31,23 @@ uint32_t take_pool_block_b3db0(uint32_t size)
     uint16_t next;
     uint16_t handle;
 
-    EF_U32(0x00146e20u) = remaining;
+    g_stack_pool_remaining = remaining;
     if ((int32_t)remaining < 32)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x0018e760u, size);
-    index = EF_U16(0x00146e24u);
-    base = EF_U32(0x00146e28u);
-    remaining = EF_U32(0x00146e20u);
-    table = EF_U32(0x0041f370u);
+        guest_callptr2_x(g_gui_error_hook, 0x0018e760u, size);
+    index = g_stack_pool_handle_count;
+    base = g_stack_pool_base;
+    remaining = g_stack_pool_remaining;
+    table = g_stack_pool_handle_table;
     block = base + remaining;
     EF_U32(table + index * 4u) = block;
-    next = (uint16_t)(EF_U16(0x00146e24u) + 1u);
-    limit = EF_U32(0x00146e10u);
-    EF_U16(0x00146e24u) = next;
+    next = (uint16_t)(g_stack_pool_handle_count + 1u);
+    limit = (uint32_t)g_stack_pool_handle_limit;
+    g_stack_pool_handle_count = next;
     if ((int32_t)(uint32_t)next >= (int32_t)limit)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018e790u);
+        guest_callptr1_x(g_gui_error_hook, 0x0018e790u);
     fill_bytes_b3fb0(block, 0u, size);
-    handle = EF_U16(0x00146e24u);
-    handle = (uint16_t)(handle + EF_U16(0x00146e2cu));
+    handle = g_stack_pool_handle_count;
+    handle = (uint16_t)(handle + g_stack_pool_handle_bias);
     return (block & 0xffff0000u) | (uint32_t)handle;
 }
 

@@ -13,7 +13,7 @@ uint32_t find_special_slot_173c4(int16_t owner)
     int32_t offset;
 
     for (offset = 0; offset < 0xe; offset += 2) {
-        ef_addr32 record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)owner * 0xca) + (uint32_t)offset;
+        ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca) + (uint32_t)offset;
         uint32_t linked = EF_U16(record + 0x50u);
         ef_addr32 unit;
         int32_t slot;
@@ -41,22 +41,22 @@ void reset_loop_state_1d318(void)
     int16_t i;
 
     guest_fn_1a580();
-    EF_U8(0x001a3649u) = 0;
+    g_aid_slow_clock = 0;
     EF_U16(0x00198430u) = 0;
     EF_U32(0x001a3104u) = 0;
     EF_U8(0x00198463u) = 0;
     EF_U32(0x001a3100u) = 0;
     EF_U16(0x00198424u) = 0;
     EF_U8(0x001264e0u) = 0;
-    EF_U8(0x0015bb48u) = 1;
-    EF_U8(0x00132ac2u) = 0;
+    g_terrain_use_quad_shades = 1;
+    g_campaign_ended = 0;
     guest_fn_18a68();
     for (i = 0; i < 10; i++)
         guest_fn_5331c();
-    EF_U8(0x001a363bu) = 0;
+    g_cockpit_update_view_target = 0;
     EF_U16(0x0019844au) = 0;
     EF_U8(0x00198465u) = 0;
-    EF_U8(0x001a363cu) = 0;
+    g_cockpit_view_target_mode = 0;
     EF_U16(0x0019844eu) = 0;
 }
 

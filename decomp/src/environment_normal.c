@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xdbdd0, 88 bytes. Advance the parser cursor past spaces and report
  * nonempty, non-comment lines through the original cdecl error callback. */
@@ -18,6 +19,6 @@ void env_normal_dbdd0(void)
     if (first != ';' && first != '\n' && first != 0u) {
         ef_addr32 buffer = ef_guest_address(message);
         guest_sprintf_a4342(buffer, 0x190448u, cursor);
-        guest_callptr1_x(EF_U32(0x132a74u), buffer);
+        guest_callptr1_x(g_gui_error_hook, buffer);
     }
 }

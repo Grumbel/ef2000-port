@@ -32,7 +32,7 @@ static int is_separator_b(uint8_t c)
 /* 0x50d04, 152 bytes. Copy the next token of the command line (0x1a5986) to 0x1a5968. */
 void next_token_50d04(void)
 {
-    int16_t position = (int16_t)EF_U16(0x00127ce2u);
+    int16_t position = (int16_t)g_text_line_column;
     int16_t length = 0;
     int32_t at;
 
@@ -47,7 +47,7 @@ void next_token_50d04(void)
             break;
     }
     EF_U8(0x001a5967u + (uint32_t)(int32_t)length) = 0;
-    EF_U16(0x00127ce2u) = (uint16_t)position;
+    g_text_line_column = (uint16_t)position;
 }
 
 /* 0x544f8, 170 bytes. Copy six owner words into each 0x1b-byte entry of the table at 0x1a5c2e. */
@@ -55,14 +55,14 @@ void refresh_owner_entries_544f8(void)
 {
     uint8_t i;
 
-    if (EF_U8(0x0012583au) == 0)
+    if (g_external_grid_count == 0)
         return;
-    for (i = 0; i < EF_U8(0x0012583au); i++) {
+    for (i = 0; i < g_external_grid_count; i++) {
         ef_addr32 entry = 0x001a5c2eu + (uint32_t)i * 0x1bu;
         ef_addr32 unit = guest_fn_7489c((int16_t)EF_U16(entry + 2u));
 
         if (unit != 0) {
-            ef_addr32 owner = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+            ef_addr32 owner = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
 
             EF_U32(entry + 5u) = EF_U32(owner + 0x61u);
             EF_U32(entry + 9u) = EF_U32(owner + 0x65u);
@@ -103,11 +103,11 @@ void apply_unit_message_54f4c(ef_addr32 message)
         return;
     id = (int16_t)EF_U16(unit + 0x16u);
     owner = (int16_t)EF_U16(unit + 0x18u);
-    if ((uint16_t)EF_U8(0x001a666bu) == (uint16_t)owner && EF_U8(message + 4u) == 0) {
+    if ((uint16_t)g_world_grid_marker == (uint16_t)owner && EF_U8(message + 4u) == 0) {
         send_word_byte_packet_24(id, EF_U8(message + 3u));
         return;
     }
-    if ((uint16_t)EF_U8(0x001a666bu) != (uint16_t)owner && owner != 0xff && owner != 0xfe)
+    if ((uint16_t)g_world_grid_marker != (uint16_t)owner && owner != 0xff && owner != 0xfe)
         return;
     if (owner != 0xfe)
         guest_fn_548e0(id);
@@ -128,7 +128,7 @@ void send_record_state_55aac(ef_addr32 record)
     put16(bytes, 0xd, EF_U16(record + 0xcu));
     put16(bytes, 0xf, EF_U16(record + 0xeu));
     put16(bytes, 0x11, EF_U16(record + 0x10u));
-    bytes[0x13] = EF_U8(0x001a666bu);
+    bytes[0x13] = g_world_grid_marker;
     put16(bytes, 0x14, EF_U16(record + 0x54u));
     if (kind == 0x20 || kind == 0x1f) {
         ef_addr32 linked = EF_U32(record + 0x4bu);

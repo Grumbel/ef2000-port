@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #include <math.h>
 
@@ -65,27 +66,27 @@ void integrate_angular_rates_109b20(void)
     } else if (!(EF_F64(LOAD_FACTOR) >= EF_F64(0x00195080u))) {
         EF_F64(0x004322a8u) = EF_F64(0x00432360u) * EF_F64(TIME_STEP) + EF_F64(0x004322a8u);
         EF_F64(0x004322b0u) = EF_F64(0x00432368u) * EF_F64(TIME_STEP) + EF_F64(0x004322b0u);
-        EF_F64(0x004322b8u) = EF_F64(TIME_STEP) * EF_F64(0x00432370u) + EF_F64(0x004322b8u);
+        g_approach_vertical_speed = EF_F64(TIME_STEP) * EF_F64(0x00432370u) + g_approach_vertical_speed;
     }
-    EF_F64(0x00432338u) = EF_F64(0x00432398u) * EF_F64(TIME_STEP) + EF_F64(0x00432338u);
-    EF_F64(0x00432340u) = EF_F64(0x004323a0u) * EF_F64(TIME_STEP) + EF_F64(0x00432340u);
-    EF_F64(0x00432348u) = EF_F64(TIME_STEP) * EF_F64(0x004323a8u) + EF_F64(0x00432348u);
+    g_control_roll_rate = EF_F64(0x00432398u) * EF_F64(TIME_STEP) + g_control_roll_rate;
+    g_control_pitch_rate = EF_F64(0x004323a0u) * EF_F64(TIME_STEP) + g_control_pitch_rate;
+    g_control_yaw_rate = EF_F64(TIME_STEP) * EF_F64(0x004323a8u) + g_control_yaw_rate;
     if (EF_U8(DAMPED) != 0u) {
-        pressure = EF_F64(0x00432da0u) * EF_F64(0x00195088u) * EF_F64(LOAD_FACTOR) * EF_F64(0x00433058u);
+        pressure = g_control_dynamic_pressure * EF_F64(0x00195088u) * EF_F64(LOAD_FACTOR) * g_control_reference_area;
         step = EF_F64(TIME_STEP) * EF_F64(0x00195090u);
-        factor = square_double_b3fd0(EF_F64(0x00433040u)) * pressure / EF_F64(0x00432f30u) *
-                 EF_F64(0x00432b30u);
+        factor = square_double_b3fd0(g_control_yaw_arm) * pressure / EF_F64(0x00432f30u) *
+                 g_control_directional_derivative;
         relax_rate(factor, step, 0x00432338u, 0x00432398u, 0x00432890u);
-        factor = square_double_b3fd0(EF_F64(0x00433068u)) * pressure / EF_F64(0x00432ce0u) *
-                 EF_F64(0x00432b78u);
+        factor = square_double_b3fd0(g_control_pitch_arm) * pressure / EF_F64(0x00432ce0u) *
+                 g_control_pitch_feedback;
         relax_rate(factor, step, 0x00432340u, 0x004323a0u, 0x00432940u);
-        if (!(fabs(EF_F64(0x00432338u)) >= EF_F64(0x001950a8u)))
+        if (!(fabs(g_control_roll_rate) >= EF_F64(0x001950a8u)))
             zero_double(0x00432338u);
     }
     if (EF_U8(LOCKED) != 0u && EF_U8(RATE_LIMITED) != 0u) {
-        if (EF_F64(0x00432340u) > EF_F64(0x001950b0u))
+        if (g_control_pitch_rate > EF_F64(0x001950b0u))
             set_high(0x00432340u, 0x3fd00000u);
-        if (!(EF_F64(0x00432340u) >= EF_F64(0x001950b8u)))
+        if (!(g_control_pitch_rate >= EF_F64(0x001950b8u)))
             set_high(0x00432340u, 0xbfd00000u);
     }
 }

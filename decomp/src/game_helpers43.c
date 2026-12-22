@@ -51,8 +51,8 @@ void draw_debug_counters_404bc(void)
     uint8_t text[0x18];
     ef_addr32 buf = ef_guest_address(text);
 
-    latch_values_ce328(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);
-    guest_fn_cdf48(0, EF_U32(0x0015b744u) - 1u, 0, EF_U32(0x0015b748u) - 1u);
+    latch_values_ce328(0, g_video_width - 1u, 0, g_video_height - 1u);
+    guest_fn_cdf48(0, g_video_width - 1u, 0, g_video_height - 1u);
     format_ui_status_value(buf, 0x00184270u, EF_U32(0x00135820u));
     guest_fn_48c90(0x0cu, 0x0au, 0x10u, buf);
     format_ui_status_value(buf, 0x00184278u, EF_U32(0x00135824u));

@@ -3,6 +3,7 @@
 
 #include "ef_environment_090.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* A repeated original inline loop, NOT a call to an invented original
  * function. Every callback scans until LF or NUL, replaces the delimiter
@@ -12,13 +13,13 @@
  * the cursor, others clear [end-2] afterward; both address the same byte. */
 ef_addr32 env_take_line_090(void)
 {
-    ef_addr32 start = EF_U32(0x425af8u);
+    ef_addr32 start = g_env_script_cursor;
     ef_addr32 end = start;
     while (EF_U8(end) != 0u && EF_U8(end) != (uint8_t)'\n')
         ++end;
     EF_U8(end) = 0u;
     EF_U8(end - 1u) = 0u;
-    EF_U32(0x425af8u) = end + 1u;
+    g_env_script_cursor = end + 1u;
     return start;
 }
 

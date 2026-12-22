@@ -10,14 +10,14 @@
 /* 0x6322c, 206 bytes. Step the damage level down when the weakest live part dropped far enough. */
 void step_damage_level_6322c(void)
 {
-    uint16_t count = EF_U16(0x001a81c2u);
+    uint16_t count = g_active_unit_record_count;
 
-    if (EF_U8(0x001a81e6u) != 0) {
+    if (g_cockpit_range_toggle_enabled != 0) {
         if (EF_U16(0x001a81ceu) == 0) {
-            if ((int8_t)EF_U8(0x0012821eu) != 4)
-                EF_U8(0x0012821eu) = (uint8_t)(EF_U8(0x0012821eu) + 1u);
+            if ((int8_t)(uint8_t)g_cockpit_range_index != 4)
+                g_cockpit_range_index = (uint8_t)((uint8_t)g_cockpit_range_index + 1u);
         } else {
-            int32_t lowest = EF_S32(0x001a7d10u);
+            int32_t lowest = (int32_t)g_cockpit_range_squared;
             int16_t i;
 
             for (i = 0; i < (int16_t)count; i++) {
@@ -31,17 +31,17 @@ void step_damage_level_6322c(void)
                         lowest = value;
                 }
             }
-            if (lowest < EF_S32(0x001a7d10u) && EF_U8(0x0012821eu) != 0) {
-                int32_t level = (int8_t)EF_U8(0x0012821eu);
+            if (lowest < (int32_t)g_cockpit_range_squared && (uint8_t)g_cockpit_range_index != 0) {
+                int32_t level = (int8_t)(uint8_t)g_cockpit_range_index;
                 int32_t base = EF_S32(0x0012823cu + (uint32_t)(level * 4));
 
                 base = (int32_t)((uint32_t)base * (uint32_t)base);
                 if (lowest < (int32_t)((uint32_t)base * 9u) / 10)
-                    EF_U8(0x0012821eu) = (uint8_t)(EF_U8(0x0012821eu) - 1u);
+                    g_cockpit_range_index = (uint8_t)((uint8_t)g_cockpit_range_index - 1u);
             }
         }
     }
-    EF_U16(0x001a81c2u) = count;
+    g_active_unit_record_count = count;
 }
 
 /* 0x65960, 202 bytes. Reset the target-tracking state. */
@@ -49,31 +49,31 @@ void reset_target_state_65960(void)
 {
     int32_t owner;
 
-    EF_U32(0x001a821cu) = 0;
-    EF_U32(0x001a8210u) = 0;
-    EF_U8(0x001282c5u) = 0;
+    g_tactical_selected_object = 0;
+    g_tactical_cursor_lock = 0;
+    g_tactical_panel_mode = 0;
     EF_U8(0x001a8245u) = 0;
     owner = (int32_t)EF_U32(0x001f71cau) >> 16;
     EF_U16(0x001a823au) = 0xffffu;
     EF_U16(0x001a8238u) = 0xffffu;
     EF_U16(0x001a823eu) = 0xffffu;
     EF_U16(0x001a8240u) = 0xffffu;
-    EF_U16(0x001a8242u) = 0xffffu;
+    g_cockpit_tracked_unit = 0xffffu;
     EF_U16(0x001a8234u) = 0xffffu;
     EF_U16(0x001a8230u) = 0xffffu;
     EF_U16(0x001a822cu) = 0xffffu;
     if (owner != 0xff)
-        EF_U16(0x001a823cu) = EF_U16(EF_U32(0x0019bb58u) + (uint32_t)(owner * 0xca) + 0x50u);
+        g_view_target_unit = EF_U16(g_world_grid_base + (uint32_t)(owner * 0xca) + 0x50u);
     else
-        EF_U16(0x001a823cu) = 1;
+        g_view_target_unit = 1;
     EF_U8(0x001282c4u) = 0;
-    EF_U32(0x001a8224u) = 0;
+    g_tactical_tracked = 0;
     EF_U32(0x001a8218u) = 0;
-    EF_U32(0x001a820cu) = 0;
-    EF_U32(0x001a8214u) = 0;
-    EF_U32(0x001a8220u) = 0;
-    EF_U32(0x001a8208u) = 0;
-    EF_U16(0x001a8236u) = 0xff;
+    g_tactical_target = 0;
+    g_seeker_lock = 0;
+    g_seeker_candidate = 0;
+    g_seeker_target = 0;
+    g_scene_alternate_target = 0xff;
 }
 
 /* 0x6a82c, 207 bytes. True when the second unit is a valid hostile target for the first. */
@@ -97,12 +97,12 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
         return 0;
     if ((EF_U8(target + 0x24u) & 2u) != 0 && (guest_fn_7574c((int32_t)second) & 0xffu) == 0)
         return 0;
-    base = EF_U32(0x0019bb58u);
+    base = g_world_grid_base;
     attacker_team = EF_U8(base + (uint32_t)(((int32_t)EF_U32(attacker + 0x26u) >> 16) * 0xca) + 0x15u);
     target_team = EF_U8(base + (uint32_t)(((int32_t)EF_U32(target + 0x26u) >> 16) * 0xca) + 0x15u);
     if (grid_event_matches(target_team, attacker_team) == 0)
         return 0;
-    base = EF_U32(0x0019bb58u);
+    base = g_world_grid_base;
     return EF_U8(base + (uint32_t)(((int32_t)EF_U32(target + 0x26u) >> 16) * 0xca) + 0x20u) == 1;
 }
 
@@ -131,8 +131,8 @@ void fade_palette_76948(void)
         b = (int8_t)EF_U8(offset + 0x001f74e2u);
         EF_U8(offset + 0x001f74e2u) = (uint8_t)(((0x3f - b) * factor) / 0xd2 + b);
     }
-    EF_U8(0x00128548u) = 1;
-    EF_U16(0x001f88ecu) = 2;
+    g_vision_tint_changed = 1;
+    g_cloud_marker_ticks = 2;
 }
 
 /* 0x76f58, 218 bytes. Report the formation members and leader to the roster function 0x76b30. */
@@ -146,7 +146,7 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
         uint32_t value = 0xffu;
 
         if (unit != 0) {
-            ef_addr32 owner = EF_U32(0x0019bb58u) + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
+            ef_addr32 owner = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
 
             if (EF_U8(owner + 0x20u) == 1)
                 value = (uint32_t)((int32_t)EF_U32(unit + 0x14u) >> 16);
@@ -156,7 +156,7 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
     attach_object_link_child(roster, 0xff, 7);
     leader = guest_fn_7489c((int32_t)EF_U32(formation + 0xdu) >> 16);
     if (leader != 0) {
-        ef_addr32 owner = EF_U32(0x0019bb58u) + (uint32_t)(((int32_t)EF_U32(leader + 0x26u) >> 16) * 0xca);
+        ef_addr32 owner = g_world_grid_base + (uint32_t)(((int32_t)EF_U32(leader + 0x26u) >> 16) * 0xca);
         uint32_t current = EF_U16(owner + (uint32_t)EF_U8(owner + 0x4fu) * 2u + 0x4eu);
 
         if ((uint32_t)((int32_t)EF_U32(leader + 0x14u) >> 16) != current) {

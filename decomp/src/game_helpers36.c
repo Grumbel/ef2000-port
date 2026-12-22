@@ -10,7 +10,7 @@
 /* 0x92070, 169 bytes. Classify the signed angle word into a -2..1 step (kept when out of range). */
 void classify_angle_92070(void)
 {
-    int16_t step = (int16_t)EF_U16(0x0012dba6u);
+    int16_t step = (int16_t)(uint16_t)g_view_offset[2];
     int32_t value = (int16_t)EF_U16(0x0012db9au);
 
     if (value >= 0) {
@@ -32,7 +32,7 @@ void classify_angle_92070(void)
         else if (value > -0x5000)
             step = 1;
     }
-    EF_U16(0x0012dba6u) = (uint16_t)step;
+    g_view_offset[2] = (uint16_t)step;
 }
 
 /* 0x9dfc0, 165 bytes. Select a page and its layout; refresh each cell when the layout is active. */
@@ -43,23 +43,23 @@ void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d)
     int32_t column;
     int32_t row;
 
-    EF_U16(0x0041722au) = (uint16_t)page;
+    g_active_page_identifier = (uint16_t)page;
     table = guest_fn_b3f58((int32_t)page);
-    EF_U32(0x00417174u) = table;
+    g_active_page_record_data = table;
     layout = EF_U32(0x0040d200u + (uint32_t)EF_U16(table) * 4u);
-    EF_U16(0x00417194u) = b;
-    EF_U16(0x00417196u) = c;
-    EF_U32(0x0041717cu) = layout;
-    EF_U16(0x00417198u) = d;
-    if (EF_U8(0x00137a00u) == 0)
+    g_page_point_word_offsets[0] = b;
+    g_page_point_word_offsets[1] = c;
+    g_active_page_point_data = layout;
+    g_page_point_word_offsets[2] = d;
+    if (g_page_value_updates_enabled == 0)
         return;
     if ((EF_U8(layout + 5u) & 1u) != 0) {
-        for (column = 0; column < (int32_t)EF_U8(EF_U32(0x0041717cu) + 1u); column++) {
+        for (column = 0; column < (int32_t)EF_U8(g_active_page_point_data + 1u); column++) {
             for (row = 0; row < 8; row++)
                 guest_fn_a0c04((int32_t)(int16_t)column, (int32_t)(int16_t)row);
         }
     } else {
-        for (column = 0; column < (int32_t)EF_U8(EF_U32(0x0041717cu) + 1u); column++)
+        for (column = 0; column < (int32_t)EF_U8(g_active_page_point_data + 1u); column++)
             guest_fn_a0c04((int32_t)(int16_t)column, 0);
     }
 }
@@ -67,8 +67,8 @@ void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d)
 /* 0xa1424, 161 bytes. Stamp a page cell with a scaled duration and a command code. */
 void stamp_page_cell_a1424(int16_t column, int16_t value, uint32_t code, uint8_t flag)
 {
-    ef_addr32 base = EF_U32(0x00417174u) + 0xbu;
-    ef_addr32 cell = base + (uint32_t)EF_U8(EF_U32(0x0041717cu) + 1u) * 29u + (uint32_t)((int32_t)column * 2);
+    ef_addr32 base = g_active_page_record_data + 0xbu;
+    ef_addr32 cell = base + (uint32_t)EF_U8(g_active_page_point_data + 1u) * 29u + (uint32_t)((int32_t)column * 2);
     int16_t scale = (int16_t)EF_U16(EF_U32(0x00132accu));
     int16_t result;
 
@@ -94,8 +94,8 @@ void latch_order_target_a905c(ef_addr32 message)
     uint8_t kind;
     uint8_t sub;
 
-    if (EF_U8(0x001371ffu) != 0) {
-        EF_U8(0x00137200u) = 1;
+    if (g_parser_state_1371ff != 0) {
+        g_parser_state_137200 = 1;
         return;
     }
     if (EF_U8(0x001371ecu) == 0)
@@ -105,23 +105,23 @@ void latch_order_target_a905c(ef_addr32 message)
         return;
     sub = EF_U8(message + 1u);
     if (sub == 0) {
-        EF_U16(0x00137202u) = EF_U16(message + 2u);
+        g_parser_saved_order_target = EF_U16(message + 2u);
         EF_U8(0x001371f0u) = 1;
         return;
     }
     if (sub == 1) {
         EF_U8(0x001371f0u) = kind;
-        EF_U16(0x00137202u) = 0xffffu;
+        g_parser_saved_order_target = 0xffffu;
     }
 }
 
 /* 0xab0dc, 149 bytes. Visit every kind-0xe node of every group and notify its three links. */
 void notify_group_links_ab0dc(uint32_t target)
 {
-    ef_addr32 group = EF_U32(0x00419200u);
+    ef_addr32 group = g_parser_group_head;
     int16_t group_index = 0;
 
-    while ((int32_t)group_index < (int32_t)EF_U16(0x004194c2u)) {
+    while ((int32_t)group_index < (int32_t)g_parser_group_count) {
         ef_addr32 node = EF_U32(group + 8u);
         int16_t i = 0;
 

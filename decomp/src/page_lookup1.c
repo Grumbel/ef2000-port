@@ -14,7 +14,7 @@ static void lookup_entry_and_call(ef_addr32 name, uint32_t obj_global, uint32_t 
     int16_t w0 = 0, w1 = 0, w2 = 0, w3 = 0, w4 = 0;
     uint32_t key = lookup_name_value_a1a40(name);
     if (key == 0u) {
-        guest_callptr2_x(EF_U32(0x00132a74u), miss_fmt, name);
+        guest_callptr2_x(g_gui_error_hook, miss_fmt, name);
     } else {
         uint32_t obj = EF_U32(obj_global);
         uint32_t entry = 0u;
@@ -27,7 +27,7 @@ static void lookup_entry_and_call(ef_addr32 name, uint32_t obj_global, uint32_t 
             w3 = (int16_t)EF_U16(entry + 6u);
             w4 = (int16_t)EF_U16(entry + 8u);
         } else {
-            guest_callptr1_x(EF_U32(0x00132a74u), 0x0018ab60u);
+            guest_callptr1_x(g_gui_error_hook, 0x0018ab60u);
         }
     }
     target(w0, w1, w2, w3, w4);

@@ -30,7 +30,7 @@ void snapshot_unit_state_7222c(int16_t unit)
 /* 0x6697c, 330 bytes. Pick the cursor mode from the player's selected station kind and the panel mode. */
 void select_cursor_mode_6697c(void)
 {
-    ef_addr32 obj = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 obj = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     int32_t slot;
     int16_t kind;
 
@@ -38,48 +38,48 @@ void select_cursor_mode_6697c(void)
     if (obj == 0)
         return;
     slot = EF_S32(obj + 0x1d4u) >> 24;
-    EF_U8(0x001a81e2u) = 0;
+    g_cockpit_alternate_geometry = 0;
     kind = (int16_t)(int8_t)EF_U8(obj + (uint32_t)slot * 3u + 0x19bu);
-    switch (EF_U8(0x0012814cu)) {
+    switch (g_cockpit_mode) {
     case 3:
         if (kind == 1) {
-            EF_U8(0x001282c5u) = 6;
+            g_tactical_panel_mode = 6;
         } else if (kind == 2) {
-            if (EF_U32(0x001a8210u) == 0)
+            if (g_tactical_cursor_lock == 0)
                 EF_U8(0x001f9098u) = 1;
             else
                 EF_U8(0x001f9098u) = 2;
-            EF_U8(0x001282c5u) = 0;
+            g_tactical_panel_mode = 0;
         } else if (kind == 4 || kind == 5) {
-            EF_U8(0x001282c5u) = 1;
+            g_tactical_panel_mode = 1;
         } else {
-            EF_U8(0x001282c5u) = 0;
+            g_tactical_panel_mode = 0;
         }
         return;
     case 4:
         if ((uint16_t)kind < 8) {
             if ((uint16_t)kind == 6)
-                EF_U8(0x001282c5u) = 7;
+                g_tactical_panel_mode = 7;
             else if ((uint16_t)kind < 6)
-                EF_U8(0x001282c5u) = ((uint16_t)kind == 1) ? 6 : 3;
+                g_tactical_panel_mode = ((uint16_t)kind == 1) ? 6 : 3;
             else
-                EF_U8(0x001282c5u) = 4;
+                g_tactical_panel_mode = 4;
         } else if ((uint16_t)kind == 8) {
-            EF_U8(0x001282c5u) = 2;
-            EF_U8(0x001a81e2u) = 1;
+            g_tactical_panel_mode = 2;
+            g_cockpit_alternate_geometry = 1;
         } else if ((uint16_t)kind < 10) {
-            EF_U8(0x001282c5u) = 9;
+            g_tactical_panel_mode = 9;
         } else if ((uint16_t)kind == 0xa || (uint16_t)kind == 0xb || (uint16_t)kind == 0x1c) {
-            EF_U8(0x001282c5u) = 5;
+            g_tactical_panel_mode = 5;
         } else {
-            EF_U8(0x001282c5u) = 3;
+            g_tactical_panel_mode = 3;
         }
         return;
     case 6:
-        EF_U8(0x001282c5u) = 8;
+        g_tactical_panel_mode = 8;
         return;
     default:
-        EF_U8(0x001282c5u) = 10;
+        g_tactical_panel_mode = 10;
         return;
     }
 }

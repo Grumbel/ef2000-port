@@ -8,7 +8,6 @@
 #define DOUBLE_AT(address) (*(double *)ef_guest_memory_ptr(address))
 
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_cockpit_tracked_unit;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_cockpit_view_target_mode;
@@ -17,16 +16,12 @@ extern uint8_t g_cockpit_view_target_mode;
 extern double g_cockpit_view_scale;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_watched_unit_matches_grid;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_mode_initialized;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_tracking_active;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_cockpit_update_view_target;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_view_target_x;
@@ -35,7 +30,6 @@ extern double g_cockpit_view_target_x;
 extern double g_cockpit_view_target_y;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern double g_cockpit_view_target_z;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_tracking_range;
@@ -108,28 +102,28 @@ void update_cockpit_frame(void)
         send_chat_line_56ccc();
     watched = lookup_filtered_indexed_object(g_watched_unit);
     if (watched == 0u) {
-        EF_U8(0x001a3649u) = 0;
+        g_aid_slow_clock = 0;
         return;
     }
 
     get_standard_info_6460();
     prepare_cockpit_geometry();
-    if (EF_U8(0x00122886u) != 0u) {
-        if (EF_U8(0x001a81e2u) == 0u)
+    if (g_cockpit_alert_enabled != 0u) {
+        if (g_cockpit_alternate_geometry == 0u)
             update_flight_62454();
         else
             refresh_all_624f4();
     }
     update_notice_list_654b8();
     rank_air_contacts_633ac();
-    if (EF_U8(0x0012b4c4u) != 0u)
-        refresh_view_cursor_848e0(0x002117b0u, EF_U32(0x000831a0u));
+    if (g_tactical_entry_retains_lock != 0u)
+        refresh_view_cursor_848e0(0x002117b0u, g_active_entry_block);
     select_panel_target_66548();
     step_letter_table_11d44();
     adjust_level_5c07c();
     update_tactical_cursor_5cbc8();
     refresh_weapon_readout_597d8();
-    set_indicator_5f8d4(EF_U8(0x00197256u));
+    set_indicator_5f8d4(g_pilot_aids_enabled);
     if (g_cockpit_mode_initialized == 0u) {
         switch_player_mode_17f10();
         g_cockpit_mode_initialized = 1;

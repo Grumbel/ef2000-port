@@ -12,13 +12,13 @@ void init_record_pool_80d8c(ef_addr32 text)
 {
     uint32_t pool = arena_take_e29e8(0xaf0u);
     int32_t i;
-    EF_U32(0x0012b0f8u) = pool;
-    EF_U32(0x001fc960u) = pool;
-    EF_U32(0x001fc964u) = pool;
-    EF_U32(0x001fc968u) = pool + 0xaf0u;
-    EF_U8(0x001fc970u) = 1u;
+    g_placed_pages = pool;
+    g_next_placed_page = pool;
+    g_oldest_placed_page = pool;
+    g_placed_pages_end = pool + 0xaf0u;
+    g_placed_pages_empty = 1u;
     for (i = 0; i < 200; i++)
-        EF_U16(EF_U32(0x0012b0f8u) + (uint32_t)i * 14u + 0xcu) = (uint16_t)call_9de08_9ddfc(text);
+        EF_U16(g_placed_pages + (uint32_t)i * 14u + 0xcu) = (uint16_t)call_9de08_9ddfc(text);
     init_name_entries_80a18();
     EF_U32(0x00132adcu) = 0x00080f88u; /* EDX survives the call */
 }
@@ -27,12 +27,12 @@ void init_record_pool_80d8c(ef_addr32 text)
 void select_handlers_9cfdc(ef_addr32 name)
 {
     if (name == 0u || EF_U8(name) == 0u) {
-        EF_U32(0x00132ab4u) = 0x0009cb20u;
-        EF_U32(0x00132ab8u) = 0x0009cbc4u;
+        g_resource_size_hook = 0x0009cb20u;
+        g_resource_load_hook = 0x0009cbc4u;
         return;
     }
-    EF_U32(0x00132ab4u) = 0x0009cf74u;
-    EF_U32(0x00132ab8u) = 0x0009cfa4u;
+    g_resource_size_hook = 0x0009cf74u;
+    g_resource_load_hook = 0x0009cfa4u;
     copy_string_9d749(0x0040d150u, 0x0040d0c0u);
     guest_fn_9ca57(0x0040d150u, 0x0018b1b4u);
     guest_fn_9ca57(0x0040d150u, name);

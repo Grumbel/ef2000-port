@@ -28,7 +28,7 @@ void reset_flight_model_e78b4(void)
 		EF_F64(0x432000u + i * 8u) = 0.0;
 	initialize_default_flight_geometry_10c1b0();
 
-	EF_F64(0x432f30u) = EF_F64(0x432f28u);
+	EF_F64(0x432f30u) = g_model_primary_inertia;
 	EF_F64(0x432698u) = 0.8;
 	EF_F64(0x432720u) = 0.025;
 	for (i = 0; i < 3u; ++i) {
@@ -39,7 +39,7 @@ void reset_flight_model_e78b4(void)
 	EF_F64(0x15fa7cu) = 0.0;
 	EF_F64(0x433038u) = 0.0;
 	EF_U8(0x43399cu) = 0;
-	EF_F64(0x432ce0u) = EF_F64(0x432cd8u);
+	EF_F64(0x432ce0u) = g_model_secondary_inertia;
 	EF_F64(0x432f38u) = EF_F64(0x433060u);
 	EF_F64(0x432f58u) = EF_F64(0x433060u);
 }

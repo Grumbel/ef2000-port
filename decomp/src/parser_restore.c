@@ -17,7 +17,7 @@ EF_STATIC_ASSERT(parser_restore_size, sizeof(ef_parser_restore_frame) == 12);
 
 static ef_addr32 resolve_parser_position(ef_addr32 frame)
 {
-    ef_addr32 group = EF_U32(0x00419200u);
+    ef_addr32 group = g_parser_group_head;
     ef_addr32 item;
     uint32_t i;
     int32_t group_index = EF_S16(frame + 4u);
@@ -52,14 +52,14 @@ void restore_parser_state_ab47c(uint32_t handle)
     }
     guest_fn_a79d4(handle, 2u, 0x004194acu);
     i = 0u;
-    if (EF_S16(0x004194acu) > 0) {
+    if (g_script_return_count > 0) {
         do {
             ef_addr32 item;
             guest_fn_a79d4(handle, 2u, frame + 4u);
             guest_fn_a79d4(handle, 2u, frame + 8u);
             item = resolve_parser_position(frame);
             /* Sample before the unchecked table write: it can alias count. */
-            bound = EF_S16(0x004194acu);
+            bound = g_script_return_count;
             EF_U32(0x00418e38u + (uint32_t)(int32_t)(int16_t)i * 4u) = item;
             ++i;
         } while ((int16_t)i < bound);
@@ -67,18 +67,18 @@ void restore_parser_state_ab47c(uint32_t handle)
     guest_fn_a79d4(handle, 2u, frame + 4u);
     guest_fn_a79d4(handle, 2u, frame + 8u);
     if (EF_S16(frame + 4u) != -1)
-        EF_U32(0x004191dcu) = resolve_parser_position(frame);
+        g_script_current_instruction = resolve_parser_position(frame);
 
     visit_group_nodes_ab28c(handle);
-    EF_U16(0x00137202u) = 0xffffu;
+    g_parser_saved_order_target = 0xffffu;
     guest_fn_a79d4(handle, 2u, 0x00137202u);
-    if (EF_S16(0x00137202u) != -1) {
+    if ((int16_t)g_parser_saved_order_target != -1) {
         EF_U8(frame) = 0u;
-        EF_U16(frame + 2u) = EF_U16(0x00137202u);
+        EF_U16(frame + 2u) = g_parser_saved_order_target;
         EF_U8(frame + 1u) = 0u;
         latch_order_target_a905c(frame);
     }
-    EF_U8(0x00137205u) = 1u;
+    g_menu_picture_state = 1u;
 }
 
 #ifdef __WATCOMC__

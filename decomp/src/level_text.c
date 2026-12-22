@@ -46,38 +46,38 @@ static void reset_parser_state(void)
 {
 	int16_t i;
 
-	EF_U16(0x00425bb8u) = 0;
-	EF_U32(0x0015bb60u) = 0;
-	EF_U32(0x00425b88u) = 0;
-	EF_U32(0x00425b24u) = 0;
+	g_heavenly_shape = 0;
+	g_sun_texture_count = 0;
+	g_crater_ring = 0;
+	g_crater_slot_ring = 0;
 	EF_U32(0x00425b18u) = 0;
-	EF_U8(0x0015bb5fu) = 1;
+	g_view_marker_enabled = 1;
 	EF_U32(0x0017d3c4u) = 0x10;
-	EF_U16(0x00425bc8u) = 0;
+	g_scene_gate_enabled = 0;
 	EF_U16(0x00425ba6u) = 0;
-	EF_U16(0x00425bcau) = 0;
+	g_palette_count = 0;
 	EF_U16(0x00425ba0u) = 0;
 	EF_U16(0x00425bbeu) = 0;
 	EF_U16(0x00425bc0u) = 0;
-	EF_U16(0x00425ba4u) = 0x10;
-	EF_U32(0x00425b20u) = 0;
+	g_heavenly_value5 = 0x10;
+	g_sun_flares = 0;
 	EF_U16(0x0012afd8u) = 0x10;
-	EF_U16(0x00425ba2u) = 10000;
+	g_heavenly_size_squared = 10000;
 	copy_name(0x0017d368u, COLOUR_TABLE_NAME);
 	EF_U8(0x0015bb5cu) = 0;
 	EF_U8(0x0015bb5eu) = 0;
 	EF_U8(0x0015bb5du) = 0;
-	EF_U32(0x00425ae4u) = 0xffffffffu;
-	EF_U32(0x00425afcu) = 0xffffffffu;
+	g_crater_type_count = 0xffffffffu;
+	g_flak_type_count = 0xffffffffu;
 	copy_name(0x0015bb64u, INIT_TEXT_NAME);
-	EF_U8(0x00425c86u) = 0;
-	EF_U8(0x0015bb74u) = 0;
+	g_horizon_fixed = 0;
+	g_east_west_palettes_loaded = 0;
 	for (i = 0; i < SLOT_COUNT; i++)
 		EF_U8(0x00425bf0u + (uint32_t)i * SLOT_SIZE) = 0;
 	EF_U8(0x00421750u) = 0xff;
 	EF_U8(0x00425c6du) = 0;
 	EF_U8(0x00425c89u) = 0;
-	EF_U16(0x00425bbcu) = 0;
+	g_lightning_area_count = 0;
 	GAME_TYPE_SET = 0;
 }
 

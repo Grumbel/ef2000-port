@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
@@ -62,8 +63,8 @@ void load_menu_stream_aa5c4(uint32_t handle)
         EF_U32(record) = EF_U32(record + 4u) = 0u;
         append_node_aa1e4(record);
     }
-    EF_U32(0x419200u) = 0u;
-    EF_U16(0x4194c2u) = 0u;
+    g_parser_group_head = 0u;
+    g_parser_group_count = 0u;
 #ifdef EF_DECOMP_NATIVE
     group_count = read_count(handle);
 #else

@@ -113,15 +113,15 @@ void interpolate_line_e85f0(ef_addr32 out_x, ef_addr32 out_y)
 {
     int32_t span;
 
-    EF_U32(out_x) = EF_U32(0x00420910u);
-    EF_U32(out_y) = EF_U32(0x00420918u);
-    span = (int32_t)(EF_U32(0x00420908u) - EF_U32(0x00420904u));
+    EF_U32(out_x) = (uint32_t)g_projectile_new_x;
+    EF_U32(out_y) = (uint32_t)g_projectile_new_z;
+    span = (int32_t)((uint32_t)g_projectile_old_y - (uint32_t)g_projectile_new_y);
     if (span == 0)
         return;
     EF_S32(out_x) = EF_S32(out_x) -
-        (int32_t)(((int64_t)(int32_t)(EF_U32(0x00420914u) - EF_U32(0x00420910u)) *
-                   (int64_t)(int32_t)EF_U32(0x00420904u)) / span);
+        (int32_t)(((int64_t)(int32_t)((uint32_t)g_projectile_old_x - (uint32_t)g_projectile_new_x) *
+                   (int64_t)(int32_t)(uint32_t)g_projectile_new_y) / span);
     EF_S32(out_y) = EF_S32(out_y) -
-        (int32_t)(((int64_t)(int32_t)(EF_U32(0x0042091cu) - EF_U32(0x00420918u)) *
-                   (int64_t)(int32_t)EF_U32(0x00420904u)) / span);
+        (int32_t)(((int64_t)(int32_t)((uint32_t)g_projectile_old_z - (uint32_t)g_projectile_new_z) *
+                   (int64_t)(int32_t)(uint32_t)g_projectile_new_y) / span);
 }

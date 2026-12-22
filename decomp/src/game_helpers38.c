@@ -36,7 +36,7 @@ void shift_history_46070(void)
 /* 0x48064, 179 bytes. Advance the countdowns and age the four 140-entry timer tables. */
 void update_timers_48064(void)
 {
-    uint16_t frame = EF_U16(0x00127d92u);
+    uint16_t frame = g_simulation_tick_step;
     uint16_t changed = 0;
     int16_t table;
 
@@ -44,8 +44,8 @@ void update_timers_48064(void)
         tick_countdown_47f48();
     if (EF_U8(0x00126655u) != 0)
         tick_countdown_47fbc();
-    frame = EF_U16(0x00127d92u);
-    if (EF_U8(0x001a5228u) != 0) {
+    frame = g_simulation_tick_step;
+    if (g_unit_event_cooldown_active != 0) {
         for (table = 1; table < 4; table++) {
             int16_t i;
 
@@ -63,8 +63,8 @@ void update_timers_48064(void)
             }
         }
     }
-    EF_U8(0x001a5228u) = changed != 0;
-    EF_U16(0x00127d92u) = frame;
+    g_unit_event_cooldown_active = changed != 0;
+    g_simulation_tick_step = frame;
 }
 
 /* Shared tail of the two link-copy helpers: copy a unit's target link when the teams differ. */
@@ -74,7 +74,7 @@ static void copy_link_if_enemy(ef_addr32 source, ef_addr32 dest, ef_addr32 linke
 
     if (linked == 0)
         return;
-    base = EF_U32(0x0019bb58u);
+    base = g_world_grid_base;
     if (EF_U16(base + (uint32_t)((int32_t)(int16_t)EF_U16(linked + 0x28u) * 0xca) + 0x15u) ==
         EF_U16(base + (uint32_t)((int32_t)(int16_t)EF_U16(source + 0x28u) * 0xca) + 0x15u))
         return;
@@ -120,14 +120,14 @@ void share_link_48848(int16_t first, int16_t second, uint8_t mode)
 /* 0x54010, 191 bytes. Reset the flight-control state words and floats. */
 void reset_flight_state_54010(void)
 {
-    EF_U8(0x001a5c0cu) = 0;
+    g_flight_exited_early = 0;
     EF_U16(0x00127d34u) = 1;
-    EF_U16(0x00127d3cu) = 0;
-    EF_U16(0x00127d3eu) = 0;
-    EF_U16(0x00127d40u) = 0;
+    g_palette_index_x = 0;
+    g_tactical_view_yaw = 0;
+    g_palette_index_y = 0;
     EF_U32(0x00127d70u) = 0;
     EF_U32(0x00127d74u) = 0;
-    EF_U8(0x00127d43u) = 0;
+    g_scene_selection_inhibited = 0;
     EF_U8(0x00127d42u) = 0;
     EF_U8(0x001a364eu) = 0;
     EF_U32(0x00127d38u) = 0x3c03126fu;
@@ -141,7 +141,7 @@ void reset_flight_state_54010(void)
     EF_U16(0x00127d8cu) = 0;
     EF_U32(0x00127d88u) = 0x3f800000u;
     EF_U8(0x001a363au) = 0;
-    EF_U8(0x00127d9du) = 0xff;
+    g_tactical_indicator_latch = 0xff;
 }
 
 /* 0x54410, 174 bytes. Reset every unit's team word, the owner flags and the 8 counters. */
@@ -155,23 +155,23 @@ void reset_unit_teams_54410(void)
 
         if (unit == 0)
             continue;
-        if (EF_U8(0x001a666bu) == 0) {
-            if (EF_U16(unit + 0x16u) == EF_U16(0x001f71cau))
-                EF_U16(unit + 0x18u) = EF_U8(0x001a666bu);
+        if (g_world_grid_marker == 0) {
+            if (EF_U16(unit + 0x16u) == (uint16_t)g_watched_unit)
+                EF_U16(unit + 0x18u) = g_world_grid_marker;
             else
                 EF_U16(unit + 0x18u) = 0xff;
         } else {
             EF_U16(unit + 0x18u) = 0;
         }
     }
-    owner_count = (int16_t)EF_U16(0x0019bb5cu);
+    owner_count = (int16_t)(uint16_t)g_unit_count;
     if (owner_count > 0) {
         int16_t j = 0;
 
         do {
-            EF_U8(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)j * 0xca)) = 0;
+            EF_U8(g_world_grid_base + (uint32_t)((int32_t)j * 0xca)) = 0;
             j++;
-        } while (j < (int16_t)EF_U16(0x0019bb5cu));
+        } while (j < (int16_t)(uint16_t)g_unit_count);
     }
     for (i = 0; i < 8; i++) {
         EF_U16(0x001a6388u + (uint32_t)i * 2u) = 0;
@@ -189,7 +189,7 @@ void apply_owner_summary_56af4(ef_addr32 message)
     if (owner < 8) {
         if (EF_U8(message + 0x1eu) != 0 &&
             (guest_fn_7574c((int32_t)(int16_t)EF_U16(message + 3u)) & 0xffu) != 0)
-            EF_U16(0x00126518u) = 1;
+            g_flight_finished = 1;
         owner = (int16_t)EF_U16(message + 1u);
         EF_U16(0x001a63b0u + (uint32_t)(owner * 2)) = EF_U16(message + 3u);
         owner = (int16_t)EF_U16(message + 1u);
@@ -201,8 +201,8 @@ void apply_owner_summary_56af4(ef_addr32 message)
         owner = (int16_t)EF_U16(message + 1u);
         EF_U8(0x001a63a8u + (uint32_t)owner) = (uint8_t)(EF_U8(message + 0x1cu) * 0xf4u);
     }
-    if (EF_U8(0x001357c8u) != 0)
-        EF_U16(0x001a6632u) = 0xc8;
+    if (g_device_event_mode != 0)
+        g_scoreboard_cooldown = 0xc8;
 }
 
 /* 0x5f588, 172 bytes. Turn direction of three points: 1, -1 (0xff) or 0, with a collinear tiebreak. */

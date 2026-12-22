@@ -25,7 +25,7 @@ void create_state_file_a1b54(ef_addr32 name, uint16_t version)
     header[4] = 0xd;
     header[5] = version;
     write_checked_a1b28((uint32_t)(uintptr_t)header, 0xc);
-    EF_U32(0x00417160u) = 1;
+    g_page_load_remaining = 1;
     EF_U8(0x00132b1cu) = 1;
 }
 
@@ -38,14 +38,14 @@ void open_state_file_a1bf4(ef_addr32 name, uint16_t version)
         ui_report_missing_record(0x0018b374u);
     EF_U32(0x00132b18u) = guest_fn_a7900(name);
     if (EF_U32(0x00132b18u) == 0xffffffffu) {
-        EF_U32(0x00417160u) = 0xffffffffu;
+        g_page_load_remaining = 0xffffffffu;
         return;
     }
     read_checked_a1afc((uint32_t)(uintptr_t)header, 0xc);
     if (header[0] != 0xc || header[1] != 0xb || header[2] != 0x1d || header[3] != 0x2b
         || header[4] != 0xd || header[5] != version) {
         guest_fn_a1cb4();
-        EF_U32(0x00417160u) = 0xffffffffu;
+        g_page_load_remaining = 0xffffffffu;
         return;
     }
     read_checked_a1afc(0x00417160u, 4);
@@ -101,17 +101,17 @@ void append_packet_a3f74(ef_addr32 bytes, uint16_t size)
 /* 0xa4138, 101 bytes. Update the frame delta (clamped to 100) and clear the frame counters. */
 void update_frame_delta_a4138(void)
 {
-    uint16_t previous = EF_U16(0x001357d6u);
+    uint16_t previous = g_comms_initial_clock_dx;
     uint16_t current;
     uint16_t delta;
 
     EF_U16(0x001357d8u) = previous;
-    current = (uint16_t)(guest_callptr0_ret_x(EF_U32(0x0015b620u)) - EF_U16(0x00136dd4u));
-    EF_U16(0x001357d6u) = current;
+    current = (uint16_t)(guest_callptr0_ret_x(g_clock_callback) - EF_U16(0x00136dd4u));
+    g_comms_initial_clock_dx = current;
     delta = (uint16_t)(current - previous);
     if (delta > 0x64)
         delta = 0x64;
-    EF_U8(0x0013581cu) = 1;
+    g_comms_initial_clock_dl = 1;
     EF_U32(0x00135830u) = 0;
     EF_U32(0x00135834u) = 0;
     EF_U32(0x00135838u) = 0;
@@ -123,35 +123,35 @@ uint8_t start_device_a41dc(void)
 {
     uint8_t mode;
 
-    if (EF_U8(0x0013578cu) == 0)
+    if (g_comms_initialized == 0)
         ui_report_missing_record(0x0018cf60u);
-    if (EF_U8(0x00135798u) != 0)
+    if (g_comms_device_ready != 0)
         return 1;
     if (EF_U8(0x00136bc8u) == 0) {
         start_device_a42d0();
-        EF_U32(0x00136bccu) = guest_callptr0_ret_x(EF_U32(0x0015b620u)) + 10u;
+        EF_U32(0x00136bccu) = guest_callptr0_ret_x(g_clock_callback) + 10u;
     }
     guest_fn_a4104();
-    mode = EF_U8(0x001357c8u);
+    mode = g_device_event_mode;
     if (mode == 0) {
         ef_addr32 flag;
 
         if ((guest_fn_a2f70() & 0xffu) == 0)
             return 0;
         stop_device_a42f4();
-        flag = EF_U32(0x00135794u);
+        flag = g_comms_output_buffer;
         if (flag != 0)
             EF_U8(flag) = 1;
-        EF_U8(0x00135798u) = 1;
+        g_comms_device_ready = 1;
         return 1;
     }
     if (mode == 1) {
-        ef_addr32 flag = EF_U32(0x00135794u);
+        ef_addr32 flag = g_comms_output_buffer;
 
         EF_U8(0x00136bc9u) = 1;
         if (flag != 0)
             EF_U8(flag) = 1;
-        EF_U8(0x00135798u) = 1;
+        g_comms_device_ready = 1;
         return 1;
     }
     return 0;
@@ -162,7 +162,7 @@ void activate_widget_a4cb4(uint16_t index)
 {
     ef_addr32 widget, on_open;
 
-    if (index == 0 || index > EF_U16(0x0041eed8u))
+    if (index == 0 || index > g_ui_state_word_41eed8)
         return;
     if ((EF_U8(EF_U32(0x0041edfcu + (uint32_t)index * 4u) + 0x3bu) & 4u) != 0)
         return;
@@ -182,8 +182,8 @@ void activate_widget_a4cb4(uint16_t index)
         if (EF_U16(0x0041eed6u) > 0x10)
             guest_fatal_arg(0x0018cfc8u, 0x10);
     }
-    EF_U8(0x0013725cu) = 1;
+    g_ui_state_byte_13725c = 1;
     guest_fn_a5ef8(index);
-    EF_U8(0x0013725du) = 0;
-    EF_U8(0x0013725cu) = 0;
+    g_ui_state_byte_13725d = 0;
+    g_ui_state_byte_13725c = 0;
 }

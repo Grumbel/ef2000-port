@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -89,9 +90,9 @@ void load_flight_inputs_e70fc(void)
         copy_words(0x004327c0u, 0x00433857u, 2u);
     frozen = EF_U8(FREEZE_INPUTS);
     copy_words(0x00432028u, 0x00433921u, 6u); /* position */
-    EF_U8(0x0043398cu) = EF_U8(0x00433843u);
+    g_model_mode_flags[15] = EF_U8(0x00433843u);
     EF_U8(ATTITUDE_HELD) = EF_U8(0x00433918u);
-    EF_U8(0x0043397eu) = EF_U8(0x00433917u);
+    g_control_previous_dynamic_mode = EF_U8(0x00433917u);
     if (frozen == 0u) {
         if (EF_U8(0x00433917u) == 0u)
             copy_words(0x004323b0u, 0x004338c9u, 2u);
@@ -99,8 +100,8 @@ void load_flight_inputs_e70fc(void)
             copy_words(0x004322e0u, 0x004338d1u, 2u);
     }
     copy_table(input_doubles, COUNT(input_doubles), 8u);
-    EF_F64(0x00432800u) = (double)EF_U8(0x0043385fu);
-    EF_F64(0x00432810u) = (double)EF_U8(0x00433860u);
+    g_sink_drive_a = (double)EF_U8(0x0043385fu);
+    g_sink_drive_b = (double)EF_U8(0x00433860u);
     copy_table(input_bytes, COUNT(input_bytes), 1u);
     if (EF_U8(AUTOPILOT_HOLD) != 0u)
         copy_words(0x004321b0u, 0x004338ffu, 6u);

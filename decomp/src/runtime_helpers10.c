@@ -25,7 +25,7 @@ ef_addr32 set_widget_bit6_a73cc(ef_addr32 root, ef_addr32 name, uint8_t flag)
         uint8_t bit = flag & 1u;
 
         EF_U8(widget + 0x1du) = (uint8_t)((EF_U8(widget + 0x1du) & 0xbfu) | (bit << 6));
-        if (EF_U8(0x0041f2e5u) == 0)
+        if (g_ui_state_byte_41f2e5 == 0)
             guest_fn_a5ef8(EF_U8(widget + 0x50u));
     }
     return widget;
@@ -41,7 +41,7 @@ void move_widget_a74bc(ef_addr32 widget, int16_t x, int16_t y)
     guest_fn_a69d0(EF_U32(widget + 0x51u), widget);
     guest_fn_a66cc(widget, 0);
     guest_fn_a6808(widget);
-    if (EF_U8(0x0041f2e5u) == 0)
+    if (g_ui_state_byte_41f2e5 == 0)
         guest_fn_a6d00(widget);
 }
 
@@ -52,7 +52,7 @@ void show_widget_a7588(ef_addr32 widget, ef_addr32 text)
         return;
     set_record_name_a7510(widget, text);
     guest_fn_a66cc(widget, 1);
-    if (EF_U8(0x0041f2e5u) == 0)
+    if (g_ui_state_byte_41f2e5 == 0)
         guest_fn_a6d00(widget);
 }
 
@@ -72,7 +72,7 @@ ef_addr32 find_child_by_name_a788c(ef_addr32 widget, ef_addr32 key)
 /* 0xa8060, 80 bytes. Write the fill byte to every live entry of the table, clear dead ones. */
 void fill_entries_a8060(void)
 {
-    int16_t count = (int16_t)EF_U16(0x004194c4u);
+    int16_t count = (int16_t)(uint16_t)g_parser_variable_count;
     uint8_t fill = EF_U8(0x0018d544u);
     int16_t i;
 
@@ -84,14 +84,14 @@ void fill_entries_a8060(void)
         else
             EF_U8(EF_U32(slot)) = fill;
     }
-    EF_U16(0x004194c4u) = (uint16_t)count;
+    g_parser_variable_count = (uint16_t)count;
 }
 
 /* 0xa9d0c, 60 bytes. Select the list node at position count (1-based) and return its payload. */
 uint32_t select_list_node_a9d0c(void)
 {
-    uint16_t count = EF_U16(0x004194c2u);
-    ef_addr32 node = EF_U32(0x00419200u);
+    uint16_t count = g_parser_group_count;
+    ef_addr32 node = g_parser_group_head;
     int16_t i = 1;
 
     while ((int32_t)i < (int32_t)count) {
@@ -99,6 +99,6 @@ uint32_t select_list_node_a9d0c(void)
         node = EF_U32(node);
     }
     EF_U32(0x004191f8u) = node;
-    EF_U16(0x004194c2u) = count;
+    g_parser_group_count = count;
     return EF_U32(node + 8u);
 }

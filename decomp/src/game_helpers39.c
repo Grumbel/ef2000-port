@@ -37,7 +37,7 @@ void rotate_vector_64618(ef_addr32 vector)
 /* 0x663a4, 186 bytes. Find the next unit after an index that matches a team mode; return its id or -1. */
 uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
 {
-    uint16_t remaining = EF_U16(0x002119f4u);
+    uint16_t remaining = g_ui_record_pool_count;
     int16_t index = (int16_t)start;
     ef_addr32 unit = 0;
     uint16_t step = 0;
@@ -46,24 +46,24 @@ uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
     while (remaining != 0) {
         step = 0;
         index++;
-        if (index >= (int16_t)EF_U16(0x002119f4u))
+        if (index >= (int16_t)g_ui_record_pool_count)
             index = 0;
         unit = guest_fn_7489c((int32_t)index);
         if (unit != 0) {
             if ((EF_U8(unit + 0x24u) & 8u) != 0) {
                 unit = 0;
             } else {
-                ef_addr32 owner = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+                ef_addr32 owner = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
 
                 if (EF_U8(owner + 0x20u) == 0) {
                     unit = 0;
                 } else if (mode == 1) {
-                    if (EF_U16(0x00197250u) == EF_U16(owner + 0x15u))
+                    if (g_info_target_id == EF_U16(owner + 0x15u))
                         ; /* kept */
                     else
                         unit = 0;
                 } else if (mode == 2) {
-                    if (EF_U16(0x00197250u) == EF_U16(owner + 0x15u))
+                    if (g_info_target_id == EF_U16(owner + 0x15u))
                         unit = 0;
                 }
             }
@@ -88,9 +88,9 @@ void transform_point_69680(ef_addr32 out_xyz, ef_addr32 out_base, int16_t x, int
     uint32_t b = EF_U32(0x0015ffeau) * (uint32_t)py + EF_U32(0x0015ffdeu) * (uint32_t)px + (EF_U32(0x0015fff6u) << 10);
     uint32_t c = EF_U32(0x0015ffe2u) * (uint32_t)px + (uint32_t)py * EF_U32(0x0015ffeeu) + (EF_U32(0x0015fffau) << 10);
 
-    EF_U16(out_base) = EF_U16(0x00159094u);
-    EF_U16(out_base + 2u) = EF_U16(0x00159098u);
-    EF_U16(out_base + 4u) = EF_U16(0x0015909cu);
+    EF_U16(out_base) = (uint16_t)g_scene_input_high.x;
+    EF_U16(out_base + 2u) = (uint16_t)g_horizon_height;
+    EF_U16(out_base + 4u) = (uint16_t)g_scene_input_high.z;
     EF_U16(out_xyz) = (uint16_t)(((int32_t)EF_U32(0x00159092u) >> 16) + ((int32_t)a >> 11));
     EF_U16(out_xyz + 2u) = (uint16_t)(((int32_t)EF_U32(0x00159096u) >> 16) + ((int32_t)b >> 11));
     EF_U16(out_xyz + 4u) = (uint16_t)(((int32_t)EF_U32(0x0015909au) >> 16) + ((int32_t)c >> 11));
@@ -127,9 +127,9 @@ void trigger_linked_event_77534(uint32_t id)
         return;
     EF_U8(unit + 0x18au) = 1;
     transition_indexed_object_state(index, 0x0e);
-    if (EF_U8(0x00125847u) != 0)
+    if (g_tactical_action_enabled != 0)
         guest_fn_9e508((int32_t)EF_U32(unit + 0x1eu) >> 16, 0x16);
-    if ((uint16_t)id != EF_U16(0x001f71cau))
+    if ((uint16_t)id != (uint16_t)g_watched_unit)
         return;
     guest_fn_801e4(1, 1, 1);
     guest_fn_801e4(0x2f, 0, 1);

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux guest_callptr1_x parm [eax] [edx] modify [eax ecx edx]
@@ -12,8 +13,8 @@
  * plain RET. Callers a3ebb/a42c4 test AL. */
 uint8_t require_device_ready_a292c(void)
 {
-    if (EF_U8(0x00135798u) == 0u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018cbe8u);
+    if (g_comms_device_ready == 0u)
+        guest_callptr1_x(g_gui_error_hook, 0x0018cbe8u);
     /* The original reports ready even if the error callback returns. */
     return 1u;
 }
@@ -22,6 +23,6 @@ uint8_t require_device_ready_a292c(void)
  * plain RET. Callers dc250/dc281 check before page callbacks. */
 void check_error_flag_eb35c(void)
 {
-    if (EF_U8(0x00160795u) != 0u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x00160796u);
+    if (g_stored_error_pending != 0u)
+        guest_callptr1_x(g_gui_error_hook, 0x00160796u);
 }

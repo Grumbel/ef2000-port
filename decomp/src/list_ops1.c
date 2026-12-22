@@ -12,7 +12,7 @@ void remove_entry_and_children_a4a94(uint32_t id)
 {
     uint16_t i;
     id &= 0xffffu;
-    if (id == 0u || id > EF_U16(0x0041eed8u))
+    if (id == 0u || id > g_ui_state_word_41eed8)
         return;
     {
         uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
@@ -20,7 +20,7 @@ void remove_entry_and_children_a4a94(uint32_t id)
             return;
     }
     remove_id_a4718((uint16_t)id);
-    for (i = 1; i <= EF_U16(0x0041eed8u); i++) {
+    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
         if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
             remove_id_a4718(i);
     }
@@ -59,14 +59,14 @@ void step_page_slot_a0a2c(uint32_t index)
     uint16_t counter = EF_U16(slot);
     if (counter == 0u) {
         guest_callptr4s2_x(EF_U32(0x00132adcu),
-                           EF_S16(0x00417194u), EF_S16(0x00417196u), EF_S16(0x00417198u),
+                           (int16_t)g_page_point_word_offsets[0], g_page_record_visibility_gate, (int16_t)g_page_point_word_offsets[2],
                            EF_S16(slot + 2u), EF_S16(slot + 4u), EF_S16(slot + 6u));
     } else {
         EF_U16(slot) = (uint16_t)(counter - 1u);
     }
-    EF_U16(slot + 2u) = EF_U16(0x00417194u);
-    EF_U16(slot + 4u) = EF_U16(0x00417196u);
-    EF_U16(slot + 6u) = EF_U16(0x00417198u);
+    EF_U16(slot + 2u) = g_page_point_word_offsets[0];
+    EF_U16(slot + 4u) = g_page_point_word_offsets[1];
+    EF_U16(slot + 6u) = g_page_point_word_offsets[2];
 }
 
 /* 0xa4a20, 116 bytes. Variant of 0xa4a94: if entry id has flag 8, push it to the front and rewrite every entry whose owner byte is id via 0xa48ac. */
@@ -74,7 +74,7 @@ void promote_entry_and_children_a4a20(uint32_t id)
 {
     uint16_t i;
     id &= 0xffffu;
-    if (id == 0u || id > EF_U16(0x0041eed8u))
+    if (id == 0u || id > g_ui_state_word_41eed8)
         return;
     {
         uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
@@ -82,7 +82,7 @@ void promote_entry_and_children_a4a20(uint32_t id)
             return;
     }
     push_front_id_a4820((uint16_t)id);
-    for (i = 1; i <= EF_U16(0x0041eed8u); i++) {
+    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
         if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
             insert_ordered_id_a48ac(i, id);
     }
@@ -91,20 +91,20 @@ void promote_entry_and_children_a4a20(uint32_t id)
 /* 0x9e494, 116 bytes. Run the 0x9e7bc text routine with the current-page globals (0x417174/0x417178/0x41717c/0x41722a) temporarily pointed at page a, restoring them afterwards. */
 void run_text_on_page_9e494(uint32_t page, ef_addr32 text)
 {
-    uint16_t saved_page = EF_U16(0x0041722au);
-    uint32_t saved_cur = EF_U32(0x00417174u);
-    uint32_t saved_tab = EF_U32(0x0041717cu);
+    uint16_t saved_page = (uint16_t)g_active_page_identifier;
+    uint32_t saved_cur = g_active_page_record_data;
+    uint32_t saved_tab = g_active_page_point_data;
     uint32_t saved_fn = EF_U32(0x00417178u);
     uint32_t cur;
-    EF_U16(0x0041722au) = (uint16_t)page;
+    g_active_page_identifier = (uint16_t)page;
     cur = (uint32_t)guest_fn_b3f58((int32_t)(int16_t)page);
-    EF_U32(0x00417174u) = cur;
-    EF_U32(0x0041717cu) = EF_U32(0x0040d200u + (uint32_t)EF_U16(cur) * 4u);
+    g_active_page_record_data = cur;
+    g_active_page_point_data = EF_U32(0x0040d200u + (uint32_t)EF_U16(cur) * 4u);
     EF_U32(0x00417178u) = 0x000a0b5cu;
     run_page_script_9e7bc(text);
-    EF_U16(0x0041722au) = saved_page;
-    EF_U32(0x00417174u) = saved_cur;
-    EF_U32(0x0041717cu) = saved_tab;
+    g_active_page_identifier = saved_page;
+    g_active_page_record_data = saved_cur;
+    g_active_page_point_data = saved_tab;
     EF_U32(0x00417178u) = saved_fn;
 }
 
@@ -124,9 +124,9 @@ void visit_overlapping_nodes_e2564(ef_addr32 obj)
                 break;
             lo = EF_S16(obj + 0x43u);
             sz = EF_S16(obj + 0x73u);
-            lim = EF_S16(0x0041ec0au);
+            lim = g_element_clip_y;
             if (sz + (margin + lo) - base > lim) {
-                if (x + lo + sz - base < EF_S16(0x0041ec0eu) + lim)
+                if (x + lo + sz - base < g_element_clip_h + lim)
                     draw_text_node_e2374(obj, node);
             }
         }

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xa7510, 119 bytes. EAX widget, EDX text; plain RET.
  * EBX/ECX/ESI/EDI/EBP preserved; EDX advances in the final copy.
@@ -22,13 +23,13 @@ void set_record_name_a7510(ef_addr32 record, ef_addr32 name)
         buffer = alloc_zeroed_ab840(capacity + 1u);
         EF_U32(record + 0x27u) = buffer;
         if (buffer == 0u)
-            guest_callptr2_x(EF_U32(0x00132a74u), 0x0018d1f8u, name);
+            guest_callptr2_x(g_gui_error_hook, 0x0018d1f8u, name);
     } else {
         capacity = EF_U16(record + 0x3du);
         length = strlen_ds(name);
         if (length > capacity) {
             buffer = EF_U32(record + 0x27u);
-            guest_callptr4c_x(EF_U32(0x00132a74u), 0x0018d234u,
+            guest_callptr4c_x(g_gui_error_hook, 0x0018d234u,
                              record + 0x3fu, name, buffer);
         }
     }

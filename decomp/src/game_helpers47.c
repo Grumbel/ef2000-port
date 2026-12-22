@@ -16,14 +16,14 @@ void center_view_842b4(void)
     guest_fn_dc91c(ef_guest_address(offset), 0x001fcc2cu, 0x001fcc14u);
     guest_fn_91afc((int16_t)(-offset[0]), 0);
     guest_fn_c4654(0, (uint32_t)(-(int32_t)offset[1]), (uint32_t)(-(int32_t)offset[0]));
-    EF_U32(0x000c4756u) = EF_U32(0x001fcc14u) << 8;
-    EF_U32(0x000c475cu) = EF_U32(0x001fcc18u) << 8;
-    EF_U32(0x000c4762u) = EF_U32(0x001fcc1cu) << 8;
-    EF_U16(0x00159094u) = (uint16_t)((int32_t)EF_U32(0x000c4756u) >> 16);
-    EF_U16(0x00159098u) = (uint16_t)((int32_t)EF_U32(0x000c475cu) >> 16);
-    EF_U16(0x0015909cu) = (uint16_t)((int32_t)EF_U32(0x000c4762u) >> 16);
+    g_scene_input_triplet.x = g_cursor_ray_from_x << 8;
+    g_scene_input_triplet.y = g_cursor_ray_from_y << 8;
+    g_scene_input_triplet.z = g_cursor_ray_from_z << 8;
+    g_scene_input_high.x = (uint16_t)((int32_t)(uint32_t)g_scene_input_triplet.x >> 16);
+    g_horizon_height = (uint16_t)((int32_t)(uint32_t)g_scene_input_triplet.y >> 16);
+    g_scene_input_high.z = (uint16_t)((int32_t)(uint32_t)g_scene_input_triplet.z >> 16);
     EF_U16(0x001fcc38u) = (uint16_t)(offset[0] - (int16_t)EF_U16(0x001fcc20u));
-    EF_U16(0x001fcc3au) = (uint16_t)(offset[1] - (int16_t)EF_U16(0x001fcc22u));
+    g_designator_bearing = (uint16_t)(offset[1] - (int16_t)(uint16_t)g_designator_heading);
 }
 
 /* 0x846c8, 190 bytes. Reset a unit record to its idle state and rebuild the draw defaults. */
@@ -38,18 +38,18 @@ void reset_unit_view_846c8(ef_addr32 unit)
     EF_U16(unit + 0x1au) = 3;
     EF_U8(unit + 0x22u) = (uint8_t)(EF_U8(unit + 0x22u) | 4u);
     EF_U32(unit + 0x26u) = 0;
-    EF_U16(0x0012b4a4u) = 0;
+    g_designator_scale_shift = 0;
     EF_U32(unit + 0x2au) = 0;
     EF_U16(unit + 0x22u) = (uint16_t)(EF_U16(unit + 0x22u) & 0xe804u);
     guest_fn_dc832(0x001fcc2cu, 0x001fcbc0u, 0xcu);
-    EF_U16(0x0012b4a6u) = 1;
-    EF_U16(0x001fcc3eu) = 0;
-    shift = (uint8_t)EF_U16(0x0012b4a4u);
-    EF_U16(0x001fcc40u) = 0;
-    EF_U16(0x001fcc44u) = (uint16_t)(0xa0u << shift);
-    EF_U8(0x001fcc42u) = 8;
-    EF_U8(0x001fcc43u) = 0;
-    EF_U16(0x001fcc46u) = (uint16_t)(0x64u << shift);
+    g_ui_component_enabled = 1;
+    g_designator_point_x = 0;
+    shift = (uint8_t)(uint16_t)g_designator_scale_shift;
+    g_designator_point_y = 0;
+    g_ui_composite_offset_x = (uint16_t)(0xa0u << shift);
+    g_designator_box_radius = 8;
+    g_ui_component_latch = 0;
+    g_ui_composite_offset_y = (uint16_t)(0x64u << shift);
 }
 
 /* 0x84cfc, 151 bytes. Run the handler whose name matches the first argument of the list. */
@@ -83,7 +83,7 @@ void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position,
                            uint32_t stack_a, uint32_t stack_b, uint32_t stack_index, uint32_t stack_flag,
                            ef_addr32 stack_words)
 {
-    ef_addr32 owner = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)unit * 0xca);
+    ef_addr32 owner = g_world_grid_base + (uint32_t)((int32_t)unit * 0xca);
     uint32_t offset = (stack_index & 0xffu) * 25u;
     ef_addr32 entry;
 
@@ -105,15 +105,15 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
     ef_addr32 owner;
     ef_addr32 table;
 
-    if (EF_U32(0x0019bb58u) == 0)
+    if (g_world_grid_base == 0)
         guest_fatal_arg(0x00189c40u, (uint32_t)(int32_t)unit);
-    if (EF_U32(0x001972e0u) == 0)
+    if (g_route_roster == 0)
         guest_fatal_arg(0x00189c60u, (uint32_t)(int32_t)unit);
-    table = guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), (uint32_t)count * 25u);
-    EF_U32(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)unit * 0xca) + 0x8au) = table;
+    table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)count * 25u);
+    EF_U32(g_world_grid_base + (uint32_t)((int32_t)unit * 0xca) + 0x8au) = table;
     if (table == 0)
         guest_fatal_arg(0x00189c84u, (uint32_t)(int32_t)unit);
-    owner = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)unit * 0xca);
+    owner = g_world_grid_base + (uint32_t)((int32_t)unit * 0xca);
     EF_U8(owner + 0x8eu) = 0;
     EF_U8(owner + 0x8fu) = count;
 }
@@ -121,7 +121,7 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
 /* 0x8600c, 179 bytes. Find the next slot after the current one that holds the given kind. */
 uint16_t find_next_slot_8600c(uint8_t kind)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)EF_U32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     int32_t type = (int32_t)EF_U32(unit + 0x1d4u) >> 24;
     int16_t index = (int8_t)EF_U8(unit + 0x1d7u);
     int16_t wanted;

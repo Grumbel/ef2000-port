@@ -10,7 +10,7 @@
 /* 0x946c, 142 bytes. Bubble-sort the (key, value) word pairs at 0x197370 by key. */
 void sort_pairs_946c(void)
 {
-    int16_t count = (int16_t)EF_U16(0x0019769au);
+    int16_t count = (int16_t)(uint16_t)g_target_window_open;
     int32_t pass;
 
     if (count > 0) {
@@ -34,7 +34,7 @@ void sort_pairs_946c(void)
             }
         }
     }
-    EF_U16(0x0019769au) = (uint16_t)count;
+    g_target_window_open = (uint16_t)count;
 }
 
 /* 0x9e38, 103 bytes. Find the 25-byte entry of kind 8 (the last one) and copy its fields out. */

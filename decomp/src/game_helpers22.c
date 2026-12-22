@@ -34,8 +34,8 @@ void build_path_8fd70(ef_addr32 buffer, ef_addr32 first, ef_addr32 second, ef_ad
 void draw_chain_97464(void)
 {
     EF_U32(0x00132b20u) = 0x3e000000u;
-    if (EF_U8(0x00137a00u) != 0) {
-        int32_t index = (int16_t)EF_U16(0x0012dc74u);
+    if (g_page_value_updates_enabled != 0) {
+        int32_t index = (int16_t)(uint16_t)g_camera_chain_head;
 
         while (index != -1) {
             ef_addr32 record = 0x00212270u + (uint32_t)(index * 0x4e);
@@ -52,9 +52,9 @@ void draw_chain_97464(void)
 /* 0x97a4c, 69 bytes. Load two string handles and reset the chain head. */
 void init_chain_97a4c(void)
 {
-    EF_U16(0x0021448cu) = (uint16_t)call_9de08_9ddfc(0x0018ac78u);
+    g_view_data_page = (uint16_t)call_9de08_9ddfc(0x0018ac78u);
     EF_U16(0x0021448eu) = (uint16_t)call_9de08_9ddfc(0x0018ac7cu);
-    EF_U16(0x0012dc76u) = 1; /* DX is preserved across the calls and still holds the 1 loaded before the first. */
-    EF_U16(0x0012dc74u) = 0xffffu;
+    g_view_scene_camera = 1; /* DX is preserved across the calls and still holds the 1 loaded before the first. */
+    g_camera_chain_head = 0xffffu;
     EF_U8(0x001264e0u) = 0;
 }

@@ -25,11 +25,11 @@ void release_mode_buffer_c3328(void)
     uint8_t mode = EF_U8(0x00146e3cu);
 
     if (mode == 1)
-        guest_fn_e2af4(EF_U32(0x0041f3bcu));
+        guest_fn_e2af4(g_iff_buffer);
     else if (mode == 2)
-        guest_fn_c3f80(EF_U32(0x0041f3bcu));
+        guest_fn_c3f80(g_iff_buffer);
     EF_U8(0x00146e3cu) = 0;
-    EF_U32(0x0041f3bcu) = 0;
+    g_iff_buffer = 0;
 }
 
 /* 0xc37ec, 55 bytes. Free the two buffers at 0x146e40/0x146e44. */
@@ -49,7 +49,7 @@ void clear_record_flags_ca5e4(void)
     uint16_t start = EF_U16(0x000abf20u);
     int32_t offset;
 
-    EF_U16(0x0041eee0u) = start;
+    g_gui_sprite_count = start;
     if ((int32_t)start >= 0x41)
         return;
     offset = (int32_t)start * 25;
@@ -314,7 +314,7 @@ void reset_clip_dcc10(void)
     EF_U8(0x0015ee5cu) = 0;
     EF_U16(0x00425fa4u) = 1;
     EF_U16(0x0015ee5au) = 3;
-    EF_U16(0x00425fa6u) = 0;
+    g_scrolling_text_visible_characters = 0;
 }
 
 /* 0xdcc54, 67 bytes. Same as dcc10 with the stores in a different order. */
@@ -324,5 +324,5 @@ void reset_clip_dcc54(void)
     EF_U16(0x00425fa4u) = 1;
     EF_U16(0x0015ee5au) = 3;
     EF_U8(0x0015ee5cu) = 0;
-    EF_U16(0x00425fa6u) = 0;
+    g_scrolling_text_visible_characters = 0;
 }

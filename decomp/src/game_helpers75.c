@@ -22,37 +22,37 @@ void install_graphics_dispatch_c448b(void)
     EF_U32(0x00159188u) = 0x000d2d7cu;
     EF_U32(0x00159160u) = 0x000d2500u;
     EF_U32(0x00159164u) = 0x000d2500u;
-    EF_U32(0x00159158u) = 0x000c64d0u;
+    g_renderer_vertex_hook = 0x000c64d0u;
     EF_U32(0x0015915cu) = 0x000c6482u;
     EF_U32(0x0015b434u) = 0x000c660cu;
     EF_U32(0x0015b438u) = 0x000c669cu;
     EF_U32(0x0015b43cu) = 0x000c672cu;
     EF_U32(0x0015b32cu) = 0x000c6d64u;
-    EF_U32(0x0017bf70u) = 0x00164870u;
+    g_renderer_vertex_base = 0x00164870u;
     guest_fn_d1f88_x();
 }
 
 /* 0xf75e0, 119 bytes. Merge the pending flag word into the active record, or clear it. */
 void merge_pending_flags_f75e0(void)
 {
-    uint8_t mode = EF_U8(0x0041f2e2u);
+    uint8_t mode = g_gui_section;
 
     if (mode == 1) {
-        EF_U16(EF_U32(0x0041eea0u) + 0xa9u) = (uint16_t)(EF_U16(EF_U32(0x0041eea0u) + 0xa9u) | EF_U16(0x0046438cu));
+        EF_U16(g_renderer_view_context + 0xa9u) = (uint16_t)(EF_U16(g_renderer_view_context + 0xa9u) | EF_U16(0x0046438cu));
         return;
     }
     if (mode != 2)
         return;
-    if (EF_U32(0x0046438cu) != 0xffffu) {
+    if (g_cfg_value != 0xffffu) {
         uint16_t flags = EF_U16(0x0046438cu);
-        ef_addr32 rec = EF_U32(0x0041ecccu);
+        ef_addr32 rec = g_gui_screen;
 
         EF_U16(0x0041ec30u) = (uint16_t)(EF_U16(0x0041ec30u) | flags);
         EF_U16(rec + 8u) = (uint16_t)(EF_U16(rec + 8u) | flags);
         return;
     }
     EF_U16(0x0041ec30u) = 0;
-    EF_U16(EF_U32(0x0041ecccu) + 8u) = 0;
+    EF_U16(g_gui_screen + 8u) = 0;
 }
 
 static void run_exit_callback_f1c58(ef_addr32 obj)

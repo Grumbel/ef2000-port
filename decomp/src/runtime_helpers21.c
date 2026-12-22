@@ -10,7 +10,7 @@
 /* Call the original allocator stored at 0x12dd9c. */
 static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
 {
-    return guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), bytes);
+    return guest_callptr_eax_ret_x(g_allocation_callback, bytes);
 }
 
 /* 0x8fdf0, 64 bytes. Find the entry with the given id in the 50-entry table or abort. */
@@ -31,12 +31,12 @@ ef_addr32 find_entry_by_id_8fdf0(int16_t id)
 /* 0x8fee0, 64 bytes. Reset the 0x5dc0-byte buffer state and allocate the buffer. */
 void init_buffer_8fee0(void)
 {
-    EF_U32(0x00211ad4u) = 0;
+    g_scene_head = 0;
     EF_U16(0x001a1504u) = 0;
     EF_U16(0x00211ae2u) = 0;
-    EF_U16(0x00211ae0u) = 0;
+    g_scene_node_count = 0;
     EF_U16(0x00211adeu) = 1;
-    EF_U32(0x00211ad0u) = call_allocator_12dd9c(0x5dc0u, 1);
+    g_scene_node_table = call_allocator_12dd9c(0x5dc0u, 1);
 }
 
 /* 0x8ff20, 40 bytes. Allocate and zero a table of count 68-byte records. */
@@ -52,9 +52,9 @@ ef_addr32 alloc_zero_68_8ff20(uint8_t count)
 /* 0x980e8, 76 bytes. Reset a 13-byte slot when the sound path is on; abort on a bad slot. */
 void reset_sound_slot_980e8(uint8_t slot)
 {
-    if (EF_U8(0x00420a72u) != 0) {
+    if (g_ui_status_flag_c != 0) {
         if (slot < 4)
-            guest_fn_d5ec0(EF_U32(0x0012dd98u) + (uint32_t)slot * 13u);
+            guest_fn_d5ec0(g_sound_slot_records + (uint32_t)slot * 13u);
         if (slot > 4)
             guest_fatal_arg(0x0018ad0cu, slot);
     }
@@ -94,9 +94,9 @@ uint32_t countdown_record_a00a4(ef_addr32 record)
     if (left == 0)
         return 1;
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eaxedx_x(EF_U32(0x00132af0u), ef_guest_address(now), 0x00417164u);
+    guest_callptr_eaxedx_x(g_page_point_transform_hook, ef_guest_address(now), 0x00417164u);
 #else
-    guest_callptr_eaxedx_x(EF_U32(0x00132af0u), (uint32_t)(ef_guest_address(now)), (uint32_t)0x00417164u);
+    guest_callptr_eaxedx_x(g_page_point_transform_hook, (uint32_t)(ef_guest_address(now)), (uint32_t)0x00417164u);
 #endif
     if (*(int32_t *)(now + 4) < EF_S32(record + 0x10u))
         return 1;
@@ -137,43 +137,43 @@ void cache_current_slot_a3bdc(void)
 {
     uint8_t slot = (uint8_t)guest_callptr0_ret_x(EF_U32(0x00136bb4u));
 
-    EF_U8(0x0013578eu) = slot;
-    EF_U32(0x00135790u) = EF_U32(0x00135710u + (uint32_t)slot * 4u);
+    g_comms_initialize_status = slot;
+    g_comms_status_message = EF_U32(0x00135710u + (uint32_t)slot * 4u);
 }
 
 /* 0xa3da0, 99 bytes. Shut the device down and clear its state flags. */
 void shutdown_device_a3da0(void)
 {
-    if (EF_U8(0x0013578cu) != 0 || EF_U8(0x0013578du) != 0) {
+    if (g_comms_initialized != 0 || g_comms_initialize_gate != 0) {
         guest_fn_a42f4();
         if ((uint8_t)guest_callptr0_ret_x(EF_U32(0x00136ba4u)) == 0)
             ui_report_missing_record(0x0018cf08u);
     }
-    if (EF_U8(0x0013578cu) != 0) {
+    if (g_comms_initialized != 0) {
         guest_fn_a3fe0();
         guest_fn_a3fe0();
         clear_all_entries_a2e6c();
     }
-    EF_U16(0x001357b0u) = 0;
-    EF_U8(0x00135798u) = 0;
-    EF_U8(0x0013578cu) = 0;
+    g_dialog_active_index_count = 0;
+    g_comms_device_ready = 0;
+    g_comms_initialized = 0;
 }
 
 /* 0xa3e04, 46 bytes. Close the device through its callback when it is armed but not running. */
 void close_device_a3e04(void)
 {
-    if (EF_U8(0x0013578du) != 0 && EF_U8(0x0013578cu) == 0) {
+    if (g_comms_initialize_gate != 0 && g_comms_initialized == 0) {
         guest_callptr0_x(EF_U32(0x00136bb8u));
-        EF_U8(0x00135798u) = 0;
-        EF_U8(0x0013578cu) = 0;
-        EF_U8(0x0013578du) = 0;
+        g_comms_device_ready = 0;
+        g_comms_initialized = 0;
+        g_comms_initialize_gate = 0;
     }
 }
 
 /* 0xa3e50, 91 bytes. Issue a request through the callback and account for it. */
 void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
 {
-    if (EF_U8(0x0013581eu) == 0 && check_count_a2900(size) != 0) {
+    if (g_comms_initialize_flag_2 == 0 && check_count_a2900(size) != 0) {
         EF_U32(0x00135820u) = EF_U32(0x00135820u) + 1u;
         EF_U32(0x00135830u) = EF_U32(0x00135830u) + 1u;
         EF_U32(0x00135834u) = EF_U32(0x00135834u) + size;
@@ -184,7 +184,7 @@ void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
 /* 0xa3eac, 96 bytes. Issue a request with a zero flag if the device is ready. */
 void issue_request_ready_a3eac(uint32_t request, uint16_t size)
 {
-    if (EF_U8(0x0013581eu) == 0 && guest_fn_a292c() != 0 && check_count_a2900(size) != 0) {
+    if (g_comms_initialize_flag_2 == 0 && guest_fn_a292c() != 0 && check_count_a2900(size) != 0) {
         EF_U32(0x00135820u) = EF_U32(0x00135820u) + 1u;
         EF_U32(0x00135830u) = EF_U32(0x00135830u) + 1u;
         EF_U32(0x00135834u) = EF_U32(0x00135834u) + size;
@@ -200,7 +200,7 @@ void poll_device_a3fe0(void)
     uint32_t total;
 
     guest_callptr0_x(EF_U32(0x00136bc0u));
-    first = EF_U32(0x00136b88u);
+    first = g_device_event_count_pointer;
     second = EF_U32(0x00136b78u);
     EF_U32(0x0013582cu) = (uint32_t)EF_U8(first) + (uint32_t)EF_U8(second);
     total = EF_U32(0x00135824u) + EF_U8(first);
@@ -221,7 +221,7 @@ void start_device_a42d0(void)
 /* 0xa42f4, 35 bytes. Stop the device through its callback when running. */
 void stop_device_a42f4(void)
 {
-    if (EF_U8(0x0013578cu) != 0 && EF_U8(0x00136bc8u) != 0) {
+    if (g_comms_initialized != 0 && EF_U8(0x00136bc8u) != 0) {
         guest_callptr0_x(EF_U32(0x00136bacu));
         EF_U8(0x00136bc8u) = 0;
     }

@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Segment-register access cannot be expressed in ISO C. This adapter only
  * reads DS; the allocation/search/retry algorithm below is recovered C.
@@ -29,7 +30,7 @@ ef_addr32 allocate_heap_fc795(uint32_t size)
             heap = EF_U32(0x164650u);
         if (heap == 0u) {
             EF_U32(0x164654u) = 0u;
-            heap = EF_U32(0x16464cu);
+            heap = g_heap_list_head;
         }
         while (heap != 0u) {
             EF_U32(0x164650u) = heap;

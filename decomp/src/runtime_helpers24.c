@@ -35,9 +35,9 @@ void ensure_text_block_cd640(int16_t slot)
 void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text)
 {
 #ifdef EF_DECOMP_NATIVE
-    int32_t length = (int32_t)guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
+    int32_t length = (int32_t)guest_callptr_eax_ret_x(g_resource_size_hook, text);
 #else
-    int32_t length = (int32_t)guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
+    int32_t length = (int32_t)guest_callptr_eax_ret_x(g_resource_size_hook, text);
 #endif
 
     if (length == 0)
@@ -45,10 +45,10 @@ void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text)
     if (length > 0xc000)
         guest_fatal_arg(0x0018f5c4u, text);
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), text,
+    guest_callptr_eaxedx_x(g_resource_load_hook, text,
                            EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4)));
 #else
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), (uint32_t)text, (uint32_t)(EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4))));
+    guest_callptr_eaxedx_x(g_resource_load_hook, (uint32_t)text, (uint32_t)(EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4))));
 #endif
 }
 
@@ -134,7 +134,7 @@ void alloc_object_text_d6fa8(ef_addr32 object)
 
     if (length == 0) {
         text = build_path_d7070(object);
-        length = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
+        length = guest_callptr_eax_ret_x(g_resource_size_hook, text);
         if (length == 0)
             return;
     }
@@ -143,7 +143,7 @@ void alloc_object_text_d6fa8(ef_addr32 object)
         ui_report_missing_record(0x0018f96cu);
     if (EF_U32(object + 0x18u) == 0) {
         EF_U32(object + 0x18u) = length;
-        guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), (uint32_t)text, (uint32_t)(EF_U32(object + 0x1cu)));
+        guest_callptr_eaxedx_x(g_resource_load_hook, (uint32_t)text, (uint32_t)(EF_U32(object + 0x1cu)));
     }
 }
 
@@ -221,15 +221,15 @@ void toggle_page_dc250(void)
 {
     guest_fn_eb35c();
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(EF_U32(0x0015b74cu), EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_present_callback, EF_U8(0x0015bdd1u));
 #else
-    guest_callptr_eax_x(EF_U32(0x0015b74cu), (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_present_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
     EF_U8(0x0015bdd1u) = (uint8_t)((EF_U8(0x0015bdd1u) ^ 1u) & 1u);
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(EF_U32(0x0015b750u), EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_prepare_callback, EF_U8(0x0015bdd1u));
 #else
-    guest_callptr_eax_x(EF_U32(0x0015b750u), (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_prepare_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
 }
 
@@ -238,16 +238,16 @@ void cycle_page_dc280(void)
 {
     guest_fn_eb35c();
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(EF_U32(0x0015b74cu), EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_present_callback, EF_U8(0x0015bdd1u));
 #else
-    guest_callptr_eax_x(EF_U32(0x0015b74cu), (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_present_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
     EF_U8(0x0015bdd1u) = (uint8_t)(EF_U8(0x0015bdd1u) + 1u);
     if (EF_U8(0x0015bdd1u) > 2)
         EF_U8(0x0015bdd1u) = 0;
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr_eax_x(EF_U32(0x0015b750u), EF_U8(0x0015bdd1u));
+    guest_callptr_eax_x(g_video_prepare_callback, EF_U8(0x0015bdd1u));
 #else
-    guest_callptr_eax_x(EF_U32(0x0015b750u), (uint32_t)(EF_U8(0x0015bdd1u)));
+    guest_callptr_eax_x(g_video_prepare_callback, (uint32_t)(EF_U8(0x0015bdd1u)));
 #endif
 }

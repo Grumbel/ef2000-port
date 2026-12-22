@@ -22,7 +22,7 @@ void select_page_e3c6c(uint32_t stack_page)
     pair = find_page_pair_a1a90(page, (int32_t)key);
     if (pair == 0)
         return;
-    EF_U32(0x00159134u) = select_page_slot_a0de0(page, (int16_t)EF_U16(pair));
+    g_renderer_global_shape_ids = select_page_slot_a0de0(page, (int16_t)EF_U16(pair));
 }
 
 /* 0xe6120, 35 bytes. Store five scalar settings. */

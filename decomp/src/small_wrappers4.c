@@ -26,27 +26,27 @@ void redraw_message_line_77c34(void)
     int32_t limit, count;
     if (EF_S16(0x001f8d52u) <= 0)
         return;
-    limit = (int32_t)EF_U16(0x00127d92u);
+    limit = (int32_t)g_simulation_tick_step;
     count = EF_S32(0x001f8d50u) >> 16;
     if (limit >= count)
         limit = count;
     EF_U16(0x001f8d52u) = (uint16_t)(count - limit);
     uppercase_string(0x0012ad94u);
-    EF_U8(0x00127b1au) = 1u;
+    g_tactical_text_shadow = 1u;
     guest_fn_48c90(0xfu, 0xau, 0xau, 0x0012ad94u);
 }
 
 /* 0xeb0b0, 89 bytes. Copy rows of bytes into the framebuffer at (x, y), advancing the destination by the row stride at 0x1631f4. */
 void copy_rows_to_screen_eb0b0(uint32_t x, uint32_t y, uint32_t width, uint32_t rows, uint32_t src_stride, ef_addr32 src)
 {
-    uint32_t dst = EF_U32(0x0015b754u) + EF_U32(0x00163200u + (y & 0xffffu) * 4u) + (x & 0xffffu);
+    uint32_t dst = g_raster_framebuffer + EF_U32(0x00163200u + (y & 0xffffu) * 4u) + (x & 0xffffu);
     uint32_t n = rows;
     if ((uint16_t)n == 0u)
         return;
     do {
         n--;
         guest_fn_e9a24(width & 0xffffu, src, dst);
-        dst += EF_U32(0x001631f4u);
+        dst += g_small_glyph_stride;
         src += src_stride & 0xffffu;
     } while ((uint16_t)n > 0u);
 }

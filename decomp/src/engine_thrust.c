@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -68,7 +69,7 @@ void update_engine_thrust_119be0(void)
 	}
 	if (EF_U8(ENGINE_MODE) == 2u) {
 		if (EF_F64(SPOOL) >= 0.6) {
-			ratio = EF_F64(0x00432da0u) / EF_F64(0x00432da8u);
+			ratio = g_control_dynamic_pressure / EF_F64(0x00432da8u);
 			EF_F64(WET_THRUST) = (ratio - (1.0 - ratio) * 0.13245033112582782) *
 			                     ((EF_F64(SPOOL) + -0.6) * 2.5 * EF_F64(0x004327c8u));
 		} else {

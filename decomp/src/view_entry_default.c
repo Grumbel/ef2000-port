@@ -40,7 +40,7 @@ void move_window_group_a5400(ef_addr32 window, int16_t x, int16_t y)
         return;
     move_widget_a5484(window, x, y);
     for (index = 1u; (EF_U8(window + WINDOW_FLAGS) & 0x10u) != 0u &&
-                     index <= EF_U16(0x0041eed8u); ++index) {
+                     index <= g_ui_state_word_41eed8; ++index) {
         ef_addr32 linked = EF_U32(0x0041edfcu + (uint32_t)index * 4u);
 
         if (linked == 0u || EF_U8(linked + WINDOW_LINK_GROUP) != EF_U8(window + WINDOW_GROUP) ||

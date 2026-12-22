@@ -13,12 +13,12 @@ void recompute_total_a4030(void)
     uint32_t total;
     uint32_t i;
 
-    if (EF_U8(0x00135798u) == 0 || EF_U8(0x0013581eu) != 0)
+    if (g_comms_device_ready == 0 || g_comms_initialize_flag_2 != 0)
         return;
     guest_fn_a3fe0();
     guest_fn_a410c();
-    for (i = 0; (int32_t)i < (int32_t)EF_U8(EF_U32(0x00136b88u)); i++) {
-        ef_addr32 entry = EF_U32(0x00135878u + ((uint32_t)EF_U8(EF_U32(0x00136b84u) + i) << 5));
+    for (i = 0; (int32_t)i < (int32_t)EF_U8(g_device_event_count_pointer); i++) {
+        ef_addr32 entry = EF_U32(0x00135878u + ((uint32_t)EF_U8(g_device_event_ids + i) << 5));
 
         EF_U32(0x00135838u) += EF_U16(entry + 9u);
     }
@@ -29,8 +29,8 @@ void recompute_total_a4030(void)
         total += EF_U16(entry + 9u);
     }
     EF_U32(0x00135838u) = total;
-    if (EF_U8(0x0013581du) != 0) {
-        EF_U8(0x0013581eu) = 1;
+    if (g_comms_initialize_flag_1 != 0) {
+        g_comms_initialize_flag_2 = 1;
         guest_fn_a3da0();
     }
 }
@@ -38,23 +38,23 @@ void recompute_total_a4030(void)
 /* 0xa7be8, 237 bytes. Handle the current key code at 0x41f833; returns 1 if consumed. */
 uint32_t handle_key_a7be8(uint8_t modifier)
 {
-    uint32_t key = EF_U8(0x0041f833u);
-    ef_addr32 object = EF_U32(0x004191d0u);
+    uint32_t key = g_key_scancode;
+    ef_addr32 object = g_scrolling_text_record;
     uint32_t buttons;
 
     if (key == 0x39u && object != 0 && EF_U8(object + 0xfu) != 0 &&
-        EF_S16(0x00425fa6u) < EF_S16(0x004194aeu))
+        g_scrolling_text_visible_characters < (int16_t)g_scrolling_text_total_characters)
         return 0;
-    if (EF_U8(0x0041f7c8u) != 0 && key == 0x1fu) {
-        EF_U8(0x001371fbu) = 1;
+    if (g_keyboard_held_keys[56] != 0 && key == 0x1fu) {
+        g_parser_state_1371fb = 1;
         return 1;
     }
     if (modifier == 0 && key == 0x39u) {
-        EF_U8(0x0041f833u) = modifier;
+        g_key_scancode = modifier;
         return 1;
     }
     if (modifier == 0 && key == 1u) {
-        EF_U8(0x001371eeu) = 1;
+        g_menu_presentation_disabled = 1;
         return key;
     }
     if (key == 0x19u)
@@ -65,7 +65,7 @@ uint32_t handle_key_a7be8(uint8_t modifier)
     if ((buttons & 1u) != 0)
         return 1;
     if ((buttons & 2u) != 0) {
-        EF_U8(0x001371eeu) = 1;
+        g_menu_presentation_disabled = 1;
         return 1;
     }
     return 0;
@@ -74,35 +74,35 @@ uint32_t handle_key_a7be8(uint8_t modifier)
 /* 0xa9d48, 231 bytes. Toggle between the live view state and the saved copy at 0x4195b0.. */
 void toggle_view_state_a9d48(void)
 {
-    if (EF_U8(0x001371ffu) == 0) {
-        EF_U32(0x004195bcu) = EF_U32(0x004191dcu);
+    if (g_parser_state_1371ff == 0) {
+        EF_U32(0x004195bcu) = g_script_current_instruction;
         EF_U32(0x004195b8u) = EF_U32(0x004191f8u);
-        EF_U16(0x004195b6u) = EF_U16(0x004194acu);
-        EF_U32(0x004191dcu) = EF_U32(EF_U32(0x004191dcu) + 1u);
+        EF_U16(0x004195b6u) = (uint16_t)g_script_return_count;
+        g_script_current_instruction = EF_U32(g_script_current_instruction + 1u);
         EF_U8(0x004195b4u) = EF_U8(0x0041955fu);
-        EF_U8(0x001371ffu) = 1;
+        g_parser_state_1371ff = 1;
         EF_U32(0x004195b0u) = EF_U32(0x004191d4u);
         save_table_a7e4c();
         guest_fn_a7df4();
         if (EF_U8(0x00137206u) != 0)
             guest_fn_de4b0();
     } else {
-        EF_U32(0x004191dcu) = EF_U32(0x004195bcu);
+        g_script_current_instruction = EF_U32(0x004195bcu);
         EF_U32(0x004191f8u) = EF_U32(0x004195b8u);
-        EF_U8(0x001371ffu) = 0;
-        EF_U16(0x004194acu) = EF_U16(0x004195b6u);
+        g_parser_state_1371ff = 0;
+        g_script_return_count = EF_U16(0x004195b6u);
         EF_U8(0x0041955fu) = EF_U8(0x004195b4u);
-        EF_U8(0x00137201u) = 1;
+        g_parser_state_137201 = 1;
         EF_U32(0x004191d4u) = EF_U32(0x004195b0u);
         restore_table_a7e88();
         guest_fn_a7e20();
         if (EF_U8(0x00137208u) != 0) {
-            EF_U32(0x004191dcu) = EF_U32(EF_U32(0x004191dcu) + 1u);
+            g_script_current_instruction = EF_U32(g_script_current_instruction + 1u);
             EF_U8(0x00137208u) = 0;
             guest_fn_f41c4();
         }
     }
-    EF_U8(0x00137200u) = 0;
+    g_parser_state_137200 = 0;
 }
 
 /* Swap n bytes at offset between two records. */

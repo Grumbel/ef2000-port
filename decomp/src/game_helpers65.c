@@ -50,7 +50,7 @@ uint8_t reload_halfword_table_e3ad0(void)
         int16_t i;
 
         guest_fn_e393c_w();
-        count = EF_S16(0x00146e50u);
+        count = (int16_t)g_renderer_handler_count;
         for (i = 0; i < count; i++) {
             int32_t r = guest_fn_e3908_w(EF_S32(0x0014ae56u + (uint32_t)i * 2u) >> 16);
 

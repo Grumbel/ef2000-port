@@ -24,25 +24,25 @@ uint32_t abs_a28f2(int32_t value)
 /* 0xab838, 6 bytes. */
 void set_global_ab838(uint32_t value)
 {
-    EF_U32(0x0041ed80u) = value;
+    g_optional_word_callback = value;
 }
 
 /* 0xb3d60, 6 bytes. */
 uint32_t get_global_b3d60(void)
 {
-    return EF_U32(0x00146e20u);
+    return g_stack_pool_remaining;
 }
 
 /* 0xb3f48, 6 bytes. */
 uint32_t get_global_b3f48(void)
 {
-    return EF_U32(0x00146e18u);
+    return g_menu_pool_base;
 }
 
 /* 0xb3f50, 6 bytes. */
 uint32_t get_global_b3f50(void)
 {
-    return EF_U32(0x00146e1cu);
+    return g_state_pool_base;
 }
 
 /* 0xc3824, 6 bytes. */

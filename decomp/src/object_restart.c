@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define CONTROLLED_SIDE      0x001f71ceu /* word compared with object +0x16 */
 #define LINKED_SESSION       0x00127da8u /* byte */
@@ -41,8 +42,8 @@ void restart_object_8d11c(int16_t index)
     }
 
     EF_U8(0x001a363au) = 0;
-    EF_U8(0x001a363bu) = 0;
-    EF_U8(0x001a3636u) = 0;
+    g_cockpit_update_view_target = 0;
+    g_realism_option_3 = 0;
     set_runtime_phase_five();
     reset_working_state_e76c8();
     select_page_9e3f8((uint32_t)(int16_t)EF_U16(obj + OBJ_PAGE));
@@ -83,17 +84,17 @@ void restart_object_8d11c(int16_t index)
     EF_U8(0x001a8246u) = 0;
     refresh_for_mode_65a50();
     EF_U8(0x001a8246u) = 1;
-    EF_U16(0x00122c7cu) = 0x32;
-    EF_U8(0x00122c53u) = 0;
-    EF_U16(0x00122c7au) = 0;
+    g_pending_view_entry_timer = 0x32;
+    g_scene_transition_flags = 0;
+    g_pending_view_entry_count = 0;
     record_scene_event(0xc);
     record_scene_event(0xc);
     EF_U16(0x00122c98u) = 0xc;
     guest_fn_913dc(0, 4);
-    EF_U32(0x0021444cu) = (uint32_t)((int32_t)EF_U32(obj + OBJ_X) >> 8);
-    EF_U32(0x00214458u) = obj;
-    EF_U32(0x00214448u) = (uint32_t)((int32_t)EF_U32(obj + OBJ_Y) >> 8);
-    EF_U32(0x00214450u) = (uint32_t)((int32_t)EF_U32(obj + OBJ_Z) >> 8);
+    g_scene_query_pair[0] = (uint32_t)((int32_t)EF_U32(obj + OBJ_X) >> 8);
+    g_scene_subject = obj;
+    g_scene_gate_limit = (uint32_t)((int32_t)EF_U32(obj + OBJ_Y) >> 8);
+    g_scene_query_pair[1] = (uint32_t)((int32_t)EF_U32(obj + OBJ_Z) >> 8);
     set_scene_input_triplet((int32_t)(EF_U32(obj + OBJ_X) << 8), (int32_t)(EF_U32(obj + OBJ_Y) << 8),
                             (int32_t)(EF_U32(obj + OBJ_Z) << 8));
 }

@@ -18,16 +18,16 @@ void select_chord_mode_5488(void)
     int16_t e = (EF_U8(guest_select_dialog_widget(root, 0x0017f87cu) + 0x1du) & 1u) != 0;
     int16_t f = (EF_U8(guest_select_dialog_widget(root, 0x0017f810u) + 0x1du) & 1u) != 0;
 
-    if (a && d) EF_U8(0x0012583bu) = 9;
-    if (a && e) EF_U8(0x0012583bu) = 7;
-    if (a && f) EF_U8(0x0012583bu) = 8;
-    if (b && d) EF_U8(0x0012583bu) = 3;
-    if (b && e) EF_U8(0x0012583bu) = 1;
-    if (b && f) EF_U8(0x0012583bu) = 2;
-    if (c && d) EF_U8(0x0012583bu) = 6;
-    if (c && e) EF_U8(0x0012583bu) = 4;
-    if (c && f) EF_U8(0x0012583bu) = 5;
-    EF_U32(guest_fn_a7ec4(0x0017f6ccu)) = EF_U8(0x0012583bu);
+    if (a && d) g_marker_selection_value = 9;
+    if (a && e) g_marker_selection_value = 7;
+    if (a && f) g_marker_selection_value = 8;
+    if (b && d) g_marker_selection_value = 3;
+    if (b && e) g_marker_selection_value = 1;
+    if (b && f) g_marker_selection_value = 2;
+    if (c && d) g_marker_selection_value = 6;
+    if (c && e) g_marker_selection_value = 4;
+    if (c && f) g_marker_selection_value = 5;
+    EF_U32(guest_fn_a7ec4(0x0017f6ccu)) = g_marker_selection_value;
 }
 
 /* 0x16d60, 255 bytes. Count down the 20 three-byte slots of the given kind by the given amount. */
@@ -44,11 +44,11 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
             int32_t type;
 
             amount = (int16_t)(amount - (int16_t)EF_U16(slot + 0x19cu));
-            if (EF_U8(0x00125847u) != 0) {
+            if (g_tactical_action_enabled != 0) {
                 type = (int32_t)EF_U32(slot + 0x198u) >> 24;
                 if (type != 9 && type != 0x14) {
                     update_station_part_8f22c((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
-                    if (EF_U8(0x00127da9u) != 0)
+                    if (g_world_grid_mode != 0)
                         send_object_state_packet((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                 }
             }
@@ -57,12 +57,12 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
             int16_t left = (int16_t)(EF_U16(slot + 0x19cu) - amount);
 
             EF_U16(slot + 0x19cu) = (uint16_t)left;
-            if (EF_U8(0x00125847u) != 0 && left == 0) {
+            if (g_tactical_action_enabled != 0 && left == 0) {
                 int32_t type = (int32_t)EF_U32(slot + 0x198u) >> 24;
 
                 if (type != 9 && type != 0x14) {
                     update_station_part_8f22c((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
-                    if (EF_U8(0x00127da9u) != 0)
+                    if (g_world_grid_mode != 0)
                         send_object_state_packet((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
                 }
             }
@@ -75,40 +75,40 @@ void latch_input_state_1c3d0(void)
 {
     uint16_t pending;
 
-    if (EF_U8(0x00132ac2u) != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0
-        || EF_U16(0x00126516u) != 0)
+    if (g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0
+        || g_aid_reference_override != 0)
         return;
-    EF_U16(0x00198434u) = EF_U8(0x0041f7a8u);
+    EF_U16(0x00198434u) = g_keyboard_held_keys[24];
     pending = EF_U16(0x00198422u);
     if (pending != 0 || EF_U16(0x00198420u) != 0 || EF_U16(0x0019843cu) != 0) {
         uint16_t latched = EF_U16(0x0019843cu);
 
-        EF_U16(0x0019845au) = 0;
-        EF_U16(0x00198452u) = 0;
-        EF_U16(0x0019845cu) = 0;
-        EF_U16(0x00198458u) = 0;
-        EF_U16(0x00198454u) = 0;
-        EF_U16(0x00198456u) = 0;
-        EF_U16(0x00198440u) = 0;
-        EF_U16(0x00198436u) = 0;
-        EF_U16(0x0019842au) = 0;
-        EF_U16(0x0019842cu) = 0;
+        g_key_pitch_up = 0;
+        g_key_pitch_down = 0;
+        g_key_roll_left = 0;
+        g_key_roll_right = 0;
+        g_key_throttle_increase = 0;
+        g_key_throttle_decrease = 0;
+        g_key_afterburner_increase = 0;
+        g_key_afterburner_decrease = 0;
+        g_key_rudder_right = 0;
+        g_key_rudder_left = 0;
         if (latched != 0) {
-            EF_U16(0x0019843au) = EF_U8(0x0041f7c3u);
-            EF_U16(0x0019843eu) = EF_U8(0x0041f7c4u);
+            g_key_left_brake = g_keyboard_held_keys[51];
+            g_key_right_brake = g_keyboard_held_keys[52];
         }
         return;
     }
-    EF_U16(0x0019845au) = EF_U8(0x0041f801u);
-    EF_U16(0x00198452u) = EF_U8(0x0041f809u);
-    EF_U16(0x0019845cu) = EF_U8(0x0041f805u);
-    EF_U16(0x00198458u) = EF_U8(0x0041f808u);
-    EF_U16(0x00198454u) = (uint16_t)(EF_U8(0x0041f7deu) | EF_U8(0x0041f79du));
-    EF_U16(0x00198440u) = pending;
-    EF_U16(0x00198456u) = (uint16_t)(EF_U8(0x0041f7dau) | EF_U8(0x0041f79cu));
-    EF_U16(0x00198436u) = 0;
-    EF_U16(0x0019842au) = EF_U8(0x0041f7c3u);
-    EF_U16(0x0019842cu) = EF_U8(0x0041f7c4u);
-    EF_U16(0x0019843au) = pending;
-    EF_U16(0x0019843eu) = pending;
+    g_key_pitch_up = g_keyboard_held_keys[113];
+    g_key_pitch_down = g_keyboard_held_keys[121];
+    g_key_roll_left = g_keyboard_held_keys[117];
+    g_key_roll_right = g_keyboard_held_keys[120];
+    g_key_throttle_increase = (uint16_t)(g_keyboard_held_keys[78] | g_keyboard_held_keys[13]);
+    g_key_afterburner_increase = pending;
+    g_key_throttle_decrease = (uint16_t)(g_keyboard_held_keys[74] | g_keyboard_held_keys[12]);
+    g_key_afterburner_decrease = 0;
+    g_key_rudder_right = g_keyboard_held_keys[51];
+    g_key_rudder_left = g_keyboard_held_keys[52];
+    g_key_left_brake = pending;
+    g_key_right_brake = pending;
 }

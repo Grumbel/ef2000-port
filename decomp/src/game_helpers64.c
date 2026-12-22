@@ -37,12 +37,12 @@ void redraw_wide_span_d3c50(void)
     int32_t b;
     int32_t d;
 
-    if ((int16_t)(EF_U16(0x00485fd2u) - EF_U16(0x00485feau)) < 0x10)
+    if ((int16_t)((uint16_t)g_texture_right_x - (uint16_t)g_texture_left_x) < 0x10)
         goto textured;
-    a = EF_S32(0x00485ffcu) >> 8;
-    b = EF_S32(0x00485fe4u) >> 8;
-    EF_S32(0x0015b8f4u) = a;
-    EF_S32(0x0015b8f8u) = b;
+    a = g_texture_left_depth_fixed >> 8;
+    b = g_texture_right_depth_fixed >> 8;
+    g_texture_left_depth = a;
+    g_texture_right_depth = b;
     if (a >= 0x20000 || b >= 0x20000)
         goto textured;
     d = a - b;

@@ -41,8 +41,8 @@ void dispatch_all_a33f0(void)
 {
     uint16_t i = 0;
 
-    while ((uint32_t)i < EF_U8(EF_U32(0x00136b88u))) {
-        dispatch_entry_a33a4(EF_U8(EF_U32(0x00136b84u) + i));
+    while ((uint32_t)i < EF_U8(g_device_event_count_pointer)) {
+        dispatch_entry_a33a4(EF_U8(g_device_event_ids + i));
         i++;
     }
 }
@@ -52,7 +52,7 @@ ef_addr32 find_registered_a4678(ef_addr32 key)
 {
     uint16_t i;
 
-    for (i = 1; i <= EF_U16(0x0041eed8u); i++) {
+    for (i = 1; i <= g_ui_state_word_41eed8; i++) {
         ef_addr32 entry = EF_U32(0x0041edfcu + (uint32_t)i * 4u);
 
         if (entry != 0 && guest_fn_9d524(entry, key) == 0)
@@ -64,7 +64,7 @@ ef_addr32 find_registered_a4678(ef_addr32 key)
 /* 0xa4dd0, 65 bytes. Run a widget modally until its flag 4 is cleared. */
 ef_addr32 run_widget_a4dd0(ef_addr32 widget)
 {
-    EF_U8(0x0041f2deu) = 1;
+    g_ui_state_byte_41f2de = 1;
     guest_fn_a4cb4(EF_U8(widget + 0x10u));
     guest_fn_ac9a0(widget);
     if (EF_U8(widget + 0x3bu) & 4u) {
@@ -73,7 +73,7 @@ ef_addr32 run_widget_a4dd0(ef_addr32 widget)
         } while (EF_U8(widget + 0x3bu) & 4u);
     }
     guest_fn_ac9e8();
-    EF_U8(0x0041f2deu) = 0;
+    g_ui_state_byte_41f2de = 0;
     return widget;
 }
 
@@ -87,10 +87,10 @@ void move_widget_a5484(ef_addr32 widget, int16_t x, int16_t y)
             x = 0;
         if (y < 0)
             y = 0;
-        limit = (int32_t)EF_U32(0x0015b744u) - (int32_t)(int16_t)EF_U16(widget + 0x45u);
+        limit = (int32_t)g_video_width - (int32_t)(int16_t)EF_U16(widget + 0x45u);
         if ((int32_t)x >= limit)
             x = (int16_t)(EF_U16(0x0015b744u) - EF_U16(widget + 0x45u));
-        limit = (int32_t)EF_U32(0x0015b748u) - (int32_t)(int16_t)EF_U16(widget + 0x47u);
+        limit = (int32_t)g_video_height - (int32_t)(int16_t)EF_U16(widget + 0x47u);
         if ((int32_t)y >= limit)
             y = (int16_t)(EF_U16(0x0015b748u) - EF_U16(widget + 0x47u));
     }

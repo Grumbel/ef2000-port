@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define CLASS_RECORD(k) (0x0012bc64u + (uint32_t)(k) * 0x91u) /* 0x91-byte class records */
 #define BUILDING_UNITS 0x0020f194u /* word, set while units are only being placed */
@@ -40,7 +41,7 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     page = EF_U16(CLASS_RECORD(cls) + 0x28u);
     EF_U16(unit + 0x2eu) = page;
     if (EF_U16(BUILDING_UNITS) == 0u && page == 0u)
-        guest_callptr3_x(EF_U32(0x00132a74u), 0x0018a428u, cls,
+        guest_callptr3_x(g_gui_error_hook, 0x0018a428u, cls,
                          (uint32_t)(int32_t)(int16_t)EF_U16(CLASS_RECORD(cls) + 0x28u));
     EF_U16(unit + 0x2au) = 0;
     EF_U32(unit) = x;
@@ -69,10 +70,10 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     EF_U8(unit + 0x59u) = 0;
     flags &= 0xfcu;
     EF_U8(unit + 0x67u) = flags;
-    if (EF_U8(0x00127da9u) != 0u && k == 1) {
+    if (g_world_grid_mode != 0u && k == 1) {
         EF_U8(unit + 0x67u) = flags | 1u;
-        if ((uint16_t)EF_U8(0x001a666bu) != EF_U16(owner + 0x18u) &&
-            (EF_U8(0x001357c8u) == 0u || (int16_t)EF_U16(owner + 0x18u) != 0xff))
+        if ((uint16_t)g_world_grid_marker != EF_U16(owner + 0x18u) &&
+            (g_device_event_mode == 0u || (int16_t)EF_U16(owner + 0x18u) != 0xff))
             EF_U8(unit + 0x67u) |= 2u;
     }
     refresh_record_selection(unit);
@@ -84,19 +85,19 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
         EF_U32(0x001fccb0u) = x;
         EF_U32(0x001fccb4u) = y;
         advance_position_cef3c(0x001fccb0u, unit + 0xcu,
-                               (uint32_t)EF_U16(0x00127d92u) * (EF_U32(unit + 0x26u) * 1000u));
+                               (uint32_t)g_simulation_tick_step * (EF_U32(unit + 0x26u) * 1000u));
         EF_U32(0x001fccb4u) = 0;
         EF_U32(unit + 0x30u) = 0x001fccb0u;
     }
-    if (EF_U16(BUILDING_UNITS) == 0u && EF_U8(0x00125847u) != 0u) {
+    if (EF_U16(BUILDING_UNITS) == 0u && g_tactical_action_enabled != 0u) {
         run_page_text_9e508((int16_t)EF_U16(unit + 0x2eu), 0u);
         select_page_9e3f8((uint32_t)(int32_t)(int16_t)EF_U16(unit + 0x2eu));
     }
-    if ((uint16_t)a0 == EF_U16(0x00127d3cu) && (uint16_t)a1 == EF_U16(0x00127d3eu) &&
-        (uint16_t)a2 == EF_U16(0x00127d40u))
-        EF_U8(unit + 0x4fu) = EF_U8(EF_U32(0x001f71c4u) + 0x1d7u);
+    if ((uint16_t)a0 == (uint16_t)g_palette_index_x && (uint16_t)a1 == (uint16_t)g_tactical_view_yaw &&
+        (uint16_t)a2 == (uint16_t)g_palette_index_y)
+        EF_U8(unit + 0x4fu) = EF_U8(g_preview_fallback_owner + 0x1d7u);
     if (EF_U16(BUILDING_UNITS) == 0u) {
-        if (lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16)) == EF_U32(unit + 0x4bu) &&
+        if (lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16)) == EF_U32(unit + 0x4bu) &&
             k != 0x20 && k != 0x1f && k != 1 && EF_U16(0x0012d7a8u) == 0u)
             EF_U32(0x0020f15cu) = unit;
         link = EF_U8(CLASS_RECORD(k) + 0x30u);
@@ -105,7 +106,7 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     }
     update_ui_record_from_template((int16_t)EF_U16(unit + 0x2eu), unit + 0x68u);
     if (EF_U16(BUILDING_UNITS) == 0u &&
-        lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16)) == EF_U32(unit + 0x4bu) &&
+        lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16)) == EF_U32(unit + 0x4bu) &&
         (uint16_t)kind == 1u) {
         if (EF_U8(0x001f9096u) == 0u)
             show_menu_item_80314();

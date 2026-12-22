@@ -16,7 +16,7 @@ void write_planar_image_d1afc(void)
 {
     ef_addr32 row = 0u;
     ef_addr32 packed = 0u;
-    uint32_t row_size = (EF_U32(0x0015b744u) + 3u) & ~3u;
+    uint32_t row_size = (g_video_width + 3u) & ~3u;
     uint32_t packed_size = ((EF_U32(0x0015b7ccu) + 1u) * 8u + 0x3bu) & ~3u;
     int32_t y;
     uint32_t total;
@@ -26,16 +26,16 @@ void write_planar_image_d1afc(void)
     if (packed_size < stack_used_dcb74())
         packed = stack_take(packed_size);
     if (row == 0u || packed == 0u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018f714u);
+        guest_callptr1_x(g_gui_error_hook, 0x0018f714u);
     call_d16d0_d16fc(0x0018f734u);
     write_log_dword_swapped_d170c(0x00010040u);
     total = 0u;
     EF_U32(0x00420940u) = 0u;
-    for (y = 0; y < (int32_t)EF_U32(0x0015b748u); y++) {
+    for (y = 0; y < (int32_t)g_video_height; y++) {
         int32_t x;
         uint32_t count;
 
-        for (x = 0; x < (int32_t)EF_U32(0x0015b744u); x++)
+        for (x = 0; x < (int32_t)g_video_width; x++)
             EF_U8(row + (uint32_t)x) = (uint8_t)guest_fn_c3f50(x, y);
         count = pack_bit_planes_d19ec(packed, row);
         write_log_d16d0(packed, count);

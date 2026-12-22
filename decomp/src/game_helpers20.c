@@ -22,7 +22,7 @@ ef_addr32 find_named_entry_81354(ef_addr32 key)
 /* 0x821f8, 70 bytes. Index of the last 16-bit slot of row b (17 bytes per row) equal to a. */
 uint8_t find_row_slot_821f8(uint16_t value, int16_t row)
 {
-    ef_addr32 table = EF_U32(0x001fcb40u);
+    ef_addr32 table = g_grid_adjacency_base;
     uint8_t found = 0; /* ORIGINAL BUG: the original returns an uninitialised byte when nothing matches. */
     uint8_t i;
 
@@ -30,7 +30,7 @@ uint8_t find_row_slot_821f8(uint16_t value, int16_t row)
         if (value == EF_U16(table + (uint32_t)((int32_t)row * 0x11) + (uint32_t)i * 2u + 1u))
             found = i;
     }
-    EF_U32(0x001fcb40u) = table;
+    g_grid_adjacency_base = table;
     return found;
 }
 
@@ -55,7 +55,7 @@ void store_scaled_vector_831a4(ef_addr32 out, int32_t x, int32_t y, int32_t z)
 /* 0x85c90, 104 bytes. Address of row `index` (6 bytes) in the selected unit's page table, or the default table. */
 uint32_t page_row_85c90(int16_t index)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)EF_U32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     uint32_t base = 0;
     uint32_t page;
 
@@ -72,8 +72,8 @@ uint32_t page_row_85c90(int16_t index)
 /* 0x887d0, 107 bytes. Flag the first kind-0x1f/0x20 record of the ring at 0x20f160 that passes the hit test. */
 void flag_first_hit_887d0(void)
 {
-    ef_addr32 stop = EF_U32(0x0020f164u);
-    ef_addr32 record = EF_U32(EF_U32(0x0020f160u) + 0x34u);
+    ef_addr32 stop = g_ui_linked_list_sentinel;
+    ef_addr32 record = EF_U32(g_ui_linked_list_head + 0x34u);
 
     while (record != stop) {
         uint8_t kind = EF_U8(record + 0x18u);
@@ -86,7 +86,7 @@ void flag_first_hit_887d0(void)
                 return;
             }
         }
-        stop = EF_U32(0x0020f164u);
+        stop = g_ui_linked_list_sentinel;
         record = EF_U32(record + 0x34u);
     }
 }

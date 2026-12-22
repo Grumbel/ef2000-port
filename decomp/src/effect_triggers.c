@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define ZONE_TABLE 0x0019bb58u /* pointer to 0xca-byte zone records */
 #define ZONE_COUNT 0x0019bb5cu /* int16 record count */
@@ -27,8 +28,8 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
     int16_t zone;
     int16_t slot;
 
-    if (EF_U8(0x00127da8u) != 0) {
-        int16_t timer = (int16_t)(EF_U16(0x0012db6au) - EF_U16(0x00127d92u));
+    if (g_linked_session != 0) {
+        int16_t timer = (int16_t)(EF_U16(0x0012db6au) - g_simulation_tick_step);
         EF_U16(0x0012db6au) = (uint16_t)timer;
         if (timer < 0)
             EF_U16(0x0012db6au) = 0x19;
@@ -57,7 +58,7 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
                 if ((int32_t)abs_cf94a((int32_t)EF_U32(obj + 8u) - z) > ZONE_REACH)
                     continue;
                 entry = EF_U32(ZONE_TABLE) + record + (uint32_t)((int32_t)slot * 2);
-                player = (int16_t)EF_U16(0x001f71cau);
+                player = (int16_t)(uint16_t)g_watched_unit;
                 if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player) {
                     EF_U32(0x001a3588u) = EF_U32(obj) << 8;
                     EF_U32(0x001a358cu) = EF_U32(obj + 4u) << 8;
@@ -67,29 +68,29 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
                     EF_U32(0x001a3578u) = (uint32_t)(int32_t)(int16_t)EF_U16(obj + 0x10u);
                 }
                 entry = EF_U32(ZONE_TABLE) + record + (uint32_t)((int32_t)slot * 2);
-                player = (int16_t)EF_U16(0x001f71cau);
+                player = (int16_t)(uint16_t)g_watched_unit;
                 if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player &&
-                    (EF_U8(0x0012db9eu) == 0x0c || EF_U8(0x0012db9eu) == 0x32))
+                    (g_scene_control_code == 0x0c || g_scene_control_code == 0x32))
                     continue;
                 if (scene_gate_allows((int32_t)EF_U32(obj + 4u)) == 0)
                     continue;
-                if (EF_U8(0x00127da8u) != 0 && (EF_U8(obj + 0x26u) & 0x40u) != 0 &&
+                if (g_linked_session != 0 && (EF_U8(obj + 0x26u) & 0x40u) != 0 &&
                     (int16_t)EF_U16(0x0012db6au) < 0x0c)
                     continue;
-                if (EF_U16(0x001f71cau) == EF_U16(obj + 0x16u) && EF_U8(0x001a363au) != 0)
+                if ((uint16_t)g_watched_unit == EF_U16(obj + 0x16u) && EF_U8(0x001a363au) != 0)
                     continue;
-                EF_U32(0x00420910u) = (uint32_t)qx;
-                EF_U32(0x00420904u) = (uint32_t)qy;
-                EF_U32(0x00420918u) = (uint32_t)qz;
-                EF_U32(0x00420914u) = (uint32_t)((int32_t)EF_U32(obj) >> 8);
-                EF_U32(0x00420908u) = (uint32_t)((int32_t)EF_U32(obj + 4u) >> 8);
-                EF_U32(0x0042091cu) = (uint32_t)((int32_t)EF_U32(obj + 8u) >> 8);
-                EF_U16(0x00420930u) = (uint16_t)qx;
-                EF_U16(0x00420932u) = (uint16_t)qy;
-                EF_U16(0x00420934u) = (uint16_t)qz;
-                EF_U16(0x00420936u) = (uint16_t)EF_U32(0x00420914u);
-                EF_U16(0x00420938u) = (uint16_t)EF_U32(0x00420908u);
-                EF_U16(0x0042093au) = (uint16_t)EF_U32(0x0042091cu);
+                g_projectile_new_x = (uint32_t)qx;
+                g_projectile_new_y = (uint32_t)qy;
+                g_projectile_new_z = (uint32_t)qz;
+                g_projectile_old_x = (uint32_t)((int32_t)EF_U32(obj) >> 8);
+                g_projectile_old_y = (uint32_t)((int32_t)EF_U32(obj + 4u) >> 8);
+                g_projectile_old_z = (uint32_t)((int32_t)EF_U32(obj + 8u) >> 8);
+                g_projectile_segment[0] = (uint16_t)qx;
+                g_projectile_segment[1] = (uint16_t)qy;
+                g_projectile_segment[2] = (uint16_t)qz;
+                g_projectile_segment[3] = (uint16_t)(uint32_t)g_projectile_old_x;
+                g_projectile_segment[4] = (uint16_t)(uint32_t)g_projectile_old_y;
+                g_projectile_segment[5] = (uint16_t)(uint32_t)g_projectile_old_z;
                 if (draw_marker_line_7b7d8() != 0u)
                     continue;
                 EF_U32(0x0015b7c4u) = cell_distance_at_7b16c(

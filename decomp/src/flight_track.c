@@ -171,7 +171,7 @@ void track_flight_2c778(int16_t index)
 
 	if (EF_U16(SELECTED_FLIGHT) == (uint16_t)index) {
 		flight = g_world_grid_base + (uint32_t)(int32_t)EF_S16(SELECTED_FLIGHT) * 0xcau;
-		if (EF_S16(0x001f71cau) >= 0 && EF_U16(flight + FLIGHT_MEMBERS) == EF_U16(0x001f71cau))
+		if (g_watched_unit >= 0 && EF_U16(flight + FLIGHT_MEMBERS) == (uint16_t)g_watched_unit)
 			return;
 	}
 	flight = g_world_grid_base + (uint32_t)(int32_t)index * 0xcau;

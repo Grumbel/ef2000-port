@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 /* ASM exception: obtain the current DS descriptor limit plus one.
  * The native platform must provide this operation explicitly. */
 #ifdef __WATCOMC__
@@ -16,16 +17,16 @@ extern uint32_t growth_segment_end(void);
  * and the alternate allocation path remain explicit external calls. */
 uint32_t heap_grow_10d80b(uint32_t size)
 {
-    uint8_t mode = EF_U8(0x132a5eu);
+    uint8_t mode = g_dos_extender_mode;
     uint32_t end, old, length, heapEnd;
     ef_addr32 heap, block;
-    if ((mode == 1u && EF_U8(0x132a5fu) == 0u) || mode == 9u)
+    if ((mode == 1u && g_x32_dpmi_submode == 0u) || mode == 9u)
         return heap_grow_alternate_10d75c(size);
-    if (EF_U32(0x17e5dcu) == 0u || EF_U32(0x132a30u) == 0xfffffffeu)
+    if (g_heap_growth_enabled == 0u || EF_U32(0x132a30u) == 0xfffffffeu)
         return 0u;
     if (align_block_size_10d94f(&size) == 0u) return 0u;
-    mode = EF_U8(0x132a5eu);
-    if (mode >= 2u && mode <= 8u && EF_U8(0x132a60u) == 0u)
+    mode = g_dos_extender_mode;
+    if (mode >= 2u && mode <= 8u && g_x87_extender_restore_enabled == 0u)
         EF_U32(0x132a30u) = growth_segment_end();
     old = EF_U32(0x132a30u);
     end = old + size;
@@ -37,7 +38,7 @@ uint32_t heap_grow_10d80b(uint32_t size)
     length = end - old;
     size = length - 4u;
     if (size > length) return 0u;
-    heap = EF_U32(0x16464cu);
+    heap = g_heap_list_head;
     while (heap != 0u) {
         ef_addr32 next = EF_U32(heap + 8u);
         if (next == 0u || (heap <= old && old < next)) break;

@@ -79,13 +79,13 @@ uint8_t map_code_class_bbd8c(uint8_t code)
 /* 0x940e0, 8 bytes. Whether the scene record pointer is unset. */
 uint8_t scene_record_unset_940e0(void)
 {
-    return EF_U32(0x00214458u) == 0;
+    return g_scene_subject == 0;
 }
 
 /* 0x9c1bb, 37 bytes. Convert a real-mode segment:offset dword to a linear address. */
 uint32_t real_mode_to_linear_9c1bb(uint32_t seg_off)
 {
-    return (seg_off >> 16) * 16u + EF_U32(0x00120cc6u) + (seg_off & 0xffffu);
+    return (seg_off >> 16) * 16u + g_runtime_segment_base + (seg_off & 0xffffu);
 }
 
 /* 0x5ca60, 38 bytes. Read the 9th stream value into a local and apply it when valid. */

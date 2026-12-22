@@ -10,7 +10,7 @@
 /* Call the original allocator stored at 0x12dd9c. */
 static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
 {
-    return guest_callptr_eax_ret_x(EF_U32(0x0012dd9cu), bytes);
+    return guest_callptr_eax_ret_x(g_allocation_callback, bytes);
 }
 
 /* 0x27544, 96 bytes. Draw a null-terminated list of 6-byte text entries, centered at x=160. */
@@ -42,8 +42,8 @@ void alloc_unit_table_2aef8(int16_t count)
     uint32_t bytes = (uint32_t)total * 0xcau;
 
     EF_U32(0x0019bb54u) = (uint32_t)total;
-    EF_U32(0x0019bb58u) = call_allocator_12dd9c(bytes, 0);
-    guest_fn_b3fb0(EF_U32(0x0019bb58u), 0, bytes);
+    g_world_grid_base = call_allocator_12dd9c(bytes, 0);
+    guest_fn_b3fb0(g_world_grid_base, 0, bytes);
 }
 
 /* 0x34d50, 68 bytes. Show the 60-step progress sequence, waiting five clock ticks per step. */
@@ -54,8 +54,8 @@ void run_progress_delay_34d50(void)
     EF_U16(0x001357b2u) = 7;
     for (step = 0; step < 0x3c; step++) {
         guest_fn_a3eac_args(0x00125921u, 0x14u);
-        EF_U32(0x0019f338u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
-        while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) - EF_U32(0x0019f338u) < 5u)
+        EF_U32(0x0019f338u) = guest_callptr0_ret_x(g_clock_callback);
+        while (guest_callptr0_ret_x(g_clock_callback) - EF_U32(0x0019f338u) < 5u)
             ;
     }
 }
@@ -82,9 +82,9 @@ void alloc_record_table_372d4(int16_t count)
     uint32_t bytes = (uint32_t)total * 0x45u;
 
     EF_U32(0x001a14f4u) = (uint32_t)total;
-    EF_U32(0x001a14f8u) = call_allocator_12dd9c(bytes, 0);
-    guest_fn_b3fb0(EF_U32(0x001a14f8u), 0, bytes);
-    EF_U16(0x001a1506u) = 0;
+    g_external_grid_base = call_allocator_12dd9c(bytes, 0);
+    guest_fn_b3fb0(g_external_grid_base, 0, bytes);
+    g_map_row_count = 0;
 }
 
 /* 0x38584, 71 bytes. Take the next free slot index of the 2000-slot table. */
@@ -105,8 +105,8 @@ uint32_t take_free_slot_38584(void)
 /* 0x3c410, 34 bytes. Allocate the 0x9202-byte work area. */
 void alloc_work_area_3c410(void)
 {
-    EF_U32(0x001a2e78u) = guest_fn_e2a94(0x9202u);
-    if (EF_U32(0x001a2e78u) == 0)
+    g_scenery_name_table = guest_fn_e2a94(0x9202u);
+    if (g_scenery_name_table == 0)
         ui_report_missing_record(0x00183638u);
 }
 
@@ -115,13 +115,13 @@ void register_string_3c6c0(ef_addr32 text)
 {
     ef_addr32 copy;
 
-    EF_U32(0x001a2e70u) = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
+    EF_U32(0x001a2e70u) = guest_callptr_eax_ret_x(g_resource_size_hook, text);
     if (EF_U32(0x001a2e70u) == 0)
         guest_report_parser_enum_error(0x00183664u, text, 0);
     copy = guest_fn_e2a94(EF_U32(0x001a2e70u));
     if (copy == 0)
         ui_report_missing_record(0x0018367cu);
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), text, copy);
+    guest_callptr_eaxedx_x(g_resource_load_hook, text, copy);
     EF_U32(0x001a2e6cu) = copy;
     guest_fn_3c5b8();
     guest_fn_e2af4(copy);
@@ -145,13 +145,13 @@ ef_addr32 find_entry_or_abort_3c730(ef_addr32 name, int16_t page)
 /* 0x3ccec, 47 bytes. Duplicate a string into freshly allocated memory. */
 ef_addr32 duplicate_string_3ccec(ef_addr32 text)
 {
-    uint32_t length = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), text);
+    uint32_t length = guest_callptr_eax_ret_x(g_resource_size_hook, text);
     ef_addr32 copy;
 
     if (length == 0)
         return 0;
     copy = guest_fn_e2a94(length + 1u);
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), text, copy);
+    guest_callptr_eaxedx_x(g_resource_load_hook, text, copy);
     EF_U8(copy + length) = 0;
     return copy;
 }
@@ -159,18 +159,18 @@ ef_addr32 duplicate_string_3ccec(ef_addr32 text)
 /* 0x76b10, 32 bytes. Allocate a table of count 25-byte records. */
 void alloc_table_25_76b10(uint8_t count)
 {
-    EF_U32(0x001f8918u) = call_allocator_12dd9c((uint32_t)count * 25u, count);
+    g_object_link_record_base = call_allocator_12dd9c((uint32_t)count * 25u, count);
 }
 
 /* 0x7a3e8, 64 bytes. Allocate (once) and clear the 0xc000-byte buffer. */
 void clear_buffer_7a3e8(void)
 {
-    if (EF_U32(0x0012afc4u) == 0) {
-        EF_U32(0x0012afc4u) = guest_fn_c3f70(0xc000u);
-        if (EF_U32(0x0012afc4u) == 0)
+    if (g_buffer_pointer_source == 0) {
+        g_buffer_pointer_source = guest_fn_c3f70(0xc000u);
+        if (g_buffer_pointer_source == 0)
             ui_report_missing_record(0x00187b78u);
     }
-    guest_fn_b3fb0(EF_U32(0x0012afc4u), 0, 0xc000u);
+    guest_fn_b3fb0(g_buffer_pointer_source, 0, 0xc000u);
 }
 
 /* 0x82000, 36 bytes. Build a 17-byte record from the arguments. */

@@ -23,7 +23,7 @@ void interleave_planes_cdc90(ef_addr32 dst, ef_addr32 src)
                 d += 4u;
             }
             src += width;
-            line += EF_U32(0x001631f4u);
+            line += g_small_glyph_stride;
         }
     }
     EF_U32(0x004201a0u) = width;
@@ -33,11 +33,11 @@ void interleave_planes_cdc90(ef_addr32 dst, ef_addr32 src)
 uint8_t load_text_file_e94ec(ef_addr32 name, uint32_t flag)
 {
     uint32_t n, buf, end, last;
-    EF_U32(0x00464390u) = name;
-    EF_U8(0x00464439u) = (uint8_t)flag;
+    g_cfg_file_name = name;
+    g_cfg_current_language = (uint8_t)flag;
     if (EF_U8(0x001600a4u) == 1u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0019135cu);
-    n = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), name);
+        guest_callptr1_x(g_gui_error_hook, 0x0019135cu);
+    n = guest_callptr_eax_ret_x(g_resource_size_hook, name);
     if ((uint16_t)n == 0u)
         return 1u;
     /* The size is a word: 0xffff wraps to an empty count. */
@@ -46,7 +46,7 @@ uint8_t load_text_file_e94ec(ef_addr32 name, uint32_t flag)
     EF_U32(0x001600a0u) = buf;
     if (buf == 0u)
         return 2u;
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), name, buf);
+    guest_callptr_eaxedx_x(g_resource_load_hook, name, buf);
     end = EF_U32(0x001600a0u) + n;
     last = EF_U8(end - 2u);
     EF_U8(end - 1u) = 0u;
@@ -64,15 +64,15 @@ void load_companion_files_dbf3c(ef_addr32 dest, ef_addr32 part_b, ef_addr32 dest
     ef_addr32 n2 = (uint32_t)(uintptr_t)name2;
     build_path_with_name_e7cec(0x00190064u, part_b, 0x001900a4u, n1);
     build_path_with_name_e7cec(0x001904a8u, part_b, 0x001904a4u, n2);
-    if (guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), n1) == 0u) {
+    if (guest_callptr_eax_ret_x(g_resource_size_hook, n1) == 0u) {
         guest_sprintf_a4342((uint32_t)(uintptr_t)msg, 0x001904b0u, n1);
-        guest_callptr1_x(EF_U32(0x00132a74u), (uint32_t)(uintptr_t)msg);
+        guest_callptr1_x(g_gui_error_hook, (uint32_t)(uintptr_t)msg);
     }
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), n1, dest);
-    if (guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), n2) == 0u) {
+    guest_callptr_eaxedx_x(g_resource_load_hook, n1, dest);
+    if (guest_callptr_eax_ret_x(g_resource_size_hook, n2) == 0u) {
         EF_U32(dest2) = 0u;
     } else {
-        guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), n2, dest2 + 4u);
+        guest_callptr_eaxedx_x(g_resource_load_hook, n2, dest2 + 4u);
         EF_U32(dest2) = 1u;
     }
 }

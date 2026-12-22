@@ -13,14 +13,14 @@ void tick_object_timer_6330(ef_addr32 object)
     uint8_t flags;
     int16_t value;
 
-    if (object == 0 || EF_U16(0x00126518u) != 0)
+    if (object == 0 || g_flight_finished != 0)
         return;
     flags = EF_U8(object + 0x24u);
     if ((flags & 4u) != 0 || (flags & 8u) != 0)
         return;
-    if (EF_U8(0x00127da9u) == 0)
+    if (g_world_grid_mode == 0)
         return;
-    value = (int16_t)(EF_U16(0x00121e4cu) - EF_U16(0x00127d92u));
+    value = (int16_t)(EF_U16(0x00121e4cu) - g_simulation_tick_step);
     EF_U16(0x00121e4cu) = (uint16_t)value;
     if (value < 0) {
         guest_fn_56a4c();
@@ -42,7 +42,7 @@ void tick_countdown_47f48(void)
 /* 0x49cd4, 86 bytes. Copy the row words selected by an object's count into the 0x1a5280 list. */
 void copy_row_words_49cd4(ef_addr32 object)
 {
-    ef_addr32 rows = EF_U32(0x001fcb40u);
+    ef_addr32 rows = g_grid_adjacency_base;
     int16_t source = 0;
     uint32_t dest = 0;
 
@@ -54,8 +54,8 @@ void copy_row_words_49cd4(ef_addr32 object)
         source++;
         dest++;
     }
-    EF_U16(0x001a53c0u) = (uint16_t)dest;
-    EF_U32(0x001fcb40u) = rows;
+    g_match_group_count = (uint16_t)dest;
+    g_grid_adjacency_base = rows;
 }
 
 /* 0x8ccec, 90 bytes. Reset a unit's link slots to 0xff. */
@@ -96,7 +96,7 @@ ef_addr32 new_stream_9d114(uint32_t owner)
 /* 0xa4e14, 86 bytes. Rebuild the id table from the objects that are flagged and not kind 1. */
 void rebuild_id_table_a4e14(void)
 {
-    uint16_t count = EF_U16(0x0041eed8u);
+    uint16_t count = g_ui_state_word_41eed8;
     uint16_t id;
     uint32_t out = 0;
 
@@ -108,7 +108,7 @@ void rebuild_id_table_a4e14(void)
             out++;
         }
     }
-    EF_U16(0x0041eed8u) = count;
+    g_ui_state_word_41eed8 = count;
 }
 
 /* 0xa7204, 90 bytes. Walk a chain of children and tidy each one that is not a basic kind. */
@@ -134,13 +134,13 @@ void tidy_chain_a7204(ef_addr32 object)
 /* 0xc3a74, 79 bytes. Choose the drawing handlers from two mode flags. */
 void select_draw_handlers_c3a74(void)
 {
-    EF_U32(0x0015b74cu) = 0x000c3f1cu;
-    EF_U32(0x0015b750u) = 0x000c399cu;
-    EF_U32(0x0041f3d0u) = 0x000e9a24u;
-    if (EF_U8(0x00146e49u) != 0)
-        EF_U32(0x0041f3d0u) = 0x000fc3d0u;
-    if (EF_U8(0x00146e4au) != 0)
-        EF_U32(0x0015b74cu) = 0x000c3a70u;
+    g_video_present_callback = 0x000c3f1cu;
+    g_video_prepare_callback = 0x000c399cu;
+    g_video_copy_callback = 0x000e9a24u;
+    if (g_video_use_alternate_copy != 0)
+        g_video_copy_callback = 0x000fc3d0u;
+    if (g_video_direct_render != 0)
+        g_video_present_callback = 0x000c3a70u;
 }
 
 /* 0xf8988, 85 bytes. Find the last entry that is set and fails its check, clear it; report if found. */

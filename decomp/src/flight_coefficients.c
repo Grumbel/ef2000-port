@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define AIRCRAFT 0x00432ec0u
 #define GUEST_DOUBLE(address) (*(double *)ef_guest_memory_ptr(address))
@@ -44,10 +45,10 @@ void update_flight_coefficients_10a220(void)
     GUEST_DOUBLE(0x00432ac8u) = ratio_sum_11ba7c(AIRCRAFT, 0x00432e18u, 0x00432de8u, MACH, SIX);
     GUEST_DOUBLE(0x00432ae0u) = profile_term_ratio_11b9ac(AIRCRAFT, 0x00433408u, 0x00432e18u,
                                                            0x00432e68u, 0x00432ff8u, MACH, SIX);
-    EF_U32(0x00433058u) = EF_U32(AIRCRAFT);
-    EF_U32(0x0043305cu) = EF_U32(AIRCRAFT + 4u);
-    EF_U32(0x00433040u) = EF_U32(AIRCRAFT + 8u);
-    EF_U32(0x00433044u) = EF_U32(AIRCRAFT + 12u);
-    EF_U32(0x00433068u) = EF_U32(AIRCRAFT + 16u);
-    EF_U32(0x0043306cu) = EF_U32(AIRCRAFT + 20u);
+    g_model_reference_seed[6] = EF_U32(AIRCRAFT);
+    g_model_reference_seed[7] = EF_U32(AIRCRAFT + 4u);
+    g_model_reference_seed[0] = EF_U32(AIRCRAFT + 8u);
+    g_model_reference_seed[1] = EF_U32(AIRCRAFT + 12u);
+    g_model_reference_seed[10] = EF_U32(AIRCRAFT + 16u);
+    g_model_reference_seed[11] = EF_U32(AIRCRAFT + 20u);
 }

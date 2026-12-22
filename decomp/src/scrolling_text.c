@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
 #endif
@@ -35,11 +36,11 @@ void prepare_scrolling_text_a82f0(ef_addr32 record)
     uint32_t column = 0u;
     uint32_t line = 0u;
 
-    EF_U32(0x004191d0u) = record;
-    EF_U16(0x004194b6u) = EF_U16(record);
-    EF_U16(0x004194b2u) = EF_U16(record + 2u);
+    g_scrolling_text_record = record;
+    g_scrolling_text_top = EF_U16(record);
+    g_scrolling_text_left = EF_U16(record + 2u);
     while ((int32_t)(int16_t)position <
-           (int32_t)EF_U16(EF_U32(0x004191d0u) + 0x12u)) {
+           (int32_t)EF_U16(g_scrolling_text_record + 0x12u)) {
         ef_addr32 terminator;
         ef_addr32 output;
         uint8_t c;
@@ -49,7 +50,7 @@ void prepare_scrolling_text_a82f0(ef_addr32 record)
             c = EF_U8(text + (uint32_t)(int32_t)(int16_t)position);
             if (c == '^' || c == '\n' || c == '\r' ||
                 (int32_t)(int16_t)position >=
-                (int32_t)EF_U16(EF_U32(0x004191d0u) + 0x12u))
+                (int32_t)EF_U16(g_scrolling_text_record + 0x12u))
                 break;
             output = 0x004187f8u + (uint32_t)((int32_t)(int16_t)line * 0x50);
             c = (uint8_t)to_upper_ascii(c);
@@ -81,18 +82,18 @@ void prepare_scrolling_text_a82f0(ef_addr32 record)
         column = 0u;
     }
 
-    EF_U16(0x004194b8u) = (uint16_t)line;
-    EF_U16(0x004194aeu) = 0u;
+    g_scrolling_text_line_count = (uint16_t)line;
+    g_scrolling_text_total_characters = 0u;
     line = 0u;
-    while ((int16_t)line < EF_S16(0x004194b8u)) {
+    while ((int16_t)line < g_scrolling_text_line_count) {
         uint32_t offset = (uint32_t)((int32_t)(int16_t)line * 2);
         ef_addr32 output = 0x004187f8u + (uint32_t)((int32_t)(int16_t)line * 0x50);
         uint32_t width;
         uint8_t font;
 
-        EF_U16(0x004194aeu) = (uint16_t)(EF_U16(0x004194aeu) +
+        g_scrolling_text_total_characters = (uint16_t)(g_scrolling_text_total_characters +
                                               EF_U16(0x004187a8u + offset));
-        font = EF_U8(EF_U32(0x004191d0u) + 0x10u);
+        font = EF_U8(g_scrolling_text_record + 0x10u);
         switch (font) {
         case 0: width = text_width_6_dd728(output); break;
         case 1:
@@ -123,28 +124,28 @@ void prepare_scrolling_text_a82f0(ef_addr32 record)
         line++;
     }
     remember_clock_a7d34();
-    EF_U16(0x004194bau) = 0u;
+    g_scrolling_text_tick_remainder = 0u;
 }
 
 /* 0xa86e4. Consume Space only if there are characters left to reveal. */
 void clamp_word_425fa6(void)
 {
-    if (EF_U8(0x0041f833u) == 0x39u &&
-        EF_S16(0x00425fa6u) < EF_S16(0x004194aeu)) {
-        EF_U16(0x00425fa6u) = EF_U16(0x004194aeu);
-        EF_U8(0x0041f833u) = 0u;
+    if (g_key_scancode == 0x39u &&
+        g_scrolling_text_visible_characters < (int16_t)g_scrolling_text_total_characters) {
+        g_scrolling_text_visible_characters = g_scrolling_text_total_characters;
+        g_key_scancode = 0u;
     }
 }
 
 static void draw_scrolling_line(ef_addr32 text, uint32_t line, int32_t top)
 {
-    if (EF_U8(EF_U32(0x004191d0u) + 0x0eu) != 0u) {
+    if (EF_U8(g_scrolling_text_record + 0x0eu) != 0u) {
         draw_mode_dispatch_a8660(text,
-            (uint32_t)((int32_t)EF_S16(0x004194b2u) + 1),
+            (uint32_t)((int32_t)(int16_t)g_scrolling_text_left + 1),
             (uint32_t)(top + 1), 0u, (uint32_t)(int32_t)(int16_t)line);
     }
-    draw_mode_dispatch_a8660(text, (uint32_t)(int32_t)EF_S16(0x004194b2u),
-        (uint32_t)top, EF_U8(EF_U32(0x004191d0u) + 0x11u),
+    draw_mode_dispatch_a8660(text, (uint32_t)(int32_t)(int16_t)g_scrolling_text_left,
+        (uint32_t)top, EF_U8(g_scrolling_text_record + 0x11u),
         (uint32_t)(int32_t)(int16_t)line);
 }
 
@@ -168,10 +169,10 @@ EF_STATIC_ASSERT(scrolling_draw_frame_size, sizeof(ef_scrolling_draw_frame) == 0
 void draw_scrolling_text_a8718(void)
 {
     uint32_t line = 0u;
-    uint32_t top = EF_U16(0x004194b6u);
+    uint32_t top = g_scrolling_text_top;
 
-    if (EF_U8(EF_U32(0x004191d0u) + 0x0fu) == 0u) {
-        while ((int16_t)line < EF_S16(0x004194b8u)) {
+    if (EF_U8(g_scrolling_text_record + 0x0fu) == 0u) {
+        while ((int16_t)line < g_scrolling_text_line_count) {
             draw_scrolling_line(0x004187f8u + (uint32_t)((int32_t)(int16_t)line * 0x50),
                                 line, (int32_t)(int16_t)top);
             line++;
@@ -191,14 +192,14 @@ void draw_scrolling_text_a8718(void)
 
         clamp_word_425fa6();
         ticks = (uint32_t)clock_delta_a7d40();
-        EF_U16(0x004194bau) = (uint16_t)(EF_U16(0x004194bau) + ticks);
-        advance = EF_S16(0x004194bau) / 2;
-        EF_U16(0x00425fa6u) = (uint16_t)(EF_U16(0x00425fa6u) + advance);
-        EF_U16(0x004194bau) = (uint16_t)(EF_U16(0x004194bau) - advance * 2);
-        if (EF_S16(0x00425fa6u) > EF_S16(0x004194aeu))
-            EF_U16(0x00425fa6u) = EF_U16(0x004194aeu);
-        remaining = EF_U16(0x00425fa6u);
-        EF_U16(local + 0x58u) = EF_U16(0x004194b6u);
+        g_scrolling_text_tick_remainder = (uint16_t)(g_scrolling_text_tick_remainder + ticks);
+        advance = (int16_t)g_scrolling_text_tick_remainder / 2;
+        g_scrolling_text_visible_characters = (uint16_t)((uint16_t)g_scrolling_text_visible_characters + advance);
+        g_scrolling_text_tick_remainder = (uint16_t)(g_scrolling_text_tick_remainder - advance * 2);
+        if (g_scrolling_text_visible_characters > (int16_t)g_scrolling_text_total_characters)
+            g_scrolling_text_visible_characters = g_scrolling_text_total_characters;
+        remaining = (uint16_t)g_scrolling_text_visible_characters;
+        EF_U16(local + 0x58u) = g_scrolling_text_top;
 
         while ((int16_t)remaining > 0 &&
                (int16_t)remaining >= EF_S16(0x004187a8u +

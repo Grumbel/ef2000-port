@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define CURRENT_INDEX EF_S16(0x001f71cau) /* high word of 0x1f71c8 */
 #define PROBE_ACTIVE EF_U16(0x0020f194u)
@@ -136,9 +137,9 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 				hit = 1;
 			if (lookup_plane_cell_7af60(0u, PROBE_X >> 8, 0u, PROBE_Z >> 8) != 0u) {
 				if (draw_marker_line_7b7d8() != 0u) {
-					EF_U32(0x0020f1a0u) = HIT_X << 8;
-					EF_U32(0x0020f1a4u) = HIT_Y << 8;
-					EF_U32(0x0020f1a8u) = HIT_Z << 8;
+					g_preview_record.x = HIT_X << 8;
+					g_preview_record.altitude = HIT_Y << 8;
+					g_preview_record.y = HIT_Z << 8;
 				}
 				hit = 1;
 			}

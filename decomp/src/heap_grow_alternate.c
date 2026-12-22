@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_heap_services.h"
 
 #ifdef __WATCOMC__
@@ -29,10 +30,10 @@ uint32_t heap_grow_alternate_10d75c(uint32_t size)
 {
     ef_addr32 heap, block;
     uint32_t length;
-    if (EF_U32(0x17e5dcu) == 0u || EF_U32(0x132a30u) == 0xfffffffeu)
+    if (g_heap_growth_enabled == 0u || EF_U32(0x132a30u) == 0xfffffffeu)
         return 0u;
     if (align_block_size_10d94f(&size) == 0u) return 0u;
-    if (EF_U8(0x132a5eu) == 1u) {
+    if (g_dos_extender_mode == 1u) {
         heap = heap_alloc_mode1_10d689(size);
         if (heap != 0u) size = EF_U32(heap);
     } else {

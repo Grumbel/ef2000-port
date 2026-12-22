@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -54,16 +55,16 @@ void draw_debug_view_page_3d4b0(void)
     set_params_and_run_c4654((uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
                              (uint32_t)(int32_t)high_word(EF_U32(0x002144a4u)),
                              (uint32_t)(int32_t)high_word(EF_U32(0x002144a2u)));
-    EYE_OPERAND(0) = EF_U32(0x002143f4u);
-    EYE_OPERAND(1) = EF_U32(0x002143f0u);
-    EYE_OPERAND(2) = EF_U32(0x002143ecu);
+    EYE_OPERAND(0) = (uint32_t)g_scene_runtime_triplet[2];
+    EYE_OPERAND(1) = (uint32_t)g_scene_runtime_triplet[1];
+    EYE_OPERAND(2) = (uint32_t)g_scene_runtime_triplet[0];
     EYE_HIGH(0) = (uint16_t)high_word(EYE_OPERAND(0));
     EYE_HIGH(1) = (uint16_t)high_word(EYE_OPERAND(1));
     EYE_HIGH(2) = (uint16_t)high_word(EYE_OPERAND(2));
     latch_values_ce328(0u, EF_U32(SCREEN_WIDTH) - 1u, 0u, EF_U32(SCREEN_HEIGHT) - 1u);
     reset_clip();
-    draw_formatted_text_3d308(0, 3, 0x001838b8u, EF_U32(0x0015ba90u));
-    draw_formatted_text_3d308(0, 4, 0x001838c0u, EF_U32(0x0015ba60u));
+    draw_formatted_text_3d308(0, 3, 0x001838b8u, g_gameport_axis_four_first_sample);
+    draw_formatted_text_3d308(0, 4, 0x001838c0u, g_gameport_axes[2].average);
     draw_formatted_text_3d308(0, 5, 0x001838ccu, (int32_t)high_word(EF_U32(0x0019844au)));
     EF_U32(0x004209c8u) = 0u;
     EF_U32(0x004209c0u) = 0u;
@@ -87,13 +88,13 @@ void draw_debug_view_page_3d4b0(void)
             }
         }
     }
-    draw_formatted_text_3d308(0, 0xe, 0x001838dcu, (uint32_t)EF_U8(0x001a3647u));
+    draw_formatted_text_3d308(0, 0xe, 0x001838dcu, (uint32_t)g_control_damping);
     draw_formatted_text_3d308(0, 0xf, 0x001838ecu, EF_U32(0x0019721cu),
                               (double)EF_F32(0x001a356cu), (double)EF_F32(0x001a357cu));
     draw_formatted_text_3d308(0, 0x11, 0x0018390cu, get_global_b3d60(), read_counter_b3d68());
     draw_formatted_text_3d308(0, 0x12, 0x0018392cu, (int32_t)high_word(EF_U32(0x002119f2u)),
                               (int32_t)high_word(EF_U32(0x00211adeu)));
-    draw_formatted_text_3d308(0, 0x13, 0x00183944u, (uint32_t)EF_U8(0x001f88fau));
-    draw_formatted_text_3d308(0, 0x14, 0x00183950u, EF_U32(0x001a3580u));
-    EF_U32(0x001a3580u) = 0u;
+    draw_formatted_text_3d308(0, 0x13, 0x00183944u, (uint32_t)g_palette_flash_level);
+    draw_formatted_text_3d308(0, 0x14, 0x00183950u, g_filtered_object_lookup_calls);
+    g_filtered_object_lookup_calls = 0u;
 }

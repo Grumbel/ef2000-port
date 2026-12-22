@@ -107,10 +107,8 @@ static int32_t store_event_distance(double value)
 extern uint16_t g_unit_event_cooldowns[][200];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_unit_event_cooldown_active;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint16_t g_unit_event_entry_delay;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_unit_event_roster_distance;

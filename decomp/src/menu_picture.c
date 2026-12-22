@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Byte arrays describe the unaligned word and pointer without host padding. */
 typedef struct {
@@ -29,17 +30,17 @@ void show_menu_picture_a8a38(ef_addr32 record)
     uint32_t remaining;
     uint8_t mode;
 
-    EF_U8(0x00137205u) = 0u;
-    if (EF_U8(0x001371eeu) != 0u)
+    g_menu_picture_state = 0u;
+    if (g_menu_presentation_disabled != 0u)
         return;
     if (EF_U8(record + 0x0du) != 0u &&
         EF_U8(EF_U32(record + 0x0eu) + 0x0fu) == 0u)
         prepare_scrolling_text_a82f0(EF_U32(record + 0x0eu));
 
     select_buffer_146e40();
-    copy_string_9d749(EF_U32(0x00417254u), record);
-    strcat_9ca57(EF_U32(0x00417254u), 0x0018d6a8u); /* ".lbm" */
-    (void)start_driver_c34cc(EF_U32(0x00417254u));
+    copy_string_9d749(g_menu_picture_path_buffer, record);
+    strcat_9ca57(g_menu_picture_path_buffer, 0x0018d6a8u); /* ".lbm" */
+    (void)start_driver_c34cc(g_menu_picture_path_buffer);
     leave_scroll_mode_c39ac();
     call_e9a24_c386c();
     if (EF_U8(record + 0x0du) != 0u &&
@@ -71,7 +72,7 @@ void show_menu_picture_a8a38(ef_addr32 record)
         if (EF_U8(record + 0x0du) == 0u) {
             remaining--;
         } else if (EF_U8(EF_U32(record + 0x0eu) + 0x0fu) != 0u &&
-                   EF_S16(0x00425fa6u) >= EF_S16(0x004194aeu)) {
+                   g_scrolling_text_visible_characters >= (int16_t)g_scrolling_text_total_characters) {
             remaining--;
         } else if (EF_U8(EF_U32(record + 0x0eu) + 0x0fu) == 0u) {
             remaining--;

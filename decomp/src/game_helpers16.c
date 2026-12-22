@@ -22,13 +22,13 @@ void confirm_dialog_277d8(int16_t slot)
     guest_fn_dd370(0, 0x6b, 0x87, 0x0018217cu);
     guest_fn_dd370(0x9c, 0x6a, 0x86, 0x001821b4u);
     guest_fn_dc250();
-    EF_U8(0x0041f833u) = 0;
+    g_key_scancode = 0;
     do {
         key = poll_key_scancode();
     } while (key != 0x15 && key != 0x31);
     if (key == 0x15)
         EF_U8(0x0019b438u + (uint32_t)((int32_t)slot * 0x73)) = 1;
-    EF_U8(0x0041f833u) = 0x2d;
+    g_key_scancode = 0x2d;
 }
 
 /* 0x2b3b0, 147 bytes. Send a command to each of the owner's seven linked units that accept it. */
@@ -37,7 +37,7 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
     int16_t i;
 
     for (i = 0; i < 7; i++) {
-        ef_addr32 record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)owner * 0xca);
+        ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca);
         int16_t id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
         ef_addr32 unit = guest_fn_7489c((int32_t)id);
 
@@ -123,7 +123,7 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
         return;
     transition_indexed_object_state((int32_t)unit_id, kind);
     for (i = 0; i < 7; i++) {
-        ef_addr32 record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+        ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
         int16_t peer_id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
         ef_addr32 peer = guest_fn_7489c((int32_t)peer_id);
 
@@ -137,7 +137,7 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
 /* 0x2c6dc, 127 bytes. Nonzero (1) when the owner fails the check selected by its record type. */
 uint8_t owner_check_fails_2c6dc(int16_t owner)
 {
-    uint8_t type = EF_U8(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)owner * 0xca) + 0x1bu);
+    uint8_t type = EF_U8(g_world_grid_base + (uint32_t)((int32_t)owner * 0xca) + 0x1bu);
 
     if (type == 0 || type == 0xd) {
         if (guest_fn_2c0ec((int32_t)owner) & 0xffu)

@@ -104,7 +104,7 @@ uint32_t create_mission_f8e44(ef_addr32 template_, uint32_t arg_edx, ef_addr32 o
         EF_U32(group + GROUP_SHIP_IDS) =
             guest_fn_cc6c0_z(2u * EF_U8(group + GROUP_SHIPS), 0x00193368u, EF_U8(group + GROUP_SHIPS));
         if (attach_ships(mission, group, index, EF_U32(ships)) < (int16_t)EF_U8(group + GROUP_SHIPS))
-            guest_callptr1_x(EF_U32(0x00132a74u), 0x0019339cu); /* "NB ships [%hd] too low" */
+            guest_callptr1_x(g_gui_error_hook, 0x0019339cu); /* "NB ships [%hd] too low" */
         if (formation != 0 && EF_U8(group + GROUP_MODE) == GROUP_MODE_FORMATION) {
             int32_t next = (int32_t)slot + 1;
             slot = next < (int32_t)EF_U8(formation + FORMATION_SLOTS) ? (int16_t)next : 0;

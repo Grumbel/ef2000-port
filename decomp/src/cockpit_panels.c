@@ -24,13 +24,13 @@
 /* 0xc6dd0, 16 bytes. Select the second half of the texture remap page. */
 void select_panel_remap_c6dd0(void)
 {
-    EF_U32(0x00164604u) = EF_U32(0x0041f3d4u) + 0x8000u;
+    g_texture_remap_base = EF_U32(0x0041f3d4u) + 0x8000u;
 }
 
 /* 0xc6dac, 11 bytes. Select the first half again. */
 void select_world_remap_c6dac(void)
 {
-    EF_U32(0x00164604u) = EF_U32(0x0041f3d4u);
+    g_texture_remap_base = EF_U32(0x0041f3d4u);
 }
 
 /* The head-down instruments under the three displays: compass dial,
@@ -40,8 +40,8 @@ static void draw_instrument_row(void)
     int32_t climb;
 
     set_scaled_table_38750(0xdau, 0x17u, 0x17u, 0x66u, 0xb4u, 0xfu, 0u);
-    draw_dial_387e0((uint16_t)g_palette_index_x, (uint16_t)EF_U16(0x00127d40u));
-    draw_compass_38ce4(EF_S16(0x00127d3eu), EF_S16(DISPLAY_FLICKER + 6u));
+    draw_dial_387e0((uint16_t)g_palette_index_x, (uint16_t)g_palette_index_y);
+    draw_compass_38ce4(g_tactical_view_yaw, EF_S16(DISPLAY_FLICKER + 6u));
     climb = (int32_t)truncate_9d72c(g_tactical_climb_rate * *(double *)ef_guest_memory_ptr(CLIMB_SCALE));
     draw_climb_ladder_390a4((int16_t)climb);
 }
@@ -83,21 +83,21 @@ uint8_t terrain_hides_object_7ba04(ef_addr32 obj)
 
     if (obj == 0u)
         return 0u;
-    EF_U32(0x00420910u) = (uint32_t)g_player_x;
-    EF_U32(0x00420904u) = (uint32_t)g_player_height;
-    EF_U32(0x00420918u) = (uint32_t)g_player_y;
+    g_projectile_new_x = (uint32_t)g_player_x;
+    g_projectile_new_y = (uint32_t)g_player_height;
+    g_projectile_new_z = (uint32_t)g_player_y;
     x = EF_S32(obj) >> 8;
     y = (EF_S32(obj + 4u) >> 8) - 3;
     z = EF_S32(obj + 8u) >> 8;
-    EF_U32(0x00420914u) = (uint32_t)x;
-    EF_U32(0x0042091cu) = (uint32_t)z;
-    EF_U16(0x00420930u) = (uint16_t)g_player_x;
-    EF_U16(0x00420932u) = (uint16_t)g_player_height;
-    EF_U16(0x00420934u) = (uint16_t)g_player_y;
-    EF_U32(0x00420908u) = (uint32_t)y;
-    EF_U16(0x00420936u) = (uint16_t)x;
-    EF_U16(0x00420938u) = (uint16_t)y;
-    EF_U16(0x0042093au) = (uint16_t)z;
+    g_projectile_old_x = (uint32_t)x;
+    g_projectile_old_z = (uint32_t)z;
+    g_projectile_segment[0] = (uint16_t)g_player_x;
+    g_projectile_segment[1] = (uint16_t)g_player_height;
+    g_projectile_segment[2] = (uint16_t)g_player_y;
+    g_projectile_old_y = (uint32_t)y;
+    g_projectile_segment[3] = (uint16_t)x;
+    g_projectile_segment[4] = (uint16_t)y;
+    g_projectile_segment[5] = (uint16_t)z;
     return (uint8_t)draw_marker_line_7b7d8();
 }
 
@@ -170,7 +170,7 @@ void draw_target_camera_2206c(int16_t panel)
     int32_t half_width = EF_S16(layout + 4u) >> 1, half_height = EF_S16(layout + 6u) >> 1;
     int32_t left, right, top, bottom, distance;
     int8_t slot = (int8_t)EF_U8(layout + 8u);
-    ef_addr32 player = lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16));
+    ef_addr32 player = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
     ef_addr32 target = g_tactical_cursor_lock;
     int32_t from[3], to[3];
     int16_t angles[2];
@@ -215,13 +215,13 @@ void draw_target_camera_2206c(int16_t panel)
             distance = -0x1400;
     }
     advance_position_cef3c(ef_guest_address(to), ef_guest_address(angles), (uint32_t)distance);
-    EF_U32(0x000c4756u) = (uint32_t)to[0] << 8;
-    EF_U32(0x000c475cu) = (uint32_t)to[1] << 8;
-    EF_U32(0x000c4762u) = (uint32_t)to[2] << 8;
-    EF_U16(0x00159094u) = (uint16_t)(EF_U32(0x000c4756u) >> 16);
-    EF_U16(0x00159098u) = (uint16_t)(EF_U32(0x000c475cu) >> 16);
-    EF_U16(0x0015909cu) = (uint16_t)(EF_U32(0x000c4762u) >> 16);
-    set_params_and_run_c4654((uint32_t)-(int32_t)EF_S16(0x00127d40u),
+    g_scene_input_triplet.x = (uint32_t)to[0] << 8;
+    g_scene_input_triplet.y = (uint32_t)to[1] << 8;
+    g_scene_input_triplet.z = (uint32_t)to[2] << 8;
+    g_scene_input_high.x = (uint16_t)((uint32_t)g_scene_input_triplet.x >> 16);
+    g_horizon_height = (uint16_t)((uint32_t)g_scene_input_triplet.y >> 16);
+    g_scene_input_high.z = (uint16_t)((uint32_t)g_scene_input_triplet.z >> 16);
+    set_params_and_run_c4654((uint32_t)-(int32_t)g_palette_index_y,
                              (uint32_t)-(int32_t)angles[1], (uint32_t)-(int32_t)angles[0]);
     reset_view_c4105();
     draw_effects_at_camera_8bb18();
@@ -239,8 +239,8 @@ void draw_target_camera_2206c(int16_t panel)
 
 static void clip_tactical_area(int32_t top_inset)
 {
-    int32_t left = EF_S16(0x001a6cf2u), right = EF_S16(0x001a6cf8u);
-    int32_t top = EF_S16(0x001a6cf0u) + top_inset, bottom = EF_S16(0x001a6cf6u);
+    int32_t left = g_tactical_min_x, right = g_tactical_max_x;
+    int32_t top = g_tactical_min_y + top_inset, bottom = g_tactical_max_y;
 
     latch_values_ce328((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
     store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
@@ -252,21 +252,21 @@ static void clip_tactical_area(int32_t top_inset)
 void draw_tactical_map_5951c(uint8_t layout)
 {
     ef_addr32 entry = TACTICAL_LAYOUTS + 15u * layout;
-    ef_addr32 player = lookup_filtered_indexed_object((int16_t)(EF_S32(0x001f71c8u) >> 16));
+    ef_addr32 player = lookup_filtered_indexed_object((int16_t)((int32_t)g_grid_secondary_selector >> 16));
     uint8_t shift;
     uint8_t failure;
 
     if (player == 0u || EF_U8(TACTICAL_HIDDEN) != 0u)
         return;
     EF_U8(TACTICAL_REDRAWN) = 0u;
-    EF_U8(0x001a6d1bu) = layout;
+    g_tactical_layout_index = layout;
     shift = g_tactical_display_mode;
-    EF_U16(0x001a6cfcu) = (uint16_t)((EF_U16(entry) << shift) + EF_U16(0x0015bdb8u));
-    EF_U16(0x001a6cfau) = (uint16_t)((EF_U16(entry + 2u) << shift) + EF_U16(0x0015bdbcu));
-    EF_U16(0x001a6cf2u) = (uint16_t)((EF_U16(entry + 4u) << shift) + EF_U16(0x001a6cfcu));
-    EF_U16(0x001a6cf8u) = (uint16_t)((EF_U16(entry + 6u) << shift) + EF_U16(0x001a6cfcu));
-    EF_U16(0x001a6cf0u) = (uint16_t)((EF_U16(entry + 8u) << shift) + EF_U16(0x001a6cfau));
-    EF_U16(0x001a6cf6u) = (uint16_t)((EF_U16(entry + 10u) << shift) + EF_U16(0x001a6cfau));
+    g_tactical_coordinate_offset_x = (uint16_t)((EF_U16(entry) << shift) + EF_U16(0x0015bdb8u));
+    g_tactical_coordinate_offset_y = (uint16_t)((EF_U16(entry + 2u) << shift) + EF_U16(0x0015bdbcu));
+    g_tactical_min_x = (uint16_t)((EF_U16(entry + 4u) << shift) + (uint16_t)g_tactical_coordinate_offset_x);
+    g_tactical_max_x = (uint16_t)((EF_U16(entry + 6u) << shift) + (uint16_t)g_tactical_coordinate_offset_x);
+    g_tactical_min_y = (uint16_t)((EF_U16(entry + 8u) << shift) + (uint16_t)g_tactical_coordinate_offset_y);
+    g_tactical_max_y = (uint16_t)((EF_U16(entry + 10u) << shift) + (uint16_t)g_tactical_coordinate_offset_y);
     EF_U16(TACTICAL_SPAN) = (uint16_t)(EF_U16(entry + 12u) << shift);
 
     failure = EF_U8(VIEW_FAILURE);
@@ -347,12 +347,12 @@ void draw_left_display_2301c(int16_t page)
         return;
     }
     if (EF_U8(LEFT_ENABLED) != 0u) {
-        if (EF_U8(0x001282c5u) == 4u)
+        if (g_tactical_panel_mode == 4u)
             draw_seeker_page(page);
         else if (EF_U8(LEFT_PAGE) == 1u)
             draw_marker_box_21e04(page);
         else if (EF_U8(LEFT_PAGE) == 2u) {
-            if (EF_U8(0x00122886u) != 0u)
+            if (g_cockpit_alert_enabled != 0u)
                 draw_radar_page_632fc(page);
             else
                 highlight_widget_22e98(page);
@@ -375,7 +375,7 @@ void draw_centre_display_2310c(int16_t page)
     if (EF_U8(CENTRE_ENABLED) == 0u) {
         highlight_widget_22e98(page);
     } else {
-        if (EF_U8(0x0012b4c4u) != 0u) {
+        if (g_tactical_entry_retains_lock != 0u) {
             draw_designator_page(page);
         } else {
             switch (EF_U8(CENTRE_PAGE)) {
@@ -390,9 +390,9 @@ void draw_centre_display_2310c(int16_t page)
                 break;
             case 11u:
                 highlight_widget_22e98(page);
-                if (EF_U8(0x00122888u) != 0u)
+                if (g_tactical_compact_display != 0u)
                     draw_cockpit_moving_map(page);
-                if (EF_U8(0x00122884u) != 0u)
+                if (g_cockpit_map_centered != 0u)
                     draw_tactical_contact_display_3a3a8(page);
                 break;
             default:
@@ -421,7 +421,7 @@ void draw_right_display_2326c(int16_t page)
         case 4u: draw_stores_page_1e7c0(page); break;
         case 5u: draw_cockpit_moving_map(page); break;
         case 7u:
-            if (EF_U8(0x00122885u) != 0u)
+            if (g_cockpit_radar_page_enabled != 0u)
                 draw_radar_display_646d4(page);
             else
                 highlight_widget_22e98(page);
@@ -594,7 +594,7 @@ void draw_tactical_displays_6392c(void)
         draw_tactical_contact_display_3a3a8(12);
         draw_panel_image_639e8(12, 0x117, 0x2f, 0x58, 0x42);
     }
-    if (EF_U8(0x00122885u) != 0u && record_field_16_or_default(0u) != 0u) {
+    if (g_cockpit_radar_page_enabled != 0u && record_field_16_or_default(0u) != 0u) {
         draw_radar_display_646d4(11);
         draw_panel_image_639e8(11, 0x117, 0x96, 0x50, 0x3c);
     }

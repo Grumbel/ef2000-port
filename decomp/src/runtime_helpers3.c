@@ -219,8 +219,8 @@ void alloc_records_11c020(uint32_t count)
     if (EF_U8(0x0017e5d8u) != 0)
         free_records_11c06c();
     size = count * 0xd5u;
-    EF_U32(0x004ddee0u) = guest_fn_c3f70(size);
-    guest_fn_b3fb0(EF_U32(0x004ddee0u), 0, size);
+    g_model_contacts = guest_fn_c3f70(size);
+    guest_fn_b3fb0(g_model_contacts, 0, size);
     EF_U8(0x0017e5d8u) = 1;
 }
 
@@ -230,12 +230,12 @@ void free_records_11c06c(void)
     int16_t i;
 
     for (i = 0; i < 5; i++) {
-        ef_addr32 sub = EF_U32(EF_U32(0x004ddee0u) + (uint32_t)i * 0xd5u + 0x69u);
+        ef_addr32 sub = EF_U32(g_model_contacts + (uint32_t)i * 0xd5u + 0x69u);
 
         if (sub != 0)
             guest_fn_c3f80(sub);
     }
-    guest_fn_c3f80(EF_U32(0x004ddee0u));
+    guest_fn_c3f80(g_model_contacts);
 }
 
 /* 0x11f308, 79 bytes. Interpolated table lookup (6-bit fraction, 0x17ea2c table), result >> 14. */

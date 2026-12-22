@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 static void report_name_error(ef_addr32 message)
 {
@@ -11,9 +12,9 @@ static void report_name_error(ef_addr32 message)
     typedef void (*Reporter)(ef_addr32);
 #endif
 #ifdef EF_DECOMP_NATIVE
-    guest_callptr1_x(EF_U32(0x132a74u), message);
+    guest_callptr1_x(g_gui_error_hook, message);
 #else
-    ((Reporter)(uintptr_t)EF_U32(0x132a74u))(message);
+    ((Reporter)(uintptr_t)g_gui_error_hook)(message);
 #endif
 }
 
@@ -23,7 +24,7 @@ void load_list_names_aa3dc(void)
     uint32_t slot = 0x00419218u;
     uint32_t node = EF_U32(0x004191fcu);
     uint32_t idx = 0u;
-    while ((int32_t)(int16_t)EF_U16(0x004194c4u) > (int32_t)idx) {
+    while ((int32_t)(int16_t)(uint16_t)g_parser_variable_count > (int32_t)idx) {
         uint32_t cell = 0x00418708u + idx * 4u;
         /* ORIGINAL BUG: a returning diagnostic does not stop null-node use. */
         if (node == 0u)

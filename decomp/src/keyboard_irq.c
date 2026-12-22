@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xfe61f, 213 bytes: the protected-mode IRQ 1 handler that 0xcd4d4
  * installs (and locks with its data at 0x41f833). It is not in the function
@@ -46,7 +47,7 @@ void keyboard_irq_fe61f(void)
         }
         if (EF_U8(0x0041f790u + key) == 0u && down) {
             uint16_t count = EF_U16(0x0041f830u);
-            EF_U8(0x0041f833u) = (uint8_t)key;
+            g_key_scancode = (uint8_t)key;
             if (count != 0x14u) {
                 EF_U8(0x0041f810u + count) = (uint8_t)key;
                 EF_U16(0x0041f830u) = (uint16_t)(count + 1u);

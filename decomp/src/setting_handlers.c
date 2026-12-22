@@ -11,7 +11,6 @@
 #include "ef_mem.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_config.h"
-#define g_tactcom_hardware_mode EF_U16(0x00464472u)
 #endif
 
 enum {

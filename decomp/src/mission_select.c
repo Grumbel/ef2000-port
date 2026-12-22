@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define GROUP_LIST 0x00137960u     /* first group node, next at +4 */
 #define PLAYER_RANK 0x001379a0u    /* int16 */
@@ -45,7 +46,7 @@ void fill_mission_list_94fc(void)
     int16_t i;
 
     if (EF_U32(GROUP_LIST) == 0u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018055cu /* "Null mission list ptr in setmisssel" */);
+        guest_callptr1_x(g_gui_error_hook, 0x0018055cu /* "Null mission list ptr in setmisssel" */);
     mission = find_group_node_b4aec(0x00137958u, 0x0013795cu, 0u, 0x00137980u);
     for (i = 0; i < 10; ++i)
         EF_U16(PAIRS + (uint32_t)i * 4u) = 0xffffu;

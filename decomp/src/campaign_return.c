@@ -43,12 +43,12 @@ void return_to_campaign_ba5c(void)
     rebuild_tables_ca7e0();
     initialize_global_node_state();
 
-    if (EF_U16(0x00137998u) != 0u) {
+    if (g_campaign_goal_one != 0u) {
         set_pending_name_ac7a8(NAME_WAR_WON);
         tail_jump_cbc9b(NAME_CAMPAIGN_FILE);
         return;
     }
-    if (EF_U16(0x0013799au) != 0u) {
+    if (g_campaign_goal_two != 0u) {
         set_pending_name_ac7a8(NAME_WAR_LOST);
         tail_jump_cbc9b(NAME_CAMPAIGN_FILE);
         return;
@@ -66,7 +66,7 @@ void return_to_campaign_ba5c(void)
     release_pointer_b1a10(0x001379bcu);
     g_active_record_pool = allocate_weighted_node_records(0x00137970u, 0x001379a8u);
     release_pointer_b1a3c(0x001379c0u);
-    EF_U32(0x001379c0u) = alloc_completion_array_b00d0(0x00137960u, 0x001379acu);
+    g_completion_entries = alloc_completion_array_b00d0(0x00137960u, 0x001379acu);
     enable_widget_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(NAME_MISSION_SELECT), NAME_ONE));
     clear_widget_words_a56f8(mission_select);
     apply_a5ef8_a6018(NAME_MISSION_SELECT);

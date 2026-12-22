@@ -15,6 +15,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #ifdef EF_DECOMP_NATIVE
 
@@ -396,7 +397,7 @@ static int swap_operands(ef_addr32 handler, ef_addr32 *p, ef_addr32 scene)
 		swap_word(p);
 		break;
 	case 0x000c4eb4u:
-		guest_callptr1_x(EF_U32(0x00132a74u), BAD_OPCODE);
+		guest_callptr1_x(g_gui_error_hook, BAD_OPCODE);
 		return 0;
 	default:
 		guest_callptr0_x(handler);

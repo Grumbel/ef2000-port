@@ -54,7 +54,7 @@ uint8_t formation_offset_6e1c4(ef_addr32 station)
 	if (leader == 0)
 		return 0;
 	if (EF_U8(self + OBJ_FORMATION_MODE) == 1 &&
-	    CURRENT_UNIT_INDEX == (int32_t)EF_U16(EF_U32(0x0019bb58u) +
+	    CURRENT_UNIT_INDEX == (int32_t)EF_U16(g_world_grid_base +
 	                                          (uint32_t)(EF_S32(self + OBJ_CELL) >> 16) * GRID_RECORD_SIZE +
 	                                          CELL_LEAD_UNIT))
 		return 0;

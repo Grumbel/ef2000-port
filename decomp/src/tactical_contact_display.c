@@ -33,10 +33,8 @@ typedef struct tactical_contact_pixels {
 extern ef_tactical_ring_offset g_contact_range_ring[36];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_contact_range_ring_ready;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_tactical_contact_style;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_show_ground_contacts;
@@ -54,22 +52,17 @@ extern int16_t g_tactical_range_divisors[];
 extern int16_t g_tactical_range_nm[];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_tactical_compact_display;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_tactical_full_picture;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_highlight_unresolved;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_tactical_air_coverage_override;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_tactical_awacs_by_side[];
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_tactical_jstars_by_side[];
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_tactical_grid_to_world;

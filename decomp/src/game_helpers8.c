@@ -41,8 +41,8 @@ void store_plane_pixel_3c94c(int16_t row, int16_t column, int16_t value)
     uint32_t offset = (uint32_t)((int32_t)row * 25) << 4;
     uint32_t index = 0x18fu - (uint32_t)(int32_t)column;
 
-    EF_U8(EF_U32(0x001f8eb8u) + offset + index) = (uint8_t)value;
-    EF_U8(EF_U32(0x001f8eb4u) + offset + index) = (uint8_t)((int32_t)value >> 8);
+    EF_U8(g_active_plane_low + offset + index) = (uint8_t)value;
+    EF_U8(g_active_plane_high + offset + index) = (uint8_t)((int32_t)value >> 8);
 }
 
 /* 0x3d904, 73 bytes. Draw the 16x16 grid of 10x10 cells. */
@@ -77,15 +77,15 @@ uint8_t all_entries_ready_3da24(void)
 /* 0x45694, 82 bytes. */
 void reset_words_45694(void)
 {
-    EF_U16(0x00126554u) = 1;
-    EF_U16(0x00126556u) = 1;
-    EF_U16(0x00126558u) = 1;
-    EF_U16(0x0012655au) = 0;
-    EF_U16(0x0012655cu) = 1;
-    EF_U16(0x0012655eu) = 0;
-    EF_U16(0x00126560u) = 0;
+    g_map_show_nato = 1;
+    g_map_show_russian = 1;
+    g_map_show_neutral = 1;
+    g_map_show_airdef = 0;
+    g_map_show_airsup = 1;
+    g_map_show_navy = 0;
+    g_map_show_polit = 0;
     EF_U16(0x00126562u) = 0;
-    EF_U16(0x00126564u) = 0;
+    g_map_show_comms = 0;
     EF_U16(0x0012656au) = 1;
 }
 
@@ -110,7 +110,7 @@ void reset_tables_45ba0(void)
                 break;
         }
     }
-    EF_U8(0x001a5228u) = 0;
+    g_unit_event_cooldown_active = 0;
 }
 
 /* 0x46128, 64 bytes. Retire the entries of the 9-slot table that belong to object. */
@@ -134,7 +134,7 @@ int32_t max_difference_50770(void)
     ef_addr32 node;
     int16_t best = 0;
 
-    for (node = EF_U32(0x00137988u); node != 0; node = EF_U32(node + 4u)) {
+    for (node = g_campaign_targets.head; node != 0; node = EF_U32(node + 4u)) {
         ef_addr32 entry;
         int16_t difference;
 
@@ -160,7 +160,7 @@ void release_slot_55784(ef_addr32 message)
 
     if (unit == 0)
         return;
-    units = EF_U32(0x0019bb58u);
+    units = g_world_grid_base;
     record = units + (uint32_t)((int32_t)EF_S16(message + 1u) * 0xca) + (uint32_t)EF_U8(unit + 0x2au) * 2u;
     target = EF_S16(unit + 0x16u);
     if ((int32_t)EF_U16(record + 0x50u) != target)

@@ -15,7 +15,7 @@ uint32_t align_block_size_10d94f(uint32_t *size)
 
     if (value == 0u)
         return 0u;
-    if ((EF_U8(0x00132a5eu) == 1u && EF_U8(0x00132a5fu) == 0u) || EF_U8(0x00132a5eu) == 9u)
+    if ((g_dos_extender_mode == 1u && g_x32_dpmi_submode == 0u) || g_dos_extender_mode == 9u)
         value += 8u;
     else
         value -= guest_fn_10d63b();

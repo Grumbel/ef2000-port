@@ -33,7 +33,7 @@ static void append_list_node(ef_addr32 head_addr, ef_addr32 node)
 /* 0xaa1e4, 66 bytes. */
 void append_node_aa1e4(ef_addr32 node)
 {
-    EF_U16(0x004194c4u) = (uint16_t)(EF_U16(0x004194c4u) + 1u);
+    g_parser_variable_count = (uint16_t)((uint16_t)g_parser_variable_count + 1u);
     append_list_node(0x004191fcu, node);
 }
 
@@ -66,14 +66,14 @@ void append_child_aa228(ef_addr32 node)
 /* 0xaa270, 66 bytes. */
 void append_node_aa270(ef_addr32 node)
 {
-    EF_U16(0x004194c2u) = (uint16_t)(EF_U16(0x004194c2u) + 1u);
+    g_parser_group_count = (uint16_t)(g_parser_group_count + 1u);
     append_list_node(0x00419200u, node);
 }
 
 /* 0xaa2b4, 68 bytes. Resolve the (parent index, child index) pair of node to the child pointer. */
 void resolve_child_aa2b4(ef_addr32 node)
 {
-    ef_addr32 p = EF_U32(0x00419200u);
+    ef_addr32 p = g_parser_group_head;
     uint32_t i;
 
     for (i = 0; i < EF_U8(node + 0xbu); i++)
@@ -87,16 +87,16 @@ void resolve_child_aa2b4(ef_addr32 node)
 /* 0xb0404, 68 bytes. Advance the 16-bit counters at 0x13799c..0x1379a2. */
 void advance_counters_b0404(void)
 {
-    int32_t a = EF_S16(0x001379a0u);
+    int32_t a = g_campaign_hour;
     int32_t b;
     int32_t next = a < 0x10 ? a + 8 : 0;
 
-    EF_U16(0x001379a0u) = (uint16_t)next;
-    b = EF_S16(0x0013799eu);
+    g_campaign_hour = (uint16_t)next;
+    b = g_campaign_day;
     if ((uint16_t)next == 0)
         b++;
-    EF_U16(0x0013799eu) = (uint16_t)b;
-    EF_U16(0x001379a2u) = 0;
+    g_campaign_day = (uint16_t)b;
+    g_campaign_minute = 0;
 }
 
 /* 0xb16c0, 64 bytes. Free a record with 10-byte entries (count at +5, array at +6). */
@@ -147,11 +147,11 @@ void free_object_array_b17d4(ef_addr32 record)
 void update_ring_b3d74(void)
 {
     uint32_t count = EF_U32(0x00146e2cu);
-    uint32_t size = EF_U32(0x00146e10u);
+    uint32_t size = (uint32_t)g_stack_pool_handle_limit;
 
-    EF_U32(0x00146e20u) = EF_U32(0x00146e14u);
+    g_stack_pool_remaining = g_stack_pool_capacity;
     count += size;
-    EF_U16(0x00146e24u) = 0;
+    g_stack_pool_handle_count = 0;
     if ((int32_t)(size + count) > 0xfffa)
         count = 0x101;
     EF_U32(0x00146e2cu) = count;
@@ -285,17 +285,17 @@ void reset_view_ac9e8(void)
 /* 0xaca88, 12 bytes. Clear the named-entry enable word 0x41eeda. */
 void clear_word_41eeda(void)
 {
-    EF_U16(0x0041eedau) = 0u;
+    g_named_entry_enabled = 0u;
 }
 
 /* 0xaca94, 41 bytes. Set the named-entry enable word 0x41eeda; without a selected video mode (0x41eedc), clear 0x41eede and select the default one. */
 void set_word_41eeda(void)
 {
-    uint16_t selected = EF_U16(0x0041eedcu);
+    uint16_t selected = g_selected_named_entry;
 
-    EF_U16(0x0041eedau) = 1u;
+    g_named_entry_enabled = 1u;
     if (selected == 0u) {
-        EF_U16(0x0041eedeu) = 0u;
+        g_default_entry_override = 0u;
         select_default_video_aca14();
     }
 }
@@ -308,7 +308,7 @@ void release_pointer_b1a10(ef_addr32 slot)
         guest_fn_cc768(EF_U32(slot));
     EF_U32(slot) = 0;
     EF_U32(0x001379a8u) = 0;
-    EF_U32(0x001379b0u) = 0;
+    g_record_pool_active_count = 0;
 }
 
 /* 0xb1a3c, 42 bytes. As 0xb1a10, clearing the dwords 0x1379ac and 0x1379b4. */
@@ -317,8 +317,8 @@ void release_pointer_b1a3c(ef_addr32 slot)
     if (EF_U32(slot) != 0)
         guest_fn_cc768(EF_U32(slot));
     EF_U32(slot) = 0;
-    EF_U32(0x001379acu) = 0;
-    EF_U32(0x001379b4u) = 0;
+    g_completion_entry_limit = 0;
+    g_completion_entry_count = 0;
 }
 
 /* 0xa7bb0, 11 bytes. Dword 0x4191c4 = 0xb3f50(). */
@@ -331,7 +331,7 @@ void latch_b3f50(void)
 void set_latches_1371fc(void)
 {
     EF_U8(0x001371fcu) = 1;
-    EF_U8(0x001371eeu) = 0;
+    g_menu_presentation_disabled = 0;
 }
 
 /* 0xa7df4, 41 bytes. Copy 100 dwords from 0x418e38 to 0x418fc8. */
@@ -354,8 +354,8 @@ void restore_table_418e38(void)
  * 0x418e38[signed high word of dword 0x4194aa]. */
 void pop_table_entry_4191dc(void)
 {
-    EF_U16(0x004194acu) = (uint16_t)(EF_U16(0x004194acu) - 1u);
-    EF_U32(0x004191dcu) = EF_U32(0x00418e38u + (uint32_t)((EF_S32(0x004194aau) >> 16) * 4));
+    g_script_return_count = (uint16_t)((uint16_t)g_script_return_count - 1u);
+    g_script_current_instruction = EF_U32(0x00418e38u + (uint32_t)((EF_S32(0x004194aau) >> 16) * 4));
 }
 
 /* 0xa9468, 40 bytes. Random 16-bit value times signed SI, divided by 65536
@@ -370,44 +370,44 @@ int32_t random_scaled(int16_t scale)
 void save_state_a98d0(void)
 {
     latch_b3f50();
-    EF_U16(0x004194beu) = EF_U16(0x004194c2u);
-    EF_U32(0x004191f4u) = EF_U32(0x00419200u);
+    EF_U16(0x004194beu) = g_parser_group_count;
+    EF_U32(0x004191f4u) = g_parser_group_head;
     EF_U32(0x004191e0u) = EF_U32(0x004191f8u);
-    EF_U32(0x004191e8u) = EF_U32(0x004191dcu);
+    EF_U32(0x004191e8u) = g_script_current_instruction;
 }
 
 /* 0xa9900, 43 bytes. Reverse of 0xa98d0 (without the 0xa7bb0 call). */
 void restore_state_a9900(void)
 {
-    EF_U16(0x004194c2u) = EF_U16(0x004194beu);
-    EF_U32(0x00419200u) = EF_U32(0x004191f4u);
+    g_parser_group_count = EF_U16(0x004194beu);
+    g_parser_group_head = EF_U32(0x004191f4u);
     EF_U32(0x004191f8u) = EF_U32(0x004191e0u);
-    EF_U32(0x004191dcu) = EF_U32(0x004191e8u);
+    g_script_current_instruction = EF_U32(0x004191e8u);
 }
 
 /* 0xa9990, 47 bytes. Load the live words from a second saved set, then
  * tail-call 0xb3f50. */
 uint32_t restore_state_a9990(void)
 {
-    EF_U16(0x004194c2u) = EF_U16(0x004194bcu);
-    EF_U32(0x00419200u) = EF_U32(0x004191d8u);
+    g_parser_group_count = EF_U16(0x004194bcu);
+    g_parser_group_head = EF_U32(0x004191d8u);
     EF_U32(0x004191f8u) = EF_U32(0x004191e4u);
-    EF_U32(0x004191dcu) = EF_U32(0x004191f0u);
+    g_script_current_instruction = EF_U32(0x004191f0u);
     return guest_fn_b3f50();
 }
 
 /* 0xa9bbc, 17 bytes. When byte 0x1371ff is zero clear byte 0x1371ee. */
 void clear_latch_if_idle(void)
 {
-    if (EF_U8(0x001371ffu) == 0)
-        EF_U8(0x001371eeu) = 0;
+    if (g_parser_state_1371ff == 0)
+        g_menu_presentation_disabled = 0;
 }
 
 /* 0xa9bd0, 25 bytes. Byte 0x137200 = 1 when 0x1371ff is set, else byte 0x1371f8 = 1. */
 void request_by_state(void)
 {
-    if (EF_U8(0x001371ffu) != 0)
-        EF_U8(0x00137200u) = 1;
+    if (g_parser_state_1371ff != 0)
+        g_parser_state_137200 = 1;
     else
         EF_U8(0x001371f8u) = 1;
 }
@@ -416,7 +416,7 @@ void request_by_state(void)
  * NAME (EAX passes through to 0xf41dc). */
 void clear_latch_and_notify(ef_addr32 name)
 {
-    EF_U8(0x001371eeu) = 0;
+    g_menu_presentation_disabled = 0;
     show_splash_picture_f41dc(name);
 }
 
@@ -437,9 +437,9 @@ void emit_record_pair_ab260(ef_addr32 target, ef_addr32 record)
 /* 0xb03e8, 26 bytes. Clear three words 0x13799e, 0x1379a0 and 0x1379a2. */
 void clear_words_13799e(void)
 {
-    EF_U16(0x0013799eu) = 0;
-    EF_U16(0x001379a0u) = 0;
-    EF_U16(0x001379a2u) = 0;
+    g_campaign_day = 0;
+    g_campaign_hour = 0;
+    g_campaign_minute = 0;
 }
 
 /* 0xb1814, 41 bytes. Free each node of the list at *head via 0xb17d4, then clear *head and *tail. */

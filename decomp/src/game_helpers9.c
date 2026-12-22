@@ -13,12 +13,12 @@ void handle_owner_message_57218(ef_addr32 message)
     ef_addr32 unit;
     ef_addr32 record;
 
-    if (EF_U8(message + 1u) != EF_U8(0x001a666bu) || EF_S16(message + 2u) == 0xff)
+    if (EF_U8(message + 1u) != g_world_grid_marker || EF_S16(message + 2u) == 0xff)
         return;
     unit = guest_fn_7489c(EF_S16(message + 2u));
     if (unit == 0)
         return;
-    record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
+    record = g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
     EF_U8(record + 0xc9u) = EF_U8(message + 4u);
     guest_fn_46168(EF_S16(unit + 0x16u), 0x23, EF_U8(record + 0xc9u), 0, 0);
 }
@@ -31,9 +31,9 @@ void clear_owner_slot_5736c(ef_addr32 message)
 
     if (unit == 0)
         return;
-    if ((uint16_t)EF_U8(0x001a666bu) != EF_U16(unit + 0x18u) && EF_S16(unit + 0x18u) != 0xff)
+    if ((uint16_t)g_world_grid_marker != EF_U16(unit + 0x18u) && EF_S16(unit + 0x18u) != 0xff)
         return;
-    EF_U16(EF_U32(0x001f8918u) + (uint32_t)EF_U8(unit + 0x187u) * 25u + (uint32_t)slot * 2u + 0x13u) = 0xff;
+    EF_U16(g_object_link_record_base + (uint32_t)EF_U8(unit + 0x187u) * 25u + (uint32_t)slot * 2u + 0x13u) = 0xff;
 }
 
 /* 0x58028, 107 bytes. Rebuild the bit mask of the slots 1..count-1. */
@@ -46,12 +46,12 @@ void rebuild_slot_mask_58028(void)
     EF_U8(0x00135799u) = 0;
     guest_fn_56004();
     guest_fn_56208();
-    count = EF_S16(0x001357b0u);
+    count = g_dialog_active_index_count;
     for (i = 1; i < count; i++)
         mask |= 1u << (uint8_t)i;
-    EF_U16(0x001a6632u) = 0;
-    EF_U16(0x00127dacu) = 0;
-    EF_U16(0x001357b0u) = (uint16_t)count;
+    g_scoreboard_cooldown = 0;
+    g_scoreboard_timer = 0;
+    g_dialog_active_index_count = (uint16_t)count;
     EF_U16(0x001a662eu) = (uint16_t)mask;
 }
 
@@ -98,7 +98,7 @@ void reset_view_6900c(void)
     EF_U32(0x001282e0u) = 0xffffffffu;
     EF_U16(0x001f6f3cu) = 0x14f0;
     EF_U16(0x001f6f3eu) = 0x8ed0;
-    EF_U16(0x001f6f4au) = 0;
+    g_current_weapon = 0;
     EF_U16(0x001f6f4cu) = 0;
     EF_U16(0x001f6f48u) = 0x320;
     for (i = 0; i < 0x14; i++)
@@ -131,11 +131,11 @@ uint32_t next_unit_6a148(uint32_t start)
 
     do {
         cursor++;
-        if ((int16_t)cursor >= (int16_t)EF_U16(0x002119f4u))
+        if ((int16_t)cursor >= (int16_t)g_ui_record_pool_count)
             cursor = 0;
         unit = guest_fn_7489c((int16_t)cursor);
         if (unit != 0) {
-            ef_addr32 record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
+            ef_addr32 record = g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
 
             if (EF_U8(record + 0x20u) != 1u)
                 unit = 0;
@@ -157,7 +157,7 @@ void load_waypoint_752d0(int16_t unit_id)
 
     if (unit == 0)
         return;
-    list = EF_U32(EF_U32(0x0019bb58u) + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca) + 0xbdu);
+    list = EF_U32(g_world_grid_base + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca) + 0xbdu);
     if (list == 0)
         return;
     node = EF_U32(list);
@@ -199,7 +199,7 @@ uint32_t sum_slot_weights_755c8(int16_t unit_id, uint8_t filter)
 /* 0x77088, 74 bytes. */
 void assign_slot_77088(ef_addr32 unit, uint8_t slot)
 {
-    ef_addr32 record = EF_U32(0x001f8918u) + (uint32_t)EF_U8(unit + 0x187u) * 25u;
+    ef_addr32 record = g_object_link_record_base + (uint32_t)EF_U8(unit + 0x187u) * 25u;
     int16_t value = EF_S16(record + 3u);
 
     EF_U16(record + (uint32_t)slot * 2u + 0x13u) = (uint16_t)value;
@@ -220,7 +220,7 @@ uint32_t map_value_7ae0c(int32_t a, int32_t b)
     if (row < 0)
         row += 0x18f;
     offset = (uint32_t)column * 400u + (uint32_t)row;
-    return ((uint32_t)EF_U8(EF_U32(0x001f8eb4u) + offset) << 8) | EF_U8(EF_U32(0x001f8eb8u) + offset);
+    return ((uint32_t)EF_U8(g_active_plane_high + offset) << 8) | EF_U8(g_active_plane_low + offset);
 }
 
 /* 0x7f7dc, 115 bytes. Squared distance between a vector (>>8, 16-bit) and the origin at 0x21444c. */
@@ -232,9 +232,9 @@ uint32_t squared_distance_7f7dc(ef_addr32 vector)
 
     if (vector == 0)
         return vector;
-    dx = (int16_t)((EF_U32(0x0021444cu) & 0xffffu) - (((int32_t)EF_U32(vector) >> 8) & 0xffffu));
-    dy = (int16_t)((EF_U32(0x00214448u) & 0xffffu) - (((int32_t)EF_U32(vector + 4u) >> 8) & 0xffffu));
-    dz = (int16_t)((EF_U32(0x00214450u) & 0xffffu) - (((int32_t)EF_U32(vector + 8u) >> 8) & 0xffffu));
+    dx = (int16_t)((g_scene_query_pair[0] & 0xffffu) - (((int32_t)EF_U32(vector) >> 8) & 0xffffu));
+    dy = (int16_t)(((uint32_t)g_scene_gate_limit & 0xffffu) - (((int32_t)EF_U32(vector + 4u) >> 8) & 0xffffu));
+    dz = (int16_t)((g_scene_query_pair[1] & 0xffffu) - (((int32_t)EF_U32(vector + 8u) >> 8) & 0xffffu));
     return (uint32_t)((int32_t)dy * dy + (int32_t)dx * dx + (int32_t)dz * dz);
 }
 
@@ -244,9 +244,9 @@ void show_menu_value_8018c(int16_t item, uint32_t value)
     uint8_t kind;
     uint32_t clamped;
 
-    if (EF_U8(0x0012b070u) == 0)
+    if (g_mode_output_a == 0)
         return;
-    kind = (uint8_t)guest_fn_d70a0(read_field_d7738(EF_U32(EF_U32(0x001f9078u) + (uint32_t)((int32_t)item * 4))) & 0xffu);
+    kind = (uint8_t)guest_fn_d70a0(read_field_d7738(EF_U32(g_ui_control_table + (uint32_t)((int32_t)item * 4))) & 0xffu);
     if (kind == 0xe)
         return;
     clamped = value < 0x7fu ? value : 0x7fu;

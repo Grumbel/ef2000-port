@@ -110,7 +110,7 @@ static void scatter_events_along_route(ef_addr32 route, int stage)
 
 void spawn_selected_mission_events_ab74(void)
 {
-    int16_t mission_index = EF_S16(0x001976a0u);
+    int16_t mission_index = g_target_group_index;
     ef_addr32 mission, route;
     int i, route_stage = 0;
     int16_t alternate_mission = 0;

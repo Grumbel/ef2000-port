@@ -3,17 +3,18 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xdb8a8, 8 bytes: set horizon-fix flag. */
 void env_unfix_horizon_db8a8(void)
 {
-    EF_U8(0x425c86u) = 1u;
+    g_horizon_fixed = 1u;
 }
 
 /* 0xdb8b0, 9 bytes: clear the flag via AH=0 (EAX returned with AH cleared). */
 uint32_t env_load_horizon_db8b0(uint32_t eax)
 {
-    EF_U8(0x425c86u) = 0u;
+    g_horizon_fixed = 0u;
     return eax & ~0xff00u;
 }
 
@@ -29,7 +30,7 @@ uint32_t env_planet2_dbe30(uint32_t eax)
 {
     uint8_t bits = (uint8_t)(EF_U8(0x425bc4u) | 4u);
     EF_U8(0x425bc4u) = bits;
-    EF_U8(0x159130u) |= 4u;
+    g_campaign_render_flags |= 4u;
     return (eax & ~0xff00u) | ((uint32_t)bits << 8);
 }
 
@@ -46,14 +47,14 @@ uint32_t env_spacecorr_dbe5c(uint32_t eax)
 {
     uint8_t mask = (uint8_t)(EF_U8(0x425bc4u) | 0x08u);
     EF_U8(0x425bc4u) = mask;
-    EF_U8(0x159130u) |= 0x84u;
+    g_campaign_render_flags |= 0x84u;
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
 }
 
 uint32_t env_rings_dbe80(uint32_t eax)
 {
     uint8_t mask = (uint8_t)(EF_U8(0x425bc4u) | 0x08u);
-    EF_U8(0x159130u) |= 0x84u;
+    g_campaign_render_flags |= 0x84u;
     EF_U8(0x425bc4u) = mask;
     EF_U8(0x425c89u) = 1u;
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
@@ -61,9 +62,9 @@ uint32_t env_rings_dbe80(uint32_t eax)
 
 uint32_t env_moon_dbeac(uint32_t eax)
 {
-    uint8_t mask = (uint8_t)(EF_U8(0x159130u) | 0x80u);
-    EF_U16(0x425bc4u) |= 0x0108u;
-    EF_U8(0x159130u) = mask;
+    uint8_t mask = (uint8_t)(g_campaign_render_flags | 0x80u);
+    g_environment_view_flags |= 0x0108u;
+    g_campaign_render_flags = mask;
     EF_U8(0x425c89u) = 1u;
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
 }
@@ -85,9 +86,9 @@ void env_city_dbeec(void)
 
 uint32_t env_day_dbef8(uint32_t eax)
 {
-    uint8_t mask = (uint8_t)(EF_U8(0x159130u) | 0x80u);
-    EF_U8(0x15bb5fu) = 0u;
-    EF_U8(0x159130u) = mask;
+    uint8_t mask = (uint8_t)(g_campaign_render_flags | 0x80u);
+    g_view_marker_enabled = 0u;
+    g_campaign_render_flags = mask;
     EF_U8(0x425bc5u) |= 0x08u;
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
 }
@@ -102,5 +103,5 @@ void env_day_flag_dbf24(void)
  * "READCOLS ERROR: Game Type Unknown." */
 void env_unknown_game_type_dbf2c(void)
 {
-    guest_callptr1_x(EF_U32(0x132a74u), 0x190480u);
+    guest_callptr1_x(g_gui_error_hook, 0x190480u);
 }

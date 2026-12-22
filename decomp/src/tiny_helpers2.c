@@ -142,7 +142,7 @@ uint8_t get_byte_3efa0(void)
 /* 0x4904c, 6 bytes. */
 uint8_t get_byte_4904c(void)
 {
-    return EF_U8(0x001a527eu);
+    return g_tactical_text_entry.active;
 }
 
 /* 0x4b188, 3 bytes. */
@@ -160,19 +160,19 @@ void set_flag_54efc(void)
 /* 0x57134, 9 bytes. Copy the byte at +1 of the record to 0x1a3649. */
 void copy_byte_57134(ef_addr32 record)
 {
-    EF_U8(0x001a3649u) = EF_U8(record + 1u);
+    g_aid_slow_clock = EF_U8(record + 1u);
 }
 
 /* 0x7eebc, 8 bytes. */
 uint32_t get_flag_7eebc(void)
 {
-    return EF_U8(0x0012b070u);
+    return g_mode_output_a;
 }
 
 /* 0x810ec, 8 bytes. */
 uint32_t get_flag_810ec(void)
 {
-    return EF_U8(0x0012b104u);
+    return g_mode_output_b;
 }
 
 /* 0x85cf8, 8 bytes. */
@@ -184,7 +184,7 @@ void set_mode_85cf8(void)
 /* 0x8bde0, 6 bytes. */
 void set_global_8bde0(uint32_t value)
 {
-    EF_U32(0x0020f430u) = value;
+    g_current_scene_node = value;
 }
 
 /* 0x8f3c0, 3 bytes. */

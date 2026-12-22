@@ -32,14 +32,14 @@ void store_pending_name_57714(void)
 /* 0x62454, 160 bytes. Refresh the flight timers and run the per-frame entry updates. */
 void update_flight_62454(void)
 {
-    ef_addr32 unit = guest_fn_7489c((int32_t)EF_U32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
 
-    if (unit != 0 && EF_U8(0x00122c5cu) == 0)
+    if (unit != 0 && g_local_paused == 0)
         EF_U8(0x001a81e1u) = EF_U8(unit + 0x13fu);
     else
         EF_U8(0x001a81e1u) = 0;
-    if (EF_U8(0x00122c5cu) == 0) {
-        int16_t value = (int16_t)(EF_U16(0x001282aeu) - EF_U16(0x00127d92u));
+    if (g_local_paused == 0) {
+        int16_t value = (int16_t)(EF_U16(0x001282aeu) - g_simulation_tick_step);
 
         EF_U16(0x001282aeu) = (uint16_t)value;
         if (value < 0)
@@ -88,17 +88,17 @@ void install_input_tables_97f90(void)
     uint32_t device = 0xffffffffu;
 
     EF_U32(0x0015b964u) = 0x00130eadu;
-    if (EF_U8(0x00420a72u) != 0)
+    if (g_ui_status_flag_c != 0)
         device = guest_fn_d5d18(0x0018ad04u);
     if (device != 0xffffffffu) {
         if (device == 0)
-            EF_U32(0x0012dd98u) = 0x0012dd10u;
+            g_sound_slot_records = 0x0012dd10u;
         else
-            EF_U32(0x0012dd98u) = 0x0012dd54u;
+            g_sound_slot_records = 0x0012dd54u;
     }
     EF_U32(0x0012dd04u) = 0x00098134u;
     EF_U32(0x0012dd08u) = 0x00098144u;
-    EF_U8(0x00420a70u) = EF_U8(0x00420a72u);
+    g_sound_slot_mode = g_ui_status_flag_c;
 }
 
 /* 0x9d170, 118 bytes. Read the next byte of a buffered stream, skipping CRs; 0 at end of data. */

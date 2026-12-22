@@ -52,8 +52,8 @@ void run_matching_handler_f478c(void)
 /* 0xfddf0, 46 bytes. Store the lower and upper bound of a range as 16.16 values and notify. */
 void store_range_fddf0(ef_addr32 center, uint32_t radius)
 {
-    EF_U32(0x00485fe8u) = (EF_U32(center) - radius) << 16;
-    EF_U32(0x00485fd0u) = (radius + EF_U32(center)) << 16;
+    g_polygon_left_x = (EF_U32(center) - radius) << 16;
+    g_polygon_right_x = (radius + EF_U32(center)) << 16;
     guest_callptr0_x(EF_U32(0x0017cf90u));
-    EF_U16(0x00485feeu) = (uint16_t)(EF_U16(0x00485feeu) + 1u);
+    g_texture_span_y = (uint16_t)((uint16_t)g_texture_span_y + 1u);
 }

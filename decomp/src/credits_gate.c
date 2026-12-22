@@ -3,23 +3,24 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x37260,83 bytes including the shared 3718e..371ad tail. No inputs,
  * six registers preserved, EAX scratch, plain RET. Callback name retained
  * from the original registry; it does not describe every branch. */
 void gui_open_credits_37260(void)
 {
-    uint32_t mode = EF_U8(0x00125846u);
+    uint32_t mode = g_frontend_connection_mode;
 
     if (mode != 3u) {
         if (mode == 1u) {
-            if (EF_U8(0x00125935u) != 0u)
+            if (g_socket_pending_ready != 0u)
                 set_pending_name_ac7a8(0x00183290u);
             else
-                EF_U8(0x0041f2e8u) = 100u;
+                g_frontend_pending_latch = 100u;
         }
-    } else if (EF_U8(0x00126576u) == 0u) {
-        if ((EF_S32(0x0019769eu) >> 16) != -1)
+    } else if (g_campaign_step_state == 0u) {
+        if ((g_frontend_selected_pair >> 16) != -1)
             launch_group_mission_b1e0();
     }
 }
@@ -28,6 +29,6 @@ void gui_open_credits_37260(void)
  * Preserve that shared logic rather than specializing the callback. */
 void gui_new_socket_37254(void)
 {
-    EF_U8(0x00125846u) = 1u;
+    g_frontend_connection_mode = 1u;
     gui_open_credits_37260();
 }

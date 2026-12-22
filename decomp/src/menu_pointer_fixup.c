@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include <stddef.h>
 
 typedef struct MenuPointerPayload {
@@ -30,9 +31,9 @@ ef_addr32 walk_chain_from_8(int16_t steps, ef_addr32 group)
  * Each opcode-14 payload has mandatory +0x1e and optional +0x22/+0x26. */
 void patch_group_pointers_aa4d4(void)
 {
-    ef_addr32 group = EF_U32(0x419200u);
+    ef_addr32 group = g_parser_group_head;
     uint16_t i, j;
-    for (i = 0; (int32_t)(int16_t)i < (int32_t)EF_U16(0x4194c2u); ++i) {
+    for (i = 0; (int32_t)(int16_t)i < (int32_t)g_parser_group_count; ++i) {
         ef_addr32 node = EF_U32(group + 8u);
         for (j = 0; (int32_t)(int16_t)j < (int32_t)EF_U16(group + 0xcu); ++j) {
             if (EF_U8(node) == 14u) {

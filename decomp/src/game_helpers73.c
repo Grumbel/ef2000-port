@@ -11,7 +11,7 @@
 void step_letter_table_11d44(void)
 {
     int32_t mode;
-    uint8_t code = EF_U8(0x00122c53u);
+    uint8_t code = g_scene_transition_flags;
 
     if (code == 1)
         mode = 0;
@@ -21,7 +21,7 @@ void step_letter_table_11d44(void)
         mode = 2;
     else
         mode = -1;
-    if (EF_U16(0x0012288au) == 0)
+    if (g_runtime_slot_generation == 0)
         return;
     if ((EF_S32(0x00122888u) >> 16) == 1) {
         if ((int16_t)mode >= 0 && mode < 4) {
@@ -34,12 +34,12 @@ void step_letter_table_11d44(void)
                 bx++;
             }
         }
-        EF_U16(0x0012288au) = (uint16_t)(EF_U16(0x0012288au) + 1);
+        g_runtime_slot_generation = (uint16_t)(g_runtime_slot_generation + 1);
         return;
     }
-    if (EF_U8(0x0041f7adu) == 0) {
+    if (g_keyboard_held_keys[29] == 0) {
         guest_fn_12140_x();
-        EF_U16(0x0012288au) = 0;
+        g_runtime_slot_generation = 0;
     }
 }
 

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #include "ef_heap_services.h"
 
@@ -26,7 +27,7 @@ static void release_dpmi_heap(uint32_t handle)
 /* 0x10d466, 94 bytes plus the shared register-restore tail at 0x10d756. */
 void heap_release_empty_10d466(void)
 {
-    ef_addr32 heap = EF_U32(0x16464cu);
+    ef_addr32 heap = g_heap_list_head;
     while (heap != 0u) {
         ef_addr32 free_block = EF_U32(heap + 0x24u);
         if (EF_U32(free_block) + 0x2cu == EF_U32(heap)) {

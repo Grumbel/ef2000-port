@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef struct {
     uint8_t identifier[2], cursors[16], rotation_index[2], values[8], repeat;
@@ -19,7 +20,7 @@ EF_STATIC_ASSERT(page_value_record_size, sizeof(ef_page_value_record) == 29);
  * CS table a0be4 selects cases0..7; case5 shares the default stop path. */
 void step_page_value_script_a0c04(uint32_t record_index, uint32_t channel_index)
 {
-    ef_addr32 record = EF_U32(0x00417174u) + 0x0bu
+    ef_addr32 record = g_active_page_record_data + 0x0bu
         + (uint32_t)(int32_t)(int16_t)record_index * 29u;
     uint32_t channel = (uint32_t)(int32_t)(int16_t)channel_index;
     ef_addr32 cursor = record + channel * 2u + 2u;
@@ -30,7 +31,7 @@ void step_page_value_script_a0c04(uint32_t record_index, uint32_t channel_index)
     if (EF_U16(cursor) == 0u)
         return;
     for (;;) {
-        code = EF_U32(0x0041717cu)
+        code = g_active_page_point_data
             + (uint32_t)(EF_S32(cursor - 2u) >> 16) * 2u;
         instruction = EF_U16(code);
         switch (instruction & 0xffu) {

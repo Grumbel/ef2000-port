@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define UNIT 0x0020f1a0u
 #define UNIT_HOOK 0x0020f1dcu
@@ -14,7 +15,7 @@
  * due) after clearing the step flag at 0x20f22f. */
 static void step_unit_hook(void)
 {
-    EF_U8(0x0020f22fu) = 0;
+    g_preview_approach_phase = 0;
     if (ui_record_current_is_active(UNIT) == 1u)
         guest_callptr_eax_x(EF_U32(UNIT_HOOK), UNIT);
 }
@@ -41,50 +42,50 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
     (void)unused1;
     object = lookup_filtered_indexed_object(id);
     if (object == 0u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018a7c8u); /* fatal sink */
+        guest_callptr1_x(g_gui_error_hook, 0x0018a7c8u); /* fatal sink */
     vec[0] = EF_S32(object);
     vec[1] = EF_S32(object + 4u);
     vec[2] = EF_S32(object + 8u);
-    EF_U16(0x0020f194u) = 1;
+    g_preview_initializing = 1;
     guest_fn_e9b38_x(page_row_85c90((int16_t)(EF_S32(object + 0x1d4u) >> 24)),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0x10u),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xeu),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xcu),
                      ef_guest_address(vec));
-    EF_U16(0x0020f194u) = 0;
+    g_preview_initializing = 0;
     guest_fn_87a20_x(UNIT, (uint32_t)vec[0], (uint32_t)vec[1], (uint32_t)vec[2],
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xcu),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xeu),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0x10u),
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0x14u),
                      (uint32_t)(int32_t)kind, 0u, object);
-    saved_distance = EF_U16(0x00127d92u);
-    EF_U16(0x00127d92u) = 10;
+    saved_distance = g_simulation_tick_step;
+    g_simulation_tick_step = 10;
     do {
         int32_t x = EF_S32(UNIT) >> 8;
         int32_t y = EF_S32(UNIT + 4u) >> 8;
         int32_t z = EF_S32(UNIT + 8u) >> 8;
 
         step_unit_hook();
-        EF_S32(0x00420910u) = x;
-        EF_S32(0x00420904u) = y;
-        EF_S32(0x00420918u) = z;
-        EF_U16(0x00420930u) = (uint16_t)x;
-        EF_U16(0x00420932u) = (uint16_t)y;
-        EF_U16(0x00420934u) = (uint16_t)z;
-        EF_S32(0x00420914u) = EF_S32(UNIT) >> 8;
-        EF_S32(0x00420908u) = EF_S32(UNIT + 4u) >> 8;
-        EF_S32(0x0042091cu) = EF_S32(UNIT + 8u) >> 8;
-        EF_U16(0x00420936u) = EF_U16(0x00420914u);
-        EF_U16(0x00420938u) = EF_U16(0x00420908u);
-        EF_U16(0x0042093au) = EF_U16(0x0042091cu);
-        if (lookup_plane_cell_7ae88(0u, EF_S32(0x00420914u), 0u, EF_S32(0x0042091cu)) != 0u)
+        g_projectile_new_x = x;
+        g_projectile_new_y = y;
+        g_projectile_new_z = z;
+        g_projectile_segment[0] = (uint16_t)x;
+        g_projectile_segment[1] = (uint16_t)y;
+        g_projectile_segment[2] = (uint16_t)z;
+        g_projectile_old_x = EF_S32(UNIT) >> 8;
+        g_projectile_old_y = EF_S32(UNIT + 4u) >> 8;
+        g_projectile_old_z = EF_S32(UNIT + 8u) >> 8;
+        g_projectile_segment[3] = EF_U16(0x00420914u);
+        g_projectile_segment[4] = EF_U16(0x00420908u);
+        g_projectile_segment[5] = EF_U16(0x0042091cu);
+        if (lookup_plane_cell_7ae88(0u, g_projectile_old_x, 0u, g_projectile_old_z) != 0u)
             landed = 1;
         if (lookup_plane_cell_7af60(0u, EF_S32(UNIT) >> 8, 0u, EF_S32(UNIT + 8u) >> 8) != 0u) {
             if (draw_marker_line_7b7d8() != 0u) {
-                EF_S32(UNIT) = EF_S32(0x001f8eb0u) << 8;
-                EF_S32(UNIT + 4u) = EF_S32(0x001f8eacu) << 8;
-                EF_S32(UNIT + 8u) = EF_S32(0x001f8ea8u) << 8;
+                EF_S32(UNIT) = g_cursor_target_x << 8;
+                EF_S32(UNIT + 4u) = g_cursor_target_y << 8;
+                EF_S32(UNIT + 8u) = g_cursor_target_z << 8;
             }
             landed = 1;
         }
@@ -92,13 +93,13 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
     if ((kind == 0x2d || kind == 0x2e) && landed == 0) {
         uint8_t above;
 
-        EF_U16(0x0020f194u) = 1;
+        g_preview_initializing = 1;
         guest_fn_87a20_x(UNIT, EF_U32(UNIT), EF_U32(UNIT + 4u), EF_U32(UNIT + 8u),
-                         (uint32_t)(int32_t)(int16_t)EF_U16(0x0020f1acu),
-                         (uint32_t)(int32_t)(int16_t)EF_U16(0x0020f1aeu),
-                         (uint32_t)(int32_t)(int16_t)EF_U16(0x0020f1b0u),
-                         EF_U32(0x0020f1c6u), 0x10u, 0u, object);
-        EF_U16(0x0020f194u) = 0;
+                         (uint32_t)(int32_t)(int16_t)(uint16_t)g_preview_record.orientation[0],
+                         (uint32_t)(int32_t)(int16_t)(uint16_t)g_preview_record.orientation[1],
+                         (uint32_t)(int32_t)(int16_t)(uint16_t)g_preview_record.orientation[2],
+                         g_preview_record.step_parameter, 0x10u, 0u, object);
+        g_preview_initializing = 0;
         do {
             int32_t y;
 
@@ -110,6 +111,6 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
                 above = 1;
         } while (EF_U32(UNIT_HOOK) != 0u && above == 0);
     }
-    EF_U16(0x00127d92u) = saved_distance;
+    g_simulation_tick_step = saved_distance;
     convert_scene_vector(UNIT, out);
 }

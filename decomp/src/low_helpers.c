@@ -44,7 +44,7 @@ uint8_t record_value_not_above_limit(ef_addr32 record)
 void latch_tick_counter(void)
 {
     guest_tick_sample();
-    EF_U32(0x00197c10u) = EF_U32(0x00197c14u);
+    g_runtime_previous_tick = g_runtime_current_tick;
 }
 
 /* 0x10688, 32 bytes. Sample the clock, return elapsed ticks, latch previous. */
@@ -53,9 +53,9 @@ uint32_t elapsed_ticks(void)
     uint32_t now;
     uint32_t previous;
     guest_tick_sample();
-    now = EF_U32(0x00197c14u);
-    previous = EF_U32(0x00197c10u);
-    EF_U32(0x00197c10u) = now;
+    now = g_runtime_current_tick;
+    previous = g_runtime_previous_tick;
+    g_runtime_previous_tick = now;
     return now - previous;
 }
 
@@ -141,13 +141,13 @@ uint8_t object_has_link(int16_t index)
  * EDX <= limit_y, ECX >= limit_y with limits at 0x1a5bec and 0x1a5be8. */
 uint8_t point_range_contains_limits(int32_t low_x, int32_t low_y, int32_t high_x, int32_t high_y)
 {
-    int32_t limit_x = EF_S32(0x001a5becu);
+    int32_t limit_x = g_player_x;
     int32_t limit_y;
     if (low_x > limit_x)
         return 0;
     if (high_x < limit_x)
         return 0;
-    limit_y = EF_S32(0x001a5be8u);
+    limit_y = g_player_y;
     if (low_y > limit_y)
         return 0;
     if (high_y < limit_y)
@@ -158,9 +158,9 @@ uint8_t point_range_contains_limits(int32_t low_x, int32_t low_y, int32_t high_x
 /* 0x2a794, 23 bytes. Clear three dwords at 0x19bb38..40. */
 void clear_dwords_19bb38(void)
 {
-    EF_U32(0x0019bb40u) = 0;
-    EF_U32(0x0019bb3cu) = 0;
-    EF_U32(0x0019bb38u) = 0;
+    g_grid_node_free = 0;
+    g_grid_node_head = 0;
+    g_grid_node_tail = 0;
 }
 
 /* The seven stubs below load a constant into EAX and tail-jump to 0x32c04. */
@@ -182,7 +182,7 @@ uint32_t call_32c04_182afc(void) { return select_key_view_32c04(0x00182afcu); }
 /* 0x33750, 14 bytes. Tail-call 0xa41c8 when byte 0x1357c8 is nonzero. */
 void forward_if_flag_1357c8(void)
 {
-    if (EF_U8(0x001357c8u) != 0)
+    if (g_device_event_mode != 0)
         guest_fn_a41c8();
 }
 
@@ -205,7 +205,7 @@ uint8_t grid_row_state_allowed(int16_t cell)
 /* 0x3c434, 10 bytes. Tail-call 0xe2af4 with dword 0x1a2e78. */
 uint32_t forward_value_1a2e78(void)
 {
-    return guest_fn_e2af4(EF_U32(0x001a2e78u));
+    return guest_fn_e2af4(g_scenery_name_table);
 }
 
 /* 0x3c768, 37 bytes. Copy byte +0 and word +2 of the table entry returned
@@ -266,7 +266,7 @@ void run_reset_sequence_3dcb0(void)
 void reset_world_state_410d0(void)
 {
     guest_fn_53270();
-    EF_U8(0x00125847u) = 0;
+    g_tactical_action_enabled = 0;
     guest_fn_8bd58(0x001a58b4u, 0x001a5a1cu);
     setup_mission_world_49228();
 }

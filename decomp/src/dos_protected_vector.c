@@ -6,8 +6,6 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 
-extern uint32_t g_x32_dos_registers[6];
-extern uint16_t g_x32_dos_segments[6];
 
 void dos_interrupt_with_segments(ef_addr32 registers, ef_addr32 segments);
 #ifdef __WATCOMC__
@@ -70,7 +68,6 @@ uint64_t dos_call_2502_348(uint32_t vector)
 }
 
 #ifdef __WATCOMC__
-extern ef_addr32 g_break_vector_cleanup;
 
 typedef struct EF_PACKED dos_saved_vector {
     ef_addr32 offset;

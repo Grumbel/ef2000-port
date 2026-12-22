@@ -45,7 +45,7 @@ void check_base_contact_9114(void)
         return;
     g_base_contact_latched = 1u;
 
-    if (EF_U8(0x00127da8u) != 0u) {
+    if (g_linked_session != 0u) {
         uint32_t owner = g_world_grid_marker;
         int owned = g_kots_base_side_mirror[owner] == 0u
             ? EF_S16(area + 0x10u) == 1
@@ -70,7 +70,7 @@ void check_base_contact_9114(void)
     }
     if (g_world_grid_mode != 0u)
         return;
-    EF_U16(0x00126518u) = 1u;
+    g_flight_finished = 1u;
     pack_runtime_position(-1, EF_S32(obj) >> 8, EF_S32(obj + 8u) >> 8, 0u);
     record_combat_result_10750(EF_S32(obj + 0x14u) >> 16, 1, 0x64);
 }

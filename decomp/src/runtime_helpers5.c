@@ -42,7 +42,7 @@ void reset_engine_e4264(void)
     update_ring_b3d74();
     guest_fn_cd7a0();
     guest_fn_b3fb0(0x00431ef0u, 0xff, 0xc8);
-    EF_U16(0x0015eea0u) = 0;
+    g_shape_count = 0;
     EF_U32(0x0015f938u) = 0;
     EF_U8(0x0015f930u) = 2;
 }
@@ -55,12 +55,12 @@ void merge_flag_fields_f8010(void)
     ef_addr32 object;
     uint8_t value;
 
-    if (EF_U8(0x0041f2e2u) != 2u)
+    if (g_gui_section != 2u)
         guest_fn_f6124();
-    object = EF_U32(0x0041ecccu);
+    object = g_gui_screen;
     low = (uint8_t)((EF_U8(0x0046438cu) & 3u) << 4);
     EF_U8(object + 0x1cu) = (uint8_t)((EF_U8(object + 0x1cu) & 0xcfu) | low);
-    high = (uint8_t)(((EF_U32(0x0046438cu) & 0xcu) >> 2) & 3u);
+    high = (uint8_t)(((g_cfg_value & 0xcu) >> 2) & 3u);
     high = (uint8_t)(high << 6);
     EF_U8(object + 0x1cu) = (uint8_t)((EF_U8(object + 0x1cu) & 0x3fu) | high);
     value = (uint8_t)((EF_U8(0x0041ec44u) & 0xcfu) | low);
@@ -72,7 +72,7 @@ uint32_t set_video_mode_fc600(uint32_t mode)
 {
     if ((query_video_mode_fc478(mode) & 0xffu) == 0)
         return 0;
-    if ((EF_U8(EF_U32(0x00164610u)) & 0x80u) != 0) {
+    if ((EF_U8(g_vesa_mode_info) & 0x80u) != 0) {
         EF_U32(0x00164634u) = 0x4f02u;
         EF_U32(0x00164628u) = mode | 0x4000u;
         guest_fn_8b8(0x10, 0x00164618u);
@@ -82,7 +82,7 @@ uint32_t set_video_mode_fc600(uint32_t mode)
     EF_U32(0x00164628u) = mode;
     EF_U32(0x00164634u) = 0x4f02u;
     guest_fn_8b8(0x10, 0x00164618u);
-    EF_U8(EF_U32(0x00164610u)) &= 0x7fu;
+    EF_U8(g_vesa_mode_info) &= 0x7fu;
     return (EF_U32(0x00164634u) & 0xffffu) == 0x4fu;
 }
 

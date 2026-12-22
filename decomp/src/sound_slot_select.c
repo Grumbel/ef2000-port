@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* The stack-call shim uses ECX for the target; expose its clobbers here. */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
@@ -15,22 +16,22 @@ void select_sound_slot_98050(uint8_t slot)
 {
     ef_addr32 record;
 
-    if (EF_U8(0x00420a72u) == 0u)
+    if (g_ui_status_flag_c == 0u)
         return;
-    if (EF_U8(0x00420a70u) != 1u)
+    if (g_sound_slot_mode != 1u)
         return;
     if (slot >= 4u)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x0018ad0cu, slot);
+        guest_callptr2_x(g_gui_error_hook, 0x0018ad0cu, slot);
     /* A returning error callback does not stop the unchecked selection. */
-    if (slot != EF_U8(0x0012dd0du)) {
+    if (slot != g_active_sound_slot) {
         reset_sound_slot_980e8(slot);
-        record = EF_U32(0x0012dd98u) + (uint32_t)slot * 13u;
+        record = g_sound_slot_records + (uint32_t)slot * 13u;
         if (register_trace_block_d5e0c(record) != 0u) {
-            EF_U8(0x00420a70u) = 0u;
-            EF_U8(0x00420a72u) = 0u;
+            g_sound_slot_mode = 0u;
+            g_ui_status_flag_c = 0u;
             rewrite_status_file_82e40();
         }
     }
-    EF_U8(0x0012dd0du) = slot;
-    EF_U8(0x0012dd0cu) = 1u;
+    g_active_sound_slot = slot;
+    g_sound_slot_selected = 1u;
 }

@@ -3,9 +3,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #if defined(__WATCOMC__)
-#include "ef_globals.h"
 
 static int32_t view_fistp_305e1(double value);
 #pragma aux view_fistp_305e1 = \
@@ -374,7 +374,7 @@ static void read_gen_sequences(ef_addr32 frame, ef_addr32 stream)
     handle = guest_fn_9ccb8(frame);
     EF_U32(frame + 0x84u) = handle;
     if (handle == UINT32_MAX) {
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x001827a8u, frame);
+        guest_callptr2_x(g_gui_error_hook, 0x001827a8u, frame);
         return;
     }
     stream = new_stream_9d114(handle);
@@ -483,7 +483,7 @@ void read_sequence_lists_prefix_2ff44(ef_addr32 frame)
     handle = guest_fn_9ccb8(frame);
     EF_U32(frame + 0x64u) = handle;
     if (handle == UINT32_MAX)
-        guest_callptr2_x(EF_U32(0x00132a74u), 0x00182724u, frame);
+        guest_callptr2_x(g_gui_error_hook, 0x00182724u, frame);
     stream = new_stream_9d114(handle);
     EF_U8(stream) = 0x63u;
     while (EF_U8(stream) != 0u && (int16_t)index < 20) {
@@ -549,13 +549,13 @@ void read_sequence_lists_prefix_2ff44(ef_addr32 frame)
     guest_tactcom_view_release_stream_9d088(stream);
     guest_tactcom_view_close_handle_9ce84(handle);
     EF_U8(0x0019e5e0u) = 1u;
-    EF_U8(0x0012db9eu) = 0x49u;
-    EF_U16(0x0019e543u) = UINT16_MAX;
+    g_scene_control_code = 0x49u;
+    g_key_view_preset_cursor = UINT16_MAX;
     EF_U8(0x0019e555u) = 1u;
-    EF_U8(0x0019e5e3u) = 0u;
-    EF_U8(0x0019e5dfu) = 0u;
-    EF_U8(0x001a53dcu) = 0u;
-    EF_U16(0x0019e5e5u) = EF_U16(0x001f71cau);
+    g_key_view_save_requested = 0u;
+    g_camera_view_keep_target_yaw = 0u;
+    g_ui_alternate_message = 0u;
+    EF_U16(0x0019e5e5u) = (uint16_t)g_watched_unit;
 }
 
 #endif

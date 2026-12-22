@@ -15,34 +15,34 @@ void update_mission_page_34f94(void)
     uint32_t kind;
 
     guest_fn_a4138_x();
-    if (EF_U8(0x0019f5aeu) != 0 && (guest_fn_a41dc_x() & 0xffu) == 1) {
-        EF_U8(0x0019f5aeu) = 0;
-        EF_U8(0x00125902u) = 1;
-        EF_U8(0x00125935u) = 1;
+    if (g_session_activity_flag != 0 && (guest_fn_a41dc_x() & 0xffu) == 1) {
+        g_session_activity_flag = 0;
+        g_network_service_clear_gate = 1;
+        g_socket_pending_ready = 1;
         guest_fn_33630();
-        EF_U8(0x0019f59bu) = EF_U8(0x001357b0u);
+        g_session_state_byte = EF_U8(0x001357b0u);
         guest_fn_a42c4_x();
     }
-    if (EF_U8(0x0013578cu) != 0 && EF_U8(0x00135798u) == 1) {
+    if (g_comms_initialized != 0 && g_comms_device_ready == 1) {
         guest_fn_a4030();
         guest_fn_34f30_x();
-        if (EF_U8(0x0019f59bu) != EF_U16(0x001357b0u))
+        if (g_session_state_byte != (uint16_t)g_dialog_active_index_count)
             guest_fn_33630();
-        if (EF_U8(0x001357c8u) != 0) {
-            now = guest_callptr0_ret_x(EF_U32(0x0015b620u));
+        if (g_device_event_mode != 0) {
+            now = guest_callptr0_ret_x(g_clock_callback);
             if (now - EF_U32(0x0019f334u) > 0x32u) {
                 guest_fn_a3f0c_x();
-                EF_U32(0x0019f334u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
+                EF_U32(0x0019f334u) = guest_callptr0_ret_x(g_clock_callback);
             }
         }
     }
-    if (EF_U8(0x0013578cu) == 0) {
-        EF_U8(0x0019f59bu) = 0xff;
-        if (EF_U8(0x0012598du) != EF_U8(0x0013578du)) {
+    if (g_comms_initialized == 0) {
+        g_session_state_byte = 0xff;
+        if (EF_U8(0x0012598du) != g_comms_initialize_gate) {
             guest_fn_33630();
-            EF_U8(0x0012598du) = EF_U8(0x0013578du);
+            EF_U8(0x0012598du) = g_comms_initialize_gate;
         }
-        if (EF_U8(0x0013578du) != 0) {
+        if (g_comms_initialize_gate != 0) {
             dlg = guest_fn_a46cc_x(0x00182f34u);
             guest_destroy_named_dialog(dlg);
             dlg = guest_fn_a46cc_x(0x00182d00u);
@@ -53,7 +53,7 @@ void update_mission_page_34f94(void)
             if (kind < 0x16u || kind > 0x17u) {
                 guest_fn_34b2c_x();
             } else if (kind == 0x17u) {
-                EF_U8(0x0019f5aeu) = 1;
+                g_session_activity_flag = 1;
                 dlg = guest_fn_a46cc_x(0x00182d00u);
                 guest_fn_33b5c_x(dlg);
                 dlg = guest_fn_a46cc_x(0x00182cd4u);
@@ -61,8 +61,8 @@ void update_mission_page_34f94(void)
             }
         }
     }
-    if (EF_U8(0x0013578du) != EF_U8(0x0019f59au)) {
-        EF_U8(0x0019f59au) = EF_U8(0x0013578du);
+    if (g_comms_initialize_gate != EF_U8(0x0019f59au)) {
+        EF_U8(0x0019f59au) = g_comms_initialize_gate;
         guest_fn_ac9e8();
     }
     if (EF_U8(0x0013583du) == 2) {

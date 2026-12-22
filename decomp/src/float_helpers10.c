@@ -20,7 +20,7 @@ double truncate_9d72c(double value)
 /* 0x6ebbc, 36 bytes. Store the wrapped difference of two angles scaled by a constant. */
 void store_scaled_angle_difference_6ebbc(void)
 {
-    EF_F64(0x001f6f60u) = wrap_angle_b42f0(EF_F64(0x001f70f8u) - EF_F64(0x001f7130u)) * EF_F64(0x001866f4u);
+    EF_F64(0x001f6f60u) = wrap_angle_b42f0(g_chase_heading - g_chase_heading_reference) * EF_F64(0x001866f4u);
 }
 
 /* 0x7b040, 76 bytes. Scale a 2D double point, look up the cell value and return it negated and scaled. */

@@ -34,27 +34,27 @@ void switch_player_mode_17f10(void)
 {
     int32_t kind;
 
-    if (EF_U8(0x00132ac2u) != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || EF_U16(0x00126516u) != 0)
+    if (g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0)
         return;
-    if (guest_fn_7489c(EF_S32(0x001f71c8u) >> 16) == 0)
+    if (guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16) == 0)
         return;
-    if (EF_U8(0x00132ac2u) != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || EF_U16(0x00126516u) != 0)
+    if (g_campaign_ended != 0 || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0)
         return;
     guest_fn_7eec4_w();
-    if ((EF_S32(EF_U32(0x001f71c4u) + 0x1d4u) >> 24) == 0x14)
-        EF_U8(EF_U32(0x001f71c4u) + 0x1d7u) = 0;
+    if ((EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24) == 0x14)
+        EF_U8(g_preview_fallback_owner + 0x1d7u) = 0;
     set_secondary_object_byte((uint8_t)guest_fn_85d00_w(1));
     EF_U8(0x00128168u) = 0;
-    if ((EF_S32(0x001a5a82u) >> 16) == 1 && (EF_S32(EF_U32(0x001f71c4u) + 0x1d4u) >> 24) == 0x13)
+    if ((EF_S32(0x001a5a82u) >> 16) == 1 && (EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24) == 0x13)
         set_secondary_object_byte((uint8_t)guest_fn_85d00_w(1));
-    kind = EF_S32(EF_U32(0x001f71c4u) + 0x1d4u) >> 24;
+    kind = EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24;
     if (kind == 0x14) {
-        EF_U8(0x00128162u) = 0;
+        g_key_bindings_ready = 0;
         return;
     }
     if (kind == 0x13)
         reset_ui_panel_selection();
-    EF_U8(0x00128162u) = 1;
-    EF_U8(0x0012814cu) = 3;
+    g_key_bindings_ready = 1;
+    g_cockpit_mode = 3;
     EF_U8(0x00128168u) = 0;
 }

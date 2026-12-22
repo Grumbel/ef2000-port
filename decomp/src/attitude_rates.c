@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -32,23 +33,23 @@ void integrate_attitude_d6090(void)
     double sec;
 
     if (EF_U8(PAUSED) == 0u && EF_U8(FROZEN) == 0u) {
-        EF_F64(0x00432320u) = EF_F64(0x004322a8u) * EF_F64(TIME_STEP) -
+        g_approach_aircraft_position[0] = EF_F64(0x004322a8u) * EF_F64(TIME_STEP) -
                               EF_F64(0x00432360u) * EF_F64(TIME_STEP) * EF_F64(TIME_STEP) * EF_F64(HALF) +
-                              EF_F64(0x00432320u);
-        EF_F64(0x00432328u) = EF_F64(0x004322b0u) * EF_F64(TIME_STEP) -
+                              g_approach_aircraft_position[0];
+        g_approach_aircraft_position[1] = EF_F64(0x004322b0u) * EF_F64(TIME_STEP) -
                               EF_F64(0x00432368u) * EF_F64(TIME_STEP) * EF_F64(TIME_STEP) * EF_F64(HALF) +
-                              EF_F64(0x00432328u);
-        EF_F64(0x00432330u) = EF_F64(0x004322b8u) * EF_F64(TIME_STEP) -
+                              g_approach_aircraft_position[1];
+        g_approach_aircraft_position[2] = g_approach_vertical_speed * EF_F64(TIME_STEP) -
                               EF_F64(0x00432370u) * EF_F64(TIME_STEP) * EF_F64(TIME_STEP) * EF_F64(HALF) +
-                              EF_F64(0x00432330u);
-        if (!(EF_F64(0x00432330u) >= EF_F64(RATE_FLOOR))) {
-            EF_U32(0x00432330u) = 0u;
-            EF_U32(0x00432334u) = 0xc0f86a00u;
+                              g_approach_aircraft_position[2];
+        if (!(g_approach_aircraft_position[2] >= EF_F64(RATE_FLOOR))) {
+            g_model_motion_seed[106] = 0u;
+            g_model_motion_seed[107] = 0xc0f86a00u;
         }
     }
-    rate[0] = EF_F64(0x00432338u) - EF_F64(0x00432398u) * EF_F64(TIME_STEP) * EF_F64(HALF);
-    rate[1] = EF_F64(0x00432340u) - EF_F64(0x004323a0u) * EF_F64(TIME_STEP) * EF_F64(HALF);
-    rate[2] = EF_F64(0x00432348u) - EF_F64(0x004323a8u) * EF_F64(TIME_STEP) * EF_F64(HALF);
+    rate[0] = g_control_roll_rate - EF_F64(0x00432398u) * EF_F64(TIME_STEP) * EF_F64(HALF);
+    rate[1] = g_control_pitch_rate - EF_F64(0x004323a0u) * EF_F64(TIME_STEP) * EF_F64(HALF);
+    rate[2] = g_control_yaw_rate - EF_F64(0x004323a8u) * EF_F64(TIME_STEP) * EF_F64(HALF);
     if (EF_U8(ATTITUDE_MODE) == 1u) {
         c = guest_fn_b45a2(EF_F64(0x004321f0u));
         s = guest_fn_b45ac(EF_F64(0x004321f0u));
@@ -61,17 +62,17 @@ void integrate_attitude_d6090(void)
         EF_F64(0x00432288u) = EF_F64(0x004321a0u) * EF_F64(TIME_STEP) + EF_F64(0x00432288u);
         EF_F64(0x00432220u) = EF_F64(TIME_STEP) * EF_F64(0x00432190u) + EF_F64(0x00432220u);
     } else {
-        s = guest_fn_b45ac(EF_F64(0x004321f8u));
-        c = guest_fn_b45a2(EF_F64(0x004321f8u));
-        sec = 1.0 / guest_fn_b45a2(EF_F64(0x00432298u));
+        s = guest_fn_b45ac(g_control_roll_angle);
+        c = guest_fn_b45a2(g_control_roll_angle);
+        sec = 1.0 / guest_fn_b45a2(g_control_pitch_angle);
         EF_F64(0x00432280u) = rate[1] * s * sec + rate[2] * c * sec;
         EF_F64(0x00432250u) = rate[1] * c - rate[2] * s;
-        t = guest_fn_b45fa(EF_F64(0x00432298u));
+        t = guest_fn_b45fa(g_control_pitch_angle);
         EF_F64(0x004322a0u) = rate[0] + rate[1] * s * t + rate[2] * c * t;
         if (EF_U8(FROZEN) == 0u) {
             EF_F64(0x00432230u) = EF_F64(0x00432280u) * EF_F64(TIME_STEP) + EF_F64(0x00432230u);
-            EF_F64(0x00432298u) = EF_F64(0x00432250u) * EF_F64(TIME_STEP) + EF_F64(0x00432298u);
-            EF_F64(0x004321f8u) = EF_F64(TIME_STEP) * EF_F64(0x004322a0u) + EF_F64(0x004321f8u);
+            g_control_pitch_angle = EF_F64(0x00432250u) * EF_F64(TIME_STEP) + g_control_pitch_angle;
+            g_control_roll_angle = EF_F64(TIME_STEP) * EF_F64(0x004322a0u) + g_control_roll_angle;
         }
     }
     update_mode_e9c00();

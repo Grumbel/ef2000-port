@@ -20,18 +20,18 @@ static void draw_hotspots_common(ef_addr32 head, ef_addr32 holder, uint32_t code
 
         if (EF_U8(node + 0xbu) != code)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0, EF_U8(node + 9u), head) != 0 && EF_U16(0x00126554u) != 0) {
-            pos = EF_U32(0x00126570u) + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1 - 2u + 2u));
+        if ((uint16_t)group_flag_positive_cc22c(0, EF_U8(node + 9u), head) != 0 && (uint16_t)g_map_show_nato != 0) {
+            pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1 - 2u + 2u));
             found = 1;
-        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(node + 9u), head) != 0 && EF_U16(0x00126556u) != 0) {
-            pos = EF_U32(0x00126570u) + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2 - 2u + 2u));
+        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(node + 9u), head) != 0 && (uint16_t)g_map_show_russian != 0) {
+            pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2 - 2u + 2u));
             found = 1;
-        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 9u), head) != 0 && EF_U16(0x00126558u) != 0) {
-            pos = EF_U32(0x00126570u) + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3 - 2u + 2u));
+        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 9u), head) != 0 && (uint16_t)g_map_show_neutral != 0) {
+            pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3 - 2u + 2u));
             found = 1;
         }
         if ((uint16_t)guest_fn_bc7ec(node) != 0) {
-            pos = EF_U32(0x00126570u) + (uint32_t)((int32_t)EF_S16(0x00134744u) * 0x280 + EF_S16(0x00134742u));
+            pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(0x00134744u) * 0x280 + EF_S16(0x00134742u));
             found = 1;
         }
         if (found == 0)
@@ -100,14 +100,14 @@ static void draw_extent_markers_common(ef_addr32 head, ef_addr32 holder, uint32_
 
         if (EF_U8(node + 0xau) != code)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0, EF_U8(node + 0xbu), head) != 0 && EF_U16(0x00126554u) != 0) {
-            pos = EF_U32(0x00126570u) + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1));
+        if ((uint16_t)group_flag_positive_cc22c(0, EF_U8(node + 0xbu), head) != 0 && (uint16_t)g_map_show_nato != 0) {
+            pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1));
             found = 1;
-        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(node + 0xbu), head) != 0 && EF_U16(0x00126556u) != 0) {
-            pos = EF_U32(0x00126570u) + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2));
+        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(node + 0xbu), head) != 0 && (uint16_t)g_map_show_russian != 0) {
+            pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2));
             found = 1;
-        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 0xbu), head) != 0 && EF_U16(0x00126558u) != 0) {
-            pos = EF_U32(0x00126570u) + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3));
+        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 0xbu), head) != 0 && (uint16_t)g_map_show_neutral != 0) {
+            pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3));
             found = 1;
         }
         if (found == 0)

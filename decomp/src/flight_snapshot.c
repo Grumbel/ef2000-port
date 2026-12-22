@@ -8,6 +8,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Copy a double through the x87 like the original (fld/fstp quiets a
  * signalling NaN; an integer copy would not). */
@@ -98,23 +99,23 @@ void record_flight_snapshot_791e0(void)
         else
             EF_U8(SNAP_ENGINE_FIRE) = EF_U8(ENGINE_FIRE);
         copy_double(0x004338e7u, 0x001a3138u);
-        EF_U8(0x004338e6u) = EF_U8(0x001a363cu);
+        EF_U8(0x004338e6u) = g_cockpit_view_target_mode;
         copy_double(0x004338efu, 0x001a3108u);
         for (i = 0; i < COUNT(control_dwords); ++i)
             EF_U32(control_dwords[i].dst) = EF_U32(control_dwords[i].src);
     }
     copy_double(0x00433921u, 0x001a3118u);
     EF_U16(0x00433840u) = EF_U16(0x001a5a84u);
-    EF_U32(0x00433919u) = 0u;
-    EF_U32(0x0043391du) = 0u;
+    g_reset_accumulator_c[0] = 0u;
+    g_reset_accumulator_c[1] = 0u;
     EF_U8(0x00433918u) = 1u;
     EF_U8(0x00433917u) = 1u;
     EF_U8(0x00433939u) = 0u;
     copy_double(0x00433931u, 0x001a3128u);
     EF_U8(0x00433972u) = EF_U8(0x001a363au);
     copy_double(0x004338d1u, 0x0012653cu);
-    EF_U8(0x00433973u) = EF_U8(0x001972efu);
-    EF_U8(0x00433974u) = EF_U8(0x00127da8u);
+    EF_U8(0x00433973u) = g_base_contact_blocked;
+    EF_U8(0x00433974u) = g_linked_session;
     copy_double(0x00433881u, 0x001a2eb0u);
     for (i = 0; i < COUNT(accumulators); ++i) {
         copy_double(accumulators[i].dst, accumulators[i].src);

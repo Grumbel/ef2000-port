@@ -29,7 +29,7 @@ void apply_tactical_code_509bc(ef_addr32 record)
 /* 0x3dbf0, 189 bytes. Flag the player unit as out of the map when its cell leaves the valid range. */
 void check_unit_leaves_map_3dbf0(void)
 {
-    int32_t id = EF_S32(0x001f71c8u) >> 16;
+    int32_t id = (int32_t)g_grid_secondary_selector >> 16;
     int16_t x;
     int16_t y;
 
@@ -37,21 +37,21 @@ void check_unit_leaves_map_3dbf0(void)
         return;
     if (guest_fn_7489c(id) == 0)
         return;
-    x = (int16_t)(EF_S32(0x001a5becu) >> 11);
-    y = (int16_t)(EF_S32(0x001a5be8u) >> 11);
+    x = (int16_t)(g_player_x >> 11);
+    y = (int16_t)(g_player_y >> 11);
     if (x <= 0x18d && y <= 0x18d && x >= 2 && y >= 2)
         return;
-    if (EF_U8(0x001a3647u) != 0)
-        EF_U8(0x001a3647u) = 0;
+    if (g_control_damping != 0)
+        g_control_damping = 0;
     configure_navigation_record(0x00130e15u);
     if (x < 0x18e && y < 0x18e && x >= 1 && y >= 1)
         return;
     EF_U8(0x001a3623u) = 1;
-    if (EF_U8(0x00127da9u) != 0) {
+    if (g_world_grid_mode != 0) {
         configure_scene_feature(0xff);
         return;
     }
-    EF_U16(0x00126518u) = 1;
+    g_flight_finished = 1;
 }
 
 /* 0x7a9bc, 111 bytes. Replay the 400x400 byte-pair grid through the plane source when it is enabled. */
@@ -66,8 +66,8 @@ void replay_plane_grid_7a9bc(void)
     create_state_file_a1b54(0x001f8db0u, 2);
     for (x = 0; x < 0x190; x++) {
         for (off = 0; off != 0x27100; off += 0x190) {
-            uint32_t hi = EF_U8(EF_U32(0x001f8eb4u) + (uint32_t)off + (uint32_t)x);
-            uint32_t lo = EF_U8(EF_U32(0x001f8eb8u) + (uint32_t)off + (uint32_t)x);
+            uint32_t hi = EF_U8(g_active_plane_high + (uint32_t)off + (uint32_t)x);
+            uint32_t lo = EF_U8(g_active_plane_low + (uint32_t)off + (uint32_t)x);
             uint32_t v = (hi << 8) | lo;
 
             if ((uint16_t)v != 0xffffu)
@@ -80,10 +80,10 @@ void replay_plane_grid_7a9bc(void)
 /* 0x5a998, 117 bytes. Draw the tactical coordinates of the player unit from the current table row. */
 void draw_player_coordinates_5a998(void)
 {
-    ef_addr32 row = 0x00128170u + (uint32_t)EF_U8(0x001a6d1bu) * 15u;
+    ef_addr32 row = 0x00128170u + (uint32_t)g_tactical_layout_index * 15u;
     int16_t x = (int16_t)EF_U16(row);
     int32_t y = ((EF_S32(row + 4u) >> 16) * 3) / 6;
-    ef_addr32 obj = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 obj = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
 
     if (obj == 0)
         return;

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x33c64, 346 bytes. EAX=root; jump table maps driver modes 0..4.
  * Unsupported modes still update the name and host-status fields. */
@@ -18,13 +19,13 @@ void initialize_players_window_33c64(ef_addr32 root)
     apply_a4b80_a4db0(0x00182ce4u);
     apply_a4b80_a4db0(0x00182cf4u);
     apply_a4b80_a4db0(0x00182d00u);
-    if (EF_U8(0x001357bau) == 0) {
+    if (g_network_player_fields_enabled == 0) {
         show_widget_a7588(status, 0);
         show_widget_a7588(name, 0);
         show_widget_a7588(driver, 0);
         return;
     }
-    switch (EF_U8(0x0013579au)) {
+    switch (g_network_driver_mode) {
     case 0:
         apply_a4cb4_a4d90(0x00182cc8u);
         text = 0x00182d0cu;
@@ -36,7 +37,7 @@ void initialize_players_window_33c64(ef_addr32 root)
     case 2:
         apply_a4cb4_a4d90(0x00182cd4u);
         apply_a4cb4_a4d90(0x00182ce4u);
-        if (EF_U8(0x0013578du) != 0)
+        if (g_comms_initialize_gate != 0)
             apply_a4cb4_a4d90(0x00182d00u);
         text = 0x00182d18u;
         break;
@@ -53,5 +54,5 @@ void initialize_players_window_33c64(ef_addr32 root)
     show_widget_a7588(driver, text);
 update_name:
     show_widget_a7588(name, 0x0013579bu);
-    show_widget_a7588(status, EF_U8(0x001357c8u) != 0 ? 0x00130268u : 0x0013026bu);
+    show_widget_a7588(status, g_device_event_mode != 0 ? 0x00130268u : 0x0013026bu);
 }

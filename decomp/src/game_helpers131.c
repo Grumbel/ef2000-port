@@ -152,8 +152,8 @@ void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count)
     while (count > 0) {
         guest_fn_e9a24(len, src, dst);
         count--;
-        src += EF_U32(0x001631f4u);
-        dst += EF_U32(0x001631f4u);
+        src += g_small_glyph_stride;
+        dst += g_small_glyph_stride;
     }
 }
 
@@ -161,7 +161,7 @@ void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count)
 void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count)
 {
     uint32_t offset = EF_U32(0x00163200u + idx * 4u) + x;
-    copy_rows_109dd0(EF_U32(0x0015b754u) + offset, guest_fn_c382c() + offset, len, count);
+    copy_rows_109dd0(g_raster_framebuffer + offset, guest_fn_c382c() + offset, len, count);
 }
 
 #ifdef EF_DECOMP_NATIVE

@@ -10,13 +10,13 @@
 /* 0x10710, 61 bytes. Store six parameters in the 0x197c24 block and mark it valid. */
 void store_params_10710(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint16_t stack_e, uint8_t stack_f)
 {
-    EF_U16(0x00197c28u) = a;
-    EF_U16(0x00197c2au) = b;
-    EF_U16(0x00197c26u) = stack_e;
-    EF_U16(0x00197c2cu) = c;
-    EF_U8(0x00121ec6u) = 1;
-    EF_U16(0x00197c24u) = d;
-    EF_U8(0x00197c2eu) = stack_f;
+    g_packet_2b_word = a;
+    g_runtime_coarse_x = b;
+    g_runtime_residual_y = stack_e;
+    g_runtime_coarse_y = c;
+    g_runtime_coordinate_latch = 1;
+    g_runtime_residual_x = d;
+    g_packet_2b_byte = stack_f;
 }
 
 /* 0xa5b1c, 60 bytes. Store four parameters in a widget and redraw it when visible. */
@@ -28,7 +28,7 @@ void set_widget_params_a5b1c(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t 
     EF_U16(widget + 0x99u) = b;
     EF_U16(widget + 0x9du) = stack_d;
     EF_U16(widget + 0x9bu) = c;
-    if ((EF_U8(widget + 0x3bu) & 4u) && EF_U8(0x0013727du) != 0)
+    if ((EF_U8(widget + 0x3bu) & 4u) && g_title_redraw_pending != 0)
         guest_fn_a6038();
 }
 

@@ -56,7 +56,7 @@ void send_channel_volumes_112bd8(ef_addr32 player)
  * registered since entry, run the pending callbacks and wait until no mouse button is held. */
 void run_page_callbacks_ac240(ef_addr32 name, uint8_t flag)
 {
-    uint16_t record = EF_U16(0x0041eeccu);
+    uint16_t record = g_registered_callback_count;
     uint16_t i = 0u;
 
     fill_bytes_b3fb0(0x0041e8d0u, 0u, 0x90u);
@@ -68,7 +68,7 @@ void run_page_callbacks_ac240(ef_addr32 name, uint8_t flag)
         ++i;
         add_recent_file_ac2e4(entry, 0u);
     }
-    for (; record < EF_U16(0x0041eeccu); ++record) {
+    for (; record < g_registered_callback_count; ++record) {
         uint32_t offset = (uint32_t)record * 0x15u;
 
         if (EF_U32(0x0041e969u + offset) != 0u)

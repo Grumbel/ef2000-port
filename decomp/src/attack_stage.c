@@ -65,7 +65,7 @@ void run_attack_stage_25c98(uint8_t side)
     target = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET));
     if (target == 0u)
         return;
-    if (EF_U16(0x001f71cau) != EF_U16(g_current_object + OBJECT_TARGET)) {
+    if ((uint16_t)g_watched_unit != EF_U16(g_current_object + OBJECT_TARGET)) {
         if ((EF_U8(g_current_object + OBJECT_MODE) == 7u && EF_U8(target + OBJECT_MODE) != 6u) ||
             (EF_U8(g_current_object + OBJECT_MODE) == 6u && EF_U8(target + OBJECT_MODE) != 7u) ||
             (EF_U8(target + OBJECT_FLAGS) & 0x0eu) != 0u)
@@ -84,7 +84,7 @@ void run_attack_stage_25c98(uint8_t side)
         break;
     case 2:
         select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
-        EF_F64(0x001f7100u) = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
+        g_chase_distance = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
         EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
         EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
         if (!(EF_F64(g_current_object + OBJECT_CLOSING) > 0.01))
@@ -104,17 +104,17 @@ void run_attack_stage_25c98(uint8_t side)
         HEADING = wrap_angle_b42f0(HEADING);
         EF_U32(0x001f7088u) = EF_U32(0x001f7030u);
         EF_U32(0x001f708cu) = EF_U32(0x001f7034u);
-        limit = EF_F64(0x001284d4u) + -200.0;
+        limit = g_pursuit_ground_height + -200.0;
         if (HEIGHT > limit)
             HEIGHT = limit;
-        EF_F64(0x001f7050u) = EF_F64(0x001f7058u) * 3.0 + EF_F64(0x001f6ff8u) + 1.0;
-        if (0.0 > EF_F64(0x001f7050u))
-            EF_F64(0x001f7050u) = 3.0;
+        g_chase_shake = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
+        if (0.0 > g_chase_shake)
+            g_chase_shake = 3.0;
         update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, RANGE);
         guest_fn_24f24_x();
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();
-        if (!(indexed_object_distance(CURRENT_INDEX, EF_S16(g_current_object + OBJECT_TARGET)) > EF_F64(0x001f7000u)))
+        if (!(indexed_object_distance(CURRENT_INDEX, EF_S16(g_current_object + OBJECT_TARGET)) > g_target_route_range))
             break;
         EF_U16(SAVED_SLOT) = EF_U16(g_current_object + OBJECT_SLOT);
         dispatch_event(0x22u);

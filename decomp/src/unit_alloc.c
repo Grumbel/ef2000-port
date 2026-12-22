@@ -105,7 +105,7 @@ int32_t allocate_unit_slot_8c0f0(ef_addr32 template_unit)
 		else
 			fill_bytes_b3fb0(unit, 0, UNIT_RECORD_SIZE);
 		reset_unit_record(unit);
-		UNIT_SERIAL += (EF_S16(0x002119f4u) == RESERVED_SLOT) ? 2u : 1u;
+		UNIT_SERIAL += (g_indexed_object_count == RESERVED_SLOT) ? 2u : 1u;
 		return slot;
 	}
 	return -1;

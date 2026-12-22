@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -64,7 +65,7 @@ void restore_flight_state_e740c(void)
     update_mode_e9c00();
     EF_F64(0x004322a8u) = EF_F64(0x00464480u) * EF_F64(SAVED_ACCEL_SCALE);
     EF_F64(0x004322b0u) = EF_F64(0x00464498u) * EF_F64(SAVED_ACCEL_SCALE);
-    EF_F64(0x004322b8u) = EF_F64(0x004644b0u) * EF_F64(SAVED_ACCEL_SCALE);
+    g_approach_vertical_speed = EF_F64(0x004644b0u) * EF_F64(SAVED_ACCEL_SCALE);
     if (EF_U8(SAVED_TRIMMED) != 0u) {
         speed = EF_F64(SAVED_TRIM_SPEED);
         negated = -EF_F64(0x00433361u);
@@ -73,13 +74,13 @@ void restore_flight_state_e740c(void)
         lift = weight * speed * inverse;
         drag = EF_F64(0x00433371u) - lift / EF_F64(0x004324d8u) * EF_F64(HALF);
         residual = EF_F64(0x00433320u) - (weight - lift) / EF_F64(0x004324d0u);
-        EF_F64(0x00432330u) = EF_F64(0x00432240u) - (drag + negated * ((residual - drag) * inverse));
-        EF_U8(0x0043398cu) = 1u;
+        g_approach_aircraft_position[2] = EF_F64(0x00432240u) - (drag + negated * ((residual - drag) * inverse));
+        g_model_mode_flags[15] = 1u;
     }
     set_double(0x00432338u, 0u);
     set_double(0x00432340u, 0u);
     set_double(0x00432348u, 0u);
-    if (EF_U8(0x0043397cu) != 0u)
+    if (g_control_height_limit_enabled != 0u)
         set_double(0x004327e0u, 0u);
     copy_double(0x004321b0u, 0x00432320u);
     set_double(0x004327f8u, 0u);
@@ -96,9 +97,9 @@ void restore_flight_state_e740c(void)
     set_double(0x00432c48u, 0u);
     set_double(0x00432820u, 0x3ff00000u);
     copy_double(0x004321b8u, 0x00432328u);
-    EF_U8(0x00433991u) = 0u;
+    g_sink_warning_active = 0u;
     copy_double(0x004321c0u, 0x00432330u);
-    EF_U8(0x00433994u) = EF_U8(SAVED_FLAPS);
-    EF_U8(0x00433979u) = 0u;
-    EF_U8(0x00433976u) = 0u;
+    g_model_mode_flags[23] = EF_U8(SAVED_FLAPS);
+    g_approach_control_enabled = 0u;
+    g_approach_mode = 0u;
 }

@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_environment_090.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 void env_load_missile_palette_da7fc(void)
 {
@@ -39,7 +40,7 @@ static void parse_map_filename(ef_addr32 destination, ef_addr32 missing_message)
     ef_addr32 filename = ef_guest_address(name);
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
     if (strlen_ds(filename) == 0u)
-        guest_callptr1_x(EF_U32(0x132a74u), missing_message);
+        guest_callptr1_x(g_gui_error_hook, missing_message);
     copy_string_9d749(destination, filename);
     strcat_9ca57(destination, 0x190118u);
 }
@@ -59,9 +60,9 @@ void env_mmap_name_daa5c(void)
     guest_fn_df26f_x(env_take_line_090(), 0x190120u,
                      (uintptr_t)&index, (uintptr_t)name);
     if (strlen_ds(filename) == 0u)
-        guest_callptr1_x(EF_U32(0x132a74u), 0x190128u);
+        guest_callptr1_x(g_gui_error_hook, 0x190128u);
     if (index < 0 || index >= 5)
-        guest_callptr2_x(EF_U32(0x132a74u), 0x190168u, (uint32_t)(int32_t)index);
+        guest_callptr2_x(g_gui_error_hook, 0x190168u, (uint32_t)(int32_t)index);
     destination = 0x425bf0u + (uint32_t)(int32_t)index * 25u;
     copy_string_9d749(destination, filename);
     strcat_9ca57(destination, 0x190118u);
@@ -114,8 +115,8 @@ void env_set_flak_count_db1c4(void)
 void env_load_flak_db21c(void)
 {
     guest_fn_df26f_x(env_take_line_090(), 0x1902d8u, (uintptr_t)0x425afcu);
-    if (EF_S32(0x425ae4u) > 20)
-        guest_callptr1_x(EF_U32(0x132a74u), 0x1902dcu);
+    if (g_crater_type_count > 20)
+        guest_callptr1_x(g_gui_error_hook, 0x1902dcu);
     clear_dwords_19bb38();
 }
 
@@ -125,14 +126,14 @@ void env_cloud_fade_db420(void)
     ef_addr32 line;
     uint32_t index;
 
-    if (EF_S32(0x15bb60u) == 20)
-        guest_callptr1_x(EF_U32(0x132a74u), 0x190334u);
+    if (g_sun_texture_count == 20)
+        guest_callptr1_x(g_gui_error_hook, 0x190334u);
     line = env_take_line_090();
-    entry = 0x421590u + EF_U32(0x15bb60u) * 20u;
+    entry = 0x421590u + (uint32_t)g_sun_texture_count * 20u;
     guest_fn_df26f_x(line, 0x19034cu, (uintptr_t)(entry + 16u), (uintptr_t)entry,
                      (uintptr_t)(entry + 4u), (uintptr_t)(entry + 8u),
                      (uintptr_t)(entry + 12u));
-    index = EF_U32(0x15bb60u);
-    EF_U32(0x15bb60u) = index + 1u;
+    index = (uint32_t)g_sun_texture_count;
+    g_sun_texture_count = index + 1u;
     --EF_U32(0x4215a0u + index * 20u);
 }

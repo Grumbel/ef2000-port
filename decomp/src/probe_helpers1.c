@@ -30,24 +30,24 @@ uint32_t probe_service_d9b30(void)
 /* 0xe9ac0, 117 bytes. Run the probe selected by the state word at 0x464472 (1, 2 or 3), print a message when it reports failure, and return the state. */
 uint32_t run_probe_e9ac0(void)
 {
-    uint32_t state = EF_U16(0x00464472u);
+    uint32_t state = g_tactcom_hardware_mode;
     switch (state) {
     case 1:
         if ((uint16_t)probe_service_d9b30() == 0u)
-            guest_callptr1_x(EF_U32(0x00132a74u), 0x001913fcu);
+            guest_callptr1_x(g_gui_error_hook, 0x001913fcu);
         break;
     case 2:
         if ((uint16_t)open_stream_formats_d9c30() == 0u)
-            guest_callptr2_x(EF_U32(0x00132a74u), 0x00191428u, (uint32_t)EF_S16(0x00464470u));
+            guest_callptr2_x(g_gui_error_hook, 0x00191428u, (uint32_t)(int16_t)g_vrhelmet_mode);
         break;
     case 3:
         if ((uint16_t)return_zero_10d9e0() == 0u)
-            guest_callptr2_x(EF_U32(0x00132a74u), 0x0019145cu, (uint32_t)EF_S16(0x00464470u));
+            guest_callptr2_x(g_gui_error_hook, 0x0019145cu, (uint32_t)(int16_t)g_vrhelmet_mode);
         break;
     default:
         break;
     }
-    return EF_U16(0x00464472u);
+    return g_tactcom_hardware_mode;
 }
 
 /* 0x1e214, 117 bytes. For an open entry, rotate the query point (x, y, z) by the entry's orientation (0..3) and walk the script cursor until one of its boxes contains the point (1) or the entries run out (0). */

@@ -57,7 +57,7 @@ static void turn_away(uint8_t side)
 		HEADING += -2.3561944902;
 	EF_U32(0x001f7088u) = EF_U32(0x001f7030u);
 	EF_U32(0x001f708cu) = EF_U32(0x001f7034u);
-	limit = EF_F64(0x001284d4u) + -200.0;
+	limit = g_pursuit_ground_height + -200.0;
 	if (HEIGHT > limit)
 		HEIGHT = limit;
 }
@@ -84,7 +84,7 @@ void run_break_stage_257d0(uint8_t side)
 	case 1: {
 		ef_addr32 leader;
 
-		if (EF_U16(0x001f71cau) == EF_U16(g_current_object + OBJECT_TARGET))
+		if ((uint16_t)g_watched_unit == EF_U16(g_current_object + OBJECT_TARGET))
 			raise_event(side == 1u ? 0x1c : 0x1d);
 		leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
 		if (leader == 0u && guest_fn_6aeb4(CURRENT_INDEX) == 0u)
@@ -96,7 +96,7 @@ void run_break_stage_257d0(uint8_t side)
 	}
 	case 2:
 		select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
-		EF_F64(0x001f7100u) = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
+		g_chase_distance = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
 		EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
 		EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
 		if (!(EF_F64(g_current_object + OBJECT_CLOSING) > 0.18))
@@ -107,10 +107,10 @@ void run_break_stage_257d0(uint8_t side)
 			EF_U8(g_current_object + OBJECT_STAGE)++;
 		break;
 	case 3:
-		EF_F64(0x001f7068u) =
+		g_pursuit_skill_weight =
 		    guest_fn_dcb96_x(-distance_2d_b415c(g_current_object + OBJECT_POSITION, 0x001f7020u) * 0.0025);
 		turn_away(side);
-		shake = EF_F64(0x001f7058u) * 3.0 + EF_F64(0x001f6ff8u) + 1.0;
+		shake = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
 		g_chase_shake = shake;
 		if (0.0 > g_chase_shake)
 			g_chase_shake = 3.0;
@@ -118,7 +118,7 @@ void run_break_stage_257d0(uint8_t side)
 		guest_fn_24f24_x();
 		if (check_current_object_relation() != 0u) {
 			sync_current_object_slot();
-		} else if (!(abs_double_b427c(EF_F64(0x001f7130u) - HEADING) >= 0.3490658504)) {
+		} else if (!(abs_double_b427c(g_chase_heading_reference - HEADING) >= 0.3490658504)) {
 			raise_selected_event(0x20);
 			update_current_mode_2546c();
 		}

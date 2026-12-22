@@ -131,9 +131,9 @@ void draw_widget_a6d00(ef_addr32 widget)
                     draw_background(widget, EF_U32(widget + W_BACKGROUND));
                 break;
             case 2:
-                fill_rect_clipped_c91c8(hot_byte(widget, W_FILL), EF_U16(0x0041ec08u), EF_U16(0x0041ec0au),
-                                        (uint16_t)(EF_U16(0x0041ec08u) + EF_U16(0x0041ec0cu)),
-                                        (uint16_t)(EF_U16(0x0041ec0au) + EF_U16(0x0041ec0eu)));
+                fill_rect_clipped_c91c8(hot_byte(widget, W_FILL), (uint16_t)g_element_clip_x, (uint16_t)g_element_clip_y,
+                                        (uint16_t)((uint16_t)g_element_clip_x + (uint16_t)g_element_clip_w),
+                                        (uint16_t)((uint16_t)g_element_clip_y + (uint16_t)g_element_clip_h));
                 break;
             case 4:
                 if (EF_U32(widget + W_BACKGROUND) != 0u)

@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define TARGET_COUNT 0x28
 #define TARGET_BASE 0x00211af0u
@@ -32,7 +33,7 @@ void move_targets_90c6c(void)
 {
     int16_t i;
 
-    if (EF_U8(0x00125847u) == 0)
+    if (g_tactical_action_enabled == 0)
         return;
     for (i = 0; i < TARGET_COUNT; i++) {
         int32_t ticks;
@@ -41,9 +42,9 @@ void move_targets_90c6c(void)
 
         if ((T8(i, 0x24u) & 2u) != 0 || (T8(i, 0x24u) & 1u) != 0)
             continue;
-        if (T16(i, 0x18u) != (uint16_t)EF_U8(0x001a666bu))
+        if (T16(i, 0x18u) != (uint16_t)g_world_grid_marker)
             continue;
-        ticks = (int32_t)EF_U16(0x00127d92u);
+        ticks = (int32_t)g_simulation_tick_step;
         T32(i, 0u) += T32(i, 0x26u) * ticks / 50;
         T32(i, 4u) += T32(i, 0x12u) * ticks / 50;
         T32(i, 8u) += T32(i, 0x2au) * ticks / 50;
@@ -70,7 +71,7 @@ void move_targets_90c6c(void)
         }
         if ((int16_t)T16(i, 0x22u) > 0) {
             int32_t fuse = (int16_t)T16(i, 0x22u);
-            int32_t step = (int32_t)EF_U16(0x00127d92u);
+            int32_t step = (int32_t)g_simulation_tick_step;
 
             if (fuse - step < 0)
                 step = fuse;
@@ -96,7 +97,7 @@ void move_targets_90c6c(void)
             }
             T8(i, 0x24u) |= 1u;
         }
-        if (EF_U8(0x00127da9u) != 0)
+        if (g_world_grid_mode != 0)
             send_table_entry_573d0(i, 0);
     }
 }

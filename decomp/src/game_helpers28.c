@@ -10,7 +10,7 @@
 /* 0x56ba8, 52 bytes. True when every ready word in table 0x1a5dd0 is nonzero. */
 uint8_t all_ready_56ba8(void)
 {
-    int16_t count = (int16_t)EF_U16(0x001357b0u);
+    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
     int16_t i;
 
     for (i = 0; i < count; i++) {
@@ -49,7 +49,7 @@ void forward_slot_message_56f30(ef_addr32 message)
 /* 0x56ffc, 52 bytes. True when every ready word in table 0x1a5de0 is nonzero. */
 uint8_t all_ready_56ffc(void)
 {
-    int16_t count = (int16_t)EF_U16(0x001357b0u);
+    int16_t count = (int16_t)(uint16_t)g_dialog_active_index_count;
     int16_t i;
 
     for (i = 0; i < count; i++) {
@@ -69,7 +69,7 @@ void mark_ready_570fc(ef_addr32 message)
 void count_and_forward_577e8(ef_addr32 message)
 {
     if (EF_U8(message + 3u) == 0 && EF_U8(message + 4u) == 0 && EF_U8(message + 5u) == 0) {
-        uint8_t owner = EF_U8(0x001a666bu);
+        uint8_t owner = g_world_grid_marker;
 
         if (owner == EF_U8(message + 1u) && owner < 8)
             EF_U16(0x001a6388u + (uint32_t)owner * 2u) = (uint16_t)(EF_U16(0x001a6388u + (uint32_t)owner * 2u) + 1u);
@@ -84,14 +84,14 @@ void push_history_6319c(uint16_t value)
 
     if (count < 0x64) {
         EF_U16(0x001a78e0u + (uint32_t)(count * 2)) = value;
-        EF_U16(0x001a81b0u) = (uint16_t)(EF_U16(0x001a81b0u) + 1u);
+        g_round_robin_count = (uint16_t)((uint16_t)g_round_robin_count + 1u);
     }
 }
 
 /* 0x631fc, 45 bytes. True when a value is present in the history ring. */
 uint8_t history_contains_631fc(uint16_t value)
 {
-    uint16_t i = EF_U16(0x001a81b0u);
+    uint16_t i = (uint16_t)g_round_robin_count;
     uint8_t found = 0;
 
     if (i != 0) {
@@ -117,7 +117,7 @@ void set_owner_name_789d0(uint8_t owner, ef_addr32 name)
     uint32_t index = owner;
     uint32_t offset;
 
-    if (owner > EF_U8(0x001a666bu))
+    if (owner > g_world_grid_marker)
         index = (uint8_t)(owner - 1u);
     offset = index * 122u;
     copy_string_9d749(0x001f8930u + offset, name);
@@ -151,7 +151,7 @@ uint32_t step_generator_a45b3(void)
 /* 0xa4640, 53 bytes. Find a word in the 0x41eda8 id table; returns its index, or a cleared low byte. */
 uint32_t find_id_a4640(uint16_t id)
 {
-    uint16_t count = EF_U16(0x0041eed8u);
+    uint16_t count = g_ui_state_word_41eed8;
     uint16_t i = 0;
 
     while (i < count) {

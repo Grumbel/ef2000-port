@@ -103,5 +103,5 @@ uint16_t prompt_name_27fec(ef_addr32 key, ef_addr32 fallback, int32_t row, int32
     select_buffer_146e40();
     draw_centred(y, text);
     leave_scroll_mode_c39ac();
-    return EF_U8(0x0041f7adu) != 0;
+    return g_keyboard_held_keys[29] != 0;
 }

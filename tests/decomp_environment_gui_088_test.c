@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "decomp_ram_globals.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -11,7 +12,18 @@
 #include <stdio.h>
 #include <string.h>
 
-static uint8_t ram[0x500000];
+static uint8_t __attribute__((used)) ram[0x500000];
+RAM_GLOBAL(g_difficulty_row_pool, 0x121e40);
+RAM_GLOBAL(g_arcade_mission, 0x121e46);
+RAM_GLOBAL(g_map_zoom_mode, 0x121e8e);
+RAM_GLOBAL(g_target_view_mode, 0x121e95);
+RAM_GLOBAL(g_gui_error_hook, 0x132a74);
+RAM_GLOBAL(g_campaign_render_flags, 0x159130);
+RAM_GLOBAL(g_view_marker_enabled, 0x15bb5f);
+RAM_GLOBAL(g_war_minute, 0x1a4ba0);
+RAM_GLOBAL(g_war_hour, 0x1a4ba2);
+RAM_GLOBAL(g_environment_view_flags, 0x425bc4);
+RAM_GLOBAL(g_horizon_fixed, 0x425c86);
 struct Call { uint32_t target, eax, edx, ebx; };
 static struct Call calls[40];
 static unsigned call_count, report_count, compare_count, rebuild_count;

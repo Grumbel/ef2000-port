@@ -317,57 +317,57 @@ ef_addr32 list_nth_word(uint16_t index, ef_addr32 head)
 /* 0xc3834, 27 bytes. 0xe9a24(dword 0x164600, dword 0x15b754, dword 0x146e40). */
 void call_e9a24_c3834(void)
 {
-    guest_fn_e9a24(EF_U32(0x00164600u), EF_U32(0x0015b754u), EF_U32(0x00146e40u));
+    guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, EF_U32(0x00146e40u));
 }
 
 /* 0xc3850, 27 bytes. 0xe9a24(dword 0x164600, dword 0x15b754, dword 0x146e44). */
 void call_e9a24_c3850(void)
 {
-    guest_fn_e9a24(EF_U32(0x00164600u), EF_U32(0x0015b754u), EF_U32(0x00146e44u));
+    guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, EF_U32(0x00146e44u));
 }
 
 /* 0xc386c, 27 bytes. 0xe9a24(dword 0x164600, dword 0x146e40, dword 0x15b754). */
 void call_e9a24_c386c(void)
 {
-    guest_fn_e9a24(EF_U32(0x00164600u), EF_U32(0x00146e40u), EF_U32(0x0015b754u));
+    guest_fn_e9a24(g_video_frame_bytes, EF_U32(0x00146e40u), g_raster_framebuffer);
 }
 
 /* 0xc3888, 27 bytes. 0xe9a24(dword 0x164600, dword 0x146e44, dword 0x15b754). */
 void call_e9a24_c3888(void)
 {
-    guest_fn_e9a24(EF_U32(0x00164600u), EF_U32(0x00146e44u), EF_U32(0x0015b754u));
+    guest_fn_e9a24(g_video_frame_bytes, EF_U32(0x00146e44u), g_raster_framebuffer);
 }
 
 /* 0xc38a4, 18 bytes. Tail-call 0xb3fb0(dword 0x146e40, 0, dword 0x164600). */
 void clear_buffer_c38a4(void)
 {
-    guest_fn_b3fb0(EF_U32(0x00146e40u), 0, EF_U32(0x00164600u));
+    guest_fn_b3fb0(EF_U32(0x00146e40u), 0, g_video_frame_bytes);
 }
 
 /* 0xc3974, 11 bytes. Dword 0x15b754 = dword 0x146e40. */
 void select_buffer_146e40(void)
 {
-    EF_U32(0x0015b754u) = EF_U32(0x00146e40u);
+    g_raster_framebuffer = EF_U32(0x00146e40u);
 }
 
 /* 0xc3980, 11 bytes. Dword 0x15b754 = dword 0x146e44. */
 void select_buffer_146e44(void)
 {
-    EF_U32(0x0015b754u) = EF_U32(0x00146e44u);
+    g_raster_framebuffer = EF_U32(0x00146e44u);
 }
 
 /* 0xc3990, 11 bytes. Dword 0x15b754 = dword 0x15b758. */
 void select_buffer_15b758(void)
 {
-    EF_U32(0x0015b754u) = EF_U32(0x0015b758u);
+    g_raster_framebuffer = g_video_frame_buffer;
 }
 
 /* 0xc399c, 16 bytes. Dwords 0x15b754 and 0x146e4c = dword 0x15b758. */
 void select_buffer_15b758_both(void)
 {
-    uint32_t value = EF_U32(0x0015b758u);
-    EF_U32(0x0015b754u) = value;
-    EF_U32(0x00146e4cu) = value;
+    uint32_t value = g_video_frame_buffer;
+    g_raster_framebuffer = value;
+    g_video_frame_target = value;
 }
 
 /* 0xc3a28, 29 bytes. When dword 0x146e40 is set, replace it with dword
@@ -376,8 +376,8 @@ void swap_buffers_c3a28(void)
 {
     uint32_t old = EF_U32(0x00146e40u);
     if (old != 0) {
-        EF_U32(0x00146e40u) = EF_U32(0x0015b758u);
-        EF_U32(0x0015b758u) = old;
+        EF_U32(0x00146e40u) = g_video_frame_buffer;
+        g_video_frame_buffer = old;
     }
 }
 
@@ -385,17 +385,17 @@ void swap_buffers_c3a28(void)
  * release it through 0xc3f80 and clear it. */
 void release_buffer_c3a48(void)
 {
-    uint32_t buffer = EF_U32(0x0015b758u);
-    if (buffer != 0 && EF_U8(0x00146e4au) == 0) {
+    uint32_t buffer = g_video_frame_buffer;
+    if (buffer != 0 && g_video_direct_render == 0) {
         guest_fn_c3f80(buffer);
-        EF_U32(0x0015b758u) = 0;
+        g_video_frame_buffer = 0;
     }
 }
 
 /* 0xc3f50, 21 bytes. Byte at dword 0x15b754 + EAX + dword 0x163200[EDX]. */
 uint8_t read_buffer_byte(uint32_t offset, uint32_t row)
 {
-    return EF_U8(EF_U32(0x0015b754u) + offset + EF_U32(0x00163200u + row * 4u));
+    return EF_U8(g_raster_framebuffer + offset + EF_U32(0x00163200u + row * 4u));
 }
 
 /* 0xc4389, 10 bytes. Run 0xe3c20. */

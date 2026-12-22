@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xb1b8b, 25 bytes. strlen over guest memory (repnz scasb, ES=DS). */
 uint32_t strlen_ds(ef_addr32 s)
@@ -137,7 +138,7 @@ ef_addr32 allocate_weighted_node_records(ef_addr32 list_addr, ef_addr32 count_ad
         EF_U16(rec + 0x32) = 0xffff;
         EF_U16(rec + 0x34) = 0xffff;
     }
-    EF_U32(0x1379b0) = 0;
-    EF_U16(0x1379b8) = 0;
+    g_record_pool_active_count = 0;
+    g_record_pool_state_word = 0;
     return table;
 }

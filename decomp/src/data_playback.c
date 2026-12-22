@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
 
@@ -12,7 +13,7 @@ void native_decode_playback_frame(ef_addr32 frame, ef_addr32 packed)
      * length was just read into the guest stack cell by 0xeaaf4. */
     uint32_t decoded = native_decode_rj(frame, packed,
                                         EF_U32(native_playback_size_cell), packed - frame);
-    if (EF_U16(0x00484464u)) {
+    if (g_data_playback_planar_layout) {
         if (decoded != g_video_frame_bytes)
             native_menu_boundary(0xc38ccu);
     } else {
@@ -64,24 +65,24 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
         interval = parse_int(option[2]);
     else
         interval = 0;
-    EF_U16(0x00484466u) = (uint16_t)interval;
-    EF_U32(0x0048415cu) = get_global_c3824();
+    g_data_playback_tick_interval = (uint16_t)interval;
+    g_data_playback_screen_buffer = get_global_c3824();
     clear_buffer_c38a4();
     /* These helpers use only their stack inputs; their four register
      * parameters in the existing declarations are unused ABI placeholders. */
     if ((uint16_t)compare_remapped_palette_d660c(0x00484164u) != 0u)
         set_black_palette_d65e8();
     read_data_block_eaaf4();
-    EF_U32(0x00484150u) = seek_context_9cee8(0u, EF_U32(0x00160644u));
+    g_data_playback_rewind_position = seek_context_9cee8(0u, g_data_playback_file_context);
 #ifdef EF_DECOMP_NATIVE
     native_decode_playback_frame(0x00464580u, 0x00474360u);
 #else
     guest_fn_f9ee0_x(0x00464580u, 0x00474360u);
 #endif
-    if (EF_U16(0x00484464u) != 0u)
+    if (g_data_playback_planar_layout != 0u)
         unpack_planes_c38cc(0x00464580u);
     else
-        decode_planes_10dfec(EF_U32(0x0048415cu), 0x00464580u);
+        decode_planes_10dfec(g_data_playback_screen_buffer, 0x00464580u);
 
     if (guest_strcmp(option[5], 0x001915a8u) != 0 ||
         (uint16_t)compare_remapped_palette_d660c(0x00484164u) != 0u) {
@@ -101,18 +102,18 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
 #endif
     }
 
-    EF_U16(0x0048446au) = 0u;
+    g_data_playback_fade_applied = 0u;
     memcpy_dc832(0x00425c8cu, 0x00484164u, 0x300u);
     if (guest_strcmp(option[4], 0x001915c8u) != 0) {
         if (guest_strcmp(option[4], 0x001915d4u) == 0) {
             set_black_palette_d65e8();
             fade_palette_in_de580(0x00425c8cu);
-            EF_U16(0x0048446au) = 1u;
+            g_data_playback_fade_applied = 1u;
         } else {
             apply_palette_d663c(0x00425c8cu);
         }
     }
-    EF_U16(0x00484468u) = 2u;
-    EF_U32(0x00484154u) = field_10dfe0();
+    g_data_playback_pass = 2u;
+    g_data_playback_last_tick = field_10dfe0();
     return 0u;
 }

@@ -69,7 +69,7 @@ uint8_t compare_names_ec0ec(uint16_t first, uint16_t second)
 void reset_table_ece90(void)
 {
     guest_fn_b3fb0(0x0013577cu, 0, 0x10);
-    EF_U8(0x00484665u) = 0;
+    g_network_segment_count = 0;
 }
 
 /* 0xed115, 30 bytes. memcmp of EBX bytes at EAX and EDX: 0, -1 or 1 (unsigned). */

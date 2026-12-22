@@ -16,8 +16,8 @@ void draw_markers_2f740(void)
         return;
     for (i = 0; i < (int16_t)EF_U16(0x0019bf74u); i++) {
         ef_addr32 record = 0x0019bc10u + (uint32_t)((int32_t)i * 16);
-        int32_t dx = (int32_t)(EF_U32(0x001a5be8u) - EF_U32(record + 8u)) >> 16;
-        int32_t dy = (int32_t)(EF_U32(0x001a5becu) - EF_U32(record)) >> 16;
+        int32_t dx = (int32_t)((uint32_t)g_player_y - EF_U32(record + 8u)) >> 16;
+        int32_t dy = (int32_t)((uint32_t)g_player_x - EF_U32(record)) >> 16;
 
         if ((int32_t)length_2d_decb0(dy, dx) >= 0xc350)
             continue;
@@ -29,11 +29,11 @@ void draw_markers_2f740(void)
 /* 0x37b44, 129 bytes. Index of the last 0x45-byte record whose position cell is (x, y), or 0xff. */
 uint32_t find_record_at_cell_37b44(int16_t x, int16_t y)
 {
-    ef_addr32 table = EF_U32(0x001a14f8u);
+    ef_addr32 table = g_external_grid_base;
     uint32_t found = 0xff;
     int16_t i;
 
-    for (i = 0; i < (int16_t)EF_U16(0x001a1506u); i++) {
+    for (i = 0; i < (int16_t)(uint16_t)g_map_row_count; i++) {
         ef_addr32 record = table + (uint32_t)((int32_t)i * 0x45);
 
         if ((int32_t)EF_U32(record + 7u) / 2048 == (int32_t)x && (int32_t)EF_U32(record + 0xbu) / 2048 == (int32_t)y)
@@ -145,12 +145,12 @@ void refresh_selected_unit_40428(void)
 
     latch_values_ce328(0, 0x13f, 0, 0xc7);
     guest_fn_cdf48(0, 0x13f, 0, 0xc7);
-    unit = guest_fn_7489c((int32_t)EF_U32(0x001f71c8u) >> 16);
-    if (EF_U8(0x0012db9eu) == 0x3e)
-        unit = guest_fn_7489c((int16_t)EF_U16(0x001a823cu));
-    if (EF_U8(0x0012db9eu) == 0x2d)
-        unit = guest_fn_7489c((int16_t)EF_U16(0x001a8236u));
-    if (EF_U8(0x0012db9eu) == 0x2b && unit != 0)
+    unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
+    if (g_scene_control_code == 0x3e)
+        unit = guest_fn_7489c((int16_t)(uint16_t)g_view_target_unit);
+    if (g_scene_control_code == 0x2d)
+        unit = guest_fn_7489c((int16_t)(uint16_t)g_scene_alternate_target);
+    if (g_scene_control_code == 0x2b && unit != 0)
         unit = guest_fn_7489c((int16_t)EF_U16(unit + 0x43u));
     if (unit != 0)
         guest_fn_401ac((int16_t)EF_U16(unit + 0x28u), 0, 0);
@@ -172,7 +172,7 @@ uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry)
     unit = guest_fn_7489c((int32_t)unit_id);
     if (unit == 0)
         return 0;
-    record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+    record = g_world_grid_base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
     if (EF_U16(record + 0x50u) == (uint32_t)(int32_t)unit_id)
         return 0;
     return 1;

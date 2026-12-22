@@ -10,9 +10,9 @@
 /* 0x1f0c8, 52 bytes. */
 void load_resource_1f0c8(void)
 {
-    EF_U32(0x001237e4u) = 0;
+    g_cockpit_map_texture = 0;
     if (EF_U8(0x00425c6du) != 0)
-        EF_U32(0x001237e4u) = guest_fn_c3670(0x00425c6du, 0, 0, 0x200, 0x190);
+        g_cockpit_map_texture = guest_fn_c3670(0x00425c6du, 0, 0, 0x200, 0x190);
 }
 
 /* 0x2d894, 54 bytes. Store two words in the owner record and refresh it. */
@@ -22,7 +22,7 @@ void set_owner_pair_2d894(int16_t owner, uint32_t stack_first, uint32_t stack_se
 
     if ((int32_t)owner == 0xff)
         return;
-    record = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)owner * 0xca);
+    record = g_world_grid_base + (uint32_t)((int32_t)owner * 0xca);
     EF_U32(record + 0xc1u) = stack_first;
     EF_U32(record + 0xc5u) = stack_second;
     guest_fn_2da54((int32_t)owner);

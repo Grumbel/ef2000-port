@@ -71,7 +71,7 @@ static ef_addr32 fuel_panel_grid_row(int16_t index)
 
 static unsigned selected_waypoint_number(void)
 {
-    return EF_U8(fuel_panel_grid_row(EF_S16(0x0019bb5eu)) + 0x8eu) + 1u;
+    return EF_U8(fuel_panel_grid_row(g_active_grid_index) + 0x8eu) + 1u;
 }
 
 void draw_fuel_panel_21654(uint32_t panel_arg)
@@ -117,13 +117,13 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
     }
     draw_fuel_remaining_bar(left + 10, top + 30, width - 50, fraction);
 
-    unit = EF_S16(0x001f71cau);
+    unit = g_watched_unit;
     object = lookup_filtered_indexed_object(unit);
     row = fuel_panel_grid_row(EF_S16(object + 0x28u));
     waypoint_distance = distance_to_fuel_panel_waypoint(unit, EF_U8(row + 0x8eu));
     waypoint_fuel = estimate_fuel_needed(waypoint_distance);
     row = fuel_panel_grid_row(EF_S16(object + 0x28u));
-    base_distance = distance_to_fuel_panel_waypoint(EF_S16(0x001f71cau), (uint8_t)(EF_U8(row + 0x8fu) - 1u));
+    base_distance = distance_to_fuel_panel_waypoint(g_watched_unit, (uint8_t)(EF_U8(row + 0x8fu) - 1u));
     base_fuel = estimate_fuel_needed(base_distance);
     draw_fuel_needed_bar(left + 10, top + 55, width - 50, waypoint_fuel);
     draw_fuel_needed_bar(left + 10, top + 80, width - 50, base_fuel);

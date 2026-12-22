@@ -12,7 +12,6 @@
 #ifndef EF_DECOMP_NATIVE
 extern radio_message g_radio_message;
 extern uint16_t g_unit_event_cooldowns[][200];
-extern uint8_t g_unit_event_cooldown_active;
 #endif
 
 enum {

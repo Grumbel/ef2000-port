@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 #include "ef_structs/clump.h"
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_clump.h"
@@ -61,7 +62,7 @@ void clump_load(ef_addr32 descriptor)
 #else
             typedef void (*Diagnostic)(ef_addr32, ef_addr32);
 #endif
-            ((Diagnostic)(uintptr_t)EF_U32(0x00132a74u))(0x00191518u, buffer);
+            ((Diagnostic)(uintptr_t)g_gui_error_hook)(0x00191518u, buffer);
 #endif
         }
         entries[i].size = size;

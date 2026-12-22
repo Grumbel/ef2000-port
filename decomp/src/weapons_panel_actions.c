@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x69354, 29 bytes. Clear the marks for each of thirteen pylons. */
 uint32_t gpw_check_hit_pylon_69354(void)
@@ -47,6 +48,6 @@ void gpw_open_big_current_weapon_699d4(ef_addr32 widget)
 {
     ef_addr32 item = find_widget_checked_a78bc(widget, 0x18630cu);
     ef_addr32 text = EF_U32(item + 0x27u);
-    EF_U16(0x1f6f4au) = 0u;
+    g_current_weapon = 0u;
     EF_U8(text) = 0u;
 }

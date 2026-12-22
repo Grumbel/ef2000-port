@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 typedef union {
     uint64_t pair;
@@ -41,12 +42,12 @@ void load_string_table_9d990(void)
 
     copy_string_9d749(path, 0x0041719au);
     strcat_9ca57(path, 0x0018b23cu);
-    length = guest_callptr_eax_ret_x(EF_U32(0x00132ab4u), path);
+    length = guest_callptr_eax_ret_x(g_resource_size_hook, path);
     if (length == 0u)
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018b248u);
+        guest_callptr1_x(g_gui_error_hook, 0x0018b248u);
     buffer = arena_take_e29e8(length);
-    EF_U32(0x00132b0cu) = buffer;
-    returned.pair = read_string_file(EF_U32(0x00132ab8u), path, buffer);
+    g_quoted_string_storage = buffer;
+    returned.pair = read_string_file(g_resource_load_hook, path, buffer);
     cursor = returned.words[1];
     count = parse_decimal_9d964(returned.words[0]);
     table = arena_take_e29e8((uint32_t)(uint16_t)count * 4u);
@@ -63,5 +64,5 @@ void load_string_table_9d990(void)
             cursor++;
         } while ((uint16_t)index < (uint16_t)count);
     }
-    EF_U32(0x00132b08u) = table;
+    g_quoted_string_table = table;
 }

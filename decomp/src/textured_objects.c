@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Prefix view only; later vertex fields are not described here. */
 typedef struct {
@@ -21,26 +22,26 @@ EF_STATIC_ASSERT(textured_vertex_v, offsetof(ef_textured_vertex, texture_v) == 0
  * selects the alternate span callback before processing the render object. */
 ef_addr32 build_atlas_textured_object_d2a7c(ef_addr32 list, uint32_t count)
 {
-    uint32_t atlas = EF_U8(0x0015b960u);
+    uint32_t atlas = g_texture_atlas_bias;
     uint32_t shift;
     uint32_t bias = 0u;
     uint32_t i;
     ef_addr32 slot = 0x004209d0u;
 
-    EF_U32(0x0042099cu) = 1u;
-    EF_U32(0x00420974u) = 0u;
-    EF_U32(0x004209bcu) = slot;
+    g_current_render_object_clip_mask = 1u;
+    g_current_render_object_flags = 0u;
+    g_current_render_object_vertex_list = slot;
     EF_U32(slot) = count;
-    shift = EF_U32(0x00158f0cu) != 0u ? 9u : 16u;
-    EF_U32(0x00420990u) = 0x001016e0u;
-    EF_U32(0x00420994u) = 0x000d5a90u;
+    shift = g_renderer_fixed_texture_mode != 0u ? 9u : 16u;
+    g_current_render_object_prepare = 0x001016e0u;
+    g_current_render_object_span = 0x000d5a90u;
     if (atlas != 0u) {
         bias = atlas << 15;
-        EF_U32(0x00420994u) = 0x000d53ffu;
-        EF_U32(0x0015b95cu) = 0x00433f34u + EF_U32(0x00160000u) * 0x4004u;
+        g_current_render_object_span = 0x000d53ffu;
+        g_texture_atlas_page = 0x00433f34u + g_texture_atlas_page_index * 0x4004u;
     }
     for (i = 0u; (int32_t)i < (int32_t)count; ++i) {
-        ef_addr32 vertex = EF_U32(0x0017bf70u) + EF_U16(list);
+        ef_addr32 vertex = g_renderer_vertex_base + EF_U16(list);
         uint32_t u = (uint32_t)EF_U16(0x0015997cu + i * 4u) << shift;
         uint32_t v;
 
@@ -57,7 +58,7 @@ ef_addr32 build_atlas_textured_object_d2a7c(ef_addr32 list, uint32_t count)
             EF_U32(vertex + 0x28u) = v - bias;
             EF_U8(vertex + 0x20u) = (uint8_t)((EF_U8(vertex + 0x20u) | 2u) & 0xfbu);
         }
-        EF_U32(0x0042099cu) = EF_U32(0x0042099cu) & EF_U32(vertex + 0x20u);
+        g_current_render_object_clip_mask = g_current_render_object_clip_mask & EF_U32(vertex + 0x20u);
         list += 2u;
         EF_U32(slot + 4u) = vertex;
         slot += 4u;

@@ -49,10 +49,10 @@ static void add_textured_vertices(ef_addr32 list, uint32_t count, unsigned shift
  * spans. */
 static uint32_t masked_texture_allowed(void)
 {
-    ef_addr32 page = EF_U32(0x00159084u);
-    uint32_t masked = EF_U8(0x0015b960u);
+    ef_addr32 page = g_texture_shade_page;
+    uint32_t masked = g_texture_atlas_bias;
 
-    if (page != EF_U32(0x00164604u))
+    if (page != g_texture_remap_base)
         masked = 0u;
     if (EF_U8(page) != 0u || EF_U8(page + 0x80u) != 0x80u || EF_U8(page + 0xffu) != 0xffu)
         masked = 0u;

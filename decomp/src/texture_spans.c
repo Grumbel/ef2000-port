@@ -57,8 +57,8 @@ static uint8_t texture_pixel(uint32_t shade_page, uint32_t index)
  * The width-one endpoint path is d3e00..d3e41. Only EBP is preserved. */
 void draw_textured_span_d3cb0(void)
 {
-    int32_t left = EF_S16(0x00485feau);
-    int32_t width = (int32_t)EF_S16(0x00485fd2u) - left;
+    int32_t left = g_texture_left_x;
+    int32_t width = (int32_t)g_texture_right_x - left;
     ef_addr32 destination;
     uint32_t shade_page;
     uint32_t start_u;
@@ -75,25 +75,25 @@ void draw_textured_span_d3cb0(void)
 
     if (width <= 0)
         return;
-    destination = EF_U32(0x0015b754u) +
-        EF_U32(0x00163200u + (uint32_t)(int32_t)EF_S16(0x00485feeu) * 4u) +
+    destination = g_raster_framebuffer +
+        EF_U32(0x00163200u + (uint32_t)(int32_t)g_texture_span_y * 4u) +
         (uint32_t)left;
-    shade_page = EF_U32(0x00159084u);
-    start_u = EF_U32(0x00485ff0u);
-    start_v = EF_U32(0x00485ff4u);
+    shade_page = g_texture_shade_page;
+    start_u = g_texture_left_u;
+    start_v = g_texture_left_v;
     index = ((start_u >> 16) & 255u) | ((start_v >> 8) & 0xff00u);
     if (width == 1) {
         EF_U8(destination) = texture_pixel(shade_page, index);
-        index = ((EF_U32(0x00485fd8u) >> 16) & 255u) |
-            ((EF_U32(0x00485fdcu) >> 8) & 0xff00u);
+        index = ((g_texture_right_u >> 16) & 255u) |
+            ((g_texture_right_v >> 8) & 0xff00u);
         EF_U8(destination + 1u) = texture_pixel(shade_page, index);
         return;
     }
 
     reciprocal = EF_S32(0x00159b7cu + (uint32_t)width * 4u);
-    EF_U32(0x0015b920u) = (uint32_t)width >> 3;
-    step_u = texture_step(EF_U32(0x00485fd8u) - start_u, reciprocal);
-    step_v = texture_step(EF_U32(0x00485fdcu) - start_v, reciprocal);
+    g_texture_span_blocks = (uint32_t)width >> 3;
+    step_u = texture_step(g_texture_right_u - start_u, reciprocal);
+    step_v = texture_step(g_texture_right_v - start_v, reciprocal);
     fraction_step_u = step_u << 16;
     fraction_step_v = step_v << 16;
     fraction_v = (start_v << 16) | (start_v >> 16);
@@ -119,9 +119,9 @@ void draw_textured_span_d3cb0(void)
             index = (high << 8) | low;
             EF_U8(destination++) = pixel;
         } while (--count != 0u);
-        EF_U32(0x0015b920u) = EF_U32(0x0015b920u) - 1u;
+        g_texture_span_blocks = (uint32_t)g_texture_span_blocks - 1u;
         count = 8u;
-    } while ((int32_t)EF_U32(0x0015b920u) >= 0);
+    } while ((int32_t)(uint32_t)g_texture_span_blocks >= 0);
 }
 
 /* 0xd3e50, 1015 bytes. Perspective-correct transparent span. No GPRs are
@@ -129,11 +129,11 @@ void draw_textured_span_d3cb0(void)
  * its caller supplies a sufficiently wide span. Keep this original order. */
 void draw_perspective_transparent_span_d3e50(void)
 {
-    int32_t left = EF_S16(0x00485feau);
+    int32_t left = g_texture_left_x;
     ef_addr32 destination = EF_U32(0x00163200u +
-        (uint32_t)(int32_t)EF_S16(0x00485feeu) * 4u) +
-        EF_U32(0x0015b754u) + (uint32_t)left - 1u;
-    int32_t width = (int32_t)EF_S16(0x00485fd2u) - left;
+        (uint32_t)(int32_t)g_texture_span_y * 4u) +
+        g_raster_framebuffer + (uint32_t)left - 1u;
+    int32_t width = (int32_t)g_texture_right_x - left;
     uint32_t count;
     uint32_t difference;
     uint32_t u;
@@ -144,32 +144,32 @@ void draw_perspective_transparent_span_d3e50(void)
     if (width <= 0)
         return;
     count = (uint32_t)width + 1u;
-    EF_U32(0x0015b90cu) = texture_idiv(0x7fffffffu, 0u, EF_U32(0x0015b8f4u));
-    EF_U32(0x0015b910u) = texture_idiv(0x7fffffffu, 0u, EF_U32(0x0015b8f8u));
-    difference = EF_U32(0x0015b910u) - EF_U32(0x0015b90cu);
+    g_texture_current_inverse_depth = texture_idiv(0x7fffffffu, 0u, (uint32_t)g_texture_left_depth);
+    g_texture_right_inverse_depth = texture_idiv(0x7fffffffu, 0u, (uint32_t)g_texture_right_depth);
+    difference = (uint32_t)g_texture_right_inverse_depth - (uint32_t)g_texture_current_inverse_depth;
     /* CDQ precedes SHL EAX,4: the high word is the unshifted sign. */
-    EF_U32(0x0015b914u) = texture_idiv(difference << 4, 0u - (difference >> 31), count);
-    EF_U32(0x0015b918u) = count;
-    u = EF_U32(0x00485ff0u);
-    v = EF_U32(0x00485ff4u);
+    g_texture_inverse_depth_step = texture_idiv(difference << 4, 0u - (difference >> 31), count);
+    g_texture_span_pixel_count = count;
+    u = g_texture_left_u;
+    v = g_texture_left_v;
     do {
         uint32_t depth_delta;
         uint32_t depth_span;
         uint32_t target_u;
         uint32_t target_v;
 
-        EF_U32(0x0015b908u) = v;
-        EF_U32(0x0015b904u) = u;
-        EF_U32(0x0015b90cu) = EF_U32(0x0015b90cu) + EF_U32(0x0015b914u);
-        depth_delta = texture_idiv(0x7fffffffu, 0u, EF_U32(0x0015b90cu)) - EF_U32(0x0015b8f4u);
-        depth_span = EF_U32(0x0015b8f8u) - EF_U32(0x0015b8f4u);
-        target_u = EF_U32(0x00485ff0u) + texture_product_divide(
-            EF_U32(0x00485fd8u) - EF_U32(0x00485ff0u), depth_delta, depth_span);
-        target_v = EF_U32(0x00485ff4u) + texture_product_divide(
-            EF_U32(0x00485fdcu) - EF_U32(0x00485ff4u), depth_delta, depth_span);
-        EF_U32(0x0015b900u) = (uint32_t)((int32_t)(target_v - v) >> 4);
-        EF_U32(0x0015b8fcu) = (uint32_t)((int32_t)(target_u - u) >> 4);
-        shade_page = EF_U32(0x00159084u) & 0xffffff00u;
+        g_texture_block_start_v = v;
+        g_texture_block_start_u = u;
+        g_texture_current_inverse_depth = (uint32_t)g_texture_current_inverse_depth + (uint32_t)g_texture_inverse_depth_step;
+        depth_delta = texture_idiv(0x7fffffffu, 0u, (uint32_t)g_texture_current_inverse_depth) - (uint32_t)g_texture_left_depth;
+        depth_span = (uint32_t)g_texture_right_depth - (uint32_t)g_texture_left_depth;
+        target_u = g_texture_left_u + texture_product_divide(
+            g_texture_right_u - g_texture_left_u, depth_delta, depth_span);
+        target_v = g_texture_left_v + texture_product_divide(
+            g_texture_right_v - g_texture_left_v, depth_delta, depth_span);
+        g_texture_block_step_v = (uint32_t)((int32_t)(target_v - v) >> 4);
+        g_texture_block_step_u = (uint32_t)((int32_t)(target_u - u) >> 4);
+        shade_page = g_texture_shade_page & 0xffffff00u;
         for (pixel = 0u; pixel != 16u; ++pixel) {
             uint8_t texel;
 
@@ -177,8 +177,8 @@ void draw_perspective_transparent_span_d3e50(void)
             texel = texture_byte_fs(((u >> 16) & 255u) | ((v >> 8) & 0xff00u));
             if (texel != 0u)
                 EF_U8(destination) = EF_U8(shade_page | texel);
-            u += EF_U32(0x0015b8fcu);
-            v += EF_U32(0x0015b900u);
+            u += g_texture_block_step_u;
+            v += g_texture_block_step_v;
         }
         count -= 16u;
     } while ((count & 0xfff0u) != 0u);
@@ -186,10 +186,10 @@ void draw_perspective_transparent_span_d3e50(void)
     count &= 0xffff000fu;
     if ((uint16_t)count == 0u)
         return;
-    EF_U32(0x0015b904u) = u;
-    EF_U32(0x0015b8fcu) = texture_divide(EF_U32(0x00485fd8u) - u, count);
-    EF_U32(0x0015b900u) = texture_divide(EF_U32(0x00485fdcu) - v, count);
-    shade_page = EF_U32(0x00159084u) & 0xffffff00u;
+    g_texture_block_start_u = u;
+    g_texture_block_step_u = texture_divide(g_texture_right_u - u, count);
+    g_texture_block_step_v = texture_divide(g_texture_right_v - v, count);
+    shade_page = g_texture_shade_page & 0xffffff00u;
     do {
         uint8_t texel;
 
@@ -197,8 +197,8 @@ void draw_perspective_transparent_span_d3e50(void)
         texel = texture_byte_fs(((u >> 16) & 255u) | ((v >> 8) & 0xff00u));
         if (texel != 0u)
             EF_U8(destination) = EF_U8(shade_page | texel);
-        u += EF_U32(0x0015b8fcu);
-        v += EF_U32(0x0015b900u);
+        u += g_texture_block_step_u;
+        v += g_texture_block_step_v;
         count = (count & 0xffff0000u) | (uint16_t)(count - 1u);
     } while ((uint16_t)count != 0u);
 }
@@ -208,11 +208,11 @@ void draw_perspective_transparent_span_d3e50(void)
  * The same CDQ/SHL and low-word remaining-count behavior is retained. */
 void draw_perspective_span_d3900(void)
 {
-    int32_t left = EF_S16(0x00485feau);
+    int32_t left = g_texture_left_x;
     ef_addr32 destination = EF_U32(0x00163200u +
-        (uint32_t)(int32_t)EF_S16(0x00485feeu) * 4u) +
-        EF_U32(0x0015b754u) + (uint32_t)left - 1u;
-    int32_t width = (int32_t)EF_S16(0x00485fd2u) - left;
+        (uint32_t)(int32_t)g_texture_span_y * 4u) +
+        g_raster_framebuffer + (uint32_t)left - 1u;
+    int32_t width = (int32_t)g_texture_right_x - left;
     uint32_t count;
     uint32_t difference;
     uint32_t u;
@@ -225,35 +225,35 @@ void draw_perspective_span_d3900(void)
     if (width <= 0)
         return;
     count = (uint32_t)width + 1u;
-    EF_U32(0x0015b90cu) = texture_idiv(0x7fffffffu, 0u, EF_U32(0x0015b8f4u));
-    EF_U32(0x0015b910u) = texture_idiv(0x7fffffffu, 0u, EF_U32(0x0015b8f8u));
-    difference = EF_U32(0x0015b910u) - EF_U32(0x0015b90cu);
+    g_texture_current_inverse_depth = texture_idiv(0x7fffffffu, 0u, (uint32_t)g_texture_left_depth);
+    g_texture_right_inverse_depth = texture_idiv(0x7fffffffu, 0u, (uint32_t)g_texture_right_depth);
+    difference = (uint32_t)g_texture_right_inverse_depth - (uint32_t)g_texture_current_inverse_depth;
     /* CDQ precedes SHL EAX,4: the high word is the unshifted sign. */
-    EF_U32(0x0015b914u) = texture_idiv(difference << 4, 0u - (difference >> 31), count);
-    EF_U32(0x0015b918u) = count;
-    u = EF_U32(0x00485ff0u);
-    v = EF_U32(0x00485ff4u);
+    g_texture_inverse_depth_step = texture_idiv(difference << 4, 0u - (difference >> 31), count);
+    g_texture_span_pixel_count = count;
+    u = g_texture_left_u;
+    v = g_texture_left_v;
     do {
         uint32_t depth_delta;
         uint32_t depth_span;
         uint32_t target_u;
         uint32_t target_v;
 
-        EF_U32(0x0015b908u) = v;
-        EF_U32(0x0015b904u) = u;
-        EF_U32(0x0015b90cu) = EF_U32(0x0015b90cu) + EF_U32(0x0015b914u);
-        depth_delta = texture_idiv(0x7fffffffu, 0u, EF_U32(0x0015b90cu)) - EF_U32(0x0015b8f4u);
-        depth_span = EF_U32(0x0015b8f8u) - EF_U32(0x0015b8f4u);
-        target_u = EF_U32(0x00485ff0u) + texture_product_divide(
-            EF_U32(0x00485fd8u) - EF_U32(0x00485ff0u), depth_delta, depth_span);
-        target_v = EF_U32(0x00485ff4u) + texture_product_divide(
-            EF_U32(0x00485fdcu) - EF_U32(0x00485ff4u), depth_delta, depth_span);
-        EF_U32(0x0015b900u) = (uint32_t)((int32_t)(target_v - v) >> 4);
-        EF_U32(0x0015b8fcu) = (uint32_t)((int32_t)(target_u - u) >> 4);
-        shade_page = EF_U32(0x00159084u) & 0xffffff00u;
+        g_texture_block_start_v = v;
+        g_texture_block_start_u = u;
+        g_texture_current_inverse_depth = (uint32_t)g_texture_current_inverse_depth + (uint32_t)g_texture_inverse_depth_step;
+        depth_delta = texture_idiv(0x7fffffffu, 0u, (uint32_t)g_texture_current_inverse_depth) - (uint32_t)g_texture_left_depth;
+        depth_span = (uint32_t)g_texture_right_depth - (uint32_t)g_texture_left_depth;
+        target_u = g_texture_left_u + texture_product_divide(
+            g_texture_right_u - g_texture_left_u, depth_delta, depth_span);
+        target_v = g_texture_left_v + texture_product_divide(
+            g_texture_right_v - g_texture_left_v, depth_delta, depth_span);
+        g_texture_block_step_v = (uint32_t)((int32_t)(target_v - v) >> 4);
+        g_texture_block_step_u = (uint32_t)((int32_t)(target_u - u) >> 4);
+        shade_page = g_texture_shade_page & 0xffffff00u;
         /* Original ECX/EBP cache these increments for the full block. */
-        step_u = EF_U32(0x0015b8fcu);
-        step_v = EF_U32(0x0015b900u);
+        step_u = g_texture_block_step_u;
+        step_v = g_texture_block_step_v;
         for (pixel = 0u; pixel != 16u; ++pixel) {
             uint8_t texel;
             uint8_t color;
@@ -271,17 +271,17 @@ void draw_perspective_span_d3900(void)
     count &= 0xffff000fu;
     if ((uint16_t)count == 0u)
         return;
-    EF_U32(0x0015b904u) = u;
-    EF_U32(0x0015b8fcu) = texture_divide(EF_U32(0x00485fd8u) - u, count);
-    EF_U32(0x0015b900u) = texture_divide(EF_U32(0x00485fdcu) - v, count);
-    shade_page = EF_U32(0x00159084u) & 0xffffff00u;
+    g_texture_block_start_u = u;
+    g_texture_block_step_u = texture_divide(g_texture_right_u - u, count);
+    g_texture_block_step_v = texture_divide(g_texture_right_v - v, count);
+    shade_page = g_texture_shade_page & 0xffffff00u;
     /* EBP is loaded once; ECX's U increment is reloaded on every tail pixel. */
-    step_v = EF_U32(0x0015b900u);
+    step_v = g_texture_block_step_v;
     do {
         uint8_t texel;
         uint8_t color;
 
-        step_u = EF_U32(0x0015b8fcu);
+        step_u = g_texture_block_step_u;
         ++destination;
         texel = texture_byte_fs(((u >> 16) & 255u) | ((v >> 8) & 0xff00u));
         u += step_u;
@@ -296,8 +296,8 @@ void draw_perspective_span_d3900(void)
  * Preserve packed ADD/ADC byte carries and the first OR AL,FS:[BX]. */
 static void draw_transparent_affine_span(uint32_t mask_coordinates)
 {
-    int32_t left = EF_S16(0x00485feau);
-    int32_t width = (int32_t)EF_S16(0x00485fd2u) - left;
+    int32_t left = g_texture_left_x;
+    int32_t width = (int32_t)g_texture_right_x - left;
     ef_addr32 destination;
     uint32_t step_u;
     uint32_t step_v;
@@ -309,16 +309,16 @@ static void draw_transparent_affine_span(uint32_t mask_coordinates)
 
     if (width <= 0)
         return;
-    destination = EF_U32(0x0015b754u) +
-        EF_U32(0x00163200u + (uint32_t)(int32_t)EF_S16(0x00485feeu) * 4u) + (uint32_t)left;
-    step_u = texture_divide(EF_U32(0x00485fd8u) - EF_U32(0x00485ff0u), (uint32_t)width);
-    step_v = texture_divide(EF_U32(0x00485fdcu) - EF_U32(0x00485ff4u), (uint32_t)width);
-    packed_u = (EF_U32(0x00485ff0u) << 16) | (EF_U32(0x00485ff0u) >> 16);
-    packed_u = (packed_u & 0xffff00ffu) | ((EF_U32(0x00485ff4u) >> 8) & 0xff00u);
-    packed_v = (EF_U32(0x00485ff4u) << 16) | ((step_u >> 16) & 255u) | ((step_v >> 8) & 0xff00u);
+    destination = g_raster_framebuffer +
+        EF_U32(0x00163200u + (uint32_t)(int32_t)g_texture_span_y * 4u) + (uint32_t)left;
+    step_u = texture_divide(g_texture_right_u - g_texture_left_u, (uint32_t)width);
+    step_v = texture_divide(g_texture_right_v - g_texture_left_v, (uint32_t)width);
+    packed_u = (g_texture_left_u << 16) | (g_texture_left_u >> 16);
+    packed_u = (packed_u & 0xffff00ffu) | ((g_texture_left_v >> 8) & 0xff00u);
+    packed_v = (g_texture_left_v << 16) | ((step_u >> 16) & 255u) | ((step_v >> 8) & 0xff00u);
     step_u <<= 16;
     step_v <<= 16;
-    shade_page = EF_U32(0x00159084u);
+    shade_page = g_texture_shade_page;
     accumulator = shade_page & 255u;
     shade_page &= 0xffffff00u;
     count = (uint32_t)width + 1u;
@@ -327,7 +327,7 @@ static void draw_transparent_affine_span(uint32_t mask_coordinates)
 
         /* d4370 masks the full packed U word, including fractional bits. */
         if (mask_coordinates != 0u)
-            packed_u &= EF_U32(0x00158f24u);
+            packed_u &= g_texture_coordinate_mask;
         accumulator |= texture_byte_fs(packed_u & 0xffffu);
         if (accumulator != 0u) {
             EF_U8(destination) = EF_U8(shade_page | accumulator);
@@ -354,12 +354,12 @@ void draw_transparent_span_d4250(void)
     uint32_t difference;
     uint32_t magnitude;
 
-    if ((int16_t)(EF_U16(0x00485fd2u) - EF_U16(0x00485feau)) < 16)
+    if ((int16_t)((uint16_t)g_texture_right_x - (uint16_t)g_texture_left_x) < 16)
         goto affine;
-    a = EF_S32(0x00485ffcu) >> 8;
-    b = EF_S32(0x00485fe4u) >> 8;
-    EF_S32(0x0015b8f4u) = a;
-    EF_S32(0x0015b8f8u) = b;
+    a = g_texture_left_depth_fixed >> 8;
+    b = g_texture_right_depth_fixed >> 8;
+    g_texture_left_depth = a;
+    g_texture_right_depth = b;
     if (a >= 0x20000 || b >= 0x20000)
         goto affine;
     difference = (uint32_t)a - (uint32_t)b;
@@ -505,7 +505,7 @@ static uint8_t texture_blended_pixel(ef_addr32 destination, uint32_t index)
 {
     uint32_t texel = texture_byte_fs(index);
     uint32_t background = EF_U8(destination);
-    ef_addr32 table = EF_U32(0x0015b91cu);
+    ef_addr32 table = g_texture_blend_table;
 
     return EF_U8(table + (texel << 8) + background);
 }
@@ -529,16 +529,16 @@ void draw_blended_texture_span_d5a90(void)
     uint32_t count;
     int32_t reciprocal;
 
-    EF_U32(0x0015b91cu) = 0x00433f34u + EF_U32(0x00160000u) * 0x4004u;
-    left = EF_S16(0x00485feau);
-    width = (int32_t)EF_S16(0x00485fd2u) - left;
+    g_texture_blend_table = 0x00433f34u + g_texture_atlas_page_index * 0x4004u;
+    left = g_texture_left_x;
+    width = (int32_t)g_texture_right_x - left;
     if (width <= 0)
         return;
-    destination = EF_U32(0x0015b754u) +
-        EF_U32(0x00163200u + (uint32_t)(int32_t)EF_S16(0x00485feeu) * 4u) +
+    destination = g_raster_framebuffer +
+        EF_U32(0x00163200u + (uint32_t)(int32_t)g_texture_span_y * 4u) +
         (uint32_t)left;
-    start_u = EF_U32(0x00485ff0u);
-    start_v = EF_U32(0x00485ff4u);
+    start_u = g_texture_left_u;
+    start_v = g_texture_left_v;
     index = ((start_u >> 16) & 255u) | ((start_v >> 8) & 0xff00u);
     if (width == 1) {
         uint8_t color = texture_blended_pixel(destination, index);
@@ -551,9 +551,9 @@ void draw_blended_texture_span_d5a90(void)
     }
 
     reciprocal = EF_S32(0x00159b7cu + (uint32_t)width * 4u);
-    EF_U32(0x0015b920u) = (uint32_t)width >> 3;
-    step_u = texture_step(EF_U32(0x00485fd8u) - start_u, reciprocal);
-    step_v = texture_step(EF_U32(0x00485fdcu) - start_v, reciprocal);
+    g_texture_span_blocks = (uint32_t)width >> 3;
+    step_u = texture_step(g_texture_right_u - start_u, reciprocal);
+    step_v = texture_step(g_texture_right_v - start_v, reciprocal);
     fraction_step_u = step_u << 16;
     fraction_step_v = step_v << 16;
     fraction_v = (start_v << 16) | (start_v >> 16);
@@ -579,9 +579,9 @@ void draw_blended_texture_span_d5a90(void)
             index = (high << 8) | low;
             EF_U8(destination++) = pixel;
         } while (--count != 0u);
-        EF_U32(0x0015b920u) = EF_U32(0x0015b920u) - 1u;
+        g_texture_span_blocks = (uint32_t)g_texture_span_blocks - 1u;
         count = 8u;
-    } while ((int32_t)EF_U32(0x0015b920u) >= 0);
+    } while ((int32_t)(uint32_t)g_texture_span_blocks >= 0);
 }
 
 typedef struct {
@@ -758,23 +758,23 @@ void draw_masked_perspective_span_ff81c(void)
  * column U >> 16, and write it through the shade page. */
 void draw_wide_texture_span_ffdb0(void)
 {
-    int32_t left = EF_S32(0x00485fe8u) >> 16;
-    int32_t width = (EF_S32(0x00485fd0u) >> 16) - left;
-    int32_t u = EF_S32(0x00485ff0u), v = EF_S32(0x00485ff4u);
+    int32_t left = (int32_t)g_polygon_left_x >> 16;
+    int32_t width = ((int32_t)g_polygon_right_x >> 16) - left;
+    int32_t u = (int32_t)g_texture_left_u, v = (int32_t)g_texture_left_v;
     int32_t step_u, step_v, i;
     ef_addr32 destination;
 
     if (width <= 0)
         return;
-    destination = EF_U32(0x0015b754u) +
-        EF_U32(0x00163200u + (uint32_t)(EF_S32(0x00485fecu) >> 16) * 4u) + (uint32_t)left;
-    step_u = (int32_t)(EF_U32(0x00485fd8u) - (uint32_t)u) / width;
-    step_v = (int32_t)(EF_U32(0x00485fdcu) - (uint32_t)v) / width;
+    destination = g_raster_framebuffer +
+        EF_U32(0x00163200u + (uint32_t)(g_polygon_left_y >> 16) * 4u) + (uint32_t)left;
+    step_u = (int32_t)(g_texture_right_u - (uint32_t)u) / width;
+    step_v = (int32_t)(g_texture_right_v - (uint32_t)v) / width;
     for (i = 0; i <= width; ++i) {
-        uint8_t texel = EF_U8(EF_U32(0x00159080u) +
+        uint8_t texel = EF_U8(g_renderer_texture_source +
                               (((uint32_t)(v >> 7) & 0x3fe00u) + (uint32_t)(u >> 16)));
 
-        EF_U8(destination++) = EF_U8(EF_U32(0x00159084u) + texel);
+        EF_U8(destination++) = EF_U8(g_texture_shade_page + texel);
         u = (int32_t)((uint32_t)u + (uint32_t)step_u);
         v = (int32_t)((uint32_t)v + (uint32_t)step_v);
     }

@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* EAX=0, ECX=record offset; retain both loop registers after the call.
  * Read the target again at the CALL, as the original does after its test. */
@@ -25,10 +26,10 @@ void clear_registered_callbacks(void)
     uint32_t index = 0u;
     uint32_t offset = 0u;
 
-    if (EF_U16(0x0041eeccu) == 0u)
+    if (g_registered_callback_count == 0u)
         return;
 
-    while ((int32_t)index < (int32_t)EF_U16(0x0041eeccu)) {
+    while ((int32_t)index < (int32_t)g_registered_callback_count) {
         if (EF_U32(0x0041e971u + offset) != 0u) {
             union { uint64_t pair; uint32_t word[2]; } state;
             state.pair = invoke_registered_clear(offset, index);
@@ -38,6 +39,6 @@ void clear_registered_callbacks(void)
         offset += 0x15u;
         index += 1u;
     }
-    EF_U16(0x0041eeccu) = 0u;
+    g_registered_callback_count = 0u;
     guest_fn_b3fb0(0x0041e960u, 0u, 0x150u);
 }

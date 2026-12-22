@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0x33630, 328 body bytes in two ranges (33630..336be, 33dbe..33e78).
  * No arguments. All decisions precede the refresh and apply callbacks. */
@@ -17,22 +18,22 @@ void refresh_network_controls_33630(void)
     uint8_t joined;
     uint8_t allow_primary;
 
-    primary = EF_U8(0x001357c8u) != 0 ||
-        (EF_U8(0x00135798u) == 0 && EF_U8(0x0013578du) == 0);
-    allow_primary = EF_U8(0x0013578cu) != 0 &&
-        (EF_U8(0x001357c8u) == 0 || EF_S16(0x001357b0u) >= 2) &&
-        (EF_U8(0x001357c8u) != 0 || EF_U8(0x00135798u) != 0);
+    primary = g_device_event_mode != 0 ||
+        (g_comms_device_ready == 0 && g_comms_initialize_gate == 0);
+    allow_primary = g_comms_initialized != 0 &&
+        (g_device_event_mode == 0 || g_dialog_active_index_count >= 2) &&
+        (g_device_event_mode != 0 || g_comms_device_ready != 0);
     unavailable = !allow_primary;
-    secondary = EF_U8(0x0013578du) != 0;
+    secondary = g_comms_initialize_gate != 0;
     inactive = 0;
     hosting = 0;
     waiting = 0;
     joined = 0;
-    if (EF_U8(0x0013578cu) == 0 && EF_U8(0x0013578du) == 0) {
+    if (g_comms_initialized == 0 && g_comms_initialize_gate == 0) {
         inactive = 1;
-    } else if (EF_U8(0x001357c8u) != 0) {
+    } else if (g_device_event_mode != 0) {
         hosting = 1;
-    } else if (EF_S16(0x001357b0u) > 1) {
+    } else if (g_dialog_active_index_count > 1) {
         joined = 1;
     } else {
         waiting = 1;

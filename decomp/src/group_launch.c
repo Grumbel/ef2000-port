@@ -91,10 +91,10 @@ void launch_group_mission_b1e0(void)
     if (CAMPAIGN_FREE_FLIGHT == 0u && (g_target_group_index == -1 || g_target_window_open == 0))
         return;
 
-    EF_S16(0x00197696u) = g_target_group_index;
-    EF_S16(0x00197698u) = g_target_member_index;
+    g_runtime_input_word_a = g_target_group_index;
+    g_debrief_player_group = g_target_member_index;
     EF_U16(0x00121e88u) = EF_U16(0x00121e8au);
-    EF_U8(0x00126515u) = 1;
+    g_debrief_performance_pending = 1;
     EF_U16(0x00121e92u) = EF_U16(0x00121e90u);
     if (CAMPAIGN_FREE_FLIGHT == 0u && g_world_grid_marker == 0u) {
         guest_fn_ab74();
@@ -107,7 +107,7 @@ void launch_group_mission_b1e0(void)
     dump_lists_to_file_b3168(SAVE_NAME, GROUP_LIST, CAMPAIGN_NODES, CAMPAIGN_LISTS,
                              (uint32_t)(int32_t)EF_S16(0x0041f320u), (uint32_t)(int32_t)CAMPAIGN_DAY,
                              (uint32_t)(int32_t)CLOCK_HOURS, (uint32_t)(int32_t)CLOCK_MINUTES,
-                             (uint32_t)(int32_t)EF_S16(0x0041f32eu));
+                             (uint32_t)(int32_t)g_campaign_orientation_kind);
     copy_last_token_abe44(SAVE_TOKEN);
     if (CAMPAIGN_SAVE_KEPT == 0u) {
         EF_U32(0x00125828u) = EF_U32(SAVE_NAME);
@@ -115,26 +115,26 @@ void launch_group_mission_b1e0(void)
         EF_U32(0x00125830u) = EF_U32(SAVE_NAME + 8u);
     }
 
-    EF_U8(0x0041f2e7u) = 0;
-    EF_U8(0x001f6f4eu) = 1;
+    g_ui_reset_flag = 0;
+    g_sim_session_active = 1;
     set_pending_name_ac7a8(BRIEFING_SCREEN);
-    EF_U8(0x00121e8cu) = 1;
+    g_runtime_input_byte_c = 1;
     EF_U16(0x00126552u) = 0;
     EF_U8(0x00121e94u) = 0;
-    EF_U16(0x001f71d2u) = 0;
-    EF_U8(0x00121e95u) = 0;
-    EF_U8(0x00121e96u) = 0;
-    EF_U16(0x00197690u) = 0xffffu;
-    EF_U8(0x001a49d8u) = 0;
-    EF_U8(0x00125847u) = 1;
-    EF_U32(0x0012656cu) = 0;
-    EF_U32(0x00126570u) = 0;
-    if (EF_U32(0x001a4a98u) != 0u)
-        tail_jump_c3f80(EF_U32(0x001a4a98u));
+    g_player_landed = 0;
+    g_target_view_mode = 0;
+    g_campaign_target_refresh_mode = 0;
+    g_route_target_slot = 0xffffu;
+    g_campaign_map_filename[0] = 0;
+    g_tactical_action_enabled = 1;
+    g_sim_scenario_texture = 0;
+    g_map_sprite_sheet = 0;
+    if (g_war_events != 0u)
+        tail_jump_c3f80(g_war_events);
     skip_tallies = SKIP_TALLIES;
     MISSION_START_MINUTES = (uint32_t)(CLOCK_MINUTES + CLOCK_HOURS * 60 + 8 * 60);
-    EF_U32(0x001a4a98u) = 0;
-    EF_U16(0x00121e9cu) = 0;
+    g_war_events = 0;
+    g_debrief_first_slot = 0;
     if (skip_tallies == 0u || g_world_grid_marker == 0u)
         count_side_tallies_9b668();
 

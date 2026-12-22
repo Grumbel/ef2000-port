@@ -14,22 +14,22 @@
 void reset_input_state_a29f8(void)
 {
     uint32_t i;
-    EF_U8(0x001357c8u) = 0u;
-    EF_U8(0x0013579au) = 0u;
+    g_device_event_mode = 0u;
+    g_network_driver_mode = 0u;
     EF_U16(0x001357b4u) = 8u;
-    EF_U16(0x001357b8u) = 0xffffu;
+    g_network_socket_number = 0xffffu;
     for (i = 0; i < 7u; i++)
         EF_U8(0x0013579bu + i) = EF_U8(0x0018cc24u + i);
-    EF_U8(0x001357b6u) = 1u;
+    g_network_channel_number = 1u;
     reset_table_ece90();
     EF_U8(0x0015f07cu) = 0u;
-    EF_U8(0x0015f07du) = 0u;
+    g_serial_parity_index = 0u;
     EF_U8(0x0015f07eu) = 0u;
-    EF_U8(0x0015f07fu) = 1u;
-    EF_U8(0x0015f099u) = 1u;
-    EF_U8(0x0015f098u) = 0u;
-    EF_U8(0x0015f688u) = 0u;
-    EF_U8(0x0015f09au) = 3u;
+    g_serial_port_index = 1u;
+    g_serial_fifo_mode = 1u;
+    g_serial_fifo_toggle_guard = 0u;
+    g_modem_initialization_choice = 0u;
+    g_serial_fifo_length_index = 3u;
 }
 
 /* 0x2ce18, 127 bytes. Reset a 0xca-byte page record: clear the object limit of each of its six slots (unless 0xff), recompute its grid limit, and copy the two saved dwords at +0x99/+0x9d over +0x91/+0x95. */
@@ -41,12 +41,12 @@ void reset_page_record_2ce18(uint32_t page)
     if ((int32_t)p == 0xff)
         return;
     for (i = 0; i < 6; i++) {
-        uint32_t base = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)p * 0xca) + (uint32_t)i * 2u;
+        uint32_t base = g_world_grid_base + (uint32_t)((int32_t)p * 0xca) + (uint32_t)i * 2u;
         if (EF_U16(base + 0x50u) != 0xffu)
             reset_object_limit((int16_t)EF_S16(base + 0x50u));
     }
     recompute_grid_limit(p);
-    rec = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)p * 0xca);
+    rec = g_world_grid_base + (uint32_t)((int32_t)p * 0xca);
     EF_U32(rec + 0x91u) = EF_U32(rec + 0x99u);
     EF_U32(rec + 0x95u) = EF_U32(rec + 0x9du);
 }
@@ -70,19 +70,19 @@ void init_locked_ranges_103d80(void)
 void redraw_pending_message_78ac0(void)
 {
     int32_t limit, count, width;
-    if (EF_U8(0x00127da8u) != 0u)
+    if (g_linked_session != 0u)
         return;
-    if (EF_S16(0x001f8d56u) <= 0) {
-        EF_U16(0x001f8d56u) = 0u;
+    if ((int16_t)g_navigation_record.marker <= 0) {
+        g_navigation_record.marker = 0u;
         return;
     }
-    limit = (int32_t)EF_U16(0x00127d92u);
+    limit = (int32_t)g_simulation_tick_step;
     count = EF_S32(0x001f8d54u) >> 16;
     if (limit >= count)
         limit = count;
-    EF_U16(0x001f8d56u) = (uint16_t)(count - limit);
+    g_navigation_record.marker = (uint16_t)(count - limit);
     uppercase_string(0x001f8d00u);
-    EF_U8(0x00127b1au) = 1u;
+    g_tactical_text_shadow = 1u;
     width = (int32_t)(int16_t)guest_fn_48d5c_x(0x001f8d00u);
     guest_fn_48c90(0xcu, (uint32_t)(int32_t)(int16_t)(0x136 - width), 0x1eu, 0x001f8d00u);
 }
@@ -92,19 +92,19 @@ void commit_mode_selection_35b2c(void)
 {
     uint32_t value;
     ef_addr32 setting;
-    if (EF_U8(0x00125846u) != 1u)
-        EF_U8(0x00125838u) = EF_U8(0x001357aeu);
-    if (EF_U8(0x00125846u) == 3u)
+    if (g_frontend_connection_mode != 1u)
+        g_reference_mirror[3] = EF_U8(0x001357aeu);
+    if (g_frontend_connection_mode == 3u)
         guest_sprintf_a4342(0x00125828u, 0x00183080u, (uint32_t)EF_U16(0x001357aeu));
-    EF_U8(0x001a666bu) = EF_U8(0x001357aeu);
-    EF_U8(0x00127da9u) = 1u;
-    value = EF_U8(0x0012583bu);
+    g_world_grid_marker = EF_U8(0x001357aeu);
+    g_world_grid_mode = 1u;
+    value = g_marker_selection_value;
     setting = lookup_key_a7ec4(0x0018308cu);
     EF_U32(setting) = value;
-    if (EF_U8(0x00125846u) == 1u)
-        EF_U8(0x00127da8u) = 1u;
-    EF_U8(0x00125847u) = 1u;
-    EF_U8(0x001264e2u) = EF_U8(0x0012584au);
+    if (g_frontend_connection_mode == 1u)
+        g_linked_session = 1u;
+    g_tactical_action_enabled = 1u;
+    g_combat_skill_level = g_campaign_difficulty;
 }
 
 /* 0xd1e50, 187 bytes. Switch the display mode (1..5; 3 and 4 count as 2 for the "already current" test against 0x15b7d0), tearing down and rebuilding the video state for the new mode. */
@@ -118,7 +118,7 @@ void switch_display_mode_d1e50(uint32_t mode)
         guest_fn_cdb20_x();
     switch (mode - 1u) {
     case 0:
-        EF_U32(0x00420950u) = 0x000fee30u;
+        g_video_callback = 0x000fee30u;
         release_buffer_cdc38();
         guest_fn_cdb20_x();
         fill_table_fef26();
@@ -135,7 +135,7 @@ void switch_display_mode_d1e50(uint32_t mode)
         set_video_mode_d1de8(mode, mode, 0u, 0u);
         break;
     default:
-        guest_callptr1_x(EF_U32(0x00132a74u), 0x0018f79cu);
+        guest_callptr1_x(g_gui_error_hook, 0x0018f79cu);
         break;
     }
     EF_U8(0x0015b7d0u) = (uint8_t)target;
@@ -149,7 +149,7 @@ void reload_game_data_8b2d8(void)
     guest_fn_cdb20_x();
     guest_fn_e4188();
     build_path_with_name_e7cec(0x0018a804u, 0x0018a7f8u, 0x0018a7f4u, buf);
-    guest_callptr_eaxedx_x(EF_U32(0x00132ab8u), buf, 0x00425190u);
+    guest_callptr_eaxedx_x(g_resource_load_hook, buf, 0x00425190u);
     guest_fn_97dcc_x();
     reset_engine_e4264();
     restore_page_cd554();

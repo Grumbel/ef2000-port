@@ -25,17 +25,17 @@ uint32_t find_pending_key_a60(void)
 void reset_scroll_state_1f960(void)
 {
     highlight_widget_22e98(2);
-    EF_U32(0x001237f0u) = 0;
-    EF_U32(0x001237f4u) = 0;
-    EF_U16(0x001237eeu) = 0;
-    EF_U16(0x001237ecu) = 0;
-    EF_U16(0x0019b114u) = 0;
+    g_scroll_text_cursor = 0;
+    g_scroll_last_text = 0;
+    g_scroll_text_row = 0;
+    g_scroll_text_column = 0;
+    g_scroll_text_queue_count = 0;
 }
 
 /* 0x7bc00, 61 bytes. Toggle a flag word, then run 0x7bc40 on a named widget. */
 void toggle_named_widget_7bc00(void)
 {
-    EF_U16(0x001f8fd6u) = (uint16_t)(1 - EF_U16(0x001f8fd6u));
+    g_sim_debrief_group = (uint16_t)(1 - g_sim_debrief_group);
     guest_fn_c768_w(EF_S32(0x001f8fd4u) >> 16);
     show_debrief_status_7bc40(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187c90u), 0x00187c98u));
 }
@@ -43,8 +43,8 @@ void toggle_named_widget_7bc00(void)
 /* 0x844b0, 51 bytes. Refresh the view when a cursor offset is set, else reset it. */
 uint8_t refresh_view_844b0(void)
 {
-    if (EF_U16(0x001fcbd0u) != 0 || EF_U16(0x001fcbd2u) != 0) {
-        EF_U16(0x0012b4a6u) = 0;
+    if ((uint16_t)g_cursor_screen_shift_x != 0 || (uint16_t)g_cursor_screen_shift_y != 0) {
+        g_ui_component_enabled = 0;
         return guest_fn_843b0_w();
     }
     center_view_842b4();
@@ -95,7 +95,7 @@ void refresh_named_widget_abce8(void)
 
     if (widget == 0)
         return;
-    EF_U8(0x0041f2e3u) = 0;
+    g_title_selection_flag = 0;
     guest_fn_a4b80(EF_U8(widget + 0x10u));
     guest_fn_e1e6c_3(widget, 0, (uint32_t)((uint8_t)(EF_U8(widget + 0xcbu) << 3) >> 4));
 }

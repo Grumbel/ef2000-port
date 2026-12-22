@@ -10,17 +10,17 @@
 /* 0x1abbc, 195 bytes. Run the fire action when the selected weapon kind allows it. */
 void try_fire_selected_weapon_1abbc(void)
 {
-    ef_addr32 unit = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     ef_addr32 player;
     int32_t slot;
     int32_t kindIndex;
     uint8_t kind;
 
-    if (unit == 0 || (EF_U8(unit + 0x24u) & 4) || (EF_U8(unit + 0x24u) & 8) || EF_U8(0x00132ac2u) != 0
-        || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || EF_U16(0x00126516u) != 0
+    if (unit == 0 || (EF_U8(unit + 0x24u) & 4) || (EF_U8(unit + 0x24u) & 8) || g_campaign_ended != 0
+        || EF_U8(0x001a363au) != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0
         || EF_U8(0x00122c5du) != 0)
         return;
-    player = EF_U32(0x001f71c4u);
+    player = g_preview_fallback_owner;
     slot = EF_S32(player + 0x1d4u) >> 24;
     kindIndex = EF_S32(player + (uint32_t)(slot * 3) + 0x198u) >> 24;
     kind = EF_U8((uint32_t)(kindIndex * 145) + 0x0012bcacu);
@@ -31,22 +31,22 @@ void try_fire_selected_weapon_1abbc(void)
 /* 0x8cb60, 222 bytes. Refresh the player's weapon state and the activity display. */
 void refresh_weapon_state_8cb60(void)
 {
-    ef_addr32 unit = guest_fn_7489c(EF_S32(0x001f71c8u) >> 16);
+    ef_addr32 unit = guest_fn_7489c((int32_t)g_grid_secondary_selector >> 16);
     int32_t slot;
     int32_t kindIndex;
 
     if (unit == 0)
         return;
-    if (EF_U8(0x001f6f4fu) != 0)
+    if (g_plane_window_redrawn != 0)
         guest_fn_8cae8_w(unit);
     else
         guest_fn_8ca24_w(unit, EF_S32(unit + 0x26u) >> 16);
-    if (EF_U8(0x00127da8u) != 0)
-        EF_U8(0x001f6f4fu) = 0;
+    if (g_linked_session != 0)
+        g_plane_window_redrawn = 0;
     EF_U8(unit + 0x1d7u) = first_nonignored_activity_slot((int16_t)(EF_S32(unit + 0x14u) >> 16));
     slot = EF_S32(unit + 0x1d4u) >> 24;
     kindIndex = EF_S32(unit + (uint32_t)(slot * 3) + 0x198u) >> 24;
-    EF_U8(0x0012814cu) = (uint8_t)((EF_U8((uint32_t)(kindIndex * 145) + 0x0012bc94u) != 1) + 3);
+    g_cockpit_mode = (uint8_t)((EF_U8((uint32_t)(kindIndex * 145) + 0x0012bc94u) != 1) + 3);
     reset_object_limit((int16_t)(EF_S32(unit + 0x14u) >> 16));
     EF_U32(0x001a30a0u) = EF_U32(unit + 0x177u);
     EF_U32(0x001a30a4u) = EF_U32(unit + 0x17bu);
@@ -65,8 +65,8 @@ void init_scene_angles_94000(void)
     int32_t x;
     int32_t y;
 
-    EF_U16(0x0012dba0u) = 0;
-    EF_U16(0x0012dba6u) = 0;
+    g_scene_update_latch = 0;
+    g_view_offset[2] = 0;
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
     init_bounds_d0b68(0x0012dbecu);
     a = (uint16_t)(-(int32_t)EF_U16(0x00214360u));
@@ -76,7 +76,7 @@ void init_scene_angles_94000(void)
     update_scene_angle_third(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)));
     x = (int32_t)EF_U32(0x0021435cu);
     y = (int32_t)EF_U32(0x00214360u);
-    EF_U8(0x001a6d1fu) = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
+    g_scene_direction_changed = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
     EF_U16(0x0012dc80u) = 0x47;
     guest_fn_93a8c();
     guest_fn_95018();

@@ -76,9 +76,9 @@ void plot_pixel_fee30(uint32_t colour, int32_t y, int32_t x)
 void latch_view_vertex_c461c(uint32_t z, uint32_t y, uint32_t x)
 {
     (void)z; (void)y; (void)x;
-    EF_U32(VIEW_VERTEX) = EF_U32(0x000c8c3fu);
-    EF_U32(VIEW_VERTEX + 4u) = EF_U32(0x000c8c4bu);
-    EF_U32(VIEW_VERTEX + 8u) = EF_U32(0x000c8c56u);
+    EF_U32(VIEW_VERTEX) = g_renderer_translate_x_operand;
+    EF_U32(VIEW_VERTEX + 4u) = g_renderer_translate_y_operand;
+    EF_U32(VIEW_VERTEX + 8u) = g_renderer_detail_operand;
 }
 
 /* 0xcea70, 206 bytes. Clip the segment between the integer points A and B
@@ -154,10 +154,10 @@ uint32_t project_trail_pair_80410(ef_addr32 a, ef_addr32 b)
         return 0u;
     if (-half_height > EF_S32(a + 0x34u) && -half_height > EF_S32(b + 0x34u))
         return 0u;
-    EF_S32(a + 0x30u) += EF_S32(0x0015bdb8u);
-    EF_S32(a + 0x34u) += EF_S32(0x0015bdbcu);
-    EF_S32(b + 0x30u) += EF_S32(0x0015bdb8u);
-    EF_S32(b + 0x34u) += EF_S32(0x0015bdbcu);
+    EF_S32(a + 0x30u) += (int32_t)g_view_origin_x;
+    EF_S32(a + 0x34u) += (int32_t)g_view_origin_y;
+    EF_S32(b + 0x30u) += (int32_t)g_view_origin_x;
+    EF_S32(b + 0x34u) += (int32_t)g_view_origin_y;
     return 1u;
 }
 
@@ -212,7 +212,7 @@ void draw_trail_segment_80568(ef_addr32 a, ef_addr32 b, int16_t shade)
 
                 index++;
                 EF_U16(TRAIL_SPECKLE_INDEX) = index;
-                guest_callptr3s_x(EF_U32(0x00420950u), pixel_colour, (uint32_t)(int32_t)py, (uint32_t)(int32_t)px);
+                guest_callptr3s_x(g_video_callback, pixel_colour, (uint32_t)(int32_t)py, (uint32_t)(int32_t)px);
                 index = EF_U16(TRAIL_SPECKLE_INDEX);
             }
             index &= 0xffu;

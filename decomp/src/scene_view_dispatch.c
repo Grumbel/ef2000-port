@@ -706,7 +706,6 @@ enum {
 };
 
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_scene_selection_inhibited;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_scene_transition_flags;
@@ -718,7 +717,6 @@ extern uint16_t g_scene_transition_ticks;
 extern uint16_t g_scene_requested_mode;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int16_t g_scene_alternate_target;
 #endif
 
 /* 0x1b4a4. Cycle the selected camera mode and start its transition. */

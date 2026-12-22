@@ -22,22 +22,22 @@ void init_video_d1d40(uint32_t width, uint32_t height)
     uint32_t step;
     uint32_t count;
 
-    EF_U32(0x0015b748u) = height;
-    EF_U32(0x0015b744u) = width;
-    EF_U32(0x00420950u) = 0x000fedfcu;
+    g_video_height = height;
+    g_video_width = width;
+    g_video_callback = 0x000fedfcu;
     query_video_fc6c8(width);
     /* Reload after the video query; the original pushes width first. */
-    step = EF_U32(0x0015b744u);
-    count = EF_U32(0x0015b748u);
+    step = g_video_width;
+    count = g_video_height;
     build_row_table_fc39c(count, step);
     guest_fn_c3ae8();
     fill_table_fef26();
     apply_palette_d663c(0x00420a90u);
     free_buffers_c37ec();
     init_work_buffers_c3770();
-    guest_callptr_eax_x(EF_U32(0x0015b750u), 0u);
+    guest_callptr_eax_x(g_video_prepare_callback, 0u);
     clear_buffer_dc2c0();
-    guest_callptr_eax_x(EF_U32(0x0015b74cu), 0u);
+    guest_callptr_eax_x(g_video_present_callback, 0u);
 }
 
 typedef struct vesa_mode_prefix {

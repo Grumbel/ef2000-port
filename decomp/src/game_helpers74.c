@@ -20,7 +20,7 @@ void update_scene_roll_941e4(void)
     roll = (int32_t)forward_pair_d13dc(0x0021439cu);
     EF_U16(0x0012db9au) = (uint16_t)roll;
     neg = (uint16_t)(-roll);
-    EF_U16(0x0012dba6u) = 0xfffeu;
+    g_view_offset[2] = 0xfffeu;
     EF_U16(0x0012db9au) = neg;
     if (old_roll == neg) {
         update_scene_angle_first(0x0021439cu, neg);
@@ -39,25 +39,25 @@ void update_scene_roll_941e4(void)
 /* 0x9586c, 256 bytes. Chase-camera distance control driven by the speed input bits. */
 void update_chase_distance_9586c(void)
 {
-    uint32_t step = (uint32_t)EF_U16(0x00127d92u) * 20u;
+    uint32_t step = (uint32_t)g_simulation_tick_step * 20u;
     int32_t v;
     ef_addr32 p;
 
     if (EF_U8(0x002144aau) & 0x10u)
         EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) + step;
     if (EF_U8(0x002144aau) & 0x20u)
-        EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) - (uint32_t)EF_U16(0x00127d92u) * 20u;
-    p = EF_U32(0x00214458u);
+        EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) - (uint32_t)g_simulation_tick_step * 20u;
+    p = g_scene_subject;
     if ((int32_t)(EF_U32(0x0012dc84u) << 8) > EF_S32(p + 4u) - 0x400)
-        EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) - (uint32_t)EF_U16(0x00127d92u) * 20u;
-    p = EF_U32(0x00214458u);
+        EF_U32(0x0012dc84u) = EF_U32(0x0012dc84u) - (uint32_t)g_simulation_tick_step * 20u;
+    p = g_scene_subject;
     v = EF_S32(0x0012dc84u);
-    EF_U32(0x0021444cu) = (uint32_t)(EF_S32(p) >> 8);
-    EF_U32(0x00214450u) = (uint32_t)(EF_S32(p + 8u) >> 8);
-    EF_U32(0x00214448u) = (uint32_t)v;
+    g_scene_query_pair[0] = (uint32_t)(EF_S32(p) >> 8);
+    g_scene_query_pair[1] = (uint32_t)(EF_S32(p + 8u) >> 8);
+    g_scene_gate_limit = (uint32_t)v;
     guest_fn_c4105_x();
     request_scene_pair((int32_t)0xffffc000, 0);
-    p = EF_U32(0x00214458u);
+    p = g_scene_subject;
     set_scene_input_triplet(EF_S32(p) << 8, EF_S32(0x0012dc84u) << 16, EF_S32(p + 8u) << 8);
     set_scene_angles((int16_t)0xc000, 0, 0);
 }

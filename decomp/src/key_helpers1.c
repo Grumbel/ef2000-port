@@ -15,7 +15,7 @@ int32_t report_dos_error_1101e8(uint32_t code)
     uint32_t out;
     store_through_ebd36(lo);
     if (code < 0x100u) {
-        if (EF_U8(0x00132a67u) >= 3u) {
+        if (g_dos_error_version >= 3u) {
             if (lo == 0x50u)
                 idx = 0x0eu;
             else if (lo >= 0x22u)

@@ -5,6 +5,7 @@
 #include "ef_gui_script_094.h"
 #include "ef_gui_script_095.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #include <stdint.h>
 
@@ -13,7 +14,7 @@ enum { CURRENT_NODE = 0x485de0, TOKEN = 0x485e08,
 
 static void report(ef_addr32 format, unsigned arguments)
 {
-    ef_addr32 callback = EF_U32(0x132a74u);
+    ef_addr32 callback = g_gui_error_hook;
     uint32_t line = EF_U32(SCRIPT_LINE);
     if (arguments == 3u)
         guest_callptr3_x(callback, format, TOKEN, line);

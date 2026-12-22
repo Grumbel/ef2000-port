@@ -67,14 +67,14 @@ void reset_scene_record_92f10(void)
     if (EF_U16(0x00211ae2u) == 0)
         guest_fn_18a68();
     object = guest_lookup_object_8ffe8(EF_S32(0x00211ae0u) >> 16);
-    EF_S32(0x001a5bf0u) = (int32_t)*(float *)ef_guest_memory_ptr(0x001a5bb8u);
+    g_player_height = (int32_t)*(float *)ef_guest_memory_ptr(0x001a5bb8u);
     init_bounds_d0b68(0x00214404u);
     if (object != 0) {
-        EF_U32(0x0021446cu) = EF_U32(object);
-        EF_U32(0x00214470u) = EF_U32(object + 4u);
-        EF_U32(0x00214474u) = EF_U32(object + 8u);
+        g_scene_camera_position[0] = EF_U32(object);
+        g_scene_camera_position[1] = EF_U32(object + 4u);
+        g_scene_camera_position[2] = EF_U32(object + 8u);
         if (scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16) != 0)
-            EF_U16(0x0021448au) = (uint16_t)scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16);
+            g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16);
     }
     init_bounds_d0b68(0x00214378u);
     guest_fn_9357c();
