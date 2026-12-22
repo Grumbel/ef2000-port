@@ -14,12 +14,11 @@
 /* Waits, arena allocator and resource file loading, 0xdead0..0xeaaf4. */
 
 /* 0xdead0, 72 bytes. Find a key in the 1-based id table (stack argument) or abort. */
-uint32_t find_table_entry_dead0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_key)
+uint32_t find_table_entry_dead0(uint32_t stack_key)
 {
     int16_t i = 1;
     int16_t count = (int16_t)EF_U16(0x0015eea0u);
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (i < count) {
         do {
             if ((int16_t)stack_key == (int16_t)EF_U16(0x00428090u + (uint32_t)((int32_t)i * 2)))

@@ -16,15 +16,14 @@ void close_log_handle_a1cb4(void)
         EF_U32(0x00417160u) = 0xffffffffu;
         write_checked_a1b28(0x00417160u, 4u);
     }
-    close_handle_a7990(0u, 0u, 0u, 0u, EF_U32(0x00132b18u));
+    close_handle_a7990(EF_U32(0x00132b18u));
     EF_U32(0x00132b18u) = 0xffffffffu;
 }
 
 /* 0x105024, 76 bytes. Open a file and return its size; the error code is left at 0x17d2d8 (3 open failed, 5 size failed). */
-uint32_t file_size_by_name_105024(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 name)
+uint32_t file_size_by_name_105024(ef_addr32 name)
 {
     uint32_t handle, size;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     EF_U32(0x0017d2d8u) = 0u;
     handle = (uint32_t)open_file_fa485(name, 0x200u);
     if (handle == 0xffffffffu) {

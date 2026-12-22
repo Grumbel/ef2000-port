@@ -169,7 +169,7 @@ static void meta_event(void)
 
 	g_meta_type = EF_U8(data + 1);
 	SEQ(SEQ_CURSOR) = data + 2u;
-	g_event_length = read_varlen_111f20(0, 0, 0, 0, g_sequence + SEQ_CURSOR);
+	g_event_length = read_varlen_111f20(g_sequence + SEQ_CURSOR);
 	if (g_meta_type == 0x2f)
 		end_of_track();
 	else if (g_meta_type == 0x51)
@@ -184,9 +184,9 @@ static void sysex_event(ef_addr32 timer)
 	uint32_t length;
 
 	g_sysex_cursor = SEQ(SEQ_CURSOR) + 1u;
-	length = read_varlen_111f20(0, 0, 0, 0, g_sysex_cursor_addr);
+	length = read_varlen_111f20(g_sysex_cursor_addr);
 	g_event_length = length + (g_sysex_cursor - SEQ(SEQ_CURSOR));
-	append_midi_block_111ed4(0, 0, 0, 0, timer, SEQ(SEQ_CURSOR), g_event_length);
+	append_midi_block_111ed4(timer, SEQ(SEQ_CURSOR), g_event_length);
 	SEQ(SEQ_CURSOR) += g_event_length;
 }
 
@@ -229,7 +229,7 @@ static int channel_event(void)
 	NOTE(SEQ_NOTE_KEY, g_note_slot) = EF_U8(SEQ(SEQ_CURSOR) + 1);
 	SEQ(SEQ_CURSOR) += 3u;
 	NOTE(SEQ_NOTE_TIME, g_note_slot) =
-		read_varlen_111f20(0, 0, 0, 0, g_sequence + SEQ_CURSOR);
+		read_varlen_111f20(g_sequence + SEQ_CURSOR);
 	return 1;
 }
 
@@ -267,7 +267,7 @@ static void count_beat(void)
 		SEQ(SEQ_MEASURE) += 1;
 	}
 	if (SEQ(SEQ_BEAT_CALLBACK) != 0) {
-		trace_call_103778(0, 0, 0, 0, g_sequence, g_note_slot_addr,
+		trace_call_103778(g_sequence, g_note_slot_addr,
 				g_beat_info_addr);
 		call_beat_callback(g_note_slot, g_beat_info);
 	}
@@ -294,7 +294,7 @@ static void ramp_volume_and_tempo(void)
 		SEQ(SEQ_VOLUME_ACCUM) += EF_U32(SEQ(SEQ_DRIVER) + DRIVER_RATE);
 		ramp(SEQ_VOLUME, SEQ_VOLUME_TARGET, SEQ_VOLUME_ACCUM, SEQ_VOLUME_PERIOD);
 		if ((EF_U8(g_sequence + SEQ_TICKS) & 7u) == 0)
-			send_channel_volumes_112bd8(0, 0, 0, 0, g_sequence);
+			send_channel_volumes_112bd8(g_sequence);
 	}
 	if (SEQ(SEQ_TEMPO) != SEQ(SEQ_TEMPO_TARGET)) {
 		SEQ(SEQ_TEMPO_ACCUM) += EF_U32(SEQ(SEQ_DRIVER) + DRIVER_RATE);
@@ -341,6 +341,6 @@ void EF_CDECL serve_xmidi_112c10(ef_addr32 timer)
 		g_sequences_left -= 1;
 		g_sequence += SEQ_SIZE;
 	}
-	send_pending_count_message_111df0(0, 0, 0, 0, timer);
+	send_pending_count_message_111df0(timer);
 	g_service_busy = 0;
 }

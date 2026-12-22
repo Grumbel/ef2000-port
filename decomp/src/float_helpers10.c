@@ -35,9 +35,8 @@ double lookup_scaled_cell_7b040(ef_addr32 point)
 }
 
 /* 0x88fb4, 67 bytes. Unit direction vector from a heading (a) and pitch (b): (cos a cos b, sin a cos b, -sin b). */
-void direction_vector_88fb4(ef_addr32 out, uint32_t u1, uint32_t u2, uint32_t u3, double a, double b)
+void direction_vector_88fb4(ef_addr32 out, double a, double b)
 {
-    (void)u1; (void)u2; (void)u3;
     EF_F64(out) = cos(a) * cos(b);
     EF_F64(out + 8u) = cos(b) * sin(a);
     EF_F64(out + 16u) = -sin(b);

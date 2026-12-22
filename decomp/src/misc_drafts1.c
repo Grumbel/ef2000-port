@@ -35,10 +35,10 @@ void open_named_file_28744(void)
         guest_sprintf_a4342(buf, 0x001823c0u, getenv_9c858(0x001822d8u), 0x00125208u);
     else
         guest_sprintf_a4342(buf, 0x001823c8u, 0x00125208u);
-    handle = open_slot_a7948(0u, 0u, 0u, 0u, buf);
+    handle = open_slot_a7948(buf);
     if (handle != -1) {
         save_parser_state_ab324((uint32_t)handle, 2u);
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+        close_handle_a7990((uint32_t)handle);
     }
 }
 
@@ -192,11 +192,11 @@ uint8_t load_resource_9cc28(uint32_t key, uint32_t buffer)
     count = lookup_in_archives_9cb70(key);
     if (count == 0u)
         return 0u;
-    handle = open_slot_a7900(0u, 0u, 0u, 0u, key);
+    handle = open_slot_a7900(key);
     if (handle == -1)
         return 0u;
-    read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)handle, count, buffer);
-    close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+    read_handle_a79d4((uint32_t)handle, count, buffer);
+    close_handle_a7990((uint32_t)handle);
     return 1u;
 }
 
@@ -364,7 +364,7 @@ uint32_t seek_context_9cee8(uint32_t amount, uint32_t flags)
         uint32_t ctx = (flags & 0x10000u) ? EF_U32(0x0040d1f0u) : EF_U32(0x0040d1f4u);
         return advance_cursor_ebcfc(amount, rest, ctx);
     }
-    return seek_current_a7ac8(0u, 0u, 0u, 0u, flags, amount);
+    return seek_current_a7ac8(flags, amount);
 }
 
 /* 0x97914, 59 bytes. Unless 0x122c5c is set, copy the vector at obj+0x30 to a temporary, scale it by the float bits at 0x132b20 and add it to the vector at obj+0x24. */
@@ -375,7 +375,7 @@ void add_scaled_vector_97914(uint32_t obj)
     if (EF_U8(0x00122c5cu) != 0u)
         return;
     copy_vector3(t, obj + 0x30u);
-    scale_vector3_ea8cc(t, 0u, 0u, 0u, EF_U32(0x00132b20u));
+    scale_vector3_ea8cc(t, EF_U32(0x00132b20u));
     add_vector3(obj + 0x24u, t);
 }
 
@@ -465,9 +465,9 @@ void write_node_position_ab060(uint32_t handle)
     pos[0] = 0u;
     pos[1] = 0u;
     find_node_position_aafe8(p, p + 4u, EF_U32(0x004191d4u));
-    write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, p);
-    write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, p + 4u);
-    write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 1u, 0x0041955fu);
+    write_handle_a7a1c(handle, 2u, p);
+    write_handle_a7a1c(handle, 2u, p + 4u);
+    write_handle_a7a1c(handle, 1u, 0x0041955fu);
 }
 
 /* 0x35220, 92 bytes. Build a 3-byte request (the key byte plus a word: 0x19f592 - 1 for key 0x48, else 0xffff), mirror the word to 0x19f58c, set 0x1357b2 to 3, send it with 0xa3eac (size 0x13) and set 0x19f599. */
@@ -614,14 +614,13 @@ void right_align_number_11d385(uint32_t buf, int32_t len, int32_t width)
 }
 
 /* 0x11451c, 110 bytes. Advance a (column, row) cursor of a text object by 0x4dd804 steps: each step adds +0x68 to the accumulator at +0x6c and carries into the column (+0x5c) and row (+0x60) against the limits at +0x70 and +0x64. Stores row and column through the two pointers. */
-void advance_text_cursor_11451c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t obj, uint32_t out_col, uint32_t out_row)
+void advance_text_cursor_11451c(uint32_t obj, uint32_t out_col, uint32_t out_row)
 {
     int32_t col;
     int32_t row;
     int32_t acc;
     int32_t i;
     uint32_t rec;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (obj == 0u)
         return;
     rec = EF_U32(obj);
@@ -681,12 +680,12 @@ void integrate_motion_97950(uint32_t obj)
     if (EF_U8(0x00122c5cu) != 0u)
         return;
     copy_vector3(t, obj + 0x18u);
-    scale_vector3_ea8cc(t, 0u, 0u, 0u, EF_U32(0x00132b20u));
+    scale_vector3_ea8cc(t, EF_U32(0x00132b20u));
     add_vector3(obj + 0xcu, t);
     copy_vector3(t, obj + 0x18u);
-    scale_vector3_ea8cc(t, 0u, 0u, 0u, EF_U32(obj + 0x48u));
+    scale_vector3_ea8cc(t, EF_U32(obj + 0x48u));
     add_vector3(t, obj + 0x3cu);
-    scale_vector3_ea8cc(t, 0u, 0u, 0u, EF_U32(0x00132b20u));
+    scale_vector3_ea8cc(t, EF_U32(0x00132b20u));
     add_vector3(obj + 0x18u, t);
 }
 
@@ -703,12 +702,12 @@ void apply_drag_979c8(uint32_t obj)
     if (EF_U8(0x00122c5cu) != 0u)
         return;
     copy_vector3(rate, obj + 0x30u);
-    scale_vector3_ea8cc(rate, 0u, 0u, 0u, 0xbf000000u); /* -0.5f */
+    scale_vector3_ea8cc(rate, 0xbf000000u); /* -0.5f */
     copy_vector3(drag, obj + 0x24u);
     k.f = (float)(guest_fn_ea884_x(obj + 0x24u) * -5e-05);
-    scale_vector3_ea8cc(drag, 0u, 0u, 0u, k.u);
+    scale_vector3_ea8cc(drag, k.u);
     add_vector3(rate, drag);
-    scale_vector3_ea8cc(rate, 0u, 0u, 0u, EF_U32(0x00132b20u));
+    scale_vector3_ea8cc(rate, EF_U32(0x00132b20u));
     add_vector3(obj + 0x30u, rate);
 }
 
@@ -850,10 +849,10 @@ void write_marker_file_286c0(void)
         guest_sprintf_a4342(buf, 0x00182344u, getenv_9c858(0x001822d8u));
     else
         guest_sprintf_a4342(buf, 0x00182350u);
-    handle = open_slot_a7948(0u, 0u, 0u, 0u, buf);
+    handle = open_slot_a7948(buf);
     if (handle != -1) {
-        write_handle_a7a1c(0u, 0u, 0u, 0u, (uint32_t)handle, 2u, (uint32_t)(uintptr_t)&value);
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+        write_handle_a7a1c((uint32_t)handle, 2u, (uint32_t)(uintptr_t)&value);
+        close_handle_a7990((uint32_t)handle);
     }
 }
 
@@ -1342,7 +1341,7 @@ uint32_t read_archive_ebc50(uint32_t dst, uint32_t count, uint32_t flags, uint32
         return count;
     }
     EF_U32(ctx + 0x158u) = EF_U32(ctx + 0x158u) + count;
-    return read_handle_a79d4(0u, 0u, 0u, 0u, flags, count, dst);
+    return read_handle_a79d4(flags, count, dst);
 }
 
 
@@ -1653,15 +1652,15 @@ void finish_resource_file_e3444(void)
     uint32_t h = EF_U32(0x0015f8f8u);
     if (h == 0xffffffffu)
         return;
-    pos_a = seek_end_a7ae0(0u, 0u, 0u, 0u, h, 0u);
+    pos_a = seek_end_a7ae0(h, 0u);
     write_string_table_e36bc();
-    pos_b = seek_end_a7ae0(0u, 0u, 0u, 0u, EF_U32(0x0015f8f8u), 0u);
-    seek_start_a7ab4(0u, 0u, 0u, 0u, EF_U32(0x0015f8f8u), 2u);
+    pos_b = seek_end_a7ae0(EF_U32(0x0015f8f8u), 0u);
+    seek_start_a7ab4(EF_U32(0x0015f8f8u), 2u);
     guest_callptr_eaxedx_x(EF_U32(0x0042922cu), (uint32_t)(uintptr_t)&pos_b, 4u);
     guest_callptr_eaxedx_x(EF_U32(0x0042922cu), (uint32_t)(uintptr_t)&pos_a, 4u);
-    seek_start_a7ab4(0u, 0u, 0u, 0u, EF_U32(0x0015f8f8u), 0u);
+    seek_start_a7ab4(EF_U32(0x0015f8f8u), 0u);
     guest_callptr_eaxedx_x(EF_U32(0x0042922cu), 0x0015f900u, 2u);
-    close_handle_a7990(0u, 0u, 0u, 0u, EF_U32(0x0015f8f8u));
+    close_handle_a7990(EF_U32(0x0015f8f8u));
     EF_U32(0x0015f8f8u) = 0xffffffffu;
 }
 
@@ -1757,12 +1756,11 @@ uint32_t add_progress_cd2e8(uint32_t delta)
 }
 
 /* 0x103e5c, 166 bytes. Parse a number from the string STR in base BASE (digit characters are looked up case insensitively in the table at 0x1947e8; '-' flips the sign and characters flagged 2 in the table at 0x195af0 are skipped). Parsing stops at the first character that is not a digit. When ENDP is not null, stores the address of the stopping character there. (cdecl) */
-int32_t parse_number_103e5c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t str, int32_t base, uint32_t endp)
+int32_t parse_number_103e5c(uint32_t str, int32_t base, uint32_t endp)
 {
     int32_t result = 0;
     int32_t sign = 1;
     uint32_t i = 0u;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     while (i < strlen_ds(str)) {
         uint32_t c = EF_U8(str + i);
         int32_t d;
@@ -1955,11 +1953,10 @@ ef_addr32 alloc_stream_slot_fa6d3(void)
 }
 
 /* 0xcd957, 79 bytes. Copy a SRC block of ROWS rows of WIDTH bytes to the frame buffer at (X, Y), skipping zero (transparent) source bytes; SKIP is added to the source pointer after each row (ret 24). */
-void blit_transparent_cd957(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t skip, uint32_t rows, uint32_t width, int32_t y, int32_t x, ef_addr32 src)
+void blit_transparent_cd957(uint32_t skip, uint32_t rows, uint32_t width, int32_t y, int32_t x, ef_addr32 src)
 {
     uint32_t pitch = g_small_glyph_stride;
     uint32_t dst = EF_U32(0x00163200u + (uint32_t)y * 4u) + g_raster_framebuffer + (uint32_t)x;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     rows &= 0xffffu;
     width &= 0xffffu;
     do {
@@ -1989,7 +1986,7 @@ void save_and_draw_strip_98b68(uint32_t x, uint32_t y)
     get_screen_rows_eb1f0((uint16_t)x, (uint16_t)y, 0x23u, 0x1eu, EF_U32(0x0012dda4u));
     EF_U16(0x0040cd74u) = (uint16_t)x;
     EF_U16(0x0040cd72u) = (uint16_t)y;
-    blit_transparent_cd957(0u, 0u, 0u, 0u, 0u, 0x1eu, 0x23u, (uint16_t)y, (uint16_t)x, 0x0040c958u);
+    blit_transparent_cd957(0u, 0x1eu, 0x23u, (uint16_t)y, (uint16_t)x, 0x0040c958u);
 }
 
 /* 0xd1bec, 104 bytes. Finish the log file at handle 0x420944: write the sizes into the header (offsets 4 and 0x334, size 0x330 rounded up to even) and seek to the end. */
@@ -1998,12 +1995,12 @@ void finish_log_d1bec(void)
     uint32_t v;
     if (EF_U8(0x00420940u) & 1u)
         log_value_d175c(0u);
-    seek_start_a7ab4(0u, 0u, 0u, 0u, EF_U32(0x00420944u), 4u);
+    seek_start_a7ab4(EF_U32(0x00420944u), 4u);
     v = EF_U32(0x00420940u);
     write_log_dword_swapped_d170c(v + 0x330u + (v & 1u));
-    seek_start_a7ab4(0u, 0u, 0u, 0u, EF_U32(0x00420944u), 0x334u);
+    seek_start_a7ab4(EF_U32(0x00420944u), 0x334u);
     write_log_dword_swapped_d170c(EF_U32(0x00420940u));
-    seek_end_a7ae0(0u, 0u, 0u, 0u, EF_U32(0x00420944u), 0u);
+    seek_end_a7ae0(EF_U32(0x00420944u), 0u);
 }
 
 /* 0x5e1b0, 106 bytes. Draw the format string FMT at cell (A, B) (scaled by the shift at 0x12b369, offset by 0x1a6cfc/0x1a6cfa) and continue with 0x5e21c at the column after the text. */
@@ -2102,11 +2099,10 @@ void write_log_d1c54(ef_addr32 name, ef_addr32 src, int32_t mode)
 }
 
 /* 0x110130, 60 bytes. Wrapper for 0x10e4dd on the double (S0, S1): control word (S2 & 0x1f) with 0x1080 when S2 is not 8 and the value is +/-0, otherwise 0x1040 (ret 12). */
-void classify_double_110130(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1, uint32_t s2)
+void classify_double_110130(uint32_t s0, uint32_t s1, uint32_t s2)
 {
     uint32_t v[2];
     uint32_t w = s2 & 0x1fu;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     v[0] = s0;
     v[1] = s1;
     if (w != 8u && (s1 & 0x7fffffffu) == 0u && s0 == 0u)
@@ -2291,12 +2287,11 @@ uint32_t hash_and_run_ea20c(ef_addr32 obj, ef_addr32 text)
 }
 
 /* 0x113b78, 169 bytes. Classify the record pair CTX (cdecl): returns 3 when the name of the first record (+0xba, only when its size at +8 is at least 0x112) matches neither string at 0x1954fc nor 0x195510, otherwise looks up the name referenced by the second record's far pointer (segment base table 0x120cc6): 1 when it equals the string at 0x19552c and the size at +0xc is at most 0x5000, 2 when it equals the string at 0x195530, else 0. */
-uint32_t classify_record_113b78(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 ctx)
+uint32_t classify_record_113b78(ef_addr32 ctx)
 {
     uint32_t rec = EF_U32(EF_U32(ctx) + 0x10u);
     uint32_t far_ptr;
     uint32_t name;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(rec + 8u) >= 0x112u) {
         name = rec + 0xbau;
         if (ascii_stricmp_9d524(name, 0x001954fcu) == 0u)
@@ -2419,15 +2414,15 @@ void advance_object_vectors_a0174(ef_addr32 obj)
     EF_U32(0x00132b2cu) = EF_U32(obj + 0x40u);
     EF_U32(0x00132b30u) = EF_U32(obj + 0x44u);
     copy_vector3(t, obj + 0x30u);
-    scale_vector3_ea8cc(t, t, 0u, 0u, EF_U32(0x00132b20u));
+    scale_vector3_ea8cc(t, EF_U32(0x00132b20u));
     add_vector3(obj + 0x24u, t);
     copy_vector3(t, obj + 0x18u);
-    scale_vector3_ea8cc(t, t, 0u, 0u, EF_U32(0x00132b20u));
+    scale_vector3_ea8cc(t, EF_U32(0x00132b20u));
     add_vector3(obj + 0xcu, t);
     copy_vector3(t, obj + 0x18u);
-    scale_vector3_ea8cc(t, 0x00132b28u, 0u, 0u, EF_U32(0x00132b34u));
+    scale_vector3_ea8cc(t, EF_U32(0x00132b34u));
     add_vector3(t, 0x00132b28u);
-    scale_vector3_ea8cc(t, t, 0u, 0u, EF_U32(0x00132b20u));
+    scale_vector3_ea8cc(t, EF_U32(0x00132b20u));
     add_vector3(obj + 0x18u, t);
 }
 
@@ -2504,7 +2499,7 @@ uint32_t register_trace_block_d5e0c(ef_addr32 rec)
     for (off = 0u; (int32_t)off < (int32_t)EF_U32(rec + 5u); off += 0x1000u)
         (void)EF_U8(EF_U32(rec + 9u) + off);
     stack_range_104908(EF_U32(rec + 9u), EF_U32(rec + 5u));
-    if ((int32_t)trace_call_1030bc(0u, 0u, 0u, 0u, EF_U32(0x00420a64u), EF_U32(rec + 9u), 0u) <= 0)
+    if ((int32_t)trace_call_1030bc(EF_U32(0x00420a64u), EF_U32(rec + 9u), 0u) <= 0)
         guest_callptr1_x(g_gui_error_hook, 0x0018f880u);
     trace_call_103244(EF_U32(0x00420a64u), 0u);
     trace_call_10311c(EF_U32(0x00420a64u));
@@ -2745,18 +2740,18 @@ uint32_t start_trace_d5d18(uint32_t a)
     EF_U8(0x0015b968u) = 1u;
     trace_call_103504(a);
     init_module_d6dc4();
-    if (trace_call_102f60(0u, 0u, 0u, 0u, 0x00420a6cu) != 0u) {
+    if (trace_call_102f60(0x00420a6cu) != 0u) {
         trace_call_101ddc();
         EF_U8(0x0015b968u) = 0u;
         EF_U8(0x0015bac5u) = 0u;
         guest_callptr2_x(g_gui_error_hook, 0x0018f858u, EF_U32(0x0015b964u));
     }
-    EF_U32(0x00420a64u) = trace_call_10303c(0u, 0u, 0u, 0u, EF_U32(0x00420a6cu));
+    EF_U32(0x00420a64u) = trace_call_10303c(EF_U32(0x00420a6cu));
     if (EF_U32(0x00420a64u) == 0u)
         guest_callptr2_x(g_gui_error_hook, 0x0018f868u, 0x004dd6b0u);
     note_value_d5fc8(g_ui_status_flag_b);
     push_handler_9c3cf(0x000d5cc4u);
-    return trace_call_1034b0(0u, 0u, 0u, 0u, EF_U32(0x00420a6cu));
+    return trace_call_1034b0(EF_U32(0x00420a6cu));
 }
 
 /* 0x105230, 191 bytes. One-time runtime init guarded by the flag at 0x17d360: register the handler pair (0x105230, 0x106b1c), mark nine ranges (0x17d2dc..0x4dd850) through 0x104908, run 0x117ace and set the flag. */
@@ -3570,14 +3565,13 @@ void intdos_2b0(uint32_t in, uint32_t out)
 }
 
 /* 0x104840, 113 bytes. Run DOS service 0x252b / 0x501 over the address range [min(FIRST, LAST), max(...)] (cdecl). Returns 1 when the carry flag in the result is clear. */
-uint32_t dos_range_104840(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t first, uint32_t last)
+uint32_t dos_range_104840(uint32_t first, uint32_t last)
 {
     uint32_t in[4];
     uint32_t out[7];
     uint8_t sregs[12];
     uint32_t lo = (first < last) ? first : last;
     uint32_t hi = (first < last) ? last : first;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     segread_9be0d((uint32_t)(uintptr_t)sregs);
     in[0] = 0x252bu;
     in[1] = 0x501u;
@@ -3588,13 +3582,12 @@ uint32_t dos_range_104840(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ui
 }
 
 /* 0x1048b4, 82 bytes. Like 0x104840 for the service 0x252b / 0x61, issued through intdos (0x2b0). ORIGINAL BUG: 0x2b0 does not store the carry word, so the result tests an uninitialised stack word (always taken as "carry clear" here). */
-uint32_t dos_range_1048b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t first, uint32_t last)
+uint32_t dos_range_1048b4(uint32_t first, uint32_t last)
 {
     uint32_t in[4];
     uint32_t out[7] = { 0, 0, 0, 0, 0, 0, 0 };
     uint32_t lo = (first < last) ? first : last;
     uint32_t hi = (first < last) ? last : first;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     in[0] = 0x252bu;
     in[1] = 0x61u;
     in[2] = lo;
@@ -3676,13 +3669,11 @@ void format_and_enter_eb2c0(ef_addr32 fmt, ...)
 }
 
 /* 0xeb174, 123 bytes. Copy COUNT rows through 0xe9a24: the destination starts at base 0x15b754 + row-offset table 0x163200[Y] + X and advances by the pitch 0x1631f4; the source starts at X0 + row*pitch + base and advances by the row step (cdecl, eight stack arguments). */
-void copy_rows_eb174(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                     uint32_t x, uint32_t y, uint32_t len, uint32_t count,
+void copy_rows_eb174(uint32_t x, uint32_t y, uint32_t len, uint32_t count,
                      uint32_t step, uint32_t x0, uint32_t rows, uint32_t base)
 {
     uint32_t dst;
     uint32_t src;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     dst = g_raster_framebuffer + EF_U32(0x00163200u + (y & 0xffffu) * 4u) + (x & 0xffffu);
     src = (x0 & 0xffffu) + (step & 0xffffu) * (rows & 0xffffu) + base;
     if ((uint16_t)count == 0u)
@@ -3785,27 +3776,27 @@ void try_take_target_89ac0(uint32_t obj)
 /* 0xe3b7c, 158 bytes. Check a data file: open NAME, read a 2-byte header into 0x15f900 and a 4-byte length, and succeed (1) only when the length equals the file size (0xa7ae0) and the header word is nonzero. The handle is always closed. */
 uint8_t check_data_file_e3b7c(uint32_t name)
 {
-    int32_t h = open_slot_a7900(0u, 0u, 0u, 0u, name);
+    int32_t h = open_slot_a7900(name);
     uint32_t len;
     if (h == -1)
         return 0u;
-    if (read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)h, 2u, 0x0015f900u) != 2u) {
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)h);
+    if (read_handle_a79d4((uint32_t)h, 2u, 0x0015f900u) != 2u) {
+        close_handle_a7990((uint32_t)h);
         return 0u;
     }
     {
         uint32_t tmp = 0u;
-        if (read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)h, 4u, (uint32_t)(uintptr_t)&tmp) != 4u) {
-            close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)h);
+        if (read_handle_a79d4((uint32_t)h, 4u, (uint32_t)(uintptr_t)&tmp) != 4u) {
+            close_handle_a7990((uint32_t)h);
             return 0u;
         }
         len = tmp;
     }
-    if (seek_end_a7ae0(0u, 0u, 0u, 0u, (uint32_t)h, 0u) != len) {
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)h);
+    if (seek_end_a7ae0((uint32_t)h, 0u) != len) {
+        close_handle_a7990((uint32_t)h);
         return 0u;
     }
-    close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)h);
+    close_handle_a7990((uint32_t)h);
     return EF_U16(0x0015f900u) != 0u ? 1u : 0u;
 }
 
@@ -3903,7 +3894,7 @@ uint32_t pump_records_eab44(void)
     read_data_block_eaaf4();
 #ifdef EF_DECOMP_NATIVE
     native_decode_playback_frame(0x00464580u, 0x00474360u);
-    decode_planes_10dfec(0u, 0u, 0u, 0u, g_data_playback_screen_buffer, 0x00464580u);
+    decode_planes_10dfec(g_data_playback_screen_buffer, 0x00464580u);
 #else
     guest_fn_f9ee0_x(0x00464580u, 0x00474360u);
     guest_fn_10dfec_x(g_data_playback_screen_buffer, 0x00464580u);
@@ -3956,10 +3947,9 @@ void draw_clipped_text_e605c(uint32_t color, int32_t x, int32_t y, uint32_t str)
 }
 
 /* 0x106644, 196 bytes. Reset the stream control block P (cdecl): fixed defaults in the fields up to +0x40 (the clock word 0x4dd7e0 goes into +0x40, 0x2b11 into +0x3c), +0x44 is 0 when the owner's (+0) mode word at +0x18 is 0 or 1 and 0x40 otherwise, the buffer counters at +0x848/+0x84c/+0x850 are cleared, and the block is passed to 0x10535c. */
-void reset_stream_block_106644(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t p)
+void reset_stream_block_106644(uint32_t p)
 {
     uint32_t mode;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (p == 0u)
         return;
     EF_U32(p + 0x04u) = 2u;
@@ -4999,7 +4989,7 @@ void init_video_mode_cdb20(void)
         push_handler_9c3cf(0x000cdc64u);
     }
 #ifdef EF_DECOMP_NATIVE
-    set_and_check_video_mode_fe710(0, 0, 0, 0, 0x13u);
+    set_and_check_video_mode_fe710(0x13u);
 #else
     guest_fn_fe710_s(0x13u);
 #endif
@@ -5070,11 +5060,10 @@ void init_roster_state_77a8(uint32_t n)
 }
 
 /* 0x102028, 283 bytes. Traced lookup (cdecl, two stack arguments): calls 0x103f04 and, with tracing on (0x17d2c8 == 1), logs the request (format 0x1939e4) and then either the six fields of the found record (name at +0x80, the pointer, the signed words +0x100..+0x106; formats 0x193a00..0x193a50) or a failure line (0x193a60). Returns the record. */
-uint32_t traced_lookup_102028(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t p1, uint32_t p2)
+uint32_t traced_lookup_102028(uint32_t p1, uint32_t p2)
 {
     uint32_t r;
     uint32_t s;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         stream_printf_bc400(EF_U32(0x004dd620u), 0x001939e4u, p1, p2);
     r = guest_fn_103f04_x(p1, p2);
@@ -5403,17 +5392,17 @@ uint32_t open_resource_9ccb8(uint32_t name)
         if (r != 0xffffffffu)
             return r | 0x20000u;
     }
-    h = open_slot_a7900(0u, 0u, 0u, 0u, name);
+    h = open_slot_a7900(name);
     if (h == -1)
         return (uint32_t)h;
-    read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)h, 8u, (uint32_t)(uintptr_t)hdr);
+    read_handle_a79d4((uint32_t)h, 8u, (uint32_t)(uintptr_t)hdr);
     magic = (uint32_t)hdr[0] | ((uint32_t)hdr[1] << 8);
     size = (uint32_t)hdr[4] | ((uint32_t)hdr[5] << 8) | ((uint32_t)hdr[6] << 16) | ((uint32_t)hdr[7] << 24);
     if (magic != 0x524au && magic != 0x4152u) {
         guest_fn_a7ac8_x((uint32_t)h, 0xfffffff8u);
         return (uint32_t)h;
     }
-    close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)h);
+    close_handle_a7990((uint32_t)h);
     if (EF_U32(0x0040d1e8u) != 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018b178u);
     if (magic == 0x524au)
@@ -5838,12 +5827,11 @@ void sort_nodes_by_order_e6848(uint32_t order, uint32_t count, uint32_t head_ptr
 }
 
 /* 0xcde00, 327 bytes. Draw sprite number IDX from the sprite table TABLE (byte count, then word offsets from the table) centred at (X, Y): the sprite header holds half-width byte and height byte; reject it when entirely outside the clip rectangle (dwords 0x17cf9c/a0/a4/a8 = xmin/xmax/ymin/ymax), compute the destination (row table 0x163200 or negative rows by stride 0x1631f4 on frame base 0x15b754), and either blit it whole (0xcdc90, sprite width/4 and height in 0x4201a0/a4) when it is fully inside, or call the clipping blitter 0xcdd18 with the clip bounds relative to the sprite. Stack-only (ret 0x10): Y, X, IDX, TABLE. */
-void draw_table_sprite_cde00(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t y, uint32_t x, uint32_t idx, uint32_t table)
+void draw_table_sprite_cde00(uint32_t y, uint32_t x, uint32_t idx, uint32_t table)
 {
     uint32_t src, dst, w, h;
     int32_t sx = (int32_t)x, sy = (int32_t)y;
     uint16_t rx0, rx1, ry0, ry1;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (idx >= EF_U8(table))
         return;
     src = table + EF_U16(table + idx * 2u + 1u);
@@ -6138,8 +6126,8 @@ void start_sample_d7158(uint32_t chan, uint32_t pan, uint32_t rec, uint32_t vol)
         (void)EF_U8(EF_U32(r + 0x1cu) + i);
     stack_range_104908(EF_U32(r + 0x1cu), EF_U32(r + 0x18u) - 1u);
     h = EF_U32(0x00420dd0u + c * 4u);
-    trace_call_102738(0u, 0u, 0u, 0u, h, 0u, 0u);
-    trace_call_1026fc(0u, 0u, 0u, 0u, h, EF_U32(r + 0x1cu), EF_U32(r + 0x18u));
+    trace_call_102738(h, 0u, 0u);
+    trace_call_1026fc(h, EF_U32(r + 0x1cu), EF_U32(r + 0x18u));
     trace_call_102824(h, 0x5622u);
     v = vol != 0u ? vol : (uint32_t)((int32_t)EF_U32(r + 0xfu) >> 16);
     trace_call_102858(h, v & 0xffu);
@@ -6267,9 +6255,8 @@ uint32_t get_video_mode_fe700(void)
 }
 
 /* 0xa45e4, 16 bytes. Store the stack argument VALUE into the code-patch dword at 0xa45a4 (stdcall-style frame, ret 4). */
-void set_patch_dword_a45e4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value)
+void set_patch_dword_a45e4(uint32_t value)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     EF_U32(0x000a45a4u) = value;
 }
 
@@ -6582,10 +6569,9 @@ uint32_t dos_read_10f0e8(uint32_t handle, uint32_t buffer, uint32_t count)
 }
 
 /* 0xfe710, 31 bytes. Set the BIOS video mode MODE (int 10h) and read it back (AH = 0xf): returns 1 when the mode now equals the requested low byte, else 0. Stack argument (ret 4). */
-uint32_t set_and_check_video_mode_fe710(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t mode)
+uint32_t set_and_check_video_mode_fe710(uint32_t mode)
 {
     uint32_t out[7];
-    (void)u0; (void)u1; (void)u2; (void)u3;
 #ifdef EF_DECOMP_NATIVE
     native_video_bios(mode);
     out[0] = native_video_bios(0xf00u);
@@ -6791,12 +6777,10 @@ void update_counter_widget_4e7b8(uint32_t show)
 }
 
 /* 0x1047e4, 88 bytes. Try to allocate PARAGRAPHS of DOS memory through int386 (int 21h, AH = 0x48). Cdecl (PARAGRAPHS, BLOCKS_OUT, SEGMENT_OUT, ERROR_OUT): on failure return 0; on success store the BX result in *BLOCKS_OUT, the AX result shifted left 16 in *SEGMENT_OUT, the (zero) carry word in *ERROR_OUT and return 1. */
-uint32_t dos_alloc_block_1047e4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                                uint32_t paragraphs, uint32_t blocks_out, uint32_t segment_out, uint32_t error_out)
+uint32_t dos_alloc_block_1047e4(uint32_t paragraphs, uint32_t blocks_out, uint32_t segment_out, uint32_t error_out)
 {
     uint32_t in[7];
     uint32_t out[7];
-    (void)u0; (void)u1; (void)u2; (void)u3;
     in[0] = 0x4800u;
     in[1] = paragraphs;
     in[2] = 0u;
@@ -6814,8 +6798,7 @@ uint32_t dos_alloc_block_1047e4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t 
 }
 
 /* 0xcd82c, 105 bytes. Masked blit from a 256-byte-wide source bitmap to the screen (colour 0 is transparent). Stack-only (ret 0x1c): Y, X (destination, signed words), HEIGHT, WIDTH (words), SRC_Y, SRC_X (signed words) and the SRC bitmap base. The destination row comes from the row table 0x163200 plus frame base 0x15b754, rows advance by the stride dword 0x1631f4. ORIGINAL BUG: a zero WIDTH or HEIGHT loops 2^32 times (do-while on the counters). */
-void blit_masked_cd82c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                       uint32_t y, uint32_t x, uint32_t height, uint32_t width,
+void blit_masked_cd82c(uint32_t y, uint32_t x, uint32_t height, uint32_t width,
                        uint32_t src_y, uint32_t src_x, uint32_t src)
 {
     uint32_t s = src + (uint32_t)((int32_t)(int16_t)src_y << 8) + (uint32_t)(int32_t)(int16_t)src_x;
@@ -6823,7 +6806,6 @@ void blit_masked_cd82c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
                  (uint32_t)(int32_t)(int16_t)x;
     uint32_t stride = g_small_glyph_stride;
     uint32_t rows = height & 0xffffu;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     do {
         uint32_t i = 0u;
         uint32_t cols = width & 0xffffu;
@@ -6917,12 +6899,11 @@ uint32_t bsearch_10d9e3(uint32_t key, uint32_t base, uint32_t n, uint32_t size, 
 }
 
 /* 0xc486c, 112 bytes. Set the scale pair from the stack argument VALUE (ret 4): for VALUE < 10 word 0x158ed0 = VALUE and word 0x158ed4 = 1 << (VALUE - 2); otherwise 0x158ed0 = VALUE / 10, 0x158ed4 = 1 << (VALUE / 10 - 2) and, when the remainder R is nonzero, 0x158ed4 += (0x158ed4 * 2 - 0x158ed4) * R / 10. */
-void set_scale_pair_c486c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value)
+void set_scale_pair_c486c(uint32_t value)
 {
     int32_t v = (int32_t)value;
     int32_t q, rem;
     uint16_t scale;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (v < 10) {
         EF_U16(0x00158ed0u) = (uint16_t)v;
         EF_U16(0x00158ed4u) = (uint16_t)(1u << (uint8_t)(v - 2));
@@ -6982,11 +6963,10 @@ void poll_modem_status_df738(void)
 }
 
 /* 0x11458c, 138 bytes. Cdecl (REC, KEY): look KEY up in the 6-byte entry table of the animation set at REC+0xc (count: signed word +8, entries from +0xa, key word first); when found, clear REC dword +0x30, set REC +0x14 to REC +0x10 + 8 + the entry's dword +2 and, unless dword 0x4dd808 is set, reset the four dwords at REC +0x84..+0x90 to -1. Does nothing when REC or its set is missing or KEY is not found. */
-void select_animation_11458c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t rec, uint32_t key)
+void select_animation_11458c(uint32_t rec, uint32_t key)
 {
     uint32_t set, ent, i;
     int32_t n;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (rec == 0u)
         return;
     set = EF_U32(rec + 0xcu);
@@ -7186,7 +7166,7 @@ void open_stream_369fc(uint32_t name, uint32_t mode)
     EF_U8(0x0019f5a9u) = 2u;
     guest_fn_35de0_x(0u, 0u); /* result in EDX is stored in 0x19f32c */
     EF_U8(0x0019f59fu) = 0u;
-    g_session_first_handle = (uint32_t)open_slot_a7948(0u, 0u, 0u, 0u, EF_U32(0x0019f330u));
+    g_session_first_handle = (uint32_t)open_slot_a7948(EF_U32(0x0019f330u));
     if (g_session_first_handle == 0xffffffffu)
         guest_callptr1_x(g_gui_error_hook, 0x00183220u);
     g_session_first_handle_owned = 1u;
@@ -7433,10 +7413,9 @@ static uint32_t project_axis_fc8cc(int32_t v, uint32_t shift, int32_t depth, uin
 }
 
 /* 0xfc8cc, 210 bytes. Cdecl-style (COUNT, LIST; ret 8): project COUNT (byte) vertex records whose pointers are listed at LIST: skip those already flagged (word +0x20 bit 0), otherwise flag them and divide the x and y fields (+0, +4) shifted left by the bytes 0x164660/0x164664 (plus 8 when the depth dword +8 is below 0x800000) by the depth (+8 >> 8) and store the screen position (<< 8, plus the centre dwords 0x164658/0x16465c) in +0x18 and +0x1c. */
-void project_vertices_fc8cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t count, uint32_t list)
+void project_vertices_fc8cc(uint32_t count, uint32_t list)
 {
     uint8_t n = (uint8_t)count;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     do {
         uint32_t v = EF_U32(list);
         uint32_t d;
@@ -7766,9 +7745,9 @@ uint8_t open_resource_file_e378c(uint32_t name)
     fill_bytes_b3fb0(EF_U32(0x00429228u), 0xffu, 0xfa0u);
     read_resource_e3170((uint32_t)(uintptr_t)&pos[0], 4u);
     read_resource_e3170((uint32_t)(uintptr_t)&pos[0], 4u);
-    seek_start_a7ab4(0u, 0u, 0u, 0u, EF_U32(0x0015f8fcu), pos[0]);
+    seek_start_a7ab4(EF_U32(0x0015f8fcu), pos[0]);
     load_string_table_e3868();
-    seek_start_a7ab4(0u, 0u, 0u, 0u, EF_U32(0x0015f8fcu), 10u);
+    seek_start_a7ab4(EF_U32(0x0015f8fcu), 10u);
     return 1u;
 }
 
@@ -8190,13 +8169,12 @@ void append_table_entry_16018a(void)
 }
 
 /* 0xebee4, 231 bytes. Stack (ret 0xc): scale the double X by 2^N-style factors from a table. The special values at 0x195bfc / 0x195c04 are first replaced by the constants at 0x195c0c / 0x195c14; then for |N| above 0x134 X is multiplied (N >= 0) or divided (N < 0) by the double at 0x195c62 and the count reduced by 0xd8; the remainder is consumed greedily against the (word count, double factor) 10-byte table at 0x195c60 and X is multiplied (N >= 0) or divided (N < 0) by the product. Returns X in ST0. */
-double scale_by_table_ebee4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, int32_t n)
+double scale_by_table_ebee4(double x, int32_t n)
 {
 #define EF_D(a) (*(double *)ef_guest_memory_ptr(a))
     uint32_t p = 0x00195c60u;
     int32_t e;
     double f = 1.0;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (x == EF_D(0x00195bfcu))
         x = EF_D(0x00195c0cu);
     else if (x == EF_D(0x00195c04u))
@@ -8234,11 +8212,10 @@ double scale_by_table_ebee4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 }
 
 /* 0x6eaf4, 200 bytes. Stack (ret 8): clamp the double at 0x1f7110 to +-the limit at 0x1f7098, take its difference to the current object's field +0x71 (object pointer 0x1f71bc), wrap it with the constants 0x1866cc/0x1866d4 and 0x1866dc/0x1866e4 into 0x1f7090 and store (difference * ARG * 0x1866ec * 0x1f70b8) in 0x1f7080. */
-void compute_turn_rate_6eaf4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg)
+void compute_turn_rate_6eaf4(double arg)
 {
 #define EF_D(a) (*(double *)ef_guest_memory_ptr(a))
     double t;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_D(0x001f7110u) > EF_D(0x001f7098u))
         EF_D(0x001f7110u) = EF_D(0x001f7098u);
     if (!(EF_D(0x001f7110u) >= -EF_D(0x001f7098u)))
@@ -8254,11 +8231,10 @@ void compute_turn_rate_6eaf4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
 }
 
 /* 0x6c1f0, 178 bytes. Stack (ret 8): rational estimate of a coefficient from the double X. R = (X + k) / (k - X) * 1.225 with k = double 0x18641c (X is forced to 0 first when it is positive); when X is below the limit 0x186424 the polynomial term u*u*c*0x186444 with u = -X * 0x18642c + 0x186434 and c = 0x18643c is added, and a result below c is replaced by the constant 0.0055. Returns R in ST0. */
-double estimate_coefficient_6c1f0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x)
+double estimate_coefficient_6c1f0(double x)
 {
 #define EF_D(a) (*(double *)ef_guest_memory_ptr(a))
     double r, u, c;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (0.0 < x)
         x = 0.0;
     r = (x + EF_D(0x0018641cu)) / (EF_D(0x0018641cu) - x) * 1.225;
@@ -8563,9 +8539,9 @@ uint32_t project_if_outside_c46f8(uint32_t margin, uint32_t rec)
 {
     EF_U32(0x00158f40u) = rec;
     if ((int32_t)EF_U32(rec + 8u) >= 0x10000) {
-        if ((point_in_view_volume_ceb40(0u, 0u, 0u, 0u, (int32_t)margin, (int32_t)EF_U32(rec + 8u),
+        if ((point_in_view_volume_ceb40((int32_t)margin, (int32_t)EF_U32(rec + 8u),
                                         (int32_t)EF_U32(rec + 4u), (int32_t)EF_U32(rec)) & 0xffu) == 0u) {
-            project_vertices_fc8cc(0u, 0u, 0u, 0u, 1u, 0x00158f40u);
+            project_vertices_fc8cc(1u, 0x00158f40u);
             return (EF_U16(EF_U32(0x00158f40u) + 0x20u) & 1u) != 0u;
         }
     }
@@ -8573,17 +8549,16 @@ uint32_t project_if_outside_c46f8(uint32_t margin, uint32_t rec)
 }
 
 /* 0x103e0c, 79 bytes. cdecl (OBJ): one-shot guarded notification. When the guard dword 0x17d2d0 is clear, set it, take the handle from 0x101f70 (stored in 0x4dd7c8), send message 0x302 to OBJ (0x101f88), release the handle with 0x101f78 and clear the guard again. */
-void send_guarded_message_103e0c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t obj)
+void send_guarded_message_103e0c(uint32_t obj)
 {
     uint32_t h;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2d0u) != 0u)
         return;
     EF_U32(0x0017d2d0u) = 1u;
     h = tail_jump_101f70(0u); /* EAX is not set by the original; the callee ignores it */
     EF_U32(0x004dd7c8u) = h;
     guest_fn_101f88(obj, 0x302u, 0u, 0u);
-    forward_to_1111e5_101f78(0u, 0u, 0u, 0u, EF_U32(0x004dd7c8u));
+    forward_to_1111e5_101f78(EF_U32(0x004dd7c8u));
     EF_U32(0x0017d2d0u) = 0u;
 }
 
@@ -8677,9 +8652,8 @@ uint32_t checksum_bytes_fa2e4(uint32_t p, uint32_t count)
 }
 
 /* 0xc4654, 44 bytes. Stack (ret 0xc): store the three arguments in dwords 0x1590b0 (first), 0x1590ac (second), 0x1590a8 (third) and run 0xe7a7c. */
-void set_params_and_run_c4654(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b, uint32_t c)
+void set_params_and_run_c4654(uint32_t a, uint32_t b, uint32_t c)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     EF_U32(0x001590a8u) = c;
     EF_U32(0x001590acu) = b;
     EF_U32(0x001590b0u) = a;
@@ -8710,7 +8684,7 @@ uint32_t view_volume_half_c473c(void)
 #else
 uint32_t view_volume_half_c473c(uint32_t margin, uint32_t x, uint32_t y, uint32_t z)
 {
-    return point_in_view_volume_ceb40(0u, 0u, 0u, 0u, (int32_t)(margin & 0xffffu), (int32_t)z, (int32_t)y, (int32_t)x) >> 1;
+    return point_in_view_volume_ceb40((int32_t)(margin & 0xffffu), (int32_t)z, (int32_t)y, (int32_t)x) >> 1;
 }
 #endif
 
@@ -8780,10 +8754,9 @@ uint32_t alloc_zeroed_cc6c0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 }
 
 /* 0x112808, 132 bytes. cdecl (OBJ): flush the 32 pending slot dwords at OBJ + 0x558 (one per 4 bytes of OBJ): every slot not equal to -1 is posted (0x1123a4 with OBJ, slot | 0x80, the matching dword at +0x5d8, 0, 0) and reset to -1; afterwards dword +0x554 is cleared, 0x111df0 is told about the object's first dword and, when something was posted and 0x102020 returns 0, trace code 3 is emitted. */
-void flush_pending_slots_112808(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t obj)
+void flush_pending_slots_112808(uint32_t obj)
 {
     uint32_t s, posted = 0u;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     for (s = obj; s != obj + 0x80u; s += 4u) {
         uint32_t v = EF_U32(s + 0x558u);
         if (v == 0xffffffffu)
@@ -8793,7 +8766,7 @@ void flush_pending_slots_112808(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t 
         EF_U32(s + 0x558u) = 0xffffffffu;
     }
     EF_U32(obj + 0x554u) = 0u;
-    send_pending_count_message_111df0(0u, 0u, 0u, 0u, EF_U32(obj));
+    send_pending_count_message_111df0(EF_U32(obj));
     if (posted != 0u && tail_jump_102020(0u) == 0u)
         trace_call_101ff4(3u);
 }
@@ -9917,7 +9890,7 @@ void draw_framed_panel_38be8(uint32_t id, uint32_t y, uint32_t x)
         e1 = (EF_U16(0x00125ac6u) - b) & 0xffffu;
         e2 = (EF_U16(0x00125ac8u) - b) & 0xffffu;
         e3 = (b + b) & 0xffffu;
-        blit_masked_cd82c(0u, 0u, 0u, 0u, (x - b) & 0xffffu, (y - b) & 0xffffu, e3, e3, e2, e1, img);
+        blit_masked_cd82c((x - b) & 0xffffu, (y - b) & 0xffffu, e3, e3, e2, e1, img);
     }
     leave_scroll_mode_c39ac();
 }
@@ -10530,10 +10503,10 @@ uint32_t start_stream_ebb58(uint32_t key, ef_addr32 obj)
         EF_U32(obj + 0x15cu) = EF_U32(obj + 0x154u) + size;
         return 0x80000u;
     }
-    slot = open_slot_a7900(0u, 0u, 0u, 0u, obj + 4u);
+    slot = open_slot_a7900(obj + 4u);
     if (slot == 0xffffffffu)
         return slot;
-    (void)seek_start_a7ab4(0u, 0u, 0u, 0u, slot, pos);
+    (void)seek_start_a7ab4(slot, pos);
     EF_U32(obj + 0x158u) = 0u;
     EF_U32(obj + 0x15cu) = EF_U32(rec + 8u);
     return slot;
@@ -10584,11 +10557,11 @@ uint32_t start_voice_sample_d72b4(uint32_t idx, ef_addr32 obj, uint32_t size)
     (void)touch;
     stack_range_104908(obj, size - 1u);
     trace_call_102670(EF_U32(0x00420dd0u + voice * 4u));
-    (void)trace_call_102738(0u, 0u, 0u, 0u, EF_U32(0x00420dd0u + voice * 4u), 0u, 0u);
+    (void)trace_call_102738(EF_U32(0x00420dd0u + voice * 4u), 0u, 0u);
     trace_call_102824(EF_U32(0x00420dd0u + voice * 4u), 0x5622u);
     trace_call_102858(EF_U32(0x00420dd0u + voice * 4u), 0x78u);
     (void)trace_call_102dbc(EF_U32(0x00420dd0u + voice * 4u), 0x000d7138u);
-    (void)trace_call_1026fc(0u, 0u, 0u, 0u, EF_U32(0x00420dd0u + voice * 4u), EF_U32(obj + 0x1cu), size);
+    (void)trace_call_1026fc(EF_U32(0x00420dd0u + voice * 4u), EF_U32(obj + 0x1cu), size);
     trace_call_102774(EF_U32(0x00420dd0u + voice * 4u));
     return 1u;
 }
@@ -10913,7 +10886,7 @@ uint32_t write_page_record_a1d50(void)
         buf[8] = EF_U8(ent + 0x1cu);
         (void)memcpy_dc832(b + 0x19u, ent + 2u, 0x10u);
         { uint16_t w = EF_U16(ent + 0x12u); memcpy(&buf[0x29], &w, 2); }
-        name = find_table_entry_dead0(0u, 0u, 0u, 0u, (uint32_t)(int32_t)(int16_t)EF_U16(ent));
+        name = find_table_entry_dead0((uint32_t)(int32_t)(int16_t)EF_U16(ent));
         (void)memcpy_dc832(b + 9u, name, 0x10u);
         write_checked_a1b28(b, 0x2bu);
     }
@@ -11009,11 +10982,10 @@ uint32_t get_time_seconds_a4574(ef_addr32 out)
 }
 
 /* 0x2a8ac, 136 bytes. Take a node from the free list at dword 0x19bb40 (refilled by recycling the oldest, 0x2a934) and queue it at the tail of the list headed by 0x19bb38/0x19bb3c: its words +0, +2, +4 come from the words +0, +4, +8 of the record at S1, word +6 from its own word table (+8, index S0 signed 16 bits), and with byte 0x125847 set the value at +6 is announced with 0x9e508. EBX is left clobbered by the original. */
-void queue_grid_node_2a8ac(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, ef_addr32 s1)
+void queue_grid_node_2a8ac(uint32_t s0, ef_addr32 s1)
 {
     ef_addr32 node;
     ef_addr32 tail;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (g_grid_node_free == 0u)
         recycle_oldest_grid_node();
     node = g_grid_node_free;
@@ -11337,7 +11309,7 @@ uint32_t init_sound_driver_d6e58(void)
     (void)trace_call_101e14(8u, 0u);
     (void)trace_call_101e14(7u, 1u);
     (void)trace_call_101e14(4u, 0xeu);
-    if (trace_call_1024b4(0u, 0u, 0u, 0u, 0x00420e0cu) != 0u) {
+    if (trace_call_1024b4(0x00420e0cu) != 0u) {
         (void)trace_call_101ddc();
         EF_U8(0x0015bac4u) = 0u;
         g_mode_input_enabled_a = 0u;
@@ -11346,7 +11318,7 @@ uint32_t init_sound_driver_d6e58(void)
     }
     for (i = 0u; i != 0x38u; i += 4u) {
         trace_call_102a98(EF_U32(0x00420e0cu), g_ui_status_flag_a);
-        EF_U32(0x00420dd0u + i) = trace_call_102590(0u, 0u, 0u, 0u, EF_U32(0x00420e0cu));
+        EF_U32(0x00420dd0u + i) = trace_call_102590(EF_U32(0x00420e0cu));
         if (EF_U32(0x00420dd0u + i) == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x0018f950u);
         trace_call_102670(EF_U32(0x00420dd0u + i));
@@ -11485,9 +11457,8 @@ void dump_list_b2d04(ef_addr32 list, uint32_t e, uint32_t file, ef_addr32 fmt, u
 }
 
 /* 0x35de0, 136 bytes. Rescale a pair of widgets of the dialog (name chosen by byte 0x1357c8: 0x1830f8 or 0x182fb0). The word at +4 of child 0x183104 times SCALE (stack double, ret 8), rounded, becomes the x position of child 0x18310c (y kept from its high word); finally redraw the item whose id is the byte at +0x10 of the dialog. */
-void rescale_dialog_widgets_35de0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double scale)
+void rescale_dialog_widgets_35de0(double scale)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     ef_addr32 root = find_named_or_abort_a46cc(g_device_event_mode != 0u ? 0x001830f8u : 0x00182fb0u);
     if (root != 0u) {
         ef_addr32 w = find_widget_checked_a78bc(root, 0x00183104u);
@@ -12273,7 +12244,7 @@ uint8_t can_reach_target_89060(ef_addr32 rec, uint32_t target)
     convert_scene_vector(rec, ef_guest_address(v48));
     transform_child_coordinates(rec, ef_guest_address(v60));
     transform_signed_angle_pair(rec, ef_guest_address(v78), ef_guest_address(v80));
-    direction_vector_88fb4(ef_guest_address(v2c), 0x001fcf58u, 0x001fcf88u, rec, v80[0], v78[0]);
+    direction_vector_88fb4(ef_guest_address(v2c), v80[0], v78[0]);
     subtract_scene_vectors(ef_guest_address(v18), 0x001fcf58u, 0x001fcf88u);
     if (normalize_vector_b4424(ef_guest_address(v00), ef_guest_address(v18)) == 0u)
         return 0u;
@@ -12563,7 +12534,7 @@ void lock_on_target_899d8(ef_addr32 rec)
         return;
     convert_navigation_vector(t, ef_guest_address(v00));
     transform_signed_angle_pair(rec, ef_guest_address(v48), ef_guest_address(v50));
-    direction_vector_88fb4(0x001fcfd8u, 0x001fcf58u, ef_guest_address(v00), rec, v50[0], v48[0]);
+    direction_vector_88fb4(0x001fcfd8u, v50[0], v48[0]);
     subtract_scene_vectors(ef_guest_address(v30), 0x001fcf58u, ef_guest_address(v00));
     if (normalize_vector_b4424(ef_guest_address(v18), ef_guest_address(v30)) == 0u)
         return;
@@ -13043,7 +13014,7 @@ void check_player_altitude_711f0(void)
     EF_U32(0x001f7114u) = 0u;
     EF_U32(0x001f70b0u) = 0u;
     EF_U32(0x001f70b4u) = 0u;
-    compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, 1.3);
+    compute_turn_rate_6eaf4(1.3);
     guest_fn_6e8d8_x(0u, 0u, 0u, 0u, 2.5);
 }
 
@@ -16043,7 +16014,7 @@ void step_transfer_36ad8(void)
 			EF_U32(0x0019f32cu) += EF_U32(0x0019f33cu);
 			reset_state_35528();
 			ratio = (double)(int32_t)EF_U32(0x0019f32cu) / (double)(int32_t)EF_U32(0x0019f344u);
-			rescale_dialog_widgets_35de0(0u, 0u, 0u, 0u, ratio);
+			rescale_dialog_widgets_35de0(ratio);
 		}
 		break;
 	case 5:
@@ -16058,7 +16029,7 @@ void step_transfer_36ad8(void)
 		break;
 	case 9:
 		d = 0.0;
-		rescale_dialog_widgets_35de0(0u, 0u, 0u, 0u, d);
+		rescale_dialog_widgets_35de0(d);
 		if (g_session_first_handle_owned != 0u) {
 			g_session_first_handle_owned = 0u;
 			guest_fn_a7990(g_session_first_handle);
@@ -16250,12 +16221,12 @@ void step_host_transfer_36438(void)
 			g_session_second_handle_owned = 0u;
 			arena_free_e2af4(EF_U32(0x0019f34cu));
 			EF_U8(0x0019f5aau) = 8u;
-			rescale_dialog_widgets_35de0(0u, 0u, 0u, 0u, 0.0);
+			rescale_dialog_widgets_35de0(0.0);
 		} else {
 			ratio = (double)(uint32_t)(EF_U32(0x0019f348u) - (uint32_t)remaining) / (double)EF_U32(0x0019f348u);
 			EF_U8(0x0019f5aau) = 5u;
 			EF_U16(0x0019f594u) = (uint16_t)(EF_U16(0x0019f594u) + 1u);
-			rescale_dialog_widgets_35de0(0u, 0u, 0u, 0u, ratio);
+			rescale_dialog_widgets_35de0(ratio);
 		}
 		break;
 	case 7:
@@ -18341,7 +18312,7 @@ void load_flight_model_89c64(ef_addr32 rec)
 	transform_signed_angle_pair(rec, 0x001fd020u, 0x001fcfd0u);
 	convert_scene_scalar(rec, 0x001fcf48u);
 	memcpy(&x, ef_guest_memory_ptr(0x001fcf68u), 8);
-	d = estimate_coefficient_6c1f0(0u, 0u, 0u, 0u, x);
+	d = estimate_coefficient_6c1f0(x);
 	memcpy(ef_guest_memory_ptr(0x001fcc90u), &d, 8);
 	EF_U32(0x001fcc98u) = 0x211975d4u;
 	EF_U32(0x001fcf14u) = 0x40239eb8u;
@@ -19491,12 +19462,12 @@ void init_record_slot_9fea8(uint32_t a, int32_t b, uint32_t c)
 	store_triple_ea864(r + 0x18u, (uint32_t)(int32_t)(int16_t)EF_U16(ent),
 	                   (uint32_t)(int32_t)(int16_t)EF_U16(ent + 2u),
 	                   (uint32_t)(int32_t)(int16_t)EF_U16(ent + 4u));
-	scale_vector3_ea8cc(r + 0x18u, (uint32_t)(int32_t)(int16_t)c, 0u, 0u, 0x42c80000u);
+	scale_vector3_ea8cc(r + 0x18u, 0x42c80000u);
 	ent = g_active_page_point_data + (uint32_t)((int32_t)(int16_t)c * 6);
 	store_triple_ea864(r + 0x30u, (uint32_t)(int32_t)(int16_t)EF_U16(ent + 0xau),
 	                   (uint32_t)(int32_t)(int16_t)EF_U16(ent + 0xcu),
 	                   (uint32_t)(int32_t)(int16_t)EF_U16(ent + 0xeu));
-	scale_vector3_ea8cc(r + 0x30u, 0u, 0u, 0u, 0x447a0000u);
+	scale_vector3_ea8cc(r + 0x30u, 0x447a0000u);
 	clear_vector3(r + 0xcu);
 	clear_vector3(r + 0x24u);
 }
@@ -19555,7 +19526,7 @@ uint8_t row_within_reach_85420(int32_t unit)
 	memcpy(&a, ef_guest_memory_ptr(row + 0x71u), 8);
 	memcpy(&b, ef_guest_memory_ptr(0x00128591u + cl * 0xe5u), 8);
 	memcpy(&c99, ef_guest_memory_ptr(row + 0x99u), 8);
-	x = c99 / record_term_2ccf0((uint32_t)u, cl, (uint32_t)u, 0u, a, b);
+	x = c99 / record_term_2ccf0((uint32_t)u, cl, a, b);
 	cls = b;
 	return (x * 0.5 > dist / cls) ? 1u : 0u;
 }
@@ -19637,7 +19608,7 @@ uint8_t load_file_unpacked_b3c04(ef_addr32 name, ef_addr32 dest)
 		return 0u;
 	EF_U16(0x0041f360u) = 0u;
 	guest_fn_a79d4(h, 8u, 0x0041f360u);
-	seek_start_a7ab4(0u, 0u, 0u, 0u, h, 0u);
+	seek_start_a7ab4(h, 0u);
 	tag = EF_U16(0x0041f360u);
 	if (tag == 0x524au) {
 		n = guest_fn_a7ae0(h, 0u) + 0x10u;
@@ -19986,7 +19957,7 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 		kind = 4u;
 		EF_U32(dst + 0x74u) = 0u;
 	}
-	init_event_record_bb324(dst + 0x55u, kind, EF_U8(dst));
+	init_event_record_bb324(dst + 0x55u, EF_U8(dst), kind);
 }
 
 /* 0x80b14, 293 bytes. Register the update message P (EAX) in the 16-entry table at 0x1fc8a2 (12-byte entries keyed by word P[0] % 16): when the key matches, mark the 56-byte record 0x1f90a0 + 56 * (entry.hi + entry.idx) as active (byte 0 = 1, dword 8 = 1), build a rotation from the angles P[0xe..0x12] >> 16, transform the vector P[0x16..0x1e], store float positions (P[2], P[6], P[0xa] plus the transformed values >> 8) in the record at +0x24/+0x28/+0x2c, advance entry.idx modulo 16 and copy word P[0xe] to entry+8. All registers are preserved. */
@@ -20550,7 +20521,7 @@ void load_origin_and_run_c46bc(void)
     EF_U32(0x000c4756u) = EF_U32(0x001590b4u);
     EF_U32(0x000c475cu) = EF_U32(0x001590b8u);
     EF_U32(0x000c4762u) = EF_U32(0x001590bcu);
-    set_params_and_run_c4654(0u, 0u, 0u, 0u, EF_U32(0x001590b0u), EF_U32(0x001590acu), EF_U32(0x001590a8u));
+    set_params_and_run_c4654(EF_U32(0x001590b0u), EF_U32(0x001590acu), EF_U32(0x001590a8u));
 }
 
 /* 0x275a4, 60 bytes. Draw the fixed centered text list: the 120-byte entry table at 0x274c0 is copied to the stack (read-only use, so the guest table is passed directly), 0x19b430/0x19b434 are set to 0xdd650/0xdd6a0, and the list is drawn with y = step = 10. */
@@ -20638,7 +20609,7 @@ int32_t rotate_view_test_160122(uint32_t margin, uint32_t z, uint32_t y, uint32_
     EF_U32(out) = (uint32_t)r[0];
     EF_U32(out + 4u) = (uint32_t)r[1];
     EF_U32(out + 8u) = (uint32_t)r[2];
-    t = point_in_view_volume_ceb40(0u, 0u, 0u, 0u, (int32_t)(margin & 0xffffu), r[2], r[1], r[0]);
+    t = point_in_view_volume_ceb40((int32_t)(margin & 0xffffu), r[2], r[1], r[0]);
     return (t & 1u) ? 0 : -1;
 }
 
@@ -20651,15 +20622,14 @@ int32_t rotate_view_test_160156(uint32_t margin, uint32_t z, uint32_t y, uint32_
     EF_U32(out) = (uint32_t)r[0];
     EF_U32(out + 4u) = (uint32_t)r[1];
     EF_U32(out + 8u) = (uint32_t)r[2];
-    t = point_in_view_volume_ceb40(0u, 0u, 0u, 0u, (int32_t)(margin & 0xffffu), r[2], r[1], r[0]);
+    t = point_in_view_volume_ceb40((int32_t)(margin & 0xffffu), r[2], r[1], r[0]);
     return (t & 1u) ? 0 : -1;
 }
 
 /* 0xfdf60, 349 bytes. (ret 12; three stack arguments R, Y, X) Draw a filled disc of radius R-1 centred at (X, Y) (signed words) with colour byte 0x159138, clipped against the window words 0x15bdc0..0x15bdcc (x min/max, y min/max, all exclusive for the single-pixel cases). R <= 0 draws nothing; R == 1 plots one pixel (pointer 0xfc894, 0xfedcc), R == 2 a 2x2 block (pointer 0xfc898, 0xfeddc), larger discs (radius capped at 200) must lie completely inside the window and are filled row by row with the two circle walks 0xfde20/0xfdec0 and the range callback 0xfddf0, whose centre dword lives in the original's stack frame (here the scratch dword 0x485ff4). */
-void draw_disc_fdf60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t r, uint32_t y, uint32_t x)
+void draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x)
 {
     int32_t s, xs, ys, xl, xr, yt, yb, err;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if ((int16_t)r < 0)
         return;
     r = (r - 1u) & 0xffffu;
@@ -20887,26 +20857,24 @@ static uint32_t md_int21_regs(uint32_t ax, uint32_t ebx, uint32_t ecx, uint32_t 
 }
 
 /* 0x9c220, 29 bytes. cdecl (OFFSET, SELECTOR, EDX_ARG): DOS-extender int 21h AX=0x252B with EBX = 0x501, ECX = OFFSET, ES = SELECTOR, EDX = EDX_ARG. Returns -1 when the carry flag is set, else 0. (ES is reloaded from DS afterwards.) */
-uint32_t extender_call_252b_9c220(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t offset, uint32_t selector, uint32_t edx_arg)
+uint32_t extender_call_252b_9c220(uint32_t offset, uint32_t selector, uint32_t edx_arg)
 {
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	return md_int21_regs(0x252bu, 0x501u, offset, edx_arg, selector, 0);
 }
 
 /* 0x9c27c, 63 bytes. cdecl (ARG0, SELECTOR): returns -1 when SELECTOR equals the word at 0x120cc4. Otherwise any of ES, FS, GS that holds SELECTOR is reset to 0 (not modelled: the harness has no segment-register writer) and int 21h AX=0x3502 is run with EBX = SELECTOR; the result is -1 when the carry flag is set, else 0. */
-uint32_t extender_call_3502_9c27c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t arg0, uint32_t selector)
+uint32_t extender_call_3502_9c27c(uint32_t arg0, uint32_t selector)
 {
-	(void)u0; (void)u1; (void)u2; (void)u3; (void)arg0;
+	(void)arg0;
 	if ((selector & 0xffffu) == EF_U16(0x00120cc4u))
 		return 0xffffffffu;
 	return md_int21_regs(0x3502u, selector, 0u, 0u, 0u, 0);
 }
 
 /* 0x9c2bb, 24 bytes. cdecl (ADDEND, SELECTOR): int 21h AX=0x3504 with EBX = SELECTOR; returns ECX + ADDEND, or -1 when the carry flag is set. */
-uint32_t extender_call_3504_9c2bb(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t addend, uint32_t selector)
+uint32_t extender_call_3504_9c2bb(uint32_t addend, uint32_t selector)
 {
 	uint32_t ecx;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	if (md_int21_regs(0x3504u, selector, 0u, 0u, 0u, &ecx) != 0u)
 		return 0xffffffffu;
 	return ecx + addend;
@@ -20914,20 +20882,18 @@ uint32_t extender_call_3504_9c2bb(uint32_t u0, uint32_t u1, uint32_t u2, uint32_
 
 /* 0x11ba7c, 54 bytes. Sum of the scaled ratio (ref, obj, arg) and the
  * scaled power formula (ref, obj2). Second stack double is unused. */
-double ratio_sum_11ba7c(uint32_t ref, uint32_t obj, uint32_t obj2, uint32_t u3, double arg, double unused)
+double ratio_sum_11ba7c(uint32_t ref, uint32_t obj, uint32_t obj2, double arg, double unused)
 {
 	double local;
-	(void)u3;
 	local = ratio_scaled_11ba4c(ref, obj, arg, 6.0);
 	(void)unused;
 	return scaled_pow_formula_11b9ec(ref, obj2) + local;
 }
 
 /* 0x9c2d3, 61 bytes. cdecl (BASE, LENGTH): returns BASE + the dword at 0x120cc6 when BASE+LENGTH stays within 1 MiB; above 1 MiB (BASE itself at or above 1 MiB) int 21h AX=0x350A is run with EBX = BASE and the same sum is returned unless the carry flag is set. Returns -1 on overflow, on a range that starts below 1 MiB but ends above it, and on carry. */
-uint32_t extender_range_9c2d3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t base, uint32_t length)
+uint32_t extender_range_9c2d3(uint32_t base, uint32_t length)
 {
 	uint32_t end;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	end = base + length;
 	if (end < base)
 		return 0xffffffffu;
@@ -20941,12 +20907,11 @@ uint32_t extender_range_9c2d3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3
 }
 
 /* 0xedb2d, 123 bytes. Math error dispatcher (ret 12): X is the offending double, CODE the error kind. CODE 1..3 reports with flags 0x2040|CODE; CODE 4 with X < 0 returns 0.0 without a report; any other case (including CODE 0 and CODE > 4) reports with flags 0x8100|CODE, or 0x1106 when CODE is 6 and X < 0. The report is 0x10e4dd on (X, X) and its result is returned. X is passed to the callee by address of a local copy. */
-double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code)
+double math_error_edb2d(double x, uint32_t code)
 {
 	double v = x;
 	uint32_t c = code & 0xffu;
 	uint32_t flags;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	if (c >= 1u && c <= 3u) {
 		flags = 0x2000u | 0x40u | c;
 	} else if (c == 4u && 0.0 > x) {
@@ -20968,7 +20933,7 @@ static double sqrt_checked_value(double x, uint32_t code, uint32_t *flag)
 		return sqrt(x);
 	}
 	if (flag) *flag = 1u;
-	return math_error_edb2d(0u, 0u, 0u, 0u, x, code & 0xffu);
+	return math_error_edb2d(x, code & 0xffu);
 }
 
 /* 0xe7df4, 36 bytes. Implicit-register fragment (x87 ST0 = X). Computes S = sqrt(1 - X*X) with 0xa4472 (error code 1); when the square root succeeds returns pi/2 - atan2(X, S), i.e. acos(X) (fsubrp subtracts the result from the 80-bit pi/2 at cs:0xe7dea, 0xc90fdaa22168c000 x 2^0), otherwise returns the error result unchanged. */
@@ -20982,17 +20947,15 @@ double acos_neg_e7df4(double x)
 }
 
 /* 0x11b4bc, 36 bytes. Returns 1 - pow(1 - ARG, 1.4) (ret 8, one stack double). */
-double one_minus_pow_11b4bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg)
+double one_minus_pow_11b4bc(double arg)
 {
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	return 1.0 - pow_b3fec(1.0 - arg, 1.4);
 }
 
 /* 0x11b4e0, 95 bytes. Returns -sin(acos_neg(T)) where T = 1 - ARG clamped to [-1, 1] (lower bound read from the double at 0x195894; ret 8, one stack double). */
-double clamped_sin_acos_11b4e0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg)
+double clamped_sin_acos_11b4e0(double arg)
 {
 	double t = 1.0 - arg;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	if (1.0 < t)
 		t = 1.0;
 	if (t < md_rd_f64(0x00195894u))
@@ -21003,12 +20966,12 @@ double clamped_sin_acos_11b4e0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u
 /* 0x11b5a8, 156 bytes. EAX=A, EDX=D, EBX=B, ECX=C are guest pointers (A+0x20, B+0x00/0x10, D+0x18 and the double at C are read); stack: two doubles P, Q (ret 0x10). With d = (1-pow(1-B[0x10]/A[0x20],1.4)) - (1-pow(1-B[0]/A[0x20],1.4)), s = clamped_sin_acos(*C) and w = scaled_call_11b588(*C): u = 1 - D[0x18]*0.15/s and the result is ratio_formula_11b134(D, P, Q) * w / Q * u * d. */
 double profile_term_11b5a8(uint32_t a, uint32_t d, uint32_t b, uint32_t c, double p, double q)
 {
-	double r1 = one_minus_pow_11b4bc(0u, 0u, 0u, 0u, md_rd_f64(b + 0x10u) / md_rd_f64(a + 0x20u));
-	double r2 = one_minus_pow_11b4bc(0u, 0u, 0u, 0u, md_rd_f64(b) / md_rd_f64(a + 0x20u));
+	double r1 = one_minus_pow_11b4bc(md_rd_f64(b + 0x10u) / md_rd_f64(a + 0x20u));
+	double r2 = one_minus_pow_11b4bc(md_rd_f64(b) / md_rd_f64(a + 0x20u));
 	double diff = r1 - r2;
 	double cv = md_rd_f64(c);
 	double prod = md_rd_f64(d + 0x18u) * md_rd_f64(0x001958c4u);
-	double s = clamped_sin_acos_11b4e0(0u, 0u, 0u, 0u, cv);
+	double s = clamped_sin_acos_11b4e0(cv);
 	double u = 1.0 - prod / s;
 	double w = scaled_call_11b588(cv);
 	return ratio_formula_11b134(d, p, q) * w / q * u * diff;
@@ -21031,7 +20994,7 @@ double ln_checked_fa362(double x, uint32_t *flag)
 		return log(x);
 	}
 	memcpy(bits, &x, 8);
-	classify_double_110130(0u, 0u, 0u, 0u, bits[0], bits[1], 0x0au);
+	classify_double_110130(bits[0], bits[1], 0x0au);
 	if (flag) *flag = 1u;
 	return 0.0;
 }
@@ -21117,17 +21080,15 @@ void rebuild_clip_planes_ce354(void)
 }
 
 /* 0xdc334, 26 bytes. (ret 8: x shift, y shift) Patch the view shift with 0xdc34e (AL = y arg... second stack arg, BL = first stack arg), then rebuild the clip planes with 0xce354. */
-void set_view_shift_dc334(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b)
+void set_view_shift_dc334(uint32_t a, uint32_t b)
 {
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	patch_view_shift_dc34e(b, a);
 	rebuild_clip_planes_ce354();
 }
 
 /* 0xdc71b, 73 bytes. (ret 0x14: a, b, c, d, e) Patches 16-bit immediates in the code at 0xdc717 (= b), 0xdc719 (= b - c + 1), 0xdc715 (= c), 0xdc6ff and 0xdc63e (= a), 0xdc6bc and 0xdc606 (= (d + e) >> 1, arithmetic). */
-void patch_span_dc71b(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e)
+void patch_span_dc71b(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e)
 {
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	EF_U16(0xdc717u) = (uint16_t)b;
 	EF_U16(0xdc719u) = (uint16_t)(b - c + 1u);
 	EF_U16(0xdc715u) = (uint16_t)c;
@@ -21144,11 +21105,10 @@ void patch_span_dc71b(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32
  * Native C cannot read the original protected-mode entry stack/registers or
  * execute that interrupt: its optional startup probe supplies explicitly
  * synthetic context and an inert vector registry. */
-void install_trap_handlers_9c8b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value)
+void install_trap_handlers_9c8b4(uint32_t value)
 {
 	static const uint8_t vec[8] = { 3u, 6u, 9u, 10u, 11u, 12u, 13u, 14u };
 	uint32_t i;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	EF_U32(0x132a9cu) = value;
 
 #if defined(EF_DECOMP_NATIVE)
@@ -21668,8 +21628,7 @@ void draw_object_disc_c680b(uint32_t *esi)
 		rec = EF_U32(0x00158f40u);
 	}
 	den = 2 * (int32_t)(int16_t)EF_U16(rec + 0xau);
-	draw_disc_fdf60(0u, 0u, 0u, 0u,
-	                (uint32_t)((int32_t)((uint32_t)(int32_t)(int16_t)val << (EF_U8(0x000c682cu) & 31u)) / den),
+	draw_disc_fdf60((uint32_t)((int32_t)((uint32_t)(int32_t)(int16_t)val << (EF_U8(0x000c682cu) & 31u)) / den),
 	                EF_U16(rec + 0x1eu), EF_U16(rec + 0x1au));
 }
 
@@ -21706,21 +21665,20 @@ uint32_t set_view_shift_pair_c8720(uint32_t *esi)
 	uint32_t q = p + 4u;
 	int32_t op;
 
-	set_view_shift_dc334(0u, 0u, 0u, 0u, (uint32_t)b, (uint32_t)a);
+	set_view_shift_dc334((uint32_t)b, (uint32_t)a);
 	(void)dispatch_relative_c5f08(&q);
-	set_view_shift_dc334(0u, 0u, 0u, 0u, (uint32_t)-b, (uint32_t)-a);
+	set_view_shift_dc334((uint32_t)-b, (uint32_t)-a);
 	op = (int16_t)EF_U16(p + 6u);
 	*esi = p + 8u;
 	return EF_U32(0x15b270u + (uint32_t)op);
 }
 
 /* 0x9c243, 57 bytes. cdecl (VALUE), returns EDX:EAX: probe DOS interrupt vectors 1, 3 and 5 (int 21h, AX = 0x3501, 0x3503, 0x3505). When all succeed return EAX = 0 and EDX = the last returned BX. If the first call fails, or a later one does, query vector 2 (AX = 0x3502) and return EAX = VALUE (first failure) or 0xffffffff (later failure) with EDX = the word at 0x120cc4. */
-uint64_t probe_vectors_9c243(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value)
+uint64_t probe_vectors_9c243(uint32_t value)
 {
 	uint32_t out[7];
 	uint32_t ecx = value;
 
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	run_dos_int_ex(0x21u, 0x3501u, 0u, ecx, 0u, out);
 	if (out[6] == 0u) {
 		run_dos_int_ex(0x21u, 0x3503u, 0u, ecx, 0u, out);
@@ -22648,26 +22606,24 @@ void combine_globals_119a54(void)
 }
 
 /* 0x113af0, 117 bytes. Resolve a lookup; returns 1 if the first lookup fails (error text copied to 0x4dd6b0), 2 if the second yields 0, else 0; the second result is stored through a0. */
-uint32_t lookup_pair_113af0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0)
+uint32_t lookup_pair_113af0(ef_addr32 a0)
 {
     uint8_t b[0x118];
     uint32_t r;
-    (void)u0; (void)u1; (void)u2; (void)u3;
-    if (traced_lookup_102028(0, 0, 0, 0, (uint32_t)(uintptr_t)&b[4], 0x001954d4u) == 0) {
+    if (traced_lookup_102028((uint32_t)(uintptr_t)&b[4], 0x001954d4u) == 0) {
         memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd6b0u), ef_guest_memory_ptr((ef_addr32)0x001954dcu), 29);
         return 1;
     }
-    r = trace_call_102fb4(0, 0, 0, 0, (uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
+    r = trace_call_102fb4((uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
     EF_U32(a0) = r;
     return r == 0 ? 2u : 0u;
 }
 
 /* 0x113c7c, 120 bytes. Under the lock, find the first 0x718-byte slot in obj[+0x18] (count at +0x1c) whose state [+4] is 1, mark it 2, reset it and return it; 0 with error text copied to 0x4dd6b0 if none. */
-uint32_t claim_slot_113c7c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj)
+uint32_t claim_slot_113c7c(ef_addr32 obj)
 {
     int32_t i = 0;
     uint32_t slot;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     guest_fn_101e70();
     if ((int32_t)EF_U32(obj + 0x1cu) > 0) {
         uint32_t p = EF_U32(obj + 0x18u);
@@ -22685,26 +22641,25 @@ uint32_t claim_slot_113c7c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, e
     }
     slot = EF_U32(obj + 0x18u) + (uint32_t)i * 0x718u;
     EF_U32(slot + 4u) = 2;
-    reset_table_record_112b1c(0, 0, 0, 0, slot);
+    reset_table_record_112b1c(slot);
     EF_U32(slot + 0x28u) = 0;
     guest_fn_101e78();
     return slot;
 }
 
 /* 0x104504, 121 bytes. Resolve the far pointer at [[obj+0x10]+0x12]; if set and a current pointer exists, copy its name into [obj+0x10]+0x3a, send message 0x303 and return a copy of the 24-byte record at +0x16 in 0x4dd818 (0 on failure). */
-uint32_t send_303_104504(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj)
+uint32_t send_303_104504(ef_addr32 obj)
 {
     uint32_t p = EF_U32(obj + 0x10u);
     uint32_t v = EF_U32(p + 0x12u);
     uint32_t cur;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if ((v & 0xffffu) + ((v >> 16) << 4) + g_runtime_segment_base == 0)
         return 0;
     cur = guest_current_pointer();
     if (cur == 0)
         return 0;
     copy_padded(p + 0x3au, cur, 0x80u);
-    if (trace_call_101f88(0, 0, 0, 0, obj, 0x303u, 0, 0) == 0xffffffffu)
+    if (trace_call_101f88(obj, 0x303u, 0, 0) == 0xffffffffu)
         return 0;
     memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd818u),
            ef_guest_memory_ptr((ef_addr32)(EF_U32(obj + 0x10u) + 0x16u)), 24);
@@ -22725,16 +22680,15 @@ void accum_cross_119f10(uint32_t eax, uint32_t edx)
 }
 
 /* 0x106514, 117 bytes. Twin of 0x113af0 using lookup 0x102508: returns 1 if the first lookup fails (error text from 0x194a24 copied to 0x4dd6b0), 2 if the second yields 0, else 0; the second result is stored through a0. */
-uint32_t lookup_pair_106514(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0)
+uint32_t lookup_pair_106514(ef_addr32 a0)
 {
     uint8_t b[0x118];
     uint32_t r;
-    (void)u0; (void)u1; (void)u2; (void)u3;
-    if (traced_lookup_102028(0, 0, 0, 0, (uint32_t)(uintptr_t)&b[4], 0x00194a1cu) == 0) {
+    if (traced_lookup_102028((uint32_t)(uintptr_t)&b[4], 0x00194a1cu) == 0) {
         memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd6b0u), ef_guest_memory_ptr((ef_addr32)0x00194a24u), 29);
         return 1;
     }
-    r = trace_call_102508(0, 0, 0, 0, (uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
+    r = trace_call_102508((uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
     EF_U32(a0) = r;
     return r == 0 ? 2u : 0u;
 }
@@ -22781,12 +22735,11 @@ void age_record_chain_a00e8(void)
 }
 
 /* 0xdc519, 126 bytes. Build the rotation words for the angles (EDI=a0, EBX=a1, ESI=0) and copy eight sign-extended words from the table at 0xdc597 into the immediates of the code at 0xdc5b6..0xdc6d9. */
-void patch_rotation_immediates_dc519(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1)
+void patch_rotation_immediates_dc519(uint32_t a0, uint32_t a1)
 {
 	uint32_t w[8];
 	int i;
 
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	build_rotation_words_dc43e(a1, 0, a0);
 	for (i = 0; i < 8; i++)
 		w[i] = (uint32_t)(int32_t)(int16_t)EF_U16(0xdc597 + 2 * i);
@@ -22807,11 +22760,10 @@ void patch_rotation_immediates_dc519(uint32_t u0, uint32_t u1, uint32_t u2, uint
 }
 
 /* 0xc5cd3, 139 bytes. Build the rotation matrix for the three angle words at [a0] and multiply it with the matrix at 0x1590e4 / 0x159108, storing the result back to 0x159108. */
-void rotate_matrix_c5cd3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0)
+void rotate_matrix_c5cd3(ef_addr32 a0)
 {
 	int i;
 
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	build_rotation_matrix_fcd20(EF_U16(a0), EF_U16(a0 + 2), EF_U16(a0 + 4));
 	matrix_mul_fcffb(0x159108, 0x1590e4, 0x15b234);
 	for (i = 0; i < 9; i++)
@@ -22907,13 +22859,12 @@ void combine_globals_119844(void)
 }
 
 /* 0xc5c24, 175 bytes. Rotates a 3-word vector by the matrix at 0x159108 and adds the result to the patched immediates at 0xc8c3f, 0xc8c4b and 0xc8c56. */
-void rotate_add_patch_c5c24(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0)
+void rotate_add_patch_c5c24(ef_addr32 a0)
 {
 	int32_t v[3];
 	uint32_t r[3];
 	int i, j;
 
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	for (i = 0; i < 3; i++)
 		v[i] = (int16_t)EF_U16(a0 + i * 2);
 	for (i = 0; i < 3; i++) {
@@ -22964,11 +22915,10 @@ uint32_t setup_rotation_c4565(uint32_t *esi)
 }
 
 /* 0x10dfec, 161 bytes. Decode four byte planes from a run list: for each plane P (0..3, destination base DST + P) read a word run count, then per run a skip (words, scaled by 4 bytes) and a word count, and split that many source words into DST with 0x10e08d (low byte at DST, high byte at DST + 4, 8 bytes per word). The destination and source pointers advance as in the original (EDI by 8 per word, ESI by 2 per word). */
-void decode_planes_10dfec(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 dst, ef_addr32 src)
+void decode_planes_10dfec(ef_addr32 dst, ef_addr32 src)
 {
 	uint32_t plane;
 
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	for (plane = 0; plane < 4u; plane++) {
 		uint32_t edi = dst + plane;
 		uint32_t runs = EF_U16(src);
@@ -22991,7 +22941,7 @@ void decode_planes_10dfec(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef
 }
 
 /* 0x120a60, 111 bytes. C frexp(x, int *exp): for a non-zero value store (biased exponent - 0x3fe) to *EXP and return the value with its exponent field replaced by 0x3fe (mantissa in [0.5, 1)); for zero store 0 and return the value unchanged. */
-double frexp_120a60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, ef_addr32 exp_out)
+double frexp_120a60(double x, ef_addr32 exp_out)
 {
 	uint8_t b[8];
 	uint32_t lo;
@@ -22999,7 +22949,6 @@ double frexp_120a60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x
 	int32_t e = 0;
 	uint16_t w;
 
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	memcpy(b, &x, 8);
 	memcpy(&lo, b, 4);
 	memcpy(&hi, b + 4, 4);
@@ -23015,12 +22964,10 @@ double frexp_120a60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x
 }
 
 /* 0x16000c, 80 bytes. Store six words and two more into the rotation input block, then call setup_rotation_c4565. */
-void setup_rotation_args_16000c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-	uint32_t a8, uint32_t ac, uint32_t a10, uint32_t a14,
+void setup_rotation_args_16000c(uint32_t a8, uint32_t ac, uint32_t a10, uint32_t a14,
 	uint32_t a18, uint32_t a1c, uint32_t a20, uint32_t a24)
 {
 	uint32_t esi = 0x16005c;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	EF_U16(0x160062) = (uint16_t)a1c;
 	EF_U16(0x160064) = (uint16_t)a18;
 	EF_U16(0x160066) = (uint16_t)a14;
@@ -23160,11 +23107,10 @@ static uint32_t e9b38_mul24(uint32_t m, int32_t w)
 }
 
 /* 0xe9b38, 188 bytes. Builds the rotation matrix at 0x1590e4 (via 0xfcd20) from three angles, then adds the three signed words at the source pointer, each scaled by one matrix row, to the vector (x, y, z) at the last argument (fixed point, product >> 24). */
-void rotate_add_words_e9b38(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 words, uint32_t ang_edi, uint32_t ang_esi, uint32_t ang_ebx, ef_addr32 vec)
+void rotate_add_words_e9b38(ef_addr32 words, uint32_t ang_edi, uint32_t ang_esi, uint32_t ang_ebx, ef_addr32 vec)
 {
 	uint32_t x, y, z;
 	uint32_t i;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	build_rotation_matrix_fcd20(ang_ebx, ang_esi, ang_edi);
 	x = EF_U32(vec);
 	y = EF_U32(vec + 4u);
@@ -23188,14 +23134,13 @@ static float d6340_bits_f32(uint32_t bits)
 }
 
 /* 0xd6340, 196 bytes. Fill three 64-entry byte tables (0x15b96c, 0x15b9ac, 0x15b9ec) with a rational response curve x / (1 + (1/k + c) * (1 - x)) scaled by the double at 0x18f900, where x = i * float 0x18f8fc and k is each of the three single precision arguments. */
-void build_curve_tables_d6340(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t k0_bits, uint32_t k1_bits, uint32_t k2_bits)
+void build_curve_tables_d6340(uint32_t k0_bits, uint32_t k1_bits, uint32_t k2_bits)
 {
 	double c = *(double *)ef_guest_memory_ptr(0x0018f908u);
 	double scale = *(double *)ef_guest_memory_ptr(0x0018f900u);
 	float step = d6340_bits_f32(EF_U32(0x0018f8fcu));
 	double k[3];
 	int32_t i, j;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	k[0] = d6340_bits_f32(k0_bits);
 	k[1] = d6340_bits_f32(k1_bits);
 	k[2] = d6340_bits_f32(k2_bits);
@@ -23235,14 +23180,13 @@ void unit_rotation_matrix_7215c(int32_t unit)
 }
 
 /* 0x88e98, 209 bytes. Build the 3x3 rotation matrix for the three angles A, B, C (doubles on the stack) and store its nine doubles at OUT+0..0x40. */
-void rotation_matrix_88e98(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double a, double b, double c, ef_addr32 out)
+void rotation_matrix_88e98(double a, double b, double c, ef_addr32 out)
 {
 	double cA = cos_b45a2(a), sA = sin_b45ac(a);
 	double cB = cos_b45a2(b), sB = sin_b45ac(b);
 	double sC = sin_b45ac(c), cC = cos_b45a2(c);
 	double u = cA * sB;
 	double v = sA * sB;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	*(double *)ef_guest_memory_ptr(out) = cA * cB;
 	*(double *)ef_guest_memory_ptr(out + 0x08u) = u * sC - sA * cC;
 	*(double *)ef_guest_memory_ptr(out + 0x10u) = u * cC + sA * sC;
@@ -23262,7 +23206,7 @@ void init_pattern_display_e4188(void)
 		push_handler_9c3cf(0xe42d8u);
 	set_view_origin_dc21c(0xc7u, 0x13fu, 0x63u, 0x9fu);
 	latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
-	patch_span_dc71b(0u, 0u, 0u, 0u, 0x63u, 0xc7u, 0u, 0x13fu, 0u);
+	patch_span_dc71b(0x63u, 0xc7u, 0u, 0x13fu, 0u);
 	store_four_dwords_17cf9c(0u, 0x13fu, 0u, 0xc7u);
 	update_view_scale_dc314();
 	EF_U32(0x15b268u) = 0xc58ccu;
@@ -23739,7 +23683,7 @@ void accum_depth_force_11a5c0(ef_addr32 obj)
 }
 
 /* 0x2ccf0, 293 bytes. Record-table term: ax selects, edx indexes 0xe5-byte records. */
-double record_term_2ccf0(uint32_t sel, uint32_t idx, uint32_t u2, uint32_t u3, double a, double b)
+double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b)
 {
 	double acc;
 	double r;
@@ -23750,14 +23694,12 @@ double record_term_2ccf0(uint32_t sel, uint32_t idx, uint32_t u2, uint32_t u3, d
 	uint64_t k = 0x3e7ad7f29abcaf47ull;
 	double kd;
 
-	(void)u2;
-	(void)u3;
 	if ((sel & 0xffffu) != (uint32_t)(uint16_t)g_active_grid_index) {
 		memcpy(&kd, &k, sizeof(kd));
 		return kd;
 	}
 	md_wr_f64(0x001a3140u, a);
-	r = estimate_coefficient_6c1f0(0, 0, 0, 0, a);
+	r = estimate_coefficient_6c1f0(a);
 	md_wr_f64(0x001a3140u, b);
 	rec = (idx & 0xffu) * 0xe5u;
 	d = md_rd_f64(rec + 0x00128569u);
@@ -23813,13 +23755,12 @@ uint32_t apply_defaults_105c94(ef_addr32 pobj, ef_addr32 src)
 }
 
 /* 0xe3cac, 396 bytes. Load a named resource into the cached list and fill the request record. */
-void load_named_resource_e3cac(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 p)
+void load_named_resource_e3cac(ef_addr32 p)
 {
 	uint8_t buf[0x90];
 	ef_addr32 b = ef_guest_address(buf);
 	ef_addr32 node, prev, blk;
 	uint32_t r, len;
-	(void)u0; (void)u1; (void)u2; (void)u3;
 	if (EF_U8(p + 8u) != 0x21u && EF_U32(0x001590a4u) == 0u) {
 		uint32_t sz = (uint32_t)EF_U16(0x001590a0u) * (uint32_t)EF_U16(0x001590a2u) + 5u;
 		EF_U32(0x001590a4u) = arena_take_e29e8(sz);
@@ -23876,7 +23817,7 @@ uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer)
 {
 	uint32_t size, buf, handle;
 	EF_U32(0x0017d2d8u) = 0;
-	size = file_size_by_name_105024(0, 0, 0, 0, name);
+	size = file_size_by_name_105024(name);
 	if (size == 0xffffffffu) {
 		EF_U32(0x0017d2d8u) = 3;
 		return 0;
@@ -24353,7 +24294,7 @@ void write_config_entry_a2a90(ef_addr32 name, ef_addr32 data, ef_addr32 table, u
 		break;
 	}
 	strcat_9ca57(b, 0x18cc70u);
-	write_handle_a7a1c(0, 0, 0, 0, EF_U32(0x136df8u), strlen_ds(b), b);
+	write_handle_a7a1c(EF_U32(0x136df8u), strlen_ds(b), b);
 }
 
 #ifdef EF_DECOMP_NATIVE

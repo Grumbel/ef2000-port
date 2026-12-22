@@ -64,7 +64,7 @@ uint32_t EF_CDECL install_driver_104200(ef_addr32 image, uint32_t size)
         return 0;
     }
     EF_U32(drv + DRV_SIZE) = size;
-    if (dos_alloc_block_1047e4(0, 0, 0, 0, (size + 15u) >> 4, drv + DRV_LINEAR,
+    if (dos_alloc_block_1047e4((size + 15u) >> 4, drv + DRV_LINEAR,
                                drv + DRV_SEGMENT, drv + DRV_SELECTOR) == 0) {
         set_ail_error(0x00194878u); /* "Insufficient low memory\n" */
         free_block_1047c4(drv, DRV_RECORD_SIZE);
@@ -94,11 +94,11 @@ uint32_t EF_CDECL install_driver_104200(ef_addr32 image, uint32_t size)
     EF_U16(header + HDR_FIELD_30) = 0;
     EF_U32(drv + DRV_FIELD_18) = 0;
     EF_U32(drv + DRV_FIELD_1C) = 0xffffffffu;
-    EF_U32(header + HDR_REAL_MODE) = trace_call_101e80(0, 0, 0, 0, 0x66u);
+    EF_U32(header + HDR_REAL_MODE) = trace_call_101e80(0x66u);
     guest_fn_101ed4_c(0x66u, EF_U16(header + HDR_ENTRY) + EF_U32(drv + DRV_SEGMENT));
     EF_U32(drv + DRV_FIELD_24) = 0;
     EF_U32(drv + DRV_FIELD_28) = 0;
-    trace_call_101f88(0, 0, 0, 0, drv, 0x300u, 0, 0);
+    trace_call_101f88(drv, 0x300u, 0, 0);
 
     if (EF_S16(header + HDR_SERVICE_RATE + 2u) <= 0) {
         EF_U32(drv + DRV_TIMER) = 0xffffffffu;
@@ -207,22 +207,22 @@ static void reset_channel(ef_addr32 state, uint32_t channel)
 {
     uint32_t control = 0xb0u | channel;
 
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x72u, 0);  /* patch bank select */
-    append_midi_event_111e40(0, 0, 0, 0, state, 0xc0u | channel, 0, 0);
-    append_midi_event_111e40(0, 0, 0, 0, state, 0xe0u | channel, 0, 0x40u);
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x70u, 0);  /* voice protect */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x01u, 0);  /* modulation */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x07u, g_xmidi_volume);
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x0au, 0x40u); /* pan */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x0bu, 0x7fu); /* expression */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x40u, 0);  /* sustain */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x5bu, 0x28u); /* reverb */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x5du, 0);  /* chorus */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x64u, 0);  /* RPN LSB */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x65u, 0);  /* RPN MSB: pitch bend range */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x26u, 0);  /* data entry LSB */
-    append_midi_event_111e40(0, 0, 0, 0, state, control, 0x06u, g_xmidi_bend_range); /* data entry MSB */
-    send_pending_count_message_111df0(0, 0, 0, 0, state);
+    append_midi_event_111e40(state, control, 0x72u, 0);  /* patch bank select */
+    append_midi_event_111e40(state, 0xc0u | channel, 0, 0);
+    append_midi_event_111e40(state, 0xe0u | channel, 0, 0x40u);
+    append_midi_event_111e40(state, control, 0x70u, 0);  /* voice protect */
+    append_midi_event_111e40(state, control, 0x01u, 0);  /* modulation */
+    append_midi_event_111e40(state, control, 0x07u, g_xmidi_volume);
+    append_midi_event_111e40(state, control, 0x0au, 0x40u); /* pan */
+    append_midi_event_111e40(state, control, 0x0bu, 0x7fu); /* expression */
+    append_midi_event_111e40(state, control, 0x40u, 0);  /* sustain */
+    append_midi_event_111e40(state, control, 0x5bu, 0x28u); /* reverb */
+    append_midi_event_111e40(state, control, 0x5du, 0);  /* chorus */
+    append_midi_event_111e40(state, control, 0x64u, 0);  /* RPN LSB */
+    append_midi_event_111e40(state, control, 0x65u, 0);  /* RPN MSB: pitch bend range */
+    append_midi_event_111e40(state, control, 0x26u, 0);  /* data entry LSB */
+    append_midi_event_111e40(state, control, 0x06u, g_xmidi_bend_range); /* data entry MSB */
+    send_pending_count_message_111df0(state);
 }
 
 /* 0x1133f8, 1608 bytes. AIL_install_MDI_driver: set up the XMIDI state of
@@ -277,7 +277,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
     if (io_params != 0 && try_io_params(state, io_params, 1))
         found = io_params;
     if (found == 0) {
-        defaults = trace_call_1023d8(0, 0, 0, 0, EF_U32(state + MDI_DRIVER));
+        defaults = trace_call_1023d8(EF_U32(state + MDI_DRIVER));
         if (defaults != 0 && try_io_params(state, defaults, 1))
             found = defaults;
     }
@@ -461,7 +461,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     if (io_params != 0 && try_dig_io_params(state, io_params, 1))
         found = io_params;
     if (found == 0) {
-        defaults = trace_call_1023d8(0, 0, 0, 0, EF_U32(state + DIG_DRIVER));
+        defaults = trace_call_1023d8(EF_U32(state + DIG_DRIVER));
         if (defaults != 0 && try_dig_io_params(state, defaults, 1))
             found = defaults;
     }
@@ -488,7 +488,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     size = g_dig_full_buffer != 0 ? 0x2000 : g_dig_buffer_size;
     EF_U32(state + DIG_DMA_LINEAR) = 0;
     do {
-        if (dos_alloc_block_1047e4(0, 0, 0, 0, (uint32_t)((size + 15) / 16),
+        if (dos_alloc_block_1047e4((uint32_t)((size + 15) / 16),
                                    ef_guest_address(&dma_linear),
                                    ef_guest_address(&dma_segment),
                                    ef_guest_address(&dma_selector)) == 0) {
@@ -550,7 +550,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     trace_call_1022dc(EF_U32(state + DIG_TIMER));
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_24) = DIG_RELEASE;
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_28) = state;
-    clear_buffer_117aa2(0, 0, 0, 0, state);
+    clear_buffer_117aa2(state);
     convert_dig_output_buffer_117a0f(state, 0);
     convert_dig_output_buffer_117a0f(state, 1);
     return state;
@@ -626,13 +626,13 @@ uint32_t read_ini_103f04(ef_addr32 ini, ef_addr32 filename)
         else if (compare_nocase_eb374(key, 0x00194808u, 7) == 0)   /* "DEVICE" */
             copy_string_9d749(record + INI_DEVICE_NAME, value);
         else if (compare_nocase_eb374(key, 0x00194810u, 8) == 0)   /* "IO_ADDR" */
-            EF_U16(record + INI_IO_ADDR) = (uint16_t)parse_number_103e5c(0, 0, 0, 0, value, 16, 0);
+            EF_U16(record + INI_IO_ADDR) = (uint16_t)parse_number_103e5c(value, 16, 0);
         else if (compare_nocase_eb374(key, 0x00194818u, 4) == 0)   /* "IRQ" */
-            EF_U16(record + INI_IRQ) = (uint16_t)parse_number_103e5c(0, 0, 0, 0, value, 10, 0);
+            EF_U16(record + INI_IRQ) = (uint16_t)parse_number_103e5c(value, 10, 0);
         else if (compare_nocase_eb374(key, 0x0019481cu, 10) == 0)  /* "DMA_8_bit" */
-            EF_U16(record + INI_DMA_8) = (uint16_t)parse_number_103e5c(0, 0, 0, 0, value, 10, 0);
+            EF_U16(record + INI_DMA_8) = (uint16_t)parse_number_103e5c(value, 10, 0);
         else if (compare_nocase_eb374(key, 0x00194828u, 11) == 0)  /* "DMA_16_bit" */
-            EF_U16(record + INI_DMA_16) = (uint16_t)parse_number_103e5c(0, 0, 0, 0, value, 10, 0);
+            EF_U16(record + INI_DMA_16) = (uint16_t)parse_number_103e5c(value, 10, 0);
     }
     open_list_node_bc421(stream); /* fclose */
 

@@ -420,7 +420,8 @@ def compare_dead_stack_string(left, right, slot, stack, scratch):
 def compare_case(original, patched, signature, scenario, guest_size, stack,
                  sentinel, scratch, budget, function_size, flags_mask=0,
                  patched_scenario=None, flat_segments=False, dead_arg_bytes=0,
-                 dead_stack_string=None, interrupt_stubs=None, compare_x87_stack=False):
+                 dead_stack_string=None, interrupt_stubs=None, compare_x87_stack=False,
+                 ignored_cells=()):
     name = scenario[0]
     left, left_regs, left_writes, blocks = execute(
         original, signature, scenario, guest_size, stack, sentinel, budget, function_size, flat_segments, interrupt_stubs, compare_x87_stack)
@@ -457,6 +458,10 @@ def compare_case(original, patched, signature, scenario, guest_size, stack,
         outside_stack = [(a, b) for begin, end in outside_stack
                          for a, b in ((begin, min(end, dead_begin)),
                                       (max(begin, dead_end), end)) if a < b]
+    for cell in ignored_cells:
+        outside_stack = [(a, b) for begin, end in outside_stack
+                         for a, b in ((begin, min(end, cell)),
+                                      (max(begin, cell + 4), end)) if a < b]
     if dead_stack_string is not None:
         slot = dead_stack_string
         touches = [

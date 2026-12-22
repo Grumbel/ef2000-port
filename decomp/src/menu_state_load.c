@@ -44,13 +44,13 @@ uint32_t load_named_state_aad7c(ef_addr32 name)
 	} else {
 		native_menu_path(data, 0xb4u, name, default_path_a7b70(), 0);
 	}
-	h = open_slot_a7900(0, 0, 0, 0, look);
+	h = open_slot_a7900(look);
 	if (h == 0xffffffffu)
-		h = open_slot_a7900(0, 0, 0, 0, data);
+		h = open_slot_a7900(data);
 	if (h == 0xffffffffu)
 		native_menu_boundary(0x9ccb8u);
 	load_menu_stream_aa5c4(h);
-	close_handle_a7990(0, 0, 0, 0, h);
+	close_handle_a7990(h);
 	load_list_names_aa3dc();
 	patch_group_pointers_aa4d4();
 	resolve_scene_groups_aa350();

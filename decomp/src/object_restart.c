@@ -120,8 +120,8 @@ void tilt_page_matrix_8e494(int16_t page)
         angles[1] = (uint16_t)(int32_t)truncate_9d72c(-*(double *)ef_guest_memory_ptr(BANK_ANGLE) *
                                                       *(double *)ef_guest_memory_ptr(BANK_SCALE) *
                                                       *(double *)ef_guest_memory_ptr(BANK_UNITS));
-    rotate_add_patch_c5c24(0, 0, 0, 0, ef_guest_address(angles));
-    rotate_matrix_c5cd3(0, 0, 0, 0, ef_guest_address(zero));
+    rotate_add_patch_c5c24(ef_guest_address(angles));
+    rotate_matrix_c5cd3(ef_guest_address(zero));
     guest_fn_c5d8f(0x1b);
 }
 
@@ -159,13 +159,13 @@ static uint16_t slew_angle(ef_addr32 state, int16_t target, int16_t rate)
 
 static void draw_turned_part(uint16_t angles[3], uint32_t shape)
 {
-    rotate_matrix_c5cd3(0, 0, 0, 0, ef_guest_address(angles));
+    rotate_matrix_c5cd3(ef_guest_address(angles));
     guest_fn_c5d8f(shape);
 }
 
 static void draw_shifted_part(uint16_t offset[3], uint32_t shape)
 {
-    rotate_add_patch_c5c24(0, 0, 0, 0, ef_guest_address(offset));
+    rotate_add_patch_c5c24(ef_guest_address(offset));
     guest_fn_c5d8f(shape);
 }
 

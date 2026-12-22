@@ -266,7 +266,7 @@ void draw_options_pointer_6718c(int16_t x, int16_t y, int16_t old_x, int16_t old
     else
         return;
 
-    blit_masked_cd82c(0u, 0u, 0u, 0u, (uint16_t)y, (uint16_t)x, 0x20u, 0x20u,
+    blit_masked_cd82c((uint16_t)y, (uint16_t)x, 0x20u, 0x20u,
                       0x3bu, frame, bitmap);
 }
 

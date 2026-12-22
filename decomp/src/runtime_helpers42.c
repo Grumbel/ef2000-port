@@ -81,15 +81,14 @@ int32_t open_file_fa485(ef_addr32 name, uint32_t flags, ...)
 #endif
 
 /* 0xa7b3c, 42 bytes. File size: open the named file in a handle slot, seek to its end, close it and return the end position, or -1 when it cannot be opened (stack argument, callee cleans up). */
-int32_t file_size_a7b3c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 name)
+int32_t file_size_a7b3c(ef_addr32 name)
 {
     int32_t handle;
     int32_t size;
-    (void)u0; (void)u1; (void)u2; (void)u3;
-    handle = open_slot_a7900(0, 0, 0, 0, name);
+    handle = open_slot_a7900(name);
     if (handle == -1)
         return handle;
-    size = (int32_t)seek_end_a7ae0(0, 0, 0, 0, (uint32_t)handle, 0);
-    close_handle_a7990(0, 0, 0, 0, (uint32_t)handle);
+    size = (int32_t)seek_end_a7ae0((uint32_t)handle, 0);
+    close_handle_a7990((uint32_t)handle);
     return size;
 }

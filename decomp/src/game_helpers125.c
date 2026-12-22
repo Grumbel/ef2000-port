@@ -64,10 +64,9 @@ void upload_vga_palette_feec8(ef_addr32 palette)
 }
 
 /* 0x1052f0, 67 bytes. Once per record: send message 0x401 with the two words at +0x14 and +0x18 (cdecl, record on the stack). */
-void send_record_size_message_1052f0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void send_record_size_message_1052f0(ef_addr32 rec)
 {
     uint16_t buf[6] = { 0, 0, 0, 0, 0, 0 };
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(rec + 0x54u) == 0) {
         buf[2] = EF_U16(rec + 0x14u);
         buf[3] = EF_U16(rec + 0x18u);
@@ -77,10 +76,9 @@ void send_record_size_message_1052f0(uint32_t u0, uint32_t u1, uint32_t u2, uint
 }
 
 /* 0x111df0, 77 bytes. If a pending count is set at +0x1a8, send message 0x502 with it and clear the count and +0x1ac (cdecl, record on the stack). */
-void send_pending_count_message_111df0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void send_pending_count_message_111df0(ef_addr32 rec)
 {
     uint16_t buf[6] = { 0, 0, 0, 0, 0, 0 };
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_S32(rec + 0x1a8u) > 0) {
         buf[2] = EF_U16(rec + 0x1a8u);
         guest_fn_101f88(EF_U32(rec), 0x502u, (uint32_t)(uintptr_t)buf, 0);
@@ -105,9 +103,8 @@ void apply_palette_d663c(ef_addr32 palette)
 }
 
 /* 0xd710c, 44 bytes. If a record's mode (+0x30) is 1, register its stack range (+8, length +0x10 minus 1) and set its field to 0x40 (cdecl, record on the stack). */
-void finish_record_range_d710c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void finish_record_range_d710c(ef_addr32 rec)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(rec + 0x30u) == 1u) {
         stack_range_104920(EF_U32(rec + 8u), EF_U32(rec + 0x10u) - 1u);
         set_field_1067cc(rec, 0x40u);

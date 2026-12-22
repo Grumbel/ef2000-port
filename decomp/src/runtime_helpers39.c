@@ -87,12 +87,11 @@ void initialize_time_zone_10eda1(void)
 }
 
 /* 0x111f84, 196 bytes. Walk a chunk stream (4-byte tags, big-endian sizes): skip chunks until one with tag 0x1953b8 or 0x1953c0 whose sub-tag at +8 is 0x1953c8. A 0x1953b8 chunk is returned when n == 0; a 0x1953c0 container is searched for its n-th sub-chunk with the 0x1953c8 sub-tag. Returns 0 when absent (cdecl: data, n). */
-ef_addr32 find_chunk_111f84(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 data, int32_t n)
+ef_addr32 find_chunk_111f84(ef_addr32 data, int32_t n)
 {
     ef_addr32 p = data;
     uint32_t size = 0;
     ef_addr32 end;
-    (void)u0; (void)u1; (void)u2; (void)u3;
 
     for (;;) {
         p += size;

@@ -55,7 +55,7 @@ static double missile_reach(ef_addr32 shooter, ef_addr32 type)
 	double coast;
 
 	thrust = EF_F64(type + WEAPON_THRUST);
-	density = estimate_coefficient_6c1f0(0u, 0u, 0u, 0u, EF_F64(shooter + OBJECT_ALTITUDE));
+	density = estimate_coefficient_6c1f0(EF_F64(shooter + OBJECT_ALTITUDE));
 	q = density * 0.5;
 	accel = (thrust - guest_fn_b3fd0(EF_F64(shooter + OBJECT_SPEED)) * q * EF_F64(type + WEAPON_DRAG)) /
 	        EF_F64(type + WEAPON_MASS);

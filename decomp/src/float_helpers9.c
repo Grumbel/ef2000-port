@@ -115,11 +115,10 @@ void build_extent_record_10a030(uint32_t dst, uint32_t src)
 }
 
 /* 0xea8cc, 66 bytes. (ret 4) Scale the three signed 32-bit components at EAX by the float whose bits are passed on the stack, truncating each product toward zero (0x9d72c). */
-void scale_vector3_ea8cc(uint32_t vec, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t scale_bits)
+void scale_vector3_ea8cc(uint32_t vec, uint32_t scale_bits)
 {
     float s;
     uint32_t i;
-    (void)u1; (void)u2; (void)u3;
     s = *(float *)&scale_bits;
     for (i = 0u; i < 3u; i++)
         EF_S32(vec + i * 4u) = (int32_t)trunc((double)EF_S32(vec + i * 4u) * (double)s);

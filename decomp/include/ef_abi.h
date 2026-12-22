@@ -3284,7 +3284,7 @@ ef_addr32 duplicate_string_3ccec(ef_addr32 text);
 void alloc_table_25_76b10(uint8_t count);
 void clear_buffer_7a3e8(void);
 ef_addr32 make_record_17_82000(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint8_t e);
-ef_addr32 make_record_16_82024(uint32_t a, uint32_t b, uint32_t unused_bx, uint32_t unused_cx,
+ef_addr32 make_record_16_82024(uint32_t a, uint32_t b,
                                uint32_t c, uint32_t d);
 void set_table_value_8c0c8(int16_t index, uint32_t value);
 void guest_fn_a3eac_args(uint32_t a, uint32_t b); /* 0xa3eac EAX/EDX */
@@ -3324,11 +3324,9 @@ ef_addr32 guest_fn_a4678(ef_addr32 name); /* 0xa4678 EAX -> EAX */
 /* runtime_helpers22.c */
 void set_object_name_a75cc(ef_addr32 object, ef_addr32 name);
 ef_addr32 find_widget_checked_a78bc(ef_addr32 root, ef_addr32 name);
-void close_handle_a7990(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_handle);
-uint32_t read_handle_a79d4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                           uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer);
-uint32_t write_handle_a7a1c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                            uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer);
+void close_handle_a7990(uint32_t stack_handle);
+uint32_t read_handle_a79d4(uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer);
+uint32_t write_handle_a7a1c(uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer);
 void seek_handle_a7a64(uint32_t first, uint32_t second, uint32_t handle);
 int32_t clock_delta_a7d40(void);
 void run_entry_callbacks_abde4(void);
@@ -3410,11 +3408,9 @@ void guest_fn_104920(uint32_t a, uint32_t b); /* 0x104920 cdecl */
 void guest_fn_1027f8(uint32_t a); /* 0x1027f8 cdecl */
 void guest_fn_1027a0(uint32_t a); /* 0x1027a0 cdecl */
 void guest_fn_1027cc(uint32_t a); /* 0x1027cc cdecl */
-void guest_fn_102824(uint32_t a); /* 0x102824 cdecl */
-void guest_fn_102858(uint32_t a); /* 0x102858 cdecl */
 
 /* runtime_helpers25.c */
-uint32_t find_table_entry_dead0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_key);
+uint32_t find_table_entry_dead0(uint32_t stack_key);
 void wait_ticks_or_key_e1130(uint32_t ticks);
 void wait_ticks_or_press_e115c(uint32_t ticks);
 void init_arena_e29a0(void);
@@ -3559,7 +3555,7 @@ void guest_fn_d7758(uint32_t a, uint32_t b); /* 0xd7758 EAX/EDX */
 void center_view_842b4(void);
 void reset_unit_view_846c8(ef_addr32 unit);
 void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args);
-void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position, uint32_t u2, uint32_t u3,
+void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position,
                            uint32_t stack_a, uint32_t stack_b, uint32_t stack_index, uint32_t stack_flag,
                            ef_addr32 stack_words);
 void alloc_unit_entries_850a4(int16_t unit, uint8_t count);
@@ -3963,9 +3959,9 @@ void nop_9d77c(void);
 void nop_9dddc(void);
 void poll_device_a4104(void);
 ef_addr32 apply_to_widget_a75b4(ef_addr32 root, ef_addr32 name, uint32_t value);
-uint32_t seek_start_a7ab4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b);
-uint32_t seek_current_a7ac8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b);
-uint32_t seek_end_a7ae0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b);
+uint32_t seek_start_a7ab4(uint32_t stack_a, uint32_t stack_b);
+uint32_t seek_current_a7ac8(uint32_t stack_a, uint32_t stack_b);
+uint32_t seek_end_a7ae0(uint32_t stack_a, uint32_t stack_b);
 void build_default_path_abaf0(ef_addr32 buffer);
 void fill_bytes_b3fb0(ef_addr32 dst, uint8_t value, uint32_t count);
 double square_double_b3fd0(double x);
@@ -3995,11 +3991,11 @@ void run_pair_109440(void);
 uint32_t return_minus_one_10ddf7(void);
 void run_with_ebx_10e4d3(uint32_t a, uint32_t b);
 uint32_t return_zero_1105c3(void);
-void discard_three_1105d0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b,
+void discard_three_1105d0(uint32_t stack_a, uint32_t stack_b,
                           uint32_t stack_c);
-void discard_two_1105d4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b);
-uint32_t dword_shr8_1115f0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 stack_ptr);
-void set_record_field_1141a0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 stack_record,
+void discard_two_1105d4(uint32_t stack_a, uint32_t stack_b);
+uint32_t dword_shr8_1115f0(ef_addr32 stack_ptr);
+void set_record_field_1141a0(ef_addr32 stack_record,
                              uint32_t stack_value);
 double box_width_11af88(ef_addr32 box);
 double box_extent_sum_11af9c(ef_addr32 box);
@@ -4009,7 +4005,7 @@ double level_below_11b694(ef_addr32 box, double value);
 double level_above_11b6a8(ef_addr32 box, double value);
 void disable_interrupts_11f2d3(void);
 void enable_interrupts_11f2d5(void);
-int32_t record_word_16010e(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_id);
+int32_t record_word_16010e(uint32_t stack_id);
 uint32_t tail_jump_39180(uint32_t a);
 uint32_t tail_jump_56a44(uint32_t a);
 uint32_t tail_jump_58094(uint32_t a);
@@ -4156,7 +4152,7 @@ void refresh_named_widget_abce8(void);
 #pragma aux fill_pattern_deb50 parm [eax edx ecx] modify [eax ecx edx]
 #endif
 void fill_pattern_deb50(ef_addr32 dst, uint32_t pattern, uint32_t count);
-void store_args_and_shutdown_e474c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a,
+void store_args_and_shutdown_e474c(uint32_t stack_a,
                                    uint32_t stack_b);
 uint8_t guest_fn_843b0_w(void); /* 0x843b0 -> AL */
 void guest_fn_84370_w(void); /* 0x84370 */
@@ -4402,17 +4398,17 @@ void guest_fn_6eaf4_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double
 void guest_fn_80120_w(void); /* 0x80120 */
 
 /* game_helpers57.c */
-int32_t open_slot_a7900(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_arg);
-int32_t open_slot_a7948(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_arg);
+int32_t open_slot_a7900(uint32_t stack_arg);
+int32_t open_slot_a7948(uint32_t stack_arg);
 void release_pending_handle_eae10(void);
 void apply_selection_f1d54(void);
 uint32_t guest_fn_bc36a_w(uint32_t a, uint32_t b); /* 0xbc36a EAX/EDX */
 
 /* game_helpers58.c */
-void reset_table_record_112b1c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 stack_rec);
+void reset_table_record_112b1c(ef_addr32 stack_rec);
 
 /* float_helpers7.c */
-double divide_by_scaled_word_f8314(int16_t n, uint32_t u1, uint32_t u2, uint32_t u3, double value);
+double divide_by_scaled_word_f8314(int16_t n, double value);
 void update_route_point_times_b52bc(ef_addr32 route, int16_t speed);
 double int_distance_2d_f83d0(int32_t x1, int32_t x2, int32_t y1, int32_t y2);
 
@@ -4515,7 +4511,6 @@ uint8_t latch_menu_entry_df65c(void);
 uint8_t reload_halfword_table_e3ad0(void);
 void guest_fn_e393c_w(void); /* 0xe393c */
 int32_t guest_fn_e3908_w(int32_t a); /* 0xe3908 EAX */
-void guest_fn_c4654_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xc4654 EAX/EDX/EBX/ECX */
 
 /* game_helpers66.c */
 uint8_t weapon_flags_any_69a40(int16_t index);
@@ -4649,7 +4644,7 @@ void plan_group_route_b914c(ef_addr32 target, int32_t home_x, int32_t home_y,
 	int16_t first_entry, uint8_t escorted, ef_addr32 slot_head); /* 0xb914c */
 void store_scaled_angle_difference_6ebbc(void);
 double lookup_scaled_cell_7b040(ef_addr32 point);
-void direction_vector_88fb4(ef_addr32 out, uint32_t u1, uint32_t u2, uint32_t u3, double a, double b);
+void direction_vector_88fb4(ef_addr32 out, double a, double b);
 void matrix_transpose_mul_vector_b4508(ef_addr32 out, ef_addr32 vec, ef_addr32 mat);
 void matrix_mul_vector_b4550(ef_addr32 out, ef_addr32 vec, ef_addr32 mat);
 uint32_t guest_fn_7b16c_x(uint32_t a, uint32_t b, uint32_t c); /* 0x7b16c EAX/EDX/EBX -> EAX */
@@ -4884,8 +4879,8 @@ void bearing_between_positions_dcaa4(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 
 /* runtime_helpers31.c */
 void run_pair_106e2c(uint32_t object, uint32_t u1, uint32_t second);
-void reset_table_record_and_link_112bbc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
-void trace_and_mark_113cf4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
+void reset_table_record_and_link_112bbc(ef_addr32 rec);
+void trace_and_mark_113cf4(ef_addr32 rec);
 void EF_CDECL clear_table_entry_1113d4(uint32_t index);
 void guest_fn_106d00_x(uint32_t a); /* 0x106d00 EAX */
 void guest_fn_106dc4_x(uint32_t a, uint32_t b); /* 0x106dc4 EAX EDX */
@@ -4896,13 +4891,13 @@ uint32_t EF_CDECL claim_table_slot_111365(uint32_t value);
 void EF_CDECL table_slot_1_to_2_11141f(uint32_t slot);
 void EF_CDECL table_slot_2_to_1_111473(uint32_t slot);
 void EF_CDECL set_table_slot_value_1114c7(uint32_t slot, uint32_t value);
-uint32_t read_varlen_111f20(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 cursor);
+uint32_t read_varlen_111f20(ef_addr32 cursor);
 void guest_fn_110f6f_x(void); /* 0x110f6f */
 
 /* runtime_helpers33.c */
 uint32_t file_size_115989(uint32_t handle);
-void start_value_ramp_1141b0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj, int32_t target, int32_t time);
-void send_channel_volumes_112bd8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 player);
+void start_value_ramp_1141b0(ef_addr32 obj, int32_t target, int32_t time);
+void send_channel_volumes_112bd8(ef_addr32 player);
 void EF_CDECL serve_xmidi_112c10(ef_addr32 timer); /* 0x112c10 */
 void guest_fn_1123a4_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4); /* 0x1123a4 5 stack args, caller cleanup */
 
@@ -4951,7 +4946,7 @@ ef_addr32 guest_fn_ed4e7_x(ef_addr32 fmt, ef_addr32 spec); /* 0xed4e7 EAX EDX ->
 
 /* game_helpers105.c */
 ef_addr32 parse_output_flags_ed4e7(ef_addr32 fmt, ef_addr32 spec);
-uint32_t get_channel_value_112048(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 player, uint32_t status, uint32_t controller);
+uint32_t get_channel_value_112048(ef_addr32 player, uint32_t status, uint32_t controller);
 
 /* game_helpers106.c */
 void set_black_palette_d65e8(void);
@@ -5013,7 +5008,7 @@ ef_addr32 format_time_f9dcb(ef_addr32 tm, ef_addr32 out);
 /* runtime_helpers35.c */
 void write_log_dword_swapped_d170c(uint32_t value);
 uint32_t attach_buffer_117ed4(ef_addr32 obj, ef_addr32 holder, uint16_t size);
-void refresh_player_channels_1142cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 player, uint32_t value);
+void refresh_player_channels_1142cc(ef_addr32 player, uint32_t value);
 
 /* game_helpers118.c */
 int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need);
@@ -5023,9 +5018,9 @@ void register_status_description_7aa2c(void);
 uint32_t remap_address_d5c84(int32_t addr);
 
 /* game_helpers120.c */
-void activate_record_114170(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
-void teardown_record_1115fc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
-int32_t compare_remapped_palette_d660c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 palette);
+void activate_record_114170(ef_addr32 rec);
+void teardown_record_1115fc(ef_addr32 rec);
+int32_t compare_remapped_palette_d660c(ef_addr32 palette);
 void register_stack_ranges_d6df0(void);
 int32_t angle_of_fitted_pair_dc8d8(int32_t x, int32_t y);
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg); /* indirect cdecl call with one stack argument */
@@ -5038,12 +5033,12 @@ void guest_callptr_ebxesi_x(ef_addr32 fn, uint32_t kind, uint32_t index);
 #endif
 
 /* game_helpers121.c */
-void deactivate_record_1068b8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
+void deactivate_record_1068b8(ef_addr32 rec);
 void seek_record_eb698(ef_addr32 pos, ef_addr32 ctx);
 void copy_name_and_flag_a3424(uint16_t index);
 
 /* runtime_helpers36.c */
-void release_record_array_113398(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 ctx);
+void release_record_array_113398(ef_addr32 ctx);
 ef_addr32 stream_fgets_11580e(ef_addr32 buf, int32_t n, ef_addr32 stream);
 
 /* game_helpers122.c */
@@ -5055,7 +5050,7 @@ void log_palette_d1894(ef_addr32 source, int16_t mode);
 void update_frame_slot_b5800(ef_addr32 owner, ef_addr32 obj, int16_t need);
 
 /* game_helpers124.c */
-uint32_t point_in_view_volume_ceb40(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, int32_t margin, int32_t z, int32_t y, int32_t x);
+uint32_t point_in_view_volume_ceb40(int32_t margin, int32_t z, int32_t y, int32_t x);
 void register_code_ranges_111575(void);
 
 /* game_helpers125.c */
@@ -5065,13 +5060,13 @@ void draw_fuel_panel_21654(uint32_t panel_arg);
 void draw_fuel_gauges_1ff0c(uint32_t large_arg, uint32_t x_arg, uint32_t y_arg);
 void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, uint8_t large); /* 0x2065c AX/DL/BX/CX + stack, engine_gauge.c */
 void upload_vga_palette_feec8(ef_addr32 palette);
-void send_record_size_message_1052f0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
-void send_pending_count_message_111df0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
+void send_record_size_message_1052f0(ef_addr32 rec);
+void send_pending_count_message_111df0(ef_addr32 rec);
 
 /* runtime_helpers37.c */
 int32_t set_serial_rate_117e0c(ef_addr32 obj, int32_t rate);
 int32_t stream_fputc_10f43b(uint32_t c, ef_addr32 stream);
-void destroy_record_104464(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
+void destroy_record_104464(ef_addr32 rec);
 
 /* runtime_helpers38.c */
 int32_t stream_flush_fa8a0(ef_addr32 stream);
@@ -5098,8 +5093,8 @@ uint16_t guest_fn_b04e8_x(ef_addr32 a, ef_addr32 b); /* 0xb04e8 EAX/EDX -> AX (x
 
 /* game_helpers129.c */
 void guest_memmove_109e6f(ef_addr32 dst, ef_addr32 src, uint32_t n);
-void append_midi_event_111e40(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec, uint32_t status, uint32_t data1, uint32_t data2);
-void append_midi_block_111ed4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec, ef_addr32 data, uint32_t length);
+void append_midi_event_111e40(ef_addr32 rec, uint32_t status, uint32_t data1, uint32_t data2);
+void append_midi_block_111ed4(ef_addr32 rec, ef_addr32 data, uint32_t length);
 void direction_angles_dc91c(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 int32_t can_reactivate_c117c(ef_addr32 rec, ef_addr32 list_a, ef_addr32 list_b);
 
@@ -5340,7 +5335,7 @@ uint32_t guest_alloc_fmt_cc6c0(uint32_t size, ef_addr32 fmt, ...); /* 0xcc6c0 cd
 
 /* runtime_helpers39.c */
 ef_addr32 parse_tz_rule_10eef0(ef_addr32 text, ef_addr32 out);
-ef_addr32 find_chunk_111f84(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 data, int32_t n);
+ef_addr32 find_chunk_111f84(ef_addr32 data, int32_t n);
 ef_addr32 break_down_time_10ec62(uint32_t days, uint32_t secs, int32_t offset, ef_addr32 tm);
 
 /* runtime_helpers40.c */
@@ -5349,16 +5344,16 @@ void EF_CDECL mix_digital_sample_1177f4(ef_addr32 sample);
 void EF_CDECL cache_midi_channel_event_1121e0(ef_addr32 cache, uint32_t status,
                                               uint32_t data1, uint32_t data2);
 void EF_CDECL restore_midi_channel_1128e4(ef_addr32 sequence, uint32_t channel);
-void clear_buffer_117aa2(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
-void destroy_sound_object_105da0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
-void reset_controllers_114058(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
+void clear_buffer_117aa2(ef_addr32 rec);
+void destroy_sound_object_105da0(ef_addr32 rec);
+void reset_controllers_114058(ef_addr32 rec);
 int32_t stream_refill_10f1bf(ef_addr32 stream);
 void guest_fn_112808_x(ef_addr32 rec); /* 0x112808 cdecl */
 uint32_t guest_fn_11d63f_x(void); /* 0x11d63f: console getch with pushback (DOS int 21h) */
 int32_t guest_fn_10f0e8_x(uint32_t handle, ef_addr32 buf, uint32_t count); /* 0x10f0e8 EAX/EDX/EBX: DOS read */
 
 /* runtime_helpers41.c */
-void dispatch_midi_event_1149e0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec, uint32_t port, uint32_t status, uint32_t data1, int32_t data2);
+void dispatch_midi_event_1149e0(ef_addr32 rec, uint32_t port, uint32_t status, uint32_t data1, int32_t data2);
 uint32_t guest_callptr5_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* indirect cdecl call with five stack arguments */
 void guest_fn_1123a4_x(uint32_t port, uint32_t status, uint32_t data1, uint32_t data2, uint32_t zero); /* 0x1123a4 cdecl */
 
@@ -5367,13 +5362,13 @@ int32_t stream_vprintf_fa815(ef_addr32 stream, ef_addr32 fmt, ef_addr32 args);
 int32_t stream_printf_bc400(ef_addr32 stream, ef_addr32 fmt, ...);
 int32_t stdout_printf_cd12e(ef_addr32 fmt, ...);
 int32_t open_file_fa485(ef_addr32 name, uint32_t flags, ...);
-int32_t file_size_a7b3c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 name);
+int32_t file_size_a7b3c(ef_addr32 name);
 uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count);
 int32_t open_shared_fa4a9(ef_addr32 name, uint32_t flags, uint32_t share, uint32_t mode);
 int32_t guest_fn_fa4a9_x(ef_addr32 name, uint32_t oflag, uint32_t shflag, uint32_t pmode); /* 0xfa4a9 cdecl (open/sopen) */
 
 void apply_palette_d663c(ef_addr32 palette);
-void finish_record_range_d710c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
+void finish_record_range_d710c(ef_addr32 rec);
 
 /* game_helpers131.c */
 int32_t formatted_text_width_48c34(uint32_t mode, ef_addr32 fmt, ...);
@@ -5392,7 +5387,7 @@ void guest_fn_e5db4_x(uint32_t color, int16_t x, int16_t y, ef_addr32 text); /* 
 void guest_fn_e605c_x(uint32_t color, int16_t x, int16_t y, ef_addr32 text); /* 0xe605c EAX/EDX/EBX/ECX */
 void guest_fn_dc71b_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0xdc71b stack */
 
-void start_record_11402c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec);
+void start_record_11402c(ef_addr32 rec);
 
 void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count);
 void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count);
@@ -5406,29 +5401,29 @@ void note_value_d5fc8(uint32_t value);
 /* trace_wrappers1.c */
 uint32_t trace_call_101ddc(void);
 uint32_t EF_CDECL trace_call_101e14(uint32_t a0, uint32_t a1);
-uint32_t trace_call_101e80(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_101f08(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_101f88(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
+uint32_t trace_call_101e80(uint32_t a0);
+uint32_t trace_call_101f08(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t trace_call_101f88(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
 uint32_t trace_call_102144(uint32_t a0);
 uint32_t trace_call_102198(uint32_t a0, uint32_t a1);
-uint32_t trace_call_1023d8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_10242c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1);
-uint32_t trace_call_1024b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_102508(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1);
-uint32_t trace_call_102590(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_1026fc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_102738(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t trace_call_1023d8(uint32_t a0);
+uint32_t trace_call_10242c(uint32_t a0, uint32_t a1);
+uint32_t trace_call_1024b4(uint32_t a0);
+uint32_t trace_call_102508(uint32_t a0, uint32_t a1);
+uint32_t trace_call_102590(uint32_t a0);
+uint32_t trace_call_1026fc(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t trace_call_102738(uint32_t a0, uint32_t a1, uint32_t a2);
 uint32_t trace_call_1028f4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
 uint32_t EF_CDECL trace_call_102dbc(uint32_t a0, uint32_t a1);
-uint32_t trace_call_102f60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_102fb4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1);
-uint32_t trace_call_10303c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_1030bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_1031cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_1034b0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_103778(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_103b08(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
-uint32_t trace_call_103c28(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4);
+uint32_t trace_call_102f60(uint32_t a0);
+uint32_t trace_call_102fb4(uint32_t a0, uint32_t a1);
+uint32_t trace_call_10303c(uint32_t a0);
+uint32_t trace_call_1030bc(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t trace_call_1031cc(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t trace_call_1034b0(uint32_t a0);
+uint32_t trace_call_103778(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t trace_call_103b08(uint32_t a0);
+uint32_t trace_call_103c28(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4);
 uint32_t trace_call_1023b0(void);
 uint32_t guest_fn_104694_t(void); /* 0x104694 cdecl */
 uint32_t EF_CDECL guest_fn_1041e4_t(uint32_t a0, uint32_t a1); /* 0x1041e4 cdecl */
@@ -5522,7 +5517,7 @@ void forward_trace_call_d605c(uint32_t a, uint32_t b, uint32_t c);
 
 /* small_wrappers2.c */
 void close_log_handle_a1cb4(void);
-uint32_t file_size_by_name_105024(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 name);
+uint32_t file_size_by_name_105024(ef_addr32 name);
 int32_t lookup_name_value_a1a40(ef_addr32 name);
 
 /* small_wrappers3.c */
@@ -5530,9 +5525,9 @@ uint32_t position_out_of_range_aa2f8(ef_addr32 rec);
 void select_table_entry_10922c(ef_addr32 name);
 
 /* small_wrappers4.c */
-void release_matching_slots_11288c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec, uint32_t id);
+void release_matching_slots_11288c(ef_addr32 rec, uint32_t id);
 void redraw_message_line_77c34(void);
-void copy_rows_to_screen_eb0b0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t x, uint32_t y, uint32_t width, uint32_t rows, uint32_t src_stride, ef_addr32 src);
+void copy_rows_to_screen_eb0b0(uint32_t x, uint32_t y, uint32_t width, uint32_t rows, uint32_t src_stride, ef_addr32 src);
 
 
 
@@ -5702,14 +5697,13 @@ uint8_t guest_fn_15c0ea_x(uint32_t a0, uint32_t a1, uint32_t a2, ef_addr32 out);
 
 /* small_wrappers6.c */
 void redraw_if_unsaved_dd8c0(void);
-void forward_to_1111e5_101f78(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value);
+void forward_to_1111e5_101f78(uint32_t value);
 void guest_fn_1111e5_x(uint32_t a); /* 0x1111e5 cdecl, one stack argument, caller cleanup */
 
 uint32_t release_ref_108ffa(ef_addr32 obj);
 void expect_byte_109328(ef_addr32 cursor, uint32_t expected);
-void forward_to_11b134_11b1b0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
+double forward_to_11b134_11b1b0(uint32_t obj, double arg, double unused);
 uint8_t run_with_hook_9e094(uint32_t value, uint32_t x, uint32_t y, uint32_t z, uint32_t arg);
-void guest_fn_11b134_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3); /* 0x11b134 four stack arguments, callee cleanup */
 
 void print_status_lines_b1bf8(uint32_t handle);
 uint32_t report_message_b3374(uint32_t value);
@@ -5783,8 +5777,8 @@ void draw_glyph_e5c30(uint32_t x, uint32_t y, uint32_t glyph);
 void draw_glyph_f2320(uint32_t x, uint32_t y, uint32_t glyph);
 
 /* trace_loaders1.c */
-uint32_t load_resource_106464(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t name, uint32_t arg);
-uint32_t load_resource_113a40(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t name, uint32_t arg);
+uint32_t load_resource_106464(uint32_t name, uint32_t arg);
+uint32_t load_resource_113a40(uint32_t name, uint32_t arg);
 uint32_t guest_fn_105070_x(uint32_t a0, uint32_t a1); /* 0x105070 cdecl, two stack arguments, caller cleanup */
 uint32_t guest_fn_105e38_x(uint32_t a0, uint32_t a1); /* 0x105e38 cdecl, two stack arguments, caller cleanup */
 uint32_t guest_fn_1133f8_x(uint32_t a0, uint32_t a1); /* 0x1133f8 cdecl, two stack arguments, caller cleanup */
@@ -5829,7 +5823,7 @@ ef_addr32 claim_page_slot_a1770(uint32_t page, uint32_t idx);
 
 void fill_record_f8da8(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32 owner, uint32_t extra);
 
-uint32_t find_open_entry_1065c8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj);
+uint32_t find_open_entry_1065c8(ef_addr32 obj);
 
 
 
@@ -6001,7 +5995,7 @@ void guest_fn_117b18_x(uint32_t obj); /* 0x117b18 EAX */
 uint32_t layout_digits_11d322(uint32_t out, uint32_t src, int32_t intdigits, int32_t frac);
 
 void right_align_number_11d385(uint32_t buf, int32_t len, int32_t width);
-void advance_text_cursor_11451c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t obj, uint32_t out_col, uint32_t out_row);
+void advance_text_cursor_11451c(uint32_t obj, uint32_t out_col, uint32_t out_row);
 void redraw_entries_a6038(void);
 
 void integrate_motion_97950(uint32_t obj);
@@ -6082,7 +6076,7 @@ double slope_angle_11b0ec(uint32_t p);
 double floor_e86f7(double x);
 
 void build_extent_record_10a030(uint32_t dst, uint32_t src);
-void scale_vector3_ea8cc(uint32_t vec, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t scale_bits);
+void scale_vector3_ea8cc(uint32_t vec, uint32_t scale_bits);
 double blend_angle_11aff4(uint32_t p, double d);
 double scaled_ratio_11bfc8(uint32_t p, double a0, double a1);
 double scaled_call_11b540(double x);
@@ -6138,7 +6132,7 @@ void guest_fn_e36bc_x(void); /* 0xe36bc no arguments */
 void restore_strip_98ac0(uint32_t a);
 uint32_t format_signed_11d27b(uint32_t out, int32_t value, int32_t width, int32_t room);
 uint32_t add_progress_cd2e8(uint32_t delta);
-int32_t parse_number_103e5c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t str, int32_t base, uint32_t endp);
+int32_t parse_number_103e5c(uint32_t str, int32_t base, uint32_t endp);
 uint8_t classify_cell_85bc8(ef_addr32 pos);
 
 uint8_t init_mouse_ddbe0(void);
@@ -6148,7 +6142,7 @@ void round_extended_f023f(ef_addr32 x, uint32_t control); /* 0xf023f EAX/DX, ext
 void init_once_101a90(void);
 ef_addr32 alloc_stream_slot_fa6d3(void);
 
-void blit_transparent_cd957(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t skip, uint32_t rows, uint32_t width, int32_t y, int32_t x, ef_addr32 src);
+void blit_transparent_cd957(uint32_t skip, uint32_t rows, uint32_t width, int32_t y, int32_t x, ef_addr32 src);
 void save_and_draw_strip_98b68(uint32_t x, uint32_t y);
 void finish_log_d1bec(void);
 void draw_cell_text_5e1b0(int32_t a, int32_t b, ef_addr32 fmt, int32_t c);
@@ -6162,7 +6156,7 @@ void guest_fn_7bee8_x(uint32_t a); /* 0x7bee8 EAX */
 void load_ui_mission_list_7bee8(ef_addr32 rows);
 
 void write_log_d1c54(ef_addr32 name, ef_addr32 src, int32_t mode);
-void classify_double_110130(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1, uint32_t s2);
+void classify_double_110130(uint32_t s0, uint32_t s1, uint32_t s2);
 void float_to_extended_f017a(uint32_t bits, ef_addr32 out);
 double parse_decimal_9d55d(ef_addr32 text, ef_addr32 end_pointer);
 double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent);
@@ -6216,7 +6210,7 @@ void guest_fn_c8c78_si(ef_addr32 points, uint32_t count); /* 0xc8c78 ESI/ECX, ma
 #endif
 void guest_fn_10d9e3_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x10d9e3 EAX/EDX/EBX/ECX */
 
-uint32_t classify_record_113b78(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 ctx);
+uint32_t classify_record_113b78(ef_addr32 ctx);
 void reload_text_file_f819c(ef_addr32 name);
 void update_bearing_9f664(int32_t index);
 void guest_callptr3_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c); /* indirect cdecl call with three stack arguments */
@@ -6246,7 +6240,7 @@ uint32_t register_trace_block_d5e0c(ef_addr32 rec);
 void add_direction_offset_cee88(ef_addr32 vec, uint32_t a, uint32_t b, int32_t k);
 void set_clip_rect_c94f4(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1);
 #ifdef __WATCOMC__
-#pragma aux set_clip_rect_c94f4 parm [eax] [edx] [ebx] [ecx] [] modify [eax ebx ecx edx]
+#pragma aux set_clip_rect_c94f4 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
 #endif
 void prepare_shape_list_d2320(ef_addr32 obj);
 
@@ -6331,8 +6325,8 @@ void keyboard_irq_fe61f(void); /* IRQ 1 handler body, native build only */
 void wait_vsync_dc2e0(void);
 uint32_t lseek_fa95f(uint32_t handle, uint32_t offset, uint32_t whence);
 void intdos_2b0(uint32_t in, uint32_t out);
-uint32_t dos_range_104840(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t first, uint32_t last);
-uint32_t dos_range_1048b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t first, uint32_t last);
+uint32_t dos_range_104840(uint32_t first, uint32_t last);
+uint32_t dos_range_1048b4(uint32_t first, uint32_t last);
 void guest_fn_1101e8_x(uint32_t a); /* 0x1101e8 EAX */
 void guest_dos_intdos_x(uint32_t in, uint32_t out, uint32_t sregs); /* int 21h without storing the flags */
 
@@ -6340,8 +6334,7 @@ void run_page_text_9e508(int32_t page, uint32_t index);
 
 int32_t sum_char_table_diff_bef2c(uint32_t a, uint32_t b, uint32_t obj);
 void format_and_enter_eb2c0(ef_addr32 fmt, ...);
-void copy_rows_eb174(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                     uint32_t x, uint32_t y, uint32_t len, uint32_t count,
+void copy_rows_eb174(uint32_t x, uint32_t y, uint32_t len, uint32_t count,
                      uint32_t step, uint32_t x0, uint32_t rows, uint32_t base);
 ef_addr32 alloc_plane_priority_fb87c(uint32_t plane_class, uint32_t subclass,
                                     uint32_t variant);
@@ -6375,7 +6368,7 @@ void guest_fn_10dfec_x(uint32_t a, uint32_t b); /* 0x10dfec 2 stack, callee clea
 void draw_clipped_text_e605c(uint32_t color, int32_t x, int32_t y, uint32_t str);
 void guest_fn_e5f64_x(uint32_t x, uint32_t y, uint32_t code); /* 0xe5f64 EAX/EDX/EBX */
 
-void reset_stream_block_106644(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t p);
+void reset_stream_block_106644(uint32_t p);
 
 uint32_t remaining_share_7fc34(uint32_t scale, uint32_t index);
 uint32_t write_status_lines_101ba8(void);
@@ -6468,7 +6461,7 @@ void dump_page_header_9ab6c(uint32_t stream);
 void init_roster_state_77a8(uint32_t n);
 uint32_t guest_fn_7780_x(uint32_t count, uint32_t size); /* 0x7780 EAX/EDX -> EAX */
 
-uint32_t traced_lookup_102028(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t p1, uint32_t p2);
+uint32_t traced_lookup_102028(uint32_t p1, uint32_t p2);
 uint32_t guest_fn_103f04_x(uint32_t a, uint32_t b); /* 0x103f04 cdecl, 2 stack arguments */
 uint32_t read_ini_103f04(ef_addr32 ini, ef_addr32 filename);
 int32_t segment_may_hit_rect_fe730(int32_t by, int32_t bx, int32_t ay, int32_t ax);
@@ -6562,7 +6555,7 @@ void advance_playlist_a94e4(uint32_t list);
 
 void sort_nodes_by_order_e6848(uint32_t order, uint32_t count, uint32_t head_ptr, uint32_t key);
 
-void draw_table_sprite_cde00(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t y, uint32_t x, uint32_t idx, uint32_t table);
+void draw_table_sprite_cde00(uint32_t y, uint32_t x, uint32_t idx, uint32_t table);
 
 uint32_t assign_unit_object_6abac(uint32_t id, uint32_t k);
 
@@ -6592,7 +6585,7 @@ void draw_map_markers_4357c(uint32_t head, uint32_t list);
 void init_event_record_bb324(uint32_t rec, uint32_t kind, uint32_t arg);
 
 uint32_t get_video_mode_fe700(void);
-void set_patch_dword_a45e4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value);
+void set_patch_dword_a45e4(uint32_t value);
 
 void reset_marker_1111ca(void);
 void check_marker_1111b1(void);
@@ -6608,7 +6601,7 @@ uint32_t read_console_char_11d63f(void);
 uint32_t is_device_handle_1101be(uint32_t handle);
 uint32_t delete_file_fe541(uint32_t name);
 uint32_t dos_read_10f0e8(uint32_t handle, uint32_t buffer, uint32_t count);
-uint32_t set_and_check_video_mode_fe710(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t mode);
+uint32_t set_and_check_video_mode_fe710(uint32_t mode);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux dos_alloc_eb288 parm caller [] value [eax] modify [eax ecx edx]
 #endif
@@ -6672,11 +6665,9 @@ uint32_t project_point_pair_c737c(ef_addr32 p1, ef_addr32 p2, ef_addr32 dst); /*
 
 void update_counter_widget_4e7b8(uint32_t show);
 
-uint32_t dos_alloc_block_1047e4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                                uint32_t paragraphs, uint32_t blocks_out, uint32_t segment_out, uint32_t error_out);
+uint32_t dos_alloc_block_1047e4(uint32_t paragraphs, uint32_t blocks_out, uint32_t segment_out, uint32_t error_out);
 
-void blit_masked_cd82c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                       uint32_t y, uint32_t x, uint32_t height, uint32_t width,
+void blit_masked_cd82c(uint32_t y, uint32_t x, uint32_t height, uint32_t width,
                        uint32_t src_y, uint32_t src_x, uint32_t src);
 
 uint32_t report_formatted_e8784(ef_addr32 fmt, ...);
@@ -6687,7 +6678,7 @@ void push_message_entry_56268(ef_addr32 src);
 void u64_to_digits_10e2f5(ef_addr32 value_ptr, ef_addr32 buf, uint32_t n);
 
 uint32_t bsearch_10d9e3(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp);
-void set_scale_pair_c486c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value);
+void set_scale_pair_c486c(uint32_t value);
 void guest_set_scale_pair_x(uint32_t value); /* 0xc486c, one callee-cleaned stack argument */
 
 void unpack_settings_3519c(ef_addr32 src);
@@ -6697,7 +6688,7 @@ void unpack_settings_3519c(ef_addr32 src);
 void poll_modem_status_df738(void);
 void transmit_serial_df7b4(void); /* 0xdf7b4, serial_transmit.c */
 
-void select_animation_11458c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t rec, uint32_t key);
+void select_animation_11458c(uint32_t rec, uint32_t key);
 
 void reposition_camera_31774(void);
 void serial_status_dfeb8(void);
@@ -6737,7 +6728,7 @@ int32_t find_icon_at_4dee0(uint32_t x, uint32_t y);
 
 int32_t setup_edge_step_1014a4(uint32_t out, uint32_t step, uint32_t p0, uint32_t p1);
 
-void project_vertices_fc8cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t count, uint32_t list);
+void project_vertices_fc8cc(uint32_t count, uint32_t list);
 
 void build_textured_object_d2634(ef_addr32 list, uint32_t count);
 ef_addr32 build_atlas_textured_object_d2a7c(ef_addr32 list, uint32_t count);
@@ -6790,10 +6781,10 @@ void append_table_entry_16018a(void);
 void guest_fn_c565e_x(uint32_t esi); /* 0xc565e ESI = slot index */
 void guest_fn_c552e_x(uint32_t esi); /* 0xc552e ESI = slot index */
 
-double scale_by_table_ebee4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, int32_t n);
-void compute_turn_rate_6eaf4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg);
+double scale_by_table_ebee4(double x, int32_t n);
+void compute_turn_rate_6eaf4(double arg);
 
-double estimate_coefficient_6c1f0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x);
+double estimate_coefficient_6c1f0(double x);
 
 uint32_t strstr_e7d27(uint32_t hay, uint32_t needle);
 
@@ -6820,7 +6811,7 @@ void draw_shaded_span_d44b0(void);
 
 uint32_t project_if_outside_c46f8(uint32_t margin, uint32_t rec);
 
-void send_guarded_message_103e0c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t obj);
+void send_guarded_message_103e0c(uint32_t obj);
 
 uint32_t checksum_bytes_10dc1d(uint32_t p, uint32_t count);
 void swap_buffers_ded60(uint32_t a, uint32_t b, uint32_t count);
@@ -6832,7 +6823,7 @@ uint32_t project_relative_point_c89cc(uint32_t src, uint32_t out, uint32_t dst);
 uint32_t project_offset_point_c89f4(uint32_t src, uint32_t out, uint32_t dst);
 uint32_t checksum_bytes_fa2e4(uint32_t p, uint32_t count);
 
-void set_params_and_run_c4654(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b, uint32_t c);
+void set_params_and_run_c4654(uint32_t a, uint32_t b, uint32_t c);
 void guest_fn_e7a7c_x(void); /* 0xe7a7c */
 
 #if defined(__WATCOMC__)
@@ -6848,7 +6839,7 @@ void set_object_target_26670(uint32_t index, uint32_t x, uint32_t y, uint32_t z)
 
 uint32_t alloc_zeroed_cc6c0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t size, uint32_t fmt, ...);
 
-void flush_pending_slots_112808(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t obj);
+void flush_pending_slots_112808(uint32_t obj);
 
 void read_script_line_f4640(void);
 
@@ -7120,7 +7111,7 @@ uint32_t guest_fn_f118d_x(ef_addr32 tm); /* 0xf118d EAX -> EAX */
 
 
 
-void queue_grid_node_2a8ac(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, ef_addr32 s1);
+void queue_grid_node_2a8ac(uint32_t s0, ef_addr32 s1);
 
 void rebuild_page_c868(void);
 uint32_t gpwRedrawRoute(ef_addr32 widget); /* 0xcccc EAX */
@@ -7163,7 +7154,7 @@ void dump_list_b2d04(ef_addr32 list, uint32_t e, uint32_t file, ef_addr32 fmt, u
 uint16_t guest_fn_bc5d0_x(ef_addr32 obj); /* 0xbc5d0 EAX -> AX */
 void dump_mission_node_b2b00(ef_addr32 node, uint32_t pilot_list, uint32_t out); /* 0xb2b00 EAX/EDX/EBX, mission_node_dump.c */
 
-void rescale_dialog_widgets_35de0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double scale);
+void rescale_dialog_widgets_35de0(double scale);
 
 
 
@@ -8168,8 +8159,8 @@ int32_t rotate_view_test_160156(uint32_t margin, uint32_t z, uint32_t y, uint32_
 int32_t rotate_view_test_160122(uint32_t margin, uint32_t z, uint32_t y, uint32_t x, ef_addr32 out);
 int32_t rotate_view_test_160156(uint32_t margin, uint32_t z, uint32_t y, uint32_t x, ef_addr32 out);
 
-void draw_disc_fdf60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t r, uint32_t y, uint32_t x);
-void draw_disc_fdf60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t r, uint32_t y, uint32_t x);
+void draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x);
+void draw_disc_fdf60(uint32_t r, uint32_t y, uint32_t x);
 
 void patch_view_shift_dc34e(uint32_t al_in, uint32_t bl_in);
 void patch_view_shift_dc34e(uint32_t al_in, uint32_t bl_in); /* 0xdc34e */
@@ -8195,21 +8186,21 @@ void hook_interrupt_120c06(void);
 void hook_interrupt_120bc0(void); /* 0x120bc0 */
 void hook_interrupt_120c06(void); /* 0x120c06 */
 
-uint32_t extender_call_252b_9c220(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t offset, uint32_t selector, uint32_t edx_arg);
-uint32_t extender_call_3502_9c27c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t arg0, uint32_t selector);
-uint32_t extender_call_3504_9c2bb(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t addend, uint32_t selector);
-uint32_t extender_call_252b_9c220(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t offset, uint32_t selector, uint32_t edx_arg); /* 0x9c220 */
-uint32_t extender_call_3502_9c27c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t arg0, uint32_t selector); /* 0x9c27c */
-uint32_t extender_call_3504_9c2bb(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t addend, uint32_t selector); /* 0x9c2bb */
+uint32_t extender_call_252b_9c220(uint32_t offset, uint32_t selector, uint32_t edx_arg);
+uint32_t extender_call_3502_9c27c(uint32_t arg0, uint32_t selector);
+uint32_t extender_call_3504_9c2bb(uint32_t addend, uint32_t selector);
+uint32_t extender_call_252b_9c220(uint32_t offset, uint32_t selector, uint32_t edx_arg); /* 0x9c220 */
+uint32_t extender_call_3502_9c27c(uint32_t arg0, uint32_t selector); /* 0x9c27c */
+uint32_t extender_call_3504_9c2bb(uint32_t addend, uint32_t selector); /* 0x9c2bb */
 
-double ratio_sum_11ba7c(uint32_t ref, uint32_t obj, uint32_t obj2, uint32_t u3, double arg, double unused);
-double ratio_sum_11ba7c(uint32_t ref, uint32_t obj, uint32_t obj2, uint32_t u3, double arg, double unused); /* 0x11ba7c */
+double ratio_sum_11ba7c(uint32_t ref, uint32_t obj, uint32_t obj2, double arg, double unused);
+double ratio_sum_11ba7c(uint32_t ref, uint32_t obj, uint32_t obj2, double arg, double unused); /* 0x11ba7c */
 
-uint32_t extender_range_9c2d3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t base, uint32_t length);
-uint32_t extender_range_9c2d3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t base, uint32_t length); /* 0x9c2d3 */
+uint32_t extender_range_9c2d3(uint32_t base, uint32_t length);
+uint32_t extender_range_9c2d3(uint32_t base, uint32_t length); /* 0x9c2d3 */
 
-double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code);
-double math_error_edb2d(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, uint32_t code); /* 0xedb2d */
+double math_error_edb2d(double x, uint32_t code);
+double math_error_edb2d(double x, uint32_t code); /* 0xedb2d */
 
 uint8_t sqrt_checked_domain_a4470(void); /* 0xa4470 */
 uint8_t sqrt_checked_a4472(uint32_t code); /* 0xa4472 */
@@ -8222,11 +8213,11 @@ void x87_math_error_entry(void); /* 0xedb2d */
 #endif
 
 double acos_neg_e7df4(double x);
-double one_minus_pow_11b4bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg);
-double clamped_sin_acos_11b4e0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg);
+double one_minus_pow_11b4bc(double arg);
+double clamped_sin_acos_11b4e0(double arg);
 double acos_neg_e7df4(double x); /* 0xe7df4 */
-double one_minus_pow_11b4bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg); /* 0x11b4bc */
-double clamped_sin_acos_11b4e0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg); /* 0x11b4e0 */
+double one_minus_pow_11b4bc(double arg); /* 0x11b4bc */
+double clamped_sin_acos_11b4e0(double arg); /* 0x11b4e0 */
 
 /* The original entry clobbers EBX and ECX. */
 double guest_fn_11b5a8_x(ef_addr32 record, ef_addr32 profile, ef_addr32 segment,
@@ -8245,17 +8236,17 @@ double asin_deb1a(double x); /* 0xdeb1a */
 void plane_from_points_ce0e8(uint32_t dst, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3);
 void view_plane_ce268(uint32_t dst, float p1, float p2, float p3, float p4);
 void rebuild_clip_planes_ce354(void);
-void set_view_shift_dc334(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b);
+void set_view_shift_dc334(uint32_t a, uint32_t b);
 void plane_from_points_ce0e8(uint32_t dst, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3); /* 0xce0e8 */
 void view_plane_ce268(uint32_t dst, float p1, float p2, float p3, float p4); /* 0xce268 */
 void rebuild_clip_planes_ce354(void); /* 0xce354 */
-void set_view_shift_dc334(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b); /* 0xdc334 */
+void set_view_shift_dc334(uint32_t a, uint32_t b); /* 0xdc334 */
 
-void patch_span_dc71b(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e);
-void patch_span_dc71b(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0xdc71b */
+void patch_span_dc71b(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e);
+void patch_span_dc71b(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0xdc71b */
 
-void install_trap_handlers_9c8b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value);
-void install_trap_handlers_9c8b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value); /* 0x9c8b4 */
+void install_trap_handlers_9c8b4(uint32_t value);
+void install_trap_handlers_9c8b4(uint32_t value); /* 0x9c8b4 */
 
 double profile_ratio_11bf78(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint32_t s, double p, double q);
 double profile_ratio_11b644(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint32_t s, double p, double q);
@@ -8394,8 +8385,7 @@ uint32_t add_patched_offsets_c8c34(uint32_t *edi); /* 0xc8c34 */
 uint32_t set_view_shift_pair_c8720(uint32_t *esi);
 uint32_t set_view_shift_pair_c8720(uint32_t *esi); /* 0xc8720 */
 
-uint64_t probe_vectors_9c243(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value);
-uint64_t probe_vectors_9c243(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value); /* 0x9c243 */
+uint64_t probe_vectors_9c243(uint32_t value); /* 0x9c243 */
 
 uint32_t project_four_vertices_c73b0(void);
 uint32_t project_four_vertices_c73b0(void); /* 0xc73b0 */
@@ -8479,19 +8469,19 @@ void timer_reprogram_110f6f(void); /* 0x110f6f */
 void combine_globals_119a54(void);
 void combine_globals_119a54(void); /* 0x119a54 */
 
-uint32_t lookup_pair_113af0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0);
-uint32_t claim_slot_113c7c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj);
-uint32_t lookup_pair_113af0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0); /* 0x113af0 */
-uint32_t claim_slot_113c7c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj); /* 0x113c7c */
+uint32_t lookup_pair_113af0(ef_addr32 a0);
+uint32_t claim_slot_113c7c(ef_addr32 obj);
+uint32_t lookup_pair_113af0(ef_addr32 a0); /* 0x113af0 */
+uint32_t claim_slot_113c7c(ef_addr32 obj); /* 0x113c7c */
 
-uint32_t send_303_104504(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj);
-uint32_t send_303_104504(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj); /* 0x104504 */
+uint32_t send_303_104504(ef_addr32 obj);
+uint32_t send_303_104504(ef_addr32 obj); /* 0x104504 */
 
 void accum_cross_119f10(uint32_t eax, uint32_t edx);
 void accum_cross_119f10(uint32_t eax, uint32_t edx); /* 0x119f10 */
 
-uint32_t lookup_pair_106514(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0);
-uint32_t lookup_pair_106514(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0); /* 0x106514 */
+uint32_t lookup_pair_106514(ef_addr32 a0);
+uint32_t lookup_pair_106514(ef_addr32 a0); /* 0x106514 */
 
 void combine_globals_1199c8(void);
 void combine_globals_1199c8(void); /* 0x1199c8 */
@@ -8499,10 +8489,10 @@ void combine_globals_1199c8(void); /* 0x1199c8 */
 void age_record_chain_a00e8(void);
 void age_record_chain_a00e8(void); /* 0xa00e8 */
 
-void patch_rotation_immediates_dc519(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1);
-void rotate_matrix_c5cd3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0);
-void patch_rotation_immediates_dc519(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1); /* 0xdc519 */
-void rotate_matrix_c5cd3(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0); /* 0xc5cd3 */
+void patch_rotation_immediates_dc519(uint32_t a0, uint32_t a1);
+void rotate_matrix_c5cd3(ef_addr32 a0);
+void patch_rotation_immediates_dc519(uint32_t a0, uint32_t a1); /* 0xdc519 */
+void rotate_matrix_c5cd3(ef_addr32 a0); /* 0xc5cd3 */
 
 void combine_globals_119938(void);
 void combine_globals_119938(void); /* 0x119938 */
@@ -8519,8 +8509,8 @@ uint32_t heap_alloc_110410(uint32_t size, uint32_t seg, ef_addr32 heap); /* 0x11
 void combine_globals_119844(void);
 void combine_globals_119844(void); /* 0x119844 */
 
-void rotate_add_patch_c5c24(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0);
-void rotate_add_patch_c5c24(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 a0); /* 0xc5c24 */
+void rotate_add_patch_c5c24(ef_addr32 a0);
+void rotate_add_patch_c5c24(ef_addr32 a0); /* 0xc5c24 */
 
 double box_measure_11b040(ef_addr32 obj, double limit);
 double box_measure_11b040(ef_addr32 obj, double limit); /* 0x11b040 */
@@ -8528,16 +8518,15 @@ double box_measure_11b040(ef_addr32 obj, double limit); /* 0x11b040 */
 uint32_t setup_rotation_c4565(uint32_t *esi);
 uint32_t setup_rotation_c4565(uint32_t *esi); /* 0xc4565 */
 
-void decode_planes_10dfec(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 dst, ef_addr32 src);
-void decode_planes_10dfec(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 dst, ef_addr32 src); /* 0x10dfec */
+void decode_planes_10dfec(ef_addr32 dst, ef_addr32 src);
+void decode_planes_10dfec(ef_addr32 dst, ef_addr32 src); /* 0x10dfec */
 
-double frexp_120a60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, ef_addr32 exp_out);
-double frexp_120a60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double x, ef_addr32 exp_out); /* 0x120a60 */
+double frexp_120a60(double x, ef_addr32 exp_out);
+double frexp_120a60(double x, ef_addr32 exp_out); /* 0x120a60 */
 
-void setup_rotation_args_16000c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-	uint32_t a8, uint32_t ac, uint32_t a10, uint32_t a14,
+void setup_rotation_args_16000c(uint32_t a8, uint32_t ac, uint32_t a10, uint32_t a14,
 	uint32_t a18, uint32_t a1c, uint32_t a20, uint32_t a24);
-void setup_rotation_args_16000c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a8, uint32_t ac, uint32_t a10, uint32_t a14, uint32_t a18, uint32_t a1c, uint32_t a20, uint32_t a24); /* 0x16000c */
+void setup_rotation_args_16000c(uint32_t a8, uint32_t ac, uint32_t a10, uint32_t a14, uint32_t a18, uint32_t a1c, uint32_t a20, uint32_t a24); /* 0x16000c */
 
 void heap_free_1104b8(uint32_t ptr, uint32_t seg, uint32_t heap);
 void heap_free_1104b8(uint32_t ptr, uint32_t seg, uint32_t heap); /* 0x1104b8 */
@@ -8555,17 +8544,17 @@ uint32_t ext_div_f05e5(ef_addr32 a, ef_addr32 b); /* 0xf05e5 */
 void box_record_fill_10a0d4(ef_addr32 dst, ef_addr32 src);
 void box_record_fill_10a0d4(ef_addr32 dst, ef_addr32 src); /* 0x10a0d4 */
 
-void rotate_add_words_e9b38(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 words, uint32_t ang_edi, uint32_t ang_esi, uint32_t ang_ebx, ef_addr32 vec);
-void rotate_add_words_e9b38(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 words, uint32_t ang_edi, uint32_t ang_esi, uint32_t ang_ebx, ef_addr32 vec); /* 0xe9b38 */
+void rotate_add_words_e9b38(ef_addr32 words, uint32_t ang_edi, uint32_t ang_esi, uint32_t ang_ebx, ef_addr32 vec);
+void rotate_add_words_e9b38(ef_addr32 words, uint32_t ang_edi, uint32_t ang_esi, uint32_t ang_ebx, ef_addr32 vec); /* 0xe9b38 */
 
-void build_curve_tables_d6340(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t k0_bits, uint32_t k1_bits, uint32_t k2_bits);
-void build_curve_tables_d6340(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t k0_bits, uint32_t k1_bits, uint32_t k2_bits); /* 0xd6340 */
+void build_curve_tables_d6340(uint32_t k0_bits, uint32_t k1_bits, uint32_t k2_bits);
+void build_curve_tables_d6340(uint32_t k0_bits, uint32_t k1_bits, uint32_t k2_bits); /* 0xd6340 */
 
 void unit_rotation_matrix_7215c(int32_t unit);
 void unit_rotation_matrix_7215c(int32_t unit); /* 0x7215c */
 
-void rotation_matrix_88e98(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double a, double b, double c, ef_addr32 out);
-void rotation_matrix_88e98(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double a, double b, double c, ef_addr32 out); /* 0x88e98 */
+void rotation_matrix_88e98(double a, double b, double c, ef_addr32 out);
+void rotation_matrix_88e98(double a, double b, double c, ef_addr32 out); /* 0x88e98 */
 
 void init_pattern_display_e4188(void);
 void init_pattern_display_e4188(void); /* 0xe4188 */
@@ -8611,13 +8600,13 @@ uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout); /* 0x107070 
 void accum_depth_force_11a5c0(ef_addr32 obj);
 void accum_depth_force_11a5c0(ef_addr32 obj); /* 0x11a5c0 */
 
-double record_term_2ccf0(uint32_t sel, uint32_t idx, uint32_t u2, uint32_t u3, double a, double b);
-double record_term_2ccf0(uint32_t sel, uint32_t idx, uint32_t u2, uint32_t u3, double a, double b); /* 0x2ccf0 */
+double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b);
+double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b); /* 0x2ccf0 */
 
 uint32_t apply_defaults_105c94(ef_addr32 state, ef_addr32 params); /* 0x105c94 */
 
-void load_named_resource_e3cac(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 p);
-void load_named_resource_e3cac(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 p); /* 0xe3cac */
+void load_named_resource_e3cac(ef_addr32 p);
+void load_named_resource_e3cac(ef_addr32 p); /* 0xe3cac */
 
 uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer);
 uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer); /* 0x105070 */
@@ -8722,61 +8711,61 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux draw_linked_pages_2c600 parm caller [eax] [edx] [ebx] [ecx] /* 0x2c600 */
 #pragma aux draw_hotspots_453f4 parm caller [eax] [edx] [ebx] [ecx] /* 0x453f4 */
 #pragma aux convert_scene_scalar parm caller [eax] [edx] [ebx] [ecx] /* 0x88d84 */
-#pragma aux finish_record_range_d710c parm caller [eax] [edx] [ebx] [ecx] /* 0xd710c */
+#pragma aux finish_record_range_d710c parm caller [] modify [eax ebx ecx edx] /* 0xd710c */
 #pragma aux restore_rect_list_e516c parm caller [eax] [edx] [ebx] [ecx] /* 0xe516c */
-#pragma aux copy_rows_to_screen_eb0b0 parm caller [eax] [edx] [ebx] [ecx] /* 0xeb0b0 */
+#pragma aux copy_rows_to_screen_eb0b0 parm caller [] modify [eax ebx ecx edx] /* 0xeb0b0 */
 #pragma aux run_section_two_f4d0c parm caller [eax] [edx] [ebx] [ecx] /* 0xf4d0c */
-#pragma aux trace_call_101e80 parm caller [eax] [edx] [ebx] [ecx] /* 0x101e80 */
-#pragma aux trace_call_101f08 parm caller [eax] [edx] [ebx] [ecx] /* 0x101f08 */
-#pragma aux forward_to_1111e5_101f78 parm caller [eax] [edx] [ebx] [ecx] /* 0x101f78 */
-#pragma aux trace_call_101f88 parm caller [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx] /* 0x101f88 */
-#pragma aux trace_call_1023d8 parm caller [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx] /* 0x1023d8 */
-#pragma aux trace_call_10242c parm caller [eax] [edx] [ebx] [ecx] /* 0x10242c */
-#pragma aux trace_call_1024b4 parm caller [eax] [edx] [ebx] [ecx] /* 0x1024b4 */
-#pragma aux trace_call_102508 parm caller [eax] [edx] [ebx] [ecx] /* 0x102508 */
-#pragma aux trace_call_102590 parm caller [eax] [edx] [ebx] [ecx] /* 0x102590 */
-#pragma aux trace_call_1026fc parm caller [eax] [edx] [ebx] [ecx] /* 0x1026fc */
-#pragma aux trace_call_102738 parm caller [eax] [edx] [ebx] [ecx] /* 0x102738 */
+#pragma aux trace_call_101e80 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101e80 */
+#pragma aux trace_call_101f08 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f08 */
+#pragma aux forward_to_1111e5_101f78 parm caller [] modify [eax ebx ecx edx] /* 0x101f78 */
+#pragma aux trace_call_101f88 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f88 */
+#pragma aux trace_call_1023d8 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1023d8 */
+#pragma aux trace_call_10242c parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x10242c */
+#pragma aux trace_call_1024b4 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1024b4 */
+#pragma aux trace_call_102508 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102508 */
+#pragma aux trace_call_102590 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102590 */
+#pragma aux trace_call_1026fc parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1026fc */
+#pragma aux trace_call_102738 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102738 */
 #pragma aux trace_call_1028f4 parm caller [eax] [edx] [ebx] [ecx] /* 0x1028f4 */
-#pragma aux trace_call_102f60 parm caller [eax] [edx] [ebx] [ecx] /* 0x102f60 */
-#pragma aux trace_call_102fb4 parm caller [eax] [edx] [ebx] [ecx] /* 0x102fb4 */
-#pragma aux trace_call_10303c parm caller [eax] [edx] [ebx] [ecx] /* 0x10303c */
-#pragma aux trace_call_1030bc parm caller [eax] [edx] [ebx] [ecx] /* 0x1030bc */
-#pragma aux trace_call_1031cc parm caller [eax] [edx] [ebx] [ecx] /* 0x1031cc */
-#pragma aux trace_call_1034b0 parm caller [eax] [edx] [ebx] [ecx] /* 0x1034b0 */
-#pragma aux trace_call_103778 parm caller [eax] [edx] [ebx] [ecx] /* 0x103778 */
-#pragma aux trace_call_103b08 parm caller [eax] [edx] [ebx] [ecx] /* 0x103b08 */
-#pragma aux trace_call_103c28 parm caller [eax] [edx] [ebx] [ecx] /* 0x103c28 */
-#pragma aux destroy_record_104464 parm caller [eax] [edx] [ebx] [ecx] /* 0x104464 */
-#pragma aux file_size_by_name_105024 parm caller [eax] [edx] [ebx] [ecx] /* 0x105024 */
-#pragma aux send_record_size_message_1052f0 parm caller [eax] [edx] [ebx] [ecx] /* 0x1052f0 */
-#pragma aux destroy_sound_object_105da0 parm caller [eax] [edx] [ebx] [ecx] /* 0x105da0 */
-#pragma aux load_resource_106464 parm caller [eax] [edx] [ebx] [ecx] /* 0x106464 */
-#pragma aux find_open_entry_1065c8 parm caller [eax] [edx] [ebx] [ecx] /* 0x1065c8 */
-#pragma aux deactivate_record_1068b8 parm caller [eax] [edx] [ebx] [ecx] /* 0x1068b8 */
-#pragma aux dword_shr8_1115f0 parm caller [eax] [edx] [ebx] [ecx] /* 0x1115f0 */
-#pragma aux teardown_record_1115fc parm caller [eax] [edx] [ebx] [ecx] /* 0x1115fc */
-#pragma aux send_pending_count_message_111df0 parm caller [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx] /* 0x111df0 */
-#pragma aux append_midi_event_111e40 parm caller [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx] /* 0x111e40 */
-#pragma aux append_midi_block_111ed4 parm caller [eax] [edx] [ebx] [ecx] /* 0x111ed4 */
-#pragma aux read_varlen_111f20 parm caller [eax] [edx] [ebx] [ecx] /* 0x111f20 */
-#pragma aux find_chunk_111f84 parm caller [eax] [edx] [ebx] [ecx] /* 0x111f84 */
-#pragma aux get_channel_value_112048 parm caller [eax] [edx] [ebx] [ecx] /* 0x112048 */
-#pragma aux release_matching_slots_11288c parm caller [eax] [edx] [ebx] [ecx] /* 0x11288c */
-#pragma aux reset_table_record_112b1c parm caller [eax] [edx] [ebx] [ecx] /* 0x112b1c */
-#pragma aux reset_table_record_and_link_112bbc parm caller [eax] [edx] [ebx] [ecx] /* 0x112bbc */
-#pragma aux send_channel_volumes_112bd8 parm caller [eax] [edx] [ebx] [ecx] /* 0x112bd8 */
-#pragma aux release_record_array_113398 parm caller [eax] [edx] [ebx] [ecx] /* 0x113398 */
-#pragma aux load_resource_113a40 parm caller [eax] [edx] [ebx] [ecx] /* 0x113a40 */
-#pragma aux trace_and_mark_113cf4 parm caller [eax] [edx] [ebx] [ecx] /* 0x113cf4 */
-#pragma aux start_record_11402c parm caller [eax] [edx] [ebx] [ecx] /* 0x11402c */
-#pragma aux reset_controllers_114058 parm caller [eax] [edx] [ebx] [ecx] /* 0x114058 */
-#pragma aux activate_record_114170 parm caller [eax] [edx] [ebx] [ecx] /* 0x114170 */
-#pragma aux set_record_field_1141a0 parm caller [eax] [edx] [ebx] [ecx] /* 0x1141a0 */
-#pragma aux start_value_ramp_1141b0 parm caller [eax] [edx] [ebx] [ecx] /* 0x1141b0 */
-#pragma aux refresh_player_channels_1142cc parm caller [eax] [edx] [ebx] [ecx] /* 0x1142cc */
-#pragma aux dispatch_midi_event_1149e0 parm caller [eax] [edx] [ebx] [ecx] /* 0x1149e0 */
-#pragma aux clear_buffer_117aa2 parm caller [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx] /* 0x117aa2 */
+#pragma aux trace_call_102f60 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102f60 */
+#pragma aux trace_call_102fb4 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102fb4 */
+#pragma aux trace_call_10303c parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x10303c */
+#pragma aux trace_call_1030bc parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1030bc */
+#pragma aux trace_call_1031cc parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1031cc */
+#pragma aux trace_call_1034b0 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1034b0 */
+#pragma aux trace_call_103778 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103778 */
+#pragma aux trace_call_103b08 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103b08 */
+#pragma aux trace_call_103c28 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103c28 */
+#pragma aux destroy_record_104464 parm caller [] modify [eax ebx ecx edx] /* 0x104464 */
+#pragma aux file_size_by_name_105024 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x105024 */
+#pragma aux send_record_size_message_1052f0 parm caller [] modify [eax ebx ecx edx] /* 0x1052f0 */
+#pragma aux destroy_sound_object_105da0 parm caller [] modify [eax ebx ecx edx] /* 0x105da0 */
+#pragma aux load_resource_106464 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x106464 */
+#pragma aux find_open_entry_1065c8 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1065c8 */
+#pragma aux deactivate_record_1068b8 parm caller [] modify [eax ebx ecx edx] /* 0x1068b8 */
+#pragma aux dword_shr8_1115f0 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1115f0 */
+#pragma aux teardown_record_1115fc parm caller [] modify [eax ebx ecx edx] /* 0x1115fc */
+#pragma aux send_pending_count_message_111df0 parm caller [] modify [eax ebx ecx edx] /* 0x111df0 */
+#pragma aux append_midi_event_111e40 parm caller [] modify [eax ebx ecx edx] /* 0x111e40 */
+#pragma aux append_midi_block_111ed4 parm caller [] modify [eax ebx ecx edx] /* 0x111ed4 */
+#pragma aux read_varlen_111f20 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x111f20 */
+#pragma aux find_chunk_111f84 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x111f84 */
+#pragma aux get_channel_value_112048 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x112048 */
+#pragma aux release_matching_slots_11288c parm caller [] modify [eax ebx ecx edx] /* 0x11288c */
+#pragma aux reset_table_record_112b1c parm caller [] modify [eax ebx ecx edx] /* 0x112b1c */
+#pragma aux reset_table_record_and_link_112bbc parm caller [] modify [eax ebx ecx edx] /* 0x112bbc */
+#pragma aux send_channel_volumes_112bd8 parm caller [] modify [eax ebx ecx edx] /* 0x112bd8 */
+#pragma aux release_record_array_113398 parm caller [] modify [eax ebx ecx edx] /* 0x113398 */
+#pragma aux load_resource_113a40 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x113a40 */
+#pragma aux trace_and_mark_113cf4 parm caller [] modify [eax ebx ecx edx] /* 0x113cf4 */
+#pragma aux start_record_11402c parm caller [] modify [eax ebx ecx edx] /* 0x11402c */
+#pragma aux reset_controllers_114058 parm caller [] modify [eax ebx ecx edx] /* 0x114058 */
+#pragma aux activate_record_114170 parm caller [] modify [eax ebx ecx edx] /* 0x114170 */
+#pragma aux set_record_field_1141a0 parm caller [] modify [eax ebx ecx edx] /* 0x1141a0 */
+#pragma aux start_value_ramp_1141b0 parm caller [] modify [eax ebx ecx edx] /* 0x1141b0 */
+#pragma aux refresh_player_channels_1142cc parm caller [] modify [eax ebx ecx edx] /* 0x1142cc */
+#pragma aux dispatch_midi_event_1149e0 parm caller [] modify [eax ebx ecx edx] /* 0x1149e0 */
+#pragma aux clear_buffer_117aa2 parm caller [] modify [eax ebx ecx edx] /* 0x117aa2 */
 #endif
 /* Original callee pops stack arguments (`ret N`); the registers named in the
  * signature stay register arguments. Found by tools/abi_check.py. */
@@ -8789,36 +8778,36 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux pack_runtime_position parm routine [eax] [edx] [ecx] /* 0x106b0, ret 4 */
 #pragma aux send_packet_41 parm routine [edx] [ebx] [ecx] /* 0x55b44, ret 4 */
 /* Original returns with a plain ret: stack arguments are caller-cleaned (abi_check.py, 2026-11-11). */
-#pragma aux extender_call_252b_9c220 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux probe_vectors_9c243 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux extender_call_3502_9c27c parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux extender_call_3504_9c2bb parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux extender_range_9c2d3 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux install_trap_handlers_9c8b4 parm caller [eax] [edx] [ebx] [ecx]
+#pragma aux extender_call_252b_9c220 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux probe_vectors_9c243 parm caller [] value [edx eax] modify [eax ebx ecx edx]
+#pragma aux extender_call_3502_9c27c parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux extender_call_3504_9c2bb parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux extender_range_9c2d3 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux install_trap_handlers_9c8b4 parm caller [] modify [eax ebx ecx edx]
 #pragma aux unpack_planes_c38cc parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux copy_rows_eb174 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux traced_lookup_102028 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux send_guarded_message_103e0c parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux parse_number_103e5c parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux send_303_104504 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux dos_alloc_block_1047e4 parm caller [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
-#pragma aux dos_range_104840 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux dos_range_1048b4 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux lookup_pair_106514 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux reset_stream_block_106644 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux flush_pending_slots_112808 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux lookup_pair_113af0 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux classify_record_113b78 parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux claim_slot_113c7c parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux advance_text_cursor_11451c parm caller [eax] [edx] [ebx] [ecx]
-#pragma aux select_animation_11458c parm caller [eax] [edx] [ebx] [ecx]
+#pragma aux copy_rows_eb174 parm caller [] modify [eax ebx ecx edx]
+#pragma aux traced_lookup_102028 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux send_guarded_message_103e0c parm caller [] modify [eax ebx ecx edx]
+#pragma aux parse_number_103e5c parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux send_303_104504 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux dos_alloc_block_1047e4 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux dos_range_104840 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux dos_range_1048b4 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux lookup_pair_106514 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux reset_stream_block_106644 parm caller [] modify [eax ebx ecx edx]
+#pragma aux flush_pending_slots_112808 parm caller [] modify [eax ebx ecx edx]
+#pragma aux lookup_pair_113af0 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux classify_record_113b78 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux claim_slot_113c7c parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux advance_text_cursor_11451c parm caller [] modify [eax ebx ecx edx]
+#pragma aux select_animation_11458c parm caller [] modify [eax ebx ecx edx]
 /* Stack-cleaning originals preserve every register but the result; hybrid_link adds no
  * register-saving trampoline for them (abi_check.py --stack-clobbers). */
-#pragma aux read_four_words_105a4 modify exact []
-#pragma aux store_params_10710 modify exact []
-#pragma aux enter_mode_1a358 modify exact []
-#pragma aux queue_grid_node_2a8ac modify exact []
-#pragma aux record_term_2ccf0 modify exact []
+#pragma aux read_four_words_105a4 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify [eax edx]
+#pragma aux store_params_10710 parm routine [eax] [edx] [ebx] [ecx] modify [eax]
+#pragma aux enter_mode_1a358 parm routine [eax] [edx] [ebx] [ecx] modify [eax edx esi ebp]
+#pragma aux queue_grid_node_2a8ac parm routine [] modify [eax ebx ecx edx]
+#pragma aux record_term_2ccf0 parm routine [eax] [edx] value [8087] modify [eax edx]
 #pragma aux plot_double_pixel_fedfc parm routine [] modify exact []
 #pragma aux plot_pixel_fee30 parm routine [] modify exact []
 #pragma aux latch_view_vertex_c461c parm routine [] modify exact []
@@ -8826,83 +8815,170 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux project_trail_pair_80410 parm [eax] [edx] value [eax] modify exact [eax edx]
 #pragma aux draw_trail_segment_80568 parm [eax] [edx] [ebx] modify exact [eax ebx edx]
 #pragma aux draw_effect_trails_8078c parm [eax] modify exact [eax]
-#pragma aux rescale_dialog_widgets_35de0 modify exact []
-#pragma aux queue_request_36100 modify exact []
-#pragma aux add_float_time_4fdf4 modify exact []
-#pragma aux scale_float_52eb0 modify exact []
-#pragma aux send_command_packet_55f54 modify exact []
-#pragma aux activate_node_65410 modify exact []
-#pragma aux estimate_coefficient_6c1f0 modify exact []
-#pragma aux compute_turn_rate_6eaf4 modify exact []
-#pragma aux append_entry_7ff0c modify exact []
-#pragma aux make_record_17_82000 value [eax] modify exact [eax]
-#pragma aux fill_unit_entry_84ff0 modify exact []
-#pragma aux store_scaled_angles_88ddc modify exact []
+#pragma aux rescale_dialog_widgets_35de0 parm routine [] modify [eax]
+#pragma aux queue_request_36100 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx]
+#pragma aux add_float_time_4fdf4 parm routine [eax] [edx] modify [eax]
+#pragma aux scale_float_52eb0 parm routine [] value [8087] modify [eax]
+#pragma aux send_command_packet_55f54 parm routine [eax] [edx] [ebx] [ecx] modify [eax ecx edx]
+#pragma aux activate_node_65410 parm routine [eax] [edx] [ebx] [ecx] modify [eax edx]
+#pragma aux estimate_coefficient_6c1f0 parm routine [] value [8087] modify [eax]
+#pragma aux compute_turn_rate_6eaf4 parm routine [] modify [eax]
+#pragma aux append_entry_7ff0c parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
+#pragma aux make_record_17_82000 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax edx]
+#pragma aux fill_unit_entry_84ff0 parm routine [eax] [edx] modify [eax edx]
+#pragma aux store_scaled_angles_88ddc parm routine [eax] modify [eax]
 #pragma aux build_flight_direction_88fb4 parm routine [eax] modify [eax]
 #pragma aux write_flight_angles_88ddc parm routine [eax] modify [eax]
 #pragma aux build_flight_rotation_88e98 parm routine [] modify [eax]
-#pragma aux rotation_matrix_88e98 modify exact []
-#pragma aux direction_vector_88fb4 modify exact []
-#pragma aux setup_camera_955c0 modify exact []
-#pragma aux setup_external_view_95704 modify exact []
-#pragma aux read_camera_record_97ca8 modify exact []
-#pragma aux run_with_hook_9e094 parm [eax] [edx] [ebx] [ecx] [] value [al] modify [eax ebx ecx edx]
-#pragma aux set_patch_dword_a45e4 modify exact []
-#pragma aux set_widget_params_a5b1c modify exact []
-#pragma aux file_size_a7b3c modify exact []
-#pragma aux pow_b3fec modify exact []
-#pragma aux abs_double_b427c modify exact []
-#pragma aux sign_double_b42b0 modify exact []
-#pragma aux wrap_angle_b42f0 modify exact []
-#pragma aux nth_match_exists_bd8c8 modify exact []
-#pragma aux set_params_and_run_c4654 modify exact []
-#pragma aux rotate_add_patch_c5c24 modify exact []
-#pragma aux rotate_matrix_c5cd3 modify exact []
-#pragma aux draw_arc_scaled_c98f8 modify exact []
-#pragma aux set_record_links_ca1c8 modify exact []
-#pragma aux build_curve_tables_d6340 modify exact []
-#pragma aux set_view_shift_dc334 modify exact []
-#pragma aux patch_rotation_immediates_dc519 modify exact [eax ebx ecx edx]
-#pragma aux patch_span_dc71b modify exact []
-#pragma aux find_table_entry_dead0 modify exact []
-#pragma aux store_args_and_shutdown_e474c modify exact []
-#pragma aux set_settings_e6120 modify exact []
-#pragma aux floor_e86f7 modify exact []
-#pragma aux rotate_add_words_e9b38 modify exact []
-#pragma aux scale_vector3_ea8cc modify exact []
+#pragma aux rotation_matrix_88e98 parm routine [] modify [eax]
+#pragma aux direction_vector_88fb4 parm routine [eax] modify [eax]
+#pragma aux setup_camera_955c0 parm routine [eax] [edx] [ebx] [ecx] modify [eax ecx edx]
+#pragma aux setup_external_view_95704 parm routine [eax] [edx] [ebx] [ecx] modify [eax ecx edx]
+#pragma aux read_camera_record_97ca8 parm routine [eax] [edx] [ebx] [ecx] modify [eax ecx edx]
+#pragma aux run_with_hook_9e094 parm routine [eax] [edx] [ebx] [ecx] value [al] modify [eax ebx ecx edx]
+#pragma aux set_patch_dword_a45e4 parm routine [] modify [eax]
+#pragma aux set_widget_params_a5b1c parm routine [eax] [edx] [ebx] [ecx] modify [eax edx]
+#pragma aux file_size_a7b3c parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux pow_b3fec parm routine [] value [8087] modify [eax]
+#pragma aux abs_double_b427c parm routine [] value [8087] modify [eax]
+#pragma aux sign_double_b42b0 parm routine [] value [8087] modify [eax]
+#pragma aux wrap_angle_b42f0 parm routine [] value [8087] modify [eax]
+#pragma aux nth_match_exists_bd8c8 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify [eax ebx edx]
+#pragma aux set_params_and_run_c4654 parm routine [] modify [eax ebx ecx edx]
+#pragma aux rotate_add_patch_c5c24 parm routine [] modify [eax]
+#pragma aux rotate_matrix_c5cd3 parm routine [] modify [eax]
+#pragma aux draw_arc_scaled_c98f8 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
+#pragma aux set_record_links_ca1c8 parm routine [eax] [edx] [ebx] [ecx] modify [eax edx]
+#pragma aux build_curve_tables_d6340 parm routine [] modify [eax ebx edx]
+#pragma aux set_view_shift_dc334 parm routine [] modify [eax ecx edx]
+#pragma aux patch_rotation_immediates_dc519 parm routine [] modify exact [eax ebx ecx edx]
+#pragma aux patch_span_dc71b parm routine [] modify [eax]
+#pragma aux find_table_entry_dead0 parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux store_args_and_shutdown_e474c parm routine [] modify [eax ebx ecx edx edi]
+#pragma aux set_settings_e6120 parm routine [eax] [edx] [ebx] [ecx] modify [eax]
+#pragma aux floor_e86f7 parm routine [] value [8087] modify [eax]
+#pragma aux rotate_add_words_e9b38 parm routine [] modify [eax ebx ecx edx esi edi]
+#pragma aux scale_vector3_ea8cc parm routine [eax] modify [eax]
 #pragma aux parse_decimal_9d55d parm [eax] [edx] value [8087] modify exact [eax edx]
 #pragma aux guest_fn_ebee4 parm routine [] value [8087] modify exact []
-#pragma aux scale_by_table_ebee4 modify exact []
-#pragma aux math_error_edb2d modify exact []
-#pragma aux combine_record_value_ef97a modify exact []
-#pragma aux sin_scaled_f8278 modify exact []
-#pragma aux cos_scaled_f8298 modify exact []
+#pragma aux guest_fn_cd12e parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_e9e7c_x parm routine [eax] modify [eax]
+#pragma aux guest_fn_e9cd8_x parm routine [eax] modify [eax]
+#pragma aux guest_fn_dc1e9 parm [8087] [8087] value [8087] modify [eax ebx edi]
+#pragma aux atan2_dc1e9 parm [8087] [8087] value [8087] modify [eax ebx edi]
+#pragma aux atan_dc1d4 parm [8087] value [8087] modify [eax ebx edi]
+#pragma aux tan_b45fa parm [8087] value [8087] modify [eax]
+#pragma aux asin_deb1a parm [8087] value [8087] modify [eax ebx edi]
+#pragma aux guest_fn_103778 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_104464 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106634 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106644 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1068b8 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_10677c parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_10682c parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_9c2d3 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1027a0 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_104504_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106514_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106464_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1065c8_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106708_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_113af0_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_113a40_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_113c7c_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_113d10_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1141b0_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_113b78_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_11451c_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1149e0_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux scale_to_angle_45fc4 parm routine [] value [eax] modify [eax]
+#pragma aux scale_to_byte_4600c parm routine [] value [al] modify [eax]
+#pragma aux set_record_scale_a56b0 parm routine [eax] modify [eax]
+#pragma aux scale_view_x_ce0b0 parm routine [] value [8087] modify [eax]
+#pragma aux scale_view_y_ce0cc parm routine [] value [8087] modify [eax]
+#pragma aux forward_to_11b134_11b1b0 parm routine [eax] value [8087] modify [eax]
+#pragma aux build_rotation_matrix_e9cd8 parm routine [eax] modify [eax]
+#pragma aux euler_to_matrix_e9e7c parm routine [eax] modify [eax]
+#pragma aux predict_unit_position_72f68 parm routine [eax] modify [eax]
+#pragma aux ratio_scaled_11ba4c parm routine [eax] [edx] value [8087] modify [eax]
+#pragma aux profile_term_11b73c parm routine [eax] value [8087] modify [eax]
+#pragma aux profile_diff_11b8d8 parm routine [eax] [edx] value [8087] modify [eax]
+#pragma aux profile_diff_clamped_11b950 parm routine [eax] [edx] value [8087] modify [eax]
+#pragma aux profile_mix_11b3c8 parm routine [eax] [edx] value [8087] modify [eax edx]
+#pragma aux ratio_inverse_11bb80 parm routine [eax] value [8087] modify [eax]
+#pragma aux falloff_scaled_11bc40 parm routine [eax] [edx] value [8087] modify [eax]
+#pragma aux box_measure_11b040 parm routine [eax] value [8087] modify [eax]
+#pragma aux scale_by_table_ebee4 parm routine [] value [8087] modify [eax]
+#pragma aux make_record_16_82024 parm routine [eax] [edx] value [eax] modify [eax edx]
+#pragma aux close_handle_a7990 parm routine [] modify [eax ecx edx]
+#pragma aux read_handle_a79d4 parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux write_handle_a7a1c parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux seek_start_a7ab4 parm routine [] value [eax] modify [eax ebx edx]
+#pragma aux seek_current_a7ac8 parm routine [] value [eax] modify [eax ebx edx]
+#pragma aux seek_end_a7ae0 parm routine [] value [eax] modify [eax ebx edx]
+#pragma aux discard_three_1105d0 parm routine [] modify [eax]
+#pragma aux discard_two_1105d4 parm routine [] modify [eax]
+#pragma aux record_word_16010e parm routine [] value [eax] modify [eax]
+#pragma aux open_slot_a7900 parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux open_slot_a7948 parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux compare_remapped_palette_d660c parm routine [] value [eax] modify [eax ebx edx]
+#pragma aux point_in_view_volume_ceb40 parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux blit_transparent_cd957 parm routine [] modify [eax ebx ecx edx]
+#pragma aux draw_table_sprite_cde00 parm routine [] modify [eax ebx ecx edx]
+#pragma aux blit_masked_cd82c parm routine [] modify [eax ebx ecx edx]
+#pragma aux set_scale_pair_c486c parm routine [] modify [eax ebx ecx edx]
+#pragma aux draw_disc_fdf60 parm routine [] modify [eax ebx ecx edx]
+#pragma aux load_named_resource_e3cac parm routine [] modify [eax ebx ecx edx]
+#pragma aux clock_rate_difference_40870 parm routine [eax] [edx] [ebx] value [8087] modify [eax edx]
+#pragma aux float_vector_length_53330 parm routine [] value [8087] modify [eax]
+#pragma aux double_to_scaled_b4250 parm routine [] value [eax] modify [eax]
+#pragma aux atan2_b4620 parm routine [] value [8087] modify [eax ebx]
+#pragma aux square_double_b3fd0 parm routine [] value [8087] modify [eax]
+#pragma aux cube_double_b3fdc parm routine [] value [8087] modify [eax]
+#pragma aux level_below_11b694 parm routine [eax] value [8087] modify [eax]
+#pragma aux level_above_11b6a8 parm routine [eax] value [8087] modify [eax]
+#pragma aux sqrt_branch_11af14 parm routine [] value [8087] modify [eax]
+#pragma aux queue_effect_slot_d35b0 parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux alloc_object_entry_d36c4 parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux ratio_sum_11ba7c parm routine [eax] [edx] [ebx] value [8087] modify [eax edx]
+#pragma aux profile_term_ratio_11b9ac parm routine [eax] [edx] [ebx] [ecx] value [8087] modify [eax ebx ecx edx]
+#pragma aux plane_from_points_ce0e8 parm routine [eax] modify [eax]
+#pragma aux view_plane_ce268 parm routine [eax] modify [eax]
+#pragma aux profile_ratio_11bf78 parm routine [eax] [edx] [ebx] [ecx] value [8087] modify [eax ebx ecx edx]
+#pragma aux profile_ratio_11b644 parm routine [eax] [edx] [ebx] [ecx] value [8087] modify [eax ebx ecx edx]
+#pragma aux ratio_rotated_11baf8 parm routine [eax] [edx] [ebx] value [8087] modify [eax ebx]
+#pragma aux ratio_combo_11be48 parm routine [eax] [edx] [ebx] value [8087] modify [eax ebx]
+#pragma aux ratio_combo_sum_11bf28 parm routine [eax] [edx] [ebx] value [8087] modify [eax ebx edx]
+#pragma aux math_error_edb2d parm routine [] value [8087] modify [eax]
+#pragma aux combine_record_value_ef97a parm routine [eax] [edx] [ebx] [ecx] modify [eax edx]
+#pragma aux sin_scaled_f8278 parm routine [] value [8087] modify [eax]
+#pragma aux cos_scaled_f8298 parm routine [] value [8087] modify [eax]
 #pragma aux degrees_to_radians_f8250 parm routine [] value [8087] modify exact []
 #pragma aux test_indexed_spatial_overlap parm routine [eax] [edx] modify [eax edx]
 #pragma aux update_route_point_times_b52bc parm [eax] [edx] modify exact [eax ebx edx]
-#pragma aux divide_by_scaled_word_f8314 modify exact []
-#pragma aux fill_record_f8da8 modify exact []
+#pragma aux divide_by_scaled_word_f8314 parm routine [eax] value [8087] modify [eax]
+#pragma aux fill_record_f8da8 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx edx]
 #pragma aux build_row_table_fc39c parm routine [] modify exact [eax ecx]
 #pragma aux guest_fn_fc39c parm routine [] modify exact [eax ecx]
-#pragma aux project_vertices_fc8cc modify exact []
-#pragma aux set_and_check_video_mode_fe710 modify exact []
-#pragma aux modf_10d9c6 modify exact []
-#pragma aux decode_planes_10dfec modify exact []
-#pragma aux classify_double_110130 modify exact []
-#pragma aux blend_angle_11aff4 modify exact []
-#pragma aux ratio_formula_11b134 modify exact []
-#pragma aux one_minus_pow_11b4bc modify exact []
-#pragma aux clamped_sin_acos_11b4e0 modify exact []
-#pragma aux scaled_call_11b540 modify exact []
-#pragma aux scaled_call_11b588 modify exact []
+#pragma aux project_vertices_fc8cc parm routine [] modify [eax ecx edx esi edi]
+#pragma aux set_and_check_video_mode_fe710 parm routine [] value [eax] modify [eax ecx edx]
+#pragma aux modf_10d9c6 parm routine [] value [8087] modify [eax]
+#pragma aux decode_planes_10dfec parm routine [] modify [eax ecx]
+#pragma aux classify_double_110130 parm routine [] modify [eax]
+#pragma aux blend_angle_11aff4 parm routine [eax] value [8087] modify [eax ebx edi]
+#pragma aux ratio_formula_11b134 parm routine [eax] value [8087] modify [eax]
+#pragma aux one_minus_pow_11b4bc parm routine [] value [8087] modify [eax]
+#pragma aux clamped_sin_acos_11b4e0 parm routine [] value [8087] modify [eax edi]
+#pragma aux scaled_call_11b540 parm routine [] value [8087] modify [eax]
+#pragma aux scaled_call_11b588 parm routine [] value [8087] modify [eax]
 #pragma aux guest_fn_11b5a8_x parm routine [eax] [edx] [ebx] [ecx] value [8087] modify exact [eax ebx ecx]
-#pragma aux profile_term_11b5a8 modify exact []
-#pragma aux ratio_offset_11bab4 modify exact []
-#pragma aux falloff_11bbdc modify exact []
-#pragma aux combine_11bf00 modify exact []
-#pragma aux scaled_ratio_11bfc8 modify exact []
-#pragma aux frexp_120a60 modify exact []
-#pragma aux setup_rotation_args_16000c modify exact []
+#pragma aux profile_term_11b5a8 parm routine [eax] [edx] [ebx] [ecx] value [8087] modify [eax ebx ecx]
+#pragma aux ratio_offset_11bab4 parm routine [eax] [edx] value [8087] modify [eax]
+#pragma aux falloff_11bbdc parm routine [] value [8087] modify [eax]
+#pragma aux combine_11bf00 parm routine [eax] value [8087] modify [eax]
+#pragma aux scaled_ratio_11bfc8 parm routine [eax] value [8087] modify [eax]
+#pragma aux frexp_120a60 parm routine [] value [8087] modify [eax]
+#pragma aux setup_rotation_args_16000c parm routine [] modify [eax]
 /* ST0-argument x87 helpers: Watcom would otherwise pass the double on the stack
  * (found by the cockpit bisect: 0xb41bc, 0xb427c). */
 #pragma aux guest_fn_a4470 parm [8087] value [8087] modify [eax]
@@ -8993,7 +9069,6 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_fn_cde00_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_15c0ea_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_1111e5_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux guest_fn_11b134_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_105070_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_105e38_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_1133f8_x parm caller [] modify [eax ebx ecx edx esi edi ebp]

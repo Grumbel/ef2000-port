@@ -58,7 +58,7 @@ static void burst_near_player(void)
         push[2] = (double)lift;
         apply_impulse_74d98(unit, ef_guest_address(push), ef_guest_address(size));
     }
-    queue_grid_node_2a8ac(0, 0, 0, 0, 0, ef_guest_address(pos));
+    queue_grid_node_2a8ac(0, ef_guest_address(pos));
 }
 
 /* 0x2a4c8, 600 bytes. While the player flies between heights 1150 and

@@ -71,12 +71,12 @@ void find_free_save_slot_ac57c(void)
     ef_addr32 buf = (uint32_t)(uintptr_t)name;
     int32_t h;
     guest_sprintf_a4342(buf, 0x0018dc48u, (uint32_t)EF_S16(0x0013794eu));
-    h = open_slot_a7900(0u, 0u, 0u, 0u, buf);
+    h = open_slot_a7900(buf);
     while (h != -1) {
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)h);
+        close_handle_a7990((uint32_t)h);
         EF_U16(0x0013794eu) = (uint16_t)(EF_U16(0x0013794eu) + 1u);
         guest_sprintf_a4342(buf, 0x0018dc48u, (uint32_t)EF_S16(0x0013794eu));
-        h = open_slot_a7900(0u, 0u, 0u, 0u, buf);
+        h = open_slot_a7900(buf);
     }
     guest_fn_d1c54_x(buf, 0x004195d0u, 1u);
 }

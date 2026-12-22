@@ -198,7 +198,7 @@ void draw_target_camera_2206c(int16_t panel)
     bottom = cy + half_height;
     top = cy - half_height;
     set_view_origin_dc21c((uint32_t)bottom, (uint32_t)right, (uint32_t)cy, (uint32_t)cx);
-    patch_span_dc71b(0u, 0u, 0u, 0u, (uint32_t)cy, (uint32_t)bottom, (uint32_t)top,
+    patch_span_dc71b((uint32_t)cy, (uint32_t)bottom, (uint32_t)top,
                      (uint32_t)right, (uint32_t)left);
     latch_values_ce328((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
     store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
@@ -221,7 +221,7 @@ void draw_target_camera_2206c(int16_t panel)
     EF_U16(0x00159094u) = (uint16_t)(EF_U32(0x000c4756u) >> 16);
     EF_U16(0x00159098u) = (uint16_t)(EF_U32(0x000c475cu) >> 16);
     EF_U16(0x0015909cu) = (uint16_t)(EF_U32(0x000c4762u) >> 16);
-    set_params_and_run_c4654(0u, 0u, 0u, 0u, (uint32_t)-(int32_t)EF_S16(0x00127d40u),
+    set_params_and_run_c4654((uint32_t)-(int32_t)EF_S16(0x00127d40u),
                              (uint32_t)-(int32_t)angles[1], (uint32_t)-(int32_t)angles[0]);
     reset_view_c4105();
     draw_effects_at_camera_8bb18();
@@ -481,7 +481,7 @@ void draw_sprite_text_15910(int16_t x, int16_t y, ef_addr32 text)
         glyph = (int8_t)EF_U8(SPRITE_FONT_GLYPHS + (ch & 0x3fu));
         if (glyph == -1)
             continue;
-        draw_table_sprite_cde00(0u, 0u, 0u, 0u, (uint32_t)(y + 2), (uint32_t)(x + 4),
+        draw_table_sprite_cde00((uint32_t)(y + 2), (uint32_t)(x + 4),
                                 (uint32_t)(int32_t)glyph, font);
         x = (int16_t)(x + 4);
     }

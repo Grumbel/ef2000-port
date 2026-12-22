@@ -29,7 +29,7 @@ static void advance_simulation_time(double seconds)
 	uint32_t halves[2];
 
 	memcpy(halves, &seconds, sizeof halves);
-	store_args_and_shutdown_e474c(0, 0, 0, 0, halves[0], halves[1]);
+	store_args_and_shutdown_e474c(halves[0], halves[1]);
 }
 
 /* One frame of the player's flight model: remember the last position,

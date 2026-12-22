@@ -835,7 +835,7 @@ static void render_global_shape(uint16_t operand)
     shape = lookup_id_b3f58((int16_t)id);
     if ((EF_U8(shape + 0x20u) & 4u) == 0u) {
         guest_callptr2_x(g_gui_error_hook, 0x00158eb9u,
-                         find_table_entry_dead0(0, 0, 0, 0, id));
+                         find_table_entry_dead0(id));
         return;
     }
     run_object_stream_guarded(shape, run_global_shape_detail);
@@ -1286,7 +1286,7 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c7164u: { /* 0x35 skip the next word if the origin is outside */
             uint16_t margin = (uint16_t)read_word(&cursor);
 
-            if (point_in_view_volume_ceb40(0u, 0u, 0u, 0u, margin,
+            if (point_in_view_volume_ceb40(margin,
                                            EF_S32(0x000c8c56u), EF_S32(0x000c8c4bu),
                                            EF_S32(0x000c8c3fu)) & 1u)
                 cursor += 2u;
@@ -1345,9 +1345,9 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c8720u: { /* 0x8a substream with a view shift */
             int32_t a = EF_S16(cursor), b = EF_S16(cursor + 2u);
 
-            set_view_shift_dc334(0u, 0u, 0u, 0u, (uint32_t)b, (uint32_t)a);
+            set_view_shift_dc334((uint32_t)b, (uint32_t)a);
             shape_stream_run(relative_target(cursor + 4u));
-            set_view_shift_dc334(0u, 0u, 0u, 0u, (uint32_t)-b, (uint32_t)-a);
+            set_view_shift_dc334((uint32_t)-b, (uint32_t)-a);
             cursor += 6u;
             break;
         }

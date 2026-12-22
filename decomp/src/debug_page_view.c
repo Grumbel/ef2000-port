@@ -51,7 +51,7 @@ void draw_debug_view_page_3d4b0(void)
     ef_addr32 node;
     int16_t screen[2];
 
-    set_params_and_run_c4654(0u, 0u, 0u, 0u, (uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
+    set_params_and_run_c4654((uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
                              (uint32_t)(int32_t)high_word(EF_U32(0x002144a4u)),
                              (uint32_t)(int32_t)high_word(EF_U32(0x002144a2u)));
     EYE_OPERAND(0) = EF_U32(0x002143f4u);

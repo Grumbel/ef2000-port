@@ -157,7 +157,7 @@ void update_camera_pitch_6ebe0(double damp_rate, double turn_rate,
 		g_chase_bank_target = 0.0;
 		g_chase_bank_angle = -g_chase_turn_limit * (1.0 / 3.0);
 	}
-	compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, turn_rate);
+	compute_turn_rate_6eaf4(turn_rate);
 }
 
 /* 0x6ef74, 450 bytes. Update chase bank from the heading and lift ratio,
@@ -196,7 +196,7 @@ void update_chase_bank_6ef74(double pitch, double damp_rate, double turn_rate)
 		g_chase_bank_target = lower_limit;
 
 	damp_chase_bank_6e8d8(damp_rate);
-	compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, turn_rate);
+	compute_turn_rate_6eaf4(turn_rate);
 }
 
 /* Keep the left operand in the x87 format while a trig call produces

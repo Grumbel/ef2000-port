@@ -130,13 +130,9 @@ void fill_pattern_deb50(ef_addr32 dst, uint32_t pattern, uint32_t count)
 }
 
 /* 0xe474c, 56 bytes. Store two arguments and run the shutdown call chain. */
-void store_args_and_shutdown_e474c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a,
+void store_args_and_shutdown_e474c(uint32_t stack_a,
                                    uint32_t stack_b)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     EF_U32(0x004330d0u) = stack_a;
     EF_U32(0x004330d4u) = stack_b;
     guest_fn_e6990_w();

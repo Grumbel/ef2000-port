@@ -32,10 +32,9 @@ uint32_t EF_CDECL trace_call_101e14(uint32_t a0, uint32_t a1)
 }
 
 /* 0x101e80, 84 bytes. AIL trace wrapper for 0x111118 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_101e80(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_101e80(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193924u, a0);
     result = guest_fn_111118_t(a0);
@@ -45,19 +44,17 @@ uint32_t trace_call_101e80(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x101f08, 58 bytes. AIL trace wrapper for 0x1111b1 (cdecl, all arguments on the stack). */
-uint32_t trace_call_101f08(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2)
+uint32_t trace_call_101f08(uint32_t a0, uint32_t a1, uint32_t a2)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193970u, a0, a1, a2);
     return guest_fn_1111b1_t(a0, a1, a2);
 }
 
 /* 0x101f88, 106 bytes. AIL trace wrapper for 0x11124c with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_101f88(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+uint32_t trace_call_101f88(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x001939acu, a0, a1, a2, a3);
     result = guest_fn_11124c_t(a0, a1, a2, a3);
@@ -91,10 +88,9 @@ uint32_t trace_call_102198(uint32_t a0, uint32_t a1)
 }
 
 /* 0x1023d8, 84 bytes. AIL trace wrapper for 0x104504 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_1023d8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_1023d8(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193bbcu, a0);
     result = guest_fn_104504_t(a0);
@@ -104,10 +100,9 @@ uint32_t trace_call_1023d8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x10242c, 92 bytes. AIL trace wrapper for 0x104200 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_10242c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1)
+uint32_t trace_call_10242c(uint32_t a0, uint32_t a1)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193bdcu, a0, a1);
     result = install_driver_104200(a0, a1);
@@ -117,10 +112,9 @@ uint32_t trace_call_10242c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x1024b4, 84 bytes. AIL trace wrapper for 0x106514 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_1024b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_1024b4(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193c18u, a0);
     result = guest_fn_106514_t(a0);
@@ -130,10 +124,9 @@ uint32_t trace_call_1024b4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x102508, 92 bytes. AIL trace wrapper for 0x106464 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_102508(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1)
+uint32_t trace_call_102508(uint32_t a0, uint32_t a1)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193c34u, a0, a1);
     result = guest_fn_106464_t(a0, a1);
@@ -143,10 +136,9 @@ uint32_t trace_call_102508(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x102590, 84 bytes. AIL trace wrapper for 0x1065c8 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_102590(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_102590(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193c7cu, a0);
     result = guest_fn_1065c8_t(a0);
@@ -156,18 +148,16 @@ uint32_t trace_call_102590(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x1026fc, 58 bytes. AIL trace wrapper for 0x106718 (cdecl, all arguments on the stack). */
-uint32_t trace_call_1026fc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2)
+uint32_t trace_call_1026fc(uint32_t a0, uint32_t a1, uint32_t a2)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193d28u, a0, a1, a2);
     return guest_fn_106718_t(a0, a1, a2);
 }
 
 /* 0x102738, 58 bytes. AIL trace wrapper for 0x106740 (cdecl, all arguments on the stack). */
-uint32_t trace_call_102738(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2)
+uint32_t trace_call_102738(uint32_t a0, uint32_t a1, uint32_t a2)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00193d50u, a0, a1, a2);
     return guest_fn_106740_t(a0, a1, a2);
@@ -199,10 +189,9 @@ uint32_t EF_CDECL trace_call_102dbc(uint32_t a0, uint32_t a1)
 }
 
 /* 0x102f60, 84 bytes. AIL trace wrapper for 0x113af0 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_102f60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_102f60(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x0019412cu, a0);
     result = guest_fn_113af0_t(a0);
@@ -212,10 +201,9 @@ uint32_t trace_call_102f60(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x102fb4, 92 bytes. AIL trace wrapper for 0x113a40 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_102fb4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1)
+uint32_t trace_call_102fb4(uint32_t a0, uint32_t a1)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00194148u, a0, a1);
     result = guest_fn_113a40_t(a0, a1);
@@ -225,10 +213,9 @@ uint32_t trace_call_102fb4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x10303c, 84 bytes. AIL trace wrapper for 0x113c7c with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_10303c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_10303c(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00194190u, a0);
     result = guest_fn_113c7c_t(a0);
@@ -238,10 +225,9 @@ uint32_t trace_call_10303c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x1030bc, 95 bytes. AIL trace wrapper for 0x113d10 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_1030bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2)
+uint32_t trace_call_1030bc(uint32_t a0, uint32_t a1, uint32_t a2)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x001941d8u, a0, a1, a2);
     result = guest_fn_113d10_t(a0, a1, a2);
@@ -251,19 +237,17 @@ uint32_t trace_call_1030bc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x1031cc, 58 bytes. AIL trace wrapper for 0x1141b0 (cdecl, all arguments on the stack). */
-uint32_t trace_call_1031cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2)
+uint32_t trace_call_1031cc(uint32_t a0, uint32_t a1, uint32_t a2)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00194268u, a0, a1, a2);
     return guest_fn_1141b0_t(a0, a1, a2);
 }
 
 /* 0x1034b0, 84 bytes. AIL trace wrapper for 0x113b78 with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_1034b0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_1034b0(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x001943c4u, a0);
     result = guest_fn_113b78_t(a0);
@@ -273,10 +257,9 @@ uint32_t trace_call_1034b0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x103778, 102 bytes. AIL trace wrapper for 0x11451c with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_103778(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2)
+uint32_t trace_call_103778(uint32_t a0, uint32_t a1, uint32_t a2)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x001944ecu, a0, a1, a2);
     result = guest_fn_11451c_t(a0, a1, a2);
@@ -286,10 +269,9 @@ uint32_t trace_call_103778(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x103b08, 84 bytes. AIL trace wrapper for 0x1146ec with result trace (cdecl, all arguments on the stack). */
-uint32_t trace_call_103b08(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0)
+uint32_t trace_call_103b08(uint32_t a0)
 {
     uint32_t result;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x001946b0u, a0);
     result = lock_midi_channel_1146ec(a0);
@@ -299,9 +281,8 @@ uint32_t trace_call_103b08(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, u
 }
 
 /* 0x103c28, 81 bytes. AIL trace wrapper for 0x1149e0 (cdecl, all arguments on the stack). */
-uint32_t trace_call_103c28(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
+uint32_t trace_call_103c28(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(0x0017d2c8u) == 1u)
         guest_fn_bc400(EF_U32(0x004dd620u), 0x00194734u, a0, a1, a2, a3, a4);
     return guest_fn_1149e0_t(a0, a1, a2, a3, a4);

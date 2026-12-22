@@ -8,11 +8,10 @@
 /* Resource slot allocators and small deferred actions. */
 
 /* 0xa7900, 72 bytes. Open a resource through the first free one of five slots (name A). */
-int32_t open_slot_a7900(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_arg)
+int32_t open_slot_a7900(uint32_t stack_arg)
 {
     uint32_t i;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     for (i = 0; i < 5; i++) {
         if (EF_U32(0x001371a4u + i * 4u) == 0) {
             uint32_t h = guest_fn_bc36a_w(stack_arg, 0x0018d52cu);
@@ -26,11 +25,10 @@ int32_t open_slot_a7900(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint
 }
 
 /* 0xa7948, 72 bytes. Open a resource through the first free one of five slots (name B). */
-int32_t open_slot_a7948(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_arg)
+int32_t open_slot_a7948(uint32_t stack_arg)
 {
     uint32_t i;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     for (i = 0; i < 5; i++) {
         if (EF_U32(0x001371a4u + i * 4u) == 0) {
             uint32_t h = guest_fn_bc36a_w(stack_arg, 0x0018d530u);

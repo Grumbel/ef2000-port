@@ -193,6 +193,6 @@ void update_pursuit_controls(void)
     }
 
     settle_pursuit_bank();
-    compute_turn_rate_6eaf4(0, 0, 0, 0, 1.3);
+    compute_turn_rate_6eaf4(1.3);
     update_speed_demand_24f24();
 }

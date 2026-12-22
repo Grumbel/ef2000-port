@@ -100,7 +100,7 @@ static void locate_saved_position(uint32_t handle, ef_parser_save_frame *frame,
     ef_addr32 group = ef_guest_address(&frame->group);
 
     if ((uint16_t)find_node_position_aafe8(item, group, node) == 0u) {
-        close_handle_a7990(0u, 0u, 0u, 0u, handle);
+        close_handle_a7990(handle);
         guest_callptr1_x(g_gui_error_hook, error_message);
     }
 }
@@ -123,18 +123,18 @@ static uint32_t write_parser_snapshot(uint32_t handle, uint32_t mode,
     frame->mode = mode;
     for (i = 0u; i < 30u; ++i) {
         if (g_parser_variable_record_flags[i] == 0u)
-            write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 4u,
+            write_handle_a7a1c(handle, 4u,
                                ef_guest_address(&g_parser_variable_slots[i]));
         else
-            write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 0x15u, g_parser_variable_slots[i]);
+            write_handle_a7a1c(handle, 0x15u, g_parser_variable_slots[i]);
     }
-    write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u,
+    write_handle_a7a1c(handle, 2u,
                        ef_guest_address(&g_script_return_count));
     for (i = 0u; (int16_t)i < g_script_return_count; ++i) {
         locate_saved_position(handle, frame, g_script_return_table[i],
                              ef_guest_address(&g_parser_return_save_error));
-        write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, group);
-        write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, item);
+        write_handle_a7a1c(handle, 2u, group);
+        write_handle_a7a1c(handle, 2u, item);
     }
 
     if ((uint16_t)frame->mode == 0u) {
@@ -150,10 +150,10 @@ static uint32_t write_parser_snapshot(uint32_t handle, uint32_t mode,
         locate_saved_position(handle, frame, node,
                              ef_guest_address(&g_parser_position_save_error));
     }
-    write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, group);
-    write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u, item);
+    write_handle_a7a1c(handle, 2u, group);
+    write_handle_a7a1c(handle, 2u, item);
     notify_group_links_ab0dc(handle);
-    return write_handle_a7a1c(0u, 0u, 0u, 0u, handle, 2u,
+    return write_handle_a7a1c(handle, 2u,
                               ef_guest_address(&g_parser_saved_order_target));
 }
 

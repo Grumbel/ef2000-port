@@ -22,7 +22,7 @@ import struct
 MAGIC = b'EF2000P1'
 HEADER = struct.Struct('<8s32sI')
 ENTRY = struct.Struct('<II')
-MAX_WRITES = 4096
+MAX_WRITES = 8192
 MAX_PATCH_BYTES = 16 * 1024 * 1024
 
 
@@ -33,7 +33,7 @@ class PatchError(ValueError):
 def _validate_writes(writes, image_size, address_limit=None):
     address_limit = image_size if address_limit is None else address_limit
     if not 1 <= len(writes) <= MAX_WRITES:
-        raise PatchError('patch must contain 1..4096 writes')
+        raise PatchError('patch must contain 1..8192 writes')
     intervals = []
     total = 0
     for offset, payload in writes:

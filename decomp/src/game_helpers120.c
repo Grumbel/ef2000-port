@@ -11,10 +11,9 @@
 /* Small record and palette helpers. */
 
 /* 0x114170, 47 bytes. Activate a record: trace it, set state 2 and run its field 0x28 callback (cdecl, record on the stack). */
-void activate_record_114170(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void activate_record_114170(ef_addr32 rec)
 {
     ef_addr32 callback;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (rec != 0 && EF_U32(rec + 4u) != 1u) {
         trace_call_103148(rec);
         callback = EF_U32(rec + 0x28u);
@@ -25,9 +24,8 @@ void activate_record_114170(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 }
 
 /* 0x1115fc, 54 bytes. Tear down a record: run its field 0x874 callback, trace-call 0x102644 if field 0x88c is positive, then set it to -1 (cdecl, record on the stack). */
-void teardown_record_1115fc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void teardown_record_1115fc(ef_addr32 rec)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(rec + 0x874u) != 0)
         guest_callptr1_x(EF_U32(rec + 0x874u), rec);
     if (EF_S32(rec + 0x88cu) > 0)
@@ -36,7 +34,7 @@ void teardown_record_1115fc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, 
 }
 
 /* 0xd660c, 46 bytes. Remap the 256-entry palette at the stack argument and compare the result with the 0x300 bytes at 0x420a90 (cdecl; returns the memcmp result). */
-int32_t compare_remapped_palette_d660c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 palette)
+int32_t compare_remapped_palette_d660c(ef_addr32 palette)
 {
 #ifdef EF_DECOMP_NATIVE
     ef_addr32 table = native_palette_frame();
@@ -44,7 +42,6 @@ int32_t compare_remapped_palette_d660c(uint32_t u0, uint32_t u1, uint32_t u2, ui
     uint8_t buf[0x300];
     ef_addr32 table = ef_guest_address(buf);
 #endif
-    (void)u0; (void)u1; (void)u2; (void)u3;
     remap_palette_d65a8(table, palette);
     return guest_memcmp(table, 0x00420a90u, 0x300u);
 }

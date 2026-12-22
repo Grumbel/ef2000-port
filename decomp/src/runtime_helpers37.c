@@ -68,10 +68,9 @@ int32_t stream_fputc_10f43b(uint32_t c, ef_addr32 stream)
 }
 
 /* 0x104464, 158 bytes. Destroy a record: run its field 0x24 callback with field 0x28, trace-call fields 0x20 and 0x1c, send message 0x306, free the 0x2c-byte record and drop it from the 16-entry table at 0x4dd670 (cdecl, record on the stack). */
-void destroy_record_104464(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void destroy_record_104464(ef_addr32 rec)
 {
     uint32_t i;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(rec + 0x24u) != 0)
         guest_callptr1_x(EF_U32(rec + 0x24u), EF_U32(rec + 0x28u));
     if (EF_U32(rec + 0x20u) != 0xffffffffu)

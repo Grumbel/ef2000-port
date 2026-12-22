@@ -231,7 +231,7 @@ void close_simulator_7d2f8(void)
     g_sim_session_active = 1;
     g_sim_replay_window_open = 1;
 
-    handle = (uint32_t)open_slot_a7948(0, 0, 0, 0, ADDRESS(g_sim_config_filename));
+    handle = (uint32_t)open_slot_a7948(ADDRESS(g_sim_config_filename));
     if (handle == UINT32_MAX)
         guest_callptr1_x(g_gui_error_hook, ADDRESS(g_sim_create_error));
 
@@ -282,6 +282,6 @@ void close_simulator_7d2f8(void)
 
     for (i = 0; i < sizeof(base_lines) / sizeof(base_lines[0]); ++i)
         print_to_handle_b1bb0(handle, base_lines[i]);
-    close_handle_a7990(0, 0, 0, 0, handle);
+    close_handle_a7990(handle);
     finish_simulator_exit();
 }

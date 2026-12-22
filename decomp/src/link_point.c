@@ -551,7 +551,7 @@ static void finish_runway_roll(uint8_t roster, uint8_t feature)
     g_chase_distance = 0.0;
     g_chase_bank_target = 0.0;
     object->flags |= 0x40u;
-    compute_turn_rate_6eaf4(0, 0, 0, 0, 1.3);
+    compute_turn_rate_6eaf4(1.3);
     g_chase_pitch = 0.0;
     object = ef_guest_memory_ptr(g_current_object);
     object->position[2] = g_player_departure_reference_height;

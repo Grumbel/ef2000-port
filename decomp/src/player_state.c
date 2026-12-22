@@ -173,7 +173,7 @@ void update_player_departure_712e8(void)
         g_chase_bank_target = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
         object->flags |= 0x40u;
-        compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, 1.3);
+        compute_turn_rate_6eaf4(1.3);
         g_chase_pitch = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
         if (g_chase_forward_speed > g_player_minimum_ground_speed_demand) {
@@ -192,7 +192,7 @@ void update_player_departure_712e8(void)
     }
 
     g_chase_bank_target = 0.0;
-    compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, 1.3);
+    compute_turn_rate_6eaf4(1.3);
     object = ef_guest_memory_ptr(g_current_object);
     g_chase_pitch = departure_pitch(object->position[2]);
     damp_chase_bank_6e8d8(2.5);

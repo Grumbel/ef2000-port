@@ -58,7 +58,7 @@ void initialize_x32_services_e20(void)
         extern void ef_decomp_x32_before_traps(void);
         ef_decomp_x32_before_traps();
 #endif
-        install_trap_handlers_9c8b4(0u, 0u, 0u, 0u, 0xd68u);
+        install_trap_handlers_9c8b4(0xd68u);
     }
 #if defined(EF_DECOMP_NATIVE)
     {

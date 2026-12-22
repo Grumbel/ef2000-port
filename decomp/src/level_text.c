@@ -131,7 +131,7 @@ void load_level_text_d9e50(ef_addr32 name)
 	ef_addr32 text;
 	uint32_t size;
 
-	set_scale_pair_c486c(0, 0, 0, 0, 9);
+	set_scale_pair_c486c(9);
 	reset_parser_state();
 	build_path_with_name_e7cec(LEVEL_DIR, name, TEXT_EXTENSION, path);
 	size = guest_callptr_eax_ret_x(FILE_SIZE_HOOK, path);

@@ -67,8 +67,8 @@ uint8_t read_entry_block_ebb10(uint32_t key, ef_addr32 buffer, ef_addr32 ctx)
     entry = guest_fn_eb520_x(key, ctx);
     if (entry == 0)
         return 0;
-    seek_start_a7ab4(0, 0, 0, 0, EF_U32(ctx), EF_U32(entry + 4u));
-    read_handle_a79d4(0, 0, 0, 0, EF_U32(ctx), EF_U32(entry + 8u), buffer);
+    seek_start_a7ab4(EF_U32(ctx), EF_U32(entry + 4u));
+    read_handle_a79d4(EF_U32(ctx), EF_U32(entry + 8u), buffer);
     return 1;
 }
 

@@ -73,7 +73,7 @@ void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index)
             node = make_record_17_82000(node, (uint32_t)x, (uint32_t)y,
                                         (uint32_t)altitude, kind);
         }
-        list = make_record_16_82024(list, node, (uint32_t)(segment - 1), 0u,
+        list = make_record_16_82024(list, node,
                                     ((uint32_t *)&heading)[0], ((uint32_t *)&heading)[1]);
         EF_U32(list + 8u) = ((uint32_t *)&heading)[0];
         EF_U32(list + 0xcu) = ((uint32_t *)&heading)[1];

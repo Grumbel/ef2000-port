@@ -70,12 +70,11 @@ void EF_CDECL set_table_slot_value_1114c7(uint32_t slot, uint32_t value)
 }
 
 /* 0x111f20, 45 bytes. Read a MIDI variable-length quantity (up to 4 bytes) and advance the cursor stored at the argument. */
-uint32_t read_varlen_111f20(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 cursor)
+uint32_t read_varlen_111f20(ef_addr32 cursor)
 {
     uint32_t value = 0;
     int32_t left = 4;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     do {
         uint32_t b = EF_U8(EF_U32(cursor));
         EF_U32(cursor) = EF_U32(cursor) + 1u;

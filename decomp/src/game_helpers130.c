@@ -94,7 +94,7 @@ void dump_area_list_b31f0(ef_addr32 list_holder, uint32_t handle)
 void dump_lists_to_file_b3168(ef_addr32 name, ef_addr32 list, uint32_t e, ef_addr32 points,
                               uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4)
 {
-    int32_t handle = open_slot_a7948(0u, 0u, 0u, 0u, name);
+    int32_t handle = open_slot_a7948(name);
     ef_addr32 header = report_message_b3374(0x0018e56cu);
 
     dump_list_b2d04(list, e, (uint32_t)handle, header, (uint32_t)(int32_t)(int16_t)s1,
@@ -103,7 +103,7 @@ void dump_lists_to_file_b3168(ef_addr32 name, ef_addr32 list, uint32_t e, ef_add
     guest_fn_cc768(header);
     dump_point_list_b2e28((uint32_t)handle, points, (int16_t)s0, 0x0018e590u);
     dump_area_list_b31f0(list, (uint32_t)handle);
-    close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+    close_handle_a7990((uint32_t)handle);
 }
 
 /* 0xbfb88, 336 bytes. Test whether the record OBJ (byte +0xb is its side, dwords +0xf/+0x13 and +0x11/+0x15 two positions, the high words of the first pair index a cell) falls inside a box: a base size (12 or 36 wide, 12 or 24 high, depending on the side) is shifted by the bytes 0x1a364b (when 0x1a364c is set; scaled by 1/3 above 0x46 or below 0x1e) and 0x1264e2 (9 - value), in opposite directions for the two sides. HEAD (EBX) is the cell list for 0xbfb2c and B (EDX) for 0xfba6c. Returns 1 when the cell count exceeds the box width and the match count is below its height. */
@@ -236,7 +236,7 @@ void dump_state_b3084(ef_addr32 name, ef_addr32 targets, ef_addr32 mobiles, uint
                       uint32_t orientation_kind, uint32_t orientation_spread,
                       uint32_t orientation_heading)
 {
-    int32_t handle = open_slot_a7948(0u, 0u, 0u, 0u, name);
+    int32_t handle = open_slot_a7948(name);
     ef_addr32 header;
 
     print_status_lines_b1bf8((uint32_t)handle);
@@ -255,7 +255,7 @@ void dump_state_b3084(ef_addr32 name, ef_addr32 targets, ef_addr32 mobiles, uint
     header = report_message_b3374(0x0018e558u);
     dump_buffer_b3580(territory, (uint32_t)handle, header);
     guest_fn_cc768(header);
-    close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+    close_handle_a7990((uint32_t)handle);
 }
 
 /* 0xdb32c, 244 bytes. Parse one text line of the parameter file at the cursor 0x425af8 (split at LF/NUL; as in the 15 sibling readers the byte before the terminator is cleared too): scan a word plus three integers, append a suffix string, store the word value at 0x425bb8, then rotate a point by the two angles (the integers scaled from degrees by 1/360 of a full turn, 16-bit) and store the resulting words at 0x425bb2, 0x425bb4 and 0x425bb0. */
@@ -1463,8 +1463,7 @@ void draw_button_11e7c(int16_t index)
         enter_scroll_mode_c39f0(second, 0x100u, 0xc0u);
     }
     cell = ((state + EF_U8(0x00121fb6u + rec)) & 0xffu) * 29u;
-    blit_masked_cd82c(0u, 0u, 0u, 0u,
-                      EF_U16(0x00121fbau + rec), EF_U16(0x00121fb8u + rec),
+    blit_masked_cd82c(EF_U16(0x00121fbau + rec), EF_U16(0x00121fb8u + rec),
                       EF_U16(0x00121edeu + cell), EF_U16(0x00121edcu + cell),
                       EF_U16(0x00121edau + cell), EF_U16(0x00121ed8u + cell), src);
     if ((EF_S32(0x00122888u) >> 16) == 1) {
@@ -3087,7 +3086,7 @@ uint8_t centre_view_sample_39744(int16_t a, uint16_t d, int16_t b, uint16_t c)
     cy = (int16_t)half_h;
     reset_view_c4105();
     guest_fn_ce328_w((int32_t)(cx - 2), (int32_t)(cx + 2), (int32_t)(cy - 2), (int32_t)(cy + 2));
-    set_params_and_run_c4654(0u, 0u, 0u, 0u, 0u, 0u, 0xc000u);
+    set_params_and_run_c4654(0u, 0u, 0xc000u);
     EF_U32(0x000c4756u) = (uint32_t)(((uint32_t)d - 0x400u) << 16);
     EF_U32(0x000c475cu) = (uint32_t)(((int32_t)b - 0xc8) << 16);
     EF_U32(0x000c4762u) = (uint32_t)(((uint32_t)c - 0x400u) << 16);
@@ -3799,13 +3798,13 @@ uint32_t draw_tile_cross_7b3fc(int32_t x, int32_t y)
 		bx = (int16_t)EF_U16(0x001f8eb0u);
 		by = (int16_t)EF_U16(0x001f8eacu);
 		a = (int32_t)EF_U32(0x001f8ea6u) >> 16;
-		setup_rotation_args_16000c(0, 0, 0, 0, (uint32_t)a, (uint32_t)(int16_t)(by + 5),
+		setup_rotation_args_16000c((uint32_t)a, (uint32_t)(int16_t)(by + 5),
 			(uint32_t)(int16_t)(bx + 5), (uint32_t)a, (uint32_t)(int16_t)(by - 5),
 			(uint32_t)(int16_t)(bx - 5), 0xffu, 0xfu);
 		bx = (int16_t)EF_U16(0x001f8eb0u);
 		by = (int16_t)EF_U16(0x001f8eacu);
 		a = (int32_t)EF_U32(0x001f8ea6u) >> 16;
-		setup_rotation_args_16000c(0, 0, 0, 0, (uint32_t)a, (uint32_t)(int16_t)(by + 5),
+		setup_rotation_args_16000c((uint32_t)a, (uint32_t)(int16_t)(by + 5),
 			(uint32_t)(int16_t)(bx - 5), (uint32_t)a, (uint32_t)(int16_t)(by - 5),
 			(uint32_t)(int16_t)(bx + 5), 0xffu, 0xfu);
 	}
@@ -3882,16 +3881,14 @@ uint32_t draw_marker_line_7b7d8(void)
 	esi = 0x18f - ((int32_t)EF_U32(0x0042091cu) >> 11);
 	edi = (int32_t)EF_U32(0x00420914u) >> 11;
 	if (EF_U8(0x00122c52u) == 1u) {
-		setup_rotation_args_16000c(0, 0, 0, 0,
-			(uint32_t)((int32_t)EF_U32(0x0042091au) >> 16),
+		setup_rotation_args_16000c((uint32_t)((int32_t)EF_U32(0x0042091au) >> 16),
 			(uint32_t)((int32_t)EF_U32(0x00420906u) >> 16),
 			(uint32_t)((int32_t)EF_U32(0x00420912u) >> 16),
 			(uint32_t)((int32_t)EF_U32(0x00420916u) >> 16),
 			(uint32_t)((int32_t)EF_U32(0x00420902u) >> 16),
 			(uint32_t)((int32_t)EF_U32(0x0042090eu) >> 16),
 			0xffu, 0xeu);
-		setup_rotation_args_16000c(0, 0, 0, 0,
-			(uint32_t)(int32_t)(int16_t)((((0x18f - esi) * 2 + 1) << 10)),
+		setup_rotation_args_16000c((uint32_t)(int32_t)(int16_t)((((0x18f - esi) * 2 + 1) << 10)),
 			0u,
 			(uint32_t)(int32_t)(int16_t)((edi * 2 + 1) << 10),
 			(uint32_t)(int32_t)(int16_t)((((0x18f - ebx) * 2 + 1) << 10)),
@@ -3912,13 +3909,13 @@ uint32_t draw_marker_line_7b7d8(void)
 		bx = (int16_t)EF_U16(0x001f8eb0u);
 		by = (int16_t)EF_U16(0x001f8eacu);
 		a = (int32_t)EF_U32(0x001f8ea6u) >> 16;
-		setup_rotation_args_16000c(0, 0, 0, 0, (uint32_t)a, (uint32_t)(int16_t)(by + 5),
+		setup_rotation_args_16000c((uint32_t)a, (uint32_t)(int16_t)(by + 5),
 			(uint32_t)(int16_t)(bx + 5), (uint32_t)a, (uint32_t)(int16_t)(by - 5),
 			(uint32_t)(int16_t)(bx - 5), 0xffu, 0xfu);
 		bx = (int16_t)EF_U16(0x001f8eb0u);
 		by = (int16_t)EF_U16(0x001f8eacu);
 		a = (int32_t)EF_U32(0x001f8ea6u) >> 16;
-		setup_rotation_args_16000c(0, 0, 0, 0, (uint32_t)a, (uint32_t)(int16_t)(by + 5),
+		setup_rotation_args_16000c((uint32_t)a, (uint32_t)(int16_t)(by + 5),
 			(uint32_t)(int16_t)(bx - 5), (uint32_t)a, (uint32_t)(int16_t)(by - 5),
 			(uint32_t)(int16_t)(bx + 5), 0xffu, 0xfu);
 	}

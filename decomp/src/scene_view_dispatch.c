@@ -199,7 +199,7 @@ static void flyby_view(void)
 	int32_t eye[3];
 	ef_addr32 target;
 
-	set_view_shift_dc334(0u, 0u, 0u, 0u, 0xffffffffu, 0xffffffffu);
+	set_view_shift_dc334(0xffffffffu, 0xffffffffu);
 	request_scene_refresh();
 	target = FOLLOW_TARGET;
 	if (target == 0u) {

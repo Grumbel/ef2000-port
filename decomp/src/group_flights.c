@@ -277,7 +277,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 				if (v != 0xff)
 					waypoint_kind = v;
 				height_double = (double)height;
-				fill_unit_entry_84ff0(unit, ef_guest_address(position), 0, 0,
+				fill_unit_entry_84ff0(unit, ef_guest_address(position),
 					((uint32_t *)&height_double)[0], ((uint32_t *)&height_double)[1], i, waypoint_kind,
 					ef_guest_address(words));
 				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;

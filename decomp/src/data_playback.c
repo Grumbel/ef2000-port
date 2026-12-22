@@ -69,7 +69,7 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
     clear_buffer_c38a4();
     /* These helpers use only their stack inputs; their four register
      * parameters in the existing declarations are unused ABI placeholders. */
-    if ((uint16_t)compare_remapped_palette_d660c(0u, 0u, 0u, 0u, 0x00484164u) != 0u)
+    if ((uint16_t)compare_remapped_palette_d660c(0x00484164u) != 0u)
         set_black_palette_d65e8();
     read_data_block_eaaf4();
     EF_U32(0x00484150u) = seek_context_9cee8(0u, EF_U32(0x00160644u));
@@ -81,10 +81,10 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
     if (EF_U16(0x00484464u) != 0u)
         unpack_planes_c38cc(0u, 0u, 0u, 0u, 0x00464580u);
     else
-        decode_planes_10dfec(0u, 0u, 0u, 0u, EF_U32(0x0048415cu), 0x00464580u);
+        decode_planes_10dfec(EF_U32(0x0048415cu), 0x00464580u);
 
     if (guest_strcmp(option[5], 0x001915a8u) != 0 ||
-        (uint16_t)compare_remapped_palette_d660c(0u, 0u, 0u, 0u, 0x00484164u) != 0u) {
+        (uint16_t)compare_remapped_palette_d660c(0x00484164u) != 0u) {
         toggle_page_dc250();
         call_e9a24_c386c();
         toggle_page_dc250();

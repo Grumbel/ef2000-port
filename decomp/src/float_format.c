@@ -62,7 +62,7 @@ char *convert_double_digits_120560(double value, int32_t ndigits, int32_t *dec,
             *sign = -1;
             ((uint8_t *)&value)[7] ^= 0x80u;
         }
-        frexp_120a60(0u, 0u, 0u, 0u, value, ef_guest_address(dec));
+        frexp_120a60(value, ef_guest_address(dec));
         /* Binary to decimal exponent: |e| * 3 / 10, rounded. */
         estimate = *dec;
         if (estimate < 0)
@@ -184,7 +184,7 @@ char *format_float_field_11d3f0(char *out, const double *value, int32_t precisio
     }
     scaled = *value;
     if (!is_zero_double(&scaled) && mode != EXPONENT_FORMAT && scale != 0)
-        scaled = scale_by_table_ebee4(0u, 0u, 0u, 0u, scaled, scale);
+        scaled = scale_by_table_ebee4(scaled, scale);
     convert_double_digits_120560(scaled, ndigits, &dec, &sign, mode, digits);
     cursor = out;
     if (sign != 0)

@@ -165,7 +165,7 @@ void move_flight_2ced4(int16_t index, double dt)
 		set_f64_bits(flight + FLIGHT_SPEED, 0x407f4000u); /* 500.0 */
 
 	EF_F64(flight + FLIGHT_FUEL) = EF_F64(flight + FLIGHT_FUEL) -
-	                               record_term_2ccf0((uint32_t)(int32_t)index, EF_U8(flight + FLIGHT_TYPE), 0u, 0u,
+	                               record_term_2ccf0((uint32_t)(int32_t)index, EF_U8(flight + FLIGHT_TYPE),
 	                                                 EF_F64(flight + FLIGHT_ALTITUDE),
 	                                                 EF_F64(flight + FLIGHT_SPEED)) *
 	                                   dt;

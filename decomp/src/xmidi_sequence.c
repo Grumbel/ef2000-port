@@ -100,7 +100,7 @@ int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number)
     if (seq == 0)
         return 0;
     EF_U32(seq + SEQ_STATUS) = SEQ_DONE;
-    chunk = find_chunk_111f84(0, 0, 0, 0, file, number);
+    chunk = find_chunk_111f84(file, number);
     if (chunk == 0) {
         set_ail_error(0x00195554u); /* "Invalid XMIDI sequence\n" */
         return 0;
@@ -129,7 +129,7 @@ int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number)
     EF_U32(seq + SEQ_BEAT_CALLBACK) = 0;
     EF_U32(seq + SEQ_END_CALLBACK) = 0;
     EF_U32(seq + SEQ_LOOPS) = 1;
-    reset_table_record_and_link_112bbc(0, 0, 0, 0, seq);
+    reset_table_record_and_link_112bbc(seq);
     EF_U32(seq + SEQ_VOLUME_PERIOD) = 0;
     EF_U32(seq + SEQ_VOLUME_ACCUM) = 0;
     EF_U32(seq + SEQ_TEMPO) = 100;
@@ -163,7 +163,7 @@ int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number)
     }
     state = EF_U32(seq + SEQ_DRIVER);
     EF_U32(state + MDI_LOCKED) += 1u;
-    send_pending_count_message_111df0(0, 0, 0, 0, EF_U32(seq + SEQ_DRIVER));
+    send_pending_count_message_111df0(EF_U32(seq + SEQ_DRIVER));
     guest_memmove_109e6f(EF_U32(EF_U32(seq + SEQ_DRIVER) + MDI_BUFFER) + 0x100u, TIMB_COPY, TIMB_COPY_SIZE);
     guest_fn_101f88(EF_U32(EF_U32(seq + SEQ_DRIVER) + MDI_DRIVER), AIL_INSTALL_TIMBRES, 0,
                     ef_guest_address(regs));

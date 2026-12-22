@@ -142,7 +142,7 @@ static double stack_double(uint32_t low, uint32_t high)
 /* 0xc4654 takes three stack angles, the first at [ESP+4]. */
 void configure_scene_angles(int16_t z, int16_t y, int16_t x)
 {
-    set_params_and_run_c4654(0, 0, 0, 0, (uint32_t)(int32_t)z, (uint32_t)(int32_t)y,
+    set_params_and_run_c4654((uint32_t)(int32_t)z, (uint32_t)(int32_t)y,
                              (uint32_t)(int32_t)x);
 }
 /* Calls through the parser allocation hook at 0x121ebc (0xe744 or 0xe764);
@@ -154,7 +154,7 @@ ef_addr32 guest_allocate_parser_text(uint32_t bytes, ef_addr32 source)
 }
 void guest_fatal_arg3(ef_addr32 format, uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00132a74u); }
 void guest_fn_103778(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x00103778u); }
-void guest_fn_1068b8(uint32_t a) { deactivate_record_1068b8(0, 0, 0, 0, a); }
+void guest_fn_1068b8(uint32_t a) { deactivate_record_1068b8(a); }
 /* 0x106b0 reads AX, EDX, ECX and the stack byte; EBX is overwritten. */
 void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s)
 {
@@ -208,21 +208,14 @@ double guest_fn_a4470(double value)
 {
     if (value >= 0.0)
         return sqrt(value);
-    return math_error_edb2d(0u, 0u, 0u, 0u, value, 3u);
+    return math_error_edb2d(value, 3u);
 }
 void guest_fn_a7a1c(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x000a7a1cu); }
-void guest_fn_c4654(uint32_t a, uint32_t b, uint32_t c) { set_params_and_run_c4654(0, 0, 0, 0, a, b, c); }
-/* 0xe3ad0 pushes 0x1590a8, 0x1590ac, 0x1590b0: they arrive here as B, C, D
- * and reach 0xc4654 in reverse order. */
-void guest_fn_c4654_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
-{
-    (void)a;
-    set_params_and_run_c4654(0, 0, 0, 0, d, c, b);
-}
+void guest_fn_c4654(uint32_t a, uint32_t b, uint32_t c) { set_params_and_run_c4654(a, b, c); }
 void guest_fn_dc280_x(uint32_t a, uint32_t i) { (void)a; (void)i; cycle_page_dc280(); }
 void guest_fn_dc2c0_x(uint32_t a, uint32_t i) { (void)a; (void)i; clear_buffer_dc2c0(); }
 /* Stores the viewport into the immediates of the span code at 0xdc5xx. */
-void guest_fn_dc71b_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e) { patch_span_dc71b(0, 0, 0, 0, a, b, c, d, e); }
+void guest_fn_dc71b_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e) { patch_span_dc71b(a, b, c, d, e); }
 /* 0xdcb96 natively: exp(x) with the original thresholds; arguments at or
  * below the lower limit (and NaN) give 0, overflow stays a boundary. */
 double guest_fn_dcb96_x(double x)
@@ -244,7 +237,7 @@ void guest_fn_e7a7c_x(void)
 {
     build_rotation_matrix_e7a7c(EF_U32(0x001590a8u), EF_U32(0x001590acu), EF_U32(0x001590b0u));
 }
-void guest_fn_e9b38_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4) { rotate_add_words_e9b38(0, 0, 0, 0, s0, s1, s2, s3, s4); }
+void guest_fn_e9b38_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4) { rotate_add_words_e9b38(s0, s1, s2, s3, s4); }
 void guest_fn_e9e7c_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
 { euler_to_matrix_e9e7c(obj, native_pair_double(s0, s1), native_pair_double(s2, s3), native_pair_double(s4, s5)); }
 float int_vector_length_ea884(ef_addr32 vec);
@@ -259,23 +252,23 @@ uint32_t guest_tail_f8248(uint32_t a) { (void)a; return elapsed_centiseconds(); 
 void read_tactical_indicator_callback(void) { guest_callptr0_x(EF_U32(0x0015bab8u)); }
 void report_buffer_capacity_exceeded(ef_addr32 message) { native_menu_boundary(0x00132a74u); }
 void guest_fn_2a1fc(int32_t a, uint32_t b) { native_menu_boundary(0x0002a1fcu); }
-void guest_fn_dc519_x(uint32_t first, uint32_t second) { patch_rotation_immediates_dc519(0, 0, 0, 0, first, second); }
+void guest_fn_dc519_x(uint32_t first, uint32_t second) { patch_rotation_immediates_dc519(first, second); }
 void draw_debug_counters_404bc(void) { native_menu_boundary(0x000404bcu); }
 /* Batch 087's name for sscanf with one guest output address. */
 uint32_t environment_scan_value_087(ef_addr32 source, ef_addr32 format, ef_addr32 output)
 {
     return (uint32_t)guest_fn_df26f_x(source, format, output);
 }
-void guest_set_scale_pair_x(uint32_t value) { set_scale_pair_c486c(0, 0, 0, 0, value); }
+void guest_set_scale_pair_x(uint32_t value) { set_scale_pair_c486c(value); }
 void guest_fn_d86e0_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { (void)c; (void)d; draw_horizon_d86e0(a, b); }
-void guest_fn_dc334_s(uint32_t a, uint32_t b) { set_view_shift_dc334(0u, 0u, 0u, 0u, a, b); }
+void guest_fn_dc334_s(uint32_t a, uint32_t b) { set_view_shift_dc334(a, b); }
 void guest_fn_5c7dc_w(uint32_t a) { (void)a; refresh_map_label_5c7dc(); }
 void EF_CDECL guest_fn_a4342_plain(ef_addr32 destination, ef_addr32 format) { native_menu_boundary(0x000a4342u); }
-void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch) { direction_vector_88fb4(out, 0u, 0u, 0u, heading, pitch); }
-void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out) { rotation_matrix_88e98(0u, 0u, 0u, 0u, heading, pitch, bank, out); }
+void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch) { direction_vector_88fb4(out, heading, pitch); }
+void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out) { rotation_matrix_88e98(heading, pitch, bank, out); }
 void guest_after_scalar_adjust(ef_addr32 record) { recalculate_object_temporarily(record); }
 void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed) { store_scaled_angles_88ddc(out, pitch, heading, speed); }
-double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent) { return scale_by_table_ebee4(0u, 0u, 0u, 0u, native_pair_double(low, high), exponent); }
+double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent) { return scale_by_table_ebee4(native_pair_double(low, high), exponent); }
 /* END GENERATED */
 
 /* 0xcc6c0, cdecl (SIZE, FMT, ...): allocate SIZE zeroed bytes (0xc3f70,

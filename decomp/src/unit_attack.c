@@ -101,7 +101,7 @@ void unit_attack_tick_29b14(int32_t index)
     subtract_scene_vectors(ef_guest_address(line_of_sight), ef_guest_address(target_position),
                            ef_guest_address(unit_position));
     normalize_vector_b4424(ef_guest_address(normalized), ef_guest_address(line_of_sight));
-    direction_vector_88fb4(ef_guest_address(heading), 0u, 0u, 0u, yaw, pitch);
+    direction_vector_88fb4(ef_guest_address(heading), yaw, pitch);
     angle = angle_between_88ff8(ef_guest_address(line_of_sight), ef_guest_address(heading));
     if (object_uses_secondary_grid((int16_t)index) != 0u) {
         if (EF_U8(target + TARGET_KIND) == KIND_AIRCRAFT)

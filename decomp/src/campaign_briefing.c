@@ -560,7 +560,7 @@ void draw_target_zoom_b69c(void)
 		CAMERA_Y = STILL_CAMERA_Y;
 		CAMERA_Z = 0;
 		CAMERA_Z_WORD = 0;
-		set_params_and_run_c4654(0u, 0u, 0u, 0u, 0u, (uint32_t)(int32_t)angle, 0xbffbu);
+		set_params_and_run_c4654(0u, (uint32_t)(int32_t)angle, 0xbffbu);
 		render_target();
 		return;
 	}
@@ -570,7 +570,7 @@ void draw_target_zoom_b69c(void)
 		CAMERA_Z = (uint32_t)(int32_t)z << 16;
 		CAMERA_Z_WORD = (uint16_t)z;
 		CAMERA_Y = (uint32_t)(EF_S16(target + TARGET_OBJECT_Y) - 0x15e) << 16;
-		set_params_and_run_c4654(0u, 0u, 0u, 0u, 0u, (uint32_t)(int32_t)angle, 0xbffbu);
+		set_params_and_run_c4654(0u, (uint32_t)(int32_t)angle, 0xbffbu);
 		render_target();
 		cx = (int16_t)(cx + 0x8a);
 		cy = (int16_t)(cy + 0x8d);
@@ -581,7 +581,7 @@ void draw_target_zoom_b69c(void)
 
 	rotate_offset_shift_c8d10((uint32_t)(int32_t)x, (uint32_t)(int32_t)EF_S16(target + TARGET_OBJECT_Y),
 	                          (uint32_t)(int32_t)z, 0x6804u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), (uint32_t)-120);
-	set_params_and_run_c4654(0u, 0u, 0u, 0u, 0u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), 0xe802u);
+	set_params_and_run_c4654(0u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), 0xe802u);
 	EF_U8(ZOOM_TURN + 1u) += 2u;
 	render_target();
 	cx = (int16_t)(cx + 0x84);

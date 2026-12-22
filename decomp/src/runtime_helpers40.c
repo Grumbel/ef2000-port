@@ -8,23 +8,21 @@
 /* Sound object teardown, controller reset and stream refill. */
 
 /* 0x117aa2, 44 bytes. Zero the buffer at +0x50 (length at +0x4c) of a record (cdecl, record on the stack). */
-void clear_buffer_117aa2(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void clear_buffer_117aa2(ef_addr32 rec)
 {
     uint32_t i;
     uint32_t length = EF_U32(rec + 0x4cu);
     ef_addr32 buf = EF_U32(rec + 0x50u);
-    (void)u0; (void)u1; (void)u2; (void)u3;
     for (i = 0; i < length; i++)
         EF_U8(buf + i) = 0;
 }
 
 /* 0x105da0, 149 bytes. Destroy a sound object: if it was started, stop it, clear its buffer, run 0x117a0f twice, trace 0xa; then trace its field 0xc, free the channel table (count at +0x60, 0x894 bytes each), the buffer and the 0x8c-byte record (cdecl, record on the stack). */
-void destroy_sound_object_105da0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void destroy_sound_object_105da0(ef_addr32 rec)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_U32(rec + 0x54u) != 0) {
         stop_object_105334(rec);
-        clear_buffer_117aa2(0, 0, 0, 0, rec);
+        clear_buffer_117aa2(rec);
         convert_dig_output_buffer_117a0f(rec, 0);
         convert_dig_output_buffer_117a0f(rec, 1);
         trace_call_101ff4(0xa);
@@ -37,11 +35,10 @@ void destroy_sound_object_105da0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t
 }
 
 /* 0x114058, 171 bytes. Reset the controllers of a state-4 sound record: set state 8, run 0x112808, then for each of its 16 channels send controller 0x40 / 0x70 (control change) events and clear or retrigger the per-channel entries whose values are 0x40 or more (cdecl, record on the stack). */
-void reset_controllers_114058(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void reset_controllers_114058(ef_addr32 rec)
 {
     ef_addr32 p;
     ef_addr32 owner;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (rec == 0 || EF_U32(rec + 4u) != 4u)
         return;
     EF_U32(rec + 4u) = 8;
@@ -50,11 +47,11 @@ void reset_controllers_114058(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3
     for (p = rec; p != rec + 0x40u; p += 4u) {
         uint32_t channel = EF_U32(p + 0x94u);
         if (EF_S32(p + 0x454u) >= 0x40)
-            append_midi_event_111e40(0, 0, 0, 0, owner, channel | 0xb0u, 0x40u, 0);
+            append_midi_event_111e40(owner, channel | 0xb0u, 0x40u, 0);
         if (EF_S32(p + 0x1d4u) >= 0x40)
             EF_U32(owner + channel * 4u + 0x20u) = 0;
         if (EF_S32(p + 0x254u) >= 0x40)
-            append_midi_event_111e40(0, 0, 0, 0, owner, channel | 0xb0u, 0x70u, 0);
+            append_midi_event_111e40(owner, channel | 0xb0u, 0x70u, 0);
         if (EF_S32(p + 0x194u) >= 0x40)
             trace_call_103b5c(owner, channel + 1u);
     }
@@ -102,12 +99,11 @@ int32_t stream_refill_10f1bf(ef_addr32 stream)
 }
 
 /* 0x11402c, 42 bytes. Start a record that is not yet state 1: trace-call it, reset its table record and link, and set state 4 (cdecl, record on the stack). */
-void start_record_11402c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void start_record_11402c(ef_addr32 rec)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (rec != 0 && EF_U32(rec + 4u) != 1u) {
         trace_call_103148(rec);
-        reset_table_record_and_link_112bbc(0, 0, 0, 0, rec);
+        reset_table_record_and_link_112bbc(rec);
         EF_U32(rec + 4u) = 4;
     }
 }
@@ -209,7 +205,7 @@ static void stop_midi_channel_notes(ef_addr32 driver, uint32_t index)
     ef_addr32 sequence;
     uint32_t remaining;
 
-    append_midi_event_111e40(0, 0, 0, 0, driver, index | 0xb0u, 0x40u, 0);
+    append_midi_event_111e40(driver, index | 0xb0u, 0x40u, 0);
 
     sequence = EF_U32(driver + 0x18u);
     for (remaining = EF_U32(driver + 0x1cu); remaining != 0; --remaining) {
@@ -337,7 +333,7 @@ void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
         if (g_dig_service_buffer_index != -1 &&
             (uint32_t)g_dig_service_buffer_index != EF_U32(state + 0x38u)) {
             EF_U32(state + 0x38u) = (uint32_t)g_dig_service_buffer_index;
-            clear_buffer_117aa2(0, 0, 0, 0, state);
+            clear_buffer_117aa2(state);
 
             state = g_dig_service_driver;
             g_dig_service_mixed_samples = 0;
@@ -377,6 +373,6 @@ void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
         }
     }
     if (g_dig_service_irq_enabled != 0)
-        forward_to_1111e5_101f78(0, 0, 0, 0, g_dig_service_irq_state);
+        forward_to_1111e5_101f78(g_dig_service_irq_state);
     g_dig_service_active = 0;
 }

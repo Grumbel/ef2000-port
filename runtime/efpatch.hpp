@@ -33,8 +33,8 @@ inline uint32_t patch_u32(const std::vector<uint8_t>& blob, size_t& at) {
 inline void validate_patch_writes(const std::vector<PatchWrite>& writes,
                                   size_t original_size, size_t address_limit = 0) {
     if (!address_limit) address_limit = original_size;
-    if (writes.empty() || writes.size() > 4096)
-        throw std::runtime_error("EFPATCH1 must contain 1..4096 writes");
+    if (writes.empty() || writes.size() > 8192)
+        throw std::runtime_error("EFPATCH1 must contain 1..8192 writes");
     size_t total = 0;
     std::vector<std::pair<size_t, size_t>> intervals;
     for (const auto& write : writes) {
@@ -63,7 +63,7 @@ inline std::vector<PatchWrite> decode_efpatch(
         throw std::runtime_error("EFPATCH1 belongs to a different original payload");
     size_t cursor = 40;
     const auto count = patch_u32(blob, cursor);
-    if (count == 0 || count > 4096)
+    if (count == 0 || count > 8192)
         throw std::runtime_error("invalid EFPATCH1 write count");
     std::vector<PatchWrite> writes;
     writes.reserve(count);

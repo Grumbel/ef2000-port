@@ -22,7 +22,7 @@ void hiscore_generate_defaults_4050(void)
 {
     int16_t row;
 
-    set_patch_dword_a45e4(0u, 0u, 0u, 0u, get_time_seconds_a4574(0u));  /* srand(time(0)) */
+    set_patch_dword_a45e4(get_time_seconds_a4574(0u));  /* srand(time(0)) */
     for (row = 0; row < HISCORE_ROWS; ++row) {
         int16_t name = (int16_t)((uint16_t)half_word_9c960() % HISCORE_NAME_POOL);
 
@@ -108,16 +108,16 @@ uint8_t hiscore_load_41fc(void)
         hiscore_generate_defaults_4050();
         return 0u;
     }
-    handle = open_slot_a7900(0u, 0u, 0u, 0u, HISCORE_FILE_NAME);
+    handle = open_slot_a7900(HISCORE_FILE_NAME);
     if (handle == -1) {
         hiscore_generate_defaults_4050();
         return 0u;
     }
-    read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(checksum),
+    read_handle_a79d4((uint32_t)handle, sizeof(checksum),
                       ef_guest_address(&checksum));
-    read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(g_hiscore_table),
+    read_handle_a79d4((uint32_t)handle, sizeof(g_hiscore_table),
                       ef_guest_address(g_hiscore_table));
-    close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+    close_handle_a7990((uint32_t)handle);
     if (checksum != hiscore_checksum())
         hiscore_generate_defaults_4050();
     hiscore_refresh_display_40dc(0u);
@@ -129,16 +129,16 @@ uint8_t hiscore_load_41fc(void)
 uint8_t hiscore_save_42a4(void)
 {
     uint32_t checksum = 0u;
-    int32_t handle = open_slot_a7948(0u, 0u, 0u, 0u, HISCORE_FILE_NAME);
+    int32_t handle = open_slot_a7948(HISCORE_FILE_NAME);
 
     if (handle == -1)
         return 0u;
     checksum = hiscore_checksum();
-    write_handle_a7a1c(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(checksum),
+    write_handle_a7a1c((uint32_t)handle, sizeof(checksum),
                        ef_guest_address(&checksum));
-    write_handle_a7a1c(0u, 0u, 0u, 0u, (uint32_t)handle, sizeof(g_hiscore_table),
+    write_handle_a7a1c((uint32_t)handle, sizeof(g_hiscore_table),
                        ef_guest_address(g_hiscore_table));
-    close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+    close_handle_a7990((uint32_t)handle);
     return 1u;
 }
 

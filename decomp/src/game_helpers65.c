@@ -57,7 +57,7 @@ uint8_t reload_halfword_table_e3ad0(void)
             EF_U16(0x0014ae58u + (uint32_t)i * 2u) =
                 load_shape_de864(EF_U32(EF_U32(0x00429228u) + (uint32_t)(int32_t)(int16_t)r * 4u));
         }
-        guest_fn_c4654_w(0, EF_U32(0x001590a8u), EF_U32(0x001590acu), EF_U32(0x001590b0u));
+        set_params_and_run_c4654(EF_U32(0x001590b0u), EF_U32(0x001590acu), EF_U32(0x001590a8u));
         EF_U16(0x0015f900u) = (uint16_t)(EF_U16(0x0015f900u) - 1);
     }
     return EF_U16(0x0015f900u) != 0;

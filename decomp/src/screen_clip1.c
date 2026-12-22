@@ -47,7 +47,7 @@ void draw_clipped_c92e4(uint32_t x, uint32_t y, uint32_t w, uint32_t h, uint32_t
         return;
     if (sy + (int32_t)(int16_t)h > (int32_t)EF_U32(0x0015b748u))
         return;
-    copy_rows_eb174(x, y, w, h, x & 0xffffu, y & 0xffffu, w & 0xffffu, h & 0xffffu,
+    copy_rows_eb174(x & 0xffffu, y & 0xffffu, w & 0xffffu, h & 0xffffu,
                      s0 & 0xffffu, s1 & 0xffffu, s2 & 0xffffu, s3);
 }
 

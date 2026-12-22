@@ -89,32 +89,20 @@ ef_addr32 apply_to_widget_a75b4(ef_addr32 root, ef_addr32 name, uint32_t value)
 }
 
 /* 0xa7ab4, 18 bytes. Seek a handle to its start. */
-uint32_t seek_start_a7ab4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b)
+uint32_t seek_start_a7ab4(uint32_t stack_a, uint32_t stack_b)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     return guest_fn_a7a64_r(stack_b, 0, stack_a);
 }
 
 /* 0xa7ac8, 21 bytes. Seek a handle relative to the current position. */
-uint32_t seek_current_a7ac8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b)
+uint32_t seek_current_a7ac8(uint32_t stack_a, uint32_t stack_b)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     return guest_fn_a7a64_r(stack_b, 1, stack_a);
 }
 
 /* 0xa7ae0, 21 bytes. Seek a handle to its end (returns the size). */
-uint32_t seek_end_a7ae0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b)
+uint32_t seek_end_a7ae0(uint32_t stack_a, uint32_t stack_b)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     return guest_fn_a7a64_r(stack_b, 2, stack_a);
 }
 
@@ -292,47 +280,31 @@ uint32_t return_zero_1105c3(void)
 }
 
 /* 0x1105d0, 3 bytes. Stub that discards three stack arguments. */
-void discard_three_1105d0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b,
+void discard_three_1105d0(uint32_t stack_a, uint32_t stack_b,
                           uint32_t stack_c)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     (void)stack_a;
     (void)stack_b;
     (void)stack_c;
 }
 
 /* 0x1105d4, 3 bytes. Stub that discards two stack arguments. */
-void discard_two_1105d4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_a, uint32_t stack_b)
+void discard_two_1105d4(uint32_t stack_a, uint32_t stack_b)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     (void)stack_a;
     (void)stack_b;
 }
 
 /* 0x1115f0, 10 bytes. Upper three bytes of a dword. */
-uint32_t dword_shr8_1115f0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 stack_ptr)
+uint32_t dword_shr8_1115f0(ef_addr32 stack_ptr)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     return EF_U32(stack_ptr) >> 8;
 }
 
 /* 0x1141a0, 16 bytes. Store a value at +0x2c of a record when the record exists. */
-void set_record_field_1141a0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 stack_record,
+void set_record_field_1141a0(ef_addr32 stack_record,
                              uint32_t stack_value)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     if (stack_record != 0)
         EF_U32(stack_record + 0x2cu) = stack_value;
 }
@@ -385,12 +357,8 @@ void enable_interrupts_11f2d5(void)
 }
 
 /* 0x16010e, 20 bytes. Signed word at +0x10 of the record found by id. */
-int32_t record_word_16010e(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_id)
+int32_t record_word_16010e(uint32_t stack_id)
 {
-    (void)u0;
-    (void)u1;
-    (void)u2;
-    (void)u3;
     ef_addr32 record = guest_fn_b3f58_id(stack_id);
 
     return EF_S16(record + 0x10u);

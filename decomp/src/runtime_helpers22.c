@@ -33,11 +33,10 @@ ef_addr32 find_widget_checked_a78bc(ef_addr32 root, ef_addr32 name)
 }
 
 /* 0xa7990, 65 bytes. Close a handle (100..105) and clear its slot. */
-void close_handle_a7990(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_handle)
+void close_handle_a7990(uint32_t stack_handle)
 {
     uint32_t index = stack_handle;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if ((int32_t)index < 0x64 || (int32_t)index > 0x69 || EF_U32(0x00137014u + index * 4u) == 0)
         ui_report_missing_record(0x0018d534u);
     guest_fn_bc421(EF_U32(0x00137014u + index * 4u));
@@ -45,10 +44,8 @@ void close_handle_a7990(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint
 }
 
 /* 0xa79d4, 69 bytes. Read from a handle (100..105). */
-uint32_t read_handle_a79d4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                           uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer)
+uint32_t read_handle_a79d4(uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if ((int32_t)stack_handle < 0x64 || (int32_t)stack_handle > 0x69
         || EF_U32(0x00137014u + stack_handle * 4u) == 0)
         ui_report_missing_record(0x0018d534u);
@@ -56,10 +53,8 @@ uint32_t read_handle_a79d4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
 }
 
 /* 0xa7a1c, 69 bytes. Write to a handle (100..105). */
-uint32_t write_handle_a7a1c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3,
-                            uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer)
+uint32_t write_handle_a7a1c(uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if ((int32_t)stack_handle < 0x64 || (int32_t)stack_handle > 0x69
         || EF_U32(0x00137014u + stack_handle * 4u) == 0)
         ui_report_missing_record(0x0018d534u);
@@ -122,11 +117,11 @@ uint8_t write_whole_file_b3d00(ef_addr32 name, uint32_t buffer, uint32_t count)
     uint32_t handle = guest_fn_a7948(name);
 
     if (handle != 0xffffffffu) {
-        if (write_handle_a7a1c(0, 0, 0, 0, handle, count, buffer) == count) {
-            close_handle_a7990(0, 0, 0, 0, handle);
+        if (write_handle_a7a1c(handle, count, buffer) == count) {
+            close_handle_a7990(handle);
             return 0;
         }
-        close_handle_a7990(0, 0, 0, 0, handle);
+        close_handle_a7990(handle);
         guest_fatal_arg(0x0018e734u, name);
     }
     guest_fatal_arg(0x0018e748u, name);

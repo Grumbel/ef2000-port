@@ -8,13 +8,12 @@
 /* Record initialisers. */
 
 /* 0x112b1c, 158 bytes. Reset a table record: clear the slots, fill the index tables with -1 and set defaults. */
-void reset_table_record_112b1c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 stack_rec)
+void reset_table_record_112b1c(ef_addr32 stack_rec)
 {
     uint32_t i;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     for (i = 0; i < 16; i++)
-        EF_U32(stack_rec + 0x94u + i * 4u) = 0;
+        EF_U32(stack_rec + 0x94u + i * 4u) = i; /* identity channel map */
     guest_fn_b3fb0(stack_rec + 0xd4u, 0xffffffffu, 0x480u);
     for (i = 1; i <= 4; i++)
         EF_U32(stack_rec + i * 4u + 0x80u) = 0xffffffffu;

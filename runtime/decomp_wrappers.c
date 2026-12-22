@@ -58,7 +58,7 @@ uint32_t guest_tail_7a290(uint32_t a) { (void)a; return low_byte_7a290(); }
 
 void guest_fn_cde00_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
-    draw_table_sprite_cde00(0u, 0u, 0u, 0u, a, b, c, d);
+    draw_table_sprite_cde00(a, b, c, d);
 }
 
 void guest_fn_c8ccc_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4)
@@ -364,7 +364,7 @@ void guest_fn_d0ebc(ef_addr32 a0, uint32_t a1) { update_scene_angle_first(a0, a1
 uint16_t guest_fn_d13ac_w(ef_addr32 a0) { return angle_d13ac(a0); }
 void guest_fn_d1e50(uint32_t a0) { switch_display_mode_d1e50(a0); }
 void guest_fn_d605c_x(uint32_t a0, uint32_t a1, uint32_t a2) { forward_trace_call_d605c(a0, a1, a2); }
-void guest_fn_d6340_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6) { build_curve_tables_d6340(a0, a1, a2, a3, a4, a5, a6); }
+void guest_fn_d6340_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6) { (void)a0; (void)a1; (void)a2; (void)a3; build_curve_tables_d6340(a4, a5, a6); }
 uint32_t guest_fn_d771c(uint32_t a0) { return get_high_word_d771c(a0); }
 uint64_t guest_fn_d9b30_w(void) { return probe_service_d9b30(); }
 void guest_fn_d9ba0_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { (void)query_device_d9ba0(a0, a1, a2, a3, a4, a5); }
@@ -578,7 +578,7 @@ uint32_t guest_fn_ec0ec(uint32_t a0, uint32_t a1) { return compare_names_ec0ec(a
 uint8_t guest_fn_6ae30_x(int32_t a0) { return indexed_object_has_grid_link(a0); }
 uint8_t guest_fn_6e320_w(uint32_t a0, uint32_t a1) { return forward_table_entry_6e320(a0, a1); }
 uint32_t guest_fn_6e390(uint32_t a0, uint32_t a1) { return apply_step_6e390(a0, a1); }
-void guest_fn_6eaf4_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, double a4) { compute_turn_rate_6eaf4(a0, a1, a2, a3, a4); }
+void guest_fn_6eaf4_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, double a4) { (void)a0; (void)a1; (void)a2; (void)a3; compute_turn_rate_6eaf4(a4); }
 void guest_fn_73c38(int32_t a0) { hail_next_unit_73c38(a0); }
 void guest_fn_73d1c(int32_t a0) { clear_unit_flag_73d1c(a0); }
 void guest_fn_76f58(ef_addr32 a0, ef_addr32 a1) { report_formation_76f58(a0, a1); }
@@ -705,7 +705,7 @@ void guest_fn_3efa8_x(void) { draw_flight_model_page_3efa8(); }
 void guest_fn_11820_x(void) { check_mission_goals_11820(); }
 double guest_fn_2ccf0_flight(int16_t index, uint8_t aircraft, double a, double b)
 {
-    return record_term_2ccf0((uint16_t)index, aircraft, 0, 0, a, b);
+    return record_term_2ccf0((uint16_t)index, aircraft, a, b);
 }
 void guest_fn_b8cf8_x(uint32_t rec, uint32_t d, uint32_t b, uint32_t c, uint32_t s0,
                       uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
@@ -779,7 +779,7 @@ uint32_t guest_fn_440f4_e(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t
  * unused entry registers first. */
 void guest_mode_36_hook(uint32_t first, uint32_t second)
 {
-    set_view_shift_dc334(0u, 0u, 0u, 0u, first, second);
+    set_view_shift_dc334(first, second);
 }
 
 uint32_t guest_fn_106708_t(uint32_t sample) { return get_state_106708(sample); }
@@ -802,7 +802,7 @@ void guest_fn_35de0_x(uint32_t low, uint32_t high)
     double scale;
 
     memcpy(&scale, &bits, sizeof(scale));
-    rescale_dialog_widgets_35de0(0u, 0u, 0u, 0u, scale);
+    rescale_dialog_widgets_35de0(scale);
 }
 
 double guest_fn_9d55d(ef_addr32 text, ef_addr32 end)

@@ -26,13 +26,13 @@ uint8_t load_archive_entry_eba64(ef_addr32 name, ef_addr32 dest, ef_addr32 conte
     if (archive->header_tag == EF_ARCHIVE_TAG_RJ) {
         ef_addr32 packed = archive->header_unpacked_size + 0x10u + dest - size;
 
-        read_handle_a79d4(0u, 0u, 0u, 0u, archive->handle, size, packed);
+        read_handle_a79d4(archive->handle, size, packed);
         guest_fn_f9ee0_x(dest, packed);
     } else if (archive->header_tag == EF_ARCHIVE_TAG_RA) {
         return (uint8_t)guest_fn_fa02c_x(archive->handle, dest);
     } else {
-        seek_start_a7ab4(0u, 0u, 0u, 0u, archive->handle, entry->position);
-        read_handle_a79d4(0u, 0u, 0u, 0u, archive->handle, size, dest);
+        seek_start_a7ab4(archive->handle, entry->position);
+        read_handle_a79d4(archive->handle, size, dest);
     }
     return 1u;
 }

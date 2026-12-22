@@ -116,7 +116,7 @@ void draw_window_background_e4c9c(ef_addr32 win)
 		return;
 	}
 	if (EF_U32(win + WIN_ZOOM + 4u) == 0x3ff00000u && EF_U32(win + WIN_ZOOM) == 0u) {
-		copy_rows_to_screen_eb0b0(0u, 0u, 0u, 0u, (uint16_t)x, (uint16_t)y, (uint16_t)width,
+		copy_rows_to_screen_eb0b0((uint16_t)x, (uint16_t)y, (uint16_t)width,
 		                          (uint16_t)height, stride, src);
 		return;
 	}

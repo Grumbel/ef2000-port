@@ -32,12 +32,11 @@ uint32_t attach_buffer_117ed4(ef_addr32 obj, ef_addr32 holder, uint16_t size)
 }
 
 /* 0x1142cc, 75 bytes. When the value at the argument changes, resend the channel volumes of every active (state 4) channel of the player. */
-void refresh_player_channels_1142cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 player, uint32_t value)
+void refresh_player_channels_1142cc(ef_addr32 player, uint32_t value)
 {
     uint32_t count;
     ef_addr32 ch;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (value == EF_U32(player + 0x1b0u))
         return;
     count = EF_U32(player + 0x1cu);
@@ -46,7 +45,7 @@ void refresh_player_channels_1142cc(uint32_t u0, uint32_t u1, uint32_t u2, uint3
     ch = EF_U32(player + 0x18u);
     while (count != 0) {
         if (EF_U32(ch + 4u) == 4)
-            send_channel_volumes_112bd8(0, 0, 0, 0, ch);
+            send_channel_volumes_112bd8(ch);
         count--;
         ch += 0x718u;
     }

@@ -65,7 +65,7 @@ static uint32_t real_to_linear(uint32_t pointer)
 
 static void reset_output(ef_addr32 state)
 {
-    clear_buffer_117aa2(0, 0, 0, 0, state);
+    clear_buffer_117aa2(state);
     convert_dig_output_buffer_117a0f(state, 0);
     convert_dig_output_buffer_117a0f(state, 1);
 }

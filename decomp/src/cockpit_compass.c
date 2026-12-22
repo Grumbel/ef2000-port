@@ -64,7 +64,7 @@ void draw_compass_38ce4(int32_t heading, int32_t tape)
     if (target == 0u)
         return;
     enter_scroll_mode_c39f0(target, 0x100u, 0xc0u);
-    blit_masked_cd82c(0u, 0u, 0u, 0u, 0x77u, 0x52u, 0x1au, 0x1au, 0xa4u, 0x63u, face);
+    blit_masked_cd82c(0x77u, 0x52u, 0x1au, 0x1au, 0xa4u, 0x63u, face);
     compass_needle(12u, (uint16_t)tape);
     compass_needle(2u, angle);
     store_four_dwords_17cf9c(0u, EF_U32(0x0015b744u) - 1u, 0u, EF_U32(0x0015b748u) - 1u);
@@ -89,7 +89,7 @@ void draw_climb_ladder_390a4(int32_t climb)
     enter_scroll_mode_c39f0(target, 0x100u, 0xc0u);
     latch_values_ce328(3u, 0xbu, 0x63u, 0x98u);
     store_four_dwords_17cf9c(3u, 0xbu, 0x63u, 0x98u);
-    blit_masked_cd82c(0u, 0u, 0u, 0u, 0x63u, 3u, 0x36u, 9u, 0u, 0xdeu, marker);
+    blit_masked_cd82c(0x63u, 3u, 0x36u, 9u, 0u, 0xdeu, marker);
     renderer_viewport_five_c8ccc(row, 6u, 0x7eu, 6u, 0xfu);
     renderer_viewport_five_c8ccc(row, 7u, 0x7eu, 7u, 0xfu);
     renderer_viewport_five_c8ccc(row, 9u, row, 4u, 0xfu);

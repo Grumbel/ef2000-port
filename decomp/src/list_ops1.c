@@ -45,10 +45,10 @@ void open_named_file_287bc(void)
         guest_sprintf_a4342(buf, 0x001823c0u, guest_fn_9c858(0x001822d8u), 0x00125208u);
     else
         guest_sprintf_a4342(buf, 0x001823c8u, 0x00125208u);
-    handle = open_slot_a7900(0u, 0u, 0u, 0u, buf);
+    handle = open_slot_a7900(buf);
     if (handle != -1) {
         guest_fn_ab47c((uint32_t)handle);
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+        close_handle_a7990((uint32_t)handle);
     }
 }
 

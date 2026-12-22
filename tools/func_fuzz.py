@@ -18,9 +18,12 @@ Like func_differential this is an ABI/RAM oracle, not a proof.
 """
 
 import argparse
+import csv
 import json
+import math
 from pathlib import Path
 import random
+import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -36,7 +39,49 @@ STACK = GUEST - 0x1000
 SENTINEL = GUEST - 0x2000
 SCRATCH = 0x10000
 
+# The game runs with 53-bit x87 precision, round to nearest.
+FPU_CONTROL = 0x127f
+# Cells that hold a stack pointer, which differs between two compilers.
+STACK_POINTER_CELLS = {0x159064}
+
 _STATE = {}
+
+
+def _double(rng):
+    kind = rng.random()
+    if kind < 0.25:
+        return float(rng.choice((0, 1, -1, 2, -2, 0.5, 10, 100, 90, 180, 360)))
+    if kind < 0.6:
+        return rng.uniform(-3.2, 3.2)
+    return rng.uniform(-1, 1) * 10.0 ** rng.randrange(0, 5)
+
+
+def _double_arena(rng):
+    """An arena of plausible doubles, with a few pointers between them."""
+    data = bytearray()
+    while len(data) < ARENA_SIZE:
+        if rng.random() < 0.1:
+            data += (ARENA + rng.randrange(0, ARENA_SIZE - 0x400) & ~7).to_bytes(4, 'little') * 2
+        else:
+            data += struct.pack('<d', _double(rng))
+    return bytes(data)
+
+
+def _extended(value):
+    """The 80-bit x87 image of a finite double."""
+    mantissa, exponent = math.frexp(abs(value))
+    sign = 0x8000 if math.copysign(1.0, value) < 0 else 0
+    if not mantissa:
+        return struct.pack('<QH', 0, sign)
+    return struct.pack('<QH', int(mantissa * (1 << 64)), sign | (exponent + 16382))
+
+
+def _input_types(path, address):
+    with open(path, newline='') as stream:
+        for row in csv.DictReader(stream, delimiter='\t'):
+            if int(row['addr'], 0) == address:
+                return dict(item.split(':', 1) for item in row['inputs'].split(',') if ':' in item)
+    return {}
 
 
 def _pick(rng, image_size):
@@ -82,13 +127,28 @@ def _run(job):
         return address, 'error', str(error), 0, 0
     rng = random.Random(seed ^ address)
     nargs = signature.stack_args_bytes // 4
+    types = _input_types(signatures, address)
+    x87_inputs = [name for name in ('ST1', 'ST0') if name in types]
+    low_words = [i for i in range(nargs) if types.get(f'[ESP+{4 * i + 4}]') == 'double_lo']
+    floating = bool(x87_inputs or low_words or 'ST0' in signature.outputs)
     ran = skipped = 0
     fails = []
     soft = []
     for index in range(cases):
-        arena = _arena(rng)
+        # Random bits are rarely sensible doubles; use plausible ones in most cases.
+        plausible = floating and index % 4 != 3
+        arena = _double_arena(rng) if plausible else _arena(rng)
         regs = {name: _pick(rng, len(original)) for name in fd.INITIAL_REGS}
         args = [_pick(rng, len(original)) for _ in range(nargs)]
+        regs['fpu_control'] = FPU_CONTROL
+        if plausible:
+            for name in fd.INITIAL_REGS:
+                if name.upper() in types and ARENA <= regs[name] < ARENA + ARENA_SIZE:
+                    regs[name] &= ~7
+            for slot in low_words:
+                args[slot:slot + 2] = struct.unpack('<II', struct.pack('<d', _double(rng)))
+        if x87_inputs:
+            regs['x87_input'] = b''.join(_extended(_double(rng)) for _ in x87_inputs)
         scenario = (f'fuzz{index}', regs, args, [(ARENA, arena)])
         try:
             fd.execute(original, signature, scenario, GUEST, STACK, SENTINEL, budget, size)
@@ -100,7 +160,8 @@ def _run(job):
         try:
             diffs, _blocks, _written = fd.compare_case(
                 original, patched, signature, scenario, GUEST, STACK, SENTINEL,
-                SCRATCH, budget, size)
+                SCRATCH, budget, size, dead_arg_bytes=signature.stack_bytes,
+                ignored_cells=STACK_POINTER_CELLS)
         except RuntimeError as error:
             diffs = [f'patched: {error}']
         ran += 1

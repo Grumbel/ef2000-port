@@ -41,8 +41,7 @@ void update_flight_coefficients_10a220(void)
                                                         GUEST_DOUBLE(0x00432c60u));
     GUEST_DOUBLE(0x00432b28u) = profile_ratio_11bf78(AIRCRAFT, 0x00433408u, 0x00432e18u,
                                                       0x00432e68u, 0x00432ff8u, MACH, SIX);
-    GUEST_DOUBLE(0x00432ac8u) = ratio_sum_11ba7c(AIRCRAFT, 0x00432e18u, 0x00432de8u,
-                                                  0x00432e68u, MACH, SIX);
+    GUEST_DOUBLE(0x00432ac8u) = ratio_sum_11ba7c(AIRCRAFT, 0x00432e18u, 0x00432de8u, MACH, SIX);
     GUEST_DOUBLE(0x00432ae0u) = profile_term_ratio_11b9ac(AIRCRAFT, 0x00433408u, 0x00432e18u,
                                                            0x00432e68u, 0x00432ff8u, MACH, SIX);
     EF_U32(0x00433058u) = EF_U32(AIRCRAFT);

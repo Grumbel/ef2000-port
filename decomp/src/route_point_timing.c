@@ -106,7 +106,7 @@ void update_route_point_times_b52bc(ef_addr32 route_address, int16_t speed)
         volatile double distance = int_distance_2d_f83d0(
             (int32_t)(3u * previous->x), (int32_t)(3u * current->x),
             (int32_t)(3u * previous->y), (int32_t)(3u * current->y));
-        volatile double minutes = divide_by_scaled_word_f8314(speed, 0, 0, 0, distance);
+        volatile double minutes = divide_by_scaled_word_f8314(speed, distance);
         extended_route_seconds leg_seconds;
         int16_t whole;
 

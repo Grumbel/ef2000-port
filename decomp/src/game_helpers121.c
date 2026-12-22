@@ -8,11 +8,10 @@
 /* Record shutdown and handle seek helpers. */
 
 /* 0x1068b8, 70 bytes. Deactivate a record that is not yet state 1 or 2: set state 2, run the callbacks at 0x84c and 0x850 (cdecl, record on the stack). */
-void deactivate_record_1068b8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void deactivate_record_1068b8(ef_addr32 rec)
 {
     uint32_t state;
     ef_addr32 callback;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (rec == 0)
         return;
     state = EF_U32(rec + 4u);
@@ -30,12 +29,12 @@ void deactivate_record_1068b8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3
 void seek_record_eb698(ef_addr32 pos, ef_addr32 ctx)
 {
     if (pos != EF_U32(ctx + 0x150u)) {
-        seek_start_a7ab4(0, 0, 0, 0, EF_U32(ctx), pos);
+        seek_start_a7ab4(EF_U32(ctx), pos);
         EF_U16(ctx + 0x148u) = 0;
-        read_handle_a79d4(0, 0, 0, 0, EF_U32(ctx), 8, ctx + 0x148u);
+        read_handle_a79d4(EF_U32(ctx), 8, ctx + 0x148u);
         EF_U32(ctx + 0x150u) = pos;
     }
-    seek_start_a7ab4(0, 0, 0, 0, EF_U32(ctx), pos);
+    seek_start_a7ab4(EF_U32(ctx), pos);
 }
 
 /* 0xa3424, 73 bytes. Copy the 0x21-byte name of table entry (index << 5) at 0x13587c into the buffer of the slot it names and flag that slot 1|2. */

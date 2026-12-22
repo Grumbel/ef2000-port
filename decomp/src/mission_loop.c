@@ -249,7 +249,7 @@ static void run_frame(uint8_t *last_sent)
 	EYE_HIGH(0) = (uint16_t)high_word(EYE_OPERAND(0));
 	EYE_HIGH(1) = (uint16_t)high_word(EYE_OPERAND(1));
 	EYE_HIGH(2) = (uint16_t)high_word(EYE_OPERAND(2));
-	set_params_and_run_c4654(0, 0, 0, 0, (uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
+	set_params_and_run_c4654((uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
 		(uint32_t)(int32_t)high_word(EF_U32(0x002144a4u)),
 		(uint32_t)(int32_t)high_word(EF_U32(0x002144a2u)));
 	draw_debug_page();
@@ -389,7 +389,7 @@ void mission_loop_3dd30(void)
 		latch_values_ce328(0, SCREEN_WIDTH - 1, 0, SCREEN_HEIGHT - 1);
 		update_view_scale_dc314();
 		if (EF_U8(0x0012b369u))
-			set_view_shift_dc334(0, 0, 0, 0, 1, 1);
+			set_view_shift_dc334(1, 1);
 		store_runtime_control_word(0x28);
 		if (NETWORK_GAME) {
 			get_net_data_581b0();

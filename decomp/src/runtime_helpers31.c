@@ -46,17 +46,15 @@ void run_pair_106e2c(uint32_t object, uint32_t u1, uint32_t second)
 }
 
 /* 0x112bbc, 25 bytes. Reset a table record and point its field 0x14 8 bytes past field 0x10. */
-void reset_table_record_and_link_112bbc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void reset_table_record_and_link_112bbc(ef_addr32 rec)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
-    reset_table_record_112b1c(0, 0, 0, 0, rec);
+    reset_table_record_112b1c(rec);
     EF_U32(rec + 0x14u) = EF_U32(rec + 0x10u) + 8u;
 }
 
 /* 0x113cf4, 27 bytes. Trace-call a non-null record and mark its field 4 as 1. */
-void trace_and_mark_113cf4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec)
+void trace_and_mark_113cf4(ef_addr32 rec)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (rec != 0) {
         trace_call_103148(rec);
         EF_U32(rec + 4u) = 1;

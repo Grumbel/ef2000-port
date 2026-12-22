@@ -70,7 +70,7 @@ uint32_t append_projected_global_record(void)
 	uint16_t key;
 
 	to_camera_space(EF_U32(SPRITE_X), EF_U32(SPRITE_Y), EF_U32(SPRITE_Z), cam);
-	if (point_in_view_volume_ceb40(0u, 0u, 0u, 0u, (int32_t)(uint16_t)EF_U32(SPRITE_MARGIN),
+	if (point_in_view_volume_ceb40((int32_t)(uint16_t)EF_U32(SPRITE_MARGIN),
 	                               cam[2], cam[1], cam[0]) & 1u)
 		return 0;
 

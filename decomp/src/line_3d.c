@@ -66,8 +66,7 @@ void draw_shape_line_e81b0(ef_addr32 from, ef_addr32 to)
 
 	place_point(from, a);
 	place_point(to, b);
-	setup_rotation_args_16000c(0, 0, 0, 0,
-		line_word(b[2]), line_word(b[1]), line_word(b[0]),
+	setup_rotation_args_16000c(line_word(b[2]), line_word(b[1]), line_word(b[0]),
 		line_word(a[2]), line_word(a[1]), line_word(a[0]),
 		LINE_COLOUR_A, LINE_COLOUR_B);
 }

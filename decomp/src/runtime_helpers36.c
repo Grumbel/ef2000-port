@@ -8,11 +8,10 @@
 /* Stream line reader and record array release. */
 
 /* 0x113398, 96 bytes. Release a record container: trace each 0x718-byte element, trace field 0xc, free the element array and the 0x1d4-byte container (cdecl, container on the stack). */
-void release_record_array_113398(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 ctx)
+void release_record_array_113398(ef_addr32 ctx)
 {
     int32_t i = 0;
     uint32_t offset = 0;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (EF_S32(ctx + 0x1cu) > 0) {
         do {
             trace_call_1031a0(EF_U32(ctx + 0x18u) + offset);

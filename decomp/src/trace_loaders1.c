@@ -18,8 +18,8 @@ static uint32_t load_resource_common(uint32_t name, uint32_t arg, uint32_t defau
             EF_U8(0x004dd6b0u + i) = EF_U8(default_src + i);
         return 0u;
     }
-    size = file_size_by_name_105024(0u, 0u, 0u, 0u, name);
-    data = trace_call_10242c(0u, 0u, 0u, 0u, handle, size);
+    size = file_size_by_name_105024(name);
+    data = trace_call_10242c(handle, size);
     guest_fn_c3f80(handle);
     if (data == 0u)
         return 0u;
@@ -30,24 +30,21 @@ static uint32_t load_resource_common(uint32_t name, uint32_t arg, uint32_t defau
 }
 
 /* 0x106464, 115 bytes. Load and parse a resource by name; on a missing file install the 23-byte default block at 0x194a04. */
-uint32_t load_resource_106464(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t name, uint32_t arg)
+uint32_t load_resource_106464(uint32_t name, uint32_t arg)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     return load_resource_common(name, arg, 0x00194a04u, guest_fn_105e38_x);
 }
 
 /* 0x113a40, 115 bytes. Same with parser 0x1133f8 and default block 0x1954bc. */
-uint32_t load_resource_113a40(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t name, uint32_t arg)
+uint32_t load_resource_113a40(uint32_t name, uint32_t arg)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     return load_resource_common(name, arg, 0x001954bcu, guest_fn_1133f8_x);
 }
 
 /* 0x1065c8, 106 bytes. Find the first type-1 0x894-byte entry in the list of an object (array pointer +0x5c, count +0x60); if none is type 1 install the default block 0x194a44 at 0x4dd6b0 and return 0, else trace-call 0x102670 on it and return it. */
-uint32_t find_open_entry_1065c8(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 obj)
+uint32_t find_open_entry_1065c8(ef_addr32 obj)
 {
     uint32_t p, i = 0, n;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     guest_fn_101e70();
     n = EF_U32(obj + 0x60u);
     p = EF_U32(obj + 0x5cu);

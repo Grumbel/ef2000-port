@@ -14,7 +14,7 @@
 
 static void read_field(int32_t handle, uint32_t size, ef_addr32 dest)
 {
-    read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)handle, size, dest);
+    read_handle_a79d4((uint32_t)handle, size, dest);
 }
 
 static void read_slot(int32_t handle, ef_addr32 slot)
@@ -55,13 +55,13 @@ int16_t scan_save_slots_28224(uint8_t mode)
             guest_sprintf_a4342(buf, SAVE_NAME_IN_DIR, getenv_9c858(SAVE_DIR_VARIABLE), (uint32_t)i);
         else
             guest_sprintf_a4342(buf, SAVE_NAME_LOCAL, (uint32_t)i);
-        handle = open_slot_a7900(0u, 0u, 0u, 0u, buf);
+        handle = open_slot_a7900(buf);
         if (handle == -1) {
             EF_U8(entry) = 1u;
             continue;
         }
         read_slot(handle, entry);
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+        close_handle_a7990((uint32_t)handle);
     }
     slot = (int16_t)guest_fn_278c0(mode);
     if (EF_U8(EF_SAVE_SLOT_TABLE + (uint32_t)slot * sizeof(ef_save_slot)) != 0u)

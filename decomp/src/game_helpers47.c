@@ -79,7 +79,7 @@ void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
 }
 
 /* 0x84ff0, 180 bytes. Fill one 25-byte entry of a unit's table (stack arguments). */
-void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position, uint32_t u2, uint32_t u3,
+void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position,
                            uint32_t stack_a, uint32_t stack_b, uint32_t stack_index, uint32_t stack_flag,
                            ef_addr32 stack_words)
 {
@@ -87,7 +87,6 @@ void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position, uint32_t u2, uint32
     uint32_t offset = (stack_index & 0xffu) * 25u;
     ef_addr32 entry;
 
-    (void)u2; (void)u3;
     entry = EF_U32(owner + 0x8au) + offset;
     EF_U32(entry) = EF_U32(position);
     EF_U32(EF_U32(owner + 0x8au) + offset + 4u) = EF_U32(position + 4u);

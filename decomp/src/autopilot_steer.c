@@ -43,6 +43,6 @@ void steer_onto_line_70914(ef_addr32 point, double heading)
 	EF_F64(SPEED_DEMAND) = limit * (1.0 - guest_fn_dcb96_x(-g_route_along_track * EF_F64(SPEED_FALLOFF)));
 	guest_fn_6e8d8_x(0u, 0u, 0u, 0u, 2.5);
 	EF_F64(CONTROL_110) = 0.0;
-	compute_turn_rate_6eaf4(0u, 0u, 0u, 0u, 1.3);
+	compute_turn_rate_6eaf4(1.3);
 	store_scaled_angle_difference_6ebbc();
 }

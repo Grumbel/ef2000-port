@@ -8,11 +8,10 @@
 /* View volume test and range registration. */
 
 /* 0xceb40, 183 bytes. Test a point (z, y, x on the stack after a margin) against the five planes at 0x15b79c: returns 1 when a coordinate is outside +-0x40000000 or the point is more than margin outside a plane, otherwise 0; stores the smallest remaining distance at 0x4208a8 (cdecl, 4 stack args). */
-uint32_t point_in_view_volume_ceb40(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, int32_t margin, int32_t z, int32_t y, int32_t x)
+uint32_t point_in_view_volume_ceb40(int32_t margin, int32_t z, int32_t y, int32_t x)
 {
     int32_t negmargin = -margin;
     uint32_t i;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     EF_S32(0x004208a8u) = 0x7d00;
     if (z > 0x40000000 || z < (int32_t)0xc0000000)
         return 1;

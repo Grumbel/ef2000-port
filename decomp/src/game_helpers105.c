@@ -33,12 +33,11 @@ ef_addr32 parse_output_flags_ed4e7(ef_addr32 fmt, ef_addr32 spec)
 }
 
 /* 0x112048, 408 bytes. Read a stored MIDI channel value: program change (0xc0), pitch bend (0xe0, two 7-bit halves) or a controller (0xb0) from the per-channel tables; -1 when unknown. */
-uint32_t get_channel_value_112048(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 player, uint32_t status, uint32_t controller)
+uint32_t get_channel_value_112048(ef_addr32 player, uint32_t status, uint32_t controller)
 {
     ef_addr32 slot = player + (status & 0xfu) * 4u;
     uint32_t type = status & 0xf0u;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     if (type == 0xc0)
         return EF_U32(slot);
     if (type == 0xe0)

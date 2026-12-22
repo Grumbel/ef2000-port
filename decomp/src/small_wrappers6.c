@@ -15,9 +15,8 @@ void redraw_if_unsaved_dd8c0(void)
 }
 
 /* 0x101f78, 14 bytes. Forward a stack argument to 0x1111e5. */
-void forward_to_1111e5_101f78(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t value)
+void forward_to_1111e5_101f78(uint32_t value)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
     guest_fn_1111e5_x(value);
 }
 
@@ -44,11 +43,10 @@ void expect_byte_109328(ef_addr32 cursor, uint32_t expected)
     EF_U32(cursor) = p + 1u;
 }
 
-/* 0x11b1b0, 36 bytes. Forward four stack arguments to 0x11b134. */
-void forward_to_11b134_11b1b0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
+/* 0x11b1b0, 36 bytes. Forward the object in EAX and two doubles to 0x11b134; its result stays in ST0. */
+double forward_to_11b134_11b1b0(uint32_t obj, double arg, double unused)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
-    guest_fn_11b134_x(a0, a1, a2, a3);
+    return ratio_formula_11b134(obj, arg, unused);
 }
 
 /* 0x9e094, 45 bytes. Run 0x9e0c4 with the hook at 0x132b14 pointing to 0x9e08c and the stack argument saved at 0x41714c, then restore the default hook 0x16010e. */

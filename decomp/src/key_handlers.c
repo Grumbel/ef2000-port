@@ -610,10 +610,10 @@ void key_screenshot_189ec(void)
 
     for (;;) {
         guest_sprintf_a4342(ef_guest_address(name), 0x181824u, (int32_t)EF_S16(0x122c58u));
-        handle = open_slot_a7900(0u, 0u, 0u, 0u, ef_guest_address(name));
+        handle = open_slot_a7900(ef_guest_address(name));
         if (handle == -1)
             break;
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+        close_handle_a7990((uint32_t)handle);
         EF_U16(0x122c58u) = (uint16_t)(EF_U16(0x122c58u) + 1u);
     }
     write_log_d1c54(ef_guest_address(name), 0x1f74e0u, 1);
@@ -1242,7 +1242,7 @@ static uint32_t float_bits(float value)
 
 static void apply_gamma(void)
 {
-    build_curve_tables_d6340(0u, 0u, 0u, 0u, float_bits(EF_F32(GAMMA_RED)),
+    build_curve_tables_d6340(float_bits(EF_F32(GAMMA_RED)),
                              float_bits(EF_F32(GAMMA_GREEN)), float_bits(EF_F32(GAMMA_BLUE)));
     apply_palette_d663c(0x1f74e0u);
 }

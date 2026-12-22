@@ -187,13 +187,11 @@ ef_addr32 make_record_17_82000(uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
 }
 
 /* 0x82024, 37 bytes. Build a 16-byte record from the arguments. */
-ef_addr32 make_record_16_82024(uint32_t a, uint32_t b, uint32_t unused_bx, uint32_t unused_cx,
+ef_addr32 make_record_16_82024(uint32_t a, uint32_t b,
                                uint32_t c, uint32_t d)
 {
     ef_addr32 block;
 
-    (void)unused_bx;
-    (void)unused_cx;
     block = call_allocator_12dd9c(0x10u, b);
     EF_U32(block + 4u) = a;
     EF_U32(block) = b;

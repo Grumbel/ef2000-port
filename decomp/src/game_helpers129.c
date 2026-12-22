@@ -24,13 +24,12 @@ void guest_memmove_109e6f(ef_addr32 dst, ef_addr32 src, uint32_t n)
 }
 
 /* 0x111e40, 146 bytes. Append a MIDI event (status, data1 and, for three-byte events, data2) to the record's buffer at +8 (offset 0x100, fill count at +0x1ac), flushing first when it would overflow 0x200 bytes (cdecl, 4 stack args). */
-void append_midi_event_111e40(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec, uint32_t status, uint32_t data1, uint32_t data2)
+void append_midi_event_111e40(ef_addr32 rec, uint32_t status, uint32_t data1, uint32_t data2)
 {
     uint32_t length;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     length = midi_data_length_111d98(status);
     if (length + EF_U32(rec + 0x1acu) > 0x200u)
-        send_pending_count_message_111df0(0, 0, 0, 0, rec);
+        send_pending_count_message_111df0(rec);
     EF_U8(EF_U32(rec + 8u) + EF_U32(rec + 0x1acu) + 0x100u) = (uint8_t)status;
     EF_U32(rec + 0x1acu) += 1u;
     EF_U8(EF_U32(rec + 8u) + EF_U32(rec + 0x1acu) + 0x100u) = (uint8_t)data1;
@@ -43,13 +42,12 @@ void append_midi_event_111e40(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3
 }
 
 /* 0x111ed4, 76 bytes. Queue a raw MIDI block (at most 0x200 bytes) into the record's buffer, flushing before and after (cdecl: record, data, length). */
-void append_midi_block_111ed4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 rec, ef_addr32 data, uint32_t length)
+void append_midi_block_111ed4(ef_addr32 rec, ef_addr32 data, uint32_t length)
 {
-    (void)u0; (void)u1; (void)u2; (void)u3;
-    send_pending_count_message_111df0(0, 0, 0, 0, rec);
+    send_pending_count_message_111df0(rec);
     guest_memmove_109e6f(EF_U32(rec + 8u) + 0x100u, data, length > 0x200u ? 0x200u : length);
     EF_U32(rec + 0x1a8u) += 1u;
-    send_pending_count_message_111df0(0, 0, 0, 0, rec);
+    send_pending_count_message_111df0(rec);
 }
 
 /* 0xdc91c, 180 bytes. Store the elevation and heading angles of the vector from point b to point a (three dwords each) into two words at out: halve the deltas to fit 16 bits, elevation from the 2D length, heading from the unscaled deltas. */

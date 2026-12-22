@@ -30,7 +30,7 @@ static void test_digital_audio(void)
     EF_U8(data + 2) = 255;
     ef_native_audio_install(driver);
     ef_addr32 sample = EF_U32(driver + 0x5cu);
-    reset_stream_block_106644(0, 0, 0, 0, sample);
+    reset_stream_block_106644(sample);
     set_range_106718(sample, data, 3);
     set_field_10677c(sample, EF_AUDIO_RATE);
     set_field_10679c(sample, 127);
@@ -42,7 +42,7 @@ static void test_digital_audio(void)
     assert(get_state_106708(sample) == 2);
 
     /* A paused loop holds its position. Half speed duplicates each frame. */
-    reset_stream_block_106644(0, 0, 0, 0, sample);
+    reset_stream_block_106644(sample);
     set_range_106718(sample, data, 3);
     set_field_10677c(sample, EF_AUDIO_RATE / 2);
     set_field_10679c(sample, 127);

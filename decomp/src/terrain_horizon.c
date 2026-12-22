@@ -265,7 +265,7 @@ void draw_terrain_horizon_d8fd8(uint32_t pitch_bits, uint32_t heading_bits)
         heading ^= 0x8000u;
     }
 
-    patch_rotation_immediates_dc519(0, 0, 0, 0, heading, (uint16_t)pitch);
+    patch_rotation_immediates_dc519(heading, (uint16_t)pitch);
     if (pitch > 0x3000 || pitch < -0x3000) {
         fill_horizon(pitch > 0 ? 0xfd : 0xe1);
         return;
@@ -404,7 +404,7 @@ void draw_horizon_d86e0(uint32_t pitch_bits, uint32_t heading_bits)
         heading ^= 0x8000u;
     }
 
-    patch_rotation_immediates_dc519(0, 0, 0, 0, heading, (uint16_t)pitch);
+    patch_rotation_immediates_dc519(heading, (uint16_t)pitch);
     if (pitch > 0x3000) {
         fill_horizon(0xfd);
         return;

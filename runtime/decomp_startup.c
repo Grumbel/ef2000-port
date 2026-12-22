@@ -297,7 +297,7 @@ void guest_fn_9ce84(uint32_t handle)
     if (!probing || !main_probe_active)
         fatal_unexpected("resource close (0x9ce84)");
     if (handle == 100u && EF_U32(0x001371a4u) != 0u) {
-        close_handle_a7990(0u, 0u, 0u, 0u, handle);
+        close_handle_a7990(handle);
         return;
     }
     close_request_9ce84(handle);
@@ -1918,7 +1918,7 @@ static void report_game_error(ef_addr32 fn, uint32_t format, uint32_t a,
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg)
 {
     if (fn == 0xd710cu) {
-        finish_record_range_d710c(0, 0, 0, 0, arg);
+        finish_record_range_d710c(arg);
         return;
     }
     if (fn == 0xd7138u) {
@@ -1967,7 +1967,7 @@ uint32_t guest_fn_9ccb8(ef_addr32 path)
     int32_t handle;
     uint32_t read_count;
     if (x32_probe_active && clump_count == 2u && path == 0x4644f0u)
-        return open_slot_a7900(0, 0, 0, 0, path);
+        return open_slot_a7900(path);
     /* Other resources (mission configs and the like) use the recovered
      * opener; the TACTCOM frames keep the checked path below. */
     if (probing && main_probe_active && ef_decomp_files_enabled() &&
@@ -1998,22 +1998,22 @@ uint32_t guest_fn_9ccb8(ef_addr32 path)
         (EF_U32(0x0040d1f4u) && (EF_U8(0x00132ab0u) & 2u)))
         stop_at_guest_boundary(0x000ebb58u);
 
-    handle = open_slot_a7900(0u, 0u, 0u, 0u, path);
+    handle = open_slot_a7900(path);
     if (handle == -1)
         return UINT32_MAX;
     if (!ef_decomp_memory_span(header, 8u))
         fatal_unexpected("Views.c resource header buffer");
-    read_count = read_handle_a79d4(0u, 0u, 0u, 0u, (uint32_t)handle, 8u, header);
+    read_count = read_handle_a79d4((uint32_t)handle, 8u, header);
     /* The original does not check short header reads and uses stack bytes
      * that may be uninitialized. No defined compressed/plain branch exists
      * for a short file, so stop rather than manufacture one. */
     if (read_count != 8u)
         stop_at_guest_boundary(0x0009ccb8u);
     if (EF_U16(header) == 0x524au || EF_U16(header) == 0x4152u) {
-        close_handle_a7990(0u, 0u, 0u, 0u, (uint32_t)handle);
+        close_handle_a7990((uint32_t)handle);
         stop_at_guest_boundary(0x0009cd53u);
     }
-    if (seek_current_a7ac8(0u, 0u, 0u, 0u, (uint32_t)handle, (uint32_t)-8) != 0u)
+    if (seek_current_a7ac8((uint32_t)handle, (uint32_t)-8) != 0u)
         fatal_unexpected("Views.c plain-file rewind");
     return (uint32_t)handle;
 }
@@ -2040,19 +2040,19 @@ uint32_t guest_fn_9d060(uint32_t size)
 
 uint32_t guest_fn_a7ac8(uint32_t handle, uint32_t offset)
 {
-    return seek_current_a7ac8(0, 0, 0, 0, handle, offset);
+    return seek_current_a7ac8(handle, offset);
 }
 
 void guest_fn_a7ac8_x(uint32_t handle, uint32_t offset)
 {
-    (void)seek_current_a7ac8(0, 0, 0, 0, handle, offset);
+    (void)seek_current_a7ac8(handle, offset);
 }
 
 uint32_t guest_fn_9cde8(ef_addr32 dest, uint32_t count, uint32_t owner)
 {
     const uint32_t stream = stream_allocated;
     if (x32_probe_active && clump_count == 2u && !stream && owner == 100u) {
-        uint32_t bytes = read_handle_a79d4(0, 0, 0, 0, owner, count, dest);
+        uint32_t bytes = read_handle_a79d4(owner, count, dest);
         /* Short reads end buffered text files; only the clump loaders
          * treat them as errors. */
         if (bytes != count) {
@@ -2076,7 +2076,7 @@ uint32_t guest_fn_9cde8(ef_addr32 dest, uint32_t count, uint32_t owner)
         fatal_unexpected("Views.c resource was not rewound");
     /* The original dispatches through 0xa79d4 when handle flags 16..18
      * are clear; the recovered handle reader calls the read-only adapter. */
-    return read_handle_a79d4(0u, 0u, 0u, 0u, owner, count, dest);
+    return read_handle_a79d4(owner, count, dest);
 }
 
 static void check_view_parser_context(ef_addr32 stream)
@@ -2213,7 +2213,7 @@ void guest_tactcom_view_close_handle_9ce84(uint32_t handle)
          EF_U32(TACTCOM_AID_FRAME + 0x70u) != handle) ||
         EF_U32(0x001371a4u) == 0u)
         fatal_unexpected("Views.c completed resource close");
-    close_handle_a7990(0u, 0u, 0u, 0u, handle);
+    close_handle_a7990(handle);
     if (EF_U32(0x001371a4u) != 0u)
         fatal_unexpected("Views.c handle remains open after close");
 }
@@ -2406,12 +2406,12 @@ uint32_t guest_fn_104694_t(void)
 
 uint32_t guest_fn_1065c8_t(uint32_t driver)
 {
-    return find_open_entry_1065c8(0, 0, 0, 0, driver);
+    return find_open_entry_1065c8(driver);
 }
 
 void guest_fn_106644(uint32_t sample)
 {
-    reset_stream_block_106644(0, 0, 0, 0, sample);
+    reset_stream_block_106644(sample);
 }
 
 void guest_fn_106988(uint32_t driver, uint32_t volume)
@@ -3016,7 +3016,7 @@ void native_clump_read(ef_addr32 path, ef_addr32 data, uint32_t size)
 
 uint32_t guest_fn_a7b3c(uint32_t path)
 {
-    int32_t size = file_size_a7b3c(0, 0, 0, 0, path);
+    int32_t size = file_size_a7b3c(path);
     if (size > 0xffff || size < -1)
         stop_at_guest_boundary(0xa7b3cu);
     return (uint32_t)size;
@@ -3755,8 +3755,8 @@ uint32_t guest_callptr0_ret_x(ef_addr32 fn)
 }
 
 uint32_t guest_fn_e2b54(void) { return get_global_e2b54(); }
-uint32_t guest_fn_a7900(ef_addr32 name) { return (uint32_t)open_slot_a7900(0, 0, 0, 0, name); }
-uint32_t guest_fn_a7ae0(uint32_t handle, uint32_t flag) { return seek_end_a7ae0(0, 0, 0, 0, handle, flag); }
+uint32_t guest_fn_a7900(ef_addr32 name) { return (uint32_t)open_slot_a7900(name); }
+uint32_t guest_fn_a7ae0(uint32_t handle, uint32_t flag) { return seek_end_a7ae0(handle, flag); }
 /* 0xf9ee0 from 0xb3c04: the JR wrapper holds the unpacked length at +4 and
  * the stream at +8. The read buffer's end is not passed, so the input is
  * bounded only by guest RAM. */
@@ -3771,13 +3771,13 @@ void guest_fn_f9ee0_x(uint32_t dest, uint32_t packed)
  * with the recovered memory decoder 0x10da50, which shares the format. */
 uint32_t guest_fn_fa02c_x(uint32_t handle, uint32_t dest)
 {
-    uint32_t bytes = seek_end_a7ae0(0, 0, 0, 0, handle, 0);
+    uint32_t bytes = seek_end_a7ae0(handle, 0);
     uint32_t block, result;
-    (void)seek_start_a7ab4(0, 0, 0, 0, handle, 0);
+    (void)seek_start_a7ab4(handle, 0);
     block = tail_jump_c3f70(bytes);
     if (block == 0u)
         stop_at_guest_boundary(0x000fa02cu);
-    (void)read_handle_a79d4(0, 0, 0, 0, handle, bytes, block);
+    (void)read_handle_a79d4(handle, bytes, block);
     result = unpack_ra_10da50(block, dest);
     (void)tail_jump_c3f80(block);
     return result;
@@ -3795,7 +3795,7 @@ uint32_t guest_callptr_stack1_ret_x(ef_addr32 fn, uint32_t arg)
 {
     /* Script record lookup hook 0x132b14. */
     switch (fn) {
-    case 0x0016010eu: return (uint32_t)record_word_16010e(0, 0, 0, 0, arg);
+    case 0x0016010eu: return (uint32_t)record_word_16010e(arg);
     case 0x0009e08cu: return EF_U32(0x0041714cu); /* the value 0x9e094 saved */
     default: break;
     }
@@ -3884,7 +3884,7 @@ void guest_fn_a2728(int32_t a0, int32_t a1, int32_t a2, int32_t a3) { start_coor
 uint32_t guest_fn_b1b8b(ef_addr32 a0) { return (uint32_t)strlen_ds(a0); }
 ef_addr32 guest_fn_b3f58(int32_t a0) { return (ef_addr32)lookup_id_b3f58(a0); }
 void guest_fn_dc832(uint32_t a0, uint32_t a1, uint32_t a2) { (void)memcpy_dc832(a0, a1, a2); }
-void guest_fn_e3cac(ef_addr32 a0) { load_named_resource_e3cac(0, 0, 0, 0, a0); }
+void guest_fn_e3cac(ef_addr32 a0) { load_named_resource_e3cac(a0); }
 void guest_fn_e95c0(uint32_t a0, uint32_t a1, uint32_t a2) { build_rotation_matrix_e95c0(a0, a1, a2); }
 void guest_fn_e977c(uint32_t a0, uint32_t a1, uint32_t a2) { build_rotation_matrix_e977c(a0, a1, a2); }
 uint32_t guest_fn_ea20c_w(ef_addr32 a0, ef_addr32 a1) { return (uint32_t)hash_and_run_ea20c(a0, a1); }
@@ -3997,7 +3997,7 @@ void guest_fn_a63c0_x(uint32_t a) { update_widget_metrics_a63c0(a); }
 uint32_t guest_fn_bc4da(ef_addr32 key, uint32_t extra) { return close_stream_record_bc4da(key, extra); }
 void guest_fn_ce830(ef_addr32 object, uint32_t value) { clip_polygon_ce830(object, value); }
 uint32_t guest_fn_e588c_ret_x(ef_addr32 record) { return apply_record_e588c(record); }
-void guest_fn_fc8cc(uint32_t first, uint32_t second) { project_vertices_fc8cc(0, 0, 0, 0, first, second); }
+void guest_fn_fc8cc(uint32_t first, uint32_t second) { project_vertices_fc8cc(first, second); }
 
 /* Quick-combat page setup (enter_hiscore_screen_4e14). */
 void guest_fn_40dc_x(uint32_t a) { hiscore_refresh_display_40dc(a); }
@@ -4144,7 +4144,7 @@ void guest_blit_clip_ca290(ef_addr32 bitmap, ef_addr32 clip, uint32_t sx, uint32
 void guest_masked_blit_cd82c(uint32_t y, uint32_t x, uint32_t height, uint32_t width,
                              uint32_t sy, uint32_t sx, ef_addr32 bitmap)
 {
-    blit_masked_cd82c(0u, 0u, 0u, 0u, y, x, height, width, sy, sx, bitmap);
+    blit_masked_cd82c(y, x, height, width, sy, sx, bitmap);
 }
 uint8_t dos_dispatch_int21_11f287(uint32_t *a, uint32_t *b, uint32_t *c,
                                   uint32_t *d, uint32_t *s, uint32_t *i)
@@ -4184,11 +4184,11 @@ void guest_fn_a66cc(ef_addr32 a0, uint32_t a1) { compute_box_padding_a66cc(a0, a
 void guest_fn_a6808(ef_addr32 a0) { load_object_geometry_a6808(a0); }
 void guest_fn_a69d0(ef_addr32 a0, ef_addr32 a1) { clamp_box_to_container_a69d0(a0, a1); }
 ef_addr32 guest_fn_a788c(ef_addr32 a0, ef_addr32 a1) { return (ef_addr32)find_child_by_name_a788c(a0, a1); }
-uint32_t guest_fn_a7948(ef_addr32 a0) { return (uint32_t)open_slot_a7948(0, 0, 0, 0, a0); }
-void guest_fn_a7990(uint32_t a0) { close_handle_a7990(0, 0, 0, 0, a0); }
-void guest_fn_a79d4(uint32_t a0, uint32_t a1, uint32_t a2) { (void)read_handle_a79d4(0, 0, 0, 0, a0, a1, a2); }
-uint32_t guest_fn_a79d4_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return read_handle_a79d4(0, 0, 0, 0, a0, a1, a2); }
-uint32_t guest_fn_a7a1c_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return write_handle_a7a1c(0, 0, 0, 0, a0, a1, a2); }
+uint32_t guest_fn_a7948(ef_addr32 a0) { return (uint32_t)open_slot_a7948(a0); }
+void guest_fn_a7990(uint32_t a0) { close_handle_a7990(a0); }
+void guest_fn_a79d4(uint32_t a0, uint32_t a1, uint32_t a2) { (void)read_handle_a79d4(a0, a1, a2); }
+uint32_t guest_fn_a79d4_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return read_handle_a79d4(a0, a1, a2); }
+uint32_t guest_fn_a7a1c_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return write_handle_a7a1c(a0, a1, a2); }
 uint32_t guest_fn_bc450_x(uint32_t a0, uint32_t a1) { return (uint32_t)release_by_key_bc450(a0, a1); }
 void guest_fn_c24(int32_t a0, uint32_t a1) { dos_call_3503_c24(a0, a1); }
 uint32_t guest_fn_c3f50(int32_t a0, int32_t a1) { return (uint32_t)read_buffer_byte(a0, a1); }
@@ -4242,7 +4242,7 @@ void guest_fn_cdf48(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 }
 
 void menu_call_b3f48(void) { (void)get_global_b3f48(); }
-void menu_seed_a45e4(uint32_t seed) { set_patch_dword_a45e4(0, 0, 0, 0, seed); }
+void menu_seed_a45e4(uint32_t seed) { set_patch_dword_a45e4(seed); }
 void guest_fn_e9a24(uint32_t count, uint32_t source, uint32_t destination)
 {
     (void)copy_blocks_e9a24(count, source, destination);

@@ -155,7 +155,7 @@ void initialize_campaign_5630(void)
     g_sim_scenario_texture = 0;
     g_map_sprite_sheet = 0;
 
-    handle = (uint32_t)open_slot_a7948(0, 0, 0, 0, ADDRESS(g_kots_custom_config));
+    handle = (uint32_t)open_slot_a7948(ADDRESS(g_kots_custom_config));
     if (handle == UINT32_MAX)
         guest_callptr1_x(g_gui_error_hook, ADDRESS(g_kots_create_error));
     dialog = find_named_or_abort_a46cc(ADDRESS(g_kots_dialog_name));
@@ -172,7 +172,7 @@ void initialize_campaign_5630(void)
         write_kots_ground_missions(handle);
     write_kots_bases(handle);
 
-    close_handle_a7990(0, 0, 0, 0, handle);
+    close_handle_a7990(handle);
     g_sim_session_active = 1;
     g_ui_reset_flag = 0;
     set_pending_name_ac7a8(ADDRESS(g_kots_weapons_page));
