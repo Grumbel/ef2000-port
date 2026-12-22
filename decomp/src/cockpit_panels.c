@@ -22,13 +22,13 @@
 #define CLIMB_SCALE          0x00185e3eu /* double */
 
 /* 0xc6dd0, 16 bytes. Select the second half of the texture remap page. */
-static void select_panel_remap(void)
+void select_panel_remap_c6dd0(void)
 {
     EF_U32(0x00164604u) = EF_U32(0x0041f3d4u) + 0x8000u;
 }
 
 /* 0xc6dac, 11 bytes. Select the first half again. */
-static void select_world_remap(void)
+void select_world_remap_c6dac(void)
 {
     EF_U32(0x00164604u) = EF_U32(0x0041f3d4u);
 }
@@ -348,7 +348,7 @@ void draw_left_display_2301c(int16_t page)
     }
     if (EF_U8(LEFT_ENABLED) != 0u) {
         if (EF_U8(0x001282c5u) == 4u)
-            guest_fn_222d0(page);
+            draw_seeker_page(page);
         else if (EF_U8(LEFT_PAGE) == 1u)
             draw_marker_box_21e04(page);
         else if (EF_U8(LEFT_PAGE) == 2u) {
@@ -376,7 +376,7 @@ void draw_centre_display_2310c(int16_t page)
         highlight_widget_22e98(page);
     } else {
         if (EF_U8(0x0012b4c4u) != 0u) {
-            guest_fn_1ece0(page);
+            draw_designator_page(page);
         } else {
             switch (EF_U8(CENTRE_PAGE)) {
             case 1u:
@@ -584,7 +584,7 @@ void draw_panel_image_639e8(int16_t panel, int32_t x, int32_t y, int32_t half_w,
  * copied to the screen. */
 void draw_tactical_displays_6392c(void)
 {
-    select_panel_remap();
+    select_panel_remap_c6dd0();
     if (EF_U8(RADAR_PAGE_SHOWN) != 0u) {
         draw_radar_page_632fc(10);
         draw_panel_image_639e8(10, 0x29, 0x96, 0x50, 0x3c);
@@ -598,7 +598,7 @@ void draw_tactical_displays_6392c(void)
         draw_radar_display_646d4(11);
         draw_panel_image_639e8(11, 0x117, 0x96, 0x50, 0x3c);
     }
-    select_world_remap();
+    select_world_remap_c6dac();
 }
 
 /* 0x7687c, 126 bytes. Clamp the panel scroll offset so the scene's
@@ -710,7 +710,7 @@ void draw_cockpit_panels_58fa4(void)
     clip_b = EF_U16(PANEL_CLIP_B);
     EF_U16(PANEL_CLIP_A) = 0u;
     EF_U16(PANEL_CLIP_B) = 0u;
-    select_panel_remap();
+    select_panel_remap_c6dd0();
 
     transition = g_scene_transition_flags;
     if (transition != 0u) {
@@ -719,21 +719,21 @@ void draw_cockpit_panels_58fa4(void)
         case 0x01u:
             draw_left_display_2301c(5);
             if (step_view_transition_913dc(0u, 0u) == 0u) {
-                select_panel_remap();
+                select_panel_remap_c6dd0();
                 draw_zoomed_display_636e8(0);
             }
             break;
         case 0x02u:
             draw_centre_display_2310c(6);
             if (step_view_transition_913dc(1u, 0u) == 0u) {
-                select_panel_remap();
+                select_panel_remap_c6dd0();
                 draw_zoomed_display_636e8(1);
             }
             break;
         case 0x04u:
             draw_right_display_2326c(7);
             if (step_view_transition_913dc(2u, 0u) == 0u) {
-                select_panel_remap();
+                select_panel_remap_c6dd0();
                 draw_zoomed_display_636e8(2);
             }
             break;
@@ -773,6 +773,6 @@ void draw_cockpit_panels_58fa4(void)
 
     EF_U16(PANEL_CLIP_A) = clip_a;
     EF_U16(PANEL_CLIP_B) = clip_b;
-    select_world_remap();
+    select_world_remap_c6dac();
     EF_U32(PANELS_DRAWING) = 0u;
 }

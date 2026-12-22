@@ -150,7 +150,11 @@ static uint8_t step_preview_record(ef_addr32 address)
     do {
         g_preview_approach_phase = 0;
         if (ui_record_current_is_active(address) == 1)
+#ifdef EF_DECOMP_NATIVE
+            guest_callptr_eax_x(g_preview_record.step, address);
+#else
             finished = EF_PREVIEW_CALLBACK(g_preview_record.step)(address, finished);
+#endif
 
         altitude = g_preview_record.altitude;
         if (altitude > 0) {

@@ -298,7 +298,6 @@ addr	reason
 0x0007b08c	tools/func_fuzz.py isolated run (only this redirect): 7: patched: fuzz7: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 8: patched: fuzz8: guest fault at 0x26: Invalid memory ; keep original pending triage
 0x0007bb00	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x2008efb: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x00083200	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x201440b: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x00083b50	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xedb11: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x000842b4	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 1: patched: fuzz1: guest fault at 0x200e343: Invalid me; keep original pending triage
 0x000843b0	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x74, patched 0x50; keep original pending triage
 0x000844b0	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x80, patched 0x5c; keep original pending triage

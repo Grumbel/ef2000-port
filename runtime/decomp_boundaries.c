@@ -235,7 +235,6 @@ uint32_t guest_fn_d13dc(ef_addr32 a, uint32_t b) { (void)b; return forward_pair_
 uint16_t guest_fn_d13dc_w(ef_addr32 a, ef_addr32 b) { (void)b; return (uint16_t)forward_pair_d13dc(a); }
 void guest_fn_dc280_x(uint32_t a, uint32_t i) { (void)a; (void)i; cycle_page_dc280(); }
 void guest_fn_dc2c0_x(uint32_t a, uint32_t i) { (void)a; (void)i; clear_buffer_dc2c0(); }
-void guest_fn_dc334_w(void) { native_menu_boundary(0x000dc334u); }
 /* Stores the viewport into the immediates of the span code at 0xdc5xx. */
 void guest_fn_dc71b_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e) { patch_span_dc71b(0, 0, 0, 0, a, b, c, d, e); }
 /* 0xdcb96 natively: exp(x) with the original thresholds; arguments at or
@@ -291,10 +290,8 @@ uint32_t environment_scan_value_087(ef_addr32 source, ef_addr32 format, ef_addr3
     return (uint32_t)guest_fn_df26f_x(source, format, output);
 }
 void guest_set_scale_pair_x(uint32_t value) { set_scale_pair_c486c(0, 0, 0, 0, value); }
-void guest_fn_1ece0(int32_t page) { native_menu_boundary(0x0001ece0u); }
-void guest_fn_222d0(int32_t page) { native_menu_boundary(0x000222d0u); }
 void guest_fn_d86e0_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d) { (void)c; (void)d; draw_horizon_d86e0(a, b); }
-void guest_fn_dc334_s(uint32_t a, uint32_t b) { native_menu_boundary(0x000dc334u); }
+void guest_fn_dc334_s(uint32_t a, uint32_t b) { set_view_shift_dc334(0u, 0u, 0u, 0u, a, b); }
 void guest_fn_5c7dc_w(uint32_t a) { (void)a; refresh_map_label_5c7dc(); }
 int32_t guest_fn_86f7c_x(uint32_t a, uint32_t b) { native_menu_boundary(0x00086f7cu); return 0; }
 void EF_CDECL guest_fn_a4342_plain(ef_addr32 destination, ef_addr32 format) { native_menu_boundary(0x000a4342u); }

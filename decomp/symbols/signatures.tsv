@@ -120,15 +120,47 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001bbf8	key_flight_view_1bbf8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001bbf8; flight key handler; docs/compiler-abi.md
 0x0001bdf4	key_launched_weapon_view_1bdf4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001bdf4; flight key handler; docs/compiler-abi.md
 0x0001be6c	key_weapon_flight_view_1be6c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001be6c; flight key handler; docs/compiler-abi.md
+0x0001c0e8	slew_designator_by_keys			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0001c12c	slew_angles_by_keys	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0001c570	key_rescale_clock_1c570			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001c570; flight key handler; docs/compiler-abi.md
+0x0001ece0	draw_designator_page	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0001ef34	apply_thermal_camera	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t,[ESP+4]:ef_addr32		ebx,esi,edi,ebp	4	Original entry and exit pushes; EAX scratch
+0x000222d0	draw_seeker_page	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00047efc	key_radio_menu_47efc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047efc; flight key handler; docs/compiler-abi.md
 0x00057110	send_aid_clock_packet_57110			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00057110; flight key handler; docs/compiler-abi.md
+0x00066130	update_seeker_target	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00080410	project_trail_pair_80410	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00080410 (344 bytes); Clip and project the view positions of two effect records to screen coordinates; 1 when on screen
 0x00080568	draw_trail_segment_80568	EAX:ef_addr32,EDX:ef_addr32,BX:int16_t		ecx,esi,edi,ebp	0	Original 0x00080568 (545 bytes); Draw the speckled ribbon between two projected effect records through the 0x420950 pixel callback
 0x0008078c	draw_effect_trails_8078c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008078c (557 bytes); Shape-stream part handler (installed at 0x158f70): latch view positions of a page's effect records and draw ribbons to band neighbours
+0x00080df8	drop_oldest_placed_page			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00080ec4	draw_placed_pages			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083758	draw_corner_top_left	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		ebx,ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083794	draw_corner_top_right	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000837d0	draw_corner_bottom_left	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083810	draw_corner_bottom_right	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008384c	draw_symbol_top_left	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008388c	draw_symbol_top_right	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000838cc	draw_symbol_bottom_left	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008390c	draw_symbol_bottom_right	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008394c	draw_symbol_dashes	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t,[ESP+4]:int16_t,[ESP+8]:int16_t		esi,edi,ebp	8	Original entry and exit pushes; EAX scratch
+0x000839d0	draw_symbol_line	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t,[ESP+4]:int16_t		esi,edi,ebp	4	Original entry and exit pushes; EAX scratch
+0x00083b38	restore_designator_zoom			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083b9c	draw_designator_frame			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083c10	draw_cue_triangle	AX:int16_t,DX:int16_t,BX:int16_t		ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083c8c	guided_bomb_reach		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083d58	draw_release_cue			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00083f3c	draw_designator_box			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00084020	draw_designator_pointer			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008413c	draw_designator_cross			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000841a0	draw_designator_symbols	AX:int16_t,DX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000841cc	draw_designator_labels			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00087554	drop_preview_weapon	AX:int16_t,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008be6c	next_seeker_object	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0009850c	pool_alloc_zeroed_9850c	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009850c (63 bytes); called through 0x12dd9c
 0x000a0b5c	store_page_text_a0b5c	EAX:uint32_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	page text handler; EAX kind, EDX text pointer; EAX and EDX clobbered
 0x000c461c	latch_view_vertex_c461c	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000c461c (54 bytes); Copy the shape-stream transform immediates 0xc8c3f/0xc8c4b/0xc8c56 to 0x158f34; three stack arguments unread, RET 0xc
+0x000c6dac	select_world_remap_c6dac			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000c6dd0	select_panel_remap_c6dd0			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000cea70	clip_point_pair_cea70	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x000cea70 (206 bytes); Clip a segment of two integer points against the enabled view planes at 0x15b798; AL 0 when outside
 0x000dbf24	env_day_flag_dbf24			ebx,ecx,edx,esi,edi,ebp	0	game type "day"; memory flag only; EAX preserved
 0x000dbf2c	env_unknown_game_type_dbf2c			ebx,ecx,edx,esi,edi,ebp	0	unknown game type; calls the message hook

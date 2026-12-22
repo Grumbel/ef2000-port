@@ -63,7 +63,7 @@ void advance_page_counter_83b50(void)
     EF_U8(0x001fcc48u) = before;
     EF_U16(0x001fcbe0u) = step;
     EF_U8(0x0015912eu) = (uint8_t)(before + step);
-    guest_fn_dc334_w();
+    set_view_shift_dc334(0u, 0u, 0u, 0u, step, step);
 }
 
 /* 0x84544, 93 bytes. Refresh the view, re-centre if the cursor left it, and redraw the panel. */

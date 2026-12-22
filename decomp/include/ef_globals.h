@@ -2117,6 +2117,53 @@ extern uint8_t g_pilot_aids_enabled; /* 0x00197256 */
 extern uint8_t g_local_paused; /* 0x00122c5c */
 extern int16_t g_menu_mouse_buttons; /* 0x00425fc4 */
 
+/* Cockpit camera pages: laser designator, missile seeker, placed pages. */
+extern int16_t g_seeker_pitch; /* 0x00123802 */
+extern int16_t g_seeker_yaw; /* 0x00123804 */
+extern int16_t g_seeker_cursor_y; /* 0x0019b110 */
+extern int16_t g_seeker_cursor_x; /* 0x0019b112 */
+extern ef_addr32 g_seeker_target; /* 0x001a8208 */
+extern ef_addr32 g_seeker_lock; /* 0x001a8214 */
+extern ef_addr32 g_seeker_candidate; /* 0x001a8220 */
+extern char g_seeker_lock_text[5]; /* 0x00181bc0 */
+extern char g_seeker_range_format[8]; /* 0x00181bc8 */
+extern char g_seeker_in_range_text[9]; /* 0x0012f95b */
+extern int32_t g_target_range; /* 0x00197218 */
+extern int32_t g_weapon_reach; /* 0x00197234 */
+extern int32_t g_thermal_picture_ready; /* 0x001237dc */
+extern uint8_t g_thermal_levels[256]; /* 0x0019b11c */
+extern int16_t g_thermal_bottom; /* 0x0019b21c */
+extern int16_t g_thermal_right; /* 0x0019b21e */
+extern int16_t g_thermal_top; /* 0x0019b220 */
+extern int16_t g_thermal_left; /* 0x0019b222 */
+extern int16_t g_ceiling_offset; /* 0x00425baa */
+extern int16_t g_ceiling_scenery; /* 0x00425bc2 */
+extern ef_addr32 g_placed_pages; /* 0x0012b0f8 */
+extern int16_t g_placed_page_count; /* 0x0012b0fc */
+extern ef_addr32 g_next_placed_page; /* 0x001fc960 */
+extern ef_addr32 g_oldest_placed_page; /* 0x001fc964 */
+extern ef_addr32 g_placed_pages_end; /* 0x001fc968 */
+extern uint8_t g_placed_pages_empty; /* 0x001fc970 */
+extern uint8_t g_designator_flags; /* 0x001fcbbc */
+extern int32_t g_designator_depression; /* 0x001fcbcc */
+extern uint8_t g_designator_view_flags; /* 0x001fcbe2 */
+extern int16_t g_designator_heading; /* 0x001fcc22 */
+extern uint16_t g_designator_bearing; /* 0x001fcc3a */
+extern int16_t g_designator_point_x; /* 0x001fcc3e */
+extern int16_t g_designator_point_y; /* 0x001fcc40 */
+extern uint8_t g_designator_box_radius; /* 0x001fcc42 */
+extern uint8_t g_saved_view_page_counter; /* 0x001fcc48 */
+extern uint8_t g_view_page_counter; /* 0x0015912e */
+extern int16_t g_designator_scale_shift; /* 0x0012b4a4 */
+extern float g_designator_miles_per_unit; /* 0x00188c45 */
+extern char g_designator_miles_format[6]; /* 0x00188c28 */
+extern char g_designator_range_format[6]; /* 0x00188c30 */
+extern char g_designator_firing_text[13]; /* 0x00188c38 */
+extern char g_designator_slew_text[5]; /* 0x001301ea */
+extern char g_designator_slave_text[9]; /* 0x001301ef */
+extern char g_designator_track_text[9]; /* 0x001301f8 */
+extern char g_designator_offset_text[13]; /* 0x00130201 */
+
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"
 #endif

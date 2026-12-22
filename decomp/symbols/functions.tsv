@@ -440,6 +440,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001bbf8	505	key_flight_view_1bbf8	key_handlers	compiles	game	confirmed		Flight views: the next flight member, its leader's target (0x16) or its own target (0x17).
 0x0001bdf4	118	key_launched_weapon_view_1bdf4	key_handlers	compiles	game	confirmed		View of the last launched weapon.
 0x0001be6c	390	key_weapon_flight_view_1be6c	key_handlers	compiles	game	confirmed		Weapon in flight views 0x0f -> 0x10 -> 0x43 -> 0x44 -> 0x0f.
+0x0001c0e8	66	slew_designator_by_keys	mfd_camera_pages	compiles	game	confirmed	decomp/tests/0x0001c0e8.json	Slew the laser designator with the held keys.
+0x0001c12c	62	slew_angles_by_keys	mfd_camera_pages	compiles	game	confirmed	decomp/tests/0x0001c12c.json	Turn two angle words with the held keys.
 0x0001c16c	609	pack_key_state_bits_1c16c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001c16c.json	docs/compiler-abi.md; Pack the low bits of two groups of key-state bytes into the bit sets at 0x2144aa and 0x2144ab. Byte 0x2144aa takes bit 0; callers 1cde8@1ce41; guest pending
 0x0001c3d0	361	latch_input_state_1c3d0	game_helpers41	compiles	game	confirmed	decomp/tests/0x0001c3d0.json	docs/compiler-abi.md; Latch the raw input state, clearing it when a menu or pause is active.; callers 1cde8@1ce50; guest pending
 0x0001c53c	9	dispatch_clear_latch_1c53c	flight_input_dispatch	verified	game	confirmed	decomp/tests/0x0001c53c.json	Clear the input repeat latch and AH. The indexed caller reloads AX and flags before using them.
@@ -477,6 +479,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001e684	107	age_timers_1e684	game_helpers7	compiles	game	confirmed	decomp/tests/0x0001e684.json	docs/compiler-abi.md; Age the twelve timers; those in state 0xe expire back to state 2.; callers 3dd30@3dfb8; guest pending
 0x0001e6f0	207	draw_icon_1e6f0	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0001e6f0.json	docs/compiler-abi.md; Draw an icon (sprite pair) for COLOR (EAX) with SHADOW flag (EDX) at the position (X, Y) (stack arguments, ret 8) displa; callers 1e7c0@1e9c9,1e7c0@1ea1b; guest pending
 0x0001e7c0	1070	draw_stores_page_1e7c0	stores_page	compiles	game	confirmed	decomp/tests/0x0001e7c0.json	Draw the stores page into display box AX: box clear, aircraft glyph, station icons with the selected one highlighted, and on full-size displays the chaff, flare and gun counts, weapon name and label; the flag-returning blocker was wrong
+0x0001ece0	593	draw_designator_page	mfd_camera_pages	compiles	game	confirmed	decomp/tests/0x0001ece0.json	MFD page of the laser designator (TIALD).
+0x0001ef34	402	apply_thermal_camera	mfd_camera_pages	compiles	game	confirmed	decomp/tests/0x0001ef34.json	Turn the picture grey for the thermal cameras.
 0x0001f0c8	52	load_resource_1f0c8	game_helpers10	compiles	game	confirmed	decomp/tests/0x0001f0c8.json	docs/compiler-abi.md; ; callers 5f60@5f84; guest pending
 0x0001f0fc	1751	draw_cockpit_moving_map	cockpit_moving_map	compiles	game	confirmed	decomp/tests/0x0001f0fc.json	Cockpit map texture and viewport, speed ticks, route and position overlay.
 0x0001f7d4	102	draw_tactical_rect_1f7d4	game_helpers125	compiles	game	confirmed	decomp/tests/0x0001f7d4.json	docs/compiler-abi.md; Draw a rectangle outline with four tactical lines of marker a; x spans b..d, y spans c..e (e on the stack).; callers 1ff0c@2011c,1ff0c@20491,2065c@20aef; guest pending
@@ -492,6 +496,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00020b10	2881	draw_autopilot_panel_20b10	autopilot_panel	spliced	game	confirmed	decomp/tests/0x00020b10.json	Draw the autopilot mode tabs and requested heading, waypoint, altitude, or airspeed.
 0x00021654	1967	draw_fuel_panel_21654	fuel_panel	spliced	game	confirmed	decomp/tests/0x00021654.json	Draw remaining and estimated route fuel in a cockpit panel, with optional text labels.
 0x00021e04	616	draw_marker_box_21e04	game_helpers130	compiles	game	confirmed	decomp/tests/0x00021e04.json	Original 0x21e04 (616 bytes)
+0x000222d0	3013	draw_seeker_page	mfd_camera_pages	compiles	game	confirmed	decomp/tests/0x000222d0.json	MFD page of the missile seeker.
 0x00022e98	142	highlight_widget_22e98	game_helpers110	compiles	game	confirmed	decomp/tests/0x00022e98.json	docs/compiler-abi.md; Highlight widget record idx: when its slot byte is set, look the text slot up and enter scroll mode, then draw the recta; callers 1f960@1f968; guest pending
 0x00022f28	241	draw_indicator_22f28	tactical_marks1	compiles	game	confirmed	decomp/tests/0x00022f28.json	docs/compiler-abi.md; Draw the HUD indicator for slot idx (10-byte records at 0x127a96): if its text slot exists and its enable byte (0x1a81d8; callers none direct; guest pending
 0x000233c4	920	wave_image_region_233c4	image_wave	compiles	game	confirmed	decomp/tests/0x000233c4.json	Rolls/shears an image region (0x127a98 records) in a 256-byte-pitch text-slot block through an alloca() copy (stackavail 0xdcb74); the "carry chain" is the signed /4 sbb idiom; image_wave.c
@@ -1381,6 +1386,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00065d18	12	store_631bc_65d18	game_helpers5	compiles	game	confirmed	decomp/tests/0x00065d18.json	docs/compiler-abi.md; ; callers 65a50@65a6d; guest pending
 0x00065d24	235	next_target_65d24	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00065d24.json	docs/compiler-abi.md; Advance the target cursor 0x1a820c to the next visible candidate for the selected object (high word of 0x1f71c8, looked ; callers 65a50@65a74; guest pending
 0x00065e10	673	pick_ground_target_65e10	ground_pick	compiles	game	confirmed	decomp/tests/0x00065e10.json	Keep or replace the current ground target 0x1a820c: nearest live squadron member closer in x and z, on screen and in sight; ground_pick.c
+0x00066130	625	update_seeker_target	seeker_targets	compiles	game	confirmed	decomp/tests/0x00066130.json	Choose the object the seeker looks at.
 0x000663a4	186	find_next_unit_663a4	game_helpers39	compiles	game	confirmed	decomp/tests/0x000663a4.json	docs/compiler-abi.md; Find the next unit after an index that matches a team mode; return its id or -1.; callers 65a88@65aed,65a88@65b09,65c1c@65c59; guest pending
 0x00066548	1075	select_panel_target_66548	target_select	compiles	game	confirmed	decomp/tests/0x00066548.json	Re-triaged 2026-11-26: the old "segment registers/DOS interrupts" note was wrong; objdump scan finds no segment-register, interrupt or port instructions; 1 cs: jump table(s), i.e. a plain C switch. Not yet attempted: switch (rev 5 B3). Recovered 2026-11-28 in decomp/src/target_select.c.
 0x0006697c	330	select_cursor_mode_6697c	game_helpers67	compiles	game	confirmed	decomp/tests/0x0006697c.json	docs/compiler-abi.md; Pick the cursor mode from the player's selected station kind and the panel mode.; callers 66548@665d7; guest pending
@@ -1756,6 +1762,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00080d40	72	update_ui_record_from_template	ui_operations	compiles	game	confirmed	decomp/tests/0x00080d40.json	docs/compiler-abi.md; host model; guest differential pending
 0x00080d88	1	nop_80d88	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00080d88.json	docs/compiler-abi.md; Empty stub (single ret).; callers 3cfc0@3d1ca; guest pending
 0x00080d8c	107	init_record_pool_80d8c	init_tables1	compiles	game	confirmed	decomp/tests/0x00080d8c.json	docs/compiler-abi.md; Allocate the 0xaf0-byte record pool, fill the 16-bit slot of each of its 200 14-byte records from a lookup on text, and ; callers db0b4@db0f9; guest pending
+0x00080df8	58	drop_oldest_placed_page	placed_pages	compiles	game	confirmed	decomp/tests/0x00080df8.json	Forget the oldest placed page.
+0x00080ec4	195	draw_placed_pages	placed_pages	compiles	game	confirmed	decomp/tests/0x00080ec4.json	Draw the pages placed in the world.
 0x000810d0	25	set_control_mode_b	runtime_control	verified	game	confirmed	decomp/tests/0x000810d0.json	docs/compiler-abi.md; AL gate at 0x15bac7; selected zero or AL stored 0x12b104, returned zero-extended EAX; verified in batch 126
 0x000810ec	8	get_flag_810ec	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x000810ec.json	docs/compiler-abi.md; ; callers 827b4@827b7; guest pending
 0x000810f4	25	set_control_mode_c	runtime_control	verified	game	confirmed	decomp/tests/0x000810f4.json	docs/compiler-abi.md; AL gate at 0x15bac7; selected zero or AL stored 0x12b105, returned zero-extended EAX; verified in batch 126 sound-DMA cockpit replay
@@ -1808,8 +1816,28 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000834e8	541	shift_cursor_ray_834e8	cursor_ray	spliced	game	confirmed	decomp/tests/0x000834e8.json	docs/compiler-abi.md; Move the cursor ray ground point by the pending screen shift, at ground level or at the target distance.; callers 845c0@845fe,84544@84575,843b0@843e3
 0x00083708	42	compose_ui_relative_vector	ui_secondary	compiles	game	confirmed	decomp/tests/0x00083708.json	docs/compiler-abi.md; host model; guest differential pending
 0x00083734	35	scale_vector_down_16	scene_helpers	compiles	game	confirmed		docs/compiler-abi.md; 0xe99b8 then three dwords >>= 16 (arithmetic); callers 83a40@83a78; four input registers restored; ECX/EDX/EBX scratch; static only, guest pending
+0x00083758	57	draw_corner_top_left	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083758.json	Corner of a box in screen coordinates.
+0x00083794	57	draw_corner_top_right	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083794.json	Corner of a box in screen coordinates.
+0x000837d0	62	draw_corner_bottom_left	designator_symbols	compiles	game	confirmed	decomp/tests/0x000837d0.json	Corner of a box in screen coordinates.
+0x00083810	59	draw_corner_bottom_right	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083810.json	Corner of a box in screen coordinates.
+0x0008384c	62	draw_symbol_top_left	designator_symbols	compiles	game	confirmed	decomp/tests/0x0008384c.json	Corner of a box in symbol coordinates.
+0x0008388c	62	draw_symbol_top_right	designator_symbols	compiles	game	confirmed	decomp/tests/0x0008388c.json	Corner of a box in symbol coordinates.
+0x000838cc	62	draw_symbol_bottom_left	designator_symbols	compiles	game	confirmed	decomp/tests/0x000838cc.json	Corner of a box in symbol coordinates.
+0x0008390c	62	draw_symbol_bottom_right	designator_symbols	compiles	game	confirmed	decomp/tests/0x0008390c.json	Corner of a box in symbol coordinates.
+0x0008394c	130	draw_symbol_dashes	designator_symbols	compiles	game	confirmed	decomp/tests/0x0008394c.json	Dashed line in symbol coordinates.
+0x000839d0	111	draw_symbol_line	designator_symbols	compiles	game	confirmed	decomp/tests/0x000839d0.json	Line in symbol coordinates.
 0x00083a40	245	classify_view_axis_83a40	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00083a40.json	docs/compiler-abi.md; Classify how directly the pick point 0x1fcc2c.. lies along the view axis: build the rotation from the three angle words ; callers 848e0@8493e; guest pending
+0x00083b38	22	restore_designator_zoom	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083b38.json	Undo the zoom of 0x83b50.
 0x00083b50	73	advance_page_counter_83b50	leaf_helpers4	compiles	game	confirmed	decomp/tests/0x00083b50.json	docs/compiler-abi.md; Advance the page counter by 3 or 1 depending on a flag bit.; callers 84678@84678; guest pending
+0x00083b9c	116	draw_designator_frame	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083b9c.json	Frame of the field of view.
+0x00083c10	121	draw_cue_triangle	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083c10.json	Triangle beside the release cue.
+0x00083c8c	203	guided_bomb_reach	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083c8c.json	Ground distance a laser-guided bomb would cover.
+0x00083d58	397	draw_release_cue	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083d58.json	Release cue of a laser-guided bomb.
+0x00083f3c	226	draw_designator_box	designator_symbols	compiles	game	confirmed	decomp/tests/0x00083f3c.json	Box around the tracked point.
+0x00084020	284	draw_designator_pointer	designator_symbols	compiles	game	confirmed	decomp/tests/0x00084020.json	Line from the box towards the nose.
+0x0008413c	97	draw_designator_cross	designator_symbols	compiles	game	confirmed	decomp/tests/0x0008413c.json	Cross with an open middle.
+0x000841a0	44	draw_designator_symbols	designator_symbols	compiles	game	confirmed	decomp/tests/0x000841a0.json	All symbols; runs on into 0x841cc.
+0x000841cc	229	draw_designator_labels	designator_symbols	compiles	game	confirmed	decomp/tests/0x000841cc.json	Range and state texts; tail at 0x83ee5..0x83f3a.
 0x000842b4	188	center_view_842b4	game_helpers47	compiles	game	confirmed	decomp/tests/0x000842b4.json	docs/compiler-abi.md; Center the view on the current camera position and publish its origin.; callers 843b0@843c8,843b0@843ec,843b0@8449e; guest pending
 0x00084370	35	update_ui_composite	ui_operations	compiles	game	confirmed	decomp/tests/0x00084370.json	docs/compiler-abi.md; host model; guest differential pending
 0x00084394	25	forward_vector_to_83708	scene_helpers	compiles	game	confirmed	decomp/tests/0x00084394.json	docs/compiler-abi.md; 0x83708(0x1fcc3e, dwords 0/4/8); callers 845c0@845df,845c0@84611; guest pending
@@ -1918,6 +1946,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00086f7c	843	query_projected_object_position	probe_path	compiles	game	confirmed	decomp/tests/0x00086f7c.json	Probe unit 0x20f1a0 launched from the view along the view angles for BX*5 frames of 10 ticks; the first ground hit (0x7ae88/0x7af60, 0x7b7d8 moves the probe) is projected into EDX and returned as a percentage of the final distance; probe_path.c
 0x000872c8	217	spawn_at_selected_872c8	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000872c8.json	docs/compiler-abi.md; Spawn a unit at the current position of the selected object: look up the object named by the high word of 0x1f71c8 (noth; callers 873a4@873cd; guest pending
 0x000873a4	432	project_preview_record_873a4	ui_operations	spliced	game	confirmed	decomp/tests/0x000873a4.json	Step the target-box preview record, retry eligible kinds with a fallback, and project its position.
+0x00087554	191	drop_preview_weapon	designator_symbols	compiles	game	confirmed	decomp/tests/0x00087554.json	Let a preview weapon fall to a point.
 0x00087700	454	init_record_tables_87700	game_helpers130	compiles	game	confirmed	decomp/tests/0x00087700.json	Original 0x87700 (454 bytes)
 0x000878c8	165	release_object_878c8	game_helpers35	compiles	game	confirmed	decomp/tests/0x000878c8.json	docs/compiler-abi.md; Remove an object from the active list and put it on the free list.; callers 56954@5696c,879c4@879d4,880c8@880e9; guest pending
 0x00087970	81	refresh_record_selection	record_transitions	compiles	game	confirmed	decomp/tests/0x00087970.json	docs/compiler-abi.md; host model; guest differential pending
@@ -2007,6 +2036,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0008bde8	83	sum_scores_8bde8	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0008bde8.json	docs/compiler-abi.md; Sum of two scores for the same arguments A (EAX), B (EDX), C (EBX), D (ECX) and the signed word S (stack, ret 4): the by; callers 888cc@88a5b; guest pending
 0x0008be3c	23	update_object_remove_link	ui_secondary	compiles	game	confirmed	decomp/tests/0x0008be3c.json	docs/compiler-abi.md; host model; guest differential pending
 0x0008be54	23	update_object_with_link	ui_operations	compiles	game	confirmed	decomp/tests/0x0008be54.json	docs/compiler-abi.md; host model; guest differential pending
+0x0008be6c	140	next_seeker_object	seeker_targets	compiles	game	confirmed	decomp/tests/0x0008be6c.json	Next enemy unit or scene node for the seeker.
 0x0008bf00	28	set_secondary_object_byte	scene_controls	compiles	game	confirmed	decomp/tests/0x0008bf00.json	docs/compiler-abi.md; Filtered lookup from signed high selector 0x1f71c8; set object+0x1d7 to incoming AL; awaiting OMF guest differential
 0x0008bf1c	57	scene_gate_allows	scene_controls	compiles	game	confirmed	decomp/tests/0x0008bf1c.json	docs/compiler-abi.md; Optional signed EAX>>8 threshold with direction switch at 0x214448; AL Boolean; awaiting OMF guest differential
 0x0008bf58	91	unit_vector_distance_8bf58	float_helpers4	compiles	game	confirmed	decomp/tests/0x0008bf58.json	docs/compiler-abi.md; Scaled distance from a unit to an integer vector, truncated; 0 if the unit is missing.; callers 26b60@26c80,26b60@26e26,270d0@2726b; guest pending
@@ -3085,6 +3115,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000c6800	11	call_hook_159158_c6800	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000c6800.json	docs/compiler-abi.md; Implicit-register fragment (EAX, EDX, EBX pass through unchanged to the callee): call the function pointer at 0x159158 w; callers none direct; guest pending
 0x000c680b	60	draw_object_disc_c680b	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000c680b.json	docs/compiler-abi.md; Implicit-register fragment (ESI = stream pointer, advanced by 4): read an object index and a word value; the record is 0; callers none direct; guest pending
 0x000c6b80	357	render_transformed_substream_c6b80	renderer_opcode_entries	compiles	game	confirmed	decomp/tests/0x000c6b80.json	Apply a local transform for a relative substream and restore the enclosing transform before dispatch.
+0x000c6dac	11	select_world_remap_c6dac	cockpit_panels	compiles	game	confirmed	decomp/tests/0x000c6dac.json	Select the first half of the texture remap page.
+0x000c6dd0	16	select_panel_remap_c6dd0	cockpit_panels	compiles	game	confirmed	decomp/tests/0x000c6dd0.json	Select the second half of the texture remap page.
 0x000c71dc	416	draw_renderer_quad_curves_c71dc	renderer_opcode_entries	compiles	game	confirmed	decomp/tests/0x000c71dc.json	Resolve four vertices, project if needed and draw the front-facing curved edges.
 0x000c737c	50	project_point_pair_c737c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000c737c.json	docs/compiler-abi.md; Project the sum of two 3D points to a 2D screen point (implicit registers ESI = first point, EBX = second point, EDI = d; callers c71dc@c72c3,c71dc@c72d4,c71dc@c72e5; guest pending
 0x000c73b0	85	project_four_vertices_c73b0	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000c73b0.json	docs/compiler-abi.md; Implicit-register fragment (no inputs; outputs EBX, EDI, EBP, EDX are not modelled). Runs project_if_outside_c46f8 with ; callers c71dc@c7370,c8820@c89c0; guest pending

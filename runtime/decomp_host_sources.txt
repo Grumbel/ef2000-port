@@ -664,6 +664,10 @@ decomp/src/radio_reply.c
 decomp/src/options_page.c
 decomp/src/world_map_page.c
 decomp/src/pilot_ejection.c
+decomp/src/mfd_camera_pages.c
+decomp/src/designator_symbols.c
+decomp/src/seeker_targets.c
+decomp/src/placed_pages.c
 decomp/src/polygon_effect_spans.c
 decomp/src/round_damage.c
 decomp/src/effect_trails.c

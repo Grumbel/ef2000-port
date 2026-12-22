@@ -2321,3 +2321,48 @@ addr	size	type	name	evidence	notes
 0x001a2fa0	8	double	g_saved_flight_angle_x	2f56e, 79d18	Attitude passed to the flight restart
 0x001a2fb0	8	double	g_saved_flight_angle_y	2f562, 79d18	Attitude passed to the flight restart
 0x001a2fd8	8	double	g_saved_flight_angle_z	2f554, 79d18	Attitude passed to the flight restart
+0x00123802	2	int16_t	g_seeker_pitch	222d0	Seeker angle away from the nose
+0x00123804	2	int16_t	g_seeker_yaw	222d0	Seeker angle away from the nose
+0x0019b110	2	int16_t	g_seeker_cursor_y	222d0	Seeker cross on the page
+0x0019b112	2	int16_t	g_seeker_cursor_x	222d0	Seeker cross on the page
+0x001a8208	4	ef_addr32	g_seeker_target	66130	Object the seeker looks at
+0x001a8214	4	ef_addr32	g_seeker_lock	222d0	Object the seeker is locked on
+0x001a8220	4	ef_addr32	g_seeker_candidate	66130	Object of the current search step
+0x00181bc0	5	char[5]	g_seeker_lock_text	222d0	LOCK
+0x00181bc8	8	char[8]	g_seeker_range_format	222d0	Range format
+0x0012f95b	9	char[9]	g_seeker_in_range_text	222d0	IN RANGE
+0x00197218	4	int32_t	g_target_range	222d0, avionics_target.c	Distance to the selected object
+0x00197234	4	int32_t	g_weapon_reach	222d0, radar_pages.c	Reach of the selected weapon
+0x001237dc	4	int32_t	g_thermal_picture_ready	1ef34	set once the levels and the area are worked out
+0x0019b11c	256	uint8_t[256]	g_thermal_levels	1ef34	Grey level of each palette entry
+0x0019b21c	2	int16_t	g_thermal_bottom	1ef34	Area of the thermal picture
+0x0019b21e	2	int16_t	g_thermal_right	1ef34	Area of the thermal picture, never read
+0x0019b220	2	int16_t	g_thermal_top	1ef34	Area of the thermal picture
+0x0019b222	2	int16_t	g_thermal_left	1ef34	Area of the thermal picture
+0x00425baa	2	int16_t	g_ceiling_offset	1ece0, mission_loop.c	Added to the ceiling height for its tiles
+0x00425bc2	2	int16_t	g_ceiling_scenery	1ece0, level_setup.c	Scenery stream of the cloud ceiling
+0x0012b0f8	4	ef_addr32	g_placed_pages	80d8c, 80ec4	Ring of 200 placed pages
+0x0012b0fc	2	int16_t	g_placed_page_count	80df8	Placed pages in the ring
+0x001fc960	4	ef_addr32	g_next_placed_page	80d8c, 80ec4	Ring slot to fill next
+0x001fc964	4	ef_addr32	g_oldest_placed_page	80d8c, 80ec4	Oldest placed page
+0x001fc968	4	ef_addr32	g_placed_pages_end	80d8c, 80ec4	End of the ring
+0x001fc970	1	uint8_t	g_placed_pages_empty	80df8, 80ec4	set while the ring is empty
+0x001fcbbc	1	uint8_t	g_designator_flags	84020, 841cc	0x10 full pointer, 0x60 busy
+0x001fcbcc	4	int32_t	g_designator_depression	83a40, 84020	How directly the camera looks along the view axis
+0x001fcbe2	1	uint8_t	g_designator_view_flags	83b9c, 841cc	1 zoomed, 0x40 laser firing
+0x001fcc22	2	int16_t	g_designator_heading	83c8c	Heading of the aircraft
+0x001fcc3a	2	uint16_t	g_designator_bearing	84020, 83d58	Bearing of the point from the nose
+0x001fcc3e	2	int16_t	g_designator_point_x	83f3c	Tracked point on the page
+0x001fcc40	2	int16_t	g_designator_point_y	83f3c	Tracked point on the page
+0x001fcc42	1	uint8_t	g_designator_box_radius	83f3c, 84020	Half the size of the box
+0x001fcc48	1	uint8_t	g_saved_view_page_counter	83b38, 83b50	g_view_page_counter before the zoom
+0x0015912e	1	uint8_t	g_view_page_counter	83b38, 83b50	Scale of the 3D view
+0x0012b4a4	2	int16_t	g_designator_scale_shift	839d0, 84020	Symbol scale: 1 in the high resolution
+0x00188c45	4	float	g_designator_miles_per_unit	841cc	Nautical miles per unit
+0x00188c28	6	char[6]	g_designator_miles_format	841cc	Range format
+0x00188c30	6	char[6]	g_designator_range_format	841cc	Range format with unit
+0x00188c38	13	char[13]	g_designator_firing_text	841cc	LASER FIRING
+0x001301ea	5	char[5]	g_designator_slew_text	841cc	SLEW
+0x001301ef	9	char[9]	g_designator_slave_text	841cc	SLAVE
+0x001301f8	9	char[9]	g_designator_track_text	841cc	TRACK
+0x00130201	13	char[13]	g_designator_offset_text	841cc	OFFSET TRACK

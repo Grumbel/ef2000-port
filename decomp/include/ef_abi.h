@@ -3616,9 +3616,7 @@ void draw_tactical_map_5951c(uint8_t layout); /* 0x5951c, cockpit_panels.c */
 void draw_left_display_2301c(int16_t page); /* 0x2301c, cockpit_panels.c */
 void draw_centre_display_2310c(int16_t page); /* 0x2310c, cockpit_panels.c */
 void draw_right_display_2326c(int16_t page); /* 0x2326c, cockpit_panels.c */
-void guest_fn_222d0(int32_t page); /* 0x222d0 AX */
 void draw_radar_page_632fc(int32_t page); /* 0x632fc AX */
-void guest_fn_1ece0(int32_t page); /* 0x1ece0 AX */
 void draw_zoomed_display_636e8(int32_t display); /* 0x636e8 AL */
 void draw_display_cursor_12318(int32_t display); /* 0x12318 AL */
 void draw_visual_contacts_6423c(int16_t panel); /* 0x6423c, cockpit_panels.c */
@@ -4242,7 +4240,6 @@ void guest_fn_82e40_w(void); /* 0x82e40 */
 void guest_fn_7fe8c_w(void); /* 0x7fe8c */
 void guest_fn_810d0_w(uint32_t a); /* 0x810d0 EAX */
 void guest_fn_810f4_w(uint32_t a); /* 0x810f4 EAX */
-void guest_fn_dc334_w(void); /* 0xdc334 */
 uint8_t shift_cursor_ray_834e8(int32_t screen_x, int32_t screen_y);
 void guest_fn_dc832_w(uint32_t a, uint32_t b, uint32_t c); /* 0xdc832 EAX/EDX/EBX */
 void guest_fn_ac7c0_w(void); /* 0xac7c0 */
@@ -9651,6 +9648,40 @@ void draw_map_view_from_above(void); /* 0x2ebdc */
 void draw_map_groups(void); /* 0x2ede8 */
 void draw_map_sites(uint8_t with_routes); /* 0x2eed8 */
 void run_world_map_page(void); /* 0x2f040 */
+/* Cockpit pages that look through a camera (mfd_camera_pages.c). */
+void slew_designator_by_keys(void); /* 0x1c0e8 */
+void slew_angles_by_keys(ef_addr32 pitch, ef_addr32 yaw); /* 0x1c12c */
+void draw_designator_page(int16_t page); /* 0x1ece0 */
+void apply_thermal_camera(int16_t x, int16_t y, int16_t width, int16_t height, ef_addr32 picture); /* 0x1ef34 */
+void draw_seeker_page(int16_t page); /* 0x222d0 */
+/* Symbols over the laser designator picture (designator_symbols.c). */
+void draw_corner_top_left(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x83758 */
+void draw_corner_top_right(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x83794 */
+void draw_corner_bottom_left(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x837d0 */
+void draw_corner_bottom_right(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x83810 */
+void draw_symbol_top_left(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x8384c */
+void draw_symbol_top_right(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x8388c */
+void draw_symbol_bottom_left(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x838cc */
+void draw_symbol_bottom_right(int16_t colour, int16_t x, int16_t y, int16_t length); /* 0x8390c */
+void draw_symbol_dashes(int16_t colour, int16_t pattern, int16_t x0, int16_t y0, int16_t x1, int16_t y1); /* 0x8394c */
+void draw_symbol_line(int16_t colour, int16_t x0, int16_t y0, int16_t x1, int16_t y1); /* 0x839d0 */
+void restore_designator_zoom(void); /* 0x83b38 */
+void draw_designator_frame(void); /* 0x83b9c */
+void draw_cue_triangle(int16_t x, int16_t y, int16_t direction); /* 0x83c10 */
+int32_t guided_bomb_reach(void); /* 0x83c8c */
+void draw_release_cue(void); /* 0x83d58 */
+void draw_designator_box(void); /* 0x83f3c */
+void draw_designator_pointer(void); /* 0x84020 */
+void draw_designator_cross(void); /* 0x8413c */
+void draw_designator_symbols(int16_t x, int16_t y); /* 0x841a0 */
+void draw_designator_labels(void); /* 0x841cc */
+void drop_preview_weapon(int16_t kind, ef_addr32 point); /* 0x87554 */
+/* Target of the missile seeker (seeker_targets.c). */
+void update_seeker_target(int16_t page); /* 0x66130 */
+ef_addr32 next_seeker_object(ef_addr32 object); /* 0x8be6c */
+/* Pages placed in the world (placed_pages.c). */
+void drop_oldest_placed_page(void); /* 0x80df8 */
+void draw_placed_pages(void); /* 0x80ec4 */
 /* Ejection (pilot_ejection.c). */
 int16_t claim_camera_chain_record(void); /* 0x972d4 */
 void unlink_camera_chain_record(int16_t index); /* 0x9731c */
@@ -9718,6 +9749,8 @@ void draw_sprite_text_15910(int16_t x, int16_t y, ef_addr32 text); /* 0x15910 */
 void draw_message_ticker_151f4(void); /* 0x151f4 */
 void draw_panel_image_639e8(int16_t panel, int32_t x, int32_t y, int32_t half_w, int32_t half_h); /* 0x639e8 */
 void draw_tactical_displays_6392c(void); /* 0x6392c */
+void select_world_remap_c6dac(void); /* 0xc6dac */
+void select_panel_remap_c6dd0(void); /* 0xc6dd0 */
 void clamp_panel_scroll_7687c(void); /* 0x7687c */
 void scroll_scene_panel_76908(void); /* 0x76908 */
 void draw_panel_tab_76a20(void); /* 0x76a20 */
