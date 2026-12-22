@@ -77,6 +77,7 @@ nix run .#ef2000-decomp -- ../EF2000/c/EF2000          # run recovered C until i
 nix run .#ef2000-decomp -- --dump-frames /tmp/frames ../EF2000/c/EF2000  # save frames as PPM
 nix run .#ef2000-decomp -- --probe main ../EF2000/c/EF2000  # other probes: --list-probes
 nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-test
+nix run .#ef2000-modern -- ../EF2000/c/EF2000          # recovered C with OpenGL; --vr for a headset
 nix run .#ef2000-decomp-gdb -- ../EF2000/c/EF2000      # same under GDB: breaks at guest boundaries, Ctrl-C on hangs, then bt
 nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap in DOSBox-X
 nix develop                    # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
@@ -954,6 +955,7 @@ steps, and the incremental adoption of the gamepkgstd Linux conventions.
 - [Port architecture and milestones](docs/port-plan.md)
 - [Decompilation and modernization plan](docs/decompilation-plan.md)
 - [Current work order (plan revision 5)](docs/decompilation-plan-rev5.md)
+- [OpenGL renderer and VR](docs/modern-renderer.md)
 - [Keeping the faithful build separate from renderer and VR enhancements](docs/modernization.md)
 - [Executable and startup findings](docs/executable.md)
 - [Recovered loader and image layout](docs/loader.md)

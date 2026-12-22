@@ -4,7 +4,8 @@
 
 # Link ef2000-modern from the objects of .#ef2000-decomp-objects. Needs a C
 # compiler, binutils, Python, SDL3, OpenGL headers and OpenSSL, and with
-# OPENXR=1 the OpenXR loader for --vr. Run it from the repository root; repeated runs only compile what changed.
+# OPENXR=1 the OpenXR loader for --vr. Run it from the repository root;
+# repeated runs only compile what changed.
 
 set -euo pipefail
 if [ $# != 3 ]; then

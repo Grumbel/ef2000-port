@@ -10,6 +10,12 @@ step 11 where they conflict with the rules below. The ground rules in plan §1,
 the legal rules and `AGENTS.md` are unchanged. Where rev 2-4 and this file
 disagree, this file wins.
 
+**Paused on 2026-12-22** by the owner in favour of the
+[OpenGL renderer and VR](modern-renderer.md). That work does not touch
+`decomp/src`; resume below where the last line of
+`docs/decompilation-progress.md` stops. Only `modern/link_hooks.txt` must
+follow when a function listed there is renamed.
+
 ## Goal
 
 **Every game function as structured, readable C under `decomp/src`.** The C

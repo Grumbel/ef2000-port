@@ -1,0 +1,98 @@
+<!-- SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception -->
+
+# OpenGL renderer and VR
+
+`ef2000-modern` is the recovered game with the flight drawn by OpenGL 3.3 or
+OpenGL ES 2.0, on a monitor or in an OpenXR headset:
+
+```bash
+nix run .#ef2000-modern -- /path/to/EF2000        # monitor
+nix run .#ef2000-modern -- --vr /path/to/EF2000   # OpenXR headset
+nix run .#ef2000-modern -- --help                 # all options
+```
+
+| Key | Effect |
+| --- | --- |
+| Ctrl+F11 | the direction you look in becomes straight ahead (headset) |
+| Ctrl+F12 | switch between OpenGL and the game's own renderer |
+
+`--vr` needs a running OpenXR runtime (Monado, SteamVR) and OpenGL 3.3. Menus
+appear on a flat screen 2 m away. The mouse uses the whole window.
+
+## How it stays apart from the decompilation
+
+Nothing in `decomp/src/` knows about this renderer. `ef2000-modern` links the
+same objects as `ef2000-decomp`, and the other Nix targets build without the
+two directories below.
+
+- `modern/link_hooks.txt` lists the recovered functions that the renderer
+  replaces. `tools/link_hooks.py` makes them weak in copies of the objects;
+  the original stays callable as `ef_original_<name>`. The build stops if a
+  listed function is missing, or if the compiler inlined or cloned it. After
+  renaming one in `decomp/src/`, change the list too.
+- `decomp/modern/scene_capture.c` holds these replacements. It is derived
+  from the game and has the game's licence note.
+- `modern/` is independent code: `scene_gl.c` draws a captured frame,
+  `view.c` has the eye geometry, `vr.c` the OpenXR session and `video_gl.c`
+  the window.
+- `runtime/decomp_video.h` is the interface between the SDL frontend and
+  either way of drawing.
+
+## How a frame is made
+
+1. The game runs its own render pass. The hooks record each polygon, line,
+   point and disc in camera space instead of filling pixels. The cockpit, HUD
+   and texts still go into the frame buffer, on a key colour.
+2. For a wider or turned view, the hooks widen the clip window and turn the
+   camera before the pass, so the game culls and sorts for that direction.
+   They restore the game's values afterwards.
+3. OpenGL draws the record in the game's order, without a depth buffer, then
+   the frame buffer as a layer on top. In a headset, the newest head position
+   is used here, so turning the head does not wait for the game.
+
+Details that are easy to get wrong:
+
+- **Scale.** One world unit is 16 feet. To gain precision, shape streams
+  multiply an object's position by a number of their own (14, 210 and 1100
+  occur) and use vertices as much larger. One eye cannot see that; two can.
+  `origin_scale` finds the number and divides by it.
+- **Sky.** The game draws a flat panel for a level camera. The capture bends
+  it into a dome.
+- **Pacing.** `xrWaitFrame` runs in its own thread. In the game's thread it
+  left the game one tick per picture and slowed it down.
+
+## Limits
+
+- Tested in Monado's simulated headset only, never in a real one.
+- The cockpit and HUD are one flat picture. It is infinitely far away by
+  default, which keeps the HUD on its targets; `--overlay-distance` brings
+  all of it closer. There is no cockpit or own aircraft to the side or behind.
+- Not drawn: sun flare, water ripples, heat haze. HUD effects that read the
+  picture behind them read the key colour.
+- Cockpit art that uses the key colour (0xff) would become transparent. None
+  has been seen, but nobody has searched for it.
+- Two eyes share the painter's order of the middle of the head. Very close
+  objects may sort wrongly in one eye.
+
+## Testing without a headset
+
+Use a private Xvfb display. Without a GPU, set `LIBGL_ALWAYS_SOFTWARE=1`; Mesa
+then has no multisampled OpenGL 3.3 window, so add `--msaa 0` or the game
+falls back to OpenGL ES.
+
+- `--stereo` shows both eyes. `--eye-distance 1000` exaggerates the depth and
+  reveals objects at a wrong scale.
+- `--head 70,0,0,110` looks 70 degrees right with a 110 degree field of view.
+- `--vr` works with Monado's null compositor. The service needs a pipe as
+  standard input, and both programs the same `XDG_RUNTIME_DIR`:
+
+```bash
+monado=$(nix build --no-link --print-out-paths nixpkgs#monado)
+sleep 1000 | XRT_COMPOSITOR_NULL=1 "$monado/bin/monado-service" &
+XR_RUNTIME_JSON=$monado/share/openxr/1/openxr_monado.json \
+  nix run .#ef2000-modern -- --vr /path/to/EF2000
+```
+
+For quick rebuilds, `OPENXR=1 modern/build.sh OBJECTS BUILD_DIR OUTPUT` takes
+the objects of `.#ef2000-decomp-objects` and compiles only what changed.

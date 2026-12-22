@@ -3,6 +3,15 @@
 
 # Renderer and VR roadmap
 
+`.#ef2000-modern` now draws with OpenGL, in stereo and in OpenXR headsets; see
+[OpenGL renderer and VR](modern-renderer.md) for how it works and what is
+missing. It captures the game's own render pass, so of the milestones below,
+2 to 4 are done except for a check in a real headset. Milestone 1, a game loop
+that separates simulation from drawing, is open: the world still moves at the
+game's own frame rate.
+
+The rest of this page is the plan from before that work.
+
 First resolve the reported crashes and rendering discrepancies in the
 standalone decompilation. The [current work order](decompilation-plan-rev5.md)
 defines how to reproduce and verify them. A reliable original-resolution
@@ -15,7 +24,7 @@ picture.
 | --- | --- |
 | `.#ef2000-native` | Run the original executable for comparison. |
 | `.#ef2000-decomp` | Reproduce the original game in C, including its software renderer, timing and quirks. |
-| `.#ef2000-modern` (proposed) | Reuse recovered game logic with a separate game loop, cameras and rendering backends. |
+| `.#ef2000-modern` | The recovered game with OpenGL and VR. |
 
 The faithful build must still build and pass its tests with the enhancement
 sources and dependencies removed. Keep feature switches, extra state and
