@@ -1208,7 +1208,6 @@ void guest_fn_b19a0(ef_addr32 node); /* 0xb19a0 EAX */
 void guest_fn_b1a68(ef_addr32 node); /* 0xb1a68 EAX */
 void guest_fn_cc768(ef_addr32 pointer); /* 0xcc768 EAX */
 uint32_t guest_fn_a4574(uint32_t value); /* 0xa4574 EAX -> EAX */
-uint32_t guest_fn_f9ecd(uint32_t value); /* 0xf9ecd EAX tail */
 
 /* list_lookup.c */
 ef_addr32 find_node_by_key(ef_addr32 head, ef_addr32 record, uint16_t word, uint8_t byte);
@@ -1256,8 +1255,6 @@ uint8_t read_buffer_byte(uint32_t offset, uint32_t row);
 void run_e3c20(void);
 int32_t grid_index_ca9fc(int32_t x, int32_t y);
 uint32_t guest_fn_fa6d3(uint32_t value); /* 0xfa6d3 EAX -> EAX */
-uint32_t guest_fn_bc287(ef_addr32 name, ef_addr32 mode, uint32_t flags,
-                        ef_addr32 stream); /* 0xbc287 EAX,EDX,EBX,ECX -> EAX */
 uint16_t guest_fn_bc7ec(ef_addr32 record); /* 0xbc7ec EAX -> AX */
 uint32_t group_knocked_out_bc7ec(ef_addr32 group); /* 0xbc7ec, group_strength.c */
 uint16_t guest_fn_becc0(ef_addr32 record); /* 0xbecc0 EAX -> AX */
@@ -3983,7 +3980,7 @@ uint32_t format_to_buffer_e3022(ef_addr32 buffer, ef_addr32 format, ef_addr32 ar
 void set_scratch_name_e3ffc(ef_addr32 name);
 uint32_t forward_or_clear_ea4a7(uint32_t value);
 void report_error_14_ebe79(void);
-void call_110123_f9ecd(void);
+ef_addr32 ctime_f9ecd(ef_addr32 time); /* 0xf9ecd */
 uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
                                       ef_addr32 insert_mode, uint32_t limit);
 uint32_t edit_buffer_key_e6144(uint32_t key); /* 0xe6144 EAX */
@@ -4083,7 +4080,6 @@ uint32_t guest_fn_ed133_f(ef_addr32 buffer, ef_addr32 format, ef_addr32 args, ui
 void guest_fn_107310_s(void); /* 0x107310 */
 uint32_t guest_tail_fa8a0(uint32_t a); /* 0xfa8a0 EAX */
 int32_t guest_fn_10ddf7_s(void); /* 0x10ddf7 */
-void guest_fn_110123_s(void); /* 0x110123 */
 void guest_fn_e6120_s(uint32_t a); /* 0xe6120 EAX */
 void guest_fn_e6144_s(uint32_t a); /* 0xe6144 EAX */
 void guest_fn_10944c_s(void); /* 0x10944c */
@@ -6720,7 +6716,7 @@ void setup_external_view_95704(uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
 void draw_icon_1e6f0(uint32_t color, uint32_t shadow, uint32_t idx, uint32_t kind, uint32_t x, uint32_t y);
 void draw_stores_page_1e7c0(int16_t index); /* 0x1e7c0, stores_page.c */
 
-uint32_t fopen_core_bc287(uint32_t name, uint32_t mode, uint32_t file, uint32_t share);
+uint32_t fopen_core_bc287(ef_addr32 name, ef_addr32 mode, uint32_t share, ef_addr32 file); /* 0xbc287 */
 
 
 
@@ -6824,7 +6820,6 @@ uint32_t project_offset_point_c89f4(uint32_t src, uint32_t out, uint32_t dst);
 uint32_t checksum_bytes_fa2e4(uint32_t p, uint32_t count);
 
 void set_params_and_run_c4654(uint32_t a, uint32_t b, uint32_t c);
-void guest_fn_e7a7c_x(void); /* 0xe7a7c */
 
 #if defined(__WATCOMC__)
 /* Register-only guest entry: EAX margin, ESI/EDI/EBP coordinates, CF output. */
@@ -8935,7 +8930,6 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux scale_by_table_ebee4 parm routine [] value [8087] modify [eax]
 #pragma aux dispatch_menu_state_a9e70 modify [eax edi ebp]
 #pragma aux latch_and_forward_b33ac modify [eax ebp]
-#pragma aux guest_fn_f9ecd modify [eax ebp]
 #pragma aux forward_record_d2110 modify [eax edi]
 #pragma aux set_field_10679c parm caller [] modify [eax ebx ecx edx]
 #pragma aux set_pair_106740 parm caller [] modify [eax ebx ecx edx]
@@ -8981,7 +8975,6 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux build_render_object_d2584 modify [eax ecx esi]
 #pragma aux build_textured_object_d2634 modify [eax ecx esi]
 #pragma aux project_if_outside_c46f8 modify [eax ebx ecx edx esi edi]
-#pragma aux guest_fn_e7a7c_x modify [eax ebx ecx edx esi edi ebp]
 #pragma aux split_words_10e08d modify [eax ecx esi edi]
 #pragma aux build_render_list_d2500 modify [eax ecx esi]
 #pragma aux build_render_list_d2704 modify [eax ecx esi]

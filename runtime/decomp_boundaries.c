@@ -231,12 +231,6 @@ double guest_fn_dcb96_x(double x)
         return 0.0;
     return exp(x);
 }
-/* Only 0xc4654 calls 0xe7a7c this way: it loads EBX, ESI and EDI from the
- * angles it has just stored. */
-void guest_fn_e7a7c_x(void)
-{
-    build_rotation_matrix_e7a7c(EF_U32(0x001590a8u), EF_U32(0x001590acu), EF_U32(0x001590b0u));
-}
 void guest_fn_e9b38_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4) { rotate_add_words_e9b38(s0, s1, s2, s3, s4); }
 void guest_fn_e9e7c_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
 { euler_to_matrix_e9e7c(obj, native_pair_double(s0, s1), native_pair_double(s2, s3), native_pair_double(s4, s5)); }

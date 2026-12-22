@@ -725,9 +725,6 @@ void guest_fn_b59a8(ef_addr32 flight, int32_t x, int32_t y, uint32_t c, uint32_t
     plan_orbit_route_b59a8(flight, (int16_t)x, (int16_t)y, (int16_t)c, (int32_t)s0, (int32_t)s1,
                            heading, s4, s5, (int32_t)s6, (int32_t)s7, (int32_t)s8);
 }
-/* 0xf9ecd is ctime: it calls localtime (0x110123) and falls through into
- * asctime (0xf9ed2) with the record in EAX. */
-uint32_t guest_fn_f9ecd(uint32_t value) { return asctime_f9ed2(localtime_110123(value)); }
 /* 0x440f4 reads ESI only for selectors above 5; the _s form passes it. */
 void guest_fn_440f4_x(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t s0, uint32_t s1)
 {

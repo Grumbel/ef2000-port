@@ -239,10 +239,11 @@ void report_error_14_ebe79(void)
     guest_fn_ebe6d(0xe);
 }
 
-/* 0xf9ecd, 5 bytes. Call 0x110123. */
-void call_110123_f9ecd(void)
+/* 0xf9ecd, 5 bytes. ctime: localtime, then fall through into asctime
+ * (0xf9ed2) with the record in EAX. */
+ef_addr32 ctime_f9ecd(ef_addr32 time)
 {
-    guest_fn_110123_s();
+    return asctime_f9ed2(localtime_110123(time));
 }
 
 /* 0x109070, 19 bytes. Set editor operands and dispatch the saved key. */

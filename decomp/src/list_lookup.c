@@ -55,14 +55,14 @@ void fill_four_bytes_2233(ef_addr32 destination)
 }
 
 /* 0xbc34f, 27 bytes. Allocate a stream record and pass NAME (EAX), MODE
- * (EDX), FLAGS (EBX), and the allocated record (ECX) to 0xbc287. */
-uint32_t run_if_available_bc34f(ef_addr32 name, ef_addr32 mode, uint32_t flags)
+ * (EDX), SHARE (EBX), and the allocated record (ECX) to 0xbc287. */
+uint32_t run_if_available_bc34f(ef_addr32 name, ef_addr32 mode, uint32_t share)
 {
     uint32_t stream;
 
     stream = guest_fn_fa6d3(0);
     if (stream != 0)
-        stream = guest_fn_bc287(name, mode, flags, stream);
+        stream = fopen_core_bc287(name, mode, share, stream);
     return stream;
 }
 

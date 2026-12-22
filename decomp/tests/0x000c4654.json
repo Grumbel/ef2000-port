@@ -1,1 +1,14 @@
-{"address":"0x000c4654","function_size":44,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000","ecx":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000c4654",
+  "function_size": 44,
+  "cases": [
+    {"name": "a0_0_0", "stack_args": ["0x0", "0x0", "0x0"], "memory": []},
+    {"name": "a4000_0_0", "stack_args": ["0x4000", "0x0", "0x0"], "memory": []},
+    {"name": "a0_4000_0", "stack_args": ["0x0", "0x4000", "0x0"], "memory": []},
+    {"name": "a0_0_4000", "stack_args": ["0x0", "0x0", "0x4000"], "memory": []},
+    {"name": "a1234_fedc_8001", "stack_args": ["0x1234", "0xfedc", "0x8001"], "memory": []},
+    {"name": "affff1111_2222_c000", "stack_args": ["0xffff1111", "0x2222", "0xc000"], "memory": []}
+  ]
+}

@@ -7316,8 +7316,8 @@ void draw_icon_1e6f0(uint32_t color, uint32_t shadow, uint32_t idx, uint32_t kin
                      (uint32_t)(int32_t)(int16_t)color);
 }
 
-/* 0xbc287, 200 bytes. fopen core: open the file NAME with the mode string MODE into the stream record FILE (flags dword +0xc, handle +0x10, buffer fields +4/+8/+0x14), SHARE being passed on to the low-level open (0xfa4a9). The first mode character selects read (open flags from the write bit, no creation) or write/append (flags 0x21/0x22 plus 0x10 for append, 0x40 otherwise, permissions 0x180); the text/binary bit 0x40 of the stream flags adds 0x200 or 0x100. On failure (handle -1) release the record and return 0; for append seek to the end (0xf2183). Updates the stream flags (0xfa7d2) and returns FILE. */
-uint32_t fopen_core_bc287(uint32_t name, uint32_t mode, uint32_t file, uint32_t share)
+/* 0xbc287, 200 bytes. fopen core: open the file NAME with the mode string MODE into the stream record FILE (ECX; flags dword +0xc, handle +0x10, buffer fields +4/+8/+0x14), SHARE (EBX) being passed on to the low-level open (0xfa4a9). The first mode character selects read (open flags from the write bit, no creation) or write/append (flags 0x21/0x22 plus 0x10 for append, 0x40 otherwise, permissions 0x180); the text/binary bit 0x40 of the stream flags adds 0x200 or 0x100. On failure (handle -1) release the record and return 0; for append seek to the end (0xf2183). Updates the stream flags (0xfa7d2) and returns FILE. */
+uint32_t fopen_core_bc287(ef_addr32 name, ef_addr32 mode, uint32_t share, ef_addr32 file)
 {
     uint32_t flags, perm, c;
     EF_U8(file + 0xcu) = (uint8_t)(EF_U8(file + 0xcu) & 0xfcu);
@@ -8650,13 +8650,13 @@ uint32_t checksum_bytes_fa2e4(uint32_t p, uint32_t count)
     return ((uint32_t)bh << 8) | bl;
 }
 
-/* 0xc4654, 44 bytes. Stack (ret 0xc): store the three arguments in dwords 0x1590b0 (first), 0x1590ac (second), 0x1590a8 (third) and run 0xe7a7c. */
+/* 0xc4654, 44 bytes. Stack (ret 0xc): store the three arguments in dwords 0x1590b0 (first), 0x1590ac (second), 0x1590a8 (third) and build the rotation matrix from them (0xe7a7c: EBX third, ESI second, EDI first). */
 void set_params_and_run_c4654(uint32_t a, uint32_t b, uint32_t c)
 {
     EF_U32(0x001590a8u) = c;
     EF_U32(0x001590acu) = b;
     EF_U32(0x001590b0u) = a;
-    guest_fn_e7a7c_x();
+    build_rotation_matrix_e7a7c(c, b, a);
 }
 
 /* 0xc473c, 15 bytes. Implicit-register fragment (EAX = MARGIN word, ESI = x, EDI = y, EBP = z; params in that order): run the view-volume test 0xceb40 on the point and return its result halved. */
@@ -10293,11 +10293,11 @@ void draw_arc_fe380(uint32_t colour, uint32_t cy, uint32_t cx, uint32_t lo, uint
         int32_t c0 = (int16_t)EF_U16(0x00142e08u + i0);
         int32_t s1 = (int16_t)EF_U16(0x00141e08u + i1);
         int32_t c1 = (int16_t)EF_U16(0x00142e08u + i1);
-        int32_t r = (int32_t)radius;
-        uint32_t y0 = (uint32_t)((int32_t)((int64_t)s0 * r / 0x8000)) + cy;
-        uint32_t x0 = (uint32_t)((int32_t)((int64_t)c0 * r / -0x8000)) + cx;
-        uint32_t y1 = (uint32_t)((int32_t)((int64_t)s1 * r / 0x8000)) + cy;
-        uint32_t x1 = (uint32_t)((int32_t)((int64_t)c1 * r / -0x8000)) + cx;
+        /* The original multiplies in 32 bits, so a large radius wraps. */
+        uint32_t y0 = (uint32_t)((int32_t)((uint32_t)s0 * radius) / 0x8000) + cy;
+        uint32_t x0 = (uint32_t)((int32_t)((uint32_t)c0 * radius) / -0x8000) + cx;
+        uint32_t y1 = (uint32_t)((int32_t)((uint32_t)s1 * radius) / 0x8000) + cy;
+        uint32_t x1 = (uint32_t)((int32_t)((uint32_t)c1 * radius) / -0x8000) + cx;
         draw_tactical_line(x1, y1, x0, y0, colour);
     }
     EF_U32(0x00485fb0u) = EF_U32(0x00485fb0u) + 1u;

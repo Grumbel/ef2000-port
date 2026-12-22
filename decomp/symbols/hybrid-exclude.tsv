@@ -8,22 +8,15 @@ addr	reason
 0x0000023b	M1 replay bisector isolates this replacement as sufficient for startup failure at INT 0 (IP 0x9c55a); keep the original flag-dependent interrupt-vector fragment until its DOS interrupt bridge is recovered.
 0x00000e20	initialize_x32_services_e20 is a Linux-startup-probe reconstruction; as a hybrid redirect it faults on an unmapped read in the cockpit replay (bisect m2-bisect-002). Keep original pre-main X-32 setup.
 0x0011b1b0	Hand wrapper forwards 11b134 without EAX object pointer and discards the st0 double result (bisect m2-bisect-013); fix signature, then re-enable.
-0x000e5c03	Member of an unresolved six-function cluster that fails the cockpit replay (bisect m2-bisect-016); excluded together, narrow later.
 0x000e5c30	Member of an unresolved six-function cluster that fails the cockpit replay (bisect m2-bisect-016); excluded together, narrow later.
-0x0003bc60	Single-redirect culprit for cockpit replay (bisect m2-bisect-019/020); logic matches original, cause unreviewed; keep original.
-0x0000e774	Single-redirect culprit for cockpit replay (bisect m2-bisect-021, late-Accept manifest); cause unreviewed; keep original.
 0x000d2110	Single-redirect culprit for cockpit replay (bisect m2-bisect-034); cause unreviewed; keep original.
 0x00090a70	Single-redirect culprit for cockpit replay (bisect m2-bisect-036); cause unreviewed; keep original.
 0x00080d40	Single-redirect culprit for cockpit replay (bisect m2-bisect-037); cause unreviewed; keep original.
 0x000c409c	Single-redirect culprit for cockpit replay (bisect m2-bisect-039); cause unreviewed; keep original.
-0x000051d4	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0000bc38	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0000bf70	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000336c0	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x000336f0	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x00033720	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x00033738	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x00033760	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000337ac	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000337c4	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000337ec	Recovered serial-settings display; scoped emitted-body comparisons use modeled callees; actual integration and splice/replay pending.
@@ -44,56 +37,27 @@ addr	reason
 0x00035e68	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x00035e90	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x00035eb8	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x000371b0	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x00042a98	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0004bf1c	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x00058d64	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0007e2a8	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x00097dcc	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000ab908	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x000b0208	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x000b1b8b	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
-0x000cd4d4	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000d7f0c	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000db32c	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000f3f84	Keep the original OPTIONS display loop in the hybrid until gui_display_pointer_097 and gui_display_cursor_097 are recovered as linkable game or platform calls; gui_display_097.obj is currently omitted for unresolved gui_display_pointer_097_.
-0x000f8b14	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0011b6a8	Single-redirect culprit for cockpit replay (bisect m2-bisect-051; invalid fetch); cause unreviewed; keep original.
-0x0011b694	Single-redirect culprit for cockpit replay (bisect m2-bisect-054); cause unreviewed; keep original.
-0x000b45a2	Static ABI check (tools/abi_check.py): original takes ST0, C takes a stack double (ret 8); fix the declaration, then re-enable.
-0x000b45ac	Static ABI check (tools/abi_check.py): original takes ST0, C takes a stack double (ret 8); fix the declaration, then re-enable.
-0x440f4	abi_check: stack/x87 convention differs from the original (original 8, compiled 12  ); declare before linking
 0xb45b6	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking
-0xd35b0	abi_check: stack/x87 convention differs from the original (original 4, compiled 0  ); declare before linking
-0xd36c4	abi_check: stack/x87 convention differs from the original (original 4, compiled 0  ); declare before linking
-0xdeb1a	abi_check: stack/x87 convention differs from the original (original 0, compiled 8  ); declare before linking
 0xe7df4	C sqrt/math-error adapters do not implement the original x87/AL protocol; retain original body with ST0 ABI for named callers
-0xfa362	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking
 0x10dbc1	abi_check: stack/x87 convention differs from the original (original 0, compiled 4  ); declare before linking
 0x120a07	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking
-0x15c0ea	abi_check: stack/x87 convention differs from the original (original 16, compiled 0  ); declare before linking
-0x160122	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.
-0x160156	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.
-0x0005f220	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
-0x000c0624	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x000c3fd4	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x000c4167	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
-0x000e740c	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x0010d63b	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x0010d80b	Unreviewed mechanical translation; keep original until hand-verified (bisect relink-2/3: 0x120746 and 0xf9ee0 broke the main menu)
 0x0002a8ac	abi_check --stack-clobbers: stack-cleaning original preserves edi,esi, which the C clobbers and Watcom cannot save; keep original
 0x00035de0	abi_check --stack-clobbers: stack-cleaning original preserves esi, which the C clobbers and Watcom cannot save; keep original
-0x00088fb4	abi_check --stack-clobbers: stack-cleaning original preserves eax, which the C clobbers and Watcom cannot save; keep original
 0x0009e094	abi_check --stack-clobbers: stack-cleaning original preserves ecx,edi, which the C clobbers and Watcom cannot save; keep original
-0x000a5b1c	abi_check --stack-clobbers: stack-cleaning original preserves eax, which the C clobbers and Watcom cannot save; keep original
-0x000c4654	abi_check --stack-clobbers: stack-cleaning original preserves eax, which the C clobbers and Watcom cannot save; keep original
-0x000ca1c8	abi_check --stack-clobbers: stack-cleaning original preserves eax, which the C clobbers and Watcom cannot save; keep original
-0x000dc519	abi_check --stack-clobbers: stack-cleaning original preserves edi,esi, which the C clobbers and Watcom cannot save; keep original
-0x000f8da8	abi_check --stack-clobbers: stack-cleaning original preserves eax, which the C clobbers and Watcom cannot save; keep original
 0x00110130	abi_check --stack-clobbers: stack-cleaning original preserves eax, which the C clobbers and Watcom cannot save; keep original
 0x00000484	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,ecx, C reads eax,edx); fix the register declaration before linking
-0x0006e0b0	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,edx, C reads eax,ecx,edx); fix the register declaration before linking
-0x000748f4	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,edx, C reads eax,ecx,edx); fix the register declaration before linking
 0x0007af60	abi_check --inputs: C reads different entry registers than the original (reads ebx,ecx,edx, C reads eax); fix the register declaration before linking
 0x000a46f0	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax,ebx,edx); fix the register declaration before linking
 0x000b2e28	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,edx, C reads eax,ecx,edx); fix the register declaration before linking
@@ -131,92 +95,40 @@ addr	reason
 0x000feddc	abi_check --inputs: C reads different entry registers than the original (reads ebx,ecx,esi, C reads eax,edx); fix the register declaration before linking
 0x0010e08d	abi_check --inputs: C reads different entry registers than the original (reads ecx, C reads eax,ebx,edx); fix the register declaration before linking
 0x001104b8	abi_check --inputs: C reads different entry registers than the original (reads eax,edx, C reads eax,ebx); fix the register declaration before linking
-0x00115871	abi_check --inputs: C reads different entry registers than the original (reads ebx,edx, C reads eax,ebx); fix the register declaration before linking
 0x001177ad	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax,ebx); fix the register declaration before linking
-0x0011d27b	abi_check --inputs: C reads different entry registers than the original (reads eax,ebx,edx, C reads eax,ecx,edx); fix the register declaration before linking
 0x0011d614	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax,edx); fix the register declaration before linking
 0x00120a2d	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax); fix the register declaration before linking
 0x001600c4	abi_check --inputs: C reads different entry registers than the original (reads edi,edx,esi, C reads eax,ebx,edx); fix the register declaration before linking
-0x000b415c	float_helpers5 x87 helper: successive cockpit bisects (r8-r13) blamed this module; the C keeps double intermediates in memory/rounds differently from the original extended-precision x87 sequence; keep original until matched
-0x000b41bc	float_helpers5 x87 helper: successive cockpit bisects (r8-r13) blamed this module; the C keeps double intermediates in memory/rounds differently from the original extended-precision x87 sequence; keep original until matched
-0x000bbdc4	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
-0x000bc0dc	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
 0x000bc287	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
-0x000bc34f	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
-0x000bc36a	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
 0x000bc450	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
-0x000bc471	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
-0x0002bb3c	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-0x00045a54	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-0x00055f54	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x000f8278	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-0x000fde20	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-0x000fdec0	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010db58	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010e4dd	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-0x00000cac	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x9c2f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x00007d20	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x20174ee: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x00015a14	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x0001e6f0	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x0001f7d4	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x4: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x0002ccf0	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff00c, got 0x3fff014/0x3fff014; keep original pending triage
-0x0005a220	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x1a3580: original 0x01, patched 0x00; keep original pending triage
-0x0005c9d4	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x0005ca88	tools/func_fuzz.py isolated run (only this redirect): 3: patched: fuzz3: guest fault at 0x2006a2c: Invalid instruction (UC_ERR_INSN_INVALID); keep original pending triage
-0x0005cb1c	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xf6a0ef29: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x0005dbc8	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x0005de14	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0xcf74b: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
 0x0007b08c	tools/func_fuzz.py isolated run (only this redirect): 7: patched: fuzz7: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 8: patched: fuzz8: guest fault at 0x26: Invalid memory ; keep original pending triage
-0x00083200	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x201440b: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000842b4	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 1: patched: fuzz1: guest fault at 0x200e343: Invalid me; keep original pending triage
 0x000843b0	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x74, patched 0x50; keep original pending triage
 0x000844b0	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x80, patched 0x5c; keep original pending triage
-0x00088e98	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: instruction budget 20000 exceeded (ip=0x174); keep original pending triage
-0x00088ff8	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
-0x00089060	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x15026c: Invalid instruction (UC_ERR_INSN_INVALID); keep original pending triage
-0x00089c64	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x88d7c: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
-0x00089e08	tools/func_fuzz.py isolated run (only this redirect): 5: patched: fuzz5: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 16: patched: fuzz16: guest fault at 0x1f7: Unhandled CP; keep original pending triage
 0x0008b6e0	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x30389f8: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
 0x0008bde8	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x80000000: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x00092f10	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x70, patched 0x4c; keep original pending triage
 0x00094948	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x159064: original 0x78, patched 0x58; keep original pending triage
-0x00097d10	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x00098b68	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x40c568: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x0009c27c	tools/func_fuzz.py isolated run (only this redirect): 8: ESP cleanup expected 0x3fff00c, got 0x3fff004/0x3fff004; keep original pending triage
-0x000a7204	tools/func_fuzz.py isolated run (only this redirect): 13: patched: fuzz13: guest fault at 0x300fff8: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000a788c	tools/func_fuzz.py isolated run (only this redirect): 11: patched: fuzz11: guest fault at 0x9d525: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000b0718	tools/func_fuzz.py isolated run (only this redirect): 3: EAX: original 0x0, patched 0x168614; keep original pending triage
 0x000b07b4	tools/func_fuzz.py isolated run (only this redirect): 15: EAX: original 0x0, patched 0x169ff0; keep original pending triage
 0x000b5640	tools/func_fuzz.py isolated run (only this redirect): 9: patched: fuzz9: guest fault at 0xb58ed: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000be480	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x5c: original 0x00, patched 0x12; keep original pending triage
 0x000beebc	tools/func_fuzz.py isolated run (only this redirect): 38: EAX: original 0x2004504, patched 0x4504; keep original pending triage
-0x000c486c	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x158ed4: original 0x66, patched 0x00; keep original pending triage
 0x000c54ef	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x000c6428	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3053056: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000c64d0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x305307a: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000c6800	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xc64d0: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000c680b	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x158f40: original 0x90, patched 0xc4; keep original pending triage
-0x000c73b0	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x158f40: original 0x00, patched 0x04; keep original pending triage
-0x000c7408	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x158f40: original 0x00, patched 0x07; keep original pending triage
-0x000c91c8	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x3fff007: original 0x02, patched 0x00; keep original pending triage
 0x000ca780	tools/func_fuzz.py isolated run (only this redirect): 8: EAX: original 0x170000, patched 0x0; keep original pending triage
 0x000caea0	tools/func_fuzz.py isolated run (only this redirect): 23: patched: fuzz23: instruction budget 20000 exceeded (ip=0x303a784); keep original pending triage
 0x000cd957	tools/func_fuzz.py isolated run (only this redirect): 16: patched: fuzz16: guest fault at 0x302ad01: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000ce9a4	tools/func_fuzz.py isolated run (only this redirect): 0: EAX: original 0x2017401, patched 0x1; keep original pending triage
 0x000cec00	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x3fff004: original 0x0c, patched 0x05; keep original pending triage
 0x000d2c84	tools/func_fuzz.py isolated run (only this redirect): 17: patched: fuzz17: guest fault at 0x3038787: Invalid memory read (UC_ERR_READ_UNMAPPED); 38: patched: fuzz38: guest fault at 0x1f7: Unhand; keep original pending triage
-0x000d6340	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x26: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000dc334	tools/func_fuzz.py isolated run (only this redirect): 4: patched: fuzz4: guest fault at 0xedb11: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x000dc43e	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x000dcc98	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1d63efd6: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x000dcf28	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xcf7cf: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000dd164	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xa2: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x000dd370	tools/func_fuzz.py isolated run (only this redirect): 6: patched: fuzz6: instruction budget 20000 exceeded (ip=0x302d76f); keep original pending triage
-0x000dd4c4	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xcf7cf: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000dd5bc	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xcf7cf: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000dd6a0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x30297d1: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000dd788	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x302d809: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000e7a7c	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x000e9cd8	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x000e9e7c	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 3: patched: fuzz3: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x000eb0b0	tools/func_fuzz.py isolated run (only this redirect): 5: patched: fuzz5: guest fault at 0xe9a82: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
@@ -226,31 +138,14 @@ addr	reason
 0x000ef97a	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x88c005a2: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x000efbaf	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x4: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000efd84	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x31: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000f05e5	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: instruction budget 20000 exceeded (ip=0xf066d); keep original pending triage
-0x000f3904	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xcf57b: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
-0x000f9ecd	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x485f80: original 0x57, patched 0x00; keep original pending triage
 0x000fa2ce	tools/func_fuzz.py isolated run (only this redirect): 23: AL: original 0xe8, patched 0x0; keep original pending triage
 0x000fa2e4	tools/func_fuzz.py isolated run (only this redirect): 1: EAX: original 0xfcfc, patched 0xffff; keep original pending triage
 0x000fa31b	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3052bd0: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000fba54	tools/func_fuzz.py isolated run (only this redirect): 5: patched: fuzz5: guest fault at 0xfba91: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000fc8cc	tools/func_fuzz.py isolated run (only this redirect): 29: guest RAM 0x3fff008: original 0x94, patched 0x34; keep original pending triage
-0x000fcd20	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x000fceb4	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x000fcffb	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x000fe380	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x00102198	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff00c, got 0x3fff004/0x3fff004; keep original pending triage
 0x00102590	tools/func_fuzz.py isolated run (only this redirect): 4: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
-0x001026fc	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff010, got 0x3fff004/0x3fff004; keep original pending triage
 0x00102774	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x106853: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x001027a0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x106884: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x001027f8	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xd2: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0010303c	tools/func_fuzz.py isolated run (only this redirect): 1: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004 | EAX: original 0xffffffff, patched 0x0 | guest RAM 0x3: original 0x02, patched 0; keep original pending triage
-0x001031cc	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff010, got 0x3fff004/0x3fff004; keep original pending triage
-0x00103778	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff010, got 0x3fff004/0x3fff004 | EAX: original 0x2001984, patched 0x0 | guest RAM 0x8: original 0x85, patched 0x; keep original pending triage
-0x001065c8	tools/func_fuzz.py isolated run (only this redirect): 17: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
-0x0010679c	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x45: original 0x6f, patched 0xfc; keep original pending triage
-0x0010683c	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x305f4a2: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x001068b8	tools/func_fuzz.py isolated run (only this redirect): 21: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
 0x0010db10	tools/func_fuzz.py isolated run (only this redirect): 0: EAX: original 0x487de5fc, patched 0xe8 | guest RAM 0x5: original 0x90, patched 0x40; keep original pending triage
 0x0010db7e	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3055aed: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0010dc0d	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3052e1c: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
@@ -258,31 +153,15 @@ addr	reason
 0x0010e28a	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x2006588: original 0x23, patched 0x00; keep original pending triage
 0x0010e2f5	tools/func_fuzz.py isolated run (only this redirect): 31: patched: fuzz31: instruction budget 20000 exceeded (ip=0x306e56c); keep original pending triage
 0x001115fc	tools/func_fuzz.py isolated run (only this redirect): 3: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
-0x00111e40	tools/func_fuzz.py isolated run (only this redirect): 1: ESP cleanup expected 0x3fff014, got 0x3fff004/0x3fff004; keep original pending triage
-0x0011288c	tools/func_fuzz.py isolated run (only this redirect): 1: ESP cleanup expected 0x3fff00c, got 0x3fff004/0x3fff004; keep original pending triage
-0x00112bbc	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
 0x00112bd8	tools/func_fuzz.py isolated run (only this redirect): 10: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
-0x00113cf4	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004 | guest RAM 0x179144: original 0x01, patched 0x00; keep original pending triage
-0x0011402c	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004 | guest RAM 0x1b: original 0x00, patched 0x08; keep original pending triage
 0x00114170	tools/func_fuzz.py isolated run (only this redirect): 24: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004 | guest RAM 0x164bac: original 0x02, patched 0x00; keep original pending triage
-0x001142cc	tools/func_fuzz.py isolated run (only this redirect): 4: ESP cleanup expected 0x3fff00c, got 0x3fff004/0x3fff004; keep original pending triage
 0x0011ac3c	tools/func_fuzz.py isolated run (only this redirect): 2: EAX: original 0x7, patched 0x773a; keep original pending triage
-0x0011b134	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 0: EAX: original 0x2003800, patched 0x200be94; 2: EAX: original 0x2013800, patched 0x2010da4; 3: EAX: original 0x2013800, patched 0x201bc54; keep original pending triage
-0x0011b3c8	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 0: EAX: original 0x2000000, patched 0x3ffefb0; 1: EAX: original 0x2003800, patched 0x3ffefb0; 2: EAX: original 0x3800, patched 0x3ffefb0; keep original pending triage
 0x0011b5a8	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff00c, got 0x3fff014/0x3fff014 | EAX: original 0xffff8000, patched 0x2017760; keep original pending triage
 0x0011b6bc	tools/func_fuzz.py isolated run (only this redirect): 1: EAX: original 0x2, patched 0x800; keep original pending triage
-0x0011b73c	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
-0x0011ba4c	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 1: EAX: original 0x3800, patched 0x3ffefe0; 5: EAX: original 0x133800, patched 0x3ffefe0; 8: EAX: original 0x3800, patched 0x3ffefe0; keep original pending triage
-0x0011bab4	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 3: EAX: original 0x2003800, patched 0x20114cc; 4: EAX: original 0x2013800, patched 0x20163f0; 5: EAX: original 0x3800, patched 0x200aba8; keep original pending triage
-0x0011baf8	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x13a0e564: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x0011bb80	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 0: EAX: original 0x3800, patched 0x3ffefc8; 1: EAX: original 0x800, patched 0x3ffefc8; 2: EAX: original 0x2003800, patched 0x3ffefc8; keep original pending triage
-0x0011bc40	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 0: patched: fuzz0: guest fault at 0x90a09090: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); 1: patched: fuzz1: instruction budget 20000 exce; keep original pending triage
-0x0011be48	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 4: patched: fuzz4: guest fault at 0x79706f43: Invalid m; keep original pending triage
-0x0011bf28	tools/func_fuzz.py isolated run (only this redirect): 1: ESP cleanup expected 0x3fff014, got 0x3fff028/0x3fff028; keep original pending triage
 0x0011c4ec	tools/func_fuzz.py isolated run (only this redirect): 3: patched: fuzz3: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 6: patched: fuzz6: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x00000222	X-32 initialization at 0xefd validates the GETDS stub opcode at CS:0x222 and reads its displacement at CS:0x226. An entry redirect triggers invalid GETDS before the menu; preserve the original segment-load stub and its inspected bytes.
 0x00000235	The X-32 break-growth entry supplies CMP flags to the already-excluded shared tail 0x23b, and callers consume returned carry. Its C wrapper cannot call that original flag-dependent fragment through register arguments; preserve the original entry/tail together until their flag interface is recovered.
-0x000fa4a9	Recovered shared open C passes 220 scoped model-service comparisons; full DOS bridge/register ABI, zero-write guest stack pointer, splicing and replay equivalence remain unverified. Keep original in broad builds.
 0x000347bc	Manual source with concrete lookup/formatter/show calls compiles; scoped original/Watcom-body comparisons model callees and exclude scratch EAX, flags and stack scratch. Actual callees, integration and replay remain unproven.
 0x00034844	Recovered name callback; scoped emitted-body/ASM comparisons with modeled callees only; actual callee integration and splice/replay pending.
 0x000344bc	Recovered channel callback; emitted-body comparisons use explicit parser/session models; actual integration and splice/replay pending.
@@ -290,7 +169,6 @@ addr	reason
 0x00034bcc	Recovered network initialization dispatcher; scoped comparisons use explicit callees; integration and splice/replay pending.
 0x00033c64	Recovered player-window initializer; scoped comparisons use explicit find/apply/show models; integration and splice/replay pending.
 0x0003396c	Recovered service-window initializer; scoped checks retain original string helpers but model widgets/formatter; integration and splice/replay pending.
-0x000371b0	Recovered credits loader; scoped checks model file hooks and UI with original path/allocator/returning-error branch; integration and splice/replay pending.
 0x00033630	Recovered noncontiguous control refresh; scoped comparisons model refresh/apply/status callbacks; integration and splice/replay pending.
 0x000a7990	default-watcall stack link (four dummy registers + handle): alone it faults the main-menu startup at IP 4; keep original until the close path is checked
 0x0010d9e3	default-watcall stack link: alone it breaks quick-fight-flight (same 0x80a18 fault as 0xcfa9c); keep original until checked with a differential
@@ -299,50 +177,37 @@ addr	reason
 # automatic linker checks before these exclusions were recorded.
 0x000105a4	stack arguments need a stack-aware trampoline
 0x000106a8	entry slot is shorter than the five-byte rel32 jump
-0x00010710	stack arguments need a stack-aware trampoline
 0x000151c4	entry slot is shorter than the five-byte rel32 jump
-0x0001a358	stack arguments need a stack-aware trampoline
 0x00036100	stack arguments need a stack-aware trampoline
 0x000392fc	entry slot is shorter than the five-byte rel32 jump
 0x0003930c	entry slot is shorter than the five-byte rel32 jump
 0x0003ce2c	entry slot is shorter than the five-byte rel32 jump
 0x0004b188	entry slot is shorter than the five-byte rel32 jump
-0x0004fdf4	stack arguments need a stack-aware trampoline
-0x000548a4	stack arguments need a stack-aware trampoline
 0x00054b9c	entry slot is shorter than the five-byte rel32 jump
-0x00055b44	stack arguments need a stack-aware trampoline
-0x000577ac	stack arguments need a stack-aware trampoline
 0x00068a28	entry slot is shorter than the five-byte rel32 jump
-0x0006eaf4	stack arguments need a stack-aware trampoline
 0x00076944	entry slot is shorter than the five-byte rel32 jump
 0x0007ac74	stack arguments need a stack-aware trampoline
 0x0007ff0c	stack arguments need a stack-aware trampoline
 0x00080d88	entry slot is shorter than the five-byte rel32 jump
 0x00081864	entry slot is shorter than the five-byte rel32 jump
-0x00082000	stack arguments need a stack-aware trampoline
 0x00084ff0	stack arguments need a stack-aware trampoline
 0x000866d4	entry slot is shorter than the five-byte rel32 jump
 0x00089924	module link failed: unresolved external 'guest_read_candidate_record_'
-0x0008b650	module link failed: unresolved external 'guest_read_candidate_record_'
 0x0008f3c0	entry slot is shorter than the five-byte rel32 jump
-0x00097ca8	stack arguments need a stack-aware trampoline
 0x0009be0c	entry slot is shorter than the five-byte rel32 jump
 0x0009c220	stack arguments need a stack-aware trampoline
 0x0009c243	stack arguments need a stack-aware trampoline
 0x0009c2bb	stack arguments need a stack-aware trampoline
-0x0009c8b4	stack arguments need a stack-aware trampoline
+0x0009c8b4	Installs DOS exception handlers that must stay in the original code: the hybrid stops at start with a trap at 0x9c5bb (re-tested 2026-12-22).
 0x0009d770	entry slot is shorter than the five-byte rel32 jump
 0x0009d774	entry slot is shorter than the five-byte rel32 jump
 0x0009d778	entry slot is shorter than the five-byte rel32 jump
 0x0009d77c	entry slot is shorter than the five-byte rel32 jump
 0x0009dddc	entry slot is shorter than the five-byte rel32 jump
 0x000a41a0	no compiled hand-written public definition found
-0x000a45e4	stack arguments need a stack-aware trampoline
-0x000a7b3c	stack arguments need a stack-aware trampoline
 0x000a9bec	no compiled hand-written public definition found
 0x000ab0b0	no compiled hand-written public definition found
 0x000ab260	no compiled hand-written public definition found
-0x000ab8e0	no compiled hand-written public definition found
 0x000ac240	no compiled hand-written public definition found
 0x000b1814	no compiled hand-written public definition found
 0x000b188c	no compiled hand-written public definition found
@@ -350,75 +215,47 @@ addr	reason
 0x000b19e4	no compiled hand-written public definition found
 0x000b1ae4	no compiled hand-written public definition found
 0x000b1bb0	stack arguments need a stack-aware trampoline
-0x000b33ac	no compiled hand-written public definition found
 0x000b45b6	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking; no compiled hand-written public definition found
 0x000b4e48	no compiled hand-written public definition found
 0x000bd8c8	stack arguments need a stack-aware trampoline
-0x000c1034	stack arguments need a stack-aware trampoline
 0x000c38cc	stack arguments need a stack-aware trampoline
 0x000c5390	multiple return registers need a custom trampoline
 0x000c539c	multiple return registers need a custom trampoline
 0x000c53a8	multiple return registers need a custom trampoline
 0x000c53df	multiple return registers need a custom trampoline
-0x000c98f8	stack arguments need a stack-aware trampoline
-0x000cc6c0	stack arguments need a stack-aware trampoline
 0x000cc8e0	entry slot is shorter than the five-byte rel32 jump
-0x000cd12e	stack arguments need a stack-aware trampoline
-0x000d36c4	abi_check: stack/x87 convention differs from the original (original 4, compiled 0  ); declare before linking; no compiled hand-written public definition found
 0x000d7730	entry slot is shorter than the five-byte rel32 jump
 0x000d7754	entry slot is shorter than the five-byte rel32 jump
 0x000d7758	entry slot is shorter than the five-byte rel32 jump
 0x000d775c	entry slot is shorter than the five-byte rel32 jump
 0x000d7760	entry slot is shorter than the five-byte rel32 jump
 0x000d7800	entry slot is shorter than the five-byte rel32 jump
-0x000dc71b	stack arguments need a stack-aware trampoline
 0x000dead0	stack arguments need a stack-aware trampoline
 0x000deb87	multiple return registers need a custom trampoline
 0x000e474c	stack arguments need a stack-aware trampoline
-0x000e6120	stack arguments need a stack-aware trampoline
 0x000e7a30	entry slot is shorter than the five-byte rel32 jump
 0x000e7df4	C sqrt/math-error adapters do not implement the original x87/AL protocol; retain original body with ST0 ABI for named callers; no compiled hand-written public definition found
 0x000e8784	stack arguments need a stack-aware trampoline
-0x000e9b38	stack arguments need a stack-aware trampoline
 0x000ea50c	stack arguments need a stack-aware trampoline
 0x000eb259	entry slot is shorter than the five-byte rel32 jump
 0x000eb25a	no compiled hand-written public definition found
 0x000eb272	no compiled hand-written public definition found
-0x000eb288	stack arguments need a stack-aware trampoline
 0x000eb2c0	stack arguments need a stack-aware trampoline
 0x000ed6c5	no compiled hand-written public definition found
 0x000edb2d	stack arguments need a stack-aware trampoline
-0x000fa485	stack arguments need a stack-aware trampoline
 0x000fc8c0	entry slot is shorter than the five-byte rel32 jump
 0x000fd162	entry slot is shorter than the five-byte rel32 jump
-0x000fe710	stack arguments need a stack-aware trampoline
 0x00101e80	stack arguments need a stack-aware trampoline
-0x00101f08	stack arguments need a stack-aware trampoline
-0x00101f88	stack arguments need a stack-aware trampoline
-0x00102028	stack arguments need a stack-aware trampoline
-0x001021f4	stack arguments need a stack-aware trampoline
 0x00102228	stack arguments need a stack-aware trampoline
-0x0010225c	stack arguments need a stack-aware trampoline
 0x0010242c	stack arguments need a stack-aware trampoline
-0x001024b4	stack arguments need a stack-aware trampoline
-0x00102508	stack arguments need a stack-aware trampoline
-0x00102738	stack arguments need a stack-aware trampoline
-0x00102f60	stack arguments need a stack-aware trampoline
-0x00102fb4	stack arguments need a stack-aware trampoline
 0x001034b0	stack arguments need a stack-aware trampoline
 0x00103b08	stack arguments need a stack-aware trampoline
 0x00103c28	stack arguments need a stack-aware trampoline
-0x00103e0c	stack arguments need a stack-aware trampoline
-0x00103e5c	stack arguments need a stack-aware trampoline
 0x00104464	stack arguments need a stack-aware trampoline
-0x001047e4	stack arguments need a stack-aware trampoline
 0x0010483c	entry slot is shorter than the five-byte rel32 jump
-0x00104840	stack arguments need a stack-aware trampoline
 0x001048b4	stack arguments need a stack-aware trampoline
-0x00105024	stack arguments need a stack-aware trampoline
 0x00105da0	stack arguments need a stack-aware trampoline
 0x00106464	stack arguments need a stack-aware trampoline
-0x00106514	stack arguments need a stack-aware trampoline
 0x00106644	stack arguments need a stack-aware trampoline
 0x00109e6c	entry slot is shorter than the five-byte rel32 jump
 0x0010a078	no compiled hand-written public definition found
@@ -429,30 +266,22 @@ addr	reason
 0x001105d0	entry slot is shorter than the five-byte rel32 jump
 0x001105d4	entry slot is shorter than the five-byte rel32 jump
 0x001111e1	entry slot is shorter than the five-byte rel32 jump
-0x001114c7	stack arguments need a stack-aware trampoline
-0x001114f7	stack arguments need a stack-aware trampoline
 0x00111527	stack arguments need a stack-aware trampoline
 0x00111df0	stack arguments need a stack-aware trampoline
 0x00111ed4	stack arguments need a stack-aware trampoline
 0x00112808	stack arguments need a stack-aware trampoline
 0x00113398	stack arguments need a stack-aware trampoline
 0x00113a40	stack arguments need a stack-aware trampoline
-0x00113af0	stack arguments need a stack-aware trampoline
 0x00113b78	stack arguments need a stack-aware trampoline
 0x001149e0	stack arguments need a stack-aware trampoline
 0x00117aa2	stack arguments need a stack-aware trampoline
 0x0011b644	stack arguments need a stack-aware trampoline
-0x0011b8d8	stack arguments need a stack-aware trampoline
 0x0011b950	stack arguments need a stack-aware trampoline
 0x0011b9ac	stack arguments need a stack-aware trampoline
-0x0011ba7c	stack arguments need a stack-aware trampoline
-0x0011bbdc	stack arguments need a stack-aware trampoline
 0x0011bf78	stack arguments need a stack-aware trampoline
-0x0011bfc8	stack arguments need a stack-aware trampoline
 0x0011f2d3	entry slot is shorter than the five-byte rel32 jump
 0x0011f2d5	entry slot is shorter than the five-byte rel32 jump
 0x00120a07	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking; no compiled hand-written public definition found
 0x0016000c	stack arguments need a stack-aware trampoline
-0x00040870	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: instruction budget 20000 exceeded (ip=0x174); keep original pending triage
 0x000955c0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x2014cbb: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x00095704	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x159094: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage

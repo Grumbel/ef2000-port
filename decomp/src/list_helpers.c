@@ -524,11 +524,11 @@ uint32_t count_active_entries(ef_addr32 record)
     return count;
 }
 
-/* 0xb33ac, 22 bytes. Dword 0x41f354 = 0xa4574(0); tail-call 0xf9ecd(0x41f354). */
+/* 0xb33ac, 22 bytes. Store the time (0xa4574) in 0x41f354 and return its ctime text. */
 uint32_t latch_and_forward_b33ac(void)
 {
     EF_U32(0x0041f354u) = guest_fn_a4574(0);
-    return guest_fn_f9ecd(0x0041f354u);
+    return ctime_f9ecd(0x0041f354u);
 }
 
 /* 0xb4e48, 43 bytes. First index >= AX with a zero byte +3 in the 9-byte

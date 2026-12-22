@@ -4139,7 +4139,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000f9448	343	create_site_pair_missions_f9448	game_helpers106	compiles	game	confirmed	decomp/tests/0x000f9448.json	Create missions between eligible sites, carrying forward the next mission ID. Isolated guest differential.
 0x000f9d98	51	store_two_digits	misc_helpers2	compiles	game	confirmed	decomp/tests/0x000f9d98.json	docs/compiler-abi.md; Store the two decimal digits of EAX at EBX+EDX.; callers f9dcb@f9e23,f9dcb@f9e40,f9dcb@f9e53; guest pending
 0x000f9dcb	233	format_time_f9dcb	runtime_helpers34	compiles	game	confirmed	decomp/tests/0x000f9dcb.json	docs/compiler-abi.md; asctime: format a broken-down time record into "Www Mmm dd hh:mm:ss yyyy\n"; returns the buffer.; callers f9ed2@f9ed8; guest pending
-0x000f9ecd	5	call_110123_f9ecd	leaf_helpers1	compiles	game	confirmed	decomp/tests/0x000f9ecd.json	docs/compiler-abi.md; Call 0x110123.; callers b33ac@b33bd; guest pending
+0x000f9ecd	5	ctime_f9ecd	leaf_helpers1	compiles	game	confirmed	decomp/tests/0x000f9ecd.json	docs/compiler-abi.md; Call 0x110123.; callers b33ac@b33bd; guest pending
 0x000f9ed2	13	asctime_f9ed2	misc_helpers2	compiles	game	confirmed	decomp/tests/0x000f9ed2.json	docs/compiler-abi.md; ; callers 101c54@101ce6; guest pending
 0x000f9ee0	331	decompress_rj_stream	bitstream_extended	spliced	game	confirmed	decomp/tests/0x000f9ee0.json	Decode RJ literals, word runs, overlapping matches and stream markers. Isolated differential passed.
 0x000fa02c	310	decompress_ra_stream	bitstream_extended	compiles	game	confirmed	decomp/tests/0x000fa02c.json	Decode buffered RA archive members with Huffman tables, literal runs, lapped matches and checksum.
