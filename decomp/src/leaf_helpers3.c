@@ -24,7 +24,7 @@ uint32_t find_pending_key_a60(void)
 /* 0x1f960, 50 bytes. Reset the scroll state. */
 void reset_scroll_state_1f960(void)
 {
-    guest_fn_22e98_w(2, 0);
+    highlight_widget_22e98(2);
     EF_U32(0x001237f0u) = 0;
     EF_U32(0x001237f4u) = 0;
     EF_U16(0x001237eeu) = 0;
@@ -57,7 +57,7 @@ void recompute_scene_extents_9202c(void)
 {
     guest_fn_d099c(0x0021439cu, 0x0012dbecu);
     EF_U16(0x0012db98u) = (uint16_t)guest_fn_d13ac_w(0x0021439cu);
-    EF_U16(0x0012db9au) = (uint16_t)guest_fn_d13dc_w(0x0021439cu, 0x0021439cu);
+    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     guest_fn_d099c(0x0012dbecu, 0x0021439cu);
 }
 

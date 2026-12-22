@@ -80,7 +80,7 @@ uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
     d = guest_fn_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
-    return !(d >= EF_F64(0x001833e0u));
+    return d >= EF_F64(0x001833e0u);
 }
 
 /* 0x37e00, 96 bytes. True unless a table point is far from the player. */
@@ -95,14 +95,14 @@ uint8_t point_not_far_from_player_37e00(int16_t index)
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
     d = guest_fn_b415c(0x001a3020u, ef_guest_address(v));
-    return !(d >= EF_F64(0x001833f0u));
+    return d >= EF_F64(0x001833f0u);
 }
 
 /* 0x40870, 77 bytes. Rate between two clock readings and a distance, minus a divided distance. */
 double clock_rate_difference_40870(uint32_t a, ef_addr32 b, uint32_t c, double divisor)
 {
-    double base = (double)guest_fn_40774(0x0012583cu, c);
-    double later = (double)guest_fn_40774(a, c);
+    double base = (double)clock_words_to_seconds(0x0012583cu);
+    double later = (double)clock_words_to_seconds(a);
     double x = later - base;
 
     return x - guest_fn_b415c(b, c) / divisor;

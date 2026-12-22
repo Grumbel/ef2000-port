@@ -121,12 +121,19 @@ def _init(payload, patches, signatures):
         target = redirect_target(patched, address)
         if target is not None and redirect_target(original, address) != target:
             aliases[target] = address
-    _STATE.update(original=original, patched=patched, callees=callees, aliases=aliases)
+    redirected = {address + i for address in range(DATA_BEGIN) if original[address] != patched[address]
+                  for i in range(-4, 5)}
+    _STATE.update(original=original, patched=patched, callees=callees, aliases=aliases,
+                  redirected=redirected)
+
+
+class CodeAccess(RuntimeError):
+    """A random pointer led into the code; the two images differ there."""
 
 
 def recorder(tested, skip, seed, calls, reads=None):
     """A setup hook that records and skips calls to all known functions."""
-    from unicorn import UC_HOOK_BLOCK, UC_HOOK_MEM_READ, x86_const
+    from unicorn import UC_HOOK_BLOCK, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, x86_const
     callees, aliases = _STATE['callees'], _STATE['aliases']
     reg = {name: getattr(x86_const, 'UC_X86_REG_' + name.upper())
            for name in fd.GENERAL_REGS}
@@ -161,8 +168,17 @@ def recorder(tested, skip, seed, calls, reads=None):
         if DATA_BEGIN <= address < ff.ARENA:
             reads.add((address, size))
 
+    def code_read(_cpu, _access, address, size, _value, _unused):
+        if any(byte in _STATE['redirected'] for byte in range(address, address + size)):
+            raise CodeAccess('read a patched function entry as data')
+
+    def code_write(_cpu, _access, address, _size, _value, _unused):
+        raise CodeAccess(f'wrote to code at 0x{address:x}')
+
     def setup(cpu):
         cpu.hook_add(UC_HOOK_BLOCK, block)
+        cpu.hook_add(UC_HOOK_MEM_READ, code_read, begin=0, end=DATA_BEGIN - 1)
+        cpu.hook_add(UC_HOOK_MEM_WRITE, code_write, begin=0, end=DATA_BEGIN - 1)
         if reads is not None:
             cpu.hook_add(UC_HOOK_MEM_READ, read)
     return setup
@@ -272,6 +288,9 @@ def _run(job):
             try:
                 right = run_side('patched', signature, good, size, budget * 2, skip, case_seed)
             except (RuntimeError, ValueError) as error:
+                if 'function entry as data' in str(error) or 'wrote to code' in str(error):
+                    reason, left = str(error), None
+                    break
                 right = None
                 diffs = [f'C run: {error}']
                 break

@@ -63,7 +63,7 @@ void init_sound_bank_80058(void)
     release_buffer_e9574();
     if (EF_U32(0x0012b090u) != EF_U32(0x0012b0b4u))
         ui_report_missing_record(0x00188840u);
-    guest_fn_d6f90(EF_U32(0x001f9078u), 1, 1);
+    guest_fn_d6f90(EF_U32(0x001f9078u));
     EF_U32(0x0012b074u) = 1;
     guest_fn_9c3cf(0x0007fef8u);
 }
@@ -92,7 +92,7 @@ void init_sound_bank_81230(void)
     }
     guest_fn_e93dc(0x0012b228u, 1);
     release_buffer_e9574();
-    guest_fn_d6f90(EF_U32(0x001fca00u), 1, 0);
+    guest_fn_d6f90(EF_U32(0x001fca00u));
     EF_U32(0x0012b108u) = 1;
     EF_U32(0x0012b114u) = guest_fn_d7764_7(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
     guest_fn_d7758(EF_U32(0x0012b114u), 0x32000u);

@@ -46,14 +46,14 @@ void copy_dword_20f420_to_132ad4(void)
  * value equals the dword at +0x1c, clear that dword. */
 void clear_matching_link_a(ef_addr32 record, uint32_t value)
 {
-    if (guest_link_check_a(record, value) != 0 && value == EF_U32(record + 0x1cu))
+    if (indexed_object_is_canonical(record) != 0 && value == EF_U32(record + 0x1cu))
         EF_U32(record + 0x1cu) = 0;
 }
 
 /* 0x90924, 26 bytes. As 0x8f5d8, but with the 0x90050 check. */
 void clear_matching_link_b(ef_addr32 record, uint32_t value)
 {
-    if (guest_link_check_b(record, value) != 0 && value == EF_U32(record + 0x1cu))
+    if (scene_node_is_registered(record) != 0 && value == EF_U32(record + 0x1cu))
         EF_U32(record + 0x1cu) = 0;
 }
 

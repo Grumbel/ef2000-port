@@ -90,7 +90,7 @@ void set_scene_angles(int16_t x, int16_t y, int16_t z)
  * returned unsigned AL values 0 or 1. */
 void request_scene_pair(int32_t left, int32_t right)
 {
-    uint8_t status = probe_scene_pair_state(0xff, 2, left, right);
+    uint8_t status = step_view_transition_913dc(0xff, 2);
     if (status < 2) {
         perform_scene_pair_request((int16_t)left, (int16_t)right);
     }

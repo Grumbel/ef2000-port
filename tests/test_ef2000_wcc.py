@@ -54,6 +54,22 @@ class WatcomWrapperTests(unittest.TestCase):
             self.assertNotIn('#pragma aux guest_stack ', pragmas)
             self.assertNotIn('#pragma aux guest_stack_literal ', pragmas)
 
+    def test_rejects_parameters_without_a_register(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'decomp/symbols').mkdir(parents=True)
+            (root / 'decomp/include').mkdir(parents=True)
+            (root / 'decomp/symbols/signatures.tsv').write_text(
+                'addr\tname\tinputs\toutputs\tpreserved\tstack_bytes\tevidence\n'
+                '0x00001000\tturn_view\tEAX:ef_addr32,DX:uint16_t\t\tebx\t0\ttest\n')
+            header = root / 'decomp/include/ef_abi.h'
+            with mock.patch.object(ef2000_wcc, 'ROOT', root):
+                header.write_text('void turn(uint32_t a, uint32_t b); /* 0x1000 */\n')
+                self.assertIn('turn parm [eax] [edx]', ef2000_wcc.confirmed_abi_pragmas())
+                header.write_text('void turn(uint32_t a, uint32_t b, uint32_t c); /* 0x1000 */\n')
+                with self.assertRaisesRegex(ValueError, 'turn .*3 parameters, 2 registers'):
+                    ef2000_wcc.confirmed_abi_pragmas()
+
     def test_compiles_fixture_with_pinned_flags(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / 'smoke.obj'

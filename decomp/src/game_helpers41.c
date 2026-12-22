@@ -10,7 +10,7 @@
 /* 0x5488, 389 bytes. Pick the mode value from which row/column button pair is pressed. */
 void select_chord_mode_5488(void)
 {
-    ef_addr32 root = guest_open_named_dialog(0x0017f7f8u, 0x0017f860u);
+    ef_addr32 root = guest_fn_a46cc(0x0017f7f8u);
     int16_t a = (EF_U8(guest_select_dialog_widget(root, 0x0017f860u) + 0x1du) & 1u) != 0;
     int16_t b = (EF_U8(guest_select_dialog_widget(root, 0x0017f80cu) + 0x1du) & 1u) != 0;
     int16_t c = (EF_U8(guest_select_dialog_widget(root, 0x0017f86cu) + 0x1du) & 1u) != 0;
@@ -27,7 +27,7 @@ void select_chord_mode_5488(void)
     if (c && d) EF_U8(0x0012583bu) = 6;
     if (c && e) EF_U8(0x0012583bu) = 4;
     if (c && f) EF_U8(0x0012583bu) = 5;
-    EF_U32(guest_fn_a7ec4_key(0x0017f6ccu, EF_U8(0x0012583bu))) = EF_U8(0x0012583bu);
+    EF_U32(guest_fn_a7ec4(0x0017f6ccu)) = EF_U8(0x0012583bu);
 }
 
 /* 0x16d60, 255 bytes. Count down the 20 three-byte slots of the given kind by the given amount. */

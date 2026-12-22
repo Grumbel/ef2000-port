@@ -1,1 +1,13 @@
-{"address":"0x00037d88","function_size":117,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x00037d88",
+  "function_size": 117,
+  "cases": [
+    {"name": "d0", "registers": {"eax": "0x3", "edx": "0x2"}, "memory": [{"address": "0x1833d8", "hex": "000000000000f03f"}, {"address": "0x1833e0", "hex": "0000000000005940"}, {"address": "0x1a14f8", "hex": "00405000"}, {"address": "0x1a5c69", "hex": "000000000000000000000000000000000000000000000000"}, {"address": "0x5040d6", "hex": "000000000000000000000000"}]},
+    {"name": "d99", "registers": {"eax": "0x3", "edx": "0x2"}, "memory": [{"address": "0x1833d8", "hex": "000000000000f03f"}, {"address": "0x1833e0", "hex": "0000000000005940"}, {"address": "0x1a14f8", "hex": "00405000"}, {"address": "0x1a5c69", "hex": "000000000000000000000000000000000000000000000000"}, {"address": "0x5040d6", "hex": "000000000000000063000000"}]},
+    {"name": "d100", "registers": {"eax": "0x3", "edx": "0x2"}, "memory": [{"address": "0x1833d8", "hex": "000000000000f03f"}, {"address": "0x1833e0", "hex": "0000000000005940"}, {"address": "0x1a14f8", "hex": "00405000"}, {"address": "0x1a5c69", "hex": "000000000000000000000000000000000000000000000000"}, {"address": "0x5040d6", "hex": "000000000000000064000000"}]},
+    {"name": "d101", "registers": {"eax": "0x3", "edx": "0x2"}, "memory": [{"address": "0x1833d8", "hex": "000000000000f03f"}, {"address": "0x1833e0", "hex": "0000000000005940"}, {"address": "0x1a14f8", "hex": "00405000"}, {"address": "0x1a5c69", "hex": "000000000000000000000000000000000000000000000000"}, {"address": "0x5040d6", "hex": "000000000000000065000000"}]},
+    {"name": "d-250", "registers": {"eax": "0x3", "edx": "0x2"}, "memory": [{"address": "0x1833d8", "hex": "000000000000f03f"}, {"address": "0x1833e0", "hex": "0000000000005940"}, {"address": "0x1a14f8", "hex": "00405000"}, {"address": "0x1a5c69", "hex": "000000000000000000000000000000000000000000000000"}, {"address": "0x5040d6", "hex": "000000000000000006ffffff"}]}
+  ]
+}

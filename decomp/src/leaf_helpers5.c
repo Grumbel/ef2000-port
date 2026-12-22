@@ -93,13 +93,13 @@ uint32_t open_stream_formats_d9c30(void)
     uint32_t h;
 
     EF_U32(0x00420f00u) = 0;
-    h = guest_fn_106be8_w(1, 0, 0x4b00);
+    h = times_100(1);
     EF_U8(0x00420f54u) = guest_fn_107004_w(0x00420f00u, 0x00420f55u, 0x4b00, h);
     if (EF_U8(0x00420f54u) != 0) {
         guest_fn_10703c_w(0x00420f00u);
         return 0;
     }
-    h = guest_fn_106be8_w(2, 0x0018fad4u, 0x4b00);
+    h = times_100(2);
     EF_U8(0x00420f54u) = guest_fn_106e2c_w(0x00420f00u, 0x0018fad4u, h);
     if (EF_U8(0x00420f54u) != 0) {
         guest_fn_10703c_w(0x00420f00u);
@@ -114,7 +114,7 @@ void read_stream_header_d9dc0(void)
     int32_t delta;
     int32_t rem;
 
-    EF_U8(0x00420f54u) = guest_fn_107070_w(0x00420f00u, guest_fn_106be8_w(1, 0, 0));
+    EF_U8(0x00420f54u) = guest_fn_107070_w(0x00420f00u, times_100(1));
     if (EF_U8(0x00420f54u) != 0)
         EF_U8(0x00420f54u) = guest_fn_106d34_w(0x00420f00u, guest_fn_106bfc_w(1));
     guest_fn_107060_w(0x00420f00u);

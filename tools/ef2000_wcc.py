@@ -49,18 +49,23 @@ def confirmed_abi_pragmas():
     abi_text = abi_header.read_text()
     aliases = {}
     declared_types = {}
+    parameter_counts = {}
     declaration = re.compile(
         r'(?m)^[ \t]*([A-Za-z_][\w \t\*]*?)\s+([A-Za-z_]\w*)\s*'
-        r'\([^;]*\)\s*;[ \t]*(?:/\*([^*]*(?:\*(?!/)[^*]*)*)\*/)?')
+        r'\(([^;]*)\)\s*;[ \t]*(?:/\*([^*]*(?:\*(?!/)[^*]*)*)\*/)?')
     for match in declaration.finditer(abi_text):
         declared_types[match.group(2)] = match.group(1).strip()
-        comment = match.group(3) or ''
+        parameters = match.group(3).strip()
+        parameter_counts[match.group(2)] = (
+            0 if parameters in ('', 'void') else parameters.count(',') + 1)
+        comment = match.group(4) or ''
         if 'indirect' in comment.lower():
             continue
         address = re.search(r'\b0x([0-9a-fA-F]{1,8})\b', comment)
         if address:
             aliases.setdefault(int(address.group(1), 16), {})[match.group(2)] = match.group(1).strip()
     lines = ['/* Generated from confirmed signatures.tsv by ef2000_wcc.py. */']
+    leaking = []
     with signatures.open(newline='') as stream:
         for row in csv.DictReader(stream, delimiter='\t'):
             declarations = aliases.get(int(row['addr'], 16), {})
@@ -88,6 +93,11 @@ def confirmed_abi_pragmas():
                 # inferred register inputs (especially for shared tail entries).
                 if re.search(r'\b(?:EF_CDECL|__cdecl)\b', declarations[name]):
                     continue
+                # A parameter without a register goes on the stack, where the
+                # original never pops it: the caller returns to a wrong address.
+                if regs and parameter_counts.get(name, 0) > len(regs):
+                    leaking.append(f'{name} ({row["addr"]}): {parameter_counts[name]} '
+                                   f'parameters, {len(regs)} registers')
                 value = None
                 output_reg = None
                 if outputs and declarations[name] != 'void':
@@ -123,6 +133,9 @@ def confirmed_abi_pragmas():
                 if modified:
                     parts.extend(('modify', '[' + ' '.join(modified) + ']'))
                 lines.append(' '.join(parts))
+    if leaking:
+        raise ValueError('declarations in ef_abi.h with more parameters than '
+                         'signatures.tsv has registers:\n  ' + '\n  '.join(leaking))
     return '\n'.join(lines) + '\n'
 
 

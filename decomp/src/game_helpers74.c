@@ -15,9 +15,9 @@ void update_scene_roll_941e4(void)
     uint16_t neg;
 
     guest_fn_d099c(0x0021439cu, 0x0012dbecu);
-    EF_U16(0x0012db98u) = (uint16_t)guest_fn_d13ac_x(0x0021439cu, 0xfffffffeu);
+    EF_U16(0x0012db98u) = (uint16_t)angle_d13ac(0x0021439cu);
     old_roll = EF_U16(0x0012db9au);
-    roll = (int32_t)guest_fn_d13dc(0x0021439cu, old_roll);
+    roll = (int32_t)forward_pair_d13dc(0x0021439cu);
     EF_U16(0x0012db9au) = (uint16_t)roll;
     neg = (uint16_t)(-roll);
     EF_U16(0x0012dba6u) = 0xfffeu;

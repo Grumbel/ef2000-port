@@ -72,8 +72,8 @@ void init_scene_angles_94000(void)
     a = (uint16_t)(-(int32_t)EF_U16(0x00214360u));
     guest_fn_d0ebc(0x0012dbecu, a);
     b = (uint16_t)(-(int32_t)EF_U16(0x0021435cu));
-    guest_fn_d0dbc(0x0012dbecu, b, 0x00214360u);
-    guest_fn_d0fb8(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)), 0x0021435cu);
+    update_scene_angle_second(0x0012dbecu, b);
+    update_scene_angle_third(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)));
     x = (int32_t)EF_U32(0x0021435cu);
     y = (int32_t)EF_U32(0x00214360u);
     EF_U8(0x001a6d1fu) = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;

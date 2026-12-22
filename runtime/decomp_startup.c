@@ -316,7 +316,6 @@ uint8_t guest_fn_c3430(uint32_t a) { return (uint8_t)load_iff_file_c3430(a); }
 void check_data_file_283c8(void) { stop_at_guest_boundary(0x000283c8u); }
 uint16_t guest_fn_27d18_x(ef_addr32 req) { (void)req; stop_at_guest_boundary(0x00027d18u); return 0; }
 /* EDX is saved by 0xde648 and unused. */
-void guest_fn_de648(uint32_t a, uint32_t b) { (void)b; fade_palette_out_de648(a); }
 
 /* 0xa4342 is the Watcom C library sprintf. Natively each conversion of the
  * guest format string is formatted with the host's snprintf; %s arguments
@@ -486,9 +485,10 @@ void guest_fn_a4342_va(ef_addr32 dest, ef_addr32 format, ...)
     va_end(ap);
 }
 /* The DOS bank loader uses the normal localized archive hooks. */
-void guest_fn_d6f90(uint32_t list, uint32_t b, uint32_t effects)
+void guest_fn_d6f90(ef_addr32 list)
 {
-    (void)b;
+    int effects = list == EF_U32(0x1f9078u);
+
     /* A short speech list leaves null pointers before the terminator. */
     if (!list || (!effects && EF_U32(0x12b110u) != EF_U32(0x12b10cu)))
         stop_at_guest_boundary(0xd6f90u);

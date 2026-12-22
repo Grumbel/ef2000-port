@@ -4767,7 +4767,7 @@ void init_game_state_58d64(void)
 	EF_U8(0x00128152u) = 3;
 	initialize_mode_limits();
 	EF_U8(0x00122c53u) = 0;
-	probe_scene_pair_state(0xff, 4, 0, 3);
+	step_view_transition_913dc(0xff, 4);
 }
 
 /* Original 0xa1ec8 (405 bytes): read one record from the stream at 0xa1afc into

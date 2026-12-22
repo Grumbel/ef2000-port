@@ -17,7 +17,6 @@ addr	reason
 0x0003bc60	Single-redirect culprit for cockpit replay (bisect m2-bisect-019/020); logic matches original, cause unreviewed; keep original.
 0x0000e774	Single-redirect culprit for cockpit replay (bisect m2-bisect-021, late-Accept manifest); cause unreviewed; keep original.
 0x0002a720	Single-redirect culprit: replay ends executing data at 0x17f73d (bisect m2-bisect-022); logic matches original on inspection, cause unreviewed; keep original.
-0x00004738	Single-redirect culprit for cockpit replay (bisect m2-bisect-023); cause unreviewed; keep original.
 0x000d2110	Single-redirect culprit for cockpit replay (bisect m2-bisect-034); cause unreviewed; keep original.
 0x00090a70	Single-redirect culprit for cockpit replay (bisect m2-bisect-036); cause unreviewed; keep original.
 0x00080d40	Single-redirect culprit for cockpit replay (bisect m2-bisect-037); cause unreviewed; keep original.
@@ -29,7 +28,6 @@ addr	reason
 0x000b3fd0	Single-redirect culprit for cockpit replay (bisect m2-bisect-044); cause unreviewed; keep original.
 0x0007a38c	Single-redirect culprit for cockpit replay (bisect m2-bisect-045); cause unreviewed; keep original.
 0x00022e98	Single-redirect culprit for cockpit replay (bisect m2-bisect-048); cause unreviewed; keep original.
-0x0001f960	Single-redirect culprit for cockpit replay (bisect m2-bisect-049); cause unreviewed; keep original.
 0x000051d4	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x000073ec	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0000bc38	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
@@ -126,7 +124,6 @@ addr	reason
 0x000f3f84	Keep the original OPTIONS display loop in the hybrid until gui_display_pointer_097 and gui_display_cursor_097 are recovered as linkable game or platform calls; gui_display_097.obj is currently omitted for unresolved gui_display_pointer_097_.
 0x000f8b14	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0011b6a8	Single-redirect culprit for cockpit replay (bisect m2-bisect-051; invalid fetch); cause unreviewed; keep original.
-0x0009202c	Pair culprit for cockpit replay (bisect m2-bisect-053, unresolved 2-candidate set); cause unreviewed; keep original.
 0x00094194	Pair culprit for cockpit replay (bisect m2-bisect-053, unresolved 2-candidate set); cause unreviewed; keep original.
 0x0011b694	Single-redirect culprit for cockpit replay (bisect m2-bisect-054); cause unreviewed; keep original.
 0x0009d72c	Canonical call ABI corrected to ST0 input/output and plain RET. Keep the ceil/floor C replacement excluded until raw x87 precision, control-word and exception behavior are verified; callers use the original helper through the corrected declaration.
@@ -272,7 +269,6 @@ addr	reason
 0x000fdec0	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010db58	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010e4dd	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-
 0x00000cac	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x9c2f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x00007d20	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x20174ee: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x00015a14	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
@@ -282,7 +278,6 @@ addr	reason
 0x0001f7d4	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x4: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0002ccf0	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff00c, got 0x3fff014/0x3fff014; keep original pending triage
 0x00034e18	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: instruction budget 20000 exceeded (ip=0x30638de); keep original pending triage
-0x00040870	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: instruction budget 20000 exceeded (ip=0x174); keep original pending triage
 0x00045fc4	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 2: guest RAM 0x3fff004: original 0xb8, patched 0xb9; 11: guest RAM 0x3fff004: original 0xeb, patched 0xec; 19: guest RAM 0x3fff004: original; keep original pending triage
 0x0004600c	tools/func_fuzz.py isolated run (stack signature corrected to ret N): 11: guest RAM 0x3fff004: original 0x97, patched 0x98; 15: guest RAM 0x3fff004: original 0x5b, patched 0x5a; 16: guest RAM 0x3fff004: origina; keep original pending triage
 0x0005331c	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x7fff: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
@@ -299,33 +294,19 @@ addr	reason
 0x000842b4	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 1: patched: fuzz1: guest fault at 0x200e343: Invalid me; keep original pending triage
 0x000843b0	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x74, patched 0x50; keep original pending triage
 0x000844b0	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x80, patched 0x5c; keep original pending triage
-0x000845c0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x2015a6d: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x00086e44	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x0: Invalid instruction (UC_ERR_INSN_INVALID); keep original pending triage
 0x00088e98	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: instruction budget 20000 exceeded (ip=0x174); keep original pending triage
 0x00088ff8	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 2: patched: fuzz2: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x00089060	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x15026c: Invalid instruction (UC_ERR_INSN_INVALID); keep original pending triage
-0x00089b58	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x110ccc: Invalid instruction (UC_ERR_INSN_INVALID); keep original pending triage
 0x00089c64	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x88d7c: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
 0x00089e08	tools/func_fuzz.py isolated run (only this redirect): 5: patched: fuzz5: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 16: patched: fuzz16: guest fault at 0x1f7: Unhandled CP; keep original pending triage
 0x00089f50	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x0008b6e0	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x30389f8: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
 0x0008bde8	tools/func_fuzz.py isolated run (only this redirect): 2: patched: fuzz2: guest fault at 0x80000000: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x0008f5d8	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x201b5bf: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0008fcec	tools/func_fuzz.py isolated run (only this redirect): 28: patched: fuzz28: guest fault at 0x2a7415ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
-0x00090924	tools/func_fuzz.py isolated run (only this redirect): 1: patched: fuzz1: guest fault at 0x8930304a: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x0009125c	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x7fff: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x00091acc	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x159064: original 0x94, patched 0x74; keep original pending triage
-0x00092e30	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x00092f10	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x159064: original 0x70, patched 0x4c; keep original pending triage
-0x00092f98	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x20137f3: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000941e4	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x200b628: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000942cc	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xdc850: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x00094370	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xdc850: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x00094484	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x129526: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x00094948	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x159064: original 0x78, patched 0x58; keep original pending triage
-0x000955c0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x2014cbb: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x00095704	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x159094: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x00097534	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x20166a8: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x00097d10	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x00098ac0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xb0: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x00098b68	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x40c568: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
@@ -360,7 +341,6 @@ addr	reason
 0x000d2c84	tools/func_fuzz.py isolated run (only this redirect): 17: patched: fuzz17: guest fault at 0x3038787: Invalid memory read (UC_ERR_READ_UNMAPPED); 38: patched: fuzz38: guest fault at 0x1f7: Unhand; keep original pending triage
 0x000d6340	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x26: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000d710c	tools/func_fuzz.py isolated run (only this redirect): 1: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
-0x000d9c30	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1f7: Unhandled CPU exception (UC_ERR_EXCEPTION); 1: patched: fuzz1: guest fault at 0x1f7: Unhandled CPU ; keep original pending triage
 0x000dc334	tools/func_fuzz.py isolated run (only this redirect): 4: patched: fuzz4: guest fault at 0xedb11: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
 0x000dc43e	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x000dcc98	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x1d63efd6: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
@@ -502,7 +482,6 @@ addr	reason
 0x000371b0	Recovered credits loader; scoped checks model file hooks and UI with original path/allocator/returning-error branch; integration and splice/replay pending.
 0x00033630	Recovered noncontiguous control refresh; scoped comparisons model refresh/apply/status callbacks; integration and splice/replay pending.
 0x000a7990	default-watcall stack link (four dummy registers + handle): alone it faults the main-menu startup at IP 4; keep original until the close path is checked
-0x000cfa9c	default-watcall stack link: alone it breaks quick-fight-flight (0x80a18 later gets a null page pair from 0xa1a90); keep original until checked with a differential
 0x0010d9e3	default-watcall stack link: alone it breaks quick-fight-flight (same 0x80a18 fault as 0xcfa9c); keep original until checked with a differential
 0x000cf83c	Clip step of 0xcf7c4 only: the original returns CF, EAX, EBX and ESI to its single caller 0xcf7c4, which is C now and calls the C version with a struct out-parameter; no original caller remains.
 # German TACTCOM link audit, 2026-12-11. Reasons are from the
@@ -731,3 +710,6 @@ addr	reason
 0x0016000c	stack arguments need a stack-aware trampoline
 0x00160122	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.; no compiled hand-written public definition found
 0x00160156	Stack ABI corrected by static review; arithmetic body and implicit-register callees remain pending individual fidelity review.; no compiled hand-written public definition found
+0x00040870	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: instruction budget 20000 exceeded (ip=0x174); keep original pending triage
+0x000955c0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x2014cbb: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
+0x00095704	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x159094: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage

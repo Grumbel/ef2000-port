@@ -263,7 +263,7 @@ void select_handlers_982a0(void)
     uint8_t value = EF_U8(0x00420a72u);
 
     EF_U8(0x00420a70u) = value;
-    if (value == 0 || (guest_fn_ddbe0() & 0xffu) == 0) {
+    if (value == 0 || (guest_fn_ddbe0() & 0xffu) != 0u) {
         EF_U32(0x0012dd04u) = 0xde578u;
         EF_U32(0x0012dd08u) = 0xde57cu;
     }

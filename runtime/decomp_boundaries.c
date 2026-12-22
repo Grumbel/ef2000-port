@@ -161,11 +161,9 @@ void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s
     (void)c;
     pack_runtime_position((int16_t)a, (int32_t)b, (int32_t)d, (uint8_t)s);
 }
-uint32_t guest_fn_106be8_w(uint32_t a, uint32_t b, uint32_t c) { return forward_or_stop(0x00106be8u, a, b, c, 0u); }
 void guest_fn_114170(uint32_t a) { native_menu_boundary(0x00114170u); }
 uint32_t guest_fn_1149e0_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { native_menu_boundary(0x001149e0u); return 0; }
 void guest_fn_151c4(uint32_t a) { (void)a; nop_151c4(); }
-void guest_fn_22e98_w(uint32_t a, uint32_t b) { (void)b; highlight_widget_22e98((int16_t)a); } /* EDX unused */
 void guest_fn_2b558(int32_t unit, int32_t neighbor) { link_grid_cell((int16_t)unit, (int16_t)neighbor); }
 uint8_t guest_fn_2c358(int32_t slot) { (void)slot; return (uint8_t)any_nearby_flagged_2c358(); }
 double guest_fn_2ccf0_x(int32_t unit, double a, double b) { native_menu_boundary(0x0002ccf0u); return 0; }
@@ -201,12 +199,9 @@ void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32
     update_camera_pitch_6ebe0(stack_double(s0, s1), stack_double(s2, s3), stack_double(s4, s5),
                               stack_double(s6, s7), stack_double(s8, s9));
 }
-uint32_t guest_fn_7b2f4_4(int32_t a, int32_t b, int32_t c, uint32_t d) { return forward_or_stop(0x0007b2f4u, (uint32_t)a, (uint32_t)b, (uint32_t)c, d); }
 void guest_fn_7e7e0_w(uint32_t a, uint32_t b) { (void)forward_or_stop(0x0007e7e0u, a, b, 0u, 0u); }
 uint8_t guest_fn_8ecdc_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0) { return scan_neighbours_8ecdc(a, b, c, d, s0); }
 /* The only caller (0x8fe58) loads ECX = EBX = the third argument. */
-uint16_t guest_fn_a1858_x(int32_t id, uint32_t arg) { (void)arg; return record_flag_bits56((int16_t)id); }
-void guest_fn_a1b54_w(uint32_t a, uint32_t b, uint32_t c) { (void)forward_or_stop(0x000a1b54u, a, b, c, 0u); }
 /* 0xa4470: checked square root, domain code 3. Negative operands and NaN
  * (ftst sets C0) go through the math error dispatcher 0xedb2d. */
 double guest_fn_a4470(double value)
@@ -224,12 +219,6 @@ void guest_fn_c4654_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
     (void)a;
     set_params_and_run_c4654(0, 0, 0, 0, d, c, b);
 }
-uint32_t guest_fn_d0b68(ef_addr32 a, uint32_t b) { (void)b; init_bounds_d0b68(a); return 0; }
-void guest_fn_d0dbc(ef_addr32 record, uint32_t value, uint32_t scale) { (void)scale; update_scene_angle_second(record, (uint16_t)value); }
-void guest_fn_d0fb8(ef_addr32 record, uint32_t value, uint32_t flag) { (void)flag; update_scene_angle_third(record, (uint16_t)value); }
-uint16_t guest_fn_d13ac_x(uint32_t a, uint32_t c) { (void)c; return (uint16_t)angle_d13ac(a); }
-uint32_t guest_fn_d13dc(ef_addr32 a, uint32_t b) { (void)b; return forward_pair_d13dc(a); }
-uint16_t guest_fn_d13dc_w(ef_addr32 a, ef_addr32 b) { (void)b; return (uint16_t)forward_pair_d13dc(a); }
 void guest_fn_dc280_x(uint32_t a, uint32_t i) { (void)a; (void)i; cycle_page_dc280(); }
 void guest_fn_dc2c0_x(uint32_t a, uint32_t i) { (void)a; (void)i; clear_buffer_dc2c0(); }
 /* Stores the viewport into the immediates of the span code at 0xdc5xx. */
@@ -267,18 +256,10 @@ void guest_notify_scene_pair(ef_addr32 object) { release_object_878c8(object); }
 uint32_t guest_tail_a3f30(uint32_t a) { return forward_or_stop(0x000a3f30u, a, 0u, 0u, 0u); }
 uint32_t guest_tail_f8248(uint32_t a) { (void)a; return elapsed_centiseconds(); }
 /* Older callers' name for 0x913dc; EBX/ECX are not read by the original. */
-uint8_t probe_scene_pair_state(int32_t base, int32_t kind, int32_t left, int32_t right)
-{
-    (void)left;
-    (void)right;
-    return step_view_transition_913dc((uint8_t)base, (uint8_t)kind);
-}
 void read_tactical_indicator_callback(void) { guest_callptr0_x(EF_U32(0x0015bab8u)); }
 void report_buffer_capacity_exceeded(ef_addr32 message) { native_menu_boundary(0x00132a74u); }
 void guest_fn_2a1fc(int32_t a, uint32_t b) { native_menu_boundary(0x0002a1fcu); }
 void guest_fn_dc519_x(uint32_t first, uint32_t second) { patch_rotation_immediates_dc519(0, 0, 0, 0, first, second); }
-uint8_t guest_link_check_a(ef_addr32 record, uint32_t value) { (void)value; return indexed_object_is_canonical(record); }
-uint8_t guest_link_check_b(ef_addr32 record, uint32_t value) { (void)value; return scene_node_is_registered(record); }
 void draw_debug_counters_404bc(void) { native_menu_boundary(0x000404bcu); }
 /* Batch 087's name for sscanf with one guest output address. */
 uint32_t environment_scan_value_087(ef_addr32 source, ef_addr32 format, ef_addr32 output)
@@ -293,9 +274,7 @@ void EF_CDECL guest_fn_a4342_plain(ef_addr32 destination, ef_addr32 format) { na
 void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch) { direction_vector_88fb4(out, 0u, 0u, 0u, heading, pitch); }
 void build_flight_rotation_88e98(double heading, double pitch, double bank, ef_addr32 out) { rotation_matrix_88e98(0u, 0u, 0u, 0u, heading, pitch, bank, out); }
 void guest_after_scalar_adjust(ef_addr32 record) { recalculate_object_temporarily(record); }
-void guest_fn_8fa58_x(ef_addr32 unit, ef_addr32 out, ef_addr32 out2) { (void)out2; convert_navigation_vector(unit, out); }
 void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed) { store_scaled_angles_88ddc(out, pitch, heading, speed); }
-int32_t guest_fn_40774(uint32_t a, uint32_t b) { (void)b; return clock_words_to_seconds(a); }
 double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent) { return scale_by_table_ebee4(0u, 0u, 0u, 0u, native_pair_double(low, high), exponent); }
 /* END GENERATED */
 

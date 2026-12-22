@@ -89,8 +89,8 @@ uint8_t object_faces_camera_97534(ef_addr32 object)
 
     init_bounds_d0b68(base);
     guest_fn_d0ebc(base, EF_U16(object + 0x24u));
-    guest_fn_d0dbc(base, EF_U16(object + 0x28u), 0xffff0000u);
-    guest_fn_d0fb8(base, EF_U16(object + 0x2cu), 0);
+    update_scene_angle_second(base, EF_U16(object + 0x28u));
+    update_scene_angle_third(base, EF_U16(object + 0x2cu));
     guest_fn_ea864(base + 0x24u, 0, 0xffff0000u, 0);
     guest_fn_ea864(base + 0x30u, 0, 0xffff0000u, 0);
     guest_fn_ea9ec(base + 0x30u, base);

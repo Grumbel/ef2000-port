@@ -658,9 +658,11 @@ uint32_t guest_fn_a7a64_r(uint32_t offset, uint32_t origin, uint32_t handle)
     return (uint32_t)position;
 }
 
-void guest_fn_bc421(uint32_t stream, uint32_t index, uint32_t unused)
+void guest_fn_bc421(uint32_t stream)
 {
-    if (unused != 0 || index >= FILE_SLOTS || stream != index + 1u)
+    uint32_t index = stream - 1u;
+
+    if (index >= FILE_SLOTS)
         invalid_file_service("close mismatch");
     (void)get_stream(stream);
     close_stream(index, 1);

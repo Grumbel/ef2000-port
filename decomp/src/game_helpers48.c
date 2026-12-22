@@ -104,7 +104,7 @@ void check_cell_trigger_8d030(void)
     pos[0] = EF_S32(unit) >> 8;
     pos[1] = EF_S32(unit + 4u) >> 8;
     pos[2] = EF_S32(unit + 8u) >> 8;
-    cell = guest_fn_7b2f4_4(0, EF_S32(unit) >> 0x13, EF_S32(unit + 8u) >> 0x13, (uint16_t)pos[2]);
+    cell = read_plane_cell(0, EF_S32(unit) >> 0x13, EF_S32(unit + 8u) >> 0x13);
     value = guest_fn_39744((int16_t)cell, (uint16_t)pos[0], (int16_t)((uint32_t)pos[1] >> 0), 0) & 0xffu;
     if (value >= 0x70 && value <= 0x8f)
         guest_fn_8cd78((int32_t)EF_U32(0x001f71c8u) >> 16);

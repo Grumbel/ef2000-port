@@ -402,7 +402,7 @@ void init_sound_entries_80374(uint32_t eax)
     g_menu_animation_panel_active = 1u;
     g_ui_panel_config_ptr = create_entry_d7764(eax, 1u, 1u, 0x5622u, 0x7fu, 1u, 1u);
     EF_U32(0x001f9024u) = create_entry_d7764(0x0018878cu, 0u, 0u, 0u, 0u, 0u, 0u);
-    guest_fn_d6f90(0x001f9020u, 0u, 0u);
+    guest_fn_d6f90(0x001f9020u);
 }
 
 /* 0x362c4, 86 bytes. Look up the widget named 0x1830f8 and enable it with a label chosen by the state byte 0x19f5aa (2..7); other states clear the children dirty flags instead. */
@@ -2480,7 +2480,7 @@ void update_grid_nodes_2a7f8(void)
     uint32_t dy = abs_cf94a((int32_t)(EF_U32(0x00125254u) - EF_U32(0x001a5be8u)));
     uint32_t d = ((int32_t)dx > (int32_t)dy) ? abs_cf94a((int32_t)(EF_U32(0x00125250u) - EF_U32(0x001a5becu))) : abs_cf94a((int32_t)(EF_U32(0x00125254u) - EF_U32(0x001a5be8u)));
     uint32_t p;
-    if ((int32_t)d > 0x7fff)
+    if ((int32_t)d > 0x7fff || g_grid_node_head == 0u)
         return;
     for (p = g_grid_node_head; p != 0u; p = EF_U32(p + 0x12u)) {
         render_page_9e0c4((int16_t)EF_U16(p + 6u), (uint32_t)(int32_t)(int16_t)EF_U16(p) << 16, (uint32_t)(int32_t)(int16_t)EF_U16(p + 2u) << 16, (uint32_t)(int32_t)(int16_t)EF_U16(p + 4u) << 16);
@@ -2911,8 +2911,8 @@ ef_addr32 find_entry_in_range_5ee80(void)
             continue;
         load_sincos_dc7bc(EF_U16(0x001a6b48u + rec));
         rotate_point_dc7e4((uint32_t)(uintptr_t)out, (int16_t)dx, (int16_t)dy);
-        if ((int32_t)abs_a28f2((int16_t)EF_U16(0x001a6b44u + rec)) > (int32_t)abs_a28f2((int16_t)out[0])
-            && (int32_t)abs_a28f2((int16_t)EF_U16(0x001a6b46u + rec)) > (int32_t)abs_a28f2((int16_t)out[1]))
+        if ((int32_t)(int16_t)EF_U16(0x001a6b44u + rec) > (int32_t)abs_a28f2((int16_t)out[0])
+            && (int32_t)(int16_t)EF_U16(0x001a6b46u + rec) > (int32_t)abs_a28f2((int16_t)out[1]))
             return g_active_coordinate_source;
     }
     return 0u;
@@ -5566,20 +5566,20 @@ void nudge_view_orientation_91df4(void)
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
     copy_record9_d0858((uint32_t)(uintptr_t)saved, 0x0012dbecu);
     if ((int16_t)pitch > 0x2000) {
-        guest_fn_d0dbc(0x0012dbecu, EF_U16(0x00127d92u), 0u);
+        update_scene_angle_second(0x0012dbecu, EF_U16(0x00127d92u));
         return;
     }
     if (EF_U8(0x002144aau) & 4u)
-        guest_fn_d0dbc(0x0012dbecu, 0x200u, 0u);
+        update_scene_angle_second(0x0012dbecu, 0x200u);
     if (EF_U8(0x002144aau) & 8u)
-        guest_fn_d0dbc(0x0012dbecu, 0xfe00u, 0u);
+        update_scene_angle_second(0x0012dbecu, 0xfe00u);
     pitch = (int16_t)angle_d13ac(0x0012dbecu);
     a = pitch;
     if (a >= 0x2000 || a < -0x3000)
         copy_record9_d0858(0x0012dbecu, (uint32_t)(uintptr_t)saved);
     if (b >= 0x5200 || b < -0x5200) {
         if ((int16_t)pitch > 0x808)
-            guest_fn_d0dbc(0x0012dbecu, (uint16_t)(-pitch), 0u);
+            update_scene_angle_second(0x0012dbecu, (uint16_t)(-pitch));
     }
 }
 
@@ -7294,7 +7294,7 @@ void setup_external_view_95704(uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
     uint32_t tgt;
     init_bounds_d0b68(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (uint16_t)(0u - e));
-    guest_fn_d0dbc(0x0012dbecu, (uint16_t)(0u - d), 0u);
+    update_scene_angle_second(0x0012dbecu, (uint16_t)(0u - d));
     tgt = EF_U32(0x0020f15cu);
     EF_U16(0x0012dba2u) = (uint16_t)a;
     EF_U16(0x0012dba4u) = (uint16_t)b;
@@ -8859,7 +8859,7 @@ void setup_camera_955c0(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t
     uint32_t p = EF_U32(0x00214458u);
     init_bounds_d0b68(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (0u - s0) & 0xffffu);
-    guest_fn_d0dbc(0x0012dbecu, (0u - d) & 0xffffu, c);
+    update_scene_angle_second(0x0012dbecu, (0u - d) & 0xffffu);
     EF_U16(0x0012dba2u) = (uint16_t)(0u - a);
     EF_U16(0x0012dba4u) = (uint16_t)(0u - b);
     EF_U16(0x0012dba0u) = 0u;
@@ -11107,10 +11107,10 @@ void recompute_bounds_31d7c(void)
     aim_angles_to_point_324b0(0x0019e560u, 0x0019e56cu, 0x0019e572u, r + 0x24u);
     init_bounds_d0b68(r);
     update_scene_angle_first(r, EF_U16(0x0019e56eu));
-    guest_fn_d0dbc(r, EF_U16(0x0019e56cu), 0x0019e572u);
-    guest_fn_d0fb8(r, EF_U16(0x0019e570u), r + 0x24u);
+    update_scene_angle_second(r, EF_U16(0x0019e56cu));
+    update_scene_angle_third(r, EF_U16(0x0019e570u));
     update_scene_angle_first(r, *(uint16_t *)&rec[0x26]);
-    guest_fn_d0dbc(r, *(uint16_t *)&rec[0x24], 0x0019e572u);
+    update_scene_angle_second(r, *(uint16_t *)&rec[0x24]);
     EF_U16(0x0019e5d3u) = (uint16_t)angle_d13ac(r);
     EF_U16(0x0019e5d5u) = (uint16_t)forward_pair_d13dc(r);
 }
@@ -11521,15 +11521,15 @@ void finish_trace_c594(void)
 void rebuild_angle_record_942cc(void)
 {
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
-    EF_U16(0x0012db9au) = (uint16_t)guest_fn_d13dc(0x0021439cu, 0x400u);
+    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     classify_angle_92070();
-    update_scene_angle_first(0x0021439cu, 0u);
+    update_scene_angle_first(0x0021439cu, 0x400u);
     if (((int32_t)EF_U32(0x0012db98u) >> 16) > 0x6800) {
         request_scene_refresh();
         update_scene_angle_first(0x0021439cu, 0xfc00u);
     }
     memcpy_dc832(0x002143c0u, 0x0021439cu, 36u);
-    guest_fn_d0dbc(0x0021439cu, 0xf800u, 0u);
+    update_scene_angle_second(0x0021439cu, 0xf800u);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
     guest_fn_93a8c();
     transpose_matrix3_d099c(0x0012dbecu, 0x002143c0u);
@@ -11539,15 +11539,15 @@ void rebuild_angle_record_942cc(void)
 void rebuild_angle_record_rev_94370(void)
 {
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
-    EF_U16(0x0012db9au) = (uint16_t)guest_fn_d13dc(0x0021439cu, 0xfc00u);
+    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     classify_angle_92070();
-    update_scene_angle_first(0x0021439cu, 0u);
+    update_scene_angle_first(0x0021439cu, 0xfc00u);
     if (((int32_t)EF_U32(0x0012db98u) >> 16) < -0x6800) {
         request_scene_refresh();
         update_scene_angle_first(0x0021439cu, 0x400u);
     }
     memcpy_dc832(0x002143c0u, 0x0021439cu, 36u);
-    guest_fn_d0dbc(0x0021439cu, 0xf800u, 0u);
+    update_scene_angle_second(0x0021439cu, 0xf800u);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
     guest_fn_93a8c();
     transpose_matrix3_d099c(0x0012dbecu, 0x002143c0u);
@@ -11963,7 +11963,7 @@ void check_data_files_284ec(void)
         guest_sprintf_a4342(0x00125208u, 0x001822ecu, (uint32_t)(int32_t)r);
         open_named_file_28744();
     }
-    guest_fn_de648(0x00425c8cu, 0u);
+    fade_palette_out_de648(0x00425c8cu);
 }
 
 /* 0x7a66c, 204 bytes. Load or build a directory list for PATH (EAX) into the save buffer: with the flag 0x12afc8 set the count comes from the buffer (0x7a5a0), otherwise from listing PATH with the mask 0x187bc4 (0x32de8, 13 byte names at 0x19e5f0); the count is written back (0x7a584) and added to the word of the current section record ([0x1f8ea4]; 6 words per record, selected by its first word). For each entry take the name from the buffer (0x7a54c) or parse it from the listing with 0xdf26f(format 0x187bcc), append it to the pool (0x7a51c), copy it into the 0x11 byte slot [0x1f8e98] of the table at [0x1f8e9c], mark word +0xf of that slot with 1 and advance the slot counter. */
@@ -12196,8 +12196,8 @@ void load_camera_92e30(uint32_t unit)
     ef_addr32 obj;
     double v = (double)*(float *)ef_guest_memory_ptr(0x001a5bb8u);
     EF_U32(0x001a5bf0u) = (uint32_t)(int32_t)truncate_9d72c(v);
-    guest_fn_d0b68(0x00214404u, 0u);
-    guest_fn_d0b68(0x00214378u, 0u);
+    init_bounds_d0b68(0x00214404u);
+    init_bounds_d0b68(0x00214378u);
     obj = lookup_filtered_indexed_object((int32_t)(int16_t)unit);
     if (obj == 0u) {
         EF_U16(0x0021449cu) = 1u;
@@ -12211,8 +12211,8 @@ void load_camera_92e30(uint32_t unit)
         apply_rotated_offset_95bf4();
     update_scene_angle_first(0x00214378u, EF_U16(obj + 0xeu));
     if (EF_U8(0x0021454bu) != 0u)
-        guest_fn_d0dbc(0x00214378u, EF_U16(obj + 0xcu), obj);
-    guest_fn_d0fb8(0x00214378u, EF_U16(obj + 0x10u), 0u);
+        update_scene_angle_second(0x00214378u, EF_U16(obj + 0xcu));
+    update_scene_angle_third(0x00214378u, EF_U16(obj + 0x10u));
     if ((uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16) != 0u)
         EF_U16(0x0021448au) = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16);
     guest_fn_9357c();
@@ -12517,7 +12517,7 @@ uint32_t page_point_distance_cfa9c(uint32_t id, uint32_t xa, uint32_t ya, uint32
     count = (int16_t)EF_U16(page);
     dx = (int32_t)(xb - xa);
     dy = (int32_t)(yb - ya);
-    switch ((uint16_t)guest_fn_a1858_x(sid, yb)) {
+    switch ((uint16_t)record_flag_bits56(sid)) {
     case 1:
         x = -dy;
         y = dx;
@@ -12560,7 +12560,7 @@ void lock_on_target_899d8(ef_addr32 rec)
         return;
     if ((EF_U8(t + 0x24u) & 4u) != 0u || (EF_U8(t + 0x24u) & 8u) != 0u)
         return;
-    guest_fn_8fa58_x(t, ef_guest_address(v00), ef_guest_address(v50));
+    convert_navigation_vector(t, ef_guest_address(v00));
     transform_signed_angle_pair(rec, ef_guest_address(v48), ef_guest_address(v50));
     direction_vector_88fb4(0x001fcfd8u, 0x001fcf58u, ef_guest_address(v00), rec, v50[0], v48[0]);
     subtract_scene_vectors(ef_guest_address(v30), 0x001fcf58u, ef_guest_address(v00));
@@ -13091,16 +13091,16 @@ uint32_t any_nearby_flagged_2c358(void)
     int32_t i;
     uint32_t group;
     uint8_t n;
-    if (EF_U8(0x00196fe8u) != 1u)
-        return 0u;
-    p = (int32_t)EF_U32(0x0019bb5cu) >> 16;
-    group = EF_U16(g_world_grid_base + (uint32_t)p * 0xcau + 0x1cu);
-    start = p - 4 > 0 ? p - 4 : 0;
-    end = p + 4 < (int32_t)EF_U32(0x0019bb54u) ? p + 4 : (int32_t)EF_U32(0x0019bb54u);
-    for (i = start; (int16_t)i <= (int16_t)end && (int16_t)start <= (int16_t)end; i++) {
-        if (EF_U16(g_world_grid_base + (uint32_t)(int32_t)(int16_t)i * 0xcau + 0x1cu) == (uint16_t)group &&
-            (uint8_t)row_needs_attention_2c224((int32_t)(int16_t)i) != 0u)
-            found = 1u;
+    if (EF_U8(0x00196fe8u) == 1u) {
+        p = (int32_t)EF_U32(0x0019bb5cu) >> 16;
+        group = EF_U16(g_world_grid_base + (uint32_t)p * 0xcau + 0x1cu);
+        start = p - 4 > 0 ? p - 4 : 0;
+        end = p + 4 < (int32_t)EF_U32(0x0019bb54u) ? p + 4 : (int32_t)EF_U32(0x0019bb54u);
+        for (i = start; (int16_t)i <= (int16_t)end && (int16_t)start <= (int16_t)end; i++) {
+            if (EF_U16(g_world_grid_base + (uint32_t)(int32_t)(int16_t)i * 0xcau + 0x1cu) == (uint16_t)group &&
+                (uint8_t)row_needs_attention_2c224((int32_t)(int16_t)i) != 0u)
+                found = 1u;
+        }
     }
     p = (int32_t)EF_U32(0x0019bb5cu) >> 16;
     if (p != 0xff && (uint8_t)row_needs_attention_2c224(p) != 0u)
@@ -13817,7 +13817,7 @@ uint8_t still_aligned_89b58(ef_addr32 u)
     double k1, k2, lim;
     if (t == 0u)
         return 0u;
-    guest_fn_8fa58_x(t, ef_guest_address(v0), ef_guest_address(v0));
+    convert_navigation_vector(t, ef_guest_address(v0));
     subtract_scene_vectors(ef_guest_address(v2), 0x001fcf58u, ef_guest_address(v0));
     if (normalize_vector_b4424(ef_guest_address(v1), ef_guest_address(v2)) == 0u)
         return 1u;
@@ -15326,7 +15326,7 @@ void pack_key_state_bits_1c16c(void)
 	uint8_t v;
 	int i;
 
-	if (EF_U16(0x0019843cu) != 0u && probe_scene_pair_state(0xff, 2, 0, 0) == 0u) {	/* EBX/ECX are not set by the original */
+	if (EF_U16(0x0019843cu) != 0u && step_view_transition_913dc(0xff, 2) == 0u) {	/* EBX/ECX are not set by the original */
 		v = EF_U8(0x002144aau);
 		for (i = 0; i < 8; i++)
 			v = (uint8_t)((v & ~(1u << i)) | ((EF_U8(a[i]) & 1u) << i));
@@ -19577,7 +19577,7 @@ void update_random_effect_81680(void)
 	EF_U16(0x0012b250u) = (uint16_t)(old + EF_U16(0x0012b252u));
 	EF_U16(0x0012b252u) = (uint16_t)((s >> 1) + (int32_t)((uint32_t)s << 15) + ((int32_t)EF_U32(0x0012b250u) >> 16));
 	load_sincos_dc7bc(old);
-	rotate_point_dc7e4(ef_guest_address(out), (int16_t)((int32_t)EF_U32(0x0012b250u) >> 16), 0);
+	rotate_point_dc7e4(ef_guest_address(out), 0, (int16_t)((int32_t)EF_U32(0x0012b250u) >> 16));
 	EF_U32(0x001fcae0u) = EF_U32(0x001a5becu) + (uint32_t)((int32_t)out[0] * 4);
 	EF_U32(0x001fcae4u) = EF_U32(0x001a5be8u) + (uint32_t)((int32_t)out[1] * 4);
 	EF_U32(0x0015be0cu) = 0xfa0u;
@@ -24092,8 +24092,8 @@ void apply_rotated_offset_95bf4(void)
 	z = EF_S16(vec + 4);
 	init_bounds_d0b68(ef_guest_address(m));
 	update_scene_angle_first(ef_guest_address(m), EF_U16(rec + 0xe));
-	guest_fn_d0dbc(ef_guest_address(m), EF_U16(rec + 0xc), vec);
-	guest_fn_d0fb8(ef_guest_address(m), EF_U16(rec + 0x10), rec);
+	update_scene_angle_second(ef_guest_address(m), EF_U16(rec + 0xc));
+	update_scene_angle_third(ef_guest_address(m), EF_U16(rec + 0x10));
 	EF_S32(0x21446c) += (m[1] * y + m[0] * x + m[2] * z) / 0x6900;
 	EF_S32(0x214470) += (m[3] * x + m[4] * y + m[5] * z) / 0x6900;
 	EF_S32(0x214474) += (m[6] * x + m[7] * y + m[8] * z) / 0x6900;

@@ -63,7 +63,7 @@ void replay_plane_grid_7a9bc(void)
     if (EF_U8(0x0012afbdu) == 0)
         return;
     select_plane_source(0);
-    guest_fn_a1b54_w(0x001f8db0u, 2, 0);
+    create_state_file_a1b54(0x001f8db0u, 2);
     for (x = 0; x < 0x190; x++) {
         for (off = 0; off != 0x27100; off += 0x190) {
             uint32_t hi = EF_U8(EF_U32(0x001f8eb4u) + (uint32_t)off + (uint32_t)x);

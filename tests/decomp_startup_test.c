@@ -73,7 +73,7 @@ static void game_write(const char *name, const char *text, int close)
     assert(stream != 0);
     assert(guest_fn_f1f5a(0x3100u, 1u, size, stream) == size);
     if (close)
-        guest_fn_bc421(stream, stream - 1u, 0u);
+        guest_fn_bc421(stream);
 }
 
 static int game_reads(const char *name, const char *text)
@@ -83,7 +83,7 @@ static int game_reads(const char *name, const char *text)
     if (!(stream = guest_fn_bc36a_w(0x3000u, 0x0018d52cu)))
         return 0;
     got = guest_fn_f1d90(0x3200u, 1u, 64u, stream);
-    guest_fn_bc421(stream, stream - 1u, 0u);
+    guest_fn_bc421(stream);
     return got == size && memcmp(ef_decomp_memory_span(0x3200u, 64), text, size) == 0;
 }
 

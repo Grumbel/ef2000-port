@@ -52,7 +52,8 @@ void update_viewpoint_92f98(void)
     ef_addr32 position;
     if (guest_fn_7489c(EF_S32(0x001f71c8u) >> 16) == 0) {
         guest_fn_91c48(0x12);
-        EF_U16(0x002144a2u) = (uint16_t)guest_fn_d0b68(0x0012dc10u, 1);
+        init_bounds_d0b68(0x0012dc10u);
+        EF_U16(0x002144a2u) = 1u;
         return;
     }
     guest_fn_84678();
@@ -80,7 +81,7 @@ void step_list_92ffc(void)
 void update_camera_94484(void)
 {
     guest_fn_d099c(0x0021439cu, 0x0012dbecu);
-    EF_U16(0x0012db9au) = (uint16_t)guest_fn_d13dc(0x0021439cu, 0xfc00u);
+    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     guest_fn_92070();
     guest_fn_d0ebc(0x0021439cu, 0xfc00u);
     if ((EF_S32(0x0012db98u) >> 16) < -0x1800) {

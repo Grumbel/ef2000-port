@@ -40,7 +40,7 @@ void close_handle_a7990(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint
     (void)u0; (void)u1; (void)u2; (void)u3;
     if ((int32_t)index < 0x64 || (int32_t)index > 0x69 || EF_U32(0x00137014u + index * 4u) == 0)
         ui_report_missing_record(0x0018d534u);
-    guest_fn_bc421(EF_U32(0x00137014u + index * 4u), index - 0x64u, 0);
+    guest_fn_bc421(EF_U32(0x00137014u + index * 4u));
     EF_U32(0x001371a4u + (index - 0x64u) * 4u) = 0;
 }
 
@@ -112,7 +112,7 @@ void run_entry_callbacks_abde4(void)
 /* 0xac7c8, 30 bytes. Print a diagnostic and abort with the given argument. */
 void report_fatal_ac7c8(uint32_t value)
 {
-    guest_fn_de648(0x004195d0u, value);
+    fade_palette_out_de648(0x004195d0u);
     guest_fatal_arg(0x0018dc60u, value);
 }
 

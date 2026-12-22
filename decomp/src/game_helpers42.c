@@ -58,20 +58,20 @@ void reset_menu_state_4738(void)
     ef_addr32 root;
     int32_t index;
 
-    root = guest_open_named_dialog(0x0017f6acu, 0x0017f6b8u);
+    root = guest_fn_a46cc(0x0017f6acu);
     if ((EF_U8(guest_select_dialog_widget(root, 0x0017f6b8u) + 0x1du) & 1u) != 0)
         EF_U16(0x00121e44u) = 1;
-    root = guest_open_named_dialog(0x0017f6acu, 0x0017f6c0u);
+    root = guest_fn_a46cc(0x0017f6acu);
     if ((EF_U8(guest_select_dialog_widget(root, 0x0017f6c0u) + 0x1du) & 1u) != 0)
         EF_U16(0x00121e44u) = 2;
-    root = guest_open_named_dialog(0x0017f6acu, 0x0017f6c4u);
+    root = guest_fn_a46cc(0x0017f6acu);
     if ((EF_U8(guest_select_dialog_widget(root, 0x0017f6c4u) + 0x1du) & 1u) != 0)
         EF_U16(0x00121e44u) = 3;
     /* ORIGINAL BUG: the word at 0x121e44 is written but its high word (0x121e46) is read. */
     index = ((int32_t)EF_U32(0x00121e44u) >> 16) - 1;
     copy_string_9d749(0x00125828u, EF_U32(0x00121e40u) + (uint32_t)(index * 0x4c) + 0x3au);
     select_mode_from_record_45a4();
-    EF_U32(guest_fn_a7ec4_key(0x0017f6ccu, EF_U8(0x0012583bu))) = EF_U8(0x0012583bu);
+    EF_U32(guest_fn_a7ec4(0x0017f6ccu)) = EF_U8(0x0012583bu);
     guest_fn_abe44(0x0017f6d4u);
     EF_U8(0x00125846u) = 1;
     EF_U16(0x00125835u) = 0;

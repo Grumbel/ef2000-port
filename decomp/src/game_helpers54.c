@@ -126,8 +126,8 @@ void init_scene_angles_93e58(void)
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
     init_bounds_d0b68(0x0012dbecu);
     guest_fn_d0ebc(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214360u)));
-    guest_fn_d0dbc(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0021435cu)), 0x00214360u);
-    guest_fn_d0fb8(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)), 0x0021435cu);
+    update_scene_angle_second(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0021435cu)));
+    update_scene_angle_third(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)));
     x = (int32_t)EF_U32(0x0021435cu);
     y = (int32_t)EF_U32(0x00214360u);
     EF_U8(0x001a6d1fu) = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
@@ -150,14 +150,14 @@ void apply_orientation_input_91f30(void)
         guest_fn_d0ebc(0x0021439cu, (uint16_t)(-(int32_t)EF_U16(0x0012dc7cu)));
     guest_fn_d099c(0x0012dbecu, 0x0021439cu);
     if (flags & 4)
-        guest_fn_d0dbc(0x0012dbecu, EF_U16(0x0012dc7cu), 0xffff0000u);
+        update_scene_angle_second(0x0012dbecu, EF_U16(0x0012dc7cu));
     if (flags & 8)
-        guest_fn_d0dbc(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0012dc7cu)), 0xffff0000u);
+        update_scene_angle_second(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0012dc7cu)));
     if ((int16_t)guest_fn_d13ac_w(0x0012dbecu) < 0 && EF_U16(0x0012db94u) != 0) {
         if (flags & 4)
-            guest_fn_d0dbc(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0012dc7cu)), 0xffff0000u);
+            update_scene_angle_second(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0012dc7cu)));
         if (flags & 8)
-            guest_fn_d0dbc(0x0012dbecu, EF_U16(0x0012dc7cu), 0xffff0000u);
+            update_scene_angle_second(0x0012dbecu, EF_U16(0x0012dc7cu));
         EF_U16(0x0012db94u) = 0;
     }
 }
