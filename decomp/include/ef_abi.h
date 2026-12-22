@@ -3988,7 +3988,7 @@ uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
                                       ef_addr32 insert_mode, uint32_t limit);
 uint32_t edit_buffer_key_e6144(uint32_t key); /* 0xe6144 EAX */
 void run_pair_109440(void);
-uint32_t return_minus_one_10ddf7(void);
+int32_t flush_all_streams_10ddf7(void);
 void run_with_ebx_10e4d3(uint32_t a, uint32_t b);
 uint32_t return_zero_1105c3(void);
 void discard_three_1105d0(uint32_t stack_a, uint32_t stack_b,
@@ -4082,7 +4082,7 @@ uint64_t format_buffer_putc_e300f(ef_addr32 spec, uint32_t character);
 uint32_t guest_fn_ed133_f(ef_addr32 buffer, ef_addr32 format, ef_addr32 args, uint32_t callback); /* 0xed133 EAX/EDX/EBX/ECX */
 void guest_fn_107310_s(void); /* 0x107310 */
 uint32_t guest_tail_fa8a0(uint32_t a); /* 0xfa8a0 EAX */
-void guest_fn_10ddf7_s(void); /* 0x10ddf7 */
+int32_t guest_fn_10ddf7_s(void); /* 0x10ddf7 */
 void guest_fn_110123_s(void); /* 0x110123 */
 void guest_fn_e6120_s(uint32_t a); /* 0xe6120 EAX */
 void guest_fn_e6144_s(uint32_t a); /* 0xe6144 EAX */
@@ -8334,7 +8334,7 @@ void select_renderer_detail_c5e02(ef_addr32 cursor);
 #endif
 uint32_t dispatch_relative_c5f08(uint32_t *esi);
 uint32_t poll_device_ready_a42c4(void);
-uint32_t translate_key_masked_1084c0(uint32_t value, uint32_t carry);
+uint32_t dos_result_1084c0(uint32_t value, uint32_t carry);
 void int_to_extended_eff6e(int32_t value, uint32_t out); /* 0xeff6e */
 int32_t extended_to_int_efeff(uint32_t rec); /* 0xefeff */
 void combine_records_negated_ef942(uint32_t a, uint32_t b, uint32_t out); /* 0xef942 */
@@ -8344,7 +8344,7 @@ uint32_t store_selector_fe610(void); /* 0xfe610 */
 uint32_t dispatch_word_c5e56(uint32_t *esi); /* 0xc5e56 */
 uint32_t dispatch_relative_c5f08(uint32_t *esi); /* 0xc5f08 */
 uint32_t poll_device_ready_a42c4(void); /* 0xa42c4 */
-uint32_t translate_key_masked_1084c0(uint32_t value, uint32_t carry); /* 0x1084c0 */
+uint32_t dos_result_1084c0(uint32_t value, uint32_t carry); /* 0x1084c0 */
 
 
 void int_to_extended_eff6e(int32_t value, uint32_t out); /* 0xeff6e */
@@ -8717,6 +8717,29 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux run_section_two_f4d0c parm caller [eax] [edx] [ebx] [ecx] /* 0xf4d0c */
 #pragma aux trace_call_101e80 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101e80 */
 #pragma aux trace_call_101f08 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f08 */
+#pragma aux report_bad_record_d68 parm caller [] modify [eax ebx ecx edx] /* 0xd68 */
+#pragma aux far_to_linear_9c024 parm caller [] value [eax] modify [eax ecx edx] /* 0x9c024 */
+#pragma aux high_word_9c1a1 parm caller [] value [eax] modify [eax ecx] /* 0x9c1a1 */
+#pragma aux identity_9c1b1 parm caller [] value [eax] modify [eax ecx] /* 0x9c1b1 */
+#pragma aux trace_call_101ed4 parm caller [] modify [eax ebx ecx edx] /* 0x101ed4 */
+#pragma aux trace_call_102488 parm caller [] modify [eax ebx ecx edx] /* 0x102488 */
+#pragma aux trace_call_1027cc parm caller [] modify [eax ebx ecx edx] /* 0x1027cc */
+#pragma aux load_file_105070 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x105070 */
+#pragma aux set_range_106718 parm caller [] modify [eax edx] /* 0x106718 */
+#pragma aux resume_object_106894 parm caller [] modify [eax ebx ecx edx] /* 0x106894 */
+#pragma aux set_timer_divisor_110f0c parm caller [] modify [eax] /* 0x110f0c */
+#pragma aux scale_110f3c parm caller [] value [eax] modify [eax ecx edx] /* 0x110f3c */
+#pragma aux get_realmode_vector_111118 parm caller [] value [eax] modify [eax ecx edx] /* 0x111118 */
+#pragma aux set_rm_vector_111142 parm caller [] modify [eax ecx edx] /* 0x111142 */
+#pragma aux restore_flags_1111e5 parm caller [] modify [eax] /* 0x1111e5 */
+#pragma aux guest_fn_1111ca parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106894 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_111142 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_110f0c parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1027cc parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_111118_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1111b1_t parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux guest_fn_106718_t parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux forward_to_1111e5_101f78 parm caller [] modify [eax ebx ecx edx] /* 0x101f78 */
 #pragma aux trace_call_101f88 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f88 */
 #pragma aux trace_call_1023d8 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1023d8 */

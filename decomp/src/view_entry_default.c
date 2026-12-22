@@ -39,9 +39,8 @@ void move_window_group_a5400(ef_addr32 window, int16_t x, int16_t y)
     if (window == 0u)
         return;
     move_widget_a5484(window, x, y);
-    if ((EF_U8(window + WINDOW_FLAGS) & 0x10u) == 0u)
-        return;
-    for (index = 1u; index <= EF_U16(0x0041eed8u); ++index) {
+    for (index = 1u; (EF_U8(window + WINDOW_FLAGS) & 0x10u) != 0u &&
+                     index <= EF_U16(0x0041eed8u); ++index) {
         ef_addr32 linked = EF_U32(0x0041edfcu + (uint32_t)index * 4u);
 
         if (linked == 0u || EF_U8(linked + WINDOW_LINK_GROUP) != EF_U8(window + WINDOW_GROUP) ||

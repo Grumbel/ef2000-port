@@ -2336,7 +2336,7 @@ void reload_text_file_f819c(ef_addr32 name)
 /* 0x9f664, 170 bytes. For the 6-byte point entry INDEX of the current page (table at 0x41717c + 0xa) copy its Y word to 0x417226, let the hook at 0x132af4 transform the point, add the offset 0x417194..98 and compute the bearing (out 0x417150) from the position 0x159094..9c to the offset point. */
 void update_bearing_9f664(int32_t index)
 {
-    uint32_t e = g_active_page_point_data + 0xau + (uint32_t)(index * 6);
+    uint32_t e = g_active_page_point_data + 0xau + (uint32_t)((int32_t)(int16_t)index * 6);
     uint16_t from[3];
     uint16_t to[3];
     EF_U16(0x00417226u) = EF_U16(e + 2u);
@@ -8043,9 +8043,9 @@ void update_proximity_39874(uint32_t x, uint32_t y, uint32_t z)
     uint32_t best = abs_a28f2((int32_t)((x & 0xffffu) - (rx & 0xffffu)));
     int32_t e, q;
     uint8_t al;
-    if (abs_a28f2((int32_t)(int16_t)y - (int32_t)(ry & 0xffffu)) > (uint32_t)(int32_t)(int16_t)best)
+    if ((int32_t)abs_a28f2((int32_t)(int16_t)y - (int32_t)(ry & 0xffffu)) > (int32_t)(int16_t)best)
         best = abs_a28f2((int32_t)(int16_t)y - (int32_t)(ry & 0xffffu));
-    if (abs_a28f2((int32_t)((z & 0xffffu) - (rz & 0xffffu))) > (uint32_t)(int32_t)(int16_t)best)
+    if ((int32_t)abs_a28f2((int32_t)((z & 0xffffu) - (rz & 0xffffu))) > (int32_t)(int16_t)best)
         best = abs_a28f2((int32_t)((z & 0xffffu) - (rz & 0xffffu)));
     if ((int32_t)(int16_t)best > 0xfa)
         best = 0xfau;
@@ -21444,16 +21444,22 @@ uint32_t dispatch_relative_c5f08(uint32_t *esi)
 	return EF_U32(0x15b270u + (uint32_t)op);
 }
 
-/* 0xa42c4, 13 bytes. At the entry. Implicit-register fragment: poll the device-ready check 0xa292c and return its AL result (the original loops back while it is zero). */
+/* 0xa42c4, 13 bytes. At the entry. Check the device (0xa292c) and, when it is ready, start it: the original falls through into 0xa42d0. */
 uint32_t poll_device_ready_a42c4(void)
 {
-	return require_device_ready_a292c() & 0xffu;
+	uint32_t ready = require_device_ready_a292c() & 0xffu;
+
+	if (ready != 0u)
+		start_device_a42d0();
+	return ready;
 }
 
-/* 0x1084c0, 19 bytes. Implicit-register fragment (EAX = value, CF = carry on entry, passed as the second parameter): when the carry is clear, translate the key code (EAX & 0xffff) through 0x1101e8 and return the masked code; when it is set, return 0. */
-uint32_t translate_key_masked_1084c0(uint32_t value, uint32_t carry)
+/* 0x1084c0, 19 bytes. Result of a DOS call (EAX = value, CF = carry on
+ * entry, passed as the second parameter): 0 without carry, otherwise report
+ * the DOS error code to errno and return it. */
+uint32_t dos_result_1084c0(uint32_t value, uint32_t carry)
 {
-	if (carry)
+	if (!carry)
 		return 0u;
 	value &= 0xffffu;
 	guest_fn_1101e8_x(value);
@@ -21479,7 +21485,7 @@ uint32_t find_next_decfb(uint32_t dta)
 	run_dos_int_ex(0x21u, 0x1a00u, 0u, 0u, dta, out);
 	copy_dta_in_ded3d(0u, dta);
 	run_dos_int_ex(0x21u, 0x4f00u, 0u, 0u, 0u, out);
-	result = translate_key_masked_1084c0(out[0], out[6]);
+	result = dos_result_1084c0(out[0], out[6]);
 	copy_dta_out_ded1a(0u, dta);
 	return result;
 }
@@ -21492,7 +21498,7 @@ uint32_t find_first_decde(uint32_t name, uint32_t attr, uint32_t dta)
 
 	run_dos_int_ex(0x21u, 0x1a00u, 0u, 0u, dta, out);
 	run_dos_int_ex(0x21u, 0x4e00u, 0u, attr, name, out);
-	result = translate_key_masked_1084c0(out[0], out[6]);
+	result = dos_result_1084c0(out[0], out[6]);
 	copy_dta_out_ded1a(0u, dta);
 	return result;
 }
@@ -24273,12 +24279,11 @@ void write_config_entry_a2a90(ef_addr32 name, ef_addr32 data, ef_addr32 table, u
 		}
 		if (found == 0) guest_report_parser_enum_error(0x18cc44u, name, data);
 		strcat_9ca57(b, found);
-		t = table;
-		for (;;) {
-			strcat_9ca57(b, 0x18cc68u);
-			if (EF_U8(EF_U32(t)) == 0) break;
+		/* All choices as a trailing comment. */
+		strcat_9ca57(b, 0x18cc68u);
+		for (t = table; EF_U8(EF_U32(t)) != 0; t += 8) {
 			strcat_9ca57(b, EF_U32(t));
-			t += 8;
+			strcat_9ca57(b, 0x18cc6cu);
 		}
 		break;
 	case 4:

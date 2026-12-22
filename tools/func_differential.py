@@ -12,6 +12,7 @@ need their own platform/stub support before use.
 
 import argparse
 import csv
+import functools
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -91,10 +92,22 @@ class Signature:
             object.__setattr__(self, 'stack_args_bytes', self.stack_bytes)
 
 
-def read_signature(path, address):
+@functools.lru_cache(maxsize=8)
+def rows_by_address(path, _modified):
+    """All TSV rows by address; _MODIFIED only keys the cache."""
+    rows = {}
     with Path(path).open(newline='') as stream:
-        rows = [row for row in csv.DictReader(stream, delimiter='\t')
-                if number(row['addr'], 'signature address') == address]
+        for row in csv.DictReader(stream, delimiter='\t'):
+            rows.setdefault(number(row['addr'], 'address'), []).append(row)
+    return rows
+
+
+def rows_at(path, address):
+    return rows_by_address(str(path), Path(path).stat().st_mtime_ns).get(address, [])
+
+
+def read_signature(path, address):
+    rows = rows_at(path, address)
     if len(rows) != 1:
         raise ValueError(f'expected one confirmed signature at 0x{address:x}; got {len(rows)}')
     row = rows[0]
@@ -123,9 +136,7 @@ def read_signature(path, address):
 
 
 def read_function_extent(path, address):
-    with Path(path).open(newline='') as stream:
-        rows = [row for row in csv.DictReader(stream, delimiter='\t')
-                if number(row['addr'], 'function address') == address]
+    rows = rows_at(path, address)
     if len(rows) != 1:
         raise ValueError(f'expected one tracked function at 0x{address:x}')
     row = rows[0]

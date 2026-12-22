@@ -141,6 +141,21 @@ static void test_saves(void)
     assert(ef_decomp_files_begin(game) == 0);
     assert(game_reads("campaign.cg", "second"));
 
+    /* Find first/next: saves shadow the data directory, 8.3 masks. */
+    {
+        uint8_t dta[43] = {0};
+        assert(ef_decomp_files_find_first("C:\\*.CG", 0) == 1);
+        assert(ef_decomp_files_find_entry(0, dta) == 0);
+        assert(!strcmp((char *)dta + 0x1e, "CAMPAIGN.CG") && dta[0x15] == 0x20 && dta[0x1a] == 6);
+        assert(ef_decomp_files_find_entry(1, dta) == -1);
+        assert(ef_decomp_files_find_first("*.*", 0) == 2);
+        assert(ef_decomp_files_find_first("*.*", 0x10) == 3);
+        assert(ef_decomp_files_find_first("sub\\n?w.*", 0) == 1);
+        assert(ef_decomp_files_find_first("*.sss", 0) == 0);
+        assert(ef_decomp_files_find_first("missing\\*.*", 0) == -1);
+        assert(ef_decomp_files_find_first("..\\*.*", 0) == -1);
+    }
+
     /* Without a saves directory the original data is what it was. */
     assert(ef_decomp_files_saves(NULL, NULL) == 0);
     assert(game_reads("campaign.cg", "original"));

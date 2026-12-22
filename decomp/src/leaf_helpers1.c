@@ -225,13 +225,12 @@ void set_scratch_name_e3ffc(ef_addr32 name)
     guest_fn_107310_s();
 }
 
-/* 0xea4a7, 16 bytes. Forward a non-zero value to 0xfa8a0, else clear via 0x10ddf7. */
+/* 0xea4a7, 16 bytes. Forward a non-zero value to 0xfa8a0, else flush every stream (0x10ddf7). */
 uint32_t forward_or_clear_ea4a7(uint32_t value)
 {
     if (value != 0)
         return guest_tail_fa8a0(value);
-    guest_fn_10ddf7_s();
-    return 0;
+    return (uint32_t)guest_fn_10ddf7_s();
 }
 
 /* 0xebe79, 7 bytes. Report error code 14. */
@@ -261,10 +260,11 @@ void run_pair_109440(void)
     update_flight_control_response_118b60();
 }
 
-/* 0x10ddf7, 5 bytes. Return -1. */
-uint32_t return_minus_one_10ddf7(void)
+/* 0x10ddf7, 5 bytes. fflush(NULL): the original loads the mask -1 and falls
+ * through into the stream walk, which flushes every open stream. */
+int32_t flush_all_streams_10ddf7(void)
 {
-    return 0xffffffffu;
+    return count_matching_streams(0xffffffffu);
 }
 
 /* 0x10e4d3, 10 bytes. Run 0x10e4dd with the second argument also in EBX. */

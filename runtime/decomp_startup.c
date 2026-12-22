@@ -1202,6 +1202,56 @@ void ef_decomp_x32_after_input(void)
         stop_at_guest_boundary(0x000cd550u);
 }
 
+/* AH=1Ah/2Fh set and get the disk transfer area; AH=4Eh/4Fh find first and
+ * next. The search state lives in the reserved first bytes of the area. */
+static int guest_dos_find(uint32_t in, uint32_t out)
+{
+    static uint32_t transfer_area, search;
+    const uint32_t function = EF_U32(in) & 0xff00u;
+    char pattern[256];
+    uint8_t *dta;
+    uint32_t error = 0u, i;
+    int count;
+
+    if (function != 0x1a00u && function != 0x2f00u && function != 0x4e00u && function != 0x4f00u)
+        return 0;
+    memset(ef_decomp_memory_span(out, 28u), 0, 28u);
+    EF_U32(out) = EF_U32(in);
+    if (function == 0x1a00u) {
+        transfer_area = EF_U32(in + 12u);
+        return 1;
+    }
+    if (function == 0x2f00u) {
+        EF_U32(out + 4u) = transfer_area;
+        return 1;
+    }
+    if (!(dta = ef_decomp_memory_span(transfer_area, 43u)))
+        fatal_unexpected("DOS disk transfer area");
+    if (function == 0x4e00u) {
+        const uint32_t name = EF_U32(in + 12u);
+        for (i = 0u; i < sizeof(pattern) - 1u && EF_U8(name + i) != 0u; ++i)
+            pattern[i] = (char)EF_U8(name + i);
+        pattern[i] = 0;
+        count = ef_decomp_files_find_first(pattern, EF_U32(in + 8u) & 0xffu);
+        ++search;
+        EF_U32(transfer_area) = search;
+        EF_U32(transfer_area + 4u) = 0u;
+        if (count < 0)
+            error = 3u; /* path not found */
+    } else if (EF_U32(transfer_area) != search) {
+        error = 18u;
+    }
+    if (error == 0u && ef_decomp_files_find_entry((int)EF_U32(transfer_area + 4u), dta) != 0)
+        error = 18u; /* no more files */
+    if (error != 0u) {
+        EF_U32(out) = error;
+        EF_U32(out + 24u) = 1u;
+    } else {
+        ++EF_U32(transfer_area + 4u);
+    }
+    return 1;
+}
+
 void guest_dos_int_x(uint32_t interrupt, uint32_t in,
                      uint32_t out, uint32_t sregs)
 {
@@ -1253,6 +1303,8 @@ void guest_dos_int_x(uint32_t interrupt, uint32_t in,
         }
         return;
     }
+    if (interrupt == 0x21u && ef_decomp_files_enabled() && guest_dos_find(in, out))
+        return;
     fatal_unexpected("DOS interrupt services before X-32 reconstruction");
 }
 
@@ -1490,9 +1542,9 @@ uint32_t guest_tail_fa8a0(uint32_t stream)
     return fflush(stdout) == 0 ? 0 : UINT32_MAX;
 }
 
-void guest_fn_10ddf7_s(void)
+int32_t guest_fn_10ddf7_s(void)
 {
-    fatal_unexpected("TACTCOM unexpected stream reset (0x10ddf7)");
+    return fflush(NULL) == 0 ? 0 : -1;
 }
 
 void guest_tactcom_low_memory_8b417(ef_addr32 required, ef_addr32 missing)

@@ -30,6 +30,12 @@ int ef_decomp_files_override(const char *name, const void *data, size_t size);
 typedef void *(*ef_decomp_save_filter)(const char *name, const void *data, size_t *size);
 int ef_decomp_files_saves(const char *directory, ef_decomp_save_filter filter);
 
+/* DOS find first/next. FIRST lists the plain files matching PATTERN (and the
+ * directories when attribute bit 4 is set) and returns their number, or -1
+ * when the directory does not exist. ENTRY fills the caller's 43-byte DTA. */
+int ef_decomp_files_find_first(const char *pattern, unsigned int attributes);
+int ef_decomp_files_find_entry(int index, uint8_t *dta);
+
 /* Probe-only uncompressed read: 1 read, 0 absent, -1 compressed/unsupported. */
 int ef_decomp_files_read_plain(uint32_t path, uint32_t dest, uint32_t length);
 

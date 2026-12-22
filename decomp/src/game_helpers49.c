@@ -95,6 +95,8 @@ void name_formation_units_8fcec(int16_t player)
     if (player == 0xff)
         return;
     owner = EF_U32(0x0019bb58u) + (uint32_t)((int32_t)player * 0xca);
+    if (owner == 0)
+        return;
     slot = owner;
     for (i = 0; (int32_t)i < (int32_t)EF_U8(owner + 0x4fu); i++) {
         ef_addr32 unit = guest_fn_7489c((int32_t)EF_U32(slot + 0x4eu) >> 16);

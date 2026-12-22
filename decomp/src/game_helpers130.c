@@ -3860,8 +3860,8 @@ uint32_t trace_line_cells_7b5d4(int32_t ax, int32_t ay, int32_t bx, int32_t by)
 			else { cy--; ccy++; py -= 0x800; }
 			break;
 		default:
-			if (qa - pb > 0) { cx++; px += 0x800; }
-			else { cy--; ccy++; py -= 0x800; }
+			if (qa - pb > 0) { cy--; ccy++; py -= 0x800; }
+			else { cx++; px += 0x800; }
 			break;
 		}
 	}

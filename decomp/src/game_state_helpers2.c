@@ -8,10 +8,10 @@
 
 /* Game-state helpers, 0x1d700..0x39dc4. */
 
-/* 0x1d700, 120 bytes. Dispatch on the kind byte +0x41 of the 0x171-byte record number AX. */
+/* 0x1d700, 120 bytes. Dispatch on the kind byte +0x41 of the 171-byte record number AX. */
 void update_record_1d700(int16_t index)
 {
-    ef_addr32 record = EF_U32(0x0019af7cu) + (uint32_t)(int32_t)index * 0x171u;
+    ef_addr32 record = EF_U32(0x0019af7cu) + (uint32_t)((int32_t)index * 171);
     uint8_t kind = EF_U8(record + 0x41u);
     if (kind == 0) {
         guest_fn_1d778(record);

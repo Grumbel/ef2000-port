@@ -24,6 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 enum { MAX_DOS_PATH = 512, FILE_SLOTS = 5, OVERLAY_FILES = 32 };
@@ -451,6 +452,169 @@ int ef_decomp_files_saves(const char *directory, ef_decomp_save_filter filter)
         return -1;
     strcpy(saves_path, directory);
     saves_filter = filter;
+    return 0;
+}
+
+/* One directory listing, kept from find-first until the next one. */
+enum { MAX_FOUND = 512, DTA_ATTRIBUTE = 0x15, DTA_TIME = 0x16, DTA_DATE = 0x18,
+       DTA_SIZE = 0x1a, DTA_NAME = 0x1e };
+static struct found_file {
+    char name[13];
+    uint8_t attribute;
+    uint32_t size;
+    time_t modified;
+} found[MAX_FOUND];
+static int found_count;
+
+/* "NAME.EXT" as eleven upper-case, blank-padded characters; a '*' fills its
+ * field with '?'. Returns 0 for names that are not 8.3. */
+static int short_name(const char *name, int wildcards, char *out)
+{
+    int position = 0, end = 8;
+    memset(out, ' ', 11);
+    for (; *name; name++) {
+        unsigned char c = (unsigned char)*name;
+        if (c == '.') {
+            if (end != 8 || position == 0)
+                return 0;
+            position = 8;
+            end = 11;
+        } else if (c == '*' && wildcards) {
+            while (position < end)
+                out[position++] = '?';
+        } else {
+            if (c <= ' ' || c >= 127 || position >= end || (c == '?' && !wildcards))
+                return 0;
+            out[position++] = (char)toupper(c);
+        }
+    }
+    return position != 0;
+}
+
+static void add_found(const char *name, const char *pattern, uint8_t attribute,
+                      uint32_t size, time_t modified)
+{
+    char fields[11];
+    struct found_file *file;
+    int i;
+    if (!short_name(name, 0, fields))
+        return;
+    for (i = 0; i < 11; i++)
+        if (pattern[i] != '?' && pattern[i] != fields[i])
+            return;
+    for (i = 0; i < found_count; i++)
+        if (ascii_same_name(found[i].name, name))
+            return;
+    if (found_count == MAX_FOUND)
+        return;
+    file = &found[found_count++];
+    for (i = 0; name[i]; i++)
+        file->name[i] = (char)toupper((unsigned char)name[i]);
+    file->name[i] = 0;
+    file->attribute = attribute;
+    file->size = size;
+    file->modified = modified;
+}
+
+/* Add the matches in the directory PATH under ROOT; -1 if it is missing. */
+static int find_under(int root, const char *path, const char *pattern, unsigned int attributes)
+{
+    const int flags = O_RDONLY | O_DIRECTORY | O_CLOEXEC;
+    char name[NAME_MAX + 1];
+    int more, directory = openat(root, ".", flags);
+    DIR *entries;
+    struct dirent *entry;
+    while (directory >= 0 && (more = next_component(&path, name, sizeof(name))) != 0) {
+        int next = more > 0 ? open_component(directory, name, 0) : -1;
+        close(directory);
+        directory = next;
+    }
+    if (directory < 0)
+        return -1;
+    if (!(entries = fdopendir(directory))) {
+        close(directory);
+        return -1;
+    }
+    while ((entry = readdir(entries)) != NULL) {
+        struct stat st;
+        if (fstatat(directory, entry->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0)
+            continue;
+        if (S_ISREG(st.st_mode))
+            add_found(entry->d_name, pattern, 0x20u, (uint32_t)st.st_size, st.st_mtime);
+        else if (S_ISDIR(st.st_mode) && (attributes & 0x10u))
+            add_found(entry->d_name, pattern, 0x10u, 0, st.st_mtime);
+    }
+    closedir(entries);
+    return 0;
+}
+
+static int compare_found(const void *a, const void *b)
+{
+    return strcmp(((const struct found_file *)a)->name, ((const struct found_file *)b)->name);
+}
+
+int ef_decomp_files_find_first(const char *pattern, unsigned int attributes)
+{
+    char key[MAX_DOS_PATH], fields[11];
+    char *separator, *mask = key;
+    const char *directory = "";
+    size_t length;
+    unsigned int i;
+    int saves, exists;
+
+    found_count = 0;
+    if (root_fd < 0 || !overlay_key(pattern, key))
+        return -1;
+    while (strncmp(mask, ".\\", 2) == 0)
+        mask += 2;
+    if ((separator = strrchr(mask, '\\')) != NULL) {
+        *separator = 0;
+        directory = mask;
+        mask = separator + 1;
+    }
+    if (!short_name(mask, 1, fields))
+        return 0;
+    /* The order in which files are opened: session, saves, original data. */
+    length = strlen(directory);
+    for (i = 0; i < OVERLAY_FILES; i++) {
+        const char *last = strrchr(overlay[i].name, '\\');
+        char parent[MAX_DOS_PATH];
+        if (!overlay[i].name[0] || (last ? (size_t)(last - overlay[i].name) : 0u) != length)
+            continue;
+        memcpy(parent, overlay[i].name, length);
+        parent[length] = 0;
+        if (ascii_same_name(parent, directory))
+            add_found(last ? last + 1 : overlay[i].name, fields, 0x20u,
+                      (uint32_t)overlay[i].size, time(NULL));
+    }
+    exists = found_count > 0;
+    if ((saves = open_saves(0)) >= 0) {
+        exists |= find_under(saves, directory, fields, attributes) == 0;
+        close(saves);
+    }
+    exists |= find_under(root_fd, directory, fields, attributes) == 0;
+    qsort(found, (size_t)found_count, sizeof(found[0]), compare_found);
+    return exists ? found_count : -1;
+}
+
+int ef_decomp_files_find_entry(int index, uint8_t *dta)
+{
+    const struct found_file *file;
+    struct tm local = { 0 };
+    uint16_t stamp;
+    if (index < 0 || index >= found_count)
+        return -1;
+    file = &found[index];
+    dta[DTA_ATTRIBUTE] = file->attribute;
+    (void)localtime_r(&file->modified, &local);
+    stamp = (uint16_t)(local.tm_hour << 11 | local.tm_min << 5 | local.tm_sec / 2);
+    memcpy(dta + DTA_TIME, &stamp, sizeof(stamp));
+    stamp = (uint16_t)((local.tm_year < 80 ? 0 : local.tm_year - 80) << 9 |
+                       (local.tm_mon + 1) << 5 | local.tm_mday);
+    memcpy(dta + DTA_DATE, &stamp, sizeof(stamp));
+    memcpy(dta + DTA_SIZE, &file->size, sizeof(file->size));
+    memset(dta + DTA_NAME, 0, sizeof(file->name));
+    strcpy((char *)dta + DTA_NAME, file->name);
     return 0;
 }
 

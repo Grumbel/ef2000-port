@@ -335,19 +335,14 @@ ef_addr32 build_char_set(ef_addr32 text, ef_addr32 set)
     ++text;
     if (c == 0)
         return text;
-    for (;;) {
-        do {
-            EF_U8(set + (c >> 3)) |= EF_U8(0x00195c58u + (c & 7u));
-            c = EF_U8(text);
-            if (c == 0)
-                return text;
-            ++text;
-        } while (c != 0x5du);
+    do { /* a leading ']' belongs to the set */
+        EF_U8(set + (c >> 3)) |= EF_U8(0x00195c58u + (c & 7u));
         c = EF_U8(text);
-        ++text;
         if (c == 0)
             return text;
-    }
+        ++text;
+    } while (c != 0x5du);
+    return text;
 }
 
 /* 0x108fd3, 39 bytes. Hex digit value of a character, or 0x10. */

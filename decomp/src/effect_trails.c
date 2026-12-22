@@ -130,8 +130,9 @@ uint32_t project_trail_pair_80410(ef_addr32 a, ef_addr32 b)
 {
     int32_t half_width = EF_S32(SCREEN_WIDTH) / 2;
     int32_t half_height = EF_S32(SCREEN_HEIGHT) / 2;
-    int32_t pa[3];
-    int32_t pb[3];
+    /* Whole clip vertices: the clipper also reads their flag word. */
+    int32_t pa[12] = { 0 };
+    int32_t pb[12] = { 0 };
 
     pa[0] = EF_S32(a + 0x18u);
     pb[0] = EF_S32(b + 0x18u);
