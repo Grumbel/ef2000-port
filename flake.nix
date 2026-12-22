@@ -26,11 +26,25 @@
         if lib.hasInfix "-dev" versionBase
         then "${versionBase}.${toString (self.revCount or 0)}+g${gitRev}"
         else versionBase;
+      # The OpenGL port. Every other target builds without these files, so
+      # the faithful decompilation cannot come to depend on them.
+      modernFiles = lib.fileset.unions [ ./modern ./decomp/modern ];
+      allFiles = lib.fileset.unions [
+        ./runtime ./tools ./tests ./probes ./docs ./data ./dev ./decomp ./CMakeLists.txt ./README.md
+        ./VERSION ./LICENSES ./REUSE.toml ./TODO.md ./.gitignore ./flake.nix ./flake.lock
+      ];
       source = lib.fileset.toSource {
         root = ./.;
+        fileset = lib.fileset.difference allFiles modernFiles;
+      };
+      completeSource = lib.fileset.toSource {
+        root = ./.;
+        fileset = lib.fileset.union allFiles modernFiles;
+      };
+      modernSource = lib.fileset.toSource {
+        root = ./.;
         fileset = lib.fileset.unions [
-          ./runtime ./tools ./tests ./probes ./docs ./data ./dev ./decomp ./CMakeLists.txt ./README.md
-          ./VERSION ./LICENSES ./REUSE.toml ./TODO.md ./.gitignore ./flake.nix ./flake.lock
+          modernFiles ./runtime ./tools ./decomp ./LICENSES
         ];
       };
       windowsFor = target: crossPkgs: import ./nix/windows.nix {
@@ -463,6 +477,35 @@
           mainProgram = "ef2000-decomp";
         };
       };
+      # The OpenGL port: the objects of the faithful build with the hooks of
+      # modern/link_hooks.txt replaced at link time (docs/modern-renderer.md).
+      modernLinux = pkgs.stdenv.mkDerivation {
+        pname = "ef2000-modern";
+        inherit version;
+        src = modernSource;
+        buildInputs = [ pkgs.openssl pkgs.sdl3 pkgs.libGL ];
+        nativeBuildInputs = [ pkgs.python3 ];
+        dontConfigure = true;
+        dontStrip = true;
+        buildPhase = ''
+          runHook preBuild
+          bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
+          ./ef2000-modern --self-test
+          runHook postBuild
+        '';
+        installPhase = ''
+          runHook preInstall
+          install -Dm755 ef2000-modern -t "$out/bin"
+          install -Dm644 LICENSES/LicenseRef-EF2000-Derived.txt decomp/LICENSE-NOTE.md \
+            -t "$out/share/licenses/ef2000"
+          runHook postInstall
+        '';
+        meta = {
+          description = "EF2000 recovered code with an OpenGL renderer";
+          platforms = [ system ];
+          mainProgram = "ef2000-modern";
+        };
+      };
       # OpenWatcom build: retained OMF objects for hybrid splicing and an
       # independently linked 32-bit DOS/CauseWay bootstrap executable.
       decompWatcom = pkgs.stdenv.mkDerivation {
@@ -622,6 +665,7 @@
         ef2000-native = package;
         ef2000-unicorn = package;
         ef2000-decomp = decompLinux;
+        ef2000-modern = modernLinux;
         ef2000-decomp-objects = decompObjects;
         ef2000-decomp-image-test = decompImageTest;
         ef2000-decomp-watcom = decompWatcom;
@@ -657,6 +701,8 @@
           "Open Ghidra to inspect the extracted EF2000 X-32 image";
         decomp = app "${decompLinux}/bin/ef2000-decomp"
           "Run recovered EF2000 C natively against a game directory until it stops";
+        modern = app "${modernLinux}/bin/ef2000-modern"
+          "Run the recovered EF2000 C code with the OpenGL renderer";
         decompGdb = app "${decompGdbWorkflow}/bin/ef2000-decomp-gdb"
           "Run recovered EF2000 C natively under GDB, stopping at guest boundaries";
         decompDos = app "${dosDecompWorkflow}/bin/ef2000-decomp-watcom"
@@ -673,6 +719,7 @@
         ef2000-unicorn = unicornCpp;
         ef2000-decomp = decomp;
         ef2000-decomp-gdb = decompGdb;
+        ef2000-modern = modern;
         ef2000-decomp-watcom = decompDos;
         ef2000-hybrid = hybrid;
         ef2000-unicorn-py = unicornPy;
@@ -1289,7 +1336,7 @@
         reuse = pkgs.runCommand "ef2000-reuse-check" {
           nativeBuildInputs = [ pkgs.reuse ];
         } ''
-          cd ${source}
+          cd ${completeSource}
           reuse lint
           touch "$out"
         '';
