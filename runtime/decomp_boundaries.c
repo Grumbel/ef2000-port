@@ -244,7 +244,7 @@ float int_vector_length_ea884(ef_addr32 vec);
 double guest_fn_ea884_x(ef_addr32 vec) { return (double)int_vector_length_ea884(vec); }
 /* The domain-error path returns 0 instead of the value classify_double_110130
  * leaves in ST0. */
-double guest_fn_fa362_x(double x) { return ln_checked_fa362(x, 0); }
+double guest_fn_fa362_x(double x) { return ln_checked_fa362(x); }
 void guest_notify_scene_pair(ef_addr32 object) { release_object_878c8(object); }
 uint32_t guest_tail_a3f30(uint32_t a) { return forward_or_stop(0x000a3f30u, a, 0u, 0u, 0u); }
 uint32_t guest_tail_f8248(uint32_t a) { (void)a; return elapsed_centiseconds(); }

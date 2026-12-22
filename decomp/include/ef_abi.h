@@ -4672,13 +4672,13 @@ void apply_stream_value_5ca60(void);
 void guest_fn_5c9d4_x(uint32_t a, uint32_t b); /* 0x5c9d4 EAX/EDX */
 
 /* game_helpers78.c */
-void enter_mode_1a358(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_arg);
+void enter_mode_1a358(uint32_t stack_arg);
 void leave_mode_1a390(void);
 void reset_channels_3dccc(void);
 uint32_t open_list_node_bc421(uint32_t key);
 void run_pending_handlers_a61b0(void);
 void install_runtime_hook_120485(void);
-void guest_fn_d6340_x(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a, uint32_t b, uint32_t c); /* 0xd6340 stack */
+void guest_fn_d6340_x(uint32_t a, uint32_t b, uint32_t c); /* 0xd6340 stack */
 void guest_fn_dc2c0_x(uint32_t a, uint32_t i); /* 0xdc2c0 EDX */
 void guest_fn_dc280_x(uint32_t a, uint32_t i); /* 0xdc280 EDX */
 uint32_t guest_fn_bc450_x(uint32_t a, uint32_t b); /* 0xbc450 EAX/EDX */
@@ -5413,7 +5413,7 @@ uint32_t trace_call_102508(uint32_t a0, uint32_t a1);
 uint32_t trace_call_102590(uint32_t a0);
 uint32_t trace_call_1026fc(uint32_t a0, uint32_t a1, uint32_t a2);
 uint32_t trace_call_102738(uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_1028f4(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t a0);
+uint32_t trace_call_1028f4(uint32_t a0);
 uint32_t EF_CDECL trace_call_102dbc(uint32_t a0, uint32_t a1);
 uint32_t trace_call_102f60(uint32_t a0);
 uint32_t trace_call_102fb4(uint32_t a0, uint32_t a1);
@@ -6025,7 +6025,7 @@ uint32_t guest_fn_9775c_x(ef_addr32 record); /* 0x9775c EAX -> EAX */
 
 void draw_glyph_6x5_eaf80(uint32_t colour, uint32_t x, uint32_t y, uint32_t glyph);
 void draw_glyph_6x6_f2960(uint32_t colour, uint32_t x, uint32_t y, uint32_t glyph);
-void unpack_planes_c38cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t src);
+void unpack_planes_c38cc(uint32_t src);
 void reset_colour_tables_767f4(void);
 
 void append_list_node_385cc(uint32_t idx, uint32_t byte_val, uint32_t val0, uint32_t val4, uint32_t s0, uint32_t s1);
@@ -6061,7 +6061,7 @@ double surface_coefficient_delta_11bdc0(ef_addr32 surface, ef_addr32 offset, ef_
                                         double unused); /* 0x11bdc0 */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux interpolate_table_11acb0 value [8087] modify [eax ebx edx]
-#pragma aux guest_fn_dc1e9_st parm [8087] [8087] value [8087] modify [eax]
+#pragma aux guest_fn_dc1e9_st parm [8087] [8087] value [8087] modify [eax ebx edi]
 #pragma aux surface_coefficient_11bcc4 parm routine [eax] value [8087] modify [eax]
 #pragma aux surface_coefficient_delta_11bdc0 parm routine [eax] [edx] [ebx] value [8087] modify [eax]
 #endif
@@ -6837,7 +6837,7 @@ void split_words_10e08d(uint32_t src, uint32_t dst, uint32_t count);
 
 void set_object_target_26670(uint32_t index, uint32_t x, uint32_t y, uint32_t z);
 
-uint32_t alloc_zeroed_cc6c0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t size, uint32_t fmt, ...);
+uint32_t alloc_zeroed_cc6c0(uint32_t size, uint32_t fmt, ...);
 
 void flush_pending_slots_112808(uint32_t obj);
 
@@ -6899,7 +6899,7 @@ void queue_message_47764(uint32_t di, uint32_t si, uint32_t ebx, uint32_t ecx, u
 void refresh_list_widget_348e4(void);
 void guest_fn_a7588_x(ef_addr32 a, ef_addr32 b); /* 0xa7588 EAX/EDX */
 
-void draw_table_sprite_440f4(uint32_t sel, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t esi_in);
+void draw_table_sprite_440f4(uint32_t sel, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t esi_in, uint32_t s0, uint32_t s1);
 
 uint32_t next_list_token_8b6e0(uint32_t mode, uint32_t prefix, uint32_t out);
 
@@ -7017,7 +7017,7 @@ void fill_button_widgets_4f7d0(void);
 void read_selector_ab174(uint32_t handle);
 
 void poll_mouse_ddae0(void);
-void log_message_ea50c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t fmt, ...);
+void log_message_ea50c(uint32_t fmt, ...);
 
 void refresh_button_dialog_4f8a8(void);
 
@@ -8227,8 +8227,8 @@ double profile_term_ratio_11b9ac(uint32_t a, uint32_t d, uint32_t b, uint32_t c,
 double profile_term_11b5a8(uint32_t a, uint32_t d, uint32_t b, uint32_t c, double p, double q); /* 0x11b5a8 */
 double profile_term_ratio_11b9ac(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint32_t e, double p, double q); /* 0x11b9ac */
 
-double ln_checked_fa362(double x, uint32_t *flag);
-double ln_checked_fa362(double x, uint32_t *flag); /* 0xfa362 */
+double ln_checked_fa362(double x);
+double ln_checked_fa362(double x); /* 0xfa362 */
 
 double asin_deb1a(double x);
 double asin_deb1a(double x); /* 0xdeb1a */
@@ -8447,9 +8447,9 @@ int32_t scanf_core_1084d3(uint32_t eax, uint32_t edx, uint32_t ebx);
 int32_t scanf_core_1084d3(uint32_t eax, uint32_t edx, uint32_t ebx); /* 0x1084d3 */
 
 int32_t sscanf_core_df248(uint32_t eax, uint32_t edx, uint32_t ebx);
-int32_t sscanf_df26f(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 str, ef_addr32 fmt, ...);
+int32_t sscanf_df26f(ef_addr32 str, ef_addr32 fmt, ...);
 int32_t sscanf_core_df248(uint32_t eax, uint32_t edx, uint32_t ebx); /* 0xdf248 */
-int32_t sscanf_df26f(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 str, ef_addr32 fmt, ...); /* 0xdf26f */
+int32_t sscanf_df26f(ef_addr32 str, ef_addr32 fmt, ...); /* 0xdf26f */
 
 void dos_commit_f44(void);
 double signed_constant_120a07(double st0, uint32_t ebx);
@@ -8726,7 +8726,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux trace_call_102590 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102590 */
 #pragma aux trace_call_1026fc parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1026fc */
 #pragma aux trace_call_102738 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102738 */
-#pragma aux trace_call_1028f4 parm caller [eax] [edx] [ebx] [ecx] /* 0x1028f4 */
+#pragma aux trace_call_1028f4 parm caller [] modify [eax ecx edx] /* 0x1028f4 */
 #pragma aux trace_call_102f60 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102f60 */
 #pragma aux trace_call_102fb4 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102fb4 */
 #pragma aux trace_call_10303c parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x10303c */
@@ -8784,7 +8784,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux extender_call_3504_9c2bb parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux extender_range_9c2d3 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux install_trap_handlers_9c8b4 parm caller [] modify [eax ebx ecx edx]
-#pragma aux unpack_planes_c38cc parm caller [eax] [edx] [ebx] [ecx]
+#pragma aux unpack_planes_c38cc parm caller [] modify [eax ebx ecx edx]
 #pragma aux copy_rows_eb174 parm caller [] modify [eax ebx ecx edx]
 #pragma aux traced_lookup_102028 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux send_guarded_message_103e0c parm caller [] modify [eax ebx ecx edx]
@@ -8805,7 +8805,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
  * register-saving trampoline for them (abi_check.py --stack-clobbers). */
 #pragma aux read_four_words_105a4 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify [eax edx]
 #pragma aux store_params_10710 parm routine [eax] [edx] [ebx] [ecx] modify [eax]
-#pragma aux enter_mode_1a358 parm routine [eax] [edx] [ebx] [ecx] modify [eax edx esi ebp]
+#pragma aux enter_mode_1a358 parm routine [] modify [eax edx esi ebp]
 #pragma aux queue_grid_node_2a8ac parm routine [] modify [eax ebx ecx edx]
 #pragma aux record_term_2ccf0 parm routine [eax] [edx] value [8087] modify [eax edx]
 #pragma aux plot_double_pixel_fedfc parm routine [] modify exact []
@@ -8849,6 +8849,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux rotate_matrix_c5cd3 parm routine [] modify [eax]
 #pragma aux draw_arc_scaled_c98f8 parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
 #pragma aux set_record_links_ca1c8 parm routine [eax] [edx] [ebx] [ecx] modify [eax edx]
+#pragma aux guest_fn_d6340_x parm routine [] modify [eax ebx ecx edx]
 #pragma aux build_curve_tables_d6340 parm routine [] modify [eax ebx edx]
 #pragma aux set_view_shift_dc334 parm routine [] modify [eax ecx edx]
 #pragma aux patch_rotation_immediates_dc519 parm routine [] modify exact [eax ebx ecx edx]
@@ -8909,6 +8910,84 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux falloff_scaled_11bc40 parm routine [eax] [edx] value [8087] modify [eax]
 #pragma aux box_measure_11b040 parm routine [eax] value [8087] modify [eax]
 #pragma aux scale_by_table_ebee4 parm routine [] value [8087] modify [eax]
+#pragma aux dispatch_menu_state_a9e70 modify [eax edi ebp]
+#pragma aux latch_and_forward_b33ac modify [eax ebp]
+#pragma aux guest_fn_f9ecd modify [eax ebp]
+#pragma aux forward_record_d2110 modify [eax edi]
+#pragma aux set_field_10679c parm caller [] modify [eax ebx ecx edx]
+#pragma aux set_pair_106740 parm caller [] modify [eax ebx ecx edx]
+#pragma aux stop_selected_10683c parm caller [] modify [eax ebx ecx edx]
+#pragma aux trace_call_1027f8 parm caller [] modify [eax ebx ecx edx]
+#pragma aux trace_call_10288c parm caller [] modify [eax ebx ecx edx]
+#pragma aux trace_call_102644 parm caller [] modify [eax ebx ecx edx]
+#pragma aux trace_call_102670 parm caller [] modify [eax ebx ecx edx]
+#pragma aux trace_call_102774 parm caller [] modify [eax ebx ecx edx]
+#pragma aux trace_call_1021f4 modify [eax ebx ecx edx]
+#pragma aux guest_fn_10683c parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_10679c parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_1067cc parm caller [] modify [eax ebx ecx edx]
+#pragma aux set_field_1067cc parm caller [] modify [eax ebx ecx edx]
+#pragma aux init_entries_90a70 modify [eax ebx ecx]
+#pragma aux guest_fn_33630 modify [eax ebx ecx]
+#pragma aux guest_fn_cec00 modify [eax ebx ecx edx esi edi]
+#pragma aux return_zero_10d9e0 modify [eax ebx]
+#pragma aux guest_fn_1027f8 parm caller [] modify [eax ebx ecx edx]
+#pragma aux guest_fn_9c220 modify [eax ebx ecx edx]
+#pragma aux guest_fn_b4620 modify [eax ebx]
+#pragma aux guest_fn_5c9d4_x modify [eax edx edi]
+#pragma aux dispatch_code_table_a_dcc98 modify [eax ebx ecx edx edi]
+#pragma aux dispatch_code_table_b_dd164 modify [eax ebx ecx edx edi]
+#pragma aux draw_glyph_dcf28 modify [eax ebx ecx edx edi]
+#pragma aux highlight_widget_22e98 modify [eax edi]
+#pragma aux show_title_sequence_97dcc modify [eax ebp]
+#pragma aux guest_alloc_fmt_cc6c0 modify [eax ebx ecx]
+#pragma aux guest_fn_106740_t parm caller [] modify [eax ebx ecx edx]
+#pragma aux formatted_width_48d5c modify [eax ecx]
+#pragma aux formatted_width_48da0 modify [eax ecx]
+#pragma aux guest_fn_97dcc_x modify [eax ebp]
+#pragma aux draw_text_large_dd4c4 modify [eax ebx ecx edx esi edi ebp]
+#pragma aux draw_text_medium_dd5bc modify [eax ebx ecx edx esi edi ebp]
+#pragma aux draw_text_small_dd6a0 modify [eax ebx ecx edx esi edi ebp]
+#pragma aux fill_rect_clipped_cec00 modify [eax ebx ecx edx esi edi]
+#pragma aux draw_text_font0_dd788 modify [eax ebx ecx edx esi edi ebp]
+#pragma aux draw_cursor_ticks_5c9d4 modify [eax edx edi]
+#pragma aux put_block2_feddc modify [eax ebx ecx esi]
+#pragma aux select_shade_table_c47e0 modify [eax ebx ecx]
+#pragma aux load_vertices_c48dc modify [eax ecx esi edi]
+#pragma aux bsearch_10d9e3 modify [eax ebx ecx edx esi]
+#pragma aux build_render_object_d2584 modify [eax ecx esi]
+#pragma aux build_textured_object_d2634 modify [eax ecx esi]
+#pragma aux project_if_outside_c46f8 modify [eax ebx ecx edx esi edi]
+#pragma aux guest_fn_e7a7c_x modify [eax ebx ecx edx esi edi ebp]
+#pragma aux split_words_10e08d modify [eax ecx esi edi]
+#pragma aux build_render_list_d2500 modify [eax ecx esi]
+#pragma aux build_render_list_d2704 modify [eax ecx esi]
+#pragma aux build_render_list_d2c84 modify [eax ecx esi]
+#pragma aux build_render_list_d2d7c modify [eax ecx esi]
+#pragma aux guest_fn_88ff8_x modify [eax edx edi]
+#pragma aux angle_between_88ff8 modify [eax edx edi]
+#pragma aux set_dos_vector_11d614 modify [eax ebx ecx]
+#pragma aux bitstream_read_bits_10dc0d modify [eax ecx esi]
+#pragma aux render_vertex_list_c8c78 modify [eax ebx ecx edx esi edi]
+#pragma aux patch_view_shift_dc34e modify [eax ebx]
+#pragma aux project_three_vertices_c7408 modify [eax ebx ecx edx esi edi ebp]
+#pragma aux combine_records_negated_ef942 modify [eax esi]
+#pragma aux dispatch_word_c5e56 modify [eax esi]
+#pragma aux guest_fn_c5f08_x modify [eax esi]
+#pragma aux guest_fn_c54ef_x modify [eax ecx edx]
+#pragma aux guest_fn_c6428_x modify [eax ebx esi]
+#pragma aux guest_fn_c89cc_x modify [eax ecx edx edi]
+#pragma aux guest_fn_c89f4_x modify [eax ecx edx edi]
+#pragma aux guest_fn_c73b0_x modify [eax ebx ecx edx esi edi ebp]
+#pragma aux guest_fn_c8c78_x modify [eax ebx ecx edx esi edi]
+#pragma aux guest_fn_c7408_x modify [eax ebx ecx edx esi edi ebp]
+#pragma aux dispatch_relative_c5f08 modify [eax esi]
+#pragma aux draw_object_disc_c680b modify [eax ebx ecx edx esi edi]
+#pragma aux project_four_vertices_c73b0 modify [eax ebx ecx edx esi edi ebp]
+#pragma aux setup_rotation_c4565 modify [eax ebx ecx edx edi ebp]
+#pragma aux mantissa_div_f064b modify [eax ebx edx esi edi]
+#pragma aux menu_op_a9bec modify [eax ebp]
+#pragma aux heap_grow_10d80b modify [eax edi]
 #pragma aux make_record_16_82024 parm routine [eax] [edx] value [eax] modify [eax edx]
 #pragma aux close_handle_a7990 parm routine [] modify [eax ecx edx]
 #pragma aux read_handle_a79d4 parm routine [] value [eax] modify [eax ebx ecx edx]
@@ -8978,7 +9057,9 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux combine_11bf00 parm routine [eax] value [8087] modify [eax]
 #pragma aux scaled_ratio_11bfc8 parm routine [eax] value [8087] modify [eax]
 #pragma aux frexp_120a60 parm routine [] value [8087] modify [eax]
-#pragma aux setup_rotation_args_16000c parm routine [] modify [eax]
+#pragma aux setup_rotation_args_16000c parm routine [] modify [eax ebx ecx edx]
+#pragma aux rotate_project_15c0ea parm routine [] value [eax] modify [eax ebx ecx edx]
+#pragma aux draw_table_sprite_440f4 parm routine [eax] [edx] [ebx] [ecx] [esi] modify [eax ebx ecx edx]
 /* ST0-argument x87 helpers: Watcom would otherwise pass the double on the stack
  * (found by the cockpit bisect: 0xb41bc, 0xb427c). */
 #pragma aux guest_fn_a4470 parm [8087] value [8087] modify [eax]
@@ -9030,8 +9111,8 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux guest_read_runtime_tick = "call dword ptr ds:[0x15b620]" value [eax] modify [eax ebx ecx edx esi edi]
 /* Value-only register-convention fragments (abi_check --inputs). */
 #pragma aux build_rotation_words_dc43e parm [ebx] [esi] [edi] modify exact [ebx ecx edi edx esi]
-#pragma aux build_rotation_matrix_e7a7c parm [ebx] [esi] [edi] modify exact [eax ebx ecx edi edx esi]
-#pragma aux build_rotation_matrix_fcd20 parm [ebx] [esi] [edi] modify exact [eax ebx ecx edi edx esi]
+#pragma aux build_rotation_matrix_e7a7c parm [ebx] [esi] [edi] modify exact [eax ebx ecx edx esi edi ebp]
+#pragma aux build_rotation_matrix_fcd20 parm [ebx] [esi] [edi] modify exact [eax ebx ecx edx esi edi ebp]
 #pragma aux draw_patterned_line_10d188 parm [esi] modify exact [eax esi]
 #pragma aux fetch_scaled_value_c54ef parm [edi] modify exact [eax ecx edx esi edi]
 #pragma aux scale_entry_c552e parm [esi] modify exact [eax ebx ecx edx esi edi ebp]
@@ -9111,6 +9192,7 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_fn_6ebe0_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_fa02c_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 /* x87 ST0-argument guest functions: Watcom would push the double on the stack. */
+#pragma aux ln_checked_fa362 parm [8087] value [8087] modify [eax ebx ecx edx]
 #pragma aux guest_fn_fa362_x parm [8087] value [8087] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_dcb96_x parm [8087] value [8087] modify [eax ebx ecx edx esi edi ebp]
 /* Original arccos entry consumes and returns ST0, including named C callers. */
@@ -9346,7 +9428,7 @@ void refresh_serial_status_33b5c(ef_addr32 root);
 void initialize_network_dialog_34bcc(void);
 #ifdef __WATCOMC__
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux initialize_network_dialog_34bcc modify [eax]
+#pragma aux initialize_network_dialog_34bcc modify [eax ebp]
 #endif
 #endif
 
@@ -9381,7 +9463,7 @@ void load_credits_window_371b0(ef_addr32 widget);
 void refresh_network_controls_33630(void);
 #ifdef __WATCOMC__
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux refresh_network_controls_33630 parm [] modify [eax]
+#pragma aux refresh_network_controls_33630 parm [] modify [eax ebx ecx]
 #endif
 #endif
 

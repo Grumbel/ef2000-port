@@ -364,7 +364,7 @@ void guest_fn_d0ebc(ef_addr32 a0, uint32_t a1) { update_scene_angle_first(a0, a1
 uint16_t guest_fn_d13ac_w(ef_addr32 a0) { return angle_d13ac(a0); }
 void guest_fn_d1e50(uint32_t a0) { switch_display_mode_d1e50(a0); }
 void guest_fn_d605c_x(uint32_t a0, uint32_t a1, uint32_t a2) { forward_trace_call_d605c(a0, a1, a2); }
-void guest_fn_d6340_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6) { (void)a0; (void)a1; (void)a2; (void)a3; build_curve_tables_d6340(a4, a5, a6); }
+void guest_fn_d6340_x(uint32_t a, uint32_t b, uint32_t c) { build_curve_tables_d6340(a, b, c); }
 uint32_t guest_fn_d771c(uint32_t a0) { return get_high_word_d771c(a0); }
 uint64_t guest_fn_d9b30_w(void) { return probe_service_d9b30(); }
 void guest_fn_d9ba0_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { (void)query_device_d9ba0(a0, a1, a2, a3, a4, a5); }
@@ -731,12 +731,12 @@ uint32_t guest_fn_f9ecd(uint32_t value) { return asctime_f9ed2(localtime_110123(
 /* 0x440f4 reads ESI only for selectors above 5; the _s form passes it. */
 void guest_fn_440f4_x(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t s0, uint32_t s1)
 {
-    draw_table_sprite_440f4(a, (uint32_t)x, (uint32_t)y, w, s0, s1, 0u);
+    draw_table_sprite_440f4(a, (uint32_t)x, (uint32_t)y, w, 0u, s0, s1);
 }
 void guest_fn_440f4_s(uint32_t sel, int32_t x, int32_t y, uint32_t w, ef_addr32 sprite, uint32_t s0,
                       uint32_t s1)
 {
-    draw_table_sprite_440f4(sel, (uint32_t)x, (uint32_t)y, w, s0, s1, sprite);
+    draw_table_sprite_440f4(sel, (uint32_t)x, (uint32_t)y, w, sprite, s0, s1);
 }
 /* 0xca290 leaves CX for its one reader 0x4d24c: X on the early outs, X
  * raised to the clip left when the clipped height is zero, and zero after
@@ -771,7 +771,7 @@ void guest_fn_ca620(int32_t address, int32_t y, int32_t x, uint32_t a, uint32_t 
 }
 uint32_t guest_fn_440f4_e(uint32_t a, int32_t x, int32_t y, uint32_t w, uint32_t s0, uint32_t s1)
 {
-    draw_table_sprite_440f4(a, (uint32_t)x, (uint32_t)y, w, s0, s1, 0u);
+    draw_table_sprite_440f4(a, (uint32_t)x, (uint32_t)y, w, 0u, s0, s1);
     return ca620_cx;
 }
 

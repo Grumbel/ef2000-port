@@ -1014,11 +1014,10 @@ void draw_glyph_6x6_f2960(uint32_t colour, uint32_t x, uint32_t y, uint32_t glyp
 }
 
 /* 0xc38cc, 137 bytes. Copy a planar (4 interleaved planes) image into the screen buffer at 0x146e40: for each plane, every row, every fourth pixel starting at the plane number. */
-void unpack_planes_c38cc(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t src)
+void unpack_planes_c38cc(uint32_t src)
 {
     int32_t w = EF_S32(0x0015b744u);
     int32_t plane;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     for (plane = 0; plane < 4; plane++) {
         int32_t row;
         if (EF_S32(0x0015b748u) <= 0)
@@ -8723,12 +8722,11 @@ void set_object_target_26670(uint32_t index, uint32_t x, uint32_t y, uint32_t z)
 }
 
 /* 0xcc6c0, 132 bytes. cdecl, variadic (SIZE, FMT, ...): allocate SIZE bytes (0xc3f70); when that fails report through the pointer at 0x132a74 either the formatted message FMT (with the following arguments) or, when FMT is 0, the default text at 0x18f408; then zero the SIZE bytes at the returned pointer (0xb3fb0) and return it. */
-uint32_t alloc_zeroed_cc6c0(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t size, uint32_t fmt, ...)
+uint32_t alloc_zeroed_cc6c0(uint32_t size, uint32_t fmt, ...)
 {
     char msg[0x84];
     uint32_t p, i;
     va_list ap;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     p = tail_jump_c3f70(size);
     if (p == 0u) {
         if (fmt != 0u) {
@@ -9198,7 +9196,7 @@ void refresh_list_widget_348e4(void)
 }
 
 /* 0x440f4, 262 bytes. Draw a sprite from the table selected by SEL (EAX low byte; EDX, EBX, ECX, then the two stack arguments S0, S1, ret 8; the implicit ESI input is the last parameter and is used unchanged for SEL > 5): the sprite address is word x + word y * 640 + the frame base dword 0x126570, where x/y are the words at BASE and BASE + 2 with BASE = 0x134565, 0x134553, 0x134541, 0x13454a, 0x13456e, 0x13455c for SEL 0..5. Calls 0xca620 with the address, the sign-extended EDX, EBX, ECX and the low words of S0 (signed) and S1. */
-void draw_table_sprite_440f4(uint32_t sel, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t esi_in)
+void draw_table_sprite_440f4(uint32_t sel, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t esi_in, uint32_t s0, uint32_t s1)
 {
     static const uint32_t base[6] = { 0x00134565u, 0x00134553u, 0x00134541u, 0x0013454au, 0x0013456eu, 0x0013455cu };
     uint32_t frame = EF_U32(0x00126570u);
@@ -9464,14 +9462,13 @@ void poll_mouse_ddae0(void)
 }
 
 /* 0xea50c, 234 bytes. cdecl, variadic (FMT, ...): increment the nesting counter byte 0x160638; only when it becomes 1 format the message; when it is not empty and the log handle (dword 0x132a78) is open, rewrite the template (0xea4c0), build message + 0x19154c + 0x1329ec + 0x19154c and write it to the log (0xb3d00 with the handle, the text and its length). The formatted message is then handed to 0xeb448. */
-void log_message_ea50c(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t fmt, ...)
+void log_message_ea50c(uint32_t fmt, ...)
 {
     char msg[0x280];
     char line[0x280];
     va_list ap;
     uint32_t arg_cursor;
     uint32_t m = (uint32_t)(uintptr_t)msg, l = (uint32_t)(uintptr_t)line;
-    (void)u0; (void)u1; (void)u2; (void)u3;
     EF_U8(0x00160638u) = (uint8_t)(EF_U8(0x00160638u) + 1u);
     if ((int8_t)EF_U8(0x00160638u) != 1)
         return;
@@ -20732,7 +20729,7 @@ double ratio_formula_11b134(uint32_t obj, double arg, double unused)
 	t = guest_fn_11af14_x(arg);
 	q = guest_fn_b45fa(md_rd_f64(obj + 0x30u)) / t;
 	a = square_double_b3fd0(q) + 1.0;
-	r = square_double_b3fd0(md_rd_f64(obj + 0x18u) * q) * a + md_rd_f64(0x00195834u);
+	r = square_double_b3fd0(md_rd_f64(obj + 0x18u) * t) * a + md_rd_f64(0x00195834u);
 	x = guest_fn_a4470(r);
 	return (md_rd_f64(0x0019583cu) * md_rd_f64(obj + 0x18u) * md_rd_f64(0x00195844u)) / (x + md_rd_f64(0x0019583cu));
 }
@@ -20986,16 +20983,15 @@ double profile_term_ratio_11b9ac(uint32_t a, uint32_t d, uint32_t b, uint32_t c,
 
 double log(double);
 /* 0xfa362, 67 bytes. Implicit-register fragment (x87 ST0 = X; the entry forces AL=0x0a, so the natural-log path is taken; the AL=9/0x0b paths at 0xfa389 are reached from other entries). For X > 0 returns ln(X) and sets *flag = 0. Otherwise reports through 0xfa380 -> classify_double_110130(X, 0x0a), sets *flag = 1 and returns the value left in ST0 by that wrapper (not modelled by the void draft; 0.0 here). */
-double ln_checked_fa362(double x, uint32_t *flag)
+double ln_checked_fa362(double x)
 {
 	uint32_t bits[2];
-	if (x > 0.0) {
-		if (flag) *flag = 0u;
+
+	if (x > 0.0)
 		return log(x);
-	}
+	/* The original also returns 1 in AL here; no caller reads it. */
 	memcpy(bits, &x, 8);
 	classify_double_110130(bits[0], bits[1], 0x0au);
-	if (flag) *flag = 1u;
 	return 0.0;
 }
 
@@ -22484,14 +22480,15 @@ done:
 }
 
 /* 0xdf26f, 33 bytes. sscanf(str, fmt, ...) (cdecl, variadic; all arguments on the stack). */
-int32_t sscanf_df26f(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, ef_addr32 str, ef_addr32 fmt, ...)
+int32_t sscanf_df26f(ef_addr32 str, ef_addr32 fmt, ...)
 {
     va_list ap;
+    uint32_t arg_cursor;
     int32_t r;
 
-    (void)u0; (void)u1; (void)u2; (void)u3;
     va_start(ap, fmt);
-    r = sscanf_core_df248(str, fmt, (uint32_t)(uintptr_t)&ap[0]);
+    arg_cursor = (uint32_t)(uintptr_t)&ap[0];
+    r = sscanf_core_df248(str, fmt, (uint32_t)(uintptr_t)&arg_cursor);
     va_end(ap);
     return r;
 }

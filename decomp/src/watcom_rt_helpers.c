@@ -366,12 +366,11 @@ void if_datan(void)
     }
 }
 
-/* ST1 = fmod(ST1, ST0), one stack entry popped. */
+/* fmod(x, y): the compiler loads x into ST0 and y into ST1, as at 0xb45d0. */
 void if_dfmod(void)
 {
     _asm {
         push eax
-        fxch st(1)
     again:
         fprem
         fnstsw ax
@@ -444,10 +443,12 @@ void trunc(void)
     }
 }
 
-/* ST1 = atan2(ST1, ST0), one entry popped. */
+/* atan2(y, x): the compiler loads y into ST0 and x into ST1; the original
+ * helper at 0xdc1e9 exchanges them first, too. */
 void if_datan2(void)
 {
     _asm {
+        fxch st(1)
         fpatan
         ret
     }

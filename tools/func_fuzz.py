@@ -151,7 +151,8 @@ def _run(job):
             regs['x87_input'] = b''.join(_extended(_double(rng)) for _ in x87_inputs)
         scenario = (f'fuzz{index}', regs, args, [(ARENA, arena)])
         try:
-            fd.execute(original, signature, scenario, GUEST, STACK, SENTINEL, budget, size)
+            fd.execute(original, signature, scenario, GUEST, STACK, SENTINEL, budget, size,
+                       flat_segments=True)
         except (RuntimeError, ValueError, ImportError) as error:
             if 'x87' in str(error):
                 return address, 'error', str(error), 0, 0
@@ -161,6 +162,7 @@ def _run(job):
             diffs, _blocks, _written = fd.compare_case(
                 original, patched, signature, scenario, GUEST, STACK, SENTINEL,
                 SCRATCH, budget, size, dead_arg_bytes=signature.stack_bytes,
+                flat_segments=True,  # without descriptors 'pop gs' turns the stack 16-bit
                 ignored_cells=STACK_POINTER_CELLS)
         except RuntimeError as error:
             diffs = [f'patched: {error}']

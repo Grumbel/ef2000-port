@@ -673,7 +673,7 @@ void scene_view_dispatch_95e58(void)
 	g_view_data_word = REPLAY_FLAG != 0u ? 100u : 10u;
 	VIEW_TRANSITION = 1;
 	if (g_scene_control_code == 0x30)
-		enter_mode_1a358(0u, 0u, 0u, 0u, 0x3e99999au); /* 0.3f */
+		enter_mode_1a358(0x3e99999au); /* 0.3f */
 	else
 		leave_mode_1a390();
 

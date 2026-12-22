@@ -141,24 +141,23 @@ void clear_session_34ea4(void)
 /* 0x34e18, 140 bytes. Wait for the device to stop, then shut it down and clear the session. */
 void end_session_34e18(void)
 {
-    for (;;) {
-        EF_U8(0x0019f5aeu) = 0;
-        guest_fn_a41c8();
-        if (EF_U8(0x0013578cu) != 0 && EF_U8(0x001357c8u) != 0) {
-            EF_U32(0x0019f334u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
-            while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) - EF_U32(0x0019f334u) < 0x64u)
-                guest_fn_a4030();
-        }
-        if (EF_U8(0x0013578cu) != 0) {
-            if (EF_U8(0x00135798u) == 0
-                || (EF_U8(0x001357c8u) != 0 && ((int32_t)EF_U32(0x001357aeu) >> 16) < 2)) {
-                guest_fn_a3da0();
-                clear_session_34ea4();
-            }
-        }
-        if (EF_U8(0x0013578du) != 0)
-            break;
+    EF_U8(0x0019f5aeu) = 0;
+    guest_fn_a41c8();
+    if (EF_U8(0x0013578cu) != 0 && EF_U8(0x001357c8u) != 0) {
+        EF_U32(0x0019f334u) = guest_callptr0_ret_x(EF_U32(0x0015b620u));
+        while (guest_callptr0_ret_x(EF_U32(0x0015b620u)) - EF_U32(0x0019f334u) < 0x64u)
+            guest_fn_a4030();
     }
+    if (EF_U8(0x0013578cu) != 0) {
+        if (EF_U8(0x00135798u) == 0
+            || (EF_U8(0x001357c8u) != 0 && ((int32_t)EF_U32(0x001357aeu) >> 16) < 2)) {
+            guest_fn_a3da0();
+            clear_session_34ea4();
+        }
+    }
+    /* 0x34e93 jumps to the return of the function before this one. */
+    if (EF_U8(0x0013578du) == 0)
+        return;
     guest_fn_a3e04();
     EF_U8(0x0019f59bu) = 0xff;
     clear_session_34ea4();

@@ -8,14 +8,13 @@
 /* Mode toggles, list lookups and deferred hook installation. */
 
 /* 0x1a358, 54 bytes. Enter the mode once: apply the argument to the driver and refresh its table. */
-void enter_mode_1a358(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t stack_arg)
+void enter_mode_1a358(uint32_t stack_arg)
 {
-    (void)u2;
     if (EF_U16(0x00122c78u) != 0)
         return;
-    /* The flag is stored before the call; EAX/EDX/ECX pass through and EBX is 1. */
+    /* The flag is stored before the call. */
     EF_U16(0x00122c78u) = 1;
-    guest_fn_d6340_x(u0, u1, 1, u3, stack_arg, stack_arg, stack_arg);
+    guest_fn_d6340_x(stack_arg, stack_arg, stack_arg);
     guest_fn_d663c(0x001f74e0u);
 }
 
@@ -24,7 +23,7 @@ void leave_mode_1a390(void)
 {
     if (EF_U16(0x00122c78u) == 0)
         return;
-    guest_fn_d6340_x(0, 0, 0, 0, EF_U32(0x00122c6cu), EF_U32(0x00122c70u), EF_U32(0x00122c74u));
+    guest_fn_d6340_x(EF_U32(0x00122c6cu), EF_U32(0x00122c70u), EF_U32(0x00122c74u));
     EF_U16(0x00122c78u) = 0;
     guest_fn_d663c(0x001f74e0u);
 }

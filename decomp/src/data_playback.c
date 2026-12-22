@@ -79,7 +79,7 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
     guest_fn_f9ee0_x(0x00464580u, 0x00474360u);
 #endif
     if (EF_U16(0x00484464u) != 0u)
-        unpack_planes_c38cc(0u, 0u, 0u, 0u, 0x00464580u);
+        unpack_planes_c38cc(0x00464580u);
     else
         decode_planes_10dfec(EF_U32(0x0048415cu), 0x00464580u);
 
