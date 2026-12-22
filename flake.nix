@@ -483,13 +483,13 @@
         pname = "ef2000-modern";
         inherit version;
         src = modernSource;
-        buildInputs = [ pkgs.openssl pkgs.sdl3 pkgs.libGL ];
-        nativeBuildInputs = [ pkgs.python3 ];
+        buildInputs = [ pkgs.openssl pkgs.sdl3 pkgs.libGL pkgs.openxr-loader ];
+        nativeBuildInputs = [ pkgs.python3 pkgs.patchelf ];
         dontConfigure = true;
         dontStrip = true;
         buildPhase = ''
           runHook preBuild
-          bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
+          OPENXR=1 bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
           ./ef2000-modern --self-test
           runHook postBuild
         '';
@@ -499,6 +499,13 @@
           install -Dm644 LICENSES/LicenseRef-EF2000-Derived.txt decomp/LICENSE-NOTE.md \
             -t "$out/share/licenses/ef2000"
           runHook postInstall
+        '';
+        # The OpenXR loader opens the headset runtime's library in this
+        # process. SteamVR's needs these and does not bring them along.
+        postFixup = ''
+          patchelf --add-rpath ${pkgs.lib.makeLibraryPath [
+            pkgs.libuuid pkgs.libglvnd pkgs.vulkan-loader
+          ]} "$out/bin/ef2000-modern"
         '';
         meta = {
           description = "EF2000 recovered code with an OpenGL renderer";

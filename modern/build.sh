@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception
 
 # Link ef2000-modern from the objects of .#ef2000-decomp-objects. Needs a C
-# compiler, binutils, Python, SDL3, OpenGL headers and OpenSSL. Run it from the
-# repository root; repeated runs only compile what changed.
+# compiler, binutils, Python, SDL3, OpenGL headers and OpenSSL, and with
+# OPENXR=1 the OpenXR loader for --vr. Run it from the repository root; repeated runs only compile what changed.
 
 set -euo pipefail
 if [ $# != 3 ]; then
@@ -19,7 +19,10 @@ cflags=(-std=c11 -O2 -g -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 -DEF_DECOMP_S
 	-fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections
 	-Wno-error=int-to-pointer-cast -Wno-error=parentheses
 	-Idecomp/include -Iruntime -Idecomp/modern -Imodern)
-libs=(-lSDL3 -lcrypto -lm -Wl,--gc-sections)
+if [ -n "${OPENXR:-}" ]; then
+	cflags+=(-DEF_MODERN_OPENXR=1)
+fi
+libs=(${OPENXR:+-lopenxr_loader} -lSDL3 -lcrypto -lm -Wl,--gc-sections)
 
 mkdir -p "$build/host" "$build/hooked"
 python3 tools/link_hooks.py --objcopy "$objcopy" --objdump "$objdump" \
@@ -42,6 +45,9 @@ sources=(decomp/standalone/main.c decomp/modern/*.c modern/*.c
 newest_header=$(ls -t runtime/*.h modern/*.h decomp/modern/*.h decomp/include/*.h | head -n 1)
 host=() jobs=()
 for source in "${sources[@]}"; do
+	if [ "$source" = modern/vr.c ] && [ -z "${OPENXR:-}" ]; then
+		continue
+	fi
 	object=$build/host/${source//\//_}
 	object=${object%.c}.o
 	host+=("$object")

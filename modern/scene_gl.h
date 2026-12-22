@@ -22,12 +22,9 @@ void ef_scene_gl_frame(const ef_scene_frame *frame);
 /* The game's own screen, for everything outside the flight. */
 void ef_scene_gl_screen(const uint8_t *rgb, unsigned width, unsigned height);
 
-/* Column-major matrices from camera space (right, down, forward) to clip
- * space. The game's own projection fills the viewport. */
-void ef_scene_gl_game_projection(const ef_scene_frame *frame, float matrix[16]);
+/* Both take column-major matrices to clip space: from the vertices' camera
+ * axes, and from the square -1 .. 1 (y up). */
 void ef_scene_gl_draw_world(const float matrix[16]);
-
-/* A layer over the clip-space rectangle, or the whole viewport. */
-void ef_scene_gl_draw_layer(enum ef_gl_layer layer);
+void ef_scene_gl_draw_layer(enum ef_gl_layer layer, const float matrix[16]);
 
 #endif

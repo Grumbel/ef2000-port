@@ -35,6 +35,7 @@ enum ef_scene_kind {
 
 typedef struct ef_scene_vertex {
     float x, y, z;       /* right, down, forward; world units */
+    float w;             /* 1, or 0 for a direction (the sky) */
     float u, v;          /* texels */
     float page, lookup;  /* index into pages / lookups */
     float kind, value;
@@ -44,6 +45,9 @@ typedef struct ef_scene_frame {
     unsigned width, height;
     /* screen x = x / z * focal_x + centre_x, likewise y */
     float focal_x, focal_y, centre_x, centre_y;
+    /* Rows; turns the game's camera axes into those of the vertices, which
+     * follow the head (ef_scene_set_view). */
+    float head[9];
     unsigned vertex_count, page_count, lookup_count;
     unsigned dropped;    /* polygons without room or with an unknown span */
     uint32_t page_address[EF_SCENE_MAX_PAGES];
@@ -58,6 +62,18 @@ typedef struct ef_scene_frame {
 /* The frame on screen, or NULL while the game shows something else
  * (menus, maps). SERIAL changes with every new frame. */
 const ef_scene_frame *ef_scene_current(uint64_t *serial);
+
+/* What the next frames have to show beyond the game's own view: everything
+ * within the tangents TAN_X and TAN_Y of the forward axis, with the camera
+ * turned by HEAD (rows; from the game's camera axes to the viewer's). The
+ * overlay always belongs to the unturned camera. */
+typedef struct ef_scene_view {
+    int wide;     /* 0: exactly the game's view; the rest is ignored */
+    float head[9];
+    float tan_x, tan_y;
+} ef_scene_view;
+
+void ef_scene_set_view(const ef_scene_view *view);
 
 /* Off: the game's own rasterizer draws everything, as in ef2000-decomp. */
 void ef_scene_enable(int enabled);

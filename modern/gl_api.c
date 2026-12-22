@@ -4,24 +4,23 @@
 #include "gl_api.h"
 
 #include <SDL3/SDL.h>
+#include <string.h>
 
 ef_gl_api gl;
 
 int ef_gl_load(int es)
 {
+    int complete = 1;
+
+    memset(&gl, 0, sizeof(gl));
     gl.es = es;
 #define X(name) \
-    if (!(gl.name = (__typeof__(gl.name))SDL_GL_GetProcAddress("gl" #name))) \
-        return SDL_SetError("OpenGL has no gl" #name), 0;
+    gl.name = (__typeof__(gl.name))SDL_GL_GetProcAddress("gl" #name); \
+    complete &= gl.name != NULL;
     EF_GL_FUNCTIONS(X)
-#undef X
     if (!es) {
-        gl.GenVertexArrays =
-            (__typeof__(gl.GenVertexArrays))SDL_GL_GetProcAddress("glGenVertexArrays");
-        gl.BindVertexArray =
-            (__typeof__(gl.BindVertexArray))SDL_GL_GetProcAddress("glBindVertexArray");
-        if (!gl.GenVertexArrays || !gl.BindVertexArray)
-            return SDL_SetError("OpenGL has no vertex arrays"), 0;
+        EF_GL3_FUNCTIONS(X)
     }
-    return 1;
+#undef X
+    return complete || SDL_SetError("OpenGL functions are missing");
 }

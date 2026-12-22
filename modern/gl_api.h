@@ -5,8 +5,7 @@
 #define EF_GL_API_H
 
 /* The functions and constants that OpenGL ES 2.0 and OpenGL 3.3 core have
- * in common, loaded through SDL. Vertex arrays exist in 3.3 only and are
- * NULL on ES 2. */
+ * in common, loaded through SDL, and a few of 3.3 for the headset. */
 
 #define GL_GLEXT_PROTOTYPES /* for the types only; nothing links to them */
 #include <SDL3/SDL_opengl.h>
@@ -42,6 +41,7 @@
     X(GetUniformLocation) \
     X(LinkProgram) \
     X(PixelStorei) \
+    X(Scissor) \
     X(ShaderSource) \
     X(TexImage2D) \
     X(TexParameteri) \
@@ -54,12 +54,26 @@
     X(VertexAttribPointer) \
     X(Viewport)
 
+/* NULL on ES 2. */
+#define EF_GL3_FUNCTIONS(X) \
+    X(BindFramebuffer) \
+    X(BindRenderbuffer) \
+    X(BindVertexArray) \
+    X(BlitFramebuffer) \
+    X(CheckFramebufferStatus) \
+    X(FramebufferRenderbuffer) \
+    X(FramebufferTexture2D) \
+    X(GenFramebuffers) \
+    X(GenRenderbuffers) \
+    X(GenVertexArrays) \
+    X(GetIntegerv) \
+    X(RenderbufferStorageMultisample)
+
 typedef struct ef_gl_api {
 #define X(name) __typeof__(gl##name) *name;
     EF_GL_FUNCTIONS(X)
+    EF_GL3_FUNCTIONS(X)
 #undef X
-    __typeof__(glGenVertexArrays) *GenVertexArrays;
-    __typeof__(glBindVertexArray) *BindVertexArray;
     int es;
 } ef_gl_api;
 

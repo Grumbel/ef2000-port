@@ -21,3 +21,9 @@ misc_drafts1 draw_disc_fdf60
 effect_trails draw_trail_segment_80568
 effect_trails plot_double_pixel_fedfc
 effect_trails plot_pixel_fee30
+misc_drafts1 rebuild_clip_planes_ce354
+scene_state set_scene_angles
+scene_state request_scene_pair
+fill_rects1 fill_rect_ceccc
+math_string plot_byte_clipped
+effect_trails project_trail_pair_80410

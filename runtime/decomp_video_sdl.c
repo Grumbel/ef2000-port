@@ -11,6 +11,8 @@
 #include "decomp_startup.h"
 #include "decomp_video.h"
 
+#define FRAME_NS (SDL_NS_PER_SECOND / 60u)
+
 static struct {
     SDL_Window *window;
     SDL_Renderer *renderer;
@@ -29,14 +31,14 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
     return screen.window;
 }
 
-void ef_video_draw(void)
+Uint64 ef_video_draw(void)
 {
     unsigned width, height;
     if (!ef_decomp_capture_vga(screen.rgb, &width, &height)) {
         SDL_SetRenderDrawColor(screen.renderer, 0, 0, 0, 255);
         SDL_RenderClear(screen.renderer);
         SDL_RenderPresent(screen.renderer);
-        return;
+        return FRAME_NS;
     }
     if (!screen.texture || width != screen.width || height != screen.height) {
         if (screen.texture)
@@ -60,6 +62,7 @@ void ef_video_draw(void)
     SDL_RenderClear(screen.renderer);
     SDL_RenderTexture(screen.renderer, screen.texture, NULL, NULL);
     SDL_RenderPresent(screen.renderer);
+    return FRAME_NS;
 }
 
 void ef_video_convert_mouse(SDL_Event *event)

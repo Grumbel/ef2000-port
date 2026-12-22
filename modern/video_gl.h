@@ -4,10 +4,21 @@
 #ifndef EF_VIDEO_GL_H
 #define EF_VIDEO_GL_H
 
+enum ef_view_mode {
+    EF_VIEW_FLAT,
+    EF_VIEW_STEREO, /* both eyes side by side in the window */
+    EF_VIEW_HEADSET /* OpenXR; the window shows the left eye */
+};
+
 typedef struct ef_video_gl_options {
-    int gles;     /* ask for OpenGL ES 2.0 instead of 3.3 */
-    int samples;  /* multisampling, 0 = off */
-    int software; /* start with the game's own rasterizer */
+    int gles;       /* ask for OpenGL ES 2.0 first */
+    int software;   /* start with the game's own rasterizer */
+    int samples;    /* multisampling, 0 = off */
+    enum ef_view_mode mode;
+    float eye_distance;       /* metres; < 0: the headset's */
+    float overlay_distance;   /* metres; 0: infinitely far */
+    float yaw, pitch, roll;   /* degrees; fixed head for testing */
+    float field_of_view;      /* degrees per eye for testing, 0 = the game's */
 } ef_video_gl_options;
 
 extern ef_video_gl_options ef_video_gl;

@@ -12,7 +12,9 @@
 
 /* NULL with SDL_GetError() set when no window is available. */
 SDL_Window *ef_video_open(unsigned width, unsigned height);
-void ef_video_draw(void);
+/* Returns the nanoseconds until the next picture is wanted. Input is polled
+ * at the same rate. */
+Uint64 ef_video_draw(void);
 /* Window pixels to screen pixels of the game's video mode. */
 void ef_video_convert_mouse(SDL_Event *event);
 void ef_video_close(void);

@@ -16,8 +16,6 @@
 #include "decomp_video.h"
 #include "ef_native_audio.h"
 
-/* Redraw and poll at about 60 Hz of real time. */
-#define SDL_FRONT_FRAME_NS (SDL_NS_PER_SECOND / 60u)
 /* Fall behind real time by more than this and the clock is resynced
  * rather than catching up in a burst. */
 #define SDL_FRONT_MAX_LAG_NS (SDL_NS_PER_SECOND / 4u)
@@ -266,13 +264,12 @@ static void tick(void *data)
         front.start_ns = now - virtual_ns;
     }
     if (now >= front.next_frame_ns) {
-        front.next_frame_ns = now + SDL_FRONT_FRAME_NS;
         pump_events();
         if (front.stick_axes)
             sample_joystick();
         if (front.audio)
             pump_audio(now);
-        ef_video_draw();
+        front.next_frame_ns = now + ef_video_draw();
     }
 }
 

@@ -17,8 +17,6 @@
 
 #include "gl_api.h"
 
-#define NEAR_DEPTH 1.0f /* world units */
-
 #define PAGES_PER_ROW 8
 #define PAGE_SIZE 256
 #define ATLAS_SIZE (PAGES_PER_ROW * PAGE_SIZE)
@@ -30,7 +28,7 @@ typedef struct remap_fit { uint8_t rgba[4]; } remap_fit;
 
 static struct {
     GLuint world, layer, screen;
-    GLint world_matrix, layer_key;
+    GLint world_matrix, layer_matrix, screen_matrix, layer_key;
     GLuint buffer, quad, vertex_array;
     GLuint palette, lookup, pages, blend, layers[EF_GL_LAYERS];
     unsigned vertices;
@@ -55,7 +53,7 @@ static const char header_100[] =
 
 static const char world_vertex[] =
     "uniform mat4 matrix;\n"
-    "attribute vec3 position;\n"
+    "attribute vec4 position;\n"
     "attribute vec4 texture_position;\n" /* u, v, page, lookup */
     "attribute vec2 kind_value;\n"
     "varying vec4 tex;\n"
@@ -63,7 +61,7 @@ static const char world_vertex[] =
     "void main() {\n"
     "    tex = texture_position;\n"
     "    kind = kind_value;\n"
-    "    gl_Position = matrix * vec4(position, 1.0);\n"
+    "    gl_Position = matrix * position;\n"
     "}\n";
 
 static const char world_fragment[] =
@@ -114,11 +112,12 @@ static const char world_fragment[] =
     "}\n";
 
 static const char layer_vertex[] =
-    "attribute vec3 position;\n"
+    "uniform mat4 matrix;\n"
+    "attribute vec4 position;\n"
     "varying vec2 at;\n"
     "void main() {\n"
     "    at = vec2(position.x + 1.0, 1.0 - position.y) * 0.5;\n"
-    "    gl_Position = vec4(position, 1.0);\n"
+    "    gl_Position = matrix * position;\n"
     "}\n";
 
 static const char layer_fragment[] =
@@ -227,7 +226,7 @@ static void index_image(unsigned width, unsigned height, const void *pixels)
 
 int ef_scene_gl_init(void)
 {
-    static const float quad[] = { -1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0 };
+    static const float quad[] = { -1, -1, 0, 1, 1, -1, 0, 1, -1, 1, 0, 1, 1, 1, 0, 1 };
     unsigned i;
 
     state.world = link_program(world_vertex, world_fragment);
@@ -236,6 +235,8 @@ int ef_scene_gl_init(void)
     if (!state.world || !state.layer || !state.screen)
         return 0;
     state.world_matrix = gl.GetUniformLocation(state.world, "matrix");
+    state.layer_matrix = gl.GetUniformLocation(state.layer, "matrix");
+    state.screen_matrix = gl.GetUniformLocation(state.screen, "matrix");
     state.layer_key = gl.GetUniformLocation(state.layer, "key");
     if (gl.GenVertexArrays) {
         gl.GenVertexArrays(1, &state.vertex_array);
@@ -375,22 +376,6 @@ void ef_scene_gl_screen(const uint8_t *rgb, unsigned width, unsigned height)
                   GL_UNSIGNED_BYTE, rgb);
 }
 
-void ef_scene_gl_game_projection(const ef_scene_frame *frame, float matrix[16])
-{
-    float width = (float)frame->width, height = (float)frame->height;
-
-    memset(matrix, 0, 16 * sizeof(matrix[0]));
-    matrix[0] = 2.0f * frame->focal_x / width;
-    matrix[5] = -2.0f * frame->focal_y / height;
-    /* Pixel centres: the game's pixel n covers n .. n + 1 here. */
-    matrix[8] = 2.0f * (frame->centre_x + 0.5f) / width - 1.0f;
-    matrix[9] = 1.0f - 2.0f * (frame->centre_y + 0.5f) / height;
-    /* z = w - 2 * near: clips at the near depth, never at a far one. */
-    matrix[10] = 1.0f;
-    matrix[14] = -2.0f * NEAR_DEPTH;
-    matrix[11] = 1.0f;
-}
-
 void ef_scene_gl_draw_world(const float matrix[16])
 {
     const GLsizei stride = sizeof(ef_scene_vertex);
@@ -400,7 +385,7 @@ void ef_scene_gl_draw_world(const float matrix[16])
     gl.UseProgram(state.world);
     gl.UniformMatrix4fv(state.world_matrix, 1, GL_FALSE, matrix);
     gl.BindBuffer(GL_ARRAY_BUFFER, state.buffer);
-    gl.VertexAttribPointer(ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, stride,
+    gl.VertexAttribPointer(ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, stride,
                            (const void *)offsetof(ef_scene_vertex, x));
     gl.VertexAttribPointer(ATTRIBUTE_TEXTURE, 4, GL_FLOAT, GL_FALSE, stride,
                            (const void *)offsetof(ef_scene_vertex, u));
@@ -421,15 +406,17 @@ void ef_scene_gl_draw_world(const float matrix[16])
     gl.DisableVertexAttribArray(ATTRIBUTE_KIND);
 }
 
-void ef_scene_gl_draw_layer(enum ef_gl_layer layer)
+void ef_scene_gl_draw_layer(enum ef_gl_layer layer, const float matrix[16])
 {
     gl.UseProgram(layer == EF_GL_SCREEN ? state.screen : state.layer);
+    gl.UniformMatrix4fv(layer == EF_GL_SCREEN ? state.screen_matrix : state.layer_matrix, 1,
+                        GL_FALSE, matrix);
     if (layer != EF_GL_SCREEN)
         gl.Uniform1f(state.layer_key, layer == EF_GL_OVERLAY ? (float)EF_SCENE_KEY : -1.0f);
     gl.ActiveTexture(GL_TEXTURE0 + UNIT_LAYER);
     gl.BindTexture(GL_TEXTURE_2D, state.layers[layer]);
     gl.BindBuffer(GL_ARRAY_BUFFER, state.quad);
-    gl.VertexAttribPointer(ATTRIBUTE_POSITION, 3, GL_FLOAT, GL_FALSE, 0, NULL);
+    gl.VertexAttribPointer(ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, 0, NULL);
     gl.EnableVertexAttribArray(ATTRIBUTE_POSITION);
     gl.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }

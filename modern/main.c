@@ -22,7 +22,46 @@ static void print_usage(void)
          "  --software           start with the game's own renderer; Ctrl+F12\n"
          "                       switches at any time\n"
          "\n"
+         "View options:\n"
+         "  --vr                 show the game in an OpenXR headset; Ctrl+F11 makes the\n"
+         "                       direction you look in straight ahead\n"
+         "  --stereo             both eyes side by side in the window\n"
+         "  --eye-distance MM    instead of the headset's (0 = no depth)\n"
+         "  --overlay-distance M cockpit and HUD this many metres away (default:\n"
+         "                       infinitely far, which keeps the HUD on its targets)\n"
+         "  --head Y,P,R[,FOV]   test: a fixed head, degrees right, up, clockwise, and\n"
+         "                       the horizontal field of view\n"
+         "\n"
          "All options of ef2000-decomp work too:\n");
+}
+
+/* The number after the option at argv[*i], or exit. */
+static float number_argument(int argc, char **argv, int *i, float low, float high)
+{
+    char *end = NULL;
+    float value = *i + 1 < argc ? strtof(argv[*i + 1], &end) : 0;
+
+    if (!end || *end || end == argv[*i + 1] || !(value >= low && value <= high)) {
+        fprintf(stderr, "ef2000-modern: %s needs a number from %g to %g\n", argv[*i],
+                (double)low, (double)high);
+        exit(2);
+    }
+    ++*i;
+    return value;
+}
+
+static void head_argument(int argc, char **argv, int *i)
+{
+    ef_video_gl_options *o = &ef_video_gl;
+    char rest;
+    int count = *i + 1 < argc ? sscanf(argv[*i + 1], "%f,%f,%f,%f%c", &o->yaw, &o->pitch,
+                                       &o->roll, &o->field_of_view, &rest) : 0;
+
+    if (count < 3 || count > 4 || o->field_of_view < 0 || o->field_of_view > 170) {
+        fputs("ef2000-modern: --head needs YAW,PITCH,ROLL[,FOV]\n", stderr);
+        exit(2);
+    }
+    ++*i;
 }
 
 int main(int argc, char **argv)
@@ -40,13 +79,17 @@ int main(int argc, char **argv)
         } else if (strcmp(argv[i], "--software") == 0) {
             ef_video_gl.software = 1;
         } else if (strcmp(argv[i], "--msaa") == 0) {
-            char *end = NULL;
-            long samples = i + 1 < argc ? strtol(argv[++i], &end, 10) : -1;
-            if (!end || *end || end == argv[i] || samples < 0 || samples > 16) {
-                fputs("ef2000-modern: --msaa needs a number from 0 to 16\n", stderr);
-                return 2;
-            }
-            ef_video_gl.samples = (int)samples;
+            ef_video_gl.samples = (int)number_argument(argc, argv, &i, 0, 16);
+        } else if (strcmp(argv[i], "--vr") == 0) {
+            ef_video_gl.mode = EF_VIEW_HEADSET;
+        } else if (strcmp(argv[i], "--stereo") == 0) {
+            ef_video_gl.mode = EF_VIEW_STEREO;
+        } else if (strcmp(argv[i], "--eye-distance") == 0) {
+            ef_video_gl.eye_distance = number_argument(argc, argv, &i, 0, 100000) / 1000;
+        } else if (strcmp(argv[i], "--overlay-distance") == 0) {
+            ef_video_gl.overlay_distance = number_argument(argc, argv, &i, 0, 1000);
+        } else if (strcmp(argv[i], "--head") == 0) {
+            head_argument(argc, argv, &i);
         } else {
             if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
                 print_usage();
