@@ -9682,6 +9682,26 @@ ef_addr32 next_seeker_object(ef_addr32 object); /* 0x8be6c */
 /* Pages placed in the world (placed_pages.c). */
 void drop_oldest_placed_page(void); /* 0x80df8 */
 void draw_placed_pages(void); /* 0x80ec4 */
+/* Floating-point text conversion (float_text_hooks.c). */
+void install_float_text_hooks(void); /* 0xedba8 */
+void store_parsed_double(ef_addr32 text, ef_addr32 result); /* 0x10e6dd */
+/* Settings, sound lists and COMMS.CFG (setting_handlers.c). */
+uint32_t stick_is_near(int16_t value, int16_t tolerance); /* 0x1c548 */
+void allocate_effect_samples(void); /* 0x7ff60 */
+void add_effect_sample(void); /* 0x7ffc0 */
+void allocate_speech_samples(void); /* 0x81170 */
+void add_speech_sample(void); /* 0x811d0 */
+void apply_speech_setting(void); /* 0x826f0 */
+void apply_control_setting(void); /* 0x82710 */
+void apply_model_setting(void); /* 0x8280c */
+void apply_effects_setting(void); /* 0x82814 */
+void apply_music_setting(void); /* 0x8289c */
+void apply_joystick_setting(void); /* 0x828f8 */
+void apply_realism_setting(void); /* 0x82aa0 */
+void apply_joyscale_setting(void); /* 0x82bbc */
+void apply_vrhelmet_setting(void); /* 0x82c34 */
+void apply_serial_port_setting(void); /* 0xe0a48 */
+void add_network_segment(void); /* 0xec120 */
 /* Ejection (pilot_ejection.c). */
 int16_t claim_camera_chain_record(void); /* 0x972d4 */
 void unlink_camera_chain_record(int16_t index); /* 0x9731c */

@@ -122,6 +122,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001be6c	key_weapon_flight_view_1be6c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001be6c; flight key handler; docs/compiler-abi.md
 0x0001c0e8	slew_designator_by_keys			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0001c12c	slew_angles_by_keys	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0001c548	stick_is_near	AX:int16_t,DX:int16_t	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0001c570	key_rescale_clock_1c570			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001c570; flight key handler; docs/compiler-abi.md
 0x0001ece0	draw_designator_page	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0001ef34	apply_thermal_camera	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t,[ESP+4]:ef_addr32		ebx,esi,edi,ebp	4	Original entry and exit pushes; EAX scratch
@@ -129,11 +130,24 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00047efc	key_radio_menu_47efc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047efc; flight key handler; docs/compiler-abi.md
 0x00057110	send_aid_clock_packet_57110			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00057110; flight key handler; docs/compiler-abi.md
 0x00066130	update_seeker_target	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0007ff60	allocate_effect_samples			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0007ffc0	add_effect_sample			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00080410	project_trail_pair_80410	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00080410 (344 bytes); Clip and project the view positions of two effect records to screen coordinates; 1 when on screen
 0x00080568	draw_trail_segment_80568	EAX:ef_addr32,EDX:ef_addr32,BX:int16_t		ecx,esi,edi,ebp	0	Original 0x00080568 (545 bytes); Draw the speckled ribbon between two projected effect records through the 0x420950 pixel callback
 0x0008078c	draw_effect_trails_8078c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008078c (557 bytes); Shape-stream part handler (installed at 0x158f70): latch view positions of a page's effect records and draw ribbons to band neighbours
 0x00080df8	drop_oldest_placed_page			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00080ec4	draw_placed_pages			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00081170	allocate_speech_samples			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000811d0	add_speech_sample			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000826f0	apply_speech_setting			ebx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00082710	apply_control_setting			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008280c	apply_model_setting			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00082814	apply_effects_setting			ebx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x0008289c	apply_music_setting			ebx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000828f8	apply_joystick_setting			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00082aa0	apply_realism_setting			ebx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00082bbc	apply_joyscale_setting			ebx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00082c34	apply_vrhelmet_setting			ebx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00083758	draw_corner_top_left	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		ebx,ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00083794	draw_corner_top_right	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000837d0	draw_corner_bottom_left	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t		ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
@@ -164,7 +178,10 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000cea70	clip_point_pair_cea70	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x000cea70 (206 bytes); Clip a segment of two integer points against the enabled view planes at 0x15b798; AL 0 when outside
 0x000dbf24	env_day_flag_dbf24			ebx,ecx,edx,esi,edi,ebp	0	game type "day"; memory flag only; EAX preserved
 0x000dbf2c	env_unknown_game_type_dbf2c			ebx,ecx,edx,esi,edi,ebp	0	unknown game type; calls the message hook
+0x000e0a48	apply_serial_port_setting			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000e300f	format_buffer_putc_e300f	EAX:ef_addr32,EDX:uint32_t	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	Formatter sink from 0xe3022; EAX spec preserved, EDX old cursor
+0x000ec120	add_network_segment			ebx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000edba8	install_float_text_hooks			ebx,ecx,edx,esi,edi,ebp	0	Original pushes
 0x000ee22c	decode_soft_x87_next_ee22c	[ESP+4]:uint32_t,[ESP+60]:uint32_t			0	Interrupt callers restore GPRs. The decoder uses saved segments and EIP at +4..+0x3c, then tail-dispatches with live x87 operand registers; callers ee1b0 and ee21f.
 0x0003a3a8	draw_tactical_contact_display_3a3a8	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x231f2 passes the signed widget index.
 0x00046454	apply_unit_event_46454	AX:int16_t,DX:int16_t,BX:uint16_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		esi,edi,ebp	8	The dispatch wrapper and network record handler both pass two callee-cleaned dwords.
@@ -188,6 +205,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000b80ac	build_ferry_route_slots_b80ac	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32		esi,edi,ebp	12	0xb80ac..0xb850a ret 0xc; ferry route slots from a node path or the group planner
 0x000fedfc	plot_double_pixel_fedfc	[ESP+4]:uint32_t,[ESP+8]:int32_t,[ESP+12]:int32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000fedfc (52 bytes); Pixel callback: colour word in two screen rows at (x, y); RET 0xc
 0x000fee30	plot_pixel_fee30	[ESP+4]:uint32_t,[ESP+8]:int32_t,[ESP+12]:int32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000fee30 (38 bytes); Pixel callback: one screen byte at (x, y); RET 0xc
+0x0010e6dd	store_parsed_double	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original pushes
 0x00119be0	update_engine_thrust_119be0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00119be0 (813 bytes); EAX clobbered; engine spool, thrust and vectored thrust force/moments; square 0xb3fd0, pow 0xb3fec, cos/sin 0xb45a2/0xb45ac
 0x000e4340	save_flight_e4340			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e4340 (1034 bytes); EAX clobbered; saves the flight model into the record at 0x4330d9 (loader 0x7957c); checked sqrt 0xa4470
 0x0006c92c	update_lift_and_drag_6c92c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006c92c (814 bytes); EAX clobbered; AI lift demand, pitch-rate limits and drag
@@ -3567,7 +3585,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00108888	scanf_string_108888	EAX:uint32_t,EDX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00108888 (238 bytes); scanf %s: skip leading whitespace, then copy non-whitespace characters (bytes, or words with flag 0x20) and NUL-terminat; callers 1084d3@108655; docs/compiler-abi.md
 0x00108a17	scanf_set_108a17	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00108a17 (230 bytes); scanf %[...]: EBX points at the format cursor just past '['; build the (optionally '^'-negated) set, then copy matching ; callers 1084d3@108662; docs/compiler-abi.md
 0x00108ddb	scanf_integer_108ddb	EAX:ef_addr32,EDX:ef_addr32,EBX:int32_t,ECX:uint32_t	EAX:int32_t	esi,edi,ebp	0	Integer conversion through scanner callbacks, with width, radix and segment-aware destination semantics. Caller 0x108617 consumes EAX and treats EBX, ECX and EDX as scratch.
-0x00108afd	scanf_float_108afd	EAX:uint32_t,EDX:uint32_t	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00108afd (734 bytes); scanf floating-point conversion: skip whitespace, collect sign, integer digits, '.' fraction and e/E exponent into a loc; callers 1084d3@10864a; docs/compiler-abi.md
+0x00108afd	scanf_float_108afd	EAX:uint32_t,EDX:uint32_t	EAX:int32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00108afd (734 bytes); scanf floating-point conversion: skip whitespace, collect sign, integer digits, '.' fraction and e/E exponent into a loc; callers 1084d3@10864a; docs/compiler-abi.md
 0x001084d3	scanf_core_1084d3	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x001084d3 (545 bytes); scanf core: walk the format string (EDX) against the input stream object (EAX) with the va_list cursor in EBX, dispatchi; callers df248@df264; docs/compiler-abi.md
 0x000df248	sscanf_core_df248	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t	EAX:int32_t	ecx,esi,edi,ebp	0	The variadic wrapper at 0xdf26f saves EBX and EDX, which the scan engine may clobber.
 0x000df26f	sscanf_df26f	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:ef_addr32,[ESP+24]:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	24	Original 0x000df26f (33 bytes); sscanf(str, fmt, ...) (cdecl, variadic; all arguments on the stack).; callers 335c0@335df,33ee8@33f26,344bc@344fa; docs/compiler-abi.md

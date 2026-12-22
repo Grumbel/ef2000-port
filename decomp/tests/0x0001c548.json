@@ -1,0 +1,18 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x0001c548",
+  "function_size": 40,
+  "cases": [
+    {"name": "c0", "registers": {"eax": "0x5a5a0064", "edx": "0x1234000a"}, "memory": [{"address": "0x15ba78", "hex": "69000000"}]},
+    {"name": "c1", "registers": {"eax": "0x5a5a0064", "edx": "0x1234000a"}, "memory": [{"address": "0x15ba78", "hex": "6e000000"}]},
+    {"name": "c2", "registers": {"eax": "0x5a5a0064", "edx": "0x1234000a"}, "memory": [{"address": "0x15ba78", "hex": "6d000000"}]},
+    {"name": "c3", "registers": {"eax": "0x5a5a0064", "edx": "0x1234000a"}, "memory": [{"address": "0x15ba78", "hex": "5a000000"}]},
+    {"name": "c4", "registers": {"eax": "0x5a5a0064", "edx": "0x1234000a"}, "memory": [{"address": "0x15ba78", "hex": "5b000000"}]},
+    {"name": "c5", "registers": {"eax": "0x5a5aff9c", "edx": "0x1234fff7"}, "memory": [{"address": "0x15ba78", "hex": "9cffffff"}]},
+    {"name": "c6", "registers": {"eax": "0x5a5a7fff", "edx": "0x12347fff"}, "memory": [{"address": "0x15ba78", "hex": "fdff0000"}]},
+    {"name": "c7", "registers": {"eax": "0x5a5a7fff", "edx": "0x12347fff"}, "memory": [{"address": "0x15ba78", "hex": "feff0000"}]},
+    {"name": "c8", "registers": {"eax": "0x5a5a8000", "edx": "0x12340005"}, "memory": [{"address": "0x15ba78", "hex": "fc7fffff"}]},
+    {"name": "c9", "registers": {"eax": "0x5a5a0000", "edx": "0x12340000"}, "memory": [{"address": "0x15ba78", "hex": "00000000"}]}
+  ]
+}

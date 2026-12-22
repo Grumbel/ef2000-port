@@ -2366,3 +2366,30 @@ addr	size	type	name	evidence	notes
 0x001301ef	9	char[9]	g_designator_slave_text	841cc	SLAVE
 0x001301f8	9	char[9]	g_designator_track_text	841cc	TRACK
 0x00130201	13	char[13]	g_designator_offset_text	841cc	OFFSET TRACK
+0x00420960	1	uint8_t	g_chosen_control_mode	82710	CONTROL as configured
+0x001a5c0d	1	uint8_t	g_model_detail	8280c, 8273c	MODEL setting
+0x0015b7e5	1	int8_t	g_effects_detail	82814	1 with effects, -1 without
+0x00198432	2	int16_t	g_stick_saved_position	828f8	last field of the JOYSTICK setting
+0x0015ba78	4	int32_t	g_stick_position_y	1c548, flight_input_dispatch.c	polled axis compared with the saved position
+0x001fcba8	4	int32_t	g_stick_centre_x	828f8, leaf_helpers6.c	JOYSTICK setting
+0x001fcba4	4	int32_t	g_stick_centre_y	828f8, leaf_helpers6.c	JOYSTICK setting
+0x001fcba0	4	int32_t	g_rudder_setting_centre	828f8	JOYSTICK setting
+0x00420d90	2	int16_t	g_stick_dead_zone_x	828f8	2 % of the span
+0x00420d94	2	int16_t	g_stick_dead_zone_y	828f8	2 % of the span
+0x00198450	2	int16_t	g_throttle_axis_low	828f8, flight_input_dispatch.c	JOYSTICK setting
+0x00198448	2	int16_t	g_throttle_axis_high	828f8, flight_input_dispatch.c	JOYSTICK setting
+0x00198446	2	int16_t	g_rudder_axis_span	828f8, flight_input_dispatch.c	JOYSTICK setting
+0x0019844c	2	int16_t	g_rudder_axis_centre	828f8, flight_input_dispatch.c	JOYSTICK setting
+0x001a363e	1	uint8_t	g_realism_option_2	82aa0, 82b6c	second REALISM switch
+0x001a3636	1	uint8_t	g_realism_option_3	82aa0, 82b6c	third REALISM switch
+0x001a3639	1	uint8_t	g_realism_option_5	82aa0, 82b6c	fifth REALISM switch
+0x001a3641	1	uint8_t	g_realism_option_6	82aa0, 82b6c	sixth REALISM switch
+0x0015b7e6	1	uint8_t	g_realism_option_7	82aa0, 82b6c	seventh REALISM switch
+0x00464470	2	uint16_t	g_vrhelmet_mode	82c34, tactcom_prefix.c	VRHELMET mode within its kind
+0x001fcb50	80	char[80]	g_setting_text	12b370 table	text of the current EF2000.CFG line
+0x001f9084	4	uint32_t	g_effect_sample_total	7ff60	SfxNum
+0x001f9028	80	char[80]	g_effect_sample_line	7ffc0	SfxType line
+0x001fc9fc	4	uint32_t	g_speech_sample_total	81170	number of speech samples
+0x001fc9a8	80	char[80]	g_speech_sample_name	811d0	speech sample file
+0x00484665	1	uint8_t	g_network_segment_count	ec120, ece90	segments in COMMS.CFG
+0x0017d49c	4	ef_addr32	g_float_input_conversion	edba8, 108afd	scanf of floating point

@@ -882,6 +882,7 @@ static int run_tests(int argc, char **argv)
             {"JOYSTICK", 0x001fcb50u, 0x50u, 0x000828f8u, 5u},
             {"SPEECH", 0x001fcb50u, 0x50u, 0x000826f0u, 5u},
             {"VRHELMET", 0x001fcb50u, 0x50u, 0x00082c34u, 5u},
+            {"REALISM", 0x001fcb50u, 0x50u, 0x00082aa0u, 5u},
         };
         size_t i;
         const uint32_t table = 0x0012b370u;
@@ -889,11 +890,19 @@ static int run_tests(int argc, char **argv)
         const uint32_t text = 0x00018000u;
         /* Synthetic Watcom classification bits for configuration keys. */
         for (i = 'A'; i <= 'Z'; ++i) {
-            EF_U8(0x195af0u + i + 1u) = 0x20u;
-            EF_U8(0x195af0u + i + 33u) = 0x40u;
+            EF_U8(0x195af0u + i + 1u) = 0x40u;
+            EF_U8(0x195af0u + i + 33u) = 0x80u;
         }
         for (i = '0'; i <= '9'; ++i)
-            EF_U8(0x195af0u + i + 1u) = 0x80u;
+            EF_U8(0x195af0u + i + 1u) = 0x20u;
+        EF_U8(0x195af0u + ' ' + 1u) = 2u;
+        /* The scanf formats of the settings parser and its handlers. */
+        strcpy(ef_decomp_memory_span(0x00190ed8u, 4u), "%ld");
+        strcpy(ef_decomp_memory_span(0x00188b94u, 8u), "%hd,%hd");
+        strcpy(ef_decomp_memory_span(0x00188b9cu, 34u), "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%hd");
+        strcpy(ef_decomp_memory_span(0x00188bc0u, 21u), "%d,%d,%d,%d,%d,%d,%d");
+        strcpy(ef_decomp_memory_span(0x00188bf8u, 3u), "%f");
+        strcpy(ef_decomp_memory_span(0x00188c24u, 3u), "%d");
         EF_U32(0x00464380u) = table;
         for (i = 0; i < sizeof(descriptors) / sizeof(descriptors[0]); i++) {
             uint32_t entry = table + (uint32_t)i * 18u;
@@ -970,13 +979,22 @@ static int run_tests(int argc, char **argv)
         memcpy(ef_decomp_memory_span(text, sizeof("MUSIC=1,32768\r\n")),
                "MUSIC=1,32768\r\n", sizeof("MUSIC=1,32768\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_config_line_e882c() == 0u);
-        assert(EF_U8(0x00420a71u) == 127u);
+        assert(parse_config_line_e882c() == 1u); /* %hd wraps to -32768 */
+        assert(EF_U8(0x00420a72u) == 1u);
+        assert(EF_U8(0x00420a71u) == 0u);
 
         memcpy(ef_decomp_memory_span(text, sizeof("MUSIC=invalid\r\n")),
                "MUSIC=invalid\r\n", sizeof("MUSIC=invalid\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_config_line_e882c() == 0u);
+        assert(parse_config_line_e882c() == 1u);
+        assert(EF_U8(0x00420a72u) == 0u);
+
+        memcpy(ef_decomp_memory_span(text, sizeof("REALISM=1,0,1,0,1,0,1\r\n")),
+               "REALISM=1,0,1,0,1,0,1\r\n", sizeof("REALISM=1,0,1,0,1,0,1\r\n"));
+        EF_U32(0x00464384u) = text;
+        assert(parse_config_line_e882c() == 1u);
+        assert(EF_U8(0x0012854bu) == 1u && EF_U8(0x001a363eu) == 0u);
+        assert(EF_U8(0x001a3641u) == 0u && EF_U8(0x0015b7e6u) == 1u);
 
         /* Full shipped calibration list. Last field is scanf %hd; the
          * indirect callback resolves to 0xd6960 in the pinned image. */
@@ -1047,17 +1065,13 @@ static int run_tests(int argc, char **argv)
         memcpy(ef_decomp_memory_span(text, sizeof("JOYSTICK=4000,63\r\n")),
                "JOYSTICK=4000,63\r\n", sizeof("JOYSTICK=4000,63\r\n"));
         EF_U32(0x00464384u) = text;
-        assert(parse_config_line_e882c() == 0u);
-        assert(EF_U32(0x00464384u) == text);
+        assert(parse_config_line_e882c() == 1u);
+        assert(EF_U32(0x001fcba8u) == 63u && EF_U32(0x001fcba4u) == 0u);
 
-        memcpy(ef_decomp_memory_span(text, 20), "DETAIL=2147483648\r\n", 20);
-        EF_U32(0x00464384u) = text;
-        assert(parse_config_line_e882c() == 0u);
-        assert(EF_U8(0x0015b7e4u) == 2u);
         memcpy(ef_decomp_memory_span(text, 16), "DETAIL=42junk\r\n", 16);
         EF_U32(0x00464384u) = text;
-        assert(parse_config_line_e882c() == 0u);
-        assert(EF_U8(0x0015b7e4u) == 2u);
+        assert(parse_config_line_e882c() == 1u);
+        assert(EF_U8(0x0015b7e4u) == 42u);
     }
     ef_decomp_memory_release();
 

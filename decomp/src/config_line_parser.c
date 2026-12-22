@@ -79,10 +79,6 @@ static int cfg_text_char(uint8_t c)
 	return c != 0u && c != '\r' && c != ';';
 }
 
-#ifdef EF_DECOMP_NATIVE
-#include "../standalone/config_callbacks.h"
-#endif
-
 /* Look up WORD in the choice table of descriptor INDEX; the result
  * indexes the empty terminator when nothing matches. */
 static uint16_t cfg_find_choice(uint16_t index, ef_addr32 word)
@@ -211,27 +207,16 @@ uint8_t parse_config_line_e882c(void)
 			CFG_ERROR(0x00190e7cu, g_cfg_file_name, (uint32_t)g_cfg_line_number, key, word_addr);
 		g_cfg_routine = CFG_CHOICE_VALUE(index, n);
 		break;
-#ifdef EF_DECOMP_NATIVE
-	case CFG_DECIMAL:
-		if (!native_decimal_setting())
-			return 0u;
-		break;
-	case CFG_HEX:
-		if (!native_hex_setting())
-			return 0u;
-		break;
-#else
 	case CFG_DECIMAL:
 		if (guest_fn_df26f_x(g_cfg_cursor, 0x00190ed8u /* %ld */,
-		                     ef_guest_address(&g_cfg_value)) != 1)
+		                     &g_cfg_value) != 1)
 			CFG_ERROR(0x00190edcu, g_cfg_file_name, (uint32_t)g_cfg_line_number, key, g_cfg_cursor);
 		break;
 	case CFG_HEX:
 		if (guest_fn_df26f_x(g_cfg_cursor, 0x00190f30u /* %lx */,
-		                     ef_guest_address(&g_cfg_value)) != 1)
+		                     &g_cfg_value) != 1)
 			CFG_ERROR(0x00190f34u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key, g_cfg_cursor);
 		break;
-#endif
 	case CFG_TEXT:
 		if (CFG_SIZE(index) > 0x80u)
 			CFG_ERROR(0x00190f84u, g_cfg_file_name, (uint32_t)g_cfg_line_number, key);
@@ -333,25 +318,8 @@ uint8_t parse_config_line_e882c(void)
 	type = CFG_TYPE(index);
 	if (type >= CFG_TEXT && type <= CFG_LANG_TEXT)
 		g_cfg_text_length = (uint16_t)strlen_ds(text);
-#ifdef EF_DECOMP_NATIVE
-	if (CFG_NOTIFY(index) != 0u) {
-		switch (CFG_NOTIFY(index)) {
-		case 0x7ff60u: return allocate_sample_table(0);
-		case 0x81170u: return allocate_sample_table(1);
-		case 0x7ffc0u: return append_effect_sample(target);
-		case 0x811d0u: return append_speech_sample(target);
-		}
-		if (type == CFG_TEXT && native_text_callback_known(CFG_NOTIFY(index)))
-			return native_text_callback(CFG_NOTIFY(index));
-		if (type == CFG_DECIMAL && CFG_NOTIFY(index) == 0x82710u)
-			apply_control_setting_82710();
-		else
-			guest_callptr_eax_x(CFG_NOTIFY(index), CFG_ENTRY(index));
-	}
-#else
 	if (CFG_NOTIFY(index) != 0u)
 		guest_callptr_eax_x(CFG_NOTIFY(index), CFG_ENTRY(index));
-#endif
 	return 1u;
 }
 

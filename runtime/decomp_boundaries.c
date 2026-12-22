@@ -301,6 +301,7 @@ void guest_after_scalar_adjust(ef_addr32 record) { recalculate_object_temporaril
 void guest_fn_8fa58_x(ef_addr32 unit, ef_addr32 out, ef_addr32 out2) { (void)out2; convert_navigation_vector(unit, out); }
 void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed) { store_scaled_angles_88ddc(out, pitch, heading, speed); }
 int32_t guest_fn_40774(uint32_t a, uint32_t b) { (void)b; return clock_words_to_seconds(a); }
+double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent) { return scale_by_table_ebee4(0u, 0u, 0u, 0u, native_pair_double(low, high), exponent); }
 /* END GENERATED */
 
 /* 0xcc6c0, cdecl (SIZE, FMT, ...): allocate SIZE zeroed bytes (0xc3f70,

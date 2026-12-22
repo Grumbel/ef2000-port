@@ -1,0 +1,15 @@
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000e0a48",
+  "function_size": 28,
+  "cases": [
+    {"name": "v0", "memory": [{"address": "0x15f07f", "hex": "00"}]},
+    {"name": "v1", "memory": [{"address": "0x15f07f", "hex": "01"}]},
+    {"name": "v2", "memory": [{"address": "0x15f07f", "hex": "02"}]},
+    {"name": "v4", "memory": [{"address": "0x15f07f", "hex": "04"}]},
+    {"name": "v5", "memory": [{"address": "0x15f07f", "hex": "05"}]},
+    {"name": "v6", "memory": [{"address": "0x15f07f", "hex": "06"}]},
+    {"name": "v255", "memory": [{"address": "0x15f07f", "hex": "ff"}]}
+  ]
+}

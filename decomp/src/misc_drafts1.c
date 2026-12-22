@@ -22415,7 +22415,7 @@ finish:
                 if (buf[0] == 0x2du)
                     fix = 0u - fix;
             } else {
-                guest_callptr_eaxedx_x(EF_U32(0x0017d49cu), (uint32_t)(uintptr_t)buf, (uint32_t)(uintptr_t)dbl);
+                guest_callptr_eaxedx_x(g_float_input_conversion, ef_guest_address(buf), ef_guest_address(dbl));
             }
             flags = EF_U8(obj + 0x10u);
             dest = scanf_fetch_dest(flags, vap);

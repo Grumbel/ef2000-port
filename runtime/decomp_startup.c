@@ -2426,7 +2426,7 @@ void guest_fn_1048b4(uint32_t first, uint32_t last)
         stop_at_guest_boundary(0x1048b4u);
 }
 
-void guest_fn_82e40_w(void) { stop_at_guest_boundary(0x82e40u); }
+void guest_fn_82e40_w(void) { rewrite_status_file_82e40(); }
 void guest_fn_80120_w(void) { reset_menu_80120(); }
 void guest_fn_7fe8c_w(void) { ui_release_all_controls(); }
 void guest_fn_810d0_w(uint32_t a) { (void)set_control_mode_b((uint8_t)a); }
@@ -4968,6 +4968,9 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
             }
             /* The pinned image registers this priority-80 constructor
              * before main. A synthetic image may omit the CRT table. */
+            /* Synthetic test images have no initializer table. */
+            if (EF_U32(0x00195a98u) == 0x000edba8u)
+                install_float_text_hooks();
             if (EF_U32(0x00195ac2u) == 0xb3e48u && EF_U8(0x00195ac0u) != 2u) {
                 initializing_pool = 1;
                 init_stack_pool_b3e48();

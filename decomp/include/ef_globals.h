@@ -2164,6 +2164,40 @@ extern char g_designator_slave_text[9]; /* 0x001301ef */
 extern char g_designator_track_text[9]; /* 0x001301f8 */
 extern char g_designator_offset_text[13]; /* 0x00130201 */
 
+/* Floating-point text conversion (float_text_hooks.c). */
+extern ef_addr32 g_float_input_conversion; /* 0x0017d49c */
+
+/* Settings (setting_handlers.c). */
+extern ef_addr32 g_speech_sample_table; /* 0x001fca00 */
+extern uint8_t g_palette_flash_level; /* 0x001f88fa */
+extern uint32_t g_menu_name_values[4]; /* 0x0013577c */
+extern uint8_t g_chosen_control_mode; /* 0x00420960 */
+extern uint8_t g_model_detail; /* 0x001a5c0d */
+extern int8_t g_effects_detail; /* 0x0015b7e5 */
+extern int16_t g_stick_saved_position; /* 0x00198432 */
+extern int32_t g_stick_position_y; /* 0x0015ba78 */
+extern int32_t g_stick_centre_x; /* 0x001fcba8 */
+extern int32_t g_stick_centre_y; /* 0x001fcba4 */
+extern int32_t g_rudder_setting_centre; /* 0x001fcba0 */
+extern int16_t g_stick_dead_zone_x; /* 0x00420d90 */
+extern int16_t g_stick_dead_zone_y; /* 0x00420d94 */
+extern int16_t g_throttle_axis_low; /* 0x00198450 */
+extern int16_t g_throttle_axis_high; /* 0x00198448 */
+extern int16_t g_rudder_axis_span; /* 0x00198446 */
+extern int16_t g_rudder_axis_centre; /* 0x0019844c */
+extern uint8_t g_realism_option_2; /* 0x001a363e */
+extern uint8_t g_realism_option_3; /* 0x001a3636 */
+extern uint8_t g_realism_option_5; /* 0x001a3639 */
+extern uint8_t g_realism_option_6; /* 0x001a3641 */
+extern uint8_t g_realism_option_7; /* 0x0015b7e6 */
+extern uint16_t g_vrhelmet_mode; /* 0x00464470 */
+extern char g_setting_text[80]; /* 0x001fcb50 */
+extern uint32_t g_effect_sample_total; /* 0x001f9084 */
+extern char g_effect_sample_line[80]; /* 0x001f9028 */
+extern uint32_t g_speech_sample_total; /* 0x001fc9fc */
+extern char g_speech_sample_name[80]; /* 0x001fc9a8 */
+extern uint8_t g_network_segment_count; /* 0x00484665 */
+
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"
 #endif
