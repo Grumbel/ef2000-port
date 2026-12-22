@@ -21,7 +21,7 @@ static ef_addr32 grid_cell(uint32_t cell)
 
 static ef_addr32 tracked_cell(int16_t node)
 {
-	return grid_cell(EF_U8(g_external_grid_base + (int32_t)node * NODE_STRIDE + 1));
+	return grid_cell(EF_U8(g_ground_sites + (int32_t)node * NODE_STRIDE + 1));
 }
 
 /* Keep external node `node`'s track on a cell of `unit`'s side: drop the
@@ -37,7 +37,7 @@ void update_external_track_3a000(int16_t unit, int16_t node)
 	if (EF_U16(grid_cell((uint32_t)(int32_t)unit) + 0x15) != EF_U16(cell + 0x15))
 		return;
 	if (EF_U8(cell + 0x1a) != 3 || EF_U16(cell + 0x24) != (uint16_t)node || EF_U8(cell + 0x26) != 1) {
-		EF_U8(g_external_grid_base + (int32_t)node * NODE_STRIDE + 1) = NO_TRACK;
+		EF_U8(g_ground_sites + (int32_t)node * NODE_STRIDE + 1) = NO_TRACK;
 		return;
 	}
 

@@ -151,9 +151,9 @@ void step_player_unit_6c488(void)
 
 static double departure_pitch(double height)
 {
-    return (height * g_player_departure_pitch_height_factor *
-        g_player_departure_pitch_height_gain + g_player_departure_pitch_bias_degrees) *
-        g_player_departure_pitch_pi * g_player_departure_pitch_half_turn_scale;
+    return (height * g_ai_takeoff_pitch_height_factor *
+        g_ai_takeoff_pitch_height_gain + g_ai_takeoff_pitch_degrees) *
+        g_ai_takeoff_pi * g_ai_takeoff_half_turn_scale;
 }
 
 /* 0x712e8, 641 bytes. Hold the departure height until the speed threshold,
@@ -167,48 +167,48 @@ void update_player_departure_712e8(void)
             (int32_t)object->world_grid_row * (int32_t)sizeof(ef_world_grid_cell));
         volatile double heading = sub_entry_value_81ec(cell->heading_entry, cell->heading_subentry);
 
-        g_speed_demand = g_player_minimum_ground_speed_demand * g_player_departure_initial_demand_scale;
-        g_chase_bank_target = 0.0;
+        g_speed_demand = g_ai_minimum_speed * g_ai_takeoff_roll_speed_scale;
+        g_ai_bank_target = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
         object->flags |= 0x40u;
         compute_turn_rate_6eaf4(1.3);
-        g_chase_pitch = 0.0;
+        g_ai_pitch_target = 0.0;
         object = ef_guest_memory_ptr(g_current_object);
-        if (g_chase_forward_speed > g_player_minimum_ground_speed_demand) {
-            g_speed_demand = g_player_minimum_ground_speed_demand * g_player_departure_accelerated_demand_scale;
-            g_chase_pitch = departure_pitch(object->position[2]);
-            if (g_player_departure_reference_height * g_player_departure_release_height_scale >
+        if (g_ai_speed > g_ai_minimum_speed) {
+            g_speed_demand = g_ai_minimum_speed * g_ai_takeoff_climb_speed_scale;
+            g_ai_pitch_target = departure_pitch(object->position[2]);
+            if (g_ai_gear_height * g_ai_takeoff_release_scale >
                 object->position[2])
                 object->flight_state = 0;
         } else {
-            object->position[2] = g_player_departure_reference_height;
+            object->position[2] = g_ai_gear_height;
         }
         damp_chase_bank_6e8d8(2.5);
-        g_chase_heading = heading;
+        g_ai_heading_target = heading;
         store_scaled_angle_difference_6ebbc();
         return;
     }
 
-    g_chase_bank_target = 0.0;
+    g_ai_bank_target = 0.0;
     compute_turn_rate_6eaf4(1.3);
     object = ef_guest_memory_ptr(g_current_object);
-    g_chase_pitch = departure_pitch(object->position[2]);
+    g_ai_pitch_target = departure_pitch(object->position[2]);
     damp_chase_bank_6e8d8(2.5);
     object = ef_guest_memory_ptr(g_current_object);
     if ((object->flags & 0x40u) != 0 &&
-        g_player_departure_reference_height - g_player_departure_clearance > object->position[2] &&
+        g_ai_gear_height - g_ai_takeoff_clearance > object->position[2] &&
         (object->flags & 0x10u) == 0) {
         draw_object_entries_46168((uint32_t)g_current_unit_index, 0x5bu, 0u, 0u, 0u);
         object = ef_guest_memory_ptr(g_current_object);
         object->flags &= (uint8_t)~0x40u;
     }
-    if (!(object->position[2] >= g_player_departure_transition_height)) {
+    if (!(object->position[2] >= g_ai_takeoff_transition_height)) {
         transition_indexed_object_state(g_current_unit_index, 1u);
-        g_speed_demand = g_chase_grid_distance;
+        g_speed_demand = g_ai_cruise_speed;
 
         object = ef_guest_memory_ptr(g_current_object);
         if ((object->class_code == 0x20u || object->class_code == 0x21u) &&
-            g_tactical_action_enabled != 0) {
+            g_flight_world_active != 0) {
             run_page_text_9e508(object->tactical_text_page, 0x29u);
             object = ef_guest_memory_ptr(g_current_object);
             if (g_network_game != 0 &&
@@ -266,7 +266,7 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x46u, 0u, 0u, 0u);
             selected = g_watched_unit;
             if (selected == linked->parent_identifier && linked->state == 0x0e &&
-                !(g_gauge_fraction >= g_linked_unit_transition_gauge))
+                !(g_engine_power >= g_linked_unit_transition_gauge))
                 transition_indexed_object_state(selected, 1u);
         }
 

@@ -9,7 +9,6 @@
 #include "ef_mem.h"
 
 #define UNKNOWN_FTYPE_TEXT 0x00183344u /* "MakeGroup() - Unknown ftype in formation %d %d" */
-#define WORLD_LAYOUTS EF_U8(0x00125847u)
 #define GROUP_SIZE 0x45u
 #define MAX_MEMBERS 10
 
@@ -148,7 +147,7 @@ uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int
 	int16_t i;
 
 	index = take_table_record_3730c();
-	group = g_external_grid_base + (uint32_t)((int32_t)(int16_t)index * (int32_t)GROUP_SIZE);
+	group = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * (int32_t)GROUP_SIZE);
 	if (group == 0u)
 		return index;
 	EF_U8(group + GR_SPAWNED) = 1;
@@ -184,7 +183,7 @@ uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int
 		obj = lookup_scene_node(EF_S16(group + GR_MEMBERS + (uint32_t)i * 2u));
 		if (obj == 0u)
 			continue;
-		if (WORLD_LAYOUTS != 0u)
+		if (g_flight_world_active != 0u)
 			EF_U16(obj + OB_NAME) = (uint16_t)call_9de08_9ddfc(SITE_NAME((uint8_t)site));
 		entry = FORMATION((int16_t)formation, i);
 		EF_U16(obj + OB_GROUP_INDEX) = (uint16_t)index;

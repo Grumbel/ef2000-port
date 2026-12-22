@@ -63,7 +63,7 @@ void toggle_hint_flag_18118(void)
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
     if (unit == 0 || g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0
-        || g_aid_reference_override != 0 || g_scene_selection_inhibited != 0 || g_player_on_ground != 0)
+        || g_player_lost != 0 || g_scene_selection_inhibited != 0 || g_player_on_ground != 0)
         return;
     if (EF_U8(unit + 0x197u) > 0x32 || EF_U8(unit + 0x195u) >= 0x64)
         return;
@@ -146,15 +146,15 @@ void update_camera_state_6bd88(void)
 
     EF_U32(0x001f7130u) = EF_U32(unit + 0x61u);
     EF_U32(0x001f7134u) = EF_U32(unit + 0x65u);
-    if (1.0 < g_chase_forward_speed) {
-        g_chase_turn_limit = (g_pursuit_prediction_divisor + g_pursuit_skill_weight) * EF_F64(0x001863fcu) / g_chase_forward_speed;
+    if (1.0 < g_ai_speed) {
+        g_ai_pitch_rate_limit = (g_pursuit_prediction_divisor + g_pursuit_skill_weight) * EF_F64(0x001863fcu) / g_ai_speed;
     } else {
         EF_U32(0x001f7138u) = 0;
         EF_U32(0x001f713cu) = 0;
     }
     EF_U32(0x001f7050u) = 0;
     EF_U32(0x001f7054u) = 0x3ff00000u;
-    g_turn_limit_low = -g_chase_turn_limit * EF_F64(0x00186404u);
+    g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * EF_F64(0x00186404u);
     update_drag_terms_6c2a4();
     if (EF_U8(g_current_object + 0x18du) == 0)
         update_player_target_6bee8();

@@ -31,7 +31,6 @@
 
 #define NO_SLOT              0xffu
 #define DEFAULT_NAME         0x0018a8d0u  /* 9 bytes */
-#define CAMPAIGN_ACTIVE      EF_U8(0x00125847u)
 #define CLASS_FLAGS(class)   EF_U8(0x001285a3u + (uint32_t)(class) * 0xe5u)
 #define CLASS_PENDING        0x20u
 
@@ -143,7 +142,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     EF_U32(unit + UNIT_NAME_ENTRY) = find_named_entry_81354(key);
     EF_U8(unit + UNIT_CLASS) = EF_U8(unit_type(type) + TYPE_CLASS);
     EF_U16(unit + UNIT_FLAG) = flag;
-    if (CAMPAIGN_ACTIVE != 0u) {
+    if (g_flight_world_active != 0u) {
         EF_U16(unit + UNIT_PAGE) = (uint16_t)lookup_record_value(EF_U8(unit + UNIT_CLASS));
         select_page_9e3f8((uint32_t)(int32_t)EF_S16(unit + UNIT_PAGE));
         if (EF_U8(unit + UNIT_CLASS) == 0x20u)
@@ -164,7 +163,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     EF_U8(unit + 0x16cu) = EF_U8(unit_type(type) + TYPE_PLACEMENT);
     place_unit(unit, type);
     init_weapon_slots_8ca24(unit, (uint32_t)(int32_t)type);
-    if (CAMPAIGN_ACTIVE != 0u)
+    if (g_flight_world_active != 0u)
         notify_record_action_8c988(unit);
 
     EF_U16(unit + 0x146u) = NO_SLOT;
@@ -191,14 +190,14 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     reset_object_limit(slot);
     EF_U8(unit + 0x1d7u) = (uint8_t)first_nonignored_activity_slot(slot);
 
-    if (CAMPAIGN_ACTIVE != 0u && EF_U8(unit + UNIT_CLASS) == 0u)
+    if (g_flight_world_active != 0u && EF_U8(unit + UNIT_CLASS) == 0u)
         clear_named_references_8ef38(unit);
     if (CLASS_FLAGS(EF_U8(unit + UNIT_CLASS)) != 0u)
         EF_U8(unit + 0x25u) = (uint8_t)((EF_U8(unit + 0x25u) & 0xafu) | CLASS_PENDING);
     else
         EF_U8(unit + 0x25u) &= (uint8_t)~CLASS_PENDING;
     EF_U16(unit + UNIT_ORDER) = order;
-    if (CAMPAIGN_ACTIVE != 0u) {
+    if (g_flight_world_active != 0u) {
         update_ui_record_from_template(EF_S16(unit + UNIT_PAGE), unit + 0x20du);
         EF_U32(unit + 0x230u) = select_slot_8c930(EF_S16(unit + UNIT_PAGE));
     }

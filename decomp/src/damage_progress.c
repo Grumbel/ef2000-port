@@ -67,7 +67,7 @@ void progress_damage_74fb4(int16_t slot)
     aircraft = lookup_filtered_indexed_object(slot);
     if (aircraft == 0u)
         return;
-    g_player_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(FRAME_DAMAGE_SCALE);
+    g_ai_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(FRAME_DAMAGE_SCALE);
     if (slot == g_watched_unit &&
         random_below(200 / (int32_t)g_simulation_tick_step) == 1) {
         worsen(aircraft + OBJ_LEFT_ENGINE, g_left_engine_running, 2, 0);
@@ -83,7 +83,7 @@ void progress_damage_74fb4(int16_t slot)
         if (EF_U8(aircraft + OBJ_FUEL_LEAK) != 0u && is_nonzero_double(aircraft + OBJ_FUEL)) {
             leak = (uint8_t)(EF_U8(aircraft + OBJ_FUEL_LEAK) + 2u);
             EF_F64(aircraft + OBJ_FUEL) =
-                EF_F64(aircraft + OBJ_FUEL) - (double)(int16_t)leak * g_player_frame_seconds;
+                EF_F64(aircraft + OBJ_FUEL) - (double)(int16_t)leak * g_ai_frame_seconds;
             EF_U8(aircraft + OBJ_FUEL_LEAK) = leak;
         }
         if ((EF_U8(aircraft + OBJ_LEFT_ENGINE) >= DESTROYED ||

@@ -30,7 +30,7 @@ uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
 /* 0x37c0c, 86 bytes. Return the helper result for the offset between a table point and a position (ST0). */
 double report_point_offset_37c0c(ef_addr32 position, int16_t index)
 {
-    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833b0u);
     double a = (double)EF_S32(entry + 0xfu) * scale;
     double b = (double)EF_S32(entry + 7u) * scale;
@@ -42,7 +42,7 @@ double report_point_offset_37c0c(ef_addr32 position, int16_t index)
 uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
 {
     double v[3];
-    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833b8u);
     double d;
 
@@ -57,7 +57,7 @@ uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
 uint8_t point_near_player_37cdc(int16_t index)
 {
     double v[3];
-    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833c8u);
     double d;
 
@@ -72,7 +72,7 @@ uint8_t point_near_player_37cdc(int16_t index)
 uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
 {
     double v[3];
-    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833d8u);
     double d;
 
@@ -87,7 +87,7 @@ uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
 uint8_t point_not_far_from_player_37e00(int16_t index)
 {
     double v[3];
-    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833e8u);
     double d;
 

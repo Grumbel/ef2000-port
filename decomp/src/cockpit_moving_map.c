@@ -32,11 +32,11 @@ static int32_t truncate_map_value(double value)
 
 static void draw_map_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1)
 {
-    g_tactical_pending_line.color = 15;
-    g_tactical_pending_line.x0 = x0;
-    g_tactical_pending_line.y0 = y0;
-    g_tactical_pending_line.x1 = x1;
-    g_tactical_pending_line.y1 = y1;
+    g_line_request.color = 15;
+    g_line_request.x0 = x0;
+    g_line_request.y0 = y0;
+    g_line_request.x1 = x1;
+    g_line_request.y1 = y1;
     forward_record_cf78c();
 }
 

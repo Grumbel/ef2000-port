@@ -31,7 +31,7 @@ void apply_params_message_566b4(ef_addr32 message)
     g_hit_z = EF_U16(message + 9u);
     g_runtime_residual_x = EF_U16(message + 0xbu);
     g_runtime_residual_y = EF_U16(message + 0xdu);
-    g_runtime_coordinate_latch = EF_U8(message + 0xfu);
+    g_hit_on_mapped_object = EF_U8(message + 0xfu);
     g_hit_weapon = EF_U8(message + 0x10u);
     if ((uint16_t)g_local_player == EF_U16(object + 0x18u))
         dispatch_scene_node_event((int16_t)EF_U16(message + 1u), (int16_t)EF_U16(message + 0x10u), EF_U8(message + 3u));

@@ -80,7 +80,7 @@ uint8_t grid_is_visible_from_reference(int16_t cell)
 
     result = (uint8_t)(grid_reference_distance_matches(cell) != 0);
     if (g_network_game != 0) {
-        for (i = 0; i < g_external_grid_count; ++i) {
+        for (i = 0; i < g_network_player_count; ++i) {
             if (grid_external_distance_matches(cell, (uint8_t)i) != 0) result = 1;
         }
     }

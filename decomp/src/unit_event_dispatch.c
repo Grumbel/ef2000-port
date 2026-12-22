@@ -73,7 +73,7 @@ void dispatch_unit_event_46254(uint32_t source_in, int32_t target_in, uint32_t k
 
     if ((uint16_t)object_uses_secondary_grid(source) == (uint16_t)g_watched_unit &&
         kind_notifies_player(kind) && message_allowed(kind))
-        g_watched_unit_alert = 1;
+        g_time_skip_blocked = 1;
     if (source == g_watched_unit &&
         (EF_U8(g_group_table + (uint32_t)((int32_t)g_active_group * (int32_t)GRID_CELL_SIZE) + GRID_CELL_PLAYER) == 1 ||
          kind_notifies_player(kind)) &&
@@ -149,7 +149,7 @@ static void mark_event_alert(ef_addr32 obj, uint16_t kind)
 {
     if (obj != 0 && grid_is_current_or_external(object_grid_index(obj)) &&
         kind_notifies_player((int16_t)kind) && message_allowed((int16_t)kind))
-        g_watched_unit_alert = 1;
+        g_time_skip_blocked = 1;
 }
 
 static void send_changed_event(int16_t source, int16_t target, uint16_t kind)
@@ -244,9 +244,9 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         EF_U8(dst + 0x13fu) = (uint8_t)arg;
         if (g_active_group != object_grid_index(dst)) {
             draw_object_entries_46168(target, 10, 0, 0, 0);
-        } else if (g_unit_event_entry_delay == 0) {
+        } else if (g_roster_draw_cooldown == 0) {
             draw_object_entries_46168(target, 10, 0, 0, 0);
-            g_unit_event_entry_delay = 5000;
+            g_roster_draw_cooldown = 5000;
         }
         break;
     case 0x73:

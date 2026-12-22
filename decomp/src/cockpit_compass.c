@@ -22,11 +22,11 @@ static int32_t cosine_word(uint32_t angle)
 
 static void compass_line(uint32_t colour, int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 {
-    g_tactical_pending_line.color = (uint16_t)colour;
-    g_tactical_pending_line.x0 = (int16_t)x0;
-    g_tactical_pending_line.y0 = (int16_t)y0;
-    g_tactical_pending_line.x1 = (int16_t)x1;
-    g_tactical_pending_line.y1 = (int16_t)y1;
+    g_line_request.color = (uint16_t)colour;
+    g_line_request.x0 = (int16_t)x0;
+    g_line_request.y0 = (int16_t)y0;
+    g_line_request.x1 = (int16_t)x1;
+    g_line_request.y1 = (int16_t)y1;
     forward_record_cf78c();
 }
 

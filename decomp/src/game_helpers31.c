@@ -48,7 +48,7 @@ void fire_idle_action_1851c(void)
 {
     if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0)
         return;
-    if (g_aid_reference_override != 0)
+    if (g_player_lost != 0)
         return;
     if (g_drag_chute_fitted != 1 || g_drag_chute_open != 1)
         return;
@@ -161,7 +161,7 @@ void tick_countdown_47fbc(void)
 {
     if ((device_state_is_4(0x0b) & 0xffu) != 0)
         return;
-    if (g_control_damping == 0)
+    if (g_time_accelerated == 0)
         g_message_timer = (uint16_t)(g_message_timer - g_simulation_tick_step);
     else
         g_message_timer = (uint16_t)(g_message_timer - (uint16_t)((int32_t)g_simulation_tick_step / 3));

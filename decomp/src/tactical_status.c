@@ -9,7 +9,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define VIEW_TABLE          0x00128170u /* +0 x, +2 right edge, +6 y (words) */
-#define SHOW_GUIDED_STORES  0x00122886u
 
 #define STORE_RECORD_SIZE   0x91u
 #define STORE_NAME          0x0012bc6cu /* name pointer */
@@ -94,7 +93,7 @@ void draw_tactical_status_5aa64(uint8_t marker)
 
     store = station_store(object, (int8_t)EF_U8(object + OBJECT_STATION));
     if (store != -1 && EF_U8(STORE_GUIDANCE + STORE_RECORD_SIZE * (uint32_t)store) == 2
-        && EF_U8(SHOW_GUIDED_STORES) == 0)
+        && g_radar_page_enabled == 0)
         return;
     if (draw_marker != 0)
         draw_range_marker_5df08();

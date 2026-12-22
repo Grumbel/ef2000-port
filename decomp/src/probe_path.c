@@ -8,17 +8,11 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define PROBE_ACTIVE EF_U16(0x0020f194u)
 
 /* View position (dwords, 1/256 of the probe's fixed point) and angles. */
 
 /* The probe's unit record and its fields. */
 #define PROBE 0x0020f1a0u
-#define PROBE_X EF_S32(0x0020f1a0u)
-#define PROBE_Y EF_S32(0x0020f1a4u)
-#define PROBE_Z EF_S32(0x0020f1a8u)
-#define PROBE_UPDATE EF_U32(0x0020f1dcu)
-#define PROBE_UPDATE_FLAG EF_U8(0x0020f22fu)
 
 /* The terrain line query in progress. */
 #define QUERY_WORDS 0x00420930u /* from x, y, z, to x, y, z as words */
@@ -31,9 +25,9 @@
 
 static void project_probe(ef_addr32 out)
 {
-	if (!project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(PROBE_Z >> 8),
-	                                        (uint32_t)(int32_t)(int16_t)(PROBE_Y >> 8),
-	                                        (uint32_t)(int32_t)(int16_t)(PROBE_X >> 8), out)) {
+	if (!project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(g_preview_record.y >> 8),
+	                                        (uint32_t)(int32_t)(int16_t)(g_preview_record.altitude >> 8),
+	                                        (uint32_t)(int32_t)(int16_t)(g_preview_record.x >> 8), out)) {
 		EF_U16(out) = NO_POINT;
 		EF_U16(out + 2u) = NO_POINT;
 	}
@@ -72,7 +66,7 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 	result = -1;
 	EF_U16(out) = NO_POINT;
 	EF_U16(out + 2u) = NO_POINT;
-	PROBE_ACTIVE = 1u;
+	g_preview_initializing = 1u;
 	object = lookup_filtered_indexed_object(g_watched_unit);
 	if (object == 0u)
 		return result;
@@ -92,15 +86,15 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 	hit = 0;
 	count = (uint16_t)((int32_t)steps * 5);
 	for (;;) {
-		x = PROBE_X >> 8;
-		y = PROBE_Y >> 8;
-		z = PROBE_Z >> 8;
+		x = g_preview_record.x >> 8;
+		y = g_preview_record.altitude >> 8;
+		z = g_preview_record.y >> 8;
 		if (count == 0u)
 			break;
-		if (PROBE_UPDATE != 0u) {
-			PROBE_UPDATE_FLAG = 0;
+		if (g_preview_record.step != 0) {
+			g_preview_approach_phase = 0;
 			if (ui_record_current_is_active(PROBE) != 0u)
-				guest_callptr_eax_x(PROBE_UPDATE, PROBE);
+				guest_callptr_eax_x((ef_addr32)g_preview_record.step, PROBE);
 		}
 		if (!hit) {
 			g_projectile_new_x = (uint32_t)x;
@@ -108,16 +102,16 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 			g_projectile_new_z = (uint32_t)z;
 			g_projectile_segment[0] = (uint16_t)x;
 			EF_U16(QUERY_WORDS + 2u) = (uint16_t)y;
-			g_projectile_old_x = (uint32_t)(PROBE_X >> 8);
+			g_projectile_old_x = (uint32_t)(g_preview_record.x >> 8);
 			EF_U16(QUERY_WORDS + 4u) = (uint16_t)z;
-			g_projectile_old_y = (uint32_t)(PROBE_Y >> 8);
-			g_projectile_old_z = (uint32_t)(PROBE_Z >> 8);
+			g_projectile_old_y = (uint32_t)(g_preview_record.altitude >> 8);
+			g_projectile_old_z = (uint32_t)(g_preview_record.y >> 8);
 			EF_U16(QUERY_WORDS + 6u) = (uint16_t)(uint32_t)g_projectile_old_x;
 			EF_U16(QUERY_WORDS + 8u) = (uint16_t)(uint32_t)g_projectile_old_y;
 			EF_U16(QUERY_WORDS + 10u) = (uint16_t)(uint32_t)g_projectile_old_z;
 			if (lookup_plane_cell_7ae88(0u, g_projectile_old_x, 0u, g_projectile_old_z) != 0u)
 				hit = 1;
-			if (lookup_plane_cell_7af60(0u, PROBE_X >> 8, 0u, PROBE_Z >> 8) != 0u) {
+			if (lookup_plane_cell_7af60(0u, g_preview_record.x >> 8, 0u, g_preview_record.y >> 8) != 0u) {
 				if (draw_marker_line_7b7d8() != 0u) {
 					g_preview_record.x = (uint32_t)g_cursor_target_x << 8;
 					g_preview_record.altitude = (uint32_t)g_cursor_target_y << 8;
@@ -127,7 +121,7 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 			}
 			if (hit) {
 				project_probe(out);
-				result = probe_distance(PROBE_X >> 8, PROBE_Y >> 8, PROBE_Z >> 8);
+				result = probe_distance(g_preview_record.x >> 8, g_preview_record.altitude >> 8, g_preview_record.y >> 8);
 			}
 		}
 		count--;

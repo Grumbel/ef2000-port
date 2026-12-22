@@ -30,7 +30,7 @@ uint32_t find_text_in_buffer_e0b10(ef_addr32 text)
 /* 0x3a268, 94 bytes. Return 1 when the cell found for the 69-byte record's coordinates (dwords at +7/+0xf divided by 2048) differs from the record's expected cell (word +0x1d). */
 uint32_t cell_changed_3a268(uint32_t index)
 {
-    uint32_t rec = g_external_grid_base + (uint32_t)((int32_t)(int16_t)index * 69);
+    uint32_t rec = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * 69);
     int16_t pt[2];
     uint32_t cell;
     pt[0] = (int16_t)((int32_t)EF_S32(rec + 0xfu) / 2048);

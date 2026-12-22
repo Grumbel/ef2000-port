@@ -55,9 +55,9 @@ void refresh_owner_entries_544f8(void)
 {
     uint8_t i;
 
-    if (g_external_grid_count == 0)
+    if (g_network_player_count == 0)
         return;
-    for (i = 0; i < g_external_grid_count; i++) {
+    for (i = 0; i < g_network_player_count; i++) {
         ef_addr32 entry = 0x001a5c2eu + (uint32_t)i * 0x1bu;
         ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 2u));
 

@@ -240,8 +240,8 @@ uint32_t find_entry_11770(uint32_t a, uint32_t b, uint32_t c)
 
     if (g_campaign_ended != 0)
         return 1;
-    for (i = 0; (int32_t)i < (int32_t)g_record_pool_active_count; i++) {
-        ef_addr32 entry = g_active_record_pool + (uint32_t)((int32_t)i * 0x36);
+    for (i = 0; (int32_t)i < (int32_t)g_combat_result_count; i++) {
+        ef_addr32 entry = g_combat_results + (uint32_t)((int32_t)i * 0x36);
 
         if (EF_U16(entry + 0x16u) == (uint16_t)a && EF_U16(entry + 0x18u) == (uint16_t)b &&
             EF_U16(entry + 0x1au) == (uint16_t)c && EF_S16(entry + 0xcu) == 1)
@@ -253,7 +253,7 @@ uint32_t find_entry_11770(uint32_t a, uint32_t b, uint32_t c)
 /* 0x17538, 95 bytes. Take one charge from the first of the ten word slots that has one. */
 uint32_t take_charge_17538(int16_t index)
 {
-    ef_addr32 slot = g_external_grid_base + (uint32_t)((int32_t)index * 69) + 0x28u;
+    ef_addr32 slot = g_ground_sites + (uint32_t)((int32_t)index * 69) + 0x28u;
     uint32_t i;
 
     for (i = 0; i < 10; i++, slot += 2u) {
@@ -453,7 +453,7 @@ int32_t count_live_38674(int16_t index)
 
     if (index >= g_map_row_count)
         return 0;
-    slot = g_external_grid_base + (uint32_t)((int32_t)index * 69) + 0x28u;
+    slot = g_ground_sites + (uint32_t)((int32_t)index * 69) + 0x28u;
     for (i = 0; i < 10; i++, slot += 2u) {
         uint16_t id = EF_U16(slot);
         ef_addr32 object;
@@ -470,7 +470,7 @@ int32_t count_live_38674(int16_t index)
 /* 0x386f8, 80 bytes. Position of the entry's node in its list. */
 uint32_t node_position_386f8(int16_t index)
 {
-    ef_addr32 entry = g_external_grid_base + (uint32_t)((int32_t)index * 69);
+    ef_addr32 entry = g_ground_sites + (uint32_t)((int32_t)index * 69);
     ef_addr32 node = EF_U32(0x0019f5b0u + (uint32_t)((int32_t)EF_S16(entry + 0x16u) * 4));
     uint32_t position = 0;
 

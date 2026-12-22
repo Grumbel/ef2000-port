@@ -7,7 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define LOAD_FROM_FILE 0x125847u     /* byte */
 #define CONFIG_NAME 0x125828u        /* string */
 
 #define GROUP_COUNT 0x1a53c2u        /* word, records in GROUP_LIST */
@@ -97,7 +96,7 @@ void setup_mission_world_49228(void)
 
 	g_sim_scenario_texture = 0;
 	reset_pair_counter();
-	if (EF_U8(LOAD_FROM_FILE) != 0 && (g_frontend_connection_mode != 3
+	if (g_flight_world_active != 0 && (g_frontend_connection_mode != 3
 	    || (g_custom_player_mode == 1 && g_local_player != 0))) {
 		set_handler_9854c();
 		if (g_frontend_connection_mode != 3) {
@@ -132,7 +131,7 @@ void setup_mission_world_49228(void)
 		load_data_file_f6a8(GROUP_COUNT, ef_guest_address(&groups), ef_guest_address(&base_count),
 			ef_guest_address(&bases), ef_guest_address(&header0), ef_guest_address(&header1),
 			ef_guest_address(&header2), ef_guest_address(&header3), path_addr);
-		g_active_record_pool = alloc_record_pool_b0138(ef_guest_address(&groups), 0x1379a8u);
+		g_combat_results = alloc_record_pool_b0138(ef_guest_address(&groups), 0x1379a8u);
 		g_campaign_hour = (uint16_t)header1;
 		g_campaign_minute = (uint16_t)header2;
 		if (g_frontend_connection_mode == 2) {
@@ -147,7 +146,7 @@ void setup_mission_world_49228(void)
 		}
 		translate_bytes_cabb0(0x134d8au, 0x13474au);
 	} else {
-		if (EF_U8(LOAD_FROM_FILE) != 0)
+		if (g_flight_world_active != 0)
 			set_handler_9854c();
 		else
 			install_allocator_hooks();
@@ -255,9 +254,9 @@ void setup_mission_world_49228(void)
 			g_player_unit = mission_start_cell();
 			g_watched_group = g_local_player;
 		} else {
-			if (EF_U8(LOAD_FROM_FILE) != 0 && mode == 3) {
+			if (g_flight_world_active != 0 && mode == 3) {
 				rebuild_group_tables_49bdc(groups);
-				if (g_device_event_mode != 0)
+				if (g_network_host != 0)
 					rebuild_word_map_49e00();
 			}
 			g_watched_group = (uint16_t)g_match_group_ids[0];
@@ -269,12 +268,12 @@ void setup_mission_world_49228(void)
 			EF_U8(0x19bc02u) = 1;
 			g_watched_unit = NO_ID;
 		}
-		g_external_grid_marked_count = 1;
+		g_network_players_ready = 1;
 	} else {
 		g_player_unit = mission_start_cell();
-		g_external_grid_count = 1;
+		g_network_player_count = 1;
 		configure_scene_feature((int16_t)g_player_unit);
-		g_external_grid_marked_count = 1;
+		g_network_players_ready = 1;
 		if (g_frontend_connection_mode == 3) {
 			rebuild_group_tables_49bdc(groups);
 			g_watched_group = EF_U16(SIDE_ID + (uint32_t)g_player_mission_flight * 2u);
@@ -296,7 +295,7 @@ void setup_mission_world_49228(void)
 		EF_U32(rec + 23u) = 0;
 		EF_U8(rec + 2u) = 0;
 	}
-	if (EF_U8(LOAD_FROM_FILE) != 0)
+	if (g_flight_world_active != 0)
 		collect_marked_objects_7775c();
 	if (g_network_game != 0) {
 		poll_device_ready_a42c4();

@@ -13,7 +13,7 @@ static ef_world_grid_cell *grid_row(int16_t cell)
 
 static ef_external_grid_node *external_node(int16_t index)
 {
-    return (ef_external_grid_node *)((uint8_t *)ef_guest_memory_ptr(g_external_grid_base)
+    return (ef_external_grid_node *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites)
                                      + (int32_t)index * 0x45);
 }
 

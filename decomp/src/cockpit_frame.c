@@ -102,14 +102,14 @@ void update_cockpit_frame(void)
         send_chat_line_56ccc();
     watched = lookup_filtered_indexed_object(g_watched_unit);
     if (watched == 0u) {
-        g_aid_slow_clock = 0;
+        g_time_acceleration_on = 0;
         return;
     }
 
     get_standard_info_6460();
     prepare_cockpit_geometry();
-    if (g_cockpit_alert_enabled != 0u) {
-        if (g_cockpit_alternate_geometry == 0u)
+    if (g_radar_page_enabled != 0u) {
+        if (g_radar_surface_mode == 0u)
             update_flight_62454();
         else
             refresh_all_624f4();

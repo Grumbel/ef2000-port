@@ -45,8 +45,8 @@ static long double store_heading(double *heading, long double bearing)
 
 static double bank_for_heading(void)
 {
-    return atan2_b4620(sin_b45ac(g_chase_heading_delta * g_pursuit_half_heading) *
-                       g_chase_turn_limit * g_chase_forward_speed, 9.81);
+    return atan2_b4620(sin_b45ac(g_ai_heading_error * g_pursuit_half_heading) *
+                       g_ai_pitch_rate_limit * g_ai_speed, 9.81);
 }
 
 static void follow_heading(ef_addr32 target)
@@ -54,24 +54,24 @@ static void follow_heading(ef_addr32 target)
     if (pursuit_relation()->maneuver_enabled == 1)
         pursuit_relation()->maneuver = 0;
 
-    if (!(abs_double_b427c(g_chase_heading_delta) >= g_pursuit_heading_limit))
-        g_chase_bank_target = bank_for_heading();
+    if (!(abs_double_b427c(g_ai_heading_error) >= g_pursuit_heading_limit))
+        g_ai_bank_target = bank_for_heading();
     else
-        g_chase_bank_target = 0.0 >= g_chase_heading_delta ?
-            -g_chase_bank_limit : g_chase_bank_limit;
+        g_ai_bank_target = 0.0 >= g_ai_heading_error ?
+            -g_ai_bank_limit : g_ai_bank_limit;
 
     if (g_pursuit_vertical_angle >= g_pursuit_demand_angle)
-        g_chase_bank_angle = (g_pursuit_vertical_angle * g_pursuit_maneuver_state *
-                              g_pursuit_demand_scale * g_chase_turn_limit) -
+        g_ai_pitch_rate_demand = (g_pursuit_vertical_angle * g_pursuit_maneuver_state *
+                              g_pursuit_demand_scale * g_ai_pitch_rate_limit) -
                              (g_body_rate_q * g_pursuit_bias_scale);
     else
-        g_chase_bank_angle = g_chase_turn_limit;
+        g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
 
     if (!record_mode_is_four(pursuit_object_type()) &&
         object_kind_is_eligible(pursuit_object_type()) &&
         !(g_pursuit_relative_turn >= g_pursuit_match_roll_limit)) {
         const ef_motion_object *tracked = ef_guest_memory_ptr(target);
-        g_chase_bank_target = tracked->roll_angle;
+        g_ai_bank_target = tracked->roll_angle;
     }
 }
 
@@ -80,24 +80,24 @@ static void apply_maneuver(void)
     if (pursuit_relation()->maneuver == 0)
         pursuit_relation()->maneuver = (uint16_t)half_word_9c960() % 5;
 
-    g_chase_bank_angle = g_chase_turn_limit;
+    g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
     switch (pursuit_relation()->maneuver) {
     case 1:
-        g_chase_bank_target = 0.0;
+        g_ai_bank_target = 0.0;
         break;
     case 2:
-        g_chase_bank_target = 0.0;
-        g_chase_bank_angle = -g_chase_turn_limit * g_pursuit_negative_bank_scale;
+        g_ai_bank_target = 0.0;
+        g_ai_pitch_rate_demand = -g_ai_pitch_rate_limit * g_pursuit_negative_bank_scale;
         break;
     case 3:
-        g_chase_bank_target = -g_chase_bank_limit;
+        g_ai_bank_target = -g_ai_bank_limit;
         break;
     case 4:
-        g_chase_bank_target = g_chase_bank_limit;
+        g_ai_bank_target = g_ai_bank_limit;
         break;
     default:
-        g_chase_bank_target = 0.0 >= g_chase_heading_delta ?
-            -g_chase_bank_limit : g_chase_bank_limit;
+        g_ai_bank_target = 0.0 >= g_ai_heading_error ?
+            -g_ai_bank_limit : g_ai_bank_limit;
         break;
     }
     if ((uint16_t)half_word_9c960() % (300 / g_simulation_tick_step) == 0)
@@ -107,30 +107,30 @@ static void apply_maneuver(void)
 static void settle_pursuit_bank(void)
 {
     ef_motion_object *obj = pursuit_object();
-    volatile double lower = -g_chase_turn_limit * g_pursuit_negative_bank_scale;
+    volatile double lower = -g_ai_pitch_rate_limit * g_pursuit_negative_bank_scale;
 
-    if (g_chase_bank_angle > g_chase_turn_limit)
-        g_chase_bank_angle = g_chase_turn_limit;
-    if (!(g_chase_bank_angle >= lower))
-        g_chase_bank_angle = lower;
-    g_chase_bank_angle = (1.0 - g_pursuit_skill_weight) * g_chase_bank_angle;
+    if (g_ai_pitch_rate_demand > g_ai_pitch_rate_limit)
+        g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
+    if (!(g_ai_pitch_rate_demand >= lower))
+        g_ai_pitch_rate_demand = lower;
+    g_ai_pitch_rate_demand = (1.0 - g_pursuit_skill_weight) * g_ai_pitch_rate_demand;
 
-    if (!(g_pursuit_ground_height + g_pursuit_ground_margin +
-          (g_chase_forward_speed * g_pursuit_prediction_scale / g_pursuit_prediction_divisor) *
+    if (!(g_ai_ground_ahead + g_pursuit_ground_margin +
+          (g_ai_speed * g_pursuit_prediction_scale / g_pursuit_prediction_divisor) *
           sin_b45ac(obj->minimum_pitch) >= obj->position[2])) {
-        g_chase_bank_angle = g_chase_turn_limit;
+        g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
         pursuit_relation()->maneuver = 0;
-        g_chase_bank_target = 0.0;
-    } else if (!(g_pursuit_ground_height + g_pursuit_deep_margin >= obj->position[2])) {
+        g_ai_bank_target = 0.0;
+    } else if (!(g_ai_ground_ahead + g_pursuit_deep_margin >= obj->position[2])) {
         if (terrain_pitch_limit_82478(g_current_unit_index, -50.0) > obj->minimum_pitch) {
-            g_chase_bank_angle = g_chase_turn_limit;
-            g_chase_bank_target = 0.0;
+            g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
+            g_ai_bank_target = 0.0;
             pursuit_relation()->maneuver = 0;
         }
-    } else if (!(g_pursuit_ground_height + g_pursuit_shallow_margin >= obj->position[2])) {
-        g_chase_bank_angle = g_chase_turn_limit;
+    } else if (!(g_ai_ground_ahead + g_pursuit_shallow_margin >= obj->position[2])) {
+        g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
         pursuit_relation()->maneuver = 0;
-        g_chase_bank_target = 0.0;
+        g_ai_bank_target = 0.0;
     }
 }
 
@@ -142,7 +142,7 @@ void update_pursuit_controls(void)
     volatile double ratio;
     double displacement_x, displacement_y;
 
-    if (g_chase_forward_speed < 1.0)
+    if (g_ai_speed < 1.0)
         return;
     if (!register_view_target_2479c(g_current_unit_index,
                                     (int16_t)pursuit_relation()->active_slot, 1))
@@ -157,30 +157,30 @@ void update_pursuit_controls(void)
     obj = pursuit_object();
     displacement_x = g_pursuit_target_x - obj->position[0];
     displacement_y = g_pursuit_target_y - obj->position[1];
-    g_chase_heading_delta = wrap_angle_b42f0(
-        store_heading(&g_chase_heading, atan2_b4620(displacement_y, displacement_x)) -
-        g_chase_heading_reference);
+    g_ai_heading_error = wrap_angle_b42f0(
+        store_heading(&g_ai_heading_target, atan2_b4620(displacement_y, displacement_x)) -
+        g_ai_heading);
 
     ratio = 1.0;
-    if (g_chase_air_density > g_pursuit_minimum_density && !(0.0 >= g_chase_forward_speed))
-        ratio = (g_chase_lift * g_pursuit_lift_scale * g_pursuit_gravity) /
-                (g_chase_air_density * g_chase_forward_speed * g_chase_forward_speed *
-                 g_chase_mass_scale * g_chase_area_scale);
+    if (g_ai_air_density > g_pursuit_minimum_density && !(0.0 >= g_ai_speed))
+        ratio = (g_ai_mass * g_pursuit_lift_scale * g_pursuit_gravity) /
+                (g_ai_air_density * g_ai_speed * g_ai_speed *
+                 g_ai_wing_area * g_ai_max_lift_coefficient);
 
     if (!(abs_double_b427c(ratio) < 1.0)) {
-        g_chase_bank_limit = 1.2550662651132;
-        g_chase_bank_target = bank_for_heading();
-        g_chase_bank_angle = g_chase_turn_limit;
-        if (!(g_chase_forward_speed >= g_player_minimum_ground_speed_demand))
-            g_chase_bank_target = 0.0 >= pursuit_object()->minimum_pitch ?
-                -g_chase_bank_limit : g_chase_bank_limit;
+        g_ai_bank_limit = 1.2550662651132;
+        g_ai_bank_target = bank_for_heading();
+        g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
+        if (!(g_ai_speed >= g_ai_minimum_speed))
+            g_ai_bank_target = 0.0 >= pursuit_object()->minimum_pitch ?
+                -g_ai_bank_limit : g_ai_bank_limit;
     } else {
         if (!record_mode_is_four(pursuit_object_type()) &&
             object_kind_is_eligible(pursuit_object_type()))
-            g_chase_bank_limit = acos_neg_e7df4(ratio) * g_pursuit_eligible_bank_scale;
+            g_ai_bank_limit = acos_neg_e7df4(ratio) * g_pursuit_eligible_bank_scale;
         else
-            g_chase_bank_limit = acos_neg_e7df4(ratio) * g_pursuit_other_bank_scale;
-        g_chase_turn_limit = (1.0 - ratio) * g_chase_turn_limit;
+            g_ai_bank_limit = acos_neg_e7df4(ratio) * g_pursuit_other_bank_scale;
+        g_ai_pitch_rate_limit = (1.0 - ratio) * g_ai_pitch_rate_limit;
 
         if (in_maneuver_state() &&
             !(abs_double_b427c(pursuit_object()->minimum_pitch) >= g_pursuit_maneuver_pitch_limit) &&

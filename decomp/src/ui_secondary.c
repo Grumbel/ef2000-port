@@ -76,7 +76,7 @@ void recalculate_object_temporarily(ef_addr32 object)
     uint8_t saved = *(uint8_t *)ef_guest_memory_ptr(object + 0x5a);
     *(uint8_t *)ef_guest_memory_ptr(object + 0x5a) = 1;
     g_ui_active_record_scan_latch = 0;
-    if (g_tactical_action_enabled) {
+    if (g_flight_world_active) {
         int32_t index = (int32_t)read32(object + 0x2c) >> 16;
         notify_tactical_action(index, 4);
     }

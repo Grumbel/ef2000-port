@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define GROUP_STRIDE 0xcau
-#define SITE_TABLE 0x001a14f8u
 #define SITE_STRIDE 0x45u
 #define RANGE_SCALE_TRACK 0x00184716u
 #define RANGE_SCALE_SITE 0x0018470eu
@@ -73,7 +72,7 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
             bearing = grid_distance_to_point(position, EF_S16(object_group(object) + 0x24u));
         } else {
             height = scale_to_byte_4600c(
-                (double)EF_S32(EF_U32(SITE_TABLE) + (int32_t)index * SITE_STRIDE + 0x0bu) *
+                (double)EF_S32(g_ground_sites + (int32_t)index * SITE_STRIDE + 0x0bu) *
                 EF_F64(HEIGHT_SCALE_SITE));
             range = store_integer(truncate_9d72c(
                 scaled_pair_distance_37bc8(position, EF_S16(object_group(object) + 0x24u)) *

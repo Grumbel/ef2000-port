@@ -19,10 +19,10 @@ uint8_t code_if_one_to_four(uint8_t code)
 /* 0xcbf00, 30 bytes. Release dword 0x1379c8 through 0xcc768 when set, then clear it. */
 void release_pointer_1379c8(void)
 {
-    uint32_t pointer = g_campaign_saved_sides;
+    uint32_t pointer = g_side_relations;
     if (pointer != 0)
         guest_fn_cc768(pointer);
-    g_campaign_saved_sides = 0;
+    g_side_relations = 0;
 }
 
 /* 0xcc164, 36 bytes. In list EBX node number AL, set byte [dword +0xc + DL]

@@ -14,10 +14,8 @@
 
 /* Nonzero when the airbase layouts come from the world data; otherwise
  * every airbase gets the default layout. */
-#define WORLD_LAYOUTS EF_U8(0x00125847u)
 
 /* The ground records, 0x45 bytes each, with their scene node. */
-#define GROUND_RECORDS EF_U32(0x001a14f8u)
 #define GROUND_RECORD_SIZE 0x45u
 #define GROUND_NODE 0x28u /* word */
 #define NODE_LAYOUT 0x20u /* word, the layout key */
@@ -113,7 +111,7 @@ static uint16_t layout_key(ef_addr32 base, int16_t x, int16_t y)
 	record = (int16_t)find_record_at_cell_37b44(y, x);
 	if (record == NO_RECORD)
 		return key;
-	node = lookup_scene_node(EF_S16(GROUND_RECORDS + (uint32_t)((int32_t)record * (int32_t)GROUND_RECORD_SIZE) +
+	node = lookup_scene_node(EF_S16(g_ground_sites + (uint32_t)((int32_t)record * (int32_t)GROUND_RECORD_SIZE) +
 	                             GROUND_NODE));
 	if (node != 0u)
 		key = EF_U16(node + NODE_LAYOUT);
@@ -265,7 +263,7 @@ void load_airbase_8748(ef_addr32 data, ef_addr32 pos, uint8_t owner, int16_t sid
 	EF_S32(base + BASE_X) = EF_S16(pos);
 	EF_S32(base + BASE_Y) = EF_S16(pos + 2u);
 
-	if (WORLD_LAYOUTS != 0u) {
+	if (g_flight_world_active != 0u) {
 		key = layout_key(base, EF_S16(pos), EF_S16(pos + 2u));
 		load_runways(base, key);
 		load_taxiways(base, key);

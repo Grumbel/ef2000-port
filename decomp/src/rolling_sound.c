@@ -79,9 +79,6 @@ void update_rolling_sound_7f850(ef_addr32 unit)
 
 #define VIEW_SAMPLE 0x12b080u        /* dword, sample playing on voice 10 */
 #define VIEW_AUDIBLE 0x12b078u       /* byte, source is audible outside */
-#define VIEW_CHASE_UNIT 0x1a8236u    /* word, 0xff = none */
-#define VIEW_CHASE_B 0x1a8210u       /* dword, record */
-#define REPLAY_ACTIVE 0x196fe8u      /* byte */
 #define SOUND_BANK 0x1f9078u
 #define FLAG_SOUND_1B 0x1f909bu      /* byte, 0 off, 1 started, 2 running */
 #define FLAG_SOUND_D 0x1f9096u       /* byte */
@@ -177,13 +174,13 @@ void update_view_sound_7ef14(void)
 	case 0x2d:
 	case 0x2e:
 	case 0x48:
-		if (EF_S16(VIEW_CHASE_UNIT) != 0xff)
-			unit = lookup_filtered_indexed_object(EF_S16(VIEW_CHASE_UNIT));
+		if (g_shown_target_unit != 0xff)
+			unit = lookup_filtered_indexed_object(g_shown_target_unit);
 		else if (g_tactical_selected_object != 0) {
 			if (EF_U16(g_tactical_selected_object + 0x1au) == 0)
 				unit = g_tactical_selected_object;
-		} else if (EF_U32(VIEW_CHASE_B) != 0 && EF_U16(EF_U32(VIEW_CHASE_B) + 0x1au) == 0)
-			unit = EF_U32(VIEW_CHASE_B);
+		} else if (g_tactical_cursor_lock != 0 && EF_U16(g_tactical_cursor_lock + 0x1au) == 0)
+			unit = g_tactical_cursor_lock;
 		view_unit_source(unit, &sample);
 		EF_U8(VIEW_AUDIBLE) = 0;
 		break;
@@ -215,7 +212,7 @@ void update_view_sound_7ef14(void)
 		}
 		break;
 	default:
-		if (EF_U8(REPLAY_ACTIVE) != 1) {
+		if (g_aid_active != 1) {
 			unit = view_unit_source(lookup_filtered_indexed_object(g_watched_unit), &sample);
 			view_set_audible_outside();
 			break;

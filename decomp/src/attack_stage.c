@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define RANGE EF_F64(0x001f70a0u)         /* range to the target */
 
 /* Object record fields. */
 #define OBJECT_FLAGS 0x24u
@@ -79,7 +78,7 @@ void run_attack_stage_25c98(uint8_t side)
         break;
     case 2:
         select_view_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
-        g_speed_demand = (RANGE * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
+        g_speed_demand = (g_ai_target_range * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
         EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
         EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
         if (!(EF_F64(g_current_object + OBJECT_CLOSING) > 0.01))
@@ -91,21 +90,21 @@ void run_attack_stage_25c98(uint8_t side)
         break;
     case 3:
         g_pursuit_skill_weight = guest_fn_dcb96_x(-distance_2d_b415c(g_current_object + OBJECT_POSITION, 0x001f7020u) * 0.0025);
-        g_chase_heading = EF_F64(g_current_object + OBJECT_HEADING);
+        g_ai_heading_target = EF_F64(g_current_object + OBJECT_HEADING);
         if (side == 1u)
-            g_chase_heading += 0.6283185307200001;
+            g_ai_heading_target += 0.6283185307200001;
         if (side == 0u)
-            g_chase_heading += -0.6283185307200001;
-        g_chase_heading = wrap_angle_b42f0(g_chase_heading);
+            g_ai_heading_target += -0.6283185307200001;
+        g_ai_heading_target = wrap_angle_b42f0(g_ai_heading_target);
         EF_U32(0x001f7088u) = EF_U32(0x001f7030u);
         EF_U32(0x001f708cu) = EF_U32(0x001f7034u);
-        limit = g_pursuit_ground_height + -200.0;
-        if (g_target_route_height > limit)
-            g_target_route_height = limit;
-        g_chase_shake = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
-        if (0.0 > g_chase_shake)
-            g_chase_shake = 3.0;
-        update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, RANGE);
+        limit = g_ai_ground_ahead + -200.0;
+        if (g_ai_height_target > limit)
+            g_ai_height_target = limit;
+        g_ai_turn_gain = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
+        if (0.0 > g_ai_turn_gain)
+            g_ai_turn_gain = 3.0;
+        update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
         guest_fn_24f24_x();
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();

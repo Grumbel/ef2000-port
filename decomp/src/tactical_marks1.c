@@ -13,7 +13,7 @@ void draw_diamond_5d48c(uint32_t x, uint32_t y)
 {
     int32_t s = (int16_t)(uint16_t)((uint32_t)(uint16_t)g_mode_limit_second << g_tactical_display_mode);
     int32_t cx = (int16_t)x, cy = (int16_t)y;
-    uint32_t colour = g_tactical_marker_code;
+    uint32_t colour = g_hud_colour;
     draw_tactical_line(cy - s, cx, cy, cx - s, colour);
     draw_tactical_line(cy, cx + s, cy - s, cx, colour);
     draw_tactical_line(cy + s, cx, cy, cx + s, colour);
@@ -356,7 +356,7 @@ uint32_t draw_trail_5c8e0(ef_addr32 out)
         uint32_t ent = 0x001fd098u + (uint32_t)((int32_t)pos * 12);
         flag = (uint8_t)guest_fn_15c0ea_x(EF_U32(ent + 8u) << 8, EF_U32(ent + 4u) << 8, EF_U32(ent) << 8, (uint32_t)(uintptr_t)&cur);
         if ((uint16_t)left != g_probe_flight_time && flag != 0u && prev_flag != 0u)
-            draw_tactical_line((int16_t)(cur >> 16), (int16_t)cur, (int16_t)(prev >> 16), (int16_t)prev, g_tactical_marker_code);
+            draw_tactical_line((int16_t)(cur >> 16), (int16_t)cur, (int16_t)(prev >> 16), (int16_t)prev, g_hud_colour);
         prev = cur;
         pos = (int16_t)(pos - step);
         left = (int16_t)(left - step);

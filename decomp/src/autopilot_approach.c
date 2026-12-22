@@ -24,13 +24,9 @@
 
 #define CELL_ENTRY_INDEX 0x5f
 
-#define TOUCHDOWN_Z 0x1284fcu     /* -3.9 */
-#define LOW_MARGIN 0x12847cu      /* 5.0 */
 #define TARGET_Z 0x1868b9u        /* -60.0 */
 #define CLIMB_GAIN 0x1868c1u      /* 0.15 */
 #define FINAL_DISTANCE 0x1868c9u  /* 10.0 */
-#define CLIMB_DEMAND 0x1f6f68u
-#define ALONG_TRACK 0x1f70a0u
 #define SPEED_DEMAND 0x1f7100u
 
 #define APPROACH_FINAL 3
@@ -51,11 +47,11 @@ void update_approach_710a4(void)
 	double heading;
 
 	if ((EF_U8(self + OBJ_FLAGS) & OBJ_FLAG_LOW) == 0 &&
-	    !(EF_F64(TOUCHDOWN_Z) - EF_F64(LOW_MARGIN) > EF_F64(self + OBJ_Z)))
+	    !(g_ai_gear_height - g_ai_takeoff_clearance > EF_F64(self + OBJ_Z)))
 		EF_U8(self + OBJ_FLAGS) |= OBJ_FLAG_LOW;
 
 	self = g_current_object;
-	if (EF_F64(self + OBJ_Z) > EF_F64(TOUCHDOWN_Z) && 1.0 > guest_fn_b427c_x(EF_F64(self + OBJ_VZ))) {
+	if (EF_F64(self + OBJ_Z) > g_ai_gear_height && 1.0 > guest_fn_b427c_x(EF_F64(self + OBJ_VZ))) {
 		EF_U8(g_current_object + OBJ_TOUCHDOWN) = 1;
 		transition_indexed_object_state(CURRENT_UNIT_INDEX, UNIT_STATE_LANDED);
 	}
@@ -66,13 +62,13 @@ void update_approach_710a4(void)
 	steer_onto_line_70914(ef_guest_address(point), heading);
 
 	self = g_current_object;
-	EF_F64(CLIMB_DEMAND) = (EF_F64(TARGET_Z) - EF_F64(self + OBJ_Z)) * EF_F64(CLIMB_GAIN);
-	if (!(EF_F64(ALONG_TRACK) >= EF_F64(FINAL_DISTANCE)))
+	g_ai_climb_rate_demand = (EF_F64(TARGET_Z) - EF_F64(self + OBJ_Z)) * EF_F64(CLIMB_GAIN);
+	if (!(g_ai_target_range >= EF_F64(FINAL_DISTANCE)))
 		EF_U8(self + OBJ_PHASE) = APPROACH_FINAL;
 	self = g_current_object;
 	if (EF_U8(self + OBJ_PHASE) == APPROACH_FINAL) {
 		EF_U32(SPEED_DEMAND) = 0;
 		EF_U32(SPEED_DEMAND + 4) = 0;
-		EF_F64(CLIMB_DEMAND) = -EF_F64(self + OBJ_Z) * EF_F64(CLIMB_GAIN);
+		g_ai_climb_rate_demand = -EF_F64(self + OBJ_Z) * EF_F64(CLIMB_GAIN);
 	}
 }

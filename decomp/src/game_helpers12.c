@@ -29,7 +29,7 @@ static void put_params(uint8_t *bytes, uint32_t offset)
     put16(bytes, offset + 4, (uint16_t)g_hit_z);
     put16(bytes, offset + 6, (uint16_t)g_runtime_residual_x);
     put16(bytes, offset + 8, (uint16_t)g_runtime_residual_y);
-    bytes[offset + 10] = g_runtime_coordinate_latch;
+    bytes[offset + 10] = g_hit_on_mapped_object;
 }
 
 /* 0x54688, 53 bytes. Mark the unit as pending (0xfe) and send command 0x0d. */
@@ -139,7 +139,7 @@ void send_object_params_55e1c(int16_t object_id, uint8_t kind, uint16_t extra)
     put16(bytes, 9, (uint16_t)g_hit_z);
     put16(bytes, 0xb, (uint16_t)g_runtime_residual_x);
     put16(bytes, 0xd, (uint16_t)g_runtime_residual_y);
-    bytes[0xf] = g_runtime_coordinate_latch;
+    bytes[0xf] = g_hit_on_mapped_object;
     put16(bytes, 0x10, extra);
     emit_command_packet(bytes, sizeof(bytes));
 }

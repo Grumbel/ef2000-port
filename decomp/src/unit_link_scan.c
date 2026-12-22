@@ -63,7 +63,7 @@ void scan_unit_contact_links_73500(int16_t index)
             ++unit->slot;
             break;
         }
-        if (g_unit_link_notice_enabled == 1)
+        if (g_ai_link_mode == 1)
             dispatch_unit_event_46254((uint32_t)(int32_t)index, unit->candidate, 0x80, 0, 0, 0);
         unit->links[unit->slot] = unit->candidate;
         if (unit->kind == 1 || unit->kind == 3 || unit->kind == 4)

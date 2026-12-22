@@ -132,7 +132,7 @@ int32_t fill_completion_events_d290(void)
             call_completion_error(g_gui_error_hook,
                                   ef_guest_address(g_too_many_completion_events));
         }
-        row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_external_grid_base) +
+        row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
                                              index * 0x45);
         if (command_code_is_group_1b(row->command) != 0) {
             int32_t scaled_x = row->raw_x >> 11;
@@ -155,7 +155,7 @@ int32_t fill_completion_events_d290(void)
             entry->scaled_b = scaled_z;
             entry->scaled_c = 0x190 - (row->raw_y >> 11);
             entry->tag = (uint16_t)node_position_386f8((int16_t)index);
-            row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_external_grid_base) +
+            row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
                                                  index * 0x45);
             entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
             entries[cursor] = (uint8_t)(row->present != 0);

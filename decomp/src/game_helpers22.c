@@ -34,7 +34,7 @@ void build_path_8fd70(ef_addr32 buffer, ef_addr32 first, ef_addr32 second, ef_ad
 void draw_chain_97464(void)
 {
     EF_U32(0x00132b20u) = 0x3e000000u;
-    if (g_page_value_updates_enabled != 0) {
+    if (g_animation_step_due != 0) {
         int32_t index = g_camera_chain_head;
 
         while (index != -1) {

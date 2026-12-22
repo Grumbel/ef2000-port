@@ -93,7 +93,7 @@ static ef_addr32 range_gate(ef_addr32 pc, ef_addr32 gate, int inside)
 	EF_U16(gate + 2u) = EF_U16(pc + 4u);
 	EF_U16(gate) = EF_U16(pc + 6u);
 	pc += 6u;
-	if (g_page_value_updates_enabled != 0u && (PAGE_FLAGS & 0x10u) == 0u) {
+	if (g_animation_step_due != 0u && (PAGE_FLAGS & 0x10u) == 0u) {
 		int32_t distance;
 		int32_t range;
 

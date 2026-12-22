@@ -14,7 +14,7 @@ void shutdown_menu_session_34d94(void)
 
     g_session_activity_flag = 0;
     if (g_comms_initialized != 0) {
-        if (g_device_event_mode != 0)
+        if (g_network_host != 0)
             run_progress_delay_34d50();
         shutdown_device_a3da0();
     }

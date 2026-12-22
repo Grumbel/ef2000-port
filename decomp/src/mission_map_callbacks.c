@@ -16,7 +16,7 @@ void mp_cycle_map_4c610(void)
     uint16_t mode = g_map_marker_labels_shown;
 
     g_map_markers_changed = 1u;
-    g_target_list_changed = 1u;
+    g_planner_map_changed = 1u;
     g_map_marker_labels_shown = (uint16_t)(1u - mode);
 }
 
@@ -36,10 +36,10 @@ void mp_zoom_in_map_4bc40(ef_addr32 widget)
 /* The widget arrives in EAX, but neither this body nor mpMapSelect reads it. */
 void mp_redraw_map_4bec0(void)
 {
-    if (g_target_list_changed || EF_U8(0x1a559eu)) {
+    if (g_planner_map_changed || EF_U8(0x1a559eu)) {
         draw_active_marker_e5088();
         mp_map_select_4bef0();
-        g_target_list_changed = 0u;
+        g_planner_map_changed = 0u;
     }
 }
 
@@ -57,7 +57,7 @@ static void increment_three_way_flag(uint32_t address)
     uint8_t value = EF_U8(address);
 
     g_map_markers_changed = 1u;
-    g_target_list_changed = 1u;
+    g_planner_map_changed = 1u;
     value = (uint8_t)(value + 1u);
     EF_U8(address) = value;
     if (value == 3u)
@@ -106,7 +106,7 @@ void mp_clear_wp_route_4dae8(void)
 void mp_redraw_wp_heights_4e768(void)
 {
     uint32_t i;
-    g_target_list_changed = 1u;
+    g_planner_map_changed = 1u;
     for (i = 1u; i < 25u; ++i) {
         EF_U8(0x1a5672u + i) = 0x11u;
         EF_U32(0x1a560au + i * 4u) = 1000u;

@@ -11,8 +11,6 @@
 #define EF_S8(a) (*(int8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define NO_OBJECT 0xff
-#define PLAYER_OBJECT 0x001f71c4u
-#define TAKEOVER_STATE 0x00198444u
 #define GROUP_SIZE 0xcau
 #define SLOT_TABLE 0x001a5c30u
 #define SLOT_SIZE 27u
@@ -69,15 +67,15 @@ void take_control_8f644(int16_t object)
         }
         g_watched_unit = NO_OBJECT;
         g_active_group = NO_OBJECT;
-        EF_U16(TAKEOVER_STATE) = 0u;
-        EF_U32(PLAYER_OBJECT) = lookup_filtered_indexed_object(NO_OBJECT);
+        g_takeover_pending = 0u;
+        g_player_object = lookup_filtered_indexed_object(NO_OBJECT);
         reset_working_state_e76c8();
         return;
     }
     aircraft = lookup_filtered_indexed_object(object);
     if (aircraft == 0u || (EF_U8(aircraft + OBJ_FLAGS) & OBJ_DEAD) != 0u)
         return;
-    if (EF_S16(TAKEOVER_STATE) == 1) {
+    if (g_takeover_pending == 1) {
         if ((EF_S16(aircraft + OBJ_OWNER) != NO_OBJECT &&
              EF_U16(aircraft + OBJ_OWNER) != (uint16_t)g_local_player) ||
             led_by_other_player(group_record(aircraft), object)) {
@@ -87,7 +85,7 @@ void take_control_8f644(int16_t object)
             return;
         }
     }
-    EF_U16(TAKEOVER_STATE) = 0u;
+    g_takeover_pending = 0u;
     previous = lookup_filtered_indexed_object(g_watched_unit);
     if (previous != 0u)
         EF_U16(previous + OBJ_OWNER) = NO_OBJECT;
@@ -116,7 +114,7 @@ void take_control_8f644(int16_t object)
     g_drag_chute_released = 0u;
     EF_U32(ROLL_DEMAND) = 0u;
     EF_U32(ROLL_DEMAND + 4u) = 0u;
-    EF_U32(PLAYER_OBJECT) = lookup_filtered_indexed_object(g_watched_unit);
+    g_player_object = lookup_filtered_indexed_object(g_watched_unit);
     EF_U8(aircraft + OBJ_SLOT) = first_nonignored_activity_slot(object);
     store = EF_S8(aircraft + OBJ_STORES + (uint32_t)((int32_t)EF_S8(aircraft + OBJ_SLOT) * 3));
     g_cockpit_mode =

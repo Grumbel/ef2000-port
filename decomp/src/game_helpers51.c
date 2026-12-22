@@ -132,7 +132,7 @@ uint8_t start_device_a41dc(void)
         EF_U32(0x00136bccu) = guest_callptr0_ret_x(g_clock_callback) + 10u;
     }
     guest_fn_a4104();
-    mode = g_device_event_mode;
+    mode = g_network_host;
     if (mode == 0) {
         ef_addr32 flag;
 

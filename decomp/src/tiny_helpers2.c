@@ -160,7 +160,7 @@ void set_flag_54efc(void)
 /* 0x57134, 9 bytes. Copy the byte at +1 of the record to 0x1a3649. */
 void copy_byte_57134(ef_addr32 record)
 {
-    g_aid_slow_clock = EF_U8(record + 1u);
+    g_time_acceleration_on = EF_U8(record + 1u);
 }
 
 /* 0x7eebc, 8 bytes. */

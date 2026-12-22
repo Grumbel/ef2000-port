@@ -79,7 +79,7 @@ void latch_vectors_327e0(void)
 void setup_dialog_41028(void)
 {
     g_reference_copy_mode = 0;
-    if (g_socket_pending_ready != 0) {
+    if (g_network_session_ready != 0) {
         ef_addr32 dialog;
         g_custom_player_mode = 1;
         dialog = find_named_or_abort_a46cc(0x001843b8u);
@@ -108,17 +108,17 @@ void submit_view_5a8d0(void)
     draw_tactical_status_5aa64(EF_U8(0x001a6d1cu));
     if (EF_U8(0x001a6d20u) == 0)
         return;
-    g_tactical_pending_line.color = g_tactical_marker_code;
-    g_tactical_pending_line.x0 = (uint16_t)g_tactical_min_x;
-    g_tactical_pending_line.y0 = (uint16_t)g_tactical_min_y;
-    g_tactical_pending_line.x1 = (uint16_t)g_tactical_max_x;
-    g_tactical_pending_line.y1 = (uint16_t)g_tactical_max_y;
+    g_line_request.color = g_hud_colour;
+    g_line_request.x0 = (uint16_t)g_tactical_min_x;
+    g_line_request.y0 = (uint16_t)g_tactical_min_y;
+    g_line_request.x1 = (uint16_t)g_tactical_max_x;
+    g_line_request.y1 = (uint16_t)g_tactical_max_y;
     forward_record_cf78c();
-    g_tactical_pending_line.color = g_tactical_marker_code;
-    g_tactical_pending_line.x0 = (uint16_t)g_tactical_min_x;
-    g_tactical_pending_line.y0 = (uint16_t)g_tactical_max_y;
-    g_tactical_pending_line.x1 = (uint16_t)g_tactical_max_x;
-    g_tactical_pending_line.y1 = (uint16_t)g_tactical_min_y;
+    g_line_request.color = g_hud_colour;
+    g_line_request.x0 = (uint16_t)g_tactical_min_x;
+    g_line_request.y0 = (uint16_t)g_tactical_max_y;
+    g_line_request.x1 = (uint16_t)g_tactical_max_x;
+    g_line_request.y1 = (uint16_t)g_tactical_min_y;
     forward_record_cf78c();
 }
 

@@ -20,7 +20,7 @@ void net_new_channel_344a0(void)
 {
     shutdown_device_a3da0();
     clear_session_34ea4();
-    g_device_event_mode ^= 1u;
+    g_network_host ^= 1u;
     write_settings_file_a2bdc();
     refresh_network_controls_33630();
 }

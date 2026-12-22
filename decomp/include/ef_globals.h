@@ -72,48 +72,48 @@ extern char g_clip_parallel_message[]; /* 0x18f670 */
 extern ef_preview_record g_preview_record;      /* 0x20f1a0 */
 extern uint16_t g_preview_initializing;         /* 0x20f194 */
 extern uint8_t g_preview_approach_phase;        /* 0x20f22f */
-extern ef_addr32 g_preview_fallback_owner;      /* 0x1f71c4 */
+extern ef_addr32 g_player_object;      /* 0x1f71c4 */
 
-extern double g_player_departure_clearance; /* 0x0012847c */
-extern double g_player_departure_reference_height; /* 0x001284fc */
-extern double g_player_departure_pitch_height_factor; /* 0x001868e9 */
-extern double g_player_departure_pitch_height_gain; /* 0x001868f1 */
-extern double g_player_departure_pitch_bias_degrees; /* 0x001868f9 */
-extern double g_player_departure_pitch_pi; /* 0x00186901 */
-extern double g_player_departure_pitch_half_turn_scale; /* 0x00186909 */
-extern double g_player_departure_transition_height; /* 0x00186911 */
-extern double g_player_departure_initial_demand_scale; /* 0x00186919 */
-extern double g_player_departure_accelerated_demand_scale; /* 0x00186921 */
-extern double g_player_departure_release_height_scale; /* 0x00186929 */
+extern double g_ai_takeoff_clearance; /* 0x0012847c */
+extern double g_ai_gear_height; /* 0x001284fc */
+extern double g_ai_takeoff_pitch_height_factor; /* 0x001868e9 */
+extern double g_ai_takeoff_pitch_height_gain; /* 0x001868f1 */
+extern double g_ai_takeoff_pitch_degrees; /* 0x001868f9 */
+extern double g_ai_takeoff_pi; /* 0x00186901 */
+extern double g_ai_takeoff_half_turn_scale; /* 0x00186909 */
+extern double g_ai_takeoff_transition_height; /* 0x00186911 */
+extern double g_ai_takeoff_roll_speed_scale; /* 0x00186919 */
+extern double g_ai_takeoff_climb_speed_scale; /* 0x00186921 */
+extern double g_ai_takeoff_release_scale; /* 0x00186929 */
 
 extern double g_scene_scatter_pi; /* 0x0018a4e8 */
 extern double g_scene_scatter_heading_scale; /* 0x0018a4f0 */
 extern double g_scene_scatter_horizontal_bias; /* 0x0018a4f8 */
 
-extern double g_chase_pitch; /* 0x001f70b0 */
-extern double g_chase_bank_limit; /* 0x001f7098 */
-extern double g_chase_bank_target; /* 0x001f7110 */
-extern double g_chase_turn_limit; /* 0x001f7138 */
-extern double g_chase_heading_delta; /* 0x001f70f0 */
-extern double g_chase_heading; /* 0x001f70f8 */
-extern double g_chase_heading_reference; /* 0x001f7130 */
-extern double g_chase_forward_speed; /* 0x001f71b0 */
-extern double g_chase_lift; /* 0x001f71a0 */
-extern double g_chase_mass_scale; /* 0x001f7160 */
-extern double g_chase_area_scale; /* 0x001f7158 */
-extern double g_chase_shake; /* 0x001f7050 */
-extern double g_chase_air_density; /* 0x0012849c */
-typedef struct EF_PACKED ef_chase_pitch_profile {
-    double maximum_distance;
-    uint8_t follow_speed;
+extern double g_ai_pitch_target; /* 0x001f70b0 */
+extern double g_ai_bank_limit; /* 0x001f7098 */
+extern double g_ai_bank_target; /* 0x001f7110 */
+extern double g_ai_pitch_rate_limit; /* 0x001f7138 */
+extern double g_ai_heading_error; /* 0x001f70f0 */
+extern double g_ai_heading_target; /* 0x001f70f8 */
+extern double g_ai_heading; /* 0x001f7130 */
+extern double g_ai_speed; /* 0x001f71b0 */
+extern double g_ai_mass; /* 0x001f71a0 */
+extern double g_ai_wing_area; /* 0x001f7160 */
+extern double g_ai_max_lift_coefficient; /* 0x001f7158 */
+extern double g_ai_turn_gain; /* 0x001f7050 */
+extern double g_ai_air_density; /* 0x0012849c */
+typedef struct EF_PACKED ef_ai_type_speeds {
+    double maximum_speed;
+    uint8_t hovers;
     uint8_t reserved[0xdc];
-} ef_chase_pitch_profile;
-EF_STATIC_ASSERT(chase_pitch_profile_stride, sizeof(ef_chase_pitch_profile) == 0xe5);
-EF_STATIC_ASSERT(chase_profile_follow_speed_off, offsetof(ef_chase_pitch_profile, follow_speed) == 8);
-extern ef_chase_pitch_profile g_chase_pitch_profiles[]; /* 0x128599 */
-extern double g_chase_grid_distance; /* 0x1f70d0 */
-extern double g_chase_bank_angle; /* 0x1f70e0 */
-extern double g_chase_speed_pitch_integral; /* 0x1f6f68 */
+} ef_ai_type_speeds;
+EF_STATIC_ASSERT(ai_type_speeds_stride, sizeof(ef_ai_type_speeds) == 0xe5);
+EF_STATIC_ASSERT(chase_profile_hovers_off, offsetof(ef_ai_type_speeds, hovers) == 8);
+extern ef_ai_type_speeds g_ai_type_speeds[]; /* 0x128599 */
+extern double g_ai_cruise_speed; /* 0x1f70d0 */
+extern double g_ai_pitch_rate_demand; /* 0x1f70e0 */
+extern double g_ai_climb_rate_demand; /* 0x1f6f68 */
 extern double g_body_rate_q; /* 0x1284cc */
 extern double g_speed_demand; /* 0x1f7100 */
 extern uint8_t g_difficulty;          /* 0x00121e44 */
@@ -150,10 +150,10 @@ extern volatile uint8_t g_keyboard_held_keys[];
 extern uint32_t g_parser_error_context; /* 0x00121eac */
 extern uint8_t g_runtime_input_byte_c; /* 0x00121e8c */
 extern uint32_t g_runtime_current_tick; /* 0x00197c14 */
-extern uint8_t g_runtime_coordinate_latch; /* 0x00121ec6 */
+extern uint8_t g_hit_on_mapped_object; /* 0x00121ec6 */
 extern uint16_t g_runtime_slot_generation; /* 0x0012288a */
 extern uint8_t g_marker_selection_value; /* 0x0012583b */
-extern uint16_t g_scene_latch_b; /* 0x00127dae */
+extern uint16_t g_player_loss_lockout; /* 0x00127dae */
 extern uint32_t g_texture_right_u; /* 0x00485fd8 */
 extern uint32_t g_texture_right_v; /* 0x00485fdc */
 extern uint32_t g_texture_left_u; /* 0x00485ff0 */
@@ -176,8 +176,8 @@ extern uint32_t g_script_record_repeat; /* 0x001600b8 */
 extern uint32_t g_script_record_lookup_result; /* 0x001600c0 */
 extern uint16_t g_page_record_rotation_bias; /* 0x00417222 */
 extern uint16_t g_render_queue_count; /* 0x00146e52 */
-extern uint8_t g_page_value_updates_enabled; /* 0x00137a00 */
-extern uint8_t g_device_event_mode; /* 0x001357c8 */
+extern uint8_t g_animation_step_due; /* 0x00137a00 */
+extern uint8_t g_network_host; /* 0x001357c8 */
 extern uint8_t g_device_event_scan_enabled; /* 0x0013583c */
 extern uint8_t g_comms_initialized; /* 0x0013578c */
 extern uint8_t g_comms_initialize_status; /* 0x0013578e */
@@ -212,7 +212,7 @@ extern uint8_t g_sound_slot_selected; /* 0x0012dd0c */
 extern uint8_t g_comms_device_ready; /* 0x00135798 */
 extern uint16_t g_parser_group_count; /* 0x004194c2 */
 extern uint32_t g_default_file_translation_mode; /* 0x0016062d */
-extern uint32_t g_record_pool_active_count; /* 0x001379b0 */
+extern uint32_t g_combat_result_count; /* 0x001379b0 */
 extern uint8_t g_frontend_connection_mode; /* 0x00125846 */
 extern uint8_t g_campaign_step_state; /* 0x00126576 */
 extern uint8_t g_frontend_pending_latch; /* 0x0041f2e8 */
@@ -242,7 +242,7 @@ extern ef_addr32 g_script_record_lookup_hook; /* 0x00132b14 */
 extern ef_addr32 g_comms_status_message; /* 0x00135790 */
 extern ef_addr32 g_device_event_ids; /* 0x00136b84 */
 extern ef_addr32 g_device_event_count_pointer; /* 0x00136b88 */
-extern ef_addr32 g_active_record_pool; /* 0x001379bc */
+extern ef_addr32 g_combat_results; /* 0x001379bc */
 extern ef_addr32 g_current_mission; /* 0x001379c4 */
 extern ef_addr32 g_texture_shade_page; /* 0x00159084 */
 extern ef_addr32 g_clock_callback; /* 0x0015b620 */
@@ -295,7 +295,7 @@ extern ef_addr32 g_current_object_target;
 #include "ef_structs/unit_link_scan.h"
 extern ef_unit_link_range g_unit_link_ranges[];
 extern double g_unit_link_axis_tolerance; /* 0x186b1c */
-extern uint8_t g_unit_link_notice_enabled;
+extern uint8_t g_ai_link_mode;
 extern const double g_engagement_notice_threshold;
 extern const double g_engagement_default_threshold;
 extern const double g_engagement_eligible_grid_threshold;
@@ -345,7 +345,7 @@ extern uint16_t g_menu_ring_style; /* 0x1a6cc8 */
 extern uint16_t g_menu_ring_cursor; /* 0x1a6cd0 */
 extern uint16_t g_menu_ring_count; /* 0x1a6cd2 */
 extern uint16_t g_menu_ring_shown; /* 0x1a6cd4 */
-extern uint8_t g_external_grid_count; /* 0x0012583a, number of external rows */
+extern uint8_t g_network_player_count; /* 0x0012583a, number of external rows */
 extern int16_t g_active_group; /* 0x0019bb5e, current selected grid row */
 extern double g_grid_remembered_slot_height; /* 0x12379c */
 extern double g_grid_displayed_slot_height; /* 0x1a3108 */
@@ -355,9 +355,9 @@ extern double g_child_target_extent_scale; /* 0x00182041 */
 extern double g_child_target_category_one_extent_scale; /* 0x00182049 */
 extern double g_child_target_trace_scale; /* 0x00182051 */
 extern double g_child_target_trace_height_offset; /* 0x00182059 */
-extern ef_addr32 g_external_grid_base; /* 0x001a14f8, pointer to 0x45-byte nodes */
+extern ef_addr32 g_ground_sites; /* 0x001a14f8, pointer to 0x45-byte nodes */
 extern int32_t g_follower_clock; /* 0x001a14f0, reference time in seconds */
-extern int16_t g_grid_event_pending; /* 0x00127dc4, set when 0x73210 succeeds, cleared by the grid unit passes */
+extern int16_t g_player_link_checked; /* 0x00127dc4, set when 0x73210 succeeds, cleared by the grid unit passes */
 extern double g_external_grid_scale; /* 0x00182512, integer-to-world conversion */
 extern ef_grid_type_record g_grid_type_records[]; /* 0x001285d5, stride 0xe5 */
 extern double g_grid_limit_scale; /* 0x00182605, type-adjusted limit factor */
@@ -380,7 +380,7 @@ extern ef_addr32 g_aid_threat; /* 0x00197075 */
 extern ef_addr32 g_aid_group_companion; /* 0x00197079 */
 extern uint32_t g_aid_grid_reference_point[3]; /* 0x00196fb4 */
 extern double g_aid_priority_target_threshold; /* 0x0017f617 */
-extern uint16_t g_aid_reference_override; /* 0x00126516 */
+extern uint16_t g_player_lost; /* 0x00126516 */
 extern ef_addr32 g_aid_player; /* 0x00197061 */
 extern double g_aid_reference_scale; /* 0x0017f5cd */
 extern ef_addr32 g_aid_camera_object; /* 0x0019e551 */
@@ -390,7 +390,7 @@ extern uint16_t g_aid_selector_ticks; /* 0x00196fec */
 extern uint16_t g_aid_group_ticks; /* 0x00196fee */
 extern uint8_t g_aid_reset_pending; /* 0x00196ff0 */
 extern uint8_t g_aid_group_timer_hold; /* 0x00196ff1 */
-extern uint8_t g_aid_slow_clock; /* 0x001a3649 */
+extern uint8_t g_time_acceleration_on; /* 0x001a3649 */
 extern ef_addr32 g_aid_weapon; /* 0x00197065 */
 extern ef_addr32 g_aid_target; /* 0x00197069 */
 extern uint8_t g_aid_target_switch_blocked; /* 0x00120d30 */
@@ -436,11 +436,11 @@ extern ef_addr32 g_active_plane_high; /* 0x001f8eb4 */
 extern ef_addr32 g_active_plane_low; /* 0x001f8eb8 */
 extern ef_addr32 g_active_plane_aux; /* 0x001f8ea4 */
 extern uint8_t g_scene_refresh_pending; /* 0x0012dbc4 */
-extern int16_t g_render_feature_index; /* 0x00198442 */
-extern int16_t g_render_feature_limit; /* 0x0019842e */
-extern int16_t g_render_feature_enabled; /* 0x00198444 */
-extern int16_t g_scene_gate_enabled; /* 0x00425bc8 */
-extern int32_t g_scene_gate_target_packed; /* 0x00425bce, signed high word */
+extern int16_t g_takeover_object; /* 0x00198442 */
+extern int16_t g_takeover_timeout; /* 0x0019842e */
+extern int16_t g_takeover_pending; /* 0x00198444 */
+extern int16_t g_cloud_layer_enabled; /* 0x00425bc8 */
+extern int32_t g_cloud_layer_height_packed; /* 0x00425bce, signed high word */
 extern int32_t g_camera_height; /* 0x00214448 */
 extern uint16_t g_scene_angle_saved_first; /* 0x002144b6 */
 extern uint16_t g_scene_angle_saved_second; /* 0x002144b4 */
@@ -478,7 +478,7 @@ extern uint8_t g_tactical_reset_mode; /* 0x001a5532 */
 extern uint8_t g_planner_flight_cursor; /* 0x001a5598 */
 extern uint8_t g_waypoint_types[26]; /* 0x001a5672, indices 1..25 */
 extern uint8_t g_tactical_status_changed; /* 0x001a5708 */
-extern uint8_t g_external_grid_marked_count; /* 0x00127da4 */
+extern uint8_t g_network_players_ready; /* 0x00127da4 */
 extern int16_t g_tactical_min_x; /* 0x001a6cf2 */
 extern int16_t g_tactical_max_x; /* 0x001a6cf8 */
 extern int16_t g_tactical_min_y; /* 0x001a6cf0 */
@@ -505,7 +505,7 @@ extern uint16_t g_text_line_column; /* 0x00127ce2 */
 extern uint8_t g_text_line_count; /* 0x00127ce4 */
 extern uint16_t g_active_unit_record_count; /* 0x001a81c2, zero-tested 16-bit count */
 extern ef_unit_scan_record g_active_unit_records[]; /* 0x001a7d33 */
-extern uint16_t g_round_robin_cursor; /* 0x001282ac */
+extern uint16_t g_radar_contact_cursor; /* 0x001282ac */
 extern int16_t g_round_robin_count; /* 0x001a81b0 */
 extern uint16_t g_round_robin_ids[]; /* 0x001a78e0 */
 extern uint8_t g_reset_flag_a; /* 0x004338d9 */
@@ -550,13 +550,13 @@ extern uint8_t g_tactical_indicator_source; /* 0x001a5c0b */
 extern uint8_t g_tactical_indicator_latch; /* 0x00127d9d */
 extern int16_t g_tactical_coordinate_offset_y; /* 0x001a6cfa */
 extern int16_t g_tactical_coordinate_offset_x; /* 0x001a6cfc */
-extern uint8_t g_tactical_marker_code; /* 0x00128148 */
+extern uint8_t g_hud_colour; /* 0x00128148 */
 extern int16_t g_tactical_bearing_vertices[3][2]; /* 0x1281fa, y then x */
 extern uint32_t g_position_bin_packed; /* 0x001a823a, high word rewritten */
-extern uint8_t g_tactical_action_enabled; /* 0x00125847 */
+extern uint8_t g_flight_world_active; /* 0x00125847 */
 extern ef_addr32 g_ui_record_head; /* 0x0020f158 */
 extern ef_addr32 g_ui_record_cursor; /* 0x0020f168 */
-extern uint32_t g_ui_record_pool_pointer; /* 0x002119e8 */
+extern uint32_t g_flyby_target; /* 0x002119e8 */
 extern ef_tactical_layout g_tactical_layouts[]; /* 0x00128170 */
 extern uint8_t g_tactical_layout_index; /* 0x001a6d1b */
 extern double g_tactical_gear_height; /* 0x001a3030 */
@@ -567,7 +567,7 @@ extern char g_tactical_gear_transition_text[6]; /* 0x00185f6c */
 extern char g_tactical_gear_deployed_text[6]; /* 0x00185f74 */
 extern char g_tactical_gear_retracting_text[6]; /* 0x00185f7c */
 extern map_display_box g_map_display_boxes[];
-extern ef_tactical_line g_tactical_pending_line; /* 0x004208e4 */
+extern ef_tactical_line g_line_request; /* 0x004208e4 */
 extern ef_tactical_ring_offset g_tactical_altitude_ring[10]; /* 0x001a69b8 */
 extern uint8_t g_tactical_altitude_ring_ready; /* 0x001281f4 */
 extern char g_tactical_climb_top_text[4]; /* 0x00185f04 */
@@ -636,9 +636,9 @@ extern double g_tactical_target_alt_angle_limit; /* 0x00185fca */
 extern int16_t g_tactical_cosine_table[0x2000]; /* 0x00142e08 */
 extern double g_route_cross_track; /* 0x001f6f98 */
 extern double g_target_route_range; /* 0x001f7000 */
-extern double g_target_route_height; /* 0x001f7088 */
+extern double g_ai_height_target; /* 0x001f7088 */
 extern double g_target_route_course_bias; /* 0x001f6fa8 */
-extern double g_route_along_track; /* 0x001f70a0 */
+extern double g_ai_target_range; /* 0x001f70a0 */
 extern double g_taxi_reverse_angle; /* 0x00186881 */
 extern double g_taxi_half_length_scale; /* 0x00186889 */
 extern double g_taxi_coordinate_scale; /* 0x00186891 */
@@ -696,40 +696,40 @@ extern double g_flight_thrust; /* 0x001fcef8 */
 extern double g_flight_world_position[3]; /* 0x001fcf58 */
 extern double g_flight_target_position[3]; /* 0x001fcf88 */
 extern uint8_t g_weapon_types[]; /* 0x0012bc94 */
-extern double g_player_frame_seconds; /* 0x001f7188 */
+extern double g_ai_frame_seconds; /* 0x001f7188 */
 extern double g_total_drag; /* 0x0012848c */
-extern double g_player_speed_response; /* 0x0012850c */
-extern double g_player_speed_response_limit; /* 0x00128514 */
-extern double g_player_speed_response_reserve; /* 0x0012851c */
-extern double g_player_response_limited; /* 0x001f6f50 */
-extern double g_player_speed_drag; /* 0x001f6fa0 */
-extern double g_player_height_response_scale; /* 0x001864cc */
-extern double g_player_speed_bias_threshold; /* 0x001864d4 */
-extern double g_player_speed_bias_density_scale; /* 0x001864dc */
-extern double g_player_speed_bias_gain; /* 0x001864e4 */
-extern double g_player_speed_response_gain; /* 0x001864ec */
-extern double g_player_speed_damping; /* 0x001864f4 */
-extern double g_player_current_limit_step; /* 0x001864fc */
-extern double g_player_acceleration_scale; /* 0x00186504 */
-extern double g_player_pitch_response_damping; /* 0x0018650c */
-extern double g_player_base_speed_drag; /* 0x00186514 */
-extern double g_player_forward_speed_limit; /* 0x0018651c */
-extern uint8_t g_player_class_pitch_filter[]; /* 0x001285a1 */
-extern double g_player_minimum_ground_speed_demand; /* 0x001f7010 */
-extern double g_player_standard_height_response_scale; /* 0x00186524 */
-extern double g_player_standard_speed_bias_threshold; /* 0x0018652c */
-extern double g_player_standard_speed_bias_density_scale; /* 0x00186534 */
-extern double g_player_standard_speed_bias_gain; /* 0x0018653c */
-extern double g_player_standard_speed_response_gain; /* 0x00186544 */
-extern double g_player_standard_speed_damping; /* 0x0018654c */
-extern double g_player_damaged_speed_response_factor; /* 0x00186554 */
-extern double g_player_current_limit_response_scale; /* 0x0018655c */
-extern double g_player_standard_acceleration_scale; /* 0x00186564 */
-extern double g_player_standard_pitch_response_damping; /* 0x0018656c */
-extern double g_player_standard_base_speed_drag; /* 0x00186574 */
-extern double g_player_drag_flag_clear_speed; /* 0x0018657c */
-extern double g_player_drag_flag_set_speed; /* 0x00186584 */
-extern double g_player_drag_flag_demand_offset; /* 0x0018658c */
+extern double g_ai_thrust; /* 0x0012850c */
+extern double g_ai_dry_thrust; /* 0x00128514 */
+extern double g_ai_afterburner_thrust; /* 0x0012851c */
+extern double g_ai_afterburner_on; /* 0x001f6f50 */
+extern double g_ai_airbrake_drag; /* 0x001f6fa0 */
+extern double g_ai_thrust_height_scale; /* 0x001864cc */
+extern double g_ai_slowing_margin; /* 0x001864d4 */
+extern double g_ai_slowing_density_scale; /* 0x001864dc */
+extern double g_ai_slowing_drag_gain; /* 0x001864e4 */
+extern double g_ai_thrust_gain; /* 0x001864ec */
+extern double g_ai_thrust_damping; /* 0x001864f4 */
+extern double g_ai_hover_fuel_step; /* 0x001864fc */
+extern double g_ai_gravity_scale; /* 0x00186504 */
+extern double g_ai_climb_rate_damping; /* 0x0018650c */
+extern double g_ai_ground_drag; /* 0x00186514 */
+extern double g_ai_speed_limit; /* 0x0018651c */
+extern uint8_t g_ai_type_hovers[]; /* 0x001285a1 */
+extern double g_ai_minimum_speed; /* 0x001f7010 */
+extern double g_ai_jet_thrust_height_scale; /* 0x00186524 */
+extern double g_ai_jet_slowing_margin; /* 0x0018652c */
+extern double g_ai_jet_slowing_density_scale; /* 0x00186534 */
+extern double g_ai_jet_slowing_drag_gain; /* 0x0018653c */
+extern double g_ai_jet_thrust_gain; /* 0x00186544 */
+extern double g_ai_jet_thrust_damping; /* 0x0018654c */
+extern double g_ai_damaged_thrust_factor; /* 0x00186554 */
+extern double g_ai_fuel_flow_scale; /* 0x0018655c */
+extern double g_ai_jet_gravity_scale; /* 0x00186564 */
+extern double g_ai_jet_climb_rate_damping; /* 0x0018656c */
+extern double g_ai_jet_ground_drag; /* 0x00186574 */
+extern double g_ai_airbrake_in_speed; /* 0x0018657c */
+extern double g_ai_airbrake_out_speed; /* 0x00186584 */
+extern double g_ai_airbrake_margin; /* 0x0018658c */
 extern uint16_t g_tactical_cross_radius; /* 0x001a6ce2 */
 extern uint32_t g_cursor_ray_to_x; /* 0x001fcc2c */
 extern uint32_t g_cursor_ray_to_y; /* 0x001fcc30 */
@@ -751,10 +751,10 @@ extern const char g_quit_notice_text[1];       /* 0x00189b5c */
 extern uint32_t g_parser_error_context; /* 0x00121eac */
 extern uint8_t g_runtime_input_byte_c; /* 0x00121e8c */
 extern uint32_t g_runtime_current_tick; /* 0x00197c14 */
-extern uint8_t g_runtime_coordinate_latch; /* 0x00121ec6 */
+extern uint8_t g_hit_on_mapped_object; /* 0x00121ec6 */
 extern uint16_t g_runtime_slot_generation; /* 0x0012288a */
 extern uint8_t g_marker_selection_value; /* 0x0012583b */
-extern uint16_t g_scene_latch_b; /* 0x00127dae */
+extern uint16_t g_player_loss_lockout; /* 0x00127dae */
 extern uint32_t g_texture_right_u; /* 0x00485fd8 */
 extern uint32_t g_texture_right_v; /* 0x00485fdc */
 extern uint32_t g_texture_left_u; /* 0x00485ff0 */
@@ -777,8 +777,8 @@ extern uint32_t g_script_record_repeat; /* 0x001600b8 */
 extern uint32_t g_script_record_lookup_result; /* 0x001600c0 */
 extern uint16_t g_page_record_rotation_bias; /* 0x00417222 */
 extern uint16_t g_render_queue_count; /* 0x00146e52 */
-extern uint8_t g_page_value_updates_enabled; /* 0x00137a00 */
-extern uint8_t g_device_event_mode; /* 0x001357c8 */
+extern uint8_t g_animation_step_due; /* 0x00137a00 */
+extern uint8_t g_network_host; /* 0x001357c8 */
 extern uint8_t g_device_event_scan_enabled; /* 0x0013583c */
 extern uint8_t g_comms_initialized; /* 0x0013578c */
 extern uint8_t g_comms_initialize_status; /* 0x0013578e */
@@ -810,7 +810,7 @@ extern uint8_t g_sound_slot_selected; /* 0x0012dd0c */
 extern uint8_t g_comms_device_ready; /* 0x00135798 */
 extern uint16_t g_parser_group_count; /* 0x004194c2 */
 extern uint32_t g_default_file_translation_mode; /* 0x0016062d */
-extern uint32_t g_record_pool_active_count; /* 0x001379b0 */
+extern uint32_t g_combat_result_count; /* 0x001379b0 */
 extern uint8_t g_frontend_connection_mode; /* 0x00125846 */
 extern uint8_t g_campaign_step_state; /* 0x00126576 */
 extern uint8_t g_frontend_pending_latch; /* 0x0041f2e8 */
@@ -840,7 +840,7 @@ extern ef_addr32 g_script_record_lookup_hook; /* 0x00132b14 */
 extern ef_addr32 g_comms_status_message; /* 0x00135790 */
 extern ef_addr32 g_device_event_ids; /* 0x00136b84 */
 extern ef_addr32 g_device_event_count_pointer; /* 0x00136b88 */
-extern ef_addr32 g_active_record_pool; /* 0x001379bc */
+extern ef_addr32 g_combat_results; /* 0x001379bc */
 extern ef_addr32 g_current_mission; /* 0x001379c4 */
 extern ef_addr32 g_texture_shade_page; /* 0x00159084 */
 extern ef_addr32 g_clock_callback; /* 0x0015b620 */
@@ -955,14 +955,14 @@ extern double g_camera_chain_wrap; /* 0x18ac52, constant -1.0 */
 /* Plane window callback, 0x69f1c. */
 extern uint8_t g_saved_object_pair_marks[60]; /* 0x1f8f78, copy of 20 pair marks */
 extern uint8_t g_plane_window_redrawn; /* 0x1f6f4f */
-extern uint8_t g_socket_pending_ready; /* 0x00125935 */
+extern uint8_t g_network_session_ready; /* 0x00125935 */
 
 /* Mission-role buttons, 0x4f548. */
 extern uint32_t g_assignment_target_record; /* 0x1a54fa */
 
 /* Current-mission dialog, 0x7cad4. */
 extern uint8_t g_ground_effects_enabled; /* 0x12854b */
-extern uint8_t g_mission_difficulty; /* 0x15b7e4 */
+extern uint8_t g_detail_level; /* 0x15b7e4 */
 extern uint16_t g_mission_option_word; /* 0x12b058 */
 
 /* Enemy view, 0x7d138. */
@@ -1027,7 +1027,7 @@ extern uint8_t g_map_markers_changed; /* 0x12654c */
 #include "ef_structs/campaign_targets.h"
 extern ef_campaign_target_choice g_campaign_target_choices[]; /* 0x197370 */
 extern ef_saved_marker_position g_saved_marker_positions[]; /* 0x197500 */
-extern int16_t g_adjacency_selected_value; /* 0x126574 */
+extern int16_t g_selected_flight; /* 0x126574 */
 
 /* Current weapon window, 0x69bdc. */
 #include "ef_structs/weapon_records.h"
@@ -1060,7 +1060,7 @@ extern uint8_t g_flightinfo_toggle; /* 0x126577 */
 extern int16_t g_unit_count; /* 0x19bb5c */
 
 /* Mission-planner target list, 0x4bcd4. */
-extern uint8_t g_target_list_changed; /* 0x1a54f3 */
+extern uint8_t g_planner_map_changed; /* 0x1a54f3 */
 extern int16_t g_target_type; /* 0x1a54f4 */
 extern uint8_t g_target_ship_class; /* 0x1a559b, 1 awacs, 2 refueller, 3 supply, 4 kill ship */
 
@@ -1182,7 +1182,7 @@ extern ef_addr32 g_input_poll_hook; /* 0x15bab8, called without arguments before
 
 extern int16_t g_watched_unit; /* 0x1f71ca, unit whose events raise alerts and player messages */
 extern uint8_t g_message_filter; /* 0x1f9010, only event kinds 0x4d/0x4f reach the player while set */
-extern uint8_t g_watched_unit_alert; /* 0x1f9011, set by 0x46254 */
+extern uint8_t g_time_skip_blocked; /* 0x1f9011, set by 0x46254 */
 
 extern uint8_t g_route_selected_slot; /* 0x1a559f, 0x32 when none */
 extern int16_t g_route_slot_x[26]; /* 0x1a55a2 */
@@ -1221,7 +1221,7 @@ extern uint8_t g_info_radar_altitude; /* 0x00197255 */
 extern uint8_t g_info_cockpit_mode; /* 0x001a6d1e */
 extern uint8_t g_cockpit_mode; /* 0x0012814c */
 extern uint8_t g_linked_session; /* 0x00127da8 */
-extern double g_gauge_fraction; /* 0x001a30d0 */
+extern double g_engine_power; /* 0x001a30d0 */
 extern double g_frame_seconds; /* 0x001a5b30 */
 extern uint8_t g_mission_sections; /* 0x001a5a9a */
 extern uint8_t g_waypoint_extension[5]; /* 0x001a5a1c */
@@ -1242,7 +1242,7 @@ extern int16_t g_route_origin_y; /* 0x00197694 */
 extern uint8_t g_route_side; /* 0x001a559c */
 extern uint16_t g_last_route_event; /* 0x0041f328 */
 extern int16_t g_route_slot_y[26]; /* 0x1a55d6 */
-extern uint8_t g_unit_tally_member_seen; /* 0x121ec0 */
+extern uint8_t g_tally_member_lost; /* 0x121ec0 */
 extern uint32_t g_cursor_ray_from_y; /* 0x1fcc18 */
 extern int16_t g_cursor_screen_shift_x; /* 0x1fcbd0 */
 extern int16_t g_cursor_screen_shift_y; /* 0x1fcbd2 */
@@ -1278,8 +1278,8 @@ extern const char g_strike_target_label[14]; /* 0x0018443c */
 extern const ef_addr32 g_map_cursor_labels[]; /* 0x00132c78 */
 extern int16_t g_map_cursor_previous_y; /* 0x001a4ba8 */
 extern int16_t g_map_cursor_previous_x; /* 0x001a4ba6 */
-extern int16_t g_map_cursor_sheet_column; /* 0x001345ad */
-extern int16_t g_map_cursor_sheet_row; /* 0x001345af */
+extern int16_t g_waypoint_digit_sheet_column; /* 0x001345ad */
+extern int16_t g_waypoint_digit_sheet_row; /* 0x001345af */
 extern const double g_map_cursor_top; /* 0x0018444a */
 extern const double g_map_cursor_right; /* 0x00184452 */
 extern const double g_map_cursor_bottom; /* 0x0018445a */
@@ -1427,7 +1427,7 @@ extern uint16_t g_key_left_brake; /* 0x0019843a */
 extern uint16_t g_key_right_brake; /* 0x0019843e */
 extern uint8_t g_brakes_forced; /* 0x001a362e */
 extern double g_player_damage; /* 0x001a3110 */
-extern uint8_t g_control_damping; /* 0x001a3647 */
+extern uint8_t g_time_accelerated; /* 0x001a3647 */
 
 extern ef_addr32 g_default_key_handlers[128]; /* 0x00198200 */
 extern ef_addr32 g_alternate_key_handlers[128]; /* 0x00198000 */
@@ -1519,7 +1519,6 @@ extern uint16_t g_debrief_roles[]; /* 0x00197320 */
 
 extern uint8_t g_save_menu_cursor_sprite[]; /* 0x001251b0 */
 extern uint8_t g_save_menu_cursor_background[]; /* 0x0019b3a0 */
-extern uint8_t g_save_menu_report_quit; /* 0x0041f7ba */
 
 /* Multiplayer score table. */
 extern char g_scoreboard_caption[]; /* 0x001a5d20 */
@@ -1578,8 +1577,8 @@ extern int16_t g_campaign_selected_side; /* 0x00137996 */
 extern uint16_t g_campaign_goal_one; /* 0x00137998 */
 extern uint16_t g_campaign_goal_two; /* 0x0013799a */
 extern int16_t g_campaign_clock_aux; /* 0x0013799c */
-extern ef_addr32 g_campaign_saved_sides; /* 0x001379c8 */
-extern uint16_t g_campaign_saved_side_count; /* 0x001379cc */
+extern ef_addr32 g_side_relations; /* 0x001379c8 */
+extern uint16_t g_side_relation_count; /* 0x001379cc */
 extern uint16_t g_campaign_node_order[24]; /* 0x001379ce */
 extern uint8_t g_campaign_grid_template[1600]; /* 0x0013474a */
 extern uint8_t g_campaign_territory[1600]; /* 0x00134d8a */
@@ -1763,7 +1762,7 @@ extern double g_pursuit_target_x; /* 0x001f7020 */
 extern double g_pursuit_target_y; /* 0x001f7028 */
 extern double g_pursuit_skill_weight; /* 0x001f7068 */
 extern double g_pursuit_prediction_divisor; /* 0x001f6f88 */
-extern double g_pursuit_ground_height; /* 0x001284d4 */
+extern double g_ai_ground_ahead; /* 0x001284d4 */
 extern double g_pursuit_maneuver_state; /* 0x001865dc */
 extern double g_pursuit_minimum_density; /* 0x001865e4 */
 extern double g_pursuit_lift_scale; /* 0x001865ec */
@@ -2128,8 +2127,8 @@ extern int16_t g_thermal_bottom; /* 0x0019b21c */
 extern int16_t g_thermal_right; /* 0x0019b21e */
 extern int16_t g_thermal_top; /* 0x0019b220 */
 extern int16_t g_thermal_left; /* 0x0019b222 */
-extern int16_t g_ceiling_offset; /* 0x00425baa */
-extern int16_t g_ceiling_scenery; /* 0x00425bc2 */
+extern int16_t g_cloud_layer_offset; /* 0x00425baa */
+extern int16_t g_cloud_layer_scenery; /* 0x00425bc2 */
 extern ef_addr32 g_placed_pages; /* 0x0012b0f8 */
 extern int16_t g_placed_page_count; /* 0x0012b0fc */
 extern ef_addr32 g_next_placed_page; /* 0x001fc960 */
@@ -2216,7 +2215,7 @@ extern uint32_t g_parser_input_length; /* 0x00121eb0 */
 extern uint32_t g_parser_input_offset; /* 0x00121eb4 */
 extern uint8_t g_runtime_reinitializing_slots; /* 0x00122882 */
 extern uint8_t g_cockpit_radar_page_enabled; /* 0x00122885 */
-extern uint8_t g_cockpit_alert_enabled; /* 0x00122886 */
+extern uint8_t g_radar_page_enabled; /* 0x00122886 */
 extern uint8_t g_tactical_compact_display; /* 0x00122888 */
 extern uint16_t g_scroll_text_column; /* 0x001237ec */
 extern uint16_t g_scroll_text_row; /* 0x001237ee */
@@ -2226,7 +2225,7 @@ extern uint8_t g_network_provider_selected; /* 0x00125936 */
 extern uint8_t g_serial_displayed_stage; /* 0x0012598c */
 extern uint8_t g_contact_range_ring_ready; /* 0x0012635e */
 extern uint8_t g_tactical_contact_style; /* 0x0012635f */
-extern uint16_t g_unit_event_entry_delay; /* 0x0012665a */
+extern uint16_t g_roster_draw_cooldown; /* 0x0012665a */
 extern uint8_t g_scene_selection_inhibited; /* 0x00127d43 */
 extern int16_t g_cockpit_aperture_x; /* 0x00128214 */
 extern int16_t g_cockpit_aperture_y; /* 0x00128216 */
@@ -2324,11 +2323,11 @@ extern uint16_t g_scene_latch_a; /* 0x001a6630 */
 extern uint32_t g_cockpit_range_squared; /* 0x001a7d10 */
 extern uint32_t g_cockpit_range; /* 0x001a7d24 */
 extern int16_t g_radar_altitude_filter; /* 0x001a81be */
-extern uint8_t g_cockpit_alternate_geometry; /* 0x001a81e2 */
+extern uint8_t g_radar_surface_mode; /* 0x001a81e2 */
 extern uint8_t g_radar_priority_mode; /* 0x001a81e4 */
 extern uint8_t g_ecm_enabled; /* 0x001a81e5 */
 extern uint8_t g_cockpit_range_toggle_enabled; /* 0x001a81e6 */
-extern int16_t g_scene_alternate_target; /* 0x001a8236 */
+extern int16_t g_shown_target_unit; /* 0x001a8236 */
 extern int16_t g_cockpit_tracked_unit; /* 0x001a8242 */
 extern int32_t g_palette_last_position; /* 0x001f88e0 */
 extern uint32_t g_palette_selected_bank; /* 0x001f88e4 */
@@ -2375,7 +2374,8 @@ extern uint16_t g_scrolling_text_tick_remainder; /* 0x004194ba */
 extern int16_t g_parser_variable_count; /* 0x004194c4 */
 extern uint32_t g_ui_state_dword_41ecd0; /* 0x0041ecd0 */
 extern uint16_t g_gui_windows_defined; /* 0x0041eeb6 */
-extern uint32_t g_default_entry_kind_state; /* 0x0041eec0 */
+extern int16_t g_gui_drag_start_y; /* 0x0041eec0 */
+extern uint16_t g_pointer_motion_level; /* 0x0041eec2 */
 extern uint16_t g_cursor_height; /* 0x0041eec8 */
 extern uint16_t g_gui_entries_defined; /* 0x0041eece */
 extern uint16_t g_gui_entries_counted; /* 0x0041eed0 */
@@ -2531,8 +2531,8 @@ extern double g_autopilot_mode1_heading; /* 0x001237b4 */
 extern int32_t g_texture_reciprocal_table_first; /* 0x00159b7c */
 extern double g_autopilot_speed; /* 0x001a30f8 */
 extern int16_t g_match_group_ids[]; /* 0x001a5280 */
-extern int32_t g_cockpit_extent_right; /* 0x001a7d1c */
-extern int32_t g_cockpit_extent_left; /* 0x001a7d20 */
+extern int32_t g_radar_scan_far; /* 0x001a7d1c */
+extern int32_t g_radar_scan_near; /* 0x001a7d20 */
 extern double g_ground_speed; /* 0x00432218 */
 extern double g_throttle_demand; /* 0x004327c0 */
 extern double g_reheat_level; /* 0x004327f8 */
@@ -2776,12 +2776,12 @@ extern uint8_t g_ranked_contacts_changed; /* 0x001a81e3 */
 extern uint32_t g_ground_target_candidate; /* 0x001a8218 */
 extern int16_t g_radar_zoom_target; /* 0x001a8240 */
 extern uint8_t g_last_panel_mode; /* 0x001a8245 */
-extern double g_chase_height_offset; /* 0x001f6f80 */
+extern double g_ai_formation_height; /* 0x001f6f80 */
 extern double g_stores_drag; /* 0x001f6fb8 */
-extern double g_pursuit_heading_error; /* 0x001f7090 */
-extern double g_chase_height_delta; /* 0x001f70a8 */
-extern double g_bank_limit; /* 0x001f70b8 */
-extern double g_turn_limit_low; /* 0x001f70c8 */
+extern double g_ai_bank_error; /* 0x001f7090 */
+extern double g_ai_height_error; /* 0x001f70a8 */
+extern double g_ai_roll_rate_scale; /* 0x001f70b8 */
+extern double g_ai_pitch_rate_minimum; /* 0x001f70c8 */
 extern double g_leader_bearing; /* 0x001f70d8 */
 extern double g_ai_yaw_rate; /* 0x001f7148 */
 extern double g_ai_pitch_rate; /* 0x001f7150 */

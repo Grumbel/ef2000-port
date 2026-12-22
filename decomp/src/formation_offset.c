@@ -30,7 +30,6 @@
 #define FOLLOW_HEADING 0x1f6ff0u
 #define FOLLOW_PITCH 0x1f7060u
 #define FOLLOW_POINT 0x1f7020u
-#define ALONG_TRACK 0x1f70a0u
 #define STATION_ERROR 0x1f6f70u
 
 static void copy_double(ef_addr32 to, ef_addr32 from)
@@ -62,7 +61,7 @@ uint8_t formation_offset_6e1c4(ef_addr32 station)
 	copy_double(FOLLOW_PITCH, leader + LEADER_PITCH);
 	copy_double(FOLLOW_HEADING, leader + LEADER_HEADING);
 	copy_double(FOLLOW_ROLL, leader + LEADER_ROLL);
-	EF_F64(ALONG_TRACK) = distance_2d_b415c(g_current_object + OBJ_POS, FOLLOW_POINT);
+	g_ai_target_range = distance_2d_b415c(g_current_object + OBJ_POS, FOLLOW_POINT);
 
 	self = g_current_object;
 	offset[0] = EF_F64(self + OBJ_POS) - EF_F64(leader + LEADER_POS);

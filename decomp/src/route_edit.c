@@ -28,7 +28,7 @@ static int16_t clamp_map_coord(int16_t v)
 /* Move the selected waypoint to (X, Y) and refresh the route. */
 static void place_selected_waypoint(int16_t x, int16_t y)
 {
-    g_target_list_changed = 1;
+    g_planner_map_changed = 1;
     g_route_slot_x[g_route_selected_slot] = x;
     g_route_slot_y[g_route_selected_slot] = y;
     click_panel_slot_4e0d0((uint32_t)(int32_t)x, (uint32_t)(int32_t)y);
@@ -43,7 +43,7 @@ static void place_selected_waypoint(int16_t x, int16_t y)
  * segment's first waypoint and returns, and on empty map it selects
  * nothing (0x32). Dragging moves the selected waypoint. A right press on
  * a waypoint deletes it (0x4e6bc); on empty map it places the first free
- * slot (state 0x11) there. Every change sets g_target_list_changed and
+ * slot (state 0x11) there. Every change sets g_planner_map_changed and
  * rebuilds the route speeds. */
 void adjust_route_view_4dcd8(ef_addr32 widget)
 {
@@ -56,7 +56,7 @@ void adjust_route_view_4dcd8(ef_addr32 widget)
         if (slot == -1) {
             slot = (int16_t)find_slot_at_point_4dfb4((uint32_t)(int32_t)x, (uint32_t)(int32_t)y);
             if (slot != -1) {
-                g_target_list_changed = 1;
+                g_planner_map_changed = 1;
                 g_route_selected_slot = (uint8_t)(slot - 1);
                 insert_midpoint_4e5bc();
                 update_counter_widget_4e7b8(1);
@@ -75,13 +75,13 @@ void adjust_route_view_4dcd8(ef_addr32 widget)
 
     slot = (int16_t)find_icon_at_4dee0((uint32_t)(int32_t)x, (uint32_t)(int32_t)y);
     if (slot != -1) {
-        g_target_list_changed = 1;
+        g_planner_map_changed = 1;
         g_route_selected_slot = (uint8_t)slot;
         shift_queue_4e6bc();
         update_route_summary_4ec70();
         return;
     }
-    g_target_list_changed = 1;
+    g_planner_map_changed = 1;
     {
         int16_t k;
 

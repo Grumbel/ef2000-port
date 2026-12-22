@@ -191,7 +191,7 @@ int32_t guided_bomb_reach(void)
 {
     uint8_t object[OBJECT_COPY_SIZE];
     ef_addr32 copy = ef_guest_address(object);
-    ef_addr32 owner = g_preview_fallback_owner;
+    ef_addr32 owner = g_player_object;
     int8_t station = (int8_t)EF_U8(owner + OBJECT_SELECTED_STATION);
     int16_t weapon = (int8_t)EF_U8(owner + OBJECT_STATIONS + (uint32_t)(station * STATION_SIZE));
 

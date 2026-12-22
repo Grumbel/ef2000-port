@@ -14,7 +14,7 @@ void store_params_10710(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint16_t
     g_hit_x = b;
     g_runtime_residual_y = stack_e;
     g_hit_z = c;
-    g_runtime_coordinate_latch = 1;
+    g_hit_on_mapped_object = 1;
     g_runtime_residual_x = d;
     g_hit_weapon = stack_f;
 }

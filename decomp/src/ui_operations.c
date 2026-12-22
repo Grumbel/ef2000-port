@@ -54,9 +54,9 @@ void draw_tactical_cross(int16_t x, int16_t y)
     uint32_t widened = (uint32_t)g_tactical_cross_radius + 2u;
     int32_t radius = (int16_t)(uint16_t)(widened << (g_tactical_display_mode & 31u));
     draw_tactical_line(y, (int32_t)x + radius, y, (int32_t)x - radius,
-                       g_tactical_marker_code);
+                       g_hud_colour);
     draw_tactical_line((int32_t)y + radius, x, (int32_t)y - radius, x,
-                       g_tactical_marker_code);
+                       g_hud_colour);
 }
 
 /* 0x80d40, 72 bytes. 0x80d20 uses the signed AX index and a fixed
@@ -151,7 +151,7 @@ static uint8_t step_preview_record(ef_addr32 address)
         g_preview_approach_phase = 0;
         if (ui_record_current_is_active(address) == 1)
 #ifdef EF_DECOMP_NATIVE
-            guest_callptr_eax_x(g_preview_record.step, address);
+            guest_callptr_eax_x((ef_addr32)g_preview_record.step, address);
 #else
             finished = EF_PREVIEW_CALLBACK(g_preview_record.step)(address, finished);
 #endif
@@ -187,7 +187,7 @@ void project_preview_record_873a4(int16_t kind, ef_addr32 out)
         guest_fn_87a20_x(address, g_preview_record.x, g_preview_record.altitude, g_preview_record.y,
                          g_preview_record.orientation[0], g_preview_record.orientation[1],
                          g_preview_record.orientation[2], g_preview_record.step_parameter,
-                         16, 0, g_preview_fallback_owner);
+                         16, 0, g_player_object);
         g_preview_initializing = 0;
         step_preview_record(address);
     }

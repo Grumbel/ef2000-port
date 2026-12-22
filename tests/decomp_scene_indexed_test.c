@@ -15,7 +15,7 @@ int16_t g_scene_node_count;
 int16_t g_current_unit_index;
 int16_t g_watched_unit;
 uint8_t g_network_game;
-uint8_t g_external_grid_count;
+uint8_t g_network_player_count;
 ef_grid_external_probe g_grid_external_probes[4];
 int32_t g_object_control_reset_word;
 int16_t g_object_link_reset_fields[2];
@@ -117,7 +117,7 @@ int main(void)
     assert(object_uses_secondary_grid(4) == 0);
     assert(object_uses_secondary_grid(6) == 0);
     g_network_game = 1;
-    g_external_grid_count = 2;
+    g_network_player_count = 2;
     g_grid_external_probes[0].object_index_packed = 12 << 16;
     g_grid_external_probes[1].object_index_packed = 6 << 16;
     assert(object_uses_secondary_grid(6) == 1);

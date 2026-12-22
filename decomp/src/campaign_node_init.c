@@ -118,7 +118,7 @@ static void initialize_conflict_nodes(void)
     g_campaign_goal_two = 0;
     g_campaign_clock_aux = 0;
     clear_campaign_lists();
-    g_active_record_pool = 0;
+    g_combat_results = 0;
     g_completion_entries = 0;
     memcpy_dc832(GUEST_ADDRESS(g_campaign_input_filename), CONFLICT_FILE, 12);
     load_campaign_node_files(0);
@@ -150,9 +150,9 @@ static void advance_campaign_nodes(void)
     sort_campaign_targets();
     recharge_sub_entries_cac4c(GUEST_ADDRESS(g_campaign_targets.head));
     clear_indexed_subentry_flags_cb614(GUEST_ADDRESS(g_campaign_targets.head),
-                                      g_active_record_pool, g_record_pool_active_count);
+                                      g_combat_results, g_combat_result_count);
     apply_campaign_record_events_cafc8(GUEST_ADDRESS(g_campaign_mobiles.head),
-                                       g_active_record_pool, g_record_pool_active_count);
+                                       g_combat_results, g_combat_result_count);
     refresh_node_blocks_caea0(GUEST_ADDRESS(g_campaign_mobiles.head),
                               g_completion_entries, (int16_t)g_completion_entry_count);
     g_campaign_selected_side = (int16_t)move_side_record_c0b04(
@@ -164,7 +164,7 @@ static void advance_campaign_nodes(void)
         mark_side_nodes_cb800(GUEST_ADDRESS(g_campaign_sides.head),
                               GUEST_ADDRESS(g_campaign_mobiles.head),
                               GUEST_ADDRESS(g_campaign_targets.head),
-                              g_active_record_pool, g_record_pool_active_count);
+                              g_combat_results, g_combat_result_count);
         update_group_flags_cb6fc(GUEST_ADDRESS(g_campaign_sides.head),
                                 GUEST_ADDRESS(g_campaign_ports.head));
     }
@@ -234,8 +234,8 @@ static void rebuild_campaign_missions(void)
                              GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_ports.head),
                              g_campaign_port_index, 0, 0, g_campaign_minute, g_campaign_orientation_kind);
     release_pointer_1379c8();
-    g_campaign_saved_sides = flatten_record_blocks_cbf20(
-        GUEST_ADDRESS(g_campaign_saved_side_count), GUEST_ADDRESS(g_campaign_sides.head));
+    g_side_relations = flatten_record_blocks_cbf20(
+        GUEST_ADDRESS(g_side_relation_count), GUEST_ADDRESS(g_campaign_sides.head));
 }
 
 /* 0xb0f5c, 1888 bytes. Rebuild the node lists for a conflict, a loaded

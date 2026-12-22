@@ -188,9 +188,9 @@ void draw_designator_page(int16_t page)
     x = g_tactical_view_origin[0] >> 8;
     y = g_tactical_view_origin[1] >> 8;
     z = g_tactical_view_origin[2] >> 8;
-    if (g_scene_gate_enabled != 0 && g_scene_gate_target_packed >> 16 >= g_camera_height)
-        draw_tile_window_7ac74(g_ceiling_scenery, x, (uint32_t)y, z,
-                               (uint32_t)((g_scene_gate_target_packed >> 16) + g_ceiling_offset));
+    if (g_cloud_layer_enabled != 0 && g_cloud_layer_height_packed >> 16 >= g_camera_height)
+        draw_tile_window_7ac74(g_cloud_layer_scenery, x, (uint32_t)y, z,
+                               (uint32_t)((g_cloud_layer_height_packed >> 16) + g_cloud_layer_offset));
     else
         draw_tile_window_7ac74(g_scene_metric_ref_packed >> 16, x, (uint32_t)y, z, 0u);
     age_effect_nodes_288c8();
@@ -231,13 +231,13 @@ static void draw_seeker_terrain(void)
     int32_t scenery = g_scene_metric_ref_packed >> 16;
     uint32_t offset = 0;
 
-    if (g_scene_gate_enabled != 0) {
-        if (g_scene_gate_target_packed >> 16 < g_camera_height) {
+    if (g_cloud_layer_enabled != 0) {
+        if (g_cloud_layer_height_packed >> 16 < g_camera_height) {
             set_global_39310(0);
         } else {
             set_global_39310(2);
-            scenery = g_ceiling_scenery;
-            offset = (uint32_t)(g_ceiling_offset + (g_scene_gate_target_packed >> 16));
+            scenery = g_cloud_layer_scenery;
+            offset = (uint32_t)(g_cloud_layer_offset + (g_cloud_layer_height_packed >> 16));
         }
     }
     draw_tile_window_7ac74(scenery, (int32_t)g_camera_ground_position[0], (uint32_t)g_camera_height,
@@ -335,11 +335,11 @@ static void draw_seeker_cross(const camera_page *view)
 
 static void draw_scale_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 {
-    g_tactical_pending_line.color = SYMBOL_COLOUR;
-    g_tactical_pending_line.x0 = (int16_t)x0;
-    g_tactical_pending_line.y0 = (int16_t)y0;
-    g_tactical_pending_line.x1 = (int16_t)x1;
-    g_tactical_pending_line.y1 = (int16_t)y1;
+    g_line_request.color = SYMBOL_COLOUR;
+    g_line_request.x0 = (int16_t)x0;
+    g_line_request.y0 = (int16_t)y0;
+    g_line_request.x1 = (int16_t)x1;
+    g_line_request.y1 = (int16_t)y1;
     forward_record_cf78c();
 }
 

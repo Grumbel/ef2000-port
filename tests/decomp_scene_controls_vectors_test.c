@@ -10,13 +10,13 @@
 
 static uint8_t guest[0x10000];
 
-int16_t g_render_feature_index;
-int16_t g_render_feature_limit;
-int16_t g_render_feature_enabled;
+int16_t g_takeover_object;
+int16_t g_takeover_timeout;
+int16_t g_takeover_pending;
 int16_t g_current_unit_index;
 int16_t g_watched_unit;
-int16_t g_scene_gate_enabled;
-int32_t g_scene_gate_target_packed;
+int16_t g_cloud_layer_enabled;
+int32_t g_cloud_layer_height_packed;
 int32_t g_camera_height;
 uint16_t g_scene_angle_saved_first;
 uint16_t g_scene_angle_saved_second;
@@ -80,10 +80,10 @@ void update_scene_angle_third(ef_addr32 record, uint16_t value)
 static void test_scene_controls(void)
 {
     configure_scene_feature(-12);
-    assert(g_render_feature_index == -12);
-    assert(g_render_feature_limit == 50 && g_render_feature_enabled == 1);
+    assert(g_takeover_object == -12);
+    assert(g_takeover_timeout == 50 && g_takeover_pending == 1);
     configure_scene_feature(300);
-    assert(g_render_feature_index == 300);
+    assert(g_takeover_object == 300);
 
     g_watched_unit = -7;
     selected_object = 0x200;
@@ -94,19 +94,19 @@ static void test_scene_controls(void)
     set_secondary_object_byte(0x7f);
     assert(lookup_count == 2 && guest[0x200 + 0x1d7] == 0xc5);
 
-    g_scene_gate_enabled = 0;
+    g_cloud_layer_enabled = 0;
     assert(scene_gate_allows(INT32_MIN) == 1);
-    g_scene_gate_enabled = 1;
+    g_cloud_layer_enabled = 1;
     g_camera_height = 120;
-    g_scene_gate_target_packed = 100 << 16;
+    g_cloud_layer_height_packed = 100 << 16;
     assert(scene_gate_allows(99 * 256) == 0);
     assert(scene_gate_allows(100 * 256) == 1);
     assert(scene_gate_allows(101 * 256) == 1);
-    g_scene_gate_target_packed = 120 << 16; /* flips to <= at equality */
+    g_cloud_layer_height_packed = 120 << 16; /* flips to <= at equality */
     assert(scene_gate_allows(119 * 256) == 1);
     assert(scene_gate_allows(120 * 256) == 1);
     assert(scene_gate_allows(121 * 256) == 0);
-    g_scene_gate_target_packed = (int32_t)(uint32_t)0xfffd0000u;
+    g_cloud_layer_height_packed = (int32_t)(uint32_t)0xfffd0000u;
     g_camera_height = 0;
     assert(scene_gate_allows(-1024) == 0);
     assert(scene_gate_allows(-768) == 1);

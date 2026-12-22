@@ -33,7 +33,7 @@ void move_targets_90c6c(void)
 {
     int16_t i;
 
-    if (g_tactical_action_enabled == 0)
+    if (g_flight_world_active == 0)
         return;
     for (i = 0; i < TARGET_COUNT; i++) {
         int32_t ticks;

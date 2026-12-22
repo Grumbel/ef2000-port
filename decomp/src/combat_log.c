@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define RESULT_TABLE      0x001379bcu /* pointer to 54-byte result records */
 #define RESULT_SIZE       0x36u
 #define GROUP_LIST        0x00137960u /* group nodes, record pointer +0x13 (type byte +0) */
 #define UNIT_LIST         0x00137970u /* unit nodes keyed by word +0x13, type byte +0xc */
@@ -56,7 +55,7 @@ static int32_t result_word(ef_addr32 result, uint32_t offset)
 
 static ef_addr32 result_at(int16_t i)
 {
-    return EF_U32(RESULT_TABLE) + (uint32_t)((int32_t)i * (int32_t)RESULT_SIZE);
+    return g_combat_results + (uint32_t)((int32_t)i * (int32_t)RESULT_SIZE);
 }
 
 static ef_addr32 table_entry(ef_addr32 table, int32_t index)
@@ -114,7 +113,7 @@ void write_combat_log_9b2a4(ef_addr32 stream)
     int16_t i;
 
     guest_fn_bc400(stream, FMT_HEADER);
-    for (i = 0; (int32_t)i < (int32_t)g_record_pool_active_count; i++) {
+    for (i = 0; (int32_t)i < (int32_t)g_combat_result_count; i++) {
         ef_addr32 result = result_at(i);
         int16_t target_type, shooter_type;
         int32_t category;

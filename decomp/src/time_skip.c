@@ -10,7 +10,6 @@
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define SKIP_TO_START EF_U8(0x001f9010u)  /* skip to the player's start time */
-#define SKIP_ABORT EF_U8(0x001f9011u)
 #define SKIP_SCREEN_DONE 0xdcu
 
 #define MISSION_CLOCK 0x0012583cu
@@ -79,13 +78,13 @@ uint8_t skip_time_7e8c0(int32_t limit)
 
 	g_skip_screen = 0;
 	stop = 0;
-	SKIP_ABORT = 0;
+	g_time_skip_blocked = 0;
 	elapsed = 0;
 	if (scene_slot_valid() != 0u)
 		return refuse(MSG_THREATENED);
 	for (i = 0; i < g_unit_count; i++)
 		run_owner_action_15af0((uint32_t)(int32_t)i, 1u);
-	if (SKIP_ABORT != 0u)
+	if (g_time_skip_blocked != 0u)
 		return refuse(MSG_THREATENED);
 	if (g_network_game != 0u && sync_players_7e758() == 0u)
 		return refuse(MSG_CANNOT_SKIP);
@@ -108,7 +107,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 				EF_U32(VIEW + (uint32_t)i * 4u) = EF_U32(view + (uint32_t)i * 4u);
 		}
 		stop = scene_slot_valid();
-		if (SKIP_ABORT == 1u)
+		if (g_time_skip_blocked == 1u)
 			stop = 1;
 		if (stop != 0u)
 			continue;

@@ -48,8 +48,8 @@ GEOMETRY_OFFSET(alternate_origin_y, 0x26);
 extern ef_cockpit_geometry g_cockpit_geometry;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern int32_t g_cockpit_extent_left;
-extern int32_t g_cockpit_extent_right;
+extern int32_t g_radar_scan_near;
+extern int32_t g_radar_scan_far;
 #endif
 #ifndef EF_DECOMP_NATIVE
 #endif
@@ -100,8 +100,8 @@ void prepare_cockpit_geometry(void)
     ef_cockpit_geometry *geo = &g_cockpit_geometry;
     uint32_t matrix[9];
     ef_addr32 matrix_address = ef_guest_address(matrix);
-    int32_t old_left = g_cockpit_extent_left;
-    int32_t old_right = g_cockpit_extent_right;
+    int32_t old_left = g_radar_scan_near;
+    int32_t old_right = g_radar_scan_far;
     uint32_t range_scaled, sine_product, cosine_product;
     int32_t phase, decrement;
     ef_addr32 sine_table = ef_guest_address(g_sine_table);
@@ -109,9 +109,9 @@ void prepare_cockpit_geometry(void)
     geo->round_robin_count = 0;
     geo->auxiliary_flag = 0;
     geo->tracking_flag = 0;
-    if (g_cockpit_alternate_geometry == 0u) {
+    if (g_radar_surface_mode == 0u) {
         g_cockpit_range = cockpit_table_lookup(g_cockpit_range_table, g_cockpit_range_index);
-        g_round_robin_cursor = 0;
+        g_radar_contact_cursor = 0;
         g_cockpit_aperture_x = (int16_t)cockpit_table_lookup(g_cockpit_aperture_table, g_cockpit_range_index);
         g_cockpit_aperture_y = g_cockpit_aperture_x;
     } else {
@@ -125,7 +125,7 @@ void prepare_cockpit_geometry(void)
             geo->tracking_flag = 3;
     }
     g_cockpit_range_squared = g_cockpit_range * g_cockpit_range;
-    if (g_cockpit_alternate_geometry == 0u)
+    if (g_radar_surface_mode == 0u)
         geo->tilt = (int16_t)cockpit_table_lookup(g_cockpit_tilt_table, g_cockpit_tilt_index);
 
     geo->active_record_count = 0;
@@ -142,8 +142,8 @@ void prepare_cockpit_geometry(void)
     decrement = (int16_t)((uint16_t)g_contact_blink_timer - g_simulation_tick_step);
     g_contact_blink_timer = (int16_t)(decrement < 0 ? 50 : decrement);
 
-    g_cockpit_extent_left = old_left;
-    g_cockpit_extent_right = old_right;
+    g_radar_scan_near = old_left;
+    g_radar_scan_far = old_right;
     initialize_scene_angle_record(matrix_address);
     update_scene_angle_second(matrix_address, (uint16_t)(geo->tilt + g_view_pitch));
 
@@ -158,6 +158,6 @@ void prepare_cockpit_geometry(void)
                         g_cockpit_angle_scale_b;
     g_cockpit_angle_y = g_cockpit_aperture_y * g_cockpit_angle_scale_a *
                         g_cockpit_angle_scale_b;
-    g_cockpit_extent_left = quantize_extent(cosine_product + sine_product);
-    g_cockpit_extent_right = quantize_extent(cosine_product - sine_product);
+    g_radar_scan_near = quantize_extent(cosine_product + sine_product);
+    g_radar_scan_far = quantize_extent(cosine_product - sine_product);
 }

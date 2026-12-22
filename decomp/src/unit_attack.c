@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define PLAYER_DAMAGE 0x001a3100u
-#define PLAYER_HEALTH 0x001a30d0u
 #define HEALTH_BIAS 0x001824a4u
 #define SKILL_TABLE 0x001264e3u /* 5-byte rows: air, ground ... */
 #define SKILL_SCALE 0x001824bcu
@@ -67,7 +66,7 @@ void unit_attack_tick_29b14(int32_t index)
         if ((EF_U32(PLAYER_DAMAGE + 4u) & 0x7fffffffu) != 0u || EF_U32(PLAYER_DAMAGE) != 0u)
             factor = 0.5;
         else
-            factor = 1.0 - EF_F64(PLAYER_HEALTH) + EF_F64(HEALTH_BIAS);
+            factor = 1.0 - g_engine_power + EF_F64(HEALTH_BIAS);
     } else {
         factor = 1.0;
     }

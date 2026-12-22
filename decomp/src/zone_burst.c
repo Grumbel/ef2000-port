@@ -77,7 +77,7 @@ void spawn_zone_burst_2a4c8(void)
         return;
     if (g_player_height > BURST_HEIGHT_HIGH || g_player_height < BURST_HEIGHT_LOW)
         return;
-    if (g_scene_gate_enabled != 0 && (g_scene_gate_target_packed >> 16) > g_player_height)
+    if (g_cloud_layer_enabled != 0 && (g_cloud_layer_height_packed >> 16) > g_player_height)
         return;
     if (g_burst_cooldown != 0)
         --g_burst_cooldown;

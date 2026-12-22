@@ -17,8 +17,8 @@ uint8_t g_tactical_reset_mode;
 uint8_t g_planner_flight_cursor;
 uint8_t g_waypoint_types[25];
 uint8_t g_tactical_status_changed;
-uint8_t g_external_grid_count;
-uint8_t g_external_grid_marked_count;
+uint8_t g_network_player_count;
+uint8_t g_network_players_ready;
 ef_grid_external_probe g_grid_external_probes[256];
 int16_t g_tactical_min_x, g_tactical_max_x, g_tactical_min_y, g_tactical_max_y;
 ef_addr32 g_active_coordinate_source;
@@ -89,16 +89,16 @@ static void test_tactical_reset(void)
 
 static void test_external_and_bounds(void)
 {
-    g_external_grid_count = 0;
-    g_external_grid_marked_count = 0x77;
+    g_network_player_count = 0;
+    g_network_players_ready = 0x77;
     count_external_grid_markers();
-    assert(g_external_grid_marked_count == 0);
-    g_external_grid_count = 3;
+    assert(g_network_players_ready == 0);
+    g_network_player_count = 3;
     g_grid_external_probes[0].unknown_04 = 1;
     g_grid_external_probes[1].unknown_04 = 0;
     g_grid_external_probes[2].unknown_04 = 200;
     count_external_grid_markers();
-    assert(g_external_grid_marked_count == 2);
+    assert(g_network_players_ready == 2);
     g_tactical_min_x = -5; g_tactical_max_x = 5;
     g_tactical_min_y = -10; g_tactical_max_y = 7;
     assert(position_within_tactical_bounds(-5, 7));

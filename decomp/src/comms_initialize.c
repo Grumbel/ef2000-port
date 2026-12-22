@@ -70,7 +70,7 @@ uint8_t initialize_comms_a3c18(void)
         return status;
     }
     clear_all_entries_a2e6c();
-    mode = g_device_event_mode;
+    mode = g_network_host;
     g_dialog_active_index_count = 0u;
     if (mode != 0u) {
         format_entry_a2e90(0u);

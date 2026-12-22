@@ -185,7 +185,7 @@ static void finish_simulator_exit(void)
     ef_addr32 loading;
 
     g_sim_session_active = 1;
-    if (g_socket_pending_ready == 1) {
+    if (g_network_session_ready == 1) {
         g_plane_window_redrawn = 0;
         set_pending_name_ac7a8(ADDRESS(g_sim_transmit_page));
         return;
@@ -217,7 +217,7 @@ void close_simulator_7d2f8(void)
     g_player_mission_flight = 0;
     g_player_mission_target = 0;
     g_frontend_connection_mode = 2;
-    g_tactical_action_enabled = 1;
+    g_flight_world_active = 1;
 
     memcpy_dc832(ADDRESS(g_sim_saved_slots), ADDRESS(g_custom_slot_type), sizeof(g_custom_slot_type));
     memcpy_dc832(ADDRESS(g_sim_saved_counts), ADDRESS(g_custom_slot_count), SIM_SLOT_COUNT);

@@ -44,7 +44,7 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
             int32_t type;
 
             amount = (int16_t)(amount - (int16_t)EF_U16(slot + 0x19cu));
-            if (g_tactical_action_enabled != 0) {
+            if (g_flight_world_active != 0) {
                 type = (int32_t)EF_U32(slot + 0x198u) >> 24;
                 if (type != 9 && type != 0x14) {
                     update_station_part_8f22c((int16_t)((int32_t)EF_U32(base + 0x14u) >> 16), (uint8_t)i);
@@ -57,7 +57,7 @@ void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount)
             int16_t left = (int16_t)(EF_U16(slot + 0x19cu) - amount);
 
             EF_U16(slot + 0x19cu) = (uint16_t)left;
-            if (g_tactical_action_enabled != 0 && left == 0) {
+            if (g_flight_world_active != 0 && left == 0) {
                 int32_t type = (int32_t)EF_U32(slot + 0x198u) >> 24;
 
                 if (type != 9 && type != 0x14) {
@@ -76,7 +76,7 @@ void latch_input_state_1c3d0(void)
     uint16_t pending;
 
     if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0
-        || g_aid_reference_override != 0)
+        || g_player_lost != 0)
         return;
     EF_U16(0x00198434u) = g_keyboard_held_keys[24];
     pending = g_control_held;

@@ -70,7 +70,7 @@ ef_addr32 alloc_plane_formation_fbad8(ef_addr32 group, uint32_t variant_arg,
 
     if (type == 21u || type == 9u || type == 23u || primary == 1) {
         if (variant == 0u) {
-            extra = (type == 21u || type == 9u || type == 23u || g_external_grid_count < 5u)
+            extra = (type == 21u || type == 9u || type == 23u || g_network_player_count < 5u)
                 ? (int)(step_generator_a45b3() & 1u) : 1;
         } else if (primary + reserve + escorts >= 4) {
             extra = 2;

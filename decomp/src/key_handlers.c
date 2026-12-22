@@ -223,13 +223,13 @@ enum {
 
 static int32_t owner_type(void)
 {
-    return (int32_t)EF_U32(g_preview_fallback_owner + OWNER_TYPE_FIELD) >> 24;
+    return (int32_t)EF_U32(g_player_object + OWNER_TYPE_FIELD) >> 24;
 }
 
 static void clear_aam_lock(void)
 {
     if (owner_type() == OWNER_TYPE_AAM)
-        EF_U8(g_preview_fallback_owner + 0x1d7u) = 0u;
+        EF_U8(g_player_object + 0x1d7u) = 0u;
 }
 
 static void select_next_weapon(uint32_t kind)
@@ -289,8 +289,8 @@ void key_next_agm_181b4(void)
 
     if (flight_keys_blocked())
         return;
-    g_preview_fallback_owner = lookup_filtered_indexed_object(selected_object_index());
-    if (g_preview_fallback_owner == 0u)
+    g_player_object = lookup_filtered_indexed_object(selected_object_index());
+    if (g_player_object == 0u)
         return;
     clear_aam_lock();
     select_next_weapon(2u);
@@ -484,7 +484,7 @@ void key_cycle_marker_185bc(void)
 
     if (index >= 3)
         index = 0;
-    g_tactical_marker_code = EF_U8(0x128142u + (ef_addr32)(index * 2));
+    g_hud_colour = EF_U8(0x128142u + (ef_addr32)(index * 2));
     EF_S16(0x128140u) = index;
 }
 
@@ -526,7 +526,7 @@ void key_release_cell_stores_1872c(void)
     int8_t selected_slot;
     int slot, member;
 
-    g_preview_fallback_owner = owner;
+    g_player_object = owner;
     if (owner == 0u)
         return;
     EF_U16(STORES_RELEASING) = 1u;
@@ -534,7 +534,7 @@ void key_release_cell_stores_1872c(void)
     for (slot = 0; slot < STORE_SLOTS; ++slot) {
         for (member = 0; member < 7; ++member) {
             ef_addr32 cell = g_group_table +
-                (ef_addr32)((int32_t)EF_S16(g_preview_fallback_owner + 0x28u) * 0xca);
+                (ef_addr32)((int32_t)EF_S16(g_player_object + 0x28u) * 0xca);
             int16_t unit = EF_S16(cell + (ef_addr32)(member * 2) + 0x50u);
             ef_addr32 object;
 
@@ -563,7 +563,7 @@ void key_release_cell_stores_1872c(void)
         g_key_bindings_ready = 0u;
         return;
     }
-    g_cockpit_mode = weapon_page_for_owner(g_preview_fallback_owner);
+    g_cockpit_mode = weapon_page_for_owner(g_player_object);
     g_key_bindings_ready = 1u;
 }
 
@@ -573,7 +573,7 @@ void send_aid_clock_packet_57110(void)
     uint8_t packet[2];
 
     packet[0] = 0x38u;
-    packet[1] = g_aid_slow_clock;
+    packet[1] = g_time_acceleration_on;
     append_packet_a3f74(ef_guest_address(packet), 2u);
 }
 
@@ -584,10 +584,10 @@ void key_toggle_slow_clock_1897c(void)
     if (g_network_game != 0u && flight_keys_blocked())
         return;
     if ((uint16_t)g_tactical_full_picture == 0u && g_linked_session != 0u) {
-        g_aid_slow_clock = 0u;
+        g_time_acceleration_on = 0u;
         return;
     }
-    g_aid_slow_clock = (uint8_t)(1u - g_aid_slow_clock);
+    g_time_acceleration_on = (uint8_t)(1u - g_time_acceleration_on);
     if (g_network_game != 0u)
         send_aid_clock_packet_57110();
 }
@@ -863,20 +863,20 @@ void key_camera_dir20_193ac(void) { camera_direction(0x20u, 0); }
 void key_cycle_detail_1944c(void)
 {
     uint8_t flags = (uint8_t)(g_campaign_render_flags & 0xbbu);
-    uint8_t level = g_mission_difficulty;
+    uint8_t level = g_detail_level;
 
     g_campaign_render_flags = flags;
     if (level == 0u) {
-        g_mission_difficulty = 1u;
+        g_detail_level = 1u;
         g_campaign_render_flags = (uint8_t)(flags | 0x40u);
     } else if (level == 1u) {
-        g_mission_difficulty = 2u;
+        g_detail_level = 2u;
     } else if (level == 2u && g_texture_atlas_bias == 0u && EF_U8(0x137204u) != 0u) {
         install_handlers_d1f10();
         g_texture_atlas_bias = 1u;
         return;
     } else {
-        g_mission_difficulty = 0u;
+        g_detail_level = 0u;
         g_campaign_render_flags = (uint8_t)(g_campaign_render_flags | 0x44u);
     }
     install_handlers_d1f10();

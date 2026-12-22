@@ -163,7 +163,7 @@ static void update_joystick_hat(void)
 void dispatch_flight_input_1c780(void)
 {
     if (g_campaign_ended != 0u || g_flight_frozen != 0u ||
-        EF_U8(0x00127d42u) != 0u || g_aid_reference_override != 0u)
+        EF_U8(0x00127d42u) != 0u || g_player_lost != 0u)
         return;
 
     tick_input_repeat_actions(g_simulation_tick_step);

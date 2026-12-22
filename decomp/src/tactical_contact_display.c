@@ -106,7 +106,7 @@ static ef_world_grid_cell *contact_cell(int16_t index)
 
 static ef_external_grid_node *contact_external_cell(int16_t index)
 {
-    return &((ef_external_grid_node *)ef_guest_memory_ptr(g_external_grid_base))[index];
+    return &((ef_external_grid_node *)ef_guest_memory_ptr(g_ground_sites))[index];
 }
 
 static uint16_t contact_rotation(void)

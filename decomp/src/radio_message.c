@@ -309,7 +309,7 @@ void update_radio_message(void)
         queue = append_radio_prefix(code, sender, unit, queue);
         append_radio_details(code, sender, queue);
 
-        if (g_radio_message_text[0] && !g_control_damping)
+        if (g_radio_message_text[0] && !g_time_accelerated)
             play_queued_speech_81448();
     }
 

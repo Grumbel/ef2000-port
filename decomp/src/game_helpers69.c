@@ -9,7 +9,7 @@
 
 static int player_blocked_17754(void)
 {
-    return g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0;
+    return g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_player_lost != 0;
 }
 
 /* 0x17754, 517 bytes. Track the trigger hold time for the selected station, firing the release notifications. */
@@ -42,13 +42,13 @@ void update_trigger_hold_17754(void)
             notify_tactical_action(EF_S32(obj + 0x1eu) >> 16, 0xf);
         EF_U8(0x00198463u) = 2;
     }
-    player = g_preview_fallback_owner;
+    player = g_player_object;
     kind = EF_S32(player + (uint32_t)(EF_S32(player + 0x1d4u) >> 24) * 3u + 0x198u) >> 24;
     if (EF_U8((uint32_t)kind * 0x91u + 0x0012bcacu) == 1)
         g_input_button_was_held = 0;
     if (g_input_button_was_held != 0)
         return;
-    player = g_preview_fallback_owner;
+    player = g_player_object;
     kind = EF_S32(player + (uint32_t)(EF_S32(player + 0x1d4u) >> 24) * 3u + 0x198u) >> 24;
     if (EF_U8((uint32_t)kind * 0x91u + 0x0012bc94u) == 1)
         EF_U8(0x00128159u) = 5;
@@ -64,7 +64,7 @@ void simulation_frame_1cde8(void)
     uint32_t steps;
     uint32_t i;
 
-    g_control_damping = EF_U8(0x00198430u);
+    g_time_accelerated = EF_U8(0x00198430u);
     obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj != 0) {
         EF_U8(obj + 0x26u) = (uint8_t)(EF_U8(obj + 0x26u) & 0xdfu);
@@ -82,8 +82,8 @@ void simulation_frame_1cde8(void)
     }
     guest_fn_1c3d0_x();
     EF_U32(0x001258f8u) = EF_U32(0x001258f8u) + 1u;
-    g_control_damping = g_aid_slow_clock;
-    g_control_damping = (uint8_t)(g_control_damping | (EF_U16(0x00127daau) != 0 ? 1u : 0u));
+    g_time_accelerated = g_time_acceleration_on;
+    g_time_accelerated = (uint8_t)(g_time_accelerated | (EF_U16(0x00127daau) != 0 ? 1u : 0u));
     e = (uint32_t)EF_S16(0x00127daau);
     d = g_simulation_tick_step;
     if ((int32_t)d >= (int32_t)e)
@@ -104,7 +104,7 @@ void simulation_frame_1cde8(void)
             EF_U16(0x00198424u) = 0;
         }
     }
-    EF_U16(0x00198430u) = g_control_damping;
+    EF_U16(0x00198430u) = g_time_accelerated;
     guest_fn_53270_x();
     if (g_view_mode == 0x45 || g_view_mode == 0x42) {
         uint32_t q = g_simulation_tick_step / 3u;
@@ -116,7 +116,7 @@ void simulation_frame_1cde8(void)
     if (g_flight_control_mode == 1)
         guest_fn_5331c_x();
     if (g_watched_unit != 0xff && g_frame_paused == 0) {
-        steps = g_control_damping != 0 ? 5u : 1u;
+        steps = g_time_accelerated != 0 ? 5u : 1u;
         for (i = 1; i <= steps; i++) {
             if (g_autopilot_engaged != 0)
                 guest_fn_1cfd8_x();

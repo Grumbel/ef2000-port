@@ -11,7 +11,7 @@ static int32_t random_jitter(void)
     return (int32_t)(uint16_t)half_word_9c960() % 400 - 200;
 }
 
-/* 0x90ac4, 357 bytes. In play mode (g_tactical_action_enabled) place
+/* 0x90ac4, 357 bytes. In play mode (g_flight_world_active) place
  * ID at (X, Z, Y) in the first map entry whose state bits 0 or 1 are
  * set: clear its words, clock and state bits, give it a random jitter,
  * its slot number, the grid marker and score 100, then run the page
@@ -21,7 +21,7 @@ void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y)
 {
     int16_t slot;
 
-    if (g_tactical_action_enabled == 0u)
+    if (g_flight_world_active == 0u)
         return;
     for (slot = 0; slot < EF_MAP_ENTRY_COUNT; ++slot) {
         ef_map_entry *e = (ef_map_entry *)ef_guest_memory_ptr(EF_MAP_ENTRY_TABLE + (uint32_t)slot * sizeof(ef_map_entry));

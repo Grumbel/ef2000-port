@@ -11,9 +11,6 @@
 #define MAP_ZOOM 0x1a53dfu           /* float */
 #define MAP_HEIGHT 0x190u            /* 400 rows */
 
-#define PICKED_FLAG 0x1a54f3u        /* byte */
-#define PICKED_ACCUM 0x1a54f6u       /* dword */
-#define PICKED_NODE 0x1a54fau        /* dword */
 
 /* True when COORD is within RADIUS of the cursor, with the original's
    comparison order (a NaN radius fails the first test only). */
@@ -57,11 +54,11 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 			continue;
 
 		g_picked_x = x;
-		EF_U8(PICKED_FLAG) = 1;
-		EF_U32(PICKED_NODE) = node;
+		g_planner_map_changed = 1;
+		g_assignment_target_record = node;
 		g_picked_y = y;
 		g_picked_range = (uint32_t)((EF_S32(EF_U32(rec + 0x20u) + 0x55u) >> 16) * 100);
-		EF_U32(PICKED_ACCUM) = 0;
+		g_assignment_selected_record = 0;
 		g_planner_target_kind = g_target_ship_class;
 		advance_first_tactical_status();
 		reset_tactical_slots();

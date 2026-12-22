@@ -30,7 +30,7 @@ double g_grid_reference_position[2];
 double g_grid_visibility_distance;
 int16_t g_active_group;
 uint8_t g_network_game;
-uint8_t g_external_grid_count;
+uint8_t g_network_player_count;
 
 static ef_world_grid_cell grid[12];
 static ef_grid_adjacency adjacency[8];
@@ -107,7 +107,7 @@ static void reset_fixture(void)
     g_watched_unit = 0;
     g_active_group = 0xff;
     g_network_game = 0;
-    g_external_grid_count = 0;
+    g_network_player_count = 0;
     lookup_calls = reference_calls = external_calls = 0;
     reference_near = 0;
     objects_by_index[1] = OBJECT_A_ADDRESS;
@@ -266,7 +266,7 @@ static void test_visibility(void)
 
     reference_near = 0;
     g_network_game = 1;
-    g_external_grid_count = 3;
+    g_network_player_count = 3;
     external_near[0] = 1;
     external_near[2] = 1;
     assert(grid_is_visible_from_reference(1) == 1);

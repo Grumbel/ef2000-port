@@ -11,7 +11,6 @@
 
 #define PACKET_UNIT_STATE 0x0b
 #define PACKET_SIZE 0x2a
-#define NETWORK_HOST 0x00127daeu
 #define BYTE_SCALE 0x00185bbcu /* 127.0 */
 
 /* fistp of an already truncated value. */
@@ -71,7 +70,7 @@ void send_unit_state_548e0(int32_t index)
     more = EF_U16(unit + 0x26u);
     packet[0x17] = (uint8_t)((packet[0x17] & 0x80u) | bit(flags, 1) | (bit(flags, 2) << 1) |
                              (bit(flags, 3) << 2) | (bit(more, 5) << 3) |
-                             ((EF_U16(NETWORK_HOST) != 0u ? 1u : 0u) << 4) | (bit(more, 2) << 5) |
+                             ((g_player_loss_lockout != 0u ? 1u : 0u) << 4) | (bit(more, 2) << 5) |
                              (bit(flags, 0) << 6));
     put16(packet + 0x1d, EF_U16(unit + 0x146u));
     scale = EF_F64(BYTE_SCALE);

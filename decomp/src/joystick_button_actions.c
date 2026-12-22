@@ -42,7 +42,7 @@ void nudge_scene_minus_1c74c(void) { nudge_view(NUDGE_SCENE_MINUS); }
 void refresh_mode_button_18d08(void)
 {
     if (g_campaign_ended != 0u || g_flight_frozen != 0u
-        || FLIGHT_INPUT_BLOCKED_B != 0u || g_aid_reference_override != 0u)
+        || FLIGHT_INPUT_BLOCKED_B != 0u || g_player_lost != 0u)
         return;
     MODE_REFRESH_FROM_BUTTON = 1u;
     refresh_for_mode_65a50();

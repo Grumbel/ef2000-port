@@ -13,7 +13,7 @@ void pump_device_events_a410c(void)
 {
     uint32_t index = 0u;
 
-    if (g_device_event_mode == 0u) {
+    if (g_network_host == 0u) {
         find_lowest_rank_a38f8();
         accumulate_offsets_a36b0();
     } else {

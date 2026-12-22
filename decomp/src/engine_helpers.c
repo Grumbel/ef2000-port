@@ -16,7 +16,7 @@ void reset_view_c4105(void)
     g_renderer_handler_count = 0;
     g_render_queue_count = 0;
     EF_U8(0x000c41c4u) = 0x1b;
-    if (g_page_value_updates_enabled != 0) {
+    if (g_animation_step_due != 0) {
         EF_U16(0x0015af80u) = EF_U16(0x0015af84u);
         EF_U16(0x0015af82u) = EF_U16(0x0015af86u);
     }

@@ -372,7 +372,7 @@ static void taxi_check_return_entry(uint8_t roster)
     entry_distance = distance_2d_b415c(position, taxi_point_address(entry));
     position = g_current_object + offsetof(ef_motion_object, position);
     if (distance_2d_b415c(position, taxi_point_address(point)) > entry_distance) {
-        g_route_along_track = 0.0;
+        g_ai_target_range = 0.0;
         taxi_object()->route_point = 0;
     }
 }
@@ -416,7 +416,7 @@ void steer_taxi_route_70a58(void)
           !(guest_fn_b427c_x(g_route_cross_track) >= g_taxi_cross_track_limit) &&
           !(guest_fn_b427c_x(taxi_object()->route_heading - heading) >= g_taxi_heading_limit) &&
           taxi_object()->step_level == 0) ||
-        !(g_route_along_track >= g_taxi_along_track_limit)) {
+        !(g_ai_target_range >= g_taxi_along_track_limit)) {
         switch (taxi_object()->route_manoeuvre) {
         case TAXI_OUTBOUND:
             ++taxi_object()->route_point;
@@ -459,20 +459,20 @@ static void line_up_with_runway(const ef_route_roster_entry *entry,
     along = x * cosine + y * sine;
     across = y * cosine + -sine * x;
 
-    approach_distance = g_chase_lift * 0.0001;
+    approach_distance = g_ai_mass * 0.0001;
     point[0] -= (cosine * 5000.0) * approach_distance;
     point[1] -= (sine * 5000.0) * approach_distance;
-    g_chase_heading = atan2_b4620(point[1] - object->position[1],
+    g_ai_heading_target = atan2_b4620(point[1] - object->position[1],
                                   point[0] - object->position[0]);
-    g_speed_demand = g_player_minimum_ground_speed_demand * 2.3;
-    g_chase_shake = 5.0;
-    g_target_route_height = (-sin_b45ac(0.05235987756) * 5000.0) *
-                            (g_chase_lift * 0.0001);
-    g_route_along_track = distance_2d_b415c(
+    g_speed_demand = g_ai_minimum_speed * 2.3;
+    g_ai_turn_gain = 5.0;
+    g_ai_height_target = (-sin_b45ac(0.05235987756) * 5000.0) *
+                            (g_ai_mass * 0.0001);
+    g_ai_target_range = distance_2d_b415c(
         g_current_object + offsetof(ef_motion_object, position), taxi_point_address(point));
-    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_route_along_track);
+    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
 
-    approach_distance = g_chase_lift * 0.0001;
+    approach_distance = g_ai_mass * 0.0001;
     object = ef_guest_memory_ptr(g_current_object);
     if (approach_distance * 4000.0 >= along || !(approach_distance * 1600.0 > across) ||
         object->runway_phase != 1)
@@ -480,19 +480,19 @@ static void line_up_with_runway(const ef_route_roster_entry *entry,
 
     {
         volatile double error_squared = square_double_b3fd0(
-            wrap_angle_b42f0(g_chase_heading_reference - heading));
+            wrap_angle_b42f0(g_ai_heading - heading));
 
         if (!(square_double_b3fd0(0.3490658504) > error_squared))
             return;
     }
-    if (abs_double_b427c(object->position[2] - g_target_route_height) >= 500.0)
+    if (abs_double_b427c(object->position[2] - g_ai_height_target) >= 500.0)
         return;
 
     object->runway_phase = 2;
     draw_object_entries_46168(g_current_unit_index, 0x5du, 0, 0, 0);
     object = ef_guest_memory_ptr(g_current_object);
     if ((object->class_code == 0x20 || object->class_code == 0x21) &&
-        g_tactical_action_enabled != 0) {
+        g_flight_world_active != 0) {
         run_page_text_9e508(object->tactical_text_page, 0x28u);
         object = ef_guest_memory_ptr(g_current_object);
         if (g_network_game != 0 &&
@@ -524,13 +524,13 @@ static void descend_to_runway(const ef_route_roster_entry *entry,
     if (along < 0.0)
         along = 0.0;
 
-    g_speed_demand = g_player_minimum_ground_speed_demand * 1.2;
-    g_chase_heading = atan2_b4620(across, 1000.0) + heading;
-    g_target_route_height = -sin_b45ac(0.05235987756) * along;
+    g_speed_demand = g_ai_minimum_speed * 1.2;
+    g_ai_heading_target = atan2_b4620(across, 1000.0) + heading;
+    g_ai_height_target = -sin_b45ac(0.05235987756) * along;
     if (!(object->position[2] >= -5.0))
-        g_target_route_height += 10.0;
-    g_chase_shake = 1.0;
-    g_route_along_track = 400.0;
+        g_ai_height_target += 10.0;
+    g_ai_turn_gain = 1.0;
+    g_ai_target_range = 400.0;
     update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, 400.0);
 
     object = ef_guest_memory_ptr(g_current_object);
@@ -540,7 +540,7 @@ static void descend_to_runway(const ef_route_roster_entry *entry,
         object->runway_phase = 3;
         object->flags |= 0x40u;
     }
-    if (object->position[2] > g_player_departure_reference_height)
+    if (object->position[2] > g_ai_gear_height)
         object->flight_state = 1;
 }
 
@@ -549,15 +549,15 @@ static void finish_runway_roll(uint8_t roster, uint8_t feature)
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 
     g_speed_demand = 0.0;
-    g_chase_bank_target = 0.0;
+    g_ai_bank_target = 0.0;
     object->flags |= 0x40u;
     compute_turn_rate_6eaf4(1.3);
-    g_chase_pitch = 0.0;
+    g_ai_pitch_target = 0.0;
     object = ef_guest_memory_ptr(g_current_object);
-    object->position[2] = g_player_departure_reference_height;
+    object->position[2] = g_ai_gear_height;
     damp_chase_bank_6e8d8(2.5);
 
-    if (!(g_chase_forward_speed >= 10.0)) {
+    if (!(g_ai_speed >= 10.0)) {
         (void)pick_roster_slot_7bc0(g_current_unit_index, roster);
         object = ef_guest_memory_ptr(g_current_object);
         select_nearest_route_point_78c0(g_current_unit_index, roster,

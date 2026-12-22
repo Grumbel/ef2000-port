@@ -126,9 +126,9 @@ uint8_t active_unit_record_contains(int16_t index)
  * The original EAX upper word is not meaningful to its observed callers. */
 uint16_t next_round_robin_record(void)
 {
-    uint16_t next = (uint16_t)(g_round_robin_cursor + 1u);
+    uint16_t next = (uint16_t)(g_radar_contact_cursor + 1u);
     if ((int16_t)next >= g_round_robin_count) { next = 0; }
-    g_round_robin_cursor = next;
+    g_radar_contact_cursor = next;
     if ((int16_t)next >= g_round_robin_count) { return 0xffffu; }
     return g_round_robin_ids[next];
 }

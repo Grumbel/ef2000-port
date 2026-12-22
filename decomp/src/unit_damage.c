@@ -7,7 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define PAGE_TEXT_ENABLED 0x125847u  /* byte */
 
 #define O_OWNER 0x18u        /* word, 0xff = nobody */
 #define O_ENTRY 0x20u        /* word, damage table entry */
@@ -24,7 +23,7 @@ static int object_is_local(ef_addr32 object)
 
 static void damage_page_text(ef_addr32 object, uint32_t odd_page, uint32_t even_page)
 {
-	if (EF_U8(object + O_NO_TEXT) == 0 && EF_U8(PAGE_TEXT_ENABLED) != 0)
+	if (EF_U8(object + O_NO_TEXT) == 0 && g_flight_world_active != 0)
 		run_page_text_9e508(EF_S16(object + O_ENTRY), EF_U8(object + O_TEXT_ODD) != 0 ? odd_page : even_page);
 }
 

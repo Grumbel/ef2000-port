@@ -21,20 +21,20 @@
 /* The dynamic pressure 0.5 * rho * v^2, times the mass scale. */
 static double pressure(void)
 {
-	return g_chase_air_density * 0.5 * g_chase_forward_speed * g_chase_forward_speed * g_chase_mass_scale;
+	return g_ai_air_density * 0.5 * g_ai_speed * g_ai_speed * g_ai_wing_area;
 }
 
 /* The lift needed at pitch rate RATE. */
 static double lift_at(double rate)
 {
-	return (rate * g_chase_forward_speed + EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY) * g_chase_lift;
+	return (rate * g_ai_speed + EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY) * g_ai_mass;
 }
 
 /* The pitch rate that needs lift LIFT; 0 when slower than 1. */
 static double rate_for(double lift, double load)
 {
-	if (!(1.0 >= g_chase_forward_speed))
-		return (lift / g_chase_lift - load) / g_chase_forward_speed;
+	if (!(1.0 >= g_ai_speed))
+		return (lift / g_ai_mass - load) / g_ai_speed;
 	return 0.0;
 }
 
@@ -54,9 +54,9 @@ void update_lift_and_drag_6c92c(void)
 	double load;
 	double q;
 
-	g_lift_demand = (EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY + g_body_rate_q * g_chase_forward_speed) *
-	              g_chase_lift;
-	max_lift = pressure() * g_chase_area_scale;
+	g_lift_demand = (EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY + g_body_rate_q * g_ai_speed) *
+	              g_ai_mass;
+	max_lift = pressure() * g_ai_max_lift_coefficient;
 	if (g_lift_demand > max_lift)
 		g_lift_demand = max_lift;
 	min_lift = -max_lift * 0.3333333333333333;
@@ -64,26 +64,26 @@ void update_lift_and_drag_6c92c(void)
 		g_lift_demand = min_lift;
 
 	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
-	if (lift_at(g_chase_turn_limit) > max_lift) {
-		g_chase_turn_limit = rate_for(max_lift, load);
-		if (!(g_chase_turn_limit >= 0.01745329252)) {
+	if (lift_at(g_ai_pitch_rate_limit) > max_lift) {
+		g_ai_pitch_rate_limit = rate_for(max_lift, load);
+		if (!(g_ai_pitch_rate_limit >= 0.01745329252)) {
 			EF_U32(0x001f7138u) = 0xa252dd11u; /* 0.01745329252 */
 			EF_U32(0x001f713cu) = 0x3f91df46u;
 		}
-		g_turn_limit_low = -g_chase_turn_limit * 0.3333333333333333;
+		g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * 0.3333333333333333;
 	}
 	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
 	min_lift = -max_lift * 0.3333333333333333;
-	if (!(lift_at(g_chase_turn_limit) >= min_lift)) {
-		g_turn_limit_low = rate_for(min_lift, load);
-		g_chase_turn_limit = -g_turn_limit_low * 3.0;
+	if (!(lift_at(g_ai_pitch_rate_limit) >= min_lift)) {
+		g_ai_pitch_rate_minimum = rate_for(min_lift, load);
+		g_ai_pitch_rate_limit = -g_ai_pitch_rate_minimum * 3.0;
 	}
 
-	if (EF_F64(g_current_object + OBJECT_ALTITUDE) >= g_player_departure_reference_height &&
-	    !(g_chase_forward_speed >= g_player_minimum_ground_speed_demand))
+	if (EF_F64(g_current_object + OBJECT_ALTITUDE) >= g_ai_gear_height &&
+	    !(g_ai_speed >= g_ai_minimum_speed))
 		g_lift_demand = 0.0;
 
-	if (!(1.0 >= g_chase_forward_speed)) {
+	if (!(1.0 >= g_ai_speed)) {
 		q = pressure();
 		g_parasite_drag = g_drag_coefficient * q;
 		if (!(1.0 >= AIRBRAKE))

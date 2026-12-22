@@ -37,7 +37,6 @@
 #define VERTICAL_ACCEL 0x001f6f50u
 #define FUEL 0x001f7018u
 #define THRUST 0x001f6fa8u
-#define GEAR 0x001f71d4u
 #define PENDING_ALTITUDE 0x0012850cu
 #define RATE_Q 0x001284ccu
 #define RATE_P 0x001284c4u
@@ -188,7 +187,7 @@ void step_ai_flight_6b6c8(int16_t index)
 	g_current_object_target = EF_U32(object + OBJ_THROTTLE);
 	copy_double(THRUST, object + OBJ_THRUST);
 	copy_double(SPEED, object + OBJ_SPEED);
-	EF_U8(GEAR) = EF_U8(object + OBJ_GEAR);
+	g_ai_link_mode = EF_U8(object + OBJ_GEAR);
 	F64(PENDING_ALTITUDE) = F64(object + OBJ_ALTITUDE);
 	EF_U8(object + OBJ_FLAGS_HI) &= (uint8_t)~FLAG_HI_TURNING;
 	build_matrix(object);

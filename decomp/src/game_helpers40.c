@@ -73,7 +73,7 @@ void reset_target_state_65960(void)
     g_seeker_lock = 0;
     g_seeker_candidate = 0;
     g_seeker_target = 0;
-    g_scene_alternate_target = 0xff;
+    g_shown_target_unit = 0xff;
 }
 
 /* 0x6a82c, 207 bytes. True when the second unit is a valid hostile target for the first. */

@@ -61,7 +61,7 @@ void apply_page_cell_a2698(int16_t slot, int16_t column)
                    (int32_t)(int16_t)EF_U16(cell + 0xcu));
     if ((EF_U8(record + 0x1cu) & 0x40u) != 0)
         return;
-    if (g_page_value_updates_enabled == 0)
+    if (g_animation_step_due == 0)
         return;
     step_animation_script_a207c(cell, record);
 }

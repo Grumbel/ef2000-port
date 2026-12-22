@@ -12,8 +12,6 @@
 
 #define TICK_SECONDS         EF_F64(0x00186a99u)  /* 0.02 */
 #define UNIT_TYPE_SIZE       0xcau
-#define SHOWN_ID             EF_U16(0x001a8236u)
-#define COOLDOWN             EF_S16(0x0012665au)
 
 /* Flight model state copied into the player's globals. */
 #define FM_BRAKES            EF_U8(0x001a362cu)
@@ -23,7 +21,6 @@
 #define FM_VALUE_2F18          0x001a2f18u  /* double */
 #define FM_VALUE_2F10          EF_F64(0x001a2f10u)
 #define FM_VALUE_2F20           0x001a2f20u  /* double */
-#define GROUND_LEVEL         EF_F64(0x0012847cu)
 
 #define PLAYER_AIRSPEED      0x001f71b0u
 #define PLAYER_VECTORS      0x001f7170u
@@ -95,7 +92,7 @@ static uint8_t type_kind(int16_t type)
  * states by the airspeed; an open drag chute is jettisoned. */
 static void update_ground_state(ef_addr32 pu)
 {
-	double speed = g_chase_forward_speed;
+	double speed = g_ai_speed;
 
 	switch (EF_U8(pu + UNIT_STATE)) {
 	case 10:
@@ -170,7 +167,7 @@ static void update_flying_state(ef_addr32 pu)
 	case 10:
 	case 11:
 	case 12:
-		lost = -GROUND_LEVEL > EF_F64(g_current_object + UNIT_HEIGHT);
+		lost = -g_ai_takeoff_clearance > EF_F64(g_current_object + UNIT_HEIGHT);
 		break;
 	case 14:
 		if (EF_U8(pu + UNIT_LINK_SET) == 0u) {
@@ -208,7 +205,7 @@ void update_player_unit_72944(void)
 	if (unit == 0u)
 		return;
 	g_current_unit_index = (uint16_t)g_watched_unit;
-	g_player_frame_seconds = (double)(int32_t)(uint32_t)g_simulation_tick_step * TICK_SECONDS;
+	g_ai_frame_seconds = (double)(int32_t)(uint32_t)g_simulation_tick_step * TICK_SECONDS;
 	g_current_object = unit;
 
 	if (g_landing_gear_down != 0u) {
@@ -239,12 +236,12 @@ void update_player_unit_72944(void)
 	}
 	pu = g_current_object;
 	if (EF_U8(pu + UNIT_ON_GROUND) == 0u && EF_U8(pu + UNIT_STATE) == 7u &&
-	    -GROUND_LEVEL > EF_F64(pu + UNIT_HEIGHT))
+	    -g_ai_takeoff_clearance > EF_F64(pu + UNIT_HEIGHT))
 		play_unit_sound(SOUND_LOW);
 
 	slot = g_watched_unit;
 	pu = g_current_object;
-	g_player_response_limited = g_player_afterburner;
+	g_ai_afterburner_on = g_player_afterburner;
 	EF_U8(pu + UNIT_ID_HIGH) = EF_U8(unit + UNIT_ID_HIGH);
 	copy8(PLAYER_AIRSPEED, FM_AIRSPEED);
 	copy8(PLAYER_VECTORS, FM_VECTORS);
@@ -257,8 +254,8 @@ void update_player_unit_72944(void)
 	copy8(PLAYER_VALUE_71A8, FM_VALUE_2F20);
 	copy8(PLAYER_TARGET, unit + UNIT_TARGETS);
 
-	if (SHOWN_ID != (uint16_t)slot && lookup_filtered_indexed_object((int16_t)SHOWN_ID) != 0u)
-		EF_U16(g_current_object + UNIT_TARGET_SLOT) = SHOWN_ID;
+	if ((uint16_t)g_shown_target_unit != (uint16_t)slot && lookup_filtered_indexed_object((int16_t)(uint16_t)g_shown_target_unit) != 0u)
+		EF_U16(g_current_object + UNIT_TARGET_SLOT) = (uint16_t)g_shown_target_unit;
 	pu = g_current_object;
 	/* The zero-extended slot word against the sign-extended player slot. */
 	if ((EF_U16(pu + UNIT_TARGET_SLOT) != (uint16_t)g_watched_unit || g_watched_unit < 0) &&
@@ -266,10 +263,10 @@ void update_player_unit_72944(void)
 		guest_fn_2479c_x(g_watched_unit, EF_S16(g_current_object + UNIT_TARGET_SLOT), 0u);
 	clear_unit_flag_73d1c(g_watched_unit);
 
-	cooldown = (int16_t)(COOLDOWN - (int16_t)g_simulation_tick_step);
-	COOLDOWN = cooldown;
+	cooldown = (int16_t)((int16_t)g_roster_draw_cooldown - (int16_t)g_simulation_tick_step);
+	g_roster_draw_cooldown = cooldown;
 	if (cooldown < 0)
-		COOLDOWN = 0;
+		g_roster_draw_cooldown = 0;
 
 	pu = g_current_object;
 	if (EF_U8(pu + UNIT_ON_GROUND) != 0u)
@@ -303,15 +300,15 @@ static void blend_player_pitch(double *filtered, const double *target, double de
 
 static void filter_player_pitch_response(ef_motion_object *object, double damping)
 {
-    if (g_player_class_pitch_filter[(uint32_t)object->class_code * 229u] != 0) {
-        double exponent = -g_player_frame_seconds * damping;
+    if (g_ai_type_hovers[(uint32_t)object->class_code * 229u] != 0) {
+        double exponent = -g_ai_frame_seconds * damping;
 
 #ifdef __WATCOMC__
-        blend_player_pitch(&object->filtered_pitch_response, &g_chase_speed_pitch_integral,
+        blend_player_pitch(&object->filtered_pitch_response, &g_ai_climb_rate_demand,
                            guest_fn_dcb96_x(exponent));
 #else
         object->filtered_pitch_response += (1.0 - guest_fn_dcb96_x(exponent)) *
-            (g_chase_speed_pitch_integral - object->filtered_pitch_response);
+            (g_ai_climb_rate_demand - object->filtered_pitch_response);
 #endif
     }
 }
@@ -320,73 +317,73 @@ static void filter_player_pitch_response(ef_motion_object *object, double dampin
 void update_player_speed_response_6cc5c(void)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
-    double height_response = player_height_response(object, g_player_height_response_scale);
+    double height_response = player_height_response(object, g_ai_thrust_height_scale);
 
-    if (g_chase_forward_speed + g_player_speed_bias_threshold > g_speed_demand) {
-        g_total_drag += g_chase_air_density * g_player_speed_bias_density_scale *
-                               g_chase_forward_speed * g_chase_forward_speed *
-                               g_player_speed_bias_gain;
+    if (g_ai_speed + g_ai_slowing_margin > g_speed_demand) {
+        g_total_drag += g_ai_air_density * g_ai_slowing_density_scale *
+                               g_ai_speed * g_ai_speed *
+                               g_ai_slowing_drag_gain;
         object->motion_flags |= 1u;
     }
 
-    g_player_speed_response += (g_speed_demand - g_chase_forward_speed) *
-        g_player_speed_response_gain * g_player_speed_response_limit * height_response -
-        (g_player_speed_response - g_total_drag) * g_player_speed_damping;
-    object->current_limit += g_player_current_limit_step;
-    if (g_player_speed_response < 0.0)
-        g_player_speed_response = 0.0;
-    if (!(g_player_speed_response_limit * height_response >= g_player_speed_response)) {
-        double limit = (g_player_speed_response_limit + g_player_speed_response_reserve) *
+    g_ai_thrust += (g_speed_demand - g_ai_speed) *
+        g_ai_thrust_gain * g_ai_dry_thrust * height_response -
+        (g_ai_thrust - g_total_drag) * g_ai_thrust_damping;
+    object->current_limit += g_ai_hover_fuel_step;
+    if (g_ai_thrust < 0.0)
+        g_ai_thrust = 0.0;
+    if (!(g_ai_dry_thrust * height_response >= g_ai_thrust)) {
+        double limit = (g_ai_dry_thrust + g_ai_afterburner_thrust) *
                        height_response;
-        g_player_response_limited = 1.0;
-        if (g_player_speed_response > limit)
-            g_player_speed_response = limit;
+        g_ai_afterburner_on = 1.0;
+        if (g_ai_thrust > limit)
+            g_ai_thrust = limit;
     }
 
-    g_chase_forward_speed += ((g_player_speed_response - g_total_drag) / g_chase_lift +
-        object->forward_acceleration * g_player_acceleration_scale) * g_player_frame_seconds;
-    filter_player_pitch_response(object, g_player_pitch_response_damping);
+    g_ai_speed += ((g_ai_thrust - g_total_drag) / g_ai_mass +
+        object->forward_acceleration * g_ai_gravity_scale) * g_ai_frame_seconds;
+    filter_player_pitch_response(object, g_ai_climb_rate_damping);
 
     if (object->flight_state != 0) {
-        g_chase_forward_speed -= g_player_frame_seconds * g_player_base_speed_drag;
-        if (!(g_speed_demand >= g_chase_forward_speed)) {
-            g_chase_forward_speed -= (g_player_speed_drag / g_chase_lift) * g_player_frame_seconds;
+        g_ai_speed -= g_ai_frame_seconds * g_ai_ground_drag;
+        if (!(g_speed_demand >= g_ai_speed)) {
+            g_ai_speed -= (g_ai_airbrake_drag / g_ai_mass) * g_ai_frame_seconds;
             if ((object->motion_flags & 0x20u) != 0)
                 object->motion_flags |= 0x10u;
         }
     }
 
-    if (g_chase_forward_speed < 0.0)
-        g_chase_forward_speed = 0.0;
-    if (g_chase_forward_speed > g_player_forward_speed_limit)
-        g_chase_forward_speed = 200.0;
+    if (g_ai_speed < 0.0)
+        g_ai_speed = 0.0;
+    if (g_ai_speed > g_ai_speed_limit)
+        g_ai_speed = 200.0;
 }
 
 static void limit_standard_speed_response(const ef_motion_object *object, double height_response)
 {
-    if (g_player_speed_response < 0.0)
-        g_player_speed_response = 0.0;
-    if (!(g_player_speed_response_limit * height_response >= g_player_speed_response)) {
+    if (g_ai_thrust < 0.0)
+        g_ai_thrust = 0.0;
+    if (!(g_ai_dry_thrust * height_response >= g_ai_thrust)) {
         if (object->reserve_damage[0] > 40 || object->reserve_damage[1] > 40) {
-            g_player_response_limited = 0.0;
-            g_player_speed_response = g_player_speed_response_limit * height_response;
+            g_ai_afterburner_on = 0.0;
+            g_ai_thrust = g_ai_dry_thrust * height_response;
         } else {
-            volatile double limit = (g_player_speed_response_limit + g_player_speed_response_reserve) *
+            volatile double limit = (g_ai_dry_thrust + g_ai_afterburner_thrust) *
                                     height_response;
-            g_player_response_limited = 1.0;
-            if (g_player_speed_response > limit)
-                g_player_speed_response = limit;
+            g_ai_afterburner_on = 1.0;
+            if (g_ai_thrust > limit)
+                g_ai_thrust = limit;
         }
     }
 
     if (object->propulsion_damage[0] > 80 || object->propulsion_damage[1] > 80) {
-        volatile double limit = g_player_speed_response_limit * height_response *
-                                g_player_damaged_speed_response_factor;
-        g_player_response_limited = 0.0;
-        if (g_player_speed_response > limit)
-            g_player_speed_response = limit;
+        volatile double limit = g_ai_dry_thrust * height_response *
+                                g_ai_damaged_thrust_factor;
+        g_ai_afterburner_on = 0.0;
+        if (g_ai_thrust > limit)
+            g_ai_thrust = limit;
         if (object->propulsion_damage[0] > 80 && object->propulsion_damage[1] > 80)
-            g_player_speed_response = 0.0;
+            g_ai_thrust = 0.0;
     }
 }
 
@@ -395,16 +392,16 @@ static void apply_standard_speed_drag(ef_motion_object *object)
     if (object->flight_state == 0)
         return;
 
-    g_chase_forward_speed -= g_player_frame_seconds * g_player_standard_base_speed_drag;
-    if (g_speed_demand >= g_chase_forward_speed) {
-        if (!(g_chase_forward_speed >= g_player_drag_flag_clear_speed))
+    g_ai_speed -= g_ai_frame_seconds * g_ai_jet_ground_drag;
+    if (g_speed_demand >= g_ai_speed) {
+        if (!(g_ai_speed >= g_ai_airbrake_in_speed))
             object->motion_flags &= (uint8_t)~0x10u;
     } else {
-        double speed = g_chase_forward_speed -
-                       (g_player_speed_drag / g_chase_lift) * g_player_frame_seconds;
-        g_chase_forward_speed = speed;
-        if (speed > g_player_drag_flag_set_speed &&
-            g_chase_forward_speed + g_player_drag_flag_demand_offset > g_speed_demand &&
+        double speed = g_ai_speed -
+                       (g_ai_airbrake_drag / g_ai_mass) * g_ai_frame_seconds;
+        g_ai_speed = speed;
+        if (speed > g_ai_airbrake_out_speed &&
+            g_ai_speed + g_ai_airbrake_margin > g_speed_demand &&
             (object->motion_flags & 0x20u) != 0)
             object->motion_flags |= 0x10u;
     }
@@ -414,38 +411,38 @@ static void apply_standard_speed_drag(ef_motion_object *object)
 void update_player_speed_response_6cf00(void)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
-    double height_response = player_height_response(object, g_player_standard_height_response_scale);
+    double height_response = player_height_response(object, g_ai_jet_thrust_height_scale);
     volatile double consumption;
 
     object = ef_guest_memory_ptr(g_current_object);
-    if (object->flight_state == 0 && !(g_speed_demand >= g_player_minimum_ground_speed_demand))
-        g_speed_demand = g_player_minimum_ground_speed_demand;
+    if (object->flight_state == 0 && !(g_speed_demand >= g_ai_minimum_speed))
+        g_speed_demand = g_ai_minimum_speed;
 
-    if (g_chase_forward_speed + g_player_standard_speed_bias_threshold > g_speed_demand) {
-        g_total_drag += g_chase_air_density * g_player_standard_speed_bias_density_scale *
-                               g_chase_forward_speed * g_chase_forward_speed *
-                               g_player_standard_speed_bias_gain;
+    if (g_ai_speed + g_ai_jet_slowing_margin > g_speed_demand) {
+        g_total_drag += g_ai_air_density * g_ai_jet_slowing_density_scale *
+                               g_ai_speed * g_ai_speed *
+                               g_ai_jet_slowing_drag_gain;
         object->motion_flags |= 1u;
     }
 
-    g_player_speed_response += (g_speed_demand - g_chase_forward_speed) *
-        g_player_standard_speed_response_gain * g_player_speed_response_limit * height_response -
-        (g_player_speed_response - g_total_drag) * g_player_standard_speed_damping;
+    g_ai_thrust += (g_speed_demand - g_ai_speed) *
+        g_ai_jet_thrust_gain * g_ai_dry_thrust * height_response -
+        (g_ai_thrust - g_total_drag) * g_ai_jet_thrust_damping;
     limit_standard_speed_response(object, height_response);
 
-    consumption = g_player_speed_response * g_player_current_limit_response_scale;
+    consumption = g_ai_thrust * g_ai_fuel_flow_scale;
     g_current_object = ef_guest_address(object);
-    object->current_limit -= (consumption / pow_b3fec(10.0, 6.0)) * g_player_frame_seconds;
+    object->current_limit -= (consumption / pow_b3fec(10.0, 6.0)) * g_ai_frame_seconds;
     object = ef_guest_memory_ptr(g_current_object);
     if (object->current_limit < 0.0)
         object->current_limit = 0.0;
 
-    g_chase_forward_speed += ((g_player_speed_response - g_total_drag) / g_chase_lift +
-        object->forward_acceleration * g_player_standard_acceleration_scale) * g_player_frame_seconds;
-    filter_player_pitch_response(object, g_player_standard_pitch_response_damping);
+    g_ai_speed += ((g_ai_thrust - g_total_drag) / g_ai_mass +
+        object->forward_acceleration * g_ai_jet_gravity_scale) * g_ai_frame_seconds;
+    filter_player_pitch_response(object, g_ai_jet_climb_rate_damping);
     apply_standard_speed_drag(object);
 
-    if (g_chase_forward_speed < 0.0)
-        g_chase_forward_speed = 0.0;
+    if (g_ai_speed < 0.0)
+        g_ai_speed = 0.0;
     g_current_object = ef_guest_address(object);
 }

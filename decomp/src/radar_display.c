@@ -40,11 +40,11 @@ extern char g_radar_range_label[];
 void draw_tactical_range_line(uint16_t color, int32_t x0, int32_t y0,
                               int32_t x1, int32_t y1)
 {
-    g_tactical_pending_line.color = color;
-    g_tactical_pending_line.x0 = (int16_t)x0;
-    g_tactical_pending_line.y0 = (int16_t)y0;
-    g_tactical_pending_line.x1 = (int16_t)x1;
-    g_tactical_pending_line.y1 = (int16_t)y1;
+    g_line_request.color = color;
+    g_line_request.x0 = (int16_t)x0;
+    g_line_request.y0 = (int16_t)y0;
+    g_line_request.x1 = (int16_t)x1;
+    g_line_request.y1 = (int16_t)y1;
     forward_record_cf78c();
 }
 

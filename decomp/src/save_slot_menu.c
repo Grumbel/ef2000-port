@@ -149,7 +149,7 @@ uint16_t choose_save_slot_278c0(uint8_t load)
             running = 0;
             break;
         case KEY_QUIT:
-            if (g_save_menu_report_quit)
+            if (g_keyboard_held_keys[42])
                 guest_callptr1_x(g_gui_error_hook, RETURNING_TO_DOS);
             break;
         }

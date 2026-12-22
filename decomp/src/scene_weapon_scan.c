@@ -25,7 +25,7 @@ int32_t scan_external_scene_weapons(uint32_t unused, int32_t x, int32_t scale,
         int16_t row = 0;
         for (;;) {
             if (row != 0xff) {
-                uint8_t *record = (uint8_t *)ef_guest_memory_ptr(g_external_grid_base) +
+                uint8_t *record = (uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
                     (int32_t)row * 0x45;
                 if (record[0] == 1) {
                     int16_t slot;

@@ -337,7 +337,7 @@ void draw_left_display_2301c(int16_t page)
         else if (g_cockpit_stores_panel == 1u)
             draw_marker_box_21e04(page);
         else if (g_cockpit_stores_panel == 2u) {
-            if (g_cockpit_alert_enabled != 0u)
+            if (g_radar_page_enabled != 0u)
                 draw_radar_page_632fc(page);
             else
                 highlight_widget_22e98(page);
@@ -427,7 +427,6 @@ void draw_right_display_2326c(int16_t page)
 #define SPRITE_FONT_GLYPHS   0x001228acu /* signed byte per character & 0x3f */
 #define SCENE_DISPLAY_ENTRIES 0x00125ad0u /* 28-byte entries */
 #define TACTICAL_PANEL_TAB   0x00128150u /* byte */
-#define RADAR_PAGE_SHOWN     0x00122886u /* byte */
 #define MAP_OVERLAY_WORD     0x00197246u /* word */
 
 static ef_addr32 scene_display_entry(void)
@@ -495,7 +494,7 @@ void draw_message_ticker_151f4(void)
     }
 
     elapsed = g_ticker_remainder + (int32_t)g_simulation_tick_step;
-    if (g_control_damping != 0u) {
+    if (g_time_accelerated != 0u) {
         step = elapsed / 20;
         g_ticker_remainder = (int16_t)(elapsed - step * 20);
     } else {
@@ -562,7 +561,7 @@ void draw_panel_image_639e8(int16_t panel, int32_t x, int32_t y, int32_t half_w,
 void draw_tactical_displays_6392c(void)
 {
     select_panel_remap_c6dd0();
-    if (EF_U8(RADAR_PAGE_SHOWN) != 0u) {
+    if (g_radar_page_enabled != 0u) {
         draw_radar_page_632fc(10);
         draw_panel_image_639e8(10, 0x29, 0x96, 0x50, 0x3c);
     }

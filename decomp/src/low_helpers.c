@@ -182,7 +182,7 @@ uint32_t call_32c04_182afc(void) { return select_key_view_32c04(0x00182afcu); }
 /* 0x33750, 14 bytes. Tail-call 0xa41c8 when byte 0x1357c8 is nonzero. */
 void forward_if_flag_1357c8(void)
 {
-    if (g_device_event_mode != 0)
+    if (g_network_host != 0)
         guest_fn_a41c8();
 }
 
@@ -266,7 +266,7 @@ void run_reset_sequence_3dcb0(void)
 void reset_world_state_410d0(void)
 {
     update_frame_time_53270();
-    g_tactical_action_enabled = 0;
+    g_flight_world_active = 0;
     guest_fn_8bd58(0x001a58b4u, 0x001a5a1cu);
     setup_mission_world_49228();
 }

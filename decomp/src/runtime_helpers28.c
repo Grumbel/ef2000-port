@@ -121,7 +121,7 @@ void clear_session_34ea4(void)
 {
     g_session_activity_flag = 0;
     g_network_service_clear_gate = 0;
-    g_socket_pending_ready = 0;
+    g_network_session_ready = 0;
     g_linked_session = 0;
     g_custom_player_mode = 0;
     g_network_game = 0;
@@ -133,7 +133,7 @@ void clear_session_34ea4(void)
             if ((guest_fn_e1780() & 0xffu) == 0 && (guest_fn_e1744(g_selected_network_service) & 0xffu) == 0)
                 ui_report_missing_record(0x00182d98u);
         }
-        if (g_device_event_mode != 0)
+        if (g_network_host != 0)
             guest_fn_a4d90(0x00182cf4u);
     }
 }
@@ -143,14 +143,14 @@ void end_session_34e18(void)
 {
     g_session_activity_flag = 0;
     guest_fn_a41c8();
-    if (g_comms_initialized != 0 && g_device_event_mode != 0) {
+    if (g_comms_initialized != 0 && g_network_host != 0) {
         EF_U32(0x0019f334u) = guest_callptr0_ret_x(g_clock_callback);
         while (guest_callptr0_ret_x(g_clock_callback) - EF_U32(0x0019f334u) < 0x64u)
             guest_fn_a4030();
     }
     if (g_comms_initialized != 0) {
         if (g_comms_device_ready == 0
-            || (g_device_event_mode != 0 && g_dialog_active_index_count < 2)) {
+            || (g_network_host != 0 && g_dialog_active_index_count < 2)) {
             shutdown_device_a3da0();
             clear_session_34ea4();
         }
@@ -200,10 +200,10 @@ uint32_t take_table_record_3730c(void)
 
     if (index >= (int32_t)EF_U32(0x001a14f4u))
         return 0;
-    if (g_external_grid_base == 0)
+    if (g_ground_sites == 0)
         ui_report_missing_record(0x00183334u);
     index = g_map_row_count;
-    table = g_external_grid_base;
+    table = g_ground_sites;
     record = table + (uint32_t)(index * 69);
     EF_U32(record + 0x40u) = 0;
     if (g_map_row_count > 0)

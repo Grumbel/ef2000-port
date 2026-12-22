@@ -187,7 +187,7 @@ void clear_slots_41f24(void)
 void reset_queue_46038(void)
 {
     reset_tables_45ba0();
-    g_unit_event_entry_delay = 0;
+    g_roster_draw_cooldown = 0;
     g_message_timer = 0;
     g_radio_menu_ticks = 0;
     reset_pointer_126688();
@@ -199,7 +199,7 @@ void advance_ticks_48020(void)
 {
     uint16_t ticks = g_message_timer;
 
-    if (g_control_damping == 0)
+    if (g_time_accelerated == 0)
         ticks = (uint16_t)(ticks + g_simulation_tick_step);
     else
         ticks = (uint16_t)((int16_t)ticks + (int32_t)(g_simulation_tick_step / 3u));
@@ -282,9 +282,9 @@ void mark_slot_54f04(ef_addr32 message)
 /* 0x55050, 52 bytes. */
 void clear_pending_55050(ef_addr32 message)
 {
-    if (EF_U8(message + 3u) == g_local_player && (uint16_t)g_render_feature_index == EF_U16(message + 1u)) {
-        g_render_feature_enabled = 0;
-        g_render_feature_index = 0xff;
+    if (EF_U8(message + 3u) == g_local_player && (uint16_t)g_takeover_object == EF_U16(message + 1u)) {
+        g_takeover_pending = 0;
+        g_takeover_object = 0xff;
     }
 }
 

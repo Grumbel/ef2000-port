@@ -146,7 +146,7 @@ void update_player_controls_819b0(void)
         g_player_pitch_input *= 0.75;
         g_player_roll_input += aircraft->pitch_trim_up ? 0.1 : -0.1;
     }
-    if (g_control_damping) {
+    if (g_time_accelerated) {
         g_player_roll_input *= g_flight_control_mode == 1 ? 0.25 : 0.2;
         g_player_pitch_input *= 0.5;
         g_player_rudder *= 0.5;

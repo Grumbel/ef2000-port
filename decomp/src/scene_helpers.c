@@ -65,7 +65,7 @@ void copy_24_bytes(ef_addr32 destination, ef_addr32 source)
 void finish_record_89960(ef_addr32 record)
 {
     g_ui_active_record_scan_latch = 0;
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x2cu) >> 16, 4);
     step_flight_object_8a318(record);
 }

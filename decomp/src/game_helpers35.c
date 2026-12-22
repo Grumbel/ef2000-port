@@ -115,7 +115,7 @@ void update_hud_79128(void)
     if (g_navigation_record.marker != 0)
         redraw_pending_message_78ac0();
     if (g_pilot_aids_enabled != 0) {
-        if (g_aid_reference_override == 0)
+        if (g_player_lost == 0)
             draw_cockpit_messages_78b4c();
         draw_unit_info_78f3c();
     }
@@ -159,7 +159,7 @@ void release_object_878c8(ef_addr32 object)
     update_object_with_link(EF_U32(object + 0x30u), object);
     if (object == g_follow_target)
         g_follow_target = 0;
-    if (g_tactical_action_enabled != 0 && EF_U16(object + 0x2eu) != 0)
+    if (g_flight_world_active != 0 && EF_U16(object + 0x2eu) != 0)
         run_page_text_9e508((int32_t)EF_U32(object + 0x2cu) >> 16, 0);
     head = g_ui_record_head;
     if (object == head)

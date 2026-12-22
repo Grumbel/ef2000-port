@@ -1401,7 +1401,7 @@ uint32_t shrink_counter_bd7cc(uint32_t p, uint32_t edx)
 {
     uint8_t type;
     uint8_t min;
-    if (g_external_grid_count > 4u) {
+    if (g_network_player_count > 4u) {
         uint8_t t9 = EF_U8(p + 9u);
         if ((t9 == 0u || t9 == 2u) && (edx & 0xffu) == 0u)
             return edx & 0xffff00ffu;
@@ -2007,7 +2007,7 @@ void draw_cell_text_5e1b0(int32_t a, int32_t b, ef_addr32 fmt, int32_t c)
     uint32_t w;
     int32_t px = (int16_t)(((uint32_t)a << s) + g_tactical_coordinate_offset_x);
     int32_t py = (int16_t)(((uint32_t)b << s) + g_tactical_coordinate_offset_y);
-    draw_formatted_text_mode_48bb0(g_tactical_marker_code, (uint8_t)(1u - g_tactical_display_mode), px, py, fmt);
+    draw_formatted_text_mode_48bb0(g_hud_colour, (uint8_t)(1u - g_tactical_display_mode), px, py, fmt);
     w = formatted_width_48d5c(fmt);
     a += (int32_t)w + 1;
     odometer_text_5e21c((int16_t)a, (int16_t)b, (uint32_t)c);
@@ -2070,13 +2070,13 @@ void round_double_to_int64_10e28a(ef_addr32 p)
 void show_main_widgets_7cc5c(void)
 {
     ef_addr32 w;
-    g_page_value_updates_enabled = 1u;
+    g_animation_step_due = 1u;
     release_parser_buffers();
     if (g_custom_player_mode == 1u) {
         w = find_named_or_abort_a46cc(0x00187f74u);
         activate_widget_a4cb4((uint16_t)EF_U8(w + 0x10u));
     }
-    g_tactical_action_enabled = 1u;
+    g_flight_world_active = 1u;
     guest_fn_7bee8_x(0x001f8f74u);
     w = find_named_or_abort_a46cc(0x00187f38u);
     resize_widget_a520c(w, (int16_t)EF_U16(w + 0x45u), (uint32_t)(int16_t)((uint16_t)g_mission_list_count * 0x14u + 0x18u), 0u);
@@ -2546,11 +2546,11 @@ void set_clip_rect_c94f4(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t x1,
         ax1 = (int16_t)((uint16_t)g_video_width - 1u);
     if (ay1 >= h)
         ay1 = (int16_t)((uint16_t)g_video_height - 1u);
-    g_tactical_pending_line.x0 = (uint16_t)ax0;
-    g_tactical_pending_line.y0 = (uint16_t)ay0;
-    g_tactical_pending_line.x1 = (uint16_t)ax1;
-    g_tactical_pending_line.y1 = (uint16_t)ay1;
-    g_tactical_pending_line.color = (uint16_t)(colour & 0xffu);
+    g_line_request.x0 = (uint16_t)ax0;
+    g_line_request.y0 = (uint16_t)ay0;
+    g_line_request.x1 = (uint16_t)ax1;
+    g_line_request.y1 = (uint16_t)ay1;
+    g_line_request.color = (uint16_t)(colour & 0xffu);
     forward_record_cf78c();
 }
 
@@ -3250,7 +3250,7 @@ uint32_t find_entry_at_cursor_11014(ef_addr32 obj)
     uint16_t orient = 0u;
     uint32_t win = 0u;
     int16_t i;
-    if (g_tactical_action_enabled != 0u && g_runtime_coordinate_latch == 0u) {
+    if (g_flight_world_active != 0u && g_hit_on_mapped_object == 0u) {
         orient = record_flag_bits56((int16_t)EF_U16(0x001f8ec2u));
         win = script_cursor_data_cd29c();
     }
@@ -3258,7 +3258,7 @@ uint32_t find_entry_at_cursor_11014(ef_addr32 obj)
         uint32_t e = EF_U32(obj + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
         uint32_t px = EF_U16(e + 7u);
         uint32_t py = EF_U16(e + 9u);
-        if (g_tactical_action_enabled != 0u && g_runtime_coordinate_latch == 0u) {
+        if (g_flight_world_active != 0u && g_hit_on_mapped_object == 0u) {
             transform_runtime_word_pair(orient, (uint32_t)(uintptr_t)&px, (uint32_t)(uintptr_t)&py);
             if ((int16_t)px > (int16_t)EF_U16(win) && (int16_t)px < (int16_t)EF_U16(win + 6u)
                 && (int16_t)py > (int16_t)EF_U16(win + 4u) && (int16_t)py < (int16_t)EF_U16(win + 0xau))
@@ -3687,7 +3687,7 @@ void draw_cursor_ticks_5c9d4(uint32_t obj, uint32_t arg)
 {
     int32_t x;
     int32_t y;
-    uint32_t color = g_tactical_marker_code;
+    uint32_t color = g_hud_colour;
     uint32_t s;
     draw_percent_ring_39a0c(obj, (int16_t)arg);
     x = (int16_t)EF_U16(obj);
@@ -4025,7 +4025,7 @@ uint32_t write_status_lines_101ba8(void)
 void update_remote_view_f2ac0(void)
 {
     uint32_t r;
-    if (g_keyboard_held_keys[54] == 0u && g_save_menu_report_quit == 0u)
+    if (g_keyboard_held_keys[54] == 0u && g_keyboard_held_keys[42] == 0u)
         return;
     if (g_keyboard_held_keys[16] == 0u)
         return;
@@ -4563,7 +4563,7 @@ void reset_remote_cursor_f2b7c(void)
 void compact_slots_3739c(int32_t unit)
 {
     int16_t u = (int16_t)unit;
-    uint32_t tbl = g_external_grid_base;
+    uint32_t tbl = g_ground_sites;
     int32_t k;
     for (k = 0; k < 9; k++) {
         uint32_t base = tbl + (uint32_t)((int32_t)u * 0x45);
@@ -4687,7 +4687,7 @@ void dispatch_pending_key_1a47c(void)
 {
     uint32_t key;
     uint32_t fn;
-    g_shift_held = (uint16_t)(g_save_menu_report_quit | g_keyboard_held_keys[54]);
+    g_shift_held = (uint16_t)(g_keyboard_held_keys[42] | g_keyboard_held_keys[54]);
     g_alt_held = g_keyboard_held_keys[56];
     g_control_held = g_keyboard_held_keys[29];
     if (g_key_scancode == 0u)
@@ -4929,7 +4929,7 @@ void assign_roster_slot_740e4(uint32_t a, uint32_t b, uint32_t c, uint32_t d, ui
     uint32_t owner;
     uint32_t prev;
     uint32_t table;
-    if (rec == 0u || g_tactical_action_enabled == 0u)
+    if (rec == 0u || g_flight_world_active == 0u)
         return;
     slot &= 0xffu;
     owner = (uint32_t)((int32_t)(int16_t)EF_U16(rec + 0x28u) * 0xca) + g_group_table;
@@ -5219,7 +5219,7 @@ void draw_mission_clock_78e1c(void)
             h = (int16_t)(h + 0x18);
         guest_fn_a4342_va(b, 0x00187b40u, (int32_t)h, (int32_t)(int16_t)EF_U16(0x0012583eu), (int32_t)(int16_t)EF_U16(0x00125840u));
     }
-    if (g_control_damping != 0u) {
+    if (g_time_accelerated != 0u) {
         if ((int16_t)EF_U16(0x0012aeb4u) > 10) {
             EF_U16(0x0012aeb4u) = 0xfff6u;
         } else {
@@ -5252,7 +5252,7 @@ void advance_follow_slot_3a148(int32_t a)
     if (g_map_row_count <= (int16_t)EF_U16(cnt))
         EF_U16(cnt) = 0u;
     v = (int16_t)EF_U16(cnt);
-    e = g_external_grid_base + (uint32_t)(v * 0x45);
+    e = g_ground_sites + (uint32_t)(v * 0x45);
     if (EF_U8(e + 0x13u) == 0u)
         return;
     if (EF_U16(owner + 0x15u) == EF_U16(e + 0x1du))
@@ -5310,7 +5310,7 @@ void tick_broadcast_ring_56318(void)
             EF_U16(base + 8u) = 0x14u;
             if (rep != 0u) {
                 EF_U16(base + 0xau) = (uint16_t)(rep - 1u);
-                for (i = 0; i < (int16_t)g_external_grid_count; i++) {
+                for (i = 0; i < (int16_t)g_network_player_count; i++) {
                     if ((uint16_t)i != g_local_player && EF_U8(base + (uint32_t)(int32_t)i) == 0u) {
                         EF_U16(0x001a63f1u + e) = (uint16_t)i;
                         guest_fn_a3f74_x(base + 0xcu, 0x2bu);
@@ -5324,10 +5324,10 @@ void tick_broadcast_ring_56318(void)
     EF_S32(0x00127db8u) = EF_S32(0x00127db8u) + 1;
     if (EF_S32(0x00127db8u) >= 10)
         EF_S32(0x00127db8u) = 0;
-    if (g_scene_latch_b != 0u)
-        g_scene_latch_b = (uint16_t)(g_scene_latch_b - g_simulation_tick_step);
-    if ((int16_t)g_scene_latch_b < 0)
-        g_scene_latch_b = 0u;
+    if (g_player_loss_lockout != 0u)
+        g_player_loss_lockout = (uint16_t)(g_player_loss_lockout - g_simulation_tick_step);
+    if ((int16_t)g_player_loss_lockout < 0)
+        g_player_loss_lockout = 0u;
 }
 
 /* 0x89698, 300 bytes. Pick the closest enemy for the unit OBJ: for every group of the table 0x1a14f8 (0x45-byte entries, 0x1a1506 of them) whose squared distance (position longs at +7, +0xb, +0xf scaled by >> 8 against the unit's position words) is inside the squared range taken from the unit-type table 0x12bca3[type * 0x91], test its ten member slots (words at +0x28): a live record (0x8ffe8) accepted by 0x906b4 that is not flagged 2 and closer than the current best (+0x63) and approved by 0x89060 becomes the new target (+0x5b) with its distance (+0x63). Returns whether a target was found. */
@@ -5337,7 +5337,7 @@ uint8_t find_nearest_target_89698(uint32_t obj)
     int16_t s;
     EF_U32(obj + 0x5bu) = 0u;
     for (g = 0; g < g_map_row_count; g++) {
-        uint32_t grp = g_external_grid_base + (uint32_t)((int32_t)g * 0x45);
+        uint32_t grp = g_ground_sites + (uint32_t)((int32_t)g * 0x45);
         int32_t dx = (int32_t)(int16_t)EF_U16(obj + 2u) - (EF_S32(grp + 7u) >> 8);
         int32_t dy = (int32_t)(int16_t)EF_U16(obj + 6u) - (EF_S32(grp + 0xbu) >> 8);
         int32_t dz = (int32_t)(int16_t)EF_U16(obj + 0xau) - (EF_S32(grp + 0xfu) >> 8);
@@ -5872,7 +5872,7 @@ uint32_t assign_unit_object_6abac(uint32_t id, uint32_t k)
     if (unit == 0u)
         return 0u;
     for (i = 0; i < 10; i++) {
-        uint32_t tbl = g_external_grid_base + (uint32_t)((int32_t)(int16_t)k * 0x45);
+        uint32_t tbl = g_ground_sites + (uint32_t)((int32_t)(int16_t)k * 0x45);
         uint32_t p = guest_lookup_object_8ffe8((int16_t)EF_U16(tbl + 0x28u + (uint32_t)i * 2u));
         if (p == 0u)
             continue;
@@ -5893,7 +5893,7 @@ uint32_t assign_unit_object_6abac(uint32_t id, uint32_t k)
     }
     if (found == 0u) {
         for (i = 0; i < 10; i++) {
-            uint32_t tbl = g_external_grid_base + (uint32_t)((int32_t)(int16_t)k * 0x45);
+            uint32_t tbl = g_ground_sites + (uint32_t)((int32_t)(int16_t)k * 0x45);
             uint32_t p = guest_lookup_object_8ffe8((int16_t)EF_U16(tbl + 0x28u + (uint32_t)i * 2u));
             if (p == 0u)
                 continue;
@@ -6937,7 +6937,7 @@ void unpack_settings_3519c(ef_addr32 src)
     g_gear_damage_enabled = EF_U8(src + 0x3cu);
     f = (float)d;
     *(float *)ef_guest_memory_ptr(0x00128550u) = f;
-    g_mission_difficulty = EF_U8(src + 0x3du);
+    g_detail_level = EF_U8(src + 0x3du);
     for (i = 0u; i < 0x10u; i += 4u)
         EF_U32(0x0019bbf0u + i) = EF_U32(src + 0x3eu + i);
     EF_U16(0x0019bc00u) = EF_U16(src + 0x4eu);
@@ -7912,7 +7912,7 @@ void scan_nodes_near_unit_18a68(void)
             left--;
             g_scene_scan_cursor = 0x2001u;
         } else {
-            uint32_t base = g_external_grid_base;
+            uint32_t base = g_ground_sites;
             uint32_t rec = base + (uint32_t)((int32_t)(int16_t)EF_U16(node + 0x38u) * 0x45);
             double k = *(double *)ef_guest_memory_ptr(0x00181830u);
             pos[0] = (double)(int32_t)EF_U32(rec + 0xfu) * k;
@@ -9317,7 +9317,7 @@ void draw_heading_marker_5de14(uint32_t x, uint32_t y, uint32_t size, uint32_t o
     draw_tactical_line(
                      (uint32_t)(int32_t)(int16_t)(p1[1] + (int16_t)y), (uint32_t)(int32_t)(int16_t)(p1[0] + (int16_t)x),
                      (uint32_t)(int32_t)(int16_t)(p0[1] + (int16_t)y), (uint32_t)(int32_t)(int16_t)(p0[0] + (int16_t)x),
-                     g_tactical_marker_code);
+                     g_hud_colour);
 }
 
 /* 0x34298, 237 bytes. Update the item-list dialog: without a name match (0xa4380 of 0x125937 against 0x182b34) just activate and redraw the widget 0x182dd0. Otherwise, unless one of the bytes 0x19f5ae, 0x125902, 0x1357c8 is set, query 0xe1758 and then either lay out the list widget 0x182dc4 for dword 0x429210 rows (rows * 20 height at word +0x67; fewer than 5 rows show the children and resize to rows * 20 + 0x18 high, otherwise hide them and use the fixed size 0x7c) and activate it, or (no rows) activate and redraw the widget 0x182de0. */
@@ -9330,7 +9330,7 @@ void update_item_dialog_34298(void)
         redraw_widget_ac9a0(w);
         return;
     }
-    if (g_session_activity_flag != 0u || g_network_service_clear_gate != 0u || g_device_event_mode != 0u)
+    if (g_session_activity_flag != 0u || g_network_service_clear_gate != 0u || g_network_host != 0u)
         return;
     (void)unsupported_query_e1758();
     if ((uint32_t)g_directplay_row_count == 0u) {
@@ -10078,8 +10078,8 @@ uint32_t find_paired_node_b49b4(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
 void uncount_side_tallies_9b780(void)
 {
     int16_t k;
-    for (k = 0; (int32_t)k < (int32_t)g_record_pool_active_count; k++) {
-        ef_addr32 rec = g_active_record_pool + (uint32_t)((int32_t)k * 0x36);
+    for (k = 0; (int32_t)k < (int32_t)g_combat_result_count; k++) {
+        ef_addr32 rec = g_combat_results + (uint32_t)((int32_t)k * 0x36);
         ef_addr32 node;
         uint16_t found = 0u;
         uint32_t row;
@@ -10089,7 +10089,7 @@ void uncount_side_tallies_9b780(void)
             if (EF_U16(node + 0x13u) != EF_U16(rec + 0x1au))
                 continue;
             found = 1u;
-            row = (uint32_t)(((int32_t)EF_U32(g_active_record_pool + (uint32_t)((int32_t)k * 0x36) + 0xeu) >> 16) * 6);
+            row = (uint32_t)(((int32_t)EF_U32(g_combat_results + (uint32_t)((int32_t)k * 0x36) + 0xeu) >> 16) * 6);
             if ((uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 0xeu), 0x00137980u) != 0u)
                 EF_U16(0x0040ce70u + row) = (uint16_t)(EF_U16(0x0040ce70u + row) - 1u);
             else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 0xeu), 0x00137980u) != 0u)
@@ -10417,7 +10417,7 @@ void refresh_status_widgets_d550(void)
         resize_widget_a520c(w, (int32_t)EF_U32(w + 0x43u) >> 16, 0xa1u, 0u);
         idx = (int16_t)g_debrief_player_slot;
         child = find_widget_checked_a78bc(w, 0x00180aecu);
-        if (idx <= (int32_t)g_external_grid_count - 1)
+        if (idx <= (int32_t)g_network_player_count - 1)
             show_widget_a7588(child, 0x001a62f0u + (uint32_t)(idx * 17));
         else
             show_widget_a7588(child, 0x0013111bu);
@@ -10655,13 +10655,13 @@ uint32_t find_object_near_90940(ef_addr32 pos)
         ef_addr32 rec;
         if (k == 0xff)
             continue;
-        rec = g_external_grid_base + (uint32_t)((int32_t)k * 0x45);
+        rec = g_ground_sites + (uint32_t)((int32_t)k * 0x45);
         if ((int32_t)EF_U8(rec + 0x1cu) < 0x1b)
             continue;
         if (EF_U8(rec) != 1u)
             continue;
         for (j = 0; j < 10; j++) {
-            ef_addr32 ent = g_external_grid_base + (uint32_t)((int32_t)k * 0x45) + (uint32_t)((int32_t)j * 2);
+            ef_addr32 ent = g_ground_sites + (uint32_t)((int32_t)k * 0x45) + (uint32_t)((int32_t)j * 2);
             ef_addr32 obj;
             if (EF_U16(ent + 0x28u) == 0u)
                 continue;
@@ -10729,7 +10729,7 @@ void poll_pointer_device_ac854(void)
     uint16_t dx = 0u;
     uint16_t dy = 0u;
     uint16_t tmp = 0u;
-    uint16_t old = EF_U16(0x0041eec2u);
+    uint16_t old = g_pointer_motion_level;
     uint32_t t;
     uint32_t s;
     if (g_ui_pointer_device_enabled != 0u) {
@@ -10749,12 +10749,12 @@ void poll_pointer_device_ac854(void)
     }
     t = abs_a28f2((int16_t)dx);
     s = abs_a28f2((int16_t)dy) + t;
-    EF_U16(0x0041eec2u) = (uint16_t)(EF_U16(0x0041eec2u) + (s * 8u - 0x20u));
-    if ((int16_t)EF_U16(0x0041eec2u) < 0)
-        EF_U16(0x0041eec2u) = 0u;
-    if ((int16_t)EF_U16(0x0041eec2u) > 0x2ff)
-        EF_U16(0x0041eec2u) = 0x2ffu;
-    if ((int16_t)(old & 0x300u) != (int16_t)(EF_U16(0x0041eec2u) & 0x300u) && g_default_entry_override == 0u)
+    g_pointer_motion_level = (uint16_t)(g_pointer_motion_level + (s * 8u - 0x20u));
+    if ((int16_t)g_pointer_motion_level < 0)
+        g_pointer_motion_level = 0u;
+    if ((int16_t)g_pointer_motion_level > 0x2ff)
+        g_pointer_motion_level = 0x2ffu;
+    if ((int16_t)(old & 0x300u) != (int16_t)(g_pointer_motion_level & 0x300u) && g_default_entry_override == 0u)
         select_default_video_aca14();
     clamp_cursor_ac7f0();
 }
@@ -10777,21 +10777,21 @@ void draw_outline_5af50(uint32_t n)
         if (i != 0) {
             p = tab + (uint32_t)((int32_t)i * 4);
             sh = g_tactical_display_mode;
-            g_tactical_pending_line.color = g_tactical_marker_code;
-            g_tactical_pending_line.x0 = (uint16_t)(((uint32_t)EF_U16(p - 4u) << sh) + sy);
-            g_tactical_pending_line.y0 = (uint16_t)(((uint32_t)EF_U16(p - 2u) << sh) + sx);
-            g_tactical_pending_line.x1 = (uint16_t)(((uint32_t)EF_U16(p) << sh) + sy);
-            g_tactical_pending_line.y1 = (uint16_t)(((uint32_t)EF_U16(p + 2u) << sh) + sx);
+            g_line_request.color = g_hud_colour;
+            g_line_request.x0 = (uint16_t)(((uint32_t)EF_U16(p - 4u) << sh) + sy);
+            g_line_request.y0 = (uint16_t)(((uint32_t)EF_U16(p - 2u) << sh) + sx);
+            g_line_request.x1 = (uint16_t)(((uint32_t)EF_U16(p) << sh) + sy);
+            g_line_request.y1 = (uint16_t)(((uint32_t)EF_U16(p + 2u) << sh) + sx);
             forward_record_cf78c();
         }
     }
     p = tab + 0x18u * 4u;
     sh = g_tactical_display_mode;
-    g_tactical_pending_line.color = g_tactical_marker_code;
-    g_tactical_pending_line.x0 = (uint16_t)(((uint32_t)EF_U16(p - 4u) << sh) + sy);
-    g_tactical_pending_line.y0 = (uint16_t)(((uint32_t)EF_U16(p - 2u) << sh) + sx);
-    g_tactical_pending_line.x1 = (uint16_t)(((uint32_t)EF_U16(tab) << sh) + sy);
-    g_tactical_pending_line.y1 = (uint16_t)(((uint32_t)EF_U16(tab + 2u) << sh) + sx);
+    g_line_request.color = g_hud_colour;
+    g_line_request.x0 = (uint16_t)(((uint32_t)EF_U16(p - 4u) << sh) + sy);
+    g_line_request.y0 = (uint16_t)(((uint32_t)EF_U16(p - 2u) << sh) + sx);
+    g_line_request.x1 = (uint16_t)(((uint32_t)EF_U16(tab) << sh) + sy);
+    g_line_request.y1 = (uint16_t)(((uint32_t)EF_U16(tab + 2u) << sh) + sx);
     forward_record_cf78c();
 }
 
@@ -10996,7 +10996,7 @@ void queue_grid_node_2a8ac(uint32_t s0, ef_addr32 s1)
     EF_U16(node + 2u) = EF_U16(s1 + 4u);
     EF_U16(node + 4u) = EF_U16(s1 + 8u);
     EF_U16(node + 6u) = EF_U16(node + (uint32_t)((int32_t)(int16_t)s0 * 2) + 8u);
-    if (g_tactical_action_enabled != 0u)
+    if (g_flight_world_active != 0u)
         run_page_text_9e508((int16_t)EF_U16(node + 6u), 0u);
     tail = g_grid_node_tail;
     if (tail != 0u) {
@@ -11460,7 +11460,7 @@ void dump_list_b2d04(ef_addr32 list, uint32_t e, uint32_t file, ef_addr32 fmt, u
 /* 0x35de0, 136 bytes. Rescale a pair of widgets of the dialog (name chosen by byte 0x1357c8: 0x1830f8 or 0x182fb0). The word at +4 of child 0x183104 times SCALE (stack double, ret 8), rounded, becomes the x position of child 0x18310c (y kept from its high word); finally redraw the item whose id is the byte at +0x10 of the dialog. */
 void rescale_dialog_widgets_35de0(double scale)
 {
-    ef_addr32 root = find_named_or_abort_a46cc(g_device_event_mode != 0u ? 0x001830f8u : 0x00182fb0u);
+    ef_addr32 root = find_named_or_abort_a46cc(g_network_host != 0u ? 0x001830f8u : 0x00182fb0u);
     if (root != 0u) {
         ef_addr32 w = find_widget_checked_a78bc(root, 0x00183104u);
         if (w != 0u) {
@@ -11557,7 +11557,7 @@ void try_engagement_168d8(uint32_t a, uint32_t b, uint32_t skip)
     if (value < (double)*(float *)ef_guest_memory_ptr(0x00197df0u))
         return;
     if (g_flight_finished == 0u && ((uint16_t)call_2dba4_17474((int16_t)a) != 0u || (uint16_t)call_2dba4_17474((int16_t)b) != 0u)) {
-        g_watched_unit_alert = 1u;
+        g_time_skip_blocked = 1u;
         return;
     }
     if ((uint8_t)skip == 0u) {
@@ -11596,7 +11596,7 @@ void clear_missile_slots_16c7c(uint32_t a)
                 if ((uint32_t)t > 0xfu && ((uint32_t)t < 0x15u || (uint32_t)t > 0x1cu))
                     continue;
             }
-            if (g_tactical_action_enabled != 0u && t != 9 && t != 0x14) {
+            if (g_flight_world_active != 0u && t != 9 && t != 0x14) {
                 update_station_part_8f22c((int16_t)((int32_t)EF_U32(obj + 0x14u) >> 16), (uint8_t)counter);
                 if (g_network_game != 0u)
                     guest_fn_56f0c_x((int32_t)EF_U32(obj + 0x14u) >> 16, (uint32_t)(uint8_t)counter);
@@ -11723,7 +11723,7 @@ void pack_settings_record_35c08(void)
     memcpy(ef_guest_memory_ptr(0x0019f3a3u), &d, sizeof d);
     EF_U8(0x0019f3abu) = g_realism_option_3;
     EF_U8(0x0019f3acu) = g_gear_damage_enabled;
-    EF_U8(0x0019f3adu) = g_mission_difficulty;
+    EF_U8(0x0019f3adu) = g_detail_level;
     memcpy_dc832(0x0019f3aeu, 0x0019bbf0u, 18u);
     queue_request_36100(0x0019f370u, (uint32_t)EF_S16(0x00125900u), 0x45u, 6u, 3u, 1u);
 }
@@ -11774,7 +11774,7 @@ void tick_cycle_list_5414c(void)
     scale = (double)count * c;
     if (count == 0)
         return;
-    n = g_control_damping != 0u ? 5 : 1;
+    n = g_time_accelerated != 0u ? 5 : 1;
     sum = (uint8_t)(EF_U8(0x00127da0u) + EF_U8(0x00127d92u));
     EF_U8(0x00127da0u) = sum;
     if ((int32_t)sum <= 5)
@@ -11806,7 +11806,7 @@ void tick_cycle_list_54274(void)
     scale = (double)count * c;
     if (count == 0)
         return;
-    n = g_control_damping != 0u ? 5 : 1;
+    n = g_time_accelerated != 0u ? 5 : 1;
     sum = (uint8_t)(EF_U8(0x00127da2u) + EF_U8(0x00127d92u));
     EF_U8(0x00127da2u) = sum;
     if ((int32_t)sum <= 5)
@@ -12346,7 +12346,7 @@ void check_target_range_2d9a4(uint32_t id)
         return;
     set_grid_link_state((int16_t)sid, 6);
     if ((uint8_t)grid_is_current_or_external(sid) != 0u)
-        g_watched_unit_alert = 1u;
+        g_time_skip_blocked = 1u;
 }
 
 /* 0xc98f8, 177 bytes. Arc version of 0xc9680: draw an arc in colour COLOUR (EAX, byte) from angle LO (ECX, passed straight through) to HI (stack dword) in the viewport record at [0x41eea0] (nothing when NULL). D (EDX), B (EBX) and the radius R (second stack word, ret 8) are signed words scaled by the double at viewport+0x9f; the centre is (cy = D*scale + (w41 + w71 - w69), cx = B*scale + (w43 + w73 - w6b)), all rounded with 0x9d72c, and the arc is drawn with 0xfe49c. */
@@ -12667,7 +12667,7 @@ uint32_t position_clear_2dee4(uint32_t id)
         ok = 0u;
     if (g_network_game == 0u)
         return ok;
-    for (i = 0; i < (int32_t)g_external_grid_count; i++) {
+    for (i = 0; i < (int32_t)g_network_player_count; i++) {
         int32_t oid = (int32_t)EF_U32((uint32_t)(int32_t)i * 0x1bu + 0x001a5c2eu) >> 16;
         ef_addr32 obj;
         if (oid == 0xff)
@@ -12959,11 +12959,11 @@ void set_record_state_2b0b4(uint32_t id, uint32_t mode)
         if (((int32_t)EF_U32(rec + 0xb7u) >> 16) != 0xff)
             EF_U8(rec + 0xbbu) = 1u;
         if ((uint8_t)grid_is_current_or_external(sid) != 0u)
-            g_watched_unit_alert = 1u;
+            g_time_skip_blocked = 1u;
         break;
     case 5: case 7: case 14:
         if ((uint8_t)grid_is_current_or_external(sid) != 0u)
-            g_watched_unit_alert = 1u;
+            g_time_skip_blocked = 1u;
         break;
     default:
         break;
@@ -13079,7 +13079,7 @@ uint32_t any_nearby_flagged_2c358(void)
     if (p != 0xff && (uint8_t)row_needs_attention_2c224(p) != 0u)
         found = 1u;
     if (g_network_game != 0u) {
-        for (n = 0u; n < g_external_grid_count; n++) {
+        for (n = 0u; n < g_network_player_count; n++) {
             ef_addr32 u = lookup_filtered_indexed_object((int32_t)EF_U32((uint32_t)n * 0x1bu + 0x001a5c2eu) >> 16);
             if (u != 0u && (uint8_t)row_needs_attention_2c224((int32_t)EF_U32(u + 0x26u) >> 16) != 0u)
                 found = 1u;
@@ -13120,10 +13120,10 @@ void draw_roster_list_7eda4(void)
     uint8_t frame[0x3c];
     ef_addr32 text = ef_guest_address(frame);
     ef_addr32 name = ef_guest_address(frame + 0x28);
-    int32_t y = (0xc8 - (int32_t)(g_external_grid_count << 3)) >> 1;
+    int32_t y = (0xc8 - (int32_t)(g_network_player_count << 3)) >> 1;
     int16_t i;
     clear_buffer_dc2c0();
-    for (i = 0; i < (int16_t)g_external_grid_count; i++) {
+    for (i = 0; i < (int16_t)g_network_player_count; i++) {
         uint32_t flag = EF_U8((uint32_t)(int32_t)i * 0x1bu + 0x001a5c32u);
         int32_t w;
         int32_t x;
@@ -13286,7 +13286,7 @@ void refresh_map_label_5c7dc(void)
     shift = g_tactical_display_mode;
     y = (int16_t)((int32_t)pt[1] - (int32_t)((g_tactical_cross_radius + 7u) << shift));
     x = (int16_t)((int32_t)pt[0] - half);
-    draw_formatted_text_mode_48bb0(g_tactical_marker_code, (1u - shift) & 0xffu, x, y, textp);
+    draw_formatted_text_mode_48bb0(g_hud_colour, (1u - shift) & 0xffu, x, y, textp);
 }
 
 /* 0x539e0, 265 bytes. Variant of 0x538e4 for the second drift mode: the tick counter 0x1a5b5c advances by DT (word 0x127d92), the positions and velocities integrate the same way with the decay float 0x185b74, 0x1a5ba4 gains scale(10.0) * DT * (float 0x185b78)^2 and when the counter exceeds 0x19 byte 0x1a364e is incremented and dword 0x1a5b38 set to 1. */
@@ -13434,7 +13434,7 @@ uint32_t camera_distance_sq_7f6d8(ef_addr32 rec)
     sz = (int16_t)dz;
     if (g_network_game != 0u && record_mismatches_marker(rec) != 0u) {
         if (rec == EF_U32(0x0012b0c8u)) {
-            if (g_control_damping != 0u)
+            if (g_time_accelerated != 0u)
                 return 0x40u;
             {
                 int32_t diff = (int32_t)abs_a28f2(EF_S16(0x0012b0c4u)) - (int32_t)abs_a28f2(sz);
@@ -13547,7 +13547,7 @@ void queue_effect_event_1d5f4(ef_addr32 vec, uint32_t type)
     ef_addr32 orient;
     ef_addr32 slot;
     ef_addr32 ring;
-    if (g_tactical_action_enabled == 0u)
+    if (g_flight_world_active == 0u)
         return;
     if ((int32_t)EF_U32(vec + 4u) > 0)
         EF_U32(vec + 4u) = 0u;
@@ -13983,7 +13983,7 @@ uint8_t hit_map_entry_910f4(uint32_t u0, int32_t x, uint32_t u2, int32_t y, uint
 {
     int32_t i;
     (void)u0; (void)u2; (void)s0;
-    if (g_tactical_action_enabled == 0u)
+    if (g_flight_world_active == 0u)
         return 0u;
     for (i = 0; i < 0x28; i++) {
         ef_addr32 e = 0x00211af0u + (uint32_t)i * 0x30u;
@@ -14112,7 +14112,7 @@ uint8_t point_in_window_10f70(ef_addr32 base, uint32_t index)
     int16_t x, y;
     v[0] = EF_U16(p + 0x18u);
     v[1] = EF_U16(p + 0x1au);
-    if (g_runtime_coordinate_latch == 0u) {
+    if (g_hit_on_mapped_object == 0u) {
         uint32_t mode = record_flag_bits56((int16_t)EF_S16(0x001f8ec2u));
         transform_runtime_word_pair((uint16_t)(int16_t)mode, ef_guest_address(&v[1]), ef_guest_address(&v[0]));
         r = script_cursor_data_cd29c();
@@ -14157,9 +14157,9 @@ uint32_t cell_distance_at_7b16c(uint32_t mode, int32_t x, int32_t y)
 void update_view_target_817a8(void)
 {
     int taken = 0;
-    if (g_scene_gate_enabled != 0u && (int32_t)((int32_t)g_scene_gate_target_packed >> 16) > g_player_height)
+    if (g_cloud_layer_enabled != 0u && (int32_t)((int32_t)g_cloud_layer_height_packed >> 16) > g_player_height)
         taken = 1;
-    else if (g_scene_gate_enabled == 0u)
+    else if (g_cloud_layer_enabled == 0u)
         taken = 1;
     if (taken) {
         if ((uint16_t)g_heavenly_shape != 0u) {
@@ -14182,7 +14182,7 @@ void update_view_target_817a8(void)
 /* 0x381a0, 225 bytes. Update the follower record INDEX (AX; 69 byte records at 0x1a14f8): fetch the scene object of the word +0x26 >> 16 (0x8ffe8), copy its position >> 8 into +7, +0xb, +0xf and, if the record has a link (+0x18) with the position at its +0, +4, +8, measure the squared distance (saturated to 0x7fffffff when any axis differs by 0x8000 or more). Within 0x800 the link is refreshed with 0x3856c, except that a link of kind 1 (+0xc) is skipped when its stamp +0xd is -1 or above the clock 0x1a14f0. */
 void update_follower_381a0(uint32_t index)
 {
-    ef_addr32 rec = g_external_grid_base + (uint32_t)((int32_t)(int16_t)index * 69);
+    ef_addr32 rec = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * 69);
     ef_addr32 u = guest_lookup_object_8ffe8((int32_t)EF_U32(rec + 0x26u) >> 16);
     ef_addr32 link;
     int32_t dx, dy, dz, d2;
@@ -14241,7 +14241,7 @@ void start_mission_step_1b70(void)
     if (g_linked_session != 0u && g_kots_mode == 3u)
         return;
     if (g_aid_active == 1u) {
-        if (g_aid_reference_override != 0u)
+        if (g_player_lost != 0u)
             return;
         if (g_campaign_ended != 0u)
             return;
@@ -14249,7 +14249,7 @@ void start_mission_step_1b70(void)
         g_view_mode = 0x12u;
         return;
     }
-    g_aid_slow_clock = 0u;
+    g_time_acceleration_on = 0u;
     g_aid_situation = 0x1au;
     g_aid_selector_interval = 0u;
     g_aid_banner_countdown = 0xfau;
@@ -14797,8 +14797,8 @@ void draw_map_cursor_5a2d0(void)
     px = (int16_t)pr[0];
     py = (int16_t)pr[1];
     m = 5 << g_tactical_display_mode;
-    draw_tactical_line((uint32_t)(py + m), (uint32_t)(px + m), (uint32_t)(py - m), (uint32_t)(px - m), g_tactical_marker_code);
-    draw_tactical_line((uint32_t)(py + m), (uint32_t)(px - m), (uint32_t)(py - m), (uint32_t)(px + m), g_tactical_marker_code);
+    draw_tactical_line((uint32_t)(py + m), (uint32_t)(px + m), (uint32_t)(py - m), (uint32_t)(px - m), g_hud_colour);
+    draw_tactical_line((uint32_t)(py + m), (uint32_t)(px - m), (uint32_t)(py - m), (uint32_t)(px + m), g_hud_colour);
 }
 
 /* 0xe9dcc, 175 bytes. Derive three view angles from the direction doubles at 0x464490, 0x4644a8, 0x4644b0, 0x4644b8 and 0x4644c0: 0x432220 = atan2(0x464490, -0x4644a8), 0x4321f0 = atan2(0x4644b0, 0x4644b8) and, with 0x4644c0 clamped to [double 0x19149c, 1.0] in place, 0x432288 = acos-style 0xe7df4 of it. */
@@ -14863,7 +14863,7 @@ void draw_status_overlay_59334(void)
 {
     char buf[64];
     double lim, a, b, v;
-    if (g_aid_reference_override != 0u)
+    if (g_player_lost != 0u)
         return;
     store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
     if (g_info_radar_altitude == 0u)
@@ -15083,7 +15083,7 @@ void refresh_node_progress_1e28c(void)
     uint32_t b;
 
     node = g_campaign_targets.head;
-    g_page_value_updates_enabled = 1u;
+    g_animation_step_due = 1u;
     while (node != 0u) {
         w = (int16_t)read_plane_cell(0u, (int32_t)EF_U32(node + 0x16u), (int32_t)EF_U32(node + 0x1au));
         if (open_entry_cd150((int32_t)w) == 0u)
@@ -15385,7 +15385,7 @@ uint32_t run_frame_step_ac5f8(uint32_t al)
 			result = guest_fn_f18a4_x(0x0041f284u);
 		}
 		if (g_ui_state_flag_41f2e6 != 0u) {
-			if (g_ui_state_flag_41f2e6 == 0x58u && ((g_save_menu_report_quit | g_keyboard_held_keys[54]) != 0u))
+			if (g_ui_state_flag_41f2e6 == 0x58u && ((g_keyboard_held_keys[42] | g_keyboard_held_keys[54]) != 0u))
 				find_free_save_slot_ac57c();
 			t = guest_fn_f1a70_x();
 			if (result == 0u)
@@ -15458,7 +15458,7 @@ void show_text_ac408(ef_addr32 text)
 	g_gui_window = 0u;
 	init_view_corners_c9ecc();
 	fill_bytes_b3fb0(0x0041f284u, 0u, 0x59u);
-	EF_U16(0x0041eec2u) = 0u;
+	g_pointer_motion_level = 0u;
 	reset_view_ac9e8();
 	EF_U8(0x0041f2e0u) = 0u;
 	if (g_title_selection_flag != 0u)
@@ -16127,7 +16127,7 @@ void step_lobby_36d30(void)
 	case 9:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		if ((int32_t)g_transfer_counter < (int32_t)g_external_grid_count) {
+		if ((int32_t)g_transfer_counter < (int32_t)g_network_player_count) {
 			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu) {
 				uint16_t old;
 				run_idle_callback_a41a0();
@@ -16179,7 +16179,7 @@ void step_host_transfer_36438(void)
 	case 4:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		if ((int32_t)g_transfer_counter < (int32_t)g_external_grid_count) {
+		if ((int32_t)g_transfer_counter < (int32_t)g_network_player_count) {
 			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu)
 				g_outgoing_transfer_state = 3u;
 		} else {
@@ -16254,7 +16254,7 @@ void step_host_transfer_36438(void)
 	case 9:
 		recompute_total_a4030();
 		mark_matching_slots_35f04();
-		if ((int32_t)g_transfer_counter < (int32_t)g_external_grid_count) {
+		if ((int32_t)g_transfer_counter < (int32_t)g_network_player_count) {
 			if (guest_read_runtime_tick() - g_transfer_clock > 0xfu) {
 				run_idle_callback_a41a0();
 				guest_fn_a3eac_args(0x00125903u, 0xbu);
@@ -16572,7 +16572,7 @@ void rebuild_tactical_screen_69fac(void)
 	g_campaign_render_flags = (uint8_t)(g_campaign_render_flags & 0xbbu);
 	install_handlers_d1f10();
 	g_plane_window_redrawn = 0u;
-	g_page_value_updates_enabled = 1u;
+	g_animation_step_due = 1u;
 	reset_view_6900c();
 	load_word_0x1282dc();
 	load_halfword_pair();
@@ -16650,7 +16650,7 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 		if (cur != 0xff) {
 			obj = guest_lookup_object_8ffe8(cur);
 			if (obj != 0u) {
-				kind = EF_U8(g_external_grid_base + (uint32_t)(((int32_t)EF_U32(obj + 0x36u) >> 16) * 0x45) + 0x1du);
+				kind = EF_U8(g_ground_sites + (uint32_t)(((int32_t)EF_U32(obj + 0x36u) >> 16) * 0x45) + 0x1du);
 				rec = g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
 				cls = EF_U8(rec + 0x15u);
 				if ((guest_fn_2e910_x(cls, kind) & 0xffu) != 0u) {
@@ -17431,7 +17431,7 @@ void draw_bearing_marker_5d080(ef_addr32 ptr)
 	YP = Y + r;
 	XM = X - r;
 	YM = Y - r;
-	col = g_tactical_marker_code;
+	col = g_hud_colour;
 	draw_tactical_line((uint32_t)YM, (uint32_t)XM, (uint32_t)YP, (uint32_t)XP, col);
 	draw_tactical_line((uint32_t)YP, (uint32_t)XM, (uint32_t)YM, (uint32_t)XP, col);
 	draw_tactical_line((uint32_t)Y, (uint32_t)XP, (uint32_t)YM, (uint32_t)X, col);
@@ -17592,7 +17592,7 @@ void update_effect_entries_90f50(void)
 	int32_t i;
 	uint32_t e;
 
-	if (g_tactical_action_enabled == 0u)
+	if (g_flight_world_active == 0u)
 		return;
 	for (i = 0; i < 0x28; i++) {
 		e = 0x00211af0u + (uint32_t)(i * 0x30);
@@ -17637,7 +17637,7 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 
 	if (unit == 0u)
 		return;
-	if ((uint16_t)g_watched_unit == EF_U16(unit + 0x16u) && g_linked_session != 0u && g_scene_latch_b != 0u)
+	if ((uint16_t)g_watched_unit == EF_U16(unit + 0x16u) && g_linked_session != 0u && g_player_loss_lockout != 0u)
 		return;
 	before = (uint8_t)((EF_U16(unit + 0x24u) >> 2) & 1u);
 	g_hit_shooter = EF_U16(rec + 5u);
@@ -17645,7 +17645,7 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 	g_hit_z = EF_U16(rec + 9u);
 	g_runtime_residual_x = EF_U16(rec + 0xbu);
 	g_runtime_residual_y = EF_U16(rec + 0xdu);
-	g_runtime_coordinate_latch = EF_U8(rec + 0xfu);
+	g_hit_on_mapped_object = EF_U8(rec + 0xfu);
 	apply_unit_damage_74970(id, 0u, 0u, EF_U8(rec + 3u));
 	if (g_linked_session == 0u)
 		return;
@@ -17674,7 +17674,7 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 		}
 	}
 	EF_U16(0x001a6378u + player * 2u) = (uint16_t)(EF_U16(0x001a6378u + player * 2u) + 1u);
-	g_scene_latch_b = 0x5dcu;
+	g_player_loss_lockout = 0x5dcu;
 }
 
 /* 0x3c790, 441 bytes. Load the placement list of page AX (signed 16-bit) from the table at 0x1836d8 (0x3c730): allocate (0xcc6c0, tag 0x1836e0) one 21-byte record per count entry (word +0x2a of the record at dword 0x1264c8) into dword 0x1a2e84 and fill them from the 16-bit word stream. Each entry starts with its marker string (0x1836f4 is compared, 0x9d524, and a mismatch reports 0x1836fc with the entry number through the error hook); the zero words after the string are skipped, then a kind byte (+0), three coordinate words and an angle word follow. The coordinates are stored at +7, +0x9, +0xb rotated according to the view angle word 0x1a2ea4 (0x5a: +9 = -w1, +0xb = w2, +7 = w3; 0xb4: +7 = -w1, +0xb = w2, +9 = -w3; 0x10e: +9 = w1, +0xb = w2, +7 = -w3; otherwise +7 = w1, +0xb = w2, +9 = w3). The record's angle (+0x11) is the last word plus the view angle, wrapped by 0x168. */
@@ -17921,7 +17921,7 @@ void update_frame_time_53270(void)
 	memcpy(ef_guest_memory_ptr(0x00127d94u), &v, 8);
 	v = n * 0.02;
 	memcpy(ef_guest_memory_ptr(0x001a5b30u), &v, 8);
-	if (g_control_damping != 0u)
+	if (g_time_accelerated != 0u)
 		step *= 5;
 	g_simulation_tick_step = (uint16_t)step;
 }
@@ -18243,8 +18243,8 @@ void check_row_target_85604(uint32_t id, double scale)
 		guest_callptr2_x(g_gui_error_hook, 0x00189cb0u, (uint32_t)ib);
 	rows = g_group_table;
 	k = EF_U8(rows + (uint32_t)(ib * 0xca) + 0x8eu);
-	if ((uint16_t)id == (uint16_t)g_active_group && g_aid_reference_override == 0u && g_campaign_ended == 0u &&
-	    g_tactical_action_enabled != 0u) {
+	if ((uint16_t)id == (uint16_t)g_active_group && g_player_lost == 0u && g_campaign_ended == 0u &&
+	    g_flight_world_active != 0u) {
 		row = rows + (uint32_t)((int32_t)(int16_t)id * 0xca);
 		if (EF_U8(EF_U32(row + 0x8au) + k * 25u + 0x18u) == 5u)
 			return;
@@ -18349,7 +18349,7 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 			yf = (float)g_gui_cursor_y;
 			if ((double)cx + (double)r > (double)xf && (double)cx - (double)r < (double)xf &&
 			    (double)cy + (double)r > (double)yf && (double)cy - (double)r < (double)yf) {
-				g_target_list_changed = 1u;
+				g_planner_map_changed = 1u;
 				g_waypoint_types[0] = 1u;
 				g_route_slot_x[0] = xw;
 				g_waypoint_types[25] = 2u;
@@ -18399,7 +18399,7 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 			yf = (float)g_gui_cursor_y;
 			if ((double)cx + (double)r > (double)xf && (double)cx - (double)r < (double)xf &&
 			    (double)cy + (double)r > (double)yf && (double)cy - (double)r < (double)yf) {
-				g_target_list_changed = 1u;
+				g_planner_map_changed = 1u;
 				g_assignment_selected_record = node;
 				g_route_side = (uint8_t)(((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), a) == 0u) + 1u);
 				g_picked_x = xw;
@@ -18798,7 +18798,7 @@ void camera_follow_target_255f0(void)
 void steer_record_26744(ef_addr32 rec)
 {
 	int32_t w = (int32_t)EF_U32(rec + 0x36u) >> 16;
-	uint32_t owner = g_external_grid_base + (uint32_t)(w * 69);
+	uint32_t owner = g_ground_sites + (uint32_t)(w * 69);
 	uint32_t m = EF_U8(rec + 0x3bu);
 	uint32_t n = EF_U8(rec + 0x3au);
 	uint32_t fid, t, ctl, idx;
@@ -19482,7 +19482,7 @@ void report_nearest_object_39edc(uint32_t a, uint32_t b)
 	int32_t d;
 	int32_t ia = (int32_t)(int16_t)a, ib = (int32_t)(int16_t)b;
 
-	entry = g_external_grid_base + (uint32_t)(ib * 69);
+	entry = g_ground_sites + (uint32_t)(ib * 69);
 	pos[0] = (double)(int32_t)EF_U32(entry + 0xfu) * k;
 	pos[1] = (double)(int32_t)EF_U32(entry + 7u) * k;
 	pos[2] = (double)(int32_t)EF_U32(entry + 0xbu) * k;
@@ -19539,7 +19539,7 @@ void update_random_effect_81680(void)
 	uint32_t old;
 	int32_t s;
 
-	if (g_page_value_updates_enabled == 0u)
+	if (g_animation_step_due == 0u)
 		return;
 	EF_U16(0x0012b254u) = (uint16_t)(EF_U16(0x0012b254u) - 1u);
 	if (EF_U16(0x0012b254u) != 0u)
@@ -19670,10 +19670,10 @@ void enter_hiscore_screen_4e14(void)
 	ef_addr32 root, widget, src, node;
 	uint32_t i;
 
-	g_page_value_updates_enabled = 1u;
+	g_animation_step_due = 1u;
 	guest_fn_41fc_x();
 	guest_fn_42a4_x();
-	g_tactical_action_enabled = 1u;
+	g_flight_world_active = 1u;
 	release_parser_buffers();
 	g_hiscore_current = 0u;
 	g_arcade_mission = 1u;
@@ -24064,7 +24064,7 @@ void reset_unit_slot_775f0(uint32_t eax, uint32_t edx)
 	EF_U8(ub + 0x18a) = 0;
 	EF_U16(table + 0x13 + (uint32_t)idx * 2) = 0xff;
 	transition_indexed_object_state(b, 1);
-	if (g_tactical_action_enabled != 0) {
+	if (g_flight_world_active != 0) {
 		run_page_text_9e508((int16_t)EF_S16(ub + 0x20), 0xe);
 		run_page_text_9e508((int16_t)EF_S16(ub + 0x20), 0x17);
 	}

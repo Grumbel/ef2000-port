@@ -46,7 +46,7 @@ void run_entry_chain_a0060(void)
 {
     int32_t idx;
     EF_U32(0x00132b20u) = 0x3e000000u;
-    if (g_page_value_updates_enabled == 0u)
+    if (g_animation_step_due == 0u)
         return;
     idx = (int32_t)g_page_record_chain_head;
     while (idx != -1) {

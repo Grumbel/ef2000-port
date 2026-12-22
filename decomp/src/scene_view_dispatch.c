@@ -22,14 +22,11 @@
 #define PLAYER_ANGLE(i) EF_U16(0x00127d3cu + (uint32_t)(i) * 2u)
 #define SCENE_ANGLE_WORD EF_U16(0x0012db9au)
 #define FALLBACK_UNIT   EF_U8(0x0012dc34u)
-#define LOCK_SUBJECT_B  EF_U8(0x00196fe8u)
 
 /* Key-view (0x5/0x6) and cockpit (0x0..0x8, 0x49) state. */
-#define KEY_VIEW_UNIT   EF_U32(0x0019e551u)
 #define KEY_VIEW_X      EF_U32(0x0019e57eu)
 
 #define TRACKED_UNIT    EF_U32(0x001a8234u) /* signed high word: unit id, 0xff = none */
-#define TRACKED_OTHER   EF_U32(0x001a8210u)
 
 #define LAST_PLAYER_X   EF_U16(0x00214554u) /* stored as dwords, compared as words */
 #define LAST_PLAYER_Z   EF_U16(0x0021455cu)
@@ -317,8 +314,8 @@ static void tracked_pair_view(void)
 		pair_with_target_948c4(high_word(TRACKED_UNIT));
 	} else if (g_tactical_selected_object != 0u) {
 		update_view_94880(g_tactical_selected_object);
-	} else if (TRACKED_OTHER != 0u) {
-		update_view_94880(TRACKED_OTHER);
+	} else if (g_tactical_cursor_lock != 0u) {
+		update_view_94880(g_tactical_cursor_lock);
 	} else {
 		return_to_saved_mode();
 	}
@@ -331,8 +328,8 @@ static void tracked_camera_load_view(void)
 		load_camera_92e30((uint32_t)(int32_t)high_word(TRACKED_UNIT));
 	else if (g_tactical_selected_object != 0u)
 		load_object_view_92c28(g_tactical_selected_object);
-	else if (TRACKED_OTHER != 0u)
-		load_object_view_92c28(TRACKED_OTHER);
+	else if (g_tactical_cursor_lock != 0u)
+		load_object_view_92c28(g_tactical_cursor_lock);
 	else if (REPLAY_FLAG != 0u)
 		load_object_view_92c28(0u);
 	else
@@ -364,7 +361,7 @@ static int dispatch_view(void)
 			g_key_view_subject_mode = 5;
 			g_camera_view_subject = object;
 			g_key_view_subject_track = 1;
-			KEY_VIEW_UNIT = lookup_filtered_indexed_object(g_watched_unit);
+			g_aid_camera_object = lookup_filtered_indexed_object(g_watched_unit);
 			call_32c04_182af8();
 			g_view_mode = 6;
 		}
@@ -648,7 +645,7 @@ void scene_view_dispatch_95e58(void)
 	g_scene_subject = lookup_filtered_indexed_object(g_watched_unit);
 	if (g_scene_subject == 0u) {
 		mode = g_view_mode;
-		if (mode != 0x3e && mode != 0x09 && g_eject_key_presses == 0u && LOCK_SUBJECT_B == 0u)
+		if (mode != 0x3e && mode != 0x09 && g_eject_key_presses == 0u && g_aid_active == 0u)
 			g_view_mode = 0x3e;
 	}
 	g_view_external = 0;
@@ -669,7 +666,7 @@ void scene_view_dispatch_95e58(void)
 			g_scene_change_pending = 0;
 		}
 		if (g_view_mode != 0x49)
-			LOCK_SUBJECT_B = 0;
+			g_aid_active = 0;
 		if (!dispatch_view())
 			return;
 	} while (g_scene_change_pending != 0);
@@ -729,7 +726,7 @@ void start_selected_scene_transition(void)
             g_scene_requested_mode = SCENE_MODE_FIXED;
             break;
         case SCENE_MODE_TRACKED:
-            g_scene_requested_mode = g_scene_alternate_target == 0xff ?
+            g_scene_requested_mode = g_shown_target_unit == 0xff ?
                 SCENE_MODE_FIXED : SCENE_MODE_ALTERNATE;
             break;
         }

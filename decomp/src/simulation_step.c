@@ -12,7 +12,6 @@
 #define PREVIOUS_POSITION 0x1a5bf4u
 #define POSITION 0x1a5be8u
 #define REPLAY_ACTIVE 0x1a364eu
-#define TIME_SKIP_ACTIVE 0x125935u
 #define KNOTS_PER_METRE_SECOND 0x185b94u /* 1.942 */
 #define HEIGHT_PROBE_DEPTH (-60.96) /* metres (200 ft) */
 #define MAX_SKIP_TICKS 10
@@ -39,7 +38,7 @@ void advance_player_frame_53ecc(void)
 
 	if (EF_U8(REPLAY_ACTIVE) != 0) {
 		step_replay_drift();
-	} else if (g_time_skip_allowed != 0 && EF_U8(TIME_SKIP_ACTIVE) != 0) {
+	} else if (g_time_skip_allowed != 0 && g_network_session_ready != 0) {
 		int32_t ticks_per_second = 50;
 		int32_t ticks = g_frame_ticks;
 

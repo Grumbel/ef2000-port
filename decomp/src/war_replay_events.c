@@ -196,13 +196,13 @@ void build_war_replay_events_d68c(void)
     g_war_minute = g_war_track[1].minute;
     player_member = EF_U16(lookup_filtered_indexed_object(
         g_match_group_object_slots[(int16_t)g_debrief_player_group][0]) + 0x47u);
-    g_war_events = tail_jump_c3f70(g_record_pool_active_count * sizeof(war_replay_event));
+    g_war_events = tail_jump_c3f70(g_combat_result_count * sizeof(war_replay_event));
     g_war_event_count = 0;
     if (g_runtime_input_byte_c == 0)
         return;
 
-    events = (const war_source_event *)ef_guest_memory_ptr(g_active_record_pool);
-    for (i = 0; i < (int32_t)g_record_pool_active_count; ++i) {
+    events = (const war_source_event *)ef_guest_memory_ptr(g_combat_results);
+    for (i = 0; i < (int32_t)g_combat_result_count; ++i) {
         const war_source_event *event = &events[i];
         if ((uint16_t)event->target_side == g_runtime_input_word_a && event->active == 1)
             count_debrief_event(event);

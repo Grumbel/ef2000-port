@@ -33,7 +33,6 @@ static uint8_t equal_or_unordered(const double *a, const double *b)
 }
 #endif
 
-#define TERRAIN_ENABLED 0x00125847u
 #define GROUND_CLEARANCE 0x00186594u
 #define KEEP_ALTITUDE 0x0018659cu
 #define MODEL_TABLE 0x00128579u  /* 0xe5 bytes per model, ground height */
@@ -72,7 +71,7 @@ static void announce(ef_addr32 object, uint32_t page, int landed)
 {
     uint8_t model = EF_U8(object + OBJ_MODEL);
 
-    if ((model != 0x20u && model != 0x21u) || EF_U8(TERRAIN_ENABLED) == 0u)
+    if ((model != 0x20u && model != 0x21u) || g_flight_world_active == 0u)
         return;
     run_page_text_9e508(EF_S16(object + OBJ_PAGE), page);
     if (g_network_game == 0u)
@@ -141,7 +140,7 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
             EF_U8(aircraft + OBJ_FLAGS) &= (uint8_t)~FLAG_ON_GROUND;
             EF_U8(aircraft + OBJ_GROUNDED) = 0u;
             running = 1u;
-            if (EF_U8(TERRAIN_ENABLED) != 0u)
+            if (g_flight_world_active != 0u)
                 terrain = lookup_scaled_cell_7b040(position);
             else
                 terrain = 0.0;

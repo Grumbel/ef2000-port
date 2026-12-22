@@ -24,11 +24,10 @@
 #define RATE_P_SIGN EF_U8(0x001284cbu) /* sign byte of RATE_P */
 
 /* The demands the body rates follow with a lag. */
-#define PITCH_DEMAND g_chase_bank_angle /* 0x1f70e0, limited here */
+#define PITCH_DEMAND g_ai_pitch_rate_demand /* 0x1f70e0, limited here */
 #define ROLL_DEMAND EF_F64(0x001f7080u)
 #define AIRBRAKE EF_F64(0x001f6fb0u)
 #define YAW_BIAS EF_F64(0x001f6f60u)
-#define LAG_LEVEL EF_U8(0x001a3647u)
 
 #define TYPE_AIRBRAKE(c) EF_U8(0x001285a2u + (uint32_t)(c) * 0xe5u)
 #define TYPE_YAW_BIAS(c) EF_U8(0x001285a1u + (uint32_t)(c) * 0xe5u)
@@ -102,13 +101,13 @@ void integrate_ai_attitude_71cb8(void)
 	}
 
 	if ((EF_U8(object + OBJECT_FLAGS) & FLAG_DYING) == 0u && (EF_U8(object + OBJECT_FLAGS) & FLAG_DAMAGED) == 0u) {
-		lag = ((double)LAG_LEVEL * 2.0 + 1.0) * 0.3;
-		if (PITCH_DEMAND > g_chase_turn_limit)
-			PITCH_DEMAND = g_chase_turn_limit;
-		low = -g_chase_turn_limit * 0.3333333333333333;
+		lag = ((double)g_time_accelerated * 2.0 + 1.0) * 0.3;
+		if (PITCH_DEMAND > g_ai_pitch_rate_limit)
+			PITCH_DEMAND = g_ai_pitch_rate_limit;
+		low = -g_ai_pitch_rate_limit * 0.3333333333333333;
 		if (!(PITCH_DEMAND >= low))
 			PITCH_DEMAND = low;
-		blend = 1.0 - guest_fn_dcb96_x(-g_player_frame_seconds * (1.0 / lag));
+		blend = 1.0 - guest_fn_dcb96_x(-g_ai_frame_seconds * (1.0 / lag));
 		g_body_rate_q = (PITCH_DEMAND - g_body_rate_q) * blend + g_body_rate_q;
 		RATE_P = (ROLL_DEMAND - RATE_P) * blend + RATE_P;
 	} else {
@@ -116,8 +115,8 @@ void integrate_ai_attitude_71cb8(void)
 		EF_U32(0x001284d0u) = 0;
 	}
 
-	if (g_chase_forward_speed > SLOW_SPEED)
-		RATE_R = EF_F64(object + OBJECT_LOAD) * GRAVITY / g_chase_forward_speed;
+	if (g_ai_speed > SLOW_SPEED)
+		RATE_R = EF_F64(object + OBJECT_LOAD) * GRAVITY / g_ai_speed;
 	else
 		RATE_R = EF_F64(object + OBJECT_LOAD) * GRAVITY * 0.02;
 
@@ -152,7 +151,7 @@ void integrate_ai_attitude_71cb8(void)
 	t = tan_b45fa(EF_F64(object + OBJECT_PITCH));
 	g_ai_roll_rate = qs * t + RATE_P + rc * t;
 
-	dt = g_player_frame_seconds;
+	dt = g_ai_frame_seconds;
 	EF_F64(object + OBJECT_YAW) = g_ai_yaw_rate * dt + EF_F64(object + OBJECT_YAW);
 	EF_F64(object + OBJECT_PITCH) = g_ai_pitch_rate * dt + EF_F64(object + OBJECT_PITCH);
 	EF_F64(object + OBJECT_ROLL) = dt * g_ai_roll_rate + EF_F64(object + OBJECT_ROLL);

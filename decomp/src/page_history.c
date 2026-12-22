@@ -67,7 +67,7 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
     step = g_page_point_word_offsets[2];
     g_page_point_work_coordinates[1] = y;
     z = (uint16_t)(z + step);
-    updates = g_page_value_updates_enabled;
+    updates = g_animation_step_due;
     g_page_point_work_coordinates[2] = z;
     if (updates != 0u) {
         if (EF_U16(state) != 0u) {

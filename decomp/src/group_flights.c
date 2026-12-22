@@ -43,7 +43,6 @@
 #define TARGET_ENTRY_SIZE 6u
 #define TARGET_ENTRIES 0x18u         /* in the allocated target block */
 
-#define LOAD_FROM_FILE 0x125847u
 #define UNIT_TYPE_SIZE 0xcau
 #define TARGET_BLOCK_SIZE 0xbdu
 #define NO_UNIT 0xff
@@ -168,7 +167,7 @@ static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index, ef_addr32 
 	for (i = 0; i < EF_U8(flight + FLIGHT_AIRCRAFT); ++i) {
 		entry = block + (uint32_t)i * TARGET_ENTRY_SIZE + TARGET_ENTRIES;
 		target = EF_U32(flight + FLIGHT_TARGET);
-		if (!(g_network_game != 0 && i < g_external_grid_count && g_frontend_connection_mode != 3))
+		if (!(g_network_game != 0 && i < g_network_player_count && g_frontend_connection_mode != 3))
 			target += (uint32_t)i * TARGET_SIZE;
 		EF_U16(entry) = EF_U16(target + 9u);
 		EF_U16(entry + 2u) = EF_U16(target + 7u);
@@ -283,7 +282,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		for (i = 0; (int16_t)i < EF_S16(EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE
 		     + FLIGHT_EXTRA_UNITS); ++i)
 			guest_fn_8516c_x(unit);
-		if (EF_U8(LOAD_FROM_FILE) != 0)
+		if (g_flight_world_active != 0)
 			place_group_members_2e184(unit);
 	}
 }

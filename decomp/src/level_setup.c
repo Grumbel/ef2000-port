@@ -7,7 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define DETAIL_MODE 0x0015b7e4u  /* byte */
 #define OPTIONS 0x00425bc4u      /* word of option bits */
 
 /* 0x3cfc0, 840 bytes. Check that check.cd is on the data path, reset the
@@ -30,7 +29,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     init_game_state_58d64();
     store_runtime_control_word(0u);
 
-    switch (EF_U8(DETAIL_MODE)) {
+    switch (g_detail_level) {
     case 0:
         g_campaign_render_flags |= 0x44u;
         break;
@@ -46,7 +45,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     EF_U8(0x001a364au) = 0;
     EF_U8(0x001a6d1du) = 1;
     g_weapons_armed = 1;
-    g_aid_reference_override = 0;
+    g_player_lost = 0;
     g_drift_phase = 0;
     g_follow_target_override = 0;
     EF_U16(0x001a35e8u) = 1;
@@ -106,9 +105,9 @@ void setup_level_3cfc0(ef_addr32 scenery)
     EF_U16(0x001a35fau) = (uint16_t)result;
     if (result < 0)
         guest_callptr1_x(g_gui_error_hook, 0x00183828u /* "SetupLevel failure !" */);
-    if ((uint16_t)g_scene_gate_enabled != 0u) {
+    if ((uint16_t)g_cloud_layer_enabled != 0u) {
         result = (int16_t)load_scenery_stream_7ab00(0x00425490u);
-        g_ceiling_scenery = (uint16_t)result;
+        g_cloud_layer_scenery = (uint16_t)result;
         if (result < 0)
             guest_callptr1_x(g_gui_error_hook, 0x00183840u /* "SetupLevel failure altitude !" */);
     }

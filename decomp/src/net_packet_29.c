@@ -16,7 +16,7 @@
    (-1 = any), +0x27 id. */
 void net_packet_29_56084(ef_addr32 data)
 {
-	uint8_t saved_updates = g_page_value_updates_enabled;
+	uint8_t saved_updates = g_animation_step_due;
 	int16_t target = EF_S16(data + 0x25);
 	uint32_t i;
 
@@ -42,7 +42,7 @@ void net_packet_29_56084(ef_addr32 data)
 	                            EF_S32(data + 0x0d), EF_U32(data + 0x21),
 	                            EF_S32(data + 0x15)) != 0) {
 		g_impact_cursor = cursor_word_at_2();
-		g_page_value_updates_enabled = 1;
+		g_animation_step_due = 1;
 		pack_runtime_position(EF_S16(data + 0x1b), EF_S32(data + 0x0d),
 		                      EF_S32(data + 0x15), 0);
 		record_ground_result_110ec((uint32_t)(int32_t)EF_S16(data + 0x1f),
@@ -50,7 +50,7 @@ void net_packet_29_56084(ef_addr32 data)
 		add_progress_cd2e8((uint32_t)(int32_t)EF_S16(data + 0x1d));
 		for (i = 0; i < NET_PROJECTILE_SIZE; i++)
 			EF_U8(NET_PROJECTILE_RECORD + i) = EF_U8(data + i);
-		g_page_value_updates_enabled = saved_updates;
+		g_animation_step_due = saved_updates;
 	}
 	send_dword_marker_packet_2a(EF_U32(data + 0x27));
 }

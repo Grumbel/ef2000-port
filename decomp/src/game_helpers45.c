@@ -164,14 +164,14 @@ uint8_t sync_players_7e758(void)
         return 0;
     EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 0;
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
-    pending = g_external_grid_marked_count;
+    pending = g_network_players_ready;
     if (pending != 0) {
         while (g_flight_finished == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
             send_command_1d();
             guest_fn_58094();
             wait_for_counter_15f748(0x1e);
             get_net_data_581b0();
-            if (g_external_grid_marked_count == 0)
+            if (g_network_players_ready == 0)
                 break;
         }
     }

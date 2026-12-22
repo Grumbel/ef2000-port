@@ -291,7 +291,7 @@ static void save_transition_913dc(void)
 
 static int transition_blends_913dc(void)
 {
-    return g_mission_difficulty != 0u && g_view_transition_instant == 0u;
+    return g_detail_level != 0u && g_view_transition_instant == 0u;
 }
 
 static int is_fixed_slot_913dc(uint8_t slot)

@@ -62,7 +62,7 @@ void advance_state_7104c(void)
 void adjust_zoom_7baa4(void)
 {
     int16_t value = (int16_t)EF_U16(0x0012afd6u);
-    if (g_mission_difficulty < 2 && g_cockpit_panels_drawn == 0) {
+    if (g_detail_level < 2 && g_cockpit_panels_drawn == 0) {
         uint16_t reference = g_frame_ticks;
         if (reference > 8 && value > 6)
             --value;
@@ -206,7 +206,7 @@ void select_object_895bc(ef_addr32 object)
         return;
     }
     EF_U8(object + 0x58u) = 1;
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(object + 0x2cu) >> 16, 3);
     step_flight_object_8a318(object);
 }
@@ -221,7 +221,7 @@ void select_object_8960c(ef_addr32 object)
         return;
     }
     EF_U8(object + 0x58u) = 0;
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(object + 0x2cu) >> 16, 4);
     step_flight_object_8a318(object);
 }
@@ -237,7 +237,7 @@ void force_select_898d4(ef_addr32 object)
     type = EF_U8(object + 0x18u);
     if (type == 5 || type == 8)
         EF_U8(object + 0x58u) = 0;
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(object + 0x2cu) >> 16, 3);
     step_flight_object_8a318(object);
     EF_U8(object + 0x5au) = saved;
@@ -264,7 +264,7 @@ void toggle_flag_8daa0(int16_t unit)
     if (record == 0)
         return;
     copy_flag_bit(record, 0x26u, 2, 3);
-    if (EF_U8(0x001285a1u + (uint32_t)EF_U8(record + 0xe9u) * 0xe5u) != 1 || g_tactical_action_enabled == 0)
+    if (EF_U8(0x001285a1u + (uint32_t)EF_U8(record + 0xe9u) * 0xe5u) != 1 || g_flight_world_active == 0)
         return;
     run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 8u) == 0) + 7u);
 }
@@ -276,7 +276,7 @@ void toggle_flag_8db20(int16_t unit)
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 6, 7);
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x80u) == 0) + 3u);
 }
 
@@ -287,7 +287,7 @@ void toggle_flag_8db80(int16_t unit)
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 10, 11);
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 8u) == 0) + 0x0du);
 }
 
@@ -298,7 +298,7 @@ void toggle_flag_8dbe0(int16_t unit)
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 8, 9);
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 2u) != 0) + 0x14u);
 }
 
@@ -309,7 +309,7 @@ void toggle_flag_8dc40(int16_t unit)
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 0, 5);
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x20u) == 0) + 9u);
 }
 
@@ -320,6 +320,6 @@ void toggle_flag_8dc94(int16_t unit)
     if (record == 0)
         return;
     copy_flag_bit(record, 0x24u, 12, 14);
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 0x40u) == 0) + 5u);
 }

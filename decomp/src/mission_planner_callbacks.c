@@ -201,7 +201,7 @@ void mpTargetListSelected(ef_addr32 widget)
 {
     size_t i;
 
-    g_target_list_changed = 1u;
+    g_planner_map_changed = 1u;
     g_sam_full_coverage = 0u;
     g_target_ship_class = 0u;
     for (i = 0; i < sizeof(target_list_entries) / sizeof(target_list_entries[0]); ++i) {
@@ -219,7 +219,6 @@ void mpTargetListSelected(ef_addr32 widget)
 
 /* Planner state used by mpNextAssign. */
 #define PLANNER_TACTICAL_ENTRY 0x001a5533u
-#define CAMERA_YAW             0x0019e5a7u
 
 
 /* Position of entry INDEX (21-byte entries at dword +0x2c) of RECORD, as
@@ -315,7 +314,7 @@ void mpNextAssign(void)
 	g_key_view_focus[0] = x << 8;
 	g_key_view_focus[1] = height << 8;
 	g_key_view_focus[2] = y << 8;
-	EF_U16(CAMERA_YAW) = (uint16_t)(EF_U16(CAMERA_YAW) + 0x190u);
+	g_key_view_coverage_offset = (uint16_t)((uint16_t)g_key_view_coverage_offset + 0x190u);
 	update_key_view_3122c();
 
 	kind = g_planner_target_kind;
@@ -434,7 +433,7 @@ static void reset_planner_state(void)
 	EF_U8(0x001a5709u) = 0;
 	g_route_speed = 0x1e0;
 	g_assignment_current_byte = 0;
-	g_target_list_changed = 1;
+	g_planner_map_changed = 1;
 	g_planner_mode = 1;
 	g_map_mode = 0;
 	g_ewr_overlay_mode = 0;
@@ -843,7 +842,7 @@ void mpUpdateMap(ef_addr32 widget)
 {
 	ef_addr32 list;
 
-	g_target_list_changed = 1;
+	g_planner_map_changed = 1;
 	if (widget_named(widget, MP_TARGETS) && g_assignment_selected_record == 0
 	    && g_assignment_target_record == 0) {
 		update_dialog_bindings(0x00132289u, 0x001322a2u);
@@ -1037,7 +1036,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 			EF_U8(record + 0x0bu), EF_U8(flight + 0x01u), shape,
 			EF_U32(flight + 0x78u), i, owner);
 		for (links = EF_U8(flight + 0x1eu); links != 0; --links)
-			refresh_link_pointer(g_external_grid_base + (uint32_t)((int32_t)object * EXTERNAL_ROW_SIZE));
+			refresh_link_pointer(g_ground_sites + (uint32_t)((int32_t)object * EXTERNAL_ROW_SIZE));
 		claim_slot_82168(object, owner, 1);
 	}
 }

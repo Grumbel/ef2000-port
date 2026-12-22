@@ -157,7 +157,7 @@ void update_unit_90c0(int16_t index)
     ef_addr32 record;
     uint32_t type;
     if ((uint8_t)grid_is_current_or_external(index) != 0)
-        g_watched_unit_alert = 1;
+        g_time_skip_blocked = 1;
     record = g_group_table + (uint32_t)(int32_t)index * 0xcau;
     type = (uint32_t)EF_U8(record + 0x19u) * 0xe5u;
     if (EF_U8(0x001285a1u + type) != 0) {
@@ -322,7 +322,7 @@ uint32_t unit_in_state_169b4(int32_t index)
 /* 0x16ab4, 87 bytes. Active record whose kind byte +0x1c is one of a fixed set. */
 uint32_t record_kind_matches_16ab4(uint32_t index)
 {
-    ef_addr32 record = g_external_grid_base + index * 69u;
+    ef_addr32 record = g_ground_sites + index * 69u;
     uint8_t kind;
     if (EF_U8(record + 0x13u) == 0)
         return 0;
@@ -336,8 +336,8 @@ uint32_t record_kind_matches_16ab4(uint32_t index)
 uint32_t cell_blocked_17480(uint32_t index, int32_t x)
 {
     int32_t row = EF_S32(g_group_table + index * 0xcau + 0x15u) >> 16;
-    int32_t column = (int16_t)g_campaign_saved_side_count;
-    int8_t cell = (int8_t)EF_U8(g_campaign_saved_sides + (uint32_t)(column * row + x));
+    int32_t column = (int16_t)g_side_relation_count;
+    int8_t cell = (int8_t)EF_U8(g_side_relations + (uint32_t)(column * row + x));
     if (cell > 0)
         return 0;
     return (uint8_t)unit_kind_allows_174f8(index) != 0;
@@ -441,7 +441,7 @@ void update_aid_selection_1cd8(void)
 {
     uint16_t ticks = g_simulation_tick_step;
 
-    if (g_aid_reference_override != 0 && g_network_game == 0) {
+    if (g_player_lost != 0 && g_network_game == 0) {
         const ef_aid_reference_record *player = ef_guest_memory_ptr(g_aid_player);
 
         g_grid_reference_position[1] = (double)(truncate_aid_coordinate(
@@ -453,7 +453,7 @@ void update_aid_selection_1cd8(void)
 
     g_camera_view_subject = g_aid_subject;
     g_aid_camera_object = g_aid_object;
-    if (g_aid_slow_clock != 0)
+    if (g_time_acceleration_on != 0)
         ticks /= 5;
     if (g_aid_group_timer_hold == 0)
         g_aid_group_ticks = (uint16_t)(g_aid_group_ticks + ticks);

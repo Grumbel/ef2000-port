@@ -36,9 +36,9 @@ void refresh_selection_frame_8bb50(void)
     copy_selected_object();
     run_grid_unit_passes_8dd48();
     guest_fn_90828_w();
-    if ((uint16_t)g_render_feature_enabled != 0) {
-        if (g_external_grid_marked_count == g_external_grid_count || g_local_player == 0)
-            take_control_8f644(g_render_feature_index);
+    if ((uint16_t)g_takeover_pending != 0) {
+        if (g_network_players_ready == g_network_player_count || g_local_player == 0)
+            take_control_8f644(g_takeover_object);
     }
     if (g_network_game != 0) {
         uint8_t i = g_local_player;
@@ -47,7 +47,7 @@ void refresh_selection_frame_8bb50(void)
 
         for (k = 0; k < 6; k++)
             EF_U32(base + k * 4u) = EF_U32(0x001a3020u + k * 4u);
-        if (i == 0 && g_external_grid_marked_count < g_external_grid_count)
+        if (i == 0 && g_network_players_ready < g_network_player_count)
             guest_fn_7eccc_w();
         if (g_message_filter != 0 && g_local_player == 0) {
             guest_fn_7e8c0_w(0x7080u);

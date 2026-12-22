@@ -42,7 +42,7 @@ uint8_t render_page_9e0c4(uint32_t page_id, uint32_t x, uint32_t y, uint32_t z)
         run_page_text_9e508((uint32_t)page, 1u);
         accepted = 1u;
     }
-    if (g_page_value_updates_enabled != 0u) {
+    if (g_animation_step_due != 0u) {
         if ((EF_U8(g_active_page_point_data + 5u) & 1u) != 0u) {
             for (index = 0u; index < EF_U8(g_active_page_point_data + 1u); ++index)
                 for (channel = 0u; channel < 8u; ++channel)

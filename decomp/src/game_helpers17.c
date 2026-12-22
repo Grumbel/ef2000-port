@@ -29,7 +29,7 @@ void draw_markers_2f740(void)
 /* 0x37b44, 129 bytes. Index of the last 0x45-byte record whose position cell is (x, y), or 0xff. */
 uint32_t find_record_at_cell_37b44(int16_t x, int16_t y)
 {
-    ef_addr32 table = g_external_grid_base;
+    ef_addr32 table = g_ground_sites;
     uint32_t found = 0xff;
     int16_t i;
 
@@ -85,7 +85,6 @@ void build_circle_39960(void)
     }
 }
 
-#define RING_COLOR        0x00128148u /* byte */
 #define RING_OUTER        0x001a17c0u /* 20 (x, y) word offsets, radius 10 */
 #define RING_INNER        0x001a1810u /* 20 (x, y) word offsets, radius 8 */
 #define RING_SEGMENTS     20
@@ -100,7 +99,7 @@ static int32_t ring_coordinate(ef_addr32 table, int32_t index, uint32_t axis, in
 
 static void ring_line(ef_addr32 table_a, int32_t a, ef_addr32 table_b, int32_t b, int32_t x, int32_t y)
 {
-    uint32_t color = EF_U8(RING_COLOR);
+    uint32_t color = g_hud_colour;
 
     guest_fn_c8ccc_x((uint32_t)ring_coordinate(table_b, b, 1, y), (uint32_t)ring_coordinate(table_b, b, 0, x),
                      (uint32_t)ring_coordinate(table_a, a, 1, y), (uint32_t)ring_coordinate(table_a, a, 0, x), color);
@@ -118,7 +117,7 @@ void draw_percent_ring_39a0c(ef_addr32 point, int16_t percent)
     y = (int16_t)EF_U16(point + 2u);
     x = (int16_t)EF_U16(point);
     lit = (int16_t)((int32_t)percent * RING_SEGMENTS / 100);
-    plot_byte_clipped(EF_U8(RING_COLOR), x, y);
+    plot_byte_clipped(g_hud_colour, x, y);
     for (i = 0; i < RING_SEGMENTS; i++) {
         if (i == 0) {
             ring_line(RING_OUTER, 0, RING_INNER, 0, x, y);
@@ -126,7 +125,7 @@ void draw_percent_ring_39a0c(ef_addr32 point, int16_t percent)
             ring_line(RING_INNER, i - 1, RING_INNER, i, x, y);
             last = i;
         } else if ((i & 1) == 0) {
-            plot_byte_clipped(EF_U8(RING_COLOR), ring_coordinate(RING_INNER, i - 1, 0, x),
+            plot_byte_clipped(g_hud_colour, ring_coordinate(RING_INNER, i - 1, 0, x),
                               ring_coordinate(RING_INNER, i - 1, 1, y));
         }
     }
@@ -147,7 +146,7 @@ void refresh_selected_unit_40428(void)
     if (g_view_mode == 0x3e)
         unit = lookup_filtered_indexed_object(g_view_target_unit);
     if (g_view_mode == 0x2d)
-        unit = lookup_filtered_indexed_object(g_scene_alternate_target);
+        unit = lookup_filtered_indexed_object(g_shown_target_unit);
     if (g_view_mode == 0x2b && unit != 0)
         unit = lookup_filtered_indexed_object((int16_t)EF_U16(unit + 0x43u));
     if (unit != 0)

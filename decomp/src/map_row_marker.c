@@ -41,7 +41,7 @@ static int16_t clamp_map(int16_t value)
  * whether the row carries a group command; its symbol shows the side. */
 void draw_map_row_41b98(int16_t row)
 {
-	ef_addr32 rec = g_external_grid_base + (uint32_t)((int32_t)row * ROW_STRIDE);
+	ef_addr32 rec = g_ground_sites + (uint32_t)((int32_t)row * ROW_STRIDE);
 	int16_t x = clamp_map((int16_t)(EF_S32(rec + ROW_X) >> 11));
 	int16_t y = clamp_map((int16_t)(MAP_SIZE - (EF_S32(rec + ROW_Y) >> 11)));
 	int16_t symbol;

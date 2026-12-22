@@ -42,7 +42,7 @@ void draw_tactical_coordinates(int16_t x, int16_t y, uint32_t aux)
                                       (uint16_t)g_tactical_coordinate_offset_x));
     int32_t my = (int16_t)((uint16_t)((uint32_t)(uint16_t)y * factor +
                                       (uint16_t)g_tactical_coordinate_offset_y));
-    draw_tactical_coordinate_marker(g_tactical_marker_code, mode, mx, my, aux);
+    draw_tactical_coordinate_marker(g_hud_colour, mode, mx, my, aux);
 }
 
 /* 0x594a4, 41 bytes. In mode 1 the guest first sign-extends the low
@@ -71,7 +71,7 @@ void update_position_bin(void)
  * An empty +0x12 link selects event 0x26; otherwise event 0x12. */
 void report_tactical_object_action(ef_addr32 object)
 {
-    if (g_tactical_action_enabled) {
+    if (g_flight_world_active) {
         uint32_t code = read32(object + 0x12) == 0 ? 0x26u : 0x12u;
         int32_t index = (int32_t)read32(object + 0x1e) >> 16;
         notify_tactical_action(index, code);
@@ -132,5 +132,5 @@ void reset_ui_record_pool(void)
 {
     g_indexed_object_count = 0;
     memset(ef_guest_memory_ptr(0x0020f550), 0, 0x2260);
-    g_ui_record_pool_pointer = 0;
+    g_flyby_target = 0;
 }

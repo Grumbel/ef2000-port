@@ -54,5 +54,5 @@ void initialize_players_window_33c64(ef_addr32 root)
     show_widget_a7588(driver, text);
 update_name:
     show_widget_a7588(name, 0x0013579bu);
-    show_widget_a7588(status, g_device_event_mode != 0 ? 0x00130268u : 0x0013026bu);
+    show_widget_a7588(status, g_network_host != 0 ? 0x00130268u : 0x0013026bu);
 }

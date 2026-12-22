@@ -34,20 +34,20 @@ void switch_player_mode_17f10(void)
 {
     int32_t kind;
 
-    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0)
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_player_lost != 0)
         return;
     if (lookup_filtered_indexed_object(g_watched_unit) == 0)
         return;
-    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_aid_reference_override != 0)
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_player_lost != 0)
         return;
     guest_fn_7eec4_w();
-    if ((EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24) == 0x14)
-        EF_U8(g_preview_fallback_owner + 0x1d7u) = 0;
+    if ((EF_S32(g_player_object + 0x1d4u) >> 24) == 0x14)
+        EF_U8(g_player_object + 0x1d7u) = 0;
     set_secondary_object_byte((uint8_t)guest_fn_85d00_w(1));
     EF_U8(0x00128168u) = 0;
-    if (g_player_plane_index == 1 && (EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24) == 0x13)
+    if (g_player_plane_index == 1 && (EF_S32(g_player_object + 0x1d4u) >> 24) == 0x13)
         set_secondary_object_byte((uint8_t)guest_fn_85d00_w(1));
-    kind = EF_S32(g_preview_fallback_owner + 0x1d4u) >> 24;
+    kind = EF_S32(g_player_object + 0x1d4u) >> 24;
     if (kind == 0x14) {
         g_key_bindings_ready = 0;
         return;

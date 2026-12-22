@@ -67,10 +67,10 @@ void count_external_grid_markers(void)
 {
     uint8_t total = 0;
     uint8_t i;
-    for (i = 0; i < g_external_grid_count; ++i) {
+    for (i = 0; i < g_network_player_count; ++i) {
         if (g_grid_external_probes[i].unknown_04 != 0) { ++total; }
     }
-    g_external_grid_marked_count = total;
+    g_network_players_ready = total;
 }
 
 /* 0x5cb9c, 0x2a bytes. Inclusive, signed 16-bit XY bounds. AL-only return. */

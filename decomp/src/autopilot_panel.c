@@ -21,11 +21,11 @@ static void autopilot_panel_text(uint32_t colour, int x, int y, ef_addr32 title)
 
 static void autopilot_panel_divider(int x, int top)
 {
-    g_tactical_pending_line.color = 7u;
-    g_tactical_pending_line.x0 = (int16_t)x;
-    g_tactical_pending_line.y0 = (int16_t)(top + 31);
-    g_tactical_pending_line.x1 = (int16_t)x;
-    g_tactical_pending_line.y1 = (int16_t)(top + 39);
+    g_line_request.color = 7u;
+    g_line_request.x0 = (int16_t)x;
+    g_line_request.y0 = (int16_t)(top + 31);
+    g_line_request.x1 = (int16_t)x;
+    g_line_request.y1 = (int16_t)(top + 39);
     forward_record_cf78c();
 }
 

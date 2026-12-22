@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define MESSAGE_TIMER 0x001f8d50u   /* seconds within the minute */
-#define LEADER_SHOWN 0x00197253u
 
 #define TEXT_MISSILE 0x0012f4b1u    /* "RAKETE" */
 #define TEXT_INFRARED 0x00187b24u   /* " (I)" */
@@ -66,7 +65,7 @@ void draw_cockpit_messages_78b4c(void)
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0xcu, centered_x(TEXT_AUTOPILOT), 0xb6, text);
     }
-    if (g_network_game != 0u && g_linked_session == 0u && EF_U8(LEADER_SHOWN) != 0u) {
+    if (g_network_game != 0u && g_linked_session == 0u && g_watched_unit_matches_grid != 0u) {
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0xfu, right_x(TEXT_LEADER), 0xb4, TEXT_LEADER);
     }

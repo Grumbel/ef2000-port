@@ -11,7 +11,7 @@ static uint8_t memory[0x230000];
 uint32_t g_ui_reference_x, g_ui_reference_y;
 uint16_t g_ui_composite_offset_x, g_ui_composite_offset_y;
 uint16_t g_ui_component_enabled;
-uint8_t g_ui_component_latch, g_tactical_action_enabled;
+uint8_t g_ui_component_latch, g_flight_world_active;
 uint8_t g_ui_active_record_scan_latch;
 
 static int32_t metric_result, last_delta_x, last_delta_y;
@@ -177,11 +177,11 @@ static void test_object_gate(void)
     memory[object + 0x5a] = 0x43;
     put32(object + 0x2c, 0xfff70000u);
     g_ui_active_record_scan_latch = 1;
-    g_tactical_action_enabled = 0;
+    g_flight_world_active = 0;
     recalculate_object_temporarily(object);
     assert(event_calls == 0 && recalc_calls == 1);
     assert(memory[object + 0x5a] == 0x43 && g_ui_active_record_scan_latch == 0);
-    g_tactical_action_enabled = 1;
+    g_flight_world_active = 1;
     recalculate_object_temporarily(object);
     assert(event_calls == 1 && recalc_calls == 2);
     assert(memory[object + 0x5a] == 0x43);

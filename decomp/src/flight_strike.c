@@ -59,7 +59,6 @@
 #define TALLY_HITS 0x0019b966u
 #define TALLY_LOSSES 0x0019b960u
 
-#define STRIKE_PENDING EF_U8(0x001f9011u)
 
 static void tally_hit(ef_addr32 object, ef_addr32 counters)
 {
@@ -109,7 +108,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 	if (EF_U8(record + FLIGHT_STATE) != STATE_ATTACK)
 		return;
 	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
-		STRIKE_PENDING = 1u;
+		g_time_skip_blocked = 1u;
 		return;
 	}
 	if (quiet != 0u)
@@ -188,7 +187,6 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 #define POINT_AIM 0x18u
 #define CELL_CENTRE(cell) (((int32_t)(cell) * 2 + 1) << 10)
 
-#define CRATERS_ENABLED EF_U8(0x00125847u)
 #define STRIKE_CHANCE 0x10u
 
 /* The terrain line query in progress. */
@@ -261,7 +259,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 		return;
 	}
 	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
-		STRIKE_PENDING = 1u;
+		g_time_skip_blocked = 1u;
 		return;
 	}
 	if (quiet != 0u)
@@ -292,7 +290,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 			aim = EF_U32(FLIGHT(flight) + FLIGHT_POINT) + (uint32_t)(i * 6);
 			x = EF_S16(aim + POINT_AIM + 2u) + base_x;
 			z = EF_S16(aim + POINT_AIM) + base_z;
-			if (CRATERS_ENABLED != 0u) {
+			if (g_flight_world_active != 0u) {
 				set_vertical_query(x, z);
 				if (lookup_plane_cell_7ae88(0u, x, 0u, z) != 0u) {
 					add_progress_cd2e8((uint32_t)(int32_t)strength);
@@ -445,7 +443,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 			continue;
 
 		if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
-			STRIKE_PENDING = 1u;
+			g_time_skip_blocked = 1u;
 			return;
 		}
 		if (quiet != 0u)

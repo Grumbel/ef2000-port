@@ -6,7 +6,7 @@ addr	size	type	name	evidence	notes
 0x0018ab20	8	double	g_weapon_scan_shift_floor	0x90438 fcomp	shifted scale must reach this floor
 0x0020f430	4	ef_addr32	g_current_scene_node	0x90438 pointer compare	scene node skipped by the weapon scan
 0x001252a4	8	double	g_grid_visibility_distance	0x2dcac and 0x2dc56 x87 comparisons	threshold for reference/external distance predicates
-0x0012583a	1	uint8_t	g_external_grid_count	0x2dba4 reads count	upper bound for external grid link predicate loop
+0x0012583a	1	uint8_t	g_network_player_count	0x2dba4 reads count	players in the session
 0x00127da9	1	uint8_t	g_network_game	0x2b558/0x2dba4/0x2e030 read	set while a network game runs
 0x001285d5	256 * 0xe5	struct ef_grid_type_record[]	g_grid_type_records	0x2e0bc/0x2e0c2/0x2e0c8 typed threshold reads	three unaligned doubles at +0/+8/+16; +0x61 overlaps g_object_type_flags
 0x0012bc94	256 * 0x91	struct ef_grid_category_type[]	g_grid_category_types	0x2dacf reads type*0x91+0x12bc94	first-byte qualifier; negative signed codes need bounded guest memory
@@ -31,7 +31,7 @@ addr	size	type	name	evidence	notes
 0x0019bb40	4	ef_addr32	g_grid_node_free	0x2a95c reads and 0x2a962 stores	free-list head; reuses node +0x12 next pointer
 0x0019bb58	4	ef_addr32	g_group_table	0x2b895/0x2b93c/0x2ba21 loads	pointer to 0xca-byte group records; unit ids from +0x50; reload after event dispatch
 0x0019bb5e	2	int16_t	g_active_group	0x2dba4 compares signed AX	group of the watched unit, row of g_group_table
-0x001a14f8	4	ef_addr32	g_external_grid_base	0x2b5f2/0x2b6b8 loads	pointer to 0x45-byte external node rows
+0x001a14f8	4	ef_addr32	g_ground_sites	0x2b5f2/0x2b6b8 loads	pointer to 0x45-byte ground site records
 0x001a3020	16	double[2]	g_grid_reference_position	0x2dca7 uses immediate as 2D point	used by unrecovered reference distance helper 0x2dc84
 0x001a5c2e	8 * 0x1b	struct ef_grid_external_probe[]	g_grid_external_probes	0x2dc26 probes index*27	packed index at +0 and two position doubles at +5
 0x001a3580	4	uint32_t	g_filtered_object_lookup_calls	0x7489e INC	lookup counter increases even for invalid indices; wraps modulo 2^32
@@ -74,11 +74,11 @@ addr	size	type	name	evidence	notes
 0x001f8eb8	4	ef_addr32	g_active_plane_low	0x7aac0 writes/0x7b2f4 reads	Low-plane bytes of 400-byte rows
 0x001f8ea4	4	ef_addr32	g_active_plane_aux	0x7aac0 writes	Extra selected field not read by 0x7b2f4
 0x0012dbc4	1	uint8_t	g_scene_refresh_pending	0x95018 writes	Unconditional refresh latch set to one
-0x00198442	2	int16_t	g_render_feature_index	0x8f62c writes	Signed low AX configuration selector
-0x0019842e	2	int16_t	g_render_feature_limit	0x8f632 writes	Literal 50 stored as word
-0x00198444	2	int16_t	g_render_feature_enabled	0x8f639 writes	Literal 1 stored as word
-0x00425bc8	2	int16_t	g_scene_gate_enabled	0x8bf21 reads	Zero bypasses scene gate
-0x00425bce	4	int32_t	g_scene_gate_target_packed	0x8bf2f reads	Signed high-word target threshold
+0x00198442	2	int16_t	g_takeover_object	0x8f62c writes	object the player wants to take over, 0xff none
+0x0019842e	2	int16_t	g_takeover_timeout	0x8f632 writes	ticks for the take-over request
+0x00198444	2	int16_t	g_takeover_pending	0x8f639 writes	the player asked to take over another aircraft
+0x00425bc8	2	int16_t	g_cloud_layer_enabled	0x8bf21 reads	the level has a cloud layer
+0x00425bce	4	int32_t	g_cloud_layer_height_packed	0x8bf2f reads	height of the cloud layer in the high word
 0x00214448	4	int32_t	g_camera_height	0x8bf35 reads	camera height, 24.8 position >> 8, negative is up
 0x002144b6	2	uint16_t	g_scene_angle_saved_first	0x91dd9 writes	Original CX low word from EAX first input
 0x002144b4	2	uint16_t	g_scene_angle_saved_second	0x91de0 writes	Original SI low word from EDX second input
@@ -111,7 +111,7 @@ addr	size	type	name	evidence	notes
 0x001a5598	1	uint8_t	g_planner_flight_cursor	0x4d915 writes	selected flight 0 to 15, 0xff for none
 0x001a5672	26	uint8_t[26]	g_waypoint_types	0x4dcac/0x4dcb7	type byte of each waypoint in the planner
 0x001a5708	1	uint8_t	g_tactical_status_changed	0x4dcc0 writes	Clear on first conversion
-0x00127da4	1	uint8_t	g_external_grid_marked_count	0x544ed writes	8-bit count of probe +4 flags
+0x00127da4	1	uint8_t	g_network_players_ready	0x544ed writes	players that reported ready
 0x001a6cf0	2	int16_t	g_tactical_min_y	0x5cbae	Inclusive signed Y minimum
 0x001a6cf2	2	int16_t	g_tactical_min_x	0x5cb9c	Inclusive signed X minimum
 0x001a6cf6	2	int16_t	g_tactical_max_y	0x5cbb7	Inclusive signed Y maximum
@@ -143,7 +143,7 @@ addr	size	type	name	evidence	notes
 0x00127ce4	1	uint8_t	g_text_line_count	0x50cf3 increments	Byte counter wraps
 0x001a81c2	2	uint16_t	g_active_unit_record_count	0x6254e reads	Zero-tested 16-bit number of 23-byte records
 0x001a7d33	variable	ef_unit_scan_record[]	g_active_unit_records	0x6256d reads	23-byte records, active byte and signed index
-0x001282ac	2	uint16_t	g_round_robin_cursor	0x631bc reads/writes	Increment and signed bound reset
+0x001282ac	2	uint16_t	g_radar_contact_cursor	0x631bc reads/writes	contact the radar looks at next
 0x001a81b0	2	int16_t	g_round_robin_count	0x631da reads	Signed limit
 0x001a78e0	variable	uint16_t[]	g_round_robin_ids	0x631e9 reads	Two-byte entries selected by cursor
 0x004338d9	1	uint8_t	g_reset_flag_a	0x79524 writes	One-byte reset
@@ -177,12 +177,12 @@ addr	size	type	name	evidence	notes
 0x00127d9d	1	uint8_t	g_tactical_indicator_latch	0x53327 writes	Callback result copied here
 0x001a6cfa	2	int16_t	g_tactical_coordinate_offset_y	0x5942e/0x59454 reads	Mode-specific y offset
 0x001a6cfc	2	int16_t	g_tactical_coordinate_offset_x	0x59435/0x5945b reads	Mode-specific x offset
-0x00128148	1	uint8_t	g_tactical_marker_code	0x59470 reads	Passed as first stack argument to 48bb0
+0x00128148	1	uint8_t	g_hud_colour	0x59470 reads	palette index of the head-up display symbols
 0x001a823a	4	uint32_t	g_position_bin_packed	0x66ac9 reads 0x66ad8 writes upper word	Overlapping word/dword pair
-0x00125847	1	uint8_t	g_tactical_action_enabled	0x741f7/0x7420a reads	Gates tactical action reporting
+0x00125847	1	uint8_t	g_flight_world_active	0x741f7/0x7420a reads	set while a 3D world runs, objects then have shape pages
 0x0020f158	4	ef_addr32	g_ui_record_head	0x879cf read 0x879f8 write	List selection head
 0x0020f168	4	ef_addr32	g_ui_record_cursor	0x879c6 read 0x879e1 write	Rotating selection cursor
-0x002119e8	4	uint32_t	g_ui_record_pool_pointer	0x8f612 writes	Reset to zero
+0x002119e8	4	uint32_t	g_flyby_target	0x8f612 writes	position record followed by the fly-by view, 0 none
 0x001a6ce2	2	uint16_t	g_tactical_cross_radius	0x5dbcd reads	Radius pre-shifted by display mode
 0x0012d7b4	variable	ef_addr32[]	g_ui_active_record_slots	0x866ed reads	Null-terminated pointer array
 0x001fcc2c	4	uint32_t	g_cursor_ray_to_x	0x84384 reads	cursor ray end x; 0x834e8 moves it onto the ground or to the target distance
@@ -221,7 +221,7 @@ addr	size	type	name	evidence	notes
 0x00197c26	2	int16_t	g_runtime_residual_y	0x106ff writes	Position y modulo 2048 centered -1024
 0x00197c2a	2	int16_t	g_hit_x	0x106bb writes	map x of the hit, >> 11
 0x00197c2c	2	int16_t	g_hit_z	0x106c8 writes	map z of the hit, >> 11
-0x00121ec6	1	uint8_t	g_runtime_coordinate_latch	0x106f5 clears; 0x121cf overlaps dword	First byte of indexed overlapping packed dword table at 0x121ec6
+0x00121ec6	1	uint8_t	g_hit_on_mapped_object	0x106f5 clears; 0x121cf overlaps dword	the hit was taken from an entry of the object map, not from free coordinates
 0x00120cc6	4	ef_addr32	g_runtime_segment_base	0x606 reads	X-32 pointer conversion base
 0x00121fb4	1566	uint8_t[54][29]	g_runtime_slot_records	0x12178/0x12192 reads/writes	54 runtime callback rows at 29-byte stride; callback at +25
 0x00122880	2	uint16_t	g_current_button	0x12181 writes	button whose handler runs
@@ -229,12 +229,12 @@ addr	size	type	name	evidence	notes
 0x0012288a	2	uint16_t	g_runtime_slot_generation	0x1216c resets	Generation counter cleared before slot iteration
 0x00121ed0	2	uint16_t	g_button_hover_time	0x121ff writes	ticks the pointer rests on a cockpit button
 0x001357b0	2	int16_t	g_dialog_active_index_count	0x4f6f5 reads	Signed bound for byte-index slot scan
-0x001a5510	variable	uint8_t[]	g_dialog_slot_indices	0x4f6c6 reads	Mapping loop byte index to active dialog slot
+0x001a5510	variable	uint8_t[]	g_planner_flight_states	0x4f6c6 reads	state byte per planner flight, 3 and 4 selectable
 0x001a553b	variable	uint8_t[]	g_dialog_slot_flags	0x4f6d1 reads 0x4f6dc clears	Per-slot active flag byte
 0x0012583b	1	uint8_t	g_marker_selection_value	0x54e9f writes	Byte copied from record+1 before packet 0x1b
 0x001a5d1c	1	uint8_t	g_marker_selection_pending	0x54ea9 writes	Latch set to 1 after packet 0x1b
 0x001a6630	2	uint16_t	g_scene_latch_a	0x56007 clears	Cleared together with 0x127dae
-0x00127dae	2	uint16_t	g_scene_latch_b	0x5600e clears	Cleared together with 0x1a6630
+0x00127dae	2	uint16_t	g_player_loss_lockout	0x5600e clears	ticks during which further loss packets of the player's aircraft are ignored
 0x001a5c32	1	uint8_t[23*]	g_activity_records	0x55876 clears byte 0	23-byte records indexed by unsigned byte
 0x00159084	4	ef_addr32	g_texture_shade_page	original d3cb0..d3e41 disassembly	shade lookup page; texture byte replaces its low address byte
 0x00159b7c	4	int32_t	g_texture_reciprocal_table_first	original d3cb0..d3e41 disassembly	base of width-indexed reciprocal table; this row names its first dword
@@ -371,8 +371,8 @@ addr	size	type	name	evidence	notes
 0x0040d200	4	ef_addr32	g_page_resource_data	original9e0c4 ASM	resource pointer table base; unsigned word index
 0x00132abc	2	uint16_t	g_page_scene_distance	original9e0c4 ASM	length of signed word scene-relative coordinates
 0x00132af8	16	ef_addr32[4]	g_page_setup_hooks	original9e0c4 ASM	four page flag modes select active setup hook
-0x00137a00	1	uint8_t	g_page_value_updates_enabled	original9e0c4 ASM	nonzero runs script channels even after view rejection
-0x001357c8	1	uint8_t	g_device_event_mode	original a410c shared-tail ASM	selects rank/offset or dispatch/sample prepass
+0x00137a00	1	uint8_t	g_animation_step_due	original9e0c4 ASM	set in frames that advance the shape page animations
+0x001357c8	1	uint8_t	g_network_host	original a410c shared-tail ASM	this machine hosts the network session
 0x0013583c	1	uint8_t	g_device_event_scan_enabled	original a410c shared-tail ASM	post-loop scan flag
 0x00136b84	4	ef_addr32	g_device_event_ids	original a410c shared-tail ASM	live byte-index list pointer
 0x00136b88	4	ef_addr32	g_device_event_count_pointer	original a410c shared-tail ASM	live pointer to byte list length
@@ -440,7 +440,8 @@ addr	size	type	name	evidence	notes
 0x0015b750	4	ef_addr32	g_video_prepare_callback	d1d90 indirect call with EAX zero	called before framebuffer clear
 0x0015b74c	4	ef_addr32	g_video_present_callback	d1d9d indirect call with EAX zero	called after framebuffer clear
 0x0041eede	2	uint16_t	g_default_entry_override	aca15 gates default selection	nonzero suppresses selection
-0x0041eec0	4	uint32_t	g_default_entry_kind_state	aca1f reads high byte	high byte one/two chooses Plane2/Plane3; otherwise Plane1
+0x0041eec0	2	int16_t	g_gui_drag_start_y	acfb8 pointer update	y where the drag began
+0x0041eec2	2	uint16_t	g_pointer_motion_level	ac854 adds the pointer motion minus a decay, aca14 reads the high byte	clamped to 0..0x2ff, the high byte picks the cursor plane
 0x0041eedc	2	uint16_t	g_cursor_index	aca4d stores lookup result	entry of the 25-byte mouse pointer table
 0x0041eed4	2	uint16_t	g_cursor_width	aca78 stores table word at +21	width of the mouse pointer picture
 0x0041eec8	2	uint16_t	g_cursor_height	aca7f stores table word at +23	height of the mouse pointer picture
@@ -497,7 +498,7 @@ addr	size	type	name	evidence	notes
 0x00132b0c	4	ef_addr32	g_quoted_string_storage	9d9de stores arena allocation before file read	quoted strings are terminated in place
 0x0016062d	4	uint32_t	g_default_file_translation_mode	bc223/bc258 compare with 0x200	default binary bit only when exactly 0x200
 0x00132cd0	4	ef_addr32[]	g_attack_pattern_names	b29b9 unchecked byte-indexed name pointer read	table extent not established
-0x001379b0	4	uint32_t	g_record_pool_active_count	b01f5 clears after initialization	pool state reset
+0x001379b0	4	uint32_t	g_combat_result_count	b01f5 clears after initialization	used combat result records
 0x00122c50	1	uint8_t	g_view_state_sync_enabled	6b608 skips the view-state copy when zero	low byte of a dword whose top byte 0x19700/0x19789 compare as a mode
 0x0019bf80	3120	ef_key_view_preset[20]	g_key_view_presets	32a8a imul 0x9c, key name at +0x3c compared by 32c04	function-key camera view presets
 0x0019cbb0	6440	ef_key_view_track[40]	g_key_view_tracks	32aec imul 0xa1, key name at +0x40 compared by 32c04	secondary function-key view records
@@ -513,7 +514,7 @@ addr	size	type	name	evidence	notes
 0x001f6f4f	1	uint8_t	g_plane_window_redrawn	69f37 stores 1 in gpwRedrawPlaneWindow	meaning otherwise unknown
 0x001a54fa	4	uint32_t	g_assignment_target_record	4c78c clears, 4f581 tests, 4d180 tests	selected target sprite record; role-1 buttons refused while set
 0x0012854b	1	uint8_t	g_ground_effects_enabled	7cad8 selects geffecty/geffectn	ground effects setting
-0x0015b7e4	1	uint8_t	g_mission_difficulty	7caf4 selects high/low; 82774 formats it	difficulty or skill level byte
+0x0015b7e4	1	uint8_t	g_detail_level	7caf4 selects high/low; 82774 formats it	graphics detail level 0 to 2
 0x0012b058	2	uint16_t	g_mission_option_word	7cb28 gates the weapon-choice widget bits	meaning unknown
 0x00128564	0xe5 * count	ef_unit_type_record[]	g_unit_type_records	7d187/7d1ca reads; unit +0xe9 indexes	0xe5-byte unit-type records
 0x0012afda	2 * count	int16_t[]	g_enemy_view_types	7d147/7d177 reads	unit type per enemy-view slot number, 0 = none
@@ -544,7 +545,7 @@ addr	size	type	name	evidence	notes
 0x0012654c	1	uint8_t	g_map_markers_changed	45a29 stores 1	set when a marker moves
 0x00197370	4 * count	ef_campaign_target_choice[]	g_campaign_target_choices	a625/a62d reads	group and member per numbered target button
 0x00197500	12 * count	ef_saved_marker_position[]	g_saved_marker_positions	a5ee/a6b4 copies	saved x/y of each map marker
-0x00126574	2	int16_t	g_adjacency_selected_value	a68c stores	adjacency word of the selected group/member
+0x00126574	2	int16_t	g_selected_flight	a68c stores	group index of the flight shown in the flight window, -1 none
 0x0012bced	145 * count	ef_weapon_record[]	g_weapon_records	69c42/69cb0 picture-name reads	anchored at the picture names; record start may be earlier
 0x001f6f4a	2	int16_t	g_current_weapon	69c02 stores; read via dword 0x1f6f48 shifted 16	selected weapon record, 0 none
 0x001282d8	2	int16_t	g_weapon_page_flag	69d01 stores 1	meaning unknown
@@ -566,7 +567,7 @@ addr	size	type	name	evidence	notes
 0x00126578	1	uint8_t	g_flightinfo_mode	431d2 clears, 4324a sets	flight-info button d
 0x00126577	1	uint8_t	g_flightinfo_toggle	4326c toggles	flight-info button e
 0x0019bb5c	2	int16_t	g_unit_count	432d2 compares; read elsewhere via dword 0x19bb5a shifted 16	unit 0xff is a sentinel
-0x001a54f3	1	uint8_t	g_target_list_changed	4bcdf sets	also set by the target-list scans
+0x001a54f3	1	uint8_t	g_planner_map_changed	4bcdf sets	the mission planner map must be redrawn
 0x001a54f4	2	int16_t	g_target_type	4bd04.. stores per list entry	compared with node byte +0xb
 0x001a559b	1	uint8_t	g_target_ship_class	4bceb clears, list entries store 1-4	1 awacs, 2 refueller, 3 supply ship, 4 kill ship
 0x001f9009	1	uint8_t	g_custom_slot	7de6a clears, 7de9b increments	current custom-mission slot
@@ -644,7 +645,7 @@ addr	size	type	name	evidence	notes
 0x00180b54	29	char[]	g_too_many_completion_events	0xd290 pushes this text	Too many completion events!
 0x00180b70	8	double	g_completion_height_divisor	0xd290 fdiv	exact -30.48
 0x001379b8	2	uint16_t	g_record_pool_state_word	b01fb clears after active count	meaning otherwise unknown
-0x001379bc	4	ef_addr32	g_active_record_pool	9a630 reads per iteration	54-byte records; allocated by b0138 caller
+0x001379bc	4	ef_addr32	g_combat_results	9a630 reads per iteration	54-byte combat result records
 0x0040d008	6	uint16_t[3]	g_event_totals	9a69a..9a6da ordered word additions	three wrapping totals
 0x0040d00e	24	uint16_t[3][4]	g_event_tally_rows	9a624 sums four entries per row	three rows of four word counters
 0x0012bca3	4	int32_t	g_weapon_rating_first	16bac signed comparisons	first rating in 145-byte records; table extent unresolved
@@ -655,7 +656,7 @@ addr	size	type	name	evidence	notes
 0x001809b3	8	double	g_match_ratio_scale	c964 x87 ratio calculation	loaded once after division
 0x00197670	4	float	g_match_ratio	c964 final x87 store	single precision result
 0x00125846	1	uint8_t	g_frontend_connection_mode	37260 branch and 37254 store	mode one socket, mode three alternate path
-0x00125935	1	uint8_t	g_socket_pending_ready	shared 3718e tail tests	controls name scheduling versus byte latch
+0x00125935	1	uint8_t	g_network_session_ready	shared 3718e tail tests	the network session is started
 0x00126576	1	uint8_t	g_campaign_step_state	37270 branch, 42e8c table index, 42b88/42c9c	campaign time running: 0 off, 1 prepare a minute, 2 move units
 0x0041f2e8	1	uint8_t	g_frontend_pending_latch	371a6 writes 100	mode-one fallback
 0x0019769e	4	int32_t	g_frontend_selected_pair	3727d overlapping high-word read	signed high word minus one suppresses alternate path
@@ -757,7 +758,7 @@ addr	size	type	name	evidence	notes
 0x001a6d1f	1	uint8_t	g_scene_direction_changed	0x94a74 original assembly	Set when either view direction angle is nonzero
 0x00121ec5	1	uint8_t	g_arcade_mission_won	0x1192b 0x3d0dc 0x494c	set by 0x11900 when the arcade mission goal is met
 0x001a14f0	4	int32_t	g_follower_clock	0x37eac stores, 0x381a0 compares link stamps	reference clock hours*3600 + minutes*60 + seconds
-0x00127dc4	2	int16_t	g_grid_event_pending	0x295b5 sets after 0x73210 succeeds, 0x8dd48 clears	no reader found
+0x00127dc4	2	int16_t	g_player_link_checked	0x295b5 sets after 0x73210 succeeds, 0x8dd48 clears	set when a unit's weapon scan reaches the player, no reader found
 0x0015b738	4	ef_addr32	g_blit_src_row	0xcd9a6 stores and advances by the stride	packed blit source row
 0x0015b73c	4	ef_addr32	g_blit_dst_row	0xcd9a6 stores and advances by the video width word	packed blit destination row
 0x0012dc88	2	int16_t	g_scene_intro_timer	0x95ae0 sets 0xc8, 0x9596c counts down by the tick step	intro camera countdown
@@ -788,11 +789,11 @@ addr	size	type	name	evidence	notes
 0x0015bdbc	4	uint32_t	g_view_origin_y	0xdc21c stores the low word; 0x1e480 reads the dword	view origin y
 0x001f71ca	2	int16_t	g_watched_unit	0x46254 compares the source unit	unit whose events raise alerts and player messages
 0x001f9010	1	uint8_t	g_message_filter	0x46254 reads; 0x8bb50 clears	while set only event kinds 0x4d and 0x4f reach the player
-0x001f9011	1	uint8_t	g_watched_unit_alert	0x46254 sets	event of a notify kind touched the watched unit
+0x001f9011	1	uint8_t	g_time_skip_blocked	0x46254 sets	an event near the player forbids or stops skipping time
 0x001a559f	1	uint8_t	g_route_selected_slot	0x4dcd8 writes; 0x4e204 reads	selected route waypoint slot; 0x32 when none
 0x001a55a2	52	int16_t[26]	g_route_slot_x	0x4dcd8/0x4e204 write	waypoint map x per slot
 0x001a55d6	52	int16_t[26]	g_route_slot_y	0x4dcd8/0x4e204 write	waypoint map y per slot
-0x00121ec0	1	uint8_t	g_unit_tally_member_seen	0x11560 clears and sets	an active unit based at the tallied member was found
+0x00121ec0	1	uint8_t	g_tally_member_lost	0x11560 clears and sets	the tallied member was shot down
 0x001fcc18	4	uint32_t	g_cursor_ray_from_y	0x834e8 reads; 0x832b8 latches	cursor ray start (eye) height
 0x001fcbd0	2	int16_t	g_cursor_screen_shift_x	0x845c0 tests; 0x834e8 adds	pending cursor shift in screen units
 0x001fcbd2	2	int16_t	g_cursor_screen_shift_y	0x845c0 tests; 0x834e8 adds	pending cursor shift in screen units
@@ -842,13 +843,13 @@ addr	size	type	name	evidence	notes
 0x00197238	4	int32_t	g_info_altitude	0x6460 sets	displayed altitude, rounded to 10 (100 above 1000 barometric)
 0x0019724a	2	int16_t	g_info_heading	0x6460 sets from 0x66fc	displayed heading
 0x0019724c	2	uint16_t	g_info_waypoint_num	0x6460 sets and checks 0xff	display_wp_num of avionics.c GetStandardInfo
-0x0019724e	2	int16_t	g_info_percent	0x6460 sets; cleared by other setup code	percentage readout 0..100 from g_gauge_fraction
+0x0019724e	2	int16_t	g_info_percent	0x6460 sets; cleared by other setup code	percentage readout 0..100 from g_engine_power
 0x00197250	2	uint16_t	g_watched_side	0x6460 sets; game_helpers39 compares to owner+0x15	side of the watched unit's group, 0xffff for none
 0x00197255	1	uint8_t	g_info_radar_altitude	0x6460 sets	1 when g_info_altitude is above ground, 0 barometric
 0x001a6d1e	1	uint8_t	g_info_cockpit_mode	0x6460 compares and copies	last g_cockpit_mode seen by 0x6460
 0x0012814c	1	uint8_t	g_cockpit_mode	0x6460 reads; set to 3/4 elsewhere	cockpit mode; entering 3 adjusts runtime slots
 0x00127da8	1	uint8_t	g_linked_session	set when 0x125846 == 1	linked session flag; hides the target id in solo play
-0x001a30d0	8	double	g_gauge_fraction	0x6460 and 0x21e04 read	fraction shown as a 0..100 percentage
+0x001a30d0	8	double	g_engine_power	0x6460 and 0x21e04 read	engine power shown in percent
 0x001a5b30	8	double	g_frame_seconds	0x772d0 reads	length of the frame in seconds
 0x001a5a9a	1	uint8_t	g_mission_sections	0x52164 clears and checks	INIT: items seen: 1 waypoint file, 2 level file, 4 world type, 8 start position
 0x001a5a1c	5	uint8_t[5]	g_waypoint_extension	0x52164 sets to ".WAY"	waypoint file extension
@@ -943,12 +944,12 @@ addr	size	type	name	evidence	notes
 0x001a30a0	8	double	g_fuel_remaining	0x58a6b compares	fuel, stored at unit +0x177; compared with the bingo limit
 0x00185e22	8	double	g_warning_value_minimum	0x58a71 compares	Threshold for the one-shot low-value warning.
 0x001a81ae	40	ef_cockpit_geometry	g_cockpit_geometry	0x5fefc	Cockpit geometry.
-0x001a7d20	4	int32_t	g_cockpit_extent_left	0x5fefc	Cockpit geometry.
-0x001a7d1c	4	int32_t	g_cockpit_extent_right	0x5fefc	Cockpit geometry.
+0x001a7d20	4	int32_t	g_radar_scan_near	0x5fefc	near edge of the radar scan volume
+0x001a7d1c	4	int32_t	g_radar_scan_far	0x5fefc	far edge of the radar scan volume
 0x001a7d24	4	uint32_t	g_cockpit_range	0x5fefc	Cockpit geometry.
 0x001a7d10	4	uint32_t	g_cockpit_range_squared	0x5fefc	Cockpit geometry.
 0x0012821e	1	int8_t	g_cockpit_range_index	0x5fefc	Cockpit geometry.
-0x001a81e2	1	uint8_t	g_cockpit_alternate_geometry	0x5fefc	Cockpit geometry.
+0x001a81e2	1	uint8_t	g_radar_surface_mode	0x5fefc	the radar looks at surface targets with a fixed aperture
 0x00128214	2	int16_t	g_cockpit_aperture_x	0x5fefc	Cockpit geometry.
 0x00128216	2	int16_t	g_cockpit_aperture_y	0x5fefc	Cockpit geometry.
 0x0012823f	1	uint8_t	g_cockpit_tilt_index	0x5fefc	Cockpit geometry.
@@ -988,7 +989,7 @@ addr	size	type	name	evidence	notes
 0x00122c53	1	uint8_t	g_scene_transition_flags	1b4a4 original ASM	Cleared when starting camera selection
 0x00122c54	2	uint16_t	g_scene_transition_ticks	1b4a4 original ASM	Duration selected by the transition mode
 0x00122c9c	2	uint16_t	g_scene_requested_mode	1b4a4 original ASM	Requested camera mode; can cycle through three modes
-0x001a8236	2	int16_t	g_scene_alternate_target	1b4a4 original ASM	A value of 255 suppresses the alternate camera mode
+0x001a8236	2	int16_t	g_shown_target_unit	1b4a4 original ASM	unit of the shown target, 0xff none
 0x0017d35c	4	uint32_t	g_dig_service_active	105648 original ASM	Guards against entering the audio buffer service twice
 0x004dd7f4	4	uint32_t	g_dig_service_irq_enabled	105648 original ASM	Enables saving and restoring interrupt state during audio service
 0x004dd850	4	uint32_t	g_dig_service_irq_state	105648 original ASM	Interrupt state saved for the duration of a service call
@@ -1231,8 +1232,8 @@ addr	size	type	name	evidence	notes
 0x00132c78	4	ef_addr32[]	g_map_cursor_labels	416b1 indexes it by label byte	pointers to labels
 0x001a4ba8	2	int16_t	g_map_cursor_previous_y	418ac saves this coordinate	next segment vertical start
 0x001a4ba6	2	int16_t	g_map_cursor_previous_x	418b3 saves this coordinate	next segment horizontal start
-0x001345ad	2	int16_t	g_map_cursor_sheet_column	416d0 reads this word	sprite sheet column
-0x001345af	2	int16_t	g_map_cursor_sheet_row	416de reads this word	sprite sheet row
+0x001345ad	2	int16_t	g_waypoint_digit_sheet_column	416d0 reads this word	column of the waypoint digits in the sprite sheet
+0x001345af	2	int16_t	g_waypoint_digit_sheet_row	416de reads this word	row of the waypoint digits in the sprite sheet
 0x0018444a	8	const double	g_map_cursor_top	41748 adds -5.0	upper stroke displacement
 0x00184452	8	const double	g_map_cursor_right	41771 adds 3.0	right stroke displacement
 0x0018445a	8	const double	g_map_cursor_bottom	41785 adds 5.0	lower stroke displacement
@@ -1303,34 +1304,34 @@ addr	size	type	name	evidence	notes
 0x00125990	variable	ef_scene_formation_slot[][10]	g_scene_formation_slots	37a90 reads placement and offsets	ten member entries per formation
 0x00183374	52	const char[]	g_scene_formation_type_error	37af1 sends this diagnostic	unknown placement type
 0x00128637	variable	ef_unit_link_range[]	g_unit_link_ranges	73210 and 73500 use range parameters by aircraft class	0xe5-byte aircraft profile stride
-0x001f71d4	1	uint8_t	g_unit_link_notice_enabled	73646 gates event 0x80	contact link notification flag
+0x001f71d4	1	uint8_t	g_ai_link_mode	73646 gates event 0x80	link mode byte of the current object, 1 reports new contacts
 0x00186b1c	8	double	g_unit_link_axis_tolerance	734b1 compares the source axis offset difference	near-axis tolerance for mode 1 contact checks
 0x0020f1a0	64	ef_preview_record	g_preview_record	873a4 updates and projects the preview	scratch scene record with per-frame callback
 0x0020f194	2	uint16_t	g_preview_initializing	873a4 and 872c8 set around 87a20	scratch record initialization flag
 0x0020f22f	1	uint8_t	g_preview_approach_phase	873a4 clears and 897c4 tests	approach controller phase
-0x001f71c4	4	ef_addr32	g_preview_fallback_owner	87461 forwards to record initialization	owner used by preview fallback
+0x001f71c4	4	ef_addr32	g_player_object	87461 forwards to record initialization	object record of the player's aircraft
 0x00420508	variable	ef_clip_vertex[]	g_clip_vertices	ce944 and ce9a4 reset the cursor to this pool	scratch vertices from clipping
 0x004208ac	4	ef_addr32	g_clip_vertex_cursor	ce5f8 advances by one vertex	next scratch vertex address
 0x0018f670	variable	char[]	g_clip_parallel_message	ce6ef passes format to the error hook	diagnostic for a parallel clipping edge
-0x001f70b0	8	double	g_chase_pitch	6ef74 chase bank update	pitch
-0x001f7098	8	double	g_chase_bank_limit	6ef74 chase bank update	bank limit
-0x001f7110	8	double	g_chase_bank_target	6ef74 chase bank update	bank target
-0x001f7138	8	double	g_chase_turn_limit	6ef74 chase bank update	turn limit
-0x001f70f0	8	double	g_chase_heading_delta	6ef74 chase bank update	heading delta
-0x001f70f8	8	double	g_chase_heading	6ef74 chase bank update	heading
-0x001f7130	8	double	g_chase_heading_reference	6ef74 chase bank update	heading reference
-0x001f71b0	8	double	g_chase_forward_speed	6ef74 chase bank update	forward speed
-0x001f71a0	8	double	g_chase_lift	6ef74 chase bank update	lift
-0x001f7160	8	double	g_chase_mass_scale	6ef74 chase bank update	mass scale
-0x001f7158	8	double	g_chase_area_scale	6ef74 chase bank update	area scale
-0x001f7050	8	double	g_chase_shake	6ef74 chase bank update	shake
-0x0012849c	8	double	g_chase_air_density	6ef74 chase bank update	air density
-0x00128599	variable	ef_chase_pitch_profile[]	g_chase_pitch_profiles	6e59c and 6e8d8 read settings by aircraft class	0xe5-byte aircraft profile stride
-0x001f70e0	8	double	g_chase_bank_angle	6ea76 writes the damped correction	chase bank
-0x001f6f68	8	double	g_chase_speed_pitch_integral	6e9b0 subtracts the speed-dependent pitch term	chase pitch integral
+0x001f70b0	8	double	g_ai_pitch_target	6ef74 chase bank update	pitch angle the aircraft flies to
+0x001f7098	8	double	g_ai_bank_limit	6ef74 chase bank update	bank at which the lift still carries the weight
+0x001f7110	8	double	g_ai_bank_target	6ef74 chase bank update	bank angle the aircraft rolls to
+0x001f7138	8	double	g_ai_pitch_rate_limit	6ef74 chase bank update	highest pitch rate the load factor and lift allow
+0x001f70f0	8	double	g_ai_heading_error	6ef74 chase bank update	heading target minus heading
+0x001f70f8	8	double	g_ai_heading_target	6ef74 chase bank update	heading the aircraft turns to
+0x001f7130	8	double	g_ai_heading	6ef74 chase bank update	heading of the current object
+0x001f71b0	8	double	g_ai_speed	6ef74 chase bank update	speed of the current object
+0x001f71a0	8	double	g_ai_mass	6ef74 chase bank update	mass of the type
+0x001f7160	8	double	g_ai_wing_area	6ef74 chase bank update	wing area of the type
+0x001f7158	8	double	g_ai_max_lift_coefficient	6ef74 chase bank update	highest lift coefficient of the type
+0x001f7050	8	double	g_ai_turn_gain	6ef74 chase bank update	gain of the turn towards the heading target
+0x0012849c	8	double	g_ai_air_density	6ef74 chase bank update	air density at the current object
+0x00128599	variable	ef_ai_type_speeds[]	g_ai_type_speeds	6e59c and 6e8d8 read settings by aircraft class	top speed and hover flag inside the 0xe5-byte type records
+0x001f70e0	8	double	g_ai_pitch_rate_demand	6ea76 writes the damped correction	demanded pitch rate
+0x001f6f68	8	double	g_ai_climb_rate_demand	6e9b0 subtracts the speed-dependent pitch term	climb rate demand of types that climb without pitching
 0x001284cc	8	double	g_body_rate_q	6ea64 reads the source of the bank offset	pitch rate of the current object
 0x001f7100	8	double	g_speed_demand	6e9b6 subtracts it from forward speed	speed the current object should reach
-0x001f70d0	8	double	g_chase_grid_distance	6e59c uses it as the base chase distance	default distance for the grid chase view
+0x001f70d0	8	double	g_ai_cruise_speed	6e59c uses it as the base chase distance	cruise speed of the type
 0x0012379c	8	double	g_grid_remembered_slot_height	8516c compares the previous slot value and records the next	remembered height of the active grid slot
 0x001a3108	8	double	g_grid_displayed_slot_height	8516c updates when the target mode permits it	displayed height of the active grid slot
 0x001281fa	12	int16_t[3][2]	g_tactical_bearing_vertices	5dc20 updates the size-dependent vertices	tactical bearing marker template
@@ -1343,7 +1344,7 @@ addr	size	type	name	evidence	notes
 0x00185f6c	6	char[6]	g_tactical_gear_transition_text	0x5c0cc	Gear in transit label
 0x00185f74	6	char[6]	g_tactical_gear_deployed_text	0x5c0cc	Gear level zero label
 0x00185f7c	6	char[6]	g_tactical_gear_retracting_text	0x5c0cc	Gear bottom of travel label
-0x004208e4	10	ef_tactical_line	g_tactical_pending_line	0x5c0cc	Five-word renderer line record
+0x004208e4	10	ef_tactical_line	g_line_request	0x5c0cc	line passed to the line drawing: x0, y0, x1, y1, colour
 0x001a69b8	40	ef_tactical_ring_offset[10]	g_tactical_altitude_ring	0x5ba10	Ten sine/cosine offsets for the altitude dots
 0x001281f4	1	uint8_t	g_tactical_altitude_ring_ready	0x5ba10	Set after building the altitude ring
 0x00185f04	4	char[4]	g_tactical_climb_top_text	0x5ba10	Top label of the climb scale
@@ -1432,55 +1433,55 @@ addr	size	type	name	evidence	notes
 0x001fcf58	24	double[3]	g_flight_world_position	0x8a318	Integrated flight position
 0x001fcf88	24	double[3]	g_flight_target_position	0x8a318	Target position for aim vector calculation
 0x0012bc94	145	uint8_t[]	g_weapon_types	0x8a318	145-byte weapon type rows, guidance kind at +0
-0x001f7188	8	double	g_player_frame_seconds	0x6cc5c	Frame time used by the player flight model
+0x001f7188	8	double	g_ai_frame_seconds	0x6cc5c	frame time of the AI flight model
 0x0012848c	8	double	g_total_drag	0x6cc5c	drag: induced by lift demand plus parasite drag
-0x0012850c	8	double	g_player_speed_response	0x6cc5c	Damped speed response
-0x00128514	8	double	g_player_speed_response_limit	0x6cc5c	Nominal speed response limit
-0x0012851c	8	double	g_player_speed_response_reserve	0x6cc5c	Additional speed response reserve
-0x001f6f50	8	double	g_player_response_limited	0x6cc5c	Set when the response crosses the nominal limit
-0x001f6fa0	8	double	g_player_speed_drag	0x6cc5c	Extra drag when above the speed demand
-0x001864cc	8	double	g_player_height_response_scale	0x6cc5c	Height term in the speed response
-0x001864d4	8	double	g_player_speed_bias_threshold	0x6cc5c	Offset in the speed bias threshold
-0x001864dc	8	double	g_player_speed_bias_density_scale	0x6cc5c	Density scale for the speed bias
-0x001864e4	8	double	g_player_speed_bias_gain	0x6cc5c	Speed bias gain
-0x001864ec	8	double	g_player_speed_response_gain	0x6cc5c	Speed error gain
-0x001864f4	8	double	g_player_speed_damping	0x6cc5c	Speed response damping
-0x001864fc	8	double	g_player_current_limit_step	0x6cc5c	Per-update current limit change
-0x00186504	8	double	g_player_acceleration_scale	0x6cc5c	Scale for the forward acceleration
-0x0018650c	8	double	g_player_pitch_response_damping	0x6cc5c	Pitch response filter rate
-0x00186514	8	double	g_player_base_speed_drag	0x6cc5c	Base forward drag per second
-0x0018651c	8	double	g_player_forward_speed_limit	0x6cc5c	Upper clamp for forward speed
-0x001285a1	229	uint8_t[]	g_player_class_pitch_filter	0x6cc5c	Pitch filter enable byte in each 229-byte class row
-0x001f7010	8	double	g_player_minimum_ground_speed_demand	0x6cf00	Minimum speed demand with flight state zero
-0x00186524	8	double	g_player_standard_height_response_scale	0x6cf00	Height response scale for the standard speed model
-0x0018652c	8	double	g_player_standard_speed_bias_threshold	0x6cf00	Offset in the standard speed bias threshold
-0x00186534	8	double	g_player_standard_speed_bias_density_scale	0x6cf00	Density scale for the standard speed bias
-0x0018653c	8	double	g_player_standard_speed_bias_gain	0x6cf00	Standard speed bias gain
-0x00186544	8	double	g_player_standard_speed_response_gain	0x6cf00	Standard speed error gain
-0x0018654c	8	double	g_player_standard_speed_damping	0x6cf00	Standard speed response damping
-0x00186554	8	double	g_player_damaged_speed_response_factor	0x6cf00	Response reduction with one damaged propulsion channel
-0x0018655c	8	double	g_player_current_limit_response_scale	0x6cf00	Response scale for the current limit consumption
-0x00186564	8	double	g_player_standard_acceleration_scale	0x6cf00	Scale for the standard forward acceleration
-0x0018656c	8	double	g_player_standard_pitch_response_damping	0x6cf00	Pitch response filter rate
-0x00186574	8	double	g_player_standard_base_speed_drag	0x6cf00	Base forward drag per second
-0x0018657c	8	double	g_player_drag_flag_clear_speed	0x6cf00	Clear the drag flag below this speed
-0x00186584	8	double	g_player_drag_flag_set_speed	0x6cf00	Minimum speed to set the drag flag
-0x0018658c	8	double	g_player_drag_flag_demand_offset	0x6cf00	Speed offset in the drag flag check
-0x0012847c	8	double	g_player_departure_clearance	0x712e8 reads	departure clearance
-0x001284fc	8	double	g_player_departure_reference_height	0x712e8 reads	departure reference height
-0x001868e9	8	double	g_player_departure_pitch_height_factor	0x712e8 reads	departure pitch height factor
-0x001868f1	8	double	g_player_departure_pitch_height_gain	0x712e8 reads	departure pitch height gain
-0x001868f9	8	double	g_player_departure_pitch_bias_degrees	0x712e8 reads	departure pitch bias degrees
-0x00186901	8	double	g_player_departure_pitch_pi	0x712e8 reads	departure pitch pi
-0x00186909	8	double	g_player_departure_pitch_half_turn_scale	0x712e8 reads	departure pitch half turn scale
-0x00186911	8	double	g_player_departure_transition_height	0x712e8 reads	departure transition height
-0x00186919	8	double	g_player_departure_initial_demand_scale	0x712e8 reads	departure initial demand scale
-0x00186921	8	double	g_player_departure_accelerated_demand_scale	0x712e8 reads	departure accelerated demand scale
-0x00186929	8	double	g_player_departure_release_height_scale	0x712e8 reads	departure release height scale
+0x0012850c	8	double	g_ai_thrust	0x6cc5c	thrust of the current object
+0x00128514	8	double	g_ai_dry_thrust	0x6cc5c	thrust of the type without afterburner
+0x0012851c	8	double	g_ai_afterburner_thrust	0x6cc5c	additional thrust with afterburner
+0x001f6f50	8	double	g_ai_afterburner_on	0x6cc5c	1.0 while the thrust exceeds the dry thrust
+0x001f6fa0	8	double	g_ai_airbrake_drag	0x6cc5c	extra drag while faster than demanded
+0x001864cc	8	double	g_ai_thrust_height_scale	0x6cc5c	thrust loss with height
+0x001864d4	8	double	g_ai_slowing_margin	0x6cc5c	speed margin for the extra drag
+0x001864dc	8	double	g_ai_slowing_density_scale	0x6cc5c	density factor of the extra drag
+0x001864e4	8	double	g_ai_slowing_drag_gain	0x6cc5c	factor of the extra drag
+0x001864ec	8	double	g_ai_thrust_gain	0x6cc5c	thrust change per speed error
+0x001864f4	8	double	g_ai_thrust_damping	0x6cc5c	thrust pulled towards the drag
+0x001864fc	8	double	g_ai_hover_fuel_step	0x6cc5c	fuel change per step of the simple model
+0x00186504	8	double	g_ai_gravity_scale	0x6cc5c	weight along the flight path
+0x0018650c	8	double	g_ai_climb_rate_damping	0x6cc5c	filter rate of the climb rate
+0x00186514	8	double	g_ai_ground_drag	0x6cc5c	deceleration on the ground
+0x0018651c	8	double	g_ai_speed_limit	0x6cc5c	upper clamp of the speed
+0x001285a1	229	uint8_t[]	g_ai_type_hovers	0x6cc5c	byte in the 0xe5-byte type records, type climbs without pitching
+0x001f7010	8	double	g_ai_minimum_speed	0x6cf00	lowest flying speed of the type
+0x00186524	8	double	g_ai_jet_thrust_height_scale	0x6cf00	thrust loss with height
+0x0018652c	8	double	g_ai_jet_slowing_margin	0x6cf00	speed margin for the extra drag
+0x00186534	8	double	g_ai_jet_slowing_density_scale	0x6cf00	density factor of the extra drag
+0x0018653c	8	double	g_ai_jet_slowing_drag_gain	0x6cf00	factor of the extra drag
+0x00186544	8	double	g_ai_jet_thrust_gain	0x6cf00	thrust change per speed error
+0x0018654c	8	double	g_ai_jet_thrust_damping	0x6cf00	thrust pulled towards the drag
+0x00186554	8	double	g_ai_damaged_thrust_factor	0x6cf00	thrust left with one damaged engine
+0x0018655c	8	double	g_ai_fuel_flow_scale	0x6cf00	fuel burnt per thrust
+0x00186564	8	double	g_ai_jet_gravity_scale	0x6cf00	weight along the flight path
+0x0018656c	8	double	g_ai_jet_climb_rate_damping	0x6cf00	filter rate of the climb rate
+0x00186574	8	double	g_ai_jet_ground_drag	0x6cf00	deceleration on the ground
+0x0018657c	8	double	g_ai_airbrake_in_speed	0x6cf00	the airbrake closes below this speed
+0x00186584	8	double	g_ai_airbrake_out_speed	0x6cf00	the airbrake opens above this speed
+0x0018658c	8	double	g_ai_airbrake_margin	0x6cf00	speed margin for the airbrake
+0x0012847c	8	double	g_ai_takeoff_clearance	0x712e8 reads	height at which the take-off ends
+0x001284fc	8	double	g_ai_gear_height	0x712e8 reads	height of the aircraft on its wheels, negative is up
+0x001868e9	8	double	g_ai_takeoff_pitch_height_factor	0x712e8 reads	take-off pitch per height
+0x001868f1	8	double	g_ai_takeoff_pitch_height_gain	0x712e8 reads	take-off pitch per height
+0x001868f9	8	double	g_ai_takeoff_pitch_degrees	0x712e8 reads	take-off pitch at height 0
+0x00186901	8	double	g_ai_takeoff_pi	0x712e8 reads	pi
+0x00186909	8	double	g_ai_takeoff_half_turn_scale	0x712e8 reads	1 / 180
+0x00186911	8	double	g_ai_takeoff_transition_height	0x712e8 reads	height of the next state
+0x00186919	8	double	g_ai_takeoff_roll_speed_scale	0x712e8 reads	speed demand while rolling
+0x00186921	8	double	g_ai_takeoff_climb_speed_scale	0x712e8 reads	speed demand after lift-off speed
+0x00186929	8	double	g_ai_takeoff_release_scale	0x712e8 reads	height scale at which the wheels leave the ground
 0x0012a6cc	73	ef_object_link_profile[]	g_object_link_profiles	0x770d4 reads	Link profile records with a slot count and model parameters
 0x00186d6c	8	double	g_linked_unit_limit_factor	0x770d4 reads	Scale for the linked unit limit check
 0x00186d74	8	double	g_linked_unit_transition_gauge	0x770d4 reads	Gauge threshold for linked unit transition
-0x00126516	2	uint16_t	g_aid_reference_override	0x1cd8 accesses	aid reference override
+0x00126516	2	uint16_t	g_player_lost	0x1cd8 accesses	the player's aircraft is gone, flight controls are ignored
 0x00197061	4	ef_addr32	g_aid_player	0x1cd8 accesses	aid player
 0x0017f5cd	8	double	g_aid_reference_scale	0x1cd8 accesses	aid reference scale
 0x0019e551	4	ef_addr32	g_aid_camera_object	0x1cd8 accesses	camera view target
@@ -1490,7 +1491,7 @@ addr	size	type	name	evidence	notes
 0x00196fee	2	uint16_t	g_aid_group_ticks	0x1cd8 accesses	aid group ticks
 0x00196ff0	1	uint8_t	g_aid_reset_pending	0x1cd8 accesses	aid reset pending
 0x00196ff1	1	uint8_t	g_aid_group_timer_hold	0x1cd8 accesses	aid group timer hold
-0x001a3649	1	uint8_t	g_aid_slow_clock	0x1cd8 accesses	aid slow clock
+0x001a3649	1	uint8_t	g_time_acceleration_on	0x1cd8 accesses	time acceleration switched on by the player
 0x00197065	4	ef_addr32	g_aid_weapon	0x1cd8 accesses	aid weapon
 0x00197069	4	ef_addr32	g_aid_target	0x1cd8 accesses	aid target
 0x00120d30	1	uint8_t	g_aid_target_switch_blocked	0x1cd8 accesses	aid target switch blocked
@@ -1557,7 +1558,7 @@ addr	size	type	name	evidence	notes
 0x0019843e	2	uint16_t	g_key_right_brake	819b0 disassembly	key right brake
 0x001a362e	1	uint8_t	g_brakes_forced	819b0 disassembly	brakes forced
 0x001a3110	8	double	g_player_damage	819b0 disassembly	damage of the player's aircraft, 0 to 1
-0x001a3647	1	uint8_t	g_control_damping	819b0 disassembly	control damping
+0x001a3647	1	uint8_t	g_time_accelerated	819b0 disassembly	the simulation runs five steps per frame
 0x00198200	512	ef_addr32	g_default_key_handlers	1a580 disassembly	default key handlers
 0x00198000	512	ef_addr32	g_alternate_key_handlers	1a580 disassembly	alternate key handlers
 0x00197e00	512	ef_addr32	g_modifier_key_handlers	1a580 disassembly	modifier key handlers
@@ -1620,7 +1621,6 @@ addr	size	type	name	evidence	notes
 0x001251b0	variable	uint8_t[]	g_save_menu_cursor_sprite	27926	Mouse cursor image drawn over the save menu
 0x0019b3a0	variable	uint8_t[]	g_save_menu_cursor_background	2791f	Screen pixels saved beneath the mouse cursor
 0x0019b438	1150	ef_save_slot[10]	g_save_slots	27981, 28224	Save file summaries
-0x0041f7ba	1	uint8_t	g_save_menu_report_quit	27cd6	Enables quit callback in the save slot menu
 0x001a5d20	variable	char[]	g_scoreboard_caption	5795c	Temporary score table caption
 0x001a6667	1	uint8_t	g_scoreboard_red_caption	5795c	Nonzero selects the red caption color
 0x001a662c	2	int16_t	g_scoreboard_y	5795c	Animated vertical position of the score table
@@ -1665,8 +1665,8 @@ addr	size	type	name	evidence	notes
 0x00137998	2	uint16_t	g_campaign_goal_one	b0f5c	First campaign goal met
 0x0013799a	2	uint16_t	g_campaign_goal_two	b0f5c	Second campaign goal met
 0x0013799c	2	int16_t	g_campaign_clock_aux	b0f5c	Word preceding the day, cleared for a new conflict
-0x001379c8	4	ef_addr32	g_campaign_saved_sides	b0f5c	Saved blocks from the allegiance list
-0x001379cc	2	uint16_t	g_campaign_saved_side_count	b0f5c	Count output for the saved side blocks
+0x001379c8	4	ef_addr32	g_side_relations	b0f5c	square table of signed bytes, negative = hostile
+0x001379cc	2	uint16_t	g_side_relation_count	b0f5c	rows and columns of g_side_relations
 0x001379ce	48	uint16_t[24]	g_campaign_node_order	b0f5c	Ordering table for target records
 0x0013474a	1600	uint8_t[1600]	g_campaign_grid_template	b0f5c	Map cell template used to initialize nodes
 0x00134d8a	1600	uint8_t[1600]	g_campaign_territory	b0f5c	Campaign territory grid
@@ -1857,7 +1857,7 @@ addr	size	type	name	evidence	notes
 0x001f7028	8	double	g_pursuit_target_y	0x6d948	Target y coordinate
 0x001f7068	8	double	g_pursuit_skill_weight	0x6d948	Integer skill weight converted to double
 0x001f6f88	8	double	g_pursuit_prediction_divisor	0x6d948	Divisor for the forward altitude prediction
-0x001284d4	8	double	g_pursuit_ground_height	0x6d948	Ground-height reference for the chase controls
+0x001284d4	8	double	g_ai_ground_ahead	0x6d948	lower terrain clearance of two points ahead
 0x001865dc	8	double	g_pursuit_maneuver_state	0x6d948	Pursuit state which enables maneuver commands
 0x001865e4	8	double	g_pursuit_minimum_density	0x6d948	Minimum air density for the lift ratio
 0x001865ec	8	double	g_pursuit_lift_scale	0x6d948	Lift ratio numerator scale
@@ -1877,7 +1877,7 @@ addr	size	type	name	evidence	notes
 0x0018665c	8	double	g_pursuit_deep_margin	0x6d948	Ground-height margin for querying terrain pitch
 0x00186664	8	double	g_pursuit_shallow_margin	0x6d948	Ground-height margin for leveling bank
 0x001f6f98	8	double	g_route_cross_track	0x70a58	Signed distance across the steering line
-0x001f70a0	8	double	g_route_along_track	0x70a58	Signed distance along the steering line
+0x001f70a0	8	double	g_ai_target_range	0x70a58	distance to the point the current object flies to
 0x00186881	8	double	g_taxi_reverse_angle	0x70a58	Half turn added to reverse headings
 0x00186889	8	double	g_taxi_half_length_scale	0x70a58	Scale for half of the feature length
 0x00186891	8	double	g_taxi_coordinate_scale	0x70a58	Feature coordinate scale
@@ -2149,7 +2149,7 @@ addr	size	type	name	evidence	notes
 0x00195a78	8	const double	g_approach_release_rate	original approach assist 11fd90	approach release rate
 0x00195a80	8	const double	g_approach_release_pitch_rate	original approach assist 11fd90	approach release pitch rate
 0x001f7000	8	double	g_target_route_range	original 6f758 ASM	Direct range to the target flight point
-0x001f7088	8	double	g_target_route_height	original 6f758 ASM	Desired altitude for target flight
+0x001f7088	8	double	g_ai_height_target	original 6f758 ASM	height the current object flies to, negative is up
 0x001f6fa8	8	double	g_target_route_course_bias	original 6f758 ASM	Heading bias for target flight
 0x004322c8	24	double[3]	g_air_velocity	original 11c584 ASM	velocity relative to the air in body axes
 0x00433070	24	double[3]	g_contact_body_origin	original 11c584 ASM	Body reference origin for the contact arm
@@ -2168,7 +2168,7 @@ addr	size	type	name	evidence	notes
 0x001a5330	16 * count	int16_t[][8]	g_match_group_object_slots	49bdc/d68c	Object slot by roster row and member
 0x001a4bb0	1600	uint16_t[][200]	g_unit_event_cooldowns	46454	Per-unit repeat-alert timers
 0x001a5228	1	uint8_t	g_unit_event_cooldown_active	46454	Set when a timer starts
-0x0012665a	2	uint16_t	g_unit_event_entry_delay	46454	Watched-grid roster draw delay
+0x0012665a	2	uint16_t	g_roster_draw_cooldown	46454	ticks until the watched group's roster may be drawn again
 0x001846de	8	double	g_unit_event_roster_distance	46454	Range for roster refresh
 0x001846e6	8	double	g_unit_event_grid_link_distance	46454	Maximum requested grid link distance
 0x001846ee	8	double	g_unit_event_node_distance	46454	Range for scene node link
@@ -2202,7 +2202,7 @@ addr	size	type	name	evidence	notes
 0x0015baf2	16	ef_horizon_vertex[4]	g_horizon_corners	d83b8 and d849c	Projected terrain horizon band vertices.
 0x0015bb16	24	ef_horizon_clip_polygon	g_horizon_clip_polygon	d8220	Polygon filling the gap at the clipped horizon edge.
 0x00121f7c	56	int16_t[28]	g_runtime_slot_groups	cockpit slot callback disassembly	Sentinel-separated button slots for secondary highlights.
-0x00122886	1	uint8_t	g_cockpit_alert_enabled	cockpit slot callback disassembly	Cockpit alert and stores display toggle.
+0x00122886	1	uint8_t	g_radar_page_enabled	cockpit slot callback disassembly	radar page of the left display is on
 0x00122885	1	uint8_t	g_cockpit_radar_page_enabled	cockpit slot callback disassembly	Toggle for the radar page controls.
 0x00122894	1	uint8_t	g_entry_lock_mode	cockpit slot callback disassembly	Selected lock mode for the active entry.
 0x00123791	1	uint8_t	g_cockpit_stores_panel	cockpit slot callback disassembly	Stores panel selection.
@@ -2334,8 +2334,8 @@ addr	size	type	name	evidence	notes
 0x0019b21e	2	int16_t	g_thermal_right	1ef34	Area of the thermal picture, never read
 0x0019b220	2	int16_t	g_thermal_top	1ef34	Area of the thermal picture
 0x0019b222	2	int16_t	g_thermal_left	1ef34	Area of the thermal picture
-0x00425baa	2	int16_t	g_ceiling_offset	1ece0, mission_loop.c	Added to the ceiling height for its tiles
-0x00425bc2	2	int16_t	g_ceiling_scenery	1ece0, level_setup.c	Scenery stream of the cloud ceiling
+0x00425baa	2	int16_t	g_cloud_layer_offset	1ece0, mission_loop.c	added to the cloud layer height for its tiles
+0x00425bc2	2	int16_t	g_cloud_layer_scenery	1ece0, level_setup.c	scenery stream of the cloud layer
 0x0012b0f8	4	ef_addr32	g_placed_pages	80d8c, 80ec4	Ring of 200 placed pages
 0x0012b0fc	2	int16_t	g_placed_page_count	80df8	Placed pages in the ring
 0x001fc960	4	ef_addr32	g_next_placed_page	80d8c, 80ec4	Ring slot to fill next
@@ -2752,12 +2752,12 @@ addr	size	type	name	evidence	notes
 0x001a8218	4	uint32_t	g_ground_target_candidate	0x65960, ground_pick.c clear_targets, 0x65e10	ground target candidate
 0x001a8240	2	int16_t	g_radar_zoom_target	cockpit_geometry.c prepare_cockpit_geometry, 0x65960, 0x65d18	-1 none
 0x001a8245	1	uint8_t	g_last_panel_mode	0x65960, 0x66548	last panel mode
-0x001f6f80	8	double	g_chase_height_offset	0x6e3e0	chase height offset
+0x001f6f80	8	double	g_ai_formation_height	0x6e3e0	height above the leader in the formation
 0x001f6fb8	8	double	g_stores_drag	ai_flight_step.c , 0x6c92c	stores drag
-0x001f7090	8	double	g_pursuit_heading_error	0x24f94, 0x6eaf4	pursuit heading error
-0x001f70a8	8	double	g_chase_height_delta	0x6ebe0	chase height delta
-0x001f70b8	8	double	g_bank_limit	ai_flight_step.c , 0x24f94, 0x6eaf4	bank limit
-0x001f70c8	8	double	g_turn_limit_low	0x6bd88, 0x6c92c	lower pitch rate limit
+0x001f7090	8	double	g_ai_bank_error	0x24f94, 0x6eaf4	bank target minus bank
+0x001f70a8	8	double	g_ai_height_error	0x6ebe0	height target minus height
+0x001f70b8	8	double	g_ai_roll_rate_scale	ai_flight_step.c , 0x24f94, 0x6eaf4	roll rate of the type
+0x001f70c8	8	double	g_ai_pitch_rate_minimum	0x6bd88, 0x6c92c	highest nose-down pitch rate, negative
 0x001f70d8	8	double	g_leader_bearing	0x24f94	leader bearing
 0x001f7148	8	double	g_ai_yaw_rate	0x71cb8	ai yaw rate
 0x001f7150	8	double	g_ai_pitch_rate	0x71cb8	ai pitch rate

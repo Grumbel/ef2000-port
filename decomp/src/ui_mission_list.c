@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define NETWORK_SESSION   0x00125935u /* nonzero: skip rows below the minimum level */
 
 #define ROW_SIZE          0x4cu
 #define ROW_TITLE         0x00u /* 0x28 bytes */
@@ -128,14 +127,14 @@ void load_ui_mission_list_7bee8(ef_addr32 rows)
             g_mission_list_cursor = cursor;
             EF_U8(row + ROW_CONFIG - 1u + (uint32_t)(int32_t)j) = 0;
         }
-        if (EF_U8(NETWORK_SESSION) != 0u && level < (int16_t)(uint16_t)g_dialog_active_index_count) {
+        if (g_network_session_ready != 0u && level < (int16_t)(uint16_t)g_dialog_active_index_count) {
             g_mission_list_count = (int16_t)((uint16_t)g_mission_list_count - 1u);
             i--;
         }
     }
     g_mission_list_cursor = cursor;
 
-    if (EF_U8(NETWORK_SESSION) == 0u &&
+    if (g_network_session_ready == 0u &&
         guest_strcmp(ef_guest_address(g_score_file_name), STR_ADVANCED) == 0) {
         for (k = 0; k < 4; k++) {
             ef_addr32 row;

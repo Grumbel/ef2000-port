@@ -16,7 +16,7 @@
 #define OBJECT2_ADDR 0x002a1000u
 
 ef_addr32 g_group_table;
-ef_addr32 g_external_grid_base;
+ef_addr32 g_ground_sites;
 uint8_t g_network_game;
 uint8_t g_local_player;
 int16_t g_active_group;
@@ -61,7 +61,7 @@ static void reset_fixture(void)
     memset(object1, 0, sizeof(object1));
     memset(object2, 0, sizeof(object2));
     g_group_table = GRID_ADDR;
-    g_external_grid_base = EXTERNAL_ADDR;
+    g_ground_sites = EXTERNAL_ADDR;
     g_network_game = 0;
     g_local_player = 0x61;
     g_active_group = -1;

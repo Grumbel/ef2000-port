@@ -18,7 +18,6 @@
 #define UNIT_STATIONS 0x19bu /* 3-byte stations, the first byte is the store kind */
 #define STATION_SIZE 3u
 
-#define LINK_CHECKED EF_U16(0x00127dc4u)
 #define TYPE_LINKED(type) EF_U8(0x00128636u + (uint32_t)(type) * 0xe5u)
 #define TYPE_RANGE(type) EF_U32(0x0012863fu + (uint32_t)(type) * 0xe5u) /* kilometres */
 #define LINK_AZIMUTH 0.5235987756
@@ -34,7 +33,6 @@
 #define TASK_SEAD 7u
 
 #define GAME_MODE_CAMPAIGN_MISSION 3u
-#define HARD_TARGETS EF_U8(0x001357c8u)
 
 /* Per group the units to report, one row of 8 words per group. */
 #define GROUP_LENGTH(i) EF_S16(0x001a53b0u + (uint32_t)((int32_t)(i) * 2))
@@ -79,7 +77,7 @@ static void count_releases(ef_addr32 unit, uint32_t counters)
 
 static int reports_releases(void)
 {
-	return g_custom_player_mode == 1u && HARD_TARGETS == 0u;
+	return g_custom_player_mode == 1u && g_network_host == 0u;
 }
 
 /* 0x294ec, 1025 bytes. Let unit INDEX (AX) fire at its target: note when
@@ -110,7 +108,7 @@ void fire_unit_weapons_294ec(int16_t index)
 	    check_unit_link_candidate_73210(EF_S16(unit + UNIT_ID), g_watched_unit,
 	                                    (double)(int32_t)(TYPE_RANGE(EF_U8(unit + UNIT_TYPE)) * 1000u), 0.0, 0.0,
 	                                    LINK_AZIMUTH, LINK_ELEVATION, EF_U8(unit + UNIT_LINK_MODE)) != 0u)
-		LINK_CHECKED = 1u;
+		g_player_link_checked = 1u;
 
 	slot = (uint8_t)pick_weapon_slot_293b0((uint32_t)(int32_t)index);
 	if (slot < NO_SLOT) {

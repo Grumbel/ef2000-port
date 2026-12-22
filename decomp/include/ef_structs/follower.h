@@ -6,7 +6,7 @@
 
 #include "ef_types.h"
 
-/* The 69-byte follower rows at g_external_grid_base (0x37eac, 0x381a0).
+/* The 69-byte follower rows at g_ground_sites (0x37eac, 0x381a0).
  * Only observed offsets have names. */
 typedef struct EF_PACKED ef_follower_record {
     uint8_t state;                    /* +0x00, 1 while following */

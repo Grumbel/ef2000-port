@@ -32,7 +32,7 @@ void tick_object_timer_6330(ef_addr32 object)
 void tick_countdown_47f48(void)
 {
     uint16_t elapsed = g_simulation_tick_step;
-    if (g_control_damping)
+    if (g_time_accelerated)
         elapsed /= 3;
     g_radio_menu_ticks = (int16_t)(g_radio_menu_ticks - elapsed);
     if (g_radio_menu_ticks < 0)

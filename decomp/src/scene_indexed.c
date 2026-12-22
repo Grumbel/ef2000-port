@@ -36,7 +36,7 @@ uint8_t object_uses_secondary_grid(int16_t index)
     if (lookup_filtered_indexed_object(index) == 0) { return 0; }
     if (index == g_watched_unit) { return 1; }
     if (g_network_game != 0) {
-        for (unsigned i = 0; i < g_external_grid_count; ++i) {
+        for (unsigned i = 0; i < g_network_player_count; ++i) {
             int16_t matched = (int16_t)(g_grid_external_probes[i].object_index_packed >> 16);
             if (index == matched) { return 1; }
         }

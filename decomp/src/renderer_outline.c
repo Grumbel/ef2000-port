@@ -364,8 +364,8 @@ void draw_map_cursor_4161c(uint32_t color, int16_t index, uint8_t label, int16_t
         draw_cursor_diagonal(&g_map_cursor_top);
         draw_cursor_diagonal(&g_map_cursor_bottom);
     } else {
-        ef_addr32 sprite = g_map_sprite_sheet + g_map_cursor_sheet_column +
-            (uint32_t)(index - 1) * 20u + (uint32_t)g_map_cursor_sheet_row * 640u;
+        ef_addr32 sprite = g_map_sprite_sheet + g_waypoint_digit_sheet_column +
+            (uint32_t)(index - 1) * 20u + (uint32_t)g_waypoint_digit_sheet_row * 640u;
         draw_scaled_sprite_ca620(sprite, (int16_t)(g_map_cursor_previous_y - 10),
                                  (int16_t)(g_map_cursor_previous_x - 7), 20, 13, 640);
     }
@@ -418,8 +418,8 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
         screen[index][0] = (int16_t)(screen[index][0] + x);
         screen[index][1] = (int16_t)(screen[index][1] + y);
     }
-    draw_tactical_line(screen[1][1], screen[1][0], screen[0][1], screen[0][0], g_tactical_marker_code);
-    draw_tactical_line(screen[2][1], screen[2][0], screen[1][1], screen[1][0], g_tactical_marker_code);
+    draw_tactical_line(screen[1][1], screen[1][0], screen[0][1], screen[0][0], g_hud_colour);
+    draw_tactical_line(screen[2][1], screen[2][0], screen[1][1], screen[1][0], g_hud_colour);
 }
 
 #define TACTICAL_PLAYER_IDS 0x001a63b0u
@@ -428,7 +428,7 @@ void draw_tactical_bearing_5dc20(int16_t x, int16_t y, int16_t size, ef_addr32 a
 
 static void draw_tactical_dashes(int32_t y0, int32_t x0, int32_t y1, int32_t x1)
 {
-    guest_fn_e7a34_x(y0, x0, y1, x1, 0xaaaau, g_tactical_marker_code);
+    guest_fn_e7a34_x(y0, x0, y1, x1, 0xaaaau, g_hud_colour);
 }
 
 static uint16_t tactical_marker_locator(const ef_motion_object *object)
@@ -538,11 +538,11 @@ void draw_tactical_gear_indicator_5c0cc(void)
         return;
 
     latch_tactical_gear_clip();
-    g_tactical_pending_line.color = g_tactical_marker_code;
-    g_tactical_pending_line.x0 = (int16_t)(x - half_width);
-    g_tactical_pending_line.y0 = y;
-    g_tactical_pending_line.x1 = (int16_t)(x + half_width);
-    g_tactical_pending_line.y1 = y;
+    g_line_request.color = g_hud_colour;
+    g_line_request.x0 = (int16_t)(x - half_width);
+    g_line_request.y0 = y;
+    g_line_request.x1 = (int16_t)(x + half_width);
+    g_line_request.y1 = y;
     forward_record_cf78c();
 
     level = g_tactical_gear_level;
@@ -559,7 +559,7 @@ void draw_tactical_gear_indicator_5c0cc(void)
         text_y = (int16_t)(y - gap);
         half_width = tactical_gear_label_half_width(label);
     }
-    draw_formatted_text_mode_48bb0(g_tactical_marker_code,
+    draw_formatted_text_mode_48bb0(g_hud_colour,
                                    (uint8_t)(1 - g_tactical_display_mode),
                                    (int16_t)(x - half_width), text_y, label);
 }
@@ -579,14 +579,14 @@ static void draw_tactical_climb_tick(int16_t x, int16_t base_y, int32_t offset,
     int32_t width;
 
     draw_tactical_line(y, x, y, (uint32_t)x - tactical_scaled_offset(2, zoom),
-                        g_tactical_marker_code);
+                        g_hud_colour);
     zoom = g_tactical_display_mode;
     if (zoom == 0)
         return;
 
     label_y = (int16_t)((uint32_t)base_y + tactical_scaled_offset(offset, zoom) - 2u);
     width = formatted_text_width_48c34(1u, label, (int32_t)label_y, label);
-    draw_formatted_text_mode_48bb0(g_tactical_marker_code, 1u,
+    draw_formatted_text_mode_48bb0(g_hud_colour, 1u,
         (int16_t)((uint32_t)x - width - tactical_scaled_offset(3, g_tactical_display_mode)),
         label_y, label);
 }
@@ -609,7 +609,7 @@ void draw_tactical_altitude_scale_5ba10(int16_t x, int16_t y)
     y = (int16_t)(tactical_scaled_offset(y, zoom) + g_tactical_coordinate_offset_y);
     for (dot = 0; dot <= last_dot; ++dot) {
         zoom = g_tactical_display_mode;
-        plot_byte_clipped(g_tactical_marker_code,
+        plot_byte_clipped(g_hud_colour,
             (int32_t)((uint32_t)x + tactical_scaled_offset(g_tactical_altitude_ring[dot].x, zoom)),
             (int32_t)((uint32_t)y - tactical_scaled_offset(g_tactical_altitude_ring[dot].y, zoom)));
     }
@@ -621,7 +621,7 @@ void draw_tactical_altitude_scale_5ba10(int16_t x, int16_t y)
     y = (int16_t)((uint32_t)y + tactical_scaled_offset(16, zoom));
     draw_tactical_line((uint32_t)y + tactical_scaled_offset(20, zoom), x,
                         (uint32_t)y - tactical_scaled_offset(2, zoom), x,
-                        g_tactical_marker_code);
+                        g_hud_colour);
     draw_tactical_climb_tick(x, y, 0, ef_guest_address(g_tactical_climb_top_text));
     draw_tactical_climb_tick(x, y, 10, ef_guest_address(g_tactical_climb_middle_text));
     draw_tactical_climb_tick(x, y, 20, ef_guest_address(g_tactical_climb_bottom_text));
@@ -639,9 +639,9 @@ void draw_tactical_altitude_scale_5ba10(int16_t x, int16_t y)
     y = (int16_t)((uint32_t)y + tactical_scaled_offset(10, zoom) +
                   tactical_scaled_offset(climb >> 1, zoom));
     x = (int16_t)((uint32_t)x + arm);
-    draw_tactical_line((uint32_t)y - arm, (uint32_t)x + arm, y, x, g_tactical_marker_code);
+    draw_tactical_line((uint32_t)y - arm, (uint32_t)x + arm, y, x, g_hud_colour);
     arm = tactical_scaled_offset(2, g_tactical_display_mode);
-    draw_tactical_line((uint32_t)y + arm, (uint32_t)x + arm, y, x, g_tactical_marker_code);
+    draw_tactical_line((uint32_t)y + arm, (uint32_t)x + arm, y, x, g_hud_colour);
 }
 
 static void latch_tactical_readout_clip(void)
@@ -654,11 +654,11 @@ static void latch_tactical_readout_clip(void)
 
 static void draw_tactical_readout_diagonal(int16_t y0, int16_t y1)
 {
-    g_tactical_pending_line.color = g_tactical_marker_code;
-    g_tactical_pending_line.x0 = g_tactical_min_x;
-    g_tactical_pending_line.y0 = y0;
-    g_tactical_pending_line.x1 = g_tactical_max_x;
-    g_tactical_pending_line.y1 = y1;
+    g_line_request.color = g_hud_colour;
+    g_line_request.x0 = g_tactical_min_x;
+    g_line_request.y0 = y0;
+    g_line_request.x1 = g_tactical_max_x;
+    g_line_request.y1 = y1;
     forward_record_cf78c();
 }
 
@@ -693,7 +693,7 @@ void draw_tactical_flight_readout_5bd8c(void)
 
     if (g_scene_direction_changed == 0) {
         latch_tactical_readout_clip();
-        draw_compass_strip_3bf44(g_tactical_marker_code,
+        draw_compass_strip_3bf44(g_hud_colour,
                                  (int16_t)-(int32_t)g_view_pitch,
                                  (int16_t)-(int32_t)g_view_roll);
         draw_offset_frame_5b080();

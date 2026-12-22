@@ -22,7 +22,7 @@ uint16_t g_text_line_column;
 uint8_t g_text_line_count;
 uint16_t g_active_unit_record_count;
 ef_unit_scan_record g_active_unit_records[24];
-uint16_t g_round_robin_cursor;
+uint16_t g_radar_contact_cursor;
 int16_t g_round_robin_count;
 uint16_t g_round_robin_ids[32];
 uint8_t g_reset_flag_a, g_reset_flag_b, g_reset_flag_c, g_reset_flag_d;
@@ -134,7 +134,7 @@ static void test_scan(void)
 static void test_round_robin(void)
 {
     g_round_robin_count = 3;
-    g_round_robin_cursor = 0;
+    g_radar_contact_cursor = 0;
     g_round_robin_ids[0] = 71;
     g_round_robin_ids[1] = 72;
     g_round_robin_ids[2] = 73;
@@ -143,7 +143,7 @@ static void test_round_robin(void)
     assert(next_round_robin_record() == 71);
     g_round_robin_count = 0;
     assert(next_round_robin_record() == 0xffffu);
-    assert(g_round_robin_cursor == 0);
+    assert(g_radar_contact_cursor == 0);
 }
 
 static void test_reset(void)

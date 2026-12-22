@@ -29,7 +29,7 @@ uint32_t gpwRedrawPlaneWindow(void)
     g_plane_window_redrawn = 1u;
     if (g_frontend_connection_mode == 3u)
         refresh_slot_list_69d10();
-    if (g_socket_pending_ready != 0u) {
+    if (g_network_session_ready != 0u) {
         if (g_frontend_connection_mode == 1u)
             refresh_slot_list_69d10();
         set_pending_name_ac7a8(0x00186354u);            /* "txmiss" */
@@ -57,11 +57,11 @@ uint32_t onopenCurrentMission(ef_addr32 root)
 
     enable_found_widget_a7318(root, g_ground_effects_enabled != 0u ? 0x00187f44u  /* "geffecty" */
                                                                  : 0x00187f50u); /* "geffectn" */
-    enable_found_widget_a7318(root, g_mission_difficulty != 0u ? 0x00187eecu  /* "high" */
+    enable_found_widget_a7318(root, g_detail_level != 0u ? 0x00187eecu  /* "high" */
                                                              : 0x00187ee8u); /* "low" */
     enable_found_widget_a7318(root, 0x00187f10u);          /* "defweapyes" */
     result = enable_found_widget_a7318(root, 0x00187f5cu); /* "revweapno" */
-    if (g_mission_option_word == 0u || g_socket_pending_ready != 0u) {
+    if (g_mission_option_word == 0u || g_network_session_ready != 0u) {
         set_widget_bit6_r(find_widget_checked_a78bc(root, 0x00187f68u), 1u); /* "defweapno" */
         result = set_widget_bit6_r(find_widget_checked_a78bc(root, 0x00187f04u), 1u); /* "revweapyes" */
     }
@@ -83,7 +83,7 @@ void gpwTurnXPlane(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
 
-    if (g_mission_option_word == 0u || g_socket_pending_ready != 0u) {
+    if (g_mission_option_word == 0u || g_network_session_ready != 0u) {
         enable_widget_a72d8(params_widget(0x00187f5cu)); /* "revweapno" */
         enable_widget_a72d8(params_widget(0x00187f10u)); /* "defweapyes" */
         return;
@@ -211,7 +211,7 @@ void gpwCampAccepted(ef_addr32 widget)
     g_player_mission_group = choice->group;
     g_player_mission_target = 0u;
     if (g_campaign_step_state != 0u) {
-        g_adjacency_selected_value =
+        g_selected_flight =
             (int16_t)EF_U16(g_group_routes + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                             (uint32_t)((int32_t)g_target_member_index * 2));
         show_flight_info_421c0();
@@ -291,7 +291,7 @@ void gpwClosePilots(void)
     }
     clear_word_41eeda();
     release_pointer_b1a10(0x001379bcu);
-    g_active_record_pool = allocate_weighted_node_records(0x00137970u, 0x001379a8u);
+    g_combat_results = allocate_weighted_node_records(0x00137970u, 0x001379a8u);
     g_campaign_step_state = 1u;
     apply_a4cb4_a4d90(0x00184550u);                         /* "test" */
     apply_a4cb4_a4d90(0x001844a4u);                         /* "flightinfo" */
@@ -302,7 +302,7 @@ void gpwClosePilots(void)
     clear_slots_41f24();
     reset_world_state_410d0();
     dos_commit_f44();
-    g_adjacency_selected_value =
+    g_selected_flight =
         (int16_t)EF_U16(g_group_routes + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                         (uint32_t)((int32_t)g_target_member_index * 2));
     show_flight_info_421c0();
@@ -364,7 +364,7 @@ void gpwFlyMission(ef_addr32 widget)
 static void step_selected_unit(int16_t delta)
 {
     int16_t count = g_unit_count;
-    int16_t unit = (int16_t)(g_adjacency_selected_value + delta);
+    int16_t unit = (int16_t)(g_selected_flight + delta);
 
     if (unit == 0xff)
         unit = (int16_t)(unit + (delta > 0 ? 1 : -1));
@@ -372,7 +372,7 @@ static void step_selected_unit(int16_t delta)
         unit = (int16_t)(delta == 1 ? 0 : unit - count);
     else if (delta < 0 && unit < 0)
         unit = (int16_t)(delta == -1 ? count - 1 : unit + count);
-    g_adjacency_selected_value = unit;
+    g_selected_flight = unit;
 }
 
 /* 0x431a4, 597 bytes, button callback of the flight-info window; the
@@ -392,7 +392,7 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
     if (guest_strcmp(name, 0x0018459cu) == 0) {          /* "a" */
         g_flightinfo_page = 0u;
         g_flightinfo_mode = 0u;
-        g_adjacency_selected_value = -1;
+        g_selected_flight = -1;
         find_named_or_abort_a46cc(0x001844a4u);             /* "flightinfo" */
         return;
     }
@@ -465,11 +465,11 @@ void gpwUpdateMap(ef_addr32 widget)
                                                EF_U8(node + 0xbu) == 1u ? 1 : 9);
             }
         } else {
-            if (g_adjacency_selected_value > -1) {
-                ef_addr32 unit = g_group_table + (uint32_t)((int32_t)g_adjacency_selected_value * 0xca);
+            if (g_selected_flight > -1) {
+                ef_addr32 unit = g_group_table + (uint32_t)((int32_t)g_selected_flight * 0xca);
 
                 group = (int16_t)EF_U16(unit + (uint32_t)offsetof(ef_world_grid_cell, adjacency_group));
-                slot = find_row_slot_821f8((uint16_t)g_adjacency_selected_value, group);
+                slot = find_row_slot_821f8((uint16_t)g_selected_flight, group);
                 /* ORIGINAL: EDX (the slot) is not reloaded after the message call. */
                 if (slot > 7)
                     guest_callptr1_x(g_gui_error_hook, 0x001844f0u); /* "Failed to find expected group!!" */
@@ -483,7 +483,7 @@ void gpwUpdateMap(ef_addr32 widget)
                 return;
             member = EF_U32(node + 0x13u) + (uint32_t)((int32_t)slot * (int32_t)GROUP_MEMBER_SIZE);
             g_current_map_record = member;
-            if (g_adjacency_selected_value > -1 || g_campaign_step_state == 0u)
+            if (g_selected_flight > -1 || g_campaign_step_state == 0u)
                 draw_segment_records_418c4(member, 9);
         }
     }

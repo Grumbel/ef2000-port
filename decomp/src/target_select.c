@@ -19,16 +19,11 @@
 #define UNIT_TARGET_A        0x150u  /* dword */
 #define UNIT_TARGET_B        0x154u  /* dword */
 #define OBJECT_RECORD        0x38u   /* int16: index into the 0x45-byte records */
-#define RECORDS              EF_U32(0x001a14f8u)
 #define RECORD_SIZE          0x45
 #define RECORD_SIDE          0x1du   /* word */
 
 #define REFRESH_LOUD         EF_U8(0x001a8246u)
-#define LOCKABLE             EF_U32(0x001a8210u)
-#define SHOWN_ID             EF_U16(0x001a8236u)
 #define MIN_LOCK_ALTITUDE    0x2800
-#define LOCK_AUDIBLE         EF_U8(0x00122886u)
-#define GROUND_LOCKABLE      EF_U32(0x001a8224u)
 #define ENTRY_BLOCK          EF_U32(0x000831a0u)
 #define NO_ID                (-1)
 
@@ -55,30 +50,30 @@ static void drop_friendly_lock(uint8_t side)
 {
 	ef_addr32 record;
 
-	if (LOCKABLE == 0u)
+	if (g_tactical_cursor_lock == 0u)
 		return;
-	record = RECORDS + (uint32_t)((int32_t)EF_S16(LOCKABLE + OBJECT_RECORD) * RECORD_SIZE);
+	record = g_ground_sites + (uint32_t)((int32_t)EF_S16(g_tactical_cursor_lock + OBJECT_RECORD) * RECORD_SIZE);
 	if (EF_U16(record + RECORD_SIDE) == side)
-		LOCKABLE = 0;
+		g_tactical_cursor_lock = 0;
 }
 
 static void select_radar_contact(ef_addr32 player)
 {
 	ef_addr32 object = 0, selected;
 
-	LOCKABLE = 0;
+	g_tactical_cursor_lock = 0;
 	if (g_target_unit != NO_ID) {
 		object = lookup_filtered_indexed_object(g_target_unit);
 		if (object != 0u) {
 			g_tactical_selected_object = object;
 			if (within_unit_radius_66b74(object) &&
 			    (g_tactical_panel_mode != MODE_RADAR_B || g_watched_side != EF_U16(type_record(object) + TYPE_SIDE)))
-				LOCKABLE = g_tactical_selected_object;
+				g_tactical_cursor_lock = g_tactical_selected_object;
 		}
 	}
 	selected = g_tactical_selected_object;
 	if (selected != 0u) {
-		SHOWN_ID = (uint16_t)g_target_unit;
+		g_shown_target_unit = (uint16_t)g_target_unit;
 		if (EF_U8(selected + UNIT_FLAGS) & UNIT_HIDDEN)
 			refresh_quietly();
 		if (request_los_66bf4(object) && EF_U8(player + UNIT_NO_LOS_CHECK) == 0u)
@@ -86,12 +81,12 @@ static void select_radar_contact(ef_addr32 player)
 	}
 	if (g_target_unit != NO_ID && lookup_filtered_indexed_object(g_target_unit) != 0u &&
 	    g_info_range > MIN_LOCK_ALTITUDE) {
-		if (LOCK_AUDIBLE == 0u) {
+		if (g_radar_page_enabled == 0u) {
 			refresh_quietly();
-			LOCKABLE = 0;
+			g_tactical_cursor_lock = 0;
 		}
 		if (g_radar_jammed != 0u)
-			LOCKABLE = 0;
+			g_tactical_cursor_lock = 0;
 	}
 }
 
@@ -99,7 +94,7 @@ static void select_scene_node(uint8_t side)
 {
 	ef_addr32 node;
 
-	LOCKABLE = 0;
+	g_tactical_cursor_lock = 0;
 	if (g_radar_zoom_target != NO_ID && !history_contains_631fc((uint16_t)g_radar_zoom_target))
 		g_radar_zoom_target = 0xffffu;
 	if (g_radar_zoom_target != NO_ID) {
@@ -107,16 +102,16 @@ static void select_scene_node(uint8_t side)
 		if (node != 0u) {
 			g_tactical_selected_object = node;
 			if (within_unit_radius_66b74(node))
-				LOCKABLE = node;
+				g_tactical_cursor_lock = node;
 		} else {
 			g_tactical_selected_object = 0;
-			LOCKABLE = 0;
+			g_tactical_cursor_lock = 0;
 			g_radar_zoom_target = next_round_robin_record();
 		}
 	}
 	if (g_radar_zoom_target == NO_ID) {
 		g_tactical_selected_object = 0;
-		LOCKABLE = 0;
+		g_tactical_cursor_lock = 0;
 	}
 	drop_friendly_lock(side);
 }
@@ -135,7 +130,7 @@ void select_panel_target_66548(void)
 	    g_view_mode != 0x36u)
 		refresh_quietly();
 	g_tactical_selected_object = 0;
-	SHOWN_ID = 0xffu;
+	g_shown_target_unit = 0xffu;
 	select_cursor_mode_6697c();
 	EF_U16(player + UNIT_TARGET_SLOT) = 0xffu;
 
@@ -149,36 +144,36 @@ void select_panel_target_66548(void)
 		select_scene_node(side);
 		break;
 	case MODE_AIR:
-		LOCKABLE = 0;
+		g_tactical_cursor_lock = 0;
 		g_tactical_selected_object = g_seeker_target;
 		if (g_tactical_selected_object == g_seeker_lock)
-			LOCKABLE = g_seeker_lock;
+			g_tactical_cursor_lock = g_seeker_lock;
 		drop_friendly_lock(side);
 		break;
 	case MODE_ENTRY:
-		LOCKABLE = ENTRY_BLOCK;
+		g_tactical_cursor_lock = ENTRY_BLOCK;
 		break;
 	case MODE_GROUND:
-		LOCKABLE = 0;
+		g_tactical_cursor_lock = 0;
 		g_tactical_selected_object = 0;
 		pick_ground_target_65e10();
 		g_tactical_selected_object = g_tactical_target;
-		if (g_tactical_selected_object == GROUND_LOCKABLE)
-			LOCKABLE = GROUND_LOCKABLE;
+		if (g_tactical_selected_object == g_tactical_tracked)
+			g_tactical_cursor_lock = g_tactical_tracked;
 		drop_friendly_lock(side);
 		break;
 	case MODE_WAYPOINT:
 		g_tactical_selected_object = 0;
-		LOCKABLE = 0;
+		g_tactical_cursor_lock = 0;
 		if (g_last_panel_mode != MODE_WAYPOINT)
 			refresh_for_mode_65a50();
 		if (g_cockpit_tracked_unit != NO_ID) {
 			g_tactical_selected_object = lookup_filtered_indexed_object(g_cockpit_tracked_unit);
-			SHOWN_ID = (uint16_t)g_cockpit_tracked_unit;
+			g_shown_target_unit = (uint16_t)g_cockpit_tracked_unit;
 		}
 		break;
 	default:
-		LOCKABLE = 0;
+		g_tactical_cursor_lock = 0;
 		g_tactical_selected_object = 0;
 		break;
 	}

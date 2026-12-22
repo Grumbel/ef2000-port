@@ -276,7 +276,7 @@ void select_screen_35ab8(ef_addr32 widget)
 /* 0x35bb8, 78 bytes. */
 void copy_counts_35bb8(void)
 {
-    g_external_grid_count = EF_U8(0x001357b0u);
+    g_network_player_count = EF_U8(0x001357b0u);
     g_custom_player_mode = 1;
     if (g_frontend_connection_mode != 1)
         g_player_mission_target = EF_U8(0x001357aeu);
@@ -308,7 +308,7 @@ uint8_t any_accepts_37d3c(int16_t index)
     uint8_t result = (uint8_t)((uint8_t)point_near_player_37cdc((int32_t)index) != 0);
     if (g_network_game != 0) {
         uint8_t i;
-        for (i = 0; i < g_external_grid_count; ++i) {
+        for (i = 0; i < g_network_player_count; ++i) {
             if ((uint8_t)point_near_unit_37c64((int32_t)index, i) != 0)
                 result = 1;
         }
@@ -324,7 +324,7 @@ uint8_t all_accept_37e60(int16_t index)
         result = 0;
     if (g_network_game != 0) {
         uint8_t i;
-        for (i = 0; i < g_external_grid_count; ++i) {
+        for (i = 0; i < g_network_player_count; ++i) {
             if ((uint8_t)point_not_far_from_unit_37d88((int32_t)index, i) == 0)
                 result = 0;
         }

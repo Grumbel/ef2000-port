@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define RANGE EF_F64(0x001f70a0u)         /* range to the target */
 
 /* Object record fields. */
 #define OBJECT_ROLE 0x2au      /* byte, 0 or 2 may engage */
@@ -86,8 +85,8 @@ void update_object_mode_239ac(void)
         }
 
         role = EF_U8(g_current_object + OBJECT_ROLE);
-        if ((role == 0u || role == 2u) && EF_U8(g_current_object + OBJECT_MODE) == 0u && RANGE > 6000.0 &&
-            RANGE < 40000.0 && lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET)) != 0u &&
+        if ((role == 0u || role == 2u) && EF_U8(g_current_object + OBJECT_MODE) == 0u && g_ai_target_range > 6000.0 &&
+            g_ai_target_range < 40000.0 && lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET)) != 0u &&
             indexed_object_distance(g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET)) < 2000.0) {
             if (grid_byte(g_current_object, 0x1bu) != 0u && (uint16_t)half_word_9c960() % 2u == 0u) {
                 dispatch_event((uint16_t)half_word_9c960() % 2u == 0u ? 0x15u : 0x16u);
@@ -103,7 +102,7 @@ void update_object_mode_239ac(void)
 
     switch (EF_U8(g_current_object + OBJECT_MODE)) {
     case 0:
-        if (RANGE < 10000.0)
+        if (g_ai_target_range < 10000.0)
             set_indexed_object_mode(g_current_unit_index, 1u);
         break;
     case 1:
@@ -114,10 +113,10 @@ void update_object_mode_239ac(void)
             set_indexed_object_mode(g_current_unit_index, 0u);
             break;
         }
-        if (g_chase_turn_limit == 0.0)
+        if (g_ai_pitch_rate_limit == 0.0)
             break;
-        ratio = g_chase_forward_speed / g_chase_turn_limit;
-        if (RANGE < 6000.0 && ratio * -3.0 > EF_F64(g_current_object + OBJECT_ALTITUDE) - g_pursuit_ground_height) {
+        ratio = g_ai_speed / g_ai_pitch_rate_limit;
+        if (g_ai_target_range < 6000.0 && ratio * -3.0 > EF_F64(g_current_object + OBJECT_ALTITUDE) - g_ai_ground_ahead) {
             kind = grid_byte(g_current_object, 0x19u);
             if (object_kind_is_eligible(kind) != 0u && kind != 0x16u)
                 set_indexed_object_mode(g_current_unit_index, 2u);
@@ -126,10 +125,10 @@ void update_object_mode_239ac(void)
     case 2:
         if (leader_reached())
             set_indexed_object_mode(g_current_unit_index, 0u);
-        if (g_chase_turn_limit == 0.0)
+        if (g_ai_pitch_rate_limit == 0.0)
             break;
-        ratio = g_chase_forward_speed / g_chase_turn_limit;
-        if (ratio * 2.0 > g_pursuit_ground_height - EF_F64(g_current_object + OBJECT_ALTITUDE) || RANGE > 8000.0)
+        ratio = g_ai_speed / g_ai_pitch_rate_limit;
+        if (ratio * 2.0 > g_ai_ground_ahead - EF_F64(g_current_object + OBJECT_ALTITUDE) || g_ai_target_range > 8000.0)
             set_indexed_object_mode(g_current_unit_index, 0u);
         break;
     case 8:

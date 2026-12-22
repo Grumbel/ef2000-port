@@ -18,7 +18,7 @@ void update_mission_page_34f94(void)
     if (g_session_activity_flag != 0 && (guest_fn_a41dc_x() & 0xffu) == 1) {
         g_session_activity_flag = 0;
         g_network_service_clear_gate = 1;
-        g_socket_pending_ready = 1;
+        g_network_session_ready = 1;
         guest_fn_33630();
         g_session_state_byte = EF_U8(0x001357b0u);
         guest_fn_a42c4_x();
@@ -28,7 +28,7 @@ void update_mission_page_34f94(void)
         guest_fn_34f30_x();
         if (g_session_state_byte != (uint16_t)g_dialog_active_index_count)
             guest_fn_33630();
-        if (g_device_event_mode != 0) {
+        if (g_network_host != 0) {
             now = guest_callptr0_ret_x(g_clock_callback);
             if (now - EF_U32(0x0019f334u) > 0x32u) {
                 guest_fn_a3f0c_x();

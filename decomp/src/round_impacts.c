@@ -36,9 +36,6 @@
 
 /* The ground, or the deck of the carrier when one is in play. */
 #define GROUND_HEIGHT EF_U16(0x001a35fau)
-#define CARRIER_ACTIVE EF_U16(0x00425bc8u)
-#define CARRIER_HEIGHT EF_U16(0x00425bc2u)
-#define CARRIER_BASE EF_S16(0x00425baau)
 #define CARRIER_DECK EF_S16(0x00425bd0u)
 
 /* The terrain line query in progress. */
@@ -103,9 +100,9 @@ void update_round_impacts_888cc(void)
 	height = (int16_t)GROUND_HEIGHT;
 	hit = 0;
 	deck = 0;
-	if (CARRIER_ACTIVE != 0u && CARRIER_DECK > g_player_height) {
-		deck = CARRIER_BASE + CARRIER_DECK;
-		height = (int16_t)CARRIER_HEIGHT;
+	if ((uint16_t)g_cloud_layer_enabled != 0u && CARRIER_DECK > g_player_height) {
+		deck = g_cloud_layer_offset + CARRIER_DECK;
+		height = (int16_t)(uint16_t)g_cloud_layer_scenery;
 	}
 
 	for (round = EF_U32(g_object_list_head + ROUND_NEXT); round != g_object_list_end; round = EF_U32(round + ROUND_NEXT)) {

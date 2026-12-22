@@ -47,7 +47,7 @@ static void reset_parser_state(void)
 	EF_U32(0x00425b18u) = 0;
 	g_view_marker_enabled = 1;
 	EF_U32(0x0017d3c4u) = 0x10;
-	g_scene_gate_enabled = 0;
+	g_cloud_layer_enabled = 0;
 	EF_U16(0x00425ba6u) = 0;
 	g_palette_count = 0;
 	EF_U16(0x00425ba0u) = 0;

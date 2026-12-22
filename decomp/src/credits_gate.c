@@ -14,7 +14,7 @@ void gui_open_credits_37260(void)
 
     if (mode != 3u) {
         if (mode == 1u) {
-            if (g_socket_pending_ready != 0u)
+            if (g_network_session_ready != 0u)
                 set_pending_name_ac7a8(0x00183290u);
             else
                 g_frontend_pending_latch = 100u;

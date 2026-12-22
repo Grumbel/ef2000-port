@@ -17,7 +17,7 @@ void select_default_video_aca14(void)
 
     if (g_default_entry_override != 0u)
         return;
-    kind = g_default_entry_kind_state >> 24;
+    kind = g_pointer_motion_level >> 8;
     if (kind == 1u)
         name = 0x0018dc64u;
     else if (kind == 2u)

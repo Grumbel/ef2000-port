@@ -149,7 +149,7 @@ void initialize_campaign_5630(void)
     g_player_mission_group = 0;
     g_player_mission_flight = 0;
     select_chord_mode_5488();
-    g_tactical_action_enabled = 1;
+    g_flight_world_active = 1;
     g_sim_session_active = 1;
     g_sim_scenario_texture = 0;
     g_map_sprite_sheet = 0;

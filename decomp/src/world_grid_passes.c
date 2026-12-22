@@ -48,12 +48,12 @@ static void for_each_armed_unit(enum grid_unit_pass pass)
 }
 
 /* 0x8dd48, 339 bytes. Per-frame unit passes over the armed grid cells:
- * clear g_grid_event_pending, run 0x8d59c, then update_unit_pass_8d3d4, then
+ * clear g_player_link_checked, run 0x8d59c, then update_unit_pass_8d3d4, then
  * maybe_retarget_8d554 over every armed unit, and finally check the cell
  * triggers. */
 void run_grid_unit_passes_8dd48(void)
 {
-    g_grid_event_pending = 0;
+    g_player_link_checked = 0;
     for_each_armed_unit(FIRST_UNIT_PASS);
     for_each_armed_unit(SECOND_UNIT_PASS);
     for_each_armed_unit(RETARGET_UNIT_PASS);

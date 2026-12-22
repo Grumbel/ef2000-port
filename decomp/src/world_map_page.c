@@ -211,7 +211,7 @@ void draw_map_sites(uint8_t with_routes)
 
         if (with_routes != 0) {
             ef_addr32 link = resolve_link_pointer(
-                EF_S16(g_external_grid_base + (uint32_t)(i * SITE_ROW_SIZE) + SITE_LINK), 0);
+                EF_S16(g_ground_sites + (uint32_t)(i * SITE_ROW_SIZE) + SITE_LINK), 0);
 
             reset_spatial_slot_count();
             while (link != 0) {
@@ -224,7 +224,7 @@ void draw_map_sites(uint8_t with_routes)
             draw_spatial_route_26424(0, 0);
         }
 
-        site = g_external_grid_base + (uint32_t)(i * SITE_ROW_SIZE);
+        site = g_ground_sites + (uint32_t)(i * SITE_ROW_SIZE);
         colour = map_marker_colour(EF_U16(site + SITE_ID));
         x = (int16_t)((EF_S32(site + SITE_X) >> MAP_CELL_SHIFT) + MAP_LEFT);
         y = (int16_t)(MAP_CELLS - 1 - (EF_S32(site + SITE_Y) >> MAP_CELL_SHIFT));

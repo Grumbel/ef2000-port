@@ -27,7 +27,6 @@
 #define GROUP_MEMBER_COUNT 7
 #define WAYPOINT_SCALE 0x0018260du
 #define GROUND_CLEARANCE 0x00182615u
-#define CLAMP_TO_GROUND 0x00125847u
 #define OBJECT_ALTITUDE 0x177u
 
 static ef_addr32 group_record(int16_t group)
@@ -71,7 +70,7 @@ void place_group_members_2e184(int16_t group)
         EF_F64(group_record(group) + GROUP_HEADING) =
             atan2_b4620(waypoint[1] - EF_F64(group_record(group) + GROUP_POSITION + 8u),
                         waypoint[0] - EF_F64(group_record(group) + GROUP_POSITION));
-    if (EF_U8(CLAMP_TO_GROUND) != 0u) {
+    if (g_flight_world_active != 0u) {
         ground = lookup_scaled_cell_7b040(group_record(group) + GROUP_POSITION) +
                  EF_F64(GROUND_CLEARANCE);
         if (EF_F64(group_record(group) + GROUP_POSITION + 16u) > ground)

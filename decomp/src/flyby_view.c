@@ -7,7 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define VIEW_TARGET          EF_U32(0x002119e8u)  /* tracked position: x, y, z (24.8) */
 #define EYE                  0x0021443cu          /* x, y, z */
 #define VIEW_ANGLES          0x00127d3cu          /* heading, pitch, roll words */
 #define PITCH_DOWN           0x2bc
@@ -57,7 +56,7 @@ static void ease_offset(uint32_t axis, int32_t column, int32_t height)
 static void trail_target(void)
 {
 	int32_t matrix[9];
-	ef_addr32 target = VIEW_TARGET;
+	ef_addr32 target = g_flyby_target;
 	int32_t height;
 	uint32_t k;
 
@@ -80,7 +79,7 @@ static void trail_target(void)
 	g_scene_angle_saved_first = (uint16_t)angle_d13ac(ef_guest_address(matrix));
 	g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(ef_guest_address(matrix));
 
-	target = VIEW_TARGET;
+	target = g_flyby_target;
 	g_camera_ground_position[0] = (EF_S32(target) >> 8) + (g_eye_offset[0] >> 16);
 	g_camera_height = (EF_S32(target + 4u) >> 8) + (EF_S32(TRAIL_OFFSET + 4u) >> 16);
 	g_camera_ground_position[1] = (EF_S32(target + 8u) >> 8) + (EF_S32(TRAIL_OFFSET + 8u) >> 16);
@@ -104,7 +103,7 @@ static void trail_target(void)
  * ground metric) and pass the trail angles and the fine position on. */
 void update_flyby_view_95020(void)
 {
-	if (VIEW_TARGET == 0u)
+	if (g_flyby_target == 0u)
 		look_at_subject();
 	else
 		trail_target();

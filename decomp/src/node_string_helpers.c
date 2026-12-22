@@ -138,7 +138,7 @@ ef_addr32 allocate_weighted_node_records(ef_addr32 list_addr, ef_addr32 count_ad
         EF_U16(rec + 0x32) = 0xffff;
         EF_U16(rec + 0x34) = 0xffff;
     }
-    g_record_pool_active_count = 0;
+    g_combat_result_count = 0;
     g_record_pool_state_word = 0;
     return table;
 }

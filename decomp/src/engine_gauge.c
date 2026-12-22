@@ -110,7 +110,7 @@ void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, 
 			quad.xy[6] = (int16_t)(x + INNER_X(i - 1));
 			quad.xy[7] = (int16_t)(y + INNER_Y(i - 1));
 			render_index_stream_c4d43(ef_guest_address(&quad));
-			EF_U16(EDGE) = colour;
+			g_line_request.color = colour;
 			EF_U16(EDGE + 2u) = (uint16_t)(x + OUTER_X(i - 1));
 			EF_U16(EDGE + 4u) = (uint16_t)(y + OUTER_Y(i - 1));
 			EF_U16(EDGE + 6u) = (uint16_t)(x + OUTER_X(i));
@@ -197,7 +197,7 @@ static void draw_fuel_segments(int32_t x, int32_t y, int16_t fill, int large, in
             quad.xy[6] = (int16_t)(x + FUEL_INNER_POINT(i - 1, 0u));
             quad.xy[7] = (int16_t)(y + FUEL_INNER_POINT(i - 1, 2u));
             render_index_stream_c4d43(ef_guest_address(&quad));
-            EF_U16(EDGE) = colour;
+            g_line_request.color = colour;
             EF_S16(EDGE + 2u) = quad.xy[0];
             EF_S16(EDGE + 4u) = quad.xy[1];
             EF_S16(EDGE + 6u) = quad.xy[2];

@@ -82,7 +82,7 @@ uint8_t grid_is_current_or_external(int16_t cell)
         return 1;
     }
     if (g_network_game != 0) {
-        for (i = 0; i < g_external_grid_count; ++i) {
+        for (i = 0; i < g_network_player_count; ++i) {
             if (external_grid_link_matches(cell, (uint8_t)i) != 0) {
                 return 1;
             }
@@ -145,7 +145,7 @@ void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index)
             fabs(cell->position_a - x) > extent ||
             fabs(cell->position_b - y) > extent)
             continue;
-        group = ef_guest_memory_ptr(g_external_grid_base +
+        group = ef_guest_memory_ptr(g_ground_sites +
             (node->owner_packed >> 16) * (int32_t)sizeof(ef_external_grid_node));
         if (grid_event_matches((uint8_t)(cell->locator_packed >> 16), group->event_mode) == 0)
             continue;

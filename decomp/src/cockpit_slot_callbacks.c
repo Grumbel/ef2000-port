@@ -101,14 +101,14 @@ void select_runtime_slot_group(uint16_t group, int16_t page)
 void select_cockpit_stores_panel(void)
 {
     if (g_runtime_reinitializing_slots) {
-        g_cockpit_alert_enabled = 1;
+        g_radar_page_enabled = 1;
         *active_slot_flag() = 1;
         g_cockpit_stores_panel = 2;
         select_runtime_slot_group(1, 1);
         return;
     }
-    g_cockpit_alert_enabled = *active_slot_flag();
-    select_runtime_slot_group(g_cockpit_alert_enabled != 0, 1);
+    g_radar_page_enabled = *active_slot_flag();
+    select_runtime_slot_group(g_radar_page_enabled != 0, 1);
     g_cockpit_stores_panel = 2;
 }
 
@@ -372,11 +372,11 @@ void show_target_data(void)
 void select_sea_eagle(void)
 {
     if (g_runtime_reinitializing_slots) {
-        g_cockpit_alternate_geometry = 0;
+        g_radar_surface_mode = 0;
         *active_slot_flag() = 0;
         return;
     }
-    g_cockpit_alternate_geometry = *active_slot_flag();
+    g_radar_surface_mode = *active_slot_flag();
 }
 
 /* 0x13108. L/L-RAKETE: momentary air-to-air missile selection. */

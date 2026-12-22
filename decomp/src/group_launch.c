@@ -7,7 +7,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define CAMPAIGN_SAVE_KEPT   EF_U8(0x00125935u)  /* nonzero: keep the old config name */
 
 #define GROUP_LIST           0x00137960u  /* g_group_list_head */
 #define CAMPAIGN_LISTS       0x00137958u
@@ -95,7 +94,7 @@ void launch_group_mission_b1e0(void)
         build_marker_rects_f918(GROUP_LIST);
     }
     release_pointer_b1a10(CAMPAIGN_NODE_STORE);
-    EF_U32(CAMPAIGN_NODE_STORE) = allocate_weighted_node_records(CAMPAIGN_NODES, CAMPAIGN_NODE_COUNT);
+    g_combat_results = allocate_weighted_node_records(CAMPAIGN_NODES, CAMPAIGN_NODE_COUNT);
     clear_word_41eeda();
     refresh_all_widgets_a4c84();
     dump_lists_to_file_b3168(SAVE_NAME, GROUP_LIST, CAMPAIGN_NODES, CAMPAIGN_LISTS,
@@ -103,7 +102,7 @@ void launch_group_mission_b1e0(void)
                              (uint32_t)(int32_t)g_campaign_hour, (uint32_t)(int32_t)g_campaign_minute,
                              (uint32_t)(int32_t)g_campaign_orientation_kind);
     copy_last_token_abe44(SAVE_TOKEN);
-    if (CAMPAIGN_SAVE_KEPT == 0u) {
+    if (g_network_session_ready == 0u) {
         EF_U32(0x00125828u) = EF_U32(SAVE_NAME);
         EF_U32(0x0012582cu) = EF_U32(SAVE_NAME + 4u);
         EF_U32(0x00125830u) = EF_U32(SAVE_NAME + 8u);
@@ -120,7 +119,7 @@ void launch_group_mission_b1e0(void)
     g_campaign_target_refresh_mode = 0;
     g_route_target_slot = 0xffffu;
     g_campaign_map_filename[0] = 0;
-    g_tactical_action_enabled = 1;
+    g_flight_world_active = 1;
     g_sim_scenario_texture = 0;
     g_map_sprite_sheet = 0;
     if (g_war_events != 0u)

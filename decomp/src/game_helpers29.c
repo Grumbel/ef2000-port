@@ -29,7 +29,7 @@ void send_chat_line_56ccc(void)
     uint8_t packet[0x68];
     uint32_t i;
 
-    if (g_device_event_mode == 0)
+    if (g_network_host == 0)
         return;
     if (strlen_ds(0x001971b4u) == 0)
         return;

@@ -8,9 +8,9 @@
 /* 0x8f620, 0x23 bytes, five caller functions. All three stores are words. */
 void configure_scene_feature(int16_t index)
 {
-    g_render_feature_index = index;
-    g_render_feature_limit = 50;
-    g_render_feature_enabled = 1;
+    g_takeover_object = index;
+    g_takeover_timeout = 50;
+    g_takeover_pending = 1;
 }
 
 /* 0x8bf00, 0x1c bytes, two caller functions. The original sign-extends the
@@ -29,8 +29,8 @@ void set_secondary_object_byte(uint8_t value)
  * In the original, only AL is a return value. */
 uint8_t scene_gate_allows(int32_t value)
 {
-    if (g_scene_gate_enabled == 0) { return 1; }
-    int32_t target = g_scene_gate_target_packed >> 16;
+    if (g_cloud_layer_enabled == 0) { return 1; }
+    int32_t target = g_cloud_layer_height_packed >> 16;
     int32_t shifted = value >> 8;
     if (target < g_camera_height) {
         return (uint8_t)(shifted >= target);

@@ -21,7 +21,7 @@ int16_t g_excluded_object_index;
 ef_addr32 g_group_table;
 uint8_t g_network_game;
 uint8_t g_local_player;
-uint8_t g_external_grid_count;
+uint8_t g_network_player_count;
 int16_t g_active_group;
 
 static ef_world_grid_cell grid[8];
@@ -103,7 +103,7 @@ static void reset_fixture(void)
     g_group_table = GRID_ADDR;
     g_network_game = 0;
     g_local_player = 0x61;
-    g_external_grid_count = 0;
+    g_network_player_count = 0;
     g_active_group = -1;
     link_set_calls = link_position_calls = 0;
     last_link_cell = last_link_mode = -1;
@@ -191,7 +191,7 @@ static void test_current_or_external(void)
 
     reset_fixture();
     g_network_game = 1;
-    g_external_grid_count = 4;
+    g_network_player_count = 4;
     external_hit_at = 3;
     assert(grid_is_current_or_external(3) == 1);
     assert(external_calls == 3); /* short-circuits the external helper */

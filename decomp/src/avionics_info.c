@@ -94,7 +94,7 @@ void get_standard_info_6460(void)
     }
     g_info_altitude = displayed_altitude();
 
-    percent = (int16_t)(int32_t)truncate_9d72c(g_gauge_fraction * PERCENT_SCALE);
+    percent = (int16_t)(int32_t)truncate_9d72c(g_engine_power * PERCENT_SCALE);
     if (percent != 0)
         percent++;
     g_info_percent = percent;

@@ -17,7 +17,7 @@ void toggle_flag_8dcf4(int16_t unit)
     bit = (uint16_t)(EF_U16(record + 0x24u) >> 15);
     EF_U8(record + 0x26u) = (uint8_t)(EF_U8(record + 0x26u) & 0xfeu);
     EF_U16(record + 0x26u) = (uint16_t)(EF_U16(record + 0x26u) | bit);
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 1u) == 0) + 7u);
 }
 

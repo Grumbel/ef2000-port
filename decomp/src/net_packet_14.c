@@ -59,7 +59,7 @@ void net_packet_14_554b0(ef_addr32 data)
 			EF_U16(g_group_table + target * UNIT_STRIDE + 0x22) = EF_U16(data + 1);
 	} else if (side == 1) {
 		if (target != 0xff && g_map_row_count > EF_S16(data + 0x20))
-			EF_U8(g_external_grid_base + target * EXTERNAL_STRIDE + 1) = EF_U8(data + 1);
+			EF_U8(g_ground_sites + target * EXTERNAL_STRIDE + 1) = EF_U8(data + 1);
 	}
 
 	EF_U16(unit_record(data) + 0xb9) = EF_U16(data + 0x23);

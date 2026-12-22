@@ -80,7 +80,7 @@ void reset_menu_state_4738(void)
     g_map_sprite_sheet = 0;
     g_plane_window_redrawn = 0;
     g_player_mission_target = 0;
-    if (g_socket_pending_ready == 1) {
+    if (g_network_session_ready == 1) {
         guest_fn_ac7a8(0x0017f6dcu);
     } else {
         refresh_all_widgets_a4c84();

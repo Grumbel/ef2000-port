@@ -34,7 +34,7 @@ void update_flag_6b1c(void)
         EF_U8(0x001971b4u) = 0;
         return;
     }
-    if (g_device_event_mode == 0)
+    if (g_network_host == 0)
         EF_U8(0x001971b4u) = value;
 }
 

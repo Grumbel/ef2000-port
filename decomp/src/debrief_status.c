@@ -7,7 +7,6 @@
 
 #define DEBRIEF_SCREEN       0x00187c90u /* "debrief" */
 #define CUSTOM_PLAYER_NAMES  0x001a62f0u /* 17-byte names */
-#define MISSION_FAILED       0x00121ec0u /* byte */
 
 #define WIDGET_NUMBER        0x3fu /* text */
 #define WIDGET_Y             0x45u /* word */
@@ -23,10 +22,10 @@
 void show_debrief_status_7bc40(ef_addr32 widget)
 {
     char text[40];
-    int16_t home = 0;
+    int16_t losses = 0;
     int16_t kills = 0;
     int16_t percent = 0;
-    int16_t ready = 0;
+    int16_t additional = 0;
     int16_t missing = 0;
     int16_t member, player, score;
     ef_addr32 record = 0;
@@ -40,7 +39,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);
     if (g_custom_player_mode == 1) {
         resize_widget_a520c(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xc9, 0);
-        if ((int32_t)player <= (int32_t)g_external_grid_count - 1)
+        if ((int32_t)player <= (int32_t)g_network_player_count - 1)
             show_widget_a7588(find_widget_checked_a78bc(screen, 0x00187c9cu),
                               CUSTOM_PLAYER_NAMES + (uint32_t)((int32_t)player * 17));
         else
@@ -50,8 +49,8 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     }
 
     tally_unit_records_11560(0, (int16_t)g_sim_debrief_group, member, ef_guest_address(&kills),
-                             ef_guest_address(&home), ef_guest_address(&percent),
-                             ef_guest_address(&ready), ef_guest_address(&missing));
+                             ef_guest_address(&losses), ef_guest_address(&percent),
+                             ef_guest_address(&additional), ef_guest_address(&missing));
     if (member == 0)
         g_debrief_percent = (int16_t)percent;
     percent = g_debrief_percent;
@@ -68,7 +67,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
 
     if (record != 0 && (EF_U8(record) == 0 || EF_U8(record) == 1 || EF_U8(record) == 5)
         && (int16_t)EF_U16(g_current_mission + 4u) == 1)
-        score = EF_U8(MISSION_FAILED) != 0 ? 0 : (int16_t)EF_U8(record + 0x2bu);
+        score = g_tally_member_lost != 0 ? 0 : (int16_t)EF_U8(record + 0x2bu);
 
     screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);
     status = find_widget_checked_a78bc(screen, 0x00187ca4u); /* "status" */
@@ -79,7 +78,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     apply_to_widget_a75b4(screen, 0x00187cb4u, ef_guest_address(text)); /* "nenemy" */
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cbcu, (int32_t)percent); /* "%d%%" */
     apply_to_widget_a75b4(screen, 0x00187cc4u, ef_guest_address(text)); /* "destpercent" */
-    guest_sprintf_a4342(ef_guest_address(text), 0x00187cb0u, (int32_t)ready);
+    guest_sprintf_a4342(ef_guest_address(text), 0x00187cb0u, (int32_t)additional);
     apply_to_widget_a75b4(screen, 0x00187cd0u, ef_guest_address(text)); /* "additional" */
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cbcu, (int32_t)score);
     apply_to_widget_a75b4(screen, 0x00187cdcu, ef_guest_address(text)); /* "overall" */

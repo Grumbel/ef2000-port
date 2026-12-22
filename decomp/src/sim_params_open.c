@@ -75,9 +75,9 @@ void open_simulator_parameters_7c770(void)
     }
     EF_U32(lookup_key_a7ec4(0x00187ee0u)) = g_marker_selection_value;
     if (widget_checked(dialog, 0x00187ee8u))
-        g_mission_difficulty = 0;
+        g_detail_level = 0;
     if (widget_checked(dialog, 0x00187eecu))
-        g_mission_difficulty = 2;
+        g_detail_level = 2;
     copy_last_token_abe44((uint16_t)g_training_mission_flag != 0 ? 0x00187ef4u : 0x00187efcu);
     g_frontend_connection_mode = 2;
     g_player_mission_group = 0;
@@ -90,7 +90,7 @@ void open_simulator_parameters_7c770(void)
     g_sim_session_active = 0;
     if (widget_checked(dialog, 0x00187f10u))
         g_sim_session_active = 1;
-    if (g_socket_pending_ready == 1) {
+    if (g_network_session_ready == 1) {
         g_plane_window_redrawn = 0;
         set_pending_name_ac7a8(0x00187f1cu);
         return;

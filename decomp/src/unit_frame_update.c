@@ -18,10 +18,7 @@
 #define GAME_MODE_CAMPAIGN 1u
 #define PILOT_NAME 0x00125828u
 #define DEFAULT_PILOT 0x0018a8e8u
-#define MISSION_STEP EF_U8(0x00196fe8u)
 #define MISSION_PHASE_END 5u
-#define MISSION_OVER EF_U16(0x00126516u)
-#define HARD_TARGETS EF_U8(0x001357c8u)
 #define SCENE_ALL 0xff
 
 /* Runtime control words marking the phases of the update. */
@@ -101,24 +98,24 @@ static void end_player_mission(void)
 	if (g_network_game != 0u) {
 		configure_scene_feature(SCENE_ALL);
 		g_aid_filter = MISSION_PHASE_END;
-		MISSION_OVER = 1u;
-		MISSION_STEP = 0;
+		g_player_lost = 1u;
+		g_aid_active = 0;
 		start_mission_step_1b70();
 		return;
 	}
 	if (g_campaign_ended != 0u)
 		return;
 	if (g_frontend_connection_mode == GAME_MODE_CAMPAIGN && guest_strcmp(PILOT_NAME, DEFAULT_PILOT) != 0) {
-		MISSION_OVER = 1u;
+		g_player_lost = 1u;
 		g_flight_finished = 1u;
 		return;
 	}
 	g_aid_filter = MISSION_PHASE_END;
-	MISSION_STEP = 0;
+	g_aid_active = 0;
 	start_mission_step_1b70();
 	if (g_flight_finished == 0u)
 		run_flight_menu_19a80();
-	MISSION_OVER = 1u;
+	g_player_lost = 1u;
 }
 
 /* A dying unit whose timer ran out becomes dead and leaves its flight. */
@@ -178,7 +175,7 @@ void update_unit_frame_8d59c(int16_t index)
 	store_runtime_control_word(PHASE_FLAGS);
 	if (g_network_game != 0u && (EF_U8(unit + UNIT_FLAGS2) & FLAGS2_HOSTILE) != 0u &&
 	    EF_U16(unit + UNIT_SIDE) != g_local_player && EF_S16(unit + UNIT_SIDE) != SIDE_NEUTRAL &&
-	    (HARD_TARGETS == 0u || EF_S16(unit + UNIT_SIDE) != SIDE_NONE)) {
+	    (g_network_host == 0u || EF_S16(unit + UNIT_SIDE) != SIDE_NONE)) {
 		if (EF_U16(unit + UNIT_ALERT) == 0u)
 			EF_U16(unit + UNIT_ALERT) = ALERT_FRAMES;
 		fire_object_slot_2a1fc(index, FIRE_ALERT, 0u);

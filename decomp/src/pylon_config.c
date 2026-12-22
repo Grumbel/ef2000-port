@@ -12,7 +12,6 @@
 #define PYLON_RECORDS 0x001f6eacu /* 20 x {uint8_t store; uint16_t loaded} */
 #define PYLON_RECORD_SIZE 3u
 #define STORE_NAME_TABLE 0x001335a0u
-#define CUSTOM_LOADOUT 0x00125935u
 #define MISSION_NAME 0x00125828u
 #define GROUP_LIST 0x00137960u
 #define CUSTOM_CFG_TEXT 0x00186284u
@@ -65,7 +64,7 @@ void load_pylon_config_69094(ef_addr32 name)
                                          (uint32_t)i + AIRCRAFT_STORES));
         return;
     }
-    if (EF_U8(CUSTOM_LOADOUT) != 0u && guest_strcmp(MISSION_NAME, CUSTOM_CFG_TEXT) == 0) {
+    if (g_network_session_ready != 0u && guest_strcmp(MISSION_NAME, CUSTOM_CFG_TEXT) == 0) {
         set_handler_9854c();
         load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&header), 0x00137958u,
                             0x001f6f34u, 0x001f6f30u, 0x001f6f32u, 0x001f6f36u, CUSTOM_CFG_TEXT);

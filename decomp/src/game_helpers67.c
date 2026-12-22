@@ -38,7 +38,7 @@ void select_cursor_mode_6697c(void)
     if (obj == 0)
         return;
     slot = EF_S32(obj + 0x1d4u) >> 24;
-    g_cockpit_alternate_geometry = 0;
+    g_radar_surface_mode = 0;
     kind = (int16_t)(int8_t)EF_U8(obj + (uint32_t)slot * 3u + 0x19bu);
     switch (g_cockpit_mode) {
     case 3:
@@ -66,7 +66,7 @@ void select_cursor_mode_6697c(void)
                 g_tactical_panel_mode = 4;
         } else if ((uint16_t)kind == 8) {
             g_tactical_panel_mode = 2;
-            g_cockpit_alternate_geometry = 1;
+            g_radar_surface_mode = 1;
         } else if ((uint16_t)kind < 10) {
             g_tactical_panel_mode = 9;
         } else if ((uint16_t)kind == 0xa || (uint16_t)kind == 0xb || (uint16_t)kind == 0x1c) {

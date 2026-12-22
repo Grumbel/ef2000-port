@@ -82,8 +82,8 @@ void alloc_record_table_372d4(int16_t count)
     uint32_t bytes = (uint32_t)total * 0x45u;
 
     EF_U32(0x001a14f4u) = (uint32_t)total;
-    g_external_grid_base = call_allocator_12dd9c(bytes, 0);
-    guest_fn_b3fb0(g_external_grid_base, 0, bytes);
+    g_ground_sites = call_allocator_12dd9c(bytes, 0);
+    guest_fn_b3fb0(g_ground_sites, 0, bytes);
     g_map_row_count = 0;
 }
 

@@ -51,7 +51,7 @@ void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d)
     g_page_point_word_offsets[1] = c;
     g_active_page_point_data = layout;
     g_page_point_word_offsets[2] = d;
-    if (g_page_value_updates_enabled == 0)
+    if (g_animation_step_due == 0)
         return;
     if ((EF_U8(layout + 5u) & 1u) != 0) {
         for (column = 0; column < (int32_t)EF_U8(g_active_page_point_data + 1u); column++) {

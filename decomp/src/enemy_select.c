@@ -16,7 +16,6 @@
 #define FULL_ARMAMENT_TEXT   0x00131eebu
 #define MEDIUM_ALTITUDE_TEXT 0x00131f0bu
 #define CUSTOM_PENDING_A     EF_U8(0x001f9004u)
-#define CUSTOM_PENDING_B     EF_U8(0x001f9008u)
 #define SLOTS                5
 
 /* Activate the widget named NAME. */
@@ -46,7 +45,7 @@ void finish_enemy_selection_7ccdc(void)
 	ef_addr32 dialog, entry;
 	int16_t i;
 
-	g_page_value_updates_enabled = 1;
+	g_animation_step_due = 1;
 	if (g_custom_player_mode == 1u)
 		activate_named(0x00187f74u);                          /* "network" */
 	if (g_sim_replay_window_open != 0u)
@@ -96,6 +95,6 @@ void finish_enemy_selection_7ccdc(void)
 		g_custom_slot_count[0] = (uint8_t)g_tactical_lookup_count;
 	simNextFlight(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00188034u), 0x00187fc8u)); /* "Custom", "slot1" */
 	memcpy(g_config_file_name, "custom.cfg", 11);
-	CUSTOM_PENDING_B = 0;
+	g_sim_encounter = 0;
 	CUSTOM_PENDING_A = 0;
 }

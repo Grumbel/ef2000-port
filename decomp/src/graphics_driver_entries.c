@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define CLIP_RECT          0x000fd518u /* ESI = x0,y0,x1,y1 words, carry when fully clipped */
 #define DRAW_SIX_RECT      0x0010d188u /* ESI = clipped rectangle */
@@ -16,7 +17,7 @@
 void renderer_viewport_five_c8ccc(uint16_t a, uint16_t b, uint16_t c,
                                  uint16_t d, uint16_t e)
 {
-    EF_U16(FIVE_RECT) = e;
+    g_line_request.color = e;
     EF_U16(FIVE_RECT + 2u) = d;
     EF_U16(FIVE_RECT + 4u) = c;
     EF_U16(FIVE_RECT + 6u) = b;

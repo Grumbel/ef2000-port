@@ -11,7 +11,6 @@
 
 #define VIEW_Y(row) EF_S16(0x00128176u + (row)) /* word +6 of the 15-byte view entry */
 
-#define TEXT_COLOUR EF_U8(0x00128148u)
 
 #define MISSION_TIME 0x0019721cu        /* dword, seconds; shown when positive */
 #define COCKPIT_ATTACK 6u
@@ -55,12 +54,12 @@ static int32_t sy(int32_t y)
 
 static void draw_line(int32_t y1, int32_t x1, int32_t y2, int32_t x2)
 {
-	renderer_viewport_five_c8ccc((uint16_t)sy(y1), (uint16_t)sx(x1), (uint16_t)sy(y2), (uint16_t)sx(x2), TEXT_COLOUR);
+	renderer_viewport_five_c8ccc((uint16_t)sy(y1), (uint16_t)sx(x1), (uint16_t)sy(y2), (uint16_t)sx(x2), g_hud_colour);
 }
 
 static void draw_letter(int32_t x, int16_t y, ef_addr32 text)
 {
-	draw_formatted_text_mode_48bb0(TEXT_COLOUR, (uint8_t)(1u - g_tactical_display_mode), (int16_t)sx(x), (int16_t)sy(y), text);
+	draw_formatted_text_mode_48bb0(g_hud_colour, (uint8_t)(1u - g_tactical_display_mode), (int16_t)sx(x), (int16_t)sy(y), text);
 }
 
 /* 0x59adc, 1222 bytes. Draw the readout below the selected unit label:

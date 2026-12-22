@@ -42,7 +42,7 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
 
     if (record == 0 || (EF_U8(record + 0x30u) & 2u) != 0)
         return;
-    if (g_tactical_action_enabled != 0) {
+    if (g_flight_world_active != 0) {
         open_entry_cd150((int32_t)EF_U32(record + 0x1eu) >> 16);
         if (guest_fn_cd2e8_ret((int32_t)kind) == 0) {
             local = (int16_t)cursor_table_word();

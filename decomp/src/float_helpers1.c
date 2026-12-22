@@ -148,7 +148,7 @@ uint8_t record_close_and_active_2dc84(int16_t index)
 double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index)
 {
     double pair[2];
-    ef_addr32 entry = g_external_grid_base + (uint32_t)(int32_t)index * 69u;
+    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
     double scale = EF_F64(0x001833a8u);
 
     pair[0] = (double)EF_S32(entry + 0xfu) * scale;

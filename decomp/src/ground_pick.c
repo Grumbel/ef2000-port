@@ -9,8 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define TARGET_EXTRA 0x001a8224u
-#define SQUADRON_TABLE 0x001a14f8u
 #define SQUADRON_STRIDE 0x45u
 #define SQUADRON_EVENT 0x1du
 #define SQUADRON_MEMBERS 0x28u
@@ -39,7 +37,7 @@ static uint32_t node_visible(ef_addr32 node)
 
 static void clear_targets(void)
 {
-    EF_U32(TARGET_EXTRA) = 0u;
+    g_tactical_tracked = 0u;
     g_ground_target_candidate = 0u;
     g_tactical_target = 0u;
 }
@@ -82,12 +80,12 @@ void pick_ground_target_65e10(void)
         if (grid_event_matches(
                 EF_U8(g_group_table + (int32_t)EF_S16(object + OBJECT_GROUP) * GROUP_STRIDE +
                       GROUP_EVENT),
-                EF_U8(EF_U32(SQUADRON_TABLE) + id * SQUADRON_STRIDE + SQUADRON_EVENT)) == 0u)
+                EF_U8(g_ground_sites + id * SQUADRON_STRIDE + SQUADRON_EVENT)) == 0u)
             continue;
         if (scaled_pair_distance_37bc8(object + OBJECT_POINT, (int16_t)id) > EF_F64(PICK_RANGE))
             continue;
         for (member = 0; member < SQUADRON_MEMBER_COUNT; member++) {
-            squadron = EF_U32(SQUADRON_TABLE) + id * SQUADRON_STRIDE + (uint32_t)member * 2u;
+            squadron = g_ground_sites + id * SQUADRON_STRIDE + (uint32_t)member * 2u;
             if (EF_S16(squadron + SQUADRON_MEMBERS) == 0)
                 continue;
             node = lookup_scene_node(EF_S16(squadron + SQUADRON_MEMBERS));

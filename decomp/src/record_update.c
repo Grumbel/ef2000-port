@@ -16,8 +16,8 @@ void update_records_9a624(void)
     uint16_t total;
     uint16_t term;
 
-    while ((int32_t)(int16_t)index < (int32_t)g_record_pool_active_count) {
-        rec = g_active_record_pool
+    while ((int32_t)(int16_t)index < (int32_t)g_combat_result_count) {
+        rec = g_combat_results
             + (uint32_t)(int32_t)(int16_t)index * 54u;
         if ((EF_S32(rec + 10u) >> 16) == 1) {
             classification = classify_target_flags_9a6fc(rec);

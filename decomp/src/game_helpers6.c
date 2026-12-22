@@ -195,7 +195,7 @@ void activate_8965c(ef_addr32 object)
     g_ui_active_record_scan_latch = 1;
     g_preview_approach_phase = 0;
     EF_U8(object + 0x58u) = 1;
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S16(object + 0x2eu), 3);
     step_flight_object_8a318(object);
 }
@@ -210,7 +210,7 @@ void activate_89990(ef_addr32 object)
     kind = EF_U8(object + 0x18u);
     if (kind == 5 || kind == 8)
         EF_U8(object + 0x58u) = 0;
-    if (g_tactical_action_enabled != 0)
+    if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S16(object + 0x2eu), 3);
     step_flight_object_8a318(object);
 }

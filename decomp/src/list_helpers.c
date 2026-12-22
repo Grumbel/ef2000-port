@@ -308,7 +308,7 @@ void release_pointer_b1a10(ef_addr32 slot)
         guest_fn_cc768(EF_U32(slot));
     EF_U32(slot) = 0;
     EF_U32(0x001379a8u) = 0;
-    g_record_pool_active_count = 0;
+    g_combat_result_count = 0;
 }
 
 /* 0xb1a3c, 42 bytes. As 0xb1a10, clearing the dwords 0x1379ac and 0x1379b4. */

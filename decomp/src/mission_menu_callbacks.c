@@ -59,7 +59,7 @@ void mp_miss_plan_task_50750(void)
     uint8_t task = EF_U8(0x1a553au);
 
     g_map_markers_changed = 1u;
-    g_target_list_changed = 1u;
+    g_planner_map_changed = 1u;
     EF_U8(0x1a553au) = task == 0u;
 }
 

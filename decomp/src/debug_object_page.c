@@ -11,7 +11,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define VIEW_PLAYER_UNIT EF_S16(0x001a8236u)  /* view kind 0x2d */
 #define INDICATOR        0x001a3148u           /* double */
 
 #define FLIGHT_SIZE      0xca
@@ -68,7 +67,7 @@ static ef_addr32 viewed_unit(void)
 	if (g_view_mode == 0x3e)
 		unit = lookup_filtered_indexed_object(g_view_target_unit);
 	if (g_view_mode == 0x2d)
-		unit = lookup_filtered_indexed_object(VIEW_PLAYER_UNIT);
+		unit = lookup_filtered_indexed_object(g_shown_target_unit);
 	flight = g_active_group;
 	if (flight != 0xff && g_view_mode == 0x2b)
 		unit = lookup_filtered_indexed_object(INT_AT(g_group_table + (uint32_t)(flight * FLIGHT_SIZE),

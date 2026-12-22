@@ -115,7 +115,7 @@ void send_marker_word_packet_33(void)
  * of word 0x1a662e. The shift count is masked to five bits as by SHL. */
 void clear_flag_bit_1a662e(ef_addr32 record)
 {
-    if (g_device_event_mode != 0) {
+    if (g_network_host != 0) {
         uint32_t bit = 1u << (EF_U8(record + 1u) & 31u);
         EF_U16(0x001a662eu) = (uint16_t)(EF_U16(0x001a662eu) & ~bit);
     }

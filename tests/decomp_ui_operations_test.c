@@ -9,7 +9,7 @@
 
 static uint8_t memory[0x240000];
 uint16_t g_tactical_cross_radius;
-uint8_t g_tactical_display_mode, g_tactical_marker_code;
+uint8_t g_tactical_display_mode, g_hud_colour;
 uint32_t g_ui_composite_arg_d, g_ui_composite_arg_b, g_ui_composite_arg_c;
 
 static unsigned emits, postprocesses, lines, template_lookups, composites;
@@ -145,7 +145,7 @@ static void test_cross(void)
 {
     g_tactical_cross_radius = 3;
     g_tactical_display_mode = 1;
-    g_tactical_marker_code = 0xe1;
+    g_hud_colour = 0xe1;
     draw_tactical_cross(12, -9);
     assert(lines == 2);
     assert(last_line[0].y1 == -9 && last_line[0].x1 == 22);

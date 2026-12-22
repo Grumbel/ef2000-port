@@ -201,7 +201,7 @@ void apply_owner_summary_56af4(ef_addr32 message)
         owner = (int16_t)EF_U16(message + 1u);
         EF_U8(0x001a63a8u + (uint32_t)owner) = (uint8_t)(EF_U8(message + 0x1cu) * 0xf4u);
     }
-    if (g_device_event_mode != 0)
+    if (g_network_host != 0)
         g_scoreboard_cooldown = 0xc8;
 }
 

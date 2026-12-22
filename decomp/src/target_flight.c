@@ -295,7 +295,7 @@ static void limit_target_route_range(double limit)
 
 static void update_target_route_pitch(void)
 {
-    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_route_along_track);
+    update_camera_pitch_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);
 }
 
 static void probe_target_route_slot(const double point[3], int16_t kind,
@@ -324,28 +324,28 @@ static void approach_target_step(const double point[3], double distance, uint8_t
 
     if (!(fabs(distance) > 100.0)) {
         advance_target_step();
-        g_chase_heading = g_chase_heading_reference;
+        g_ai_heading_target = g_ai_heading;
         update_target_route_pitch();
     } else {
         x = point[0] - target_route_object()->position[0];
         y = point[1] - target_route_object()->position[1];
-        g_chase_heading = atan2_b4620(y, x);
+        g_ai_heading_target = atan2_b4620(y, x);
         altitude = target_route_object()->position[2] - point[2];
         pitch = atan2_b4620(altitude, distance);
 
         if (target_route_object()->position[2] >= -70.0 || distance >= 2500.0) {
             if (target_route_object()->position[2] > -50.0)
-                g_chase_heading = g_chase_heading_reference;
+                g_ai_heading_target = g_ai_heading;
             update_target_route_pitch();
-        } else if (g_chase_forward_speed * 36.0 / g_pursuit_prediction_divisor *
+        } else if (g_ai_speed * 36.0 / g_pursuit_prediction_divisor *
                    sin_b45ac(target_route_object()->minimum_pitch) +
-                   (g_pursuit_ground_height - 30.0) >= target_route_object()->position[2]) {
+                   (g_ai_ground_ahead - 30.0) >= target_route_object()->position[2]) {
             object_fire_request_298f0(g_current_unit_index, mode);
-            g_chase_shake = 5.0;
+            g_ai_turn_gain = 5.0;
             update_chase_bank_6ef74(pitch, 2.5, 1.3);
         } else {
-            g_chase_bank_angle = g_chase_turn_limit;
-            g_chase_bank_target = 0.0;
+            g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
+            g_ai_bank_target = 0.0;
             advance_target_step();
         }
     }
@@ -386,7 +386,7 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
     uint8_t feature, unit_class;
     int selected_mode;
 
-    if (g_chase_forward_speed < 1.0)
+    if (g_ai_speed < 1.0)
         return;
 
     aim[0] = point[0];
@@ -413,11 +413,11 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
     aim[1] += (step->y * cosine + step->x * sine) * scale;
     x = aim[0] - target_route_object()->position[0];
     y = aim[1] - target_route_object()->position[1];
-    g_chase_heading = atan2_b4620(y, x);
-    g_route_along_track = distance_2d_b415c(target_route_position(), FLIGHT_ADDRESS(aim));
+    g_ai_heading_target = atan2_b4620(y, x);
+    g_ai_target_range = distance_2d_b415c(target_route_position(), FLIGHT_ADDRESS(aim));
     step_range = distance_2d_b415c(target_route_position(), FLIGHT_ADDRESS(aim)) * 0.001;
-    g_speed_demand = g_chase_grid_distance;
-    g_target_route_height = step->z * scale + point[2];
+    g_speed_demand = g_ai_cruise_speed;
+    g_ai_height_target = step->z * scale + point[2];
 
     if (step->kind > 1) {
         update_camera_pitch_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
@@ -430,11 +430,11 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
         y = point[1] - target_route_object()->position[1];
         if (distance > 0.0) {
             if (target_route_class() == 11)
-                g_chase_heading = atan2_b4620(y, x);
+                g_ai_heading_target = atan2_b4620(y, x);
             else
-                g_chase_heading = wrap_angle_b42f0(atan2_b4620(cosine * y - sine * x,
+                g_ai_heading_target = wrap_angle_b42f0(atan2_b4620(cosine * y - sine * x,
                                                              2500.0) + course);
-            g_route_along_track = 180.0;
+            g_ai_target_range = 180.0;
         }
 
         switch (mode) {
@@ -456,14 +456,14 @@ void follow_target_flight_6f758(ef_addr32 address, uint8_t mode, double heading)
         default:
             if (mode >= 6 && mode <= 8 && !(fabs(distance) >= 500.0)) {
                 advance_target_step();
-                g_chase_heading = g_chase_heading_reference;
-                g_target_route_height = point[2] - 200.0;
+                g_ai_heading_target = g_ai_heading;
+                g_ai_height_target = point[2] - 200.0;
             }
             fired = object_fire_request_298f0(g_current_unit_index, mode);
             update_target_route_pitch();
             break;
         }
-        g_route_along_track = g_target_route_range;
+        g_ai_target_range = g_target_route_range;
     }
 
     if (target_route_object()->target_route_step != 0) {

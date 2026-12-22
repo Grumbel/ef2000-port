@@ -30,7 +30,7 @@ void initialize_network_service_window_3396c(ef_addr32 root)
         show_widget_a7588(first, ef_guest_address(placeholder));
         show_widget_a7588(second, ef_guest_address(placeholder));
     }
-    if (g_device_event_mode != 0) {
+    if (g_network_host != 0) {
         index = 0;
         for (;;) {
             source = EF_U32(name + offsetof(ef_widget_link, text)) +
@@ -51,7 +51,7 @@ void initialize_network_service_window_3396c(ef_addr32 root)
         move_widget_a74bc(second, 0x116, 0x10);
         move_widget_a74bc(first, 0, 0);
     }
-    if (g_device_event_mode == 0 && g_session_activity_flag == 0 &&
+    if (g_network_host == 0 && g_session_activity_flag == 0 &&
         g_network_service_clear_gate == 0) {
         show_widget_a7588(second, ef_guest_address(placeholder));
         show_widget_a7588(first, ef_guest_address(placeholder));

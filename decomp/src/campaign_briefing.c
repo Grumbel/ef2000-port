@@ -9,7 +9,6 @@
 
 #define GROUP_LIST 0x00137960u      /* first group node, next at +4 */
 #define MISSION_NAME 0x00125828u
-#define REMOTE_PLAYER 0x001357c8u   /* byte */
 #define FLIGHT_SIZE 0x7cu
 #define TARGET_SIZE 21u
 
@@ -39,7 +38,7 @@ void show_campaign_briefing_357ec(ef_addr32 root)
 
     if (g_reference_copy_mode == 1u)
         mirror_reference_state();
-    if (EF_U8(REMOTE_PLAYER) == 0u) {
+    if (g_network_host == 0u) {
         load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&loaded[0]), 0x00137958u,
                             ef_guest_address(&loaded[1]), ef_guest_address(&loaded[2]),
                             ef_guest_address(&loaded[3]), ef_guest_address(&loaded[4]), MISSION_NAME);

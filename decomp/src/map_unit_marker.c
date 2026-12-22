@@ -58,7 +58,7 @@ void draw_map_unit_41998(int16_t unit)
 		heading = (int16_t)(heading - 0x7fff);
 
 	if (!(EF_F64(rec + UNIT_VISIBILITY) > VISIBLE_MIN)
-	    && unit != g_adjacency_selected_value)
+	    && unit != g_selected_flight)
 		return;
 
 	switch (EF_S16(rec + UNIT_SIDE)) {
@@ -82,7 +82,7 @@ void draw_map_unit_41998(int16_t unit)
 		color = 1;
 	guest_fn_4110c(color, symbol, x, y, (uint32_t)(int32_t)heading);
 
-	if (unit == g_adjacency_selected_value) {
+	if (unit == g_selected_flight) {
 		color = guest_strcmp(PREVIEW_NAME, MAP_PICTURE_NAME) != 0 ? 0 : 0xf;
 		guest_fn_c9cac(color, x, y, HIGHLIGHT_SIZE, HIGHLIGHT_SIZE);
 	}

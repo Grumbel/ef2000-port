@@ -21,7 +21,6 @@
 #define CLASS_SECOND         2u
 #define CLASS_HIDDEN         4u
 
-#define VIEW_MODE            EF_U8(0x001a81e2u)  /* 1: plain rotation; nonzero: debug range check */
 #define DEBUG_TEXT_Y         EF_S16(0x001a81c6u)
 
 #define ROLL_ANGLES          0x00128278u  /* 4-byte records, angle word first */
@@ -80,7 +79,7 @@ void collect_view_contacts_62b84(void)
             (int32_t)g_cockpit_range_squared)
             continue;
 
-        if (VIEW_MODE == 1u) {
+        if (g_radar_surface_mode == 1u) {
             rotate_vector_6456c(ef_guest_address(rel));
             view[0] = rel[0];
             view[1] = rel[1];
@@ -97,7 +96,7 @@ void collect_view_contacts_62b84(void)
         }
         second = TYPE_CLASS(EF_U8(object + OBJECT_TYPE)) == CLASS_SECOND;
 
-        if (VIEW_MODE != 0u && ((int32_t)abs_a28f2(view[0]) > (int32_t)g_cockpit_range || (int32_t)abs_a28f2(view[1]) > (int32_t)g_cockpit_range ||
+        if (g_radar_surface_mode != 0u && ((int32_t)abs_a28f2(view[0]) > (int32_t)g_cockpit_range || (int32_t)abs_a28f2(view[1]) > (int32_t)g_cockpit_range ||
                                 (int32_t)abs_a28f2(view[2]) > (int32_t)g_cockpit_range)) {
             report_far_contact(view);
             continue;
@@ -301,7 +300,6 @@ void rank_air_contacts_633ac(void)
 #define NO_FLIGHT            0xff
 #define FLIGHT_NEAR          0x5a870
 
-#define LOCKED_OBJECT        EF_U32(0x001a8210u)
 #define HOSTILE_CONTACTS     EF_U16(0x001a81ceu)
 #define VIEW_MATRIX          0x001a5bc0u  /* 3x3 int32, 1.15 fixed point */
 
@@ -378,7 +376,7 @@ static void add_unit_contact(ef_addr32 unit, const int32_t *view)
     EF_U8(record + CONTACT_FLAGS) = unit == g_tactical_selected_object;
     if (EF_U32(unit + UNIT_TARGET) != 0u)
         EF_U8(record + CONTACT_FLAGS) = (uint8_t)((unit == g_tactical_selected_object) | CONTACT_ATTACKING);
-    if (unit == g_tactical_selected_object && g_tactical_selected_object == LOCKED_OBJECT)
+    if (unit == g_tactical_selected_object && g_tactical_selected_object == g_tactical_cursor_lock)
         EF_U8(record + CONTACT_FLAGS) |= CONTACT_LOCKED;
     if (g_watched_side == EF_U16(flight_record(EF_S16(unit + UNIT_FLIGHT)) + FLIGHT_SIDE))
         EF_U8(record + CONTACT_FRIENDLY) = (int16_t)g_watched_side != SIDE_NEUTRAL;

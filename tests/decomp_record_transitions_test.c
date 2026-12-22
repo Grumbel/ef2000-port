@@ -8,13 +8,13 @@
 #include <string.h>
 
 static uint8_t memory[0x230000];
-uint8_t g_tactical_display_mode, g_tactical_marker_code;
+uint8_t g_tactical_display_mode, g_hud_colour;
 int16_t g_tactical_coordinate_offset_x, g_tactical_coordinate_offset_y;
 uint32_t g_position_bin_packed;
-uint8_t g_tactical_action_enabled;
+uint8_t g_flight_world_active;
 ef_addr32 g_ui_record_head, g_ui_record_anchor, g_ui_record_end, g_ui_record_cursor;
 uint16_t g_ui_record_pool_count;
-uint32_t g_ui_record_pool_pointer;
+uint32_t g_flyby_target;
 
 static uint32_t last_draw_mode, last_draw_aux;
 static int32_t last_draw_x, last_draw_y, last_draw_result;
@@ -116,7 +116,7 @@ static void test_tactical_display(void)
 {
     g_tactical_coordinate_offset_x = 7;
     g_tactical_coordinate_offset_y = -4;
-    g_tactical_marker_code = 0x31;
+    g_hud_colour = 0x31;
     g_tactical_display_mode = 1;
     draw_tactical_coordinates(-3, 4, 0x11223344);
     assert(draw_calls == 1 && last_draw_mark == 0x31);
@@ -149,10 +149,10 @@ static void test_position_and_action(void)
 
     put32(0x20000 + 0x12, 0);
     put32(0x20000 + 0x1e, 0xffff0000u);
-    g_tactical_action_enabled = 0;
+    g_flight_world_active = 0;
     report_tactical_object_action(0x20000);
     assert(notify_calls == 0);
-    g_tactical_action_enabled = 1;
+    g_flight_world_active = 1;
     report_tactical_object_action(0x20000);
     assert(notify_calls == 1 && last_event_index == -1 && last_event_code == 0x26);
     put32(0x20000 + 0x12, 0x21000);
@@ -206,10 +206,10 @@ static void test_ui_ring_and_pool(void)
     assert(memory[0x30100 + 0x51] == 0xc3 && memory[0x30100 + 0x52] == 0xa2);
 
     g_ui_record_pool_count = 17;
-    g_ui_record_pool_pointer = 0x30000;
+    g_flyby_target = 0x30000;
     memset(memory + 0x20f550, 0xfe, 0x2260);
     reset_ui_record_pool();
-    assert(g_ui_record_pool_count == 0 && g_ui_record_pool_pointer == 0);
+    assert(g_ui_record_pool_count == 0 && g_flyby_target == 0);
     for (unsigned i = 0; i < 0x2260; ++i) {
         assert(memory[0x20f550 + i] == 0);
     }

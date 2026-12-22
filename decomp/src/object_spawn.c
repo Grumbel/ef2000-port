@@ -9,7 +9,6 @@
 #include "ef_globals.h"
 
 #define UNIT 0x0020f1a0u
-#define UNIT_HOOK 0x0020f1dcu
 
 /* Run one step of the unit-record hook (0x866e0 decides whether it is
  * due) after clearing the step flag at 0x20f22f. */
@@ -17,7 +16,7 @@ static void step_unit_hook(void)
 {
     g_preview_approach_phase = 0;
     if (ui_record_current_is_active(UNIT) == 1u)
-        guest_callptr_eax_x(EF_U32(UNIT_HOOK), UNIT);
+        guest_callptr_eax_x((ef_addr32)g_preview_record.step, UNIT);
 }
 
 /* 0x8af68, 747 bytes. Spawn a unit of KIND at object ID. Look up the object
@@ -62,7 +61,7 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
     saved_distance = g_simulation_tick_step;
     g_simulation_tick_step = 10;
     do {
-        int32_t x = EF_S32(UNIT) >> 8;
+        int32_t x = g_preview_record.x >> 8;
         int32_t y = EF_S32(UNIT + 4u) >> 8;
         int32_t z = EF_S32(UNIT + 8u) >> 8;
 
@@ -73,7 +72,7 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
         g_projectile_segment[0] = (uint16_t)x;
         g_projectile_segment[1] = (uint16_t)y;
         g_projectile_segment[2] = (uint16_t)z;
-        g_projectile_old_x = EF_S32(UNIT) >> 8;
+        g_projectile_old_x = g_preview_record.x >> 8;
         g_projectile_old_y = EF_S32(UNIT + 4u) >> 8;
         g_projectile_old_z = EF_S32(UNIT + 8u) >> 8;
         g_projectile_segment[3] = EF_U16(0x00420914u);
@@ -81,20 +80,20 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
         g_projectile_segment[5] = EF_U16(0x0042091cu);
         if (lookup_plane_cell_7ae88(0u, g_projectile_old_x, 0u, g_projectile_old_z) != 0u)
             landed = 1;
-        if (lookup_plane_cell_7af60(0u, EF_S32(UNIT) >> 8, 0u, EF_S32(UNIT + 8u) >> 8) != 0u) {
+        if (lookup_plane_cell_7af60(0u, g_preview_record.x >> 8, 0u, EF_S32(UNIT + 8u) >> 8) != 0u) {
             if (draw_marker_line_7b7d8() != 0u) {
-                EF_S32(UNIT) = g_cursor_target_x << 8;
+                g_preview_record.x = g_cursor_target_x << 8;
                 EF_S32(UNIT + 4u) = g_cursor_target_y << 8;
                 EF_S32(UNIT + 8u) = g_cursor_target_z << 8;
             }
             landed = 1;
         }
-    } while (EF_U32(UNIT_HOOK) != 0u && landed == 0);
+    } while (g_preview_record.step != 0 && landed == 0);
     if ((kind == 0x2d || kind == 0x2e) && landed == 0) {
         uint8_t above;
 
         g_preview_initializing = 1;
-        guest_fn_87a20_x(UNIT, EF_U32(UNIT), EF_U32(UNIT + 4u), EF_U32(UNIT + 8u),
+        guest_fn_87a20_x(UNIT, (uint32_t)g_preview_record.x, EF_U32(UNIT + 4u), EF_U32(UNIT + 8u),
                          (uint32_t)(int32_t)(int16_t)(uint16_t)g_preview_record.orientation[0],
                          (uint32_t)(int32_t)(int16_t)(uint16_t)g_preview_record.orientation[1],
                          (uint32_t)(int32_t)(int16_t)(uint16_t)g_preview_record.orientation[2],
@@ -107,9 +106,9 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
             step_unit_hook();
             y = EF_S32(UNIT + 4u);
             if (y > 0 ||
-                (int32_t)cell_distance_at_7b16c(0u, EF_S32(UNIT) >> 8, EF_S32(UNIT + 8u) >> 8) + (y >> 8) >= 0)
+                (int32_t)cell_distance_at_7b16c(0u, g_preview_record.x >> 8, EF_S32(UNIT + 8u) >> 8) + (y >> 8) >= 0)
                 above = 1;
-        } while (EF_U32(UNIT_HOOK) != 0u && above == 0);
+        } while (g_preview_record.step != 0 && above == 0);
     }
     g_simulation_tick_step = saved_distance;
     convert_scene_vector(UNIT, out);

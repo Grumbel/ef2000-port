@@ -9,22 +9,16 @@
 
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define CURRENT_OBJECT EF_U32(0x001f71c4u)
 
 /* Muzzle position (floats) and view angles. */
 
 /* The probe's unit record. */
 #define PROBE 0x0020f1a0u
-#define PROBE_X EF_S32(0x0020f1a0u)
-#define PROBE_Y EF_S32(0x0020f1a4u)
-#define PROBE_Z EF_S32(0x0020f1a8u)
-#define PROBE_UPDATE EF_U32(0x0020f1dcu)
 #define PROBE_KIND_ROUND 1u
 #define PROBE_OWNER 0x002117b0u
 
 /* Time-of-flight statistics. */
 #define FLIGHT_SAMPLES 0x0020f182u /* five words */
-#define PROBE_ACTIVE EF_U16(0x0020f194u)
 #define TRAIL 0x001fd098u /* 200 points of three dwords */
 
 #define SAMPLE_COUNT 5
@@ -42,7 +36,7 @@
 /* Class of the weapon on the current object's selected page. */
 static uint8_t selected_weapon_class(void)
 {
-	ef_addr32 object = CURRENT_OBJECT;
+	ef_addr32 object = g_player_object;
 	int32_t page = EF_S32(object + OBJECT_PAGE) >> 24;
 
 	return WEAPON_CLASS(EF_S32(object + (uint32_t)(page * 3) + OBJECT_WEAPONS) >> 24);
@@ -50,9 +44,9 @@ static uint8_t selected_weapon_class(void)
 
 static int32_t probe_distance_squared(ef_addr32 shooter)
 {
-	uint32_t dz = (uint32_t)((int32_t)(EF_U32(shooter + 8u) - (uint32_t)PROBE_Z) >> 8);
-	uint32_t dx = (uint32_t)((int32_t)(EF_U32(shooter) - (uint32_t)PROBE_X) >> 8);
-	uint32_t dy = (uint32_t)((int32_t)(EF_U32(shooter + 4u) - (uint32_t)PROBE_Y) >> 8);
+	uint32_t dz = (uint32_t)((int32_t)(EF_U32(shooter + 8u) - (uint32_t)g_preview_record.y) >> 8);
+	uint32_t dx = (uint32_t)((int32_t)(EF_U32(shooter) - (uint32_t)g_preview_record.x) >> 8);
+	uint32_t dy = (uint32_t)((int32_t)(EF_U32(shooter + 4u) - (uint32_t)g_preview_record.altitude) >> 8);
 
 	return (int32_t)(dz * dz + dx * dx + dy * dy);
 }
@@ -83,7 +77,7 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 	position[0] = (int32_t)truncate_9d72c(g_player_eye_y * 256.0);
 	position[1] = (int32_t)truncate_9d72c(g_player_eye_z * 256.0);
 	position[2] = (int32_t)truncate_9d72c(256.0 * g_player_eye_x);
-	PROBE_ACTIVE = 1u;
+	g_preview_initializing = 1u;
 	rotate_add_words_e9b38(page_row_85c90((int16_t)(EF_S32(shooter + OBJECT_PAGE) >> 24)),
 	                       (uint32_t)(int32_t)g_view_roll, (uint32_t)(int32_t)g_view_heading,
 	                       (uint32_t)(int32_t)g_view_pitch, ef_guest_address(position));
@@ -100,11 +94,11 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 		distance = probe_distance_squared(shooter);
 		if (distance < 0)
 			distance = FAR_DISTANCE;
-		if (distance < range_squared && selected_weapon_class() == CLASS_AIR && PROBE_UPDATE != 0u)
+		if (distance < range_squared && selected_weapon_class() == CLASS_AIR && g_preview_record.step != 0)
 			continue;
-		if (PROBE_UPDATE == 0u)
+		if (g_preview_record.step == 0)
 			break;
-		if (PROBE_Y >= 0)
+		if (g_preview_record.altitude >= 0)
 			break;
 		if (selected_weapon_class() == CLASS_AIR)
 			break;
@@ -113,10 +107,10 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 	g_probe_trail_index++;
 	if (g_probe_trail_index >= TRAIL_COUNT)
 		g_probe_trail_index = 0;
-	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12)) = (uint32_t)PROBE_X;
-	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 4u) = (uint32_t)PROBE_Y;
-	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 8u) = (uint32_t)PROBE_Z;
-	guest_fn_15c0ea_x((uint32_t)PROBE_Z << 8, (uint32_t)PROBE_Y << 8, (uint32_t)PROBE_X << 8, out);
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12)) = (uint32_t)g_preview_record.x;
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 4u) = (uint32_t)g_preview_record.altitude;
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 8u) = (uint32_t)g_preview_record.y;
+	guest_fn_15c0ea_x((uint32_t)g_preview_record.y << 8, (uint32_t)g_preview_record.altitude << 8, (uint32_t)g_preview_record.x << 8, out);
 	g_simulation_tick_step = saved_step;
 
 	/* Average the flight time over the last five shots. */
@@ -139,6 +133,6 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 		g_probe_sample_count++;
 	if ((int16_t)g_probe_flight_time >= g_probe_sample_count)
 		g_probe_flight_time = (uint16_t)g_probe_sample_count;
-	PROBE_ACTIVE = 0;
+	g_preview_initializing = 0;
 	return (uint8_t)SAMPLE_COUNT;
 }

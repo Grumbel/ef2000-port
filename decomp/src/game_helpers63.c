@@ -41,8 +41,8 @@ void check_unit_leaves_map_3dbf0(void)
     y = (int16_t)(g_player_y >> 11);
     if (x <= 0x18d && y <= 0x18d && x >= 2 && y >= 2)
         return;
-    if (g_control_damping != 0)
-        g_control_damping = 0;
+    if (g_time_accelerated != 0)
+        g_time_accelerated = 0;
     configure_navigation_record(0x00130e15u);
     if (x < 0x18e && y < 0x18e && x >= 1 && y >= 1)
         return;

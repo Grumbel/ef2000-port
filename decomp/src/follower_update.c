@@ -30,7 +30,7 @@
 
 static ef_follower_record *follower(int16_t index)
 {
-    return (ef_follower_record *)ef_guest_memory_ptr(g_external_grid_base + (uint32_t)((int32_t)index * 0x45));
+    return (ef_follower_record *)ef_guest_memory_ptr(g_ground_sites + (uint32_t)((int32_t)index * 0x45));
 }
 
 /* 0x37eac, 309 bytes. Advance follower INDEX by VALUE. The clock in

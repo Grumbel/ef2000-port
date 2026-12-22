@@ -61,7 +61,7 @@ void park_on_carrier_725dc(int16_t object)
     carrier = lookup_filtered_indexed_object(EF_S16(aircraft + OBJ_CARRIER));
     if (carrier == 0u)
         return;
-    g_player_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(DECK_CLOCK_SCALE);
+    g_ai_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(DECK_CLOCK_SCALE);
     spot = DECK_SPOTS +
            (uint32_t)EF_U8(g_object_link_record_base +
                            (uint32_t)EF_U8(carrier + OBJ_CARRIER_SLOT) * CARRIER_CLASS_SIZE) *
@@ -77,7 +77,7 @@ void park_on_carrier_725dc(int16_t object)
     place_object_6d38c(object, ef_guest_address(position), EF_F64(carrier + OBJ_ANGLES),
                    EF_F64(carrier + OBJ_ANGLES + 8u), EF_F64(carrier + OBJ_ANGLES + 16u),
                    EF_F64(carrier + OBJ_ACCEL_SCALE),
-                   g_player_frame_seconds * EF_F64(DECK_HEAVE_SCALE) + EF_F64(aircraft + OBJ_ALTITUDE),
+                   g_ai_frame_seconds * EF_F64(DECK_HEAVE_SCALE) + EF_F64(aircraft + OBJ_ALTITUDE),
                    0u);
     if (object != g_watched_unit)
         return;

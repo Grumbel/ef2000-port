@@ -124,7 +124,7 @@ uint32_t slot_type_is_special_bd490(uint8_t type, uint8_t flag)
 {
     if (type == 2 || type == 3 || type == 4 || type == 0x0c || type == 6 || type == 7 || type == 8 || type == 9)
         return 1;
-    return g_external_grid_count > 4 && type == 0 && flag == 0;
+    return g_network_player_count > 4 && type == 0 && flag == 0;
 }
 
 /* 0xbd5a8, 78 bytes. */

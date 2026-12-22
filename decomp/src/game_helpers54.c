@@ -26,11 +26,11 @@ void update_panel_pages_42e8c(void)
         return;
     if (g_flightinfo_toggle == 0) {
         guest_callptr0_x(EF_U32(0x00126620u + (uint32_t)g_campaign_step_state * 4u));
-        if (g_adjacency_selected_value != -1)
+        if (g_selected_flight != -1)
             show_flight_info_421c0();
     }
     if ((uint16_t)g_campaign_hour == (uint16_t)g_flight_window_x && (uint16_t)g_campaign_minute == (uint16_t)g_flight_window_y) {
-        g_adjacency_selected_value = 0xffff;
+        g_selected_flight = 0xffff;
         guest_fn_aca88_w();
         apply_a4b80_a4db0(0x00184550u);
         apply_a4b80_a4db0(0x001844a4u);

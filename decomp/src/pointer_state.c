@@ -8,7 +8,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define DRAG_START_Y EF_U16(0x0041eec0u)
 
 /* Pointer record fields. */
 #define PT_IN_WINDOW 0x00u      /* word */
@@ -218,7 +217,7 @@ void update_pointer_acfb8(ef_addr32 pt)
 					PT16(PT_DRAG_WIDGET_DX) = (uint16_t)(EF_U16(PT(PT_WIDGET) + WG_X) - x);
 					events |= EV_DRAG_START;
 					g_gui_drag_start_x = x;
-					DRAG_START_Y = y;
+					g_gui_drag_start_y = y;
 					PT16(PT_DRAG_WIDGET_DY) = (uint16_t)(EF_U16(PT(PT_WIDGET) + WG_Y) - y);
 				}
 			}
@@ -273,5 +272,5 @@ void update_pointer_acfb8(ef_addr32 pt)
 		PT(PT_DRAG_WIDGET) = 0;
 	}
 	g_gui_drag_dx = (uint16_t)(x - g_gui_drag_start_x);
-	g_gui_drag_dy = (uint16_t)(y - DRAG_START_Y);
+	g_gui_drag_dy = (uint16_t)(y - (uint16_t)g_gui_drag_start_y);
 }

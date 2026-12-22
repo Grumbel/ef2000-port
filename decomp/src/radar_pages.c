@@ -15,24 +15,19 @@
 #define SCAN_AZIMUTH 0x00128214u /* half-width of the azimuth scan */
 #define SCAN_ELEVATION 0x00128216u
 #define MAP_HEADING 0x00128212u
-#define OWN_RECORD 0x001282acu
 
 #define CENTRE_Y 0x001a81b4u
 #define CENTRE_X 0x001a81b6u
 #define MAP_SHIFT 0x001a81c4u
 #define PAGE_WIDTH 0x001a81c8u
 #define PAGE_HEIGHT 0x001a81ccu
-#define MAP_OVERLAY 0x001a81e2u
 
-#define SCAN_FAR 0x001a7d1cu
-#define SCAN_NEAR 0x001a7d20u
 #define UNIT_POSITIONS 0x001a79a8u /* 12 bytes: x, y, z */
 #define UNIT_RECORDS 0x001a7d28u /* 0x17 bytes */
 #define TRACK_LIST 0x001a7c01u /* 8-byte entries, unit index at +0 */
 
 #define PLAYER_X 0x001a5becu
 #define PLAYER_Y 0x001a5be8u
-#define PREVIEW_OWNER 0x001f71c4u
 
 typedef struct radar_blip {
     int16_t colour;
@@ -126,11 +121,11 @@ static void draw_range_labels_5fd28(int16_t page)
     if (g_radar_page_mode != 2u)
         return;
     text_x = (int16_t)(tick + x + 4);
-    guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, EF_S32(SCAN_NEAR) / 1000);
+    guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, g_radar_scan_near / 1000);
     text(0xfu, text_x, y - 10, ef_guest_address(label));
     draw_formatted_text_mode_48bb0(0xfu, 1u, text_x, (int16_t)(y - 2), 0x00186080u,
                                    (int32_t)g_cockpit_range / 10);
-    guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, EF_S32(SCAN_FAR) / 1000);
+    guest_sprintf_a4342(ef_guest_address(label), 0x0018607cu, g_radar_scan_far / 1000);
     text(0xfu, text_x, y + 6, ef_guest_address(label));
     dashed_line(x, y, tick + x, y, 6u);
     load_sincos_dc7bc((uint16_t)(EF_U16(0x001a81cau) + (uint16_t)g_view_pitch));
@@ -273,7 +268,7 @@ static void draw_map_page_610a8(uint8_t page)
                              (uint32_t)(cy - half_h), (uint32_t)(cy + half_h));
     draw_widget_rect_49144(page);
     if (EF_S16(MAP_SHIFT) != 0) {
-        ef_addr32 own = UNIT_POSITIONS + (uint32_t)(int32_t)EF_S16(OWN_RECORD) * 12u;
+        ef_addr32 own = UNIT_POSITIONS + (uint32_t)(int32_t)(int16_t)g_radar_contact_cursor * 12u;
         int32_t scale = EF_S16(PAGE_HEIGHT);
         int32_t divisor;
 
@@ -393,7 +388,7 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
 /* Category of the preview owner's current target, or 0. */
 static int16_t owner_category(void)
 {
-    ef_addr32 owner = EF_U32(PREVIEW_OWNER);
+    ef_addr32 owner = g_player_object;
     int32_t k = (int8_t)EF_U8(owner + 0x1d7u);
 
     if (k == 0x14)
@@ -431,7 +426,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
         /* ORIGINAL BUG: without a selected target the original compares
          * Y against uninitialised bracket ends; here the cue is skipped. */
         if (selected != 0u &&
-            (int8_t)EF_U8(EF_U32(PREVIEW_OWNER) + 0x1d7u) != 0x14) {
+            (int8_t)EF_U8(g_player_object + 0x1d7u) != 0x14) {
             int32_t position[3];
             int32_t metric, ceiling, floor_, top, bottom, scale;
             int16_t category;
@@ -556,7 +551,7 @@ static void plot_plan_contact_61dd8(uint8_t page, int32_t px, int32_t pz, ef_add
         line(blip.x, blip.y, blip.x - EF_S16(rec + 2u) / 10, blip.y + EF_S16(rec + 6u) / 10,
              0xfu);
     draw_contact_symbol_616e4(&blip, rec);
-    if ((EF_U8(rec + 8u) & 1u) && EF_U8(MAP_OVERLAY) != 0u)
+    if ((EF_U8(rec + 8u) & 1u) && g_radar_surface_mode != 0u)
         draw_node_label_5fbd8(EF_S16(rec + 0xcu), page);
 }
 
@@ -636,7 +631,7 @@ static void plot_plan_contacts_621cc(uint8_t page)
     if (locked == 0u)
         return;
     label_box_5fc80(page);
-    if (g_target_unit_mirror != -1 && EF_U8(MAP_OVERLAY) == 0u &&
+    if (g_target_unit_mirror != -1 && g_radar_surface_mode == 0u &&
         active_unit_record_contains(g_target_unit_mirror))
         draw_target_data_5f99c(locked, page);
 }
@@ -666,7 +661,7 @@ static void plot_cross_contacts_62388(uint8_t page)
 
 static void draw_page(uint8_t page)
 {
-    if (EF_U8(MAP_OVERLAY) != 0u) {
+    if (g_radar_surface_mode != 0u) {
         draw_map_page_610a8(page);
         plot_plan_contacts_621cc(page);
     } else if (g_radar_scan_mode == 0u) {

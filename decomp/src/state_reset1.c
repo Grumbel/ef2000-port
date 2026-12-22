@@ -14,7 +14,7 @@
 void reset_input_state_a29f8(void)
 {
     uint32_t i;
-    g_device_event_mode = 0u;
+    g_network_host = 0u;
     g_network_driver_mode = 0u;
     EF_U16(0x001357b4u) = 8u;
     g_network_socket_number = 0xffffu;
@@ -103,7 +103,7 @@ void commit_mode_selection_35b2c(void)
     EF_U32(setting) = value;
     if (g_frontend_connection_mode == 1u)
         g_linked_session = 1u;
-    g_tactical_action_enabled = 1u;
+    g_flight_world_active = 1u;
     g_combat_skill_level = g_campaign_difficulty;
 }
 

@@ -59,7 +59,7 @@ static void prepare_loaded_campaign(void)
         }
     }
 
-    g_tactical_action_enabled = 0;
+    g_flight_world_active = 0;
     g_campaign_render_flags &= 0x7f;
     release_parser_buffers();
     g_target_view_mode = 0;
@@ -68,7 +68,7 @@ static void prepare_loaded_campaign(void)
     if (g_campaign_conflict == 0 && g_campaign_load_mode == 0) {
         for (i = 0; i < (int16_t)g_debrief_player_group; ++i)
             g_campaign_previous_slots = (uint16_t)(g_campaign_previous_slots + g_match_group_sizes[i]);
-        g_campaign_external_slot = (uint16_t)(g_campaign_previous_slots + g_external_grid_count);
+        g_campaign_external_slot = (uint16_t)(g_campaign_previous_slots + g_network_player_count);
         update_sound_chain_9ab30();
         rebuild_tables_ca7e0();
         advance_counters_b0404();

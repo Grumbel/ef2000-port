@@ -15,7 +15,7 @@ void reset_menu_page_5f634(void)
     guest_fn_5e658_w();
     index = (uint32_t)EF_S16(0x00128140u);
     g_tactical_target = 0;
-    g_tactical_marker_code = EF_U8(index * 2u + 0x00128142u);
+    g_hud_colour = EF_U8(index * 2u + 0x00128142u);
     g_tactical_tracked = 0;
     layout_menu_ring_5e4c4(0, 0, 0x1e, 0x41, 0u, 3);
     g_cockpit_mode = 3;

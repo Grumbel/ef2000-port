@@ -11,11 +11,9 @@
 
 #define FLIGHT_STATE 0x001f6fe8u           /* double */
 #define CRUISE_SPEED EF_F64(0x001f6fe0u)
-#define ALTITUDE EF_F64(0x001f70a0u)
 #define MINIMUM_SPEED 0x001f7010u /* double */
 #define SPEED_DEMAND 0x001f7100u  /* double, output */
 #define DEFAULT_SPEED 0x001284ecu /* double */
-#define THROTTLE_LEVEL EF_F64(0x001f70e0u)
 
 /* Per-type records of 0xe5 bytes; +0x128599 is the type's top speed. */
 #define TYPE_TOP_SPEED(type) (0x00128599u + (uint32_t)(type) * 0xe5u)
@@ -66,7 +64,7 @@ void update_speed_demand_24f24(void)
 		else
 			base = 824.0;
 		object = g_current_object;
-		g_speed_demand = ((ALTITUDE - base) * 12.0 + 1.0) * CRUISE_SPEED;
+		g_speed_demand = ((g_ai_target_range - base) * 12.0 + 1.0) * CRUISE_SPEED;
 		if (g_speed_demand > EF_F64(TYPE_TOP_SPEED(EF_U8(object + OBJECT_TYPE))))
 			use_top_speed(object);
 	}
@@ -100,7 +98,7 @@ void update_speed_demand_24f24(void)
 		copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
 	if (EF_U32(FLIGHT_STATE + 4u) == 0x3ff00000u && EF_U32(FLIGHT_STATE) == 0u)
 		copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
-	if (g_speed_demand < g_player_minimum_ground_speed_demand)
+	if (g_speed_demand < g_ai_minimum_speed)
 		copy_f64(SPEED_DEMAND, MINIMUM_SPEED);
 }
 
@@ -110,6 +108,6 @@ void update_speed_demand_24f24(void)
 void update_steering_24f08(void)
 {
 	update_bank_demand_24f94();
-	THROTTLE_LEVEL = (1.0 - g_pursuit_skill_weight) * THROTTLE_LEVEL;
+	g_ai_pitch_rate_demand = (1.0 - g_pursuit_skill_weight) * g_ai_pitch_rate_demand;
 	update_speed_demand_24f24();
 }

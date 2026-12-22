@@ -388,12 +388,12 @@ void drag_midi_slider_67e68(void)
 void options_world_detail_67f18(int16_t button)
 {
     if (button == 0)
-        g_mission_difficulty = 2;
+        g_detail_level = 2;
     if (button == 1)
-        g_mission_difficulty = 1;
+        g_detail_level = 1;
     if (button == 2)
-        g_mission_difficulty = 0;
-    switch (g_mission_difficulty) {
+        g_detail_level = 0;
+    switch (g_detail_level) {
     case 0:
         g_campaign_render_flags |= 0x44u;
         break;
@@ -670,11 +670,11 @@ void options_speech_state_67ad8(ef_addr32 on, ef_addr32 off)
 /* 0x67b14, 51 bytes. World detail buttons. */
 void options_detail_state_67b14(ef_addr32 high, ef_addr32 medium, ef_addr32 low)
 {
-    if (g_mission_difficulty == 0u)
+    if (g_detail_level == 0u)
         EF_U16(low) = 1;
-    if (g_mission_difficulty == 1u)
+    if (g_detail_level == 1u)
         EF_U16(medium) = 1;
-    if (g_mission_difficulty == 2u)
+    if (g_detail_level == 2u)
         EF_U16(high) = 1;
 }
 

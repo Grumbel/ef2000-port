@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 
 #define CLASS_RECORD(k) (0x0012bc64u + (uint32_t)(k) * 0x91u) /* 0x91-byte class records */
-#define BUILDING_UNITS 0x0020f194u /* word, set while units are only being placed */
 
 /* 0x87a20, 821 bytes. Fill in the unit record UNIT at position X, Y, Z
  * (24.8 fixed point) with the angle words A0, A1, the speed S, the class
@@ -40,7 +39,7 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     EF_U8(unit + 0x58u) = 0;
     page = EF_U16(CLASS_RECORD(cls) + 0x28u);
     EF_U16(unit + 0x2eu) = page;
-    if (EF_U16(BUILDING_UNITS) == 0u && page == 0u)
+    if (g_preview_initializing == 0u && page == 0u)
         guest_callptr3_x(g_gui_error_hook, 0x0018a428u, cls,
                          (uint32_t)(int32_t)(int16_t)EF_U16(CLASS_RECORD(cls) + 0x28u));
     EF_U16(unit + 0x2au) = 0;
@@ -73,7 +72,7 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
     if (g_network_game != 0u && k == 1) {
         EF_U8(unit + 0x67u) = flags | 1u;
         if ((uint16_t)g_local_player != EF_U16(owner + 0x18u) &&
-            (g_device_event_mode == 0u || (int16_t)EF_U16(owner + 0x18u) != 0xff))
+            (g_network_host == 0u || (int16_t)EF_U16(owner + 0x18u) != 0xff))
             EF_U8(unit + 0x67u) |= 2u;
     }
     refresh_record_selection(unit);
@@ -89,14 +88,14 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
         EF_U32(0x001fccb4u) = 0;
         EF_U32(unit + 0x30u) = 0x001fccb0u;
     }
-    if (EF_U16(BUILDING_UNITS) == 0u && g_tactical_action_enabled != 0u) {
+    if (g_preview_initializing == 0u && g_flight_world_active != 0u) {
         run_page_text_9e508((int16_t)EF_U16(unit + 0x2eu), 0u);
         select_page_9e3f8((uint32_t)(int32_t)(int16_t)EF_U16(unit + 0x2eu));
     }
     if ((uint16_t)a0 == (uint16_t)g_view_pitch && (uint16_t)a1 == (uint16_t)g_view_heading &&
         (uint16_t)a2 == (uint16_t)g_view_roll)
-        EF_U8(unit + 0x4fu) = EF_U8(g_preview_fallback_owner + 0x1d7u);
-    if (EF_U16(BUILDING_UNITS) == 0u) {
+        EF_U8(unit + 0x4fu) = EF_U8(g_player_object + 0x1d7u);
+    if (g_preview_initializing == 0u) {
         if (lookup_filtered_indexed_object((int16_t)g_watched_unit) == EF_U32(unit + 0x4bu) &&
             k != 0x20 && k != 0x1f && k != 1 && EF_U16(0x0012d7a8u) == 0u)
             g_follow_target = unit;
@@ -105,7 +104,7 @@ void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
             update_object_remove_link(route, unit);
     }
     update_ui_record_from_template((int16_t)EF_U16(unit + 0x2eu), unit + 0x68u);
-    if (EF_U16(BUILDING_UNITS) == 0u &&
+    if (g_preview_initializing == 0u &&
         lookup_filtered_indexed_object((int16_t)g_watched_unit) == EF_U32(unit + 0x4bu) &&
         (uint16_t)kind == 1u) {
         if (EF_U8(0x001f9096u) == 0u)
