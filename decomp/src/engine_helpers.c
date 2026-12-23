@@ -10,9 +10,9 @@
 /* 0xc4105, 98 bytes. */
 void reset_view_c4105(void)
 {
-    EF_U32(0x004209c0u) = 0;
-    EF_U32(0x004209c4u) = 0;
-    EF_U32(0x004209c8u) = 0;
+    g_drawn_object_count = 0;
+    g_visible_object_count = 0;
+    g_render_object_count = 0;
     g_renderer_handler_count = 0;
     g_render_queue_count = 0;
     EF_U8(0x000c41c4u) = 0x1b;
@@ -195,8 +195,8 @@ void reset_scale_dc3d5(void)
     EF_U8(0x000c5a29u) = 8;
     EF_U8(0x000dc5e8u) = 8;
     EF_U8(0x000dc620u) = 8;
-    EF_U8(0x00164660u) = 8;
-    EF_U8(0x00164664u) = 8;
+    g_projection_shift_x = 8;
+    g_projection_shift_y = 8;
     EF_U8(0x000c738bu) = 8;
     EF_U8(0x000c73a0u) = 8;
     EF_U8(0x0015c090u) = 8;
@@ -210,13 +210,13 @@ uint32_t query_mouse_ddc88(void)
     g_cd_int_eax = 0x1500;
     guest_fn_8b8(0x2f, 0x004260b4u);
     if (g_cd_int_ebx == 0) {
-        EF_U8(0x0015ee99u) = 0;
+        g_cd_available = 0;
     } else {
-        EF_U8(0x0015ee99u) = 1;
+        g_cd_available = 1;
         EF_U16(0x0042611eu) = EF_U16(0x004260c4u);
-        EF_U16(0x00426128u) = EF_U16(0x004260c4u);
-        EF_U16(0x00426120u) = EF_U16(0x004260ccu);
-        EF_U16(0x0042612au) = EF_U16(0x004260ccu);
+        g_cd_drive_count = EF_U16(0x004260c4u);
+        g_cd_drive_number = EF_U16(0x004260ccu);
+        g_cd_first_drive = EF_U16(0x004260ccu);
     }
     return g_cd_int_ebx;
 }
@@ -227,7 +227,7 @@ static void mouse_request_tail(uint32_t cursor)
     EF_U16(0x004260d6u) = (uint16_t)(cursor >> 16);
     g_cd_int_ebx = cursor & 0xffffu;
     g_cd_int_eax = 0x1510;
-    g_cd_int_ecx = (uint32_t)EF_S16(0x00426120u);
+    g_cd_int_ecx = (uint32_t)g_cd_drive_number;
     g_cd_int_edx = 0;
     guest_fn_8b8(0x2f, 0x004260b4u);
 }
@@ -235,11 +235,11 @@ static void mouse_request_tail(uint32_t cursor)
 /* 0xde12c, 141 bytes. */
 void mouse_request_de12c(void)
 {
-    uint32_t cursor = guest_fn_604_x(EF_U32(0x004260a4u));
-    ef_addr32 reply = EF_U32(0x004260a4u);
+    uint32_t cursor = guest_fn_604_x(g_cd_transfer_block);
+    ef_addr32 reply = g_cd_transfer_block;
     ef_addr32 request;
     EF_U8(reply) = 2;
-    request = EF_U32(0x00426098u);
+    request = g_cd_request_header;
     EF_U8(request) = 0x1a;
     EF_U8(request + 2u) = 0x0c;
     EF_U16(request + 0x12u) = 0x0b;
@@ -252,11 +252,11 @@ void mouse_request_de12c(void)
 /* 0xde2d8, 153 bytes. */
 uint32_t mouse_request_de2d8(void)
 {
-    uint32_t cursor = guest_fn_604_x(EF_U32(0x004260a4u));
-    ef_addr32 reply = EF_U32(0x004260a4u);
+    uint32_t cursor = guest_fn_604_x(g_cd_transfer_block);
+    ef_addr32 reply = g_cd_transfer_block;
     ef_addr32 request;
     EF_U8(reply) = 0x0c;
-    request = EF_U32(0x00426098u);
+    request = g_cd_request_header;
     EF_U8(request) = 0x1a;
     EF_U16(request + 0x12u) = 0x0b;
     EF_U8(request + 2u) = 3;
@@ -264,14 +264,14 @@ uint32_t mouse_request_de2d8(void)
     EF_U16(request + 0x10u) = (uint16_t)(cursor >> 16);
     EF_U16(request + 0xeu) = (uint16_t)cursor;
     mouse_request_tail(guest_fn_604_x(request));
-    return EF_U8(EF_U32(0x004260a4u));
+    return EF_U8(g_cd_transfer_block);
 }
 
 /* 0xde4b0, 125 bytes. */
 void mouse_request_de4b0(void)
 {
     ef_addr32 request;
-    EF_U8(0x00426147u) = 0;
+    g_cd_audio_playing = 0;
     guest_fn_b3fb0(EF_U32(0x0042609cu), 0, 0x16);
     request = EF_U32(0x0042609cu);
     EF_U8(request + 2u) = 0x85;

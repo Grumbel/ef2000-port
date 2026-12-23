@@ -41,7 +41,7 @@ void select_entry_kind_f1850(ef_addr32 entry)
             ui_report_missing_record(0x00191888u);
         copy_string_9d749(0x0041f262u, EF_U32(entry + 0x87u));
     }
-    EF_U16(0x0041eed2u) = (uint16_t)(EF_U8(entry + 0x8bu) & 0xfu);
+    g_status_text_pending = (uint16_t)(EF_U8(entry + 0x8bu) & 0xfu);
 }
 
 /* 0xf2dfc, 86 bytes. Save the current path, restart the driver and abort when it fails. */

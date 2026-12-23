@@ -193,10 +193,10 @@ static void run_frame(uint8_t *last_sent)
 	store_runtime_control_word(8);
 	store_runtime_control_word(9);
 	if (!g_frame_paused) {
-		EF_U32(0x001228a4u) += g_simulation_tick_step;
+		g_mission_elapsed_ticks += g_simulation_tick_step;
 		if (g_local_player == 0) {
 			advance_clock_ticks_407c4(0x0012583cu, high_word(FRAME_STEP_HIGH));
-			if (g_network_game && *last_sent != EF_U16(0x00125840u)) {
+			if (g_network_game && *last_sent != g_mission_second) {
 				send_triple_56f6c();
 				*last_sent = g_reference_clock[4];
 			}
@@ -270,7 +270,7 @@ void mission_loop_3dd30(void)
 	g_frame_paused = 0;
 	reseed_generator_a45a8();
 	reset_selection_7597c();
-	EF_U32(0x00132ae0u) = 0x0001d470u;
+	g_page_relation_hook = 0x0001d470u;
 	refresh_node_progress_1e28c();
 	reset_handler_1d420();
 	g_flight_finished = 0;
@@ -374,14 +374,14 @@ void mission_loop_3dd30(void)
 			get_net_data_581b0();
 			tail_jump_58094(0);
 		}
-		if (EF_U8(0x001264e1u)) {
+		if (g_external_players_gone) {
 			if (guest_fn_7e8c0_x(EF_U32(0x0012b06cu)) == 0) {
 				announce_ready_57030();
 				tail_jump_58094(0);
 			}
-			EF_U8(0x001264e1u) = 0;
+			g_external_players_gone = 0;
 		}
-		if ((g_watched_unit == 0xff && g_player_lost == 0) || EF_U8(0x0019bc02u)
+		if ((g_watched_unit == 0xff && g_player_lost == 0) || g_round_finish_pending
 				|| g_message_filter
 				|| (g_local_player == 0 && g_network_players_ready < g_network_player_count)) {
 			clear_buffer_dc2c0();

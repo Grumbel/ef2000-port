@@ -300,7 +300,6 @@ void rank_air_contacts_633ac(void)
 #define NO_FLIGHT            0xff
 #define FLIGHT_NEAR          0x5a870
 
-#define HOSTILE_CONTACTS     EF_U16(0x001a81ceu)
 #define VIEW_MATRIX          0x001a5bc0u  /* 3x3 int32, 1.15 fixed point */
 
 /* The player's radar: range per aircraft type in km, the azimuth of
@@ -383,7 +382,7 @@ static void add_unit_contact(ef_addr32 unit, const int32_t *view)
     else
         EF_U8(record + CONTACT_FRIENDLY) = 0;
     if (EF_U8(record + CONTACT_FRIENDLY) == 0u)
-        HOSTILE_CONTACTS++;
+        g_hostile_contact_count++;
 
     distance = (int32_t)((uint32_t)(view[1] * view[1]) + (uint32_t)(view[0] * view[0]) + (uint32_t)(view[2] * view[2]));
     EF_S32(record + CONTACT_DISTANCE) = distance;

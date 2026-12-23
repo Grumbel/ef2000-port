@@ -24,13 +24,13 @@ void release_matching_slots_11288c(ef_addr32 rec, uint32_t id)
 void redraw_message_line_77c34(void)
 {
     int32_t limit, count;
-    if (EF_S16(0x001f8d52u) <= 0)
+    if (g_hint_message_ticks <= 0)
         return;
     limit = (int32_t)g_simulation_tick_step;
-    count = EF_S16(0x001f8d52u);
+    count = g_hint_message_ticks;
     if (limit >= count)
         limit = count;
-    EF_U16(0x001f8d52u) = (uint16_t)(count - limit);
+    g_hint_message_ticks = (int16_t)(count - limit);
     uppercase_string(0x0012ad94u);
     g_tactical_text_shadow = 1u;
     guest_fn_48c90(0xfu, 0xau, 0xau, 0x0012ad94u);

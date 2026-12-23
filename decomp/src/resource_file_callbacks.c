@@ -108,7 +108,7 @@ void load_pattern_file_e4010(uint32_t name)
  * takes the 0x9ddfc result for the line. */
 void load_setup_supershape_e3eec(ef_addr32 line)
 {
-    EF_U16(0x00132ad2u) = (uint16_t)call_9de08_9ddfc(line);
+    g_setup_shape_page = (uint16_t)call_9de08_9ddfc(line);
 }
 
 /* 0xe3ef8, 5 bytes. [preloadsupershapes] section handler: tail jump to

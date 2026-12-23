@@ -35,7 +35,7 @@ void init_buffer_8fee0(void)
     EF_U16(0x001a1504u) = 0;
     g_scene_scan_cursor = 0;
     g_scene_node_count = 0;
-    EF_U16(0x00211adeu) = 1;
+    g_next_scene_node = 1;
     g_scene_node_table = call_allocator_12dd9c(0x5dc0u, 1);
 }
 
@@ -120,8 +120,8 @@ void write_checked_a1b28(uint32_t buffer, uint32_t count)
 /* 0xa2900, 44 bytes. Check a count against the limit at 0x1357ac, aborting if above. */
 uint8_t check_count_a2900(uint16_t count)
 {
-    if (count > EF_U16(0x001357acu))
-        guest_report_parser_enum_error(0x0018cbb8u, count, EF_U16(0x001357acu));
+    if (count > g_packet_size_limit)
+        guest_report_parser_enum_error(0x0018cbb8u, count, g_packet_size_limit);
     return 1;
 }
 
@@ -146,7 +146,7 @@ void shutdown_device_a3da0(void)
 {
     if (g_comms_initialized != 0 || g_comms_initialize_gate != 0) {
         stop_device_a42f4();
-        if ((uint8_t)guest_callptr0_ret_x(EF_U32(0x00136ba4u)) == 0)
+        if ((uint8_t)guest_callptr0_ret_x(g_comms_shutdown_hook) == 0)
             ui_report_missing_record(0x0018cf08u);
     }
     if (g_comms_initialized != 0) {
@@ -174,10 +174,10 @@ void close_device_a3e04(void)
 void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
 {
     if (g_comms_initialize_flag_2 == 0 && check_count_a2900(size) != 0) {
-        EF_U32(0x00135820u) = EF_U32(0x00135820u) + 1u;
-        EF_U32(0x00135830u) = EF_U32(0x00135830u) + 1u;
-        EF_U32(0x00135834u) = EF_U32(0x00135834u) + size;
-        guest_callptr3r_x(EF_U32(0x00136bbcu), (uint32_t)request, (uint32_t)size, (uint32_t)flag);
+        g_packets_sent = g_packets_sent + 1u;
+        g_packets_sent_this_cycle = g_packets_sent_this_cycle + 1u;
+        g_cycle_send_size = g_cycle_send_size + size;
+        guest_callptr3r_x(g_comms_send_hook, (uint32_t)request, (uint32_t)size, (uint32_t)flag);
     }
 }
 
@@ -185,10 +185,10 @@ void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
 void issue_request_ready_a3eac(uint32_t request, uint16_t size)
 {
     if (g_comms_initialize_flag_2 == 0 && require_device_ready_a292c() != 0 && check_count_a2900(size) != 0) {
-        EF_U32(0x00135820u) = EF_U32(0x00135820u) + 1u;
-        EF_U32(0x00135830u) = EF_U32(0x00135830u) + 1u;
-        EF_U32(0x00135834u) = EF_U32(0x00135834u) + size;
-        guest_callptr3r_x(EF_U32(0x00136bbcu), (uint32_t)request, (uint32_t)size, 0);
+        g_packets_sent = g_packets_sent + 1u;
+        g_packets_sent_this_cycle = g_packets_sent_this_cycle + 1u;
+        g_cycle_send_size = g_cycle_send_size + size;
+        guest_callptr3r_x(g_comms_send_hook, (uint32_t)request, (uint32_t)size, 0);
     }
 }
 
@@ -199,21 +199,21 @@ void poll_device_a3fe0(void)
     ef_addr32 second;
     uint32_t total;
 
-    guest_callptr0_x(EF_U32(0x00136bc0u));
+    guest_callptr0_x(g_comms_poll_hook);
     first = g_device_event_count_pointer;
     second = g_session_id_count_ptr;
     EF_U32(0x0013582cu) = (uint32_t)EF_U8(first) + (uint32_t)EF_U8(second);
-    total = EF_U32(0x00135824u) + EF_U8(first);
-    EF_U32(0x00135824u) = total;
-    EF_U32(0x00135824u) = total + EF_U8(second);
+    total = g_bytes_received + EF_U8(first);
+    g_bytes_received = total;
+    g_bytes_received = total + EF_U8(second);
 }
 
 /* 0xa42d0, 34 bytes. Start the device through its callback if it is not yet started. */
 void start_device_a42d0(void)
 {
-    if (EF_U8(0x00136bc8u) == 0) {
-        guest_callptr_eaxedx_x(EF_U32(0x00136ba8u), 0, 1);
-        EF_U8(0x00136bc8u) = 1;
+    if (g_comms_device_started == 0) {
+        guest_callptr_eaxedx_x(g_comms_start_hook, 0, 1);
+        g_comms_device_started = 1;
         EF_U8(0x0013583du) = 0;
     }
 }
@@ -221,9 +221,9 @@ void start_device_a42d0(void)
 /* 0xa42f4, 35 bytes. Stop the device through its callback when running. */
 void stop_device_a42f4(void)
 {
-    if (g_comms_initialized != 0 && EF_U8(0x00136bc8u) != 0) {
-        guest_callptr0_x(EF_U32(0x00136bacu));
-        EF_U8(0x00136bc8u) = 0;
+    if (g_comms_initialized != 0 && g_comms_device_started != 0) {
+        guest_callptr0_x(g_comms_stop_hook);
+        g_comms_device_started = 0;
     }
 }
 

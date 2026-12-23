@@ -73,9 +73,9 @@ static int validate_campaign_launch(void)
 static void prepare_campaign_waypoints(void)
 {
     int i;
-    EF_U8(0x001a55a0u) = 0u;
+    g_route_point_count = 0u;
     for (i = 0; i < 25; ++i) {
-        EF_U8(0x001a55a0u)++;
+        g_route_point_count++;
         WAYPOINT_ALTITUDE(i) /= 100;
         g_route_slot_y[i] = (int16_t)(400 - g_route_slot_y[i]);
         if (g_waypoint_types[i] == 8u)
@@ -182,10 +182,10 @@ void launch_campaign_from_planner_4fe50(void)
     g_target_group_index = (uint16_t)g_player_mission_group;
     EF_U16(0x00125844u) = weather;
     g_campaign_orientation_kind = weather;
-    EF_U16(0x0012583cu) = region;
+    g_mission_hour = region;
     EF_U16(0x00125842u) = 0u;
-    EF_U16(0x0012583eu) = EF_U8(selected_slot + 1u);
-    EF_U16(0x00125840u) = 0u;
+    g_mission_minute = EF_U8(selected_slot + 1u);
+    g_mission_second = 0u;
     select_mode_byte_9338(region);
     dump_selected_group_a3dc();
 

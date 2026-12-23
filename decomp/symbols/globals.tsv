@@ -2861,3 +2861,165 @@ addr	size	type	name	evidence	notes
 0x004ddccc	4	uint32_t	g_xmidi_sequence	0x111c90, 0x114ad8, xmidi_service.c release_expired_notes	xmidi sequence
 0x004ddcd8	4	uint32_t	g_xmidi_sequences_left	0x111c90, 0x114ad8, 0x112c10	xmidi sequences left
 0x004ddcdc	4	uint32_t	g_xmidi_stream_ended	0x111c90, 0x114ad8, xmidi_service.c end_of_track	xmidi stream ended
+0x00121195	1	uint8_t	g_aid_tick_divider	0x1ef8	The aid rules run every second tick
+0x00121e55	1	uint8_t	g_tracked_pair_capacity	0x6e18, 0x6e74	Entries of the tracked-pair table
+0x001228a4	4	uint32_t	g_mission_elapsed_ticks	0x58d64, 0x3cf08, 0x3db9c	Simulation ticks since the mission started
+0x00122c56	2	int16_t	g_gun_burst_ticks	0x17754	Length of the current gun burst, up to 0xaa
+0x00122c78	2	uint16_t	g_gamma_overridden	0x1a358, 0x1a390	Set while the palette uses a temporary gamma
+0x0012583c	2	uint16_t	g_mission_hour	0x4fe50, 0x10750, 0x110ec	Mission clock, hours; the shown hour adds g_local_hour_offset
+0x0012583e	2	uint16_t	g_mission_minute	0x4fe50, 0x10750, 0x110ec	Mission clock, minutes
+0x00125840	2	uint16_t	g_mission_second	0x4fe50, 0x56f6c, 0x2e494	Mission clock, seconds
+0x00125900	2	int16_t	g_packet_payload_limit	0x369fc, 0x3617c, 0x35c08	Payload bytes per transfer packet, g_packet_size_limit - 3
+0x001264c8	4	uint32_t	g_placement_record	low_helpers.c copy_table_entry_to_record, 0x3c790, 0x3cb2c	Placement record being filled
+0x001264e1	1	uint8_t	g_external_players_gone	0x3cfc0, mid_helpers.c flag_marker_zero, 0x3dd30	Set when no external player is left; the mission loop then announces ready
+0x0012651c	2	int16_t	g_proximity_flash_level	0x76948, 0x39874	Highest nearby-explosion level, 0..100; fades the palette
+0x00127d42	1	uint8_t	g_flight_input_blocked	0x1c780, 0x18118, 0x86110	Flight keys, weapon and trigger do nothing while set
+0x00127db8	4	int32_t	g_broadcast_ring_index	0x56318	Entry of the broadcast ring being counted down
+0x001282e0	4	int32_t	g_hit_component_index	0x6900c, 0x69540, 0x69374	Component the cursor line hits, -1 for none
+0x0012854a	1	uint8_t	g_map_grid_shown	0x76370, 0x58d64, 0x1857c	Grid lines on the map
+0x0012afd6	2	int16_t	g_tile_window_size	0x7ac74, 0x7baa4	Map tiles drawn per side
+0x0012b054	2	uint16_t	g_local_hour_offset	0x3cfc0, 0x78934, 0x78e1c	Added to the mission hour for display, wrapped into 0..23
+0x0012b360	2	int16_t	g_next_trigger_index	0x58d64, 0x3d950	Trigger the scan continues at
+0x0012db5c	4	uint32_t	g_effect_list	0x8b988, 0x8ba30, 0x12db5c	List of effects, linked at +0x1d
+0x00132aa8	4	uint32_t	g_temporary_directory	0x9c980, 0x9c9c0	Value of the DID environment variable
+0x00132ad2	2	uint16_t	g_setup_shape_page	0xa0b98, 0x9d834, 0xe3eec	Page of the setup file's supershape, 0xffff for none
+0x00132ae0	4	uint32_t	g_page_relation_hook	0x15af0, 0x9f710, 0x9d834	Called with an object's transformed position
+0x00132b10	2	uint16_t	g_next_resource_slot	0x9dbf0, 0x9dcf8, 0x9d834	Next free slot of the resource name tree
+0x00132b1c	1	uint8_t	g_state_file_mode	0xa1b54, 0xa1bf4, 0x9d834	0 closed, 1 written, 2 read
+0x001357ac	2	uint16_t	g_packet_size_limit	0xa3f74, 0x36f84, 0x35590	Largest packet the network device takes
+0x001357b4	2	uint16_t	g_session_entry_limit	0xa32e8, 0xa2948, 0xa312c	Largest number of session entries, 8
+0x001357c9	1	uint8_t	g_session_discovered	0xa3c18, 0xa2f70	Set when the host's session packet was seen
+0x001357da	2	uint16_t	g_clock_sample_count	0xa36b0, 0xa374c, 0xa35bc	Clock differences gathered since the last report
+0x001357ec	4	int32_t	g_clock_sample_sum	0xa36b0, 0xa374c, 0xa35bc	Sum of the gathered clock differences
+0x00135820	4	uint32_t	g_packets_sent	0x404bc, 0xa3e50, 0xa3eac	Shown as "TX" on the network debug page
+0x00135824	4	uint32_t	g_bytes_received	0x404bc, 0xa3fe0, 0x135820	Shown as "RX" on the network debug page
+0x00135828	4	uint32_t	g_packets_failed	0x404bc, 0x135820	Shown as "TXFAIL" on the network debug page
+0x00135830	4	uint32_t	g_packets_sent_this_cycle	0x404bc, 0xa4138, 0xa3e50	Shown as "TX THIS CYCLE" on the network debug page
+0x00135834	4	uint32_t	g_cycle_send_size	0x404bc, 0xa4138, 0xa3e50	Shown as "TX SIZE" on the network debug page
+0x00135838	4	uint32_t	g_cycle_receive_size	0x404bc, 0xa4138, 0xa4030	Shown as "RX SIZE" on the network debug page
+0x00136ba4	4	uint32_t	g_comms_shutdown_hook	0xe1570, 0xa3da0, 0xa3acc	Shuts the network device down, returns 0 on failure
+0x00136ba8	4	uint32_t	g_comms_start_hook	0xe1570, 0xa42d0, 0xa3acc	Starts the network device
+0x00136bac	4	uint32_t	g_comms_stop_hook	0xe1570, 0xa42f4, 0xa3acc	Stops the network device
+0x00136bbc	4	uint32_t	g_comms_send_hook	0xe1570, 0xa3e50, 0xa3eac	Sends one packet through the network device
+0x00136bc0	4	uint32_t	g_comms_poll_hook	0xe1570, 0xa3fe0, 0xa3acc	Polls the network device
+0x00136bc8	1	uint8_t	g_comms_device_started	0xa41dc, 0xa42d0, 0xa42f4	Set while the network device runs
+0x00137206	1	uint8_t	g_data_on_cd	0xaae6c, 0xf41a8, 0xf41c4	Set when the data path's drive letter is a CD-ROM drive
+0x0013726c	4	uint32_t	g_ui_pool_base	0xab8c4, 0xab8e0, 0xab840	Start of the UI pool
+0x00137270	4	uint32_t	g_ui_pool_cursor	0xab8c4, 0xab8e0, 0xab840	Next free byte of the UI pool
+0x00137274	4	uint32_t	g_ui_pool_end	0xab8e0, 0xab840	End of the UI pool
+0x001590a8	4	uint32_t	g_renderer_pitch	0x97dcc, 0xe3ad0, 0xe393c	Pitch of the viewer for the rotation matrix
+0x001590ac	4	uint32_t	g_renderer_heading	0xe3ad0, 0xe393c, 0xe34e8	Heading of the viewer for the rotation matrix
+0x001590b0	4	uint32_t	g_renderer_roll	0x97dcc, 0xe3ad0, 0xe393c	Roll of the viewer for the rotation matrix
+0x0015913c	1	uint8_t	g_source_colour	0xc64d0, shape_stream.c run_colour_hook, shape_stream.c draw_polygon	Colour of the shape before offset and shading
+0x00159140	1	uint8_t	g_colour_offset	0xc47e0, 0xc6428, 0xc64d0	Added to every shape colour before the shade table
+0x0015b72e	1	uint8_t	g_input_service_state	0xcd554, 0xcd4d4	1 while the keyboard service is installed, 2 after its removal
+0x0015bac0	1	uint8_t	g_joystick_axes_present	code_predicates.c store_handle_if_enabled, flight_key_actions.c capture_rudder_center, 0xd6cac	Bit 0 throttle, bit 1 second throttle, bit 2 rudder
+0x0015ee88	2	uint16_t	g_pointer_width	0xdd9e4, 0xdd988, 0xdd8dc	Width of the pointer image
+0x0015ee8a	2	uint16_t	g_pointer_height	0xdd9e4, 0xdd988, 0xdd8dc	Height of the pointer image
+0x0015ee90	4	uint32_t	g_pointer_saved_pixels	0xdd9e4, 0xdd988, 0xdd8dc	Pixels saved under the pointer
+0x0015ee94	2	int16_t	g_pointer_saved_x	0xdd9e4, 0xdd8dc, 0xdd8c0	Column of the pixels saved under the pointer, -1 for none
+0x0015ee96	2	int16_t	g_pointer_saved_y	0xdd8dc, 0xdd870	Row of the pixels saved under the pointer
+0x0015ee99	1	uint8_t	g_cd_available	0xddc88, 0xddbe0, 0xde3b4	Set when a CD-ROM drive was found
+0x0015ef34	4	uint32_t	g_serial_line_status_port	0xdf65c, 0xdf4f4	I/O port of the UART's line status register
+0x0015f4fc	1	uint8_t	g_modem_hangup_running	0xdf4f4	Set while the serial link is being closed
+0x0015f754	4	uint32_t	g_arena_cursor	0xe2a1c, 0xe29e8, 0xe2a94	Next free byte of the arena
+0x0015f75c	4	uint32_t	g_arena_base	0xe2a1c, 0xe29a0	Start of the arena
+0x0015f760	4	uint32_t	g_arena_size	0xe2a1c, 0xe29a0	Size of the arena
+0x0015f764	4	uint32_t	g_arena_live_bytes	0xe2a1c, 0xe2a94, 0xe2af4	Allocated bytes not yet freed
+0x0015f768	4	uint32_t	g_arena_taken_bytes	0xe2a1c, 0xe2a94, 0xe2af4	Bytes given back when nothing is live any more
+0x001616e8	2	uint16_t	g_overlay_polygon_count	0xf314c, 0xf2b7c, 0xf3378	Entries of the overlay polygon list
+0x00161e1c	2	int16_t	g_overlay_colour	0xf3904, 0xf3378, 0xf35d8	Colour of the script overlay's lines and boxes
+0x00164608	4	uint32_t	g_colour_table_base	0xc39ac, 0xc39f0, 0x107310	64 shade tables of 256 colours
+0x00164650	4	uint32_t	g_heap_rover	0xfc795, 0xfa9d2, 0x10d427	Heap block the next search starts at
+0x00164654	4	uint32_t	g_heap_largest_before_rover	0xfc795, 0xfa9d2	Largest free block before the rover
+0x00164660	1	uint8_t	g_projection_shift_x	0xdc3d5, 0xc48dc, 0xfc8cc	Left shift before the perspective division, patched per video mode
+0x00164664	1	uint8_t	g_projection_shift_y	0xdc3d5, 0xc48dc, 0xfc8cc	Left shift before the perspective division, patched per video mode
+0x00197228	4	uint32_t	g_mission_message_text	0x1a0fc, 0x6b50	Radio message of the mission, or 0
+0x00197668	4	uint32_t	g_pilot_records	0xbc38, gui_callbacks_088.c click_pilot	Table of 67-byte pilot records
+0x00198463	1	uint8_t	g_gun_trigger_frames	0x1d318, 0x17754, 0x1cde8	Set to 2 while the gun trigger is held, counted down each frame
+0x0019b8cc	4	uint32_t	g_chain_free_list	0x28a34, 0x28830	Free nodes of the chain pool
+0x0019bc02	1	uint8_t	g_round_finish_pending	0x558b0, 0x7e7e0, 0x8bb50	Set when a network player leaves the aircraft; cleared when the round ends
+0x0019f328	4	uint32_t	g_transfer_retry_delay	0x367f0, 0x36ad8	Random wait before the next request, 18..27 ticks
+0x0019f32c	4	uint32_t	g_incoming_bytes_done	0x369fc, 0x36ad8	Bytes of the incoming file written so far
+0x0019f330	4	uint32_t	g_incoming_file_name	0x369fc	Name the incoming file is stored under
+0x0019f334	4	uint32_t	g_session_page_clock	0x34f94, 0x34ca4, 0x34e18	Clock of the last mission-page update
+0x0019f33c	4	uint32_t	g_incoming_block_size	0x35528, 0x3527c, 0x36ad8	Bytes received for the current block
+0x0019f340	4	uint32_t	g_received_settings	0x3527c, 0x35590, 0x35748	Settings record received from the host
+0x0019f344	4	uint32_t	g_incoming_total_size	0x3527c, 0x36ad8	Size of the incoming file
+0x0019f354	4	uint32_t	g_incoming_buffer	0x369fc, 0x3527c, 0x36ad8	Buffer for the current incoming block
+0x0019f364	4	uint32_t	g_briefing_file_handle	0x35cfc	Handle of the briefing file being sent
+0x0019f584	2	uint16_t	g_fragments_received	0x35528, 0x3527c	Fragments of the current block that have arrived
+0x0019f588	2	uint16_t	g_fragments_expected	0x35528, 0x3527c	Fragments of the current block, 0x7fff while unknown
+0x0019f58a	2	uint16_t	g_incoming_settings_size	0x3527c, 0x35748	Size of the received settings record
+0x0019f592	2	uint16_t	g_incoming_block_number	0x35220, 0x3527c, 0x36ad8	Number of the block the receiver expects
+0x0019f594	2	uint16_t	g_outgoing_block_number	0x35f04, 0x3617c, 0x36438	Number of the block being sent
+0x0019f596	2	uint16_t	g_transfer_announce_count	0x36d30, 0x36438	Times the transfer end was announced
+0x0019f59f	1	uint8_t	g_transfer_block_complete	0x35528, 0x369fc, 0x3527c	Set when all fragments of the block have arrived
+0x0019f5a5	1	uint8_t	g_transfer_last_block	0x369fc, 0x3527c, 0x35748	Set when the last block has arrived
+0x001a1864	1	uint8_t	g_unit_slot_count	0x39dc4, 0x39e0c	Entries of the unit slot table
+0x001a2e80	4	uint32_t	g_placement_shape_name	0x3c994, 0x3c790, 0x3cb2c	Shape name of the parsed placement line
+0x001a2ea2	2	int16_t	g_placement_page	0x3cc94, 0x3c994, 0x3cb2c	Shape page of the parsed placement line
+0x001a2ea4	2	uint16_t	g_placement_angle	0x3c994, 0x3c790, 0x3cb2c	Angle of the parsed placement line
+0x001a553a	1	uint8_t	g_planner_tasks_shown	0x4bf1c, 0x50750, mission_planner_callbacks.c reset_planner_state	Task icons on the planner map
+0x001a559e	1	uint8_t	g_planner_flags_mode	0x4c3bc, 0x4bec0, 0x4c66c	Three-way state of the planner's flag overlay
+0x001a55a0	1	uint8_t	g_route_point_count	campaign_launch.c prepare_campaign_waypoints, 0xb9c68, 0x4e360	Waypoints of the planned route
+0x001a5c1a	2	uint16_t	g_tracked_pair_refresh_index	0x540d0, 0x54328	Next tracked pair refreshed by the cycle
+0x001a5c1c	2	uint16_t	g_map_row_refresh_index	0x540d0, 0x54274	Next map row refreshed by the cycle
+0x001a662e	2	uint16_t	g_player_slot_mask	0x56ccc, 0x58028, 0x1a662e	One bit for each connected network player
+0x001a6b00	4	int32_t	g_nearest_feature_distance	0x5ea64, 0x5eaa4	Squared distance of the nearest feature
+0x001a6ccc	2	int16_t	g_feature_scan_index	0x5ea64, 0x5eaa4	Next feature the nearest-feature scan looks at
+0x001a6cce	2	int16_t	g_nearest_feature_index	0x5f220, 0x5ea64, 0x5eaa4	Nearest feature so far, -1 for none
+0x001a6d1c	1	uint8_t	g_tactical_outline_mode	0x5a8d0, 0x597d8	Mode of the last outline drawn on the tactical page
+0x001a7c58	4	uint32_t	g_notice_free_list	0x65410, 0x64fa4, 0x65360	Free entries of the notice pool
+0x001a81b2	2	int16_t	g_notice_count	0x65570, 0x6563c, 0x654b8	Pending notices, up to 6
+0x001a81ce	2	uint16_t	g_hostile_contact_count	0x62454, 0x6322c, 0x98198	Hostile aircraft among the ranked contacts
+0x001a8246	1	uint8_t	g_target_changed_by_key	0x65a88, 0x18d08, 0x189ec	Set when a key or button asked for another target
+0x001f7058	8	double	g_pursuit_turn_rate	0x25c98, 0x257d0, 0x24074	Change of the pursuit turn per second
+0x001f8900	4	uint32_t	g_marked_objects	0x7775c, 0x777f4	Pointer table of marked objects
+0x001f891c	2	uint16_t	g_marked_object_count	0x77748, 0x7775c, marker_packets.c reset_pair_counter	Entries of the marked-object table
+0x001f891e	2	int16_t	g_marked_objects_page	0x77748, 0x7775c, marker_packets.c reset_pair_counter	Page of the marked-object table, -1 while counting
+0x001f8d52	2	int16_t	g_hint_message_ticks	0x79128, 0x77c34, 0x77c28	Ticks the hint line stays on screen
+0x001fcc50	4	uint32_t	g_queued_messages	0x84cfc, 0x84c84	Next message of the handler list
+0x001fcc54	2	uint16_t	g_queued_message_count	0x84cfc, 0x84c84	Messages of the handler list still to play
+0x002119f0	2	int16_t	g_event_ring_index	0x8fa84, 0x8fbc8	Next entry of the ten event records at 0x20f460
+0x00211ade	2	uint16_t	g_next_scene_node	0x3d4b0, 0x8ff48, 0x8fee0	Index of the next scene node, from 1
+0x002144a2	2	uint16_t	g_scene_camera_pending	0x92f98, 0x3d4b0, 0x919d4	Set to replace the view matrix by the scene camera's
+0x002144b2	2	int16_t	g_view_message_ticks	0x2fbc4, 0x91c98, 0x912b8	Ticks the view's name stays on screen
+0x00408580	4	uint32_t	g_pool_bytes_free	0x9850c, misc_state.c install_allocator_hooks	Bytes left in the start-up pool
+0x0040cd72	2	uint16_t	g_progress_strip_y	0x391d0, 0x98658, 0x98ac0	Row of the saved progress strip
+0x0040cd74	2	uint16_t	g_progress_strip_x	0x391d0, 0x98658, 0x98ac0	Column of the saved progress strip, 0xffff for none
+0x0040d1e4	4	uint32_t	g_unpacked_read_end	0x9ccb8, 0x9cde8	End of the unpacked resource
+0x0040d1ec	4	uint32_t	g_unpacked_read_cursor	0x9ccb8, 0x9cde8	Read position in the unpacked resource
+0x004191d4	4	uint32_t	g_script_branch_target	0xa9490, 0xa9e70, 0xab060	Script instruction taken when the branch countdown ends
+0x0041955f	1	uint8_t	g_script_branch_countdown	0xa9490, 0xa9e70, 0xab060	Steps until the script jumps to g_script_branch_target
+0x0041ec4f	4	uint32_t	g_gui_text_buffer	0xa7794	Text buffer of the control being defined
+0x0041ec65	2	uint16_t	g_gui_text_length	0xa7794, 0xf7d84, 0xf7e88	Text length of the control being defined
+0x0041ecd4	4	uint32_t	g_ui_pool_size	0xab8c4, 0xab8e0	Size of the UI pool
+0x0041eec4	2	uint16_t	g_gui_include_count	0xf7cb8, 0xac240	Include files queued by the page
+0x0041eed2	2	uint16_t	g_status_text_pending	0xac7a8, 0xac5f8, 0xac780	Set when a status text waits to be shown
+0x0041f3d4	4	uint32_t	g_world_remap_table	0xc6dd0, 0xc6dac, 0xc39ac	Shade tables used for the outside world
+0x0041f830	2	uint16_t	g_key_queue_count	0xcd5f4, 0xcd5e8, 0xfe61f	Key presses waiting in the queue at 0x41f810
+0x0041f832	1	uint8_t	g_key_prefix_countdown	0xfe61f	1 after scan code E0, 2 after E1
+0x004201a0	4	uint32_t	g_planar_sprite_width	0xcdc90, 0xcdd18, 0xcde00	Width of the four-plane sprite
+0x004201a4	4	uint32_t	g_planar_sprite_height	0xcdc90, 0xcdd18, 0xcde00	Height of the four-plane sprite
+0x004201c0	4	uint32_t	g_mouse_int_ebx	0xcdf60, 0xce064, 0xcdfe8	EBX of the mouse driver call, buttons in bits 0 to 2
+0x004201cc	4	uint32_t	g_mouse_int_eax	0xcdf60, 0xce02c, 0xce064	EAX for the mouse driver call
+0x00420940	4	uint32_t	g_picture_bytes_written	0xd1afc, 0xd1bec	Bytes written to the picture file
+0x004209c0	4	uint32_t	g_drawn_object_count	0x3d4b0, 0xc4105, 0xd23d8	Render objects drawn since the last view reset
+0x004209c4	4	uint32_t	g_visible_object_count	0x3d4b0, 0xc4105, 0xd23d8	Render objects with at least three vertices
+0x004209c8	4	uint32_t	g_render_object_count	0x3d4b0, 0xc4105, 0xd23d8	Render objects processed since the last view reset
+0x00426098	4	uint32_t	g_cd_request_header	cd_track_table.c cd_media_check, 0xde12c, 0xde2d8	0x1a-byte MSCDEX IOCTL request header
+0x004260a4	4	uint32_t	g_cd_transfer_block	cd_track_table.c cd_media_check, 0xde12c, 0xde2d8	Address given to MSCDEX as transfer address
+0x004260b0	4	uint32_t	g_cd_control_block	0xddbe0, 0xdde80	7-byte MSCDEX control block
+0x00426120	2	int16_t	g_cd_drive_number	cd_track_table.c cd_media_check, 0xddc88, engine_helpers.c mouse_request_tail	CX of the MSCDEX send-request call
+0x00426128	2	uint16_t	g_cd_drive_count	0xddc88, 0xaae6c	Number of CD-ROM drives
+0x0042612a	2	uint16_t	g_cd_first_drive	0xddc88, 0xaae6c	First CD-ROM drive, 0 = A
+0x00426147	1	uint8_t	g_cd_audio_playing	0xde4b0, 0xa9cd0, 0xddbe0	Set by the play request, cleared by the stop request
+0x00429224	4	uint32_t	g_resource_string_ids	0xe3908, 0xe3868, 0xe378c	Word table of the shape file's string identifiers
+0x00429228	4	uint32_t	g_resource_strings	0xe3ad0, 0xe3868, 0xe378c	Pointer table of the shape file's strings
+0x00433ea0	4	uint32_t	g_dirty_rect_index	0xe52a4, 0xe51c4	Entry of the dirty-rectangle list being written
+0x00433eae	1	uint8_t	g_dirty_rect_added	0xe52a4, 0xe51c4	Set when a rectangle passed the bounds
+0x00485f9c	4	uint32_t	g_open_stream_list	0xbc421, 0xfa6d3, runtime_helpers.c count_matching_streams	List of open C streams
+0x00485fb0	4	int32_t	g_arc_depth	0xfe380, 0xfe49c	Subdivision depth left while an arc is drawn
+0x004dd634	4	uint32_t	g_ail_trace_mode	0x101c54, 0x101ba8	1 writes a formatted line for each AIL call
+0x0015ffda	36	int32_t[9]	g_view_rotation_q15	0x69680, 0x83424, 0xe7f60	Rotation of the viewer in Q15, three rows of three; built from the double matrix at 0x1590c0

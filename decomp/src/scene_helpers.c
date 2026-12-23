@@ -161,7 +161,7 @@ void reset_sound_state_984b4(void)
  * is clear, tail-call 0xde3b4 with the signed high word of dword 0x12dcf6. */
 void forward_sound_state_982d4(void)
 {
-    if (g_sound_slot_mode == 2 && g_ui_status_flag_c != 0 && EF_U8(0x00426147u) == 0)
+    if (g_sound_slot_mode == 2 && g_ui_status_flag_c != 0 && g_cd_audio_playing == 0)
         guest_fn_de3b4(EF_S16(0x0012dcf8u));
 }
 
@@ -265,9 +265,9 @@ void init_entry_table_a3bfc(void)
 /* 0xa4318, 23 bytes. Clear dwords 0x135820, 0x135824 and 0x135828. */
 void clear_dwords_135820(void)
 {
-    EF_U32(0x00135824u) = 0;
-    EF_U32(0x00135820u) = 0;
-    EF_U32(0x00135828u) = 0;
+    g_bytes_received = 0;
+    g_packets_sent = 0;
+    g_packets_failed = 0;
 }
 
 /* 0xa4421, 31 bytes. Uppercase ASCII a..z in place; returns the pointer. */

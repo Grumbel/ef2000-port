@@ -52,7 +52,7 @@ void rebuild_slot_mask_58028(void)
     g_scoreboard_cooldown = 0;
     g_scoreboard_timer = 0;
     g_dialog_active_index_count = (uint16_t)count;
-    EF_U16(0x001a662eu) = (uint16_t)mask;
+    g_player_slot_mask = (uint16_t)mask;
 }
 
 /* 0x653d8, 53 bytes. Find the node with this kind and id in the list at 0x1a7c54. */
@@ -95,7 +95,7 @@ void reset_view_6900c(void)
     int16_t i;
 
     EF_U8(0x0012b024u) = 0;
-    EF_U32(0x001282e0u) = 0xffffffffu;
+    g_hit_component_index = 0xffffffffu;
     EF_U16(0x001f6f3cu) = 0x14f0;
     EF_U16(0x001f6f3eu) = 0x8ed0;
     g_current_weapon = 0;

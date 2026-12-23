@@ -140,7 +140,7 @@ void initialize_input_services_cd4d4(void)
     uint16_t code_selector = (uint16_t)guest_seg_x(1u);
     uint16_t data_selector = (uint16_t)guest_seg_x(3u);
 
-    if (EF_U8(0x0015b72eu) != 1u) {
+    if (g_input_service_state != 1u) {
         set_keyboard_leds_cd414(0u);
         init_keys_cd430();
         (void)store_selector_fe610();
@@ -150,9 +150,9 @@ void initialize_input_services_cd4d4(void)
                                                    data_selector, 0x118);
         EF_U32(0x0041f824u) = start_timer_734(9u, 0u, 0x000fe61fu,
                                                code_selector);
-        if (EF_U8(0x0015b72eu) == 0u)
+        if (g_input_service_state == 0u)
             guest_fn_9c3cf(0x000cd554u);
-        EF_U8(0x0015b72eu) = 1u;
+        g_input_service_state = 1u;
     }
 #if defined(EF_DECOMP_NATIVE)
     {
@@ -236,7 +236,7 @@ void refresh_f34a0(void)
 void load_path_value_f35d8(void)
 {
     read_script_token_f2cd0();
-    EF_U16(0x00161e1cu) = (uint16_t)parse_int(0x0048592cu);
+    g_overlay_colour = (int16_t)parse_int(0x0048592cu);
 }
 
 /* 0xf35f0, 32 bytes. */

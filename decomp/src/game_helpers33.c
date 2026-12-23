@@ -47,7 +47,7 @@ void update_flight_62454(void)
     }
     if (g_radar_jammed != 0 && (int16_t)EF_U16(0x001282aeu) < 0x1388)
         g_radar_jammed = 0;
-    EF_U16(0x001a81ceu) = 0;
+    g_hostile_contact_count = 0;
     collect_radar_contacts_625d8();
     collect_view_contacts_62b84();
     step_damage_level_6322c();
@@ -57,16 +57,16 @@ void update_flight_62454(void)
 /* 0x7775c, 152 bytes. Collect the level-0x20 objects into a new table when the marker word is -1. */
 void collect_marked_objects_7775c(void)
 {
-    ef_addr32 table = EF_U32(0x001f8900u);
+    ef_addr32 table = g_marked_objects;
 
-    if (EF_U16(0x001f891eu) == 0xffffu && EF_U16(0x001f891cu) != 0) {
+    if ((uint16_t)g_marked_objects_page == 0xffffu && g_marked_object_count != 0) {
         uint16_t remaining;
         int32_t i = 0;
 
-        EF_U16(0x001f891eu) = (uint16_t)guest_lookup_value(0x00186d94u);
-        select_page_9e3f8((int32_t)(int16_t)EF_U16(0x001f891eu));
-        table = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(((uint32_t)EF_S16(0x001f891cu)) << 2));
-        remaining = EF_U16(0x001f891cu);
+        g_marked_objects_page = (int16_t)guest_lookup_value(0x00186d94u);
+        select_page_9e3f8((int32_t)g_marked_objects_page);
+        table = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(((uint32_t)(int16_t)g_marked_object_count) << 2));
+        remaining = g_marked_object_count;
         while (remaining != 0) {
             if ((int16_t)i != 0xff) {
                 ef_addr32 object = EF_U32(0x0020f550u + (uint32_t)(int32_t)(int16_t)i * 4u);
@@ -79,7 +79,7 @@ void collect_marked_objects_7775c(void)
             i++;
         }
     }
-    EF_U32(0x001f8900u) = table;
+    g_marked_objects = table;
 }
 
 /* 0x97f90, 110 bytes. Pick the table for the detected input device and install the handlers. */

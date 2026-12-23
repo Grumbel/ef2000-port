@@ -35,20 +35,20 @@ uint32_t find_node_position_aafe8(ef_addr32 out_index, ef_addr32 out_group, ef_a
 /* 0xab840, 111 bytes. Bump-allocate a zeroed block from the arena; 0 when it does not fit. */
 uint32_t alloc_zeroed_ab840(uint32_t size)
 {
-    uint32_t top = EF_U32(0x00137270u);
+    uint32_t top = g_ui_pool_cursor;
     uint32_t base;
 
     if (size == 0) {
         base = top;
-    } else if (top + size > EF_U32(0x00137274u)) {
+    } else if (top + size > g_ui_pool_end) {
         base = 0;
     } else {
         guest_fn_b3fb0(top, 0, size);
-        top = EF_U32(0x00137270u) + size;
-        if (top - EF_U32(0x0013726cu) > EF_U32(0x00137278u))
-            EF_U32(0x00137278u) = top - EF_U32(0x0013726cu);
+        top = g_ui_pool_cursor + size;
+        if (top - g_ui_pool_base > EF_U32(0x00137278u))
+            EF_U32(0x00137278u) = top - g_ui_pool_base;
         base = top - size;
     }
-    EF_U32(0x00137270u) = top;
+    g_ui_pool_cursor = top;
     return base;
 }

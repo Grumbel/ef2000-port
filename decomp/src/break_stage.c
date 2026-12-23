@@ -104,7 +104,7 @@ void run_break_stage_257d0(uint8_t side)
 		g_pursuit_skill_weight =
 		    guest_fn_dcb96_x(-distance_2d_b415c(g_current_object + OBJECT_POSITION, 0x001f7020u) * 0.0025);
 		turn_away(side);
-		shake = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
+		shake = g_pursuit_turn_rate * 3.0 + g_pursuit_relative_turn + 1.0;
 		g_ai_turn_gain = shake;
 		if (0.0 > g_ai_turn_gain)
 			g_ai_turn_gain = 3.0;

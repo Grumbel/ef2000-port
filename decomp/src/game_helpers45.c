@@ -11,8 +11,8 @@
 /* 0x558b0, 117 bytes. Finish the pending marker round: mark this player ready and update the scene. */
 void finish_marker_round_558b0(void)
 {
-    if (EF_U8(0x0019bc02u) != 0) {
-        EF_U8(0x0019bc02u) = 0;
+    if (g_round_finish_pending != 0) {
+        g_round_finish_pending = 0;
         EF_U8(0x001a5c32u) = 1;
         EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
         count_external_grid_markers();
@@ -183,18 +183,18 @@ void wait_round_clear_7e7e0(void)
 {
     uint32_t deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
 
-    if (EF_U8(0x0019bc02u) != 0) {
+    if (g_round_finish_pending != 0) {
         while (g_flight_finished == 0 && guest_callptr0_ret_x(g_clock_callback) < deadline) {
             wait_for_counter_15f748(0x1e);
             get_net_data_581b0();
             guest_fn_58094();
-            if (EF_U8(0x0019bc02u) == 0)
+            if (g_round_finish_pending == 0)
                 break;
         }
     }
     if (guest_callptr0_ret_x(g_clock_callback) >= deadline) {
         EF_U8(0x001a5c32u) = 1;
-        EF_U8(0x0019bc02u) = 0;
+        g_round_finish_pending = 0;
         EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
         count_external_grid_markers();
         if (g_message_filter == 0) {

@@ -89,7 +89,7 @@ uint8_t initialize_comms_a3c18(void)
     output &= 0xffff0000u;
     {
         uint32_t message = EF_U32(0x00135710u + (uint32_t)status * 4u);
-        EF_U8(0x001357c9u) = 0u;
+        g_session_discovered = 0u;
         EF_U8(0x00136bc9u) = 0u;
         g_device_event_scan_enabled = 0u;
         EF_U8(0x00136bd2u) = 0u;

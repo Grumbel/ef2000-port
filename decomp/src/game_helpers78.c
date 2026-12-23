@@ -10,10 +10,10 @@
 /* 0x1a358, 54 bytes. Enter the mode once: apply the argument to the driver and refresh its table. */
 void enter_mode_1a358(uint32_t stack_arg)
 {
-    if (EF_U16(0x00122c78u) != 0)
+    if (g_gamma_overridden != 0)
         return;
     /* The flag is stored before the call. */
-    EF_U16(0x00122c78u) = 1;
+    g_gamma_overridden = 1;
     guest_fn_d6340_x(stack_arg, stack_arg, stack_arg);
     apply_palette_d663c(0x001f74e0u);
 }
@@ -21,10 +21,10 @@ void enter_mode_1a358(uint32_t stack_arg)
 /* 0x1a390, 57 bytes. Leave the mode: restore the saved driver parameters and refresh its table. */
 void leave_mode_1a390(void)
 {
-    if (EF_U16(0x00122c78u) == 0)
+    if (g_gamma_overridden == 0)
         return;
     guest_fn_d6340_x(EF_U32(0x00122c6cu), EF_U32(0x00122c70u), EF_U32(0x00122c74u));
-    EF_U16(0x00122c78u) = 0;
+    g_gamma_overridden = 0;
     apply_palette_d663c(0x001f74e0u);
 }
 
@@ -44,7 +44,7 @@ void reset_channels_3dccc(void)
 /* 0xbc421, 47 bytes. Find the list node with the given key and open it; -1 when absent. */
 uint32_t open_list_node_bc421(uint32_t key)
 {
-    ef_addr32 node = EF_U32(0x00485f9cu);
+    ef_addr32 node = g_open_stream_list;
 
     while (node != 0) {
         if (EF_U32(node + 4u) == key)

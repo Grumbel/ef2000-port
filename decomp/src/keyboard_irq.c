@@ -30,27 +30,27 @@ void keyboard_irq_fe61f(void)
 
         if (scan == 0x54u)
             continue;
-        if (--EF_U8(0x0041f832u) == 0u) {
+        if (--g_key_prefix_countdown == 0u) {
             key = EF_U8(0x0041f710u + key);
         } else {
-            EF_U8(0x0041f832u) = 0u;
+            g_key_prefix_countdown = 0u;
             if (scan == 0xe1u) {
-                EF_U8(0x0041f832u) = 2u;
+                g_key_prefix_countdown = 2u;
                 continue;
             }
             if (scan == 0xe0u) {
-                EF_U8(0x0041f832u) = 1u;
+                g_key_prefix_countdown = 1u;
                 continue;
             }
             if (scan == 0xfau)
                 continue;
         }
         if (EF_U8(0x0041f790u + key) == 0u && down) {
-            uint16_t count = EF_U16(0x0041f830u);
+            uint16_t count = g_key_queue_count;
             g_key_scancode = (uint8_t)key;
             if (count != 0x14u) {
                 EF_U8(0x0041f810u + count) = (uint8_t)key;
-                EF_U16(0x0041f830u) = (uint16_t)(count + 1u);
+                g_key_queue_count = (uint16_t)(count + 1u);
             }
         }
         EF_U8(0x0041f790u + key) = down;

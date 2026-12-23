@@ -17,7 +17,7 @@ void try_fire_selected_weapon_1abbc(void)
     uint8_t kind;
 
     if (unit == 0 || (EF_U8(unit + 0x24u) & 4) || (EF_U8(unit + 0x24u) & 8) || g_campaign_ended != 0
-        || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_player_lost != 0
+        || g_flight_frozen != 0 || g_flight_input_blocked != 0 || g_player_lost != 0
         || g_frame_paused != 0)
         return;
     player = g_player_object;

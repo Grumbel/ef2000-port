@@ -62,7 +62,7 @@ void toggle_hint_flag_18118(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
-    if (unit == 0 || g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0
+    if (unit == 0 || g_campaign_ended != 0 || g_flight_frozen != 0 || g_flight_input_blocked != 0
         || g_player_lost != 0 || g_scene_selection_inhibited != 0 || g_player_on_ground != 0)
         return;
     if (EF_U8(unit + 0x197u) > 0x32 || EF_U8(unit + 0x195u) >= 0x64)

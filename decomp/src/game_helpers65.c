@@ -25,9 +25,9 @@ uint8_t latch_menu_entry_df65c(void)
     }
     entry = 0x00135870u + (uint32_t)sel * 32u;
     g_serial_rx_header = EF_U32(entry + 8u);
-    EF_U32(0x0015ef34u) = EF_U32(entry + 8u) + 5u;
+    g_serial_line_status_port = EF_U32(entry + 8u) + 5u;
     EF_U32(0x0015ef3cu) = EF_U32(entry + 12u);
-    g_serial_rx_pointer = EF_U32(0x0015ef34u);
+    g_serial_rx_pointer = g_serial_line_status_port;
     g_serial_rx_left = EF_U32(0x0015ef38u);
     sub = EF_U32(entry);
     EF_U8(sub + 1u) = 3;
@@ -55,9 +55,9 @@ uint8_t reload_halfword_table_e3ad0(void)
             int32_t r = guest_fn_e3908_w(EF_S32(0x0014ae56u + (uint32_t)i * 2u) >> 16);
 
             EF_U16(0x0014ae58u + (uint32_t)i * 2u) =
-                load_shape_de864(EF_U32(EF_U32(0x00429228u) + (uint32_t)(int32_t)(int16_t)r * 4u));
+                load_shape_de864(EF_U32(g_resource_strings + (uint32_t)(int32_t)(int16_t)r * 4u));
         }
-        set_params_and_run_c4654(EF_U32(0x001590b0u), EF_U32(0x001590acu), EF_U32(0x001590a8u));
+        set_params_and_run_c4654(g_renderer_roll, g_renderer_heading, g_renderer_pitch);
         g_resource_entry_count = (uint16_t)(g_resource_entry_count - 1);
     }
     return g_resource_entry_count != 0;

@@ -20,6 +20,7 @@ RAM_GLOBAL(g_target_view_mode, 0x121e95);
 RAM_GLOBAL(g_gui_error_hook, 0x132a74);
 RAM_GLOBAL(g_campaign_render_flags, 0x159130);
 RAM_GLOBAL(g_view_marker_enabled, 0x15bb5f);
+RAM_GLOBAL(g_pilot_records, 0x197668);
 RAM_GLOBAL(g_war_minute, 0x1a4ba0);
 RAM_GLOBAL(g_war_hour, 0x1a4ba2);
 RAM_GLOBAL(g_level_text_line_start, 0x425af0);

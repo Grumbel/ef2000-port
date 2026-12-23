@@ -10,7 +10,7 @@
 /* 0xa32e8, 98 bytes. Request the state matching the current limit, or a status string for a lookup. */
 void request_status_for_a32e8(uint16_t key)
 {
-    if (g_dialog_active_index_count > (int32_t)EF_U16(0x001357b4u)) {
+    if (g_dialog_active_index_count > (int32_t)g_session_entry_limit) {
         issue_state_request_a32c8(3);
         return;
     }

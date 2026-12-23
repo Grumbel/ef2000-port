@@ -162,11 +162,11 @@ void wait_for_counter_15f748(int32_t count)
 void reset_buffer_e2a1c(void)
 {
     uint32_t pointer;
-    EF_U32(0x0015f764u) = 0;
-    EF_U32(0x0015f768u) = 0;
-    g_arena_free_bytes = EF_U32(0x0015f760u);
-    pointer = EF_U32(0x0015f75cu);
-    EF_U32(0x0015f754u) = pointer;
+    g_arena_live_bytes = 0;
+    g_arena_taken_bytes = 0;
+    g_arena_free_bytes = g_arena_size;
+    pointer = g_arena_base;
+    g_arena_cursor = pointer;
     guest_fn_b3fb0(pointer, 0, g_arena_free_bytes);
 }
 
@@ -227,10 +227,10 @@ void project_position_e7f60(uint32_t z, uint32_t x)
 {
     int32_t a = (int32_t)z >> 16;
     int32_t d = (int32_t)x >> 16;
-    int32_t first = (int32_t)((uint32_t)EF_S32(0x0015ffe2u) * (uint32_t)a
-                              + (uint32_t)EF_S32(0x0015ffdau) * (uint32_t)d) >> 15;
-    int32_t second = (int32_t)((uint32_t)a * (uint32_t)EF_S32(0x0015fffau)
-                               + (uint32_t)d * (uint32_t)EF_S32(0x0015fff2u)) >> 15;
+    int32_t first = (int32_t)((uint32_t)g_view_rotation_q15[2] * (uint32_t)a
+                              + (uint32_t)g_view_rotation_q15[0] * (uint32_t)d) >> 15;
+    int32_t second = (int32_t)((uint32_t)a * (uint32_t)g_view_rotation_q15[8]
+                               + (uint32_t)d * (uint32_t)g_view_rotation_q15[6]) >> 15;
 
     guest_callptr_eaxedx_x(EF_U32(0x00464360u), (uint32_t)first, (uint32_t)second);
 }

@@ -58,7 +58,7 @@ uint8_t confirm_dialog_27858(void)
 /* 0x28830, 90 bytes. Reset the ten 14-byte entries at 0x19b8d0 and chain them. */
 void init_chain_28830(void)
 {
-    uint32_t previous = EF_U32(0x0019b8ccu);
+    uint32_t previous = g_chain_free_list;
     int16_t i;
     EF_U16(0x0019b8c0u) = (uint16_t)load_shape_de864(0x001823ccu);
     EF_U16(0x0019b8c2u) = (uint16_t)load_shape_de864(0x001823d8u);
@@ -70,7 +70,7 @@ void init_chain_28830(void)
         EF_U32(entry + 0xau) = previous;
         previous = entry;
     }
-    EF_U32(0x0019b8ccu) = previous;
+    g_chain_free_list = previous;
 }
 
 /* 0x2a168, 92 bytes. */
@@ -372,13 +372,13 @@ void reset_table_39dc4(void)
 {
     uint8_t count;
     uint8_t i;
-    EF_U8(0x001a1864u) = 10;
+    g_unit_slot_count = 10;
     alloc_slot_table_39db0(10);
-    count = EF_U8(0x001a1864u);
+    count = g_unit_slot_count;
     for (i = 0; i < count; ++i) {
         ef_addr32 table = g_slot_pointer_table;
         EF_U16(table + (uint32_t)i * 4u + 2u) = 0xffu;
         EF_U16(table + (uint32_t)i * 4u) = 0;
     }
-    EF_U8(0x001a1864u) = count;
+    g_unit_slot_count = count;
 }

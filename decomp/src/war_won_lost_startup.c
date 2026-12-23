@@ -13,7 +13,7 @@
  * 0x121e8c flag then triggers the 0x456e8 refresh) or increment it. */
 void WarWonLostStartup(uint32_t arg)
 {
-    if (g_map_markers_changed != 0u || EF_U8(0x001a559eu) != 0u) {
+    if (g_map_markers_changed != 0u || g_planner_flags_mode != 0u) {
         draw_active_marker_e5088();
         gpwUpdateMap(arg);
         g_map_markers_changed = 0u;

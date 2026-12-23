@@ -12,7 +12,6 @@
 #define EF_F64(address) (*(double *)ef_guest_memory_ptr((ef_addr32)(address)))
 
 enum {
-    REPLAY_ACTIVE = 0x127d42u,
     SELECTED_OBJECT = 0x1f71c8u, /* index in the high word */
     CAMERA_VIEW_MATRIX = 0x12dbecu,
     LEFT_ENGINE = 0x1a363fu,
@@ -27,7 +26,7 @@ enum {
 static int flight_keys_blocked(void)
 {
     return g_campaign_ended != 0u || g_flight_frozen != 0u ||
-           EF_U8(REPLAY_ACTIVE) != 0u || g_player_lost != 0u;
+           g_flight_input_blocked != 0u || g_player_lost != 0u;
 }
 
 static void toggle_byte_when_free(ef_addr32 address);
@@ -453,7 +452,7 @@ static void clamp_speed_warning_18920(void)
 /* 0x1857c: toggle the map grid overlay. */
 void key_toggle_map_grid_1857c(void)
 {
-    EF_U8(0x12854au) = (uint8_t)(1u - EF_U8(0x12854au));
+    g_map_grid_shown = (uint8_t)(1u - g_map_grid_shown);
 }
 
 /* 0x1858c: decline the latest radio message. */
@@ -609,9 +608,7 @@ void key_screenshot_189ec(void)
 }
 
 enum {
-    TARGET_CHANGED = 0x1a8246u,
     SCENE_CAMERA_BOUNDS = 0x12dc10u,
-    SCENE_CAMERA_ACTIVE = 0x2144a2u,
     SCENE_EVENT_ZOOM = 0x33,
     SCENE_EVENT_FLYBY = 0x34
 };
@@ -666,7 +663,7 @@ void key_nearest_target_18bc4(void)
     if (flight_keys_blocked())
         return;
     original = (uint16_t)g_target_unit;
-    EF_U8(TARGET_CHANGED) = 0u;
+    g_target_changed_by_key = 0u;
     select_next_target_65a88();
     if (g_target_unit != -1 &&
         (object = lookup_filtered_indexed_object(g_target_unit)) != 0u) {
@@ -677,7 +674,7 @@ void key_nearest_target_18bc4(void)
             select_next_target_65a88();
             if (g_target_unit == -1) {
                 g_target_unit = original;
-                EF_U8(TARGET_CHANGED) = 1u;
+                g_target_changed_by_key = 1u;
                 return;
             }
             object = lookup_filtered_indexed_object(g_target_unit);
@@ -695,7 +692,7 @@ void key_nearest_target_18bc4(void)
         best_index = original;
     g_target_unit = best_index;
     g_target_unit_mirror = best_index;
-    EF_U8(TARGET_CHANGED) = 1u;
+    g_target_changed_by_key = 1u;
 }
 
 /* 0x18d08: step to the next target. */
@@ -703,9 +700,9 @@ void key_next_target_18d08(void)
 {
     if (flight_keys_blocked())
         return;
-    EF_U8(TARGET_CHANGED) = 1u;
+    g_target_changed_by_key = 1u;
     refresh_for_mode_65a50();
-    EF_U8(TARGET_CHANGED) = 1u;
+    g_target_changed_by_key = 1u;
 }
 
 /* 0x18d44: refresh the target list without marking a change first. */
@@ -713,9 +710,9 @@ void key_refresh_targets_18d44(void)
 {
     if (flight_keys_blocked())
         return;
-    EF_U8(TARGET_CHANGED) = 0u;
+    g_target_changed_by_key = 0u;
     refresh_for_mode_65a50();
-    EF_U8(TARGET_CHANGED) = 1u;
+    g_target_changed_by_key = 1u;
 }
 
 /* 0x18d80: debug: run one attack tick for the selected unit. */
@@ -819,7 +816,7 @@ static void enter_free_camera(void)
         return;
     record_scene_event(SCENE_EVENT_PAN);
     init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
-    EF_U16(SCENE_CAMERA_ACTIVE) = 1u;
+    g_scene_camera_pending = 1u;
 }
 
 static void reset_scroll_text_in_camera(void)
@@ -892,7 +889,7 @@ void key_camera_centre_194f0(void)
         return;
     }
     init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
-    EF_U16(SCENE_CAMERA_ACTIVE) = 1u;
+    g_scene_camera_pending = 1u;
 }
 
 /* Show a cockpit page in the free camera with the transition slot set. */
@@ -970,7 +967,7 @@ void key_pause_1987c(void)
 void key_skip_time_198f4(void)
 {
     if (flight_keys_blocked() || g_message_filter != 0u || selected_object_index() == 0xff ||
-        g_time_skip_running != 0u || EF_U8(0x19bc02u) != 0u)
+        g_time_skip_running != 0u || g_round_finish_pending != 0u)
         return;
     if (g_linked_session != 0u) {
         configure_navigation_record(0x12f3d3u);
@@ -1130,7 +1127,7 @@ void key_chase_camera_19f48(void)
     record_scene_event(SCENE_EVENT_CHASE);
     init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
     update_scene_angle_first(0x12dbecu, 0x8000u);
-    EF_U16(SCENE_CAMERA_ACTIVE) = 1u;
+    g_scene_camera_pending = 1u;
 }
 
 /* 0x19fb8: toggle the control mode; reset the menu when it turns off. */
@@ -1195,10 +1192,10 @@ void key_attitude_freeze_1a0e4(void)
 void key_repeat_message_1a0fc(void)
 {
     if (flight_keys_blocked() || guest_strcmp(0x125828u, 0x181860u) == 0 ||
-        EF_U32(0x197228u) == 0u)
+        g_mission_message_text == 0u)
         return;
     push_event_1f878(0x12f969u);
-    push_event_1f878(EF_U32(0x197228u));
+    push_event_1f878(g_mission_message_text);
     if ((g_scene_transition_flags & 4u) == 0u)
         key_camera_dir4_191cc();
 }
@@ -1374,7 +1371,7 @@ void key_cockpit_view_1aef4(void)
     } else if (choice == 0x12u) {
         record_scene_event(SCENE_EVENT_PAN);
         init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
-        EF_U16(SCENE_CAMERA_ACTIVE) = 1u;
+        g_scene_camera_pending = 1u;
         EF_U16(VIEW_COCKPIT_CHOICE) = 0x12u;
     }
     g_scene_transition_flags = 0u;
@@ -1390,7 +1387,7 @@ void key_look_back_1b004(void)
     record_scene_event(0x35);
     init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
     update_scene_angle_second(SCENE_CAMERA_BOUNDS, 0x1000u);
-    EF_U16(SCENE_CAMERA_ACTIVE) = 1u;
+    g_scene_camera_pending = 1u;
     g_scene_transition_flags = 0u;
     (void)step_view_transition_913dc(0u, 4u);
 }
@@ -1628,7 +1625,7 @@ void target_view_1b6b0(void)
         break;
     }
     case 0x2d:
-        EF_U16(SCENE_CAMERA_ACTIVE) = 1u;
+        g_scene_camera_pending = 1u;
         init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
         if (target != 0xff) {
             g_view_distance = 0x14u;

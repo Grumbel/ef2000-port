@@ -64,9 +64,9 @@ void draw_debug_view_page_3d4b0(void)
     draw_formatted_text_3d308(0, 3, 0x001838b8u, g_gameport_axis_four_first_sample);
     draw_formatted_text_3d308(0, 4, 0x001838c0u, g_gameport_axes[2].average);
     draw_formatted_text_3d308(0, 5, 0x001838ccu, (int32_t)high_word(EF_U32(0x0019844au)));
-    EF_U32(0x004209c8u) = 0u;
-    EF_U32(0x004209c0u) = 0u;
-    EF_U32(0x004209c4u) = 0u;
+    g_render_object_count = 0u;
+    g_drawn_object_count = 0u;
+    g_visible_object_count = 0u;
     if (EF_U16(TRACKED_NODE + 2u) != 0u) {
         node = lookup_scene_node(high_word(EF_U32(TRACKED_NODE)));
         if (node != 0u) {

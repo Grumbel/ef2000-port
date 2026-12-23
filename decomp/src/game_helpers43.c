@@ -53,18 +53,18 @@ void draw_debug_counters_404bc(void)
 
     latch_values_ce328(0, g_video_width - 1u, 0, g_video_height - 1u);
     store_four_dwords_17cf9c(0, g_video_width - 1u, 0, g_video_height - 1u);
-    format_ui_status_value(buf, 0x00184270u, EF_U32(0x00135820u));
+    format_ui_status_value(buf, 0x00184270u, g_packets_sent);
     guest_fn_48c90(0x0cu, 0x0au, 0x10u, buf);
-    format_ui_status_value(buf, 0x00184278u, EF_U32(0x00135824u));
+    format_ui_status_value(buf, 0x00184278u, g_bytes_received);
     guest_fn_48c90(0x0du, 0x0au, 0x20u, buf);
-    format_ui_status_value(buf, 0x00184280u, EF_U32(0x00135828u));
+    format_ui_status_value(buf, 0x00184280u, g_packets_failed);
     guest_fn_48c90(0x0eu, 0x0au, 0x30u, buf);
     format_ui_status_value(buf, 0x0018428cu, EF_U32(0x0013582cu));
     guest_fn_48c90(0x0fu, 0x0au, 0x40u, buf);
-    format_ui_status_value(buf, 0x001842a0u, EF_U32(0x00135830u));
+    format_ui_status_value(buf, 0x001842a0u, g_packets_sent_this_cycle);
     guest_fn_48c90(0x10u, 0x0au, 0x50u, buf);
-    format_ui_status_value(buf, 0x001842b4u, EF_U32(0x00135834u));
+    format_ui_status_value(buf, 0x001842b4u, g_cycle_send_size);
     guest_fn_48c90(0x11u, 0x0au, 0x60u, buf);
-    format_ui_status_value(buf, 0x001842c4u, EF_U32(0x00135838u));
+    format_ui_status_value(buf, 0x001842c4u, g_cycle_receive_size);
     guest_fn_48c90(0x12u, 0x0au, 0x70u, buf);
 }

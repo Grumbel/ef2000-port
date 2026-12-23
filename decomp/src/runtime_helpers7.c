@@ -19,9 +19,9 @@ void build_path_9c9c0(ef_addr32 buffer, ef_addr32 name)
     ef_addr32 directory;
 
     EF_U8(buffer) = 0;
-    if (EF_U32(0x00132aa8u) == 0)
-        EF_U32(0x00132aa8u) = guest_fn_9c858(0x0018b154u);
-    directory = EF_U32(0x00132aa8u);
+    if (g_temporary_directory == 0)
+        g_temporary_directory = guest_fn_9c858(0x0018b154u);
+    directory = g_temporary_directory;
     if (directory != 0) {
         copy_string_9d749(buffer, directory);
         guest_fn_9ca57(buffer, 0x0018b158u);

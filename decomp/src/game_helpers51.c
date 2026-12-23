@@ -26,7 +26,7 @@ void create_state_file_a1b54(ef_addr32 name, uint16_t version)
     header[5] = version;
     write_checked_a1b28((uint32_t)(uintptr_t)header, 0xc);
     g_page_load_remaining = 1;
-    EF_U8(0x00132b1cu) = 1;
+    g_state_file_mode = 1;
 }
 
 /* 0xa1bf4, 189 bytes. Open the state file and validate its 12-byte header. */
@@ -49,7 +49,7 @@ void open_state_file_a1bf4(ef_addr32 name, uint16_t version)
         return;
     }
     read_checked_a1afc(0x00417160u, 4);
-    EF_U8(0x00132b1cu) = 2;
+    g_state_file_mode = 2;
 }
 
 /* 0xa2188, 186 bytes. Blend two 3-word keys by a 14-bit weight (linear). */
@@ -85,7 +85,7 @@ void blend_quadratic_a2434(ef_addr32 key)
 /* 0xa3f74, 105 bytes. Append a packet to the outgoing buffer, flushing first when it would overflow. */
 void append_packet_a3f74(ef_addr32 bytes, uint16_t size)
 {
-    int32_t limit = (int32_t)EF_U16(0x001357acu) - 1;
+    int32_t limit = (int32_t)g_packet_size_limit - 1;
     int32_t length = size;
 
     if (length > limit) {
@@ -112,9 +112,9 @@ void update_frame_delta_a4138(void)
     if (delta > 0x64)
         delta = 0x64;
     g_comms_initial_clock_dl = 1;
-    EF_U32(0x00135830u) = 0;
-    EF_U32(0x00135834u) = 0;
-    EF_U32(0x00135838u) = 0;
+    g_packets_sent_this_cycle = 0;
+    g_cycle_send_size = 0;
+    g_cycle_receive_size = 0;
     EF_U16(0x001357d8u) = delta;
 }
 
@@ -127,7 +127,7 @@ uint8_t start_device_a41dc(void)
         ui_report_missing_record(0x0018cf60u);
     if (g_comms_device_ready != 0)
         return 1;
-    if (EF_U8(0x00136bc8u) == 0) {
+    if (g_comms_device_started == 0) {
         start_device_a42d0();
         EF_U32(0x00136bccu) = guest_callptr0_ret_x(g_clock_callback) + 10u;
     }

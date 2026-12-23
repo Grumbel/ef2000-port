@@ -160,11 +160,11 @@ void get_view_state_dd988(ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c, ef_
                           ef_addr32 stack_e, ef_addr32 stack_f, ef_addr32 stack_g, ef_addr32 stack_h)
 {
     EF_U32(out_a) = EF_U32(0x0015ee80u);
-    EF_U32(out_b) = EF_U32(0x0015ee90u);
+    EF_U32(out_b) = g_pointer_saved_pixels;
     EF_U16(out_c) = EF_U16(0x0015ee84u);
     EF_U16(out_d) = EF_U16(0x0015ee86u);
-    EF_U16(stack_e) = EF_U16(0x0015ee88u);
-    EF_U16(stack_f) = EF_U16(0x0015ee8au);
+    EF_U16(stack_e) = g_pointer_width;
+    EF_U16(stack_f) = g_pointer_height;
     EF_U16(stack_g) = EF_U16(0x0015ee8cu);
     EF_U16(stack_h) = EF_U16(0x0015ee8eu);
 }

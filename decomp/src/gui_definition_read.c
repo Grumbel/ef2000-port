@@ -71,18 +71,18 @@ void prepare_gui_icon_defaults_a7794(void)
     fill_bytes_b3fb0(0x0041ec67u, 0u, 0x11u);
     flags = g_gui_new_control_flags;
     if ((flags & 0x10u) != 0u) {
-        EF_U32(0x0041ec4fu) = alloc_zeroed_ab840((uint32_t)EF_U16(0x0041ec65u) + 1u);
-        if (EF_U32(0x0041ec4fu) == 0u)
+        g_gui_text_buffer = alloc_zeroed_ab840((uint32_t)g_gui_text_length + 1u);
+        if (g_gui_text_buffer == 0u)
             GUI_REPORT1(0x0018d420u,
                         0x0041e960u + ((uint32_t)g_registered_callback_count - 1u) * 21u);
-        EF_U8(EF_U32(0x0041ec4fu)) = 0u;
+        EF_U8(g_gui_text_buffer) = 0u;
     } else if ((flags & 0x20u) != 0u) {
-        EF_U32(0x0041ec4fu) = alloc_zeroed_ab840((uint32_t)EF_U16(0x0041ec65u) + 1u);
-        if (EF_U32(0x0041ec4fu) == 0u)
+        g_gui_text_buffer = alloc_zeroed_ab840((uint32_t)g_gui_text_length + 1u);
+        if (g_gui_text_buffer == 0u)
             GUI_REPORT1(0x0018d470u,
                         0x0041e960u + ((uint32_t)g_registered_callback_count - 1u) * 21u);
     } else {
-        EF_U32(0x0041ec4fu) = 0u;
+        g_gui_text_buffer = 0u;
     }
     EF_U32(0x0041ecbdu) = 0u;
 }
@@ -1077,10 +1077,10 @@ void queue_gui_include_f7cb8(void)
 {
     uint16_t count;
 
-    if (EF_U16(0x0041eec4u) >= 0x10u)
+    if (g_gui_include_count >= 0x10u)
         GUI_REPORT2(0x00193004u, g_cfg_file_name, CFG_LINE);
-    count = EF_U16(0x0041eec4u);
-    EF_U16(0x0041eec4u) = (uint16_t)(count + 1u);
+    count = g_gui_include_count;
+    g_gui_include_count = (uint16_t)(count + 1u);
     copy_string_9d749(0x0041e8d0u + (uint32_t)count * 9u, CFG_TEXT);
 }
 
@@ -1139,7 +1139,7 @@ void set_gui_editable_f7d84(void)
     EF_U8(icon + 0x1du) |= 0x10u;
     EF_U16(icon + 0x08u) = 0x10u;
     EF_U16(0x0041ec30u) = 0x10u;
-    EF_U16(0x0041ec65u) = (uint16_t)g_cfg_value;
+    g_gui_text_length = (uint16_t)g_cfg_value;
     g_gui_new_control_flags |= 0x10u;
 }
 
@@ -1150,14 +1150,14 @@ void set_gui_text_length_f7e88(void)
     if (g_gui_section != GUI_CONTEXT_ICON)
         format_global_option_line();
     allocate_gui_icon_text(0x00193168u, 0x001931a0u, 0x001931e8u, 0u);
-    EF_U16(0x0041ec65u) = (uint16_t)g_cfg_value;
+    g_gui_text_length = (uint16_t)g_cfg_value;
     g_gui_new_control_flags |= 0x20u;
 }
 
 /* 0xf7f4c, 34 bytes. "EditableOff". */
 void clear_gui_editable_f7f4c(void)
 {
-    EF_U16(0x0041ec65u) = 0u;
+    g_gui_text_length = 0u;
     EF_U16(0x0041ec30u) = 0u;
     g_gui_new_control_flags &= 0xefu;
 }
@@ -1165,7 +1165,7 @@ void clear_gui_editable_f7f4c(void)
 /* 0xf7f70, 27 bytes. "TextLenOff". */
 void clear_gui_text_length_f7f70(void)
 {
-    EF_U16(0x0041ec65u) = 0u;
+    g_gui_text_length = 0u;
     g_gui_new_control_flags &= 0xdfu;
 }
 

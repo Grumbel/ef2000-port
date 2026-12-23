@@ -10,7 +10,7 @@
 /* 0x1d420, 11 bytes. Reset the 0x132ae0 handler pointer. */
 void reset_handler_1d420(void)
 {
-    EF_U32(0x00132ae0u) = 0x0001d42cu;
+    g_page_relation_hook = 0x0001d42cu;
 }
 
 /* 0x768fc, 10 bytes. Set the 4000 limit word. */
@@ -22,7 +22,7 @@ void set_limit_768fc(void)
 /* 0x77c28, 10 bytes. Set the 0x118 timer word. */
 void set_timer_77c28(void)
 {
-    EF_U16(0x001f8d52u) = 0x0118;
+    g_hint_message_ticks = 0x0118;
 }
 
 /* 0x9854c, 11 bytes. Install the 0x984f0 handler. */

@@ -86,8 +86,8 @@ void accumulate_offsets_a36b0(void)
             delta = 100;
         if (delta < -100)
             delta = -100;
-        EF_U32(0x001357ecu) = EF_U32(0x001357ecu) + (uint32_t)(int32_t)delta;
-        EF_U16(0x001357dau) = (uint16_t)(EF_U16(0x001357dau) + 1u);
+        g_clock_sample_sum = g_clock_sample_sum + (uint32_t)(int32_t)delta;
+        g_clock_sample_count = (uint16_t)(g_clock_sample_count + 1u);
     }
     g_session_id_count_ptr = header;
     g_session_id_list = ids;

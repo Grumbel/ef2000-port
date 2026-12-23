@@ -78,9 +78,9 @@ void restart_object_8d11c(int16_t index)
 
     refresh_weapon_state_8cb60();
     reinit_screens_5fd8();
-    EF_U8(0x001a8246u) = 0;
+    g_target_changed_by_key = 0;
     refresh_for_mode_65a50();
-    EF_U8(0x001a8246u) = 1;
+    g_target_changed_by_key = 1;
     g_pending_view_entry_timer = 0x32;
     g_scene_transition_flags = 0;
     g_pending_view_entry_count = 0;

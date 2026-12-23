@@ -26,7 +26,7 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
 {
     uint32_t extra = arg;
 
-    EF_U32(0x00132ae0u) = 0x0001d470u;
+    g_page_relation_hook = 0x0001d470u;
     if (slot == 0xffu)
         return;
     if (g_local_player != 0)
@@ -46,7 +46,7 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
 /* 0x1851c, 96 bytes. Fire the one-shot action when the idle conditions hold. */
 void fire_idle_action_1851c(void)
 {
-    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0)
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || g_flight_input_blocked != 0)
         return;
     if (g_player_lost != 0)
         return;

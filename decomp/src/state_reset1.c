@@ -16,7 +16,7 @@ void reset_input_state_a29f8(void)
     uint32_t i;
     g_network_host = 0u;
     g_network_driver_mode = 0u;
-    EF_U16(0x001357b4u) = 8u;
+    g_session_entry_limit = 8u;
     g_network_socket_number = 0xffffu;
     for (i = 0; i < 7u; i++)
         EF_U8(0x0013579bu + i) = EF_U8(0x0018cc24u + i);

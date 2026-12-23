@@ -13,13 +13,13 @@ uint32_t read_bytes_9cde8(uint32_t dst, uint32_t count, uint32_t flags)
         return read_archive_ebc50(dst, count, rest, ctx);
     }
     if (flags & 0x40000u) {
-        int32_t avail = (int32_t)(EF_U32(0x0040d1e4u) - EF_U32(0x0040d1ecu));
+        int32_t avail = (int32_t)(g_unpacked_read_end - g_unpacked_read_cursor);
         if ((int32_t)count > avail) {
             fill_bytes_b3fb0(dst + (uint32_t)avail, 0xffu, count - (uint32_t)avail);
             count = (uint32_t)avail;
         }
-        guest_fn_dc832(dst, EF_U32(0x0040d1ecu), count);
-        EF_U32(0x0040d1ecu) = EF_U32(0x0040d1ecu) + count;
+        guest_fn_dc832(dst, g_unpacked_read_cursor, count);
+        g_unpacked_read_cursor = g_unpacked_read_cursor + count;
         return count;
     }
     return guest_fn_a79d4_ret(flags, count, dst);

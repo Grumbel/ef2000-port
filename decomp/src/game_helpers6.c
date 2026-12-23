@@ -285,10 +285,10 @@ ef_addr32 pool_alloc_zeroed_9850c(uint32_t size)
 {
     ef_addr32 block;
 
-    EF_U32(0x00408580u) -= size;
-    if ((int32_t)EF_U32(0x00408580u) < 0)
+    g_pool_bytes_free -= size;
+    if ((int32_t)g_pool_bytes_free < 0)
         guest_callptr1_x(g_gui_error_hook, 0x0018ad24u);
-    block = 0x00214580u + EF_U32(0x00408580u);
+    block = 0x00214580u + g_pool_bytes_free;
     guest_fn_b3fb0(block, 0, size);
     return block;
 }

@@ -45,7 +45,7 @@ void reset_parser_state_9d938(void)
     EF_U8(0x00132b12u) = 0;
     g_quoted_string_table = 0;
     g_quoted_string_storage = 0;
-    EF_U16(0x00132b10u) = 1;
+    g_next_resource_slot = 1;
 }
 
 /* 0x9d964, 42 bytes. Parse the decimal digits at text. */

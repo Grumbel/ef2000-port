@@ -30,7 +30,7 @@ void write_planar_image_d1afc(void)
     call_d16d0_d16fc(0x0018f734u);
     write_log_dword_swapped_d170c(0x00010040u);
     total = 0u;
-    EF_U32(0x00420940u) = 0u;
+    g_picture_bytes_written = 0u;
     for (y = 0; y < (int32_t)g_video_height; y++) {
         int32_t x;
         uint32_t count;
@@ -39,7 +39,7 @@ void write_planar_image_d1afc(void)
             EF_U8(row + (uint32_t)x) = (uint8_t)read_buffer_byte(x, y);
         count = pack_bit_planes_d19ec(packed, row);
         write_log_d16d0(packed, count);
-        total = EF_U32(0x00420940u) + count;
-        EF_U32(0x00420940u) = total;
+        total = g_picture_bytes_written + count;
+        g_picture_bytes_written = total;
     }
 }

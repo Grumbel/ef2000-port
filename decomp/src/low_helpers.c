@@ -214,7 +214,7 @@ uint32_t forward_value_1a2e78(void)
 void copy_table_entry_to_record(int16_t index)
 {
     ef_addr32 entry = guest_table_entry_3c730(0x001836c4u, (int32_t)index);
-    ef_addr32 target = EF_U32(0x001264c8u);
+    ef_addr32 target = g_placement_record;
     EF_U8(target + 0x0bu) = EF_U8(entry);
     EF_U16(target + 0x2au) = EF_U16(entry + 2u);
 }

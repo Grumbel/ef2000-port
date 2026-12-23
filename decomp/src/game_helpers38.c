@@ -128,7 +128,7 @@ void reset_flight_state_54010(void)
     EF_U32(0x00127d70u) = 0;
     EF_U32(0x00127d74u) = 0;
     g_scene_selection_inhibited = 0;
-    EF_U8(0x00127d42u) = 0;
+    g_flight_input_blocked = 0;
     g_drift_phase = 0;
     EF_U32(0x00127d38u) = 0x3c03126fu;
     EF_U32(0x00127d64u) = 0;

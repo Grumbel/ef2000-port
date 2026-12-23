@@ -159,12 +159,12 @@ uint8_t project_point_83424(int16_t x, int16_t y, uint32_t scale, ef_addr32 out_
     int32_t xx = x;
     int32_t shift = (int32_t)(0x800 >> (4 - EF_S16(0x001fcbe0u)));
     int32_t zz = (int16_t)shift;
-    int32_t sum_x = (int32_t)EF_U32(0x0015ffdau) * xx + (int32_t)EF_U32(0x0015ffe6u) * yy
-                    + (int32_t)EF_U32(0x0015fff2u) * zz;
-    int32_t sum_z = (int32_t)EF_U32(0x0015fff6u) * zz + ((int32_t)EF_U32(0x0015ffeau) * yy
-                    + (int32_t)EF_U32(0x0015ffdeu) * xx);
-    int32_t sum_y = (int32_t)EF_U32(0x0015fffau) * zz + ((int32_t)EF_U32(0x0015ffeeu) * yy
-                    + xx * (int32_t)EF_U32(0x0015ffe2u));
+    int32_t sum_x = (int32_t)(uint32_t)g_view_rotation_q15[0] * xx + (int32_t)(uint32_t)g_view_rotation_q15[3] * yy
+                    + (int32_t)(uint32_t)g_view_rotation_q15[6] * zz;
+    int32_t sum_z = (int32_t)(uint32_t)g_view_rotation_q15[7] * zz + ((int32_t)(uint32_t)g_view_rotation_q15[4] * yy
+                    + (int32_t)(uint32_t)g_view_rotation_q15[1] * xx);
+    int32_t sum_y = (int32_t)(uint32_t)g_view_rotation_q15[8] * zz + ((int32_t)(uint32_t)g_view_rotation_q15[5] * yy
+                    + xx * (int32_t)(uint32_t)g_view_rotation_q15[2]);
 
     if (sum_z <= 0)
         return 0;

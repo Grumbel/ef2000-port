@@ -12,7 +12,6 @@
 
 #define AIM_BEARING 0x001f7018u   /* double, set by 0x2461c */
 #define PITCH_DEMAND 0x001f7078u   /* double */
-#define TURN_RATE EF_F64(0x001f7058u)
 #define BANK_ANGLE EF_F64(0x001f70e8u)
 #define FORMATION_POINT 0x001f7118u
 
@@ -138,7 +137,7 @@ uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode
 	if (!(g_pursuit_vertical_angle > -3.1415926536))
 		g_pursuit_vertical_angle = g_pursuit_vertical_angle + 6.2831853072;
 	g_pursuit_relative_turn = wrap_angle_b42f0(g_pursuit_relative_turn);
-	TURN_RATE = (g_pursuit_relative_turn - *(double *)old_heading) / g_ai_frame_seconds;
+	g_pursuit_turn_rate = (g_pursuit_relative_turn - *(double *)old_heading) / g_ai_frame_seconds;
 	update_threat_value_24074((uint32_t)(int32_t)(int16_t)source, (uint32_t)(int32_t)(int16_t)target);
 	EF_F64(src + OBJECT_BEARING) = g_tactical_target_angle * 180.0 * 0.3183098861827565;
 	return 1;

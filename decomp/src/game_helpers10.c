@@ -65,8 +65,8 @@ void show_status_34a68(void)
 /* 0x391d0, 52 bytes. */
 void init_list_391d0(void)
 {
-    EF_U16(0x0040cd72u) = 0xffffu;
-    EF_U16(0x0040cd74u) = 0xffffu;
+    g_progress_strip_y = 0xffffu;
+    g_progress_strip_x = 0xffffu;
     draw_iff_to_buffer_c36b4(0x001834f8u, 0, 0, 0x23, 0x1e, 0x0040c958u);
 }
 

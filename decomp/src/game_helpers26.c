@@ -56,21 +56,21 @@ void match_default_key_aae6c(void)
     uint8_t letter = (uint8_t)to_upper_ascii((int32_t)EF_U8(default_path_a7b70()));
     int16_t count;
 
-    EF_U8(0x00137206u) = 0;
+    g_data_on_cd = 0;
     if (EF_U8(0x001371ecu) != 5)
         return;
-    count = (int16_t)EF_U16(0x00426128u);
+    count = (int16_t)g_cd_drive_count;
     if (count > 0) {
         int16_t i = 0;
 
         do {
-            int32_t slot = (int32_t)(int16_t)EF_U16(0x0042612au) + (int32_t)i;
+            int32_t slot = (int32_t)(int16_t)g_cd_first_drive + (int32_t)i;
 
             if (slot == (int32_t)letter - 0x41 || slot == (int32_t)EF_U8(0x0041955cu) - 0x41) {
-                EF_U8(0x00137206u) = 1;
+                g_data_on_cd = 1;
                 return;
             }
             i++;
-        } while (i < (int16_t)EF_U16(0x00426128u));
+        } while (i < (int16_t)g_cd_drive_count);
     }
 }

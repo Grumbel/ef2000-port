@@ -33,7 +33,7 @@ void adjust_record_scalar(ef_addr32 record)
 /* 0x8ba78, 11 bytes. */
 void clear_dword_12db5c(void)
 {
-    EF_U32(0x0012db5cu) = 0;
+    g_effect_list = 0;
 }
 
 /* 0x8bdd4, 11 bytes. */
@@ -151,7 +151,7 @@ void forward_if_enabled(void)
 void install_allocator_hooks(void)
 {
     g_allocation_callback = 0x0009850cu;
-    EF_U32(0x00408580u) = 0x001f4000u;
+    g_pool_bytes_free = 0x001f4000u;
 }
 
 typedef struct EF_PACKED ef_scene_scatter_source {

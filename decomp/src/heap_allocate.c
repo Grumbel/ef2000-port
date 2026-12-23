@@ -26,19 +26,19 @@ ef_addr32 allocate_heap_fc795(uint32_t size)
     for (;;) {
         threshold = aligned < 12u ? 12u : aligned;
         heap = 0u;
-        if (threshold > EF_U32(0x164654u))
-            heap = EF_U32(0x164650u);
+        if (threshold > g_heap_largest_before_rover)
+            heap = g_heap_rover;
         if (heap == 0u) {
-            EF_U32(0x164654u) = 0u;
+            g_heap_largest_before_rover = 0u;
             heap = g_heap_list_head;
         }
         while (heap != 0u) {
-            EF_U32(0x164650u) = heap;
+            g_heap_rover = heap;
             result = heap_alloc_110410(size, heap_data_selector(), heap);
             if (result != 0u)
                 goto finished;
-            if (EF_U32(heap + 0x14u) > EF_U32(0x164654u))
-                EF_U32(0x164654u) = EF_U32(heap + 0x14u);
+            if (EF_U32(heap + 0x14u) > g_heap_largest_before_rover)
+                g_heap_largest_before_rover = EF_U32(heap + 0x14u);
             heap = EF_U32(heap + 8u);
         }
         if (grew == 0u && heap_grow_10d80b(size) != 0u) {

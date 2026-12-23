@@ -61,7 +61,7 @@ void advance_state_7104c(void)
 /* 0x7baa4, 91 bytes. */
 void adjust_zoom_7baa4(void)
 {
-    int16_t value = (int16_t)EF_U16(0x0012afd6u);
+    int16_t value = g_tile_window_size;
     if (g_detail_level < 2 && g_cockpit_panels_drawn == 0) {
         uint16_t reference = g_frame_ticks;
         if (reference > 8 && value > 6)
@@ -71,7 +71,7 @@ void adjust_zoom_7baa4(void)
     } else {
         value = (int16_t)EF_U16(0x0012afd8u);
     }
-    EF_U16(0x0012afd6u) = (uint16_t)value;
+    g_tile_window_size = (int16_t)value;
 }
 
 /* 0x7fb9c, 77 bytes. Character code for an object. */
@@ -248,7 +248,7 @@ uint32_t find_cell_8b9e8(int16_t x, int16_t z)
 {
     uint32_t gx = ((uint32_t)(int32_t)x << 19) + 0x40000u;
     uint32_t gz = ((uint32_t)(int32_t)z << 19) + 0x40000u;
-    ef_addr32 node = EF_U32(0x0012db5cu);
+    ef_addr32 node = g_effect_list;
     while (node != 0) {
         if (gx == EF_U32(node + 0xfu) && gz == EF_U32(node + 0x17u))
             return EF_U16(node + 0x1bu);

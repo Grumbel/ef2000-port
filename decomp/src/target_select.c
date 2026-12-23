@@ -22,7 +22,6 @@
 #define RECORD_SIZE          0x45
 #define RECORD_SIDE          0x1du   /* word */
 
-#define REFRESH_LOUD         EF_U8(0x001a8246u)
 #define MIN_LOCK_ALTITUDE    0x2800
 #define ENTRY_BLOCK          EF_U32(0x000831a0u)
 #define NO_ID                (-1)
@@ -40,9 +39,9 @@ static ef_addr32 type_record(ef_addr32 unit)
 /* Refresh the display for the panel mode without the audible cue. */
 static void refresh_quietly(void)
 {
-	REFRESH_LOUD = 0;
+	g_target_changed_by_key = 0;
 	refresh_for_mode_65a50();
-	REFRESH_LOUD = 1;
+	g_target_changed_by_key = 1;
 }
 
 /* Objects of the player's own side cannot be locked. */

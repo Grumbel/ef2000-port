@@ -28,8 +28,8 @@ uint8_t probe_data_file_a2948(uint8_t key)
     }
     release_buffer_e9574();
     g_network_player_fields_enabled = 1;
-    if (EF_U16(0x001357b4u) > 8)
-        EF_U16(0x001357b4u) = 8;
+    if (g_session_entry_limit > 8)
+        g_session_entry_limit = 8;
     return 0;
 }
 

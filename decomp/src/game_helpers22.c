@@ -18,7 +18,7 @@ void init_menu_entries_8fa84(void)
         EF_U16(0x0020f474u + entry) = 0;
         EF_U16(0x0020f476u + entry) = (uint16_t)call_9de08_9ddfc(0x0018aa1cu);
     }
-    EF_U16(0x002119f0u) = 0;
+    g_event_ring_index = 0;
 }
 
 /* 0x8fd70, 55 bytes. Build a path from the default directory and three parts. */

@@ -56,11 +56,11 @@ void wait_ticks_or_press_e115c(uint32_t ticks)
 /* 0xe29a0, 72 bytes. Allocate the arena on first use, register its release hook, then reset it. */
 void init_arena_e29a0(void)
 {
-    if (EF_U32(0x0015f75cu) == 0) {
-        EF_U32(0x0015f760u) = EF_U32(0x001264d4u);
-        EF_U32(0x0015f75cu) = guest_fn_c3f70(EF_U32(0x001264d4u));
-        if (EF_U32(0x0015f75cu) == 0)
-            guest_fatal_arg(0x00190880u, EF_U32(0x0015f760u));
+    if (g_arena_base == 0) {
+        g_arena_size = EF_U32(0x001264d4u);
+        g_arena_base = guest_fn_c3f70(EF_U32(0x001264d4u));
+        if (g_arena_base == 0)
+            guest_fatal_arg(0x00190880u, g_arena_size);
         guest_fn_9c3cf(0xe2a50u);
     }
     guest_fn_e2a1c();
@@ -73,7 +73,7 @@ uint32_t arena_take_e29e8(uint32_t bytes)
 
     g_arena_free_bytes = (uint32_t)left;
     if (left >= 0)
-        return EF_U32(0x0015f754u) + (uint32_t)left;
+        return g_arena_cursor + (uint32_t)left;
     guest_report_parser_enum_error(0x001908a4u, bytes + (uint32_t)left, bytes);
     return 0;
 }
@@ -88,11 +88,11 @@ uint32_t arena_alloc_e2a94(uint32_t bytes)
     g_arena_free_bytes = (uint32_t)left;
     if (left < 0)
         guest_fatal_arg(0x001908bcu, total);
-    block = EF_U32(0x0015f754u);
+    block = g_arena_cursor;
     EF_U32(block) = total;
-    EF_U32(0x0015f754u) = block + total;
-    EF_U32(0x0015f764u) = EF_U32(0x0015f764u) + total;
-    EF_U32(0x0015f768u) = EF_U32(0x0015f768u) + total;
+    g_arena_cursor = block + total;
+    g_arena_live_bytes = g_arena_live_bytes + total;
+    g_arena_taken_bytes = g_arena_taken_bytes + total;
     return block + 4u;
 }
 
@@ -102,17 +102,17 @@ void arena_free_e2af4(uint32_t block)
     uint32_t total;
     uint32_t live;
 
-    if (EF_U32(0x0015f764u) == 0)
+    if (g_arena_live_bytes == 0)
         ui_report_missing_record(0x001908ccu);
     total = EF_U32(block - 4u);
-    live = EF_U32(0x0015f764u) - total;
-    EF_U32(0x0015f764u) = live;
+    live = g_arena_live_bytes - total;
+    g_arena_live_bytes = live;
     if (live == 0) {
-        uint32_t used = EF_U32(0x0015f768u);
+        uint32_t used = g_arena_taken_bytes;
 
-        EF_U32(0x0015f768u) = 0;
+        g_arena_taken_bytes = 0;
         g_arena_free_bytes = g_arena_free_bytes + used;
-        EF_U32(0x0015f754u) = EF_U32(0x0015f754u) - used;
+        g_arena_cursor = g_arena_cursor - used;
     }
 }
 

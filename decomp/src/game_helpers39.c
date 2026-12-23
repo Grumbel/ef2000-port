@@ -84,9 +84,9 @@ void transform_point_69680(ef_addr32 out_xyz, ef_addr32 out_base, int16_t x, int
 {
     int32_t px = x;
     int32_t py = y;
-    uint32_t a = EF_U32(0x0015ffe6u) * (uint32_t)py + EF_U32(0x0015ffdau) * (uint32_t)px + (EF_U32(0x0015fff2u) << 10);
-    uint32_t b = EF_U32(0x0015ffeau) * (uint32_t)py + EF_U32(0x0015ffdeu) * (uint32_t)px + (EF_U32(0x0015fff6u) << 10);
-    uint32_t c = EF_U32(0x0015ffe2u) * (uint32_t)px + (uint32_t)py * EF_U32(0x0015ffeeu) + (EF_U32(0x0015fffau) << 10);
+    uint32_t a = (uint32_t)g_view_rotation_q15[3] * (uint32_t)py + (uint32_t)g_view_rotation_q15[0] * (uint32_t)px + ((uint32_t)g_view_rotation_q15[6] << 10);
+    uint32_t b = (uint32_t)g_view_rotation_q15[4] * (uint32_t)py + (uint32_t)g_view_rotation_q15[1] * (uint32_t)px + ((uint32_t)g_view_rotation_q15[7] << 10);
+    uint32_t c = (uint32_t)g_view_rotation_q15[2] * (uint32_t)px + (uint32_t)py * (uint32_t)g_view_rotation_q15[5] + ((uint32_t)g_view_rotation_q15[8] << 10);
 
     EF_U16(out_base) = (uint16_t)g_scene_input_high.x;
     EF_U16(out_base + 2u) = (uint16_t)g_horizon_height;

@@ -60,9 +60,9 @@ void run_page_callbacks_ac240(ef_addr32 name, uint8_t flag)
     uint16_t i = 0u;
 
     fill_bytes_b3fb0(0x0041e8d0u, 0u, 0x90u);
-    EF_U16(0x0041eec4u) = 0u;
+    g_gui_include_count = 0u;
     add_recent_file_ac2e4(name, flag);
-    while (i < EF_U16(0x0041eec4u)) {
+    while (i < g_gui_include_count) {
         ef_addr32 entry = 0x0041e8d0u + (uint32_t)i * 9u;
 
         ++i;

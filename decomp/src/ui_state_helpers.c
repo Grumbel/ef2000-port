@@ -20,15 +20,15 @@ void recompute_total_a4030(void)
     for (i = 0; (int32_t)i < (int32_t)EF_U8(g_device_event_count_pointer); i++) {
         ef_addr32 entry = EF_U32(0x00135878u + ((uint32_t)EF_U8(g_device_event_ids + i) << 5));
 
-        EF_U32(0x00135838u) += EF_U16(entry + 9u);
+        g_cycle_receive_size += EF_U16(entry + 9u);
     }
-    total = EF_U32(0x00135838u);
+    total = g_cycle_receive_size;
     for (i = 0; (int32_t)i < (int32_t)EF_U8(g_session_id_count_ptr); i++) {
         ef_addr32 entry = EF_U32(0x00135878u + ((uint32_t)EF_U8(g_session_id_list + i) << 5));
 
         total += EF_U16(entry + 9u);
     }
-    EF_U32(0x00135838u) = total;
+    g_cycle_receive_size = total;
     if (g_comms_initialize_flag_1 != 0) {
         g_comms_initialize_flag_2 = 1;
         shutdown_device_a3da0();
@@ -79,21 +79,21 @@ void toggle_view_state_a9d48(void)
         EF_U32(0x004195b8u) = g_current_menu_strip;
         EF_U16(0x004195b6u) = (uint16_t)g_script_return_count;
         g_script_current_instruction = EF_U32(g_script_current_instruction + 1u);
-        EF_U8(0x004195b4u) = EF_U8(0x0041955fu);
+        EF_U8(0x004195b4u) = g_script_branch_countdown;
         g_parser_state_1371ff = 1;
-        EF_U32(0x004195b0u) = EF_U32(0x004191d4u);
+        EF_U32(0x004195b0u) = g_script_branch_target;
         save_table_a7e4c();
         save_table_418e38();
-        if (EF_U8(0x00137206u) != 0)
+        if (g_data_on_cd != 0)
             mouse_request_de4b0();
     } else {
         g_script_current_instruction = EF_U32(0x004195bcu);
         g_current_menu_strip = EF_U32(0x004195b8u);
         g_parser_state_1371ff = 0;
         g_script_return_count = EF_U16(0x004195b6u);
-        EF_U8(0x0041955fu) = EF_U8(0x004195b4u);
+        g_script_branch_countdown = EF_U8(0x004195b4u);
         g_parser_state_137201 = 1;
-        EF_U32(0x004191d4u) = EF_U32(0x004195b0u);
+        g_script_branch_target = EF_U32(0x004195b0u);
         restore_table_a7e88();
         restore_table_418e38();
         if (EF_U8(0x00137208u) != 0) {

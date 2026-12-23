@@ -13,7 +13,7 @@ void step_damage_level_6322c(void)
     uint16_t count = g_active_unit_record_count;
 
     if (g_cockpit_range_toggle_enabled != 0) {
-        if (EF_U16(0x001a81ceu) == 0) {
+        if (g_hostile_contact_count == 0) {
             if (g_cockpit_range_index != 4)
                 g_cockpit_range_index = (uint8_t)((uint8_t)g_cockpit_range_index + 1u);
         } else {
@@ -109,16 +109,16 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
 /* 0x76948, 213 bytes. Fade the 256-entry palette towards white by the fade counter. */
 void fade_palette_76948(void)
 {
-    int16_t fade = (int16_t)(EF_U16(0x0012651cu) - 10u);
+    int16_t fade = (int16_t)((uint16_t)g_proximity_flash_level - 10u);
     int16_t i;
     int32_t factor;
 
-    EF_U16(0x0012651cu) = (uint16_t)fade;
+    g_proximity_flash_level = (int16_t)fade;
     if (fade < 0) {
-        EF_U16(0x0012651cu) = 0;
+        g_proximity_flash_level = 0;
         return;
     }
-    factor = (int16_t)EF_U16(0x0012651cu);
+    factor = g_proximity_flash_level;
     for (i = 0; i < 0x100; i++) {
         uint32_t offset = (uint32_t)((int32_t)i * 3);
         int32_t r = (int8_t)EF_U8(offset + 0x001f74e0u);

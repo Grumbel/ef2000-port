@@ -10,11 +10,11 @@
 /* 0xcdc90, 134 bytes. Interleave four planes of rows x width bytes from a packed source into every fourth byte of the destination (non-zero source bytes only), stepping destination rows by the stride at 0x1631f4. */
 void interleave_planes_cdc90(ef_addr32 dst, ef_addr32 src)
 {
-    uint32_t width = EF_U32(0x004201a0u);
+    uint32_t width = g_planar_sprite_width;
     uint32_t plane, row, x;
     for (plane = 0; (int32_t)plane < 4; plane++) {
         uint32_t line = dst + plane;
-        for (row = 0; (int32_t)row < (int32_t)EF_U32(0x004201a4u); row++) {
+        for (row = 0; (int32_t)row < (int32_t)g_planar_sprite_height; row++) {
             uint32_t d = line;
             for (x = 0; (int32_t)x < (int32_t)width; x++) {
                 uint8_t c = EF_U8(src + x);
@@ -26,7 +26,7 @@ void interleave_planes_cdc90(ef_addr32 dst, ef_addr32 src)
             line += g_raster_pitch;
         }
     }
-    EF_U32(0x004201a0u) = width;
+    g_planar_sprite_width = width;
 }
 
 /* 0xe94ec, 134 bytes. Load a text file through the size/read handlers at 0x132ab4/0x132ab8 into a new buffer at 0x1600a0, trimming a trailing ^Z; returns 0 ok, 1 empty, 2 out of memory. */

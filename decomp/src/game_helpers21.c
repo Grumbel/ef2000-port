@@ -25,7 +25,7 @@ uint8_t period_elapsed_89bf0(void)
 /* 0x8b988, 95 bytes. Draw every effect of the ring at 0x12db5c that is close to (x, y). */
 void draw_nearby_effects_8b988(int32_t x, int32_t y)
 {
-    ef_addr32 effect = EF_U32(0x0012db5cu);
+    ef_addr32 effect = g_effect_list;
 
     while (effect != 0) {
         if ((int32_t)abs_cf94a(EF_U32(effect + 0xfu) - (uint32_t)x) < 0x400000
@@ -45,8 +45,8 @@ void link_effect_8ba30(ef_addr32 effect)
     EF_U16(effect + 0x1bu) = (uint16_t)call_9de08_9ddfc(base + 0x15u);
     if (EF_U16(effect + 0x21u) != 0)
         run_page_text_9e508((int16_t)EF_U16(effect + 0x1bu), (uint32_t)(int32_t)(int16_t)EF_U16(effect + 0x21u));
-    EF_U32(effect + 0x1du) = EF_U32(0x0012db5cu);
-    EF_U32(0x0012db5cu) = effect;
+    EF_U32(effect + 0x1du) = g_effect_list;
+    g_effect_list = effect;
 }
 
 /* 0x8bb18, 54 bytes. Draw the effects around the camera position. */

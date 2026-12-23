@@ -34,7 +34,7 @@ uint32_t sum_list_9c1e0(void)
 /* 0xcdfe8, 68 bytes. Query service 0x33 sub-function 3 through 0x8b8 and return the low three bits of the status, half the x value and the y value. */
 void query_pointer_cdfe8(ef_addr32 x_out, ef_addr32 y_out, ef_addr32 buttons_out)
 {
-    EF_U32(0x004201ccu) = 3u;
+    g_mouse_int_eax = 3u;
     guest_fn_8b8(0x33u, 0x004201b0u);
     EF_U16(buttons_out) = (uint16_t)(EF_U8(0x004201c0u) & 7u);
     EF_U16(x_out) = (uint16_t)((int32_t)EF_S32(0x004201c8u) >> 1);
@@ -134,11 +134,11 @@ void run_state_handler_84678(void)
 /* 0x912b8, 79 bytes. While the pending-message count at 0x2144b2 is positive, shrink it by the limit at 0x127d92 and draw the message at row 5 near the right edge. */
 void draw_pending_message_912b8(ef_addr32 text)
 {
-    int32_t count = EF_S16(0x002144b2u);
+    int32_t count = g_view_message_ticks;
     int32_t width;
     if (count <= 0)
         return;
-    EF_U16(0x002144b2u) = (uint16_t)(count - (int32_t)g_simulation_tick_step);
+    g_view_message_ticks = (int16_t)(count - (int32_t)g_simulation_tick_step);
     g_tactical_text_shadow = 1u;
     width = (int16_t)guest_fn_48d5c_x(text);
     guest_fn_48c90(0xfu, (uint32_t)(int32_t)(int16_t)(0x136 - width), 5u, text);
@@ -179,9 +179,9 @@ uint32_t compare_variable_a9640(uint32_t index, uint32_t op, int32_t value)
 /* 0xdd870, 80 bytes. If a screen area was saved under the parameter block (0x15ee94 != -1), put it back, then mark it unsaved. */
 void restore_saved_block_dd870(void)
 {
-    if (EF_S16(0x0015ee94u) != -1)
-        put_screen_rows_eb050(EF_U16(0x0015ee94u), EF_U16(0x0015ee96u), EF_U16(0x0015ee88u), EF_U16(0x0015ee8au), EF_U32(0x0015ee90u));
-    EF_U16(0x0015ee94u) = 0xffffu;
+    if (g_pointer_saved_x != -1)
+        put_screen_rows_eb050((uint16_t)g_pointer_saved_x, (uint16_t)g_pointer_saved_y, g_pointer_width, g_pointer_height, g_pointer_saved_pixels);
+    g_pointer_saved_x = 0xffffu;
 }
 
 /* 0xaa6c, 85 bytes. Pick a code (9..14) from a random number modulo 10. */

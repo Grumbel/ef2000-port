@@ -258,7 +258,7 @@ uint32_t sum_three_bytes(ef_addr32 bytes)
 /* 0xd6d5c, 26 bytes. When bit 1 of byte 0x15bac0 is set store dword 0x420da0 at EAX; return whether it was. */
 uint8_t store_handle_if_enabled(ef_addr32 destination)
 {
-    if (EF_U8(0x0015bac0u) & 2u) {
+    if (g_joystick_axes_present & 2u) {
         EF_U32(destination) = EF_U32(0x00420da0u);
         return 1;
     }

@@ -101,7 +101,7 @@ void run_attack_stage_25c98(uint8_t side)
         limit = g_ai_ground_ahead + -200.0;
         if (g_ai_height_target > limit)
             g_ai_height_target = limit;
-        g_ai_turn_gain = EF_F64(0x001f7058u) * 3.0 + g_pursuit_relative_turn + 1.0;
+        g_ai_turn_gain = g_pursuit_turn_rate * 3.0 + g_pursuit_relative_turn + 1.0;
         if (0.0 > g_ai_turn_gain)
             g_ai_turn_gain = 3.0;
         steer_ai_aircraft_6ebe0(2.5, 1.3, 0.0, 0.0, g_ai_target_range);

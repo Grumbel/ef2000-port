@@ -117,23 +117,23 @@ void clear_flag_bit_1a662e(ef_addr32 record)
 {
     if (g_network_host != 0) {
         uint32_t bit = 1u << (EF_U8(record + 1u) & 31u);
-        EF_U16(0x001a662eu) = (uint16_t)(EF_U16(0x001a662eu) & ~bit);
+        g_player_slot_mask = (uint16_t)(g_player_slot_mask & ~bit);
     }
 }
 
 /* 0x56fa8, 35 bytes. Copy words +1, +3, +5 to 0x12583c, 0x12583e, 0x125840. */
 void copy_record_words_12583c(ef_addr32 record)
 {
-    EF_U16(0x0012583cu) = EF_U16(record + 1u);
-    EF_U16(0x0012583eu) = EF_U16(record + 3u);
-    EF_U16(0x00125840u) = EF_U16(record + 5u);
+    g_mission_hour = EF_U16(record + 1u);
+    g_mission_minute = EF_U16(record + 3u);
+    g_mission_second = EF_U16(record + 5u);
 }
 
 /* 0x56fe8, 17 bytes. If the grid marker is zero set byte 0x1264e1 to 1. */
 void flag_marker_zero(void)
 {
     if (g_local_player == 0)
-        EF_U8(0x001264e1u) = 1;
+        g_external_players_gone = 1;
 }
 
 /* 0x57670, 18 bytes. Filtered lookup of signed word +1; if found, tail-call

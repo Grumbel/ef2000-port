@@ -36,7 +36,7 @@ void mp_zoom_in_map_4bc40(ef_addr32 widget)
 /* The widget arrives in EAX, but neither this body nor mpMapSelect reads it. */
 void mp_redraw_map_4bec0(void)
 {
-    if (g_planner_map_changed || EF_U8(0x1a559eu)) {
+    if (g_planner_map_changed || g_planner_flags_mode) {
         draw_active_marker_e5088();
         mp_map_select_4bef0();
         g_planner_map_changed = 0u;

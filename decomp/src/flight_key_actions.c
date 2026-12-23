@@ -86,7 +86,7 @@ void send_time_skip_request(void)
 /* 0xcd5e8, 12 bytes. Empty the typed key queue read by 0xcd5f4. */
 void clear_key_queue_cd5e8(void)
 {
-    EF_U16(0x0041f830u) = 0;
+    g_key_queue_count = 0;
 }
 
 /* 0x49094, 176 bytes. Open the tactical text prompt unless one is open.
@@ -126,7 +126,7 @@ void toggle_attitude_freeze(void)
 /* 0xd6c8c, 31 bytes. Take the current rudder reading as its center. */
 void capture_rudder_center(void)
 {
-    if ((EF_U8(0x0015bac0u) & 4u) != 0) {
+    if ((g_joystick_axes_present & 4u) != 0) {
         (void)poll_gameport_d66c2();
         EF_U32(0x00420dacu) = EF_U32(0x00420db8u);
     }

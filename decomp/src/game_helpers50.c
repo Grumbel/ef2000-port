@@ -22,14 +22,14 @@ uint16_t create_effect_record_8ff48(void)
     if (head != 0)
         EF_U32(head + 0x4cu) = record;
     g_scene_head = record;
-    if (EF_S16(0x00211adeu) > 0x3770)
+    if ((int16_t)g_next_scene_node > 0x3770)
         ui_report_missing_record(0x0018aa9cu);
-    index = EF_S16(0x00211adeu);
+    index = (int16_t)g_next_scene_node;
     EF_U32(g_scene_node_table + (uint32_t)(index * 4) - 4u) = record;
     EF_U16(record + 0x18u) = 0;
-    EF_U16(record + 0x16u) = (uint16_t)(EF_U16(0x00211adeu) + 0x2000u);
+    EF_U16(record + 0x16u) = (uint16_t)(g_next_scene_node + 0x2000u);
     g_scene_node_count = (uint16_t)((uint16_t)g_scene_node_count + 1u);
-    EF_U16(0x00211adeu) = (uint16_t)(EF_U16(0x00211adeu) + 1u);
+    g_next_scene_node = (uint16_t)(g_next_scene_node + 1u);
     return EF_U16(record + 0x16u);
 }
 

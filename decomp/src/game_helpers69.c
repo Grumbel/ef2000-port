@@ -9,7 +9,7 @@
 
 static int player_blocked_17754(void)
 {
-    return g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_player_lost != 0;
+    return g_campaign_ended != 0 || g_flight_frozen != 0 || g_flight_input_blocked != 0 || g_player_lost != 0;
 }
 
 /* 0x17754, 517 bytes. Track the trigger hold time for the selected station, firing the release notifications. */
@@ -32,15 +32,15 @@ void update_trigger_hold_17754(void)
     slot = obj + (uint32_t)(EF_S32(obj + 0x1d4u) >> 24) * 3u;
     if (EF_U16(slot + 0x19cu) == 0)
         return;
-    if ((EF_S32(slot + 0x198u) >> 24) == 1 && EF_S16(0x00122c56u) <= 0xaa && EF_U8(0x00198463u) != 0) {
-        EF_U16(0x00122c56u) = (uint16_t)(EF_U16(0x00122c56u) + g_simulation_tick_step);
+    if ((EF_S32(slot + 0x198u) >> 24) == 1 && g_gun_burst_ticks <= 0xaa && g_gun_trigger_frames != 0) {
+        g_gun_burst_ticks = (int16_t)((uint16_t)g_gun_burst_ticks + g_simulation_tick_step);
         return;
     }
-    EF_U16(0x00122c56u) = 0;
+    g_gun_burst_ticks = 0;
     if ((EF_S32(slot + 0x198u) >> 24) == 1 && EF_U8(obj + 0xe9u) == 0) {
-        if (EF_U8(0x00198463u) == 0)
+        if (g_gun_trigger_frames == 0)
             notify_tactical_action(EF_S32(obj + 0x1eu) >> 16, 0xf);
-        EF_U8(0x00198463u) = 2;
+        g_gun_trigger_frames = 2;
     }
     player = g_player_object;
     kind = EF_S32(player + (uint32_t)(EF_S32(player + 0x1d4u) >> 24) * 3u + 0x198u) >> 24;
@@ -68,9 +68,9 @@ void simulation_frame_1cde8(void)
     obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj != 0) {
         EF_U8(obj + 0x26u) = (uint8_t)(EF_U8(obj + 0x26u) & 0xdfu);
-        if (EF_U8(0x00198463u) != 0) {
-            EF_U8(0x00198463u) = (uint8_t)(EF_U8(0x00198463u) - 1);
-            if (EF_U8(0x00198463u) == 0)
+        if (g_gun_trigger_frames != 0) {
+            g_gun_trigger_frames = (uint8_t)(g_gun_trigger_frames - 1);
+            if (g_gun_trigger_frames == 0)
                 notify_tactical_action(EF_S32(obj + 0x1eu) >> 16, 0x10);
         }
     }

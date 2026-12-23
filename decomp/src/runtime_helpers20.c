@@ -67,12 +67,12 @@ void arm_timer_record_35748(uint8_t kind, uint16_t duration, uint8_t flag)
         ui_report_missing_record(0x00182fbcu);
     EF_U8(0x0019f5a2u) = kind;
     g_expected_packet_type = duration;
-    EF_U32(0x0019f340u) = 0;
+    g_received_settings = 0;
     g_incoming_transfer_kind = 2;
     g_menu_screen_next_state = flag;
     g_incoming_transfer_state = 1;
-    EF_U16(0x0019f58au) = 0;
-    EF_U8(0x0019f5a5u) = 0;
+    g_incoming_settings_size = 0;
+    g_transfer_last_block = 0;
 }
 
 /* 0x372d4, 53 bytes. Allocate and zero a table of count+1 records of 0x45 bytes. */
@@ -138,7 +138,7 @@ ef_addr32 find_entry_or_abort_3c730(ef_addr32 name, int16_t page)
         if (entry != 0)
             return entry;
     }
-    guest_report_parser_enum_error(0x0018369cu, name, EF_U32(0x001a2e80u));
+    guest_report_parser_enum_error(0x0018369cu, name, g_placement_shape_name);
     return 0;
 }
 

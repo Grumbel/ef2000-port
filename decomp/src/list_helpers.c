@@ -247,10 +247,10 @@ void latch_c382c(void)
 /* 0xab8c4, 28 bytes. Rewind the UI pool cursor 0x137270 to its base 0x13726c and clear the pool (byte size 0x41ecd4). */
 void clear_pool_ab8c4(void)
 {
-    ef_addr32 base = EF_U32(0x0013726cu);
+    ef_addr32 base = g_ui_pool_base;
 
-    EF_U32(0x00137270u) = base;
-    fill_bytes_b3fb0(base, 0u, EF_U32(0x0041ecd4u));
+    g_ui_pool_cursor = base;
+    fill_bytes_b3fb0(base, 0u, g_ui_pool_size);
 }
 
 /* 0xab8e0, 38 bytes. Take SIZE bytes from the arena as the UI pool: base and cursor 0x13726c/0x137270, size 0x41ecd4, end 0x137274; then clear it. */
@@ -258,10 +258,10 @@ void init_pool_ab8e0(uint32_t size)
 {
     ef_addr32 base = arena_take_e29e8(size);
 
-    EF_U32(0x0013726cu) = base;
-    EF_U32(0x00137270u) = base;
-    EF_U32(0x0041ecd4u) = size;
-    EF_U32(0x00137274u) = base + size;
+    g_ui_pool_base = base;
+    g_ui_pool_cursor = base;
+    g_ui_pool_size = size;
+    g_ui_pool_end = base + size;
     clear_pool_ab8c4();
 }
 

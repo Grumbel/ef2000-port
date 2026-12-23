@@ -53,7 +53,7 @@ void update_viewpoint_92f98(void)
     if (lookup_filtered_indexed_object(g_watched_unit) == 0) {
         record_scene_event(0x12);
         init_bounds_d0b68(0x0012dc10u);
-        EF_U16(0x002144a2u) = 1u;
+        g_scene_camera_pending = 1u;
         return;
     }
     run_state_handler_84678();

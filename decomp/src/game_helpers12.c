@@ -181,9 +181,9 @@ void send_triple_56f6c(void)
     uint8_t bytes[7] = {0};
 
     bytes[0] = 0x34;
-    put16(bytes, 1, EF_U16(0x0012583cu));
-    put16(bytes, 3, EF_U16(0x0012583eu));
-    put16(bytes, 5, EF_U16(0x00125840u));
+    put16(bytes, 1, g_mission_hour);
+    put16(bytes, 3, g_mission_minute);
+    put16(bytes, 5, g_mission_second);
     emit_command_packet(bytes, sizeof(bytes));
 }
 

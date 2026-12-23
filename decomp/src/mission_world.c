@@ -142,7 +142,7 @@ void setup_mission_world_49228(void)
 				side = 6;
 			else
 				side = 0x17;
-			EF_U16(0x12b054u) = (uint16_t)(side - (uint16_t)g_campaign_hour);
+			g_local_hour_offset = (uint16_t)(side - (uint16_t)g_campaign_hour);
 		}
 		translate_bytes_cabb0(0x134d8au, 0x13474au);
 	} else {
@@ -238,10 +238,10 @@ void setup_mission_world_49228(void)
 		rec = EF_U32(rec + REC_NEXT);
 	}
 
-	EF_U16(0x12583cu) = (uint16_t)header1;
-	EF_U16(0x12583eu) = (uint16_t)header2;
+	g_mission_hour = (uint16_t)header1;
+	g_mission_minute = (uint16_t)header2;
 	EF_U16(0x125844u) = (uint16_t)header3;
-	EF_U16(0x125840u) = 0;
+	g_mission_second = 0;
 	EF_U16(0x125842u) = 0;
 	mode = g_frontend_connection_mode;
 	g_connection_mode_was_3 = mode == 3;
@@ -265,7 +265,7 @@ void setup_mission_world_49228(void)
 		if (g_local_player == 0)
 			configure_scene_feature((int16_t)g_player_unit);
 		else {
-			EF_U8(0x19bc02u) = 1;
+			g_round_finish_pending = 1;
 			g_watched_unit = NO_ID;
 		}
 		g_network_players_ready = 1;

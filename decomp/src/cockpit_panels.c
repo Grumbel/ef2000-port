@@ -12,13 +12,13 @@
 /* 0xc6dd0, 16 bytes. Select the second half of the texture remap page. */
 void select_panel_remap_c6dd0(void)
 {
-    g_texture_remap_base = EF_U32(0x0041f3d4u) + 0x8000u;
+    g_texture_remap_base = g_world_remap_table + 0x8000u;
 }
 
 /* 0xc6dac, 11 bytes. Select the first half again. */
 void select_world_remap_c6dac(void)
 {
-    g_texture_remap_base = EF_U32(0x0041f3d4u);
+    g_texture_remap_base = g_world_remap_table;
 }
 
 /* The head-down instruments under the three displays: compass dial,

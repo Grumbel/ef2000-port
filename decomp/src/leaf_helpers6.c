@@ -128,7 +128,7 @@ void restore_page_cd554(void)
     uint32_t i;
     uint32_t pending;
 
-    if (EF_U8(0x0015b72eu) == 0 || EF_U8(0x0015b72eu) == 2)
+    if (g_input_service_state == 0 || g_input_service_state == 2)
         return;
     for (spin = 0; spin < 100000u; spin++) {
         pending = 0;
@@ -142,5 +142,5 @@ void restore_page_cd554(void)
     guest_fn_6b8_w(EF_U32(0x0041f82cu));
     guest_fn_7b4_w(EF_U32(0x0041f824u));
     guest_fn_cd414_w((EF_U8(g_runtime_segment_base + 0x417u) >> 4) & 7);
-    EF_U8(0x0015b72eu) = 2;
+    g_input_service_state = 2;
 }

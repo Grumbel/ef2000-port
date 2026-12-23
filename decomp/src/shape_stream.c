@@ -386,7 +386,7 @@ static void select_depth_shade(int32_t depth)
  * patches (0x15913a during setup, else 0x159138 or 0x15908a). */
 static void store_shaded_colour(ef_addr32 target_operand, uint16_t colour)
 {
-    uint8_t index = (uint8_t)((uint8_t)colour + EF_U8(0x00159140u));
+    uint8_t index = (uint8_t)((uint8_t)colour + g_colour_offset);
 
     EF_U8(EF_U32(target_operand)) = EF_U8(g_texture_shade_page + index);
 }
@@ -406,7 +406,7 @@ static void run_colour_hook(ef_addr32 hook, ef_addr32 *cursor, uint32_t count,
         /* fall through */
     case 0x000c6482u:
         select_depth_shade(mean_vertex_depth(*cursor, count));
-        EF_U8(0x0015913cu) = (uint8_t)colour;
+        g_source_colour = (uint8_t)colour;
         store_shaded_colour(0x000c6497u, colour);
         break;
     case 0x000c649cu: /* unshaded colour, keep the vertex depths */
@@ -415,8 +415,8 @@ static void run_colour_hook(ef_addr32 hook, ef_addr32 *cursor, uint32_t count,
     case 0x000c649eu: {
         uint32_t i;
 
-        EF_U8(0x0015913cu) = (uint8_t)colour;
-        g_renderer_colour = (uint8_t)((uint8_t)colour + EF_U8(0x00159140u));
+        g_source_colour = (uint8_t)colour;
+        g_renderer_colour = (uint8_t)((uint8_t)colour + g_colour_offset);
         for (i = 0; i < count; i++)
             EF_U32(0x0015977cu + i * 4u) =
                 EF_U16(vertex(EF_U16(*cursor + i * 2u)) + 0x0au);
@@ -424,7 +424,7 @@ static void run_colour_hook(ef_addr32 hook, ef_addr32 *cursor, uint32_t count,
     }
     case 0x000c64d0u: /* shaded colour */
         colour = (uint16_t)read_word(cursor);
-        EF_U8(0x0015913cu) = (uint8_t)colour;
+        g_source_colour = (uint8_t)colour;
         store_shaded_colour(0x000c64e5u, colour);
         break;
     default:
@@ -533,7 +533,7 @@ static void draw_polygon(ef_addr32 *cursor, uint32_t count, unsigned form)
     if (form & POLYGON_COLOUR)
         run_colour_hook(g_renderer_vertex_hook, cursor, count, 0u);
     if (form & POLYGON_RECOLOUR)
-        run_colour_hook(EF_U32(0x0015915cu), cursor, count, EF_U8(0x0015913cu));
+        run_colour_hook(EF_U32(0x0015915cu), cursor, count, g_source_colour);
     run_polygon_hook(cursor, count);
     if (form & POLYGON_SPAN)
         g_polygon_span_index = saved;
@@ -1319,7 +1319,7 @@ void shape_stream_run(ef_addr32 cursor)
             break;
         case 0x000c8b14u: /* 0x85 colour offset from a parameter */
             operand = (uint16_t)read_word(&cursor);
-            EF_U8(0x00159140u) = EF_U8(PARAMETER_TABLE + (uint8_t)operand);
+            g_colour_offset = EF_U8(PARAMETER_TABLE + (uint8_t)operand);
             break;
 
         case 0x000c706cu: draw_point(&cursor, 0x000fc894u); break;            /* 0x33 */

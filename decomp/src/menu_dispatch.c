@@ -93,10 +93,10 @@ void dispatch_menu_state_a9e70(void)
             g_script_current_instruction = EF_U32(g_script_current_instruction + 1u);
             g_parser_state_1371ed = 0u;
         }
-        if (g_parser_state_1371ed == 0u && EF_U8(0x41955fu) != 0u) {
-            --EF_U8(0x41955fu);
-            if (EF_U8(0x41955fu) == 0u)
-                g_script_current_instruction = EF_U32(0x4191d4u);
+        if (g_parser_state_1371ed == 0u && g_script_branch_countdown != 0u) {
+            --g_script_branch_countdown;
+            if (g_script_branch_countdown == 0u)
+                g_script_current_instruction = g_script_branch_target;
         }
         if (EF_U8(0x1371fcu) != 0u) {
             if (g_parser_state_1371ed != 0u) {

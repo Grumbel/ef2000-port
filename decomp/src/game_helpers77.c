@@ -30,9 +30,9 @@ void update_mission_page_34f94(void)
             guest_fn_33630();
         if (g_network_host != 0) {
             now = guest_callptr0_ret_x(g_clock_callback);
-            if (now - EF_U32(0x0019f334u) > 0x32u) {
+            if (now - g_session_page_clock > 0x32u) {
                 guest_fn_a3f0c_x();
-                EF_U32(0x0019f334u) = guest_callptr0_ret_x(g_clock_callback);
+                g_session_page_clock = guest_callptr0_ret_x(g_clock_callback);
             }
         }
     }

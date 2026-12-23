@@ -11,7 +11,7 @@
 void activate_node_65410(uint32_t a, uint32_t b, uint32_t c, uint8_t kind,
                          uint16_t stack_word, uint8_t stack_b, uint8_t stack_c)
 {
-    ef_addr32 node = EF_U32(0x001a7c58u);
+    ef_addr32 node = g_notice_free_list;
     ef_addr32 next_free = node;
 
     if (node != 0) {
@@ -38,7 +38,7 @@ void activate_node_65410(uint32_t a, uint32_t b, uint32_t c, uint8_t kind,
         g_rwr_contact_count = (uint16_t)(g_rwr_contact_count + 1u);
         EF_U32(node + 0x16u) = head;
     }
-    EF_U32(0x001a7c58u) = next_free;
+    g_notice_free_list = next_free;
 }
 
 /* 0x6583c, 143 bytes. Advance the vertical countdown; step to the next frame when it expires. */

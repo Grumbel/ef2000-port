@@ -12,7 +12,7 @@ void close_log_handle_a1cb4(void)
 {
     if (g_state_file_handle == 0xffffffffu)
         return;
-    if (EF_U8(0x00132b1cu) == 1u) {
+    if (g_state_file_mode == 1u) {
         g_page_load_remaining = 0xffffffffu;
         write_checked_a1b28(0x00417160u, 4u);
     }

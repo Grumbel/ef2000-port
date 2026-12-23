@@ -59,8 +59,8 @@ void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
 
     if (count == 0)
         ui_report_missing_record(0x00189b80u);
-    EF_U16(0x001fcc54u) = (uint16_t)count;
-    EF_U32(0x001fcc50u) = args;
+    g_queued_message_count = (uint16_t)count;
+    g_queued_messages = args;
     for (;;) {
         uint32_t offset = (uint32_t)i << 3;
 
@@ -68,9 +68,9 @@ void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
             guest_fatal_arg(0x00189bb8u, EF_U32(args));
             return;
         }
-        if ((uint32_t)ascii_stricmp_9d524(EF_U32(0x0012bc14u + offset), EF_U32(EF_U32(0x001fcc50u))) == 0) {
-            EF_U32(0x001fcc50u) = EF_U32(0x001fcc50u) + 4u;
-            EF_U16(0x001fcc54u) = (uint16_t)(EF_U16(0x001fcc54u) - 1u);
+        if ((uint32_t)ascii_stricmp_9d524(EF_U32(0x0012bc14u + offset), EF_U32(g_queued_messages)) == 0) {
+            g_queued_messages = g_queued_messages + 4u;
+            g_queued_message_count = (uint16_t)(g_queued_message_count - 1u);
             guest_callptr0_x(EF_U32(0x0012bc18u + offset));
             return;
         }

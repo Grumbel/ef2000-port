@@ -61,7 +61,7 @@ static void click_pilot(ef_addr32 widget, uint32_t row,
                         uint8_t slot, ef_addr32 selected, ef_addr32 other)
 {
     if (guest_strcmp(widget + 0x3fu, 0x180914u) == 0) {
-        randomize_pilot_779f4(EF_U32(0x197668u) + row);
+        randomize_pilot_779f4(g_pilot_records + row);
         fill_record_dialog_bc38(selected, slot);
     } else {
         ef_addr32 child = find_named_or_abort_a46cc(other);

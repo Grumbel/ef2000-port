@@ -46,11 +46,11 @@ void tick_selector_1ef8(void)
 {
     uint32_t index;
     uint32_t value;
-    EF_U8(0x00121195u) = (uint8_t)(EF_U8(0x00121195u) + 1u);
-    if (EF_U8(0x00121195u) < 2u)
+    g_aid_tick_divider = (uint8_t)(g_aid_tick_divider + 1u);
+    if (g_aid_tick_divider < 2u)
         return;
     index = g_aid_rule_set;
-    EF_U8(0x00121195u) = 0;
+    g_aid_tick_divider = 0;
     if (index != 0xffu) {
         value = EF_U8(0x001961f8u + index * 51u);
     } else {
@@ -137,18 +137,18 @@ uint8_t object_category(ef_addr32 object)
 /* 0x6e18, 89 bytes. */
 void reset_slots_6e18(void)
 {
-    uint8_t count = EF_U8(0x00121e55u);
+    uint8_t count = g_tracked_pair_capacity;
     uint8_t i;
     g_tracked_pair_count = 0;
     EF_U8(0x00121e54u) = 1;
     alloc_zero_5x_6df0(count);
-    count = EF_U8(0x00121e55u);
+    count = g_tracked_pair_capacity;
     for (i = 0; i < count; ++i) {
         ef_addr32 slot = g_tracked_pairs + (uint32_t)i * 5u;
         EF_U16(slot + 1u) = 0xffu;
         EF_U16(slot + 3u) = 0;
     }
-    EF_U8(0x00121e55u) = count;
+    g_tracked_pair_capacity = count;
 }
 
 /* 0x90c0, 83 bytes. */

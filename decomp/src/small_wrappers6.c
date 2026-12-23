@@ -10,7 +10,7 @@
 /* 0xdd8c0, 14 bytes. Run 0xdd8dc when the saved width at 0x15ee94 is -1 (nothing saved yet); otherwise do nothing. */
 void redraw_if_unsaved_dd8c0(void)
 {
-    if (EF_S16(0x0015ee94u) == -1)
+    if (g_pointer_saved_x == -1)
         save_and_draw_block_dd8dc();
 }
 
@@ -86,5 +86,5 @@ void refresh_for_mode_65a50(void)
     case 8: guest_fn_65c1c_x(); break;
     default: break;
     }
-    EF_U8(0x001a8246u) = 1u;
+    g_target_changed_by_key = 1u;
 }

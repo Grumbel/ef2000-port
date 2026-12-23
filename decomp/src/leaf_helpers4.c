@@ -85,16 +85,16 @@ void play_queued_messages_84c84(void)
 {
     guest_fn_ac7c0_w();
     guest_fn_ac0e0_w();
-    if (EF_U16(0x001fcc54u) == 0) {
+    if (g_queued_message_count == 0) {
         guest_fn_ac408_w(0x00189b5cu);
     } else {
         for (;;) {
-            uint16_t n = (uint16_t)(EF_U16(0x001fcc54u) - 1);
-            EF_U16(0x001fcc54u) = n;
+            uint16_t n = (uint16_t)(g_queued_message_count - 1);
+            g_queued_message_count = n;
             if (n == 0xffff)
                 break;
-            guest_fn_ac408_w(EF_U32(EF_U32(0x001fcc50u)));
-            EF_U32(0x001fcc50u) += 4;
+            guest_fn_ac408_w(EF_U32(g_queued_messages));
+            g_queued_messages += 4;
         }
     }
     do {
@@ -164,7 +164,7 @@ void step_list_cursor_a9490(ef_addr32 list, int16_t n)
     }
     g_script_pending_branch = node;
     if (EF_U8(list + 0xcu) != 0) {
-        EF_U32(0x004191d4u) = EF_U32(g_script_current_instruction + 1u);
-        EF_U8(0x0041955fu) = 2;
+        g_script_branch_target = EF_U32(g_script_current_instruction + 1u);
+        g_script_branch_countdown = 2;
     }
 }

@@ -438,8 +438,8 @@ void unlink_node_10d427(ef_addr32 node)
 {
     ef_addr32 previous;
     ef_addr32 next;
-    if (node == EF_U32(0x00164650u))
-        EF_U32(0x00164650u) = EF_U32(node + 8u);
+    if (node == g_heap_rover)
+        g_heap_rover = EF_U32(node + 8u);
     if (node == g_heap_list_head)
         g_heap_list_head = EF_U32(node + 8u);
     previous = EF_U32(node + 4u);
@@ -454,7 +454,7 @@ void unlink_node_10d427(ef_addr32 node)
 int32_t count_matching_streams(uint32_t mask)
 {
     int32_t count = 0;
-    ef_addr32 node = EF_U32(0x00485f9cu);
+    ef_addr32 node = g_open_stream_list;
     while (node != 0) {
         ef_addr32 stream = EF_U32(node + 4u);
         if (EF_U32(stream + 0xcu) & mask) {

@@ -113,7 +113,7 @@ void start_session_34ca4(void)
     g_session_activity_flag = 0;
     guest_fn_a41d0();
     EF_U8(0x0019f5a4u) = 0;
-    EF_U32(0x0019f334u) = guest_callptr0_ret_x(g_clock_callback);
+    g_session_page_clock = guest_callptr0_ret_x(g_clock_callback);
 }
 
 /* 0x34ea4, 139 bytes. Clear the session flags and check the device state in mode 3. */
@@ -144,8 +144,8 @@ void end_session_34e18(void)
     g_session_activity_flag = 0;
     guest_fn_a41c8();
     if (g_comms_initialized != 0 && g_network_host != 0) {
-        EF_U32(0x0019f334u) = guest_callptr0_ret_x(g_clock_callback);
-        while (guest_callptr0_ret_x(g_clock_callback) - EF_U32(0x0019f334u) < 0x64u)
+        g_session_page_clock = guest_callptr0_ret_x(g_clock_callback);
+        while (guest_callptr0_ret_x(g_clock_callback) - g_session_page_clock < 0x64u)
             guest_fn_a4030();
     }
     if (g_comms_initialized != 0) {
@@ -172,7 +172,7 @@ void open_stream_36054(ef_addr32 name, uint8_t volume)
     if (g_outgoing_transfer_state != 0)
         ui_report_missing_record(0x00183124u);
     guest_fn_35fbc();
-    g_outgoing_buffer = arena_alloc_e2a94(((uint32_t)EF_S16(0x00125900u)) << 3);
+    g_outgoing_buffer = arena_alloc_e2a94(((uint32_t)g_packet_payload_limit) << 3);
     handle = (uint32_t)open_slot_a7900(name);
     g_session_second_handle = handle;
     if (handle != 0xffffffffu) {
@@ -184,7 +184,7 @@ void open_stream_36054(ef_addr32 name, uint8_t volume)
     g_session_second_handle_owned = 1;
     EF_U32(0x0019f348u) = g_outgoing_length;
     g_outgoing_transfer_state = 2;
-    EF_U16(0x0019f594u) = 0;
+    g_outgoing_block_number = 0;
     g_outgoing_transfer_kind = 1;
     g_setup_screen_next_state = volume;
     EF_U32(0x0019f358u) = 0;
@@ -227,7 +227,7 @@ void claim_unit_slot_39e0c(int16_t unit_id)
     if (EF_U8(unit + 0xe9u) == 0x22)
         EF_U8(((int32_t)EF_U32(g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x13u) >> 16)
               + 0x001fcc66u) = 1;
-    count = EF_U8(0x001a1864u);
+    count = g_unit_slot_count;
     for (i = 0; i < count; i++) {
         ef_addr32 slot = slots + (uint32_t)i * 4u;
 
@@ -237,7 +237,7 @@ void claim_unit_slot_39e0c(int16_t unit_id)
             EF_U16(slot + 2u) = (uint16_t)unit_id;
             EF_U8(unit + 0x187u) = i;
         }
-        count = EF_U8(0x001a1864u);
+        count = g_unit_slot_count;
     }
     g_slot_pointer_table = slots;
     if (EF_U8(unit + 0x187u) == 0xff)

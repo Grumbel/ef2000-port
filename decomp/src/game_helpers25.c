@@ -101,7 +101,7 @@ void draw_text_e30e0(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
 /* 0xe3908, 51 bytes. Search a word table backwards for a value, using slot 0 as the sentinel. */
 uint32_t find_word_backwards_e3908(uint32_t value)
 {
-    ef_addr32 table = EF_U32(0x00429224u);
+    ef_addr32 table = g_resource_string_ids;
     uint32_t index = value;
 
     EF_U16(table) = (uint16_t)value;
@@ -109,6 +109,6 @@ uint32_t find_word_backwards_e3908(uint32_t value)
     do {
         index--;
     } while (EF_U16(table + (uint32_t)((int32_t)(int16_t)index * 2)) != (uint16_t)value);
-    EF_U32(0x00429224u) = table;
+    g_resource_string_ids = table;
     return index;
 }

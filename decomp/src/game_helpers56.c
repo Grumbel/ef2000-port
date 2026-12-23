@@ -52,19 +52,19 @@ void leave_scroll_mode_c39ac(void)
         return;
     EF_U8(0x00146e4bu) = 0;
     EF_U8(0x0041f3ecu) = 0;
-    g_texture_remap_base = EF_U32(0x00164608u);
-    EF_U32(0x0041f3d4u) = EF_U32(0x00164608u);
+    g_texture_remap_base = g_colour_table_base;
+    g_world_remap_table = g_colour_table_base;
     build_row_table_fc39c(g_video_height, g_video_width);
 }
 
 /* 0xc39f0, 54 bytes. Enter the pending-scroll mode with the given latch value. */
 void enter_scroll_mode_c39f0(uint32_t value, uint32_t width, uint32_t height)
 {
-    uint32_t base = EF_U32(0x00164608u) + 0x4000u;
+    uint32_t base = g_colour_table_base + 0x4000u;
 
     EF_U8(0x00146e4bu) = 1;
     g_texture_remap_base = base;
-    EF_U32(0x0041f3d4u) = base;
+    g_world_remap_table = base;
     g_raster_framebuffer = value;
     EF_U8(0x0041f3ecu) = 1;
     build_row_table_fc39c(height, width);

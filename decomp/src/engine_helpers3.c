@@ -12,10 +12,10 @@
 void build_default_path_9c980(ef_addr32 buffer)
 {
     EF_U8(buffer) = 0;
-    if (EF_U32(0x00132aa8u) == 0)
-        EF_U32(0x00132aa8u) = guest_fn_9c858_arg(0x0018b154u);
-    if (EF_U32(0x00132aa8u) != 0)
-        copy_string_9d749(buffer, EF_U32(0x00132aa8u));
+    if (g_temporary_directory == 0)
+        g_temporary_directory = guest_fn_9c858_arg(0x0018b154u);
+    if (g_temporary_directory != 0)
+        copy_string_9d749(buffer, g_temporary_directory);
     guest_fn_eb478(buffer);
 }
 
@@ -129,12 +129,12 @@ int32_t queue_pop_cd5f4(void)
     int32_t first;
     int16_t i;
 
-    if (EF_U16(0x0041f830u) == 0)
+    if (g_key_queue_count == 0)
         return -1;
     first = EF_U8(0x0041f810u);
     for (i = 1; i < 0x14; i++)
         EF_U8(0x0041f80fu + (uint32_t)i) = EF_U8(0x0041f810u + (uint32_t)i);
-    EF_U16(0x0041f830u) = (uint16_t)(EF_U16(0x0041f830u) - 1u);
+    g_key_queue_count = (uint16_t)(g_key_queue_count - 1u);
     return first;
 }
 
@@ -142,10 +142,10 @@ int32_t queue_pop_cd5f4(void)
 uint16_t mouse_button_count_cdf60(void)
 {
     if (EF_U8(0x0015b760u) == 0) {
-        EF_U32(0x004201ccu) = 0;
-        EF_U32(0x004201c0u) = 0;
+        g_mouse_int_eax = 0;
+        g_mouse_int_ebx = 0;
         guest_fn_8b8(0x33, 0x004201b0u);
-        if (EF_U32(0x004201ccu) != 0)
+        if (g_mouse_int_eax != 0)
             EF_U16(0x0015b762u) = (uint16_t)(EF_U8(0x004201c0u) & 3u);
     }
     return EF_U16(0x0015b762u);
@@ -154,7 +154,7 @@ uint16_t mouse_button_count_cdf60(void)
 /* 0xce02c, 54 bytes. Mouse function 0xb: read motion counters into two outputs. */
 void mouse_read_motion_ce02c(ef_addr32 out_x, ef_addr32 out_y)
 {
-    EF_U32(0x004201ccu) = 0xb;
+    g_mouse_int_eax = 0xb;
     guest_fn_8b8(0x33, 0x004201b0u);
     EF_U16(out_x) = EF_U16(0x004201c8u);
     EF_U16(out_y) = EF_U16(0x004201c4u);
@@ -163,7 +163,7 @@ void mouse_read_motion_ce02c(ef_addr32 out_x, ef_addr32 out_y)
 /* 0xce064, 39 bytes. Mouse function 3: button state. */
 uint32_t mouse_read_buttons_ce064(void)
 {
-    EF_U32(0x004201ccu) = 3;
+    g_mouse_int_eax = 3;
     guest_fn_8b8(0x33, 0x004201b0u);
     return EF_U8(0x004201c0u) & 7u;
 }

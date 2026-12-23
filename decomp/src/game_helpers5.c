@@ -65,8 +65,8 @@ void free_list_node_28a34(void)
     } else {
         g_effect_node_list = EF_U32(node + 0xau);
     }
-    old_free = EF_U32(0x0019b8ccu);
-    EF_U32(0x0019b8ccu) = node;
+    old_free = g_chain_free_list;
+    g_chain_free_list = node;
     EF_U32(node + 0xau) = old_free;
 }
 
@@ -105,11 +105,11 @@ uint32_t unit_has_id_2db64(int16_t id, uint32_t slot)
 /* 0x35528, 59 bytes. */
 void reset_state_35528(void)
 {
-    EF_U16(0x0019f588u) = 0x7fff;
-    EF_U8(0x0019f59fu) = 0;
-    EF_U16(0x0019f584u) = 0;
+    g_fragments_expected = 0x7fff;
+    g_transfer_block_complete = 0;
+    g_fragments_received = 0;
     guest_fn_b3fb0(0x0019f310u, 0, 8);
-    EF_U32(0x0019f33cu) = 0;
+    g_incoming_block_size = 0;
 }
 
 /* 0x357a4, 70 bytes. */
@@ -361,12 +361,12 @@ void handle_entry_57620(ef_addr32 message)
 /* 0x5ea64, 62 bytes. */
 void reset_range_5ea64(void)
 {
-    EF_U16(0x001a6cccu) = 0;
+    g_feature_scan_index = 0;
     g_tactical_feature_count = 0;
-    EF_U16(0x001a6cceu) = 0xffff;
+    g_nearest_feature_index = 0xffff;
     g_active_coordinate_source = 0;
     g_tactical_feature_source = 0;
-    EF_U32(0x001a6b00u) = 0x7fffffffu;
+    g_nearest_feature_distance = 0x7fffffffu;
 }
 
 /* 0x62504, 67 bytes. Process every entry of the 0x17-byte table at 0x1a7d32. */

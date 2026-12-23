@@ -93,7 +93,7 @@ void set_general_view_2fbc4(ef_addr32 name)
     g_sam_coverage_width = EF_U16(type + 0x83u);
     g_key_view_coverage_offset = EF_U16(type + 0x85u);
     EF_U16(0x0019e5a3u) = EF_U16(type + 0x8du);
-    EF_U16(0x002144b2u) = 0xfa;
+    g_view_message_ticks = 0xfa;
     copy_string_9d749(0x0019e534u, type + 0x40u);
     copy_string_9d749(0x0019e4f8u, type + 0x1eu);
     for (i = 0; i < 3; ++i) {

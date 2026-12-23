@@ -95,16 +95,16 @@ void draw_overlay_pages_f3214(void)
 
             renderer_viewport_six_e7a34(rect->left, rect->bottom,
                                       rect->left, rect->top,
-                                      EF_U8(color), EF_U16(0x00161e1cu));
+                                      EF_U8(color), (uint16_t)g_overlay_colour);
             renderer_viewport_six_e7a34(rect->right, rect->bottom,
                                       rect->left, rect->bottom,
-                                      EF_U8(color), EF_U16(0x00161e1cu));
+                                      EF_U8(color), (uint16_t)g_overlay_colour);
             renderer_viewport_six_e7a34(rect->right, rect->top,
                                       rect->right, rect->bottom,
-                                      EF_U8(color), EF_U16(0x00161e1cu));
+                                      EF_U8(color), (uint16_t)g_overlay_colour);
             renderer_viewport_six_e7a34(rect->left, rect->top,
                                       rect->right, rect->top,
-                                      EF_U8(color), EF_U16(0x00161e1cu));
+                                      EF_U8(color), (uint16_t)g_overlay_colour);
         }
         toggle_page_dc250();
     }
@@ -197,7 +197,7 @@ void draw_path_segments_f3610(uint32_t index)
                          (uint32_t)(int32_t)EF_S16(p + 0x484be4u),
                          (uint32_t)(int32_t)EF_S16(p + 0x484be2u),
                          EF_U8(0x00161e10u + (uint32_t)(int32_t)g_path_animation_stage),
-                         (uint32_t)(int32_t)EF_S16(0x00161e1cu));
+                         (uint32_t)(int32_t)g_overlay_colour);
     }
     toggle_page_dc250();
     select_buffer_15b758();

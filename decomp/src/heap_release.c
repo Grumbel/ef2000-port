@@ -143,9 +143,9 @@ void heap_free_find_fa9d2(uint32_t ptr)
 		ecx = EF_U32(ecx + 8);
 	}
 	heap_free_1104b8(ptr, release_data_selector(), ecx);
-	if (ecx != EF_U32(0x164650)) {
-		if (EF_U32(ecx + 0x14) > EF_U32(0x164654)) {
-			EF_U32(0x164654) = EF_U32(ecx + 0x14);
+	if (ecx != g_heap_rover) {
+		if (EF_U32(ecx + 0x14) > g_heap_largest_before_rover) {
+			g_heap_largest_before_rover = EF_U32(ecx + 0x14);
 		}
 	}
 	EF_U8(0x4dd8a1) = 0;

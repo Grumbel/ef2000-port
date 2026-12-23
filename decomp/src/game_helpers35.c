@@ -105,7 +105,7 @@ void update_hud_79128(void)
     store_four_dwords_17cf9c(0, g_video_width - 1u, 0, g_video_height - 1u);
     if (g_radio_menu_open)
         draw_entry_list_78848();
-    if ((int16_t)EF_U16(0x001f8d52u) > 0)
+    if (g_hint_message_ticks > 0)
         redraw_message_line_77c34();
     else if (g_message_visible != 0)
         update_radio_message();

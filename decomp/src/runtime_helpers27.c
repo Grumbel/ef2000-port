@@ -109,7 +109,7 @@ void copy_pending_name_6b50(void)
     uint8_t mode = g_frontend_connection_mode;
     int32_t length;
 
-    EF_U32(0x00197228u) = 0;
+    g_mission_message_text = 0;
     if (mode < 1)
         return;
     if (mode <= 2) {
@@ -118,18 +118,18 @@ void copy_pending_name_6b50(void)
         length = (int16_t)guest_callptr_eax_ret_x(g_resource_size_hook, 0x001971b4u);
         if ((int16_t)length == 0)
             return;
-        EF_U32(0x00197228u) = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
-        guest_callptr_eaxedx_x(g_resource_load_hook, 0x001971b4u, EF_U32(0x00197228u));
+        g_mission_message_text = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
+        guest_callptr_eaxedx_x(g_resource_load_hook, 0x001971b4u, g_mission_message_text);
     } else if (mode == 3) {
         length = (int16_t)guest_fn_b3b90(0x00180380u);
         if ((int16_t)length == 0)
             return;
-        EF_U32(0x00197228u) = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
-        guest_fn_b3c04(0x00180380u, EF_U32(0x00197228u));
+        g_mission_message_text = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
+        guest_fn_b3c04(0x00180380u, g_mission_message_text);
     } else {
         return;
     }
-    EF_U8(EF_U32(0x00197228u) + (uint32_t)length) = 0;
+    EF_U8(g_mission_message_text + (uint32_t)length) = 0;
 }
 
 /* 0xf198, 199 bytes. Read a 14-byte header and its list of 44-byte records. */

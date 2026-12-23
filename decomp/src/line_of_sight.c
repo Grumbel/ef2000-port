@@ -104,8 +104,8 @@ void submit_view_5a8d0(void)
 {
     if (lookup_filtered_indexed_object(g_watched_unit) == 0)
         return;
-    draw_outline_5af50(EF_U8(0x001a6d1cu));
-    draw_tactical_status_5aa64(EF_U8(0x001a6d1cu));
+    draw_outline_5af50(g_tactical_outline_mode);
+    draw_tactical_status_5aa64(g_tactical_outline_mode);
     if (EF_U8(0x001a6d20u) == 0)
         return;
     g_line_request.color = g_hud_colour;

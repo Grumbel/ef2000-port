@@ -56,11 +56,11 @@ void mp_no_quit_50604(void)
 /* 0x50750, 32 bytes: task toggle is zero-vs-nonzero, not XOR 1. */
 void mp_miss_plan_task_50750(void)
 {
-    uint8_t task = EF_U8(0x1a553au);
+    uint8_t task = g_planner_tasks_shown;
 
     g_map_markers_changed = 1u;
     g_planner_map_changed = 1u;
-    EF_U8(0x1a553au) = task == 0u;
+    g_planner_tasks_shown = task == 0u;
 }
 
 static uint8_t menu_widget_id(ef_addr32 name)

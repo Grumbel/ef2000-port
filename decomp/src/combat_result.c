@@ -38,8 +38,6 @@
 /* The pending hit, filled in by 0x106b0. */
 #define NO_SHOOTER      (-1)
 
-#define CLOCK_HOUR      EF_U16(0x0012583cu)
-#define CLOCK_MINUTE    EF_U16(0x0012583eu)
 #define MODE_SINGLE     1u
 #define MODE_CAMPAIGN   3u
 
@@ -197,8 +195,8 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	EF_U16(result + RESULT_TARGET_SLOT) = EF_U16(flight + FLIGHT_GROUP);
 	EF_U16(result + RESULT_X) = (uint16_t)x;
 	EF_U16(result + RESULT_Z) = (uint16_t)z;
-	EF_U16(result + RESULT_HOUR) = CLOCK_HOUR;
-	EF_U16(result + RESULT_MINUTE) = CLOCK_MINUTE;
+	EF_U16(result + RESULT_HOUR) = g_mission_hour;
+	EF_U16(result + RESULT_MINUTE) = g_mission_minute;
 	EF_U8(result + RESULT_WEAPON) = g_hit_weapon;
 
 	if (EF_S16(result + RESULT_OUTCOME) == OUTCOME_HIT && g_current_mission != 0u)
@@ -330,8 +328,8 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 	EF_U16(result + RESULT_DAMAGE) = (uint16_t)damage;
 	EF_U16(result + RESULT_X) = (uint16_t)x;
 	EF_U16(result + RESULT_Z) = (uint16_t)z;
-	EF_U16(result + RESULT_HOUR) = CLOCK_HOUR;
-	EF_U16(result + RESULT_MINUTE) = CLOCK_MINUTE;
+	EF_U16(result + RESULT_HOUR) = g_mission_hour;
+	EF_U16(result + RESULT_MINUTE) = g_mission_minute;
 	EF_U8(result + RESULT_WEAPON) = g_hit_weapon;
 	if (shooter != 0u) {
 		if (g_flight_world_active != 0u && hit_in_zone(shooter, x, z))
@@ -435,8 +433,8 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 	EF_U16(result + RESULT_TARGET_SLOT) = EF_U16(GROUP(EF_S16(node + NODE_GROUP)) + GROUP_SLOT);
 	EF_U16(result + RESULT_X) = (uint16_t)g_hit_x;
 	EF_U16(result + RESULT_Z) = (uint16_t)g_hit_z;
-	EF_U16(result + RESULT_HOUR) = CLOCK_HOUR;
-	EF_U16(result + RESULT_MINUTE) = CLOCK_MINUTE;
+	EF_U16(result + RESULT_HOUR) = g_mission_hour;
+	EF_U16(result + RESULT_MINUTE) = g_mission_minute;
 	EF_U8(result + RESULT_WEAPON) = g_hit_weapon;
 
 	if (outcome == OUTCOME_HIT && g_linked_session != 0u && g_kots_mode == SCORE_LOSSES && shooter != 0u) {

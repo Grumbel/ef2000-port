@@ -47,8 +47,8 @@ void read_cd_track_table_ddce8(void)
  * the disc was changed and 1 when it was not. */
 uint32_t cd_media_check(void)
 {
-	ef_addr32 block = EF_U32(0x004260a4u);
-	ef_addr32 request = EF_U32(0x00426098u);
+	ef_addr32 block = g_cd_transfer_block;
+	ef_addr32 request = g_cd_request_header;
 	uint32_t address = encode_runtime_segment_offset(block);
 
 	EF_U8(block) = 9u;
@@ -62,10 +62,10 @@ uint32_t cd_media_check(void)
 	EF_U16(0x004260d6u) = (uint16_t)(address >> 16);
 	g_cd_int_ebx = address & 0xffffu;
 	g_cd_int_edx = 0u;
-	g_cd_int_ecx = (uint32_t)(int32_t)EF_S16(0x00426120u);
+	g_cd_int_ecx = (uint32_t)(int32_t)g_cd_drive_number;
 	g_cd_int_eax = 0x1510u;
 	guest_fn_8b8(0x2fu, 0x004260b4u);
-	return EF_U8(EF_U32(0x004260a4u) + 1u);
+	return EF_U8(g_cd_transfer_block + 1u);
 }
 
 enum { MUSIC_CD = 2, DISC_CHANGED = 0xff };

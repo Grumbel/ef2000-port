@@ -10,15 +10,15 @@
 /* 0xa3acc, 122 bytes. Install the table of ten handler addresses. */
 void install_handlers_a3acc(void)
 {
-    EF_U32(0x00136ba8u) = 0xa3a34u;
-    EF_U32(0x00136bacu) = 0xa3a44u;
+    g_comms_start_hook = 0xa3a34u;
+    g_comms_stop_hook = 0xa3a44u;
     EF_U32(0x00136ba0u) = 0xa3a54u;
     EF_U32(0x00136bb0u) = 0xa3ac8u;
-    EF_U32(0x00136ba4u) = 0xa3a68u;
+    g_comms_shutdown_hook = 0xa3a68u;
     EF_U32(0x00136bb4u) = 0xa3a78u;
     EF_U32(0x00136bb8u) = 0xa3a88u;
-    EF_U32(0x00136bbcu) = 0xa3aa8u;
-    EF_U32(0x00136bc0u) = 0xa3ab8u;
+    g_comms_send_hook = 0xa3aa8u;
+    g_comms_poll_hook = 0xa3ab8u;
     EF_U32(0x00136bc4u) = 0xa3a98u;
 }
 

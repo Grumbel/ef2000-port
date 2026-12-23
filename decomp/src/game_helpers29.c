@@ -33,7 +33,7 @@ void send_chat_line_56ccc(void)
         return;
     if (strlen_ds(0x001971b4u) == 0)
         return;
-    if (EF_U16(0x001a662eu) == 0)
+    if (g_player_slot_mask == 0)
         return;
     for (i = 0; i < sizeof(packet); i++)
         packet[i] = 0;
@@ -94,10 +94,10 @@ void copy_page_byte_a0b98(int16_t from, int16_t row, int16_t to)
     ef_addr32 dest;
     ef_addr32 source;
 
-    if (EF_U16(0x00132ad2u) == 0xffffu)
+    if (g_setup_shape_page == 0xffffu)
         return;
     dest = (ef_addr32)((int32_t)row * 29) + g_active_page_record_data + 0xbu;
-    source = lookup_id_b3f58(EF_S16(0x00132ad2u)) + 0xbu + (uint32_t)(int32_t)to;
+    source = lookup_id_b3f58((int16_t)g_setup_shape_page) + 0xbu + (uint32_t)(int32_t)to;
     EF_U8(dest + (uint32_t)(int32_t)from + 0x14u) = EF_U8(source + 0x14u);
 }
 
@@ -186,7 +186,7 @@ void draw_text_f29ec(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
 /* 0xf41a8, 27 bytes. With the flag set, remember the request value and refresh the cursor. */
 void remember_request_f41a8(void)
 {
-    if (EF_U8(0x00137206u) == 0)
+    if (g_data_on_cd == 0)
         return;
     EF_U32(0x00161e2cu) = (uint32_t)EF_S16(0x00426126u);
     mouse_request_de4b0();
@@ -195,7 +195,7 @@ void remember_request_f41a8(void)
 /* 0xf41c4, 22 bytes. With the flag set, apply the saved request value. */
 void apply_request_f41c4(void)
 {
-    if (EF_U8(0x00137206u) == 0)
+    if (g_data_on_cd == 0)
         return;
     guest_fn_de3b4(EF_S16(0x00161e2cu));
 }

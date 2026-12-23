@@ -15,9 +15,6 @@
 
 /* The mission clock (hours, minutes, seconds) and its value when the
  * time limit started. */
-#define CLOCK_HOURS EF_S16(0x0012583cu)
-#define CLOCK_MINUTES 0x0012583eu
-#define CLOCK_SECONDS 0x00125840u
 #define DAY_SECONDS 86400
 #define END_DELAY 10
 
@@ -76,22 +73,22 @@ static ef_addr32 player_object(void)
 
 static int32_t clock_seconds(void)
 {
-	return CLOCK_HOURS * 3600 + EF_S16(CLOCK_MINUTES) * 60 + EF_S16(CLOCK_SECONDS);
+	return (int16_t)g_mission_hour * 3600 + (int16_t)g_mission_minute * 60 + (int16_t)g_mission_second;
 }
 
 /* Whether the time limit of the mission is still running. */
 static int time_left(ef_addr32 goals)
 {
 	if (g_mission_clock_restart != 0u) {
-		g_goal_start_hours = EF_U16(0x0012583cu);
-		g_goal_start_minutes = EF_U16(CLOCK_MINUTES);
+		g_goal_start_hours = g_mission_hour;
+		g_goal_start_minutes = g_mission_minute;
 		g_mission_clock_restart = 0;
-		g_goal_start_seconds = EF_U16(CLOCK_SECONDS);
+		g_goal_start_seconds = g_mission_second;
 	}
-	if (EF_S16(CLOCK_MINUTES) - g_goal_start_minutes < EF_S16(goals + GOAL_MINUTES))
+	if ((int16_t)g_mission_minute - g_goal_start_minutes < EF_S16(goals + GOAL_MINUTES))
 		return 1;
-	if (EF_U16(CLOCK_MINUTES) == (uint16_t)g_goal_start_minutes &&
-	    EF_S16(CLOCK_SECONDS) - g_goal_start_seconds < EF_S16(goals + GOAL_SECONDS))
+	if (g_mission_minute == (uint16_t)g_goal_start_minutes &&
+	    (int16_t)g_mission_second - g_goal_start_seconds < EF_S16(goals + GOAL_SECONDS))
 		return 1;
 	if (g_frontend_connection_mode == GAME_MODE_CAMPAIGN)
 		g_arcade_mission_won = 1;

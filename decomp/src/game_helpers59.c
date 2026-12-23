@@ -53,7 +53,7 @@ void refresh_selection_frame_8bb50(void)
             guest_fn_7e8c0_w(0x7080u);
             g_message_filter = 0;
         }
-        if (EF_U8(0x0019bc02u) != 0) {
+        if (g_round_finish_pending != 0) {
             guest_fn_7e7e0_w(0, 0);
             g_message_filter = 0;
         }

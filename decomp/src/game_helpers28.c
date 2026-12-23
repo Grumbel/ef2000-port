@@ -107,8 +107,8 @@ uint8_t history_contains_631fc(uint16_t value)
 /* 0x77748, 18 bytes. Count a pending frame while the marker word is -1. */
 void count_pending_77748(void)
 {
-    if (EF_U16(0x001f891eu) == 0xffffu)
-        EF_U16(0x001f891cu) = (uint16_t)(EF_U16(0x001f891cu) + 1u);
+    if ((uint16_t)g_marked_objects_page == 0xffffu)
+        g_marked_object_count = (uint16_t)(g_marked_object_count + 1u);
 }
 
 /* 0x789d0, 58 bytes. Store a 122-byte name entry for an owner slot, skipping the local owner. */
@@ -176,7 +176,7 @@ void update_mouse_request_a9cd0(void)
 {
     uint32_t value;
 
-    if (g_use_data_directory == 0 || EF_U8(0x00426147u) == 0)
+    if (g_use_data_directory == 0 || g_cd_audio_playing == 0)
         return;
     value = mouse_request_de2d8();
     EF_U32(0x00419158u) = value;
@@ -187,7 +187,7 @@ void update_mouse_request_a9cd0(void)
 /* 0xac7a8, 24 bytes. Set the pending flag and copy a name into the message buffer. */
 void set_pending_name_ac7a8(ef_addr32 name)
 {
-    EF_U16(0x0041eed2u) = 1;
+    g_status_text_pending = 1;
     copy_string_9d749(0x0041f262u, name);
 }
 

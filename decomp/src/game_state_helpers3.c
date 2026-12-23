@@ -13,7 +13,7 @@ void run_timed_events_3cf08(void)
     int16_t i;
     for (i = 0; i < (int16_t)g_semaphore_count; ++i) {
         ef_addr32 e = 0x001a57d0u + (uint32_t)(int32_t)i * 11u;
-        if (EF_U8(e + 9u) == 0 && EF_U32(0x001228a4u) > EF_U32(e + 3u)) {
+        if (EF_U8(e + 9u) == 0 && g_mission_elapsed_ticks > EF_U32(e + 3u)) {
             if (EF_U8(e + 0xau) != 0)
                 EF_U16(0x00159130u) = (uint16_t)(EF_U16(0x00159130u) ^ EF_U8(e));
             else
@@ -29,7 +29,7 @@ void run_timed_events_3db9c(void)
     int16_t i;
     for (i = 0; i < (int16_t)g_message_count; ++i) {
         ef_addr32 e = 0x001a5a28u + (uint32_t)(int32_t)i * 9u;
-        if (EF_U8(e + 8u) == 0 && EF_U32(0x001228a4u) >= EF_U32(e)) {
+        if (EF_U8(e + 8u) == 0 && g_mission_elapsed_ticks >= EF_U32(e)) {
             guest_fn_151c4(EF_U32(e + 4u));
             EF_U8(e + 8u) = (uint8_t)(EF_U8(e + 8u) + 1u);
         }
@@ -130,10 +130,10 @@ void step_sequence_54328(void)
 {
     if (g_tracked_pair_count == 0)
         return;
-    if ((int16_t)g_tracked_pair_count <= (int16_t)EF_U16(0x001a5c1au))
-        EF_U16(0x001a5c1au) = 0;
+    if ((int16_t)g_tracked_pair_count <= (int16_t)g_tracked_pair_refresh_index)
+        g_tracked_pair_refresh_index = 0;
     update_tracked_pair_759c((int16_t)EF_U16(g_tracked_pairs + (EF_U32(0x001a5c18u) >> 16) * 5u + 1u));
-    EF_U16(0x001a5c1au) = (uint16_t)(EF_U16(0x001a5c1au) + 1u);
+    g_tracked_pair_refresh_index = (uint16_t)(g_tracked_pair_refresh_index + 1u);
 }
 
 /* 0x54ba0, 109 bytes. Copy three dwords and a byte from a message into record +7/+0xb/+0xf/+0x13. */
@@ -164,14 +164,14 @@ void handle_message_54ff4(ef_addr32 message)
 /* 0x557e8, 117 bytes. */
 void update_view_557e8(void)
 {
-    if (g_local_player != 0 && EF_U8(0x0019bc02u) == 0 && g_message_filter == 0) {
+    if (g_local_player != 0 && g_round_finish_pending == 0 && g_message_filter == 0) {
         uint32_t player;
         if (g_watched_unit != 0xff) {
             g_player_unit = (uint16_t)g_watched_unit;
             take_control_8f644(0xff);
         }
         player = g_local_player;
-        EF_U8(0x0019bc02u) = 1;
+        g_round_finish_pending = 1;
         EF_U8(0x001a5c32u + player * 27u) = 0;
         count_external_grid_markers();
     }
@@ -243,7 +243,7 @@ void init_free_list_64fa4(void)
 {
     int16_t i;
     g_rwr_contact_count = 0;
-    EF_U32(0x001a7c58u) = 0x001a6d60u;
+    g_notice_free_list = 0x001a6d60u;
     g_notice_list = 0;
     for (i = 0; i < 100; ++i) {
         uint32_t entry = (uint32_t)(int32_t)i * 0x1cu;
@@ -280,9 +280,9 @@ void release_entry_65360(uint8_t type, uint16_t id)
         EF_U32(previous + 0x16u) = next;
     else
         g_notice_list = next;
-    EF_U32(node + 0x16u) = EF_U32(0x001a7c58u);
+    EF_U32(node + 0x16u) = g_notice_free_list;
     EF_U32(node + 0x12u) = 0;
-    EF_U32(0x001a7c58u) = node;
+    g_notice_free_list = node;
     EF_U32(0x001a81aau) = g_rwr_contact_count - 1u;
 }
 

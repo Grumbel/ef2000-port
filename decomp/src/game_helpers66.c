@@ -34,11 +34,11 @@ void switch_player_mode_17f10(void)
 {
     int32_t kind;
 
-    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_player_lost != 0)
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || g_flight_input_blocked != 0 || g_player_lost != 0)
         return;
     if (lookup_filtered_indexed_object(g_watched_unit) == 0)
         return;
-    if (g_campaign_ended != 0 || g_flight_frozen != 0 || EF_U8(0x00127d42u) != 0 || g_player_lost != 0)
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || g_flight_input_blocked != 0 || g_player_lost != 0)
         return;
     guest_fn_7eec4_w();
     if ((EF_S32(g_player_object + 0x1d4u) >> 24) == 0x14)

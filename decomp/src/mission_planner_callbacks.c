@@ -437,7 +437,7 @@ static void reset_planner_state(void)
 	g_planner_mode = 1;
 	g_map_mode = 0;
 	g_ewr_overlay_mode = 0;
-	EF_U8(0x001a559eu) = 0;
+	g_planner_flags_mode = 0;
 	g_planner_height_zoom = 0;
 	EF_U32(0x001a56fcu) = 0;
 	EF_U32(0x001a56f8u) = 0;
@@ -450,7 +450,7 @@ static void reset_planner_state(void)
 	g_planner_airbase_node = 0;
 	g_planner_airbase = 0;
 	g_tactical_reset_mode = 0;
-	EF_U8(0x001a553au) = 1;
+	g_planner_tasks_shown = 1;
 	EF_U8(PLANNER_TACTICAL_ENTRY) = 0;
 	g_tactical_status_changed = 0;
 	g_route_side = 1;
