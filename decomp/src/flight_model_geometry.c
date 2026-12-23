@@ -13,17 +13,17 @@
 #define SEED_ADDRESS_g_model_aero_seed 0x00432a70u
 #define SEED_ADDRESS_g_model_control_seed 0x00432430u
 #define SEED_ADDRESS_g_model_curve_seed 0x00432060u
-#define SEED_ADDRESS_g_model_initial_reference 0x004333b2u
+#define SEED_ADDRESS_g_right_wheel_position 0x004333b2u
 #define SEED_ADDRESS_g_model_motion_seed 0x00432188u
 #define SEED_ADDRESS_g_model_power_seed 0x00432760u
-#define SEED_ADDRESS_g_model_primary_source_box 0x00433768u
+#define SEED_ADDRESS_g_wing_box 0x00433768u
 #define SEED_ADDRESS_g_model_profile_seed 0x00432f48u
 #define SEED_ADDRESS_g_model_reference_seed 0x00433040u
-#define SEED_ADDRESS_g_model_secondary_source_box 0x004334e0u
-#define SEED_ADDRESS_g_model_tail_profile_seed 0x00432ff8u
-#define SEED_ADDRESS_g_model_tail_source_box 0x00433408u
-#define SEED_ADDRESS_g_model_trim_geometry 0x00433361u
-#define SEED_ADDRESS_g_model_trim_seed 0x00433310u
+#define SEED_ADDRESS_g_tailplane_box 0x004334e0u
+#define SEED_ADDRESS_g_rudder_stations 0x00432ff8u
+#define SEED_ADDRESS_g_fin_box 0x00433408u
+#define SEED_ADDRESS_g_left_wheel_position 0x00433361u
+#define SEED_ADDRESS_g_nose_wheel_position 0x00433310u
 #define SEED_WORDS(block) SEED_ADDRESS_##block
 #define SEED_SLOT(seed) EF_U32((seed)->words + (seed)->byte_offset)
 typedef ef_addr32 flight_seed_block;
@@ -61,30 +61,30 @@ static const flight_seed_word model4_before_inertia[] = {
     { SEED_WORDS(g_model_profile_seed), 0x74u, 0x3fe1b22du },
     { SEED_WORDS(g_model_profile_seed), 0x84u, 0x3ffd78d4u },
     /* Tail profile seed. */
-    { SEED_WORDS(g_model_tail_profile_seed), 0x08u, 0x6a7ef9dbu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x14u, 0x40084fdfu },
+    { SEED_WORDS(g_rudder_stations), 0x08u, 0x6a7ef9dbu },
+    { SEED_WORDS(g_rudder_stations), 0x14u, 0x40084fdfu },
     /* Reference seed. */
     { SEED_WORDS(g_model_reference_seed), 0x1cu, 0x40490000u },
     /* Tail source box. */
-    { SEED_WORDS(g_model_tail_source_box), 0x00u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x08u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x0cu, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x10u, 0x0624dd2fu },
-    { SEED_WORDS(g_model_tail_source_box), 0x1cu, 0x400feb85u },
-    { SEED_WORDS(g_model_tail_source_box), 0x2cu, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x30u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x38u, 0x6a7ef9dbu },
+    { SEED_WORDS(g_fin_box), 0x00u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x08u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x0cu, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x10u, 0x0624dd2fu },
+    { SEED_WORDS(g_fin_box), 0x1cu, 0x400feb85u },
+    { SEED_WORDS(g_fin_box), 0x2cu, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x30u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x38u, 0x6a7ef9dbu },
     /* Secondary source box. */
-    { SEED_WORDS(g_model_secondary_source_box), 0x00u, 0x0e560419u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x0cu, 0xbfc33333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x18u, 0x0e560419u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x1cu, 0x4028322du },
-    { SEED_WORDS(g_model_secondary_source_box), 0x28u, 0x9999999au },
-    { SEED_WORDS(g_model_secondary_source_box), 0x38u, 0x645a1cacu },
+    { SEED_WORDS(g_tailplane_box), 0x00u, 0x0e560419u },
+    { SEED_WORDS(g_tailplane_box), 0x0cu, 0xbfc33333u },
+    { SEED_WORDS(g_tailplane_box), 0x18u, 0x0e560419u },
+    { SEED_WORDS(g_tailplane_box), 0x1cu, 0x4028322du },
+    { SEED_WORDS(g_tailplane_box), 0x28u, 0x9999999au },
+    { SEED_WORDS(g_tailplane_box), 0x38u, 0x645a1cacu },
     /* Primary source box. */
-    { SEED_WORDS(g_model_primary_source_box), 0x18u, 0xef9db22du },
-    { SEED_WORDS(g_model_primary_source_box), 0x28u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x34u, 0x400547aeu },
+    { SEED_WORDS(g_wing_box), 0x18u, 0xef9db22du },
+    { SEED_WORDS(g_wing_box), 0x28u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x34u, 0x400547aeu },
 };
 
 static const flight_seed_word model4_geometry[] = {
@@ -129,12 +129,12 @@ static const flight_seed_word model4_geometry[] = {
     { SEED_WORDS(g_model_profile_seed), 0x88u, 0x7ced9168u },
     { SEED_WORDS(g_model_profile_seed), 0x8cu, 0x3fde353fu },
     /* Tail profile seed. */
-    { SEED_WORDS(g_model_tail_profile_seed), 0x00u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x04u, 0x3fec0000u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x0cu, 0x3feb74bcu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x10u, 0x3b645a1du },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x18u, 0x6a7ef9dbu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x1cu, 0x3fdb74bcu },
+    { SEED_WORDS(g_rudder_stations), 0x00u, 0x00000000u },
+    { SEED_WORDS(g_rudder_stations), 0x04u, 0x3fec0000u },
+    { SEED_WORDS(g_rudder_stations), 0x0cu, 0x3feb74bcu },
+    { SEED_WORDS(g_rudder_stations), 0x10u, 0x3b645a1du },
+    { SEED_WORDS(g_rudder_stations), 0x18u, 0x6a7ef9dbu },
+    { SEED_WORDS(g_rudder_stations), 0x1cu, 0x3fdb74bcu },
     /* Reference seed. */
     { SEED_WORDS(g_model_reference_seed), 0x00u, 0x00000000u },
     { SEED_WORDS(g_model_reference_seed), 0x04u, 0x40250000u },
@@ -152,39 +152,39 @@ static const flight_seed_word model4_geometry[] = {
     { SEED_WORDS(g_model_reference_seed), 0x40u, 0x00000000u },
     { SEED_WORDS(g_model_reference_seed), 0x44u, 0x00000000u },
     /* Tail source box. */
-    { SEED_WORDS(g_model_tail_source_box), 0x04u, 0x3fec0000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x14u, 0x3fef9581u },
-    { SEED_WORDS(g_model_tail_source_box), 0x18u, 0x1eb851ecu },
-    { SEED_WORDS(g_model_tail_source_box), 0x20u, 0x020c49bau },
-    { SEED_WORDS(g_model_tail_source_box), 0x24u, 0x400a872bu },
-    { SEED_WORDS(g_model_tail_source_box), 0x28u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x34u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x3cu, 0x3feb74bcu },
+    { SEED_WORDS(g_fin_box), 0x04u, 0x3fec0000u },
+    { SEED_WORDS(g_fin_box), 0x14u, 0x3fef9581u },
+    { SEED_WORDS(g_fin_box), 0x18u, 0x1eb851ecu },
+    { SEED_WORDS(g_fin_box), 0x20u, 0x020c49bau },
+    { SEED_WORDS(g_fin_box), 0x24u, 0x400a872bu },
+    { SEED_WORDS(g_fin_box), 0x28u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x34u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x3cu, 0x3feb74bcu },
     /* Secondary source box. */
-    { SEED_WORDS(g_model_secondary_source_box), 0x04u, 0x3fe1b22du },
-    { SEED_WORDS(g_model_secondary_source_box), 0x08u, 0x33333333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x10u, 0x33333333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x14u, 0x40257333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x20u, 0xfdf3b646u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x24u, 0x3ffd78d4u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x2cu, 0x3fc99999u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x30u, 0x6872b021u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x34u, 0x4024ad91u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x3cu, 0x40259f3bu },
+    { SEED_WORDS(g_tailplane_box), 0x04u, 0x3fe1b22du },
+    { SEED_WORDS(g_tailplane_box), 0x08u, 0x33333333u },
+    { SEED_WORDS(g_tailplane_box), 0x10u, 0x33333333u },
+    { SEED_WORDS(g_tailplane_box), 0x14u, 0x40257333u },
+    { SEED_WORDS(g_tailplane_box), 0x20u, 0xfdf3b646u },
+    { SEED_WORDS(g_tailplane_box), 0x24u, 0x3ffd78d4u },
+    { SEED_WORDS(g_tailplane_box), 0x2cu, 0x3fc99999u },
+    { SEED_WORDS(g_tailplane_box), 0x30u, 0x6872b021u },
+    { SEED_WORDS(g_tailplane_box), 0x34u, 0x4024ad91u },
+    { SEED_WORDS(g_tailplane_box), 0x3cu, 0x40259f3bu },
     /* Primary source box. */
-    { SEED_WORDS(g_model_primary_source_box), 0x00u, 0x083126e9u },
-    { SEED_WORDS(g_model_primary_source_box), 0x04u, 0x3fe61cacu },
-    { SEED_WORDS(g_model_primary_source_box), 0x08u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x0cu, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x10u, 0x8b439581u },
-    { SEED_WORDS(g_model_primary_source_box), 0x14u, 0x4003e76cu },
-    { SEED_WORDS(g_model_primary_source_box), 0x1cu, 0x402246a7u },
-    { SEED_WORDS(g_model_primary_source_box), 0x20u, 0x810624ddu },
-    { SEED_WORDS(g_model_primary_source_box), 0x24u, 0x40144395u },
-    { SEED_WORDS(g_model_primary_source_box), 0x2cu, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x30u, 0x147ae148u },
-    { SEED_WORDS(g_model_primary_source_box), 0x38u, 0xcccccccdu },
-    { SEED_WORDS(g_model_primary_source_box), 0x3cu, 0x40104cccu },
+    { SEED_WORDS(g_wing_box), 0x00u, 0x083126e9u },
+    { SEED_WORDS(g_wing_box), 0x04u, 0x3fe61cacu },
+    { SEED_WORDS(g_wing_box), 0x08u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x0cu, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x10u, 0x8b439581u },
+    { SEED_WORDS(g_wing_box), 0x14u, 0x4003e76cu },
+    { SEED_WORDS(g_wing_box), 0x1cu, 0x402246a7u },
+    { SEED_WORDS(g_wing_box), 0x20u, 0x810624ddu },
+    { SEED_WORDS(g_wing_box), 0x24u, 0x40144395u },
+    { SEED_WORDS(g_wing_box), 0x2cu, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x30u, 0x147ae148u },
+    { SEED_WORDS(g_wing_box), 0x38u, 0xcccccccdu },
+    { SEED_WORDS(g_wing_box), 0x3cu, 0x40104cccu },
 };
 
 static const flight_seed_word model4_state[] = {
@@ -345,61 +345,61 @@ static const flight_seed_word default_geometry[] = {
     { SEED_WORDS(g_model_profile_seed), 0x88u, 0x7ced9168u },
     { SEED_WORDS(g_model_profile_seed), 0x8cu, 0x3fde353fu },
     /* Tail profile seed. */
-    { SEED_WORDS(g_model_tail_profile_seed), 0x00u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x04u, 0x3fec0000u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x08u, 0x6a7ef9dbu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x0cu, 0x3feb74bcu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x10u, 0x3b645a1du },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x14u, 0x40084fdfu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x18u, 0x6a7ef9dbu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x1cu, 0x3fdb74bcu },
+    { SEED_WORDS(g_rudder_stations), 0x00u, 0x00000000u },
+    { SEED_WORDS(g_rudder_stations), 0x04u, 0x3fec0000u },
+    { SEED_WORDS(g_rudder_stations), 0x08u, 0x6a7ef9dbu },
+    { SEED_WORDS(g_rudder_stations), 0x0cu, 0x3feb74bcu },
+    { SEED_WORDS(g_rudder_stations), 0x10u, 0x3b645a1du },
+    { SEED_WORDS(g_rudder_stations), 0x14u, 0x40084fdfu },
+    { SEED_WORDS(g_rudder_stations), 0x18u, 0x6a7ef9dbu },
+    { SEED_WORDS(g_rudder_stations), 0x1cu, 0x3fdb74bcu },
     /* Tail source box. */
-    { SEED_WORDS(g_model_tail_source_box), 0x00u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x04u, 0x3fec0000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x10u, 0x0624dd2fu },
-    { SEED_WORDS(g_model_tail_source_box), 0x14u, 0x3fef9581u },
-    { SEED_WORDS(g_model_tail_source_box), 0x18u, 0x1eb851ecu },
-    { SEED_WORDS(g_model_tail_source_box), 0x1cu, 0x400feb85u },
-    { SEED_WORDS(g_model_tail_source_box), 0x20u, 0x020c49bau },
-    { SEED_WORDS(g_model_tail_source_box), 0x24u, 0x400a872bu },
-    { SEED_WORDS(g_model_tail_source_box), 0x30u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x34u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x38u, 0x6a7ef9dbu },
-    { SEED_WORDS(g_model_tail_source_box), 0x3cu, 0x3feb74bcu },
+    { SEED_WORDS(g_fin_box), 0x00u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x04u, 0x3fec0000u },
+    { SEED_WORDS(g_fin_box), 0x10u, 0x0624dd2fu },
+    { SEED_WORDS(g_fin_box), 0x14u, 0x3fef9581u },
+    { SEED_WORDS(g_fin_box), 0x18u, 0x1eb851ecu },
+    { SEED_WORDS(g_fin_box), 0x1cu, 0x400feb85u },
+    { SEED_WORDS(g_fin_box), 0x20u, 0x020c49bau },
+    { SEED_WORDS(g_fin_box), 0x24u, 0x400a872bu },
+    { SEED_WORDS(g_fin_box), 0x30u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x34u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x38u, 0x6a7ef9dbu },
+    { SEED_WORDS(g_fin_box), 0x3cu, 0x3feb74bcu },
     /* Secondary source box. */
-    { SEED_WORDS(g_model_secondary_source_box), 0x00u, 0x0e560419u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x04u, 0x3fe1b22du },
-    { SEED_WORDS(g_model_secondary_source_box), 0x08u, 0x33333333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x0cu, 0xbfc33333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x10u, 0x33333333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x14u, 0x40257333u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x18u, 0x0e560419u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x1cu, 0x4028322du },
-    { SEED_WORDS(g_model_secondary_source_box), 0x20u, 0xfdf3b646u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x24u, 0x3ffd78d4u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x28u, 0x9999999au },
-    { SEED_WORDS(g_model_secondary_source_box), 0x2cu, 0x3fc99999u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x30u, 0x6872b021u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x34u, 0x4024ad91u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x38u, 0x645a1cacu },
-    { SEED_WORDS(g_model_secondary_source_box), 0x3cu, 0x40259f3bu },
+    { SEED_WORDS(g_tailplane_box), 0x00u, 0x0e560419u },
+    { SEED_WORDS(g_tailplane_box), 0x04u, 0x3fe1b22du },
+    { SEED_WORDS(g_tailplane_box), 0x08u, 0x33333333u },
+    { SEED_WORDS(g_tailplane_box), 0x0cu, 0xbfc33333u },
+    { SEED_WORDS(g_tailplane_box), 0x10u, 0x33333333u },
+    { SEED_WORDS(g_tailplane_box), 0x14u, 0x40257333u },
+    { SEED_WORDS(g_tailplane_box), 0x18u, 0x0e560419u },
+    { SEED_WORDS(g_tailplane_box), 0x1cu, 0x4028322du },
+    { SEED_WORDS(g_tailplane_box), 0x20u, 0xfdf3b646u },
+    { SEED_WORDS(g_tailplane_box), 0x24u, 0x3ffd78d4u },
+    { SEED_WORDS(g_tailplane_box), 0x28u, 0x9999999au },
+    { SEED_WORDS(g_tailplane_box), 0x2cu, 0x3fc99999u },
+    { SEED_WORDS(g_tailplane_box), 0x30u, 0x6872b021u },
+    { SEED_WORDS(g_tailplane_box), 0x34u, 0x4024ad91u },
+    { SEED_WORDS(g_tailplane_box), 0x38u, 0x645a1cacu },
+    { SEED_WORDS(g_tailplane_box), 0x3cu, 0x40259f3bu },
     /* Primary source box. */
-    { SEED_WORDS(g_model_primary_source_box), 0x00u, 0x083126e9u },
-    { SEED_WORDS(g_model_primary_source_box), 0x04u, 0x3fe61cacu },
-    { SEED_WORDS(g_model_primary_source_box), 0x08u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x0cu, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x10u, 0x8b439581u },
-    { SEED_WORDS(g_model_primary_source_box), 0x14u, 0x4003e76cu },
-    { SEED_WORDS(g_model_primary_source_box), 0x18u, 0xef9db22du },
-    { SEED_WORDS(g_model_primary_source_box), 0x1cu, 0x402246a7u },
-    { SEED_WORDS(g_model_primary_source_box), 0x20u, 0x810624ddu },
-    { SEED_WORDS(g_model_primary_source_box), 0x24u, 0x40144395u },
-    { SEED_WORDS(g_model_primary_source_box), 0x28u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x2cu, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x30u, 0x147ae148u },
-    { SEED_WORDS(g_model_primary_source_box), 0x34u, 0x400547aeu },
-    { SEED_WORDS(g_model_primary_source_box), 0x38u, 0xcccccccdu },
-    { SEED_WORDS(g_model_primary_source_box), 0x3cu, 0x40104cccu },
+    { SEED_WORDS(g_wing_box), 0x00u, 0x083126e9u },
+    { SEED_WORDS(g_wing_box), 0x04u, 0x3fe61cacu },
+    { SEED_WORDS(g_wing_box), 0x08u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x0cu, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x10u, 0x8b439581u },
+    { SEED_WORDS(g_wing_box), 0x14u, 0x4003e76cu },
+    { SEED_WORDS(g_wing_box), 0x18u, 0xef9db22du },
+    { SEED_WORDS(g_wing_box), 0x1cu, 0x402246a7u },
+    { SEED_WORDS(g_wing_box), 0x20u, 0x810624ddu },
+    { SEED_WORDS(g_wing_box), 0x24u, 0x40144395u },
+    { SEED_WORDS(g_wing_box), 0x28u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x2cu, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x30u, 0x147ae148u },
+    { SEED_WORDS(g_wing_box), 0x34u, 0x400547aeu },
+    { SEED_WORDS(g_wing_box), 0x38u, 0xcccccccdu },
+    { SEED_WORDS(g_wing_box), 0x3cu, 0x40104cccu },
 };
 
 static const flight_seed_word default_reference[] = {
@@ -592,26 +592,26 @@ static const flight_seed_word default_state[] = {
     { SEED_WORDS(g_model_aero_seed), 0x190u, 0xab9f559bu },
     { SEED_WORDS(g_model_aero_seed), 0x194u, 0xbf9fd8adu },
     /* Trim seed. */
-    { SEED_WORDS(g_model_trim_seed), 0x00u, 0x4dd2f1aau },
-    { SEED_WORDS(g_model_trim_seed), 0x04u, 0x40101062u },
-    { SEED_WORDS(g_model_trim_seed), 0x08u, 0x00000000u },
-    { SEED_WORDS(g_model_trim_seed), 0x0cu, 0x00000000u },
-    { SEED_WORDS(g_model_trim_seed), 0x10u, 0xcbfb15b5u },
-    { SEED_WORDS(g_model_trim_seed), 0x14u, 0x3ffbc9eeu },
+    { SEED_WORDS(g_nose_wheel_position), 0x00u, 0x4dd2f1aau },
+    { SEED_WORDS(g_nose_wheel_position), 0x04u, 0x40101062u },
+    { SEED_WORDS(g_nose_wheel_position), 0x08u, 0x00000000u },
+    { SEED_WORDS(g_nose_wheel_position), 0x0cu, 0x00000000u },
+    { SEED_WORDS(g_nose_wheel_position), 0x10u, 0xcbfb15b5u },
+    { SEED_WORDS(g_nose_wheel_position), 0x14u, 0x3ffbc9eeu },
     /* Trim geometry. */
-    { SEED_WORDS(g_model_trim_geometry), 0x00u, 0x916872b0u },
-    { SEED_WORDS(g_model_trim_geometry), 0x04u, 0xbfef7cedu },
-    { SEED_WORDS(g_model_trim_geometry), 0x08u, 0xa3d70a3du },
-    { SEED_WORDS(g_model_trim_geometry), 0x0cu, 0xc0003d70u },
-    { SEED_WORDS(g_model_trim_geometry), 0x10u, 0xcbfb15b5u },
-    { SEED_WORDS(g_model_trim_geometry), 0x14u, 0x3ffbc9eeu },
+    { SEED_WORDS(g_left_wheel_position), 0x00u, 0x916872b0u },
+    { SEED_WORDS(g_left_wheel_position), 0x04u, 0xbfef7cedu },
+    { SEED_WORDS(g_left_wheel_position), 0x08u, 0xa3d70a3du },
+    { SEED_WORDS(g_left_wheel_position), 0x0cu, 0xc0003d70u },
+    { SEED_WORDS(g_left_wheel_position), 0x10u, 0xcbfb15b5u },
+    { SEED_WORDS(g_left_wheel_position), 0x14u, 0x3ffbc9eeu },
     /* Initial reference. */
-    { SEED_WORDS(g_model_initial_reference), 0x00u, 0x916872b0u },
-    { SEED_WORDS(g_model_initial_reference), 0x04u, 0xbfef7cedu },
-    { SEED_WORDS(g_model_initial_reference), 0x08u, 0xa3d70a3du },
-    { SEED_WORDS(g_model_initial_reference), 0x0cu, 0x40003d70u },
-    { SEED_WORDS(g_model_initial_reference), 0x10u, 0xcbfb15b5u },
-    { SEED_WORDS(g_model_initial_reference), 0x14u, 0x3ffbc9eeu },
+    { SEED_WORDS(g_right_wheel_position), 0x00u, 0x916872b0u },
+    { SEED_WORDS(g_right_wheel_position), 0x04u, 0xbfef7cedu },
+    { SEED_WORDS(g_right_wheel_position), 0x08u, 0xa3d70a3du },
+    { SEED_WORDS(g_right_wheel_position), 0x0cu, 0x40003d70u },
+    { SEED_WORDS(g_right_wheel_position), 0x10u, 0xcbfb15b5u },
+    { SEED_WORDS(g_right_wheel_position), 0x14u, 0x3ffbc9eeu },
 };
 
 static const flight_seed_word model3_geometry[] = {
@@ -633,61 +633,61 @@ static const flight_seed_word model3_geometry[] = {
     { SEED_WORDS(g_model_profile_seed), 0x88u, 0xd70a3d71u },
     { SEED_WORDS(g_model_profile_seed), 0x8cu, 0x3fdd70a3u },
     /* Tail profile seed. */
-    { SEED_WORDS(g_model_tail_profile_seed), 0x00u, 0x66666666u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x04u, 0x400a6666u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x08u, 0x1eb851ecu },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x0cu, 0x3ff5eb85u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x10u, 0x0a3d70a4u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x14u, 0x4020a3d7u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x18u, 0xd70a3d71u },
-    { SEED_WORDS(g_model_tail_profile_seed), 0x1cu, 0x3fdd70a3u },
+    { SEED_WORDS(g_rudder_stations), 0x00u, 0x66666666u },
+    { SEED_WORDS(g_rudder_stations), 0x04u, 0x400a6666u },
+    { SEED_WORDS(g_rudder_stations), 0x08u, 0x1eb851ecu },
+    { SEED_WORDS(g_rudder_stations), 0x0cu, 0x3ff5eb85u },
+    { SEED_WORDS(g_rudder_stations), 0x10u, 0x0a3d70a4u },
+    { SEED_WORDS(g_rudder_stations), 0x14u, 0x4020a3d7u },
+    { SEED_WORDS(g_rudder_stations), 0x18u, 0xd70a3d71u },
+    { SEED_WORDS(g_rudder_stations), 0x1cu, 0x3fdd70a3u },
     /* Tail source box. */
-    { SEED_WORDS(g_model_tail_source_box), 0x00u, 0x66666666u },
-    { SEED_WORDS(g_model_tail_source_box), 0x04u, 0x400a6666u },
-    { SEED_WORDS(g_model_tail_source_box), 0x10u, 0xae147ae1u },
-    { SEED_WORDS(g_model_tail_source_box), 0x14u, 0x3ffee147u },
-    { SEED_WORDS(g_model_tail_source_box), 0x18u, 0xa3d70a3du },
-    { SEED_WORDS(g_model_tail_source_box), 0x1cu, 0x401c3d70u },
-    { SEED_WORDS(g_model_tail_source_box), 0x20u, 0x0a3d70a4u },
-    { SEED_WORDS(g_model_tail_source_box), 0x24u, 0x4020a3d7u },
-    { SEED_WORDS(g_model_tail_source_box), 0x30u, 0xd70a3d71u },
-    { SEED_WORDS(g_model_tail_source_box), 0x34u, 0x3fcd70a3u },
-    { SEED_WORDS(g_model_tail_source_box), 0x38u, 0x51eb851fu },
-    { SEED_WORDS(g_model_tail_source_box), 0x3cu, 0x3ffd1eb8u },
+    { SEED_WORDS(g_fin_box), 0x00u, 0x66666666u },
+    { SEED_WORDS(g_fin_box), 0x04u, 0x400a6666u },
+    { SEED_WORDS(g_fin_box), 0x10u, 0xae147ae1u },
+    { SEED_WORDS(g_fin_box), 0x14u, 0x3ffee147u },
+    { SEED_WORDS(g_fin_box), 0x18u, 0xa3d70a3du },
+    { SEED_WORDS(g_fin_box), 0x1cu, 0x401c3d70u },
+    { SEED_WORDS(g_fin_box), 0x20u, 0x0a3d70a4u },
+    { SEED_WORDS(g_fin_box), 0x24u, 0x4020a3d7u },
+    { SEED_WORDS(g_fin_box), 0x30u, 0xd70a3d71u },
+    { SEED_WORDS(g_fin_box), 0x34u, 0x3fcd70a3u },
+    { SEED_WORDS(g_fin_box), 0x38u, 0x51eb851fu },
+    { SEED_WORDS(g_fin_box), 0x3cu, 0x3ffd1eb8u },
     /* Secondary source box. */
-    { SEED_WORDS(g_model_secondary_source_box), 0x00u, 0x00000000u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x04u, 0x00000000u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x08u, 0xf5c28f5cu },
-    { SEED_WORDS(g_model_secondary_source_box), 0x0cu, 0xbffb5c28u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x10u, 0x7ae147aeu },
-    { SEED_WORDS(g_model_secondary_source_box), 0x14u, 0x3ff7ae14u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x18u, 0x8f5c28f6u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x1cu, 0x4018f5c2u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x20u, 0x70a3d70au },
-    { SEED_WORDS(g_model_secondary_source_box), 0x24u, 0x40140a3du },
-    { SEED_WORDS(g_model_secondary_source_box), 0x28u, 0x0a3d70a4u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x2cu, 0xc002a3d7u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x30u, 0x00000000u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x34u, 0x00000000u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x38u, 0x851eb852u },
-    { SEED_WORDS(g_model_secondary_source_box), 0x3cu, 0x3ff051ebu },
+    { SEED_WORDS(g_tailplane_box), 0x00u, 0x00000000u },
+    { SEED_WORDS(g_tailplane_box), 0x04u, 0x00000000u },
+    { SEED_WORDS(g_tailplane_box), 0x08u, 0xf5c28f5cu },
+    { SEED_WORDS(g_tailplane_box), 0x0cu, 0xbffb5c28u },
+    { SEED_WORDS(g_tailplane_box), 0x10u, 0x7ae147aeu },
+    { SEED_WORDS(g_tailplane_box), 0x14u, 0x3ff7ae14u },
+    { SEED_WORDS(g_tailplane_box), 0x18u, 0x8f5c28f6u },
+    { SEED_WORDS(g_tailplane_box), 0x1cu, 0x4018f5c2u },
+    { SEED_WORDS(g_tailplane_box), 0x20u, 0x70a3d70au },
+    { SEED_WORDS(g_tailplane_box), 0x24u, 0x40140a3du },
+    { SEED_WORDS(g_tailplane_box), 0x28u, 0x0a3d70a4u },
+    { SEED_WORDS(g_tailplane_box), 0x2cu, 0xc002a3d7u },
+    { SEED_WORDS(g_tailplane_box), 0x30u, 0x00000000u },
+    { SEED_WORDS(g_tailplane_box), 0x34u, 0x00000000u },
+    { SEED_WORDS(g_tailplane_box), 0x38u, 0x851eb852u },
+    { SEED_WORDS(g_tailplane_box), 0x3cu, 0x3ff051ebu },
     /* Primary source box. */
-    { SEED_WORDS(g_model_primary_source_box), 0x00u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x04u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x08u, 0xf5c28f5cu },
-    { SEED_WORDS(g_model_primary_source_box), 0x0cu, 0x3fef5c28u },
-    { SEED_WORDS(g_model_primary_source_box), 0x10u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x14u, 0x40308000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x18u, 0x8f5c28f6u },
-    { SEED_WORDS(g_model_primary_source_box), 0x1cu, 0x403535c2u },
-    { SEED_WORDS(g_model_primary_source_box), 0x20u, 0xae147ae1u },
-    { SEED_WORDS(g_model_primary_source_box), 0x24u, 0x402ce147u },
-    { SEED_WORDS(g_model_primary_source_box), 0x28u, 0xb851eb85u },
-    { SEED_WORDS(g_model_primary_source_box), 0x2cu, 0xbfe3851eu },
-    { SEED_WORDS(g_model_primary_source_box), 0x30u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x34u, 0x40298000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x38u, 0x00000000u },
-    { SEED_WORDS(g_model_primary_source_box), 0x3cu, 0x402c0000u },
+    { SEED_WORDS(g_wing_box), 0x00u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x04u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x08u, 0xf5c28f5cu },
+    { SEED_WORDS(g_wing_box), 0x0cu, 0x3fef5c28u },
+    { SEED_WORDS(g_wing_box), 0x10u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x14u, 0x40308000u },
+    { SEED_WORDS(g_wing_box), 0x18u, 0x8f5c28f6u },
+    { SEED_WORDS(g_wing_box), 0x1cu, 0x403535c2u },
+    { SEED_WORDS(g_wing_box), 0x20u, 0xae147ae1u },
+    { SEED_WORDS(g_wing_box), 0x24u, 0x402ce147u },
+    { SEED_WORDS(g_wing_box), 0x28u, 0xb851eb85u },
+    { SEED_WORDS(g_wing_box), 0x2cu, 0xbfe3851eu },
+    { SEED_WORDS(g_wing_box), 0x30u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x34u, 0x40298000u },
+    { SEED_WORDS(g_wing_box), 0x38u, 0x00000000u },
+    { SEED_WORDS(g_wing_box), 0x3cu, 0x402c0000u },
 };
 
 static const flight_seed_word model3_reference[] = {
@@ -906,26 +906,26 @@ static const flight_seed_word model3_state[] = {
     { SEED_WORDS(g_model_reference_seed), 0x40u, 0x00000000u },
     { SEED_WORDS(g_model_reference_seed), 0x44u, 0x00000000u },
     /* Trim seed. */
-    { SEED_WORDS(g_model_trim_seed), 0x00u, 0x872b020cu },
-    { SEED_WORDS(g_model_trim_seed), 0x04u, 0x4023d916u },
-    { SEED_WORDS(g_model_trim_seed), 0x08u, 0x00000000u },
-    { SEED_WORDS(g_model_trim_seed), 0x0cu, 0x00000000u },
-    { SEED_WORDS(g_model_trim_seed), 0x10u, 0x9999999au },
-    { SEED_WORDS(g_model_trim_seed), 0x14u, 0x40039999u },
+    { SEED_WORDS(g_nose_wheel_position), 0x00u, 0x872b020cu },
+    { SEED_WORDS(g_nose_wheel_position), 0x04u, 0x4023d916u },
+    { SEED_WORDS(g_nose_wheel_position), 0x08u, 0x00000000u },
+    { SEED_WORDS(g_nose_wheel_position), 0x0cu, 0x00000000u },
+    { SEED_WORDS(g_nose_wheel_position), 0x10u, 0x9999999au },
+    { SEED_WORDS(g_nose_wheel_position), 0x14u, 0x40039999u },
     /* Trim geometry. */
-    { SEED_WORDS(g_model_trim_geometry), 0x00u, 0x66666666u },
-    { SEED_WORDS(g_model_trim_geometry), 0x04u, 0xc0086666u },
-    { SEED_WORDS(g_model_trim_geometry), 0x08u, 0xb851eb85u },
-    { SEED_WORDS(g_model_trim_geometry), 0x0cu, 0xc005851eu },
-    { SEED_WORDS(g_model_trim_geometry), 0x10u, 0x9999999au },
-    { SEED_WORDS(g_model_trim_geometry), 0x14u, 0x40039999u },
+    { SEED_WORDS(g_left_wheel_position), 0x00u, 0x66666666u },
+    { SEED_WORDS(g_left_wheel_position), 0x04u, 0xc0086666u },
+    { SEED_WORDS(g_left_wheel_position), 0x08u, 0xb851eb85u },
+    { SEED_WORDS(g_left_wheel_position), 0x0cu, 0xc005851eu },
+    { SEED_WORDS(g_left_wheel_position), 0x10u, 0x9999999au },
+    { SEED_WORDS(g_left_wheel_position), 0x14u, 0x40039999u },
     /* Initial reference. */
-    { SEED_WORDS(g_model_initial_reference), 0x00u, 0x66666666u },
-    { SEED_WORDS(g_model_initial_reference), 0x04u, 0xc0086666u },
-    { SEED_WORDS(g_model_initial_reference), 0x08u, 0xb851eb85u },
-    { SEED_WORDS(g_model_initial_reference), 0x0cu, 0x4005851eu },
-    { SEED_WORDS(g_model_initial_reference), 0x10u, 0x9999999au },
-    { SEED_WORDS(g_model_initial_reference), 0x14u, 0x40039999u },
+    { SEED_WORDS(g_right_wheel_position), 0x00u, 0x66666666u },
+    { SEED_WORDS(g_right_wheel_position), 0x04u, 0xc0086666u },
+    { SEED_WORDS(g_right_wheel_position), 0x08u, 0xb851eb85u },
+    { SEED_WORDS(g_right_wheel_position), 0x0cu, 0x4005851eu },
+    { SEED_WORDS(g_right_wheel_position), 0x10u, 0x9999999au },
+    { SEED_WORDS(g_right_wheel_position), 0x14u, 0x40039999u },
 };
 
 static const flight_seed_word shared_contact_geometry[] = {
@@ -937,10 +937,10 @@ static const flight_seed_word shared_contact_geometry[] = {
     { SEED_WORDS(g_model_profile_seed), 0x68u, 0x0624dd2fu },
     { SEED_WORDS(g_model_profile_seed), 0x6cu, 0x3fe79581u },
     /* Tail source box. */
-    { SEED_WORDS(g_model_tail_source_box), 0x08u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x0cu, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x28u, 0x00000000u },
-    { SEED_WORDS(g_model_tail_source_box), 0x2cu, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x08u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x0cu, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x28u, 0x00000000u },
+    { SEED_WORDS(g_fin_box), 0x2cu, 0x00000000u },
 };
 
 static const flight_seed_word shared_flight_state[] = {
@@ -1088,12 +1088,12 @@ static void allocate_model_contacts(void)
 {
     g_model_contact_count = 5u;
     alloc_records_11c020(5u);
-    make_contact(0u, g_model_primary_source_box);
+    make_contact(0u, g_wing_box);
     contact_at(0u)->active = 0u;
-    make_contact(1u, g_model_primary_source_box);
+    make_contact(1u, g_wing_box);
     contact_at(1u)->active = 0u;
     mirror_contact(contact_at(1u));
-    make_contact(2u, g_model_secondary_source_box);
+    make_contact(2u, g_tailplane_box);
 }
 
 static void finish_model_contacts(void)
@@ -1122,17 +1122,17 @@ void initialize_flight_model4_10b4e0(void)
     g_model_mode_flags[0x1d] = 1u;
     g_model_mode_flags[0x1c] = 1u;
     apply_flight_seed(model4_before_inertia, FLIGHT_SEED_COUNT(model4_before_inertia));
-    g_model_primary_inertia = guest_fn_a4470(g_model4_inertia_factors[0]) *
+    g_empty_roll_inertia = guest_fn_a4470(g_model4_inertia_factors[0]) *
         g_model4_inertia_factors[1] * g_model4_inertia_factors[2] *
         g_model4_inertia_factors[3];
-    g_model_secondary_inertia = guest_fn_a4470(g_model4_inertia_factors[4]) *
+    g_empty_pitch_inertia = guest_fn_a4470(g_model4_inertia_factors[4]) *
         g_model4_inertia_factors[5];
     third_inertia = g_model4_inertia_factors[5] *
         guest_fn_a4470(g_model4_inertia_factors[6]);
 
     apply_flight_seed(model4_geometry, FLIGHT_SEED_COUNT(model4_geometry));
     g_model_body_axis_bias = 6.899999999999999;
-    g_model_tertiary_inertia = third_inertia;
+    g_yaw_inertia = third_inertia;
     apply_flight_seed(shared_flight_state, FLIGHT_SEED_COUNT(shared_flight_state));
     apply_flight_seed(model4_state, FLIGHT_SEED_COUNT(model4_state));
 
@@ -1162,23 +1162,23 @@ void initialize_default_flight_geometry_10c1b0(void)
 
     allocate_model_contacts();
     contact_at(2u)->active = 0u;
-    make_contact(3u, g_model_secondary_source_box);
+    make_contact(3u, g_tailplane_box);
     contact_at(3u)->active = 0u;
     mirror_contact(contact_at(3u));
-    make_contact(4u, g_model_tail_source_box);
+    make_contact(4u, g_fin_box);
     finish_model_contacts();
 
     g_model_reference_seed[7] = 0x40490000u;
-    g_model_primary_inertia = guest_fn_a4470(g_default_inertia_factors[0]) *
+    g_empty_roll_inertia = guest_fn_a4470(g_default_inertia_factors[0]) *
         g_default_inertia_factors[1] * g_default_inertia_factors[2] *
         g_default_inertia_factors[3];
-    g_model_secondary_inertia = guest_fn_a4470(g_default_inertia_factors[4]) *
+    g_empty_pitch_inertia = guest_fn_a4470(g_default_inertia_factors[4]) *
         g_default_inertia_factors[5];
     third_inertia = g_default_inertia_factors[5] *
         guest_fn_a4470(g_default_inertia_factors[6]);
     apply_flight_seed(default_reference, FLIGHT_SEED_COUNT(default_reference));
     g_model_body_axis_bias = 6.899999999999999;
-    g_model_tertiary_inertia = third_inertia;
+    g_yaw_inertia = third_inertia;
 
     apply_flight_seed(shared_flight_state, FLIGHT_SEED_COUNT(shared_flight_state));
     apply_flight_seed(default_state, FLIGHT_SEED_COUNT(default_state));
@@ -1211,12 +1211,12 @@ void initialize_flight_model3_10a580(void)
     contact_at(2u)->active = 1u;
     spring = tail_jump_11c0a4(1u);
     contact_at(2u)->spring = spring;
-    make_contact(3u, g_model_secondary_source_box);
+    make_contact(3u, g_tailplane_box);
     contact_at(3u)->active = 1u;
     mirror_contact(contact_at(3u));
     spring = tail_jump_11c0a4(1u);
     contact_at(3u)->spring = spring;
-    make_contact(4u, g_model_tail_source_box);
+    make_contact(4u, g_fin_box);
     finish_model_contacts();
 
     initialize_contact_spring(contact_at(2u), g_model3_contact_reference[0]);
@@ -1226,9 +1226,9 @@ void initialize_flight_model3_10a580(void)
     apply_flight_seed(shared_flight_state, FLIGHT_SEED_COUNT(shared_flight_state));
     apply_flight_seed(model3_state, FLIGHT_SEED_COUNT(model3_state));
     g_model_body_axis_bias = 6.899999999999999;
-    g_model_primary_inertia = 200000.0;
-    g_model_secondary_inertia = 400000.0;
-    g_model_tertiary_inertia = 550000.0;
+    g_empty_roll_inertia = 200000.0;
+    g_empty_pitch_inertia = 400000.0;
+    g_yaw_inertia = 550000.0;
     g_model_mode_flags[0x03] = 0u;
     g_model_mode_flags[0x04] = 1u;
     g_model_mode_flags[0x05] = 0u;

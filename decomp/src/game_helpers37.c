@@ -95,17 +95,13 @@ uint32_t text_width_6_dd728(ef_addr32 text)
     return measure_text_table(text, 6u, 0x0015e2eau, 2u, 2u);
 }
 
-/* 0xe7850, 97 bytes. Store the double constants used by the time conversion. */
+/* 0xe7850, 97 bytes. Set the constants of the standard atmosphere. */
 void init_time_constants_e7850(void)
 {
-    EF_U32(0x00432da8u) = 0x9999999au;
-    EF_U32(0x00432dacu) = 0x3ff39999u;
-    EF_U32(0x00432dd8u) = 0x66666666u;
-    EF_U32(0x00432ddcu) = 0x40720266u;
-    EF_U32(0x00432dc8u) = 0x76c8b439u;
-    EF_U32(0x00432dccu) = 0x3f7a9fbeu;
-    EF_U32(0x00432dd0u) = 0;
-    EF_U32(0x00432dd4u) = 0x40c57c00u;
+    g_sea_level_density = 1.225;
+    g_sea_level_temperature = 288.15;
+    g_temperature_lapse_rate = 0.0065;
+    g_tropopause_height = 11000.0;
 }
 
 /* 0xe85f0, 97 bytes. Interpolate a point back along a slope defined by the line at 0x420904. */

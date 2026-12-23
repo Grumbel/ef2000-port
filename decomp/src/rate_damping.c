@@ -11,45 +11,28 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define DAMPED 0x0043397fu
-#define LOCKED 0x0043397cu
-#define RATE_LIMITED 0x0043398cu
-
-static void zero_double(ef_addr32 a)
-{
-    EF_U32(a) = 0u;
-    EF_U32(a + 4u) = 0u;
-}
-
-static void set_high(ef_addr32 a, uint32_t high)
-{
-    EF_U32(a) = 0u;
-    EF_U32(a + 4u) = high;
-}
 
 /* Relax RATE towards TARGET by exp(factor * dt / 2) and clear its
- * acceleration, when unlocked, above load factor 10 and factor / limit
- * is below -1. */
-static void relax_rate(double factor, double limit, ef_addr32 rate, ef_addr32 accel, ef_addr32 target)
+ * acceleration, when airborne, faster than 10 and with factor / limit
+ * below -1. */
+static void relax_rate(double factor, double limit, double *rate, double *accel, const double *target)
 {
     double e;
 
-    if (EF_U8(LOCKED) != 0u || !(g_airspeed > 10.0))
+    if (g_model_on_ground != 0u || !(g_airspeed > 10.0))
         return;
     if (factor / limit >= -1.0)
         return;
     e = guest_fn_dcb96_x(factor * g_flight_control_time_step * 0.5);
-    zero_double(accel);
-    EF_F64(rate) = (1.0 - e) * EF_F64(target) + e * EF_F64(rate);
+    *accel = 0.0;
+    *rate = (1.0 - e) * *target + e * *rate;
 }
 
-/* 0x00109b20, 685 bytes. Advance the angular accelerations
- * 0x4322a8..0x4322b8 by their jerks below load factor 2000 (zero them when
- * frozen), then the rates 0x432338..0x432348 by their accelerations. With
- * damping enabled (0x43397f) the first two rates relax exponentially
- * towards 0x432890 and 0x432940 with factors from the dynamic pressure,
- * and a vanishing first rate is cleared. Locked and rate-limited flight
- * clamps the second rate to +-0.25. */
+/* 0x00109b20, 685 bytes. Advance the velocity by its acceleration below
+ * airspeed 2000 (stop when frozen), then the body rates by theirs. With
+ * fly-by-wire the roll and pitch rates relax exponentially towards the
+ * demanded ones, and a vanishing roll rate is cleared. On the ground with
+ * the gear down the pitch rate stays within +-0.25. */
 void integrate_angular_rates_109b20(void)
 {
     double pressure;
@@ -57,33 +40,33 @@ void integrate_angular_rates_109b20(void)
     double factor;
 
     if (g_flight_model_frozen != 0u) {
-        zero_double(0x004322a8u);
-        zero_double(0x004322b0u);
-        zero_double(0x004322b8u);
+        g_flight_velocity[0] = 0.0;
+        g_flight_velocity[1] = 0.0;
+        g_flight_velocity[2] = 0.0;
     } else if (!(g_airspeed >= 2000.0)) {
-        EF_F64(0x004322a8u) = EF_F64(0x00432360u) * g_flight_control_time_step + EF_F64(0x004322a8u);
-        EF_F64(0x004322b0u) = EF_F64(0x00432368u) * g_flight_control_time_step + EF_F64(0x004322b0u);
-        g_approach_vertical_speed = g_flight_control_time_step * EF_F64(0x00432370u) + g_approach_vertical_speed;
+        g_flight_velocity[0] = g_world_acceleration[0] * g_flight_control_time_step + g_flight_velocity[0];
+        g_flight_velocity[1] = g_world_acceleration[1] * g_flight_control_time_step + g_flight_velocity[1];
+        g_flight_velocity[2] = g_flight_control_time_step * g_world_acceleration[2] + g_flight_velocity[2];
     }
-    g_control_roll_rate = EF_F64(0x00432398u) * g_flight_control_time_step + g_control_roll_rate;
-    g_control_pitch_rate = EF_F64(0x004323a0u) * g_flight_control_time_step + g_control_pitch_rate;
-    g_control_yaw_rate = g_flight_control_time_step * EF_F64(0x004323a8u) + g_control_yaw_rate;
-    if (EF_U8(DAMPED) != 0u) {
-        pressure = g_air_density * 0.5 * g_airspeed * g_control_reference_area;
+    g_roll_rate = g_roll_acceleration * g_flight_control_time_step + g_roll_rate;
+    g_pitch_rate = g_pitch_acceleration * g_flight_control_time_step + g_pitch_rate;
+    g_yaw_rate = g_flight_control_time_step * g_yaw_acceleration + g_yaw_rate;
+    if (g_fly_by_wire != 0u) {
+        pressure = g_air_density * 0.5 * g_airspeed * g_wing_area;
         step = g_flight_control_time_step * 2.0;
-        factor = square_double_b3fd0(g_control_yaw_arm) * pressure / EF_F64(0x00432f30u) *
-                 g_control_directional_derivative;
-        relax_rate(factor, step, 0x00432338u, 0x00432398u, 0x00432890u);
-        factor = square_double_b3fd0(g_control_pitch_arm) * pressure / EF_F64(0x00432ce0u) *
-                 g_control_pitch_feedback;
-        relax_rate(factor, step, 0x00432340u, 0x004323a0u, 0x00432940u);
-        if (!(fabs(g_control_roll_rate) >= EF_F64(0x001950a8u)))
-            zero_double(0x00432338u);
+        factor = square_double_b3fd0(g_wing_span) * pressure / g_roll_inertia *
+                 g_fbw_roll_per_roll_rate;
+        relax_rate(factor, step, &g_roll_rate, &g_roll_acceleration, &g_roll_rate_demand);
+        factor = square_double_b3fd0(g_wing_chord) * pressure / g_pitch_inertia *
+                 g_fbw_pitch_per_pitch_rate;
+        relax_rate(factor, step, &g_pitch_rate, &g_pitch_acceleration, &g_pitch_rate_demand);
+        if (!(fabs(g_roll_rate) >= 1e-20))
+            g_roll_rate = 0.0;
     }
-    if (EF_U8(LOCKED) != 0u && EF_U8(RATE_LIMITED) != 0u) {
-        if (g_control_pitch_rate > 0.25)
-            set_high(0x00432340u, 0x3fd00000u);
-        if (!(g_control_pitch_rate >= -0.25))
-            set_high(0x00432340u, 0xbfd00000u);
+    if (g_model_on_ground != 0u && g_model_gear_down != 0u) {
+        if (g_pitch_rate > 0.25)
+            g_pitch_rate = 0.25;
+        if (!(g_pitch_rate >= -0.25))
+            g_pitch_rate = -0.25;
     }
 }

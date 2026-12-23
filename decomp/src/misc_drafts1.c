@@ -7846,25 +7846,23 @@ uint32_t store_scaled_vectors_7b08c(uint32_t a, uint32_t b)
     return draw_marker_line_7b7d8();
 }
 
-/* 0xe6d78, 221 bytes. Fuel/energy-style update on the double globals: 0x4327e8 = 0x4327d8*0x432770*0x432da0/0x432da8*0x4327e0 + 0x432808*0x4327b8*0x4327f8; then 0x4327e8 = (0x432800 + 0x432810) * 0x190be4 * 0x4327e8 and 0x432f58 -= 0x4327e8 * 0x4330d0, clamped at 0. When the stock reaches 0 the rates 0x4327f8, 0x432800 and 0x432810 are zeroed. */
+/* 0xe6d78, 221 bytes. Burn fuel: the flow follows the dry thrust, air density and spool plus the reheat, half for each engine; the rates are per kilogram of thrust. Without fuel both engines and the reheat stop. */
 void update_stock_e6d78(void)
 {
-#define EF_D(a) (*(double *)ef_guest_memory_ptr(a))
-    double t1 = EF_D(0x004327d8u) * EF_D(0x00432770u) * EF_D(0x00432da0u) / EF_D(0x00432da8u) * EF_D(0x004327e0u);
-    double t2 = EF_D(0x00432808u) * EF_D(0x004327b8u) * EF_D(0x004327f8u);
+    double t1 = g_dry_fuel_rate * g_dry_thrust * g_air_density / g_sea_level_density * g_engine_spool;
+    double t2 = g_reheat_fuel_rate * g_reheat_thrust * g_reheat_level;
     double v;
-    EF_D(0x004327e8u) = t1 + t2;
-    v = (EF_D(0x00432800u) + EF_D(0x00432810u)) * EF_D(0x00190be4u) * EF_D(0x004327e8u);
-    EF_D(0x004327e8u) = v;
-    EF_D(0x00432f58u) = EF_D(0x00432f58u) - v * EF_D(0x004330d0u);
-    if (0.0 > EF_D(0x00432f58u))
-        EF_D(0x00432f58u) = 0.0;
-    if ((g_model_profile_seed[5] & 0x7fffffffu) == 0u && g_model_profile_seed[4] == 0u) {
-        EF_D(0x004327f8u) = 0.0;
-        EF_D(0x00432800u) = 0.0;
-        EF_D(0x00432810u) = 0.0;
+    g_fuel_flow = t1 + t2;
+    v = (g_left_engine_output + g_right_engine_output) * 0.0509683995922528 * g_fuel_flow; /* 0.5 / 9.81 */
+    g_fuel_flow = v;
+    g_fuel_mass = g_fuel_mass - v * g_flight_control_time_step;
+    if (0.0 > g_fuel_mass)
+        g_fuel_mass = 0.0;
+    if (g_fuel_mass == 0.0) {
+        g_reheat_level = 0.0;
+        g_left_engine_output = 0.0;
+        g_right_engine_output = 0.0;
     }
-#undef EF_D
 }
 
 /* 0x1132b8, 221 bytes. cdecl (OBJ, REC): copy the 24-byte record REC, fill every part of it that is below 1 (four signed words, then four signed dwords) from the default table addressed by dword +0xc of the object's descriptor (real-mode seg:off plus 0x120cc6), provided word +0x10 of that descriptor is non-zero, store the result at descriptor +0x16 and send message 0x304 to the object; returns the message result. */
@@ -8414,20 +8412,20 @@ void matrix_multiply_d08fc(uint32_t out, uint32_t a, uint32_t b)
         EF_U32(out + r * 4u) = (uint32_t)t[r];
 }
 
-/* 0x109a80, 151 bytes. Normalise the double globals: with k = 1 / double 0x433050, 0x432378/0x432380/0x432388 = 0x432a90/98/a0 * k and 0x432360/0x432368/0x432370 = 0x432a78/80/88 * k; then 0x432398 = 0x432b08 / 0x432f30, 0x4323a0 = 0x432b10 / 0x432ce0 and 0x4323a8 = 0x432b18 / 0x432d38. */
+/* 0x109a80, 151 bytes. Accelerations: forces over the mass, moments over the inertias. */
 void normalise_globals_109a80(void)
 {
 #define EF_D(a) (*(double *)ef_guest_memory_ptr(a))
-    double k = 1.0 / EF_D(0x00433050u);
-    EF_D(0x00432378u) = EF_D(0x00432a90u) * k;
-    EF_D(0x00432380u) = EF_D(0x00432a98u) * k;
-    EF_D(0x00432388u) = EF_D(0x00432aa0u) * k;
-    EF_D(0x00432360u) = EF_D(0x00432a78u) * k;
-    EF_D(0x00432368u) = EF_D(0x00432a80u) * k;
-    EF_D(0x00432370u) = EF_D(0x00432a88u) * k;
-    EF_D(0x00432398u) = EF_D(0x00432b08u) / EF_D(0x00432f30u);
-    EF_D(0x004323a0u) = EF_D(0x00432b10u) / EF_D(0x00432ce0u);
-    EF_D(0x004323a8u) = EF_D(0x00432b18u) / EF_D(0x00432d38u);
+    double k = 1.0 / g_total_mass;
+    g_body_acceleration[0] = g_body_force[0] * k;
+    g_body_acceleration[1] = g_body_force[1] * k;
+    g_body_acceleration[2] = g_body_force[2] * k;
+    g_world_acceleration[0] = g_world_force[0] * k;
+    g_world_acceleration[1] = g_world_force[1] * k;
+    g_world_acceleration[2] = g_world_force[2] * k;
+    g_roll_acceleration = g_body_moment[0] / g_roll_inertia;
+    g_pitch_acceleration = g_body_moment[1] / g_pitch_inertia;
+    g_yaw_acceleration = g_body_moment[2] / g_yaw_inertia;
 #undef EF_D
 }
 
@@ -12099,18 +12097,18 @@ void update_mode_e9c00(void)
     double d;
     double limit;
     if (g_flight_attitude_mode == 1u) {
-        guest_fn_e9e7c_x(0x00464480u, g_model_motion_seed[26], g_model_motion_seed[27], g_model_motion_seed[64],
+        guest_fn_e9e7c_x(ef_guest_address(g_attitude_matrix), g_model_motion_seed[26], g_model_motion_seed[27], g_model_motion_seed[64],
                          g_model_motion_seed[65], g_model_motion_seed[38], g_model_motion_seed[39]);
         derive_view_angles_e9f84();
-        d = g_control_pitch_angle;
+        d = g_pitch_angle;
         limit = 0.5235987756;
         if (abs_double_b427c(d) < limit)
             g_flight_attitude_mode = 0u;
     } else {
-        guest_fn_e9cd8_x(0x00464480u, g_model_motion_seed[42], g_model_motion_seed[43], g_model_motion_seed[68],
+        guest_fn_e9cd8_x(ef_guest_address(g_attitude_matrix), g_model_motion_seed[42], g_model_motion_seed[43], g_model_motion_seed[68],
                          g_model_motion_seed[69], g_model_motion_seed[28], g_model_motion_seed[29]);
         derive_view_angles_e9dcc();
-        d = g_control_pitch_angle;
+        d = g_pitch_angle;
         limit = 1.0471975512;
         if (abs_double_b427c(d) > limit)
             g_flight_attitude_mode = 1u;
@@ -13027,12 +13025,9 @@ void lift_off_711f0(void)
             EF_U8(cur + 0x24u) = (uint8_t)(EF_U8(cur + 0x24u) & 0xbfu);
         }
     }
-    EF_U32(0x001f7100u) = 0u;
-    EF_U32(0x001f7104u) = 0u;
-    EF_U32(0x001f7110u) = 0u;
-    EF_U32(0x001f7114u) = 0u;
-    EF_U32(0x001f70b0u) = 0u;
-    EF_U32(0x001f70b4u) = 0u;
+    g_speed_demand = 0.0;
+    g_ai_bank_target = 0.0;
+    g_ai_pitch_target = 0.0;
     demand_roll_rate_6eaf4(1.3);
     guest_fn_6e8d8_x(0u, 0u, 0u, 0u, 2.5);
 }
@@ -13846,8 +13841,7 @@ void update_drag_terms_6c2a4(void)
         s = ((t * c) * t) * kq + ratio;
         g_ai_air_density = s;
         if (!(s >= c)) {
-            EF_U32(0x0012849cu) = 0x020c49bau;
-            EF_U32(0x001284a0u) = 0x3fb6872bu;
+            g_ai_air_density = 0.088;
         }
     }
     memcpy(&cb, ef_guest_memory_ptr(0x001284b4u), sizeof cb);
@@ -14819,61 +14813,58 @@ void draw_map_cursor_5a2d0(void)
     draw_tactical_line((uint32_t)(py + m), (uint32_t)(px - m), (uint32_t)(py - m), (uint32_t)(px + m), g_hud_colour);
 }
 
-/* 0xe9dcc, 175 bytes. Derive three view angles from the direction doubles at 0x464490, 0x4644a8, 0x4644b0, 0x4644b8 and 0x4644c0: 0x432220 = atan2(0x464490, -0x4644a8), 0x4321f0 = atan2(0x4644b0, 0x4644b8) and, with 0x4644c0 clamped to [double 0x19149c, 1.0] in place, 0x432288 = acos-style 0xe7df4 of it. */
+/* 0xe9dcc, 175 bytes. Derive the three steep attitude angles from the attitude matrix, its last element clamped to [-1, 1] in place. */
 void derive_view_angles_e9dcc(void)
 {
     double a, b, c, d, v, lo;
     double r;
-    memcpy(&a, ef_guest_memory_ptr(0x00464490u), sizeof a);
-    memcpy(&b, ef_guest_memory_ptr(0x004644a8u), sizeof b);
+    a = g_attitude_matrix[0][2];
+    b = g_attitude_matrix[1][2];
     r = atan2_b4620(a, -b);
-    memcpy(&c, ef_guest_memory_ptr(0x004644b0u), sizeof c);
-    d = g_control_sample_angle;
-    memcpy(ef_guest_memory_ptr(0x00432220u), &r, sizeof r);
+    c = g_attitude_matrix[2][0];
+    d = g_attitude_matrix[2][1];
+    g_steep_precession_angle = r;
     r = atan2_b4620(c, d);
-    memcpy(ef_guest_memory_ptr(0x004321f0u), &r, sizeof r);
-    v = g_control_measured_command;
+    g_steep_spin_angle = r;
+    v = g_attitude_matrix[2][2];
     if (!(1.0 >= v)) {
         v = 1.0;
-        g_control_measured_command = v;
+        g_attitude_matrix[2][2] = v;
     }
-    v = g_control_measured_command;
+    v = g_attitude_matrix[2][2];
     lo = -1.0;
     if (!(v >= lo)) {
-        EF_U32(0x004644c0u) = 0u;
-        EF_U32(0x004644c4u) = 0xbff00000u;
+        g_attitude_matrix[2][2] = -1.0;
     }
-    v = g_control_measured_command;
+    v = g_attitude_matrix[2][2];
     r = acos_neg_e7df4(v);
-    memcpy(ef_guest_memory_ptr(0x00432288u), &r, sizeof r);
+    g_steep_tilt_angle = r;
 }
 
-/* 0xe9f84, 177 bytes. Second set of view angles (sibling of 0xe9dcc): 0x4321f8 = atan2(double 0x4644b8, double 0x4644c0), 0x432230 = atan2(double 0x464498, double 0x464480) and, with the double at 0x4644b0 clamped to [0x1914a4, 1.0] in place, 0x432298 = 0xdeb1a(-0x4644b0). */
+/* 0xe9f84, 177 bytes. Derive roll, heading and pitch from the attitude matrix, the sine of the pitch clamped to [-1, 1] in place. */
 void derive_view_angles_e9f84(void)
 {
     double a, b, c, d, v, lo, r;
-    a = g_control_sample_angle;
-    b = g_control_measured_command;
+    a = g_attitude_matrix[2][1];
+    b = g_attitude_matrix[2][2];
     r = atan2_b4620(a, b);
-    g_control_roll_angle = r;
-    memcpy(&c, ef_guest_memory_ptr(0x00464498u), sizeof c);
-    memcpy(&d, ef_guest_memory_ptr(0x00464480u), sizeof d);
+    g_roll_angle = r;
+    c = g_attitude_matrix[1][0];
+    d = g_attitude_matrix[0][0];
     r = atan2_b4620(c, d);
-    memcpy(ef_guest_memory_ptr(0x00432230u), &r, sizeof r);
-    memcpy(&v, ef_guest_memory_ptr(0x004644b0u), sizeof v);
+    g_heading_angle = r;
+    v = g_attitude_matrix[2][0];
     if (!(1.0 >= v)) {
-        EF_U32(0x004644b0u) = 0u;
-        EF_U32(0x004644b4u) = 0x3ff00000u;
+        g_attitude_matrix[2][0] = 1.0;
     }
-    memcpy(&v, ef_guest_memory_ptr(0x004644b0u), sizeof v);
+    v = g_attitude_matrix[2][0];
     lo = -1.0;
     if (!(v >= lo)) {
-        EF_U32(0x004644b0u) = 0u;
-        EF_U32(0x004644b4u) = 0xbff00000u;
+        g_attitude_matrix[2][0] = -1.0;
     }
-    memcpy(&v, ef_guest_memory_ptr(0x004644b0u), sizeof v);
+    v = g_attitude_matrix[2][0];
     r = asin_deb1a(-v);
-    g_control_pitch_angle = r;
+    g_pitch_angle = r;
 }
 
 /* 0x59334, 234 bytes. Status overlay: unless word 0x126516 is set, latch the full screen (0xcdf48 with 0..width-1, 0..height-1), print the dword 0x197238 with format 0x185e48 (0x185e54 when byte 0x197255 is set) at (0, 0xaa), then, with byte 0x127b1a set, either the scaled double (0x1a3078 * 0x185e78, format 0x185e60) when the double 0x1a30a8 is below 1.0, or 0x1a30a8 itself (format 0x185e6c), together with the string 0x12f43e at (0, 0xb4). */
@@ -17150,8 +17141,7 @@ void update_threat_value_24074(uint32_t ax, uint32_t dx)
 	if ((int16_t)a == (int16_t)b)
 		return;
 	if (ub == 0u) {
-		EF_U32(0x001f6fe8u) = 0u;
-		EF_U32(0x001f6fecu) = 0u;
+		g_pursuit_flight_state = 0.0;
 		return;
 	}
 	if (((int32_t)EF_U32(ub + 0x26u) >> 16) != 0xff) {
@@ -18145,18 +18135,18 @@ double unit_bearing_6a3e4(uint32_t a, uint32_t b)
 	return atan2_b4620(r, o[0]);
 }
 
-/* 0xe6c54, 289 bytes. Update the atmosphere model from the altitude-like double P at 0x432270. 0x432da0 = (20.0 - P) / (20.0 + P) * [0x432da8]; above P = 10.0 it gets the correction (P - 10.0)^2 * 0.088 * 0.01 added and is raised to 0.088 when below that value. The dword pair 0x432dd8 is set to 288.15, 0x432dc0 = 288.15 - [0x432dc8] * [0x432dd0] (or [0x432dc8] * [0x432330] + 288.15 when -[0x432330] < [0x432dd0]). The derived values are 0x432d98 = sqrt([0x432dc0] * 401.8) (0xa4470), 0x432db0 = [0x432da0] * 0.287 * [0x432dc0] and 0x432db8 = [0x432dc0] * (0.287 * [0x432da8]). */
+/* 0xe6c54, 289 bytes. The atmosphere at the present altitude: air density from the altitude in km (at least 0.088, corrected above 10 km), temperature falling with the lapse rate up to the tropopause, speed of sound and pressure. */
 void update_atmosphere_e6c54(void)
 {
 	double p, m, q, w, r, s, z, v, f, t;
 
-	memcpy(&p, ef_guest_memory_ptr(0x00432270u), 8);
-	memcpy(&m, ef_guest_memory_ptr(0x00432da8u), 8);
+	p = g_altitude_km;
+	m = g_sea_level_density;
 	q = (20.0 - p) / (20.0 + p);
 	q = q * m;
 	g_air_density = q;
 	if (p > 10.0) {
-		memcpy(&p, ef_guest_memory_ptr(0x00432270u), 8);
+		p = g_altitude_km;
 		t = p + -10.0;
 		w = t * (t * 0.088) * 0.01;
 		q = g_air_density;
@@ -18167,27 +18157,27 @@ void update_atmosphere_e6c54(void)
 			g_air_density = w;
 		}
 	}
-	memcpy(&r, ef_guest_memory_ptr(0x00432dd0u), 8);
-	memcpy(&s, ef_guest_memory_ptr(0x00432dc8u), 8);
+	r = g_tropopause_height;
+	s = g_temperature_lapse_rate;
 	t = 288.15;
-	memcpy(ef_guest_memory_ptr(0x00432dd8u), &t, 8);
+	g_sea_level_temperature = t;
 	v = 288.15 - s * r;
-	memcpy(ef_guest_memory_ptr(0x00432dc0u), &v, 8);
-	z = g_approach_aircraft_position[2];
+	g_air_temperature = v;
+	z = g_flight_position[2];
 	if (!(-z >= r)) {
-		memcpy(&s, ef_guest_memory_ptr(0x00432dc8u), 8);
+		s = g_temperature_lapse_rate;
 		v = s * z + 288.15;
-		memcpy(ef_guest_memory_ptr(0x00432dc0u), &v, 8);
+		g_air_temperature = v;
 	}
-	memcpy(&v, ef_guest_memory_ptr(0x00432dc0u), 8);
+	v = g_air_temperature;
 	f = guest_fn_a4470(v * 401.8);
 	g_speed_of_sound = f;
 	q = g_air_density;
 	w = q * 0.287 * v;
-	memcpy(ef_guest_memory_ptr(0x00432db0u), &w, 8);
-	memcpy(&m, ef_guest_memory_ptr(0x00432da8u), 8);
+	g_air_pressure = w;
+	m = g_sea_level_density;
 	w = v * (0.287 * m);
-	memcpy(ef_guest_memory_ptr(0x00432db8u), &w, 8);
+	g_sea_level_pressure = w;
 }
 
 /* 0x6f2bc, 290 bytes. Fly to the point stored in the group record (doubles
@@ -18345,8 +18335,7 @@ void load_flight_model_89c64(ef_addr32 rec)
 	EF_U32(0x001fcf10u) = 0x51eb851fu;
 	t = EF_U8(rec + 0x18u);
 	if ((t == 1u || t == 9u || t == 0x14u) && EF_U8(0x0020f230u) == 0u) {
-		EF_U32(0x001fcf10u) = 0u;
-		EF_U32(0x001fcf14u) = 0u;
+		g_flight_gravity = 0.0;
 	}
 }
 
@@ -18647,8 +18636,7 @@ void steer_to_unit_24c40(uint32_t ax)
 	h = h * 3.0 + c + 1.0;
 	g_ai_turn_gain = h;
 	if (0.0 > h) {
-		EF_U32(0x001f7050u) = 0u;
-		EF_U32(0x001f7054u) = 0x40080000u;
+		g_ai_turn_gain = 3.0;
 	}
 	guest_fn_6ebe0_x(0u, 0x40040000u, 0xcccccccdu, 0x3ff4ccccu, 0u, 0u, 0u, 0u, EF_U32(0x001f70a0u), EF_U32(0x001f70a4u));
 }
@@ -18707,8 +18695,7 @@ void steer_beside_unit_2611c(uint32_t ax)
 	h = 3.0 * (h * 3.0 + c + 1.0);
 	g_ai_turn_gain = h;
 	if (0.0 > h) {
-		EF_U32(0x001f7050u) = 0u;
-		EF_U32(0x001f7054u) = 0x40080000u;
+		g_ai_turn_gain = 3.0;
 	}
 	guest_fn_6ebe0_x(0u, 0x40140000u, 0u, 0x40040000u, 0x33333333u, 0x3fd33333u, 0u, 0u, 0u, 0x408f4000u);
 }
@@ -18830,8 +18817,7 @@ void evade_target_255f0(void)
 		if (0.0 > c)
 			EF_U16(p + 0x146u) = EF_U16(u + 0x146u);
 	}
-	EF_U32(0x001f7050u) = 0u;
-	EF_U32(0x001f7054u) = 0x3ff00000u;
+	g_ai_turn_gain = 1.0;
 	guest_fn_6ebe0_x(0u, 0x40040000u, 0xcccccccdu, 0x3ff4ccccu, 0u, 0u, 0u, 0u, EF_U32(0x001f70a0u), EF_U32(0x001f70a4u));
 }
 
@@ -20796,7 +20782,7 @@ double scaled_pow_formula_11b9ec(uint32_t ref, uint32_t obj)
 	y = md_rd_f64(obj + 0x10u);
 	t = t * md_rd_f64(obj + 8u);
 	res = (t / pow_b3fec(y, k)) * (md_rd_f64(obj + 8u) / md_rd_f64(ref));
-	memcpy(ef_guest_memory_ptr(0x00432ac8u), &res, 8);
+	g_side_per_sideslip = res;
 	return res;
 }
 
@@ -20831,7 +20817,7 @@ double ratio_scaled_11ba4c(uint32_t ref, uint32_t obj, double arg, double unused
 /* 0x11bab4, 65 bytes. EAX = reference pointer, EDX = object pointer; stack: two doubles (a, b), callee cleanup. Result = ratio_scaled_11ba4c(ref, obj, a, b) * (obj[0x40] - c(0x433070)) / ref[8]. */
 double ratio_offset_11bab4(uint32_t ref, uint32_t obj, double a, double b)
 {
-	double local = md_rd_f64(obj + 0x40u) - g_contact_body_origin[0];
+	double local = md_rd_f64(obj + 0x40u) - g_center_of_gravity[0];
 
 	return ratio_scaled_11ba4c(ref, obj, a, b) * local / md_rd_f64(ref + 8u);
 }
@@ -21178,7 +21164,7 @@ double profile_ratio_11bf78(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint
 {
 	double r = md_rd_f64(b) / md_rd_f64(a);
 	double t = profile_term_11b5a8(d, b, s, c, p, q);
-	return (t * r * (md_rd_f64(b + 0x40u) - g_contact_body_origin[0])) / md_rd_f64(a + 8u);
+	return (t * r * (md_rd_f64(b + 0x40u) - g_center_of_gravity[0])) / md_rd_f64(a + 8u);
 }
 
 /* 0x11b644, 79 bytes. (as 0x11bf78 but passes C and S to the term in swapped positions and divides by A[0x10]) */
@@ -21186,7 +21172,7 @@ double profile_ratio_11b644(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint
 {
 	double r = md_rd_f64(b) / md_rd_f64(a);
 	double t = profile_term_11b5a8(d, b, c, s, p, q);
-	return (t * r * (md_rd_f64(b + 0x40u) - g_contact_body_origin[0])) / md_rd_f64(a + 0x10u);
+	return (t * r * (md_rd_f64(b + 0x40u) - g_center_of_gravity[0])) / md_rd_f64(a + 0x10u);
 }
 
 /* 0x11b73c, 411 bytes. Profile term of object a (doubles at +0x10, +0x18,
@@ -21194,7 +21180,7 @@ double profile_ratio_11b644(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint
  * 1 - (cos(a[+0x38]) * p1)^2 is not positive. */
 double profile_term_11b73c(uint32_t a, double p1, double p2)
 {
-	double d1 = md_rd_f64(a + 0x40u) - g_contact_body_origin[0];
+	double d1 = md_rd_f64(a + 0x40u) - g_center_of_gravity[0];
 	double ang = md_rd_f64(a + 0x38u);
 	double g = md_rd_f64(a + 0x18u);
 	double t = 1.0 - square_double_b3fd0(cos_b45a2(ang) * p1);
@@ -21226,7 +21212,7 @@ double profile_term_11b73c(uint32_t a, double p1, double p2)
 double profile_diff_11b8d8(uint32_t a, uint32_t d, double x, double y)
 {
 	double local0 = md_rd_f64(d) / md_rd_f64(a) * 2.0;
-	double p1 = square_double_b3fd0((g_contact_body_origin[0] - md_rd_f64(d + 0x40u))
+	double p1 = square_double_b3fd0((g_center_of_gravity[0] - md_rd_f64(d + 0x40u))
 	                                / md_rd_f64(a + 0x10u)) * local0;
 	double p2 = ratio_formula_11b134(d, x, 6.0) * p1;
 
@@ -21290,7 +21276,7 @@ double ratio_rotated_11baf8(uint32_t a, uint32_t d, uint32_t b, double p, double
 	t = t + md_rd_f64(b) * u;
 	w = t - (md_rd_f64(b + 0x18u) - md_rd_f64(b + 0x10u)) * md_rd_f64(b + 0x20u);
 	x = w * (1.0 / (u - md_rd_f64(b + 0x18u) + md_rd_f64(b + 0x10u)));
-	y = md_rd_f64(d + 0x40u) - g_contact_body_origin[0];
+	y = md_rd_f64(d + 0x40u) - g_center_of_gravity[0];
 	s = sin_b45ac(r);
 	s = y * s + x * cos_b45a2(r);
 	return ratio_scaled_11ba4c(a, d, p, q) * s / md_rd_f64(a + 8u);
@@ -21326,7 +21312,7 @@ double ratio_combo_11be48(uint32_t a, uint32_t d, uint32_t b, double p, double q
 	w = t - (md_rd_f64(b + 0x18u) - md_rd_f64(b + 0x10u)) * md_rd_f64(b + 0x20u);
 	x = w * (1.0 / (u - md_rd_f64(b + 0x18u) + md_rd_f64(b + 0x10u)));
 	z = 2.0 / square_double_b3fd0(md_rd_f64(a + 8u));
-	y = md_rd_f64(d + 0x40u) - g_contact_body_origin[0];
+	y = md_rd_f64(d + 0x40u) - g_center_of_gravity[0];
 	v = y * cos_b45a2(ang) + (-sin_b45ac(ang)) * (-x);
 	return ratio_scaled_11ba4c(a, d, p, q) * (square_double_b3fd0(v) * z);
 }
@@ -22631,20 +22617,20 @@ void timer_reprogram_110f6f(void)
     guest_fn_101e78();
 }
 
-/* 0x119a54, 117 bytes. Combine globals: M = a*b*c*d + e*f*g + i*j*k*g is stored at 0x432a48 and c*d*n*g*p*M at 0x432920. */
+/* 0x119a54, 117 bytes. The yaw moment from yaw rate, sideslip and rudder. */
 void combine_globals_119a54(void)
 {
-    double a = g_control_lateral_trim * g_control_yaw_rate;
-    double c = g_control_yaw_arm;
+    double a = g_yaw_per_yaw_rate * g_yaw_rate;
+    double c = g_wing_span;
     double d = 0.5;
     double g = g_airspeed;
     double m;
 
     m = a * c * d;
-    m = m + g_control_lateral_reference * g_sideslip_angle * g;
-    m = m + g_control_lateral_gain * g_control_lateral_demand * g_control_lateral_response * g;
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432a48u) = m;
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432920u) = c * d * g_air_density * g * g_control_reference_area * m;
+    m = m + g_yaw_per_sideslip * g_sideslip_angle * g;
+    m = m + g_yaw_per_rudder * g_rudder * g_full_rudder_angle * g;
+    g_yaw_moment_coefficient = m;
+    g_aero_moment[2] = c * d * g_air_density * g * g_wing_area * m;
 }
 
 /* 0x113af0, 117 bytes. Resolve a lookup; returns 1 if the first lookup fails (error text copied to 0x4dd6b0), 2 if the second yields 0, else 0; the second result is stored through a0. */
@@ -22708,17 +22694,17 @@ uint32_t send_303_104504(ef_addr32 obj)
     return 0x004dd818u;
 }
 
-/* 0x119f10, 119 bytes. Accumulate vector b (EDX) into the sum at 0x432a28 and the cross product a x b (EAX, EDX) into 0x4329c0. */
+/* 0x119f10, 119 bytes. Add the force at EDX, acting at the point at EAX, to the ground force and moment. */
 void accum_cross_119f10(uint32_t eax, uint32_t edx)
 {
     double ax = md_rd_f64(eax), ay = md_rd_f64(eax + 8u), az = md_rd_f64(eax + 0x10u);
     double bx = md_rd_f64(edx), by = md_rd_f64(edx + 8u), bz = md_rd_f64(edx + 0x10u);
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432a28u) = bx + md_rd_f64(0x00432a28u);
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432a30u) = by + md_rd_f64(0x00432a30u);
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432a38u) = bz + md_rd_f64(0x00432a38u);
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x004329c0u) = (ay * bz - az * by) + md_rd_f64(0x004329c0u);
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x004329c8u) = (az * bx - ax * bz) + g_control_pitch_coupling;
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x004329d0u) = (ax * by - ay * bx) + md_rd_f64(0x004329d0u);
+    g_ground_force[0] = bx + g_ground_force[0];
+    g_ground_force[1] = by + g_ground_force[1];
+    g_ground_force[2] = bz + g_ground_force[2];
+    g_ground_moment[0] = (ay * bz - az * by) + g_ground_moment[0];
+    g_ground_moment[1] = (az * bx - ax * bz) + g_ground_moment[1];
+    g_ground_moment[2] = (ax * by - ay * bx) + g_ground_moment[2];
 }
 
 /* 0x106514, 117 bytes. Twin of 0x113af0 using lookup 0x102508: returns 1 if the first lookup fails (error text from 0x194a24 copied to 0x4dd6b0), 2 if the second yields 0, else 0; the second result is stored through a0. */
@@ -22735,19 +22721,19 @@ uint32_t lookup_pair_106514(ef_addr32 a0)
     return r == 0 ? 2u : 0u;
 }
 
-/* 0x1199c8, 139 bytes. Sibling of 0x119a54: X = (A+B+C)*g + D*h*k is stored at 0x432b58 and k*m*g*h*p*X at 0x432b00. */
+/* 0x1199c8, 139 bytes. The roll moment from rudder, sideslip, ailerons and roll rate. */
 void combine_globals_1199c8(void)
 {
     double g = g_airspeed;
-    double h = g_control_yaw_arm;
+    double h = g_wing_span;
     double k = 0.5;
-    double t = g_control_cross_gain * g_control_lateral_demand * g_control_lateral_response
-             + g_control_cross_feedback * g_sideslip_angle
-             + g_control_directional_gain * g_control_directional_demand * g_control_directional_response;
-    double x = t * g + g_control_directional_trim * g_control_roll_rate * h * k;
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432b58u) = x;
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432b00u) =
-        k * g_air_density * (g * h * g_control_reference_area) * x;
+    double t = g_roll_per_rudder * g_rudder * g_full_rudder_angle
+             + g_roll_per_sideslip * g_sideslip_angle
+             + g_roll_per_aileron * g_aileron * g_full_aileron_angle;
+    double x = t * g + g_roll_per_roll_rate * g_roll_rate * h * k;
+    g_roll_moment_coefficient = x;
+    g_roll_moment =
+        k * g_air_density * (g * h * g_wing_area) * x;
 }
 
 /* 0xa00e8, 137 bytes. Advance the float at 0x132b38 by the float at 0x132b20; once it reaches 1.0 add the double at 0x18b310 and age the chain of 0x4e-byte records starting at the index word 0x132b26, unlinking each record whose countdown expired. */
@@ -22812,24 +22798,24 @@ void rotate_matrix_c5cd3(ef_addr32 a0)
 		EF_U32(0x159108 + 4 * i) = EF_U32(0x15b234 + 4 * i);
 }
 
-/* 0x119938, 141 bytes. Combine globals: Z = A*B*C-chain terms stored at 0x432b50, then 0x432af8 = J*C*K*M*N*Z. */
+/* 0x119938, 141 bytes. The pitch moment from angle of attack, elevator and pitch rate. */
 void combine_globals_119938(void)
 {
 	double c = g_airspeed;
 	double k = 0.5;
-	double j = g_control_pitch_arm;
+	double j = g_wing_chord;
 	double q, t, u, v, w, z;
 
-	q = g_angle_of_attack * g_control_trim_feedback * c;
-	t = g_control_trim_gain * g_control_pitch_demand * g_control_trim_response * c;
-	u = g_control_pitch_bias * c;
+	q = g_angle_of_attack * g_pitch_per_alpha * c;
+	t = g_pitch_per_elevator * g_elevator * g_full_elevator_angle * c;
+	u = g_zero_alpha_pitch * c;
 	v = t + u;
-	w = g_control_pitch_derivative * g_control_pitch_rate;
+	w = g_pitch_per_pitch_rate * g_pitch_rate;
 	v += w * j * k;
 	z = v + q;
-	*(double *)ef_guest_memory_ptr((ef_addr32)0x432b50) = z;
-	*(double *)ef_guest_memory_ptr((ef_addr32)0x432af8) =
-		j * (c * (k * g_air_density) * g_control_reference_area) * z;
+	g_pitch_moment_coefficient = z;
+	g_pitch_moment =
+		j * (c * (k * g_air_density) * g_wing_area) * z;
 }
 
 /* 0x106d34, 143 bytes. Send the string at 0x194a6c to the device record OBJ and poll its ring buffer: returns 0 when the byte 0x4f arrives, or 3 once DURATION (EDX) has elapsed overall; a shorter inner timeout re-sends the string. */
@@ -22883,21 +22869,21 @@ void build_matrix_11c4ec(ef_addr32 out, ef_addr32 rec)
 }
 
 
-/* 0x119844, 166 bytes. Combines globals into doubles at 0x432cc8 and 0x432ab8. */
+/* 0x119844, 166 bytes. The drag from lift, shape, stores, airbrake, landing gear and drag chute. */
 void combine_globals_119844(void)
 {
 	double t;
 
-	t = md_rd_f64(0x432c18) * md_rd_f64(0x432bc8) * md_rd_f64(0x432c18);
-	t = t + (md_rd_f64(0x432c60) + md_rd_f64(0x432cb8));
-	t = t + (double)(int16_t)g_sink_warning_active * md_rd_f64(0x432b68);
-	t = t + (double)(int16_t)g_model_mode_flags[15] * md_rd_f64(0x432bf8);
-	*(double *)ef_guest_memory_ptr(0x432cc8) = t;
-	t = md_rd_f64(0x432898) * 1.2 / g_control_reference_area
-	    * (double)(int16_t)g_model_mode_flags[24] + t;
-	*(double *)ef_guest_memory_ptr(0x432cc8) = t;
-	*(double *)ef_guest_memory_ptr(0x432ab8) =
-	    g_control_reference_area * (g_air_density * 0.5 * g_airspeed_squared) * t;
+	t = g_lift_coefficient * g_induced_drag_factor * g_lift_coefficient;
+	t = t + (g_zero_lift_drag + g_store_drag);
+	t = t + (double)(int16_t)g_model_airbrake_out * g_airbrake_drag;
+	t = t + (double)(int16_t)g_model_gear_down * g_gear_drag;
+	g_model_drag_coefficient = t;
+	t = g_drag_chute_area * 1.2 / g_wing_area
+	    * (double)(int16_t)g_model_drag_chute_open + t;
+	g_model_drag_coefficient = t;
+	g_drag_force =
+	    g_wing_area * (g_air_density * 0.5 * g_airspeed_squared) * t;
 }
 
 /* 0xc5c24, 175 bytes. Rotates a 3-word vector by the matrix at 0x159108 and adds the result to the patched immediates at 0xc8c3f, 0xc8c4b and 0xc8c56. */
@@ -23303,29 +23289,26 @@ static void md_wr_f64(uint32_t addr, double v)
 	*(double *)ef_guest_memory_ptr((ef_addr32)addr) = v;
 }
 
-/* 0x119acc, 265 bytes. Rotate the double pair at 0x432ab8 / 0x432ad0 by the angle at 0x432c28 into 0x432950 (-(X*cos - Y*sin)) and 0x432960 (-Y*cos - X*sin), copy the qword 0x432b38 to 0x432958 and the qwords 0x432af8 / 0x432b00 to 0x432918 / 0x432910; when byte 0x43397c is set and the double 0x432218 is below the double 0x1956d4, clear 0x432950..0x432964 and 0x432910..0x432924. */
+/* 0x119acc, 265 bytes. Turn lift and drag by the angle of attack into the aerodynamic body force and take over side force and moments; none of them act on the ground below a speed of 15. */
 void rotate_view_pair_119acc(void)
 {
 	double a = g_angle_of_attack;
 	double c = cos_b45a2(a);
 	double s = sin_b45ac(a);
-	double x = md_rd_f64(0x432ab8u);
-	double y = md_rd_f64(0x432ad0u);
+	double x = g_drag_force;
+	double y = g_lift_force;
 	uint32_t i;
 
-	md_wr_f64(0x432950u, -(x * c - y * s));
-	g_model_power_seed[126] = g_model_aero_seed[50];
-	g_model_power_seed[127] = g_model_aero_seed[51];
-	md_wr_f64(0x432960u, -y * c - x * s);
-	g_model_power_seed[108] = g_model_aero_seed[36];
-	g_model_power_seed[109] = g_model_aero_seed[37];
-	g_model_power_seed[110] = g_model_aero_seed[34];
-	g_model_power_seed[111] = g_model_aero_seed[35];
-	if (g_control_height_limit_enabled != 0u && md_rd_f64(0x432218u) < 15.0) {
-		for (i = 0; i < 6u; i++)
-			EF_U32(0x432950u + i * 4u) = 0u;
-		for (i = 0; i < 6u; i++)
-			EF_U32(0x432910u + i * 4u) = 0u;
+	g_aero_force[0] = -(x * c - y * s);
+	g_aero_force[1] = g_side_force;
+	g_aero_force[2] = -y * c - x * s;
+	g_aero_moment[0] = g_roll_moment;
+	g_aero_moment[1] = g_pitch_moment;
+	if (g_model_on_ground != 0u && g_ground_speed < 15.0) {
+		for (i = 0; i < 3u; i++)
+			g_aero_force[i] = 0.0;
+		for (i = 0; i < 3u; i++)
+			g_aero_moment[i] = 0.0;
 	}
 }
 
@@ -23695,31 +23678,31 @@ uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout)
 	return 0u;
 }
 
-/* 0x11a5c0, 292 bytes. Transform the object's point and a cross-product offset by the global matrix, and when the point is at or above the 0x432240 level and the constant at 0x4644c0 is not below 0x1957b4, accumulate a depth-proportional force term and hand it to 0x119f10. */
+/* 0x11a5c0, 292 bytes. The ground force on the body point OBJ when it is below the ground and the aircraft is not on its side: a spring on its depth and a damper on its sink speed. */
 void accum_depth_force_11a5c0(ef_addr32 obj)
 {
 	double a[3], b[3], c[3], acc[3];
 	double d, t;
 	acc[0] = 0.0; acc[1] = 0.0; acc[2] = 0.0;
 	transform_by_global_matrix_ea038(ef_guest_address(c), obj);
-	c[0] += g_approach_aircraft_position[0];
-	c[1] += g_approach_aircraft_position[1];
-	c[2] += g_approach_aircraft_position[2];
-	cross_product_doubles(ef_guest_address(b), 0x00432338u, obj);
-	b[0] += md_rd_f64(0x004322e8u);
-	b[1] += md_rd_f64(0x004322f0u);
-	b[2] += md_rd_f64(0x004322f8u);
+	c[0] += g_flight_position[0];
+	c[1] += g_flight_position[1];
+	c[2] += g_flight_position[2];
+	cross_product_doubles(ef_guest_address(b), ef_guest_address(&g_roll_rate), obj);
+	b[0] += g_body_velocity[0];
+	b[1] += g_body_velocity[1];
+	b[2] += g_body_velocity[2];
 	transform_by_global_matrix_ea038(ef_guest_address(a), ef_guest_address(b));
-	if (c[2] < md_rd_f64(0x00432240u))
+	if (c[2] < g_ground_height)
 		return;
-	if (g_control_measured_command < 0.1)
+	if (g_attitude_matrix[2][2] < 0.1)
 		return;
-	d = c[2] - md_rd_f64(0x00432240u);
-	md_wr_f64(0x00432748u, d);
+	d = c[2] - g_ground_height;
+	g_wheel_depth = d;
 	t = (-d) * 180000.0 - a[2] * 24000.0;
-	acc[0] += t * md_rd_f64(0x004644b0u);
-	acc[1] += t * g_control_sample_angle;
-	acc[2] += t * g_control_measured_command;
+	acc[0] += t * g_attitude_matrix[2][0];
+	acc[1] += t * g_attitude_matrix[2][1];
+	acc[2] += t * g_attitude_matrix[2][2];
 	accum_cross_119f10(obj, (uint32_t)(uintptr_t)acc);
 }
 
@@ -24124,46 +24107,43 @@ void reset_unit_slot_775f0(uint32_t eax, uint32_t edx)
 /* 0x10944c, 317 bytes. Scales the control input doubles into the two control-response sets selected by a mode flag. */
 void update_control_scaling_10944c(void)
 {
-	double in_a = g_control_saved_pitch_demand;
-	double in_b = g_control_saved_directional_demand;
+	double in_a = g_pitch_stick;
+	double in_b = g_roll_stick;
 	double t;
 	double u;
 
-	if (g_control_dynamic_mode != 0) {
+	if (g_fly_by_wire != 0) {
 		if (0.0 < in_a) {
-			t = g_control_upper_position_error * in_a;
+			t = g_pitch_rate_max * in_a;
 		} else {
-			t = -in_a * g_control_lower_position_error;
+			t = -in_a * g_pitch_rate_min;
 		}
-		md_wr_f64(0x432940, t);
-		md_wr_f64(0x432890, g_control_roll_reference * in_b);
+		g_pitch_rate_demand = t;
+		g_roll_rate_demand = g_roll_rate_limit * in_b;
 	} else {
 		if (0.0 < in_a) {
-			t = g_control_upper_pitch_limit * in_a;
+			t = g_elevator_limit_up * in_a;
 		} else {
-			t = -in_a * g_control_lower_pitch_limit;
+			t = -in_a * g_elevator_limit_down;
 		}
-		md_wr_f64(0x432990, t);
-		md_wr_f64(0x432998, g_control_roll_response * in_b);
-		g_model_power_seed[132] = g_model_power_seed[140];
-		g_model_power_seed[133] = g_model_power_seed[141];
-		g_model_power_seed[114] = g_model_power_seed[142];
-		g_model_power_seed[115] = g_model_power_seed[143];
+		g_elevator = t;
+		g_aileron = g_aileron_limit * in_b;
+		g_pilot_elevator = g_elevator;
+		g_pilot_aileron = g_aileron;
 	}
-	u = g_control_saved_lateral_demand * g_control_yaw_response;
-	md_wr_f64(0x432900, u);
-	md_wr_f64(0x432948, u);
-	if (g_control_below_height_limit != 0) {
+	u = g_rudder_pedal * g_rudder_limit;
+	g_pilot_rudder = u;
+	g_rudder = u;
+	if (g_nose_steering_active != 0) {
 		double k;
 		if (g_ground_speed > 2.0) {
-			k = md_rd_f64(0x4323d0) * 2.0 / g_ground_speed;
+			k = g_nose_wheel_angle_max * 2.0 / g_ground_speed;
 		} else {
-			k = md_rd_f64(0x4323d0);
+			k = g_nose_wheel_angle_max;
 		}
-		md_wr_f64(0x432460, -g_control_saved_lateral_demand * k);
+		g_nose_wheel_angle = -g_rudder_pedal * k;
 	} else {
-		g_model_control_seed[12] = 0;
-		g_model_control_seed[13] = 0;
+		g_nose_wheel_angle = 0.0;
 	}
 }
 

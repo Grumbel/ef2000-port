@@ -9,33 +9,16 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define SPOOL 0x004327e0u        /* engine spool, follows the throttle */
-#define THRUST 0x004327a0u
-#define WET_THRUST 0x00432798u   /* thrust in engine mode 2 */
-#define MAX_DRY_THRUST 0x00432770u
-#define REHEAT_THRUST 0x004327b8u
-#define ALTITUDE_RATIO 0x00432270u
-#define ALTITUDE_SCALE 0x004327a8u
-#define ALTITUDE_EXPONENT 0x004327d0u
-#define ENGINE_MODE 0x0043398fu  /* byte */
-#define REHEAT_ON 0x00433990u    /* byte */
-#define VECTORED 0x0043398du     /* byte, thrust vectoring */
-
-/* Thrust force and moment outputs. */
-#define FORCE_X 0x004329a0u
-#define FORCE_Z 0x004329b0u
-#define MOMENT_PITCH 0x00432978u
-#define MOMENT_ROLL 0x00432988u
 
 /* 0x119be0, 813 bytes. Spool the engine towards the throttle at 1.6 per
  * second and derive the thrust: in engine mode 1 the dry thrust grows with
  * the square of the spool between 0.6 and 0.9 and linearly above it, plus
- * the reheat thrust when reheat is on, reduced by pow(0x432270 / 0x4327a8,
- * 0x4327d0) for altitude; in mode 2 it follows the spool above 0.6 and the
- * ratio 0x432da0 / 0x432da8, divided by 1 + speed (a fortieth below speed
+ * the reheat thrust when reheat is on, reduced towards the
+ * ceiling; in mode 2, a propeller, the power follows the spool above 0.6
+ * and the air density, divided by 1 + speed (a fortieth below speed
  * 39). The thrust (never negative) is scaled by the two engines' output
- * and, vectored by the two nozzle angles 0x432768 and 0x4327f0 or straight
- * ahead, becomes the force and the moments about the arms 0x432778..88. */
+ * and, vectored by the two nozzle angles or straight ahead,
+ * becomes the force and the moments about the engine position. */
 void update_engine_thrust_119be0(void)
 {
 	double ratio;
@@ -45,53 +28,53 @@ void update_engine_thrust_119be0(void)
 	double sin_b;
 	double side;
 
-	EF_F64(SPOOL) = (g_throttle_demand - EF_F64(SPOOL)) * (g_flight_control_time_step * 1.6) + EF_F64(SPOOL);
-	if (EF_U8(ENGINE_MODE) == 1u) {
-		if (EF_F64(SPOOL) >= 0.6 && !(EF_F64(SPOOL) > 0.9))
-			EF_F64(THRUST) =
-			    square_double_b3fd0((EF_F64(SPOOL) + -0.6) * 3.333333333333333) * (EF_F64(MAX_DRY_THRUST) * 0.5);
-		else if (EF_F64(SPOOL) > 0.9)
-			EF_F64(THRUST) = ((EF_F64(SPOOL) + -0.9) * 10.0 + 1.0) * (EF_F64(MAX_DRY_THRUST) * 0.5);
+	g_engine_spool = (g_throttle_demand - g_engine_spool) * (g_flight_control_time_step * 1.6) + g_engine_spool;
+	if (g_engine_type == 1u) {
+		if (g_engine_spool >= 0.6 && !(g_engine_spool > 0.9))
+			g_thrust =
+			    square_double_b3fd0((g_engine_spool + -0.6) * 3.333333333333333) * (g_dry_thrust * 0.5);
+		else if (g_engine_spool > 0.9)
+			g_thrust = ((g_engine_spool + -0.9) * 10.0 + 1.0) * (g_dry_thrust * 0.5);
 		else
-			EF_F64(THRUST) = 0.0;
-		if (EF_U8(REHEAT_ON) != 0u)
-			EF_F64(THRUST) = EF_F64(REHEAT_THRUST) * g_reheat_level + EF_F64(THRUST);
-		EF_F64(THRUST) =
-		    (1.0 - pow_b3fec(EF_F64(ALTITUDE_RATIO) / EF_F64(ALTITUDE_SCALE), EF_F64(ALTITUDE_EXPONENT))) *
-		    EF_F64(THRUST);
+			g_thrust = 0.0;
+		if (g_reheat_available != 0u)
+			g_thrust = g_reheat_thrust * g_reheat_level + g_thrust;
+		g_thrust =
+		    (1.0 - pow_b3fec(g_altitude_km / g_thrust_ceiling_km, g_thrust_altitude_exponent)) *
+		    g_thrust;
 	}
-	if (EF_U8(ENGINE_MODE) == 2u) {
-		if (EF_F64(SPOOL) >= 0.6) {
-			ratio = g_air_density / EF_F64(0x00432da8u);
-			EF_F64(WET_THRUST) = (ratio - (1.0 - ratio) * 0.13245033112582782) *
-			                     ((EF_F64(SPOOL) + -0.6) * 2.5 * EF_F64(0x004327c8u));
+	if (g_engine_type == 2u) {
+		if (g_engine_spool >= 0.6) {
+			ratio = g_air_density / g_sea_level_density;
+			g_propeller_power = (ratio - (1.0 - ratio) * 0.13245033112582782) *
+			                     ((g_engine_spool + -0.6) * 2.5 * g_propeller_power_max);
 		} else {
-			EF_F64(WET_THRUST) = 0.0;
+			g_propeller_power = 0.0;
 		}
-		thrust = EF_F64(WET_THRUST) * 2.0 * EF_F64(0x004327b0u);
-		EF_F64(THRUST) = thrust / (1.0 + g_airspeed);
+		thrust = g_propeller_power * 2.0 * g_propeller_efficiency;
+		g_thrust = thrust / (1.0 + g_airspeed);
 		if (!(g_airspeed >= 39.0))
-			EF_F64(THRUST) = thrust * 0.025;
+			g_thrust = thrust * 0.025;
 	}
-	if (0.0 > EF_F64(THRUST))
-		EF_F64(THRUST) = 0.0;
+	if (0.0 > g_thrust)
+		g_thrust = 0.0;
 
 	output = g_left_engine_output + g_right_engine_output;
-	EF_F64(THRUST) = EF_F64(THRUST) * output * 0.5;
-	thrust = EF_F64(THRUST);
-	if (EF_U8(VECTORED) != 0u) {
-		sin_a = sin_b45ac(EF_F64(0x00432768u));
-		sin_b = sin_b45ac(EF_F64(0x004327f0u));
-		EF_F64(FORCE_X) =
-		    (cos_b45a2(EF_F64(0x00432768u)) + cos_b45a2(EF_F64(0x004327f0u))) * thrust * 0.5;
+	g_thrust = g_thrust * output * 0.5;
+	thrust = g_thrust;
+	if (g_thrust_vectoring != 0u) {
+		sin_a = sin_b45ac(g_left_nozzle_angle);
+		sin_b = sin_b45ac(g_right_nozzle_angle);
+		g_thrust_force[0] =
+		    (cos_b45a2(g_left_nozzle_angle) + cos_b45a2(g_right_nozzle_angle)) * thrust * 0.5;
 		side = (sin_a + sin_b) * -thrust;
-		EF_F64(FORCE_Z) = side * 0.5;
-		EF_F64(MOMENT_PITCH) = thrust * (sin_a - sin_b) * EF_F64(0x00432780u) * 0.5;
-		g_control_pitch_moment = side * EF_F64(0x00432778u) * 0.5;
+		g_thrust_force[2] = side * 0.5;
+		g_thrust_moment[0] = thrust * (sin_a - sin_b) * g_engine_position[1] * 0.5;
+		g_thrust_moment[1] = side * g_engine_position[0] * 0.5;
 	} else {
-		EF_F64(FORCE_X) = thrust;
+		g_thrust_force[0] = thrust;
 		thrust = thrust * 0.5;
-		g_control_pitch_moment = thrust * EF_F64(0x00432788u) * output;
-		EF_F64(MOMENT_ROLL) = thrust * EF_F64(0x00432780u) * (g_left_engine_output - g_right_engine_output);
+		g_thrust_moment[1] = thrust * g_engine_position[2] * output;
+		g_thrust_moment[2] = thrust * g_engine_position[1] * (g_left_engine_output - g_right_engine_output);
 	}
 }

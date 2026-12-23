@@ -7,38 +7,24 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-/* Body-frame force and moment contributions (three doubles each). */
-#define CONTACT_FORCE 0x432950u
-#define FORCE_B 0x4329a0u
-#define FORCE_C 0x432a28u
-#define FORCE_D 0x432a50u
-#define CONTACT_MOMENT 0x432910u
-#define MOMENT_B 0x432978u
-#define MOMENT_C 0x4329c0u
-#define MOMENT_D 0x4329f8u
+#define GRAVITY 9.81
+#define INV_GRAVITY 0.1019367991845056   /* 1 / 9.81 */
 
-#define ATTITUDE 0x464480u      /* 3x3 doubles, rows 0x18 bytes apart */
-#define DOWN (ATTITUDE + 0x30u) /* third row: gravity direction in the body frame */
-#define GRAVITY 0x195070u       /* 9.81 */
-#define INV_GRAVITY 0x195078u   /* 1 / 9.81 */
-#define SPEED 0x432338u
-#define TURN_TERM 0x432268u
-#define FREEZE_ROLL_MOMENT 0x43397cu
 
-#define BODY_FORCE 0x432a90u
-#define WORLD_FORCE 0x432a78u
-#define BODY_MOMENT 0x432b08u
-
-static double sum4(ef_addr32 a, ef_addr32 b, ef_addr32 c, ef_addr32 d, uint32_t axis)
+static double total_force(int axis)
 {
-	axis *= 8;
-	return EF_F64(a + axis) + EF_F64(b + axis) + EF_F64(c + axis) + EF_F64(d + axis);
+	return g_aero_force[axis] + g_thrust_force[axis] + g_ground_force[axis] + g_external_force[axis];
+}
+
+static double total_moment(int axis)
+{
+	return g_aero_moment[axis] + g_thrust_moment[axis] + g_ground_moment[axis] + g_external_moment[axis];
 }
 
 /* Run the table initialisers and the two coefficient stages, then total
    the body forces with gravity, rotate the total into the world frame,
    derive the normal load factor and total the moments (the contact roll
-   moment cleared first while 0x43397c is set). */
+   moment cleared first while on the ground). */
 void total_forces_1098f0(void)
 {
 	double mass, fz;
@@ -48,21 +34,19 @@ void total_forces_1098f0(void)
 	apply_ground_forces_11a6e4();
 
 	mass = g_total_mass;
-	g_body_force = sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 0) + EF_F64(DOWN) * mass * EF_F64(GRAVITY);
-	EF_F64(BODY_FORCE + 8) =
-		sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 1) + EF_F64(DOWN + 8) * mass * EF_F64(GRAVITY);
-	fz = sum4(CONTACT_FORCE, FORCE_B, FORCE_C, FORCE_D, 2);
-	EF_F64(BODY_FORCE + 16) = fz;
+	g_body_force[0] = total_force(0) + g_attitude_matrix[2][0] * mass * GRAVITY;
+	g_body_force[1] = total_force(1) + g_attitude_matrix[2][1] * mass * GRAVITY;
+	fz = total_force(2);
+	g_body_force[2] = fz;
 	g_normal_load =
-		-fz / (mass * EF_F64(GRAVITY)) + EF_F64(SPEED) * EF_F64(SPEED) * EF_F64(TURN_TERM) * EF_F64(INV_GRAVITY);
-	EF_F64(BODY_FORCE + 16) = mass * EF_F64(DOWN + 16) * EF_F64(GRAVITY) + EF_F64(BODY_FORCE + 16);
-	matrix_mul_vector_b4550(WORLD_FORCE, BODY_FORCE, ATTITUDE);
+		-fz / (mass * GRAVITY) + g_roll_rate * g_roll_rate * g_pilot_roll_arm * INV_GRAVITY;
+	g_body_force[2] = mass * g_attitude_matrix[2][2] * GRAVITY + g_body_force[2];
+	matrix_mul_vector_b4550(ef_guest_address(g_world_force), ef_guest_address(g_body_force), ef_guest_address(g_attitude_matrix));
 
-	if (EF_U8(FREEZE_ROLL_MOMENT) != 0) {
-		EF_U32(CONTACT_MOMENT) = 0;
-		EF_U32(CONTACT_MOMENT + 4) = 0;
+	if (g_model_on_ground != 0) {
+		g_aero_moment[0] = 0.0;
 	}
-	EF_F64(BODY_MOMENT) = sum4(CONTACT_MOMENT, MOMENT_B, MOMENT_C, MOMENT_D, 0);
-	EF_F64(BODY_MOMENT + 8) = sum4(CONTACT_MOMENT, MOMENT_B, MOMENT_C, MOMENT_D, 1);
-	EF_F64(BODY_MOMENT + 16) = sum4(CONTACT_MOMENT, MOMENT_B, MOMENT_C, MOMENT_D, 2);
+	g_body_moment[0] = total_moment(0);
+	g_body_moment[1] = total_moment(1);
+	g_body_moment[2] = total_moment(2);
 }

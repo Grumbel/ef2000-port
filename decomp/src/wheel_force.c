@@ -6,41 +6,16 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define LOCAL(p) (ef_guest_address(p))
 
-#define GROUND_LEVEL 0x00432240u
-#define POSITION 0x00432320u    /* world vector */
-#define BODY_VELOCITY 0x004322e8u
-#define BODY_RATES 0x00432338u
-#define UP_ROW 0x004644b0u      /* the attitude's third row */
-#define UP_Z (UP_ROW + 16u)
-#define GROUND_SPEED 0x00432218u
 #define WET_RUNWAY EF_U8(0x0015fa85u)
 #define SKID_LEFT EF_U8(0x0043397au)
 #define SKID_RIGHT EF_U8(0x0043397bu)
 
 /* The working state of the current wheel. */
-#define WHEEL_GROUND 0x004326e8u
-#define WHEEL_POINT 0x00432678u  /* body vector */
-#define WHEEL_WORLD 0x00432660u  /* world vector */
-#define POINT_VELOCITY 0x00432728u
-#define WORLD_VELOCITY 0x00432708u
-#define SINK_SPEED (WORLD_VELOCITY + 16u)
-#define DEPTH 0x00432748u
-#define SINK 0x00432758u
-#define SPRING 0x004325a0u
-#define DAMPER 0x00432598u
-#define SPRINGS 0x004324d0u     /* per wheel */
-#define DAMPERS 0x00432530u
-#define ROLLING 0x00432760u     /* rolling and brake coefficient */
-#define WET_BRAKING 0x00432698u
-#define GRIP 0x004326a8u
-#define SIDE_GRIP 0x004326d8u
-#define SIDE_FORCE 0x004324f8u
-#define DRAG_X 0x004329a0u
-#define DRAG_Y 0x00432958u
 
 /* Wheel record fields. */
 #define WHEEL_COMPRESSION 0x49u /* double */
@@ -64,11 +39,11 @@ static double strut_load(void)
 {
 	double load;
 
-	if (F64(DEPTH) < SOFT_DEPTH)
-		load = -F64(DEPTH) * F64(SPRING);
+	if (g_wheel_depth < SOFT_DEPTH)
+		load = -g_wheel_depth * g_wheel_spring;
 	else
-		load = -SOFT_DEPTH * F64(SPRING) - (F64(DEPTH) + -SOFT_DEPTH) * F64(SPRING) * HARD_SPRING;
-	load = load - F64(SINK) * F64(DAMPER);
+		load = -SOFT_DEPTH * g_wheel_spring - (g_wheel_depth + -SOFT_DEPTH) * g_wheel_spring * HARD_SPRING;
+	load = load - g_wheel_sink_speed * g_wheel_damper;
 	if (load < MAX_LOAD)
 		load = MAX_LOAD;
 	return load;
@@ -98,105 +73,102 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 	force[0] = 0.0;
 	force[1] = 0.0;
 	force[2] = 0.0;
-	F64(WHEEL_GROUND) = F64(GROUND_LEVEL);
-	F64(WHEEL_POINT) = F64(wheel);
-	EF_U32(WHEEL_POINT + 8u) = EF_U32(wheel + 8u);
-	EF_U32(WHEEL_POINT + 12u) = EF_U32(wheel + 12u);
-	F64(WHEEL_POINT + 16u) = F64(wheel + 16u);
-	transform_by_global_matrix_ea038(WHEEL_WORLD, WHEEL_POINT);
-	F64(WHEEL_WORLD) = F64(POSITION) + F64(WHEEL_WORLD);
-	F64(WHEEL_WORLD + 8u) = F64(POSITION + 8u) + F64(WHEEL_WORLD + 8u);
-	F64(WHEEL_WORLD + 16u) = F64(POSITION + 16u) + F64(WHEEL_WORLD + 16u);
-	cross_product_doubles(POINT_VELOCITY, BODY_RATES, WHEEL_POINT);
-	F64(POINT_VELOCITY) = F64(BODY_VELOCITY) + F64(POINT_VELOCITY);
-	F64(POINT_VELOCITY + 8u) = F64(BODY_VELOCITY + 8u) + F64(POINT_VELOCITY + 8u);
-	F64(POINT_VELOCITY + 16u) = F64(BODY_VELOCITY + 16u) + F64(POINT_VELOCITY + 16u);
-	transform_by_global_matrix_ea038(WORLD_VELOCITY, POINT_VELOCITY);
-	if (F64(WHEEL_WORLD + 16u) < F64(WHEEL_GROUND))
+	g_wheel_ground_height = g_ground_height;
+	g_wheel_body_point[0] = F64(wheel);
+	g_wheel_body_point[1] = F64(wheel + 8u);
+	g_wheel_body_point[2] = F64(wheel + 16u);
+	transform_by_global_matrix_ea038(ef_guest_address(g_wheel_world_point), ef_guest_address(g_wheel_body_point));
+	g_wheel_world_point[0] = g_flight_position[0] + g_wheel_world_point[0];
+	g_wheel_world_point[1] = g_flight_position[1] + g_wheel_world_point[1];
+	g_wheel_world_point[2] = g_flight_position[2] + g_wheel_world_point[2];
+	cross_product_doubles(ef_guest_address(g_wheel_body_velocity), ef_guest_address(&g_roll_rate), ef_guest_address(g_wheel_body_point));
+	g_wheel_body_velocity[0] = g_body_velocity[0] + g_wheel_body_velocity[0];
+	g_wheel_body_velocity[1] = g_body_velocity[1] + g_wheel_body_velocity[1];
+	g_wheel_body_velocity[2] = g_body_velocity[2] + g_wheel_body_velocity[2];
+	transform_by_global_matrix_ea038(ef_guest_address(g_wheel_world_velocity), ef_guest_address(g_wheel_body_velocity));
+	if (g_wheel_world_point[2] < g_wheel_ground_height)
 		return;
-	if (F64(UP_Z) < MIN_UPRIGHT)
+	if (g_attitude_matrix[2][2] < MIN_UPRIGHT)
 		return;
 
-	F64(DEPTH) = F64(WHEEL_WORLD + 16u) - F64(WHEEL_GROUND);
-	if (F64(DEPTH) > MAX_DEPTH)
-		F64(DEPTH) = MAX_DEPTH;
+	g_wheel_depth = g_wheel_world_point[2] - g_wheel_ground_height;
+	if (g_wheel_depth > MAX_DEPTH)
+		g_wheel_depth = MAX_DEPTH;
 	if (n == 0)
-		F64(wheel + WHEEL_COMPRESSION) = F64(DEPTH) * COMPRESSION_SCALE;
+		F64(wheel + WHEEL_COMPRESSION) = g_wheel_depth * COMPRESSION_SCALE;
 	else
 		F64(wheel + WHEEL_COMPRESSION) = 0.0;
-	F64(SINK) = F64(SINK_SPEED);
-	EF_U32(SPRING) = EF_U32(SPRINGS + (uint32_t)((int32_t)n * 8));
-	EF_U32(SPRING + 4u) = EF_U32(SPRINGS + (uint32_t)((int32_t)n * 8) + 4u);
-	EF_U32(DAMPER) = EF_U32(DAMPERS + (uint32_t)((int32_t)n * 8));
-	EF_U32(DAMPER + 4u) = EF_U32(DAMPERS + (uint32_t)((int32_t)n * 8) + 4u);
-	if (F64(SINK) > 0.0)
-		F64(DAMPER) = F64(DAMPER) * RISING_DAMPING;
-	else if (F64(SINK) < 0.0)
-		F64(DAMPER) = F64(DAMPER) * FALLING_DAMPING;
+	g_wheel_sink_speed = g_wheel_world_velocity[2];
+	g_wheel_spring = g_wheel_springs[n];
+	g_wheel_damper = g_wheel_dampers[n];
+	if (g_wheel_sink_speed > 0.0)
+		g_wheel_damper = g_wheel_damper * RISING_DAMPING;
+	else if (g_wheel_sink_speed < 0.0)
+		g_wheel_damper = g_wheel_damper * FALLING_DAMPING;
 
 	load = strut_load();
-	force[0] = load * F64(UP_ROW) + force[0];
-	force[1] = load * F64(UP_ROW + 8u) + force[1];
-	force[2] = load * F64(UP_ROW + 16u) + force[2];
+	force[0] = load * g_attitude_matrix[2][0] + force[0];
+	force[1] = load * g_attitude_matrix[2][1] + force[1];
+	force[2] = load * g_attitude_matrix[2][2] + force[2];
 
 	heading[0] = -sin_b45ac(steer);
 	heading[1] = cos_b45a2(steer);
 	heading[2] = 0.0;
-	up[0] = F64(UP_ROW);
-	up[1] = F64(UP_ROW + 8u);
-	up[2] = F64(UP_ROW + 16u);
+	up[0] = g_attitude_matrix[2][0];
+	up[1] = g_attitude_matrix[2][1];
+	up[2] = g_attitude_matrix[2][2];
 
 	/* Rolling resistance along the heading, weaker when slow. */
 	reject_vector_b449c(LOCAL(tmp), LOCAL(up), LOCAL(heading));
 	if (normalize_vector_b4424(LOCAL(roll), LOCAL(tmp)) != 0u) {
-		speed = dot_product_b43dc(LOCAL(roll), POINT_VELOCITY);
-		F64(GRIP) = F64(ROLLING);
+		speed = dot_product_b43dc(LOCAL(roll), ef_guest_address(g_wheel_body_velocity));
+		g_wheel_grip = g_wheel_friction;
 		if (speed < SLOW_SPEED)
-			F64(GRIP) = speed * 0.5 * F64(GRIP);
-		scale = F64(GRIP) * load * 0.5;
+			g_wheel_grip = speed * 0.5 * g_wheel_grip;
+		scale = g_wheel_grip * load * 0.5;
 		force[0] = scale * roll[0] + force[0];
 		force[1] = scale * roll[1] + force[1];
 		force[2] = scale * roll[2] + force[2];
 	}
 
-	if (SKID_RIGHT != 0u || SKID_LEFT != 0u || F64(GROUND_SPEED) < TAXI_SPEED) {
-		F64(SIDE_GRIP) = SKID_GRIP;
+	if (SKID_RIGHT != 0u || SKID_LEFT != 0u || g_ground_speed < TAXI_SPEED) {
+		g_wheel_side_grip = SKID_GRIP;
 	} else {
-		F64(SIDE_GRIP) = F64(GROUND_SPEED) * 0.041 - guest_fn_a4470(F64(GROUND_SPEED)) * 0.123;
+		g_wheel_side_grip = g_ground_speed * 0.041 - guest_fn_a4470(g_ground_speed) * 0.123;
 		if (n == 0) {
 			shake = (int32_t)(uint16_t)half_word_9c960() % 80;
-			force[2] = force[2] - (double)shake * F64(GROUND_SPEED) * F64(GROUND_SPEED);
+			force[2] = force[2] - (double)shake * g_ground_speed * g_ground_speed;
 		}
 	}
 	if (WET_RUNWAY != 0u)
-		F64(SIDE_GRIP) = F64(SIDE_GRIP) * WET_FACTOR;
+		g_wheel_side_grip = g_wheel_side_grip * WET_FACTOR;
 
 	/* Grip across the heading, or the brakes. */
 	cross_product_doubles(LOCAL(tmp), LOCAL(heading), LOCAL(up));
 	if (normalize_vector_b4424(LOCAL(side), LOCAL(tmp)) == 0u) {
-		accum_cross_119f10(WHEEL_POINT, LOCAL(force));
+		accum_cross_119f10(ef_guest_address(g_wheel_body_point), LOCAL(force));
 		return;
 	}
-	F64(SIDE_FORCE) = F64(SIDE_GRIP) * load;
+	g_wheel_side_force = g_wheel_side_grip * load;
 	if (brake != 0.0) {
-		F64(GRIP) = F64(ROLLING) * brake;
+		g_wheel_grip = g_wheel_friction * brake;
 		if (WET_RUNWAY != 0u)
-			F64(GRIP) = F64(WET_BRAKING) * F64(GRIP);
-		if (F64(GRIP) < F64(SIDE_GRIP))
-			F64(GRIP) = F64(SIDE_GRIP);
-		if (0.0 > F64(GRIP))
-			F64(GRIP) = 0.0;
-		F64(SIDE_FORCE) = F64(GRIP) * load;
-		if (F64(GROUND_SPEED) < SLOW_SPEED)
-			force[0] = force[0] - F64(DRAG_X) * THIRD * side[0];
+			g_wheel_grip = g_wet_friction_factor * g_wheel_grip;
+		if (g_wheel_grip < g_wheel_side_grip)
+			g_wheel_grip = g_wheel_side_grip;
+		if (0.0 > g_wheel_grip)
+			g_wheel_grip = 0.0;
+		g_wheel_side_force = g_wheel_grip * load;
+		if (g_ground_speed < SLOW_SPEED)
+			force[0] = force[0] - g_thrust_force[0] * THIRD * side[0];
 	}
-	force[1] = force[1] - F64(DRAG_Y) * THIRD;
+	force[1] = force[1] - g_aero_force[1] * THIRD;
 	/* The grip opposes the sideways velocity. */
-	if (!(0.0 >= F64(POINT_VELOCITY) * F64(SIDE_FORCE)))
-		EF_U8(SIDE_FORCE + 7u) ^= 0x80u;
-	if (F64(GROUND_SPEED) < SLOW_SPEED)
-		F64(SIDE_FORCE) = F64(GROUND_SPEED) * 0.5 * F64(SIDE_FORCE);
-	force[0] = F64(SIDE_FORCE) * side[0] + force[0];
-	force[2] = F64(SIDE_FORCE) * side[2] + force[2];
-	accum_cross_119f10(WHEEL_POINT, LOCAL(force));
+	if (!(0.0 >= g_wheel_body_velocity[0] * g_wheel_side_force))
+		g_wheel_side_force = -g_wheel_side_force;
+	if (g_ground_speed < SLOW_SPEED)
+		g_wheel_side_force = g_ground_speed * 0.5 * g_wheel_side_force;
+	force[0] = g_wheel_side_force * side[0] + force[0];
+	force[2] = g_wheel_side_force * side[2] + force[2];
+	accum_cross_119f10(ef_guest_address(g_wheel_body_point), LOCAL(force));
 }

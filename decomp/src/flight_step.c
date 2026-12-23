@@ -10,58 +10,34 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define WIND 0x00432028u            /* vector */
-#define VELOCITY 0x004322a8u        /* world vector */
-#define AIR_BODY 0x004322c8u        /* air-relative body vector u, v, w */
-#define BODY_VELOCITY 0x004322e8u   /* body vector */
-#define ATTITUDE 0x00464480u        /* matrix */
-#define BODY_RATES 0x00432330u      /* p, q, r */
-#define RATE_TERMS 0x00432378u      /* used with q and r for the alpha rate */
-#define CLIMB_RATE 0x00432270u
-#define TRACK 0x00432208u
-#define ALPHA 0x00432c28u
-#define ALPHA_RATE 0x00432c90u
-#define SIDESLIP 0x00432c48u
-#define EQUIVALENT_AIRSPEED 0x00432210u
-#define HORIZONTAL_SPEED 0x00432238u
-#define MACH 0x00432ad8u
 
-#define KILO 0x00190b7cu            /* 0.001 */
-#define MINUS_KILO 0x00190b84u      /* -0.001 */
-#define TRACK_MIN_SPEED 0x00190b8cu /* 5.0 */
-#define DENSITY_RATIO 0x00190b94u   /* 1 / 1.225 */
-#define MACH_LIMIT 0x00190b9cu      /* 6.0 */
+#define KILO 0.001
+#define MINUS_KILO (-0.001)
+#define TRACK_MIN_SPEED 5.0
+#define DENSITY_RATIO 0.8163265306122449   /* 1 / 1.225 */
+#define MACH_LIMIT 6.0
 
-#define X 0u
-#define Y 8u
-#define Z 16u
-
-static void copy_double(ef_addr32 dst, ef_addr32 src)
-{
-    EF_U32(dst) = EF_U32(src);
-    EF_U32(dst + 4u) = EF_U32(src + 4u);
-}
 
 static void update_alpha(void)
 {
-    double u = EF_F64(AIR_BODY + X);
-    double p = EF_F64(BODY_RATES + Z);
+    double u = g_air_velocity[0];
+    double p = g_pitch_rate;
     double pitch_term;
     double yaw_term;
     double alpha;
     double c;
     double s;
 
-    g_angle_of_attack = guest_fn_dc1e9_st(EF_F64(AIR_BODY + Z), u);
-    pitch_term = EF_F64(RATE_TERMS) - p * EF_F64(AIR_BODY + Z) +
-                 EF_F64(BODY_RATES + Z + Y) * EF_F64(AIR_BODY + Y);
-    yaw_term = EF_F64(RATE_TERMS + Z) - EF_F64(BODY_RATES + Y) * EF_F64(AIR_BODY + Y) +
-               p * EF_F64(AIR_BODY + X);
+    g_angle_of_attack = guest_fn_dc1e9_st(g_air_velocity[2], u);
+    pitch_term = g_body_acceleration[0] - p * g_air_velocity[2] +
+                 g_yaw_rate * g_air_velocity[1];
+    yaw_term = g_body_acceleration[2] - g_roll_rate * g_air_velocity[1] +
+               p * g_air_velocity[0];
     alpha = g_angle_of_attack;
     c = cos_b45a2(alpha);
     s = sin_b45ac(alpha);
-    EF_F64(ALPHA_RATE) = (yaw_term * c - pitch_term * s) * (c / EF_F64(AIR_BODY + X));
-    g_sideslip_angle = guest_fn_dc1e9_st(EF_F64(AIR_BODY + Y), EF_F64(AIR_BODY + X));
+    g_alpha_rate = (yaw_term * c - pitch_term * s) * (c / g_air_velocity[0]);
+    g_sideslip_angle = guest_fn_dc1e9_st(g_air_velocity[1], g_air_velocity[0]);
 }
 
 /* 0x000e6990, 706 bytes. Load the inputs, transform the air-relative
@@ -77,47 +53,40 @@ void update_air_data_e6990(void)
     double mach;
 
     load_flight_inputs_e70fc();
-    sub_vectors_doubles(relative, VELOCITY, WIND);
-    matrix_transpose_mul_vector_b4508(AIR_BODY, relative, ATTITUDE);
-    matrix_transpose_mul_vector_b4508(BODY_VELOCITY, VELOCITY, ATTITUDE);
-    EF_F64(CLIMB_RATE) = -g_approach_aircraft_position[2] * EF_F64(KILO);
-    if (0.0 > EF_F64(CLIMB_RATE)) {
-        EF_U32(CLIMB_RATE) = 0u;
-        EF_U32(CLIMB_RATE + 4u) = 0u;
-    }
-    if ((EF_F64(VELOCITY + X) > EF_F64(KILO) || !(EF_F64(VELOCITY + X) >= EF_F64(MINUS_KILO))) &&
-        EF_F64(BODY_VELOCITY + X) > EF_F64(TRACK_MIN_SPEED))
-        EF_F64(TRACK) = guest_fn_dc1e9_st(EF_F64(VELOCITY + Y), EF_F64(VELOCITY + X));
-    g_approach_heading = EF_F64(0x00432230u);
-    copy_double(0x00432228u, 0x00432298u);
-    copy_double(0x00432290u, 0x004321f8u);
-    g_total_mass = EF_F64(0x00433048u) + EF_F64(0x00432f58u) + EF_F64(0x00432f50u);
-    if (!(1.0 >= guest_fn_b427c_x(EF_F64(AIR_BODY + X)))) {
+    sub_vectors_doubles(relative, ef_guest_address(g_flight_velocity), ef_guest_address(g_wind_velocity));
+    matrix_transpose_mul_vector_b4508(ef_guest_address(g_air_velocity), relative, ef_guest_address(g_attitude_matrix));
+    matrix_transpose_mul_vector_b4508(ef_guest_address(g_body_velocity), ef_guest_address(g_flight_velocity), ef_guest_address(g_attitude_matrix));
+    g_altitude_km = -g_flight_position[2] * KILO;
+    if (0.0 > g_altitude_km)
+        g_altitude_km = 0.0;
+    if ((g_flight_velocity[0] > KILO || !(g_flight_velocity[0] >= MINUS_KILO)) &&
+        g_body_velocity[0] > TRACK_MIN_SPEED)
+        g_track_angle = guest_fn_dc1e9_st(g_flight_velocity[1], g_flight_velocity[0]);
+    g_approach_heading_angle = g_heading_angle;
+    g_approach_altitude_angle = g_pitch_angle;
+    g_roll_angle_copy = g_roll_angle;
+    g_total_mass = g_empty_mass + g_fuel_mass + g_store_mass;
+    if (!(1.0 >= guest_fn_b427c_x(g_air_velocity[0]))) {
         update_alpha();
     } else {
-        EF_U32(ALPHA) = 0u;
-        EF_U32(ALPHA + 4u) = 0u;
-        EF_U32(ALPHA_RATE) = 0u;
-        EF_U32(ALPHA_RATE + 4u) = 0u;
-        EF_U32(SIDESLIP) = 0u;
-        EF_U32(SIDESLIP + 4u) = 0u;
+        g_angle_of_attack = 0.0;
+        g_alpha_rate = 0.0;
+        g_sideslip_angle = 0.0;
     }
     update_atmosphere_e6c54();
-    sum = EF_F64(AIR_BODY + Y) * EF_F64(AIR_BODY + Y) + EF_F64(AIR_BODY + X) * EF_F64(AIR_BODY + X) +
-          EF_F64(AIR_BODY + Z) * EF_F64(AIR_BODY + Z);
+    sum = g_air_velocity[1] * g_air_velocity[1] + g_air_velocity[0] * g_air_velocity[0] +
+          g_air_velocity[2] * g_air_velocity[2];
     g_airspeed_squared = sum;
     g_airspeed = guest_fn_a4470(sum);
-    EF_F64(EQUIVALENT_AIRSPEED) =
-        guest_fn_a4470(g_air_density * EF_F64(DENSITY_RATIO)) * g_airspeed;
-    horizontal = EF_F64(VELOCITY + Y) * EF_F64(VELOCITY + Y) + EF_F64(VELOCITY + X) * EF_F64(VELOCITY + X);
-    g_ground_speed = guest_fn_a4470(EF_F64(VELOCITY + Z) * EF_F64(VELOCITY + Z) + horizontal);
-    EF_F64(HORIZONTAL_SPEED) = guest_fn_a4470(horizontal);
+    g_equivalent_airspeed =
+        guest_fn_a4470(g_air_density * DENSITY_RATIO) * g_airspeed;
+    horizontal = g_flight_velocity[1] * g_flight_velocity[1] + g_flight_velocity[0] * g_flight_velocity[0];
+    g_ground_speed = guest_fn_a4470(g_flight_velocity[2] * g_flight_velocity[2] + horizontal);
+    g_horizontal_speed = guest_fn_a4470(horizontal);
     mach = g_airspeed / g_speed_of_sound;
     g_mach_number = mach;
-    if (mach > EF_F64(MACH_LIMIT)) {
-        EF_U32(MACH) = 0u;
-        EF_U32(MACH + 4u) = 0x40180000u;
-    }
+    if (mach > MACH_LIMIT)
+        g_mach_number = 6.0;
     g_flight_time = g_flight_control_time_step + g_flight_time;
     update_aero_scales_e6e58();
     update_stock_e6d78();

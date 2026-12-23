@@ -3,14 +3,13 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #include <string.h>
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define ACCUMULATE_TOTALS 0x433985u
-#define TOTAL_FORCE 0x432950u /* three doubles */
-#define TOTAL_MOMENT 0x432910u /* three doubles */
 #define RECORD_FORCE 0xa5 /* three doubles in the record frame */
 #define RECORD_MOMENT 0xbd /* three doubles in the record frame */
 
@@ -37,8 +36,8 @@ void accumulate_contact_load_11c350(ef_addr32 force, ef_addr32 moment, ef_addr32
 	memcpy(ef_guest_memory_ptr(record + RECORD_MOMENT), local_moment, sizeof local_moment);
 	if (EF_U8(ACCUMULATE_TOTALS) != 0) {
 		for (i = 0; i < 3; i++) {
-			EF_F64(TOTAL_FORCE + 8 * i) += local_force[i];
-			EF_F64(TOTAL_MOMENT + 8 * i) += local_moment[i];
+			g_aero_force[i] += local_force[i];
+			g_aero_moment[i] += local_moment[i];
 		}
 	}
 }

@@ -7,35 +7,35 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define BOX_SCALE 0x1950c0u /* double 2.0 */
+#define BOX_SCALE 2.0
 
 /* Double the first two doubles of a measurement record. */
 static void double_pair(ef_addr32 record)
 {
-	EF_F64(record + 8u) = EF_F64(record + 8u) * EF_F64(BOX_SCALE);
-	EF_F64(record) = EF_F64(record) * EF_F64(BOX_SCALE);
+	EF_F64(record + 8u) = EF_F64(record + 8u) * BOX_SCALE;
+	EF_F64(record) = EF_F64(record) * BOX_SCALE;
 }
 
-/* Derive the geometry records from the source box 0x433768: the segment
-   and extent records, three measurement records (scaled by 2), two more
-   from 0x4334e0 / 0x433408, the three plane blends and the coefficient
-   record. */
+/* Derive the geometry from the corner boxes: the wing extended to the
+   centre line and the wing from its root, the planforms of the wings,
+   tailplane and fin (each half counted twice), the chord shares of the
+   flaps, elevator and rudder, and the fuselage measures. */
 void derive_geometry_records_109ec0(void)
 {
-	build_segment_record_10a078(0x4335b8u, 0x433768u);
-	build_extent_record_10a030(0x433690u, 0x433768u);
-	box_record_fill_10a0d4(0x432ec0u, 0x433768u);
-	box_record_fill_10a0d4(0x432d40u, 0x433690u);
-	box_record_fill_10a0d4(0x432ce8u, 0x4335b8u);
-	double_pair(0x432ec0u);
-	double_pair(0x432d40u);
-	double_pair(0x432ce8u);
-	box_record_fill_10a0d4(0x432e70u, 0x4334e0u);
-	double_pair(0x432e70u);
-	box_record_fill_10a0d4(0x432e18u, 0x433408u);
-	double_pair(0x432e18u);
-	interp_blend_10a164(0x432de0u, 0x432f60u, 0x4335b8u);
-	interp_blend_10a164(0x432e10u, 0x432fb8u, 0x4334e0u);
-	interp_blend_10a164(0x432e68u, 0x432ff8u, 0x433408u);
-	derive_coefficients_10a1c4(0x432de8u, 0x432fa0u);
+	build_segment_record_10a078(ef_guest_address(g_full_wing_box), ef_guest_address(g_wing_box));
+	build_extent_record_10a030(ef_guest_address(g_exposed_wing_box), ef_guest_address(g_wing_box));
+	box_record_fill_10a0d4(ef_guest_address(g_wing_planform), ef_guest_address(g_wing_box));
+	box_record_fill_10a0d4(ef_guest_address(g_exposed_wing_planform), ef_guest_address(g_exposed_wing_box));
+	box_record_fill_10a0d4(ef_guest_address(g_full_wing_planform), ef_guest_address(g_full_wing_box));
+	double_pair(ef_guest_address(g_wing_planform));
+	double_pair(ef_guest_address(g_exposed_wing_planform));
+	double_pair(ef_guest_address(g_full_wing_planform));
+	box_record_fill_10a0d4(ef_guest_address(g_tailplane_planform), ef_guest_address(g_tailplane_box));
+	double_pair(ef_guest_address(g_tailplane_planform));
+	box_record_fill_10a0d4(ef_guest_address(g_fin_planform), ef_guest_address(g_fin_box));
+	double_pair(ef_guest_address(g_fin_planform));
+	interp_blend_10a164(ef_guest_address(&g_flap_chord_ratio), ef_guest_address(g_flap_stations), ef_guest_address(g_full_wing_box));
+	interp_blend_10a164(ef_guest_address(&g_elevator_chord_ratio), ef_guest_address(g_elevator_stations), ef_guest_address(g_tailplane_box));
+	interp_blend_10a164(ef_guest_address(&g_rudder_chord_ratio), ef_guest_address(g_rudder_stations), ef_guest_address(g_fin_box));
+	derive_coefficients_10a1c4(ef_guest_address(g_fuselage_measures), ef_guest_address(g_fuselage_size));
 }

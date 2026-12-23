@@ -1244,21 +1244,15 @@ addr	size	type	name	evidence	notes
 0x001841f8	46	const char[]	g_flight_debug_waypoint_format	40311 passes it to sprintf	waypoint row format
 0x00184228	33	const char[]	g_flight_debug_fuel_format	4038d passes it to sprintf	fuel diagnostics row format
 0x0018424c	33	const char[]	g_flight_debug_intercept_format	403f7 passes it to sprintf	intercept row format
-0x00432198	8	double	g_sink_height_now	109753 and 1098a9	current altitude temporarily substituted by sink warning
+0x00432198	8	double	g_target_speed	109753 and 1098a9	speed the autothrottle holds, metres per second
 0x00432218	8	double	g_ground_speed	109757 compares it	length of the world velocity
 0x00432800	8	double	g_left_engine_output	10970d tests its bits	left engine output, 0 when off
 0x00432810	8	double	g_right_engine_output	109725 tests its bits	right engine output, 0 when off
 0x004327c0	8	double	g_throttle_demand	1097a4 stores it	demanded engine spool
 0x004327f8	8	double	g_reheat_level	109774 tests its bits	reheat share of the thrust
 0x00433050	8	double	g_total_mass	1097aa loads it	mass of aircraft, fuel and stores
-0x00432a90	8	double	g_body_force	1097b6 divides it	first component of the total force in body axes
-0x00433991	1	uint8_t	g_sink_warning_active	1098bb tests and 1098d7 clears it	sink warning latch
-0x00195040	8	const double	g_sink_minimum_height_multiplier	109768 multiplies by 2.0	substitute when current height is below previous height
-0x00195048	8	const double	g_sink_height_factor_scale	109798 multiplies by 0.01	altitude difference contribution
-0x00195050	8	const double	g_sink_load_scale	1097b0 multiplies by 25.0	load divisor scale
-0x00195058	8	const double	g_sink_factor_minimum	1097ce compares it	minimum factor threshold
-0x00195060	8	const double	g_sink_hold_threshold	10980a scales it	remaining hold threshold per step
-0x00195068	8	const double	g_sink_hold_step	10989d adds it	hold countdown step
+0x00432a90	24	double[3]	g_body_force	1097b6 divides it	total force in body axes, gravity included
+0x00433991	1	uint8_t	g_model_airbrake_out	1098bb tests and 1098d7 clears it	airbrake switch of the flight model; adds drag
 0x0018d008	50	const char[]	g_window_layout_type_error	a5774 passes it to the error hook	diagnostic for a component without the window flag
 0x001a559d	1	uint8_t	g_ewr_overlay_mode	4c135 tests it and the map callback cycles it	off, circle, or stacked bars
 0x0004b190	20	const int16_t[]	g_ewr_overlay_half_widths	4c12e copies ten words	half-widths used by the bar overlay
@@ -1912,127 +1906,109 @@ addr	size	type	name	evidence	notes
 0x00432760	784	uint32_t[196]	g_model_power_seed	original model 4 initializer	engine and auxiliary state
 0x00432a70	568	uint32_t[142]	g_model_aero_seed	original model 4 initializer	force and moment coefficients
 0x00432f48	144	uint32_t[36]	g_model_profile_seed	original model 4 initializer	profile coefficients and reference scales
-0x00432ff8	32	uint32_t[8]	g_model_tail_profile_seed	original model 4 initializer	tail profile coefficients
+0x00432ff8	32	uint32_t[8]	g_rudder_stations	original model 4 initializer	span and chord of the rudder ends, four doubles
 0x00433040	72	uint32_t[18]	g_model_reference_seed	original model 4 initializer	aircraft geometry and mass reference parameters
-0x00433408	64	uint32_t[16]	g_model_tail_source_box	original model 4 initializer	tail geometry source box
-0x004334e0	64	uint32_t[16]	g_model_secondary_source_box	original model 4 initializer	secondary geometry source box
-0x00433768	64	uint32_t[16]	g_model_primary_source_box	original model 4 initializer	primary geometry source box
+0x00433408	64	uint32_t[16]	g_fin_box	original model 4 initializer	corners of the fin
+0x004334e0	64	uint32_t[16]	g_tailplane_box	original model 4 initializer	corners of the tailplane
+0x00433768	64	uint32_t[16]	g_wing_box	original model 4 initializer	corners of the wing
 0x0043397d	30	uint8_t[30]	g_model_mode_flags	original model 4 initializer	flight-mode and warning control bytes
 0x00432008	8	double	g_model_body_axis_bias	original model 4 initializer	initial model body-axis reference
-0x00432f28	8	double	g_model_primary_inertia	original model 4 initializer	reference inertia copied to 0x432f30
-0x00432cd8	8	double	g_model_secondary_inertia	original model 4 initializer	reference inertia copied to 0x432ce0
-0x00432d38	8	double	g_model_tertiary_inertia	original model 4 initializer	reference divisor for moment correction
+0x00432f28	8	double	g_empty_roll_inertia	original model 4 initializer	roll moment of inertia copied to g_roll_inertia
+0x00432cd8	8	double	g_empty_pitch_inertia	original model 4 initializer	pitch moment of inertia copied to g_pitch_inertia
+0x00432d38	8	double	g_yaw_inertia	original model 4 initializer	yaw moment of inertia
 0x001950f8	56	double[7]	g_model4_inertia_factors	original model 4 initializer	three square-root inputs and four scaling constants
-0x00433310	24	uint32_t[6]	g_model_trim_seed	original flight model initializers	saved trim speed and associated references
-0x00433361	24	uint32_t[6]	g_model_trim_geometry	original flight model initializers	saved trim geometry
-0x004333b2	24	uint32_t[6]	g_model_initial_reference	original flight model initializers	initial saved aircraft reference
+0x00433310	24	uint32_t[6]	g_nose_wheel_position	original flight model initializers	saved trim speed and associated references
+0x00433361	24	uint32_t[6]	g_left_wheel_position	original flight model initializers	saved trim geometry
+0x004333b2	24	uint32_t[6]	g_right_wheel_position	original flight model initializers	initial saved aircraft reference
 0x004ddee0	4	ef_addr32	g_model_contacts	original flight model initializers	pointer to five packed contact records
 0x004ddee4	1	uint8_t	g_model_contact_count	original flight model initializers	number of packed contact records
 0x00195130	56	double[7]	g_default_inertia_factors	original flight model initializers	default model inertia inputs and scaling constants
 0x001950e8	16	double[2]	g_model3_contact_reference	original flight model initializers	two model 3 contact spring reference positions
 0x00433979	1	uint8_t	g_approach_control_enabled	original control response 118b60	approach control enabled
-0x0019562c	8	const double	g_approach_minimum_command	original control response 118b60	approach minimum command
-0x004644c0	8	double	g_control_measured_command	original control response 118b60	control measured command
-0x004644b8	8	double	g_control_sample_angle	original control response 118b60	control sample angle
-0x00195634	8	const double	g_approach_angle_limit	original control response 118b60	approach angle limit
-0x0019564c	8	const double	g_approach_minimum_angle	original control response 118b60	approach minimum angle
 0x00432da0	8	double	g_air_density	original control response 118b60	air density at the current altitude
 0x00432278	8	double	g_airspeed_squared	original control response 118b60	sum of the squared air velocity components
-0x00433058	8	double	g_control_reference_area	original control response 118b60	control reference area
-0x0019563c	8	const double	g_control_speed_scale	original control response 118b60	control speed scale
-0x00195644	8	const double	g_control_load_scale	original control response 118b60	control load scale
+0x00433058	8	double	g_wing_area	original control response 118b60	wing area in square metres
 0x00432c40	8	double	g_lift_coefficient_max	original control response 118b60	upper limit of the lift coefficient
-0x004328c8	8	double	g_control_upper_force	original control response 118b60	control upper force
+0x004328c8	8	double	g_load_lift_max	original control response 118b60	lift coefficient at the upper load limit
 0x00433978	1	uint8_t	g_cancel_pitch_requested	original control response 118b60	cancel pitch requested
 0x00432170	8	double	g_control_cancel_speed	original control response 118b60	control cancel speed
-0x00195654	8	const double	g_control_cancel_speed_limit	original control response 118b60	control cancel speed limit
-0x00432940	8	double	g_control_pitch_command	original control response 118b60	control pitch command
-0x0019565c	8	const double	g_control_neutral_band	original control response 118b60	control neutral band
-0x00432298	8	double	g_control_pitch_angle	original control response 118b60	control pitch angle
-0x00195664	8	const double	g_control_pitch_capture_limit	original control response 118b60	control pitch capture limit
-0x00432890	8	double	g_control_roll_command	original control response 118b60	control roll command
-0x004321f8	8	double	g_control_roll_angle	original control response 118b60	control roll angle
-0x0019566c	8	const double	g_control_roll_capture_limit	original control response 118b60	control roll capture limit
-0x00195674	8	const double	g_control_roll_scale	original control response 118b60	control roll scale
+0x00432940	8	double	g_pitch_rate_demand	original control response 118b60	pitch rate asked for, radians per second
+0x00432298	8	double	g_pitch_angle	original control response 118b60	pitch angle in radians
+0x00432890	8	double	g_roll_rate_demand	original control response 118b60	roll rate asked for, radians per second
+0x004321f8	8	double	g_roll_angle	original control response 118b60	bank angle in radians
 0x00433975	1	uint8_t	g_cancel_roll_requested	original control response 118b60	cancel roll requested
-0x00432828	8	double	g_control_filtered_lift	original control response 118b60	control filtered lift
-0x004323b0	8	double	g_control_lift_command	original control response 118b60	control lift command
+0x00432828	8	double	g_flap	original control response 118b60	flap position 0..1, follows the demand; FLAP on the debug page
+0x004323b0	8	double	g_flap_demand	original control response 118b60	flap position asked for, 0..1
 0x004330d0	8	double	g_flight_control_time_step	original control response 118b60	flight control time step
-0x004328b8	8	double	g_control_filtered_warning	original control response 118b60	control filtered warning
-0x0043397c	1	uint8_t	g_control_height_limit_enabled	original control response 118b60	control height limit enabled
-0x00432468	8	double	g_control_height_limit	original control response 118b60	control height limit
-0x0043398a	1	uint8_t	g_control_below_height_limit	original control response 118b60	control below height limit
-0x0019567c	8	const double	g_control_minimum_speed	original control response 118b60	control minimum speed
+0x004328b8	8	double	g_airbrake_position	original control response 118b60	airbrake position 0..1, follows the switch
+0x0043397c	1	uint8_t	g_model_on_ground	original control response 118b60	the wheels carry the aircraft
+0x00432468	8	double	g_nose_steering_speed	original control response 118b60	ground speed below which the nose wheel steers
+0x0043398a	1	uint8_t	g_nose_steering_active	original control response 118b60	on the ground and slow enough for nose wheel steering
 0x00432200	8	double	g_airspeed	original control response 118b60	true airspeed, square root of g_airspeed_squared
-0x004328e8	8	double	g_control_saved_directional_demand	original control response 118b60	control saved directional demand
-0x00432998	8	double	g_control_directional_demand	original control response 118b60	control directional demand
-0x004328f0	8	double	g_control_saved_pitch_demand	original control response 118b60	control saved pitch demand
-0x00432990	8	double	g_control_pitch_demand	original control response 118b60	control pitch demand
-0x004328f8	8	double	g_control_saved_lateral_demand	original control response 118b60	control saved lateral demand
-0x00432948	8	double	g_control_lateral_demand	original control response 118b60	control lateral demand
-0x0043397f	1	uint8_t	g_control_dynamic_mode	original control response 118b60	control dynamic mode
-0x00433981	1	uint8_t	g_control_lift_enabled	original control response 118b60	control lift enabled
-0x00432c10	8	double	g_control_lift_gain	original control response 118b60	control lift gain
-0x00432818	8	double	g_control_lift_gain_scale	original control response 118b60	control lift gain scale
-0x00432ca0	8	double	g_control_lift_offset	original control response 118b60	control lift offset
+0x004328e8	8	double	g_roll_stick	original control response 118b60	roll stick input -1..1
+0x00432998	8	double	g_aileron	original control response 118b60	aileron position -1..1; AIL on the debug page
+0x004328f0	8	double	g_pitch_stick	original control response 118b60	pitch stick input -1..1
+0x00432990	8	double	g_elevator	original control response 118b60	elevator position -1..1; ELEV on the debug page
+0x004328f8	8	double	g_rudder_pedal	original control response 118b60	rudder pedal input -1..1
+0x00432948	8	double	g_rudder	original control response 118b60	rudder position -1..1; RUD on the debug page
+0x0043397f	1	uint8_t	g_fly_by_wire	original control response 118b60	the flight controls turn stick positions into rate demands
+0x00433981	1	uint8_t	g_automatic_flaps	original control response 118b60	the flight controls choose the flap position
+0x00432c10	8	double	g_lift_per_flap	original control response 118b60	lift coefficient per flap angle; CL FLAP
+0x00432818	8	double	g_full_flap_angle	original control response 118b60	flap angle at full extension, radians
+0x00432ca0	8	double	g_zero_alpha_lift	original control response 118b60	lift coefficient at zero angle of attack, flaps up
 0x00432c38	8	double	g_control_lift_response	original control response 118b60	control lift response
-0x00432cb0	8	double	g_control_measured_lift	original control response 118b60	control measured lift
-0x00432c68	8	double	g_control_target_lift	original control response 118b60	control target lift
+0x00432cb0	8	double	g_fbw_lift_per_alpha	original control response 118b60	lift curve slope the fly-by-wire control aims at
+0x00432c68	8	double	g_lift_per_alpha	original control response 118b60	lift curve slope; CLA
 0x00432c28	8	double	g_angle_of_attack	original control response 118b60	angle of attack in radians
-0x00195684	8	const double	g_control_height_lift_scale	original control response 118b60	control height lift scale
-0x00432b28	8	double	g_control_lateral_gain	original control response 118b60	control lateral gain
-0x00432908	8	double	g_control_lateral_response	original control response 118b60	control lateral response
-0x004328e0	8	double	g_control_directional_response	original control response 118b60	control directional response
-0x00432ab0	8	double	g_control_directional_gain	original control response 118b60	control directional gain
-0x00432c08	8	double	g_control_trim_gain	original control response 118b60	control trim gain
-0x00432968	8	double	g_control_trim_response	original control response 118b60	control trim response
-0x00433068	8	double	g_control_pitch_arm	original control response 118b60	control pitch arm
-0x00432980	8	double	g_control_pitch_moment	original control response 118b60	control pitch moment
-0x00432b20	8	double	g_control_lateral_base	original control response 118b60	control lateral base
-0x00432a40	8	double	g_control_lateral_reference	original control response 118b60	control lateral reference
+0x00432b28	8	double	g_yaw_per_rudder	original control response 118b60	yaw moment coefficient per rudder angle; CN RUD
+0x00432908	8	double	g_full_rudder_angle	original control response 118b60	rudder angle at full deflection, radians
+0x004328e0	8	double	g_full_aileron_angle	original control response 118b60	aileron angle at full deflection, radians
+0x00432ab0	8	double	g_roll_per_aileron	original control response 118b60	roll moment coefficient per aileron angle; CR A
+0x00432c08	8	double	g_pitch_per_elevator	original control response 118b60	pitch moment coefficient per elevator angle; CM E
+0x00432968	8	double	g_full_elevator_angle	original control response 118b60	elevator angle at full deflection, radians
+0x00433068	8	double	g_wing_chord	original control response 118b60	mean chord of the wing in metres
+0x00432b20	8	double	g_fbw_yaw_per_sideslip	original control response 118b60	yaw stiffness the fly-by-wire control aims at
+0x00432a40	8	double	g_yaw_per_sideslip	original control response 118b60	yaw moment coefficient per sideslip angle; CN B
 0x00432c48	8	double	g_sideslip_angle	original control response 118b60	sideslip angle in radians
-0x00432b40	8	double	g_control_lateral_derivative	original control response 118b60	control lateral derivative
-0x00432ac0	8	double	g_control_lateral_trim	original control response 118b60	control lateral trim
-0x00432348	8	double	g_control_yaw_rate	original control response 118b60	control yaw rate
-0x00433040	8	double	g_control_yaw_arm	original control response 118b60	control yaw arm
-0x00432b30	8	double	g_control_directional_derivative	original control response 118b60	control directional derivative
-0x00432ae8	8	double	g_control_cross_gain	original control response 118b60	control cross gain
-0x00432be0	8	double	g_control_cross_feedback	original control response 118b60	control cross feedback
-0x00432af0	8	double	g_control_directional_trim	original control response 118b60	control directional trim
-0x00432338	8	double	g_control_roll_rate	original control response 118b60	control roll rate
-0x00432c00	8	double	g_control_pitch_bias	original control response 118b60	control pitch bias
-0x00432b48	8	double	g_control_pitch_bias_copy	original control response 118b60	control pitch bias copy
-0x00432b78	8	double	g_control_pitch_feedback	original control response 118b60	control pitch feedback
-0x00432340	8	double	g_control_pitch_rate	original control response 118b60	control pitch rate
-0x00432b80	8	double	g_control_pitch_derivative	original control response 118b60	control pitch derivative
-0x00432ba8	8	double	g_control_trim_feedback	original control response 118b60	control trim feedback
-0x00432938	8	double	g_control_pitch_offset	original control response 118b60	control pitch offset
-0x004329c8	8	double	g_control_pitch_coupling	original control response 118b60	control pitch coupling
-0x00432880	8	double	g_control_lower_position	original control response 118b60	control lower position
-0x00432840	8	double	g_control_upper_position	original control response 118b60	control upper position
-0x00432c30	8	double	g_control_upper_offset	original control response 118b60	control upper offset
+0x00432b40	8	double	g_fbw_yaw_per_yaw_rate	original control response 118b60	yaw damping the fly-by-wire control aims at
+0x00432ac0	8	double	g_yaw_per_yaw_rate	original control response 118b60	yaw damping coefficient; CN R
+0x00432348	8	double	g_yaw_rate	original control response 118b60	body yaw rate, radians per second
+0x00433040	8	double	g_wing_span	original control response 118b60	wing span in metres
+0x00432b30	8	double	g_fbw_roll_per_roll_rate	original control response 118b60	roll damping the fly-by-wire control aims at
+0x00432ae8	8	double	g_roll_per_rudder	original control response 118b60	roll moment coefficient per rudder angle; CL RUD
+0x00432be0	8	double	g_roll_per_sideslip	original control response 118b60	roll moment coefficient per sideslip angle; CL B
+0x00432af0	8	double	g_roll_per_roll_rate	original control response 118b60	roll damping coefficient
+0x00432338	8	double	g_roll_rate	original control response 118b60	body roll rate, radians per second; start of the body rate vector
+0x00432c00	8	double	g_zero_alpha_pitch	original control response 118b60	pitch moment coefficient at zero angle of attack
+0x00432b48	8	double	g_fbw_zero_alpha_pitch	original control response 118b60	zero angle pitch moment the fly-by-wire control aims at
+0x00432b78	8	double	g_fbw_pitch_per_pitch_rate	original control response 118b60	pitch damping the fly-by-wire control aims at
+0x00432340	8	double	g_pitch_rate	original control response 118b60	body pitch rate, radians per second
+0x00432b80	8	double	g_pitch_per_pitch_rate	original control response 118b60	pitch damping coefficient; CM Q
+0x00432ba8	8	double	g_pitch_per_alpha	original control response 118b60	pitch moment coefficient per angle of attack; CMA
+0x00432938	8	double	g_elevator_offset	original control response 118b60	elevator position that balances the aircraft
+0x00432880	8	double	g_load_factor_min	original control response 118b60	lower load factor limit in g
+0x00432840	8	double	g_load_factor_max	original control response 118b60	upper load factor limit in g
+0x00432c30	8	double	g_slat_lift	original control response 118b60	extra maximum lift coefficient of the leading edge flap
 0x00432ca8	8	double	g_lift_coefficient_min	original control response 118b60	lower limit of the lift coefficient
-0x00432858	8	double	g_control_lower_force	original control response 118b60	control lower force
-0x00432838	8	double	g_control_lower_pitch_limit	original control response 118b60	control lower pitch limit
-0x00432888	8	double	g_control_upper_pitch_limit	original control response 118b60	control upper pitch limit
-0x00432318	8	double	g_control_roll_scale_input	original control response 118b60	control roll scale input
-0x00432830	8	double	g_control_roll_response	original control response 118b60	control roll response
-0x00432820	8	double	g_control_yaw_response	original control response 118b60	control yaw response
-0x004322c0	8	double	g_control_yaw_input	original control response 118b60	control yaw input
-0x004328c0	8	double	g_control_upper_position_error	original control response 118b60	control upper position error
-0x00432848	8	double	g_control_lower_position_error	original control response 118b60	control lower position error
-0x00432878	8	double	g_control_roll_reference	original control response 118b60	control roll reference
-0x004322e0	8	double	g_control_fixed_pitch	original control response 118b60	control fixed pitch
-0x00432970	8	double	g_control_fixed_pitch_bias	original control response 118b60	control fixed pitch bias
-0x00432cc0	8	double	g_control_force_reference	original control response 118b60	control force reference
+0x00432858	8	double	g_load_lift_min	original control response 118b60	lift coefficient at the lower load limit
+0x00432838	8	double	g_elevator_limit_down	original control response 118b60	elevator position for the lower load limit
+0x00432888	8	double	g_elevator_limit_up	original control response 118b60	elevator position for the upper load limit
+0x00432318	8	double	g_max_roll_rate	original control response 118b60	roll rate at full stick, model constant
+0x00432830	8	double	g_aileron_limit	original control response 118b60	aileron position at full stick; AMAX on the debug page
+0x00432820	8	double	g_rudder_limit	original control response 118b60	rudder position at full pedal
+0x004322c0	8	double	g_max_sideslip	original control response 118b60	sideslip angle at full pedal, model constant
+0x004328c0	8	double	g_pitch_rate_max	original control response 118b60	pitch rate at the upper load limit; PITCH RATE MAX
+0x00432848	8	double	g_pitch_rate_min	original control response 118b60	pitch rate at the lower load limit
+0x00432878	8	double	g_roll_rate_limit	original control response 118b60	roll rate at full stick
+0x004322e0	8	double	g_elevator_trim	original control response 118b60	elevator trim from the inputs; TRIM on the debug page
+0x00432970	8	double	g_pilot_elevator	original control response 118b60	elevator position from the stick
+0x00432cc0	8	double	g_flap_zero_alpha_lift	original control response 118b60	lift coefficient at zero angle of attack with the present flaps
 0x00433983	1	uint8_t	g_control_attitude_held	original control response 118b60	control attitude held
 0x0043397e	1	uint8_t	g_control_previous_dynamic_mode	original control response 118b60	control previous dynamic mode
-0x0019568c	8	const double	g_control_minimum_demand	original control response 118b60	control minimum demand
-0x0043397d	1	uint8_t	g_control_sink_check	original control response 118b60	control sink check
+0x0043397d	1	uint8_t	g_mach_limit_enabled	original control response 118b60	the airbrake holds the aircraft below the Mach limit
 0x00432ad8	8	double	g_mach_number	original control response 118b60	airspeed over speed of sound
-0x00432358	8	double	g_control_sink_angle	original control response 118b60	control sink angle
+0x00432358	8	double	g_mach_limit	original control response 118b60	highest Mach number
 0x00432d98	8	double	g_speed_of_sound	original control response 118b60	speed of sound at the current altitude
-0x00195694	8	const double	g_control_sink_height_scale	original control response 118b60	control sink height scale
 0x000b46c0	48	const double[6]	g_cap_orbit_shape_x	original CAP route b5fe8	CAP orbit longitudinal shape
 0x000b46f0	48	const double[6]	g_cap_orbit_shape_y	original CAP route b5fe8	CAP orbit lateral shape
 0x0041f390	2	int16_t	g_cap_orbit_sector	original CAP route b5fe8	sector for CAP orbit rotation and offsets
@@ -2117,43 +2093,24 @@ addr	size	type	name	evidence	notes
 0x001802d0	8	const char[8]	g_kots_weapons_page	original KOTS campaign writer	weapons page
 0x00433976	1	uint8_t	g_approach_mode	original approach assist 11fd90	approach mode
 0x004321b0	24	double[3]	g_approach_target_position	original approach assist 11fd90	approach target position
-0x00432320	24	double[3]	g_approach_aircraft_position	original approach assist 11fd90	approach aircraft position
+0x00432320	24	double[3]	g_flight_position	original approach assist 11fd90	world position of the aircraft in metres, z down
 0x00432040	8	double	g_approach_distance	original approach assist 11fd90	approach distance
-0x001959f8	8	const double	g_approach_distance_scale	original approach assist 11fd90	approach distance scale
 0x004321a8	8	double	g_approach_bearing	original approach assist 11fd90	approach bearing
 0x004321d8	8	double	g_approach_reference_height	original approach assist 11fd90	approach reference height
-0x00195a00	8	const double	g_approach_altitude_range	original approach assist 11fd90	approach altitude range
 0x00432228	8	double	g_approach_altitude_angle	original approach assist 11fd90	approach altitude angle
-0x00195a08	8	const double	g_approach_pitch_range	original approach assist 11fd90	approach pitch range
-0x00195a10	8	const double	g_approach_pitch_upper_bound	original approach assist 11fd90	approach pitch upper bound
-0x00195a18	8	const double	g_approach_pitch_lower_bound	original approach assist 11fd90	approach pitch lower bound
-0x00195a20	8	const double	g_approach_minimum_ratio	original approach assist 11fd90	approach minimum ratio
-0x004322b8	8	double	g_approach_vertical_speed	original approach assist 11fd90	approach vertical speed
 0x00432168	8	double	g_approach_flight_path_angle	original approach assist 11fd90	approach flight path angle
-0x00195a28	8	const double	g_approach_weight_scale	original approach assist 11fd90	approach weight scale
-0x00195a30	8	const double	g_approach_gravity	original approach assist 11fd90	approach gravity
-0x00195a38	8	const double	g_approach_bank_scale	original approach assist 11fd90	approach bank scale
-0x00432248	8	double	g_approach_heading	original approach assist 11fd90	approach heading
-0x00195a40	8	const double	g_approach_gain	original approach assist 11fd90	approach gain
+0x00432248	8	double	g_approach_heading_angle	original approach assist 11fd90	heading copied for the autopilot
 0x00432180	8	double	g_approach_minimum_pitch	original approach assist 11fd90	approach minimum pitch
 0x004330b8	8	double	g_approach_horizontal_range	original approach assist 11fd90	approach horizontal range
 0x00432048	8	double	g_approach_pitch_output	original approach assist 11fd90	approach pitch output
 0x00432160	8	double	g_approach_bank_error	original approach assist 11fd90	approach bank error
 0x00432058	8	double	g_approach_roll_output	original approach assist 11fd90	approach roll output
-0x00195a48	8	const double	g_approach_roll_unit	original approach assist 11fd90	approach roll unit
-0x00195a50	8	const double	g_approach_roll_small_gain	original approach assist 11fd90	approach roll small gain
-0x00195a58	8	const double	g_approach_roll_large_gain	original approach assist 11fd90	approach roll large gain
-0x00195a60	8	const double	g_approach_roll_offset	original approach assist 11fd90	approach roll offset
-0x00195a68	8	const double	g_approach_release_height	original approach assist 11fd90	approach release height
-0x00195a70	8	const double	g_approach_release_roll	original approach assist 11fd90	approach release roll
-0x00195a78	8	const double	g_approach_release_rate	original approach assist 11fd90	approach release rate
-0x00195a80	8	const double	g_approach_release_pitch_rate	original approach assist 11fd90	approach release pitch rate
 0x001f7000	8	double	g_target_route_range	original 6f758 ASM	Direct range to the target flight point
 0x001f7088	8	double	g_ai_height_target	original 6f758 ASM	height the current object flies to, negative is up
 0x001f6fa8	8	double	g_target_route_course_bias	original 6f758 ASM	Heading bias for target flight
 0x004322c8	24	double[3]	g_air_velocity	original 11c584 ASM	velocity relative to the air in body axes
-0x00433070	24	double[3]	g_contact_body_origin	original 11c584 ASM	Body reference origin for the contact arm
-0x00432c80	8	double	g_contact_profile_mix	original 11c584 ASM	Contact profile mix output
+0x00433070	24	double[3]	g_center_of_gravity	original 11c584 ASM	centre of gravity in body axes; CG on the debug page
+0x00432c80	8	double	g_lift_per_alpha_rate	original 11c584 ASM	lift coefficient per rate of the angle of attack; CLADOT
 0x001959d4	8	double	g_contact_density_scale	original 11c584 ASM	Scale applied to contact force density
 0x0018ea94	38	char[]	g_mission_path_alloc_error	original b8510 ASM	Waypoint allocation diagnostic
 0x0018eabc	38	char[]	g_mission_group_alloc_error	original b8510 ASM	Waypoint allocation diagnostic
@@ -3023,3 +2980,163 @@ addr	size	type	name	evidence	notes
 0x00485fb0	4	int32_t	g_arc_depth	0xfe380, 0xfe49c	Subdivision depth left while an arc is drawn
 0x004dd634	4	uint32_t	g_ail_trace_mode	0x101c54, 0x101ba8	1 writes a formatted line for each AIL call
 0x0015ffda	36	int32_t[9]	g_view_rotation_q15	0x69680, 0x83424, 0xe7f60	Rotation of the viewer in Q15, three rows of three; built from the double matrix at 0x1590c0
+0x00432028	24	double[3]	g_wind_velocity	0xe70fc, 0xe78b4, 0xe6990	wind in world axes, metres per second
+0x00432190	8	double	g_steep_precession_rate	0xd6090	rate of g_steep_precession_angle
+0x004321a0	8	double	g_steep_tilt_rate	0xd6090	rate of g_steep_tilt_angle
+0x004321e0	8	double	g_steep_spin_rate	0xd6090	rate of g_steep_spin_angle
+0x004321f0	8	double	g_steep_spin_angle	0xd6090, 0xe9dcc	last of the three angles used while the nose is steep
+0x00432208	8	double	g_track_angle	0xe6990	direction of the horizontal velocity, radians
+0x00432210	8	double	g_equivalent_airspeed	0xe6990	airspeed at sea level density with the same dynamic pressure
+0x00432220	8	double	g_steep_precession_angle	0xd6090, 0xe9dcc	first of the three angles used while the nose is steep
+0x00432230	8	double	g_heading_angle	0xd6090, 0xe740c, flight_save.c	heading in radians
+0x00432238	8	double	g_horizontal_speed	0xe6990	length of the horizontal velocity
+0x00432240	8	double	g_ground_height	flight_inputs.c, 0xe740c, ground_forces.c	height of the ground below the aircraft, z down
+0x00432250	8	double	g_pitch_angle_rate	0xd6090	rate of the pitch angle
+0x00432268	8	double	g_pilot_roll_arm	0x1098f0	arm of the roll rate term in the normal load
+0x00432270	8	double	g_altitude_km	0x119be0, 0xe6990, 0xe6c54	altitude in kilometres, not below 0
+0x00432280	8	double	g_heading_angle_rate	0xd6090	rate of the heading
+0x00432288	8	double	g_steep_tilt_angle	0xd6090, 0xe9dcc	angle between the body z axis and the vertical
+0x00432290	8	double	g_roll_angle_copy	0xe6990	roll angle at the start of the step
+0x004322a0	8	double	g_roll_angle_rate	0xd6090	rate of the roll angle
+0x004322a8	24	double[3]	g_flight_velocity	0xd6090, 0xe740c, flight_save.c	velocity in world axes, metres per second, z down
+0x004322e8	24	double[3]	g_body_velocity	0xe6990, 0x11a5c0, 0x119f88	velocity over the ground in body axes
+0x00432350	8	double	g_cable_stretch_z	ground_forces.c	z of the hook from the anchor
+0x00432360	24	double[3]	g_world_acceleration	0xd6090, 0xe76c8, 0x109a80	g_world_force over the mass
+0x00432378	24	double[3]	g_body_acceleration	flight_save.c, flight_step.c, 0x109a80	g_body_force over the mass
+0x00432390	8	double	g_stall_alpha	0xe6e58	angle of attack at the maximum lift coefficient
+0x00432398	8	double	g_roll_acceleration	0xd6090, 0xe76c8, 0x109a80	roll moment over the inertia
+0x004323a0	8	double	g_pitch_acceleration	0xd6090, 0x109a80, 0x109b20	pitch moment over the inertia
+0x004323a8	8	double	g_yaw_acceleration	0xd6090, 0x109a80, 0x109b20	yaw moment over the inertia
+0x004323b8	24	double[3]	g_cable_body_pull	ground_forces.c	pull of the cable in body axes
+0x004323d0	8	double	g_nose_wheel_angle_max	0x10944c	full steering angle of the nose wheel
+0x004323d8	24	double[3]	g_cable_anchor	ground_forces.c	world position where the hook caught the cable
+0x004323f0	8	double	g_cable_length	ground_forces.c	distance of the hook from the anchor
+0x00432400	24	double[3]	g_hook_world_offset	ground_forces.c	arrestor hook from the aircraft in world axes
+0x00432420	16	double[2]	g_cable_stretch	ground_forces.c	x and y of the hook from the anchor
+0x00432438	24	double[3]	g_hook_position	ground_forces.c	arrestor hook in body axes
+0x00432460	8	double	g_nose_wheel_angle	flight_save.c, 0x11a6e4, 0x10944c	steering angle of the nose wheel
+0x00432480	8	double	g_cable_stiffness	ground_forces.c	pull of the cable per speed
+0x00432488	24	double[3]	g_cable_moment	ground_forces.c	moment of the cable pull
+0x004324a0	24	double[3]	g_cable_pull	ground_forces.c	pull of the cable in world axes
+0x004324d0	24	double[3]	g_wheel_springs	0xe740c, 0x119f88	spring rate of each strut
+0x004324f8	8	double	g_wheel_side_force	0x119f88	force across the wheel
+0x00432530	24	double[3]	g_wheel_dampers	0x119f88	damper rate of each strut
+0x00432568	8	double	g_model_left_brake	flight_inputs.c, 0x11a6e4	left wheel brake from the inputs
+0x00432590	8	double	g_model_right_brake	flight_inputs.c, 0x11a6e4	right wheel brake from the inputs
+0x00432598	8	double	g_wheel_damper	wheel_force.c, 0x119f88	damper rate of the wheel being worked on
+0x004325a0	8	double	g_wheel_spring	wheel_force.c, 0x119f88	spring rate of the wheel being worked on
+0x00432660	24	double[3]	g_wheel_world_point	0x119f88	wheel position in world axes
+0x00432678	24	double[3]	g_wheel_body_point	0x119f88	wheel position in body axes
+0x00432698	8	double	g_wet_friction_factor	0xe78b4, 0x119f88	friction share left on a wet runway
+0x004326a8	8	double	g_wheel_grip	0x119f88	friction coefficient along the wheel
+0x004326d8	8	double	g_wheel_side_grip	0x119f88	friction coefficient across the wheel
+0x004326e8	8	double	g_wheel_ground_height	0x119f88	ground height below the wheel
+0x00432708	24	double[3]	g_wheel_world_velocity	0x119f88	wheel velocity in world axes
+0x00432728	24	double[3]	g_wheel_body_velocity	0x119f88	wheel velocity in body axes
+0x00432748	8	double	g_wheel_depth	0x11a5c0, wheel_force.c, 0x119f88	depth of the wheel or contact point in the ground
+0x00432758	8	double	g_wheel_sink_speed	wheel_force.c, 0x119f88	downward speed of the wheel
+0x00432760	8	double	g_wheel_friction	0x119f88	friction coefficient of the braked wheels
+0x00432768	8	double	g_left_nozzle_angle	0x119be0	left thrust vector angle
+0x00432770	8	double	g_dry_thrust	0x119be0, 0x3f370, 0xe6d78	full thrust without reheat at sea level
+0x00432778	24	double[3]	g_engine_position	0x119be0	engine arm in body axes: along, across, vertical
+0x00432798	8	double	g_propeller_power	0x119be0	engine power of the propeller model
+0x004327a0	8	double	g_thrust	0x119be0, 0x3efa8, 0x3f370	thrust in newtons
+0x004327a8	8	double	g_thrust_ceiling_km	0x119be0	altitude without thrust, kilometres
+0x004327b0	8	double	g_propeller_efficiency	0x119be0	share of the power turned into thrust
+0x004327b8	8	double	g_reheat_thrust	0x119be0, 0x3f370, 0xe6d78	added thrust at full reheat
+0x004327c8	8	double	g_propeller_power_max	0x119be0	full engine power of the propeller model
+0x004327d0	8	double	g_thrust_altitude_exponent	0x119be0	exponent of the thrust loss with altitude
+0x004327d8	8	double	g_dry_fuel_rate	0xe6d78	fuel flow per thrust without reheat
+0x004327e0	8	double	g_engine_spool	0x119be0, 0xe740c, flight_save.c	engine speed, follows the throttle demand
+0x004327e8	8	double	g_fuel_flow	flight_save.c, 0xe6d78	fuel used per second
+0x004327f0	8	double	g_right_nozzle_angle	0x119be0	right thrust vector angle
+0x00432808	8	double	g_reheat_fuel_rate	0xe6d78	fuel flow per reheat thrust
+0x00432850	8	double	g_slat_position	0x3f370, 0x1196c8	leading edge flap 0..1; LE FLAP
+0x00432898	8	double	g_drag_chute_area	0x119844	area of the drag chute
+0x004328d0	8	double	g_full_slat	0x1196c8	share of g_slat_lift at full extension
+0x00432900	8	double	g_pilot_rudder	0x3f370, 0xe740c, 0x10944c	rudder position from the pedals; PL RD
+0x00432910	24	double[3]	g_aero_moment	0x11c350, 0x11c20c, 0x1098f0	aerodynamic moment
+0x00432928	8	double	g_pilot_aileron	0x3f370, 0xe740c	aileron position from the stick; PL AIL
+0x00432950	24	double[3]	g_aero_force	0x11c350, 0x11c20c, 0x1098f0	aerodynamic force in body axes
+0x00432978	24	double[3]	g_thrust_moment	0x119be0, 0x1098f0	engine moment
+0x004329a0	24	double[3]	g_thrust_force	0x119be0, 0x1098f0, 0x119f88	engine force in body axes
+0x004329c0	24	double[3]	g_ground_moment	0x1098f0, ground_forces.c, 0x11a6e4	moment of the ground and the arrestor cable
+0x004329f8	24	double[3]	g_external_moment	flight_inputs.c, 0x1098f0, 0xe76c8	moment from hits and recoil taken from the inputs
+0x00432a28	24	double[3]	g_ground_force	0x1098f0, ground_forces.c, 0x11a6e4	force of the ground and the arrestor cable in body axes
+0x00432a48	8	double	g_yaw_moment_coefficient	0x3f370, 0x119a54	CN on the debug page
+0x00432a50	24	double[3]	g_external_force	flight_inputs.c, 0x1098f0, 0xe76c8	force from hits and recoil taken from the inputs
+0x00432a70	8	double	g_side_force_coefficient	0x3f370, 0x1198ec	CY on the debug page
+0x00432a78	24	double[3]	g_world_force	0x1098f0, ground_forces.c, 0x109a80	total force in world axes
+0x00432ab8	8	double	g_drag_force	0x3efa8, 0x3f370, 0x119844	drag in newtons
+0x00432ac8	8	double	g_side_per_sideslip	0x10a220, 0x3f370, 0x1198ec	side force coefficient per sideslip angle; CY B
+0x00432ad0	8	double	g_lift_force	0x3efa8, 0x1196c8, 0x119acc	lift in newtons
+0x00432ae0	8	double	g_side_per_rudder	0x10a220, 0x1198ec	side force coefficient per rudder angle
+0x00432af8	8	double	g_pitch_moment	0x119938	aerodynamic pitch moment
+0x00432b00	8	double	g_roll_moment	0x1199c8	aerodynamic roll moment
+0x00432b08	24	double[3]	g_body_moment	0x1098f0, 0x109a80	total moment in body axes
+0x00432b38	8	double	g_side_force	0x1198ec	side force in newtons
+0x00432b50	8	double	g_pitch_moment_coefficient	0x119938	pitch moment coefficient times the speed
+0x00432b58	8	double	g_roll_moment_coefficient	0x1199c8	roll moment coefficient times the speed
+0x00432b68	8	double	g_airbrake_drag	0x119844	drag coefficient of the airbrake
+0x00432bb0	8	double	g_wave_drag_max	0xe6e58	full wave drag coefficient
+0x00432bb8	8	double	g_wave_drag_start_mach	0xe6e58	Mach number where the wave drag begins
+0x00432bc0	8	double	g_wave_drag_full_mach	0xe6e58	Mach number of the full wave drag
+0x00432bc8	8	double	g_induced_drag_factor	0x10a220, 0x3f370, 0x119844	drag coefficient per squared lift coefficient; CDCL2
+0x00432bd0	8	double	g_subsonic_drag	0xe6e58	zero lift drag coefficient below the wave drag
+0x00432bd8	8	double	g_wave_drag	0xe6e58	wave drag at the present Mach number
+0x00432be8	8	double	g_fbw_pitch_per_alpha	0xe6e58	pitch stiffness the fly-by-wire control aims at
+0x00432bf8	8	double	g_gear_drag	0x119844	drag coefficient of the landing gear
+0x00432c18	8	double	g_lift_coefficient	0x10a220, 0x3efa8, 0x3f370	total lift coefficient; CL
+0x00432c20	8	double	g_clean_lift_coefficient_max	0xe6e58, 0x1196c8	maximum lift coefficient, flaps up
+0x00432c60	8	double	g_zero_lift_drag	0xe6e58, 0x10a220, 0x3f370	drag coefficient without lift; CD0
+0x00432c70	8	double	g_wing_lift_coefficient	0x1196c8	lift coefficient of the wing, limited at the stall
+0x00432c78	8	double	g_elevator_lift_coefficient	0x1196c8	lift coefficient of the elevator
+0x00432c88	8	double	g_lift_max_per_flap	0xe6e58, 0x1196c8	maximum lift coefficient per flap angle
+0x00432c90	8	double	g_alpha_rate	0x3f370, flight_step.c, 0xe6990	rate of the angle of attack
+0x00432cb8	8	double	g_store_drag	flight_inputs.c, 0x119844	drag coefficient of the stores
+0x00432cc8	8	double	g_model_drag_coefficient	0x3f370, 0x119844	CD on the debug page
+0x00432cd0	8	double	g_lift_per_elevator	0x1196c8	lift coefficient per elevator angle
+0x00432ce0	8	double	g_pitch_inertia	0xe78b4, 0x109a80, 0x109b20	pitch moment of inertia
+0x00432ce8	80	double[10]	g_full_wing_planform	0x109ec0	planform of g_full_wing_box
+0x00432d40	80	double[10]	g_exposed_wing_planform	0x109ec0	planform of g_exposed_wing_box
+0x00432da8	8	double	g_sea_level_density	0xe6e58, 0x119be0, 0xe4340	1.225 kg per cubic metre
+0x00432db0	8	double	g_air_pressure	0xe6c54	air pressure in kilopascals
+0x00432db8	8	double	g_sea_level_pressure	0xe6c54	pressure at sea level density and the present temperature
+0x00432dc0	8	double	g_air_temperature	0xe6c54	air temperature in kelvin
+0x00432dc8	8	double	g_temperature_lapse_rate	0xe7850, 0xe6c54	0.0065 K per metre
+0x00432dd0	8	double	g_tropopause_height	0xe7850, 0xe6c54	11000 metres
+0x00432dd8	8	double	g_sea_level_temperature	0xe7850, 0xe6c54	288.15 K
+0x00432de0	8	double	g_flap_chord_ratio	0x109ec0, 0x10a220	chord share of the flaps and ailerons
+0x00432de8	40	double[5]	g_fuselage_measures	0x109ec0, 0x10a220	diameter, cross section, volume, surface and slenderness
+0x00432e10	8	double	g_elevator_chord_ratio	0x109ec0, 0x10a220	chord share of the elevator
+0x00432e18	80	double[10]	g_fin_planform	0x109ec0, 0x10a220	area, span, chord and angles of the fin
+0x00432e68	8	double	g_rudder_chord_ratio	0x109ec0, 0x10a220	chord share of the rudder
+0x00432e70	80	double[10]	g_tailplane_planform	0x109ec0, 0x10a220	area, span, chord and angles of the tailplane
+0x00432ec0	80	double[10]	g_wing_planform	0x109ec0, 0x10a220	area, span, chord and angles of the wing
+0x00432f30	8	double	g_roll_inertia	0xe6e58, 0xe78b4, 0x109a80	roll moment of inertia
+0x00432f50	8	double	g_store_mass	flight_inputs.c, 0xe740c, 0xe6990	mass of the stores in kilograms
+0x00432f58	8	double	g_fuel_mass	flight_inputs.c, 0xe78b4, 0xe740c	fuel on board in kilograms
+0x00432f60	32	double[4]	g_flap_stations	0x109ec0, 0x10a220	span and chord of the flap ends
+0x00432fa0	24	double[3]	g_fuselage_size	0x109ec0, 0x3f370	two lengths and the radius of the fuselage
+0x00432fb8	32	double[4]	g_elevator_stations	0x109ec0, 0x10a220	span and chord of the elevator ends
+0x00433048	8	double	g_empty_mass	0xe740c, 0xe6990	mass of the empty aircraft in kilograms
+0x00433060	8	double	g_fuel_capacity	0xe78b4	full fuel mass in kilograms
+0x00433088	72	double[9]	g_axis_swap_matrix	0xe78b4	swaps x and z
+0x004335b8	64	double[8]	g_full_wing_box	0x109ec0	wing corners extended to the centre line
+0x00433690	64	double[8]	g_exposed_wing_box	0x109ec0	wing corners measured from the root
+0x00433980	1	uint8_t	g_slats_enabled	lift_coefficient.c, 0x1196c8	the leading edge flap raises the maximum lift
+0x00433986	1	uint8_t	g_arrestor_cable_present	flight_inputs.c, flight_save.c, ground_forces.c	an arrestor cable is in reach
+0x00433987	1	uint8_t	g_arrestor_hook_down	flight_inputs.c, flight_save.c, ground_forces.c	the hook is down
+0x00433989	1	uint8_t	g_arrestor_state	ground_forces.c	0 free, 1 caught, 2 braking
+0x0043398c	1	uint8_t	g_model_gear_down	flight_save.c, ground_forces.c, 0x11a6e4	landing gear down in the flight model
+0x0043398d	1	uint8_t	g_thrust_vectoring	0x119be0	the nozzles turn the thrust
+0x0043398f	1	uint8_t	g_engine_type	0x119be0	1 jet, 2 propeller
+0x00433990	1	uint8_t	g_reheat_available	0x119be0	the engine has reheat
+0x00433993	1	uint8_t	g_airbrake_fitted	flight_save.c, 0x10958c	the aircraft has an airbrake
+0x00433994	1	uint8_t	g_model_drag_chute_fitted	flight_save.c	the aircraft has a drag chute
+0x00433995	1	uint8_t	g_model_drag_chute_open	flight_inputs.c, flight_save.c	the drag chute is out
+0x00433996	1	uint8_t	g_lift_limited	0x3f370, 0x1196c8	the lift coefficient reached its limit
+0x0043399e	1	uint8_t	g_flight_model_kind	0xe6e58, 0xe5114, 0xe516c	3 and 4 have their own geometry, 2 the default
+0x00464480	72	double[3][3]	g_attitude_matrix	0xe740c, 0xe4340, 0xe6990	body to world rotation, rows are world axes; the last is down in body axes
+0x0043399a	1	uint8_t	g_model_geometry_changed	0xe6e58	recompute planforms and coefficients
+0x004325a8	72	double[3][3]	g_body_contact_points	0x11a6e4	three points of the airframe that touch the ground, body axes

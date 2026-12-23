@@ -9,12 +9,14 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define SAVED_RATES 0x004332d2u     /* 3 doubles */
-#define SAVED_ACCEL_SCALE 0x004332eau
+#define SAVED_POSITION 0x004332d2u     /* 3 doubles */
+#define SAVED_SPEED 0x004332eau
 #define SAVED_ANGLES 0x004332f2u    /* 3 doubles */
-#define SAVED_TRIM_SPEED 0x00433310u
-#define GRAVITY 0x00190c2cu
-#define HALF 0x00190c34u
+/* Wheel positions in body axes: x along, z down. */
+#define WHEEL_X(wheel) EF_F64(ef_guest_address(wheel))
+#define WHEEL_Z(wheel) EF_F64(ef_guest_address(wheel) + 16u)
+#define GRAVITY 9.81
+#define HALF 0.5
 
 static void copy_double(ef_addr32 dst, ef_addr32 src)
 {
@@ -22,81 +24,75 @@ static void copy_double(ef_addr32 dst, ef_addr32 src)
     EF_U32(dst + 4u) = EF_U32(src + 4u);
 }
 
-static void set_double(ef_addr32 dst, uint32_t high)
-{
-    EF_U32(dst) = 0u;
-    EF_U32(dst + 4u) = high;
-}
-
 /* 0x000e740c, 698 bytes. Restore the flight model: select the model
  * (0x43330b; 3 and 4 have their own geometry setup, others use 0x10c1b0),
- * copy the saved body rates and attitude angles, refresh the mode, scale
- * the accelerations by the saved factor and, for a start on the ground, solve
- * the third rate from the weight and trim speed. The remaining rates and
+ * copy the saved position and attitude angles, rebuild the attitude, fly
+ * along the nose with the saved speed and, for a start on the ground, set
+ * the height at which the struts carry the weight. The remaining rates and
  * the control and damping state are reset. */
 void restore_flight_state_e740c(void)
 {
     double weight;
-    double speed;
+    double nose_x;
     double inverse;
-    double lift;
-    double residual;
-    double drag;
-    double negated;
+    double main_load;
+    double nose_height;
+    double main_height;
+    double main_x;
 
     g_flight_restore_pending = 0u;
-    EF_U8(0x0043399eu) = g_saved_flight_model;
+    g_flight_model_kind = g_saved_flight_model;
     if (g_saved_flight_model == 3u)
         initialize_flight_model3_10a580();
     else if (g_saved_flight_model == 4u)
         initialize_flight_model4_10b4e0();
     else
         initialize_default_flight_geometry_10c1b0();
-    copy_double(0x00432320u, SAVED_RATES);
-    copy_double(0x00432328u, SAVED_RATES + 8u);
+    copy_double(ef_guest_address(g_flight_position), SAVED_POSITION);
+    copy_double(ef_guest_address(&g_flight_position[1]), SAVED_POSITION + 8u);
     g_flight_attitude_mode = 0u;
-    copy_double(0x00432330u, SAVED_RATES + 16u);
-    copy_double(0x00432230u, SAVED_ANGLES);
-    copy_double(0x00432298u, SAVED_ANGLES + 8u);
-    copy_double(0x004321f8u, SAVED_ANGLES + 16u);
+    copy_double(ef_guest_address(&g_flight_position[2]), SAVED_POSITION + 16u);
+    copy_double(ef_guest_address(&g_heading_angle), SAVED_ANGLES);
+    copy_double(ef_guest_address(&g_pitch_angle), SAVED_ANGLES + 8u);
+    copy_double(ef_guest_address(&g_roll_angle), SAVED_ANGLES + 16u);
     update_mode_e9c00();
-    EF_F64(0x004322a8u) = EF_F64(0x00464480u) * EF_F64(SAVED_ACCEL_SCALE);
-    EF_F64(0x004322b0u) = EF_F64(0x00464498u) * EF_F64(SAVED_ACCEL_SCALE);
-    g_approach_vertical_speed = EF_F64(0x004644b0u) * EF_F64(SAVED_ACCEL_SCALE);
+    g_flight_velocity[0] = g_attitude_matrix[0][0] * EF_F64(SAVED_SPEED);
+    g_flight_velocity[1] = g_attitude_matrix[1][0] * EF_F64(SAVED_SPEED);
+    g_flight_velocity[2] = g_attitude_matrix[2][0] * EF_F64(SAVED_SPEED);
     if (g_saved_on_ground != 0u) {
-        speed = EF_F64(SAVED_TRIM_SPEED);
-        negated = -EF_F64(0x00433361u);
-        weight = (EF_F64(0x00433048u) + EF_F64(0x00432f58u) + EF_F64(0x00432f50u)) * EF_F64(GRAVITY);
-        inverse = 1.0 / (speed + negated);
-        lift = weight * speed * inverse;
-        drag = EF_F64(0x00433371u) - lift / EF_F64(0x004324d8u) * EF_F64(HALF);
-        residual = EF_F64(0x00433320u) - (weight - lift) / EF_F64(0x004324d0u);
-        g_approach_aircraft_position[2] = EF_F64(0x00432240u) - (drag + negated * ((residual - drag) * inverse));
-        g_model_mode_flags[15] = 1u;
+        nose_x = WHEEL_X(g_nose_wheel_position);
+        main_x = -WHEEL_X(g_left_wheel_position);
+        weight = (g_empty_mass + g_fuel_mass + g_store_mass) * GRAVITY;
+        inverse = 1.0 / (nose_x + main_x);
+        main_load = weight * nose_x * inverse;
+        main_height = WHEEL_Z(g_left_wheel_position) - main_load / g_wheel_springs[1] * HALF;
+        nose_height = WHEEL_Z(g_nose_wheel_position) - (weight - main_load) / g_wheel_springs[0];
+        g_flight_position[2] = g_ground_height - (main_height + main_x * ((nose_height - main_height) * inverse));
+        g_model_gear_down = 1u;
     }
-    set_double(0x00432338u, 0u);
-    set_double(0x00432340u, 0u);
-    set_double(0x00432348u, 0u);
-    if (g_control_height_limit_enabled != 0u)
-        set_double(0x004327e0u, 0u);
-    copy_double(0x004321b0u, 0x00432320u);
-    set_double(0x004327f8u, 0u);
-    set_double(0x00432990u, 0u);
-    set_double(0x00432998u, 0u);
-    set_double(0x00432948u, 0u);
-    set_double(0x00432928u, 0u);
-    set_double(0x00432970u, 0u);
-    set_double(0x00432900u, 0u);
-    set_double(0x004329f0u, 0u);
-    set_double(0x00432838u, 0xbff00000u); /* -1.0 */
-    set_double(0x00432888u, 0x3ff00000u); /* 1.0 */
-    set_double(0x00432830u, 0x3ff00000u);
-    set_double(0x00432c48u, 0u);
-    set_double(0x00432820u, 0x3ff00000u);
-    copy_double(0x004321b8u, 0x00432328u);
-    g_sink_warning_active = 0u;
-    copy_double(0x004321c0u, 0x00432330u);
-    g_model_mode_flags[23] = g_saved_drag_chute_fitted;
+    g_roll_rate = 0.0;
+    g_pitch_rate = 0.0;
+    g_yaw_rate = 0.0;
+    if (g_model_on_ground != 0u)
+        g_engine_spool = 0.0;
+    g_approach_target_position[0] = g_flight_position[0];
+    g_reheat_level = 0.0;
+    g_elevator = 0.0;
+    g_aileron = 0.0;
+    g_rudder = 0.0;
+    g_pilot_aileron = 0.0;
+    g_pilot_elevator = 0.0;
+    g_pilot_rudder = 0.0;
+    EF_F64(0x004329f0u) = 0.0;
+    g_elevator_limit_down = -1.0; /* -1.0 */
+    g_elevator_limit_up = 1.0; /* 1.0 */
+    g_aileron_limit = 1.0;
+    g_sideslip_angle = 0.0;
+    g_rudder_limit = 1.0;
+    g_approach_target_position[1] = g_flight_position[1];
+    g_model_airbrake_out = 0u;
+    g_approach_target_position[2] = g_flight_position[2];
+    g_model_drag_chute_fitted = g_saved_drag_chute_fitted;
     g_approach_control_enabled = 0u;
     g_approach_mode = 0u;
 }

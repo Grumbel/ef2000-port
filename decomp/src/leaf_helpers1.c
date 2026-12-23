@@ -338,13 +338,13 @@ double constant_double_11b3c0(void)
 /* 0x11b694, 19 bytes. Scaled distance below the reference level. */
 double level_below_11b694(ef_addr32 box, double value)
 {
-    return (g_contact_body_origin[0] - EF_F64(box + 0x40u)) * value / EF_F64(box + 0x10u);
+    return (g_center_of_gravity[0] - EF_F64(box + 0x40u)) * value / EF_F64(box + 0x10u);
 }
 
 /* 0x11b6a8, 19 bytes. Scaled distance above the reference level. */
 double level_above_11b6a8(ef_addr32 box, double value)
 {
-    return (EF_F64(box + 0x40u) - g_contact_body_origin[0]) * value / EF_F64(box + 0x10u);
+    return (EF_F64(box + 0x40u) - g_center_of_gravity[0]) * value / EF_F64(box + 0x10u);
 }
 
 /* 0x11f2d3, 2 bytes. Disable interrupts (no-op on the host). */

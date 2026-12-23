@@ -10,9 +10,6 @@
 #define CONTACT_RECORD_SIZE 0xd5
 #define CONTACT_COUNT 5
 #define ACCUMULATE_TOTALS 0x433985u
-#define TOTAL_FORCE 0x432950u /* three doubles */
-#define TOTAL_MOMENT 0x432910u /* three doubles */
-#define SHARED_RECORD_VALUE 0x432990u
 
 /* Per-record work vectors, laid out as the original stack frame. */
 struct contact_frame {
@@ -40,12 +37,12 @@ void update_contact_points_11c20c(void)
 
 	if (EF_U8(ACCUMULATE_TOTALS) != 0) {
 		for (i = 0; i < 3; i++) {
-			EF_F64(TOTAL_FORCE + 8 * i) = 0.0;
-			EF_F64(TOTAL_MOMENT + 8 * i) = 0.0;
+			g_aero_force[i] = 0.0;
+			g_aero_moment[i] = 0.0;
 		}
 	}
 	if (EF_U8(contact_record(2) + 0x68) != 0) {
-		double value = EF_F64(SHARED_RECORD_VALUE);
+		double value = g_elevator;
 
 		EF_F64(EF_U32(contact_record(2) + 0x69) + 0x20) = value;
 		EF_F64(EF_U32(contact_record(3) + 0x69) + 0x20) = value;
@@ -93,12 +90,12 @@ static double contact_incidence(ef_addr32 address, const double profile[10],
 {
     const contact_load_record *record = ef_guest_memory_ptr(address);
     double arm[3], local_velocity[3], projected_velocity[3];
-    ef_addr32 angular_rate = FRAME_ADDR(&g_control_roll_rate);
+    ef_addr32 angular_rate = FRAME_ADDR(&g_roll_rate);
     unsigned i;
 
     for (i = 0; i < 3; ++i)
         arm[i] = rotation[3 * i] * profile[8] + record->position[i] -
-                 g_contact_body_origin[i];
+                 g_center_of_gravity[i];
     cross_product_doubles(FRAME_ADDR(local_velocity), angular_rate, FRAME_ADDR(arm));
     add_vectors_doubles(FRAME_ADDR(local_velocity), FRAME_ADDR(g_air_velocity),
                         FRAME_ADDR(local_velocity));
@@ -132,11 +129,11 @@ void calculate_contact_load_11c584(ef_addr32 force_address, ef_addr32 moment_add
     record->incidence = incidence;
 
     slope = ratio_formula_11b134(profile_address, mach, 6.0);
-    g_contact_profile_mix = profile_mix_11b3c8(profile_address, address, mach, 6.0);
+    g_lift_per_alpha_rate = profile_mix_11b3c8(profile_address, address, mach, 6.0);
     drag_base = constant_double_11b3c0();
     drag_quadratic = ratio_inverse_11bb80(profile_address, mach, 6.0);
-    g_control_pitch_derivative = profile_term_11b73c(profile_address, mach, 6.0);
-    g_control_pitch_bias = level_below_11b694(profile_address, 0.0);
+    g_pitch_per_pitch_rate = profile_term_11b73c(profile_address, mach, 6.0);
+    g_zero_alpha_pitch = level_below_11b694(profile_address, 0.0);
     moment_rate = falloff_scaled_11bc40(profile_address, address, mach);
 
     for (i = 0; i < record->segment_count; ++i) {

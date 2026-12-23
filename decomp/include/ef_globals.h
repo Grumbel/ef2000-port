@@ -1788,133 +1788,115 @@ extern uint32_t g_model_control_seed[134]; /* 0x00432430 */
 extern uint32_t g_model_power_seed[196]; /* 0x00432760 */
 extern uint32_t g_model_aero_seed[142]; /* 0x00432a70 */
 extern uint32_t g_model_profile_seed[36]; /* 0x00432f48 */
-extern uint32_t g_model_tail_profile_seed[8]; /* 0x00432ff8 */
+extern uint32_t g_rudder_stations[8]; /* 0x00432ff8 */
 extern uint32_t g_model_reference_seed[18]; /* 0x00433040 */
-extern uint32_t g_model_tail_source_box[16]; /* 0x00433408 */
-extern uint32_t g_model_secondary_source_box[16]; /* 0x004334e0 */
-extern uint32_t g_model_primary_source_box[16]; /* 0x00433768 */
+extern uint32_t g_fin_box[16]; /* 0x00433408 */
+extern uint32_t g_tailplane_box[16]; /* 0x004334e0 */
+extern uint32_t g_wing_box[16]; /* 0x00433768 */
 extern uint8_t g_model_mode_flags[30]; /* 0x0043397d */
 extern double g_model_body_axis_bias; /* 0x00432008 */
-extern double g_model_primary_inertia; /* 0x00432f28 */
-extern double g_model_secondary_inertia; /* 0x00432cd8 */
-extern double g_model_tertiary_inertia; /* 0x00432d38 */
+extern double g_empty_roll_inertia; /* 0x00432f28 */
+extern double g_empty_pitch_inertia; /* 0x00432cd8 */
+extern double g_yaw_inertia; /* 0x00432d38 */
 extern double g_model4_inertia_factors[7]; /* 0x001950f8 */
 
-extern uint32_t g_model_trim_seed[6]; /* 0x00433310 */
-extern uint32_t g_model_trim_geometry[6]; /* 0x00433361 */
-extern uint32_t g_model_initial_reference[6]; /* 0x004333b2 */
+extern uint32_t g_nose_wheel_position[6]; /* 0x00433310 */
+extern uint32_t g_left_wheel_position[6]; /* 0x00433361 */
+extern uint32_t g_right_wheel_position[6]; /* 0x004333b2 */
 extern ef_addr32 g_model_contacts; /* 0x004ddee0 */
 extern uint8_t g_model_contact_count; /* 0x004ddee4 */
 extern double g_default_inertia_factors[7]; /* 0x00195130 */
 extern double g_model3_contact_reference[2]; /* 0x001950e8 */
 
 extern uint8_t g_approach_control_enabled; /* 0x00433979 */
-extern const double g_approach_minimum_command; /* 0x0019562c */
-extern double g_control_measured_command; /* 0x004644c0 */
-extern double g_control_sample_angle; /* 0x004644b8 */
-extern const double g_approach_angle_limit; /* 0x00195634 */
-extern const double g_approach_minimum_angle; /* 0x0019564c */
 extern double g_air_density; /* 0x00432da0 */
 extern double g_airspeed_squared; /* 0x00432278 */
-extern double g_control_reference_area; /* 0x00433058 */
-extern const double g_control_speed_scale; /* 0x0019563c */
-extern const double g_control_load_scale; /* 0x00195644 */
+extern double g_wing_area; /* 0x00433058 */
 extern double g_lift_coefficient_max; /* 0x00432c40 */
-extern double g_control_upper_force; /* 0x004328c8 */
+extern double g_load_lift_max; /* 0x004328c8 */
 extern uint8_t g_cancel_pitch_requested; /* 0x00433978 */
 extern double g_control_cancel_speed; /* 0x00432170 */
-extern const double g_control_cancel_speed_limit; /* 0x00195654 */
-extern double g_control_pitch_command; /* 0x00432940 */
-extern const double g_control_neutral_band; /* 0x0019565c */
-extern double g_control_pitch_angle; /* 0x00432298 */
-extern const double g_control_pitch_capture_limit; /* 0x00195664 */
-extern double g_control_roll_command; /* 0x00432890 */
-extern double g_control_roll_angle; /* 0x004321f8 */
-extern const double g_control_roll_capture_limit; /* 0x0019566c */
-extern const double g_control_roll_scale; /* 0x00195674 */
+extern double g_pitch_rate_demand; /* 0x00432940 */
+extern double g_pitch_angle; /* 0x00432298 */
+extern double g_roll_rate_demand; /* 0x00432890 */
+extern double g_roll_angle; /* 0x004321f8 */
 extern uint8_t g_cancel_roll_requested; /* 0x00433975 */
-extern double g_control_filtered_lift; /* 0x00432828 */
-extern double g_control_lift_command; /* 0x004323b0 */
+extern double g_flap; /* 0x00432828 */
+extern double g_flap_demand; /* 0x004323b0 */
 extern double g_flight_control_time_step; /* 0x004330d0 */
-extern double g_control_filtered_warning; /* 0x004328b8 */
-extern uint8_t g_control_height_limit_enabled; /* 0x0043397c */
-extern double g_control_height_limit; /* 0x00432468 */
-extern uint8_t g_control_below_height_limit; /* 0x0043398a */
-extern const double g_control_minimum_speed; /* 0x0019567c */
+extern double g_airbrake_position; /* 0x004328b8 */
+extern uint8_t g_model_on_ground; /* 0x0043397c */
+extern double g_nose_steering_speed; /* 0x00432468 */
+extern uint8_t g_nose_steering_active; /* 0x0043398a */
 extern double g_airspeed; /* 0x00432200 */
-extern double g_control_saved_directional_demand; /* 0x004328e8 */
-extern double g_control_directional_demand; /* 0x00432998 */
-extern double g_control_saved_pitch_demand; /* 0x004328f0 */
-extern double g_control_pitch_demand; /* 0x00432990 */
-extern double g_control_saved_lateral_demand; /* 0x004328f8 */
-extern double g_control_lateral_demand; /* 0x00432948 */
-extern uint8_t g_control_dynamic_mode; /* 0x0043397f */
-extern uint8_t g_control_lift_enabled; /* 0x00433981 */
-extern double g_control_lift_gain; /* 0x00432c10 */
-extern double g_control_lift_gain_scale; /* 0x00432818 */
-extern double g_control_lift_offset; /* 0x00432ca0 */
+extern double g_roll_stick; /* 0x004328e8 */
+extern double g_aileron; /* 0x00432998 */
+extern double g_pitch_stick; /* 0x004328f0 */
+extern double g_elevator; /* 0x00432990 */
+extern double g_rudder_pedal; /* 0x004328f8 */
+extern double g_rudder; /* 0x00432948 */
+extern uint8_t g_fly_by_wire; /* 0x0043397f */
+extern uint8_t g_automatic_flaps; /* 0x00433981 */
+extern double g_lift_per_flap; /* 0x00432c10 */
+extern double g_full_flap_angle; /* 0x00432818 */
+extern double g_zero_alpha_lift; /* 0x00432ca0 */
 extern double g_control_lift_response; /* 0x00432c38 */
-extern double g_control_measured_lift; /* 0x00432cb0 */
-extern double g_control_target_lift; /* 0x00432c68 */
+extern double g_fbw_lift_per_alpha; /* 0x00432cb0 */
+extern double g_lift_per_alpha; /* 0x00432c68 */
 extern double g_angle_of_attack; /* 0x00432c28 */
-extern const double g_control_height_lift_scale; /* 0x00195684 */
-extern double g_control_lateral_gain; /* 0x00432b28 */
-extern double g_control_lateral_response; /* 0x00432908 */
-extern double g_control_directional_response; /* 0x004328e0 */
-extern double g_control_directional_gain; /* 0x00432ab0 */
-extern double g_control_trim_gain; /* 0x00432c08 */
-extern double g_control_trim_response; /* 0x00432968 */
-extern double g_control_pitch_arm; /* 0x00433068 */
-extern double g_control_pitch_moment; /* 0x00432980 */
-extern double g_control_lateral_base; /* 0x00432b20 */
-extern double g_control_lateral_reference; /* 0x00432a40 */
+extern double g_yaw_per_rudder; /* 0x00432b28 */
+extern double g_full_rudder_angle; /* 0x00432908 */
+extern double g_full_aileron_angle; /* 0x004328e0 */
+extern double g_roll_per_aileron; /* 0x00432ab0 */
+extern double g_pitch_per_elevator; /* 0x00432c08 */
+extern double g_full_elevator_angle; /* 0x00432968 */
+extern double g_wing_chord; /* 0x00433068 */
+extern double g_fbw_yaw_per_sideslip; /* 0x00432b20 */
+extern double g_yaw_per_sideslip; /* 0x00432a40 */
 extern double g_sideslip_angle; /* 0x00432c48 */
-extern double g_control_lateral_derivative; /* 0x00432b40 */
-extern double g_control_lateral_trim; /* 0x00432ac0 */
-extern double g_control_yaw_rate; /* 0x00432348 */
-extern double g_control_yaw_arm; /* 0x00433040 */
-extern double g_control_directional_derivative; /* 0x00432b30 */
-extern double g_control_cross_gain; /* 0x00432ae8 */
-extern double g_control_cross_feedback; /* 0x00432be0 */
-extern double g_control_directional_trim; /* 0x00432af0 */
+extern double g_fbw_yaw_per_yaw_rate; /* 0x00432b40 */
+extern double g_yaw_per_yaw_rate; /* 0x00432ac0 */
+extern double g_yaw_rate; /* 0x00432348 */
+extern double g_wing_span; /* 0x00433040 */
+extern double g_fbw_roll_per_roll_rate; /* 0x00432b30 */
+extern double g_roll_per_rudder; /* 0x00432ae8 */
+extern double g_roll_per_sideslip; /* 0x00432be0 */
+extern double g_roll_per_roll_rate; /* 0x00432af0 */
 extern double g_air_velocity[3]; /* 0x004322c8 */
-extern double g_contact_body_origin[3]; /* 0x00433070 */
-extern double g_contact_profile_mix; /* 0x00432c80 */
+extern double g_center_of_gravity[3]; /* 0x00433070 */
+extern double g_lift_per_alpha_rate; /* 0x00432c80 */
 extern double g_contact_density_scale; /* 0x001959d4 */
-extern double g_control_roll_rate; /* 0x00432338 */
-extern double g_control_pitch_bias; /* 0x00432c00 */
-extern double g_control_pitch_bias_copy; /* 0x00432b48 */
-extern double g_control_pitch_feedback; /* 0x00432b78 */
-extern double g_control_pitch_rate; /* 0x00432340 */
-extern double g_control_pitch_derivative; /* 0x00432b80 */
-extern double g_control_trim_feedback; /* 0x00432ba8 */
-extern double g_control_pitch_offset; /* 0x00432938 */
-extern double g_control_pitch_coupling; /* 0x004329c8 */
-extern double g_control_lower_position; /* 0x00432880 */
-extern double g_control_upper_position; /* 0x00432840 */
-extern double g_control_upper_offset; /* 0x00432c30 */
+extern double g_roll_rate; /* 0x00432338 */
+extern double g_zero_alpha_pitch; /* 0x00432c00 */
+extern double g_fbw_zero_alpha_pitch; /* 0x00432b48 */
+extern double g_fbw_pitch_per_pitch_rate; /* 0x00432b78 */
+extern double g_pitch_rate; /* 0x00432340 */
+extern double g_pitch_per_pitch_rate; /* 0x00432b80 */
+extern double g_pitch_per_alpha; /* 0x00432ba8 */
+extern double g_elevator_offset; /* 0x00432938 */
+extern double g_load_factor_min; /* 0x00432880 */
+extern double g_load_factor_max; /* 0x00432840 */
+extern double g_slat_lift; /* 0x00432c30 */
 extern double g_lift_coefficient_min; /* 0x00432ca8 */
-extern double g_control_lower_force; /* 0x00432858 */
-extern double g_control_lower_pitch_limit; /* 0x00432838 */
-extern double g_control_upper_pitch_limit; /* 0x00432888 */
-extern double g_control_roll_scale_input; /* 0x00432318 */
-extern double g_control_roll_response; /* 0x00432830 */
-extern double g_control_yaw_response; /* 0x00432820 */
-extern double g_control_yaw_input; /* 0x004322c0 */
-extern double g_control_upper_position_error; /* 0x004328c0 */
-extern double g_control_lower_position_error; /* 0x00432848 */
-extern double g_control_roll_reference; /* 0x00432878 */
-extern double g_control_fixed_pitch; /* 0x004322e0 */
-extern double g_control_fixed_pitch_bias; /* 0x00432970 */
-extern double g_control_force_reference; /* 0x00432cc0 */
+extern double g_load_lift_min; /* 0x00432858 */
+extern double g_elevator_limit_down; /* 0x00432838 */
+extern double g_elevator_limit_up; /* 0x00432888 */
+extern double g_max_roll_rate; /* 0x00432318 */
+extern double g_aileron_limit; /* 0x00432830 */
+extern double g_rudder_limit; /* 0x00432820 */
+extern double g_max_sideslip; /* 0x004322c0 */
+extern double g_pitch_rate_max; /* 0x004328c0 */
+extern double g_pitch_rate_min; /* 0x00432848 */
+extern double g_roll_rate_limit; /* 0x00432878 */
+extern double g_elevator_trim; /* 0x004322e0 */
+extern double g_pilot_elevator; /* 0x00432970 */
+extern double g_flap_zero_alpha_lift; /* 0x00432cc0 */
 extern uint8_t g_control_attitude_held; /* 0x00433983 */
 extern uint8_t g_control_previous_dynamic_mode; /* 0x0043397e */
-extern const double g_control_minimum_demand; /* 0x0019568c */
-extern uint8_t g_control_sink_check; /* 0x0043397d */
+extern uint8_t g_mach_limit_enabled; /* 0x0043397d */
 extern double g_mach_number; /* 0x00432ad8 */
-extern double g_control_sink_angle; /* 0x00432358 */
+extern double g_mach_limit; /* 0x00432358 */
 extern double g_speed_of_sound; /* 0x00432d98 */
-extern const double g_control_sink_height_scale; /* 0x00195694 */
 
 extern const double g_cap_orbit_shape_x[6]; /* 0x000b46c0 */
 extern const double g_cap_orbit_shape_y[6]; /* 0x000b46f0 */
@@ -2004,37 +1986,18 @@ extern const char g_kots_weapons_page[8]; /* 0x001802d0 */
 
 extern uint8_t g_approach_mode; /* 0x00433976 */
 extern double g_approach_target_position[3]; /* 0x004321b0 */
-extern double g_approach_aircraft_position[3]; /* 0x00432320 */
+extern double g_flight_position[3]; /* 0x00432320 */
 extern double g_approach_distance; /* 0x00432040 */
-extern const double g_approach_distance_scale; /* 0x001959f8 */
 extern double g_approach_bearing; /* 0x004321a8 */
 extern double g_approach_reference_height; /* 0x004321d8 */
-extern const double g_approach_altitude_range; /* 0x00195a00 */
 extern double g_approach_altitude_angle; /* 0x00432228 */
-extern const double g_approach_pitch_range; /* 0x00195a08 */
-extern const double g_approach_pitch_upper_bound; /* 0x00195a10 */
-extern const double g_approach_pitch_lower_bound; /* 0x00195a18 */
-extern const double g_approach_minimum_ratio; /* 0x00195a20 */
-extern double g_approach_vertical_speed; /* 0x004322b8 */
 extern double g_approach_flight_path_angle; /* 0x00432168 */
-extern const double g_approach_weight_scale; /* 0x00195a28 */
-extern const double g_approach_gravity; /* 0x00195a30 */
-extern const double g_approach_bank_scale; /* 0x00195a38 */
-extern double g_approach_heading; /* 0x00432248 */
-extern const double g_approach_gain; /* 0x00195a40 */
+extern double g_approach_heading_angle; /* 0x00432248 */
 extern double g_approach_minimum_pitch; /* 0x00432180 */
 extern double g_approach_horizontal_range; /* 0x004330b8 */
 extern double g_approach_pitch_output; /* 0x00432048 */
 extern double g_approach_bank_error; /* 0x00432160 */
 extern double g_approach_roll_output; /* 0x00432058 */
-extern const double g_approach_roll_unit; /* 0x00195a48 */
-extern const double g_approach_roll_small_gain; /* 0x00195a50 */
-extern const double g_approach_roll_large_gain; /* 0x00195a58 */
-extern const double g_approach_roll_offset; /* 0x00195a60 */
-extern const double g_approach_release_height; /* 0x00195a68 */
-extern const double g_approach_release_roll; /* 0x00195a70 */
-extern const double g_approach_release_rate; /* 0x00195a78 */
-extern const double g_approach_release_pitch_rate; /* 0x00195a80 */
 
 extern uint8_t g_dos_extender_mode; /* 0x00132a5e */
 extern ef_addr32 g_heap_list_head; /* 0x0016464c */
@@ -2394,7 +2357,7 @@ extern int32_t g_network_service_count; /* 0x00428cf4 */
 extern int32_t g_directplay_row_count; /* 0x00429210 */
 extern double g_left_engine_output; /* 0x00432800 */
 extern double g_right_engine_output; /* 0x00432810 */
-extern uint8_t g_sink_warning_active; /* 0x00433991 */
+extern uint8_t g_model_airbrake_out; /* 0x00433991 */
 extern uint32_t g_rotation_matrix[9]; /* 0x00464440 */
 extern uint16_t g_data_playback_planar_layout; /* 0x00484464 */
 extern uint16_t g_data_playback_fade_applied; /* 0x0048446a */
@@ -2536,7 +2499,7 @@ extern int32_t g_radar_scan_near; /* 0x001a7d20 */
 extern double g_ground_speed; /* 0x00432218 */
 extern double g_throttle_demand; /* 0x004327c0 */
 extern double g_reheat_level; /* 0x004327f8 */
-extern double g_body_force; /* 0x00432a90 */
+extern double g_body_force[3]; /* 0x00432a90 */
 extern double g_total_mass; /* 0x00433050 */
 
 extern int16_t g_player_mission_group; /* 0x00125835 */
@@ -3048,6 +3011,169 @@ extern uint32_t g_open_stream_list; /* 0x00485f9c */
 extern int32_t g_arc_depth; /* 0x00485fb0 */
 extern uint32_t g_ail_trace_mode; /* 0x004dd634 */
 extern int32_t g_view_rotation_q15[9]; /* 0x0015ffda */
+
+/* The player's flight model. */
+extern double g_target_speed; /* 0x00432198, speed the autothrottle holds */
+extern double g_wind_velocity[3]; /* 0x00432028, wind in world axes, metres per second */
+extern double g_steep_precession_rate; /* 0x00432190, rate of g_steep_precession_angle */
+extern double g_steep_tilt_rate; /* 0x004321a0, rate of g_steep_tilt_angle */
+extern double g_steep_spin_rate; /* 0x004321e0, rate of g_steep_spin_angle */
+extern double g_steep_spin_angle; /* 0x004321f0, last of the three angles used while the nose is steep */
+extern double g_track_angle; /* 0x00432208, direction of the horizontal velocity, radians */
+extern double g_equivalent_airspeed; /* 0x00432210, airspeed at sea level density with the same dynamic pressure */
+extern double g_steep_precession_angle; /* 0x00432220, first of the three angles used while the nose is steep */
+extern double g_heading_angle; /* 0x00432230, heading in radians */
+extern double g_horizontal_speed; /* 0x00432238, length of the horizontal velocity */
+extern double g_ground_height; /* 0x00432240, height of the ground below the aircraft, z down */
+extern double g_pitch_angle_rate; /* 0x00432250, rate of the pitch angle */
+extern double g_pilot_roll_arm; /* 0x00432268, arm of the roll rate term in the normal load */
+extern double g_altitude_km; /* 0x00432270, altitude in kilometres, not below 0 */
+extern double g_heading_angle_rate; /* 0x00432280, rate of the heading */
+extern double g_steep_tilt_angle; /* 0x00432288, angle between the body z axis and the vertical */
+extern double g_roll_angle_copy; /* 0x00432290, roll angle at the start of the step */
+extern double g_roll_angle_rate; /* 0x004322a0, rate of the roll angle */
+extern double g_flight_velocity[3]; /* 0x004322a8, velocity in world axes, metres per second, z down */
+extern double g_body_velocity[3]; /* 0x004322e8, velocity over the ground in body axes */
+extern double g_cable_stretch_z; /* 0x00432350, z of the hook from the anchor */
+extern double g_world_acceleration[3]; /* 0x00432360, g_world_force over the mass */
+extern double g_body_acceleration[3]; /* 0x00432378, g_body_force over the mass */
+extern double g_stall_alpha; /* 0x00432390, angle of attack at the maximum lift coefficient */
+extern double g_roll_acceleration; /* 0x00432398, roll moment over the inertia */
+extern double g_pitch_acceleration; /* 0x004323a0, pitch moment over the inertia */
+extern double g_yaw_acceleration; /* 0x004323a8, yaw moment over the inertia */
+extern double g_cable_body_pull[3]; /* 0x004323b8, pull of the cable in body axes */
+extern double g_nose_wheel_angle_max; /* 0x004323d0, full steering angle of the nose wheel */
+extern double g_cable_anchor[3]; /* 0x004323d8, world position where the hook caught the cable */
+extern double g_cable_length; /* 0x004323f0, distance of the hook from the anchor */
+extern double g_hook_world_offset[3]; /* 0x00432400, arrestor hook from the aircraft in world axes */
+extern double g_cable_stretch[2]; /* 0x00432420, x and y of the hook from the anchor */
+extern double g_hook_position[3]; /* 0x00432438, arrestor hook in body axes */
+extern double g_nose_wheel_angle; /* 0x00432460, steering angle of the nose wheel */
+extern double g_cable_stiffness; /* 0x00432480, pull of the cable per speed */
+extern double g_cable_moment[3]; /* 0x00432488, moment of the cable pull */
+extern double g_cable_pull[3]; /* 0x004324a0, pull of the cable in world axes */
+extern double g_wheel_springs[3]; /* 0x004324d0, spring rate of each strut */
+extern double g_wheel_side_force; /* 0x004324f8, force across the wheel */
+extern double g_wheel_dampers[3]; /* 0x00432530, damper rate of each strut */
+extern double g_model_left_brake; /* 0x00432568, left wheel brake from the inputs */
+extern double g_model_right_brake; /* 0x00432590, right wheel brake from the inputs */
+extern double g_wheel_damper; /* 0x00432598, damper rate of the wheel being worked on */
+extern double g_wheel_spring; /* 0x004325a0, spring rate of the wheel being worked on */
+extern double g_wheel_world_point[3]; /* 0x00432660, wheel position in world axes */
+extern double g_wheel_body_point[3]; /* 0x00432678, wheel position in body axes */
+extern double g_wet_friction_factor; /* 0x00432698, friction share left on a wet runway */
+extern double g_wheel_grip; /* 0x004326a8, friction coefficient along the wheel */
+extern double g_wheel_side_grip; /* 0x004326d8, friction coefficient across the wheel */
+extern double g_wheel_ground_height; /* 0x004326e8, ground height below the wheel */
+extern double g_wheel_world_velocity[3]; /* 0x00432708, wheel velocity in world axes */
+extern double g_wheel_body_velocity[3]; /* 0x00432728, wheel velocity in body axes */
+extern double g_wheel_depth; /* 0x00432748, depth of the wheel or contact point in the ground */
+extern double g_wheel_sink_speed; /* 0x00432758, downward speed of the wheel */
+extern double g_wheel_friction; /* 0x00432760, friction coefficient of the braked wheels */
+extern double g_left_nozzle_angle; /* 0x00432768, left thrust vector angle */
+extern double g_dry_thrust; /* 0x00432770, full thrust without reheat at sea level */
+extern double g_engine_position[3]; /* 0x00432778, engine arm in body axes: along, across, vertical */
+extern double g_propeller_power; /* 0x00432798, engine power of the propeller model */
+extern double g_thrust; /* 0x004327a0, thrust in newtons */
+extern double g_thrust_ceiling_km; /* 0x004327a8, altitude without thrust, kilometres */
+extern double g_propeller_efficiency; /* 0x004327b0, share of the power turned into thrust */
+extern double g_reheat_thrust; /* 0x004327b8, added thrust at full reheat */
+extern double g_propeller_power_max; /* 0x004327c8, full engine power of the propeller model */
+extern double g_thrust_altitude_exponent; /* 0x004327d0, exponent of the thrust loss with altitude */
+extern double g_dry_fuel_rate; /* 0x004327d8, fuel flow per thrust without reheat */
+extern double g_engine_spool; /* 0x004327e0, engine speed, follows the throttle demand */
+extern double g_fuel_flow; /* 0x004327e8, fuel used per second */
+extern double g_right_nozzle_angle; /* 0x004327f0, right thrust vector angle */
+extern double g_reheat_fuel_rate; /* 0x00432808, fuel flow per reheat thrust */
+extern double g_slat_position; /* 0x00432850, leading edge flap 0..1; LE FLAP */
+extern double g_drag_chute_area; /* 0x00432898, area of the drag chute */
+extern double g_full_slat; /* 0x004328d0, share of g_slat_lift at full extension */
+extern double g_pilot_rudder; /* 0x00432900, rudder position from the pedals; PL RD */
+extern double g_aero_moment[3]; /* 0x00432910, aerodynamic moment */
+extern double g_pilot_aileron; /* 0x00432928, aileron position from the stick; PL AIL */
+extern double g_aero_force[3]; /* 0x00432950, aerodynamic force in body axes */
+extern double g_thrust_moment[3]; /* 0x00432978, engine moment */
+extern double g_thrust_force[3]; /* 0x004329a0, engine force in body axes */
+extern double g_ground_moment[3]; /* 0x004329c0, moment of the ground and the arrestor cable */
+extern double g_external_moment[3]; /* 0x004329f8, moment from hits and recoil taken from the inputs */
+extern double g_ground_force[3]; /* 0x00432a28, force of the ground and the arrestor cable in body axes */
+extern double g_yaw_moment_coefficient; /* 0x00432a48, CN on the debug page */
+extern double g_external_force[3]; /* 0x00432a50, force from hits and recoil taken from the inputs */
+extern double g_side_force_coefficient; /* 0x00432a70, CY on the debug page */
+extern double g_world_force[3]; /* 0x00432a78, total force in world axes */
+extern double g_drag_force; /* 0x00432ab8, drag in newtons */
+extern double g_side_per_sideslip; /* 0x00432ac8, side force coefficient per sideslip angle; CY B */
+extern double g_lift_force; /* 0x00432ad0, lift in newtons */
+extern double g_side_per_rudder; /* 0x00432ae0, side force coefficient per rudder angle */
+extern double g_pitch_moment; /* 0x00432af8, aerodynamic pitch moment */
+extern double g_roll_moment; /* 0x00432b00, aerodynamic roll moment */
+extern double g_body_moment[3]; /* 0x00432b08, total moment in body axes */
+extern double g_side_force; /* 0x00432b38, side force in newtons */
+extern double g_pitch_moment_coefficient; /* 0x00432b50, pitch moment coefficient times the speed */
+extern double g_roll_moment_coefficient; /* 0x00432b58, roll moment coefficient times the speed */
+extern double g_airbrake_drag; /* 0x00432b68, drag coefficient of the airbrake */
+extern double g_wave_drag_max; /* 0x00432bb0, full wave drag coefficient */
+extern double g_wave_drag_start_mach; /* 0x00432bb8, Mach number where the wave drag begins */
+extern double g_wave_drag_full_mach; /* 0x00432bc0, Mach number of the full wave drag */
+extern double g_induced_drag_factor; /* 0x00432bc8, drag coefficient per squared lift coefficient; CDCL2 */
+extern double g_subsonic_drag; /* 0x00432bd0, zero lift drag coefficient below the wave drag */
+extern double g_wave_drag; /* 0x00432bd8, wave drag at the present Mach number */
+extern double g_fbw_pitch_per_alpha; /* 0x00432be8, pitch stiffness the fly-by-wire control aims at */
+extern double g_gear_drag; /* 0x00432bf8, drag coefficient of the landing gear */
+extern double g_lift_coefficient; /* 0x00432c18, total lift coefficient; CL */
+extern double g_clean_lift_coefficient_max; /* 0x00432c20, maximum lift coefficient, flaps up */
+extern double g_zero_lift_drag; /* 0x00432c60, drag coefficient without lift; CD0 */
+extern double g_wing_lift_coefficient; /* 0x00432c70, lift coefficient of the wing, limited at the stall */
+extern double g_elevator_lift_coefficient; /* 0x00432c78, lift coefficient of the elevator */
+extern double g_lift_max_per_flap; /* 0x00432c88, maximum lift coefficient per flap angle */
+extern double g_alpha_rate; /* 0x00432c90, rate of the angle of attack */
+extern double g_store_drag; /* 0x00432cb8, drag coefficient of the stores */
+extern double g_model_drag_coefficient; /* 0x00432cc8, CD on the debug page */
+extern double g_lift_per_elevator; /* 0x00432cd0, lift coefficient per elevator angle */
+extern double g_pitch_inertia; /* 0x00432ce0, pitch moment of inertia */
+extern double g_full_wing_planform[10]; /* 0x00432ce8, planform of g_full_wing_box */
+extern double g_exposed_wing_planform[10]; /* 0x00432d40, planform of g_exposed_wing_box */
+extern double g_sea_level_density; /* 0x00432da8, 1.225 kg per cubic metre */
+extern double g_air_pressure; /* 0x00432db0, air pressure in kilopascals */
+extern double g_sea_level_pressure; /* 0x00432db8, pressure at sea level density and the present temperature */
+extern double g_air_temperature; /* 0x00432dc0, air temperature in kelvin */
+extern double g_temperature_lapse_rate; /* 0x00432dc8, 0.0065 K per metre */
+extern double g_tropopause_height; /* 0x00432dd0, 11000 metres */
+extern double g_sea_level_temperature; /* 0x00432dd8, 288.15 K */
+extern double g_flap_chord_ratio; /* 0x00432de0, chord share of the flaps and ailerons */
+extern double g_fuselage_measures[5]; /* 0x00432de8, diameter, cross section, volume, surface and slenderness */
+extern double g_elevator_chord_ratio; /* 0x00432e10, chord share of the elevator */
+extern double g_fin_planform[10]; /* 0x00432e18, area, span, chord and angles of the fin */
+extern double g_rudder_chord_ratio; /* 0x00432e68, chord share of the rudder */
+extern double g_tailplane_planform[10]; /* 0x00432e70, area, span, chord and angles of the tailplane */
+extern double g_wing_planform[10]; /* 0x00432ec0, area, span, chord and angles of the wing */
+extern double g_roll_inertia; /* 0x00432f30, roll moment of inertia */
+extern double g_store_mass; /* 0x00432f50, mass of the stores in kilograms */
+extern double g_fuel_mass; /* 0x00432f58, fuel on board in kilograms */
+extern double g_flap_stations[4]; /* 0x00432f60, span and chord of the flap ends */
+extern double g_fuselage_size[3]; /* 0x00432fa0, two lengths and the radius of the fuselage */
+extern double g_elevator_stations[4]; /* 0x00432fb8, span and chord of the elevator ends */
+extern double g_empty_mass; /* 0x00433048, mass of the empty aircraft in kilograms */
+extern double g_fuel_capacity; /* 0x00433060, full fuel mass in kilograms */
+extern double g_axis_swap_matrix[9]; /* 0x00433088, swaps x and z */
+extern double g_full_wing_box[8]; /* 0x004335b8, wing corners extended to the centre line */
+extern double g_exposed_wing_box[8]; /* 0x00433690, wing corners measured from the root */
+extern uint8_t g_slats_enabled; /* 0x00433980, the leading edge flap raises the maximum lift */
+extern uint8_t g_arrestor_cable_present; /* 0x00433986, an arrestor cable is in reach */
+extern uint8_t g_arrestor_hook_down; /* 0x00433987, the hook is down */
+extern uint8_t g_arrestor_state; /* 0x00433989, 0 free, 1 caught, 2 braking */
+extern uint8_t g_model_gear_down; /* 0x0043398c, landing gear down in the flight model */
+extern uint8_t g_thrust_vectoring; /* 0x0043398d, the nozzles turn the thrust */
+extern uint8_t g_engine_type; /* 0x0043398f, 1 jet, 2 propeller */
+extern uint8_t g_reheat_available; /* 0x00433990, the engine has reheat */
+extern uint8_t g_airbrake_fitted; /* 0x00433993, the aircraft has an airbrake */
+extern uint8_t g_model_drag_chute_fitted; /* 0x00433994, the aircraft has a drag chute */
+extern uint8_t g_model_drag_chute_open; /* 0x00433995, the drag chute is out */
+extern uint8_t g_lift_limited; /* 0x00433996, the lift coefficient reached its limit */
+extern uint8_t g_flight_model_kind; /* 0x0043399e, 3 and 4 have their own geometry, 2 the default */
+extern double g_attitude_matrix[3][3]; /* 0x00464480, body to world rotation, rows are world axes; the last is down in body axes */
+extern uint8_t g_model_geometry_changed; /* 0x0043399a, recompute planforms and coefficients */
+extern double g_body_contact_points[3][3]; /* 0x004325a8, airframe points that touch the ground */
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"
