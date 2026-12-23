@@ -96,7 +96,7 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
         uint32_t type = EF_U8(node + 0xbu);
 
         if (type == 0x31u || type == 0x49u) {
-            for (c = EF_U32(EF_U32(ptr)); c != 0u; c = EF_MOBILE(c)->next) {
+            for (c = EF_U32(ptr); c != 0u; c = EF_MOBILE(c)->next) {
                 if (EF_MOBILE(c)->position.x == EF_U32(node + 0x16u) && EF_MOBILE(c)->position.y == EF_U32(node + 0x1au)) {
                     if ((uint16_t)group_flag_negative_cc1ac(EF_MOBILE(c)->side, EF_U8(node + 9u), head) != 0u &&
                         EF_MOBILE(c)->status == EF_STATUS_OK)
@@ -104,7 +104,7 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
                 }
             }
             count = 0;
-            for (c = EF_U32(EF_U32(ptr)); c != 0u; c = EF_MOBILE(c)->next) {
+            for (c = EF_U32(ptr); c != 0u; c = EF_MOBILE(c)->next) {
                 if (EF_MOBILE(c)->position.x == EF_U32(node + 0x16u) && EF_MOBILE(c)->position.y == EF_U32(node + 0x1au)) {
                     if ((uint16_t)group_flag_positive_cc22c(EF_MOBILE(c)->side, EF_U8(node + 9u), head) != 0u) {
                         if ((int16_t)count < 0x31) {
