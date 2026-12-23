@@ -1,1 +1,111 @@
-{"address":"0x0010e28a","function_size":107,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+ "address": "0x0010e28a",
+ "function_size": 107,
+ "max_instructions": 20000,
+ "cases": [
+  {
+   "name": "quarter",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000040"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "000000000000d03f"
+    }
+   ]
+  },
+  {
+   "name": "tie_even",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000040"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "0000000000000440"
+    }
+   ]
+  },
+  {
+   "name": "tie_odd",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000040"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "0000000000000c40"
+    }
+   ]
+  },
+  {
+   "name": "round_up",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000040"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "00000000e01cc840"
+    }
+   ]
+  },
+  {
+   "name": "exact_52",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000040"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "0100000000003043"
+    }
+   ]
+  },
+  {
+   "name": "large",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000040"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "00a0d88557347643"
+    }
+   ]
+  },
+  {
+   "name": "below_half",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000040"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "7d21e4bcffff1d40"
+    }
+   ]
+  },
+  {
+   "name": "in_place",
+   "registers": {
+    "eax": "0x02000000",
+    "edx": "0x02000000"
+   },
+   "memory": [
+    {
+     "address": "0x02000000",
+     "hex": "00000000d81cf840"
+    }
+   ]
+  }
+ ]
+}

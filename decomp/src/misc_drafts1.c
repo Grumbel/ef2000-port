@@ -2025,11 +2025,14 @@ void draw_marked_box_3bcc0(int32_t a, int32_t b, ef_addr32 ptr, int32_t c, uint3
     draw_box_3bc90((int16_t)c, a, b);
 }
 
-/* 0x10e28a, 107 bytes. Convert the positive double at P in place to a 64-bit integer: restore the hidden mantissa bit, shift left for large exponents or right (round to nearest, ties to even) for small ones. The sign bit is not handled (it is treated as part of the exponent). */
-void round_double_to_int64_10e28a(ef_addr32 p)
+/* 0x10e28a, 107 bytes. Convert the positive double at SOURCE (EAX) to a 64-bit
+ * integer at DESTINATION (EDX): restore the hidden mantissa bit, shift left for
+ * large exponents or right (round to nearest, ties to even) for small ones. The
+ * sign bit is not handled (it is treated as part of the exponent). */
+void round_double_to_int64_10e28a(ef_addr32 source, ef_addr32 destination)
 {
-    uint32_t lo = EF_U32(p);
-    uint32_t hi = EF_U32(p + 4u);
+    uint32_t lo = EF_U32(source);
+    uint32_t hi = EF_U32(source + 4u);
     uint32_t e = hi & 0xfff00000u;
     uint32_t ex = e >> 20;
     uint32_t guard = 0u;
@@ -2062,8 +2065,8 @@ void round_double_to_int64_10e28a(ef_addr32 p)
             }
         }
     }
-    EF_U32(p) = lo;
-    EF_U32(p + 4u) = hi;
+    EF_U32(destination) = lo;
+    EF_U32(destination + 4u) = hi;
 }
 
 /* 0x7cc5c, 114 bytes. Show the main widget set: release the parser buffers, activate the widget stored at "0x187f74" when the mode byte at 0x125839 is 1, run 0x7bee8 on 0x1f8f74, position the "0x187f38" widget at row 0x18 + 20 * [0x12b056] and refresh the widget chain. */
