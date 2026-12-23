@@ -388,3 +388,21 @@ done:
     g_pointer_x = (uint16_t)px;
     g_pointer_y = (uint16_t)py;
 }
+
+/* 0xacb68, 124 bytes. Latch "previous" copies of the fields and shift flag bits 0..2 to 3..5 of byte +0x1e. */
+void latch_previous_acb68(ef_addr32 record)
+{
+    uint8_t flags;
+    EF_U32(record + 8u) = EF_U32(record + 4u);
+    EF_U16(record + 2u) = EF_U16(record);
+    EF_U32(record + 0x14u) = EF_U32(record + 0x10u);
+    EF_U16(record + 0xeu) = EF_U16(record + 0xcu);
+    EF_U8(record + 0x1du) = EF_U8(record + 0x1cu);
+    flags = EF_U8(record + 0x1eu);
+    flags = (uint8_t)((flags & 0xf7u) | ((flags & 1u) << 3));
+    flags = (uint8_t)((flags & 0xefu) | (((flags >> 1) & 1u) << 4));
+    flags = (uint8_t)((flags & 0xdfu) | (((flags >> 2) & 1u) << 5));
+    EF_U8(record + 0x1eu) = flags;
+    EF_U16(record + 0x21u) = EF_U16(record + 0x1fu);
+    EF_U16(record + 0x25u) = EF_U16(record + 0x23u);
+}

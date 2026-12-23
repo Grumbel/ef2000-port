@@ -225,3 +225,16 @@ void init_buffer_8fee0(void)
     g_next_scene_node = 1;
     g_scene_node_table = call_allocator_12dd9c(0x5dc0u, 1);
 }
+
+/* 0x90828, 88 bytes. */
+void update_ticker_90828(void)
+{
+    uint32_t random = half_word_9c960() & 0xffffu;
+    int16_t i;
+    int16_t id = 0x2001;
+    g_rare_frame = (int32_t)(random % 20u) < (int32_t)g_simulation_tick_step;
+    for (i = 0; i < g_scene_node_count; ++i) {
+        steer_formation_member_38284((int32_t)id);
+        ++id;
+    }
+}

@@ -359,3 +359,28 @@ double lookup_scaled_cell_7b040(ef_addr32 point)
 
     return (double)(-r) * 2.4384;
 }
+
+/* 0xd7c40, 118 bytes. */
+void copy_block_d7c40(void)
+{
+    uint32_t i;
+    for (i = 0; i < 8; ++i)
+        EF_U16(0x00420e92u + i * 2u) = EF_U16(0x0015baf2u + i * 2u);
+    guest_fn_c4a50(0x00420e80u);
+    guest_fn_d7bf0();
+}
+
+/* 0xd7e94, 118 bytes. */
+void permute_block_d7e94(void)
+{
+    EF_U16(0x0015bb02u) = g_terrain_current_quad_index;
+    EF_U16(0x0015bb06u) = EF_U16(0x0015bafeu);
+    EF_U16(0x0015bb08u) = EF_U16(0x0015bb00u);
+    EF_U16(0x0015bb0au) = EF_U16(0x0015bafau);
+    EF_U16(0x0015bb0cu) = EF_U16(0x0015bafcu);
+    EF_U16(0x0015bb0eu) = EF_U16(0x0015baf6u);
+    EF_U16(0x0015bb10u) = EF_U16(0x0015baf8u);
+    EF_U16(0x0015bb12u) = EF_U16(0x0015baf2u);
+    EF_U16(0x0015bb14u) = EF_U16(0x0015baf4u);
+    render_terrain_quad(0x0015bb02u);
+}

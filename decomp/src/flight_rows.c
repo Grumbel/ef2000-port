@@ -396,3 +396,14 @@ void refresh_frame_tables_54110(void)
     step_sequence_54328();
     update_records_5437c();
 }
+
+/* 0x54328, 82 bytes. */
+void step_sequence_54328(void)
+{
+    if (g_tracked_pair_count == 0)
+        return;
+    if ((int16_t)g_tracked_pair_count <= (int16_t)g_tracked_pair_refresh_index)
+        g_tracked_pair_refresh_index = 0;
+    update_tracked_pair_759c((int16_t)EF_U16(g_tracked_pairs + (EF_U32(0x001a5c18u) >> 16) * 5u + 1u));
+    g_tracked_pair_refresh_index = (uint16_t)(g_tracked_pair_refresh_index + 1u);
+}

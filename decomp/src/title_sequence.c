@@ -78,3 +78,10 @@ void show_title_sequence_97dcc(void)
 	init_pattern_display_e4188();
 	update_view_scale_dc314();
 }
+
+/* 0x97d90, 48 bytes. 0xe30e0 at (0, x+1, y+1) and (6, x, y), with ECX = EBX. */
+void draw_pair_97d90(int16_t x, int16_t y, uint32_t extra)
+{
+    draw_text_e30e0(0, (int32_t)x + 1, (int32_t)y + 1, extra);
+    draw_text_e30e0(6, (int32_t)x, (int32_t)y, extra);
+}

@@ -245,3 +245,47 @@ double waypoint_height_84f60(int16_t unit, uint8_t waypoint)
     waypoints = ef_guest_memory_ptr(EF_FLIGHT_GROUP(EF_S16(object + 0x28u))->waypoints);
     return waypoints[waypoint].height;
 }
+
+static uint16_t read_word(const uint8_t *p)
+{
+    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
+}
+
+/* 0x85144, 0x25 bytes. Whether a waypoint has a time: hour, minute
+ * and second are -1 when it has none. */
+uint8_t waypoint_has_time(ef_addr32 time)
+{
+    const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(time);
+    return read_word(p) != 0xffffu || read_word(p + 2) != 0xffffu ||
+           read_word(p + 4) != 0xffffu;
+}
+
+/* 0x85358, 0x26 bytes. Send a flight back to the previous waypoint. */
+void step_waypoint_back(int16_t index)
+{
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    if (flight->waypoint != 0) { --flight->waypoint; }
+}
+
+/* 0x85380, 104 bytes. Go back over the patrol points (kind 2) before the
+ * current waypoint, to the first one of a patrol loop. */
+void back_to_patrol_start_85380(uint32_t index)
+{
+    for (;;) {
+        const ef_flight_group *flight = EF_FLIGHT_GROUP((int16_t)index);
+        const ef_waypoint *waypoints = ef_guest_memory_ptr(flight->waypoints);
+
+        if (flight->waypoint == 0u)
+            break;
+        if (waypoints[flight->waypoint - 1].kind != 2u)
+            break;
+        step_waypoint_back((int16_t)index);
+    }
+}
+
+/* 0x85400, 31 bytes. Send a flight to its last waypoint. */
+void go_to_last_waypoint(int16_t index)
+{
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    flight->waypoint = (uint8_t)(flight->waypoint_count - 1u);
+}

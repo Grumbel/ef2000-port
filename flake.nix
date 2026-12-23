@@ -269,7 +269,7 @@
             decomp/src/gui_options_reader_096.c \
             decomp/src/gui_script_pipeline_095.c \
             decomp/src/gui_script_text.c \
-            decomp/src/misc_helpers2.c \
+            decomp/src/text_streams.c \
             -Wl,--gc-sections \
             -o objects/ef2000-decomp-gui-options-096-test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
@@ -1041,6 +1041,7 @@
             -o work/renderer_streams_host_test
           work/renderer_streams_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_renderer_sort_queue_test.c \
             ${source}/decomp/src/renderer_sort_queue.c \
@@ -1165,15 +1166,28 @@
             -o work/command_packets_host_test
           work/command_packets_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_runtime_predicates_test.c \
-            ${source}/decomp/src/runtime_predicates.c \
+            ${source}/decomp/src/hud_symbols.c \
+            ${source}/decomp/src/map_row_marker.c \
+            ${source}/decomp/src/network_players.c \
+            ${source}/decomp/src/planner_dialogs.c \
+            ${source}/decomp/src/simulation_clock.c \
+            ${source}/decomp/src/planner_groups.c \
+            ${source}/decomp/src/tactical_text_entry.c \
             -o work/runtime_predicates_host_test
           work/runtime_predicates_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_ui_grid_helpers_test.c \
-            ${source}/decomp/src/ui_grid_helpers.c \
+            ${source}/decomp/src/effect_trails.c \
+            ${source}/decomp/src/simulation_clock.c \
+            ${source}/decomp/src/tactical_pick.c \
+            ${source}/decomp/src/ui_links.c \
+            ${source}/decomp/src/waypoint_route.c \
+            ${source}/decomp/src/weapon_slots.c \
             -o work/ui_grid_helpers_host_test
           work/ui_grid_helpers_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
@@ -1240,21 +1254,30 @@
             -o work/parser_line_records_host_test
           work/parser_line_records_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_runtime_small_ops_test.c \
-            ${source}/decomp/src/runtime_small_ops.c \
+            ${source}/decomp/src/clock_waits.c \
+            ${source}/decomp/src/combat_result.c \
+            ${source}/decomp/src/flight_inputs.c \
+            ${source}/decomp/src/hit_record.c \
             -o work/runtime_small_ops_host_test
           work/runtime_small_ops_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_runtime_indexed_test.c \
-            ${source}/decomp/src/runtime_indexed.c \
+            ${source}/decomp/src/slot_callbacks.c \
+            ${source}/decomp/src/x32_pool.c \
             -o work/runtime_indexed_host_test
           work/runtime_indexed_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_event_wrappers_test.c \
-            ${source}/decomp/src/event_wrappers.c \
+            ${source}/decomp/src/cockpit_labels.c \
+            ${source}/decomp/src/planner_dialogs.c \
+            ${source}/decomp/src/simulation_step.c \
             -o work/event_wrappers_host_test
           work/event_wrappers_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \

@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
+#include "ef_mem.h"
 
 /* 0x545e4, 26 bytes. One-byte packet 0x1d; the original builds it in AH. */
 void send_command_1d(void)
@@ -350,4 +351,46 @@ void reset_pair_counter(void)
 {
     write_word(0x001f891eu, 0xffffu);
     write_word(0x001f891cu, 0);
+}
+
+/* 0x557e8, 117 bytes. */
+void update_view_557e8(void)
+{
+    if (g_local_player != 0 && g_round_finish_pending == 0 && g_message_filter == 0) {
+        uint32_t player;
+        if (g_watched_unit != 0xff) {
+            g_player_unit = (uint16_t)g_watched_unit;
+            take_control_8f644(0xff);
+        }
+        player = g_local_player;
+        g_round_finish_pending = 1;
+        EF_U8(0x001a5c32u + player * 27u) = 0;
+        count_external_grid_markers();
+    }
+    send_marker_packet_26();
+}
+
+/* 0x56018, 106 bytes. Record a value in the history of twenty dwords at 0x1a5d70; returns 1 if already present. */
+uint8_t remember_value_56018(uint32_t value)
+{
+    int16_t count = (int16_t)g_scene_latch_a;
+    int16_t i;
+    uint8_t result = 0;
+    for (i = 0; i < count; ++i) {
+        if (value == EF_U32(0x001a5d70u + (uint32_t)(int32_t)i * 4u)) {
+            result = 1;
+            break;
+        }
+    }
+    if (!result) {
+        EF_U32(0x001a5d70u + (uint32_t)(int32_t)count * 4u) = value;
+        ++count;
+        if (count >= 0x14) {
+            for (i = 0; i < 0x13; ++i)
+                EF_U32(0x001a5d70u + (uint32_t)(int32_t)i * 4u) = EF_U32(0x001a5d74u + (uint32_t)(int32_t)i * 4u);
+            --count;
+        }
+    }
+    g_scene_latch_a = (uint16_t)count;
+    return result;
 }

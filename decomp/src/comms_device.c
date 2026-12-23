@@ -175,3 +175,39 @@ void clear_flag_a41d0(void)
 {
     EF_U8(0x00136dd0u) = 0;
 }
+
+/* 0xa4030, 211 bytes. Recompute the total size at 0x135838 from the two index lists. */
+void recompute_total_a4030(void)
+{
+    uint32_t total;
+    uint32_t i;
+
+    if (g_comms_device_ready == 0 || g_comms_initialize_flag_2 != 0)
+        return;
+    poll_device_a3fe0();
+    pump_device_events_a410c();
+    for (i = 0; (int32_t)i < (int32_t)EF_U8(g_device_event_count_pointer); i++) {
+        ef_addr32 entry = EF_U32(0x00135878u + ((uint32_t)EF_U8(g_device_event_ids + i) << 5));
+
+        g_cycle_receive_size += EF_U16(entry + 9u);
+    }
+    total = g_cycle_receive_size;
+    for (i = 0; (int32_t)i < (int32_t)EF_U8(g_session_id_count_ptr); i++) {
+        ef_addr32 entry = EF_U32(0x00135878u + ((uint32_t)EF_U8(g_session_id_list + i) << 5));
+
+        total += EF_U16(entry + 9u);
+    }
+    g_cycle_receive_size = total;
+    if (g_comms_initialize_flag_1 != 0) {
+        g_comms_initialize_flag_2 = 1;
+        shutdown_device_a3da0();
+    }
+}
+
+/* 0xa4318, 23 bytes. Clear dwords 0x135820, 0x135824 and 0x135828. */
+void clear_dwords_135820(void)
+{
+    g_bytes_received = 0;
+    g_packets_sent = 0;
+    g_packets_failed = 0;
+}

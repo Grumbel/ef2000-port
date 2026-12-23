@@ -43,3 +43,37 @@ double clock_rate_difference_40870(uint32_t a, ef_addr32 b, uint32_t c, double d
 
     return x - distance_2d_b415c(b, c) / divisor;
 }
+
+static uint16_t read_word(const uint8_t *p)
+{
+    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
+}
+
+/* 0x40774, 0x36 bytes. The three words are signed. The Watcom arithmetic
+ * computes a*3600+b*60+c, wrapping at 32 bits rather than saturating. */
+int32_t clock_words_to_seconds(ef_addr32 clock)
+{
+    const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(clock);
+    uint32_t a = (uint32_t)(int32_t)(int16_t)read_word(p);
+    uint32_t b = (uint32_t)(int32_t)(int16_t)read_word(p + 2);
+    uint32_t c = (uint32_t)(int32_t)(int16_t)read_word(p + 4);
+    return (int32_t)(a * 3600u + b * 60u + c);
+}
+
+/* 0x40820, 0x4e bytes. The clock and argument are three signed little-endian
+ * words. The original compares the most significant word first and writes
+ * only AL, leaving the higher 24 EAX bits intact. */
+uint8_t reference_clock_reaches(ef_addr32 guest_clock)
+{
+    const uint8_t *value = (const uint8_t *)ef_guest_memory_ptr(guest_clock);
+    unsigned i;
+    for (i = 0; i < 3; ++i) {
+        int16_t left = (int16_t)((uint16_t)g_reference_clock[2 * i] |
+                                 ((uint16_t)g_reference_clock[2 * i + 1] << 8));
+        int16_t right = (int16_t)((uint16_t)value[2 * i] |
+                                  ((uint16_t)value[2 * i + 1] << 8));
+        if (left > right) { return 1; }
+        if (left < right) { return 0; }
+    }
+    return 1;
+}

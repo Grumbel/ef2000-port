@@ -331,3 +331,18 @@ void dispatch_event_triple(ef_addr32 record)
     triple[2] = EF_U32(record + 9u);
     guest_dispatch_event_triple(triple, EF_S32(record + 0xdu) >> 16);
 }
+
+/* 0x6b444, 104 bytes. */
+void notify_unit_6b444(int16_t unit)
+{
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
+    uint8_t type;
+    if (record == 0 || (uint16_t)unit == (uint16_t)g_watched_unit)
+        return;
+    type = EF_U8(record + 0x16cu);
+    if (type != 1 && type != 5 && type != 6)
+        return;
+    if (lookup_filtered_indexed_object(EF_S32(record + 0x156u) >> 16) == 0)
+        return;
+    draw_object_entries_46168((int32_t)unit, 0x2e, EF_U16(record + 0x158u), 0, 0);
+}

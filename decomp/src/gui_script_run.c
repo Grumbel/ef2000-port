@@ -365,3 +365,116 @@ void reload_text_file_f819c(ef_addr32 name)
     release_buffer_e9574();
     init_entities_a59d8();
 }
+
+/* 0xf2800, 25 bytes. 0xf2819(), then return byte 0x161156. */
+uint32_t result_f2800(void)
+{
+    detect_cpu_f2819();
+    return g_cpu_family;
+}
+
+/* 0xf3480, 32 bytes. */
+void refresh_f3480(void)
+{
+    toggle_page_dc250();
+    call_e9a24_c386c();
+    poll_mouse_ddae0();
+    save_and_draw_block_dd8dc();
+    toggle_page_dc250();
+}
+
+/* 0xf34a0, 42 bytes. */
+void refresh_f34a0(void)
+{
+    select_buffer_146e40();
+    guest_fn_eab44();
+    leave_scroll_mode_c39ac();
+    call_e9a24_c386c();
+    poll_mouse_ddae0();
+    save_and_draw_block_dd8dc();
+    toggle_page_dc250();
+}
+
+/* 0xf35d8, 22 bytes. Word 0x161e1c = 0x9d4cd(0x48592c) after 0xf2cd0(). */
+void load_path_value_f35d8(void)
+{
+    read_script_token_f2cd0();
+    g_overlay_colour = (int16_t)parse_int(0x0048592cu);
+}
+
+/* 0xf35f0, 32 bytes. */
+void refresh_f35f0(void)
+{
+    leave_scroll_mode_c39ac();
+    call_e9a24_c386c();
+    toggle_page_dc250();
+    select_buffer_15b758();
+    save_and_draw_block_dd8dc();
+}
+
+/* 0xf3aa8, 114 bytes. For an 22-byte record at 0x485400 + index * 22, run the 0xf3904 call (unless 0x4859db is set), then format its text at +8. */
+void draw_record_text_f3aa8(uint32_t index)
+{
+    uint32_t rec = 0x00485400u + (uint32_t)((int32_t)(int16_t)index * 22);
+    if (EF_U8(0x004859dbu) == 0u)
+        guest_fn_f3904_x((int32_t)EF_S16(rec), (int32_t)EF_S16(rec + 2u), (int32_t)EF_S16(rec + 4u), (int32_t)EF_S16(rec + 6u));
+    skip_to_section_f3a1c(rec + 8u);
+}
+
+/* 0xf3b1c, 33 bytes. */
+void load_path_f3b1c(void)
+{
+    read_script_token_f2cd0();
+    guest_fn_9ca57(0x0048592cu, 0x00191918u);
+    skip_to_section_f3a1c(0x0048592cu);
+}
+
+/* 0xf3b40, 22 bytes. As 0xf35d8, storing word 0x161e1e. */
+void load_path_value_f3b40(void)
+{
+    read_script_token_f2cd0();
+    EF_U16(0x00161e1eu) = (uint16_t)parse_int(0x0048592cu);
+}
+
+/* 0xf3b58, 32 bytes. */
+void load_path_pointer_f3b58(void)
+{
+    ef_addr32 slot = lookup_key_a7ec4(0x0048592cu);
+    read_script_token_f2cd0();
+    EF_U32(slot) = (uint32_t)parse_int_cc76d(0x0048592cu);
+}
+
+static void run_section_common(uint16_t mode, uint32_t flag_a, uint32_t flag_b, uint32_t flag_c,
+                               uint32_t msg_a, uint32_t msg_b, uint32_t msg_c, uint32_t done_flag)
+{
+    EF_U16(0x00485dfcu) = mode;
+    EF_U8(flag_a) = 0u;
+    EF_U8(flag_b) = 0u;
+    EF_U8(flag_c) = 0u;
+    guest_fn_f46cc();
+    if (EF_U8(0x00485e08u) != 0u) {
+        do {
+            run_matching_handler_f478c();
+            guest_fn_f46cc();
+        } while (EF_U8(0x00485e08u) != 0u);
+    }
+    if (EF_U8(flag_a) == 0u)
+        guest_callptr2_x(g_gui_error_hook, msg_a, g_gui_script_line);
+    if (EF_U8(flag_b) == 0u)
+        guest_callptr2_x(g_gui_error_hook, msg_b, g_gui_script_line);
+    if (EF_U8(flag_c) == 0u)
+        guest_callptr2_x(g_gui_error_hook, msg_c, g_gui_script_line);
+    EF_U8(done_flag) = 1u;
+}
+
+/* 0xf4c60, 169 bytes. Run the mode-1 script section, complaining about each missing part (flags 0x485f72, 0x485f6f, 0x485f73). */
+void run_section_one_f4c60(void)
+{
+    run_section_common(1u, 0x00485f72u, 0x00485f6fu, 0x00485f73u, 0x00191fa4u, 0x00191fd4u, 0x00192004u, 0x00485f77u);
+}
+
+/* 0xf4d0c, 169 bytes. Run the mode-2 script section (flags 0x485f6d, 0x485f6c, 0x485f6e). */
+void run_section_two_f4d0c(void)
+{
+    run_section_common(2u, 0x00485f6du, 0x00485f6cu, 0x00485f6eu, 0x00192034u, 0x00192064u, 0x00192094u, 0x00485f74u);
+}

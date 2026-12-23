@@ -203,3 +203,56 @@ ef_addr32 claim_page_slot_a1770(uint32_t page, uint32_t idx)
     EF_U8(slot + 5u) = (uint8_t)(EF_U8(slot + 5u) + 1u);
     return slot;
 }
+
+/* 0xa0a2c, 114 bytes. Step a page slot: when its counter (+0) is zero invoke the handler at 0x132adc with the slot's words and the current 0x417194 triple, otherwise decrement the counter; then copy the triple into the slot. */
+void step_page_slot_a0a2c(uint32_t index)
+{
+    ef_addr32 slot = page_slot_a0da8((int16_t)index);
+    uint16_t counter = EF_U16(slot);
+    if (counter == 0u) {
+        guest_callptr4s2_x(EF_U32(0x00132adcu),
+                           (int16_t)g_page_point_word_offsets[0], g_page_record_visibility_gate, (int16_t)g_page_point_word_offsets[2],
+                           EF_S16(slot + 2u), EF_S16(slot + 4u), EF_S16(slot + 6u));
+    } else {
+        EF_U16(slot) = (uint16_t)(counter - 1u);
+    }
+    EF_U16(slot + 2u) = g_page_point_word_offsets[0];
+    EF_U16(slot + 4u) = g_page_point_word_offsets[1];
+    EF_U16(slot + 6u) = g_page_point_word_offsets[2];
+}
+
+/* 0xa0da8, 54 bytes. Address of 16-bit slot index in the current page record. */
+ef_addr32 page_slot_a0da8(int16_t index)
+{
+    uint32_t page = EF_U8(g_active_page_point_data + 1u);
+
+    return g_active_page_record_data + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u;
+}
+
+/* 0xa0de0, 68 bytes. Select page record and return the address of slot index. */
+ef_addr32 select_page_slot_a0de0(int16_t page_id, int16_t index)
+{
+    ef_addr32 record = lookup_id_b3f58(page_id);
+    ef_addr32 type = EF_U32(0x0040d200u + (uint32_t)EF_U16(record) * 4u);
+    uint32_t page = EF_U8(type + 1u);
+
+    g_active_page_record_data = record;
+    g_active_page_point_data = type;
+    return record + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u;
+}
+
+/* 0xa0f4c, 56 bytes. Clear slot index of the current page. */
+void clear_page_slot_a0f4c(int16_t index)
+{
+    uint32_t page = EF_U8(g_active_page_point_data + 1u);
+
+    EF_U16(g_active_page_record_data + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u) = 0;
+}
+
+/* 0xa14c8, 55 bytes. Set the high flag of slot index of the current page. */
+void flag_page_slot_a14c8(int16_t index)
+{
+    uint32_t page = EF_U8(g_active_page_point_data + 1u);
+
+    EF_U8(g_active_page_record_data + 0xbu + page * 29u + (uint32_t)(int32_t)index * 2u + 1u) |= 0x80u;
+}

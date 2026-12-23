@@ -771,7 +771,7 @@ addr	size	type	name	evidence	notes
 0x0019e545	2	int16_t	g_key_view_step	0x31514 increments and indexes the preset step arrays	key view script step
 0x0019e547	2	int16_t	g_key_view_hold	0x31514 counts down by the tick step, reloads from preset hold	frames left in the key view step
 0x0019e560	12	int32_t[3]	g_key_view_focus	0x31514 distance, 0x32xxx adds to 0x19e5c1	key view focus position
-0x0019e5b5	12	int32_t[3]	g_key_view_eye	0x31514 distance, game_state_helpers2 stores	key view eye position
+0x0019e5b5	12	int32_t[3]	g_key_view_eye	0x31514 distance, view_position stores	key view eye position
 0x0019e5e4	1	uint8_t	g_key_view_from_preset	0x31514 clears before 0x2fbc4	key view selection flag
 0x00198408	4	uint32_t	g_key_view_stepped_in_scene_8	0x31514 sets 1 when scene code is 8	key view step ended during scene code 8
 0x001972ef	1	uint8_t	g_base_contact_blocked	0x9114 clears, sets when object dword +0x12 >= 6	base contact blocked
@@ -2539,9 +2539,9 @@ addr	size	type	name	evidence	notes
 0x0012b0cc	4	int32_t	g_rolling_knots_sent	0x7f850	rolling knots sent
 0x0012b0fe	2	uint16_t	g_trail_speckle_index	0x80568	trail speckle index
 0x0012bd34	4	int32_t	g_gun_range	0x294ec	units of 2.4384 m
-0x0012d7aa	1	uint8_t	g_missile_warning	0x78b4c, misc_state.c clear_input_state_block, 0x88134	missile warning
-0x0012d7ab	1	uint8_t	g_missile_warning_radar	0x78b4c, misc_state.c clear_input_state_block, 0x88134	missile warning radar
-0x0012d7ac	1	uint8_t	g_missile_warning_infrared	0x78b4c, misc_state.c clear_input_state_block, 0x88134	missile warning infrared
+0x0012d7aa	1	uint8_t	g_missile_warning	0x78b4c, player_controls.c clear_input_state_block, 0x88134	missile warning
+0x0012d7ab	1	uint8_t	g_missile_warning_radar	0x78b4c, player_controls.c clear_input_state_block, 0x88134	missile warning radar
+0x0012d7ac	1	uint8_t	g_missile_warning_infrared	0x78b4c, player_controls.c clear_input_state_block, 0x88134	missile warning infrared
 0x0012d7ae	2	int16_t	g_flare_stock	0x58d64, 0x1e7c0	flare stock
 0x0012d7b0	2	int16_t	g_chaff_stock	0x58d64, 0x1e7c0	chaff stock
 0x0012db6c	2	int16_t	g_live_object_cursor	0x8f384	live object cursor
@@ -2856,7 +2856,7 @@ addr	size	type	name	evidence	notes
 0x0015913c	1	uint8_t	g_source_colour	0xc64d0, shape_stream.c run_colour_hook, shape_stream.c draw_polygon	Colour of the shape before offset and shading
 0x00159140	1	uint8_t	g_colour_offset	0xc47e0, 0xc6428, 0xc64d0	Added to every shape colour before the shade table
 0x0015b72e	1	uint8_t	g_input_service_state	0xcd554, 0xcd4d4	1 while the keyboard service is installed, 2 after its removal
-0x0015bac0	1	uint8_t	g_joystick_axes_present	code_predicates.c store_handle_if_enabled, flight_key_actions.c capture_rudder_center, 0xd6cac	Bit 0 throttle, bit 1 second throttle, bit 2 rudder
+0x0015bac0	1	uint8_t	g_joystick_axes_present	sound_driver.c store_handle_if_enabled, flight_key_actions.c capture_rudder_center, 0xd6cac	Bit 0 throttle, bit 1 second throttle, bit 2 rudder
 0x0015ee88	2	uint16_t	g_pointer_width	0xdd9e4, 0xdd988, 0xdd8dc	Width of the pointer image
 0x0015ee8a	2	uint16_t	g_pointer_height	0xdd9e4, 0xdd988, 0xdd8dc	Height of the pointer image
 0x0015ee90	4	uint32_t	g_pointer_saved_pixels	0xdd9e4, 0xdd988, 0xdd8dc	Pixels saved under the pointer
@@ -2928,7 +2928,7 @@ addr	size	type	name	evidence	notes
 0x00211ade	2	uint16_t	g_next_scene_node	0x3d4b0, 0x8ff48, 0x8fee0	Index of the next scene node, from 1
 0x002144a2	2	uint16_t	g_scene_camera_pending	0x92f98, 0x3d4b0, 0x919d4	Set to replace the view matrix by the scene camera's
 0x002144b2	2	int16_t	g_view_message_ticks	0x2fbc4, 0x91c98, 0x912b8	Ticks the view's name stays on screen
-0x00408580	4	uint32_t	g_pool_bytes_free	0x9850c, misc_state.c install_allocator_hooks	Bytes left in the start-up pool
+0x00408580	4	uint32_t	g_pool_bytes_free	0x9850c, cleared_blocks.c install_allocator_hooks	Bytes left in the start-up pool
 0x0040cd72	2	uint16_t	g_progress_strip_y	0x391d0, 0x98658, 0x98ac0	Row of the saved progress strip
 0x0040cd74	2	uint16_t	g_progress_strip_x	0x391d0, 0x98658, 0x98ac0	Column of the saved progress strip, 0xffff for none
 0x0040d1e4	4	uint32_t	g_unpacked_read_end	0x9ccb8, 0x9cde8	End of the unpacked resource
@@ -2954,7 +2954,7 @@ addr	size	type	name	evidence	notes
 0x00426098	4	uint32_t	g_cd_request_header	cd_track_table.c cd_media_check, 0xde12c, 0xde2d8	0x1a-byte MSCDEX IOCTL request header
 0x004260a4	4	uint32_t	g_cd_transfer_block	cd_track_table.c cd_media_check, 0xde12c, 0xde2d8	Address given to MSCDEX as transfer address
 0x004260b0	4	uint32_t	g_cd_control_block	0xddbe0, 0xdde80	7-byte MSCDEX control block
-0x00426120	2	int16_t	g_cd_drive_number	cd_track_table.c cd_media_check, 0xddc88, engine_helpers.c mouse_request_tail	CX of the MSCDEX send-request call
+0x00426120	2	int16_t	g_cd_drive_number	cd_track_table.c cd_media_check, 0xddc88, cd_requests.c mouse_request_tail	CX of the MSCDEX send-request call
 0x00426128	2	uint16_t	g_cd_drive_count	0xddc88, 0xaae6c	Number of CD-ROM drives
 0x0042612a	2	uint16_t	g_cd_first_drive	0xddc88, 0xaae6c	First CD-ROM drive, 0 = A
 0x00426147	1	uint8_t	g_cd_audio_playing	0xde4b0, 0xa9cd0, 0xddbe0	Set by the play request, cleared by the stop request

@@ -394,3 +394,59 @@ void update_scene_angle_third(ef_addr32 record, uint16_t value)
 {
     rotate_columns(record, 0, 1, value);
 }
+
+#if defined(__WATCOMC__)
+static void copy_record9_save_flags(void);
+#pragma aux copy_record9_save_flags = 0x9c __modify []
+static void copy_record9_restore_flags(void);
+#pragma aux copy_record9_restore_flags = 0x9d __modify []
+#endif
+
+/* 0xd0858, 55 bytes. Copy a 9-dword record; retain EAX and EFLAGS. */
+ef_addr32 copy_record9_d0858(ef_addr32 destination, ef_addr32 source)
+{
+#if defined(__WATCOMC__)
+    volatile uint32_t *dst = (volatile uint32_t *)(uintptr_t)destination;
+    volatile uint32_t *src = (volatile uint32_t *)(uintptr_t)source;
+    uint32_t row, column;
+
+    copy_record9_save_flags();
+    for (row = 0; row < 3u; ++row)
+        for (column = 0; column < 3u; ++column)
+            dst[column * 3u + row] = src[column * 3u + row];
+    copy_record9_restore_flags();
+    return ef_guest_address(dst);
+#else
+    EF_U32(destination) = EF_U32(source);
+    EF_U32(destination + 0xcu) = EF_U32(source + 0xcu);
+    EF_U32(destination + 0x18u) = EF_U32(source + 0x18u);
+    EF_U32(destination + 4u) = EF_U32(source + 4u);
+    EF_U32(destination + 0x10u) = EF_U32(source + 0x10u);
+    EF_U32(destination + 0x1cu) = EF_U32(source + 0x1cu);
+    EF_U32(destination + 8u) = EF_U32(source + 8u);
+    EF_U32(destination + 0x14u) = EF_U32(source + 0x14u);
+    EF_U32(destination + 0x20u) = EF_U32(source + 0x20u);
+    return destination;
+#endif
+}
+
+/* 0xd13ac, 46 bytes. -0xb3b1c(-dword +0x14, low word of 0xe2b60(dword+8 squared + dword+0x20 squared)). */
+int32_t angle_d13ac(ef_addr32 record)
+{
+    int32_t sum = EF_S32(record + 8u) * EF_S32(record + 8u) + EF_S32(record + 0x20u) * EF_S32(record + 0x20u);
+    uint32_t length = guest_square_root_of(sum) & 0xffffu;
+    return -(int32_t)angle_of_b3b1c((uint32_t)(-EF_S32(record + 0x14u)), length);
+}
+
+/* 0xd13dc, 14 bytes. 0xb3b1c(dword +8, dword +0x20). */
+uint32_t forward_pair_d13dc(ef_addr32 record)
+{
+    return (uint32_t)angle_of_b3b1c(EF_U32(record + 8u), EF_U32(record + 0x20u));
+}
+
+/* 0xd13ec, 39 bytes. -0xb3b1c(dword +0xc, (dword+0 * dword+0x20 - dword+8 * dword+0x18) >> 15). */
+int32_t angle_d13ec(ef_addr32 record)
+{
+    int32_t cross = EF_S32(record) * EF_S32(record + 0x20u) - EF_S32(record + 8u) * EF_S32(record + 0x18u);
+    return -(int32_t)angle_of_b3b1c(EF_U32(record + 0xcu), (uint32_t)(cross >> 15));
+}

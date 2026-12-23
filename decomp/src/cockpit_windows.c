@@ -473,3 +473,15 @@ void reset_scroll_state_1f960(void)
     g_scroll_text_column = 0;
     g_scroll_text_queue_count = 0;
 }
+
+/* 0x1f878, 74 bytes. Push an entry onto the ten-entry stack at 0x19b0d0 and request an event. */
+void push_event_1f878(uint32_t entry)
+{
+    int32_t index = (int16_t)g_scroll_text_queue_count;
+    if (index >= 10)
+        return;
+    EF_U32(0x0019b0d0u + (uint32_t)index * 4u) = entry;
+    g_scroll_text_queue_count = (uint16_t)(g_scroll_text_queue_count + 1u);
+    if ((uint8_t)read_runtime_slot_flag(9, 2) == 0)
+        toggle_page_button(9, 2);
+}

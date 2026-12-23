@@ -240,3 +240,47 @@ uint8_t plane_eval_z_ce550(ef_addr32 plane, uint32_t u1, uint32_t u2, int32_t c)
     plane_store(plane, acc);
     return (uint8_t)(EF_S32(plane + 0x1cu) < 0);
 }
+
+/* 0xce328, 44-byte entry prefix falling through to 0xce354.
+ * Shared-tail recipe: retain the tail as a direct named C call, including
+ * its side effects and clobbers. The original entry has no RET of its own.
+ * Bounds are inclusive; preserve the original order of the six stores. */
+void latch_values_ce328(uint32_t left, uint32_t right,
+                        uint32_t top, uint32_t bottom)
+{
+    g_view_clip_left = left;
+    g_view_clip_right = right;
+    g_view_clip_top = top;
+    g_view_latched_width = g_video_width;
+    g_view_clip_bottom = bottom;
+    g_view_latched_height = g_video_height;
+    rebuild_clip_planes_ce354();
+}
+
+/* 0xce824, 11 bytes. Append EDX to the counted array at EAX (count dword at +0). */
+void counted_array_append(ef_addr32 array, uint32_t value)
+{
+    uint32_t count = EF_U32(array);
+    EF_U32(array + count * 4u + 4u) = value;
+    EF_U32(array) = EF_U32(array) + 1u;
+}
+
+/* 0xce944, 93 bytes. Apply pending event bits of an object through the 5-entry table at 0x15b798. */
+ef_addr32 apply_pending_events_ce944(ef_addr32 object)
+{
+    uint32_t i;
+
+    EF_U32(0x004208b0u) = 0x004201f0u;
+    g_clip_vertex_cursor = ef_guest_address(g_clip_vertices);
+    for (i = 0; i < 0x28u; i += 8u) {
+        uint32_t mask = EF_U32(0x0015b798u + i);
+
+        if ((mask & EF_U32(object + 0x2cu)) != 0) {
+            clip_polygon_ce830(object, EF_U32(0x0015b79cu + i));
+            EF_U32(object + 0x2cu) = EF_U32(object + 0x2cu) & ~EF_U32(0x0015b798u + i);
+            if (EF_S32(EF_U32(object + 0x4cu)) < 3)
+                break;
+        }
+    }
+    return object;
+}

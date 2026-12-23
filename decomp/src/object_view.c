@@ -110,3 +110,21 @@ void load_object_view_92c28(ef_addr32 object)
 	init_bounds_d0b68(CAMERA_MATRIX);
 	update_chase_camera_9357c();
 }
+
+/* 0x8b530, 38 bytes. Copy 0x8e dwords from the filtered object selected by
+ * the signed high word of 0x1f71c8 to 0x2117b0. */
+void copy_selected_object(void)
+{
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)g_watched_unit);
+    if (object != 0) {
+        uint32_t i;
+        for (i = 0; i < 0x8e; ++i)
+            EF_U32(0x002117b0u + i * 4u) = EF_U32(object + i * 4u);
+    }
+}
+
+/* 0x8ba78, 11 bytes. */
+void clear_dword_12db5c(void)
+{
+    g_effect_list = 0;
+}

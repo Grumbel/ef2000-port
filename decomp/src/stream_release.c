@@ -62,3 +62,17 @@ uint32_t tail_jump_115984(uint32_t a)
 {
     return guest_tail_fa9a0(a);
 }
+
+/* 0xfa7d2, 49 bytes. */
+void update_flags_fa7d2(ef_addr32 file)
+{
+    uint8_t flags;
+    if (EF_U8(file + 0xdu) & 0x20u)
+        return;
+    if (is_device_handle_1101be(EF_U32(file + 0x10u)) == 0)
+        return;
+    flags = (uint8_t)(EF_U8(file + 0xdu) | 0x20u);
+    EF_U8(file + 0xdu) = flags;
+    if ((flags & 7u) == 0)
+        EF_U8(file + 0xdu) = (uint8_t)(flags | 2u);
+}

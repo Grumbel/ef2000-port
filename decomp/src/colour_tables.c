@@ -55,3 +55,23 @@ void clear_pair_baf24(ef_addr32 pair)
     EF_U8(pair) = 0;
     EF_U8(pair + 1u) = 0;
 }
+
+/* 0xba40c, 56 bytes. Fill an 8-byte table depending on mode (3 selects the flat variant). */
+void fill_level_table_ba40c(ef_addr32 table, uint8_t mode)
+{
+    if (mode == 3) {
+        EF_U8(table) = 0x10;
+        EF_U8(table + 1u) = 0x10;
+        EF_U8(table + 2u) = 0x10;
+        EF_U8(table + 3u) = 0x10;
+    } else {
+        EF_U8(table) = 4;
+        EF_U8(table + 1u) = 4;
+        EF_U8(table + 2u) = 3;
+        EF_U8(table + 3u) = 3;
+    }
+    EF_U8(table + 4u) = 3;
+    EF_U8(table + 5u) = 3;
+    EF_U8(table + 6u) = 2;
+    EF_U8(table + 7u) = 2;
+}

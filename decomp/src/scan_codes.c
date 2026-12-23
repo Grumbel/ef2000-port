@@ -117,3 +117,29 @@ uint8_t return_esc_cc8e0(void)
 {
     return 0x1b;
 }
+
+/* 0xfaa30, 202 bytes. Map a scan code to a key class, 0 if unmapped. */
+uint8_t scan_code_class_faa30(uint8_t code)
+{
+    switch (code) {
+    case 0x00: case 0x39: case 0x47: case 0x57: case 0x58:
+        return 7;
+    case 0x05: case 0x0b: case 0x13: case 0x1d: case 0x26: case 0x2b:
+    case 0x49: case 0x4f: case 0x56: case 0x59:
+        return 0xa;
+    case 0x31:
+        return 6;
+    case 0x44: case 0x45: case 0x46:
+        return 0xb;
+    case 0x65:
+        return 5;
+    case 0x66:
+        return 0x12;
+    case 0x67:
+        return 0x13;
+    case 0x68: case 0x69:
+        return 9;
+    default:
+        return 0;
+    }
+}

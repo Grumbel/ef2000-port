@@ -347,3 +347,23 @@ void apply_stream_value_5ca60(void)
     if (r >= 0)
         guest_fn_5c9d4_x(ef_guest_address(&local), (uint32_t)r);
 }
+
+/* 0x4d114, 107 bytes. Draw the sprite described at 0x1a54f6. */
+void draw_sprite_4d114(void)
+{
+    if (g_planner_mode == 0 || g_assignment_selected_record == 0)
+        return;
+    guest_fn_ca620(EF_S16(0x001346cdu) + EF_S16(0x001346cfu) * 640 + (int32_t)g_map_sprite_sheet,
+                   (int16_t)((uint16_t)g_picked_x - 0x16u), (int16_t)((uint16_t)g_picked_y - 0x15u),
+                   0x2c, 0x2a, 0x280);
+}
+
+/* 0x4d180, 107 bytes. As 0x4d114 for the sprite at 0x1a54fa. */
+void draw_sprite_4d180(void)
+{
+    if (g_planner_mode == 0 || g_assignment_target_record == 0)
+        return;
+    guest_fn_ca620(EF_S16(0x001346cdu) + EF_S16(0x001346cfu) * 640 + (int32_t)g_map_sprite_sheet,
+                   (int16_t)((uint16_t)g_picked_x - 0x16u), (int16_t)((uint16_t)g_picked_y - 0x15u),
+                   0x2c, 0x2a, 0x280);
+}

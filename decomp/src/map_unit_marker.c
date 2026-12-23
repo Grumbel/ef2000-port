@@ -96,3 +96,15 @@ void draw_active_marker_e5088(void)
     }
     EF_U16(g_gui_window + 0xdau) = 1;
 }
+
+/* 0x4bc80, 82 bytes. */
+void update_marker_4bc80(ef_addr32 object)
+{
+    uint16_t flags = EF_U16(object + 0xa7u);
+    if ((flags & 0x1000u) != 0 || (flags & 0x10u) == 0)
+        return;
+    if (g_target_ship_class == 0)
+        guest_fn_4c78c(0x00137980u, 0x00137988u);
+    else
+        pick_marker_4c900(0x00137980u, 0x00137960u);
+}

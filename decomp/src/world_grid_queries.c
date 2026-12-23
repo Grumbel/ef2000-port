@@ -170,3 +170,14 @@ uint8_t grid_row_state_allowed(int16_t cell)
         return 0;
     return 1;
 }
+
+/* 0x17480, 71 bytes. */
+uint32_t cell_blocked_17480(uint32_t index, int32_t x)
+{
+    int32_t row = EF_FLIGHT_GROUP(index)->allegiance;
+    int32_t column = (int16_t)g_side_relation_count;
+    int8_t cell = (int8_t)EF_U8(g_side_relations + (uint32_t)(column * row + x));
+    if (cell > 0)
+        return 0;
+    return (uint8_t)unit_kind_allows_174f8(index) != 0;
+}

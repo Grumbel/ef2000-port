@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xe9a24, 132 bytes. Stack arguments: count, source, destination; RET 12.
  * Return the advanced destination. Load each 16/8-byte group completely
@@ -64,4 +65,27 @@ ef_addr32 copy_blocks_e9a24(uint32_t count, ef_addr32 source,
         }
     }
     return destination;
+}
+
+/* 0xe9ac0, 117 bytes. Run the probe selected by the state word at 0x464472 (1, 2 or 3), print a message when it reports failure, and return the state. */
+uint32_t run_probe_e9ac0(void)
+{
+    uint32_t state = g_tactcom_hardware_mode;
+    switch (state) {
+    case 1:
+        if ((uint16_t)probe_service_d9b30() == 0u)
+            guest_callptr1_x(g_gui_error_hook, 0x001913fcu);
+        break;
+    case 2:
+        if ((uint16_t)open_stream_formats_d9c30() == 0u)
+            guest_callptr2_x(g_gui_error_hook, 0x00191428u, (uint32_t)(int16_t)g_vrhelmet_mode);
+        break;
+    case 3:
+        if ((uint16_t)return_zero_10d9e0() == 0u)
+            guest_callptr2_x(g_gui_error_hook, 0x0019145cu, (uint32_t)(int16_t)g_vrhelmet_mode);
+        break;
+    default:
+        break;
+    }
+    return g_tactcom_hardware_mode;
 }

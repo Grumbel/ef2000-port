@@ -163,3 +163,19 @@ void merge_flag_fields_f8010(void)
     value = (uint8_t)((EF_U8(0x0041ec44u) & 0xcfu) | low);
     EF_U8(0x0041ec44u) = (uint8_t)((value & 0x3fu) | high);
 }
+
+/* 0xca5e4, 60 bytes. Clear the flag bytes of records from the start index upward. */
+void clear_record_flags_ca5e4(void)
+{
+    uint16_t start = EF_U16(0x000abf20u);
+    int32_t offset;
+
+    g_gui_sprite_count = start;
+    if ((int32_t)start >= 0x41)
+        return;
+    offset = (int32_t)start * 25;
+    do {
+        offset += 0x19;
+        EF_U8(0x00137265u + (uint32_t)offset) = 0;
+    } while (offset < 0x659);
+}

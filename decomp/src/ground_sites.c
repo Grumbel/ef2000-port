@@ -378,3 +378,15 @@ uint32_t take_table_record_3730c(void)
     g_map_row_count = (uint16_t)(counter + 1u);
     return counter;
 }
+
+/* 0x3a268, 94 bytes. Return 1 when the cell found for the 69-byte record's coordinates (dwords at +7/+0xf divided by 2048) differs from the record's expected cell (word +0x1d). */
+uint32_t cell_changed_3a268(uint32_t index)
+{
+    uint32_t rec = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * 69);
+    int16_t pt[2];
+    uint32_t cell;
+    pt[0] = (int16_t)((int32_t)EF_S32(rec + 0xfu) / 2048);
+    pt[1] = (int16_t)((int32_t)EF_S32(rec + 7u) / 2048);
+    cell = guest_fn_85bc8_x((uint32_t)(uintptr_t)pt) & 0xffu;
+    return cell != EF_U16(rec + 0x1du);
+}

@@ -213,3 +213,22 @@ void latch_input_state_1c3d0(void)
     g_key_left_brake = pending;
     g_key_right_brake = pending;
 }
+
+/* 0x1cd90, 85 bytes. Adjust word 0x12b366 by the key flags and clamp it to 0x5a..0x7f. */
+void adjust_level_1cd90(void)
+{
+    int16_t value = (int16_t)EF_U16(0x0012b366u);
+    if (g_keyboard_held_keys[21] != 0) {
+        ++value;
+        g_vision_tint_changed = 1;
+    }
+    if (g_keyboard_held_keys[22] != 0) {
+        --value;
+        g_vision_tint_changed = 1;
+    }
+    if (value > 0x7f)
+        value = 0x7f;
+    if (value < 0x5a)
+        value = 0x5a;
+    EF_U16(0x0012b366u) = (uint16_t)value;
+}

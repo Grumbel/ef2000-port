@@ -121,3 +121,47 @@ void run_pair_109440(void)
     guest_fn_10944c_s();
     update_flight_control_response_118b60();
 }
+
+#ifdef EF_DECOMP_NATIVE
+#define g_text_script_handler EF_U32(0x004dd890u)
+#define g_text_script_keyword_count EF_U32(0x004dd894u)
+#define g_text_script_keywords EF_U32(0x004dd898u)
+#else
+extern ef_addr32 g_text_script_handler;
+extern uint32_t g_text_script_keyword_count;
+extern ef_addr32 g_text_script_keywords;
+#endif
+
+#define TEXT_SCRIPT_SELECTOR 0x0010922cu
+
+#ifdef __WATCOMC__
+typedef void (__watcall *TextScriptHandler)(ef_addr32 line);
+#else
+typedef void (*TextScriptHandler)(ef_addr32 line);
+#endif
+
+/* 0x1093d8, 95 bytes. Strip CR, skip comments and blank lines, then
+ * dispatch each line. A new section always goes through the selector. */
+void run_text_script_1093d8(ef_addr32 text, uint32_t table, uint32_t count)
+{
+    uint8_t line[0x50];
+    ef_addr32 line_address = ef_guest_address(line);
+    ef_addr32 cursor = text;
+
+    g_text_script_keywords = table;
+    g_text_script_keyword_count = count;
+    strip_cr_inplace(text);
+    g_text_script_handler = TEXT_SCRIPT_SELECTOR;
+    do {
+        cursor = copy_line(line_address, cursor);
+        if (line[0] != 0u && line[0] != ';') {
+            if (line[0] == '[')
+                g_text_script_handler = TEXT_SCRIPT_SELECTOR;
+#ifdef EF_DECOMP_NATIVE
+            guest_callptr_eax_x(g_text_script_handler, line_address);
+#else
+            ((TextScriptHandler)(uintptr_t)g_text_script_handler)(line_address);
+#endif
+        }
+    } while (EF_U8(cursor) != 0u);
+}

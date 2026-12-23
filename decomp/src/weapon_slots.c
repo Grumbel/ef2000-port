@@ -266,3 +266,14 @@ void set_mode_85cf8(void)
 {
     EF_U8(0x001a3646u) = 3;
 }
+
+/* 0x86920, 0x47 bytes. Five indices all become one; four independent
+ * counters are zeroed. Original EAX ends at 5. */
+uint32_t reset_ui_panel_selection(void)
+{
+    unsigned i;
+    g_probe_sample_index = g_probe_sample_count = 0;
+    g_probe_trail_index = g_probe_flight_time = 0;
+    for (i = 0; i < 5; ++i) { g_probe_flight_times[i] = 1; }
+    return 5;
+}

@@ -227,3 +227,12 @@ double scale_view_y_ce0cc(float value, float factor)
 {
     return ((double)value - (double)(int32_t)g_view_origin_y) * (double)factor / (double)g_view_scale_y;
 }
+
+/* 0xcdf48, 24 bytes. Dwords 0x17cf9c..a8 = EAX, EDX, EBX, ECX. */
+void store_four_dwords_17cf9c(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
+{
+    g_draw_clip_left = (int32_t)a;
+    g_draw_clip_right = (int32_t)b;
+    g_draw_clip_top = (int32_t)c;
+    g_draw_clip_bottom = (int32_t)d;
+}

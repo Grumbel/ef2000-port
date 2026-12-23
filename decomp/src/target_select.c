@@ -273,3 +273,12 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
         return 0;
     return EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->active == 1;
 }
+
+/* 0x88548, 42 bytes. Dword 0x20f14c = 0x7fffffff, 0x20f154 = 0, and 0x20f150
+ * = filtered lookup of the signed high word of dword 0x1f71c8. */
+void reset_target_search(void)
+{
+    EF_U32(0x0020f14cu) = 0x7fffffffu;
+    g_followed_weapon = 0;
+    EF_U32(0x0020f150u) = lookup_filtered_indexed_object((int16_t)g_watched_unit);
+}

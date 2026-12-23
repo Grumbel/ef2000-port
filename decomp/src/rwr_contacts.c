@@ -191,3 +191,51 @@ uint8_t history_contains_631fc(uint16_t value)
     }
     return found;
 }
+
+/* 0x64fa4, 107 bytes. Build the doubly linked free list of 100 entries (0x1c bytes) at 0x1a6d60. */
+void init_free_list_64fa4(void)
+{
+    int16_t i;
+    g_rwr_contact_count = 0;
+    g_notice_free_list = 0x001a6d60u;
+    g_notice_list = 0;
+    for (i = 0; i < 100; ++i) {
+        uint32_t entry = (uint32_t)(int32_t)i * 0x1cu;
+        EF_U8(entry + 0x001a6d6cu) = 0;
+        if (i != 0) {
+            uint32_t previous = (uint32_t)(int32_t)(i - 1) * 0x1cu;
+            EF_U32(previous + 0x001a6d76u) = 0x001a6d60u + entry;
+            EF_U32(entry + 0x001a6d72u) = previous + 0x001a6d60u;
+        }
+    }
+    EF_U32(0x001a784au) = 0;
+    EF_U32(0x001a6d72u) = 0;
+}
+
+/* 0x65360, 118 bytes. Find the active entry with type AL and id DX, unlink it and return it to the free list. */
+void release_entry_65360(uint8_t type, uint16_t id)
+{
+    ef_addr32 node = g_notice_list;
+    ef_addr32 next;
+    ef_addr32 previous;
+    while (node != 0) {
+        if (EF_U8(node + 0xcu) == type && EF_U16(node + 0xeu) == id)
+            break;
+        node = EF_U32(node + 0x16u);
+    }
+    if (node == 0)
+        return;
+    EF_U8(node + 0xcu) = 0;
+    next = EF_U32(node + 0x16u);
+    previous = EF_U32(node + 0x12u);
+    if (next != 0)
+        EF_U32(next + 0x12u) = previous;
+    if (previous != 0)
+        EF_U32(previous + 0x16u) = next;
+    else
+        g_notice_list = next;
+    EF_U32(node + 0x16u) = g_notice_free_list;
+    EF_U32(node + 0x12u) = 0;
+    g_notice_free_list = node;
+    EF_U32(0x001a81aau) = g_rwr_contact_count - 1u;
+}

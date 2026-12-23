@@ -300,3 +300,96 @@ ef_addr32 log_alloc_e764(uint32_t a)
 {
     return guest_fn_cc6c0_x(a, 0x00180bfcu);
 }
+
+/* 0xe774, 104 bytes. Read one character from the 0x100-byte buffer at
+ * 0x197b0f, refilling it from the open parser file; carriage returns are
+ * skipped and 0x1a (end of file) becomes 0. */
+uint8_t read_buffered_char(void)
+{
+    uint32_t position = g_parser_input_offset;
+    uint8_t c;
+    for (;;) {
+        if ((int32_t)position >= (int32_t)g_parser_input_length) {
+            uint32_t got;
+            g_parser_input_offset = 0;
+            got = guest_fn_9cde8(0x00197b0fu, 0x100u, g_campaign_variable_handle);
+            position = g_parser_input_offset;
+            g_parser_input_length = got;
+            if (got == 0)
+                EF_U8(0x00197b0fu) = 0;
+        }
+        c = EF_U8(0x00197b0fu + position);
+        ++position;
+        if (c != 0x0d)
+            break;
+    }
+    if (c == 0x1a)
+        c = 0;
+    g_parser_input_offset = position;
+    return c;
+}
+
+/* 0xee0c, 77 bytes. Read a record through the 0xe95c byte/word readers. */
+uint32_t read_record_ee0c(ef_addr32 record)
+{
+    guest_fn_e810();
+    guest_fn_e89c();
+    EF_U8(record) = (uint8_t)read_parser_integer();
+    EF_U8(record + 1u) = (uint8_t)read_parser_integer();
+    EF_U8(record + 2u) = (uint8_t)read_parser_integer();
+    EF_U8(record + 3u) = (uint8_t)read_parser_enum_19_names();
+    EF_U8(record + 4u) = (uint8_t)read_parser_enum_30_names();
+    EF_U16(record + 5u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 7u) = (uint16_t)read_parser_integer();
+    return 1;
+}
+
+/* 0xeefc, 94 bytes. */
+uint32_t read_record_eefc(ef_addr32 record)
+{
+    guest_fn_e810();
+    guest_fn_e89c();
+    guest_fn_e89c();
+    EF_U8(record) = (uint8_t)read_parser_enum_106_names();
+    EF_U32(record + 1u) = duplicate_parser_token();
+    EF_U16(record + 7u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 9u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xbu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xdu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xfu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0x11u) = (uint16_t)read_parser_integer();
+    return 1;
+}
+
+/* 0xefe8, 79 bytes. */
+uint32_t read_record_efe8(ef_addr32 record)
+{
+    guest_fn_e810();
+    guest_fn_e89c();
+    EF_U32(record) = read_parser_decimal();
+    EF_U32(record + 4u) = read_parser_decimal();
+    EF_U16(record + 8u) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xau) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xcu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0xeu) = (uint16_t)read_parser_integer();
+    EF_U8(record + 0x10u) = (uint8_t)parse_enum_ef98();
+    return 1;
+}
+
+/* 0xf13c, 91 bytes. */
+void read_record_f13c(ef_addr32 record)
+{
+    guest_fn_e810();
+    guest_fn_e89c();
+    EF_U8(record) = (uint8_t)parse_enum_f0ec();
+    if (EF_U8(record) == 4) {
+        int16_t i;
+        for (i = 0; i < 0x15; ++i)
+            EF_U16(record + (uint32_t)(int32_t)i * 2u + 1u) = (uint16_t)read_parser_integer();
+    } else {
+        EF_U16(record + 1u) = (uint16_t)read_parser_integer();
+        EF_U16(record + 3u) = (uint16_t)read_parser_integer();
+        EF_U16(record + 5u) = (uint16_t)read_parser_integer();
+    }
+    EF_U8(record + 0x2bu) = 0;
+}

@@ -263,3 +263,17 @@ void draw_map_marker_640b8(int16_t x, int16_t y, uint16_t kind, uint8_t label)
     if (label != 0 && label != 0xffu)
         draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(x + 3), (int16_t)(y - 2), 0x001860a8u, (uint32_t)label);
 }
+
+/* 0x6a090, 90 bytes. True when any of the twenty slots refers to a record whose type byte is 10 or 11. */
+uint8_t any_special_slot_6a090(void)
+{
+    int32_t i;
+    for (i = 0; i < 0x14; ++i) {
+        int32_t a = EF_S32(0x001282e2u + (uint32_t)i * 2u) >> 16;
+        int32_t first = EF_S32(0x001f6ef1u + (uint32_t)a * 3u) >> 24;
+        int32_t second = EF_S32(0x001f6ef1u + (uint32_t)i * 3u) >> 24;
+        if (first == 10 || second == 10 || second == 11 || first == 11)
+            return 1;
+    }
+    return 0;
+}

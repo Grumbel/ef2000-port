@@ -453,3 +453,57 @@ void append_translated_e3fbc(uint32_t value)
             ui_report_missing_record(0x00190ab8u);
     }
 }
+
+/* 0x9cb20, 78 bytes. Try the two open archives, then fall back to 0xb3b90. */
+uint32_t find_in_archives_9cb20(uint32_t key)
+{
+    uint32_t r;
+    if (g_archive_first != 0 && (g_archive_enable_bits & 1u)) {
+        r = guest_fn_eb9f8(key, g_archive_first);
+        if (r != 0)
+            return r;
+    }
+    if (g_archive_second != 0 && (g_archive_enable_bits & 2u)) {
+        r = guest_fn_eb9f8(key, g_archive_second);
+        if (r != 0)
+            return r;
+    }
+    return guest_fn_b3b90(key);
+}
+
+/* 0x9cb70, 84 bytes. As 0x9cb20 with 0xeba4c and 0xa7b3c; -1 becomes 0. */
+uint32_t lookup_in_archives_9cb70(uint32_t key)
+{
+    uint32_t r;
+    if (g_archive_first != 0 && (g_archive_enable_bits & 1u)) {
+        r = lookup_field_eba4c(key, g_archive_first);
+        if (r != 0)
+            return r;
+    }
+    if (g_archive_second != 0 && (g_archive_enable_bits & 2u)) {
+        r = lookup_field_eba4c(key, g_archive_second);
+        if (r != 0)
+            return r;
+    }
+    r = guest_fn_a7b3c(key);
+    return r == 0xffffffffu ? 0 : r;
+}
+
+/* 0x9ce84, 98 bytes. Dispatch a close request by flag bits 0x10000/0x20000/0x40000. */
+void close_request_9ce84(uint32_t flags)
+{
+    uint32_t rest = flags & 0xfffcffffu;
+    if (flags & 0x30000u) {
+        if (flags & 0x10000u)
+            release_or_forward_ebcd8(rest, g_archive_first);
+        else
+            release_or_forward_ebcd8(rest, g_archive_second);
+        return;
+    }
+    if (flags & 0x40000u) {
+        guest_fn_c3f80(g_unpacked_resource);
+        g_unpacked_resource = 0;
+        return;
+    }
+    close_handle_a7990(flags);
+}

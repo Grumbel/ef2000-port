@@ -338,3 +338,29 @@ uint32_t for_each_entry_beebc(ef_addr32 a, int16_t arg2, ef_addr32 list, ef_addr
     }
     return result;
 }
+
+/* 0xbf980, 82 bytes. Do the records at +0x33 and +0x37 differ in the bytes at +0x20 or +0x21? */
+uint32_t records_differ_bf980(ef_addr32 object)
+{
+    ef_addr32 first = EF_U32(object + 0x33u);
+    ef_addr32 second = EF_U32(object + 0x37u);
+    if (EF_U8(first + 0x20u) != 0 && EF_U8(first + 0x20u) != EF_U8(second + 0x20u))
+        return 1;
+    first = EF_U32(object + 0x33u);
+    if (EF_U8(first + 0x21u) != 0 && EF_U8(first + 0x21u) != EF_U8(EF_U32(object + 0x37u) + 0x21u))
+        return 1;
+    return 0;
+}
+
+/* 0xbf9d4, 82 bytes. As 0xbf980 for the bytes at +0x23 and +0x24. */
+uint32_t records_differ_bf9d4(ef_addr32 object)
+{
+    ef_addr32 first = EF_U32(object + 0x33u);
+    ef_addr32 second = EF_U32(object + 0x37u);
+    if (EF_U8(first + 0x23u) != 0 && EF_U8(first + 0x23u) != EF_U8(second + 0x23u))
+        return 1;
+    first = EF_U32(object + 0x33u);
+    if (EF_U8(first + 0x24u) != 0 && EF_U8(first + 0x24u) != EF_U8(EF_U32(object + 0x37u) + 0x24u))
+        return 1;
+    return 0;
+}

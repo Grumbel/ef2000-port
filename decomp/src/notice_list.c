@@ -228,3 +228,39 @@ uint32_t record_field_16_or_default(ef_addr32 record)
         return g_notice_list;
     return EF_U32(record + 0x16u);
 }
+
+/* 0x65748, 124 bytes. Flag 4 or 1 in byte 0x1a81de when the object is within range of the viewpoint (positions scaled by 256). */
+void check_range_65748(ef_addr32 object)
+{
+    ef_addr32 target = find_ui_linked_tag((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
+    int32_t dx, dz, distance;
+    if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
+        return;
+    dx = (g_player_x - (EF_S32(object) >> 8)) >> 8;
+    dz = (g_player_y - (EF_S32(object + 8u) >> 8)) >> 8;
+    distance = dx * dx + dz * dz;
+    if (distance >= 0x288)
+        return;
+    if (distance < 0xa2)
+        EF_U8(0x001a81deu) |= 4;
+    else
+        EF_U8(0x001a81deu) |= 1;
+}
+
+/* 0x657c4, 120 bytes. As 0x65748 without the second shift, flags in byte 0x1a81dd. */
+void check_range_657c4(ef_addr32 object)
+{
+    ef_addr32 target = find_ui_linked_tag((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
+    int32_t dx, dz, distance;
+    if (target == 0 || (uint16_t)g_watched_unit != EF_U16(target + 0x56u))
+        return;
+    dx = g_player_x - (EF_S32(object) >> 8);
+    dz = g_player_y - (EF_S32(object + 8u) >> 8);
+    distance = dx * dx + dz * dz;
+    if (distance >= 0x288)
+        return;
+    if (distance < 0xa2)
+        EF_U8(0x001a81ddu) |= 4;
+    else
+        EF_U8(0x001a81ddu) |= 1;
+}

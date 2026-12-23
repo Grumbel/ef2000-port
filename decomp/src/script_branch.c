@@ -233,3 +233,73 @@ uint32_t compare_variable_a9640(uint32_t index, uint32_t op, int32_t value)
     default: return 0u;
     }
 }
+
+/* Common tail of the three script comparison handlers. */
+static void script_branch_taken(ef_addr32 op)
+{
+    if (EF_U8(op + 0xau) == 1) {
+        EF_U32(0x00418e38u + (uint32_t)g_script_return_count * 4u) = g_script_current_instruction;
+        g_script_return_count = (uint16_t)((uint16_t)g_script_return_count + 1u);
+    }
+    g_script_pending_branch = EF_U32(op + 0xdu);
+}
+
+/* 0xa8f80, 73 bytes. Branch when the variable equals the operand. */
+void script_if_equal_a8f80(ef_addr32 op)
+{
+    int32_t value = EF_S32(lookup_key_a7ec4(EF_U32(op + 1u) + 9u));
+    if (value == EF_S32(op + 6u))
+        script_branch_taken(op);
+}
+
+/* 0xa8fcc, 71 bytes. Branch when the variable differs. */
+void script_if_not_equal_a8fcc(ef_addr32 op)
+{
+    int32_t value = EF_S32(lookup_key_a7ec4(EF_U32(op + 1u) + 9u));
+    if (value != EF_S32(op + 6u))
+        script_branch_taken(op);
+}
+
+/* 0xa9014, 71 bytes. Branch when the variable is not greater than the operand. */
+void script_if_not_greater_a9014(ef_addr32 op)
+{
+    int32_t value = EF_S32(lookup_key_a7ec4(EF_U32(op + 1u) + 9u));
+    if (!(value > EF_S32(op + 6u)))
+        script_branch_taken(op);
+}
+
+/* 0xa944c, 28 bytes. Decrement word 0x4194ac; dword 0x4191dc = table
+ * 0x418e38[signed high word of dword 0x4194aa]. */
+void pop_table_entry_4191dc(void)
+{
+    g_script_return_count = (uint16_t)((uint16_t)g_script_return_count - 1u);
+    g_script_current_instruction = EF_U32(0x00418e38u + (uint32_t)(g_script_return_count * 4));
+}
+
+/* 0xa9468, 40 bytes. Random 16-bit value times signed SI, divided by 65536
+ * rounding toward zero (the SBB sequence). */
+int32_t random_scaled(int16_t scale)
+{
+    int32_t product = (int32_t)((uint32_t)guest_read_selector_word() * (uint32_t)(int32_t)scale);
+    return product / 65536;
+}
+
+/* 0xa983c, 60 bytes. Apply a set/add/subtract operation to a guest value. */
+void apply_operation_a983c(ef_addr32 op)
+{
+    ef_addr32 target = lookup_key_a7ec4(EF_U32(op) + 9u);
+
+    switch (EF_U8(op + 4u)) {
+    case 0:
+        EF_U32(target) = EF_U32(op + 5u);
+        break;
+    case 1:
+        EF_U32(target) += EF_U32(op + 5u);
+        break;
+    case 2:
+        EF_U32(target) -= EF_U32(op + 5u);
+        break;
+    default:
+        break;
+    }
+}

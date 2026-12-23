@@ -102,3 +102,80 @@ uint32_t position_out_of_range_aa2f8(ef_addr32 rec)
         return 1u;
     return 0u;
 }
+
+/* Append node to the doubly linked list whose head word is at head_addr (links at +0/+4). */
+static void append_list_node(ef_addr32 head_addr, ef_addr32 node)
+{
+    ef_addr32 head = EF_U32(head_addr);
+
+    if (head == 0) {
+        EF_U32(node) = head;
+        EF_U32(head_addr) = node;
+        EF_U32(node + 4u) = head;
+    } else {
+        ef_addr32 tail = head;
+
+        if (EF_U32(head) != 0) {
+            do
+                tail = EF_U32(tail);
+            while (EF_U32(tail) != 0);
+        }
+        EF_U32(tail) = node;
+        EF_U32(node) = 0;
+        EF_U32(node + 4u) = tail;
+    }
+}
+
+/* 0xaa1e4, 66 bytes. */
+void append_node_aa1e4(ef_addr32 node)
+{
+    g_parser_variable_count = (uint16_t)((uint16_t)g_parser_variable_count + 1u);
+    append_list_node(0x004191fcu, node);
+}
+
+/* 0xaa228, 69 bytes. Append a child (links at +1/+5) to the list of the current owner. */
+void append_child_aa228(ef_addr32 node)
+{
+    ef_addr32 owner = g_current_menu_strip;
+    ef_addr32 first;
+
+    EF_U16(owner + 0xcu) = (uint16_t)(EF_U16(owner + 0xcu) + 1u);
+    first = EF_U32(owner + 8u);
+    if (first == 0) {
+        EF_U32(owner + 8u) = node;
+        EF_U32(node + 1u) = first;
+        EF_U32(node + 5u) = first;
+    } else {
+        ef_addr32 tail = first;
+
+        if (EF_U32(first + 1u) != 0) {
+            do
+                tail = EF_U32(tail + 1u);
+            while (EF_U32(tail + 1u) != 0);
+        }
+        EF_U32(tail + 1u) = node;
+        EF_U32(node + 1u) = 0;
+        EF_U32(node + 5u) = tail;
+    }
+}
+
+/* 0xaa270, 66 bytes. */
+void append_node_aa270(ef_addr32 node)
+{
+    g_parser_group_count = (uint16_t)(g_parser_group_count + 1u);
+    append_list_node(0x00419200u, node);
+}
+
+/* 0xaa2b4, 68 bytes. Resolve the (parent index, child index) pair of node to the child pointer. */
+void resolve_child_aa2b4(ef_addr32 node)
+{
+    ef_addr32 p = g_parser_group_head;
+    uint32_t i;
+
+    for (i = 0; i < EF_U8(node + 0xbu); i++)
+        p = EF_U32(p);
+    p = EF_U32(p + 8u);
+    for (i = 0; i < EF_U8(node + 0xcu); i++)
+        p = EF_U32(p + 1u);
+    EF_U32(node + 0xdu) = p;
+}

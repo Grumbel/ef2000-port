@@ -33,3 +33,36 @@ void reset_key_tables_a9bfc(void)
     g_parser_state_137200 = 0;
     g_parser_state_137201 = 0;
 }
+
+/* 0x9d938, 41 bytes. */
+void reset_parser_state_9d938(void)
+{
+    EF_U8(0x00132b12u) = 0;
+    g_quoted_string_table = 0;
+    g_quoted_string_storage = 0;
+    g_next_resource_slot = 1;
+}
+
+/* 0xa9bbc, 17 bytes. When byte 0x1371ff is zero clear byte 0x1371ee. */
+void clear_latch_if_idle(void)
+{
+    if (g_parser_state_1371ff == 0)
+        g_menu_presentation_disabled = 0;
+}
+
+/* 0xa9bd0, 25 bytes. Byte 0x137200 = 1 when 0x1371ff is set, else byte 0x1371f8 = 1. */
+void request_by_state(void)
+{
+    if (g_parser_state_1371ff != 0)
+        g_parser_state_137200 = 1;
+    else
+        EF_U8(0x001371f8u) = 1;
+}
+
+/* 0xa9bec, 16 bytes. Clear byte 0x1371ee, then show the splash picture
+ * NAME (EAX passes through to 0xf41dc). */
+void clear_latch_and_notify(ef_addr32 name)
+{
+    g_menu_presentation_disabled = 0;
+    show_splash_picture_f41dc(name);
+}

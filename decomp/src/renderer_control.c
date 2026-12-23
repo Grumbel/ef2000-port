@@ -275,3 +275,23 @@ void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b)
     EF_U32(0x0015b25cu) = 0x7fff;
     EF_U32(0x0015b260u) = 0;
 }
+
+/* 0xdc3d5, 91 bytes. Reset the scale factors and the patched shift counts to 8. */
+void reset_scale_dc3d5(void)
+{
+    g_view_scale_x = 0x100;
+    g_view_scale_y = 0x100;
+    EF_U8(0x000c5a77u) = 8;
+    EF_U8(0x000c5aa3u) = 8;
+    EF_U8(0x000c59fdu) = 8;
+    EF_U8(0x000c5a29u) = 8;
+    EF_U8(0x000dc5e8u) = 8;
+    EF_U8(0x000dc620u) = 8;
+    g_projection_shift_x = 8;
+    g_projection_shift_y = 8;
+    EF_U8(0x000c738bu) = 8;
+    EF_U8(0x000c73a0u) = 8;
+    EF_U8(0x0015c090u) = 8;
+    EF_U8(0x0015c0a4u) = 8;
+    EF_U8(0x000c682cu) = 8;
+}

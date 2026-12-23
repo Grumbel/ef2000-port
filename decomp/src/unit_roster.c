@@ -395,3 +395,19 @@ void assign_slot_77088(ef_addr32 unit, uint8_t slot)
     send_slot_command_77034(EF_S16(unit + 0x16u), value, slot);
     report_formation_76f58(unit, record);
 }
+
+/* 0x90c0, 83 bytes. */
+void update_unit_90c0(int16_t index)
+{
+    ef_flight_group *record;
+    uint32_t type;
+    if ((uint8_t)grid_is_current_or_external(index) != 0)
+        g_time_skip_blocked = 1;
+    record = EF_FLIGHT_GROUP(index);
+    type = (uint32_t)record->aircraft * 0xe5u;
+    if (EF_U8(0x001285a1u + type) != 0) {
+        run_unit_slots_8f9c((int32_t)index);
+        return;
+    }
+    assign_table_slot_8fe4((int32_t)index, record->base);
+}

@@ -139,3 +139,20 @@ void renderer_enqueue_c41b0(uint16_t key)
         EF_U8(0xc41c4u) = 0x6eu;
     }
 }
+
+/* 0xc4105, 98 bytes. */
+void reset_view_c4105(void)
+{
+    g_drawn_object_count = 0;
+    g_visible_object_count = 0;
+    g_render_object_count = 0;
+    g_renderer_handler_count = 0;
+    g_render_queue_count = 0;
+    EF_U8(0x000c41c4u) = 0x1b;
+    if (g_animation_step_due != 0) {
+        EF_U16(0x0015af80u) = EF_U16(0x0015af84u);
+        EF_U16(0x0015af82u) = EF_U16(0x0015af86u);
+    }
+    EF_U16(0x0015af84u) = EF_U16(0x0015af80u);
+    EF_U16(0x0015af86u) = EF_U16(0x0015af82u);
+}

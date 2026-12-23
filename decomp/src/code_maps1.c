@@ -301,3 +301,110 @@ uint8_t map_code_class_bbd8c(uint8_t code)
 
     return idx > 0x63 ? 0 : table[idx];
 }
+
+/* 0xbcb50, 111 bytes. */
+uint32_t code_in_set_bcb50(uint32_t code)
+{
+    code &= 0xffu;
+    if (code >= 0x3a && code <= 0x41)
+        return 1;
+    if (code == 1 || code == 2 || code == 3)
+        return 1;
+    return code >= 0x5f && code <= 0x64;
+}
+
+/* 0xbcbc0, 54 bytes. Is the kind one of 8, 0xe, 0xf, 0x11, 0x13, 0x16, 0x17, 0x1a? */
+uint32_t is_kind_bcbc0(uint32_t kind)
+{
+    kind &= 0xffu;
+    return kind == 0x16 || kind == 0x17 || kind == 0xe || kind == 0xf ||
+           kind == 0x11 || kind == 8 || kind == 0x13 || kind == 0x1a;
+}
+
+/* 0xbcec0, 87 bytes. */
+uint32_t code_pair_matches_bcec0(uint8_t value, uint8_t code)
+{
+    if (code == 0x31)
+        return value == 0 || value == 2;
+    if (code == 0x49)
+        return value == 1 || value == 2;
+    if (code == 0x0b)
+        return value == 2;
+    return 0;
+}
+
+/* 0xcbef4, 12 bytes. AL if it is 1..4, else 0. */
+uint8_t code_if_one_to_four(uint8_t code)
+{
+    if (code < 1 || code > 4)
+        return 0;
+    return code;
+}
+
+/* 0xcc584, 119 bytes. */
+uint32_t code_in_set_cc584(uint8_t code)
+{
+    return code <= 0x0f || code == 0x16 || code == 0x17;
+}
+
+/* 0xcc5fc, 44 bytes. AL is 0x10..0x15. */
+uint32_t code_is_10_to_15(uint8_t code)
+{
+    return code >= 0x10 && code <= 0x15;
+}
+
+/* 0xcc628, 44 bytes. AL is 0x18, 0x19, 0x1a, 0x1b, 0x1d or 0x1e. */
+uint32_t code_is_18_to_1b_1d_1e(uint8_t code)
+{
+    return code == 0x18 || code == 0x19 || code == 0x1a || code == 0x1b || code == 0x1e || code == 0x1d;
+}
+
+/* 0xcc654, 39 bytes. AL is 0x18 or 0x1c..0x1f. */
+uint32_t code_is_18_or_1c_to_1f(uint8_t code)
+{
+    return code == 0x18 || code == 0x1c || code == 0x1d || code == 0x1e || code == 0x1f;
+}
+
+/* 0xcc67c, 24 bytes. AL is 0x20 or 0x21. */
+uint32_t code_is_20_or_21(uint8_t code)
+{
+    return code == 0x20 || code == 0x21;
+}
+
+/* 0xcc694, 24 bytes. AL is 0x23 or 0x24. */
+uint32_t code_is_23_or_24(uint8_t code)
+{
+    return code == 0x23 || code == 0x24;
+}
+
+/* 0xcc6ac, 17 bytes. AL is 0x22. */
+uint32_t code_is_22(uint8_t code)
+{
+    return code == 0x22;
+}
+
+/* 0xcc7e8, 52 bytes. DL in {0x16, 0x17, 0x0e, 0x11, 0x13} and AL is 2. */
+uint32_t pair_matches_cc7e8(uint8_t value, uint8_t kind)
+{
+    if (kind == 0x16 || kind == 0x17 || kind == 0x0e || kind == 0x11 || kind == 0x13)
+        return value == 2;
+    return 0;
+}
+
+/* 0xcc81c, 34 bytes. DL is 8 or 0x1a and AL is 2. */
+uint32_t pair_matches_cc81c(uint8_t value, uint8_t kind)
+{
+    if (kind == 8 || kind == 0x1a)
+        return value == 2;
+    return 0;
+}
+
+/* 0xcc894, 74 bytes. */
+uint32_t pick_variant_cc894(uint8_t code)
+{
+    if (code == 0x31 || code == 0x49)
+        return 3;
+    if (code == 0x0b || code == 0x56)
+        return 2;
+    return ((step_generator_a45b3() & 0xffffu) % 2u) + 1u;
+}

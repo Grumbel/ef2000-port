@@ -78,3 +78,19 @@ void tail_jump_c9ec4(void)
 {
     guest_tail_dc2c0();
 }
+
+/* 0xca17c, 74 bytes. */
+void redraw_ca17c(void)
+{
+    g_gui_direct_draw = 1;
+    clear_buffer_dc2c0();
+    if (g_fade_in_pending != 0)
+        set_black_palette_d65e8();
+    else
+        apply_palette_d663c(0x004195d0u);
+    redraw_entries_a6038();
+    g_ui_state_byte_13725d = 0;
+    g_gui_direct_draw = 0;
+    run_entry_callbacks_abde4();
+    present_frame_c9fc4();
+}

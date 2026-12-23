@@ -80,3 +80,13 @@ void send_unit_state_packet_54c10(uint32_t index)
         * EF_F64(THROTTLE_SCALE_A) * EF_F64(THROTTLE_SCALE_B));
     emit_command_packet(bytes, UNIT_STATE_SIZE);
 }
+
+/* 0x54ba0, 109 bytes. Copy three dwords and a byte from a message into record +7/+0xb/+0xf/+0x13. */
+void copy_message_54ba0(ef_addr32 message)
+{
+    ef_addr32 record = g_ground_sites + (uint32_t)(int32_t)(int16_t)EF_U16(message + 1u) * 69u;
+    EF_U32(record + 7u) = EF_U32(message + 3u);
+    EF_U32(record + 0xbu) = EF_U32(message + 7u);
+    EF_U32(record + 0xfu) = EF_U32(message + 0xbu);
+    EF_U8(record + 0x13u) = EF_U8(message + 0xfu);
+}

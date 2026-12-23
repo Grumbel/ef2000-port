@@ -446,3 +446,10 @@ uint32_t format_output_ed133(ef_addr32 destination, ef_addr32 format,
     }
     return spec.written;
 }
+
+/* 0xece90, 30 bytes. Clear 0x10 bytes at 0x13577c and byte 0x484665. */
+void reset_table_ece90(void)
+{
+    guest_fn_b3fb0(0x0013577cu, 0, 0x10);
+    g_network_segment_count = 0;
+}

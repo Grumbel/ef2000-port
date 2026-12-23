@@ -307,3 +307,17 @@ void kots_click_play_type_51d4(ef_addr32 widget)
     }
     show_widget_a7588(widget, EF_U32(0x00121e30u + (uint32_t)*slot * 8u));
 }
+
+/* 0x4bf8, 87 bytes. */
+void select_entry_4bf8(void)
+{
+    int32_t index;
+    ef_addr32 slot;
+    guest_fn_e710();
+    index = g_arcade_mission - 1;
+    copy_string_9d749(0x00125828u, (uint32_t)index * 76u + g_difficulty_row_pool + 0x3au);
+    guest_fn_45a4();
+    slot = lookup_key_a7ec4(0x0017f6ccu);
+    EF_U32(slot) = g_marker_selection_value;
+    guest_fn_aca88();
+}

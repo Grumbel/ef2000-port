@@ -7,6 +7,7 @@
 #include "ef_mem.h"
 
 #include <stdint.h>
+#include "ef_globals.h"
 
 enum { X_POS = 0x425fc8u, Y_POS = 0x425fc6u, SELECTED = 0x161e20u };
 
@@ -95,4 +96,16 @@ void gui_options_display_f3f84(void)
     toggle_page_dc250();
     toggle_page_dc250();
     restore_saved_block_dd870();
+}
+
+/* 0xf4178, 47 bytes. */
+void reset_flags_f4178(void)
+{
+    EF_U8(0x004859dbu) = 0;
+    EF_U8(0x004859dcu) = 0;
+    EF_U8(0x004859deu) = 0;
+    EF_U8(0x004859ddu) = 0;
+    EF_U8(0x00161e21u) = 0xffu;
+    reset_remote_cursor_f2b7c();
+    guest_fn_f3b78();
 }

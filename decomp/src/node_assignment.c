@@ -388,3 +388,32 @@ void transfer_entry_weights_be77c(ef_addr32 object, ef_addr32 list)
         rec = EF_U32(rec + 4u);
     }
 }
+
+/* 0xbd344, 61 bytes. Is there a kind-0x10 entry in the list matching the id at ref+9? */
+uint32_t find_kind10_bd344(ef_addr32 ref, ef_addr32 list)
+{
+    ef_addr32 p;
+
+    for (p = EF_U32(list); p != 0; p = EF_U32(p + 4u)) {
+        if (EF_U8(p + 0xau) == 0x10 && EF_U16(p + 0xeu) == EF_U16(ref + 9u) &&
+            EF_U16(EF_U32(p + 0x13u) + 0x1eu) == 0)
+            return 1;
+    }
+    return 0;
+}
+
+/* 0xbd490, 78 bytes. */
+uint32_t slot_type_is_special_bd490(uint8_t type, uint8_t flag)
+{
+    if (type == 2 || type == 3 || type == 4 || type == 0x0c || type == 6 || type == 7 || type == 8 || type == 9)
+        return 1;
+    return g_network_player_count > 4 && type == 0 && flag == 0;
+}
+
+/* 0xfba54, 24 bytes. 0xfba6c(dword +0x16, dword +0x1a) with EBX = EAX. */
+uint32_t call_fba6c(uint32_t first, ef_addr32 record)
+{
+    uint32_t second = EF_U32(record + 0x1au);
+    uint32_t value = EF_U32(record + 0x16u);
+    return count_matching_entries_fba6c(value, second, first);
+}

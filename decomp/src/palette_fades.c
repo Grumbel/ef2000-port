@@ -207,3 +207,29 @@ void palette_8_to_6bit_11082c(ef_addr32 data)
         e++;
     } while (e < (int16_t)count);
 }
+
+/* 0xd6410, 26 bytes. Sum of the first three bytes. */
+uint32_t sum_three_bytes(ef_addr32 bytes)
+{
+    return (uint32_t)EF_U8(bytes) + EF_U8(bytes + 1u) + EF_U8(bytes + 2u);
+}
+
+/* 0xd65a8, 62 bytes. Remap a 256-entry RGB palette through three 64-byte tables. */
+void remap_palette_d65a8(ef_addr32 destination, ef_addr32 source)
+{
+    uint32_t i;
+
+    for (i = 0; i < 0x100u; i++) {
+        EF_U8(destination + i * 3u) = EF_U8(0x0015b96cu + EF_U8(source + i * 3u));
+        EF_U8(destination + i * 3u + 1u) = EF_U8(0x0015b9acu + EF_U8(source + i * 3u + 1u));
+        EF_U8(destination + i * 3u + 2u) = EF_U8(0x0015b9ecu + EF_U8(source + i * 3u + 2u));
+    }
+}
+
+/* 0xfef26, 27 bytes. Fill 192 dwords at 0x17cfc0 with -1. */
+void fill_table_fef26(void)
+{
+    uint32_t i;
+    for (i = 0; i != 0x300u; i += 4u)
+        EF_U32(0x0017cfc0u + i) = 0xffffffffu;
+}

@@ -167,3 +167,21 @@ void install_callback_53ecc(void)
     EF_U32(0x001a1780u) = 0x00053eccu;
     g_flight_frozen = 0;
 }
+
+/* 0x985f4, 97 bytes. Percentage of progress (value - dword 0x40c120) * 100 / dword 0x40c118, reported on change. */
+void update_progress_985f4(uint8_t channel, int32_t value)
+{
+    int32_t total = EF_S32(0x0040c118u);
+    int32_t percent;
+    if (total == 0)
+        return;
+    percent = ((value - EF_S32(0x0040c120u)) * 100) / total;
+    if (percent <= 0)
+        percent = 0;
+    else if (percent >= 100)
+        percent = 100;
+    if (percent == g_transfer_percent)
+        return;
+    g_transfer_percent = percent;
+    draw_progress_panel_98658(channel);
+}

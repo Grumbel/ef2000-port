@@ -100,3 +100,28 @@ void reinit_screens_5fd8(void)
     draw_label_entries_150d4();
     g_info_percent = 0;
 }
+
+/* 0x5f60, 120 bytes. Initialisation sequence. */
+void init_sequence_5f60(void)
+{
+    fill_sine_table_5f944();
+    initialize_runtime_probe_latch();
+    reinitialize_runtime_slots();
+    init_free_list_64fa4();
+    reset_target_state_65960();
+    reset_menu_page_5f634();
+    reset_scroll_state_1f960();
+    load_resource_1f0c8();
+    notify_selected_object();
+    g_pilot_aids_enabled = 1;
+    g_tactical_overlay_enabled = 0;
+    set_indicator_5f8d4(1);
+    g_cockpit_mode_initialized = 0;
+    clear_command_state_6bf4();
+    update_flag_6b1c();
+    copy_pending_name_6b50();
+    refresh_all_event_slots();
+    draw_label_entries_150d4();
+    g_info_percent = 0;
+    g_watched_unit_matches_grid = 0;
+}

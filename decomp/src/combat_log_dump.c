@@ -213,3 +213,17 @@ void uncount_side_tallies_9b780(void)
         }
     }
 }
+
+/* 0x9a4d8, 108 bytes. */
+void clear_tables_9a4d8(void)
+{
+    guest_fn_b3fb0(0x0040cdf8u, 0, 0x78);
+    guest_fn_b3fb0(0x0040cf00u, 0, 0x78);
+    guest_fn_b3fb0(0x0040cd80u, 0, 0x78);
+    guest_fn_b3fb0(0x0040ce88u, 0, 0x78);
+    EF_U16(0x0040d02cu) = 0;
+    EF_U16(0x0040d026u) = 0;
+    g_tally_history_count = 0;
+    EF_U16(0x0040d02eu) = 0;
+    guest_fn_9a348();
+}

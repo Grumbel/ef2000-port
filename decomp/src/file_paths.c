@@ -193,3 +193,23 @@ ef_addr32 build_path_d7070(ef_addr32 second)
     build_path_d7040(0x00420e11u, second);
     return 0x00420e11u;
 }
+
+/* 0x9c980, 63 bytes. Build the default path string in buffer. */
+void build_default_path_9c980(ef_addr32 buffer)
+{
+    EF_U8(buffer) = 0;
+    if (g_temporary_directory == 0)
+        g_temporary_directory = guest_fn_9c858_arg(0x0018b154u);
+    if (g_temporary_directory != 0)
+        copy_string_9d749(buffer, g_temporary_directory);
+    guest_fn_eb478(buffer);
+}
+
+/* 0xd7040, 47 bytes. Build "<default path><first><second>" with a fixed separator. */
+void build_path_d7040(ef_addr32 buffer, ef_addr32 second)
+{
+    build_default_path_9c980(buffer);
+    guest_fn_9ca57(buffer, 0x0018f984u);
+    guest_fn_9ca57(buffer, second);
+    guest_fn_9ca57(buffer, 0x0018f990u);
+}

@@ -125,3 +125,62 @@ void read_text_line_9d1e8(ef_addr32 stream)
         return;
     }
 }
+
+/* 0x9d4cd, 87 bytes. atoi: skip class-2 characters, optional sign, class-0x20 digits. */
+int32_t parse_int(ef_addr32 text)
+{
+    int32_t value = 0;
+    uint8_t sign;
+    while (EF_U8(0x00195af0u + (uint8_t)(EF_U8(text) + 1u)) & 2u)
+        ++text;
+    sign = EF_U8(text);
+    if (sign == 0x2b || sign == 0x2d)
+        ++text;
+    while (EF_U8(0x00195af0u + (uint8_t)(EF_U8(text) + 1u)) & 0x20u) {
+        value = value * 10 + (int32_t)EF_U8(text) - 0x30;
+        ++text;
+    }
+    return sign == 0x2d ? -value : value;
+}
+
+/* 0x9d964, 42 bytes. Parse the decimal digits at text. */
+uint32_t parse_decimal_9d964(ef_addr32 text)
+{
+    uint32_t previous = 0x30;
+    uint32_t value = 0;
+    uint32_t current;
+
+    do {
+        value = value * 10u + previous - 0x30u;
+        current = EF_U8(text++);
+        previous = current;
+    } while ((int32_t)current >= 0x30 && (int32_t)current <= 0x39);
+    return value;
+}
+
+/* 0x9da50, 47 bytes. Skip to the end of the current line and past the line break. */
+ef_addr32 skip_line_9da50(ef_addr32 text)
+{
+    if (EF_U8(text) != 0) {
+        for (;;) {
+            uint32_t c = EF_U8(text);
+            uint8_t next;
+
+            if (c == 0xd || c == 0xa)
+                break;
+            next = EF_U8(text + 1u);
+            text++;
+            if (next == 0)
+                break;
+        }
+    }
+    while (EF_U8(text) == 0xd || EF_U8(text) == 0xa)
+        text++;
+    return text;
+}
+
+/* 0xcc76d, 87 bytes. Same as 0x9d4cd. */
+int32_t parse_int_cc76d(ef_addr32 text)
+{
+    return parse_int(text);
+}

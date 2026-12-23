@@ -132,3 +132,29 @@ void set_pointer_e3c60(void)
 {
     g_renderer_global_shape_ids = 0x00431ef0u;
 }
+
+/* 0xebcd8, 36 bytes. Release the object's pointer at +0x154 for flag 0x80000, else defer to 0xa7990. */
+void release_or_forward_ebcd8(uint32_t flags, ef_addr32 object)
+{
+    if (object == 0)
+        return;
+    if (flags & 0x80000u)
+        release_pointer_eb4c0(object + 0x154u);
+    else
+        close_handle_a7990(flags);
+}
+
+/* 0xebcfc, 52 bytes. Advance the cursor at +0x158 by EAX and return the distance from +0x154. */
+uint32_t advance_cursor_ebcfc(uint32_t amount, uint32_t flags, ef_addr32 object)
+{
+    uint32_t cursor;
+    if (object == 0)
+        return 0;
+    if (flags & 0x80000u) {
+        cursor = EF_U32(object + 0x158u) + amount;
+        EF_U32(object + 0x158u) = cursor;
+        return cursor - EF_U32(object + 0x154u);
+    }
+    /* 0xa7ac8 reads flags at [ESP+4] and amount at [ESP+8]. */
+    return seek_current_a7ac8(flags, amount);
+}

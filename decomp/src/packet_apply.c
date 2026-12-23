@@ -407,3 +407,18 @@ void set_activity_record_flag(ef_addr32 record)
         EF_U8(0x001a5c32u + (uint32_t)EF_U8(record + 1u) * 27u) = 1;
     guest_refresh_activity_records();
 }
+
+/* 0x54ff4, 91 bytes. */
+void handle_message_54ff4(ef_addr32 message)
+{
+    int16_t unit;
+    uint8_t owner;
+    if (g_time_skip_running != 0)
+        return;
+    unit = (int16_t)EF_U16(message + 1u);
+    owner = EF_FLIGHT_GROUP(unit)->owner;
+    if (owner == g_local_player || owner == 0xffu || owner == 0xfeu) {
+        send_unit_state_packet_54c10((int32_t)unit);
+        send_owner_pending_546e8((int32_t)unit, EF_U8(message + 3u));
+    }
+}

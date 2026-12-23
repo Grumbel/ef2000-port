@@ -122,3 +122,40 @@ void drop_target_if_far_3df8(ef_addr32 position, ef_addr32 current, uint32_t lim
             EF_U32(current) = 0;
     }
 }
+
+/* 0x1ef8, 108 bytes. Every second call pick a byte from tables 0x1961f8 (stride 51) or 0x196191 (stride 52)
+ * and store 0xf60 of it in byte 0x197086. */
+void tick_selector_1ef8(void)
+{
+    uint32_t index;
+    uint32_t value;
+    g_aid_tick_divider = (uint8_t)(g_aid_tick_divider + 1u);
+    if (g_aid_tick_divider < 2u)
+        return;
+    index = g_aid_rule_set;
+    g_aid_tick_divider = 0;
+    if (index != 0xffu) {
+        value = EF_U8(0x001961f8u + index * 51u);
+    } else {
+        value = EF_U8(0x00196191u + (uint32_t)g_aid_alternative_set * 52u);
+    }
+    g_aid_rule_row = (uint8_t)random_modulo(value & 0xffu);
+}
+
+/* 0x3cf0, 129 bytes. Reset the selection state from the record at dword 0x197061. */
+void reset_selection_3cf0(void)
+{
+    ef_addr32 record;
+    g_aid_selector_ticks = 0;
+    g_aid_subject_kind = 1;
+    g_aid_reset_pending = 0;
+    record = g_aid_player;
+    g_aid_subject = record;
+    copy_string_9d749(0x00196ffbu, EF_U32(0x00132d34u + (uint32_t)EF_U8(record + 0xe9u) * 4u));
+    g_aid_selector_interval = 0x12c;
+    g_aid_object_kind = 0;
+    g_aid_object = 0;
+    g_aid_rule = 0xffu;
+    EF_U8(0x0019702du) = EF_U8(0x0017f5f8u);
+    set_general_view_2fbc4(0x0017f630u);
+}

@@ -77,3 +77,12 @@ void set_flag_151c8(void)
 {
     g_ticker_repeat = 1;
 }
+
+/* 0x14ef4, 29 bytes: walk indices zero through 33 inclusive, with
+ * each call receiving the current signed index in EAX. */
+void refresh_all_event_slots(void)
+{
+    for (int16_t i = 0; i < 34; ++i) {
+        guest_refresh_event_slot(i);
+    }
+}

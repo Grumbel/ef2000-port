@@ -226,3 +226,37 @@ void reset_handler_1d420(void)
 {
     g_page_relation_hook = 0x0001d42cu;
 }
+
+/* 0x1d3c4, 79 bytes. */
+void select_tables_1d3c4(uint16_t code)
+{
+    uint32_t first = 0;
+    uint32_t second = 0;
+    if (code == 0x30) {
+        first = 0x0001a1d8u;
+        second = 0x0001d3b0u;
+    } else if (code == 0x46) {
+        first = 0x0001a1e4u;
+        second = 0x0001d3bcu;
+    } else if (code == 0x47) {
+        first = 0x0001a1f0u;
+        second = 0x0001d3acu;
+    }
+    g_modifier_f5_handler = second;
+    g_modifier_f1_handler = first;
+}
+
+static uint8_t read8(ef_addr32 address)
+{
+    return *(const uint8_t *)ef_guest_memory_ptr(address);
+}
+
+/* 0x1d5cc, 38 bytes: the optional first dispatch is controlled by
+ * a guest mode byte, but the second dispatch always runs. */
+void dispatch_two_object_events(ef_addr32 object, int16_t index)
+{
+    if (read8(0x00127da9) != 0) {
+        guest_dispatch_object_event_optional(object, index);
+    }
+    guest_dispatch_object_event_required(object, index);
+}

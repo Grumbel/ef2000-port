@@ -436,3 +436,28 @@ uint32_t open_list_node_bc421(uint32_t key)
     }
     return 0xffffffffu;
 }
+
+/* 0xbc594, 59 bytes. Unlink node from a list whose head slot is *head_a (edx) / *head_b (ebx). */
+void unlink_node_bc594(ef_addr32 node, ef_addr32 head_a, ef_addr32 head_b)
+{
+    ef_addr32 next = EF_U32(node);
+    ef_addr32 prev;
+
+    if (next != 0) {
+        EF_U32(next + 4u) = EF_U32(node + 4u);
+    } else {
+        next = EF_U32(node + 4u);
+        EF_U32(head_a) = next;
+        if (next != 0)
+            EF_U32(next) = 0;
+    }
+    prev = EF_U32(node + 4u);
+    if (prev != 0) {
+        EF_U32(prev) = EF_U32(node);
+        return;
+    }
+    next = EF_U32(node);
+    EF_U32(head_b) = next;
+    if (next != 0)
+        EF_U32(next + 4u) = prev;
+}

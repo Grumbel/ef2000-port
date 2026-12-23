@@ -67,3 +67,21 @@ void update_damage_flags_6c1c(void)
     else
         EF_U8(0x00197254u) = 0u;
 }
+
+/* 0x6acc, 78 bytes. Category of an object from the byte at +0xe9: 1 (<=0xf), 2 (0x10..0x15), 3 (0x20..0x21), 4 (0x22..0x24). */
+uint8_t object_category(ef_addr32 object)
+{
+    uint32_t type;
+    if (object == 0)
+        return 0;
+    type = EF_U8(object + 0xe9u);
+    if (type <= 0x0fu)
+        return 1;
+    if (type >= 0x10u && type <= 0x15u)
+        return 2;
+    if (type >= 0x20u && type <= 0x21u)
+        return 3;
+    if (type >= 0x22u && type <= 0x24u)
+        return 4;
+    return 0;
+}

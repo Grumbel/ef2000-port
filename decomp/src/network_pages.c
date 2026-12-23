@@ -275,3 +275,88 @@ void open_stream_36054(ef_addr32 name, uint8_t volume)
     g_setup_screen_next_state = volume;
     EF_U32(0x0019f358u) = 0;
 }
+
+/* 0x34f30, 97 bytes. */
+void scan_entries_34f30(void)
+{
+    uint32_t i;
+    for (i = 0; i < EF_U8(g_session_id_count_ptr); ++i) {
+        uint32_t type = EF_U8(g_session_id_list + i);
+        uint16_t state = EF_U16(EF_U32(0x00135878u + (type << 5)) + 7u);
+        if (state == 5) {
+            guest_fn_ac7a8(0x00182f2cu);
+            EF_U8(0x0019f5a4u) = 1;
+            guest_fn_35218();
+        } else if (state == 7) {
+            guest_fn_34d94(0);
+        }
+    }
+}
+
+/* 0x35144, 85 bytes. */
+void reset_flags_35144(void)
+{
+    g_incoming_transfer_state = 0;
+    g_outgoing_packet_key = 0x43;
+    g_menu_screen_state = 0;
+    EF_U8(0x0019f5abu) = 0;
+    g_session_first_handle_owned = 0;
+    g_session_second_handle_owned = 0;
+    g_incoming_transfer_kind = 0;
+    g_plane_window_redrawn = 0;
+    EF_U8(0x0019f5a4u) = 1;
+    g_custom_player_mode = 1;
+    g_network_game = 1;
+    guest_fn_a4d90(0x00182f4cu);
+}
+
+/* 0x35ab8, 113 bytes. Show the text for the session kind in the widget. */
+void select_screen_35ab8(ef_addr32 widget)
+{
+    uint8_t mode = g_frontend_connection_mode;
+    uint32_t text;
+    if (mode == 2) {
+        wrap_text_lines_e1e6c(widget, 0x00130fc8u, 0);
+    } else if (mode == 1) {
+        uint8_t variant = g_kots_mode;
+        if (variant == 1)
+            text = 0x00132137u;
+        else if (variant == 2)
+            text = 0x00132155u;
+        else
+            text = 0x00132171u;
+        wrap_text_lines_e1e6c(widget, text, 0);
+        g_player_mission_group = g_local_player;
+        g_player_mission_flight = 0;
+        g_player_mission_target = 0;
+    }
+}
+
+/* 0x35bb8, 78 bytes. */
+void copy_counts_35bb8(void)
+{
+    g_network_player_count = EF_U8(0x001357b0u);
+    g_custom_player_mode = 1;
+    if (g_frontend_connection_mode != 1)
+        g_player_mission_target = EF_U8(0x001357aeu);
+    g_local_player = EF_U8(0x001357aeu);
+    g_network_game = 1;
+    if (g_frontend_connection_mode == 1)
+        g_linked_session = 1;
+}
+
+/* 0x363c4, 80 bytes. Walk the list from dword 0x19f320 (next at +0x21), toggling each node by the flag bytes at 0x19f318. */
+void sync_list_363c4(void)
+{
+    ef_addr32 node = g_network_loop_widget;
+    int32_t i;
+    for (i = 0; i < g_dialog_active_index_count; ++i) {
+        if (EF_U8(0x0019f318u + (uint32_t)i) == 0) {
+            if (!(EF_U8(node + 0x1du) & 1u))
+                enable_widget_a72d8(node);
+        } else if (EF_U8(node + 0x1du) & 1u) {
+            clear_widget_dirty(node);
+        }
+        node = EF_U32(node + 0x21u);
+    }
+}

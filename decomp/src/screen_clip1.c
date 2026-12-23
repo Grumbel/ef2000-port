@@ -155,3 +155,23 @@ uint32_t read_plane_pixel_dec4c(int32_t x, int32_t y)
         return 0xffffffffu;
     return EF_U8(EF_U32(0x00163200u + (uint32_t)y * 4u) + (uint32_t)x + g_raster_framebuffer);
 }
+
+/* 0xdcc10, 67 bytes. Reset the 320x200 clip state. */
+void reset_clip_dcc10(void)
+{
+    store_four_dwords_17cf9c(0, 0x13f, 0, 0xc7);
+    EF_U8(0x0015ee5cu) = 0;
+    EF_U16(0x00425fa4u) = 1;
+    EF_U16(0x0015ee5au) = 3;
+    g_scrolling_text_visible_characters = 0;
+}
+
+/* 0xdcc54, 67 bytes. Same as dcc10 with the stores in a different order. */
+void reset_clip_dcc54(void)
+{
+    store_four_dwords_17cf9c(0, 0x13f, 0, 0xc7);
+    EF_U16(0x00425fa4u) = 1;
+    EF_U16(0x0015ee5au) = 3;
+    EF_U8(0x0015ee5cu) = 0;
+    g_scrolling_text_visible_characters = 0;
+}

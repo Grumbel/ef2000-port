@@ -11,7 +11,6 @@
 #define MAP_ZOOM 0x1a53dfu           /* float */
 #define MAP_HEIGHT 0x190u            /* 400 rows */
 
-
 /* True when COORD is within RADIUS of the cursor, with the original's
    comparison order (a NaN radius fails the first test only). */
 static int near_cursor(float coord, float radius, float cursor)
@@ -66,4 +65,16 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 		clear_pending_4ca90();
 		return;
 	}
+}
+
+/* 0x50a1c, 0x36 bytes. Search index is AL and wraps at 256. The original
+ * would run forever with a limit over 255 and no match: keep that behavior. */
+uint8_t tactical_lookup_contains(uint8_t code)
+{
+    uint8_t index = 0;
+    while ((int16_t)index < g_tactical_lookup_count) {
+        if (g_tactical_lookup_codes[index] == code) { return 1; }
+        ++index;
+    }
+    return 0;
 }

@@ -171,3 +171,12 @@ ef_addr32 parse_tz_rule_10eef0(ef_addr32 text, ef_addr32 out)
     EF_U32(out + 8u) = hms[2];
     return p;
 }
+
+/* 0xf9d98, 51 bytes. Store the two decimal digits of EAX at EBX+EDX. */
+void store_two_digits(int32_t value, ef_addr32 base, int32_t offset)
+{
+    int32_t tens = value / 10;
+    int32_t ones = value % 10;
+    EF_U8(base + (uint32_t)offset) = (uint8_t)(tens + 0x30);
+    EF_U8(base + (uint32_t)offset + 1u) = (uint8_t)(ones + 0x30);
+}

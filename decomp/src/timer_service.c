@@ -86,3 +86,18 @@ void timer_reprogram_110f6f(void)
     }
     guest_fn_101e78();
 }
+
+/* 0xe28c4, 19 bytes. The 50 Hz handler updates all three counters
+ * without testing for overflow or clamping the countdown at zero. */
+void timer_tick_e28c4(void)
+{
+    EF_U32(0x0015f740u)++;
+    EF_U32(0x0015f744u)++;
+    EF_U32(0x0015f748u)--;
+}
+
+/* 0xe28e0, 6 bytes. Clock callback installed by start_timer_service_e28e8. */
+uint32_t read_ticks_e28e0(void)
+{
+    return EF_U32(0x0015f740u);
+}

@@ -118,3 +118,10 @@ ef_addr32 find_entry_by_id_8fdf0(int16_t id)
     ui_report_missing_record(0x0018aa70u);
     return 0;
 }
+
+/* 0x8fe30, 39 bytes. Fill two blocks through 0xb3fb0(dest, 0, count). */
+void clear_blocks_8fe30(void)
+{
+    guest_fn_b3fb0(0x00211ac8u, 0, 4);
+    guest_fn_b3fb0(0x00211a00u, 0, 0xc8);
+}

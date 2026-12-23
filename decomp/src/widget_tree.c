@@ -355,3 +355,122 @@ void load_object_geometry_a6808(uint32_t rec)
         EF_U16(rec + 0x35u) = (uint16_t)(EF_U16(rec + 6u) - EF_U16(rec + 0x39u));
     }
 }
+
+/* 0xa4a20, 116 bytes. Variant of 0xa4a94: if entry id has flag 8, push it to the front and rewrite every entry whose owner byte is id via 0xa48ac. */
+void promote_entry_and_children_a4a20(uint32_t id)
+{
+    uint16_t i;
+    id &= 0xffffu;
+    if (id == 0u || id > g_gui_windows_counted)
+        return;
+    {
+        uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
+        if (rec == 0u || (EF_U8(rec + 0x3bu) & 8u) == 0u)
+            return;
+    }
+    push_front_id_a4820((uint16_t)id);
+    for (i = 1; i <= g_gui_windows_counted; i++) {
+        if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
+            insert_ordered_id_a48ac(i, id);
+    }
+}
+
+/* 0xa4a94, 114 bytes. If entry id has flag 8 set, remove it and every entry whose owner byte (+0x11) is id. */
+void remove_entry_and_children_a4a94(uint32_t id)
+{
+    uint16_t i;
+    id &= 0xffffu;
+    if (id == 0u || id > g_gui_windows_counted)
+        return;
+    {
+        uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
+        if (rec == 0u || (EF_U8(rec + 0x3bu) & 8u) == 0u)
+            return;
+    }
+    remove_id_a4718((uint16_t)id);
+    for (i = 1; i <= g_gui_windows_counted; i++) {
+        if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
+            remove_id_a4718(i);
+    }
+}
+
+/* 0xa51dc, 48 bytes. For widgets with flag 1, look up the child with 0xa78bc
+ * (name 0x18cff8) and set its word +4 to word +0x45 (minus 0x44 with flag 0x40). */
+void update_widget_child_a51dc(ef_addr32 widget)
+{
+    if (EF_U8(widget + 0x3au) & 1u) {
+        ef_addr32 child = guest_select_dialog_widget(widget, 0x0018cff8u);
+        uint16_t value = EF_U16(widget + 0x45u);
+        if (EF_U8(widget + 0x3au) & 0x40u)
+            value = (uint16_t)(value - 0x44u);
+        EF_U16(child + 4u) = value;
+    }
+}
+
+/* 0xa59ac, 41 bytes. Without flag 2 on byte +0x3a, find the child via 0xa788c
+ * (name 0x18cff8) and clear its words +0xe, +0x10 and +0x12. */
+void clear_child_words_a59ac(ef_addr32 widget)
+{
+    if ((EF_U8(widget + 0x3au) & 2u) == 0) {
+        ef_addr32 child = find_child_by_name_a788c(widget, 0x0018cff8u);
+        if (child != 0) {
+            EF_U16(child + 0xeu) = 0;
+            EF_U16(child + 0x10u) = 0;
+            EF_U16(child + 0x12u) = 0;
+        }
+    }
+}
+
+/* 0xa66a0, 44 bytes. Walk the child list (head +0x91, next +0x21); for
+ * children with any of the low five bits of byte +0x8c call 0xa6438(parent, child). */
+void walk_children_a66a0(ef_addr32 parent)
+{
+    ef_addr32 child = EF_U32(parent + 0x91u);
+    while (child != 0) {
+        if (EF_U8(child + 0x8cu) & 0x1fu)
+            position_widget_child_a6438(parent, child);
+        child = EF_U32(child + 0x21u);
+    }
+}
+
+/* 0xa6940, 86 bytes. Walk the child list at +0x91 (next at +0x21) and default the timers at +0x14 / +0x16. */
+void init_timers_a6940(ef_addr32 object)
+{
+    ef_addr32 child = EF_U32(object + 0x91u);
+    while (child != 0) {
+        if (EF_U16(child + 0x59u) != 0 && EF_U16(child + 0x14u) == 0) {
+            EF_U16(child + 0x14u) = EF_U16(child + 8u);
+            if (EF_U16(child + 0x14u) == 0)
+                EF_U16(child + 0x14u) = 0x10;
+        }
+        if (EF_U16(child + 0x63u) != 0 && EF_U16(child + 0x16u) == 0) {
+            EF_U16(child + 0x16u) = EF_U16(child + 8u);
+            if (EF_U16(child + 0x16u) == 0)
+                EF_U16(child + 0x16u) = 0x10;
+        }
+        child = EF_U32(child + 0x21u);
+    }
+}
+
+/* 0xa6998, 53 bytes. Refresh every child of a widget that is not of kind 9. */
+void refresh_children_a6998(ef_addr32 widget)
+{
+    ef_addr32 child;
+
+    for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u)) {
+        if ((EF_U8(child + 0x8cu) & 0x1fu) != 9u)
+            compute_box_padding_a66cc(child, 1);
+        load_object_geometry_a6808(child);
+    }
+}
+
+/* 0xa6a64, 44 bytes. As 0xa66a0 for children without those bits, via 0xa69d0. */
+void walk_children_a6a64(ef_addr32 parent)
+{
+    ef_addr32 child = EF_U32(parent + 0x91u);
+    while (child != 0) {
+        if ((EF_U8(child + 0x8cu) & 0x1fu) == 0)
+            clamp_box_to_container_a69d0(parent, child);
+        child = EF_U32(child + 0x21u);
+    }
+}

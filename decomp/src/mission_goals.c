@@ -272,3 +272,25 @@ uint32_t find_entry_11770(uint32_t a, uint32_t b, uint32_t c)
     }
     return 0;
 }
+
+/* 0x117d4, 75 bytes. Is there an entry (0x2c bytes each, count word +4, array dword +0xa) with byte 0 clear
+ * and byte +0x2b not 100? */
+uint8_t has_free_entry_117d4(void)
+{
+    ef_addr32 table = g_current_mission;
+    uint8_t result = 0;
+    if (table == 0)
+        return 0;
+    {
+        int16_t i;
+        for (i = 0; i < (int16_t)EF_U16(table + 4u); ++i) {
+            ef_addr32 entry = EF_U32(table + 0xau) + (uint32_t)(int32_t)i * 0x2cu;
+            if (EF_U8(entry) == 0 && EF_U8(entry + 0x2bu) != 100u) {
+                result = 1;
+                break;
+            }
+        }
+    }
+    g_current_mission = table;
+    return result;
+}

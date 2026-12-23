@@ -437,3 +437,80 @@ void refresh_button_dialog_4f8a8(void)
     }
     fill_button_widgets_4f7d0();
 }
+
+/* 0x4ca90, 82 bytes. Clear the pending (==1) entries of the list at 0x1a5510 and refresh if any. */
+void clear_pending_4ca90(void)
+{
+    uint8_t any = 0;
+    uint8_t i;
+    for (i = 0; i < g_assignment_entry_count; ++i) {
+        if (EF_U8(0x001a5510u + i) == 1) {
+            EF_U8(0x001a5510u + i) = 0;
+            any = 1;
+        }
+    }
+    if (any) {
+        guest_fn_4f314(0x001322ceu, 0x001322f4u);
+        guest_fn_4f7d0();
+    }
+}
+
+/* 0x4dc98, 0x3d bytes. Starts at index one and changes only the first 8. */
+void advance_first_tactical_status(void)
+{
+    unsigned i;
+    for (i = 1; i < 25; ++i) {
+        if (g_waypoint_types[i] == 8) {
+            g_waypoint_types[i] = 0x12;
+            g_tactical_status_changed = 0;
+            return;
+        }
+    }
+}
+
+static uint8_t read8(ef_addr32 address)
+{
+    return *(const uint8_t *)ef_guest_memory_ptr(address);
+}
+
+/* 0x4f314, 88 bytes: open, bind two named child widgets, forward the
+ * active dialog byte at +0x10, then close the containing guest widget. */
+void update_dialog_bindings(ef_addr32 first, ef_addr32 second)
+{
+    ef_addr32 dialog = find_named_or_abort_a46cc(0x00184b80);
+    ef_addr32 widget_a = guest_select_dialog_widget(dialog, 0x00184e00);
+    ef_addr32 widget_b = guest_select_dialog_widget(dialog, 0x00184e0c);
+    guest_bind_dialog_widget(widget_a, first);
+    guest_bind_dialog_widget(widget_b, second);
+    guest_emit_dialog_flag(read8(dialog + 0x10u));
+    guest_destroy_named_dialog(dialog);
+}
+
+static int16_t read_signed16(ef_addr32 address)
+{
+    return (int16_t)((uint16_t)read8(address) |
+                     ((uint16_t)read8(address + 1u) << 8));
+}
+
+static void write8(ef_addr32 address, uint8_t value)
+{
+    *(uint8_t *)ef_guest_memory_ptr(address) = value;
+}
+
+/* 0x4f6bc, 74 bytes. ORIGINAL BUG: the loop index is BL and wraps
+ * at 255, so a signed positive count greater than 255 never terminates.
+ * EAX returns the final index, which the role-button callbacks pass on. */
+uint32_t flush_active_dialog_slots(void)
+{
+    uint8_t index = 0;
+    int16_t limit = read_signed16(0x001357b0);
+    while ((int16_t)index < limit) {
+        uint8_t slot = read8(0x001a5510u + index);
+        if (read8(0x001a553bu + slot) != 0) {
+            write8(0x001a553bu + slot, 0);
+            update_dialog_bindings(0x001323da, 0x001323f6);
+        }
+        ++index;
+    }
+    return index;
+}

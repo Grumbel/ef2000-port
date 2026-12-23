@@ -242,3 +242,9 @@ void log_value_d175c(uint32_t value)
 {
     write_log_d16d0((uint32_t)(uintptr_t)&value, 1);
 }
+
+/* 0xd17bc, 19 bytes. 0xa7990(dword 0x420944), callee pops 4. */
+void call_a7990_420944(void)
+{
+    close_handle_a7990(g_picture_file_handle);
+}

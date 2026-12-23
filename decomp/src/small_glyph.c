@@ -33,3 +33,15 @@ void draw_glyph_f25b0(uint8_t value, uint32_t x, uint32_t row, uint32_t glyph)
     /* Preserve the original final write, even if pixels alias this field. */
     g_raster_pitch = stride;
 }
+
+/* 0xf23ac, 49 bytes. For each byte of the string at ECX call 0xf2320(x, y, byte & 0x3f), x += 8. */
+void draw_text_f23ac(uint8_t color, int32_t x, int32_t y, ef_addr32 text)
+{
+    EF_U8(0x00484680u) = color;
+    while (EF_U8(text) != 0) {
+        uint32_t c = EF_U8(text) & 0x3fu;
+        ++text;
+        draw_glyph_f2320(x, y, c);
+        x += 8;
+    }
+}

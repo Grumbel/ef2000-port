@@ -107,3 +107,27 @@ uint32_t unit_slot_value_7556c(int16_t unit_id)
         return 0;
     return (uint32_t)slot * 8u - 8u + 0x00126a44u + 4u;
 }
+
+/* 0x169b4, 79 bytes. */
+uint32_t unit_in_state_169b4(int32_t index)
+{
+    uint8_t state = EF_FLIGHT_GROUP(index)->mission;
+    if ((uint16_t)unit_active_16984(index) == 0)
+        return 0;
+    if (state == EF_FLIGHT_MISSION_PATROL)
+        return 1;
+    return state == EF_FLIGHT_MISSION_SCRAMBLE || state == EF_FLIGHT_MISSION_ESCORT || state == EF_FLIGHT_MISSION_SEARCH_AND_DESTROY || state == EF_FLIGHT_MISSION_WILD_WEASEL || state == EF_FLIGHT_MISSION_ECM_ESCORT || state == EF_FLIGHT_MISSION_HUNT_SUPPORT;
+}
+
+/* 0x16ab4, 87 bytes. Active record whose kind byte +0x1c is one of a fixed set. */
+uint32_t record_kind_matches_16ab4(uint32_t index)
+{
+    ef_addr32 record = g_ground_sites + index * 69u;
+    uint8_t kind;
+    if (EF_U8(record + 0x13u) == 0)
+        return 0;
+    kind = EF_U8(record + 0x1cu);
+    if (kind == 8 || kind == 0x0e || kind == 0x11 || kind == 0x16 || kind == 0x17 || kind == 0x1a)
+        return 1;
+    return kind >= 0x21 && kind <= 0x25;
+}

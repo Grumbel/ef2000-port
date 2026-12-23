@@ -230,3 +230,83 @@ void project_triple_11c484(uint32_t dst, uint32_t src)
     EF_F64(dst + 8u) = (-v) * tan_b45fa(EF_F64(src + 0x58u)) - g_center_of_gravity[1];
     EF_F64(dst) = EF_F64(src + 0x40u) - g_center_of_gravity[0];
 }
+
+/* 0x88d08, 37 bytes. Copy six dwords from EDX to EAX. */
+void copy_24_bytes(ef_addr32 destination, ef_addr32 source)
+{
+    uint32_t i;
+    for (i = 0; i < 6; ++i)
+        EF_U32(destination + i * 4u) = EF_U32(source + i * 4u);
+}
+
+/* 0x91c00, 30 bytes. Sum of squares of three signed words (AX, DX, BX)
+ * passed in EAX to 0xe2b60. */
+uint32_t length_squared_word_triple(int16_t x, int16_t y, int16_t z)
+{
+    int32_t sum = (int32_t)x * x + (int32_t)y * y + (int32_t)z * z;
+    return guest_square_root_of(sum);
+}
+
+/* 0xb3988, 100 bytes. Approximate length from two components: max - max/32 - max/128 + 3/8 min + 3/128 min... */
+int32_t approx_length_b3988(uint32_t first, uint32_t second)
+{
+    int32_t x = (int32_t)abs_cf94a(first);
+    int32_t y = (int32_t)abs_cf94a(second);
+    int32_t high = x > y ? x : y;
+    int32_t low = x > y ? y : x;
+    int32_t low_scaled = low + (low >> 1);
+    return (high - (high >> 5) - (high >> 7)) + (low_scaled >> 2) + (low_scaled >> 6);
+}
+
+/* 0xb3b1c, 90 bytes. Quadrant-aware wrapper around 0xb3ae0 (angle of the vector EAX/EDX, 16-bit angle units). */
+int32_t angle_of_b3b1c(int32_t x, int32_t y)
+{
+    if (x == 0) {
+        if (y < 0)
+            return 0x8000;
+        return 0;
+    }
+    if (y == 0)
+        return x < 0 ? 0xc000 : 0x4000;
+    if (x < 0) {
+        if (y < 0)
+            return (int32_t)ratio_lookup_b3ae0((uint32_t)-x, (uint32_t)-y) - 0x8000;
+        return -(int32_t)ratio_lookup_b3ae0((uint32_t)-x, (uint32_t)y);
+    }
+    if (y >= 0)
+        return (int32_t)ratio_lookup_b3ae0((uint32_t)x, (uint32_t)y);
+    return 0x8000 - (int32_t)ratio_lookup_b3ae0((uint32_t)x, (uint32_t)-y);
+}
+
+/* 0xb43f4, 47 bytes. Cross product EDX x EBX into EAX (three doubles each). */
+void cross_product_doubles(ef_addr32 out, ef_addr32 a, ef_addr32 b)
+{
+    const double *va = (const double *)ef_guest_memory_ptr(a);
+    const double *vb = (const double *)ef_guest_memory_ptr(b);
+    double *vo = (double *)ef_guest_memory_ptr(out);
+    vo[0] = va[1] * vb[2] - va[2] * vb[1];
+    vo[1] = va[2] * vb[0] - va[0] * vb[2];
+    vo[2] = va[0] * vb[1] - va[1] * vb[0];
+}
+
+/* 0xb44d0, 25 bytes. out = a + b for three doubles (EDX + EBX into EAX). */
+void add_vectors_doubles(ef_addr32 out, ef_addr32 a, ef_addr32 b)
+{
+    const double *va = (const double *)ef_guest_memory_ptr(a);
+    const double *vb = (const double *)ef_guest_memory_ptr(b);
+    double *vo = (double *)ef_guest_memory_ptr(out);
+    vo[0] = va[0] + vb[0];
+    vo[1] = va[1] + vb[1];
+    vo[2] = va[2] + vb[2];
+}
+
+/* 0xb44ec, 25 bytes. out = a - b for three doubles (EDX - EBX into EAX). */
+void sub_vectors_doubles(ef_addr32 out, ef_addr32 a, ef_addr32 b)
+{
+    const double *va = (const double *)ef_guest_memory_ptr(a);
+    const double *vb = (const double *)ef_guest_memory_ptr(b);
+    double *vo = (double *)ef_guest_memory_ptr(out);
+    vo[0] = va[0] - vb[0];
+    vo[1] = va[1] - vb[1];
+    vo[2] = va[2] - vb[2];
+}

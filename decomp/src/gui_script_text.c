@@ -137,3 +137,32 @@ ef_addr32 push_node_f57d4(void)
     EF_U32(0x00485df4u) = node;
     return node;
 }
+
+/* 0xf2d54, 31 bytes. The string at 0x48592c ends with ':'. */
+uint8_t path_ends_with_colon(void)
+{
+    int16_t length = (int16_t)strlen_ds(0x0048592cu);
+    return EF_U8(0x0048592bu + (uint32_t)(int32_t)length) == 0x3au;
+}
+
+/* 0xf2dcc, 46 bytes. Truncate the string at the last '.'. */
+void strip_extension(ef_addr32 text)
+{
+    int16_t i = (int16_t)strlen_ds(text);
+    while (i > 0) {
+        ef_addr32 p = text + (uint32_t)(int32_t)i;
+        if (EF_U8(p) == 0x2eu) {
+            EF_U8(p) = 0;
+            return;
+        }
+        --i;
+    }
+}
+
+/* 0xf2e54, 30 bytes. 0xf2cd0(), 0x9d749(0x485908, 0x48592c), byte 0x4859de = 1. */
+void copy_path_f2e54(void)
+{
+    read_script_token_f2cd0();
+    copy_string_9d749(0x00485908u, 0x0048592cu);
+    EF_U8(0x004859deu) = 1;
+}

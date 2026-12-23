@@ -92,3 +92,15 @@ uint8_t get_byte_4904c(void)
 {
     return g_tactical_text_entry.active;
 }
+
+/* 0x49054, 0x3d bytes. Zero only these known fields, not surrounding bytes. */
+void clear_tactical_accumulators(void)
+{
+    g_tactical_text_entry.destination = 0;
+    g_tactical_text_entry.prompt_pointer = 0;
+    g_tactical_text_entry.active = 0;
+    g_tactical_text_entry.submit_callback = 0;
+    g_tactical_text_entry.y = 0;
+    g_tactical_text_caret = 0;
+    g_tactical_text_entry.x = 0;
+}

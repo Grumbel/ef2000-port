@@ -29,3 +29,21 @@ void select_video_mode_acac0(ef_addr32 name)
     g_cursor_width = EF_U16(0x00137293u + entry);
     g_cursor_height = EF_U16(0x00137295u + entry);
 }
+
+/* 0xaca88, 12 bytes. Clear the named-entry enable word 0x41eeda. */
+void clear_word_41eeda(void)
+{
+    g_named_entry_enabled = 0u;
+}
+
+/* 0xaca94, 41 bytes. Set the named-entry enable word 0x41eeda; without a selected video mode (0x41eedc), clear 0x41eede and select the default one. */
+void set_word_41eeda(void)
+{
+    uint16_t selected = g_cursor_index;
+
+    g_named_entry_enabled = 1u;
+    if (selected == 0u) {
+        g_default_entry_override = 0u;
+        select_default_video_aca14();
+    }
+}

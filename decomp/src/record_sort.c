@@ -216,3 +216,42 @@ void quicksort_range_e67a0(ef_addr32 object, int16_t lo, int16_t hi, int16_t ext
         lo = (int16_t)(p + 1);
     }
 }
+
+/* Swap n bytes at offset between two records. */
+static void swap_u8(ef_addr32 a, ef_addr32 b, uint32_t offset)
+{
+    uint8_t t = EF_U8(a + offset);
+
+    EF_U8(a + offset) = EF_U8(b + offset);
+    EF_U8(b + offset) = t;
+}
+
+static void swap_u16(ef_addr32 a, ef_addr32 b, uint32_t offset)
+{
+    uint16_t t = EF_U16(a + offset);
+
+    EF_U16(a + offset) = EF_U16(b + offset);
+    EF_U16(b + offset) = t;
+}
+
+/* 0xe65d8, 169 bytes. Exchange the fields of two 0x15-byte records. */
+void swap_records_e65d8(ef_addr32 a, ef_addr32 b)
+{
+    swap_u8(a, b, 0);
+    swap_u8(a, b, 5);
+    swap_u8(a, b, 6);
+    swap_u16(a, b, 7);
+    swap_u16(a, b, 9);
+    swap_u16(a, b, 0xb);
+    swap_u16(a, b, 0xd);
+    swap_u16(a, b, 0xf);
+    swap_u16(a, b, 0x11);
+    swap_u8(a, b, 0x13);
+    swap_u8(a, b, 0x14);
+    {
+        uint32_t t = EF_U32(a + 1u);
+
+        EF_U32(a + 1u) = EF_U32(b + 1u);
+        EF_U32(b + 1u) = t;
+    }
+}

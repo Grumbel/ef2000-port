@@ -368,3 +368,32 @@ void read_save_header_2863c(void)
     restore_parser_state_ab47c(handle);
     close_handle_a7990(handle);
 }
+
+/* 0x287bc, 114 bytes. Build a file name from a format (one of two, chosen by 0x15ee9a), open it, and if that succeeds run 0xab47c and close the handle. */
+void open_named_file_287bc(void)
+{
+    uint8_t name[0x98];
+    int32_t handle;
+    ef_addr32 buf = (uint32_t)(uintptr_t)name;
+    if (g_use_data_directory == 0u)
+        guest_sprintf_a4342(buf, 0x001823c0u, guest_fn_9c858(0x001822d8u), 0x00125208u);
+    else
+        guest_sprintf_a4342(buf, 0x001823c8u, 0x00125208u);
+    handle = open_slot_a7900(buf);
+    if (handle != -1) {
+        restore_parser_state_ab47c((uint32_t)handle);
+        close_handle_a7990((uint32_t)handle);
+    }
+}
+
+/* 0x9cbc4, 98 bytes. Try the two optional handlers (0x40d1f0 gated by bit 0 and 0x40d1f4 gated by bit 1 of 0x132ab0); return 1 if one accepts, else fall back to 0xb3c04. */
+uint32_t try_handlers_9cbc4(uint32_t a, uint32_t b)
+{
+    uint32_t h = g_archive_first;
+    if (h != 0u && (g_archive_enable_bits & 1u) && (uint8_t)guest_fn_eba64_x(a, b, h))
+        return 1u;
+    h = g_archive_second;
+    if (h != 0u && (g_archive_enable_bits & 2u) && (uint8_t)guest_fn_eba64_x(a, b, h))
+        return 1u;
+    return guest_fn_b3c04_x(a, b);
+}

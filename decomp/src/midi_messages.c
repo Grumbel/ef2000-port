@@ -177,3 +177,10 @@ ef_addr32 find_chunk_111f84(ef_addr32 data, int32_t n)
     }
     return 0;
 }
+
+/* 0xd5fa8, 31 bytes. When byte 0x15b968 is set call cdecl 0x103778(dword 0x420a64, EAX, EDX). */
+void call_103778_if_enabled(uint32_t first, uint32_t second)
+{
+    if (g_midi_driver_ready != 0)
+        guest_fn_103778(g_midi_sequence, first, second);
+}

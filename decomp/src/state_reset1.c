@@ -153,3 +153,25 @@ void reload_game_data_8b2d8(void)
     restore_page_cd554();
     restore_video_mode_cdc64();
 }
+
+/* 0xd1f10, 73 bytes. Install the four handler pairs. */
+void install_handlers_d1f10(void)
+{
+    EF_U32(0x0015b88cu) = 0x000d3c50u;
+    EF_U32(0x0015b87cu) = 0x000d3c50u;
+    EF_U32(0x0015b890u) = 0x000ff498u;
+    EF_U32(0x0015b880u) = 0x000ff498u;
+    EF_U32(0x0015b894u) = 0x000d4250u;
+    EF_U32(0x0015b884u) = 0x000d4250u;
+    EF_U32(0x0015b898u) = 0x000ff81cu;
+    EF_U32(0x0015b888u) = 0x000ff81cu;
+}
+
+/* 0xd1f5c, 41 bytes. Copy dwords 0x15b88c..98 to 0x15b87c..88. */
+void copy_four_dwords_15b87c(void)
+{
+    EF_U32(0x0015b87cu) = EF_U32(0x0015b88cu);
+    EF_U32(0x0015b880u) = EF_U32(0x0015b890u);
+    EF_U32(0x0015b884u) = EF_U32(0x0015b894u);
+    EF_U32(0x0015b888u) = EF_U32(0x0015b898u);
+}

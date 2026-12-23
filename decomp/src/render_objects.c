@@ -378,3 +378,11 @@ void install_handlers_8f9e8(void)
     g_renderer_object_handlers[7] = 0x8e518u;
     g_renderer_object_handlers[8] = 0x8e584u;
 }
+
+/* 0xcf78c, 53 bytes. Forward the five words of the record at 0x4208e4 to cf3a4. */
+void forward_record_cf78c(void)
+{
+    ef_addr32 r = 0x004208e4u;
+
+    draw_line_cf3a4(EF_U16(r + 2u), EF_U16(r + 4u), EF_U16(r + 6u), EF_U16(r + 8u), EF_U16(r));
+}

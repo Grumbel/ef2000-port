@@ -325,3 +325,23 @@ void share_link_48848(int16_t first, int16_t second, uint8_t mode)
         return;
     copy_link_if_enemy(source, dest, linked);
 }
+
+/* 0x488f8, 99 bytes. Store a mode byte in unit AX and send the matching request. */
+void set_unit_mode_488f8(int16_t unit, uint8_t mode)
+{
+    ef_flight_group *record;
+    uint32_t code;
+    if (g_active_group == 0xff)
+        return;
+    record = EF_FLIGHT_GROUP(unit);
+    record->formation = mode;
+    if (mode == 0)
+        code = 0x0b;
+    else if (mode == 1)
+        code = 0x0c;
+    else if (mode == 2)
+        code = 0x0d;
+    else
+        return;
+    draw_object_entries_46168(record->units[0], code, 0, 0, 0);
+}

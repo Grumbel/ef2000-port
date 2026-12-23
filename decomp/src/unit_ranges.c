@@ -203,3 +203,33 @@ uint8_t object_faces_camera_97534(ef_addr32 object)
     dot = dot_product_fixed(base + 0x30u, base + 0x24u);
     return (double)dot * (1.0 / 65536.0) > 0.9 && EF_S32(object + 0x1cu) > 0;
 }
+
+/* 0x37d3c, 76 bytes. True when 0x37cdc, or 0x37c64 for any subitem, accepts the index. */
+uint8_t any_accepts_37d3c(int16_t index)
+{
+    uint8_t result = (uint8_t)((uint8_t)point_near_player_37cdc((int32_t)index) != 0);
+    if (g_network_game != 0) {
+        uint8_t i;
+        for (i = 0; i < g_network_player_count; ++i) {
+            if ((uint8_t)point_near_unit_37c64((int32_t)index, i) != 0)
+                result = 1;
+        }
+    }
+    return result;
+}
+
+/* 0x37e60, 76 bytes. True when 0x37e00 and 0x37d88 for every subitem accept the index. */
+uint8_t all_accept_37e60(int16_t index)
+{
+    uint8_t result = 1;
+    if ((uint8_t)point_not_far_from_player_37e00((int32_t)index) == 0)
+        result = 0;
+    if (g_network_game != 0) {
+        uint8_t i;
+        for (i = 0; i < g_network_player_count; ++i) {
+            if ((uint8_t)point_not_far_from_unit_37d88((int32_t)index, i) == 0)
+                result = 0;
+        }
+    }
+    return result;
+}

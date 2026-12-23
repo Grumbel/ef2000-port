@@ -5,6 +5,7 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 #include "ef_structs/object_relation.h"
+#include "ef_mem.h"
 
 /* 0x0002541c  size 0x4d  drafted. AX is a signed slot, DL the mode.
  * Only objects of kind 2 (+0x16c) accept mode writes. Modes 1 and 2
@@ -35,4 +36,18 @@ void sync_current_object_slot(void)
             (ef_object_relation_fields *)ef_guest_memory_ptr(g_current_object);
         object->active_slot = object->pending_slot;
     }
+}
+
+/* 0x8dcf4, 83 bytes. Copy flag bit 15 of word +0x24 into bit 0 of word +0x26. */
+void toggle_flag_8dcf4(int16_t unit)
+{
+    ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
+    uint16_t bit;
+    if (record == 0)
+        return;
+    bit = (uint16_t)(EF_U16(record + 0x24u) >> 15);
+    EF_U8(record + 0x26u) = (uint8_t)(EF_U8(record + 0x26u) & 0xfeu);
+    EF_U16(record + 0x26u) = (uint16_t)(EF_U16(record + 0x26u) | bit);
+    if (g_flight_world_active != 0)
+        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 1u) == 0) + 7u);
 }

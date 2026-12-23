@@ -262,3 +262,13 @@ void set_pointer_fd371(void)
 {
     EF_U32(0x0017bfeau) = 0x0017cf8eu;
 }
+
+/* 0xfddd2, 27 bytes. Map 0xfddb3 to 0xfddb7 and 0xfddc5 to 0xfddcc, else keep. */
+uint32_t map_address_fddd2(uint32_t address)
+{
+    if (address == 0xfddb3u)
+        return 0xfddb7u;
+    if (address == 0xfddc5u)
+        return 0xfddccu;
+    return address;
+}

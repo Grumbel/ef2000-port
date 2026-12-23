@@ -261,3 +261,35 @@ int32_t frame_index_b56d0(int16_t column, int16_t row, ef_addr32 object)
 
     return ((int32_t)offset * 60 + (int32_t)row) / (int32_t)divisor;
 }
+
+/* 0xb4e48, 43 bytes. First index >= AX with a zero byte +3 in the 9-byte
+ * entry table of EDX, or -1. */
+int32_t find_free_entry(int16_t start, ef_addr32 record)
+{
+    int16_t i = start;
+    if (i < EF_S16(record + 0x48u)) {
+        ef_addr32 entries = EF_U32(record + 0x4au);
+        do {
+            if (EF_U8(entries + (uint32_t)((int32_t)i * 9) + 3u) == 0)
+                return (int32_t)i;
+            ++i;
+        } while (i < EF_S16(record + 0x48u));
+    }
+    return -1;
+}
+
+/* 0xb549c, 49 bytes. q = AX / 8 truncated; 60 when q <= 0 else 60 / q. */
+int32_t divisor_for_rate(int16_t rate)
+{
+    int16_t q = (int16_t)((int32_t)rate / 8);
+    if (q <= 0)
+        return 0x3c;
+    return 0x3c / (int32_t)q;
+}
+
+/* 0xb5580, 34 bytes. Random 16-bit value modulo the signed high word of dword +0x1c. */
+int32_t random_modulo_high_word(ef_addr32 record)
+{
+    int32_t modulus = EF_S32(record + 0x1cu) >> 16;
+    return (int32_t)guest_read_selector_word() % modulus;
+}

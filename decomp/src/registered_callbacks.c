@@ -48,3 +48,16 @@ uint32_t tail_jump_ac7c0(uint32_t a)
 {
     return guest_tail_abec4(a);
 }
+
+/* 0x9c3cf, 60 bytes. Push a handler on the 32-entry stack at 0x40d030; -1 if full. */
+int32_t push_handler_9c3cf(uint32_t handler)
+{
+    int32_t count = EF_S32(0x0040d0b0u);
+
+    EF_U32(0x00160788u) = 0x9c398u;
+    if (count >= 0x20)
+        return -1;
+    EF_U32(0x0040d030u + (uint32_t)count * 4u) = handler;
+    EF_U32(0x0040d0b0u) = (uint32_t)count + 1u;
+    return 0;
+}

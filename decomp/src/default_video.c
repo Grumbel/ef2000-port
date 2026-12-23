@@ -31,3 +31,20 @@ void select_default_video_aca14(void)
     g_cursor_width = first;
     g_cursor_height = second;
 }
+
+/* 0xac980, 32 bytes. Store the view rectangle words 0x137950..0x137956 (EAX, EDX, EBX, ECX) and tail-call the cursor clamp 0xac7f0. */
+void set_view_words_and_update(uint16_t a, uint16_t b, uint16_t c, uint16_t d)
+{
+    EF_U16(0x00137950u) = a;
+    EF_U16(0x00137952u) = b;
+    EF_U16(0x00137954u) = c;
+    EF_U16(0x00137956u) = d;
+    clamp_cursor_ac7f0();
+}
+
+/* 0xac9e8, 42 bytes. Set the view rectangle to the whole screen (low words of the screen width 0x15b744 and height 0x15b748) and clear the view record 0x41ec18. */
+void reset_view_ac9e8(void)
+{
+    set_view_words_and_update(0u, 0u, EF_U16(0x0015b744u), EF_U16(0x0015b748u));
+    EF_U32(0x0041ec18u) = 0u;
+}

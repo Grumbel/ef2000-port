@@ -110,3 +110,17 @@ void set_handler_9854c(void)
 {
     g_allocation_callback = 0x000984f0u;
 }
+
+/* 0x98558, 27 bytes. Install allocator entry 0x9850c at 0x12dd9c and
+ * pool top 0x1f4000 at 0x408580. */
+void install_allocator_hooks(void)
+{
+    g_allocation_callback = 0x0009850cu;
+    g_pool_bytes_free = 0x001f4000u;
+}
+
+/* 0xa3b48, 25 bytes. 0xdeb87(0x136dd8, 0xffffffff, 8). */
+void fill_block_a3b48(void)
+{
+    guest_fn_deb87(0x00136dd8u, 0xffffffffu, 8);
+}

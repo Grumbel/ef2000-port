@@ -92,3 +92,66 @@ uint32_t start_timer_734(uint32_t source, uint32_t unused_dx, uint32_t flags,
     guest_fn_484(source, (uint32_t)(result >> 32), flags, selector);
     return free_index;
 }
+
+static uint8_t read8(ef_addr32 address)
+{
+    return *(const uint8_t *)ef_guest_memory_ptr(address);
+}
+
+static uint16_t read16(ef_addr32 address)
+{
+    return (uint16_t)(read8(address) | (uint16_t)(read8(address + 1u) << 8));
+}
+
+static uint32_t read32(ef_addr32 address)
+{
+    return (uint32_t)read16(address) | ((uint32_t)read16(address + 2u) << 16);
+}
+
+/* Keep the single original x86 dword load without misaligned C pointer
+ * access in host builds. GCC folds builtin memcpy to MOV; other host
+ * compilers use the equivalent little-endian byte reader above. */
+#if !defined(__WATCOMC__)
+static uint32_t read32_unaligned(ef_addr32 address)
+{
+#if defined(__GNUC__) && defined(__BYTE_ORDER__) && \
+    (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+    uint32_t value;
+    __builtin_memcpy(&value, ef_guest_memory_ptr(address), sizeof(value));
+    return value;
+#else
+    return read32(address);
+#endif
+}
+#endif
+
+#if defined(__WATCOMC__)
+static void encoder_timing_nop(void);
+#pragma aux encoder_timing_nop = 0x90 __modify []
+static void set_runtime_probe_latch(void);
+#pragma aux set_runtime_probe_latch = \
+    0x66 0xc7 0x05 0xd0 0x1e 0x12 0x00 0x96 0x00 __modify []
+#endif
+
+/* 0x604, 36 bytes. Encode a byte pointer relative to the 0x120cc6
+ * X-32 base as a segment:offset pair with a 16-bit segment and 4-bit offset. */
+uint32_t encode_runtime_segment_offset(ef_addr32 pointer)
+{
+#if defined(__WATCOMC__)
+#pragma pack(push, 1)
+    struct unaligned_u32 { uint32_t value; };
+#pragma pack(pop)
+    uint32_t base = ((const struct unaligned_u32 *)(uintptr_t)0x00120cc6u)->value;
+#else
+    uint32_t base = read32_unaligned(0x00120cc6);
+#endif
+    uint32_t delta = pointer - base;
+    uint32_t encoded = delta & 0x0fu;
+    encoded += ((delta >> 4) & 0xffffu) << 16;
+#if defined(__WATCOMC__)
+    /* The original EBX save/restore occupies two instruction slots. */
+    encoder_timing_nop();
+    encoder_timing_nop();
+#endif
+    return encoded;
+}

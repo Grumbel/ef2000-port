@@ -124,3 +124,38 @@ void clear_session_34ea4(void)
             guest_fn_a4d90(0x00182cf4u);
     }
 }
+
+/* 0x34390, 76 bytes. */
+void show_notice_34390(void)
+{
+    ef_addr32 dialog;
+    if (g_session_activity_flag != 0 || g_network_service_clear_gate != 0)
+        return;
+    guest_fn_e1730();
+    if ((uint32_t)g_network_service_count != 0) {
+        guest_fn_a4d90(0x00182db8u);
+        return;
+    }
+    dialog = find_named_or_abort_a46cc(0x00182df0u);
+    activate_widget_a4cb4(EF_U8(dialog + 0x10u));
+    guest_fn_ac9a0(dialog);
+}
+
+/* 0x343dc, 109 bytes. Check both data files; show an error dialog and return 0 on failure. */
+uint8_t check_files_343dc(void)
+{
+    ef_addr32 dialog;
+    if ((uint32_t)guest_strcmp(0x00182b34u, 0x00125937u) == 0) {
+        dialog = find_named_or_abort_a46cc(0x00182dd0u);
+        activate_widget_a4cb4(EF_U8(dialog + 0x10u));
+        guest_fn_ac9a0(dialog);
+        return 0;
+    }
+    if ((uint32_t)guest_strcmp(0x00182b34u, 0x0019f566u) == 0) {
+        dialog = find_named_or_abort_a46cc(0x00182e00u);
+        activate_widget_a4cb4(EF_U8(dialog + 0x10u));
+        guest_fn_ac9a0(dialog);
+        return 0;
+    }
+    return 1;
+}

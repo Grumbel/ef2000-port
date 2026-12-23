@@ -172,3 +172,25 @@ void drag_horizontal_slider_f1728(ef_addr32 icon)
         refresh_object_f13ac(ICON_WINDOW(icon));
     }
 }
+
+/* 0xf17d8, 51 bytes. Call 0xa4cb4 on up to five words starting at +0x59. */
+void process_words_f17d8(ef_addr32 record)
+{
+    int32_t i = 0;
+    while (EF_U16(record + 0x59u) != 0 && i < 5) {
+        activate_widget_a4cb4(EF_U16(record + 0x59u));
+        record += 2u;
+        ++i;
+    }
+}
+
+/* 0xf180c, 51 bytes. As 0xf17d8 with words at +0x63 and 0xa4b80. */
+void process_words_f180c(ef_addr32 record)
+{
+    int32_t i = 0;
+    while (EF_U16(record + 0x63u) != 0 && i < 5) {
+        close_widget_a4b80(EF_U16(record + 0x63u));
+        record += 2u;
+        ++i;
+    }
+}

@@ -241,3 +241,20 @@ void classify_radio_target_8883c(ef_addr32 rec, ef_addr32 out1, ef_addr32 out2)
 	add_progress_cd2e8(EF_U8(out2));
 	EF_U8(out1) = (uint8_t)classify_object_percentage((uint8_t)(cursor_table_word() & 0xffu));
 }
+
+/* 0x6e18, 89 bytes. */
+void reset_slots_6e18(void)
+{
+    uint8_t count = g_tracked_pair_capacity;
+    uint8_t i;
+    g_tracked_pair_count = 0;
+    EF_U8(0x00121e54u) = 1;
+    alloc_zero_5x_6df0(count);
+    count = g_tracked_pair_capacity;
+    for (i = 0; i < count; ++i) {
+        ef_addr32 slot = g_tracked_pairs + (uint32_t)i * 5u;
+        EF_U16(slot + 1u) = 0xffu;
+        EF_U16(slot + 3u) = 0;
+    }
+    g_tracked_pair_capacity = count;
+}

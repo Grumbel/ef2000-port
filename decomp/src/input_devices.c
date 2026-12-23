@@ -234,3 +234,99 @@ void query_pointer_cdfe8(ef_addr32 x_out, ef_addr32 y_out, ef_addr32 buttons_out
     EF_U16(x_out) = (uint16_t)((int32_t)EF_S32(0x004201c8u) >> 1);
     EF_U16(y_out) = EF_U16(0x004201c4u);
 }
+
+/* 0x97f70, 21 bytes. Result of 0x9c858, or 0x18acb0 when it returns 0. */
+uint32_t pointer_or_default(void)
+{
+    uint32_t value = guest_current_pointer();
+    if (value == 0)
+        value = 0x0018acb0u;
+    return value;
+}
+
+/* 0xcd430, 161 bytes. Clear the key state tables and set the default scan codes. */
+void init_keys_cd430(void)
+{
+    uint32_t i = 0;
+    do {
+        ++i;
+        EF_U8(0x0041f78fu + i) = 0;
+        EF_U8(0x0041f70fu + i) = 0;
+    } while ((int32_t)i < 0x80);
+    EF_U8(0x0041f722u) = 0;
+    EF_U8(0x0041f72cu) = 0x1c;
+    EF_U8(0x0041f72du) = 0x1d;
+    EF_U8(0x0041f748u) = 0x38;
+    EF_U8(0x0041f758u) = 0x79;
+    EF_U8(0x0041f745u) = 0x35;
+    EF_U8(0x0041f757u) = 0x73;
+    EF_U8(0x0041f75bu) = 0x75;
+    EF_U8(0x0041f759u) = 0x77;
+    EF_U8(0x0041f75du) = 0x78;
+    EF_U8(0x0041f75fu) = 0x72;
+    EF_U8(0x0041f761u) = 0x76;
+    EF_U8(0x0041f763u) = 0x70;
+    EF_U8(0x0041f760u) = 0x71;
+    EF_U8(0x0041f762u) = 0x74;
+    EF_U8(0x0041f73au) = 0;
+    EF_U8(0x0041f746u) = 0;
+}
+
+/* 0xcd4d4, 125 bytes. Initialize keyboard input, its two request buffers and
+ * timer; install the restore-page callback on the first initialization. */
+void initialize_input_services_cd4d4(void)
+{
+    uint16_t code_selector = (uint16_t)guest_seg_x(1u);
+    uint16_t data_selector = (uint16_t)guest_seg_x(3u);
+
+    if (g_input_service_state != 1u) {
+        set_keyboard_leds_cd414(0u);
+        init_keys_cd430();
+        (void)store_selector_fe610();
+        EF_U32(0x0041f828u) = start_request_628(0x000fe61fu,
+                                                   code_selector, 0xd5);
+        EF_U32(0x0041f82cu) = start_request_628(0x0041f833u,
+                                                   data_selector, 0x118);
+        EF_U32(0x0041f824u) = start_timer_734(9u, 0u, 0x000fe61fu,
+                                               code_selector);
+        if (g_input_service_state == 0u)
+            guest_fn_9c3cf(0x000cd554u);
+        g_input_service_state = 1u;
+    }
+#if defined(EF_DECOMP_NATIVE)
+    {
+        extern void ef_decomp_x32_after_input(void);
+        ef_decomp_x32_after_input();
+    }
+#endif
+}
+
+/* 0xcdf60, 72 bytes. Query the mouse driver once and cache the button count. */
+uint16_t mouse_button_count_cdf60(void)
+{
+    if (EF_U8(0x0015b760u) == 0) {
+        g_mouse_int_eax = 0;
+        g_mouse_int_ebx = 0;
+        guest_fn_8b8(0x33, 0x004201b0u);
+        if (g_mouse_int_eax != 0)
+            EF_U16(0x0015b762u) = (uint16_t)(EF_U8(0x004201c0u) & 3u);
+    }
+    return EF_U16(0x0015b762u);
+}
+
+/* 0xce02c, 54 bytes. Mouse function 0xb: read motion counters into two outputs. */
+void mouse_read_motion_ce02c(ef_addr32 out_x, ef_addr32 out_y)
+{
+    g_mouse_int_eax = 0xb;
+    guest_fn_8b8(0x33, 0x004201b0u);
+    EF_U16(out_x) = EF_U16(0x004201c8u);
+    EF_U16(out_y) = EF_U16(0x004201c4u);
+}
+
+/* 0xce064, 39 bytes. Mouse function 3: button state. */
+uint32_t mouse_read_buttons_ce064(void)
+{
+    g_mouse_int_eax = 3;
+    guest_fn_8b8(0x33, 0x004201b0u);
+    return EF_U8(0x004201c0u) & 7u;
+}

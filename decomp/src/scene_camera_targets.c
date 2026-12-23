@@ -380,3 +380,42 @@ void update_scene_camera_9457c(ef_addr32 object, uint32_t enabled)
     set_scene_input_triplet((int32_t)(uint32_t)g_scene_eye_position[1], (int32_t)(uint32_t)g_scene_eye_position[0],
                             (int32_t)(uint32_t)g_scene_eye_position[2]);
 }
+
+/* 0x947c4, 108 bytes. */
+void look_at_unit_947c4(int16_t unit)
+{
+    ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
+    ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
+    if (target == 0) {
+        g_scene_change_pending = 1;
+        g_view_mode = g_previous_view_mode;
+        return;
+    }
+    if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16);
+    update_scene_camera_9457c(target, player);
+}
+
+/* 0x94830, 78 bytes. */
+void look_from_player_94830(int16_t unit)
+{
+    ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
+    ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
+    if ((uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16);
+    update_scene_camera_9457c(player, target);
+}
+
+/* 0x94a1c, 87 bytes. Unit 0xff means the record at dword 0x1a821c. */
+void look_at_target_94a1c(int16_t unit)
+{
+    ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
+    ef_addr32 target;
+    if (unit == 0xff)
+        target = g_tactical_selected_object;
+    else
+        target = lookup_filtered_indexed_object((int32_t)unit);
+    if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16);
+    update_scene_camera_9457c(target, player);
+}

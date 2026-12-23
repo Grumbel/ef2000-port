@@ -195,3 +195,20 @@ void disable_interrupts_11f2d3(void)
 void enable_interrupts_11f2d5(void)
 {
 }
+
+/* 0xb04, 72 bytes. */
+void init_far_stub_b04(void)
+{
+    uint32_t block;
+    uint32_t selector;
+    ef_addr32 stub;
+    EF_U32(0x00120d24u) = guest_fn_a60();
+    EF_U32(0x0019613cu) = guest_fn_510(6);
+    selector = guest_fn_604_x(EF_U32(0x0019613cu));
+    block = EF_U32(0x00120d24u);
+    guest_fn_a9c(block, selector);
+    stub = EF_U32(0x0019613cu);
+    EF_U8(stub) = 0x9au;
+    EF_U8(stub + 5u) = 0xcfu;
+    guest_fn_9c3cf(0xad8u);
+}

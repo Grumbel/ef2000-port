@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_structs/map_entry.h"
+#include "ef_mem.h"
 
 /* -200..199 from the low word of half_word_9c960. */
 static int32_t random_jitter(void)
@@ -50,5 +51,17 @@ void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y)
         if (g_network_game != 0u)
             send_table_entry_573d0(slot, 1u);
         return;
+    }
+}
+
+/* 0x90a70, 84 bytes. Initialise the forty 0x30-byte entries at 0x211b00. */
+void init_entries_90a70(void)
+{
+    int32_t i;
+    for (i = 0; i < 0x28; ++i) {
+        uint32_t offset = (uint32_t)i * 0x30u;
+        EF_U8(offset + 0x00211b14u) = (uint8_t)((EF_U8(offset + 0x00211b14u) | 2u) & 0xfau);
+        EF_U16(offset + 0x00211b10u) = (uint16_t)call_9de08_9ddfc(0x0018ab28u);
+        select_page_9e3f8(EF_S32(offset + 0x00211b0eu) >> 16);
     }
 }

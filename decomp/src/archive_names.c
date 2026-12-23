@@ -146,3 +146,15 @@ uint32_t resolve_entry_eb9f8(uint32_t key, ef_addr32 object)
         return EF_U32(object + 0x14cu);
     return result;
 }
+
+/* 0xeba4c, 21 bytes. Zero when EDX is zero, else dword +8 of 0xeb520's result (or 0). */
+uint32_t lookup_field_eba4c(uint32_t key, uint32_t index)
+{
+    ef_addr32 entry;
+    if (index == 0)
+        return 0;
+    entry = lookup_name_entry_eb520(key, index);
+    if (entry == 0)
+        return 0;
+    return EF_U32(entry + 8u);
+}

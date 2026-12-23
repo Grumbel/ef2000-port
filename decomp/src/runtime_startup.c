@@ -188,3 +188,19 @@ void exit_program_eb25a(uint32_t code)
     guest_callptr0_x(g_break_vector_cleanup);
     exit_now_eb272(code);
 }
+
+/* 0xd08, 93 bytes. Select a record address by kind. */
+ef_addr32 record_for_kind(int32_t kind)
+{
+    switch (kind) {
+    case 0: return 0x0017f1c8u;
+    case 6: return 0x0017f1d4u;
+    case 9: return 0x0017f1e4u;
+    case 10: return 0x0017f200u;
+    case 11: return 0x0017f20cu;
+    case 12: return 0x0017f220u;
+    case 13: return 0x0017f22cu;
+    case 14: return 0x0017f248u;
+    default: return 0x0017f254u;
+    }
+}

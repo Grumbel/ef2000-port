@@ -66,3 +66,17 @@ uint32_t find_name_index_ca780(ef_addr32 name)
         index++;
     }
 }
+
+/* 0xca7e0, 88 bytes. */
+void rebuild_tables_ca7e0(void)
+{
+    uint32_t block;
+    guest_fn_f8f8();
+    purge_groups_cb9f4(0x00137960u, 0x00137964u, 0x00137958u, 0x00137980u,
+                       g_completion_entries, (int32_t)g_completion_entry_count);
+    guest_fn_ca874(0x00137970u, 0x00137960u);
+    block = g_campaign_node_scratch;
+    if (block != 0)
+        guest_fn_cc768(block);
+    perturb_orientation_b0448();
+}

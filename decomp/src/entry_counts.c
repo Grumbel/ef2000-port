@@ -402,3 +402,58 @@ uint32_t decrement_f8a78(ef_addr32 object)
     }
     return 0;
 }
+
+/* 0xbd5a8, 78 bytes. */
+uint32_t slot_usable_bd5a8(ef_addr32 object, int16_t slot)
+{
+    uint32_t type = EF_U8(EF_U32(object + 6u) + (uint32_t)(int32_t)slot * 10u + 9u);
+    if ((uint16_t)slot_type_is_special_bd490((uint8_t)type, EF_U8(object)) == 0)
+        return 0;
+    if ((int16_t)guest_fn_bd508(object) > (int16_t)guest_fn_bd554(object))
+        return 0;
+    return 1;
+}
+
+/* 0xbd688, 80 bytes. Mark all slots (10 bytes each) present and total their counts. */
+void reset_slots_bd688(ef_addr32 object)
+{
+    int16_t i;
+    EF_U8(object + 2u) = 0;
+    EF_U8(object + 3u) = EF_U8(object + 5u);
+    for (i = 0; i < (int16_t)EF_U8(object + 5u); ++i) {
+        ef_addr32 slot = EF_U32(object + 6u) + (uint32_t)(int32_t)i * 10u;
+        EF_U16(slot) = 1;
+        EF_U8(object + 2u) = (uint8_t)(EF_U8(object + 2u) + EF_U8(slot + 3u));
+        EF_U8(slot + 3u) = EF_U8(slot + 2u);
+    }
+}
+
+/* 0xbd6d8, 78 bytes. Count the present slots and total their counts. */
+void count_slots_bd6d8(ef_addr32 object)
+{
+    int16_t i;
+    EF_U8(object + 2u) = 0;
+    EF_U8(object + 3u) = 0;
+    for (i = 0; i < (int16_t)EF_U8(object + 5u); ++i) {
+        ef_addr32 slot = EF_U32(object + 6u) + (uint32_t)(int32_t)i * 10u;
+        if (EF_U16(slot) != 0) {
+            EF_U8(object + 3u) = (uint8_t)(EF_U8(object + 3u) + 1u);
+            EF_U8(object + 2u) = (uint8_t)(EF_U8(object + 2u) + EF_U8(slot + 3u));
+        }
+    }
+}
+
+/* 0xbec84, 59 bytes. */
+uint32_t is_active_bec84(ef_addr32 object)
+{
+    uint32_t id;
+
+    if (EF_U8(object + 0x14u) >= 4u)
+        return 0;
+    if ((int32_t)EF_U8(object + 5u) <= 0x32)
+        return 0;
+    if (EF_U8(object + 6u) == 0)
+        return 0;
+    id = EF_U8(object);
+    return id != 0xffu && id != 0xfeu;
+}

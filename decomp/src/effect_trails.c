@@ -290,3 +290,27 @@ void draw_effect_trails_8078c(ef_addr32 page)
         }
     }
 }
+
+static void write_word(uint32_t address, uint16_t value)
+{
+    uint8_t *p = (uint8_t *)ef_guest_memory_ptr(address);
+    p[0] = (uint8_t)value;
+    p[1] = (uint8_t)(value >> 8);
+}
+
+/* 0x809bc, 0x59 bytes. C remainder is truncated toward zero, matching IDIV
+ * for negative AX. Clears strip entries 1..16, not 0..15. The fixed addresses
+ * may be indexed below their nominal start when the remainder is negative. */
+int32_t clear_panel_strip(int16_t slot)
+{
+    int32_t band = (int32_t)slot % 16;
+    int32_t i;
+    for (i = 1; i <= 16; ++i) {
+        int32_t index = band * 16 + i;
+        uint32_t address = (uint32_t)(0x001f90a0 + index * 0x38);
+        *(uint8_t *)ef_guest_memory_ptr(address) = 0;
+    }
+    write_word((uint32_t)(0x001fc8a6 + band * 12), 0);
+    write_word((uint32_t)(0x001fc8a2 + band * 12), 0xffffu);
+    return band * 3;
+}

@@ -441,3 +441,20 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
     }
     return moving;
 }
+
+/* 0x92f98, 98 bytes. */
+void update_viewpoint_92f98(void)
+{
+    ef_addr32 position;
+    if (lookup_filtered_indexed_object(g_watched_unit) == 0) {
+        record_scene_event(0x12);
+        init_bounds_d0b68(0x0012dc10u);
+        g_scene_camera_pending = 1u;
+        return;
+    }
+    run_state_handler_84678();
+    position = g_scene_subject;
+    g_camera_ground_position[0] = EF_S32(position) >> 8;
+    g_camera_height = EF_S32(position + 4u) >> 8;
+    g_camera_ground_position[1] = EF_S32(position + 8u) >> 8;
+}

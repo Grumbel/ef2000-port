@@ -137,3 +137,20 @@ void assign_group_slots_49fd4(uint32_t p)
         i++;
     } while (i < EF_U8(p + 0x12u));
 }
+
+/* 0x4d5f0, 100 bytes. */
+void set_ranges_4d5f0(void)
+{
+    guest_fn_9e0c4(EF_S16(0x001a53d2u), 0, 0, 0);
+    guest_fn_9e0c4(EF_S16(0x001a53d6u), 0x007a1200u, 0, 0xff676980u);
+    guest_fn_9e0c4(EF_S16(0x001a53d4u), 0xfff85ee0u, 0, 0x00e4e1c0u);
+    guest_fn_9e0c4(EF_S16(0x001a53d0u), 0x003d0900u, 0, 0xfe363c80u);
+}
+
+/* 0x4d8f4, 0x2a bytes. The original stores indices 0..15 (not 1..16). */
+void reset_tactical_slots(void)
+{
+    unsigned i;
+    for (i = 0; i < 16; ++i) { g_tactical_slots[i] = 0xff; }
+    if (g_tactical_reset_mode == 0) { g_planner_flight_cursor = 0; }
+}

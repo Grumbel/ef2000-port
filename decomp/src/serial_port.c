@@ -349,3 +349,23 @@ uint8_t latch_menu_entry_df65c(void)
     g_serial_rx_segment = 0;
     return 1;
 }
+
+/* 0xe0b10, 92 bytes. Search the buffer at 0x15f5fd (length byte at 0x15f684) for the text, ignoring case; on a hit remember its position at 0x15f68c, set 0x15f695 and return 1. */
+uint32_t find_text_in_buffer_e0b10(ef_addr32 text)
+{
+    uint32_t len, pos, i;
+    int32_t limit;
+    if (g_serial_discard_count == 0u)
+        return 0u;
+    len = strlen_ds(text);
+    pos = 0x0015f5fdu;
+    limit = (int32_t)g_serial_discard_count - (int32_t)len;
+    for (i = 0; (int32_t)i <= limit; i++, pos++) {
+        if (compare_nocase_10901d(pos, text, len) == 0) {
+            g_serial_reply_text = pos;
+            g_serial_reply_pending = 1u;
+            return 1u;
+        }
+    }
+    return 0u;
+}

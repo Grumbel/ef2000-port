@@ -123,3 +123,12 @@ void renderer_crt_init_e3e38(void)
 	init_renderer_c428d();
 	load_colour_table_107310();
 }
+
+/* 0xfc9f8, 37 bytes. */
+void update_fc9f8(int32_t value)
+{
+    if (value == EF_S32(0x00485fa4u))
+        return;
+    EF_S32(0x00485fa4u) = value;
+    dos_call_3503_c24((int16_t)g_texture_window_selector, g_texture_window_base + (uint32_t)value);
+}

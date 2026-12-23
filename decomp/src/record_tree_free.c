@@ -133,3 +133,166 @@ uint32_t call_b1a10_1379bc(void)
 {
     return guest_fn_b1a10(0x001379bcu);
 }
+
+/* 0xb16c0, 64 bytes. Free a record with 10-byte entries (count at +5, array at +6). */
+void free_entry_array_b16c0(ef_addr32 record)
+{
+    int16_t i;
+
+    for (i = 0; i < (int16_t)EF_U8(record + 5u); i++) {
+        ef_addr32 sub = EF_U32(EF_U32(record + 6u) + (uint32_t)(int32_t)i * 10u + 4u);
+
+        if (sub != 0)
+            guest_fn_cc768(sub);
+    }
+    guest_fn_cc768(EF_U32(record + 6u));
+    guest_fn_cc768(record);
+}
+
+/* 0xb1700, 64 bytes. As above with count at +4 and array at +5. */
+void free_entry_array_b1700(ef_addr32 record)
+{
+    int16_t i;
+
+    for (i = 0; i < (int16_t)EF_U8(record + 4u); i++) {
+        ef_addr32 sub = EF_U32(EF_U32(record + 5u) + (uint32_t)(int32_t)i * 10u + 4u);
+
+        if (sub != 0)
+            guest_fn_cc768(sub);
+    }
+    guest_fn_cc768(EF_U32(record + 5u));
+    guest_fn_cc768(record);
+}
+
+/* 0xb1740, 146 bytes. Free the sub-allocations of an object. */
+void free_object_b1740(ef_addr32 object)
+{
+    int16_t i;
+    if (EF_U32(object + 0x20u) != 0)
+        guest_fn_cc768(EF_U32(object + 0x20u));
+    if (EF_U32(object + 0x51u) != 0)
+        guest_fn_cc768(EF_U32(object + 0x51u));
+    if (EF_U32(object + 0x69u) != 0) {
+        for (i = 0; i < (int16_t)EF_U8(object + 1u); ++i) {
+            uint32_t block = EF_U32(EF_U32(object + 0x69u) + (uint32_t)(int32_t)i * 0x16u);
+            if (block != 0)
+                guest_fn_cc768(block);
+        }
+        guest_fn_cc768(EF_U32(object + 0x69u));
+    }
+    if (EF_U32(object + 0x24u) != 0)
+        guest_fn_cc768(EF_U32(object + 0x24u));
+    if (EF_U32(object + 0x78u) != 0)
+        guest_fn_cc768(EF_U32(object + 0x78u));
+    if (g_frontend_connection_mode != 3 && EF_U32(object + 0x74u) != 0)
+        guest_fn_cc768(EF_U32(object + 0x74u));
+}
+
+/* 0xb17d4, 61 bytes. Free a record with 0x7c-byte objects (count at +0x12, array at +0x13). */
+void free_object_array_b17d4(ef_addr32 record)
+{
+    int16_t i;
+    ef_addr32 array;
+
+    for (i = 0; i < (int16_t)EF_U8(record + 0x12u); i++)
+        free_object_b1740(EF_U32(record + 0x13u) + (uint32_t)(int32_t)i * 0x7cu);
+    array = EF_U32(record + 0x13u);
+    if (array != 0)
+        guest_fn_cc768(array);
+    guest_fn_cc768(record);
+}
+
+/* 0xb1814, 41 bytes. Free each node of the list at *head via 0xb17d4, then clear *head and *tail. */
+void free_list_b1814(ef_addr32 head, ef_addr32 tail)
+{
+    ef_addr32 node = EF_U32(head);
+    while (node != 0) {
+        ef_addr32 next = EF_U32(node + 4u);
+        guest_fn_b17d4(node);
+        node = next;
+    }
+    EF_U32(head) = 0;
+    EF_U32(tail) = 0;
+}
+
+/* 0xb188c, 41 bytes. As 0xb1814 through 0xb1840. */
+void free_list_b188c(ef_addr32 head, ef_addr32 tail)
+{
+    ef_addr32 node = EF_U32(head);
+    while (node != 0) {
+        ef_addr32 next = EF_U32(node + 4u);
+        guest_fn_b1840(node);
+        node = next;
+    }
+    EF_U32(head) = 0;
+    EF_U32(tail) = 0;
+}
+
+/* 0xb1974, 41 bytes. As 0xb1814 through 0xb1918. */
+void free_list_b1974(ef_addr32 head, ef_addr32 tail)
+{
+    ef_addr32 node = EF_U32(head);
+    while (node != 0) {
+        ef_addr32 next = EF_U32(node + 4u);
+        guest_fn_b1918(node);
+        node = next;
+    }
+    EF_U32(head) = 0;
+    EF_U32(tail) = 0;
+}
+
+/* 0xb19e4, 41 bytes. As 0xb1814 through 0xb19a0. */
+void free_list_b19e4(ef_addr32 head, ef_addr32 tail)
+{
+    ef_addr32 node = EF_U32(head);
+    while (node != 0) {
+        ef_addr32 next = EF_U32(node + 4u);
+        guest_fn_b19a0(node);
+        node = next;
+    }
+    EF_U32(head) = 0;
+    EF_U32(tail) = 0;
+}
+
+/* 0xb1a10, 42 bytes. Release *SLOT through 0xcc768 when it is set, then
+ * clear it and the dwords 0x1379a8 and 0x1379b0. */
+void release_pointer_b1a10(ef_addr32 slot)
+{
+    if (EF_U32(slot) != 0)
+        guest_fn_cc768(EF_U32(slot));
+    EF_U32(slot) = 0;
+    EF_U32(0x001379a8u) = 0;
+    g_combat_result_count = 0;
+}
+
+/* 0xb1a3c, 42 bytes. As 0xb1a10, clearing the dwords 0x1379ac and 0x1379b4. */
+void release_pointer_b1a3c(ef_addr32 slot)
+{
+    if (EF_U32(slot) != 0)
+        guest_fn_cc768(EF_U32(slot));
+    EF_U32(slot) = 0;
+    g_completion_entry_limit = 0;
+    g_completion_entry_count = 0;
+}
+
+/* 0xb1ae4, 41 bytes. As 0xb1814 through 0xb1a68. */
+void free_list_b1ae4(ef_addr32 head, ef_addr32 tail)
+{
+    ef_addr32 node = EF_U32(head);
+    while (node != 0) {
+        ef_addr32 next = EF_U32(node + 4u);
+        guest_fn_b1a68(node);
+        node = next;
+    }
+    EF_U32(head) = 0;
+    EF_U32(tail) = 0;
+}
+
+/* 0xcbf00, 30 bytes. Release dword 0x1379c8 through 0xcc768 when set, then clear it. */
+void release_pointer_1379c8(void)
+{
+    uint32_t pointer = g_side_relations;
+    if (pointer != 0)
+        guest_fn_cc768(pointer);
+    g_side_relations = 0;
+}

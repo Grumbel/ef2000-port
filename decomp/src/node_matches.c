@@ -6,6 +6,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "ef_structs/group_flags.h"
 
 /* 0xb0554, 69 bytes. True when the list holds a node with the same two keys and the hash of b. */
 uint32_t list_has_match_b0554(ef_addr32 a, ef_addr32 b, ef_addr32 list)
@@ -181,4 +182,95 @@ uint32_t node_has_negative_flag_cc468(uint8_t kind, ef_addr32 list)
         node = EF_U32(node + 4u);
     }
     return 0;
+}
+
+/* 0xcc164, 36 bytes. In list EBX node number AL, set byte [dword +0xc + DL]
+ * to 0x9c and byte [dword +0x10 + DL] to 0x7f. */
+void mark_list_entry_9c(uint8_t node_index, uint8_t slot, ef_addr32 head)
+{
+    ef_addr32 node = list_nth(head, node_index);
+    EF_U8(EF_U32(node + 0xcu) + slot) = 0x9c;
+    EF_U8(EF_U32(node + 0x10u) + slot) = 0x7f;
+}
+
+/* 0xcc188, 36 bytes. As 0xcc164 with the value 0x64. */
+void mark_list_entry_64(uint8_t node_index, uint8_t slot, ef_addr32 head)
+{
+    ef_addr32 node = list_nth(head, node_index);
+    EF_U8(EF_U32(node + 0xcu) + slot) = 0x64;
+    EF_U8(EF_U32(node + 0x10u) + slot) = 0x7f;
+}
+
+/* The three flag predicates share a record walk. Only the first matching
+ * group is inspected, and indices 9 and 10 are always rejected. Match the
+ * original AL input and low-byte index; the original may clobber EDX. The
+ * arena linker removes the old in-place function-size restriction. */
+static ef_group_flag_record *find_group_entry(ef_addr32 head_addr, uint8_t group)
+{
+    ef_addr32 address = EF_U32(head_addr);
+
+    while (address != 0) {
+        ef_group_flag_record *record = (ef_group_flag_record *)ef_guest_memory_ptr(address);
+        if (record->group == group)
+            return record;
+        address = record->next;
+    }
+    return 0;
+}
+
+/* 0xcc1ac, 61 bytes. Is the flag byte for index negative? */
+uint32_t group_flag_negative_cc1ac(uint8_t group, uint32_t index, ef_addr32 head_addr)
+{
+    ef_group_flag_record *record = find_group_entry(head_addr, group);
+
+    index &= 0xffu;
+    if (record == 0 || index == 10 || index == 9)
+        return 0;
+    return (int8_t)EF_U8(record->flags + index) < 0;
+}
+
+/* 0xcc1ec, 61 bytes. Is the flag byte for index zero? */
+uint32_t group_flag_zero_cc1ec(uint8_t group, uint32_t index, ef_addr32 head_addr)
+{
+    ef_group_flag_record *record = find_group_entry(head_addr, group);
+
+    index &= 0xffu;
+    if (record == 0 || index == 10 || index == 9)
+        return 0;
+    return EF_U8(record->flags + index) == 0;
+}
+
+/* 0xcc22c, 61 bytes. Is the flag byte for index positive? */
+uint32_t group_flag_positive_cc22c(uint8_t group, uint32_t index, ef_addr32 head_addr)
+{
+    ef_group_flag_record *record = find_group_entry(head_addr, group);
+
+    index &= 0xffu;
+    if (record == 0 || index == 10 || index == 9)
+        return 0;
+    return (int8_t)EF_U8(record->flags + index) > 0;
+}
+
+/* 0xcc26c, 25 bytes. Node in the list at *EDX whose byte +0xb equals AL; spliced, gameplay hit pending. */
+ef_addr32 find_node_by_byte_b(uint8_t key, ef_addr32 head)
+{
+#if defined(__WATCOMC__)
+    volatile uint8_t *node = (volatile uint8_t *)(uintptr_t)
+        *(volatile uint32_t *)(uintptr_t)head;
+    while (node != 0) {
+        if (node[0xbu] == key)
+            return ef_guest_address(node);
+        node = (volatile uint8_t *)(uintptr_t)
+            *(volatile uint32_t *)(uintptr_t)(node + 4u);
+    }
+    return 0;
+#else
+    ef_addr32 node = EF_U32(head);
+    while (node != 0) {
+        if (EF_U8(node + 0xbu) == key)
+            return node;
+        node = EF_U32(node + 4u);
+    }
+    return 0;
+#endif
 }

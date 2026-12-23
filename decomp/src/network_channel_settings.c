@@ -39,3 +39,21 @@ void change_network_channel_344bc(ef_addr32 widget)
     }
     guest_fn_33630();
 }
+
+/* 0x3458c, 71 bytes. Compact the four-entry dword table at 0x13577c: an empty entry shifts the later ones down. */
+void compact_table_3458c(void)
+{
+    int32_t i;
+    for (i = 0; i < 4; ++i) {
+        if (EF_U32(0x0013577cu + (uint32_t)i * 4u) == 0) {
+            if (i < 3) {
+                uint32_t offset = (uint32_t)i * 4u + 4u;
+                do {
+                    EF_U32(0x00135778u + offset) = EF_U32(0x0013577cu + offset);
+                    offset += 4u;
+                } while ((int32_t)offset < 0xc);
+            }
+            g_menu_name_values[3] = 0;
+        }
+    }
+}

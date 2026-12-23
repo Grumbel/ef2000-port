@@ -329,3 +329,21 @@ void reroll_list_entries_1e3c4(void)
         node = EF_U32(node + 4u);
     }
 }
+
+/* 0x28830, 90 bytes. Reset the ten 14-byte entries at 0x19b8d0 and chain them. */
+void init_chain_28830(void)
+{
+    uint32_t previous = g_chain_free_list;
+    int16_t i;
+    EF_U16(0x0019b8c0u) = (uint16_t)load_shape_de864(0x001823ccu);
+    EF_U16(0x0019b8c2u) = (uint16_t)load_shape_de864(0x001823d8u);
+    previous = 0;
+    g_effect_node_list = 0;
+    EF_U32(0x0019b8c8u) = 0;
+    for (i = 0; i < 10; ++i) {
+        uint32_t entry = (uint32_t)(int32_t)i * 14u + 0x0019b8d0u;
+        EF_U32(entry + 0xau) = previous;
+        previous = entry;
+    }
+    g_chain_free_list = previous;
+}

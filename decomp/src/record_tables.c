@@ -136,3 +136,36 @@ void free_records_11c06c(void)
     }
     guest_fn_c3f80(g_model_contacts);
 }
+
+/* 0x8204c, 18 bytes. EAX value -> EAX allocation; six other registers
+ * preserved, plain RET. Sole caller 4b0a5 stores returned pointer. */
+ef_addr32 make_node_8204c(uint32_t value)
+{
+    ef_addr32 node = guest_callptr_eax_ret_x(g_allocation_callback, 12u);
+    EF_U32(node) = value;
+    return node;
+}
+
+/* 0xa2e4c, 29 bytes. 0xb3fb0(dword 0x1368bc[AX], 0, 0x21). */
+void clear_entry_a2e4c(uint16_t index)
+{
+    guest_fn_b3fb0(EF_U32(0x001368bcu + (uint32_t)index * 4u), 0, 0x21);
+}
+
+/* 0xa2e6c, 33 bytes. Clear entries 0..7. */
+void clear_all_entries_a2e6c(void)
+{
+    uint16_t i = 0;
+    while (i < 8) {
+        clear_entry_a2e4c(i);
+        ++i;
+    }
+}
+
+/* 0xa3bfc, 27 bytes. Pointer table 0x1368bc[i] = 0x136dfc + 0x21*i, i = 0..7. */
+void init_entry_table_a3bfc(void)
+{
+    uint32_t i;
+    for (i = 0; i < 8; ++i)
+        EF_U32(0x001368bcu + i * 4u) = 0x00136dfcu + i * 0x21u;
+}

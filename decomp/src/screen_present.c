@@ -23,6 +23,7 @@ uint32_t get_global_c382c(void)
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_menu.h"
+#include "ef_mem.h"
 #else
 typedef void (__stdcall *screen_blit_callback_t)(uint32_t, uint32_t, uint32_t);
 #endif
@@ -140,4 +141,27 @@ void cycle_page_dc280(void)
 #else
     guest_callptr_eax_x(g_video_prepare_callback, (uint32_t)(g_video_display_page));
 #endif
+}
+
+/* 0xc37ec, 55 bytes. Free the two buffers at 0x146e40/0x146e44. */
+void free_buffers_c37ec(void)
+{
+    if (g_work_frame_a != 0)
+        guest_fn_c3f80(g_work_frame_a);
+    if (g_work_frame_b != 0)
+        guest_fn_c3f80(g_work_frame_b);
+    g_work_frame_a = 0;
+    g_work_frame_b = 0;
+}
+
+/* 0xcdc38, 44 bytes. Run 0xc37ec, then release dword 0x15b758 as 0xc3a48 does. */
+void release_buffer_cdc38(void)
+{
+    uint32_t buffer;
+    free_buffers_c37ec();
+    buffer = g_video_frame_buffer;
+    if (buffer != 0 && g_video_direct_render == 0) {
+        guest_fn_c3f80(buffer);
+        g_video_frame_buffer = 0;
+    }
 }

@@ -175,3 +175,35 @@ uint32_t report_message_b3374(uint32_t value)
     guest_sprintf_a4342((uint32_t)(uintptr_t)buf, 0x0018e5d0u, g_campaign_session_time, value, latched);
     return alloc_checked_cc744((uint32_t)(uintptr_t)buf);
 }
+
+/* 0xb1b10, 123 bytes. */
+void reset_view_tables_b1b10(void)
+{
+    guest_fn_b1814(0x00137960u, 0x00137964u);
+    guest_fn_b1974(0x00137958u, 0x0013795cu);
+    guest_fn_b18b8(0x00137988u, 0x0013798cu);
+    guest_fn_b19e4(0x00137970u, 0x00137974u);
+    guest_fn_b1ae4(0x00137978u, 0x0013797cu);
+    guest_fn_b188c(0x00137980u, 0x00137984u);
+    guest_fn_b1a10(0x001379bcu);
+    guest_fn_b1a3c(0x001379c0u);
+    guest_fn_f8f8();
+    guest_fn_cbf00();
+}
+
+/* 0xb2e64, 50 bytes. Count the 9-byte entries (pointer +0x4a, count word
+ * +0x48) whose byte +3 is nonzero. */
+uint32_t count_active_entries(ef_addr32 record)
+{
+    uint32_t count = 0;
+    int16_t i = 0;
+    if (EF_S16(record + 0x48u) > 0) {
+        ef_addr32 entries = EF_U32(record + 0x4au);
+        do {
+            if (EF_U8(entries + (uint32_t)((int32_t)i * 9) + 3u) != 0)
+                ++count;
+            ++i;
+        } while (i < EF_S16(record + 0x48u));
+    }
+    return count;
+}

@@ -166,3 +166,27 @@ void draw_widget_a6d00(ef_addr32 widget)
     if (is_title(widget))
         redraw_children_a7104(widget_window(widget));
 }
+
+/* 0xa7104, 54 bytes. Redraw the kind 1..3 children of a widget, stopping at the first kind 0. */
+void redraw_children_a7104(ef_addr32 widget)
+{
+    ef_addr32 child;
+
+    for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u)) {
+        uint8_t kind = EF_U8(child + 0x8cu) & 0x1fu;
+
+        if (kind == 0)
+            return;
+        if (kind == 1 || kind == 2 || kind == 3)
+            draw_widget_a6d00(child);
+    }
+}
+
+/* 0xa7260, 57 bytes. Redraw all children of a widget (both original branches are identical). */
+void redraw_all_children_a7260(ef_addr32 widget)
+{
+    ef_addr32 child;
+
+    for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u))
+        draw_widget_a6d00(child);
+}

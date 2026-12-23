@@ -517,3 +517,18 @@ void update_chase_distance_9586c(void)
     set_scene_input_triplet(EF_S32(p) << 8, (int32_t)g_overhead_camera_height << 16, EF_S32(p + 8u) << 8);
     set_scene_angles((int16_t)0xc000, 0, 0);
 }
+
+/* 0x94484, 109 bytes. */
+void update_camera_94484(void)
+{
+    transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
+    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
+    classify_angle_92070();
+    update_scene_angle_first(0x0021439cu, 0xfc00u);
+    if (EF_S16(0x0012db9au) < -0x1800) {
+        request_scene_refresh();
+        update_scene_angle_first(0x0021439cu, 0x400u);
+    }
+    transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
+    update_offset_camera_93a8c();
+}

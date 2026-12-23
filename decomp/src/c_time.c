@@ -230,3 +230,9 @@ ef_addr32 ctime_f9ecd(ef_addr32 time)
 {
     return asctime_f9ed2(localtime_110123(time));
 }
+
+/* 0xf9ed2, 13 bytes. asctime: format TIME into the static buffer. */
+ef_addr32 asctime_f9ed2(ef_addr32 time)
+{
+    return format_time_f9dcb(time, 0x00485f80u);
+}

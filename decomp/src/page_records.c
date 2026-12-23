@@ -484,3 +484,23 @@ ef_addr32 find_entry_at_point_cfa24(uint32_t count, ef_addr32 base, int32_t x, i
     } while (count != 0);
     return 0;
 }
+
+/* 0x9e494, 116 bytes. Run the 0x9e7bc text routine with the current-page globals (0x417174/0x417178/0x41717c/0x41722a) temporarily pointed at page a, restoring them afterwards. */
+void run_text_on_page_9e494(uint32_t page, ef_addr32 text)
+{
+    uint16_t saved_page = (uint16_t)g_active_page_identifier;
+    uint32_t saved_cur = g_active_page_record_data;
+    uint32_t saved_tab = g_active_page_point_data;
+    uint32_t saved_fn = g_page_text_handler;
+    uint32_t cur;
+    g_active_page_identifier = (uint16_t)page;
+    cur = (uint32_t)lookup_id_b3f58((int32_t)(int16_t)page);
+    g_active_page_record_data = cur;
+    g_active_page_point_data = EF_U32(0x0040d200u + (uint32_t)EF_U16(cur) * 4u);
+    g_page_text_handler = 0x000a0b5cu;
+    run_page_script_9e7bc(text);
+    g_active_page_identifier = saved_page;
+    g_active_page_record_data = saved_cur;
+    g_active_page_point_data = saved_tab;
+    g_page_text_handler = saved_fn;
+}

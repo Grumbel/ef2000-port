@@ -78,3 +78,23 @@ void update_records_5437c(void)
             forget_record_1e130(i);
     }
 }
+
+/* 0x1d700, 120 bytes. Dispatch on the kind byte +0x41 of the 171-byte record number AX. */
+void update_record_1d700(int16_t index)
+{
+    ef_addr32 record = g_reference_records + (uint32_t)((int32_t)index * 171);
+    uint8_t kind = EF_U8(record + 0x41u);
+    if (kind == 0) {
+        select_stage_byte_1d778(record);
+    } else if (kind == 1) {
+        advance_stage_1d8a8(record);
+        init_autopilot_context_1d7a4(record);
+        select_stage_byte_1d778(record);
+    } else if (kind == 8) {
+        integrate_flight_1d954(record);
+    } else if (kind == 0x0c || kind == 0x10) {
+        integrate_flight_1d954(record);
+        if ((uint8_t)advance_stage_1d8a8(record) != 0)
+            select_stage_byte_1d778(record);
+    }
+}

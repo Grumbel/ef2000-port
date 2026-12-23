@@ -5,6 +5,7 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 #include "ef_mem.h"
+#include <stddef.h>
 
 #ifdef __WATCOMC__
 static void call_c4654_stack3(uint32_t first, uint32_t second, uint32_t third);
@@ -154,4 +155,172 @@ void reset_scene_record_92f10(void)
 uint8_t scene_record_unset_940e0(void)
 {
     return g_scene_subject == 0;
+}
+
+/* 0x89140, 33 bytes. Record dword +0x26 plus a double constant, truncated
+ * toward zero through the 0x9d72c rounding helper, stored back; then 0x89924. */
+void adjust_record_scalar(ef_addr32 record)
+{
+    double value = (double)EF_S32(record + 0x26u) + 2152.230971128609;
+    EF_S32(record + 0x26u) = (int32_t)value;
+    guest_after_scalar_adjust(record);
+}
+
+typedef struct EF_PACKED ef_scene_scatter_source {
+    ef_scene_subject pose;
+    uint8_t reserved_12[6];
+    uint8_t kind;
+    uint8_t reserved_19[0x0d];
+    uint32_t scalar;
+    uint8_t reserved_2a[0x21];
+    ef_addr32 owner;
+} ef_scene_scatter_source;
+
+EF_STATIC_ASSERT(scene_scatter_kind_off, offsetof(ef_scene_scatter_source, kind) == 0x18);
+EF_STATIC_ASSERT(scene_scatter_scalar_off, offsetof(ef_scene_scatter_source, scalar) == 0x26);
+EF_STATIC_ASSERT(scene_scatter_owner_off, offsetof(ef_scene_scatter_source, owner) == 0x4b);
+
+#ifdef __WATCOMC__
+static int32_t truncate_scene_coordinate(double value);
+#pragma aux truncate_scene_coordinate = \
+    "call truncate_9d72c" "push eax" "fistp dword ptr [esp]" "pop eax" \
+    parm [8087] value [eax] modify exact [eax]
+#else
+static int32_t truncate_scene_coordinate(double value)
+{
+    if (!(value >= -2147483648.0 && value < 2147483648.0))
+        return INT32_MIN;
+    return (int32_t)value;
+}
+#endif
+
+/* 0x89164, 473 bytes. Scatter type-16 scene records around the source. */
+void scatter_scene_records_89164(ef_addr32 source)
+{
+    const ef_scene_scatter_source *record;
+    volatile double heading;
+    uint32_t ground;
+    int32_t spread;
+    unsigned count;
+    unsigned index;
+
+    if (source == 0)
+        return;
+
+    refresh_record_selection(source);
+    record = ef_guest_memory_ptr(source);
+    count = record->kind == 0x0fu ? 70u : 14u;
+    heading = (int16_t)record->pose.yaw * g_scene_scatter_pi * g_scene_scatter_heading_scale;
+    ground = cell_distance_at_7b16c(0u, record->pose.position[0] >> 8,
+                                   record->pose.position[2] >> 8);
+    spread = ((int32_t)(0u - ground) / 150 + 2000) * 9;
+
+    for (index = 0; index < count; ++index) {
+        ef_addr32 owner = record->owner;
+        uint32_t scalar = record->scalar;
+        int32_t roll = (int16_t)record->pose.roll;
+        int32_t yaw = (int16_t)record->pose.yaw;
+        int32_t pitch = (int16_t)record->pose.pitch;
+        int32_t radial_y = (int32_t)(uint16_t)guest_random_word() % (spread * 2) - spread;
+        volatile double base_y = radial_y * cos_b45a2(heading) + record->pose.position[2];
+        volatile double sine = sin_b45ac(heading);
+        int32_t jitter_y = (uint16_t)guest_random_word() % 8000;
+        int32_t y = truncate_scene_coordinate(jitter_y + base_y + g_scene_scatter_horizontal_bias);
+        uint32_t z = (uint32_t)record->pose.position[1] + (uint16_t)guest_random_word() % 5000 - 2500u;
+        int32_t radial_x = (int32_t)(uint16_t)guest_random_word() % (spread * 2) - spread;
+        volatile double base_x = radial_x * sine + record->pose.position[0];
+        int32_t jitter_x = (uint16_t)guest_random_word() % 8000;
+        int32_t x = truncate_scene_coordinate(jitter_x + base_x + g_scene_scatter_horizontal_bias);
+
+        create_unit_87db8((uint32_t)x, z, (uint32_t)y, (uint32_t)pitch,
+                          (uint32_t)yaw, (uint32_t)roll, scalar, 0x10u, 0u, owner);
+    }
+}
+
+/* 0x89960, 48 bytes. Clear byte 0x12d7b3; if byte 0x125847 is set call
+ * 0x9e508(high word of dword +0x2c, 4); then 0x8a318(record). */
+void finish_record_89960(ef_addr32 record)
+{
+    g_ui_active_record_scan_latch = 0;
+    if (g_flight_world_active != 0)
+        run_page_text_9e508(EF_S32(record + 0x2cu) >> 16, 4);
+    step_flight_object_8a318(record);
+}
+
+/* 0x8bdd4, 11 bytes. */
+void copy_dword_20f420_to_132ad4(void)
+{
+    g_page_point_request_hook = EF_U32(0x0020f420u);
+}
+
+/* 0x91238, 33 bytes. Byte 0x12db9e = 0x35, word 0x21449c = 1, 0xd0b68(0x12dbec). */
+void begin_mode_35(void)
+{
+    g_view_mode = 0x35;
+    g_scene_change_pending = 1;
+    guest_runtime_acquire(0x0012dbecu);
+}
+
+/* 0x919b8, 25 bytes. If mode byte 0x12db9e is 0x36 call 0xdc334(1, 1). */
+void end_mode_36(void)
+{
+    if (g_view_mode == 0x36)
+        guest_mode_36_hook(1, 1);
+}
+
+/* 0x91c34, 17 bytes. AL = word 0x2144ae != word 0x2144ac. */
+uint8_t scene_words_differ(void)
+{
+    return (uint8_t)((uint16_t)g_scene_event_counters.secondary != (uint16_t)g_scene_event_counters.count);
+}
+
+/* 0x94194, 39 bytes. Clear words 0x12dba0/0x12dba6; run 0x91df4, 0x9202c,
+ * 0x93a8c, then request a scene refresh. */
+void reset_scene_update_94194(void)
+{
+    g_view_distance = 0;
+    g_view_offset[2] = 0;
+    nudge_view_orientation_91df4();
+    recompute_scene_extents_9202c();
+    update_offset_camera_93a8c();
+    request_scene_refresh();
+}
+
+/* 0x941bc, 39 bytes. Identical body to 0x94194 at a second entry point. */
+void reset_scene_update_941bc(void)
+{
+    g_view_distance = 0;
+    g_view_offset[2] = 0;
+    nudge_view_orientation_91df4();
+    recompute_scene_extents_9202c();
+    update_offset_camera_93a8c();
+    request_scene_refresh();
+}
+
+/* 0x94948, 11 bytes. Forward record and its dword +0x30 to 0x9457c. */
+uint32_t forward_record_field_30(ef_addr32 record)
+{
+    return guest_record_field_30(record, EF_U32(record + 0x30u));
+}
+
+/* 0x94ce8, 31 bytes. Clear three words 0x12dba2/a4/a6 then call 0x94a74. */
+void reset_scene_words_and_update(void)
+{
+    g_view_offset[2] = 0;
+    g_view_offset[1] = 0;
+    g_view_offset[0] = 0;
+    update_tracked_camera_94a74();
+}
+
+/* 0x94ffc, 28 bytes. Signed high word of dword 0x21449e selects a filtered
+ * object; if found store it at 0x214458 and call 0x94d08. All paths fall
+ * through into 0x95018. */
+void select_scene_object(void)
+{
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)EF_S16(0x002144a0u));
+    if (object != 0) {
+        g_scene_subject = object;
+        guest_scene_apply();
+    }
+    request_scene_refresh();
 }

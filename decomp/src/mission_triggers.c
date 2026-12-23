@@ -111,3 +111,32 @@ void resolve_entry_cells_3ce70(void)
         }
     }
 }
+
+/* 0x3cf08, 137 bytes. Fire due timed events from the 11-byte table at 0x1a57d0. */
+void run_timed_events_3cf08(void)
+{
+    int16_t i;
+    for (i = 0; i < (int16_t)g_semaphore_count; ++i) {
+        ef_addr32 e = 0x001a57d0u + (uint32_t)(int32_t)i * 11u;
+        if (EF_U8(e + 9u) == 0 && g_mission_elapsed_ticks > EF_U32(e + 3u)) {
+            if (EF_U8(e + 0xau) != 0)
+                EF_U16(0x00159130u) = (uint16_t)(EF_U16(0x00159130u) ^ EF_U8(e));
+            else
+                run_page_text_9e508(EF_S32(e + 5u) >> 16, EF_U8(e));
+            EF_U8(e + 9u) = 1;
+        }
+    }
+}
+
+/* 0x3db9c, 84 bytes. Fire due events from the 9-byte table at 0x1a5a28. */
+void run_timed_events_3db9c(void)
+{
+    int16_t i;
+    for (i = 0; i < (int16_t)g_message_count; ++i) {
+        ef_addr32 e = 0x001a5a28u + (uint32_t)(int32_t)i * 9u;
+        if (EF_U8(e + 8u) == 0 && g_mission_elapsed_ticks >= EF_U32(e)) {
+            guest_fn_151c4(EF_U32(e + 4u));
+            EF_U8(e + 8u) = (uint8_t)(EF_U8(e + 8u) + 1u);
+        }
+    }
+}

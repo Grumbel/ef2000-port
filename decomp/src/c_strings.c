@@ -235,3 +235,67 @@ void append_two_e7cd0(ef_addr32 first, ef_addr32 second)
     guest_fn_9ca57(first, 0x00190c4cu);
     guest_fn_9ca57(first, second);
 }
+
+/* 0xa4380, 161 bytes. strcmp: 0, -1 or 1. */
+int32_t guest_strcmp(ef_addr32 first, ef_addr32 second)
+{
+    if (first == second)
+        return 0;
+    for (;;) {
+        uint8_t a = EF_U8(first);
+        uint8_t b = EF_U8(second);
+        if (a != b)
+            return a < b ? -1 : 1;
+        if (a == 0)
+            return 0;
+        ++first;
+        ++second;
+    }
+}
+
+/* 0xa4421, 31 bytes. Uppercase ASCII a..z in place; returns the pointer. */
+ef_addr32 uppercase_string(ef_addr32 text)
+{
+    ef_addr32 p = text;
+    while (EF_U8(p) != 0) {
+        uint8_t c = EF_U8(p);
+        if ((uint8_t)(c - 0x61u) <= 0x19u)
+            EF_U8(p) = (uint8_t)(c - 0x20u);
+        ++p;
+    }
+    return text;
+}
+
+/* 0xb1b8b, 25 bytes. strlen over guest memory (repnz scasb, ES=DS). */
+uint32_t strlen_ds(ef_addr32 s)
+{
+    uint32_t n = 0;
+
+    while (EF_U8(s + n) != 0)
+        n++;
+    return n;
+}
+
+/* 0xed115, 30 bytes. memcmp of EBX bytes at EAX and EDX: 0, -1 or 1 (unsigned). */
+int32_t guest_memcmp(ef_addr32 first, ef_addr32 second, uint32_t count)
+{
+    while (count != 0) {
+        uint8_t a = EF_U8(first);
+        uint8_t b = EF_U8(second);
+        if (a != b)
+            return a < b ? -1 : 1;
+        ++first;
+        ++second;
+        --count;
+    }
+    return 0;
+}
+
+/* 0xedb15, 24 bytes. Uppercase the string at EAX in place. */
+void uppercase_string_edb15(ef_addr32 text)
+{
+    while (EF_U8(text) != 0) {
+        EF_U8(text) = (uint8_t)to_upper_ascii(EF_U8(text));
+        ++text;
+    }
+}

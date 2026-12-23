@@ -104,3 +104,21 @@ void set_axis_9d794(uint32_t a, uint32_t b)
     g_page_point_work_coordinates[0] = (uint16_t)a;
     g_page_record_rotation_bias = 0;
 }
+
+/* 0x9d7ac, 39 bytes. */
+void set_axis_9d7ac(uint32_t a, uint32_t b)
+{
+    g_page_point_work_coordinates[0] = (uint16_t)b;
+    g_page_point_work_coordinates[2] = (uint16_t)a;
+    g_page_record_rotation_bias = 0x4000;
+    g_page_point_work_coordinates[2] = (uint16_t)(0u - a);
+}
+
+/* 0x9d80c, 37 bytes. */
+void set_axis_9d80c(uint32_t a, uint32_t b)
+{
+    g_page_point_work_coordinates[0] = (uint16_t)b;
+    g_page_point_work_coordinates[2] = (uint16_t)a;
+    g_page_record_rotation_bias = 0xc000;
+    g_page_point_work_coordinates[0] = (uint16_t)(0u - b);
+}

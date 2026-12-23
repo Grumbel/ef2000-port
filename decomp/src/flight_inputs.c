@@ -150,3 +150,34 @@ void receive_flight_input_e70fc(void)
     if (start != 0u)
         start_flight_model_e740c();
 }
+
+static uint8_t read8(ef_addr32 address)
+{
+    return *(const uint8_t *)ef_guest_memory_ptr(address);
+}
+
+static uint16_t read16(ef_addr32 address)
+{
+    return (uint16_t)((uint16_t)read8(address) |
+                      ((uint16_t)read8(address + 1u) << 8));
+}
+
+static void write8(ef_addr32 address, uint8_t value)
+{
+    *(uint8_t *)ef_guest_memory_ptr(address) = value;
+}
+
+static void write16(ef_addr32 address, uint16_t value)
+{
+    write8(address, (uint8_t)value);
+    write8(address + 1u, (uint8_t)(value >> 8));
+}
+
+/* 0xd530, 29 bytes: copy three unrelated packed guest settings. */
+void copy_runtime_input_state(ef_addr32 word_a, ef_addr32 word_b,
+                              ef_addr32 byte_c)
+{
+    write16(word_a, read16(0x00197696));
+    write16(word_b, read16(0x0019bb5e));
+    write8(byte_c, read8(0x00121e8c));
+}

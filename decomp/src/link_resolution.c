@@ -73,3 +73,18 @@ uint32_t take_free_slot_38584(void)
     ui_report_missing_record(0x00183434u);
     return index;
 }
+
+/* 0x8cd48, 46 bytes. Word 0x12db60 = 1; 0x8c0f0(0) returns a signed word in
+ * AX; unless it is -1, store it at word 0x1f71d0 and at +0x16 of the object
+ * returned by 0x8c0bc(sign-extended AX). */
+void select_object_8cd48(void)
+{
+    int16_t value;
+    EF_U16(0x0012db60u) = 1;
+    value = (int16_t)allocate_unit_slot_8c0f0(0);
+    if ((int32_t)value != -1) {
+        ef_addr32 object = indexed_object_direct_slot((int32_t)value);
+        g_excluded_object_index = (uint16_t)value;
+        EF_U16(object + 0x16u) = (uint16_t)value;
+    }
+}

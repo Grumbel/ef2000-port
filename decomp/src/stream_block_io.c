@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #ifdef __WATCOMC__
 typedef struct runtime_stream {
@@ -234,3 +235,18 @@ uint32_t write_stream_elements_f1f5a(ef_addr32 source, uint32_t element_size,
     return transferred / element_size;
 }
 #endif
+
+/* 0xf227f, 48 bytes. Position from 0x10f4df(dword +0x10) combined with dword +4. */
+int32_t file_position_f227f(ef_addr32 file)
+{
+    int32_t position = (int32_t)call_fa95f_from_start(EF_U32(file + 0x10u));
+    int32_t base;
+    if (position == -1)
+        return position;
+    base = EF_S32(file + 4u);
+    if (base == 0)
+        return position;
+    if (EF_U8(file + 0xdu) & 0x10u)
+        return base + position;
+    return position - base;
+}

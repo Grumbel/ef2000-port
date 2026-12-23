@@ -167,3 +167,37 @@ void update_sound_chain_9ab30(void)
     guest_fn_9b2a4_w(obj);
     guest_fn_bc421_w(obj);
 }
+
+/* 0x815f4. Forward all three playback arguments when speech is enabled. */
+uint32_t play_voice_if_enabled_815f4(uint8_t channel, ef_addr32 sample, uint32_t length)
+{
+    if (g_speech_on != 0)
+        return start_voice_sample_d72b4(channel, sample, length);
+    return 0;
+}
+
+/* 0x98000, 19 bytes. If byte 0x420a72 is set tail-call 0xd5f0c with dword
+ * 0x12dd98; otherwise return (EAX left as the caller's). */
+void forward_if_enabled(void)
+{
+    if (g_ui_status_flag_c != 0)
+        guest_forward_value(g_sound_slot_records);
+}
+
+/* 0x982d4, 43 bytes. When byte 0x420a70 is 2, 0x420a72 is set and 0x426147
+ * is clear, tail-call 0xde3b4 with the signed high word of dword 0x12dcf6. */
+void forward_sound_state_982d4(void)
+{
+    if (g_sound_slot_mode == 2 && g_ui_status_flag_c != 0 && g_cd_audio_playing == 0)
+        guest_fn_de3b4(EF_S16(0x0012dcf8u));
+}
+
+/* 0x984b4, 39 bytes. Call 0xde4b0 when byte 0x420a72 is 2; dword 0x12dcfc =
+ * 0xffffffff and byte 0x12dd00 = 1. */
+void reset_sound_state_984b4(void)
+{
+    if (g_ui_status_flag_c == 2)
+        mouse_request_de4b0();
+    g_cd_playing_track = 0xffffffffu;
+    EF_U8(0x0012dd00u) = 1;
+}

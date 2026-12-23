@@ -295,3 +295,33 @@ uint32_t read_byte_d6f88(void)
 {
     return g_sfx_driver_ready;
 }
+
+/* 0xd6d5c, 26 bytes. When bit 1 of byte 0x15bac0 is set store dword 0x420da0 at EAX; return whether it was. */
+uint8_t store_handle_if_enabled(ef_addr32 destination)
+{
+    if (g_joystick_axes_present & 2u) {
+        EF_U32(destination) = EF_U32(0x00420da0u);
+        return 1;
+    }
+    return 0;
+}
+
+/* 0xd6dc4, 43 bytes. One-time module init; registers the exit handler at 0xd6da0. */
+void init_module_d6dc4(void)
+{
+    if (EF_U8(0x0015bac5u) == 0) {
+        guest_fn_101c54();
+        EF_U8(0x0015bac5u) = 1;
+        guest_fn_d6df0();
+        push_handler_9c3cf(0xd6da0u);
+    }
+}
+
+/* 0xd6f90, 22 bytes. For each pointer in the array at EAX whose string is nonempty run 0xd6fa8. */
+void process_string_list(ef_addr32 list)
+{
+    while (EF_U8(EF_U32(list)) != 0) {
+        alloc_object_text_d6fa8(EF_U32(list));
+        list += 4u;
+    }
+}

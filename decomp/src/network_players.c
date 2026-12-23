@@ -114,3 +114,14 @@ void rebuild_slot_mask_58028(void)
     g_dialog_active_index_count = (uint16_t)count;
     g_player_slot_mask = (uint16_t)mask;
 }
+
+/* 0x544c0, 0x35 bytes. AH is an 8-bit counter; AL scans byte indices. */
+void count_external_grid_markers(void)
+{
+    uint8_t total = 0;
+    uint8_t i;
+    for (i = 0; i < g_network_player_count; ++i) {
+        if (g_grid_external_probes[i].unknown_04 != 0) { ++total; }
+    }
+    g_network_players_ready = total;
+}

@@ -128,3 +128,20 @@ uint32_t code_is_2_3_18_19(uint8_t code)
 {
     return code == 3 || code == 0x18 || code == 2 || code == 0x19;
 }
+
+/* 0x41da4, 0x4f bytes. Thirteen consecutive command codes, full EAX result. */
+uint32_t command_code_is_group_1b(uint8_t code)
+{
+    return code >= 0x1bu && code <= 0x27u ? 1u : 0u;
+}
+
+/* 0x41e24, 93 bytes. */
+uint32_t code_in_set_41e24(uint32_t code)
+{
+    code &= 0xffu;
+    if (code == 8 || code == 9 || code == 10 || code == 12 || code == 13 || code == 14 || code == 15)
+        return 1;
+    if (code >= 0x11 && code <= 0x17)
+        return 1;
+    return code == 0x1a;
+}

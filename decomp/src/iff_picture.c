@@ -266,3 +266,16 @@ uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 se
     release_mode_buffer_c3328();
     return 1;
 }
+
+/* 0xc3328, 58 bytes. Release the buffer at 0x41f3bc according to its mode byte. */
+void release_mode_buffer_c3328(void)
+{
+    uint8_t mode = EF_U8(0x00146e3cu);
+
+    if (mode == 1)
+        guest_fn_e2af4(g_iff_buffer);
+    else if (mode == 2)
+        guest_fn_c3f80(g_iff_buffer);
+    EF_U8(0x00146e3cu) = 0;
+    g_iff_buffer = 0;
+}

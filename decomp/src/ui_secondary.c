@@ -144,3 +144,13 @@ uint8_t refresh_panel_84544(void)
     guest_fn_dc832_w(0x001fcbb0u, 0x001fcc2cu, 0xc);
     return 0;
 }
+
+/* 0x844e4, 47 bytes. Word 0x12b4a6 = 1; 0xdc832(0x1fcc2c, 0x1fcbc0, 0xc);
+ * byte 0x1fcc43 = 0; returns AL = 0. */
+uint8_t reset_pending_mode_844e4(void)
+{
+    g_ui_component_enabled = 1;
+    guest_fn_dc832(0x001fcc2cu, 0x001fcbc0u, 0x0c);
+    g_ui_component_latch = 0;
+    return 0;
+}

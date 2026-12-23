@@ -271,3 +271,18 @@ void store_dword_pair_19b430(uint32_t first, uint32_t second)
     EF_U32(0x0019b430u) = second;
     EF_U32(0x0019b434u) = first;
 }
+
+/* 0x27858, 104 bytes. Show two panels and wait for key 0x15 or 0x31; true for 0x15. */
+uint8_t confirm_dialog_27858(void)
+{
+    uint8_t key;
+
+    guest_fn_dd370(0, 0x6b, 0x87, 0x001821ecu);
+    guest_fn_dd370(0x9c, 0x6a, 0x86, 0x00182224u);
+    toggle_page_dc250();
+    g_key_scancode = 0;
+    do {
+        key = poll_key_scancode();
+    } while (key != 0x15u && key != 0x31u);
+    return key == 0x15u;
+}

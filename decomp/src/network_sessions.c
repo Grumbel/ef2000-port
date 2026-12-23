@@ -416,3 +416,71 @@ void dispatch_entry_ratio_a3824(uint8_t index)
     if (-r > 2.0)
         send_byte_request_9_a37e4(kind);
 }
+
+/* 0xa2e90, 32 bytes. 0xe9a24(0x21, 0x135840, dword 0x1368bc[AX]); callee pops 12. */
+void format_entry_a2e90(uint16_t index)
+{
+    guest_fn_e9a24(0x21, 0x00135840u, EF_U32(0x001368bcu + (uint32_t)index * 4u));
+}
+
+/* 0xa2ef4, 123 bytes. Scan the first 0x1357b0 table entries for one without flag 1 (+0x1c); if found, queue request 0x137198 with its index and set 0x13583c. Returns 1 when all entries have the flag. */
+uint32_t scan_entries_a2ef4(void)
+{
+    int16_t count = g_dialog_active_index_count;
+    uint8_t ok = 1u;
+    uint16_t i = 0u;
+    while ((int32_t)i < (int32_t)count && ok == 1u) {
+        uint32_t entry = EF_U32(0x001368bcu + (uint32_t)i * 4u);
+        if (!(EF_U8(entry + 0x1cu) & 1u)) {
+            i--;
+            ok = 0u;
+        }
+        i++;
+    }
+    g_dialog_active_index_count = (uint16_t)count;
+    if (ok == 0u) {
+        EF_U16(0x00137198u) = i;
+        issue_request_a3e50(0x00137198u, 2u, 3u);
+        g_device_event_scan_enabled = 1u;
+    } else {
+        g_device_event_scan_enabled = 0u;
+    }
+    return ok;
+}
+
+/* 0xa3108, 33 bytes. When byte 0x13579a is zero tail-call 0xec0ec with the
+ * two low words, else return 0 (AL). */
+uint32_t forward_if_clear_a3108(uint16_t first, uint16_t second)
+{
+    if (g_network_driver_mode == 0)
+        return (uint32_t)compare_names_ec0ec(first, second);
+    return 0;
+}
+
+/* 0xa38c8, 48 bytes. Clear words at 0x1357d8+2i and 0x13580a+2i and dwords
+ * at 0x1357e8+4i for i = 1..8. */
+void clear_tables_a38c8(void)
+{
+    uint32_t i;
+    for (i = 1; i <= 8; ++i) {
+        EF_U16(0x001357d8u + i * 2u) = 0;
+        EF_U16(0x0013580au + i * 2u) = 0;
+        EF_U32(0x001357e8u + i * 4u) = 0;
+    }
+}
+
+/* 0xa3a10, 24 bytes. Nonempty string whose 0xb1b8b result is at most 0x10. */
+uint8_t string_short_enough(ef_addr32 text)
+{
+    if (EF_U8(text) == 0)
+        return 0;
+    return (uint8_t)(strlen_ds(text) <= 0x10u);
+}
+
+/* 0xec0ec, 51 bytes. Compare 6 bytes at dword 0x1368bc[AX]+0x15 with those at dword 0x135874[DX*32]+0x16. */
+uint8_t compare_names_ec0ec(uint16_t first, uint16_t second)
+{
+    ef_addr32 a = EF_U32(0x001368bcu + (uint32_t)first * 4u) + 0x15u;
+    ef_addr32 b = EF_U32(0x00135874u + ((uint32_t)second << 5)) + 0x16u;
+    return guest_memcmp(a, b, 6) == 0;
+}

@@ -120,3 +120,20 @@ void run_animation_loop_a8958(ef_addr32 record)
     }
     guest_fn_de648_w(0x00464060u);
 }
+
+/* 0xa89f0, 72 bytes. Wait up to 600 polls for key 0x19. */
+void wait_for_key_a89f0(void)
+{
+    int16_t i;
+    if (EF_U8(0x001371fdu) == 0)
+        return;
+    g_key_scancode = 0;
+    for (i = 0; i < 0x258; ++i) {
+        wait_vsync_dc2e0();
+        if (g_key_scancode == 0x19) {
+            g_key_scancode = 0;
+            break;
+        }
+    }
+    EF_U8(0x001371fdu) = 0;
+}

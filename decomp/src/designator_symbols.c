@@ -443,3 +443,17 @@ void run_state_handler_84678(void)
     }
     guest_callptr0_x(EF_U32(0x0012b4a8u + (uint32_t)g_ui_component_enabled * 4u));
 }
+
+/* 0x83734, 35 bytes. Call 0xe99b8, then arithmetic-shift three dwords of the
+ * vector at EAX right by 16 in place. EBX, ECX and EDX are clobbered. */
+void scale_vector_down_16(ef_addr32 vector, int32_t x, int32_t y, int32_t z)
+{
+    int32_t a, b, c;
+    transform_vector_e99b8(vector, x, y, z);
+    a = EF_S32(vector);
+    b = EF_S32(vector + 4u);
+    c = EF_S32(vector + 8u);
+    EF_S32(vector) = a >> 16;
+    EF_S32(vector + 4u) = b >> 16;
+    EF_S32(vector + 8u) = c >> 16;
+}

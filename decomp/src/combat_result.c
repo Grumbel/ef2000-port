@@ -466,3 +466,49 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 	if (RESULT_CAPACITY - 1 > index)
 		g_combat_result_count = index + 1;
 }
+
+static uint8_t read8(ef_addr32 address)
+{
+    return *(const uint8_t *)ef_guest_memory_ptr(address);
+}
+
+static uint16_t read16(ef_addr32 address)
+{
+    return (uint16_t)((uint16_t)read8(address) |
+                      ((uint16_t)read8(address + 1u) << 8));
+}
+
+static void write8(ef_addr32 address, uint8_t value)
+{
+    *(uint8_t *)ef_guest_memory_ptr(address) = value;
+}
+
+static void write16(ef_addr32 address, uint16_t value)
+{
+    write8(address, (uint8_t)value);
+    write8(address + 1u, (uint8_t)(value >> 8));
+}
+
+/* 0x10f28, 71 bytes: the four exact unsigned AX command cases
+ * leave, swap/negate or negate two packed words in place. */
+void transform_runtime_word_pair(uint16_t mode, ef_addr32 a, ef_addr32 b)
+{
+    uint16_t first = read16(a);
+    uint16_t second = read16(b);
+    switch (mode) {
+    case 1:
+        write16(a, (uint16_t)(0u - second));
+        write16(b, first);
+        break;
+    case 2:
+        write16(a, (uint16_t)(0u - first));
+        write16(b, (uint16_t)(0u - second));
+        break;
+    case 3:
+        write16(a, second);
+        write16(b, (uint16_t)(0u - first));
+        break;
+    default:
+        break;
+    }
+}

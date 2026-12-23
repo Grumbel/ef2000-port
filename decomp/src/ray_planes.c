@@ -130,3 +130,10 @@ uint32_t nearest_segment_hit_cff80(ef_addr32 seg, uint32_t count, ef_addr32 plan
     } while (--count != 0u);
     return best != 0x7fffffff;
 }
+
+/* 0xcff64, 26 bytes. 0xb3830(signed word +0, high words of +2 and +6), as signed 16. */
+int32_t forward_triple_cff64(ef_addr32 record)
+{
+    return (int32_t)(int16_t)approx_distance3_16_b3830((int32_t)EF_S16(record), EF_S32(record + 2u) >> 16,
+                                            EF_S32(record + 6u) >> 16);
+}

@@ -230,3 +230,50 @@ uint8_t triangle_is_clockwise_d22d0(ef_addr32 triangle)
 
     return (uint8_t)(((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0)) < 0);
 }
+
+/* 0xd0b68, 63 bytes. verified: exact-body+replay. Reset a 9-dword bounds record (0x7fff limits). */
+void init_bounds_d0b68(ef_addr32 record)
+{
+#if defined(__WATCOMC__)
+    volatile uint32_t *bounds = (volatile uint32_t *)(uintptr_t)record;
+
+    bounds[3] = 0;
+    bounds[6] = 0;
+    bounds[1] = 0;
+    bounds[7] = 0;
+    bounds[2] = 0;
+    bounds[5] = 0;
+    bounds[0] = 0x7fffu;
+    bounds[4] = 0x7fffu;
+    bounds[8] = 0x7fffu;
+#else
+    EF_U32(record + 0xcu) = 0;
+    EF_U32(record + 0x18u) = 0;
+    EF_U32(record + 4u) = 0;
+    EF_U32(record + 0x1cu) = 0;
+    EF_U32(record + 8u) = 0;
+    EF_U32(record + 0x14u) = 0;
+    EF_U32(record) = 0x7fff;
+    EF_U32(record + 0x10u) = 0x7fff;
+    EF_U32(record + 0x20u) = 0x7fff;
+#endif
+}
+
+/* 0xd2110, 30 bytes. 0xfc8cc(dword [p], p+4) for p = dword +0x4c; set bit 0 of byte +0x2c. */
+void forward_record_d2110(ef_addr32 record)
+{
+    ef_addr32 p = EF_U32(record + 0x4cu);
+    project_vertices_fc8cc(EF_U32(p), p + 4u);
+    EF_U8(record + 0x2cu) = (uint8_t)(EF_U8(record + 0x2cu) | 1u);
+}
+
+/* 0xd37f4, 80 bytes. Count a hit when the cell under the object equals dword 0x159144 + 0xe0. */
+void count_hit_d37f4(ef_addr32 object)
+{
+    ef_addr32 cell = EF_U32(EF_U32(object + 0x4cu) + 4u);
+    uint32_t hit = (uint8_t)read_buffer_byte(EF_S32(cell + 0x18u) >> 16, EF_S32(cell + 0x1cu) >> 16) ==
+                   g_span_probe_colour + 0xe0u;
+    uint32_t total = g_span_pixel_count + hit;
+    EF_U32(0x004209ccu) = EF_U32(0x004209ccu) + total;
+    g_span_pixel_count = total;
+}

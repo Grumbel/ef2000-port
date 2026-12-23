@@ -105,3 +105,16 @@ uint8_t centre_view_sample_39744(int16_t a, uint16_t d, int16_t b, uint16_t c)
     load_origin_and_run_c46bc();
     return sample;
 }
+
+/* 0x39204, 78 bytes. */
+void redraw_screen_39204(void)
+{
+    switch_display_mode_d1e50(2);
+    set_black_palette_d65e8();
+    select_buffer_15b758();
+    if (EF_U8(0x0012ddb4u) <= 2)
+        guest_fn_c34cc(0x00183504u);
+    toggle_page_dc250();
+    fade_palette_in_de580(0x00425c8cu);
+    init_list_391d0();
+}

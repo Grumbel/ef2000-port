@@ -116,3 +116,33 @@ void clear_dwords_19bb38(void)
     g_grid_node_head = 0;
     g_grid_node_tail = 0;
 }
+
+/* 0x2a720, 113 bytes. Reset counters and link the twenty 22-byte entries at 0x19b980. */
+void init_entries_2a720(void)
+{
+    int16_t i;
+    g_burst_origin_x = 0;
+    g_burst_origin_y = 0;
+    g_grid_node_free = 0;
+    g_grid_node_head = 0;
+    g_grid_node_tail = 0;
+    for (i = 0; i < 0x14; ++i) {
+        uint32_t entry = (uint32_t)(int32_t)i * 0x16u + 0x0019b980u;
+        if (g_environment_view_flags & 1u)
+            EF_U16(entry + 8u) = (uint16_t)call_9de08_9ddfc(0x001824d4u);
+        EF_U32(entry + 0x12u) = g_grid_node_free;
+        g_grid_node_free = entry;
+    }
+}
+
+/* 0x2a7ac, 74 bytes. As 0x2a720 but for string EAX into the word at +8+2*EDX. */
+void init_entries_2a7ac(ef_addr32 text, uint32_t slot)
+{
+    int16_t i;
+    for (i = 0; i < 0x14; ++i) {
+        uint32_t entry = (uint32_t)(int32_t)i * 0x16u + 0x0019b980u;
+        EF_U16(entry + slot * 2u + 8u) = (uint16_t)call_9de08_9ddfc(text);
+        EF_U32(entry + 0x12u) = g_grid_node_free;
+        g_grid_node_free = entry;
+    }
+}

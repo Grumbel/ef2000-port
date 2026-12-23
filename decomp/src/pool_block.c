@@ -121,3 +121,17 @@ uint32_t read_counter_b3d68(void)
 {
     return g_stack_pool_handle_count;
 }
+
+/* 0xb3d74, 57 bytes. */
+void update_ring_b3d74(void)
+{
+    uint32_t count = EF_U32(0x00146e2cu);
+    uint32_t size = (uint32_t)g_stack_pool_handle_limit;
+
+    g_stack_pool_remaining = g_stack_pool_capacity;
+    count += size;
+    g_stack_pool_handle_count = 0;
+    if ((int32_t)(size + count) > 0xfffa)
+        count = 0x101;
+    EF_U32(0x00146e2cu) = count;
+}

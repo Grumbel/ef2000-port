@@ -225,3 +225,28 @@ void set_record_scale_a56b0(ef_addr32 record, double scale)
         guest_fn_a520c(record, EF_S32(record + 0x43u) >> 16, EF_S32(record + 0x45u) >> 16, 0);
     }
 }
+
+/* 0xa5000, 111 bytes. Clamp two word fields so that they fit inside the extents at +0x43 / +0x45. */
+void clamp_extents_a5000(ef_addr32 object)
+{
+    int32_t room = (EF_S32(object + 0x43u) >> 16) - (int32_t)(EF_U16(object + 0x61u) + EF_U16(object + 0x63u));
+    if ((int32_t)EF_U16(object + 0x65u) < room)
+        EF_U16(object + 0x65u) = (uint16_t)(EF_U16(object + 0x45u) - (EF_U16(object + 0x61u) + EF_U16(object + 0x63u)));
+    room = (EF_S32(object + 0x45u) >> 16) - (int32_t)(EF_U16(object + 0x5du) + EF_U16(object + 0x5fu));
+    if ((int32_t)EF_U16(object + 0x67u) < room)
+        EF_U16(object + 0x67u) = (uint16_t)(EF_U16(object + 0x47u) - (EF_U16(object + 0x5du) + EF_U16(object + 0x5fu)));
+}
+
+/* 0xa54f0, 22 bytes. 0xa5484(widget, high word of +0x3f, high word of +0x41). */
+void forward_widget_position(ef_addr32 widget)
+{
+    move_widget_a5484(widget, EF_S32(widget + 0x3fu) >> 16, EF_S32(widget + 0x41u) >> 16);
+}
+
+/* 0xa56f8, 17 bytes. Clear words +0x69 and +0x6b, tail-call 0xf13ac. */
+void clear_widget_words_a56f8(ef_addr32 widget)
+{
+    EF_U16(widget + 0x69u) = 0;
+    EF_U16(widget + 0x6bu) = 0;
+    guest_fn_f13ac(widget);
+}

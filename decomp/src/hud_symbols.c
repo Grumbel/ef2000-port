@@ -248,3 +248,65 @@ void notify_selected_object(void)
         run_page_text_9e508(EF_S32(object + 0x1eu) >> 16, 0x24);
     EF_U8(0x001a6d18u) = 0;
 }
+
+/* 0x5c07c, 77 bytes. Move word 0x1281f6 towards 0 or 100 by word 0x127d92. */
+void adjust_level_5c07c(void)
+{
+    int16_t level = g_tactical_gear_level;
+    if (g_landing_gear_down != 0) {
+        if (level != 0) {
+            level = (int16_t)(level - (int16_t)g_simulation_tick_step);
+            if (level < 0)
+                level = 0;
+        }
+    } else if (level < 100) {
+        level = (int16_t)(level + (int16_t)g_simulation_tick_step);
+        if (level > 100)
+            level = 100;
+    }
+    g_tactical_gear_level = (uint16_t)level;
+}
+
+/* 0x5f1ec, 0x34 bytes. Preserves both 32-bit overflow and the +0x400 bias. */
+void sample_active_coordinates(ef_addr32 destination)
+{
+    uint32_t *out = (uint32_t *)ef_guest_memory_ptr(destination);
+    if (g_active_coordinate_source == 0) {
+        out[0] = 0;
+        out[1] = 0;
+    } else {
+        const uint8_t *source = (const uint8_t *)ef_guest_memory_ptr(g_active_coordinate_source);
+        uint32_t a, b;
+        /* Packed guest data: avoid potentially unaligned 32-bit host reads. */
+        a = (uint32_t)source[8] | ((uint32_t)source[9] << 8) |
+            ((uint32_t)source[10] << 16) | ((uint32_t)source[11] << 24);
+        b = (uint32_t)source[12] | ((uint32_t)source[13] << 8) |
+            ((uint32_t)source[14] << 16) | ((uint32_t)source[15] << 24);
+        out[0] = (a << 11) + 0x400u;
+        out[1] = (b << 11) + 0x400u;
+    }
+}
+
+/* 0x5f8d4, 106 bytes. Switch indicator 0x1a6d18 on (mode 1) or off. */
+void set_indicator_5f8d4(uint8_t mode)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
+    if (unit == 0)
+        return;
+    if (mode == 1) {
+        if (EF_U8(0x001a6d18u) == 0)
+            run_page_text_9e508(EF_S32(unit + 0x1eu) >> 16, 0x23);
+        EF_U8(0x001a6d18u) = 1;
+        return;
+    }
+    if (EF_U8(0x001a6d18u) != 0)
+        run_page_text_9e508(EF_S32(unit + 0x1eu) >> 16, 0x24);
+    EF_U8(0x001a6d18u) = 0;
+}
+
+/* 0x5cb9c, 0x2a bytes. Inclusive, signed 16-bit XY bounds. AL-only return. */
+uint8_t position_within_tactical_bounds(int16_t x, int16_t y)
+{
+    return x >= g_tactical_min_x && x <= g_tactical_max_x &&
+           y >= g_tactical_min_y && y <= g_tactical_max_y;
+}

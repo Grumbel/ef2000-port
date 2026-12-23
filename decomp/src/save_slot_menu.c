@@ -5,6 +5,7 @@
 #include "ef_guest_memory.h"
 #include "ef_globals.h"
 #include "ef_structs/save_slot.h"
+#include "ef_mem.h"
 
 #define SCREEN_BACKGROUND   0x0018225cu
 #define TITLE_LOAD          0x0018226cu
@@ -156,4 +157,21 @@ uint16_t choose_save_slot_278c0(uint8_t load)
         g_key_scancode = 0;
     }
     return selected;
+}
+
+/* 0xac57c, 123 bytes. Probe save files numbered from the counter at 0x13794e (name format 0x18dc48): close each one that exists and advance the counter, then hand the first free name to 0xd1c54. */
+void find_free_save_slot_ac57c(void)
+{
+    uint8_t name[0x20];
+    ef_addr32 buf = (uint32_t)(uintptr_t)name;
+    int32_t h;
+    guest_sprintf_a4342(buf, 0x0018dc48u, (uint32_t)EF_S16(0x0013794eu));
+    h = open_slot_a7900(buf);
+    while (h != -1) {
+        close_handle_a7990((uint32_t)h);
+        EF_U16(0x0013794eu) = (uint16_t)(EF_U16(0x0013794eu) + 1u);
+        guest_sprintf_a4342(buf, 0x0018dc48u, (uint32_t)EF_S16(0x0013794eu));
+        h = open_slot_a7900(buf);
+    }
+    guest_fn_d1c54_x(buf, 0x004195d0u, 1u);
 }

@@ -363,3 +363,48 @@ void claim_unit_slot_39e0c(int16_t unit_id)
     if (EF_U8(unit + 0x187u) == 0xff)
         ui_report_missing_record(0x00183540u);
 }
+
+/* 0x394e0, 104 bytes. Consume the pending request at 0x1a3608 and apply it through 0x1d5cc. */
+void apply_pending_394e0(void)
+{
+    int32_t x, y;
+    uint32_t type, size;
+    int16_t value;
+    uint32_t extra;
+    if (EF_U8(0x001a3608u) == 0)
+        return;
+    x = EF_S16(0x001a360du);
+    y = EF_S16(0x001a3615u);
+    size = EF_U16(0x001a3611u);
+    EF_U8(0x001a3608u) = 0;
+    type = EF_U16(0x001a3609u);
+    value = (int16_t)centre_view_sample_39744(y, type, x, size);
+    if (value >= 0x70 && value <= 0x8f)
+        extra = EF_U32(0x00425bd8u);
+    else
+        extra = EF_U32(0x00425bdau);
+    dispatch_two_object_events(0x001a3609u, (int32_t)extra >> 16);
+}
+
+/* 0x39db0, 20 bytes. AL count; six registers preserved, plain RET.
+ * Sole caller 39dd4 passes ten. */
+void alloc_slot_table_39db0(uint8_t count)
+{
+    g_slot_pointer_table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)count * 4u);
+}
+
+/* 0x39dc4, 72 bytes. Reset the ten-entry table at dword 0x1a1860. */
+void reset_table_39dc4(void)
+{
+    uint8_t count;
+    uint8_t i;
+    g_unit_slot_count = 10;
+    alloc_slot_table_39db0(10);
+    count = g_unit_slot_count;
+    for (i = 0; i < count; ++i) {
+        ef_addr32 table = g_slot_pointer_table;
+        EF_U16(table + (uint32_t)i * 4u + 2u) = 0xffu;
+        EF_U16(table + (uint32_t)i * 4u) = 0;
+    }
+    g_unit_slot_count = count;
+}

@@ -27,7 +27,6 @@ decomp/src/ail_runtime.c
 decomp/src/ail_samples.c
 decomp/src/ail_trace_calls.c
 decomp/src/airbase_load.c
-decomp/src/allocation_wrappers.c
 decomp/src/arcade_callbacks.c
 decomp/src/archive_entry_load.c
 decomp/src/archive_names.c
@@ -61,7 +60,6 @@ decomp/src/c_strings.c
 decomp/src/c_time.c
 decomp/src/camera_chain.c
 decomp/src/camera_drift.c
-decomp/src/camera_helpers.c
 decomp/src/camera_vector.c
 decomp/src/camera_view_angles.c
 decomp/src/camera_view_position.c
@@ -87,7 +85,6 @@ decomp/src/clip_intersection.c
 decomp/src/clip_line.c
 decomp/src/clip_planes.c
 decomp/src/clipped_bitmap.c
-decomp/src/clock_helpers.c
 decomp/src/clock_waits.c
 decomp/src/clump_load.c
 decomp/src/cockpit_compass.c
@@ -102,7 +99,6 @@ decomp/src/cockpit_slot_callbacks.c
 decomp/src/cockpit_windows.c
 decomp/src/code_addresses.c
 decomp/src/code_maps1.c
-decomp/src/code_predicates.c
 decomp/src/collision_surface.c
 decomp/src/colour_tables.c
 decomp/src/colour_tables2.c
@@ -176,11 +172,7 @@ decomp/src/element_rect.c
 decomp/src/empty_stubs.c
 decomp/src/enemy_select.c
 decomp/src/engine_gauge.c
-decomp/src/engine_helpers.c
-decomp/src/engine_helpers3.c
 decomp/src/engine_thrust.c
-decomp/src/entity_helpers.c
-decomp/src/entity_helpers2.c
 decomp/src/entry_counts.c
 decomp/src/entry_link.c
 decomp/src/environment_damage_params.c
@@ -195,7 +187,6 @@ decomp/src/error_gates.c
 decomp/src/event_count.c
 decomp/src/event_records.c
 decomp/src/event_ring.c
-decomp/src/event_wrappers.c
 decomp/src/extended_round.c
 decomp/src/extended_trig.c
 decomp/src/external_track.c
@@ -251,9 +242,6 @@ decomp/src/frontend_warning.c
 decomp/src/fuel_panel.c
 decomp/src/g_vision.c
 decomp/src/game_main.c
-decomp/src/game_state_helpers.c
-decomp/src/game_state_helpers2.c
-decomp/src/game_state_helpers3.c
 decomp/src/gameport_cursor.c
 decomp/src/gameport_poll.c
 decomp/src/general_view.c
@@ -339,7 +327,6 @@ decomp/src/key_bindings.c
 decomp/src/key_blends.c
 decomp/src/key_dispatch.c
 decomp/src/key_handlers.c
-decomp/src/key_helpers1.c
 decomp/src/key_view_camera.c
 decomp/src/key_view_step.c
 decomp/src/key_view_update.c
@@ -356,9 +343,7 @@ decomp/src/line_of_sight.c
 decomp/src/link_contact.c
 decomp/src/link_point.c
 decomp/src/link_resolution.c
-decomp/src/list_helpers.c
 decomp/src/list_lookup.c
-decomp/src/list_ops1.c
 decomp/src/load_planes1.c
 decomp/src/loadout_page.c
 decomp/src/localized_file_handlers.c
@@ -398,6 +383,7 @@ decomp/src/menu_picture.c
 decomp/src/menu_pointer_fixup.c
 decomp/src/menu_ring.c
 decomp/src/menu_runtime.c
+decomp/src/menu_saved_state.c
 decomp/src/menu_scene_resolve.c
 decomp/src/menu_state_load.c
 decomp/src/menu_stream_load.c
@@ -407,8 +393,6 @@ decomp/src/midi_channels.c
 decomp/src/midi_dispatch.c
 decomp/src/midi_messages.c
 decomp/src/midi_sequences.c
-decomp/src/misc_helpers2.c
-decomp/src/misc_state.c
 decomp/src/mission_clock.c
 decomp/src/mission_command.c
 decomp/src/mission_commands.c
@@ -470,7 +454,6 @@ decomp/src/node_assignment.c
 decomp/src/node_matches.c
 decomp/src/node_passes.c
 decomp/src/node_search.c
-decomp/src/node_string_helpers.c
 decomp/src/node_updates.c
 decomp/src/notice_list.c
 decomp/src/number_text.c
@@ -511,6 +494,7 @@ decomp/src/page_lookup1.c
 decomp/src/page_name_table.c
 decomp/src/page_point_request.c
 decomp/src/page_positioned_record.c
+decomp/src/page_record_fields.c
 decomp/src/page_records.c
 decomp/src/page_rotate1.c
 decomp/src/page_script.c
@@ -547,7 +531,6 @@ decomp/src/polygon_effect_spans.c
 decomp/src/polygon_spans.c
 decomp/src/pool_block.c
 decomp/src/positional_sound.c
-decomp/src/probe_helpers1.c
 decomp/src/probe_impact.c
 decomp/src/probe_path.c
 decomp/src/progress_strip.c
@@ -568,6 +551,7 @@ decomp/src/radio_history.c
 decomp/src/radio_menu.c
 decomp/src/radio_message.c
 decomp/src/radio_reply.c
+decomp/src/random_orientation.c
 decomp/src/random_tables.c
 decomp/src/rate_damping.c
 decomp/src/ray_planes.c
@@ -620,10 +604,7 @@ decomp/src/runtime_control.c
 decomp/src/runtime_environ.c
 decomp/src/runtime_float.c
 decomp/src/runtime_hook.c
-decomp/src/runtime_indexed.c
 decomp/src/runtime_libc.c
-decomp/src/runtime_predicates.c
-decomp/src/runtime_small_ops.c
 decomp/src/runtime_startup.c
 decomp/src/rwr_contacts.c
 decomp/src/save_slot_menu.c
@@ -635,10 +616,10 @@ decomp/src/scene_camera.c
 decomp/src/scene_camera_targets.c
 decomp/src/scene_controls.c
 decomp/src/scene_formation.c
-decomp/src/scene_helpers.c
 decomp/src/scene_indexed.c
 decomp/src/scene_intro_camera.c
 decomp/src/scene_nodes.c
+decomp/src/scene_script.c
 decomp/src/scene_state.c
 decomp/src/scene_stream.c
 decomp/src/scene_swap.c
@@ -653,12 +634,9 @@ decomp/src/screen_collapse.c
 decomp/src/screen_present.c
 decomp/src/screen_shapes.c
 decomp/src/script_branch.c
-decomp/src/script_helpers1.c
-decomp/src/script_helpers2.c
 decomp/src/script_queue.c
 decomp/src/script_text_slots.c
 decomp/src/scrolling_text.c
-decomp/src/search_helpers1.c
 decomp/src/seeker_guidance.c
 decomp/src/seeker_targets.c
 decomp/src/segment_boxes.c
@@ -684,6 +662,8 @@ decomp/src/sim_params_open.c
 decomp/src/simulation_clock.c
 decomp/src/simulation_step.c
 decomp/src/site_record.c
+decomp/src/slot_callbacks.c
+decomp/src/slot_counts.c
 decomp/src/slot_fitting.c
 decomp/src/slot_node_fold.c
 decomp/src/small_glyph.c
@@ -763,22 +743,19 @@ decomp/src/timer_slots.c
 decomp/src/title_bitmaps.c
 decomp/src/title_sequence.c
 decomp/src/trace_loaders1.c
-decomp/src/trace_wrappers1.c
 decomp/src/tracked_camera.c
 decomp/src/trig_tables.c
 decomp/src/type_actions.c
 decomp/src/type_refresh.c
 decomp/src/ui_dispatch.c
 decomp/src/ui_effect_records.c
-decomp/src/ui_grid_helpers.c
+decomp/src/ui_links.c
 decomp/src/ui_mission_list.c
 decomp/src/ui_operations.c
 decomp/src/ui_records.c
 decomp/src/ui_secondary.c
 decomp/src/ui_state_clear.c
-decomp/src/ui_state_helpers.c
 decomp/src/ui_state_reset.c
-decomp/src/ui_widget_helpers.c
 decomp/src/unit_alloc.c
 decomp/src/unit_attack.c
 decomp/src/unit_candidates.c
@@ -828,6 +805,7 @@ decomp/src/view_entry_transition.c
 decomp/src/view_keys.c
 decomp/src/view_matrix.c
 decomp/src/view_motion.c
+decomp/src/view_position.c
 decomp/src/view_reset.c
 decomp/src/view_sampling.c
 decomp/src/view_state.c
@@ -859,6 +837,7 @@ decomp/src/weapons_panel_callbacks.c
 decomp/src/wheel_force.c
 decomp/src/widget_changes.c
 decomp/src/widget_draw.c
+decomp/src/widget_flags.c
 decomp/src/widget_frame.c
 decomp/src/widget_ids.c
 decomp/src/widget_layout.c

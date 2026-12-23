@@ -436,3 +436,15 @@ void init_camera_table_d7b6c(void)
     EF_U16(0x00420e88u) = 9;
     EF_U16(0x00420e84u) = 9;
 }
+
+/* 0xd8358, 96 bytes. Advance the wrapping position at word 0x15bb3c by delta/4. */
+void advance_position_d8358(int16_t delta)
+{
+    int16_t limit = EF_U16(0x0015bb40u) == 0 ? 0x55f : 0xabe;
+    int16_t position = (int16_t)(g_horizon_clip_distance + ((int32_t)delta >> 2));
+    if (position > limit)
+        position = (int16_t)(position - limit);
+    if (position < 0)
+        position = (int16_t)(position + limit);
+    g_horizon_clip_distance = (uint16_t)position;
+}

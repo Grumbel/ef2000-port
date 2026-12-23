@@ -205,3 +205,26 @@ void set_dword_d7800(ef_addr32 record, uint32_t value)
 {
     EF_U32(record + 0x20u) = value;
 }
+
+/* 0xd7594, 50 bytes. With byte 0x15bac4 set, 0x1028f4(dword 0x420dd0[AL]) equals 2. */
+uint8_t device_state_is_2(uint8_t index)
+{
+    if (g_sfx_driver_ready != 0 && trace_call_1028f4(EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 2u)
+        return 1;
+    return 0;
+}
+
+/* 0xd75fc, 49 bytes. As 0xd7594, comparing with 4. */
+uint8_t device_state_is_4(uint8_t index)
+{
+    if (g_sfx_driver_ready != 0)
+        return (uint8_t)(trace_call_1028f4(EF_U32(0x00420dd0u + (uint32_t)index * 4u)) == 4u);
+    return 0;
+}
+
+/* 0xd7724, 11 bytes. Word +0x11 += DX; return the signed high word of dword +0xf. */
+int32_t add_to_word_11(ef_addr32 record, uint16_t delta)
+{
+    EF_U16(record + 0x11u) = (uint16_t)(EF_U16(record + 0x11u) + delta);
+    return EF_S32(record + 0xfu) >> 16;
+}

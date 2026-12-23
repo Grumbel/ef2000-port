@@ -300,3 +300,17 @@ void recompute_scene_extents_9202c(void)
     EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
 }
+
+/* 0x92ffc, 99 bytes. Step byte 0x12dc34 through the list of words at +0x50 of the current record, skipping the player. */
+void step_list_92ffc(void)
+{
+    uint8_t index = g_view_member_index;
+    ef_flight_group *record = EF_FLIGHT_GROUP(g_active_group);
+    ++index;
+    if (index >= record->count)
+        index = 0;
+    record = EF_FLIGHT_GROUP(g_active_group);
+    if (EF_FLIGHT_MEMBER_IS(record, index, g_watched_unit))
+        ++index;
+    g_view_member_index = index;
+}
