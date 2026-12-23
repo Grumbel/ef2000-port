@@ -1,1 +1,87 @@
-{"address":"0x000b45ac","function_size":10,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000b45ac",
+  "function_size": 10,
+  "max_instructions": 180000,
+  "fpu_control": "0x127f",
+  "notes": "The sine of ST0. Beyond 2^63 the FPU refuses the angle, which is then reduced modulo 2 pi.",
+  "cases": [
+    {
+      "name": "zero",
+      "x87_input": "00000000000000000000"
+    },
+    {
+      "name": "minus_zero",
+      "x87_input": "00000000000000000080"
+    },
+    {
+      "name": "tiny",
+      "x87_input": "0088506f09ccbc8cd73f"
+    },
+    {
+      "name": "eighth_turn",
+      "x87_input": "00c06821a2da0fc9fe3f"
+    },
+    {
+      "name": "one",
+      "x87_input": "0000000000000080ff3f"
+    },
+    {
+      "name": "quarter_turn",
+      "x87_input": "00c06821a2da0fc9ff3f"
+    },
+    {
+      "name": "half_turn",
+      "x87_input": "00c06821a2da0fc90040"
+    },
+    {
+      "name": "three_quarters",
+      "x87_input": "00900e99f9e3cb960140"
+    },
+    {
+      "name": "full_turn",
+      "x87_input": "00c06821a2da0fc90140"
+    },
+    {
+      "name": "minus_heading",
+      "x87_input": "00000000000000b000c0"
+    },
+    {
+      "name": "many_turns",
+      "x87_input": "00c0caa145b6e6c00c40"
+    },
+    {
+      "name": "large",
+      "x87_input": "000000a031a95fe33040"
+    },
+    {
+      "name": "below_limit",
+      "x87_input": "00f8ffffffffffff3d40"
+    },
+    {
+      "name": "limit",
+      "x87_input": "00000000000000803e40"
+    },
+    {
+      "name": "above_limit",
+      "x87_input": "00080000000000803e40"
+    },
+    {
+      "name": "minus_above_limit",
+      "x87_input": "00000000000000c03ec0"
+    },
+    {
+      "name": "two_reductions",
+      "x87_input": "0000900178050080e0c0"
+    },
+    {
+      "name": "many_reductions",
+      "x87_input": "0000100010e8a7e70c43"
+    },
+    {
+      "name": "largest",
+      "x87_input": "00f8fffffffffffffe43"
+    }
+  ]
+}

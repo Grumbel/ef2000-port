@@ -322,10 +322,33 @@ void if_dsqrt(void)
     }
 }
 
+/* Sine and cosine. The FPU leaves an angle beyond 2^63 alone and sets C2; the
+ * angle is then reduced modulo the 80-bit 2 pi and the instruction repeated,
+ * as at 0xb45a2, 0xb45ac and 0xb45b6. */
 void if_dsin(void)
 {
     _asm {
+        push eax
+    sin_again:
         fsin
+        fnstsw ax
+        sahf
+        jnp sin_done
+        push 0x4001
+        push 0xc90fdaa2
+        push 0x2168c235
+        fld tbyte ptr [esp]
+        add esp, 12
+        fxch st(1)
+    sin_reduce:
+        fprem
+        fnstsw ax
+        sahf
+        jp sin_reduce
+        fstp st(1)
+        jmp sin_again
+    sin_done:
+        pop eax
         ret
     }
 }
@@ -333,7 +356,27 @@ void if_dsin(void)
 void if_dcos(void)
 {
     _asm {
+        push eax
+    cos_again:
         fcos
+        fnstsw ax
+        sahf
+        jnp cos_done
+        push 0x4001
+        push 0xc90fdaa2
+        push 0x2168c235
+        fld tbyte ptr [esp]
+        add esp, 12
+        fxch st(1)
+    cos_reduce:
+        fprem
+        fnstsw ax
+        sahf
+        jp cos_reduce
+        fstp st(1)
+        jmp cos_again
+    cos_done:
+        pop eax
         ret
     }
 }
