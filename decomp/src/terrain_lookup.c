@@ -330,3 +330,19 @@ void rescale_window_d8610(void)
     y = d - ext / c - margin;
     EF_U16(0x0015baf6u) = (uint16_t)y;
 }
+
+/* 0x7ae0c, 123 bytes. Read the 16-bit value at wrapped (a, b) of the 0x190x0x190 two-plane map. */
+uint32_t map_value_7ae0c(int32_t a, int32_t b)
+{
+    int32_t column = (a >> 11) % 0x190;
+    int32_t row = 0x18f - (b >> 11);
+    uint32_t offset;
+
+    if (column < 0)
+        column += 0x18f;
+    row %= 0x190;
+    if (row < 0)
+        row += 0x18f;
+    offset = (uint32_t)column * 400u + (uint32_t)row;
+    return ((uint32_t)EF_U8(g_active_plane_high + offset) << 8) | EF_U8(g_active_plane_low + offset);
+}

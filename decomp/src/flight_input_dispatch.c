@@ -170,3 +170,46 @@ void dispatch_flight_input_1c780(void)
     update_analog_flight_input();
     update_joystick_hat();
 }
+
+/* 0x1c3d0, 361 bytes. Latch the raw input state, clearing it when a menu or pause is active. */
+void latch_input_state_1c3d0(void)
+{
+    uint16_t pending;
+
+    if (g_campaign_ended != 0 || g_flight_frozen != 0 || g_flight_input_blocked != 0
+        || g_player_lost != 0)
+        return;
+    EF_U16(0x00198434u) = g_keyboard_held_keys[24];
+    pending = g_control_held;
+    if (pending != 0 || g_alt_held != 0 || g_shift_held != 0) {
+        uint16_t latched = g_shift_held;
+
+        g_key_pitch_up = 0;
+        g_key_pitch_down = 0;
+        g_key_roll_left = 0;
+        g_key_roll_right = 0;
+        g_key_throttle_increase = 0;
+        g_key_throttle_decrease = 0;
+        g_key_afterburner_increase = 0;
+        g_key_afterburner_decrease = 0;
+        g_key_rudder_right = 0;
+        g_key_rudder_left = 0;
+        if (latched != 0) {
+            g_key_left_brake = g_keyboard_held_keys[51];
+            g_key_right_brake = g_keyboard_held_keys[52];
+        }
+        return;
+    }
+    g_key_pitch_up = g_keyboard_held_keys[113];
+    g_key_pitch_down = g_keyboard_held_keys[121];
+    g_key_roll_left = g_keyboard_held_keys[117];
+    g_key_roll_right = g_keyboard_held_keys[120];
+    g_key_throttle_increase = (uint16_t)(g_keyboard_held_keys[78] | g_keyboard_held_keys[13]);
+    g_key_afterburner_increase = pending;
+    g_key_throttle_decrease = (uint16_t)(g_keyboard_held_keys[74] | g_keyboard_held_keys[12]);
+    g_key_afterburner_decrease = 0;
+    g_key_rudder_right = g_keyboard_held_keys[51];
+    g_key_rudder_left = g_keyboard_held_keys[52];
+    g_key_left_brake = pending;
+    g_key_right_brake = pending;
+}

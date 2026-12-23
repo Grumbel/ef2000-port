@@ -255,3 +255,20 @@ void check_mission_goals_11820(void)
 		}
 	}
 }
+
+/* 0x11770, 100 bytes. Is there an entry with these three words and kind 1? */
+uint32_t find_entry_11770(uint32_t a, uint32_t b, uint32_t c)
+{
+    int16_t i;
+
+    if (g_campaign_ended != 0)
+        return 1;
+    for (i = 0; (int32_t)i < (int32_t)g_combat_result_count; i++) {
+        ef_addr32 entry = g_combat_results + (uint32_t)((int32_t)i * 0x36);
+
+        if (EF_U16(entry + 0x16u) == (uint16_t)a && EF_U16(entry + 0x18u) == (uint16_t)b &&
+            EF_U16(entry + 0x1au) == (uint16_t)c && EF_S16(entry + 0xcu) == 1)
+            return 1;
+    }
+    return 0;
+}

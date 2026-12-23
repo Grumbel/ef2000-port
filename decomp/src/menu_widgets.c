@@ -225,3 +225,20 @@ void draw_menu_box_79ff0(ef_addr32 menu)
     }
     cycle_page_dc280();
 }
+
+/* 0x277d8, 127 bytes. Show the confirm dialog; Enter (0x15) marks the slot record. */
+void confirm_dialog_277d8(int16_t slot)
+{
+    uint8_t key;
+
+    guest_fn_dd370(0, 0x6b, 0x87, 0x0018217cu);
+    guest_fn_dd370(0x9c, 0x6a, 0x86, 0x001821b4u);
+    toggle_page_dc250();
+    g_key_scancode = 0;
+    do {
+        key = poll_key_scancode();
+    } while (key != 0x15 && key != 0x31);
+    if (key == 0x15)
+        EF_U8(0x0019b438u + (uint32_t)((int32_t)slot * 0x73)) = 1;
+    g_key_scancode = 0x2d;
+}

@@ -191,3 +191,52 @@ uint8_t clip_segment_points_d299c(uint32_t a, uint32_t b, ef_addr32 out)
     EF_U16(out + 6u) = EF_U16(EF_U32(pts + 8u) + 0x1eu);
     return 1u;
 }
+
+/* Load the 64-bit accumulator of a plane record (+0x18) from its constant term at +0xc. */
+static int64_t plane_load(ef_addr32 plane)
+{
+    EF_U32(plane + 0x18u) = EF_U32(plane + 0xcu);
+    EF_U32(plane + 0x1cu) = EF_U32(plane + 0x10u);
+    return (int64_t)(((uint64_t)EF_U32(plane + 0x10u) << 32) | EF_U32(plane + 0xcu));
+}
+
+static void plane_store(ef_addr32 plane, int64_t acc)
+{
+    EF_U32(plane + 0x18u) = (uint32_t)acc;
+    EF_U32(plane + 0x1cu) = (uint32_t)((uint64_t)acc >> 32);
+}
+
+/* 0xce498, 68 bytes. Same evaluation as ce4dc; returns 1 when the result is negative. */
+uint8_t plane_eval_sign_ce498(ef_addr32 plane, int32_t x, int32_t y, int32_t z)
+{
+    int64_t acc = plane_load(plane);
+
+    acc += (int64_t)EF_S32(plane) * x;
+    acc += (int64_t)EF_S32(plane + 4u) * y;
+    acc += (int64_t)EF_S32(plane + 8u) * z;
+    plane_store(plane, acc);
+    return (uint8_t)(EF_S32(plane + 0x1cu) < 0);
+}
+
+/* 0xce4dc, 64 bytes. Evaluate a*x + b*y + c*z + constant into the plane's 64-bit result; returns the high dword. */
+uint32_t plane_eval_hi_ce4dc(ef_addr32 plane, int32_t x, int32_t y, int32_t z)
+{
+    int64_t acc = plane_load(plane);
+
+    acc += (int64_t)EF_S32(plane) * x;
+    acc += (int64_t)EF_S32(plane + 4u) * y;
+    acc += (int64_t)EF_S32(plane + 8u) * z;
+    plane_store(plane, acc);
+    return EF_U32(plane + 0x1cu);
+}
+
+/* 0xce550, 39 bytes. Accumulate constant + z-coefficient * c into the plane's 64-bit result; returns 1 when the result is negative. */
+uint8_t plane_eval_z_ce550(ef_addr32 plane, uint32_t u1, uint32_t u2, int32_t c)
+{
+    int64_t acc = plane_load(plane);
+
+    (void)u1; (void)u2;
+    acc += (int64_t)EF_S32(plane + 8u) * c;
+    plane_store(plane, acc);
+    return (uint8_t)(EF_S32(plane + 0x1cu) < 0);
+}

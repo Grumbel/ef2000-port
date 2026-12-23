@@ -323,3 +323,35 @@ void release_object_74584(int16_t id)
     }
     EF_U8(obj + 0x24u) = (uint8_t)(EF_U8(obj + 0x24u) | 4u);
 }
+
+/* 0x65960, 202 bytes. Reset the target-tracking state. */
+void reset_target_state_65960(void)
+{
+    int32_t owner;
+
+    g_tactical_selected_object = 0;
+    g_tactical_cursor_lock = 0;
+    g_tactical_panel_mode = 0;
+    g_last_panel_mode = 0;
+    owner = g_watched_group;
+    EF_U16(0x001a823au) = 0xffffu;
+    g_target_unit_mirror = 0xffffu;
+    g_target_unit = 0xffffu;
+    g_radar_zoom_target = 0xffffu;
+    g_nearest_tanker_unit = 0xffffu;
+    EF_U16(0x001a8234u) = 0xffffu;
+    EF_U16(0x001a8230u) = 0xffffu;
+    EF_U16(0x001a822cu) = 0xffffu;
+    if (owner != 0xff)
+        g_view_target_unit = (uint16_t)EF_FLIGHT_GROUP(owner)->units[0];
+    else
+        g_view_target_unit = 1;
+    EF_U8(0x001282c4u) = 0;
+    g_tactical_tracked = 0;
+    g_ground_target_candidate = 0;
+    g_tactical_target = 0;
+    g_seeker_lock = 0;
+    g_seeker_candidate = 0;
+    g_seeker_target = 0;
+    g_shown_target_unit = 0xff;
+}

@@ -183,3 +183,15 @@ void process_command_dispatch_loop(void)
             load_path_pointer_f3b58();
     }
 }
+
+/* 0xf5e6c, 61 bytes. Latch six words and install the 0xf5eac handler. */
+void latch_words_f5e6c(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint32_t stack_e, uint32_t stack_f)
+{
+    EF_U16(0x00485de8u) = a;
+    EF_U16(0x00485deau) = b;
+    EF_U16(0x00485decu) = c;
+    EF_U16(0x00485deeu) = d;
+    EF_U16(0x00485df0u) = (uint16_t)stack_e;
+    EF_U32(0x00161ea4u) = 0x000f5eacu;
+    EF_U16(0x00485df2u) = (uint16_t)stack_f;
+}

@@ -349,3 +349,17 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 	set_table_entry_b4e74(EF_S16(route_point(flight, 7) + POINT_SLOT),
 		EF_U8(group + GROUP_KIND), 2, 0, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
 }
+
+/* 0x85b70, 63 bytes. */
+void reset_flags_85b70(void)
+{
+    EF_U8(0x001fcc60u) = 0;
+    EF_U8(0x001fcc61u) = 1;
+    g_tactical_awacs_by_side[0] = 0;
+    g_tactical_awacs_by_side[1] = 0;
+    g_tactical_awacs_by_side[2] = 0;
+    g_tactical_jstars_by_side[0] = 0;
+    g_tactical_jstars_by_side[1] = 0;
+    g_tactical_jstars_by_side[2] = 0;
+    EF_U8(0x001fcc62u) = 2;
+}

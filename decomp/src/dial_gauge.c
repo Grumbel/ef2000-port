@@ -118,3 +118,26 @@ void draw_dial_387e0(uint16_t angle, uint16_t rotation)
     }
     leave_scroll_mode_c39ac();
 }
+
+/* 0x38750, 144 bytes. Store a scaled set of 18 percentages, or mark the slot unused. */
+void set_scaled_table_38750(uint16_t a, uint16_t b, uint16_t scale, uint8_t d, uint8_t stack_e, uint8_t stack_f, uint8_t stack_g)
+{
+    int16_t i;
+
+    if (get_text_slot_cd7f0((int32_t)(int8_t)stack_f) == 0) {
+        g_dial_text_slot = 0xff;
+        return;
+    }
+    g_dial_x = a;
+    g_dial_y = b;
+    g_dial_background = d;
+    g_dial_text_slot = stack_f;
+    g_dial_radius = scale;
+    g_dial_foreground = stack_e;
+    g_dial_shape = stack_g;
+    for (i = 0; i < 0x12; i++) {
+        int32_t base = (int16_t)EF_U16(0x00125aa2u + (uint32_t)((int32_t)i * 2));
+
+        EF_U16(0x001a1510u + (uint32_t)((int32_t)i * 2)) = (uint16_t)(base * (int32_t)(int16_t)scale / 100);
+    }
+}

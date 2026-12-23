@@ -322,3 +322,14 @@ void toggle_flag_8dc94(int16_t unit)
     if (g_flight_world_active != 0)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 0x40u) == 0) + 5u);
 }
+
+/* 0x73d1c, 52 bytes. Clear a unit flag one time in five. */
+void clear_unit_flag_73d1c(int16_t unit_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
+
+    if (unit == 0)
+        return;
+    if ((half_word_9c960() & 0xffffu) % 5u == 0)
+        EF_U8(unit + 0x13fu) = 0;
+}

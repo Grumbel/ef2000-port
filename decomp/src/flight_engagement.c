@@ -345,3 +345,25 @@ void check_row_target_85604(uint32_t id, double scale)
 	}
 	finish_waypoint_857bc((int16_t)ib);
 }
+
+/* 0x15af0, 140 bytes. Drive the per-owner action chain for a player's slot. */
+void run_owner_action_15af0(uint32_t slot, uint8_t arg)
+{
+    uint32_t extra = arg;
+
+    g_page_relation_hook = 0x0001d470u;
+    if (slot == 0xffu)
+        return;
+    if (g_local_player != 0)
+        return;
+    resolve_ground_engagement_15b7c(slot, (uint8_t)extra);
+    if (EF_FLIGHT_GROUP(slot)->count != 0) {
+        if (((uint16_t)unit_in_state_169b4(slot) & 0xffffu) != 0)
+            scan_engagements_16034(slot, extra);
+        else if (((uint16_t)unit_kind1_with_target_16a04(slot) & 0xffffu) != 0)
+            resolve_waypoint_strike_161d4(slot, (uint8_t)extra);
+        else if (((uint16_t)unit_kind_6_or_7_16a3c(slot) & 0xffffu) != 0)
+            resolve_flight_strike_16588(slot, (uint8_t)extra);
+    }
+    reset_handler_1d420();
+}

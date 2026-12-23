@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
+#include "ef_mem.h"
 
 /* 0x88d30, 0x19 bytes, nine caller functions. Stores are interleaved with
  * loads, preserving the original order when output aliases either input. */
@@ -51,4 +52,22 @@ void convert_navigation_vector(ef_addr32 source, ef_addr32 output)
 {
     convert_vector(source, output,
                    g_navigation_vector_scale_a, g_navigation_vector_scale_b);
+}
+
+/* 0x831a4, 89 bytes. Store a vector, halved until every component fits in 16 bits. */
+void store_scaled_vector_831a4(ef_addr32 out, int32_t x, int32_t y, int32_t z)
+{
+    uint32_t mask = (uint32_t)((x >> 15) ^ (x >> 31)) | (uint32_t)((y >> 15) ^ (y >> 31)) | (uint32_t)((z >> 15) ^ (z >> 31));
+
+    if (mask != 0) {
+        do {
+            x >>= 1;
+            y >>= 1;
+            mask >>= 1;
+            z >>= 1;
+        } while (mask != 0);
+    }
+    EF_U32(out) = (uint32_t)x;
+    EF_U32(out + 4u) = (uint32_t)y;
+    EF_U32(out + 8u) = (uint32_t)z;
 }

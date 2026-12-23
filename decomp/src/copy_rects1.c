@@ -67,3 +67,33 @@ void draw_glyph_f2320(uint32_t x, uint32_t y, uint32_t glyph)
 {
     blit_glyph_common(x, y, glyph, 0x00160b04u, 6u, 0x00484680u);
 }
+
+/* 0x109dd0, 53 bytes. Copy count rows of len bytes from src to dst, advancing both by the row pitch at 0x1631f4. */
+void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count)
+{
+    while (count > 0) {
+        guest_fn_e9a24(len, src, dst);
+        count--;
+        src += g_raster_pitch;
+        dst += g_raster_pitch;
+    }
+}
+
+/* 0x109e40, 44 bytes. Copy count rows of len bytes at row offset table[idx] + x, from the buffer returned by 0xc382c into the one at 0x15b754. */
+void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count)
+{
+    uint32_t offset = EF_U32(0x00163200u + idx * 4u) + x;
+    copy_rows_109dd0(g_raster_framebuffer + offset, get_global_c382c() + offset, len, count);
+}
+
+/* 0x110b30, 61 bytes. Copy 200 lines of 0x140 bytes with the destination advancing by a 16-bit stride per line. */
+void copy_screen_lines_110b30(ef_addr32 src, ef_addr32 dst, int16_t stride)
+{
+    int32_t line;
+
+    for (line = 0; line < 200; line++) {
+        guest_fn_dc832(dst, src, 0x140);
+        src += 0x140;
+        dst += (uint32_t)(int32_t)stride;
+    }
+}

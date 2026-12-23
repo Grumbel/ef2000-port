@@ -123,3 +123,100 @@ void step_replay_drift(void)
 	g_view_heading = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
 	g_view_roll = (uint16_t)angle_d13ec(0x001a5bc0u);
 }
+
+/* 0x1cde8, 496 bytes. One simulation frame: input latch, unit updates and the sub-step loop. */
+void simulation_frame_1cde8(void)
+{
+    ef_addr32 obj;
+    uint32_t e;
+    uint32_t d;
+    uint32_t steps;
+    uint32_t i;
+
+    g_time_accelerated = EF_U8(0x00198430u);
+    obj = lookup_filtered_indexed_object(g_watched_unit);
+    if (obj != 0) {
+        EF_U8(obj + 0x26u) = (uint8_t)(EF_U8(obj + 0x26u) & 0xdfu);
+        if (g_gun_trigger_frames != 0) {
+            g_gun_trigger_frames = (uint8_t)(g_gun_trigger_frames - 1);
+            if (g_gun_trigger_frames == 0)
+                notify_tactical_action(EF_S32(obj + 0x1eu) >> 16, 0x10);
+        }
+    }
+    if (guest_fn_4904c_x() == 0) {
+        if (g_view_mode != 0x21)
+            guest_fn_1c16c_x();
+        guest_fn_1a3cc_x();
+        guest_fn_1a47c_x();
+    }
+    guest_fn_1c3d0_x();
+    EF_U32(0x001258f8u) = EF_U32(0x001258f8u) + 1u;
+    g_time_accelerated = g_time_acceleration_on;
+    g_time_accelerated = (uint8_t)(g_time_accelerated | (EF_U16(0x00127daau) != 0 ? 1u : 0u));
+    e = (uint32_t)EF_S16(0x00127daau);
+    d = g_simulation_tick_step;
+    if ((int32_t)d >= (int32_t)e)
+        d = e;
+    EF_U16(0x00127daau) = (uint16_t)(e - d);
+    if (g_flight_control_mode == 1) {
+        EF_U16(0x0019841au) = g_mouse_button_down;
+        EF_U16(0x00198414u) = g_gameport_extra_buttons[0];
+        EF_U16(0x00198416u) = g_gameport_extra_buttons[1];
+        EF_U16(0x00198418u) = g_gameport_extra_buttons[2];
+        guest_fn_1c780_x();
+    }
+    if (guest_fn_4904c_x() == 0) {
+        if (g_keyboard_held_keys[57] != 0) {
+            if (EF_U16(0x00198424u) == 0)
+                guest_fn_1abbc_x();
+        } else {
+            EF_U16(0x00198424u) = 0;
+        }
+    }
+    EF_U16(0x00198430u) = g_time_accelerated;
+    guest_fn_53270_x();
+    if (g_view_mode == 0x45 || g_view_mode == 0x42) {
+        uint32_t q = g_simulation_tick_step / 3u;
+
+        if ((int32_t)q <= 1)
+            q = 1;
+        g_simulation_tick_step = (uint16_t)q;
+    }
+    if (g_flight_control_mode == 1)
+        guest_fn_5331c_x();
+    if (g_watched_unit != 0xff && g_frame_paused == 0) {
+        steps = g_time_accelerated != 0 ? 5u : 1u;
+        for (i = 1; i <= steps; i++) {
+            if (g_autopilot_engaged != 0)
+                guest_fn_1cfd8_x();
+            guest_fn_791e0_x();
+            advance_player_frame_53ecc();
+            guest_fn_7957c_x();
+        }
+    }
+    guest_fn_1cd90_x();
+}
+
+/* 0x1d318, 149 bytes. Reset the game-loop state and run ten warm-up ticks. */
+void reset_loop_state_1d318(void)
+{
+    int16_t i;
+
+    initialize_key_bindings_1a580();
+    g_time_acceleration_on = 0;
+    EF_U16(0x00198430u) = 0;
+    g_gun_trigger_frames = 0;
+    g_player_afterburner = 0.0;
+    EF_U16(0x00198424u) = 0;
+    g_eject_key_presses = 0;
+    g_terrain_use_quad_shades = 1;
+    g_campaign_ended = 0;
+    scan_nodes_near_unit_18a68();
+    for (i = 0; i < 10; i++)
+        refresh_tactical_indicator();
+    g_autopilot_engaged = 0;
+    g_saved_autopilot_mode = 0;
+    g_saved_reheat = 0;
+    g_autopilot_mode = 0;
+    g_saved_autopilot_engaged = 0;
+}

@@ -29,3 +29,52 @@ void count_event_9aa78(int16_t kind)
     /* Preserve original writeback, including when counter aliases slot. */
     g_event_counter_slot = slot;
 }
+
+/* 0x9a8b4, 228 bytes. Count a destroyed ground object in the statistics table by its class. */
+void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
+{
+    int32_t v = EF_S32(record + 0x18u) >> 16;
+    uint32_t base;
+
+    if (v != -1)
+        kind = EF_U8(guest_fn_c1b8c_w(v, 0x00137970u) + 0xcu);
+    kind &= 0xff;
+    if (kind == 0xff)
+        return;
+    base = (uint32_t)g_event_counter_slot * 2u;
+    if ((uint16_t)guest_fn_cc584_w(kind) != 0)
+        EF_U16(base + 0x0040cfb4u)++;
+    else if ((uint16_t)guest_fn_cc5fc_w(kind) != 0)
+        EF_U16(base + 0x0040cfbau)++;
+    else if ((uint16_t)guest_fn_cc628_w(kind) != 0)
+        EF_U16(base + 0x0040cfc0u)++;
+    else if ((uint16_t)guest_fn_cc654_w(kind) != 0)
+        EF_U16(base + 0x0040cfc6u)++;
+    else if ((uint16_t)guest_fn_cc67c_w(kind) != 0)
+        EF_U16(base + 0x0040cfccu)++;
+    else if ((uint16_t)guest_fn_cc694_w(kind) != 0 || (uint16_t)guest_fn_cc6ac_w(kind) != 0)
+        EF_U16(base + 0x0040cfd2u)++;
+}
+
+/* 0x9a998, 224 bytes. Count a destroyed air object in the statistics table by its class. */
+void count_air_kill_9a998(ef_addr32 record)
+{
+    uint32_t kind = EF_U8(guest_fn_c1b8c_w(EF_S32(record + 0x18u) >> 16, 0x00137970u) + 0xcu);
+    uint32_t base = (uint32_t)g_event_counter_slot * 2u;
+
+    if ((EF_S32(record + 0xeu) >> 16) == 2) {
+        if (guest_fn_41e24_w(kind) != 0)
+            EF_U16(base + 0x0040cf90u)++;
+        else if (guest_fn_41f00_w(kind) != 0)
+            EF_U16(base + 0x0040cf9cu)++;
+        else if (guest_fn_41ea0_w(kind) != 0)
+            EF_U16(base + 0x0040cf96u)++;
+    } else {
+        if (guest_fn_41df4_w(kind) != 0)
+            EF_U16(base + 0x0040cfa2u)++;
+        else if (guest_fn_41ec8_w(kind) != 0)
+            EF_U16(base + 0x0040cfaeu)++;
+        else if (guest_fn_41e84_w(kind) != 0)
+            EF_U16(base + 0x0040cfa8u)++;
+    }
+}

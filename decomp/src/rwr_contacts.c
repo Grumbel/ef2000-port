@@ -119,3 +119,75 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 		break;
 	}
 }
+
+/* 0x62454, 160 bytes. Refresh the flight timers and run the per-frame entry updates. */
+void update_flight_62454(void)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
+
+    if (unit != 0 && g_local_paused == 0)
+        g_radar_jammed = EF_U8(unit + 0x13fu);
+    else
+        g_radar_jammed = 0;
+    if (g_local_paused == 0) {
+        int16_t value = (int16_t)(EF_U16(0x001282aeu) - g_simulation_tick_step);
+
+        EF_U16(0x001282aeu) = (uint16_t)value;
+        if (value < 0)
+            EF_U16(0x001282aeu) = 0x1964;
+    }
+    if (g_radar_jammed != 0 && (int16_t)EF_U16(0x001282aeu) < 0x1388)
+        g_radar_jammed = 0;
+    g_hostile_contact_count = 0;
+    collect_radar_contacts_625d8();
+    collect_view_contacts_62b84();
+    step_damage_level_6322c();
+    process_entries_62504();
+}
+
+/* 0x624f4, 16 bytes. */
+void refresh_all_624f4(void)
+{
+    apply_runtime_word_forward();
+    collect_node_contacts_62edc();
+    collect_view_contacts_62b84();
+}
+
+/* 0x62504, 67 bytes. Process every entry of the 0x17-byte table at 0x1a7d32. */
+void process_entries_62504(void)
+{
+    int16_t i;
+
+    for (i = 0; i < (int16_t)g_active_unit_record_count; i++) {
+        uint32_t record = (uint32_t)(int32_t)i * 0x17u;
+
+        add_to_rwr_65030(EF_U8(0x001a7d33u + record), EF_S16(0x001a7d34u + record), 0xff);
+    }
+}
+
+/* 0x6319c, 32 bytes. Append a word to the 100-entry history ring. */
+void push_history_6319c(uint16_t value)
+{
+    int32_t count = g_round_robin_count;
+
+    if (count < 0x64) {
+        EF_U16(0x001a78e0u + (uint32_t)(count * 2)) = value;
+        g_round_robin_count = (uint16_t)((uint16_t)g_round_robin_count + 1u);
+    }
+}
+
+/* 0x631fc, 45 bytes. True when a value is present in the history ring. */
+uint8_t history_contains_631fc(uint16_t value)
+{
+    uint16_t i = (uint16_t)g_round_robin_count;
+    uint8_t found = 0;
+
+    if (i != 0) {
+        do {
+            i--;
+            if (value == EF_U16(0x001a78e0u + (uint32_t)((int32_t)(int16_t)i * 2)))
+                found = 1;
+        } while (i != 0);
+    }
+    return found;
+}

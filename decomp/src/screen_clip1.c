@@ -121,3 +121,37 @@ void draw_bar_9bca4(uint32_t colour, uint32_t unused, uint32_t x, uint32_t h)
     guest_fn_c99ac_x(colour & 0xffu, 0x78, sx, (int32_t)(int16_t)(h + 0x78u), (int32_t)(int16_t)(x + 0xeu));
     guest_fn_c9a98_x(8u, 0x78, sx, (int32_t)(int16_t)(h + 0x79u), (int32_t)(int16_t)(x + 0xfu));
 }
+
+/* 0xdc21c, 52 bytes. Store two 16.16 coordinates (with a half-unit bias) from stack arguments. */
+void set_view_origin_dc21c(uint32_t stack_a, uint32_t stack_b, uint32_t stack_y, uint32_t stack_x)
+{
+    (void)stack_a;
+    (void)stack_b;
+    EF_U16(0x0015bdb8u) = (uint16_t)stack_x;
+    EF_U32(0x00164658u) = (stack_x << 16) | 0x8000u;
+    EF_U16(0x0015bdbcu) = (uint16_t)stack_y;
+    EF_U32(0x0016465cu) = (stack_y << 16) | 0x8000u;
+}
+
+/* 0xdd988, 90 bytes. Copy the saved view state at 0x15ee80..0x15ee90 to eight output pointers. */
+void get_view_state_dd988(ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c, ef_addr32 out_d,
+                          ef_addr32 stack_e, ef_addr32 stack_f, ef_addr32 stack_g, ef_addr32 stack_h)
+{
+    EF_U32(out_a) = EF_U32(0x0015ee80u);
+    EF_U32(out_b) = g_pointer_saved_pixels;
+    EF_U16(out_c) = EF_U16(0x0015ee84u);
+    EF_U16(out_d) = EF_U16(0x0015ee86u);
+    EF_U16(stack_e) = g_pointer_width;
+    EF_U16(stack_f) = g_pointer_height;
+    EF_U16(stack_g) = EF_U16(0x0015ee8cu);
+    EF_U16(stack_h) = EF_U16(0x0015ee8eu);
+}
+
+/* 0xdec4c, 65 bytes. Read a byte from the clipped 8-bit plane, or -1 outside the window. */
+uint32_t read_plane_pixel_dec4c(int32_t x, int32_t y)
+{
+    if (x < (int32_t)g_view_clip_left || x > (int32_t)g_view_clip_right ||
+        y < (int32_t)g_view_clip_top || y > (int32_t)g_view_clip_bottom)
+        return 0xffffffffu;
+    return EF_U8(EF_U32(0x00163200u + (uint32_t)y * 4u) + (uint32_t)x + g_raster_framebuffer);
+}

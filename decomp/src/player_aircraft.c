@@ -119,3 +119,26 @@ void take_control_8f644(int16_t object)
     if (g_network_game != 0u)
         record_scene_event(SCENE_TAKEOVER);
 }
+
+/* 0x8f930, 181 bytes. Publish the current entry position of the player's unit through the 0x831a0 block. */
+void publish_entry_position_8f930(void)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
+    ef_addr32 block;
+    ef_flight_group *owner;
+    uint32_t offset;
+
+    if (unit == 0) {
+        ui_report_missing_record(0x0018a9e0u);
+        return;
+    }
+    block = g_active_entry_block;
+    EF_U8(block + 0x23u) = (uint8_t)(EF_U8(block + 0x23u) | 0x10u);
+    owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    offset = (uint32_t)owner->waypoint * 25u;
+    EF_U32(block + 4u) = 0;
+    EF_U32(block) = EF_U32(owner->waypoints + offset + 4u) << 8;
+    owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    offset = (uint32_t)owner->waypoint * 25u;
+    EF_U32(block + 8u) = EF_U32(owner->waypoints + offset) << 8;
+}

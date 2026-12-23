@@ -135,3 +135,43 @@ void waypoint_position_84e3c(ef_addr32 out, uint32_t unit, uint32_t waypoint)
     EF_S32(out + 4u) = EF_S16(target) * 2048 + 1024 + EF_S16(target + member * 6u + 0x18u);
     EF_S32(out) = EF_S16(target + 2u) * 2048 + 1024 + EF_S16(target + member * 6u + 0x1au);
 }
+
+/* 0x84ff0, 180 bytes. Fill one 25-byte entry of a unit's table (stack arguments). */
+void fill_unit_entry_84ff0(int16_t unit, ef_addr32 position,
+                           uint32_t stack_a, uint32_t stack_b, uint32_t stack_index, uint32_t stack_flag,
+                           ef_addr32 stack_words)
+{
+    ef_flight_group *owner = EF_FLIGHT_GROUP(unit);
+    uint32_t offset = (stack_index & 0xffu) * 25u;
+    ef_addr32 entry;
+
+    entry = owner->waypoints + offset;
+    EF_U32(entry) = EF_U32(position);
+    EF_U32(owner->waypoints + offset + 4u) = EF_U32(position + 4u);
+    EF_U32(owner->waypoints + offset + 8u) = stack_a;
+    EF_U32(owner->waypoints + offset + 0xcu) = stack_b;
+    EF_U8(owner->waypoints + offset + 0x18u) = (uint8_t)stack_flag;
+    EF_U16(owner->waypoints + offset + 0x10u) = EF_U16(stack_words);
+    EF_U16(owner->waypoints + offset + 0x12u) = EF_U16(stack_words + 2u);
+    EF_U16(owner->waypoints + offset + 0x14u) = EF_U16(stack_words + 4u);
+    EF_U16(owner->waypoints + offset + 0x16u) = EF_U16(stack_words + 6u);
+}
+
+/* 0x850a4, 157 bytes. Allocate a unit's table of 25-byte entries. */
+void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
+{
+    ef_flight_group *owner;
+    ef_addr32 table;
+
+    if (g_group_table == 0)
+        guest_fatal_arg(0x00189c40u, (uint32_t)(int32_t)unit);
+    if (g_route_roster == 0)
+        guest_fatal_arg(0x00189c60u, (uint32_t)(int32_t)unit);
+    table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)count * 25u);
+    EF_FLIGHT_GROUP(unit)->waypoints = table;
+    if (table == 0)
+        guest_fatal_arg(0x00189c84u, (uint32_t)(int32_t)unit);
+    owner = EF_FLIGHT_GROUP(unit);
+    owner->waypoint = 0;
+    owner->waypoint_count = count;
+}

@@ -113,3 +113,23 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
     g_simulation_tick_step = saved_distance;
     convert_scene_vector(UNIT, out);
 }
+
+/* 0x2af20, 65 bytes. Set three flag byte ranges at 0x19bb60.. to 1. */
+void set_flag_ranges_2af20(void)
+{
+    uint32_t i;
+
+    for (i = 0; i < 7; i++)
+        EF_U8(0x0019bb6eu + i) = 1;
+    for (i = 0; i < 9; i++)
+        EF_U8(0x0019bb60u + i) = 1;
+    for (i = 0; i < 5; i++)
+        EF_U8(0x0019bb69u + i) = 1;
+}
+
+/* 0x2af64, 17 bytes. */
+void reset_flag_ranges_2af64(void)
+{
+    set_flag_ranges_2af20();
+    g_unit_count = 0;
+}

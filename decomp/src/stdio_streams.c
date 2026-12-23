@@ -155,3 +155,58 @@ ef_addr32 alloc_stream_slot_fa6d3(void)
     g_open_stream_list = node;
     return slot;
 }
+
+/* 0xf2141, 66 bytes. Advance a window cursor by count; wrap and report 1 when out of range. */
+uint32_t advance_window_f2141(int32_t count, ef_addr32 window)
+{
+    EF_U8(window + 0xcu) = (uint8_t)(EF_U8(window + 0xcu) & 0xefu);
+    if (count <= EF_S32(window + 4u) &&
+        count >= EF_S32(window + 8u) - EF_S32(window)) {
+        int32_t remaining = EF_S32(window + 4u) - count;
+
+        EF_S32(window) = EF_S32(window) + count;
+        EF_S32(window + 4u) = remaining;
+        return 0;
+    }
+    EF_S32(window + 4u) = 0;
+    EF_U32(window) = EF_U32(window + 8u);
+    return 1;
+}
+
+/* 0x10f107, 137 bytes. fgetc: read the next byte of a stream (refilling when the count runs out); in text mode skip a CR and treat Ctrl-Z as end of file. */
+int32_t stream_fgetc_10f107(ef_addr32 stream)
+{
+    int32_t ch;
+
+    if ((EF_U8(stream + 0xcu) & 1u) == 0) {
+        guest_fn_ebe6d(4);
+        EF_U8(stream + 0xcu) = (uint8_t)(EF_U8(stream + 0xcu) | 0x20u);
+        ch = -1;
+    } else {
+        EF_S32(stream + 4u) = EF_S32(stream + 4u) - 1;
+        if (EF_S32(stream + 4u) < 0) {
+            ch = stream_getc(stream);
+        } else {
+            ef_addr32 p = EF_U32(stream);
+            ch = EF_U8(p);
+            EF_U32(stream) = p + 1u;
+        }
+    }
+    if ((EF_U8(stream + 0xcu) & 0x40u) == 0) {
+        if (ch == 0xd) {
+            EF_S32(stream + 4u) = EF_S32(stream + 4u) - 1;
+            if (EF_S32(stream + 4u) < 0) {
+                ch = stream_getc(stream);
+            } else {
+                ef_addr32 p = EF_U32(stream);
+                ch = EF_U8(p);
+                EF_U32(stream) = p + 1u;
+            }
+        }
+        if (ch == 0x1a) {
+            EF_U8(stream + 0xcu) = (uint8_t)(EF_U8(stream + 0xcu) | 0x10u);
+            ch = -1;
+        }
+    }
+    return ch;
+}

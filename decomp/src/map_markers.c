@@ -286,3 +286,29 @@ int32_t hit_test_markers_45a54(uint32_t x, uint32_t y)
         result = -1;
     return result;
 }
+
+/* 0x413b0, 68 bytes. */
+void init_screen_413b0(void)
+{
+    if (g_map_sprite_sheet == 0) {
+        uint32_t handle = take_pool_block_b3db0(0x4b000u);
+
+        g_map_sprite_sheet = lookup_id_b3f58((int32_t)(int16_t)handle);
+    }
+    draw_iff_to_buffer_c36b4(0x001843fcu, 0, 0, 0x280, 0x1e0, g_map_sprite_sheet);
+}
+
+/* 0x45694, 82 bytes. */
+void reset_words_45694(void)
+{
+    g_map_show_nato = 1;
+    g_map_show_russian = 1;
+    g_map_show_neutral = 1;
+    g_map_show_airdef = 0;
+    g_map_show_airsup = 1;
+    g_map_show_navy = 0;
+    g_map_show_polit = 0;
+    EF_U16(0x00126562u) = 0;
+    g_map_show_comms = 0;
+    g_map_marker_labels_shown = 1;
+}

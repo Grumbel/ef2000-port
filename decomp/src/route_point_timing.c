@@ -132,3 +132,102 @@ void update_route_point_times_b52bc(ef_addr32 route_address, int16_t speed)
         current->second = (int16_t)(whole % 60);
     }
 }
+
+/* 0x9e38, 103 bytes. Find the 25-byte entry of kind 8 (the last one) and copy its fields out. */
+uint8_t find_kind8_entry_9e38(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c)
+{
+    uint8_t found = 0;
+    int16_t i;
+
+    for (i = 0; i < (int16_t)EF_U16(EF_U32(object + 0x13u) + 0x1cu); i++) {
+        ef_addr32 base = EF_U32(EF_U32(object + 0x13u) + 0x20u);
+        ef_addr32 entry = base + (uint32_t)((int32_t)i * 0x19);
+
+        if (EF_U8(entry + 0x18u) == 8) {
+            EF_U16(out_a) = EF_U16(entry + 0x10u);
+            EF_U16(out_b) = EF_U16(EF_U32(EF_U32(object + 0x13u) + 0x20u) + (uint32_t)((int32_t)i * 0x19) + 0x12u);
+            EF_U16(out_c) = 0;
+            found = 1;
+        }
+    }
+    return found;
+}
+
+/* 0xb570c, 242 bytes. Fill the current (last added) 0x19-byte table entry of an object from a source record and a flag byte. */
+void fill_current_table_entry_b570c(ef_addr32 object, ef_addr32 source, uint8_t flag)
+{
+    int32_t idx = (EF_S32(object + 0x1au) >> 16) - 1;
+    ef_addr32 e = EF_U32(object + 0x20u) + (uint32_t)idx * 0x19u;
+
+    EF_U8(e + 0x18u) = flag;
+    EF_U16(e + 0x16u) = 0;
+    EF_U16(e + 0xcu) = 0;
+    EF_U32(e) = EF_U32(source + 0x11u);
+    EF_U32(e + 4u) = EF_U32(source + 0x15u);
+    EF_U16(e + 8u) = EF_U16(source + 0x1du);
+    EF_U16(e + 0xau) = EF_U16(source + 0x1fu);
+}
+
+/* 0xb5800, 165 bytes. Recompute the frame index of the current 25-byte slot (object+0x20 table, 1-based index at +0x1c) and then find a free slot run for it. */
+void update_frame_slot_b5800(ef_addr32 owner, ef_addr32 obj, int16_t need)
+{
+    ef_addr32 slot;
+    int32_t index;
+
+    index = EF_S16(owner + 0x1cu) - 1;
+    slot = EF_U32(owner + 0x20u) + (uint32_t)(index * 25);
+    {
+        int32_t frame = frame_index_b56d0(EF_S16(slot + 0x10u), EF_S16(slot + 0x12u), obj);
+        index = EF_S16(owner + 0x1cu) - 1;
+        EF_U16(EF_U32(owner + 0x20u) + (uint32_t)(index * 25) + 0xeu) = (uint16_t)frame;
+    }
+    {
+        int32_t start = EF_S16(EF_U32(owner + 0x20u) + (uint32_t)((EF_S16(owner + 0x1cu) - 1) * 25) + 0xeu);
+        int32_t result = find_free_slot_run_b58a8(obj, (int16_t)start, need);
+        index = EF_S16(owner + 0x1cu) - 1;
+        EF_U16(EF_U32(owner + 0x20u) + (uint32_t)(index * 25) + 0xeu) = (uint16_t)result;
+    }
+}
+
+/* 0xb58a8, 253 bytes. Search the object's slot table (9-byte entries, count at +0x48, flag byte at +3 meaning used) from start for a slot whose following window holds at least need free slots; falls back to the first free slot, or the last slot. */
+int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need)
+{
+    int16_t result = -1;
+    int16_t first_free = 1;
+    int16_t j = start;
+
+    if (start >= 0 && start < EF_S16(obj + 0x48u)) {
+        for (;;) {
+            ef_addr32 tbl = EF_U32(obj + 0x4au);
+
+            if (EF_U8(tbl + (uint32_t)(int32_t)j * 9u + 3u) == 0) {
+                int32_t half = (int32_t)need / 2;
+                int16_t end;
+                int16_t k;
+                int16_t cnt = 0;
+
+                if (first_free != 0) {
+                    result = j;
+                    first_free = 0;
+                }
+                if (half > 2)
+                    half = 2;
+                end = (int16_t)(half + (int32_t)need);
+                k = j;
+                while (k < end && k < EF_S16(obj + 0x48u)) {
+                    if (EF_U8(EF_U32(obj + 0x4au) + (uint32_t)(int32_t)k * 9u + 3u) == 0)
+                        cnt++;
+                    k++;
+                }
+                if (cnt >= need)
+                    return j;
+            }
+            j++;
+            if (j >= EF_S16(obj + 0x48u))
+                break;
+        }
+    }
+    if (result == -1 || result >= EF_S16(obj + 0x48u))
+        return (int32_t)EF_S16(obj + 0x48u) - 1;
+    return result;
+}

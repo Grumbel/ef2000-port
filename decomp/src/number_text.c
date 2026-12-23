@@ -401,3 +401,34 @@ void right_align_number_11d385(uint32_t buf, int32_t len, int32_t width)
     }
     fill_bytes_b3fb0(buf, 0x20u, (uint32_t)width);
 }
+
+/* 0x8b328, 99 bytes. Format a number right-aligned into a field of the given width, with ',' every 3 digits. */
+ef_addr32 format_number_commas_8b328(ef_addr32 dest, int32_t width, int32_t value)
+{
+    ef_addr32 p = dest + (uint32_t)width;
+    int32_t left = width - 1;
+    uint32_t digits = 0;
+
+    if (left < 0)
+        return dest;
+    p--;
+    EF_U8(p) = 0;
+    if (left > 0) {
+        do {
+            uint8_t ch;
+
+            digits++;
+            if ((digits & 3u) == 0) {
+                ch = ',';
+            } else {
+                ch = (uint8_t)(value % 10 + 0x30);
+                value = value / 10;
+            }
+            left--;
+            p--;
+            EF_U8(p) = ch;
+        } while (left > 0 && value > 0);
+    }
+    guest_string_copy(dest, p);
+    return dest;
+}

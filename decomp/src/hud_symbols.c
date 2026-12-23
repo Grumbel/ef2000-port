@@ -181,3 +181,41 @@ void label_box_5fc80(uint32_t entry)
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(hw + sx - 0x1e), y, 0x00186064u, (uint32_t)g_info_altitude);
     run_with_temp_state_5b288(0xfu, (uint16_t)sx, (uint16_t)y, 0u);
 }
+
+/* 0x79128, 169 bytes. Per-frame HUD pass: latch the screen rectangle and run the overlay updates. */
+void update_hud_79128(void)
+{
+    latch_values_ce328(0, g_video_width - 1u, 0, g_video_height - 1u);
+    store_four_dwords_17cf9c(0, g_video_width - 1u, 0, g_video_height - 1u);
+    if (g_radio_menu_open)
+        draw_entry_list_78848();
+    if (g_hint_message_ticks > 0)
+        redraw_message_line_77c34();
+    else if (g_message_visible != 0)
+        update_radio_message();
+    if (g_skip_screen != 0)
+        draw_clock_text_78934();
+    update_slot_texts_78a0c();
+    if (g_navigation_record.marker != 0)
+        redraw_pending_message_78ac0();
+    if (g_pilot_aids_enabled != 0) {
+        if (g_player_lost == 0)
+            draw_cockpit_messages_78b4c();
+        draw_unit_info_78f3c();
+    }
+}
+
+/* 0x9bba4, 253 bytes. Draw the HUD frame: three vertical rails and four border lines. */
+void draw_hud_frame_9bba4(void)
+{
+    guest_fn_c99ac_x(3, 0x1e, 0x1e, 0x3c, 0x32);
+    guest_fn_c9a98_x(8, 0x1e, 0x1e, 0x3c, 0x32);
+    guest_fn_c99ac_x(4, 0x1e, 0x3c, 0x3c, 0x50);
+    guest_fn_c9a98_x(8, 0x1e, 0x3c, 0x3c, 0x50);
+    guest_fn_c99ac_x(1, 0x1e, 0x5a, 0x3c, 0x6e);
+    guest_fn_c9a98_x(8, 0x1e, 0x5a, 0x3c, 0x6e);
+    guest_fn_c95ac_x(8, 0x19, 0x19, 0x19, 0x73);
+    guest_fn_c95ac_x(8, 0x19, 0x19, 0xaa, 0x19);
+    guest_fn_c95ac_x(8, 0xaa, 0x19, 0xaa, 0x73);
+    guest_fn_c95ac_x(8, 0xaa, 0x73, 0x19, 0x73);
+}

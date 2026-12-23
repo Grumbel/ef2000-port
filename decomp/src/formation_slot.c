@@ -96,3 +96,24 @@ void steer_formation_member_38284(int16_t index)
     if (g_network_game == 1u && EF_U32(node + 0x12u) != 0u)
         send_object_block_54720((int16_t)EF_U16(node + 0x16u));
 }
+
+/* 0x8fcec, 130 bytes. Name the units of a player's formation from the name table. */
+void name_formation_units_8fcec(int16_t player)
+{
+    ef_flight_group *owner;
+    uint32_t i;
+    uint32_t table_offset = 0;
+
+    if (player == 0xff)
+        return;
+    owner = EF_FLIGHT_GROUP(player);
+    for (i = 0; (int32_t)i < (int32_t)owner->count; i++) {
+        ef_addr32 unit = lookup_filtered_indexed_object(owner->units[i]);
+
+        if (unit == 0)
+            ui_report_missing_record(0x0018aa48u);
+        copy_string_9d749(unit + 0x2bu, EF_U32(0x0012b1a8u + table_offset));
+        table_offset += 8u;
+        EF_U32(unit + 0x3fu) = find_named_entry_81354(unit + 0x2bu);
+    }
+}

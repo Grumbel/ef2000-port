@@ -85,3 +85,18 @@ void reset_cockpit_view_52f38(void)
     g_brakes_forced = 0u;
     g_autopilot_engaged = 0u;
 }
+
+/* 0x5fd8, 67 bytes. Reinitialise the game screens. */
+void reinit_screens_5fd8(void)
+{
+    initialize_runtime_probe_latch();
+    reinitialize_runtime_slots();
+    reset_target_state_65960();
+    reset_menu_page_5f634();
+    set_indicator_5f8d4(g_pilot_aids_enabled);
+    g_cockpit_mode_initialized = 0;
+    clear_command_state_6bf4();
+    refresh_all_event_slots();
+    draw_label_entries_150d4();
+    g_info_percent = 0;
+}

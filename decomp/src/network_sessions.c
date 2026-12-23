@@ -239,3 +239,64 @@ uint32_t poll_device_ready_a42c4(void)
 		start_device_a42d0();
 	return ready;
 }
+
+/* 0xa32e8, 98 bytes. Request the state matching the current limit, or a status string for a lookup. */
+void request_status_for_a32e8(uint16_t key)
+{
+    if (g_dialog_active_index_count > (int32_t)g_session_entry_limit) {
+        issue_state_request_a32c8(3);
+        return;
+    }
+    if (EF_U8(0x00136dd0u) != 0) {
+        issue_state_request_a32c8(2);
+        return;
+    }
+    {
+        int16_t r = (int16_t)guest_fn_a312c_w(key);
+
+        if (r == -1) {
+            issue_state_request_a32c8(1);
+            return;
+        }
+        issue_state_request_a32c8(0);
+        request_status_string_a3280((uint16_t)r);
+    }
+}
+
+/* 0xa3424, 73 bytes. Copy the 0x21-byte name of table entry (index << 5) at 0x13587c into the buffer of the slot it names and flag that slot 1|2. */
+void copy_name_and_flag_a3424(uint16_t index)
+{
+    ef_addr32 entry = EF_U32(0x0013587cu + ((uint32_t)index << 5));
+    uint32_t slot = EF_U16(entry);
+    guest_fn_e9a24(0x21, entry + 2u, EF_U32(0x001368bcu + slot * 4u));
+    EF_U8(EF_U32(0x001368bcu + slot * 4u) + 0x1cu) |= 1;
+    EF_U8(EF_U32(0x001368bcu + slot * 4u) + 0x1cu) |= 2;
+}
+
+/* 0xa36b0, 156 bytes. Accumulate clamped timing offsets of the listed entries. */
+void accumulate_offsets_a36b0(void)
+{
+    uint16_t now = g_comms_initial_clock_dx;
+    ef_addr32 ids = g_session_id_list;
+    ef_addr32 header = g_session_id_count_ptr;
+    uint32_t i;
+
+    for (i = 0; i < EF_U8(header); i++) {
+        uint32_t index = EF_U8(ids + i);
+        ef_addr32 entry = EF_U32(0x00135878u + (index << 5));
+        int16_t delta;
+
+        if (EF_U8(entry + 6u) != 0)
+            continue;
+        delta = (int16_t)(now - EF_U16(entry + 0xbu));
+        if (delta > 100)
+            delta = 100;
+        if (delta < -100)
+            delta = -100;
+        g_clock_sample_sum = g_clock_sample_sum + (uint32_t)(int32_t)delta;
+        g_clock_sample_count = (uint16_t)(g_clock_sample_count + 1u);
+    }
+    g_session_id_count_ptr = header;
+    g_session_id_list = ids;
+    g_comms_initial_clock_dx = now;
+}

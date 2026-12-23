@@ -6,6 +6,7 @@
 #include "ef_guest_memory.h"
 
 #include <math.h>
+#include "ef_mem.h"
 
 static int16_t high_word(int32_t packed)
 {
@@ -109,4 +110,16 @@ double indexed_object_distance(int16_t a, int16_t b)
     }
     return sqrt((double)((long double)diff[0] * diff[0] +
                          (long double)diff[1] * diff[1]));
+}
+
+/* 0x1e1c0, 68 bytes. Is the point inside the 16-bit box at box? */
+uint32_t point_in_box_1e1c0(ef_addr32 box, int32_t x, int32_t y, int32_t z)
+{
+    if (x < EF_S16(box) || x > EF_S16(box + 6u))
+        return 0;
+    if (y < EF_S16(box + 2u) || y > EF_S16(box + 8u))
+        return 0;
+    if (z < EF_S16(box + 4u) || z > EF_S16(box + 0xau))
+        return 0;
+    return 1;
 }

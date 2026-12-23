@@ -412,3 +412,22 @@ void run_world_map_page(void)
     apply_palette_d663c(ef_guest_address(g_frame_palette));
     g_alternate_palette_active = 0;
 }
+
+/* 0x2f740, 160 bytes. Draw every marker of the 16-byte table that is in range. */
+void draw_markers_2f740(void)
+{
+    int16_t i;
+
+    if ((uint16_t)g_mission_shape_count == 0)
+        return;
+    for (i = 0; i < g_mission_shape_count; i++) {
+        ef_addr32 record = 0x0019bc10u + (uint32_t)((int32_t)i * 16);
+        int32_t dx = (int32_t)((uint32_t)g_player_y - EF_U32(record + 8u)) >> 16;
+        int32_t dy = (int32_t)((uint32_t)g_player_x - EF_U32(record)) >> 16;
+
+        if ((int32_t)length_2d_decb0(dy, dx) >= 0xc350)
+            continue;
+        set_record_words((int16_t)EF_U16(record + 0xeu), 0, (int16_t)EF_U16(record + 0xcu), 0);
+        guest_fn_9e0c4((int16_t)EF_U16(record + 0xeu), EF_U32(record), EF_U32(record + 4u), EF_U32(record + 8u));
+    }
+}

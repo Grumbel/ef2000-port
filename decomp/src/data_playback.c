@@ -148,3 +148,14 @@ uint32_t pump_records_eab44(void)
     seek_context_9cee8(g_data_playback_rewind_position - pos, ctx);
     return 0u;
 }
+
+/* 0xeae10, 54 bytes. Release the pending handle and the status message. */
+void release_pending_handle_eae10(void)
+{
+    if (g_data_playback_fade_applied != 0)
+        guest_fn_de648_w(0x00425c8cu);
+    if (g_data_playback_file_context != 0xffffffffu) {
+        guest_fn_9ce84(g_data_playback_file_context);
+        g_data_playback_file_context = 0xffffffffu;
+    }
+}

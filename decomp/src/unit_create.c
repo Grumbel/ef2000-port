@@ -181,3 +181,17 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
         EF_U32(unit + 0x230u) = select_slot_8c930(EF_S16(unit + UNIT_PAGE));
     }
 }
+
+/* 0x8c930, 52 bytes. Select the page slot for a page id, or 0 when the page table lacks it. */
+uint32_t select_slot_8c930(int16_t page_id)
+{
+    uint32_t table = guest_fn_a1a40_key(0x0018a8dcu);
+    uint32_t entry;
+
+    if (table == 0)
+        return 0;
+    entry = find_page_pair_a1a90(page_id, (int32_t)table);
+    if (entry == 0)
+        return 0;
+    return select_page_slot_a0de0(page_id, (int16_t)EF_U16(entry));
+}

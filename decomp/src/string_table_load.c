@@ -66,3 +66,40 @@ void load_string_table_9d990(void)
     }
     g_quoted_string_table = table;
 }
+
+/* 0x8fe58, 135 bytes. Load the table resource and index its 50 records. */
+void load_record_table_8fe58(void)
+{
+    uint8_t path[0x78];
+    ef_addr32 buf = ef_guest_address(path);
+    ef_addr32 block;
+    ef_addr32 cursor;
+    int16_t i = 0;
+
+    clear_blocks_8fe30();
+    build_path_8fd70(buf, 0x0012db7cu, 0x0018aa98u, 0x0018aa98u);
+    {
+        int16_t size = (int16_t)guest_callptr_eax_ret_x(
+            g_resource_size_hook, buf);
+        if (size == 0)
+            return;
+        block = arena_take_e29e8((uint32_t)(int32_t)size);
+    }
+    if (block == 0)
+        return;
+    if ((uint8_t)guest_callptr_eaxedx_ret_x(
+            g_resource_load_hook, buf, block) == 0)
+        return;
+    EF_U16(0x00211ac8u) = EF_U16(block);
+    EF_U16(0x00211acau) = EF_U16(block + 2u);
+    cursor = block + 4u;
+    while (i < 0x32) {
+        uint16_t size = (uint16_t)record_type_size_8fdb8(cursor);
+
+        if (size == 0)
+            return;
+        EF_U32(0x00211a00u + (uint32_t)((int32_t)i * 4)) = cursor;
+        i++;
+        cursor += (uint32_t)(int32_t)(int16_t)size;
+    }
+}

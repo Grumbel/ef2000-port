@@ -837,7 +837,7 @@ addr	size	type	name	evidence	notes
 0x0019724a	2	int16_t	g_info_heading	0x6460 sets from 0x66fc	displayed heading
 0x0019724c	2	uint16_t	g_info_waypoint_num	0x6460 sets and checks 0xff	display_wp_num of avionics.c GetStandardInfo
 0x0019724e	2	int16_t	g_info_percent	0x6460 sets; cleared by other setup code	percentage readout 0..100 from g_engine_power
-0x00197250	2	uint16_t	g_watched_side	0x6460 sets; game_helpers39 compares to owner+0x15	side of the watched unit's group, 0xffff for none
+0x00197250	2	uint16_t	g_watched_side	0x6460 sets; target_select compares to owner+0x15	side of the watched unit's group, 0xffff for none
 0x00197255	1	uint8_t	g_info_radar_altitude	0x6460 sets	1 when g_info_altitude is above ground, 0 barometric
 0x001a6d1e	1	uint8_t	g_info_cockpit_mode	0x6460 compares and copies	last g_cockpit_mode seen by 0x6460
 0x0012814c	1	uint8_t	g_cockpit_mode	0x6460 reads; set to 3/4 elsewhere	cockpit mode; entering 3 adjusts runtime slots

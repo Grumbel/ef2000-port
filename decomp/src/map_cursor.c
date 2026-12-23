@@ -323,3 +323,17 @@ void rebuild_tactical_screen_69fac(void)
 	if (g_sim_session_active != 0u)
 		copy_table_689f0();
 }
+
+/* 0x4d1ec, 94 bytes. Blit the cursor image for the current screen (when the page matches key). */
+void blit_cursor_4d1ec(int32_t x, int32_t y, uint32_t key)
+{
+    if (g_planner_mode == 0 || key != g_planner_airbase_node)
+        return;
+    {
+        int32_t row = (int16_t)EF_U16(0x001346cfu);
+        int32_t column = (int16_t)EF_U16(0x001346cdu);
+        uint32_t source = g_map_sprite_sheet + (uint32_t)(column + row * 640);
+
+        guest_fn_ca620((int32_t)source, (int16_t)(x - 0x16), (int16_t)(y - 0x15), 0x2c, 0x2a, 0x280);
+    }
+}

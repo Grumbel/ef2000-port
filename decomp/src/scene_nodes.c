@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
+#include "ef_mem.h"
 
 static int16_t high_word(int32_t packed)
 {
@@ -120,4 +121,90 @@ ef_addr32 next_scene_node_with_active_children(ef_addr32 node)
         current = scene_node(current)->next;
     }
     return 0;
+}
+
+/* 0x8ff48, 159 bytes. Create an effect record, link it at the head of the list and number it. */
+uint16_t create_effect_record_8ff48(void)
+{
+    ef_addr32 record = guest_callptr_eax_ret_x(g_allocation_callback, 0x60u);
+    ef_addr32 head;
+    int32_t index;
+
+    EF_U32(record + 0x4cu) = 0;
+    head = g_scene_head;
+    EF_U16(record + 0x1au) = 1;
+    EF_U32(record + 0x50u) = head;
+    if (head != 0)
+        EF_U32(head + 0x4cu) = record;
+    g_scene_head = record;
+    if ((int16_t)g_next_scene_node > 0x3770)
+        ui_report_missing_record(0x0018aa9cu);
+    index = (int16_t)g_next_scene_node;
+    EF_U32(g_scene_node_table + (uint32_t)(index * 4) - 4u) = record;
+    EF_U16(record + 0x18u) = 0;
+    EF_U16(record + 0x16u) = (uint16_t)(g_next_scene_node + 0x2000u);
+    g_scene_node_count = (uint16_t)((uint16_t)g_scene_node_count + 1u);
+    g_next_scene_node = (uint16_t)(g_next_scene_node + 1u);
+    return EF_U16(record + 0x16u);
+}
+
+/* 0x90378, 189 bytes. Drop an object near the camera onto the terrain and register its move. */
+void drop_object_near_camera_90378(ef_addr32 object)
+{
+    int32_t x = EF_S32(object) >> 8;
+    int32_t z;
+    int32_t metric;
+
+    if (abs_a28f2(x - (int32_t)g_camera_ground_position[0]) >= 0x4000)
+        return;
+    if (abs_a28f2((EF_S32(object + 4u) >> 8) - g_camera_height) >= 0x4000)
+        return;
+    z = EF_S32(object + 8u) >> 8;
+    if (abs_a28f2(z - (int32_t)g_camera_ground_position[1]) >= 0x4000)
+        return;
+    metric = evaluate_scene_metric(0, (ef_addr32)x, (ef_addr32)z) << 8;
+    EF_S32(object + 4u) = metric;
+    /* ORIGINAL BUG: the height is stored and then immediately overwritten with its negation. */
+    EF_S32(object + 4u) = -metric;
+    set_record_words((int32_t)EF_U32(object + 0x1eu) >> 16, (uint32_t)((int32_t)EF_U32(object + 0xau) >> 16),
+                   (int32_t)EF_U32(object + 0xcu) >> 16, (uint32_t)((int32_t)EF_U32(object + 0xeu) >> 16));
+    if ((scene_gate_allows(EF_S32(object + 4u)) & 0xffu) != 0)
+        guest_fn_9e0c4((int32_t)EF_U32(object + 0x1eu) >> 16, EF_U32(object) << 8, EF_U32(object + 4u) << 8,
+                       EF_U32(object + 8u) << 8);
+}
+
+/* 0x90880, 161 bytes. Keep the nearest candidate in an object's +0x1c link (Chebyshev-like distance). */
+void update_nearest_link_90880(ef_addr32 object, ef_addr32 candidate)
+{
+    int32_t dx;
+    int32_t dz;
+    int32_t distance;
+    ef_addr32 current;
+
+    if (scene_node_is_registered(object) == 0)
+        return;
+    if (candidate == EF_U32(object + 0x1cu))
+        return;
+    dx = (int32_t)abs_cf94a((int32_t)(EF_U32(candidate) - EF_U32(object)));
+    dz = (int32_t)abs_cf94a((int32_t)(EF_U32(candidate + 8u) - EF_U32(object + 8u)));
+    if (dx > dz)
+        distance = (int32_t)abs_cf94a((int32_t)(EF_U32(candidate) - EF_U32(object)));
+    else
+        distance = (int32_t)abs_cf94a((int32_t)(EF_U32(candidate + 8u) - EF_U32(object + 8u)));
+    if (distance > 0x30d400)
+        return;
+    current = EF_U32(object + 0x1cu);
+    if (current != 0) {
+        int32_t cx = (int32_t)abs_cf94a((int32_t)(EF_U32(current) - EF_U32(object)));
+        int32_t cz = (int32_t)abs_cf94a((int32_t)(EF_U32(current + 8u) - EF_U32(object + 8u)));
+        int32_t current_distance;
+
+        if (cx > cz)
+            current_distance = (int32_t)abs_cf94a((int32_t)(EF_U32(current) - EF_U32(object)));
+        else
+            current_distance = (int32_t)abs_cf94a((int32_t)(EF_U32(current + 8u) - EF_U32(object + 8u)));
+        if (current_distance < distance)
+            return;
+    }
+    EF_U32(object + 0x1cu) = candidate;
 }

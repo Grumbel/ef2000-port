@@ -205,3 +205,38 @@ void update_unit_frame_8d59c(int16_t index)
 		toggle_flag_8daa0(index);
 	store_runtime_control_word(PHASE_DONE);
 }
+
+/* 0x8bb50, 288 bytes. Per-frame selection refresh; mirrors the saved camera into the unit table. */
+void refresh_selection_frame_8bb50(void)
+{
+    copy_selected_object();
+    run_grid_unit_passes_8dd48();
+    guest_fn_90828_w();
+    if ((uint16_t)g_takeover_pending != 0) {
+        if (g_network_players_ready == g_network_player_count || g_local_player == 0)
+            take_control_8f644(g_takeover_object);
+    }
+    if (g_network_game != 0) {
+        uint8_t i = g_local_player;
+        uint32_t base = (uint32_t)i * 27u + 0x001a5c33u;
+        double *position = ef_guest_memory_ptr(base);
+
+        position[0] = g_player_position[0];
+        position[1] = g_player_position[1];
+        position[2] = g_player_position[2];
+        if (i == 0 && g_network_players_ready < g_network_player_count)
+            guest_fn_7eccc_w();
+        if (g_message_filter != 0 && g_local_player == 0) {
+            guest_fn_7e8c0_w(0x7080u);
+            g_message_filter = 0;
+        }
+        if (g_round_finish_pending != 0) {
+            guest_fn_7e7e0_w(0, 0);
+            g_message_filter = 0;
+        }
+    }
+    if (g_network_game == 0 && g_message_filter != 0) {
+        guest_fn_7e8c0_w(0x7080u);
+        g_message_filter = 0;
+    }
+}

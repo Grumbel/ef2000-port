@@ -86,3 +86,15 @@ void refuel_from_tanker_725dc(int16_t object)
     g_player_roll_angle = EF_F64(aircraft + OBJ_ANGLES + 16u);
     publish_view_799d4();
 }
+
+/* 0x8d554, 70 bytes. */
+void maybe_retarget_8d554(int16_t unit_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
+
+    if (unit == 0 || EF_U8(unit + 0x16cu) != 0xe)
+        return;
+    if (EF_U16(unit + 0x18u) != (uint16_t)g_local_player && EF_S16(unit + 0x18u) != 0xff)
+        return;
+    refuel_from_tanker_725dc(unit_id);
+}

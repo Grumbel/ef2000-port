@@ -466,3 +466,21 @@ void load_record_a1ec8(void)
 	p = g_active_page_point_data;
 	read_checked_a1afc(g_active_page_record_data + 0xbu + (uint32_t)EF_U8(p + 1u) * 0x1du, EF_U8(p));
 }
+
+/* 0xcfa24, 103 bytes. Return the first of count 0x4a-byte entries whose bounding box contains (x,y) and which passes the cf960 test, else 0. */
+ef_addr32 find_entry_at_point_cfa24(uint32_t count, ef_addr32 base, int32_t x, int32_t y)
+{
+    ef_addr32 e = base;
+
+    if (count == 0)
+        return 0;
+    do {
+        if (x >= (EF_S32(e + 0x10u) >> 16) && x <= (EF_S32(e + 0x12u) >> 16)
+            && y >= (EF_S32(e + 0x14u) >> 16) && y <= (EF_S32(e + 0x16u) >> 16)
+            && guest_fn_cf960_x(e + 0x1eu, x, y) != 0)
+            return e;
+        e += 0x4au;
+        count--;
+    } while (count != 0);
+    return 0;
+}

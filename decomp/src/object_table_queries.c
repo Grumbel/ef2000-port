@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
+#include "ef_mem.h"
 
 /* 0x8c09c, size 0x20, five caller functions. Test whether the object
  * at EAX is the entry returned for its +0x14 signed high-word index. */
@@ -20,4 +21,16 @@ uint8_t indexed_object_is_canonical(ef_addr32 object)
 ef_addr32 indexed_object_direct_slot(int16_t slot)
 {
     return g_indexed_object_table[slot];
+}
+
+/* 0x8c064, 55 bytes. Is value present in the 0x898-entry table at 0x20f550? */
+uint8_t table_contains_8c064(uint32_t value)
+{
+    int16_t i;
+
+    for (i = 0; i < 0x898; i++) {
+        if (EF_U32(0x0020f550u + (uint32_t)((int32_t)i * 4)) == value)
+            return 1;
+    }
+    return 0;
 }

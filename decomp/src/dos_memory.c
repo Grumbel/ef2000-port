@@ -185,3 +185,21 @@ uint32_t dpmi_present_11cda5(void)
 	}
 	return EF_U32(0x17e5fcu);
 }
+
+/* 0x9bfe3, 65 bytes. Add an offset to a segment:offset pair, renormalising so the offset stays in 0..0xffff. */
+uint32_t add_far_offset_9bfe3(uint32_t far_ptr, int32_t delta)
+{
+    uint32_t seg = far_ptr >> 16;
+    int32_t off = (int32_t)((far_ptr & 0xffffu) + (uint32_t)delta);
+
+    /* ORIGINAL BUG: the unsigned test also loops for negative offsets, so a negative delta walks the offset down through the 32-bit wrap. */
+    while ((uint32_t)off > 0xffffu) {
+        seg++;
+        off -= 16;
+    }
+    while (off < 0) {
+        seg--;
+        off += 16;
+    }
+    return (seg << 16) | (uint32_t)off;
+}

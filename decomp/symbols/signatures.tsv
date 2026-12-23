@@ -328,7 +328,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000b69e4	build_awacs_routes_b69e4	EAX:ef_addr32,EDX:ef_addr32,BX:uint16_t,CX:int16_t		esi,edi,ebp	0	Pushes ESI, EDI and EBP; EBX, ECX and EDX are clobbered.
 0x000bc610	run_node_passes_bc610	AX:int16_t,EDX:ef_addr32,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t	AX:uint16_t	esi,edi,ebp	20	0xbc610..0xbc7ea; caller 0xb15c0 stores AX
 0x000bdeec	fill_matches_bdeec	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CL:uint8_t	AL:uint8_t	ecx,esi,edi,ebp	0	Source, destination record, target list head, fallback result; caller 0xbe480
-0x000be59c	create_request_mission_be59c	EAX:ef_addr32,EDX:uint32_t,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t,[ESP+32]:uint32_t,[ESP+36]:uint32_t,[ESP+40]:uint32_t,[ESP+44]:uint32_t	AX:uint16_t	esi,edi,ebp	44	Original 0xbe59c (477 bytes): request template EAX, EDX, escort EBX, owner ECX, 11 stack args, ret 0x2c; AX = id or id + 1; callers 0xbfa58 and three request helpers in game_helpers130.c
+0x000be59c	create_request_mission_be59c	EAX:ef_addr32,EDX:uint32_t,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t,[ESP+32]:uint32_t,[ESP+36]:uint32_t,[ESP+40]:uint32_t,[ESP+44]:uint32_t	AX:uint16_t	esi,edi,ebp	44	Original 0xbe59c (477 bytes): request template EAX, EDX, escort EBX, owner ECX, 11 stack args, ret 0x2c; AX = id or id + 1; callers 0xbfa58 and three request helpers in group_node_requests.c
 0x000c1210	create_group_requests_c1210	AX:int16_t,DL:uint8_t,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t	AX:uint16_t	esi,edi,ebp	24	Value, group index, record list, list, six stack arguments; caller 0xc1034
 0x000c9fc4	present_frame_c9fc4			ebx,ecx,edx,esi,edi,ebp	0	No arguments; callers 0xca17c, campaign callbacks
 0x000d0278	hit_tile_shape_d0278	AX:int16_t,EDX:int32_t,EBX:int32_t,ECX:int32_t	EAX:uint32_t	esi,edi,ebp	0	Tile shape, tile origin X, Y, Z; callers 0x7af60, 0x7b3fc
@@ -4215,7 +4215,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x001098f0	total_forces_1098f0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x001098f0 (340 bytes); force and moment totals
 0x0006f504	fly_to_target_waypoint_6f504			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006f504 (344 bytes); target flight waypoint step
 0x00088134	check_object_contact_88134	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00088134 (344 bytes); object contact checks; caller 0x8846c object ring step
-0x0006e1c4	formation_offset_6e1c4	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006e1c4 (348 bytes); formation station error; callers link_point.c, game_helpers80.c
+0x0006e1c4	formation_offset_6e1c4	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006e1c4 (348 bytes); formation station error; callers link_point.c, formation_offset.c
 0x000b513c	fill_group_slot_b513c	EAX:ef_addr32,DX:int16_t,EBX:ef_addr32,ECX:ef_addr32		esi,edi,ebp	0	Original 0x000b513c (358 bytes); group slot fill
 0x000a5070	limit_widget_size_a5070	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a5070 (361 bytes); widget size limits
 0x00109ec0	derive_geometry_records_109ec0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00109ec0 (365 bytes); geometry records
@@ -4226,7 +4226,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000cbff0	update_group_weights_cbff0	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original 0x000cbff0 (370 bytes); group weights
 0x0005375c	integrate_drift_5375c			ebx,ecx,edx,esi,edi,ebp	0	0x5375c..0x538e0; EAX clobbered; reads globals only
 0x0004c900	pick_marker_4c900	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	0x4c900..0x4ca8c; EAX/EDX clobbered; caller 0x4bc80
-0x0007f850	update_rolling_sound_7f850	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	0x7f850..0x7f9e0; EAX clobbered; caller 0x7f9e4 region (game_helpers70.c)
+0x0007f850	update_rolling_sound_7f850	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	0x7f850..0x7f9e0; EAX clobbered; caller 0x7f9e4 region (rolling_sound.c)
 0x00031818	place_midpoint_camera_31818			ebx,ecx,edx,esi,edi,ebp	0	0x31818..0x319a9; EAX clobbered; reads globals only
 0x00085604	check_row_target_85604	EAX:uint32_t,[ESP+4]:double_lo,[ESP+8]:double_hi		ebx,ecx,edx,esi,edi,ebp	8	0x85604..0x8579b; double scale on the stack, ret 8; EAX clobbered
 0x000ca620	draw_scaled_sprite_ca620	EAX:ef_addr32,DX:int16_t,BX:int16_t,CX:int16_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t	CX:uint16_t	esi,edi,ebp	8	original ASM; ret 8; CX leak read by 0x4d24c caller
@@ -4269,7 +4269,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ebea3	round_at_decimal_exponent	EAX:int32_t,[ESP+4]:double_lo,[ESP+8]:double_hi,[ESP+12]:int32_t,[ESP+16]:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	16	Scale result in ST0 rounded to binary64; callers 0x12066e and 0x1206b0 test EAX.
 0x00003ea8	draw_aid_filter_banner_3ea8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00003ea8 (360 bytes); pushes EBX/ECX/EDX/ESI, clobbers EAX; reads no registers; caller 3b58@3b5d calls it without arguments; docs/compiler-abi.md
 0x00019a80	run_flight_menu_19a80			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019a80 (312 bytes); pushes EDX, clobbers EAX; reads no registers; callers 11820@11cee, 8d829 and the menu table at 1a911; docs/compiler-abi.md
-0x0008f22c	update_station_part_8f22c	AX:int16_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	Original 0x0008f22c (341 bytes); pushes EBX/ECX/ESI/EDI, clobbers EAX and EDX (left holding the object or a page value); callers 16c7c, 56f30, 86110 and the store-expiry loop in game_helpers41; docs/compiler-abi.md
+0x0008f22c	update_station_part_8f22c	AX:int16_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	Original 0x0008f22c (341 bytes); pushes EBX/ECX/ESI/EDI, clobbers EAX and EDX (left holding the object or a page value); callers 16c7c, 56f30, 86110 and the store-expiry loop in weapon_charges.c; docs/compiler-abi.md
 0x0006f15c	run_air_combat_6f15c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006f15c (349 bytes); pushes EDX, clobbers EAX; reads no registers; caller player_state.c (0x6c8e0 state switch); docs/compiler-abi.md
 0x0008ac64	tfx2_weapon_type_8ac64	EAX:int32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008ac64 (370 bytes); returns the TFX2 weapon number zero-extended in EAX; error paths call the cdecl error hook 0x132a74; callers 69d10 and two helpers
 0x000cb800	mark_side_nodes_cb800	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:int32_t		esi,edi,ebp	4	Original 0x000cb800 (385 bytes); clobbers EAX, EBX, ECX and EDX; callee pops the record count; caller b0f5c@b1386; docs/compiler-abi.md

@@ -160,3 +160,11 @@ void draw_cockpit_moving_map(int16_t index)
                                    ef_guest_address(position_label));
     label_box_5fc80(index);
 }
+
+/* 0x1f0c8, 52 bytes. */
+void load_resource_1f0c8(void)
+{
+    g_cockpit_map_texture = 0;
+    if (EF_U8(0x00425c6du) != 0)
+        g_cockpit_map_texture = alloc_picture_c3670(0x00425c6du, 0, 0, 0x200, 0x190);
+}

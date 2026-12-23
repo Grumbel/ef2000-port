@@ -115,3 +115,39 @@ void move_campaign_units(void)
         g_table_slot_count <= g_step_next_table && g_tracked_pair_count <= g_step_next_pair)
         finish_campaign_minute();
 }
+
+/* 0x42e8c, 238 bytes. Switch the panel pages or finish the pending camera move. */
+void update_panel_pages_42e8c(void)
+{
+    if (g_campaign_goal_one != 0) {
+        guest_fn_a4c84_w();
+        guest_fn_cbc9b_w(0x00184534u);
+        guest_fn_ac7a8_w(0x00184540u);
+        return;
+    }
+    if (g_campaign_goal_two != 0) {
+        guest_fn_a4c84_w();
+        guest_fn_cbc9b_w(0x00184534u);
+        guest_fn_ac7a8_w(0x00184548u);
+        return;
+    }
+    if (g_campaign_step_state == 0)
+        return;
+    if (g_flightinfo_toggle == 0) {
+        guest_callptr0_x(EF_U32(0x00126620u + (uint32_t)g_campaign_step_state * 4u));
+        if (g_selected_flight != -1)
+            show_flight_info_421c0();
+    }
+    if ((uint16_t)g_campaign_hour == (uint16_t)g_flight_window_x && (uint16_t)g_campaign_minute == (uint16_t)g_flight_window_y) {
+        g_selected_flight = 0xffff;
+        guest_fn_aca88_w();
+        apply_a4b80_a4db0(0x00184550u);
+        apply_a4b80_a4db0(0x001844a4u);
+        g_campaign_step_state = 0;
+        guest_fn_d290_w();
+        return_to_campaign_ba5c();
+        guest_fn_a6018_w(0x001843f0u);
+        guest_fn_aca94_w();
+        guest_fn_a4d90_w(0x00184558u);
+    }
+}

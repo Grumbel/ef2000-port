@@ -162,3 +162,59 @@ void execute_script_branch_a9130(ef_addr32 record)
         take_script_branch(record, 1u);
     set_black_palette_d65e8();
 }
+
+/* 0xa905c, 122 bytes. Latch the target of an incoming order message. */
+void latch_order_target_a905c(ef_addr32 message)
+{
+    uint8_t kind;
+    uint8_t sub;
+
+    if (g_parser_state_1371ff != 0) {
+        g_parser_state_137200 = 1;
+        return;
+    }
+    if (EF_U8(0x001371ecu) == 0)
+        return;
+    kind = EF_U8(message);
+    if (kind == 1 || kind != 0)
+        return;
+    sub = EF_U8(message + 1u);
+    if (sub == 0) {
+        g_parser_saved_order_target = EF_U16(message + 2u);
+        EF_U8(0x001371f0u) = 1;
+        return;
+    }
+    if (sub == 1) {
+        EF_U8(0x001371f0u) = kind;
+        g_parser_saved_order_target = 0xffffu;
+    }
+}
+
+/* 0xab0dc, 149 bytes. Visit every kind-0xe node of every group and notify its three links. */
+void notify_group_links_ab0dc(uint32_t target)
+{
+    ef_addr32 group = g_parser_group_head;
+    int16_t group_index = 0;
+
+    while ((int32_t)group_index < (int32_t)g_parser_group_count) {
+        ef_addr32 node = EF_U32(group + 8u);
+        int16_t i = 0;
+
+        while ((int32_t)i < (int32_t)EF_U16(group + 0xcu)) {
+            if (EF_U8(node) == 0x0e) {
+                ef_addr32 info = EF_U32(node + 9u);
+
+                guest_fn_ab0b0(target, EF_U32(info + 0x1eu));
+                if (EF_U32(info + 0x22u) != 0)
+                    guest_fn_ab0b0(target, EF_U32(info + 0x22u));
+                if (EF_U32(info + 0x26u) != 0)
+                    guest_fn_ab0b0(target, EF_U32(info + 0x26u));
+            }
+            i++;
+            node = EF_U32(node + 1u);
+        }
+        group_index++;
+        group = EF_U32(group);
+    }
+    guest_fn_ab060(target);
+}

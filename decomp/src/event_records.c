@@ -150,3 +150,26 @@ uint32_t spawn_event_record_befb8(uint32_t a, uint32_t b, uint32_t c, uint32_t d
 	guest_fn_bc570_x(rec, a, b);
 	return s9 + 1u;
 }
+
+/* 0xa9a8, 67 bytes. Smaller of (table byte + 1) and (random % 3 + 2). */
+int32_t pick_count_a9a8(void)
+{
+    int32_t limit = (int32_t)(half_word_9c960() & 0xffffu) % 3 + 2;
+    int32_t entry = (int32_t)EF_U8(0x001264e7u + (uint32_t)g_combat_skill_level * 5u) + 1;
+
+    return entry < limit ? entry : limit;
+}
+
+/* 0xab2c, 72 bytes. Random value in [a - b, a + b], clamped to 10..0x186. */
+uint32_t random_clamped_ab2c(int16_t center, int16_t spread)
+{
+    int32_t modulus = (int32_t)spread * 2 + 1;
+    int32_t random = (int32_t)(half_word_9c960() & 0xffffu);
+    int32_t value = random % modulus + (int32_t)center - (int32_t)spread;
+
+    if ((int16_t)value > 0x18f)
+        return 0x186;
+    if ((int16_t)value < 0)
+        return 0xa;
+    return (uint32_t)value;
+}

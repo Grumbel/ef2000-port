@@ -276,3 +276,22 @@ void draw_mode_dispatch_a8660(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t
         draw_text_by_font_a8578((uint32_t)(int32_t)(int16_t)x, (uint32_t)(int32_t)(int16_t)ebx, col, eax);
     }
 }
+
+/* 0x1f8c4, 75 bytes. Pop the head of the queue at 0x19b0d0. */
+uint32_t queue_pop_1f8c4(void)
+{
+    int16_t count = (int16_t)g_scroll_text_queue_count;
+    uint32_t head = 0;
+    int16_t i;
+
+    if (count == 0) {
+        g_scroll_text_queue_count = 0;
+        return 0;
+    }
+    head = EF_U32(0x0019b0d0u);
+    g_scroll_last_text = head;
+    for (i = 0; i < count; i++)
+        EF_U32(0x0019b0d0u + (uint32_t)((int32_t)i * 4)) = EF_U32(0x0019b0d4u + (uint32_t)((int32_t)i * 4));
+    g_scroll_text_queue_count = (uint16_t)(count - 1);
+    return head;
+}

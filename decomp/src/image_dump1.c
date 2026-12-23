@@ -143,3 +143,44 @@ void write_log_d1c54(ef_addr32 name, ef_addr32 src, int32_t mode)
     finish_log_d1bec();
     call_a7990_420944();
 }
+
+/* 0xd1860, 52 bytes. Write a 16-bit word to the log in big-endian byte order. */
+void write_log_word_swapped_d1860(uint16_t value)
+{
+    uint8_t buf[2];
+
+    buf[0] = (uint8_t)(value >> 8);
+    buf[1] = (uint8_t)value;
+    write_log_d16d0((uint32_t)(uintptr_t)buf, 2);
+}
+
+/* 0xd1894, 142 bytes. Log a 256-entry palette: header text, dword 0x300, then three values per entry (a fixed 10/20/30 when mode == 2, otherwise bytes from the source, shifted left 2 when scale is non-zero). */
+void log_palette_d1894(ef_addr32 source, int16_t mode)
+{
+    int16_t i;
+    int32_t scale = (int32_t)mode;
+    int32_t r, g, b;
+
+    call_d16d0_d16fc(0x0018f6ecu);
+    write_log_dword_swapped_d170c(0x300u);
+    for (i = 0; i < 0x100; i++) {
+        if (mode == 2) {
+            r = 10;
+            g = 20;
+            b = 30;
+        } else {
+            r = EF_U8(source);
+            g = EF_U8(source + 1u);
+            b = EF_U8(source + 2u);
+            source += 3u;
+        }
+        if ((int16_t)scale != 0) {
+            r <<= 2;
+            g <<= 2;
+            b <<= 2;
+        }
+        log_value_d175c((uint32_t)(int32_t)(int16_t)r);
+        log_value_d175c((uint32_t)(int32_t)(int16_t)g);
+        log_value_d175c((uint32_t)(int32_t)(int16_t)b);
+    }
+}

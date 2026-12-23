@@ -1,0 +1,327 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+/* Commands to flights, their wingmen and linked units. */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+
+/* 0x7ae4, 81 bytes. Forward a command for a unit; kind 10 uses 0xff in place of its byte. */
+void send_unit_command_7ae4(int16_t unit_id, uint8_t a, uint8_t b, uint8_t kind)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
+    uint32_t extra;
+
+    if (unit == 0)
+        return;
+    if ((uint32_t)kind == 0xa)
+        extra = 0xff;
+    else
+        extra = EF_U8(unit + 0x20bu);
+    assign_roster_slot_740e4((int32_t)unit_id, a, b, kind, extra);
+    transition_indexed_object_state((int32_t)unit_id, 0xb);
+}
+
+/* 0x8f9c, 69 bytes. Run 46254 for each of the seven word slots of a unit. */
+void run_unit_slots_8f9c(int16_t unit_id)
+{
+    uint32_t i;
+
+    for (i = 0; i < 7; i++)
+        dispatch_unit_event_46254(0x899, EF_FLIGHT_GROUP(unit_id)->units[i], 0x4f, 0, 0, 0);
+}
+
+/* 0x2af78, 81 bytes. Sum the weights of the six linked units of an owner. */
+uint32_t sum_owner_weights_2af78(int16_t owner, uint8_t filter)
+{
+    uint32_t total = 0;
+    int16_t i;
+
+    for (i = 0; i < 6; i++) {
+        ef_flight_group *record = EF_FLIGHT_GROUP(owner);
+        int16_t id = record->units[i];
+
+        total += sum_slot_weights_755c8(id, filter);
+    }
+    return total;
+}
+
+/* Indexed by the command byte. Only modes 1..4 and 14 are looked up;
+ * mode 14 sends command 0x0f. */
+static const uint8_t strike_kind_by_mode[15] = {
+    0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0f
+};
+
+/* 0x2b1f4, 443 bytes. Apply a strike-group command (DL) to grid cell AX.
+ * Modes 0, 10 and 12 only record the mode. Modes 1..4 and 14 send a fixed
+ * command id (14 sends 0x0f) to the object named by the high word at +0x4e;
+ * mode 4 also sets byte +0x48 to 3. Mode 5 does the same and then, when the
+ * pointer at +0xb5 is set, turns that pair into a bearing (plus pi) stored
+ * on the owner; a null pointer reports the missing-target message. Mode 6
+ * returns immediately when the high word at +0xb7 is 0xff, and otherwise
+ * marks +0xbb and stores the bearing of that index. Every other mode sends
+ * the mode byte itself. The mode byte at +0x1a is written on every path
+ * except that early return. */
+#pragma aux set_grid_link_state modify exact [eax edx gs]
+void set_grid_link_state(int16_t cell, int16_t mode_word)
+{
+    uint8_t mode = (uint8_t)mode_word;
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    int16_t peer;
+    int32_t link;
+    union { double value; uint32_t word[2]; } bits;
+    uint8_t unpacked[0x18];
+
+    detach_grid_link_on_mode_change(cell, mode);
+    row = EF_FLIGHT_GROUP(cell);
+    if (mode > 14u) {
+        peer = row->units[0];
+        command_unit_and_peers_2b444(peer, mode);
+    } else if (mode == 1u || mode == 2u || mode == 3u || mode == 4u || mode == 14u) {
+        peer = row->units[0];
+        command_unit_and_peers_2b444(peer, strike_kind_by_mode[mode]);
+        if (mode == 4u) {
+            row = EF_FLIGHT_GROUP(cell);
+            row->search_timer = 3;
+        }
+    } else if (mode == 5u) {
+        peer = row->units[0];
+        command_unit_and_peers_2b444(peer, 5);
+        row = EF_FLIGHT_GROUP(cell);
+        link = (int32_t)row->target_points;
+        if (link == 0) {
+            guest_fatal_arg(0x001824e4u, (uint32_t)(int32_t)cell);
+        } else {
+            unpack_pair_2aa08(ef_guest_address(unpacked), ef_guest_address(link));
+            bits.value = wrap_angle_b42f0(grid_distance_to_point(ef_guest_address(unpacked), cell)
+                                          + 3.1415926536);
+            set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
+        }
+    } else if (mode == 6u) {
+        link = row->target;
+        if (link == 0xff)
+            return;
+        row->target_kind = EF_TARGET_SITE;
+        peer = row->units[0];
+        command_unit_and_peers_2b444(peer, 6);
+        row = EF_FLIGHT_GROUP(cell);
+        link = row->target;
+        bits.value = wrap_angle_b42f0(report_point_offset_37c0c(ef_guest_address(row->position),
+                                                                (int16_t)link));
+        set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
+    } else if (mode != 0u && mode != 10u && mode != 12u) {
+        peer = row->units[0];
+        command_unit_and_peers_2b444(peer, mode);
+    }
+    row = EF_FLIGHT_GROUP(cell);
+    row->mode = mode;
+}
+
+/* 0x2b3b0, 147 bytes. Send a command to each of the owner's seven linked units that accept it. */
+void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
+{
+    int16_t i;
+
+    for (i = 0; i < 7; i++) {
+        ef_flight_group *record = EF_FLIGHT_GROUP(owner);
+        int16_t id = record->units[i];
+        ef_addr32 unit = lookup_filtered_indexed_object((int32_t)id);
+
+        if (unit == 0)
+            continue;
+        if (EF_U8(unit + 0x18du) == 0 || kind == 1 || kind == 7)
+            transition_indexed_object_state((int32_t)id, kind);
+    }
+}
+
+/* 0x2b444, 194 bytes. Send a command to a unit, then pair it with each accepting unit of its owner. */
+void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
+    int16_t i;
+
+    if (unit == 0)
+        return;
+    transition_indexed_object_state((int32_t)unit_id, kind);
+    for (i = 0; i < 7; i++) {
+        ef_flight_group *record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+        int16_t peer_id = record->units[i];
+        ef_addr32 peer = lookup_filtered_indexed_object((int32_t)peer_id);
+
+        if (peer == 0 || peer == unit)
+            continue;
+        if (EF_U8(peer + 0x18du) == 0 || kind == 1 || kind == 7)
+            report_unit_contact_474b8((int32_t)unit_id, (int32_t)peer_id, kind);
+    }
+}
+
+/* 0x2b508, 79 bytes. */
+uint8_t try_assign_2b508(int16_t unit_id)
+{
+    ef_flight_group *unit = EF_FLIGHT_GROUP(unit_id);
+    int16_t result = (int16_t)find_nearest_object_2c454(ef_guest_address(unit->position), unit->side, 5, 1);
+
+    if (result == 0xff)
+        return 0;
+    guest_fn_2b558(unit_id, result);
+    return 1;
+}
+
+/* 0x2bb64, 108 bytes. Find the unit linked to unit_id whose kind is 0xb, or 0xff. */
+uint32_t find_linked_unit_2bb64(int16_t unit_id)
+{
+    ef_addr32 table = g_group_routes;
+    int16_t i;
+
+    for (i = 0; i < 8; i++) {
+        int16_t other = (int16_t)EF_U16(table +
+            (uint32_t)((int32_t)EF_FLIGHT_GROUP(unit_id)->mission_group * 0x11) +
+            (uint32_t)((int32_t)i * 2) + 1u);
+
+        if (other == 0xff || other == unit_id)
+            continue;
+        if (EF_FLIGHT_GROUP(other)->mission == EF_FLIGHT_MISSION_WILD_WEASEL)
+            return (uint16_t)other;
+    }
+    return 0xff;
+}
+
+/* 0x2c17c, 165 bytes. True when an owner has a linked unit whose own link is on another team. */
+uint8_t has_enemy_link_2c17c(int16_t owner)
+{
+    int16_t i = 0;
+
+    for (;;) {
+        ef_flight_group *record = EF_FLIGHT_GROUP(owner);
+        ef_addr32 unit;
+        ef_addr32 target;
+
+        if (!((int32_t)i < (int32_t)record->count))
+            return 0;
+        unit = lookup_filtered_indexed_object((int32_t)record->units[i]);
+        if (unit != 0) {
+            target = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(unit + 0x146u));
+            if (target != 0) {
+                ef_flight_group *unit_owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+                ef_flight_group *target_owner = EF_FLIGHT_GROUP(EF_S16(target + 0x28u));
+
+                if ((uint16_t)unit_owner->side != (uint16_t)target_owner->side &&
+                    (uint16_t)record->target == EF_U16(target + 0x28u))
+                    return 1;
+            }
+        }
+        i++;
+    }
+}
+
+/* 0x2c6dc, 127 bytes. Nonzero (1) when the owner fails the check selected by its record type. */
+uint8_t owner_check_fails_2c6dc(int16_t owner)
+{
+    uint8_t type = EF_FLIGHT_GROUP(owner)->mission;
+
+    if (type == EF_FLIGHT_MISSION_PATROL || type == EF_FLIGHT_MISSION_SCRAMBLE) {
+        if (grid_has_cross_object_relation((int32_t)owner) & 0xffu)
+            return 0;
+    } else if (type == EF_FLIGHT_MISSION_ESCORT) {
+        int16_t mapped = (int16_t)find_grid_neighbor_with_detail((int32_t)owner);
+
+        if (row_has_active_unit_2bfcc((int32_t)mapped) & 0xffu)
+            return 0;
+        if (row_has_active_unit_2bfcc((int32_t)owner) & 0xffu)
+            return 0;
+    } else if (type == EF_FLIGHT_MISSION_HUNT_SUPPORT) {
+        if (has_enemy_link_2c17c((int32_t)owner) & 0xffu)
+            return 0;
+    } else {
+        if (row_has_active_unit_2bfcc((int32_t)owner) & 0xffu)
+            return 0;
+    }
+    return 1;
+}
+
+/* 0x2d894, 54 bytes. Store two words in the owner record and refresh it. */
+void set_owner_pair_2d894(int16_t owner, uint32_t stack_first, uint32_t stack_second)
+{
+    ef_flight_group *record;
+    union { double value; uint32_t word[2]; } heading;
+
+    if ((int32_t)owner == 0xff)
+        return;
+    record = EF_FLIGHT_GROUP(owner);
+    heading.word[0] = stack_first;
+    heading.word[1] = stack_second;
+    record->attack_heading = heading.value;
+    refresh_grid_category((int32_t)owner);
+}
+
+/* 0x38674, 97 bytes. Number of live, non-flagged objects in the ten word slots of entry index. */
+int32_t count_live_38674(int16_t index)
+{
+    ef_addr32 slot;
+    uint32_t count = 0;
+    uint32_t i;
+
+    if (index >= g_map_row_count)
+        return 0;
+    slot = g_ground_sites + (uint32_t)((int32_t)index * 69) + 0x28u;
+    for (i = 0; i < 10; i++, slot += 2u) {
+        uint16_t id = EF_U16(slot);
+        ef_addr32 object;
+
+        if (id == 0)
+            continue;
+        object = guest_lookup_object_8ffe8((int16_t)id);
+        if (object != 0 && (EF_U8(object + 0x30u) & 2u) == 0)
+            count++;
+    }
+    return (int16_t)count;
+}
+
+/* Shared tail of the two link-copy helpers: copy a unit's target link when the teams differ. */
+static void copy_link_if_enemy(ef_addr32 source, ef_addr32 dest, ef_addr32 linked)
+{
+
+    if (linked == 0)
+        return;
+    if ((uint16_t)EF_FLIGHT_GROUP(EF_S16(linked + 0x28u))->side ==
+        (uint16_t)EF_FLIGHT_GROUP(EF_S16(source + 0x28u))->side)
+        return;
+    EF_U16(dest + 0x146u) = EF_U16(source + 0x146u);
+}
+
+/* 0x48798, 175 bytes. Set the target mode and share the link with an enemy-owned linked unit. */
+void share_link_48798(int16_t first, int16_t second, uint8_t mode)
+{
+    ef_addr32 source = lookup_filtered_indexed_object((int32_t)first);
+    ef_addr32 dest = lookup_filtered_indexed_object((int32_t)second);
+    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(source + 0x146u));
+
+    if (mode == 1)
+        set_indexed_object_mode(second, 4);
+    if (mode == 0)
+        set_indexed_object_mode(second, 5);
+    if (linked == 0)
+        return;
+    if ((EF_U8(linked + 0x24u) & 4u) != 0 || (EF_U8(linked + 0x24u) & 8u) != 0)
+        return;
+    copy_link_if_enemy(source, dest, linked);
+}
+
+/* 0x48848, 175 bytes. Like 0x48798 with modes 6 and 7; the flag test comes first. */
+void share_link_48848(int16_t first, int16_t second, uint8_t mode)
+{
+    ef_addr32 source = lookup_filtered_indexed_object((int32_t)first);
+    ef_addr32 dest = lookup_filtered_indexed_object((int32_t)second);
+    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(source + 0x146u));
+
+    if (mode == 1)
+        set_indexed_object_mode(second, 6);
+    if (mode == 0)
+        set_indexed_object_mode(second, 7);
+    if (linked == 0)
+        return;
+    if ((EF_U8(linked + 0x24u) & 4u) != 0 || (EF_U8(linked + 0x24u) & 8u) != 0)
+        return;
+    copy_link_if_enemy(source, dest, linked);
+}

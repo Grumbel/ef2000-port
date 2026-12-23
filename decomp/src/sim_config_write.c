@@ -326,3 +326,29 @@ void rewrite_status_file_82e40(void)
     write_status_dword_122dc4(buf + guest_string_length(buf));
     write_whole_file_b3d00(g_settings_file_name, buf, guest_string_length(buf));
 }
+
+/* 0x830b8, 219 bytes. Rewrite the settings file with the status text lines appended. */
+void rewrite_settings_830b8(void)
+{
+    uint8_t text[0x400];
+    ef_addr32 buf = ef_guest_address(text);
+    ef_addr32 name = g_settings_file_name;
+    uint32_t length = guest_fn_b3b90(name);
+    uint32_t i;
+
+    if (length == 0 || length > 0x400u)
+        return;
+    guest_fn_b3c04(name, buf);
+    text[length] = 0;
+    for (i = 0; (int16_t)i < (int32_t)length; i++) {
+        if (text[(int16_t)i] == 0x1a)
+            text[(int16_t)i] = 0;
+    }
+    compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ae0u));
+    write_ui_status_float(buf + guest_string_length(buf));
+    compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ab4u));
+    write_ui_status_flags_a(buf + guest_string_length(buf));
+    compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188abcu));
+    write_ui_status_flags_b(buf + guest_string_length(buf));
+    write_whole_file_b3d00(g_settings_file_name, buf, guest_string_length(buf));
+}

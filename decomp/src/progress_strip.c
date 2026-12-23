@@ -138,3 +138,11 @@ void draw_progress_panel_98658(uint8_t highRes)
         g_progress_strip_x = 0xffffu;
     }
 }
+
+/* 0x391d0, 52 bytes. */
+void init_list_391d0(void)
+{
+    g_progress_strip_y = 0xffffu;
+    g_progress_strip_x = 0xffffu;
+    draw_iff_to_buffer_c36b4(0x001834f8u, 0, 0, 0x23, 0x1e, 0x0040c958u);
+}

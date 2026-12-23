@@ -90,3 +90,9 @@ void planes_to_pixels_c1ee8(ef_addr32 pixels, ef_addr32 planes, ef_addr32 patter
 		++planes;
 	}
 }
+
+/* 0xc1bd0, 76 bytes. Reverse the byte order of a 32-bit word (xor-swap sequence). */
+uint32_t byte_swap32_c1bd0(uint32_t value)
+{
+    return (value >> 24) | ((value >> 8) & 0xff00u) | ((value << 8) & 0xff0000u) | (value << 24);
+}

@@ -242,3 +242,14 @@ void draw_view_box_5f698(void)
 	guest_fn_c8ccc_x((uint32_t)(w1 + s), (uint32_t)(w0 + e), (uint32_t)(w1 - s),
 	                 (uint32_t)(w0 + e), color);
 }
+
+/* 0x5ea64, 62 bytes. */
+void reset_range_5ea64(void)
+{
+    g_feature_scan_index = 0;
+    g_tactical_feature_count = 0;
+    g_nearest_feature_index = 0xffff;
+    g_active_coordinate_source = 0;
+    g_tactical_feature_source = 0;
+    g_nearest_feature_distance = 0x7fffffffu;
+}

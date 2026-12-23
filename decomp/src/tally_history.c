@@ -66,3 +66,17 @@ void record_tally_history_9b8a0(void)
                       (BASELINE(4) + BASELINE(0x10) + BASELINE(0x16)));
     store_entry(0x0040ce48u, i, (int16_t)(total / 4));
 }
+
+/* 0x9bb64, 64 bytes. Shift the three 20-entry word tables of a record down by one. */
+void shift_tables_9bb64(ef_addr32 record)
+{
+    int16_t i;
+
+    for (i = 1; i < 0x14; i++) {
+        uint32_t offset = (uint32_t)(int32_t)i * 2u;
+
+        EF_U16(record + offset - 2u) = EF_U16(record + offset);
+        EF_U16(record + offset + 0x26u) = EF_U16(record + offset + 0x28u);
+        EF_U16(record + offset + 0x4eu) = EF_U16(record + offset + 0x50u);
+    }
+}

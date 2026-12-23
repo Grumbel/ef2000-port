@@ -143,3 +143,20 @@ void decode_iff_screen_c3000(void)
 		++row;
 	} while (row < (int32_t)g_video_height);
 }
+
+/* 0xc2f80, 125 bytes. Fill a 512-byte table: for each of the 8 bit values and 16 nibble patterns write four bytes (the bit value where the pattern bit is set, else 0). */
+void fill_bit_pattern_table_c2f80(ef_addr32 table)
+{
+    uint32_t bit;
+    uint32_t pat;
+
+    for (bit = 1; bit < 0x100; bit += bit) {
+        for (pat = 0; pat < 16; pat++) {
+            EF_U8(table) = (pat & 8u) ? (uint8_t)bit : 0;
+            EF_U8(table + 1u) = (pat & 4u) ? (uint8_t)bit : 0;
+            EF_U8(table + 2u) = (pat & 2u) ? (uint8_t)bit : 0;
+            EF_U8(table + 3u) = (pat & 1u) ? (uint8_t)bit : 0;
+            table += 4u;
+        }
+    }
+}

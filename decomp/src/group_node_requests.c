@@ -322,3 +322,19 @@ uint32_t loop_objects_c1034(int32_t di, uint32_t bp, ef_addr32 list, uint32_t ar
     }
     return value;
 }
+
+/* 0xbeebc, 109 bytes. Run 0xbed1c once for every entry of a list (count from 0xbc5d0), passing the index as a byte in EBX and forwarding the other arguments; returns the last result, or the second argument when the list is empty (five stack arguments, callee cleans up). */
+uint32_t for_each_entry_beebc(ef_addr32 a, int16_t arg2, ef_addr32 list, ef_addr32 arg4, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4)
+{
+    int16_t count = (int16_t)list_count(list);
+    int16_t i = 0;
+    uint32_t result = (uint32_t)(int32_t)arg2;
+
+    if (count > 0) {
+        do {
+            result = guest_fn_bed1c_x(a, (uint32_t)(int32_t)arg2, (uint8_t)i, list, arg4, s0, s1, s2, s3, s4);
+            i++;
+        } while (i < count);
+    }
+    return result;
+}

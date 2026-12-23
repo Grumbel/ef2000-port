@@ -105,3 +105,18 @@ void build_glyph_runs_e17f8(void)
         }
     }
 }
+
+/* 0xe17b8, 64 bytes. True when a column of 256-byte rows is clear for the given count. */
+uint8_t rows_clear_e17b8(uint32_t column, int32_t first_row, int32_t count)
+{
+    ef_addr32 plane = g_ui_style_bitmap_source;
+    int32_t row;
+    ef_addr32 cell = (ef_addr32)(first_row << 8) + column;
+
+    for (row = first_row; row < first_row + count; row++) {
+        if (EF_U8(cell + plane) != 0)
+            return 0;
+        cell += 0x100u;
+    }
+    return 1;
+}

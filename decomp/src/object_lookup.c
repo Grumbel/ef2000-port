@@ -3,6 +3,7 @@
 
 #include "ef_globals.h"
 #include "ef_abi.h"
+#include "ef_mem.h"
 
 /* 0x0007489c  noncontiguous 0x5d-byte body (0x58 here plus 0x05 at
  * 0x6a1ac). Draft: not compiled, spliced or guest-verified. Rejection
@@ -23,4 +24,50 @@ ef_addr32 lookup_filtered_indexed_object(int16_t index)
         return 0;
     }
     return object;
+}
+
+/* 0x3cd6c, 45 bytes. Find the node with tag 0x2117b0 in the ring starting after the head. */
+ef_addr32 find_tagged_node_3cd6c(void)
+{
+    ef_addr32 stop = g_object_list_end;
+    ef_addr32 node = EF_U32(g_object_list_head + 0x34u);
+
+    while (node != stop) {
+        if (EF_U32(node + 0x30u) == 0x002117b0u)
+            return node;
+        node = EF_U32(node + 0x34u);
+    }
+    return 0;
+}
+
+/* 0x9075c, 148 bytes. Find the next free object id after a start id, wrapping at the table end. */
+uint32_t next_free_object_9075c(uint32_t start)
+{
+    uint32_t cursor = start;
+    uint32_t id;
+    int32_t base;
+
+    if ((int16_t)start < 0x2000)
+        cursor = 0x2000;
+    base = g_scene_node_count;
+    if ((int16_t)cursor >= base + 0x2000)
+        cursor = (cursor & 0xffff0000u) | (uint16_t)((uint16_t)g_scene_node_count + 0x1fffu);
+    id = cursor;
+    for (;;) {
+        ef_addr32 object;
+
+        base = g_scene_node_count;
+        id++;
+        if ((int16_t)id >= base + 0x2000)
+            id = 0x2000;
+        object = guest_lookup_object_8ffe8((int32_t)(int16_t)id);
+        if (object != 0 && (EF_U8(object + 0x30u) & 2u) == 0 && EF_U32(object + 0x1cu) == 0 &&
+            (scene_node_has_active_children((int32_t)(int16_t)id) & 0xffu) != 0)
+            return id;
+        if ((uint16_t)id == (uint16_t)cursor)
+            break;
+        if ((uint16_t)g_scene_node_count == 0)
+            break;
+    }
+    return 0xffu;
 }

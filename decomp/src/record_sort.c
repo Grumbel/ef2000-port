@@ -180,3 +180,39 @@ uint32_t median_of_three_ded86(uint32_t a, uint32_t b, uint32_t c, uint32_t cmp)
 		return c;
 	return b;
 }
+
+/* 0xe6684, 281 bytes. Partition records lo..hi around the middle record's key (descending when the flag is set); returns the pivot's final index. */
+uint32_t partition_records_e6684(ef_addr32 base, int16_t lo, int16_t hi, uint32_t descending)
+{
+    uint32_t temp = guest_fn_cc6c0_x(0x15, 0x00190b50u);
+    int16_t mid = (int16_t)(((int32_t)lo + (int32_t)hi) / 2);
+    int16_t i = lo;
+    int16_t j;
+    uint16_t pivot;
+
+    swap_records_e65d8(base + (uint32_t)(int32_t)lo * 0x15u, base + (uint32_t)(int32_t)mid * 0x15u);
+    pivot = EF_U8(base + (uint32_t)(int32_t)lo * 0x15u + 6u);
+    for (j = (int16_t)(i + 1); j <= hi; j++) {
+        uint16_t key = EF_U8(base + (uint32_t)(int32_t)j * 0x15u + 6u);
+        int cond = ((uint16_t)descending != 0) ? ((int16_t)key > (int16_t)pivot) : ((int16_t)key < (int16_t)pivot);
+        if (cond) {
+            i++;
+            swap_records_e65d8(base + (uint32_t)(int32_t)i * 0x15u, base + (uint32_t)(int32_t)j * 0x15u);
+        }
+    }
+    swap_records_e65d8(base + (uint32_t)(int32_t)i * 0x15u, base + (uint32_t)(int32_t)lo * 0x15u);
+    if (temp != 0)
+        guest_fn_cc768(temp);
+    return (uint32_t)(int32_t)i;
+}
+
+/* 0xe67a0, 93 bytes. Quicksort driver: partition [lo,hi] with e6684, recurse on the left part and loop on the right. */
+void quicksort_range_e67a0(ef_addr32 object, int16_t lo, int16_t hi, int16_t extra)
+{
+    while (lo < hi) {
+        int16_t p = (int16_t)guest_fn_e6684_x(object, (int32_t)lo, (int32_t)hi, (int32_t)extra);
+
+        quicksort_range_e67a0(object, lo, (int16_t)(p - 1), extra);
+        lo = (int16_t)(p + 1);
+    }
+}

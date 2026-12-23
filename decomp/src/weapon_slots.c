@@ -223,3 +223,24 @@ void init_weapon_slots_8ca24(uint32_t rec, uint32_t index)
     EF_U16(rec + 0x1dau) = 0x96u;
     set_pylon_shapes_8f07c(rec);
 }
+
+/* 0x8cae8, 120 bytes. Fill an object's 20 slot entries from the defaults table and reset its cursor. */
+void reset_slot_entries_8cae8(ef_addr32 object)
+{
+    int16_t i;
+
+    for (i = 0; i < 0x14; i++) {
+        uint32_t offset = (uint32_t)((int32_t)i * 3);
+        ef_addr32 slot = object + offset;
+
+        EF_U8(slot + 0x19bu) = EF_U8(offset + 0x001f6ef4u);
+        EF_U16(slot + 0x19cu) = EF_U16(offset + 0x001f6ef5u);
+        if (((int32_t)EF_U32(slot + 0x198u) >> 24) == 9)
+            EF_U16(slot + 0x19cu) = 0x13;
+    }
+    EF_U16(object + 0x1d5u) = 0x6e0;
+    EF_U8(object + 0x1d4u) = 1;
+    EF_U16(object + 0x1d8u) = 0x96;
+    EF_U16(object + 0x1dau) = 0x96;
+    set_pylon_shapes_8f07c(object);
+}

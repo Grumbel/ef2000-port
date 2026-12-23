@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xa6438, 616 bytes. EAX parent, EDX child; all non-EAX GPRs
  * preserved, plain RET. Sole caller a66bc retains ECX parent/EBX child.
@@ -91,5 +92,100 @@ void position_widget_child_a6438(ef_addr32 parent, ef_addr32 child)
         EF_U16(child + 6u) = 15;
         EF_U16(child + 4u) = (uint16_t)value;
         break;
+    }
+}
+
+/* 0xa66cc, 316 bytes. Recompute the left/right and top/bottom padding of a layout box. */
+void compute_box_padding_a66cc(ef_addr32 box, uint8_t grow)
+{
+    uint16_t x;
+    uint16_t y;
+    uint16_t maxx;
+    uint16_t maxy;
+    uint8_t mode;
+
+    if (box == 0 || EF_U32(box + 0x27u) == 0)
+        return;
+    guest_fn_a63c0_x(box);
+    if ((EF_U8(box + 0x1du) & 4u) != 0 && (EF_U8(box + 0x1du) & 8u) == 0)
+        EF_U16(box + 0x2fu) = (uint16_t)(EF_U16(box + 0x2fu) + 0x10);
+    if (grow != 0 && (EF_U8(box + 0x8cu) & 0x1fu) == 0) {
+        if (EF_U16(box + 0x2fu) > EF_U16(box + 4u))
+            EF_U16(box + 4u) = EF_U16(box + 0x2fu);
+        if (EF_U16(box + 0x31u) > EF_U16(box + 6u))
+            EF_U16(box + 6u) = EF_U16(box + 0x31u);
+    }
+    x = EF_U16(box + 0x2fu);
+    maxx = EF_U16(box + 4u);
+    if (x > maxx) {
+        if ((int32_t)x - 8 < (int32_t)maxx)
+            EF_U16(box + 0x2bu) = (uint16_t)(maxx - x + 8);
+        else
+            EF_U16(box + 0x2bu) = 0;
+    } else {
+        mode = (uint8_t)(EF_U8(box + 0x1cu) & 3u);
+        if (mode == 0)
+            EF_U16(box + 0x2bu) = (uint16_t)((int32_t)(maxx - x) >> 1);
+        else if (mode == 1)
+            EF_U16(box + 0x2bu) = 0;
+        else if (mode == 2)
+            EF_U16(box + 0x2bu) = (uint16_t)(maxx - x);
+    }
+    y = EF_U16(box + 0x31u);
+    maxy = EF_U16(box + 6u);
+    if (y > maxy) {
+        EF_U16(box + 0x2du) = 0;
+        return;
+    }
+    mode = (uint8_t)((EF_U8(box + 0x1cu) >> 2) & 3u);
+    if (mode == 0)
+        EF_U16(box + 0x2du) = (uint16_t)(((int32_t)(maxy - y) >> 1) + ((EF_U8(box + 0x8cu) & 0x1fu) == 9 ? 1 : 0) + 1);
+    else if (mode == 1)
+        EF_U16(box + 0x2du) = 0;
+    else if (mode == 2)
+        EF_U16(box + 0x2du) = (uint16_t)(maxy - y);
+}
+
+/* 0xa69d0, 145 bytes. Clamp a layout box's origin and size inside the limits of its container. */
+void clamp_box_to_container_a69d0(ef_addr32 container, ef_addr32 box)
+{
+    uint32_t limit_x;
+    uint32_t limit_y;
+
+    if ((EF_U8(box + 0x8cu) & 0x1fu) != 0)
+        return;
+    if (EF_S16(box) < 0)
+        EF_U16(box) = 0;
+    if (EF_S16(box + 2u) < 0)
+        EF_U16(box + 2u) = 0;
+    if (EF_U16(box + 4u) > EF_U16(container + 0x65u))
+        EF_U16(box + 4u) = EF_U16(container + 0x65u);
+    if (EF_U16(box + 6u) > EF_U16(container + 0x67u))
+        EF_U16(box + 6u) = EF_U16(container + 0x67u);
+    limit_x = EF_U16(container + 0x65u);
+    if ((int32_t)EF_S16(box) + (int32_t)EF_U16(box + 4u) >= (int32_t)limit_x)
+        EF_U16(box) = (uint16_t)(limit_x - EF_U16(box + 4u));
+    limit_y = EF_U16(container + 0x67u);
+    if ((EF_S32(box) >> 16) + (int32_t)EF_U16(box + 6u) >= (int32_t)limit_y)
+        EF_U16(box + 2u) = (uint16_t)(limit_y - EF_U16(box + 6u));
+}
+
+/* 0xa7204, 90 bytes. Walk a chain of children and tidy each one that is not a basic kind. */
+void tidy_chain_a7204(ef_addr32 object)
+{
+    ef_addr32 node = EF_U32(object + 0x91u);
+
+    while (node != 0) {
+        uint8_t kind = (uint8_t)(EF_U8(node + 0x8cu) & 0x1fu);
+        int skip = kind == 9 || kind == 1 || kind == 2 || kind == 3;
+
+        if (!skip && (kind == 0x0b || kind == 0x0e) &&
+            EF_U16(EF_U32(node + 0x51u) + 0xdau) == 0)
+            skip = 1;
+        if (!skip)
+            draw_widget_a6d00(node);
+        if (EF_U32(node + 0x21u) == 0)
+            EF_U16(EF_U32(node + 0x51u) + 0xdau) = 0;
+        node = EF_U32(node + 0x21u);
     }
 }

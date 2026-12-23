@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 typedef struct EF_PACKED radar_contact {
     int32_t x, height, y;
@@ -177,4 +178,10 @@ void draw_radar_display_646d4(int16_t index)
     if (widget->overlays == 2)
         label_box_5fc80(index);
     leave_scroll_mode_c39ac();
+}
+
+/* 0x65d18, 12 bytes. */
+void store_631bc_65d18(void)
+{
+    g_radar_zoom_target = (int16_t)next_round_robin_record();
 }

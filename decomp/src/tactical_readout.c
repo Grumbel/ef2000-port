@@ -130,3 +130,19 @@ void draw_tactical_readout_59adc(void)
 	draw_line(row_y - 1, caret, row_y - 3, caret - 2);
 	draw_line(row_y - 1, caret, row_y - 3, caret + 2);
 }
+
+/* 0x5a998, 117 bytes. Draw the tactical coordinates of the player unit from the current table row. */
+void draw_player_coordinates_5a998(void)
+{
+    ef_addr32 row = 0x00128170u + (uint32_t)g_tactical_layout_index * 15u;
+    int16_t x = (int16_t)EF_U16(row);
+    int32_t y = ((EF_S32(row + 4u) >> 16) * 3) / 6;
+    ef_addr32 obj = lookup_filtered_indexed_object(g_watched_unit);
+
+    if (obj == 0)
+        return;
+    guest_fn_5c7dc_w(obj);
+    draw_tactical_coordinates(x, (int16_t)y, 0x00185ed0u);
+    if (g_nearest_tanker_unit != -1)
+        guest_fn_59adc_w();
+}

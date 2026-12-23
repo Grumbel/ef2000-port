@@ -992,6 +992,7 @@
             -o work/world_grid_batch_host_test
           work/world_grid_batch_host_test
           $CC -std=c11 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_grid_helpers_test.c \
             ${source}/decomp/src/object_lookup.c \
@@ -1129,6 +1130,7 @@
             -o work/environment_090_host_test
           work/environment_090_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_buffer_plane_test.c \
             ${source}/decomp/src/buffer_cursor.c \
@@ -1146,6 +1148,7 @@
             -lm -o work/scene_controls_vectors_host_test
           work/scene_controls_vectors_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_runtime_link_controls_test.c \
             ${source}/decomp/src/link_resolution.c \
@@ -1213,6 +1216,7 @@
             -o work/ui_secondary_host_test
           work/ui_secondary_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_parser_records_test.c \
             ${source}/decomp/src/parser_records.c \

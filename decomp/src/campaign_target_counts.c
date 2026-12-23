@@ -172,3 +172,32 @@ void init_nodes_from_grids_caa28(ef_addr32 head, ef_addr32 table_a, ef_addr32 ta
         }
     }
 }
+
+/* 0xb059c, 236 bytes. Classify every entry of the list: entries of kind 0x31 whose type is 2 get state 2 if some other qualifying entry matches them, otherwise state 1; all others take the type byte of their group node as state (word +0x4e). */
+void classify_entries_b059c(ef_addr32 list_holder, ef_addr32 head_a, ef_addr32 list_b)
+{
+    ef_addr32 node = EF_U32(list_holder);
+
+    while (node != 0) {
+        ef_addr32 group = find_node_by_byte_b(EF_U8(node + 0xbu), head_a);
+        if (EF_U8(group + 0x2eu) == 2 && EF_U8(node + 0xcu) == 0x31) {
+            ef_addr32 other = EF_U32(list_holder);
+            int16_t free_state = 1;
+            while (other != 0 && free_state != 0) {
+                if ((uint16_t)group_flag_negative_cc1ac(EF_U8(node + 0xbu), EF_U8(other + 0xbu), head_a) != 0
+                    && EF_U8(other + 0xcu) == 0x31
+                    && (uint16_t)guest_fn_b04e8_x(node, other) != 0
+                    && (uint16_t)list_has_match_b0554(node, other, list_b) != 0) {
+                    EF_U16(node + 0x4eu) = 2;
+                    free_state = 0;
+                }
+                other = EF_U32(other + 4u);
+            }
+            if (free_state != 0)
+                EF_U16(node + 0x4eu) = 1;
+        } else {
+            EF_U16(node + 0x4eu) = EF_U8(group + 0x2eu);
+        }
+        node = EF_U32(node + 4u);
+    }
+}

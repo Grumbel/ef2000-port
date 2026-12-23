@@ -222,3 +222,48 @@ void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
         (uint32_t)(EF_S32(frame + 8u) >> 16),
         EF_U8(g_active_page_record_data + 10u) & 15u);
 }
+
+/* 0xa1424, 161 bytes. Stamp a page cell with a scaled duration and a command code. */
+void stamp_page_cell_a1424(int16_t column, int16_t value, uint32_t code, uint8_t flag)
+{
+    ef_addr32 base = g_active_page_record_data + 0xbu;
+    ef_addr32 cell = base + (uint32_t)EF_U8(g_active_page_point_data + 1u) * 29u + (uint32_t)((int32_t)column * 2);
+    int16_t scale = (int16_t)EF_U16(EF_U32(0x00132accu));
+    int16_t result;
+
+    if (scale != 0) {
+        result = (int16_t)(((int32_t)value * (int32_t)scale) / 100);
+        if (value < 1)
+            result = 1;
+    } else {
+        result = 1;
+    }
+    EF_U8(cell + 3u) = 0;
+    EF_U8(cell + 4u) = 0;
+    EF_U8(cell + 5u) = 0;
+    EF_U8(cell + 7u) = 0;
+    EF_U8(cell + 6u) = flag;
+    EF_U8(cell + 2u) = (uint8_t)result;
+    EF_U16(cell) = (uint16_t)((code & 0x3ffu) | 0x2c00u);
+}
+
+/* 0xa2698, 141 bytes. Apply a page cell to a slot unless the slot is locked, and refresh it. */
+void apply_page_cell_a2698(int16_t slot, int16_t column)
+{
+    ef_addr32 base = g_active_page_record_data + 0xbu;
+    ef_addr32 record = base + (uint32_t)((int32_t)slot * 29);
+    ef_addr32 cell;
+
+    if ((EF_U8(record + 0x1cu) & 0x80u) != 0)
+        return;
+    cell = base + (uint32_t)EF_U8(g_active_page_point_data + 1u) * 29u + (uint32_t)((int32_t)column * 2);
+    start_coordinate_page_record_a2728((int32_t)slot,
+                   (int32_t)(int16_t)EF_U16(cell + 8u),
+                   (int32_t)(int16_t)EF_U16(cell + 0xau),
+                   (int32_t)(int16_t)EF_U16(cell + 0xcu));
+    if ((EF_U8(record + 0x1cu) & 0x40u) != 0)
+        return;
+    if (g_animation_step_due == 0)
+        return;
+    step_animation_script_a207c(cell, record);
+}

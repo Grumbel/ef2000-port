@@ -151,3 +151,25 @@ void update_warning_lamps(ef_addr32 previous_unit)
 
     draw_label_entries_150d4();
 }
+
+/* 0x1e684, 107 bytes. Age the twelve timers; those in state 0xe expire back to state 2. */
+void age_timers_1e684(void)
+{
+    uint16_t delta = g_simulation_tick_step;
+    int16_t i;
+
+    for (i = 0; i < 12; i++) {
+        uint32_t offset = (uint32_t)((int32_t)i * 2);
+
+        if (EF_U8(0x00123764u + (uint32_t)i) == 0xe) {
+            EF_U16(0x0019b0f8u + offset) = (uint16_t)(EF_U16(0x0019b0f8u + offset) + delta);
+            if (EF_S16(0x0019b0f8u + offset) > 0x438) {
+                EF_U16(0x0019b0f8u + offset) = 0;
+                EF_U8(0x00123764u + (uint32_t)i) = 2;
+            }
+        } else {
+            EF_U16(0x0019b0f8u + offset) = 0;
+        }
+    }
+    g_simulation_tick_step = delta;
+}

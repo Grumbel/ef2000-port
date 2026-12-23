@@ -308,3 +308,32 @@ void advance_follow_slot_3a148(int32_t a)
         update_external_track_3a000(ia, (int16_t)v);
     }
 }
+
+/* 0x266f8, 74 bytes. */
+void clear_part_flags_266f8(ef_addr32 object)
+{
+    uint8_t i;
+
+    steer_record_26744(object);
+    update_record_speed_26960(object);
+    for (i = 0; i < EF_U8(0x00123819u + (uint32_t)EF_U8(object + 0x3au) * 0xa4u); i++) {
+        EF_U8(EF_U32(object + 0x48u) + (uint32_t)i * 0x44u + 0x16u) &= 0xfbu;
+        update_scene_weapon_26b60(EF_S16(object + 0x16u), i);
+    }
+}
+
+/* 0x37b44, 129 bytes. Index of the last 0x45-byte record whose position cell is (x, y), or 0xff. */
+uint32_t find_record_at_cell_37b44(int16_t x, int16_t y)
+{
+    ef_addr32 table = g_ground_sites;
+    uint32_t found = 0xff;
+    int16_t i;
+
+    for (i = 0; i < g_map_row_count; i++) {
+        ef_addr32 record = table + (uint32_t)((int32_t)i * 0x45);
+
+        if ((int32_t)EF_U32(record + 7u) / 2048 == (int32_t)x && (int32_t)EF_U32(record + 0xbu) / 2048 == (int32_t)y)
+            found = (uint32_t)(int32_t)i;
+    }
+    return found;
+}

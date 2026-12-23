@@ -87,3 +87,45 @@ void define_gui_sprite(void)
     sprite->height = (uint16_t)height;
     g_gui_sprite_count++;
 }
+
+/* 0xf7518, 98 bytes. Merge the pending flag word into the second flag field, or clear it (mode 2 skips the refresh). */
+void merge_pending_flags2_f7518(void)
+{
+    ef_addr32 rec;
+
+    if (g_gui_section != 2)
+        guest_fn_f6124_x();
+    rec = g_gui_screen;
+    if (g_cfg_value != 0xffffu) {
+        uint16_t flags = EF_U16(0x0046438cu);
+
+        EF_U16(0x0041ec38u) = (uint16_t)(EF_U16(0x0041ec38u) | flags);
+        EF_U16(rec + 0x10u) = (uint16_t)(EF_U16(rec + 0x10u) | flags);
+        return;
+    }
+    EF_U16(0x0041ec38u) = 0;
+    EF_U16(rec + 0x10u) = 0;
+}
+
+/* 0xf75e0, 119 bytes. Merge the pending flag word into the active record, or clear it. */
+void merge_pending_flags_f75e0(void)
+{
+    uint8_t mode = g_gui_section;
+
+    if (mode == 1) {
+        EF_U16(g_gui_window + 0xa9u) = (uint16_t)(EF_U16(g_gui_window + 0xa9u) | EF_U16(0x0046438cu));
+        return;
+    }
+    if (mode != 2)
+        return;
+    if (g_cfg_value != 0xffffu) {
+        uint16_t flags = EF_U16(0x0046438cu);
+        ef_addr32 rec = g_gui_screen;
+
+        EF_U16(0x0041ec30u) = (uint16_t)(EF_U16(0x0041ec30u) | flags);
+        EF_U16(rec + 8u) = (uint16_t)(EF_U16(rec + 8u) | flags);
+        return;
+    }
+    EF_U16(0x0041ec30u) = 0;
+    EF_U16(g_gui_screen + 8u) = 0;
+}

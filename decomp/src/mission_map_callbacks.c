@@ -135,3 +135,15 @@ void mp_dec_speed_4ec14(void)
         g_route_speed = 900u;
     update_route_summary_4ec70();
 }
+
+/* 0x4be88, 56 bytes. */
+void check_flags_4be88(ef_addr32 object)
+{
+    uint16_t flags = EF_U16(object + 0xa7u);
+
+    if ((flags & 0x1000u) != 0)
+        return;
+    if ((flags & 0x10u) == 0)
+        return;
+    guest_fn_4ce4c(0x00137980u, 0x00137988u);
+}

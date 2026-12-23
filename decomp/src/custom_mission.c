@@ -257,3 +257,20 @@ void simNextFlight(ef_addr32 widget)
     RedrawEnemyView(numbered_widget(find_named_or_abort_a46cc(0x00187f88u),
                                     g_custom_slot_type[slot] + 1));
 }
+
+/* 0x7e01c, 136 bytes. Position the numbered child widgets of the container at 0x188034: hide children "0".."8" at (0, 0), then place children "lo".."hi" at (0x15, 0xf). */
+void place_numbered_widgets_7e01c(int16_t lo, int16_t hi)
+{
+    ef_addr32 container = find_named_or_abort_a46cc(0x00188034u);
+    char name[8];
+    int16_t i;
+
+    for (i = 0; i <= 8; i++) {
+        signed_to_digits_cbd0f(i, (uint32_t)(uintptr_t)name, 10u);
+        move_widget_a74bc(find_widget_checked_a78bc(container, (uint32_t)(uintptr_t)name), 0, 0);
+    }
+    for (i = lo; hi >= i; i++) {
+        signed_to_digits_cbd0f(i, (uint32_t)(uintptr_t)name, 10u);
+        move_widget_a74bc(find_widget_checked_a78bc(container, (uint32_t)(uintptr_t)name), 0x15, 0xf);
+    }
+}

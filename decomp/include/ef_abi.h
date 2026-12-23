@@ -2117,7 +2117,7 @@ void toggle_view_state_a9d48(void);
 void swap_records_e65d8(ef_addr32 a, ef_addr32 b);
 uint8_t scan_code_class_faa30(uint8_t code);
 
-/* game_helpers4.c */
+/* Unit-record predicates and small game-state helpers. */
 void reinit_screens_5fd8(void);
 void update_flag_6b1c(void);
 int32_t pick_count_a9a8(void);
@@ -2133,7 +2133,7 @@ uint32_t unit_target_differs_174c8(uint32_t index, int32_t value);
 uint32_t unit_kind_allows_174f8(uint32_t index);
 uint32_t selected_unit_visible_1b52c(void);
 
-/* game_helpers5.c */
+/* Small game-state setters, list helpers and record copiers. */
 ef_addr32 alloc_cleared_e744(uint32_t count);
 void select_stage_byte_1d778(ef_addr32 object);
 uint32_t advance_stage_1d8a8(ef_addr32 object);
@@ -2182,7 +2182,7 @@ void guest_fn_cd2e8(int32_t value); /* 0xcd2e8 EAX */
 void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter);
 void guest_fn_e7c50(int32_t a, int32_t b, uint32_t c); /* 0xe7c50 EAX/EDX/EBX */
 
-/* game_helpers6.c */
+/* Unit-record, string-pool and UI-state helpers. */
 void refresh_all_624f4(void);
 uint32_t unit_slot_value_7556c(int16_t unit_id);
 void expand_table_7632c(void);
@@ -2217,7 +2217,7 @@ void guest_fn_b3d00(void); /* 0xb3d00 */
 void refuel_from_tanker_725dc(int16_t object); /* 0x725dc, tanker_refuel.c */
 uint8_t guest_fn_ddbe0(void); /* 0xddbe0 -> AL */
 
-/* game_helpers7.c */
+/* Slot, bounds and menu-button helpers. */
 uint32_t apply_slot_7dec(int16_t unit_id, uint8_t table, uint8_t index);
 uint8_t find_free_slot_825c(uint8_t table);
 void update_table_slots_8f4c(uint8_t table);
@@ -2250,7 +2250,7 @@ void guest_fn_2b558(int32_t unit, int32_t neighbor); /* 0x2b558 AX/DX */
 void guest_fn_33630(void); /* 0x33630 */
 void guest_fn_a520c(ef_addr32 button, int32_t value, uint32_t mode, uint32_t flag); /* 0xa520c EAX/EDX/EBX/ECX */
 
-/* game_helpers8.c */
+/* Line reader, grid, table-reset and message handlers. */
 void read_line_3c558(void);
 void store_plane_pixel_3c94c(int16_t row, int16_t column, int16_t value);
 void draw_grid_3d904(void);
@@ -2265,7 +2265,7 @@ void apply_action_55b80(ef_addr32 message);
 void bump_counter_562d8(uint32_t key, int16_t slot);
 ef_addr32 guest_fn_bfcfc(ef_addr32 a, ef_addr32 b); /* 0xbfcfc EAX/EDX -> EAX */
 
-/* game_helpers9.c */
+/* Network-message, unit-slot and random-table helpers. */
 void handle_owner_message_57218(ef_addr32 message);
 void clear_owner_slot_5736c(ef_addr32 message);
 void rebuild_slot_mask_58028(void);
@@ -2282,7 +2282,7 @@ uint32_t squared_distance_7f7dc(ef_addr32 vector);
 void show_menu_value_8018c(int16_t item, uint32_t value);
 uint8_t guest_fn_d70a0(uint32_t value); /* 0xd70a0 AL -> AL */
 
-/* game_helpers10.c */
+/* Status-line, unit-command and parameter-store helpers. */
 void load_resource_1f0c8(void);
 void set_owner_pair_2d894(int16_t owner, uint32_t stack_first, uint32_t stack_second);
 void show_status_34a04(void);
@@ -2291,7 +2291,7 @@ void show_status_34a68(void);
 void init_list_391d0(void);
 void send_unit_command_7ae4(int16_t unit_id, uint8_t a, uint8_t b, uint8_t kind);
 
-/* game_helpers11.c */
+/* Command dispatch, pixel-trail and screen-setup helpers. */
 void plot_trail_3cc94(ef_addr32 start);
 void init_screen_413b0(void);
 void refresh_widget_507dc(void);
@@ -2300,7 +2300,7 @@ void reset_selection_540d0(void);
 void request_name_54e80(uint32_t value);
 void send_slot_command_77034(int16_t unit_id, int16_t value, uint8_t kind);
 
-/* game_helpers12.c */
+/* Command-packet builders emitted through guest helper 0xa3f74. */
 void send_unit_pending_54688(int16_t unit_id, uint8_t value);
 void send_owner_pending_546e8(int16_t owner, uint8_t value);
 void send_object_block_54720(int16_t object_id);
@@ -2359,13 +2359,13 @@ void guest_fn_ac9e8(void); /* 0xac9e8 */
 void guest_fn_a739c(ef_addr32 widget, uint32_t state); /* 0xa739c EAX/EDX */
 void guest_fn_a56f8(ef_addr32 widget); /* 0xa56f8 EAX */
 
-/* game_helpers13.c */
+/* Selection state, schedule checks and slot matching. */
 void reset_selection_state_1ad8(void);
 uint8_t schedule_allows_2d78(uint8_t owner, uint8_t other, int16_t index, uint32_t time);
 uint8_t refresh_selection_3d74(void);
 uint8_t slot_matches_unit_7b38(uint8_t group, uint8_t slot, int16_t unit_id);
 
-/* game_helpers14.c */
+/* Sorting, record reading and text measuring helpers. */
 void sort_pairs_946c(void);
 void fill_mission_list_94fc(void); /* 0x94fc */
 uint8_t find_kind8_entry_9e38(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c);
@@ -2374,13 +2374,13 @@ uint32_t text_width_159a0(ef_addr32 text);
 void guest_fn_e810(void); /* 0xe810 */
 void guest_fn_e89c(void); /* 0xe89c */
 
-/* game_helpers15.c */
+/* Slot scans, reset and circle-table builders. */
 uint32_t find_special_slot_173c4(int16_t owner);
 void reset_loop_state_1d318(void);
 void build_circle_1fd88(void);
 void build_circle_1fe4c(void);
 
-/* game_helpers16.c */
+/* Confirmation dialog, command broadcast and owner checks. */
 void confirm_dialog_277d8(int16_t slot);
 void command_linked_units_2b3b0(int16_t owner, uint8_t kind);
 void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind);
@@ -2388,7 +2388,7 @@ uint8_t owner_check_fails_2c6dc(int16_t owner);
 void guest_fn_dd370(uint32_t a, uint32_t b, uint32_t c, ef_addr32 d); /* 0xdd370 EAX/EDX/EBX/ECX */
 void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind); /* 0x474b8, contact_report.c */
 
-/* game_helpers17.c */
+/* Marker, lookup and table helpers. */
 void draw_markers_2f740(void);
 uint32_t find_record_at_cell_37b44(int16_t x, int16_t y);
 void set_scaled_table_38750(uint16_t a, uint16_t b, uint16_t scale, uint8_t d, uint8_t stack_e, uint8_t stack_f, uint8_t stack_g);
@@ -2398,7 +2398,7 @@ void refresh_selected_unit_40428(void);
 uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry);
 void guest_fn_cd12e(ef_addr32 format, uint32_t a, uint32_t b); /* 0xcd12e cdecl */
 
-/* game_helpers18.c */
+/* Command-line tokeniser, message handlers and packet builders. */
 void next_token_50d04(void);
 void refresh_owner_entries_544f8(void);
 void apply_part_message_54804(ef_addr32 message);
@@ -2407,13 +2407,13 @@ void send_record_state_55aac(ef_addr32 record);
 void send_unit_options_56444(int16_t unit_id, uint16_t word_a, uint16_t word_b);
 void send_unit_state_548e0(int32_t index); /* 0x548e0, unit_packet.c */
 
-/* game_helpers19.c */
+/* Network message handlers and packet builders. */
 void apply_params_message_566b4(ef_addr32 message);
 void forward_command_message_572b4(ef_addr32 message);
 void send_table_entry_573d0(int16_t index, uint8_t value);
 void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y);
 
-/* game_helpers20.c */
+/* Table lookups and vector helpers. */
 ef_addr32 find_named_entry_81354(ef_addr32 key);
 uint8_t find_row_slot_821f8(uint16_t value, int16_t row);
 void store_scaled_vector_831a4(ef_addr32 out, int32_t x, int32_t y, int32_t z);
@@ -2422,7 +2422,7 @@ void flag_first_hit_887d0(void);
 uint32_t guest_fn_a1a40_key(ef_addr32 key); /* 0xa1a40 EAX -> EAX (older no-argument guest_fn_a1a40 omits the EAX input) */
 int32_t segment_hits_object_d0470(int16_t id, int32_t x, int32_t y, int32_t z); /* 0xd0470 AX/EDX/EBX/ECX -> EAX */
 
-/* game_helpers21.c */
+/* Effect-ring drawing and handler installation. */
 uint8_t period_elapsed_89bf0(void);
 void draw_nearby_effects_8b988(int32_t x, int32_t y);
 void link_effect_8ba30(ef_addr32 effect);
@@ -2433,14 +2433,14 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z); /* EAX/EDX/EBX *
 void install_handlers_8f9e8(void);
 void guest_fn_9e094(int32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0x9e094 EAX/EDX/EBX/ECX/stack, ret 4 */
 
-/* game_helpers22.c */
+/* Menu setup helpers. */
 void init_menu_entries_8fa84(void);
 void build_path_8fd70(ef_addr32 buffer, ef_addr32 first, ef_addr32 second, ef_addr32 third);
 void draw_chain_97464(void);
 void init_chain_97a4c(void);
 void guest_fn_974b8(void); /* 0x974b8 */
 
-/* game_helpers23.c */
+/* Marker drawing and unit refresh helpers. */
 void refresh_record_2a1c4(ef_addr32 record);
 uint32_t sum_owner_weights_2af78(int16_t owner, uint8_t filter);
 void draw_cross_3bc60(uint32_t marker, int32_t x, int32_t y);
@@ -2577,7 +2577,7 @@ int32_t scale_by_magnitude_d77dc(int16_t a, int16_t b);
 void shift_window_d7bf0(void);
 
 
-/* game_helpers24.c */
+/* Font width, rotation and viewport helpers. */
 void set_view_origin_dc21c(uint32_t stack_a, uint32_t stack_b, uint32_t stack_y, uint32_t stack_x);
 void rotate_point_dc7e4(ef_addr32 out, int16_t a, int16_t b);
 void halve_triple_to_fit16_dc890(ef_addr32 a, ef_addr32 b, ef_addr32 c);
@@ -2590,7 +2590,7 @@ void get_view_state_dd988(ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c, ef_
 uint32_t read_plane_pixel_dec4c(int32_t x, int32_t y);
 
 
-/* game_helpers25.c */
+/* Stream, glyph and column-scan helpers. */
 int32_t read_stream_byte_df21b(ef_addr32 stream);
 void scan_stream_unget_df244(uint32_t character, ef_addr32 stream);
 #ifdef __WATCOMC__
@@ -2616,19 +2616,19 @@ int32_t compare_nocase_eb374(ef_addr32 a, ef_addr32 b, int32_t count);
 ef_addr32 bsearch_entries_eb4dc(ef_addr32 key_ptr, ef_addr32 table, int32_t count);
 
 
-/* game_helpers26.c */
+/* Recorder, key-match and slot-assignment helpers. */
 uint32_t assign_page_words_68e84(uint32_t object);
 void record_word_7a5f0(uint32_t index);
 void match_default_key_aae6c(void);
 
 
-/* game_helpers26.c */
+/* Recorder, key-match and slot-assignment helpers. */
 uint32_t assign_page_words_68e84(uint32_t object);
 void record_word_7a5f0(uint32_t index);
 void match_default_key_aae6c(void);
 
 
-/* game_helpers26.c */
+/* Recorder, key-match and slot-assignment helpers. */
 uint32_t assign_page_words_68e84(uint32_t object);
 void record_word_7a5f0(uint32_t index);
 void match_default_key_aae6c(void);
@@ -2643,7 +2643,7 @@ uint32_t find_node_position_aafe8(ef_addr32 out_index, ef_addr32 out_group, ef_a
 uint32_t alloc_zeroed_ab840(uint32_t size);
 
 
-/* game_helpers27.c */
+/* Node pool, countdown and scaled-multiply helpers. */
 void activate_node_65410(uint32_t a, uint32_t b, uint32_t c, uint8_t kind,
                          uint16_t stack_word, uint8_t stack_b, uint8_t stack_c);
 void advance_countdown_y_6583c(void);
@@ -2652,7 +2652,7 @@ void pick_random_pair_7aa3c(void);
 void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind);
 int32_t muldiv_saturate_833a0(int32_t a, int32_t b, int32_t c);
 
-/* game_helpers28.c */
+/* Ready-flag tables, history ring and small state helpers. */
 uint8_t all_ready_56ba8(void);
 void mark_ready_56cbc(ef_addr32 message);
 void mark_ready_56efc(ef_addr32 message);
@@ -2676,7 +2676,7 @@ void load_sincos_dc7bc(uint32_t angle);
 void update_station_part_8f22c(int16_t unit, uint8_t slot); /* 0x8f22c AX/DL */
 void guest_fn_57820(ef_addr32 message); /* 0x57820 EAX */
 
-/* game_helpers28.c */
+/* Ready-flag tables, history ring and small state helpers. */
 uint8_t all_ready_56ba8(void);
 void mark_ready_56cbc(ef_addr32 message);
 void mark_ready_56efc(ef_addr32 message);
@@ -2700,7 +2700,7 @@ void load_sincos_dc7bc(uint32_t angle);
 void update_station_part_8f22c(int16_t unit, uint8_t slot); /* 0x8f22c AX/DL */
 void guest_fn_57820(ef_addr32 message); /* 0x57820 EAX */
 
-/* game_helpers29.c */
+/* Table reset, buffer and glyph-row helpers. */
 void clear_word_tables_92f0(void);
 void send_chat_line_56ccc(void);
 void release_pending_73924(int16_t unit_id, int16_t slot_id);
@@ -2719,7 +2719,7 @@ void apply_request_f41c4(void);
 void latch_words_f5e6c(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint32_t stack_e, uint32_t stack_f);
 void guest_fn_f25b0(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph); /* 0xf25b0 EAX/EDX/EBX/ECX */
 
-/* game_helpers30.c */
+/* Timers, record initialisers and 10-byte entry list helpers. */
 void tick_object_timer_6330(ef_addr32 object);
 void tick_countdown_47f48(void);
 void copy_row_words_49cd4(ef_addr32 object);
@@ -2736,7 +2736,7 @@ uint32_t count_set_entries_f8e14(ef_addr32 object);
 int32_t has_active_entry_fabf0(ef_addr32 object);
 ef_addr32 guest_fn_9d060(uint32_t size); /* 0x9d060 EAX -> EAX */
 
-/* game_helpers31.c */
+/* Mode checks, timers and tables for the cockpit. */
 uint8_t request_returns_cf_a00(uint32_t argument);
 void run_owner_action_15af0(uint32_t slot, uint8_t arg);
 void fire_idle_action_1851c(void);
@@ -2767,7 +2767,7 @@ void guest_fn_1e130(void); /* 0x1e130 */
 void guest_fn_a78bc_name(ef_addr32 root, ef_addr32 name); /* 0xa78bc EAX/EDX */
 void guest_fn_43020(void); /* 0x43020 */
 
-/* game_helpers32.c */
+/* Ring tables, saved-state wrappers and record readers. */
 void clear_counters_56208(void);
 void run_with_temp_state_5b288(uint8_t a, uint16_t b, uint16_t c, uint8_t d);
 void build_ring_table_5b9a8(void);
@@ -2784,7 +2784,7 @@ void step_camera_chain_974b8(void); /* 0x974b8 */
 void read_camera_record_97ca8(ef_addr32 out_x, ef_addr32 out_y, ef_addr32 out_z, ef_addr32 out_a,
                               ef_addr32 stack_b, ef_addr32 stack_c);
 
-/* game_helpers33.c */
+/* Stream, name-table and per-frame update helpers. */
 void store_pending_name_57714(void);
 void update_flight_62454(void);
 void collect_marked_objects_7775c(void);
@@ -2794,7 +2794,7 @@ void collect_radar_contacts_625d8(void); /* 0x625d8, view_contacts.c */
 uint32_t guest_fn_d5d18(ef_addr32 name); /* 0xd5d18 EAX -> EAX */
 uint32_t guest_fn_9cde8(ef_addr32 buffer, uint32_t count, uint32_t owner); /* 0x9cde8 EAX/EDX/EBX -> EAX */
 
-/* game_helpers34.c */
+/* Page-row, id-list and statistics helpers. */
 void unlink_record_9fe1c(int16_t id);
 void fill_page_cell_a0ebc(ef_addr32 source);
 void apply_page_cell_a2698(int16_t slot, int16_t column);
@@ -2803,7 +2803,7 @@ void remove_id_a4718(uint16_t id);
 void append_id_a479c(uint16_t id);
 void push_front_id_a4820(uint16_t id);
 
-/* game_helpers35.c */
+/* Target checks, queue shifts, packet and list helpers. */
 uint8_t has_enemy_link_2c17c(int16_t owner);
 void shift_queue_4e6bc(void);
 void send_owner_summary_56a4c(void);
@@ -2821,7 +2821,7 @@ void start_flight_79d18(ef_addr32 position, double heading, double pitch, double
 #endif
 void draw_cockpit_messages_78b4c(void); /* 0x78b4c, cockpit_messages.c */
 
-/* game_helpers36.c */
+/* Angle classes, page-cell setup and group walks. */
 void classify_angle_92070(void);
 void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d);
 void stamp_page_cell_a1424(int16_t column, int16_t value, uint32_t code, uint8_t flag);
@@ -2830,7 +2830,7 @@ void notify_group_links_ab0dc(uint32_t target);
 void guest_fn_ab0b0(uint32_t target, uint32_t link); /* 0xab0b0 EAX/EDX */
 void guest_fn_ab060(uint32_t target); /* 0xab060 EAX */
 
-/* game_helpers37.c */
+/* Proportional font drawing and measuring, plus constant and slope helpers. */
 void draw_text_4_dccd8(uint8_t color, int32_t x, uint16_t y, ef_addr32 text);
 void draw_text_5_dd1b0(uint8_t color, int32_t x, uint16_t y, ef_addr32 text);
 uint32_t text_width_17_dd460(ef_addr32 text);
@@ -2863,7 +2863,7 @@ void interpolate_line_e85f0(ef_addr32 out_x, ef_addr32 out_y);
 uint8_t guest_fn_dcc98(uint32_t glyph, int32_t x, int32_t y, uint32_t color); /* 0xdcc98 AL/EDX/EBX/ECX -> AL */
 uint8_t guest_fn_dd164(uint32_t glyph, int32_t x, int32_t y, uint32_t color); /* 0xdd164 AL/EDX/EBX/ECX -> AL */
 
-/* game_helpers38.c */
+/* History shift, state init and owner messages. */
 void shift_history_46070(void);
 void update_timers_48064(void);
 void share_link_48798(int16_t first, int16_t second, uint8_t mode);
@@ -2873,7 +2873,7 @@ void reset_unit_teams_54410(void);
 void apply_owner_summary_56af4(ef_addr32 message);
 uint8_t turn_direction_5f588(ef_addr32 a, ef_addr32 b, ef_addr32 c);
 
-/* game_helpers39.c */
+/* Matrix transforms, palette blend and unit scans. */
 void rotate_vector_6456c(ef_addr32 vector);
 void rotate_vector_64618(ef_addr32 vector);
 uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode);
@@ -2894,23 +2894,23 @@ void set_limit_eb24e(void);
 void set_pointer_fd371(void);
 
 
-/* game_helpers40.c */
+/* Fade, state reset and target-eligibility helpers. */
 void step_damage_level_6322c(void);
 void reset_target_state_65960(void);
 uint8_t is_valid_target_6a82c(int16_t first, int16_t second);
 void fade_palette_76948(void);
 void report_formation_76f58(uint32_t roster, ef_addr32 formation);
 
-/* game_helpers41.c */
+/* Button-chord mode, countdown slots and input latch helpers. */
 void select_chord_mode_5488(void);
 void count_down_slots_16d60(ef_addr32 base, uint8_t kind, int16_t amount);
 void latch_input_state_1c3d0(void);
 
-/* game_helpers42.c */
+/* Mode selection from a stored file record and screen reset. */
 void select_mode_from_record_45a4(void);
 void reset_menu_state_4738(void);
 
-/* game_helpers43.c */
+/* Debug text overlay and version check. */
 void check_data_file_283c8(void);
 void draw_debug_counters_404bc(void);
 void guest_fn_275a4(void); /* 0x275a4 */
@@ -3140,7 +3140,7 @@ void resolve_entry_cells_3ce70(void);
 void run_matching_handler_f478c(void);
 void store_range_fddf0(ef_addr32 center, uint32_t radius);
 
-/* game_helpers44.c */
+/* Segment cursor, grid cell value and table-driven dispatch helpers. */
 void seek_segment_49d2c(ef_addr32 list);
 uint16_t grid_cell_word_49f28(int16_t a, int16_t b, int16_t c);
 void locate_segment_4b0d0(ef_addr32 list);
@@ -3148,7 +3148,7 @@ uint8_t dispatch_command_50f54(uint8_t mask);
 void skip_to_word_50fcc(ef_addr32 name);
 void guest_fatal_arg3(ef_addr32 format, uint32_t a, uint32_t b, uint32_t c); /* [0x132a74] cdecl, three arguments */
 
-/* game_helpers45.c */
+/* Network wait loops and session text setup. */
 void finish_marker_round_558b0(void);
 void announce_ready_56bdc(void);
 void announce_ready_57030(void);
@@ -3160,7 +3160,7 @@ void wait_round_clear_7e7e0(void);
 void guest_fn_58094(void); /* 0x58094 */
 void guest_fn_e1e6c_3(uint32_t a, uint32_t b, uint32_t c); /* 0xe1e6c EAX/EDX/EBX */
 
-/* game_helpers46.c */
+/* Level wait loop, sound bank setup, grid table and settings file writer. */
 void wait_target_count_7eccc(void);
 void init_sound_bank_80058(void);
 void init_sound_bank_81230(void);
@@ -3172,7 +3172,7 @@ void guest_fn_e93dc(uint32_t a, uint32_t b); /* 0xe93dc EAX/EDX */
 void guest_fn_d6f90(ef_addr32 list); /* 0xd6f90 */
 uint32_t guest_fn_d7764_7(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s1, uint32_t s2, uint32_t s3); /* 0xd7764 EAX/EDX/EBX/ECX + stack */
 
-/* game_helpers47.c */
+/* View centering, unit record setup and command lookup helpers. */
 void center_view_842b4(void);
 void reset_unit_view_846c8(ef_addr32 unit);
 void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args);
@@ -3194,8 +3194,8 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
 #ifdef __WATCOMC__
 #pragma aux place_object_6d38c parm routine [eax] [edx]
 #endif
-void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table); /* 0x7e44, game_helpers7.c */
-void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table); /* 0x7ee8, game_helpers7.c */
+void place_unit_at_slot_7e44(int16_t unit_id, uint8_t table); /* 0x7e44, roster_slots.c */
+void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table); /* 0x7ee8, roster_slots.c */
 void tilt_page_matrix_8e494(int16_t page); /* 0x8e494, object_restart.c */
 void draw_part_8e0f0(int16_t page); /* 0x8e0f0, object_restart.c */
 void draw_part_8e1ac(int16_t page); /* 0x8e1ac, object_restart.c */
@@ -3205,8 +3205,8 @@ void draw_part_8e374(int16_t page); /* 0x8e374, object_restart.c */
 void draw_part_8e430(int16_t page); /* 0x8e430, object_restart.c */
 void draw_part_8e518(int16_t page); /* 0x8e518, object_restart.c */
 void draw_part_8e584(int16_t page); /* 0x8e584, object_restart.c */
-void shift_view_back_9199c(void); /* 0x9199c, game_helpers54.c */
-void shift_view_forward_919b8(void); /* 0x919b8, game_helpers54.c */
+void shift_view_back_9199c(void); /* 0x9199c, scene_angles.c */
+void shift_view_forward_919b8(void); /* 0x919b8, misc_state.c */
 void draw_cockpit_panels_58fa4(void); /* 0x58fa4, cockpit_panels.c */
 void draw_tactical_map_5951c(uint8_t layout); /* 0x5951c, cockpit_panels.c */
 void draw_left_display_2301c(int16_t page); /* 0x2301c, cockpit_panels.c */
@@ -3222,21 +3222,21 @@ void draw_target_camera_2206c(int16_t panel); /* 0x2206c, cockpit_panels.c */
 void draw_compass_38ce4(int32_t heading, int32_t tape); /* 0x38ce4 EAX/EDX */
 void draw_climb_ladder_390a4(int32_t climb); /* 0x390a4 EAX */
 
-/* game_helpers48.c */
+/* Object update loop, unit speed setup and cell trigger. */
 void step_object_883cc(ef_addr32 object);
 void step_objects_8846c(void);
 void set_unit_speed_8cc40(int16_t unit_id);
 void check_cell_trigger_8d030(void);
 void check_object_contact_88134(ef_addr32 object); /* 0x88134 EAX */
 
-/* game_helpers49.c */
+/* Target tracking, effect fades and resource table loading. */
 void track_closer_object_8f3f4(ef_addr32 object, ef_addr32 other);
 void publish_entry_position_8f930(void);
 void fade_effect_slots_8fc24(void);
 void name_formation_units_8fcec(int16_t player);
 void load_record_table_8fe58(void);
 
-/* game_helpers50.c */
+/* Effect records, object moves and angle limits. */
 uint16_t create_effect_record_8ff48(void);
 void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra);
 void drop_object_near_camera_90378(ef_addr32 object);
@@ -3286,7 +3286,7 @@ uint16_t guest_fn_9d964(ef_addr32 text); /* 0x9d964 EAX -> AX */
 void guest_fatal_arg0(ef_addr32 format); /* [0x132a74] cdecl, no extra argument */
 void count_event_9aa78(int16_t kind);
 
-/* game_helpers51.c */
+/* Keyframe blends, packet buffer, state file header and device start. */
 void create_state_file_a1b54(ef_addr32 name, uint16_t version);
 void open_state_file_a1bf4(ef_addr32 name, uint16_t version);
 void blend_linear_a2188(ef_addr32 key);
@@ -3878,7 +3878,7 @@ void guest_fn_6b8_w(uint32_t a); /* 0x6b8 EAX */
 void guest_fn_7b4_w(uint32_t a); /* 0x7b4 EAX */
 void guest_fn_cd414_w(uint32_t a); /* 0xcd414 EAX */
 
-/* game_helpers53.c */
+/* Player state checks, statistics counters and view setup. */
 void try_fire_selected_weapon_1abbc(void);
 void refresh_weapon_state_8cb60(void);
 void init_scene_angles_94000(void);
@@ -3904,7 +3904,7 @@ uint32_t guest_fn_41df4_w(uint32_t a); /* 0x41df4 EAX -> EAX */
 uint32_t guest_fn_41ec8_w(uint32_t a); /* 0x41ec8 EAX -> EAX */
 uint32_t guest_fn_41e84_w(uint32_t a); /* 0x41e84 EAX -> EAX */
 
-/* game_helpers54.c */
+/* Scene angle setup, volume bounds test and page switching. */
 void update_panel_pages_42e8c(void);
 uint8_t box_outside_bounds_832b8(int32_t a, int32_t b, int32_t c);
 void reset_scene_angle_state_919d4(void);
@@ -3928,13 +3928,13 @@ void guest_fn_a4d90_w(uint32_t a); /* 0xa4d90 EAX */
 uint32_t guest_fn_7b7d8_w(void); /* 0x7b7d8 -> EAX */
 uint64_t guest_fn_d9b30_w(void); /* 0xd9b30 -> EDX:EAX */
 
-/* game_helpers55.c */
+/* Unit activity slot stepping. */
 void step_activity_slot_8654(uint8_t group, uint8_t slot);
 
-/* game_helpers55.c */
+/* Unit activity slot stepping. */
 void step_activity_slot_8654(uint8_t group, uint8_t slot);
 
-/* game_helpers55.c */
+/* Unit activity slot stepping. */
 void step_activity_slot_8654(uint8_t group, uint8_t slot);
 void accumulate_ticks_53c10(void);
 void hold_on_ground_70698(void);
@@ -3950,7 +3950,7 @@ void guest_fn_6e8d8_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double
 void guest_fn_6eaf4_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double v); /* 0x6eaf4 stack */
 void guest_fn_80120_w(void); /* 0x80120 */
 
-/* game_helpers56.c */
+/* Assorted small state helpers. */
 void accumulate_ticks_53c10(void);
 void hold_on_ground_70698(void);
 void start_page_7feb0(void);
@@ -3961,14 +3961,14 @@ void guest_fn_6e8d8_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double
 void guest_fn_6eaf4_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double v); /* 0x6eaf4 stack */
 void guest_fn_80120_w(void); /* 0x80120 */
 
-/* game_helpers57.c */
+/* Resource slot allocators and small deferred actions. */
 int32_t open_slot_a7900(uint32_t stack_arg);
 int32_t open_slot_a7948(uint32_t stack_arg);
 void release_pending_handle_eae10(void);
 void apply_selection_f1d54(void);
 uint32_t guest_fn_bc36a_w(uint32_t a, uint32_t b); /* 0xbc36a EAX/EDX */
 
-/* game_helpers58.c */
+/* Record initialisers. */
 void reset_table_record_112b1c(ef_addr32 stack_rec);
 
 /* float_helpers7.c */
@@ -3994,7 +3994,7 @@ double pick_best_weapon_16bac(int32_t record_index, ef_addr32 kind_out, ef_addr3
 #pragma aux pick_best_weapon_16bac parm [eax] [edx] [ebx] value [8087] modify [eax ebx edx]
 #endif
 
-/* game_helpers59.c */
+/* Scene setup and table copy helpers. */
 void store_descriptor_entry_57480(ef_addr32 src);
 void refresh_selection_frame_8bb50(void);
 void aim_scene_at_station_93060(void);
@@ -4012,24 +4012,24 @@ void guest_fn_7e7e0_w(uint32_t a, uint32_t b); /* 0x7e7e0 EAX/EDX */
 void guest_fn_92ffc_w(void); /* 0x92ffc */
 void guest_fn_957c8_w(uint32_t a); /* 0x957c8 EAX */
 
-/* game_helpers60.c */
+/* Scan code classification. */
 uint32_t scan_code_to_function_key_beb20(uint8_t code);
 
-/* game_helpers60.c */
+/* Scan code classification. */
 uint32_t scan_code_to_function_key_beb20(uint8_t code);
 
-/* game_helpers61.c */
+/* Parser record readers and a state reset. */
 void reset_working_state_e76c8(void);
 void read_plain_entry_f2e74(void);
 void read_entry_f2fbc(void);
 
-/* game_helpers62.c */
+/* Code address aliasing. */
 uint32_t alias_code_address_fd404(uint32_t address);
 
-/* game_helpers62.c */
+/* Code address aliasing. */
 uint32_t alias_code_address_fd404(uint32_t address);
 
-/* game_helpers63.c */
+/* Position range checks, tactical entry and map redraw helpers. */
 void apply_tactical_code_509bc(ef_addr32 record);
 void check_unit_leaves_map_3dbf0(void);
 void replay_plane_grid_7a9bc(void);
@@ -4042,7 +4042,7 @@ void guest_fn_5c7dc_w(uint32_t a); /* 0x5c7dc EAX */
 void guest_fn_59adc_w(void); /* 0x59adc */
 void draw_tactical_readout_59adc(void); /* 0x59adc, tactical_readout.c */
 
-/* game_helpers64.c */
+/* Status request selection and range-limited redraw. */
 void request_status_for_a32e8(uint16_t key);
 void redraw_wide_span_d3c50(void);
 int32_t guest_fn_a312c_w(uint32_t a); /* 0xa312c EAX */
@@ -4068,27 +4068,27 @@ void draw_transparent_span_d4250(void);
 #pragma aux guest_fn_d3cb0_w parm caller [] modify [eax ebx ecx edx esi edi]
 #endif
 
-/* game_helpers65.c */
+/* Menu entry activation and table refresh. */
 uint8_t latch_menu_entry_df65c(void);
 uint8_t reload_halfword_table_e3ad0(void);
 void guest_fn_e393c_w(void); /* 0xe393c */
 int32_t guest_fn_e3908_w(int32_t a); /* 0xe3908 EAX */
 
-/* game_helpers66.c */
+/* Flag tests, object reference clearing and player state switch. */
 uint8_t weapon_flags_any_69a40(int16_t index);
 void clear_named_references_8ef38(ef_addr32 object);
 void switch_player_mode_17f10(void);
 void guest_fn_7eec4_w(void); /* 0x7eec4 */
 uint16_t guest_fn_85d00_w(int32_t a); /* 0x85d00 EAX -> AX */
 
-/* game_helpers67.c */
+/* Unit state snapshot and cursor mode selection. */
 void store_player_attitude_7222c(int16_t unit);
 void select_cursor_mode_6697c(void);
 void select_panel_target_66548(void);
 void pick_ground_target_65e10(void); /* 0x65e10, ground_pick.c */
 void guest_fn_73d50_w(int32_t a); /* 0x73d50 EAX */
 
-/* game_helpers68.c */
+/* Menu back-step and table stream setup. */
 uint8_t menu_step_back_df4f4(void);
 void stream_saved_tables_e393c(void);
 void guest_fn_e3170_w(uint32_t addr, uint32_t size); /* 0xe3170 EAX/EDX */
@@ -4098,7 +4098,7 @@ void guest_fn_e330c_w(uint32_t flag, uint32_t addr, uint32_t size); /* 0xe330c E
 void matrix_mul_transposed_fceb4(ef_addr32 a, ef_addr32 b, ef_addr32 out);
 void matrix_mul_fcffb(ef_addr32 a, ef_addr32 b, ef_addr32 out);
 
-/* game_helpers69.c */
+/* Player weapon hold timer and the per-frame simulation step. */
 void update_trigger_hold_17754(void);
 void simulation_frame_1cde8(void);
 void guest_fn_86110_x(void); /* 0x86110 */
@@ -4128,27 +4128,27 @@ void guest_fn_7957c_x(void); /* 0x7957c */
 void receive_flight_output_7957c(void); /* 0x7957c, flight_outputs.c */
 void guest_fn_1cd90_x(void); /* 0x1cd90 */
 
-/* game_helpers70.c */
+/* Contact icon selection. */
 uint8_t select_contact_icon_7f9e4(ef_addr32 unit);
 void update_rolling_sound_7f850(ef_addr32 unit); /* 0x7f850 EAX, rolling_sound.c */
 
-/* game_helpers71.c */
+/* Scan code weights and saved-table readback. */
 uint8_t scan_code_weight_cbd30(uint8_t code);
 uint8_t read_saved_tables_e34e8(void);
 
-/* game_helpers72.c */
+/* Cursor forwarding and scene camera latching. */
 uint8_t forward_cursor_vector_845c0(void);
 void latch_scene_camera_944f4(void);
 void guest_fn_842b4_x(void); /* 0x842b4 */
 
-/* game_helpers73.c */
+/* Letter table stepping and group refresh. */
 void step_letter_table_11d44(void);
 void refresh_group_entries_12210(int16_t group);
 void guest_fn_11e7c_x(int32_t a); /* 0x11e7c EAX */
 void guest_fn_12140_x(void); /* 0x12140 */
 void guest_fn_11d20_x(int32_t a, int32_t b); /* 0x11d20 EAX/EDX */
 
-/* game_helpers74.c */
+/* Scene motion and HUD frame lines. */
 void update_scene_roll_941e4(void);
 void update_chase_distance_9586c(void);
 void draw_hud_frame_9bba4(void);
@@ -4157,7 +4157,7 @@ void guest_fn_c99ac_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s
 void guest_fn_c9a98_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s); /* 0xc9a98 EAX/EDX/EBX/ECX + stack */
 void guest_fn_c95ac_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s); /* 0xc95ac EAX/EDX/EBX/ECX + stack */
 
-/* game_helpers75.c */
+/* Handler table setup, flag merging and mode switching. */
 void install_graphics_dispatch_c448b(void);
 void merge_pending_flags_f75e0(void);
 uint32_t switch_active_object_f1c58(ef_addr32 state);
@@ -4171,13 +4171,13 @@ void guest_fn_11cfe4_x(void); /* 0x11cfe4 */
 void guest_fn_11d135_x(void); /* 0x11d135 */
 void guest_fn_11d24e_x(void); /* 0x11d24e */
 
-/* game_helpers76.c */
+/* Slot matching and layout margin computation. */
 void select_active_entry_1f64(void);
 void compute_box_padding_a66cc(ef_addr32 box, uint8_t grow);
 uint8_t guest_fn_f60_x(uint32_t a); /* 0xf60 EAX -> AL */
 void guest_fn_a63c0_x(uint32_t a); /* 0xa63c0 EAX */
 
-/* game_helpers77.c */
+/* Page handler for the mission dialog stack. */
 void update_mission_page_34f94(void);
 void guest_fn_a4138_x(void); /* 0xa4138 */
 uint8_t guest_fn_a41dc_x(void); /* 0xa41dc -> AL */
@@ -4230,7 +4230,7 @@ uint32_t real_mode_to_linear_9c1bb(uint32_t seg_off);
 void apply_stream_value_5ca60(void);
 void guest_fn_5c9d4_x(uint32_t a, uint32_t b); /* 0x5c9d4 EAX/EDX */
 
-/* game_helpers78.c */
+/* Mode toggles, list lookups and deferred hook installation. */
 void enter_mode_1a358(uint32_t stack_arg);
 void leave_mode_1a390(void);
 void reset_channels_3dccc(void);
@@ -4279,11 +4279,11 @@ uint8_t handle_invalid_x87_120928(uint32_t status, uint32_t opcode,
 #pragma aux handle_x87_overflow_1209b5 parm [ebx] [edi] modify exact [edx esi]
 #endif
 
-/* game_helpers79.c */
+/* Secondary flag merge. */
 void merge_pending_flags2_f7518(void);
 void guest_fn_f6124_x(void); /* 0xf6124 */
 
-/* game_helpers80.c */
+/* Record copies, dialog binding and directory listing helpers. */
 void copy_detail_fields_88cd0(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c);
 uint8_t forward_table_entry_6e320(uint8_t slot, uint32_t kind);
 void resolve_weapon_names_68efc(void);
@@ -4310,7 +4310,7 @@ void sort_records_dedde(ef_addr32 first, uint32_t count, uint32_t width,
                         ef_addr32 compare);
 void guest_fn_dedde_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xdedde EAX/EDX/EBX/ECX */
 
-/* game_helpers81.c */
+/* Number formatting, directory iteration and selection helpers. */
 ef_addr32 format_number_commas_8b328(ef_addr32 dest, int32_t width, int32_t value);
 uint8_t scan_directory_entry_8b684(int16_t mode, ef_addr32 name, ef_addr32 suffix, ef_addr32 buf);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
@@ -4324,29 +4324,29 @@ uint32_t guest_fn_a7b70_x(void); /* 0xa7b70 -> EAX */
 void guest_fn_cd554_x(void); /* 0xcd554 */
 void guest_fn_cd4d4_x(void); /* 0xcd4d4 */
 
-/* game_helpers81.c */
+/* Number formatting, directory iteration and selection helpers. */
 ef_addr32 format_number_commas_8b328(ef_addr32 dest, int32_t width, int32_t value);
 uint8_t scan_directory_entry_8b684(int16_t mode, ef_addr32 name, ef_addr32 suffix, ef_addr32 buf);
 uint32_t add_far_offset_9bfe3(uint32_t far_ptr, int32_t delta);
 int32_t select_lowest_rated_entry_9fdd4(void);
 void build_status_line_a9878(ef_addr32 name);
 
-/* game_helpers82.c */
+/* Record dump printers (output through the original printf-style sink 0xb1bb0). */
 void print_move_record_b2504(ef_addr32 rec, int16_t value, uint32_t handle);
 void print_class_record_b2960(ef_addr32 rec, uint32_t handle);
 void print_coordinate_record_b2a2c(ef_addr32 rec, uint32_t handle);
 
-/* game_helpers83.c */
+/* Buffer hex dump and temp file name generation. */
 void dump_buffer_b3580(ef_addr32 buffer, uint32_t handle, uint32_t title);
 void make_temp_name_bc471(ef_addr32 name, uint32_t index);
 uint32_t guest_fn_fa89a_x(void); /* 0xfa89a -> EAX */
 uint8_t guest_fn_bc465_x(uint32_t nibble); /* 0xbc465 EAX -> AL */
 
-/* game_helpers84.c */
+/* Vector rotation by an angle triple and box clamping. */
 void rotate_vector_by_angles_32414(ef_addr32 angles, ef_addr32 vec, ef_addr32 out);
 void clamp_box_to_container_a69d0(ef_addr32 container, ef_addr32 box);
 
-/* game_helpers85.c */
+/* Linked record list walkers. */
 void copy_ids_of_colocated_records_be3f4(ef_addr32 first_list, ef_addr32 second_list);
 void transfer_entry_weights_be77c(ef_addr32 object, ef_addr32 list);
 uint32_t instantiate_list_records_bd2f4(ef_addr32 list, uint32_t arg_b, uint32_t dest_head, uint32_t dest_tail, uint32_t extra);
@@ -4355,7 +4355,7 @@ uint32_t guest_fn_bcf44_x(ef_addr32 node, uint32_t b, uint32_t c); /* 0xbcf44 EA
 ef_addr32 create_site_record_bcf44(ef_addr32 template_record, ef_addr32 units, ef_addr32 groups);
 int16_t add_virtual_ports_f90ac(ef_addr32 head, ef_addr32 tail, ef_addr32 units, int16_t first);
 
-/* game_helpers86.c */
+/* Byte swap and record list scans. */
 uint32_t byte_swap32_c1bd0(uint32_t value);
 uint32_t swap_low_word_c1c1c(uint32_t value);
 uint8_t read_ilbm_header_c1cbc(void);
@@ -4370,7 +4370,7 @@ void clear_indexed_subentry_flags_cb614(ef_addr32 list, ef_addr32 table, uint32_
 uint32_t list_has_matching_entry_cb984(ef_addr32 object, ef_addr32 list, uint32_t extra);
 uint16_t guest_fn_cc1ac_x(uint32_t a, uint32_t b, uint32_t c); /* 0xcc1ac EAX EDX EBX -> AX */
 
-/* game_helpers87.c */
+/* Orientation test, byte-swapped log write, nearest-entry search, MIDI reset and code lookup helpers. */
 uint8_t triangle_is_clockwise_d22d0(ef_addr32 triangle);
 void write_log_word_swapped_d1860(uint16_t value);
 uint8_t nearest_entry_index_d642c(int32_t value, ef_addr32 table, int32_t count);
@@ -4390,21 +4390,21 @@ int32_t clip_mono_glyph_cf83c(ef_mono_glyph_clip *clip);
 void draw_mono_glyph_cf7c4(ef_addr32 glyph, uint32_t y, uint32_t x, uint32_t colour); /* 0xcf7c4, ret 0x10 */
 void guest_fn_d605c_x(uint32_t a, uint32_t b, uint32_t c); /* 0xd605c EAX EDX EBX */
 
-/* game_helpers88.c */
+/* Bit pattern table, distance approximation, bounds and map-cell record scans. */
 void fill_bit_pattern_table_c2f80(ef_addr32 table);
 int32_t approx_distance3_ce578(int32_t a, int32_t b, int32_t c);
 void compute_vertex_bounds_d1fc0(ef_addr32 object);
 void classify_render_bounds_d2130(ef_addr32 object);
 void mark_records_by_map_cell_cb55c(ef_addr32 list, ef_addr32 map, uint32_t extra);
 
-/* game_helpers89.c */
+/* Palette fades, text width and entry count helpers. */
 void fade_palette_in_de580(ef_addr32 palette);
 void fade_palette_out_de648(ef_addr32 palette);
 void fade_palette_out_slow_de6c4(ef_addr32 palette);
 int32_t text_width_e1df0(ef_addr32 text, int16_t len, uint8_t font);
 int32_t half_active_entry_count_fab80(ef_addr32 object);
 
-/* game_helpers90.c */
+/* Wireframe box drawing through the shape line routine 0xe81b0. */
 void draw_rect_outline_e83d8(ef_addr32 p, ef_addr32 q);
 void draw_box_outline_e853c(ef_addr32 p, ef_addr32 q);
 
@@ -4413,27 +4413,27 @@ uint32_t parse_decimal_1092b0(ef_addr32 cursor);
 void copy_identifier_10934c(ef_addr32 dest, ef_addr32 cursor);
 void decode_rle_rows_110894(ef_addr32 src, ef_addr32 dst, int16_t stride, int16_t rows);
 
-/* game_helpers91.c */
+/* Palette fade-in, path building and glyph string drawing wrappers. */
 void fade_palette_in_slow_de5f4(ef_addr32 palette);
 void build_path_with_name_e7cec(ef_addr32 part_a, ef_addr32 part_b, ef_addr32 name, ef_addr32 buffer);
 void build_path_from_record_ea17c(ef_addr32 buffer, ef_addr32 record, ef_addr32 extra);
 void draw_glyph_string_eb008(uint32_t ctx, uint32_t x, uint32_t y, ef_addr32 text);
 void guest_fn_eaf80_x(uint32_t ctx, uint32_t x, uint32_t y, uint32_t glyph); /* 0xeaf80 EAX EDX EBX ECX */
 
-/* game_helpers92.c */
+/* Recursive range sort driver and depth-extent test. */
 void quicksort_range_e67a0(ef_addr32 object, int16_t lo, int16_t hi, int16_t extra);
 uint8_t vertex_depth_range_flat_10162c(ef_addr32 object);
 uint32_t guest_fn_e6684_x(ef_addr32 obj, int32_t lo, int32_t hi, int32_t extra); /* 0xe6684 EAX EDX EBX ECX -> EAX */
 
-/* game_helpers93.c */
+/* Rotation of a 3x3 1.15 fixed-point matrix by one angle, one axis per function. */
 void update_scene_angle_first(ef_addr32 record, uint16_t value);
 void update_scene_angle_second(ef_addr32 record, uint16_t value);
 void update_scene_angle_third(ef_addr32 record, uint16_t value);
 
-/* game_helpers94.c */
+/* Record list reactivation scan. */
 uint32_t reactivate_records_at_cell_c10c4(int16_t x, int16_t y, uint32_t count, uint8_t type, ef_addr32 head_addr, ef_addr32 list);
 
-/* game_helpers95.c */
+/* Bearing between two 3-word positions. */
 void bearing_between_positions_dcaa4(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 
 /* runtime_helpers31.c */
@@ -4460,19 +4460,19 @@ void send_channel_volumes_112bd8(ef_addr32 player);
 void EF_CDECL serve_xmidi_112c10(ef_addr32 timer); /* 0x112c10 */
 void guest_fn_1123a4_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4); /* 0x1123a4 5 stack args, caller cleanup */
 
-/* game_helpers96.c */
+/* Path splitting, name hashing and vector-by-matrix transform. */
 void split_path_e7fc0(ef_addr32 path, ef_addr32 drive, ef_addr32 dir, ef_addr32 name, ef_addr32 ext);
 void transform_vector_by_matrix_ea9ec(ef_addr32 vec, ef_addr32 matrix);
 uint32_t name_hash_ebfd0(ef_addr32 text);
 
-/* game_helpers97.c */
+/* Path assembly. */
 void make_path_e80d0(ef_addr32 path, ef_addr32 drive, ef_addr32 dir, ef_addr32 name, ef_addr32 ext);
 
-/* game_helpers98.c */
+/* Quicksort partition step for 0x15-byte records keyed by their byte at +6. */
 uint32_t partition_records_e6684(ef_addr32 base, int16_t lo, int16_t hi, uint32_t descending);
 uint32_t guest_fn_cc6c0_x(uint32_t size, ef_addr32 tag); /* 0xcc6c0 cdecl, two stack args */
 
-/* game_helpers99.c */
+/* 64-bit plane evaluations, case-insensitive compare and palette scaling. */
 uint8_t plane_eval_z_ce550(ef_addr32 plane, uint32_t u1, uint32_t u2, int32_t c);
 uint32_t plane_eval_hi_ce4dc(ef_addr32 plane, int32_t x, int32_t y, int32_t z);
 uint8_t plane_eval_sign_ce498(ef_addr32 plane, int32_t x, int32_t y, int32_t z);
@@ -4481,33 +4481,33 @@ uint8_t plane_eval_xz_ce538(ef_addr32 plane, int32_t x, int32_t y, int32_t z);
 int32_t compare_nocase_10901d(ef_addr32 a, ef_addr32 b, uint32_t n);
 void palette_8_to_6bit_11082c(ef_addr32 data);
 
-/* game_helpers100.c */
+/* 3D bounds, table entry fill and angle-weighted blend. */
 void compute_point_bounds_d2040(ef_addr32 object);
 void fill_current_table_entry_b570c(ef_addr32 object, ef_addr32 source, uint8_t flag);
 void blend_by_angle_weight_a2244(ef_addr32 rec);
 
-/* game_helpers101.c */
+/* Complementary blend and the command line token reader. */
 void blend_by_complement_weight_a2334(ef_addr32 rec);
 void read_next_token_9d278(ef_addr32 ctx);
 
-/* game_helpers102.c */
+/* Record counting at a cell and printf conversion modifier parsing. */
 uint32_t count_records_at_cell_bfb2c(int16_t x, int16_t y, ef_addr32 head);
 ef_addr32 parse_format_modifiers_1086f4(ef_addr32 fmt, ef_addr32 spec);
 uint16_t guest_fn_bcf18_x(ef_addr32 rec); /* 0xbcf18 EAX -> AX */
 
-/* game_helpers103.c */
+/* 16-bit distance approximation and record ready test. */
 int32_t approx_distance3_16_b3830(int16_t a, int16_t b, int16_t c);
 uint32_t object_has_ready_entry_bcc2c(ef_addr32 obj);
 
-/* game_helpers104.c */
+/* printf conversion specification parser (output side). */
 ef_addr32 parse_output_spec_ed3b4(ef_addr32 fmt, ef_addr32 va_ptr, ef_addr32 spec);
 ef_addr32 guest_fn_ed4e7_x(ef_addr32 fmt, ef_addr32 spec); /* 0xed4e7 EAX EDX -> EAX */
 
-/* game_helpers105.c */
+/* printf flag parser and MIDI channel state lookup. */
 ef_addr32 parse_output_flags_ed4e7(ef_addr32 fmt, ef_addr32 spec);
 uint32_t get_channel_value_112048(ef_addr32 player, uint32_t status, uint32_t controller);
 
-/* game_helpers106.c */
+/* Palette clearing and argument-forwarding wrappers. */
 void set_black_palette_d65e8(void);
 void forward_word_args_cc7d0(int16_t a, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1);
 int16_t forward_word_args_f8600(int16_t next_id, ef_addr32 site_list,
@@ -4516,48 +4516,48 @@ int16_t forward_word_args_f8600(int16_t next_id, ef_addr32 site_list,
                                  uint32_t claim_context, ef_addr32 group);
 void guest_fn_cc90c_x(int32_t a, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1); /* 0xcc90c EAX + 2 stack, callee cleanup */
 
-/* game_helpers107.c */
+/* Screen copy, event dispatch and DOS clock helpers. */
 void copy_screen_lines_110b30(ef_addr32 src, ef_addr32 dst, int16_t stride);
 void dispatch_record_event_1e0ec(ef_addr32 rec, int16_t value);
 uint32_t dos_time_hundredths_11004b(void);
 uint16_t guest_fn_39548_x(ef_addr32 rec, uint32_t code, int32_t value); /* 0x39548 EAX EDX EBX -> AX */
 void guest_fn_11f287_x(ef_addr32 in_regs, ef_addr32 out_regs); /* 0x11f287 EAX EDX (DOS int call) */
 
-/* game_helpers108.c */
+/* Hit testing against 0x4a-byte entries and list flattening. */
 ef_addr32 find_entry_at_point_cfa24(uint32_t count, ef_addr32 base, int32_t x, int32_t y);
 ef_addr32 flatten_record_blocks_cbf20(ef_addr32 out, ef_addr32 list);
 uint32_t guest_fn_cf960_x(ef_addr32 entry, int32_t x, int32_t y); /* 0xcf960 EAX EDX EBX -> EAX */
 uint32_t guest_fn_cc6c0_z(uint32_t size, ef_addr32 tag, uint32_t n); /* 0xcc6c0 cdecl, three stack args */
 
-/* game_helpers109.c */
+/* Glyph dispatch with extended codes. */
 uint8_t draw_glyph_dcf28(uint8_t code, int16_t dx_val, int16_t bx_val, int16_t cx_val);
 
-/* game_helpers110.c */
+/* Widget rectangle drawing from the 10-byte record table at 0x127a96. */
 void draw_widget_rect_49144(int16_t idx);
 void highlight_widget_22e98(int16_t idx);
 
-/* game_helpers111.c */
+/* Range check of a tracked target and the text-mode getc. */
 void drop_target_if_far_3df8(ef_addr32 position, ef_addr32 current, uint32_t limit);
 int32_t stream_fgetc_10f107(ef_addr32 stream);
 
-/* game_helpers112.c */
+/* Record reactivation around a cell for the entry bookkeeping. */
 void reactivate_records_at_object_c08d4(uint8_t type, ef_addr32 object, ef_addr32 list);
 void refill_object_cell_c09e4(ef_addr32 object, ef_addr32 list);
 
-/* game_helpers113.c */
+/* Random sub-entry recharge. */
 void recharge_sub_entries_cac4c(ef_addr32 list);
 
-/* game_helpers114.c */
+/* Ready sub-entry counting. */
 uint8_t count_ready_entries_bcda0(ef_addr32 obj);
 
-/* game_helpers115.c */
+/* Word array shuffle. */
 void shuffle_words_b0cfc(ef_addr32 array, int16_t n, uint8_t start, int16_t limit);
 
-/* game_helpers116.c */
+/* Distance approximation and equipment cost maxima. */
 int32_t approx_distance3_b39ec(int32_t a, int32_t b, int32_t c);
 void update_loadout_maxima_a4eec(ef_addr32 rec);
 
-/* game_helpers117.c */
+/* Record deactivation bookkeeping. */
 void deactivate_records_at_object_c07a0(ef_addr32 object, ef_addr32 list);
 
 /* runtime_helpers34.c */
@@ -4569,14 +4569,14 @@ void write_log_dword_swapped_d170c(uint32_t value);
 uint32_t attach_buffer_117ed4(ef_addr32 obj, ef_addr32 holder, uint16_t size);
 void refresh_player_channels_1142cc(ef_addr32 player, uint32_t value);
 
-/* game_helpers118.c */
+/* Free slot run search in a 9-byte entry table. */
 int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need);
 
-/* game_helpers119.c */
+/* Tiny helpers. */
 void register_status_description_7aa2c(void);
 uint32_t remap_address_d5c84(int32_t addr);
 
-/* game_helpers120.c */
+/* Small record and palette helpers. */
 void activate_record_114170(ef_addr32 rec);
 void teardown_record_1115fc(ef_addr32 rec);
 int32_t compare_remapped_palette_d660c(ef_addr32 palette);
@@ -4591,7 +4591,7 @@ void guest_callptr_ebxesi_x(ef_addr32 fn, uint32_t kind, uint32_t index);
 #pragma aux guest_callptr_ebxesi_x parm [eax] [edx] [ebx] modify [eax ebx ecx edx esi edi ebp]
 #endif
 
-/* game_helpers121.c */
+/* Record shutdown and handle seek helpers. */
 void deactivate_record_1068b8(ef_addr32 rec);
 void seek_record_eb698(ef_addr32 pos, ef_addr32 ctx);
 void copy_name_and_flag_a3424(uint16_t index);
@@ -4600,19 +4600,19 @@ void copy_name_and_flag_a3424(uint16_t index);
 void release_record_array_113398(ef_addr32 ctx);
 ef_addr32 stream_fgets_11580e(ef_addr32 buf, int32_t n, ef_addr32 stream);
 
-/* game_helpers122.c */
+/* Widget list refresh and record counting. */
 void refresh_weapon_widgets_69b70(void);
 uint32_t count_group_entries_faafc(ef_addr32 group);
 
-/* game_helpers123.c */
+/* Palette log and frame slot helpers. */
 void log_palette_d1894(ef_addr32 source, int16_t mode);
 void update_frame_slot_b5800(ef_addr32 owner, ef_addr32 obj, int16_t need);
 
-/* game_helpers124.c */
+/* View volume test and range registration. */
 uint32_t point_in_view_volume_ceb40(int32_t margin, int32_t z, int32_t y, int32_t x);
 void register_code_ranges_111575(void);
 
-/* game_helpers125.c */
+/* Rectangle outline, VGA palette upload and record message helpers. */
 void draw_tactical_rect_1f7d4(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e);
 void draw_autopilot_panel_20b10(uint32_t panel_arg);
 void draw_fuel_panel_21654(uint32_t panel_arg);
@@ -4632,10 +4632,10 @@ int32_t stream_flush_fa8a0(ef_addr32 stream);
 uint32_t guest_fn_110393_x(uint32_t handle, ef_addr32 buf, uint32_t count); /* 0x110393 EAX/EDX/EBX, DOS write */
 
 
-/* game_helpers126.c */
+/* Formatted write to a handle. */
 void print_to_handle_b1bb0(uint32_t handle, ef_addr32 fmt, ...);
 
-/* game_helpers127.c */
+/* Text dump of record lists to a handle. */
 void dump_group_b2f48(ef_addr32 group, uint32_t handle);
 void dump_group_list_b3038(ef_addr32 list_head, uint32_t handle, uint32_t title);
 void dump_entry_list_b1c34(ef_addr32 list_head, uint32_t handle, ef_addr32 fmt);
@@ -4645,12 +4645,12 @@ void guest_fn_b2e98_x(ef_addr32 node, uint32_t handle); /* 0xb2e98 EAX/EDX */
 
 /* flight_record_write.c */
 void write_flight_record_b2560(ef_addr32 flight, uint32_t handle);
-/* game_helpers128.c */
+/* Record dump and group state helpers. */
 void dump_record_b23bc(ef_addr32 rec, int16_t index, uint32_t handle, int16_t fallback);
 void classify_entries_b059c(ef_addr32 list_holder, ef_addr32 head_a, ef_addr32 list_b);
 uint16_t guest_fn_b04e8_x(ef_addr32 a, ef_addr32 b); /* 0xb04e8 EAX/EDX -> AX (x87 distance test) */
 
-/* game_helpers129.c */
+/* memmove, MIDI event buffering, direction angles and reactivation test. */
 void guest_memmove_109e6f(ef_addr32 dst, ef_addr32 src, uint32_t n);
 void append_midi_event_111e40(ef_addr32 rec, uint32_t status, uint32_t data1, uint32_t data2);
 void append_midi_block_111ed4(ef_addr32 rec, ef_addr32 data, uint32_t length);
@@ -4920,7 +4920,7 @@ int32_t guest_fn_fa4a9_x(ef_addr32 name, uint32_t oflag, uint32_t shflag, uint32
 void apply_palette_d663c(ef_addr32 palette);
 void finish_record_range_d710c(ef_addr32 rec);
 
-/* game_helpers131.c */
+/* Formatted text sizing and drawing, record block reads. */
 int32_t formatted_text_width_48c34(uint32_t mode, ef_addr32 fmt, ...);
 void draw_formatted_text_3d308(int32_t col, int32_t row, ef_addr32 fmt, ...);
 void draw_debug_view_page_3d4b0(void); /* 0x3d4b0, debug_page_view.c */
@@ -4942,7 +4942,7 @@ void start_record_11402c(ef_addr32 rec);
 void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count);
 void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count);
 
-/* game_helpers132.c */
+/* Table setup and small formatted helpers. */
 void set_resource_addresses_d1f88(void);
 void reset_name_record_40e20(void);
 int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...);

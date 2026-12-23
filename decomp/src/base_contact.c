@@ -74,3 +74,19 @@ void check_base_contact_9114(void)
     pack_runtime_position(-1, EF_S32(obj) >> 8, EF_S32(obj + 8u) >> 8, 0u);
     record_combat_result_10750(EF_S32(obj + 0x14u) >> 16, 1, 0x64);
 }
+
+/* 0x92f0, 69 bytes. Clear five 8-entry word tables. */
+void clear_word_tables_92f0(void)
+{
+    int16_t i;
+
+    for (i = 0; i < 8; i++) {
+        uint32_t offset = (uint32_t)i * 2u;
+
+        EF_U16(0x00197330u + offset) = 0;
+        EF_U16(0x00197300u + offset) = 0;
+        EF_U16(0x00197340u + offset) = 0;
+        EF_U16(0x00197360u + offset) = 0;
+        EF_U16(0x00197350u + offset) = 0;
+    }
+}

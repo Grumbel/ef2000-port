@@ -126,3 +126,20 @@ void load_colour_table_107310(void)
         EF_U8(base + 0x4000u + i) = EF_U8(base + i);
     (void)memcpy_dc832(g_texture_remap_base + 0x8000u, g_texture_remap_base, 0x8000u);
 }
+
+/* 0xd642c, 73 bytes. Index of the table entry closest to the given value (first minimum wins, limit 0x100). */
+uint8_t nearest_entry_index_d642c(int32_t value, ef_addr32 table, int32_t count)
+{
+    uint32_t best = 0x100;
+    int32_t best_index = 0;
+    int32_t i;
+
+    for (i = 0; i < count; i++) {
+        uint32_t d = abs_a28f2(EF_S32(table + (uint32_t)i * 4u) - value);
+        if ((int32_t)d < (int32_t)best) {
+            best_index = i;
+            best = abs_a28f2(EF_S32(table + (uint32_t)i * 4u) - value);
+        }
+    }
+    return (uint8_t)best_index;
+}

@@ -116,3 +116,107 @@ void apply_pending_notices_6563c(void)
     if (g_radar_altitude_filter > 0x19)
         g_radar_altitude_filter = (uint16_t)((uint16_t)g_radar_altitude_filter - 0x19u);
 }
+
+/* 0x653d8, 53 bytes. Find the node with this kind and id in the list at 0x1a7c54. */
+ef_addr32 find_node_653d8(uint32_t kind, uint32_t id)
+{
+    ef_addr32 node;
+
+    for (node = g_notice_list; node != 0; node = EF_U32(node + 0x16u)) {
+        if ((uint16_t)EF_U8(node + 0xcu) == (uint16_t)kind && EF_U16(node + 0xeu) == (uint16_t)id)
+            return node;
+    }
+    return 0;
+}
+
+/* 0x65410, 135 bytes. Move a node from the free list to the head of the active list and fill it. */
+void activate_node_65410(uint32_t a, uint32_t b, uint32_t c, uint8_t kind,
+                         uint16_t stack_word, uint8_t stack_b, uint8_t stack_c)
+{
+    ef_addr32 node = g_notice_free_list;
+    ef_addr32 next_free = node;
+
+    if (node != 0) {
+        ef_addr32 head;
+
+        next_free = EF_U32(node + 0x16u);
+        if (next_free != 0)
+            EF_U32(next_free + 0x12u) = 0;
+        head = g_notice_list;
+        EF_U32(node + 0x12u) = 0;
+        if (head != 0)
+            EF_U32(head + 0x12u) = node;
+        EF_U16(node + 0x1au) = 0;
+        EF_U8(node + 0xdu) = 0;
+        EF_U32(node) = a;
+        EF_U32(node + 4u) = b;
+        EF_U32(node + 8u) = c;
+        EF_U8(node + 0xcu) = kind;
+        EF_U16(node + 0xeu) = stack_word;
+        EF_U8(node + 0x10u) = stack_b;
+        EF_U8(node + 0x11u) = stack_c;
+        head = g_notice_list;
+        g_notice_list = node;
+        g_rwr_contact_count = (uint16_t)(g_rwr_contact_count + 1u);
+        EF_U32(node + 0x16u) = head;
+    }
+    g_notice_free_list = next_free;
+}
+
+/* 0x6583c, 143 bytes. Advance the vertical countdown; step to the next frame when it expires. */
+void advance_countdown_y_6583c(void)
+{
+    uint16_t value = EF_U16(0x001a81a8u);
+    uint8_t frame = EF_U8(0x001a81dcu);
+
+    if (EF_U8(0x001a81deu) == 0) {
+        frame = 0;
+        value = 0;
+    } else {
+        int16_t limit;
+
+        value = (uint16_t)(value + (uint16_t)(EF_U8(0x001a81deu) * g_simulation_tick_step));
+        limit = (int16_t)EF_U16(0x001282b2u + (uint32_t)frame * 2u);
+        if ((int16_t)value > limit) {
+            value = (uint16_t)(value - (uint16_t)limit);
+            EF_U16(0x001a81a8u) = value;
+            unit_damage_tick_29dd0(g_watched_unit);
+            frame = (uint8_t)(EF_U8(0x001a81dcu) + 1u);
+            value = EF_U16(0x001a81a8u);
+            if (frame >= 4)
+                frame = 0;
+        }
+        EF_U8(0x001a81deu) = 0;
+    }
+    EF_U8(0x001a81dcu) = frame;
+    EF_U16(0x001a81a8u) = value;
+}
+
+/* 0x658cc, 143 bytes. Advance the horizontal countdown; step to the next frame when it expires. */
+void advance_countdown_x_658cc(void)
+{
+    uint16_t value = EF_U16(0x001a81a6u);
+    uint8_t frame = EF_U8(0x001a81dbu);
+
+    if (EF_U8(0x001a81ddu) == 0) {
+        frame = 0;
+        value = 0;
+    } else {
+        int16_t limit;
+
+        value = (uint16_t)(value + (uint16_t)(EF_U8(0x001a81ddu) * g_simulation_tick_step));
+        limit = (int16_t)EF_U16(0x001282bau + (uint32_t)frame * 2u);
+        if ((int16_t)value > limit) {
+            value = (uint16_t)(value - (uint16_t)limit);
+            EF_U16(0x001a81a6u) = value;
+            unit_attack_tick_29b14(g_watched_unit);
+            frame = (uint8_t)(EF_U8(0x001a81dbu) + 1u);
+            value = EF_U16(0x001a81a6u);
+            if (frame >= 4)
+                frame = 0;
+        }
+        EF_U8(0x001a81ddu) = 0;
+    }
+    EF_U8(0x001a81dbu) = frame;
+    EF_U16(0x001a81a6u) = value;
+}

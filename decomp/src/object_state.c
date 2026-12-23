@@ -147,3 +147,34 @@ void transition_indexed_object_state(int16_t index, uint8_t state)
     else
         EF_U8(object + OBJECT_FLAGS_26) |= FLAGS26_ACTIVE;
 }
+
+/* 0x90124, 200 bytes. Apply a result to an object slot, optionally computing the response value. */
+void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
+{
+    ef_addr32 record = guest_lookup_object_8ffe8((int32_t)slot);
+    int16_t local;
+    int16_t response;
+
+    if (record == 0 || (EF_U8(record + 0x30u) & 2u) != 0)
+        return;
+    if (g_flight_world_active != 0) {
+        open_entry_cd150((int32_t)EF_U32(record + 0x1eu) >> 16);
+        if (guest_fn_cd2e8_ret((int32_t)kind) == 0) {
+            local = (int16_t)cursor_table_word();
+            response = (int16_t)classify_object_percentage((uint8_t)local);
+        } else {
+            local = 0x64;
+            response = 1;
+        }
+    } else {
+        local = 0x64;
+        response = 1;
+    }
+    if ((EF_U8(record + 0x30u) & 1u) != 0)
+        return;
+    if (response == 1)
+        clear_scene_node_children(slot);
+    record_node_result_10a9c(slot, response, kind);
+    if (g_network_game != 0)
+        send_object_words_55f0c((int32_t)slot, (int32_t)local, (int32_t)response, (int32_t)extra);
+}

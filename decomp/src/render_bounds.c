@@ -99,3 +99,134 @@ uint8_t plane_eval_xz_ce538(ef_addr32 plane, int32_t x, int32_t y, int32_t z)
     (void)y;
     return (int64_t)EF_S32(plane) * x + (int64_t)EF_S32(plane + 8u) * z < 0;
 }
+
+/* 0x5f588, 172 bytes. Turn direction of three points: 1, -1 (0xff) or 0, with a collinear tiebreak. */
+uint8_t turn_direction_5f588(ef_addr32 a, ef_addr32 b, ef_addr32 c)
+{
+    int32_t dx1 = (int16_t)(EF_U16(b) - EF_U16(a));
+    int32_t dy1 = (int16_t)(EF_U16(b + 2u) - EF_U16(a + 2u));
+    int32_t dx2 = (int16_t)(EF_U16(c) - EF_U16(a));
+    int32_t dy2 = (int16_t)(EF_U16(c + 2u) - EF_U16(a + 2u));
+    int32_t left = dy2 * dx1;
+    int32_t right = dy1 * dx2;
+
+    if (left > right)
+        return 1;
+    if (left < right)
+        return 0xff;
+    if (dx1 * dx2 < 0 || dy1 * dy2 < 0)
+        return 0xff;
+    if (dx1 * dx1 + dy1 * dy1 < dx2 * dx2 + dy2 * dy2)
+        return 1;
+    return 0;
+}
+
+/* 0xceb40, 183 bytes. Test a point (z, y, x on the stack after a margin) against the five planes at 0x15b79c: returns 1 when a coordinate is outside +-0x40000000 or the point is more than margin outside a plane, otherwise 0; stores the smallest remaining distance at 0x4208a8 (cdecl, 4 stack args). */
+uint32_t point_in_view_volume_ceb40(int32_t margin, int32_t z, int32_t y, int32_t x)
+{
+    int32_t negmargin = -margin;
+    uint32_t i;
+    g_view_minimum_plane_distance = 0x7d00;
+    if (z > 0x40000000 || z < (int32_t)0xc0000000)
+        return 1;
+    if (x > 0x40000000 || x < (int32_t)0xc0000000)
+        return 1;
+    if (y > 0x40000000 || y < (int32_t)0xc0000000)
+        return 1;
+    for (i = 0; i < 0x28u; i += 8u) {
+        int32_t dist = (int32_t)plane_eval_hi_ce4dc(EF_U32(0x0015b79cu + i), (int32_t)x, (int32_t)y, (int32_t)z);
+        if (dist < negmargin)
+            return 1;
+        dist += negmargin;
+        if (dist < g_view_minimum_plane_distance)
+            g_view_minimum_plane_distance = dist;
+    }
+    return 0;
+}
+
+/* 0xd1fc0, 127 bytes. Compute (once) the 2D bounding box of an object's vertex list into fields 0x10..0x1c. */
+void compute_vertex_bounds_d1fc0(ef_addr32 object)
+{
+    ef_addr32 list;
+    ef_addr32 cur;
+    ef_addr32 end;
+    int32_t max_x = (int32_t)0x80000000;
+    int32_t min_x = 0x7fffffff;
+    int32_t max_y = (int32_t)0x80000000;
+    int32_t min_y = 0x7fffffff;
+
+    if ((EF_U8(object + 0x2cu) & 2u) != 0)
+        return;
+    list = EF_U32(object + 0x4cu);
+    cur = list + 4u;
+    end = cur + EF_U32(list) * 4u;
+    do {
+        ef_addr32 v = EF_U32(cur);
+        int32_t x = EF_S32(v + 0x18u);
+        int32_t y = EF_S32(v + 0x1cu);
+        if (y < min_y) min_y = y;
+        if (y > max_y) max_y = y;
+        if (x < min_x) min_x = x;
+        if (x > max_x) max_x = x;
+        cur += 4u;
+    } while (cur < end);
+    EF_S32(object + 0x14u) = max_x;
+    EF_S32(object + 0x10u) = min_x;
+    EF_S32(object + 0x1cu) = max_y;
+    EF_S32(object + 0x18u) = min_y;
+    EF_U8(object + 0x2cu) = (uint8_t)(EF_U8(object + 0x2cu) | 2u);
+}
+
+/* 0xd2040, 205 bytes. Compute (once) the 3D bounding box of an object's points into fields 0x30..0x44. */
+void compute_point_bounds_d2040(ef_addr32 object)
+{
+    ef_addr32 list;
+    int32_t n;
+    int32_t i;
+    int32_t min_x = 0x7fffffff;
+    int32_t min_y = 0x7fffffff;
+    int32_t min_z = 0x7fffffff;
+    int32_t max_x = (int32_t)0x80000000;
+    int32_t max_y = (int32_t)0x80000000;
+    int32_t max_z = (int32_t)0x80000000;
+
+    if ((EF_U8(object + 0x2cu) & 4u) != 0)
+        return;
+    list = EF_U32(object + 0x4cu);
+    n = EF_S32(list);
+    for (i = 0; i < n; i++) {
+        ef_addr32 pt = EF_U32(list + 4u + (uint32_t)i * 4u);
+        int32_t x = EF_S32(pt);
+        int32_t y = EF_S32(pt + 4u);
+        int32_t z = EF_S32(pt + 8u);
+        if (x < min_x) min_x = x;
+        if (y < min_y) min_y = y;
+        if (z < min_z) min_z = z;
+        if (x > max_x) max_x = x;
+        if (y > max_y) max_y = y;
+        if (z > max_z) max_z = z;
+    }
+    EF_S32(object + 0x30u) = min_x;
+    EF_S32(object + 0x3cu) = max_x;
+    EF_S32(object + 0x34u) = min_y;
+    EF_S32(object + 0x38u) = min_z;
+    EF_S32(object + 0x40u) = max_y;
+    EF_S32(object + 0x44u) = max_z;
+    EF_U8(object + 0x2cu) = (uint8_t)(EF_U8(object + 0x2cu) | 4u);
+}
+
+/* 0xd22d0, 80 bytes. Return 1 when the three records' 16.16 (x,y) points form a clockwise triangle (negative cross product). */
+uint8_t triangle_is_clockwise_d22d0(ef_addr32 triangle)
+{
+    ef_addr32 p0 = EF_U32(triangle);
+    ef_addr32 p1 = EF_U32(triangle + 4u);
+    ef_addr32 p2 = EF_U32(triangle + 8u);
+    int32_t x0 = EF_S32(p0 + 0x18u) >> 16;
+    int32_t y0 = EF_S32(p0 + 0x1cu) >> 16;
+    int32_t x1 = EF_S32(p1 + 0x18u) >> 16;
+    int32_t y1 = EF_S32(p1 + 0x1cu) >> 16;
+    int32_t x2 = EF_S32(p2 + 0x18u) >> 16;
+    int32_t y2 = EF_S32(p2 + 0x1cu) >> 16;
+
+    return (uint8_t)(((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0)) < 0);
+}

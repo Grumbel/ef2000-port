@@ -436,3 +436,84 @@ void apply_rotated_offset_95bf4(void)
 	g_scene_camera_position[1] += (m[3] * x + m[4] * y + m[5] * z) / 0x6900;
 	g_scene_camera_position[2] += (m[6] * x + m[7] * y + m[8] * z) / 0x6900;
 }
+
+/* 0x94880, 68 bytes. */
+void update_view_94880(ef_addr32 argument)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
+
+    if (((uint32_t)scene_lookup_named_word(EF_S16(unit + 0x20u)) & 0xffffu) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S16(unit + 0x20u));
+    update_scene_camera_9457c(unit, argument);
+}
+
+/* 0x948c4, 132 bytes. Pair the current unit with a target unit, or reset the target state. */
+void pair_with_target_948c4(int16_t target_id)
+{
+    ef_addr32 self = lookup_filtered_indexed_object(g_watched_unit);
+    ef_addr32 target = lookup_filtered_indexed_object((int32_t)target_id);
+    uint16_t word;
+
+    if (target == 0 || target_id == 0xff || self == 0 || EF_U16(self + 0x20u) == 0) {
+        g_scene_change_pending = 1;
+        g_view_mode = g_previous_view_mode;
+        return;
+    }
+    word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
+    if (word != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
+    update_scene_camera_9457c(self, target);
+}
+
+/* 0x94954, 198 bytes. Update the navigation target of a unit from its linked object. */
+void update_navigation_target_94954(int16_t unit_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
+    ef_addr32 target;
+
+    g_view_data_word = 0x14;
+    if (unit == 0)
+        return;
+    if (EF_U8(unit + 0x16cu) == 6) {
+        target = guest_lookup_object_8ffe8((int32_t)EF_U32(unit + 0x168u) >> 16);
+        if (target == 0)
+            return;
+        if (guest_lookup_object_8ffe8((int32_t)EF_U32(target + 0x14u) >> 16) == target)
+            prepare_navigation_component(unit, target);
+    } else {
+        target = lookup_filtered_indexed_object((int32_t)EF_U32(unit + 0x144u) >> 16);
+        if (target == 0 || (EF_U8(target + 0x24u) & 8u) != 0)
+            return;
+        if (scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16) != 0)
+            g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16);
+        if (lookup_filtered_indexed_object((int32_t)EF_U32(target + 0x14u) >> 16) == target)
+            prepare_navigation_component(unit, target);
+    }
+    guest_record_field_30(unit, target);
+}
+
+/* 0x9586c, 256 bytes. Chase-camera distance control driven by the speed input bits. */
+void update_chase_distance_9586c(void)
+{
+    uint32_t step = (uint32_t)g_simulation_tick_step * 20u;
+    int32_t v;
+    ef_addr32 p;
+
+    if (EF_U8(0x002144aau) & 0x10u)
+        g_overhead_camera_height = g_overhead_camera_height + step;
+    if (EF_U8(0x002144aau) & 0x20u)
+        g_overhead_camera_height = g_overhead_camera_height - (uint32_t)g_simulation_tick_step * 20u;
+    p = g_scene_subject;
+    if ((int32_t)(g_overhead_camera_height << 8) > EF_S32(p + 4u) - 0x400)
+        g_overhead_camera_height = g_overhead_camera_height - (uint32_t)g_simulation_tick_step * 20u;
+    p = g_scene_subject;
+    v = (int32_t)g_overhead_camera_height;
+    g_camera_ground_position[0] = (uint32_t)(EF_S32(p) >> 8);
+    g_camera_ground_position[1] = (uint32_t)(EF_S32(p + 8u) >> 8);
+    g_camera_height = (uint32_t)v;
+    guest_fn_c4105_x();
+    request_scene_pair((int32_t)0xffffc000, 0);
+    p = g_scene_subject;
+    set_scene_input_triplet(EF_S32(p) << 8, (int32_t)g_overhead_camera_height << 16, EF_S32(p + 8u) << 8);
+    set_scene_angles((int16_t)0xc000, 0, 0);
+}

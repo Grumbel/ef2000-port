@@ -255,3 +255,19 @@ uint32_t create_entry_d7764(uint32_t name, uint32_t b13, uint32_t b14, uint32_t 
     EF_U8(rec + 0x17u) = (uint8_t)b23;
     return rec;
 }
+
+/* 0xd6df0, 49 bytes. Register the stack ranges 0xd7108 (0x48 bytes) and 0x1048b4 (0x400 bytes). */
+void register_stack_ranges_d6df0(void)
+{
+    stack_range_104908(0x000d7108u, 0x000d7150u - 0x000d7108u);
+    stack_range_104908(0x001048b4u, 0x400u);
+}
+
+/* 0xd710c, 44 bytes. If a record's mode (+0x30) is 1, register its stack range (+8, length +0x10 minus 1) and set its field to 0x40 (cdecl, record on the stack). */
+void finish_record_range_d710c(ef_addr32 rec)
+{
+    if (EF_U32(rec + 0x30u) == 1u) {
+        stack_range_104920(EF_U32(rec + 8u), EF_U32(rec + 0x10u) - 1u);
+        set_field_1067cc(rec, 0x40u);
+    }
+}

@@ -57,3 +57,16 @@ void update_unit_engagement_29f54(int16_t index)
     else if (kind == 2)
         unit_damage_tick_29dd0((uint32_t)(int32_t)index);
 }
+
+/* 0x2a1c4, 54 bytes. Re-evaluate a record's state byte and refresh the object. */
+void refresh_record_2a1c4(ef_addr32 record)
+{
+    int32_t id = (int16_t)EF_U16(record + 0x16u);
+
+    uint8_t slot = (uint8_t)query_indexed_object_feature(id, 0x1e);
+
+    /* The state byte is the weapon slot 0x2a1fc fires (DL). */
+    if (slot != 0x14)
+        fire_object_slot_2a1fc((int16_t)EF_U16(record + 0x16u), slot, 0);
+    guest_fn_6b54c(record);
+}

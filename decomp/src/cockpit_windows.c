@@ -398,3 +398,50 @@ void render_table_entry_63d5c(uint32_t ax)
 		label_box_5fc80((uint32_t)idx);
 	leave_scroll_mode_c39ac();
 }
+
+/* 0x1f7d4, 102 bytes. Draw a rectangle outline with four tactical lines of marker a; x spans b..d, y spans c..e (e on the stack). */
+void draw_tactical_rect_1f7d4(int16_t a, int16_t b, int16_t c, int16_t d, int16_t e)
+{
+    draw_tactical_line(c, d, c, b, a);
+    draw_tactical_line(e, d, c, d, a);
+    draw_tactical_line(e, b, e, d, a);
+    draw_tactical_line(c, b, e, b, a);
+}
+
+/* 0x22e98, 142 bytes. Highlight widget record idx: when its slot byte is set, look the text slot up and enter scroll mode, then draw the rectangle and leave scroll mode. */
+void highlight_widget_22e98(int16_t idx)
+{
+    ef_addr32 rec = 0x00127a98u + (uint32_t)(int32_t)idx * 10u;
+    int8_t slot = (int8_t)EF_U8(rec + 8u);
+    int32_t x;
+    int32_t y;
+    int32_t half_w;
+    int32_t half_h;
+
+    if (slot != -1) {
+        uint32_t r = get_text_slot_cd7f0((int16_t)slot);
+
+        if (r == 0)
+            return;
+        enter_scroll_mode_c39f0(r, 0x100u, 0xc0u);
+    }
+    x = EF_S16(rec);
+    y = EF_S16(rec + 2u);
+    half_w = EF_S16(rec + 4u) >> 1;
+    half_h = EF_S16(rec + 6u) >> 1;
+    fill_rect_ceccc(3, x - half_w, y - half_h, x + half_w, y + half_h);
+    leave_scroll_mode_c39ac();
+}
+
+/* 0x49144, 156 bytes. Draw the outline of widget record idx: its centre (x,y) and size (w,h) become a rectangle; mode 0 when the record's kind byte is 3, else 3. */
+void draw_widget_rect_49144(int16_t idx)
+{
+    ef_addr32 rec = 0x00127a98u + (uint32_t)(int32_t)idx * 10u;
+    int32_t x = EF_S16(rec);
+    int32_t y = EF_S16(rec + 2u);
+    int32_t half_w = EF_S16(rec + 4u) >> 1;
+    int32_t half_h = EF_S16(rec + 6u) >> 1;
+    int32_t mode = (EF_U8(rec + 9u) == 3) ? 0 : 3;
+
+    fill_rect_ceccc(mode, x - half_w, y - half_h, x + half_w, y + half_h);
+}

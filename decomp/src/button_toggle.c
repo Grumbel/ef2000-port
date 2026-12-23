@@ -44,3 +44,47 @@ void toggle_page_button(int16_t slot, int16_t page)
 	}
 	g_current_button = saved;
 }
+
+/* 0x12210, 142 bytes. Refresh a group's entries: its flagged head, then every member from the cx-th list on. */
+void refresh_group_entries_12210(int16_t group)
+{
+    ef_addr32 rec = (uint32_t)(int32_t)group * 29u;
+    int16_t n = (int8_t)EF_U8(rec + 0x00121fc0u);
+    int16_t skip;
+    int32_t bx;
+
+    if (n == 0)
+        return;
+    skip = (int16_t)(n - 1);
+    if ((EF_U16(rec + 0x00121fc2u) & 2u) != 0 && EF_U8(rec + 0x00121fb4u) == 0)
+        guest_fn_11d20_x(group, 1);
+    bx = 0;
+    if (skip != 0) {
+        do {
+            int32_t v = EF_S32(0x00121f0cu + (uint32_t)(int32_t)(int16_t)bx * 2u) >> 16;
+
+            bx++;
+            if (v == -1)
+                skip--;
+        } while (skip != 0);
+    }
+    for (;;) {
+        int32_t v = EF_S32(0x00121f0cu + (uint32_t)(int32_t)(int16_t)bx * 2u) >> 16;
+
+        if (v == -1)
+            break;
+        bx++;
+        guest_fn_11d20_x(v, 0);
+    }
+}
+
+/* 0x13950, 55 bytes. */
+void run_12d90_pair_13950(void)
+{
+    uint8_t saved = g_tactical_entry_retains_lock;
+
+    g_tactical_entry_retains_lock = 0;
+    toggle_page_button(3, 1);
+    toggle_page_button(4, 1);
+    g_tactical_entry_retains_lock = saved;
+}

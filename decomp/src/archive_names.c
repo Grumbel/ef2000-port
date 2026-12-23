@@ -65,3 +65,38 @@ ef_addr32 lookup_name_entry_eb520(ef_addr32 name, ef_addr32 context)
     EF_U32(hashAddr) = name_hash_ebfd0(keyAddr);
     return bsearch_entries_eb4dc(hashAddr, archive->entries, archive->entry_count);
 }
+
+/* 0xebfd0, 182 bytes. Hash up to the first 15 characters of a name into 32 bits (length, sum, running sum, mix and ordering bits; '_' is skipped). */
+uint32_t name_hash_ebfd0(ef_addr32 text)
+{
+    int32_t len = (int32_t)strlen_ds(text);
+    uint8_t bits = 0;
+    uint8_t mix = 0;
+    uint8_t sum2 = 0;
+    uint8_t sum1 = 0;
+    uint8_t c = EF_U8(text);
+    int16_t i = 0;
+
+    if ((int16_t)len > 15)
+        len = 15;
+    if ((int16_t)len > 0) {
+        do {
+            if (i != 0 && c != 0x5f) {
+                bits = (uint8_t)(bits + bits);
+                bits = (uint8_t)(bits | (c < EF_U8(text + (uint32_t)(int32_t)i) ? 1u : 0u));
+            }
+            c = EF_U8(text + (uint32_t)(int32_t)i);
+            if (c != 0x5f) {
+                sum1 = (uint8_t)(sum1 + c);
+                mix = (uint8_t)(mix + mix);
+                sum2 = (uint8_t)(sum2 + sum1);
+                mix = (uint8_t)(mix ^ c);
+            } else {
+                mix = (uint8_t)(mix - (uint8_t)i);
+            }
+            i++;
+        } while (i < (int16_t)len);
+    }
+    return (((uint32_t)len & 0xfu) << 28) | (((uint32_t)sum1 & 0xfu) << 24) | ((uint32_t)sum2 << 16)
+         | ((uint32_t)mix << 8) | (uint32_t)bits;
+}

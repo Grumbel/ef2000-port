@@ -307,3 +307,74 @@ void register_locked_ranges_117ace(void)
     guest_fn_104840(0x0017e270u, 0x0017e290u);
     guest_fn_104840(0x001159c8u, 0x00117aceu);
 }
+
+/* 0x1068b8, 70 bytes. Deactivate a record that is not yet state 1 or 2: set state 2, run the callbacks at 0x84c and 0x850 (cdecl, record on the stack). */
+void deactivate_record_1068b8(ef_addr32 rec)
+{
+    uint32_t state;
+    ef_addr32 callback;
+    if (rec == 0)
+        return;
+    state = EF_U32(rec + 4u);
+    if (state == 1u || state == 2u)
+        return;
+    callback = EF_U32(rec + 0x84cu);
+    EF_U32(rec + 4u) = 2;
+    if (callback != 0)
+        guest_callptr1_x(EF_U32(rec + 0x84cu), rec);
+    if (EF_U32(rec + 0x850u) != 0)
+        guest_callptr1_x(EF_U32(rec + 0x850u), rec);
+}
+
+/* 0x111575, 37 bytes. Register the two code ranges 0x17d624..0x17e1d4 and 0x110dcc..0x111575 with the stack range tracker. */
+void register_code_ranges_111575(void)
+{
+    guest_fn_104840(0x0017d624u, 0x0017e1d4u);
+    guest_fn_104840(0x00110dccu, 0x00111575u);
+}
+
+/* 0x1115fc, 54 bytes. Tear down a record: run its field 0x874 callback, trace-call 0x102644 if field 0x88c is positive, then set it to -1 (cdecl, record on the stack). */
+void teardown_record_1115fc(ef_addr32 rec)
+{
+    if (EF_U32(rec + 0x874u) != 0)
+        guest_callptr1_x(EF_U32(rec + 0x874u), rec);
+    if (EF_S32(rec + 0x88cu) > 0)
+        trace_call_102644(rec);
+    EF_S32(rec + 0x88cu) = -1;
+}
+
+/* 0x112b1c, 158 bytes. Reset a table record: clear the slots, fill the index tables with -1 and set defaults. */
+void reset_table_record_112b1c(ef_addr32 stack_rec)
+{
+    uint32_t i;
+
+    for (i = 0; i < 16; i++)
+        EF_U32(stack_rec + 0x94u + i * 4u) = i; /* identity channel map */
+    guest_fn_b3fb0(stack_rec + 0xd4u, 0xffffffffu, 0x480u);
+    for (i = 1; i <= 4; i++)
+        EF_U32(stack_rec + i * 4u + 0x80u) = 0xffffffffu;
+    for (i = 1; i <= 32; i++)
+        EF_U32(stack_rec + i * 4u + 0x554u) = 0xffffffffu;
+    EF_U32(stack_rec + 0x554u) = 0;
+    EF_U32(stack_rec + 0x30u) = 0;
+    EF_U32(stack_rec + 0x5cu) = 0;
+    EF_U32(stack_rec + 0x60u) = 0xffffffffu;
+    EF_U32(stack_rec + 0x6cu) = 0;
+    EF_U32(stack_rec + 0x68u) = 0;
+    EF_U32(stack_rec + 0x64u) = 4;
+    EF_U32(stack_rec + 0x70u) = 0x7a1200u;
+    EF_U32(stack_rec + 0x34u) = 0;
+}
+
+/* 0x114170, 47 bytes. Activate a record: trace it, set state 2 and run its field 0x28 callback (cdecl, record on the stack). */
+void activate_record_114170(ef_addr32 rec)
+{
+    ef_addr32 callback;
+    if (rec != 0 && EF_U32(rec + 4u) != 1u) {
+        trace_call_103148(rec);
+        callback = EF_U32(rec + 0x28u);
+        EF_U32(rec + 4u) = 2;
+        if (callback != 0)
+            guest_callptr1_x(callback, rec);
+    }
+}

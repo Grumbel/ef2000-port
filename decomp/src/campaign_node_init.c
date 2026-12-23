@@ -266,3 +266,9 @@ uint32_t initialize_global_node_state(void)
     g_campaign_node_scratch = 0;
     return 0;
 }
+
+/* 0xcc7d0, 23 bytes. Forward two stack arguments to cc90c with the 16-bit register argument sign-extended. */
+void forward_word_args_cc7d0(int16_t a, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, uint32_t s1)
+{
+    guest_fn_cc90c_x((int32_t)a, u1, u2, u3, s0, s1);
+}

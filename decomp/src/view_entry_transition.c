@@ -191,3 +191,40 @@ ef_addr32 dispatch_view_shortcut_f1a70(void)
         clear_widget_dirty(address);
     return result;
 }
+
+static void run_exit_callback_f1c58(ef_addr32 obj)
+{
+    if (EF_U16(obj + 0xabu) != 0 && EF_U32(obj + 0xadu) != 0) {
+        guest_fn_abb00_x(obj);
+        guest_callptr_eax_x(EF_U32(obj + 0xadu), (uint32_t)obj);
+    }
+}
+
+/* 0xf1c58, 249 bytes. Run the leave callback of the old object and the refresh steps of the new one. */
+uint32_t switch_active_object_f1c58(ef_addr32 state)
+{
+    ef_addr32 old_obj = EF_U32(state + 8u);
+    ef_addr32 obj = EF_U32(state + 4u);
+    ef_addr32 extra;
+    uint8_t proceed;
+
+    if (old_obj != 0 && obj != old_obj)
+        run_exit_callback_f1c58(old_obj);
+    obj = EF_U32(state + 4u);
+    if (obj == 0)
+        return 0;
+    extra = EF_U32(state + 0x10u);
+    if (extra != 0) {
+        proceed = (EF_U16(extra + 0x14u) == 0 && EF_U16(extra + 0x16u) == 0 && EF_U16(extra + 8u) == 0);
+        if (!proceed)
+            return 0;
+    }
+    obj = EF_U32(state + 4u);
+    if ((EF_U8(obj + 0xa7u) & 0x10u) != 0 && (EF_U8(obj + 0xc4u) & 6u) == 2)
+        refresh_flagged_object_a4b08(obj);
+    obj = EF_U32(state + 4u);
+    if ((EF_U8(obj + 0xa8u) & 0x10u) != 0 && (EF_U8(obj + 0xc4u) & 6u) == 2)
+        refresh_widget_a4b5c(obj);
+    run_exit_callback_f1c58(EF_U32(state + 4u));
+    return 0;
+}

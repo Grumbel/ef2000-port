@@ -217,3 +217,59 @@ void scan_triggers_3d950(void)
         } while (i < g_trigger_count);
     }
 }
+
+/* 0x3c558, 93 bytes. Copy the next CR-terminated line from the input buffer to 0x1a2df0. */
+void read_line_3c558(void)
+{
+    ef_addr32 source = EF_U32(0x001a2e6cu);
+    int32_t remaining = EF_S32(0x001a2e70u);
+    ef_addr32 destination = 0x001a2df0u;
+
+    while (remaining != 0) {
+        uint8_t c;
+
+        remaining--;
+        if (remaining == -1)
+            break;
+        c = EF_U8(source);
+        if (c == 0xd)
+            break;
+        EF_U8(destination++) = c;
+        source++;
+    }
+    if (EF_U8(source) == 0xd)
+        source++;
+    if (EF_U8(source) == 0xa)
+        source++;
+    EF_U8(destination) = 0;
+    EF_U32(0x001a2e6cu) = source;
+    EF_U32(0x001a2e70u) = (uint32_t)remaining;
+}
+
+/* 0x3c94c, 69 bytes. Store a 16-bit value split over two byte planes at (row, 0x18f - column). */
+void store_plane_pixel_3c94c(int16_t row, int16_t column, int16_t value)
+{
+    uint32_t offset = (uint32_t)((int32_t)row * 25) << 4;
+    uint32_t index = 0x18fu - (uint32_t)(int32_t)column;
+
+    EF_U8(g_active_plane_low + offset + index) = (uint8_t)value;
+    EF_U8(g_active_plane_high + offset + index) = (uint8_t)((int32_t)value >> 8);
+}
+
+/* 0x3cc94, 85 bytes. Plot a pixel for each step of the string walker. */
+void plot_trail_3cc94(ef_addr32 start)
+{
+    ef_addr32 cursor = start;
+    uint32_t first;
+    uint32_t second;
+
+    normalize_script_line_endings(start);
+    if (EF_U8(start) == 0)
+        return;
+    do {
+        cursor = parse_table_line_3c994(cursor);
+        first = (uint32_t)parse_int(EF_U32(0x001a2e8cu));
+        second = (uint32_t)parse_int(EF_U32(0x001a2e90u));
+        store_plane_pixel_3c94c((int16_t)first, (int16_t)second, g_placement_page);
+    } while (EF_U8(cursor) != 0);
+}

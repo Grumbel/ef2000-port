@@ -6,6 +6,7 @@
 #if defined(EF_DECOMP_HOST_TEST) || defined(EF_DECOMP_NATIVE)
 #include "ef_guest_memory.h"
 #endif
+#include "ef_mem.h"
 
 #if defined(EF_DECOMP_HOST_TEST) || defined(EF_DECOMP_NATIVE)
 #define LINK_GUEST_MEMORY_PTR(address) ef_guest_memory_ptr(address)
@@ -39,3 +40,21 @@ ef_addr32 refresh_link_pointer(ef_addr32 reference)
 }
 
 #undef LINK_GUEST_MEMORY_PTR
+
+/* 0x8ccec, 90 bytes. Reset a unit's link slots to 0xff. */
+void reset_unit_links_8ccec(int16_t unit_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
+    uint32_t i;
+
+    if (unit == 0)
+        return;
+    EF_U16(unit + 0x143u) = 0xff;
+    EF_U8(unit + 0x12au) = 1;
+    for (i = 0; i < 8; i++)
+        EF_U16(unit + 0x12bu + i * 2u) = 0xff;
+    EF_U16(unit + 0x13bu) = 0xff;
+    EF_U8(unit + 0x13du) = 3;
+    EF_U8(unit + 0x13eu) = 8;
+    EF_U16(unit + 0x13bu) = 0;
+}

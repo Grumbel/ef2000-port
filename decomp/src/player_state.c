@@ -267,3 +267,39 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
         }
     }
 }
+
+/* Unit fields: doubles in the order of the flight model. */
+#define OBJ_POSITION 0x49u
+#define OBJ_ANGLES 0x61u
+#define OBJ_MATRIX 0xa1u
+
+/* 0x7222c, 354 bytes. Copy the player's position, angles and attitude matrix into a unit record and refresh it. */
+void store_player_attitude_7222c(int16_t unit)
+{
+    ef_addr32 obj = lookup_filtered_indexed_object(unit);
+    double *position;
+    double *angles;
+    double *attitude;
+
+    if (obj == 0)
+        return;
+    position = ef_guest_memory_ptr(obj + OBJ_POSITION);
+    angles = ef_guest_memory_ptr(obj + OBJ_ANGLES);
+    attitude = ef_guest_memory_ptr(obj + OBJ_MATRIX);
+    position[0] = g_player_position[0];
+    position[1] = g_player_position[1];
+    position[2] = g_player_position[2];
+    angles[0] = g_player_heading_angle;
+    angles[1] = g_player_pitch_angle;
+    angles[2] = g_player_roll_angle;
+    attitude[0] = g_player_attitude_00;
+    attitude[1] = g_player_attitude_01;
+    attitude[2] = g_player_attitude_02;
+    attitude[3] = g_player_attitude_10;
+    attitude[4] = g_player_attitude_11;
+    attitude[5] = g_player_attitude_12;
+    attitude[6] = g_player_attitude_20;
+    attitude[7] = g_player_attitude_21;
+    attitude[8] = g_player_attitude_22;
+    guest_fn_73d50_w(unit);
+}

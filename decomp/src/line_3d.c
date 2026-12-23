@@ -64,3 +64,79 @@ void draw_shape_line_e81b0(ef_addr32 from, ef_addr32 to)
 		line_word(a[2]), line_word(a[1]), line_word(a[0]),
 		g_line_colour_a, g_line_colour_b);
 }
+
+/* 0xe83d8, 169 bytes. Draw the four edges of the rectangle spanned by two 3-word points in the plane of the first point's y. */
+void draw_rect_outline_e83d8(ef_addr32 p, ef_addr32 q)
+{
+    int16_t a[3];
+    int16_t b[3];
+    ef_addr32 pa = ef_guest_address(a);
+    ef_addr32 pb = ef_guest_address(b);
+
+    a[1] = EF_S16(p + 2u);
+    b[1] = EF_S16(p + 2u);
+    a[0] = EF_S16(p);
+    a[2] = EF_S16(p + 4u);
+    b[0] = EF_S16(q);
+    b[2] = EF_S16(p + 4u);
+    draw_shape_line_e81b0(pa, pb);
+    a[2] = EF_S16(q + 4u);
+    b[2] = EF_S16(q + 4u);
+    draw_shape_line_e81b0(pa, pb);
+    a[0] = EF_S16(p);
+    a[2] = EF_S16(p + 4u);
+    b[0] = EF_S16(p);
+    b[2] = EF_S16(q + 4u);
+    draw_shape_line_e81b0(pa, pb);
+    a[0] = EF_S16(q);
+    b[0] = EF_S16(q);
+    draw_shape_line_e81b0(pa, pb);
+}
+
+/* 0xe853c, 167 bytes. Draw a wireframe box: both rectangle outlines plus the four vertical edges. */
+void draw_box_outline_e853c(ef_addr32 p, ef_addr32 q)
+{
+    int16_t a[3];
+    int16_t b[3];
+    ef_addr32 pa = ef_guest_address(a);
+    ef_addr32 pb = ef_guest_address(b);
+
+    draw_rect_outline_e83d8(p, q);
+    draw_rect_outline_e83d8(q, p);
+    a[1] = EF_S16(p + 2u);
+    b[1] = EF_S16(q + 2u);
+    a[2] = EF_S16(p + 4u);
+    b[2] = EF_S16(p + 4u);
+    a[0] = EF_S16(p);
+    b[0] = EF_S16(p);
+    draw_shape_line_e81b0(pa, pb);
+    a[0] = EF_S16(q);
+    b[0] = EF_S16(q);
+    draw_shape_line_e81b0(pa, pb);
+    a[2] = EF_S16(q + 4u);
+    b[2] = EF_S16(q + 4u);
+    a[0] = EF_S16(p);
+    b[0] = EF_S16(p);
+    draw_shape_line_e81b0(pa, pb);
+    a[0] = EF_S16(q);
+    b[0] = EF_S16(q);
+    draw_shape_line_e81b0(pa, pb);
+}
+
+/* 0xe85f0, 97 bytes. Interpolate a point back along a slope defined by the line at 0x420904. */
+void interpolate_line_e85f0(ef_addr32 out_x, ef_addr32 out_y)
+{
+    int32_t span;
+
+    EF_U32(out_x) = (uint32_t)g_projectile_new_x;
+    EF_U32(out_y) = (uint32_t)g_projectile_new_z;
+    span = (int32_t)((uint32_t)g_projectile_old_y - (uint32_t)g_projectile_new_y);
+    if (span == 0)
+        return;
+    EF_S32(out_x) = EF_S32(out_x) -
+        (int32_t)(((int64_t)(int32_t)((uint32_t)g_projectile_old_x - (uint32_t)g_projectile_new_x) *
+                   (int64_t)g_projectile_new_y) / span);
+    EF_S32(out_y) = EF_S32(out_y) -
+        (int32_t)(((int64_t)(int32_t)((uint32_t)g_projectile_old_z - (uint32_t)g_projectile_new_z) *
+                   (int64_t)g_projectile_new_y) / span);
+}

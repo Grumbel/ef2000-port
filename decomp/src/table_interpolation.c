@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
@@ -51,4 +52,24 @@ double interpolate_table_11acb0(ef_addr32 table, ef_addr32 point, ef_addr32 cell
 	}
 	t = axis_fraction(table, 2, EF_U8(cells + 2), EF_F64(point + 0x10));
 	return blend(t, corner[0][0][0], corner[0][0][1]);
+}
+
+/* 0xb3ae0, 57 bytes. Table-driven ratio of two unsigned values (a/b or complement). */
+uint32_t ratio_lookup_b3ae0(uint32_t a, uint32_t b)
+{
+    uint32_t quotient;
+    uint32_t remainder;
+
+    if (a > b) {
+        uint32_t dx;
+
+        quotient = (b << 9) / a;
+        remainder = (b << 9) % a;
+        dx = (remainder & 0xffff0000u) | EF_U16(0x00137a04u + quotient * 2u);
+        return 0x4000u - dx;
+    }
+    if (b == 0)
+        return 0; /* original traps on divide by zero */
+    quotient = (a << 9) / b;
+    return (quotient & 0xffff0000u) | EF_U16(0x00137a04u + quotient * 2u);
 }

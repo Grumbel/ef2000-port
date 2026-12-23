@@ -178,3 +178,98 @@ void select_panel_target_66548(void)
 		EF_U32(player + UNIT_TARGET_B) = 0;
 	}
 }
+
+/* 0x663a4, 186 bytes. Find the next unit after an index that matches a team mode; return its id or -1. */
+uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
+{
+    uint16_t remaining = (uint16_t)g_indexed_object_count;
+    int16_t index = (int16_t)start;
+    ef_addr32 unit = 0;
+    uint16_t step = 0;
+
+    EF_U16(0x001a822au) = 0;
+    while (remaining != 0) {
+        step = 0;
+        index++;
+        if (index >= (int16_t)g_indexed_object_count)
+            index = 0;
+        unit = lookup_filtered_indexed_object((int32_t)index);
+        if (unit != 0) {
+            if ((EF_U8(unit + 0x24u) & 8u) != 0) {
+                unit = 0;
+            } else {
+                ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+
+                if (owner->active == 0) {
+                    unit = 0;
+                } else if (mode == 1) {
+                    if (g_watched_side == (uint16_t)owner->side)
+                        ; /* kept */
+                    else
+                        unit = 0;
+                } else if (mode == 2) {
+                    if (g_watched_side == (uint16_t)owner->side)
+                        unit = 0;
+                }
+            }
+        }
+        EF_U16(0x001a822au) = (uint16_t)(EF_U16(0x001a822au) + 1u);
+        remaining--;
+        if (unit != 0)
+            break;
+    }
+    (void)step;
+    if (unit != 0)
+        return EF_U16(unit + 0x16u);
+    return 0xffffffffu;
+}
+
+/* 0x6a148, 100 bytes. Next unit after start that belongs to a record of kind 1, or 0xff. */
+uint32_t next_unit_6a148(uint32_t start)
+{
+    uint32_t cursor = start;
+    ef_addr32 unit;
+
+    do {
+        cursor++;
+        if ((int16_t)cursor >= (int16_t)g_indexed_object_count)
+            cursor = 0;
+        unit = lookup_filtered_indexed_object((int16_t)cursor);
+        if (unit != 0) {
+            ef_flight_group *record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+
+            if (record->active != 1u)
+                unit = 0;
+        }
+    } while (unit == 0 && (uint16_t)cursor != (uint16_t)start);
+    if (unit == 0)
+        cursor = 0xff;
+    return cursor;
+}
+
+/* 0x6a82c, 207 bytes. True when the second unit is a valid hostile target for the first. */
+uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
+{
+    ef_addr32 attacker;
+    ef_addr32 target;
+    uint8_t attacker_team;
+    uint8_t target_team;
+
+    if (first == 0xff || second == 0xff)
+        return 0;
+    attacker = lookup_filtered_indexed_object((int32_t)first);
+    if (attacker == 0)
+        return 0;
+    target = lookup_filtered_indexed_object((int32_t)second);
+    if (target == 0)
+        return 0;
+    if ((EF_U8(target + 0x24u) & 4u) != 0 || (EF_U8(target + 0x24u) & 8u) != 0 || EF_U8(target + 0x18du) != 0)
+        return 0;
+    if ((EF_U8(target + 0x24u) & 2u) != 0 && ((uint32_t)object_uses_secondary_grid((int32_t)second) & 0xffu) == 0)
+        return 0;
+    attacker_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(attacker + 0x28u))->side;
+    target_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->side;
+    if (grid_event_matches(target_team, attacker_team) == 0)
+        return 0;
+    return EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->active == 1;
+}

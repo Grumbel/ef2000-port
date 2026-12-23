@@ -326,3 +326,105 @@ void update_view_sound_7ef14(void)
 		break;
 	}
 }
+
+/* 0x7eec4, 50 bytes. */
+void reset_menu_7eec4(void)
+{
+    ef_addr32 menu = g_effect_samples;
+
+    EF_U8(0x001f9094u) = 0;
+    EF_U8(0x001f9098u) = 0;
+    if (menu != 0)
+        set_word_d76f4(EF_U32(menu + 0x58u), 0x5622);
+    ui_release_matching_control(0x16);
+}
+
+static uint8_t contact_target_valid_7f9e4(ef_addr32 unit)
+{
+    ef_flight_group *target = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+
+    return target->active != 0 && EF_U8(unit + 0x16cu) != 0xc;
+}
+
+/* 0x7f9e4, 440 bytes. Pick the icon code for a unit record (0x47 for none). */
+uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
+{
+    uint8_t kind;
+    uint8_t flag;
+
+    if (unit == 0)
+        return 0x47;
+    kind = EF_U8(unit + 0xe9u);
+    flag = g_view_external;
+    if (kind >= 0x18) {
+        if (kind <= 0x1b || (kind > 0x1f && kind <= 0x24)) {
+            if (!contact_target_valid_7f9e4(unit))
+                return 0x47;
+            return 0x13;
+        }
+        if (kind <= 0x1f) {
+            if (!contact_target_valid_7f9e4(unit))
+                return 0x47;
+            return 0x38;
+        }
+    }
+    if (kind != 0) {
+        if (!contact_target_valid_7f9e4(unit))
+            return 0x47;
+        if ((EF_U8(unit + 0x26u) & 8u) == 0)
+            return 0x47;
+        if ((EF_U8(unit + 0x24u) & 0x20u) != 0)
+            return 0x43;
+        return flag ? 0x42 : 0x26;
+    }
+    if ((uint16_t)g_watched_unit == EF_U16(unit + 0x16u)) {
+        update_rolling_sound_7f850(unit);
+        if (g_left_engine_running != 0 || g_right_engine_running != 0) {
+            if ((EF_U8(unit + 0x24u) & 0x20u) == 0)
+                return flag ? 0x42 : 0x3e;
+            return flag ? 0x43 : 0x26;
+        }
+        if ((uint16_t)g_info_percent == 0)
+            return 0x47;
+        return flag ? 0x42 : 0x3e;
+    }
+    if ((EF_U8(unit + 0x26u) & 8u) == 0)
+        return 0x47;
+    if ((EF_U8(unit + 0x24u) & 0x20u) == 0)
+        return flag ? 0x42 : 0x3e;
+    return flag ? 0x43 : 0x26;
+}
+
+/* 0x8018c, 87 bytes. */
+void show_menu_value_8018c(int16_t item, uint32_t value)
+{
+    uint8_t kind;
+    uint32_t clamped;
+
+    if (g_sound_effects_on == 0)
+        return;
+    kind = (uint8_t)guest_fn_d70a0(read_field_d7738(EF_U32(g_effect_samples + (uint32_t)((int32_t)item * 4))) & 0xffu);
+    if (kind == 0xe)
+        return;
+    clamped = value < 0x7fu ? value : 0x7fu;
+    ui_dispatch_indexed_control(kind, (int32_t)item, 1, (int32_t)clamped);
+}
+
+/* 0x802e0, 52 bytes. */
+void show_menu_item_802e0(int16_t item)
+{
+    if (g_sound_effects_on == 0 || item == 0x47)
+        return;
+    ui_dispatch_indexed_control(0xa, (int32_t)item, 0,
+                                (int32_t)get_high_word_d771c(EF_U32(g_effect_samples + (uint32_t)((int32_t)item * 4))));
+}
+
+/* 0x80314, 62 bytes. */
+void show_menu_item_80314(void)
+{
+    if (g_sound_effects_on == 0 || g_view_sound_volume == 0)
+        return;
+    if ((guest_fn_d7594(0xd) & 0xffu) == 0)
+        return;
+    ui_dispatch_indexed_control(0xd, 0xf, 0, (int32_t)g_view_sound_volume);
+}

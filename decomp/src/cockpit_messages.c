@@ -89,3 +89,39 @@ void draw_cockpit_messages_78b4c(void)
         draw_shadowed_text_48c90(0xfu, 0x82, 0x14, text);
     }
 }
+
+/* 0x11d44, 156 bytes. Advance the letter table walk; emits up to 18 letters per step for the active mode. */
+void step_letter_table_11d44(void)
+{
+    int32_t mode;
+    uint8_t code = g_scene_transition_flags;
+
+    if (code == 1)
+        mode = 0;
+    else if (code == 2)
+        mode = 1;
+    else if (code == 4)
+        mode = 2;
+    else
+        mode = -1;
+    if (g_runtime_slot_generation == 0)
+        return;
+    if ((int16_t)g_runtime_slot_generation == 1) {
+        if ((int16_t)mode >= 0 && mode < 4) {
+            int16_t bx = (int16_t)EF_U16(0x00121ec8u + (uint32_t)mode * 2u);
+            int16_t i;
+
+            for (i = 0; i < 0x12; i++) {
+                EF_U8(0x0012288cu) = (uint8_t)(i + 0x41);
+                guest_fn_11e7c_x(bx);
+                bx++;
+            }
+        }
+        g_runtime_slot_generation = (uint16_t)(g_runtime_slot_generation + 1);
+        return;
+    }
+    if (g_keyboard_held_keys[29] == 0) {
+        guest_fn_12140_x();
+        g_runtime_slot_generation = 0;
+    }
+}

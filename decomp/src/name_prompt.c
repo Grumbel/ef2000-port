@@ -105,3 +105,24 @@ uint16_t prompt_name_27fec(ef_addr32 key, ef_addr32 fallback, int32_t row, int32
     leave_scroll_mode_c39ac();
     return g_keyboard_held_keys[29] != 0;
 }
+
+/* 0xa9878, 88 bytes. Build a status line from three fragments, store the title, and refresh. */
+void build_status_line_a9878(ef_addr32 name)
+{
+    char buf[0x8c];
+
+    guest_string_copy((uint32_t)(uintptr_t)buf, guest_fn_a7b70_x());
+    guest_string_append((uint32_t)(uintptr_t)buf, 0x0018d788u);
+    guest_string_append((uint32_t)(uintptr_t)buf, name);
+    guest_string_append((uint32_t)(uintptr_t)buf, 0x0018d790u);
+    guest_string_copy((uint32_t)(uintptr_t)buf + 0x64u, name + 9u);
+    guest_fn_cd554_x();
+    guest_fn_cd4d4_x();
+}
+
+/* 0xac7a8, 24 bytes. Set the pending flag and copy a name into the message buffer. */
+void set_pending_name_ac7a8(ef_addr32 name)
+{
+    g_status_text_pending = 1;
+    copy_string_9d749(0x0041f262u, name);
+}

@@ -164,3 +164,21 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 	}
 	return (uint8_t)found;
 }
+
+/* 0x2546c, 118 bytes. Reset or advance the current object's mode after a transition test. */
+void update_current_mode_2546c(void)
+{
+    int32_t index = g_current_unit_index;
+
+    if (lookup_filtered_indexed_object(index) == 0)
+        return;
+    if ((choose_fighter_target_6aeb4(index) & 0xffu) == 0) {
+        transition_indexed_object_state(index, 1);
+        EF_U16(g_current_object + 0x146u) = 0xff;
+        EF_U32(g_current_object + 0x150u) = 0;
+        EF_U32(g_current_object + 0x154u) = 0;
+        return;
+    }
+    EF_U8(g_current_object + 0x16cu) = 2;
+    set_indexed_object_mode((int16_t)index, 0);
+}

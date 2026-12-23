@@ -466,3 +466,35 @@ void store_page_text_a0b5c(uint32_t kind, ef_addr32 pc)
 	EF_U16(entry + 2u + (uint32_t)(int32_t)(int16_t)kind * 2u) = (uint16_t)offset;
 	PAGE_FLAGS |= 0x80u;
 }
+
+/* 0xa0b98, 73 bytes. Copy one byte between two page rows (29-byte stride, offset 0x14). */
+void copy_page_byte_a0b98(int16_t from, int16_t row, int16_t to)
+{
+    ef_addr32 dest;
+    ef_addr32 source;
+
+    if (g_setup_shape_page == 0xffffu)
+        return;
+    dest = (ef_addr32)((int32_t)row * 29) + g_active_page_record_data + 0xbu;
+    source = lookup_id_b3f58((int16_t)g_setup_shape_page) + 0xbu + (uint32_t)(int32_t)to;
+    EF_U8(dest + (uint32_t)(int32_t)from + 0x14u) = EF_U8(source + 0x14u);
+}
+
+/* 0xa0ebc, 142 bytes. Fill a page row cell from a 9-word descriptor and mark it present. */
+void fill_page_cell_a0ebc(ef_addr32 source)
+{
+    ef_addr32 row = g_active_page_record_data + 0xbu + (uint32_t)EF_U8(g_active_page_point_data + 1u) * 29u;
+    ef_addr32 cell = row + (uint32_t)((int32_t)(int16_t)EF_U16(source) * 2);
+
+    EF_U16(cell) = 1;
+    EF_U16(cell + 2u) = EF_U16(source + 2u);
+    EF_U16(cell + 4u) = EF_U16(source + 4u);
+    EF_U16(cell + 6u) = EF_U16(source + 6u);
+    EF_U16(cell + 8u) = EF_U16(source + 2u);
+    EF_U16(cell + 0xau) = EF_U16(source + 8u);
+    store_table_entry_9dde0(cell + 0xcu, EF_U16(source + 0xau));
+    EF_U16(cell + 0xeu) = EF_U16(source + 0xcu);
+    EF_U16(cell + 0x10u) = EF_U16(source + 0xeu);
+    EF_U16(cell + 0x14u) = 0;
+    EF_U16(cell + 0x12u) = EF_U16(source + 0x10u);
+}

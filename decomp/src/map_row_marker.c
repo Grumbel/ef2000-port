@@ -74,3 +74,27 @@ void draw_map_row_41b98(int16_t row)
 	}
 	guest_fn_4110c(color, symbol, x, y, flags);
 }
+
+/* 0x41ec8, 54 bytes. Is the kind in 3..10? */
+uint32_t is_kind_3_to_10_41ec8(uint32_t kind)
+{
+    kind &= 0xffu;
+    return kind >= 3 && kind <= 10;
+}
+
+/* 0x41f24, 63 bytes. Clear the 20 seven-byte slots and rebuild the screen buffer. */
+void clear_slots_41f24(void)
+{
+    int16_t i;
+
+    for (i = 0; i < 0x14; i++) {
+        uint32_t record = (uint32_t)i * 7u;
+
+        EF_U8(0x001a4a0cu + record) = 0;
+        EF_U16(0x001a4a0du + record) = 0;
+        EF_U16(0x001a4a0fu + record) = 0;
+        EF_U8(0x001a4a12u + record) = 0;
+    }
+    g_tactical_ring_cursor = 0;
+    guest_fn_413b0();
+}

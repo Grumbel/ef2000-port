@@ -95,3 +95,27 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
         zone++;
     } while (zone < (int16_t)(uint16_t)g_unit_count);
 }
+
+/* 0x8d030, 176 bytes. Fire the cell trigger when the player's unit stands on a special terrain value. */
+void check_cell_trigger_8d030(void)
+{
+    int32_t pos[3];
+    ef_addr32 unit;
+    uint32_t cell;
+    uint32_t value;
+
+    if (g_palette_in_cloud != 0)
+        return;
+    unit = lookup_filtered_indexed_object(g_watched_unit);
+    if (unit == 0)
+        return;
+    if ((EF_U8(unit + 0x24u) & 4u) != 0 || (EF_U8(unit + 0x24u) & 8u) != 0 || EF_U8(unit + 0x18du) == 0)
+        return;
+    pos[0] = EF_S32(unit) >> 8;
+    pos[1] = EF_S32(unit + 4u) >> 8;
+    pos[2] = EF_S32(unit + 8u) >> 8;
+    cell = read_plane_cell(0, EF_S32(unit) >> 0x13, EF_S32(unit + 8u) >> 0x13);
+    value = (uint32_t)centre_view_sample_39744((int16_t)cell, (uint16_t)pos[0], (int16_t)((uint32_t)pos[1] >> 0), 0) & 0xffu;
+    if (value >= 0x70 && value <= 0x8f)
+        reset_object_position_8cd78(g_watched_unit);
+}

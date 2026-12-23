@@ -266,3 +266,29 @@ void add_network_segment(void)
     g_menu_name_values[count] = g_cfg_value;
     g_network_segment_count = (uint8_t)(count + 1u);
 }
+
+/* 0x84cfc, 151 bytes. Run the handler whose name matches the first argument of the list. */
+void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
+{
+    uint16_t i = 0;
+
+    if (count == 0)
+        ui_report_missing_record(0x00189b80u);
+    g_queued_message_count = (uint16_t)count;
+    g_queued_messages = args;
+    for (;;) {
+        uint32_t offset = (uint32_t)i << 3;
+
+        if (guest_string_length(EF_U32(0x0012bc14u + offset)) == 0) {
+            guest_fatal_arg(0x00189bb8u, EF_U32(args));
+            return;
+        }
+        if ((uint32_t)ascii_stricmp_9d524(EF_U32(0x0012bc14u + offset), EF_U32(g_queued_messages)) == 0) {
+            g_queued_messages = g_queued_messages + 4u;
+            g_queued_message_count = (uint16_t)(g_queued_message_count - 1u);
+            guest_callptr0_x(EF_U32(0x0012bc18u + offset));
+            return;
+        }
+        i++;
+    }
+}

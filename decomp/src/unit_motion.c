@@ -361,3 +361,67 @@ void update_unit_vector_75344(int16_t unit)
 	EF_U32(obj + 0x1fc) = 0;
 	EF_S32(obj + 0x1f0) = (int32_t)truncate_9d72c(k2 * (k1 * d0));
 }
+
+/* 0x70698, 67 bytes. Clear the motion accumulators and set the default scale limits. */
+void hold_on_ground_70698(void)
+{
+    EF_U32(0x001f7100u) = 0;
+    EF_U32(0x001f7104u) = 0;
+    EF_U32(0x001f70b0u) = 0;
+    EF_U32(0x001f70b4u) = 0;
+    guest_fn_6e8d8_w(0, 0, 0, 0, 2.5);
+    EF_U32(0x001f7110u) = 0;
+    EF_U32(0x001f7114u) = 0;
+    guest_fn_6eaf4_w(0, 0, 0, 0, 1.3);
+}
+
+/* 0x752d0, 113 bytes. Copy the waypoint selected by the unit's index into the unit. */
+void load_waypoint_752d0(int16_t unit_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
+    ef_addr32 list;
+    ef_addr32 node;
+    uint32_t position = 0;
+    uint32_t index;
+
+    if (unit == 0)
+        return;
+    list = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->attack_route;
+    if (list == 0)
+        return;
+    node = EF_U32(list);
+    if (node != 0) {
+        index = EF_U8(unit + 0x2au);
+        while ((int32_t)position < (int32_t)index) {
+            node = EF_U32(node + 4u);
+            position++;
+            if (node == 0)
+                break;
+        }
+    }
+    if (node == 0)
+        return;
+    EF_U32(unit + 0x1e4u) = EF_U32(node);
+    EF_U32(unit + 0x201u) = EF_U32(node + 8u);
+    EF_U32(unit + 0x205u) = EF_U32(node + 0xcu);
+}
+
+/* 0x8cc40, 171 bytes. Set a unit's base speed from its type and add 2 when the trigger fires. */
+void set_unit_speed_8cc40(int16_t unit_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
+    uint8_t speed;
+
+    if (unit == 0)
+        return;
+    speed = EF_U8(0x00128647u + (uint32_t)EF_U8(unit + 0xe9u) * 0xe5u);
+    EF_U8(unit + 0x140u) = speed;
+    if (EF_U8(unit + 0x2au) == 0)
+        EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power = speed;
+    if (((uint32_t)query_indexed_object_feature((int32_t)unit_id, 0x23u) & 0xffu) != 0xffu) {
+        EF_U8(unit + 0x140u) = (uint8_t)(EF_U8(unit + 0x140u) + 2u);
+        if (EF_U8(unit + 0x2au) == 0)
+            EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power =
+                (uint8_t)(EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power + 2u);
+    }
+}

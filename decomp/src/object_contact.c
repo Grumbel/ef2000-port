@@ -45,3 +45,16 @@ void report_contact_73820(int16_t index, int16_t other)
 	draw_object_entries_46168((uint32_t)(int32_t)index, CONTACT_ENTRY,
 	                          (uint32_t)(int32_t)bearing, (uint32_t)range, level);
 }
+
+/* 0x73924, 63 bytes. Release a unit's current entry and clear its pending slot id if it matches. */
+void release_pending_73924(int16_t unit_id, int16_t slot_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
+
+    if (unit == 0)
+        return;
+    if ((uint16_t)unit_id == (uint16_t)g_watched_unit)
+        release_entry_65360(1, (uint16_t)slot_id);
+    if ((uint16_t)slot_id == EF_U16(unit + 0x143u))
+        EF_U16(unit + 0x143u) = 0xff;
+}

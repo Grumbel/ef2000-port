@@ -300,3 +300,33 @@ int32_t adjust_decimal_exponent(int32_t exponent, ef_addr32 value)
     }
     return adjustment;
 }
+
+/* 0x10dc7f, 133 bytes. Switch the mode of one of 12 channels, running the per-channel transition. */
+uint32_t set_channel_mode_10dc7f(int32_t channel, int32_t mode)
+{
+    if (channel < 1 || channel > 12) {
+        guest_fn_ebe6d(9);
+        return 3;
+    }
+    EF_U32(0x0017e5e0u) = 0x0010dc41u;
+    if (channel == 4) {
+        if (mode == 2)
+            guest_fn_11ce30_x();
+        else if (mode != 3)
+            guest_fn_11d01c_x();
+    } else if (channel == 7) {
+        if (mode == 2)
+            guest_fn_11cfe4_x();
+        else if (mode != 3)
+            guest_fn_11d135_x();
+    } else if (channel == 2) {
+        if (mode != 2 && mode != 3)
+            guest_fn_11d24e_x();
+    }
+    {
+        uint32_t old = EF_U32(0x0017d3ccu + (uint32_t)channel * 4u);
+
+        EF_U32(0x0017d3ccu + (uint32_t)channel * 4u) = (uint32_t)mode;
+        return old;
+    }
+}

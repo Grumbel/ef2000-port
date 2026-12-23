@@ -72,3 +72,18 @@ uint8_t formation_offset_6e1c4(ef_addr32 station)
 	EF_F64(STATION_ERROR + 16) = EF_F64(station + 16) - offset[2];
 	return 1;
 }
+
+/* 0x6e320, 110 bytes. Gather six table dwords for a (kind, slot) pair and forward them. */
+uint8_t forward_table_entry_6e320(uint8_t slot, uint32_t kind)
+{
+    uint32_t v[6];
+    uint32_t off = (kind & 0xffu) * 279u + (uint32_t)slot * 8u;
+
+    v[0] = EF_U32(0x001252acu + off);
+    v[1] = EF_U32(0x001252b0u + off);
+    v[2] = EF_U32(0x00125304u + off);
+    v[3] = EF_U32(0x00125308u + off);
+    v[4] = EF_U32(0x0012535cu + off);
+    v[5] = EF_U32(0x00125360u + off);
+    return formation_offset_6e1c4(ef_guest_address(v));
+}

@@ -289,3 +289,20 @@ uint8_t hit_map_entry_910f4(uint32_t u0, int32_t x, uint32_t u2, int32_t y, uint
     }
     return 0u;
 }
+
+/* 0x28a34, 57 bytes. Move the head of the used list to the free list. */
+void free_list_node_28a34(void)
+{
+    ef_addr32 node = g_effect_node_list;
+    uint32_t old_free;
+
+    if (node == EF_U32(0x0019b8c8u)) {
+        g_effect_node_list = 0;
+        EF_U32(0x0019b8c8u) = 0;
+    } else {
+        g_effect_node_list = EF_U32(node + 0xau);
+    }
+    old_free = g_chain_free_list;
+    g_chain_free_list = node;
+    EF_U32(node + 0xau) = old_free;
+}

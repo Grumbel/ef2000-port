@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* Edge records written by the setup routines; the left and right edges
  * sit at 0x485fe8 and 0x485fd0, their per-line steps at 0x486d70 and
@@ -207,4 +208,23 @@ void advance_flat_depth_edges_1010f4(void)
     EF_U32(RIGHT_EDGE + EDGE_SHADE) += EF_U32(RIGHT_STEP + 0xcu);
     EF_U32(RIGHT_EDGE + EDGE_DEPTH) =
         (uint32_t)truncate_to_int(1.0 / (double)F32(RIGHT_STEP + STEP_RZ));
+}
+
+/* 0x10162c, 91 bytes. Return 1 when the minimum and maximum of the vertices' z field have the same integer part (high 16 bits). */
+uint8_t vertex_depth_range_flat_10162c(ef_addr32 object)
+{
+    ef_addr32 list = EF_U32(object + 0x4cu);
+    int32_t count = EF_S32(list);
+    int32_t min_z = 0x7fffffff;
+    int32_t max_z = (int32_t)0x80000000;
+    int32_t i;
+
+    for (i = 0; i < count; i++) {
+        int32_t z = EF_S32(EF_U32(list + 4u + (uint32_t)i * 4u) + 8u);
+        if (z < min_z)
+            min_z = z;
+        if (z > max_z)
+            max_z = z;
+    }
+    return (uint8_t)((uint16_t)((uint32_t)min_z >> 16) == (uint16_t)((uint32_t)max_z >> 16));
 }

@@ -213,3 +213,13 @@ ef_addr32 localtime_1100d2(ef_addr32 timep, ef_addr32 tm)
         (void)break_down_time_10ec62(0x63dfu, secs, (int32_t)(g_time_zone_standard_offset - g_time_zone_daylight_shift), tm);
     return tm;
 }
+
+/* 0x11004b, 91 bytes. DOS get-time call (int 21h, AH=2Ch) converted to hundredths of a second since midnight. */
+uint32_t dos_time_hundredths_11004b(void)
+{
+    uint8_t regs[0x1c];
+
+    regs[1] = 0x2c;
+    guest_fn_11f287_x((uint32_t)(uintptr_t)regs, (uint32_t)(uintptr_t)regs);
+    return ((((uint32_t)regs[9] * 60u + regs[8]) * 60u + regs[0xd]) * 100u) + regs[0xc];
+}

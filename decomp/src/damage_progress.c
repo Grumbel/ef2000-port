@@ -105,3 +105,40 @@ void progress_damage_74fb4(int16_t slot)
             EF_U8(aircraft + OBJ_DAMAGE + i) = DESTROYED;
     }
 }
+
+/* 0x6322c, 206 bytes. Step the damage level down when the weakest live part dropped far enough. */
+void step_damage_level_6322c(void)
+{
+    uint16_t count = g_active_unit_record_count;
+
+    if (g_cockpit_range_toggle_enabled != 0) {
+        if (g_hostile_contact_count == 0) {
+            if (g_cockpit_range_index != 4)
+                g_cockpit_range_index = (uint8_t)((uint8_t)g_cockpit_range_index + 1u);
+        } else {
+            int32_t lowest = (int32_t)g_cockpit_range_squared;
+            int16_t i;
+
+            for (i = 0; i < (int16_t)count; i++) {
+                uint32_t offset = (uint32_t)((int32_t)i * 0x17);
+                uint8_t kind = EF_U8(offset + 0x001a7d33u);
+
+                if (kind != 3 && kind != 4 && EF_U8(offset + 0x001a7d31u) == 0) {
+                    int32_t value = EF_S32(offset + 0x001a7d36u);
+
+                    if (lowest > value)
+                        lowest = value;
+                }
+            }
+            if (lowest < (int32_t)g_cockpit_range_squared && (uint8_t)g_cockpit_range_index != 0) {
+                int32_t level = g_cockpit_range_index;
+                int32_t base = EF_S32(0x0012823cu + (uint32_t)(level * 4));
+
+                base = (int32_t)((uint32_t)base * (uint32_t)base);
+                if (lowest < (int32_t)((uint32_t)base * 9u) / 10)
+                    g_cockpit_range_index = (uint8_t)((uint8_t)g_cockpit_range_index - 1u);
+            }
+        }
+    }
+    g_active_unit_record_count = count;
+}

@@ -102,3 +102,27 @@ void load_page_name_table_9da80(void)
     }
     arena_free_e2af4(buffer);
 }
+
+/* 0x80a18, 162 bytes. Reset the 256 name entries, register them in the page table and clear 16 slots. */
+void init_name_entries_80a18(void)
+{
+    int16_t i;
+
+    EF_U16(0x001fc96eu) = (uint16_t)guest_fn_a1a40_key(0x0018885cu);
+    for (i = 0; i < 0x100; i++) {
+        uint32_t offset = (uint32_t)((int32_t)i * 0x38);
+        uint32_t pair;
+
+        EF_U8(offset + 0x001f90a0u) = 0;
+        EF_U16(offset + 0x001f90a2u) = (uint16_t)guest_lookup_value(0x00188868u);
+        pair = find_page_pair_a1a90((int16_t)EF_U16(offset + 0x001f90a2u),
+                                    (int32_t)(int16_t)EF_U16(0x001fc96eu));
+        EF_U16(pair) = (uint16_t)i;
+    }
+    for (i = 0; i < 0x10; i++) {
+        EF_U16((uint32_t)((int32_t)i * 12) + 0x001fc8a4u) = (uint16_t)(i * 0x10);
+        EF_U16((uint32_t)((int32_t)i * 12) + 0x001fc8a2u) = 0xffffu;
+    }
+    g_panel_sequence_cursor = 0xffffu;
+    g_renderer_object_handlers[9] = 0x0008078cu;
+}

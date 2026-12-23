@@ -215,3 +215,12 @@ void integrate_drift_53aec(void)
     fv = (float)(((r * dt) * (double)damp) * (double)damp + (double)*p1);
     *p1 = fv;
 }
+
+/* 0x53c10, 69 bytes. Accumulate the frame ticks and clear the idle flag once past the limit. */
+void accumulate_ticks_53c10(void)
+{
+    g_drift_ticks += (int32_t)g_simulation_tick_step;
+    guest_fn_53350_w(0, 0, 0, 0, 0, 1.0f, 0);
+    if (g_flight_finished == 0 && (int32_t)g_drift_ticks > 0xfa)
+        g_flight_frozen = 0;
+}

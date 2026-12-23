@@ -1,0 +1,132 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+/* Loading and choosing the sound banks. */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+
+/* 0x7feb0, 69 bytes. Start the page, or fall back to the default control mode. */
+void start_page_7feb0(void)
+{
+    EF_U32(0x0015bac8u) = 0x001327d8u;
+    if (guest_fn_d6e58_w() != 0) {
+        g_mode_input_enabled_a = 0;
+        g_mode_input_enabled_b = 0;
+        guest_fn_82e40_w();
+        return;
+    }
+    g_page_script_points_hook = 0x0007fcdcu;
+    set_control_mode_a(1);
+    guest_fn_80120_w();
+}
+
+/* 0x80058, 192 bytes. Load the first sound bank once and register its release hook. */
+void init_sound_bank_80058(void)
+{
+    uint8_t path[0x84];
+    ef_addr32 buf = ef_guest_address(path);
+
+    if (EF_U32(0x0012b074u) != 0)
+        return;
+    init_arena_e29a0();
+    build_default_path_9c980(buf);
+    guest_fn_9ca57(buf, 0x001887e4u);
+    guest_fn_9ca57(buf, 0x001887f0u);
+    switch (guest_fn_e94ec(buf, 0) & 0xffu) {
+    case 1:
+        guest_report_parser_enum_error(0x001887fcu, buf, 0);
+        break;
+    case 2:
+        guest_report_parser_enum_error(0x0018881cu, buf, 0);
+        break;
+    default:
+        break;
+    }
+    guest_fn_e93dc(0x0012b0d0u, 1);
+    release_buffer_e9574();
+    if (g_effect_sample_count != (uint32_t)g_ui_control_limit)
+        ui_report_missing_record(0x00188840u);
+    guest_fn_d6f90(g_effect_samples);
+    EF_U32(0x0012b074u) = 1;
+    guest_fn_9c3cf(0x0007fef8u);
+}
+
+/* 0x81230, 214 bytes. Load the second sound bank once, create its voice and register its release hook. */
+void init_sound_bank_81230(void)
+{
+    uint8_t path[0x84];
+    ef_addr32 buf = ef_guest_address(path);
+
+    if (EF_U32(0x0012b108u) != 0)
+        return;
+    init_arena_e29a0();
+    build_default_path_9c980(buf);
+    guest_fn_9ca57(buf, 0x00188934u);
+    guest_fn_9ca57(buf, 0x00188940u);
+    switch (guest_fn_e94ec(buf, 0) & 0xffu) {
+    case 1:
+        guest_report_parser_enum_error(0x00188950u, buf, 0);
+        break;
+    case 2:
+        guest_report_parser_enum_error(0x00188970u, buf, 0);
+        break;
+    default:
+        break;
+    }
+    guest_fn_e93dc(0x0012b228u, 1);
+    release_buffer_e9574();
+    guest_fn_d6f90(g_speech_sample_table);
+    EF_U32(0x0012b108u) = 1;
+    EF_U32(0x0012b114u) = guest_fn_d7764_7(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
+    set_dword_d7758(EF_U32(0x0012b114u), 0x32000u);
+    alloc_object_text_d6fa8(EF_U32(0x0012b114u));
+    guest_fn_9c3cf(0x0008115cu);
+}
+
+/* 0x81354, 63 bytes. Find the 8-byte table entry whose name equals key; return its payload address or 0. */
+ef_addr32 find_named_entry_81354(ef_addr32 key)
+{
+    uint32_t offset;
+
+    for (offset = 0; (int32_t)offset < 0x80; offset += 8) {
+        if (compare_strings_e5c03(EF_U32(0x0012b1a8u + offset), key, 2) == 0)
+            return 0x0012b1a8u + offset + 4u;
+    }
+    return 0;
+}
+
+/* 0x815b4, 64 bytes. Find the 8-byte entry whose two words match those at pointer. */
+ef_addr32 find_entry_815b4(ef_addr32 key)
+{
+    uint32_t i;
+
+    if (g_speech_on == 0)
+        return 0;
+    for (i = 0; (int32_t)i < 0x40; i += 8u) {
+        if (EF_U16(key) == EF_U16(0x0012b16au + i) && EF_U16(key + 2u) == EF_U16(0x0012b168u + i))
+            return 0x0012b168u + i + 4u;
+    }
+    return 0;
+}
+
+/* 0x98280, 31 bytes. */
+void reset_mode_98280(void)
+{
+    reset_sound_slot_980e8(g_active_sound_slot);
+    g_sound_slot_selected = 0;
+    g_active_sound_slot = 4;
+}
+
+/* 0x982a0, 50 bytes. */
+void select_handlers_982a0(void)
+{
+    uint8_t value = g_ui_status_flag_c;
+
+    g_sound_slot_mode = value;
+    if (value == 0 || (guest_fn_ddbe0() & 0xffu) != 0u) {
+        EF_U32(0x0012dd04u) = 0xde578u;
+        EF_U32(0x0012dd08u) = 0xde57cu;
+    }
+}

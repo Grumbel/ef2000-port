@@ -131,3 +131,17 @@ void outp_117b0c(uint32_t port, uint32_t value)
 {
     guest_outp_x(port, value & 0xffu);
 }
+
+/* 0xa00, 95 bytes. Issue request 0x2503 and report whether the returned code byte is 0xcf. */
+uint8_t request_returns_cf_a00(uint32_t argument)
+{
+    uint32_t result;
+
+    g_x32_dos_registers[0] = 0x2503u;
+    g_x32_dos_registers[2] = argument;
+    guest_fn_2b0(0x00196148u, 0x00196148u);
+    result = g_x32_dos_registers[1];
+    if (result == 0)
+        return 1;
+    return EF_U8((result >> 12) + (result & 0xffffu) + g_runtime_segment_base) == 0xcfu;
+}

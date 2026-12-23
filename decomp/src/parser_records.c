@@ -3,6 +3,8 @@
 
 #include "ef_abi.h"
 #include "ef_guest_memory.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
 
 /* X-32 guest addresses, not pointers into the host process. */
 enum {
@@ -160,5 +162,36 @@ uint32_t read_parser_six_field_record(ef_addr32 destination)
     write16(destination + 0x0cu, (uint16_t)read_parser_integer());
     write16(destination + 0x0eu, (uint16_t)read_parser_integer());
     write16(destination + 0x10u, (uint16_t)read_parser_integer());
+    return 1;
+}
+
+/* 0xed80, 137 bytes. Read one record from the input stream into the 0x1c-byte record at dest. */
+uint32_t read_record_ed80(ef_addr32 dest)
+{
+    guest_fn_e810();
+    guest_fn_e89c();
+    guest_fn_e89c();
+    EF_U32(dest) = read_parser_decimal();
+    EF_U32(dest + 4u) = read_parser_decimal();
+    EF_U16(dest + 0xcu) = (uint16_t)read_parser_decimal();
+    EF_U16(dest + 8u) = (uint16_t)read_parser_integer();
+    EF_U16(dest + 0xau) = (uint16_t)read_parser_integer();
+    EF_U8(dest + 0x18u) = (uint8_t)read_parser_enum_19_names();
+    EF_U16(dest + 0x10u) = (uint16_t)read_parser_integer();
+    EF_U16(dest + 0x12u) = (uint16_t)read_parser_integer();
+    EF_U16(dest + 0x14u) = (uint16_t)read_parser_integer();
+    if ((int16_t)EF_U16(dest + 0xcu) > 0x3e8)
+        EF_U16(dest + 0xcu) = (uint16_t)((int16_t)EF_U16(dest + 0xcu) / 100);
+    return 1;
+}
+
+/* 0xef5c, 58 bytes. Fill four dwords with 21-bit values scaled by 2^11. */
+uint32_t fill_random_ef5c(ef_addr32 destination)
+{
+    guest_fn_e810();
+    EF_U32(destination) = (uint32_t)read_parser_integer() << 11;
+    EF_U32(destination + 4u) = (uint32_t)read_parser_integer() << 11;
+    EF_U32(destination + 8u) = (uint32_t)read_parser_integer() << 11;
+    EF_U32(destination + 0xcu) = (uint32_t)read_parser_integer() << 11;
     return 1;
 }

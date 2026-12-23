@@ -249,3 +249,103 @@ uint32_t queue_byte_118428(uint32_t obj, uint32_t ch)
     enable_interrupts_11f2d5();
     return 1u;
 }
+
+/* 0xdf2b0, 51 bytes. Divide 115200 by the table entry for the current rate index. */
+int32_t rate_divisor_df2b0(void)
+{
+    uint32_t index = g_serial_parity_index;
+
+    if (index >= 8)
+        return 0;
+    return (int32_t)0x1c200 / (int32_t)EF_U16(0x000df290u + index * 2u);
+}
+
+/* 0xdf4f4, 360 bytes. Step the menu back one level; returns 1 when an earlier entry was re-latched. */
+uint8_t menu_step_back_df4f4(void)
+{
+    uint32_t edx = g_serial_link_detail;
+    uint32_t shifted = edx << 8;
+    ef_addr32 entry;
+    int32_t sel;
+
+    g_modem_hangup_running = 1;
+    g_serial_receive_state = 0;
+    EF_U8(0x0015f093u) = 0;
+    g_serial_rx_segment = 0;
+    if (EF_U8(0x0015eff4u) == 0) {
+        EF_U8(0x0015f093u) = 1;
+        g_modem_hangup_running = 0;
+        g_serial_link_detail = shifted + 0x11u;
+        return 0;
+    }
+    if (g_serial_rx_packet != -1) {
+        g_modem_hangup_running = 0;
+        g_serial_link_detail = shifted + 0x12u;
+        return 0;
+    }
+    if (g_serial_receive_state != 0) {
+        g_modem_hangup_running = 0;
+        g_serial_link_detail = shifted + 0x13u;
+        return 0;
+    }
+    if (g_serial_link_up == 0) {
+        g_modem_hangup_running = 0;
+        g_serial_link_detail = shifted + 0x14u;
+        return 0;
+    }
+    EF_U8(0x0015eff4u) = (uint8_t)(EF_U8(0x0015eff4u) - 1);
+    g_serial_rx_packet = EF_U8(0x0015ef70u + EF_U8(0x0015eff4u));
+    sel = g_serial_rx_packet;
+    entry = 0x00135870u + (uint32_t)sel * 32u;
+    g_serial_rx_header = EF_U32(entry + 8u);
+    g_serial_line_status_port = EF_U32(entry + 8u) + 5u;
+    EF_U32(0x0015ef3cu) = EF_U32(entry + 12u);
+    g_serial_rx_pointer = g_serial_line_status_port;
+    g_serial_rx_left = EF_U32(0x0015ef38u);
+    EF_U8(EF_U32(entry) + 1u) = 3;
+    if (g_serial_framed != 0) {
+        g_serial_receive_state = 1;
+    } else {
+        g_serial_receive_state = 2;
+        g_serial_sync_match = 1;
+        g_serial_sync_timeout = 0x1f6;
+    }
+    g_modem_hangup_running = 0;
+    g_serial_link_detail = edx;
+    return 1;
+}
+
+/* 0xdf65c, 218 bytes. Latch the selected menu entry's geometry; returns 1 when an entry was latched. */
+uint8_t latch_menu_entry_df65c(void)
+{
+    int32_t sel = g_serial_rx_packet;
+    uint32_t pos = g_serial_link_detail << 8;
+    ef_addr32 entry;
+    ef_addr32 sub;
+
+    if (sel == -1) {
+        g_serial_link_detail = pos + 0x22u;
+        return 0;
+    }
+    if (g_serial_link_up == 0) {
+        g_serial_link_detail = pos + 0x21u;
+        return 0;
+    }
+    entry = 0x00135870u + (uint32_t)sel * 32u;
+    g_serial_rx_header = EF_U32(entry + 8u);
+    g_serial_line_status_port = EF_U32(entry + 8u) + 5u;
+    EF_U32(0x0015ef3cu) = EF_U32(entry + 12u);
+    g_serial_rx_pointer = g_serial_line_status_port;
+    g_serial_rx_left = EF_U32(0x0015ef38u);
+    sub = EF_U32(entry);
+    EF_U8(sub + 1u) = 3;
+    if (g_serial_framed != 0) {
+        g_serial_receive_state = 1;
+    } else {
+        g_serial_receive_state = 2;
+        g_serial_sync_match = 1;
+        g_serial_sync_timeout = 0x1f6;
+    }
+    g_serial_rx_segment = 0;
+    return 1;
+}

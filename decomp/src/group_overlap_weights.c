@@ -75,3 +75,29 @@ void update_group_weights_cbff0(ef_addr32 list_holder, ef_addr32 groups)
 	if (totals != 0)
 		guest_fn_cc768(totals);
 }
+
+/* 0xcbf20, 126 bytes. Concatenate the data blocks (length at +9, bytes at *(+0xc)) of a record list into one new buffer; the first block's length is stored at out and defines the buffer size (length squared). */
+ef_addr32 flatten_record_blocks_cbf20(ef_addr32 out, ef_addr32 list)
+{
+    ef_addr32 rec = EF_U32(list);
+    int16_t size = (int16_t)EF_U16(rec + 9u);
+    ef_addr32 buffer;
+    int16_t offset = 0;
+
+    EF_U16(out) = 0;
+    EF_U16(out) = (uint16_t)size;
+    buffer = guest_fn_cc6c0_z((uint32_t)((int32_t)size * (int32_t)size), 0x0018f354u, (uint32_t)(int32_t)size);
+    while (rec != 0) {
+        int16_t i = 0;
+
+        if ((int16_t)EF_U16(rec + 9u) > 0) {
+            do {
+                EF_U8(buffer + (uint32_t)(int32_t)offset) = EF_U8(EF_U32(rec + 0xcu) + (uint32_t)(int32_t)i);
+                i++;
+                offset++;
+            } while (i < (int16_t)EF_U16(rec + 9u));
+        }
+        rec = EF_U32(rec + 4u);
+    }
+    return buffer;
+}

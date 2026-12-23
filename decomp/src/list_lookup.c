@@ -409,3 +409,30 @@ int32_t grid_index_ca9fc(int32_t x, int32_t y)
 {
     return x / 40 + 10 * (y / 40);
 }
+
+/* 0x386f8, 80 bytes. Position of the entry's node in its list. */
+uint32_t node_position_386f8(int16_t index)
+{
+    ef_addr32 entry = g_ground_sites + (uint32_t)((int32_t)index * 69);
+    ef_addr32 node = EF_U32(0x0019f5b0u + (uint32_t)((int32_t)EF_S16(entry + 0x16u) * 4));
+    uint32_t position = 0;
+
+    while (node != EF_U32(entry + 0x18u)) {
+        position++;
+        node = EF_U32(node + 0x15u);
+    }
+    return position;
+}
+
+/* 0xbc421, 47 bytes. Find the list node with the given key and open it; -1 when absent. */
+uint32_t open_list_node_bc421(uint32_t key)
+{
+    ef_addr32 node = g_open_stream_list;
+
+    while (node != 0) {
+        if (EF_U32(node + 4u) == key)
+            return guest_fn_bc450_x(EF_U32(node + 4u), 1);
+        node = EF_U32(node);
+    }
+    return 0xffffffffu;
+}

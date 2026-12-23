@@ -311,3 +311,14 @@ void update_radio_message(void)
         copy_string_9d749(ADDRESS(g_radio_previous_text), MESSAGE_TEXT);
     draw_shadowed_text_48c90(15, 10, 10, MESSAGE_TEXT);
 }
+
+/* 0x77be0, 54 bytes. */
+void reset_slots_77be0(void)
+{
+    uint8_t i;
+
+    for (i = 0; i < 8; i++)
+        EF_U16(0x001f89a8u + (uint32_t)i * 0x7au) = 0;
+    g_radio_previous_sequence = 0xffffffffu;
+    g_navigation_record.marker = 0;
+}

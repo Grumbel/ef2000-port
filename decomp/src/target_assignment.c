@@ -283,3 +283,52 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 #undef HI
 	return (uint8_t)cnt;
 }
+
+/* 0x8ef38, 270 bytes. Clear nine named object references for the object's id. */
+void clear_named_references_8ef38(ef_addr32 object)
+{
+    static const uint32_t names[9] = {
+        0x0018a974u, 0x0018a980u, 0x0018a98cu, 0x0018a994u, 0x0018a99cu,
+        0x0018a9a8u, 0x0018a9b4u, 0x0018a9c0u, 0x0018a9ccu
+    };
+    uint32_t i;
+
+    for (i = 0; i < 9; i++) {
+        int16_t v = (int16_t)load_shape_de864(names[i]);
+
+        set_page_word_e7c50((int16_t)(EF_S32(object + 0x1eu) >> 16), (uint16_t)v, (int16_t)(0x15u + i));
+    }
+}
+
+/* 0x8f3f4, 218 bytes. Make the other object the tracked one if it is at least as close as the current one. */
+void track_closer_object_8f3f4(ef_addr32 object, ef_addr32 other)
+{
+    uint32_t dx;
+    uint32_t dz;
+    uint32_t new_distance;
+    uint32_t old_distance;
+    ef_addr32 current;
+
+    if ((indexed_object_is_canonical(object) & 0xffu) == 0)
+        return;
+    if (other == EF_U32(object + 0x1cu))
+        return;
+    dx = abs_cf94a((EF_S32(other) >> 16) - (EF_S32(object) >> 16));
+    dz = abs_cf94a((EF_S32(other + 8u) >> 16) - (EF_S32(object + 8u) >> 16));
+    if ((int32_t)dx > (int32_t)dz)
+        new_distance = abs_cf94a((EF_S32(other) >> 16) - (EF_S32(object) >> 16));
+    else
+        new_distance = abs_cf94a((EF_S32(other + 8u) >> 16) - (EF_S32(object + 8u) >> 16));
+    current = EF_U32(object + 0x1cu);
+    if (current != 0) {
+        dx = abs_cf94a((EF_S32(current) >> 16) - (EF_S32(object) >> 16));
+        dz = abs_cf94a((EF_S32(EF_U32(object + 0x1cu) + 8u) >> 16) - (EF_S32(object + 8u) >> 16));
+        if ((int32_t)dx > (int32_t)dz)
+            old_distance = abs_cf94a((EF_S32(EF_U32(object + 0x1cu)) >> 16) - (EF_S32(object) >> 16));
+        else
+            old_distance = abs_cf94a((EF_S32(EF_U32(object + 0x1cu) + 8u) >> 16) - (EF_S32(object + 8u) >> 16));
+        if ((int32_t)old_distance < (int32_t)new_distance)
+            return;
+    }
+    EF_U32(object + 0x1cu) = other;
+}

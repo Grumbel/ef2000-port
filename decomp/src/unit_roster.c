@@ -352,3 +352,46 @@ void draw_roster_list_7eda4(void)
     }
     toggle_page_dc250();
 }
+
+/* 0x76f58, 218 bytes. Report the formation members and leader to the roster function 0x76b30. */
+void report_formation_76f58(uint32_t roster, ef_addr32 formation)
+{
+    uint8_t i;
+    ef_addr32 leader;
+
+    for (i = 0; i < 7; i++) {
+        ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_U32(formation + (uint32_t)i * 2u + 3u) >> 16);
+        uint32_t value = 0xffu;
+
+        if (unit != 0) {
+            ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+
+            if (owner->active == 1)
+                value = (uint32_t)((int32_t)EF_U32(unit + 0x14u) >> 16);
+        }
+        attach_object_link_child(roster, (int16_t)value, i);
+    }
+    attach_object_link_child(roster, 0xff, 7);
+    leader = lookup_filtered_indexed_object((int32_t)EF_U32(formation + 0xdu) >> 16);
+    if (leader != 0) {
+        const ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(leader + 0x28u));
+        int16_t leader_index = EF_S16(leader + 0x16u);
+
+        if (!EF_FLIGHT_MEMBER_IS(owner, owner->count - 1, leader_index)) {
+            uint16_t word = (uint16_t)owner->units[EF_U8(leader + 0x2au) + 1];
+
+            attach_object_link_child(roster, (int16_t)word, 7);
+        }
+    }
+}
+
+/* 0x77088, 74 bytes. */
+void assign_slot_77088(ef_addr32 unit, uint8_t slot)
+{
+    ef_addr32 record = g_object_link_record_base + (uint32_t)EF_U8(unit + 0x187u) * 25u;
+    int16_t value = EF_S16(record + 3u);
+
+    EF_U16(record + (uint32_t)slot * 2u + 0x13u) = (uint16_t)value;
+    send_slot_command_77034(EF_S16(unit + 0x16u), value, slot);
+    report_formation_76f58(unit, record);
+}

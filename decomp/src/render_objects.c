@@ -364,3 +364,17 @@ void install_render_table_e1570(void)
         break;
     }
 }
+
+/* 0x8f9e8, 111 bytes. Install the table of nine handler addresses at 0x158f4c. */
+void install_handlers_8f9e8(void)
+{
+    g_renderer_object_handlers[0] = 0x8e0f0u;
+    g_renderer_object_handlers[1] = 0x8e1acu;
+    g_renderer_object_handlers[2] = 0x8e1fcu;
+    g_renderer_object_handlers[3] = 0x8e2b8u;
+    g_renderer_object_handlers[4] = 0x8e430u;
+    g_renderer_object_handlers[5] = 0x8e374u;
+    g_renderer_object_handlers[6] = 0x8e494u;
+    g_renderer_object_handlers[7] = 0x8e518u;
+    g_renderer_object_handlers[8] = 0x8e584u;
+}

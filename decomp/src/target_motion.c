@@ -101,3 +101,17 @@ void move_targets_90c6c(void)
             send_table_entry_573d0(i, 0);
     }
 }
+
+/* 0x90c2c, 64 bytes. Raise a 48-byte record's gauge by 0x41a, capped at 0x1400. */
+void raise_gauge_90c2c(int16_t index)
+{
+    ef_addr32 address = 0x00211b02u + (uint32_t)((int32_t)index * 48);
+    int32_t value = EF_S32(address);
+
+    if (value < 0x1400) {
+        value += 0x41a;
+        EF_S32(address) = value;
+        if (value > 0x1400)
+            EF_S32(address) = 0x1400;
+    }
+}

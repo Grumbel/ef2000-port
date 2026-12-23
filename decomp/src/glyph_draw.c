@@ -227,3 +227,77 @@ void draw_glyph_6x6_f2960(uint32_t colour, uint32_t x, uint32_t y, uint32_t glyp
 {
     draw_glyph_rows(colour, x, y, 0x0016116cu + glyph * 6u, 6u, 6u, 0x80u);
 }
+
+/* 0xe3040, 160 bytes. Draw a 8x6 glyph, each set bit writes the colour byte. */
+void draw_glyph_e3040(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph)
+{
+    uint32_t stride = g_raster_pitch;
+    ef_addr32 dest = g_raster_framebuffer + EF_U32(0x00163200u + y * 4u) + x;
+    ef_addr32 bits = 0x0015f770u + glyph * 6u;
+    int32_t row;
+
+    for (row = 0; row < 6; row++) {
+        uint32_t mask = EF_U8(bits);
+        int32_t bit;
+
+        bits++;
+        for (bit = 0; bit < 8; bit++) {
+            if (mask & (0x80u >> bit))
+                EF_U8(dest + (uint32_t)bit) = (uint8_t)color;
+        }
+        dest += stride;
+    }
+    g_raster_pitch = stride;
+}
+
+/* 0xe30e0, 61 bytes. Draw a string with 9-pixel glyph spacing. */
+void draw_text_e30e0(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
+{
+    if (EF_U8(text) == 0)
+        return;
+    do {
+        uint32_t glyph = EF_U8(text) & 0x3fu;
+
+        text++;
+        draw_glyph_e3040(color, x, y, glyph);
+        x += 9u;
+    } while (EF_U8(text) != 0);
+}
+
+/* 0xeb008, 61 bytes. Draw a NUL-terminated string glyph by glyph (6 pixels apart, 6-bit codes). */
+void draw_glyph_string_eb008(uint32_t ctx, uint32_t x, uint32_t y, ef_addr32 text)
+{
+    while (EF_U8(text) != 0) {
+        guest_fn_eaf80_x(ctx, x, y, (uint32_t)(EF_U8(text) & 0x3fu));
+        text++;
+        x += 6;
+    }
+}
+
+/* 0xf261c, 61 bytes. Draw a string with 4-pixel glyph spacing. */
+void draw_text_f261c(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
+{
+    if (EF_U8(text) == 0)
+        return;
+    do {
+        uint32_t glyph = EF_U8(text) & 0x3fu;
+
+        text++;
+        draw_glyph_f25b0((uint8_t)color, x, y, glyph);
+        x += 4u;
+    } while (EF_U8(text) != 0);
+}
+
+/* 0xf29ec, 57 bytes. Draw a string with 6-pixel spacing, glyphs offset from the blank. */
+void draw_text_f29ec(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text)
+{
+    if (EF_U8(text) == 0)
+        return;
+    do {
+        uint32_t glyph = (uint32_t)EF_U8(text) - 0x20u;
+
+        text++;
+        draw_glyph_6x6_f2960(color, x, y, glyph);
+        x += 6u;
+    } while (EF_U8(text) != 0);
+}

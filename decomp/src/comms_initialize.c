@@ -105,3 +105,78 @@ uint8_t initialize_comms_a3c18(void)
     g_comms_initial_clock_dl = (uint8_t)clock.words[1];
     return status;
 }
+
+/* 0xa3f74, 105 bytes. Append a packet to the outgoing buffer, flushing first when it would overflow. */
+void append_packet_a3f74(ef_addr32 bytes, uint16_t size)
+{
+    int32_t limit = (int32_t)g_packet_size_limit - 1;
+    int32_t length = size;
+
+    if (length > limit) {
+        guest_fatal_arg3(0x0018cf1cu, (uint32_t)length, (uint32_t)limit, 0);
+        return;
+    }
+    if (length + (int32_t)g_pending_packet_length > limit)
+        flush_pending_bytes_a3f30();
+    guest_fn_e9a24(size, bytes, EF_U32(0x00136dccu) + g_pending_packet_length);
+    g_pending_packet_length = (uint16_t)(g_pending_packet_length + size);
+}
+
+/* 0xa4138, 101 bytes. Update the frame delta (clamped to 100) and clear the frame counters. */
+void update_frame_delta_a4138(void)
+{
+    uint16_t previous = g_comms_initial_clock_dx;
+    uint16_t current;
+    uint16_t delta;
+
+    EF_U16(0x001357d8u) = previous;
+    current = (uint16_t)(guest_callptr0_ret_x(g_clock_callback) - EF_U16(0x00136dd4u));
+    g_comms_initial_clock_dx = current;
+    delta = (uint16_t)(current - previous);
+    if (delta > 0x64)
+        delta = 0x64;
+    g_comms_initial_clock_dl = 1;
+    g_packets_sent_this_cycle = 0;
+    g_cycle_send_size = 0;
+    g_cycle_receive_size = 0;
+    EF_U16(0x001357d8u) = delta;
+}
+
+/* 0xa41dc, 169 bytes. Start the device; returns true when it is running. */
+uint8_t start_device_a41dc(void)
+{
+    uint8_t mode;
+
+    if (g_comms_initialized == 0)
+        ui_report_missing_record(0x0018cf60u);
+    if (g_comms_device_ready != 0)
+        return 1;
+    if (g_comms_device_started == 0) {
+        start_device_a42d0();
+        EF_U32(0x00136bccu) = guest_callptr0_ret_x(g_clock_callback) + 10u;
+    }
+    guest_fn_a4104();
+    mode = g_network_host;
+    if (mode == 0) {
+        ef_addr32 flag;
+
+        if ((guest_fn_a2f70() & 0xffu) == 0)
+            return 0;
+        stop_device_a42f4();
+        flag = g_comms_output_buffer;
+        if (flag != 0)
+            EF_U8(flag) = 1;
+        g_comms_device_ready = 1;
+        return 1;
+    }
+    if (mode == 1) {
+        ef_addr32 flag = g_comms_output_buffer;
+
+        EF_U8(0x00136bc9u) = 1;
+        if (flag != 0)
+            EF_U8(flag) = 1;
+        g_comms_device_ready = 1;
+        return 1;
+    }
+    return 0;
+}

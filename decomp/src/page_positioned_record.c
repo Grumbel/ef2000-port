@@ -449,3 +449,45 @@ void start_biased_page_record_9fc00(uint32_t record_index, uint32_t point_index)
         (uint32_t)(EF_S32(world + 8u) >> 16),
         EF_U8(g_active_page_record_data + 0x0au) & 0x0fu);
 }
+
+/* 0x9fdd4, 72 bytes. Select the entry with the smallest rating below 10 and activate it; -1 slot ends early. */
+int32_t select_lowest_rated_entry_9fdd4(void)
+{
+    int16_t best = 10;
+    int16_t best_index = 0;
+    int16_t i;
+
+    for (i = 0; i < 10; i++) {
+        ef_addr32 rec = (uint32_t)(int32_t)i * 0x4eu;
+        int16_t rating;
+
+        if ((EF_S32(rec + 0x00416e44u) >> 16) == -1)
+            return i;
+        rating = EF_S16(rec + 0x00416e46u);
+        if (best > rating) {
+            best = rating;
+            best_index = i;
+        }
+    }
+    guest_fn_9fe1c_x(best_index);
+    return best_index;
+}
+
+/* 0x9fe1c, 139 bytes. Unlink an id from the singly linked list of 78-byte records. */
+void unlink_record_9fe1c(int16_t id)
+{
+    int16_t previous = -1;
+    int16_t current = g_page_record_chain_head;
+
+    while (current != -1 && current != id) {
+        previous = current;
+        current = (int16_t)EF_U16(0x00416e44u + (uint32_t)((int32_t)current * 0x4e));
+    }
+    if (current != id)
+        return;
+    if (previous == -1)
+        g_page_record_chain_head = EF_U16(0x00416e44u + (uint32_t)((int32_t)current * 0x4e));
+    else
+        EF_U16(0x00416e44u + (uint32_t)((int32_t)previous * 0x4e)) =
+            EF_U16(0x00416e44u + (uint32_t)((int32_t)current * 0x4e));
+}

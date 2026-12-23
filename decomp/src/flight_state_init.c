@@ -128,3 +128,30 @@ void reset_object_position_8cd78(int16_t id)
 	if (EF_U8(obj + 0x22fu) != 0)
 		clear_panel_strip((int16_t)(EF_S32(obj + 0x20bu) >> 16));
 }
+
+/* 0x54010, 191 bytes. Reset the flight-control state words and floats. */
+void reset_flight_state_54010(void)
+{
+    g_flight_exited_early = 0;
+    EF_U16(0x00127d34u) = 1;
+    g_view_pitch = 0;
+    g_view_heading = 0;
+    g_view_roll = 0;
+    EF_U32(0x00127d70u) = 0;
+    EF_U32(0x00127d74u) = 0;
+    g_scene_selection_inhibited = 0;
+    g_flight_input_blocked = 0;
+    g_drift_phase = 0;
+    EF_U32(0x00127d38u) = 0x3c03126fu;
+    EF_U32(0x00127d64u) = 0;
+    EF_U32(0x00127d68u) = 0;
+    EF_U32(0x00127d6cu) = 0;
+    EF_U32(0x00127d78u) = 0;
+    EF_U32(0x00127d7cu) = 0;
+    EF_U32(0x00127d80u) = 0;
+    EF_U32(0x00127d84u) = 0;
+    EF_U16(0x00127d8cu) = 0;
+    EF_U32(0x00127d88u) = 0x3f800000u;
+    g_flight_frozen = 0;
+    g_tactical_indicator_latch = 0xff;
+}

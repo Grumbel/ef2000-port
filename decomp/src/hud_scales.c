@@ -215,3 +215,23 @@ void odometer_text_5e21c(int32_t xOffset, int32_t yOffset, ef_addr32 text)
         }
     }
 }
+
+/* 0x5b288, 101 bytes. Run 0x5b2f0 with temporary values for four globals, then restore them. */
+void run_with_temp_state_5b288(uint8_t a, uint16_t b, uint16_t c, uint8_t d)
+{
+    uint8_t saved_a = g_hud_colour;
+    uint16_t saved_b = (uint16_t)g_tactical_coordinate_offset_x;
+    uint8_t saved_d = g_tactical_display_mode;
+    uint16_t saved_c;
+
+    g_hud_colour = a;
+    g_tactical_coordinate_offset_x = b;
+    g_tactical_display_mode = d;
+    saved_c = (uint16_t)g_tactical_min_y;
+    g_tactical_min_y = c;
+    draw_heading_tape_5b2f0();
+    g_tactical_display_mode = saved_d;
+    g_tactical_min_y = saved_c;
+    g_tactical_coordinate_offset_x = saved_b;
+    g_hud_colour = saved_a;
+}

@@ -97,3 +97,27 @@ void adjust_route_view_4dcd8(ef_addr32 widget)
     g_route_selected_slot = (uint8_t)slot;
     place_selected_waypoint(x, y);
 }
+
+/* 0x4e6bc, 169 bytes. Drop the oldest queued entry by shifting the 24-entry queue down. */
+void shift_queue_4e6bc(void)
+{
+    uint32_t i;
+    uint8_t code;
+
+    if (g_waypoint_types[2] == 0x11)
+        return;
+    i = g_route_selected_slot;
+    code = EF_U8(0x001a5672u + i);
+    if (code == 8)
+        g_tactical_status_changed = 0;
+    code = EF_U8(0x001a5672u + g_route_selected_slot);
+    if (code == 5)
+        EF_U8(0x001a5709u) = 0;
+    for (; (int16_t)i < 0x18; i++) {
+        EF_U16(0x001a55a2u + i * 2u) = EF_U16(0x001a55a4u + i * 2u);
+        EF_U16(0x001a55d6u + i * 2u) = EF_U16(0x001a55d8u + i * 2u);
+        EF_U8(0x001a5672u + i) = EF_U8(0x001a5673u + i);
+        EF_U32(0x001a560au + i * 4u) = EF_U32(0x001a560eu + i * 4u);
+    }
+    g_waypoint_types[24] = 0x11;
+}

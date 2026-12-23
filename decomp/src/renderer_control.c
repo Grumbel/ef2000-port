@@ -202,3 +202,76 @@ void patch_span_dc71b(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e
 	EF_U16(0xdc6bcu) = (uint16_t)((int16_t)(d + e) >> 1);
 	EF_U16(0xdc606u) = (uint16_t)((int16_t)(d + e) >> 1);
 }
+
+/* 0xc39ac, 68 bytes. Latch the view scroll and leave the pending-scroll mode. */
+void leave_scroll_mode_c39ac(void)
+{
+    g_raster_framebuffer = g_video_frame_target;
+    if (EF_U8(0x00146e4bu) == 0)
+        return;
+    EF_U8(0x00146e4bu) = 0;
+    EF_U8(0x0041f3ecu) = 0;
+    g_texture_remap_base = g_colour_table_base;
+    g_world_remap_table = g_colour_table_base;
+    build_row_table_fc39c(g_video_height, g_video_width);
+}
+
+/* 0xc39f0, 54 bytes. Enter the pending-scroll mode with the given latch value. */
+void enter_scroll_mode_c39f0(uint32_t value, uint32_t width, uint32_t height)
+{
+    uint32_t base = g_colour_table_base + 0x4000u;
+
+    EF_U8(0x00146e4bu) = 1;
+    g_texture_remap_base = base;
+    g_world_remap_table = base;
+    g_raster_framebuffer = value;
+    EF_U8(0x0041f3ecu) = 1;
+    build_row_table_fc39c(height, width);
+}
+
+/* 0xc3a74, 79 bytes. Choose the drawing handlers from two mode flags. */
+void select_draw_handlers_c3a74(void)
+{
+    g_video_present_callback = 0x000c3f1cu;
+    g_video_prepare_callback = 0x000c399cu;
+    g_video_copy_callback = 0x000e9a24u;
+    if (g_video_use_alternate_copy != 0)
+        g_video_copy_callback = 0x000fc3d0u;
+    if (g_video_direct_render != 0)
+        g_video_present_callback = 0x000c3a70u;
+}
+
+/* 0xc448b, 191 bytes. Install the graphics dispatch pointers (including the patched code words). */
+void install_graphics_dispatch_c448b(void)
+{
+    g_renderer_shade_mode = 0;
+    EF_U32(0x000c6438u) = 0x0015908au;
+    EF_U32(0x000c6497u) = 0x00159138u;
+    EF_U32(0x000c64e5u) = 0x00159138u;
+    EF_U32(0x0015916cu) = 0x000d2584u;
+    EF_U32(0x00159178u) = 0x000d2634u;
+    EF_U32(0x00159170u) = 0x000d2584u;
+    EF_U32(0x0015917cu) = 0x000d2634u;
+    EF_U32(0x00159184u) = 0x000d2a7cu;
+    EF_U32(0x00159188u) = 0x000d2d7cu;
+    g_polygon_hook = 0x000d2500u;
+    EF_U32(0x00159164u) = 0x000d2500u;
+    g_renderer_vertex_hook = 0x000c64d0u;
+    EF_U32(0x0015915cu) = 0x000c6482u;
+    EF_U32(0x0015b434u) = 0x000c660cu;
+    EF_U32(0x0015b438u) = 0x000c669cu;
+    EF_U32(0x0015b43cu) = 0x000c672cu;
+    EF_U32(0x0015b32cu) = 0x000c6d64u;
+    g_renderer_vertex_base = 0x00164870u;
+    guest_fn_d1f88_x();
+}
+
+/* 0xc58cc, 38 bytes. Reset three clip bounds; both stack arguments are ignored. */
+void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b)
+{
+    (void)stack_a;
+    (void)stack_b;
+    EF_U32(0x0015b258u) = 0;
+    EF_U32(0x0015b25cu) = 0x7fff;
+    EF_U32(0x0015b260u) = 0;
+}

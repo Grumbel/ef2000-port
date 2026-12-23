@@ -40,7 +40,7 @@ class DecompStandaloneTests(unittest.TestCase):
     def test_host_source_manifest_excludes_dos_call_trampolines(self):
         names = {Path(path).name for path in HOST_SOURCES}
         self.assertEqual(len(names), len(HOST_SOURCES))
-        self.assertIn('game_helpers75.c', names)
+        self.assertIn('widget_ids.c', names)
         self.assertNotIn('guest_callptr1.c', names)
         self.assertNotIn('guest_io.c', names)
         for path in HOST_SOURCES:
@@ -571,7 +571,8 @@ class DecompStandaloneTests(unittest.TestCase):
                 '-I' + str(ROOT / 'decomp/include'),
                 '-I' + str(ROOT / 'runtime'),
                 str(ROOT / 'tests/decomp_image_test.c'),
-                str(ROOT / 'decomp/src/game_helpers25.c'),
+                str(ROOT / 'decomp/src/glyph_draw.c'),
+                str(ROOT / 'decomp/src/scanf.c'),
                 str(ROOT / 'runtime/decomp_image.c'), '-lcrypto',
                 '-o', str(executable),
             ], check=True, capture_output=True)

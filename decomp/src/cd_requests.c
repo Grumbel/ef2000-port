@@ -134,3 +134,58 @@ void send_mouse_requests_de3b4(uint32_t start)
         ecx++;
     }
 }
+
+/* 0xa9cd0, 58 bytes. Track a mouse request and refresh the cursor when its value changed. */
+void update_mouse_request_a9cd0(void)
+{
+    uint32_t value;
+
+    if (g_use_data_directory == 0 || g_cd_audio_playing == 0)
+        return;
+    value = mouse_request_de2d8();
+    EF_U32(0x00419158u) = value;
+    if ((int32_t)value != EF_S16(0x00426124u))
+        guest_fn_de3b4(EF_S16(0x00426126u));
+}
+
+/* 0xaae6c, 124 bytes. Set flag 0x137206 when the default key letter matches a slot in mode 5. */
+void match_default_key_aae6c(void)
+{
+    uint8_t letter = (uint8_t)to_upper_ascii((int32_t)EF_U8(default_path_a7b70()));
+    int16_t count;
+
+    g_data_on_cd = 0;
+    if (EF_U8(0x001371ecu) != 5)
+        return;
+    count = (int16_t)g_cd_drive_count;
+    if (count > 0) {
+        int16_t i = 0;
+
+        do {
+            int32_t slot = (int32_t)(int16_t)g_cd_first_drive + (int32_t)i;
+
+            if (slot == (int32_t)letter - 0x41 || slot == (int32_t)EF_U8(0x0041955cu) - 0x41) {
+                g_data_on_cd = 1;
+                return;
+            }
+            i++;
+        } while (i < (int16_t)g_cd_drive_count);
+    }
+}
+
+/* 0xf41a8, 27 bytes. With the flag set, remember the request value and refresh the cursor. */
+void remember_request_f41a8(void)
+{
+    if (g_data_on_cd == 0)
+        return;
+    EF_U32(0x00161e2cu) = (uint32_t)EF_S16(0x00426126u);
+    mouse_request_de4b0();
+}
+
+/* 0xf41c4, 22 bytes. With the flag set, apply the saved request value. */
+void apply_request_f41c4(void)
+{
+    if (g_data_on_cd == 0)
+        return;
+    guest_fn_de3b4(EF_S16(0x00161e2cu));
+}

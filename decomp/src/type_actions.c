@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 /* Original 5086c has no inputs, saves EBX/ECX/EDX and leaves ESI/EDI/EBP. */
@@ -45,4 +46,23 @@ void gui_type3_click_508fc(ef_addr32 widget)
 void gui_type4_click_5095c(ef_addr32 widget)
 {
     select_widget_type(widget, 1u);
+}
+
+/* 0x509bc, 96 bytes. Select the tactical code from a two-digit field and apply or bind it. */
+void apply_tactical_code_509bc(ef_addr32 record)
+{
+    int32_t n = (int16_t)(EF_U8(record + 0x42u) - 0x30u);
+    uint32_t b;
+
+    if (n == 1) {
+        b = EF_U8(record + 0x43u);
+        if ((int32_t)b >= 0x30 && (int32_t)b <= 0x39)
+            n = (int32_t)b - 0x26;
+    }
+    if (tactical_lookup_contains(2) != 0) {
+        update_dialog_bindings(0x001326e7u, 0x00132704u);
+        return;
+    }
+    guest_fn_50b68_w(2, (uint32_t)n & 0xffu);
+    guest_fn_5086c_w();
 }

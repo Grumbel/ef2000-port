@@ -59,3 +59,32 @@ uint8_t render_page_9e0c4(uint32_t page_id, uint32_t x, uint32_t y, uint32_t z)
         EF_U8(g_active_page_record_data + 0x0au) & 0x0fu);
     return accepted;
 }
+
+/* 0x9dfc0, 165 bytes. Select a page and its layout; refresh each cell when the layout is active. */
+void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d)
+{
+    ef_addr32 table;
+    ef_addr32 layout;
+    int32_t column;
+    int32_t row;
+
+    g_active_page_identifier = (uint16_t)page;
+    table = lookup_id_b3f58((int32_t)page);
+    g_active_page_record_data = table;
+    layout = EF_U32(0x0040d200u + (uint32_t)EF_U16(table) * 4u);
+    g_page_point_word_offsets[0] = b;
+    g_page_point_word_offsets[1] = c;
+    g_active_page_point_data = layout;
+    g_page_point_word_offsets[2] = d;
+    if (g_animation_step_due == 0)
+        return;
+    if ((EF_U8(layout + 5u) & 1u) != 0) {
+        for (column = 0; column < (int32_t)EF_U8(g_active_page_point_data + 1u); column++) {
+            for (row = 0; row < 8; row++)
+                step_page_value_script_a0c04((int32_t)(int16_t)column, (int32_t)(int16_t)row);
+        }
+    } else {
+        for (column = 0; column < (int32_t)EF_U8(g_active_page_point_data + 1u); column++)
+            step_page_value_script_a0c04((int32_t)(int16_t)column, 0);
+    }
+}

@@ -107,3 +107,33 @@ void fill_mission_list_94fc(void)
         }
     }
 }
+
+/* 0x946c, 142 bytes. Bubble-sort the (key, value) word pairs at 0x197370 by key. */
+void sort_pairs_946c(void)
+{
+    int16_t count = g_target_window_open;
+    int32_t pass;
+
+    if (count > 0) {
+        for (pass = 0; (int16_t)count > (int16_t)pass; pass++) {
+            int16_t j;
+
+            for (j = 0; (int32_t)j < (int32_t)count - 1; j++) {
+                ef_addr32 p = 0x00197370u + (uint32_t)((int32_t)j * 4);
+                int16_t a = (int16_t)EF_U16(p);
+                int16_t b = (int16_t)EF_U16(p + 4u);
+
+                if (a > b) {
+                    uint16_t value_a = EF_U16(p + 2u);
+                    uint16_t value_b = EF_U16(p + 6u);
+
+                    EF_U16(p + 4u) = (uint16_t)a;
+                    EF_U16(p) = (uint16_t)b;
+                    EF_U16(p + 6u) = value_a;
+                    EF_U16(p + 2u) = value_b;
+                }
+            }
+        }
+    }
+    g_target_window_open = (uint16_t)count;
+}

@@ -68,3 +68,40 @@ int16_t scan_save_slots_28224(uint8_t mode)
         return (int16_t)-(slot + 1);
     return (int16_t)slot;
 }
+
+/* 0x283c8, 289 bytes. Draw the splash buttons and probe the data file for its magic word. */
+void check_data_file_283c8(void)
+{
+    uint8_t name[0x98];
+    uint16_t magic = 0;
+    ef_addr32 result = lookup_key_a7ec4(0x001822f8u);
+    uint32_t handle;
+    uint32_t value = 0;
+
+    call_e9a24_c3888();
+    call_e9a24_c3834();
+    select_buffer_146e40();
+    guest_fn_275a4();
+    leave_scroll_mode_c39ac();
+    call_e9a24_c386c();
+    toggle_page_dc250();
+    fill_entries_a8060();
+    prompt_name_27fec(0x00182308u, 0x00182300u, 0x78u, 0x50u);
+    prompt_name_27fec(0x00182324u, 0x00182314u, 0x96u, 0x50u);
+    value = prompt_name_27fec(0x00182338u, 0x00182330u, 0xb4u, 0x50u);
+    EF_S32(result) = (int16_t)value;
+    if (g_use_data_directory == 0) {
+        uint32_t text = guest_fn_9c858(0x001822d8u);
+
+        format_ui_status_value(ef_guest_address(name), 0x00182344u, text);
+    } else {
+        guest_fn_a4342_plain(ef_guest_address(name), 0x00182350u);
+    }
+    handle = (uint32_t)open_slot_a7900(ef_guest_address(name));
+    if (handle != 0xffffffffu) {
+        guest_fn_a79d4(handle, 2, (uint32_t)(uintptr_t)&magic);
+        if ((int16_t)magic == 0x1736)
+            EF_U32(result) = 1;
+        close_handle_a7990(handle);
+    }
+}

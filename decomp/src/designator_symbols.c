@@ -361,3 +361,59 @@ void draw_designator_symbols(int16_t x, int16_t y)
     draw_release_cue();
     draw_designator_labels();
 }
+
+/* 0x845c0, 91 bytes. Forward the cursor vector, redoing it once when the hit test accepts the position. */
+uint8_t forward_cursor_vector_845c0(void)
+{
+    uint16_t bx;
+    uint16_t dx;
+
+    guest_fn_842b4_x();
+    update_ui_composite();
+    bx = (uint16_t)g_designator_point_x;
+    dx = (uint16_t)g_designator_point_y;
+    forward_vector_to_83708(0x001fcbd4u);
+    if ((uint16_t)g_cursor_screen_shift_x != 0 || (uint16_t)g_cursor_screen_shift_y != 0) {
+        if (shift_cursor_ray_834e8((int16_t)bx, (int16_t)dx) != 0) {
+            guest_fn_842b4_x();
+            forward_vector_to_83708(0x001fcbd4u);
+        }
+    }
+    return 0;
+}
+
+/* 0x8461c, 52 bytes. */
+uint8_t advance_state_8461c(void)
+{
+    if (g_ui_component_enabled == 2u) {
+        g_ui_component_enabled = 3;
+        guest_fn_dc832(0x001fcbd4u, 0x001fcc2cu, 0xc);
+    }
+    return 0;
+}
+
+/* 0x846c8, 190 bytes. Reset a unit record to its idle state and rebuild the draw defaults. */
+void reset_unit_view_846c8(ef_addr32 unit)
+{
+    uint8_t shift;
+
+    EF_U32(0x001fcbc0u) = EF_U32(unit);
+    EF_U32(0x001fcbc4u) = EF_U32(unit + 4u);
+    EF_U32(0x001fcbc8u) = EF_U32(unit + 8u);
+    EF_U16(unit + 0x20u) = 0xffffu;
+    EF_U16(unit + 0x1au) = 3;
+    EF_U8(unit + 0x22u) = (uint8_t)(EF_U8(unit + 0x22u) | 4u);
+    EF_U32(unit + 0x26u) = 0;
+    g_designator_scale_shift = 0;
+    EF_U32(unit + 0x2au) = 0;
+    EF_U16(unit + 0x22u) = (uint16_t)(EF_U16(unit + 0x22u) & 0xe804u);
+    guest_fn_dc832(0x001fcc2cu, 0x001fcbc0u, 0xcu);
+    g_ui_component_enabled = 1;
+    g_designator_point_x = 0;
+    shift = (uint8_t)(uint16_t)g_designator_scale_shift;
+    g_designator_point_y = 0;
+    g_ui_composite_offset_x = (uint16_t)(0xa0u << shift);
+    g_designator_box_radius = 8;
+    g_ui_component_latch = 0;
+    g_ui_composite_offset_y = (uint16_t)(0x64u << shift);
+}

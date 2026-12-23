@@ -151,3 +151,106 @@ void define_text_slot_e3e50(ef_addr32 text)
     (void)strcat_9ca57(b, 0x00190a54u);
     set_text_slot_cd724((int16_t)(n - 1u), b);
 }
+
+/* 0xe34e8, 467 bytes. Read back the saved table blocks through the indirect readers; returns whether a record id is set. */
+uint8_t read_saved_tables_e34e8(void)
+{
+    ef_addr32 rd = g_resource_write_hook;
+    ef_addr32 rx = EF_U32(0x00429220u);
+
+    guest_callptr_eaxedx_x(rd, 0x0015f904u, 8);
+    if (EF_U16(0x0015f904u) != 0)
+        EF_U16(0x0015f904u) = 0;
+    guest_callptr_eaxedx_x(rd, 0x001590a8u, 2);
+    guest_callptr_eaxedx_x(rd, 0x001590acu, 2);
+    guest_callptr_eaxedx_x(rd, 0x001590b0u, 2);
+    guest_callptr_eaxedx_x(rd, 0x00146e50u, 2);
+    guest_callptr_eaxedx_x(rd, 0x00146e56u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00147e56u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00148e58u, g_renderer_handler_count);
+    guest_callptr3r_x(rx, 0, 0x00149658u, g_renderer_handler_count);
+    guest_callptr3r_x(rx, 1, 0x00149e58u, g_renderer_handler_count);
+    guest_callptr_eaxedx_x(rd, 0x0014ae58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014be58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014ce58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014de58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_callptr3r_x(rx, 0, 0x0014ee58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00150e58u, (g_renderer_handler_count * 4u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00152e58u, (g_renderer_handler_count * 4u) & 0xffffu);
+    guest_callptr_eaxedx_x(rd, 0x00154e58u, (g_renderer_handler_count * 4u) & 0xffffu);
+    g_resource_entry_count = (uint16_t)(g_resource_entry_count + 1);
+    return g_resource_write_handle != 0xffffffffu;
+}
+
+/* 0xe3908, 51 bytes. Search a word table backwards for a value, using slot 0 as the sentinel. */
+uint32_t find_word_backwards_e3908(uint32_t value)
+{
+    ef_addr32 table = g_resource_string_ids;
+    uint32_t index = value;
+
+    EF_U16(table) = (uint16_t)value;
+    index = (index & 0xffff0000u) | EF_U16(0x0015f902u);
+    do {
+        index--;
+    } while (EF_U16(table + (uint32_t)((int32_t)(int16_t)index * 2)) != (uint16_t)value);
+    g_resource_string_ids = table;
+    return index;
+}
+
+/* 0xe393c, 401 bytes. Stream the saved table blocks (sizes scale with the count at 0x146e50). */
+void stream_saved_tables_e393c(void)
+{
+    uint32_t n;
+
+    guest_fn_e3170_w(0x0015f904u, 8);
+    guest_fn_e3170_w(0x001590a8u, 2);
+    guest_fn_e3170_w(0x001590acu, 2);
+    guest_fn_e3170_w(0x001590b0u, 2);
+    guest_fn_e3170_w(0x00146e50u, 2);
+    n = g_renderer_handler_count;
+    guest_fn_e3170_w(0x00146e56u, (n * 2u) & 0xffffu);
+    guest_fn_e3170_w(0x00147e56u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_fn_e3170_w(0x00148e58u, g_renderer_handler_count);
+    guest_fn_e330c_w(0, 0x00149658u, g_renderer_handler_count);
+    guest_fn_e330c_w(1, 0x00149e58u, g_renderer_handler_count);
+    guest_fn_e3170_w(0x0014ae58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_fn_e330c_w(0, 0x0014be58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_fn_e330c_w(0, 0x0014ce58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_fn_e330c_w(0, 0x0014de58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_fn_e330c_w(0, 0x0014ee58u, (g_renderer_handler_count * 2u) & 0xffffu);
+    guest_fn_e3170_w(0x00150e58u, (g_renderer_handler_count * 4u) & 0xffffu);
+    guest_fn_e3170_w(0x00152e58u, (g_renderer_handler_count * 4u) & 0xffffu);
+    guest_fn_e3170_w(0x00154e58u, (g_renderer_handler_count * 4u) & 0xffffu);
+}
+
+/* 0xe3ad0, 134 bytes. Reload the halfword table one step at a time; returns whether more steps remain. */
+uint8_t reload_halfword_table_e3ad0(void)
+{
+    if (g_resource_entry_count != 0) {
+        int16_t count;
+        int16_t i;
+
+        guest_fn_e393c_w();
+        count = (int16_t)g_renderer_handler_count;
+        for (i = 0; i < count; i++) {
+            int32_t r = guest_fn_e3908_w(EF_S32(0x0014ae56u + (uint32_t)i * 2u) >> 16);
+
+            EF_U16(0x0014ae58u + (uint32_t)i * 2u) =
+                load_shape_de864(EF_U32(g_resource_strings + (uint32_t)(int32_t)(int16_t)r * 4u));
+        }
+        set_params_and_run_c4654(g_renderer_roll, g_renderer_heading, g_renderer_pitch);
+        g_resource_entry_count = (uint16_t)(g_resource_entry_count - 1);
+    }
+    return g_resource_entry_count != 0;
+}
+
+/* 0xe3b58, 34 bytes. Release the saved handle, if any. */
+void release_saved_handle_e3b58(void)
+{
+    int32_t handle = (int32_t)g_resource_read_handle;
+
+    if (handle != -1) {
+        close_handle_a7990((uint32_t)handle);
+        g_resource_read_handle = -1;
+    }
+}

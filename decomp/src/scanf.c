@@ -7,6 +7,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "ef_structs/scan_string.h"
 
 /* 0xdf26f, 33 bytes. sscanf(str, fmt, ...) (cdecl, variadic; all arguments on the stack). */
 int32_t sscanf_df26f(ef_addr32 str, ef_addr32 fmt, ...)
@@ -414,4 +415,43 @@ finish:
         }
     }
     return count;
+}
+
+/* 0xdf21b, 41 bytes. Read the next byte or set the end-of-input flag. */
+int32_t read_stream_byte_df21b(ef_addr32 stream)
+{
+    ef_scan_string *input = ef_guest_memory_ptr(stream);
+    uint32_t value = EF_U8(input->cursor);
+
+    if (value != 0) {
+        ++input->cursor;
+        return (int32_t)value;
+    }
+    input->flags |= 2u;
+    return -1;
+}
+
+/* 0xdf244, 4 bytes. Push back one byte by rewinding the string cursor. */
+void scan_stream_unget_df244(uint32_t character, ef_addr32 stream)
+{
+    ef_scan_string *input = ef_guest_memory_ptr(stream);
+
+    (void)character;
+    --input->cursor;
+}
+
+/* 0xdf248, 39 bytes. Set up the callbacks for scanning a string. */
+int32_t sscanf_core_df248(uint32_t string, uint32_t format, uint32_t arguments)
+{
+    ef_scan_string input;
+
+    input.read = EF_CODE_ADDRESS(read_stream_byte_df21b, 0x000df21bu);
+    input.unget = EF_CODE_ADDRESS(scan_stream_unget_df244, 0x000df244u);
+    input.cursor = string;
+    input.width = 0u;
+    input.flags = 0u;
+    input.reserved[0] = 0u;
+    input.reserved[1] = 0u;
+    input.reserved[2] = 0u;
+    return scanf_core_1084d3(ef_guest_address(&input), format, arguments);
 }
