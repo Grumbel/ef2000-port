@@ -103,7 +103,7 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 			damage = DAMAGE_CRIPPLE;
 		if (gun == TFX_GUN && indexed_object_is_canonical(EF_U32(round + ROUND_OWNER)) != 0u) {
 			if ((uint16_t)index == (uint16_t)g_watched_unit)
-				claim_ui_slot_801e4(SOUND_HIT, 1u, 0u);
+				play_effect_sound(SOUND_HIT, 1u, 0u);
 			if (random_word() % 20u > 7u)
 				damage = DAMAGE_LIGHT;
 		}
@@ -115,7 +115,7 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 		if (random_word() % 50u != 0u)
 			return;
 		if ((uint16_t)index == (uint16_t)g_watched_unit)
-			claim_ui_slot_801e4(SOUND_HIT, 1u, 0u);
+			play_effect_sound(SOUND_HIT, 1u, 0u);
 		damage = (uint8_t)(random_word() % 6u + 8u);
 	}
 	if (damage >= BOMB_DAMAGE && gun != TFX_GUN && random_word() % 10u < 6u)

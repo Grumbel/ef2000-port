@@ -96,7 +96,7 @@ void ask_pilot_names(void)
     if (g_use_data_directory == 0) {
         uint32_t text = guest_fn_9c858(0x001822d8u);
 
-        format_ui_status_value(ef_guest_address(name), 0x00182344u, text);
+        sprintf_value(ef_guest_address(name), 0x00182344u, text);
     } else {
         guest_fn_a4342_plain(ef_guest_address(name), 0x00182350u);
     }

@@ -72,7 +72,7 @@ enum { MUSIC_CD = 2, DISC_CHANGED = 0xff };
 
 static int cd_music_playing(void)
 {
-	return g_sound_slot_mode == MUSIC_CD && g_ui_status_flag_c != 0;
+	return g_music_mode == MUSIC_CD && g_music_available != 0;
 }
 
 /* Restart from the first track when the disc was changed. */

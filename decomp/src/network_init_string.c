@@ -14,7 +14,7 @@ void net_new_init_string_33760(ef_addr32 widget)
     uint8_t choice = (uint8_t)(g_modem_initialization_choice ^ 1u);
     ef_addr32 selected = EF_U32(0x00125958u + 4u * choice);
     g_modem_initialization_choice = choice;
-    format_ui_status_value(ef_guest_address(text), 0x00182bc0u, selected);
+    sprintf_value(ef_guest_address(text), 0x00182bc0u, selected);
     show_widget_a7588(widget, ef_guest_address(text));
     write_settings_file_a2bdc();
 }
@@ -30,7 +30,7 @@ void net_open_loops_form_33ad8(ef_addr32 root)
     widget = find_widget_checked_a78bc(root, 0x00182c70u);
     show_widget_a7588(widget, 0x0015f4fdu);
     selected = EF_U32(0x00125958u + 4u * g_modem_initialization_choice);
-    format_ui_status_value(ef_guest_address(text), 0x00182bc0u, selected);
+    sprintf_value(ef_guest_address(text), 0x00182bc0u, selected);
     widget = find_widget_checked_a78bc(root, 0x00182c78u);
     show_widget_a7588(widget, ef_guest_address(text));
     widget = find_widget_checked_a78bc(root, 0x00182c80u);

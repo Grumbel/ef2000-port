@@ -42,11 +42,11 @@ void autothrottle_slow_down_10958c(void)
 
 	if (g_target_speed - g_ground_speed < -5.0 && g_airbrake_fitted != 0) {
 		if (g_model_airbrake_out != 1)
-			claim_ui_slot_801e4(AIRBRAKE_CONTROL, 1, 0);
+			play_effect_sound(AIRBRAKE_CONTROL, 1, 0);
 		g_model_airbrake_out = 1;
 	} else {
 		if (g_model_airbrake_out != 0)
-			claim_ui_slot_801e4(AIRBRAKE_CONTROL, 1, 0);
+			play_effect_sound(AIRBRAKE_CONTROL, 1, 0);
 		g_model_airbrake_out = 0;
 	}
 }
@@ -90,6 +90,6 @@ void autothrottle_speed_up_109704(void)
 	}
 
 	if (g_model_airbrake_out != 0)
-		claim_ui_slot_801e4(AIRBRAKE_CONTROL, 1, 0);
+		play_effect_sound(AIRBRAKE_CONTROL, 1, 0);
 	g_model_airbrake_out = 0;
 }

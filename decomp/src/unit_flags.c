@@ -102,9 +102,9 @@ void reset_flight_sounds(void)
     EF_U32(0x0012b080u) = 0x47;
     g_rolling_start_played = 1;
     g_rolling_knots = 0;
-    g_ui_control_initialized = 0;
+    g_samples_paused = 0;
     if (sample_player_ready() != 0)
-        ui_release_all_controls();
+        end_all_samples();
 }
 
 /* 0x81308, 74 bytes. Prepare the 0x28-byte block at 0x1fc980; returns its descriptor or 0. */
@@ -183,13 +183,15 @@ uint32_t play_queued_speech_81448(void)
                                        SPEECH_BUFFER_CAPACITY - g_speech_buffer_remaining);
 }
 
-/* 0x8160c, 111 bytes. */
-void trigger_sound_8160c(uint16_t index)
+/* 0x8160c, 111 bytes. Speak warning INDEX in the player's cockpit on channel
+ * 12, unless the last one still plays, the view is outside or warnings are
+ * off. */
+void play_voice_warning(uint16_t index)
 {
     ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
     if (player == 0 || (EF_U8(player + 0x24u) & 0x10u) || index == 0xffffu)
         return;
-    if (g_view_external != 0 || g_speech_on == 0 || g_mode_output_c == 0)
+    if (g_view_external != 0 || g_speech_on == 0 || g_voice_warnings_on == 0)
         return;
     if ((uint8_t)sample_channel_is_playing(0xc) != 0)
         return;

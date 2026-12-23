@@ -170,7 +170,7 @@ extern uint32_t g_data_playback_rewind_position; /* 0x00484150 */
 extern uint32_t g_data_playback_last_tick; /* 0x00484154 */
 extern uint16_t g_data_playback_tick_interval; /* 0x00484466 */
 extern uint16_t g_data_playback_pass; /* 0x00484468 */
-extern uint8_t g_menu_animation_panel_active; /* 0x0012b0f4 */
+extern uint8_t g_menu_animation_sounds_open; /* 0x0012b0f4 */
 extern uint8_t g_script_condition_automatic; /* 0x001371f9 */
 extern uint16_t g_registered_callback_count; /* 0x0041eecc */
 extern uint32_t g_script_record_repeat; /* 0x001600b8 */
@@ -207,9 +207,9 @@ extern uint8_t g_ui_state_byte_41f2e5; /* 0x0041f2e5 */
 extern uint8_t g_ui_state_byte_41f2e4; /* 0x0041f2e4 */
 extern uint8_t g_ui_state_byte_41f2de; /* 0x0041f2de */
 extern uint16_t g_named_entry_enabled; /* 0x0041eeda */
-extern uint8_t g_sound_slot_mode; /* 0x00420a70 */
-extern uint8_t g_active_sound_slot; /* 0x0012dd0d */
-extern uint8_t g_sound_slot_selected; /* 0x0012dd0c */
+extern uint8_t g_music_mode; /* 0x00420a70 */
+extern uint8_t g_active_tune; /* 0x0012dd0d */
+extern uint8_t g_tune_selected; /* 0x0012dd0c */
 extern uint8_t g_comms_device_ready; /* 0x00135798 */
 extern uint16_t g_parser_group_count; /* 0x004194c2 */
 extern uint32_t g_default_file_translation_mode; /* 0x0016062d */
@@ -461,11 +461,11 @@ extern int16_t g_mode_limit_second; /* 0x001a6ce8 */
 extern int16_t g_unit_counter; /* 0x0012814e */
 extern uint32_t g_buffer_pointer_source; /* 0x0012afc4 */
 extern uint32_t g_buffer_pointer_copy; /* 0x001f8e9c */
-extern uint8_t g_mode_input_enabled_a; /* 0x0015bac6 */
-extern uint8_t g_mode_input_enabled_b; /* 0x0015bac7 */
+extern uint8_t g_effects_available; /* 0x0015bac6 */
+extern uint8_t g_speech_available; /* 0x0015bac7 */
 extern uint8_t g_sound_effects_on; /* 0x0012b070 */
 extern uint8_t g_speech_on; /* 0x0012b104 */
-extern uint8_t g_mode_output_c; /* 0x0012b105 */
+extern uint8_t g_voice_warnings_on; /* 0x0012b105 */
 
 /* Short tactical-control, clock and coordinate helpers, 0x40820..0x5f1ec. */
 extern ef_tactical_text_entry g_tactical_text_entry; /* 0x001a5240 */
@@ -524,20 +524,20 @@ extern uint32_t g_effect_sample_count; /* 0x0012b090 */
 extern uint32_t g_effect_distances[8]; /* 0x0012b094 */
 extern uint32_t g_speech_sample_limit; /* 0x0012b10c */
 extern uint32_t g_speech_sample_count; /* 0x0012b110 */
-extern int32_t g_ui_control_limit; /* 0x0012b0b4 */
+extern int32_t g_effect_sample_limit; /* 0x0012b0b4 */
 extern ef_addr32 g_effect_samples; /* 0x001f9078 */
 extern uint8_t g_voice_kinds[10]; /* 0x001f9088 */
-extern uint8_t g_ui_control_initialized; /* 0x001f9095 */
-extern ef_addr32 g_ui_panel_config_ptr; /* 0x001f9020 */
+extern uint8_t g_samples_paused; /* 0x001f9095 */
+extern ef_addr32 g_menu_animation_sample; /* 0x001f9020 */
 extern uint8_t g_planner_mode; /* 0x001a53dc */
 
 /* Packed message command and status-output operands. */
 extern uint16_t g_hit_shooter; /* 0x00197c28 */
 extern uint8_t g_hit_weapon; /* 0x00197c2e */
-extern uint8_t g_ui_status_flag_a; /* 0x00420e10 */
-extern uint8_t g_ui_status_flag_b; /* 0x00420a71 */
-extern uint8_t g_ui_status_flag_c; /* 0x00420a72 */
-extern float g_ui_status_scalar; /* 0x0015babc */
+extern uint8_t g_effects_volume; /* 0x00420e10 */
+extern uint8_t g_music_volume; /* 0x00420a71 */
+extern uint8_t g_music_available; /* 0x00420a72 */
+extern float g_joystick_scale; /* 0x0015babc */
 extern uint8_t g_tactical_display_mode; /* 0x0012b369 */
 extern uint8_t g_tactical_indicator_source; /* 0x001a5c0b */
 extern uint8_t g_tactical_indicator_latch; /* 0x00127d9d */
@@ -762,7 +762,7 @@ extern uint32_t g_data_playback_rewind_position; /* 0x00484150 */
 extern uint32_t g_data_playback_last_tick; /* 0x00484154 */
 extern uint16_t g_data_playback_tick_interval; /* 0x00484466 */
 extern uint16_t g_data_playback_pass; /* 0x00484468 */
-extern uint8_t g_menu_animation_panel_active; /* 0x0012b0f4 */
+extern uint8_t g_menu_animation_sounds_open; /* 0x0012b0f4 */
 extern uint8_t g_script_condition_automatic; /* 0x001371f9 */
 extern uint16_t g_registered_callback_count; /* 0x0041eecc */
 extern uint32_t g_script_record_repeat; /* 0x001600b8 */
@@ -796,9 +796,9 @@ extern uint8_t g_ui_state_byte_41f2e5; /* 0x0041f2e5 */
 extern uint8_t g_ui_state_byte_41f2e4; /* 0x0041f2e4 */
 extern uint8_t g_ui_state_byte_41f2de; /* 0x0041f2de */
 extern uint16_t g_named_entry_enabled; /* 0x0041eeda */
-extern uint8_t g_sound_slot_mode; /* 0x00420a70 */
-extern uint8_t g_active_sound_slot; /* 0x0012dd0d */
-extern uint8_t g_sound_slot_selected; /* 0x0012dd0c */
+extern uint8_t g_music_mode; /* 0x00420a70 */
+extern uint8_t g_active_tune; /* 0x0012dd0d */
+extern uint8_t g_tune_selected; /* 0x0012dd0c */
 extern uint8_t g_comms_device_ready; /* 0x00135798 */
 extern uint16_t g_parser_group_count; /* 0x004194c2 */
 extern uint32_t g_default_file_translation_mode; /* 0x0016062d */
@@ -2191,7 +2191,7 @@ extern uint8_t g_palette_flash_request; /* 0x00128549 */
 extern uint32_t g_scenery_initialized; /* 0x0012afd0 */
 extern uint32_t g_speech_buffer_remaining; /* 0x0012b118 */
 extern uint8_t g_map_marker_alternate; /* 0x0012dd0e */
-extern ef_addr32 g_sound_slot_records; /* 0x0012dd98 */
+extern ef_addr32 g_tune_records; /* 0x0012dd98 */
 extern uint8_t g_x87_extender_restore_enabled; /* 0x00132a60 */
 extern uint8_t g_dos_error_version; /* 0x00132a67 */
 extern ef_addr32 g_soft_float_signal_callback; /* 0x00132a69 */
@@ -2448,7 +2448,7 @@ extern ef_addr32 g_follow_target; /* 0x0020f15c */
 extern ef_addr32 g_token_cursor; /* 0x0020f42c */
 extern uint16_t g_scene_scan_cursor; /* 0x00211ae2 */
 extern uint8_t g_previous_view_mode; /* 0x00214486 */
-extern int32_t g_transfer_percent; /* 0x0040c11c */
+extern int32_t g_progress_percent; /* 0x0040c11c */
 extern int16_t g_tally_history_count; /* 0x0040d02a */
 extern ef_addr32 g_unpacked_resource; /* 0x0040d1e8 */
 extern ef_addr32 g_archive_first; /* 0x0040d1f0 */
@@ -2535,7 +2535,7 @@ extern int16_t g_dial_radius; /* 0x00125aca */
 extern uint8_t g_dial_foreground; /* 0x00125acc */
 extern uint8_t g_dial_background; /* 0x00125acd */
 extern uint8_t g_dial_shape; /* 0x00125ace */
-extern int8_t g_dial_text_slot; /* 0x00125acf */
+extern int8_t g_dial_texture_slot; /* 0x00125acf */
 extern uint8_t g_ring_tables_ready; /* 0x00126350 */
 extern int32_t g_track_report_countdown; /* 0x00126358 */
 extern uint8_t g_eject_key_presses; /* 0x001264e0 */

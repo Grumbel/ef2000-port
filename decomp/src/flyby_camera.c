@@ -56,7 +56,7 @@ void update_flyby_camera(void)
     if ((pass > 0 && pass < 0x4000) || (pass < 0 && pass > -0x4000)) {
         if (g_key_view_stepped_in_scene_8 != 0) {
             uint8_t model = EF_U8(g_scene_subject + 0xe9u);
-            show_menu_value_8018c(model >= 0x1c && model <= 0x1f ? 0x37 : 0x35, 0u);
+            play_effect_at_volume(model >= 0x1c && model <= 0x1f ? 0x37 : 0x35, 0u);
             g_key_view_stepped_in_scene_8 = 0;
         }
         if (EF_S32(0x00214340u) > 0x190) {

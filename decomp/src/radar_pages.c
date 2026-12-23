@@ -453,7 +453,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
                 EF_U8(0x0012bc94u + (uint32_t)(int32_t)category * 0x91u) == 1u) {
                 if (category != 2) {
                     if (EF_U8(0x001f909bu) == 0u)
-                        claim_ui_slot_801e4(0x1b, 0u, 0u);
+                        play_effect_sound(0x1b, 0u, 0u);
                     EF_U8(0x001f909bu) = 1u;
                 }
                 if (g_contact_blink_timer > 0x19) {

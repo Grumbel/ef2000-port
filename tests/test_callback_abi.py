@@ -36,9 +36,9 @@ class CallbackAbiTests(unittest.TestCase):
                          if p.symbol.rstrip('_') == 'status_cdecl_contract_fixture')
             code = bytearray(caller.segments[entry.segment].data)
             cases = [
-                ('format_ui_status_pair', (0x5000, 0x6000, 11, 22)),
-                ('format_ui_status_float', (0x5000, 0x6000, 0, 0x3ff40000)),
-                ('format_ui_status_value', (0x5000, 0x6000, 33)),
+                ('sprintf_pair', (0x5000, 0x6000, 11, 22)),
+                ('sprintf_double', (0x5000, 0x6000, 0, 0x3ff40000)),
+                ('sprintf_value', (0x5000, 0x6000, 33)),
                 ('guest_fn_a4342_plain', (0x5000, 0x6000)),
                 ('guest_fn_48c90', (15, 310, 5, 0x6000)),
                 ('draw_tactical_mode_item', (1, 0x6000)),

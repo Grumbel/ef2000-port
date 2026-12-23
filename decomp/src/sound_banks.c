@@ -7,18 +7,20 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x7feb0, 69 bytes. Start the page, or fall back to the default control mode. */
-void start_page_7feb0(void)
+/* 0x7feb0, 69 bytes. Start the sample player and switch the effects on.
+ * Without a player effects and speech become unavailable and the settings
+ * are written. */
+void start_sound_effects(void)
 {
     EF_U32(0x0015bac8u) = 0x001327d8u;
     if (guest_fn_d6e58_w() != 0) {
-        g_mode_input_enabled_a = 0;
-        g_mode_input_enabled_b = 0;
+        g_effects_available = 0;
+        g_speech_available = 0;
         guest_fn_82e40_w();
         return;
     }
     g_page_script_points_hook = 0x0007fcdcu;
-    set_control_mode_a(1);
+    switch_sound_effects(1);
     guest_fn_80120_w();
 }
 
@@ -47,7 +49,7 @@ void load_effect_samples(void)
     }
     guest_fn_e93dc(0x0012b0d0u, 1);
     release_buffer_e9574();
-    if (g_effect_sample_count != (uint32_t)g_ui_control_limit)
+    if (g_effect_sample_count != (uint32_t)g_effect_sample_limit)
         ui_report_missing_record(0x00188840u);
     guest_fn_d6f90(g_effect_samples);
     EF_U32(0x0012b074u) = 1;
@@ -114,20 +116,21 @@ ef_addr32 find_entry_815b4(ef_addr32 key)
     return 0;
 }
 
-/* 0x98280, 31 bytes. Stop the active music slot and select none. */
-void deselect_sound_slot(void)
+/* 0x98280, 31 bytes. Stop the active tune and choose none. */
+void deselect_tune(void)
 {
-    stop_tune(g_active_sound_slot);
-    g_sound_slot_selected = 0;
-    g_active_sound_slot = 4;
+    stop_tune(g_active_tune);
+    g_tune_selected = 0;
+    g_active_tune = 4;
 }
 
-/* 0x982a0, 50 bytes. */
-void select_handlers_982a0(void)
+/* 0x982a0, 50 bytes. Take the music mode from the settings and, when the CD
+ * drive answers or there is no music, install its two handlers. */
+void start_cd_music(void)
 {
-    uint8_t value = g_ui_status_flag_c;
+    uint8_t value = g_music_available;
 
-    g_sound_slot_mode = value;
+    g_music_mode = value;
     if (value == 0 || (guest_fn_ddbe0() & 0xffu) != 0u) {
         EF_U32(0x0012dd04u) = 0xde578u;
         EF_U32(0x0012dd08u) = 0xde57cu;
@@ -138,9 +141,9 @@ void select_handlers_982a0(void)
  * "Invalid tune number" above 4. */
 void stop_tune(uint8_t slot)
 {
-    if (g_ui_status_flag_c != 0) {
+    if (g_music_available != 0) {
         if (slot < 4)
-            stop_midi_sequence(g_sound_slot_records + (uint32_t)slot * 13u);
+            stop_midi_sequence(g_tune_records + (uint32_t)slot * 13u);
         if (slot > 4)
             guest_fatal_arg(0x0018ad0cu, slot);
     }
@@ -184,15 +187,15 @@ uint32_t play_voice_if_enabled_815f4(uint8_t channel, ef_addr32 sample, uint32_t
  * Otherwise EAX is left as the caller's. */
 void load_music(void)
 {
-    if (g_ui_status_flag_c != 0)
-        guest_forward_value(g_sound_slot_records);
+    if (g_music_available != 0)
+        guest_forward_value(g_tune_records);
 }
 
 /* 0x982d4, 43 bytes. When the music comes from CD and none is playing, play
  * from the track in word 0x12dcf8. */
 void restart_cd_music(void)
 {
-    if (g_sound_slot_mode == 2 && g_ui_status_flag_c != 0 && g_cd_audio_playing == 0)
+    if (g_music_mode == 2 && g_music_available != 0 && g_cd_audio_playing == 0)
         guest_fn_de3b4(EF_S16(0x0012dcf8u));
 }
 
@@ -200,7 +203,7 @@ void restart_cd_music(void)
  * forget the playing track. */
 void stop_cd_music(void)
 {
-    if (g_ui_status_flag_c == 2)
+    if (g_music_available == 2)
         cd_stop_audio();
     g_cd_playing_track = 0xffffffffu;
     EF_U8(0x0012dd00u) = 1;

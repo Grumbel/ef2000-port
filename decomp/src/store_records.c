@@ -144,7 +144,7 @@ void init_round_tables(void)
 			break;
 		i++;
 	}
-	start_transfer_985b0(2u, 0x00132958u, 1u, (uint32_t)(base - 1));
+	start_progress(2u, 0x00132958u, 1u, (uint32_t)(base - 1));
 	i = 1;
 	for (;;) {
 		rec = (int16_t)i * 0x91;

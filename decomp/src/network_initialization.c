@@ -32,7 +32,7 @@ void initialize_network_dialog_34bcc(void)
         g_selected_network_loop = selected;
         compact_table_3458c();
         write_settings_file_a2bdc();
-        format_ui_status_value(ef_guest_address(number), 0x00182e38u,
+        sprintf_value(ef_guest_address(number), 0x00182e38u,
                                g_selected_network_loop);
         dialog = apply_a4cb4_a4d90(0x00182e40u);
         apply_to_widget_a75b4(dialog, 0x00182e4cu, ef_guest_address(number));

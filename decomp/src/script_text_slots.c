@@ -78,8 +78,9 @@ uint32_t add_texture_slot(ef_addr32 text)
     return id;
 }
 
-/* 0xcd7a0, 77 bytes. Free the blocks in table slots 101..n and reset the count. */
-void free_table_blocks_cd7a0(void)
+/* 0xcd7a0, 77 bytes. Free the textures in the slots from 100 on and start
+ * again with none. */
+void free_texture_slots(void)
 {
     int32_t index = (int32_t)EF_U32(0x0015b730u) + 0x64;
 

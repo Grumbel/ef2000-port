@@ -195,7 +195,7 @@ cockpit. See `docs/subsystems/decomp-batch-124.md`. Current tracker:
 3,237 `compiles`, 12 `verified`, 3 `spliced`, 5 `blocked`, 247 `drafted`,
 669 `unknown`, and 3 `library`.
 
-**Batch-125 update (2026-11-06):** `set_control_mode_a` (`0x7eea0`, 25
+**Batch-125 update (2026-11-06):** `switch_sound_effects` (`0x7eea0`, 25
 bytes) is now the thirteenth strictly verified OpenWatcom replacement. The
 OMF body matches the original gate/select/store/return sequence byte for
 byte; 37 isolated cases and two captured cockpit calls pass. The
@@ -376,7 +376,7 @@ control-flow or linker analysis, raise effort to **high** for the targeted
 session; return to medium after. Sandbox and approval controls intentionally
 remain user-owned.
 
-**Batch-126 update (2026-11-06):** Both `set_control_mode_b` (`0x810d0`)
+**Batch-126 update (2026-11-06):** Both `switch_speech` (`0x810d0`)
 and C (`0x810f4`, 25 bytes each) are verified: 37 isolated cases each,
 captured original calls pass, and repeated-baseline replays reach both with
 matching selected BSS/frame/counters. The default `--sound off` menu/setup/

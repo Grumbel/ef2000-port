@@ -91,7 +91,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00019eb0	key_follow_camera_19eb0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019eb0; flight key handler; docs/compiler-abi.md
 0x00019f48	key_chase_camera_19f48			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019f48; flight key handler; docs/compiler-abi.md
 0x00019fb8	key_toggle_control_mode_19fb8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019fb8; flight key handler; docs/compiler-abi.md
-0x00019fd8	key_cycle_sound_19fd8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019fd8; flight key handler; docs/compiler-abi.md
+0x00019fd8	key_cycle_music			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00019fd8; Key: step the music from off to MIDI to CD, as far as it is available.; docs/compiler-abi.md
 0x0001a02c	key_music_1a02c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a02c; flight key handler; docs/compiler-abi.md
 0x0001a034	key_music_1a034			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a034; flight key handler; docs/compiler-abi.md
 0x0001a03c	key_music_1a03c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001a03c; flight key handler; docs/compiler-abi.md
@@ -449,9 +449,9 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00058d24	initialize_mode_limits			eax,ebx,ecx,edx,esi,edi,ebp	0	Store word 8 at 0x1a6ce2 and word 10 at 0x1a6ce8; callers 0x58d64@0x58efc/0x597d8@0x598a6; docs/compiler-abi.md
 0x0005e658	reset_unit_counter			eax,ebx,ecx,edx,esi,edi,ebp	0	Clear word 0x12814e; four original call sites 0x596c8,0x5993c,0x5e86c,0x5f637; XOR flags are dead at all four callers; docs/compiler-abi.md
 0x0007a428	copy_active_buffer_pointer		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Copy dword 0x12afc4 to 0x1f8e9c and return the value in EAX; callers 0x7a738@0x7a744/0x7a844@0x7a911; docs/compiler-abi.md
-0x0007eea0	set_control_mode_a	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	If byte 0x15bac6 is nonzero select AL, else zero; store 0x12b070, return zero-extended; callers 0x3dd30@0x3dd98/0x7feb0@0x7fee9; docs/compiler-abi.md
-0x000810d0	set_control_mode_b	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	If byte 0x15bac7 is nonzero select AL, else zero; store 0x12b104; callers 0x3dd30@0x3dd9f/0x81110@0x8114c; docs/compiler-abi.md
-0x000810f4	set_control_mode_c	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Same gate as 0x810d0, distinct output at 0x12b105; callers 0x3dd30@0x3ddb9/0x81110@0x81153; docs/compiler-abi.md
+0x0007eea0	switch_sound_effects	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	If byte 0x15bac6 is nonzero select AL, else zero; store 0x12b070, return zero-extended; callers 0x3dd30@0x3dd98/0x7feb0@0x7fee9; docs/compiler-abi.md
+0x000810d0	switch_speech	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	If byte 0x15bac7 is nonzero select AL, else zero; store 0x12b104; callers 0x3dd30@0x3dd9f/0x81110@0x8114c; docs/compiler-abi.md
+0x000810f4	switch_voice_warnings	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Same gate as 0x810d0, distinct output at 0x12b105; callers 0x3dd30@0x3ddb9/0x81110@0x81153; docs/compiler-abi.md
 0x000545b8	send_grid_marker_packet	AX:int16_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	Stack bytes 0c AXlow AXhigh 0x1a666b DL then call 0xa3f74 size 5; callers 0x7e670@0x7e6f2/0x8f644@0x8f72f; docs/compiler-abi.md
 0x000546c0	send_grid_marker_short_packet	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Stack bytes 16 AXlow AXhigh 0x1a666b then call 0xa3f74 size 4; callers 0x2e740@0x2e817/0x7e5a0@0x7e60a; docs/compiler-abi.md
 0x00056f0c	send_object_state_packet	AX:int16_t,DL:uint8_t		ebx,ecx,esi,edi,ebp	0	Stack bytes 32 AXlow AXhigh DL, call 0xa3f74 size 4; callers 0x16c7c@0x16d2a/0x16d60@0x16ddf; docs/compiler-abi.md
@@ -495,19 +495,19 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00088c80	transform_child_coordinates	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x88c80 (80 bytes); Three doubled scaled outputs from child +8/+0/+4; callers 89060@89095/8935c@893a4; docs/compiler-abi.md
 0x00088d4c	transform_signed_angle_pair	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		eax,ebx,ecx,edx,esi,edi,ebp	0	Original 0x88d4c (55 bytes); Signed high word +0xc negated; +0xe second value; callers 89060@890a0/899d8@89a1d; docs/compiler-abi.md
 0x00042548	ui_emit_selected_message				0	Original 0x42548 (29 bytes); Message string selected by byte at 1a53dc, tailcall a6018; callers a5d8@a697/a6fc@a867; docs/compiler-abi.md
-0x0007fbec	ui_dispatch_indexed_control	AL:uint8_t,EBX:int32_t,EDX:int32_t,ECX:int32_t		esi,edi,ebp	0	Original 0x7fbec (71 bytes); Signed bound, pointer table and d7158 dispatch; callers 7fcdc@7fdf6/8018c@801d9; docs/compiler-abi.md
-0x0007fe18	ui_initialize_releases			edx	0	Original 0x7fe18 (51 bytes); Guarded 14-control activation and one-byte latch; callers 19a80@19a81/3dd30@3deba; docs/compiler-abi.md
-0x0007fe4c	ui_finalize_releases			ebx,edx	0	Original 0x7fe4c (62 bytes); Guarded 14-control deactivation and latch clear; callers 19a80@19aa2/3dd30@3decd; docs/compiler-abi.md
-0x0007fe8c	ui_release_all_controls			edx	0	Original 0x7fe8c (34 bytes); Unconditional release 0..13 when input enabled; callers 19a80@19ad1/80120@80180; docs/compiler-abi.md
-0x000802ac	ui_release_matching_control	AX:uint16_t		ebx,ecx,edx	0	Original 0x802ac (49 bytes); Copy AX to CX then compare against ten zero-extended bytes, call d74d0; callers 775f0@776c3/7eec4@7eeef; docs/compiler-abi.md
-0x000803c4	ui_reset_active_panel			ebx,ecx,edx	0	Original 0x803c4 (36 bytes); Gated d7158 call with fixed registers; callers a8a38@a8b25/a8bd4@a8d85; docs/compiler-abi.md
-0x00080400	ui_reset_panel_and_release				0	Original 0x80400 (15 bytes); Call 7fe8c then tail-jump d6ffc; callers a8a38@a8bc5/a8bd4@a8f46; docs/compiler-abi.md
+0x0007fbec	play_effect_sample	AL:uint8_t,EBX:int32_t,EDX:int32_t,ECX:int32_t		esi,edi,ebp	0	Original 0x7fbec (71 bytes); Play effect INDEX on channel CODE, VALUE times (0 = for ever), at the volume EXTRA, when the effects are on.; callers 7fcdc@7fdf6/8018c@801d9; docs/compiler-abi.md
+0x0007fe18	pause_all_samples			edx	0	Original 0x7fe18 (51 bytes); Pause the 14 sample channels, unless they are paused already.; callers 19a80@19a81/3dd30@3deba; docs/compiler-abi.md
+0x0007fe4c	resume_all_samples			ebx,edx	0	Original 0x7fe4c (62 bytes); Let the 14 paused sample channels go on, when the effects are on.; callers 19a80@19aa2/3dd30@3decd; docs/compiler-abi.md
+0x0007fe8c	end_all_samples			edx	0	Original 0x7fe8c (34 bytes); End the samples on all 14 channels.; callers 19a80@19ad1/80120@80180; docs/compiler-abi.md
+0x000802ac	end_effect_sample	AX:uint16_t		ebx,ecx,edx	0	Original 0x802ac (49 bytes); End effect CODE on every one of the ten effect channels that plays it.; callers 775f0@776c3/7eec4@7eeef; docs/compiler-abi.md
+0x000803c4	play_menu_animation_sample			ebx,ecx,edx	0	Original 0x803c4 (36 bytes); Play the sample of the menu animation once on channel 0.; callers a8a38@a8b25/a8bd4@a8d85; docs/compiler-abi.md
+0x00080400	close_menu_animation_sounds				0	Original 0x80400 (15 bytes); End all samples and free those of the menu animation.; callers a8a38@a8bc5/a8bd4@a8f46; docs/compiler-abi.md
 0x000548a4	send_packet_15	AX:int16_t,DX:int16_t,BL:uint8_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		eax,edx,ebx,ecx	8	Original 0x548a4 (60 bytes); 18-byte packet opcode 15; callers 46254@4641f/572b4@57327; docs/compiler-abi.md
 0x00055b44	send_packet_41	DX:int16_t,BX:int16_t,CL:uint8_t,[ESP+4]:uint32_t		eax,edx	4	Original 0x55b44 (58 bytes); 9-byte packet opcode 41; callers 88664@886af/886d0@8871b; docs/compiler-abi.md
 0x00056974	send_packet_2b	AX:int16_t,DX:int16_t,BX:int16_t		eax,edx	0	Original 0x56974 (61 bytes); 10-byte packet opcode 2b; callers 15b7c@15fea/16e60@171eb; docs/compiler-abi.md
-0x00082790	write_ui_status_flags_a	EAX:ef_addr32		edx	0	Original 0x82790 (35 bytes); a4342 formatter with flag inputs; callers 82e40@82f99/830b8@8314b; docs/compiler-abi.md
-0x000827d0	write_ui_status_flags_b	EAX:ef_addr32		edx	0	Original 0x827d0 (35 bytes); a4342 formatter with flag inputs; callers 82e40@82fdb/830b8@8316c; docs/compiler-abi.md
-0x00082bd4	write_ui_status_float	EAX:ef_addr32		eax,ecx,edx	0	Original 0x82bd4 (27 bytes); float32 promoted to double for formatter; callers 82e40@82f15/830b8@8312a; docs/compiler-abi.md
+0x00082790	write_effects_setting	EAX:ef_addr32		edx	0	Original 0x82790 (35 bytes); Write the "SOUNDFX=" line of the settings file: on or off and the volume.; callers 82e40@82f99/830b8@8314b; docs/compiler-abi.md
+0x000827d0	write_music_setting	EAX:ef_addr32		edx	0	Original 0x827d0 (35 bytes); Write the "MUSIC=" line of the settings file: the highest mode and the volume.; callers 82e40@82fdb/830b8@8316c; docs/compiler-abi.md
+0x00082bd4	write_joystick_scale_setting	EAX:ef_addr32		eax,ecx,edx	0	Original 0x82bd4 (27 bytes); Write the "JOYSCALE=" line of the settings file.; callers 82e40@82f15/830b8@8312a; docs/compiler-abi.md
 0x00059484	draw_tactical_item_mode	EAX:ef_addr32		eax,ecx,edx	0	Original 0x59484 (30 bytes); toggled mode pushed with item; callers 5c0cc@5c14e/5e21c@5e2d2; docs/compiler-abi.md
 0x0005331c	refresh_tactical_indicator		AL:uint8_t	eax	0	Original 0x5331c (17 bytes); indirect callback before copying source byte to latch; callers 1cde8@1cf73/1d318@1d370; docs/compiler-abi.md
 0x00059420	draw_tactical_coordinates	AX:int16_t,DX:int16_t,EBX:uint32_t		ecx,esi,edi,ebp	0	Original 0x59420 (99 bytes); mode-specific coordinate scale then 48bb0 five-arg draw; callers 59998@59ac5/59adc@59f93; docs/compiler-abi.md
@@ -700,7 +700,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0007e89c	scene_slot_valid		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007e89c (33 bytes); slot=high word 0x19bb5c; valid unless 0xff and 0x2c358 nonzero; callers 7e8c0@7e953,7e8c0@7eb1d; docs/compiler-abi.md
 0x0007e8c0	skip_time_7e8c0	EAX:int32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0
 0x0007f6ac	record_mismatches_marker	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007f6ac (43 bytes); 0 when high word +0x16 > 7 or word +0x18 equals marker; callers 7f6d8@7f744; docs/compiler-abi.md
-0x000803e8	wait_for_event_803e8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000803e8 (21 bytes); poll 0xd7594(0) until nonzero low byte when byte 0x15bac6; callers a8bd4@a8e5c; docs/compiler-abi.md
+0x000803e8	wait_for_menu_animation_sample			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000803e8 (21 bytes); Wait until the sample on channel 0 is done, when effects are available.; callers a8bd4@a8e5c; docs/compiler-abi.md
 0x000815f4	play_voice_if_enabled_815f4	AL:uint8_t,EDX:ef_addr32,EBX:uint32_t	EAX:uint32_t	ecx,esi,edi,ebp	0	Original 0x815f4..0x81609; forwards all three playback arguments in the tail jump to 0xd72b4.
 0x00083734	scale_vector_down_16	EAX:ef_addr32,EDX:int32_t,EBX:int32_t,ECX:int32_t		esi,edi,ebp	0	Original 0x00083734 (35 bytes); 0xe99b8 then three dwords >>= 16 (arithmetic); callers 83a40@83a78; docs/compiler-abi.md
 0x00084394	compose_designator_vector	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084394 (25 bytes); Compose the relative vector 0x1fcc3e (0x83708) from the three dwords of VECTOR.; callers 845c0@845df,845c0@84611; docs/compiler-abi.md
@@ -1111,7 +1111,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0007fb9c	object_glyph_7fb9c	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007fb9c (77 bytes); Character code for an object.; callers 7ef14@7f0f5,7ef14@7f122,7ef14@7f1b0; docs/compiler-abi.md
 0x00080120	reset_flight_sounds			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00080120 (105 bytes); Reset the warnings and the rolling sound and release all voices.; callers 3dd30@3e881,3ea0c@3eed4,7feb0@7feee; docs/compiler-abi.md
 0x00081308	prepare_block_81308		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00081308 (74 bytes); Prepare the 0x28-byte block at 0x1fc980; returns its descriptor or 0.; callers 77c90@77e39; docs/compiler-abi.md
-0x0008160c	trigger_sound_8160c	AX:uint16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008160c (111 bytes); ; callers 29b14@29bc5,29dd0@29e26,589c0@58a9b; docs/compiler-abi.md
+0x0008160c	play_voice_warning	AX:uint16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008160c (111 bytes); ; callers 29b14@29bc5,29dd0@29e26,589c0@58a9b; docs/compiler-abi.md
 0x000895bc	select_object_895bc	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000895bc (77 bytes); ; callers none direct; docs/compiler-abi.md
 0x0008960c	select_object_8960c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008960c (79 bytes); ; callers none direct; docs/compiler-abi.md
 0x000898d4	force_select_898d4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000898d4 (80 bytes); ; callers 8935c@8936e,8935c@89410,8935c@89451; docs/compiler-abi.md
@@ -1392,9 +1392,9 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0007a54c	pool_take_7a54c		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007a54c (54 bytes); Copy the pool string into 0x1f8f14 and advance the pool.; callers 7a66c@7a6cc; docs/compiler-abi.md
 0x0007a5bc	flush_pool_7a5bc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007a5bc (50 bytes); ; callers 7a738@7a816; docs/compiler-abi.md
 0x0007b3c8	alloc_buffers_7b3c8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007b3c8 (49 bytes); Allocate the two 0x27100-byte buffers once.; callers 3ea0c@3ee55; docs/compiler-abi.md
-0x0007eec4	reset_sliding_sound			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007eec4 (50 bytes); Release voice 0x16, give its sample back its rate 0x5622 and clear its flags.; callers 17f10@17f85,8d11c@8d218; docs/compiler-abi.md
-0x000802e0	show_menu_item_802e0	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000802e0 (52 bytes); ; callers 7ef14@7f445; docs/compiler-abi.md
-0x00080314	show_menu_item_80314			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00080314 (62 bytes); ; callers 87a20@87d40; docs/compiler-abi.md
+0x0007eec4	stop_seeker_tone			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007eec4 (50 bytes); End the tone of the infrared seeker (effect 22), give it back its low pitch 0x5622 and clear its state.; callers 17f10@17f85,8d11c@8d218; docs/compiler-abi.md
+0x000802e0	play_view_sample	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000802e0 (52 bytes); ; callers 7ef14@7f445; docs/compiler-abi.md
+0x00080314	play_gun_sound			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00080314 (62 bytes); ; callers 87a20@87d40; docs/compiler-abi.md
 0x000815b4	find_entry_815b4	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000815b4 (64 bytes); Find the 8-byte entry whose two words match those at pointer.; callers 8748@878a; docs/compiler-abi.md
 0x0008461c	advance_state_8461c		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008461c (52 bytes); ; callers 84678@846b2; docs/compiler-abi.md
 0x00084a80	unit_has_slot_84a80	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084a80 (60 bytes); Does the unit own a slot of kind 0x21 or 0x22?; callers 848e0@848ef; docs/compiler-abi.md
@@ -1406,8 +1406,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008d554	maybe_retarget_8d554	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008d554 (70 bytes); ; callers 8dd48@8de76; docs/compiler-abi.md
 0x0008d59c	update_unit_frame	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Per-frame unit update
 0x00094880	update_view_94880	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00094880 (68 bytes); ; callers 95e58@96887,95e58@9689f; docs/compiler-abi.md
-0x00098280	deselect_sound_slot			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098280 (31 bytes); Stop the active music slot and select none.; callers 3ea0c@3eede; docs/compiler-abi.md
-0x000982a0	select_handlers_982a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000982a0 (50 bytes); ; callers 8b39c@8b4b5; docs/compiler-abi.md
+0x00098280	deselect_tune			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098280 (31 bytes); Stop the active tune and choose none.; callers 3ea0c@3eede; docs/compiler-abi.md
+0x000982a0	start_cd_music			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000982a0 (50 bytes); ; callers 8b39c@8b4b5; docs/compiler-abi.md
 0x000984f0	alloc_zeroed_984f0	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000984f0 (25 bytes); Allocate size bytes and clear them.; callers 6df0@6e03,7780@7794,2aef8@2af0b; docs/compiler-abi.md
 0x0009bb64	shift_tables_9bb64	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009bb64 (64 bytes); Shift the three 20-entry word tables of a record down by one.; callers 9b8a0@9b8c0,9b8a0@9b8e0,9b8a0@9b900; docs/compiler-abi.md
 0x00007dec	apply_slot_7dec	AX:int16_t,DL:uint8_t,BL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00007dec (85 bytes); ; callers 2c778@2cae2,70a58@70b7e; docs/compiler-abi.md
@@ -1456,7 +1456,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00077088	assign_slot_77088	EAX:ef_addr32,DL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00077088 (74 bytes); ; callers 770d4@772a7; docs/compiler-abi.md
 0x0007ae0c	map_value_7ae0c	EAX:int32_t,EDX:int32_t	AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007ae0c (123 bytes); Read the 16-bit value at wrapped (a, b) of the 0x190x0x190 two-plane map.; callers 7bb00@7bb2c; docs/compiler-abi.md
 0x0007f7dc	squared_distance_7f7dc	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007f7dc (115 bytes); Squared distance between a vector (>>8, 16-bit) and the origin at 0x21444c.; callers 7ef14@7f103,7ef14@7f1bc; docs/compiler-abi.md
-0x0008018c	show_menu_value_8018c	AX:int16_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	Original 0x0008018c (87 bytes); ; callers 3122c@314fe,94d08@94f51; docs/compiler-abi.md
+0x0008018c	play_effect_at_volume	AX:int16_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	Original 0x0008018c (87 bytes); ; callers 3122c@314fe,94d08@94f51; docs/compiler-abi.md
 0x0001f0c8	load_cockpit_map			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001f0c8 (52 bytes); Load the picture of the cockpit's moving map, if it has a name.; callers 5f60@5f84; docs/compiler-abi.md
 0x0002d894	set_flight_attack_heading	AX:int16_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t		ebx,ecx,edx,esi,edi,ebp	8	Original 0x0002d894 (54 bytes); Store the attack heading (a double, passed as two dwords) of a flight and refresh it.; callers 2b1f4@2b2fe,2b1f4@2b358; docs/compiler-abi.md
 0x00034a04	show_status_34a04			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00034a04 (52 bytes); ; callers 33630@33e6c; docs/compiler-abi.md
@@ -1530,7 +1530,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0002c6dc	owner_check_fails_2c6dc	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002c6dc (127 bytes); Nonzero (1) when the owner fails the check selected by its record type.; callers 2c778@2cbd7; docs/compiler-abi.md
 0x0002f740	draw_markers_2f740			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002f740 (160 bytes); Draw every marker of the 16-byte table that is in range.; callers 3dd30@3e1e4; docs/compiler-abi.md
 0x00037b44	find_record_at_cell_37b44	AX:int16_t,DX:int16_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00037b44 (129 bytes); Index of the last 0x45-byte record whose position cell is (x, y), or 0xff.; callers 8748@87dc; docs/compiler-abi.md
-0x00038750	set_scaled_table_38750	AX:uint16_t,DX:uint16_t,BX:uint16_t,CL:uint8_t,[ESP+4]:uint8_t,[ESP+8]:uint8_t,[ESP+12]:uint8_t		ebx,ecx,edx,esi,edi,ebp	12	Original 0x00038750 (144 bytes); Store a scaled set of 18 percentages, or mark the slot unused.; callers 22f28@22f8d; docs/compiler-abi.md
+0x00038750	set_up_dial	AX:uint16_t,DX:uint16_t,BX:uint16_t,CL:uint8_t,[ESP+4]:uint8_t,[ESP+8]:uint8_t,[ESP+12]:uint8_t		ebx,ecx,edx,esi,edi,ebp	12	Original 0x00038750 (144 bytes); Set the dial's place, radius, two colours, texture slot and shape and scale the 18 points of its fan.; callers 22f28@22f8d; docs/compiler-abi.md
 0x00039960	build_circle_39960			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00039960 (170 bytes); Build the 0x1a17c0/0x1a1810 ellipse tables (radii 10 and 8).; callers 39a0c@39a1f; docs/compiler-abi.md
 0x00039a0c	draw_percent_ring_39a0c	EAX:ef_addr32,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Original 0x00039a0c (677 bytes); Draw a percentage ring around a screen point; callers 5c5eb, 5c9dc; docs/compiler-abi.md
 0x00040428	refresh_selected_unit_40428			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00040428 (145 bytes); Clear the 320x200 view and refresh the unit selected by the current key.; callers 3dd30@3e435; docs/compiler-abi.md
@@ -1660,7 +1660,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000cbc54	lookup_tiles_cbc54	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cbc54 (71 bytes); Look up each node's tile byte in a 40-wide grid from its position.; callers 49228@49417,b0df4@b0e82,b0f5c@b1149; docs/compiler-abi.md
 0x000cc468	node_has_negative_flag_cc468	AL:uint8_t,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc468 (74 bytes); True when the first node of this kind has a negative flag byte.; callers befb8@bf2cc,c0b04@c0b86,ccdbc@cd0e0; docs/compiler-abi.md
 0x000cc840	count_open_entries_cc840	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc840 (83 bytes); Count the 21-byte entries that are free (0xff) or reserved (0xfe) for other kinds.; callers afc5c@afc90,cc90c@cc944; docs/compiler-abi.md
-0x000cd7a0	free_table_blocks_cd7a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cd7a0 (77 bytes); Free the blocks in table slots 101..n and reset the count.; callers e4264@e42ae; docs/compiler-abi.md
+0x000cd7a0	free_texture_slots			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cd7a0 (77 bytes); Free the textures in the slots from 100 on and start again with none.; callers e4264@e42ae; docs/compiler-abi.md
 0x000cd81c	get_texture_slot_word	[ESP+4]:int16_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	4	Original 0x000cd81c (15 bytes); The same as 0xcd7f0 with the slot number in the low word of the stack argument.; callers none direct; docs/compiler-abi.md
 0x000d70a0	claim_sample_channel	AL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d70a0 (103 bytes); Claim one of the first ten sample channels: a free one, or the one with the lowest priority when that is below PRIORITY. Returns 0xe when there is none.; callers 7fcdc@7fdd4,8018c@801b1,801e4@80284; docs/compiler-abi.md
 0x000d7704	add_to_sample_rate	EAX:ef_addr32,DX:uint16_t	AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d7704 (15 bytes); Add to the playback rate of a sample and return the new rate.; callers 7ef14@7f5fe,7ef14@7f674; docs/compiler-abi.md
@@ -1771,7 +1771,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00057714	reset_player_names			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00057714 (150 bytes); Clear the names and scores of the eight players, then store this player's name in upper case.; callers 3dd30@3de10; docs/compiler-abi.md
 0x00062454	update_flight			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00062454 (160 bytes); Refresh the flight timers and run the per-frame entry updates.; callers 601c@6076; docs/compiler-abi.md
 0x0007775c	collect_marked_objects_7775c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007775c (152 bytes); Collect the level-0x20 objects into a new table when the marker word is -1.; callers 49228@49b48; docs/compiler-abi.md
-0x00097f90	install_input_tables_97f90			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00097f90 (110 bytes); Pick the table for the detected input device and install the handlers.; callers 8b39c@8b4ba; docs/compiler-abi.md
+0x00097f90	start_midi_music			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00097f90 (110 bytes); Install the MIDI driver when music is available, choose the tune records for its device, install the two music handlers and take the music mode from the settings.; callers 8b39c@8b4ba; docs/compiler-abi.md
 0x0009d170	read_stream_char_9d170	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009d170 (118 bytes); Read the next byte of a buffered stream, skipping CRs; 0 at end of data.; callers 9d1e8@9d1fe,9d1e8@9d217,9d1e8@9d245; docs/compiler-abi.md
 0x0009fe1c	unlink_record_9fe1c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009fe1c (139 bytes); Unlink an id from the singly linked list of 78-byte records.; callers 9fdd4@9fe10; docs/compiler-abi.md
 0x000a0ebc	fill_page_cell_a0ebc	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a0ebc (142 bytes); Fill a page row cell from a 9-word descriptor and mark it present.; callers 9e7bc@9f0cc; docs/compiler-abi.md
@@ -1865,7 +1865,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008fee0	init_scene_nodes			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008fee0 (64 bytes); Empty the scene node lists and allocate the node table (0x5dc0 bytes).; callers 49228@4962e; docs/compiler-abi.md
 0x0008ff20	alloc_zero_68_8ff20	AL:uint8_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008ff20 (40 bytes); Allocate and zero a table of count 68-byte records.; callers 37498@37780; docs/compiler-abi.md
 0x000980e8	stop_tune	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000980e8 (76 bytes); Stop tune SLOT (0..3) when music is available, report "Invalid tune number" above 4.; callers 98050@98094,98198@9825b,98280@9828a; docs/compiler-abi.md
-0x000985b0	start_transfer_985b0	AL:uint8_t,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000985b0 (66 bytes); Store a range and start the transfer; abort when the range is negative.; callers 49228@49737,7a844@7a88c,7e8c0@7ea77; docs/compiler-abi.md
+0x000985b0	start_progress	AL:uint8_t,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000985b0 (66 bytes); Start the progress display for the values from START to END, a negative range is fatal.; callers 49228@49737,7a844@7a88c,7e8c0@7ea77; docs/compiler-abi.md
 0x0009d060	alloc_or_abort_9d060	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009d060 (37 bytes); Allocate a block or abort with the requested size.; callers 9d114@9d11c; docs/compiler-abi.md
 0x000a00a4	countdown_record_a00a4	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a00a4 (67 bytes); Count a record down; true while it is still live.; callers a00e8@a013d; docs/compiler-abi.md
 0x000a1afc	read_checked_a1afc	EAX:uint32_t,EDX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a1afc (41 bytes); Read from the stream and abort if the count is short.; callers a1bf4@a1c36,a1bf4@a1c9e,a1ec8@a1edf; docs/compiler-abi.md
@@ -2018,7 +2018,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000eb272	exit_now_eb272	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000eb272 (22 bytes); _exit: run the vector cleanup and the last exit hook, then 0x20d.; callers eb25a@eb26b; docs/compiler-abi.md
 0x000eb35c	report_pending_error			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000eb35c (24 bytes); Report the stored error, if there is one, through the error hook.; callers dc250@dc250,dc280@dc281; static-reviewed error_gates.c; docs/compiler-abi.md
 0x000ed6c5	convert_float_output_ed6c5	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	EAX:uint64_t	esi,edi,ebp	0	Original 0x000ed6c5 (7 bytes); Convert a floating-point argument of printf through the hook at 0x17d498.; callers ed6cc@ed831; docs/compiler-abi.md
-0x00098050	select_sound_slot_98050	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098050 (141 bytes); Select sound slot with ordered reset/register calls, disable/rewrite on registration failure and final slot/latch writes; callers 3ea0c@3ed7e,3ea0c@3ef0e,98198@98266; static-reviewed sound_slot_select.c; docs/compiler-abi.md
+0x00098050	select_tune	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098050 (141 bytes); Play tune SLOT (0..3), when MIDI music is on, instead of the one before.; callers 3ea0c@3ed7e,3ea0c@3ef0e,98198@98266; static-reviewed sound_slot_select.c; docs/compiler-abi.md
 0x0009a624	count_combat_results			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009a624 (213 bytes); Count every combat result of the player's side as a ground kill, an air kill or an event and add up the totals.; docs/compiler-abi.md
 0x0009aa78	count_event_9aa78	DX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009aa78 (182 bytes); Count event kind using signed slot index then restore captured slot word; DX only, EAX not input; sole caller 9a624@9a683; static-reviewed event_count.c; docs/compiler-abi.md
 0x0009d1e8	read_text_line_9d1e8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009d1e8 (141 bytes); Read the next non-comment text line of a stream into its buffer.; callers f80@1158,f80@1171,f80@11b4; docs/compiler-abi.md
@@ -2211,7 +2211,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e4c9c	draw_window_background_e4c9c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0
 0x0005f634	reset_hud_page			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0005f634 (98 bytes); Reset the HUD targets, mode and colour and lay out the ring of the tactical menu.; callers 5f60@5f7a,5fd8@5fe8; docs/compiler-abi.md
 0x0006e390	apply_step_6e390	AL:uint8_t,DL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006e390 (77 bytes); Apply the standard step when the request is accepted.; callers 6e59c@6e825,6f2bc@6f348,6f3e0@6f47c; docs/compiler-abi.md
-0x00081110	select_page_handler_81110			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00081110 (74 bytes); Select the page handler or fall back to the default screens.; callers 8b39c@8b49d; docs/compiler-abi.md
+0x00081110	start_speech			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00081110 (74 bytes); Start the sample player for speech, end all samples and, when speech is off, switch it on without the cockpit warnings.; callers 8b39c@8b49d; docs/compiler-abi.md
 0x00083b50	advance_page_counter_83b50			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00083b50 (73 bytes); Advance the page counter by 3 or 1 depending on a flag bit.; callers 84678@84678; docs/compiler-abi.md
 0x00084544	refresh_panel_84544		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084544 (93 bytes); Refresh the view, re-centre if the cursor left it, and redraw the panel.; callers none direct; docs/compiler-abi.md
 0x00084c84	play_queued_messages_84c84			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084c84 (120 bytes); Play the queued message strings, then wait for a key.; callers none direct; docs/compiler-abi.md
@@ -2247,7 +2247,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00053c10	accumulate_ticks_53c10			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00053c10 (69 bytes); Accumulate the frame ticks and clear the idle flag once past the limit.; callers 53c80@53cbe; docs/compiler-abi.md
 0x00053c80	step_replay_drift			ebx,ecx,edx,esi,edi,ebp	0	0x53c80..0x53e3d; replay drift frame; EDX preserved; docs/compiler-abi.md
 0x00070698	hold_on_ground_70698			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00070698 (67 bytes); Clear the motion accumulators and set the default scale limits.; callers 6c488@6c510; docs/compiler-abi.md
-0x0007feb0	start_page_7feb0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007feb0 (69 bytes); Start the page, or fall back to the default control mode.; callers 3dd30@3dd91,8b39c@8b48f; docs/compiler-abi.md
+0x0007feb0	start_sound_effects			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007feb0 (69 bytes); Start the sample player and switch the effects on.; callers 3dd30@3dd91,8b39c@8b48f; docs/compiler-abi.md
 0x000c39ac	leave_scroll_mode_c39ac			esi,edi,ebp	0	Original 0x000c39ac (68 bytes); Latch the view scroll and leave the pending-scroll mode.; callers ab74@af26,11e7c@12133,14d58@14ee3; docs/compiler-abi.md; EDX and EBX load dimensions and are scratch; ECX is exhausted by the row-table LOOP
 0x000c39f0	enter_scroll_mode_c39f0	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c39f0 (54 bytes); Enter the pending-scroll mode with the given latch value.; callers 11e7c@11ef1,14d58@14dbc,150d4@15134; docs/compiler-abi.md; corrected width/height inputs from pushes at c39fe/c3a05 and caller constants 15121/1512c
 0x000a7900	open_slot_a7900	[ESP+4]:uint32_t	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	4	Original 0x000a7900 (72 bytes); Open a resource through the first free one of five slots (name A).; callers 41fc@4228,28224@28290,283c8@284a2; docs/compiler-abi.md
@@ -2899,7 +2899,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e5cf0	draw_glyph_7x7_e5cf0	EAX:int32_t,EDX:int32_t,EBX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e5cf0 (196 bytes); Draw the 7x7 bitmap glyph GLYPH (7 row bytes at 0x15fab0 + 7 * GLYPH, bit 7 first) at (X, Y) in the colour [0x433eb0], c; callers e5db4@e5e15,e5db4@e5e74; docs/compiler-abi.md
 0x000d1924	rle_encode_d1924	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000d1924 (197 bytes); Run-length encode [0x15b7cc] bytes from SRC into DST (PackBits style: a control byte 1-L followed by one byte for a run ; callers d19ec@d1ad9; docs/compiler-abi.md
 0x0005ee80	find_entry_in_range_5ee80		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0005ee80 (198 bytes); Find the entry (0x54-byte records at 0x1a6b3c, count byte at [[0x1a6b08] + 0x13]) whose position is within 0x7fff of the; callers 9114@9160; docs/compiler-abi.md
-0x000801e4	claim_ui_slot_801e4	EAX:int32_t,EDX:uint32_t,EBX:uint32_t		ecx,esi,edi,ebp	0	Original 0x000801e4 (198 bytes); Claim an effects channel, dispatch EBX=index and EDX=loops. DH takes BL at 0x801ee, EBX holds the index at 0x80274; callers 14c5c@14ce6,14c5c@14d11,1851c@18574; docs/compiler-abi.md
+0x000801e4	play_effect_sound	EAX:int32_t,EDX:uint32_t,EBX:uint32_t		ecx,esi,edi,ebp	0	Original 0x000801e4 (198 bytes); Play effect INDEX, ARG times (0 = for ever), on a free effect channel.; callers 14c5c@14ce6,14c5c@14d11,1851c@18574; docs/compiler-abi.md
 0x00048c90	draw_shadowed_text_48c90	[ESP+4]:uint32_t,[ESP+8]:int32_t,[ESP+12]:int32_t,[ESP+16]:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00048c90 (201 bytes); Draw the formatted string FMT (cdecl, variadic) at (X, Y) in the colour byte COLOR with the renderer 0xe605c (doubled co; callers 3b58@3b78,3b58@3c13,3b58@3c66; docs/compiler-abi.md; 48d58 RET 0, caller removes four fixed stack arguments; guest_fn_48c90 uses EF_CDECL
 0x000f314c	read_pair_list_f314c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f314c (200 bytes); Read a list of number pairs from the script into the table entry [0x1616e8]: each pair (two parsed integers, stored as w; callers f3b78@f3c0a; docs/compiler-abi.md
 0x000cec00	fill_rect_clipped_cec00	EAX:uint32_t,EDX:int32_t,EBX:int32_t,ECX:int32_t,[ESP+4]:int32_t		ebx,ecx,edx,esi,edi,ebp	4	Original 0x000cec00 (201 bytes); Fill the rectangle (X0, Y0)-(X1, Y1) with the colour byte COLOR, clipped to the rectangle [0x15bdc0..0x15bdc4] x [0x15bd; callers 26424@265f0,387e0@38a83,3bc90@3bcb8; docs/compiler-abi.md
@@ -4659,7 +4659,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00067a10	options_music_state_67a10	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ecx,edx,esi,edi,ebp	0	Original 0x00067a10 (84 bytes); Mark the off/CD/MIDI music button, or all unavailable without music.; callers 678fc@6793a; docs/compiler-abi.md
 0x00067a64	options_sfx_state_67a64	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00067a64 (57 bytes); Mark the sound effect on/off buttons, or both unavailable.; callers 678fc@67917; docs/compiler-abi.md
 0x00067aa0	options_cd_state_67aa0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00067aa0 (55 bytes); CD next/previous buttons are available only in CD music mode.; callers 678fc@6793f; docs/compiler-abi.md
-0x00067ad8	options_speech_state_67ad8	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00067ad8 (57 bytes); Mark the speech on/off buttons, or both unavailable.; callers 678fc@6792b; docs/compiler-abi.md
+0x00067ad8	options_speech_state	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00067ad8 (57 bytes); Mark the speech on/off buttons, or both unavailable.; callers 678fc@6792b; docs/compiler-abi.md
 0x00067b14	options_detail_state_67b14	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ecx,esi,edi,ebp	0	Original 0x00067b14 (51 bytes); Mark the world detail button for the detail byte 0x15b7e4.; callers 678fc@67953; docs/compiler-abi.md
 0x00067b48	options_g_effects_state_67b48	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00067b48 (21 bytes); Mark the g-effects on/off button.; callers 678fc@67962; docs/compiler-abi.md
 0x00067b60	options_gear_damage_state_67b60	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00067b60 (21 bytes); Mark the gear damage on/off button.; callers 678fc@67971; docs/compiler-abi.md

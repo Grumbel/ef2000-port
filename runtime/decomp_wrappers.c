@@ -258,7 +258,7 @@ void guest_fn_65a88_x(void) { select_next_target_65a88(); }
 void guest_fn_65c1c_x(void) { pick_nearest_tanker_65c1c(); }
 void guest_fn_65d24_x(void) { next_target_65d24(); }
 uint32_t guest_fn_7b16c_x(uint32_t a0, uint32_t a1, uint32_t a2) { return cell_distance_at_7b16c(a0, a1, a2); }
-void guest_fn_7eec4_w(void) { reset_sliding_sound(); }
+void guest_fn_7eec4_w(void) { stop_seeker_tone(); }
 uint16_t guest_fn_85d00_w(int32_t a0) { return next_weapon_slot_85d00(a0); }
 void guest_fn_86110_x(void) { update_player_weapon(); }
 void guest_fn_b39ec(uint32_t a0, uint32_t a1, uint32_t a2) { (void)approx_distance3_b39ec(a0, a1, a2); }
@@ -344,9 +344,9 @@ void process_object_state_29(ef_addr32 a0) { refresh_object_2a168(a0); }
 void process_object_state_30(ef_addr32 a0) { refresh_record_2a1c4(a0); }
 void reset_grid_cell_derived(int16_t a0) { recompute_grid_limit(a0); }
 void scene_event_callback(void) { (void)reset_ui_panel_selection(); }
-void ui_control_activate(uint32_t a0) { stop_sample(a0); }
-void ui_control_deactivate(uint32_t a0) { resume_sample(a0); }
-void ui_control_release(uint32_t a0) { end_sample(a0); }
+void stop_sample_channel(uint32_t a0) { stop_sample(a0); }
+void resume_sample_channel(uint32_t a0) { resume_sample(a0); }
+void end_sample_channel(uint32_t a0) { end_sample(a0); }
 void update_grid_visual_state(int16_t a0) { send_unit_state_packet_54c10(a0); }
 void visit_scene_node_extended(ef_addr32 a0) { drop_object_near_camera_90378(a0); }
 void visit_scene_node_standard(ef_addr32 a0) { update_ground_sound(a0); }
@@ -463,7 +463,7 @@ void guest_mode_36_hook(uint32_t first, uint32_t second)
 }
 
 uint32_t guest_fn_106708_t(uint32_t sample) { return AIL_API_sample_status(sample); }
-void ui_reset_panel_memory(ef_addr32 list) { free_sample_list(list); }
+void free_samples_of_list(ef_addr32 list) { free_sample_list(list); }
 
 /* Aliases of recovered functions whose parameters differ from the C body,
  * which the generated stubs therefore do not forward. */

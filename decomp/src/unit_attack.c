@@ -75,7 +75,7 @@ void unit_attack_tick_29b14(int32_t index)
             unit_event_886d0(object, 0u);
             EF_U16(object + OBJECT_SHOTS)--;
         } else if (g_key_scancode == COCKPIT_SCREEN) {
-            trigger_sound_8160c(OUT_OF_AMMO_SOUND);
+            play_voice_warning(OUT_OF_AMMO_SOUND);
         }
         return;
     }

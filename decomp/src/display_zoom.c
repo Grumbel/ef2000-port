@@ -147,7 +147,7 @@ static void press_button(int32_t hit)
     ef_addr32 entry = button(hit);
 
     if (g_cursor_press_state == 1u) {
-        claim_ui_slot_801e4(0x12, 1u, 0u);
+        play_effect_sound(0x12, 1u, 0u);
         g_cursor_press_state = 2u;
     }
     if ((EF_U16(entry + BUTTON_FLAGS) & 1u) != 0u) {

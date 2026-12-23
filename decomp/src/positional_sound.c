@@ -168,7 +168,7 @@ uint32_t start_positional_sound_7fcdc(uint32_t eax, ef_addr32 edx)
 		return 0;
 	slot &= 0xffu;
 	EF_U8(slot + 0x1f9088u) = bl;
-	ui_dispatch_indexed_control(slot, esi, 1, r16);
+	play_effect_sample(slot, esi, 1, r16);
 	record = EF_U32(g_effect_samples + ebp);
 	set_sample_pan(record, (uint32_t)sc);
 	return 0;
@@ -181,7 +181,7 @@ void append_effect_sample(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx
 {
     uint32_t entry;
     uint32_t count;
-    if (g_effect_sample_count == g_ui_control_limit)
+    if (g_effect_sample_count == g_effect_sample_limit)
         guest_callptr1_x(g_gui_error_hook, 0x00188790u);
     entry = create_sample(eax, edx, ebx, ecx, s0, s1, s2);
     count = g_effect_sample_count;
@@ -193,8 +193,8 @@ void append_effect_sample(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx
  * from SAMPLE_NAME (EAX), start them and mark the animation as open. */
 void open_menu_animation_sounds(uint32_t eax)
 {
-    g_menu_animation_panel_active = 1u;
-    g_ui_panel_config_ptr = create_sample(eax, 1u, 1u, 0x5622u, 0x7fu, 1u, 1u);
+    g_menu_animation_sounds_open = 1u;
+    g_menu_animation_sample = create_sample(eax, 1u, 1u, 0x5622u, 0x7fu, 1u, 1u);
     EF_U32(0x001f9024u) = create_sample(0x0018878cu, 0u, 0u, 0u, 0u, 0u, 0u);
     guest_fn_d6f90(0x001f9020u);
 }

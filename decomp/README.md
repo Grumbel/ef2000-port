@@ -391,8 +391,8 @@ The verified OpenWatcom OMF replacements are
 `read_runtime_slot_flag`, `initialize_runtime_probe_latch`, `set_identity_matrix`,
 `sync_flag_12ec8`, `reset_unit_counter`, `set_runtime_phase_five`,
 `store_runtime_control_word`, `initialize_mode_limits`,
-`copy_active_buffer_pointer`, `set_control_mode_a`, `set_control_mode_b`,
-`set_control_mode_c`, `resolve_link_pointer`, `refresh_link_pointer`,
+`copy_active_buffer_pointer`, `switch_sound_effects`, `switch_speech`,
+`switch_voice_warnings`, `resolve_link_pointer`, `refresh_link_pointer`,
 `AIL_API_set_preference`, `strip_cr_inplace` and `find_last_char`.
 Their isolated differentials and deterministic guest replays pass. The encoder uses two flag-neutral nops to
 retain the original instruction count; its only isolated memory difference

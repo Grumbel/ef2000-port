@@ -98,7 +98,7 @@ uint32_t land_object_9775c(ef_addr32 u)
     EF_U32(u + 0x10u) = (uint32_t)t;
     guest_fn_975f0_x(u);
     store_triple_ea864(u + 0x24u, 0u, 0u, 0u);
-    claim_ui_slot_801e4(0x44u, 1u, 1u);
+    play_effect_sound(0x44u, 1u, 1u);
     speed = guest_fn_ea884_x(u + 0x18u);
     lim = 16384.0f;
     if (speed < (double)lim) {

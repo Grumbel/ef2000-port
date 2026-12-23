@@ -55,7 +55,7 @@ void choose_flight_music(void)
     ef_addr32 obj;
     uint32_t pair[2];
     uint8_t mode;
-    if (g_ui_status_flag_c == 0u || g_sound_slot_mode != 1u)
+    if (g_music_available == 0u || g_music_mode != 1u)
         return;
     obj = lookup_filtered_indexed_object(g_watched_unit);
     guest_fn_d5fa8_x(ef_guest_address(&pair[1]), ef_guest_address(&pair[0]));
@@ -77,14 +77,14 @@ void choose_flight_music(void)
             }
         }
     }
-    if (mode == g_active_sound_slot)
+    if (mode == g_active_tune)
         return;
-    if (!(pair[1] == 0u && pair[0] != 0u && (int32_t)pair[0] % 8 == 0) && g_sound_slot_selected != 0u)
+    if (!(pair[1] == 0u && pair[0] != 0u && (int32_t)pair[0] % 8 == 0) && g_tune_selected != 0u)
         return;
-    stop_tune(g_active_sound_slot);
-    select_sound_slot_98050(mode);
-    g_active_sound_slot = mode;
-    g_sound_slot_selected = 1u;
+    stop_tune(g_active_tune);
+    select_tune(mode);
+    g_active_tune = mode;
+    g_tune_selected = 1u;
 }
 
 /* 0xd5d18, 188 bytes. "InitMusic": start the MIDI driver once (returns -1
@@ -109,7 +109,7 @@ uint32_t init_music(uint32_t a)
     g_midi_sequence = AIL_allocate_sequence_handle(g_midi_driver);
     if (g_midi_sequence == 0u)
         guest_callptr2_x(g_gui_error_hook, 0x0018f868u, 0x004dd6b0u);
-    set_music_volume(g_ui_status_flag_b);
+    set_music_volume(g_music_volume);
     push_handler_9c3cf(0x000d5cc4u);
     return AIL_MDI_driver_type(g_midi_driver);
 }
@@ -146,10 +146,10 @@ uint32_t play_midi_sequence(ef_addr32 rec)
 uint32_t init_sample_player(void)
 {
     uint32_t i;
-    if (g_mode_input_enabled_b == 0u && g_mode_input_enabled_a == 0u) {
-        g_mode_input_enabled_a = 0u;
+    if (g_speech_available == 0u && g_effects_available == 0u) {
+        g_effects_available = 0u;
         g_sfx_driver_ready = 0u;
-        g_mode_input_enabled_b = 0u;
+        g_speech_available = 0u;
         return 0xffffffffu;
     }
     if (g_sfx_driver_ready != 0u)
@@ -163,12 +163,12 @@ uint32_t init_sample_player(void)
     if (AIL_install_DIG_INI(0x00420e0cu) != 0u) {
         (void)AIL_shutdown();
         g_sfx_driver_ready = 0u;
-        g_mode_input_enabled_a = 0u;
-        g_mode_input_enabled_b = 0u;
+        g_effects_available = 0u;
+        g_speech_available = 0u;
         guest_callptr2_x(g_gui_error_hook, 0x0018f938u, EF_U32(0x0015bac8u));
     }
     for (i = 0u; i != 0x38u; i += 4u) {
-        AIL_set_digital_master_volume(g_sfx_driver_handle, g_ui_status_flag_a);
+        AIL_set_digital_master_volume(g_sfx_driver_handle, g_effects_volume);
         EF_U32(0x00420dd0u + i) = AIL_allocate_sample_handle(g_sfx_driver_handle);
         if (EF_U32(0x00420dd0u + i) == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x0018f950u);

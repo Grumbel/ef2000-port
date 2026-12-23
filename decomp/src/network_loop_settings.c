@@ -62,7 +62,7 @@ void change_network_loop_345e8(ef_addr32 widget)
                 }
                 compact_table_3458c();
                 write_settings_file_a2bdc();
-                format_ui_status_value(ef_guest_address(number), 0x00182e38u, value);
+                sprintf_value(ef_guest_address(number), 0x00182e38u, value);
                 window = find_named_or_abort_a46cc(0x00182e40u);
                 apply_to_widget_a75b4(window, 0x00182e4cu, ef_guest_address(number));
                 run_widget_a4dd0(window);

@@ -35,7 +35,7 @@ void update_rolling_sound(ef_addr32 unit)
 		return;
 	if (EF_U8(unit + UNIT_ON_GROUND) == 0) {
 		if (g_rolling_sound_on != 0) {
-			ui_release_matching_control(ROLL_LOOP_CONTROL);
+			end_effect_sample(ROLL_LOOP_CONTROL);
 			g_rolling_sound_on = 0;
 			g_rolling_start_played = 0;
 		}
@@ -46,7 +46,7 @@ void update_rolling_sound(ef_addr32 unit)
 
 	if (g_rolling_start_played == 0 && g_landing_gear_down != 0
 	    && (EF_U8(unit + UNIT_FLAGS) & 0x10u) == 0 && g_rolling_knots > 5) {
-		claim_ui_slot_801e4(ROLL_START_CONTROL, 1, 1);
+		play_effect_sound(ROLL_START_CONTROL, 1, 1);
 		g_rolling_start_played = 1;
 	}
 
@@ -56,7 +56,7 @@ void update_rolling_sound(ef_addr32 unit)
 		sample = EF_U32(EF_U32(SOUND_BANK) + 0xcu);
 		saved_pitch = get_sample_volume(sample);
 		set_sample_volume(sample, (uint16_t)(uint32_t)g_rolling_knots);
-		claim_ui_slot_801e4(ROLL_LOOP_CONTROL, 0, 1);
+		play_effect_sound(ROLL_LOOP_CONTROL, 0, 1);
 		set_sample_volume(EF_U32(EF_U32(SOUND_BANK) + 0xcu), (uint16_t)saved_pitch);
 		g_rolling_sound_on = 1;
 		return;
@@ -73,7 +73,7 @@ void update_rolling_sound(ef_addr32 unit)
 		}
 		return;
 	}
-	ui_release_matching_control(ROLL_LOOP_CONTROL);
+	end_effect_sample(ROLL_LOOP_CONTROL);
 	g_rolling_sound_on = 0;
 }
 
@@ -114,24 +114,24 @@ static void view_step_flag(uint32_t flag, uint16_t sample)
 	if (EF_U8(flag) == 1)
 		EF_U8(flag) = 2;
 	else {
-		ui_release_matching_control(sample);
+		end_effect_sample(sample);
 		EF_U8(flag) = 0;
 	}
 }
 
 /* Move sample 0x16 toward PITCH in steps of STEP; once there, play it. */
-static void view_slide_sample_16(uint16_t pitch, uint16_t step, uint8_t state)
+static void slide_seeker_tone(uint16_t pitch, uint16_t step, uint8_t state)
 {
 	ef_addr32 record;
 
-	ui_release_matching_control(SAMPLE_16);
+	end_effect_sample(SAMPLE_16);
 	record = SAMPLE_RECORD(SAMPLE_16);
 	if (get_sample_rate(record) != pitch) {
 		add_to_sample_rate(record, step);
-		claim_ui_slot_801e4(SAMPLE_16, 0, 0);
+		play_effect_sound(SAMPLE_16, 0, 0);
 		return;
 	}
-	claim_ui_slot_801e4(SAMPLE_16, 0, 0);
+	play_effect_sound(SAMPLE_16, 0, 0);
 	EF_U8(FLAG_SOUND_16) = state;
 }
 
@@ -252,14 +252,14 @@ void update_view_sound(void)
 			if (g_load_factor > 8.5) {
 				add_to_sample_volume(SAMPLE_RECORD(BURNER_SAMPLE), (uint16_t)(int32_t)
 					truncate_9d72c(g_load_factor * 3.0 + 20.0));
-				claim_ui_slot_801e4(BURNER_SAMPLE, 1, 0);
+				play_effect_sound(BURNER_SAMPLE, 1, 0);
 			}
 		} else if ((uint32_t)g_view_sound_pitch != NO_PITCH) {
 			change_sample_rate(VIEW_VOICE, get_sample_rate(record));
 			g_view_sound_pitch = NO_PITCH;
 		}
 	} else {
-		ui_release_matching_control(BURNER_SAMPLE);
+		end_effect_sample(BURNER_SAMPLE);
 		if (!fixed_sample)
 			sample = NO_SAMPLE;
 	}
@@ -278,7 +278,7 @@ void update_view_sound(void)
 			set_sample_rate(SAMPLE_RECORD(sample), (uint16_t)(uint32_t)g_view_sound_pitch);
 		}
 		end_sample(VIEW_VOICE);
-		show_menu_item_802e0(sample);
+		play_view_sample(sample);
 		EF_U32(VIEW_SAMPLE) = sample;
 		g_view_sound_throttle_sent = 0;
 		set_sample_volume(SAMPLE_RECORD(sample), (uint16_t)(int16_t)saved_level);
@@ -301,7 +301,7 @@ void update_view_sound(void)
 		if (EF_U8(FLAG_SOUND_1B) == 1 && EF_U8(VIEW_AUDIBLE) != 0)
 			EF_U8(FLAG_SOUND_1B) = 2;
 		else if (EF_U8(FLAG_SOUND_1B) == 2 || EF_U8(VIEW_AUDIBLE) == 0) {
-			ui_release_matching_control(SAMPLE_1B);
+			end_effect_sample(SAMPLE_1B);
 			EF_U8(FLAG_SOUND_1B) = 0;
 		}
 	}
@@ -312,24 +312,24 @@ void update_view_sound(void)
 		return;
 	switch (EF_U8(WANT_SOUND_16)) {
 	case 0:
-		ui_release_matching_control(SAMPLE_16);
+		end_effect_sample(SAMPLE_16);
 		set_sample_rate(SAMPLE_RECORD(SAMPLE_16), 0x5622);
 		EF_U8(FLAG_SOUND_16) = 0;
 		break;
 	case 1:
 		if (EF_U8(FLAG_SOUND_16) != 1)
-			view_slide_sample_16(0x5622, (uint16_t)-5000, 1);
+			slide_seeker_tone(0x5622, (uint16_t)-5000, 1);
 		break;
 	case 2:
 		if (EF_U8(FLAG_SOUND_16) != 2)
-			view_slide_sample_16(0xf262, 5000, 2);
+			slide_seeker_tone(0xf262, 5000, 2);
 		break;
 	}
 }
 
-/* 0x7eec4, 50 bytes. Release voice 0x16, give its sample back its rate
- * 0x5622 and clear its flags. */
-void reset_sliding_sound(void)
+/* 0x7eec4, 50 bytes. End the tone of the infrared seeker (effect 22), give
+ * it back its low pitch 0x5622 and clear its state. */
+void stop_seeker_tone(void)
 {
     ef_addr32 menu = g_effect_samples;
 
@@ -337,7 +337,7 @@ void reset_sliding_sound(void)
     EF_U8(0x001f9098u) = 0;
     if (menu != 0)
         set_sample_rate(EF_U32(menu + 0x58u), 0x5622);
-    ui_release_matching_control(0x16);
+    end_effect_sample(0x16);
 }
 
 static uint8_t contact_target_valid_7f9e4(ef_addr32 unit)
@@ -396,8 +396,9 @@ uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
     return flag ? 0x43 : 0x26;
 }
 
-/* 0x8018c, 87 bytes. */
-void show_menu_value_8018c(int16_t item, uint32_t value)
+/* 0x8018c, 87 bytes. Play effect ITEM once on a free effect channel at the
+ * volume VALUE, at most 127. */
+void play_effect_at_volume(int16_t item, uint32_t value)
 {
     uint8_t kind;
     uint32_t clamped;
@@ -408,26 +409,28 @@ void show_menu_value_8018c(int16_t item, uint32_t value)
     if (kind == 0xe)
         return;
     clamped = value < 0x7fu ? value : 0x7fu;
-    ui_dispatch_indexed_control(kind, (int32_t)item, 1, (int32_t)clamped);
+    play_effect_sample(kind, (int32_t)item, 1, (int32_t)clamped);
 }
 
-/* 0x802e0, 52 bytes. */
-void show_menu_item_802e0(int16_t item)
+/* 0x802e0, 52 bytes. Play effect ITEM for ever on channel 10, the sound of
+ * the viewed unit, at its own volume; 0x47 is none. */
+void play_view_sample(int16_t item)
 {
     if (g_sound_effects_on == 0 || item == 0x47)
         return;
-    ui_dispatch_indexed_control(0xa, (int32_t)item, 0,
+    play_effect_sample(0xa, (int32_t)item, 0,
                                 (int32_t)get_sample_volume(EF_U32(g_effect_samples + (uint32_t)((int32_t)item * 4))));
 }
 
-/* 0x80314, 62 bytes. */
-void show_menu_item_80314(void)
+/* 0x80314, 62 bytes. Play the gun (effect 15) for ever on channel 13 at the
+ * volume of the view's sound, unless it plays already. */
+void play_gun_sound(void)
 {
     if (g_sound_effects_on == 0 || g_view_sound_volume == 0)
         return;
     if ((guest_fn_d7594(0xd) & 0xffu) == 0)
         return;
-    ui_dispatch_indexed_control(0xd, 0xf, 0, (int32_t)g_view_sound_volume);
+    play_effect_sample(0xd, 0xf, 0, (int32_t)g_view_sound_volume);
 }
 
 /* 0x7f6ac, 43 bytes. True when the signed high word of dword +0x16 is at

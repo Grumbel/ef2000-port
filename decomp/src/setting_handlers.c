@@ -57,7 +57,7 @@ void allocate_effect_samples(void)
 {
     uint32_t count = g_effect_sample_total;
 
-    g_ui_control_limit = (int32_t)count;
+    g_effect_sample_limit = (int32_t)count;
     g_effect_samples = allocate_cleared(count + 1u, 4u);
     if (g_effect_samples == 0u)
         guest_callptr1_x(g_gui_error_hook, NO_EFFECT_MEMORY);
@@ -115,7 +115,7 @@ void apply_speech_setting(void)
 {
     uint8_t enabled = parse_int(ef_guest_address(g_setting_text)) != 0;
 
-    g_mode_input_enabled_b = enabled;
+    g_speech_available = enabled;
     g_options_speech_enabled = enabled;
 }
 
@@ -139,8 +139,8 @@ void apply_effects_setting(void)
     int16_t volume = 0;
 
     guest_fn_df26f_x(ef_guest_address(g_setting_text), TWO_WORDS_FORMAT, &enabled, &volume);
-    g_ui_status_flag_a = clamp_volume(volume);
-    g_mode_input_enabled_a = (uint8_t)enabled;
+    g_effects_volume = clamp_volume(volume);
+    g_effects_available = (uint8_t)enabled;
     g_options_sfx_enabled = (uint8_t)enabled;
     g_effects_detail = (uint8_t)enabled != 0 ? (int8_t)enabled : -1;
     if (g_effects_detail > 1)
@@ -154,8 +154,8 @@ void apply_music_setting(void)
     int16_t volume = 0;
 
     guest_fn_df26f_x(ef_guest_address(g_setting_text), TWO_WORDS_FORMAT, &mode, &volume);
-    g_ui_status_flag_c = (uint8_t)mode;
-    g_ui_status_flag_b = clamp_volume(volume);
+    g_music_available = (uint8_t)mode;
+    g_music_volume = clamp_volume(volume);
 }
 
 /* 0x828f8, 423 bytes. JOYSTICK: sample limit, centre and span of both
@@ -222,7 +222,7 @@ void apply_realism_setting(void)
 /* 0x82bbc, 24 bytes. JOYSCALE. */
 void apply_joyscale_setting(void)
 {
-    guest_fn_df26f_x(ef_guest_address(g_setting_text), JOYSCALE_FORMAT, &g_ui_status_scalar);
+    guest_fn_df26f_x(ef_guest_address(g_setting_text), JOYSCALE_FORMAT, &g_joystick_scale);
 }
 
 /* 0x82c34, 183 bytes. VRHELMET: 0 none, 1 the first kind, then four modes
@@ -321,13 +321,16 @@ void load_settings_39254(void)
         guest_fn_39204_w();
 }
 
-/* 0x81110, 74 bytes. Select the page handler or fall back to the default screens. */
-void select_page_handler_81110(void)
+/* 0x81110, 74 bytes. Start the sample player for speech, end all samples
+ * and, when speech is off, switch it on without the cockpit warnings.
+ * Without a player effects and speech become unavailable and the settings
+ * are written. */
+void start_speech(void)
 {
     EF_U32(0x0015bac8u) = 0x001327d8u;
     if (guest_fn_d6e58_w() != 0) {
-        g_mode_input_enabled_a = 0;
-        g_mode_input_enabled_b = 0;
+        g_effects_available = 0;
+        g_speech_available = 0;
         guest_fn_82e40_w();
         return;
     }

@@ -55,7 +55,7 @@ void draw_progress_panel_98658(uint8_t highRes)
     length = (int32_t)guest_string_length(EF_U32(0x0012dda0u));
     if (highRes == 0u) {
         draw_glyph_string_eb008(0xfu, (uint32_t)(0x140 - (length * 4 + length)) >> 1, 0xa5u, text);
-        filled = (int32_t)((uint32_t)g_transfer_percent * 0xdau) / 100;
+        filled = (int32_t)((uint32_t)g_progress_percent * 0xdau) / 100;
         put_screen_rows_eb050(0xfu, 0xa0u, 0x23u, 0x1eu, 0x0040c124u);
         g_line_request.x0 = 0xfu;
         g_line_request.color = 7u;
@@ -88,7 +88,7 @@ void draw_progress_panel_98658(uint8_t highRes)
         textX = 0u;
     } else {
         draw_glyph_string_eb008(0xfu, (uint32_t)(0x280 - (length * 4 + length)) >> 1, 0x16du, text);
-        filled = (int32_t)((uint32_t)g_transfer_percent * 0x1b6u) / 100;
+        filled = (int32_t)((uint32_t)g_progress_percent * 0x1b6u) / 100;
         put_screen_rows_eb050(0x41u, 0x168u, 0x23u, 0x1eu, 0x0040c124u);
         g_line_request.x1 = 0x64u;
         g_line_request.color = 7u;
@@ -120,8 +120,8 @@ void draw_progress_panel_98658(uint8_t highRes)
         textY = 0x175u;
         textX = 1u;
     }
-    guest_sprintf_a4342(text, 0x0018ad8cu, (uint32_t)g_transfer_percent);
-    percent = g_transfer_percent;
+    guest_sprintf_a4342(text, 0x0018ad8cu, (uint32_t)g_progress_percent);
+    percent = g_progress_percent;
     if (percent < 10)
         draw_glyph_string_eb008(0xfu, textX ? 0x4du : 0x1bu, textY, text);
     else if (percent < 100)
@@ -129,7 +129,7 @@ void draw_progress_panel_98658(uint8_t highRes)
     else
         draw_glyph_string_eb008(0xfu, textX ? 0x47u : 0x15u, textY, text);
     flip_video_page();
-    if (g_transfer_percent == 100) {
+    if (g_progress_percent == 100) {
         if (textX)
             put_screen_rows_eb050(0x41u, 0x168u, 0x1fcu, 0x1eu, 0x00408590u);
         else
@@ -148,8 +148,9 @@ void init_progress_strip(void)
     draw_iff_to_buffer_c36b4(0x001834f8u, 0, 0, 0x23, 0x1e, 0x0040c958u);
 }
 
-/* 0x985b0, 66 bytes. Store a range and start the transfer; abort when the range is negative. */
-void start_transfer_985b0(uint8_t mode, uint32_t target, uint32_t start, uint32_t end)
+/* 0x985b0, 66 bytes. Start the progress display for the values from START to
+ * END; a negative range is fatal. */
+void start_progress(uint8_t mode, uint32_t target, uint32_t start, uint32_t end)
 {
     int32_t length = (int32_t)(end - start);
 
@@ -158,7 +159,7 @@ void start_transfer_985b0(uint8_t mode, uint32_t target, uint32_t start, uint32_
     EF_U32(0x0040c118u) = (uint32_t)length;
     if (length < 0)
         ui_report_missing_record(0x0018ad5cu);
-    g_transfer_percent = 0;
+    g_progress_percent = 0;
     draw_progress_panel_98658(mode);
 }
 
@@ -182,8 +183,8 @@ void show_progress(uint8_t channel, int32_t value)
         percent = 0;
     else if (percent >= 100)
         percent = 100;
-    if (percent == g_transfer_percent)
+    if (percent == g_progress_percent)
         return;
-    g_transfer_percent = percent;
+    g_progress_percent = percent;
     draw_progress_panel_98658(channel);
 }

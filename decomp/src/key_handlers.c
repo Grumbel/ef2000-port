@@ -146,7 +146,7 @@ static void toggle_engine(ef_addr32 engine, ef_addr32 other)
     if (flight_keys_blocked() || g_autopilot_engaged != 0u)
         return;
     if (EF_U8(engine) == 0u) {
-        claim_ui_slot_801e4(0x22, 1u, 1u);
+        play_effect_sound(0x22, 1u, 1u);
         EF_U8(engine) = 1u;
         return;
     }
@@ -188,24 +188,24 @@ static void announce_summary(uint8_t away)
 /* 0x17e4c: show the tactical map page. */
 void key_tactical_map_17e4c(void)
 {
-    ui_initialize_releases();
+    pause_all_samples();
     announce_summary(1u);
     run_options_page_66e30();
     (void)step_view_transition_913dc(0xffu, 3u);
     announce_summary(0u);
     if (g_local_paused == 0u)
-        ui_finalize_releases();
+        resume_all_samples();
 }
 
 /* 0x17eb4: show the map page. */
 void key_map_page_17eb4(void)
 {
-    ui_initialize_releases();
+    pause_all_samples();
     announce_summary(1u);
     run_world_map_page();
     (void)step_view_transition_913dc(0xffu, 3u);
     announce_summary(0u);
-    ui_finalize_releases();
+    resume_all_samples();
 }
 
 enum {
@@ -238,7 +238,7 @@ void key_next_aam_17f38(void)
 
     if (lookup_filtered_indexed_object(selected_object_index()) == 0u || flight_keys_blocked())
         return;
-    reset_sliding_sound();
+    stop_seeker_tone();
     clear_aam_lock();
     select_next_weapon(1u);
     EF_U8(WEAPON_PANEL_MODE) = 0u;
@@ -375,7 +375,7 @@ void key_airbrake_18480(void)
     if (g_autopilot_engaged != 0u && g_autopilot_mode != AUTOPILOT_AUTO_LEVEL)
         return;
     g_player_airbrake_out = (uint8_t)(1u - g_player_airbrake_out);
-    claim_ui_slot_801e4(0x2d, 1u, 0u);
+    play_effect_sound(0x2d, 1u, 0u);
 }
 
 enum {
@@ -947,9 +947,9 @@ void key_pause_1987c(void)
         }
     }
     if (g_local_paused != 0u)
-        ui_initialize_releases();
+        pause_all_samples();
     else
-        ui_finalize_releases();
+        resume_all_samples();
 }
 
 /* 0x198f4: skip time to the next waypoint when it is safe. */
@@ -1122,30 +1122,31 @@ void key_chase_camera_19f48(void)
 /* 0x19fb8: toggle the control mode; reset the menu when it turns off. */
 void key_toggle_control_mode_19fb8(void)
 {
-    if (set_control_mode_a((uint8_t)(1u - sound_effects_are_on())) == 0u)
+    if (switch_sound_effects((uint8_t)(1u - sound_effects_are_on())) == 0u)
         reset_flight_sounds();
 }
 
-/* 0x19fd8: cycle the sound mode off -> effects -> effects and music. */
-void key_cycle_sound_19fd8(void)
+/* 0x19fd8. Key: step the music from off to MIDI to CD, as far as it is
+ * available. */
+void key_cycle_music(void)
 {
-    switch (g_sound_slot_mode) {
+    switch (g_music_mode) {
     case 0:
-        g_sound_slot_mode = 1u;
+        g_music_mode = 1u;
         break;
     case 1:
-        g_sound_slot_mode = 2u;
-        deselect_sound_slot();
+        g_music_mode = 2u;
+        deselect_tune();
         break;
     case 2:
-        g_sound_slot_mode = 0u;
+        g_music_mode = 0u;
         stop_cd_music();
         break;
     default:
         break;
     }
-    if (g_sound_slot_mode > g_ui_status_flag_c)
-        g_sound_slot_mode = 0u;
+    if (g_music_mode > g_music_available)
+        g_music_mode = 0u;
 }
 
 /* 0x1a02c, 0x1a034, 0x1a03c: music keys. */

@@ -3,7 +3,7 @@
 
 # Decompilation batch 125: control mode A
 
-## `set_control_mode_a` (`0x7eea0`, 25 bytes)
+## `switch_sound_effects` (`0x7eea0`, 25 bytes)
 
 Original disassembly:
 

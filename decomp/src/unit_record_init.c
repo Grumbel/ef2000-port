@@ -108,7 +108,7 @@ void init_round_record(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
         lookup_filtered_indexed_object((int16_t)g_watched_unit) == EF_U32(unit + 0x4bu) &&
         (uint16_t)kind == 1u) {
         if (EF_U8(0x001f9096u) == 0u)
-            show_menu_item_80314();
+            play_gun_sound();
         EF_U8(0x001f9096u) = 1;
     }
 }

@@ -122,8 +122,11 @@ void read_button_selection_7cf64(void)
 	EF_U8(0x001f9002u) = (uint8_t)f[2];
 }
 
-/* 0x801e4, 198 bytes. Claim a UI control slot for the object INDEX: when the feature byte 0x12b070 is set and the count (0x12b07c when FLAG, else the byte 0x12b078) is non-zero, give up if the object is already shown in one of the ten slots (0x1f9088) in an active state; otherwise take a device slot for its class (0xd70a0) and dispatch the control (0x7fbec). */
-void claim_ui_slot_801e4(int32_t index, uint32_t arg, uint32_t flag)
+/* 0x801e4, 198 bytes. Play effect INDEX, ARG times (0 = for ever), on a free
+ * effect channel. FLAG plays it at the volume of the view's sound; without
+ * it only when the view hears the cockpit (0x12b078). An effect that plays
+ * alone is not started twice. */
+void play_effect_sound(int32_t index, uint32_t arg, uint32_t flag)
 {
     uint32_t count = 0u;
     uint32_t slot;
@@ -155,7 +158,7 @@ void claim_ui_slot_801e4(int32_t index, uint32_t arg, uint32_t flag)
     if ((slot & 0xffu) == 0xeu)
         return;
     EF_U8(0x001f9088u + (slot & 0xffu)) = (uint8_t)index;
-    ui_dispatch_indexed_control(slot & 0xffu, (int16_t)index, arg & 0xffu, count);
+    play_effect_sample(slot & 0xffu, (int16_t)index, arg & 0xffu, count);
 }
 
 /* Original 0x79ff0 (420 bytes). Draw a centred ten-pixel-per-row text menu:

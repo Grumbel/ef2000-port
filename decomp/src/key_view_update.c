@@ -86,7 +86,7 @@ static void finish_key_view_step(void)
     deviation = (int16_t)(direction[1] - g_key_view_focus_angles[1]);
     if (deviation != 0 && deviation > -0x4000 && deviation < 0x4000 &&
         g_key_view_stepped_in_scene_8 != 0) {
-        show_menu_value_8018c(0x35, 0);
+        play_effect_at_volume(0x35, 0);
         g_key_view_stepped_in_scene_8 = 0;
     }
 }

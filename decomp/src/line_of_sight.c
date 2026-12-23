@@ -15,7 +15,7 @@ void scale_words_1c60c(void)
     uint32_t i;
     if ((uint16_t)guest_fn_d6694() == 0)
         return;
-    if (g_mode_input_enabled_a == 0 && g_ui_status_flag_c == 0)
+    if (g_effects_available == 0 && g_music_available == 0)
         return;
     percent = EF_S32(0x00122dc4u);
     for (i = 0; i < 6; ++i)

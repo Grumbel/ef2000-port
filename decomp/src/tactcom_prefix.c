@@ -81,27 +81,27 @@ void tactcom_after_input_8b47c(void)
 
     (void)get_global_ce08c();
 #ifdef __WATCOMC__
-    if (g_mode_input_enabled_a != 0u)
-        start_page_7feb0();
-    if (g_mode_input_enabled_b != 0u)
-        select_page_handler_81110();
+    if (g_effects_available != 0u)
+        start_sound_effects();
+    if (g_speech_available != 0u)
+        start_speech();
 
-    input_device = g_ui_status_flag_c;
+    input_device = g_music_available;
     if (input_device != 0u) {
         if (input_device == 2u)
-            select_handlers_982a0();
-        install_input_tables_97f90();
+            start_cd_music();
+        start_midi_music();
         load_music();
     }
     start_timer_service_e28e8();
     (void)find_vr_headset();
 #else
-    if (g_mode_input_enabled_a != 0u)
+    if (g_effects_available != 0u)
         guest_tactcom_unbound_service_8b47c(0x0007feb0u);
-    if (g_mode_input_enabled_b != 0u)
+    if (g_speech_available != 0u)
         guest_tactcom_unbound_service_8b47c(0x00081110u);
 
-    input_device = g_ui_status_flag_c;
+    input_device = g_music_available;
     if (input_device != 0u) {
         if (input_device == 2u)
             guest_tactcom_unbound_service_8b47c(0x000982a0u);

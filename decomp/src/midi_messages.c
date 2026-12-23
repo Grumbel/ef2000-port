@@ -13,7 +13,7 @@ void set_music_volume(uint32_t value)
 {
     if (g_midi_driver_ready != 0) {
         AIL_set_XMIDI_master_volume(g_midi_driver, value);
-        g_ui_status_flag_b = (uint8_t)value;
+        g_music_volume = (uint8_t)value;
     }
 }
 

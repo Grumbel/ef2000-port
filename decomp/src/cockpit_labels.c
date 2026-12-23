@@ -25,8 +25,8 @@ void set_warning_lamp(int32_t idx, uint32_t state)
     if (st != 9u && st != 10u)
         return;
     if (EF_U8(rec + 0x12u) != 0u)
-        claim_ui_slot_801e4(EF_U8(rec + 0x12u), 8u, 0u);
-    claim_ui_slot_801e4((st == 9u) ? 0x1f : 0x1d, 0x14u, 0u);
+        play_effect_sound(EF_U8(rec + 0x12u), 8u, 0u);
+    play_effect_sound((st == 9u) ? 0x1f : 0x1d, 0x14u, 0u);
     ev = EF_U32(rec + 0xeu);
     if (ev != 0u)
         push_event_1f878(ev);

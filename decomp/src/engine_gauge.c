@@ -158,7 +158,7 @@ static void draw_fuel_gauge_label(int32_t x, int32_t y, uint16_t colour,
     margin = EF_S16(0x001237fau);
     draw_formatted_text_mode_48bb0(COLOUR_VALUE, 1u, (int16_t)(x - margin),
                                   (int16_t)(y - margin), title);
-    format_ui_status_float(buffer, format, value);
+    sprintf_double(buffer, format, value);
     width = (int16_t)formatted_text_width_48c34(1u, buffer);
     draw_formatted_text_mode_48bb0(COLOUR_VALUE, 1u, (int16_t)(x - (width >> 1)),
                                   (int16_t)(y - 2), buffer);

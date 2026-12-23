@@ -291,11 +291,11 @@ int32_t update_screen_palette(uint32_t xIndex, uint32_t yIndex)
         mode == 0x47u) {
         slot = g_vision_fade_mode;
         if (slot == 1u) {
-            claim_ui_slot_801e4(0x41, 1u, 0u);
+            play_effect_sound(0x41, 1u, 0u);
             blend_palette_758c0((uint16_t)g_vision_fade[1], 0x001f74e0u,
                                 0x001f74e0u, 0x3fu, 0u, 0u);
         } else if (slot == 2u) {
-            claim_ui_slot_801e4(0x41, 1u, 0u);
+            play_effect_sound(0x41, 1u, 0u);
             blend_palette_758c0((uint16_t)g_vision_fade[0], 0x001f74e0u,
                                 0x001f74e0u, 0u, 0u, 0u);
         }
@@ -347,7 +347,7 @@ void stop_3d_engine(void)
     reset_quoted_strings();
     clear_arena();
     empty_stack_pool();
-    free_table_blocks_cd7a0();
+    free_texture_slots();
     guest_fn_b3fb0(0x00431ef0u, 0xff, 0xc8);
     g_shape_count = 0;
     EF_U32(0x0015f938u) = 0;

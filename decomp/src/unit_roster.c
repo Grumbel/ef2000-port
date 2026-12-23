@@ -323,8 +323,8 @@ void release_unit_link(uint32_t eax, uint32_t edx)
 		run_page_text_9e508((int16_t)EF_S16(ub + 0x20), 0x17);
 	}
 	if ((uint16_t)b == (uint16_t)g_watched_unit) {
-		claim_ui_slot_801e4(1, 1, 1);
-		ui_release_matching_control(0x2f);
+		play_effect_sound(1, 1, 1);
+		end_effect_sample(0x2f);
 		g_player_probe_out = 0;
 		run_page_text_9e508((int16_t)EF_S16(ua + 0x20), 0xe);
 		run_page_text_9e508((int16_t)EF_S16(ua + 0x20), 0x10);

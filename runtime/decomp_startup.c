@@ -498,7 +498,7 @@ void guest_fn_e93dc(uint32_t table, uint32_t flags)
 uint32_t save_parser_state_ab324(uint32_t handle, uint32_t mode)
 { (void)handle; (void)mode; stop_at_guest_boundary(0x000ab324u); return 0; }
 int16_t scan_save_slots_28224(uint8_t mode) { (void)mode; stop_at_guest_boundary(0x00028224u); return 0; }
-void select_sound_slot_98050(uint8_t slot) { (void)slot; stop_at_guest_boundary(0x00098050u); }
+void select_tune(uint8_t slot) { (void)slot; stop_at_guest_boundary(0x00098050u); }
 uint32_t guest_fn_9c2d3(uint32_t name, uint32_t mode)
 {
     (void)name; (void)mode;
@@ -1441,18 +1441,18 @@ uint8_t texture_byte_fs(uint32_t offset)
     return EF_U8(texture_window_base + offset);
 }
 
-/* Sound device helpers used by show_menu_value_8018c. */
+/* Sound device helpers used by play_effect_at_volume. */
 uint8_t guest_fn_d70a0(uint32_t value)
 {
     return (uint8_t)claim_sample_channel((uint8_t)value);
 }
 
-void ui_control_update(uint32_t arg_a, uint32_t arg_d, uint32_t arg_b, uint32_t arg_c)
+void play_sample_channel(uint32_t arg_a, uint32_t arg_d, uint32_t arg_b, uint32_t arg_c)
 {
     play_sample(arg_a, arg_d, arg_b, arg_c);
 }
 
-void ui_report_out_of_range(int32_t index)
+void report_bad_effect(int32_t index)
 {
     (void)index;
     stop_at_guest_boundary(EF_U32(0x00132a74u));
@@ -1905,18 +1905,18 @@ int32_t guest_prefix_compare(ef_addr32 a, ef_addr32 b, uint32_t length)
 }
 
 /* Call shapes of the original sprintf (0xa4342). */
-void format_ui_status_value(ef_addr32 destination, ef_addr32 format, uint32_t value)
+void sprintf_value(ef_addr32 destination, ef_addr32 format, uint32_t value)
 {
     guest_sprintf_a4342(destination, format, value);
 }
 
-void format_ui_status_pair(ef_addr32 destination, ef_addr32 format,
+void sprintf_pair(ef_addr32 destination, ef_addr32 format,
                            uint32_t first, uint32_t second)
 {
     guest_sprintf_a4342(destination, format, first, second);
 }
 
-void format_ui_status_float(ef_addr32 destination, ef_addr32 format, double value)
+void sprintf_double(ef_addr32 destination, ef_addr32 format, double value)
 {
     guest_sprintf_a4342(destination, format, value);
 }
@@ -2467,9 +2467,9 @@ void guest_fn_1048b4(uint32_t first, uint32_t last)
 
 void guest_fn_82e40_w(void) { rewrite_status_file_82e40(); }
 void guest_fn_80120_w(void) { reset_flight_sounds(); }
-void guest_fn_7fe8c_w(void) { ui_release_all_controls(); }
-void guest_fn_810d0_w(uint32_t a) { (void)set_control_mode_b((uint8_t)a); }
-void guest_fn_810f4_w(uint32_t a) { (void)set_control_mode_c((uint8_t)a); }
+void guest_fn_7fe8c_w(void) { end_all_samples(); }
+void guest_fn_810d0_w(uint32_t a) { (void)switch_speech((uint8_t)a); }
+void guest_fn_810f4_w(uint32_t a) { (void)switch_voice_warnings((uint8_t)a); }
 
 /* Both the digital driver and the timer enter 0xd6dc4, which calls
  * 0x101c54 before installing the module cleanup handler. */
@@ -2837,11 +2837,11 @@ void guest_tactcom_unbound_service_8b47c(uint32_t address)
         fatal_unexpected("TACTCOM post-input service outside main probe");
     if (x32_probe_active && x32_virtual_ail_module) {
         if (address == 0x7feb0u) {
-            start_page_7feb0();
+            start_sound_effects();
             return;
         }
         if (address == 0x81110u) {
-            select_page_handler_81110();
+            start_speech();
             return;
         }
     }
@@ -3562,7 +3562,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00019eb0u: key_follow_camera_19eb0(); break;
     case 0x00019f48u: key_chase_camera_19f48(); break;
     case 0x00019fb8u: key_toggle_control_mode_19fb8(); break;
-    case 0x00019fd8u: key_cycle_sound_19fd8(); break;
+    case 0x00019fd8u: key_cycle_music(); break;
     case 0x0001a028u: key_none_1a028(); break;
     case 0x0001a02cu: key_music_1a02c(); break;
     case 0x0001a034u: key_music_1a034(); break;

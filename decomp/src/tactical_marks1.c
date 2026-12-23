@@ -335,7 +335,7 @@ void draw_indicator_22f28(uint32_t index)
         return;
     if (EF_U8(0x001a81d8u + (uint32_t)(idx - (idx > 2 ? 5 : 0))) == 0u)
         return;
-    set_scaled_table_38750(0xedu, 0x1eu, 0xfu, 6u, 0xdu, 1u, 1u);
+    set_up_dial(0xedu, 0x1eu, 0xfu, 6u, 0xdu, 1u, 1u);
     guest_fn_387e0_x((uint16_t)g_view_pitch, (uint16_t)g_view_roll);
     px = (int32_t)EF_S16(rec + 0x127a9eu) / 4 + (int32_t)EF_S16(rec + 0x127a9au);
     py = (int32_t)EF_S16(rec + 0x127a9cu) * 3 / 8 + (int32_t)EF_S16(rec + 0x127a98u);

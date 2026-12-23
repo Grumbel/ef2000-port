@@ -17,11 +17,11 @@ int16_t g_mode_limit_second;
 int16_t g_unit_counter;
 uint32_t g_buffer_pointer_source;
 uint32_t g_buffer_pointer_copy;
-uint8_t g_mode_input_enabled_a;
-uint8_t g_mode_input_enabled_b;
+uint8_t g_effects_available;
+uint8_t g_speech_available;
 uint8_t g_sound_effects_on;
 uint8_t g_speech_on;
-uint8_t g_mode_output_c;
+uint8_t g_voice_warnings_on;
 
 void *ef_guest_memory_ptr(ef_addr32 address)
 {
@@ -83,25 +83,25 @@ static void test_control_words(void)
     assert(copy_active_buffer_pointer() == 0xfefedcba);
     assert(g_buffer_pointer_copy == 0xfefedcba);
 
-    g_mode_input_enabled_a = 0;
-    g_mode_input_enabled_b = 0;
+    g_effects_available = 0;
+    g_speech_available = 0;
     g_sound_effects_on = 31;
     g_speech_on = 32;
-    g_mode_output_c = 33;
-    assert(set_control_mode_a(255) == 0);
-    assert(set_control_mode_b(123) == 0);
-    assert(set_control_mode_c(19) == 0);
-    assert(g_sound_effects_on == 0 && g_speech_on == 0 && g_mode_output_c == 0);
+    g_voice_warnings_on = 33;
+    assert(switch_sound_effects(255) == 0);
+    assert(switch_speech(123) == 0);
+    assert(switch_voice_warnings(19) == 0);
+    assert(g_sound_effects_on == 0 && g_speech_on == 0 && g_voice_warnings_on == 0);
 
-    g_mode_input_enabled_a = 1;
-    g_mode_input_enabled_b = 2;
-    assert(set_control_mode_a(0xd3) == 0xd3);
-    assert(set_control_mode_b(0xff) == 0xff);
-    assert(set_control_mode_c(0x81) == 0x81);
-    assert(g_sound_effects_on == 0xd3 && g_speech_on == 0xff && g_mode_output_c == 0x81);
-    g_mode_input_enabled_b = 0;
-    assert(set_control_mode_b(0xe4) == 0);
-    assert(g_mode_output_c == 0x81); /* independent output latches */
+    g_effects_available = 1;
+    g_speech_available = 2;
+    assert(switch_sound_effects(0xd3) == 0xd3);
+    assert(switch_speech(0xff) == 0xff);
+    assert(switch_voice_warnings(0x81) == 0x81);
+    assert(g_sound_effects_on == 0xd3 && g_speech_on == 0xff && g_voice_warnings_on == 0x81);
+    g_speech_available = 0;
+    assert(switch_speech(0xe4) == 0);
+    assert(g_voice_warnings_on == 0x81); /* independent output latches */
 }
 
 int main(void)

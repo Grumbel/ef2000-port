@@ -38,32 +38,32 @@ static void request_quit(void)
 /* 0x19a80  size 0x138  Run the in-flight menu and act on the choice. */
 void run_flight_menu_19a80(void)
 {
-	ui_initialize_releases();
+	pause_all_samples();
 	switch (ask_flight_choice()) {
 	case CHOICE_RESUME:
-		ui_finalize_releases();
+		resume_all_samples();
 		break;
 	case CHOICE_QUIT_PROGRAM:
 		request_quit();
-		ui_release_all_controls();
+		end_all_samples();
 		stop_cd_music();
 		rewrite_settings_830b8();
 		guest_callptr1_x(g_gui_error_hook, TEXT_QUIT_PROGRAM);
 		break;
 	case CHOICE_END_MISSION:
 		set_latches_1371fc();
-		ui_release_all_controls();
+		end_all_samples();
 		request_quit();
 		g_mission_ended = 1;
 		break;
 	case CHOICE_REDO_OFF:
 		request_quit();
-		ui_release_all_controls();
+		end_all_samples();
 		EF_U32(lookup_key_a7ec4(KEY_REDO)) = 0;
 		break;
 	case CHOICE_REDO_ON:
 		request_quit();
-		ui_release_all_controls();
+		end_all_samples();
 		EF_U32(lookup_key_a7ec4(KEY_REDO)) = 1;
 		break;
 	}

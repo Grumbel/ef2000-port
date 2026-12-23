@@ -3,7 +3,7 @@
 
 # Decompilation batch 126: control mode B/C
 
-## `set_control_mode_b` (`0x810d0`, 25 bytes)
+## `switch_speech` (`0x810d0`, 25 bytes)
 
 The original saves EDX, reads the mode gate byte at `0x15bac7`, selects AL if
 the gate is nonzero and zero otherwise, clears EAX and returns the selected
@@ -17,7 +17,7 @@ The source uses a private OpenWatcom `#pragma aux` sequence for the original
 extent; the non-Watcom fallback expresses the gate and latch as typed C.
 `ef_abi.h` declares the full EAX return as `uint32_t`.
 
-## `set_control_mode_c` (`0x810f4`, 25 bytes)
+## `switch_voice_warnings` (`0x810f4`, 25 bytes)
 
 This entry uses the same gate and selection behavior, storing to `0x12b105`.
 It preserves EDX and the other GPRs and returns the selected byte in EAX.

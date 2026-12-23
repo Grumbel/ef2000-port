@@ -17,7 +17,7 @@ void refresh_serial_status_33b5c(ef_addr32 root)
 
     if (g_serial_connection_stage != g_serial_displayed_stage) {
         g_serial_displayed_stage = g_serial_connection_stage;
-        format_ui_status_value(ef_guest_address(stage), 0x00182bc0u,
+        sprintf_value(ef_guest_address(stage), 0x00182bc0u,
                               EF_U32(0x00125968u + g_serial_connection_stage * 4u));
         widget = find_widget_checked_a78bc(root, 0x00182c94u);
         show_widget_a7588(widget, ef_guest_address(stage));

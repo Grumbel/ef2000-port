@@ -61,7 +61,7 @@ void unit_damage_tick_29dd0(uint32_t ax)
             unit_event_88664(unit, 0u);
             EF_U16(unit + 0x1d8u) = (uint16_t)(EF_U16(unit + 0x1d8u) - 1u);
         } else if (g_key_scancode == 0x74u) {
-            trigger_sound_8160c(0x42u);
+            play_voice_warning(0x42u);
         }
         return;
     }

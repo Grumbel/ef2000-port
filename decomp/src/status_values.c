@@ -31,26 +31,26 @@ static void write16(ef_addr32 a, uint16_t v)
 /* 0x82720, 26 bytes. Write the "CONTROL=" line of the settings file. */
 void write_control_setting(ef_addr32 destination)
 {
-    format_ui_status_value(destination, 0x00188b24u, read8(0x001fcb30u));
+    sprintf_value(destination, 0x00188b24u, read8(0x001fcb30u));
 }
 
 /* 0x8273c, 26 bytes. Write the "MODEL=" line of the settings file. */
 void write_model_setting(ef_addr32 destination)
 {
-    format_ui_status_value(destination, 0x00188b34u, read8(0x001a5c0du));
+    sprintf_value(destination, 0x00188b34u, read8(0x001a5c0du));
 }
 
 /* 0x82758, 27 bytes. Signed high word of dword 0x12b364, format 0x188b40. */
 void write_status_high_word(ef_addr32 destination)
 {
-    format_ui_status_value(destination, 0x00188b40u,
+    sprintf_value(destination, 0x00188b40u,
                            (uint32_t)((int32_t)read32(0x0012b364u) >> 16));
 }
 
 /* 0x82774, 26 bytes. Write the "DETAIL=" line of the settings file. */
 void write_detail_setting(ef_addr32 destination)
 {
-    format_ui_status_value(destination, 0x00188b4cu, read8(0x0015b7e4u));
+    sprintf_value(destination, 0x00188b4cu, read8(0x0015b7e4u));
 }
 
 /* 0x827b4, 25 bytes. The same destination pointer is first passed to the
@@ -58,19 +58,19 @@ void write_detail_setting(ef_addr32 destination)
 void write_status_queried_value(ef_addr32 destination)
 {
     uint32_t value = guest_query_status_value(destination);
-    format_ui_status_value(destination, 0x00188b68u, value);
+    sprintf_value(destination, 0x00188b68u, value);
 }
 
 /* 0x827f4, 24 bytes. Write the "JOY_FACTOR=" line of the settings file. */
 void write_joystick_factor(ef_addr32 destination)
 {
-    format_ui_status_value(destination, 0x00188b84u, read32(0x00122dc4u));
+    sprintf_value(destination, 0x00188b84u, read32(0x00122dc4u));
 }
 
 /* 0x82bf0, 26 bytes. Write the "FULLSCREEN=" line of the settings file. */
 void write_fullscreen_setting(ef_addr32 destination)
 {
-    format_ui_status_value(destination, 0x00188c10u, read8(0x0015bdd0u));
+    sprintf_value(destination, 0x00188c10u, read8(0x0015bdd0u));
 }
 
 /* 0x845a4, 25 bytes. Word 0x12b4a6 = 2 and byte 0x1fcc43 = 1; returns AL=0

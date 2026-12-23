@@ -1288,13 +1288,13 @@ Watcom comparisons run.
 | Address | Draft | ABI and side effects | Two independent callers |
 | --- | --- | --- | --- |
 | `0x42548` | `ui_emit_selected_message` | No args, boolean at `0x1a53dc` selects constant `0x1843f0/0x1843f4`; tailcall `0xa6018` | `0xa5d8@0xa697`, `0xa6fc@0xa867` |
-| `0x7fbec` | `ui_dispatch_indexed_control` | AL code, EBX signed table index, EDX/ECX forwarded; signed limit and enable gate; `0xd7158` or error handler | `0x7fcdc@0x7fdf6`, `0x8018c@0x801d9` |
-| `0x7fe18` | `ui_initialize_releases` | Global input gate; call `0xd7490` with indices 0..13 only when latch clear | `0x19a80@0x19a81`, `0x3dd30@0x3deba` |
-| `0x7fe4c` | `ui_finalize_releases` | Two gates plus initialized latch; `0xd7530` for 0..13, then clear latch | `0x19a80@0x19aa2`, `0x3dd30@0x3decd` |
-| `0x7fe8c` | `ui_release_all_controls` | Input gate alone; `0xd74d0` for 0..13 | `0x19a80@0x19ad1`, `0x80120@0x80180` |
-| `0x802ac` | `ui_release_matching_control` | AX word compared against ten zero-extended table bytes; multiple matching release callbacks | `0x775f0@0x776c3`, `0x7eec4@0x7eeef` |
-| `0x803c4` | `ui_reset_active_panel` | Output gate, call `0xd7158` with EAX=0, EDX=1, EBX=word-address contents at `0x1f9020`, ECX=0 | `0xa8a38@0xa8b25`, `0xa8bd4@0xa8d85` |
-| `0x80400` | `ui_reset_panel_and_release` | Call `0x7fe8c` then tailcall `0xd6ffc` with EAX=address `0x1f9020` | `0xa8a38@0xa8bc5`, `0xa8bd4@0xa8f46` |
+| `0x7fbec` | `play_effect_sample` | AL code, EBX signed table index, EDX/ECX forwarded; signed limit and enable gate; `0xd7158` or error handler | `0x7fcdc@0x7fdf6`, `0x8018c@0x801d9` |
+| `0x7fe18` | `pause_all_samples` | Global input gate; call `0xd7490` with indices 0..13 only when latch clear | `0x19a80@0x19a81`, `0x3dd30@0x3deba` |
+| `0x7fe4c` | `resume_all_samples` | Two gates plus initialized latch; `0xd7530` for 0..13, then clear latch | `0x19a80@0x19aa2`, `0x3dd30@0x3decd` |
+| `0x7fe8c` | `end_all_samples` | Input gate alone; `0xd74d0` for 0..13 | `0x19a80@0x19ad1`, `0x80120@0x80180` |
+| `0x802ac` | `end_effect_sample` | AX word compared against ten zero-extended table bytes; multiple matching release callbacks | `0x775f0@0x776c3`, `0x7eec4@0x7eeef` |
+| `0x803c4` | `play_menu_animation_sample` | Output gate, call `0xd7158` with EAX=0, EDX=1, EBX=word-address contents at `0x1f9020`, ECX=0 | `0xa8a38@0xa8b25`, `0xa8bd4@0xa8d85` |
+| `0x80400` | `close_menu_animation_sounds` | Call `0x7fe8c` then tailcall `0xd6ffc` with EAX=address `0x1f9020` | `0xa8a38@0xa8bc5`, `0xa8bd4@0xa8f46` |
 
 The `0x7fbec` equality case is deliberately inert, and a negative index is
 not checked before pointer-table address calculation. These eight functions
@@ -1309,9 +1309,9 @@ host sink stubs. The host tests are *not* guest differential or splice proof.
 | `0x548a4` | `send_packet_15` | AX/DX words, BL byte, ECX dword, two stack dwords; `ret 8`; emit 18-byte `0x15` packet | `0x46254@0x4641f`, `0x572b4@0x57327` |
 | `0x55b44` | `send_packet_41` | DX/BX words, CL byte, one stack dword (low word), grid marker byte; `ret 4`; emit 9-byte `0x41` packet | `0x88664@0x886af`, `0x886d0@0x8871b` |
 | `0x56974` | `send_packet_2b` | AX/BX/DX words, word at `0x197c28`, byte at `0x197c2e`; emit 10-byte `0x2b` packet | `0x15b7c@0x15fea`, `0x16e60@0x171eb` |
-| `0x82790` | `write_ui_status_flags_a` | EAX destination, two zero-extended status bytes, format `0x188b58` via `0xa4342` | `0x82e40@0x82f99`, `0x830b8@0x8314b` |
-| `0x827d0` | `write_ui_status_flags_b` | EAX destination, reversed adjacent status bytes, format `0x188b74` via `0xa4342` | `0x82e40@0x82fdb`, `0x830b8@0x8316c` |
-| `0x82bd4` | `write_ui_status_float` | EAX destination; promote `float32` to `double`, pass format `0x188bfc` via `0xa4342` | `0x82e40@0x82f15`, `0x830b8@0x8312a` |
+| `0x82790` | `write_effects_setting` | EAX destination, two zero-extended status bytes, format `0x188b58` via `0xa4342` | `0x82e40@0x82f99`, `0x830b8@0x8314b` |
+| `0x827d0` | `write_music_setting` | EAX destination, reversed adjacent status bytes, format `0x188b74` via `0xa4342` | `0x82e40@0x82fdb`, `0x830b8@0x8316c` |
+| `0x82bd4` | `write_joystick_scale_setting` | EAX destination; promote `float32` to `double`, pass format `0x188bfc` via `0xa4342` | `0x82e40@0x82f15`, `0x830b8@0x8312a` |
 | `0x59484` | `draw_tactical_item_mode` | EAX item; global mode byte exactly 1 selects callback mode 0, all others 1 | `0x5c0cc@0x5c14e`, `0x5e21c@0x5e2d2` |
 | `0x5331c` | `refresh_tactical_indicator` | Indirect call through `0x15bab8` *before* copying byte `0x1a5c0b` to `0x127d9d` | `0x1cde8@0x1cf73`, `0x1d318@0x1d370` |
 
@@ -11241,7 +11241,7 @@ reported crashes remain unverified.
 
 ### 2026-11-16: recover sound-slot selection
 
-Recover select_sound_slot_98050 (141 original bytes) in sound_slot_select.c;
+Recover select_tune (141 original bytes) in sound_slot_select.c;
 runtime_helpers31 had no definition. ASM and caller sites 3ed7e/98266
 establish AL slot, six other registers preserved, plain RET. Existing
 caller contract unchanged. Keep original byte enable/mode gates and invalid

@@ -15,73 +15,76 @@ static uint32_t read32(const uint8_t *p)
            ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-/* 0x7fbec, 71 bytes. The limit is signed. Equality means no action;
- * negative indices go through the original unguarded table address math. */
-void ui_dispatch_indexed_control(uint8_t code, int32_t index,
+/* 0x7fbec, 71 bytes. Play effect INDEX on channel CODE, VALUE times (0 = for
+ * ever), at the volume EXTRA, when the effects are on. An index above the
+ * number of effects is reported; the number itself, the empty last effect,
+ * does nothing. The limit is signed. */
+void play_effect_sample(uint8_t code, int32_t index,
                                   int32_t value, int32_t extra)
 {
-    if (index < g_ui_control_limit) {
+    if (index < g_effect_sample_limit) {
         if (g_sound_effects_on != 0) {
             ef_addr32 slot = g_effect_samples + (uint32_t)index * 4u;
             uint32_t control = read32((const uint8_t *)ef_guest_memory_ptr(slot));
-            ui_control_update(code, (uint32_t)value, control, (uint32_t)extra);
+            play_sample_channel(code, (uint32_t)value, control, (uint32_t)extra);
         }
-    } else if (index > g_ui_control_limit) {
-        ui_report_out_of_range(index);
+    } else if (index > g_effect_sample_limit) {
+        report_bad_effect(index);
     }
 }
 
-/* 0x7fe18, 51 bytes. Initialization visits fourteen controls 0..13, once,
- * and sets the latch only when input is enabled and latch was clear. */
-void ui_initialize_releases(void)
+/* 0x7fe18, 51 bytes. Pause the 14 sample channels, unless they are paused
+ * already. */
+void pause_all_samples(void)
 {
     unsigned i;
-    if (g_mode_input_enabled_a == 0 || g_ui_control_initialized != 0) { return; }
-    for (i = 0; i < 14; ++i) { ui_control_activate(i); }
-    g_ui_control_initialized = 1;
+    if (g_effects_available == 0 || g_samples_paused != 0) { return; }
+    for (i = 0; i < 14; ++i) { stop_sample_channel(i); }
+    g_samples_paused = 1;
 }
 
-/* 0x7fe4c, 62 bytes. Deactivate only when both gates and latch are set. */
-void ui_finalize_releases(void)
+/* 0x7fe4c, 62 bytes. Let the 14 paused sample channels go on, when the
+ * effects are on. */
+void resume_all_samples(void)
 {
     unsigned i;
-    if (g_mode_input_enabled_a == 0 || g_sound_effects_on == 0 ||
-        g_ui_control_initialized == 0) { return; }
-    for (i = 0; i < 14; ++i) { ui_control_deactivate(i); }
-    g_ui_control_initialized = 0;
+    if (g_effects_available == 0 || g_sound_effects_on == 0 ||
+        g_samples_paused == 0) { return; }
+    for (i = 0; i < 14; ++i) { resume_sample_channel(i); }
+    g_samples_paused = 0;
 }
 
-/* 0x7fe8c, 34 bytes. Release callbacks run regardless of initialized
- * state; only the input enable byte gates this traversal. */
-void ui_release_all_controls(void)
+/* 0x7fe8c, 34 bytes. End the samples on all 14 channels. */
+void end_all_samples(void)
 {
     unsigned i;
-    if (g_mode_input_enabled_a == 0) { return; }
-    for (i = 0; i < 14; ++i) { ui_control_release(i); }
+    if (g_effects_available == 0) { return; }
+    for (i = 0; i < 14; ++i) { end_sample_channel(i); }
 }
 
-/* 0x802ac, 49 bytes. Compare each byte zero-extended as a WORD with CX.
- * There can be multiple matching entries, so keep scanning after a call. */
-void ui_release_matching_control(uint16_t code)
+/* 0x802ac, 49 bytes. End effect CODE on every one of the ten effect channels
+ * that plays it. */
+void end_effect_sample(uint16_t code)
 {
     unsigned i;
     if (g_sound_effects_on == 0) { return; }
     for (i = 0; i < 10; ++i) {
-        if (g_voice_kinds[i] == code) { ui_control_release(i); }
+        if (g_voice_kinds[i] == code) { end_sample_channel(i); }
     }
 }
 
-/* 0x803c4, 36 bytes. Only the original EAX/EDX/EBX/ECX tuple matters. */
-void ui_reset_active_panel(void)
+/* 0x803c4, 36 bytes. Play the sample of the menu animation once on channel
+ * 0. */
+void play_menu_animation_sample(void)
 {
-    if (g_sound_effects_on != 0) { ui_control_update(0, 1, g_ui_panel_config_ptr, 0); }
+    if (g_sound_effects_on != 0) { play_sample_channel(0, 1, g_menu_animation_sample, 0); }
 }
 
-/* 0x80400, 15 bytes. Original dispatch ends in a tail jump; keep order. */
-void ui_reset_panel_and_release(void)
+/* 0x80400, 15 bytes. End all samples and free those of the menu animation. */
+void close_menu_animation_sounds(void)
 {
-    ui_release_all_controls();
-    ui_reset_panel_memory(0x001f9020);
+    end_all_samples();
+    free_samples_of_list(0x001f9020);
 }
 
 /* 0x42548, 29 bytes. Two constant strings selected by a global byte. */
@@ -90,11 +93,11 @@ void ui_emit_selected_message(void)
     ui_show_message(g_planner_mode ? 0x001843f4u : 0x001843f0u);
 }
 
-/* 0x803e8, 21 bytes. When byte 0x15bac6 is set, poll 0xd7594(0) until it
- * returns a nonzero low byte. */
-void wait_for_event_803e8(void)
+/* 0x803e8, 21 bytes. Wait until the sample on channel 0 is done, when
+ * effects are available. */
+void wait_for_menu_animation_sample(void)
 {
-    if (g_mode_input_enabled_a != 0) {
+    if (g_effects_available != 0) {
         do {
 #ifdef EF_DECOMP_NATIVE
             native_busy_wait(); /* the DOS driver progresses on interrupts */

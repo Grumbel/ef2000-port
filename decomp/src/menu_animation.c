@@ -125,7 +125,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         memcpy_dc832(text, EF_U32(original_text + 0x14u), EF_U16(original_text + 0x12u));
         EF_U32(record + 0x13u) = text_record;
         EF_U32(text_record + 0x14u) = EF_U32(local + 4u);
-        if (g_mode_input_enabled_a != 0u)
+        if (g_effects_available != 0u)
             EF_U8(local + 0x10u) = 1u;
     }
     if (EF_U8(record + 0x11u) != 0u &&
@@ -142,7 +142,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         set_black_palette_d65e8();
     if (EF_U8(local + 0x10u) != 0u)
         open_menu_animation_sounds(0x0018d6c8u);
-    if (g_menu_animation_panel_active == 0u && EF_U8(local + 0x10u) != 0u)
+    if (g_menu_animation_sounds_open == 0u && EF_U8(local + 0x10u) != 0u)
         EF_U8(local + 0x10u) = 0u;
 
     if (initialize_data_playback_eac48(7, 0x00417250u) == 0u) {
@@ -159,7 +159,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         else
             apply_palette_d663c(0x00425c8cu);
         if (EF_U8(local + 0x10u) != 0u)
-            ui_reset_active_panel();
+            play_menu_animation_sample();
         if (EF_U8(record + 0x11u) != 0u &&
             EF_U8(EF_U32(record + 0x13u) + 0x0fu) != 0u)
             prepare_scrolling_text_a82f0(EF_U32(record + 0x13u));
@@ -179,7 +179,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
                     break;
             } while (handle_key_a7be8(EF_U8(record + 0x12u)) == 0u);
             wait_for_key_a89f0();
-            wait_for_event_803e8();
+            wait_for_menu_animation_sample();
             release_pending_handle_eae10();
             fade_menu_animation_out(record);
         } else {
@@ -204,7 +204,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         }
     }
     if (EF_U8(local + 0x10u) != 0u)
-        ui_reset_panel_and_release();
+        close_menu_animation_sounds();
     if (EF_U8(record + 0x11u) != 0u) {
         c_free(EF_U32(local));
         c_free(EF_U32(local + 8u));

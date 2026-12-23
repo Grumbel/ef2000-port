@@ -107,7 +107,7 @@ double terrain_pitch_limit_82478(int16_t unit, double depth)
             g_landing_gear_down == 0u &&
             lookup_plane_cell_7af60(0u, g_projectile_new_x, 0u, g_projectile_new_z) != 0u) {
             g_tactical_cross_visible = 1;
-            trigger_sound_8160c(CROSS_SOUND);
+            play_voice_warning(CROSS_SOUND);
         } else {
             g_tactical_cross_visible = 0;
         }

@@ -13,5 +13,5 @@ void show_word_menu_value_84dbc(uint32_t value)
      * high word through SAR 16. */
     int32_t entry = EF_S32(0x0012bc2au + (value & 0xffffu) * 2u);
 
-    show_menu_value_8018c((int16_t)(entry >> 16), 0x1fu);
+    play_effect_at_volume((int16_t)(entry >> 16), 0x1fu);
 }

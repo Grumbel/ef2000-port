@@ -309,7 +309,7 @@ void rewrite_status_file_82e40(void)
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188aa4u));
     write_detail_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ae0u));
-    write_ui_status_float(buf + guest_string_length(buf));
+    write_joystick_scale_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188aecu));
     write_status_high_word(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188aacu));
@@ -317,11 +317,11 @@ void rewrite_status_file_82e40(void)
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188a9cu));
     write_control_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ab4u));
-    write_ui_status_flags_a(buf + guest_string_length(buf));
+    write_effects_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188b00u));
     write_status_queried_value(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188abcu));
-    write_ui_status_flags_b(buf + guest_string_length(buf));
+    write_music_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188b14u));
     write_joystick_factor(buf + guest_string_length(buf));
     write_whole_file_b3d00(g_settings_file_name, buf, guest_string_length(buf));
@@ -345,10 +345,10 @@ void rewrite_settings_830b8(void)
             text[(int16_t)i] = 0;
     }
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ae0u));
-    write_ui_status_float(buf + guest_string_length(buf));
+    write_joystick_scale_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ab4u));
-    write_ui_status_flags_a(buf + guest_string_length(buf));
+    write_effects_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188abcu));
-    write_ui_status_flags_b(buf + guest_string_length(buf));
+    write_music_setting(buf + guest_string_length(buf));
     write_whole_file_b3d00(g_settings_file_name, buf, guest_string_length(buf));
 }

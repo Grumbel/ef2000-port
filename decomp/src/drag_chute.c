@@ -17,5 +17,5 @@ void fire_idle_action_1851c(void)
         return;
     g_drag_chute_open = 0;
     g_drag_chute_released = 1;
-    claim_ui_slot_801e4(4, 1, 1);
+    play_effect_sound(4, 1, 1);
 }

@@ -62,7 +62,7 @@ void restart_object_8d11c(int16_t index)
         g_target_unit_mirror = 0xffffu;
         EF_U32(obj + OBJ_TARGET) = 0;
         g_missile_warning = 0;
-        reset_sliding_sound();
+        stop_seeker_tone();
         cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
         place_unit_in_formation_7ee8(index, cell->base);
         cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));

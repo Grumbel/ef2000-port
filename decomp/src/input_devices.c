@@ -167,23 +167,25 @@ int32_t translate_key_if_1101e3(uint32_t code, uint32_t flag)
     return report_dos_error_1101e8(code);
 }
 
-/* 0x97f90, 110 bytes. Pick the table for the detected input device and install the handlers. */
-void install_input_tables_97f90(void)
+/* 0x97f90, 110 bytes. Install the MIDI driver when music is available,
+ * choose the tune records for its device, install the two music handlers and
+ * take the music mode from the settings. */
+void start_midi_music(void)
 {
     uint32_t device = 0xffffffffu;
 
     EF_U32(0x0015b964u) = 0x00130eadu;
-    if (g_ui_status_flag_c != 0)
+    if (g_music_available != 0)
         device = guest_fn_d5d18(0x0018ad04u);
     if (device != 0xffffffffu) {
         if (device == 0)
-            g_sound_slot_records = 0x0012dd10u;
+            g_tune_records = 0x0012dd10u;
         else
-            g_sound_slot_records = 0x0012dd54u;
+            g_tune_records = 0x0012dd54u;
     }
     EF_U32(0x0012dd04u) = 0x00098134u;
     EF_U32(0x0012dd08u) = 0x00098144u;
-    g_sound_slot_mode = g_ui_status_flag_c;
+    g_music_mode = g_music_available;
 }
 
 /* 0xac7f0, 97 bytes. Clamp the cursor (0x13725e, 0x137260) into the window rectangle. */

@@ -153,7 +153,7 @@
 #define g_texture_shade_page EF_U32(0x00159084u)
 #define g_texture_span_y EF_S16(0x00485feeu)
 #define g_sound_effects_on EF_U8(0x0012b070u)
-#define g_ui_control_limit EF_S32(0x0012b0b4u)
+#define g_effect_sample_limit EF_S32(0x0012b0b4u)
 #define g_effect_samples EF_U32(0x001f9078u)
 #define g_dos_extender_mode EF_U8(0x00132a5eu)
 #define g_heap_list_head EF_U32(0x0016464cu)
@@ -164,11 +164,11 @@
 #define g_arcade_mission EF_S16(0x00121e46u)
 #define g_quit_confirmation_name ((const char *)ef_guest_memory_ptr(0x00189b78u))
 #define g_quit_notice_text ((const char *)ef_guest_memory_ptr(0x00189b5cu))
-#define g_mode_input_enabled_a EF_U8(0x0015bac6u)
-#define g_ui_status_flag_a EF_U8(0x00420e10u)
-#define g_ui_status_flag_b EF_U8(0x00420a71u)
-#define g_ui_status_flag_c EF_U8(0x00420a72u)
-#define g_ui_status_scalar (*(float *)ef_guest_memory_ptr(0x0015babcu))
+#define g_effects_available EF_U8(0x0015bac6u)
+#define g_effects_volume EF_U8(0x00420e10u)
+#define g_music_volume EF_U8(0x00420a71u)
+#define g_music_available EF_U8(0x00420a72u)
+#define g_joystick_scale (*(float *)ef_guest_memory_ptr(0x0015babcu))
 #define g_flight_world_active EF_U8(0x00125847u)
 #define g_score_file_name ((uint8_t *)ef_guest_memory_ptr(0x001f8fc8u))
 #define g_default_hiscores ((ef_hiscore_entry *)ef_guest_memory_ptr(0x00121198u))
@@ -220,7 +220,7 @@
 
 #define g_watched_unit EF_S16(0x001f71cau)
 
-#define g_active_sound_slot EF_U8(0x0012dd0du)
+#define g_active_tune EF_U8(0x0012dd0du)
 
 #define g_aid_camera_object EF_U32(0x0019e551u)
 
@@ -300,7 +300,7 @@
 
 #define g_speech_on EF_U8(0x0012b104u)
 
-#define g_mode_output_c EF_U8(0x0012b105u)
+#define g_voice_warnings_on EF_U8(0x0012b105u)
 
 #define g_object_link_record_base EF_U32(0x001f8918u)
 
@@ -338,13 +338,13 @@
 
 #define g_simulation_tick_step EF_U16(0x00127d92u)
 
-#define g_sound_slot_mode EF_U8(0x00420a70u)
+#define g_music_mode EF_U8(0x00420a70u)
 
-#define g_sound_slot_selected EF_U8(0x0012dd0cu)
+#define g_tune_selected EF_U8(0x0012dd0cu)
 
 #define g_tactical_lookup_count EF_S16(0x001357b0u)
 
-#define g_ui_control_initialized EF_U8(0x001f9095u)
+#define g_samples_paused EF_U8(0x001f9095u)
 
 #define g_view_origin_x EF_U32(0x0015bdb8u)
 
@@ -1984,7 +1984,7 @@
 #define g_menu_pool_base EF_U32(0x00146e18u)
 #define g_menu_presentation_disabled EF_U8(0x001371eeu)
 #define g_mission_ended EF_U8(0x001a364du)
-#define g_mode_input_enabled_b EF_U8(0x0015bac7u)
+#define g_speech_available EF_U8(0x0015bac7u)
 #define g_optional_word_callback EF_U32(0x0041ed80u)
 #define g_parser_state_1371fb EF_U8(0x001371fbu)
 #define g_parser_state_1371ff EF_U8(0x001371ffu)

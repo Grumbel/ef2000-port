@@ -8,11 +8,11 @@
 #include <string.h>
 
 uint8_t g_local_player;
-uint8_t g_mode_input_enabled_a;
+uint8_t g_effects_available;
 uint16_t g_hit_shooter;
 uint8_t g_hit_weapon;
-uint8_t g_ui_status_flag_a, g_ui_status_flag_b, g_ui_status_flag_c;
-float g_ui_status_scalar;
+uint8_t g_effects_volume, g_music_volume, g_music_available;
+float g_joystick_scale;
 uint8_t g_tactical_display_mode;
 uint8_t g_tactical_indicator_source, g_tactical_indicator_latch;
 
@@ -32,7 +32,7 @@ void emit_command_packet(const uint8_t *bytes, uint32_t size)
     ++packet_count;
 }
 
-void format_ui_status_pair(ef_addr32 destination, ef_addr32 format,
+void sprintf_pair(ef_addr32 destination, ef_addr32 format,
                            uint32_t first, uint32_t second)
 {
     last_destination = destination;
@@ -42,7 +42,7 @@ void format_ui_status_pair(ef_addr32 destination, ef_addr32 format,
     ++format_pair_count;
 }
 
-void format_ui_status_float(ef_addr32 destination, ef_addr32 format, double value)
+void sprintf_double(ef_addr32 destination, ef_addr32 format, double value)
 {
     last_destination = destination;
     last_format = format;
@@ -93,18 +93,18 @@ static void test_packets(void)
 
 static void test_status_formatters(void)
 {
-    g_mode_input_enabled_a = 1;
-    g_ui_status_flag_a = 7;
-    write_ui_status_flags_a(0x210000);
+    g_effects_available = 1;
+    g_effects_volume = 7;
+    write_effects_setting(0x210000);
     assert(last_destination == 0x210000 && last_format == 0x188b58);
     assert(last_first == 1 && last_second == 7);
-    g_ui_status_flag_c = 2;
-    g_ui_status_flag_b = 9;
-    write_ui_status_flags_b(0x210080);
+    g_music_available = 2;
+    g_music_volume = 9;
+    write_music_setting(0x210080);
     assert(last_destination == 0x210080 && last_format == 0x188b74);
     assert(last_first == 2 && last_second == 9 && format_pair_count == 2);
-    g_ui_status_scalar = 1.25f;
-    write_ui_status_float(0x210100);
+    g_joystick_scale = 1.25f;
+    write_joystick_scale_setting(0x210100);
     assert(last_destination == 0x210100 && last_format == 0x188bfc);
     assert(last_scalar == 1.25 && format_float_count == 1);
 }

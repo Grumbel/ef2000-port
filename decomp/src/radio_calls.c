@@ -208,7 +208,7 @@ void draw_entry_list_78848(void)
         uint8_t id = g_radio_menu_items[i];
         if (id == 0xff)
             break;
-        format_ui_status_pair(ef_guest_address(buf), ef_guest_address(g_radio_item_format),
+        sprintf_pair(ef_guest_address(buf), ef_guest_address(g_radio_item_format),
                               (i + 1) % 10, g_radio_phrases[id].text);
         g_tactical_text_shadow = 1;
         draw_shadowed_text_48c90(g_radio_menu_cursor == i ? 12 : 15, 10,

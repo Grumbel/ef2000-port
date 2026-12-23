@@ -120,8 +120,8 @@ void trigger_linked_event_77534(uint32_t id)
         run_page_text_9e508((int32_t)EF_U32(unit + 0x1eu) >> 16, 0x16);
     if ((uint16_t)id != (uint16_t)g_watched_unit)
         return;
-    claim_ui_slot_801e4(1, 1, 1);
-    claim_ui_slot_801e4(0x2f, 0, 1);
+    play_effect_sound(1, 1, 1);
+    play_effect_sound(0x2f, 0, 1);
     if (EF_U8(unit + 0x18bu) == 0)
         run_page_text_9e508((int32_t)EF_U32(linked + 0x1eu) >> 16, 0x0d);
     else if (EF_U8(unit + 0x18bu) == 1)

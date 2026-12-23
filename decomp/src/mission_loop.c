@@ -275,12 +275,12 @@ void mission_loop_3dd30(void)
 	restore_page_relation_hook();
 	g_flight_finished = 0;
 	if (sound_effects_are_on() != 0)
-		start_page_7feb0();
-	set_control_mode_a(0);
-	set_control_mode_b(0);
+		start_sound_effects();
+	switch_sound_effects(0);
+	switch_speech(0);
 	if (g_options_speech_enabled) {
-		set_control_mode_b(1);
-		set_control_mode_c(0);
+		switch_speech(1);
+		switch_voice_warnings(0);
 	}
 	set_runtime_phase_five();
 	guest_fn_52f38_x();
@@ -312,14 +312,14 @@ void mission_loop_3dd30(void)
 			for (i = 0; i < g_dialog_active_index_count; i++)
 				g_frame_paused |= PLAYER_PAUSED(i);
 			if (g_frame_paused) {
-				ui_initialize_releases();
+				pause_all_samples();
 				releases = 1;
 			} else if ((uint16_t)releases != 0) {
-				ui_finalize_releases();
+				resume_all_samples();
 				releases = 0;
 			}
 		} else if (g_frame_paused) {
-			ui_initialize_releases();
+			pause_all_samples();
 		}
 		if (!g_frame_paused) {
 			run_entry_chain_a0060();
@@ -327,10 +327,10 @@ void mission_loop_3dd30(void)
 		}
 		if (g_control_delay != 0 && --g_control_delay == 0) {
 			if (g_options_sfx_enabled)
-				set_control_mode_a(1);
+				switch_sound_effects(1);
 			if (g_options_speech_enabled) {
-				set_control_mode_c(1);
-				set_control_mode_b(1);
+				switch_voice_warnings(1);
+				switch_speech(1);
 			}
 		}
 		if (!g_frame_paused) {

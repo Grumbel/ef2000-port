@@ -95,7 +95,7 @@ void update_warning_lamps(ef_addr32 previous_unit)
 
     if (!(g_fuel_remaining >= g_warning_value_minimum) && g_low_value_warning_latched == 0u) {
         set_warning_lamp(11, 10);
-        trigger_sound_8160c(56);
+        play_voice_warning(56);
         g_low_value_warning_latched = 1;
     } else {
         set_warning_lamp(11, 2);
@@ -104,7 +104,7 @@ void update_warning_lamps(ef_addr32 previous_unit)
     if (EF_U8(watched + 0x192u) != 0u || EF_U8(watched + 0x193u) != 0u)
         EF_U8(watched + 0x192u) = 50;
     if ((EF_U8(watched + 0x24u) & 2u) != 0u && g_unit_warning_latched == 0u) {
-        trigger_sound_8160c(63);
+        play_voice_warning(63);
         g_unit_warning_latched = 1;
     }
 
@@ -145,7 +145,7 @@ void update_warning_lamps(ef_addr32 previous_unit)
         /* Entries without a signal keep the previous cue, and the original
          * compares the whole state word before writing its low byte. */
         if (read_event_slot_byte(lamp->slot) != state)
-            trigger_sound_8160c((uint16_t)cue);
+            play_voice_warning((uint16_t)cue);
         set_warning_lamp(lamp->slot, (uint8_t)state);
     }
 

@@ -29,7 +29,7 @@ static int32_t gameport_cursor_motion(uint32_t average, int16_t center, int16_t 
     if (position > 1.0)
         position = 1.0;
     magnitude = position < 0.0 ? -position : position;
-    return truncate_cursor_motion(position * magnitude * g_ui_status_scalar);
+    return truncate_cursor_motion(position * magnitude * g_joystick_scale);
 }
 
 static int32_t limit_cursor_motion(int32_t motion)

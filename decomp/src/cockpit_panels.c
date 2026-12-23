@@ -27,7 +27,7 @@ static void draw_instrument_row(void)
 {
     int32_t climb;
 
-    set_scaled_table_38750(0xdau, 0x17u, 0x17u, 0x66u, 0xb4u, 0xfu, 0u);
+    set_up_dial(0xdau, 0x17u, 0x17u, 0x66u, 0xb4u, 0xfu, 0u);
     draw_dial_387e0((uint16_t)g_view_pitch, (uint16_t)g_view_roll);
     draw_compass_38ce4(g_view_heading, EF_S16(DISPLAY_FLICKER + 6u));
     climb = (int32_t)truncate_9d72c(g_tactical_climb_rate * *(double *)ef_guest_memory_ptr(CLIMB_SCALE));

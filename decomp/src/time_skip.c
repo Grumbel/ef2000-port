@@ -84,7 +84,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 	store_runtime_control_word(CONTROL_SKIP);
 	draw_iff_to_buffer_c36b4(SKIP_PICTURE, 0x27u, 0u, 0x23u, 0x1eu, SKIP_PICTURE_DEST);
 	if (skips_to_start() && start != target)
-		start_transfer_985b0(g_tactical_display_mode, MSG_SKIP_TO_START, (uint32_t)start, (uint32_t)target);
+		start_progress(g_tactical_display_mode, MSG_SKIP_TO_START, (uint32_t)start, (uint32_t)target);
 	flush_pending_bytes_a3f30();
 
 	while (limit > elapsed && stop == 0u) {

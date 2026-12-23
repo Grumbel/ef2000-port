@@ -60,26 +60,26 @@ void send_packet_2b(int16_t ax, int16_t dx, int16_t bx)
     emit_command_packet(bytes, sizeof(bytes));
 }
 
-/* 0x82790, 35 bytes. a4342 is a cdecl formatter: stack arguments are
- * destination, format pointer, then input flag B followed by flag A. */
-void write_ui_status_flags_a(ef_addr32 destination)
+/* 0x82790, 35 bytes. Write the "SOUNDFX=" line of the settings file: on or
+ * off and the volume. */
+void write_effects_setting(ef_addr32 destination)
 {
-    format_ui_status_pair(destination, 0x00188b58,
-                          g_mode_input_enabled_a, g_ui_status_flag_a);
+    sprintf_pair(destination, 0x00188b58,
+                          g_effects_available, g_effects_volume);
 }
 
-/* 0x827d0, 35 bytes. Same format interface with two other global flags. */
-void write_ui_status_flags_b(ef_addr32 destination)
+/* 0x827d0, 35 bytes. Write the "MUSIC=" line of the settings file: the
+ * highest mode and the volume. */
+void write_music_setting(ef_addr32 destination)
 {
-    format_ui_status_pair(destination, 0x00188b74,
-                          g_ui_status_flag_c, g_ui_status_flag_b);
+    sprintf_pair(destination, 0x00188b74,
+                          g_music_available, g_music_volume);
 }
 
-/* 0x82bd4, 27 bytes. The source is float32, promoted by FLD/FSTP to a
- * double before passing through the guest formatting function. */
-void write_ui_status_float(ef_addr32 destination)
+/* 0x82bd4, 27 bytes. Write the "JOYSCALE=" line of the settings file. */
+void write_joystick_scale_setting(ef_addr32 destination)
 {
-    format_ui_status_float(destination, 0x00188bfc, (double)g_ui_status_scalar);
+    sprintf_double(destination, 0x00188bfc, (double)g_joystick_scale);
 }
 
 /* 0x59484, 30 bytes. Mode byte 1 maps to 0; all others map to 1.

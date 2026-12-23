@@ -446,7 +446,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00019eb0	152	key_follow_camera_19eb0	key_handlers	compiles	game	confirmed	decomp/tests/0x00019eb0.json	F2 wide-angle tracking view.
 0x00019f48	111	key_chase_camera_19f48	key_handlers	compiles	game	confirmed		Chase camera looking backwards.
 0x00019fb8	31	key_toggle_control_mode_19fb8	key_handlers	compiles	game	confirmed		Toggle the control mode; reset the menu when it turns off.
-0x00019fd8	81	key_cycle_sound_19fd8	key_handlers	compiles	game	confirmed		Cycle the sound mode off -> effects -> effects and music.
+0x00019fd8	81	key_cycle_music	key_handlers	compiles	game	confirmed		Key: step the music from off to MIDI to CD, as far as it is available.
 0x0001a02c	5	key_music_1a02c	key_handlers	compiles	game	confirmed		Music keys.
 0x0001a034	5	key_music_1a034	key_handlers	compiles	game	confirmed		Music keys.
 0x0001a03c	5	key_music_1a03c	key_handlers	compiles	game	confirmed		Music keys.
@@ -846,7 +846,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00038658	26	resolve_link_pointer	link_resolution	verified	game	confirmed	decomp/tests/0x00038658.json	docs/compiler-abi.md; AX signed table index and EDX candidate pointer; prefer candidate +0x15 alternate else fixed four-byte table; 10 isolated + 1 captured call and repeated menu/setup/cockpit replay pass with 16 cockpit hits
 0x00038674	97	count_live_38674	flight_commands	compiles	game	confirmed	decomp/tests/0x00038674.json	docs/compiler-abi.md; Number of live, non-flagged objects in the ten word slots of entry index.; callers 15b7c@15c97,15b7c@15cc4,15b7c@15da6; guest pending
 0x000386f8	80	node_position_386f8	list_lookup	compiles	game	confirmed	decomp/tests/0x000386f8.json	docs/compiler-abi.md; Position of the entry's node in its list.; callers d290@d4ca; guest pending
-0x00038750	144	set_scaled_table_38750	dial_gauge	compiles	game	confirmed	decomp/tests/0x00038750.json	docs/compiler-abi.md; Store a scaled set of 18 percentages, or mark the slot unused.; callers 22f28@22f8d; guest pending
+0x00038750	144	set_up_dial	dial_gauge	compiles	game	confirmed	decomp/tests/0x00038750.json	docs/compiler-abi.md; Set the dial's place, radius, two colours, texture slot and shape and scale the 18 points of its fan.; callers 22f28@22f8d; guest pending
 0x000387e0	1030	draw_dial_387e0	dial_gauge	compiles	game	confirmed	decomp/tests/0x000387e0.json	Dial gauge: clears the square around 0x125ac6/8 (radius 0x125aca), then a rotated fan of 0x1a1510 points (y scaled by the folded angle) or a bar, as 0xc4d43 polygon streams; colours swap when the angle exceeds 0x4000; the "carry chain" is the signed /16384 sbb idiom; dial_gauge.c
 0x00038be8	251	draw_framed_panel_38be8	status_overlay	compiles	game	confirmed	decomp/tests/0x00038be8.json	docs/compiler-abi.md; Draw the framed text panel for slot ID (AX, signed), vertical position Y (EDX) and X (EBX): fetch the panel image of the; callers 22f28@2300f; guest pending
 0x00038ce4	957	draw_compass_38ce4	cockpit_compass	compiles	game	confirmed		Cockpit compass on text slot 15: tape and heading needles from the 0x141e08 sine table, heading printed in degrees (/0xb6)
@@ -1459,7 +1459,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00067a10	84	options_music_state_67a10	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the off/CD/MIDI music button, or all unavailable without music.; callers 678fc@6793a
 0x00067a64	57	options_sfx_state_67a64	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the sound effect on/off buttons, or both unavailable.; callers 678fc@67917
 0x00067aa0	55	options_cd_state_67aa0	options_page	compiles	game	confirmed		docs/compiler-abi.md; CD next/previous buttons are available only in CD music mode.; callers 678fc@6793f
-0x00067ad8	57	options_speech_state_67ad8	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the speech on/off buttons, or both unavailable.; callers 678fc@6792b
+0x00067ad8	57	options_speech_state	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the speech on/off buttons, or both unavailable.; callers 678fc@6792b
 0x00067b14	51	options_detail_state_67b14	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the world detail button for the detail byte 0x15b7e4.; callers 678fc@67953
 0x00067b48	21	options_g_effects_state_67b48	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the g-effects on/off button.; callers 678fc@67962
 0x00067b60	21	options_gear_damage_state_67b60	options_page	compiles	game	confirmed		docs/compiler-abi.md; Mark the gear damage on/off button.; callers 678fc@67971
@@ -1769,9 +1769,9 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0007e8c0	1035	skip_time_7e8c0	time_skip	compiles	game	confirmed	decomp/tests/0x0007e8c0.json	Time skip loop; the x87 code adds the step to the elapsed seconds and converts it to clock ticks
 0x0007eccc	216	wait_target_count_7eccc	network_ready	compiles	game	confirmed	decomp/tests/0x0007eccc.json	docs/compiler-abi.md; Wait until the counter at 0x127da4 reaches the target at 0x12583a.; callers 8bb50@8bc0b; guest pending
 0x0007eda4	246	draw_roster_list_7eda4	unit_roster	compiles	game	confirmed	decomp/tests/0x0007eda4.json	docs/compiler-abi.md; Draw the roster list centred on the 320x200 screen (after 0xdc2c0, before 0xdc250): for each of the byte 0x12583a entrie; callers 7eccc@7ed55; guest pending
-0x0007eea0	25	set_control_mode_a	runtime_control	verified	game	confirmed	decomp/tests/0x0007eea0.json	OpenWatcom OMF matches original; 37 isolated + 2 captured calls and repeated menu/setup/cockpit replay pass; one cockpit hit
+0x0007eea0	25	switch_sound_effects	runtime_control	verified	game	confirmed	decomp/tests/0x0007eea0.json	OpenWatcom OMF matches original; 37 isolated + 2 captured calls and repeated menu/setup/cockpit replay pass; one cockpit hit
 0x0007eebc	8	sound_effects_are_on	sound_banks	compiles	game	confirmed	decomp/tests/0x0007eebc.json	docs/compiler-abi.md; Whether the sound effects are switched on.; callers 3dd30@3dd88; guest pending
-0x0007eec4	50	reset_sliding_sound	rolling_sound	compiles	game	confirmed	decomp/tests/0x0007eec4.json	docs/compiler-abi.md; Release voice 0x16, give its sample back its rate 0x5622 and clear its flags.; callers 17f10@17f85,8d11c@8d218; guest pending
+0x0007eec4	50	stop_seeker_tone	rolling_sound	compiles	game	confirmed	decomp/tests/0x0007eec4.json	docs/compiler-abi.md; End the tone of the infrared seeker (effect 22), give it back its low pitch 0x5622 and clear its state.; callers 17f10@17f85,8d11c@8d218; guest pending
 0x0007ef14	1944	update_view_sound	rolling_sound	compiles	game	confirmed	decomp/tests/0x0007ef14.json	View sound source: viewed unit/object by view mode, sample and distance volume, player throttle pitch and afterburner boost, voice 10/13 updates and the one-shot sample flags.
 0x0007f6ac	43	record_mismatches_marker	rolling_sound	compiles	game	confirmed	decomp/tests/0x0007f6ac.json	docs/compiler-abi.md; 0 when high word +0x16 > 7 or word +0x18 equals marker; callers 7f6d8@7f744; guest pending
 0x0007f6d8	260	camera_distance_sq_7f6d8	positional_sound	compiles	game	confirmed	decomp/tests/0x0007f6d8.json	docs/compiler-abi.md; Squared distance from the camera (words 0x21444c, 0x214448, 0x214450) to the position at REC (three 8.8-ish coordinates,; callers 7ef14@7eff4,7ef14@7f035,7ef14@7f0a3; guest pending
@@ -1779,29 +1779,29 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0007f850	401	update_rolling_sound	rolling_sound	spliced	game	confirmed	decomp/tests/0x0007f850.json	Ground rolling sound: floored knots, start cue, loop claim and voice pitch updates; differential with stubbed callees.
 0x0007f9e4	440	select_contact_icon_7f9e4	rolling_sound	compiles	game	confirmed	decomp/tests/0x0007f9e4.json	docs/compiler-abi.md; Pick the icon code for a unit record (0x47 for none).; callers 7ef14@7efeb,7ef14@7f02c,7ef14@7f09a; guest pending
 0x0007fb9c	77	object_glyph_7fb9c	unit_flags	compiles	game	confirmed	decomp/tests/0x0007fb9c.json	docs/compiler-abi.md; Character code for an object.; callers 7ef14@7f0f5,7ef14@7f122,7ef14@7f1b0; guest pending
-0x0007fbec	71	ui_dispatch_indexed_control	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fbec.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
+0x0007fbec	71	play_effect_sample	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fbec.json	docs/compiler-abi.md; Play effect INDEX on channel CODE, VALUE times (0 = for ever), at the volume EXTRA, when the effects are on.
 0x0007fc34	166	sample_volume_at_distance	positional_sound	compiles	game	confirmed	decomp/tests/0x0007fc34.json	docs/compiler-abi.md; Volume of effect sample INDEX at the squared distance SCALE: it falls off linearly and is 0 beyond the range of the sample, a range of 1 or less or a distance of 0 gives the full volume.; callers 7ef14@7f21a,7fcdc@7fd79; guest pending
 0x0007fcdc	313	start_positional_sound_7fcdc	positional_sound	compiles	game	confirmed	decomp/tests/0x0007fcdc.json	docs/compiler-abi.md; Starts positional sound effect INDEX if the source is * audible. ORIGINAL BUG: the source position pointer is whatever E; callers 74970@74b35; guest pending
-0x0007fe18	51	ui_initialize_releases	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fe18.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
-0x0007fe4c	62	ui_finalize_releases	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fe4c.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
-0x0007fe8c	34	ui_release_all_controls	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fe8c.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
-0x0007feb0	69	start_page_7feb0	sound_banks	compiles	game	confirmed	decomp/tests/0x0007feb0.json	docs/compiler-abi.md; Start the page, or fall back to the default control mode.; callers 3dd30@3dd91,8b39c@8b48f; guest pending
+0x0007fe18	51	pause_all_samples	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fe18.json	docs/compiler-abi.md; Pause the 14 sample channels, unless they are paused already.
+0x0007fe4c	62	resume_all_samples	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fe4c.json	docs/compiler-abi.md; Let the 14 paused sample channels go on, when the effects are on.
+0x0007fe8c	34	end_all_samples	ui_dispatch	compiles	game	confirmed	decomp/tests/0x0007fe8c.json	docs/compiler-abi.md; End the samples on all 14 channels.
+0x0007feb0	69	start_sound_effects	sound_banks	compiles	game	confirmed	decomp/tests/0x0007feb0.json	docs/compiler-abi.md; Start the sample player and switch the effects on.; callers 3dd30@3dd91,8b39c@8b48f; guest pending
 0x0007ff0c	84	append_effect_sample	positional_sound	compiles	game	confirmed	decomp/tests/0x0007ff0c.json	docs/compiler-abi.md; (ret 12) Create a sample record from the arguments (0xd7764) and append it to the effect samples at 0x1f9078 (count 0x12b090, capacity 0x12b0b4), reports an error through 0x132a74 when full.; callers none direct; guest pending
 0x0007ff60	96	allocate_effect_samples	setting_handlers	compiles	game	confirmed	decomp/tests/0x0007ff60.json	SfxNum line: allocate the effect table.
 0x0007ffc0	152	add_effect_sample	setting_handlers	compiles	game	confirmed	decomp/tests/0x0007ffc0.json	SfxType line: name and six numbers.
 0x00080058	192	load_effect_samples	sound_banks	compiles	game	confirmed	decomp/tests/0x00080058.json	docs/compiler-abi.md; Load the effect samples listed in samples\sfxlist.txt, once, and register their release hook.; callers 3ea0c@3ed58; guest pending
 0x00080120	105	reset_flight_sounds	unit_flags	compiles	game	confirmed	decomp/tests/0x00080120.json	docs/compiler-abi.md; Reset the warnings and the rolling sound and release all voices.; callers 3dd30@3e881,3ea0c@3eed4,7feb0@7feee; guest pending
-0x0008018c	87	show_menu_value_8018c	rolling_sound	compiles	game	confirmed	decomp/tests/0x0008018c.json	docs/compiler-abi.md; ; callers 3122c@314fe,94d08@94f51; guest pending
-0x000801e4	198	claim_ui_slot_801e4	menu_widgets	compiles	game	confirmed	decomp/tests/0x000801e4.json	docs/compiler-abi.md; Claim a UI control slot for the object INDEX: when the feature byte 0x12b070 is set and the count (0x12b07c when FLAG, e; callers 14c5c@14ce6,14c5c@14d11,1851c@18574; guest pending
-0x000802ac	49	ui_release_matching_control	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000802ac.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
-0x000802e0	52	show_menu_item_802e0	rolling_sound	compiles	game	confirmed	decomp/tests/0x000802e0.json	docs/compiler-abi.md; ; callers 7ef14@7f445; guest pending
-0x00080314	62	show_menu_item_80314	rolling_sound	compiles	game	confirmed	decomp/tests/0x00080314.json	docs/compiler-abi.md; ; callers 87a20@87d40; guest pending
+0x0008018c	87	play_effect_at_volume	rolling_sound	compiles	game	confirmed	decomp/tests/0x0008018c.json	docs/compiler-abi.md; ; callers 3122c@314fe,94d08@94f51; guest pending
+0x000801e4	198	play_effect_sound	menu_widgets	compiles	game	confirmed	decomp/tests/0x000801e4.json	docs/compiler-abi.md; Play effect INDEX, ARG times (0 = for ever), on a free effect channel.; callers 14c5c@14ce6,14c5c@14d11,1851c@18574; guest pending
+0x000802ac	49	end_effect_sample	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000802ac.json	docs/compiler-abi.md; End effect CODE on every one of the ten effect channels that plays it.
+0x000802e0	52	play_view_sample	rolling_sound	compiles	game	confirmed	decomp/tests/0x000802e0.json	docs/compiler-abi.md; ; callers 7ef14@7f445; guest pending
+0x00080314	62	play_gun_sound	rolling_sound	compiles	game	confirmed	decomp/tests/0x00080314.json	docs/compiler-abi.md; ; callers 87a20@87d40; guest pending
 0x00080354	16	sfx_volume_80354	options_page	compiles	game	confirmed		docs/compiler-abi.md; Sound effect volume while sound effects are enabled.; callers 670f0@670fe,67304@67519,67990@679b0
 0x00080364	14	set_sfx_volume_80364	options_page	compiles	game	confirmed		docs/compiler-abi.md; Set the sound effect volume while sound effects are enabled.; callers 67db8@67e58
 0x00080374	80	open_menu_animation_sounds	positional_sound	compiles	game	confirmed	decomp/tests/0x00080374.json	docs/compiler-abi.md; Create the two samples of the menu animation, the first from SAMPLE_NAME (EAX), start them and mark the animation as open.; callers a8bd4@a8d03; guest pending
-0x000803c4	36	ui_reset_active_panel	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000803c4.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
-0x000803e8	21	wait_for_event_803e8	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000803e8.json	docs/compiler-abi.md; poll 0xd7594(0) until nonzero low byte when byte 0x15bac6; callers a8bd4@a8e5c; guest pending
-0x00080400	15	ui_reset_panel_and_release	ui_dispatch	compiles	game	confirmed	decomp/tests/0x00080400.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
+0x000803c4	36	play_menu_animation_sample	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000803c4.json	docs/compiler-abi.md; Play the sample of the menu animation once on channel 0.
+0x000803e8	21	wait_for_menu_animation_sample	ui_dispatch	compiles	game	confirmed	decomp/tests/0x000803e8.json	docs/compiler-abi.md; Wait until the sample on channel 0 is done, when effects are available.; callers a8bd4@a8e5c; guest pending
+0x00080400	15	close_menu_animation_sounds	ui_dispatch	compiles	game	confirmed	decomp/tests/0x00080400.json	docs/compiler-abi.md; End all samples and free those of the menu animation.
 0x00080410	344	project_trail_pair_80410	effect_trails	compiles	game	confirmed	decomp/tests/0x00080410.json	Recovered from the untracked gap; Clip and project the view positions of two effect records to screen coordinates; 1 when on screen
 0x00080568	545	draw_trail_segment_80568	effect_trails	compiles	game	confirmed	decomp/tests/0x00080568.json	Recovered from the untracked gap; Draw the speckled ribbon between two projected effect records through the 0x420950 pixel callback
 0x0008078c	557	draw_effect_trails_8078c	effect_trails	compiles	game	confirmed	decomp/tests/0x0008078c.json	Recovered from the untracked gap; Shape-stream part handler (installed at 0x158f70): latch view positions of a page's effect records and draw ribbons to band neighbours
@@ -1816,10 +1816,10 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00080d8c	107	init_smoke_trail_pool	init_tables1	compiles	game	confirmed	decomp/tests/0x00080d8c.json	docs/compiler-abi.md; Take the pool of 200 14-byte records from the arena, load the page TEXT for each and prepare the 256 trail entries.; callers db0b4@db0f9; guest pending
 0x00080df8	58	drop_oldest_placed_page	placed_pages	compiles	game	confirmed	decomp/tests/0x00080df8.json	Forget the oldest placed page.
 0x00080ec4	195	draw_placed_pages	placed_pages	compiles	game	confirmed	decomp/tests/0x00080ec4.json	Draw the pages placed in the world.
-0x000810d0	25	set_control_mode_b	runtime_control	verified	game	confirmed	decomp/tests/0x000810d0.json	docs/compiler-abi.md; AL gate at 0x15bac7; selected zero or AL stored 0x12b104, returned zero-extended EAX; verified in batch 126
+0x000810d0	25	switch_speech	runtime_control	verified	game	confirmed	decomp/tests/0x000810d0.json	docs/compiler-abi.md; AL gate at 0x15bac7; selected zero or AL stored 0x12b104, returned zero-extended EAX; verified in batch 126
 0x000810ec	8	speech_is_on	sound_banks	compiles	game	confirmed	decomp/tests/0x000810ec.json	docs/compiler-abi.md; Whether speech is switched on.; callers 827b4@827b7; guest pending
-0x000810f4	25	set_control_mode_c	runtime_control	verified	game	confirmed	decomp/tests/0x000810f4.json	docs/compiler-abi.md; AL gate at 0x15bac7; selected zero or AL stored 0x12b105, returned zero-extended EAX; verified in batch 126 sound-DMA cockpit replay
-0x00081110	74	select_page_handler_81110	setting_handlers	compiles	game	confirmed	decomp/tests/0x00081110.json	docs/compiler-abi.md; Select the page handler or fall back to the default screens.; callers 8b39c@8b49d; guest pending
+0x000810f4	25	switch_voice_warnings	runtime_control	verified	game	confirmed	decomp/tests/0x000810f4.json	docs/compiler-abi.md; AL gate at 0x15bac7; selected zero or AL stored 0x12b105, returned zero-extended EAX; verified in batch 126 sound-DMA cockpit replay
+0x00081110	74	start_speech	setting_handlers	compiles	game	confirmed	decomp/tests/0x00081110.json	docs/compiler-abi.md; Start the sample player for speech, end all samples and, when speech is off, switch it on without the cockpit warnings.; callers 8b39c@8b49d; guest pending
 0x00081170	96	allocate_speech_samples	setting_handlers	compiles	game	confirmed	decomp/tests/0x00081170.json	Speech list: allocate the table.
 0x000811d0	95	add_speech_sample	setting_handlers	compiles	game	confirmed	decomp/tests/0x000811d0.json	Speech list: add a sample.
 0x00081230	214	load_speech_samples	sound_banks	compiles	game	confirmed	decomp/tests/0x00081230.json	docs/compiler-abi.md; Load the speech samples listed in samples\speechls.txt, once, create their voice and register their release hook.; callers 3ea0c@3ed46; guest pending
@@ -1829,7 +1829,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00081448	361	play_queued_speech_81448	unit_flags	compiles	game	confirmed	decomp/tests/0x00081448.json	Combine queued speech samples and start playback; isolated guest differential.
 0x000815b4	64	find_entry_815b4	sound_banks	compiles	game	confirmed	decomp/tests/0x000815b4.json	docs/compiler-abi.md; Find the 8-byte entry whose two words match those at pointer.; callers 8748@878a; guest pending
 0x000815f4	22	play_voice_if_enabled_815f4	sound_banks	compiles	game	confirmed	decomp/tests/0x000815f4.json	When speech is enabled, forward channel, sample and length to the voice driver.
-0x0008160c	111	trigger_sound_8160c	unit_flags	compiles	game	confirmed	decomp/tests/0x0008160c.json	docs/compiler-abi.md; ; callers 29b14@29bc5,29dd0@29e26,589c0@58a9b; guest pending
+0x0008160c	111	play_voice_warning	unit_flags	compiles	game	confirmed	decomp/tests/0x0008160c.json	docs/compiler-abi.md; ; callers 29b14@29bc5,29dd0@29e26,589c0@58a9b; guest pending
 0x00081680	273	flash_random_lightning	effect_entries	compiles	game	confirmed	decomp/tests/0x00081680.json	docs/compiler-abi.md; Every few animation steps draw a lightning sprite at a pseudo-random bearing from the player and flash the palette.; callers 817a8@8184c; guest pending
 0x00081794	17	load_lightning_shape	status_values	compiles	game	confirmed	decomp/tests/0x00081794.json	docs/compiler-abi.md; Load the shape "lightnin.3".; guest pending
 0x000817a8	188	draw_sun_or_lightning	scene_camera	compiles	game	confirmed	decomp/tests/0x000817a8.json	docs/compiler-abi.md; Below or without the cloud layer draw the sun or moon at its fixed offset from the camera, above it, when bit 7 of byte 0x425bc4 is set, flash lightning.; callers 3dd30@3e24b; guest pending
@@ -1849,9 +1849,9 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0008273c	26	write_model_setting	status_values	compiles	game	confirmed	decomp/tests/0x0008273c.json	docs/compiler-abi.md; Write the "MODEL=" line of the settings file.; guest pending
 0x00082758	27	write_status_high_word	status_values	compiles	game	confirmed	decomp/tests/0x00082758.json	docs/compiler-abi.md; 0xa4342(dest, fmt 0x188b40, signed high word of dword 0x12b364); sole direct caller 82e40@82f36; guest pending
 0x00082774	26	write_detail_setting	status_values	compiles	game	confirmed	decomp/tests/0x00082774.json	docs/compiler-abi.md; Write the "DETAIL=" line of the settings file.; guest pending
-0x00082790	35	write_ui_status_flags_a	packet_status	compiles	game	confirmed	decomp/tests/0x00082790.json	docs/compiler-abi.md; host model; guest differential pending
+0x00082790	35	write_effects_setting	packet_status	compiles	game	confirmed	decomp/tests/0x00082790.json	docs/compiler-abi.md; Write the "SOUNDFX=" line of the settings file: on or off and the volume.
 0x000827b4	25	write_status_queried_value	status_values	compiles	game	confirmed	decomp/tests/0x000827b4.json	docs/compiler-abi.md; 0x810ec(dest) result formatted with fmt 0x188b68; sole direct caller 82e40@82fba; guest pending
-0x000827d0	35	write_ui_status_flags_b	packet_status	compiles	game	confirmed	decomp/tests/0x000827d0.json	docs/compiler-abi.md; host model; guest differential pending
+0x000827d0	35	write_music_setting	packet_status	compiles	game	confirmed	decomp/tests/0x000827d0.json	docs/compiler-abi.md; Write the "MUSIC=" line of the settings file: the highest mode and the volume.
 0x000827f4	24	write_joystick_factor	status_values	compiles	game	confirmed	decomp/tests/0x000827f4.json	docs/compiler-abi.md; Write the "JOY_FACTOR=" line of the settings file.; guest pending
 0x0008280c	8	apply_model_setting	setting_handlers	compiles	game	confirmed	decomp/tests/0x0008280c.json	MODEL line of EF2000.CFG.
 0x00082814	136	apply_effects_setting	setting_handlers	compiles	game	confirmed	decomp/tests/0x00082814.json	SOUNDFX line of EF2000.CFG.
@@ -1860,7 +1860,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00082aa0	203	apply_realism_setting	setting_handlers	compiles	game	confirmed	decomp/tests/0x00082aa0.json	REALISM line of EF2000.CFG.
 0x00082b6c	80	format_state_bytes_82b6c	status_overlay	compiles	game	confirmed	decomp/tests/0x00082b6c.json	docs/compiler-abi.md; sprintf(buf, format 0x188bd8, seven state bytes and the byte at 0x15b7e6).; callers 82e40@82ed3; guest pending
 0x00082bbc	24	apply_joyscale_setting	setting_handlers	compiles	game	confirmed	decomp/tests/0x00082bbc.json	JOYSCALE line of EF2000.CFG.
-0x00082bd4	27	write_ui_status_float	packet_status	compiles	game	confirmed	decomp/tests/0x00082bd4.json	docs/compiler-abi.md; host model; guest differential pending
+0x00082bd4	27	write_joystick_scale_setting	packet_status	compiles	game	confirmed	decomp/tests/0x00082bd4.json	docs/compiler-abi.md; Write the "JOYSCALE=" line of the settings file.
 0x00082bf0	26	write_fullscreen_setting	status_values	compiles	game	confirmed	decomp/tests/0x00082bf0.json	docs/compiler-abi.md; Write the "FULLSCREEN=" line of the settings file.; guest pending
 0x00082c34	183	apply_vrhelmet_setting	setting_handlers	compiles	game	confirmed	decomp/tests/0x00082c34.json	VRHELMET line of EF2000.CFG; jump table 0x82c0c.
 0x00082cec	183	apply_options_82cec	setting_handlers	compiles	game	confirmed	decomp/tests/0x00082cec.json	docs/compiler-abi.md; Apply the saved options and refresh the display flags.; callers 8b39c@8b472; guest pending
@@ -2282,15 +2282,15 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00097dc0	11	sample_tick_counter	clock_waits	compiles	game	confirmed	decomp/tests/0x00097dc0.json	docs/compiler-abi.md; 0x10640 then return dword 0x197c14; callers 97dcc@97edb,97dcc@97f27; guest pending
 0x00097dcc	412	show_title_sequence_97dcc	title_sequence	compiles	game	confirmed	decomp/tests/0x00097dcc.json	Original 0x97dcc (412 bytes)
 0x00097f70	21	pointer_or_default	input_devices	compiles	game	confirmed	decomp/tests/0x00097f70.json	docs/compiler-abi.md; 0x9c858 result or 0x18acb0; callers 3ea0c@3ed91,3ea0c@3ed9f; guest pending
-0x00097f90	110	install_input_tables_97f90	input_devices	compiles	game	confirmed	decomp/tests/0x00097f90.json	docs/compiler-abi.md; Pick the table for the detected input device and install the handlers.; callers 8b39c@8b4ba; guest pending
+0x00097f90	110	start_midi_music	input_devices	compiles	game	confirmed	decomp/tests/0x00097f90.json	docs/compiler-abi.md; Install the MIDI driver when music is available, choose the tune records for its device, install the two music handlers and take the music mode from the settings.; callers 8b39c@8b4ba; guest pending
 0x00098000	19	load_music	sound_banks	compiles	game	confirmed	decomp/tests/0x00098000.json	docs/compiler-abi.md; When music is available load its files (0xd5f0c).; callers 8b39c@8b4bf; guest pending
-0x00098050	141	select_sound_slot_98050	sound_slot_select	compiles	game	confirmed		docs/compiler-abi.md; Switch the active sound slot (0..3), restarting the driver when it fails.; callers 3ea0c@3ed7e,3ea0c@3ef0e,98198@98266; guest pending
+0x00098050	141	select_tune	sound_slot_select	compiles	game	confirmed		docs/compiler-abi.md; Play tune SLOT (0..3), when MIDI music is on, instead of the one before.; callers 3ea0c@3ed7e,3ea0c@3ef0e,98198@98266; guest pending
 0x000980e8	76	stop_tune	sound_banks	compiles	game	confirmed	decomp/tests/0x000980e8.json	docs/compiler-abi.md; Stop tune SLOT (0..3) when music is available, report "Invalid tune number" above 4.; callers 98050@98094,98198@9825b,98280@9828a; guest pending
 0x00098134	14	set_music_volume_98134	options_page	compiles	game	confirmed		docs/compiler-abi.md; Set the music volume while music is available.; callers 67e68@67f08
 0x00098144	16	music_volume_98144	options_page	compiles	game	confirmed		docs/compiler-abi.md; Music volume while music is available.; callers 67990@679d2
 0x00098198	230	choose_flight_music	sound_driver	compiles	game	confirmed	decomp/tests/0x00098198.json	docs/compiler-abi.md; Choose the tune for the state of the player's aircraft (byte +0x16c) and change to it, when music is available and in the mode that follows the flight.; callers 3dd30@3dfcc; guest pending
-0x00098280	31	deselect_sound_slot	sound_banks	compiles	game	confirmed	decomp/tests/0x00098280.json	docs/compiler-abi.md; Stop the active music slot and select none.; callers 3ea0c@3eede; guest pending
-0x000982a0	50	select_handlers_982a0	sound_banks	compiles	game	confirmed	decomp/tests/0x000982a0.json	docs/compiler-abi.md; ; callers 8b39c@8b4b5; guest pending
+0x00098280	31	deselect_tune	sound_banks	compiles	game	confirmed	decomp/tests/0x00098280.json	docs/compiler-abi.md; Stop the active tune and choose none.; callers 3ea0c@3eede; guest pending
+0x000982a0	50	start_cd_music	sound_banks	compiles	game	confirmed	decomp/tests/0x000982a0.json	docs/compiler-abi.md; ; callers 8b39c@8b4b5; guest pending
 0x000982d4	43	restart_cd_music	sound_banks	compiles	game	confirmed	decomp/tests/0x000982d4.json	docs/compiler-abi.md; When the music comes from CD and none is playing, play from the track in word 0x12dcf8.; callers 3dd30@3dfc7; guest pending
 0x00098350	168	play_next_cd_track	cd_track_table	compiles	game	confirmed	decomp/tests/0x00098350.json	Next CD track.
 0x000983f8	157	play_previous_cd_track	cd_track_table	compiles	game	confirmed	decomp/tests/0x000983f8.json	Previous CD track.
@@ -2300,7 +2300,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0009850c	63	pool_alloc_zeroed_9850c	cleared_blocks	compiles	game	confirmed		Object allocator installed in 0x12dd9c by 0x98558: take SIZE zeroed bytes from the top of the pool 0x214580 (remaining size 0x408580); fatal report 0x18ad24 when exhausted.
 0x0009854c	11	set_handler_9854c	cleared_blocks	compiles	game	confirmed	decomp/tests/0x0009854c.json	docs/compiler-abi.md; Install the 0x984f0 handler.; callers 49228@49288,49228@494e8,69094@69133; guest pending
 0x00098558	27	install_allocator_hooks	cleared_blocks	compiles	game	confirmed	decomp/tests/0x00098558.json	docs/compiler-abi.md; dword 0x12dd9c=0x9850c, 0x408580=0x1f4000; callers 49228@494ef; guest pending
-0x000985b0	66	start_transfer_985b0	progress_strip	compiles	game	confirmed	decomp/tests/0x000985b0.json	docs/compiler-abi.md; Store a range and start the transfer; abort when the range is negative.; callers 49228@49737,7a844@7a88c,7e8c0@7ea77; guest pending
+0x000985b0	66	start_progress	progress_strip	compiles	game	confirmed	decomp/tests/0x000985b0.json	docs/compiler-abi.md; Start the progress display for the values from START to END, a negative range is fatal.; callers 49228@49737,7a844@7a88c,7e8c0@7ea77; guest pending
 0x000985f4	97	show_progress	progress_strip	compiles	game	confirmed	decomp/tests/0x000985f4.json	docs/compiler-abi.md; Show VALUE, measured from dword 0x40c120, as a percentage of dword 0x40c118 when the percentage has changed.; callers 49228@49753,7a844@7a89a,7e8c0@7eac1; guest pending
 0x00098658	1126	draw_progress_panel_98658	progress_strip	compiles	game	confirmed	decomp/tests/0x00098658.json	Original 0x98658 (1126 bytes)
 0x00098ac0	166	restore_strip_98ac0	progress_strip	compiles	game	confirmed	decomp/tests/0x00098ac0.json	docs/compiler-abi.md; Restore the screen strip saved at 0x40cd72/0x40cd74: when a saved position exists, put the 0x23x0x1e strip at 0x12dda4 b; callers 98658@98666; guest pending
@@ -3311,7 +3311,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000cd6fc	38	init_texture_slots	script_text_slots	compiles	game	confirmed	decomp/tests/0x000cd6fc.json	docs/compiler-abi.md; Register the release of the texture slots once and set the number of used slots to 0.; callers e4188@e422a; guest pending
 0x000cd724	47	set_texture_slot	script_text_slots	compiles	game	confirmed	decomp/tests/0x000cd724.json	docs/compiler-abi.md; Load the texture file TEXT into a fixed slot (0..99).; callers e3e50@e3eda; guest pending
 0x000cd754	73	add_texture_slot	script_text_slots	compiles	game	confirmed	decomp/tests/0x000cd754.json	docs/compiler-abi.md; Load the texture file TEXT into the next free slot from 100 on and return the slot number.; callers e3cac@e3dbb; guest pending
-0x000cd7a0	77	free_table_blocks_cd7a0	script_text_slots	compiles	game	confirmed	decomp/tests/0x000cd7a0.json	docs/compiler-abi.md; Free the blocks in table slots 101..n and reset the count.; callers e4264@e42ae; guest pending
+0x000cd7a0	77	free_texture_slots	script_text_slots	compiles	game	confirmed	decomp/tests/0x000cd7a0.json	docs/compiler-abi.md; Free the textures in the slots from 100 on and start again with none.; callers e4264@e42ae; guest pending
 0x000cd7f0	42	get_texture_slot	script_text_slots	compiles	game	confirmed	decomp/tests/0x000cd7f0.json	docs/compiler-abi.md; Address of the texture in SLOT (0..599).; callers 11e7c@11ec3,11e7c@11eda,14d58@14da5; guest pending
 0x000cd81c	15	get_texture_slot_word	script_text_slots	compiles	game	confirmed	decomp/tests/0x000cd81c.json	docs/compiler-abi.md; The same as 0xcd7f0 with the slot number in the low word of the stack argument.; callers none direct; guest pending
 0x000cd82c	105	blit_masked_cd82c	sprite_blit	compiles	game	confirmed	decomp/tests/0x000cd82c.json	docs/compiler-abi.md; Masked blit from a 256-byte-wide source bitmap to the screen (colour 0 is transparent). Stack-only (ret 0x1c): Y, X (des; callers 11e7c@11f50,38be8@38cd2,ca290@ca42c; guest pending

@@ -116,15 +116,15 @@ static void run_initialized_mission(void)
     nop_54008();
     reset_flight_sounds();
     stop_cd_music();
-    deselect_sound_slot();
-    if (g_ui_status_flag_c) {
+    deselect_tune();
+    if (g_music_available) {
         uint8_t slot = 2;
         if (g_watched_unit != 255) {
             ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
             if (!(EF_U8(unit + 0x24) & 0x10))
                 slot = 3;
         }
-        select_sound_slot_98050(slot);
+        select_tune(slot);
     }
 
     if (g_environment_view_flags & 1)
@@ -230,13 +230,13 @@ void handle_mission_command(int32_t count, ef_addr32 args)
     } else if (g_command_mission_name) {
         copy_string_9d749(GUEST_ADDRESS(g_config_file_name), EF_U32(args + sizeof(ef_addr32)));
     } else if (g_command_load_effects) {
-        if (g_mode_input_enabled_b)
+        if (g_speech_available)
             load_speech_samples();
-        if (g_mode_input_enabled_a)
+        if (g_effects_available)
             load_effect_samples();
     } else if (g_command_play_midi) {
-        if (g_ui_status_flag_c)
-            select_sound_slot_98050(0);
+        if (g_music_available)
+            select_tune(0);
     } else {
         launch_mission();
     }

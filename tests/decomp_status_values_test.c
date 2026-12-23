@@ -13,7 +13,7 @@ static unsigned formats, released;
 static ef_addr32 released_block;
 
 void *ef_guest_memory_ptr(ef_addr32 a) { assert(a < sizeof(mem)); return mem + a; }
-void format_ui_status_value(ef_addr32 d, ef_addr32 f, uint32_t v)
+void sprintf_value(ef_addr32 d, ef_addr32 f, uint32_t v)
 {
     ++formats; f_dest = d; f_fmt = f; f_value = v;
 }

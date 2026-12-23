@@ -150,7 +150,7 @@ void set_sfx_volume_d7418(int32_t volume)
     if (g_sfx_driver_ready == 0u || volume > 0x7f || volume < 0)
         return;
     AIL_set_digital_master_volume(g_sfx_driver_handle, (uint32_t)volume);
-    g_ui_status_flag_a = (uint8_t)volume;
+    g_effects_volume = (uint8_t)volume;
 }
 
 /* 0xd5ffc, 37 bytes. Music volume of the open driver, else 0. */
@@ -164,7 +164,7 @@ uint32_t music_volume_d5ffc(void)
 /* 0x80354, 16 bytes. Sound effect volume while sound effects are enabled. */
 uint32_t sfx_volume_80354(void)
 {
-    if (g_mode_input_enabled_a == 0u)
+    if (g_effects_available == 0u)
         return 0u;
     return sfx_volume_d73f0();
 }
@@ -172,21 +172,21 @@ uint32_t sfx_volume_80354(void)
 /* 0x80364, 14 bytes. Set the sound effect volume while they are enabled. */
 void set_sfx_volume_80364(int32_t volume)
 {
-    if (g_mode_input_enabled_a != 0u)
+    if (g_effects_available != 0u)
         set_sfx_volume_d7418(volume);
 }
 
 /* 0x98134, 14 bytes. Set the music volume while music is available. */
 void set_music_volume_98134(uint32_t volume)
 {
-    if (g_ui_status_flag_c != 0u)
+    if (g_music_available != 0u)
         set_music_volume(volume);
 }
 
 /* 0x98144, 16 bytes. Music volume while music is available. */
 uint32_t music_volume_98144(void)
 {
-    if (g_ui_status_flag_c == 0u)
+    if (g_music_available == 0u)
         return 0u;
     return music_volume_d5ffc();
 }
@@ -196,14 +196,14 @@ uint32_t music_volume_98144(void)
 uint8_t options_pending_action_670f0(void)
 {
     if (g_options_pending_action == OPTIONS_PENDING_END_MISSION) {
-        show_menu_value_8018c(0x12, sfx_volume_80354());
+        play_effect_at_volume(0x12, sfx_volume_80354());
         g_flight_finished = 1;
         g_options_pending_action = 0;
-        ui_release_all_controls();
+        end_all_samples();
         return 0;
     }
     if (g_options_pending_action == OPTIONS_PENDING_QUIT) {
-        ui_release_all_controls();
+        end_all_samples();
         stop_cd_music();
         rewrite_settings_830b8();
         GUI_REPORT0(QUIT_TO_DOS_MESSAGE);
@@ -294,31 +294,31 @@ void options_control_67c84(int16_t button)
 void options_music_67be8(int16_t button)
 {
     if (button == 0) {
-        g_sound_slot_mode = 0;
+        g_music_mode = 0;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         g_options_widgets[6].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         stop_cd_music();
-        deselect_sound_slot();
+        deselect_tune();
     } else if (button == 1) {
-        g_sound_slot_mode = 1;
+        g_music_mode = 1;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         g_options_widgets[6].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         stop_cd_music();
         choose_flight_music();
     } else if (button == 2) {
-        g_sound_slot_mode = 2;
+        g_music_mode = 2;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_OFF;
         g_options_widgets[6].state[0] = OPTIONS_BUTTON_OFF;
-        deselect_sound_slot();
+        deselect_tune();
     }
-    if (g_sound_slot_mode > g_ui_status_flag_c)
-        g_sound_slot_mode = 0;
+    if (g_music_mode > g_music_available)
+        g_music_mode = 0;
 }
 
 /* 0x67c98, 50 bytes. "sfx": switch sound effects on or off. */
 void options_sfx_67c98(int16_t button)
 {
-    set_control_mode_a((uint8_t)(button == 0));
+    switch_sound_effects((uint8_t)(button == 0));
     if (sound_effects_are_on() == 0u) {
         g_options_sfx_enabled = 0;
         reset_flight_sounds();
@@ -330,7 +330,7 @@ void options_sfx_67c98(int16_t button)
 /* 0x67ccc, 32 bytes. "speech": switch speech on or off. */
 void options_speech_67ccc(int16_t button)
 {
-    set_control_mode_b((uint8_t)(button == 0));
+    switch_speech((uint8_t)(button == 0));
     g_options_speech_enabled = (uint8_t)(speech_is_on() != 0u);
 }
 
@@ -347,11 +347,11 @@ void drag_joystick_slider_67cec(void)
         position = 0.0;
     g_options_widgets[1].state[0] = (int16_t)options_truncate(position);
     speed = options_truncate(position * JOYSTICK_SPEED_SCALE + 0.5) + 10;
-    g_ui_status_scalar = (float)speed;
+    g_joystick_scale = (float)speed;
     if ((double)speed > 1000.0)
-        g_ui_status_scalar = 1000.0f;
-    if (g_ui_status_scalar < 10.0f)
-        g_ui_status_scalar = 10.0f;
+        g_joystick_scale = 1000.0f;
+    if (g_joystick_scale < 10.0f)
+        g_joystick_scale = 10.0f;
 }
 
 static int32_t options_volume_slider(ef_options_widget *widget)
@@ -519,7 +519,7 @@ uint8_t options_press_67304(int16_t x, int16_t y)
             if (widget->state[i] == OPTIONS_BUTTON_UNAVAILABLE)
                 continue;
             widget->state[i] = OPTIONS_BUTTON_ON;
-            show_menu_value_8018c(0x12, sfx_volume_80354());
+            play_effect_at_volume(0x12, sfx_volume_80354());
 
             if (options_name_is(widget, NAME_CONTROL))
                 options_control_67c84(i);
@@ -614,24 +614,24 @@ void options_music_state_67a10(ef_addr32 off, ef_addr32 cd, ef_addr32 midi)
     EF_U16(midi) = 0;
     EF_U16(cd) = EF_U16(midi);
     EF_U16(off) = EF_U16(midi);
-    if (g_ui_status_flag_c == 0u) {
+    if (g_music_available == 0u) {
         EF_U16(midi) = 2;
         EF_U16(cd) = EF_U16(midi);
         EF_U16(off) = EF_U16(midi);
         return;
     }
-    if (g_sound_slot_mode == 0u)
+    if (g_music_mode == 0u)
         EF_U16(off) = 1;
-    else if (g_sound_slot_mode == 1u)
+    else if (g_music_mode == 1u)
         EF_U16(cd) = 1;
-    else if (g_sound_slot_mode == 2u)
+    else if (g_music_mode == 2u)
         EF_U16(midi) = 1;
 }
 
 /* 0x67a64, 57 bytes. Sound effect buttons. */
 void options_sfx_state_67a64(ef_addr32 on, ef_addr32 off)
 {
-    if (g_mode_input_enabled_a == 0u) {
+    if (g_effects_available == 0u) {
         EF_U16(on) = 2;
         EF_U16(off) = 2;
     } else if (sound_effects_are_on() != 0u) {
@@ -646,16 +646,16 @@ void options_sfx_state_67a64(ef_addr32 on, ef_addr32 off)
 /* 0x67aa0, 55 bytes. CD buttons work only in CD music mode. */
 void options_cd_state_67aa0(void)
 {
-    int16_t state = g_sound_slot_mode == 2u ? OPTIONS_BUTTON_OFF : OPTIONS_BUTTON_UNAVAILABLE;
+    int16_t state = g_music_mode == 2u ? OPTIONS_BUTTON_OFF : OPTIONS_BUTTON_UNAVAILABLE;
 
     g_options_widgets[5].state[0] = state;
     g_options_widgets[6].state[0] = state;
 }
 
 /* 0x67ad8, 57 bytes. Speech buttons. */
-void options_speech_state_67ad8(ef_addr32 on, ef_addr32 off)
+void options_speech_state(ef_addr32 on, ef_addr32 off)
 {
-    if (g_mode_input_enabled_b == 0u) {
+    if (g_speech_available == 0u) {
         EF_U16(on) = 2;
         EF_U16(off) = 2;
     } else if (speech_is_on() != 0u) {
@@ -709,7 +709,7 @@ void options_pilot_aids_state_67b78(ef_addr32 on, ef_addr32 off)
 void options_slider_state_67990(void)
 {
     g_options_widgets[1].state[0] =
-        (int16_t)options_truncate((double)g_ui_status_scalar * JOYSTICK_SLIDER_SCALE);
+        (int16_t)options_truncate((double)g_joystick_scale * JOYSTICK_SLIDER_SCALE);
     g_options_widgets[14].state[0] =
         (int16_t)options_truncate((double)(int32_t)sfx_volume_80354() * VOLUME_SLIDER_SCALE);
     g_options_widgets[15].state[0] =
@@ -723,7 +723,7 @@ void options_load_state_678fc(void)
 {
     options_control_state_679f8(WIDGET_STATE(0, 0), WIDGET_STATE(0, 1));
     options_sfx_state_67a64(WIDGET_STATE(2, 0), WIDGET_STATE(2, 1));
-    options_speech_state_67ad8(WIDGET_STATE(3, 0), WIDGET_STATE(3, 1));
+    options_speech_state(WIDGET_STATE(3, 0), WIDGET_STATE(3, 1));
     options_music_state_67a10(WIDGET_STATE(4, 0), WIDGET_STATE(4, 1), WIDGET_STATE(4, 2));
     options_cd_state_67aa0();
     options_detail_state_67b14(WIDGET_STATE(7, 0), WIDGET_STATE(7, 1), WIDGET_STATE(7, 2));
