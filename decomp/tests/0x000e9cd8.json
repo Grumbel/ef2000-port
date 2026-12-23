@@ -1,1 +1,361 @@
-{"address":"0x000e9cd8","function_size":243,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000","ecx":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000e9cd8",
+  "function_size": 243,
+  "max_instructions": 180000,
+  "fpu_control": "0x127f",
+  "notes": "The rotation matrix of the angles A1, A2 and A3, stored as nine doubles at EAX.",
+  "cases": [
+    {
+      "name": "zero",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000"
+      ]
+    },
+    {
+      "name": "first_only",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x66666666",
+        "0x3fe66666",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000"
+      ]
+    },
+    {
+      "name": "second_only",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x00000000",
+        "0x00000000",
+        "0x66666666",
+        "0x3fe66666",
+        "0x00000000",
+        "0x00000000"
+      ]
+    },
+    {
+      "name": "third_only",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x00000000",
+        "0x66666666",
+        "0x3fe66666"
+      ]
+    },
+    {
+      "name": "quarter_turns",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x54442d18",
+        "0x3ff921fb",
+        "0x54442d18",
+        "0x3ff921fb",
+        "0x54442d18",
+        "0x3ff921fb"
+      ]
+    },
+    {
+      "name": "straight_down",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x33333333",
+        "0x3fd33333",
+        "0x54442d18",
+        "0xbff921fb",
+        "0x9999999a",
+        "0x3ff19999"
+      ]
+    },
+    {
+      "name": "half_turns",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x54442d18",
+        "0x400921fb",
+        "0x54442d18",
+        "0x400921fb",
+        "0x54442d18",
+        "0x400921fb"
+      ]
+    },
+    {
+      "name": "negative",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x9999999a",
+        "0xbfd99999",
+        "0x33333333",
+        "0xbff33333",
+        "0x33333333",
+        "0xc0073333"
+      ]
+    },
+    {
+      "name": "huge",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x39a08cea",
+        "0x46293e59",
+        "0x423c03d9",
+        "0xc538d0bf",
+        "0x00000000",
+        "0x43f00000"
+      ]
+    },
+    {
+      "name": "random_00",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0xbf2707a0",
+        "0x3ffb87ac",
+        "0x3d04fdc0",
+        "0x400b1484",
+        "0x1bd547de",
+        "0x401087e5"
+      ]
+    },
+    {
+      "name": "random_01",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x9ee3fcd4",
+        "0x4018c6f7",
+        "0x3720e1b0",
+        "0x400ade5f",
+        "0x7eb5d4d8",
+        "0x4017a673"
+      ]
+    },
+    {
+      "name": "random_02",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x591e18a0",
+        "0xc01a602e",
+        "0x8917b760",
+        "0xbfdecd56",
+        "0x3ebe4d66",
+        "0x4018d3f6"
+      ]
+    },
+    {
+      "name": "random_03",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0xfcb9d790",
+        "0x4000af65",
+        "0x381913dc",
+        "0x4016734f",
+        "0x4c65bf0f",
+        "0xc015a914"
+      ]
+    },
+    {
+      "name": "random_04",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x6ebbee90",
+        "0xbfdbb6d1",
+        "0x84ab5d18",
+        "0xc00c6243",
+        "0x6db5e7b0",
+        "0x3fe39ad8"
+      ]
+    },
+    {
+      "name": "random_05",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x5efb33d8",
+        "0x3ff09015",
+        "0xb6e1b803",
+        "0xc01b43fe",
+        "0x54492fc8",
+        "0xc00fb9ec"
+      ]
+    },
+    {
+      "name": "random_06",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x7d7370dd",
+        "0xc008b2ae",
+        "0x2d127c98",
+        "0x401750ba",
+        "0x5173be48",
+        "0x400dc2e1"
+      ]
+    },
+    {
+      "name": "random_07",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0xfcaaa131",
+        "0xc0130fe9",
+        "0x3680e6d4",
+        "0x4010a3e6",
+        "0x5aacad21",
+        "0xc0143aa1"
+      ]
+    },
+    {
+      "name": "random_08",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x84749508",
+        "0x3ffa4f32",
+        "0xca13063f",
+        "0xc014e7a3",
+        "0x3a319254",
+        "0xc01be68e"
+      ]
+    },
+    {
+      "name": "random_09",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x5b098568",
+        "0x4014cc75",
+        "0xb995b858",
+        "0xc010453b",
+        "0x528ee78f",
+        "0xc00fddb9"
+      ]
+    },
+    {
+      "name": "random_10",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x302936f8",
+        "0x401b03fd",
+        "0x752a5716",
+        "0x4014dad6",
+        "0xcf9bdfa0",
+        "0xc007990a"
+      ]
+    },
+    {
+      "name": "random_11",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x9a6468e0",
+        "0x4019d7bf",
+        "0x11100a80",
+        "0x3fe19276",
+        "0x64c29df4",
+        "0x4003eac1"
+      ]
+    },
+    {
+      "name": "random_12",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0xe7ba7324",
+        "0xc0108847",
+        "0xfac7a75a",
+        "0x4018b1d4",
+        "0xf2c19d4c",
+        "0x40055a15"
+      ]
+    },
+    {
+      "name": "random_13",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x7dc173e6",
+        "0x401a20aa",
+        "0x41aebc8a",
+        "0x40160cae",
+        "0xedb2b140",
+        "0xc006891f"
+      ]
+    },
+    {
+      "name": "random_14",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0xa461f2e0",
+        "0xbfff17ec",
+        "0x9d730f40",
+        "0xc012b4da",
+        "0xa9273fc0",
+        "0xc013d737"
+      ]
+    },
+    {
+      "name": "random_15",
+      "registers": {
+        "eax": "0x00464480"
+      },
+      "stack_args": [
+        "0x35ad5118",
+        "0xc0185a28",
+        "0x8e8e6ff4",
+        "0xc0063f6e",
+        "0x5c6975e8",
+        "0x3ff718bd"
+      ]
+    }
+  ]
+}
