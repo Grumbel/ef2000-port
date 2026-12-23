@@ -152,7 +152,7 @@ void fill_dialog_labels_4cff4(void)
 void draw_count_icon_4d24c(uint32_t x, uint32_t y, uint32_t rec, uint32_t count)
 {
     uint32_t mode = g_planner_mode;
-    uint32_t node = g_campaign_ports.head;
+    uint32_t node = g_campaign_bases.head;
     int16_t cx;
     if (mode != 2u && mode != 1u)
         return;

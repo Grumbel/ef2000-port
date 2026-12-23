@@ -1641,7 +1641,7 @@ addr	size	type	name	evidence	notes
 0x0041f32c	2	int16_t	g_campaign_orientation_heading	1001c	Orientation value randomized modulo 360
 0x0041f32e	2	int16_t	g_campaign_orientation_kind	1001c	Orientation value randomized modulo 3
 0x00121ea6	2	uint16_t	g_campaign_mobile_index	1001c	Index assigned while parsing mobile records
-0x00137958	8	ef_campaign_node_list	g_campaign_ports	b0f5c	Campaign ports and virtual port list
+0x00137958	8	ef_campaign_node_list	g_campaign_bases	b0f5c	Campaign bases (airfields, ports, virtual ports), ef_campaign_base
 0x00137960	8	ef_campaign_node_list	g_campaign_groups	b0f5c	Campaign mission group list
 0x00137970	8	ef_campaign_node_list	g_campaign_mobiles	b0f5c	Campaign mobile unit list
 0x00137978	4	ef_addr32	g_campaign_ships	b0f5c	Campaign ships list

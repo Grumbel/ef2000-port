@@ -385,7 +385,7 @@ void fill_mission_overview_9820(void)
 		ef_guest_address(picked_flight(group)), EF_MISSION(group)->side) * 4u));
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805b0u /* "base" */);
-	base = g_campaign_ports.head;
+	base = g_campaign_bases.head;
 	for (i = 0; i < EF_MISSION(group)->base; i++)
 		base = EF_BASE(base)->next;
 	show_widget_a7588(widget, EF_BASE(base)->name);

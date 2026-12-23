@@ -146,7 +146,7 @@ void setup_mission_world_49228(void)
 		EF_U16(GROUP_COUNT) = (uint16_t)list_count(GROUP_LIST);
 		base_count = (uint16_t)list_count(BASE_LIST);
 		groups = g_group_list_head;
-		bases = g_campaign_ports.head;
+		bases = g_campaign_bases.head;
 		header0 = (uint16_t)g_campaign_day;
 		header1 = (uint16_t)g_campaign_hour;
 		header2 = (uint16_t)g_campaign_minute;

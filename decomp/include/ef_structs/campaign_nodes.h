@@ -116,7 +116,7 @@ EF_STATIC_ASSERT(ef_campaign_slot_mission_off, offsetof(ef_campaign_slot, missio
 EF_STATIC_ASSERT(ef_campaign_slot_size, sizeof(ef_campaign_slot) == 9);
 
 /* An airfield, port or other base (BASE in the campaign files, list
- * g_campaign_ports). It is made from the target area at its position. The
+ * g_campaign_bases). It is made from the target area at its position. The
  * four lists hold a byte for each type of unit. */
 typedef struct EF_PACKED ef_campaign_base {
     ef_addr32 previous;

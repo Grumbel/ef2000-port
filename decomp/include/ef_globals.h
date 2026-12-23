@@ -1560,7 +1560,7 @@ extern ef_addr32 g_parser_text_allocator; /* 0x00121ebc */
 extern char g_parser_token_text[81]; /* 0x00197abe */
 
 /* Campaign node setup. */
-extern ef_campaign_node_list g_campaign_ports; /* 0x00137958 */
+extern ef_campaign_node_list g_campaign_bases; /* 0x00137958 */
 extern ef_campaign_node_list g_campaign_groups; /* 0x00137960 */
 extern ef_campaign_node_list g_campaign_mobiles; /* 0x00137970 */
 extern ef_addr32 g_campaign_ships; /* 0x00137978 */
