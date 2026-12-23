@@ -166,9 +166,9 @@ void select_panel_target_66548(void)
 		g_tactical_cursor_lock = 0;
 		if (g_last_panel_mode != MODE_WAYPOINT)
 			refresh_for_mode_65a50();
-		if (g_cockpit_tracked_unit != NO_ID) {
-			g_tactical_selected_object = lookup_filtered_indexed_object(g_cockpit_tracked_unit);
-			g_shown_target_unit = (uint16_t)g_cockpit_tracked_unit;
+		if (g_nearest_tanker_unit != NO_ID) {
+			g_tactical_selected_object = lookup_filtered_indexed_object(g_nearest_tanker_unit);
+			g_shown_target_unit = (uint16_t)g_nearest_tanker_unit;
 		}
 		break;
 	default:

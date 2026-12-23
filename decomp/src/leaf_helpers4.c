@@ -20,7 +20,7 @@ void reset_menu_page_5f634(void)
     layout_menu_ring_5e4c4(0, 0, 0x1e, 0x41, 0u, 3);
     g_cockpit_mode = 3;
     g_info_cockpit_mode = 0;
-    g_cockpit_tracking_active = 0;
+    g_level_attitude_command = 0;
     guest_fn_5ea64_w();
     guest_fn_86920_w();
 }

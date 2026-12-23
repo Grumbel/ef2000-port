@@ -49,18 +49,19 @@ void place_rotated_vector_3170c(void)
     g_camera_view_target[2] = (uint32_t)g_camera_view_target[2] + (uint32_t)g_key_view_focus[2];
 }
 
-/* 0x85380, 104 bytes. While the owner record has an active chain (byte +0x8e) whose last 0x19-byte entry has kind 2, run 0x85358. */
-void drain_kind_two_chain_85380(uint32_t owner)
+/* 0x85380, 104 bytes. Go back over the patrol points (kind 2) before the
+ * current waypoint, to the first one of a patrol loop. */
+void back_to_patrol_start_85380(uint32_t index)
 {
-    int16_t o = (int16_t)owner;
     for (;;) {
-        uint32_t rec = g_group_table + (uint32_t)((int32_t)o * 0xca);
-        uint32_t n = EF_U8(rec + 0x8eu);
-        if (n == 0u)
+        const ef_flight_group *flight = EF_FLIGHT_GROUP((int16_t)index);
+        const ef_waypoint *waypoints = ef_guest_memory_ptr(flight->waypoints);
+
+        if (flight->waypoint == 0u)
             break;
-        if (EF_U8(EF_U32(rec + 0x8au) + (n - 1u) * 0x19u + 0x18u) != 2u)
+        if (waypoints[flight->waypoint - 1].kind != 2u)
             break;
-        decrement_grid_activity((uint32_t)(int32_t)o);
+        step_waypoint_back((int16_t)index);
     }
 }
 

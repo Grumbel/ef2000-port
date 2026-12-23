@@ -118,7 +118,7 @@ int main(void)
         const uint8_t a30[3] = {0x30, 0x9c, 0x00};
         unsigned base = count;
         send_two_word_packet_4f(0x1234, 0x80ff);
-        send_two_word_byte_packet_42(1, 0xfffe, 0x7a);
+        send_waypoint_packet_42(1, 0xfffe, 0x7a);
         send_dword_marker_packet_2a(0x92345678u);
         send_marker_word_packet_30();
         expect(base, a4f, 5);

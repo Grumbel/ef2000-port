@@ -11,10 +11,10 @@ static const ef_object_relation_fields *current_engagement_object(void)
     return ef_guest_memory_ptr(g_current_object);
 }
 
-static const ef_world_grid_cell *engagement_grid_row(int16_t index)
+static const ef_flight_group *engagement_grid_row(int16_t index)
 {
     return ef_guest_memory_ptr(g_group_table +
-        (uint32_t)((int32_t)index * (int32_t)sizeof(ef_world_grid_cell)));
+        (uint32_t)((int32_t)index * (int32_t)sizeof(ef_flight_group)));
 }
 
 static int engagement_can_transition(uint8_t state)

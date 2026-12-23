@@ -368,7 +368,7 @@ void clear_flight_switches(void); /* 0x79524 */
 
 /* Caller-side state and coordinate wrappers; all remain host drafts. */
 double convert_signed_short_scale(int16_t value); /* 0x53308 AX -> ST0 */
-uint8_t grid_clock_reaches_reference(int32_t row); /* 0x855c8 full EAX -> AL */
+uint8_t waypoint_time_reached(int32_t index); /* 0x855c8 full EAX -> AL */
 void refresh_object_child_slot(ef_addr32 object); /* 0x88100 EAX */
 uint8_t first_nonignored_activity_slot(int16_t object); /* 0x860c0 AX -> AL */
 uint16_t advance_panel_strip(void); /* 0x80abc -> AX */
@@ -574,8 +574,8 @@ void sample_active_coordinates(ef_addr32 destination); /* 0x5f1ec EAX */
 /* Arithmetic, grid, UI-list and strip helpers (host drafts). */
 int32_t clock_words_to_seconds(ef_addr32 clock); /* 0x40774 EAX -> EAX */
 uint8_t tactical_lookup_contains(uint8_t code); /* 0x50a1c AL -> AL */
-uint8_t clock_triplet_is_present(ef_addr32 clock); /* 0x85144 EAX -> AL */
-void decrement_grid_activity(int16_t row); /* 0x85358 AX */
+uint8_t waypoint_has_time(ef_addr32 time); /* 0x85144 EAX -> AL */
+void step_waypoint_back(int16_t index); /* 0x85358 AX */
 uint32_t reset_ui_panel_selection(void); /* 0x86920 returns EAX=5 */
 ef_addr32 find_ui_linked_tag(uint8_t tag, int16_t value); /* 0x87f9c AL/DX -> EAX */
 ef_addr32 mark_ui_links_by_slot(int16_t slot); /* 0x8d0e0 AX -> EAX */
@@ -623,7 +623,7 @@ void update_engine_thrust_119be0(void); /* 0x119be0 */
 void send_flight_output_e4340(void); /* 0xe4340 */
 void update_lift_and_drag_6c92c(void); /* 0x6c92c */
 void integrate_ai_attitude_71cb8(void); /* 0x71cb8 */
-void adjust_view_1cfd8(void); /* 0x1cfd8 */
+void adjust_autopilot_1cfd8(void); /* 0x1cfd8 */
 void move_flight_2ced4(int16_t index, double dt); /* 0x2ced4, AX + stack double, ret 8 */
 #ifdef __WATCOMC__
 #pragma aux move_flight_2ced4 parm routine [eax]
@@ -809,7 +809,7 @@ void commit_marker_selection(ef_addr32 record); /* 0x54e9c EAX */
 void apply_marker_to_grid_row(ef_addr32 record); /* 0x550b0 EAX */
 
 void send_two_word_packet_4f(uint16_t first, uint16_t second); /* 0x55760 AX/DX */
-void send_two_word_byte_packet_42(uint16_t first, uint16_t second, uint8_t flag); /* 0x55bd0 AX/DX/BL */
+void send_waypoint_packet_42(uint16_t flight, uint16_t waypoint, uint8_t next); /* 0x55bd0 AX/DX/BL */
 void clear_scene_word_latches(void); /* 0x56004 */
 void send_dword_marker_packet_2a(uint32_t value); /* 0x561bc EAX */
 void send_marker_word_packet_30(void); /* 0x56d40 */
@@ -861,7 +861,7 @@ uint32_t guest_query_status_value(ef_addr32 destination); /* 0x810ec EAX -> EAX 
 void guest_release_block(ef_addr32 block); /* 0xc3f80 EAX */
 
 /* misc_state.c: small state helpers. */
-void decrement_grid_row_link(int16_t cell); /* 0x85400 AX */
+void go_to_last_waypoint(int16_t index); /* 0x85400 AX */
 void clear_input_state_block(void); /* 0x8828c */
 void adjust_record_scalar(ef_addr32 record); /* 0x89140 EAX */
 void clear_dword_12db5c(void); /* 0x8ba78 */
@@ -904,7 +904,7 @@ void refresh_all_runtime_slots(void); /* 0x12140 */
 uint8_t read_event_slot_byte(int16_t index); /* 0x14d3c AX -> AL */
 void reset_dialog_latches(void); /* 0x151a0 */
 uint32_t flag_object_and_forward(int16_t index); /* 0x17388 AX */
-void decrement_grid_row_link_wide(int32_t cell); /* 0x173a4 EAX */
+void go_to_last_waypoint_wide(int32_t cell); /* 0x173a4 EAX */
 void store_dword_pair_19b430(uint32_t first, uint32_t second); /* 0x27538 EAX/EDX */
 uint8_t filtered_object_has_link(int16_t index); /* 0x28a70 AX -> AL */
 uint8_t object_has_link(int16_t index); /* 0x28a8c AX -> AL */
@@ -1665,8 +1665,8 @@ void autopilot_higher(void); /* 0x14504 */
 void autopilot_lower(void); /* 0x14830 */
 void select_ecm(void); /* 0x14ba0 */
 void select_mfd3_attitude_ball(void); /* 0x14c0c */
-void refresh_player_row_target(void); /* 0x85a24 */
-void step_player_row_back(void); /* 0x85a60 */
+void next_player_waypoint(void); /* 0x85a24 */
+void previous_player_waypoint(void); /* 0x85a60 */
 int16_t next_station_of_category(uint8_t category); /* 0x85e74 AL -> AX */
 void reset_cockpit_scroll_text(void); /* 0x1f910 */
 
@@ -3451,7 +3451,7 @@ double unit_offset_value_6a5ac(ef_addr32 position, int16_t unit);
 double unit_distance_6a66c(int16_t first, int16_t second);
 void unit_axis_difference_6a6e8(ef_addr32 out, int16_t first, int16_t second);
 void prepare_ai_limits_6bd88(void);
-double unit_slot_value_84f60(int16_t unit, uint8_t slot);
+double waypoint_height_84f60(int16_t unit, uint8_t waypoint);
 void sum_store_weights_86720(void);
 void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec);
 
@@ -3654,10 +3654,10 @@ void guest_fn_e6120_s(uint32_t a); /* 0xe6120 EAX */
 void guest_fn_e6144_s(uint32_t a); /* 0xe6144 EAX */
 void guest_fn_10944c_s(void); /* 0x10944c */
 void update_flight_control_response_118b60(void);
-void update_approach_autopilot_11fd90(void);
+void update_autopilot_11fd90(void);
 #ifdef __WATCOMC__
 #pragma aux update_flight_control_response_118b60 parm [] modify exact [eax]
-#pragma aux update_approach_autopilot_11fd90 parm [] modify exact [eax]
+#pragma aux update_autopilot_11fd90 parm [] modify exact [eax]
 #endif
 void guest_fn_10e4dd_s(uint32_t a, uint32_t b, uint32_t c); /* 0x10e4dd EAX/EDX/EBX */
 ef_addr32 guest_fn_b3f58_id(uint32_t id); /* 0xb3f58 EAX */
@@ -5369,7 +5369,7 @@ uint32_t cell_changed_3a268(uint32_t index);
 uint8_t guest_fn_85bc8_x(ef_addr32 point); /* 0x85bc8 EAX, result in AL */
 
 void place_rotated_vector_3170c(void);
-void drain_kind_two_chain_85380(uint32_t owner);
+void back_to_patrol_start_85380(uint32_t index);
 
 uint32_t lookup_mapped_code_bbdc4(uint32_t kind, uint32_t index, uint32_t row);
 
@@ -6577,7 +6577,7 @@ void offset_vector_by_angles_ceda0(ef_addr32 vec, ef_addr32 ang, uint32_t scale)
 
 void build_mode_label_326d8(void);
 
-void fetch_entry_pair_84e3c(ef_addr32 out, uint32_t unit, uint32_t sub);
+void waypoint_position_84e3c(ef_addr32 out, uint32_t unit, uint32_t waypoint);
 
 void queue_record_entry_9f850(uint32_t index);
 
@@ -6923,7 +6923,7 @@ void guest_fn_2b95c_x(int32_t id); /* 0x2b95c EAX */
 void lift_off_711f0(void);
 void guest_fn_6e8d8_x(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double arg); /* 0x6e8d8 stack double, ret 8 */
 
-void pick_nearest_unit_65c1c(void);
+void pick_nearest_tanker_65c1c(void);
 uint8_t guest_fn_6acc_x(ef_addr32 unit); /* 0x6acc EAX -> AL */
 
 uint32_t any_nearby_flagged_2c358(void);
@@ -7439,7 +7439,7 @@ void check_row_target_85604(uint32_t id, double scale);
 #ifdef __WATCOMC__
 #pragma aux check_row_target_85604 parm routine [eax]
 #endif
-void refresh_row_target_857bc(int16_t row); /* 0x857bc AX */
+void finish_waypoint_857bc(int16_t index); /* 0x857bc AX */
 void load_level_text_d9e50(ef_addr32 name);
 int16_t load_mission_init_52164(void); /* 0x52164 -> AX */
 void reset_view_97064(void); /* 0x97064 */
@@ -7454,9 +7454,9 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head);
 
 uint8_t row_wins_over_neighbour_2bcb8(uint32_t ax);
 void guest_fn_8516c_x(int32_t id); /* 0x8516c EAX */
-void advance_grid_clock_point_8516c(int16_t row); /* 0x8516c AX */
+void advance_waypoint_8516c(int16_t index); /* 0x8516c AX */
 #ifdef __WATCOMC__
-#pragma aux advance_grid_clock_point_8516c parm [eax] modify exact [eax]
+#pragma aux advance_waypoint_8516c parm [eax] modify exact [eax]
 #endif
 
 void attack_ground_target_70278(void);
@@ -9142,7 +9142,7 @@ void key_refresh_slots_175d4(void);
 void key_pan_view_left_17604(void);
 void key_pan_view_right_17668(void);
 void key_refuelling_probe_176cc(void);
-void key_cockpit_mode6_17724(void);
+void key_refuelling_mode_17724(void);
 void key_digit0_1795c(void);
 void key_digit1_179a0(void);
 void key_digit2_179e0(void);
@@ -9160,7 +9160,7 @@ void key_tactical_map_17e4c(void);
 void key_map_page_17eb4(void);
 void key_next_aam_17f38(void);
 void key_select_gun_18030(void);
-void key_cockpit_mode2_180e8(void);
+void key_landing_mode_180e8(void);
 void key_next_agm_181b4(void);
 void key_afterburner_on_18258(void);
 void key_afterburner_off_182f0(void);
@@ -9187,7 +9187,7 @@ void key_attack_tick_18d80(void);
 void key_damage_tick_18db4(void);
 void key_toggle_tactical_display_18de8(void);
 void key_start_timer_18e1c(void);
-void key_toggle_autothrottle_18e48(void);
+void key_auto_level_18e48(void);
 void key_page12_18f48(void);
 void key_page13_18f8c(void);
 void key_page4_18fc4(void);

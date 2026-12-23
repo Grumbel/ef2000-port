@@ -5,9 +5,9 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_world_grid_cell *grid_row(int16_t cell)
+static ef_flight_group *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
+    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -15,7 +15,7 @@ static ef_world_grid_cell *grid_row(int16_t cell)
 double grid_distance_to_point(ef_addr32 point, int16_t cell)
 {
     const double *p = ef_guest_memory_ptr(point);
-    const ef_world_grid_cell *row = grid_row(cell);
+    const ef_flight_group *row = grid_row(cell);
     volatile double dx = row->position_a - p[0];
     volatile double dy = row->position_b - p[1];
 
@@ -26,7 +26,7 @@ double grid_distance_to_point(ef_addr32 point, int16_t cell)
 double scaled_grid_distance_to_point(ef_addr32 point, int16_t cell)
 {
     const double *p = ef_guest_memory_ptr(point);
-    const ef_world_grid_cell *row = grid_row(cell);
+    const ef_flight_group *row = grid_row(cell);
     volatile double a[3];
     volatile double b[3];
 

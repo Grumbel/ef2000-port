@@ -291,16 +291,16 @@ void demand_pitch_rate_6e8d8(double damp_rate)
 		g_ai_pitch_rate_demand = lower_limit;
 }
 
-static const ef_world_grid_cell *waypoint_grid_cell(const ef_motion_object *object)
+static const ef_flight_group *waypoint_grid_cell(const ef_motion_object *object)
 {
 	return ef_guest_memory_ptr(g_group_table + (int32_t)object->world_grid_row *
-	                           (int32_t)sizeof(ef_world_grid_cell));
+	                           (int32_t)sizeof(ef_flight_group));
 }
 
-static const ef_grid_clock_point *waypoint_position(const ef_world_grid_cell *cell)
+static const ef_waypoint *waypoint_position(const ef_flight_group *cell)
 {
-	const ef_grid_clock_point *points = ef_guest_memory_ptr(cell->clock_base);
-	return &points[cell->activity_countdown];
+	const ef_waypoint *points = ef_guest_memory_ptr(cell->waypoints);
+	return &points[cell->waypoint];
 }
 
 /* 0x6e59c, 828 bytes. Fly to the group's active waypoint, at the speed that
@@ -309,8 +309,8 @@ static const ef_grid_clock_point *waypoint_position(const ef_world_grid_cell *ce
 void fly_to_waypoint_6e59c(void)
 {
 	const ef_motion_object *object;
-	const ef_world_grid_cell *cell;
-	const ef_grid_clock_point *point;
+	const ef_flight_group *cell;
+	const ef_waypoint *point;
 	const ef_ai_type_speeds *profile;
 	double target[3];
 	double threshold;
@@ -327,9 +327,9 @@ void fly_to_waypoint_6e59c(void)
 	target[0] = point->x * 2.4384;
 	target[1] = point->y * 2.4384;
 	target[2] = 0.0;
-	if (cell->use_activity_clock != 0)
+	if (cell->keep_schedule != 0)
 		g_speed_demand = object_speed_from_clock(ef_guest_address(object->position),
-		                      ef_guest_address(target), ef_guest_address(point->clock));
+		                      ef_guest_address(target), ef_guest_address(point->time));
 	else
 		g_speed_demand = g_ai_cruise_speed;
 

@@ -137,7 +137,7 @@ void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index)
     child->target_index = 0xff;
     for (cell_index = 0; cell_index < g_unit_count; ++cell_index) {
         const uint8_t *row = row_bytes(cell_index);
-        const ef_world_grid_cell *cell = (const ef_world_grid_cell *)row;
+        const ef_flight_group *cell = (const ef_flight_group *)row;
         const ef_external_grid_node *group;
         uint16_t slot;
 

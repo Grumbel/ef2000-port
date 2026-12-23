@@ -22,8 +22,8 @@ ef_addr32 g_group_table;
 ef_addr32 g_current_object;
 
 static uint8_t object[0x170];
-static ef_world_grid_cell grid[4];
-static ef_world_grid_cell alternate_grid[4];
+static ef_flight_group grid[4];
+static ef_flight_group alternate_grid[4];
 static int event_count;
 static int16_t last_index;
 static int16_t last_event;
@@ -89,7 +89,7 @@ static void reset_fixture(void)
     g_filtered_object_lookup_calls = 0;
     g_group_table = GRID_ADDRESS;
     g_current_object = OBJECT_ADDRESS;
-    grid[2].indexed_object_packed = 1 << 16;
+    grid[2].units[0] = 1;
     object[0x28] = 2; /* high word of original object dword at +0x26 */
     object[0x29] = 0;
     event_count = 0;
@@ -114,7 +114,7 @@ static void test_grid_object_membership(void)
     reset_fixture();
     assert(grid_slot_matches_object(1) == 1);
     assert(g_filtered_object_lookup_calls == 1);
-    grid[2].indexed_object_packed = 0x00030000;
+    grid[2].units[0] = 3;
     assert(grid_slot_matches_object(1) == 0);
     assert(g_filtered_object_lookup_calls == 2);
     g_excluded_object_index = 1;

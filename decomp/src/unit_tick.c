@@ -111,7 +111,7 @@ void update_unit_2d488(int16_t n, double rate)
 	case 12:
 		if (EF_U8(EF_U32(unit + U_WAYPOINTS) + (uint32_t)EF_U8(unit + U_WAYPOINT) * 25u + 0x18u) != 1)
 			break;
-		if (grid_clock_reaches_reference(n))
+		if (waypoint_time_reached(n))
 			update_unit_90c0(n);
 		return;
 	default:

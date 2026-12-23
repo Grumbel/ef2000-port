@@ -468,7 +468,7 @@ void gpwUpdateMap(ef_addr32 widget)
             if (g_selected_flight > -1) {
                 ef_addr32 unit = g_group_table + (uint32_t)((int32_t)g_selected_flight * 0xca);
 
-                group = (int16_t)EF_U16(unit + (uint32_t)offsetof(ef_world_grid_cell, adjacency_group));
+                group = (int16_t)EF_U16(unit + (uint32_t)offsetof(ef_flight_group, adjacency_group));
                 slot = find_row_slot_821f8((uint16_t)g_selected_flight, group);
                 /* ORIGINAL: EDX (the slot) is not reloaded after the message call. */
                 if (slot > 7)

@@ -5,41 +5,35 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Network packet 0x42: a grid record slot changed remotely. */
+/* Network packet 0x42: the leader of a flight chose another waypoint. */
 
-#define UNIT_STRIDE 0xca
-#define UNIT_SLOT 0x8e
-#define NO_SLOT_VALUE (-304.8)
+#define DEFAULT_WAYPOINT_HEIGHT (-304.8) /* 1000 ft */
 
-static ef_addr32 record_slot(int16_t record)
-{
-	return g_group_table + (int32_t)record * UNIT_STRIDE + UNIT_SLOT;
-}
-
+/* 0x55bf8. The packet holds the flight at +1, the waypoint at +3 and at +5
+ * whether it is the next one. When it is, the autopilot takes over its height
+ * only if the player has not changed the last one. */
 void net_packet_42_55bf8(ef_addr32 data)
 {
 	int16_t unit = (int16_t)g_player_unit;
-	int16_t record;
-	double value;
+	int16_t flight;
+	double height;
 
 	if (lookup_filtered_indexed_object(unit) == 0)
 		return;
-	record = g_watched_group;
-	if (EF_S16(data + 1) != record)
+	flight = g_watched_group;
+	if (EF_S16(data + 1) != flight)
 		return;
-	EF_U8(record_slot(record)) = EF_U8(data + 3);
+	EF_FLIGHT_GROUP(flight)->waypoint = EF_U8(data + 3);
 
 	if (EF_U8(data + 5) != 0) {
-		/* Only follow the change when the previous slot still shows the
-		   remembered value (or none). */
-		double previous = g_grid_remembered_slot_height;
-		value = unit_slot_value_84f60(unit, (uint8_t)(EF_U8(record_slot(record)) - 1));
-		if (!(value == previous) && value != 0.0)
+		double current = g_autopilot_waypoint_height;
+		height = waypoint_height_84f60(unit, (uint8_t)(EF_FLIGHT_GROUP(flight)->waypoint - 1));
+		if (!(height == current) && height != 0.0)
 			return;
 	}
 
-	value = unit_slot_value_84f60(unit, EF_U8(record_slot(record)));
-	g_grid_remembered_slot_height = value == 0.0 ? NO_SLOT_VALUE : value;
+	height = waypoint_height_84f60(unit, EF_FLIGHT_GROUP(flight)->waypoint);
+	g_autopilot_waypoint_height = height == 0.0 ? DEFAULT_WAYPOINT_HEIGHT : height;
 	if (g_autopilot_mode == 0)
-		g_grid_displayed_slot_height = g_grid_remembered_slot_height;
+		g_autopilot_height = g_autopilot_waypoint_height;
 }

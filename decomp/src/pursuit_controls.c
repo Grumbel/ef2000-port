@@ -18,8 +18,8 @@ static ef_object_relation_fields *pursuit_relation(void)
 
 static uint8_t pursuit_object_type(void)
 {
-    const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_group_table +
-        (int32_t)pursuit_object()->world_grid_row * (int32_t)sizeof(ef_world_grid_cell));
+    const ef_flight_group *cell = ef_guest_memory_ptr(g_group_table +
+        (int32_t)pursuit_object()->world_grid_row * (int32_t)sizeof(ef_flight_group));
     return cell->object_type;
 }
 

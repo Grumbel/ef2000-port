@@ -24,8 +24,8 @@ uint8_t g_local_player;
 uint8_t g_network_player_count;
 int16_t g_active_group;
 
-static ef_world_grid_cell grid[8];
-static ef_world_grid_cell alternate_grid[8];
+static ef_flight_group grid[8];
+static ef_flight_group alternate_grid[8];
 static uint8_t obj1[0x1a0];
 static uint8_t obj2[0x1a0];
 static int link_set_calls;

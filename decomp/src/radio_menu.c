@@ -12,20 +12,20 @@ enum {
     RADIO_TIMEOUT = 220
 };
 
-static const ef_world_grid_cell *radio_group(int16_t index)
+static const ef_flight_group *radio_group(int16_t index)
 {
     return ef_guest_memory_ptr(g_group_table +
-                               (int32_t)index * (int32_t)sizeof(ef_world_grid_cell));
+                               (int32_t)index * (int32_t)sizeof(ef_flight_group));
 }
 
-static int16_t group_leader(const ef_world_grid_cell *group)
+static int16_t group_leader(const ef_flight_group *group)
 {
-    return (int16_t)(group->indexed_object_packed >> 16);
+    return group->units[0];
 }
 
-static int can_start_attack_run(const ef_world_grid_cell *group)
+static int can_start_attack_run(const ef_flight_group *group)
 {
-    const ef_grid_clock_point *points;
+    const ef_waypoint *points;
 
     if (group->current_mode == 6)
         return 0;
@@ -33,8 +33,8 @@ static int can_start_attack_run(const ef_world_grid_cell *group)
     case 1:
         if (group->current_mode == 5)
             return 0;
-        points = ef_guest_memory_ptr(group->clock_base);
-        return points[group->activity_countdown].kind == 5;
+        points = ef_guest_memory_ptr(group->waypoints);
+        return points[group->waypoint].kind == 5;
     case 6:
     case 7:
         return 1;
@@ -49,7 +49,7 @@ static int can_start_attack_run(const ef_world_grid_cell *group)
  * role checks treat group 255 as absent. The command tests still index it. */
 uint8_t radio_command_available(int16_t code)
 {
-    const ef_world_grid_cell *group = radio_group(g_active_group);
+    const ef_flight_group *group = radio_group(g_active_group);
     int leader = g_active_group != 0xff &&
                  (uint16_t)group_leader(group) == g_watched_unit;
     uint8_t role = g_radio_phrases[code].required_role;
@@ -57,7 +57,7 @@ uint8_t radio_command_available(int16_t code)
     if (role == 1 && !leader)
         return 0;
     if (role == 2 && !leader &&
-        (g_active_group == 0xff || group->second_pair_leader != g_watched_unit))
+        (g_active_group == 0xff || !EF_FLIGHT_MEMBER_IS(group, 2, g_watched_unit)))
         return 0;
 
     switch (code) {

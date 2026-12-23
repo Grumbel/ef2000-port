@@ -154,7 +154,7 @@ int main(void)
 
     g_group_table = 0x5000;
     child->grid_index_packed = 2 << 16;
-    ef_world_grid_cell *cell = (ef_world_grid_cell *)(guest + 0x5000 + 2 * 0xca);
+    ef_flight_group *cell = (ef_flight_group *)(guest + 0x5000 + 2 * 0xca);
     cell->detail_mode = 11;
     special_return = 0x100;
     assert(indexed_object_has_grid_link(6) == 1);

@@ -36,14 +36,14 @@ double convert_signed_short_scale(int16_t value)
     return (double)value * (double)g_short_to_float_scale;
 }
 
-/* 0x855c8, 57 bytes. Unlike other grid consumers, the row argument is the
- * full 32-bit EAX. Count is an unsigned byte and clock stride is 25 bytes. */
-uint8_t grid_clock_reaches_reference(int32_t row)
+/* 0x855c8, 57 bytes. Whether the time of a flight's current waypoint has come.
+ * The index is the full 32-bit register here. */
+uint8_t waypoint_time_reached(int32_t index)
 {
-    const ef_world_grid_cell *cell = (const ef_world_grid_cell *)
-        ef_guest_memory_ptr(g_group_table + (uint32_t)row * 0xcau);
-    return reference_clock_reaches(cell->clock_base +
-                                   (uint32_t)cell->activity_countdown * 25u + 16u);
+    const ef_flight_group *flight = (const ef_flight_group *)
+        ef_guest_memory_ptr(g_group_table + (uint32_t)index * 0xcau);
+    return reference_clock_reaches(flight->waypoints +
+        (uint32_t)flight->waypoint * 25u + (uint32_t)offsetof(ef_waypoint, time));
 }
 
 /* 0x88100, 50 bytes. Object+0x56 is first invalidated with 0x00ff (not

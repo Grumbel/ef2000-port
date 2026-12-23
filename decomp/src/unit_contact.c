@@ -96,19 +96,19 @@ static int32_t truncate_escort_distance(double value)
 }
 #endif
 
-static const ef_world_grid_cell *contact_grid_cell(int16_t index)
+static const ef_flight_group *contact_grid_cell(int16_t index)
 {
     return ef_guest_memory_ptr(g_group_table + (int32_t)index *
-                               (int32_t)sizeof(ef_world_grid_cell));
+                               (int32_t)sizeof(ef_flight_group));
 }
 
 /* 0x7030, 459 bytes. Report a contact to the escort and its neighbors. */
 void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
 {
-    const ef_world_grid_cell *source_cell = ef_guest_memory_ptr(source);
-    const ef_world_grid_cell *contact_cell = ef_guest_memory_ptr(contact);
+    const ef_flight_group *source_cell = ef_guest_memory_ptr(source);
+    const ef_flight_group *contact_cell = ef_guest_memory_ptr(contact);
     int16_t escort_index = contact_cell->forward_link;
-    const ef_world_grid_cell *escort = contact_grid_cell(escort_index);
+    const ef_flight_group *escort = contact_grid_cell(escort_index);
     unsigned slot;
 
     if ((uint16_t)(source_cell->locator_packed >> 16) !=
@@ -120,7 +120,7 @@ void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
         const ef_grid_adjacency *list = ef_guest_memory_ptr(g_group_routes +
             (int32_t)escort->adjacency_group * (int32_t)sizeof(ef_grid_adjacency));
         int16_t index = list->neighbors[slot];
-        const ef_world_grid_cell *neighbor;
+        const ef_flight_group *neighbor;
         uint32_t kind;
         uint32_t arg;
         uint32_t distance = 0;
@@ -149,7 +149,7 @@ void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
         }
 
         if ((uint16_t)guest_random_word() % g_contact_reply_odds == 0)
-            dispatch_unit_event_46254((uint32_t)(source_cell->indexed_object_packed >> 16),
-                neighbor->indexed_object_packed >> 16, kind, arg, distance, height);
+            dispatch_unit_event_46254((uint32_t)source_cell->units[0],
+                neighbor->units[0], kind, arg, distance, height);
     }
 }

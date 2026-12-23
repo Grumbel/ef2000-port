@@ -300,8 +300,8 @@ void setup_mission_world_49228(void)
 		poll_device_ready_a42c4();
 		reset_unit_teams_54410();
 	}
-	value = unit_slot_value_84f60((int16_t)g_player_unit,
+	value = waypoint_height_84f60((int16_t)g_player_unit,
 		EF_U8(g_group_table + (int32_t)g_watched_group * 0xca + 0x8eu));
-	g_grid_remembered_slot_height = value == 0.0 ? -304.8 : value;
+	g_autopilot_waypoint_height = value == 0.0 ? -304.8 : value;
 	reset_working_state_e76c8();
 }

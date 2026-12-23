@@ -50,12 +50,12 @@ static void test_clock_helpers(void)
 {
     put16(0x200, 1); put16(0x202, 2); put16(0x204, 3);
     assert(clock_words_to_seconds(0x200) == 3723);
-    assert(clock_triplet_is_present(0x200));
+    assert(waypoint_has_time(0x200));
     put16(0x200, 0xffff); put16(0x202, 0xffff); put16(0x204, 0xffff);
     assert(clock_words_to_seconds(0x200) == -3661);
-    assert(!clock_triplet_is_present(0x200));
+    assert(!waypoint_has_time(0x200));
     put16(0x204, 0);
-    assert(clock_triplet_is_present(0x200));
+    assert(waypoint_has_time(0x200));
 }
 
 static void test_tactical_lookup(void)
@@ -74,18 +74,18 @@ static void test_tactical_lookup(void)
 
 static void test_grid_activity(void)
 {
-    ef_world_grid_cell *row;
+    ef_flight_group *row;
     g_group_table = 0x400;
-    row = (ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table + 2 * 0xca);
-    row->activity_countdown = 0;
-    decrement_grid_activity(2);
-    assert(row->activity_countdown == 0);
-    row->activity_countdown = 2;
-    decrement_grid_activity(2);
-    assert(row->activity_countdown == 1);
-    decrement_grid_activity(2);
-    decrement_grid_activity(2);
-    assert(row->activity_countdown == 0);
+    row = (ef_flight_group *)ef_guest_memory_ptr(g_group_table + 2 * 0xca);
+    row->waypoint = 0;
+    step_waypoint_back(2);
+    assert(row->waypoint == 0);
+    row->waypoint = 2;
+    step_waypoint_back(2);
+    assert(row->waypoint == 1);
+    step_waypoint_back(2);
+    step_waypoint_back(2);
+    assert(row->waypoint == 0);
 }
 
 static void test_ui_panel(void)

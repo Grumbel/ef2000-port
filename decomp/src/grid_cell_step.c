@@ -13,7 +13,7 @@
 
 static ef_addr32 grid_cell(int16_t index)
 {
-    return g_group_table + (uint32_t)((int32_t)index * (int32_t)sizeof(ef_world_grid_cell));
+    return g_group_table + (uint32_t)((int32_t)index * (int32_t)sizeof(ef_flight_group));
 }
 
 /* 0x2e740, 461 bytes, EAX cell plus a stack double RATE and dword
@@ -37,13 +37,13 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
         return;
     cell = grid_cell(index);
     if (CELL_OBJECT_BYTE(cell) == 0u)
-        EF_U8(cell + offsetof(ef_world_grid_cell, current_mode)) = 0u;
-    if (EF_U8(cell + offsetof(ef_world_grid_cell, current_mode)) == 0u)
+        EF_U8(cell + offsetof(ef_flight_group, current_mode)) = 0u;
+    if (EF_U8(cell + offsetof(ef_flight_group, current_mode)) == 0u)
         return;
     g_grid_cell_step_rate = rate;
 
     if ((uint8_t)immediate == 1u) {
-        EF_U8(cell + offsetof(ef_world_grid_cell, reset_state)) = 0u;
+        EF_U8(cell + offsetof(ef_flight_group, reset_state)) = 0u;
         move_flight_2ced4(index, rate);
         update_unit_2d488(index, rate);
         return;
@@ -51,17 +51,17 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
 
     if (g_network_game != 0u && CELL_OWNER(cell) != g_local_player) {
         obj = lookup_filtered_indexed_object(
-            (int16_t)(EF_S32(cell + offsetof(ef_world_grid_cell, indexed_object_packed)) >> 16));
+            EF_S16(cell + offsetof(ef_flight_group, units)));
         if (obj != 0u && EF_U16(obj + 0x18u) == (uint16_t)g_local_player)
             send_grid_marker_short_packet(index);
         return;
     }
 
     if (index == g_active_group) {
-        if (EF_U8(grid_cell(g_active_group) + offsetof(ef_world_grid_cell, reset_state)) == 0u)
+        if (EF_U8(grid_cell(g_active_group) + offsetof(ef_flight_group, reset_state)) == 0u)
             place_group_members_2e184(index);
         track_flight_2c778(index);
-    } else if (EF_U8(cell + offsetof(ef_world_grid_cell, reset_state)) == 1u) {
+    } else if (EF_U8(cell + offsetof(ef_flight_group, reset_state)) == 1u) {
         if ((uint8_t)position_clear_2dee4((uint32_t)(int32_t)index) != 0u)
             reset_grid_cell_state(index);
         else

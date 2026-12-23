@@ -165,7 +165,7 @@ void start_flight_model_e740c(void)
     g_yaw_rate = 0.0;
     if (g_model_on_ground != 0u)
         g_engine_spool = 0.0;
-    g_approach_target_position[0] = g_flight_position[0];
+    g_model_autopilot_target[0] = g_flight_position[0];
     g_reheat_level = 0.0;
     g_elevator = 0.0;
     g_aileron = 0.0;
@@ -179,10 +179,10 @@ void start_flight_model_e740c(void)
     g_aileron_limit = 1.0;
     g_sideslip_angle = 0.0;
     g_rudder_limit = 1.0;
-    g_approach_target_position[1] = g_flight_position[1];
+    g_model_autopilot_target[1] = g_flight_position[1];
     g_model_airbrake_out = 0u;
-    g_approach_target_position[2] = g_flight_position[2];
+    g_model_autopilot_target[2] = g_flight_position[2];
     g_model_drag_chute_fitted = g_flight_start.drag_chute_fitted;
-    g_approach_control_enabled = 0u;
-    g_approach_mode = 0u;
+    g_model_autopilot_engaged = 0u;
+    g_model_autopilot_mode = 0u;
 }

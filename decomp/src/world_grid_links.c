@@ -5,9 +5,9 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_world_grid_cell *grid_row(int16_t cell)
+static ef_flight_group *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
+    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -21,12 +21,12 @@ static ef_external_grid_node *external_node(int16_t index)
  * The original uses literal 0xff as the absent-link sentinel, not -1. */
 void detach_grid_link_on_mode_change(int16_t cell, uint8_t next_mode)
 {
-    ef_world_grid_cell *row = grid_row(cell);
+    ef_flight_group *row = grid_row(cell);
     if (row->current_mode == 3) {
         if (row->link_state == 0) {
             int16_t next_cell = row->forward_link;
             if (next_cell != 0xff) {
-                ef_world_grid_cell *other = grid_row(next_cell);
+                ef_flight_group *other = grid_row(next_cell);
                 if (other->reverse_link == cell && next_mode != 3) {
                     other->reverse_link = 0xff;
                     row->forward_link = 0xff;
@@ -46,7 +46,7 @@ void detach_grid_link_on_mode_change(int16_t cell, uint8_t next_mode)
  * The external record stores only the low byte of the source cell index. */
 void link_external_grid_cell(int16_t cell, int16_t node)
 {
-    ef_world_grid_cell *row = grid_row(cell);
+    ef_flight_group *row = grid_row(cell);
     row->link_state = 1;
     row->forward_link = node;
     if (g_network_game == 0 ||
@@ -61,8 +61,8 @@ void link_external_grid_cell(int16_t cell, int16_t node)
  * into this row's inherited position. Caller checks: 0x72fd/0x2b5b5. */
 void copy_grid_link_position(int16_t cell)
 {
-    ef_world_grid_cell *row = grid_row(cell);
-    ef_world_grid_cell *source = grid_row(row->forward_link);
+    ef_flight_group *row = grid_row(cell);
+    ef_flight_group *source = grid_row(row->forward_link);
     row->inherited_position_a = source->position_a;
     row->inherited_position_b = source->position_b;
     row->inherited_position_c = source->position_c;
@@ -73,7 +73,7 @@ void copy_grid_link_position(int16_t cell)
  * respectively as scaled 64-bit doubles in the world-grid row. */
 void refresh_external_grid_position(int16_t cell)
 {
-    ef_world_grid_cell *row = grid_row(cell);
+    ef_flight_group *row = grid_row(cell);
     ef_external_grid_node *source = external_node(row->forward_link);
     row->inherited_position_a = (double)((long double)source->component_c *
                                           (long double)g_external_grid_scale);

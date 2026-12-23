@@ -392,7 +392,7 @@ void format_state_bytes_82b6c(uint32_t buf)
                         (uint32_t)g_ground_effects_enabled, (uint32_t)g_realism_option_2,
                         (uint32_t)g_realism_option_3, (uint32_t)g_gear_damage_enabled,
                         (uint32_t)g_realism_option_5, (uint32_t)g_realism_option_6,
-                        (uint32_t)g_realism_option_7);
+                        (uint32_t)g_auto_level_enabled);
 }
 
 /* 0x80374, 80 bytes. Create two entries with 0xd7764 (the first with the caller's EAX and parameters 1, 1, 0x5622, 0x7f, 1, 1; the second for the string 0x18878c), store them at 0x1f9020/0x1f9024, set 0x12b0f4 and process the list at 0x1f9020. */
@@ -3174,7 +3174,7 @@ uint32_t heading_to_current_object_66fc(void)
         }
     } else {
         uint32_t rec = (uint32_t)(int32_t)g_active_group * 0xcau;
-        fetch_entry_pair_84e3c((uint32_t)(uintptr_t)pos, g_watched_unit, EF_U8(g_group_table + rec + 0x8eu));
+        waypoint_position_84e3c((uint32_t)(uintptr_t)pos, g_watched_unit, EF_U8(g_group_table + rec + 0x8eu));
     }
     bx = pos[0] - g_player_x;
     dx = pos[1] - g_player_y;
@@ -6930,7 +6930,7 @@ void unpack_settings_3519c(ef_addr32 src)
     float f;
     for (i = 0u; i < 0x2cu; i += 4u)
         EF_U32(0x00125828u + i) = EF_U32(src + i);
-    g_realism_option_7 = EF_U8(src + 0x2cu);
+    g_auto_level_enabled = EF_U8(src + 0x2cu);
     g_palette_flash_level = EF_U8(src + 0x2du);
     g_vision_fade[1] = EF_U16(src + 0x2eu);
     g_vision_fade[0] = EF_U16(src + 0x30u);
@@ -9686,35 +9686,31 @@ void build_mode_label_326d8(void)
     }
 }
 
-/* 0x84e3c, 289 bytes. Fetch two packed words for sub-entry SUB (BL) of the class record owned by unit UNIT (DX, signed) into OUT[0..1] (EAX): the unit's class (high half of dword +0x26) indexes the 0xca-byte records at dword 0x19bb58, a missing table (+0x8a) is reported through 0x132a74 with 0x189bf8; entries whose byte +0x18 is exactly 5 are then replaced by 0x400 + (word << 11) style packed values built from the record at +0xb5. */
-void fetch_entry_pair_84e3c(ef_addr32 out, uint32_t unit, uint32_t sub)
+/* 0x84e3c, 289 bytes. The position of a waypoint of the unit's flight, in map
+ * units: y to OUT[0], x to OUT[1]. For a target each member of the flight has
+ * its own aiming point: the cell of the target (+0xb5) and an offset. */
+void waypoint_position_84e3c(ef_addr32 out, uint32_t unit, uint32_t waypoint)
 {
-    int32_t u16 = (int16_t)unit;
-    ef_addr32 u = lookup_filtered_indexed_object(u16);
-    int32_t cls;
-    ef_addr32 rec;
-    ef_addr32 tbl;
-    ef_addr32 p2;
-    uint32_t off;
-    uint32_t b;
-    if (u == 0u)
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)unit);
+    int32_t index;
+    const ef_waypoint *point;
+    ef_addr32 target;
+    uint32_t member;
+
+    if (object == 0u)
         return;
-    cls = (int32_t)EF_U32(u + 0x26u) >> 16;
-    rec = g_group_table + (uint32_t)(cls * 0xca);
-    if (EF_U32(rec + 0x8au) == 0u)
-        guest_callptr3_x(g_gui_error_hook, 0x00189bf8u, (uint32_t)u16, (uint32_t)cls);
-    off = (sub & 0xffu) * 25u;
-    tbl = EF_U32(rec + 0x8au);
-    EF_U32(out) = EF_U32(tbl + off + 4u);
-    EF_U32(out + 4u) = EF_U32(tbl + off);
-    if (EF_U8(tbl + off + 0x18u) != 5u)
+    index = EF_S16(object + 0x28u);
+    if (EF_FLIGHT_GROUP(index)->waypoints == 0u)
+        guest_callptr3_x(g_gui_error_hook, 0x00189bf8u, (uint32_t)(int32_t)(int16_t)unit, (uint32_t)index);
+    point = (const ef_waypoint *)ef_guest_memory_ptr(EF_FLIGHT_GROUP(index)->waypoints) + (waypoint & 0xffu);
+    EF_S32(out) = point->y;
+    EF_S32(out + 4u) = point->x;
+    if (point->kind != 5u)
         return;
-    b = EF_U8(u + 0x2au);
-    p2 = EF_U32(rec + 0xb5u);
-    EF_U32(out + 4u) = (uint32_t)((int32_t)(int16_t)EF_U16(p2) << 11) + 0x400u
-                     + (uint32_t)((int32_t)EF_U32(p2 + b * 6u + 0x16u) >> 16);
-    EF_U32(out) = (uint32_t)(((int32_t)EF_U32(p2) >> 16) << 11) + 0x400u
-                + (uint32_t)((int32_t)EF_U32(p2 + b * 6u + 0x18u) >> 16);
+    member = EF_U8(object + 0x2au);
+    target = EF_U32(ef_guest_address(EF_FLIGHT_GROUP(index)) + 0xb5u);
+    EF_S32(out + 4u) = EF_S16(target) * 2048 + 1024 + EF_S16(target + member * 6u + 0x18u);
+    EF_S32(out) = EF_S16(target + 2u) * 2048 + 1024 + EF_S16(target + member * 6u + 0x1au);
 }
 
 /* 0x9f850, 240 bytes. Queue the 29-byte record INDEX (AX, signed; table at [0x417174] + 0xb) as a table entry: run the hook at 0x132af4 with (0, 0), copy the words 0x41718e/0x417190 (+ word 0x417222)/0x417192 to 0x417188..8c, fill the descriptor 0x1600a8..b8 (record word, record + 0x14, scratch 0x417154, position 0x417188, count 1) and, when the record byte +0x1c is non-zero, add the first point of its list (at [0x41717c] + 2 * (dword +0x10 >> 16)) to the position and use that byte as the count; then append the entry (0x16018a). */
@@ -11566,7 +11562,7 @@ void try_engagement_168d8(uint32_t a, uint32_t b, uint32_t skip)
     if ((uint8_t)skip == 0u) {
         if (b_kind == 1u) {
             clear_missile_slots_16c7c(b);
-            decrement_grid_row_link_wide((int32_t)b);
+            go_to_last_waypoint_wide((int32_t)b);
         }
         guest_fn_16e60_x(a, b);
     }
@@ -11717,7 +11713,7 @@ void pack_settings_record_35c08(void)
 {
     double d;
     memcpy_dc832(0x0019f370u, 0x00125828u, 44u);
-    EF_U8(0x0019f39cu) = g_realism_option_7;
+    EF_U8(0x0019f39cu) = g_auto_level_enabled;
     EF_U8(0x0019f39du) = g_palette_flash_level;
     EF_U16(0x0019f39eu) = (uint16_t)g_vision_fade[1];
     EF_U16(0x0019f3a0u) = (uint16_t)g_vision_fade[0];
@@ -13033,14 +13029,14 @@ void lift_off_711f0(void)
 }
 
 /* 0x65c1c, 249 bytes. Pick the nearest unit of kind 3 (0x6acc) to the viewpoint (dwords 0x1a5bec, 0x1a5bf0, 0x1a5be8 divided by 256) among the ring of units walked with 0x663a4(.., 1), starting from the first, and store its id in word 0x1a8242 (0xffff when there is none or the selected object, high word of 0x1f71c8, is missing). The squared distance uses the signed high words of the unit's first three dwords. */
-void pick_nearest_unit_65c1c(void)
+void pick_nearest_tanker_65c1c(void)
 {
     ef_addr32 sel = lookup_filtered_indexed_object(g_watched_unit);
     int32_t first = -1;
     int32_t best = -1;
     int32_t bestd = 0x7fffffff;
     int32_t id;
-    g_cockpit_tracked_unit = 0xffffu;
+    g_nearest_tanker_unit = 0xffffu;
     if (sel == 0u)
         return;
     id = (int16_t)find_next_unit_663a4((uint32_t)-1, 1u);
@@ -13064,7 +13060,7 @@ void pick_nearest_unit_65c1c(void)
         }
         id = (int16_t)find_next_unit_663a4((uint32_t)id, 1u);
     }
-    g_cockpit_tracked_unit = (uint16_t)best;
+    g_nearest_tanker_unit = (uint16_t)best;
 }
 
 /* 0x2c358, 251 bytes. Is any record near the current one flagged by 0x2c224? Only when byte 0x196fe8 is 1: take the current record P (high word of 0x19bb5c) and scan the records P - 4 .. P + 4 (clamped to 0 and the count at 0x19bb54) whose group word (+0x1c) equals P's, then P itself unless it is 0xff, and with byte 0x127da9 set the owner records (+0x26 high word) of the objects listed at 0x1a5c2e + 0x1b * i (count byte 0x12583a); each is passed to 0x2c224 and a true result makes the function return 1. */
@@ -13359,7 +13355,7 @@ void assign_task_71fc(ef_addr32 a, ef_addr32 b)
     EF_U16(EF_U32(rec + 0x8au) + 0x16u) = EF_U16(0x00125842u);
     amount = (int16_t)((((int16_t)(EF_U16(0x00121e82u) * 0x1eu)) + 3) * 0x32);
     advance_clock_ticks_407c4(
-        ((const ef_world_grid_cell *)ef_guest_memory_ptr(rec))->clock_base + 0x10u, amount);
+        ((const ef_flight_group *)ef_guest_memory_ptr(rec))->waypoints + 0x10u, amount);
     EF_U8(rec + 0x26u) = 0u;
     EF_U16(rec + 0x24u) = (uint16_t)g_contact_player_cell;
     if (g_network_game == 0u || g_local_player == EF_U8(b))
@@ -14802,7 +14798,7 @@ void draw_map_cursor_5a2d0(void)
     store_four_dwords_17cf9c((uint32_t)g_tactical_min_x, (uint32_t)g_tactical_max_x,
                    (uint32_t)(g_tactical_min_y - half), (uint32_t)g_tactical_max_y);
     owner = EF_U8(g_group_table + (uint32_t)g_active_group * 0xcau + 0x8eu);
-    fetch_entry_pair_84e3c(ef_guest_address(pos), (uint32_t)g_watched_unit, owner);
+    waypoint_position_84e3c(ef_guest_address(pos), (uint32_t)g_watched_unit, owner);
     d = cell_distance_at_7b16c(0u, (int32_t)pos[0], (int32_t)pos[1]);
     if (guest_fn_5cb1c_x((uint32_t)(uintptr_t)pr, (int32_t)pos[0], (int32_t)(0u - d), (int32_t)pos[1]) == 0u)
         return;
@@ -15065,7 +15061,7 @@ void measure_view_range_67d4(void)
     } else {
         idx = g_active_group;
         flag = EF_U8(g_group_table + (uint32_t)(idx * 0xca) + 0x8eu);
-        fetch_entry_pair_84e3c(ef_guest_address(pt), (uint32_t)g_watched_unit, flag);
+        waypoint_position_84e3c(ef_guest_address(pt), (uint32_t)g_watched_unit, flag);
     }
     dy = (int32_t)pt[1] - g_player_y;
     dx = (int32_t)pt[0] - g_player_x;
@@ -18274,7 +18270,7 @@ void check_row_target_85604(uint32_t id, double scale)
 	memcpy(&hd, ef_guest_memory_ptr(row + 0x79u), 8);
 	h = hd * 20.0;
 	if (hd * scale > dist) {
-		refresh_row_target_857bc((int16_t)ib);
+		finish_waypoint_857bc((int16_t)ib);
 		return;
 	}
 	kind = EF_U8(0x00128568u + (uint32_t)EF_U8(row + 0x19u) * 0xe5u);
@@ -18294,7 +18290,7 @@ void check_row_target_85604(uint32_t id, double scale)
 		if (!(h * 1.5 > dist))
 			return;
 	}
-	refresh_row_target_857bc((int16_t)ib);
+	finish_waypoint_857bc((int16_t)ib);
 }
 
 /* 0x89c64, 418 bytes. Load the flight model of aircraft record REC (EAX; type byte +0x18 selects the 145-byte row at 0x12bc99 + 145 * type): double 0x1fcca0 = frame time word 0x127d92 * 0.02, double 0x1fcf50 = row double +0, the dword pairs 0x1fcef8, 0x1fcc80 (or the row's alternates when byte 0x20f230 is set), 0x1fcf08, 0x1fcc88 are copied from the row, double 0x1fcee8 = row double (+0x3c) * pi * (1/180). The derived blocks are then computed (0x88c54 -> 0x1fcf58, 0x88c80 -> 0x1fcf88/0x1fcfd0, 0x88d4c -> 0x1fd020, 0x88d84 -> 0x1fcf48), the coefficient 0x1fcc90 = 0x6c1f0(double 0x1fcf68), the doubles 0x1fcc98 and 0x1fcf10 are set to constants (the latter 9.81 unless the type is 1, 9 or 0x14 and byte 0x20f230 is clear: then 0.0). */
@@ -18451,7 +18447,7 @@ uint8_t row_wins_over_neighbour_2bcb8(uint32_t ax)
 	ch = EF_U8(rs + 0x8eu);
 	if (cl > ch) {
 		if (EF_U8(rx + 0x1bu) == 2u)
-			decrement_grid_activity((int16_t)x);
+			step_waypoint_back((int16_t)x);
 		return 1u;
 	}
 	if (cl < ch) {

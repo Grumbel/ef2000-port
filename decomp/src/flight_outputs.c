@@ -6,6 +6,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_autopilot.h"
 #include "ef_globals.h"
 
 /* 0xe4340, 1034 bytes. Fill the output record from the flight model once a
@@ -55,10 +56,10 @@ void send_flight_output_e4340(void)
     g_flight_output.drag_chute_open = g_model_drag_chute_open;
     g_flight_output.arrestor_hook_down = g_arrestor_hook_down;
     g_flight_output.arrestor_cable_present = g_arrestor_cable_present;
-    g_flight_output.cancel_pitch = g_cancel_pitch_requested;
-    g_flight_output.cancel_roll = g_cancel_roll_requested;
-    g_flight_output.autopilot = g_approach_control_enabled;
-    g_flight_output.autopilot_mode = g_approach_mode;
+    g_flight_output.level_attitude = g_model_level_attitude;
+    g_flight_output.level_wings = g_model_level_wings;
+    g_flight_output.autopilot = g_model_autopilot_engaged;
+    g_flight_output.autopilot_mode = g_model_autopilot_mode;
     g_flight_output.frozen = g_flight_model_frozen;
     g_flight_output.elevator_angle = g_elevator * g_full_elevator_angle;
     g_flight_output.aileron_angle = g_aileron * g_full_aileron_angle;
@@ -68,7 +69,7 @@ void send_flight_output_e4340(void)
     g_flight_output.left_strut = g_left_strut_travel;
     g_flight_output.right_strut = g_right_strut_travel;
     g_flight_output.reheat = g_reheat_level;
-    g_flight_output.autopilot_height = g_approach_reference_height;
+    g_flight_output.autopilot_height = g_model_autopilot_height;
     g_flight_output.target_speed = g_target_speed;
 }
 
@@ -89,12 +90,11 @@ static uint8_t truncated_byte(double value)
 }
 
 #define GEAR_LIMIT_SPEED 150.0
-#define AUTOPILOT_MODE_4 4u
 
 /* 0x0007957c, 1111 bytes. Take the flight model's results over into the
  * player's globals and publish the cockpit view. The gear is pulled up
  * (0x18118) above 150 m/s. The fuel stays as it is while 0x125846 is 1. An
- * autopilot the model has given up is switched off, except in mode 4. */
+ * autopilot the model has given up is switched off, except by the auto level key. */
 void receive_flight_output_7957c(void)
 {
     double heading;
@@ -150,12 +150,12 @@ void receive_flight_output_7957c(void)
     g_player_hook_down = g_flight_output.arrestor_hook_down;
     g_right_engine_running = truncated_byte(g_flight_output.right_engine);
     g_flight_frozen = g_flight_output.frozen;
-    g_cockpit_tracking_active = g_flight_output.cancel_pitch;
-    g_cancel_roll_command = g_flight_output.cancel_roll;
+    g_level_attitude_command = g_flight_output.level_attitude;
+    g_level_wings_command = g_flight_output.level_wings;
     if (g_flight_output.autopilot == 0u && g_autopilot_engaged != 0u &&
-        g_autopilot_mode != AUTOPILOT_MODE_4)
+        g_autopilot_mode != AUTOPILOT_AUTO_LEVEL)
         g_autopilot_engaged = 0u;
-    g_grid_displayed_slot_height = g_flight_output.autopilot_height;
+    g_autopilot_height = g_flight_output.autopilot_height;
     g_player_attitude_00 = g_flight_output.attitude[0][0];
     g_player_attitude_01 = g_flight_output.attitude[0][1];
     g_player_attitude_02 = g_flight_output.attitude[0][2];

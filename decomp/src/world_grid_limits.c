@@ -5,9 +5,9 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_world_grid_cell *grid_row(int16_t cell)
+static ef_flight_group *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
+    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -36,7 +36,7 @@ static int16_t attached_index(const uint8_t *row, uint16_t entry)
 void recompute_grid_limit(int16_t cell)
 {
     uint16_t entry;
-    ef_world_grid_cell *row;
+    ef_flight_group *row;
     uint8_t type;
     double threshold;
     union { double value; uint32_t words[2]; } representation;

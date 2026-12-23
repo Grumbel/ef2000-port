@@ -45,20 +45,20 @@ uint8_t tactical_lookup_contains(uint8_t code)
     return 0;
 }
 
-/* 0x85144, 0x25 bytes. Zero AL iff all three signed words are -1. */
-uint8_t clock_triplet_is_present(ef_addr32 clock)
+/* 0x85144, 0x25 bytes. Whether a waypoint has a time: hour, minute
+ * and second are -1 when it has none. */
+uint8_t waypoint_has_time(ef_addr32 time)
 {
-    const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(clock);
+    const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(time);
     return read_word(p) != 0xffffu || read_word(p + 2) != 0xffffu ||
            read_word(p + 4) != 0xffffu;
 }
 
-/* 0x85358, 0x26 bytes. Signed AX row, 0xca-byte guest records. */
-void decrement_grid_activity(int16_t row)
+/* 0x85358, 0x26 bytes. Send a flight back to the previous waypoint. */
+void step_waypoint_back(int16_t index)
 {
-    ef_world_grid_cell *cell =
-        (ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table + (int32_t)row * 0xca);
-    if (cell->activity_countdown != 0) { --cell->activity_countdown; }
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    if (flight->waypoint != 0) { --flight->waypoint; }
 }
 
 /* 0x86920, 0x47 bytes. Five indices all become one; four independent

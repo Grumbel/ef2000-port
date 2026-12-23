@@ -91,7 +91,7 @@ uint8_t indexed_object_has_grid_link(int16_t index)
     const ef_linked_object *object = (const ef_linked_object *)ef_guest_memory_ptr(object_address);
     int16_t grid_index = (int16_t)(object->grid_index_packed >> 16);
     ef_addr32 grid_address = g_group_table + (ef_addr32)(int32_t)grid_index * 0xcau;
-    ef_world_grid_cell *grid = (ef_world_grid_cell *)ef_guest_memory_ptr(grid_address);
+    ef_flight_group *grid = (ef_flight_group *)ef_guest_memory_ptr(grid_address);
 
     if (grid->detail_mode == 11) {
         return (uint8_t)(check_special_object_grid_link(index) != 0);

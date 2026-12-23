@@ -460,8 +460,8 @@ decomp/src/tracked_camera.c
 decomp/src/unit_tick.c
 decomp/src/float_helpers1.c
 decomp/src/rwr_contacts.c
-decomp/src/view_adjust.c
-decomp/src/grid_clock_advance.c
+decomp/src/autopilot_keys.c
+decomp/src/waypoint_advance.c
 decomp/src/projectile_step.c
 decomp/src/allocation_wrappers.c
 decomp/src/route_nodes.c
@@ -490,7 +490,7 @@ decomp/src/cockpit_geometry.c
 decomp/src/device_event_pump.c
 decomp/src/renderer_outline.c
 decomp/src/flight_inputs.c
-decomp/src/row_target.c
+decomp/src/waypoint_finish.c
 decomp/src/scene_formation.c
 decomp/src/object_geometry.c
 decomp/src/scene_weapon_scan.c
@@ -627,9 +627,10 @@ decomp/src/renderer_endian_helpers.c
 decomp/src/gameport_cursor.c
 decomp/src/gameport_poll.c
 decomp/src/cockpit_slot_callbacks.c
+decomp/src/autopilot_buttons.c
 decomp/src/game_helpers110.c
 decomp/src/weapon_station_cycle.c
-decomp/src/autopilot_waypoint.c
+decomp/src/waypoint_player.c
 decomp/src/joystick_button_actions.c
 decomp/src/view_basis.c
 decomp/src/shape_stream.c

@@ -105,7 +105,7 @@ uint32_t flag_object_and_forward(int16_t index)
 }
 
 /* 0x173a4, 30 bytes. As 0x85400 but with a full 32-bit row index. */
-void decrement_grid_row_link_wide(int32_t cell)
+void go_to_last_waypoint_wide(int32_t cell)
 {
     ef_addr32 row = g_group_table + (ef_addr32)(cell * 0xca);
     EF_U8(row + 0x8e) = (uint8_t)(EF_U8(row + 0x8f) - 1u);

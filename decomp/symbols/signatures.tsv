@@ -8,7 +8,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00017604	key_pan_view_left_17604			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017604; flight key handler; docs/compiler-abi.md
 0x00017668	key_pan_view_right_17668			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017668; flight key handler; docs/compiler-abi.md
 0x000176cc	key_refuelling_probe_176cc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000176cc; flight key handler; docs/compiler-abi.md
-0x00017724	key_cockpit_mode6_17724			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017724; flight key handler; docs/compiler-abi.md
+0x00017724	key_refuelling_mode_17724			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017724; flight key handler; docs/compiler-abi.md
 0x0001795c	key_digit0_1795c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001795c; flight key handler; docs/compiler-abi.md
 0x000179a0	key_digit1_179a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000179a0; flight key handler; docs/compiler-abi.md
 0x000179e0	key_digit2_179e0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000179e0; flight key handler; docs/compiler-abi.md
@@ -26,7 +26,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00017eb4	key_map_page_17eb4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017eb4; flight key handler; docs/compiler-abi.md
 0x00017f38	key_next_aam_17f38			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017f38; flight key handler; docs/compiler-abi.md
 0x00018030	key_select_gun_18030			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018030; flight key handler; docs/compiler-abi.md
-0x000180e8	key_cockpit_mode2_180e8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000180e8; flight key handler; docs/compiler-abi.md
+0x000180e8	key_landing_mode_180e8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000180e8; flight key handler; docs/compiler-abi.md
 0x000181b4	key_next_agm_181b4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000181b4; flight key handler; docs/compiler-abi.md
 0x00018258	key_afterburner_on_18258			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018258; flight key handler; docs/compiler-abi.md
 0x000182f0	key_afterburner_off_182f0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000182f0; flight key handler; docs/compiler-abi.md
@@ -52,7 +52,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00018db4	key_damage_tick_18db4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018db4; flight key handler; docs/compiler-abi.md
 0x00018de8	key_toggle_tactical_display_18de8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018de8; flight key handler; docs/compiler-abi.md
 0x00018e1c	key_start_timer_18e1c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018e1c; flight key handler; docs/compiler-abi.md
-0x00018e48	key_toggle_autothrottle_18e48			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018e48; flight key handler; docs/compiler-abi.md
+0x00018e48	key_auto_level_18e48			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018e48; flight key handler; docs/compiler-abi.md
 0x00018f48	key_page12_18f48			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018f48; flight key handler; docs/compiler-abi.md
 0x00018f8c	key_page13_18f8c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018f8c; flight key handler; docs/compiler-abi.md
 0x00018fc4	key_page4_18fc4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00018fc4; flight key handler; docs/compiler-abi.md
@@ -211,7 +211,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00119be0	update_engine_thrust_119be0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00119be0 (813 bytes); EAX clobbered; engine spool, thrust and vectored thrust force/moments; square 0xb3fd0, pow 0xb3fec, cos/sin 0xb45a2/0xb45ac
 0x000e4340	send_flight_output_e4340			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e4340 (1034 bytes); EAX clobbered; saves the flight model into the record at 0x4330d9 (loader 0x7957c); checked sqrt 0xa4470
 0x0006c92c	update_lift_and_drag_6c92c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006c92c (814 bytes); EAX clobbered; AI lift demand, pitch-rate limits and drag
-0x0001cfd8	adjust_view_1cfd8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001cfd8 (829 bytes); EAX clobbered; held view keys move the external view height, orbit angle and distance per view mode
+0x0001cfd8	adjust_autopilot_1cfd8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001cfd8 (829 bytes); EAX clobbered; held view keys move the external view height, orbit angle and distance per view mode
 0x0002ced4	move_flight_2ced4	AX:int16_t,[ESP+4]:double_lo,[ESP+8]:double_hi		ebx,ecx,edx,esi,edi,ebp	8	Original 0x0002ced4 (1387 bytes); move an inactive flight along its waypoints by DT seconds; docs/compiler-abi.md
 0x0002c778	track_flight_2c778	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002c778 (1398 bytes); average an active flight's position and speed from its members and advance its state; docs/compiler-abi.md
 0x000257d0	run_break_stage_257d0	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000257d0 (1207 bytes); staged break-away of the current object from its target, side in AL; docs/compiler-abi.md
@@ -344,7 +344,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000e490	spawn_route_events_e490			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000e490 (625 bytes); docs/compiler-abi.md
 0x00097064	reset_view_97064			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00097064 (620 bytes); preserves EBX, ECX, EDX, ESI (and EDI on the no-camera path); docs/compiler-abi.md
 0x00052164	load_mission_init_52164		ax:1	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00052164 (611 bytes); returns EBX = 1 in EAX; docs/compiler-abi.md
-0x000857bc	refresh_row_target_857bc	ax:row		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000857bc (615 bytes); EAX clobbered; two 0xb4250 conversions whose results are dropped; docs/compiler-abi.md
+0x000857bc	finish_waypoint_857bc	ax:row		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000857bc (615 bytes); EAX clobbered; two 0xb4250 conversions whose results are dropped; docs/compiler-abi.md
 0x000772d0	check_link_contact_772d0	ax:object,dx:unit		ebx,ecx,esi,edi,ebp	0	Original 0x000772d0 (610 bytes); EAX/EDX clobbered; x87 range compare against 0xb4364; docs/compiler-abi.md
 0x00006460	get_standard_info_6460			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00006460 (610 bytes); EAX clobbered; x87 product truncated via 0x9d72c; docs/compiler-abi.md
 0x00075ca0	update_g_vision_75ca0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00075ca0 (608 bytes); EAX clobbered; x87 single-precision state, truncation via 0x9d72c; docs/compiler-abi.md
@@ -471,8 +471,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00040774	clock_words_to_seconds	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x40774 (54 bytes); callers c630@c63a/40870@40880; Signed 3-word clock a*3600+b*60+c; docs/compiler-abi.md
 0x00050a1c	tactical_lookup_contains	AL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x50a1c (54 bytes); callers 5086c@508c9/508fc@50929; Signed limit, byte index wrapping; AH scratch; docs/compiler-abi.md
 0x000809bc	clear_panel_strip	AX:int16_t	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x809bc (89 bytes); callers 80abc@80ae0/878c8@87963; Signed IDIV 16 remainder; clear 16 + metadata; docs/compiler-abi.md
-0x00085144	clock_triplet_is_present	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x85144 (37 bytes); callers 8516c@8531e/857bc@85858; All three signed words -1 gives AL zero; docs/compiler-abi.md
-0x00085358	decrement_grid_activity	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x85358 (38 bytes); callers 2bcb8@2bd18/85380@853cf; 0xca-row byte +0x8e saturating decrement; docs/compiler-abi.md
+0x00085144	waypoint_has_time	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x85144 (37 bytes); callers 8516c@8531e/857bc@85858; All three signed words -1 gives AL zero; docs/compiler-abi.md
+0x00085358	step_waypoint_back	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x85358 (38 bytes); callers 2bcb8@2bd18/85380@853cf; 0xca-row byte +0x8e saturating decrement; docs/compiler-abi.md
 0x00086920	reset_ui_panel_selection		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x86920 (71 bytes); callers 17f10@1800f/5f634@5f68d; Four word resets and five default-one selectors; docs/compiler-abi.md
 0x00087f9c	find_ui_linked_tag	AL:uint8_t,DX:int16_t	EAX:ef_addr32	ebx,ecx,esi,edi,ebp	0	Original 0x87f9c (71 bytes); callers 55928@55944/55b80@55ba8; List scan uses sentinel and +0x34 link; docs/compiler-abi.md
 0x0008d0e0	mark_ui_links_by_slot	AX:int16_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x8d0e0 (57 bytes); callers 8d11c@8d1f7/8d330@8d36e; Mark +0x42 when word +0x56 matches, return sentinel; docs/compiler-abi.md
@@ -489,7 +489,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000294ec	fire_unit_weapons_294ec	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Unit weapon release
 0x00053308	convert_signed_short_scale	AX:int16_t	ST0:float10	eax,ebx,ecx,edx,esi,edi,ebp	0	Original 0x53308 (19 bytes); FILD signed AX then multiply float32 scale; callers 53350@533c6/53618@53633; docs/compiler-abi.md
 0x00080abc	advance_panel_strip		AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x80abc (87 bytes); Signed IDIV remainder, clear strip then cursor metadata; callers 55928@55a92/87db8@87e50; docs/compiler-abi.md
-0x000855c8	grid_clock_reaches_reference	EAX:int32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x855c8 (57 bytes); 0xca grid row, +0x8a clock pointer and +0x8e count; callers 2d488@2d635/857bc@85863; docs/compiler-abi.md
+0x000855c8	waypoint_time_reached	EAX:int32_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x855c8 (57 bytes); 0xca grid row, +0x8a clock pointer and +0x8e count; callers 2d488@2d635/857bc@85863; docs/compiler-abi.md
 0x000860c0	first_nonignored_activity_slot	AX:int16_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x860c0 (80 bytes); Filtered object slots excluding codes 21/22; callers 8c49c@8c8a1/8cb60@8cbac; docs/compiler-abi.md
 0x00088100	refresh_object_child_slot	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x88100 (50 bytes); Child pointer +0x30 and +0x56 slot sentinel; callers 87db8@87e5b/883cc@8840d; docs/compiler-abi.md
 0x00088c80	transform_child_coordinates	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x88c80 (80 bytes); Three doubled scaled outputs from child +8/+0/+4; callers 89060@89095/8935c@893a4; docs/compiler-abi.md
@@ -576,7 +576,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000550b0	apply_marker_to_grid_row	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x550b0 (39 bytes); compare 0x1a666b with record+3, movsx word record+1 times 0xca from 0x19bb58; caller 581b0@582dc; docs/compiler-abi.md
 0x00055760	send_two_word_packet_4f	AX:uint16_t,DX:uint16_t		ebx,ecx,esi,edi,ebp	0	Original 0x55760 (36 bytes); Packet 4f AX DX little-endian size 5; caller 8d59c@8d7ae; docs/compiler-abi.md
 0x00055860	clear_activity_record_flag	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x55860 (35 bytes); Clear byte at 0x1a5c32+23*record[1] then call 0x544c0; caller 581b0@58437; docs/compiler-abi.md
-0x00055bd0	send_two_word_byte_packet_42	AX:uint16_t,DX:uint16_t,BL:uint8_t		ecx,esi,edi,ebp	0	Original 0x55bd0 (38 bytes); Packet 42 AX DX BL size 6; BH overwritten with opcode; caller 8516c@851e7; docs/compiler-abi.md
+0x00055bd0	send_waypoint_packet_42	AX:uint16_t,DX:uint16_t,BL:uint8_t		ecx,esi,edi,ebp	0	Original 0x55bd0 (38 bytes); Packet 42 AX DX BL size 6; BH overwritten with opcode; caller 8516c@851e7; docs/compiler-abi.md
 0x00056004	clear_scene_word_latches			ebx,ecx,edx,esi,edi,ebp	0	Original 0x56004 (19 bytes); Clear words 0x1a6630 and 0x127dae; caller 58028@58042; docs/compiler-abi.md
 0x000561bc	send_dword_marker_packet_2a	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x561bc (39 bytes); Packet 2a EAX little-endian then marker, size 6; caller 56084@561ab; docs/compiler-abi.md
 0x000561e4	forward_marker_matched_record	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x561e4 (36 bytes); If dword record+1 low nibble equals marker call 0x562d8 with dword and byte +5; caller 581b0@58455; docs/compiler-abi.md
@@ -610,7 +610,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000845a4	set_pending_mode_two		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x845a4 (25 bytes); Word 0x12b4a6=2, byte 0x1fcc43=1, AL=0 (AH=1); caller 84678@846ab; docs/compiler-abi.md
 0x00081794	load_halfword_1fcaec			ebx,ecx,edx,esi,edi,ebp	0	Original 0x81794 (17 bytes); Word 0x1fcaec from 0xde864(0x1889d4); caller 3cfc0@3d13a; docs/compiler-abi.md
 0x0007a434	release_block_12afc4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x7a434 (30 bytes); Release pointer 0x12afc4 via 0xc3f80 if nonzero then clear; caller 7ab00@7ac5c; docs/compiler-abi.md
-0x00085400	decrement_grid_row_link	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00085400 (31 bytes); row[0x8e]=row[0x8f]-1 for grid row AX; callers 857bc@85954,857bc@8599a; docs/compiler-abi.md
+0x00085400	go_to_last_waypoint	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00085400 (31 bytes); row[0x8e]=row[0x8f]-1 for grid row AX; callers 857bc@85954,857bc@8599a; docs/compiler-abi.md
 0x0008828c	clear_input_state_block			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008828c (34 bytes); clear bytes 0x12d7aa..ac and word 0x20f196; callers 8846c@8846f; docs/compiler-abi.md
 0x00089140	adjust_record_scalar	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00089140 (33 bytes); record+0x26 = trunc(dword + double 0x18a4e0) then 0x89924; callers 86968@86a6d; docs/compiler-abi.md
 0x0008ba78	clear_dword_12db5c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0008ba78 (11 bytes); dword 0x12db5c=0; callers 8bd58@8bdb7; docs/compiler-abi.md
@@ -640,7 +640,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00014d3c	read_event_slot_byte	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00014d3c (26 bytes); byte 0x1225d4+19*AX; callers 589c0@58c62; docs/compiler-abi.md
 0x000151a0	reset_dialog_latches			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000151a0 (36 bytes); bytes 0x12289e=1 0x12289f=0 0x1228a0=0 and 0x197c50=byte 0x181730; callers 58d64@58d69; docs/compiler-abi.md
 0x00017388	flag_object_and_forward	AX:int16_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00017388 (25 bytes); 0x8ffe8 lookup; or 3 into +0x30; tail 0x3739c(high word +0x36); callers 16588@167ed; docs/compiler-abi.md
-0x000173a4	decrement_grid_row_link_wide	EAX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000173a4 (30 bytes); row[0x8e]=row[0x8f]-1 with 32-bit row index; callers 168d8@1696a; docs/compiler-abi.md
+0x000173a4	go_to_last_waypoint_wide	EAX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000173a4 (30 bytes); row[0x8e]=row[0x8f]-1 with 32-bit row index; callers 168d8@1696a; docs/compiler-abi.md
 0x00027538	store_dword_pair_19b430	EAX:uint32_t,EDX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00027538 (12 bytes); dword 0x19b430=EDX 0x19b434=EAX; callers 275a4@275c9; docs/compiler-abi.md
 0x00028a70	filtered_object_has_link	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00028a70 (25 bytes); filtered lookup; dword +0x1c nonzero; callers 28ed8@28f8a; docs/compiler-abi.md
 0x00028a8c	object_has_link	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00028a8c (25 bytes); 0x8ffe8 lookup; dword +0x1c nonzero; callers 291fc@292e2,291fc@29347; docs/compiler-abi.md
@@ -2101,7 +2101,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0006a66c	unit_distance_6a66c	AX:int16_t,DX:int16_t	EAX:double	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006a66c (121 bytes); Distance between two units, or 0.0 when either is missing.; callers 6a760@6a7c6; docs/compiler-abi.md
 0x0006a6e8	unit_axis_difference_6a6e8	EAX:ef_addr32,DX:int16_t,BX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006a6e8 (117 bytes); Difference of two units' weighted axes, stored as three doubles.; callers 6a760@6a7bd; docs/compiler-abi.md
 0x0006bd88	prepare_ai_limits_6bd88			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0006bd88 (157 bytes); Copy the camera position and recompute the closing-speed state.; callers 6b6c8@6bbb8; docs/compiler-abi.md
-0x00084f60	unit_slot_value_84f60	AX:int16_t,DL:uint8_t	EAX:double	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084f60 (144 bytes); Double stored in a unit's slot table, or 0.0 when the unit is missing.; callers 49228@49b86,55bf8@55c73,55bf8@55ccb; docs/compiler-abi.md
+0x00084f60	waypoint_height_84f60	AX:int16_t,DL:uint8_t	EAX:double	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084f60 (144 bytes); Double stored in a unit's slot table, or 0.0 when the unit is missing.; callers 49228@49b86,55bf8@55c73,55bf8@55ccb; docs/compiler-abi.md
 0x00086720	sum_store_weights_86720			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00086720 (146 bytes); Sum the weighted entries of the player's slot list into two doubles.; callers 86110@866c6,8cb60@8cc35; docs/compiler-abi.md
 0x00088d90	scale_vector_to_ints_88d90	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00088d90 (74 bytes); Scale a three-double vector in place and store its truncated components.; callers 89e08@89f41,8a318@8a67d; docs/compiler-abi.md
 0x00088ddc	store_scaled_angles_88ddc	EAX:ef_addr32,[ESP+4]:double_lo,[ESP+8]:double_hi,[ESP+12]:double_lo,[ESP+16]:double_hi,[ESP+20]:double_lo,[ESP+24]:double_hi		eax,ebx,ecx,edx,esi,edi,ebp	24	Original 0x00088ddc (115 bytes); Store three scaled doubles as angle words in an output record.; callers 8a318@8a6ad; docs/compiler-abi.md
@@ -2724,7 +2724,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e0b10	find_text_in_buffer_e0b10	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e0b10 (92 bytes); Search the buffer at 0x15f5fd (length byte at 0x15f684) for the text, ignoring case; on a hit remember its position at 0; callers e0b88@e0bbd,e115c@e1172,e1260@e1265; docs/compiler-abi.md
 0x0003a268	cell_changed_3a268	EAX:uint32_t	AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003a268 (94 bytes); Return 1 when the cell found for the 69-byte record's coordinates (dwords at +7/+0xf divided by 2048) differs from the r; callers 3a148@3a238; docs/compiler-abi.md
 0x0003170c	place_rotated_vector_3170c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003170c (103 bytes); Rotate the vector at 0x19e57e by zero angles into 0x19e5c1 and add the offset triple at 0x19e560.; callers 3122c@312ad; docs/compiler-abi.md
-0x00085380	drain_kind_two_chain_85380	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00085380 (104 bytes); While the owner record has an active chain (byte +0x8e) whose last 0x19-byte entry has kind 2, run 0x85358.; callers 857bc@85883; docs/compiler-abi.md
+0x00085380	back_to_patrol_start_85380	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00085380 (104 bytes); While the owner record has an active chain (byte +0x8e) whose last 0x19-byte entry has kind 2, run 0x85358.; callers 857bc@85883; docs/compiler-abi.md
 0x000bbdc4	lookup_mapped_code_bbdc4	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bbdc4 (106 bytes); Map an index through the mapper chosen by kind (0..3: 0xbbbe4, 0xbbb34, 0xbbae4, 0xbbd8c) and look the result up in the ; callers 8883c@8889b,8e940@8eb37,90438@90606; docs/compiler-abi.md
 0x000a1770	claim_page_slot_a1770	EAX:uint32_t,EDX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a1770 (106 bytes); Return the address of slot idx (16-bit entries after the 29-byte sub-records) in a page object, checking that its type b; callers 878c8@878e9; docs/compiler-abi.md
 0x000f8da8	fill_record_f8da8	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:uint32_t		eax,ebx,ecx,edx,esi,edi,ebp	4	Original 0x000f8da8 (106 bytes); Fill a 0x72-byte record from two source records and an optional third: bytes from src1 (+8, +3, +9), 18 bytes from src2 ; callers f8e44@f8f2a; docs/compiler-abi.md
@@ -3170,7 +3170,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000efb16	compare_extended_efb16	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000efb16 (153 bytes); Compare the 80-bit extended values at A (EAX) and B (EDX): 2 if either is a NaN, otherwise -1, 0 or 1 for A below, equal; callers ee22c@ee5d9,ee22c@ee5f5,ee22c@ee7a7; docs/compiler-abi.md
 0x000ceda0	offset_vector_by_angles_ceda0	EAX:ef_addr32,EDX:ef_addr32,EBX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ceda0 (231 bytes); Move the 3-dword vector at VEC (EAX) along the direction given by the two angle words at ANG (EDX) by SCALE (EBX, low 16; callers 95020@95093; docs/compiler-abi.md
 0x000326d8	build_mode_label_326d8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000326d8 (263 bytes); Build the label text at 0x19e4da: copy a short constant chosen by byte 0x19e555 (0..7, else a default; 5 to 8 bytes each; callers 2fbc4@2ff34,3122c@31363; docs/compiler-abi.md
-0x00084e3c	fetch_entry_pair_84e3c	EAX:ef_addr32,EDX:uint32_t,EBX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084e3c (289 bytes); Fetch two packed words for sub-entry SUB (BL) of the class record owned by unit UNIT (DX, signed) into OUT[0..1] (EAX): ; callers 601c@621b,66fc@677e,67d4@685f; docs/compiler-abi.md
+0x00084e3c	waypoint_position_84e3c	EAX:ef_addr32,EDX:uint32_t,EBX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084e3c (289 bytes); Fetch two packed words for sub-entry SUB (BL) of the class record owned by unit UNIT (DX, signed) into OUT[0..1] (EAX): ; callers 601c@621b,66fc@677e,67d4@685f; docs/compiler-abi.md
 0x0009f850	queue_record_entry_9f850	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009f850 (240 bytes); Queue the 29-byte record INDEX (AX, signed; table at [0x417174] + 0xb) as a table entry: run the hook at 0x132af4 with (; callers 9e7bc@9e817; docs/compiler-abi.md
 0x000a348c	handle_event_record_a348c	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a348c (247 bytes); Handle the event record INDEX (EAX; low 16 bits index the 32-byte records at 0x135878) by the type in the low nibble of ; callers a410c@a3591; docs/compiler-abi.md
 0x0007a194	run_choice_prompt_7a194		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007a194 (251 bytes); Full-screen choice prompt: clip to the screen (0xce328, 0xcdf48), draw the page chosen by byte 0x125846 (1: 0x12aeb8, 2:; callers 7a290@7a290; docs/compiler-abi.md
@@ -3282,7 +3282,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000e9cd8	build_rotation_matrix_e9cd8	EAX:ef_addr32,[ESP+4]:double_lo,[ESP+8]:double_hi,[ESP+12]:double_lo,[ESP+16]:double_hi,[ESP+20]:double_lo,[ESP+24]:double_hi		ebx,ecx,edx,esi,edi,ebp	24	Original 0x000e9cd8 (243 bytes); Build the 3x3 rotation matrix of three angles A1, A2, A3 (stack doubles, ret 0x18) into the nine doubles at OUT (EAX), r; callers 8e940@8ea35,e9c00@e9ca1; docs/compiler-abi.md
 0x0002b0b4	set_record_state_2b0b4	EAX:uint32_t,EDX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002b0b4 (259 bytes); Switch the record ID (AX; 0xca byte table at [0x19bb58]) to the state MODE (DL): run 0x2afcc(ID, MODE) and then by MODE ; callers 161d4@16253,161d4@16317,16588@16619; docs/compiler-abi.md
 0x000711f0	lift_off_711f0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000711f0 (248 bytes); Altitude check of the player ship (record at [0x1f71bc]; altitude double at +0x59): below the double 0x1868d1 the ship i; callers 6c488@6c4d6,6c488@6c58b; docs/compiler-abi.md
-0x00065c1c	pick_nearest_unit_65c1c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00065c1c (249 bytes); Pick the nearest unit of kind 3 (0x6acc) to the viewpoint (dwords 0x1a5bec, 0x1a5bf0, 0x1a5be8 divided by 256) among the; callers 65a50@65a7b; docs/compiler-abi.md
+0x00065c1c	pick_nearest_tanker_65c1c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00065c1c (249 bytes); Pick the nearest unit of kind 3 (0x6acc) to the viewpoint (dwords 0x1a5bec, 0x1a5bf0, 0x1a5be8 divided by 256) among the; callers 65a50@65a7b; docs/compiler-abi.md
 0x0002c358	any_nearby_flagged_2c358		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002c358 (251 bytes); Is any record near the current one flagged by 0x2c224? Only when byte 0x196fe8 is 1: take the current record P (high wor; callers 7e89c@7e8ae; docs/compiler-abi.md
 0x000bc0dc	pick_response_bc0dc	EAX:uint32_t,EDX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000bc0dc (247 bytes); Pick a response code from the 6 x 7 byte table at 0xb9e20: the column follows the difference D of the rating bytes 0x134; callers 16e60@16eec; docs/compiler-abi.md
 0x0007eda4	draw_roster_list_7eda4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007eda4 (246 bytes); Draw the roster list centred on the 320x200 screen (after 0xdc2c0, before 0xdc250): for each of the byte 0x12583a entrie; callers 7eccc@7ed55; docs/compiler-abi.md
@@ -4409,7 +4409,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0006ef74	steer_ai_at_pitch_6ef74	[ESP+4]:double_lo,[ESP+8]:double_hi,[ESP+12]:double_lo,[ESP+16]:double_hi,[ESP+20]:double_lo,[ESP+24]:double_hi		ebx,ecx,edx,esi,edi,ebp	24	Three stack doubles (pitch, damping rate, turn rate); ret 24; caller 6ff59.
 0x0006e8d8	demand_pitch_rate_6e8d8	[ESP+4]:double_lo,[ESP+8]:double_hi		ebx,ecx,edx,esi,edi,ebp	8	One damp-rate stack double; callers 6ef30, 6f11c and 706b9.
 0x0006e59c	fly_to_waypoint_6e59c			ebx,ecx,edx,esi,edi,ebp	0	Grid chase view; no explicit inputs; callers 6c549 and 6f180.
-0x0008516c	advance_grid_clock_point_8516c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Advance a grid row slot; callers 2bd39, 858cb, 8593b and others.
+0x0008516c	advance_waypoint_8516c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Advance a grid row slot; callers 2bd39, 858cb, 8593b and others.
 0x0005dc20	draw_tactical_bearing_5dc20	AX:int16_t,DX:int16_t,BX:int16_t,ECX:ef_addr32		esi,edi,ebp	0	Draw two bearing-marker segments; callers 5d660 and 5d978.
 0x0005d87c	draw_dashed_tactical_marker_5d87c	AX:int16_t,DX:int16_t,EBX:ef_addr32		ecx,esi,edi,ebp	0	Draw a dashed tactical marker; caller 5d1c4 at 5d2a7.
 0x0005c0cc	draw_tactical_gear_indicator_5c0cc			ebx,ecx,edx,esi,edi,ebp	0	Draw the gear indicator; sole direct caller 5f220 at 5f578.
@@ -4472,7 +4472,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00118b60	update_flight_control_response_118b60			ebx,ecx,edx,esi,edi,ebp	0	Caller 109440. Flight inputs and output state are in guest globals.
 0x000b5fe8	build_cap_route_b5fe8	EAX:ef_addr32,EDX:ef_addr32,BX:int16_t		ecx,esi,edi,ebp	0	Caller b47e4. Group, station, and signed departure slot.
 0x00005630	initialize_campaign_5630			ebx,ecx,edx,esi,edi,ebp	0	KOTS InitCampaign tail thunk at 84bd4.
-0x0011fd90	update_approach_autopilot_11fd90			ebx,ecx,edx,esi,edi,ebp	0	Caller 118b60@118c7c. Approach state and output commands are guest globals.
+0x0011fd90	update_autopilot_11fd90			ebx,ecx,edx,esi,edi,ebp	0	Caller 118b60@118c7c. Autopilot state and rate demands are guest globals.
 0x0007156c	fly_runway_approach_7156c			ebx,ecx,edx,esi,edi,ebp	0	Caller 6c488. Inputs and state in the current object and runway records.
 0x000b8510	build_mission_route_slots_b8510	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:int32_t,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32		esi,edi,ebp	12	Caller b47e4. Mission, escort, owner, target, slot kind, route list and group slots.
 0x0001c53c	dispatch_clear_latch_1c53c	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Flags are dead at the indexed call at 0x1c902.
@@ -4705,8 +4705,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00056fcc	send_time_skip_request			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00066af0	view_previous_unit			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00083024	save_joystick_factor			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
-0x00085a24	refresh_player_row_target			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
-0x00085a60	step_player_row_back			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00085a24	next_player_waypoint			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00085a60	previous_player_waypoint			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00085e74	next_station_of_category	AL:uint8_t	AX:int16_t	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00098350	play_next_cd_track			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000983f8	play_previous_cd_track			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
@@ -4733,3 +4733,46 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0005083c	open_role_page			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
 0x000ca46c	define_gui_sprite			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
 0x000f80cc	set_gui_font			ebx,ecx,edx,esi,edi,ebp	0	Original pushes; EAX scratch
+0x00012f9c	select_auto_range			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00012f9c; cockpit button callback; docs/compiler-abi.md
+0x00012fec	select_sea_eagle			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00012fec; cockpit button callback; docs/compiler-abi.md
+0x000130a0	decrease_cockpit_range			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000130a0; cockpit button callback; docs/compiler-abi.md
+0x00013108	select_air_to_air_missile			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013108; cockpit button callback; docs/compiler-abi.md
+0x00013148	show_target_data			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013148; cockpit button callback; docs/compiler-abi.md
+0x00013188	select_radar_priority			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013188; cockpit button callback; docs/compiler-abi.md
+0x000131d8	select_height_radar			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000131d8; cockpit button callback; docs/compiler-abi.md
+0x00013234	select_sector_radar			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013234; cockpit button callback; docs/compiler-abi.md
+0x0001328c	select_view_up			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001328c; cockpit button callback; docs/compiler-abi.md
+0x000132c0	select_view_forward			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000132c0; cockpit button callback; docs/compiler-abi.md
+0x000132f8	select_view_down			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000132f8; cockpit button callback; docs/compiler-abi.md
+0x0001332c	select_mfd1_attitude_ball			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001332c; cockpit button callback; docs/compiler-abi.md
+0x0001337c	select_radar_zoom			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001337c; cockpit button callback; docs/compiler-abi.md
+0x000133cc	toggle_mfd2			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000133cc; cockpit button callback; docs/compiler-abi.md
+0x0001341c	cycle_tiald_camera			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001341c; cockpit button callback; docs/compiler-abi.md
+0x000134a0	select_tiald_field_of_view			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000134a0; cockpit button callback; docs/compiler-abi.md
+0x000135cc	toggle_tiald_fine_tracking			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000135cc; cockpit button callback; docs/compiler-abi.md
+0x00013664	select_tiald_laser			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013664; cockpit button callback; docs/compiler-abi.md
+0x000136d4	aim_tiald_at_waypoint		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000136d4; cockpit button callback; docs/compiler-abi.md
+0x00013854	select_tiald			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013854; cockpit button callback; docs/compiler-abi.md
+0x00013988	select_cockpit_map			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013988; cockpit button callback; docs/compiler-abi.md
+0x00013a00	select_cockpit_map_zoom			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013a00; cockpit button callback; docs/compiler-abi.md
+0x00013abc	increase_jtids_range			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013abc; cockpit button callback; docs/compiler-abi.md
+0x00013b18	decrease_jtids_range			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013b18; cockpit button callback; docs/compiler-abi.md
+0x00013b6c	select_jtids_ground_contacts			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013b6c; cockpit button callback; docs/compiler-abi.md
+0x00013bbc	select_jtids_air_contacts			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013bbc; cockpit button callback; docs/compiler-abi.md
+0x00013c0c	select_map_waypoints			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013c0c; cockpit button callback; docs/compiler-abi.md
+0x00013c5c	select_map_target			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013c5c; cockpit button callback; docs/compiler-abi.md
+0x00013cac	select_mfd2_attitude_ball			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013cac; cockpit button callback; docs/compiler-abi.md
+0x00013cfc	toggle_mfd3			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013cfc; cockpit button callback; docs/compiler-abi.md
+0x00013d4c	show_stores_page			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013d4c; cockpit button callback; docs/compiler-abi.md
+0x00013dd4	show_engine_page			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013dd4; cockpit button callback; docs/compiler-abi.md
+0x00013eb4	increase_dass_range			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013eb4; cockpit button callback; docs/compiler-abi.md
+0x00013f08	decrease_dass_range			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013f08; cockpit button callback; docs/compiler-abi.md
+0x00013f5c	show_fuel_page			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013f5c; cockpit button callback; docs/compiler-abi.md
+0x00013f9c	show_autopilot_page			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013f9c; cockpit button callback; docs/compiler-abi.md
+0x00013ff0	toggle_autopilot			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00013ff0; cockpit button callback; docs/compiler-abi.md
+0x00014124	cycle_autopilot_mode			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00014124; cockpit button callback; docs/compiler-abi.md
+0x0001442c	select_autopilot_axis			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0001442c; cockpit button callback; docs/compiler-abi.md
+0x00014504	autopilot_higher			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00014504; cockpit button callback; docs/compiler-abi.md
+0x00014830	autopilot_lower			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00014830; cockpit button callback; docs/compiler-abi.md
+0x00014ba0	select_ecm			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00014ba0; cockpit button callback; docs/compiler-abi.md
+0x00014c0c	select_mfd3_attitude_ball			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00014c0c; cockpit button callback; docs/compiler-abi.md

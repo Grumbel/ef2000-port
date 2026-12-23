@@ -4,40 +4,43 @@
 #include <math.h>
 
 #include "ef_abi.h"
+#include "ef_autopilot.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
 
 #define GRAVITY 9.81
 #define APPROACH_ANGLE_LIMIT 0.99
 #define APPROACH_MINIMUM_ANGLE (-0.99)
-#define CONTROL_CANCEL_SPEED_LIMIT 1000.0
+#define TANKER_LEVEL_DISTANCE 1000.0
 #define CONTROL_NEUTRAL_BAND 0.005
 #define CONTROL_PITCH_CAPTURE_LIMIT 0.1
 #define CONTROL_ROLL_CAPTURE_LIMIT 0.2
 #define CONTROL_MINIMUM_SPEED 20.0
 #define CONTROL_HEIGHT_LIFT_SCALE 0.75
 #define MACH_LIMIT_MARGIN 0.95
-#define APPROACH_ALTITUDE_RANGE 1000000.0
-#define APPROACH_PITCH_RANGE 3000.0
-#define APPROACH_PITCH_UPPER_BOUND 0.7853981634000001
-#define APPROACH_PITCH_LOWER_BOUND (-0.7853981634000001)
-#define APPROACH_BANK_SCALE 0.9
-#define APPROACH_ROLL_UNIT 0.3183098861827565
-#define APPROACH_ROLL_SMALL_GAIN 0.15
-#define APPROACH_ROLL_LARGE_GAIN 0.1
-#define APPROACH_ROLL_OFFSET 0.025
-#define APPROACH_RELEASE_HEIGHT 200.0
-#define APPROACH_RELEASE_ROLL 0.03
-#define APPROACH_RELEASE_RATE 0.04
-#define APPROACH_RELEASE_PITCH_RATE 0.05
+#define TRACKING_ELEVATION_RANGE 1000000.0
+#define AUTOPILOT_CLIMB_RANGE 3000.0
+#define AUTOPILOT_MAX_CLIMB_ANGLE 0.7853981634000001
+#define AUTOPILOT_MIN_CLIMB_ANGLE (-0.7853981634000001)
+#define AUTOPILOT_BANK_SCALE 0.9
+#define INVERSE_PI 0.3183098861827565
+#define AUTOPILOT_ROLL_SMALL_GAIN 0.15
+#define AUTOPILOT_ROLL_LARGE_GAIN 0.1
+#define AUTOPILOT_ROLL_OFFSET 0.025
+#define AUTO_LEVEL_MIN_SPEED 200.0
+#define AUTO_LEVEL_ROLL 0.03
+#define AUTO_LEVEL_RATE 0.04
+#define AUTO_LEVEL_PITCH_RATE 0.05
 
 
-static void update_approach_control(void)
+/* The autopilot steers only while the wings can carry twice the weight and
+ * the aircraft is not banked to 90 degrees; when too slow it speeds up. */
+static void run_autopilot(void)
 {
     double pressure;
     double load;
 
-    if (!g_approach_control_enabled)
+    if (!g_model_autopilot_engaged)
         return;
 
     if (0.001 < g_attitude_matrix[2][2] &&
@@ -58,13 +61,15 @@ static void update_approach_control(void)
         load = g_total_mass * 2.0 * GRAVITY;
         if (pressure * g_lift_coefficient_max > load &&
             pressure * g_load_lift_max > load)
-            update_approach_autopilot_11fd90();
+            update_autopilot_11fd90();
     }
 }
 
-static void blend_attitude_commands(void)
+/* Near a tanker, and in landing mode, level out while the stick is centred;
+ * then move the flap and the airbrake towards their demands. */
+static void level_and_move_surfaces(void)
 {
-    if (g_cancel_pitch_requested && !(g_control_cancel_speed >= CONTROL_CANCEL_SPEED_LIMIT)) {
+    if (g_model_level_attitude && !(g_model_tanker_distance >= TANKER_LEVEL_DISTANCE)) {
         if (!(fabs(g_pitch_rate_demand) > CONTROL_NEUTRAL_BAND) &&
             !(fabs(g_pitch_angle) >= CONTROL_PITCH_CAPTURE_LIMIT))
             g_pitch_rate_demand = -g_pitch_angle;
@@ -73,7 +78,7 @@ static void blend_attitude_commands(void)
             g_roll_rate_demand = -g_roll_angle * 0.5;
     }
 
-    if (g_cancel_roll_requested && !(fabs(g_roll_rate_demand) > CONTROL_NEUTRAL_BAND) &&
+    if (g_model_level_wings && !(fabs(g_roll_rate_demand) > CONTROL_NEUTRAL_BAND) &&
         !(fabs(g_roll_angle) >= CONTROL_ROLL_CAPTURE_LIMIT))
         g_roll_rate_demand = -g_roll_angle * 0.5;
 
@@ -106,7 +111,7 @@ static void update_lift_command(void)
     }
 
     if (g_model_on_ground) {
-        if (g_cancel_roll_requested)
+        if (g_model_level_wings)
             g_flap_demand = 0.0;
         else
             g_flap_demand *= CONTROL_HEIGHT_LIFT_SCALE;
@@ -255,21 +260,21 @@ static double limit_demand(double demand)
 static void limit_mach_number(void)
 {
     if (g_mach_limit_enabled && g_mach_number > g_mach_limit) {
-        double previous_height = g_target_speed;
+        double saved_speed = g_target_speed;
 
         g_target_speed = g_speed_of_sound * g_mach_limit *
             MACH_LIMIT_MARGIN;
         autothrottle_slow_down_10958c();
-        g_target_speed = previous_height;
+        g_target_speed = saved_speed;
     }
 }
 
-/* 0x118b60, 2869 bytes. Update approach assistance and the per-frame
- * control response, using saved demands below the minimum speed. */
+/* 0x118b60, 2869 bytes. Run the autopilot, then turn the rate demands into
+ * surface positions; below 20 m/s the stick moves the surfaces directly. */
 void update_flight_control_response_118b60(void)
 {
-    update_approach_control();
-    blend_attitude_commands();
+    run_autopilot();
+    level_and_move_surfaces();
     if (!(g_airspeed >= CONTROL_MINIMUM_SPEED)) {
         g_aileron = g_roll_stick;
         g_elevator = g_pitch_stick;
@@ -290,44 +295,38 @@ void update_flight_control_response_118b60(void)
     g_aileron = limit_demand(g_aileron);
     g_rudder = limit_demand(g_rudder);
     limit_mach_number();
-    g_cancel_pitch_requested = 0u;
-    g_cancel_roll_requested = 0u;
+    g_model_level_attitude = 0u;
+    g_model_level_wings = 0u;
 }
 
-enum {
-    APPROACH_TARGET = 0,
-    APPROACH_FIXED_RANGE = 1,
-    APPROACH_TRACK_HEIGHT = 2,
-    APPROACH_KEEP_COMMANDS = 3,
-    APPROACH_LEVEL_AND_RELEASE = 4,
-};
-
-static void update_approach_target(void)
+/* The heading and height for the target. Heading mode keeps those it was
+ * given. */
+static void update_autopilot_course(void)
 {
-    if (g_approach_mode == APPROACH_TARGET) {
-        g_approach_distance = distance_2d_b415c(
+    if (g_model_autopilot_mode == AUTOPILOT_WAYPOINT) {
+        g_autopilot_target_distance = distance_2d_b415c(
             ef_guest_address(g_flight_position),
-            ef_guest_address(g_approach_target_position)) * 0.001;
+            ef_guest_address(g_model_autopilot_target)) * 0.001;
     }
 
-    if (g_approach_mode == APPROACH_TARGET || g_approach_mode == APPROACH_TRACK_HEIGHT) {
-        g_approach_bearing = guest_fn_dc1e9_st(
-            g_approach_target_position[1] - g_flight_position[1],
-            g_approach_target_position[0] - g_flight_position[0]);
+    if (g_model_autopilot_mode == AUTOPILOT_WAYPOINT || g_model_autopilot_mode == AUTOPILOT_TRACKING) {
+        g_model_autopilot_heading = guest_fn_dc1e9_st(
+            g_model_autopilot_target[1] - g_flight_position[1],
+            g_model_autopilot_target[0] - g_flight_position[0]);
     }
 
-    if (g_approach_mode == APPROACH_TRACK_HEIGHT) {
-        g_approach_reference_height = g_approach_target_position[2];
-        g_approach_altitude_angle = guest_fn_dc1e9_st(
-            g_approach_target_position[2] - g_flight_position[2],
-            APPROACH_ALTITUDE_RANGE);
+    if (g_model_autopilot_mode == AUTOPILOT_TRACKING) {
+        g_model_autopilot_height = g_model_autopilot_target[2];
+        g_pitch_angle_copy = guest_fn_dc1e9_st(
+            g_model_autopilot_target[2] - g_flight_position[2],
+            TRACKING_ELEVATION_RANGE);
     }
 
-    if (g_approach_mode == APPROACH_TRACK_HEIGHT || g_approach_mode == APPROACH_FIXED_RANGE)
-        g_approach_distance = 1000.0;
+    if (g_model_autopilot_mode == AUTOPILOT_TRACKING || g_model_autopilot_mode == AUTOPILOT_HEADING)
+        g_autopilot_target_distance = 1000.0;
 }
 
-static double clamp_approach_ratio(double value)
+static double clamp_ratio(double value)
 {
     if (!(1.0 >= value))
         value = 1.0;
@@ -336,25 +335,26 @@ static double clamp_approach_ratio(double value)
     return value;
 }
 
-static double approach_bank_limit(double force)
+static double autopilot_bank_limit(double force)
 {
     double available = g_air_density * g_airspeed_squared *
         g_wing_area * force;
     double required = g_total_mass * 2.0 * GRAVITY;
 
-    return acos_neg_e7df4(clamp_approach_ratio(required / available)) * APPROACH_BANK_SCALE;
+    return acos_neg_e7df4(clamp_ratio(required / available)) * AUTOPILOT_BANK_SCALE;
 }
 
-static double approach_target_bank(void)
+/* The bank that turns to the heading, within what the lift allows. */
+static double autopilot_target_bank(void)
 {
-    volatile double limit = approach_bank_limit(g_lift_coefficient_max);
+    volatile double limit = autopilot_bank_limit(g_lift_coefficient_max);
     double bearing_error;
     double turn_component;
     double bank;
 
     if (!(g_load_lift_max >= g_lift_coefficient_max))
-        limit = approach_bank_limit(g_load_lift_max);
-    bearing_error = wrap_angle_b42f0(g_approach_bearing - g_approach_heading_angle);
+        limit = autopilot_bank_limit(g_load_lift_max);
+    bearing_error = wrap_angle_b42f0(g_model_autopilot_heading - g_heading_angle_copy);
     turn_component = sin_b45ac(bearing_error * 0.5) *
         g_pitch_rate_max * g_ground_speed;
     bank = guest_fn_dc1e9_st(turn_component, GRAVITY);
@@ -365,64 +365,66 @@ static double approach_target_bank(void)
     return bank;
 }
 
-static void update_approach_pitch(double requested)
+static void autopilot_pitch(double requested)
 {
-    double change = requested - g_approach_flight_path_angle;
+    double change = requested - g_flight_path_angle;
     double feedforward;
 
-    if (g_approach_horizontal_range > 0.001)
+    if (g_axis_swap_matrix[6] > 0.001)
         feedforward = fabs((sin_b45ac(g_roll_angle) * GRAVITY) *
             tan_b45fa(g_roll_angle) / g_ground_speed);
     else
         feedforward = 0.0;
 
-    if (requested > g_approach_flight_path_angle)
+    if (requested > g_flight_path_angle)
         change = change * 2.0 / cos_b45a2(g_roll_angle);
     else
         change *= cos_b45a2(g_roll_angle);
 
-    g_approach_pitch_output = change + feedforward;
-    g_approach_pitch_output -= g_pitch_rate * 0.5;
-    if (g_approach_pitch_output > g_pitch_rate_max)
-        g_approach_pitch_output = g_pitch_rate_max;
-    if (!(g_approach_pitch_output >= g_pitch_rate_min))
-        g_approach_pitch_output = g_pitch_rate_min;
+    g_autopilot_pitch_rate = change + feedforward;
+    g_autopilot_pitch_rate -= g_pitch_rate * 0.5;
+    if (g_autopilot_pitch_rate > g_pitch_rate_max)
+        g_autopilot_pitch_rate = g_pitch_rate_max;
+    if (!(g_autopilot_pitch_rate >= g_pitch_rate_min))
+        g_autopilot_pitch_rate = g_pitch_rate_min;
 }
 
-static void update_approach_roll(double requested)
+static void autopilot_roll(double requested)
 {
     double error = wrap_angle_b42f0(requested - g_roll_angle);
     double magnitude = fabs(error);
     double proportional;
     double offset = 0.0;
 
-    g_approach_bank_error = error;
-    if (magnitude > 0.5 && g_approach_mode != APPROACH_TRACK_HEIGHT) {
-        offset = (error / magnitude) * APPROACH_ROLL_OFFSET;
-        proportional = APPROACH_ROLL_LARGE_GAIN;
+    g_autopilot_bank_error = error;
+    if (magnitude > 0.5 && g_model_autopilot_mode != AUTOPILOT_TRACKING) {
+        offset = (error / magnitude) * AUTOPILOT_ROLL_OFFSET;
+        proportional = AUTOPILOT_ROLL_LARGE_GAIN;
     } else {
-        proportional = APPROACH_ROLL_SMALL_GAIN;
+        proportional = AUTOPILOT_ROLL_SMALL_GAIN;
     }
-    g_approach_roll_output = error * 2.0 * APPROACH_ROLL_UNIT *
+    g_autopilot_roll_rate = error * 2.0 * INVERSE_PI *
         proportional * g_roll_rate_limit + offset;
 }
 
-static void update_approach_warning(void)
+/* Hold the target speed. Auto level instead flies at 200 m/s or more, and
+ * lets go once the aircraft is level and steady. */
+static void autopilot_speed_control(void)
 {
-    if (g_approach_mode == APPROACH_LEVEL_AND_RELEASE) {
-        if (!(g_ground_speed >= APPROACH_RELEASE_HEIGHT)) {
-            double previous_height = g_target_speed;
+    if (g_model_autopilot_mode == AUTOPILOT_AUTO_LEVEL) {
+        if (!(g_ground_speed >= AUTO_LEVEL_MIN_SPEED)) {
+            double saved_speed = g_target_speed;
 
             g_target_speed = 1000.0;
             autothrottle_speed_up_109704();
-            g_target_speed = previous_height;
+            g_target_speed = saved_speed;
         }
 
-        if (!(fabs(g_roll_angle) >= APPROACH_RELEASE_ROLL) &&
-            !(fabs(g_roll_rate) >= APPROACH_RELEASE_RATE) &&
-            !(fabs(g_approach_flight_path_angle) >= APPROACH_RELEASE_RATE) &&
-            !(fabs(g_pitch_rate) >= APPROACH_RELEASE_PITCH_RATE))
-            g_approach_control_enabled = 0u;
+        if (!(fabs(g_roll_angle) >= AUTO_LEVEL_ROLL) &&
+            !(fabs(g_roll_rate) >= AUTO_LEVEL_RATE) &&
+            !(fabs(g_flight_path_angle) >= AUTO_LEVEL_RATE) &&
+            !(fabs(g_pitch_rate) >= AUTO_LEVEL_PITCH_RATE))
+            g_model_autopilot_engaged = 0u;
     } else {
         if (!(g_ground_speed >= g_target_speed))
             autothrottle_speed_up_109704();
@@ -431,44 +433,46 @@ static void update_approach_warning(void)
     }
 }
 
-/* 0x11fd90, 1703 bytes. Derive and limit the approach-assist pitch
- * and bank commands and update the sink-warning state. */
-void update_approach_autopilot_11fd90(void)
+/* 0x11fd90, 1703 bytes. The autopilot: climb or descend to the height and turn
+ * to the heading, by pitch and roll rate demands, and hold the speed. In
+ * throttle mode the player keeps the stick. The axis swap element is always
+ * 1, so its tests never change anything. */
+void update_autopilot_11fd90(void)
 {
     double pitch;
     double bank;
 
-    update_approach_target();
-    pitch = -guest_fn_dc1e9_st(g_approach_reference_height -
-        g_flight_position[2], APPROACH_PITCH_RANGE);
-    if (pitch > APPROACH_PITCH_UPPER_BOUND)
-        pitch = 0.7853981634000001;
-    if (!(pitch >= APPROACH_PITCH_LOWER_BOUND))
-        pitch = -0.7853981634000001;
+    update_autopilot_course();
+    pitch = -guest_fn_dc1e9_st(g_model_autopilot_height -
+        g_flight_position[2], AUTOPILOT_CLIMB_RANGE);
+    if (pitch > AUTOPILOT_MAX_CLIMB_ANGLE)
+        pitch = AUTOPILOT_MAX_CLIMB_ANGLE;
+    if (!(pitch >= AUTOPILOT_MIN_CLIMB_ANGLE))
+        pitch = AUTOPILOT_MIN_CLIMB_ANGLE;
 
-    g_approach_flight_path_angle = -guest_fn_deb1a_x(clamp_approach_ratio(
+    g_flight_path_angle = -guest_fn_deb1a_x(clamp_ratio(
         g_flight_velocity[2] / g_ground_speed));
-    if (g_approach_mode == APPROACH_LEVEL_AND_RELEASE) {
+    if (g_model_autopilot_mode == AUTOPILOT_AUTO_LEVEL) {
         pitch = 0.0;
         bank = 0.0;
     } else {
-        bank = approach_target_bank();
+        bank = autopilot_target_bank();
     }
 
-    if (!(pitch >= g_approach_minimum_pitch))
-        pitch = g_approach_minimum_pitch;
-    if (g_approach_horizontal_range < 0.0 || g_ground_speed <= 1.0) {
-        g_approach_pitch_output = 0.0;
+    if (!(pitch >= g_model_minimum_pitch))
+        pitch = g_model_minimum_pitch;
+    if (g_axis_swap_matrix[6] < 0.0 || g_ground_speed <= 1.0) {
+        g_autopilot_pitch_rate = 0.0;
         bank = 0.0;
     } else {
-        update_approach_pitch(pitch);
+        autopilot_pitch(pitch);
     }
 
-    update_approach_roll(bank);
-    update_approach_warning();
-    if (g_approach_mode != APPROACH_KEEP_COMMANDS) {
-        g_roll_rate_demand = g_approach_roll_output;
-        g_pitch_rate_demand = g_approach_pitch_output;
+    autopilot_roll(bank);
+    autopilot_speed_control();
+    if (g_model_autopilot_mode != AUTOPILOT_THROTTLE) {
+        g_roll_rate_demand = g_autopilot_roll_rate;
+        g_pitch_rate_demand = g_autopilot_pitch_rate;
         g_rudder = 0.0;
     }
 }

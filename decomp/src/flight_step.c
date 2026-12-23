@@ -62,8 +62,8 @@ void update_air_data_e6990(void)
     if ((g_flight_velocity[0] > KILO || !(g_flight_velocity[0] >= MINUS_KILO)) &&
         g_body_velocity[0] > TRACK_MIN_SPEED)
         g_track_angle = guest_fn_dc1e9_st(g_flight_velocity[1], g_flight_velocity[0]);
-    g_approach_heading_angle = g_heading_angle;
-    g_approach_altitude_angle = g_pitch_angle;
+    g_heading_angle_copy = g_heading_angle;
+    g_pitch_angle_copy = g_pitch_angle;
     g_roll_angle_copy = g_roll_angle;
     g_total_mass = g_empty_mass + g_fuel_mass + g_store_mass;
     if (!(1.0 >= guest_fn_b427c_x(g_air_velocity[0]))) {

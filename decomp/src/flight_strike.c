@@ -275,7 +275,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 	if (EF_U8(FLIGHT(flight) + FLIGHT_STATE) == STATE_INBOUND)
 		set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, 1u);
 	if (EF_U8(WAYPOINT(FLIGHT(flight), waypoint) + WAYPOINT_KIND) == WAYPOINT_TARGET)
-		advance_grid_clock_point_8516c((int16_t)flight);
+		advance_waypoint_8516c((int16_t)flight);
 
 	base_x = CELL_CENTRE(cell_x);
 	base_z = CELL_CENTRE(cell_z);

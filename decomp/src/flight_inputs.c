@@ -29,7 +29,7 @@ void send_flight_input_791e0(void)
         g_flight_input.rudder_pedal = g_player_rudder;
         g_flight_input.left_brake = g_player_left_brake;
         g_flight_input.right_brake = g_player_right_brake;
-        g_flight_input.cancel_speed = g_cockpit_tracking_range;
+        g_flight_input.tanker_distance = g_tanker_distance;
         g_flight_input.gear_down = g_landing_gear_down;
         g_flight_input.arrestor_cable_present = g_player_cable_present;
         g_flight_input.left_engine = g_left_engine_running;
@@ -37,19 +37,19 @@ void send_flight_input_791e0(void)
         g_flight_input.airbrake_out = g_player_airbrake_out;
         g_flight_input.brakes_set = g_brakes_forced;
         g_flight_input.drag_chute_open = g_drag_chute_open;
-        g_flight_input.cancel_pitch = g_cockpit_tracking_active;
-        g_flight_input.cancel_roll = g_cancel_roll_command;
+        g_flight_input.level_attitude = g_level_attitude_command;
+        g_flight_input.level_wings = g_level_wings_command;
         if (aircraft != 0u && EF_U8(aircraft + OBJ_DAMAGE) >= DESTROYED)
             g_flight_input.autopilot = 0u;
         else
             g_flight_input.autopilot = g_autopilot_engaged;
-        g_flight_input.autopilot_bearing = g_autopilot_heading;
+        g_flight_input.autopilot_heading = g_autopilot_heading;
         g_flight_input.autopilot_mode = g_autopilot_mode;
-        g_flight_input.autopilot_height = g_grid_displayed_slot_height;
+        g_flight_input.autopilot_height = g_autopilot_height;
         g_flight_input.target_speed = g_autopilot_speed;
-        g_flight_input.autopilot_target[0] = g_cockpit_view_target_x;
-        g_flight_input.autopilot_target[1] = g_cockpit_view_target_y;
-        g_flight_input.autopilot_target[2] = g_cockpit_view_target_z;
+        g_flight_input.autopilot_target[0] = g_autopilot_target_x;
+        g_flight_input.autopilot_target[1] = g_autopilot_target_y;
+        g_flight_input.autopilot_target[2] = g_autopilot_target_z;
     }
     g_flight_input.plane_index = (int16_t)g_player_plane_index;
     g_flight_input.ground_height = 0.0;
@@ -85,7 +85,7 @@ void receive_flight_input_e70fc(void)
     uint8_t start;
     unsigned i;
 
-    if (g_approach_control_enabled == 0u)
+    if (g_model_autopilot_engaged == 0u)
         g_throttle_demand = g_flight_input.throttle;
     by_wire = g_fly_by_wire;
     for (i = 0; i < 3u; ++i)
@@ -104,9 +104,9 @@ void receive_flight_input_e70fc(void)
     g_model_right_brake = g_flight_input.right_brake;
     g_reheat_level = g_flight_input.reheat;
     g_fuel_mass = g_flight_input.fuel_mass;
-    g_control_cancel_speed = g_flight_input.cancel_speed;
-    g_approach_bearing = g_flight_input.autopilot_bearing;
-    g_approach_reference_height = g_flight_input.autopilot_height;
+    g_model_tanker_distance = g_flight_input.tanker_distance;
+    g_model_autopilot_heading = g_flight_input.autopilot_heading;
+    g_model_autopilot_height = g_flight_input.autopilot_height;
     g_target_speed = g_flight_input.target_speed;
     g_left_engine_output = (double)g_flight_input.left_engine;
     g_right_engine_output = (double)g_flight_input.right_engine;
@@ -116,13 +116,13 @@ void receive_flight_input_e70fc(void)
     g_arrestor_cable_present = g_flight_input.arrestor_cable_present;
     g_arrestor_hook_down = g_flight_input.arrestor_hook_down;
     g_flight_model_frozen = g_flight_input.frozen;
-    g_cancel_pitch_requested = g_flight_input.cancel_pitch;
-    g_cancel_roll_requested = g_flight_input.cancel_roll;
-    g_approach_control_enabled = g_flight_input.autopilot;
-    g_approach_mode = g_flight_input.autopilot_mode;
-    if (g_approach_control_enabled != 0u) {
+    g_model_level_attitude = g_flight_input.level_attitude;
+    g_model_level_wings = g_flight_input.level_wings;
+    g_model_autopilot_engaged = g_flight_input.autopilot;
+    g_model_autopilot_mode = g_flight_input.autopilot_mode;
+    if (g_model_autopilot_engaged != 0u) {
         for (i = 0; i < 3u; ++i)
-            g_approach_target_position[i] = g_flight_input.autopilot_target[i];
+            g_model_autopilot_target[i] = g_flight_input.autopilot_target[i];
     }
     start = g_flight_start.pending;
     g_ground_height = g_flight_input.ground_height;
@@ -132,7 +132,7 @@ void receive_flight_input_e70fc(void)
         g_external_force[i] = g_flight_input.external_force[i];
         g_external_moment[i] = g_flight_input.external_moment[i];
     }
-    g_approach_minimum_pitch = g_flight_input.minimum_pitch;
+    g_model_minimum_pitch = g_flight_input.minimum_pitch;
     g_store_mass = g_flight_input.store_mass;
     g_model_unused_input_1 = g_flight_input.unused[0];
     g_model_unused_input_2 = g_flight_input.unused[1];

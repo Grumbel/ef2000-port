@@ -28,7 +28,7 @@ ef_addr32 g_indexed_object_table[8];
 uint32_t g_filtered_object_lookup_calls;
 int16_t g_excluded_object_index;
 
-static ef_world_grid_cell grid[8];
+static ef_flight_group grid[8];
 static ef_external_grid_node external[8];
 static uint8_t object1[0x1a0];
 static uint8_t object2[0x1a0];
@@ -173,7 +173,7 @@ static void set_object_limit(uint8_t *object, double limit)
     memcpy(object + 0x177, &limit, sizeof(limit));
 }
 
-static double read_pending_limit(const ef_world_grid_cell *row)
+static double read_pending_limit(const ef_flight_group *row)
 {
     double value;
     memcpy(&value, &row->pending_a, sizeof(value));

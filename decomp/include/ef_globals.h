@@ -348,8 +348,8 @@ extern uint16_t g_menu_ring_count; /* 0x1a6cd2 */
 extern uint16_t g_menu_ring_shown; /* 0x1a6cd4 */
 extern uint8_t g_network_player_count; /* 0x0012583a, number of external rows */
 extern int16_t g_active_group; /* 0x0019bb5e, current selected grid row */
-extern double g_grid_remembered_slot_height; /* 0x12379c */
-extern double g_grid_displayed_slot_height; /* 0x1a3108 */
+extern double g_autopilot_waypoint_height; /* 0x12379c */
+extern double g_autopilot_height; /* 0x1a3108 */
 extern uint8_t g_autopilot_mode; /* 0x1a363c */
 extern double g_child_target_grid_scale; /* 0x00182039 */
 extern double g_child_target_extent_scale; /* 0x00182041 */
@@ -1799,19 +1799,19 @@ extern uint8_t g_model_contact_count; /* 0x004ddee4 */
 extern double g_default_inertia_factors[7]; /* 0x00195130 */
 extern double g_model3_contact_reference[2]; /* 0x001950e8 */
 
-extern uint8_t g_approach_control_enabled; /* 0x00433979 */
+extern uint8_t g_model_autopilot_engaged; /* 0x00433979 */
 extern double g_air_density; /* 0x00432da0 */
 extern double g_airspeed_squared; /* 0x00432278 */
 extern double g_wing_area; /* 0x00433058 */
 extern double g_lift_coefficient_max; /* 0x00432c40 */
 extern double g_load_lift_max; /* 0x004328c8 */
-extern uint8_t g_cancel_pitch_requested; /* 0x00433978 */
-extern double g_control_cancel_speed; /* 0x00432170 */
+extern uint8_t g_model_level_attitude; /* 0x00433978 */
+extern double g_model_tanker_distance; /* 0x00432170 */
 extern double g_pitch_rate_demand; /* 0x00432940 */
 extern double g_pitch_angle; /* 0x00432298 */
 extern double g_roll_rate_demand; /* 0x00432890 */
 extern double g_roll_angle; /* 0x004321f8 */
-extern uint8_t g_cancel_roll_requested; /* 0x00433975 */
+extern uint8_t g_model_level_wings; /* 0x00433975 */
 extern double g_flap; /* 0x00432828 */
 extern double g_flap_demand; /* 0x004323b0 */
 extern double g_flight_control_time_step; /* 0x004330d0 */
@@ -1975,20 +1975,20 @@ extern const char g_kots_russian_timeslot_7[39]; /* 0x0018029c */
 extern const char g_kots_flak[9]; /* 0x001802c4 */
 extern const char g_kots_weapons_page[8]; /* 0x001802d0 */
 
-extern uint8_t g_approach_mode; /* 0x00433976 */
-extern double g_approach_target_position[3]; /* 0x004321b0 */
+extern uint8_t g_model_autopilot_mode; /* 0x00433976 */
+extern double g_model_autopilot_target[3]; /* 0x004321b0 */
 extern double g_flight_position[3]; /* 0x00432320 */
-extern double g_approach_distance; /* 0x00432040 */
-extern double g_approach_bearing; /* 0x004321a8 */
-extern double g_approach_reference_height; /* 0x004321d8 */
-extern double g_approach_altitude_angle; /* 0x00432228 */
-extern double g_approach_flight_path_angle; /* 0x00432168 */
-extern double g_approach_heading_angle; /* 0x00432248 */
-extern double g_approach_minimum_pitch; /* 0x00432180 */
+extern double g_autopilot_target_distance; /* 0x00432040 */
+extern double g_model_autopilot_heading; /* 0x004321a8 */
+extern double g_model_autopilot_height; /* 0x004321d8 */
+extern double g_pitch_angle_copy; /* 0x00432228 */
+extern double g_flight_path_angle; /* 0x00432168 */
+extern double g_heading_angle_copy; /* 0x00432248 */
+extern double g_model_minimum_pitch; /* 0x00432180 */
 extern double g_approach_horizontal_range; /* 0x004330b8 */
-extern double g_approach_pitch_output; /* 0x00432048 */
-extern double g_approach_bank_error; /* 0x00432160 */
-extern double g_approach_roll_output; /* 0x00432058 */
+extern double g_autopilot_pitch_rate; /* 0x00432048 */
+extern double g_autopilot_bank_error; /* 0x00432160 */
+extern double g_autopilot_roll_rate; /* 0x00432058 */
 
 extern uint8_t g_dos_extender_mode; /* 0x00132a5e */
 extern ef_addr32 g_heap_list_head; /* 0x0016464c */
@@ -2134,7 +2134,7 @@ extern uint8_t g_realism_option_2; /* 0x001a363e */
 extern uint8_t g_realism_option_3; /* 0x001a3636 */
 extern uint8_t g_realism_option_5; /* 0x001a3639 */
 extern uint8_t g_realism_option_6; /* 0x001a3641 */
-extern uint8_t g_realism_option_7; /* 0x0015b7e6 */
+extern uint8_t g_auto_level_enabled; /* 0x0015b7e6 */
 extern uint16_t g_vrhelmet_mode; /* 0x00464470 */
 extern char g_setting_text[80]; /* 0x001fcb50 */
 extern uint32_t g_effect_sample_total; /* 0x001f9084 */
@@ -2269,8 +2269,8 @@ extern ef_addr32 g_credits_text_buffer; /* 0x0019f36c */
 extern uint8_t g_session_shutdown_requested; /* 0x0019f59c */
 extern int32_t g_scenery_name_count; /* 0x001a2e74 */
 extern ef_addr32 g_scenery_name_table; /* 0x001a2e78 */
-extern double g_cockpit_view_target_z; /* 0x001a30f0 */
-extern uint8_t g_cockpit_tracking_active; /* 0x001a3637 */
+extern double g_autopilot_target_z; /* 0x001a30f0 */
+extern uint8_t g_level_attitude_command; /* 0x001a3637 */
 extern uint8_t g_autopilot_engaged; /* 0x001a363b */
 extern uint8_t g_unit_event_cooldown_active; /* 0x001a5228 */
 extern uint16_t g_scene_latch_a; /* 0x001a6630 */
@@ -2282,7 +2282,7 @@ extern uint8_t g_radar_priority_mode; /* 0x001a81e4 */
 extern uint8_t g_ecm_enabled; /* 0x001a81e5 */
 extern uint8_t g_cockpit_range_toggle_enabled; /* 0x001a81e6 */
 extern int16_t g_shown_target_unit; /* 0x001a8236 */
-extern int16_t g_cockpit_tracked_unit; /* 0x001a8242 */
+extern int16_t g_nearest_tanker_unit; /* 0x001a8242 */
 extern int32_t g_palette_last_position; /* 0x001f88e0 */
 extern uint32_t g_palette_selected_bank; /* 0x001f88e4 */
 extern uint16_t g_palette_in_cloud; /* 0x001f88e8 */
@@ -2481,7 +2481,12 @@ extern uint8_t g_mfd2_enabled; /* 0x00123792 */
 extern uint8_t g_cockpit_map_panel; /* 0x00123793 */
 extern uint8_t g_mfd3_enabled; /* 0x00123794 */
 extern uint8_t g_cockpit_radar_panel; /* 0x00123795 */
-extern double g_autopilot_mode1_heading; /* 0x001237b4 */
+extern double g_autopilot_waypoint_speed; /* 0x001237a4 */
+extern double g_autopilot_selected_heading; /* 0x001237b4 */
+extern double g_autopilot_selected_height; /* 0x001237bc */
+extern double g_autopilot_heading_speed; /* 0x001237c4 */
+extern double g_autopilot_tracking_speed; /* 0x001237cc */
+extern double g_autopilot_throttle_speed; /* 0x001237d4 */
 extern int32_t g_texture_reciprocal_table_first; /* 0x00159b7c */
 extern double g_autopilot_speed; /* 0x001a30f8 */
 extern int16_t g_match_group_ids[]; /* 0x001a5280 */
@@ -2999,9 +3004,9 @@ extern uint32_t g_ail_trace_mode; /* 0x004dd634 */
 extern int32_t g_view_rotation_q15[9]; /* 0x0015ffda */
 
 /* The player's flight model. */
-extern double g_cockpit_view_target_x; /* 0x001a30e0, position the autopilot flies to */
-extern double g_cockpit_view_target_y; /* 0x001a30e8 */
-extern double g_cockpit_tracking_range; /* 0x001a3130, distance to the tanker in cockpit mode 6 */
+extern double g_autopilot_target_x; /* 0x001a30e0, position the autopilot flies to */
+extern double g_autopilot_target_y; /* 0x001a30e8 */
+extern double g_tanker_distance; /* 0x001a3130, distance to the tanker in cockpit mode 6 */
 extern double g_autopilot_heading; /* 0x001a3138, commanded heading, radians */
 extern uint8_t g_model_unused_switch_3; /* 0x00433999, set with the model, never read */
 extern uint8_t g_surface_loads_enabled; /* 0x00433985, the force comes from the five lifting surfaces instead of the coefficients */
@@ -3032,7 +3037,7 @@ extern double g_player_fuel_flow; /* 0x001a3068, fuel used per second */
 extern double g_player_airbrake_position; /* 0x001a2fc0, airbrake position 0..1 */
 extern uint8_t g_player_hook_down; /* 0x001a3630, arrestor hook is down in the flight model, never read */
 extern uint8_t g_player_cable_present; /* 0x001a362f, an arrestor cable is in reach; nothing sets it */
-extern uint8_t g_cancel_roll_command; /* 0x001a3642, set in cockpit mode 2, asks the flight model to cancel the roll */
+extern uint8_t g_level_wings_command; /* 0x001a3642, set in cockpit mode 2, asks the flight model to cancel the roll */
 extern double g_player_attitude_00; /* 0x001a2f80, body to world matrix, row 0, column 0 */
 extern double g_player_attitude_01; /* 0x001a2f78, body to world matrix, row 0, column 1 */
 extern double g_player_attitude_02; /* 0x001a2f88, body to world matrix, row 0, column 2 */
@@ -3235,6 +3240,11 @@ extern uint8_t g_flight_model_kind; /* 0x0043399e, 3 and 4 have their own geomet
 extern double g_attitude_matrix[3][3]; /* 0x00464480, body to world rotation, rows are world axes; the last is down in body axes */
 extern uint8_t g_model_geometry_changed; /* 0x0043399a, recompute planforms and coefficients */
 extern double g_body_contact_points[3][3]; /* 0x004325a8, airframe points that touch the ground */
+
+extern double g_saved_throttle; /* 0x00198400 */
+extern uint8_t g_saved_reheat; /* 0x00198465 */
+extern uint16_t g_saved_autopilot_mode; /* 0x0019844a */
+extern uint16_t g_saved_autopilot_engaged; /* 0x0019844e */
 
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"

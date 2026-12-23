@@ -44,12 +44,12 @@ void select_next_reference_record(void)
 
 static int object_is_viewable(ef_addr32 object)
 {
-    const ef_world_grid_cell *group;
+    const ef_flight_group *group;
 
     if (object == 0 || (EF_U8(object + OBJECT_FLAGS) & OBJECT_GONE) != 0)
         return 0;
     group = ef_guest_memory_ptr(g_group_table + (uint32_t)(EF_S16(object + OBJECT_GROUP) *
-                                                    (int32_t)sizeof(ef_world_grid_cell)));
+                                                    (int32_t)sizeof(ef_flight_group)));
     return group->reset_state != 0;
 }
 

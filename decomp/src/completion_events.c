@@ -76,7 +76,7 @@ int32_t fill_completion_events_d290(void)
     uint8_t *entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
     int32_t rows = g_unit_count;
     while (index < rows) {
-        ef_world_grid_cell *cell;
+        ef_flight_group *cell;
         ef_completion_entry *entry;
         int slot;
         uint8_t vacant = 1;
@@ -84,7 +84,7 @@ int32_t fill_completion_events_d290(void)
             call_completion_error(g_gui_error_hook,
                                   ef_guest_address(g_too_many_completion_events));
         }
-        cell = (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table) +
+        cell = (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table) +
                                       index * 0xca);
         for (slot = 0; slot < 6; ++slot) {
             const uint16_t *links = (const uint16_t *)((const uint8_t *)cell + 0x50);
@@ -115,7 +115,7 @@ int32_t fill_completion_events_d290(void)
                 cell->position_c / g_completion_height_divisor));
         }
         entry->heading = cell->heading_entry;
-        entry->tag = cell->activity_countdown;
+        entry->tag = cell->waypoint;
         cursor += 0x1b;
         ++count;
         ++index;

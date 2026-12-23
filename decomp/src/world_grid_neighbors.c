@@ -7,9 +7,9 @@
 
 #include <math.h>
 
-static ef_world_grid_cell *grid_row(int16_t cell)
+static ef_flight_group *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
+    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -24,7 +24,7 @@ static int16_t attached_object(const uint8_t *row, uint16_t entry)
  * are examined in order; own-row matches are excluded. */
 int16_t find_grid_neighbor_with_detail(int16_t cell)
 {
-    const ef_world_grid_cell *row = grid_row(cell);
+    const ef_flight_group *row = grid_row(cell);
     const ef_grid_adjacency *tables =
         (const ef_grid_adjacency *)ef_guest_memory_ptr(g_group_routes);
     int16_t group = row->adjacency_group;
@@ -45,8 +45,8 @@ int16_t find_grid_neighbor_with_detail(int16_t cell)
  * Host sqrt rounding is not yet validated against the original x87 ST0. */
 double grid_cell_distance(int16_t first, int16_t second)
 {
-    const ef_world_grid_cell *a = grid_row(first);
-    const ef_world_grid_cell *b = grid_row(second);
+    const ef_flight_group *a = grid_row(first);
+    const ef_flight_group *b = grid_row(second);
     double dx = (double)((long double)a->position_a - (long double)b->position_a);
     double dy = (double)((long double)a->position_b - (long double)b->position_b);
     long double sum = (long double)dx * dx + (long double)dy * dy;
@@ -61,8 +61,8 @@ double grid_cell_distance(int16_t first, int16_t second)
 double grid_neighbor_distance(int16_t cell)
 {
     if (g_active_group != 0xff) {
-        const ef_world_grid_cell *selected = grid_row(g_active_group);
-        const ef_world_grid_cell *row = grid_row(cell);
+        const ef_flight_group *selected = grid_row(g_active_group);
+        const ef_flight_group *row = grid_row(cell);
         if (selected->adjacency_group == row->adjacency_group) {
             int16_t neighbor = find_grid_neighbor_with_detail(cell);
             if (neighbor != 0xff && grid_row(neighbor)->current_mode != 0) {

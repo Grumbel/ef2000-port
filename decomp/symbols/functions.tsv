@@ -261,12 +261,55 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00012d90	126	toggle_page_button	button_toggle	compiles	game	confirmed	decomp/tests/0x0012d90.json	Recovered 2026-12-02: flip the state of button SLOT on page PAGE (29-byte records at 0x121fb4, page bases 0x121ec8) unless locked, redraw, refresh the group and run the no-argument handler at +0x19 with 0x122880 set to the index; 0x122880 restored.
 0x00012ec8	80	sync_flag_12ec8	game_state_helpers	verified	game	confirmed	decomp/tests/0x00012ec8.json	docs/compiler-abi.md; Mirror byte 0x123790 with the flag at 0x121fb4 + 29*index; indirect callback in slot 0 of reinitialize_runtime_slots. OpenWatcom body 52 bytes matches fixture; 5 isolated and 1 captured callback differential pass; menu/setup/cockpit replay suite passes with one cockpit hit.
 0x00012f18	132	select_cockpit_stores_panel	cockpit_slot_callbacks	verified	game	confirmed	decomp/tests/0x00012f18.json	Restore or apply the stores panel selection. Observed indexed callback through slot 0x121fea at 0x12188.
+0x00012f9c	80	select_auto_range	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select auto range.
+0x00012fec	80	select_sea_eagle	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select sea eagle.
 0x0001303c	99	step_cockpit_range	cockpit_slot_callbacks	verified	game	confirmed	decomp/tests/0x0001303c.json	Step the cockpit range and release the momentary button. Observed indexed group callback through slot 0x122007.
+0x000130a0	101	decrease_cockpit_range	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: decrease cockpit range.
+0x00013108	64	select_air_to_air_missile	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select air to air missile.
+0x00013148	64	show_target_data	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: show target data.
+0x00013188	80	select_radar_priority	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select radar priority.
+0x000131d8	89	select_height_radar	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select height radar.
+0x00013234	86	select_sector_radar	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select sector radar.
+0x0001328c	49	select_view_up	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select view up.
+0x000132c0	53	select_view_forward	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select view forward.
+0x000132f8	51	select_view_down	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select view down.
+0x0001332c	78	select_mfd1_attitude_ball	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select mfd1 attitude ball.
+0x0001337c	80	select_radar_zoom	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select radar zoom.
+0x000133cc	80	toggle_mfd2	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: toggle mfd2.
+0x0001341c	131	cycle_tiald_camera	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: cycle tiald camera.
+0x000134a0	110	select_tiald_field_of_view	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select tiald field of view.
 0x00013510	185	select_entry_lock_mode	cockpit_slot_callbacks	verified	game	confirmed	decomp/tests/0x00013510.json	Apply the cockpit entry lock mode. Observed indexed group callback through slot 0x12222e.
+0x000135cc	152	toggle_tiald_fine_tracking	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: toggle tiald fine tracking.
+0x00013664	111	select_tiald_laser	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select tiald laser.
+0x000136d4	382	aim_tiald_at_waypoint	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: aim tiald at waypoint.
+0x00013854	252	select_tiald	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select tiald.
 0x00013950	55	run_12d90_pair_13950	game_helpers4	compiles	game	confirmed	decomp/tests/0x00013950.json	docs/compiler-abi.md; ; callers 848e0@849a0; guest pending
+0x00013988	117	select_cockpit_map	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select cockpit map.
+0x00013a00	80	select_cockpit_map_zoom	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select cockpit map zoom.
 0x00013a50	108	select_cockpit_map_centering	cockpit_slot_callbacks	verified	game	confirmed	decomp/tests/0x00013a50.json	Apply map centering and the control panel selection. Observed indexed callback through slot 0x122333 at 0x12dfd.
+0x00013abc	89	increase_jtids_range	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: increase jtids range.
+0x00013b18	82	decrease_jtids_range	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: decrease jtids range.
+0x00013b6c	80	select_jtids_ground_contacts	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select jtids ground contacts.
+0x00013bbc	80	select_jtids_air_contacts	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select jtids air contacts.
+0x00013c0c	80	select_map_waypoints	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select map waypoints.
+0x00013c5c	80	select_map_target	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select map target.
+0x00013cac	78	select_mfd2_attitude_ball	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select mfd2 attitude ball.
+0x00013cfc	80	toggle_mfd3	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: toggle mfd3.
+0x00013d4c	64	show_stores_page	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: show stores page.
 0x00013d8c	69	select_cockpit_text_panel	cockpit_slot_callbacks	verified	game	confirmed	decomp/tests/0x00013d8c.json	Restore the scrolling text panel. Observed indexed group callback through slot 0x1224e6.
+0x00013dd4	64	show_engine_page	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: show engine page.
 0x00013e14	160	select_cockpit_radar_panel	cockpit_slot_callbacks	verified	game	confirmed	decomp/tests/0x00013e14.json	Toggle or restore the radar page controls. Observed indexed group callback through slot 0x1223fe.
+0x00013eb4	81	increase_dass_range	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: increase dass range.
+0x00013f08	82	decrease_dass_range	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: decrease dass range.
+0x00013f5c	64	show_fuel_page	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: show fuel page.
+0x00013f9c	67	show_autopilot_page	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: show autopilot page.
+0x00013ff0	289	toggle_autopilot	autopilot_buttons	compiles	game	confirmed	decomp/tests/0x00013ff0.json	Cockpit button: toggle autopilot.
+0x00014124	773	cycle_autopilot_mode	autopilot_buttons	compiles	game	confirmed	decomp/tests/0x00014124.json	Cockpit button: cycle autopilot mode.
+0x0001442c	197	select_autopilot_axis	autopilot_buttons	compiles	game	confirmed	decomp/tests/0x0001442c.json	Cockpit button: select autopilot axis.
+0x00014504	796	autopilot_higher	autopilot_buttons	compiles	game	confirmed	decomp/tests/0x00014504.json	Cockpit button: autopilot higher.
+0x00014830	877	autopilot_lower	autopilot_buttons	compiles	game	confirmed	decomp/tests/0x00014830.json	Cockpit button: autopilot lower.
+0x00014ba0	108	select_ecm	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select ecm.
+0x00014c0c	78	select_mfd3_attitude_ball	cockpit_slot_callbacks	compiles	game	confirmed		Cockpit button: select mfd3 attitude ball.
 0x00014c5c	224	set_record_state_14c5c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00014c5c.json	docs/compiler-abi.md; Set the state byte of the 19-byte record IDX at 0x1225d4 to STATE; when it changed and the current object is not locked ; callers 589c0@58a1b,589c0@58a2a,589c0@58a39; guest pending
 0x00014d3c	26	read_event_slot_byte	low_helpers	compiles	game	confirmed	decomp/tests/0x00014d3c.json	docs/compiler-abi.md; 64/64 isolated GCC32 full-register and memory guest cases pass; Watcom/OMF and replay pending
 0x00014d58	409	draw_framed_box_14d58	game_helpers130	compiles	game	confirmed	decomp/tests/0x00014d58.json	Original 0x14d58 (409 bytes)
@@ -298,7 +341,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00016e60	1105	resolve_flight_duel_16e60	flight_duel	compiles	game	confirmed	decomp/tests/0x00016e60.json	Air-to-air engagement of flights EAX/EDX: response 0xbc0dc, best weapons 0x16bac against the range 0x197df0, rounds 0x16d60, fighter loss tally, kills via 0x172b4/0x106b0/0x10750
 0x000172b4	211	release_pending_item_172b4	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000172b4.json	docs/compiler-abi.md; Release one pending item of record ID (EAX; 0xca byte table at [0x19bb58]): needs a nonzero count byte +0x4f and flag by; callers 15b7c@15f84,16e60@1719c,16e60@17255; guest pending
 0x00017388	25	flag_object_and_forward	low_helpers	compiles	game	confirmed	decomp/tests/0x00017388.json	docs/compiler-abi.md; 0x8ffe8 lookup; or 3 into +0x30; tail 0x3739c(high word +0x36); callers 16588@167ed; guest pending
-0x000173a4	30	decrement_grid_row_link_wide	low_helpers	compiles	game	confirmed	decomp/tests/0x000173a4.json	docs/compiler-abi.md; row[0x8e]=row[0x8f]-1 with 32-bit row index; callers 168d8@1696a; guest pending
+0x000173a4	30	go_to_last_waypoint_wide	low_helpers	compiles	game	confirmed	decomp/tests/0x000173a4.json	Go to the last waypoint; 32-bit index.
 0x000173c4	112	find_special_slot_173c4	game_helpers15	compiles	game	confirmed	decomp/tests/0x000173c4.json	docs/compiler-abi.md; Scan the owner's linked units for a slot code of 6 or 0x15.; callers 16a74@16a9d; guest pending
 0x00017434	63	find_slot_kind_17434	game_helpers4	compiles	game	confirmed	decomp/tests/0x00017434.json	docs/compiler-abi.md; Search the 20 three-byte slots of a unit for kind 6 or 0x15.; callers 15b7c@15ded; guest pending
 0x00017474	9	call_2dba4_17474	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x00017474.json	docs/compiler-abi.md; ; callers 15b7c@15d6e,161d4@1626e,16588@165ed; guest pending
@@ -313,7 +356,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00017604	97	key_pan_view_left_17604	key_handlers	compiles	game	confirmed		Pan the external view one step left.
 0x00017668	97	key_pan_view_right_17668	key_handlers	compiles	game	confirmed		Pan the external view one step right.
 0x000176cc	88	key_refuelling_probe_176cc	key_handlers	compiles	game	confirmed		Extend or retract the refuelling probe
-0x00017724	45	key_cockpit_mode6_17724	key_handlers	compiles	game	confirmed		Switch the cockpit to mode 6.
+0x00017724	45	key_refuelling_mode_17724	key_handlers	compiles	game	confirmed		Switch the cockpit to refuelling mode.
 0x00017754	517	update_trigger_hold_17754	game_helpers69	compiles	game	confirmed	decomp/tests/0x00017754.json	docs/compiler-abi.md; Track the trigger hold time for the selected station, firing the release notifications.; callers 1abbc@1ac77,5c518@5c79e; guest pending
 0x0001795c	68	key_digit0_1795c	key_handlers	compiles	game	confirmed	decomp/tests/0x0001795c.json	Open the radio menu or select a numbered row.
 0x000179a0	64	key_digit1_179a0	key_handlers	compiles	game	confirmed		Open the radio menu or select a numbered row.
@@ -334,7 +377,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00017f10	289	switch_player_mode_17f10	game_helpers66	compiles	game	confirmed	decomp/tests/0x00017f10.json	docs/compiler-abi.md; Switch the player unit's mode when no blocking state is active.; callers 601c@60d3; guest pending
 0x00017f38	248	key_next_aam_17f38	key_handlers	compiles	game	confirmed		Step to the next air-to-air weapon and show the weapon page.
 0x00018030	181	key_select_gun_18030	key_handlers	compiles	game	confirmed		Step through the air-to-air weapons until the gun is chosen.
-0x000180e8	45	key_cockpit_mode2_180e8	key_handlers	compiles	game	confirmed		Switch the cockpit to mode 2.
+0x000180e8	45	key_landing_mode_180e8	key_handlers	compiles	game	confirmed		Switch the cockpit to landing mode (ILS).
 0x00018118	154	toggle_landing_gear_18118	float_helpers3	compiles	game	confirmed	decomp/tests/0x00018118.json	docs/compiler-abi.md; Raise or lower the landing gear; callers 7957c@79654; guest pending
 0x000181b4	163	key_next_agm_181b4	key_handlers	compiles	game	confirmed		Step to the next air-to-ground weapon.
 0x00018258	150	key_afterburner_on_18258	key_handlers	compiles	game	confirmed		Light the afterburner when an engine runs and the warning level is positive.
@@ -363,7 +406,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00018db4	50	key_damage_tick_18db4	key_handlers	compiles	game	confirmed		Debug: run one damage tick for the selected unit.
 0x00018de8	52	key_toggle_tactical_display_18de8	key_handlers	compiles	game	confirmed		Toggle the full-screen tactical display.
 0x00018e1c	42	key_start_timer_18e1c	key_handlers	compiles	game	confirmed		Start the mission timer.
-0x00018e48	254	key_toggle_autothrottle_18e48	key_handlers	compiles	game	confirmed		Toggle the autothrottle: save throttle, afterburner and the view target state, or restore them.
+0x00018e48	254	key_auto_level_18e48	key_handlers	compiles	game	confirmed		Auto level: save throttle, reheat and autopilot state and level the aircraft, or restore them.
 0x00018f48	67	key_page12_18f48	key_handlers	compiles	game	confirmed		Toggle page button 12 unless the autothrottle is on.
 0x00018f8c	55	key_page13_18f8c	key_handlers	compiles	game	confirmed		Page buttons.
 0x00018fc4	55	key_page4_18fc4	key_handlers	compiles	game	confirmed		Page buttons.
@@ -451,7 +494,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0001c780	1549	dispatch_flight_input_1c780	flight_input_dispatch	spliced	game	confirmed	decomp/tests/0x0001c780.json	Dispatch held buttons on their repeat timers; update throttle, rudder, and the view hat.
 0x0001cd90	85	adjust_level_1cd90	game_state_helpers	compiles	game	confirmed	decomp/tests/0x0001cd90.json	docs/compiler-abi.md; Adjust word 0x12b366 by the key flags and clamp it to 0x5a..0x7f.; callers 1cde8@1cfd0; guest pending
 0x0001cde8	496	simulation_frame_1cde8	game_helpers69	compiles	game	confirmed	decomp/tests/0x0001cde8.json	docs/compiler-abi.md; One simulation frame: input latch, unit updates and the sub-step loop.; callers 3dd30@3dfdb; guest pending
-0x0001cfd8	829	adjust_view_1cfd8	view_adjust	compiles	game	confirmed	decomp/tests/0x0001cfd8.json	Original 0x0001cfd8 (829 bytes); EAX clobbered; held view keys move the external view height, orbit angle and distance per view mode
+0x0001cfd8	829	adjust_autopilot_1cfd8	autopilot_keys	compiles	game	confirmed	decomp/tests/0x0001cfd8.json	Apply the held flight keys to the height, heading and speed the autopilot holds.
 0x0001d318	149	reset_loop_state_1d318	game_helpers15	compiles	game	confirmed	decomp/tests/0x0001d318.json	docs/compiler-abi.md; Reset the game-loop state and run ten warm-up ticks.; callers 3ea0c@3ee4b; guest pending
 0x0001d3c4	79	select_tables_1d3c4	game_state_helpers	compiles	game	confirmed	decomp/tests/0x0001d3c4.json	docs/compiler-abi.md; ; callers 8b39c@8b519; guest pending
 0x0001d420	11	reset_handler_1d420	tiny_helpers3	compiles	game	confirmed	decomp/tests/0x0001d420.json	docs/compiler-abi.md; Reset the 0x132ae0 handler pointer.; callers 15af0@15b74,3cfc0@3d1c0,3dd30@3dd7c; guest pending
@@ -1187,7 +1230,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00055aac	152	send_record_state_55aac	game_helpers18	compiles	game	confirmed	decomp/tests/0x00055aac.json	docs/compiler-abi.md; Send the full state of a record (command 0x0e).; callers 87db8@87e71,883cc@88423; guest pending
 0x00055b44	58	send_packet_41	packet_status	compiles	game	confirmed	decomp/tests/0x00055b44.json	docs/compiler-abi.md; host model; guest differential pending
 0x00055b80	79	apply_action_55b80	game_helpers8	compiles	game	confirmed	decomp/tests/0x00055b80.json	docs/compiler-abi.md; ; callers 581b0@5859b; guest pending
-0x00055bd0	38	send_two_word_byte_packet_42	marker_packets	compiles	game	confirmed	decomp/tests/0x00055bd0.json	docs/compiler-abi.md; Packet 42 AX DX BL size 6; BH overwritten with opcode; sole direct caller 8516c@851e7; guest pending
+0x00055bd0	38	send_waypoint_packet_42	marker_packets	compiles	game	confirmed	decomp/tests/0x00055bd0.json	Send packet 42: a flight has another waypoint.
 0x00055bf8	433	net_packet_42_55bf8	net_packet_42	spliced	game	confirmed	decomp/tests/0x00055bf8.json	Packet 0x42: remote unit slot change; zero tests are on the stored words.
 0x00055dac	62	send_vector_55dac	game_helpers12	compiles	game	confirmed	decomp/tests/0x00055dac.json	docs/compiler-abi.md; Send a position vector and a word (command 0x0f).; callers 1d5cc@1d5e0; guest pending
 0x00055dec	45	send_record_word_55dec	game_helpers12	compiles	game	confirmed	decomp/tests/0x00055dec.json	docs/compiler-abi.md; Send the word at +0x54 of the record (command 0x10).; callers 888cc@88c33; guest pending
@@ -1389,7 +1432,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00065960	202	reset_target_state_65960	game_helpers40	compiles	game	confirmed	decomp/tests/0x00065960.json	docs/compiler-abi.md; Reset the target-tracking state.; callers 5f60@5f75,5fd8@5fe3; guest pending
 0x00065a50	56	refresh_for_mode_65a50	small_wrappers6	compiles	game	confirmed	decomp/tests/0x00065a50.json	docs/compiler-abi.md; Dispatch on the mode byte at 0x1282c5 (0..8) to the matching refresh routine, then flag the display dirty.; callers 66548@665b7,66548@66689,66548@666b2; guest pending
 0x00065a88	402	select_next_target_65a88	game_helpers130	compiles	game	confirmed	decomp/tests/0x00065a88.json	Advances the target selection through candidate filters; guest differential pending
-0x00065c1c	249	pick_nearest_unit_65c1c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00065c1c.json	docs/compiler-abi.md; Pick the nearest unit of kind 3 (0x6acc) to the viewpoint (dwords 0x1a5bec, 0x1a5bf0, 0x1a5be8 divided by 256) among the; callers 65a50@65a7b; guest pending
+0x00065c1c	249	pick_nearest_tanker_65c1c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00065c1c.json	Pick the nearest tanker.
 0x00065d18	12	store_631bc_65d18	game_helpers5	compiles	game	confirmed	decomp/tests/0x00065d18.json	docs/compiler-abi.md; ; callers 65a50@65a6d; guest pending
 0x00065d24	235	next_target_65d24	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00065d24.json	docs/compiler-abi.md; Advance the target cursor 0x1a820c to the next visible candidate for the selected object (high word of 0x1f71c8, looked ; callers 65a50@65a74; guest pending
 0x00065e10	673	pick_ground_target_65e10	ground_pick	compiles	game	confirmed	decomp/tests/0x00065e10.json	Keep or replace the current ground target 0x1a820c: nearest live squadron member closer in x and z, on screen and in sight; ground_pick.c
@@ -1931,22 +1974,22 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00084d94	37	register_callback_84d94	title_bitmaps	spliced	game	confirmed	decomp/tests/0x00084d94.json	docs/compiler-abi.md; Register the 0x84dbc callback through 0xab838 after 0xabf8c.; callers aaee8@aafaf German hybrid redirect and isolated differential.
 0x00084dbc	29	show_word_menu_value_84dbc	word_menu_value	compiles	game	confirmed	decomp/tests/0x00084dbc.json	Recovered 2026-12-15 in word_menu_value.c; word callback registered by 0x84d94 through 0xab838: signed item word for VALUE from table 0x12bc2c shown with fixed value 0x1f; EDX preserved.
 0x00084ddc	13	gui_show_summary_info_84ddc	gui_callbacks_089	compiles	game	confirmed		Recovered direct guest C; original registry gpwshowsummaryinfo; ASM/Watcom/static hybrid link reviewed 2026-11-17; docs/compiler-abi.md; runtime equivalence pending
-0x00084e3c	289	fetch_entry_pair_84e3c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00084e3c.json	Fetch the packed pair; use the alternate class reference block only for entry type 5 (both branches at 0x84eeb and 0x84eed). OpenWatcom clean; native Helsinki replay passes both acceptance dialogs and reaches the cockpit.
-0x00084f60	144	unit_slot_value_84f60	float_helpers3	compiles	game	confirmed	decomp/tests/0x00084f60.json	docs/compiler-abi.md; Double stored in a unit's slot table, or 0.0 when the unit is missing.; callers 49228@49b86,55bf8@55c73,55bf8@55ccb; guest pending
+0x00084e3c	289	waypoint_position_84e3c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00084e3c.json	Position of a waypoint of a unit's flight; the unit's own aiming point for a target.
+0x00084f60	144	waypoint_height_84f60	float_helpers3	compiles	game	confirmed	decomp/tests/0x00084f60.json	Height of a waypoint of a unit's flight, 0.0 when the unit is missing.
 0x00084ff0	180	fill_unit_entry_84ff0	game_helpers47	compiles	game	confirmed	decomp/tests/0x00084ff0.json	docs/compiler-abi.md; Fill one 25-byte entry of a unit's table (stack arguments).; callers 4a210@4a93f; guest pending
 0x000850a4	157	alloc_unit_entries_850a4	game_helpers47	compiles	game	confirmed	decomp/tests/0x000850a4.json	docs/compiler-abi.md; Allocate a unit's table of 25-byte entries.; callers 2ab54@2abd2; guest pending
-0x00085144	37	clock_triplet_is_present	ui_grid_helpers	compiles	game	confirmed	decomp/tests/0x00085144.json	docs/compiler-abi.md; host model pass; Watcom, splice and guest differential pending
-0x0008516c	489	advance_grid_clock_point_8516c	grid_clock_advance	spliced	game	confirmed	decomp/tests/0x0008516c.json	Advance a row clock point, refresh the active slot height and update the clock gate.
-0x00085358	38	decrement_grid_activity	ui_grid_helpers	compiles	game	confirmed	decomp/tests/0x00085358.json	docs/compiler-abi.md; host model pass; Watcom, splice and guest differential pending
-0x00085380	104	drain_kind_two_chain_85380	search_helpers1	compiles	game	confirmed	decomp/tests/0x00085380.json	docs/compiler-abi.md; While the owner record has an active chain (byte +0x8e) whose last 0x19-byte entry has kind 2, run 0x85358.; callers 857bc@85883; guest pending
-0x00085400	31	decrement_grid_row_link	misc_state	compiles	game	confirmed	decomp/tests/0x00085400.json	docs/compiler-abi.md; row[0x8e]=row[0x8f]-1 for grid row AX; callers 857bc@85954,857bc@8599a; guest pending
+0x00085144	37	waypoint_has_time	ui_grid_helpers	compiles	game	confirmed	decomp/tests/0x00085144.json	Whether a waypoint has a time.
+0x0008516c	489	advance_waypoint_8516c	waypoint_advance	spliced	game	confirmed	decomp/tests/0x0008516c.json	Send a flight to its next waypoint.
+0x00085358	38	step_waypoint_back	ui_grid_helpers	compiles	game	confirmed	decomp/tests/0x00085358.json	Go back one waypoint.
+0x00085380	104	back_to_patrol_start_85380	search_helpers1	compiles	game	confirmed	decomp/tests/0x00085380.json	Go back to the first point of a patrol loop.
+0x00085400	31	go_to_last_waypoint	misc_state	compiles	game	confirmed	decomp/tests/0x00085400.json	Go to the last waypoint.
 0x00085420	292	row_within_reach_85420	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085420.json	docs/compiler-abi.md; Return 1 when unit row UNIT (AX; rows of 0xca bytes at dword 0x19bb58) is within reach of its target: the flat distance ; callers 857bc@85962; guest pending
 0x0008557c	73	owner_has_weight_8557c	small_wrappers7	compiles	game	confirmed	decomp/tests/0x0008557c.json	docs/compiler-abi.md; Return 0 when the owner has no weight of the class implied by its type byte (+0x1b: filter 1 for types 0-2, 9, 13; filte; callers 857bc@85949; guest pending
-0x000855c8	57	grid_clock_reaches_reference	record_callers	compiles	game	confirmed	decomp/tests/0x000855c8.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
+0x000855c8	57	waypoint_time_reached	record_callers	compiles	game	confirmed	decomp/tests/0x000855c8.json	Whether the time of the current waypoint has come.
 0x00085604	410	check_row_target_85604	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085604.json	Check the active row target against a scaled x87 distance; report through the GUI error hook and refresh the row target.
-0x000857bc	615	refresh_row_target_857bc	row_target	spliced	game	confirmed	decomp/tests/0x000857bc.json	docs/compiler-abi.md; Refresh a grid row for the kind of its current entry: wait entries finish or drain, land/launch change the row state, the watched player row steps on, move/attack/patrol/assign entries set mode, link, state or assignment, most paths ending in 0x8516c.; callers 85604@8578e, 85a24@85a56
-0x00085a24	58	refresh_player_row_target	autopilot_waypoint	compiles	game	confirmed	decomp/tests/0x00085a24.json	Advance the autopilot waypoint of the player row.
-0x00085a60	260	step_player_row_back	autopilot_waypoint	compiles	game	confirmed	decomp/tests/0x00085a60.json	Return the player row to the previous waypoint and its altitude.
+0x000857bc	615	finish_waypoint_857bc	waypoint_finish	spliced	game	confirmed	decomp/tests/0x000857bc.json	A flight has reached its waypoint: act on its kind and go on.
+0x00085a24	58	next_player_waypoint	waypoint_player	compiles	game	confirmed	decomp/tests/0x00085a24.json	Next waypoint, for the player as flight leader.
+0x00085a60	260	previous_player_waypoint	waypoint_player	compiles	game	confirmed	decomp/tests/0x00085a60.json	Previous waypoint, for the player as flight leader.
 0x00085b70	63	reset_flags_85b70	game_helpers6	compiles	game	confirmed	decomp/tests/0x00085b70.json	docs/compiler-abi.md; ; callers 49228@4960b; guest pending
 0x00085bc8	168	classify_cell_85bc8	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00085bc8.json	docs/compiler-abi.md; Classify the map cell at POS (two 16-bit coordinates): look up the cell byte in the grid at 0x134d8a (rows of 40, 10 uni; callers 73ec@74eb,3a268@3a2af; guest pending
 0x00085c90	104	page_row_85c90	game_helpers20	compiles	game	confirmed	decomp/tests/0x00085c90.json	docs/compiler-abi.md; Address of row `index` (6 bytes) in the selected unit's page table, or the default table.; callers 2a1fc@2a27b,86110@86188,86968@86a06; guest pending
@@ -4714,7 +4757,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0011f538	28	store_derived_pair_11f538	leaf_helpers2	compiles	game	confirmed	decomp/tests/0x0011f538.json	docs/compiler-abi.md; Store two derived values for a number.; callers 118770@1187aa,118770@1187b5; guest pending
 0x0011f6d8	279	divide_x87_stack_11f6d8	x87_stack_divide	compiles	game	confirmed	decomp/tests/0x0011f6d8.json	Divide stacked extended operands, applying the FDIV workaround and restoring the control word.
 0x0011f7ef	1068	dispatch_x87_divide	x87_stack_divide	verified	game	confirmed	decomp/tests/0x0011f7ef.json	Decode the 64 x87 division forms, arrange the operands for the FDIV workaround and restore the x87 stack. Invalid forms raise INT 6. Callers 0x1189a6 and 0x1189df both pass index 15.
-0x0011fd90	1703	update_approach_autopilot_11fd90	flight_control_response	compiles	game	confirmed	decomp/tests/0x0011fd90.json	Compute approach pitch and bank commands, apply limits and update sink warning.
+0x0011fd90	1703	update_autopilot_11fd90	flight_control_response	compiles	game	confirmed	decomp/tests/0x0011fd90.json	The autopilot: pitch and roll rate demands and the target speed.
 0x00120451	52	dos_int21_vector_bridge	dos_vector_query	compiles	asm	confirmed	decomp/tests/0x00120451.json	Query the protected-mode vector with the DOS service selected by extender mode.
 0x00120485	49	install_runtime_hook_120485	runtime_hook	compiles	game	confirmed	decomp/tests/0x00120485.json	Corrected conditional installation followed by unconditional 0x120800; stubbed-callee isolated differential 3/3 PASS, including already-installed path; all GPRs preserved; no full-game verification.
 0x001204b6	21	debugger_hook_1204b6	misc_drafts1	compiles	game	confirmed	decomp/tests/0x001204b6.json	docs/compiler-abi.md; Debugger hook: when the flag byte at 0x17ee30 is set the original executes INT3 at 1204c7. On resumption at 1204c8, a short jump skips the six-byte debugger marker; the hook sets EAX=1 and drops both stack arguments. Flag clear returns EAX=0. Candidate layout includes the four resumed instructions and passes both prepared return paths. Authoritative body size and guest state unchanged. Caller 11d258@11d260.

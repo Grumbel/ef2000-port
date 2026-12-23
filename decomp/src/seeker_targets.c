@@ -43,8 +43,8 @@ ef_addr32 next_seeker_object(ef_addr32 object)
         if (unit == 0 || (EF_U8(unit + OBJECT_STATE) & OBJECT_STATE_IGNORED) != 0)
             continue;
         group = g_group_table +
-                (uint32_t)(EF_S16(unit + OBJECT_GROUP) * (int32_t)sizeof(ef_world_grid_cell));
-        if (EF_U8(group + offsetof(ef_world_grid_cell, reset_state)) != 0 &&
+                (uint32_t)(EF_S16(unit + OBJECT_GROUP) * (int32_t)sizeof(ef_flight_group));
+        if (EF_U8(group + offsetof(ef_flight_group, reset_state)) != 0 &&
             EF_U16(group + GROUP_SIDE) != g_watched_side)
             return unit;
     }

@@ -18,7 +18,7 @@ static double distance_to_fuel_panel_waypoint(int16_t unit, uint8_t waypoint)
     uint32_t point[2] = { 0u, 0u };
     int32_t distance;
 
-    fetch_entry_pair_84e3c(ef_guest_address(point), (uint32_t)(int32_t)unit, waypoint);
+    waypoint_position_84e3c(ef_guest_address(point), (uint32_t)(int32_t)unit, waypoint);
     distance = approx_length_b3988(point[0] - (uint32_t)g_player_x,
                                   point[1] - (uint32_t)g_player_y);
     return distance * 3.0 * (1.0 / 2048.0);

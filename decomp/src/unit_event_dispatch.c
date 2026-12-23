@@ -131,15 +131,15 @@ static int16_t object_grid_index(ef_addr32 object)
     return EF_S16(object + 0x28u);
 }
 
-static ef_world_grid_cell *unit_event_cell(int16_t index)
+static ef_flight_group *unit_event_cell(int16_t index)
 {
-    return &((ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table))[index];
+    return &((ef_flight_group *)ef_guest_memory_ptr(g_group_table))[index];
 }
 
 /* row_link_packed's high word holds the destination cell. */
 static void set_pending_event_link(int16_t index, uint16_t destination)
 {
-    ef_world_grid_cell *cell = unit_event_cell(index);
+    ef_flight_group *cell = unit_event_cell(index);
     cell->row_link_packed = (int32_t)(((uint32_t)cell->row_link_packed & 0xffffu) |
                                     ((uint32_t)destination << 16));
     cell->link_pending_marker = 1;
@@ -162,7 +162,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
                                     ef_addr32 src, ef_addr32 dst)
 {
     int16_t index;
-    ef_world_grid_cell *cell;
+    ef_flight_group *cell;
 
     switch (kind) {
     case 0x0e:
@@ -171,7 +171,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
     case 0x0f:
         cell = unit_event_cell(object_grid_index(dst));
         transition_indexed_object_state(target,
-            EF_U8(cell->clock_base + 25u * cell->activity_countdown + 0x18u) == 5 ? 5 : 1);
+            EF_U8(cell->waypoints + 25u * cell->waypoint + 0x18u) == 5 ? 5 : 1);
         send_changed_event(target, source, 0x29);
         break;
     case 0x13:
@@ -213,7 +213,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         set_record_state_2b0b4(object_grid_index(dst), 11);
         break;
     case 0x4f:
-        if (target == (uint16_t)((uint32_t)unit_event_cell(object_grid_index(dst))->indexed_object_packed >> 16))
+        if (target == (uint16_t)unit_event_cell(object_grid_index(dst))->units[0])
             set_record_state_2b0b4(object_grid_index(dst), 7);
         break;
     case 0x54:
@@ -289,13 +289,13 @@ static void apply_external_grid_request(int16_t target, uint16_t kind, int16_t p
                                         ef_addr32 dst)
 {
     int16_t index = object_grid_index(dst);
-    ef_world_grid_cell *cell = unit_event_cell(index);
+    ef_flight_group *cell = unit_event_cell(index);
     ef_addr32 other;
     if (!grid_slot_matches_object(target))
         return;
 
     if (kind == 0x2a && (cell->detail_mode == 0 || cell->detail_mode == 13)) {
-        ef_world_grid_cell *other_cell;
+        ef_flight_group *other_cell;
         other = lookup_filtered_indexed_object(parameter);
         if (other == 0)
             return;
@@ -319,7 +319,7 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
 {
     int16_t parameter = (int16_t)arg;
     int16_t index;
-    ef_world_grid_cell *cell;
+    ef_flight_group *cell;
     ef_addr32 node;
 
     switch (kind) {

@@ -52,7 +52,7 @@ static void set_clock(uint8_t *destination, int16_t a, int16_t b, int16_t c)
 int main(void)
 {
     ef_motion_object *object = (ef_motion_object *)(guest + 0x1000);
-    ef_world_grid_cell *row = (ef_world_grid_cell *)(guest + 0x8000);
+    ef_flight_group *row = (ef_flight_group *)(guest + 0x8000);
     double *point = (double *)(guest + 0x9000);
     double *second = (double *)(guest + 0x9100);
     double *p = (double *)(guest + 0x2000 + 0x49);

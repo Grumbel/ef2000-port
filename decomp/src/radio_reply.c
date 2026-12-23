@@ -29,10 +29,10 @@ enum {
     OBJECT_TYPE = 0x2a
 };
 
-static ef_world_grid_cell *watched_group(void)
+static ef_flight_group *watched_group(void)
 {
     return ef_guest_memory_ptr(g_group_table +
-                               (uint32_t)(g_active_group * (int32_t)sizeof(ef_world_grid_cell)));
+                               (uint32_t)(g_active_group * (int32_t)sizeof(ef_flight_group)));
 }
 
 static void reply(int16_t event)
@@ -50,7 +50,7 @@ static void drop_message(void)
 /* 0x47868, 501 bytes. Accept the request in the latest message. */
 void accept_radio_message(void)
 {
-    ef_world_grid_cell *group;
+    ef_flight_group *group;
 
     if (g_active_group == NO_GROUP)
         return;

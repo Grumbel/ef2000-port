@@ -209,7 +209,7 @@ void apply_realism_setting(void)
     g_gear_damage_enabled = (uint8_t)option[3];
     g_realism_option_5 = (uint8_t)option[4];
     g_realism_option_6 = (uint8_t)option[5];
-    g_realism_option_7 = (uint8_t)option[6];
+    g_auto_level_enabled = (uint8_t)option[6];
     if ((uint8_t)option[0] == 0u) {
         g_palette_flash_level = PALETTE_FLASH_IDLE;
         g_vision_fade_mode = 0;

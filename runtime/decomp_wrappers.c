@@ -158,7 +158,7 @@ void guest_fn_1c16c_x(void) { pack_key_state_bits_1c16c(); }
 void guest_fn_1c3d0_x(void) { latch_input_state_1c3d0(); }
 void guest_fn_1c780_x(void) { dispatch_flight_input_1c780(); }
 void guest_fn_1cd90_x(void) { adjust_level_1cd90(); }
-void guest_fn_1cfd8_x(void) { adjust_view_1cfd8(); }
+void guest_fn_1cfd8_x(void) { adjust_autopilot_1cfd8(); }
 uint32_t guest_fn_2fbc4_r(ef_addr32 a0) { set_general_view_2fbc4(a0); return 0; }
 uint16_t guest_fn_39548_x(ef_addr32 a0, uint32_t a1, int32_t a2) { return classify_view_sample_39548(a0, a1, a2); }
 uint8_t guest_fn_4904c_x(void) { return get_byte_4904c(); }
@@ -174,7 +174,7 @@ void guest_fn_791e0_x(void) { send_flight_input_791e0(); }
 void guest_fn_7957c_x(void) { receive_flight_output_7957c(); }
 void guest_fn_7e8c0_w(uint32_t a0) { (void)skip_time_7e8c0(a0); }
 void guest_fn_7eccc_w(void) { wait_target_count_7eccc(); }
-void guest_fn_8516c_x(int32_t a0) { advance_grid_clock_point_8516c(a0); }
+void guest_fn_8516c_x(int32_t a0) { advance_waypoint_8516c(a0); }
 void guest_fn_86920_w(void) { (void)reset_ui_panel_selection(); }
 ef_addr32 guest_fn_879c4_x(void) { return rotate_ui_record_ring(); }
 uint32_t guest_fn_90438_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { return scan_external_scene_weapons(a0, a1, a2, a3, a4); }
@@ -255,7 +255,7 @@ void guest_fn_11e7c_x(int32_t a0) { draw_button_11e7c(a0); }
 uint32_t guest_fn_11f4d8_w(uint32_t a0) { return trig_full_circle_11f4d8(a0); }
 void guest_fn_12140_x(void) { refresh_all_runtime_slots(); }
 void guest_fn_65a88_x(void) { select_next_target_65a88(); }
-void guest_fn_65c1c_x(void) { pick_nearest_unit_65c1c(); }
+void guest_fn_65c1c_x(void) { pick_nearest_tanker_65c1c(); }
 void guest_fn_65d24_x(void) { next_target_65d24(); }
 uint32_t guest_fn_7b16c_x(uint32_t a0, uint32_t a1, uint32_t a2) { return cell_distance_at_7b16c(a0, a1, a2); }
 void guest_fn_7eec4_w(void) { reset_menu_7eec4(); }
@@ -369,7 +369,7 @@ uint8_t guest_fn_5cb1c_x(uint32_t a0, int32_t a1, int32_t a2, int32_t a3) { retu
 void guest_fn_5d080_w(uint32_t a0) { draw_bearing_marker_5d080(a0); }
 void guest_fn_5d48c_w(int32_t a0, int32_t a1) { draw_diamond_5d48c(a0, a1); }
 void guest_fn_5dbc8_x(int32_t a0, int32_t a1) { draw_tactical_cross(a0, a1); }
-void guest_fn_84e3c_x(uint32_t a0, uint32_t a1, uint32_t a2) { fetch_entry_pair_84e3c(a0, a1, a2); }
+void guest_fn_84e3c_x(uint32_t a0, uint32_t a1, uint32_t a2) { waypoint_position_84e3c(a0, a1, a2); }
 int32_t guest_fn_86f7c_b(int32_t a0, uint32_t a1, int32_t a2) { return query_projected_object_position(a0, a1, a2); }
 double guest_fn_88ff8_x(ef_addr32 a0, ef_addr32 a1) { return angle_between_88ff8(a0, a1); }
 uint8_t guest_fn_906b4_x(uint32_t a0) { return scene_node_has_active_children(a0); }

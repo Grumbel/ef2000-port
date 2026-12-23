@@ -65,10 +65,10 @@ static void draw_speed_ticks(int16_t x, int32_t center_y, int32_t top)
     }
 }
 
-static const ef_world_grid_cell *map_grid_cell(int16_t index)
+static const ef_flight_group *map_grid_cell(int16_t index)
 {
     return ef_guest_memory_ptr(g_group_table +
-                              (uint32_t)((int32_t)index * (int32_t)sizeof(ef_world_grid_cell)));
+                              (uint32_t)((int32_t)index * (int32_t)sizeof(ef_flight_group)));
 }
 
 static void draw_map_route(int16_t x, int32_t center_y)
@@ -81,16 +81,16 @@ static void draw_map_route(int16_t x, int32_t center_y)
     reset_spatial_slot_count();
 
     for (i = 0; i < map_grid_cell(EF_S16(
-             unit + offsetof(ef_object_relation_fields, grid_index)))->activity_count; ++i) {
+             unit + offsetof(ef_object_relation_fields, grid_index)))->waypoint_count; ++i) {
         int32_t position[2];
         int16_t dx, dy;
         ef_route_point point;
-        const ef_grid_clock_point *route;
+        const ef_waypoint *route;
 
-        fetch_entry_pair_84e3c(ef_guest_address(position), g_watched_unit, (uint8_t)i);
+        waypoint_position_84e3c(ef_guest_address(position), g_watched_unit, (uint8_t)i);
         dx = (int16_t)((int32_t)((uint32_t)position[0] - g_player_x) >> 11);
         dy = (int16_t)((int32_t)((uint32_t)g_player_y - position[1]) >> 11);
-        route = ef_guest_memory_ptr(map_grid_cell(g_active_group)->clock_base);
+        route = ef_guest_memory_ptr(map_grid_cell(g_active_group)->waypoints);
         rotate_point_dc7e4(ef_guest_address(&point),
                            (int16_t)((int32_t)((uint32_t)dx * g_cockpit_map_scale) / 200),
                            (int16_t)((int32_t)((uint32_t)dy * g_cockpit_map_scale) / 200));

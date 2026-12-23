@@ -57,8 +57,8 @@ typedef struct EF_PACKED ef_flight_output {
     double airbrake_position;
     uint8_t drag_chute_open;
     double reheat;
-    uint8_t cancel_pitch;
-    uint8_t cancel_roll;
+    uint8_t level_attitude;
+    uint8_t level_wings;
     uint8_t autopilot;
     uint8_t autopilot_mode;
     uint8_t unknown_1be[8];
@@ -127,12 +127,12 @@ typedef struct EF_PACKED ef_flight_input {
     double elevator_trim;
     uint8_t airbrake_out;
     uint8_t drag_chute_open;
-    uint8_t cancel_pitch;
-    double cancel_speed;
-    uint8_t cancel_roll;
+    uint8_t level_attitude;
+    double tanker_distance;
+    uint8_t level_wings;
     uint8_t autopilot;
     uint8_t autopilot_mode;
-    double autopilot_bearing;
+    double autopilot_heading;
     double autopilot_height;
     double target_speed;
     double autopilot_target[3];

@@ -629,7 +629,7 @@
 #define g_realism_option_3 (*(uint8_t *)ef_guest_memory_ptr(0x001a3636u))
 #define g_realism_option_5 (*(uint8_t *)ef_guest_memory_ptr(0x001a3639u))
 #define g_realism_option_6 (*(uint8_t *)ef_guest_memory_ptr(0x001a3641u))
-#define g_realism_option_7 (*(uint8_t *)ef_guest_memory_ptr(0x0015b7e6u))
+#define g_auto_level_enabled (*(uint8_t *)ef_guest_memory_ptr(0x0015b7e6u))
 #define g_vrhelmet_mode (*(uint16_t *)ef_guest_memory_ptr(0x00464470u))
 #define g_setting_text (*(char (*)[80])ef_guest_memory_ptr(0x001fcb50u))
 #define g_effect_sample_total (*(uint32_t *)ef_guest_memory_ptr(0x001f9084u))
@@ -1426,7 +1426,7 @@
 #define g_player_airbrake_position (*(double *)ef_guest_memory_ptr(0x001a2fc0u))
 #define g_player_hook_down (*(uint8_t *)ef_guest_memory_ptr(0x001a3630u))
 #define g_player_cable_present (*(uint8_t *)ef_guest_memory_ptr(0x001a362fu))
-#define g_cancel_roll_command (*(uint8_t *)ef_guest_memory_ptr(0x001a3642u))
+#define g_level_wings_command (*(uint8_t *)ef_guest_memory_ptr(0x001a3642u))
 #define g_player_attitude_00 (*(double *)ef_guest_memory_ptr(0x001a2f80u))
 #define g_player_attitude_01 (*(double *)ef_guest_memory_ptr(0x001a2f78u))
 #define g_player_attitude_02 (*(double *)ef_guest_memory_ptr(0x001a2f88u))
@@ -1628,6 +1628,10 @@
 #define g_attitude_matrix (*(double (*)[3][3])ef_guest_memory_ptr(0x00464480u))
 #define g_model_geometry_changed (*(uint8_t *)ef_guest_memory_ptr(0x0043399au))
 #define g_body_contact_points (*(double (*)[3][3])ef_guest_memory_ptr(0x004325a8u))
+#define g_saved_throttle (*(double *)ef_guest_memory_ptr(0x00198400u))
+#define g_saved_reheat (*(uint8_t *)ef_guest_memory_ptr(0x00198465u))
+#define g_saved_autopilot_mode (*(uint16_t *)ef_guest_memory_ptr(0x0019844au))
+#define g_saved_autopilot_engaged (*(uint16_t *)ef_guest_memory_ptr(0x0019844eu))
 
 /* Guest addresses for EF_GLOBAL_ADDRESS (ef_guest_memory.h). */
 #define EF_ADDRESS_g_sim_glacier 0x00187f9cu

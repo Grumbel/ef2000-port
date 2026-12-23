@@ -916,19 +916,19 @@ addr	size	type	name	evidence	notes
 0x001f88e8	2	uint16_t	g_palette_in_cloud	75ac0 sets	Whether the current camera is inside a cloud level.
 0x001f88ec	2	int16_t	g_cloud_marker_ticks	75a13 decrements	Positive values force a palette refresh while counting down.
 0x001f74e0	0x300	uint8_t[0x300]	g_frame_palette	75c15 blends into	Frame palette before its display upload.
-0x001a8242	2	int16_t	g_cockpit_tracked_unit	0x601c	Mode-six tracking unit.
+0x001a8242	2	int16_t	g_nearest_tanker_unit	0x601c	unit id of the nearest tanker, 0xffff for none
 0x001a363c	1	uint8_t	g_autopilot_mode	0x601c	autopilot mode
-0x001802d8	8	double	g_cockpit_view_scale	0x601c	Scale for cockpit view distances.
+0x001802d8	8	double	g_metres_per_map_unit	0x601c	2.4384, eight feet
 0x00197253	1	uint8_t	g_watched_unit_matches_grid	0x601c	Whether the active row owns the watched unit.
 0x00197252	1	uint8_t	g_cockpit_mode_initialized	0x601c	Set after the first mode switch.
-0x001a3637	1	uint8_t	g_cockpit_tracking_active	0x601c	Set in cockpit mode six.
+0x001a3637	1	uint8_t	g_level_attitude_command	0x601c	set in refuelling mode; the model levels pitch and roll while the stick is centred
 0x001a363b	1	uint8_t	g_autopilot_engaged	0x601c	autopilot steers the aircraft
-0x001a30e0	8	double	g_cockpit_view_target_x	0x601c	position the autopilot flies to
-0x001a30e8	8	double	g_cockpit_view_target_y	0x601c	View target Y coordinate.
-0x001a30f0	8	double	g_cockpit_view_target_z	0x601c	View target Z coordinate.
-0x001a3130	8	double	g_cockpit_tracking_range	0x601c	distance to the tanker in cockpit mode 6
-0x001971a8	8	double	g_cockpit_track_delta_x	0x601c	Tracked horizontal X displacement.
-0x001971a0	8	double	g_cockpit_track_delta_z	0x601c	Tracked horizontal Z displacement.
+0x001a30e0	8	double	g_autopilot_target_x	0x601c	position the autopilot flies to, flight model axes
+0x001a30e8	8	double	g_autopilot_target_y	0x601c	position the autopilot flies to, flight model axes
+0x001a30f0	8	double	g_autopilot_target_z	0x601c	position the autopilot flies to, up is negative
+0x001a3130	8	double	g_tanker_distance	0x601c	distance from the probe to the drogue in refuelling mode, m
+0x001971a8	8	double	g_tanker_offset_x	0x601c	from the player to the tanker, 1/256 map units
+0x001971a0	8	double	g_tanker_offset_z	0x601c	from the player to the tanker, 1/256 map units
 0x00127dc8	0x1c0	ef_warning_lamp[28]	g_warning_lamps	0x58af9 scans	Warning lamp descriptors through the slot-34 sentinel.
 0x00127f88	0x1b0	ef_warning_lamp_sounds[27]	g_warning_lamp_sounds	0x58be4 reads	Transition cues for warning lamp descriptors.
 0x00128138	2	int16_t	g_master_warning_delay	0x589e0 counts down	Minimum spacing for slot-zero warning cues.
@@ -1319,8 +1319,8 @@ addr	size	type	name	evidence	notes
 0x001284cc	8	double	g_body_rate_q	6ea64 reads the source of the bank offset	pitch rate of the current object
 0x001f7100	8	double	g_speed_demand	6e9b6 subtracts it from forward speed	speed the current object should reach
 0x001f70d0	8	double	g_ai_cruise_speed	6e59c uses it as the base chase distance	cruise speed of the type
-0x0012379c	8	double	g_grid_remembered_slot_height	8516c compares the previous slot value and records the next	remembered height of the active grid slot
-0x001a3108	8	double	g_grid_displayed_slot_height	8516c updates when the target mode permits it	displayed height of the active grid slot
+0x0012379c	8	double	g_autopilot_waypoint_height	8516c compares the previous slot value and records the next	height of the current waypoint, flown in waypoint mode; metres, up is negative
+0x001a3108	8	double	g_autopilot_height	8516c updates when the target mode permits it	height the autopilot holds; metres, up is negative
 0x001281fa	12	int16_t[3][2]	g_tactical_bearing_vertices	5dc20 updates the size-dependent vertices	tactical bearing marker template
 0x00128170	15	ef_tactical_layout[]	g_tactical_layouts	0x5c0cc	15-byte map layouts
 0x001a6d1b	1	uint8_t	g_tactical_layout_index	0x5c0cc	Active tactical layout index
@@ -1915,19 +1915,19 @@ addr	size	type	name	evidence	notes
 0x004ddee4	1	uint8_t	g_model_contact_count	original flight model initializers	number of packed contact records
 0x00195130	56	double[7]	g_default_inertia_factors	original flight model initializers	default model inertia inputs and scaling constants
 0x001950e8	16	double[2]	g_model3_contact_reference	original flight model initializers	two model 3 contact spring reference positions
-0x00433979	1	uint8_t	g_approach_control_enabled	original control response 118b60	approach control enabled
+0x00433979	1	uint8_t	g_model_autopilot_engaged	original control response 118b60	the model's copy of g_autopilot_engaged
 0x00432da0	8	double	g_air_density	original control response 118b60	air density at the current altitude
 0x00432278	8	double	g_airspeed_squared	original control response 118b60	sum of the squared air velocity components
 0x00433058	8	double	g_wing_area	original control response 118b60	wing area in square metres
 0x00432c40	8	double	g_lift_coefficient_max	original control response 118b60	upper limit of the lift coefficient
 0x004328c8	8	double	g_load_lift_max	original control response 118b60	lift coefficient at the upper load limit
-0x00433978	1	uint8_t	g_cancel_pitch_requested	original control response 118b60	cancel pitch requested
-0x00432170	8	double	g_control_cancel_speed	original control response 118b60	control cancel speed
+0x00433978	1	uint8_t	g_model_level_attitude	original control response 118b60	level pitch and roll near the tanker while the stick is centred
+0x00432170	8	double	g_model_tanker_distance	original control response 118b60	the model's copy of g_tanker_distance, m
 0x00432940	8	double	g_pitch_rate_demand	original control response 118b60	pitch rate asked for, radians per second
 0x00432298	8	double	g_pitch_angle	original control response 118b60	pitch angle in radians
 0x00432890	8	double	g_roll_rate_demand	original control response 118b60	roll rate asked for, radians per second
 0x004321f8	8	double	g_roll_angle	original control response 118b60	bank angle in radians
-0x00433975	1	uint8_t	g_cancel_roll_requested	original control response 118b60	cancel roll requested
+0x00433975	1	uint8_t	g_model_level_wings	original control response 118b60	level the wings while the stick is centred
 0x00432828	8	double	g_flap	original control response 118b60	flap position 0..1, follows the demand; FLAP on the debug page
 0x004323b0	8	double	g_flap_demand	original control response 118b60	flap position asked for, 0..1
 0x004330d0	8	double	g_flight_control_time_step	original control response 118b60	flight control time step
@@ -2082,20 +2082,20 @@ addr	size	type	name	evidence	notes
 0x0018029c	39	const char[39]	g_kots_russian_timeslot_7	original KOTS campaign writer	russian timeslot 7
 0x001802c4	9	const char[9]	g_kots_flak	original KOTS campaign writer	flak
 0x001802d0	8	const char[8]	g_kots_weapons_page	original KOTS campaign writer	weapons page
-0x00433976	1	uint8_t	g_approach_mode	original approach assist 11fd90	approach mode
-0x004321b0	24	double[3]	g_approach_target_position	original approach assist 11fd90	approach target position
+0x00433976	1	uint8_t	g_model_autopilot_mode	original approach assist 11fd90	the model's copy of g_autopilot_mode
+0x004321b0	24	double[3]	g_model_autopilot_target	original approach assist 11fd90	the model's copy of the autopilot target
 0x00432320	24	double[3]	g_flight_position	original approach assist 11fd90	world position of the aircraft in metres, z down
-0x00432040	8	double	g_approach_distance	original approach assist 11fd90	approach distance
-0x004321a8	8	double	g_approach_bearing	original approach assist 11fd90	approach bearing
-0x004321d8	8	double	g_approach_reference_height	original approach assist 11fd90	approach reference height
-0x00432228	8	double	g_approach_altitude_angle	original approach assist 11fd90	approach altitude angle
-0x00432168	8	double	g_approach_flight_path_angle	original approach assist 11fd90	approach flight path angle
-0x00432248	8	double	g_approach_heading_angle	original approach assist 11fd90	heading copied for the autopilot
-0x00432180	8	double	g_approach_minimum_pitch	original approach assist 11fd90	approach minimum pitch
+0x00432040	8	double	g_autopilot_target_distance	original approach assist 11fd90	horizontal distance to the waypoint in km, 1000 in heading and tracking mode; never read
+0x004321a8	8	double	g_model_autopilot_heading	original approach assist 11fd90	heading the autopilot turns to, radians
+0x004321d8	8	double	g_model_autopilot_height	original approach assist 11fd90	height the autopilot holds; metres, up is negative
+0x00432228	8	double	g_pitch_angle_copy	original approach assist 11fd90	pitch angle at the start of the step; the target's elevation in tracking mode; never read
+0x00432168	8	double	g_flight_path_angle	original approach assist 11fd90	climb angle, radians
+0x00432248	8	double	g_heading_angle_copy	original approach assist 11fd90	heading at the start of the step
+0x00432180	8	double	g_model_minimum_pitch	original approach assist 11fd90	lowest climb angle the autopilot may take (terrain following)
 0x004330b8	8	double	g_approach_horizontal_range	original approach assist 11fd90	approach horizontal range
-0x00432048	8	double	g_approach_pitch_output	original approach assist 11fd90	approach pitch output
-0x00432160	8	double	g_approach_bank_error	original approach assist 11fd90	approach bank error
-0x00432058	8	double	g_approach_roll_output	original approach assist 11fd90	approach roll output
+0x00432048	8	double	g_autopilot_pitch_rate	original approach assist 11fd90	pitch rate the autopilot demands
+0x00432160	8	double	g_autopilot_bank_error	original approach assist 11fd90	bank still to roll, radians
+0x00432058	8	double	g_autopilot_roll_rate	original approach assist 11fd90	roll rate the autopilot demands
 0x001f7000	8	double	g_target_route_range	original 6f758 ASM	Direct range to the target flight point
 0x001f7088	8	double	g_ai_height_target	original 6f758 ASM	height the current object flies to, negative is up
 0x001f6fa8	8	double	g_target_route_course_bias	original 6f758 ASM	Heading bias for target flight
@@ -2195,13 +2195,13 @@ addr	size	type	name	evidence	notes
 0x001631ec	1	uint8_t	g_pool_initialized	0xb3e48	Watcom pool initializer entered
 0x001a30f8	8	double	g_autopilot_speed	cockpit slot callback disassembly	Commanded autopilot speed; seeded from the airspeed.
 0x001a3138	8	double	g_autopilot_heading	cockpit slot callback disassembly	Commanded autopilot heading in radians.
-0x001237a4	8	double	g_autopilot_mode0_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 0.
-0x001237b4	8	double	g_autopilot_mode1_heading	cockpit slot callback disassembly	Remembered heading for autopilot mode 1.
-0x001237bc	8	double	g_autopilot_mode1_altitude	cockpit slot callback disassembly	Remembered altitude for autopilot mode 1 (negative is up).
-0x001237c4	8	double	g_autopilot_mode1_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 1.
-0x001237cc	8	double	g_autopilot_mode2_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 2.
-0x001237d4	8	double	g_autopilot_mode3_speed	cockpit slot callback disassembly	Remembered speed for autopilot mode 3.
-0x0019b119	1	uint8_t	g_autopilot_adjust_axis	cockpit slot callback disassembly	Value the higher/lower buttons adjust: 1 waypoint, 2 heading, 3 altitude, 4 speed.
+0x001237a4	8	double	g_autopilot_waypoint_speed	cockpit slot callback disassembly	speed set in waypoint mode, m/s
+0x001237b4	8	double	g_autopilot_selected_heading	cockpit slot callback disassembly	heading set in heading mode, radians
+0x001237bc	8	double	g_autopilot_selected_height	cockpit slot callback disassembly	height set in heading mode; metres, up is negative
+0x001237c4	8	double	g_autopilot_heading_speed	cockpit slot callback disassembly	speed set in heading mode, m/s
+0x001237cc	8	double	g_autopilot_tracking_speed	cockpit slot callback disassembly	speed set in tracking mode, m/s
+0x001237d4	8	double	g_autopilot_throttle_speed	cockpit slot callback disassembly	speed set in throttle mode, m/s
+0x0019b119	1	uint8_t	g_autopilot_adjust_axis	cockpit slot callback disassembly	Value the higher/lower buttons adjust: 1 waypoint, 2 heading, 3 height, 4 speed.
 0x00121ece	2	int16_t	g_autopilot_repeat_ticks	cockpit slot callback disassembly	Auto-repeat counter for the autopilot higher/lower buttons.
 0x001a81e4	1	uint8_t	g_radar_priority_mode	cockpit slot callback disassembly	PRIORITAET button state.
 0x0012823e	1	uint8_t	g_radar_scan_mode	cockpit slot callback disassembly	0 normal, 1 height radar, 2 sector radar.
@@ -2327,7 +2327,7 @@ addr	size	type	name	evidence	notes
 0x001a3636	1	uint8_t	g_realism_option_3	82aa0, 82b6c	third REALISM switch
 0x001a3639	1	uint8_t	g_realism_option_5	82aa0, 82b6c	fifth REALISM switch
 0x001a3641	1	uint8_t	g_realism_option_6	82aa0, 82b6c	sixth REALISM switch
-0x0015b7e6	1	uint8_t	g_realism_option_7	82aa0, 82b6c	seventh REALISM switch
+0x0015b7e6	1	uint8_t	g_auto_level_enabled	82aa0, 82b6c	seventh REALISM switch; the auto level key works only when it is set
 0x00464470	2	uint16_t	g_vrhelmet_mode	82c34, tactcom_prefix.c	VRHELMET mode within its kind
 0x001fcb50	80	char[80]	g_setting_text	12b370 table	text of the current EF2000.CFG line
 0x001f9084	4	uint32_t	g_effect_sample_total	7ff60	SfxNum
@@ -3152,7 +3152,7 @@ addr	size	type	name	evidence	notes
 0x001a2fc0	8	double	g_player_airbrake_position	0x7957c, 0x72944	airbrake position 0..1
 0x001a3630	1	uint8_t	g_player_hook_down	0x7957c	arrestor hook is down in the flight model, never read
 0x001a362f	1	uint8_t	g_player_cable_present	0x791e0	an arrestor cable is in reach; nothing sets it
-0x001a3642	1	uint8_t	g_cancel_roll_command	0x791e0, 0x601c	set in cockpit mode 2, asks the flight model to cancel the roll
+0x001a3642	1	uint8_t	g_level_wings_command	0x791e0, 0x601c	set in landing mode; the model levels the wings while the stick is centred
 0x001a2f80	8	double	g_player_attitude_00	0x7957c, 0x799d4	body to world matrix, row 0, column 0
 0x001a2f78	8	double	g_player_attitude_01	0x7957c, 0x799d4	body to world matrix, row 0, column 1
 0x001a2f88	8	double	g_player_attitude_02	0x7957c, 0x799d4	body to world matrix, row 0, column 2
@@ -3196,3 +3196,7 @@ addr	size	type	name	evidence	notes
 0x00433984	1	uint8_t	g_model_unused_switch_2	0x10c1b0	set with the model, never read
 0x00433985	1	uint8_t	g_surface_loads_enabled	0x11c20c, 0x11c350	the force comes from the five lifting surfaces instead of the coefficients
 0x00433999	1	uint8_t	g_model_unused_switch_3	0x10c1b0	set with the model, never read
+0x00198400	8	double	g_saved_throttle	0x18e48	throttle before the auto level key
+0x00198465	1	uint8_t	g_saved_reheat	0x18e48	reheat stage before the auto level key
+0x0019844a	2	uint16_t	g_saved_autopilot_mode	0x18e48	autopilot mode before the auto level key
+0x0019844e	2	uint16_t	g_saved_autopilot_engaged	0x18e48	autopilot state before the auto level key

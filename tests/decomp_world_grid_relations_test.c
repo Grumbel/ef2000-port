@@ -32,7 +32,7 @@ int16_t g_active_group;
 uint8_t g_network_game;
 uint8_t g_network_player_count;
 
-static ef_world_grid_cell grid[12];
+static ef_flight_group grid[12];
 static ef_grid_adjacency adjacency[8];
 static ef_grid_pool_node nodes[2];
 static uint8_t objects[2][0x220];

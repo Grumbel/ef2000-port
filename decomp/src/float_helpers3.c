@@ -161,21 +161,20 @@ void prepare_ai_limits_6bd88(void)
     follow_target_6be28();
 }
 
-/* 0x84f60, 144 bytes. Double stored in a unit's slot table, or 0.0 when the unit is missing. */
-double unit_slot_value_84f60(int16_t unit, uint8_t slot)
+/* 0x84f60, 144 bytes. The height of a waypoint of the unit's flight: metres,
+ * up is negative, 0.0 when it has none or the unit is missing. */
+double waypoint_height_84f60(int16_t unit, uint8_t waypoint)
 {
-    ef_addr32 u = lookup_filtered_indexed_object(unit);
-    ef_addr32 base;
-    ef_addr32 p;
+    ef_addr32 object = lookup_filtered_indexed_object(unit);
+    const ef_waypoint *waypoints;
 
-    if (u == 0)
+    if (object == 0)
         return 0.0;
-    base = g_group_table + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
-    if (EF_U32(base + 0x8au) == 0)
-        guest_report_parser_enum_error(0x00189c1cu, (uint32_t)(int32_t)unit, (uint32_t)(EF_S32(u + 0x26u) >> 16));
-    base = g_group_table + (uint32_t)(EF_S32(u + 0x26u) >> 16) * 0xcau;
-    p = EF_U32(base + 0x8au) + (uint32_t)slot * 25u;
-    return EF_F64(p + 8u);
+    if (EF_FLIGHT_GROUP(EF_S16(object + 0x28u))->waypoints == 0)
+        guest_report_parser_enum_error(0x00189c1cu, (uint32_t)(int32_t)unit,
+                                       (uint32_t)(int32_t)EF_S16(object + 0x28u));
+    waypoints = ef_guest_memory_ptr(EF_FLIGHT_GROUP(EF_S16(object + 0x28u))->waypoints);
+    return waypoints[waypoint].height;
 }
 
 /* 0x86720, 146 bytes. Sum the mass and the drag of the stores on the player's aircraft. */

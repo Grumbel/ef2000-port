@@ -2,69 +2,72 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_autopilot.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
 #define DOUBLE_AT(address) (*(double *)ef_guest_memory_ptr(address))
 
+#define LEAD_SECONDS 3.0
+
+/* g_cockpit_mode */
+enum { COCKPIT_LANDING = 2, COCKPIT_REFUELLING = 6 };
+
 #ifndef EF_DECOMP_NATIVE
-extern uint8_t g_autopilot_mode;
+extern double g_metres_per_map_unit;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern double g_cockpit_view_scale;
+extern double g_tanker_offset_x;
 #endif
 #ifndef EF_DECOMP_NATIVE
-extern double g_cockpit_track_delta_x;
-#endif
-#ifndef EF_DECOMP_NATIVE
-extern double g_cockpit_track_delta_z;
+extern double g_tanker_offset_z;
 #endif
 
-/* Horizontal separation in cockpit mode 6, with the two type offsets. */
-static void update_tracking_range(ef_addr32 watched, ef_addr32 tracked)
+/* Horizontal distance from the probe to the drogue of the nearest tanker. */
+static void update_tanker_distance(ef_addr32 player, ef_addr32 tanker)
 {
     volatile double range;
     uint32_t type, variant;
     int16_t scale_index = EF_S16(0x00126304u);
 
-    g_cockpit_track_delta_x = (int32_t)(EF_U32(tracked) - EF_U32(watched));
-    g_cockpit_track_delta_z = (int32_t)(EF_U32(tracked + 8u) - EF_U32(watched + 8u));
-    range = guest_fn_a4470(g_cockpit_track_delta_x * g_cockpit_track_delta_x +
-                           g_cockpit_track_delta_z * g_cockpit_track_delta_z) *
-        g_cockpit_view_scale * DOUBLE_AT(0x001802e0u);
-    g_cockpit_tracking_range = range;
-    type = EF_U8(g_object_link_record_base + EF_U8(tracked + 0x187u) * 25u);
-    variant = EF_U8(tracked + 0x18bu);
-    g_cockpit_tracking_range =
+    g_tanker_offset_x = (int32_t)(EF_U32(tanker) - EF_U32(player));
+    g_tanker_offset_z = (int32_t)(EF_U32(tanker + 8u) - EF_U32(player + 8u));
+    range = guest_fn_a4470(g_tanker_offset_x * g_tanker_offset_x +
+                           g_tanker_offset_z * g_tanker_offset_z) *
+        g_metres_per_map_unit * (1.0 / 256.0);
+    g_tanker_distance = range;
+    type = EF_U8(g_object_link_record_base + EF_U8(tanker + 0x187u) * 25u);
+    variant = EF_U8(tanker + 0x18bu);
+    g_tanker_distance =
         range - (DOUBLE_AT(0x0012a6cdu + type * 73u + variant * 24u) -
                  DOUBLE_AT(0x001285f5u + (uint32_t)(scale_index * 229)));
 }
 
-static void update_view_target(ef_addr32 watched)
+/* Where the autopilot flies: the current waypoint, or in tracking mode the
+ * point the locked aircraft reaches in three seconds. */
+static void update_autopilot_target(ef_addr32 player)
 {
-    if (g_autopilot_mode == 0u) {
+    if (g_autopilot_mode == AUTOPILOT_WAYPOINT) {
         int32_t position[2];
-        uint32_t sub = EF_U8(g_group_table +
-                            (uint32_t)(EF_S16(watched + 0x28u) * 202) + 0x8eu);
-        fetch_entry_pair_84e3c(ef_guest_address(position),
-                              (uint32_t)(int32_t)g_watched_unit, sub);
-        g_cockpit_view_target_x = position[1] * g_cockpit_view_scale;
-        g_cockpit_view_target_y = position[0] * g_cockpit_view_scale;
-        g_cockpit_view_target_z = g_grid_remembered_slot_height;
+        uint32_t waypoint = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->waypoint;
+        waypoint_position_84e3c(ef_guest_address(position),
+                              (uint32_t)(int32_t)g_watched_unit, waypoint);
+        g_autopilot_target_x = position[1] * g_metres_per_map_unit;
+        g_autopilot_target_y = position[0] * g_metres_per_map_unit;
+        g_autopilot_target_z = g_autopilot_waypoint_height;
     }
 
-    if (g_autopilot_mode == 2u) {
-        ef_addr32 target = lookup_filtered_indexed_object(EF_S16(watched + 0x146u));
+    if (g_autopilot_mode == AUTOPILOT_TRACKING) {
+        ef_addr32 target = lookup_filtered_indexed_object(EF_S16(player + 0x146u));
 
         if (target != 0u) {
             /* The first multiplication is rounded to double before scaling. */
             volatile double x = DOUBLE_AT(target + 0xa1u) * DOUBLE_AT(target + 0x91u);
             volatile double y = DOUBLE_AT(target + 0xb9u) * DOUBLE_AT(target + 0x91u);
             volatile double z = DOUBLE_AT(target + 0xd1u) * DOUBLE_AT(target + 0x91u);
-            double scale = DOUBLE_AT(0x001802e8u);
-            g_cockpit_view_target_x = x * scale + DOUBLE_AT(target + 0x49u);
-            g_cockpit_view_target_y = y * scale + DOUBLE_AT(target + 0x51u);
-            g_cockpit_view_target_z = z * scale + DOUBLE_AT(target + 0x59u);
+            g_autopilot_target_x = x * LEAD_SECONDS + DOUBLE_AT(target + 0x49u);
+            g_autopilot_target_y = y * LEAD_SECONDS + DOUBLE_AT(target + 0x51u);
+            g_autopilot_target_z = z * LEAD_SECONDS + DOUBLE_AT(target + 0x59u);
         }
     }
 }
@@ -107,17 +110,17 @@ void update_cockpit_frame(void)
         g_cockpit_mode_initialized = 1;
     }
 
-    if (g_cockpit_mode == 6u) {
-        ef_addr32 tracked;
-        g_cockpit_tracking_active = 1;
-        tracked = lookup_filtered_indexed_object(g_cockpit_tracked_unit);
-        if (tracked != 0u)
-            update_tracking_range(watched, tracked);
+    if (g_cockpit_mode == COCKPIT_REFUELLING) {
+        ef_addr32 tanker;
+        g_level_attitude_command = 1;
+        tanker = lookup_filtered_indexed_object(g_nearest_tanker_unit);
+        if (tanker != 0u)
+            update_tanker_distance(watched, tanker);
     }
-    if (g_cockpit_mode == 2u)
-        g_cancel_roll_command = 1;
+    if (g_cockpit_mode == COCKPIT_LANDING)
+        g_level_wings_command = 1;
     if (g_autopilot_engaged != 0u)
-        update_view_target(watched);
+        update_autopilot_target(watched);
 
     update_warning_lamps(watched);
     update_damage_flags_6c1c();
@@ -126,8 +129,7 @@ void update_cockpit_frame(void)
 
     active_grid = g_active_group;
     if (active_grid != 0xff && g_watched_unit != 0xff &&
-        EF_U16(g_group_table + (uint32_t)(active_grid * 202) + 0x50u) ==
-            (int32_t)g_watched_unit)
+        EF_FLIGHT_MEMBER_IS(EF_FLIGHT_GROUP(active_grid), 0, g_watched_unit))
         g_watched_unit_matches_grid = 1;
 }
 

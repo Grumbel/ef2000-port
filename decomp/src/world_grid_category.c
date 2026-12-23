@@ -5,9 +5,9 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_world_grid_cell *grid_row(int16_t cell)
+static ef_flight_group *grid_row(int16_t cell)
 {
-    return (ef_world_grid_cell *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
+    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
                                   + (int32_t)cell * 0xca);
 }
 
@@ -28,7 +28,7 @@ static uint8_t category_priority(uint8_t type)
  * following two-byte nonzero gate checked at +0x19c. */
 void refresh_grid_category(int16_t cell)
 {
-    ef_world_grid_cell *row;
+    ef_flight_group *row;
     int16_t object_index;
     ef_addr32 object;
     uint8_t selected_priority = 0xff;

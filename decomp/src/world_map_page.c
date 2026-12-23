@@ -179,7 +179,7 @@ void draw_map_groups(void)
     int16_t i;
 
     for (i = 0; i < g_unit_count; i++) {
-        const ef_world_grid_cell *group;
+        const ef_flight_group *group;
         int16_t x;
         int16_t y;
 
@@ -249,22 +249,22 @@ static void collect_watched_route(ef_addr32 object)
     if (object == 0)
         return;
     for (i = 0; ; i++) {
-        const ef_world_grid_cell *group = ef_guest_memory_ptr(
+        const ef_flight_group *group = ef_guest_memory_ptr(
             g_group_table + (uint32_t)(EF_S16(object + 0x28u) * WORLD_ROW_SIZE));
-        const ef_world_grid_cell *active;
+        const ef_flight_group *active;
         int32_t point[2];
         int16_t x;
         int16_t y;
 
-        if (i >= (int16_t)group->activity_count)
+        if (i >= (int16_t)group->waypoint_count)
             return;
-        fetch_entry_pair_84e3c(ef_guest_address(point), (uint32_t)(int32_t)g_watched_unit,
+        waypoint_position_84e3c(ef_guest_address(point), (uint32_t)(int32_t)g_watched_unit,
                                (uint8_t)i);
         x = (int16_t)((point[0] >> MAP_CELL_SHIFT) + MAP_LEFT);
         y = (int16_t)(MAP_CELLS - 1 - (point[1] >> MAP_CELL_SHIFT));
         active = ef_guest_memory_ptr(
             g_group_table + (uint32_t)(g_active_group * WORLD_ROW_SIZE));
-        append_spatial_slot(x, y, EF_U8(active->clock_base + (uint32_t)(i * 25) + 0x18u));
+        append_spatial_slot(x, y, EF_U8(active->waypoints + (uint32_t)(i * 25) + 0x18u));
     }
 }
 

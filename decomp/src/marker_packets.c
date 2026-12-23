@@ -94,17 +94,18 @@ void send_two_word_packet_4f(uint16_t first, uint16_t second)
     emit_command_packet(bytes, sizeof(bytes));
 }
 
-/* 0x55bd0, 38 bytes. Six-byte packet 0x42: AX, DX, then BL. The original
+/* 0x55bd0, 38 bytes. Packet 0x42, a flight has another waypoint: the
+ * flight, the waypoint, and whether it is the next one. The original
  * loads the opcode through BH and so leaves EBX bits 8..15 changed. */
-void send_two_word_byte_packet_42(uint16_t first, uint16_t second, uint8_t flag)
+void send_waypoint_packet_42(uint16_t flight, uint16_t waypoint, uint8_t next)
 {
     uint8_t bytes[6];
     bytes[0] = 0x42;
-    bytes[1] = (uint8_t)first;
-    bytes[2] = (uint8_t)(first >> 8);
-    bytes[3] = (uint8_t)second;
-    bytes[4] = (uint8_t)(second >> 8);
-    bytes[5] = flag;
+    bytes[1] = (uint8_t)flight;
+    bytes[2] = (uint8_t)(flight >> 8);
+    bytes[3] = (uint8_t)waypoint;
+    bytes[4] = (uint8_t)(waypoint >> 8);
+    bytes[5] = next;
     emit_command_packet(bytes, sizeof(bytes));
 }
 

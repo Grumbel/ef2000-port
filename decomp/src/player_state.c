@@ -163,8 +163,8 @@ void take_off_712e8(void)
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 
     if (object->on_ground != 0) {
-        const ef_world_grid_cell *cell = ef_guest_memory_ptr(g_group_table +
-            (int32_t)object->world_grid_row * (int32_t)sizeof(ef_world_grid_cell));
+        const ef_flight_group *cell = ef_guest_memory_ptr(g_group_table +
+            (int32_t)object->world_grid_row * (int32_t)sizeof(ef_flight_group));
         volatile double heading = sub_entry_value_81ec(cell->heading_entry, cell->heading_subentry);
 
         g_speed_demand = g_ai_minimum_speed * g_ai_takeoff_roll_speed_scale;
@@ -242,7 +242,7 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
                                      (uint32_t)slot * sizeof(int16_t));
         ef_addr32 linked_address = lookup_filtered_indexed_object(linked_index);
         const ef_linked_object *linked;
-        const ef_world_grid_cell *cell;
+        const ef_flight_group *cell;
 
         if (linked_address == 0) {
             assign_slot_77088(unit_address, slot);
@@ -250,7 +250,7 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
         }
         linked = ef_guest_memory_ptr(linked_address);
         cell = ef_guest_memory_ptr(g_group_table +
-            (linked->grid_index_packed >> 16) * (int32_t)sizeof(ef_world_grid_cell));
+            (linked->grid_index_packed >> 16) * (int32_t)sizeof(ef_flight_group));
         if (cell->reset_state != 1) {
             assign_slot_77088(unit_address, slot);
             continue;

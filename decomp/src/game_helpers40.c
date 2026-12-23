@@ -58,7 +58,7 @@ void reset_target_state_65960(void)
     g_target_unit_mirror = 0xffffu;
     g_target_unit = 0xffffu;
     g_radar_zoom_target = 0xffffu;
-    g_cockpit_tracked_unit = 0xffffu;
+    g_nearest_tanker_unit = 0xffffu;
     EF_U16(0x001a8234u) = 0xffffu;
     EF_U16(0x001a8230u) = 0xffffu;
     EF_U16(0x001a822cu) = 0xffffu;

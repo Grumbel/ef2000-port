@@ -5,11 +5,11 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x85400, 31 bytes. Grid row (signed AX) byte 0x8e = byte 0x8f - 1. */
-void decrement_grid_row_link(int16_t cell)
+/* 0x85400, 31 bytes. Send a flight to its last waypoint. */
+void go_to_last_waypoint(int16_t index)
 {
-    ef_addr32 row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
-    EF_U8(row + 0x8e) = (uint8_t)(EF_U8(row + 0x8f) - 1u);
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    flight->waypoint = (uint8_t)(flight->waypoint_count - 1u);
 }
 
 /* 0x8828c, 34 bytes. Clear three bytes 0x12d7aa..ac and word 0x20f196. */

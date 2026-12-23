@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_autopilot.h"
 #include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
@@ -14,7 +15,7 @@
 #define TEXT_MISSILE 0x0012f4b1u    /* "RAKETE" */
 #define TEXT_INFRARED 0x00187b24u   /* " (I)" */
 #define TEXT_RADAR 0x00187b2cu      /* " (R)" */
-#define TEXT_APPROACH 0x0012f8b5u   /* "LANDEANFLUG EINGELEITET" */
+#define TEXT_AUTO_LEVEL 0x0012f8b5u   /* "LANDEANFLUG EINGELEITET" */
 #define TEXT_AUTOPILOT 0x00130b88u  /* "AUTOPILOT AKTIVIERT" */
 #define TEXT_LEADER 0x0012f44du     /* "ANFUEHRER" */
 #define TEXT_AFTERBURNER 0x0012f4b8u /* "NACHBRENNER EIN" */
@@ -23,7 +24,6 @@
 #define PERCENT 0x00187b38u         /* 100.0 */
 
 #define MESSAGE_SECONDS 30
-#define APPROACH_MODE 4u
 
 static int32_t centered_x(ef_addr32 text)
 {
@@ -40,10 +40,10 @@ static int32_t right_x(ef_addr32 text)
  * the wingman view, the afterburner note or the thrust percentage, the
  * mission clock and (in network mode 1) the score; advance the message
  * timer. The autopilot line is always centred for the width of
- * "AUTOPILOT AKTIVIERT", also when it shows the approach message. */
+ * "AUTOPILOT AKTIVIERT", also when it shows the auto level message. */
 void draw_cockpit_messages_78b4c(void)
 {
-    /* The original's buffer is 0x14 bytes; the approach message and the
+    /* The original's buffer is 0x14 bytes; the auto level message and the
      * score (24 bytes with the NUL) overrun it into the saved EDX. */
     char buffer[0x20];
     ef_addr32 text = ef_guest_address(buffer);
@@ -61,7 +61,7 @@ void draw_cockpit_messages_78b4c(void)
     }
     if (g_autopilot_engaged != 0u && EF_S16(MESSAGE_TIMER) < MESSAGE_SECONDS &&
         g_campaign_ended == 0u) {
-        guest_sprintf_a4342(text, g_autopilot_mode == APPROACH_MODE ? TEXT_APPROACH : TEXT_AUTOPILOT);
+        guest_sprintf_a4342(text, g_autopilot_mode == AUTOPILOT_AUTO_LEVEL ? TEXT_AUTO_LEVEL : TEXT_AUTOPILOT);
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0xcu, centered_x(TEXT_AUTOPILOT), 0xb6, text);
     }

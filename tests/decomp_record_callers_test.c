@@ -87,15 +87,15 @@ static void test_short_scale(void)
 
 static void test_clock_row(void)
 {
-    ef_world_grid_cell *row;
+    ef_flight_group *row;
     g_group_table = 0x21000;
-    row = (ef_world_grid_cell *)(guest + g_group_table + 2 * 0xca);
-    row->clock_base = 0x18000;
-    row->activity_countdown = 3;
-    assert(grid_clock_reaches_reference(2) == ((0x18000 + 3 * 25 + 16) & 1));
+    row = (ef_flight_group *)(guest + g_group_table + 2 * 0xca);
+    row->waypoints = 0x18000;
+    row->waypoint = 3;
+    assert(waypoint_time_reached(2) == ((0x18000 + 3 * 25 + 16) & 1));
     assert(last_clock == 0x18000 + 3 * 25 + 16);
-    row->activity_countdown = 0;
-    assert(grid_clock_reaches_reference(2) == 0);
+    row->waypoint = 0;
+    assert(waypoint_time_reached(2) == 0);
     assert(last_clock == 0x18010);
 }
 

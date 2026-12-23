@@ -53,10 +53,10 @@ void reset_loop_state_1d318(void)
     for (i = 0; i < 10; i++)
         refresh_tactical_indicator();
     g_autopilot_engaged = 0;
-    EF_U16(0x0019844au) = 0;
-    EF_U8(0x00198465u) = 0;
+    g_saved_autopilot_mode = 0;
+    g_saved_reheat = 0;
     g_autopilot_mode = 0;
-    EF_U16(0x0019844eu) = 0;
+    g_saved_autopilot_engaged = 0;
 }
 
 /* Fill 20 (cos, sin) pairs of an ellipse with radii r1, r2 over the step multiplier. */

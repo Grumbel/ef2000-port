@@ -99,9 +99,9 @@ static int32_t truncate_contact_double(double value);
     parm [8087] value [eax] modify exact [eax]
 #endif
 
-static ef_world_grid_cell *contact_cell(int16_t index)
+static ef_flight_group *contact_cell(int16_t index)
 {
-    return &((ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table))[index];
+    return &((ef_flight_group *)ef_guest_memory_ptr(g_group_table))[index];
 }
 
 static ef_external_grid_node *contact_external_cell(int16_t index)
@@ -149,15 +149,15 @@ static void draw_contact_route(const tactical_projection *view, ef_addr32 player
         return;
 
     reset_spatial_slot_count();
-    for (i = 0; i < contact_cell(EF_S16(player + 0x28u))->activity_count; ++i) {
+    for (i = 0; i < contact_cell(EF_S16(player + 0x28u))->waypoint_count; ++i) {
         int32_t position[2];
         tactical_screen_position screen;
         uint8_t kind;
-        const ef_grid_clock_point *route;
-        fetch_entry_pair_84e3c(ef_guest_address(position),
+        const ef_waypoint *route;
+        waypoint_position_84e3c(ef_guest_address(position),
                               (int16_t)g_watched_unit,
                               (uint8_t)i);
-        route = ef_guest_memory_ptr(contact_cell(g_active_group)->clock_base);
+        route = ef_guest_memory_ptr(contact_cell(g_active_group)->waypoints);
         kind = route[i].kind;
         contact_screen_position(view, position[0], position[1], 1, &screen);
         append_spatial_slot((int16_t)screen.x, (int16_t)screen.y, kind);
@@ -241,7 +241,7 @@ static void draw_ground_contacts(const tactical_projection *view, ef_addr32 play
 }
 
 static uint16_t tactical_contact_color(uint16_t side, const tactical_projection *view,
-                                       const ef_world_grid_cell *row)
+                                       const ef_flight_group *row)
 {
     uint8_t mode = row->detail_mode;
     if (side == 0 && view->side != 0) {
@@ -285,7 +285,7 @@ static void draw_air_contact(const tactical_projection *view, tactical_contact_p
 {
     int16_t index;
     uint16_t side, heading;
-    ef_world_grid_cell *cell;
+    ef_flight_group *cell;
     int32_t east, north;
     tactical_screen_position screen;
     ef_route_point heading_tip;
@@ -341,7 +341,7 @@ static void collect_air_contacts(const tactical_projection *view,
 {
     int16_t row;
     for (row = 0; row < g_unit_count; ++row) {
-        const ef_world_grid_cell *cell;
+        const ef_flight_group *cell;
         uint32_t i;
         if (row == 0xff)
             continue;

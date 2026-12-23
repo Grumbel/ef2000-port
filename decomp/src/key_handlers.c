@@ -5,6 +5,7 @@
  * and called through dispatch_pending_key_1a47c. */
 
 #include "ef_abi.h"
+#include "ef_autopilot.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 #include <string.h>
@@ -99,8 +100,8 @@ void key_refuelling_probe_176cc(void)
         g_player_probe_out = (uint8_t)(1u - g_player_probe_out);
 }
 
-/* 0x17724: switch the cockpit to mode 6. */
-void key_cockpit_mode6_17724(void)
+/* 0x17724: switch the cockpit to refuelling mode. */
+void key_refuelling_mode_17724(void)
 {
     if (!flight_keys_blocked())
         g_cockpit_mode = 6u;
@@ -268,8 +269,8 @@ void key_select_gun_18030(void)
     g_key_bindings_ready = 1u;
 }
 
-/* 0x180e8: switch the cockpit to mode 2. */
-void key_cockpit_mode2_180e8(void)
+/* 0x180e8: switch the cockpit to landing mode (ILS). */
+void key_landing_mode_180e8(void)
 {
     if (!flight_keys_blocked())
         g_cockpit_mode = 2u;
@@ -371,7 +372,7 @@ void key_airbrake_18480(void)
         return;
     if (EF_U8(object + 0x195u) >= 100u || g_player_airbrake_fitted == 0u)
         return;
-    if (g_autopilot_engaged != 0u && g_autopilot_mode != 4u)
+    if (g_autopilot_engaged != 0u && g_autopilot_mode != AUTOPILOT_AUTO_LEVEL)
         return;
     g_player_airbrake_out = (uint8_t)(1u - g_player_airbrake_out);
     claim_ui_slot_801e4(0x2d, 1u, 0u);
@@ -733,29 +734,29 @@ void key_start_timer_18e1c(void)
         set_timer_77c28();
 }
 
-/* 0x18e48: toggle the autothrottle: save throttle, afterburner and the
- * view target state, or restore them. */
-void key_toggle_autothrottle_18e48(void)
+/* 0x18e48: auto level. Save the throttle, the reheat and the autopilot state
+ * and let the autopilot level the aircraft, or restore them. */
+void key_auto_level_18e48(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
 
     if (object == 0u || EF_U8(object + 0x18du) != 0u || flight_keys_blocked())
         return;
-    if (g_autopilot_mode == 4u) {
-        g_autopilot_engaged = EF_U8(0x19844eu);
-        g_autopilot_mode = EF_U8(0x19844au);
-        g_player_throttle = EF_F64(0x198400u);
-        g_player_afterburner = (double)EF_U8(0x198465u);
+    if (g_autopilot_mode == AUTOPILOT_AUTO_LEVEL) {
+        g_autopilot_engaged = (uint8_t)g_saved_autopilot_engaged;
+        g_autopilot_mode = (uint8_t)g_saved_autopilot_mode;
+        g_player_throttle = g_saved_throttle;
+        g_player_afterburner = (double)g_saved_reheat;
         return;
     }
-    if (g_realism_option_7 == 0u)
+    if (g_auto_level_enabled == 0u)
         return;
-    EF_F64(0x198400u) = g_player_throttle;
-    EF_U16(0x19844eu) = g_autopilot_engaged;
-    EF_U16(0x19844au) = g_autopilot_mode;
-    g_autopilot_mode = 4u;
+    g_saved_throttle = g_player_throttle;
+    g_saved_autopilot_engaged = g_autopilot_engaged;
+    g_saved_autopilot_mode = g_autopilot_mode;
+    g_autopilot_mode = AUTOPILOT_AUTO_LEVEL;
     g_autopilot_engaged = 1u;
-    EF_U8(0x198465u) = (uint8_t)(int32_t)truncate_9d72c(g_player_afterburner);
+    g_saved_reheat = (uint8_t)(int32_t)truncate_9d72c(g_player_afterburner);
 }
 
 static void toggle_page_when_free(int16_t slot, int16_t page)
@@ -764,10 +765,10 @@ static void toggle_page_when_free(int16_t slot, int16_t page)
         toggle_page_button(slot, page);
 }
 
-/* 0x18f48: toggle page button 12 unless the autothrottle is on. */
+/* 0x18f48: toggle page button 12 (the autopilot) unless auto level is on. */
 void key_page12_18f48(void)
 {
-    if (g_autopilot_mode != 4u)
+    if (g_autopilot_mode != AUTOPILOT_AUTO_LEVEL)
         toggle_page_when_free(0xc, 2);
 }
 
@@ -781,14 +782,14 @@ void key_page1_off_195ac(void) { toggle_page_when_free(1, 0); }
 void key_next_waypoint_18ffc(void)
 {
     if (!flight_keys_blocked())
-        refresh_player_row_target();
+        next_player_waypoint();
 }
 
 /* 0x19028: return the autopilot to the previous waypoint. */
 void key_previous_waypoint_19028(void)
 {
     if (!flight_keys_blocked())
-        step_player_row_back();
+        previous_player_waypoint();
 }
 
 /* 0x19054: toggle the scene overlay flag. */

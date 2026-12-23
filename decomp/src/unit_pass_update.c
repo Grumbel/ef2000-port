@@ -48,7 +48,7 @@ void update_unit_pass_8d3d4(int16_t unit)
     if (object == 0u || (EF_U8(object + OBJECT_FLAGS) & 8u) != 0u)
         return;
     row = EF_S16(object + OBJECT_GRID_ROW);
-    if (((const ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table + (uint32_t)((int32_t)row * (int32_t)sizeof(ef_world_grid_cell))))->reset_state == 0u)
+    if (((const ef_flight_group *)ef_guest_memory_ptr(g_group_table + (uint32_t)((int32_t)row * (int32_t)sizeof(ef_flight_group))))->reset_state == 0u)
         return;
     if (unit == player_unit())
         store_player_attitude_7222c(unit);

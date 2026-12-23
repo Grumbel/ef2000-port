@@ -7,15 +7,15 @@
 
 /* The grid pointer is a guest address. For host models the translation is
  * supplied by the test fixture; original guest code uses the raw pointer. */
-static ef_world_grid_cell *grid_cell(int16_t index)
+static ef_flight_group *grid_cell(int16_t index)
 {
     uint8_t *base = (uint8_t *)ef_guest_memory_ptr(g_group_table);
-    return (ef_world_grid_cell *)(base + (int32_t)index * 0xca);
+    return (ef_flight_group *)(base + (int32_t)index * 0xca);
 }
 
-static int16_t cell_object_index(const ef_world_grid_cell *cell)
+static int16_t cell_object_index(const ef_flight_group *cell)
 {
-    return (int16_t)(cell->indexed_object_packed >> 16);
+    return cell->units[0];
 }
 
 /* 0x0002b884  size 0x3a  drafted. The signed AX index is compared to an
@@ -28,7 +28,7 @@ uint8_t grid_slot_matches_object(int16_t index)
         const uint8_t *object = (const uint8_t *)ef_guest_memory_ptr(addr);
         int32_t cell_index = (int16_t)((uint16_t)object[0x28] |
                                        ((uint16_t)object[0x29] << 8));
-        ef_world_grid_cell *cell = grid_cell((int16_t)cell_index);
+        ef_flight_group *cell = grid_cell((int16_t)cell_index);
         if ((uint32_t)(uint16_t)cell_object_index(cell) ==
             (uint32_t)(int32_t)index) {
             return 1;
@@ -41,7 +41,7 @@ uint8_t grid_slot_matches_object(int16_t index)
  * the original does not check the grid row index or the object's validity. */
 void set_grid_slot_event(int16_t cell_index, uint8_t value)
 {
-    ef_world_grid_cell *cell = grid_cell(cell_index);
+    ef_flight_group *cell = grid_cell(cell_index);
     int16_t object_index = cell_object_index(cell);
     dispatch_indexed_object_event(object_index, (int16_t)(0x58 + value),
                                   0, 0, 0);
@@ -53,7 +53,7 @@ void set_grid_slot_event(int16_t cell_index, uint8_t value)
  * state transition only if its type's 0xe5-stride flag is nonzero. */
 void enable_grid_slot_state(int16_t cell_index)
 {
-    ef_world_grid_cell *cell = grid_cell(cell_index);
+    ef_flight_group *cell = grid_cell(cell_index);
     if (cell->state_enabled == 0 &&
         g_object_type_flags[(uint32_t)cell->object_type * 0xe5] != 0) {
         int16_t object_index = cell_object_index(cell);
@@ -70,7 +70,7 @@ void enable_grid_slot_state(int16_t cell_index)
  * controls the activation event (code 8). */
 void enable_grid_slot_activation(int16_t cell_index)
 {
-    ef_world_grid_cell *cell = grid_cell(cell_index);
+    ef_flight_group *cell = grid_cell(cell_index);
     if (cell->activation_requested != 0 && cell->activation_active == 0) {
         int16_t object_index = cell_object_index(cell);
         set_indexed_object_activation(object_index);
