@@ -117,7 +117,7 @@ static void initialize_conflict_nodes(void)
     g_campaign_clock_aux = 0;
     clear_campaign_lists();
     g_combat_results = 0;
-    g_completion_entries = 0;
+    g_flight_reports = 0;
     memcpy_dc832(GUEST_ADDRESS(g_campaign_input_filename), CONFLICT_FILE, 12);
     load_campaign_node_files(0);
     clear_campaign_clock();
@@ -147,12 +147,12 @@ static void advance_campaign_nodes(void)
                        EF_TARGET_AIRFIELD, 10);
     sort_campaign_targets();
     recharge_sub_entries_cac4c(GUEST_ADDRESS(g_campaign_targets.head));
-    clear_indexed_subentry_flags_cb614(GUEST_ADDRESS(g_campaign_targets.head),
+    destroy_hit_area_parts(GUEST_ADDRESS(g_campaign_targets.head),
                                       g_combat_results, g_combat_result_count);
-    apply_campaign_record_events_cafc8(GUEST_ADDRESS(g_campaign_mobiles.head),
+    apply_combat_results(GUEST_ADDRESS(g_campaign_mobiles.head),
                                        g_combat_results, g_combat_result_count);
-    refresh_node_blocks_caea0(GUEST_ADDRESS(g_campaign_mobiles.head),
-                              g_completion_entries, (int16_t)g_completion_entry_count);
+    move_units_to_flights(GUEST_ADDRESS(g_campaign_mobiles.head),
+                              g_flight_reports, (int16_t)g_flight_report_count);
     g_campaign_selected_side = (int16_t)move_side_record_c0b04(
         GUEST_ADDRESS(g_campaign_bases.head), GUEST_ADDRESS(g_campaign_bases.tail),
         GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_targets.head),

@@ -48,7 +48,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
         resize_widget_a520c(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xaf, 0);
     }
 
-    tally_unit_records_11560(0, (int16_t)g_sim_debrief_group, member, ef_guest_address(&kills),
+    tally_pilot_results(0, (int16_t)g_sim_debrief_group, member, ef_guest_address(&kills),
                              ef_guest_address(&losses), ef_guest_address(&percent),
                              ef_guest_address(&additional), ef_guest_address(&missing));
     if (member == 0)

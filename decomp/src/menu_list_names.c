@@ -74,7 +74,7 @@ void rebuild_tables_ca7e0(void)
     guest_fn_f8f8();
     purge_groups_cb9f4(ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_groups.tail),
         ef_guest_address(&g_campaign_bases), ef_guest_address(&g_campaign_sides),
-                       g_completion_entries, (int32_t)g_completion_entry_count);
+                       g_flight_reports, (int32_t)g_flight_report_count);
     guest_fn_ca874(ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_groups));
     block = g_campaign_node_scratch;
     if (block != 0)

@@ -343,7 +343,7 @@ void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 }
 
 /* 0xcaea0, 296 bytes. Refresh the cached 18-byte blocks of a node list from a table of COUNT (EBX, signed 16 bits) 0x1b-byte entries at TABLE (EDX): for every node of the list whose head pointer is stored at HEADPTR (EAX) and every entry, test the word pairs (node +0x1f/+0x27, +0x1d/+0x25, +0x1b/+0x23, +0x19/+0x21) against the entry words +3/+5 in that order; the first pair that matches and whose cached block at node +0x3b differs from the entry's block at +9 gets the block copied over, matching blocks leave it alone and the search continues. */
-void refresh_node_blocks_caea0(ef_addr32 headptr, ef_addr32 table, uint32_t count)
+void move_units_to_flights(ef_addr32 headptr, ef_addr32 table, uint32_t count)
 {
     ef_addr32 node = EF_U32(headptr);
     int16_t i;

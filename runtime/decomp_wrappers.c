@@ -140,9 +140,9 @@ void guest_fn_a0174_x(ef_addr32 a0) { advance_object_vectors_a0174(a0); }
 uint32_t guest_fn_a1a40_key(ef_addr32 a0) { return lookup_name_value_a1a40(a0); }
 void guest_fn_a3f74_x(uint32_t a0, uint32_t a1) { append_packet_a3f74(ef_guest_address(a0), a1); }
 void guest_fn_bc570_x(ef_addr32 a0, uint32_t a1, ef_addr32 a2) { list_insert_head(a0, a1, a2); }
-void guest_fn_d290_w(void) { (void)fill_completion_events_d290(); }
+void guest_fn_d290_w(void) { (void)write_flight_reports(); }
 void guest_fn_d5fa8_x(ef_addr32 a0, ef_addr32 a1) { get_midi_position(a0, a1); }
-void guest_fn_d68c_x(void) { build_war_replay_events_d68c(); }
+void guest_fn_d68c_x(void) { build_war_replay_events(); }
 int32_t guest_fn_e3908_w(int32_t a0) { return find_word_backwards_e3908(a0); }
 void guest_fn_e393c_w(void) { stream_saved_tables_e393c(); }
 void guest_fn_e5db4_x(uint32_t a0, int16_t a1, int16_t a2, ef_addr32 a3) { draw_clipped_text_e5db4(a0, a1, a2, a3); }
@@ -150,7 +150,7 @@ void guest_fn_e605c_x(uint32_t a0, int16_t a1, int16_t a2, ef_addr32 a3) { draw_
 void guest_fn_f314(ef_addr32 a0, uint32_t a1) { (void)parse_component_record_f314(a0, a1); }
 uint8_t guest_fn_f60_x(uint32_t a0) { return random_modulo(a0); }
 void guest_fn_10677c(uint32_t a0, uint32_t a1) { (void)AIL_API_set_sample_playback_rate(a0, a1); }
-void guest_fn_10a9c_x(int32_t a0, int32_t a1, int32_t a2) { record_node_result_10a9c(a0, a1, a2); }
+void guest_fn_10a9c_x(int32_t a0, int32_t a1, int32_t a2) { record_ground_unit_result(a0, a1, a2); }
 void guest_fn_1a3cc_x(void) { step_demo_script_1a3cc(); }
 void guest_fn_1a47c_x(void) { dispatch_pending_key_1a47c(); }
 void guest_fn_1abbc_x(void) { try_fire_selected_weapon_1abbc(); }

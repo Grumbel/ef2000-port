@@ -144,7 +144,7 @@ void update_round_impacts(void)
 				                      tfx2_weapon_type_8ac64(EF_U8(round + ROUND_TYPE)));
 				classify_radio_target_8883c(round, ef_guest_address(&kind),
 				                            ef_guest_address(&target));
-				record_ground_result_110ec(kind, target);
+				record_area_result(kind, target);
 				if (g_network_game != 0u)
 					send_command_packet_55f54(
 						(uint32_t)POS(round, ROUND_LAST_X), (uint32_t)POS(round, ROUND_LAST_Y),

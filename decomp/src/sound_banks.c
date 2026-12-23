@@ -162,7 +162,7 @@ uint32_t speech_is_on(void)
 }
 
 /* 0x9ab30, 57 bytes. Run the sound bank update chain on the object from 0x9a544. */
-void update_sound_chain_9ab30(void)
+void save_war_summary(void)
 {
     uint32_t obj = guest_fn_9a544_w();
 

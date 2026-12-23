@@ -63,7 +63,7 @@ void projectile_ground_test_1df90(uint32_t rec)
         g_impact_cursor = cursor_word_at_2();
         guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(rec + 9u) >> 8), 0u,
                          (uint32_t)((int32_t)EF_U32(rec + 0x11u) >> 8), 0x26u);
-        record_ground_result_110ec(1u, 0x64u);
+        record_area_result(1u, 0x64u);
         event = 3u;
     }
     if (lookup_plane_cell_7af60(0u, (uint32_t)((int32_t)EF_U32(rec + 9u) >> 8), 0u,

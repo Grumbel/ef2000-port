@@ -61,7 +61,7 @@ static void inc_word(ef_addr32 p)
  * Type-2 mission goals add their percentage too; with any present the sum
  * is averaged over them. The percentage is capped at 100. The loss and air
  * kill counts are not cleared first. */
-void tally_unit_records_11560(int32_t side_in, int32_t group_in, int32_t member_in, ef_addr32 kills,
+void tally_pilot_results(int32_t side_in, int32_t group_in, int32_t member_in, ef_addr32 kills,
                               ef_addr32 losses, ef_addr32 percent, ef_addr32 additional, ef_addr32 lost)
 {
     int16_t side = (int16_t)side_in;

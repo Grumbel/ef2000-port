@@ -158,7 +158,7 @@ void destroy_unit_74718(uint32_t id)
         return;
     if (unit_is_a_players((int16_t)uid) != 0u) {
         guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(u) >> 8), (uint32_t)((int32_t)EF_U32(u + 4u) >> 8), (uint32_t)((int32_t)EF_U32(u + 8u) >> 8), 0u);
-        record_combat_result_10750(uid, 2, 0x5f);
+        record_plane_result(uid, 2, 0x5f);
         if (g_network_game != 0u)
             send_packet_2b((int16_t)uid, 2, 0x5f);
     } else {
@@ -173,7 +173,7 @@ void destroy_unit_74718(uint32_t id)
         if ((EF_U8(u + 0x24u) & 0x10u) == 0u) {
             guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(u) >> 8), (uint32_t)((int32_t)EF_U32(u + 4u) >> 8), (uint32_t)((int32_t)EF_U32(u + 8u) >> 8), 0u);
             EF_U8(u + 0x24u) = (uint8_t)(EF_U8(u + 0x24u) | 0x10u);
-            record_combat_result_10750(uid, 1, 0x64);
+            record_plane_result(uid, 1, 0x64);
             if (g_network_game != 0u)
                 send_packet_2b((int16_t)uid, 1, 0x64);
         }

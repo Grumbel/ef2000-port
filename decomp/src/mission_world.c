@@ -126,7 +126,7 @@ void setup_mission_world_49228(void)
 		load_data_file_f6a8(GROUP_COUNT, ef_guest_address(&groups), ef_guest_address(&base_count),
 			ef_guest_address(&bases), ef_guest_address(&header0), ef_guest_address(&header1),
 			ef_guest_address(&header2), ef_guest_address(&header3), path_addr);
-		g_combat_results = alloc_record_pool_b0138(ef_guest_address(&groups),
+		g_combat_results = alloc_mission_combat_results(ef_guest_address(&groups),
 			ef_guest_address(&g_combat_result_limit));
 		g_campaign_hour = (uint16_t)header1;
 		g_campaign_minute = (uint16_t)header2;

@@ -11,7 +11,7 @@
  * spare entries, store the result, and allocate 27 bytes per entry.
  * EDX scratch (the allocator is cdecl), other registers preserved.
  * Callers 0xba5c@0xbb7c and 0xbfcc@0xc4c8 store EAX. */
-ef_addr32 alloc_completion_array_b00d0(ef_addr32 listp, ef_addr32 countp)
+ef_addr32 alloc_flight_reports(ef_addr32 listp, ef_addr32 countp)
 {
     uint32_t *count = (uint32_t *)ef_guest_memory_ptr(countp);
     ef_addr32 node = EF_U32(listp);
@@ -29,13 +29,13 @@ ef_addr32 alloc_completion_array_b00d0(ef_addr32 listp, ef_addr32 countp)
     *count = entries;
     array = guest_alloc_fmt_cc6c0(entries * 27u, 0x0018dd48u,
                                   entries * 27u, entries);
-    g_completion_entry_count = 0u;
+    g_flight_report_count = 0u;
     return array;
 }
 
 /* 0xb0138,208 bytes. EAX list pointer, EDX count pointer -> EAX pool;
  * EDX scratch, five other registers preserved, RET. Sole caller 49461. */
-ef_addr32 alloc_record_pool_b0138(ef_addr32 listp, ef_addr32 countp)
+ef_addr32 alloc_mission_combat_results(ef_addr32 listp, ef_addr32 countp)
 {
     ef_addr32 node = EF_U32(listp);
     ef_addr32 pool, cursor;
@@ -81,7 +81,7 @@ ef_addr32 alloc_record_pool_b0138(ef_addr32 listp, ef_addr32 countp)
  * total (0x7d0 when zero) in [count_addr], allocates that many 0x36-byte
  * zeroed records, marks words +0x30/+0x32/+0x34 of each as 0xffff and clears
  * the globals 0x1379b0 (dword) and 0x1379b8 (word). Returns the table. */
-ef_addr32 allocate_weighted_node_records(ef_addr32 list_addr, ef_addr32 count_addr)
+ef_addr32 alloc_campaign_combat_results(ef_addr32 list_addr, ef_addr32 count_addr)
 {
     ef_addr32 node = EF_U32(list_addr);
     ef_addr32 table = 0;

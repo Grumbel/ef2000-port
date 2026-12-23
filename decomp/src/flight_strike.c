@@ -278,7 +278,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 			choose_attack_weapon((int16_t)flight);
 			pack_runtime_position(EF_FLIGHT_GROUP(flight)->units[i], x, z,
 			                      tfx2_weapon_type_8ac64(EF_FLIGHT_GROUP(flight)->attack_weapon));
-			record_ground_result_110ec((uint32_t)impact_level(strength), (uint32_t)(int32_t)strength);
+			record_area_result((uint32_t)impact_level(strength), (uint32_t)(int32_t)strength);
 		}
 	}
 	clear_missile_slots_16c7c(flight);
@@ -463,7 +463,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		if (lost == NO_AIRCRAFT)
 			EF_FLIGHT_GROUP(flight)->count = 0u;
 		pack_runtime_position(-1, x, z, type);
-		record_combat_result_10750((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
+		record_plane_result((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
 		if (g_network_game != 0u)
 			send_packet_2b((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
 		take_charge_17538((int16_t)index);

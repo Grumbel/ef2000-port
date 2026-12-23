@@ -103,7 +103,7 @@ static ef_addr32 unit_name(int32_t category, int16_t type)
  * shooter, is flak, SAM or "NA" by weapon. A name whose category selects
  * no table keeps the previous result's text, as with the original's stack
  * buffers. */
-void write_combat_log_9b2a4(ef_addr32 stream)
+void write_combat_log(ef_addr32 stream)
 {
     uint8_t target_name[0x34];
     uint8_t shooter_name[0x34];

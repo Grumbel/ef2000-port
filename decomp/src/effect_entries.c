@@ -216,7 +216,7 @@ void fire_object_effects_882b0(ef_addr32 obj, int32_t arg)
 		                   (uint16_t)((int32_t)EF_U32(e + 2u) >> 16),
 		                   (uint16_t)((int32_t)EF_U32(e + 6u) >> 16),
 		                   (uint16_t)((int32_t)EF_U32(e + 0xau) >> 16), (uint8_t)b);
-		record_ground_result_110ec(1u, 0x64u);
+		record_area_result(1u, 0x64u);
 	}
 	k = EF_U8(0x0012bc94u + kind * 145u);
 	if (k == 1u || k == 2u || k == 3u) {

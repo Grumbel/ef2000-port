@@ -257,7 +257,7 @@ void check_mission_goals(void)
 }
 
 /* 0x11770, 100 bytes. Is there an entry with these three words and kind 1? */
-uint32_t find_entry_11770(uint32_t a, uint32_t b, uint32_t c)
+uint32_t unit_was_destroyed(uint32_t a, uint32_t b, uint32_t c)
 {
     int16_t i;
 

@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* 0x9a6fc, 440 bytes. Recount the 0x31-typed nodes of the list at 0x137988 into the three counters at 0x40cfd8/da/dc by flag group, then for the request (selector word at +0x10) find the target node's flag byte and group, bump the matching counters at 0x40d00e/0x40d016/0x40d01e and the result mode at 0x40d028; returns the target's byte (upper word 0xffff when none found, as in the original). */
-uint32_t classify_target_flags_9a6fc(ef_addr32 request)
+uint32_t classify_combat_result(ef_addr32 request)
 {
     uint32_t node;
     uint32_t result = 0xffffffffu;
@@ -54,13 +54,13 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
         return result;
     index = (uint32_t)(EF_S32(request + 0xeu) >> 16);
     if ((uint16_t)side_is_friendly(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
-        g_event_counter_slot = 0u;
+        g_loss_side = 0u;
         EF_U16(0x0040d00eu + index * 2u)++;
     } else if ((uint16_t)side_is_neutral(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
-        g_event_counter_slot = 1u;
+        g_loss_side = 1u;
         EF_U16(0x0040d016u + index * 2u)++;
     } else if ((uint16_t)side_is_hostile(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
-        g_event_counter_slot = 2u;
+        g_loss_side = 2u;
         EF_U16(0x0040d01eu + index * 2u)++;
     }
     return result;

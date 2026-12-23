@@ -211,7 +211,7 @@ void select_arcade_level_494c(void)
     guest_sprintf_a4342(ef_guest_address(text), 0x0012f65eu,              /* "Punktestand %0.8d" */
                         (uint32_t)g_hiscore_current);
     show_widget_a7588(widget, ef_guest_address(text));
-    if ((uint16_t)find_entry_11770(0u, 0u, 0u) != 0u || g_arcade_mission_won == 0u) {
+    if ((uint16_t)unit_was_destroyed(0u, 0u, 0u) != 0u || g_arcade_mission_won == 0u) {
         hiscore_load_41fc();
         apply_a4cb4_a4d90(0x0017f770u);                                       /* "Hiscores" */
         if (hiscore_qualifies() != 0u) {

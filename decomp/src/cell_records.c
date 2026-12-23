@@ -368,7 +368,7 @@ void mark_records_by_map_cell_cb55c(ef_addr32 list, ef_addr32 map, uint32_t extr
 }
 
 /* 0xcb614, 116 bytes. For type-3 table entries clear a flag byte of the indexed sub-entry of the n-th list record. */
-void clear_indexed_subentry_flags_cb614(ef_addr32 list, ef_addr32 table, uint32_t count)
+void destroy_hit_area_parts(ef_addr32 list, ef_addr32 table, uint32_t count)
 {
     int16_t i = 0;
 

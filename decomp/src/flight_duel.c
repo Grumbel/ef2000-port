@@ -88,7 +88,7 @@ static void kill(uint32_t victim, uint16_t id, uint8_t weapon)
 	z = game_units(EF_FLIGHT_GROUP(victim)->position[0]);
 	lost = (int16_t)release_pending_item_172b4(victim);
 	pack_runtime_position((int16_t)id, x, z, weapon);
-	record_combat_result_10750(lost, KILL_OUTCOME, KILL_DAMAGE);
+	record_plane_result(lost, KILL_OUTCOME, KILL_DAMAGE);
 	if (g_network_game != 0u)
 		send_packet_2b(lost, KILL_OUTCOME, KILL_DAMAGE);
 }

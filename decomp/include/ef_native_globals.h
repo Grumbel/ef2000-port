@@ -644,11 +644,11 @@
 
 #define g_comms_initial_clock_dx EF_U16(0x001357d6u)
 
-#define g_completion_entries EF_U32(0x001379c0u)
+#define g_flight_reports EF_U32(0x001379c0u)
 
-#define g_completion_entry_count EF_U32(0x001379b4u)
+#define g_flight_report_count EF_U32(0x001379b4u)
 
-#define g_completion_entry_limit EF_S32(0x001379acu)
+#define g_flight_report_limit EF_S32(0x001379acu)
 
 #define g_contact_player_flight EF_S16(0x00197264u)
 
@@ -1504,7 +1504,7 @@
 #define g_taxi_heading_limit (*(double *)ef_guest_memory_ptr(0x001868a9u))
 #define g_taxi_reverse_angle (*(double *)ef_guest_memory_ptr(0x00186881u))
 #define g_text_edit_state (*(ef_text_edit_state *)ef_guest_memory_ptr(0x00433ed0u))
-#define g_too_many_completion_events ((char *)ef_guest_memory_ptr(0x00180b54u))
+#define g_too_many_flight_reports ((char *)ef_guest_memory_ptr(0x00180b54u))
 #define g_scene_scatter_pi (*(double *)ef_guest_memory_ptr(0x0018a4e8u))
 #define g_scene_scatter_heading_scale (*(double *)ef_guest_memory_ptr(0x0018a4f0u))
 #define g_scene_scatter_horizontal_bias (*(double *)ef_guest_memory_ptr(0x0018a4f8u))

@@ -61,7 +61,7 @@ static void add_pilot_result(ef_campaign_pilot *pilot, int16_t kind)
 }
 
 /* 0xcafc8, 443 bytes. Apply each event in order to the live campaign nodes. */
-void apply_campaign_record_events_cafc8(ef_addr32 list, ef_addr32 events, int32_t count)
+void apply_combat_results(ef_addr32 list, ef_addr32 events, int32_t count)
 {
     const campaign_record_event *table = ef_guest_memory_ptr(events);
     int16_t index;

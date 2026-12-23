@@ -45,7 +45,7 @@ void net_packet_29_56084(ef_addr32 data)
 		g_animation_step_due = 1;
 		pack_runtime_position(EF_S16(data + 0x1b), EF_S32(data + 0x0d),
 		                      EF_S32(data + 0x15), 0);
-		record_ground_result_110ec((uint32_t)(int32_t)EF_S16(data + 0x1f),
+		record_area_result((uint32_t)(int32_t)EF_S16(data + 0x1f),
 		                 (uint32_t)(int32_t)EF_S16(data + 0x1d));
 		add_progress_cd2e8((uint32_t)(int32_t)EF_S16(data + 0x1d));
 		for (i = 0; i < NET_PROJECTILE_SIZE; i++)

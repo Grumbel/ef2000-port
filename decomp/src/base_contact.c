@@ -72,7 +72,7 @@ void check_base_contact_9114(void)
         return;
     g_flight_finished = 1u;
     pack_runtime_position(-1, EF_S32(obj) >> 8, EF_S32(obj + 8u) >> 8, 0u);
-    record_combat_result_10750(EF_S32(obj + 0x14u) >> 16, 1, 0x64);
+    record_plane_result(EF_S32(obj + 0x14u) >> 16, 1, 0x64);
 }
 
 /* 0x92f0, 69 bytes. Clear five 8-entry word tables. */

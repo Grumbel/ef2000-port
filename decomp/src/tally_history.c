@@ -32,7 +32,7 @@ static void store_entry(ef_addr32 table, int16_t index, int16_t value)
  * groups 0 and 1 (0x40cf00 and 0x40cd80), group 2 unscaled (0x40ce88),
  * and a quarter of the three-group sums (0x40cdf8). The sum history
  * never scrolls; it only stops growing. */
-void record_tally_history_9b8a0(void)
+void record_tally_history(void)
 {
     int16_t i;
     int16_t total;

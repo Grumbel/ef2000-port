@@ -186,7 +186,7 @@ static void count_debrief_event(const war_source_event *event)
 }
 
 /* 0xd68c: Construct the debrief map's ordered event sprites and tallies. */
-void build_war_replay_events_d68c(void)
+void build_war_replay_events(void)
 {
     const war_source_event *events;
     uint16_t player_member;

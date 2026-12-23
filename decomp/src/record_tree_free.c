@@ -261,8 +261,8 @@ void release_pointer_b1a3c(ef_addr32 slot)
     if (EF_U32(slot) != 0)
         guest_fn_cc768(EF_U32(slot));
     EF_U32(slot) = 0;
-    g_completion_entry_limit = 0;
-    g_completion_entry_count = 0;
+    g_flight_report_limit = 0;
+    g_flight_report_count = 0;
 }
 
 /* 0xb1ae4, 41 bytes. Free every navigation record of a list and clear its

@@ -20,37 +20,37 @@ void count_combat_results(void)
         rec = g_combat_results
             + (uint32_t)(int32_t)(int16_t)index * 54u;
         if ((EF_S32(rec + 10u) >> 16) == 1) {
-            classification = classify_target_flags_9a6fc(rec);
+            classification = classify_combat_result(rec);
             kind = EF_U16(rec + 16u);
             if (kind == 0u)
-                count_ground_kill_9a8b4(rec, (uint32_t)(int32_t)(int16_t)classification);
+                count_lost_plane(rec, (uint32_t)(int32_t)(int16_t)classification);
             else if (kind == 1u || kind == 2u)
-                count_air_kill_9a998(rec);
+                count_lost_surface_unit(rec);
             else if (kind == 3u)
-                count_event_9aa78((int16_t)classification);
+                count_destroyed_area((int16_t)classification);
         }
         index++;
     }
     for (index = 0u; index < 4u; index++) {
-        total = g_event_totals[0];
+        total = g_loss_totals[0];
         term = EF_U16(0x0040d00eu + index * 2u);
-        g_event_totals[0] = (uint16_t)(total + term);
-        total = g_event_totals[1];
+        g_loss_totals[0] = (uint16_t)(total + term);
+        total = g_loss_totals[1];
         term = EF_U16(0x0040d016u + index * 2u);
-        g_event_totals[1] = (uint16_t)(total + term);
-        total = g_event_totals[2];
+        g_loss_totals[1] = (uint16_t)(total + term);
+        total = g_loss_totals[2];
         term = EF_U16(0x0040d01eu + index * 2u);
-        g_event_totals[2] = (uint16_t)(total + term);
+        g_loss_totals[2] = (uint16_t)(total + term);
     }
-    uncount_side_tallies_9b780();
+    subtract_lost_units();
     guest_fn_9b8a0();
 }
 
 #ifdef EF_DECOMP_NATIVE
-#define g_event_tally_rows (*(uint16_t (*)[3][4])ef_guest_memory_ptr(0x0040d00eu))
+#define g_losses_by_kind (*(uint16_t (*)[3][4])ef_guest_memory_ptr(0x0040d00eu))
 #define g_dead_object_tally_dialog ((const char *)ef_guest_memory_ptr(0x0018b0e4u))
 #else
-extern uint16_t g_event_tally_rows[3][4];
+extern uint16_t g_losses_by_kind[3][4];
 extern const char g_dead_object_tally_dialog[11];
 #endif
 
@@ -64,14 +64,14 @@ uint32_t open_directplay_settings_98bec(void)
     ef_addr32 root;
     uint32_t row, category;
 
-    clear_dead_object_tallies();
+    clear_war_statistics();
     count_combat_results();
     root = find_named_or_abort_a46cc(ef_guest_address(g_dead_object_tally_dialog));
     for (row = 0u; row < 4u; ++row) {
         for (category = 0u; category < 3u; ++category) {
             ef_addr32 widget;
 
-            signed_to_digits_cbd0f((int16_t)g_event_tally_rows[category][row],
+            signed_to_digits_cbd0f((int16_t)g_losses_by_kind[category][row],
                                    value_buffer, 10u);
             signed_to_digits_cbd0f((int32_t)(category * 4u + row + 1u),
                                    widget_buffer, 10u);

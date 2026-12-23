@@ -172,7 +172,7 @@ void apply_slot_result_90124(int16_t slot, int16_t kind, uint16_t extra)
         return;
     if (response == 1)
         clear_scene_node_children(slot);
-    record_node_result_10a9c(slot, response, kind);
+    record_ground_unit_result(slot, response, kind);
     if (g_network_game != 0)
         send_object_words_55f0c((int32_t)slot, (int32_t)local, (int32_t)response, (int32_t)extra);
 }

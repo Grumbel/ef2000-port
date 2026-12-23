@@ -68,21 +68,21 @@ static void call_completion_error(ef_addr32 hook, ef_addr32 message)
 /* 0x0000d290  size 0x29f. No register inputs. EAX is the number of
  * 0x1b-byte completion records written. Index 0xff is skipped in both
  * tables. A clear slot word is the unsigned value 0xff. */
-int32_t fill_completion_events_d290(void)
+int32_t write_flight_reports(void)
 {
     int32_t count = 0;
     int32_t cursor = 0;
     int32_t index = 0;
-    uint8_t *entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
+    uint8_t *entries = (uint8_t *)ef_guest_memory_ptr(g_flight_reports);
     int32_t rows = g_flight_count;
     while (index < rows) {
         ef_flight_group *flight;
         ef_completion_entry *entry;
         int slot;
         uint8_t vacant = 1;
-        if (count > g_completion_entry_limit) {
+        if (count > g_flight_report_limit) {
             call_completion_error(g_gui_error_hook,
-                                  ef_guest_address(g_too_many_completion_events));
+                                  ef_guest_address(g_too_many_flight_reports));
         }
         flight = EF_FLIGHT_GROUP(index);
         for (slot = 0; slot < 6; ++slot) {
@@ -126,16 +126,16 @@ int32_t fill_completion_events_d290(void)
     while (index < rows) {
         ef_external_completion_row *row;
         ef_completion_entry *entry;
-        if (count > g_completion_entry_limit) {
+        if (count > g_flight_report_limit) {
             call_completion_error(g_gui_error_hook,
-                                  ef_guest_address(g_too_many_completion_events));
+                                  ef_guest_address(g_too_many_flight_reports));
         }
         row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
                                              index * 0x45);
         if (command_code_is_group_1b(row->command) != 0) {
             int32_t scaled_x = row->raw_x >> 11;
             int32_t scaled_z = row->raw_z >> 11;
-            entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
+            entries = (uint8_t *)ef_guest_memory_ptr(g_flight_reports);
             entry = (ef_completion_entry *)(entries + cursor);
             entry->mark_a = (uint16_t)row->mark_a;
             entry->mark_b = (uint16_t)row->mark_b;
@@ -155,7 +155,7 @@ int32_t fill_completion_events_d290(void)
             entry->tag = (uint16_t)node_position_386f8((int16_t)index);
             row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
                                                  index * 0x45);
-            entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
+            entries = (uint8_t *)ef_guest_memory_ptr(g_flight_reports);
             entries[cursor] = (uint8_t)(row->present != 0);
             cursor += 0x1b;
             ++count;
@@ -165,6 +165,6 @@ int32_t fill_completion_events_d290(void)
             ++index;
         }
     }
-    g_completion_entry_count = (uint32_t)count;
+    g_flight_report_count = (uint32_t)count;
     return count;
 }

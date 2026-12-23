@@ -63,7 +63,7 @@ static void prepare_loaded_campaign(void)
         for (i = 0; i < (int16_t)g_debrief_player_group; ++i)
             g_campaign_previous_slots = (uint16_t)(g_campaign_previous_slots + g_match_group_sizes[i]);
         g_campaign_external_slot = (uint16_t)(g_campaign_previous_slots + g_network_player_count);
-        update_sound_chain_9ab30();
+        save_war_summary();
         rebuild_tables_ca7e0();
         advance_counters_b0404();
     } else {
@@ -217,9 +217,9 @@ void load_saved_campaign_bfcc(void)
     apply_a5ef8_a6018(NAME_MISSION_SELECT);
 
     set_word_41eeda();
-    release_pointer_b1a3c(ef_guest_address(&g_completion_entries));
-    g_completion_entries = alloc_completion_array_b00d0(
-        ef_guest_address(&g_campaign_groups.head), ef_guest_address(&g_completion_entry_limit));
+    release_pointer_b1a3c(ef_guest_address(&g_flight_reports));
+    g_flight_reports = alloc_flight_reports(
+        ef_guest_address(&g_campaign_groups.head), ef_guest_address(&g_flight_report_limit));
     set_word_41eeda();
 
     if (g_target_window_open == 0 && g_runtime_input_byte_c == 0) {

@@ -892,10 +892,10 @@ extern uint16_t g_scene_change_pending; /* 0x21449c */
 extern uint8_t g_scene_direction_changed; /* 0x1a6d1f */
 
 /* Completion array, 0xb00d0. */
-extern uint32_t g_completion_entry_count; /* 0x1379b4 */
-extern int32_t g_completion_entry_limit; /* 0x1379ac */
-extern ef_addr32 g_completion_entries; /* 0x1379c0, 0x1b-byte records */
-extern const char g_too_many_completion_events[]; /* 0x180b54 */
+extern uint32_t g_flight_report_count; /* 0x1379b4 */
+extern int32_t g_flight_report_limit; /* 0x1379ac */
+extern ef_addr32 g_flight_reports; /* 0x1379c0, 0x1b-byte records */
+extern const char g_too_many_flight_reports[]; /* 0x180b54 */
 extern double g_completion_height_divisor; /* 0x180b70 */
 
 /* Selected view-state sync, 0x6b608. */
@@ -2297,15 +2297,15 @@ extern int16_t g_flash_world_x; /* 0x001fcae0 */
 extern int16_t g_flash_world_z; /* 0x001fcae4 */
 extern uint8_t g_tactical_awacs_by_side[]; /* 0x001fcc63 */
 extern uint8_t g_tactical_jstars_by_side[]; /* 0x001fcc66 */
-extern uint16_t g_event_counter_row_0[]; /* 0x0040cfde */
-extern uint16_t g_event_counter_row_1[]; /* 0x0040cfe4 */
-extern uint16_t g_event_counter_row_2[]; /* 0x0040cfea */
-extern uint16_t g_event_counter_row_3[]; /* 0x0040cff0 */
-extern uint16_t g_event_counter_row_4[]; /* 0x0040cff6 */
-extern uint16_t g_event_counter_row_5[]; /* 0x0040cffc */
-extern uint16_t g_event_counter_row_6[]; /* 0x0040d002 */
-extern uint16_t g_event_totals[3]; /* 0x0040d008 */
-extern int16_t g_event_counter_slot; /* 0x0040d028 */
+extern uint16_t g_destroyed_ewr_sites[]; /* 0x0040cfde */
+extern uint16_t g_destroyed_choke_points[]; /* 0x0040cfe4 */
+extern uint16_t g_destroyed_political_sites[]; /* 0x0040cfea */
+extern uint16_t g_destroyed_oil_rigs[]; /* 0x0040cff0 */
+extern uint16_t g_destroyed_airfields[]; /* 0x0040cff6 */
+extern uint16_t g_destroyed_ports[]; /* 0x0040cffc */
+extern uint16_t g_destroyed_dams[]; /* 0x0040d002 */
+extern uint16_t g_loss_totals[3]; /* 0x0040d008 */
+extern int16_t g_loss_side; /* 0x0040d028 */
 extern uint32_t g_localized_default_prefix_length; /* 0x0040d1e0 */
 extern int32_t g_page_view_world[3]; /* 0x00417154 */
 extern uint32_t g_page_record_world_origin[3]; /* 0x00417164 */

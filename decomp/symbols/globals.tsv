@@ -480,14 +480,14 @@ addr	size	type	name	evidence	notes
 0x00146e2c	2	uint16_t	g_stack_pool_handle_bias	b3e39 adds low word	return AX adjustment
 0x0041f370	4	ef_addr32	g_stack_pool_handle_table	b3df4 reads table base	four-byte allocation addresses
 0x004194c2	2	uint16_t	g_parser_group_count	ab2a9 reads live outer-loop bound	signed low-word loop index compared with unsigned word count
-0x0040d028	2	int16_t	g_event_counter_slot	9aa79 captures; 9ab25 restores word	unchecked signed row index
-0x0040cfde	6	uint16_t[]	g_event_counter_row_0	9aa78 word increments	three nominal slots, original indexing unchecked
-0x0040cfe4	6	uint16_t[]	g_event_counter_row_1	9aa78 word increments	three nominal slots, original indexing unchecked
-0x0040cfea	6	uint16_t[]	g_event_counter_row_2	9aa78 word increments	three nominal slots, original indexing unchecked
-0x0040cff0	6	uint16_t[]	g_event_counter_row_3	9aa78 word increments	three nominal slots, original indexing unchecked
-0x0040cff6	6	uint16_t[]	g_event_counter_row_4	9aa78 word increments	three nominal slots, original indexing unchecked
-0x0040cffc	6	uint16_t[]	g_event_counter_row_5	9aa78 word increments	three nominal slots, original indexing unchecked
-0x0040d002	6	uint16_t[]	g_event_counter_row_6	9aa78 word increments	three nominal slots, original indexing unchecked
+0x0040d028	2	int16_t	g_loss_side	9aa79 captures; 9ab25 restores word	unchecked signed row index
+0x0040cfde	6	uint16_t[]	g_destroyed_ewr_sites	9aa78 word increments	three nominal slots, original indexing unchecked
+0x0040cfe4	6	uint16_t[]	g_destroyed_choke_points	9aa78 word increments	three nominal slots, original indexing unchecked
+0x0040cfea	6	uint16_t[]	g_destroyed_political_sites	9aa78 word increments	three nominal slots, original indexing unchecked
+0x0040cff0	6	uint16_t[]	g_destroyed_oil_rigs	9aa78 word increments	three nominal slots, original indexing unchecked
+0x0040cff6	6	uint16_t[]	g_destroyed_airfields	9aa78 word increments	three nominal slots, original indexing unchecked
+0x0040cffc	6	uint16_t[]	g_destroyed_ports	9aa78 word increments	three nominal slots, original indexing unchecked
+0x0040d002	6	uint16_t[]	g_destroyed_dams	9aa78 word increments	three nominal slots, original indexing unchecked
 0x00132b0c	4	ef_addr32	g_quoted_string_storage	9d9de stores arena allocation before file read	quoted strings are terminated in place
 0x0016062d	4	uint32_t	g_default_file_translation_mode	bc223/bc258 compare with 0x200	default binary bit only when exactly 0x200
 0x00132cd0	4	ef_addr32[]	g_attack_pattern_names	b29b9 unchecked byte-indexed name pointer read	table extent not established
@@ -631,15 +631,15 @@ addr	size	type	name	evidence	notes
 0x0015ba2c	1	uint8_t	g_mouse_button_down	f3f6c reads	nonzero while the button is held
 0x0015bab8	4	ef_addr32	g_input_poll_hook	f3d6a calls	input poll called before the motion is read
 0x0042920c	4	int32_t	g_directplay_selected_game	34226 stores, 3423a reads	zero-based game row chosen by opengamesell
-0x001379ac	4	int32_t	g_completion_entry_limit	0xd290 compares the running count	signed cap; above it calls the GUI error hook
-0x001379b4	4	uint32_t	g_completion_entry_count	b012c clears after allocating the completion array; d520 and b1a5c store, ca7e8 passes it to cb9f4	entry count of the 27-byte completion array (provisional)
-0x001379c0	4	ef_addr32	g_completion_entries	0xd290 writes 0x1b-byte records	completion record array
-0x00180b54	29	char[]	g_too_many_completion_events	0xd290 pushes this text	Too many completion events!
+0x001379ac	4	int32_t	g_flight_report_limit	0xd290 compares the running count	signed cap; above it calls the GUI error hook
+0x001379b4	4	uint32_t	g_flight_report_count	b012c clears after allocating the completion array; d520 and b1a5c store, ca7e8 passes it to cb9f4	entry count of the 27-byte completion array (provisional)
+0x001379c0	4	ef_addr32	g_flight_reports	0xd290 writes 0x1b-byte records	completion record array
+0x00180b54	29	char[]	g_too_many_flight_reports	0xd290 pushes this text	Too many completion events!
 0x00180b70	8	double	g_completion_height_divisor	0xd290 fdiv	exact -30.48
 0x001379b8	2	uint16_t	g_record_pool_state_word	b01fb clears after active count	meaning otherwise unknown
 0x001379bc	4	ef_addr32	g_combat_results	9a630 reads per iteration	54-byte combat result records
-0x0040d008	6	uint16_t[3]	g_event_totals	9a69a..9a6da ordered word additions	three wrapping totals
-0x0040d00e	24	uint16_t[3][4]	g_event_tally_rows	9a624 sums four entries per row	three rows of four word counters
+0x0040d008	6	uint16_t[3]	g_loss_totals	9a69a..9a6da ordered word additions	three wrapping totals
+0x0040d00e	24	uint16_t[3][4]	g_losses_by_kind	9a624 sums four entries per row	three rows of four word counters
 0x0012bca3	4	int32_t	g_weapon_rating_first	16bac signed comparisons	first rating in 145-byte records; table extent unresolved
 0x001817f3	8	double	g_weapon_rating_scale	16bac final x87 multiply	loaded after output stores
 0x001a53c0	2	int16_t	g_match_group_count	c964 captured loop bound and final writeback	signed low-word iteration

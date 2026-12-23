@@ -36,7 +36,7 @@ static void credit_hit(ef_addr32 object, int16_t id)
 
 static void report_state(int16_t id, int16_t state, uint8_t weapon)
 {
-	record_combat_result_10750(id, state, weapon);
+	record_plane_result(id, state, weapon);
 	if (g_network_game != 0)
 		send_packet_2b(id, state, weapon);
 }

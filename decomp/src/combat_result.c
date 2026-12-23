@@ -142,7 +142,7 @@ static void credit_goals(ef_addr32 target)
  * player-flown aircraft of flight 0 of mission 0 adjusts the score (unless
  * a replay is running). With tactical events on, the position is also added
  * to the event ring. */
-void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
+void record_plane_result(int16_t unit, int16_t outcome, int16_t damage)
 {
 	int32_t x;
 	int32_t z;
@@ -266,7 +266,7 @@ static void credit_target_goals(int16_t outcome, int16_t damage)
  * (any other hit costs), and a hit in the target zone of the player's flight
  * credits the destroy-target objectives. With tactical events on, the
  * position is also added to the event ring. */
-void record_ground_result_110ec(int16_t outcome, int16_t damage)
+void record_area_result(int16_t outcome, int16_t damage)
 {
 	int32_t x;
 	int32_t z;
@@ -387,7 +387,7 @@ static void credit_node_goals(ef_addr32 node)
  * costs 5. Kills credit the kill objectives of the unit's group, and in a single
  * game a kill by a player-flown aircraft of flight 0 of mission 0 adjusts
  * the score. */
-void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damage)
+void record_ground_unit_result(int16_t node_index, int16_t outcome, int16_t damage)
 {
 	ef_addr32 shooter;
 	ef_addr32 node;

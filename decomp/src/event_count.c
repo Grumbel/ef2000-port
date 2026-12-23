@@ -7,9 +7,9 @@
 
 /* 0x9aa78, 182 bytes. DX kind only; six registers preserved, EAX scratch.
  * Sole caller 9a683 also sets EAX, but the original never reads it. */
-void count_event_9aa78(int16_t kind)
+void count_destroyed_area(int16_t kind)
 {
-    uint16_t slot = (uint16_t)g_event_counter_slot;
+    uint16_t slot = (uint16_t)g_loss_side;
     ef_addr32 counter = 0u;
     uint32_t offset = (uint32_t)(int32_t)(int16_t)slot * 2u;
 
@@ -27,11 +27,11 @@ void count_event_9aa78(int16_t kind)
         EF_U16(counter) = (uint16_t)(EF_U16(counter) + 1u);
     }
     /* Preserve original writeback, including when counter aliases slot. */
-    g_event_counter_slot = slot;
+    g_loss_side = slot;
 }
 
 /* 0x9a8b4, 228 bytes. Count a destroyed ground object in the statistics table by its class. */
-void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
+void count_lost_plane(ef_addr32 record, uint32_t kind)
 {
     int32_t v = EF_S32(record + 0x18u) >> 16;
     uint32_t base;
@@ -41,7 +41,7 @@ void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
     kind &= 0xff;
     if (kind == 0xff)
         return;
-    base = (uint32_t)g_event_counter_slot * 2u;
+    base = (uint32_t)g_loss_side * 2u;
     if ((uint16_t)guest_fn_cc584_w(kind) != 0)
         EF_U16(base + 0x0040cfb4u)++;
     else if ((uint16_t)guest_fn_cc5fc_w(kind) != 0)
@@ -57,11 +57,11 @@ void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
 }
 
 /* 0x9a998, 224 bytes. Count a destroyed air object in the statistics table by its class. */
-void count_air_kill_9a998(ef_addr32 record)
+void count_lost_surface_unit(ef_addr32 record)
 {
     uint32_t kind = EF_U8(guest_fn_c1b8c_w(EF_S32(record + 0x18u) >> 16,
         ef_guest_address(&g_campaign_mobiles)) + 0xcu);
-    uint32_t base = (uint32_t)g_event_counter_slot * 2u;
+    uint32_t base = (uint32_t)g_loss_side * 2u;
 
     if ((EF_S32(record + 0xeu) >> 16) == 2) {
         if (guest_fn_41e24_w(kind) != 0)

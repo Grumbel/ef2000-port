@@ -291,7 +291,7 @@ void gpwClosePilots(void)
     }
     clear_word_41eeda();
     release_pointer_b1a10(0x001379bcu);
-    g_combat_results = allocate_weighted_node_records(ef_guest_address(&g_campaign_mobiles),
+    g_combat_results = alloc_campaign_combat_results(ef_guest_address(&g_campaign_mobiles),
         ef_guest_address(&g_combat_result_limit));
     g_campaign_step_state = 1u;
     apply_a4cb4_a4d90(0x00184550u);                         /* "test" */

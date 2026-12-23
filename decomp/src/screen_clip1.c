@@ -68,7 +68,7 @@ void draw_page_entries_c8e8(void)
         slot2 = (int32_t)i * 2;
         colour = (int16_t)EF_U16(0x001a52b0u + page * 16u + (uint32_t)slot2);
         i++;
-        tally_unit_records_11560((int32_t)(int16_t)g_runtime_input_word_a,
+        tally_pilot_results((int32_t)(int16_t)g_runtime_input_word_a,
                          (int32_t)EF_S16(0x001a5280u + off),
                          (int32_t)colour,
                          0x00197330u + (uint32_t)slot2,

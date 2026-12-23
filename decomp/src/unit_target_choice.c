@@ -294,7 +294,7 @@ void release_object_74584(int16_t id)
     if ((flags & 0x10u) == 0u) {
         EF_U8(obj + 0x24u) = (uint8_t)(flags | 0x10u);
         pack_runtime_position(-1, (int32_t)EF_U32(obj) >> 8, (int32_t)EF_U32(obj + 8u) >> 8, 0u);
-        record_combat_result_10750((int32_t)id, 1, 0x64);
+        record_plane_result((int32_t)id, 1, 0x64);
         if (g_network_game != 0u)
             send_packet_2b(id, 1, 0x64);
     }

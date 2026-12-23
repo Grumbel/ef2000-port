@@ -76,7 +76,7 @@ void launch_group_mission_b1e0(void)
         build_marker_rects_f918(ef_guest_address(&g_campaign_groups));
     }
     release_pointer_b1a10(CAMPAIGN_NODE_STORE);
-    g_combat_results = allocate_weighted_node_records(ef_guest_address(&g_campaign_mobiles),
+    g_combat_results = alloc_campaign_combat_results(ef_guest_address(&g_campaign_mobiles),
         ef_guest_address(&g_combat_result_limit));
     clear_word_41eeda();
     refresh_all_widgets_a4c84();
@@ -113,7 +113,7 @@ void launch_group_mission_b1e0(void)
     g_war_events = 0;
     g_debrief_first_slot = 0;
     if (skip_tallies == 0u || g_local_player == 0u)
-        count_side_tallies_9b668();
+        count_units_by_side();
 
     for (index = 0; index < 8; index++) {
         EF_U16(SLOT_HEIGHTS + 2u * (uint32_t)index) = DEFAULT_HEIGHT;
