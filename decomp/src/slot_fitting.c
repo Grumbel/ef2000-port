@@ -40,7 +40,7 @@ uint32_t fit_slot_record_bdbf8(ef_addr32 record, ef_addr32 node, int16_t limit, 
 
     reset_slots_bd688(record);
     if ((uint16_t)group_flag_positive_cc22c(EF_BASE(node)->side, EF_U8(record), group) == 0u ||
-        EF_BASE(node)->type != EF_BASE_AIRFIELD || EF_BASE(node)->unit_count <= 4u ||
+        EF_BASE(node)->type != EF_TARGET_AIRFIELD || EF_BASE(node)->unit_count <= 4u ||
         EF_BASE(node)->active != 1)
         return result;
     while ((uint16_t)value_below_word_23(node, EF_U8(record + 2u)) == 0u && (uint16_t)result != 0u) {

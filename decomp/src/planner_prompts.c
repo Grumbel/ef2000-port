@@ -44,13 +44,13 @@ int32_t max_difference_50770(void)
     ef_addr32 node;
     int16_t best = 0;
 
-    for (node = g_campaign_targets.head; node != 0; node = EF_U32(node + 4u)) {
+    for (node = g_campaign_targets.head; node != 0; node = EF_AREA(node)->next) {
         ef_addr32 entry;
         int16_t difference;
 
-        if (EF_U8(node + 0xbu) != 0x31 || EF_U16(node + 0x36u) == 0)
+        if (EF_AREA(node)->type != EF_TARGET_AIRFIELD || EF_AREA(node)->active == 0)
             continue;
-        if ((group_flag_positive_cc22c(0, EF_U8(node + 9u), 0x00137980u) & 0xffffu) == 0)
+        if ((group_flag_positive_cc22c(0, EF_AREA(node)->side, 0x00137980u) & 0xffffu) == 0)
             continue;
         entry = guest_fn_bfcfc(0x00137958u, node);
         difference = (int16_t)((int32_t)EF_U8(EF_U32(entry + 0x33u)) - (int32_t)EF_U8(EF_U32(entry + 0x37u)));

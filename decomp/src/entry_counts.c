@@ -10,93 +10,93 @@
 /* 0xbcc2c, 332 bytes. Check that an object has a ready sub-entry (matching its type's code) and set the flag at +0x36; returns 1 or 0. */
 uint32_t object_has_ready_entry_bcc2c(ef_addr32 obj)
 {
-    uint32_t type = EF_U8(obj + 0xbu);
+    uint32_t type = EF_AREA(obj)->type;
     int16_t i;
 
-    if (type == 0x31 || type == 0x49) {
+    if (type == EF_TARGET_AIRFIELD || type == EF_TARGET_PORT) {
         i = 0;
-        if ((int16_t)EF_S16(obj + 0x2au) > 0) {
+        if (EF_AREA(obj)->part_count > 0) {
             do {
-                ef_addr32 sub = EF_U32(obj + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
-                uint32_t code = EF_U8(sub);
+                ef_mission_target *sub = EF_AREA_PART(obj, i);
+                uint32_t code = sub->kind;
                 int match;
 
-                if (type == 0x31)
-                    match = (code == 0x37);
+                if (type == EF_TARGET_AIRFIELD)
+                    match = (code == EF_TARGET_RUNWAY);
                 else
-                    match = (code == 0x4b || code == 0x4c || code == 0x4d || code == 0x4a || code == 0x4e);
-                if (match && (uint16_t)record_is_strong(sub) != 0) {
-                    EF_U16(obj + 0x36u) = 1;
+                    match = (code == EF_TARGET_QUAY || code == EF_TARGET_POL_PLATFORM || code == EF_TARGET_DOCKSIDE_CRANE || code == EF_TARGET_FORTIFIED_MARINER || code == EF_TARGET_DRY_DOCK);
+                if (match && (uint16_t)record_is_strong(ef_guest_address(sub)) != 0) {
+                    EF_AREA(obj)->active = 1;
                     return 1;
                 }
                 i++;
-            } while (i < EF_S16(obj + 0x2au));
+            } while (i < EF_AREA(obj)->part_count);
         }
-        EF_U16(obj + 0x36u) = 0;
+        EF_AREA(obj)->active = 0;
         return 1;
     }
-    if (type == 0xb || type == 0x56) {
+    if (type == EF_TARGET_SUPPLY_DUMP || type == EF_TARGET_OIL_AND_SUPPLY_DUMP) {
         uint8_t want = map_code_bcc04((uint8_t)type);
 
         if (want != 0) {
             i = 0;
-            if (EF_S16(obj + 0x2au) > 0) {
+            if (EF_AREA(obj)->part_count > 0) {
                 do {
-                    ef_addr32 sub = EF_U32(obj + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
+                    ef_mission_target *sub = EF_AREA_PART(obj, i);
 
-                    if (EF_U8(sub) == want && (uint16_t)record_is_strong(sub) != 0) {
-                        EF_U16(obj + 0x36u) = 1;
+                    if (sub->kind == want && (uint16_t)record_is_strong(ef_guest_address(sub)) != 0) {
+                        EF_AREA(obj)->active = 1;
                         return 1;
                     }
                     i++;
-                } while (i < EF_S16(obj + 0x2au));
+                } while (i < EF_AREA(obj)->part_count);
             }
         }
     }
-    EF_U16(obj + 0x36u) = 0;
+    EF_AREA(obj)->active = 0;
     return 0;
 }
 
 /* 0xbcda0, 246 bytes. Count the ready sub-entries of an object (see bcc2c); types 0xb/0x56 also clear the flag at +0x36. */
 uint8_t count_ready_entries_bcda0(ef_addr32 obj)
 {
-    uint32_t type = EF_U8(obj + 0xbu);
+    uint32_t type = EF_AREA(obj)->type;
     uint8_t n = 0;
     int16_t i;
 
-    if (type == 0x31 || type == 0x49) {
+    if (type == EF_TARGET_AIRFIELD || type == EF_TARGET_PORT) {
         i = 0;
-        if (EF_S16(obj + 0x2au) > 0) {
+        if (EF_AREA(obj)->part_count > 0) {
             do {
-                ef_addr32 sub = EF_U32(obj + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
-                uint32_t code = EF_U8(sub);
+                ef_mission_target *sub = EF_AREA_PART(obj, i);
+                uint32_t code = sub->kind;
 
-                if (type == 0x31) {
-                    if (code == 0x37 && (uint16_t)record_is_strong(sub) != 0)
+                if (type == EF_TARGET_AIRFIELD) {
+                    if (code == EF_TARGET_RUNWAY && (uint16_t)record_is_strong(ef_guest_address(sub)) != 0)
                         n++;
-                } else if (code == 0x4a || code == 0x4b || code == 0x4c) {
+                } else if (code == EF_TARGET_FORTIFIED_MARINER || code == EF_TARGET_QUAY || code == EF_TARGET_POL_PLATFORM) {
                     n++;
-                } else if (code == 0x4d && (uint16_t)record_is_strong(sub) != 0) {
+                } else if (code == EF_TARGET_DOCKSIDE_CRANE && (uint16_t)record_is_strong(ef_guest_address(sub)) != 0) {
                     n++;
                 }
                 i++;
-            } while (i < EF_S16(obj + 0x2au));
+            } while (i < EF_AREA(obj)->part_count);
         }
-    } else if (type == 0xb || type == 0x56) {
+    } else if (type == EF_TARGET_SUPPLY_DUMP || type == EF_TARGET_OIL_AND_SUPPLY_DUMP) {
         uint8_t want = (uint8_t)map_code_bcc04((uint8_t)type);
 
         if (want != 0) {
             i = 0;
-            if (EF_S16(obj + 0x2au) > 0) {
+            if (EF_AREA(obj)->part_count > 0) {
                 do {
-                    ef_addr32 sub = EF_U32(obj + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
+                    ef_mission_target *sub = EF_AREA_PART(obj, i);
 
-                    if (EF_U8(sub) == want && (uint16_t)record_is_strong(sub) != 0)
+                    if (sub->kind == want && (uint16_t)record_is_strong(ef_guest_address(sub)) != 0)
                         n++;
                     i++;
-                } while (i < EF_S16(obj + 0x2au));
+                } while (i < EF_AREA(obj)->part_count);
             }
-            EF_U16(obj + 0x36u) = 0;
+            EF_AREA(obj)->active = 0;
         }
     }
     return n;
@@ -190,10 +190,10 @@ uint32_t count_group_entries_faafc(ef_addr32 group)
     int16_t count = 0;
     int16_t i;
 
-    for (i = 0; i < EF_S16(group + 0x2au); i++) {
-        ef_addr32 entry = EF_U32(group + 0x2cu) + (uint32_t)((int32_t)i * 0x15);
-        if (is_active_bec84(entry) != 0 && (uint16_t)record_is_elite(entry) != 0
-            && (uint16_t)code_in_set_bcb50(EF_U8(entry)) == 0)
+    for (i = 0; i < EF_AREA(group)->part_count; i++) {
+        ef_mission_target *entry = EF_AREA_PART(group, i);
+        if (is_active_bec84(ef_guest_address(entry)) != 0 && (uint16_t)record_is_elite(ef_guest_address(entry)) != 0
+            && (uint16_t)code_in_set_bcb50(entry->kind) == 0)
             count++;
     }
     /* ORIGINAL BUG: the count is clamped up to 3 and then any value above 1 yields 1, so the result is always 1. */
@@ -227,16 +227,15 @@ int32_t has_active_entry_fabf0(ef_addr32 object)
     int16_t found = 0;
     int16_t i = 0;
 
-    if ((int16_t)EF_U16(object + 0x2au) > 0) {
+    if (EF_AREA(object)->part_count > 0) {
         do {
-            uint32_t offset = (uint32_t)((int32_t)i * 0x15);
-            ef_addr32 base = EF_U32(object + 0x2cu);
+            ef_mission_target *part = EF_AREA_PART(object, i);
 
-            if ((is_active_bec84(base + offset) & 0xffffu) != 0 &&
-                (code_in_set_bcb50(EF_U8(base + offset)) & 0xffffu) != 0)
+            if ((is_active_bec84(ef_guest_address(part)) & 0xffffu) != 0 &&
+                (code_in_set_bcb50(part->kind) & 0xffffu) != 0)
                 found++;
             i++;
-        } while (i < (int16_t)EF_U16(object + 0x2au));
+        } while (i < EF_AREA(object)->part_count);
     }
     if (found > 1)
         return 1;
@@ -318,8 +317,8 @@ uint32_t count_valid_entries_becc0(ef_addr32 object)
     uint32_t count = 0;
     int16_t i;
 
-    for (i = 0; i < (int16_t)EF_U16(object + 0x2au); i++) {
-        if ((is_active_bec84(EF_U32(object + 0x2cu) + (uint32_t)((int32_t)i * 0x15)) & 0xffffu) != 0)
+    for (i = 0; i < EF_AREA(object)->part_count; i++) {
+        if ((is_active_bec84(ef_guest_address(EF_AREA_PART(object, i))) & 0xffffu) != 0)
             count++;
     }
     return count;
@@ -331,15 +330,15 @@ uint32_t count_open_entries_cc840(ef_addr32 object)
     uint32_t count = 0;
     int16_t i;
 
-    for (i = 0; i < (int16_t)EF_U16(object + 0x2au); i++) {
-        uint32_t code = EF_U8(EF_U32(object + 0x2cu) + (uint32_t)((int32_t)i * 0x15));
+    for (i = 0; i < EF_AREA(object)->part_count; i++) {
+        uint32_t code = EF_AREA_PART(object, i)->kind;
 
-        if (code == 0xff) {
+        if (code == EF_TARGET_DEFENCE_SITE) {
             count++;
-        } else if (code == 0xfe) {
-            uint32_t kind = EF_U8(object + 0xbu);
+        } else if (code == EF_TARGET_RESERVED_SITE) {
+            uint32_t kind = EF_AREA(object)->type;
 
-            if (kind != 0x49 && kind != 0x4f)
+            if (kind != EF_TARGET_PORT && kind != EF_TARGET_DAM)
                 count++;
         }
     }
@@ -446,12 +445,12 @@ uint32_t is_active_bec84(ef_addr32 object)
 {
     uint32_t id;
 
-    if (EF_U8(object + 0x14u) >= 4u)
+    if (EF_PART(object)->uses >= 4u)
         return 0;
-    if ((int32_t)EF_U8(object + 5u) <= 0x32)
+    if (EF_PART(object)->health <= 50)
         return 0;
-    if (EF_U8(object + 6u) == 0)
+    if (EF_PART(object)->value == 0)
         return 0;
-    id = EF_U8(object);
-    return id != 0xffu && id != 0xfeu;
+    id = EF_PART(object)->kind;
+    return id != EF_TARGET_DEFENCE_SITE && id != EF_TARGET_RESERVED_SITE;
 }

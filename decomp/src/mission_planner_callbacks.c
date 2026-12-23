@@ -89,9 +89,8 @@ void mpSamCoverage(ef_addr32 widget)
     uint8_t kind;
 
     for (;; ++index) {
-        kind = EF_U8(EF_U32(g_assignment_selected_record + 0x2cu) +
-                     (uint32_t)((int32_t)(int16_t)index * 0x15));
-        if (kind != 0xffu && kind != 0xfeu && --remaining == 0u)
+        kind = EF_AREA_PART(g_assignment_selected_record, (int16_t)index)->kind;
+        if (kind != EF_TARGET_DEFENCE_SITE && kind != EF_TARGET_RESERVED_SITE && --remaining == 0u)
             break;
     }
     if (g_sam_full_coverage == 0u)
@@ -179,19 +178,19 @@ struct target_list_entry {
 };
 
 static const struct target_list_entry target_list_entries[] = {
-    { 0x00184a34u, 0x00, -1, -1 },  /* "ewr_site" */
-    { 0x00184b8cu, 0x13, 1, -1 },   /* "choke_point" */
-    { 0x00184b98u, 0x1d, -1, -1 },  /* "pol_indust_site" */
-    { 0x00184ba8u, 0x26, -1, -1 },  /* "pol_site" */
-    { 0x00184bb4u, 0x31, -1, -1 },  /* "airfield" */
-    { 0x00184bc0u, 0x39, -1, -1 },  /* "air_defence_site" */
-    { 0x00184bd4u, 0x49, -1, -1 },  /* "port" */
-    { 0x00184bdcu, 0x17, -1, 4 },   /* "kill_ship" */
-    { 0x00184be8u, 0x0e, -1, 3 },   /* "supply_ship" */
-    { 0x00184bf4u, 0x16, -1, -1 },  /* "carrier" */
-    { 0x00184bfcu, 0x4f, 1, -1 },   /* "dam" */
-    { 0x00184c00u, 0x0f, -1, 1 },   /* "awacs" */
-    { 0x00184c08u, 0x10, -1, 2 },   /* "refueller" */
+    { 0x00184a34u, EF_TARGET_EWR_SITE, -1, -1 },  /* "ewr_site" */
+    { 0x00184b8cu, EF_TARGET_CHOKE_POINT, 1, -1 },  /* "choke_point" */
+    { 0x00184b98u, EF_TARGET_POLITICAL_INDUSTRIAL, -1, -1 },  /* "pol_indust_site" */
+    { 0x00184ba8u, EF_TARGET_POL_TYPE, -1, -1 },  /* "pol_site" */
+    { 0x00184bb4u, EF_TARGET_AIRFIELD, -1, -1 },  /* "airfield" */
+    { 0x00184bc0u, EF_TARGET_AIR_DEFENSE, -1, -1 },  /* "air_defence_site" */
+    { 0x00184bd4u, EF_TARGET_PORT, -1, -1 },  /* "port" */
+    { 0x00184bdcu, EF_MISSION_SEA_KILL, -1, 4 },  /* "kill_ship" */
+    { 0x00184be8u, EF_MISSION_SEA_SUPPLY, -1, 3 },  /* "supply_ship" */
+    { 0x00184bf4u, EF_MISSION_CARRIER, -1, -1 },  /* "carrier" */
+    { 0x00184bfcu, EF_TARGET_DAM, 1, -1 },  /* "dam" */
+    { 0x00184c00u, EF_MISSION_AWACS_PATROL, -1, 1 },  /* "awacs" */
+    { 0x00184c08u, EF_MISSION_REFUELLER_PATROL, -1, 2 },  /* "refueller" */
 };
 
 /* 0x4bcd4, 434 bytes, selection callback of the mission-planner target
@@ -221,22 +220,22 @@ void mpTargetListSelected(ef_addr32 widget)
 #define PLANNER_TACTICAL_ENTRY 0x001a5533u
 
 
-/* Position of entry INDEX (21-byte entries at dword +0x2c) of RECORD, as
- * the three high words of the 16.16 values at +5, +7 and +9. */
+/* Position of part INDEX within the target area RECORD. */
 static void planner_entry_position(ef_addr32 record, uint32_t index,
 	int32_t *x, int32_t *height, int32_t *y)
 {
-	ef_addr32 entry = EF_U32(record + 0x2cu) + index * 21u;
-	*x = EF_S16(entry + 7u);
-	*y = EF_S16(entry + 9u);
-	*height = EF_S16(entry + 11u);
+	const ef_mission_target *part = EF_AREA_PART(record, index);
+
+	*x = part->x;
+	*y = part->y;
+	*height = part->height;
 }
 
-/* Heading of RECORD in degrees (0, 90, 180 or 270 turn the view): word +0x11
- * of its entry table, which lies inside the first 21-byte entry. */
+/* Heading in degrees (0, 90, 180 or 270 turn the view) of the first part of
+ * the target area RECORD. */
 static uint16_t planner_entry_heading(ef_addr32 record)
 {
-	return EF_U16(EF_U32(record + 0x2cu) + 0x11u);
+	return EF_AREA_PART(record, 0)->heading;
 }
 
 /* Bracket corners drawn around the assignment preview box. */
@@ -620,7 +619,7 @@ void fill_target_list_4d668(void)
 
 	g_assignment_current_byte = 0;
 	if (g_assignment_selected_record != 0)
-		shape = EF_U32(g_assignment_selected_record + 0x10u);
+		shape = EF_AREA(g_assignment_selected_record)->shape_name;
 	else
 		shape = target_kind_shape(g_planner_target_kind);
 	if (g_assignment_selected_record != 0 || shape != 0)
@@ -641,15 +640,15 @@ void fill_target_list_4d668(void)
 
 	if (g_assignment_selected_record != 0) {
 		g_planner_target_count = 0;
-		for (i = 0; i < EF_S16(g_assignment_selected_record + 0x2au); ++i) {
-			uint8_t code = EF_U8(EF_U32(g_assignment_selected_record + 0x2cu) + 21u * i);
-			if (code == 0xffu || code == 0xfeu)
+		for (i = 0; i < EF_AREA(g_assignment_selected_record)->part_count; ++i) {
+			uint8_t code = EF_AREA_PART(g_assignment_selected_record, i)->kind;
+			if (code == EF_TARGET_DEFENCE_SITE || code == EF_TARGET_RESERVED_SITE)
 				continue;
 			++g_planner_target_count;
 			signed_to_digits_cbd0f(g_planner_target_count,
 				ef_guest_address(number), 10);
 			row = find_widget_checked_a78bc(list, ef_guest_address(number));
-			code = EF_U8(EF_U32(g_assignment_selected_record + 0x2cu) + 21u * i);
+			code = EF_AREA_PART(g_assignment_selected_record, i)->kind;
 			show_widget_a7588(row, EF_U32(TARGET_KIND_NAMES + 4u * code));
 		}
 	} else {
@@ -955,7 +954,7 @@ void mpUpdateMap(ef_addr32 widget)
  * otherwise (1 is side 0; 0 and 6..8 side 1; the rest side 2). */
 static uint8_t record_side(ef_addr32 record)
 {
-	uint8_t kind = EF_U8(record + 0x0bu);
+	uint8_t kind = EF_MISSION(record)->side;
 
 	if (g_frontend_connection_mode == 3u && g_local_player == 0) {
 		if ((uint16_t)group_flag_negative_cc1ac(0, kind, SIDE_GROUP_HEAD) != 0)

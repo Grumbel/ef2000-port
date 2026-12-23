@@ -135,48 +135,52 @@ ef_addr32 list_nth(ef_addr32 head, uint32_t index)
 /* 0xbcb08, 28 bytes. Byte +5 at least 0x32 (signed) and byte +6 nonzero. */
 uint32_t record_is_strong(ef_addr32 record)
 {
-    return EF_U8(record + 5u) >= 0x32 && EF_U8(record + 6u) != 0;
+    return EF_PART(record)->health >= 50 && EF_PART(record)->value != 0;
 }
 
 /* 0xbcb24, 43 bytes. Byte +6 at least 0x55 and byte +0 not 0xff or 0xfe. */
 uint32_t record_is_elite(ef_addr32 record)
 {
     uint8_t kind;
-    if (EF_U8(record + 6u) < 0x55)
+    if (EF_PART(record)->value < 85)
         return 0;
-    kind = EF_U8(record);
-    return kind != 0xff && kind != 0xfe;
+    kind = EF_PART(record)->kind;
+    return kind != EF_TARGET_DEFENCE_SITE && kind != EF_TARGET_RESERVED_SITE;
 }
 
-static uint8_t map_code(uint8_t code, uint8_t at_31, uint8_t at_49, uint8_t special)
+/* One of three values by the type of a target area that is a base. */
+static uint8_t by_base_type(uint8_t type, uint8_t airfield, uint8_t port, uint8_t dump)
 {
-    if (code < 0x31)
-        return code == 0x0b ? special : 0;
-    if (code == 0x31)
-        return at_31;
-    if (code < 0x49)
+    switch (type) {
+    case EF_TARGET_AIRFIELD:
+        return airfield;
+    case EF_TARGET_PORT:
+        return port;
+    case EF_TARGET_SUPPLY_DUMP:
+    case EF_TARGET_OIL_AND_SUPPLY_DUMP:
+        return dump;
+    default:
         return 0;
-    if (code == 0x49)
-        return at_49;
-    return code == 0x56 ? special : 0;
+    }
 }
 
-/* 0xbcc04, 38 bytes. Map code: 0x31 -> 0x37, 0x49 -> 0x4b, 0x0b/0x56 -> 0x0c, else 0. */
+/* 0xbcc04, 38 bytes. The kind of part a base needs to be usable. */
 uint8_t map_code_bcc04(uint8_t code)
 {
-    return map_code(code, 0x37, 0x4b, 0x0c);
+    return by_base_type(code, EF_TARGET_RUNWAY, EF_TARGET_QUAY, EF_TARGET_ACCESS_ROAD);
 }
 
-/* 0xbcd78, 38 bytes. Map code: 0x31 -> 0x27, 0x49 -> 0x12, 0x0b/0x56 -> 0x1b, else 0. */
+/* 0xbcd78, 38 bytes. The number of unit types a base keeps count of. */
 uint8_t map_code_bcd78(uint8_t code)
 {
-    return map_code(code, 0x27, 0x12, 0x1b);
+    return by_base_type(code, 39, 18, 27);
 }
 
-/* 0xbce98, 38 bytes. Map code: 0x31 -> 2, 0x49 -> 0x3c, 0x0b/0x56 -> 0x0c, else 0. */
+/* 0xbce98, 38 bytes. The minutes one runway or dock of a base is taken by a
+ * start or landing. */
 uint8_t map_code_bce98(uint8_t code)
 {
-    return map_code(code, 0x02, 0x3c, 0x0c);
+    return by_base_type(code, 2, 60, 12);
 }
 
 /* 0xbcf18, 13 bytes. Byte +0xd is zero. */
@@ -232,9 +236,9 @@ ef_addr32 find_node_by_pair(int16_t first, int16_t second, ef_addr32 head)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        if ((int32_t)first == EF_S32(node + 0x16u) && (int32_t)second == EF_S32(node + 0x1au))
+        if ((int32_t)first == (int32_t)EF_AREA(node)->position.x && (int32_t)second == (int32_t)EF_AREA(node)->position.y)
             return node;
-        node = EF_U32(node + 4u);
+        node = EF_AREA(node)->next;
     }
     return 0;
 }
@@ -255,10 +259,10 @@ ef_addr32 find_node_by_record_a(ef_addr32 record, ef_addr32 head)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        if (EF_U32(node + 0x16u) == EF_BASE(record)->position.x &&
-            EF_U32(node + 0x1au) == EF_BASE(record)->position.y)
+        if (EF_AREA(node)->position.x == EF_BASE(record)->position.x &&
+            EF_AREA(node)->position.y == EF_BASE(record)->position.y)
             return node;
-        node = EF_U32(node + 4u);
+        node = EF_AREA(node)->next;
     }
     return 0;
 }
@@ -269,8 +273,8 @@ ef_addr32 find_node_by_record_b(ef_addr32 head, ef_addr32 record)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        if (EF_BASE(node)->position.x == EF_U32(record + 0x16u) &&
-            EF_BASE(node)->position.y == EF_U32(record + 0x1au))
+        if (EF_BASE(node)->position.x == EF_AREA(record)->position.x &&
+            EF_BASE(node)->position.y == EF_AREA(record)->position.y)
             return node;
         node = EF_BASE(node)->next;
     }

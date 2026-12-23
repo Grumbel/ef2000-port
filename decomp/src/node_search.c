@@ -31,7 +31,7 @@ uint32_t count_typed_nodes_b0b00(uint32_t kind, uint32_t head, uint32_t arg)
     uint32_t count = 0u;
     uint8_t k = (uint8_t)kind;
     while (node != 0u) {
-        if (k <= 1u && EF_BASE(node)->type == EF_BASE_AIRFIELD) {
+        if (k <= 1u && EF_BASE(node)->type == EF_TARGET_AIRFIELD) {
             uint32_t t;
             if ((guest_fn_bc7ec(guest_fn_bfcd8_x(node, arg)) & 0xffffu) != 0u) {
                 t = (uint16_t)EF_BASE(node)->number;
@@ -71,13 +71,13 @@ uint32_t find_paired_node_b49b4(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
     if (node == 0u)
         return 0u;
     while (node != 0u) {
-        if (EF_BASE(node)->type == EF_BASE_AIRFIELD
+        if (EF_BASE(node)->type == EF_TARGET_AIRFIELD
             && (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) != 0u) {
             in = EF_U32(node + inner_off);
             if (in == 0u)
                 return (uint16_t)EF_BASE(node)->number;
             while (in != 0u) {
-                if (EF_BASE(in)->type == EF_BASE_AIRFIELD
+                if (EF_BASE(in)->type == EF_TARGET_AIRFIELD
                     && (uint16_t)group_flag_positive_cc22c(g, EF_BASE(in)->side, list) != 0u)
                     return (uint16_t)EF_BASE(in)->number;
                 in = EF_U32(in + inner_off);
@@ -101,7 +101,7 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
         return 0u;
     if (g == 0u || g == 2u || g == 5u) {
         for (node = EF_U32(a); node != 0u; node = EF_BASE(node)->next) {
-            if (EF_BASE(node)->type != EF_BASE_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
+            if (EF_BASE(node)->type != EF_TARGET_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
                 continue;
             if (EF_BASE(node)->previous == 0u)
                 return node;
@@ -109,7 +109,7 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
                 nxt = EF_BASE(node)->previous;
                 if (nxt == 0u)
                     return 0u;
-                if (EF_BASE(nxt)->side == g && EF_BASE(nxt)->type == EF_BASE_AIRFIELD)
+                if (EF_BASE(nxt)->side == g && EF_BASE(nxt)->type == EF_TARGET_AIRFIELD)
                     return nxt;
                 node = EF_BASE(node)->previous;
             }
@@ -117,7 +117,7 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
         return 0u;
     }
     for (node = EF_U32(b); node != 0u; node = EF_BASE(node)->previous) {
-        if (EF_BASE(node)->type != EF_BASE_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
+        if (EF_BASE(node)->type != EF_TARGET_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
             continue;
         if (EF_BASE(node)->next == 0u)
             return node;
@@ -125,13 +125,13 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
             nxt = EF_BASE(node)->next;
             if (nxt == 0u)
                 return 0u;
-            if (EF_BASE(nxt)->side == g && EF_BASE(nxt)->type == EF_BASE_AIRFIELD)
+            if (EF_BASE(nxt)->side == g && EF_BASE(nxt)->type == EF_TARGET_AIRFIELD)
                 return nxt;
             node = EF_BASE(node)->next;
         }
     }
     for (node = EF_U32(a); node != 0u; node = EF_BASE(node)->next) {
-        if (EF_BASE(node)->type == EF_BASE_AIRFIELD && (uint16_t)group_flag_positive_cc22c(g, EF_BASE(node)->side, list) != 0u)
+        if (EF_BASE(node)->type == EF_TARGET_AIRFIELD && (uint16_t)group_flag_positive_cc22c(g, EF_BASE(node)->side, list) != 0u)
             return node;
     }
     return 0u;
@@ -153,7 +153,7 @@ uint32_t find_node_b4db0(uint32_t head_a, uint32_t head_b, uint32_t kind, uint32
         link = 0u;
     }
     while (node != 0u) {
-        if (EF_BASE(node)->type == EF_BASE_AIRFIELD &&
+        if (EF_BASE(node)->type == EF_TARGET_AIRFIELD &&
             ((uint16_t)group_flag_negative_cc1ac(k, EF_BASE(node)->side, param) & 0xffffu) != 0u)
             return node;
         node = EF_U32(node + link);
@@ -393,24 +393,24 @@ void sort_nodes_by_order_e6848(uint32_t order, uint32_t count, uint32_t head_ptr
     int16_t i;
     int16_t n = (int16_t)count;
     key &= 0xffu;
-    if (EF_U8(cur + 0xbu) == key) {
+    if (EF_AREA(cur)->type == key) {
         do {
-            cur = EF_U32(cur + 4u);
-        } while (EF_U8(cur + 0xbu) == key);
+            cur = EF_AREA(cur)->next;
+        } while (EF_AREA(cur)->type == key);
     }
     for (i = 0; n > 0; ) {
         uint32_t a = cur;
         while (a != 0u) {
-            if (EF_U8(a + 0xbu) == EF_U16(order + (uint32_t)(int32_t)i * 2u) && a != cur) {
+            if (EF_AREA(a)->type == EF_U16(order + (uint32_t)(int32_t)i * 2u) && a != cur) {
                 uint32_t k;
-                for (k = 9u; k <= 0x33u; k++) {
+                for (k = offsetof(ef_campaign_target_area, side); k < offsetof(ef_campaign_target_area, supply_used); k++) {
                     uint8_t t = EF_U8(cur + k);
                     EF_U8(cur + k) = EF_U8(a + k);
                     EF_U8(a + k) = t;
                 }
-                cur = EF_U32(cur + 4u);
+                cur = EF_AREA(cur)->next;
             }
-            a = EF_U32(a + 4u);
+            a = EF_AREA(a)->next;
         }
         i++;
         if (!(i < n))

@@ -35,7 +35,7 @@ ef_addr32 find_child_b4c20(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32_t
 
                 if (child == 0)
                     return 0;
-                if (EF_BASE(child)->type == EF_BASE_AIRFIELD
+                if (EF_BASE(child)->type == EF_TARGET_AIRFIELD
                     && ((uint16_t)group_flag_negative_cc1ac(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
                     return child;
                 parent = EF_BASE(parent)->previous;
@@ -58,7 +58,7 @@ ef_addr32 find_sibling_b4c7c(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32
 
                 if (child == 0)
                     return 0;
-                if (EF_BASE(child)->type == EF_BASE_AIRFIELD
+                if (EF_BASE(child)->type == EF_TARGET_AIRFIELD
                     && ((uint16_t)group_flag_negative_cc1ac(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
                     return child;
                 parent = EF_BASE(parent)->next;
@@ -81,7 +81,7 @@ ef_addr32 find_child_b4cdc(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32_t
 
                 if (child == 0)
                     return 0;
-                if (EF_BASE(child)->type == EF_BASE_AIRFIELD
+                if (EF_BASE(child)->type == EF_TARGET_AIRFIELD
                     && (guest_fn_cc22c(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
                     return child;
                 parent = EF_BASE(parent)->previous;
@@ -104,7 +104,7 @@ ef_addr32 find_sibling_b4d38(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32
 
                 if (child == 0)
                     return 0;
-                if (EF_BASE(child)->type == EF_BASE_AIRFIELD
+                if (EF_BASE(child)->type == EF_TARGET_AIRFIELD
                     && (guest_fn_cc22c(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
                     return child;
                 parent = EF_BASE(parent)->next;

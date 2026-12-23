@@ -17,7 +17,7 @@ uint32_t validate_entry_slots_f8b14(ef_addr32 list, ef_addr32 object,
     uint32_t result;
 
     if ((guest_fn_cc22c(EF_BASE(object)->side, EF_U8(list), group_head) & 0xffffu) == 0u ||
-        EF_BASE(object)->type != EF_BASE_PORT || EF_BASE(object)->unit_count <= 2u)
+        EF_BASE(object)->type != EF_TARGET_PORT || EF_BASE(object)->unit_count <= 2u)
         return 0;
 
     reset_slots_f8938(list);

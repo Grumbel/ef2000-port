@@ -18,23 +18,23 @@ void refresh_node_progress_1e28c(void)
     node = g_campaign_targets.head;
     g_animation_step_due = 1u;
     while (node != 0u) {
-        w = (int16_t)read_plane_cell(0u, (int32_t)EF_U32(node + 0x16u), (int32_t)EF_U32(node + 0x1au));
+        w = (int16_t)read_plane_cell(0u, (int32_t)EF_AREA(node)->position.x, (int32_t)EF_AREA(node)->position.y);
         if (open_entry_cd150((int32_t)w) == 0u)
-            guest_callptr3_x(g_gui_error_hook, 0x00181a18u, EF_U32(node + 0x16u), EF_U32(node + 0x1au));
-        esi = EF_U32(node + 0x2cu);
+            guest_callptr3_x(g_gui_error_hook, 0x00181a18u, EF_AREA(node)->position.x, EF_AREA(node)->position.y);
+        esi = EF_AREA(node)->parts;
         for (i = 0; ; i++, esi += 0x15u) {
-            count = (int32_t)EF_U32(node + 0x28u) >> 16;
+            count = EF_AREA(node)->part_count;
             if (i >= count)
                 break;
-            b = EF_U8(esi);
-            if (b == 0xffu || b == 0xfeu || b == 0x38u || b == 0x37u)
+            b = EF_PART(esi)->kind;
+            if (b == EF_TARGET_DEFENCE_SITE || b == EF_TARGET_RESERVED_SITE || b == EF_TARGET_DISPERSED || b == EF_TARGET_RUNWAY)
                 continue;
             cell = (uint32_t)(int32_t)w;
-            if (point_in_entry_boxes_1e214((int32_t)cell, (int32_t)EF_U32(esi + 5u) >> 16, (int32_t)EF_U32(esi + 9u) >> 16,
-                               (int32_t)EF_U32(esi + 7u) >> 16) == 0u)
+            if (point_in_entry_boxes_1e214((int32_t)cell, EF_PART(esi)->x, EF_PART(esi)->height,
+                               EF_PART(esi)->y) == 0u)
                 continue;
             cur = (int16_t)cursor_table_word();
-            cnt = (int16_t)EF_U8(esi + 5u);
+            cnt = EF_PART(esi)->health;
             if (cnt >= 100)
                 cnt = 100;
             want = (int16_t)(100 - cnt);
@@ -43,7 +43,7 @@ void refresh_node_progress_1e28c(void)
             add_progress_cd2e8((int32_t)(int16_t)(want - cur));
             select_page_layout_9dfc0(w, 0u, 0u, 0u);
         }
-        node = EF_U32(node + 4u);
+        node = EF_AREA(node)->next;
     }
 }
 
@@ -322,20 +322,20 @@ void reroll_list_entries_1e3c4(void)
     ef_addr32 node = g_campaign_targets.head;
 
     while (node != 0) {
-        int16_t cell = (int16_t)read_plane_cell(0, (int32_t)EF_U32(node + 0x16u), (int32_t)EF_U32(node + 0x1au));
+        int16_t cell = (int16_t)read_plane_cell(0, (int32_t)EF_AREA(node)->position.x, (int32_t)EF_AREA(node)->position.y);
         ef_addr32 entry;
         int32_t i;
 
         if ((uint32_t)open_entry_cd150(cell) == 0)
-            guest_report_parser_enum_error(0x00181a44u, EF_U32(node + 0x16u), EF_U32(node + 0x1au));
-        entry = EF_U32(node + 0x2cu);
-        for (i = 0; i < ((int32_t)EF_U32(node + 0x28u) >> 16); i++) {
-            if (point_in_entry_boxes_1e214(cell, (int32_t)EF_U32(entry + 5u) >> 16,
-                               (int32_t)EF_U32(entry + 9u) >> 16, (int32_t)EF_U32(entry + 7u) >> 16) != 0)
-                EF_U8(entry + 5u) = (uint8_t)(100 - (int16_t)cursor_table_word());
+            guest_report_parser_enum_error(0x00181a44u, EF_AREA(node)->position.x, EF_AREA(node)->position.y);
+        entry = EF_AREA(node)->parts;
+        for (i = 0; i < EF_AREA(node)->part_count; i++) {
+            if (point_in_entry_boxes_1e214(cell, EF_PART(entry)->x,
+                               EF_PART(entry)->height, EF_PART(entry)->y) != 0)
+                EF_PART(entry)->health = (uint8_t)(100 - (int16_t)cursor_table_word());
             entry += 0x15u;
         }
-        node = EF_U32(node + 4u);
+        node = EF_AREA(node)->next;
     }
 }
 

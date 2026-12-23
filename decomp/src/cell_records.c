@@ -113,21 +113,21 @@ void refill_object_cell_c09e4(ef_addr32 object, ef_addr32 list)
     int16_t limit;
     int16_t done = 0;
 
-    while (i < EF_S16(object + 0x2au)) {
-        ef_addr32 sub = EF_U32(object + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
-        uint8_t code = EF_U8(sub);
+    while (i < EF_AREA(object)->part_count) {
+        ef_mission_target *sub = EF_AREA_PART(object, i);
+        uint8_t code = sub->kind;
 
-        if (code == 0x35 || code == 0x37)
-            EF_U8(sub + 5u) = 100;
+        if (code == EF_TARGET_CONTROL_TOWER || code == EF_TARGET_RUNWAY)
+            sub->health = 100;
         i++;
     }
-    limit = (int16_t)(0x30 - (int16_t)count_records_at_cell_bfb2c((int16_t)EF_S16(object + 0x16u), (int16_t)EF_S16(object + 0x1au), list));
+    limit = (int16_t)(0x30 - (int16_t)count_records_at_cell_bfb2c((int16_t)EF_AREA(object)->position.x, (int16_t)EF_AREA(object)->position.y, list));
     if (limit < 0)
         limit = 0;
     while (rec != 0 && done < limit) {
-        if (EF_MOBILE(rec)->position.x == EF_U32(object + 0x16u)
-            && EF_MOBILE(rec)->position.y == EF_U32(object + 0x1au)
-            && EF_MOBILE(rec)->side == EF_U8(object + 9u)
+        if (EF_MOBILE(rec)->position.x == EF_AREA(object)->position.x
+            && EF_MOBILE(rec)->position.y == EF_AREA(object)->position.y
+            && EF_MOBILE(rec)->side == EF_AREA(object)->side
             && EF_MOBILE(rec)->status != EF_STATUS_OK) {
             EF_MOBILE(rec)->status = EF_STATUS_OK;
             EF_MOBILE(rec)->health = 100;
@@ -151,7 +151,7 @@ static ef_addr32 move_record_c0b04(ef_addr32 record, ef_addr32 list, ef_addr32 n
 {
     ef_addr32 node = find_node_by_record_a(record, nodes);
 
-    EF_U8(node + 9u) = MOVE_SIDE_BYTE;
+    EF_AREA(node)->side = MOVE_SIDE_BYTE;
     deactivate_records_at_object_c07a0(record, list);
     EF_BASE(record)->side = MOVE_SIDE_BYTE;
     reactivate_records_at_object_c08d4(MOVE_SIDE_BYTE, record, list);
@@ -293,31 +293,31 @@ void recharge_sub_entries_cac4c(ef_addr32 list)
     while (rec != 0) {
         int16_t i = 0;
 
-        while (i < EF_S16(rec + 0x2au)) {
-            ef_addr32 sub = EF_U32(rec + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
+        while (i < EF_AREA(rec)->part_count) {
+            ef_mission_target *sub = EF_AREA_PART(rec, i);
 
-            if (EF_U8(sub + 5u) < 100) {
-                uint8_t code = EF_U8(sub);
+            if (sub->health < 100) {
+                uint8_t code = sub->kind;
                 uint32_t div;
                 uint32_t r;
                 uint32_t v;
 
-                if (code == 0x35 || code == 0x37)
+                if (code == EF_TARGET_CONTROL_TOWER || code == EF_TARGET_RUNWAY)
                     div = 0x23;
-                else if ((uint16_t)record_is_elite(sub) != 0)
+                else if ((uint16_t)record_is_elite(ef_guest_address(sub)) != 0)
                     div = 10;
                 else
                     div = 5;
                 r = (uint16_t)step_generator_a45b3() % div;
-                EF_U8(sub + 5u) = (uint8_t)(EF_U8(sub + 5u) + r);
-                v = EF_U8(EF_U32(rec + 0x2cu) + (uint32_t)(int32_t)i * 0x15u + 5u);
+                sub->health = (uint8_t)(sub->health + r);
+                v = EF_AREA_PART(rec, i)->health;
                 if (v > 100)
                     v = 100;
-                EF_U8(EF_U32(rec + 0x2cu) + (uint32_t)(int32_t)i * 0x15u + 5u) = (uint8_t)v;
+                EF_AREA_PART(rec, i)->health = (uint8_t)v;
             }
             i++;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_AREA(rec)->next;
     }
 }
 
@@ -379,12 +379,12 @@ void clear_indexed_subentry_flags_cb614(ef_addr32 list, ef_addr32 table, uint32_
             int16_t j = 0;
             int16_t k;
             while (node != 0 && j < EF_S16(e + 0x12u)) {
-                node = EF_U32(node + 4u);
+                node = EF_AREA(node)->next;
                 j++;
             }
             k = EF_S16(e + 0x14u);
-            if (k < EF_S16(node + 0x2au) && k >= 0)
-                EF_U8(EF_U32(node + 0x2cu) + (uint32_t)(int32_t)k * 0x15u + 5u) = 0;
+            if (k < EF_AREA(node)->part_count && k >= 0)
+                EF_AREA_PART(node, k)->health = 0;
         }
         i++;
     }

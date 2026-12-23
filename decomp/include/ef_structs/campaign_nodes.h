@@ -7,27 +7,34 @@
 #include "ef_types.h"
 #include "ef_structs/mission_flights.h"
 
+/* A target area: an airfield, port, bridge, town and so on, with the parts
+ * that can be hit (list g_campaign_targets). Read from norway.trg; the
+ * campaign files (SSNAME) hold its side, supply and the health of the parts. */
 typedef struct EF_PACKED ef_campaign_target_area {
-    uint8_t unknown_00[9];
-    uint8_t kind;
-    uint8_t unknown_0a[0x20];
-    uint16_t value;
-    ef_addr32 carriers;
-    uint8_t unknown_30[2];
-    uint16_t status;
+    ef_addr32 previous;
+    ef_addr32 next;                  /* +4 */
+    uint8_t reserved_8;
+    uint8_t side;                    /* +9, that of the territory it is in */
+    uint8_t country;                 /* +0xa, by the map at 0x13474a */
+    uint8_t type;                    /* +0xb, EF_TARGET_... */
+    ef_addr32 name;                  /* +0xc */
+    ef_addr32 shape_name;            /* +0x10, the page with its shapes */
+    uint16_t angle;                  /* +0x14, 0, 90, 180 or 270 */
+    ef_mission_position position;    /* +0x16 */
+    int16_t grid_cell;               /* +0x28, in a grid of 10 by 10 */
+    int16_t part_count;              /* +0x2a */
+    ef_addr32 parts;                 /* +0x2c, array of ef_mission_target */
+    uint8_t mission_count;           /* +0x30, missions planned against it */
+    uint8_t reserved_31;
+    int16_t supply;                  /* +0x32 */
+    int16_t supply_used;             /* +0x34, half the supply at first */
+    uint16_t active;                 /* +0x36, a base can be used */
 } ef_campaign_target_area;
-EF_STATIC_ASSERT(ef_campaign_target_kind_off, offsetof(ef_campaign_target_area, kind) == 9);
-EF_STATIC_ASSERT(ef_campaign_target_value_off, offsetof(ef_campaign_target_area, value) == 0x2a);
-EF_STATIC_ASSERT(ef_campaign_target_carriers_off, offsetof(ef_campaign_target_area, carriers) == 0x2c);
-EF_STATIC_ASSERT(ef_campaign_target_status_off, offsetof(ef_campaign_target_area, status) == 0x32);
-
-typedef struct EF_PACKED ef_campaign_carrier {
-    uint8_t unknown_00[5];
-    uint8_t value;
-    uint8_t unknown_06[15];
-} ef_campaign_carrier;
-EF_STATIC_ASSERT(ef_campaign_carrier_size, sizeof(ef_campaign_carrier) == 21);
-EF_STATIC_ASSERT(ef_campaign_carrier_value_off, offsetof(ef_campaign_carrier, value) == 5);
+EF_STATIC_ASSERT(ef_campaign_target_type_off, offsetof(ef_campaign_target_area, type) == 0xb);
+EF_STATIC_ASSERT(ef_campaign_target_position_off, offsetof(ef_campaign_target_area, position) == 0x16);
+EF_STATIC_ASSERT(ef_campaign_target_parts_off, offsetof(ef_campaign_target_area, parts) == 0x2c);
+EF_STATIC_ASSERT(ef_campaign_target_supply_off, offsetof(ef_campaign_target_area, supply) == 0x32);
+EF_STATIC_ASSERT(ef_campaign_target_size, sizeof(ef_campaign_target_area) == 0x38);
 
 /* The state of a unit, mission or flight. The names are those of the campaign
  * files (table at 0x13336c). */
@@ -96,12 +103,6 @@ EF_STATIC_ASSERT(ef_campaign_mobile_position_off, offsetof(ef_campaign_mobile, p
 EF_STATIC_ASSERT(ef_campaign_mobile_pilot_off, offsetof(ef_campaign_mobile, pilot) == 0x4d);
 EF_STATIC_ASSERT(ef_campaign_mobile_size, sizeof(ef_campaign_mobile) == 0x55);
 
-/* The types of target area that are a base (name table 0x132fb4). */
-enum {
-    EF_BASE_AIRFIELD = 0x31,
-    EF_BASE_PORT = 0x49
-};
-
 /* A take-off or landing slot of a base (TIMESLOT in the campaign files). */
 typedef struct EF_PACKED ef_campaign_slot {
     uint8_t day;
@@ -124,7 +125,7 @@ typedef struct EF_PACKED ef_campaign_base {
     uint8_t reserved_8;
     int16_t number;                  /* +9, index in the list */
     uint8_t side;                    /* +0xb */
-    uint8_t type;                    /* +0xc, EF_BASE_... or another area type */
+    uint8_t type;                    /* +0xc, EF_TARGET_... */
     ef_addr32 name;                  /* +0xd */
     ef_mission_position position;    /* +0x11 */
     int16_t supply;                  /* +0x23, less one for every unit sent out */
@@ -156,7 +157,12 @@ EF_STATIC_ASSERT(ef_campaign_base_ground_types_off, offsetof(ef_campaign_base, g
 EF_STATIC_ASSERT(ef_campaign_base_slots_off, offsetof(ef_campaign_base, slots) == 0x4a);
 EF_STATIC_ASSERT(ef_campaign_base_size, sizeof(ef_campaign_base) == 0x53);
 
-/* The mobile unit or base at guest address ADDRESS, and slot INDEX of the base BASE. */
+/* The target area, mobile unit, pilot or base at guest address ADDRESS, part
+ * INDEX of the target area AREA and slot INDEX of the base BASE. */
+#define EF_AREA(address) ((ef_campaign_target_area *)ef_guest_memory_ptr(address))
+#define EF_AREA_PART(area, index) \
+    ((ef_mission_target *)ef_guest_memory_ptr(EF_AREA(area)->parts) + (index))
+#define EF_PART(address) ((ef_mission_target *)ef_guest_memory_ptr(address))
 #define EF_MOBILE(address) ((ef_campaign_mobile *)ef_guest_memory_ptr(address))
 #define EF_PILOT(address) ((ef_campaign_pilot *)ef_guest_memory_ptr(address))
 #define EF_BASE(address) ((ef_campaign_base *)ef_guest_memory_ptr(address))

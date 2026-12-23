@@ -12,7 +12,6 @@
 #define CAMPAIGN_FILE    0x0018de1cu
 #define MISSION_FILE     0x0018de28u
 
-#define UNIT_KIND 0x31
 #define SIDE_NONE 10
 #define CAMPAIGN_NODE_ORDER_COUNT 24
 
@@ -36,7 +35,7 @@ static void sort_campaign_targets(void)
 {
     sort_nodes_by_order_e6848(GUEST_ADDRESS(g_campaign_node_order),
                               CAMPAIGN_NODE_ORDER_COUNT,
-                              GUEST_ADDRESS(g_campaign_targets.head), UNIT_KIND);
+                              GUEST_ADDRESS(g_campaign_targets.head), EF_TARGET_AIRFIELD);
 }
 
 static void load_campaign_node_files(uint8_t load_profile)
@@ -146,7 +145,7 @@ static void initialize_conflict_nodes(void)
 static void advance_campaign_nodes(void)
 {
     shuffle_words_b0cfc(GUEST_ADDRESS(g_campaign_node_order), CAMPAIGN_NODE_ORDER_COUNT,
-                       UNIT_KIND, 10);
+                       EF_TARGET_AIRFIELD, 10);
     sort_campaign_targets();
     recharge_sub_entries_cac4c(GUEST_ADDRESS(g_campaign_targets.head));
     clear_indexed_subentry_flags_cb614(GUEST_ADDRESS(g_campaign_targets.head),

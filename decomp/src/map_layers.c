@@ -18,33 +18,33 @@ void draw_map_layers_4bf1c(uint32_t a, uint32_t b, uint32_t c)
 	g_map_show_neutral = 1u;
 	g_map_show_russian = 1u;
 	g_map_show_nato = 0u;
-	if (g_target_type == 0x1d)
+	if (g_target_type == EF_TARGET_POLITICAL_INDUSTRIAL)
 		draw_hotspots_447ec(a, b);
-	if (g_target_type == 0x4f)
+	if (g_target_type == EF_TARGET_DAM)
 		draw_hotspots_453f4(a, b);
-	if ((uint16_t)g_target_type == 0u)
+	if ((uint16_t)g_target_type == EF_TARGET_EWR_SITE)
 		draw_node_markers_44aec(a, b);
-	if (g_target_type == 0x13)
+	if (g_target_type == EF_TARGET_CHOKE_POINT)
 		draw_hotspots_4496c(a, b);
-	if (g_target_type == 0x26)
+	if (g_target_type == EF_TARGET_POL_TYPE)
 		draw_hotspots_44de8(a, b);
-	if (g_target_type == 0x49)
+	if (g_target_type == EF_TARGET_PORT)
 		draw_hotspots_45274(a, b);
-	if (g_target_type == 0xf)
+	if (g_target_type == EF_MISSION_AWACS_PATROL)
 		draw_extent_markers_43c84(a, c);
-	if (g_target_type == 0x11)
+	if (g_target_type == EF_MISSION_JSTARS_PATROL)
 		draw_group_markers_43df4(a, c);
-	if (g_target_type == 0x31)
+	if (g_target_type == EF_TARGET_AIRFIELD)
 		draw_group_markers3_441fc(a, b);
-	if (g_target_type == 0x39)
+	if (g_target_type == EF_TARGET_AIR_DEFENSE)
 		draw_map_markers_4357c(a, c);
-	if (g_target_type == 0xe)
+	if (g_target_type == EF_MISSION_SEA_SUPPLY)
 		draw_extent_markers_43834(a, c);
-	if (g_target_type == 0x17)
+	if (g_target_type == EF_MISSION_SEA_KILL)
 		draw_extent_markers_439a4(a, c);
-	if (g_target_type == 0x16)
+	if (g_target_type == EF_MISSION_CARRIER)
 		draw_group_markers4_43b14(a, c);
-	if (g_target_type == 0x10)
+	if (g_target_type == EF_MISSION_REFUELLER_PATROL)
 		draw_group_icons_433fc(a, c);
 	g_map_show_neutral = 0u;
 	g_map_show_nato = 1u;
@@ -78,22 +78,22 @@ void draw_map_nodes_4c3bc(uint32_t a, ef_addr32 list)
 	node = EF_U32(list);
 	if (mode == 0u)
 		return;
-	for (; node != 0u; node = EF_U32(node + 4u)) {
-		if (EF_U8(node + 0xbu) != 0u)
+	for (; node != 0u; node = EF_AREA(node)->next) {
+		if (EF_AREA(node)->type != EF_TARGET_EWR_SITE)
 			continue;
 		code = 0u;
 		if (guest_fn_bc7ec(node) != 0u)
 			continue;
-		if ((uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 9u), a) != 0u && (uint16_t)g_map_show_nato != 0u)
+		if ((uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u)
 			code = 3u;
-		else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), a) != 0u && (uint16_t)g_map_show_russian != 0u)
+		else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u)
 			code = 1u;
-		else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_U8(node + 9u), a) != 0u && (uint16_t)g_map_show_neutral != 0u)
+		else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_neutral != 0u)
 			code = 4u;
 		if (code == 0u)
 			continue;
-		w8 = (int16_t)EF_U16(node + 0x16u);
-		w10 = (int16_t)(0x190u - (uint32_t)EF_U16(node + 0x1au));
+		w8 = (int16_t)EF_AREA(node)->position.x;
+		w10 = (int16_t)(0x190u - (uint32_t)(uint16_t)EF_AREA(node)->position.y);
 		v = (uint16_t)((uint32_t)EF_U16(0x00127b30u) + 0x32u + (uint32_t)((int32_t)w8 * (int32_t)w10));
 		EF_U16(0x00127b30u) = (uint16_t)((uint32_t)EF_U16(0x00127b30u) + 0x32u);
 		if (mode == 2u)

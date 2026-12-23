@@ -58,7 +58,7 @@ ef_addr32 alloc_plane_formation_fbad8(ef_addr32 group, uint32_t variant_arg,
         primary = variant == 0u ? 1 : (int16_t)half_active_entry_count_fab80(alternate_group);
         break;
     default:
-        plane_class = scan_code_class_faa30(EF_U8(group + 11u));
+        plane_class = scan_code_class_faa30(EF_AREA(group)->type);
         EF_U8(result + 1u) = plane_class;
         main_kind = 2u;
         primary = variant == 0u ? 1 : (int16_t)count_group_entries_faafc(group);

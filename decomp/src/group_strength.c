@@ -5,19 +5,9 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_structs/campaign_nodes.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-
-#define GROUP_KIND 0x0bu
-#define GROUP_COUNT 0x2au
-#define GROUP_MEMBERS 0x2cu
-#define MEMBER_SIZE 21u
-#define MEMBER_TYPE 0u
-#define MEMBER_HEALTH 5u
-#define MEMBER_PRESENT 6u
-
-#define KIND_AIRFIELD 0x31u
-#define KIND_SHIPS 0x49u
 
 #define WRECKED 25u       /* health at or below counts as destroyed */
 #define INTACT 100u
@@ -25,11 +15,11 @@
 #define AIRFIELD_SHARE 0x0018eb7cu  /* 0.65 */
 #define SHIPS_SHARE 0x0018eb74u     /* 0.5 */
 
-static int is_member_unit(ef_addr32 member)
+static int is_member_unit(const ef_mission_target *member)
 {
-    uint8_t type = EF_U8(member + MEMBER_TYPE);
+    uint8_t type = member->kind;
 
-    return EF_U8(member + MEMBER_PRESENT) != 0u && type != 0xffu && type != 0xfeu;
+    return member->value != 0u && type != EF_TARGET_DEFENCE_SITE && type != EF_TARGET_RESERVED_SITE;
 }
 
 static double share(int32_t part, int32_t whole)
@@ -43,10 +33,10 @@ static uint32_t generic_knocked_out(ef_addr32 group)
     int32_t wrecked = 0;
     int16_t i;
 
-    for (i = 0; i < EF_S16(group + GROUP_COUNT); ++i) {
-        ef_addr32 member = EF_U32(group + GROUP_MEMBERS) + (int32_t)i * MEMBER_SIZE;
+    for (i = 0; i < EF_AREA(group)->part_count; ++i) {
+        const ef_mission_target *member = EF_AREA_PART(group, i);
         if (is_member_unit(member)) {
-            if (EF_U8(member + MEMBER_HEALTH) <= WRECKED)
+            if (member->health <= WRECKED)
                 ++wrecked;
             ++units;
         }
@@ -65,13 +55,13 @@ static uint32_t airfield_knocked_out(ef_addr32 group)
     int32_t runways = 0;
     int16_t i;
 
-    for (i = 0; i < EF_S16(group + GROUP_COUNT); ++i) {
-        ef_addr32 member = EF_U32(group + GROUP_MEMBERS) + (int32_t)i * MEMBER_SIZE;
-        uint8_t type = EF_U8(member + MEMBER_TYPE);
-        if ((type == 0x37u || type == 0x35u) && EF_U8(member + MEMBER_HEALTH) >= INTACT) {
+    for (i = 0; i < EF_AREA(group)->part_count; ++i) {
+        const ef_mission_target *member = EF_AREA_PART(group, i);
+        uint8_t type = member->kind;
+        if ((type == EF_TARGET_RUNWAY || type == EF_TARGET_CONTROL_TOWER) && member->health >= INTACT) {
             ++runways;
-        } else if (type == 0x36u || type == 0x32u || type == 0x34u || type == 0x33u) {
-            if (EF_U8(member + MEMBER_HEALTH) <= WRECKED)
+        } else if (type == EF_TARGET_APRON || type == EF_TARGET_HAS2 || type == EF_TARGET_HANGAR4 || type == EF_TARGET_HANGAR8) {
+            if (member->health <= WRECKED)
                 ++wrecked;
             ++facilities;
         }
@@ -94,12 +84,12 @@ static uint32_t ships_knocked_out(ef_addr32 group)
     int32_t capital = 0;
     int16_t i;
 
-    for (i = 0; i < EF_S16(group + GROUP_COUNT); ++i) {
-        ef_addr32 member = EF_U32(group + GROUP_MEMBERS) + (int32_t)i * MEMBER_SIZE;
-        uint8_t type = EF_U8(member + MEMBER_TYPE);
-        if ((type == 0x4bu || type == 0x4du) && EF_U8(member + MEMBER_HEALTH) >= INTACT)
+    for (i = 0; i < EF_AREA(group)->part_count; ++i) {
+        const ef_mission_target *member = EF_AREA_PART(group, i);
+        uint8_t type = member->kind;
+        if ((type == EF_TARGET_QUAY || type == EF_TARGET_DOCKSIDE_CRANE) && member->health >= INTACT)
             ++capital;
-        else if (is_member_unit(member) && EF_U8(member + MEMBER_HEALTH) <= WRECKED)
+        else if (is_member_unit(member) && member->health <= WRECKED)
             ++wrecked;
         ++members;
     }
@@ -116,13 +106,21 @@ static uint32_t ships_knocked_out(ef_addr32 group)
  * naval groups have their own rules); 0 for group kinds that cannot be. */
 uint32_t group_knocked_out_bc7ec(ef_addr32 group)
 {
-    switch (EF_U8(group + GROUP_KIND)) {
-    case 0x00: case 0x05: case 0x0b: case 0x13: case 0x1d: case 0x26:
-    case 0x2b: case 0x39: case 0x4f: case 0x56:
+    switch (EF_AREA(group)->type) {
+    case EF_TARGET_EWR_SITE:
+    case EF_TARGET_C4_TYPE:
+    case EF_TARGET_SUPPLY_DUMP:
+    case EF_TARGET_CHOKE_POINT:
+    case EF_TARGET_POLITICAL_INDUSTRIAL:
+    case EF_TARGET_POL_TYPE:
+    case EF_TARGET_POWER_STATION:
+    case EF_TARGET_AIR_DEFENSE:
+    case EF_TARGET_DAM:
+    case EF_TARGET_OIL_AND_SUPPLY_DUMP:
         return generic_knocked_out(group);
-    case KIND_AIRFIELD:
+    case EF_TARGET_AIRFIELD:
         return airfield_knocked_out(group);
-    case KIND_SHIPS:
+    case EF_TARGET_PORT:
         return ships_knocked_out(group);
     default:
         return 0u;

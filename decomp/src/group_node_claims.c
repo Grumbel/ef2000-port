@@ -171,7 +171,7 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
             EF_MOBILE(node)->flights[0] = 0;
             EF_MOBILE(node)->assigned = 1u;
             EF_MOBILE(node)->missions[0] = (int16_t)a;
-            EF_U16(owner + 0x32u) = (uint16_t)(EF_U16(owner + 0x32u) - 1u);
+            EF_AREA(owner)->supply = (int16_t)((uint16_t)EF_AREA(owner)->supply - 1u);
             EF_U16(table + (uint32_t)((int32_t)n * 2)) = EF_MOBILE(node)->number;
             n++;
         }
@@ -186,7 +186,7 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
     EF_MISSION(req)->flight_count = 1u;
     EF_MISSION(req)->has_awacs = 0u;
     EF_MISSION(req)->has_jstars = 0u;
-    EF_MISSION(req)->side = EF_U8(owner + 9u);
+    EF_MISSION(req)->side = EF_AREA(owner)->side;
     EF_MISSION(req)->number = (int16_t)a;
     EF_MISSION(req)->flights = guest_fn_cc6c0_z(0x7cu, 0x0018f4c0u, 0x7cu);
     flight = EF_MISSION_FLIGHT(req, 0);
@@ -194,9 +194,9 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
     flight->count = count;
     flight->role = 3u;
     flight->status = 0u;
-    flight->start.x = EF_U32(owner + 0x16u);
-    flight->start.y = EF_U32(owner + 0x1au);
-    flight->start.height = EF_U32(owner + 0x1eu);
+    flight->start.x = EF_AREA(owner)->position.x;
+    flight->start.y = EF_AREA(owner)->position.y;
+    flight->start.height = EF_AREA(owner)->position.height;
     flight->start.offset_x = EF_S16(key + 0xcu);
     flight->start.offset_y = EF_S16(key + 0xeu);
     flight->start.offset_height = EF_S16(key + 0x10u);
@@ -222,8 +222,8 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
     detail = guest_fn_cc6c0_z(0x19u, 0x0018f52cu, 0x19u);
     EF_MISSION_FLIGHT(req, 0)->waypoints = detail;
     waypoint = ef_guest_memory_ptr(detail);
-    waypoint->x = EF_U32(owner + 0x16u);
-    waypoint->y = EF_U32(owner + 0x1au);
+    waypoint->x = EF_AREA(owner)->position.x;
+    waypoint->y = EF_AREA(owner)->position.y;
     waypoint->offset_x = EF_S16(key + 0xcu);
     waypoint->offset_y = EF_S16(key + 0xeu);
     waypoint->height = 0;
@@ -233,7 +233,7 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
     waypoint->second = EF_S16(0x001379a4u);
     waypoint->speed = 0;
     waypoint->action =
-        ((uint16_t)node_has_negative_flag_cc468(EF_U8(owner + 9u), arg4) != 0u) ? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
+        ((uint16_t)node_has_negative_flag_cc468(EF_AREA(owner)->side, arg4) != 0u) ? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
     guest_fn_bc570_x(req, missions, missions_tail);
     a++;
     if (table != 0u)

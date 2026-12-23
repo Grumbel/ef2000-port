@@ -50,7 +50,7 @@ void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listh
     int16_t i;
     while (node != 0u) {
         if ((uint16_t)group_flag_positive_cc22c(EF_BASE(obj)->side, EF_BASE(node)->side, mask) != 0u && node != obj &&
-            EF_BASE(node)->type == EF_BASE_AIRFIELD) {
+            EF_BASE(node)->type == EF_TARGET_AIRFIELD) {
             double d = int_distance_2d_f83d0((int32_t)EF_BASE(obj)->position.x, (int32_t)EF_BASE(node)->position.x,
                                              (int32_t)EF_BASE(obj)->position.y, (int32_t)EF_BASE(node)->position.y);
             if (d < bestd) {
@@ -191,20 +191,20 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 	type = flight->role;
 	flight->pilots = 0u;
 	if (type == 2u || type == 0xau) {
-		flight->area_kind = EF_U8(src3 + 0xbu);
-		flight->area_name = EF_U32(src3 + 0xcu);
+		flight->area_kind = EF_AREA(src3)->type;
+		flight->area_name = EF_AREA(src3)->name;
 		for (i = 0; i < 18u; i++)
-			EF_U8(ef_guest_address(&flight->area) + i) = EF_U8(src3 + 0x16u + i);
-		kind = fill_matches_bdeec(src3, dst, s0, (uint8_t)EF_U32(src3 + 0xcu));
+			EF_U8(ef_guest_address(&flight->area) + i) = EF_U8(ef_guest_address(&EF_AREA(src3)->position) + i);
+		kind = fill_matches_bdeec(src3, dst, s0, (uint8_t)EF_AREA(src3)->name);
 	} else if (type == 1u) {
-		flight->area_kind = EF_U8(src3 + 0xbu);
+		flight->area_kind = EF_AREA(src3)->type;
 		for (i = 0; i < 18u; i++)
-			EF_U8(ef_guest_address(&flight->area) + i) = EF_U8(src3 + 0x16u + i);
-		flight->area_name = EF_U32(src3 + 0xcu);
+			EF_U8(ef_guest_address(&flight->area) + i) = EF_U8(ef_guest_address(&EF_AREA(src3)->position) + i);
+		flight->area_name = EF_AREA(src3)->name;
 		flight->targets = 0u;
 		flight->attack_route = 0u;
 		flight->target_family = 2u;
-		t = find_target_be438(EF_U32(src3 + 0x16u), EF_U32(src3 + 0x1au), s0);
+		t = find_target_be438(EF_AREA(src3)->position.x, EF_AREA(src3)->position.y, s0);
 		flight->target_mission = EF_MISSION(t)->number;
 		flight->target_flight = 0u;
 		kind = 6u;
@@ -215,7 +215,7 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 	} else {
 		if (type == 5u || type == 0u) {
 			if (src3 != 0u)
-				flight->area_name = EF_U32(src3 + 0xcu);
+				flight->area_name = EF_AREA(src3)->name;
 		} else {
 			flight->area_name = 0u;
 		}
@@ -343,7 +343,7 @@ uint32_t instantiate_list_records_bd2f4(ef_addr32 list, uint32_t arg_b, uint32_t
             list_insert_head(made, dest_head, dest_tail);
             n++;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_AREA(rec)->next;
     }
     return n;
 }

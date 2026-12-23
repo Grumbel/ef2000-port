@@ -85,16 +85,16 @@ ef_addr32 create_site_record_bcf44(ef_addr32 template_record, ef_addr32 units, e
     ef_addr32 site = guest_fn_cc6c0_x((uint32_t)sizeof(ef_campaign_base), TAG_BASE);
     uint32_t k;
 
-    EF_BASE(site)->side = EF_U8(template_record + 9u);
-    EF_BASE(site)->type = EF_U8(template_record + 0xbu);
-    EF_BASE(site)->name = EF_U32(template_record + 0xcu);
-    EF_BASE(site)->supply = EF_U16(template_record + 0x32u);
-    EF_BASE(site)->supply_used = (int16_t)(EF_S16(template_record + 0x32u) / 2);
-    EF_BASE(site)->active = EF_U16(template_record + 0x36u);
+    EF_BASE(site)->side = EF_AREA(template_record)->side;
+    EF_BASE(site)->type = EF_AREA(template_record)->type;
+    EF_BASE(site)->name = EF_AREA(template_record)->name;
+    EF_BASE(site)->supply = EF_AREA(template_record)->supply;
+    EF_BASE(site)->supply_used = (int16_t)(EF_AREA(template_record)->supply / 2);
+    EF_BASE(site)->active = EF_AREA(template_record)->active;
     for (k = 0; k < 18u; k++)
-        EF_U8(ef_guest_address(&EF_BASE(site)->position) + k) = EF_U8(template_record + 0x16u + k);
+        EF_U8(ef_guest_address(&EF_BASE(site)->position) + k) = EF_U8(ef_guest_address(&EF_AREA(template_record)->position) + k);
     memset(&EF_BASE(site)->weight, 0, 8);
-    EF_BASE(site)->reserved_2f = EF_U8(template_record + 0x31u);
+    EF_BASE(site)->reserved_2f = EF_AREA(template_record)->reserved_31;
     EF_BASE(site)->stance = 2;
     EF_BASE(site)->unit_types = map_code_bcd78(EF_BASE(site)->type);
     EF_BASE(site)->ground_types = return_esc_cc8e0();
@@ -114,12 +114,12 @@ ef_addr32 create_site_record_bcf44(ef_addr32 template_record, ef_addr32 units, e
     EF_BASE(site)->slot_count = 0;
     EF_BASE(site)->slots = 0;
     EF_BASE(site)->runways = count_ready_entries_bcda0(template_record);
-    if (EF_BASE(site)->type == EF_BASE_AIRFIELD || EF_BASE(site)->type == EF_BASE_PORT) {
+    if (EF_BASE(site)->type == EF_TARGET_AIRFIELD || EF_BASE(site)->type == EF_TARGET_PORT) {
         if (EF_BASE(site)->runways > 0) {
             int16_t per_slot;
 
             EF_BASE(site)->active = 1;
-            if (EF_BASE(site)->runways > 2 && EF_BASE(site)->type == EF_BASE_AIRFIELD)
+            if (EF_BASE(site)->runways > 2 && EF_BASE(site)->type == EF_TARGET_AIRFIELD)
                 EF_BASE(site)->runways = 2;
             per_slot = (int16_t)((int32_t)map_code_bce98(EF_BASE(site)->type) / EF_BASE(site)->runways);
             EF_BASE(site)->slot_count = (int16_t)((60 / per_slot) << 3);
@@ -243,7 +243,7 @@ int16_t create_site_pair_missions_f9448(int16_t next_id, ef_addr32 site_list,
     ef_addr32 site;
 
     for (owner = EF_U32(site_list); owner != 0; owner = EF_BASE(owner)->next) {
-        if (EF_BASE(owner)->type != EF_BASE_PORT || EF_BASE(owner)->active == 0 ||
+        if (EF_BASE(owner)->type != EF_TARGET_PORT || EF_BASE(owner)->active == 0 ||
             EF_BASE(owner)->unit_count == 0)
             continue;
 
@@ -252,7 +252,7 @@ int16_t create_site_pair_missions_f9448(int16_t next_id, ef_addr32 site_list,
 
             if ((uint16_t)group_flag_positive_cc22c(EF_BASE(owner)->side,
                                                    EF_BASE(site)->side, group) == 0 ||
-                EF_BASE(site)->type != EF_BASE_PORT || EF_BASE(site)->active == 0 ||
+                EF_BASE(site)->type != EF_TARGET_PORT || EF_BASE(site)->active == 0 ||
                 EF_BASE(site)->supply_used == 0 || site == owner)
                 continue;
 

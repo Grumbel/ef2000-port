@@ -145,13 +145,33 @@ static void assign_campaign_groups(void)
 static void translate_campaign_target(void)
 {
     switch (g_target_type) {
-    case 0: case 57: g_target_type = 7; break;
-    case 14: case 23: g_target_type = 9; break;
-    case 15: g_target_type = 5; break;
-    case 16: g_target_type = 19; break;
-    case 17: g_target_type = 18; break;
-    case 19: case 29: case 38: case 73: case 79: g_target_type = 10; break;
-    case 49: g_target_type = 6; break;
+    case EF_TARGET_EWR_SITE:
+    case EF_TARGET_AIR_DEFENSE:
+        g_target_type = EF_MISSION_SEAD;
+        break;
+    case EF_MISSION_SEA_SUPPLY:
+    case EF_MISSION_SEA_KILL:
+        g_target_type = EF_MISSION_NCONV_KILL;
+        break;
+    case EF_MISSION_AWACS_PATROL:
+        g_target_type = EF_MISSION_AWACS_KILL;
+        break;
+    case EF_MISSION_REFUELLER_PATROL:
+        g_target_type = EF_MISSION_REFUELLER_KILL;
+        break;
+    case EF_MISSION_JSTARS_PATROL:
+        g_target_type = EF_MISSION_JSTARS_KILL;
+        break;
+    case EF_TARGET_CHOKE_POINT:
+    case EF_TARGET_POLITICAL_INDUSTRIAL:
+    case EF_TARGET_POL_TYPE:
+    case EF_TARGET_PORT:
+    case EF_TARGET_DAM:
+        g_target_type = EF_MISSION_INTERD;
+        break;
+    case EF_TARGET_AIRFIELD:
+        g_target_type = EF_MISSION_AF_KILL;
+        break;
     }
 }
 

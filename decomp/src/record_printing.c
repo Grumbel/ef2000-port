@@ -56,21 +56,21 @@ void dump_record_b23bc(ef_addr32 rec, int16_t index, uint32_t handle, int16_t fa
         print_to_handle_b1bb0(handle, 0x0018e0ccu, EF_U32(0x00132bbcu + (uint32_t)(int32_t)index * 4u));
     else
         print_to_handle_b1bb0(handle, 0x0018e0d0u, (int32_t)fallback);
-    kind = EF_U8(rec);
-    if (kind == 0xfeu)
+    kind = EF_PART(rec)->kind;
+    if (kind == EF_TARGET_RESERVED_SITE)
         print_to_handle_b1bb0(handle, 0x0018e0d8u);
-    else if (kind == 0xffu)
+    else if (kind == EF_TARGET_DEFENCE_SITE)
         print_to_handle_b1bb0(handle, 0x0018e0f4u);
     else
         print_to_handle_b1bb0(handle, 0x0018e108u, EF_U32(0x00132fb4u + kind * 4u));
     print_to_handle_b1bb0(handle, 0x0018e114u);
-    extra = EF_U32(rec + 1u);
+    extra = EF_PART(rec)->name;
     if (extra != 0)
         print_to_handle_b1bb0(handle, 0x0018dee0u, extra);
     print_to_handle_b1bb0(handle, 0x0018e118u);
-    print_to_handle_b1bb0(handle, 0x0018e11cu, (int32_t)EF_S16(rec + 7u), (int32_t)EF_S16(rec + 9u),
-                          (int32_t)EF_S16(rec + 0xbu), (int32_t)EF_S16(rec + 0xdu),
-                          (int32_t)EF_S16(rec + 0xfu), (int32_t)EF_S16(rec + 0x11u));
+    print_to_handle_b1bb0(handle, 0x0018e11cu, (int32_t)EF_PART(rec)->x, (int32_t)EF_PART(rec)->y,
+                          (int32_t)EF_PART(rec)->height, (int32_t)EF_PART(rec)->reserved_d,
+                          (int32_t)EF_PART(rec)->reserved_f, (int32_t)(int16_t)EF_PART(rec)->heading);
 }
 
 /* 0xb2504, 89 bytes. Print a movement record with its kind name. */
@@ -113,24 +113,24 @@ void dump_group_b2f48(ef_addr32 group, uint32_t handle)
     int16_t i;
     int16_t differs = 0;
 
-    for (i = 0; i < EF_S16(group + 0x2au); i++) {
-        if (EF_U8(EF_U32(group + 0x2cu) + (uint32_t)((int32_t)i * 0x15) + 5u) != 0x64)
+    for (i = 0; i < EF_AREA(group)->part_count; i++) {
+        if (EF_AREA_PART(group, i)->health != 0x64)
             differs = 1;
     }
     if (differs != 0) {
-        print_to_handle_b1bb0(handle, 0x0018e490u, EF_U32(group + 0xcu),
-                              EF_U32(0x00132f5cu + (uint32_t)EF_U8(group + 9u) * 4u),
-                              (int32_t)EF_S16(group + 0x32u), (int32_t)EF_S16(group + 0x2au),
-                              (int32_t)EF_S16(group + 0x2au));
-        for (i = 0; i < EF_S16(group + 0x2au); i++)
+        print_to_handle_b1bb0(handle, 0x0018e490u, EF_AREA(group)->name,
+                              EF_U32(0x00132f5cu + (uint32_t)EF_AREA(group)->side * 4u),
+                              (int32_t)EF_AREA(group)->supply, (int32_t)EF_AREA(group)->part_count,
+                              (int32_t)EF_AREA(group)->part_count);
+        for (i = 0; i < EF_AREA(group)->part_count; i++)
             print_to_handle_b1bb0(handle, 0x0018e4b0u,
-                                  (uint32_t)EF_U8(EF_U32(group + 0x2cu) + (uint32_t)((int32_t)i * 0x15) + 5u));
+                                  (uint32_t)EF_AREA_PART(group, i)->health);
         print_to_handle_b1bb0(handle, 0x0018e060u);
     } else {
-        print_to_handle_b1bb0(handle, 0x0018e4b8u, EF_U32(group + 0xcu),
-                              EF_U32(0x00132f5cu + (uint32_t)EF_U8(group + 9u) * 4u),
-                              (int32_t)EF_S16(group + 0x32u), (int32_t)EF_S16(group + 0x2au),
-                              (int32_t)EF_S16(group + 0x2au));
+        print_to_handle_b1bb0(handle, 0x0018e4b8u, EF_AREA(group)->name,
+                              EF_U32(0x00132f5cu + (uint32_t)EF_AREA(group)->side * 4u),
+                              (int32_t)EF_AREA(group)->supply, (int32_t)EF_AREA(group)->part_count,
+                              (int32_t)EF_AREA(group)->part_count);
     }
 }
 
@@ -142,7 +142,7 @@ void dump_group_list_b3038(ef_addr32 list_head, uint32_t handle, uint32_t title)
 
     print_to_handle_b1bb0(handle, 0x0018e4dcu, title);
     print_to_handle_b1bb0(handle, 0x0018e4e4u, (int32_t)count);
-    for (node = EF_U32(list_head); node != 0; node = EF_U32(node + 4u))
+    for (node = EF_U32(list_head); node != 0; node = EF_AREA(node)->next)
         dump_group_b2f48(node, handle);
 }
 

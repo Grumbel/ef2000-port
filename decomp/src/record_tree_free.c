@@ -63,14 +63,14 @@ void free_node_list_b18b8(ef_addr32 head, ef_addr32 other)
     ef_addr32 node = EF_U32(head);
 
     while (node != 0) {
-        ef_addr32 next = EF_U32(node + 4u);
+        ef_addr32 next = EF_AREA(node)->next;
 
-        if (EF_U32(node + 0xcu) != 0)
-            guest_fn_cc768(EF_U32(node + 0xcu));
-        if (EF_U32(node + 0x10u) != 0)
-            guest_fn_cc768(EF_U32(node + 0x10u));
-        if (EF_U32(node + 0x2cu) != 0)
-            guest_fn_cc768(EF_U32(node + 0x2cu));
+        if (EF_AREA(node)->name != 0)
+            guest_fn_cc768(EF_AREA(node)->name);
+        if (EF_AREA(node)->shape_name != 0)
+            guest_fn_cc768(EF_AREA(node)->shape_name);
+        if (EF_AREA(node)->parts != 0)
+            guest_fn_cc768(EF_AREA(node)->parts);
         guest_fn_cc768(node);
         node = next;
     }

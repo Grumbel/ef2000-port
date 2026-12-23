@@ -12,21 +12,21 @@ static void draw_hotspots_common(ef_addr32 head, ef_addr32 holder, uint32_t code
 {
     ef_addr32 node;
 
-    for (node = EF_U32(holder); node != 0; node = EF_U32(node + 4u)) {
+    for (node = EF_U32(holder); node != 0; node = EF_AREA(node)->next) {
         uint8_t found = 0;
         ef_addr32 pos = 0;
         int32_t x;
         int32_t y;
 
-        if (EF_U8(node + 0xbu) != code)
+        if (EF_AREA(node)->type != code)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0, EF_U8(node + 9u), head) != 0 && (uint16_t)g_map_show_nato != 0) {
+        if ((uint16_t)group_flag_positive_cc22c(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_nato != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1 - 2u + 2u));
             found = 1;
-        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(node + 9u), head) != 0 && (uint16_t)g_map_show_russian != 0) {
+        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_russian != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2 - 2u + 2u));
             found = 1;
-        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 9u), head) != 0 && (uint16_t)g_map_show_neutral != 0) {
+        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_neutral != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3 - 2u + 2u));
             found = 1;
         }
@@ -36,54 +36,54 @@ static void draw_hotspots_common(ef_addr32 head, ef_addr32 holder, uint32_t code
         }
         if (found == 0)
             continue;
-        y = (int16_t)(0x190 - EF_S16(node + 0x1au) - 0xa);
-        x = (int16_t)(EF_S16(node + 0x16u) - 0xa);
+        y = (int16_t)(0x190 - (int16_t)EF_AREA(node)->position.y - 0xa);
+        x = (int16_t)((int16_t)EF_AREA(node)->position.x - 0xa);
         guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
         if (g_map_marker_labels_shown != 0)
-            guest_fn_440f4_x(EF_U8(node + 9u), x, y, 0x14u, 0x1au, 0x280u);
+            guest_fn_440f4_x(EF_AREA(node)->side, x, y, 0x14u, 0x1au, 0x280u);
     }
 }
 
 /* 0x447ec, 382 bytes. Draw the hotspot markers for list type 0x1d. */
 void draw_hotspots_447ec(ef_addr32 head, ef_addr32 holder)
 {
-    draw_hotspots_common(head, holder, 0x1d, 0x00134418u, 0x00134406u, 0x0013440fu);
+    draw_hotspots_common(head, holder, EF_TARGET_POLITICAL_INDUSTRIAL, 0x00134418u, 0x00134406u, 0x0013440fu);
 }
 
 /* 0x4496c, 382 bytes. Draw the hotspot markers for list type 0x13. */
 void draw_hotspots_4496c(ef_addr32 head, ef_addr32 holder)
 {
-    draw_hotspots_common(head, holder, 0x13, 0x0013442au, 0x00134421u, 0x00134433u);
+    draw_hotspots_common(head, holder, EF_TARGET_CHOKE_POINT, 0x0013442au, 0x00134421u, 0x00134433u);
 }
 
 /* 0x44c68, 382 bytes. Draw the hotspot markers for list type 0x2b. */
 void draw_hotspots_44c68(ef_addr32 head, ef_addr32 holder)
 {
-    draw_hotspots_common(head, holder, 0x2b, 0x00134460u, 0x00134457u, 0x00134469u);
+    draw_hotspots_common(head, holder, EF_TARGET_POWER_STATION, 0x00134460u, 0x00134457u, 0x00134469u);
 }
 
 /* 0x44de8, 382 bytes. Draw the hotspot markers for list type 0x26. */
 void draw_hotspots_44de8(ef_addr32 head, ef_addr32 holder)
 {
-    draw_hotspots_common(head, holder, 0x26, 0x0013447bu, 0x00134472u, 0x00134484u);
+    draw_hotspots_common(head, holder, EF_TARGET_POL_TYPE, 0x0013447bu, 0x00134472u, 0x00134484u);
 }
 
 /* 0x450f4, 382 bytes. Draw the hotspot markers for list type 0x5. */
 void draw_hotspots_450f4(ef_addr32 head, ef_addr32 holder)
 {
-    draw_hotspots_common(head, holder, 0x5, 0x001344a8u, 0x0013449fu, 0x001344b1u);
+    draw_hotspots_common(head, holder, EF_TARGET_C4_TYPE, 0x001344a8u, 0x0013449fu, 0x001344b1u);
 }
 
 /* 0x45274, 382 bytes. Draw the hotspot markers for list type 0x49. */
 void draw_hotspots_45274(ef_addr32 head, ef_addr32 holder)
 {
-    draw_hotspots_common(head, holder, 0x49, 0x001344c3u, 0x001344bau, 0x001344ccu);
+    draw_hotspots_common(head, holder, EF_TARGET_PORT, 0x001344c3u, 0x001344bau, 0x001344ccu);
 }
 
 /* 0x453f4, 382 bytes. Draw the hotspot markers for list type 0x4f. */
 void draw_hotspots_453f4(ef_addr32 head, ef_addr32 holder)
 {
-    draw_hotspots_common(head, holder, 0x4f, 0x001344deu, 0x001344d5u, 0x001344e7u);
+    draw_hotspots_common(head, holder, EF_TARGET_DAM, 0x001344deu, 0x001344d5u, 0x001344e7u);
 }
 
 /* Like draw_hotspots_common, but the type byte is at +0xa, the group index at +0xb and the marker is placed from the extent record behind +0x13 (word +8 = x, word +0xc = y). */

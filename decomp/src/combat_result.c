@@ -51,9 +51,6 @@
 
 /* Static objects of the campaign, linked through +4. */
 #define STATIC_LIST     EF_U32(0x00137988u)
-#define STATIC_NEXT     0x04u
-#define STATIC_X        0x16u /* int32 */
-#define STATIC_Z        0x1au
 
 /* Scene nodes (0x8ffe8): ground units and the like. */
 #define NODE_SIDE_STRENGTH 0x32u /* word, campaign */
@@ -292,14 +289,14 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 
 	if (g_frontend_connection_mode == MODE_CAMPAIGN) {
 		for (node = g_campaign_targets.head; found == 0 && node != 0u;) {
-			if (EF_S32(node + STATIC_X) == x && EF_S32(node + STATIC_Z) == z) {
+			if ((int32_t)EF_AREA(node)->position.x == x && (int32_t)EF_AREA(node)->position.y == z) {
 				found = 1;
 				if (RESULT_CAPACITY != 0)
 					EF_U16(result_at((int32_t)g_combat_result_count) + RESULT_TARGET_PART) =
 						(uint16_t)find_entry_at_cursor_11014(node);
 			} else {
 				index++;
-				node = EF_U32(node + STATIC_NEXT);
+				node = EF_AREA(node)->next;
 			}
 		}
 		if (found == 0)

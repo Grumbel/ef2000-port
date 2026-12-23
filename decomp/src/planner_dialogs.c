@@ -30,14 +30,14 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 	float r, num, den, xf, yf, cx, cy;
 
 	while (node != 0u) {
-		if ((uint16_t)EF_U8(node + 0xbu) == (uint16_t)g_target_type &&
-		    ((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), a) != 0u ||
-		     (uint16_t)group_flag_zero_cc1ec(0u, EF_U8(node + 9u), a) != 0u)) {
+		if ((uint16_t)EF_AREA(node)->type == (uint16_t)g_target_type &&
+		    ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, a) != 0u ||
+		     (uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, a) != 0u)) {
 			num = 6.0f;
 			memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), 4);
 			r = (float)((double)num / (double)den);
-			xw = EF_U16(node + 0x16u);
-			yw = (uint16_t)(0x190u - EF_U16(node + 0x1au));
+			xw = (uint16_t)EF_AREA(node)->position.x;
+			yw = (uint16_t)(0x190u - (uint16_t)EF_AREA(node)->position.y);
 			cx = (float)(int16_t)xw;
 			cy = (float)(int16_t)yw;
 			xf = (float)g_gui_cursor_x;
@@ -46,7 +46,7 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 			    (double)cy + (double)r > (double)yf && (double)cy - (double)r < (double)yf) {
 				g_planner_map_changed = 1u;
 				g_assignment_selected_record = node;
-				g_route_side = (uint8_t)(((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), a) == 0u) + 1u);
+				g_route_side = (uint8_t)(((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, a) == 0u) + 1u);
 				g_picked_x = xw;
 				g_assignment_target_record = 0u;
 				g_picked_y = yw;
@@ -58,7 +58,7 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 				return;
 			}
 		}
-		node = EF_U32(node + 4u);
+		node = EF_AREA(node)->next;
 	}
 }
 
@@ -72,13 +72,13 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 	uint32_t d;
 
 	while (node != 0u) {
-		if (EF_U8(node + 0xbu) == 0x31u && EF_U16(node + 0x36u) != 0u &&
-		    (uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 9u), a) != 0u) {
+		if (EF_AREA(node)->type == EF_TARGET_AIRFIELD && EF_AREA(node)->active != 0u &&
+		    (uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, a) != 0u) {
 			num = 6.0f;
 			memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), 4);
 			r = (float)((double)num / (double)den);
-			xw = EF_U16(node + 0x16u);
-			yw = (uint16_t)(0x190u - EF_U16(node + 0x1au));
+			xw = (uint16_t)EF_AREA(node)->position.x;
+			yw = (uint16_t)(0x190u - (uint16_t)EF_AREA(node)->position.y);
 			cx = (float)(int16_t)xw;
 			cy = (float)(int16_t)yw;
 			xf = (float)g_gui_cursor_x;
@@ -103,13 +103,13 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 				g_assignment_entry_count = (uint8_t)d;
 				if (d > 0x10u)
 					g_assignment_entry_count = 0x10u;
-				g_planner_airbase_page = (int16_t)guest_lookup_value(EF_U32(g_planner_airbase_node + 0x10u));
+				g_planner_airbase_page = (int16_t)guest_lookup_value(EF_AREA(g_planner_airbase_node)->shape_name);
 				reset_tactical_slots();
 				refresh_button_dialog_4f8a8();
 				return;
 			}
 		}
-		node = EF_U32(node + 4u);
+		node = EF_AREA(node)->next;
 	}
 }
 
@@ -139,9 +139,9 @@ void fill_dialog_labels_4cff4(void)
         return;
     }
     w = find_widget_checked_a78bc(root, 0x00184cf8u);
-    show_widget_a7588(w, EF_U32(node + 0xcu));
+    show_widget_a7588(w, EF_AREA(node)->name);
     w = find_widget_checked_a78bc(root, 0x00184d00u);
-    (void)guest_sprintf_a4342(b, 0x00184c94u, (uint32_t)EF_U8(node + 0x30u));
+    (void)guest_sprintf_a4342(b, 0x00184c94u, (uint32_t)EF_AREA(node)->mission_count);
     show_widget_a7588(w, b);
     copy_string_9d749(b, (uint16_t)guest_fn_bc7ec(node) != 0u ? 0x00132335u : 0x00132326u);
     w = find_widget_checked_a78bc(root, 0x00184d0cu);
@@ -156,10 +156,10 @@ void draw_count_icon_4d24c(uint32_t x, uint32_t y, uint32_t rec, uint32_t count)
     int16_t cx;
     if (mode != 2u && mode != 1u)
         return;
-    if (EF_U16(rec + 0x36u) == 0u)
+    if (EF_AREA(rec)->active == 0u)
         return;
     while (node != 0u) {
-        if (EF_BASE(node)->position.x == EF_U32(rec + 0x16u) && EF_BASE(node)->position.y == EF_U32(rec + 0x1au))
+        if (EF_BASE(node)->position.x == EF_AREA(rec)->position.x && EF_BASE(node)->position.y == EF_AREA(rec)->position.y)
             count = (uint32_t)EF_U8(EF_BASE(node)->units) - (uint32_t)EF_U8(EF_BASE(node)->units_used);
         node = EF_BASE(node)->next;
     }
@@ -197,7 +197,7 @@ void fill_selection_dialog_4db60(void)
     obj = g_assignment_selected_record;
     if (obj != 0u) {
         int32_t i = (int32_t)(int16_t)slot;
-        guest_bind_dialog_widget(w, EF_U32(0x0013315cu + EF_U8(EF_U32(obj + 0x2cu) + (uint32_t)(i * 21)) * 4u));
+        guest_bind_dialog_widget(w, EF_U32(0x0013315cu + EF_AREA_PART(obj, i)->kind * 4u));
         return;
     }
     switch ((uint8_t)(g_planner_target_kind - 1u)) {
@@ -425,13 +425,13 @@ void refresh_button_dialog_4f8a8(void)
     (void)guest_sprintf_a4342(b, 0x00184c94u, (uint32_t)g_assignment_entry_count);
     show_widget_a7588(w, b);
     w = find_widget_checked_a78bc(root, 0x00184e60u);
-    show_widget_a7588(w, EF_U32(g_planner_airbase_node + 0xcu));
+    show_widget_a7588(w, EF_AREA(g_planner_airbase_node)->name);
     EF_U8(0x001a5533u) = 0u;
-    for (i = 0; i < (int16_t)EF_U16(g_planner_airbase_node + 0x2au); i++) {
+    for (i = 0; i < EF_AREA(g_planner_airbase_node)->part_count; i++) {
         uint32_t v;
         rec = g_planner_airbase_node;
-        v = EF_U8(EF_U32(rec + 0x2cu) + (uint32_t)((int32_t)i * 0x15));
-        if (v == 0xffu || v == 0xfeu)
+        v = EF_AREA_PART(rec, i)->kind;
+        if (v == EF_TARGET_DEFENCE_SITE || v == EF_TARGET_RESERVED_SITE)
             continue;
         if (guest_strcmp(0x00184e68u, EF_U32(0x0013315cu + v * 4u)) == 0u)
             EF_U8(0x001a5533u) = (uint8_t)i;

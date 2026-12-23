@@ -213,9 +213,9 @@ void adjust_list_e6818(ef_addr32 head)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        int16_t amount = (int16_t)((int32_t)EF_U16(node + 0x2au) - 1);
-        EF_U32(node + 0x2cu) = call_e67a0(EF_U32(node + 0x2cu), 0, amount, 1);
-        node = EF_U32(node + 4u);
+        int16_t amount = (int16_t)(EF_AREA(node)->part_count - 1);
+        EF_AREA(node)->parts = call_e67a0(EF_AREA(node)->parts, 0, amount, 1);
+        node = EF_AREA(node)->next;
     }
 }
 

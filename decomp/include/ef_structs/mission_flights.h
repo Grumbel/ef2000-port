@@ -99,20 +99,139 @@ typedef struct EF_PACKED ef_mission_position {
 
 EF_STATIC_ASSERT(mission_position_size, sizeof(ef_mission_position) == 18);
 
-/* One target of a strike flight, 21 bytes; every aircraft has its own. */
+/* The kinds of target areas and of their parts, named after the table at
+ * 0x132fb4. The last two are no targets but free places in an area where
+ * an air defence unit can stand; ports and dams do not use the reserved
+ * ones. */
+enum {
+    EF_TARGET_EWR_SITE = 0x0,
+    EF_TARGET_GLOBES = 0x1,
+    EF_TARGET_DISHES = 0x2,
+    EF_TARGET_DIRECTIONAL_RADAR = 0x3,
+    EF_TARGET_CONTROL_BUILDING = 0x4,
+    EF_TARGET_C4_TYPE = 0x5,
+    EF_TARGET_HQ_BUILDING = 0x6,
+    EF_TARGET_COMMAND_VEHICLE = 0x7,
+    EF_TARGET_COMMAND_BUNKER = 0x8,
+    EF_TARGET_COMMS_BUILDING = 0x9,
+    EF_TARGET_GLOBE_ARRAY = 0xa,
+    EF_TARGET_SUPPLY_DUMP = 0xb,
+    EF_TARGET_ACCESS_ROAD = 0xc,
+    EF_TARGET_HARDENED_WAREHOUSE = 0xd,
+    EF_TARGET_CAMOUFLAGED_WAREHOUSE = 0xe,
+    EF_TARGET_SMALL_WAREHOUSE = 0xf,
+    EF_TARGET_LARGE_WAREHOUSE = 0x10,
+    EF_TARGET_MUNITIONS_BUILDING = 0x11,
+    EF_TARGET_STACKED_CONTAINERS = 0x12,
+    EF_TARGET_CHOKE_POINT = 0x13,
+    EF_TARGET_ROAD_RAIL_BRIDGE = 0x14,
+    EF_TARGET_ROAD_BRIDGE = 0x15,
+    EF_TARGET_RAIL_BRIDGE = 0x16,
+    EF_TARGET_ROAD_TUNNEL = 0x17,
+    EF_TARGET_RAIL_TUNNEL = 0x18,
+    EF_TARGET_BRIDGING_VEHICLES = 0x19,
+    EF_TARGET_ROAD_JUNCTION = 0x1a,
+    EF_TARGET_RAIL_CROSSING = 0x1b,
+    EF_TARGET_SHELTERED_TERMINUS = 0x1c,
+    EF_TARGET_POLITICAL_INDUSTRIAL = 0x1d,
+    EF_TARGET_TILE_ROOF_BUILDING = 0x1e,
+    EF_TARGET_MULTI_STOREY_OFFICES = 0x1f,
+    EF_TARGET_SMALL_FACTORY = 0x20,
+    EF_TARGET_LARGE_FACTORY = 0x21,
+    EF_TARGET_POWER_STATION_TOWERS = 0x22,
+    EF_TARGET_FACTORY_CHIMNEYS = 0x23,
+    EF_TARGET_TOWN_BUILDING = 0x24,
+    EF_TARGET_CITY_BUILDING = 0x25,
+    EF_TARGET_POL_TYPE = 0x26,
+    EF_TARGET_OIL_REFINERY = 0x27,
+    EF_TARGET_OIL_CONTAINERS = 0x28,
+    EF_TARGET_PUMPING_STATION = 0x29,
+    EF_TARGET_OILRIGS = 0x2a,
+    EF_TARGET_POWER_STATION = 0x2b,
+    EF_TARGET_CYLINDRICAL_VESSELS = 0x2c,
+    EF_TARGET_CONNECTING_PIPE = 0x2d,
+    EF_TARGET_NUCLEAR_POWER_BUILDING = 0x2e,
+    EF_TARGET_COOLING_TOWER = 0x2f,
+    EF_TARGET_MINERAL_BURN_BUILDING = 0x30,
+    EF_TARGET_AIRFIELD = 0x31,
+    EF_TARGET_HAS2 = 0x32,
+    EF_TARGET_HANGAR8 = 0x33,
+    EF_TARGET_HANGAR4 = 0x34,
+    EF_TARGET_CONTROL_TOWER = 0x35,
+    EF_TARGET_APRON = 0x36,
+    EF_TARGET_RUNWAY = 0x37,
+    EF_TARGET_DISPERSED = 0x38,
+    EF_TARGET_AIR_DEFENSE = 0x39,
+    EF_TARGET_SA_6 = 0x3a,
+    EF_TARGET_SA_11 = 0x3b,
+    EF_TARGET_PATRIOT = 0x3c,
+    EF_TARGET_RAPIER = 0x3d,
+    EF_TARGET_MARCONI_S723 = 0x3e,
+    EF_TARGET_MARCONI_S373 = 0x3f,
+    EF_TARGET_M_163_VULCAN = 0x40,
+    EF_TARGET_ZSU_23_4_SHILKA = 0x41,
+    EF_TARGET_T80 = 0x42,
+    EF_TARGET_BRIDGING_VEHICLE = 0x43,
+    EF_TARGET_ARTILLERY_UNIT = 0x44,
+    EF_TARGET_GROUND_FORCE = 0x45,
+    EF_TARGET_TROOPS = 0x46,
+    EF_TARGET_ECM_FORCE = 0x47,
+    EF_TARGET_MOBILE_BRIDGE = 0x48,
+    EF_TARGET_PORT = 0x49,
+    EF_TARGET_FORTIFIED_MARINER = 0x4a,
+    EF_TARGET_QUAY = 0x4b,
+    EF_TARGET_POL_PLATFORM = 0x4c,
+    EF_TARGET_DOCKSIDE_CRANE = 0x4d,
+    EF_TARGET_DRY_DOCK = 0x4e,
+    EF_TARGET_DAM = 0x4f,
+    EF_TARGET_DAM_SLUICE_CONTROL = 0x50,
+    EF_TARGET_DAM_GENERATION_PLANT = 0x51,
+    EF_TARGET_TENT = 0x52,
+    EF_TARGET_POLITICAL_BUILDING = 0x53,
+    EF_TARGET_HOSPITAL = 0x54,
+    EF_TARGET_CHURCH = 0x55,
+    EF_TARGET_OIL_AND_SUPPLY_DUMP = 0x56,
+    EF_TARGET_TRIPLE_A = 0x57,
+    EF_TARGET_SAM_SITE = 0x58,
+    EF_TARGET_SUPPLY_UNIT = 0x59,
+    EF_TARGET_TRUCK = 0x5a,
+    EF_TARGET_BMP_1 = 0x5b,
+    EF_TARGET_CHALLENGER = 0x5c,
+    EF_TARGET_D_30 = 0x5d,
+    EF_TARGET_M198 = 0x5e,
+    EF_TARGET_MLRS = 0x5f,
+    EF_TARGET_M110 = 0x60,
+    EF_TARGET_M1973 = 0x61,
+    EF_TARGET_RM70 = 0x62,
+    EF_TARGET_ROLAND = 0x63,
+    EF_TARGET_WARRIOR = 0x64,
+    EF_TARGET_AWACS_TYPE = 0x65,
+    EF_TARGET_JSTARS_TYPE = 0x66,
+    EF_TARGET_REFUELLER_TYPE = 0x67,
+    EF_TARGET_AA_TYPE = 0x68,
+    EF_TARGET_NAVY_GROUP = 0x69,
+    EF_TARGET_RESERVED_SITE = 0xfe,
+    EF_TARGET_DEFENCE_SITE = 0xff
+};
+
+/* A part of a target area, 21 bytes. A strike flight keeps copies of them
+ * as its targets, one for every aircraft. */
 typedef struct EF_PACKED ef_mission_target {
-    uint8_t kind;                    /* name table 0x132fb4 */
+    uint8_t kind;                    /* EF_TARGET_... */
     ef_addr32 name;                  /* +1, string or 0 */
-    uint8_t reserved_5[2];
+    uint8_t health;                  /* +5, percent */
+    uint8_t value;                   /* +6, by its kind, 0 if it is no target */
     int16_t x;                       /* +7, offset within the target area */
     int16_t y;
     int16_t height;
     int16_t reserved_d;
     int16_t reserved_f;
     uint16_t heading;                /* +0x11, degrees */
-    uint8_t reserved_13[2];
+    uint8_t reserved_13;
+    uint8_t uses;                    /* +0x14, flights planned against it */
 } ef_mission_target;
 
+EF_STATIC_ASSERT(mission_target_health_off, offsetof(ef_mission_target, health) == 5);
 EF_STATIC_ASSERT(mission_target_x_off, offsetof(ef_mission_target, x) == 7);
 EF_STATIC_ASSERT(mission_target_heading_off, offsetof(ef_mission_target, heading) == 0x11);
 EF_STATIC_ASSERT(mission_target_size, sizeof(ef_mission_target) == 21);

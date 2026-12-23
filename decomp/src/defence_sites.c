@@ -13,12 +13,6 @@
 #define CREW_NAME            0x0018dca8u  /* "biggles" */
 #define CREW_ALLOC_FAILED    0x0018dcb0u  /* "Unable to alloc pilot" */
 
-#define SOURCE_NEXT          0x04u   /* pointer */
-#define SOURCE_SIDE          0x09u   /* byte; 0 and 2 western, 1, 3 and 4 eastern */
-#define SOURCE_VARIANT       0x0bu   /* byte */
-#define SOURCE_POSITION      0x16u   /* 18 bytes */
-#define POSITION_SIZE        18u
-
 
 enum { SIDE_WEST_A = 0, SIDE_EAST_A = 1, SIDE_WEST_B = 2, SIDE_EAST_B = 3, SIDE_EAST_C = 4 };
 
@@ -76,8 +70,8 @@ static void init_crew(ef_addr32 site, ef_addr32 source)
 	fill_bytes_b3fb0(ef_guest_address(EF_PILOT(EF_MOBILE(site)->pilot)->reserved_5), 0, 4);
 	EF_MOBILE(site)->weapon_load = 0;
 	EF_MOBILE(site)->reserved_53 = 0;
-	for (i = 0; i < POSITION_SIZE; i++)
-		EF_U8(ef_guest_address(&EF_MOBILE(site)->position) + i) = EF_U8(source + SOURCE_POSITION + i);
+	for (i = 0; i < sizeof(ef_mission_position); i++)
+		EF_U8(ef_guest_address(&EF_MOBILE(site)->position) + i) = EF_U8(ef_guest_address(&EF_AREA(source)->position) + i);
 	EF_PILOT(EF_MOBILE(site)->pilot)->missions = 0;
 }
 
@@ -93,7 +87,7 @@ static ef_addr32 create_site(ef_addr32 source, uint16_t index)
 	EF_MOBILE(site)->assigned = 0;
 	EF_MOBILE(site)->kind = EF_MISSION_KIND_GROUND;
 	EF_MOBILE(site)->status = EF_STATUS_OK;
-	EF_MOBILE(site)->side = EF_U8(source + SOURCE_SIDE);
+	EF_MOBILE(site)->side = EF_AREA(source)->side;
 	fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(site)->missions), 0xff, 4);
 	fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(site)->flights), 0xff, 4);
 	fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(site)->positions), 0xff, 4);
@@ -125,17 +119,17 @@ void create_defence_sites_afc5c(ef_addr32 head, ef_addr32 tail, ef_addr32 source
 
 	if (tail != 0u)
 		index = (uint16_t)(EF_MOBILE(EF_U32(tail))->number + 1u);
-	for (source = EF_U32(sources); source != 0u; source = EF_U32(source + SOURCE_NEXT)) {
+	for (source = EF_U32(sources); source != 0u; source = EF_AREA(source)->next) {
 		entries = (int16_t)count_open_entries_cc840(source);
 		if (entries == 0)
 			continue;
-		variants = (int16_t)pick_variant_cc894(EF_U8(source + SOURCE_VARIANT));
+		variants = (int16_t)pick_variant_cc894(EF_AREA(source)->type);
 		for (entry = 0; entry < entries; entry++) {
 			roll = (uint16_t)((uint16_t)step_generator_a45b3() % 10u);
 			for (variant = 0; variant < variants; variant++) {
 				site = create_site(source, index++);
 				if ((uint16_t)step_generator_a45b3() % 2u != 0u)
-					choose_system(site, EF_U8(source + SOURCE_SIDE), roll);
+					choose_system(site, EF_AREA(source)->side, roll);
 				list_insert_head(site, head, tail);
 			}
 		}

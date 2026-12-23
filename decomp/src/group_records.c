@@ -315,10 +315,10 @@ uint32_t find_entry_at_cursor_11014(ef_addr32 obj)
         orient = record_flag_bits56((int16_t)EF_U16(0x001f8ec2u));
         win = script_cursor_data_cd29c();
     }
-    for (i = 0; i < (int16_t)EF_U16(obj + 0x2au); i++) {
-        uint32_t e = EF_U32(obj + 0x2cu) + (uint32_t)(int32_t)i * 0x15u;
-        uint32_t px = EF_U16(e + 7u);
-        uint32_t py = EF_U16(e + 9u);
+    for (i = 0; i < EF_AREA(obj)->part_count; i++) {
+        ef_mission_target *e = EF_AREA_PART(obj, i);
+        uint32_t px = (uint16_t)e->x;
+        uint32_t py = (uint16_t)e->y;
         if (g_flight_world_active != 0u && g_hit_on_mapped_object == 0u) {
             transform_runtime_word_pair(orient, (uint32_t)(uintptr_t)&px, (uint32_t)(uintptr_t)&py);
             if ((int16_t)px > (int16_t)EF_U16(win) && (int16_t)px < (int16_t)EF_U16(win + 6u)

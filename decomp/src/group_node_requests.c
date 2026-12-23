@@ -107,13 +107,13 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 	cur = EF_U32(list);
 	table = find_node_by_byte_b(kind, ctx);
 	while (cur != 0) {
-		if ((uint16_t)group_flag_negative_cc1ac(kind, EF_U8(cur + 9u), ctx) != 0 &&
+		if ((uint16_t)group_flag_negative_cc1ac(kind, EF_AREA(cur)->side, ctx) != 0 &&
 		    (uint16_t)record_pending_becf8(cur) != 0 && table != 0) {
 			int32_t i = 0;
 
 			for (;;) {
 				uint32_t tp = EF_U32(table + 0x18u) +
-				              (uint32_t)((int32_t)(int16_t)scan_code_to_function_key_beb20(EF_U8(cur + 0xbu)) * 2);
+				              (uint32_t)((int32_t)(int16_t)scan_code_to_function_key_beb20(EF_AREA(cur)->type) * 2);
 				uint32_t esi;
 				uint32_t ebp;
 				int32_t i16;
@@ -122,14 +122,14 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 					break;
 				esi = guest_fn_fbad8_x(cur, kind, a2, 0, 0);
 				i16 = (int32_t)(int16_t)value;
-				ebp = find_contact_bdd64(esi, a0, a1, EF_U32(cur + 0x16u), EF_U32(cur + 0x1au),
+				ebp = find_contact_bdd64(esi, a0, a1, EF_AREA(cur)->position.x, EF_AREA(cur)->position.y,
 				                       (int16_t)i16, a4, ctx, a2);
 				if (ebp != 0 &&
 				    (uint16_t)find_node_matching_cc51c(EF_BASE(ebp)->side, ctx, EF_U8(esi + 1u)) != 0) {
 					int32_t n;
 					int32_t pick;
 
-					EF_U8(cur + 0x30u) = (uint8_t)(EF_U8(cur + 0x30u) + 1);
+					EF_AREA(cur)->mission_count = (uint8_t)(EF_AREA(cur)->mission_count + 1);
 					n = EF_BASE(ebp)->slot_count;
 					pick = (int32_t)(uint16_t)step_generator_a45b3() % (n - 1);
 					value = create_request_mission_be59c(esi, cur, 0, ebp, (uint32_t)i16, 0, 1, a2, a3, a5, a4, a0, a1,
@@ -139,7 +139,7 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 				i++;
 			}
 		}
-		cur = EF_U32(cur + 4u);
+		cur = EF_AREA(cur)->next;
 	}
 	return value;
 }
@@ -157,7 +157,7 @@ uint16_t process_pending_nodes_bf81c(uint16_t acc, ef_addr32 list, uint32_t p3, 
 
     node = EF_U32(list);
     while (node != 0u) {
-        if (EF_BASE(node)->type == EF_BASE_AIRFIELD && EF_BASE(node)->active == 1 &&
+        if (EF_BASE(node)->type == EF_TARGET_AIRFIELD && EF_BASE(node)->active == 1 &&
             EF_BASE(node)->unit_count > 4) {
             uint16_t ok = 1;
 
@@ -198,7 +198,7 @@ uint16_t scan_nodes_bfa58(uint16_t value, ef_addr32 head, uint32_t arg_b, uint32
     uint32_t node = EF_U32(head);
 
     while (node != 0u) {
-        if (EF_BASE(node)->type == EF_BASE_AIRFIELD && EF_BASE(node)->active == 1 &&
+        if (EF_BASE(node)->type == EF_TARGET_AIRFIELD && EF_BASE(node)->active == 1 &&
             EF_BASE(node)->unit_count > 4u) {
             int32_t hi = (int32_t)(int16_t)value;
             uint32_t rec = create_slot_record_fc0ec(EF_BASE(node)->side, 1u);

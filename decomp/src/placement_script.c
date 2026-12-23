@@ -50,10 +50,10 @@ void load_placement_list_3c790(uint32_t ax)
 	int16_t i;
 	uint16_t mode, w1, w2, w3;
 
-	cnt = (int32_t)EF_U32(rec + 0x28u) >> 16;
+	cnt = EF_AREA(rec)->part_count;
 	base = guest_fn_cc6c0_x((uint32_t)(cnt * 21), 0x001836e0u);
 	EF_U32(0x001a2e84u) = base;
-	for (i = 0; (int16_t)i < (int16_t)EF_U16(g_placement_record + 0x2au); i++) {
+	for (i = 0; (int16_t)i < EF_AREA(g_placement_record)->part_count; i++) {
 		if (ascii_stricmp_9d524(0x001836f4u, p) != 0u)
 			guest_callptr3_x(g_gui_error_hook, 0x001836fcu, g_placement_shape_name, (uint32_t)((int32_t)i + 1));
 		while (EF_U16(p) != 0u)
@@ -63,33 +63,33 @@ void load_placement_list_3c790(uint32_t ax)
 		p0 = p;
 		p1 = p0 + 2u;
 		dest = base + (uint32_t)((int32_t)i * 21);
-		EF_U8(dest) = EF_U8(p0);
+		EF_PART(dest)->kind = EF_U8(p0);
 		mode = g_placement_angle;
 		w1 = EF_U16(p1);
 		w2 = EF_U16(p1 + 2u);
 		w3 = EF_U16(p1 + 4u);
 		if (mode == 0x5au) {
-			EF_U16(dest + 9u) = (uint16_t)(0u - (uint32_t)w1);
-			EF_U16(dest + 0xbu) = w2;
-			EF_U16(dest + 7u) = w3;
+			EF_PART(dest)->y = (uint16_t)(0u - (uint32_t)w1);
+			EF_PART(dest)->height = w2;
+			EF_PART(dest)->x = w3;
 		} else if (mode == 0xb4u) {
-			EF_U16(dest + 7u) = (uint16_t)(0u - (uint32_t)w1);
-			EF_U16(dest + 0xbu) = w2;
-			EF_U16(dest + 9u) = (uint16_t)(0u - (uint32_t)w3);
+			EF_PART(dest)->x = (uint16_t)(0u - (uint32_t)w1);
+			EF_PART(dest)->height = w2;
+			EF_PART(dest)->y = (uint16_t)(0u - (uint32_t)w3);
 		} else if (mode == 0x10eu) {
-			EF_U16(dest + 9u) = w1;
-			EF_U16(dest + 0xbu) = w2;
-			EF_U16(dest + 7u) = (uint16_t)(0u - (uint32_t)w3);
+			EF_PART(dest)->y = w1;
+			EF_PART(dest)->height = w2;
+			EF_PART(dest)->x = (uint16_t)(0u - (uint32_t)w3);
 		} else {
-			EF_U16(dest + 7u) = w1;
-			EF_U16(dest + 0xbu) = w2;
-			EF_U16(dest + 9u) = w3;
+			EF_PART(dest)->x = w1;
+			EF_PART(dest)->height = w2;
+			EF_PART(dest)->y = w3;
 		}
 		p = p1 + 6u;
-		EF_U16(dest + 0x11u) = (uint16_t)(g_placement_angle + EF_U16(p));
+		EF_PART(dest)->heading = (uint16_t)(g_placement_angle + EF_U16(p));
 		p += 2u;
-		if ((int32_t)(int16_t)EF_U16(dest + 0x11u) >= 0x168)
-			EF_U16(dest + 0x11u) = (uint16_t)(EF_U16(dest + 0x11u) - 0x168u);
+		if ((int32_t)(int16_t)EF_PART(dest)->heading >= 0x168)
+			EF_PART(dest)->heading = (uint16_t)(EF_PART(dest)->heading - 0x168u);
 	}
 }
 
@@ -170,20 +170,20 @@ void load_placement_script_3cb2c(ef_addr32 text)
 		return;
 	do {
 		cur = parse_table_line_3c994(cur);
-		rec = guest_fn_cc6c0_x(0x38u, 0x001837c8u);
+		rec = guest_fn_cc6c0_x((uint32_t)sizeof(ef_campaign_target_area), 0x001837c8u);
 		g_placement_record = rec;
 		list_insert_head(rec, 0x001a2e98u, 0x001a2e94u);
-		EF_U32(rec + 0xcu) = alloc_checked_cc744(EF_U32(0x001a2e88u));
-		EF_U32(rec + 0x10u) = alloc_checked_cc744(g_placement_shape_name);
-		EF_U32(rec + 0x16u) = (uint32_t)parse_int(EF_U32(0x001a2e8cu));
-		EF_U32(rec + 0x1au) = 0u;
+		EF_AREA(rec)->name = alloc_checked_cc744(EF_U32(0x001a2e88u));
+		EF_AREA(rec)->shape_name = alloc_checked_cc744(g_placement_shape_name);
+		EF_AREA(rec)->position.x = (uint32_t)parse_int(EF_U32(0x001a2e8cu));
+		EF_AREA(rec)->position.y = 0u;
 		v = (uint32_t)parse_int(EF_U32(0x001a2e90u));
 		rec = g_placement_record;
-		EF_U16(rec + 0x22u) = 0u;
-		EF_U16(rec + 0x24u) = 0u;
-		EF_U16(rec + 0x26u) = 0u;
-		EF_U32(rec + 0x1eu) = v;
-		EF_U16(rec + 0x14u) = g_placement_angle;
+		EF_AREA(rec)->position.offset_x = 0u;
+		EF_AREA(rec)->position.offset_y = 0u;
+		EF_AREA(rec)->position.offset_height = 0u;
+		EF_AREA(rec)->position.height = v;
+		EF_AREA(rec)->angle = g_placement_angle;
 		copy_table_entry_to_record(g_placement_page);
 		load_placement_list_3c790((uint32_t)g_placement_page);
 		EF_U32(g_placement_record + 0x2cu) = EF_U32(0x001a2e84u);
@@ -333,8 +333,8 @@ void copy_table_entry_to_record(int16_t index)
 {
     ef_addr32 entry = guest_table_entry_3c730(0x001836c4u, (int32_t)index);
     ef_addr32 target = g_placement_record;
-    EF_U8(target + 0x0bu) = EF_U8(entry);
-    EF_U16(target + 0x2au) = EF_U16(entry + 2u);
+    EF_AREA(target)->type = EF_U8(entry);
+    EF_AREA(target)->part_count = EF_U16(entry + 2u);
 }
 
 /* 0x3cd24, 26 bytes. When 0x3ccec returns a nonzero object run 0x3cc94 and

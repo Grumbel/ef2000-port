@@ -248,9 +248,6 @@ void fill_mission_brief_9ea0(void)
 
 /* Mission overview state shared with the target window. */
 
-#define STATIC_NAME 0x10u
-#define STATIC_X 0x16u
-#define STATIC_Z 0x1au
 
 
 #define WINDOW_OPEN 0x04u /* dialog byte +0x3b */
@@ -301,16 +298,16 @@ static void open_target_window(ef_addr32 group)
 		g_briefing_target_window_open = 0;
 
 	found = 0;
-	for (node = g_campaign_targets.head; node != 0u; node = EF_U32(node + 4u)) {
+	for (node = g_campaign_targets.head; node != 0u; node = EF_AREA(node)->next) {
 		flight = picked_flight(group);
-		if (EF_U32(node + STATIC_X) == flight->area.x &&
-		    EF_U32(node + STATIC_Z) == flight->area.y) {
+		if (EF_AREA(node)->position.x == flight->area.x &&
+		    EF_AREA(node)->position.y == flight->area.y) {
 			found = 1;
 			break;
 		}
 	}
 	if (found) {
-		g_route_target_slot = (uint16_t)load_page(EF_U32(node + STATIC_NAME));
+		g_route_target_slot = (uint16_t)load_page(EF_AREA(node)->shape_name);
 		g_target_window_text = 0;
 		run_page_text_9e508((int16_t)(uint16_t)g_route_target_slot, 5u);
 		g_campaign_target_refresh_mode = 1u;

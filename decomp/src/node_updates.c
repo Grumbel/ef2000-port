@@ -45,13 +45,13 @@ void copy_matching_fields_cabe8(ef_addr32 list_a, ef_addr32 list_b)
     while (source != 0) {
         /* The original never reloads the target list, so only the first source node can match. */
         while (target != 0) {
-            if (EF_BASE(source)->position.x == EF_U32(target + 0x16u) && EF_BASE(source)->position.y == EF_U32(target + 0x1au)) {
-                EF_U16(target + 0x32u) = (uint16_t)EF_BASE(source)->supply;
-                if ((int16_t)EF_U16(target + 0x32u) < 0x3e8)
-                    EF_U16(target + 0x32u) = (uint16_t)(EF_U16(target + 0x32u) + 0x3e8u);
-                EF_U16(target + 0x34u) = (uint16_t)EF_BASE(source)->supply_used;
+            if (EF_BASE(source)->position.x == EF_AREA(target)->position.x && EF_BASE(source)->position.y == EF_AREA(target)->position.y) {
+                EF_AREA(target)->supply = EF_BASE(source)->supply;
+                if (EF_AREA(target)->supply < 1000)
+                    EF_AREA(target)->supply = (int16_t)(EF_AREA(target)->supply + 1000);
+                EF_AREA(target)->supply_used = EF_BASE(source)->supply_used;
             }
-            target = EF_U32(target + 4u);
+            target = EF_AREA(target)->next;
         }
         source = EF_BASE(source)->next;
     }
@@ -83,10 +83,10 @@ void lookup_tiles_cbc54(ef_addr32 grid, ef_addr32 list)
     ef_addr32 node = EF_U32(list);
 
     while (node != 0) {
-        int32_t row = (0x190 - (int32_t)EF_U32(node + 0x1au)) / 10;
-        int32_t column = (int32_t)EF_U32(node + 0x16u) / 10;
+        int32_t row = (0x190 - (int32_t)EF_AREA(node)->position.y) / 10;
+        int32_t column = (int32_t)EF_AREA(node)->position.x / 10;
 
-        EF_U8(node + 9u) = EF_U8(grid + (uint32_t)(int32_t)(int16_t)(uint16_t)(column + row * 0x28));
-        node = EF_U32(node + 4u);
+        EF_AREA(node)->side = EF_U8(grid + (uint32_t)(int32_t)(int16_t)(uint16_t)(column + row * 0x28));
+        node = EF_AREA(node)->next;
     }
 }

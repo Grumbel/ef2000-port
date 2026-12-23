@@ -20,8 +20,8 @@
 #define LABEL_TARGET_NAME     0x001813b4u
 #define ERR_TARGET_NAME       0x001813bcu
 #define ERR_TARGET_LOOKUP     0x001813f0u
-#define LABEL_CARRIER_VALUES  0x00181428u
-#define LABEL_ALL_CARRIERS    0x0018142cu
+#define LABEL_PART_HEALTH  0x00181428u
+#define LABEL_ALL_PARTS    0x0018142cu
 #define ERR_MOBILE_RECORD     0x00181430u
 #define ERR_SIDE_RECORD       0x00181454u
 #define ERR_SIDE_FIRST        0x00181480u
@@ -59,7 +59,7 @@ static void read_target_area(ef_addr32 areas)
 {
     ef_addr32 name, address;
     ef_campaign_target_area *area;
-    int16_t carrier_count;
+    int16_t part_count;
     int16_t i;
 
     read_label(LABEL_TARGET_NAME, ERR_TARGET_NAME);
@@ -69,23 +69,21 @@ static void read_target_area(ef_addr32 areas)
         guest_callptr3_x(g_gui_error_hook, ERR_TARGET_LOOKUP, name, g_parser_error_context);
     free_checked(name);
 
-    area = (ef_campaign_target_area *)ef_guest_memory_ptr(address);
-    area->kind = (uint8_t)read_parser_enum();
-    area->status = (uint16_t)read_parser_integer();
-    carrier_count = (int16_t)read_parser_integer();
-    area->value = (uint16_t)read_parser_integer();
+    area = EF_AREA(address);
+    area->side = (uint8_t)read_parser_enum();
+    area->supply = (int16_t)read_parser_integer();
+    part_count = (int16_t)read_parser_integer();
+    area->part_count = (int16_t)read_parser_integer();
     read_parser_token();
-    if (current_token_matches(LABEL_CARRIER_VALUES)) {
+    if (current_token_matches(LABEL_PART_HEALTH)) {
         read_parser_line();
-        for (i = 0; i < carrier_count; ++i) {
+        for (i = 0; i < part_count; ++i) {
             uint8_t value = (uint8_t)read_parser_integer();
-            ef_campaign_carrier *entries = (ef_campaign_carrier *)ef_guest_memory_ptr(area->carriers);
-            entries[i].value = value;
+            EF_AREA_PART(address, i)->health = value;
         }
-    } else if (current_token_matches(LABEL_ALL_CARRIERS)) {
-        for (i = 0; i < carrier_count; ++i) {
-            ef_campaign_carrier *entries = (ef_campaign_carrier *)ef_guest_memory_ptr(area->carriers);
-            entries[i].value = 100;
+    } else if (current_token_matches(LABEL_ALL_PARTS)) {
+        for (i = 0; i < part_count; ++i) {
+            EF_AREA_PART(address, i)->health = 100;
         }
     }
 }
@@ -234,14 +232,14 @@ ef_addr32 find_unique_node_ffb4(ef_addr32 name, ef_addr32 head)
     ef_addr32 node;
     int16_t matches = 0;
 
-    for (node = EF_U32(head); node != 0; node = EF_U32(node + 4u)) {
-        if ((uint32_t)guest_strcmp(name, EF_U32(node + 0xcu)) == 0)
+    for (node = EF_U32(head); node != 0; node = EF_AREA(node)->next) {
+        if ((uint32_t)guest_strcmp(name, EF_AREA(node)->name) == 0)
             matches++;
     }
     if (matches != 1)
         guest_report_parser_enum_error(0x00181220u, name, (uint32_t)(int32_t)matches);
-    for (node = EF_U32(head); node != 0; node = EF_U32(node + 4u)) {
-        if ((uint32_t)guest_strcmp(name, EF_U32(node + 0xcu)) == 0)
+    for (node = EF_U32(head); node != 0; node = EF_AREA(node)->next) {
+        if ((uint32_t)guest_strcmp(name, EF_AREA(node)->name) == 0)
             return node;
     }
     return 0;

@@ -354,14 +354,14 @@ uint32_t read_record_eefc(ef_addr32 record)
     guest_fn_e810();
     guest_fn_e89c();
     guest_fn_e89c();
-    EF_U8(record) = (uint8_t)read_parser_enum_106_names();
-    EF_U32(record + 1u) = duplicate_parser_token();
-    EF_U16(record + 7u) = (uint16_t)read_parser_integer();
-    EF_U16(record + 9u) = (uint16_t)read_parser_integer();
-    EF_U16(record + 0xbu) = (uint16_t)read_parser_integer();
-    EF_U16(record + 0xdu) = (uint16_t)read_parser_integer();
-    EF_U16(record + 0xfu) = (uint16_t)read_parser_integer();
-    EF_U16(record + 0x11u) = (uint16_t)read_parser_integer();
+    EF_PART(record)->kind = (uint8_t)read_parser_enum_106_names();
+    EF_PART(record)->name = duplicate_parser_token();
+    EF_PART(record)->x = (uint16_t)read_parser_integer();
+    EF_PART(record)->y = (uint16_t)read_parser_integer();
+    EF_PART(record)->height = (uint16_t)read_parser_integer();
+    EF_PART(record)->reserved_d = (uint16_t)read_parser_integer();
+    EF_PART(record)->reserved_f = (uint16_t)read_parser_integer();
+    EF_PART(record)->heading = (uint16_t)read_parser_integer();
     return 1;
 }
 

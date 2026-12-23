@@ -19,10 +19,6 @@
 #define NODE_STATE       0x2eu  /* byte */
 #define NODE_DONE        2
 
-/* Nodes found by their word +0x13 (find_node_by_word_cb5f8). */
-#define FOUND_SIDE       0x0eu  /* byte */
-#define ENTRY_SIDE       0x09u  /* byte of a list_nth entry, kind 3 */
-
 /* Link records, 0x36 bytes each. */
 #define RECORD_SIZE      0x36
 #define RECORD_KIND      0x10u  /* word */
@@ -94,19 +90,19 @@ void mark_side_nodes_cb800(ef_addr32 nodes, ef_addr32 targets, ef_addr32 entries
 				ef_addr32 source = find_node_by_word_cb5f8((uint16_t)record_word(record, RECORD_SOURCE), targets);
 
 				if (source != 0)
-					same_side = EF_U8(source + FOUND_SIDE) == EF_U8(node + NODE_SIDE);
+					same_side = EF_MOBILE(source)->side == EF_U8(node + NODE_SIDE);
 			} else if (kind == KIND_ENTRY) {
 				ef_addr32 entry = list_nth(entries, (uint32_t)(int32_t)record_word(record, RECORD_ENTRY));
 
-				same_side = EF_U8(entry + ENTRY_SIDE) == EF_U8(node + NODE_SIDE);
+				same_side = EF_AREA(entry)->side == EF_U8(node + NODE_SIDE);
 			}
 			if (target == 0 || !same_side)
 				continue;
 			EF_U8(node + NODE_STATE) = NODE_DONE;
-			other = EF_U8(target + FOUND_SIDE);
+			other = EF_MOBILE(target)->side;
 			if (side_marks_side(EF_U8(node + NODE_SIDE), other)) {
 				EF_U8(EF_U32(node + NODE_SIDE_FLAG) + other) = SIDE_FLAGGED;
-				EF_U8(EF_U32(node + NODE_SIDE_VALUE) + EF_U8(target + FOUND_SIDE)) = SIDE_VALUE;
+				EF_U8(EF_U32(node + NODE_SIDE_VALUE) + EF_MOBILE(target)->side) = SIDE_VALUE;
 			}
 		}
 	}

@@ -125,14 +125,14 @@ uint32_t spawn_event_record_befb8(uint32_t head, uint32_t tail, uint32_t targets
 		waypoint->y = (uint32_t)(int32_t)py;
 		node = find_node_by_pair(px, py, targets);
 		if (node != 0u) {
-			int16_t i = (int16_t)(EF_U16(node + 0x2au) - 1u);
+			int16_t i = (int16_t)(EF_AREA(node)->part_count - 1);
 
 			while (i >= 0 && searching != 0u) {
-				uint32_t entry = EF_U32(node + 0x2cu) + (uint32_t)((int32_t)i * 0x15);
+				ef_mission_target *entry = EF_AREA_PART(node, i);
 
-				if (EF_U8(entry) == 0xffu) {
-					waypoint->offset_x = EF_S16(entry + 7u);
-					waypoint->offset_y = EF_S16(entry + 9u);
+				if (entry->kind == EF_TARGET_DEFENCE_SITE) {
+					waypoint->offset_x = entry->x;
+					waypoint->offset_y = entry->y;
 					searching = 0u;
 				}
 				i--;

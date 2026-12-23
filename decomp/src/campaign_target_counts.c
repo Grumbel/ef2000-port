@@ -17,14 +17,14 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
     uint32_t index;
 
     guest_fn_b3fb0(0x0040cfd8u, 0u, 6u);
-    for (node = g_campaign_targets.head; node != 0u; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xbu) != 0x31u)
+    for (node = g_campaign_targets.head; node != 0u; node = EF_AREA(node)->next) {
+        if (EF_AREA(node)->type != EF_TARGET_AIRFIELD)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 9u), 0x00137980u))
+        if ((uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, 0x00137980u))
             EF_U16(0x0040cfd8u)++;
-        else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), 0x00137980u))
+        else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, 0x00137980u))
             EF_U16(0x0040cfdcu)++;
-        else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_U8(node + 9u), 0x00137980u))
+        else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, 0x00137980u))
             EF_U16(0x0040cfdau)++;
     }
     selector = EF_U16(request + 0x10u);
@@ -42,11 +42,11 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
 
             do {
                 n++;
-                walk = EF_U32(walk + 4u);
+                walk = EF_AREA(walk)->next;
             } while (n < EF_S16(request + 0x12u));
         }
-        flag = EF_U8(walk + 9u);
-        result = (result & 0xffff0000u) | EF_U8(walk + 0xbu);
+        flag = EF_AREA(walk)->side;
+        result = (result & 0xffff0000u) | EF_AREA(walk)->type;
     } else {
         return result;
     }
@@ -88,25 +88,25 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
         d = (int16_t)(uint16_t)(13 - v);
     } while (d == 7 || d == 10 || d == 8);
     rec = list_nth(list, (uint32_t)d);
-    EF_U8(rec + 9u) = 1;
-    claim_map_cells_cb3c4((int32_t)EF_U32(rec + 0x16u), (int32_t)EF_U32(rec + 0x1au), EF_U8(rec + 9u), 0x00134d8au, 0x00137980u);
+    EF_AREA(rec)->side = 1;
+    claim_map_cells_cb3c4((int32_t)EF_AREA(rec)->position.x, (int32_t)EF_AREA(rec)->position.y, EF_AREA(rec)->side, 0x00134d8au, 0x00137980u);
     lookup_tiles_cbc54(0x00134d8au, 0x00137988u);
     node = EF_U32(list);
     while (node != 0u) {
-        uint32_t type = EF_U8(node + 0xbu);
+        uint32_t type = EF_AREA(node)->type;
 
-        if (type == 0x31u || type == 0x49u) {
+        if (type == EF_TARGET_AIRFIELD || type == EF_TARGET_PORT) {
             for (c = EF_U32(ptr); c != 0u; c = EF_MOBILE(c)->next) {
-                if (EF_MOBILE(c)->position.x == EF_U32(node + 0x16u) && EF_MOBILE(c)->position.y == EF_U32(node + 0x1au)) {
-                    if ((uint16_t)group_flag_negative_cc1ac(EF_MOBILE(c)->side, EF_U8(node + 9u), head) != 0u &&
+                if (EF_MOBILE(c)->position.x == EF_AREA(node)->position.x && EF_MOBILE(c)->position.y == EF_AREA(node)->position.y) {
+                    if ((uint16_t)group_flag_negative_cc1ac(EF_MOBILE(c)->side, EF_AREA(node)->side, head) != 0u &&
                         EF_MOBILE(c)->status == EF_STATUS_OK)
                         EF_MOBILE(c)->status = EF_STATUS_RESERVED;
                 }
             }
             count = 0;
             for (c = EF_U32(ptr); c != 0u; c = EF_MOBILE(c)->next) {
-                if (EF_MOBILE(c)->position.x == EF_U32(node + 0x16u) && EF_MOBILE(c)->position.y == EF_U32(node + 0x1au)) {
-                    if ((uint16_t)group_flag_positive_cc22c(EF_MOBILE(c)->side, EF_U8(node + 9u), head) != 0u) {
+                if (EF_MOBILE(c)->position.x == EF_AREA(node)->position.x && EF_MOBILE(c)->position.y == EF_AREA(node)->position.y) {
+                    if ((uint16_t)group_flag_positive_cc22c(EF_MOBILE(c)->side, EF_AREA(node)->side, head) != 0u) {
                         if ((int16_t)count < 0x31) {
                             count++;
                             EF_MOBILE(c)->status = EF_STATUS_OK;
@@ -117,7 +117,7 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
                 }
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_AREA(node)->next;
     }
 }
 
@@ -130,49 +130,49 @@ void init_ground_nodes(ef_addr32 head, ef_addr32 table_a, ef_addr32 table_b)
 {
     ef_addr32 node;
 
-    for (node = EF_U32(head); node != 0u; node = EF_U32(node + 4u)) {
+    for (node = EF_U32(head); node != 0u; node = EF_AREA(node)->next) {
         int32_t cell;
         int16_t count;
         int16_t i;
 
         if (g_campaign_conflict != 0u || g_campaign_load_mode != 0u) {
-            uint32_t first = EF_U32(node + 0x1eu);
-            uint32_t second = EF_U32(node + 0x1au);
+            uint32_t first = EF_AREA(node)->position.height;
+            uint32_t second = EF_AREA(node)->position.y;
             uint8_t type;
 
-            EF_U32(node + 0x1au) = first;
-            type = EF_U8(node + 0xbu);
-            EF_U32(node + 0x1eu) = second;
-            if (type == 0x31u || type == 0x49u || type == 0x0bu || type == 0x56u) {
+            EF_AREA(node)->position.y = first;
+            type = EF_AREA(node)->type;
+            EF_AREA(node)->position.height = second;
+            if (type == EF_TARGET_AIRFIELD || type == EF_TARGET_PORT || type == EF_TARGET_SUPPLY_DUMP || type == EF_TARGET_OIL_AND_SUPPLY_DUMP) {
                 uint32_t r = (uint16_t)step_generator_a45b3();
                 int32_t v;
 
-                EF_U16(node + 0x32u) = (uint16_t)(((int32_t)(r % 5u) + 1) * 1000);
-                v = EF_S16(node + 0x32u);
-                EF_U16(node + 0x34u) = (uint16_t)(v / 2);
+                EF_AREA(node)->supply = (int16_t)(((int32_t)(r % 5u) + 1) * 1000);
+                v = EF_AREA(node)->supply;
+                EF_AREA(node)->supply_used = (int16_t)(v / 2);
             } else {
-                EF_U16(node + 0x32u) = 0x3e8u;
-                EF_U16(node + 0x34u) = 0x1f4u;
+                EF_AREA(node)->supply = 1000;
+                EF_AREA(node)->supply_used = 500;
             }
-            EF_U16(node + 0x28u) = (uint16_t)grid_index_ca9fc((int32_t)EF_U32(node + 0x16u),
-                                                              0x190 - (int32_t)EF_U32(node + 0x1au));
-            cell = ((0x190 - (int32_t)EF_U32(node + 0x1au)) / 10) * 0x28 + (int32_t)EF_U32(node + 0x16u) / 10;
-            EF_U8(node + 0xau) = EF_U8(table_a + (uint32_t)cell);
+            EF_AREA(node)->grid_cell = (int16_t)grid_index_ca9fc((int32_t)EF_AREA(node)->position.x,
+                                                              0x190 - (int32_t)EF_AREA(node)->position.y);
+            cell = ((0x190 - (int32_t)EF_AREA(node)->position.y) / 10) * 0x28 + (int32_t)EF_AREA(node)->position.x / 10;
+            EF_AREA(node)->country = EF_U8(table_a + (uint32_t)cell);
         }
-        cell = ((0x190 - (int32_t)EF_U32(node + 0x1au)) / 10) * 0x28 + (int32_t)EF_U32(node + 0x16u) / 10;
-        EF_U8(node + 0x30u) = 0u;
-        EF_U16(node + 0x36u) = 0u;
-        EF_U8(node + 9u) = EF_U8(table_b + (uint32_t)cell);
-        count = EF_S16(node + 0x2au);
+        cell = ((0x190 - (int32_t)EF_AREA(node)->position.y) / 10) * 0x28 + (int32_t)EF_AREA(node)->position.x / 10;
+        EF_AREA(node)->mission_count = 0u;
+        EF_AREA(node)->active = 0u;
+        EF_AREA(node)->side = EF_U8(table_b + (uint32_t)cell);
+        count = EF_AREA(node)->part_count;
         for (i = 0; i < count; i = (int16_t)(i + 1)) {
-            uint32_t rec = EF_U32(node + 0x2cu) + (uint32_t)((int32_t)i * 0x15);
+            ef_mission_target *rec = EF_AREA_PART(node, i);
 
-            EF_U8(rec + 6u) = scan_code_weight_cbd30(EF_U8(rec));
+            rec->value = scan_code_weight_cbd30(rec->kind);
             if (g_campaign_conflict != 0u)
-                EF_U8(rec + 5u) = 0x64u;
-            EF_U32(rec + 1u) = 0u;
-            EF_U8(rec + 0x14u) = 0u;
-            count = EF_S16(node + 0x2au);
+                rec->health = 100;
+            rec->name = 0u;
+            rec->uses = 0u;
+            count = EF_AREA(node)->part_count;
         }
     }
 }
@@ -184,12 +184,12 @@ void classify_entries_b059c(ef_addr32 list_holder, ef_addr32 head_a, ef_addr32 l
 
     while (node != 0) {
         ef_addr32 group = find_node_by_byte_b(EF_BASE(node)->side, head_a);
-        if (EF_U8(group + 0x2eu) == 2 && EF_BASE(node)->type == EF_BASE_AIRFIELD) {
+        if (EF_U8(group + 0x2eu) == 2 && EF_BASE(node)->type == EF_TARGET_AIRFIELD) {
             ef_addr32 other = EF_U32(list_holder);
             int16_t free_state = 1;
             while (other != 0 && free_state != 0) {
                 if ((uint16_t)group_flag_negative_cc1ac(EF_BASE(node)->side, EF_BASE(other)->side, head_a) != 0
-                    && EF_BASE(other)->type == EF_BASE_AIRFIELD
+                    && EF_BASE(other)->type == EF_TARGET_AIRFIELD
                     && (uint16_t)guest_fn_b04e8_x(node, other) != 0
                     && (uint16_t)list_has_match_b0554(node, other, list_b) != 0) {
                     EF_BASE(node)->stance = 2;

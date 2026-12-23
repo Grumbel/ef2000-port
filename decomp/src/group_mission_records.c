@@ -272,41 +272,41 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
         if (sel != 0u) {
             switch (type) {
             case 0:
-                entry->area_name = strdup_fc354(EF_U32(sel + 0x0cu));
+                entry->area_name = strdup_fc354(EF_AREA(sel)->name);
                 entry = EF_MISSION_FLIGHT(group, i);
                 entry->targets = 0;
                 entry->attack_route = 0;
                 break;
             case 1:
-                entry->area_kind = EF_U8(sel + 0x0bu);
-                entry->area_name = strdup_fc354(EF_U32(sel + 0x0cu));
+                entry->area_kind = EF_AREA(sel)->type;
+                entry->area_name = strdup_fc354(EF_AREA(sel)->name);
                 entry = EF_MISSION_FLIGHT(group, i);
-                copy_bytes_c1438(ef_guest_address(&entry->area), g_assignment_selected_record + 0x16u, 18u);
+                copy_bytes_c1438(ef_guest_address(&entry->area), ef_guest_address(&EF_AREA(g_assignment_selected_record)->position), (uint32_t)sizeof entry->area);
                 entry->targets = 0;
                 entry->attack_route = 0;
                 entry->target_family = 2;
                 sel = g_assignment_selected_record;
-                target = find_target_be438(EF_U32(sel + 0x16u), EF_U32(sel + 0x1au), list);
+                target = find_target_be438(EF_AREA(sel)->position.x, EF_AREA(sel)->position.y, list);
                 entry = EF_MISSION_FLIGHT(group, i);
                 entry->target_mission = target != 0u ? EF_U16(target + 0x10u) : 0u;
                 entry->target_flight = 0;
                 cls = 6;
                 break;
             case 2:
-                entry->area_kind = EF_U8(sel + 0x0bu);
-                entry->area_name = strdup_fc354(EF_U32(sel + 0x0cu));
+                entry->area_kind = EF_AREA(sel)->type;
+                entry->area_name = strdup_fc354(EF_AREA(sel)->name);
                 entry = EF_MISSION_FLIGHT(group, i);
-                copy_bytes_c1438(ef_guest_address(&entry->area), g_assignment_selected_record + 0x16u, 18u);
-                entry->targets = guest_fn_cc6c0_z((uint32_t)entry->count * 0x15u, 0x0018ed80u,
+                copy_bytes_c1438(ef_guest_address(&entry->area), ef_guest_address(&EF_AREA(g_assignment_selected_record)->position), (uint32_t)sizeof entry->area);
+                entry->targets = guest_fn_cc6c0_z((uint32_t)entry->count * (uint32_t)sizeof(ef_mission_target), 0x0018ed80u,
                                                          entry->count);
                 for (j = 0;; ++j) {
                     entry = EF_MISSION_FLIGHT(group, i);
                     if (j >= (int16_t)entry->count)
                         break;
                     copy_bytes_c1438(ef_guest_address(EF_MISSION_TARGET(entry, j)),
-                                     EF_U32(g_assignment_selected_record + 0x2cu)
-                                         + (uint32_t)EF_U8(GROUP_SLOT_ROWS + (uint32_t)(int32_t)i * 4u + (uint32_t)(int32_t)j) * 0x15u,
-                                     0x15u);
+                                     ef_guest_address(EF_AREA_PART(g_assignment_selected_record,
+                                         EF_U8(GROUP_SLOT_ROWS + (uint32_t)(int32_t)i * 4u + (uint32_t)(int32_t)j))),
+                                     (uint32_t)sizeof(ef_mission_target));
                 }
                 cls = map_code_ba0e4(EF_MISSION_TARGET(entry, 0)->kind);
                 break;
