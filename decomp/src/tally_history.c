@@ -8,63 +8,50 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define HISTORY_LENGTH 0x13 /* last index; 20 entries */
+#define HISTORY_LAST 19 /* last index of a history */
 
-#define CURRENT(off) ((int16_t)EF_U16(0x0040ce70u + (off)))
-#define BASELINE(off) ((int16_t)EF_U16(0x0040cf78u + (off)))
+/* What side SIDE has lost of KIND in this event. */
+#define LOSS(kind, side) ((int16_t)g_units_left[kind][side] - (int16_t)g_units_before[kind][side])
 
-/* Fill count of a history: grow while short of the end, else scroll. */
-static void advance_history(ef_addr32 count, ef_addr32 tables)
+/* Next row of a history: one further until the end, then the history scrolls. */
+static void advance_history(int16_t *last, ef_addr32 history)
 {
-    if ((int16_t)EF_U16(count) < HISTORY_LENGTH)
-        EF_U16(count) = (uint16_t)(EF_U16(count) + 1u);
+    if (*last < HISTORY_LAST)
+        ++*last;
     else
-        shift_tables_9bb64(tables);
+        shift_tables_9bb64(history);
 }
 
-static void store_entry(ef_addr32 table, int16_t index, int16_t value)
+/* All losses of side SIDE, in quarters. */
+static int16_t quarter_of_losses(int side)
 {
-    EF_U16(table + (uint32_t)((int32_t)index * 2)) = (uint16_t)value;
+    int16_t total = (int16_t)(LOSS(EF_RESULT_PLANE, side) + LOSS(EF_RESULT_GROUND, side) + LOSS(EF_RESULT_AREA, side));
+
+    return (int16_t)(total / 4);
 }
 
-/* 0x9b8a0, 707 bytes. Append the differences between the current tallies
- * (0x40ce70) and the baseline (0x40cf78) to the histories: half of
- * groups 0 and 1 (0x40cf00 and 0x40cd80), group 2 unscaled (0x40ce88),
- * and a quarter of the three-group sums (0x40cdf8). The sum history
- * never scrolls; it only stops growing. */
+/* 0x9b8a0, 707 bytes. Append the losses of the event, as numbers below 0, to
+ * the histories: half of the aircraft and of the ground units, the target
+ * areas, and a quarter of their sum. The history of the sum never scrolls;
+ * it only stops growing. */
 void record_tally_history(void)
 {
-    int16_t i;
-    int16_t total;
+    int side;
 
-    advance_history(0x0040d02cu, 0x0040cf00u);
-    advance_history(0x0040d026u, 0x0040cd80u);
-    advance_history(0x0040d02eu, 0x0040ce88u);
-    if (g_tally_history_count < HISTORY_LENGTH)
-        g_tally_history_count = (uint16_t)((uint16_t)g_tally_history_count + 1u);
+    advance_history(&g_plane_history_count, ef_guest_address(g_plane_loss_history));
+    advance_history(&g_ground_history_count, ef_guest_address(g_ground_loss_history));
+    advance_history(&g_area_history_count, ef_guest_address(g_area_loss_history));
+    if (g_tally_history_count < HISTORY_LAST)
+        g_tally_history_count++;
 
-    i = (int16_t)EF_U16(0x0040d02cu);
-    store_entry(0x0040cf00u, i, (int16_t)(((int32_t)CURRENT(0) - BASELINE(0)) / 2));
-    store_entry(0x0040cf28u, i, (int16_t)(((int32_t)CURRENT(2) - BASELINE(2)) / 2));
-    store_entry(0x0040cf50u, i, (int16_t)(((int32_t)CURRENT(4) - BASELINE(4)) / 2));
-    i = (int16_t)EF_U16(0x0040d026u);
-    store_entry(0x0040cd80u, i, (int16_t)(((int32_t)CURRENT(0xc) - BASELINE(0xc)) / 2));
-    store_entry(0x0040cda8u, i, (int16_t)(((int32_t)CURRENT(0xe) - BASELINE(0xe)) / 2));
-    store_entry(0x0040cdd0u, i, (int16_t)(((int32_t)CURRENT(0x10) - BASELINE(0x10)) / 2));
-    i = (int16_t)EF_U16(0x0040d02eu);
-    store_entry(0x0040ce88u, i, (int16_t)(CURRENT(0x12) - BASELINE(0x12)));
-    store_entry(0x0040ceb0u, i, (int16_t)(CURRENT(0x14) - BASELINE(0x14)));
-    store_entry(0x0040ced8u, i, (int16_t)(CURRENT(0x16) - BASELINE(0x16)));
-    i = g_tally_history_count;
-    total = (int16_t)((CURRENT(0) + CURRENT(0xc) + CURRENT(0x12)) -
-                      (BASELINE(0) + BASELINE(0xc) + BASELINE(0x12)));
-    store_entry(0x0040cdf8u, i, (int16_t)(total / 4));
-    total = (int16_t)((CURRENT(2) + CURRENT(0xe) + CURRENT(0x14)) -
-                      (BASELINE(2) + BASELINE(0xe) + BASELINE(0x14)));
-    store_entry(0x0040ce20u, i, (int16_t)(total / 4));
-    total = (int16_t)((CURRENT(4) + CURRENT(0x10) + CURRENT(0x16)) -
-                      (BASELINE(4) + BASELINE(0x10) + BASELINE(0x16)));
-    store_entry(0x0040ce48u, i, (int16_t)(total / 4));
+    for (side = 0; side < 3; side++)
+        g_plane_loss_history[side][g_plane_history_count] = (int16_t)(LOSS(EF_RESULT_PLANE, side) / 2);
+    for (side = 0; side < 3; side++)
+        g_ground_loss_history[side][g_ground_history_count] = (int16_t)(LOSS(EF_RESULT_GROUND, side) / 2);
+    for (side = 0; side < 3; side++)
+        g_area_loss_history[side][g_area_history_count] = (int16_t)LOSS(EF_RESULT_AREA, side);
+    for (side = 0; side < 3; side++)
+        g_total_loss_history[side][g_tally_history_count] = quarter_of_losses(side);
 }
 
 /* 0x9bb64, 64 bytes. Shift the three 20-entry word tables of a record down by one. */

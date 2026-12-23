@@ -238,9 +238,14 @@ typedef struct EF_PACKED ef_ground_site {
     int32_t position_y;              /* +0x07, in map units of 8 feet */
     int32_t position_height;         /* +0x0b */
     int32_t position_x;              /* +0x0f */
-    uint8_t unknown_13[0x0a];
+    uint8_t unit_count;              /* +0x13, 0 when all are lost */
+    uint8_t unknown_14[8];
+    uint8_t type;                    /* +0x1c, ship or vehicle */
     uint8_t side;                    /* +0x1d */
-    uint8_t unknown_1e[0x26];
+    uint8_t unknown_1e[3];
+    int16_t mission;                 /* +0x21, in the campaign */
+    int16_t flight;                  /* +0x23 */
+    uint8_t unknown_25[0x1f];
     uint8_t owner;                   /* +0x44, player whose machine runs it */
 } ef_ground_site;
 EF_STATIC_ASSERT(ef_ground_site_size, sizeof(ef_ground_site) == 0x45);
@@ -249,7 +254,9 @@ EF_STATIC_ASSERT(ef_ground_site_y_off, offsetof(ef_ground_site, position_y) == 0
 EF_STATIC_ASSERT(ef_ground_site_height_off, offsetof(ef_ground_site, position_height) == 0x0b);
 EF_STATIC_ASSERT(ef_ground_site_x_off, offsetof(ef_ground_site, position_x) == 0x0f);
 EF_STATIC_ASSERT(ef_ground_site_side_off, offsetof(ef_ground_site, side) == 0x1d);
+EF_STATIC_ASSERT(ef_ground_site_mission_off, offsetof(ef_ground_site, mission) == 0x21);
 EF_STATIC_ASSERT(ef_ground_site_owner_off, offsetof(ef_ground_site, owner) == 0x44);
+#define EF_GROUND_SITE(index) ((ef_ground_site *)ef_guest_memory_ptr(g_ground_sites) + (index))
 
 /* The fuel an aircraft type carries, part of its 0xe5-byte type record
  * from +0x71 on (0x1285d5). */

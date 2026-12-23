@@ -1017,6 +1017,7 @@ extern uint8_t g_map_markers_changed; /* 0x12654c */
 /* Campaign target acceptance, 0xa5d8. */
 #include "ef_structs/campaign_nodes.h"
 #include "ef_structs/campaign_targets.h"
+#include "ef_structs/combat_results.h"
 extern ef_campaign_target_choice g_campaign_target_choices[]; /* 0x197370 */
 extern ef_saved_marker_position g_saved_marker_positions[]; /* 0x197500 */
 extern int16_t g_selected_flight; /* 0x126574 */
@@ -2297,6 +2298,28 @@ extern int16_t g_flash_world_x; /* 0x001fcae0 */
 extern int16_t g_flash_world_z; /* 0x001fcae4 */
 extern uint8_t g_tactical_awacs_by_side[]; /* 0x001fcc63 */
 extern uint8_t g_tactical_jstars_by_side[]; /* 0x001fcc66 */
+extern int16_t g_ground_loss_history[3][20]; /* 0x0040cd80 */
+extern int16_t g_total_loss_history[3][20]; /* 0x0040cdf8 */
+extern uint16_t g_units_left[4][3]; /* 0x0040ce70 */
+extern int16_t g_area_loss_history[3][20]; /* 0x0040ce88 */
+extern int16_t g_plane_loss_history[3][20]; /* 0x0040cf00 */
+extern uint16_t g_units_before[4][3]; /* 0x0040cf78 */
+extern uint16_t g_lost_air_defences[]; /* 0x0040cf90 */
+extern uint16_t g_lost_transporters[]; /* 0x0040cf96 */
+extern uint16_t g_lost_tanks[]; /* 0x0040cf9c */
+extern uint16_t g_lost_supply_ships[]; /* 0x0040cfa2 */
+extern uint16_t g_lost_carriers[]; /* 0x0040cfa8 */
+extern uint16_t g_lost_battleships[]; /* 0x0040cfae */
+extern uint16_t g_lost_fighters[]; /* 0x0040cfb4 */
+extern uint16_t g_lost_bombers[]; /* 0x0040cfba */
+extern uint16_t g_lost_transport_planes[]; /* 0x0040cfc0 */
+extern uint16_t g_lost_other_planes[]; /* 0x0040cfc6 */
+extern uint16_t g_lost_tankers[]; /* 0x0040cfcc */
+extern uint16_t g_lost_awacs[]; /* 0x0040cfd2 */
+extern int16_t g_ground_history_count; /* 0x0040d026 */
+extern int16_t g_plane_history_count; /* 0x0040d02c */
+extern int16_t g_area_history_count; /* 0x0040d02e */
+extern uint16_t g_losses_by_kind[3][4]; /* 0x0040d00e */
 extern uint16_t g_destroyed_ewr_sites[]; /* 0x0040cfde */
 extern uint16_t g_destroyed_choke_points[]; /* 0x0040cfe4 */
 extern uint16_t g_destroyed_political_sites[]; /* 0x0040cfea */

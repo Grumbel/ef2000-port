@@ -342,22 +342,26 @@ void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 	}
 }
 
-/* 0xcaea0, 296 bytes. Refresh the cached 18-byte blocks of a node list from a table of COUNT (EBX, signed 16 bits) 0x1b-byte entries at TABLE (EDX): for every node of the list whose head pointer is stored at HEADPTR (EAX) and every entry, test the word pairs (node +0x1f/+0x27, +0x1d/+0x25, +0x1b/+0x23, +0x19/+0x21) against the entry words +3/+5 in that order; the first pair that matches and whose cached block at node +0x3b differs from the entry's block at +9 gets the block copied over, matching blocks leave it alone and the search continues. */
-void move_units_to_flights(ef_addr32 headptr, ef_addr32 table, uint32_t count)
+/* 0xcaea0, 296 bytes. Move the units of LIST to where the COUNT flight reports
+ * at REPORTS leave their flights. Of the four flights that a unit is planned
+ * for the last one counts. */
+void move_units_to_flights(ef_addr32 list, ef_addr32 reports, uint32_t count)
 {
-    ef_addr32 node = EF_U32(headptr);
+    ef_addr32 address;
     int16_t i;
     int j;
-    uint32_t n;
-    for (; node != 0u; node = EF_MOBILE(node)->next) {
-        for (i = 0; (int16_t)count > 0 && i < (int16_t)count; i++) {
-            ef_addr32 e = table + (uint32_t)((int32_t)i * 0x1b);
+
+    for (address = EF_U32(list); address != 0u; address = EF_MOBILE(address)->next) {
+        ef_campaign_mobile *unit = EF_MOBILE(address);
+
+        for (i = 0; i < (int16_t)count; i++) {
+            const ef_flight_report *report = EF_FLIGHT_REPORT_AT(reports, i);
+
             for (j = 3; j >= 0; j--) {
-                if (EF_MOBILE(node)->missions[j] != EF_S16(e + 3u) || EF_MOBILE(node)->flights[j] != EF_S16(e + 5u))
+                if (unit->missions[j] != report->mission || unit->flights[j] != report->flight)
                     continue;
-                if (EF_MOBILE(node)->position.x != EF_U32(e + 9u) || EF_MOBILE(node)->position.y != EF_U32(e + 0xdu)) {
-                    for (n = 0u; n < 18u; n++)
-                        EF_U8(ef_guest_address(&EF_MOBILE(node)->position) + n) = EF_U8(e + 9u + n);
+                if (unit->position.x != report->position.x || unit->position.y != report->position.y) {
+                    unit->position = report->position;
                     break;
                 }
             }

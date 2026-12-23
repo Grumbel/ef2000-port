@@ -27,8 +27,8 @@ ef_addr32 alloc_flight_reports(ef_addr32 listp, ef_addr32 countp)
     }
     entries = *count + 50u;
     *count = entries;
-    array = guest_alloc_fmt_cc6c0(entries * 27u, 0x0018dd48u,
-                                  entries * 27u, entries);
+    array = guest_alloc_fmt_cc6c0(entries * sizeof(ef_flight_report), 0x0018dd48u,
+                                  entries * sizeof(ef_flight_report), entries);
     g_flight_report_count = 0u;
     return array;
 }
@@ -38,7 +38,8 @@ ef_addr32 alloc_flight_reports(ef_addr32 listp, ef_addr32 countp)
 ef_addr32 alloc_mission_combat_results(ef_addr32 listp, ef_addr32 countp)
 {
     ef_addr32 node = EF_U32(listp);
-    ef_addr32 pool, cursor;
+    ef_addr32 pool;
+    ef_combat_result *cursor;
     uint32_t index, count, bytes;
 
     EF_U32(countp) = 0u;
@@ -55,20 +56,20 @@ ef_addr32 alloc_mission_combat_results(ef_addr32 listp, ef_addr32 countp)
     if (EF_U32(countp) == 0u)
         EF_U32(countp) = 2000u;
     count = EF_U32(countp);
-    bytes = count * 54u;
+    bytes = count * sizeof(ef_combat_result);
     pool = guest_alloc_fmt_cc6c0(bytes, 0x0018dd7cu, bytes, count);
-    bytes = EF_U32(countp) * 54u;
+    bytes = EF_U32(countp) * sizeof(ef_combat_result);
     fill_bytes_b3fb0(pool, 0u, bytes);
     index = 0u;
     if (EF_S32(countp) > 0) {
-        cursor = pool;
+        cursor = EF_RESULT_AT(pool, 0);
         do {
-            EF_U16(cursor + 0x30u) = 0xffffu;
-            EF_U16(cursor + 0x32u) = 0xffffu;
-            EF_U16(cursor + 0x34u) = 0xffffu;
+            cursor->shooter_mission = -1;
+            cursor->shooter_flight = -1;
+            cursor->shooter_unit = -1;
             index++;
             count = EF_U32(countp);
-            cursor += 54u;
+            cursor++;
         } while ((int32_t)index < (int32_t)count);
     }
     g_combat_result_count = 0u;
@@ -76,11 +77,10 @@ ef_addr32 alloc_mission_combat_results(ef_addr32 listp, ef_addr32 countp)
     return pool;
 }
 
-/* 0xb0018, 184 bytes. Sums, over the node list at [list_addr] (next at +4),
- * the signed high half of the dword at +0x4f halved toward zero, stores the
- * total (0x7d0 when zero) in [count_addr], allocates that many 0x36-byte
- * zeroed records, marks words +0x30/+0x32/+0x34 of each as 0xffff and clears
- * the globals 0x1379b0 (dword) and 0x1379b8 (word). Returns the table. */
+/* 0xb0018, 184 bytes. Allocate the combat results of a campaign event: one
+ * for every two weapons that the units of the list at LIST_ADDR carry, 2000
+ * when they carry none. Stores the number at COUNT_ADDR, clears the results
+ * without a shooter and returns the array. */
 ef_addr32 alloc_campaign_combat_results(ef_addr32 list_addr, ef_addr32 count_addr)
 {
     ef_addr32 node = EF_U32(list_addr);
@@ -98,17 +98,17 @@ ef_addr32 alloc_campaign_combat_results(ef_addr32 list_addr, ef_addr32 count_add
         EF_U32(count_addr) = 0x7d0;
     }
     if (EF_S32(count_addr) > 0) {
-        uint32_t size = (uint32_t)EF_S32(count_addr) * 0x36u;
+        uint32_t size = (uint32_t)EF_S32(count_addr) * sizeof(ef_combat_result);
 
         table = guest_fn_cc6c0_q(size, 0x18dd14u, size, (uint32_t)EF_S32(count_addr));
-        guest_fn_b3fb0(table, 0, (uint32_t)EF_S32(count_addr) * 0x36u);
+        guest_fn_b3fb0(table, 0, (uint32_t)EF_S32(count_addr) * sizeof(ef_combat_result));
     }
     for (i = 0; i < EF_S32(count_addr); i++) {
-        ef_addr32 rec = table + (uint32_t)i * 0x36u;
+        ef_combat_result *result = EF_RESULT_AT(table, i);
 
-        EF_U16(rec + 0x30) = 0xffff;
-        EF_U16(rec + 0x32) = 0xffff;
-        EF_U16(rec + 0x34) = 0xffff;
+        result->shooter_mission = -1;
+        result->shooter_flight = -1;
+        result->shooter_unit = -1;
     }
     g_combat_result_count = 0;
     g_record_pool_state_word = 0;

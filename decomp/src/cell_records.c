@@ -367,26 +367,23 @@ void mark_records_by_map_cell_cb55c(ef_addr32 list, ef_addr32 map, uint32_t extr
     }
 }
 
-/* 0xcb614, 116 bytes. For type-3 table entries clear a flag byte of the indexed sub-entry of the n-th list record. */
-void destroy_hit_area_parts(ef_addr32 list, ef_addr32 table, uint32_t count)
+/* 0xcb614, 116 bytes. Destroy the parts of the target areas in LIST that the
+ * COUNT combat results at RESULTS hit. */
+void destroy_hit_area_parts(ef_addr32 list, ef_addr32 results, uint32_t count)
 {
-    int16_t i = 0;
+    int16_t i;
 
-    while ((int32_t)i < (int32_t)count) {
-        ef_addr32 e = table + (uint32_t)(int32_t)i * 0x36u;
-        if ((EF_S32(e + 0xeu) >> 16) == 3) {
-            ef_addr32 node = EF_U32(list);
-            int16_t j = 0;
-            int16_t k;
-            while (node != 0 && j < EF_S16(e + 0x12u)) {
-                node = EF_AREA(node)->next;
-                j++;
-            }
-            k = EF_S16(e + 0x14u);
-            if (k < EF_AREA(node)->part_count && k >= 0)
-                EF_AREA_PART(node, k)->health = 0;
-        }
-        i++;
+    for (i = 0; (int32_t)i < (int32_t)count; i++) {
+        const ef_combat_result *result = EF_RESULT_AT(results, i);
+        ef_addr32 area = EF_U32(list);
+        int16_t n;
+
+        if (result->target_kind != EF_RESULT_AREA)
+            continue;
+        for (n = 0; area != 0 && n < result->target_area; n++)
+            area = EF_AREA(area)->next;
+        if (result->target_part < EF_AREA(area)->part_count && result->target_part >= 0)
+            EF_AREA_PART(area, result->target_part)->health = 0;
     }
 }
 

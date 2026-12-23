@@ -5,47 +5,11 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-typedef struct EF_PACKED war_source_event {
-    uint8_t reserved_00[9];
-    uint8_t unit_category;
-    uint16_t reserved_0a;
-    int16_t active;
-    uint16_t reserved_0e;
-    int16_t target_kind;
-    int16_t target_index;
-    uint16_t reserved_14;
-    int16_t source_side;
-    int16_t source_group;
-    uint16_t source_member;
-    uint8_t reserved_1c[4];
-    int16_t x, y;
-    uint8_t reserved_24[8];
-    int16_t hour, minute;
-    int16_t target_side;
-    int16_t target_group;
-    uint16_t target_member;
-} war_source_event;
-
 typedef struct EF_PACKED war_replay_event {
     int16_t x, y, sprite, hour, minute;
     uint16_t reserved;
 } war_replay_event;
 
-EF_STATIC_ASSERT(war_source_event_size, sizeof(war_source_event) == 0x36);
-EF_STATIC_ASSERT(war_source_event_category, offsetof(war_source_event, unit_category) == 9);
-EF_STATIC_ASSERT(war_source_event_active, offsetof(war_source_event, active) == 0xc);
-EF_STATIC_ASSERT(war_source_event_target_kind, offsetof(war_source_event, target_kind) == 0x10);
-EF_STATIC_ASSERT(war_source_event_target_index, offsetof(war_source_event, target_index) == 0x12);
-EF_STATIC_ASSERT(war_source_event_source_side, offsetof(war_source_event, source_side) == 0x16);
-EF_STATIC_ASSERT(war_source_event_source_group, offsetof(war_source_event, source_group) == 0x18);
-EF_STATIC_ASSERT(war_source_event_source_member, offsetof(war_source_event, source_member) == 0x1a);
-EF_STATIC_ASSERT(war_source_event_x, offsetof(war_source_event, x) == 0x20);
-EF_STATIC_ASSERT(war_source_event_y, offsetof(war_source_event, y) == 0x22);
-EF_STATIC_ASSERT(war_source_event_hour, offsetof(war_source_event, hour) == 0x2c);
-EF_STATIC_ASSERT(war_source_event_minute, offsetof(war_source_event, minute) == 0x2e);
-EF_STATIC_ASSERT(war_source_event_target_side, offsetof(war_source_event, target_side) == 0x30);
-EF_STATIC_ASSERT(war_source_event_target_group, offsetof(war_source_event, target_group) == 0x32);
-EF_STATIC_ASSERT(war_source_event_target_member, offsetof(war_source_event, target_member) == 0x34);
 EF_STATIC_ASSERT(war_replay_event_size, sizeof(war_replay_event) == 12);
 
 #ifndef EF_DECOMP_NATIVE
@@ -56,8 +20,6 @@ extern int16_t g_match_group_object_slots[][8];
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint16_t g_match_group_member_ids[][8];
-#endif
-#ifndef EF_DECOMP_NATIVE
 #endif
 
 enum {
@@ -148,39 +110,39 @@ static ef_addr32 event_node_at(ef_addr32 node, int16_t index, int stop_at_end)
     return node;
 }
 
-static void append_replay_event(const war_source_event *source, int16_t sprite)
+static void append_replay_event(const ef_combat_result *result, int16_t sprite)
 {
     war_replay_event *events = (war_replay_event *)ef_guest_memory_ptr(g_war_events);
     war_replay_event *event = &events[g_war_event_count];
     if (sprite >= 0)
         event->sprite = sprite;
-    event->x = source->x;
-    event->y = (int16_t)(400 - source->y);
-    event->hour = source->hour;
-    event->minute = source->minute;
+    event->x = result->x;
+    event->y = (int16_t)(400 - result->y);
+    event->hour = result->hour;
+    event->minute = result->minute;
     ++g_war_event_count;
 }
 
-static void count_debrief_event(const war_source_event *event)
+static void count_debrief_event(const ef_combat_result *result)
 {
     int16_t group;
     for (group = 0; group < g_match_group_count; ++group) {
         uint8_t *completed;
         int16_t i;
-        if (g_debrief_roles[group] == 3 && event->target_kind == 0 &&
-            event->unit_category >= 1 && event->unit_category <= 4)
+        if (g_debrief_roles[group] == 3 && result->target_kind == EF_RESULT_PLANE &&
+            result->weapon >= EF_WEAPON_AIM_9S && result->weapon <= EF_WEAPON_S225)
             completed = g_debrief_role35_completed;
-        else if (g_debrief_roles[group] == 1 && event->target_kind == 2 &&
-                 event->unit_category == 8)
+        else if (g_debrief_roles[group] == 1 && result->target_kind == EF_RESULT_GROUND &&
+                 result->weapon == EF_WEAPON_ALARM)
             completed = g_debrief_role1_completed;
-        else if (g_debrief_roles[group] == 11 && event->target_kind == 1 &&
-                 event->unit_category == 10)
+        else if (g_debrief_roles[group] == 11 && result->target_kind == EF_RESULT_SHIP &&
+                 result->weapon == EF_WEAPON_SEA_EAGLE)
             completed = g_debrief_role11_completed;
         else
             continue;
 
         for (i = 0; i < (int16_t)g_match_group_sizes[group]; ++i)
-            if (g_match_group_member_ids[group][i] == event->target_member)
+            if (g_match_group_member_ids[group][i] == (uint16_t)result->shooter_unit)
                 ++completed[i];
     }
 }
@@ -188,7 +150,6 @@ static void count_debrief_event(const war_source_event *event)
 /* 0xd68c: Construct the debrief map's ordered event sprites and tallies. */
 void build_war_replay_events(void)
 {
-    const war_source_event *events;
     uint16_t player_member;
     int16_t i;
 
@@ -201,33 +162,32 @@ void build_war_replay_events(void)
     if (g_runtime_input_byte_c == 0)
         return;
 
-    events = (const war_source_event *)ef_guest_memory_ptr(g_combat_results);
     for (i = 0; i < (int32_t)g_combat_result_count; ++i) {
-        const war_source_event *event = &events[i];
-        if ((uint16_t)event->target_side == g_runtime_input_word_a && event->active == 1)
-            count_debrief_event(event);
+        const ef_combat_result *result = EF_COMBAT_RESULT(i);
+        if ((uint16_t)result->shooter_mission == g_runtime_input_word_a && result->outcome == EF_STATUS_DEAD)
+            count_debrief_event(result);
 
-        if ((uint16_t)event->source_side == g_runtime_input_word_a &&
-            event->source_group == g_match_group_ids[(int16_t)g_debrief_player_group] &&
-            event->active == 1) {
-            append_replay_event(event,
-                event->source_member == player_member && g_campaign_ended ? 14 : 13);
+        if ((uint16_t)result->target_mission == g_runtime_input_word_a &&
+            result->target_flight == g_match_group_ids[(int16_t)g_debrief_player_group] &&
+            result->outcome == EF_STATUS_DEAD) {
+            append_replay_event(result,
+                (uint16_t)result->target_unit == player_member && g_campaign_ended ? 14 : 13);
         }
-        if ((uint16_t)event->target_side != g_runtime_input_word_a ||
-            event->target_group != g_match_group_ids[(int16_t)g_debrief_player_group])
+        if ((uint16_t)result->shooter_mission != g_runtime_input_word_a ||
+            result->shooter_flight != g_match_group_ids[(int16_t)g_debrief_player_group])
             continue;
 
-        if (event->target_kind == 3) {
-            ef_addr32 node = event_node_at(g_campaign_targets.head, event->target_index, 0);
-            append_replay_event(event, target_event_sprite(node));
+        if (result->target_kind == EF_RESULT_AREA) {
+            ef_addr32 node = event_node_at(g_campaign_targets.head, result->target_area, 0);
+            append_replay_event(result, target_event_sprite(node));
         }
-        if (event->target_kind == 0 && event->active == 1) {
-            ef_addr32 node = event_node_at(g_campaign_groups.head, event->source_side, 1);
-            append_replay_event(event, group_event_sprite(node));
+        if (result->target_kind == EF_RESULT_PLANE && result->outcome == EF_STATUS_DEAD) {
+            ef_addr32 node = event_node_at(g_campaign_groups.head, result->target_mission, 1);
+            append_replay_event(result, group_event_sprite(node));
         }
-        if (event->target_kind == 2 && event->active == 1) {
-            ef_addr32 node = event_node_at(g_campaign_groups.head, event->source_side, 1);
-            append_replay_event(event, installation_event_sprite(node));
+        if (result->target_kind == EF_RESULT_GROUND && result->outcome == EF_STATUS_DEAD) {
+            ef_addr32 node = event_node_at(g_campaign_groups.head, result->target_mission, 1);
+            append_replay_event(result, installation_event_sprite(node));
         }
     }
 }

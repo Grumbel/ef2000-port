@@ -5,52 +5,39 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-/* 0x9a624, 213 bytes. Count every combat result of the player's side as a
- * ground kill, an air kill or an event and add up the totals. */
+/* 0x9a624, 213 bytes. Count the losses of all sides among the combat results,
+ * by kind and by type, and add up the totals of each side. */
 void count_combat_results(void)
 {
-    uint32_t index = 0u;
-    ef_addr32 rec;
-    uint32_t classification;
-    uint16_t kind;
-    uint16_t total;
-    uint16_t term;
+    int16_t i;
 
-    while ((int32_t)(int16_t)index < (int32_t)g_combat_result_count) {
-        rec = g_combat_results
-            + (uint32_t)(int32_t)(int16_t)index * 54u;
-        if ((EF_S32(rec + 10u) >> 16) == 1) {
-            classification = classify_combat_result(rec);
-            kind = EF_U16(rec + 16u);
-            if (kind == 0u)
-                count_lost_plane(rec, (uint32_t)(int32_t)(int16_t)classification);
-            else if (kind == 1u || kind == 2u)
-                count_lost_surface_unit(rec);
-            else if (kind == 3u)
-                count_destroyed_area((int16_t)classification);
-        }
-        index++;
+    for (i = 0; i < (int32_t)g_combat_result_count; i++) {
+        ef_combat_result *result = EF_COMBAT_RESULT(i);
+        ef_addr32 address = ef_guest_address(result);
+        uint32_t type;
+
+        if (result->outcome != EF_STATUS_DEAD)
+            continue;
+        type = classify_combat_result(address);
+        if (result->target_kind == EF_RESULT_PLANE)
+            count_lost_plane(address, (uint32_t)(int32_t)(int16_t)type);
+        else if (result->target_kind == EF_RESULT_SHIP || result->target_kind == EF_RESULT_GROUND)
+            count_lost_surface_unit(address);
+        else if (result->target_kind == EF_RESULT_AREA)
+            count_destroyed_area((int16_t)type);
     }
-    for (index = 0u; index < 4u; index++) {
-        total = g_loss_totals[0];
-        term = EF_U16(0x0040d00eu + index * 2u);
-        g_loss_totals[0] = (uint16_t)(total + term);
-        total = g_loss_totals[1];
-        term = EF_U16(0x0040d016u + index * 2u);
-        g_loss_totals[1] = (uint16_t)(total + term);
-        total = g_loss_totals[2];
-        term = EF_U16(0x0040d01eu + index * 2u);
-        g_loss_totals[2] = (uint16_t)(total + term);
+    for (i = 0; i < 4; i++) {
+        g_loss_totals[0] = (uint16_t)(g_loss_totals[0] + g_losses_by_kind[0][i]);
+        g_loss_totals[1] = (uint16_t)(g_loss_totals[1] + g_losses_by_kind[1][i]);
+        g_loss_totals[2] = (uint16_t)(g_loss_totals[2] + g_losses_by_kind[2][i]);
     }
     subtract_lost_units();
-    guest_fn_9b8a0();
+    record_tally_history();
 }
 
 #ifdef EF_DECOMP_NATIVE
-#define g_losses_by_kind (*(uint16_t (*)[3][4])ef_guest_memory_ptr(0x0040d00eu))
 #define g_dead_object_tally_dialog ((const char *)ef_guest_memory_ptr(0x0018b0e4u))
 #else
-extern uint16_t g_losses_by_kind[3][4];
 extern const char g_dead_object_tally_dialog[11];
 #endif
 

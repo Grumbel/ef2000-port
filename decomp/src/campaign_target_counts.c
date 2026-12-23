@@ -7,63 +7,59 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x9a6fc, 440 bytes. Recount the 0x31-typed nodes of the list at 0x137988 into the three counters at 0x40cfd8/da/dc by flag group, then for the request (selector word at +0x10) find the target node's flag byte and group, bump the matching counters at 0x40d00e/0x40d016/0x40d01e and the result mode at 0x40d028; returns the target's byte (upper word 0xffff when none found, as in the original). */
-uint32_t classify_combat_result(ef_addr32 request)
+/* 0x9a6fc, 440 bytes. Count the airfields of each side again (g_share_...),
+ * then find the side and the type of the target of the combat result at
+ * RESULT. Sets g_loss_side to the side and counts one more loss of this kind
+ * for it. The type is in the low half of the return value; -1 when the unit
+ * has to tell it. */
+uint32_t classify_combat_result(ef_addr32 result)
 {
-    uint32_t node;
-    uint32_t result = 0xffffffffu;
-    uint32_t flag;
-    uint16_t selector;
-    uint32_t index;
+    const ef_combat_result *hit = EF_RESULT_AT(result, 0);
+    ef_addr32 node;
+    uint32_t type = 0xffffffffu;
+    uint32_t side;
 
-    guest_fn_b3fb0(0x0040cfd8u, 0u, 6u);
+    fill_bytes_b3fb0(ef_guest_address(&g_share_nato), 0u, 6u);
     for (node = g_campaign_targets.head; node != 0u; node = EF_AREA(node)->next) {
         if (EF_AREA(node)->type != EF_TARGET_AIRFIELD)
             continue;
-        if ((uint16_t)side_is_friendly(0u, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
-            EF_U16(0x0040cfd8u)++;
-        else if ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
-            EF_U16(0x0040cfdcu)++;
-        else if ((uint16_t)side_is_neutral(0u, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
-            EF_U16(0x0040cfdau)++;
+        if ((uint16_t)side_is_friendly(EF_SIDE_NATO, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
+            g_share_nato++;
+        else if ((uint16_t)side_is_hostile(EF_SIDE_NATO, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
+            g_share_enemy++;
+        else if ((uint16_t)side_is_neutral(EF_SIDE_NATO, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
+            g_share_neutral++;
     }
-    selector = EF_U16(request + 0x10u);
-    if (selector <= 2u) {
-        ef_addr32 entry = list_nth(ef_guest_address(&g_campaign_groups), (uint32_t)(EF_S32(request + 0x14u) >> 16));
+    if ((uint16_t)hit->target_kind <= EF_RESULT_GROUND) {
+        ef_addr32 mission = list_nth(ef_guest_address(&g_campaign_groups), (uint32_t)(int32_t)hit->target_mission);
 
-        flag = EF_MISSION(entry)->side;
-        if ((EF_S32(request + 0x18u) >> 16) == -1)
-            result = (result & 0xffff0000u) | EF_MISSION_FLIGHT(entry, 0)->type;
-    } else if (selector == 3u) {
-        uint32_t walk = g_campaign_targets.head;
+        side = EF_MISSION(mission)->side;
+        if (hit->target_unit == -1)
+            type = 0xffff0000u | EF_MISSION_FLIGHT(mission, 0)->type;
+    } else if (hit->target_kind == EF_RESULT_AREA) {
+        int16_t i;
 
-        if (EF_S16(request + 0x12u) > 0) {
-            int16_t n = 0;
-
-            do {
-                n++;
-                walk = EF_AREA(walk)->next;
-            } while (n < EF_S16(request + 0x12u));
-        }
-        flag = EF_AREA(walk)->side;
-        result = (result & 0xffff0000u) | EF_AREA(walk)->type;
+        node = g_campaign_targets.head;
+        for (i = 0; i < hit->target_area; i++)
+            node = EF_AREA(node)->next;
+        side = EF_AREA(node)->side;
+        type = 0xffff0000u | EF_AREA(node)->type;
     } else {
-        return result;
+        return type;
     }
-    if ((flag & 0xffu) == 0xffu)
-        return result;
-    index = (uint32_t)(EF_S32(request + 0xeu) >> 16);
-    if ((uint16_t)side_is_friendly(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
-        g_loss_side = 0u;
-        EF_U16(0x0040d00eu + index * 2u)++;
-    } else if ((uint16_t)side_is_neutral(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
-        g_loss_side = 1u;
-        EF_U16(0x0040d016u + index * 2u)++;
-    } else if ((uint16_t)side_is_hostile(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
-        g_loss_side = 2u;
-        EF_U16(0x0040d01eu + index * 2u)++;
+    if (side == 0xffu)
+        return type;
+    if ((uint16_t)side_is_friendly(EF_SIDE_NATO, side, ef_guest_address(&g_campaign_sides))) {
+        g_loss_side = 0;
+        g_losses_by_kind[0][hit->target_kind]++;
+    } else if ((uint16_t)side_is_neutral(EF_SIDE_NATO, side, ef_guest_address(&g_campaign_sides))) {
+        g_loss_side = 1;
+        g_losses_by_kind[1][hit->target_kind]++;
+    } else if ((uint16_t)side_is_hostile(EF_SIDE_NATO, side, ef_guest_address(&g_campaign_sides))) {
+        g_loss_side = 2;
+        g_losses_by_kind[2][hit->target_kind]++;
     }
-    return result;
+    return type;
 }
 
 /* Original 0xb0df4 (359 bytes). Pick a random free slot number (13 - v, v

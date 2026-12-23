@@ -3210,3 +3210,24 @@ addr	size	type	name	evidence	notes
 0x0015b730	4	uint32_t	g_loaded_texture_count	0xcd754, 0xcd7a0	textures loaded into the slots from 100 on
 0x0015b734	1	uint8_t	g_texture_release_unregistered	0xcd6fc	the release of the texture slots is not registered yet
 0x0041f840	2400	ef_addr32[600]	g_texture_slots	0xcd640, 0xcd7f0	address of the 0xc000-byte texture in each slot, 0 = none
+0x0040cd80	120	int16_t[3][20]	g_ground_loss_history	0x9b8a0	Lost ground units of NATO, the neutral sides and the enemy after each event
+0x0040cdf8	120	int16_t[3][20]	g_total_loss_history	0x9b8a0	As g_ground_loss_history, all losses
+0x0040ce70	24	uint16_t[4][3]	g_units_left	0x9b668, 0x9b780	Units by kind and side (NATO, neutral, enemy), less the losses
+0x0040ce88	120	int16_t[3][20]	g_area_loss_history	0x9b8a0	As g_ground_loss_history, target areas
+0x0040cf00	120	int16_t[3][20]	g_plane_loss_history	0x9b8a0	As g_ground_loss_history, aircraft
+0x0040cf78	24	uint16_t[4][3]	g_units_before	0x9b668	Units by kind and side before the event
+0x0040cf90	6	uint16_t[]	g_lost_air_defences	0x9a998	By side: NATO, neutral, enemy
+0x0040cf96	6	uint16_t[]	g_lost_transporters	0x9a998	By side: NATO, neutral, enemy
+0x0040cf9c	6	uint16_t[]	g_lost_tanks	0x9a998	By side: NATO, neutral, enemy
+0x0040cfa2	6	uint16_t[]	g_lost_supply_ships	0x9a998	By side: NATO, neutral, enemy
+0x0040cfa8	6	uint16_t[]	g_lost_carriers	0x9a998	By side: NATO, neutral, enemy
+0x0040cfae	6	uint16_t[]	g_lost_battleships	0x9a998	By side: NATO, neutral, enemy
+0x0040cfb4	6	uint16_t[]	g_lost_fighters	0x9a8b4	By side: NATO, neutral, enemy
+0x0040cfba	6	uint16_t[]	g_lost_bombers	0x9a8b4	By side: NATO, neutral, enemy
+0x0040cfc0	6	uint16_t[]	g_lost_transport_planes	0x9a8b4	By side: NATO, neutral, enemy
+0x0040cfc6	6	uint16_t[]	g_lost_other_planes	0x9a8b4	By side: NATO, neutral, enemy
+0x0040cfcc	6	uint16_t[]	g_lost_tankers	0x9a8b4	By side: NATO, neutral, enemy
+0x0040cfd2	6	uint16_t[]	g_lost_awacs	0x9a8b4	By side: NATO, neutral, enemy
+0x0040d026	2	int16_t	g_ground_history_count	0x9b8a0	last row of g_ground_loss_history
+0x0040d02c	2	int16_t	g_plane_history_count	0x9b8a0	last row of g_plane_loss_history
+0x0040d02e	2	int16_t	g_area_history_count	0x9b8a0	last row of g_area_loss_history

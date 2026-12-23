@@ -7,163 +7,116 @@
 
 #include <stdint.h>
 
-/* 27-byte completion record. Bytes at +0x15 are left untouched. */
-typedef struct EF_PACKED ef_completion_entry {
-    uint8_t kind;                 /* +0x00 */
-    uint16_t tag;                 /* +0x01 */
-    uint16_t mark_a;              /* +0x03 */
-    uint16_t mark_b;              /* +0x05 */
-    uint16_t heading;             /* +0x07 */
-    int32_t scaled_a;             /* +0x09 */
-    int32_t scaled_b;             /* +0x0d */
-    int32_t scaled_c;             /* +0x11 */
-    uint8_t untouched[6];
-} ef_completion_entry;
-
-/* External-grid fields read by 0xd290. The row stride is 0x45. */
-typedef struct EF_PACKED ef_external_completion_row {
-    uint8_t unknown_00[7];
-    int32_t raw_x;                /* +0x07 */
-    int32_t raw_y;                /* +0x0b */
-    int32_t raw_z;                /* +0x0f */
-    uint8_t present;              /* +0x13 */
-    uint8_t unknown_14[8];
-    uint8_t command;              /* +0x1c */
-    uint8_t unknown_1d[4];
-    int16_t mark_a;               /* +0x21 */
-    int16_t mark_b;               /* +0x23 */
-} ef_external_completion_row;
-
-EF_STATIC_ASSERT(ef_completion_entry_size, sizeof(ef_completion_entry) == 0x1b);
-EF_STATIC_ASSERT(ef_completion_scaled_c_off, offsetof(ef_completion_entry, scaled_c) == 0x11);
-EF_STATIC_ASSERT(ef_external_command_off, offsetof(ef_external_completion_row, command) == 0x1c);
-EF_STATIC_ASSERT(ef_external_mark_a_off, offsetof(ef_external_completion_row, mark_a) == 0x21);
-
-/* fistp the already-truncated height into entry->scaled_c (+0x11). */
-static void store_completion_height(ef_completion_entry *entry, double height);
-#pragma aux store_completion_height = \
+/* Store the already truncated HEIGHT with fistp. */
+static void store_report_height(ef_flight_report *report, double height);
+#pragma aux store_report_height = \
     "fistp dword ptr 11H[eax]" \
     parm [eax] [8087] modify exact []
 #ifdef EF_DECOMP_NATIVE
-static void store_completion_height(ef_completion_entry *entry, double height)
+static void store_report_height(ef_flight_report *report, double height)
 {
-    entry->scaled_c = (int32_t)__builtin_rint(height);
+    report->position.height = (uint32_t)(int32_t)__builtin_rint(height);
 }
 #endif
 
 /* The hook is an indirect callee-cleanup call. push the text, call
  * through the pointer, and leave the stack to the callee. */
-static void call_completion_error(ef_addr32 hook, ef_addr32 message);
-#pragma aux call_completion_error = \
+static void call_report_error(ef_addr32 hook, ef_addr32 message);
+#pragma aux call_report_error = \
     "push edx" \
     "call dword ptr [eax]" \
     parm [eax] [edx] modify exact [eax ecx edx]
 #ifdef EF_DECOMP_NATIVE
-static void call_completion_error(ef_addr32 hook, ef_addr32 message)
+static void call_report_error(ef_addr32 hook, ef_addr32 message)
 {
     guest_callptr1_x(hook, message);
 }
 #endif
 
-/* 0x0000d290  size 0x29f. No register inputs. EAX is the number of
- * 0x1b-byte completion records written. Index 0xff is skipped in both
- * tables. A clear slot word is the unsigned value 0xff. */
+/* Complain when the report after the last one does not fit. */
+static void check_report_count(int32_t count)
+{
+    if (count > g_flight_report_limit)
+        call_report_error(g_gui_error_hook, ef_guest_address(g_too_many_flight_reports));
+}
+
+/* Whether a unit of FLIGHT is still there. */
+static int flight_survives(const ef_flight_group *flight)
+{
+    int slot;
+    int survives = 0;
+
+    for (slot = 0; slot < 6; ++slot) {
+        uint16_t unit = (uint16_t)flight->units[slot];
+        ef_addr32 object;
+
+        if (unit == 0xff)
+            continue;
+        object = lookup_filtered_indexed_object((int16_t)unit);
+        if (object != 0 && (EF_U8(object + 0x24u) & 0x04) == 0)
+            survives = 1;
+    }
+    return survives;
+}
+
+static int32_t limit_to_map(int32_t cell)
+{
+    if (cell < 0)
+        return 0;
+    return cell > 399 ? 399 : cell;
+}
+
+/* 0xd290, 671 bytes. After a mission of the campaign, write the reports on all
+ * flights and then on the groups of ships (g_flight_reports). Index 0xff is
+ * not used in either list. Returns the number of reports. */
 int32_t write_flight_reports(void)
 {
     int32_t count = 0;
-    int32_t cursor = 0;
-    int32_t index = 0;
-    uint8_t *entries = (uint8_t *)ef_guest_memory_ptr(g_flight_reports);
-    int32_t rows = g_flight_count;
-    while (index < rows) {
+    int32_t index;
+
+    for (index = 0; index < g_flight_count; ++index) {
         ef_flight_group *flight;
-        ef_completion_entry *entry;
-        int slot;
-        uint8_t vacant = 1;
-        if (count > g_flight_report_limit) {
-            call_completion_error(g_gui_error_hook,
-                                  ef_guest_address(g_too_many_flight_reports));
-        }
+        ef_flight_report *report;
+
+        if (index == 0xff)
+            continue;
+        check_report_count(count);
         flight = EF_FLIGHT_GROUP(index);
-        for (slot = 0; slot < 6; ++slot) {
-            uint16_t link = (uint16_t)flight->units[slot];
-            ef_addr32 object;
-            if (link == 0xff) {
-                continue;
-            }
-            object = lookup_filtered_indexed_object((int16_t)link);
-            if (object != 0 && (((const uint8_t *)ef_guest_memory_ptr(object))[0x24] & 0x04) == 0) {
-                vacant = 0;
-            }
-        }
-        entry = (ef_completion_entry *)(entries + cursor);
-        if (vacant) {
-            entry->kind = 0;
-        } else if (flight->mode == EF_MODE_IN_HANGAR) {
-            entry->kind = 2;
-        } else {
-            entry->kind = 1;
-        }
-        entry->mark_a = (uint16_t)flight->mission_group;
-        entry->mark_b = (uint16_t)flight->mission_flight;
-        entry->scaled_a = (int16_t)double_to_scaled_b4250(flight->position[1]);
-        entry->scaled_b = (int16_t)double_to_scaled_b4250(flight->position[0]);
-        {
-            store_completion_height(entry, truncate_9d72c(
-                flight->position[2] / g_completion_height_divisor));
-        }
-        entry->heading = flight->base;
-        entry->tag = flight->waypoint;
-        cursor += 0x1b;
+        report = EF_FLIGHT_REPORT_AT(g_flight_reports, count);
+        if (!flight_survives(flight))
+            report->state = EF_FLIGHT_LOST;
+        else if (flight->mode == EF_MODE_IN_HANGAR)
+            report->state = EF_FLIGHT_IN_HANGAR;
+        else
+            report->state = EF_FLIGHT_UNDER_WAY;
+        report->mission = flight->mission_group;
+        report->flight = flight->mission_flight;
+        report->position.x = (uint32_t)(int32_t)(int16_t)double_to_scaled_b4250(flight->position[1]);
+        report->position.y = (uint32_t)(int32_t)(int16_t)double_to_scaled_b4250(flight->position[0]);
+        store_report_height(report, truncate_9d72c(flight->position[2] / g_completion_height_divisor));
+        report->base = flight->base;
+        report->waypoint = flight->waypoint;
         ++count;
-        ++index;
-        if (index == 0xff) {
-            ++index;
-        }
     }
-    index = 0;
-    rows = g_map_row_count;
-    while (index < rows) {
-        ef_external_completion_row *row;
-        ef_completion_entry *entry;
-        if (count > g_flight_report_limit) {
-            call_completion_error(g_gui_error_hook,
-                                  ef_guest_address(g_too_many_flight_reports));
-        }
-        row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
-                                             index * 0x45);
-        if (command_code_is_group_1b(row->command) != 0) {
-            int32_t scaled_x = row->raw_x >> 11;
-            int32_t scaled_z = row->raw_z >> 11;
-            entries = (uint8_t *)ef_guest_memory_ptr(g_flight_reports);
-            entry = (ef_completion_entry *)(entries + cursor);
-            entry->mark_a = (uint16_t)row->mark_a;
-            entry->mark_b = (uint16_t)row->mark_b;
-            if (scaled_x < 0) {
-                scaled_x = 0;
-            } else if (scaled_x > 0x18f) {
-                scaled_x = 0x18f;
-            }
-            if (scaled_z < 0) {
-                scaled_z = 0;
-            } else if (scaled_z > 0x18f) {
-                scaled_z = 0x18f;
-            }
-            entry->scaled_a = scaled_x;
-            entry->scaled_b = scaled_z;
-            entry->scaled_c = 0x190 - (row->raw_y >> 11);
-            entry->tag = (uint16_t)node_position_386f8((int16_t)index);
-            row = (ef_external_completion_row *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
-                                                 index * 0x45);
-            entries = (uint8_t *)ef_guest_memory_ptr(g_flight_reports);
-            entries[cursor] = (uint8_t)(row->present != 0);
-            cursor += 0x1b;
-            ++count;
-        }
-        ++index;
-        if (index == 0xff) {
-            ++index;
-        }
+    for (index = 0; index < g_map_row_count; ++index) {
+        ef_ground_site *site;
+        ef_flight_report *report;
+
+        if (index == 0xff)
+            continue;
+        check_report_count(count);
+        site = EF_GROUND_SITE(index);
+        if (command_code_is_group_1b(site->type) == 0)
+            continue;
+        report = EF_FLIGHT_REPORT_AT(g_flight_reports, count);
+        report->mission = site->mission;
+        report->flight = site->flight;
+        report->position.x = (uint32_t)limit_to_map(site->position_y >> 11);
+        report->position.y = (uint32_t)limit_to_map(site->position_x >> 11);
+        report->position.height = (uint32_t)(0x190 - (site->position_height >> 11));
+        report->waypoint = (int16_t)node_position_386f8((int16_t)index);
+        report->state = EF_GROUND_SITE(index)->unit_count != 0 ? EF_FLIGHT_UNDER_WAY : EF_FLIGHT_LOST;
+        ++count;
     }
     g_flight_report_count = (uint32_t)count;
     return count;

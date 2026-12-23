@@ -161,18 +161,19 @@ uint32_t speech_is_on(void)
     return g_speech_on;
 }
 
-/* 0x9ab30, 57 bytes. Run the sound bank update chain on the object from 0x9a544. */
+/* 0x9ab30, 57 bytes. Write the war summary to a text file: the losses, the
+ * results of the pilots and all combat results. */
 void save_war_summary(void)
 {
-    uint32_t obj = guest_fn_9a544_w();
+    ef_addr32 stream = open_loss_report();
 
-    guest_fn_9ab6c_w(obj);
-    guest_fn_9ac84_w(obj);
-    guest_fn_9ae44_w(obj);
-    guest_fn_9b04c_w(obj);
-    guest_fn_ca5c_w(obj);
-    guest_fn_9b2a4_w(obj);
-    guest_fn_bc421_w(obj);
+    write_loss_totals(stream);
+    write_plane_losses(stream);
+    write_surface_unit_losses(stream);
+    write_area_losses(stream);
+    guest_fn_ca5c_w(stream);
+    write_combat_log(stream);
+    open_list_node_bc421(stream);
 }
 
 /* 0x815f4. Forward all three playback arguments when speech is enabled. */

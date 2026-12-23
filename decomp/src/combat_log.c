@@ -8,22 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define RESULT_SIZE       0x36u
-
-/* Result record fields; words unless noted. */
-#define RESULT_WEAPON           0x09u /* byte */
-#define RESULT_SHOOTER_CATEGORY 0x0au /* 0 plane, 1 ship, 2 ground */
-#define RESULT_OUTCOME          0x0cu /* 5: no result, not written */
-#define RESULT_TARGET_CATEGORY  0x10u /* 0 plane, 1 ship, 2 ground, 3 static */
-#define RESULT_TARGET_STATIC    0x12u
-#define RESULT_TARGET_MISSION   0x16u
-#define RESULT_TARGET_GROUP     0x18u
-#define RESULT_TARGET           0x1au
-#define RESULT_TIME             0x2au /* day, hour, minute */
-#define RESULT_SHOOTER_MISSION  0x30u
-#define RESULT_SHOOTER_GROUP    0x32u
-#define RESULT_SHOOTER          0x34u
-
 #define FMT_HEADER        0x00131df8u /* "Übersicht Zusammenstöße\n\n\n" */
 #define FMT_MISSIONS      0x00131e13u /* "ZIELEINSÄTZE #%d : ABSCHUSSEINSÄTZE #%d" */
 #define FMT_GROUPS        0x00131e3bu /* "ZIELGRUPPE #%d : ABSCHUSSGRUPPE #%d" */
@@ -44,16 +28,6 @@
 #define NAMES_CATEGORY    0x001336c8u
 #define NAMES_WEAPON      0x00133634u
 #define NAMES_OUTCOME     0x00132d00u
-
-static int32_t result_word(ef_addr32 result, uint32_t offset)
-{
-    return (int16_t)EF_U16(result + offset);
-}
-
-static ef_addr32 result_at(int16_t i)
-{
-    return g_combat_results + (uint32_t)((int32_t)i * (int32_t)RESULT_SIZE);
-}
 
 static ef_addr32 table_entry(ef_addr32 table, int32_t index)
 {
@@ -86,11 +60,11 @@ static void copy_na(uint8_t *buffer)
 /* Name of a unit type in CATEGORY 0..2; returns 0 for other categories. */
 static ef_addr32 unit_name(int32_t category, int16_t type)
 {
-    if (category == 0)
+    if (category == EF_RESULT_PLANE)
         return table_entry(NAMES_PLANE, type);
-    if (category == 1)
+    if (category == EF_RESULT_SHIP)
         return table_entry(NAMES_SHIP, type);
-    if (category == 2)
+    if (category == EF_RESULT_GROUND)
         return table_entry(NAMES_GROUND, type);
     return 0;
 }
@@ -111,76 +85,61 @@ void write_combat_log(ef_addr32 stream)
 
     guest_fn_bc400(stream, FMT_HEADER);
     for (i = 0; (int32_t)i < (int32_t)g_combat_result_count; i++) {
-        ef_addr32 result = result_at(i);
+        const ef_combat_result *result = EF_COMBAT_RESULT(i);
         int16_t target_type, shooter_type;
         int32_t category;
         ef_addr32 name;
 
-        if (result_word(result, RESULT_OUTCOME) == 5)
+        if (result->outcome == EF_STATUS_NO_RESULT)
             continue;
-        guest_fn_bc400(stream, FMT_MISSIONS, result_word(result, RESULT_TARGET_MISSION),
-                       result_word(result, RESULT_SHOOTER_MISSION));
-        result = result_at(i);
+        guest_fn_bc400(stream, FMT_MISSIONS, result->target_mission, result->shooter_mission);
         guest_fn_bc400(stream, FMT_GROUPS,
-                       result_word(result, RESULT_TARGET_MISSION) == -1 ? -1
-                                                                        : result_word(result, RESULT_TARGET_GROUP),
-                       result_word(result, RESULT_SHOOTER_GROUP));
-        result = result_at(i);
-        guest_fn_bc400(stream, FMT_UNITS, result_word(result, RESULT_TARGET), result_word(result, RESULT_SHOOTER));
-        result = result_at(i);
-        guest_fn_bc400(stream, FMT_CATEGORY, table_entry(NAMES_CATEGORY, result_word(result, RESULT_TARGET_CATEGORY)));
+                       result->target_mission == -1 ? -1 : result->target_flight,
+                       result->shooter_flight);
+        guest_fn_bc400(stream, FMT_UNITS, result->target_unit, result->shooter_unit);
+        guest_fn_bc400(stream, FMT_CATEGORY, table_entry(NAMES_CATEGORY, result->target_kind));
 
-        result = result_at(i);
-        if (result_word(result, RESULT_TARGET) != -1)
-            target_type = unit_type(result_word(result, RESULT_TARGET), result_word(result_at(i), RESULT_TARGET_MISSION));
-        else if (result_word(result, RESULT_TARGET_MISSION) != -1)
-            target_type = group_type(result_word(result, RESULT_TARGET_MISSION));
+        if (result->target_unit != -1)
+            target_type = unit_type(result->target_unit, result->target_mission);
+        else if (result->target_mission != -1)
+            target_type = group_type(result->target_mission);
         else
             target_type = -1;
-        result = result_at(i);
-        if (result_word(result, RESULT_SHOOTER) != -1)
-            shooter_type = unit_type(result_word(result, RESULT_SHOOTER),
-                                     result_word(result_at(i), RESULT_SHOOTER_MISSION));
+        if (result->shooter_unit != -1)
+            shooter_type = unit_type(result->shooter_unit, result->shooter_mission);
         else
             shooter_type = -1;
 
-        result = result_at(i);
-        category = result_word(result, RESULT_TARGET_CATEGORY);
-        if (category >= 0 && category <= 2)
+        category = result->target_kind;
+        if (category >= EF_RESULT_PLANE && category <= EF_RESULT_GROUND)
             copy_string_9d749(ef_guest_address(target_name), unit_name(category, target_type));
-        else if (category == 3)
+        else if (category == EF_RESULT_AREA)
             copy_string_9d749(ef_guest_address(target_name),
                               table_entry(NAMES_STATIC,
-                                          EF_U8(list_nth_word((uint16_t)result_word(result, RESULT_TARGET_STATIC),
-                                                              ef_guest_address(&g_campaign_targets)) + 0xbu)));
+                                          EF_AREA(list_nth_word((uint16_t)result->target_area,
+                                                                ef_guest_address(&g_campaign_targets)))->type));
         else if (target_type == -1)
             copy_na(target_name);
 
         if (shooter_type != -1) {
-            category = result_word(result_at(i), RESULT_SHOOTER_CATEGORY);
+            category = result->shooter_kind;
             name = unit_name(category, shooter_type);
-            if (category >= 0 && category <= 2)
+            if (category >= EF_RESULT_PLANE && category <= EF_RESULT_GROUND)
                 copy_string_9d749(ef_guest_address(shooter_name), name);
         } else {
-            uint32_t weapon;
+            uint32_t weapon = result->weapon;
 
-            result = result_at(i);
-            weapon = EF_U8(result + RESULT_WEAPON);
-            if (weapon == 0x1bu && EF_U16(result + RESULT_TARGET_CATEGORY) == 0u)
+            if (weapon == EF_WEAPON_CANNON && result->target_kind == EF_RESULT_PLANE)
                 copy_string_9d749(ef_guest_address(shooter_name), STR_FLAK);
-            else if (weapon == 0x21u || weapon == 0x22u || weapon == 0x23u || weapon == 0x24u)
+            else if (weapon >= EF_WEAPON_SA_6 && weapon <= EF_WEAPON_RAPIER)
                 copy_string_9d749(ef_guest_address(shooter_name), STR_SAM);
             else
                 copy_na(shooter_name);
         }
 
         guest_fn_bc400(stream, FMT_NAMES, ef_guest_address(target_name), ef_guest_address(shooter_name));
-        result = result_at(i);
-        guest_fn_bc400(stream, FMT_TIME, result_word(result, RESULT_TIME), result_word(result, RESULT_TIME + 2u),
-                       result_word(result, RESULT_TIME + 4u));
-        result = result_at(i);
-        guest_fn_bc400(stream, FMT_WEAPON, table_entry(NAMES_WEAPON, EF_U8(result + RESULT_WEAPON)));
-        result = result_at(i);
-        guest_fn_bc400(stream, FMT_OUTCOME, table_entry(NAMES_OUTCOME, result_word(result, RESULT_OUTCOME)));
+        guest_fn_bc400(stream, FMT_TIME, result->day, result->hour, result->minute);
+        guest_fn_bc400(stream, FMT_WEAPON, table_entry(NAMES_WEAPON, result->weapon));
+        guest_fn_bc400(stream, FMT_OUTCOME, table_entry(NAMES_OUTCOME, result->outcome));
     }
 }

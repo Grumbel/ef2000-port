@@ -5,55 +5,53 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Four near-identical table-driven box drawing routines. */
+/* The graphs of the losses after each event, one line for each side. */
 
-/* Draw one row of three boxes per table entry 1..count: colours 3, 4 and 1, each from a (low, high) word pair at table + 0x28 * k, offset by 100, at a position that advances by 10 in x and y per entry. The entry count is the word at limit + 2. */
-static void draw_box_rows_common(uint32_t table, uint32_t limit)
+enum { COLOUR_NATO = 3, COLOUR_NEUTRAL = 4, COLOUR_ENEMY = 1 };
+
+/* Draw a line of COLOUR from row INDEX - 1 to row INDEX of LOSSES. */
+static void draw_graph_step(uint32_t colour, const int16_t *losses, int16_t index, int16_t x, int16_t y)
+{
+    int32_t from = (int16_t)(losses[index - 1] + 100);
+    int32_t to = (int16_t)(losses[index] + 100);
+
+    guest_fn_c95ac_x(colour, (uint32_t)(int32_t)x, (uint32_t)from, (uint32_t)(int32_t)y, (uint32_t)to);
+}
+
+/* Draw the rows of HISTORY up to row *LAST, 10 points apart. */
+static void draw_loss_graph(int16_t (*history)[20], const int16_t *last)
 {
     int16_t x = 0;
-    int16_t y = 10;
-    int16_t index = 1;
+    int16_t index;
 
-    while (index <= EF_S16(limit + 2u)) {
-        uint32_t slot = (uint32_t)(int32_t)index * 2u;
-        int32_t lo;
-        int32_t hi;
-
-        lo = (int16_t)(EF_S16(table + slot) + 0x64);
-        hi = (int16_t)(EF_S16(table + 2u + slot) + 0x64);
-        guest_fn_c95ac_x(3u, (uint32_t)(int32_t)x, (uint32_t)lo, (uint32_t)(int32_t)y, (uint32_t)hi);
-        lo = (int16_t)(EF_S16(table + 0x28u + slot) + 0x64);
-        hi = (int16_t)(EF_S16(table + 0x2au + slot) + 0x64);
-        guest_fn_c95ac_x(4u, (uint32_t)(int32_t)x, (uint32_t)lo, (uint32_t)(int32_t)y, (uint32_t)hi);
-        lo = (int16_t)(EF_S16(table + 0x50u + slot) + 0x64);
-        hi = (int16_t)(EF_S16(table + 0x52u + slot) + 0x64);
-        guest_fn_c95ac_x(1u, (uint32_t)(int32_t)x, (uint32_t)lo, (uint32_t)(int32_t)y, (uint32_t)hi);
-        y = (int16_t)(y + 10);
+    for (index = 1; index <= *last; index++) {
+        draw_graph_step(COLOUR_NATO, history[0], index, x, (int16_t)(x + 10));
+        draw_graph_step(COLOUR_NEUTRAL, history[1], index, x, (int16_t)(x + 10));
+        draw_graph_step(COLOUR_ENEMY, history[2], index, x, (int16_t)(x + 10));
         x = (int16_t)(x + 10);
-        index++;
     }
 }
 
-/* 0x99ee4, 251 bytes. Draw the box rows for the table at 0x40cdf6 (count word at 0x40d02a). */
+/* 0x99ee4, 251 bytes. The graph of all losses. */
 void draw_box_rows_99ee4(void)
 {
-    draw_box_rows_common(0x0040cdf6u, 0x0040d028u);
+    draw_loss_graph(g_total_loss_history, &g_tally_history_count);
 }
 
-/* 0x99fe0, 251 bytes. Draw the box rows for the table at 0x40cefe (count word at 0x40d02c). */
+/* 0x99fe0, 251 bytes. The graph of the lost aircraft. */
 void draw_box_rows_99fe0(void)
 {
-    draw_box_rows_common(0x0040cefeu, 0x0040d02au);
+    draw_loss_graph(g_plane_loss_history, &g_plane_history_count);
 }
 
-/* 0x9a0dc, 251 bytes. Draw the box rows for the table at 0x40cd7e (count word at 0x40d026). */
+/* 0x9a0dc, 251 bytes. The graph of the lost ground units. */
 void draw_box_rows_9a0dc(void)
 {
-    draw_box_rows_common(0x0040cd7eu, 0x0040d024u);
+    draw_loss_graph(g_ground_loss_history, &g_ground_history_count);
 }
 
-/* 0x9a1d8, 251 bytes. Draw the box rows for the table at 0x40ce86 (count word at 0x40d02e). */
+/* 0x9a1d8, 251 bytes. The graph of the destroyed target areas. */
 void draw_box_rows_9a1d8(void)
 {
-    draw_box_rows_common(0x0040ce86u, 0x0040d02cu);
+    draw_loss_graph(g_area_loss_history, &g_area_history_count);
 }
