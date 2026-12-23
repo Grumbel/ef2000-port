@@ -438,8 +438,9 @@ int32_t angle_d13ac(ef_addr32 record)
     return -(int32_t)angle_of_b3b1c((uint32_t)(-EF_S32(record + 0x14u)), length);
 }
 
-/* 0xd13dc, 14 bytes. 0xb3b1c(dword +8, dword +0x20). */
-uint32_t forward_pair_d13dc(ef_addr32 record)
+/* 0xd13dc, 14 bytes. Heading of the rotation matrix RECORD: the angle
+ * (0xb3b1c) of its dwords +8 and +0x20. */
+uint32_t matrix_heading(ef_addr32 record)
 {
     return (uint32_t)angle_of_b3b1c(EF_U32(record + 8u), EF_U32(record + 0x20u));
 }

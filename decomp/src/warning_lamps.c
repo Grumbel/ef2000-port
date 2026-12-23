@@ -86,19 +86,19 @@ void update_warning_lamps(ef_addr32 previous_unit)
         g_master_warning_delay -= (int16_t)step;
     }
 
-    set_record_state_14c5c(23, 2);
-    set_record_state_14c5c(24, 2);
-    set_record_state_14c5c(25, 2);
-    set_record_state_14c5c(17, 2);
-    set_record_state_14c5c(19, 2);
-    set_record_state_14c5c(15, 2);
+    set_warning_lamp(23, 2);
+    set_warning_lamp(24, 2);
+    set_warning_lamp(25, 2);
+    set_warning_lamp(17, 2);
+    set_warning_lamp(19, 2);
+    set_warning_lamp(15, 2);
 
     if (!(g_fuel_remaining >= g_warning_value_minimum) && g_low_value_warning_latched == 0u) {
-        set_record_state_14c5c(11, 10);
+        set_warning_lamp(11, 10);
         trigger_sound_8160c(56);
         g_low_value_warning_latched = 1;
     } else {
-        set_record_state_14c5c(11, 2);
+        set_warning_lamp(11, 2);
     }
 
     if (EF_U8(watched + 0x192u) != 0u || EF_U8(watched + 0x193u) != 0u)
@@ -146,7 +146,7 @@ void update_warning_lamps(ef_addr32 previous_unit)
          * compares the whole state word before writing its low byte. */
         if (read_event_slot_byte(lamp->slot) != state)
             trigger_sound_8160c((uint16_t)cue);
-        set_record_state_14c5c(lamp->slot, (uint8_t)state);
+        set_warning_lamp(lamp->slot, (uint8_t)state);
     }
 
     draw_label_entries_150d4();

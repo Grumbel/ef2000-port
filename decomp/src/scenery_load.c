@@ -75,7 +75,7 @@ uint32_t load_scenery_stream_7ab00(ef_addr32 filename)
     ef_addr32 plane;
     uint32_t slot;
 
-    clear_buffer_7a3e8();
+    prepare_scenery_buffer();
     alloc_work_area_3c410();
     if (g_scenery_initialized == 0) {
         g_scenery_name_slot = 0;
@@ -95,7 +95,7 @@ uint32_t load_scenery_stream_7ab00(ef_addr32 filename)
         return UINT32_MAX;
 
     g_scenery_name_count = EF_S16(g_scenery_name_table);
-    forward_value_1a2e78();
+    free_scenery_names();
     pick_random_pair_7aa3c();
 
     plane = g_active_plane_low;

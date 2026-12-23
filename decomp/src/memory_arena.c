@@ -70,8 +70,8 @@ void arena_free_e2af4(uint32_t block)
     }
 }
 
-/* 0xe2b54, 6 bytes. */
-uint32_t get_global_e2b54(void)
+/* 0xe2b54, 6 bytes. Free bytes of the arena. */
+uint32_t arena_free_bytes(void)
 {
     return g_arena_free_bytes;
 }

@@ -35,8 +35,9 @@ uint8_t table_contains_8c064(uint32_t value)
     return 0;
 }
 
-/* 0x8c0c8, 37 bytes. Store a value in the 0x898-entry table, aborting on a bad index. */
-void set_table_value_8c0c8(int16_t index, uint32_t value)
+/* 0x8c0c8, 37 bytes. Set the unit table entry INDEX; 0x898 or more is fatal
+ * ("out of array space for plane structures"). */
+void set_unit_pointer(int16_t index, uint32_t value)
 {
     if (index >= 0x898)
         ui_report_missing_record(0x0018a8a0u);

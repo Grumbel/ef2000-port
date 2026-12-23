@@ -73,7 +73,7 @@ void recompute_bounds_31d7c(void)
     update_scene_angle_first(r, *(uint16_t *)&rec[0x26]);
     update_scene_angle_second(r, *(uint16_t *)&rec[0x24]);
     g_camera_view_angles.target_pitch = (uint16_t)angle_d13ac(r);
-    g_camera_view_angles.target_roll = (uint16_t)forward_pair_d13dc(r);
+    g_camera_view_angles.target_roll = (uint16_t)matrix_heading(r);
 }
 
 /* 0x322ac, 207 bytes. Jitter the word 0x19e5cd (e.g. a shake offset) while the flags allow it (byte 0x19e557 is not 1, byte 0x19e5de is set, the object named by the high word of 0x1f71c8 exists and has +0x18d set). The amplitude is the double product 0x1a3078 * 0x182a31 * 0x182a39 rounded by 0x9d72c, plus 0x3c when byte 0x1a362e is set and plus 0x3c more when bit 0x20 of object+0x24 is set (16 bit); unless it is zero a random value (0xa45b3, 16 bit) modulo the amplitude minus half the amplitude is added to the word. */

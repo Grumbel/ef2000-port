@@ -81,15 +81,15 @@ void draw_overlay_pages_f3214(void)
 {
     int page;
 
-    call_e9a24_c386c();
-    toggle_page_dc250();
+    load_buffer_from_frame_a();
+    flip_video_page();
     apply_palette_d663c(0x00425c8cu);
 
     for (page = 4; page > 0; --page) {
         const ef_addr32 color = 0x00161e10u + page;
         int index;
 
-        call_e9a24_c386c();
+        load_buffer_from_frame_a();
         for (index = 0; index < g_overlay_rectangle_count; ++index) {
             const ef_overlay_rectangle *rect = overlay_rectangle(index);
 
@@ -106,7 +106,7 @@ void draw_overlay_pages_f3214(void)
                                       rect->right, rect->top,
                                       EF_U8(color), (uint16_t)g_overlay_colour);
         }
-        toggle_page_dc250();
+        flip_video_page();
     }
 }
 
@@ -129,7 +129,7 @@ static void apply_hover_parameters(ef_addr32 table)
     const ef_hover_parameter_block *block =
         ef_guest_memory_ptr(table + (int32_t)index * sizeof(*block));
 
-    set_param_block_dd9e4(block->first, block->second,
+    set_pointer_image(block->first, block->second,
                           (uint32_t)(int32_t)block->params[0],
                           (uint32_t)(int32_t)block->params[1],
                           (uint32_t)(int32_t)block->params[2],
@@ -189,7 +189,7 @@ void draw_path_segments_f3610(uint32_t index)
     uint32_t rec = (uint32_t)((int32_t)(int16_t)index * 0x2a);
     int16_t i;
     leave_scroll_mode_c39ac();
-    call_e9a24_c386c();
+    load_buffer_from_frame_a();
     for (i = 0; (int32_t)i < (int32_t)EF_S16(rec + 0x484be0u) - 1; i++) {
         uint32_t p = rec + (uint32_t)(int32_t)i * 4u;
         guest_fn_e7a34_x((uint32_t)(int32_t)EF_S16(p + 0x484be8u),
@@ -199,9 +199,9 @@ void draw_path_segments_f3610(uint32_t index)
                          EF_U8(0x00161e10u + (uint32_t)(int32_t)g_path_animation_stage),
                          (uint32_t)(int32_t)g_overlay_colour);
     }
-    toggle_page_dc250();
-    select_buffer_15b758();
-    save_and_draw_block_dd8dc();
+    flip_video_page();
+    draw_to_video_frame();
+    draw_pointer();
 }
 
 /* 0x85f78, 148 bytes. Starting after the current slot (byte +0x1d7) of the player's unit, scan its 20 three-byte slots (+0x198) cyclically for one of class key whose count word (+0x19c) is non-zero and whose type byte is not 0x21/0x22. Returns the slot, 0x13 (after storing key at 0x12bd25) or 0x14 for none. */
@@ -331,7 +331,7 @@ void draw_indicator_22f28(uint32_t index)
     int32_t idx = (int16_t)index;
     uint32_t rec = (uint32_t)(idx * 10);
     int32_t px, py;
-    if (get_text_slot_cd7f0(EF_S32(rec + 0x127a9du) >> 24) == 0u)
+    if (get_texture_slot(EF_S32(rec + 0x127a9du) >> 24) == 0u)
         return;
     if (EF_U8(0x001a81d8u + (uint32_t)(idx - (idx > 2 ? 5 : 0))) == 0u)
         return;

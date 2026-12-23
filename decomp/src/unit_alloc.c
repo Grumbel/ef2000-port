@@ -98,7 +98,7 @@ int32_t allocate_unit_slot_8c0f0(ef_addr32 template_unit)
 		unit = ALLOCATE(UNIT_RECORD_SIZE);
 		if (unit == 0u)
 			continue;
-		set_table_value_8c0c8((int16_t)slot, unit);
+		set_unit_pointer((int16_t)slot, unit);
 		if (template_unit != 0u)
 			memcpy_dc832(unit, template_unit, UNIT_RECORD_SIZE);
 		else

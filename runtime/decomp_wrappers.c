@@ -52,7 +52,7 @@ void guest_fn_f3b78(void) { process_command_dispatch_loop(); }
 uint16_t guest_read_selector_word(void) { return (uint16_t)step_generator_a45b3(); }
 
 /* 0x7a290 ignores its EAX input. */
-uint32_t guest_tail_7a290(uint32_t a) { (void)a; return low_byte_7a290(); }
+uint32_t guest_tail_7a290(uint32_t a) { (void)a; return ask_flight_choice(); }
 
 void guest_fn_cde00_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d)
 {
@@ -108,9 +108,9 @@ void guest_fn_7b4_w(uint32_t a0) { release_hook_slot_7b4(a0); }
 void guest_fn_cd414_w(uint32_t a0) { set_keyboard_leds_cd414(a0); }
 void guest_fn_3f8_x(uint32_t a0, uint32_t a1, uint32_t a2) { dosx_int21_2502_3f8(a0, a1, a2); }
 uint32_t guest_fn_c34cc_ret(uint32_t a0) { return start_driver_c34cc(a0); }
-void guest_fn_dd870_s(void) { restore_saved_block_dd870(); }
-void guest_fn_dd870_x(void) { restore_saved_block_dd870(); }
-void guest_fn_dd8c0_x(void) { redraw_if_unsaved_dd8c0(); }
+void guest_fn_dd870_s(void) { hide_pointer(); }
+void guest_fn_dd870_x(void) { hide_pointer(); }
+void guest_fn_dd8c0_x(void) { show_pointer(); }
 void guest_fn_ddae0_s(void) { poll_mouse_ddae0(); }
 void guest_fn_eab44(void) { (void)pump_records_eab44(); }
 uint32_t guest_fn_eac48_x(uint32_t a0, ef_addr32 a1) { return initialize_data_playback_eac48(a0, a1); }
@@ -121,7 +121,7 @@ void guest_fn_cbcc5(uint32_t a0, ef_addr32 a1, uint32_t a2) { (void)utoa_cbcc5(a
 ef_addr32 guest_fn_ed4e7_x(ef_addr32 a0, ef_addr32 a1) { return parse_format_flags(a0, a1); }
 void guest_fn_39204_w(void) { redraw_screen_39204(); }
 void guest_fn_68a28_w(void) { nop_68a28(); }
-uint16_t guest_fn_9ddfc_n(uint32_t a0) { return call_9de08_9ddfc(a0); }
+uint16_t guest_fn_9ddfc_n(uint32_t a0) { return load_page(a0); }
 void guest_fn_c4167_x(void) { renderer_finish_queue_c4167(); }
 void guest_fn_d86e0_x(uint32_t a0, uint32_t a1) { draw_horizon_d86e0(a0, a1); }
 void guest_fn_1001c(ef_addr32 a0, ef_addr32 a1, ef_addr32 a2, ef_addr32 a3, ef_addr32 a4, ef_addr32 a5, ef_addr32 a6, ef_addr32 a7, ef_addr32 a8, uint32_t a9) {
@@ -161,7 +161,7 @@ void guest_fn_1cd90_x(void) { adjust_level_1cd90(); }
 void guest_fn_1cfd8_x(void) { adjust_autopilot_1cfd8(); }
 uint32_t guest_fn_2fbc4_r(ef_addr32 a0) { set_general_view_2fbc4(a0); return 0; }
 uint16_t guest_fn_39548_x(ef_addr32 a0, uint32_t a1, int32_t a2) { return classify_view_sample_39548(a0, a1, a2); }
-uint8_t guest_fn_4904c_x(void) { return get_byte_4904c(); }
+uint8_t guest_fn_4904c_x(void) { return tactical_text_entry_is_active(); }
 void guest_fn_53270_x(void) { update_frame_time_53270(); }
 void guest_fn_5331c_x(void) { refresh_tactical_indicator(); }
 void guest_fn_57820(ef_addr32 a0) { format_event_message_57820(ef_guest_address(a0)); }
@@ -192,7 +192,7 @@ void guest_fn_cd2e8(int32_t a0) { (void)add_progress_cd2e8(a0); }
 uint16_t guest_fn_d13ac_w(ef_addr32 a0) { return angle_d13ac(a0); }
 void guest_fn_d605c_x(uint32_t a0, uint32_t a1, uint32_t a2) { send_midi_message(a0, a1, a2); }
 void guest_fn_d6340_x(uint32_t a, uint32_t b, uint32_t c) { build_curve_tables_d6340(a, b, c); }
-uint64_t guest_fn_d9b30_w(void) { return probe_service_d9b30(); }
+uint64_t guest_fn_d9b30_w(void) { return find_vfx1_headset(); }
 void guest_fn_d9ba0_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { (void)query_device_d9ba0(a0, a1, a2, a3, a4, a5); }
 uint32_t guest_fn_e6684_x(ef_addr32 a0, int32_t a1, int32_t a2, int32_t a3) { return partition_records_e6684(a0, a1, a2, a3); }
 void guest_fn_eaf80_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { draw_glyph_6x5_eaf80(a0, a1, a2, a3); }
@@ -201,7 +201,7 @@ uint32_t guest_fn_f8248_x(void) { return elapsed_centiseconds(); }
 uint32_t guest_fn_106718_t(uint32_t a0, uint32_t a1, uint32_t a2) { AIL_API_set_sample_address(a0, a1, a2); return 0; }
 uint32_t guest_fn_106740_t(uint32_t a0, uint32_t a1, uint32_t a2) { AIL_API_set_sample_type(a0, a1, a2); return 0; }
 uint32_t EF_CDECL guest_fn_106938_t(uint32_t a0, uint32_t a1) { return AIL_API_register_EOS_callback(a0, a1); }
-void guest_fn_109440_w(void) { run_pair_109440(); }
+void guest_fn_109440_w(void) { step_flight_controls(); }
 void guest_fn_109a80_w(void) { compute_accelerations_109a80(); }
 void guest_fn_109b20_w(void) { integrate_velocity_and_rates_109b20(); }
 void guest_fn_17754_w(void) { update_trigger_hold_17754(); }
@@ -283,7 +283,7 @@ void guest_fn_913dc(uint32_t a0, uint32_t a1) { (void)step_view_transition_913dc
 int32_t guest_fn_a312c_w(uint32_t a0) { return find_session_entry_a312c(a0); }
 void guest_fn_2479c_x(int32_t a0, int32_t a1, uint32_t a2) { (void)set_pursuit_geometry_2479c(a0, a1, a2); }
 uint8_t guest_fn_6ae30_x(int32_t a0) { return indexed_object_has_grid_link(a0); }
-uint8_t guest_fn_6e320_w(uint32_t a0, uint32_t a1) { return forward_table_entry_6e320(a0, a1); }
+uint8_t guest_fn_6e320_w(uint32_t a0, uint32_t a1) { return take_formation_station(a0, a1); }
 void guest_fn_6eaf4_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, double a4) { (void)a0; (void)a1; (void)a2; (void)a3; demand_roll_rate_6eaf4(a4); }
 void guest_fn_7bc0(int32_t a0, uint32_t a1) { (void)pick_roster_slot_7bc0(a0, a1); }
 void guest_fn_24f24_x(void) { update_speed_demand_24f24(); }
@@ -309,7 +309,7 @@ void guest_dispatch_object_event_optional(ef_addr32 a0, int16_t a1) { send_vecto
 void guest_dispatch_object_event_required(ef_addr32 a0, int16_t a1) { queue_effect_event_1d5f4(ef_guest_address(a0), a1); }
 uint32_t guest_forward_high_word(int32_t a0) { compact_slots_3739c(a0); return 0; }
 ef_addr32 guest_lookup_object_8ffe8(int32_t a0) { return lookup_scene_node(a0); }
-uint32_t guest_lookup_value(ef_addr32 a0) { return call_9de08_9ddfc(a0); }
+uint32_t guest_lookup_value(ef_addr32 a0) { return load_page(a0); }
 void guest_object_apply_unlink(ef_addr32 a0, ef_addr32 a1) { update_nearest_link_90880(a0, a1); }
 void guest_object_install_link(ef_addr32 a0, ef_addr32 a1) { clear_matching_link_b(a0, a1); }
 void guest_object_prepare_unlink(ef_addr32 a0, ef_addr32 a1) { track_closer_object_8f3f4(a0, a1); }
@@ -330,7 +330,7 @@ void guest_scene_apply(void) { update_flyby_camera_94d08(); }
 uint32_t guest_square_root_of(int32_t a0) { return integer_sqrt(a0); }
 ef_addr32 guest_table_entry_3c730(ef_addr32 a0, int32_t a1) { return find_entry_or_abort_3c730(a0, a1); }
 uint32_t guest_tail_8fbc8(uint32_t a0) { push_ring_record_8fbc8(a0); return 0; }
-uint32_t guest_tail_c3f70(uint32_t a0) { return tail_jump_c3f70(a0); }
+uint32_t guest_tail_c3f70(uint32_t a0) { return c_malloc(a0); }
 uint32_t guest_tail_fc354(uint32_t a0) { return strdup_fc354(a0); }
 void guest_tick_sample(void) { (void)sample_runtime_tick(); }
 void initialize_scene_angle_record(ef_addr32 a0) { init_bounds_d0b68(a0); }

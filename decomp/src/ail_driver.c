@@ -542,7 +542,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     AIL_start_timer(EF_U32(state + DIG_TIMER));
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_24) = DIG_RELEASE;
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_28) = state;
-    clear_buffer_117aa2(state);
+    clear_mix_buffer(state);
     convert_dig_output_buffer_117a0f(state, 0);
     convert_dig_output_buffer_117a0f(state, 1);
     return state;
@@ -590,7 +590,7 @@ uint32_t AIL_API_read_INI(ef_addr32 ini, ef_addr32 filename)
 
     fill_bytes_b3fb0(record, 0, INI_SIZE);
     fill_bytes_b3fb0(record + INI_IO, 0xffu, IO_PARAMS_SIZE);
-    stream = run_if_available_bc36a(filename, 0x001947fcu); /* fopen(filename, "rt") */
+    stream = open_stream(filename, 0x001947fcu); /* fopen(filename, "rt") */
     if (stream == 0)
         return 0;
 

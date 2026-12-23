@@ -188,7 +188,7 @@ static void run_frame(uint8_t *last_sent)
 		adjust_zoom_7baa4();
 		renderer_finish_queue_c4167();
 		if (step_view_transition_913dc(0xff, 2) == 3)
-			call_e9a24_c3850();
+			save_buffer_to_frame_b();
 	}
 	store_runtime_control_word(8);
 	store_runtime_control_word(9);
@@ -228,7 +228,7 @@ static void run_frame(uint8_t *last_sent)
 	EYE_HIGH(0) = (uint16_t)high_word(EYE_OPERAND(0));
 	EYE_HIGH(1) = (uint16_t)high_word(EYE_OPERAND(1));
 	EYE_HIGH(2) = (uint16_t)high_word(EYE_OPERAND(2));
-	set_params_and_run_c4654((uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
+	set_view_angles((uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
 		(uint32_t)(int32_t)high_word(EF_U32(0x002144a4u)),
 		(uint32_t)(int32_t)high_word(EF_U32(0x002144a2u)));
 	draw_debug_page();
@@ -274,7 +274,7 @@ void mission_loop_3dd30(void)
 	refresh_node_progress_1e28c();
 	reset_handler_1d420();
 	g_flight_finished = 0;
-	if (get_flag_7eebc() != 0)
+	if (sound_effects_are_on() != 0)
 		start_page_7feb0();
 	set_control_mode_a(0);
 	set_control_mode_b(0);
@@ -287,7 +287,7 @@ void mission_loop_3dd30(void)
 	clear_tactical_accumulators();
 	clear_flight_switches();
 	reset_slots_77be0();
-	reset_tables_45ba0();
+	clear_radio_history();
 	g_simulation_tick_step = 5;
 	advance_runtime_tick();
 	g_key_scancode = 0;
@@ -295,13 +295,13 @@ void mission_loop_3dd30(void)
 	EF_U8(0x001a3623u) = 0;
 	reset_selection_540d0();
 	init_sequence_5f60();
-	init_chain_97a4c();
-	store_pending_name_57714();
+	init_ejection_chain();
+	reset_player_names();
 	init_menu_entries_8fa84();
 	reset_channels_3dccc();
 	reseed_generator_a45a8();
 	if (g_network_game)
-		clear_dwords_135820();
+		clear_comms_counters();
 	if (EF_U8(0x00137204u))
 		build_shade_tables_d6478();
 
@@ -350,7 +350,7 @@ void mission_loop_3dd30(void)
 			age_timers_1e684();
 			check_base_contact_9114();
 			update_view_sound_7ef14();
-			forward_sound_state_982d4();
+			restart_cd_music();
 			update_sound_mode_98198();
 		}
 		store_runtime_control_word(2);
@@ -362,7 +362,7 @@ void mission_loop_3dd30(void)
 		}
 		store_runtime_control_word(4);
 		if (!g_frame_paused)
-			run_reset_sequence_3dcb0();
+			step_impacts();
 		setup_viewport_window_76620();
 		reset_view_c4105();
 		latch_values_ce328(0, g_video_width - 1, 0, g_video_height - 1);
@@ -372,19 +372,19 @@ void mission_loop_3dd30(void)
 		store_runtime_control_word(0x28);
 		if (g_network_game) {
 			get_net_data_581b0();
-			tail_jump_58094(0);
+			send_pending_packets(0);
 		}
 		if (g_external_players_gone) {
 			if (guest_fn_7e8c0_x(EF_U32(0x0012b06cu)) == 0) {
 				announce_ready_57030();
-				tail_jump_58094(0);
+				send_pending_packets(0);
 			}
 			g_external_players_gone = 0;
 		}
 		if ((g_watched_unit == 0xff && g_player_lost == 0) || g_round_finish_pending
 				|| g_message_filter
 				|| (g_local_player == 0 && g_network_players_ready < g_network_player_count)) {
-			clear_buffer_dc2c0();
+			clear_screen_buffer();
 			if (g_network_game)
 				draw_shadowed_text_48c90(0xf,
 					(int16_t)(0xa0 - ((int32_t)(int16_t)formatted_width_48d5c(WAIT_TEXT) >> 1)),

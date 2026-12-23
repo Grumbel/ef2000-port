@@ -105,8 +105,8 @@ void update_tick_rate_e3120(void)
     EF_F32(0x0015f8f4u) = (float)((double)delta * (double)0.01f);
 }
 
-/* 0x106be0, tail jump. Forward to 0xf8248. */
-uint32_t tail_jump_106be0(uint32_t a)
+/* 0x106be0. The head tracker's clock (0xf8248), in hundredths of a second. */
+uint32_t tracker_clock(uint32_t a)
 {
     return guest_tail_f8248(a);
 }

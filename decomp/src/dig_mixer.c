@@ -262,7 +262,7 @@ void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
         if (g_dig_service_buffer_index != -1 &&
             (uint32_t)g_dig_service_buffer_index != EF_U32(state + 0x38u)) {
             EF_U32(state + 0x38u) = (uint32_t)g_dig_service_buffer_index;
-            clear_buffer_117aa2(state);
+            clear_mix_buffer(state);
 
             state = g_dig_service_driver;
             g_dig_service_mixed_samples = 0;

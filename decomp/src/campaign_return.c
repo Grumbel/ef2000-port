@@ -45,12 +45,12 @@ void return_to_campaign_ba5c(void)
 
     if (g_campaign_goal_one != 0u) {
         set_pending_name_ac7a8(NAME_WAR_WON);
-        tail_jump_cbc9b(NAME_CAMPAIGN_FILE);
+        remove_file(NAME_CAMPAIGN_FILE);
         return;
     }
     if (g_campaign_goal_two != 0u) {
         set_pending_name_ac7a8(NAME_WAR_LOST);
-        tail_jump_cbc9b(NAME_CAMPAIGN_FILE);
+        remove_file(NAME_CAMPAIGN_FILE);
         return;
     }
 

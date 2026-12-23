@@ -155,7 +155,7 @@ void draw_map_view_from_above(void)
     g_scene_input_high.x = (int16_t)(g_scene_input_triplet.x >> 16);
     g_scene_input_high.y = (int16_t)(g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (int16_t)(g_scene_input_triplet.z >> 16);
-    set_params_and_run_c4654(0, 0, 0xc000);
+    set_view_angles(0, 0, 0xc000);
     draw_tile_window_7ac74(0, g_player_x, (uint32_t)g_map_view_height, g_player_y, 0);
     fill_rect_ceccc(0xe0, left, top, right, bottom);
     if (g_map_view_ready != 0)
@@ -273,7 +273,7 @@ static ef_addr32 map_file(int16_t index)
 /* Load a map picture into the back buffer and draw the markers on it. */
 static void load_map(int16_t index)
 {
-    select_buffer_146e40();
+    draw_to_frame_a();
     if ((uint16_t)start_driver_c34cc(map_file(index)) == 0)
         guest_callptr2_x(g_gui_error_hook, MAP_FILE_ERROR, map_file(index));
     clip_to_map();
@@ -352,7 +352,7 @@ void run_world_map_page(void)
     guest_callptr0_ret_x(g_clock_callback);
 
     do {
-        call_e9a24_c386c();
+        load_buffer_from_frame_a();
         clip_to_map();
         draw_map_player(3, (g_player_x >> MAP_CELL_SHIFT) + 1,
                         MAP_CELLS - (g_player_y >> MAP_CELL_SHIFT));
@@ -376,7 +376,7 @@ void run_world_map_page(void)
                 if (ticks >= 50) {
                     g_local_paused = 1;
                     send_owner_summary_56a4c();
-                    tail_jump_58094(0);
+                    send_pending_packets(0);
                     ticks = 0;
                 }
             }

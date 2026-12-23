@@ -14,8 +14,8 @@ void randomize_orientation_b038c(void)
     g_campaign_orientation_spread = (uint16_t)((int32_t)(half_word_9c960() & 0xffffu) % 0x2e);
 }
 
-/* 0xb03e8, 26 bytes. Clear three words 0x13799e, 0x1379a0 and 0x1379a2. */
-void clear_words_13799e(void)
+/* 0xb03e8, 26 bytes. Set the campaign clock to day 0, 00:00. */
+void clear_campaign_clock(void)
 {
     g_campaign_day = 0;
     g_campaign_hour = 0;

@@ -23,13 +23,13 @@ void report_fatal_text_a9aa8(ef_addr32 text)
 	}
 	g_menu_presentation_disabled = 0u;
 	if (g_script_condition_automatic == 0u) {
-		clear_buffer_dc2c0();
+		clear_screen_buffer();
 		set_black_palette_d65e8();
 		guest_sprintf_a4342(ef_guest_address(buf), 0x0018d818u, uppercase_string(text));
 		draw_text_font6_dd370(0xfu, 0x14u, 0xau, ef_guest_address(buf));
 		draw_text_font6_dd370(0xfu, 0x14u, 0x12u, 0x0018d82cu);
 		load_page_palette_f2660(0x0018d698u);
-		toggle_page_dc250();
+		flip_video_page();
 		apply_palette_d663c(0x00464060u);
 		g_key_scancode = 0u;
 		for (;;) {
@@ -53,7 +53,7 @@ uint32_t alloc_zeroed_cc6c0(uint32_t size, uint32_t fmt, ...)
     char msg[0x84];
     uint32_t p, i;
     va_list ap;
-    p = tail_jump_c3f70(size);
+    p = c_malloc(size);
     if (p == 0u) {
         if (fmt != 0u) {
             uint32_t arg_cursor;

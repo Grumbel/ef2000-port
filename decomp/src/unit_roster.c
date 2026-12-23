@@ -337,7 +337,7 @@ void draw_roster_list_7eda4(void)
     ef_addr32 name = ef_guest_address(frame + 0x28);
     int32_t y = (0xc8 - (int32_t)(g_network_player_count << 3)) >> 1;
     int16_t i;
-    clear_buffer_dc2c0();
+    clear_screen_buffer();
     for (i = 0; i < (int16_t)g_network_player_count; i++) {
         uint32_t flag = EF_U8((uint32_t)(int32_t)i * 0x1bu + 0x001a5c32u);
         int32_t w;
@@ -350,7 +350,7 @@ void draw_roster_list_7eda4(void)
         x = (int16_t)((0x140 - w) >> 1);
         draw_shadowed_text_48c90(flag != 0u ? 0xfu : 0xcu, x, (int16_t)y, text);
     }
-    toggle_page_dc250();
+    flip_video_page();
 }
 
 /* 0x76f58, 218 bytes. Report the formation members and leader to the roster function 0x76b30. */

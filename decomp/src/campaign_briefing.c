@@ -52,7 +52,7 @@ void show_campaign_briefing_357ec(ef_addr32 root)
     if (group == 0u)
         return;
 
-    file = run_if_available_bc36a(0x00182fe4u /* "campbrf.brf" */, 0x00182fe0u /* "w" */);
+    file = open_stream(0x00182fe4u /* "campbrf.brf" */, 0x00182fe0u /* "w" */);
     widget = find_widget_checked_a78bc(root, 0x00182ff0u /* "type" */);
     show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
     if (file != 0u)
@@ -182,7 +182,7 @@ void fill_mission_brief_9ea0(void)
 	}
 
 	dialog = find_named_or_abort_a46cc(0x0018060cu /* "missionbrief" */);
-	file = run_if_available_bc36a(0x00180660u /* "campbrf.brf" */, 0x0018065cu /* "w" */);
+	file = open_stream(0x00180660u /* "campbrf.brf" */, 0x0018065cu /* "w" */);
 	for (group = g_group_list_head; group != 0u && i < g_target_group_index; i++)
 		group = EF_U32(group + 4u);
 	if (group == 0u)
@@ -337,7 +337,7 @@ static void open_target_window(ef_addr32 group)
 		}
 	}
 	if (found) {
-		g_route_target_slot = (uint16_t)call_9de08_9ddfc(EF_U32(node + STATIC_NAME));
+		g_route_target_slot = (uint16_t)load_page(EF_U32(node + STATIC_NAME));
 		g_target_window_text = 0;
 		run_page_text_9e508((int16_t)(uint16_t)g_route_target_slot, 5u);
 		g_campaign_target_refresh_mode = 1u;
@@ -537,7 +537,7 @@ void draw_target_zoom_b69c(void)
 		CAMERA_Y = STILL_CAMERA_Y;
 		CAMERA_Z = 0;
 		g_scene_input_high.z = 0;
-		set_params_and_run_c4654(0u, (uint32_t)(int32_t)angle, 0xbffbu);
+		set_view_angles(0u, (uint32_t)(int32_t)angle, 0xbffbu);
 		render_target();
 		return;
 	}
@@ -547,7 +547,7 @@ void draw_target_zoom_b69c(void)
 		CAMERA_Z = (uint32_t)(int32_t)z << 16;
 		g_scene_input_high.z = (uint16_t)z;
 		CAMERA_Y = (uint32_t)(EF_S16(target + TARGET_OBJECT_Y) - 0x15e) << 16;
-		set_params_and_run_c4654(0u, (uint32_t)(int32_t)angle, 0xbffbu);
+		set_view_angles(0u, (uint32_t)(int32_t)angle, 0xbffbu);
 		render_target();
 		cx = (int16_t)(cx + 0x8a);
 		cy = (int16_t)(cy + 0x8d);
@@ -558,7 +558,7 @@ void draw_target_zoom_b69c(void)
 
 	rotate_offset_shift_c8d10((uint32_t)(int32_t)x, (uint32_t)(int32_t)EF_S16(target + TARGET_OBJECT_Y),
 	                          (uint32_t)(int32_t)z, 0x6804u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), (uint32_t)-120);
-	set_params_and_run_c4654(0u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), 0xe802u);
+	set_view_angles(0u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), 0xe802u);
 	EF_U8(ZOOM_TURN + 1u) += 2u;
 	render_target();
 	cx = (int16_t)(cx + 0x84);

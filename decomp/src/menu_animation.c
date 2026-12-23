@@ -65,7 +65,7 @@ extern void menu_animation_copy_effect(ef_addr32 destination);
 
 static void draw_menu_animation_frame(ef_addr32 record)
 {
-    call_e9a24_c386c();
+    load_buffer_from_frame_a();
     if (EF_U8(record + 0x11u) != 0u)
         draw_scrolling_text_a8718();
     else
@@ -73,7 +73,7 @@ static void draw_menu_animation_frame(ef_addr32 record)
     if (EF_U8(record + 0x11u) != 0u &&
         EF_U8(EF_U32(record + 0x13u) + 0x0fu) == 0u)
         g_scrolling_text_visible_characters = g_scrolling_text_total_characters;
-    toggle_page_dc250();
+    flip_video_page();
 }
 
 static void fade_menu_animation_out(ef_addr32 record)
@@ -109,16 +109,16 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     if (g_menu_presentation_disabled != 0u)
         return;
 
-    record = tail_jump_c3f70(0x17u);
+    record = c_malloc(0x17u);
     memcpy_dc832(record, source, 0x17u);
     if (EF_U8(source + 0x11u) != 0u) {
-        ef_addr32 text_record = tail_jump_c3f70(0x18u);
+        ef_addr32 text_record = c_malloc(0x18u);
         ef_addr32 text;
         ef_addr32 original_text;
 
         EF_U32(local + 8u) = text_record;
         memcpy_dc832(text_record, EF_U32(source + 0x13u), 0x18u);
-        text = tail_jump_c3f70(EF_U16(text_record + 0x12u));
+        text = c_malloc(EF_U16(text_record + 0x12u));
         EF_U32(local + 4u) = text;
         EF_U32(local) = text;
         original_text = EF_U32(source + 0x13u);
@@ -149,7 +149,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
         if (EF_U8(record + 0x11u) != 0u &&
             EF_U8(EF_U32(record + 0x13u) + 0x0fu) == 0u) {
             draw_scrolling_text_a8718();
-            toggle_page_dc250();
+            flip_video_page();
         }
         mode = EF_U8(record + 9u);
         if (mode == 1u)
@@ -206,10 +206,10 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     if (EF_U8(local + 0x10u) != 0u)
         ui_reset_panel_and_release();
     if (EF_U8(record + 0x11u) != 0u) {
-        tail_jump_c3f80(EF_U32(local));
-        tail_jump_c3f80(EF_U32(local + 8u));
+        c_free(EF_U32(local));
+        c_free(EF_U32(local + 8u));
     }
-    tail_jump_c3f80(record);
+    c_free(record);
 restore_mode:
     switch_display_mode_d1e50(2u);
 }

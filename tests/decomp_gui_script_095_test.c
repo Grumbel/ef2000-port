@@ -74,7 +74,7 @@ void gui_script_report_095(ef_addr32 format, unsigned arguments,
     ++report_count;
 }
 
-uint32_t get_address_ebd30(void)
+uint32_t errno_address(void)
 {
     return gui_script_guest_call_095(0xebd30u, 0, 0);
 }

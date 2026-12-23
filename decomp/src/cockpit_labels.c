@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* 0x14c5c, 224 bytes. Set the state byte of the 19-byte record IDX at 0x1225d4 to STATE; when it changed and the current object is not locked (flag 0x10 at +0x24), run 0x14d58 for the record and, for states 9 and 10, claim the UI slots (the record's own control byte at +0x12 with arg 8, then control 0x1f for state 9 or 0x1d for state 10 with arg 0x14) and push the event stored at +0xe. */
-void set_record_state_14c5c(int32_t idx, uint32_t state)
+void set_warning_lamp(int32_t idx, uint32_t state)
 {
     uint32_t rec = 0x001225d4u + (uint32_t)(int32_t)(int16_t)idx * 0x13u;
     uint8_t old = EF_U8(rec);
@@ -44,7 +44,7 @@ void draw_label_entries_150d4(void)
         int16_t bh = (int16_t)EF_U16(ent + 8u);
         uint32_t text = ent + 0xau;
         int32_t width, x, y;
-        uint32_t resource = get_text_slot_cd7f0((int16_t)EF_U8(ent + 1u));
+        uint32_t resource = get_texture_slot((int16_t)EF_U8(ent + 1u));
         if (resource == 0u)
             continue;
         enter_scroll_mode_c39f0(resource, 0x100u, 0xc0u);
@@ -72,8 +72,8 @@ void reset_dialog_latches(void)
     EF_U8(0x00197c50u) = EF_U8(0x00181730u);
 }
 
-/* 0x151c8, 8 bytes. */
-void set_flag_151c8(void)
+/* 0x151c8, 8 bytes. Show the ticker line again. */
+void repeat_ticker(void)
 {
     g_ticker_repeat = 1;
 }

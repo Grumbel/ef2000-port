@@ -39,7 +39,7 @@ static void request_quit(void)
 void run_flight_menu_19a80(void)
 {
 	ui_initialize_releases();
-	switch (low_byte_7a290()) {
+	switch (ask_flight_choice()) {
 	case CHOICE_RESUME:
 		ui_finalize_releases();
 		break;

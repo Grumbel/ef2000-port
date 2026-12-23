@@ -50,7 +50,7 @@ void draw_debug_view_page_3d4b0(void)
     ef_addr32 node;
     int16_t screen[2];
 
-    set_params_and_run_c4654((uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
+    set_view_angles((uint32_t)(int32_t)high_word(EF_U32(0x002144a6u)),
                              (uint32_t)(int32_t)high_word(EF_U32(0x002144a4u)),
                              (uint32_t)(int32_t)high_word(EF_U32(0x002144a2u)));
     EYE_OPERAND(0) = (uint32_t)g_scene_runtime_triplet[2];
@@ -89,7 +89,7 @@ void draw_debug_view_page_3d4b0(void)
     draw_formatted_text_3d308(0, 0xe, 0x001838dcu, (uint32_t)g_time_accelerated);
     draw_formatted_text_3d308(0, 0xf, 0x001838ecu, (uint32_t)g_waypoint_time,
                               (double)EF_F32(0x001a356cu), (double)EF_F32(0x001a357cu));
-    draw_formatted_text_3d308(0, 0x11, 0x0018390cu, get_global_b3d60(), read_counter_b3d68());
+    draw_formatted_text_3d308(0, 0x11, 0x0018390cu, get_stack_pool_remaining(), read_counter_b3d68());
     draw_formatted_text_3d308(0, 0x12, 0x0018392cu, (int32_t)high_word(EF_U32(0x002119f2u)),
                               (int32_t)high_word(EF_U32(0x00211adeu)));
     draw_formatted_text_3d308(0, 0x13, 0x00183944u, (uint32_t)g_palette_flash_level);

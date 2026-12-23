@@ -7,14 +7,14 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x39180, tail jump. Forward to 0x7a290. */
-uint32_t tail_jump_39180(uint32_t a)
+/* 0x39180. The choice prompt again (0x7a290). */
+uint32_t ask_flight_choice_39180(uint32_t a)
 {
     return guest_tail_7a290(a);
 }
 
-/* 0x7a290, 8 bytes. Low byte of 0x7a194's result. */
-uint8_t low_byte_7a290(void)
+/* 0x7a290, 8 bytes. The choice prompt 0x7a194, result in AL only. */
+uint8_t ask_flight_choice(void)
 {
     return (uint8_t)guest_fn_7a194_r();
 }

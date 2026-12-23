@@ -37,18 +37,18 @@ void show_menu_picture_a8a38(ef_addr32 record)
         EF_U8(EF_U32(record + 0x0eu) + 0x0fu) == 0u)
         prepare_scrolling_text_a82f0(EF_U32(record + 0x0eu));
 
-    select_buffer_146e40();
+    draw_to_frame_a();
     copy_string_9d749(g_menu_picture_path_buffer, record);
     strcat_9ca57(g_menu_picture_path_buffer, 0x0018d6a8u); /* ".lbm" */
     (void)start_driver_c34cc(g_menu_picture_path_buffer);
     leave_scroll_mode_c39ac();
-    call_e9a24_c386c();
+    load_buffer_from_frame_a();
     if (EF_U8(record + 0x0du) != 0u &&
         EF_U8(EF_U32(record + 0x0eu) + 0x0fu) == 0u)
         draw_scrolling_text_a8718();
     if (EF_U8(record + 9u) != 0u)
         set_black_palette_d65e8();
-    toggle_page_dc250();
+    flip_video_page();
     mode = EF_U8(record + 9u);
     if (mode == 1u)
         fade_palette_in_de580(0x00425c8cu);
@@ -64,9 +64,9 @@ void show_menu_picture_a8a38(ef_addr32 record)
     do {
         if (EF_U8(record + 0x0du) != 0u &&
             EF_U8(EF_U32(record + 0x0eu) + 0x0fu) != 0u) {
-            call_e9a24_c386c();
+            load_buffer_from_frame_a();
             draw_scrolling_text_a8718();
-            toggle_page_dc250();
+            flip_video_page();
         }
         wait_vsync_dc2e0();
         if (EF_U8(record + 0x0du) == 0u) {
@@ -100,16 +100,16 @@ void run_animation_loop_a8958(ef_addr32 record)
     guest_fn_f2660_w(0x0018d698u);
     owner = EF_U32(record + 5u);
     guest_fn_a82f0_w(owner);
-    clear_buffer_dc2c0();
+    clear_screen_buffer();
     guest_fn_a8718_w(owner);
-    toggle_page_dc250();
+    flip_video_page();
     fade_palette_in_de580(EF_U8(record + 2u) == 1 ? 0x00160e44u : 0x00464060u);
     count = EF_S32(record + 1u) >> 16;
     for (;;) {
         if (EF_U8(EF_U32(record + 5u) + 0xfu) != 0) {
-            clear_buffer_dc2c0();
+            clear_screen_buffer();
             guest_fn_a8718_w(EF_U32(record + 5u));
-            toggle_page_dc250();
+            flip_video_page();
         }
         count--;
         wait_vsync_dc2e0();

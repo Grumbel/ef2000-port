@@ -17,7 +17,7 @@ void reset_selection_540d0(void)
     g_map_row_refresh_index = 0;
     g_tracked_pair_refresh_index = 0;
     if (cached == 0)
-        EF_U16(0x001a5c1eu) = (uint16_t)call_9de08_9ddfc(0x00185b9cu);
+        EF_U16(0x001a5c1eu) = (uint16_t)load_page(0x00185b9cu);
 }
 
 /* 0x54210, 98 bytes. Cycle a frame counter every other tick and pass the frame to 0x8f4c. */
@@ -105,7 +105,7 @@ void rebuild_slot_mask_58028(void)
 
     EF_U8(0x00135799u) = 0;
     clear_scene_word_latches();
-    clear_counters_56208();
+    clear_score_counters();
     count = g_dialog_active_index_count;
     for (i = 1; i < count; i++)
         mask |= 1u << (uint8_t)i;

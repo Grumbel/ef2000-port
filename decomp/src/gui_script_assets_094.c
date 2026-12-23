@@ -65,7 +65,7 @@ void gui_script_gadgetry_f5214(void)
     int16_t brightest = 0;
     uint16_t index;
     parse_asset(0x1923c0u, 0x1923e8u, 0x192418u,
-                0x485f5au, select_buffer_146e40);
+                0x485f5au, draw_to_frame_a);
     EF_U16(0x485e02u) = 0u;
     for (index = 0u; index < 256u; ++index) {
         uint32_t value = rgb_total((int16_t)index);
@@ -83,5 +83,5 @@ void gui_script_gadgetry_f5214(void)
 void gui_script_name_f53bc(void)
 {
     parse_asset(0x19245cu, 0x192484u, 0x1924b4u,
-                0x485f63u, select_buffer_146e44);
+                0x485f63u, draw_to_frame_b);
 }

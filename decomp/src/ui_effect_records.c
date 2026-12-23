@@ -68,7 +68,7 @@ void link_effect_8ba30(ef_addr32 effect)
 {
     uint32_t base = find_entry_by_id_8fdf0((int16_t)EF_U16(effect + 0x1bu));
 
-    EF_U16(effect + 0x1bu) = (uint16_t)call_9de08_9ddfc(base + 0x15u);
+    EF_U16(effect + 0x1bu) = (uint16_t)load_page(base + 0x15u);
     if (EF_U16(effect + 0x21u) != 0)
         run_page_text_9e508((int16_t)EF_U16(effect + 0x1bu), (uint32_t)(int32_t)(int16_t)EF_U16(effect + 0x21u));
     EF_U32(effect + 0x1du) = g_effect_list;

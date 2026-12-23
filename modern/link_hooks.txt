@@ -13,7 +13,7 @@ mission_loop mission_loop_3dd30
 scene_nodes visit_all_scene_nodes
 clip_planes clip_segment_points_d299c
 clip_line clip_line_to_viewport
-render_objects forward_record_cf788
+render_objects draw_line_record
 screen_shapes draw_patterned_line_10d188
 screen_shapes put_pixel_fedcc
 screen_shapes put_block2_feddc

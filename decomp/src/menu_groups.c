@@ -19,7 +19,7 @@ uint32_t restore_list_state_a992c(void)
     g_current_menu_strip = EF_U32(0x004191e0u);
     g_script_current_instruction = EF_U32(0x004191e8u);
     g_script_current_instruction = EF_U32(EF_U32(0x004191e8u) + 5u);
-    return get_global_b3f48();
+    return get_menu_pool_base();
 }
 
 /* 0xa9d0c, 60 bytes. Select the list node at position count (1-based) and return its payload. */

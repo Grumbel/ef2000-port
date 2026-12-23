@@ -48,7 +48,7 @@ void present_frame_c9fc4(void)
 			width = (uint16_t)(g_video_width - (uint16_t)g_pointer_x);
 		if ((int32_t)(int16_t)(uint16_t)g_pointer_y + (int16_t)height > (int32_t)g_video_height)
 			height = (uint16_t)(g_video_height - (uint16_t)g_pointer_y);
-		get_screen_rows_eb1f0((uint16_t)g_pointer_x, (uint16_t)g_pointer_y, width, height, get_global_c382c());
+		get_screen_rows_eb1f0((uint16_t)g_pointer_x, (uint16_t)g_pointer_y, width, height, get_work_frame_b());
 		sprite = CURSOR_SPRITES + (uint32_t)g_cursor_index * SPRITE_SIZE;
 		blit_bitmap_clipped_ca290(g_ui_style_bitmap_source, ef_guest_address(&screen),
 		                          (uint32_t)(int32_t)EF_S16(sprite + SPRITE_SOURCE_X),
@@ -58,23 +58,23 @@ void present_frame_c9fc4(void)
 		                          (uint32_t)(int32_t)(int16_t)(uint16_t)g_pointer_x, (uint32_t)(int32_t)(int16_t)(uint16_t)g_pointer_y,
 		                          SPRITE_STRIDE);
 	}
-	toggle_page_dc250();
+	flip_video_page();
 	if (g_fade_in_pending != 0u) {
 		g_fade_in_pending = 0;
 		fade_palette_in_de580(FADE_PALETTE);
 	}
 	if (cursor_shown())
-		put_screen_rows_eb050((uint16_t)g_pointer_x, (uint16_t)g_pointer_y, width, height, get_global_c382c());
+		put_screen_rows_eb050((uint16_t)g_pointer_x, (uint16_t)g_pointer_y, width, height, get_work_frame_b());
 }
 
-/* 0xab954, tail jump. Forward to 0xc9fc4. */
-uint32_t tail_jump_ab954(uint32_t a)
+/* 0xab954. Show the finished frame (0xc9fc4). */
+uint32_t gui_present_frame(uint32_t a)
 {
     return guest_tail_c9fc4(a);
 }
 
-/* 0xc9ec4, tail jump. Forward to 0xdc2c0. */
-void tail_jump_c9ec4(void)
+/* 0xc9ec4. Clear the screen buffer (0xdc2c0). */
+void gui_clear_screen(void)
 {
     guest_tail_dc2c0();
 }
@@ -83,7 +83,7 @@ void tail_jump_c9ec4(void)
 void redraw_ca17c(void)
 {
     g_gui_direct_draw = 1;
-    clear_buffer_dc2c0();
+    clear_screen_buffer();
     if (g_fade_in_pending != 0)
         set_black_palette_d65e8();
     else

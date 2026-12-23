@@ -47,7 +47,7 @@ static void check_flight_done(int16_t index, const ef_flight_group *flight)
 	}
 	if (busy != 0u)
 		return;
-	set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_IN_HANGAR);
+	set_flight_mode((uint32_t)(int32_t)index, EF_MODE_IN_HANGAR);
 	if ((uint16_t)flight->units[0] != 0xffu)
 		dispatch_unit_event_46254((uint32_t)(int32_t)flight->units[0], 0x899, 0x5fu, 0u, 0u, 0u);
 }
@@ -128,7 +128,7 @@ void track_flight_2c778(int16_t index)
 	case EF_MODE_STRIKE:
 	case EF_MODE_ATTACK_SITE:
 		if (grid_has_object_mode(index, 2u) != 0u)
-			set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_DOGFIGHT);
+			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_DOGFIGHT);
 		break;
 	case EF_MODE_TAKE_OFF:
 		if (flight->departure != 1u)
@@ -138,7 +138,7 @@ void track_flight_2c778(int16_t index)
 		if (flight->mission == EF_FLIGHT_MISSION_SCRAMBLE)
 			set_grid_link_state(index, EF_MODE_INTERCEPT);
 		else
-			set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_CRUISE);
+			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
 	case EF_MODE_LAND:
 		check_flight_done(index, flight);
@@ -175,7 +175,7 @@ void track_flight_2c778(int16_t index)
 	case EF_MODE_REFUEL:
 		if (grid_has_object_mode(index, 0x0eu) == 0u && grid_has_object_mode(index, 0x0fu) == 0u &&
 		    grid_has_object_mode(index, 0x10u) == 0u)
-			set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_CRUISE);
+			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
 	}
 }

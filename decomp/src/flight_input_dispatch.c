@@ -84,7 +84,7 @@ static void update_analog_flight_input(void)
 
     if (!g_left_engine_running && !g_right_engine_running) {
         g_player_throttle = 0.0;
-    } else if (store_inverse_ratio_d6cac(ef_guest_address(&axis))) {
+    } else if (read_throttle_axis(ef_guest_address(&axis))) {
         demand = (double)axis * 0.4 + 0.6;
         g_player_throttle = demand > 1.0 ? 1.0 : demand;
     } else if ((g_joystick_flags & 2u) != 0u && g_throttle_axis_high > g_throttle_axis_low) {

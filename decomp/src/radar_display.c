@@ -46,7 +46,7 @@ void draw_tactical_range_line(uint16_t color, int32_t x0, int32_t y0,
     g_line_request.y0 = (int16_t)y0;
     g_line_request.x1 = (int16_t)x1;
     g_line_request.y1 = (int16_t)y1;
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 void draw_tactical_range_rings(const ef_tactical_ring_offset ring[36],
@@ -152,7 +152,7 @@ void draw_radar_display_646d4(int16_t index)
     int32_t y = widget->y;
     int32_t half_width = widget->width >> 1;
     int32_t half_height = widget->height >> 1;
-    ef_addr32 slot = get_text_slot_cd7f0(widget->background_slot);
+    ef_addr32 slot = get_texture_slot(widget->background_slot);
 
     if (slot == 0u)
         return;
@@ -180,8 +180,9 @@ void draw_radar_display_646d4(int16_t index)
     leave_scroll_mode_c39ac();
 }
 
-/* 0x65d18, 12 bytes. */
-void store_631bc_65d18(void)
+/* 0x65d18, 12 bytes. Make the next radar contact the target of the radar
+ * zoom. */
+void zoom_to_next_radar_contact(void)
 {
     g_radar_zoom_target = (int16_t)next_round_robin_record();
 }

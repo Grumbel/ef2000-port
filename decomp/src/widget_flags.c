@@ -68,7 +68,7 @@ void init_entities_a59d8(void)
         update_loadout_maxima_a4eec(object);
         clamp_extents_a5000(object);
         limit_widget_size_a5070(object);
-        forward_widget_position(object);
+        refresh_widget_position(object);
         layout_window_scrollbars_a5764(object);
         walk_children_a66a0(object);
         refresh_children_a6998(object);

@@ -142,7 +142,7 @@ static double stack_double(uint32_t low, uint32_t high)
 /* 0xc4654 takes three stack angles, the first at [ESP+4]. */
 void configure_scene_angles(int16_t z, int16_t y, int16_t x)
 {
-    set_params_and_run_c4654((uint32_t)(int32_t)z, (uint32_t)(int32_t)y,
+    set_view_angles((uint32_t)(int32_t)z, (uint32_t)(int32_t)y,
                              (uint32_t)(int32_t)x);
 }
 /* Calls through the parser allocation hook at 0x121ebc (0xe744 or 0xe764);
@@ -211,7 +211,7 @@ double guest_fn_a4470(double value)
 }
 void guest_fn_a7a1c(uint32_t a, uint32_t b, uint32_t c) { native_menu_boundary(0x000a7a1cu); }
 void guest_fn_dc280_x(uint32_t a, uint32_t i) { (void)a; (void)i; cycle_page_dc280(); }
-void guest_fn_dc2c0_x(uint32_t a, uint32_t i) { (void)a; (void)i; clear_buffer_dc2c0(); }
+void guest_fn_dc2c0_x(uint32_t a, uint32_t i) { (void)a; (void)i; clear_screen_buffer(); }
 /* Stores the viewport into the immediates of the span code at 0xdc5xx. */
 void guest_fn_dc71b_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e) { patch_span_dc71b(a, b, c, d, e); }
 /* 0xdcb96 natively: exp(x) with the original thresholds; arguments at or
@@ -269,7 +269,7 @@ double guest_fn_ebee4(uint32_t low, uint32_t high, int32_t exponent) { return sc
  * the unformatted text (or the default at 0x18f408 when FMT is 0). */
 static uint32_t native_alloc_zeroed(uint32_t size, ef_addr32 fmt)
 {
-    uint32_t block = tail_jump_c3f70(size);
+    uint32_t block = c_malloc(size);
     if (block == 0u)
         guest_callptr1_x(EF_U32(0x00132a74u), fmt != 0u ? fmt : 0x0018f408u);
     fill_bytes_b3fb0(block, 0u, size);
@@ -293,7 +293,7 @@ void guest_fn_1142cc(uint32_t a, uint32_t b) { (void)a; (void)b; native_menu_bou
 uint32_t guest_query_status_value(ef_addr32 destination)
 {
     (void)destination;
-    return get_flag_810ec();
+    return speech_is_on();
 }
 
 /* comms_initialize.c: the driver initializer installed at 0x136ba0.

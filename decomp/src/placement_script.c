@@ -320,8 +320,8 @@ ef_addr32 duplicate_string_3ccec(ef_addr32 text)
     return copy;
 }
 
-/* 0x3c434, 10 bytes. Tail-call 0xe2af4 with dword 0x1a2e78. */
-uint32_t forward_value_1a2e78(void)
+/* 0x3c434, 10 bytes. Free the scenery name table. */
+uint32_t free_scenery_names(void)
 {
     return guest_fn_e2af4(g_scenery_name_table);
 }

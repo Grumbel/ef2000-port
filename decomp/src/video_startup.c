@@ -36,7 +36,7 @@ void init_video_d1d40(uint32_t width, uint32_t height)
     free_buffers_c37ec();
     init_work_buffers_c3770();
     guest_callptr_eax_x(g_video_prepare_callback, 0u);
-    clear_buffer_dc2c0();
+    clear_screen_buffer();
     guest_callptr_eax_x(g_video_present_callback, 0u);
 }
 
@@ -101,7 +101,7 @@ ef_addr32 configure_vesa_framebuffer_c3ae8(void)
         g_video_present_callback = VESA_PRESENT_DIRECT;
     } else {
         release_buffer_c3a48();
-        g_video_frame_buffer = tail_jump_c3f70(g_video_width * 2u + g_video_frame_bytes + 4u);
+        g_video_frame_buffer = c_malloc(g_video_width * 2u + g_video_frame_bytes + 4u);
         if (g_video_frame_buffer == 0u)
             guest_callptr1_x(g_gui_error_hook, VIDEO_BUFFER_ALLOCATION_MESSAGE);
     }

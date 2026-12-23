@@ -104,8 +104,9 @@ uint32_t setup_rotation_c4565(uint32_t *esi)
 	return dispatch_word_c5e56(esi);
 }
 
-/* 0xc4654, 44 bytes. Stack (ret 0xc): store the three arguments in dwords 0x1590b0 (first), 0x1590ac (second), 0x1590a8 (third) and build the rotation matrix from them (0xe7a7c: EBX third, ESI second, EDI first). */
-void set_params_and_run_c4654(uint32_t a, uint32_t b, uint32_t c)
+/* 0xc4654, 44 bytes. Set the view angles (first roll, second heading, third
+ * pitch; ret 0xc) and build the view matrix from them (0xe7a7c). */
+void set_view_angles(uint32_t a, uint32_t b, uint32_t c)
 {
     g_renderer_pitch = c;
     g_renderer_heading = b;
@@ -127,7 +128,7 @@ uint32_t swap_word_c5372(uint32_t *ebx)
 }
 
 /* 0xc6800, 11 bytes. Implicit-register fragment (EAX, EDX, EBX pass through unchanged to the callee): call the function pointer at 0x159158 with ECX = 1; the code after it belongs to the next routine. */
-void call_hook_159158_c6800(uint32_t eax, uint32_t edx, uint32_t ebx)
+void call_vertex_hook(uint32_t eax, uint32_t edx, uint32_t ebx)
 {
 	guest_callptr4_x(g_renderer_vertex_hook, eax, edx, ebx, 1u);
 }

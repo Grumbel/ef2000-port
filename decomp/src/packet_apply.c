@@ -83,8 +83,9 @@ void apply_unit_message_54f4c(ef_addr32 message)
     send_unit_pending_54688(id, EF_U8(message + 3u));
 }
 
-/* 0x55050, 52 bytes. */
-void clear_pending_55050(ef_addr32 message)
+/* 0x55050, 52 bytes. Packet 0x24: when it names this player and the object
+ * it wants to take over, give the takeover up. */
+void receive_takeover_refusal(ef_addr32 message)
 {
     if (EF_U8(message + 3u) == g_local_player && (uint16_t)g_takeover_object == EF_U16(message + 1u)) {
         g_takeover_pending = 0;
@@ -92,8 +93,9 @@ void clear_pending_55050(ef_addr32 message)
     }
 }
 
-/* 0x550d8, 67 bytes. Copy the 0x19-byte payload of a message into object message[1]. */
-void copy_payload_550d8(ef_addr32 message)
+/* 0x550d8, 67 bytes. Packet 0x21: copy position, angles and speed (0x16
+ * bytes) into the scene node in word +1. */
+void receive_scene_node_position(ef_addr32 message)
 {
     ef_addr32 object = guest_lookup_object_8ffe8((int32_t)EF_S16(message + 1u));
 
@@ -235,17 +237,20 @@ void set_name_56d18(uint32_t value)
     }
 }
 
-/* 0x56e94, 59 bytes. */
-void handle_message_56e94(ef_addr32 message)
+/* 0x56e94, 59 bytes. Packet 0x31: show the text of the player in byte +1
+ * when it is for everyone (byte +0x7a clear) or comes from this player's own
+ * side, and confirm it. */
+void receive_player_text(ef_addr32 message)
 {
     if (EF_U8(message + 0x7au) == 0 ||
         EF_U8(0x0012584cu + g_local_player) == EF_U8(0x0012584cu + EF_U8(message + 1u)))
-        set_owner_name_789d0(EF_U8(message + 1u), message + 2u);
+        show_player_text(EF_U8(message + 1u), message + 2u);
     send_marker_word_packet_33();
 }
 
-/* 0x56f30, 60 bytes. Forward a message to 0x8f22c when its unit has a nonzero slot word. */
-void forward_slot_message_56f30(ef_addr32 message)
+/* 0x56f30, 60 bytes. Packet 0x32: a station of a unit ran out; update its
+ * shape part (0x8f22c). */
+void receive_station_empty(ef_addr32 message)
 {
     ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(message + 1u));
     uint32_t slot;
@@ -309,8 +314,9 @@ void clear_owner_slot_5736c(ef_addr32 message)
     EF_U16(g_object_link_record_base + (uint32_t)EF_U8(unit + 0x187u) * 25u + (uint32_t)slot * 2u + 0x13u) = 0xff;
 }
 
-/* 0x57480, 380 bytes. Copy a decoded descriptor into its 0x30-byte table entry. */
-void store_descriptor_entry_57480(ef_addr32 src)
+/* 0x57480, 380 bytes. Packet 0x3f: copy a map entry into the table 0x211af0
+ * (0x30 bytes each). */
+void receive_map_entry(ef_addr32 src)
 {
     ef_addr32 e = 0x00211af0u + (uint32_t)(EF_S32(src + 0x13u) >> 16) * 0x30u;
 
@@ -332,8 +338,9 @@ void store_descriptor_entry_57480(ef_addr32 src)
     }
 }
 
-/* 0x57620, 48 bytes. */
-void handle_entry_57620(ef_addr32 message)
+/* 0x57620, 48 bytes. Packet 0x40: add the damage in word +3 to the map entry
+ * in word +1. */
+void receive_map_entry_damage(ef_addr32 message)
 {
     int32_t index = EF_S16(message + 1u);
 
@@ -341,8 +348,9 @@ void handle_entry_57620(ef_addr32 message)
     guest_fn_cd2e8(EF_S16(message + 3u));
 }
 
-/* 0x57714, 150 bytes. Clear the eight name slots, then store the pending name (upper-cased) in its slot. */
-void store_pending_name_57714(void)
+/* 0x57714, 150 bytes. Clear the names and scores of the eight players, then
+ * store this player's name in upper case. */
+void reset_player_names(void)
 {
     int16_t i;
     uint32_t slot;
@@ -393,7 +401,7 @@ void mark_filtered_object(ef_addr32 record)
 /* 0x5511c, 38 bytes. Marshal record fields to 0x46454 (callee pops the two
  * stack dwords): EAX signed word +1, EDX signed high word of dword +1,
  * EBX byte +5, ECX dword +6, then dwords +0xa and +0xe on the stack. */
-void forward_record_to_46454(ef_addr32 record)
+void receive_unit_event(ef_addr32 record)
 {
     apply_unit_event_46454(EF_S16(record + 1u), EF_S32(record + 1u) >> 16, EF_U8(record + 5u),
                    EF_U32(record + 6u), EF_U32(record + 0xau), EF_U32(record + 0xeu));
@@ -408,8 +416,9 @@ void set_activity_record_flag(ef_addr32 record)
     guest_refresh_activity_records();
 }
 
-/* 0x54ff4, 91 bytes. */
-void handle_message_54ff4(ef_addr32 message)
+/* 0x54ff4, 91 bytes. Packet 0x16: unless time is being skipped, answer with
+ * the state of flight +1 when it is this player's or nobody's. */
+void receive_flight_state_request(ef_addr32 message)
 {
     int16_t unit;
     uint8_t owner;

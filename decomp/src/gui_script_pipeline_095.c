@@ -68,10 +68,10 @@ static int32_t read_integer(uint32_t error_format)
 {
     uint32_t error;
     int32_t value;
-    error = get_address_ebd30();
+    error = errno_address();
     EF_U32(error) = 0u;
     value = parse_int(TOKEN);
-    error = get_address_ebd30();
+    error = errno_address();
     if (EF_U32(error) != 0u)
         report(error_format, 3u);
     return value;
@@ -168,7 +168,7 @@ void process_command_dispatch_loop(void)
             case 0xf2e74u: read_plain_entry_f2e74(); break;
             case 0xf2fbcu: read_entry_f2fbc(); break;
             case 0xf314cu: read_pair_list_f314c(); break;
-            case 0xf35d8u: load_path_value_f35d8(); break;
+            case 0xf35d8u: set_overlay_colour(); break;
             case 0xf3f84u: gui_options_display_f3f84(); break;
             case 0xf3b1cu: load_path_f3b1c(); break;
             case 0xf3b40u: load_path_value_f3b40(); break;

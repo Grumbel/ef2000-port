@@ -84,8 +84,10 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     apply_to_widget_a75b4(screen, 0x00187cdcu, ef_guest_address(text)); /* "overall" */
 }
 
-/* 0x7bc00, 61 bytes. Toggle a flag word, then run 0x7bc40 on a named widget. */
-void toggle_named_widget_7bc00(void)
+/* 0x7bc00, 61 bytes. Switch the debriefing between the two groups
+ * (g_sim_debrief_group) and show the status (0x7bc40) in widget "1" of the
+ * "debrief" dialog. */
+void toggle_debrief_group(void)
 {
     g_sim_debrief_group = (uint16_t)(1 - g_sim_debrief_group);
     guest_fn_c768_w((int16_t)g_sim_debrief_group);

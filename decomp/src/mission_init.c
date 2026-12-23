@@ -123,8 +123,9 @@ int16_t load_mission_init_52164(void)
     return 1;
 }
 
-/* 0x3dcb0, 15 bytes. Run 0x394e0 and 0x8846c, then tail-call 0x888cc. */
-void run_reset_sequence_3dcb0(void)
+/* 0x3dcb0, 15 bytes. Apply the pending impact, then step the objects and the
+ * round impacts. */
+void step_impacts(void)
 {
     apply_pending_394e0();
     step_objects_8846c();

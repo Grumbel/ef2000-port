@@ -9,11 +9,11 @@
 #include "ef_mem.h"
 
 /* 0xf2a30, 142 bytes. Apply the palette at 0x425c8c, decrement the word 0x1616ee and send the parameter block built from 0x485920/0x48591c and the words at 0x48594a..0x485954 to 0xdd9e4; when 0x161e18 and 0x161e16 are clear and 0x1616ed is set, set 0x161e18 to 0xffff. */
-void send_param_block_f2a30(void)
+void restore_options_pointer(void)
 {
     apply_palette_d663c(0x00425c8cu);
     EF_U16(0x001616eeu) = (uint16_t)(EF_U16(0x001616eeu) - 1u);
-    set_param_block_dd9e4(EF_U32(0x00485920u), EF_U32(0x0048591cu),
+    set_pointer_image(EF_U32(0x00485920u), EF_U32(0x0048591cu),
                           (uint32_t)(int32_t)EF_S16(0x0048594eu), (uint32_t)(int32_t)EF_S16(0x0048594au),
                           (uint32_t)(int32_t)EF_S16(0x00485954u), (uint32_t)(int32_t)EF_S16(0x00485952u),
                           (uint32_t)(int32_t)EF_S16(0x00485950u), (uint32_t)(int32_t)EF_S16(0x0048594cu));
@@ -29,12 +29,12 @@ void update_remote_view_f2ac0(void)
         return;
     if (g_keyboard_held_keys[16] == 0u)
         return;
-    get_view_state_dd988(0x00485920u, 0x0048591cu, 0x0048594eu, 0x0048594au,
+    get_pointer_image(0x00485920u, 0x0048591cu, 0x0048594eu, 0x0048594au,
                          0x00485954u, 0x00485952u, 0x00485950u, 0x0048594cu);
-    restore_saved_block_dd870();
-    r = tail_jump_39180(0u) & 0xffffu;
+    hide_pointer();
+    r = ask_flight_choice_39180(0u) & 0xffffu;
     if (r == 0u) {
-        send_param_block_f2a30();
+        restore_options_pointer();
     } else if (r == 1u) {
         guest_callptr1_x(g_gui_error_hook, 0x001918e8u);
     } else if (r == 2u) {
@@ -43,9 +43,9 @@ void update_remote_view_f2ac0(void)
         EF_U8(0x00161e20u) = 1u;
     }
     if (EF_U8(0x004859deu) == 0u) {
-        call_e9a24_c386c();
-        toggle_page_dc250();
-        select_buffer_15b758();
+        load_buffer_from_frame_a();
+        flip_video_page();
+        draw_to_video_frame();
     }
 }
 
@@ -113,7 +113,7 @@ void draw_overlay_polys_f3378(void)
     int16_t n;
     if (g_overlay_polygon_count != 0u && EF_U8(0x004859dcu) != 0u)
         draw_overlay_pages_f3214();
-    select_buffer_146e40();
+    draw_to_frame_a();
     n = (int16_t)EF_U16(0x001616e6u);
     for (i = 0; n > 0 && i < (int16_t)EF_U16(0x001616e6u); i++) {
         ef_addr32 p = 0x004853feu + (uint32_t)((int32_t)i * 0x16);
@@ -141,27 +141,27 @@ void present_status_frame_f34cc(void)
 	if (EF_U8(0x004859dcu) == 0u)
 		set_black_palette_d65e8();
 	if (EF_U8(0x004859deu) == 0u) {
-		toggle_page_dc250();
+		flip_video_page();
 		if (EF_U8(0x004859ddu) != 0u)
 			draw_overlay_polys_f3378();
-		call_e9a24_c386c();
-		toggle_page_dc250();
+		load_buffer_from_frame_a();
+		flip_video_page();
 		if (EF_U8(0x004859dcu) == 0u)
 			fade_palette_in_de580(0x00425c8cu);
 		else
 			apply_palette_d663c(0x00425c8cu);
-		select_buffer_15b758();
-		save_and_draw_block_dd8dc();
-		redraw_if_unsaved_dd8c0();
+		draw_to_video_frame();
+		draw_pointer();
+		show_pointer();
 		return;
 	}
-	select_buffer_146e40();
+	draw_to_frame_a();
 	copy_string_9d749(0x00485908u, g_menu_picture_path_buffer);
 	guest_sprintf_a4342(g_menu_animation_interval_buffer, 0x00191990u, (uint32_t)EF_U8(0x004859dfu));
 	for (i = 0; i < 10u; i++)
 		EF_U8(g_menu_animation_effect_buffer + i) = EF_U8(0x00191994u + i);
 	if ((uint16_t)guest_fn_eac48_x(7u, 0x00417250u) != 0u) {
-		tail_jump_c3f80(g_remote_script);
+		c_free(g_remote_script);
 		guest_callptr2_x(g_gui_error_hook, 0x001919a0u, 0x00485908u);
 	}
 	refresh_f3480();
@@ -179,9 +179,9 @@ void draw_shadow_box_f3904(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
     int32_t v1 = (int16_t)a2;
     int32_t u1 = (int16_t)a3;
     uint32_t c;
-    restore_saved_block_dd870();
+    hide_pointer();
     if (EF_U8(0x004859deu) != 0u)
-        call_e9a24_c386c();
+        load_buffer_from_frame_a();
     draw_tactical_line((uint32_t)(u0 + 1), (uint32_t)(v1 + 1), (uint32_t)(u0 + 1), (uint32_t)(v0 + 1), 0u);
     draw_tactical_line((uint32_t)(u1 + 1), (uint32_t)(v1 + 1), (uint32_t)(u0 + 1), (uint32_t)(v1 + 1), 0u);
     draw_tactical_line((uint32_t)(u1 + 1), (uint32_t)(v0 + 1), (uint32_t)(u1 + 1), (uint32_t)(v1 + 1), 0u);
@@ -194,9 +194,9 @@ void draw_shadow_box_f3904(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3)
     draw_tactical_line((uint32_t)u1, (uint32_t)v0, (uint32_t)u1, (uint32_t)v1, c);
     c = (uint32_t)g_overlay_colour;
     draw_tactical_line((uint32_t)u0, (uint32_t)v0, (uint32_t)u1, (uint32_t)v0, c);
-    save_and_draw_block_dd8dc();
+    draw_pointer();
     if (EF_U8(0x004859deu) != 0u)
-        toggle_page_dc250();
+        flip_video_page();
 }
 
 /* 0xf3a1c, 139 bytes. Skip script lines until the token buffer 0x48592c matches NAME (0xa4380 == 0) or the end marker string 0x1919c8; if the end marker was reached, format the "section not found" message (format 0x1919cc, NAME) into a 100-byte stack buffer and pass it to the error callback at 0x132a74. Remembers the previous script position (0x485928 -> 0x485924) and clears byte 0x1616ec first. */
@@ -239,13 +239,13 @@ void show_splash_picture_f41dc(uint32_t name)
         if (size == 0u)
             guest_callptr2_x(g_gui_error_hook, 0x00191a9cu, p);
     }
-    g_remote_script = tail_jump_c3f70(size);
+    g_remote_script = c_malloc(size);
     if (g_remote_script == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x00191ad0u);
     guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, g_remote_script);
     latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
     reset_flags_f4178();
-    tail_jump_c3f80(g_remote_script);
+    c_free(g_remote_script);
 }
 
 /* 0xf4640, 138 bytes. Read the next significant script line into the buffer at 0x4859e0: leading spaces/tabs are skipped, characters are stored up to a NUL or newline (a line longer than 0x400 reports 0x191c38 through the pointer at 0x132a74), the line counter dword 0x161ea8 is advanced, and comment lines (first byte ';') and empty lines that did not end the input are skipped. Word 0x161eac is cleared first. */
@@ -376,27 +376,27 @@ uint32_t result_f2800(void)
 /* 0xf3480, 32 bytes. */
 void refresh_f3480(void)
 {
-    toggle_page_dc250();
-    call_e9a24_c386c();
+    flip_video_page();
+    load_buffer_from_frame_a();
     poll_mouse_ddae0();
-    save_and_draw_block_dd8dc();
-    toggle_page_dc250();
+    draw_pointer();
+    flip_video_page();
 }
 
 /* 0xf34a0, 42 bytes. */
 void refresh_f34a0(void)
 {
-    select_buffer_146e40();
+    draw_to_frame_a();
     guest_fn_eab44();
     leave_scroll_mode_c39ac();
-    call_e9a24_c386c();
+    load_buffer_from_frame_a();
     poll_mouse_ddae0();
-    save_and_draw_block_dd8dc();
-    toggle_page_dc250();
+    draw_pointer();
+    flip_video_page();
 }
 
-/* 0xf35d8, 22 bytes. Word 0x161e1c = 0x9d4cd(0x48592c) after 0xf2cd0(). */
-void load_path_value_f35d8(void)
+/* 0xf35d8, 22 bytes. Read the overlay colour from the script. */
+void set_overlay_colour(void)
 {
     read_script_token_f2cd0();
     g_overlay_colour = (int16_t)parse_int(0x0048592cu);
@@ -406,10 +406,10 @@ void load_path_value_f35d8(void)
 void refresh_f35f0(void)
 {
     leave_scroll_mode_c39ac();
-    call_e9a24_c386c();
-    toggle_page_dc250();
-    select_buffer_15b758();
-    save_and_draw_block_dd8dc();
+    load_buffer_from_frame_a();
+    flip_video_page();
+    draw_to_video_frame();
+    draw_pointer();
 }
 
 /* 0xf3aa8, 114 bytes. For an 22-byte record at 0x485400 + index * 22, run the 0xf3904 call (unless 0x4859db is set), then format its text at +8. */

@@ -44,7 +44,7 @@ void collapse_screen_1e480(uint8_t mode, int32_t colour)
     while (size > 0) {
         cycle_page_dc280();
         step = size;
-        clear_buffer_dc2c0();
+        clear_screen_buffer();
         half = step / 2;
         fill_rect_ceccc((uint32_t)(int32_t)(int16_t)colour, (int32_t)g_view_clip_left,
                         (int32_t)g_view_origin_y - half, (int32_t)g_view_clip_right,
@@ -56,7 +56,7 @@ void collapse_screen_1e480(uint8_t mode, int32_t colour)
     size = (int16_t)((uint16_t)g_view_clip_right - (uint16_t)g_view_clip_left);
     while (size > 0) {
         cycle_page_dc280();
-        clear_buffer_dc2c0();
+        clear_screen_buffer();
         step = size;
         half = step / 2;
         fill_rect_ceccc((uint32_t)(int32_t)(int16_t)colour, (int32_t)g_view_origin_x - half,
@@ -72,7 +72,7 @@ void collapse_screen_1e480(uint8_t mode, int32_t colour)
             set_fade_colour((uint8_t)((int32_t)i * (int32_t)PALETTE_MAX / FADE_STEPS));
         else
             --colour;
-        clear_buffer_dc2c0();
+        clear_screen_buffer();
         fill_rect_ceccc((uint32_t)(int32_t)(int16_t)colour, (int32_t)g_view_origin_x,
                         (int32_t)g_view_origin_y, (int32_t)g_view_origin_x + 1,
                         (int32_t)g_view_origin_y + 1);

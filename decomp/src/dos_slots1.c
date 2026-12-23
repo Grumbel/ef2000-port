@@ -25,7 +25,7 @@ void release_hook_slot_7b4(uint32_t idx)
 /* 0x106dc4, 103 bytes. Wait on a ring record until its data arrives (0), the end marker 0x4f (0) or 0x45 (8) is popped, or the timeout expires (3). */
 uint32_t wait_ring_data_106dc4(ef_addr32 rec, uint32_t timeout)
 {
-    uint32_t start = tail_jump_106be0(rec);
+    uint32_t start = tracker_clock(rec);
     for (;;) {
         if (serial_receive_empty(EF_U32(rec)) == 0u) {
             int32_t key = serial_get_byte(EF_U32(rec));

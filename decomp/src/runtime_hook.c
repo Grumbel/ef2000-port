@@ -66,8 +66,8 @@ void initialize_x87_runtime_120746(void)
 #endif
 }
 
-/* 0x11d24e, tail jump. Forward to 0x120485. */
-uint32_t tail_jump_11d24e(uint32_t a)
+/* 0x11d24e. Install the runtime hook (0x120485). */
+uint32_t startup_install_hook(uint32_t a)
 {
     return guest_tail_120485(a);
 }

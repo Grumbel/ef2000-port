@@ -19,8 +19,9 @@ void store_offset_cd2a8(uint32_t pointer)
         (uint16_t)offset;
 }
 
-/* 0xcd640, 58 bytes. Allocate the 0xc000-byte text block of a slot when it has none. */
-void ensure_text_block_cd640(int16_t slot)
+/* 0xcd640, 58 bytes. Allocate the 0xc000-byte block of a texture slot when
+ * it has none. */
+void allocate_texture_slot(int16_t slot)
 {
     if (EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4)) == 0) {
         uint32_t block = guest_fn_c3f70(0xc000u);
@@ -31,8 +32,9 @@ void ensure_text_block_cd640(int16_t slot)
     }
 }
 
-/* 0xcd67c, 79 bytes. Copy a text into the block of a slot; abort when empty or too long. */
-void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text)
+/* 0xcd67c, 79 bytes. Load the texture file TEXT into the block of SLOT; a
+ * missing file or one above 0xc000 bytes is fatal. */
+void load_texture_into_slot(int16_t slot, ef_addr32 text)
 {
 #ifdef EF_DECOMP_NATIVE
     int32_t length = (int32_t)guest_callptr_eax_ret_x(g_resource_size_hook, text);
@@ -52,17 +54,18 @@ void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text)
 #endif
 }
 
-/* 0xcd724, 47 bytes. Store a text in a fixed slot (0..99). */
-void set_text_slot_cd724(int16_t slot, ef_addr32 text)
+/* 0xcd724, 47 bytes. Load the texture file TEXT into a fixed slot (0..99). */
+void set_texture_slot(int16_t slot, ef_addr32 text)
 {
     if (slot < 0 || slot >= 0x64)
         ui_report_missing_record(0x0018f5dcu);
-    ensure_text_block_cd640(slot);
-    copy_text_to_slot_cd67c(slot, text);
+    allocate_texture_slot(slot);
+    load_texture_into_slot(slot, text);
 }
 
-/* 0xcd754, 73 bytes. Store a text in the next dynamic slot and return its id. */
-uint32_t add_text_slot_cd754(ef_addr32 text)
+/* 0xcd754, 73 bytes. Load the texture file TEXT into the next free slot from
+ * 100 on and return the slot number. */
+uint32_t add_texture_slot(ef_addr32 text)
 {
     uint32_t next = EF_U32(0x0015b730u) + 1u;
     uint32_t id = (uint32_t)EF_U16(0x0015b730u) + 0x64u;
@@ -70,8 +73,8 @@ uint32_t add_text_slot_cd754(ef_addr32 text)
     EF_U32(0x0015b730u) = next;
     if ((int32_t)next >= 0x1f4)
         ui_report_missing_record(0x0018f5f0u);
-    ensure_text_block_cd640((int16_t)id);
-    copy_text_to_slot_cd67c((int16_t)id, text);
+    allocate_texture_slot((int16_t)id);
+    load_texture_into_slot((int16_t)id, text);
     return id;
 }
 
@@ -98,18 +101,19 @@ void free_table_blocks_cd7a0(void)
     EF_U32(0x0015b730u) = 0;
 }
 
-/* 0xcd7f0, 42 bytes. Return the text block of a slot (0..599). */
-uint32_t get_text_slot_cd7f0(int16_t slot)
+/* 0xcd7f0, 42 bytes. Address of the texture in SLOT (0..599). */
+uint32_t get_texture_slot(int16_t slot)
 {
     if (slot < 0 || slot >= 0x258)
         ui_report_missing_record(0x0018f604u);
     return EF_U32(0x0041f840u + (uint32_t)((int32_t)slot * 4));
 }
 
-/* 0xcd81c, 15 bytes. Forward the stack word to 0xcd7f0. */
-uint32_t forward_word_cd81c(int16_t stack_value)
+/* 0xcd81c, 15 bytes. The same as 0xcd7f0 with the slot number in the low
+ * word of the stack argument. */
+uint32_t get_texture_slot_word(int16_t stack_value)
 {
-    return get_text_slot_cd7f0((int32_t)stack_value);
+    return get_texture_slot((int32_t)stack_value);
 }
 
 /* 0xcd29c, 9 bytes. */

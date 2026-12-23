@@ -30,15 +30,15 @@ static void read_pair(uint32_t first_error, uint32_t second_error,
 {
     ef_addr32 error_pointer;
     gui_script_next_token_f46cc();
-    error_pointer = get_address_ebd30();
+    error_pointer = errno_address();
     EF_U32(error_pointer) = 0u;
     *first = parse_int(TOKEN);
-    error_pointer = get_address_ebd30();
+    error_pointer = errno_address();
     if (EF_U32(error_pointer) != 0u)
         report(first_error, 3u);
     gui_script_next_token_f46cc();
     *second = parse_int(TOKEN);
-    error_pointer = get_address_ebd30();
+    error_pointer = errno_address();
     if (EF_U32(error_pointer) != 0u)
         report(second_error, 3u);
 }

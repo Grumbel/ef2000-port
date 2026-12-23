@@ -423,14 +423,14 @@ void draw_tactical_contact_display_3a3a8(int16_t widget)
     if (player == 0)
         return;
 
-    g_renderer_texture_source = get_text_slot_cd7f0(box->background_slot);
+    g_renderer_texture_source = get_texture_slot(box->background_slot);
     if (g_renderer_texture_source == 0)
         return;
     enter_scroll_mode_c39f0(g_renderer_texture_source, 0x100u, 0xc0u);
     if (g_contact_range_ring_ready == 0)
         build_ring_table_3a2d0();
     g_tactical_contact_style = box->overlays;
-    g_renderer_texture_source = get_text_slot_cd7f0(8);
+    g_renderer_texture_source = get_texture_slot(8);
     if (g_renderer_texture_source == 0)
         return;
 

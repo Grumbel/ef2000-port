@@ -9,14 +9,14 @@
 #include "ef_native_menu.h"
 #endif
 
-/* 0xc3824, 6 bytes. */
-uint32_t get_global_c3824(void)
+/* 0xc3824, 6 bytes. Address of work frame A. */
+uint32_t get_work_frame_a(void)
 {
     return g_work_frame_a;
 }
 
-/* 0xc382c, 6 bytes. */
-uint32_t get_global_c382c(void)
+/* 0xc382c, 6 bytes. Address of work frame B. */
+uint32_t get_work_frame_b(void)
 {
     return g_work_frame_b;
 }
@@ -107,8 +107,8 @@ void set_video_mode_d1de8(uint32_t mode, uint32_t mode_id, uint32_t height, uint
     init_video_d1d40(width, height);
 }
 
-/* 0xdc250, 46 bytes. Toggle the page flag between 0 and 1 around the page callbacks. */
-void toggle_page_dc250(void)
+/* 0xdc250, 46 bytes. Show the page just drawn and prepare the other one. */
+void flip_video_page(void)
 {
     check_error_flag_eb35c();
 #ifdef EF_DECOMP_NATIVE

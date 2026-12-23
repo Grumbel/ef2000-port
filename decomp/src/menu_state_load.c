@@ -39,8 +39,8 @@ uint32_t load_named_state_aad7c(ef_addr32 name)
 	EF_U8(name + i) = 0u;
 #ifdef EF_DECOMP_NATIVE
 	native_menu_path(look, 0x64u, name, 0, 0);
-	if (call_9c858_18d57c() != 0u) {
-		ef_addr32 prefix = call_9c858_18d57c();
+	if (getenv_langdir() != 0u) {
+		ef_addr32 prefix = getenv_langdir();
 		native_menu_path(data, 0xb4u, name, default_path_a7b70(), prefix);
 	} else {
 		native_menu_path(data, 0xb4u, name, default_path_a7b70(), 0);
@@ -57,8 +57,8 @@ uint32_t load_named_state_aad7c(ef_addr32 name)
 	resolve_scene_groups_aa350();
 #else
 	guest_sprintf_a4342(look, 0x0018d7e8u, name);
-	if (call_9c858_18d57c() != 0u) {
-		uint32_t r80 = call_9c858_18d57c();
+	if (getenv_langdir() != 0u) {
+		uint32_t r80 = getenv_langdir();
 		uint32_t r70 = guest_fn_a7b70_x();
 		guest_sprintf_a4342(data, 0x0018d7ccu, r70, r80, name);
 	} else {

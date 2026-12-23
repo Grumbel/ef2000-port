@@ -241,7 +241,7 @@ void draw_options_pointer_6718c(int16_t x, int16_t y, int16_t old_x, int16_t old
     if ((int32_t)abs_a28f2((int32_t)old_y - (int32_t)y) > (int32_t)dx)
         speed = (int16_t)abs_a28f2((int32_t)old_y - (int32_t)y);
 
-    bitmap = get_text_slot_cd7f0(7);
+    bitmap = get_texture_slot(7);
     if (bitmap == 0u)
         return;
 
@@ -298,7 +298,7 @@ void options_music_67be8(int16_t button)
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         g_options_widgets[6].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         reset_sound_state_984b4();
-        reset_mode_98280();
+        deselect_sound_slot();
     } else if (button == 1) {
         g_sound_slot_mode = 1;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
@@ -309,7 +309,7 @@ void options_music_67be8(int16_t button)
         g_sound_slot_mode = 2;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_OFF;
         g_options_widgets[6].state[0] = OPTIONS_BUTTON_OFF;
-        reset_mode_98280();
+        deselect_sound_slot();
     }
     if (g_sound_slot_mode > g_ui_status_flag_c)
         g_sound_slot_mode = 0;
@@ -319,7 +319,7 @@ void options_music_67be8(int16_t button)
 void options_sfx_67c98(int16_t button)
 {
     set_control_mode_a((uint8_t)(button == 0));
-    if (get_flag_7eebc() == 0u) {
+    if (sound_effects_are_on() == 0u) {
         g_options_sfx_enabled = 0;
         reset_menu_80120();
     } else {
@@ -331,7 +331,7 @@ void options_sfx_67c98(int16_t button)
 void options_speech_67ccc(int16_t button)
 {
     set_control_mode_b((uint8_t)(button == 0));
-    g_options_speech_enabled = (uint8_t)(get_flag_810ec() != 0u);
+    g_options_speech_enabled = (uint8_t)(speech_is_on() != 0u);
 }
 
 /* 0x67cec, 201 bytes. Drag the joystick sensitivity slider. */
@@ -634,7 +634,7 @@ void options_sfx_state_67a64(ef_addr32 on, ef_addr32 off)
     if (g_mode_input_enabled_a == 0u) {
         EF_U16(on) = 2;
         EF_U16(off) = 2;
-    } else if (get_flag_7eebc() != 0u) {
+    } else if (sound_effects_are_on() != 0u) {
         EF_U16(on) = 1;
         EF_U16(off) = 0;
     } else {
@@ -658,7 +658,7 @@ void options_speech_state_67ad8(ef_addr32 on, ef_addr32 off)
     if (g_mode_input_enabled_b == 0u) {
         EF_U16(on) = 2;
         EF_U16(off) = 2;
-    } else if (get_flag_810ec() != 0u) {
+    } else if (speech_is_on() != 0u) {
         EF_U16(on) = 1;
         EF_U16(off) = 0;
     } else {
@@ -736,12 +736,12 @@ void options_load_state_678fc(void)
 /* 0x68058, 61 bytes. Load and show the page picture. */
 void options_load_picture_68058(void)
 {
-    select_buffer_146e40();
+    draw_to_frame_a();
     if ((uint16_t)start_driver_c34cc(OPTIONS_PICTURE) == 0u)
         GUI_REPORT0(OPTIONS_PICTURE_ERROR);
     apply_palette_d663c(0x00425c8cu);
     leave_scroll_mode_c39ac();
-    call_e9a24_c386c();
+    load_buffer_from_frame_a();
 }
 
 typedef struct options_widget_layout {
@@ -835,7 +835,7 @@ void run_options_page_66e30(void)
         int16_t old_x;
         int16_t old_y;
 
-        call_e9a24_c386c();
+        load_buffer_from_frame_a();
         read_options_mouse_d68a0();
         if (g_options_pending_action != 0) {
             g_options_page_state = options_pending_action_670f0();
@@ -881,8 +881,8 @@ void run_options_page_66e30(void)
         draw_options_widgets_67730();
         draw_options_pointer_6718c(g_options_pointer_x, g_options_pointer_y, old_x, old_y);
         clear_options_flashes_67294();
-        forward_sound_state_982d4();
-        toggle_page_dc250();
+        restart_cd_music();
+        flip_video_page();
         if (g_options_page_state == OPTIONS_STATE_PRESSED)
             options_wait_for_release();
 
@@ -892,7 +892,7 @@ void run_options_page_66e30(void)
                 g_local_paused = 1;
                 ticks = 0;
                 send_owner_summary_56a4c();
-                tail_jump_58094(0u);
+                send_pending_packets(0u);
             }
         }
     }

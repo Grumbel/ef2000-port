@@ -86,9 +86,10 @@ void send_grid_marker_short_packet(int16_t index)
     emit_command_packet(bytes, sizeof(bytes));
 }
 
-/* 0x56d68, 42 bytes. When byte 0x1357c8 is set, clear bit (record byte +1)
- * of word 0x1a662e. The shift count is masked to five bits as by SHL. */
-void clear_flag_bit_1a662e(ef_addr32 record)
+/* 0x56d68, 42 bytes. Packet 0x30: on the network host, take the player named
+ * by byte +1 out of the player mask 0x1a662e. The shift count is masked to
+ * five bits as by SHL. */
+void receive_player_left(ef_addr32 record)
 {
     if (g_network_host != 0) {
         uint32_t bit = 1u << (EF_U8(record + 1u) & 31u);
@@ -96,23 +97,23 @@ void clear_flag_bit_1a662e(ef_addr32 record)
     }
 }
 
-/* 0x56fa8, 35 bytes. Copy words +1, +3, +5 to 0x12583c, 0x12583e, 0x125840. */
-void copy_record_words_12583c(ef_addr32 record)
+/* 0x56fa8, 35 bytes. Packet 0x34: set the mission clock. */
+void receive_mission_clock(ef_addr32 record)
 {
     g_mission_hour = EF_U16(record + 1u);
     g_mission_minute = EF_U16(record + 3u);
     g_mission_second = EF_U16(record + 5u);
 }
 
-/* 0x57134, 9 bytes. Copy the byte at +1 of the record to 0x1a3649. */
-void copy_byte_57134(ef_addr32 record)
+/* 0x57134, 9 bytes. Packet 0x38: set the time acceleration. */
+void receive_time_acceleration(ef_addr32 record)
 {
     g_time_acceleration_on = EF_U8(record + 1u);
 }
 
-/* 0x57670, 18 bytes. Filtered lookup of signed word +1; if found, tail-call
- * 0x741f0 with the object, else return 0. */
-uint32_t forward_filtered_object(ef_addr32 record)
+/* 0x57670, 18 bytes. Packet 0x2e: report the tactical action (0x741f0) of
+ * the object named by signed word +1; 0 when there is none. */
+uint32_t receive_object_action(ef_addr32 record)
 {
     ef_addr32 object = lookup_filtered_indexed_object(EF_S16(record + 1u));
     if (object == 0)

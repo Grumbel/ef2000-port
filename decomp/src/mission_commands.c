@@ -212,7 +212,7 @@ static void add_shape(int shifted)
         return;
     }
     next_token_50d04();
-    shape = call_9de08_9ddfc(WORD);
+    shape = load_page(WORD);
     x = next_long();
     y = next_long();
     z = next_long();

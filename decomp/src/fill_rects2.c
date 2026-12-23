@@ -28,8 +28,10 @@ void fill_rect_clipped_c91c8(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t
     fill_rect_ceccc(c, x0, y0, x1 - 1u, y1 - 1u);
 }
 
-/* 0xdd9e4, 112 bytes. Store a parameter block at 0x15ee80, bracketing the writes with 0xdd870/0xdd8c0 unless 0x15ee94 is -1. */
-void set_param_block_dd9e4(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3)
+/* 0xdd9e4, 112 bytes. Set the mouse pointer: image, buffer for the screen
+ * below it, offset, size and hot spot. A visible pointer is taken off the
+ * screen first and drawn again after. */
+void set_pointer_image(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3)
 {
     uint8_t skip = (g_pointer_saved_x == -1);
     if (!skip)

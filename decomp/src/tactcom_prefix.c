@@ -27,7 +27,7 @@ void tactcom_prefix_8b39c(ef_addr32 frame)
 #else
     guest_fn_cd12e(0x0018a810u, frame + 0x50u, 0);
 #endif
-    (void)forward_or_clear_ea4a7(0x0016043eu);
+    (void)flush_stream_or_all(0x0016043eu);
 
     if (available_kb < 30000) {
         /* The original formats the shortfall and the 30,000 KB threshold,
@@ -91,10 +91,10 @@ void tactcom_after_input_8b47c(void)
         if (input_device == 2u)
             select_handlers_982a0();
         install_input_tables_97f90();
-        forward_if_enabled();
+        load_music();
     }
     start_timer_service_e28e8();
-    (void)run_probe_e9ac0();
+    (void)find_vr_headset();
 #else
     if (g_mode_input_enabled_a != 0u)
         guest_tactcom_unbound_service_8b47c(0x0007feb0u);

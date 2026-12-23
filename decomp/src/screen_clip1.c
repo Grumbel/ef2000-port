@@ -30,7 +30,7 @@ uint32_t reset_ui_state_8bd58(uint32_t a, uint32_t b)
     fill_bytes_b3fb0(0x0020f380u, 0u, 0xa0u);
     fill_bytes_b3fb0(0x0020f2e0u, 0u, 0xa0u);
     reset_ui_record_pool();
-    clear_dword_12db5c();
+    clear_effect_list();
     guest_fn_8b7e8_x();
     return guest_fn_8bad4_x(a, b);
 }
@@ -76,8 +76,9 @@ void draw_page_entries_c8e8(void)
     }
 }
 
-/* 0xdd8dc, 170 bytes. Save the screen area under the parameter block at 0x15ee80 (size clamped against 0x425fc6/0x425fc8) into its buffer and draw the block via 0xcde00. */
-void save_and_draw_block_dd8dc(void)
+/* 0xdd8dc, 170 bytes. Save the screen area below the mouse pointer and draw
+ * the pointer over it. */
+void draw_pointer(void)
 {
     int16_t w = (int16_t)((uint16_t)g_menu_cursor_x - EF_U16(0x0015ee8cu));
     int16_t h = (int16_t)((uint16_t)g_menu_cursor_y - EF_U16(0x0015ee8eu));
@@ -133,8 +134,8 @@ void set_view_origin_dc21c(uint32_t stack_a, uint32_t stack_b, uint32_t stack_y,
     EF_U32(0x0016465cu) = (stack_y << 16) | 0x8000u;
 }
 
-/* 0xdd988, 90 bytes. Copy the saved view state at 0x15ee80..0x15ee90 to eight output pointers. */
-void get_view_state_dd988(ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c, ef_addr32 out_d,
+/* 0xdd988, 90 bytes. Fetch what 0xdd9e4 set through eight output pointers. */
+void get_pointer_image(ef_addr32 out_a, ef_addr32 out_b, ef_addr32 out_c, ef_addr32 out_d,
                           ef_addr32 stack_e, ef_addr32 stack_f, ef_addr32 stack_g, ef_addr32 stack_h)
 {
     EF_U32(out_a) = EF_U32(0x0015ee80u);

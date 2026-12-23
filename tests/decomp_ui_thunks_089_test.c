@@ -53,7 +53,7 @@ static void test_quit_wrappers(void)
     X(gnStartup, update_mission_page_34f94, 0x34f94u) \
     X(gnClosedown, start_session_34ca4, 0x34ca4u) \
     X(rxmissStartup, end_session_34e18, 0x34e18u) \
-    X(gnNetAbort, forward_if_flag_1357c8, 0x33750u) \
+    X(gnNetAbort, host_refuse_new_players, 0x33750u) \
     X(rxmissMainloop, reset_flags_35144, 0x35144u) \
     X(rxmissClosedown, step_menu_screen_35590, 0x35590u) \
     X(txmissStartup, start_screen_357a4, 0x357a4u) \
@@ -81,7 +81,7 @@ static void test_quit_wrappers(void)
     X(sumgencamp, draw_hud_frame_9bba4, 0x9bba4u) \
     X(openservicesell, update_item_dialog_34298, 0x34298u) \
     X(entergamename, show_notice_34390, 0x34390u) \
-    X(simrecallmiss, toggle_named_widget_7bc00, 0x7bc00u) \
+    X(simrecallmiss, toggle_debrief_group, 0x7bc00u) \
     X(gpwUpdateTime, bind_page_widgets_42f7c, 0x42f7cu) \
     X(InitCustom, update_flight_options_widgets_7e2a8, 0x7e2a8u) \
     X(ChooseEnemy, finish_enemy_selection_7ccdc, 0x7ccdcu) \

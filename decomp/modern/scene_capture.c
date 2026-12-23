@@ -72,7 +72,7 @@ void ef_original_cycle_page_dc280(void);
 void ef_original_mission_loop_3dd30(void);
 uint8_t ef_original_clip_segment_points_d299c(uint32_t a, uint32_t b, ef_addr32 out);
 uint8_t ef_original_clip_line_to_viewport(ef_addr32 endpoints);
-void ef_original_forward_record_cf788(ef_addr32 record);
+void ef_original_draw_line_record(ef_addr32 record);
 void ef_original_draw_patterned_line_10d188(ef_addr32 ends);
 void ef_original_put_pixel_fedcc(uint32_t row, uint32_t x, uint32_t colour_ch);
 void ef_original_put_block2_feddc(uint32_t row, uint32_t x, uint32_t colour_ch);
@@ -630,12 +630,12 @@ uint8_t clip_line_to_viewport(ef_addr32 ends)
     return rejected;
 }
 
-void forward_record_cf788(ef_addr32 record)
+void draw_line_record(ef_addr32 record)
 {
     if (record == LINE_ENDS - 2u && recording())
         record_line(capture.line[0], capture.line[1], EF_U8(record));
     else
-        ef_original_forward_record_cf788(record);
+        ef_original_draw_line_record(record);
 }
 
 /* The dash pattern is one pixel in two or finer; draw it solid. */
@@ -920,7 +920,7 @@ static void end_wide_view(void)
         ef_original_rebuild_clip_planes_ce354();
     }
     if (capture.turned)
-        set_params_and_run_c4654((uint32_t)(int32_t)g_scene_last_angles[2],
+        set_view_angles((uint32_t)(int32_t)g_scene_last_angles[2],
                                  (uint32_t)(int32_t)g_scene_last_angles[1],
                                  (uint32_t)(int32_t)g_scene_last_angles[0]);
     capture.widened = 0;

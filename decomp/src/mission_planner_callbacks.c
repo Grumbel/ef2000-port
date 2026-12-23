@@ -491,10 +491,10 @@ void mpSetWindows(void)
 		EF_U32(slot) = EF_U32(PLANNER_SLOT_SOURCE + 12u * i);
 		EF_U32(slot + 4u) = EF_U32(PLANNER_SLOT_SOURCE + 12u * i + 4u);
 	}
-	EF_U16(0x001a53d2u) = (uint16_t)call_9de08_9ddfc(0x001849c8u); /* "sea" */
-	EF_U16(0x001a53d6u) = (uint16_t)call_9de08_9ddfc(0x001849ccu); /* "type42" */
-	EF_U16(0x001a53d4u) = (uint16_t)call_9de08_9ddfc(0x001849d4u); /* "oilsmall" */
-	EF_U16(0x001a53d0u) = (uint16_t)call_9de08_9ddfc(0x001849d4u); /* "oilsmall" */
+	EF_U16(0x001a53d2u) = (uint16_t)load_page(0x001849c8u); /* "sea" */
+	EF_U16(0x001a53d6u) = (uint16_t)load_page(0x001849ccu); /* "type42" */
+	EF_U16(0x001a53d4u) = (uint16_t)load_page(0x001849d4u); /* "oilsmall" */
+	EF_U16(0x001a53d0u) = (uint16_t)load_page(0x001849d4u); /* "oilsmall" */
 	EF_U8(0x001a53d8u) = (uint8_t)g_map_show_nato;
 	EF_U8(0x001a53dau) = (uint8_t)g_map_show_neutral;
 	EF_U8(0x001a53d9u) = (uint8_t)g_map_show_russian;
@@ -626,11 +626,11 @@ void fill_target_list_4d668(void)
 	else
 		shape = target_kind_shape(g_planner_target_kind);
 	if (g_assignment_selected_record != 0 || shape != 0)
-		g_planner_assignment_page = (int16_t)call_9de08_9ddfc(shape);
+		g_planner_assignment_page = (int16_t)load_page(shape);
 
 	g_camera_view_subject = 0;
 	g_aid_camera_object = 0;
-	call_32c04_182afc();
+	select_view_key_f10();
 	g_camera_view_angles.pitch = 0x4000;
 	g_key_view_eye[0] = 0;
 	g_key_view_eye[1] = VIEW_EYE_FAR;

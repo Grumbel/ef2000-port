@@ -219,9 +219,9 @@ uint32_t draw_tile_cross_7b3fc(int32_t x, int32_t y)
 		return 0;
 	tile16 = (int16_t)(uint16_t)tile;
 	if (g_debug_page == 1u) {
-		store_bytes_46437d(0xe, 0x88);
+		set_line_colours(0xe, 0x88);
 		rotate_page_entries_e8368((uint32_t)tile16, esi, 0u, edi);
-		store_bytes_46437d(0xf, 0x88);
+		set_line_colours(0xf, 0x88);
 		draw_entry_boxes_e8484(tile16, esi, 0u, edi);
 	}
 	if (hit_tile_shape_d0278(tile16, (int32_t)esi, 0, (int32_t)edi) == 0u)

@@ -70,8 +70,9 @@ void mark_ready_56cbc(ef_addr32 message)
     EF_U16(0x001a5dd0u + (uint32_t)((int32_t)(int16_t)EF_U16(message + 1u) * 2)) = 1;
 }
 
-/* 0x56efc, 15 bytes. Mark the ready word of the unit in a message at +1 (table 0x1a5dc0). */
-void mark_ready_56efc(ef_addr32 message)
+/* 0x56efc, 15 bytes. Packet 0x33: the player in word +1 has received the
+ * text. */
+void mark_text_received(ef_addr32 message)
 {
     EF_U16(0x001a5dc0u + (uint32_t)((int32_t)(int16_t)EF_U16(message + 1u) * 2)) = 1;
 }

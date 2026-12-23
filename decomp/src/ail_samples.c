@@ -21,7 +21,7 @@ void destroy_sound_object_105da0(ef_addr32 rec)
 {
     if (EF_U32(rec + 0x54u) != 0) {
         stop_object_105334(rec);
-        clear_buffer_117aa2(rec);
+        clear_mix_buffer(rec);
         convert_dig_output_buffer_117a0f(rec, 0);
         convert_dig_output_buffer_117a0f(rec, 1);
         AIL_delay(0xa);

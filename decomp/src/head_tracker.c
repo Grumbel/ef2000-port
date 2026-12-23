@@ -57,12 +57,12 @@ void feed_string_106d00(uint32_t obj, uint32_t str)
 /* 0x106d34, 143 bytes. Send the string at 0x194a6c to the device record OBJ and poll its ring buffer: returns 0 when the byte 0x4f arrives, or 3 once DURATION (EDX) has elapsed overall; a shorter inner timeout re-sends the string. */
 uint32_t poll_device_106d34(ef_addr32 obj, uint32_t duration)
 {
-	uint32_t start = tail_jump_106be0(obj);
+	uint32_t start = tracker_clock(obj);
 	uint32_t inner;
 
 	for (;;) {
 		feed_string_106d00(obj, 0x194a6c);
-		inner = tail_jump_106be0(obj);
+		inner = tracker_clock(obj);
 		for (;;) {
 			if (serial_receive_empty(EF_U32(obj)) == 0) {
 				int32_t c = serial_get_byte(EF_U32(obj));
@@ -194,8 +194,9 @@ uint32_t open_device_e0b88(ef_addr32 value)
     return (guest_fn_e0b10(0x001905f8u) & 0xffu) != 0;
 }
 
-/* 0x106e2c, 19 bytes. Run 106d00 on the object, then 106dc4 on it with the second argument. */
-void run_pair_106e2c(uint32_t object, uint32_t u1, uint32_t second)
+/* 0x106e2c, 19 bytes. Send a command string to the head tracker and wait for
+ * the answer. */
+void send_tracker_command(uint32_t object, uint32_t u1, uint32_t second)
 {
     (void)u1;
     guest_fn_106d00_x(object);
@@ -219,8 +220,10 @@ void send_command_107060(ef_addr32 slot)
     guest_fn_118428(EF_U32(slot), 0x53u);
 }
 
-/* 0xd9c30, 129 bytes. Open the stream in either format; 0 on success, 1 on failure. */
-uint32_t open_stream_formats_d9c30(void)
+/* 0xd9c30, 129 bytes. Open the I-glasses head tracker at 19200 baud and send
+ * it the start command. Returns 1, or 0 with the tracker closed again when
+ * either step fails. */
+uint32_t open_iglasses(void)
 {
     uint32_t h;
 
@@ -263,7 +266,7 @@ void read_stream_header_d9dc0(void)
 /* 0x106cb0, 78 bytes. Read count bytes from a ring record into buf, waiting up to timeout; returns 0 when done or 3 on timeout. */
 uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, uint32_t timeout)
 {
-    uint32_t start = tail_jump_106be0(rec);
+    uint32_t start = tracker_clock(rec);
     uint32_t n = 0u;
     for (;;) {
         if (serial_receive_empty(EF_U32(rec)) == 0u) {
@@ -277,8 +280,10 @@ uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, ui
     }
 }
 
-/* 0xd9b30, 112 bytes. Probe base values 0x6000 + n*0x100 (n = 0..16) with the 0x8b8 service 0x33 and return the first value whose reply echoes 0x7fXX, or 0. */
-uint32_t probe_service_d9b30(void)
+/* 0xd9b30, 112 bytes. Look for the VFX1 headset: ask interrupt 0x33 with the
+ * base values 0x6000 + n * 0x100 (n = 0..16) and return the first one whose
+ * reply echoes 0x7fXX, or 0. */
+uint32_t find_vfx1_headset(void)
 {
     uint32_t ebx = 0x60u, ecx = 0x6000u;
     do {

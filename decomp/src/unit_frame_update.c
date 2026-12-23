@@ -190,17 +190,17 @@ void update_unit_frame_8d59c(int16_t index)
 
 	store_runtime_control_word(PHASE_TARGETS);
 	if (bit(unit, UNIT_FLAGS, 5) != bit(unit, UNIT_FLAGS, 0))
-		toggle_flag_8dc40(index);
+		show_unit_afterburner(index);
 	if (bit(unit, UNIT_FLAGS, 7) != bit(unit, UNIT_FLAGS, 6))
-		toggle_flag_8db20(index);
+		show_unit_landing_gear(index);
 	if (bit(unit, UNIT_FLAGS, 11) != bit(unit, UNIT_FLAGS, 10))
-		toggle_flag_8db80(index);
+		show_unit_probe(index);
 	if (bit(unit, UNIT_FLAGS, 9) != bit(unit, UNIT_FLAGS, 8))
-		toggle_flag_8dbe0(index);
+		show_unit_airbrake(index);
 	if (bit(unit, UNIT_FLAGS, 14) != bit(unit, UNIT_FLAGS, 12))
-		toggle_flag_8dc94(index);
+		show_unit_drag_chute(index);
 	if (bit(unit, UNIT_FLAGS2, 0) != bit(unit, UNIT_FLAGS, 15))
-		toggle_flag_8dcf4(index);
+		show_ai_airbrake(index);
 	if (bit(unit, UNIT_FLAGS2, 3) != bit(unit, UNIT_FLAGS2, 2))
 		toggle_flag_8daa0(index);
 	store_runtime_control_word(PHASE_DONE);

@@ -363,7 +363,7 @@ void draw_designator_symbols(int16_t x, int16_t y)
 }
 
 /* 0x845c0, 91 bytes. Forward the cursor vector, redoing it once when the hit test accepts the position. */
-uint8_t forward_cursor_vector_845c0(void)
+uint8_t update_designator_ray(void)
 {
     uint16_t bx;
     uint16_t dx;
@@ -372,11 +372,11 @@ uint8_t forward_cursor_vector_845c0(void)
     update_ui_composite();
     bx = (uint16_t)g_designator_point_x;
     dx = (uint16_t)g_designator_point_y;
-    forward_vector_to_83708(0x001fcbd4u);
+    compose_designator_vector(0x001fcbd4u);
     if ((uint16_t)g_cursor_screen_shift_x != 0 || (uint16_t)g_cursor_screen_shift_y != 0) {
         if (shift_cursor_ray_834e8((int16_t)bx, (int16_t)dx) != 0) {
             guest_fn_842b4_x();
-            forward_vector_to_83708(0x001fcbd4u);
+            compose_designator_vector(0x001fcbd4u);
         }
     }
     return 0;

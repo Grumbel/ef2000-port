@@ -48,7 +48,7 @@ uint8_t initialize_comms_a3c18(void)
         guest_callptr1_x(g_gui_error_hook, 0x0018cee8u);
     g_comms_initialize_flag_1 = 0u;
     g_comms_initialize_flag_2 = 0u;
-    check_name_a39ec();
+    check_comms_error_texts();
     g_comms_initialize_gate = 0u;
     g_menu_name_identifier = 0u;
     fill_block_a3b48();
@@ -69,7 +69,7 @@ uint8_t initialize_comms_a3c18(void)
         g_comms_status_message = EF_U32(0x00135710u + (uint32_t)status * 4u);
         return status;
     }
-    clear_all_entries_a2e6c();
+    clear_session_entries();
     mode = g_network_host;
     g_dialog_active_index_count = 0u;
     if (mode != 0u) {

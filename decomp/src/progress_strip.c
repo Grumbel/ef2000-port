@@ -62,25 +62,25 @@ void draw_progress_panel_98658(uint8_t highRes)
         g_line_request.y0 = 0xa0u;
         g_line_request.x1 = 0x32u;
         g_line_request.y1 = 0xa0u;
-        forward_record_cf78c();
+        draw_current_line();
         g_line_request.x0 = 0x32u;
         g_line_request.x1 = 0x32u;
         g_line_request.color = 7u;
         g_line_request.y0 = 0xa0u;
         g_line_request.y1 = 0xbeu;
-        forward_record_cf78c();
+        draw_current_line();
         g_line_request.x0 = 0x32u;
         g_line_request.color = 7u;
         g_line_request.y0 = 0xbeu;
         g_line_request.x1 = 0xfu;
         g_line_request.y1 = 0xbeu;
-        forward_record_cf78c();
+        draw_current_line();
         g_line_request.x0 = 0xfu;
         g_line_request.x1 = 0xfu;
         g_line_request.color = 7u;
         g_line_request.y0 = 0xbeu;
         g_line_request.y1 = 0xa0u;
-        forward_record_cf78c();
+        draw_current_line();
         fill_rect_ceccc(7u, 0x32, 0xae, filled + 0x32, 0xaf);
         filled += 0x32;
         save_and_draw_strip_98b68((uint32_t)(int32_t)(int16_t)filled, 0xa0u);
@@ -95,25 +95,25 @@ void draw_progress_panel_98658(uint8_t highRes)
         g_line_request.x0 = 0x41u;
         g_line_request.y0 = 0x168u;
         g_line_request.y1 = 0x168u;
-        forward_record_cf78c();
+        draw_current_line();
         g_line_request.x0 = 0x64u;
         g_line_request.x1 = 0x64u;
         g_line_request.color = 7u;
         g_line_request.y0 = 0x168u;
         g_line_request.y1 = 0x186u;
-        forward_record_cf78c();
+        draw_current_line();
         g_line_request.x1 = 0x64u;
         g_line_request.color = 7u;
         g_line_request.x0 = 0x41u;
         g_line_request.y0 = 0x186u;
         g_line_request.y1 = 0x186u;
-        forward_record_cf78c();
+        draw_current_line();
         g_line_request.color = 7u;
         g_line_request.x0 = 0x41u;
         g_line_request.y0 = 0x168u;
         g_line_request.x1 = 0x41u;
         g_line_request.y1 = 0x186u;
-        forward_record_cf78c();
+        draw_current_line();
         fill_rect_ceccc(7u, 0x64, 0x176, filled + 0x64, 0x177);
         filled += 0x64;
         save_and_draw_strip_98b68((uint32_t)(int32_t)(int16_t)filled, 0x168u);
@@ -128,7 +128,7 @@ void draw_progress_panel_98658(uint8_t highRes)
         draw_glyph_string_eb008(0xfu, textX ? 0x4au : 0x18u, textY, text);
     else
         draw_glyph_string_eb008(0xfu, textX ? 0x47u : 0x15u, textY, text);
-    toggle_page_dc250();
+    flip_video_page();
     if (g_transfer_percent == 100) {
         if (textX)
             put_screen_rows_eb050(0x41u, 0x168u, 0x1fcu, 0x1eu, 0x00408590u);
@@ -139,8 +139,9 @@ void draw_progress_panel_98658(uint8_t highRes)
     }
 }
 
-/* 0x391d0, 52 bytes. */
-void init_list_391d0(void)
+/* 0x391d0, 52 bytes. Forget the strip's position and draw its picture
+ * "eficon2.lbm" into the buffer 0x40c958. */
+void init_progress_strip(void)
 {
     g_progress_strip_y = 0xffffu;
     g_progress_strip_x = 0xffffu;

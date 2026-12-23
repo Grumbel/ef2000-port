@@ -92,7 +92,7 @@ void update_tracked_camera_94a74(void)
     update_scene_angle_first(view, (uint16_t)-g_scene_direction_words[1]);
     update_scene_angle_second(view, (uint16_t)-g_scene_direction_words[0]);
     pitch = (uint16_t)angle_d13ac(view);
-    yaw = (uint16_t)forward_pair_d13dc(view);
+    yaw = (uint16_t)matrix_heading(view);
     if (pitch != 0) g_scene_direction_changed = 1;
     if (yaw != 0) g_scene_direction_changed = 1;
 
@@ -104,7 +104,7 @@ void update_tracked_camera_94a74(void)
     g_scene_angle_saved_first = halfway_angle(g_scene_angle_saved_first,
                                              (uint16_t)angle_d13ac(combined));
     g_scene_angle_saved_second = halfway_angle(g_scene_angle_saved_second,
-                                             (uint16_t)forward_pair_d13dc(combined));
+                                             (uint16_t)matrix_heading(combined));
     g_scene_angle_saved_third = subject->roll;
     g_scene_eye_position[1] = (int32_t)((uint32_t)g_scene_offset_x +
                                       ((uint32_t)subject->position[0] << 8));

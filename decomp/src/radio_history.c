@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* 0x45ba0, 91 bytes. Reset the 10-entry id table and the four 0x190-byte pages. */
-void reset_tables_45ba0(void)
+void clear_radio_history(void)
 {
     uint32_t offset;
     uint32_t page;
@@ -34,11 +34,11 @@ void reset_tables_45ba0(void)
 /* 0x46038, 56 bytes. */
 void reset_queue_46038(void)
 {
-    reset_tables_45ba0();
+    clear_radio_history();
     g_roster_draw_cooldown = 0;
     g_message_timer = 0;
     g_radio_menu_ticks = 0;
-    reset_pointer_126688();
+    close_radio_menu();
     g_message_visible = 0;
 }
 
@@ -91,7 +91,7 @@ void tick_countdown_47f48(void)
         elapsed /= 3;
     g_radio_menu_ticks = (int16_t)(g_radio_menu_ticks - elapsed);
     if (g_radio_menu_ticks < 0)
-        reset_pointer_126688();
+        close_radio_menu();
 }
 
 /* 0x47fbc, 97 bytes. Decrease the second countdown word unless device 0xb is in state 4. */

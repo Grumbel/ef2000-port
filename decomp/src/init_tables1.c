@@ -18,13 +18,15 @@ void init_record_pool_80d8c(ef_addr32 text)
     g_placed_pages_end = pool + 0xaf0u;
     g_placed_pages_empty = 1u;
     for (i = 0; i < 200; i++)
-        EF_U16(g_placed_pages + (uint32_t)i * 14u + 0xcu) = (uint16_t)call_9de08_9ddfc(text);
+        EF_U16(g_placed_pages + (uint32_t)i * 14u + 0xcu) = (uint16_t)load_page(text);
     init_name_entries_80a18();
     EF_U32(0x00132adcu) = 0x00080f88u; /* EDX survives the call */
 }
 
-/* 0x9cfdc, 110 bytes. Select the two handler pairs for a name: defaults when it is empty, otherwise build the path string at 0x40d150 from 0x40d0c0, a separator and the name. */
-void select_handlers_9cfdc(ef_addr32 name)
+/* 0x9cfdc, 110 bytes. Read files through the directory NAME (hooks 0x9cf74
+ * and 0x9cfa4), or straight from the archives (0x9cb20 and 0x9cbc4) when
+ * NAME is empty. */
+void set_resource_directory(ef_addr32 name)
 {
     if (name == 0u || EF_U8(name) == 0u) {
         g_resource_size_hook = 0x0009cb20u;

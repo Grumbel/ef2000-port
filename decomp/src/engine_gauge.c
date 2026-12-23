@@ -115,7 +115,7 @@ void draw_engine_gauge_2065c(int16_t rpm, uint8_t reheat, int16_t x, int16_t y, 
 			EF_U16(EDGE + 4u) = (uint16_t)(y + OUTER_Y(i - 1));
 			EF_U16(EDGE + 6u) = (uint16_t)(x + OUTER_X(i));
 			EF_U16(EDGE + 8u) = (uint16_t)(y + OUTER_Y(i));
-			forward_record_cf78c();
+			draw_current_line();
 		} else if (large != 0u) {
 			renderer_viewport_five_c8ccc((uint16_t)(INNER_Y(i) + y), (uint16_t)(INNER_X(i) + x),
 			                             (uint16_t)(INNER_Y(i - 1) + y), (uint16_t)(INNER_X(i - 1) + x),
@@ -202,7 +202,7 @@ static void draw_fuel_segments(int32_t x, int32_t y, int16_t fill, int large, in
             EF_S16(EDGE + 4u) = quad.xy[1];
             EF_S16(EDGE + 6u) = quad.xy[2];
             EF_S16(EDGE + 8u) = quad.xy[3];
-            forward_record_cf78c();
+            draw_current_line();
         } else if (large) {
             renderer_viewport_five_c8ccc((uint16_t)(y + FUEL_INNER_POINT(i, 2u)),
                                          (uint16_t)(x + FUEL_INNER_POINT(i, 0u)),

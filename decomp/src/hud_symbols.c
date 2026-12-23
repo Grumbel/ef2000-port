@@ -49,7 +49,7 @@ void draw_outline_5af50(uint32_t n)
             g_line_request.y0 = (uint16_t)(((uint32_t)EF_U16(p - 2u) << sh) + sx);
             g_line_request.x1 = (uint16_t)(((uint32_t)EF_U16(p) << sh) + sy);
             g_line_request.y1 = (uint16_t)(((uint32_t)EF_U16(p + 2u) << sh) + sx);
-            forward_record_cf78c();
+            draw_current_line();
         }
     }
     p = tab + 0x18u * 4u;
@@ -59,7 +59,7 @@ void draw_outline_5af50(uint32_t n)
     g_line_request.y0 = (uint16_t)(((uint32_t)EF_U16(p - 2u) << sh) + sx);
     g_line_request.x1 = (uint16_t)(((uint32_t)EF_U16(tab) << sh) + sy);
     g_line_request.y1 = (uint16_t)(((uint32_t)EF_U16(tab + 2u) << sh) + sx);
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 /* 0x5c2d8, 123 bytes. Show the angle of attack in degrees: format it into a 16 byte buffer with 0x185f8c when it is negative or 0x185f94 otherwise, and display the text through 0x5e21c using the word at 0x128170 + 15 * the byte 0x1a6d1b. */
@@ -179,7 +179,7 @@ void label_box_5fc80(uint32_t entry)
     b = 1.941747572815534;
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(sx - hw + 5), y, 0x0018604cu, a * b);
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(hw + sx - 0x1e), y, 0x00186064u, (uint32_t)g_info_altitude);
-    run_with_temp_state_5b288(0xfu, (uint16_t)sx, (uint16_t)y, 0u);
+    draw_heading_tape_at(0xfu, (uint16_t)sx, (uint16_t)y, 0u);
 }
 
 /* 0x79128, 169 bytes. Per-frame HUD pass: latch the screen rectangle and run the overlay updates. */
@@ -288,7 +288,7 @@ void sample_active_coordinates(ef_addr32 destination)
 }
 
 /* 0x5f8d4, 106 bytes. Switch indicator 0x1a6d18 on (mode 1) or off. */
-void set_indicator_5f8d4(uint8_t mode)
+void show_pilot_aids(uint8_t mode)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     if (unit == 0)

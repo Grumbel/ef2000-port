@@ -291,7 +291,7 @@ original's no-device branch would. The probe now executes recovered
   PIT requests. No actual timer callback or IRQ is delivered.
   The next separate `--probe-x32-tactcom-ail-finish` mode resumes at
   `0x8b4c9` with cold slot zero running, takes the bounded no-device branch
-  of `run_probe_e9ac0` (mode zero), maps the mode word through
+  of `find_vr_headset` (mode zero), maps the mode word through
   the original switch, and executes recovered `select_tables_1d3c4` and
   `scale_words_1c60c` to the TACTCOM return at `0x8b52d`. Both table
   pointers remain zero, the disconnected-gameport path does not alter the

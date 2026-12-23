@@ -121,7 +121,7 @@ uint32_t restore_state_a9990(void)
     g_parser_group_head = EF_U32(0x004191d8u);
     g_current_menu_strip = EF_U32(0x004191e4u);
     g_script_current_instruction = EF_U32(0x004191f0u);
-    return get_global_b3f50();
+    return get_state_pool_base();
 }
 
 /* 0xa9d48, 231 bytes. Toggle between the live view state and the saved copy at 0x4195b0.. */

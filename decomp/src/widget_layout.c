@@ -237,8 +237,8 @@ void clamp_extents_a5000(ef_addr32 object)
         EF_U16(object + 0x67u) = (uint16_t)(EF_U16(object + 0x47u) - (EF_U16(object + 0x5du) + EF_U16(object + 0x5fu)));
 }
 
-/* 0xa54f0, 22 bytes. 0xa5484(widget, high word of +0x3f, high word of +0x41). */
-void forward_widget_position(ef_addr32 widget)
+/* 0xa54f0, 22 bytes. Place a widget at its own position again (0xa5484). */
+void refresh_widget_position(ef_addr32 widget)
 {
     move_widget_a5484(widget, EF_S32(widget + 0x3fu) >> 16, EF_S32(widget + 0x41u) >> 16);
 }

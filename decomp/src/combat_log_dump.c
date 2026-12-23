@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* 0x9a348, 400 bytes. Clear the 0x40d00x state block: words 0x40d008, 0x40d00a and 0x40d00c, 24 bytes at 0x40d00e, nineteen 6-byte records between 0x40cf90 and 0x40d002, then words 0x40d02c, 0x40d026, 0x40d02a and 0x40d02e. */
-void clear_state_block_9a348(void)
+void clear_event_totals(void)
 {
 	static const uint32_t rec[19] = {
 		0x0040cfb4u, 0x0040cfbau, 0x0040cfc0u, 0x0040cfc6u, 0x0040cfccu, 0x0040cfd2u, 0x0040cf90u, 0x0040cf96u, 0x0040cf9cu, 0x0040cfa2u, 0x0040cfa8u, 0x0040cfaeu, 0x0040cfdeu, 0x0040cfe4u, 0x0040cfeau, 0x0040cff0u, 0x0040cff6u, 0x0040cffcu, 0x0040d002u
@@ -214,8 +214,9 @@ void uncount_side_tallies_9b780(void)
     }
 }
 
-/* 0x9a4d8, 108 bytes. */
-void clear_tables_9a4d8(void)
+/* 0x9a4d8, 108 bytes. Clear the four tally histories, their counts and the
+ * event totals (0x9a348). */
+void clear_dead_object_tallies(void)
 {
     guest_fn_b3fb0(0x0040cdf8u, 0, 0x78);
     guest_fn_b3fb0(0x0040cf00u, 0, 0x78);

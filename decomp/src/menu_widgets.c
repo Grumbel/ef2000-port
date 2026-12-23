@@ -233,7 +233,7 @@ void confirm_dialog_277d8(int16_t slot)
 
     guest_fn_dd370(0, 0x6b, 0x87, 0x0018217cu);
     guest_fn_dd370(0x9c, 0x6a, 0x86, 0x001821b4u);
-    toggle_page_dc250();
+    flip_video_page();
     g_key_scancode = 0;
     do {
         key = poll_key_scancode();
@@ -265,8 +265,9 @@ void draw_centered_entries_27544(ef_addr32 list, int16_t y, int32_t step)
     }
 }
 
-/* 0x27538, 12 bytes. Dword 0x19b430 = EDX, dword 0x19b434 = EAX. */
-void store_dword_pair_19b430(uint32_t first, uint32_t second)
+/* 0x27538, 12 bytes. Set the functions that draw (EAX) and measure (EDX) the
+ * lines of a fixed text list. */
+void set_list_text_functions(uint32_t first, uint32_t second)
 {
     EF_U32(0x0019b430u) = second;
     EF_U32(0x0019b434u) = first;
@@ -279,7 +280,7 @@ uint8_t confirm_dialog_27858(void)
 
     guest_fn_dd370(0, 0x6b, 0x87, 0x001821ecu);
     guest_fn_dd370(0x9c, 0x6a, 0x86, 0x00182224u);
-    toggle_page_dc250();
+    flip_video_page();
     g_key_scancode = 0;
     do {
         key = poll_key_scancode();

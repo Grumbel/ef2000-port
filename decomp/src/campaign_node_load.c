@@ -67,7 +67,7 @@ static void read_target_area(ef_addr32 areas)
     address = find_unique_node_ffb4(name, areas);
     if (address == 0)
         guest_callptr3_x(g_gui_error_hook, ERR_TARGET_LOOKUP, name, g_parser_error_context);
-    tail_jump_cc768(name);
+    free_checked(name);
 
     area = (ef_campaign_target_area *)ef_guest_memory_ptr(address);
     area->kind = (uint8_t)read_parser_enum();

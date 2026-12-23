@@ -75,13 +75,13 @@ void update_offset_camera_93a8c(void)
 
     if (g_view_transition_active != 0u || (uint16_t)g_view_snap_frames != 0u || EF_U16(SNAP_WORD_B) != 0u) {
         g_scene_angle_saved_first = (uint16_t)angle_d13ac(combined);
-        g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(combined);
+        g_scene_angle_saved_second = (uint16_t)matrix_heading(combined);
         g_scene_angle_saved_third = (uint16_t)angle_d13ec(combined);
     } else {
         g_scene_angle_saved_first = halfway_angle(g_scene_angle_saved_first, angle_d13ac(combined));
         g_scene_angle_saved_third = (uint16_t)angle_d13ec(combined);
         g_scene_angle_saved_second = halfway_angle(g_scene_angle_saved_second,
-                                                   (int32_t)forward_pair_d13dc(combined));
+                                                   (int32_t)matrix_heading(combined));
     }
 
     back = -(int32_t)word_at(OFFSET_DISTANCE);

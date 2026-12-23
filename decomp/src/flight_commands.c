@@ -96,7 +96,7 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
             unpack_pair_2aa08(ef_guest_address(unpacked), ef_guest_address(link));
             bits.value = wrap_angle_b42f0(grid_distance_to_point(ef_guest_address(unpacked), cell)
                                           + 3.1415926536);
-            set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
+            set_flight_attack_heading(cell, bits.word[0], bits.word[1]);
         }
     } else if (mode == 6u) {
         link = row->target;
@@ -109,7 +109,7 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
         link = row->target;
         bits.value = wrap_angle_b42f0(report_point_offset_37c0c(ef_guest_address(row->position),
                                                                 (int16_t)link));
-        set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
+        set_flight_attack_heading(cell, bits.word[0], bits.word[1]);
     } else if (mode != 0u && mode != 10u && mode != 12u) {
         peer = row->units[0];
         command_unit_and_peers_2b444(peer, mode);
@@ -240,8 +240,9 @@ uint8_t owner_check_fails_2c6dc(int16_t owner)
     return 1;
 }
 
-/* 0x2d894, 54 bytes. Store two words in the owner record and refresh it. */
-void set_owner_pair_2d894(int16_t owner, uint32_t stack_first, uint32_t stack_second)
+/* 0x2d894, 54 bytes. Store the attack heading (a double, passed as two
+ * dwords) of a flight and refresh it. */
+void set_flight_attack_heading(int16_t owner, uint32_t stack_first, uint32_t stack_second)
 {
     ef_flight_group *record;
     union { double value; uint32_t word[2]; } heading;
@@ -326,8 +327,9 @@ void share_link_48848(int16_t first, int16_t second, uint8_t mode)
     copy_link_if_enemy(source, dest, linked);
 }
 
-/* 0x488f8, 99 bytes. Store a mode byte in unit AX and send the matching request. */
-void set_unit_mode_488f8(int16_t unit, uint8_t mode)
+/* 0x488f8, 99 bytes. Set the formation of a flight and send the matching
+ * request. */
+void set_flight_formation(int16_t unit, uint8_t mode)
 {
     ef_flight_group *record;
     uint32_t code;

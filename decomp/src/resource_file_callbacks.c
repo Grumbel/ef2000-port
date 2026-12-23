@@ -97,7 +97,7 @@ void load_pattern_file_e4010(uint32_t name)
     old = g_pattern_table_block;
     g_pattern_entry_count = 0u;
     if (old != 0u)
-        tail_jump_c3f80(old);
+        c_free(old);
     g_pattern_table_block = 0u;
     fill_bytes_b3fb0(ef_guest_address(g_pattern_counts), 0u, PATTERN_COUNT_BYTES);
     run_text_script_1093d8(t, ef_guest_address(g_pattern_script_sections), 7u);
@@ -108,14 +108,14 @@ void load_pattern_file_e4010(uint32_t name)
  * takes the 0x9ddfc result for the line. */
 void load_setup_supershape_e3eec(ef_addr32 line)
 {
-    g_setup_shape_page = (uint16_t)call_9de08_9ddfc(line);
+    g_setup_shape_page = (uint16_t)load_page(line);
 }
 
 /* 0xe3ef8, 5 bytes. [preloadsupershapes] section handler: tail jump to
  * 0x9ddfc with the line. */
 uint32_t preload_supershapes_e3ef8(ef_addr32 line)
 {
-    return call_9de08_9ddfc(line);
+    return load_page(line);
 }
 
 /* 0xe3ffc, 20 bytes. Copy a name to the scratch string and run 0x107310. */

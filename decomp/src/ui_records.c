@@ -75,7 +75,7 @@ uint32_t process_name_table_7a738(void)
 	flush_pool_7a5bc();
 	if (EF_U32(0x12afccu) != 0u)
 		guest_callptr1_x(g_gui_error_hook, 0x187be8u);
-	(void)forward_value_1f8e90();
+	(void)free_name_buffer();
 	return 0u;
 }
 

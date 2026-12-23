@@ -111,13 +111,13 @@ void submit_view_5a8d0(void)
     g_line_request.y0 = (uint16_t)g_tactical_min_y;
     g_line_request.x1 = (uint16_t)g_tactical_max_x;
     g_line_request.y1 = (uint16_t)g_tactical_max_y;
-    forward_record_cf78c();
+    draw_current_line();
     g_line_request.color = g_hud_colour;
     g_line_request.x0 = (uint16_t)g_tactical_min_x;
     g_line_request.y0 = (uint16_t)g_tactical_max_y;
     g_line_request.x1 = (uint16_t)g_tactical_max_x;
     g_line_request.y1 = (uint16_t)g_tactical_min_y;
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 /* 0x66bf4, 224 bytes. Line-of-sight request from the viewpoint at 0x1a5bec to the object. */

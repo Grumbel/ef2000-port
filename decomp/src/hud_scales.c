@@ -93,7 +93,7 @@ void draw_heading_tape_5b2f0(void)
     g_line_request.y0 = (uint16_t)((s ? 0xb : 8) + di);
     g_line_request.x1 = g_tactical_coordinate_offset_x;
     g_line_request.y1 = (uint16_t)((s ? 0xf : 0xa) + di);
-    forward_record_cf78c();
+    draw_current_line();
 
     x = off + esi_b - 0x30;
     for (i = 0; (int16_t)i < 4; i++) {
@@ -216,8 +216,9 @@ void odometer_text_5e21c(int32_t xOffset, int32_t yOffset, ef_addr32 text)
     }
 }
 
-/* 0x5b288, 101 bytes. Run 0x5b2f0 with temporary values for four globals, then restore them. */
-void run_with_temp_state_5b288(uint8_t a, uint16_t b, uint16_t c, uint8_t d)
+/* 0x5b288, 101 bytes. Draw the heading tape (0x5b2f0) with another colour,
+ * position and display mode, then restore them. */
+void draw_heading_tape_at(uint8_t a, uint16_t b, uint16_t c, uint8_t d)
 {
     uint8_t saved_a = g_hud_colour;
     uint16_t saved_b = (uint16_t)g_tactical_coordinate_offset_x;

@@ -29,8 +29,8 @@ ef_addr32 state_allocate_a7bbc(uint32_t size)
     return result;
 }
 
-/* 0xa7b80, 10 bytes. Tail-call 0x9c858 with EAX = 0x18d57c. */
-uint32_t call_9c858_18d57c(void)
+/* 0xa7b80, 10 bytes. Value of the environment variable "langdir". */
+uint32_t getenv_langdir(void)
 {
     return guest_fn_9c858_arg(0x0018d57cu);
 }
@@ -38,19 +38,19 @@ uint32_t call_9c858_18d57c(void)
 /* 0xa7b8c, 11 bytes. Dword 0x4191c8 = result of 0xb3f48. */
 void latch_b3f48(void)
 {
-    EF_U32(0x004191c8u) = get_global_b3f48();
+    EF_U32(0x004191c8u) = get_menu_pool_base();
 }
 
 /* 0xa7bb0, 11 bytes. Dword 0x4191c4 = 0xb3f50(). */
 void latch_b3f50(void)
 {
-    EF_U32(0x004191c4u) = get_global_b3f50();
+    EF_U32(0x004191c4u) = get_state_pool_base();
 }
 
 /* 0xab8b0, 17 bytes. Latch the pool global (0xc382c) into 0x41ec14; all registers but EAX preserved. */
 void latch_c382c(void)
 {
-    EF_U32(0x0041ec14u) = get_global_c382c();
+    EF_U32(0x0041ec14u) = get_work_frame_b();
 }
 
 /* 0xab8c4, 28 bytes. Rewind the UI pool cursor 0x137270 to its base 0x13726c and clear the pool (byte size 0x41ecd4). */

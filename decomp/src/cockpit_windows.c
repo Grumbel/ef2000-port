@@ -23,11 +23,11 @@ void draw_button_11e7c(int16_t index)
     if (EF_U8(0x00121fc2u + rec) & 1u)
         return;
     state = EF_U8(0x00121fb4u + rec);
-    src = get_text_slot_cd7f0((int16_t)EF_U8(0x00121ed5u + state * 29u));
+    src = get_texture_slot((int16_t)EF_U8(0x00121ed5u + state * 29u));
     if (src == 0u)
         return;
     {
-        uint32_t second = get_text_slot_cd7f0((int16_t)EF_U8(0x00121fb5u + rec));
+        uint32_t second = get_texture_slot((int16_t)EF_U8(0x00121fb5u + rec));
 
         if (second == 0u)
             return;
@@ -74,7 +74,7 @@ void draw_framed_box_14d58(int16_t index)
     int32_t bottom;
 
     (void)y;
-    slot = get_text_slot_cd7f0((int16_t)EF_U8(rec + 1u));
+    slot = get_texture_slot((int16_t)EF_U8(rec + 1u));
     if (slot == 0u)
         return;
     enter_scroll_mode_c39f0(slot, 0x100u, 0xc0u);
@@ -88,25 +88,25 @@ void draw_framed_box_14d58(int16_t index)
     g_line_request.y0 = (uint16_t)y;
     g_line_request.x1 = (uint16_t)right;
     g_line_request.y1 = (uint16_t)y;
-    forward_record_cf78c();
+    draw_current_line();
     g_line_request.color = EF_U8(colours + 1u);
     g_line_request.x0 = (uint16_t)x;
     g_line_request.x1 = (uint16_t)x;
     g_line_request.y0 = (uint16_t)y;
     g_line_request.y1 = (uint16_t)bottom;
-    forward_record_cf78c();
+    draw_current_line();
     g_line_request.color = EF_U8(colours + 1u);
     g_line_request.x0 = (uint16_t)right;
     g_line_request.x1 = (uint16_t)right;
     g_line_request.y0 = (uint16_t)y;
     g_line_request.y1 = (uint16_t)bottom;
-    forward_record_cf78c();
+    draw_current_line();
     g_line_request.color = EF_U8(colours + 1u);
     g_line_request.x0 = (uint16_t)x;
     g_line_request.y0 = (uint16_t)bottom;
     g_line_request.x1 = (uint16_t)right;
     g_line_request.y1 = (uint16_t)bottom;
-    forward_record_cf78c();
+    draw_current_line();
     leave_scroll_mode_c39ac();
 }
 
@@ -133,7 +133,7 @@ void draw_text_box_1f994(int16_t index, ef_addr32 fallbackBitmap)
     int32_t y2;
 
     if (slotByte != -1) {
-        uint32_t slot = get_text_slot_cd7f0((int16_t)slotByte);
+        uint32_t slot = get_texture_slot((int16_t)slotByte);
 
         if (slot == 0u)
             return;
@@ -281,7 +281,7 @@ void draw_marker_box_21e04(int16_t n)
 	d = (int16_t)EF_U16(0x00127a9au + b);
 	c = (int16_t)EF_U16(0x00127a9eu + b);
 	if ((int8_t)EF_U8(0x00127aa0u + b) != -1) {
-		uint32_t r = get_text_slot_cd7f0((int32_t)(int8_t)EF_U8(0x00127aa0u + b));
+		uint32_t r = get_texture_slot((int32_t)(int8_t)EF_U8(0x00127aa0u + b));
 
 		if (r == 0u)
 			return;
@@ -330,7 +330,7 @@ void render_table_entry_63d5c(uint32_t ax)
 	hz = zv >> 1;
 	hw = ((int32_t)(int16_t)EF_U16(t + 6u)) >> 1;
 	{
-		uint32_t r = get_text_slot_cd7f0((int32_t)(int8_t)EF_U8(t + 8u));
+		uint32_t r = get_texture_slot((int32_t)(int8_t)EF_U8(t + 8u));
 		if (r == 0u)
 			return;
 		enter_scroll_mode_c39f0(r, 0x100u, 0xc0u);
@@ -362,7 +362,7 @@ void render_table_entry_63d5c(uint32_t ax)
 			g_scene_input_high.x = (uint16_t)(((int32_t)(uint32_t)g_scene_input_triplet.x) >> 16);
 			g_horizon_height = (uint16_t)(((int32_t)(uint32_t)g_scene_input_triplet.y) >> 16);
 			g_scene_input_high.z = (uint16_t)(((int32_t)(uint32_t)g_scene_input_triplet.z) >> 16);
-			set_params_and_run_c4654((uint32_t)(-(int32_t)(int16_t)EF_U16(h + 0x10u)),
+			set_view_angles((uint32_t)(-(int32_t)(int16_t)EF_U16(h + 0x10u)),
 				       (uint32_t)(-(int32_t)(int16_t)EF_U16(h + 0xeu)),
 				       (uint32_t)(-(int32_t)(int16_t)EF_U16(h + 0xcu)));
 		} else {
@@ -372,7 +372,7 @@ void render_table_entry_63d5c(uint32_t ax)
 			g_scene_input_high.x = (uint16_t)(((int32_t)(uint32_t)g_scene_input_triplet.x) >> 16);
 			g_horizon_height = (uint16_t)(((int32_t)(uint32_t)g_scene_input_triplet.y) >> 16);
 			g_scene_input_high.z = (uint16_t)(((int32_t)(uint32_t)g_scene_input_triplet.z) >> 16);
-			set_params_and_run_c4654((uint32_t)(-(int32_t)g_view_roll),
+			set_view_angles((uint32_t)(-(int32_t)g_view_roll),
 				       (uint32_t)(-(int32_t)g_view_heading),
 				       (uint32_t)(-(int32_t)g_view_pitch));
 		}
@@ -419,7 +419,7 @@ void highlight_widget_22e98(int16_t idx)
     int32_t half_h;
 
     if (slot != -1) {
-        uint32_t r = get_text_slot_cd7f0((int16_t)slot);
+        uint32_t r = get_texture_slot((int16_t)slot);
 
         if (r == 0)
             return;

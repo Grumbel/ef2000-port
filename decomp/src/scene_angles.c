@@ -212,7 +212,7 @@ void update_scene_roll_941e4(void)
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
     EF_U16(0x0012db98u) = (uint16_t)angle_d13ac(0x0021439cu);
     old_roll = EF_U16(0x0012db9au);
-    roll = (int32_t)forward_pair_d13dc(0x0021439cu);
+    roll = (int32_t)matrix_heading(0x0021439cu);
     EF_U16(0x0012db9au) = (uint16_t)roll;
     neg = (uint16_t)(-roll);
     g_view_offset[2] = 0xfffeu;
@@ -297,7 +297,7 @@ void recompute_scene_extents_9202c(void)
 {
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
     EF_U16(0x0012db98u) = (uint16_t)guest_fn_d13ac_w(0x0021439cu);
-    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
+    EF_U16(0x0012db9au) = (uint16_t)matrix_heading(0x0021439cu);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
 }
 

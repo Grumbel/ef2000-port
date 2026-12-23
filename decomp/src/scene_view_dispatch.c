@@ -362,7 +362,7 @@ static int dispatch_view(void)
 			g_camera_view_subject = object;
 			g_key_view_subject_track = 1;
 			g_aid_camera_object = lookup_filtered_indexed_object(g_watched_unit);
-			call_32c04_182af8();
+			select_view_key_f9();
 			g_view_mode = 6;
 		}
 		g_view_external = 1;
@@ -390,7 +390,7 @@ static int dispatch_view(void)
 		update_scene_angle_first(VIEW_MATRIX, 0x8000u);
 		g_view_snap_frames = 1;
 		g_view_distance = 0u;
-		SCENE_ANGLE_WORD = (uint16_t)forward_pair_d13dc(VIEW_MATRIX);
+		SCENE_ANGLE_WORD = (uint16_t)matrix_heading(VIEW_MATRIX);
 		update_offset_camera_93a8c();
 		request_scene_refresh();
 		break;

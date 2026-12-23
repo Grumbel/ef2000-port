@@ -339,7 +339,7 @@ uint32_t find_record_at_cell_37b44(int16_t x, int16_t y)
 }
 
 /* Call the original allocator stored at 0x12dd9c. */
-static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
+static uint32_t allocate_level_memory(uint32_t bytes, uint32_t flags)
 {
     return guest_callptr_eax_ret_x(g_allocation_callback, bytes);
 }
@@ -351,7 +351,7 @@ void alloc_record_table_372d4(int16_t count)
     uint32_t bytes = (uint32_t)total * 0x45u;
 
     EF_U32(0x001a14f4u) = (uint32_t)total;
-    g_ground_sites = call_allocator_12dd9c(bytes, 0);
+    g_ground_sites = allocate_level_memory(bytes, 0);
     guest_fn_b3fb0(g_ground_sites, 0, bytes);
     g_map_row_count = 0;
 }

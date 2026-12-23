@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* Call the original allocator stored at 0x12dd9c. */
-static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
+static uint32_t allocate_level_memory(uint32_t bytes, uint32_t flags)
 {
     return guest_callptr_eax_ret_x(g_allocation_callback, bytes);
 }
@@ -17,7 +17,7 @@ static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
 void alloc_zero_5x_6df0(uint8_t count)
 {
     uint32_t bytes = (uint32_t)count * 5u;
-    uint32_t block = call_allocator_12dd9c(bytes, 0);
+    uint32_t block = allocate_level_memory(bytes, 0);
 
     g_tracked_pairs = block;
     guest_fn_b3fb0(block, 0, bytes);
@@ -31,7 +31,7 @@ uint32_t alloc_zero_product_7780(int32_t count, int32_t size)
 
     if (bytes == 0)
         return 0;
-    block = call_allocator_12dd9c((uint32_t)bytes, 0);
+    block = allocate_level_memory((uint32_t)bytes, 0);
     guest_fn_b3fb0(block, 0, (uint32_t)bytes);
     return block;
 }
@@ -43,7 +43,7 @@ void alloc_unit_table_2aef8(int16_t count)
     uint32_t bytes = (uint32_t)total * 0xcau;
 
     g_unit_capacity = (int32_t)total;
-    g_group_table = call_allocator_12dd9c(bytes, 0);
+    g_group_table = allocate_level_memory(bytes, 0);
     guest_fn_b3fb0(g_group_table, 0, bytes);
 }
 
@@ -58,11 +58,11 @@ void alloc_work_area_3c410(void)
 /* 0x76b10, 32 bytes. Allocate a table of count 25-byte records. */
 void alloc_table_25_76b10(uint8_t count)
 {
-    g_object_link_record_base = call_allocator_12dd9c((uint32_t)count * 25u, count);
+    g_object_link_record_base = allocate_level_memory((uint32_t)count * 25u, count);
 }
 
 /* 0x7a3e8, 64 bytes. Allocate (once) and clear the 0xc000-byte buffer. */
-void clear_buffer_7a3e8(void)
+void prepare_scenery_buffer(void)
 {
     if (g_buffer_pointer_source == 0) {
         g_buffer_pointer_source = guest_fn_c3f70(0xc000u);
@@ -75,7 +75,7 @@ void clear_buffer_7a3e8(void)
 /* 0x82000, 36 bytes. Build a 17-byte record from the arguments. */
 ef_addr32 make_record_17_82000(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint8_t e)
 {
-    ef_addr32 block = call_allocator_12dd9c(0x11u, b);
+    ef_addr32 block = allocate_level_memory(0x11u, b);
 
     EF_U32(block + 0xdu) = a;
     EF_U32(block) = b;
@@ -91,7 +91,7 @@ ef_addr32 make_record_16_82024(uint32_t a, uint32_t b,
 {
     ef_addr32 block;
 
-    block = call_allocator_12dd9c(0x10u, b);
+    block = allocate_level_memory(0x10u, b);
     EF_U32(block + 4u) = a;
     EF_U32(block) = b;
     EF_U32(block + 8u) = c;
@@ -103,7 +103,7 @@ ef_addr32 make_record_16_82024(uint32_t a, uint32_t b,
 ef_addr32 alloc_zero_68_8ff20(uint8_t count)
 {
     uint32_t bytes = (uint32_t)count * 68u;
-    ef_addr32 block = call_allocator_12dd9c(bytes, 0);
+    ef_addr32 block = allocate_level_memory(bytes, 0);
 
     guest_fn_b3fb0(block, 0, bytes);
     return block;
@@ -146,18 +146,18 @@ ef_addr32 make_node_8204c(uint32_t value)
     return node;
 }
 
-/* 0xa2e4c, 29 bytes. 0xb3fb0(dword 0x1368bc[AX], 0, 0x21). */
-void clear_entry_a2e4c(uint16_t index)
+/* 0xa2e4c, 29 bytes. Clear session entry INDEX (0x21 bytes). */
+void clear_session_entry(uint16_t index)
 {
     guest_fn_b3fb0(EF_U32(0x001368bcu + (uint32_t)index * 4u), 0, 0x21);
 }
 
-/* 0xa2e6c, 33 bytes. Clear entries 0..7. */
-void clear_all_entries_a2e6c(void)
+/* 0xa2e6c, 33 bytes. Clear the eight session entries. */
+void clear_session_entries(void)
 {
     uint16_t i = 0;
     while (i < 8) {
-        clear_entry_a2e4c(i);
+        clear_session_entry(i);
         ++i;
     }
 }

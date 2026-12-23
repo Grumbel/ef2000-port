@@ -123,7 +123,7 @@ void launch_group_mission_b1e0(void)
     g_sim_scenario_texture = 0;
     g_map_sprite_sheet = 0;
     if (g_war_events != 0u)
-        tail_jump_c3f80(g_war_events);
+        c_free(g_war_events);
     skip_tallies = g_network_game;
     g_campaign_start_minutes = (uint32_t)(g_campaign_minute + g_campaign_hour * 60 + 8 * 60);
     g_war_events = 0;

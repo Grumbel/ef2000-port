@@ -107,7 +107,7 @@ void load_colour_table_107310(void)
     uint32_t blk;
     uint32_t i;
     if (EF_U32(0x004dd860u) == 0u) {
-        EF_U32(0x004dd860u) = tail_jump_c3f70(0x10100u);
+        EF_U32(0x004dd860u) = c_malloc(0x10100u);
         if (EF_U32(0x004dd860u) == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x00194c18u);
         push_handler_9c3cf(0x001072f0u);

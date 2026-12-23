@@ -8,8 +8,8 @@
 #include "ef_native_menu.h"
 #endif
 
-/* 0xdc2c0, 23 bytes. 0xb3fb0(dword 0x15b754, 0, dword 0x164600). */
-void clear_buffer_dc2c0(void)
+/* 0xdc2c0, 23 bytes. Clear the current drawing buffer (dword 0x15b754). */
+void clear_screen_buffer(void)
 {
     guest_fn_b3fb0(g_raster_framebuffer, 0, g_video_frame_bytes);
 }
@@ -95,7 +95,7 @@ uint32_t integer_sqrt(uint32_t value)
  * bits 16..30. Returns 0 when the seed pointer is null. */
 uint32_t random_lcg(void)
 {
-    ef_addr32 seed = get_address_e2fd5();
+    ef_addr32 seed = random_seed_address();
     uint32_t next;
     if (seed == 0)
         return 0;
@@ -250,8 +250,8 @@ void rotate_calls_e8348(uint32_t a, uint32_t b, uint32_t c)
     draw_shape_line_e81b0(c, a);
 }
 
-/* 0xe85e4, 12 bytes. Byte 0x46437e = AL, byte 0x46437d = DL. */
-void store_bytes_46437d(uint8_t first, uint8_t second)
+/* 0xe85e4, 12 bytes. Set the two line colours. */
+void set_line_colours(uint8_t first, uint8_t second)
 {
     g_line_colour_b = first;
     g_line_colour_a = second;

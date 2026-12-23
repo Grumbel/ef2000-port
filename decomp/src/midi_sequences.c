@@ -7,10 +7,12 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x112bbc, 25 bytes. Reset a table record and point its field 0x14 8 bytes past field 0x10. */
-void reset_table_record_and_link_112bbc(ef_addr32 rec)
+/* 0x112bbc, 25 bytes. Reset the state of a MIDI sequence and set its event
+ * pointer (+0x14) to the start of the events, 8 bytes into the chunk at
+ * +0x10. */
+void rewind_sequence(ef_addr32 rec)
 {
-    reset_table_record_112b1c(rec);
+    reset_sequence_state(rec);
     EF_U32(rec + 0x14u) = EF_U32(rec + 0x10u) + 8u;
 }
 
@@ -69,7 +71,7 @@ void AIL_API_start_sequence(ef_addr32 rec)
 {
     if (rec != 0 && EF_U32(rec + 4u) != 1u) {
         AIL_stop_sequence(rec);
-        reset_table_record_and_link_112bbc(rec);
+        rewind_sequence(rec);
         EF_U32(rec + 4u) = 4;
     }
 }

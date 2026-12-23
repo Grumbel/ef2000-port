@@ -152,7 +152,7 @@ void clear_activity_record_flag(ef_addr32 record)
 
 /* 0x561e4, 36 bytes. If the low nibble of the dword at +1 equals the grid
  * marker, forward that dword and the byte at +5 to guest routine 0x562d8. */
-void forward_marker_matched_record(ef_addr32 record)
+void receive_player_marker_update(ef_addr32 record)
 {
     const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(record);
     uint32_t value = (uint32_t)p[1] | (uint32_t)p[2] << 8 |

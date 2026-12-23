@@ -7,8 +7,9 @@
 
 /* Runtime-library and timer helpers in 0x10e438..0x111569. */
 
-/* 0x10e438, 18 bytes. 0x11d258(0x195168, 1). */
-void call_11d258_default(void)
+/* 0x10e438, 18 bytes. Report the error "Floating-point support not loaded"
+ * with exit code 1. */
+void report_missing_float_support(void)
 {
     guest_fn_11d258(0x00195168u, 1);
 }
@@ -99,8 +100,8 @@ int32_t stream_getc(ef_addr32 stream)
     return EF_U8(EF_U32(stream) - 1u);
 }
 
-/* 0x10f4df, 17 bytes. 0xfa95f(EAX, 0, 1). */
-uint32_t call_fa95f_from_start(uint32_t handle)
+/* 0x10f4df, 17 bytes. Current position in the file HANDLE. */
+uint32_t file_position(uint32_t handle)
 {
     return lseek_fa95f(handle, 0, 1);
 }

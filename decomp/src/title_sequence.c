@@ -31,8 +31,8 @@ void show_title_sequence_97dcc(void)
 		fade_palette_in_de580(0x00425c8cu);
 		do {
 			pending = (uint16_t)pump_records_eab44();
-			call_e9a24_c386c();
-			toggle_page_dc250();
+			load_buffer_from_frame_a();
+			flip_video_page();
 		} while (pending != 0);
 	}
 	release_pending_handle_eae10();
@@ -41,8 +41,8 @@ void show_title_sequence_97dcc(void)
 		fade_palette_in_de580(0x00425c8cu);
 		do {
 			pending = (uint16_t)pump_records_eab44();
-			call_e9a24_c386c();
-			toggle_page_dc250();
+			load_buffer_from_frame_a();
+			flip_video_page();
 		} while (pending != 0);
 	}
 	release_pending_handle_eae10();
@@ -50,8 +50,8 @@ void show_title_sequence_97dcc(void)
 	update_box_view_97d10(0, 0x13f, 0, 0xc7);
 	update_view_scale_dc314();
 	if (open_resource_file_e378c(0x0015b7e7u)) {
-		clear_buffer_dc2c0();
-		toggle_page_dc250();
+		clear_screen_buffer();
+		flip_video_page();
 		apply_palette_d663c(0x00425190u);
 		toggle = 0;
 		g_key_scancode = 0;
@@ -64,7 +64,7 @@ void show_title_sequence_97dcc(void)
 			guest_fn_c4167_x();
 			if (toggle != 0)
 				draw_pair_97d90(0x11c, 0, 0x0012fc24u);
-			toggle_page_dc250();
+			flip_video_page();
 			do {
 				now = sample_tick_counter();
 			} while ((int32_t)(now - ticks) < 4);

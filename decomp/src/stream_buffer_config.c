@@ -19,7 +19,7 @@ int32_t set_file_buffer_f22af(ef_addr32 file, ef_addr32 buffer,
         return -1;
     if (buffer != 0u && size == 0u)
         return -1;
-    update_flags_fa7d2(file);
+    mark_device_stream(file);
     if (size != 0u)
         EF_U32(file + 0x14u) = size;
     flags = EF_U8(file + 0xdu);

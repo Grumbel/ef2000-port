@@ -67,7 +67,7 @@ their tracker size as a closed body would be incorrect:
 
 The existing `33750` network-abort entry was *not* reclassified or counted
 because it is already recorded as a compiled host model named
-`forward_if_flag_1357c8`. The nearby 5-byte trampoline names at `84afc`
+`host_refuse_new_players`. The nearby 5-byte trampoline names at `84afc`
 and above remain separately inventoried and unmodified.
 
 ## Host checks

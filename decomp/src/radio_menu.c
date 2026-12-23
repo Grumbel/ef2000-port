@@ -165,7 +165,7 @@ void select_radio_command(void)
 
     if (code == RADIO_END)
         return;
-    reset_pointer_126688();
+    close_radio_menu();
     switch (code) {
     case 0: change_radio_menu(g_radio_main_menu); break;
     case 1: change_radio_menu(g_radio_tactics_menu); break;
@@ -211,7 +211,7 @@ void select_radio_command(void)
         break;
     case 0x76: case 0x77: case 0x78:
         if (g_watched_group != 0xff)
-            set_unit_mode_488f8(g_active_group, (uint8_t)(code - 0x76));
+            set_flight_formation(g_active_group, (uint8_t)(code - 0x76));
         break;
     case 0x79:
         request_fuel(unit);
@@ -224,8 +224,8 @@ void select_radio_command(void)
         g_radio_menu_cursor = 0;
 }
 
-/* 0x47ee4, 22 bytes. Byte 0x126654 = 0, dword 0x126688 = 0x12665c. */
-void reset_pointer_126688(void)
+/* 0x47ee4, 22 bytes. Close the radio menu and go back to its first page. */
+void close_radio_menu(void)
 {
     g_radio_menu_open = 0;
     g_radio_menu = ef_guest_address(g_radio_main_menu);

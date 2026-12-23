@@ -187,7 +187,7 @@ void setup_mission_world_49228(void)
 	reset_queue_46038();
 	if ((uint16_t)base_count == 0)
 		guest_callptr1_x(g_gui_error_hook, 0x1847c4u);
-	init_buffer_8fee0();
+	init_scene_nodes();
 
 	rec = bases;
 	for (i = 0; i < (int16_t)base_count; ++i) {

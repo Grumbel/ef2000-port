@@ -191,7 +191,7 @@ void free_sample_list(uint32_t list)
         length = EF_U32(rec + 0x18u);
         if (base != 0u && length != 0u) {
             unlock_memory(base, length);
-            tail_jump_c3f80(EF_U32(EF_U32(list) + 0x1cu));
+            c_free(EF_U32(EF_U32(list) + 0x1cu));
         }
         rec = EF_U32(list);
         list += 4u;

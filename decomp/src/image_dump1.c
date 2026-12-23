@@ -27,8 +27,8 @@ void write_planar_image_d1afc(void)
         packed = stack_take(packed_size);
     if (row == 0u || packed == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018f714u);
-    call_d16d0_d16fc(0x0018f734u);
-    write_log_dword_swapped_d170c(0x00010040u);
+    write_picture_dword(0x0018f734u);
+    write_picture_long(0x00010040u);
     total = 0u;
     g_picture_bytes_written = 0u;
     for (y = 0; y < (int32_t)g_video_height; y++) {
@@ -38,7 +38,7 @@ void write_planar_image_d1afc(void)
         for (x = 0; x < (int32_t)g_video_width; x++)
             EF_U8(row + (uint32_t)x) = (uint8_t)read_buffer_byte(x, y);
         count = pack_bit_planes_d19ec(packed, row);
-        write_log_d16d0(packed, count);
+        write_picture_bytes(packed, count);
         total = g_picture_bytes_written + count;
         g_picture_bytes_written = total;
     }
@@ -118,51 +118,58 @@ uint32_t pack_bit_planes_d19ec(uint32_t dst, uint32_t src)
     return total;
 }
 
-/* 0xd1bec, 104 bytes. Finish the log file at handle 0x420944: write the sizes into the header (offsets 4 and 0x334, size 0x330 rounded up to even) and seek to the end. */
-void finish_log_d1bec(void)
+/* 0xd1bec, 104 bytes. Finish the picture file: pad the picture data to an
+ * even size, write the sizes into the headers at offsets 4 and 0x334 and
+ * seek to the end. */
+void finish_picture_file(void)
 {
     uint32_t v;
     if (EF_U8(0x00420940u) & 1u)
-        log_value_d175c(0u);
+        write_picture_byte(0u);
     seek_start_a7ab4(g_picture_file_handle, 4u);
     v = g_picture_bytes_written;
-    write_log_dword_swapped_d170c(v + 0x330u + (v & 1u));
+    write_picture_long(v + 0x330u + (v & 1u));
     seek_start_a7ab4(g_picture_file_handle, 0x334u);
-    write_log_dword_swapped_d170c(g_picture_bytes_written);
+    write_picture_long(g_picture_bytes_written);
     seek_end_a7ae0(g_picture_file_handle, 0u);
 }
 
-/* 0xd1c54, 70 bytes. Start a log: remember [0x15b744] / 8 at 0x15b7cc, open the log file NAME, emit the display list, log the palette SRC (mode MODE), run 0xd1afc, finish the log and close the file. */
-void write_log_d1c54(ef_addr32 name, ef_addr32 src, int32_t mode)
+/* 0xd1c54, 70 bytes. Save the screen as the .lbm picture NAME with the
+ * palette SRC (see 0xd1894 for MODE): header, palette, planar picture data,
+ * sizes. */
+void save_screen_picture(ef_addr32 name, ef_addr32 src, int32_t mode)
 {
     g_picture_row_bytes = (uint32_t)((int32_t)g_video_width / 8);
-    open_log_d1774(name);
-    emit_display_list_d17d0();
-    log_palette_d1894(src, (int16_t)mode);
+    open_picture_file(name);
+    write_picture_header();
+    write_picture_palette(src, (int16_t)mode);
     write_planar_image_d1afc();
-    finish_log_d1bec();
-    call_a7990_420944();
+    finish_picture_file();
+    close_picture_file();
 }
 
-/* 0xd1860, 52 bytes. Write a 16-bit word to the log in big-endian byte order. */
-void write_log_word_swapped_d1860(uint16_t value)
+/* 0xd1860, 52 bytes. Write a 16-bit value to the picture file, high byte
+ * first. */
+void write_picture_word(uint16_t value)
 {
     uint8_t buf[2];
 
     buf[0] = (uint8_t)(value >> 8);
     buf[1] = (uint8_t)value;
-    write_log_d16d0((uint32_t)(uintptr_t)buf, 2);
+    write_picture_bytes((uint32_t)(uintptr_t)buf, 2);
 }
 
-/* 0xd1894, 142 bytes. Log a 256-entry palette: header text, dword 0x300, then three values per entry (a fixed 10/20/30 when mode == 2, otherwise bytes from the source, shifted left 2 when scale is non-zero). */
-void log_palette_d1894(ef_addr32 source, int16_t mode)
+/* 0xd1894, 142 bytes. Write the palette chunk of 256 colours: three bytes
+ * each from SOURCE (shifted left 2 when MODE is not 0), or 10/20/30 for
+ * every colour when MODE is 2. */
+void write_picture_palette(ef_addr32 source, int16_t mode)
 {
     int16_t i;
     int32_t scale = (int32_t)mode;
     int32_t r, g, b;
 
-    call_d16d0_d16fc(0x0018f6ecu);
-    write_log_dword_swapped_d170c(0x300u);
+    write_picture_dword(0x0018f6ecu);
+    write_picture_long(0x300u);
     for (i = 0; i < 0x100; i++) {
         if (mode == 2) {
             r = 10;
@@ -179,72 +186,76 @@ void log_palette_d1894(ef_addr32 source, int16_t mode)
             g <<= 2;
             b <<= 2;
         }
-        log_value_d175c((uint32_t)(int32_t)(int16_t)r);
-        log_value_d175c((uint32_t)(int32_t)(int16_t)g);
-        log_value_d175c((uint32_t)(int32_t)(int16_t)b);
+        write_picture_byte((uint32_t)(int32_t)(int16_t)r);
+        write_picture_byte((uint32_t)(int32_t)(int16_t)g);
+        write_picture_byte((uint32_t)(int32_t)(int16_t)b);
     }
 }
 
-/* 0xd16d0, 41 bytes. Write to the log file and abort if the count is short. */
-void write_log_d16d0(uint32_t buffer, uint32_t count)
+/* 0xd16d0, 41 bytes. Write COUNT bytes to the picture file; report a short
+ * write ("couldn't write .lbm picture"). */
+void write_picture_bytes(uint32_t buffer, uint32_t count)
 {
     if (guest_fn_a7a1c_ret(g_picture_file_handle, count, buffer) != count)
         ui_report_missing_record(0x0018f6a4u);
 }
 
-/* 0xd170c, 80 bytes. Reverse the byte order of a dword and pass it to d16fc. */
-void write_log_dword_swapped_d170c(uint32_t value)
+/* 0xd170c, 80 bytes. Write a 32-bit value to the picture file, high byte
+ * first. */
+void write_picture_long(uint32_t value)
 {
     uint32_t swapped = (value >> 24) | ((value >> 8) & 0xff00u) | ((value << 8) & 0xff0000u) | (value << 24);
 
-    call_d16d0_d16fc((uint32_t)(uintptr_t)&swapped);
+    write_picture_dword((uint32_t)(uintptr_t)&swapped);
 }
 
-/* 0xd1774, 72 bytes. Open the log file and write its header. */
-void open_log_d1774(ef_addr32 name)
+/* 0xd1774, 72 bytes. Create the picture file NAME and write its form header. */
+void open_picture_file(ef_addr32 name)
 {
     g_picture_file_handle = (uint32_t)open_slot_a7948(name);
     if (g_picture_file_handle == 0xffffffffu)
         guest_fatal_arg(0x0018f6c0u, name);
-    call_d16d0_d16fc(0x0018f6d4u);
-    write_log_dword_swapped_d170c(0x10370u);
-    call_d16d0_d16fc(0x0018f6dcu);
+    write_picture_dword(0x0018f6d4u);
+    write_picture_long(0x10370u);
+    write_picture_dword(0x0018f6dcu);
 }
 
-/* 0xd17d0, 144 bytes. Emit the fixed command sequence of the 0x18f6e4 display list. */
-void emit_display_list_d17d0(void)
+/* 0xd17d0, 144 bytes. Write the picture's header chunk: size, position,
+ * depth, masking, compression, aspect and page size. */
+void write_picture_header(void)
 {
-    call_d16d0_d16fc(0x0018f6e4u);
-    write_log_dword_swapped_d170c(0x14);
-    write_log_word_swapped_d1860(EF_S16(0x0015b744u));
-    write_log_word_swapped_d1860(EF_S16(0x0015b748u));
-    write_log_word_swapped_d1860(0);
-    write_log_word_swapped_d1860(0);
-    log_value_d175c(8);
-    log_value_d175c(0);
-    log_value_d175c(1);
-    log_value_d175c(0);
-    write_log_word_swapped_d1860(0);
-    log_value_d175c(5);
-    log_value_d175c(6);
-    write_log_word_swapped_d1860(EF_S16(0x0015b744u));
-    write_log_word_swapped_d1860(EF_S16(0x0015b748u));
+    write_picture_dword(0x0018f6e4u);
+    write_picture_long(0x14);
+    write_picture_word(EF_S16(0x0015b744u));
+    write_picture_word(EF_S16(0x0015b748u));
+    write_picture_word(0);
+    write_picture_word(0);
+    write_picture_byte(8);
+    write_picture_byte(0);
+    write_picture_byte(1);
+    write_picture_byte(0);
+    write_picture_word(0);
+    write_picture_byte(5);
+    write_picture_byte(6);
+    write_picture_word(EF_S16(0x0015b744u));
+    write_picture_word(EF_S16(0x0015b748u));
 }
 
-/* 0xd16fc, 13 bytes. */
-void call_d16d0_d16fc(uint32_t value)
+/* 0xd16fc, 13 bytes. Write the dword at VALUE to the picture file as it
+ * stands. */
+void write_picture_dword(uint32_t value)
 {
-    write_log_d16d0(value, 4);
+    write_picture_bytes(value, 4);
 }
 
-/* 0xd175c, 24 bytes. Log a single value through the 0xd16d0 helper. */
-void log_value_d175c(uint32_t value)
+/* 0xd175c, 24 bytes. Write one byte to the picture file. */
+void write_picture_byte(uint32_t value)
 {
-    write_log_d16d0((uint32_t)(uintptr_t)&value, 1);
+    write_picture_bytes((uint32_t)(uintptr_t)&value, 1);
 }
 
-/* 0xd17bc, 19 bytes. 0xa7990(dword 0x420944), callee pops 4. */
-void call_a7990_420944(void)
+/* 0xd17bc, 19 bytes. Close the picture file. */
+void close_picture_file(void)
 {
     close_handle_a7990(g_picture_file_handle);
 }

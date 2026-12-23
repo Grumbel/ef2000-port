@@ -593,7 +593,7 @@ void key_screenshot_189ec(void)
         close_handle_a7990((uint32_t)handle);
         EF_U16(0x122c58u) = (uint16_t)(EF_U16(0x122c58u) + 1u);
     }
-    write_log_d1c54(ef_guest_address(name), 0x1f74e0u, 1);
+    save_screen_picture(ef_guest_address(name), 0x1f74e0u, 1);
 }
 
 enum {
@@ -730,7 +730,7 @@ void key_toggle_tactical_display_18de8(void)
 void key_start_timer_18e1c(void)
 {
     if (!flight_keys_blocked())
-        set_timer_77c28();
+        restart_hint_timer();
 }
 
 /* 0x18e48: auto level. Save the throttle, the reheat and the autopilot state
@@ -1122,7 +1122,7 @@ void key_chase_camera_19f48(void)
 /* 0x19fb8: toggle the control mode; reset the menu when it turns off. */
 void key_toggle_control_mode_19fb8(void)
 {
-    if (set_control_mode_a((uint8_t)(1u - get_flag_7eebc())) == 0u)
+    if (set_control_mode_a((uint8_t)(1u - sound_effects_are_on())) == 0u)
         reset_menu_80120();
 }
 
@@ -1135,7 +1135,7 @@ void key_cycle_sound_19fd8(void)
         break;
     case 1:
         g_sound_slot_mode = 2u;
-        reset_mode_98280();
+        deselect_sound_slot();
         break;
     case 2:
         g_sound_slot_mode = 0u;
@@ -1293,7 +1293,7 @@ void key_weapon_view_1ac80(void)
     g_key_view_subject_mode = 5u;
     g_key_view_subject_track = 1u;
     g_aid_camera_object = lookup_filtered_indexed_object(selected_object_index());
-    (void)call_32c04_182af8();
+    (void)select_view_key_f9();
 }
 
 /* 0x1ad78: step through the five orbit views around the aircraft. */
@@ -1313,11 +1313,11 @@ void key_orbit_view_1ad78(void)
     code = EF_U8(VIEW_ORBIT_STEP);
     g_view_mode = code;
     switch (code) {
-    case 0: (void)call_32c04_182ad8(); break;
-    case 1: (void)call_32c04_182ae8(); break;
-    case 2: (void)call_32c04_182adc(); break;
-    case 3: (void)call_32c04_182ae0(); break;
-    case 4: (void)call_32c04_182ae4(); break;
+    case 0: (void)select_view_key_f1(); break;
+    case 1: (void)select_view_key_f5(); break;
+    case 2: (void)select_view_key_f2(); break;
+    case 3: (void)select_view_key_f3(); break;
+    case 4: (void)select_view_key_f4(); break;
     default: break;
     }
 }
@@ -1770,7 +1770,7 @@ void key_rescale_clock_1c570(void)
 {
     ef_addr32 object;
 
-    if ((uint16_t)run_steps_d6694() == 0u)
+    if ((uint16_t)fill_gameport_samples() == 0u)
         return;
     object = lookup_filtered_indexed_object(selected_object_index());
     if (object == 0u || (EF_U8(object + 0x24u) & 0x10u) != 0u)
@@ -1819,7 +1819,7 @@ void key_aid_group_hold_4010(void)
 void key_radio_menu_47efc(void)
 {
     if (g_radio_menu_open || flight_keys_blocked())
-        reset_pointer_126688();
+        close_radio_menu();
     else
         open_radio_menu();
 }

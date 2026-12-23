@@ -52,6 +52,6 @@ candidate under test.
 
 ## Short absolute-memory leaves
 
-The `store_bytes_46437d`, `advance_counter_15f07d`, and `flag_is_one_15f930`
+The `set_line_colours`, `advance_counter_15f07d`, and `flag_is_one_15f930`
 codegen/boundary blockers remain as recorded in batch 108. No assembly shim or
 speculative candidate source was retained.

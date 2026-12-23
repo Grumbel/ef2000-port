@@ -11,7 +11,7 @@
 void dump_selected_group_a3dc(void)
 {
     int16_t member = (int16_t)g_player_mission_flight;
-    uint32_t stream = run_if_available_bc36a(0x00180660u, 0x0018065cu);
+    uint32_t stream = open_stream(0x00180660u, 0x0018065cu);
     uint16_t found = 0u;
     ef_addr32 node;
     ef_addr32 rec;

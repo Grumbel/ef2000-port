@@ -35,7 +35,7 @@ uint32_t fopen_core_bc287(ef_addr32 name, ef_addr32 mode, uint32_t share, ef_add
     EF_U32(file + 0x14u) = 0u;
     if (c == 0x61u)
         fseek_f2183(file, 0u, 2u);
-    update_flags_fa7d2(file);
+    mark_device_stream(file);
     return file;
 }
 
@@ -61,7 +61,7 @@ uint32_t close_stream_record_bc4da(uint32_t rec, uint32_t extra)
     }
     if (EF_U8(rec + 0xdu) & 0x8u) {
         make_temp_name_bc471((uint32_t)(uintptr_t)tmp, EF_U8(rec + 0x19u));
-        tail_jump_cbc9b((uint32_t)(uintptr_t)tmp);
+        remove_file((uint32_t)(uintptr_t)tmp);
     }
     return status;
 }
@@ -75,7 +75,7 @@ uint32_t fseek_f2183(ef_addr32 stream, uint32_t offset, uint32_t whence)
         if ((EF_U8(stream + 0xdu) & 0x10u) != 0u) {
             if (stream_flush_fa8a0(stream) != 0) {
                 if (whence == 0u && (int32_t)offset < 0)
-                    store_through_ebd30(9u);
+                    set_errno(9u);
                 return 0xffffffffu;
             }
         } else {
@@ -96,7 +96,7 @@ uint32_t fseek_f2183(ef_addr32 stream, uint32_t offset, uint32_t whence)
         return r == 0xffffffffu ? r : 0u;
     }
     if (whence == 0u) {
-        edi = offset - (call_fa95f_from_start(EF_U32(stream + 0x10u)) - EF_U32(stream + 4u));
+        edi = offset - (file_position(EF_U32(stream + 0x10u)) - EF_U32(stream + 4u));
         if (advance_window_f2141((int32_t)edi, stream) == 0u)
             return 0u;
         r = lseek_fa95f(EF_U32(stream + 0x10u), offset, whence);
@@ -109,7 +109,7 @@ uint32_t fseek_f2183(ef_addr32 stream, uint32_t offset, uint32_t whence)
         r = lseek_fa95f(EF_U32(stream + 0x10u), offset, whence);
         return r == 0xffffffffu ? r : 0u;
     }
-    store_through_ebd30(9u);
+    set_errno(9u);
     return 0xffffffffu;
 }
 
@@ -131,7 +131,7 @@ ef_addr32 alloc_stream_slot_fa6d3(void)
                 flags = 0x4003u;
                 slot = node;
                 if (node == 0u) {
-                    store_through_ebd30(5u);
+                    set_errno(5u);
                     return 0u;
                 }
                 slot = node + 8u;
@@ -140,7 +140,7 @@ ef_addr32 alloc_stream_slot_fa6d3(void)
             if ((EF_U8(slot + 0xcu) & 3u) == 0u) {
                 node = allocate_heap_fc795(8u);
                 if (node == 0u) {
-                    store_through_ebd30(5u);
+                    set_errno(5u);
                     return 0u;
                 }
                 flags = 3u;
@@ -365,7 +365,7 @@ ef_addr32 alloc_stream_buffer_10f071(ef_addr32 stream)
 {
     uint8_t flags;
 
-    update_flags_fa7d2(stream);
+    mark_device_stream(stream);
     if (EF_U32(stream + 0x14u) == 0) {
         flags = EF_U8(stream + 0xdu);
         if (flags & 2u)

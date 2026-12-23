@@ -32,8 +32,8 @@ void nop_3930c(void)
 {
 }
 
-/* 0x3ce2c, 3 bytes. */
-uint8_t return_true_3ce2c(void)
+/* 0x3ce2c, 3 bytes. Always 1; stored in g_script_condition_automatic. */
+uint8_t script_conditions_are_automatic(void)
 {
     return 1;
 }
@@ -160,8 +160,9 @@ uint32_t return_zero_109e6c(void)
     return 0;
 }
 
-/* 0x10d9e0, 3 bytes. */
-uint32_t return_zero_10d9e0(void)
+/* 0x10d9e0, 3 bytes. Always 0: the Cybermax headset is not supported in this
+ * build. */
+uint32_t find_cybermax_headset(void)
 {
     return 0;
 }

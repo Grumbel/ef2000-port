@@ -16,8 +16,9 @@ uint32_t release_by_key_bc450(ef_addr32 key, uint32_t extra)
     return result;
 }
 
-/* 0xea4a7, 16 bytes. Forward a non-zero value to 0xfa8a0, else flush every stream (0x10ddf7). */
-uint32_t forward_or_clear_ea4a7(uint32_t value)
+/* 0xea4a7, 16 bytes. Flush the stream VALUE (0xfa8a0), or every stream when
+ * it is 0 (0x10ddf7). */
+uint32_t flush_stream_or_all(uint32_t value)
 {
     if (value != 0)
         return guest_tail_fa8a0(value);
@@ -57,14 +58,15 @@ int32_t set_default_file_buffer_11159a(ef_addr32 file, ef_addr32 buffer)
     return set_file_buffer_f22af(file, buffer, buffer != 0 ? 0x100u : 0x400u, 0x1000u);
 }
 
-/* 0x115984, tail jump. Forward to 0xfa9a0. */
-uint32_t tail_jump_115984(uint32_t a)
+/* 0x115984. Close the file handle in EAX (0xfa9a0). */
+uint32_t close_file(uint32_t a)
 {
     return guest_tail_fa9a0(a);
 }
 
-/* 0xfa7d2, 49 bytes. */
-void update_flags_fa7d2(ef_addr32 file)
+/* 0xfa7d2, 49 bytes. When a stream's file is a device, mark it so (0x20)
+ * and, unless a buffering mode is set, make it line buffered (2). */
+void mark_device_stream(ef_addr32 file)
 {
     uint8_t flags;
     if (EF_U8(file + 0xdu) & 0x20u)

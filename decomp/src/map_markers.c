@@ -298,8 +298,8 @@ void init_screen_413b0(void)
     draw_iff_to_buffer_c36b4(0x001843fcu, 0, 0, 0x280, 0x1e0, g_map_sprite_sheet);
 }
 
-/* 0x45694, 82 bytes. */
-void reset_words_45694(void)
+/* 0x45694, 82 bytes. Set the filters of the map to their defaults. */
+void reset_map_filters(void)
 {
     g_map_show_nato = 1;
     g_map_show_russian = 1;

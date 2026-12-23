@@ -76,7 +76,7 @@ void draw_dial_387e0(uint16_t angle, uint16_t rotation)
         points[i][1] += g_dial_y;
     }
 
-    block = get_text_slot_cd7f0((int16_t)g_dial_text_slot);
+    block = get_texture_slot((int16_t)g_dial_text_slot);
     if (block == 0u)
         return;
     enter_scroll_mode_c39f0(block, 0x100, 0xc0);
@@ -124,7 +124,7 @@ void set_scaled_table_38750(uint16_t a, uint16_t b, uint16_t scale, uint8_t d, u
 {
     int16_t i;
 
-    if (get_text_slot_cd7f0((int32_t)(int8_t)stack_f) == 0) {
+    if (get_texture_slot((int32_t)(int8_t)stack_f) == 0) {
         g_dial_text_slot = 0xff;
         return;
     }

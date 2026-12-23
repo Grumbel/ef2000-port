@@ -148,7 +148,7 @@ uint16_t request_slot_groups_cc90c(int16_t next_id, uint32_t arg1, uint32_t head
                 }
             }
         }
-        tail_jump_cc768(keys);
+        free_checked(keys);
     }
     return (uint16_t)next_id;
 }

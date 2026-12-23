@@ -70,11 +70,11 @@ void move_flight_2ced4(int16_t index, double dt)
 		                                             goal[0] - flight->position[0]);
 		break;
 	case EF_MODE_DOGFIGHT:
-		set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_CRUISE);
+		set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
 	case EF_MODE_INTERCEPT:
 		if (flight->intercept_target == 0xff) {
-			set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_CRUISE);
+			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		} else {
 			goal[0] = flight->intercept_position[0];
 			goal[1] = flight->intercept_position[1];
@@ -93,18 +93,18 @@ void move_flight_2ced4(int16_t index, double dt)
 		if (flight->mission == EF_FLIGHT_MISSION_SCRAMBLE)
 			set_grid_link_state(index, EF_MODE_INTERCEPT);
 		else
-			set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_CRUISE);
+			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
 	}
 	case EF_MODE_LAND:
-		set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_IN_HANGAR);
+		set_flight_mode((uint32_t)(int32_t)index, EF_MODE_IN_HANGAR);
 		break;
 	case EF_MODE_TAXI:
-		set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_TAKE_OFF);
+		set_flight_mode((uint32_t)(int32_t)index, EF_MODE_TAKE_OFF);
 		break;
 	case EF_MODE_REFUEL:
 		reset_page_record_2ce18((uint32_t)(int32_t)index);
-		set_record_state_2b0b4((uint32_t)(int32_t)index, EF_MODE_CRUISE);
+		set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
 	}
 

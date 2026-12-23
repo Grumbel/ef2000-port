@@ -89,7 +89,7 @@ void set_clip_rect_c94f4(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t x1,
     g_line_request.x1 = (uint16_t)ax1;
     g_line_request.y1 = (uint16_t)ay1;
     g_line_request.color = (uint16_t)(colour & 0xffu);
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 /* 0xc95ac, 212 bytes. Draw a rectangle in colour COLOUR (EAX, byte) given in viewport units: the signed words X1 (EDX), Y1 (EBX), X2 (ECX) and Y2 (stack, ret 4) are scaled by the double at viewport+0x9f of the record at [0x41eea0] (nothing when NULL), offset by the viewport words (x: +0x41 + +0x71 - +0x69, y: +0x43 + +0x73 - +0x6b), rounded with 0x9d72c and drawn with 0xc8ccc(y2, x2, y1, x1, colour). */

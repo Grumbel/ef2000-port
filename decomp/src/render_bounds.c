@@ -259,8 +259,9 @@ void init_bounds_d0b68(ef_addr32 record)
 #endif
 }
 
-/* 0xd2110, 30 bytes. 0xfc8cc(dword [p], p+4) for p = dword +0x4c; set bit 0 of byte +0x2c. */
-void forward_record_d2110(ef_addr32 record)
+/* 0xd2110, 30 bytes. Project the vertices of a render object (0xfc8cc; its
+ * mesh is dword +0x4c) and mark that as done (bit 0 of byte +0x2c). */
+void project_object_vertices(ef_addr32 record)
 {
     ef_addr32 p = EF_U32(record + 0x4cu);
     project_vertices_fc8cc(EF_U32(p), p + 4u);

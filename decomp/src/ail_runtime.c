@@ -77,7 +77,7 @@ void AIL_startup(void)
     }
     if (getenv_9c858(0x001937bcu) != 0u)
         EF_U32(0x004dd628u) = 1u;
-    stream = run_if_available_bc36a(debug_file, 0x001937ccu);
+    stream = open_stream(debug_file, 0x001937ccu);
     g_ail_trace_stream = stream;
     if (stream == 0u) {
         AIL_API_startup();
@@ -344,7 +344,7 @@ void teardown_record_1115fc(ef_addr32 rec)
 }
 
 /* 0x112b1c, 158 bytes. Reset a table record: clear the slots, fill the index tables with -1 and set defaults. */
-void reset_table_record_112b1c(ef_addr32 stack_rec)
+void reset_sequence_state(ef_addr32 stack_rec)
 {
     uint32_t i;
 

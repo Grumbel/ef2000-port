@@ -150,6 +150,6 @@ void save_joystick_factor(void)
             text[i] = 0;
     }
     compact_ui_fragment(find_matching_ui_fragment(buffer, 0x00188b14u)); /* "JOY_FACTOR" */
-    write_status_dword_122dc4(buffer + strlen_ds(buffer));
+    write_joystick_factor(buffer + strlen_ds(buffer));
     write_whole_file_b3d00(g_settings_file_name, buffer, strlen_ds(buffer));
 }

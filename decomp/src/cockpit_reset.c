@@ -93,7 +93,7 @@ void reinit_screens_5fd8(void)
     reinitialize_runtime_slots();
     reset_target_state_65960();
     reset_menu_page_5f634();
-    set_indicator_5f8d4(g_pilot_aids_enabled);
+    show_pilot_aids(g_pilot_aids_enabled);
     g_cockpit_mode_initialized = 0;
     clear_command_state_6bf4();
     refresh_all_event_slots();
@@ -111,11 +111,11 @@ void init_sequence_5f60(void)
     reset_target_state_65960();
     reset_menu_page_5f634();
     reset_scroll_state_1f960();
-    load_resource_1f0c8();
+    load_cockpit_map();
     notify_selected_object();
     g_pilot_aids_enabled = 1;
     g_tactical_overlay_enabled = 0;
-    set_indicator_5f8d4(1);
+    show_pilot_aids(1);
     g_cockpit_mode_initialized = 0;
     clear_command_state_6bf4();
     update_flag_6b1c();

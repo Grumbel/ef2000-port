@@ -72,7 +72,7 @@ void EF_CDECL convert_dig_output_buffer_117a0f(ef_addr32 driver, uint32_t buffer
 }
 
 /* 0x117aa2, 44 bytes. Zero the buffer at +0x50 (length at +0x4c) of a record (cdecl, record on the stack). */
-void clear_buffer_117aa2(ef_addr32 rec)
+void clear_mix_buffer(ef_addr32 rec)
 {
     uint32_t i;
     uint32_t length = EF_U32(rec + 0x4cu);

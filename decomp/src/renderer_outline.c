@@ -542,7 +542,7 @@ void draw_tactical_gear_indicator_5c0cc(void)
     g_line_request.y0 = y;
     g_line_request.x1 = (int16_t)(x + half_width);
     g_line_request.y1 = y;
-    forward_record_cf78c();
+    draw_current_line();
 
     level = g_tactical_gear_level;
     if (level == 0) {
@@ -658,7 +658,7 @@ static void draw_tactical_readout_diagonal(int16_t y0, int16_t y1)
     g_line_request.y0 = y0;
     g_line_request.x1 = g_tactical_max_x;
     g_line_request.y1 = y1;
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 /* 0x5bd8c, 750 bytes. Draw the flight readout and advance its warning blink. */

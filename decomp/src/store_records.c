@@ -174,7 +174,7 @@ void init_record_tables_87700(void)
 		rec = (int16_t)i * 0x91;
 		p = EF_U32(0x0012bc78u + (uint32_t)rec);
 		i++;
-		EF_U16(0x0012bc8cu + (uint32_t)rec) = (uint16_t)call_9de08_9ddfc(p);
+		EF_U16(0x0012bc8cu + (uint32_t)rec) = (uint16_t)load_page(p);
 	}
 	g_object_list_end = 0x001fd9fcu;
 	g_object_list_head = 0x001fda8bu;

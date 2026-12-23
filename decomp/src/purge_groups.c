@@ -114,7 +114,7 @@ static void compact_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
     }
     members = GROUP_MEMBERS(group);
     if (members != 0) {
-        tail_jump_cc768(members);
+        free_checked(members);
         GROUP_MEMBERS(group) = 0;
     }
     GROUP_MEMBERS(group) = packed;

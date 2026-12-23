@@ -111,8 +111,8 @@ ef_addr32 find_entry_815b4(ef_addr32 key)
     return 0;
 }
 
-/* 0x98280, 31 bytes. */
-void reset_mode_98280(void)
+/* 0x98280, 31 bytes. Stop the active music slot and select none. */
+void deselect_sound_slot(void)
 {
     reset_sound_slot_980e8(g_active_sound_slot);
     g_sound_slot_selected = 0;
@@ -142,14 +142,14 @@ void reset_sound_slot_980e8(uint8_t slot)
     }
 }
 
-/* 0x7eebc, 8 bytes. */
-uint32_t get_flag_7eebc(void)
+/* 0x7eebc, 8 bytes. Whether the sound effects are switched on. */
+uint32_t sound_effects_are_on(void)
 {
     return g_sound_effects_on;
 }
 
-/* 0x810ec, 8 bytes. */
-uint32_t get_flag_810ec(void)
+/* 0x810ec, 8 bytes. Whether speech is switched on. */
+uint32_t speech_is_on(void)
 {
     return g_speech_on;
 }
@@ -176,17 +176,17 @@ uint32_t play_voice_if_enabled_815f4(uint8_t channel, ef_addr32 sample, uint32_t
     return 0;
 }
 
-/* 0x98000, 19 bytes. If byte 0x420a72 is set tail-call 0xd5f0c with dword
- * 0x12dd98; otherwise return (EAX left as the caller's). */
-void forward_if_enabled(void)
+/* 0x98000, 19 bytes. When music is available load its files (0xd5f0c).
+ * Otherwise EAX is left as the caller's. */
+void load_music(void)
 {
     if (g_ui_status_flag_c != 0)
         guest_forward_value(g_sound_slot_records);
 }
 
-/* 0x982d4, 43 bytes. When byte 0x420a70 is 2, 0x420a72 is set and 0x426147
- * is clear, tail-call 0xde3b4 with the signed high word of dword 0x12dcf6. */
-void forward_sound_state_982d4(void)
+/* 0x982d4, 43 bytes. When the music comes from CD and none is playing, play
+ * from the track in word 0x12dcf8. */
+void restart_cd_music(void)
 {
     if (g_sound_slot_mode == 2 && g_ui_status_flag_c != 0 && g_cd_audio_playing == 0)
         guest_fn_de3b4(EF_S16(0x0012dcf8u));

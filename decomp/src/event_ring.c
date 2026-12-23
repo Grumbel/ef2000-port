@@ -16,7 +16,7 @@ void init_menu_entries_8fa84(void)
         uint32_t entry = (uint32_t)((int32_t)i * 0x18);
 
         EF_U16(0x0020f474u + entry) = 0;
-        EF_U16(0x0020f476u + entry) = (uint16_t)call_9de08_9ddfc(0x0018aa1cu);
+        EF_U16(0x0020f476u + entry) = (uint16_t)load_page(0x0018aa1cu);
     }
     g_event_ring_index = 0;
 }

@@ -18,23 +18,23 @@ uint32_t load_file_105070(ef_addr32 name, ef_addr32 buffer)
 		g_ail_file_error = 3;
 		return 0;
 	}
-	buf = buffer != 0 ? buffer : tail_jump_c3f70(size);
+	buf = buffer != 0 ? buffer : c_malloc(size);
 	if (buf == 0) {
 		g_ail_file_error = 2;
 		return 0;
 	}
 	handle = (uint32_t)open_file_fa485(name, 0x200u);
 	if (handle == 0xffffffffu) {
-		tail_jump_c3f80(buf);
+		c_free(buf);
 		g_ail_file_error = 3;
 		return 0;
 	}
 	if (dos_read_115871(handle, buf, size) != size) {
-		tail_jump_c3f80(buf);
+		c_free(buf);
 		g_ail_file_error = 5;
 		return 0;
 	}
-	tail_jump_115984(handle);
+	close_file(handle);
 	return buf;
 }
 
@@ -231,7 +231,7 @@ uint32_t AIL_API_allocate_sequence_handle(ef_addr32 obj)
     }
     slot = EF_U32(obj + 0x18u) + (uint32_t)i * 0x718u;
     EF_U32(slot + 4u) = 2;
-    reset_table_record_112b1c(slot);
+    reset_sequence_state(slot);
     EF_U32(slot + 0x28u) = 0;
     guest_fn_101e78();
     return slot;

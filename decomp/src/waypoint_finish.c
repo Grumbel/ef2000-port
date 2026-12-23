@@ -49,7 +49,7 @@ void finish_waypoint_857bc(int16_t index)
         advance_waypoint_8516c(index);
         return;
     case KIND_TARGET:
-        set_record_state_2b0b4((uint32_t)(int32_t)index, 1);
+        set_flight_mode((uint32_t)(int32_t)index, 1);
         advance_waypoint_8516c(index);
         return;
     case KIND_PATROL_LOOP:
@@ -74,7 +74,7 @@ void finish_waypoint_857bc(int16_t index)
     switch (current_waypoint(index)->kind) {
     case KIND_MOVE:
         if (flight->formation != 1)
-            set_unit_mode_488f8(index, 1);
+            set_flight_formation(index, 1);
         break;
     case KIND_PATROL:
         if ((uint8_t)owner_has_weight_8557c((uint32_t)(int32_t)index) == 0) { /* AL result */
@@ -89,7 +89,7 @@ void finish_waypoint_857bc(int16_t index)
         return;
     case KIND_HOLD:
         if (!state_is_busy(flight->mode) && flight->intercept_target == NO_FLIGHT)
-            set_record_state_2b0b4((uint32_t)(int32_t)index, 8);
+            set_flight_mode((uint32_t)(int32_t)index, 8);
         return;
     case KIND_ASSIGN:
         try_assign_2b508(index);

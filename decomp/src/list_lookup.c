@@ -56,7 +56,7 @@ void fill_four_bytes_2233(ef_addr32 destination)
 
 /* 0xbc34f, 27 bytes. Allocate a stream record and pass NAME (EAX), MODE
  * (EDX), SHARE (EBX), and the allocated record (ECX) to 0xbc287. */
-uint32_t run_if_available_bc34f(ef_addr32 name, ef_addr32 mode, uint32_t share)
+uint32_t open_stream_shared(ef_addr32 name, ef_addr32 mode, uint32_t share)
 {
     uint32_t stream;
 
@@ -67,10 +67,11 @@ uint32_t run_if_available_bc34f(ef_addr32 name, ef_addr32 mode, uint32_t share)
 }
 
 #ifndef EF_DECOMP_NATIVE
-/* 0xbc36a, 10 bytes. Run 0xbc34f with EBX preserved as zero. */
-uint32_t run_if_available_bc36a(ef_addr32 name, ef_addr32 mode)
+/* 0xbc36a, 10 bytes. Open the file NAME as a stream in MODE, without
+ * sharing. */
+uint32_t open_stream(ef_addr32 name, ef_addr32 mode)
 {
-    return run_if_available_bc34f(name, mode, 0);
+    return open_stream_shared(name, mode, 0);
 }
 #endif
 
@@ -314,56 +315,57 @@ ef_addr32 list_nth_word(uint16_t index, ef_addr32 head)
     return 0;
 }
 
-/* 0xc3834, 27 bytes. 0xe9a24(dword 0x164600, dword 0x15b754, dword 0x146e40). */
-void call_e9a24_c3834(void)
+/* 0xc3834, 27 bytes. Copy the current drawing buffer to work frame A. */
+void save_buffer_to_frame_a(void)
 {
     guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, g_work_frame_a);
 }
 
-/* 0xc3850, 27 bytes. 0xe9a24(dword 0x164600, dword 0x15b754, dword 0x146e44). */
-void call_e9a24_c3850(void)
+/* 0xc3850, 27 bytes. Copy the current drawing buffer to work frame B. */
+void save_buffer_to_frame_b(void)
 {
     guest_fn_e9a24(g_video_frame_bytes, g_raster_framebuffer, g_work_frame_b);
 }
 
-/* 0xc386c, 27 bytes. 0xe9a24(dword 0x164600, dword 0x146e40, dword 0x15b754). */
-void call_e9a24_c386c(void)
+/* 0xc386c, 27 bytes. Copy work frame A to the current drawing buffer. */
+void load_buffer_from_frame_a(void)
 {
     guest_fn_e9a24(g_video_frame_bytes, g_work_frame_a, g_raster_framebuffer);
 }
 
-/* 0xc3888, 27 bytes. 0xe9a24(dword 0x164600, dword 0x146e44, dword 0x15b754). */
-void call_e9a24_c3888(void)
+/* 0xc3888, 27 bytes. Copy work frame B to the current drawing buffer. */
+void load_buffer_from_frame_b(void)
 {
     guest_fn_e9a24(g_video_frame_bytes, g_work_frame_b, g_raster_framebuffer);
 }
 
-/* 0xc38a4, 18 bytes. Tail-call 0xb3fb0(dword 0x146e40, 0, dword 0x164600). */
-void clear_buffer_c38a4(void)
+/* 0xc38a4, 18 bytes. Clear work frame A (dword 0x146e40). */
+void clear_work_frame_a(void)
 {
     guest_fn_b3fb0(g_work_frame_a, 0, g_video_frame_bytes);
 }
 
-/* 0xc3974, 11 bytes. Dword 0x15b754 = dword 0x146e40. */
-void select_buffer_146e40(void)
+/* 0xc3974, 11 bytes. Draw into work frame A from now on. */
+void draw_to_frame_a(void)
 {
     g_raster_framebuffer = g_work_frame_a;
 }
 
-/* 0xc3980, 11 bytes. Dword 0x15b754 = dword 0x146e44. */
-void select_buffer_146e44(void)
+/* 0xc3980, 11 bytes. Draw into work frame B from now on. */
+void draw_to_frame_b(void)
 {
     g_raster_framebuffer = g_work_frame_b;
 }
 
-/* 0xc3990, 11 bytes. Dword 0x15b754 = dword 0x15b758. */
-void select_buffer_15b758(void)
+/* 0xc3990, 11 bytes. Draw into the video frame from now on. */
+void draw_to_video_frame(void)
 {
     g_raster_framebuffer = g_video_frame_buffer;
 }
 
-/* 0xc399c, 16 bytes. Dwords 0x15b754 and 0x146e4c = dword 0x15b758. */
-void select_buffer_15b758_both(void)
+/* 0xc399c, 16 bytes. Draw into the video frame and make it the frame that is
+ * shown. */
+void draw_to_and_show_video_frame(void)
 {
     uint32_t value = g_video_frame_buffer;
     g_raster_framebuffer = value;

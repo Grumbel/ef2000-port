@@ -29,7 +29,7 @@ void tick_object_timer_6330(ef_addr32 object)
 }
 
 /* 0x56208, 94 bytes. Clear ten 55-byte record counters and the 80x8 ready-word grid. */
-void clear_counters_56208(void)
+void clear_score_counters(void)
 {
     int16_t i;
     int16_t row;
@@ -132,8 +132,9 @@ void apply_owner_summary_56af4(ef_addr32 message)
         g_scoreboard_cooldown = 0xc8;
 }
 
-/* 0x789d0, 58 bytes. Store a 122-byte name entry for an owner slot, skipping the local owner. */
-void set_owner_name_789d0(uint8_t owner, ef_addr32 name)
+/* 0x789d0, 58 bytes. Store the text line (122 bytes) of player OWNER and
+ * show it for 0x118 ticks. The lines leave out this player. */
+void show_player_text(uint8_t owner, ef_addr32 name)
 {
     uint32_t index = owner;
     uint32_t offset;
@@ -145,8 +146,8 @@ void set_owner_name_789d0(uint8_t owner, ef_addr32 name)
     EF_U16(offset + 0x001f89a8u) = 0x118;
 }
 
-/* 0x56a44, tail jump. Forward to 0x8fbc8. */
-uint32_t tail_jump_56a44(uint32_t a)
+/* 0x56a44. Packet 0x2d: append its record to the ring (0x8fbc8). */
+uint32_t receive_ring_record(uint32_t a)
 {
     return guest_tail_8fbc8(a + 1u);
 }

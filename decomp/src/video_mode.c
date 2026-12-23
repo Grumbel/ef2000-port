@@ -109,7 +109,7 @@ void init_video_mode_cdb20(void)
     }
     init_work_buffers_c3770();
     guest_callptr_eax_x(g_video_prepare_callback, 0u);
-    clear_buffer_dc2c0();
+    clear_screen_buffer();
     guest_callptr_eax_x(g_video_present_callback, 0u);
 }
 
@@ -140,7 +140,7 @@ void init_pattern_buffer_e40e4(void)
         EF_U32(0x0015f93cu) = 1u;
     }
     if (EF_U32(0x0015f940u) == 0u) {
-        uint32_t block = tail_jump_c3f70((EF_U32(0x0015f93cu) << 8) + 0x200u);
+        uint32_t block = c_malloc((EF_U32(0x0015f93cu) << 8) + 0x200u);
         EF_U32(0x0015f940u) = block;
         if (block == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x00190af0u);

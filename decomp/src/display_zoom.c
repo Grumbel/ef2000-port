@@ -307,12 +307,12 @@ void draw_zoomed_display_636e8(int32_t display_arg)
     x1 = quad[11];
     y1 = quad[14];
     slot = (int8_t)EF_U8(0x00127a98u + display * 10u + 8u);
-    if (get_text_slot_cd7f0(slot) != 0u) {
+    if (get_texture_slot(slot) != 0u) {
         latch_values_ce328((uint32_t)x0, (uint32_t)x1, (uint32_t)y0, (uint32_t)y1);
         store_four_dwords_17cf9c((uint32_t)(x0 + 2), (uint32_t)(x1 - 2), (uint32_t)(y0 + 2),
                                  (uint32_t)(y1 - 2));
-        g_renderer_texture_source = get_text_slot_cd7f0(slot);
-        call_e9a24_c3888();
+        g_renderer_texture_source = get_texture_slot(slot);
+        load_buffer_from_frame_b();
         render_texture_stream_c4a50(ef_guest_address(quad));
         /* The original leaves the clip with both x edges moved left. */
         latch_values_ce328((uint32_t)(x0 - 2), (uint32_t)(x1 - 2), (uint32_t)(y0 + 2),

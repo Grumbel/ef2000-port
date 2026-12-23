@@ -70,10 +70,10 @@ uint16_t choose_save_slot_278c0(uint8_t load)
     int confirm_blank = 0;
     int confirm_active = 0;
 
-    select_buffer_146e40();
+    draw_to_frame_a();
     start_driver_c34cc(SCREEN_BACKGROUND);
     leave_scroll_mode_c39ac();
-    set_param_block_dd9e4(ef_guest_address(g_save_menu_cursor_sprite),
+    set_pointer_image(ef_guest_address(g_save_menu_cursor_sprite),
                          ef_guest_address(g_save_menu_cursor_background),
                          4, 4, 12, 9, 0, 0);
 
@@ -81,7 +81,7 @@ uint16_t choose_save_slot_278c0(uint8_t load)
         uint32_t buttons;
         const ef_save_slot *slot;
 
-        call_e9a24_c386c();
+        load_buffer_from_frame_a();
         draw_text_font6_dd370(0xdf, 106, 14, load ? TITLE_LOAD : TITLE_SAVE);
         draw_save_slots(selected);
         if (confirm_blank) {
@@ -93,16 +93,16 @@ uint16_t choose_save_slot_278c0(uint8_t load)
                 running = 0;
             g_key_scancode = KEY_CONFIRM_DIALOG;
         } else {
-            toggle_page_dc250();
+            flip_video_page();
             g_key_scancode = 0;
         }
 
         if (click_confirm)
             g_key_scancode = KEY_ENTER;
-        select_buffer_15b758();
-        save_and_draw_block_dd8dc();
+        draw_to_video_frame();
+        draw_pointer();
         do {
-            run_shutdown_pair_dd8d0();
+            hide_pointer_and_poll_mouse();
             buttons = mouse_read_buttons_ce064() & PRIMARY_BUTTON;
             wait_vsync_dc2e0();
         } while (g_key_scancode == 0 && buttons == 0);

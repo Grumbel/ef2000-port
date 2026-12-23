@@ -205,7 +205,7 @@ void fire_object_effects_882b0(ef_addr32 obj, int32_t arg)
 	e = mark_entry_at_point_82b8((int32_t)EF_U32(obj), (int32_t)EF_U32(obj + 8u));
 	if (e != 0u) {
 		uint32_t b = tfx2_weapon_type_8ac64((int32_t)kind) & 0xffu;
-		store_params_10710((uint16_t)((int32_t)EF_U32(EF_U32(obj + 0x4bu) + 0x14u) >> 16),
+		record_hit((uint16_t)((int32_t)EF_U32(EF_U32(obj + 0x4bu) + 0x14u) >> 16),
 		                   (uint16_t)(int16_t)EF_U16(e),
 		                   (uint16_t)((int32_t)EF_U32(e + 2u) >> 16),
 		                   (uint16_t)((int32_t)EF_U32(e + 6u) >> 16),
@@ -330,8 +330,9 @@ void reroll_list_entries_1e3c4(void)
     }
 }
 
-/* 0x28830, 90 bytes. Reset the ten 14-byte entries at 0x19b8d0 and chain them. */
-void init_chain_28830(void)
+/* 0x28830, 90 bytes. Load the shapes "explode.3" and "explode2.3" and put
+ * the ten 14-byte nodes at 0x19b8d0 on the free list. */
+void init_explosion_nodes(void)
 {
     uint32_t previous = g_chain_free_list;
     int16_t i;

@@ -487,7 +487,7 @@ static void fetch_vertex_shades(ef_addr32 *cursor, uint32_t count)
  * texture mode, to 0x15997c with the first pair repeated at the end. */
 static void fetch_polygon_uv(ef_addr32 *cursor)
 {
-    uint32_t source = forward_word_cd81c((int16_t)read_word(cursor))
+    uint32_t source = get_texture_slot_word((int16_t)read_word(cursor))
         + EF_U32(0x00158f10u) + (EF_U32(0x00158f14u) << 8);
     uint32_t count, shift;
     ef_addr32 out = 0x0015997cu;
@@ -566,7 +566,7 @@ static int prepare_line(ef_addr32 *cursor)
 static void run_line_hook(ef_addr32 hook)
 {
     switch (hook) {
-    case 0x000cf788u: forward_record_cf788(0x0015908au); break;
+    case 0x000cf788u: draw_line_record(0x0015908au); break;
     case 0x0010d188u: draw_patterned_line_10d188(0x0015908cu); break;
     default: guest_callptr0_x(hook); break;
     }

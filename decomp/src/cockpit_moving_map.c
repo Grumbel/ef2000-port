@@ -37,7 +37,7 @@ static void draw_map_line(int16_t x0, int16_t y0, int16_t x1, int16_t y1)
     g_line_request.y0 = y0;
     g_line_request.x1 = x1;
     g_line_request.y1 = y1;
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 static void draw_speed_ticks(int16_t x, int32_t center_y, int32_t top)
@@ -107,7 +107,7 @@ void draw_cockpit_moving_map(int16_t index)
     char position_label[20];
 
     if (box->background_slot != -1) {
-        uint32_t surface = get_text_slot_cd7f0(box->background_slot);
+        uint32_t surface = get_texture_slot(box->background_slot);
         if (!surface)
             return;
         enter_scroll_mode_c39f0(surface, 256, 192);
@@ -161,8 +161,9 @@ void draw_cockpit_moving_map(int16_t index)
     label_box_5fc80(index);
 }
 
-/* 0x1f0c8, 52 bytes. */
-void load_resource_1f0c8(void)
+/* 0x1f0c8, 52 bytes. Load the picture of the cockpit's moving map, if it has
+ * a name. */
+void load_cockpit_map(void)
 {
     g_cockpit_map_texture = 0;
     if (EF_U8(0x00425c6du) != 0)

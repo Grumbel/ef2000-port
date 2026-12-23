@@ -42,7 +42,7 @@ void shutdown_device_a3da0(void)
     if (g_comms_initialized != 0) {
         poll_device_a3fe0();
         poll_device_a3fe0();
-        clear_all_entries_a2e6c();
+        clear_session_entries();
     }
     g_dialog_active_index_count = 0;
     g_comms_device_ready = 0;
@@ -124,15 +124,15 @@ void run_idle_callback_a41a0(void)
         guest_callptr0_x(EF_U32(0x00136bb0u));
 }
 
-/* 0x33750, 14 bytes. Tail-call 0xa41c8 when byte 0x1357c8 is nonzero. */
-void forward_if_flag_1357c8(void)
+/* 0x33750, 14 bytes. On the network host, refuse new players (0xa41c8). */
+void host_refuse_new_players(void)
 {
     if (g_network_host != 0)
         guest_fn_a41c8();
 }
 
-/* 0x58094, tail jump. Forward to 0xa3f30. */
-uint32_t tail_jump_58094(uint32_t a)
+/* 0x58094. Send the packets collected so far (0xa3f30). */
+uint32_t send_pending_packets(uint32_t a)
 {
     return guest_tail_a3f30(a);
 }
@@ -164,14 +164,15 @@ void poll_device_a4104(void)
     guest_fn_a3fe0_p();
 }
 
-/* 0xa41c8, 8 bytes. */
-void set_flag_a41c8(void)
+/* 0xa41c8, 8 bytes. From now on players who ask to join get state 2
+ * (0xa32e8). */
+void refuse_new_players(void)
 {
     EF_U8(0x00136dd0u) = 1;
 }
 
-/* 0xa41d0, 9 bytes. */
-void clear_flag_a41d0(void)
+/* 0xa41d0, 9 bytes. Players who ask to join are admitted again (0xa32e8). */
+void admit_new_players(void)
 {
     EF_U8(0x00136dd0u) = 0;
 }
@@ -204,8 +205,9 @@ void recompute_total_a4030(void)
     }
 }
 
-/* 0xa4318, 23 bytes. Clear dwords 0x135820, 0x135824 and 0x135828. */
-void clear_dwords_135820(void)
+/* 0xa4318, 23 bytes. Clear the counts of received bytes, sent and failed
+ * packets. */
+void clear_comms_counters(void)
 {
     g_bytes_received = 0;
     g_packets_sent = 0;

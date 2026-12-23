@@ -39,7 +39,7 @@ void gui_options_display_f3f84(void)
     arg_ecx = (uint32_t)(int32_t)EF_S16(record + 10u);
     for (i = 0u; i != 4u; ++i)
         arg_stack[i] = (uint32_t)(int32_t)EF_S16(record + 12u + 2u * i);
-    set_param_block_dd9e4(arg_eax, arg_edx, arg_ebx, arg_ecx,
+    set_pointer_image(arg_eax, arg_edx, arg_ebx, arg_ecx,
                           arg_stack[0], arg_stack[1],
                           arg_stack[2], arg_stack[3]);
 
@@ -76,7 +76,7 @@ void gui_options_display_f3f84(void)
             if (EF_U16(X_POS) != EF_U16(0x1616eeu) ||
                 EF_U16(Y_POS) != EF_U16(0x1616f0u)) {
                 wait_vsync_dc2e0();
-                run_shutdown_pair_dd8d0();
+                hide_pointer_and_poll_mouse();
             }
             EF_U16(0x1616eeu) = EF_U16(X_POS);
             EF_U16(0x1616f0u) = EF_U16(Y_POS);
@@ -86,16 +86,16 @@ void gui_options_display_f3f84(void)
     if (EF_U8(0x4859dcu) == 0u) {
         fade_palette_out_de648(0x425c8cu);
     } else {
-        call_e9a24_c3834();
+        save_buffer_to_frame_a();
         if (EF_U8(0x4859deu) == 0u)
             leave_scroll_mode_c39ac();
-        call_e9a24_c386c();
+        load_buffer_from_frame_a();
     }
     if (EF_U8(0x4859deu) != 0u)
         release_pending_handle_eae10();
-    toggle_page_dc250();
-    toggle_page_dc250();
-    restore_saved_block_dd870();
+    flip_video_page();
+    flip_video_page();
+    hide_pointer();
 }
 
 /* 0xf4178, 47 bytes. */

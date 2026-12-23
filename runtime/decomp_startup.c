@@ -1619,7 +1619,7 @@ void guest_fn_9cfdc_w(uint32_t name)
 {
     if (!probing || !main_probe_active)
         fatal_unexpected("options handler selection outside main probe");
-    select_handlers_9cfdc(name);
+    set_resource_directory(name);
 }
 
 static size_t clump_string_length(ef_addr32 address);
@@ -1664,7 +1664,7 @@ uint32_t guest_fn_d6694(void)
 {
     if (!probing || !main_probe_active)
         fatal_unexpected("options input sampling outside main probe");
-    return run_steps_d6694();
+    return fill_gameport_samples();
 }
 
 static struct {
@@ -3318,7 +3318,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0x0007cb6cu: return;
     case 0x0007cad4u: (void)onopenCurrentMission(arg); return;
     /* Pattern-file sections (0xe4010, table 0x15f944). */
-    case 0xe3e50u: define_text_slot_e3e50(arg); return;
+    case 0xe3e50u: define_texture_slot(arg); return;
     case 0xe3eecu: load_setup_supershape_e3eec(arg); return;
     case 0xe3ef8u: (void)preload_supershapes_e3ef8(arg); return;
     case 0xe3f00u: parse_path_setting_e3f00(arg); return;
@@ -3416,7 +3416,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     /* The linear VGA drivers ignore the logical page; 0xdc280 cycles
      * three of them. */
     switch (fn) {
-    case 0xc399cu: if (arg > 2u) break; select_buffer_15b758_both(); return;
+    case 0xc399cu: if (arg > 2u) break; draw_to_and_show_video_frame(); return;
     case 0xc3f1cu: if (arg > 2u) break; blit_screen_c3f1c(); virtual_present(); return;
     case 0xc3d7cu: if (arg > 2u) break; present_vesa_banked_c3d7c(); virtual_present(); return;
     case 0xc3a70u: if (arg > 2u) break; return;
@@ -3793,12 +3793,12 @@ uint32_t guest_fn_fa02c_x(uint32_t handle, uint32_t dest)
     uint32_t bytes = seek_end_a7ae0(handle, 0);
     uint32_t block, result;
     (void)seek_start_a7ab4(handle, 0);
-    block = tail_jump_c3f70(bytes);
+    block = c_malloc(bytes);
     if (block == 0u)
         stop_at_guest_boundary(0x000fa02cu);
     (void)read_handle_a79d4(handle, bytes, block);
     result = unpack_ra_10da50(block, dest);
-    (void)tail_jump_c3f80(block);
+    (void)c_free(block);
     return result;
 }
 void guest_callptr_esi_frame_x(ef_addr32 fn, uint32_t esi, uint32_t frame_arg)
@@ -3984,8 +3984,8 @@ void guest_fn_a4d90(ef_addr32 text) { (void)apply_a4cb4_a4d90(text); }
 void guest_fn_a4db0(ef_addr32 a) { (void)apply_a4b80_a4db0(a); }
 void guest_fn_a73cc(ef_addr32 a, ef_addr32 b, uint32_t c) { (void)set_widget_bit6_a73cc(a, b, (uint8_t)c); }
 uint8_t guest_fn_bc465_x(uint32_t a0) { return (uint8_t)digit_character(a0); }
-ef_addr32 guest_fn_ebd30(uint32_t a0) { (void)a0; return (ef_addr32)get_address_ebd30(); }
-ef_addr32 guest_fn_ebd36(uint32_t a0) { (void)a0; return (ef_addr32)get_address_ebd36(); }
+ef_addr32 guest_fn_ebd30(uint32_t a0) { (void)a0; return (ef_addr32)errno_address(); }
+ef_addr32 guest_fn_ebd36(uint32_t a0) { (void)a0; return (ef_addr32)doserrno_address(); }
 uint32_t guest_fn_fa89a_x(void) { return (uint32_t)get_global_fa89a(); }
 uint32_t guest_tail_fa9a0(uint32_t a0) { return (uint32_t)close_handle_fa9a0(a0); }
 uint32_t guest_tail_fe541(uint32_t a0) { return (uint32_t)delete_file_fe541(a0); }
@@ -3998,7 +3998,7 @@ void guest_fn_40dc_x(uint32_t a) { hiscore_refresh_display_40dc(a); }
 void guest_fn_41fc_x(void) { (void)hiscore_load_41fc(); }
 void guest_fn_42a4_x(void) { (void)hiscore_save_42a4(); }
 void guest_fn_7bee8_x(uint32_t a) { load_ui_mission_list_7bee8(a); }
-void guest_release_parser_buffer(ef_addr32 buffer) { (void)tail_jump_cc768(buffer); }
+void guest_release_parser_buffer(ef_addr32 buffer) { (void)free_checked(buffer); }
 
 /* Indirect calls not yet reached by the native menu. */
 void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
@@ -4057,7 +4057,7 @@ uint64_t invoke_registered_clear(uint32_t offset, uint32_t index)
     return ((uint64_t)index << 32) | offset;
 }
 uint32_t guest_tail_abec4(uint32_t a) { clear_registered_callbacks(); return a; }
-void guest_fn_ac7c0_w(void) { (void)tail_jump_ac7c0(0u); }
+void guest_fn_ac7c0_w(void) { (void)gui_clear_callbacks(0u); }
 void guest_fn_ac0e0_w(void) { reset_ui_state_ac0e0(); }
 void guest_fn_ac408_w(uint32_t text) { show_text_ac408(text); }
 uint32_t guest_fn_ac5f8_w(uint32_t a) { return run_frame_step_ac5f8(a); }
@@ -4072,10 +4072,10 @@ uint8_t guest_fn_e5870_x(uint32_t record) { return apply_record_e5870(record); }
 uint32_t guest_fn_f18a4_x(uint32_t a) { return dispatch_view_entry_transition_f18a4(a); }
 uint32_t guest_fn_f1a70_x(void) { return dispatch_view_shortcut_f1a70(); }
 uint32_t guest_tail_c9fc4(uint32_t a) { present_frame_c9fc4(); return a; }
-void guest_tail_dc2c0(void) { clear_buffer_dc2c0(); }
+void guest_tail_dc2c0(void) { clear_screen_buffer(); }
 void guest_fn_11f287_x(ef_addr32 a0, ef_addr32 a1) { (void)dos_regblock_int21_11f287(a0, a1); }
-void guest_fn_cc768(ef_addr32 a0) { (void)tail_jump_cc768(a0); }
-void guest_fn_d1c54_x(ef_addr32 a0, uint32_t a1, uint32_t a2) { write_log_d1c54(a0, a1, a2); }
+void guest_fn_cc768(ef_addr32 a0) { (void)free_checked(a0); }
+void guest_fn_d1c54_x(ef_addr32 a0, uint32_t a1, uint32_t a2) { save_screen_picture(a0, a1, a2); }
 void guest_fn_e1e6c_3(uint32_t a0, uint32_t a1, uint32_t a2) { wrap_text_lines_e1e6c(a0, a1, a2); }
 void guest_fn_e7a34_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { renderer_viewport_six_e7a34(a0, a1, a2, a3, a4, a5); }
 /* Both resource read hooks (0x9cbc4, 0x9cfa4) preserve EBX and ECX, which
@@ -4142,7 +4142,7 @@ uint32_t guest_fn_a79d4_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return read
 uint32_t guest_fn_a7a1c_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return write_handle_a7a1c(a0, a1, a2); }
 uint32_t guest_fn_bc450_x(uint32_t a0, uint32_t a1) { return (uint32_t)release_by_key_bc450(a0, a1); }
 void guest_fn_c4b95_x(ef_addr32 a0) { render_texture_stream_c4b95(a0); }
-uint32_t guest_tail_c3f80(uint32_t a0) { return (uint32_t)tail_jump_c3f80(a0); }
+uint32_t guest_tail_c3f80(uint32_t a0) { return (uint32_t)c_free(a0); }
 uint32_t guest_fn_e2af4(uint32_t block)
 {
     arena_free_e2af4(block);
@@ -4169,14 +4169,14 @@ void native_menu_path(ef_addr32 dest, uint32_t capacity, ef_addr32 name,
         stop_at_guest_boundary(0xaad7cu);
 }
 
-void menu_call_b3f48(void) { (void)get_global_b3f48(); }
+void menu_call_b3f48(void) { (void)get_menu_pool_base(); }
 void menu_seed_a45e4(uint32_t seed) { set_patch_dword_a45e4(seed); }
 void guest_fn_e9a24(uint32_t count, uint32_t source, uint32_t destination)
 {
     (void)copy_blocks_e9a24(count, source, destination);
 }
 
-void menu_call_dc250(void) { toggle_page_dc250(); }
+void menu_call_dc250(void) { flip_video_page(); }
 void menu_call_dcc10(void) { reset_clip_dcc10(); }
 void menu_call_dcc54(void) { reset_clip_dcc54(); }
 void menu_call_a9cd0(void) { keep_cd_track_playing(); }
@@ -4191,7 +4191,7 @@ void menu_call_a9d48(void) { toggle_view_state_a9d48(); }
 void menu_call_a992c(void) { (void)restore_list_state_a992c(); }
 void menu_call_28744(void) { open_named_file_28744(); }
 void menu_call_a9990(void) { (void)restore_state_a9990(); }
-void menu_call_b3f50(void) { (void)get_global_b3f50(); }
+void menu_call_b3f50(void) { (void)get_state_pool_base(); }
 void menu_call_a9900(void) { restore_state_a9900(); }
 /* Model a Pentium 90 (family 5, model 2) on every host. The game
  * probes AC and ID through their toggled bits, never native EFLAGS. */
@@ -5090,7 +5090,7 @@ uint32_t guest_tail_110dd9(uint32_t a)
 }
 
 /* 0xbc36a is fopen; the host streams in decomp_files.c serve it. */
-uint32_t run_if_available_bc36a(ef_addr32 name, ef_addr32 mode)
+uint32_t open_stream(ef_addr32 name, ef_addr32 mode)
 {
     return guest_fn_bc36a_w(name, mode);
 }

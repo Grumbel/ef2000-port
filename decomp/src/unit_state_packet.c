@@ -81,8 +81,9 @@ void send_unit_state_packet_54c10(uint32_t index)
     emit_command_packet(bytes, UNIT_STATE_SIZE);
 }
 
-/* 0x54ba0, 109 bytes. Copy three dwords and a byte from a message into record +7/+0xb/+0xf/+0x13. */
-void copy_message_54ba0(ef_addr32 message)
+/* 0x54ba0, 109 bytes. Packet 0x25: copy three dwords and a byte into the
+ * ground site in word +1. */
+void receive_ground_site_position(ef_addr32 message)
 {
     ef_addr32 record = g_ground_sites + (uint32_t)(int32_t)(int16_t)EF_U16(message + 1u) * 69u;
     EF_U32(record + 7u) = EF_U32(message + 3u);

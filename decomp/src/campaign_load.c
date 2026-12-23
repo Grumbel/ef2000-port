@@ -73,7 +73,7 @@ static void prepare_loaded_campaign(void)
         rebuild_tables_ca7e0();
         advance_counters_b0404();
     } else {
-        reset_words_45694();
+        reset_map_filters();
         g_runtime_input_byte_c = 0;
         g_campaign_start_minutes = 0;
     }

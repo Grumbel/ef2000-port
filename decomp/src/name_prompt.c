@@ -67,9 +67,9 @@ uint16_t prompt_name_27fec(ef_addr32 key, ef_addr32 fallback, int32_t row, int32
     uint8_t editing = 1;
     int16_t length = 0;
 
-    call_e9a24_c386c();
+    load_buffer_from_frame_a();
     fill_rect_ceccc(PROMPT_BACKGROUND, PROMPT_CENTRE_X - w, y - 2, PROMPT_CENTRE_X + w, y + 7);
-    toggle_page_dc250();
+    flip_video_page();
     buffer[0] = EF_U8(EMPTY_STRING);
     do {
         uint8_t scan = wait_for_scancode();
@@ -92,15 +92,15 @@ uint16_t prompt_name_27fec(ef_addr32 key, ef_addr32 fallback, int32_t row, int32
                 buffer[length] = 0;
             }
         }
-        call_e9a24_c386c();
+        load_buffer_from_frame_a();
         fill_rect_ceccc(PROMPT_BACKGROUND, PROMPT_CENTRE_X - w, y - 2, PROMPT_CENTRE_X + w, y + 7);
         draw_centred(y, text);
-        toggle_page_dc250();
+        flip_video_page();
     } while (editing);
 
     buffer[PROMPT_BUFFER] = 0;
     copy_string_9d749(target, text);
-    select_buffer_146e40();
+    draw_to_frame_a();
     draw_centred(y, text);
     leave_scroll_mode_c39ac();
     return g_keyboard_held_keys[29] != 0;

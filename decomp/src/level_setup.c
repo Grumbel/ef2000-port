@@ -74,7 +74,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     g_target_changed_by_key = 1;
     g_player_has_flown = 0;
     EF_U32(lookup_key_a7ec4(0x00183814u /* "REDO" */)) = 0;
-    load_halfword_1fcaec();
+    load_lightning_shape();
     EF_S32(0x0015b7c0u) = -0x4000;
     EF_U32(0x0015b7c4u) = 0;
     g_mission_success = 0;
@@ -85,7 +85,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     }
     init_record_tables_87700();
     fill_random_table_685ac();
-    init_chain_28830();
+    init_explosion_nodes();
     reset_handler_1d420();
     init_entries_2a720();
     nop_80d88();
@@ -100,7 +100,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     set_view_origin_dc21c(g_view_clip_bottom, g_view_clip_right,
                           (uint32_t)(((int32_t)g_view_clip_top + (int32_t)g_view_clip_bottom) / 2),
                           (uint32_t)(((int32_t)g_view_clip_left + (int32_t)g_view_clip_right) / 2));
-    select_handlers_9cfdc(0u);
+    set_resource_directory(0u);
     result = (int16_t)load_scenery_stream_7ab00(scenery);
     EF_U16(0x001a35fau) = (uint16_t)result;
     if (result < 0)
@@ -118,5 +118,5 @@ void setup_level_3cfc0(ef_addr32 scenery)
     probe_cursor_cell_3cd9c();
     fill_random_pairs_81868();
     fill_random_offsets();
-    select_handlers_9cfdc(EF_U32(0x0012ddb0u));
+    set_resource_directory(EF_U32(0x0012ddb0u));
 }

@@ -136,7 +136,7 @@ void fade_palette_out_de648(ef_addr32 palette)
         fade_step(palette, level, 0x28);
         level--;
     } while (level > 0);
-    clear_buffer_dc2c0();
+    clear_screen_buffer();
     set_black_palette_d65e8();
 }
 
@@ -149,7 +149,7 @@ void fade_palette_out_slow_de6c4(ef_addr32 palette)
         fade_step(palette, level, 0x50);
         level--;
     } while (level > 0);
-    clear_buffer_dc2c0();
+    clear_screen_buffer();
     set_black_palette_d65e8();
 }
 

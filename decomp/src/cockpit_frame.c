@@ -104,7 +104,7 @@ void update_cockpit_frame(void)
     adjust_level_5c07c();
     update_tactical_cursor_5cbc8();
     refresh_weapon_readout_597d8();
-    set_indicator_5f8d4(g_pilot_aids_enabled);
+    show_pilot_aids(g_pilot_aids_enabled);
     if (g_cockpit_mode_initialized == 0u) {
         switch_player_mode_17f10();
         g_cockpit_mode_initialized = 1;
@@ -139,12 +139,12 @@ static void configure_tactical_cursor_view(void)
         g_tactical_angles_locked = 0;
 
     if (g_tactical_angles_locked == 1) {
-        set_params_and_run_c4654(g_scene_last_angles[2], g_scene_last_angles[1], g_scene_last_angles[0]);
+        set_view_angles(g_scene_last_angles[2], g_scene_last_angles[1], g_scene_last_angles[0]);
         g_scene_input_triplet.x = g_scene_runtime_triplet[2];
         g_scene_input_triplet.y = g_scene_runtime_triplet[1];
         g_scene_input_triplet.z = g_scene_runtime_triplet[0];
     } else {
-        set_params_and_run_c4654(-(int32_t)g_view_roll, -(int32_t)g_view_heading,
+        set_view_angles(-(int32_t)g_view_roll, -(int32_t)g_view_heading,
                         -(int32_t)g_view_pitch);
         g_scene_input_triplet.x = (uint32_t)g_tactical_view_origin[0] << 8;
         g_scene_input_triplet.y = (uint32_t)g_tactical_view_origin[1] << 8;

@@ -64,7 +64,7 @@ uint32_t open_directplay_settings_98bec(void)
     ef_addr32 root;
     uint32_t row, category;
 
-    clear_tables_9a4d8();
+    clear_dead_object_tallies();
     update_records_9a624();
     root = find_named_or_abort_a46cc(ef_guest_address(g_dead_object_tally_dialog));
     for (row = 0u; row < 4u; ++row) {

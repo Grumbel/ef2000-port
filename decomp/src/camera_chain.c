@@ -68,11 +68,12 @@ void draw_chain_97464(void)
     }
 }
 
-/* 0x97a4c, 69 bytes. Load two string handles and reset the chain head. */
-void init_chain_97a4c(void)
+/* 0x97a4c, 69 bytes. Load the pages "man" and "ejected" and empty the camera
+ * chain. */
+void init_ejection_chain(void)
 {
-    g_view_data_page = (uint16_t)call_9de08_9ddfc(0x0018ac78u);
-    EF_U16(0x0021448eu) = (uint16_t)call_9de08_9ddfc(0x0018ac7cu);
+    g_view_data_page = (uint16_t)load_page(0x0018ac78u);
+    EF_U16(0x0021448eu) = (uint16_t)load_page(0x0018ac7cu);
     g_view_scene_camera = 1; /* DX is preserved across the calls and still holds the 1 loaded before the first. */
     g_camera_chain_head = 0xffffu;
     g_eject_key_presses = 0;

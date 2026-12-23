@@ -78,7 +78,7 @@ uint32_t alloc_checked_cc744(uint32_t size)
 
     if (size == 0)
         return size;
-    block = tail_jump_c3f78(size);
+    block = c_strdup(size);
     if (block == 0)
         ui_report_missing_record(0x0018f41cu);
     return block;

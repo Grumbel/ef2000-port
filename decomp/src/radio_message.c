@@ -275,7 +275,7 @@ void update_radio_message(void)
         return;
     }
     if (code >= 0x66 && code <= 0x6e) {
-        set_timer_77c28();
+        restart_hint_timer();
         copy_and_sync_scene_marker();
         return;
     }
@@ -339,8 +339,8 @@ void copy_and_sync_scene_marker(void)
     sync_scene_marker();
 }
 
-/* 0x77c28, 10 bytes. Set the 0x118 timer word. */
-void set_timer_77c28(void)
+/* 0x77c28, 10 bytes. Show the hint message for another 0x118 ticks. */
+void restart_hint_timer(void)
 {
     g_hint_message_ticks = 0x0118;
 }

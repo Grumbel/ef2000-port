@@ -73,8 +73,9 @@ uint8_t formation_offset_6e1c4(ef_addr32 station)
 	return 1;
 }
 
-/* 0x6e320, 110 bytes. Gather six table dwords for a (kind, slot) pair and forward them. */
-uint8_t forward_table_entry_6e320(uint8_t slot, uint32_t kind)
+/* 0x6e320, 110 bytes. Keep the station (0x6e1c4) that the formation table
+ * 0x1252ac gives for SLOT in formation KIND. */
+uint8_t take_formation_station(uint8_t slot, uint32_t kind)
 {
     uint32_t v[6];
     uint32_t off = (kind & 0xffu) * 279u + (uint32_t)slot * 8u;

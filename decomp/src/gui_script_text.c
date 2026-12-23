@@ -58,7 +58,7 @@ void restart_driver_f2dfc(void)
     read_script_token_f2cd0();
     copy_string_9d749(ef_guest_address(saved), 0x0048592cu);
     strip_extension(ef_guest_address(saved));
-    select_buffer_146e40();
+    draw_to_frame_a();
     if ((uint16_t)guest_fn_c34cc_ret(0x0048592cu) == 0) {
         guest_fn_c3f80(g_remote_script);
         guest_report_parser_enum_error(0x00191900u, 0x0048592cu, 0);

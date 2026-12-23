@@ -52,7 +52,7 @@ void uninstall_x87_emulation_edd49(uint32_t incoming)
 }
 
 /* 0xa455b, 25 bytes. Run edd49 with the byte at 0x132a60 cleared, then restore the dword. */
-void call_edd49_a455b(uint32_t incoming)
+void uninstall_x87_emulation_keeping_flag(uint32_t incoming)
 {
     uint32_t saved = EF_U32(0x00132a60u);
 

@@ -268,8 +268,9 @@ void toggle_flag_8daa0(int16_t unit)
     run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 8u) == 0) + 7u);
 }
 
-/* 0x8db20, 95 bytes. Copy flag bit 6 of word +0x24 into bit 7. */
-void toggle_flag_8db20(int16_t unit)
+/* 0x8db20, 95 bytes. Follow the landing gear bit (6 of word +0x24) in the
+ * shown state (bit 7) and run the page text for it. */
+void show_unit_landing_gear(int16_t unit)
 {
     ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
@@ -279,8 +280,9 @@ void toggle_flag_8db20(int16_t unit)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x80u) == 0) + 3u);
 }
 
-/* 0x8db80, 95 bytes. Copy flag bit 10 of word +0x24 into bit 11. */
-void toggle_flag_8db80(int16_t unit)
+/* 0x8db80, 95 bytes. Follow the refuelling probe bit (10 of word +0x24) in
+ * the shown state (bit 11) and run the page text for it. */
+void show_unit_probe(int16_t unit)
 {
     ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
@@ -290,8 +292,9 @@ void toggle_flag_8db80(int16_t unit)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 8u) == 0) + 0x0du);
 }
 
-/* 0x8dbe0, 95 bytes. Copy flag bit 8 of word +0x24 into bit 9. */
-void toggle_flag_8dbe0(int16_t unit)
+/* 0x8dbe0, 95 bytes. Follow the airbrake bit (8 of word +0x24) in the shown
+ * state (bit 9) and run the page text for it. */
+void show_unit_airbrake(int16_t unit)
 {
     ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
@@ -301,8 +304,9 @@ void toggle_flag_8dbe0(int16_t unit)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 2u) != 0) + 0x14u);
 }
 
-/* 0x8dc40, 82 bytes. Copy flag bit 0 of word +0x24 into bit 5. */
-void toggle_flag_8dc40(int16_t unit)
+/* 0x8dc40, 82 bytes. Follow the afterburner bit (0 of word +0x24) in the
+ * shown state (bit 5) and run the page text for it. */
+void show_unit_afterburner(int16_t unit)
 {
     ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)
@@ -312,8 +316,9 @@ void toggle_flag_8dc40(int16_t unit)
         run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x20u) == 0) + 9u);
 }
 
-/* 0x8dc94, 95 bytes. Copy flag bit 12 of word +0x24 into bit 14. */
-void toggle_flag_8dc94(int16_t unit)
+/* 0x8dc94, 95 bytes. Follow the drag chute bit (12 of word +0x24) in the
+ * shown state (bit 14) and run the page text for it. */
+void show_unit_drag_chute(int16_t unit)
 {
     ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     if (record == 0)

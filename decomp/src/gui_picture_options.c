@@ -46,8 +46,9 @@ void set_gui_picture_name_c90cc(void)
     copy_string_9d749(0x0041ef06u, CFG_TEXT);
 }
 
-/* 0xc8e38, 9 bytes. */
-void clear_byte_c8e38(void)
+/* 0xc8e38, 9 bytes. Forget the palette name set by the GUI definition
+ * (0xc8e44). */
+void clear_gui_palette_name(void)
 {
     EF_U8(0x0041f5f0u) = 0;
 }
@@ -58,8 +59,9 @@ void clear_byte_c8fdc(void)
     EF_U8(0x0041f6f2u) = 0;
 }
 
-/* 0xc90c0, 9 bytes. */
-void clear_byte_c90c0(void)
+/* 0xc90c0, 9 bytes. Forget the picture name set by the GUI definition
+ * (0xc90cc). */
+void clear_gui_picture_name(void)
 {
     EF_U8(0x0041ef06u) = 0;
 }

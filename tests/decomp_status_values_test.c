@@ -26,20 +26,20 @@ void guest_release_block(ef_addr32 b) { ++released; released_block = b; }
 
 int main(void)
 {
-    mem[0x1fcb30] = 0xa5; CHECK(write_status_byte_1fcb30(0x4000), 0x188b24, 0xa5);
-    mem[0x1a5c0d] = 0x80; CHECK(write_status_byte_1a5c0d(0x4000), 0x188b34, 0x80);
+    mem[0x1fcb30] = 0xa5; CHECK(write_control_setting(0x4000), 0x188b24, 0xa5);
+    mem[0x1a5c0d] = 0x80; CHECK(write_model_setting(0x4000), 0x188b34, 0x80);
     mem[0x12b364] = 0xff; mem[0x12b365] = 0xff; mem[0x12b366] = 0xfe; mem[0x12b367] = 0xff;
     CHECK(write_status_high_word(0x4000), 0x188b40, -2);
-    mem[0x15b7e4] = 7; CHECK(write_status_byte_15b7e4(0x4000), 0x188b4c, 7);
+    mem[0x15b7e4] = 7; CHECK(write_detail_setting(0x4000), 0x188b4c, 7);
     query_ret = 0xdeadbeef; CHECK(write_status_queried_value(0x4000), 0x188b68, 0xdeadbeef);
     mem[0x122dc4] = 0x78; mem[0x122dc5] = 0x56; mem[0x122dc6] = 0x34; mem[0x122dc7] = 0x12;
-    CHECK(write_status_dword_122dc4(0x4000), 0x188b84, 0x12345678);
-    mem[0x15bdd0] = 0xfe; CHECK(write_status_byte_15bdd0(0x4000), 0x188c10, 0xfe);
+    CHECK(write_joystick_factor(0x4000), 0x188b84, 0x12345678);
+    mem[0x15bdd0] = 0xfe; CHECK(write_fullscreen_setting(0x4000), 0x188c10, 0xfe);
     assert(formats == 7);
 
     assert(set_pending_mode_two() == 0);
     assert(mem[0x12b4a6] == 2 && mem[0x12b4a7] == 0 && mem[0x1fcc43] == 1);
-    load_halfword_1fcaec();
+    load_lightning_shape();
     assert(mem[0x1fcaec] == 0x9d && mem[0x1fcaed] == 0x88);
 
     release_block_12afc4();

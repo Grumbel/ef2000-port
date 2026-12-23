@@ -15,7 +15,7 @@ uint32_t parse_open_mode_bc1d3(ef_addr32 mode)
     uint32_t flags = 0u;
 
     if (first != 'r' && first != 'w' && first != 'a') {
-        store_through_ebd30(9u);
+        set_errno(9u);
         return 0u;
     }
     suffix = text[1];

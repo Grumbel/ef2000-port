@@ -99,7 +99,7 @@ void update_view_angles_31b40(void)
         update_scene_angle_second(scene, (uint16_t)g_sam_coverage_width);
         if (g_key_view_orbit_mode == 0u) {
             g_camera_view_angles.target_pitch = (uint16_t)angle_d13ac(scene);
-            g_camera_view_angles.target_roll = (uint16_t)forward_pair_d13dc(scene);
+            g_camera_view_angles.target_roll = (uint16_t)matrix_heading(scene);
             if ((uint16_t)g_sam_coverage_width != 0u)
                 g_scene_direction_changed = 1u;
             if ((uint16_t)g_key_view_coverage_offset != 0u)

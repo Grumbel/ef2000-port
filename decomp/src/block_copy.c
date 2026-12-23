@@ -67,21 +67,23 @@ ef_addr32 copy_blocks_e9a24(uint32_t count, ef_addr32 source,
     return destination;
 }
 
-/* 0xe9ac0, 117 bytes. Run the probe selected by the state word at 0x464472 (1, 2 or 3), print a message when it reports failure, and return the state. */
-uint32_t run_probe_e9ac0(void)
+/* 0xe9ac0, 117 bytes. Look for the headset chosen in the configuration (1
+ * VFX1, 2 Virtual IO I-glasses, 3 Cybermax), report a missing one and return
+ * the choice. */
+uint32_t find_vr_headset(void)
 {
     uint32_t state = g_tactcom_hardware_mode;
     switch (state) {
     case 1:
-        if ((uint16_t)probe_service_d9b30() == 0u)
+        if ((uint16_t)find_vfx1_headset() == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x001913fcu);
         break;
     case 2:
-        if ((uint16_t)open_stream_formats_d9c30() == 0u)
+        if ((uint16_t)open_iglasses() == 0u)
             guest_callptr2_x(g_gui_error_hook, 0x00191428u, (uint32_t)(int16_t)g_vrhelmet_mode);
         break;
     case 3:
-        if ((uint16_t)return_zero_10d9e0() == 0u)
+        if ((uint16_t)find_cybermax_headset() == 0u)
             guest_callptr2_x(g_gui_error_hook, 0x0019145cu, (uint32_t)(int16_t)g_vrhelmet_mode);
         break;
     default:

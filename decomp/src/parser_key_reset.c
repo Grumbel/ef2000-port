@@ -27,7 +27,7 @@ void reset_key_tables_a9bfc(void)
     g_parser_option_buffers[6] = 0x004194c6u;
     g_parser_option_buffers[7] = 0x004194d5u;
     latch_b3f48();
-    g_script_condition_automatic = return_true_3ce2c();
+    g_script_condition_automatic = script_conditions_are_automatic();
     g_menu_presentation_disabled = 0;
     g_parser_state_1371ff = 0;
     g_parser_state_137200 = 0;

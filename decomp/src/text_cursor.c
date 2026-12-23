@@ -115,8 +115,9 @@ void expect_byte_109328(ef_addr32 cursor, uint32_t expected)
     EF_U32(cursor) = p + 1u;
 }
 
-/* 0x109440, 10 bytes. Run 0x10944c then 0x118b60. */
-void run_pair_109440(void)
+/* 0x109440, 10 bytes. Turn the pilot's inputs into control demands
+ * (0x10944c) and update the control response (0x118b60). */
+void step_flight_controls(void)
 {
     guest_fn_10944c_s();
     update_flight_control_response_118b60();

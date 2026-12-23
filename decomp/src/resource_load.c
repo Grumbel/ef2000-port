@@ -62,7 +62,7 @@ uint32_t open_resource_9ccb8(uint32_t name)
         guest_callptr1_x(g_gui_error_hook, 0x0018b178u);
     if (magic == 0x524au)
         size += 0x10u;
-    g_unpacked_resource = tail_jump_c3f70(size);
+    g_unpacked_resource = c_malloc(size);
     if (g_unpacked_resource == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018b190u);
     guest_callptr_eaxedx_x(g_resource_load_hook, name, g_unpacked_resource);
@@ -157,7 +157,7 @@ uint8_t load_file_unpacked_b3c04(ef_addr32 name, ef_addr32 dest)
 	tag = EF_U16(0x0041f360u);
 	if (tag == 0x524au) {
 		n = seek_end_a7ae0(h, 0u) + 0x10u;
-		buf = tail_jump_c3f70(n);
+		buf = c_malloc(n);
 		if (buf == 0u) {
 			buf = size + dest - n;
 			guest_fn_a79d4(h, n, buf);
@@ -165,7 +165,7 @@ uint8_t load_file_unpacked_b3c04(ef_addr32 name, ef_addr32 dest)
 		} else {
 			guest_fn_a79d4(h, n, buf);
 			guest_fn_f9ee0_x(dest, buf);
-			tail_jump_c3f80(buf);
+			c_free(buf);
 		}
 		close_handle_a7990(h);
 		return 1u;
@@ -181,7 +181,7 @@ uint8_t load_file_unpacked_b3c04(ef_addr32 name, ef_addr32 dest)
 }
 
 /* 0xd5f0c, 154 bytes. Load a list of resource records (13 bytes each: name pointer dword +0, size dword +5, data pointer dword +9; ended by a zero name pointer) starting at LIST (EAX; nothing for 0, the list pointer is also kept in 0x420a60): for each record build the path default + 0x18f89c + name + 0x18f8a4, size it with the hook at 0x132ab4 (zero reported through 0x132a74 with 0x18f8ac), allocate the data (0xc3f70, failure reported with 0x18f8cc) and load it with the hook at 0x132ab8. */
-void load_resource_list_d5f0c(uint32_t list)
+void load_music_files(uint32_t list)
 {
     char path[0x50];
     uint32_t p = (uint32_t)(uintptr_t)path;
@@ -197,7 +197,7 @@ void load_resource_list_d5f0c(uint32_t list)
         EF_U32(r + 5u) = guest_callptr_eax_ret_x(g_resource_size_hook, p);
         if (EF_U32(r + 5u) == 0u)
             guest_callptr2_x(g_gui_error_hook, 0x0018f8acu, p);
-        EF_U32(r + 9u) = tail_jump_c3f70(EF_U32(r + 5u));
+        EF_U32(r + 9u) = c_malloc(EF_U32(r + 5u));
         if (EF_U32(r + 9u) == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x0018f8ccu);
         guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, EF_U32(r + 9u));
@@ -298,7 +298,7 @@ void load_named_resource_e3cac(ef_addr32 p)
 	if (r == 0u)
 		guest_callptr2_x(g_gui_error_hook, 0x00190a60u, b);
 	if (EF_U8(p + 8u) == 0x21u) {
-		EF_U16(p + 4u) = (uint16_t)add_text_slot_cd754(b);
+		EF_U16(p + 4u) = (uint16_t)add_texture_slot(b);
 	} else {
 		uint32_t id;
 		EF_U16(p + 4u) = (uint16_t)take_pool_block_b3db0(r);

@@ -72,8 +72,8 @@ uint32_t nearest_segment_hit_cff80(ef_addr32 seg, uint32_t count, ef_addr32 plan
     e2 = (int32_t)EF_U32(seg + 0x14u);
     lo = (s1 >= e1) ? e1 : s1;
     hi = (s1 > e1) ? s1 : e1;
-    a = forward_triple_cff64(seg);
-    b = forward_triple_cff64(seg + 0xcu);
+    a = vector_length16(seg);
+    b = vector_length16(seg + 0xcu);
     if (a > b) {
         org[0] = s0; org[1] = s1; org[2] = s2;
         dir[0] = e0 - s0; dir[1] = e1 - s1; dir[2] = e2 - s2;
@@ -83,7 +83,7 @@ uint32_t nearest_segment_hit_cff80(ef_addr32 seg, uint32_t count, ef_addr32 plan
     }
     EF_U8(0x0015b7c9u) = 0xfu;
     EF_U8(0x0015b7c8u) = 0xfu;
-    if (forward_triple_cff64(ef_guest_address(dir)) < 0x64) {
+    if (vector_length16(ef_guest_address(dir)) < 0x64) {
         EF_U8(0x0015b7c9u) = 8u;
         EF_U8(0x0015b7c8u) = 7u;
     }
@@ -131,8 +131,9 @@ uint32_t nearest_segment_hit_cff80(ef_addr32 seg, uint32_t count, ef_addr32 plan
     return best != 0x7fffffff;
 }
 
-/* 0xcff64, 26 bytes. 0xb3830(signed word +0, high words of +2 and +6), as signed 16. */
-int32_t forward_triple_cff64(ef_addr32 record)
+/* 0xcff64, 26 bytes. Approximate length (0xb3830) of the vector of three
+ * words at RECORD, as signed 16 bits. */
+int32_t vector_length16(ef_addr32 record)
 {
     return (int32_t)(int16_t)approx_distance3_16_b3830((int32_t)EF_S16(record), EF_S32(record + 2u) >> 16,
                                             EF_S32(record + 6u) >> 16);

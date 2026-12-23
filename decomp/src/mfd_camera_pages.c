@@ -57,7 +57,7 @@ static int open_picture(int16_t page, ef_addr32 *picture)
 
     if (slot == -1)
         return 1;
-    *picture = get_text_slot_cd7f0(slot);
+    *picture = get_texture_slot(slot);
     if (*picture == 0)
         return 0;
     enter_scroll_mode_c39f0(*picture, PICTURE_WIDTH, PICTURE_HEIGHT);
@@ -221,7 +221,7 @@ static void place_seeker_camera(void)
     g_scene_input_high.x = (int16_t)(g_scene_input_triplet.x >> 16);
     g_scene_input_high.y = (int16_t)(g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (int16_t)(g_scene_input_triplet.z >> 16);
-    set_params_and_run_c4654((uint32_t)-g_view_roll, (uint32_t)-(g_view_heading + g_seeker_yaw),
+    set_view_angles((uint32_t)-g_view_roll, (uint32_t)-(g_view_heading + g_seeker_yaw),
                    (uint32_t)-(g_view_pitch + g_seeker_pitch));
 }
 
@@ -340,7 +340,7 @@ static void draw_scale_line(int32_t x0, int32_t y0, int32_t x1, int32_t y1)
     g_line_request.y0 = (int16_t)y0;
     g_line_request.x1 = (int16_t)x1;
     g_line_request.y1 = (int16_t)y1;
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 /* Scales of the seeker's yaw and pitch, with a pointer each. */

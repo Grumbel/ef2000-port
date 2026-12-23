@@ -7,7 +7,7 @@ This batch investigated two compact math/string entries after the first two
 OpenWatcom replacements were verified. Neither investigated entry is promoted
 or marked verified.
 
-## `store_bytes_46437d` (`0xe85e4`, 12 bytes)
+## `set_line_colours` (`0xe85e4`, 12 bytes)
 
 Original body:
 

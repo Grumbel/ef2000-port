@@ -105,8 +105,8 @@ void execute_script_branch_a9130(ef_addr32 record)
         return;
     }
     guest_callptr_eaxedx_x(g_resource_load_hook, 0x0018d698u, 0x00464060u);
-    toggle_page_dc250();
-    clear_buffer_dc2c0();
+    flip_video_page();
+    clear_screen_buffer();
     copy_string_9d749(local + 0x64u, EF_U32(record + 1u) + 9u);
     mode = EF_U8(record + 5u);
     switch (mode) {
@@ -152,7 +152,7 @@ void execute_script_branch_a9130(ef_addr32 record)
     guest_sprintf_a4342(local, 0x0018d764u,
                        EF_U32(lookup_key_a7ec4(local + 0x64u)));
     draw_text_f23ac(0xffu, 0, 20, local);
-    toggle_page_dc250();
+    flip_video_page();
     apply_palette_d663c(0x00464060u);
     g_key_scancode = 0u;
     do {

@@ -113,7 +113,7 @@ void read_sequence_lists_2ff44(void)
         EF_U16(rec + (int32_t)entry * 2 + 0x4cu) = 0xffffu;
         ++count;
     }
-    tail_jump_9d088(stream);
+    free_text_stream(stream);
     close_request_9ce84(handle);
     EF_U8(0x0019e5e0u) = 1;
     g_view_mode = 0x49;

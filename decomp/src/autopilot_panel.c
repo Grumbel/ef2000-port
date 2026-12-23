@@ -28,7 +28,7 @@ static void autopilot_panel_divider(int x, int top)
     g_line_request.y0 = (int16_t)(top + 31);
     g_line_request.x1 = (int16_t)x;
     g_line_request.y1 = (int16_t)(top + 39);
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 static void autopilot_panel_height(int left, int top, double value)
@@ -68,7 +68,7 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
     uint32_t colour;
 
     if (slot != -1) {
-        uint32_t text = get_text_slot_cd7f0(slot);
+        uint32_t text = get_texture_slot(slot);
         if (text == 0u)
             return;
         enter_scroll_mode_c39f0(text, 256u, 192u);

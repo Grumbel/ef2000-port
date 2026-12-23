@@ -18,11 +18,11 @@ void check_data_files_284ec(void)
     int16_t answer;
     int16_t r;
     set_black_palette_d65e8();
-    select_buffer_146e44();
+    draw_to_frame_b();
     start_driver_c34cc(0x0018235cu);
     leave_scroll_mode_c39ac();
-    call_e9a24_c3888();
-    toggle_page_dc250();
+    load_buffer_from_frame_b();
+    flip_video_page();
     fade_palette_in_de580(0x00425c8cu);
     memset(req, 0, sizeof req);
     {

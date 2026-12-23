@@ -67,7 +67,7 @@ uint32_t find_session_entry_a312c(uint32_t packet)
 		if (guest_strcmp(ent, name) == 0u)
 			a = (int8_t)i;
 		if (EF_U8(0x00136f04u + g_network_driver_mode) != 0u) {
-			if ((forward_if_clear_a3108((uint16_t)i, (uint16_t)packet) & 0xffu) != 0u)
+			if ((compare_session_names((uint16_t)i, (uint16_t)packet) & 0xffu) != 0u)
 				b = (int8_t)i;
 		}
 	}
@@ -334,8 +334,8 @@ void dispatch_all_a33f0(void)
     }
 }
 
-/* 0xa39ec, 36 bytes. Abort unless the stored name matches the expected one. */
-void check_name_a39ec(void)
+/* 0xa39ec, 36 bytes. Check that the list of error texts ends with "End". */
+void check_comms_error_texts(void)
 {
     if ((uint32_t)guest_strcmp(EF_U32(0x00135770u), 0x0018ca80u) != 0)
         ui_report_missing_record(0x0018cd20u);
@@ -448,9 +448,9 @@ uint32_t scan_entries_a2ef4(void)
     return ok;
 }
 
-/* 0xa3108, 33 bytes. When byte 0x13579a is zero tail-call 0xec0ec with the
- * two low words, else return 0 (AL). */
-uint32_t forward_if_clear_a3108(uint16_t first, uint16_t second)
+/* 0xa3108, 33 bytes. Without a network driver mode, compare the names of two
+ * session entries (0xec0ec); otherwise 0. */
+uint32_t compare_session_names(uint16_t first, uint16_t second)
 {
     if (g_network_driver_mode == 0)
         return (uint32_t)compare_names_ec0ec(first, second);

@@ -196,7 +196,7 @@ void build_war_replay_events_d68c(void)
     g_war_minute = g_war_track[1].minute;
     player_member = EF_U16(lookup_filtered_indexed_object(
         g_match_group_object_slots[(int16_t)g_debrief_player_group][0]) + 0x47u);
-    g_war_events = tail_jump_c3f70(g_combat_result_count * sizeof(war_replay_event));
+    g_war_events = c_malloc(g_combat_result_count * sizeof(war_replay_event));
     g_war_event_count = 0;
     if (g_runtime_input_byte_c == 0)
         return;

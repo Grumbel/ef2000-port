@@ -120,7 +120,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 			send_unit_state_packet_54c10((uint32_t)(int32_t)i);
 		else
 			continue;
-		tail_jump_58094(0u);
+		send_pending_packets(0u);
 		wait_for_counter_15f748(1);
 	}
 	flush_pending_bytes_a3f30();

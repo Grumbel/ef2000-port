@@ -1143,19 +1143,19 @@ static int run_tests(int argc, char **argv)
             EF_U32(0x0015bab0u) = 0xf000u;
             EF_U32(0x0015babcu) = 0x44000000u; /* sensitivity 512.0 */
             ef_decomp_set_joystick(axes, 0);
-            assert(run_steps_d6694() == UINT32_MAX);
+            assert(fill_gameport_samples() == UINT32_MAX);
             poll_gameport_cursor_d6960();
             assert(EF_S32(0x00420dc4u) == 0 && EF_S32(0x00420dc8u) == 0);
             axes[0] = axes[3] = INT16_MAX;
             axes[1] = axes[2] = INT16_MIN;
             ef_decomp_set_joystick(axes, 5);
-            assert(run_steps_d6694() == UINT32_MAX);
+            assert(fill_gameport_samples() == UINT32_MAX);
             poll_gameport_cursor_d6960();
             assert(EF_S32(0x00420dc4u) == 512 && EF_S32(0x00420dc8u) == -512);
             assert(EF_U32(0x0015ba60u) == 0 && EF_U32(0x0015ba78u) == 126);
             assert(EF_U32(0x0015ba2cu) == 0x00ff00ffu);
             ef_decomp_set_joystick(NULL, 0);
-            assert(run_steps_d6694() == 0 && EF_U32(0x0015ba2cu) == 0);
+            assert(fill_gameport_samples() == 0 && EF_U32(0x0015ba2cu) == 0);
         }
 
         memcpy(ef_decomp_memory_span(text, sizeof("SPEECH=1\r\n")),

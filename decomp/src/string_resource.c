@@ -133,7 +133,7 @@ void load_string_table_e3868(void)
 }
 
 /* 0xe3e50, 153 bytes. Parse a text-slot definition "N=name" at TEXT (EAX): read the slot number N, expect '=' and skip blanks (a number below 1 is reported with 0x190a7c through 0x132a74), then build default path + 0x15f910 (when the path is non-empty) + the remaining text + 0x190a54 and store it as slot N - 1 (0xcd724). */
-void define_text_slot_e3e50(ef_addr32 text)
+void define_texture_slot(ef_addr32 text)
 {
     char buf[0x90];
     uint32_t b = (uint32_t)(uintptr_t)buf;
@@ -149,7 +149,7 @@ void define_text_slot_e3e50(ef_addr32 text)
         (void)strcat_9ca57(b, 0x0015f910u);
     (void)strcat_9ca57(b, cur);
     (void)strcat_9ca57(b, 0x00190a54u);
-    set_text_slot_cd724((int16_t)(n - 1u), b);
+    set_texture_slot((int16_t)(n - 1u), b);
 }
 
 /* 0xe34e8, 467 bytes. Read back the saved table blocks through the indirect readers; returns whether a record id is set. */
@@ -238,7 +238,7 @@ uint8_t reload_halfword_table_e3ad0(void)
             EF_U16(0x0014ae58u + (uint32_t)i * 2u) =
                 load_shape_de864(EF_U32(g_resource_strings + (uint32_t)(int32_t)(int16_t)r * 4u));
         }
-        set_params_and_run_c4654(g_renderer_roll, g_renderer_heading, g_renderer_pitch);
+        set_view_angles(g_renderer_roll, g_renderer_heading, g_renderer_pitch);
         g_resource_entry_count = (uint16_t)(g_resource_entry_count - 1);
     }
     return g_resource_entry_count != 0;

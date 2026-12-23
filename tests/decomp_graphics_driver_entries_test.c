@@ -46,7 +46,7 @@ uint8_t guest_callptr_esi_carry_x(ef_addr32 target, uint32_t rectangle)
     check_addr = rectangle;
     return (uint8_t)(rectangle != 0x4208e6u);
 }
-void forward_record_cf78c(void) { flushed = 1; }
+void draw_current_line(void) { flushed = 1; }
 void guest_callptr_esi_x(ef_addr32 target, uint32_t rectangle)
 {
     assert(target == 0x10d188u && rectangle == 0x15908cu);

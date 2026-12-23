@@ -157,7 +157,7 @@ void center_view_842b4(void)
 
     guest_fn_dc91c(ef_guest_address(offset), 0x001fcc2cu, 0x001fcc14u);
     guest_fn_91afc((int16_t)(-offset[0]), 0);
-    set_params_and_run_c4654(0, (uint32_t)(-(int32_t)offset[1]), (uint32_t)(-(int32_t)offset[0]));
+    set_view_angles(0, (uint32_t)(-(int32_t)offset[1]), (uint32_t)(-(int32_t)offset[0]));
     g_scene_input_triplet.x = g_cursor_ray_from_x << 8;
     g_scene_input_triplet.y = g_cursor_ray_from_y << 8;
     g_scene_input_triplet.z = g_cursor_ray_from_z << 8;

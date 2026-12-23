@@ -47,7 +47,7 @@ void wave_image_region_233c4(int16_t index, int16_t flags)
     if (flags == 0 || copy == 0u)
         return;
     if ((int8_t)EF_U8(REGION(index) + 8u) != -1) {
-        image = get_text_slot_cd7f0((int16_t)(int8_t)EF_U8(REGION(index) + 8u));
+        image = get_texture_slot((int16_t)(int8_t)EF_U8(REGION(index) + 8u));
         if (image == 0u)
             return;
     }

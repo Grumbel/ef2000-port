@@ -226,7 +226,7 @@ void update_cursor_window_69740(void)
 	EF_U16(0x001f6f44u) = (uint16_t)r2;
 	EF_U16(0x001f6f3au) = (uint16_t)r3;
 	rotate_offset_c8d30(0u, 0u, 0u, (uint32_t)(int32_t)r1, (uint32_t)(int32_t)r2, (uint32_t)(int32_t)r3);
-	set_params_and_run_c4654(0u, (uint32_t)(int32_t)r2, (uint32_t)(int32_t)r1);
+	set_view_angles(0u, (uint32_t)(int32_t)r2, (uint32_t)(int32_t)r1);
 	unit = (uint32_t)((int32_t)g_object_pair_root_packed >> 16);
 	render_page_9e0c4((int32_t)unit, 0u, 0u, 0u);
 	x = (int16_t)((uint16_t)g_pointer_y - EF_U16(0x0015bdbcu));

@@ -28,14 +28,14 @@ static void write16(ef_addr32 a, uint16_t v)
 /* The six wrappers below call the cdecl formatter 0xa4342 with
  * destination (EAX), a format string in the data segment, and one value. */
 
-/* 0x82720, 26 bytes. Byte at 0x1fcb30, format 0x188b24. */
-void write_status_byte_1fcb30(ef_addr32 destination)
+/* 0x82720, 26 bytes. Write the "CONTROL=" line of the settings file. */
+void write_control_setting(ef_addr32 destination)
 {
     format_ui_status_value(destination, 0x00188b24u, read8(0x001fcb30u));
 }
 
-/* 0x8273c, 26 bytes. Byte at 0x1a5c0d, format 0x188b34. */
-void write_status_byte_1a5c0d(ef_addr32 destination)
+/* 0x8273c, 26 bytes. Write the "MODEL=" line of the settings file. */
+void write_model_setting(ef_addr32 destination)
 {
     format_ui_status_value(destination, 0x00188b34u, read8(0x001a5c0du));
 }
@@ -47,8 +47,8 @@ void write_status_high_word(ef_addr32 destination)
                            (uint32_t)((int32_t)read32(0x0012b364u) >> 16));
 }
 
-/* 0x82774, 26 bytes. Byte at 0x15b7e4, format 0x188b4c. */
-void write_status_byte_15b7e4(ef_addr32 destination)
+/* 0x82774, 26 bytes. Write the "DETAIL=" line of the settings file. */
+void write_detail_setting(ef_addr32 destination)
 {
     format_ui_status_value(destination, 0x00188b4cu, read8(0x0015b7e4u));
 }
@@ -61,14 +61,14 @@ void write_status_queried_value(ef_addr32 destination)
     format_ui_status_value(destination, 0x00188b68u, value);
 }
 
-/* 0x827f4, 24 bytes. Dword at 0x122dc4, format 0x188b84. */
-void write_status_dword_122dc4(ef_addr32 destination)
+/* 0x827f4, 24 bytes. Write the "JOY_FACTOR=" line of the settings file. */
+void write_joystick_factor(ef_addr32 destination)
 {
     format_ui_status_value(destination, 0x00188b84u, read32(0x00122dc4u));
 }
 
-/* 0x82bf0, 26 bytes. Byte at 0x15bdd0, format 0x188c10. */
-void write_status_byte_15bdd0(ef_addr32 destination)
+/* 0x82bf0, 26 bytes. Write the "FULLSCREEN=" line of the settings file. */
+void write_fullscreen_setting(ef_addr32 destination)
 {
     format_ui_status_value(destination, 0x00188c10u, read8(0x0015bdd0u));
 }
@@ -82,8 +82,8 @@ uint8_t set_pending_mode_two(void)
     return 0;
 }
 
-/* 0x81794, 17 bytes. Store the halfword from 0xde864(0x1889d4). */
-void load_halfword_1fcaec(void)
+/* 0x81794, 17 bytes. Load the shape "lightnin.3". */
+void load_lightning_shape(void)
 {
     write16(0x001fcaecu, load_shape_de864(0x001889d4u));
 }

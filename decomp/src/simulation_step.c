@@ -120,7 +120,7 @@ void step_replay_drift(void)
 	EF_S32(POSITION + 8) = (int32_t)truncate_9d72c((double)g_player_eye_z);
 	g_player_y = (int32_t)truncate_9d72c((double)g_player_eye_x);
 	g_view_pitch = (uint16_t)angle_d13ac(0x001a5bc0u);
-	g_view_heading = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
+	g_view_heading = (uint16_t)matrix_heading(0x001a5bc0u);
 	g_view_roll = (uint16_t)angle_d13ec(0x001a5bc0u);
 }
 

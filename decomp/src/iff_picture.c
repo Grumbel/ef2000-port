@@ -223,7 +223,7 @@ void unpack_planes_c38cc(uint32_t src)
 /* 0xc32dc, 76 bytes. Allocate the work block from either pool depending on its size. */
 void alloc_work_block_c32dc(int32_t size)
 {
-    if ((int32_t)get_global_e2b54() > size) {
+    if ((int32_t)arena_free_bytes() > size) {
         EF_U8(0x00146e3cu) = 1;
         g_iff_buffer = arena_alloc_e2a94((uint32_t)size);
         return;

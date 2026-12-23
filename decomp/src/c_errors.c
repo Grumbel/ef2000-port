@@ -7,8 +7,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0xe2fd5, 6 bytes. */
-uint32_t get_address_e2fd5(void)
+/* 0xe2fd5, 6 bytes. Address of the seed of the random generator (0xe2fdb). */
+uint32_t random_seed_address(void)
 {
     return 0x0015f76cu;
 }
@@ -19,14 +19,14 @@ void set_limit_eb24e(void)
     EF_U32(0x0017d400u) = 0x8000u;
 }
 
-/* 0xebd30, 6 bytes. */
-uint32_t get_address_ebd30(void)
+/* 0xebd30, 6 bytes. Address of errno. */
+uint32_t errno_address(void)
 {
     return 0x00484484u;
 }
 
-/* 0xebd36, 6 bytes. */
-uint32_t get_address_ebd36(void)
+/* 0xebd36, 6 bytes. Address of the DOS error number. */
+uint32_t doserrno_address(void)
 {
     return 0x00484480u;
 }
@@ -37,15 +37,15 @@ void report_error_14_ebe79(void)
     guest_fn_ebe6d(0xe);
 }
 
-/* 0xebe6d, 12 bytes. Store EAX through the pointer returned by 0xebd30. */
-void store_through_ebd30(uint32_t value)
+/* 0xebe6d, 12 bytes. Set errno. */
+void set_errno(uint32_t value)
 {
     ef_addr32 slot = guest_fn_ebd30(value);
     EF_U32(slot) = value;
 }
 
-/* 0xebe90, 12 bytes. As 0xebe6d with 0xebd36. */
-void store_through_ebd36(uint32_t value)
+/* 0xebe90, 12 bytes. Set the DOS error number. */
+void set_doserrno(uint32_t value)
 {
     ef_addr32 slot = guest_fn_ebd36(value);
     EF_U32(slot) = value;
@@ -57,7 +57,7 @@ int32_t report_dos_error_1101e8(uint32_t code)
     uint8_t lo = (uint8_t)code;
     uint8_t idx = lo;
     uint32_t out;
-    store_through_ebd36(lo);
+    set_doserrno(lo);
     if (code < 0x100u) {
         if (g_dos_error_version >= 3u) {
             if (lo == 0x50u)
@@ -73,6 +73,6 @@ int32_t report_dos_error_1101e8(uint32_t code)
     } else {
         out = (code >> 8) & 0xffu;
     }
-    store_through_ebd30(out);
+    set_errno(out);
     return -1;
 }

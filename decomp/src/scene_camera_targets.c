@@ -283,7 +283,7 @@ void update_scene_camera_node_92984(void)
     update_scene_angle_first(0x00214404u, EF_U16(0x0021454eu));
     update_scene_angle_second(0x00214404u, EF_U16(0x00214550u));
     g_scene_angle_saved_first = (uint16_t)angle_d13ac(0x00214404u);
-    g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(0x00214404u);
+    g_scene_angle_saved_second = (uint16_t)matrix_heading(0x00214404u);
     g_scene_angle_saved_third = (uint16_t)angle_d13ec(0x00214404u);
     if (EF_U8(0x002144aau) & 0x10u)
         g_scene_camera_distance = (uint16_t)((uint16_t)g_scene_camera_distance - g_simulation_tick_step);

@@ -31,7 +31,7 @@ static void record_call(uint32_t target, uint32_t eax)
     ++call_count;
 }
 
-void set_param_block_dd9e4(uint32_t eax, uint32_t edx, uint32_t ebx,
+void set_pointer_image(uint32_t eax, uint32_t edx, uint32_t ebx,
                            uint32_t ecx, uint32_t s0, uint32_t s1,
                            uint32_t s2, uint32_t s3)
 {
@@ -55,13 +55,13 @@ VOID_CALL(process_command_dispatch_loop, 0xf3b78u)
 VOID_CALL(refresh_f34a0, 0xf34a0u)
 VOID_CALL(poll_mouse_ddae0, 0xddae0u)
 VOID_CALL(wait_vsync_dc2e0, 0xdc2e0u)
-VOID_CALL(run_shutdown_pair_dd8d0, 0xdd8d0u)
-VOID_CALL(call_e9a24_c3834, 0xc3834u)
+VOID_CALL(hide_pointer_and_poll_mouse, 0xdd8d0u)
+VOID_CALL(save_buffer_to_frame_a, 0xc3834u)
 VOID_CALL(leave_scroll_mode_c39ac, 0xc39acu)
-VOID_CALL(call_e9a24_c386c, 0xc386cu)
+VOID_CALL(load_buffer_from_frame_a, 0xc386cu)
 VOID_CALL(release_pending_handle_eae10, 0xeae10u)
-VOID_CALL(toggle_page_dc250, 0xdc250u)
-VOID_CALL(restore_saved_block_dd870, 0xdd870u)
+VOID_CALL(flip_video_page, 0xdc250u)
+VOID_CALL(hide_pointer, 0xdd870u)
 #undef VOID_CALL
 
 uint8_t get_byte_3efa0(void)

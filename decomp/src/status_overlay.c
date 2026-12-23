@@ -62,14 +62,14 @@ void draw_icon_1e6f0(uint32_t color, uint32_t shadow, uint32_t idx, uint32_t kin
 /* 0x275a4, 60 bytes. Draw the fixed centered text list: the 120-byte entry table at 0x274c0 is copied to the stack (read-only use, so the guest table is passed directly), 0x19b430/0x19b434 are set to 0xdd650/0xdd6a0, and the list is drawn with y = step = 10. */
 void draw_fixed_text_list_275a4(void)
 {
-    store_dword_pair_19b430(0xdd6a0u, 0xdd650u);
+    set_list_text_functions(0xdd6a0u, 0xdd650u);
     draw_centered_entries_27544(0x274c0u, 10, 10);
 }
 
 /* 0x38be8, 251 bytes. Draw the framed text panel for slot ID (AX, signed), vertical position Y (EDX) and X (EBX): fetch the panel image of the slot in the top byte of dword 0x125acc (0xcd7f0, nothing is drawn when absent), enter scroll mode with it, clip to 0x100 x 0xc0 (0xcdf48, 0xce328), draw the title record 0x125a24 sized from the rectangle words 0x125ac4..0x125ac8 (0xcf7c4), fetch the image of slot ID and, when present, enter scroll mode with it and blit the three border pieces sized from word 0x125aca (0xcd82c); finally leave scroll mode (0xc39ac). */
 void draw_framed_panel_38be8(uint32_t id, uint32_t y, uint32_t x)
 {
-    uint32_t img = get_text_slot_cd7f0((int32_t)EF_U32(0x00125accu) >> 24);
+    uint32_t img = get_texture_slot((int32_t)EF_U32(0x00125accu) >> 24);
     int32_t hi_c4;
     int32_t hi_c8;
     int32_t hi_c6;
@@ -87,7 +87,7 @@ void draw_framed_panel_38be8(uint32_t id, uint32_t y, uint32_t x)
     hi_c8 = g_dial_radius;
     hi_c6 = g_dial_y;
     draw_mono_glyph_cf7c4(0x00125a24u, (uint32_t)(hi_c6 - hi_c8), (uint32_t)(hi_c4 - hi_c8), 0u);
-    t = get_text_slot_cd7f0((int16_t)id);
+    t = get_texture_slot((int16_t)id);
     if (t != 0u) {
         enter_scroll_mode_c39f0(t, 0x100u, 0xc0u);
         b = (uint16_t)g_dial_radius;

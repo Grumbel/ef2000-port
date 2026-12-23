@@ -98,7 +98,7 @@ void draw_visual_contacts_6423c(int16_t panel)
     int16_t cx = EF_S16(layout), cy = EF_S16(layout + 2u);
     int16_t width = EF_S16(layout + 4u), height = EF_S16(layout + 6u);
     int32_t left, right, top, bottom;
-    uint32_t slot = get_text_slot_cd7f0((int16_t)(int8_t)EF_U8(layout + 8u));
+    uint32_t slot = get_texture_slot((int16_t)(int8_t)EF_U8(layout + 8u));
     int16_t index = -1;
     ef_addr32 obj;
 
@@ -173,7 +173,7 @@ void draw_target_camera_2206c(int16_t panel)
     if (position_delta_metric(ef_guest_address(to)) > 0x7800)
         return;
     if (slot != -1) {
-        uint32_t text = get_text_slot_cd7f0(slot);
+        uint32_t text = get_texture_slot(slot);
 
         if (text == 0u)
             return;
@@ -208,7 +208,7 @@ void draw_target_camera_2206c(int16_t panel)
     g_scene_input_high.x = (uint16_t)((uint32_t)g_scene_input_triplet.x >> 16);
     g_horizon_height = (uint16_t)((uint32_t)g_scene_input_triplet.y >> 16);
     g_scene_input_high.z = (uint16_t)((uint32_t)g_scene_input_triplet.z >> 16);
-    set_params_and_run_c4654((uint32_t)-(int32_t)g_view_roll,
+    set_view_angles((uint32_t)-(int32_t)g_view_roll,
                              (uint32_t)-(int32_t)angles[1], (uint32_t)-(int32_t)angles[0]);
     reset_view_c4105();
     draw_effects_at_camera_8bb18();
@@ -522,7 +522,7 @@ void draw_panel_image_639e8(int16_t panel, int32_t x, int32_t y, int32_t half_w,
     uint16_t src_x, src_y, src_w, src_h;
     int32_t scale;
 
-    if (get_text_slot_cd7f0((int8_t)EF_U8(entry + 8u)) == 0u)
+    if (get_texture_slot((int8_t)EF_U8(entry + 8u)) == 0u)
         return;
     src_x = EF_U16(entry);
     src_y = EF_U16(entry + 2u);
@@ -551,7 +551,7 @@ void draw_panel_image_639e8(int16_t panel, int32_t x, int32_t y, int32_t half_w,
     stream[14] = (int16_t)((y + half_h) * scale);
     stream[15] = (int16_t)((x - half_w) * scale);
     stream[16] = (int16_t)((y + half_h) * scale);
-    g_renderer_texture_source = get_text_slot_cd7f0((int8_t)EF_U8(entry + 8u));
+    g_renderer_texture_source = get_texture_slot((int8_t)EF_U8(entry + 8u));
     render_texture_stream_c4c30(ef_guest_address(stream));
 }
 

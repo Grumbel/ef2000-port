@@ -1368,8 +1368,8 @@ here. Ghidra-derived function bodies remain only under ignored `local/`.
   nesting/message globals (`0x160638`, `0x17d404`, `0x160a24`), converts DOS
   CP437 to UTF-8 for a read-only Linux stderr diagnostic, and stops at the
   unimplemented `0xeb25a` page switch. The presence path runs recovered
-  `apply_options_82cec`, `select_handlers_9cfdc`, `strcat_9ca57` and
-  `run_steps_d6694`. Synthetic tests confirm the `german` language handler
+  `apply_options_82cec`, `set_resource_directory`, `strcat_9ca57` and
+  `fill_gameport_samples`. Synthetic tests confirm the `german` language handler
   callbacks, constructed language subdirectory and copied option flag. This
   branch uses a detached-gameport probe adapter for `0xd66c2`: repeated DOS
   `IN AL,DX` samples on port `0x201` would all return `0xff`, clear the four

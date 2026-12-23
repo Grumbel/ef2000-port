@@ -116,7 +116,7 @@ void update_round_impacts_888cc(void)
 			continue;
 
 		flag_first_hit_887d0();
-		set_global_8bde0(EF_U32(round + ROUND_OWNER));
+		set_current_scene_node(EF_U32(round + ROUND_OWNER));
 		g_hit_was_unguided = WEAPON_GUIDANCE(type) != GUIDANCE_NONE;
 		pack_runtime_position(owner_heading(round), POS(round, ROUND_X), POS(round, ROUND_Z),
 		                      tfx2_weapon_type_8ac64(type));
@@ -126,7 +126,7 @@ void update_round_impacts_888cc(void)
 			hit = HIT_OBJECT;
 			EF_U8(round + ROUND_DONE) = 1u;
 		}
-		set_global_8bde0(0u);
+		set_current_scene_node(0u);
 		if ((EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_NO_HITS) == 0u &&
 		    hit_map_entry_910f4(round, EF_S32(round + ROUND_X), EF_U32(round + ROUND_Y),
 		                        EF_S32(round + ROUND_Z), type) != 0u) {

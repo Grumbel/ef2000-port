@@ -111,12 +111,12 @@ static void run_initialized_mission(void)
         EF_U32(status) = 2;
     }
 
-    copy_dword_20f420_to_132ad4();
+    restore_page_point_hook();
     reset_sound_state_7a454();
     nop_54008();
     reset_menu_80120();
     reset_sound_state_984b4();
-    reset_mode_98280();
+    deselect_sound_slot();
     if (g_ui_status_flag_c) {
         uint8_t slot = 2;
         if (g_watched_unit != 255) {

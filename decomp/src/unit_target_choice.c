@@ -361,7 +361,7 @@ void refresh_for_mode_65a50(void)
 {
     switch (g_tactical_panel_mode) {
     case 0: case 1: case 6: guest_fn_65a88_x(); break;
-    case 2: store_631bc_65d18(); break;
+    case 2: zoom_to_next_radar_contact(); break;
     case 7: guest_fn_65d24_x(); break;
     case 8: guest_fn_65c1c_x(); break;
     default: break;

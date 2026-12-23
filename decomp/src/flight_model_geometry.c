@@ -1209,12 +1209,12 @@ void initialize_flight_model3_10a580(void)
 
     allocate_model_contacts();
     contact_at(2u)->active = 1u;
-    spring = tail_jump_11c0a4(1u);
+    spring = allocate_64_byte_units(1u);
     contact_at(2u)->spring = spring;
     make_contact(3u, g_tailplane_box);
     contact_at(3u)->active = 1u;
     mirror_contact(contact_at(3u));
-    spring = tail_jump_11c0a4(1u);
+    spring = allocate_64_byte_units(1u);
     contact_at(3u)->spring = spring;
     make_contact(4u, g_fin_box);
     finish_model_contacts();

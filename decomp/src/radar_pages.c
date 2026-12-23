@@ -84,7 +84,7 @@ static int page_begin(uint8_t page)
     int32_t cx, cy, half_w, half_h;
 
     if (slot != -1) {
-        uint32_t target = get_text_slot_cd7f0(slot);
+        uint32_t target = get_texture_slot(slot);
 
         if (target == 0u)
             return 0;
@@ -248,7 +248,7 @@ static void draw_map_page_610a8(uint8_t page)
     int32_t s, c, radius, step;
 
     if (slot != -1) {
-        uint32_t target = get_text_slot_cd7f0(slot);
+        uint32_t target = get_texture_slot(slot);
 
         if (target == 0u)
             return;

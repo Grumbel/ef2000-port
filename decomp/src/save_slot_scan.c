@@ -78,13 +78,13 @@ void check_data_file_283c8(void)
     uint32_t handle;
     uint32_t value = 0;
 
-    call_e9a24_c3888();
-    call_e9a24_c3834();
-    select_buffer_146e40();
+    load_buffer_from_frame_b();
+    save_buffer_to_frame_a();
+    draw_to_frame_a();
     guest_fn_275a4();
     leave_scroll_mode_c39ac();
-    call_e9a24_c386c();
-    toggle_page_dc250();
+    load_buffer_from_frame_a();
+    flip_video_page();
     fill_entries_a8060();
     prompt_name_27fec(0x00182308u, 0x00182300u, 0x78u, 0x50u);
     prompt_name_27fec(0x00182324u, 0x00182314u, 0x96u, 0x50u);

@@ -96,7 +96,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 	if (quiet != 0u)
 		return;
 
-	set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
+	set_flight_mode((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 	count = 0;
 	for (k = 0; k < GROUP_SIZE; k++) {
 		element = EF_S16(GROUP_ELEMENTS(target) + (uint32_t)(k * 2));
@@ -237,7 +237,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 	waypoint = record->waypoint;
 	if (EF_U8(WAYPOINT(record, waypoint) + WAYPOINT_KIND) != WAYPOINT_TARGET) {
 		if (record->mode == STATE_INBOUND)
-			set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
+			set_flight_mode((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 		return;
 	}
 	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
@@ -255,7 +255,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 		return;
 
 	if (EF_FLIGHT_GROUP(flight)->mode == STATE_INBOUND)
-		set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
+		set_flight_mode((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 	if (EF_U8(WAYPOINT(EF_FLIGHT_GROUP(flight), waypoint) + WAYPOINT_KIND) == WAYPOINT_TARGET)
 		advance_waypoint_8516c((int16_t)flight);
 

@@ -86,20 +86,20 @@ void release_stack_pool_b3f0c(void)
     }
 }
 
-/* 0xb3d60, 6 bytes. */
-uint32_t get_global_b3d60(void)
+/* 0xb3d60, 6 bytes. Free bytes of the stack pool. */
+uint32_t get_stack_pool_remaining(void)
 {
     return g_stack_pool_remaining;
 }
 
 /* 0xb3f48, 6 bytes. */
-uint32_t get_global_b3f48(void)
+uint32_t get_menu_pool_base(void)
 {
     return g_menu_pool_base;
 }
 
 /* 0xb3f50, 6 bytes. */
-uint32_t get_global_b3f50(void)
+uint32_t get_state_pool_base(void)
 {
     return g_state_pool_base;
 }

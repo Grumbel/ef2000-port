@@ -66,8 +66,9 @@ void set_keyboard_leds_cd414(uint32_t mask)
     send_keyboard_byte_cd3c0(mask & 0xffu);
 }
 
-/* 0xd6694, 46 bytes. Run the step 0xd66c2; when it succeeds (non-zero) run it five more times and return -1, otherwise return 0. */
-uint32_t run_steps_d6694(void)
+/* 0xd6694, 46 bytes. Poll the game port six times, enough to fill the
+ * averages; 0 when it does not answer, otherwise -1. */
+uint32_t fill_gameport_samples(void)
 {
     if (guest_fn_d66c2_x() == 0u)
         return 0u;
@@ -114,8 +115,10 @@ uint8_t read_axis_d6b80(ef_addr32 out)
     return 1u;
 }
 
-/* 0xd6cac, 176 bytes. When bit 0 of byte 0x15bac0 is set, store 1 - clamp(r, 0, 1) as a float at OUT (EAX), r being the float ratio dword 0x420db0 / dword 0x420db4, and return 1; otherwise return 0. */
-uint8_t store_inverse_ratio_d6cac(uint32_t out)
+/* 0xd6cac, 176 bytes. Read the throttle axis: when the first joystick axis
+ * is present store 1 less its reading (as a share of the full range, 0..1)
+ * as a float at OUT and return 1; otherwise return 0. */
+uint8_t read_throttle_axis(uint32_t out)
 {
     float r;
     double v, t;

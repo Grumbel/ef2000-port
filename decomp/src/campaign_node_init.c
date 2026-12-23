@@ -122,7 +122,7 @@ static void initialize_conflict_nodes(void)
     g_completion_entries = 0;
     memcpy_dc832(GUEST_ADDRESS(g_campaign_input_filename), CONFLICT_FILE, 12);
     load_campaign_node_files(0);
-    clear_words_13799e();
+    clear_campaign_clock();
     randomize_orientation_b038c();
     init_campaign_grid();
     g_campaign_team_slots = 6;
@@ -209,7 +209,7 @@ static void rebuild_campaign_missions(void)
         GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_targets.head),
         GUEST_ADDRESS(g_campaign_sides.head));
     if ((g_campaign_day & 1) == 0) {
-        next_id = forward_word_args_f8600(
+        next_id = request_site_pair_missions(
             next_id, GUEST_ADDRESS(g_campaign_ports.head), GUEST_ADDRESS(g_campaign_ports.tail),
             GUEST_ADDRESS(g_campaign_groups.head), GUEST_ADDRESS(g_campaign_groups.tail),
             GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_ships),
@@ -262,7 +262,7 @@ uint32_t initialize_global_node_state(void)
         rebuild_campaign_missions();
 
     if (g_campaign_node_scratch != 0)
-        tail_jump_cc768(g_campaign_node_scratch);
+        free_checked(g_campaign_node_scratch);
     g_campaign_node_scratch = 0;
     return 0;
 }

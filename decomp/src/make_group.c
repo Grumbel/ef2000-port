@@ -184,7 +184,7 @@ uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int
 		if (obj == 0u)
 			continue;
 		if (g_flight_world_active != 0u)
-			EF_U16(obj + OB_NAME) = (uint16_t)call_9de08_9ddfc(SITE_NAME((uint8_t)site));
+			EF_U16(obj + OB_NAME) = (uint16_t)load_page(SITE_NAME((uint8_t)site));
 		entry = FORMATION((int16_t)formation, i);
 		EF_U16(obj + OB_GROUP_INDEX) = (uint16_t)index;
 		zero32(obj + OB_STATE);

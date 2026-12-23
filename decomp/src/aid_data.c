@@ -323,7 +323,7 @@ static void read_aid_data(ef_addr32 frame, ef_addr32 stream)
     i = read_aid_regular_groups_f80(stream);
     read_aid_special_groups_f80(stream, i);
 #if defined(__WATCOMC__)
-    tail_jump_9d088(stream);
+    free_text_stream(stream);
     close_request_9ce84(handle);
 #else
     guest_tactcom_view_release_stream_9d088(stream);

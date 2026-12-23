@@ -147,7 +147,7 @@ void AcceptCustom(void)
     centre_x = centre != 0 ? (uint32_t)(int32_t)EF_S16(centre) << 16 : 0u;
     rotate_offset_c8d30(centre_x, (uint32_t)lift << 16, 0xfffb0000u, 0xea02u, 0u,
                         (uint32_t)(int32_t)truncate_9d72c((double)g_enemy_view_detail * (2.0 / 3.0)));
-    set_params_and_run_c4654(0u, 0u, 0xea02u);
+    set_view_angles(0u, 0u, 0xea02u);
     set_record_words(g_enemy_view_page, g_enemy_view_roll, EF_U16(VIEW_ANGLE_YAW),
                      g_enemy_view_pitch);
     render_page_9e0c4((uint32_t)(int32_t)g_enemy_view_page, 0u, (uint32_t)lift << 16, 0u);

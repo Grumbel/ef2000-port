@@ -199,8 +199,9 @@ void project_preview_record_873a4(int16_t kind, ef_addr32 out)
                                        (int16_t)(g_preview_record.x >> 8), out);
 }
 
-/* 0x84394, 25 bytes. Pass dwords 0/4/8 of the vector to 0x83708(0x1fcc3e, ...). */
-void forward_vector_to_83708(ef_addr32 vector)
+/* 0x84394, 25 bytes. Compose the relative vector 0x1fcc3e (0x83708) from the
+ * three dwords of VECTOR. */
+void compose_designator_vector(ef_addr32 vector)
 {
     guest_fn_83708(0x001fcc3eu, EF_U32(vector), EF_U32(vector + 4u), EF_U32(vector + 8u));
 }

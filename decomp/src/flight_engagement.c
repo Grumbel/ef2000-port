@@ -117,7 +117,7 @@ uint32_t release_pending_item_172b4(uint32_t id)
     cnt = (uint8_t)(rec->count - 1u);
     rec->count = cnt;
     if (cnt == 0u) {
-        set_record_state_2b0b4((int16_t)id, EF_MODE_NONE);
+        set_flight_mode((int16_t)id, EF_MODE_NONE);
         EF_FLIGHT_GROUP(id)->count = 0u;
     }
     compact_slot_list_2b708((int16_t)id);
@@ -160,7 +160,7 @@ void populate_slots_2aa34(uint32_t ax, uint32_t dl, uint32_t bl, ef_addr32 recs,
 }
 
 /* 0x2b0b4, 259 bytes. Switch the record ID (AX; 0xca byte table at [0x19bb58]) to the state MODE (DL): run 0x2afcc(ID, MODE) and then by MODE (anything above 0xe does nothing): 0, 10 and 12 clear the dwords +0x71, +0x75, +0x79 and +0x7d; 2 runs 0x2b95c, clears byte +0xc9 and commands the linked units with 0x2b3b0(ID, 2); 3 does 0x2b3b0(ID, 3); 4 runs 0x2b95c; 6 sets byte +0xbb to 1 when the word +0xb9 is not 0xff and falls into the check shared with 5, 7 and 14, which sets byte 0x1f9011 when 0x2dba4(ID) holds. Finally the state byte +0x1a is set to MODE. */
-void set_record_state_2b0b4(uint32_t id, uint32_t mode)
+void set_flight_mode(uint32_t id, uint32_t mode)
 {
     int32_t sid = (int16_t)id;
     uint8_t m = (uint8_t)mode;

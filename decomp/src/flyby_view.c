@@ -77,7 +77,7 @@ static void trail_target(void)
 	ease_offset(1, matrix[5], height);
 	ease_offset(2, matrix[8], height);
 	g_scene_angle_saved_first = (uint16_t)angle_d13ac(ef_guest_address(matrix));
-	g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(ef_guest_address(matrix));
+	g_scene_angle_saved_second = (uint16_t)matrix_heading(ef_guest_address(matrix));
 
 	target = g_flyby_target;
 	g_camera_ground_position[0] = (EF_S32(target) >> 8) + (g_eye_offset[0] >> 16);

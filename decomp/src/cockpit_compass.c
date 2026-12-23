@@ -27,7 +27,7 @@ static void compass_line(uint32_t colour, int32_t x0, int32_t y0, int32_t x1, in
     g_line_request.y0 = (int16_t)y0;
     g_line_request.x1 = (int16_t)x1;
     g_line_request.y1 = (int16_t)y1;
-    forward_record_cf78c();
+    draw_current_line();
 }
 
 /* A needle from radius 12 to radius 9 around (0x5f, 0x84), drawn 2x2
@@ -52,7 +52,7 @@ static void compass_needle(uint32_t colour, uint32_t angle)
  * bearing TAPE, colour 2 the HEADING, which is also printed in degrees. */
 void draw_compass_38ce4(int32_t heading, int32_t tape)
 {
-    uint32_t face = get_text_slot_cd7f0(COMPASS_SLOT);
+    uint32_t face = get_texture_slot(COMPASS_SLOT);
     uint32_t target;
     uint32_t angle = (uint16_t)heading;
     char text[8];
@@ -60,7 +60,7 @@ void draw_compass_38ce4(int32_t heading, int32_t tape)
 
     if (face == 0u)
         return;
-    target = get_text_slot_cd7f0(COMPASS_SLOT);
+    target = get_texture_slot(COMPASS_SLOT);
     if (target == 0u)
         return;
     enter_scroll_mode_c39f0(target, 0x100u, 0xc0u);
@@ -80,8 +80,8 @@ void draw_compass_38ce4(int32_t heading, int32_t tape)
  * row 0x7e + CLIMB drawn from slot 13's bitmap. */
 void draw_climb_ladder_390a4(int32_t climb)
 {
-    uint32_t marker = get_text_slot_cd7f0(LADDER_SLOT);
-    uint32_t target = get_text_slot_cd7f0(COMPASS_SLOT);
+    uint32_t marker = get_texture_slot(LADDER_SLOT);
+    uint32_t target = get_texture_slot(COMPASS_SLOT);
     uint16_t row = (uint16_t)((int16_t)climb + 0x7e);
 
     if (marker == 0u || target == 0u)

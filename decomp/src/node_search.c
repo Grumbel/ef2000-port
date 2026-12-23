@@ -241,7 +241,7 @@ int32_t sum_char_table_diff_bef2c(uint32_t a, uint32_t b, uint32_t obj)
         d -= EF_U8(EF_U32(obj + 0x37u) + c);
         sum += d;
     }
-    tail_jump_cc768(str);
+    free_checked(str);
     return (int32_t)sum;
 }
 

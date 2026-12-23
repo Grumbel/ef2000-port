@@ -123,8 +123,8 @@ void copy_selected_object(void)
     }
 }
 
-/* 0x8ba78, 11 bytes. */
-void clear_dword_12db5c(void)
+/* 0x8ba78, 11 bytes. Forget the list of effects. */
+void clear_effect_list(void)
 {
     g_effect_list = 0;
 }

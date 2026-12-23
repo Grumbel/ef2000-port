@@ -128,7 +128,7 @@ int32_t AIL_API_init_sequence(ef_addr32 seq, ef_addr32 file, int32_t number)
     EF_U32(seq + SEQ_BEAT_CALLBACK) = 0;
     EF_U32(seq + SEQ_END_CALLBACK) = 0;
     EF_U32(seq + SEQ_LOOPS) = 1;
-    reset_table_record_and_link_112bbc(seq);
+    rewind_sequence(seq);
     EF_U32(seq + SEQ_VOLUME_PERIOD) = 0;
     EF_U32(seq + SEQ_VOLUME_ACCUM) = 0;
     EF_U32(seq + SEQ_TEMPO) = 100;

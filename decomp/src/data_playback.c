@@ -66,8 +66,8 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
     else
         interval = 0;
     g_data_playback_tick_interval = (uint16_t)interval;
-    g_data_playback_screen_buffer = get_global_c3824();
-    clear_buffer_c38a4();
+    g_data_playback_screen_buffer = get_work_frame_a();
+    clear_work_frame_a();
     /* These helpers use only their stack inputs; their four register
      * parameters in the existing declarations are unused ABI placeholders. */
     if ((uint16_t)compare_remapped_palette_d660c(0x00484164u) != 0u)
@@ -86,13 +86,13 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
 
     if (guest_strcmp(option[5], 0x001915a8u) != 0 ||
         (uint16_t)compare_remapped_palette_d660c(0x00484164u) != 0u) {
-        toggle_page_dc250();
-        call_e9a24_c386c();
-        toggle_page_dc250();
-        call_e9a24_c386c();
-        toggle_page_dc250();
-        call_e9a24_c386c();
-        toggle_page_dc250();
+        flip_video_page();
+        load_buffer_from_frame_a();
+        flip_video_page();
+        load_buffer_from_frame_a();
+        flip_video_page();
+        load_buffer_from_frame_a();
+        flip_video_page();
     }
     if (guest_strcmp(option[5], 0x001915b8u) == 0 && option[6] != 0u) {
 #ifdef EF_DECOMP_NATIVE

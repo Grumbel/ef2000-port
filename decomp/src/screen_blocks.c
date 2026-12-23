@@ -7,23 +7,26 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0xdd870, 80 bytes. If a screen area was saved under the parameter block (0x15ee94 != -1), put it back, then mark it unsaved. */
-void restore_saved_block_dd870(void)
+/* 0xdd870, 80 bytes. Take the mouse pointer off the screen: put the saved
+ * area below it back, if any, and mark it as not shown. */
+void hide_pointer(void)
 {
     if (g_pointer_saved_x != -1)
         put_screen_rows_eb050((uint16_t)g_pointer_saved_x, (uint16_t)g_pointer_saved_y, g_pointer_width, g_pointer_height, g_pointer_saved_pixels);
     g_pointer_saved_x = 0xffffu;
 }
 
-/* 0xdd8c0, 14 bytes. Run 0xdd8dc when the saved width at 0x15ee94 is -1 (nothing saved yet); otherwise do nothing. */
-void redraw_if_unsaved_dd8c0(void)
+/* 0xdd8c0, 14 bytes. Draw the mouse pointer (0xdd8dc) unless it is shown
+ * already (word 0x15ee94 not -1). */
+void show_pointer(void)
 {
     if (g_pointer_saved_x == -1)
-        save_and_draw_block_dd8dc();
+        draw_pointer();
 }
 
-/* 0xdd8d0, 12 bytes. Run the two shutdown helpers in order. */
-void run_shutdown_pair_dd8d0(void)
+/* 0xdd8d0, 12 bytes. Take the mouse pointer off the screen and read the
+ * mouse. */
+void hide_pointer_and_poll_mouse(void)
 {
     guest_fn_dd870_s();
     guest_fn_ddae0_s();

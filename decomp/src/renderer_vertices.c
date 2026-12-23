@@ -17,13 +17,14 @@ void shift_triples_to_1590c0_c4680(ef_addr32 src)
 	shift_triples_c59b7(src, 0x1590c0u, 9u);
 }
 
-/* 0xc46bc, 60 bytes. Patch the three self-modified origin immediates at 0xc4756/0xc475c/0xc4762 from the dwords at 0x1590b4/0x1590b8/0x1590bc, then run 0xc4654 with the dwords 0x1590b0, 0x1590ac, 0x1590a8 (all registers preserved). */
-void load_origin_and_run_c46bc(void)
+/* 0xc46bc, 60 bytes. Restore the view position kept by 0xc469b and rebuild
+ * the view matrix from the current angles. */
+void restore_view(void)
 {
     g_scene_input_triplet.x = EF_U32(0x001590b4u);
     g_scene_input_triplet.y = EF_U32(0x001590b8u);
     g_scene_input_triplet.z = EF_U32(0x001590bcu);
-    set_params_and_run_c4654(g_renderer_roll, g_renderer_heading, g_renderer_pitch);
+    set_view_angles(g_renderer_roll, g_renderer_heading, g_renderer_pitch);
 }
 
 /* 0xc46f8, 67 bytes. Implicit-register fragment (EAX = MARGIN, EBX = vertex record pointer; params in that order). Remember the record in dword 0x158f40; when its dword +8 is at least 0x10000 and the point (dwords +0, +4, +8) is not inside the view volume (0xceb40 with MARGIN), project it (0xfc8cc, count 1, list 0x158f40) and report whether bit 0 of the word at +0x20 of the (reloaded) record is set. The original returns this in the zero flag: the result here is 1 for "flag set" (NZ) and 0 otherwise. */
@@ -539,8 +540,8 @@ void append_table_entry_16018a(void)
         scale_entry_c565e(g_render_queue_count);
 }
 
-/* 0xc469b, 33 bytes. Copy three constant dwords from the code area into the work area. */
-void copy_constants_c469b(void)
+/* 0xc469b, 33 bytes. Keep the current view position in 0x1590b4..0x1590bc. */
+void save_view_position(void)
 {
     EF_U32(0x001590b4u) = (uint32_t)g_scene_input_triplet.x;
     EF_U32(0x001590b8u) = (uint32_t)g_scene_input_triplet.y;

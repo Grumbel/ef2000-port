@@ -90,7 +90,7 @@ uint32_t gui_script_next_token_f46cc(void)
     return gui_script_guest_call_094(0xf46ccu, 0, 0);
 }
 
-uint32_t get_address_ebd30(void)
+uint32_t errno_address(void)
 {
     return gui_script_guest_call_094(0xebd30u, 0, 0);
 }
@@ -125,12 +125,12 @@ ef_addr32 strcat_9ca57(ef_addr32 buffer, ef_addr32 source)
     return buffer;
 }
 
-void select_buffer_146e40(void)
+void draw_to_frame_a(void)
 {
     gui_script_guest_call_094(0xc3974u, 0, 0);
 }
 
-void select_buffer_146e44(void)
+void draw_to_frame_b(void)
 {
     gui_script_guest_call_094(0xc3980u, 0, 0);
 }

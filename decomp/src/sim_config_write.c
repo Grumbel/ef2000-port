@@ -303,19 +303,19 @@ void rewrite_status_file_82e40(void)
             buffer[i] = 0;
     }
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188a90u));
-    write_status_byte_15bdd0(buf + guest_string_length(buf));
+    write_fullscreen_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ad8u));
     format_state_bytes_82b6c(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188aa4u));
-    write_status_byte_15b7e4(buf + guest_string_length(buf));
+    write_detail_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ae0u));
     write_ui_status_float(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188aecu));
     write_status_high_word(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188aacu));
-    write_status_byte_1a5c0d(buf + guest_string_length(buf));
+    write_model_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188a9cu));
-    write_status_byte_1fcb30(buf + guest_string_length(buf));
+    write_control_setting(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188ab4u));
     write_ui_status_flags_a(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188b00u));
@@ -323,7 +323,7 @@ void rewrite_status_file_82e40(void)
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188abcu));
     write_ui_status_flags_b(buf + guest_string_length(buf));
     compact_ui_fragment(find_matching_ui_fragment(buf, 0x00188b14u));
-    write_status_dword_122dc4(buf + guest_string_length(buf));
+    write_joystick_factor(buf + guest_string_length(buf));
     write_whole_file_b3d00(g_settings_file_name, buf, guest_string_length(buf));
 }
 

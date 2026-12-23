@@ -23,7 +23,7 @@ void renderer_viewport_five_c8ccc(uint16_t a, uint16_t b, uint16_t c,
     EF_U16(FIVE_RECT + 6u) = b;
     EF_U16(FIVE_RECT + 8u) = a;
     if (!guest_callptr_esi_carry_x(CLIP_RECT, FIVE_RECT + 2u))
-        forward_record_cf78c();
+        draw_current_line();
 }
 
 /* 0xe7a34, 71 bytes. Six stack words (callee pops) into 0x159088: the fifth

@@ -7,32 +7,33 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x9d088, tail jump. Forward to 0xc3f80. */
-uint32_t tail_jump_9d088(uint32_t a)
+/* 0x9d088. Free a text stream (0xc3f80). */
+uint32_t free_text_stream(uint32_t a)
 {
     return guest_tail_c3f80(a);
 }
 
-/* 0xc3f70, tail jump. Forward to 0xfc795. */
-uint32_t tail_jump_c3f70(uint32_t a)
+/* 0xc3f70. Allocate SIZE bytes from the C heap (0xfc795); 0 when there is no
+ * room. */
+uint32_t c_malloc(uint32_t a)
 {
     return guest_tail_fc795(a);
 }
 
-/* 0xc3f78, tail jump. Forward to 0xfc354. */
-uint32_t tail_jump_c3f78(uint32_t a)
+/* 0xc3f78. Copy a string into the C heap (0xfc354). */
+uint32_t c_strdup(uint32_t a)
 {
     return guest_tail_fc354(a);
 }
 
-/* 0xc3f80, tail jump. Forward to 0xfa9d2. */
-uint32_t tail_jump_c3f80(uint32_t a)
+/* 0xc3f80. Free a block of the C heap (0xfa9d2). */
+uint32_t c_free(uint32_t a)
 {
     return guest_tail_fa9d2(a);
 }
 
-/* 0xcc768, tail jump. Forward to 0xc3f80. */
-uint32_t tail_jump_cc768(uint32_t a)
+/* 0xcc768. Free a block from 0xcc6c0 or 0xcc744 (0xc3f80). */
+uint32_t free_checked(uint32_t a)
 {
     return guest_tail_c3f80(a);
 }
@@ -43,8 +44,8 @@ uint32_t block_start_10d1f4(ef_addr32 block)
     return ((EF_U32(block - 4u) & 0xfffffffeu)) - 4u;
 }
 
-/* 0x11c0a4, tail jump. Forward to 0xc3f70. */
-uint32_t tail_jump_11c0a4(uint32_t a)
+/* 0x11c0a4. Allocate AL units of 64 bytes from the C heap (0xc3f70). */
+uint32_t allocate_64_byte_units(uint32_t a)
 {
     return guest_tail_c3f70((a & 0xffu) << 6);
 }

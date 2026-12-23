@@ -241,7 +241,7 @@ int16_t add_virtual_ports_f90ac(ef_addr32 head, ef_addr32 tail, ef_addr32 units,
 }
 
 /* 0xf8600. Forward the site-pair mission arguments and return the next ID. */
-int16_t forward_word_args_f8600(int16_t next_id, ef_addr32 site_list,
+int16_t request_site_pair_missions(int16_t next_id, ef_addr32 site_list,
                                  uint32_t weights, ef_addr32 head,
                                  ef_addr32 tail, ef_addr32 ships,
                                  uint32_t claim_context, ef_addr32 group)

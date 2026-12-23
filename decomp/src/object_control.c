@@ -38,8 +38,10 @@ void sync_current_object_slot(void)
     }
 }
 
-/* 0x8dcf4, 83 bytes. Copy flag bit 15 of word +0x24 into bit 0 of word +0x26. */
-void toggle_flag_8dcf4(int16_t unit)
+/* 0x8dcf4, 83 bytes. Follow the airbrake bit of a computer-flown unit (15 of
+ * word +0x24, set by its attitude step) in the shown state (bit 0 of word
+ * +0x26) and run the page text for it. */
+void show_ai_airbrake(int16_t unit)
 {
     ef_addr32 record = lookup_filtered_indexed_object((int32_t)unit);
     uint16_t bit;

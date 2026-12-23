@@ -10848,7 +10848,7 @@ change or existing-caller rebuild required.
 
 Keep original byte/dword/word clear widths, ten nonsequential pointer
 stores to the option vector, the interleaved variable-count clear, then
-latch_b3f48 followed by return_true_3ce2c and its AL store. Preserve all
+latch_b3f48 followed by script_conditions_are_automatic and its AL store. Preserve all
 four separate trailing byte clears. The ten 15-byte option buffers are
 fixed storage: neither allocate nor clear them. Name the wider pointer
 vector (overlapping the existing first-entry symbol), storage and remaining

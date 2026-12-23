@@ -154,7 +154,7 @@ void spawn_selected_mission_events_ab74(void)
         spawn_mission_events_near(&g_route_origin_x, &g_route_origin_y, 8, 14, 0);
         spawn_mission_events_near(&g_route_target_x, &g_route_target_y, 4, 4, -1);
         guest_fn_c34cc(0x0018080cu);
-        select_buffer_146e40();
+        draw_to_frame_a();
         if (found_stage)
             scatter_events_along_route(EF_U32(mission + 0x13u), route_stage);
         leave_scroll_mode_c39ac();

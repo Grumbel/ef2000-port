@@ -178,7 +178,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         break;
     case 0x42:
         if (EF_U8(dst + 0x2au) == 0)
-            set_record_state_2b0b4(object_grid_index(dst), 14);
+            set_flight_mode(object_grid_index(dst), 14);
         transition_indexed_object_state(target, 15);
         break;
     case 0x43: case 0x44: case 0x45:
@@ -201,15 +201,15 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         break;
     case 0x4e:
         EF_FLIGHT_GROUP(object_grid_index(dst))->runway = (uint8_t)arg;
-        set_record_state_2b0b4(object_grid_index(dst), 11);
+        set_flight_mode(object_grid_index(dst), 11);
         break;
     case 0x4f:
         if (target == (uint16_t)EF_FLIGHT_GROUP(object_grid_index(dst))->units[0])
-            set_record_state_2b0b4(object_grid_index(dst), 7);
+            set_flight_mode(object_grid_index(dst), 7);
         break;
     case 0x54:
         EF_FLIGHT_GROUP(object_grid_index(dst))->runway = (uint8_t)feature;
-        set_record_state_2b0b4(object_grid_index(dst), 9);
+        set_flight_mode(object_grid_index(dst), 9);
         break;
     case 0x55:
         set_grid_link_state(object_grid_index(dst), EF_MODE_LAND);

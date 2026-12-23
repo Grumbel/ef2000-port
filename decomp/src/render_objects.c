@@ -9,7 +9,7 @@
 #include "ef_mem.h"
 
 /* 0xcf788, 4 bytes. Implicit-register fragment (ESI = record pointer): jumps into 0xcf794, the body of 0xcf78c, with EAX = ESI. Forward the five words of the record at RECORD to cf3a4. */
-void forward_record_cf788(ef_addr32 record)
+void draw_line_record(ef_addr32 record)
 {
 	draw_line_cf3a4(EF_U16(record + 2u), EF_U16(record + 4u), EF_U16(record + 6u), EF_U16(record + 8u), EF_U16(record));
 }
@@ -67,7 +67,7 @@ void process_render_object_d23d8(uint32_t obj)
         return;
     g_visible_object_count = g_visible_object_count + 1u;
     if ((EF_U8(obj + 0x2cu) & 1u) == 0u)
-        forward_record_d2110(obj);
+        project_object_vertices(obj);
     prepare_shape_list_d2320(obj);
     if ((int16_t)EF_U16(obj + 0x1eu) > (int16_t)EF_U16(obj + 0x1au)) {
         uint32_t tri = (EF_U32(obj + 0xcu) - 1u) * 4u + mesh + 4u;
@@ -379,8 +379,9 @@ void install_handlers_8f9e8(void)
     g_renderer_object_handlers[8] = 0x8e584u;
 }
 
-/* 0xcf78c, 53 bytes. Forward the five words of the record at 0x4208e4 to cf3a4. */
-void forward_record_cf78c(void)
+/* 0xcf78c, 53 bytes. Draw the line whose colour and end points are in the
+ * record at 0x4208e4. */
+void draw_current_line(void)
 {
     ef_addr32 r = 0x004208e4u;
 

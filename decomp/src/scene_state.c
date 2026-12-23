@@ -124,8 +124,8 @@ void record_scene_event(int32_t packed_event)
     scene_event_callback();
 }
 
-/* 0x8bde0, 6 bytes. */
-void set_global_8bde0(uint32_t value)
+/* 0x8bde0, 6 bytes. Set the current scene node. */
+void set_current_scene_node(uint32_t value)
 {
     g_current_scene_node = value;
 }
@@ -247,8 +247,8 @@ void finish_record_89960(ef_addr32 record)
     step_flight_object_8a318(record);
 }
 
-/* 0x8bdd4, 11 bytes. */
-void copy_dword_20f420_to_132ad4(void)
+/* 0x8bdd4, 11 bytes. Restore the page point hook from dword 0x20f420. */
+void restore_page_point_hook(void)
 {
     g_page_point_request_hook = EF_U32(0x0020f420u);
 }

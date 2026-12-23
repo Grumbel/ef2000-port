@@ -101,8 +101,9 @@ uint16_t load_page_9de08(ef_addr32 filename, uint32_t mode)
     return (uint16_t)page_id;
 }
 
-/* 0x9ddfc, 10 bytes. Call 0x9de08 with a zero second argument. */
-uint32_t call_9de08_9ddfc(ef_addr32 text)
+/* 0x9ddfc, 10 bytes. Load the page NAME (0x9de08, mode 0) and return its
+ * number. */
+uint32_t load_page(ef_addr32 text)
 {
     return load_page_9de08(text, 0);
 }

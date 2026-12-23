@@ -121,7 +121,7 @@ uint32_t read_stream_elements_f1d90(ef_addr32 destination, uint32_t element_size
     uint32_t transferred;
 
     if (!(stream->flags & stream_readable)) {
-        store_through_ebd30(4);
+        set_errno(4);
         stream->flags |= stream_error;
         return 0;
     }
@@ -154,7 +154,7 @@ static uint32_t write_binary_stream(runtime_stream *stream, ef_addr32 address,
             written = write_handle_10f26a(stream->handle, source, amount);
             if (written != amount) {
                 if (written != UINT32_MAX)
-                    store_through_ebd30(12);
+                    set_errno(12);
                 stream->flags |= stream_error;
             }
         } else {
@@ -210,7 +210,7 @@ uint32_t write_stream_elements_f1f5a(ef_addr32 source, uint32_t element_size,
     uint8_t saved_status;
 
     if (!(stream->flags & stream_writable)) {
-        store_through_ebd30(4);
+        set_errno(4);
         stream->flags |= stream_error;
         return 0;
     }
@@ -239,7 +239,7 @@ uint32_t write_stream_elements_f1f5a(ef_addr32 source, uint32_t element_size,
 /* 0xf227f, 48 bytes. Position from 0x10f4df(dword +0x10) combined with dword +4. */
 int32_t file_position_f227f(ef_addr32 file)
 {
-    int32_t position = (int32_t)call_fa95f_from_start(EF_U32(file + 0x10u));
+    int32_t position = (int32_t)file_position(EF_U32(file + 0x10u));
     int32_t base;
     if (position == -1)
         return position;

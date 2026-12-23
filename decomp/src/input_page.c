@@ -45,7 +45,7 @@ void draw_input_page_3d37c(void)
 		draw_shadowed_text_48c90(TEXT_COLOUR, TEXT_X, (int16_t)y, ef_guest_address(text));
 		y += LINE_HEIGHT;
 	}
-	if (store_inverse_ratio_d6cac((uint32_t)(uintptr_t)&value) != 0) {
+	if (read_throttle_axis((uint32_t)(uintptr_t)&value) != 0) {
 		guest_sprintf_a4342(ef_guest_address(text), STR_THROTTLE, (double)value);
 		draw_shadowed_text_48c90(TEXT_COLOUR, TEXT_X, (int16_t)y, ef_guest_address(text));
 		y += LINE_HEIGHT;

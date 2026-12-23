@@ -140,14 +140,14 @@ int main(void)
     clear_activity_record_flag(0x3000);
     assert(mem[0x1a5c32 + 255 * 23] == 0 && refreshed == 2);
 
-    /* forward_marker_matched_record: low nibble compares with the marker. */
+    /* receive_player_marker_update: low nibble compares with the marker. */
     g_local_player = 0x05;
     mem[0x3101] = 0xf5; mem[0x3102] = 0x12; mem[0x3103] = 0x34; mem[0x3104] = 0x56;
     mem[0x3105] = 0xc3;
-    forward_marker_matched_record(0x3100);
+    receive_player_marker_update(0x3100);
     assert(applied == 1 && applied_value == 0x563412f5u && applied_flag == 0xc3);
     g_local_player = 0x06;
-    forward_marker_matched_record(0x3100);
+    receive_player_marker_update(0x3100);
     assert(applied == 1);
 
     /* notify_if_scene_pair: byte +0xd, signed high word of dword +0xc. */

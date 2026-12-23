@@ -269,7 +269,7 @@ void nudge_view_orientation_91df4(void)
     int32_t pitch, a, b;
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
     pitch = angle_d13ac(0x0012dbecu);
-    b = (int16_t)forward_pair_d13dc(0x0012dbecu);
+    b = (int16_t)matrix_heading(0x0012dbecu);
     if ((int16_t)pitch != 0)
         g_scene_direction_changed = 1u;
     if (b != 0)
@@ -330,7 +330,7 @@ void load_camera_92e30(uint32_t unit)
 void rebuild_angle_record_942cc(void)
 {
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
-    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
+    EF_U16(0x0012db9au) = (uint16_t)matrix_heading(0x0021439cu);
     classify_angle_92070();
     update_scene_angle_first(0x0021439cu, 0x400u);
     if (EF_S16(0x0012db9au) > 0x6800) {
@@ -348,7 +348,7 @@ void rebuild_angle_record_942cc(void)
 void rebuild_angle_record_rev_94370(void)
 {
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
-    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
+    EF_U16(0x0012db9au) = (uint16_t)matrix_heading(0x0021439cu);
     classify_angle_92070();
     update_scene_angle_first(0x0021439cu, 0xfc00u);
     if (EF_S16(0x0012db9au) < -0x6800) {
@@ -522,7 +522,7 @@ void update_chase_distance_9586c(void)
 void update_camera_94484(void)
 {
     transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
-    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
+    EF_U16(0x0012db9au) = (uint16_t)matrix_heading(0x0021439cu);
     classify_angle_92070();
     update_scene_angle_first(0x0021439cu, 0xfc00u);
     if (EF_S16(0x0012db9au) < -0x1800) {

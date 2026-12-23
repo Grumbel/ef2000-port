@@ -43,8 +43,8 @@ void clear_registered_callbacks(void)
     guest_fn_b3fb0(0x0041e960u, 0u, 0x150u);
 }
 
-/* 0xac7c0, tail jump. Forward to 0xabec4. */
-uint32_t tail_jump_ac7c0(uint32_t a)
+/* 0xac7c0. Clear the registered callbacks (0xabec4). */
+uint32_t gui_clear_callbacks(uint32_t a)
 {
     return guest_tail_abec4(a);
 }

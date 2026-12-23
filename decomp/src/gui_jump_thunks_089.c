@@ -57,7 +57,7 @@ void rxmissStartup(void)
 /* 0x84b24, 5 bytes. */
 void gnNetAbort(void)
 {
-    forward_if_flag_1357c8();
+    host_refuse_new_players();
 }
 
 /* 0x84b2c, 5 bytes. */
@@ -295,7 +295,7 @@ void entergamename(void)
 /* 0x84c6c, 5 bytes. */
 void simrecallmiss(void)
 {
-    toggle_named_widget_7bc00();
+    toggle_debrief_group();
 }
 
 /* 0x84c74, 5 bytes. */

@@ -98,7 +98,7 @@ int32_t open_shared_fa4a9(ef_addr32 name, uint32_t flags, uint32_t share, uint32
         is_device_handle_1101be(handle) == 0u) {
         if ((flags & 0x400u) != 0u) {
             run_dos_int_ex(0x21u, 0x3e00u, handle, 0u, 0u, out);
-            store_through_ebd30(7u);
+            set_errno(7u);
             return -1;
         }
         if ((flags & 0x40u) != 0u) {
@@ -186,7 +186,7 @@ uint32_t close_handle_fa9a0(uint32_t handle)
         store_flagged_value(out[3], 0u);
         return 0u;
     }
-    store_through_ebd30(4u);
+    set_errno(4u);
     return 0xffffffffu;
 }
 
@@ -233,11 +233,11 @@ uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count)
     uint32_t used = 0u, consumed = 0u, committed = 0u;
     uint8_t *buffer;
     if (flags == 0u) {
-        store_through_ebd30(4u);
+        set_errno(4u);
         return 0xffffffffu;
     }
     if ((flags & 2u) == 0u) {
-        store_through_ebd30(6u);
+        set_errno(6u);
         return 0xffffffffu;
     }
     if ((flags & 0x80u) != 0u) {
@@ -256,7 +256,7 @@ uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count)
         if (out[6] != 0u)
             return (uint32_t)report_dos_error_1101e8(result & 0xffffu);
         if (result != count)
-            store_through_ebd30(0xcu);
+            set_errno(0xcu);
         return result;
     }
     available = stack_used_dcb74();
@@ -279,7 +279,7 @@ uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count)
                 if (out[6] != 0u)
                     return (uint32_t)report_dos_error_1101e8(result & 0xffffu);
                 if (result != capacity) {
-                    store_through_ebd30(0xcu);
+                    set_errno(0xcu);
                     return committed + result;
                 }
                 used = 0u;
@@ -296,7 +296,7 @@ uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count)
             if (out[6] != 0u)
                 return (uint32_t)report_dos_error_1101e8(result & 0xffffu);
             if (result != capacity) {
-                store_through_ebd30(0xcu);
+                set_errno(0xcu);
                 return committed + result;
             }
             used = 0u;
@@ -310,7 +310,7 @@ uint32_t write_handle_10f26a(uint32_t handle, ef_addr32 source, uint32_t count)
         if (out[6] != 0u)
             return (uint32_t)report_dos_error_1101e8(result & 0xffffu);
         if (result != used) {
-            store_through_ebd30(0xcu);
+            set_errno(0xcu);
             return committed + result;
         }
     }
@@ -349,7 +349,7 @@ uint32_t dos_write_110393(uint32_t handle, uint32_t buffer, uint32_t count)
 		return 0xffffffffu;
 	}
 	if (out[0] != count)
-		store_through_ebd30(0xcu);
+		set_errno(0xcu);
 	return out[0];
 }
 
@@ -361,11 +361,11 @@ uint32_t dos_read_115871(uint32_t handle, uint32_t buffer, uint32_t count)
 	uint32_t total;
 	uint32_t cursor;
 	if (flags == 0u) {
-		store_through_ebd30(4u);
+		set_errno(4u);
 		return 0xffffffffu;
 	}
 	if ((flags & 1u) == 0u) {
-		store_through_ebd30(6u);
+		set_errno(6u);
 		return 0xffffffffu;
 	}
 	if ((flags & 0x40u) != 0u) {
@@ -410,8 +410,8 @@ uint32_t dos_read_115871(uint32_t handle, uint32_t buffer, uint32_t count)
 	}
 }
 
-/* 0xcbc9b, tail jump. Forward to 0xfe541. */
-uint32_t tail_jump_cbc9b(uint32_t a)
+/* 0xcbc9b. Delete the file named by EAX (0xfe541). */
+uint32_t remove_file(uint32_t a)
 {
     return guest_tail_fe541(a);
 }
@@ -429,6 +429,6 @@ uint32_t file_size_by_name_105024(ef_addr32 name)
     size = file_size_115989(handle);
     if (size == 0xffffffffu)
         g_ail_file_error = 5u;
-    tail_jump_115984(handle);
+    close_file(handle);
     return size;
 }

@@ -179,12 +179,12 @@ void update_chase_camera_9357c(void)
 
     if ((uint16_t)g_view_snap_frames != 0u) {
         g_scene_angle_saved_first = (uint16_t)angle_d13ac(VIEW_COMBINED_MATRIX);
-        g_scene_angle_saved_second = (uint16_t)forward_pair_d13dc(VIEW_COMBINED_MATRIX);
+        g_scene_angle_saved_second = (uint16_t)matrix_heading(VIEW_COMBINED_MATRIX);
         g_scene_angle_saved_third = (uint16_t)angle_d13ec(VIEW_COMBINED_MATRIX);
         g_view_snap_frames = (uint16_t)((uint16_t)g_view_snap_frames - 1u);
     } else {
         view_smooth_angle(VIEW_ANGLE_B6, (uint32_t)angle_d13ac(VIEW_COMBINED_MATRIX), 2);
-        view_smooth_angle(VIEW_ANGLE_B4, forward_pair_d13dc(VIEW_COMBINED_MATRIX), 2);
+        view_smooth_angle(VIEW_ANGLE_B4, matrix_heading(VIEW_COMBINED_MATRIX), 2);
         view_smooth_angle(VIEW_ANGLE_B0, (uint32_t)angle_d13ec(VIEW_COMBINED_MATRIX), 2);
     }
 
@@ -249,7 +249,7 @@ void update_follow_camera_93170(void)
         EF_U32(p) += (uint32_t)((int32_t)step >> 4);
     }
     view_smooth_angle(VIEW_ANGLE_B6, (uint32_t)angle_d13ac(VIEW_COMBINED_MATRIX), 4);
-    view_smooth_angle(VIEW_ANGLE_B4, forward_pair_d13dc(VIEW_COMBINED_MATRIX), 4);
+    view_smooth_angle(VIEW_ANGLE_B4, matrix_heading(VIEW_COMBINED_MATRIX), 4);
     view_smooth_angle(VIEW_ANGLE_B0, (uint32_t)angle_d13ec(VIEW_COMBINED_MATRIX), 3);
 
     view_set_world_position();

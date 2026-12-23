@@ -80,7 +80,7 @@ void draw_stores_page_1e7c0(int16_t index)
 	if (object == 0u)
 		return;
 	if ((int8_t)EF_U8(box + BOX_SLOT) != -1) {
-		uint32_t slot = get_text_slot_cd7f0((int8_t)EF_U8(box + BOX_SLOT));
+		uint32_t slot = get_texture_slot((int8_t)EF_U8(box + BOX_SLOT));
 
 		if (slot == 0u)
 			return;

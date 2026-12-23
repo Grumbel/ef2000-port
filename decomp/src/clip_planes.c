@@ -183,7 +183,7 @@ uint8_t clip_segment_points_d299c(uint32_t a, uint32_t b, ef_addr32 out)
         return 0u;
     if ((uint8_t)clip_segment_ce9a4(0x00420970u) == 0u)
         return 0u;
-    forward_record_d2110(0x00420970u);
+    project_object_vertices(0x00420970u);
     pts = g_current_render_object_vertex_list;
     EF_U16(out) = EF_U16(EF_U32(pts + 4u) + 0x1au);
     EF_U16(out + 2u) = EF_U16(EF_U32(pts + 4u) + 0x1eu);

@@ -62,13 +62,13 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu)
 	running = 1;
 	selection = 0;
 	waiting = 1;
-	set_param_block_dd9e4(MENU_PALETTE, PALETTE_DEST, 4u, 4u, 0x0cu, 9u, 0u, 0u);
+	set_pointer_image(MENU_PALETTE, PALETTE_DEST, 4u, 4u, 0x0cu, 9u, 0u, 0u);
 	top = (int16_t)((EF_U32(menu + MENU_TITLE) == 0u ? 100 : 120) - EF_S16(menu + MENU_COUNT) * 5);
 	half = 0;
 
 	while (running != 0) {
 		y = top;
-		call_e9a24_c3888();
+		load_buffer_from_frame_b();
 		title = EF_U32(menu + MENU_TITLE);
 		if (title != 0u)
 			draw_text_small_dd6a0(COLOUR_TEXT, (uint32_t)(int32_t)(int16_t)(CENTRE_X - half_width(title)),
@@ -84,13 +84,13 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu)
 			}
 			y = (int16_t)(y + LINE_HEIGHT);
 		}
-		toggle_page_dc250();
-		select_buffer_15b758();
+		flip_video_page();
+		draw_to_video_frame();
 
 		g_key_scancode = 0;
-		save_and_draw_block_dd8dc();
+		draw_pointer();
 		do {
-			run_shutdown_pair_dd8d0();
+			hide_pointer_and_poll_mouse();
 			buttons = (uint8_t)(mouse_read_buttons_ce064() & 1u);
 			wait_vsync_dc2e0();
 		} while (g_key_scancode == 0u && buttons == 0u && waiting != 0);

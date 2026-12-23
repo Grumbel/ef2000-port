@@ -246,13 +246,13 @@ void redraw_item_a5ef8(uint32_t id)
     clip_rect_to_screen_e58a8();
     draw_widget_a5b70(rec);
     if (EF_U8(0x00137268u) != 0u || g_ui_state_byte_13725d != 0u)
-        tail_jump_ab954(0u);
+        gui_present_frame(0u);
     redraw_all_children_a7260(rec);
     copy_record_words_e599c(rec);
     clip_rect_to_screen_e58a8();
     guest_fn_a5ca4_x(rec);
     if (EF_U8(0x00137268u) != 0u || g_ui_state_byte_13725d != 0u)
-        tail_jump_ab954(0u);
+        gui_present_frame(0u);
     if (g_gui_direct_draw == 2u) {
         if (bl == 1u)
             restore_rect_list_e516c();
@@ -268,7 +268,7 @@ void redraw_entries_a6038(void)
     if (g_ui_reset_state != 0u && EF_U8(0x0041ef06u) != 0u)
         put_screen_rows_eb050(0u, 0u, (uint16_t)g_video_width, (uint16_t)g_video_height, g_ui_reset_state);
     else
-        tail_jump_c9ec4();
+        gui_clear_screen();
     count = g_gui_windows_counted;
     if (count != 0u) {
         i = 0u;

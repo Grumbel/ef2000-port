@@ -81,14 +81,14 @@ uint8_t centre_view_sample_39744(int16_t a, uint16_t d, int16_t b, uint16_t c)
 
     d = (uint16_t)(d & 0x7ffu);
     c = (uint16_t)(c & 0x7ffu);
-    copy_constants_c469b();
+    save_view_position();
     half_w = (int32_t)g_video_width / 2;
     half_h = (int32_t)g_video_height / 2;
     cx = (int16_t)half_w;
     cy = (int16_t)half_h;
     reset_view_c4105();
     guest_fn_ce328_w((int32_t)(cx - 2), (int32_t)(cx + 2), (int32_t)(cy - 2), (int32_t)(cy + 2));
-    set_params_and_run_c4654(0u, 0u, 0xc000u);
+    set_view_angles(0u, 0u, 0xc000u);
     g_scene_input_triplet.x = (uint32_t)(((uint32_t)d - 0x400u) << 16);
     g_scene_input_triplet.y = (uint32_t)(((int32_t)b - 0xc8) << 16);
     g_scene_input_triplet.z = (uint32_t)(((uint32_t)c - 0x400u) << 16);
@@ -102,7 +102,7 @@ uint8_t centre_view_sample_39744(int16_t a, uint16_t d, int16_t b, uint16_t c)
     guest_fn_c4167_x();
     sample = (uint8_t)read_buffer_byte(cx, cy);
     guest_fn_ce328_w(0, (int32_t)g_video_width - 1, 0, (int32_t)g_video_height - 1);
-    load_origin_and_run_c46bc();
+    restore_view();
     return sample;
 }
 
@@ -111,10 +111,10 @@ void redraw_screen_39204(void)
 {
     switch_display_mode_d1e50(2);
     set_black_palette_d65e8();
-    select_buffer_15b758();
+    draw_to_video_frame();
     if (EF_U8(0x0012ddb4u) <= 2)
         guest_fn_c34cc(0x00183504u);
-    toggle_page_dc250();
+    flip_video_page();
     fade_palette_in_de580(0x00425c8cu);
-    init_list_391d0();
+    init_progress_strip();
 }

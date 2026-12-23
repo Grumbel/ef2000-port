@@ -94,7 +94,7 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
     int i;
 
     if (slot != -1) {
-        uint32_t text = get_text_slot_cd7f0(slot);
+        uint32_t text = get_texture_slot(slot);
         if (text == 0u)
             return;
         enter_scroll_mode_c39f0(text, 256u, 192u);

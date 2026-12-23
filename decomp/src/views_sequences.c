@@ -406,7 +406,7 @@ static void read_gen_sequences(ef_addr32 frame, ef_addr32 stream)
         EF_U16(frame + 0x90u) = (uint16_t)(index + 1);
     }
 #if defined(__WATCOMC__)
-    tail_jump_9d088(stream);
+    free_text_stream(stream);
     close_request_9ce84(handle);
 #else
     guest_tactcom_view_release_stream_9d088(stream);
