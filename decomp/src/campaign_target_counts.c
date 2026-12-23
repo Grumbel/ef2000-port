@@ -33,7 +33,7 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
 
         flag = EF_U8(entry + 0xbu);
         if ((EF_S32(request + 0x18u) >> 16) == -1)
-            result = (result & 0xffff0000u) | EF_U8(EF_U32(entry + 0x13u));
+            result = (result & 0xffff0000u) | EF_MISSION_FLIGHT(entry, 0)->type;
     } else if (selector == 3u) {
         uint32_t walk = g_campaign_targets.head;
 

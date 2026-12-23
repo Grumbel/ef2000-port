@@ -9,7 +9,6 @@
 
 #define WAYPOINT_SIZE 17u
 #define SEGMENT_SIZE 6u
-#define FLIGHT_SIZE 0x7cu
 #define NO_WAYPOINTS_TEXT 0x00184968u
 #define MAP_SCALE 0x00184990u
 
@@ -50,7 +49,7 @@ void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index)
     int16_t slot;
 
     (void)unused;
-    route = EF_U32(EF_U32(group + 0x13u) + (uint32_t)index * FLIGHT_SIZE + 0x74u);
+    route = EF_MISSION_FLIGHT(group, index)->attack_route;
     for (segment = EF_S16(route + 1u) - 1; segment >= 0; segment--) {
         ef_addr32 waypoints = EF_U32(route + 3u) + (uint32_t)segment * SEGMENT_SIZE;
         int32_t point;

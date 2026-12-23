@@ -164,12 +164,13 @@ uint32_t find_node_b4db0(uint32_t head_a, uint32_t head_b, uint32_t kind, uint32
 /* 0xb4ee0, 211 bytes. Pick the behaviour class of the object OBJ from its type byte (+2) and store the matching handler table in +0x74. Types 2 and 10 map the code byte at *(+0x51) through 0xba0e4 and use (result - 1): 0 and 6 give 1 (table 0x133a70), 1 gives 1 or, when bit 0x20 of the 0xa45b3 word is set, 3 (0x133e70), 2 gives 3, 4 gives 4 (0x1338ac) when +0x5b is 10 and else 3, 5 gives 2 (0x133c34), and 3 or anything above 6 gives -1 without a table. Type 1 gives 5 (0x133ec0), type 11 gives 4 (0x1338ac), others -1. */
 int32_t classify_object_b4ee0(uint32_t obj)
 {
-    uint32_t t = EF_U8(obj + 2u);
+    ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(obj);
+    uint32_t t = flight->role;
     uint32_t cls;
     int32_t r;
     uint32_t table;
     if (t == 2u || t == 10u) {
-        cls = (uint8_t)(map_code_ba0e4(EF_U8(EF_U32(obj + 0x51u))) - 1u);
+        cls = (uint8_t)(map_code_ba0e4(EF_MISSION_TARGET(flight, 0)->kind) - 1u);
         if (cls > 6u)
             return -1;
         switch (cls) {
@@ -184,21 +185,21 @@ int32_t classify_object_b4ee0(uint32_t obj)
         case 3:
             return -1;
         case 4:
-            if (EF_U8(obj + 0x5bu) == 10u) { r = 4; table = 0x001338acu; }
+            if (flight->pylons[6] == 10u) { r = 4; table = 0x001338acu; }
             else { r = 3; table = 0x00133e70u; }
             break;
         default:
             r = 2; table = 0x00133c34u; break;
         }
-        EF_U32(obj + 0x74u) = table;
+        flight->attack_route = table;
         return r;
     }
     if (t == 1u) {
-        EF_U32(obj + 0x74u) = 0x00133ec0u;
+        flight->attack_route = 0x00133ec0u;
         return 5;
     }
     if (t == 11u) {
-        EF_U32(obj + 0x74u) = 0x001338acu;
+        flight->attack_route = 0x001338acu;
         return 4;
     }
     return -1;
@@ -211,7 +212,7 @@ uint8_t class_selector_code_b9e9c(uint32_t obj, uint32_t sel)
     static const uint8_t tbl_b[7] = { 0x17, 0xc, 0x1a, 5, 0xf, 7, 0x18 };
     uint8_t code = 4u;
     uint8_t v;
-    uint32_t cls = EF_U32(obj + 0x51u);
+    uint32_t cls = EF_MISSION_FLIGHT_AT(obj)->targets;
     if (cls != 0u)
         code = map_code_ba0e4(EF_U8(cls));
     sel &= 0xffu;
@@ -288,7 +289,8 @@ uint32_t fold_list_kinds_c0534(uint32_t a, uint32_t list, uint32_t b, uint32_t c
 void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 {
 	uint32_t node = EF_U32(head1);
-	uint32_t p, ent, ptr, rec;
+	uint32_t p, ptr, rec;
+	const ef_mission_flight *flight;
 	uint32_t st;
 	int16_t i;
 	int32_t ax;
@@ -307,11 +309,11 @@ void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 					if ((EF_U8(p + 9u) == 0u || EF_U8(p + 9u) == 1u) &&
 					    EF_U8(p + 0xau) != 0x1bu && EF_U8(p + 0xau) != 0x1cu && EF_U8(p + 0xau) != 0x1du) {
 						for (i = 0; (int32_t)i < (int32_t)EF_U8(p + 0x12u); i++) {
-							ent = EF_U32(p + 0x13u) + (uint32_t)((int32_t)i * 0x7c);
-							if (EF_U8(ent + 3u) != 0u)
+							flight = EF_MISSION_FLIGHT(p, i);
+							if (flight->status != 0u)
 								continue;
-							for (ax = 0; ax < (int32_t)EF_U8(ent + 1u); ax++) {
-								ptr = EF_U32(ent + 0x78u);
+							for (ax = 0; ax < (int32_t)flight->count; ax++) {
+								ptr = flight->unit_numbers;
 								if (EF_U16(node + 0x13u) == EF_U16(ptr + (uint32_t)(ax * 2)))
 									EF_U16(node + 9u) = 1u;
 							}

@@ -9,8 +9,6 @@
 
 #define GROUP_LIST 0x00137960u      /* first group node, next at +4 */
 #define MISSION_NAME 0x00125828u
-#define FLIGHT_SIZE 0x7cu
-#define TARGET_SIZE 21u
 
 #define TYPE_NAMES 0x00132ee4u   /* string table, by group byte +0xa */
 #define TARGET_NAMES 0x0013315cu /* string table, by target byte */
@@ -33,7 +31,7 @@ void show_campaign_briefing_357ec(ef_addr32 root)
     ef_addr32 group;
     ef_addr32 file;
     ef_addr32 widget;
-    ef_addr32 record;
+    const ef_mission_flight *record;
     ef_addr32 text;
 
     if (g_reference_copy_mode == 1u)
@@ -59,15 +57,14 @@ void show_campaign_briefing_357ec(ef_addr32 root)
         stream_printf_bc400(file, 0x00182ff8u /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
 
     widget = find_widget_checked_a78bc(root, 0x00183004u /* "target" */);
-    record = EF_U32(group + 0x13u) + (uint32_t)(int32_t)flight * FLIGHT_SIZE;
-    if (EF_U32(record + 0x51u) != 0u) {
-        text = EF_U32(TARGET_NAMES + EF_U8(EF_U32(record + 0x51u) + (uint32_t)(int32_t)target * TARGET_SIZE) * 4u);
+    record = EF_MISSION_FLIGHT(group, flight);
+    if (record->targets != 0u) {
+        text = EF_U32(TARGET_NAMES + EF_MISSION_TARGET(record, target)->kind * 4u);
         show_widget_a7588(widget, text);
         if (file != 0u)
             stream_printf_bc400(file, 0x0018300cu /* "TARGET:>%s#" */,
-                                EF_U32(TARGET_NAMES + EF_U8(EF_U32(EF_U32(group + 0x13u) +
-                                                                  (uint32_t)(int32_t)flight * FLIGHT_SIZE + 0x51u) +
-                                                            (uint32_t)(int32_t)target * TARGET_SIZE) * 4u));
+                                EF_U32(TARGET_NAMES +
+                                       EF_MISSION_TARGET(EF_MISSION_FLIGHT(group, flight), target)->kind * 4u));
     } else {
         show_widget_a7588(widget, 0x0012f6abu /* "Null" */);
         if (file != 0u)
@@ -80,12 +77,12 @@ void show_campaign_briefing_357ec(ef_addr32 root)
 
     widget = find_widget_checked_a78bc(root, 0x00183040u /* "location" */);
     if (widget != 0u) {
-        record = EF_U32(group + 0x13u) + (uint32_t)(int32_t)flight * FLIGHT_SIZE;
-        if (EF_U32(record + 0x3bu) != 0u) {
-            show_widget_a7588(widget, EF_U32(record + 0x3bu));
+        record = EF_MISSION_FLIGHT(group, flight);
+        if (record->area_name != 0u) {
+            show_widget_a7588(widget, record->area_name);
             if (file != 0u)
                 stream_printf_bc400(file, 0x0018304cu /* "LOCATION:>%s#" */,
-                                    EF_U32(EF_U32(group + 0x13u) + (uint32_t)(int32_t)flight * FLIGHT_SIZE + 0x3bu));
+                                    EF_MISSION_FLIGHT(group, flight)->area_name);
         } else {
             show_widget_a7588(widget, 0x0012f69du /* "Keine Angaben" */);
             if (file != 0u)
@@ -94,12 +91,10 @@ void show_campaign_briefing_357ec(ef_addr32 root)
     }
 
     widget = find_widget_checked_a78bc(root, 0x0018306cu /* "role" */);
-    show_widget_a7588(widget, EF_U32(ROLE_NAMES + EF_U8(EF_U32(group + 0x13u) +
-                                                        (uint32_t)(int32_t)flight * FLIGHT_SIZE + 2u) * 4u));
+    show_widget_a7588(widget, EF_U32(ROLE_NAMES + EF_MISSION_FLIGHT(group, flight)->role * 4u));
     if (file != 0u)
         stream_printf_bc400(file, 0x00183074u /* "ROLE:>%s#" */,
-                            EF_U32(ROLE_NAMES + EF_U8(EF_U32(group + 0x13u) +
-                                                      (uint32_t)(int32_t)flight * FLIGHT_SIZE + 2u) * 4u));
+                            EF_U32(ROLE_NAMES + EF_MISSION_FLIGHT(group, flight)->role * 4u));
     if (file != 0u)
         open_list_node_bc421(file);
     present_frame_c9fc4();
@@ -108,25 +103,15 @@ void show_campaign_briefing_357ec(ef_addr32 root)
 
 /* The mission picked on the campaign map. */
 
-#define WAYPOINTS 0x20u      /* flight record: waypoint array, 25 bytes each */
-#define WAYPOINT_COUNT 0x1cu /* flight record: int16 */
-#define FLIGHT_PLANES 0x01u  /* flight record: byte */
-#define FLIGHT_TARGET 0x51u  /* flight record: target pointer */
-#define WAYPOINT_SIZE 25u
-#define WAYPOINT_KIND 0x18u
-#define WAYPOINT_HOURS 0x10u
-#define WAYPOINT_MINUTES 0x12u
-#define WAYPOINT_SECONDS 0x14u
-#define KIND_REFUEL 5u
 #define GROUP_AWACS 0x17u /* group: word, nonzero with AWACS support */
 
 #define NO_DATA 0x0012f69du /* "Keine Angaben" */
 #define TEXT_YES 0x0012f6b0u /* "JA" */
 #define TEXT_NO 0x0012f6b3u  /* "NEIN" */
 
-static ef_addr32 picked_flight(ef_addr32 group)
+static ef_mission_flight *picked_flight(ef_addr32 group)
 {
-	return EF_U32(group + 0x13u) + (uint32_t)((int32_t)g_target_member_index * FLIGHT_SIZE);
+	return EF_MISSION_FLIGHT(group, g_target_member_index);
 }
 
 static void show_yes_no(ef_addr32 widget, ef_addr32 file, int yes)
@@ -161,7 +146,7 @@ void fill_mission_brief_9ea0(void)
 	ef_addr32 file;
 	ef_addr32 group;
 	ef_addr32 widget;
-	ef_addr32 flight;
+	const ef_mission_flight *flight;
 	ef_addr32 target;
 	ef_addr32 name;
 
@@ -195,9 +180,9 @@ void fill_mission_brief_9ea0(void)
 	show_widget_a7588(widget, ef_guest_address(text));
 
 	flight = picked_flight(group);
-	hours = EF_S16(EF_U32(flight + WAYPOINTS) + WAYPOINT_HOURS);
-	minutes = EF_S16(EF_U32(flight + WAYPOINTS) + WAYPOINT_MINUTES);
-	seconds = EF_S16(EF_U32(flight + WAYPOINTS) + WAYPOINT_SECONDS);
+	hours = EF_MISSION_WAYPOINT(flight, 0)->hour;
+	minutes = EF_MISSION_WAYPOINT(flight, 0)->minute;
+	seconds = EF_MISSION_WAYPOINT(flight, 0)->second;
 	widget = find_widget_checked_a78bc(dialog, 0x00180628u /* "time" */);
 	guest_sprintf_a4342(ef_guest_address(text), 0x0018067cu /* "%0.2d:%0.2d:%0.2d" */, (int32_t)hours,
 	                    (int32_t)minutes, (int32_t)seconds);
@@ -219,11 +204,11 @@ void fill_mission_brief_9ea0(void)
 	show_widget_a7588(widget, ef_guest_address(text));
 
 	widget = find_widget_checked_a78bc(dialog, 0x00180644u /* "target" */);
-	target = EF_U32(picked_flight(group) + FLIGHT_TARGET);
+	target = picked_flight(group)->targets;
 	if (target != 0u) {
 		show_widget_a7588(widget, EF_U32(TARGET_NAMES + EF_U8(target) * 4u));
 		if (file != 0u) {
-			name = EF_U32(TARGET_NAMES + EF_U8(EF_U32(picked_flight(group) + FLIGHT_TARGET)) * 4u);
+			name = EF_U32(TARGET_NAMES + EF_MISSION_TARGET(picked_flight(group), 0)->kind * 4u);
 			stream_printf_bc400(file, 0x001806c4u /* "TARGET:>%s#" */, name);
 		}
 	} else {
@@ -238,15 +223,14 @@ void fill_mission_brief_9ea0(void)
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */);
 	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */,
-	                    (int32_t)EF_U8(picked_flight(group) + FLIGHT_PLANES));
+	                    (int32_t)picked_flight(group)->count);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x001806f8u /* "NUM PLANES>%d#" */,
-		                    (int32_t)EF_U8(picked_flight(group) + FLIGHT_PLANES));
+		                    (int32_t)picked_flight(group)->count);
 	show_widget_a7588(widget, ef_guest_address(text));
 
-	for (i = 0; i < EF_S16(picked_flight(group) + WAYPOINT_COUNT); i++)
-		if (EF_U8(EF_U32(picked_flight(group) + WAYPOINTS) + (uint32_t)((int32_t)i * WAYPOINT_SIZE) +
-		          WAYPOINT_KIND) == KIND_REFUEL)
+	for (i = 0; i < picked_flight(group)->waypoint_count; i++)
+		if (EF_MISSION_WAYPOINT(picked_flight(group), i)->action == EF_ACTION_REFUEL)
 			refuels++;
 
 	widget = find_widget_checked_a78bc(dialog, 0x0018064cu /* "refuel" */);
@@ -272,13 +256,6 @@ void fill_mission_brief_9ea0(void)
 #define GROUP_WEAPON 0x0bu  /* byte */
 #define GROUP_BASE 0x0eu    /* int16 */
 #define GROUP_FLIGHTS 0x12u /* byte */
-#define FLIGHT_ROLE 0x02u   /* byte */
-#define FLIGHT_DIVERSION 0x24u
-#define FLIGHT_LOCATION 0x3bu
-#define FLIGHT_TARGET_X 0x3fu
-#define FLIGHT_TARGET_Z 0x43u
-#define FLIGHT_CODE 0x78u
-#define KIND_STRIKE 3u
 
 #define WINDOW_OPEN 0x04u /* dialog byte +0x3b */
 #define WINDOW_ID 0x10u   /* dialog byte */
@@ -297,9 +274,9 @@ static void show_number(ef_addr32 widget, int32_t value)
 static void open_target_window(ef_addr32 group)
 {
 	ef_addr32 window;
-	ef_addr32 flight;
+	const ef_mission_flight *flight;
 	ef_addr32 node;
-	ef_addr32 waypoint;
+	const ef_mission_waypoint *waypoint;
 	int16_t count;
 	int16_t i;
 	uint8_t found;
@@ -313,15 +290,15 @@ static void open_target_window(ef_addr32 group)
 
 	flight = picked_flight(group);
 	g_route_origin_x = 0;
-	g_route_target_x = EF_U16(flight + FLIGHT_TARGET_X);
-	g_route_target_y = EF_U16(flight + FLIGHT_TARGET_Z);
+	g_route_target_x = (uint16_t)flight->area.x;
+	g_route_target_y = (uint16_t)flight->area.y;
 	g_route_origin_y = 0;
-	count = EF_S16(flight + WAYPOINT_COUNT);
+	count = flight->waypoint_count;
 	for (i = 0; i < count; i++) {
-		waypoint = EF_U32(picked_flight(group) + WAYPOINTS) + (uint32_t)((int32_t)i * WAYPOINT_SIZE);
-		if (EF_U8(waypoint + WAYPOINT_KIND) == KIND_STRIKE) {
-			g_route_origin_x = EF_U16(waypoint);
-			g_route_origin_y = EF_U16(waypoint + 4u);
+		waypoint = EF_MISSION_WAYPOINT(picked_flight(group), i);
+		if (waypoint->action == EF_ACTION_INGRESS) {
+			g_route_origin_x = (uint16_t)waypoint->x;
+			g_route_origin_y = (uint16_t)waypoint->y;
 		}
 	}
 	if ((uint16_t)g_route_origin_x == 0u && (uint16_t)g_route_origin_y == 0u)
@@ -330,8 +307,8 @@ static void open_target_window(ef_addr32 group)
 	found = 0;
 	for (node = g_campaign_targets.head; node != 0u; node = EF_U32(node + 4u)) {
 		flight = picked_flight(group);
-		if (EF_U32(node + STATIC_X) == EF_U32(flight + FLIGHT_TARGET_X) &&
-		    EF_U32(node + STATIC_Z) == EF_U32(flight + FLIGHT_TARGET_Z)) {
+		if (EF_U32(node + STATIC_X) == flight->area.x &&
+		    EF_U32(node + STATIC_Z) == flight->area.y) {
 			found = 1;
 			break;
 		}
@@ -361,7 +338,7 @@ void fill_mission_overview_9820(void)
 	ef_addr32 dialog;
 	ef_addr32 group;
 	ef_addr32 widget;
-	ef_addr32 flight;
+	const ef_mission_flight *flight;
 	ef_addr32 target;
 	ef_addr32 base;
 	int16_t strike;
@@ -387,7 +364,7 @@ void fill_mission_overview_9820(void)
 	if (group == 0u)
 		return;
 
-	if (EF_U32(picked_flight(group) + FLIGHT_TARGET) != 0u) {
+	if (picked_flight(group)->targets != 0u) {
 		open_target_window(group);
 	} else {
 		close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805f0u /* "targetwin" */) + WINDOW_ID));
@@ -399,17 +376,17 @@ void fill_mission_overview_9820(void)
 	widget = find_widget_checked_a78bc(dialog, 0x00180594u /* "location" */);
 	if (widget != 0u) {
 		flight = picked_flight(group);
-		show_widget_a7588(widget, EF_U32(flight + FLIGHT_LOCATION) != 0u ? EF_U32(flight + FLIGHT_LOCATION) : NO_DATA);
+		show_widget_a7588(widget, flight->area_name != 0u ? flight->area_name : NO_DATA);
 	}
 	widget = find_widget_checked_a78bc(dialog, 0x001805a0u /* "target1" */);
 	if (widget != 0u) {
-		target = EF_U32(picked_flight(group) + FLIGHT_TARGET);
+		target = picked_flight(group)->targets;
 		show_widget_a7588(widget, target != 0u ? EF_U32(TARGET_NAMES + EF_U8(target) * 4u) : 0x0012f6abu /* "Null" */);
 	}
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805a8u /* "weapon" */);
-	show_widget_a7588(widget, EF_U32(WEAPON_NAMES + class_selector_code_b9e9c(picked_flight(group),
-	                                                                          EF_U8(group + GROUP_WEAPON)) * 4u));
+	show_widget_a7588(widget, EF_U32(WEAPON_NAMES + class_selector_code_b9e9c(
+		ef_guest_address(picked_flight(group)), EF_U8(group + GROUP_WEAPON)) * 4u));
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805b0u /* "base" */);
 	base = g_campaign_ports.head;
@@ -418,19 +395,19 @@ void fill_mission_overview_9820(void)
 	show_widget_a7588(widget, EF_U32(base + 0xdu));
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805b8u /* "diversion" */);
-	show_widget_a7588(widget, EF_U32(picked_flight(group) + FLIGHT_DIVERSION));
+	show_widget_a7588(widget, picked_flight(group)->diversion);
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805c4u /* "role" */);
-	show_widget_a7588(widget, EF_U32(ROLE_NAMES + EF_U8(picked_flight(group) + FLIGHT_ROLE) * 4u));
+	show_widget_a7588(widget, EF_U32(ROLE_NAMES + picked_flight(group)->role * 4u));
 	flight = picked_flight(group);
-	g_overview_flight_role = EF_U8(flight + FLIGHT_ROLE);
-	g_overview_flight_code = EF_U16(EF_U32(flight + FLIGHT_CODE));
+	g_overview_flight_role = flight->role;
+	g_overview_flight_code = EF_U16(flight->unit_numbers);
 
 	show_number(find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */),
-	            (int32_t)EF_U8(picked_flight(group) + FLIGHT_PLANES));
+	            (int32_t)picked_flight(group)->count);
 
 	for (i = 0; i < (int16_t)EF_U8(group + GROUP_FLIGHTS); i++) {
-		role = EF_U8(EF_U32(group + 0x13u) + (uint32_t)((int32_t)i * FLIGHT_SIZE) + FLIGHT_ROLE);
+		role = EF_MISSION_FLIGHT(group, i)->role;
 		if (role == 2u || role == 10u || role == 11u)
 			strike++;
 		else if (role == 1u)
@@ -449,10 +426,6 @@ void fill_mission_overview_9820(void)
 #define ZOOM_TURN 0x00121ea2u        /* int16 turntable angle */
 #define WIDGET_FLAGS 0x1du
 #define WIDGET_SET 0x01u
-#define TARGET_OBJECT_X 0x07u /* target record: int16 position and heading */
-#define TARGET_OBJECT_Z 0x09u
-#define TARGET_OBJECT_Y 0x0bu
-#define TARGET_HEADING 0x11u
 #define LINE_COLOUR 15u
 
 /* Camera placement for the target render (0xc4654 reads these). */
@@ -481,7 +454,7 @@ static void render_target(void)
 void draw_target_zoom_b69c(void)
 {
 	ef_addr32 group;
-	ef_addr32 target;
+	const ef_mission_target *target;
 	int16_t i;
 	int16_t x, z, angle;
 	int32_t cx, cy;
@@ -508,26 +481,26 @@ void draw_target_zoom_b69c(void)
 		return;
 	if ((int16_t)EF_U8(group + GROUP_FLIGHTS) <= g_target_member_index)
 		return;
-	target = EF_U32(picked_flight(group) + FLIGHT_TARGET);
-	if (target == 0u)
+	if (picked_flight(group)->targets == 0u)
 		return;
+	target = EF_MISSION_TARGET(picked_flight(group), 0);
 
 	/* Turn the view with the target's heading. */
-	x = EF_S16(target + TARGET_OBJECT_X);
-	z = EF_S16(target + TARGET_OBJECT_Z);
-	heading = EF_U16(target + TARGET_HEADING);
+	x = target->x;
+	z = target->y;
+	heading = target->heading;
 	if (heading == 90u) {
 		angle = 0x3fff;
-		x = (int16_t)-EF_S16(target + TARGET_OBJECT_Z);
-		z = EF_S16(target + TARGET_OBJECT_X);
+		x = (int16_t)-target->y;
+		z = target->x;
 	} else if (heading == 180u) {
 		angle = 0x7fff;
 		x = (int16_t)-x;
 		z = (int16_t)-z;
 	} else if (heading == 270u) {
 		angle = (int16_t)0xc001;
-		x = EF_S16(target + TARGET_OBJECT_Z);
-		z = (int16_t)-EF_S16(target + TARGET_OBJECT_X);
+		x = target->y;
+		z = (int16_t)-target->x;
 	} else {
 		angle = 0;
 	}
@@ -546,7 +519,7 @@ void draw_target_zoom_b69c(void)
 		CAMERA_X = (uint32_t)(int32_t)x << 16;
 		CAMERA_Z = (uint32_t)(int32_t)z << 16;
 		g_scene_input_high.z = (uint16_t)z;
-		CAMERA_Y = (uint32_t)(EF_S16(target + TARGET_OBJECT_Y) - 0x15e) << 16;
+		CAMERA_Y = (uint32_t)(target->height - 0x15e) << 16;
 		set_view_angles(0u, (uint32_t)(int32_t)angle, 0xbffbu);
 		render_target();
 		cx = (int16_t)(cx + 0x8a);
@@ -556,7 +529,7 @@ void draw_target_zoom_b69c(void)
 		return;
 	}
 
-	rotate_offset_shift_c8d10((uint32_t)(int32_t)x, (uint32_t)(int32_t)EF_S16(target + TARGET_OBJECT_Y),
+	rotate_offset_shift_c8d10((uint32_t)(int32_t)x, (uint32_t)(int32_t)target->height,
 	                          (uint32_t)(int32_t)z, 0x6804u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), (uint32_t)-120);
 	set_view_angles(0u, (uint32_t)(int32_t)EF_S16(ZOOM_TURN), 0xe802u);
 	EF_U8(ZOOM_TURN + 1u) += 2u;

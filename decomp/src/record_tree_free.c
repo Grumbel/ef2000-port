@@ -167,25 +167,26 @@ void free_entry_array_b1700(ef_addr32 record)
 /* 0xb1740, 146 bytes. Free the sub-allocations of an object. */
 void free_object_b1740(ef_addr32 object)
 {
+    const ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(object);
     int16_t i;
-    if (EF_U32(object + 0x20u) != 0)
-        guest_fn_cc768(EF_U32(object + 0x20u));
-    if (EF_U32(object + 0x51u) != 0)
-        guest_fn_cc768(EF_U32(object + 0x51u));
-    if (EF_U32(object + 0x69u) != 0) {
-        for (i = 0; i < (int16_t)EF_U8(object + 1u); ++i) {
-            uint32_t block = EF_U32(EF_U32(object + 0x69u) + (uint32_t)(int32_t)i * 0x16u);
+    if (flight->waypoints != 0)
+        guest_fn_cc768(flight->waypoints);
+    if (flight->targets != 0)
+        guest_fn_cc768(flight->targets);
+    if (flight->pilots != 0) {
+        for (i = 0; i < (int16_t)flight->count; ++i) {
+            uint32_t block = EF_U32(flight->pilots + (uint32_t)(int32_t)i * 0x16u);
             if (block != 0)
                 guest_fn_cc768(block);
         }
-        guest_fn_cc768(EF_U32(object + 0x69u));
+        guest_fn_cc768(flight->pilots);
     }
-    if (EF_U32(object + 0x24u) != 0)
-        guest_fn_cc768(EF_U32(object + 0x24u));
-    if (EF_U32(object + 0x78u) != 0)
-        guest_fn_cc768(EF_U32(object + 0x78u));
-    if (g_frontend_connection_mode != 3 && EF_U32(object + 0x74u) != 0)
-        guest_fn_cc768(EF_U32(object + 0x74u));
+    if (flight->diversion != 0)
+        guest_fn_cc768(flight->diversion);
+    if (flight->unit_numbers != 0)
+        guest_fn_cc768(flight->unit_numbers);
+    if (g_frontend_connection_mode != 3 && flight->attack_route != 0)
+        guest_fn_cc768(flight->attack_route);
 }
 
 /* 0xb17d4, 61 bytes. Free a record with 0x7c-byte objects (count at +0x12, array at +0x13). */
@@ -195,7 +196,7 @@ void free_object_array_b17d4(ef_addr32 record)
     ef_addr32 array;
 
     for (i = 0; i < (int16_t)EF_U8(record + 0x12u); i++)
-        free_object_b1740(EF_U32(record + 0x13u) + (uint32_t)(int32_t)i * 0x7cu);
+        free_object_b1740(ef_guest_address(EF_MISSION_FLIGHT(record, i)));
     array = EF_U32(record + 0x13u);
     if (array != 0)
         guest_fn_cc768(array);

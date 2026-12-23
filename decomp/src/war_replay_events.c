@@ -114,7 +114,7 @@ static int16_t group_event_sprite(ef_addr32 group)
 {
     /* Positive-side groups classify their first listed unit. The other
      * sides classify the group byte directly. Both paths read the list. */
-    uint8_t first_unit = EF_U8(EF_U32(group + 0x13u));
+    uint8_t first_unit = EF_MISSION_FLIGHT(group, 0)->type;
     int side = classify_event_side(EF_U8(group + 0xbu), 0);
     uint8_t kind = side == SIDE_POSITIVE ? first_unit : EF_U8(group + 0xau);
 

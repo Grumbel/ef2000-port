@@ -64,9 +64,9 @@ void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listh
     for (i = 0; i < (int32_t)EF_U8(rec + 0x12u); i++) {
         ef_addr32 name = EF_U32(src + 0xdu);
         uint32_t copy = name != 0u ? alloc_checked_cc744(name) : 0u;
-        ef_addr32 slot = EF_U32(rec + 0x13u) + (uint32_t)((int32_t)i * 0x7c);
-        EF_U32(slot + 0x24u) = copy;
-        memcpy(ef_guest_memory_ptr(slot + 0x28u), ef_guest_memory_ptr(src + 0x11u), 18u);
+        ef_mission_flight *flight = EF_MISSION_FLIGHT(rec, i);
+        flight->diversion = copy;
+        memcpy(&flight->diversion_position, ef_guest_memory_ptr(src + 0x11u), sizeof flight->diversion_position);
     }
 }
 
@@ -179,52 +179,53 @@ void claim_idle_nodes_be208(uint32_t owner, uint32_t target, uint32_t value, ef_
 /* 0xbe480, 281 bytes. Build a 0x78-byte record DST from SRC1 (EDX), SRC2 (EBX) and SRC3 (ECX): copy header bytes and 18 bytes from SRC2+0x11, then fill the type-specific part (types 2/10 via 0xbdeec, 1 via 0xbe438, 11, 5/0, others) and finish with 0xbb324(DST+0x55, kind, DST[0]) (ret 4, s0 = extra argument). */
 void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32 src3, uint32_t s0)
 {
+	ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(dst);
 	uint32_t type, kind, i;
 	ef_addr32 t;
 
-	EF_U8(dst) = EF_U8(src1 + 8u);
-	EF_U8(dst + 1u) = EF_U8(src1 + 3u);
+	flight->type = EF_U8(src1 + 8u);
+	flight->count = EF_U8(src1 + 3u);
 	type = EF_U8(src1 + 9u);
-	EF_U8(dst + 3u) = 0u;
-	EF_U8(dst + 2u) = (uint8_t)type;
+	flight->status = 0u;
+	flight->role = (uint8_t)type;
 	for (i = 0; i < 18u; i++)
-		EF_U8(dst + 8u + i) = EF_U8(src2 + 0x11u + i);
-	type = EF_U8(dst + 2u);
-	EF_U32(dst + 0x69u) = 0u;
+		EF_U8(ef_guest_address(&flight->start) + i) = EF_U8(src2 + 0x11u + i);
+	type = flight->role;
+	flight->pilots = 0u;
 	if (type == 2u || type == 0xau) {
-		EF_U8(dst + 0x3au) = EF_U8(src3 + 0xbu);
-		EF_U32(dst + 0x3bu) = EF_U32(src3 + 0xcu);
+		flight->area_kind = EF_U8(src3 + 0xbu);
+		flight->area_name = EF_U32(src3 + 0xcu);
 		for (i = 0; i < 18u; i++)
-			EF_U8(dst + 0x3fu + i) = EF_U8(src3 + 0x16u + i);
+			EF_U8(ef_guest_address(&flight->area) + i) = EF_U8(src3 + 0x16u + i);
 		kind = fill_matches_bdeec(src3, dst, s0, (uint8_t)EF_U32(src3 + 0xcu));
 	} else if (type == 1u) {
-		EF_U8(dst + 0x3au) = EF_U8(src3 + 0xbu);
+		flight->area_kind = EF_U8(src3 + 0xbu);
 		for (i = 0; i < 18u; i++)
-			EF_U8(dst + 0x3fu + i) = EF_U8(src3 + 0x16u + i);
-		EF_U32(dst + 0x3bu) = EF_U32(src3 + 0xcu);
-		EF_U32(dst + 0x51u) = 0u;
-		EF_U32(dst + 0x74u) = 0u;
-		EF_U8(dst + 0x6du) = 2u;
+			EF_U8(ef_guest_address(&flight->area) + i) = EF_U8(src3 + 0x16u + i);
+		flight->area_name = EF_U32(src3 + 0xcu);
+		flight->targets = 0u;
+		flight->attack_route = 0u;
+		flight->target_family = 2u;
 		t = find_target_be438(EF_U32(src3 + 0x16u), EF_U32(src3 + 0x1au), s0);
-		EF_U16(dst + 0x6eu) = EF_U16(t + 0x10u);
-		EF_U16(dst + 0x70u) = 0u;
+		flight->target_mission = EF_S16(t + 0x10u);
+		flight->target_flight = 0u;
 		kind = 6u;
 	} else if (type == 0xbu) {
-		EF_U32(dst + 0x3bu) = 0u;
+		flight->area_name = 0u;
 		kind = 5u;
-		EF_U32(dst + 0x51u) = 0u;
+		flight->targets = 0u;
 	} else {
 		if (type == 5u || type == 0u) {
 			if (src3 != 0u)
-				EF_U32(dst + 0x3bu) = EF_U32(src3 + 0xcu);
+				flight->area_name = EF_U32(src3 + 0xcu);
 		} else {
-			EF_U32(dst + 0x3bu) = 0u;
+			flight->area_name = 0u;
 		}
-		EF_U32(dst + 0x51u) = 0u;
+		flight->targets = 0u;
 		kind = 4u;
-		EF_U32(dst + 0x74u) = 0u;
+		flight->attack_route = 0u;
 	}
-	init_event_record_bb324(dst + 0x55u, EF_U8(dst), kind);
+	init_event_record_bb324(ef_guest_address(flight->pylons), flight->type, kind);
 }
 
 /* 0xf8c98, 270 bytes. (ret 4) Walk the node list, claim each unclaimed matching node for the next index of the request and record the owner in its first free slot. */
@@ -379,7 +380,7 @@ void transfer_entry_weights_be77c(ef_addr32 object, ef_addr32 list)
         if (EF_U16(rec + 9u) == EF_U16(object + 0xeu)) {
             int16_t i = 0;
             while (i < (int16_t)EF_U8(object + 0x12u)) {
-                uint8_t w = EF_U8(EF_U32(object + 0x13u) + (uint32_t)(int32_t)i * 0x7cu + 1u);
+                uint8_t w = EF_MISSION_FLIGHT(object, i)->count;
                 EF_U16(rec + 0x23u) = (uint16_t)(EF_U16(rec + 0x23u) - w);
                 EF_U16(rec + 0x25u) = (uint16_t)(EF_U16(rec + 0x25u) + w);
                 i++;
@@ -397,7 +398,7 @@ uint32_t find_kind10_bd344(ef_addr32 ref, ef_addr32 list)
 
     for (p = EF_U32(list); p != 0; p = EF_U32(p + 4u)) {
         if (EF_U8(p + 0xau) == 0x10 && EF_U16(p + 0xeu) == EF_U16(ref + 9u) &&
-            EF_U16(EF_U32(p + 0x13u) + 0x1eu) == 0)
+            EF_MISSION_FLIGHT(p, 0)->last_waypoint == 0)
             return 1;
     }
     return 0;

@@ -57,9 +57,8 @@ void draw_group_icons_433fc(uint32_t a, ef_addr32 head)
 				flag = 1u;
 			}
 			if (flag != 0u) {
-				rec = EF_U32(node + 0x13u);
-				y = (int32_t)(int16_t)(0x190u - EF_U16(rec + 0xcu) - 10u);
-				x = (int32_t)(int16_t)(EF_U16(rec + 8u) - 10u);
+				y = (int32_t)(int16_t)(0x190u - (uint16_t)EF_MISSION_FLIGHT(node, 0)->start.y - 10u);
+				x = (int32_t)(int16_t)((uint16_t)EF_MISSION_FLIGHT(node, 0)->start.x - 10u);
 				guest_fn_ca620((int32_t)ebp, x, y, 0x14u, 0x14u, 0x280u);
 				if (g_map_marker_labels_shown != 0u && g_planner_mode == 0u)
 					guest_fn_440f4_x(EF_U8(node + 0xbu), x, y, 0x14u, 0x1au, 0x280u);
@@ -92,9 +91,9 @@ void draw_map_markers_4357c(uint32_t head, uint32_t list)
                 have = 1u;
             }
             if (have) {
-                uint32_t obj = EF_U32(EF_U32(node + 0x13u) + 0x20u);
-                int32_t x = (int16_t)(EF_U16(obj) - 10u);
-                int32_t y = (int16_t)(0x190u - EF_U16(obj + 4u) - 10u);
+                const ef_mission_waypoint *waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(node, 0), 0);
+                int32_t x = (int16_t)((uint16_t)waypoint->x - 10u);
+                int32_t y = (int16_t)(0x190u - (uint16_t)waypoint->y - 10u);
                 guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
                 if (g_map_marker_labels_shown != 0u)
                     guest_fn_440f4_x(idx, x, y, 0x14u, 0x1au, 0x280u);
@@ -128,9 +127,9 @@ void draw_map_markers_436dc(uint32_t head, uint32_t list)
                 have = 1u;
             }
             if (have) {
-                uint32_t obj = EF_U32(node + 0x13u);
-                int32_t x = (int16_t)(EF_U16(obj + 8u) - 10u);
-                int32_t y = (int16_t)(0x190u - EF_U16(obj + 0xcu) - 10u);
+                const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
+                int32_t x = (int16_t)((uint16_t)flight->start.x - 10u);
+                int32_t y = (int16_t)(0x190u - (uint16_t)flight->start.y - 10u);
                 guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
                 if (g_map_marker_labels_shown != 0u)
                     guest_fn_440f4_x(idx, x, y, 0x14u, 0x1au, 0x280u);

@@ -51,13 +51,13 @@ void seek_segment_49d2c(ef_addr32 list)
     }
     remaining = g_local_player;
     for (;;) {
-        int16_t step = EF_U8(EF_U32(node + 0x13u) + (uint32_t)g_player_mission_flight * 0x7cu + 1u);
+        int16_t step = EF_MISSION_FLIGHT(node, g_player_mission_flight)->count;
 
         if (step > remaining)
             break;
         remaining = (int16_t)(remaining - step);
         g_player_mission_flight = (uint8_t)(g_player_mission_flight + 1u);
-        while (EF_U8(EF_U32(node + 0x13u) + (uint32_t)g_player_mission_flight * 0x7cu) != 0) {
+        while (EF_MISSION_FLIGHT(node, g_player_mission_flight)->type != 0) {
             if (count > (int16_t)EF_U8(node + 0x12u))
                 ui_report_missing_record(0x001847d0u);
             g_player_mission_flight = (uint8_t)(g_player_mission_flight + 1u);
@@ -95,10 +95,10 @@ void locate_segment_4b0d0(ef_addr32 list)
     uint32_t group = 0;
 
     while (node != 0) {
-        ef_addr32 segment = EF_U32(node + 0x13u) + (uint32_t)((int32_t)(int16_t)index * 0x7c);
+        const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, (int16_t)index);
 
-        if (EF_U8(segment) == 0) {
-            int16_t size = EF_U8(segment + 1u);
+        if (flight->type == 0) {
+            int16_t size = flight->count;
 
             if ((int16_t)budget < size)
                 found = 1;

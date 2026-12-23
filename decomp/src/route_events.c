@@ -129,13 +129,13 @@ void spawn_selected_mission_events_ab74(void)
 
     route = EF_U32(mission + 0x13u);
     for (i = 0; i < EF_U8(mission + 0x12u); ++i) {
-        ef_addr32 member = route + (uint32_t)i * 124u;
-        uint8_t kind = EF_U8(member + 2u);
+        const ef_mission_flight *member = EF_MISSION_FLIGHT_AT(route) + i;
+        uint8_t kind = member->role;
         if (kind == 2u) {
             has_route = 1;
             if (g_briefing_target_window_open == 0u) {
-                g_route_target_x = EF_S16(member + 0x3fu);
-                g_route_target_y = EF_S16(member + 0x43u);
+                g_route_target_x = (int16_t)member->area.x;
+                g_route_target_y = (int16_t)member->area.y;
             }
             route_stage = 0;
             found_stage = 0;
@@ -146,7 +146,7 @@ void spawn_selected_mission_events_ab74(void)
             }
         } else if (kind == 11u) {
             has_alternate = 1;
-            alternate_mission = EF_S16(member + 0x6eu);
+            alternate_mission = member->target_mission;
         }
     }
 
@@ -170,7 +170,7 @@ void spawn_selected_mission_events_ab74(void)
         g_last_route_event = (uint16_t)spawn_event_record_befb8(
             EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
             EVENT_ROUTE_SPAWN, code & 0xffu, DEFAULT_ROUTE_SIDE, EVENT_ARG_3, EVENT_ARG_4,
-            S16ARG(count), S16ARG(EF_S16(route + 8u)), S16ARG(EF_S16(route + 12u)),
+            S16ARG(count), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.x), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.y),
             S16ARG(delay), S16ARG(g_last_route_event));
     }
 }

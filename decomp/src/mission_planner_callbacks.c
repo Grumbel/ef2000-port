@@ -995,8 +995,8 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 	EF_U8(g_mission_groups + (uint32_t)((int32_t)owner * 17)) = 1;
 	for (i = 0; i < EF_U8(record + 0x12u); ++i) {
 		ef_mission_flight *flight = EF_MISSION_FLIGHT(record, i);
-		int32_t x = (int32_t)(cell_position(flight->x, flight->offset_x, centre) << 8);
-		int32_t z = (int32_t)(cell_position(flight->y, flight->offset_y, centre) << 8);
+		int32_t x = (int32_t)(cell_position(flight->start.x, flight->start.offset_x, centre) << 8);
+		int32_t z = (int32_t)(cell_position(flight->start.y, flight->start.offset_y, centre) << 8);
 		int16_t slot, object;
 		uint8_t links;
 

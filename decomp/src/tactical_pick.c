@@ -34,7 +34,7 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 	ef_addr32 node;
 
 	for (node = EF_U32(list_head); node != 0; node = EF_U32(node + 4u)) {
-		ef_addr32 rec;
+		const ef_mission_flight *flight;
 		uint16_t x, y;
 		float radius;
 
@@ -44,9 +44,9 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 		    && (uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 0xbu), groups) == 0)
 			continue;
 		radius = (float)((double)EF_F32(PICK_RADIUS) / (double)EF_F32(MAP_ZOOM));
-		rec = EF_U32(node + 0x13u);
-		x = EF_U16(rec + 8u);
-		y = (uint16_t)(MAP_HEIGHT - EF_U16(rec + 0xcu));
+		flight = EF_MISSION_FLIGHT(node, 0);
+		x = (uint16_t)flight->start.x;
+		y = (uint16_t)(MAP_HEIGHT - (uint16_t)flight->start.y);
 		if (!near_cursor((float)x, radius, (float)(uint16_t)g_gui_cursor_x))
 			continue;
 		if (!near_cursor((float)y, radius, (float)(uint16_t)g_gui_cursor_y))
@@ -56,7 +56,7 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 		g_planner_map_changed = 1;
 		g_assignment_target_record = node;
 		g_picked_y = y;
-		g_picked_range = (uint32_t)((EF_S32(EF_U32(rec + 0x20u) + 0x55u) >> 16) * 100);
+		g_picked_range = (uint32_t)(EF_MISSION_WAYPOINT(flight, 3)->height * 100);
 		g_assignment_selected_record = 0;
 		g_planner_target_kind = g_target_ship_class;
 		advance_first_tactical_status();

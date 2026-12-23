@@ -94,7 +94,7 @@ static void draw_extent_markers_common(ef_addr32 head, ef_addr32 holder, uint32_
     for (node = EF_U32(holder); node != 0; node = EF_U32(node + 4u)) {
         uint8_t found = 0;
         ef_addr32 pos = 0;
-        ef_addr32 ext;
+        const ef_mission_flight *flight;
         int32_t x;
         int32_t y;
 
@@ -112,9 +112,9 @@ static void draw_extent_markers_common(ef_addr32 head, ef_addr32 holder, uint32_
         }
         if (found == 0)
             continue;
-        ext = EF_U32(node + 0x13u);
-        y = (int16_t)(0x190 - EF_S16(ext + 0xcu) - 0xa);
-        x = (int16_t)(EF_S16(ext + 8u) - 0xa);
+        flight = EF_MISSION_FLIGHT(node, 0);
+        y = (int16_t)(0x190 - (int16_t)flight->start.y - 0xa);
+        x = (int16_t)((int16_t)flight->start.x - 0xa);
         guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
         if (g_map_marker_labels_shown != 0)
             guest_fn_440f4_x(EF_U8(node + 0xbu), x, y, 0x14u, 0x1au, 0x280u);

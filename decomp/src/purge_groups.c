@@ -12,13 +12,6 @@
 #define GROUP_TYPE(g)         EF_U8((g) + 0x0au)
 #define GROUP_INDEX(g)        EF_U16((g) + 0x10u)
 #define GROUP_COUNT(g)        EF_U8((g) + 0x12u)
-#define GROUP_MEMBERS(g)      EF_U32((g) + 0x13u)
-
-#define MEMBER_SIZE           0x7cu
-#define MEMBER_STATE(m)       EF_U8((m) + 0x03u)
-#define MEMBER_DATA           0x08u   /* 18 bytes from the update record */
-#define MEMBER_DATA_SIZE      18u
-#define MEMBER_TAG(m)         EF_U16((m) + 0x1eu)
 
 /* Member update record, 27 bytes. */
 #define UPDATE_SIZE           0x1bu
@@ -29,6 +22,8 @@
 #define UPDATE_DATA           0x09u
 
 enum { UPDATE_REMOVE = 0, UPDATE_SET = 1, UPDATE_DESTROY = 2 };
+#define GROUP_MEMBERS(g)      EF_U32((g) + 0x13u)
+
 enum { MEMBER_LIVE = 0, MEMBER_REMOVED = 1, MEMBER_DESTROYED = 9 };
 
 #define GROUP_STATE_PLAIN     0
@@ -54,7 +49,7 @@ static int is_finished_group(ef_addr32 group, ef_addr32 list, uint32_t extra)
 }
 
 /* Apply the update records addressed to one member of a group. */
-static void apply_updates(ef_addr32 group, int32_t index, ef_addr32 member,
+static void apply_updates(ef_addr32 group, int32_t index, ef_mission_flight *member,
                           ef_addr32 updates, int32_t update_count)
 {
     ef_addr32 u = updates;
@@ -66,16 +61,16 @@ static void apply_updates(ef_addr32 group, int32_t index, ef_addr32 member,
             continue;
         switch (UPDATE_KIND(u)) {
         case UPDATE_REMOVE:
-            MEMBER_STATE(member) = MEMBER_REMOVED;
+            member->status = MEMBER_REMOVED;
             break;
         case UPDATE_SET:
-            MEMBER_STATE(member) = MEMBER_LIVE;
-            for (b = 0; b < MEMBER_DATA_SIZE; b++)
-                EF_U8(member + MEMBER_DATA + b) = EF_U8(u + UPDATE_DATA + b);
-            MEMBER_TAG(member) = UPDATE_TAG(u);
+            member->status = MEMBER_LIVE;
+            for (b = 0; b < sizeof member->start; b++)
+                ((uint8_t *)&member->start)[b] = EF_U8(u + UPDATE_DATA + b);
+            member->last_waypoint = (int16_t)UPDATE_TAG(u);
             break;
         case UPDATE_DESTROY:
-            MEMBER_STATE(member) = MEMBER_DESTROYED;
+            member->status = MEMBER_DESTROYED;
             break;
         }
     }
@@ -85,11 +80,12 @@ static void apply_updates(ef_addr32 group, int32_t index, ef_addr32 member,
 static void compact_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
 {
     uint32_t count = GROUP_COUNT(group);
-    uint32_t live = 0, j, b, size, dst;
-    ef_addr32 members, member, packed;
+    uint32_t live = 0, j, size;
+    ef_addr32 members, packed;
+    ef_mission_flight *member, *dst;
 
     for (j = 0; j < count; j++)
-        if (MEMBER_STATE(GROUP_MEMBERS(group) + j * MEMBER_SIZE) == MEMBER_LIVE)
+        if (EF_MISSION_FLIGHT(group, j)->status == MEMBER_LIVE)
             live++;
     if (live == 0) {
         remove_group(group, head, tail);
@@ -98,18 +94,16 @@ static void compact_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
     if (live >= count)
         return;
 
-    size = live * MEMBER_SIZE;
+    size = live * sizeof(ef_mission_flight);
     packed = guest_fn_cc6c0_z(size, STR_PURGE_ALLOC, size);
     fill_bytes_b3fb0(packed, 0, size);
-    dst = 0;
+    dst = EF_MISSION_FLIGHT_AT(packed);
     for (j = 0; j < GROUP_COUNT(group); j++) {
-        member = GROUP_MEMBERS(group) + j * MEMBER_SIZE;
-        if (MEMBER_STATE(member) == MEMBER_LIVE) {
-            for (b = 0; b < MEMBER_SIZE; b += 4)
-                EF_U32(packed + dst + b) = EF_U32(member + b);
-            dst += MEMBER_SIZE;
+        member = EF_MISSION_FLIGHT(group, j);
+        if (member->status == MEMBER_LIVE) {
+            *dst++ = *member;
         } else {
-            free_object_b1740(member);
+            free_object_b1740(ef_guest_address(member));
         }
     }
     members = GROUP_MEMBERS(group);
@@ -141,7 +135,7 @@ void purge_groups_cb9f4(ef_addr32 head, ef_addr32 tail, ef_addr32 list, uint32_t
             continue;
         }
         for (j = 0; j < (int32_t)GROUP_COUNT(group); j++)
-            apply_updates(group, j, GROUP_MEMBERS(group) + (uint32_t)j * MEMBER_SIZE,
+            apply_updates(group, j, EF_MISSION_FLIGHT(group, j),
                           updates, update_count);
     }
 

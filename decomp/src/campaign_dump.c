@@ -14,9 +14,8 @@ void dump_selected_group_a3dc(void)
     uint32_t stream = open_stream(0x00180660u, 0x0018065cu);
     uint16_t found = 0u;
     ef_addr32 node;
-    ef_addr32 rec;
+    const ef_mission_flight *picked;
     const ef_mission_waypoint *waypoint;
-    ef_addr32 name;
     int16_t i;
 
     if (stream == 0u)
@@ -25,20 +24,19 @@ void dump_selected_group_a3dc(void)
     if (node == 0u)
         return;
     guest_fn_bc400(stream, 0x0018066cu, (int32_t)(int16_t)(uint16_t)g_player_mission_group + 1);
-    rec = EF_U32(node + 0x13u) + (uint32_t)((int32_t)member * 124);
-    waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(rec), 0);
+    picked = EF_MISSION_FLIGHT(node, member);
+    waypoint = EF_MISSION_WAYPOINT(picked, 0);
     guest_fn_bc400(stream, 0x00180690u, (int32_t)waypoint->hour, (int32_t)waypoint->minute,
                    (int32_t)waypoint->second);
     guest_fn_bc400(stream, 0x001806acu, EF_U32(0x00132ee4u + (uint32_t)EF_U8(node + 0xau) * 4u));
     guest_fn_bc400(stream, 0x001806b8u, (uint32_t)g_player_mission_flight + 1u);
-    rec = EF_U32(node + 0x13u) + (uint32_t)((int32_t)member * 124);
-    name = EF_U32(rec + 0x51u);
-    if (name != 0u)
-        guest_fn_bc400(stream, 0x001806c4u, EF_U32(0x0013315cu + (uint32_t)EF_U8(name) * 4u));
+    picked = EF_MISSION_FLIGHT(node, member);
+    if (picked->targets != 0u)
+        guest_fn_bc400(stream, 0x001806c4u, EF_U32(0x0013315cu + (uint32_t)EF_MISSION_TARGET(picked, 0)->kind * 4u));
     else
         guest_fn_bc400(stream, 0x001806d0u);
     guest_fn_bc400(stream, 0x001806f8u,
-                   (uint32_t)EF_U8(EF_U32(node + 0x13u) + (uint32_t)((int32_t)member * 124) + 1u));
+                   (uint32_t)EF_MISSION_FLIGHT(node, member)->count);
     for (i = 0;; i++) {
         const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, member);
 
@@ -214,16 +212,16 @@ void dump_area_list_b31f0(ef_addr32 list_holder, uint32_t handle)
 
     for (node = EF_U32(list_holder); node != 0; node = EF_U32(node + 4u)) {
         if (EF_U8(node + 0xau) == 0x14
-            && (uint16_t)pair_matches_cc81c(EF_U8(node + 9u), EF_U8(EF_U32(node + 0x13u))) != 0)
+            && (uint16_t)pair_matches_cc81c(EF_U8(node + 9u), EF_MISSION_FLIGHT(node, 0)->type) != 0)
             count++;
     }
     print_to_handle_b1bb0(handle, 0x0018e5b0u, (int32_t)count);
     for (node = EF_U32(list_holder); node != 0; node = EF_U32(node + 4u)) {
         if (EF_U8(node + 0xau) == 0x14
-            && (uint16_t)pair_matches_cc81c(EF_U8(node + 9u), EF_U8(EF_U32(node + 0x13u))) != 0) {
-            ef_addr32 ext = EF_U32(EF_U32(node + 0x13u) + 0x20u);
-            int32_t x = EF_S32(ext);
-            int32_t y = EF_S32(ext + 4u);
+            && (uint16_t)pair_matches_cc81c(EF_U8(node + 9u), EF_MISSION_FLIGHT(node, 0)->type) != 0) {
+            const ef_mission_waypoint *centre = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(node, 0), 0);
+            int32_t x = (int32_t)centre->x;
+            int32_t y = (int32_t)centre->y;
             print_to_handle_b1bb0(handle, 0x0018e5bcu, clamp_screen_b31f0(x - 0xc), clamp_screen_b31f0(y + 0xc),
                                   clamp_screen_b31f0(x + 0xc), clamp_screen_b31f0(y - 0xc));
         }

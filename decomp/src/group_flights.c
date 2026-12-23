@@ -11,35 +11,8 @@
 #define GROUP_TAG 0x0eu              /* byte */
 #define GROUP_MISSION 0x10u          /* word, mission number */
 #define GROUP_FLIGHT_COUNT 0x12u     /* byte */
-#define GROUP_FLIGHTS 0x13u          /* dword, FLIGHT_SIZE records */
+#define GROUP_FLIGHTS 0x13u          /* dword, array of ef_mission_flight */
 
-/* Flight record. */
-#define FLIGHT_SIZE 0x7cu
-#define FLIGHT_KIND 0x00u            /* byte */
-#define FLIGHT_AIRCRAFT 0x01u        /* byte, aircraft count */
-#define FLIGHT_ROLE 0x02u            /* byte */
-#define FLIGHT_GRID_X 0x0cu          /* word */
-#define FLIGHT_GRID_Y 0x08u          /* word */
-#define FLIGHT_GRID_Z 0x10u          /* word, or dword feet in mode 3 */
-#define FLIGHT_FINE_Y 0x14u          /* word */
-#define FLIGHT_FINE_X 0x16u          /* word */
-#define FLIGHT_FINE_Z 0x18u          /* word */
-#define FLIGHT_WAYPOINT_COUNT 0x1cu  /* word, byte for 0x2ab54 */
-#define FLIGHT_EXTRA_UNITS 0x1eu     /* word */
-#define FLIGHT_WAYPOINTS 0x20u       /* dword, WAYPOINT_SIZE records */
-#define FLIGHT_START_ID 0x3fu        /* word */
-#define FLIGHT_START_KIND 0x43u      /* word */
-#define FLIGHT_ALTITUDE 0x4fu        /* word */
-#define FLIGHT_TARGET 0x51u          /* dword, TARGET_SIZE records */
-#define FLIGHT_LOADOUT 0x55u         /* 20 bytes */
-#define FLIGHT_PARAM_A 0x69u         /* dword */
-#define FLIGHT_PARAM_B 0x6eu         /* word */
-#define FLIGHT_PARAM_C 0x70u         /* word */
-#define FLIGHT_PARTNER 0x74u         /* dword */
-#define FLIGHT_PARAM_D 0x78u         /* dword */
-
-#define WAYPOINT_SIZE 0x19u
-#define TARGET_SIZE 0x15u
 #define TARGET_ENTRY_SIZE 6u
 #define TARGET_ENTRIES 0x18u         /* in the allocated target block */
 
@@ -112,42 +85,44 @@ static uint8_t loadout_class(uint8_t raw)
 static uint8_t waypoint_class(uint8_t action)
 {
 	switch (action) {
-	case 2: return 6;
-	case 3: return 4;
-	case 5: return 7;
-	case 6: return 2;
-	case 7: return 3;
-	case 8: return 5;
-	case 11: return 8;
-	case 13: return 0xff;
+	case EF_ACTION_LANDING: return 6;
+	case EF_ACTION_INGRESS: return 4;
+	case EF_ACTION_REFUEL: return 7;
+	case EF_ACTION_PATROL: return 2;
+	case EF_ACTION_PATROL_LOOP: return 3;
+	case EF_ACTION_STRIKE_TARGET: return 5;
+	case EF_ACTION_LOAD: return 8;
+	case EF_ACTION_STANDBY: return 0xff;
 	default: return 1;
 	}
 }
 
 /* World position of a flight: grid cell plus fine offset, with the height
    negated (mode 3 stores the height in feet). */
-static void flight_position(ef_addr32 flight, double pos[3])
+static void flight_position(const ef_mission_flight *flight, double pos[3])
 {
 	double fine;
 
-	fine = (double)EF_S16(flight + FLIGHT_FINE_X) * FINE_TO_METRES;
-	pos[0] = word_to_scaled_b4230(EF_S16(flight + FLIGHT_GRID_X)) + fine;
-	fine = (double)EF_S16(flight + FLIGHT_FINE_Y) * FINE_TO_METRES;
-	pos[1] = word_to_scaled_b4230(EF_S16(flight + FLIGHT_GRID_Y)) + fine;
+	fine = (double)flight->start.offset_y * FINE_TO_METRES;
+	pos[0] = word_to_scaled_b4230((int16_t)flight->start.y) + fine;
+	fine = (double)flight->start.offset_x * FINE_TO_METRES;
+	pos[1] = word_to_scaled_b4230((int16_t)flight->start.x) + fine;
 	if (g_frontend_connection_mode == 3)
-		pos[2] = (double)(int32_t)EF_U32(flight + FLIGHT_GRID_Z) * FEET_TO_METRES_DOWN;
+		pos[2] = (double)(int32_t)flight->start.height * FEET_TO_METRES_DOWN;
 	else {
-		fine = (double)EF_S16(flight + FLIGHT_FINE_Z) * FINE_TO_METRES;
-		pos[2] = -(word_to_scaled_b4230(EF_S16(flight + FLIGHT_GRID_Z)) + fine);
+		fine = (double)flight->start.offset_height * FINE_TO_METRES;
+		pos[2] = -(word_to_scaled_b4230((int16_t)flight->start.height) + fine);
 	}
 }
 
 /* Allocate the flight's target block and copy the target points into it:
    the first target for every network player slot, else one target per
    aircraft. */
-static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index, ef_addr32 flight)
+static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index)
 {
-	ef_addr32 block, target, entry;
+	const ef_mission_flight *flight;
+	const ef_mission_target *target;
+	ef_addr32 block, entry;
 	uint8_t i;
 
 	++g_target_allocations;
@@ -157,20 +132,20 @@ static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index, ef_addr32 
 			index, TARGET_BLOCK_SIZE, g_target_allocations);
 	if (EF_U32(group + GROUP_FLIGHTS) == 0)
 		guest_callptr3_x(g_gui_error_hook, 0x184938u, (uint32_t)(int32_t)EF_S16(group + GROUP_MISSION), index);
-	flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
-	EF_U16(block) = EF_U16(flight + FLIGHT_START_KIND);
+	flight = EF_MISSION_FLIGHT(group, index);
+	EF_U16(block) = (uint16_t)flight->area.y;
 	EF_U32(block + 0xb5u) = 0x544486e0u;  /* 1.5707963268 */
 	EF_U32(block + 0xb9u) = 0x3ff921fbu;
-	EF_U16(block + 2u) = EF_U16(flight + FLIGHT_START_ID);
+	EF_U16(block + 2u) = (uint16_t)flight->area.x;
 	EF_U8(block + 0xb4u) = 0xc;
-	for (i = 0; i < EF_U8(flight + FLIGHT_AIRCRAFT); ++i) {
+	for (i = 0; i < flight->count; ++i) {
 		entry = block + (uint32_t)i * TARGET_ENTRY_SIZE + TARGET_ENTRIES;
-		target = EF_U32(flight + FLIGHT_TARGET);
+		target = EF_MISSION_TARGET(flight, 0);
 		if (!(g_network_game != 0 && i < g_network_player_count && g_frontend_connection_mode != 3))
-			target += (uint32_t)i * TARGET_SIZE;
-		EF_U16(entry) = EF_U16(target + 9u);
-		EF_U16(entry + 2u) = EF_U16(target + 7u);
-		EF_U16(entry + 4u) = (uint16_t)(-(int32_t)EF_U16(flight + FLIGHT_ALTITUDE) - EF_U16(target + 0xbu));
+			target += i;
+		EF_U16(entry) = (uint16_t)target->y;
+		EF_U16(entry + 2u) = (uint16_t)target->x;
+		EF_U16(entry + 4u) = (uint16_t)(-(int32_t)(uint16_t)flight->area.offset_height - (uint16_t)target->height);
 	}
 	return block;
 }
@@ -192,7 +167,9 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 	uint8_t loadout[20];
 	uint16_t words[4];
 	uint32_t position[2];
-	ef_addr32 flight, waypoint, block;
+	const ef_mission_flight *flight;
+	const ef_mission_waypoint *waypoint;
+	ef_addr32 block;
 	int16_t unit;
 	int32_t height;
 	uint8_t side_kind, side_class, mission_class = 0, waypoint_kind = 0;
@@ -211,8 +188,8 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		side_class = group_side_class(side_kind);
 
 	for (index = 0; index < EF_U8(group + GROUP_FLIGHT_COUNT); ++index) {
-		flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
-		switch (EF_U8(flight + FLIGHT_ROLE)) {
+		flight = EF_MISSION_FLIGHT(group, index);
+		switch (flight->role) {
 		case 0:
 			mission_class = 2;
 			break;
@@ -233,53 +210,52 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		}
 
 		block = 0;
-		if (EF_U32(flight + FLIGHT_TARGET) != 0)
-			block = flight_alloc_targets(group, index, flight);
-		flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
-		flight_kind = EF_U8(flight + FLIGHT_KIND);
+		if (flight->targets != 0)
+			block = flight_alloc_targets(group, index);
+		flight = EF_MISSION_FLIGHT(group, index);
+		flight_kind = flight->type;
 		for (i = 0; i < 20; ++i) {
-			loadout[i] = loadout_class(EF_U8(flight + FLIGHT_LOADOUT + i));
+			loadout[i] = loadout_class(flight->pylons[i]);
 			loadout[19] = 1;
 		}
-		start_kind = EF_U16(flight + FLIGHT_EXTRA_UNITS) == 0 ? 0xc : 1;
+		start_kind = flight->last_waypoint == 0 ? 0xc : 1;
 		flight_position(flight, pos);
 
-		unit = (int16_t)create_unit_2ab54(EF_U8(flight + FLIGHT_AIRCRAFT), side_class, side_kind, flight_kind,
+		unit = (int16_t)create_unit_2ab54(flight->count, side_class, side_kind, flight_kind,
 			start_kind, EF_U8(group + GROUP_TAG), mission_class, ef_guest_address(loadout), index, block,
-			ef_guest_address(pos), (uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_B),
-			(uint32_t)(int32_t)EF_S16(flight + FLIGHT_PARAM_C), EF_U8(flight + FLIGHT_WAYPOINT_COUNT),
-			EF_U8(group + GROUP_SIDE_KIND), EF_U32(flight + FLIGHT_PARAM_A), EF_U32(flight + FLIGHT_PARAM_D));
+			ef_guest_address(pos), (uint32_t)(int32_t)flight->target_mission,
+			(uint32_t)(int32_t)flight->target_flight, (uint8_t)flight->waypoint_count,
+			EF_U8(group + GROUP_SIDE_KIND), flight->pilots, flight->unit_numbers);
 		if (EF_U16(group + GROUP_MISSION) == (uint16_t)g_player_mission_group && index == g_player_mission_flight)
 			name_formation_units_8fcec(unit);
 		claim_slot_82168(unit, EF_S16(group + GROUP_MISSION), 0);
 		EF_FLIGHT_GROUP(unit)->keep_schedule = 0;
 		if (unit != NO_UNIT) {
-			for (i = 0; (int16_t)i < EF_S16(flight + FLIGHT_WAYPOINT_COUNT); ++i) {
-				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
-				waypoint = EF_U32(flight + FLIGHT_WAYPOINTS) + (uint32_t)i * WAYPOINT_SIZE;
-				words[0] = EF_U16(waypoint + 0x10u);
-				words[1] = EF_U16(waypoint + 0x12u);
-				words[2] = EF_U16(waypoint + 0x14u);
+			for (i = 0; (int16_t)i < flight->waypoint_count; ++i) {
+				flight = EF_MISSION_FLIGHT(group, index);
+				waypoint = EF_MISSION_WAYPOINT(flight, i);
+				words[0] = (uint16_t)waypoint->hour;
+				words[1] = (uint16_t)waypoint->minute;
+				words[2] = (uint16_t)waypoint->second;
 				words[3] = 0;
-				position[0] = (EF_U32(waypoint + 4u) << 11) + (int32_t)EF_S16(waypoint + 0xau);
-				position[1] = (int32_t)EF_S16(waypoint + 8u) + (EF_U32(waypoint) << 11);
-				height = (int32_t)truncate_9d72c((double)EF_S16(waypoint + 0xcu) * FEET_TO_METRES_DOWN);
-				v = waypoint_class(EF_U8(waypoint + 0x18u));
+				position[0] = (waypoint->y << 11) + (int32_t)waypoint->offset_y;
+				position[1] = (int32_t)waypoint->offset_x + (waypoint->x << 11);
+				height = (int32_t)truncate_9d72c((double)waypoint->height * FEET_TO_METRES_DOWN);
+				v = waypoint_class(waypoint->action);
 				if (v != 0xff)
 					waypoint_kind = v;
 				height_double = (double)height;
 				fill_unit_entry_84ff0(unit, ef_guest_address(position),
 					((uint32_t *)&height_double)[0], ((uint32_t *)&height_double)[1], i, waypoint_kind,
 					ef_guest_address(words));
-				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
+				flight = EF_MISSION_FLIGHT(group, index);
 			}
 		}
 		EF_FLIGHT_GROUP(unit)->waypoint = 0;
-		flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
-		if (EF_U32(flight + FLIGHT_PARTNER) != 0)
+		flight = EF_MISSION_FLIGHT(group, index);
+		if (flight->attack_route != 0)
 			build_flight_route_4ae5c(group, return_false_4b188(), index);
-		for (i = 0; (int16_t)i < EF_S16(EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE
-		     + FLIGHT_EXTRA_UNITS); ++i)
+		for (i = 0; (int16_t)i < EF_MISSION_FLIGHT(group, index)->last_waypoint; ++i)
 			guest_fn_8516c_x(unit);
 		if (g_flight_world_active != 0)
 			place_group_members_2e184(unit);

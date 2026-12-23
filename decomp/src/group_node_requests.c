@@ -279,9 +279,9 @@ uint16_t process_group_nodes_c0624(uint16_t value, uint8_t type, uint8_t group, 
     while (node != 0u) {
         if ((uint16_t)group_flag_negative_cc1ac(group, EF_U8(node + 0xbu), head) != 0u &&
             EF_U8(node + 0xau) == type) {
-            ef_addr32 p13 = EF_U32(node + 0x13u);
-            int32_t a = (int32_t)EF_U32(p13 + 8u);
-            int32_t b = (int32_t)EF_U32(p13 + 0xcu);
+            const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
+            int32_t a = (int32_t)flight->start.x;
+            int32_t b = (int32_t)flight->start.y;
 
             if (a > 0xf && a < 0x181 && b > 0xf && b < 0x181) {
                 int16_t count = 0;

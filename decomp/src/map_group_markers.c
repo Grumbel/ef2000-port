@@ -42,9 +42,9 @@ void draw_group_markers4_43b14(ef_addr32 head, ef_addr32 list)
                 found = 1;
             }
             if (found != 0) {
-                ef_addr32 p20 = EF_U32(EF_U32(node + 0x13u) + 0x20u);
-                uint16_t cx = EF_U16(p20 + 0x1du);
-                uint16_t bx = EF_U16(p20 + 0x19u);
+                const ef_mission_waypoint *waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(node, 0), 1);
+                uint16_t cx = (uint16_t)waypoint->y;
+                uint16_t bx = (uint16_t)waypoint->x;
                 int32_t y = (int16_t)(uint16_t)(0x190u - cx - 0xau);
                 int32_t x = (int16_t)(uint16_t)(bx - 0xau);
 
@@ -91,9 +91,9 @@ void draw_group_markers_43df4(ef_addr32 head, ef_addr32 list)
                 found = 1;
             }
             if (found != 0) {
-                ef_addr32 p13 = EF_U32(node + 0x13u);
-                uint16_t dx = EF_U16(p13 + 8u);
-                uint16_t cx = EF_U16(p13 + 0xcu);
+                const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
+                uint16_t dx = (uint16_t)flight->start.x;
+                uint16_t cx = (uint16_t)flight->start.y;
                 int32_t x = (int16_t)(uint16_t)(dx - 0xau);
                 int32_t y = (int16_t)(uint16_t)(0x190u - cx - 0xau);
 
@@ -142,9 +142,9 @@ void draw_group_markers2_43f48(ef_addr32 head, ef_addr32 list)
                 found = 1;
             }
             if (found != 0) {
-                ef_addr32 p20 = EF_U32(EF_U32(node + 0x13u) + 0x20u);
-                uint16_t cx = EF_U16(p20 + 0x1du);
-                uint16_t bx = EF_U16(p20 + 0x19u);
+                const ef_mission_waypoint *waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(node, 0), 1);
+                uint16_t cx = (uint16_t)waypoint->y;
+                uint16_t bx = (uint16_t)waypoint->x;
                 int32_t y = (int16_t)(uint16_t)(0x190u - cx - 0xau);
                 int32_t x = (int16_t)(uint16_t)(bx - 0xau);
 

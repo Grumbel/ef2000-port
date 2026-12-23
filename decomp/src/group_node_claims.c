@@ -20,22 +20,22 @@ void collect_group_nodes_be7e4(ef_addr32 ctx, ef_addr32 headPtr, uint32_t value,
     int16_t j;
 
     for (j = 0; (int16_t)EF_U8(ctx + 0x12u) > j; j++) {
-        ef_addr32 group = EF_U32(ctx + 0x13u) + (uint32_t)((int32_t)j * 0x7c);
-        uint32_t m = EF_U8(group + 1u);
+        ef_mission_flight *group = EF_MISSION_FLIGHT(ctx, j);
+        uint32_t m = group->count;
         ef_addr32 node, table, ids;
         int16_t k = 0;
 
         node = 0u;
         node = EF_U32(headPtr);
-        EF_U32(group + 0x69u) = guest_fn_cc6c0_z(m * 0x16u, 0x0018ecbcu, m);
-        EF_U32(group + 0x78u) = guest_fn_cc6c0_z(m * 2u, 0x0018ecf0u, m);
+        group->pilots = guest_fn_cc6c0_z(m * 0x16u, 0x0018ecbcu, m);
+        group->unit_numbers = guest_fn_cc6c0_z(m * 2u, 0x0018ecf0u, m);
         if (node == 0u)
             continue;
         while (1) {
             ef_addr32 owner, src, slot;
             uint16_t match = 0u;
 
-            if ((int16_t)EF_U8(group + 1u) <= k)
+            if ((int16_t)group->count <= k)
                 break;
             if (EF_U8(node + 0xbu) == 0u) {
                 owner = EF_U32(node + 0x4du);
@@ -65,7 +65,7 @@ void collect_group_nodes_be7e4(ef_addr32 ctx, ef_addr32 headPtr, uint32_t value,
                 owner = EF_U32(node + 0x4du);
                 EF_U8(owner + 9u) = (uint8_t)(EF_U8(owner + 9u) + 1u);
                 copy = alloc_checked_cc744(EF_U32(EF_U32(node + 0x4du)));
-                table = EF_U32(group + 0x69u);
+                table = group->pilots;
                 slot = table + (uint32_t)((int32_t)k * 0x16);
                 EF_U32(slot) = copy;
                 src = EF_U32(node + 0x4du);
@@ -81,7 +81,7 @@ void collect_group_nodes_be7e4(ef_addr32 ctx, ef_addr32 headPtr, uint32_t value,
                 EF_U16(slot + 0x10u) = EF_U16(src + 0x10u);
                 EF_U16(slot + 0x12u) = EF_U16(src + 0x12u);
                 EF_U16(slot + 0x14u) = EF_U16(src + 0x14u);
-                ids = EF_U32(group + 0x78u);
+                ids = group->unit_numbers;
                 EF_U16(ids + (uint32_t)((int32_t)k * 2)) = EF_U16(node + 0x13u);
                 k++;
             }
@@ -95,13 +95,14 @@ void collect_group_nodes_be7e4(ef_addr32 ctx, ef_addr32 headPtr, uint32_t value,
 /* 0xc193c, 591 bytes. Walk the node list whose head pointer is at LISTHEAD and collect up to COLLECTION[1] unclaimed nodes whose keys at +0x3b/+0x3f equal KEYA/KEYB: allocate a word table (COLLECTION+0x78) and 22-byte record table (COLLECTION+0x69), claim each match (+9 = 1, +0x17 incremented, owner block +9 incremented), copy its owner block fields into the record and store its +0x13 id in the table. Returns the number of nodes collected. */
 int32_t collect_list_entries_c193c(ef_addr32 collection, ef_addr32 listHead, uint32_t keyA, uint32_t keyB)
 {
-    uint32_t n = EF_U8(collection + 1u);
+    ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(collection);
+    uint32_t n = flight->count;
     ef_addr32 node;
     int32_t count;
 
     node = EF_U32(listHead);
-    EF_U32(collection + 0x78u) = guest_fn_cc6c0_x(n * 2u, 0x0018ed98u);
-    EF_U32(collection + 0x69u) = guest_fn_cc6c0_x(n * 22u, 0x0018ed98u);
+    flight->unit_numbers = guest_fn_cc6c0_x(n * 2u, 0x0018ed98u);
+    flight->pilots = guest_fn_cc6c0_x(n * 22u, 0x0018ed98u);
     count = 0;
     while (node != 0u) {
         if ((int16_t)count >= (int16_t)n)
@@ -112,7 +113,7 @@ int32_t collect_list_entries_c193c(ef_addr32 collection, ef_addr32 listHead, uin
             EF_U16(node + 9u) = 1u;
             if (flag == 0u && keyA == EF_U32(node + 0x3bu) && keyB == EF_U32(node + 0x3fu)) {
                 int32_t index = (int16_t)count;
-                ef_addr32 idTable = EF_U32(collection + 0x78u);
+                ef_addr32 idTable = flight->unit_numbers;
                 ef_addr32 rec;
                 ef_addr32 src;
 
@@ -122,7 +123,7 @@ int32_t collect_list_entries_c193c(ef_addr32 collection, ef_addr32 listHead, uin
                 {
                     uint32_t block = alloc_checked_cc744(EF_U32(EF_U32(node + 0x4du)));
 
-                    rec = EF_U32(collection + 0x69u) + (uint32_t)index * 0x16u;
+                    rec = flight->pilots + (uint32_t)index * 0x16u;
                     EF_U32(rec) = block;
                 }
                 src = EF_U32(node + 0x4du);
@@ -139,7 +140,7 @@ int32_t collect_list_entries_c193c(ef_addr32 collection, ef_addr32 listHead, uin
                 EF_U16(rec + 0x12u) = EF_U16(src + 0x12u);
                 EF_U16(rec + 0x14u) = EF_U16(src + 0x14u);
                 count++;
-                EF_U16(EF_U32(collection + 0x78u) + (uint32_t)index * 2u) = EF_U16(node + 0x13u);
+                EF_U16(flight->unit_numbers + (uint32_t)index * 2u) = EF_U16(node + 0x13u);
             }
         }
         node = EF_U32(node + 4u);
@@ -156,7 +157,8 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
                                    ef_addr32 owner, uint32_t missions, ef_addr32 missions_tail,
                                    uint32_t units, uint32_t arg4)
 {
-    ef_addr32 table, node, req, grp, detail;
+    ef_addr32 table, node, req, detail;
+    ef_mission_flight *flight;
     ef_mission_waypoint *waypoint;
     int16_t n = 0;
     int16_t i;
@@ -189,37 +191,37 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
     EF_U16(req + 0x19u) = 0u;
     EF_U8(req + 0xbu) = EF_U8(owner + 9u);
     EF_U16(req + 0x10u) = (uint16_t)a;
-    grp = guest_fn_cc6c0_z(0x7cu, 0x0018f4c0u, 0x7cu);
-    EF_U32(req + 0x13u) = grp;
-    EF_U8(grp) = b;
-    EF_U8(grp + 1u) = count;
-    EF_U8(grp + 2u) = 3u;
-    EF_U8(grp + 3u) = 0u;
-    EF_U32(grp + 8u) = EF_U32(owner + 0x16u);
-    EF_U32(grp + 0xcu) = EF_U32(owner + 0x1au);
-    EF_U32(grp + 0x10u) = EF_U32(owner + 0x1eu);
-    EF_U16(grp + 0x14u) = EF_U16(key + 0xcu);
-    EF_U16(grp + 0x16u) = EF_U16(key + 0xeu);
-    EF_U16(grp + 0x18u) = EF_U16(key + 0x10u);
-    EF_U8(grp + 0x3au) = 0xffu;
-    EF_U32(grp + 0x3bu) = 0u;
-    fill_bytes_b3fb0(grp + 0x3fu, 0u, 0x12u);
-    EF_U32(grp + 0x69u) = 0u;
-    EF_U32(grp + 0x51u) = 0u;
-    fill_bytes_b3fb0(grp + 0x55u, 0u, 0x14u);
-    EF_U32(grp + 0x74u) = 0u;
-    EF_U8(grp + 0x6du) = 0xffu;
-    EF_U16(grp + 0x6eu) = 0xffffu;
-    EF_U16(grp + 0x70u) = 0xffffu;
-    EF_U16(grp + 0x72u) = 1u;
-    EF_U32(EF_U32(req + 0x13u) + 0x78u) = guest_fn_cc6c0_z((uint32_t)count * 2u, 0x0018f4f8u, 2u);
+    EF_U32(req + 0x13u) = guest_fn_cc6c0_z(0x7cu, 0x0018f4c0u, 0x7cu);
+    flight = EF_MISSION_FLIGHT(req, 0);
+    flight->type = b;
+    flight->count = count;
+    flight->role = 3u;
+    flight->status = 0u;
+    flight->start.x = EF_U32(owner + 0x16u);
+    flight->start.y = EF_U32(owner + 0x1au);
+    flight->start.height = EF_U32(owner + 0x1eu);
+    flight->start.offset_x = EF_S16(key + 0xcu);
+    flight->start.offset_y = EF_S16(key + 0xeu);
+    flight->start.offset_height = EF_S16(key + 0x10u);
+    flight->area_kind = 0xffu;
+    flight->area_name = 0u;
+    fill_bytes_b3fb0(ef_guest_address(&flight->area), 0u, sizeof flight->area);
+    flight->pilots = 0u;
+    flight->targets = 0u;
+    fill_bytes_b3fb0(ef_guest_address(flight->pylons), 0u, sizeof flight->pylons);
+    flight->attack_route = 0u;
+    flight->target_family = 0xffu;
+    flight->target_mission = -1;
+    flight->target_flight = -1;
+    flight->reserved_72 = 1u;
+    EF_MISSION_FLIGHT(req, 0)->unit_numbers = guest_fn_cc6c0_z((uint32_t)count * 2u, 0x0018f4f8u, 2u);
     for (i = 0; i < (int16_t)count; i++)
-        EF_U16(EF_U32(EF_U32(req + 0x13u) + 0x78u) + (uint32_t)((int32_t)i * 2)) =
+        EF_U16(EF_MISSION_FLIGHT(req, 0)->unit_numbers + (uint32_t)((int32_t)i * 2)) =
             EF_U16(table + (uint32_t)((int32_t)i * 2));
-    grp = EF_U32(req + 0x13u);
-    EF_MISSION_FLIGHT_AT(grp)->reserved_1a = 0;
-    EF_MISSION_FLIGHT_AT(grp)->waypoint_count = 1;
-    EF_MISSION_FLIGHT_AT(grp)->last_waypoint = 0;
+    flight = EF_MISSION_FLIGHT(req, 0);
+    flight->speed = 0;
+    flight->waypoint_count = 1;
+    flight->last_waypoint = 0;
     detail = guest_fn_cc6c0_z(0x19u, 0x0018f52cu, 0x19u);
     EF_MISSION_FLIGHT(req, 0)->waypoints = detail;
     waypoint = ef_guest_memory_ptr(detail);

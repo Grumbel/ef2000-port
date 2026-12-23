@@ -178,7 +178,7 @@ void gpwRedrawTargetWindow(ef_addr32 name)
     }
     if (node == 0u)
         return;
-    if (EF_U32(EF_U32(node + 0x13u) + 0x51u + (uint32_t)((int32_t)g_target_member_index * 124)) == 0u)
+    if (EF_MISSION_FLIGHT(node, g_target_member_index)->targets == 0u)
         return;
     dialog = find_named_or_abort_a46cc(0x001805f0u);           /* "targetwin" */
     activate_widget_a4cb4(EF_U8(dialog + 0x10u));
@@ -429,9 +429,6 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
     ui_emit_selected_message();
 }
 
-/* Size of a group member record (group record +0x13 points at them). */
-#define GROUP_MEMBER_SIZE 0x7cu
-
 /* 0x426a4, 477 bytes, update callback of the campaign map; clears bits
  * 1-2 of WIDGET +0xc4. With groups present: rebuild the view stages
  * (unless byte 0x121e8c is set) and the cell grid, then either draw
@@ -461,7 +458,7 @@ void gpwUpdateMap(ef_addr32 widget)
         if (g_flightinfo_mode != 0u) {
             for (; node != 0u; node = EF_U32(node + 4u)) {
                 for (i = 0; i < (int16_t)EF_U8(node + 0x12u); ++i)
-                    draw_segment_records_418c4(EF_U32(node + 0x13u) + (uint32_t)((int32_t)i * (int32_t)GROUP_MEMBER_SIZE),
+                    draw_segment_records_418c4(ef_guest_address(EF_MISSION_FLIGHT(node, i)),
                                                EF_U8(node + 0xbu) == 1u ? 1 : 9);
             }
         } else {
@@ -481,7 +478,7 @@ void gpwUpdateMap(ef_addr32 widget)
                 node = EF_U32(node + 4u);
             if (node == 0u || slot >= (int16_t)EF_U8(node + 0x12u))
                 return;
-            member = EF_U32(node + 0x13u) + (uint32_t)((int32_t)slot * (int32_t)GROUP_MEMBER_SIZE);
+            member = ef_guest_address(EF_MISSION_FLIGHT(node, slot));
             g_current_map_record = member;
             if (g_selected_flight > -1 || g_campaign_step_state == 0u)
                 draw_segment_records_418c4(member, 9);

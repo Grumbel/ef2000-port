@@ -65,7 +65,7 @@ static ef_addr32 table_entry(ef_addr32 table, int32_t index)
 
 static int16_t group_type(int32_t group)
 {
-    return (int16_t)EF_U8(EF_U32(list_nth(GROUP_LIST, (uint32_t)group) + 0x13u));
+    return (int16_t)EF_MISSION_FLIGHT(list_nth(GROUP_LIST, (uint32_t)group), 0)->type;
 }
 
 /* Type of a unit: the type byte of its node in UNIT_LIST, or that of its

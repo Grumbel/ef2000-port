@@ -209,7 +209,7 @@ int32_t half_active_entry_count_fab80(ef_addr32 object)
     int32_t half;
 
     while (i < (int16_t)EF_U8(object + 0x12u)) {
-        if (EF_U8(EF_U32(object + 0x13u) + (uint32_t)(int32_t)i * 0x7cu + 3u) != 1)
+        if (EF_MISSION_FLIGHT(object, i)->status != 1)
             count++;
         i++;
     }

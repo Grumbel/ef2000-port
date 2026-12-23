@@ -21,9 +21,6 @@
 #define NO_MEMORY_TEXT 0x001862d0u
 #define PYLON_TEXT 0x001862f8u
 #define PYLON_FORMAT 0x00186300u
-#define AIRCRAFT_SIZE 0x7cu
-#define AIRCRAFT_STORES 0x55u
-
 
 static void set_pylon(uint32_t slot, uint32_t store)
 {
@@ -49,7 +46,7 @@ void load_pylon_config_69094(ef_addr32 name)
     char store[20];
     int32_t slot;
     uint32_t header;
-    ef_addr32 aircraft;
+    ef_addr32 mission;
     ef_addr32 text;
     ef_addr32 line;
     uint32_t size;
@@ -57,20 +54,18 @@ void load_pylon_config_69094(ef_addr32 name)
     int32_t i;
 
     if (g_frontend_connection_mode == 3u) {
-        aircraft = list_nth(GROUP_LIST, (uint32_t)(int32_t)g_player_mission_group);
+        mission = list_nth(GROUP_LIST, (uint32_t)(int32_t)g_player_mission_group);
         for (i = 0; i < PYLON_SLOTS; i++)
-            set_pylon((uint32_t)i, EF_U8(EF_U32(aircraft + 0x13u) +
-                                         g_player_mission_flight * AIRCRAFT_SIZE +
-                                         (uint32_t)i + AIRCRAFT_STORES));
+            set_pylon((uint32_t)i, EF_MISSION_FLIGHT(mission, g_player_mission_flight)->pylons[i]);
         return;
     }
     if (g_network_session_ready != 0u && guest_strcmp(MISSION_NAME, CUSTOM_CFG_TEXT) == 0) {
         set_handler_9854c();
         load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&header), 0x00137958u,
                             0x001f6f34u, 0x001f6f30u, 0x001f6f32u, 0x001f6f36u, CUSTOM_CFG_TEXT);
-        aircraft = g_group_list_head;
+        mission = g_group_list_head;
         for (i = 0; i < PYLON_SLOTS; i++)
-            set_pylon((uint32_t)i, EF_U8(EF_U32(aircraft + 0x13u) + (uint32_t)i + AIRCRAFT_STORES));
+            set_pylon((uint32_t)i, EF_MISSION_FLIGHT(mission, 0)->pylons[i]);
         return;
     }
     build_path_with_name_e7cec(CFG_DIR_TEXT, name, EMPTY_TEXT, ef_guest_address(path));

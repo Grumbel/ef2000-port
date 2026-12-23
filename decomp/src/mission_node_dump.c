@@ -6,6 +6,7 @@
  * missions that have no flights. */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 /* Name tables. */
@@ -29,8 +30,6 @@
 #define NODE_FLIGHT_COUNT     0x12u
 #define NODE_FLIGHTS          0x13u /* array of 0x7c-byte flight records */
 
-#define FLIGHT_SIZE           0x7cu
-#define FLIGHT_PILOTS         0x01u
 
 static ef_addr32 name_of(ef_addr32 table, uint32_t index)
 {
@@ -39,9 +38,9 @@ static ef_addr32 name_of(ef_addr32 table, uint32_t index)
 
 /* Pad the pilot list of FLIGHT up to its pilot count with empty pilots;
  * FOUND pilots were printed already. */
-static void pad_pilots(ef_addr32 flight, uint32_t out, uint32_t found)
+static void pad_pilots(const ef_mission_flight *flight, uint32_t out, uint32_t found)
 {
-	while ((int16_t)found < (int16_t)EF_U8(flight + FLIGHT_PILOTS)) {
+	while ((int16_t)found < (int16_t)flight->count) {
 		print_to_handle_b1bb0(out, FMT_EMPTY_PILOT);
 		print_to_handle_b1bb0(out, FMT_BLANK_LINE);
 		found++;
@@ -75,17 +74,17 @@ void dump_mission_node_b2b00(ef_addr32 node, uint32_t pilot_list, uint32_t out)
 
 	if (EF_U32(node + NODE_FLIGHTS) != 0u) {
 		for (i = 0; i < (int16_t)EF_U8(node + NODE_FLIGHT_COUNT); i++) {
-			ef_addr32 flight = EF_U32(node + NODE_FLIGHTS) + (uint32_t)((int32_t)i * (int32_t)FLIGHT_SIZE);
+			ef_mission_flight *flight = EF_MISSION_FLIGHT(node, i);
 			uint32_t found;
 
 			switch (EF_U8(node + NODE_MISSION)) {
 			case 1: case 2: case 3: case 4: case 5: case 6: case 7:
 			case 9: case 10: case 11: case 12: case 15: case 16:
 			case 17: case 18: case 19: case 21: case 25: case 27:
-				write_flight_record_b2560(flight, out);
+				write_flight_record_b2560(ef_guest_address(flight), out);
 				found = print_matching_records_b2758((uint32_t)(int32_t)EF_S16(node + NODE_VALUE_B),
 				                                     (uint32_t)(int32_t)i,
-				                                     EF_U8(flight + FLIGHT_PILOTS),
+				                                     flight->count,
 				                                     pilot_list, out);
 				pad_pilots(flight, out, found);
 				break;
@@ -93,13 +92,13 @@ void dump_mission_node_b2b00(ef_addr32 node, uint32_t pilot_list, uint32_t out)
 			case 20: /* AIR_DEFENSE */
 			case 24: /* LAND_KILL */
 			case 28: /* ANTI_PLAYER_SA */
-				dump_table_a_b2810(flight, out);
+				dump_table_a_b2810(ef_guest_address(flight), out);
 				break;
 			case 14: /* SEA_SUPPLY */
 			case 22: /* CARRIER */
 			case 23: /* SEA_KILL */
 			case 29: /* ANTI_PLAYER_SAS */
-				dump_table_b_b28b8(flight, out);
+				dump_table_b_b28b8(ef_guest_address(flight), out);
 				break;
 			default:
 				break;

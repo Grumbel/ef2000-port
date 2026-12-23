@@ -79,7 +79,7 @@ void rebuild_word_map_49e00(void)
 	cx = 0;
 	bx = 1;
 	for (;;) {
-		if (EF_U8(EF_U32(p + 0x13u) + (uint32_t)((int32_t)cx * 0x7c)) != 0u) {
+		if (EF_MISSION_FLIGHT(p, cx)->type != 0u) {
 			dx = 0;
 			while (dx < (int16_t)EF_U16(0x001a53b0u + (uint32_t)(int32_t)cx * 2u)) {
 				EF_U16(0x001a5290u + (uint32_t)(int32_t)ax * 2u) = 0u;
@@ -123,12 +123,12 @@ void assign_group_slots_49fd4(uint32_t p)
         uint8_t type = EF_FLIGHT_GROUP(obj)->mission;
         ef_flight_group *orec;
         if (type == EF_FLIGHT_MISSION_PATROL || type == EF_FLIGHT_MISSION_BATTLEFIELD || type == EF_FLIGHT_MISSION_HUNT_SUPPORT) {
-            uint32_t ent = EF_U32(p + 0x13u) + (uint32_t)i * 0x7cu;
-            uint32_t r0 = g_mission_groups + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x6eu) * 0x11)
-                        + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x70u) * 2);
+            const ef_mission_flight *flight = EF_MISSION_FLIGHT(p, i);
+            uint32_t r0 = g_mission_groups + (uint32_t)((int32_t)flight->target_mission * 0x11)
+                        + (uint32_t)((int32_t)flight->target_flight * 2);
             orec = EF_FLIGHT_GROUP(obj);
             orec->target = EF_U16(r0 + 1u);
-            orec->target_kind = EF_U8(g_mission_groups + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x6eu) * 0x11));
+            orec->target_kind = EF_U8(g_mission_groups + (uint32_t)((int32_t)flight->target_mission * 0x11));
         } else {
             orec = EF_FLIGHT_GROUP(obj);
             orec->target = 0xffu;

@@ -2,51 +2,27 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 /*
- * Builds the waypoint list of a group sent from a home position to a
+ * Builds the waypoint list of a flight sent from a home position to a
  * target: out to the target, through a jittered midpoint, back home and
- * out to the target again.  The list at group+0x20 holds 25-byte
- * waypoints.
+ * out to the target again.
  */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define WAYPOINT_SIZE    0x19
-
-/* waypoint fields */
-#define WP_X             0x00   /* int32 */
-#define WP_Y             0x04   /* int32 */
-#define WP_ALTITUDE      0x08   /* word */
-#define WP_HEADING       0x0a   /* word */
-#define WP_SPEED         0x0c   /* word */
-#define WP_ENTRY         0x0e   /* word */
-#define WP_WORD_10       0x10
-#define WP_WORD_12       0x12
-#define WP_WORD_14       0x14
-#define WP_TIME          0x16   /* word */
-#define WP_ACTION        0x18   /* byte */
-
-/* group fields */
-#define GROUP_TYPE       0x02   /* byte */
-#define GROUP_STEP       0x1a   /* word */
-#define GROUP_COUNT      0x1c   /* word */
-#define GROUP_WORD_1E    0x1e
-#define GROUP_ROUTE      0x20   /* waypoint list */
-
 /* target fields */
 #define TARGET_KIND      0x0b   /* byte */
 #define TARGET_X         0x11
 #define TARGET_Y         0x15
-#define TARGET_ALTITUDE  0x1d
-#define TARGET_HEADING   0x1f
+#define TARGET_OFFSET_X  0x1d
+#define TARGET_OFFSET_Y  0x1f
 
-#define ROUTE(group)     EF_U32((group) + GROUP_ROUTE)
-#define WP(group, n)     (ROUTE(group) + (n) * WAYPOINT_SIZE)
+#define WP(flight, n)    EF_MISSION_WAYPOINT(flight, n)
 
 #define MIDPOINT_MIN     0x19
 #define MIDPOINT_MAX     0x176
-#define DEFAULT_TIME     0x1c2
+#define DEFAULT_SPEED    0x1c2
 
 static int32_t random_below_30(void)
 {
@@ -56,7 +32,7 @@ static int32_t random_below_30(void)
 /* Places waypoint n halfway between home and target, shifted by a random
  * amount (x 20..49 down, y 0..29 up).  Only for target kinds 0..5; the
  * original switches on the kind with two identical case groups. */
-static void jitter_midpoint(ef_addr32 group, int n, ef_addr32 target,
+static void jitter_midpoint(ef_mission_flight *flight, int n, ef_addr32 target,
 		int32_t home_x, int32_t home_y)
 {
 	int32_t mid;
@@ -64,9 +40,9 @@ static void jitter_midpoint(ef_addr32 group, int n, ef_addr32 target,
 	if (EF_U8(target + TARGET_KIND) > 5)
 		return;
 	mid = (home_x + EF_S32(target + TARGET_X)) / 2;
-	EF_S32(WP(group, n) + WP_X) = mid - (random_below_30() + 20);
+	WP(flight, n)->x = mid - (random_below_30() + 20);
 	mid = (home_y + EF_S32(target + TARGET_Y)) / 2;
-	EF_S32(WP(group, n) + WP_Y) = random_below_30() + mid;
+	WP(flight, n)->y = random_below_30() + mid;
 }
 
 static int32_t clamp_midpoint(int32_t value)
@@ -78,86 +54,87 @@ static int32_t clamp_midpoint(int32_t value)
 	return value;
 }
 
-static int is_strike_group(ef_addr32 group)
+static int is_strike_flight(ef_mission_flight *flight)
 {
-	uint8_t type = EF_U8(group + GROUP_TYPE);
+	uint8_t type = flight->role;
 
 	return type == 2 || type == 0xa;
 }
 
-static uint16_t cruise_speed(ef_addr32 group)
+static int16_t cruise_height(ef_mission_flight *flight)
 {
-	return EF_U8(group + GROUP_TYPE) == 3 ? 0xfa : 5;
+	return flight->role == 3 ? 0xfa : 5;
 }
 
-/* Clears the leg words of waypoint n and sets its time and action. */
-static void finish_waypoint(ef_addr32 group, int n, uint8_t action)
+/* Clears the leg words of waypoint n and sets its speed and action. */
+static void finish_waypoint(ef_mission_flight *flight, int n, uint8_t action)
 {
-	EF_U16(WP(group, n) + WP_WORD_10) = 0;
-	EF_U16(WP(group, n) + WP_WORD_12) = 0;
-	EF_U16(WP(group, n) + WP_WORD_14) = 0;
-	EF_U16(WP(group, n) + WP_ENTRY) = 0;
-	EF_U16(WP(group, n) + WP_TIME) = DEFAULT_TIME;
-	EF_U8(WP(group, n) + WP_ACTION) = action;
+	WP(flight, n)->hour = 0;
+	WP(flight, n)->minute = 0;
+	WP(flight, n)->second = 0;
+	WP(flight, n)->slot = 0;
+	WP(flight, n)->speed = DEFAULT_SPEED;
+	WP(flight, n)->action = action;
 }
 
-static void copy_target_position(ef_addr32 group, int n, ef_addr32 target)
+static void copy_target_position(ef_mission_flight *flight, int n, ef_addr32 target)
 {
-	EF_U32(WP(group, n) + WP_X) = EF_U32(target + TARGET_X);
-	EF_U32(WP(group, n) + WP_Y) = EF_U32(target + TARGET_Y);
-	EF_U16(WP(group, n) + WP_ALTITUDE) = EF_U16(target + TARGET_ALTITUDE);
-	EF_U16(WP(group, n) + WP_HEADING) = EF_U16(target + TARGET_HEADING);
+	WP(flight, n)->x = EF_U32(target + TARGET_X);
+	WP(flight, n)->y = EF_U32(target + TARGET_Y);
+	WP(flight, n)->offset_x = EF_S16(target + TARGET_OFFSET_X);
+	WP(flight, n)->offset_y = EF_S16(target + TARGET_OFFSET_Y);
 }
 
-static void set_home(ef_addr32 group, int n, int32_t home_x, int32_t home_y,
-		uint16_t altitude, uint16_t heading)
+static void set_home(ef_mission_flight *flight, int n, int32_t home_x, int32_t home_y,
+		uint16_t offset_x, uint16_t offset_y)
 {
-	EF_S32(WP(group, n) + WP_X) = home_x;
-	EF_S32(WP(group, n) + WP_Y) = home_y;
-	EF_U16(WP(group, n) + WP_ALTITUDE) = altitude;
-	EF_U16(WP(group, n) + WP_HEADING) = heading;
+	WP(flight, n)->x = home_x;
+	WP(flight, n)->y = home_y;
+	WP(flight, n)->offset_x = (int16_t)offset_x;
+	WP(flight, n)->offset_y = (int16_t)offset_y;
 }
 
 void plan_group_route_b914c(ef_addr32 target, int32_t home_x, int32_t home_y,
-		uint16_t home_altitude, uint16_t home_heading, ef_addr32 group,
+		uint16_t home_offset_x, uint16_t home_offset_y, ef_addr32 group,
 		int16_t first_entry, uint8_t escorted, ef_addr32 slot_head)
 {
+	ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(group);
 	int midpoint;
 
 	/* 0: the target */
-	copy_target_position(group, 0, target);
-	EF_U16(WP(group, 0) + WP_SPEED) = 0;
-	EF_U16(WP(group, 0) + WP_WORD_10) = 0;
-	EF_U16(WP(group, 0) + WP_WORD_12) = 0;
-	EF_U16(WP(group, 0) + WP_WORD_14) = 0;
-	EF_U8(WP(group, 0) + WP_ACTION) = 1;
-	EF_U16(WP(group, 0) + WP_ENTRY) = (uint16_t)find_free_entry(first_entry, target);
+	copy_target_position(flight, 0, target);
+	WP(flight, 0)->height = 0;
+	WP(flight, 0)->hour = 0;
+	WP(flight, 0)->minute = 0;
+	WP(flight, 0)->second = 0;
+	WP(flight, 0)->action = EF_ACTION_TAKE_OFF;
+	WP(flight, 0)->slot = (int16_t)find_free_entry(first_entry, target);
 
 	if (escorted != 0) {
 		/* 1: an escort slot, 2: the midpoint kept on the map */
 		fill_group_slot_b513c(group, 1, target, slot_head);
 		midpoint = 2;
-		jitter_midpoint(group, midpoint, target, home_x, home_y);
-		EF_S32(WP(group, 2) + WP_X) = clamp_midpoint(EF_S32(WP(group, 2) + WP_X));
-		EF_S32(WP(group, 2) + WP_Y) = clamp_midpoint(EF_S32(WP(group, 2) + WP_Y));
+		jitter_midpoint(flight, midpoint, target, home_x, home_y);
+		WP(flight, 2)->x = clamp_midpoint(WP(flight, 2)->x);
+		WP(flight, 2)->y = clamp_midpoint(WP(flight, 2)->y);
 	} else {
 		midpoint = 1;
-		jitter_midpoint(group, midpoint, target, home_x, home_y);
+		jitter_midpoint(flight, midpoint, target, home_x, home_y);
 	}
 
 	/* midpoint, home, target */
-	EF_U16(WP(group, midpoint) + WP_ALTITUDE) = 0;
-	EF_U16(WP(group, midpoint) + WP_HEADING) = 0;
-	finish_waypoint(group, midpoint, is_strike_group(group) ? 3 : 0);
-	set_home(group, midpoint + 1, home_x, home_y, home_altitude, home_heading);
-	EF_U16(WP(group, midpoint) + WP_SPEED) = cruise_speed(group);
-	EF_U16(WP(group, midpoint + 1) + WP_SPEED) = cruise_speed(group);
-	finish_waypoint(group, midpoint + 1, is_strike_group(group) ? 8 : 0);
-	copy_target_position(group, midpoint + 2, target);
-	EF_U16(WP(group, midpoint + 2) + WP_SPEED) = 0;
-	finish_waypoint(group, midpoint + 2, 2);
+	WP(flight, midpoint)->offset_x = 0;
+	WP(flight, midpoint)->offset_y = 0;
+	finish_waypoint(flight, midpoint, is_strike_flight(flight) ? EF_ACTION_INGRESS : EF_ACTION_NONE);
+	set_home(flight, midpoint + 1, home_x, home_y, home_offset_x, home_offset_y);
+	WP(flight, midpoint)->height = cruise_height(flight);
+	WP(flight, midpoint + 1)->height = cruise_height(flight);
+	finish_waypoint(flight, midpoint + 1, is_strike_flight(flight) ? EF_ACTION_STRIKE_TARGET : EF_ACTION_NONE);
+	copy_target_position(flight, midpoint + 2, target);
+	WP(flight, midpoint + 2)->height = 0;
+	finish_waypoint(flight, midpoint + 2, EF_ACTION_LANDING);
 
-	EF_U16(group + GROUP_WORD_1E) = 0;
-	EF_U16(group + GROUP_STEP) = 0;
-	EF_U16(group + GROUP_COUNT) = escorted != 0 ? (uint16_t)(escorted + 4) : 4;
+	flight->last_waypoint = 0;
+	flight->speed = 0;
+	flight->waypoint_count = escorted != 0 ? escorted + 4 : 4;
 }
