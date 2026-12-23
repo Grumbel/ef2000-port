@@ -39,6 +39,7 @@ typedef struct ef_scene_vertex {
     float u, v;          /* texels */
     float page, lookup;  /* index into pages / lookups */
     float kind, value;
+    float tile_u, tile_v; /* u and v wrap at this many texels */
 } ef_scene_vertex;
 
 typedef struct ef_scene_frame {

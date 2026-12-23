@@ -63,6 +63,8 @@ Details that are easy to get wrong:
   when the object is at the camera, as the own aircraft is in the cockpit
   view, so the interpreter keeps it for each vertex (`ef_shape_vertex_scale`)
   and the capture divides by it.
+- **Texture tiles.** A shape can select a part of a texture page, which then
+  repeats (runways do). Only some span routines apply that mask.
 - **Sky.** The game draws a flat panel for a level camera. The capture bends
   it into a dome.
 - **Pacing.** `xrWaitFrame` runs in its own thread. In the game's thread it

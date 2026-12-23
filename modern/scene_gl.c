@@ -55,9 +55,9 @@ static const char world_vertex[] =
     "uniform mat4 matrix;\n"
     "attribute vec4 position;\n"
     "attribute vec4 texture_position;\n" /* u, v, page, lookup */
-    "attribute vec2 kind_value;\n"
+    "attribute vec4 kind_value;\n" /* kind, value, tile width and height */
     "varying vec4 tex;\n"
-    "varying vec2 kind;\n"
+    "varying vec4 kind;\n"
     "void main() {\n"
     "    tex = texture_position;\n"
     "    kind = kind_value;\n"
@@ -70,7 +70,7 @@ static const char world_fragment[] =
     "uniform sampler2D pages;\n"
     "uniform sampler2D blends;\n"
     "varying vec4 tex;\n"
-    "varying vec2 kind;\n"
+    "varying vec4 kind;\n"
     "vec3 colour(float index) {\n"
     "    return texture2D(palette, vec2((index + 0.5) / 256.0, 0.5)).rgb;\n"
     "}\n"
@@ -84,7 +84,7 @@ static const char world_fragment[] =
     "float texel() {\n"
     "    float page = floor(tex.z + 0.5);\n"
     "    vec2 cell = vec2(mod(page, 8.0), floor(page / 8.0));\n"
-    "    vec2 at = floor(mod(tex.xy, 256.0));\n"
+    "    vec2 at = floor(mod(tex.xy, floor(kind.zw + 0.5)));\n"
     "    return byte_at(pages, (cell + (at + 0.5) / 256.0) / 8.0);\n"
     "}\n"
     "void main() {\n"
@@ -389,7 +389,7 @@ void ef_scene_gl_draw_world(const float matrix[16])
                            (const void *)offsetof(ef_scene_vertex, x));
     gl.VertexAttribPointer(ATTRIBUTE_TEXTURE, 4, GL_FLOAT, GL_FALSE, stride,
                            (const void *)offsetof(ef_scene_vertex, u));
-    gl.VertexAttribPointer(ATTRIBUTE_KIND, 2, GL_FLOAT, GL_FALSE, stride,
+    gl.VertexAttribPointer(ATTRIBUTE_KIND, 4, GL_FLOAT, GL_FALSE, stride,
                            (const void *)offsetof(ef_scene_vertex, kind));
     gl.EnableVertexAttribArray(ATTRIBUTE_POSITION);
     gl.EnableVertexAttribArray(ATTRIBUTE_TEXTURE);

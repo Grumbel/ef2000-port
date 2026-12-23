@@ -208,12 +208,27 @@ static int add_page(ef_scene_frame *frame)
     return (int)frame->page_count++;
 }
 
+/* Shapes can select a part of a page (stream opcode 0x83), which then
+ * repeats. Only these span routines apply its masks. */
+static void set_tile(uint32_t span, ef_scene_vertex *vertex)
+{
+    uint32_t mask = 0xffffu;
+
+    if (span == 0x000ff3bcu || span == 0x000ff498u)
+        mask = g_affine_texture_index_mask;
+    else if (span == 0x000d4370u || span == 0x000ff81cu)
+        mask = g_texture_coordinate_mask;
+    vertex->tile_u = (float)((mask & 0xffu) + 1u);
+    vertex->tile_v = (float)(((mask >> 8) & 0xffu) + 1u);
+}
+
 /* The span routine of a polygon says how it is filled. Returns 0 for one
  * that cannot be drawn. */
 static int describe_span(ef_scene_frame *frame, uint32_t span, ef_scene_vertex *vertex)
 {
     int lookup = 0, page = 0;
 
+    set_tile(span, vertex);
     switch (span) {
     case 0x000d4510u: /* solid */
         vertex->kind = EF_SCENE_SOLID;
