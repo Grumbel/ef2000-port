@@ -3262,12 +3262,11 @@ uint8_t unsupported_query_e1744(void);
 uint8_t unsupported_query_e1758(void);
 uint8_t unsupported_query_e1780(void);
 void fatal_with_arg_e1948(uint32_t value);
-void switch_page_eb25a(uint32_t page);
-void switch_page_eb272(uint32_t page);
+void exit_program_eb25a(uint32_t code);
+void exit_now_eb272(uint32_t code);
 void check_error_flag_eb35c(void);
-void forward_callback_ed6c5(void);
+uint64_t convert_float_output_ed6c5(ef_addr32 text, ef_addr32 args, ef_addr32 spec, ef_addr32 state);
 void guest_fn_20d(uint32_t value); /* 0x20d EAX */
-void switch_page_eb272(uint32_t page);
 
 /* Small runtime wrappers. */
 void select_sound_slot_98050(uint8_t slot);

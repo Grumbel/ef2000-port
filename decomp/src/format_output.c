@@ -112,6 +112,15 @@ static uint32_t next_output_argument(ef_addr32 cursor)
 
 typedef uint64_t (*ef_float_conversion)(ef_addr32, ef_addr32, ef_addr32, ef_addr32);
 
+/* 0xed6c5, 7 bytes. Convert a floating-point argument through the hook at
+ * 0x17d498; returns the far address of the text in EDX:EAX. */
+uint64_t convert_float_output_ed6c5(ef_addr32 text, ef_addr32 args, ef_addr32 spec, ef_addr32 state)
+{
+    ef_float_conversion convert = (ef_float_conversion)(uintptr_t)g_float_output_conversion;
+
+    return convert(text, args, spec, state);
+}
+
 static ef_output_payload string_payload(ef_addr32 args, ef_addr32 null_text,
                                         uint16_t near_selector, uint8_t flags)
 {
@@ -251,9 +260,7 @@ uint64_t convert_output_field_ed6cc(ef_addr32 scratch, ef_addr32 args,
             (spec->flags & OUTPUT_SHORT)) {
             format_fixed_ed5ea(scratch, (int32_t)next_output_argument(args), spec_address);
         } else {
-            ef_float_conversion callback = (ef_float_conversion)(uintptr_t)g_float_output_conversion;
-
-            payload.value = callback(scratch, args, spec_address, float_state);
+            payload.value = convert_float_output_ed6c5(scratch, args, spec_address, float_state);
         }
         length = (int32_t)segment_text_length(payload, UINT32_MAX, 0);
         break;

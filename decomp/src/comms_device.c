@@ -116,3 +116,10 @@ void stop_device_a42f4(void)
         g_comms_device_started = 0;
     }
 }
+
+/* 0xa41a0, 16 bytes. Run the device's idle callback, if it has one. */
+void run_idle_callback_a41a0(void)
+{
+    if (EF_U32(0x00136bb0u) != 0u)
+        guest_callptr0_x(EF_U32(0x00136bb0u));
+}

@@ -170,3 +170,21 @@ void install_exit_handler_ea470(uint32_t mode)
     guest_fn_10dc7f(2, 0x0010dc40u);
     guest_fn_81c();
 }
+
+/* 0xeb272, 22 bytes. The C library's _exit: run the vector cleanup and
+ * the last exit hook, then end the program with CODE (0x20d). */
+void exit_now_eb272(uint32_t code)
+{
+    guest_callptr0_x(g_break_vector_cleanup);
+    guest_callptr0_x(EF_U32(0x00160790u));
+    guest_fn_20d(code);
+}
+
+/* 0xeb25a, 24 bytes. The C library's exit: run the exit hook at 0x160788
+ * and the vector cleanup, then leave through 0xeb272. */
+void exit_program_eb25a(uint32_t code)
+{
+    guest_callptr0_x(EF_U32(0x00160788u));
+    guest_callptr0_x(g_break_vector_cleanup);
+    exit_now_eb272(code);
+}

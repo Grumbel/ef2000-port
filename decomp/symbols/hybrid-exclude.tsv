@@ -173,7 +173,6 @@ addr	reason
 0x0009d778	entry slot is shorter than the five-byte rel32 jump
 0x0009d77c	entry slot is shorter than the five-byte rel32 jump
 0x0009dddc	entry slot is shorter than the five-byte rel32 jump
-0x000a41a0	no compiled hand-written public definition found
 0x000a9bec	no compiled hand-written public definition found
 0x000ab0b0	no compiled hand-written public definition found
 0x000ab260	no compiled hand-written public definition found
@@ -207,10 +206,7 @@ addr	reason
 0x000e8784	stack arguments need a stack-aware trampoline
 0x000ea50c	stack arguments need a stack-aware trampoline
 0x000eb259	entry slot is shorter than the five-byte rel32 jump
-0x000eb25a	no compiled hand-written public definition found
-0x000eb272	no compiled hand-written public definition found
 0x000eb2c0	stack arguments need a stack-aware trampoline
-0x000ed6c5	no compiled hand-written public definition found
 0x000edb2d	stack arguments need a stack-aware trampoline
 0x000fc8c0	entry slot is shorter than the five-byte rel32 jump
 0x000fd162	entry slot is shorter than the five-byte rel32 jump
