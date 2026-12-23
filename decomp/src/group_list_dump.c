@@ -44,20 +44,20 @@ uint32_t print_matching_records_b2758(uint32_t x, uint32_t y, uint32_t max, uint
     uint32_t node = EF_U32(head_ptr);
     uint32_t n = 0u;
     while (node != 0u) {
-        if (EF_U8(node + 0xbu) == 0u) {
-            if ((EF_U16(node + 0x19u) == (x & 0xffffu) && EF_U16(node + 0x21u) == (y & 0xffffu)) ||
-                (EF_U16(node + 0x1bu) == (x & 0xffffu) && EF_U16(node + 0x23u) == (y & 0xffffu)) ||
-                (EF_U16(node + 0x1du) == (x & 0xffffu) && EF_U16(node + 0x25u) == (y & 0xffffu)) ||
-                (EF_U16(node + 0x1fu) == (x & 0xffffu) && EF_U16(node + 0x27u) == (y & 0xffffu))) {
+        if (EF_MOBILE(node)->kind == EF_MISSION_KIND_PLANE) {
+            if (((uint16_t)EF_MOBILE(node)->missions[0] == (x & 0xffffu) && (uint16_t)EF_MOBILE(node)->flights[0] == (y & 0xffffu)) ||
+                ((uint16_t)EF_MOBILE(node)->missions[1] == (x & 0xffffu) && (uint16_t)EF_MOBILE(node)->flights[1] == (y & 0xffffu)) ||
+                ((uint16_t)EF_MOBILE(node)->missions[2] == (x & 0xffffu) && (uint16_t)EF_MOBILE(node)->flights[2] == (y & 0xffffu)) ||
+                ((uint16_t)EF_MOBILE(node)->missions[3] == (x & 0xffffu) && (uint16_t)EF_MOBILE(node)->flights[3] == (y & 0xffffu))) {
                 n++;
-                print_record_b21ec(EF_U32(node + 0x4du), out);
+                print_record_b21ec(EF_MOBILE(node)->pilot, out);
                 print_to_handle_b1bb0(out, 0x0018e060u);
                 print_to_handle_b1bb0(out, 0x0018e060u);
                 if ((n & 0xffffu) == (max & 0xffffu))
                     return n;
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_MOBILE(node)->next;
     }
     return n;
 }

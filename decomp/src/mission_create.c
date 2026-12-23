@@ -29,13 +29,6 @@
 #define GROUP_SHIP_IDS      0x78u  /* dword: uint16_t[ships] */
 
 /* Ship node. */
-#define SHIP_NEXT           0x04u
-#define SHIP_ASSIGNED       0x09u  /* word */
-#define SHIP_SIDE           0x0bu  /* byte */
-#define SHIP_ID             0x13u  /* word */
-#define SHIP_REFCOUNT       0x17u  /* word */
-#define SHIP_MISSION        0x19u  /* word */
-#define SHIP_GROUP          0x21u  /* word */
 
 #define FORMATION_SLOTS     0x12u  /* byte */
 #define GROUP_MODE_FORMATION 2u
@@ -46,16 +39,16 @@ static int16_t attach_ships(ef_addr32 mission, ef_addr32 group, int16_t index, e
 {
     int16_t attached = 0;
 
-    for (; ship != 0; ship = EF_U32(ship + SHIP_NEXT)) {
+    for (; ship != 0; ship = EF_MOBILE(ship)->next) {
         if (attached >= (int16_t)EF_U8(group + GROUP_SHIPS))
             break;
-        if (EF_U8(ship + SHIP_SIDE) == 1u &&
-            EF_U16(ship + SHIP_MISSION) == EF_U16(mission + MISSION_ID) &&
-            EF_U16(ship + SHIP_GROUP) == (uint16_t)index) {
-            EF_U16(ship + SHIP_REFCOUNT)++;
-            EF_U16(EF_U32(group + GROUP_SHIP_IDS) + 2u * (uint32_t)(int32_t)attached) = EF_U16(ship + SHIP_ID);
+        if (EF_MOBILE(ship)->kind == EF_MISSION_KIND_SHIP &&
+            (uint16_t)EF_MOBILE(ship)->missions[0] == EF_U16(mission + MISSION_ID) &&
+            (uint16_t)EF_MOBILE(ship)->flights[0] == (uint16_t)index) {
+            EF_MOBILE(ship)->mission_count++;
+            EF_U16(EF_U32(group + GROUP_SHIP_IDS) + 2u * (uint32_t)(int32_t)attached) = EF_MOBILE(ship)->number;
             attached++;
-            EF_U16(ship + SHIP_ASSIGNED) = 1;
+            EF_MOBILE(ship)->assigned = 1;
         }
     }
     return attached;
@@ -85,7 +78,7 @@ uint32_t create_mission_f8e44(ef_addr32 template_, uint32_t arg_edx, ef_addr32 o
     EF_U8(mission + MISSION_KIND) = EF_U8(template_ + 1u);
     EF_U8(mission + MISSION_FIELD_0C) = 0;
     EF_U8(mission + MISSION_SIDE) = EF_U8(template_);
-    EF_U16(mission + MISSION_OWNER_WORD) = EF_U16(owner + 9u);
+    EF_U16(mission + MISSION_OWNER_WORD) = (uint16_t)EF_BASE(owner)->number;
     EF_U16(mission + MISSION_ID) = (uint16_t)id;
     EF_U8(mission + MISSION_GROUPS) = (uint8_t)count_set_entries_f8e14(template_);
 
@@ -161,7 +154,7 @@ uint16_t create_request_mission_be59c(ef_addr32 template_, uint32_t arg_edx, ef_
     EF_U8(mission + MISSION_SIDE) = EF_U8(template_);
     EF_U8(mission + MISSION_FIELD_0C) = 0;
     EF_U8(mission + 0x0du) = EF_U8(template_ + 4u);
-    EF_U16(mission + MISSION_OWNER_WORD) = EF_U16(owner + 9u);
+    EF_U16(mission + MISSION_OWNER_WORD) = (uint16_t)EF_BASE(owner)->number;
     EF_U16(mission + MISSION_ID) = (uint16_t)id;
     EF_U8(mission + MISSION_GROUPS) = (uint8_t)count_nonzero_entries(template_);
 

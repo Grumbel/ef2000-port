@@ -280,14 +280,12 @@ uint32_t has_free_run_bd73c(ef_addr32 object, int16_t width)
 {
     int16_t start;
 
-    for (start = 0; (int32_t)start < (int32_t)((int32_t)EF_U32(object + 0x46u) >> 16) - (int32_t)width * 2; start++) {
+    for (start = 0; (int32_t)start < (int32_t)EF_BASE(object)->slot_count - (int32_t)width * 2; start++) {
         int16_t index = start;
         int16_t free_count = 0;
 
         while ((int32_t)index < (int32_t)start + (int32_t)width * 2) {
-            ef_addr32 entry = EF_U32(object + 0x4au) + (uint32_t)((int32_t)index * 9);
-
-            if (EF_U8(entry + 3u) == 0)
+            if (EF_BASE_SLOT(object, index)->action == EF_ACTION_NONE)
                 free_count++;
             index++;
         }

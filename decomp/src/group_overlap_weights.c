@@ -8,11 +8,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* List entries. */
-#define ENTRY_NEXT 0x04
-#define ENTRY_GROUP 0x0b /* byte */
-#define ENTRY_KIND 0x0c  /* byte */
-#define ENTRY_X 0x11
-#define ENTRY_Y 0x15
 #define ENTRY_WEIGHT 0x27 /* double */
 
 #define KIND_UNIT 0x31
@@ -38,35 +33,35 @@ void update_group_weights(ef_addr32 list_holder, ef_addr32 groups)
 
 	fill_bytes_b3fb0(totals, 0, size);
 
-	for (; entry != 0; entry = EF_U32(entry + ENTRY_NEXT)) {
+	for (; entry != 0; entry = EF_BASE(entry)->next) {
 		ef_addr32 other;
 		ef_addr32 total;
 
 		EF_U32(entry + ENTRY_WEIGHT) = 0;
 		EF_U32(entry + ENTRY_WEIGHT + 4u) = 0;
-		for (other = EF_U32(list_holder); other != 0; other = EF_U32(other + ENTRY_NEXT)) {
+		for (other = EF_U32(list_holder); other != 0; other = EF_BASE(other)->next) {
 			double distance;
 
-			if ((uint16_t)group_flag_negative_cc1ac(EF_U8(entry + ENTRY_GROUP), EF_U8(other + ENTRY_GROUP), groups) == 0
-			    || EF_U8(entry + ENTRY_KIND) != KIND_UNIT || EF_U8(other + ENTRY_KIND) != KIND_UNIT)
+			if ((uint16_t)group_flag_negative_cc1ac(EF_BASE(entry)->side, EF_BASE(other)->side, groups) == 0
+			    || EF_BASE(entry)->type != KIND_UNIT || EF_BASE(other)->type != KIND_UNIT)
 				continue;
-			distance = int_distance_2d_f83d0(EF_S32(entry + ENTRY_X), EF_S32(other + ENTRY_X),
-			                                 EF_S32(entry + ENTRY_Y), EF_S32(other + ENTRY_Y));
+			distance = int_distance_2d_f83d0((int32_t)EF_BASE(entry)->position.x, (int32_t)EF_BASE(other)->position.x,
+			                                 (int32_t)EF_BASE(entry)->position.y, (int32_t)EF_BASE(other)->position.y);
 			if ((double)(int16_t)default_range_cbfa0(other) >= distance)
-				EF_F64(entry + ENTRY_WEIGHT) = EF_F64(entry + ENTRY_WEIGHT) + distance;
+				EF_BASE(entry)->weight = EF_BASE(entry)->weight + distance;
 		}
-		total = totals + (uint32_t)EF_U8(entry + ENTRY_GROUP) * 8u;
-		EF_F64(total) = EF_F64(entry + ENTRY_WEIGHT) + EF_F64(total);
+		total = totals + (uint32_t)EF_BASE(entry)->side * 8u;
+		EF_F64(total) = EF_BASE(entry)->weight + EF_F64(total);
 	}
 
-	for (entry = EF_U32(list_holder); entry != 0; entry = EF_U32(entry + ENTRY_NEXT)) {
-		ef_addr32 total = totals + (uint32_t)EF_U8(entry + ENTRY_GROUP) * 8u;
+	for (entry = EF_U32(list_holder); entry != 0; entry = EF_BASE(entry)->next) {
+		ef_addr32 total = totals + (uint32_t)EF_BASE(entry)->side * 8u;
 
 		EF_U32(entry + ENTRY_WEIGHT) = 0;
 		EF_U32(entry + ENTRY_WEIGHT + 4u) = 0;
-		if (is_nonzero(total) && EF_U8(entry + ENTRY_KIND) == KIND_UNIT) {
-			EF_F64(entry + ENTRY_WEIGHT) = EF_F64(entry + ENTRY_WEIGHT) / EF_F64(total);
-		} else if (EF_U8(entry + ENTRY_KIND) == KIND_UNIT) {
+		if (is_nonzero(total) && EF_BASE(entry)->type == KIND_UNIT) {
+			EF_BASE(entry)->weight = EF_BASE(entry)->weight / EF_F64(total);
+		} else if (EF_BASE(entry)->type == KIND_UNIT) {
 			EF_U32(entry + ENTRY_WEIGHT) = 0;
 			EF_U32(entry + ENTRY_WEIGHT + 4u) = 0;
 		}

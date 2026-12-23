@@ -11,13 +11,7 @@
 #define GROUP_LIST_A         0x00137958u
 #define GROUP_LIST_B         0x0013795cu
 #define GROUP_LIST           0x00137980u
-#define NODE_CELL_X          0x11u  /* word */
-#define NODE_CELL_Y          0x15u  /* word */
-#define NODE_POS_A           0x11u  /* dword */
-#define NODE_POS_B           0x15u  /* dword */
-#define NODE_KIND            0x0cu  /* byte */
 #define NODE_KIND_REQUEST    0x31u
-#define NODE_ACTIVE          0x50u  /* word */
 #define SLOT_KIND            0x19u
 #define SLOT_COUNT           0x05u  /* byte */
 #define SLOT_ENTRIES         0x06u  /* pointer to 10-byte entries */
@@ -41,7 +35,7 @@ uint16_t create_group_requests_c1210(int16_t value, uint8_t index, ef_addr32 rec
 
 	node = find_group_node_b4aec(GROUP_LIST_A, GROUP_LIST_B, index, GROUP_LIST);
 	if (node != 0u)
-		cells = (int16_t)count_records_at_cell_bfb2c(EF_S16(node + NODE_CELL_X), EF_S16(node + NODE_CELL_Y), p4);
+		cells = (int16_t)count_records_at_cell_bfb2c((int16_t)EF_BASE(node)->position.x, (int16_t)EF_BASE(node)->position.y, p4);
 
 	while (node != 0u) {
 		int32_t room = CELL_CAPACITY - cells;
@@ -51,14 +45,14 @@ uint16_t create_group_requests_c1210(int16_t value, uint8_t index, ef_addr32 rec
 		if (placed >= room)
 			break;
 
-		if (EF_U8(node + NODE_KIND) == NODE_KIND_REQUEST && (int16_t)can_reactivate_c117c(node, p4, list) != 0 &&
-		    EF_U16(node + NODE_ACTIVE) != 0u) {
+		if (EF_BASE(node)->type == NODE_KIND_REQUEST && (int16_t)can_reactivate_c117c(node, p4, list) != 0 &&
+		    EF_BASE(node)->active != 0) {
 			ef_addr32 slot = create_slot_record_fc0ec(index, SLOT_KIND);
 
 			if (slot != 0u) {
 				ef_addr32 target;
 
-				owner = find_contact_bdd64(slot, p0, p1, EF_U32(node + NODE_POS_A), EF_U32(node + NODE_POS_B),
+				owner = find_contact_bdd64(slot, p0, p1, EF_BASE(node)->position.x, EF_BASE(node)->position.y,
 				                         (int16_t)value, p4, list, p2);
 				target = find_node_by_record_a(node, records);
 				if (owner != 0u) {

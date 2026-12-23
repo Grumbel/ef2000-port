@@ -334,15 +334,17 @@ uint8_t read_buffered_char(void)
 /* 0xee0c, 77 bytes. Read a record through the 0xe95c byte/word readers. */
 uint32_t read_record_ee0c(ef_addr32 record)
 {
+    ef_campaign_slot *slot = ef_guest_memory_ptr(record);
+
     guest_fn_e810();
     guest_fn_e89c();
-    EF_U8(record) = (uint8_t)read_parser_integer();
-    EF_U8(record + 1u) = (uint8_t)read_parser_integer();
-    EF_U8(record + 2u) = (uint8_t)read_parser_integer();
-    EF_U8(record + 3u) = (uint8_t)read_parser_enum_19_names();
-    EF_U8(record + 4u) = (uint8_t)read_parser_enum_30_names();
-    EF_U16(record + 5u) = (uint16_t)read_parser_integer();
-    EF_U16(record + 7u) = (uint16_t)read_parser_integer();
+    slot->day = (uint8_t)read_parser_integer();
+    slot->hour = (uint8_t)read_parser_integer();
+    slot->minute = (uint8_t)read_parser_integer();
+    slot->action = (uint8_t)read_parser_enum_19_names();
+    slot->mission_type = (uint8_t)read_parser_enum_30_names();
+    slot->mission = (int16_t)read_parser_integer();
+    slot->flight = (int16_t)read_parser_integer();
     return 1;
 }
 

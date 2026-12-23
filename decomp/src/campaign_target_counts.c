@@ -96,22 +96,22 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
         uint32_t type = EF_U8(node + 0xbu);
 
         if (type == 0x31u || type == 0x49u) {
-            for (c = EF_U32(EF_U32(ptr)); c != 0u; c = EF_U32(c + 4u)) {
-                if (EF_U32(c + 0x3bu) == EF_U32(node + 0x16u) && EF_U32(c + 0x3fu) == EF_U32(node + 0x1au)) {
-                    if ((uint16_t)group_flag_negative_cc1ac(EF_U8(c + 0xeu), EF_U8(node + 9u), head) != 0u &&
-                        EF_U8(c + 0xdu) == 0u)
-                        EF_U8(c + 0xdu) = 7;
+            for (c = EF_U32(EF_U32(ptr)); c != 0u; c = EF_MOBILE(c)->next) {
+                if (EF_MOBILE(c)->position.x == EF_U32(node + 0x16u) && EF_MOBILE(c)->position.y == EF_U32(node + 0x1au)) {
+                    if ((uint16_t)group_flag_negative_cc1ac(EF_MOBILE(c)->side, EF_U8(node + 9u), head) != 0u &&
+                        EF_MOBILE(c)->status == EF_STATUS_OK)
+                        EF_MOBILE(c)->status = EF_STATUS_RESERVED;
                 }
             }
             count = 0;
-            for (c = EF_U32(EF_U32(ptr)); c != 0u; c = EF_U32(c + 4u)) {
-                if (EF_U32(c + 0x3bu) == EF_U32(node + 0x16u) && EF_U32(c + 0x3fu) == EF_U32(node + 0x1au)) {
-                    if ((uint16_t)group_flag_positive_cc22c(EF_U8(c + 0xeu), EF_U8(node + 9u), head) != 0u) {
+            for (c = EF_U32(EF_U32(ptr)); c != 0u; c = EF_MOBILE(c)->next) {
+                if (EF_MOBILE(c)->position.x == EF_U32(node + 0x16u) && EF_MOBILE(c)->position.y == EF_U32(node + 0x1au)) {
+                    if ((uint16_t)group_flag_positive_cc22c(EF_MOBILE(c)->side, EF_U8(node + 9u), head) != 0u) {
                         if ((int16_t)count < 0x31) {
                             count++;
-                            EF_U8(c + 0xdu) = 0;
+                            EF_MOBILE(c)->status = EF_STATUS_OK;
                         } else {
-                            EF_U8(c + 0xdu) = 7;
+                            EF_MOBILE(c)->status = EF_STATUS_RESERVED;
                         }
                     }
                 }
@@ -183,25 +183,25 @@ void classify_entries_b059c(ef_addr32 list_holder, ef_addr32 head_a, ef_addr32 l
     ef_addr32 node = EF_U32(list_holder);
 
     while (node != 0) {
-        ef_addr32 group = find_node_by_byte_b(EF_U8(node + 0xbu), head_a);
-        if (EF_U8(group + 0x2eu) == 2 && EF_U8(node + 0xcu) == 0x31) {
+        ef_addr32 group = find_node_by_byte_b(EF_BASE(node)->side, head_a);
+        if (EF_U8(group + 0x2eu) == 2 && EF_BASE(node)->type == EF_BASE_AIRFIELD) {
             ef_addr32 other = EF_U32(list_holder);
             int16_t free_state = 1;
             while (other != 0 && free_state != 0) {
-                if ((uint16_t)group_flag_negative_cc1ac(EF_U8(node + 0xbu), EF_U8(other + 0xbu), head_a) != 0
-                    && EF_U8(other + 0xcu) == 0x31
+                if ((uint16_t)group_flag_negative_cc1ac(EF_BASE(node)->side, EF_BASE(other)->side, head_a) != 0
+                    && EF_BASE(other)->type == EF_BASE_AIRFIELD
                     && (uint16_t)guest_fn_b04e8_x(node, other) != 0
                     && (uint16_t)list_has_match_b0554(node, other, list_b) != 0) {
-                    EF_U16(node + 0x4eu) = 2;
+                    EF_BASE(node)->stance = 2;
                     free_state = 0;
                 }
-                other = EF_U32(other + 4u);
+                other = EF_BASE(other)->next;
             }
             if (free_state != 0)
-                EF_U16(node + 0x4eu) = 1;
+                EF_BASE(node)->stance = 1;
         } else {
-            EF_U16(node + 0x4eu) = EF_U8(group + 0x2eu);
+            EF_BASE(node)->stance = EF_U8(group + 0x2eu);
         }
-        node = EF_U32(node + 4u);
+        node = EF_BASE(node)->next;
     }
 }

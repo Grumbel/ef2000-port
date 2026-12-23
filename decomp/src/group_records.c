@@ -13,28 +13,26 @@ uint32_t parse_record_f260(ef_addr32 rec)
 {
 	double d;
 	int32_t n, i;
-	uint32_t base;
 
 	read_parser_line();
 	read_parser_token();
-	EF_U8(rec + 0xbu) = (uint8_t)read_parser_enum();
-	EF_U8(rec + 0xcu) = (uint8_t)read_parser_enum_106_names();
-	EF_U32(rec + 0xdu) = duplicate_parser_token();
-	EF_U16(rec + 0x9u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x23u) = (uint16_t)read_parser_integer();
+	EF_BASE(rec)->side = (uint8_t)read_parser_enum();
+	EF_BASE(rec)->type = (uint8_t)read_parser_enum_106_names();
+	EF_BASE(rec)->name = duplicate_parser_token();
+	EF_BASE(rec)->number = (int16_t)read_parser_integer();
+	EF_BASE(rec)->supply = (int16_t)read_parser_integer();
 	d = (double)(int32_t)read_parser_decimal();
-	memcpy(ef_guest_memory_ptr(rec + 0x27u), &d, sizeof d);
-	EF_U8(rec + 0x2fu) = (uint8_t)read_parser_integer();
+	memcpy(&EF_BASE(rec)->weight, &d, sizeof d);
+	EF_BASE(rec)->reserved_2f = (uint8_t)read_parser_integer();
 	read_parser_line();
-	read_parser_six_field_record(rec + 0x11u);
+	read_parser_six_field_record(ef_guest_address(&EF_BASE(rec)->position));
 	read_parser_line();
 	read_parser_token();
-	EF_U16(rec + 0x48u) = (uint16_t)read_parser_integer();
-	n = (int32_t)EF_U32(rec + 0x46u) >> 16;
-	EF_U32(rec + 0x4au) = guest_callptr_eax_ret_x(g_parser_text_allocator, (uint32_t)(n * 9));
-	base = 0u;
-	for (i = 0; i < ((int32_t)EF_U32(rec + 0x46u) >> 16); i++, base += 9u)
-		read_record_ee0c(EF_U32(rec + 0x4au) + base);
+	EF_BASE(rec)->slot_count = (int16_t)read_parser_integer();
+	n = EF_BASE(rec)->slot_count;
+	EF_BASE(rec)->slots = guest_callptr_eax_ret_x(g_parser_text_allocator, (uint32_t)(n * (int32_t)sizeof(ef_campaign_slot)));
+	for (i = 0; i < EF_BASE(rec)->slot_count; i++)
+		read_record_ee0c(ef_guest_address(EF_BASE_SLOT(rec, i)));
 	return 1u;
 }
 
@@ -205,50 +203,50 @@ uint32_t parse_record_fcf4(ef_addr32 rec)
 	read_parser_line();
 	read_parser_token();
 	kind = read_parser_enum_two_families() & 0xffu;
-	EF_U8(rec + 0xbu) = (uint8_t)kind;
+	EF_MOBILE(rec)->kind = (uint8_t)kind;
 	switch (kind) {
 	case 0:
-		EF_U8(rec + 0xcu) = (uint8_t)read_parser_enum_39_names();
+		EF_MOBILE(rec)->type = (uint8_t)read_parser_enum_39_names();
 		break;
 	case 1:
-		EF_U8(rec + 0xcu) = (uint8_t)read_parser_enum_18_names();
+		EF_MOBILE(rec)->type = (uint8_t)read_parser_enum_18_names();
 		break;
 	case 2:
-		EF_U8(rec + 0xcu) = (uint8_t)read_parser_enum_27_names();
+		EF_MOBILE(rec)->type = (uint8_t)read_parser_enum_27_names();
 		break;
 	default:
 		guest_callptr3_x(g_gui_error_hook, 0x0018113cu, 0x00197abeu, g_parser_error_context);
 		break;
 	}
-	EF_U8(rec + 0xdu) = (uint8_t)read_parser_enum_10_names();
-	EF_U8(rec + 0xeu) = (uint8_t)read_parser_enum();
-	EF_U32(rec + 0xfu) = duplicate_parser_token();
-	EF_U16(rec + 0x13u) = (uint16_t)read_parser_integer();
+	EF_MOBILE(rec)->status = (uint8_t)read_parser_enum_10_names();
+	EF_MOBILE(rec)->side = (uint8_t)read_parser_enum();
+	EF_MOBILE(rec)->name = duplicate_parser_token();
+	EF_MOBILE(rec)->number = (uint16_t)read_parser_integer();
 	counter = g_campaign_mobile_index;
-	EF_U16(rec + 0x13u) = counter;
+	EF_MOBILE(rec)->number = counter;
 	g_campaign_mobile_index = (uint16_t)(counter + 1u);
-	EF_U8(rec + 0x15u) = (uint8_t)read_parser_integer();
-	EF_U8(rec + 0x16u) = (uint8_t)read_parser_integer();
-	EF_U16(rec + 0x17u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x29u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x2bu) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x2du) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x2fu) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x19u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x1bu) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x1du) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x1fu) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x21u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x23u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x25u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x27u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x31u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x31u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x31u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x51u) = (uint16_t)read_parser_integer();
-	EF_U16(rec + 0x53u) = 0u;
-	read_parser_text_record(EF_U32(rec + 0x4du));
-	read_parser_six_field_record(rec + 0x3bu);
+	EF_MOBILE(rec)->health = (uint8_t)read_parser_integer();
+	EF_MOBILE(rec)->repair = (uint8_t)read_parser_integer();
+	EF_MOBILE(rec)->mission_count = (uint16_t)read_parser_integer();
+	EF_MOBILE(rec)->positions[0] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->positions[1] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->positions[2] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->positions[3] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->missions[0] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->missions[1] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->missions[2] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->missions[3] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->flights[0] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->flights[1] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->flights[2] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->flights[3] = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->base = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->base = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->base = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->weapon_load = (int16_t)read_parser_integer();
+	EF_MOBILE(rec)->reserved_53 = 0u;
+	read_parser_text_record(EF_MOBILE(rec)->pilot);
+	read_parser_six_field_record(ef_guest_address(&EF_MOBILE(rec)->position));
 	return 1u;
 }
 
@@ -348,8 +346,8 @@ uint32_t read_record_header_f604(ef_addr32 record)
     EF_MISSION(record)->type = (uint8_t)read_parser_enum_30_names();
     EF_U16(0x00197abcu) = EF_MISSION(record)->type;
     EF_MISSION(record)->status = (uint8_t)read_parser_enum_10_names();
-    EF_MISSION(record)->base = (uint16_t)read_parser_integer();
-    EF_MISSION(record)->number = (uint16_t)read_parser_integer();
+    EF_MISSION(record)->base = (int16_t)read_parser_integer();
+    EF_MISSION(record)->number = (int16_t)read_parser_integer();
     count = (uint32_t)read_parser_integer() & 0xffu;
     EF_MISSION(record)->flight_count = (uint8_t)count;
     EF_MISSION(record)->flights = guest_allocate_parser_text(count * 124u, count);

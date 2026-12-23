@@ -75,7 +75,7 @@ static int16_t unit_type(int32_t unit, int32_t mission)
     ef_addr32 node = find_node_by_word_c1b8c((uint16_t)unit, UNIT_LIST);
 
     if (node != 0u)
-        return (int16_t)EF_U8(node + 0xcu);
+        return EF_MOBILE(node)->type;
     return group_type(mission);
 }
 

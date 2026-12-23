@@ -19,15 +19,6 @@
 #define SOURCE_POSITION      0x16u   /* 18 bytes */
 #define POSITION_SIZE        18u
 
-#define SITE_SIZE            0x55u
-#define SITE_INDEX           0x13u   /* word */
-#define SITE_SYSTEM          0x0cu   /* byte */
-#define SITE_SYSTEM_NAME     0x0fu   /* pointer */
-#define SITE_SIDE            0x0eu   /* byte */
-#define SITE_POSITION        0x3bu
-#define SITE_CREW            0x4du   /* pointer */
-#define CREW_SIZE            0x16u
-#define NO_LINK              0xffffu
 
 enum { SIDE_WEST_A = 0, SIDE_EAST_A = 1, SIDE_WEST_B = 2, SIDE_EAST_B = 3, SIDE_EAST_C = 4 };
 
@@ -45,8 +36,8 @@ static ef_addr32 duplicate_text(ef_addr32 text, ef_addr32 failure)
 
 static void set_system(ef_addr32 site, uint8_t system, ef_addr32 name)
 {
-	EF_U8(site + SITE_SYSTEM) = system;
-	EF_U32(site + SITE_SYSTEM_NAME) = duplicate_text(name, ALLOC_FAILED);
+	EF_MOBILE(site)->type = system;
+	EF_MOBILE(site)->name = duplicate_text(name, ALLOC_FAILED);
 }
 
 /* ROLL is 0..9: 0-4 the long-range system, 5-7 the medium one, 8-9 guns. */
@@ -77,45 +68,45 @@ static void choose_system(ef_addr32 site, uint8_t side, uint16_t roll)
 
 static void init_crew(ef_addr32 site, ef_addr32 source)
 {
-	ef_addr32 crew = EF_U32(site + SITE_CREW);
+	ef_addr32 crew = EF_MOBILE(site)->pilot;
 	uint32_t i;
 
-	EF_U32(crew) = duplicate_text(CREW_NAME, CREW_ALLOC_FAILED);
-	EF_U8(crew + 4u) = 0;
-	fill_bytes_b3fb0(EF_U32(site + SITE_CREW) + 5u, 0, 4);
-	EF_U16(site + 0x51u) = 0;
-	EF_U16(site + 0x53u) = 0;
+	EF_PILOT(crew)->name = duplicate_text(CREW_NAME, CREW_ALLOC_FAILED);
+	EF_PILOT(crew)->position = 0;
+	fill_bytes_b3fb0(ef_guest_address(EF_PILOT(EF_MOBILE(site)->pilot)->reserved_5), 0, 4);
+	EF_MOBILE(site)->weapon_load = 0;
+	EF_MOBILE(site)->reserved_53 = 0;
 	for (i = 0; i < POSITION_SIZE; i++)
-		EF_U8(site + SITE_POSITION + i) = EF_U8(source + SOURCE_POSITION + i);
-	EF_U8(EF_U32(site + SITE_CREW) + 9u) = 0;
+		EF_U8(ef_guest_address(&EF_MOBILE(site)->position) + i) = EF_U8(source + SOURCE_POSITION + i);
+	EF_PILOT(EF_MOBILE(site)->pilot)->missions = 0;
 }
 
 static ef_addr32 create_site(ef_addr32 source, uint16_t index)
 {
-	ef_addr32 site = guest_fn_cc6c0_x(SITE_SIZE, ALLOC_FAILED);
+	ef_addr32 site = guest_fn_cc6c0_x((uint32_t)sizeof(ef_campaign_mobile), ALLOC_FAILED);
 	ef_addr32 crew;
 
-	fill_bytes_b3fb0(site, 0, SITE_SIZE);
-	crew = guest_fn_cc6c0_x(CREW_SIZE, ALLOC_FAILED);
-	EF_U32(site + SITE_CREW) = crew;
-	fill_bytes_b3fb0(crew, 0, CREW_SIZE);
-	EF_U16(site + 0x09u) = 0;
-	EF_U8(site + 0x0bu) = 2;
-	EF_U8(site + 0x0du) = 0;
-	EF_U8(site + SITE_SIDE) = EF_U8(source + SOURCE_SIDE);
-	fill_bytes_b3fb0(site + 0x19u, 0xff, 4);
-	fill_bytes_b3fb0(site + 0x21u, 0xff, 4);
-	fill_bytes_b3fb0(site + 0x29u, 0xff, 4);
-	EF_U16(site + 0x31u) = NO_LINK;
-	EF_U16(site + 0x17u) = 0;
-	EF_U8(site + 0x16u) = 0;
-	EF_U8(site + 0x15u) = 100;
-	EF_U16(site + 0x33u) = NO_LINK;
-	EF_U16(site + 0x35u) = NO_LINK;
-	EF_U16(site + 0x37u) = NO_LINK;
-	EF_U16(site + 0x39u) = NO_LINK;
-	EF_U16(site + SITE_INDEX) = index;
-	if (EF_U32(site + SITE_CREW) != 0u)
+	fill_bytes_b3fb0(site, 0, (uint32_t)sizeof(ef_campaign_mobile));
+	crew = guest_fn_cc6c0_x((uint32_t)sizeof(ef_campaign_pilot), ALLOC_FAILED);
+	EF_MOBILE(site)->pilot = crew;
+	fill_bytes_b3fb0(crew, 0, (uint32_t)sizeof(ef_campaign_pilot));
+	EF_MOBILE(site)->assigned = 0;
+	EF_MOBILE(site)->kind = EF_MISSION_KIND_GROUND;
+	EF_MOBILE(site)->status = EF_STATUS_OK;
+	EF_MOBILE(site)->side = EF_U8(source + SOURCE_SIDE);
+	fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(site)->missions), 0xff, 4);
+	fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(site)->flights), 0xff, 4);
+	fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(site)->positions), 0xff, 4);
+	EF_MOBILE(site)->base = -1;
+	EF_MOBILE(site)->mission_count = 0;
+	EF_MOBILE(site)->repair = 0;
+	EF_MOBILE(site)->health = 100;
+	EF_MOBILE(site)->reserved_33[0] = -1;
+	EF_MOBILE(site)->reserved_33[1] = -1;
+	EF_MOBILE(site)->reserved_33[2] = -1;
+	EF_MOBILE(site)->reserved_33[3] = -1;
+	EF_MOBILE(site)->number = index;
+	if (EF_MOBILE(site)->pilot != 0u)
 		init_crew(site, source);
 	return site;
 }
@@ -133,7 +124,7 @@ void create_defence_sites_afc5c(ef_addr32 head, ef_addr32 tail, ef_addr32 source
 	int16_t entries, variants, entry, variant;
 
 	if (tail != 0u)
-		index = (uint16_t)(EF_U16(EF_U32(tail) + SITE_INDEX) + 1u);
+		index = (uint16_t)(EF_MOBILE(EF_U32(tail))->number + 1u);
 	for (source = EF_U32(sources); source != 0u; source = EF_U32(source + SOURCE_NEXT)) {
 		entries = (int16_t)count_open_entries_cc840(source);
 		if (entries == 0)

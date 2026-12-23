@@ -95,9 +95,9 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 				g_route_slot_y[25] = yw;
 				g_planner_airbase_node = node;
 				rec = find_node_by_record_b(0x00137958u, node);
-				p1 = EF_U32(rec + 0x33u);
+				p1 = EF_BASE(rec)->units;
 				EF_U8(0x001a5530u) = EF_U8(p1);
-				p2 = EF_U32(rec + 0x37u);
+				p2 = EF_BASE(rec)->units_used;
 				g_planner_airbase = rec;
 				d = (uint32_t)(uint8_t)(EF_U8(p1) - EF_U8(p2));
 				g_assignment_entry_count = (uint8_t)d;
@@ -159,9 +159,9 @@ void draw_count_icon_4d24c(uint32_t x, uint32_t y, uint32_t rec, uint32_t count)
     if (EF_U16(rec + 0x36u) == 0u)
         return;
     while (node != 0u) {
-        if (EF_U32(node + 0x11u) == EF_U32(rec + 0x16u) && EF_U32(node + 0x15u) == EF_U32(rec + 0x1au))
-            count = (uint32_t)EF_U8(EF_U32(node + 0x33u)) - (uint32_t)EF_U8(EF_U32(node + 0x37u));
-        node = EF_U32(node + 4u);
+        if (EF_BASE(node)->position.x == EF_U32(rec + 0x16u) && EF_BASE(node)->position.y == EF_U32(rec + 0x1au))
+            count = (uint32_t)EF_U8(EF_BASE(node)->units) - (uint32_t)EF_U8(EF_BASE(node)->units_used);
+        node = EF_BASE(node)->next;
     }
     cx = (int16_t)count;
     if (cx == 0)

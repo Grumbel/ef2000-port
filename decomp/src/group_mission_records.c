@@ -187,7 +187,7 @@ ef_addr32 build_object_records_b9c68(uint8_t mode, uint8_t slot, uint8_t flag)
         add_time_offset_b54d0(ef_guest_address(&v0), ef_guest_address(&v8),
                               ef_guest_address(&v4),
                               EF_S32(0x001a5718u + (uint32_t)flag * 2u) >> 16,
-                              (uint32_t)(EF_S32(g_planner_airbase + 0x46u) >> 16));
+                              (uint32_t)EF_BASE(g_planner_airbase)->slot_count);
         rec->hour = (int16_t)v0;
         rec->second = 0;
         rec->minute = (int16_t)v8;
@@ -236,8 +236,8 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
     EF_MISSION(group)->side = 0;
     EF_MISSION(group)->status = 0;
     EF_MISSION(group)->reserved_d = 0;
-    EF_MISSION(group)->base = EF_U16(g_planner_airbase + 0x09u);
-    EF_MISSION(group)->number = (uint16_t)id;
+    EF_MISSION(group)->base = EF_BASE(g_planner_airbase)->number;
+    EF_MISSION(group)->number = (int16_t)id;
     EF_MISSION(group)->has_awacs = (uint16_t)list_has_matching_node(list, 0, EF_MISSION_AWACS_PATROL);
     EF_MISSION(group)->has_jstars = (uint16_t)list_has_matching_node(list, 0, EF_MISSION_JSTARS_PATROL);
     EF_MISSION(group)->flight_count = g_campaign_launch_group_count;
@@ -333,8 +333,8 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
             && (g_assignment_selected_record != 0u || entry->role == 0x0bu))
             classify_object_b4ee0(ef_guest_address(entry));
         collect_list_entries_c193c(ef_guest_address(EF_MISSION_FLIGHT(group, i)), collect_list,
-                                   EF_U32(g_planner_airbase + 0x11u),
-                                   EF_U32(g_planner_airbase + 0x15u));
+                                   EF_BASE(g_planner_airbase)->position.x,
+                                   EF_BASE(g_planner_airbase)->position.y);
     }
     list_insert_head(group, list, tail);
     g_player_mission_flight = EF_U8(0x001a57a1u);

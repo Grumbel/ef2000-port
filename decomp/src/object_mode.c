@@ -147,7 +147,7 @@ void update_object_mode(void)
 /* 0xcbfa0, 79 bytes. Default range of an object: 400 for kinds 1 and 3, else 300. */
 int32_t default_range_cbfa0(ef_addr32 object)
 {
-    uint8_t kind = EF_U8(object + 0xbu);
+    uint8_t kind = EF_BASE(object)->side;
 
     if (kind == 1 || kind == 3)
         return 400;

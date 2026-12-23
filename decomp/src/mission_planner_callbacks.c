@@ -740,7 +740,7 @@ void fill_atc_list_4fa64(void)
 		flight = (int16_t)find_free_slot_run_b58a8(g_planner_airbase, (int16_t)start, 1);
 		add_time_offset_b54d0(ef_guest_address(&hours), ef_guest_address(&minutes),
 			ef_guest_address(&seconds), flight,
-			(uint32_t)(int32_t)EF_S16(g_planner_airbase + 0x48u));
+			(uint32_t)(int32_t)EF_BASE(g_planner_airbase)->slot_count);
 		EF_U8(atc_slot_entry(slot)) = 0;
 		EF_U8(atc_slot_entry(slot) + 1u) = (uint8_t)hours;
 		EF_U8(atc_slot_entry(slot) + 2u) = (uint8_t)minutes;

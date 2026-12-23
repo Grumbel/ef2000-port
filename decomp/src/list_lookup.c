@@ -182,14 +182,14 @@ uint8_t map_code_bce98(uint8_t code)
 /* 0xbcf18, 13 bytes. Byte +0xd is zero. */
 uint32_t record_flag_clear_d(ef_addr32 record)
 {
-    return EF_U8(record + 0xdu) == 0;
+    return EF_MOBILE(record)->status == EF_STATUS_OK;
 }
 
 /* 0xbcf28, 28 bytes. Dwords +0x11/+0x15 equal the other record's +0x3b/+0x3f. */
 uint32_t records_share_position(ef_addr32 first, ef_addr32 second)
 {
-    return EF_U32(first + 0x11u) == EF_U32(second + 0x3bu) &&
-           EF_U32(first + 0x15u) == EF_U32(second + 0x3fu);
+    return EF_BASE(first)->position.x == EF_MOBILE(second)->position.x &&
+           EF_BASE(first)->position.y == EF_MOBILE(second)->position.y;
 }
 
 /* 0xbd4e0, 39 bytes. AL is 2, 3, 4, 9 or 0x0c. */
@@ -201,7 +201,7 @@ uint32_t code_is_2_3_4_9_0c(uint8_t code)
 /* 0xbd728, 20 bytes. DL (as a signed word) is below the signed word +0x23. */
 uint32_t value_below_word_23(ef_addr32 record, uint8_t value)
 {
-    return (int16_t)value < EF_S16(record + 0x23u);
+    return (int16_t)value < EF_BASE(record)->supply;
 }
 
 /* 0xbdbc8, 47 bytes. Count the 10-byte entries (pointer +6, count byte +5)
@@ -243,10 +243,10 @@ ef_addr32 find_node_by_pair(int16_t first, int16_t second, ef_addr32 head)
  * differ and the first is nonzero. */
 uint32_t linked_records_differ(ef_addr32 record)
 {
-    uint8_t first = EF_U8(EF_U32(record + 0x33u) + 0x22u);
+    uint8_t first = EF_U8(EF_BASE(record)->units + 0x22u);
     if (first == 0)
         return 0;
-    return first != EF_U8(EF_U32(record + 0x37u) + 0x22u);
+    return first != EF_U8(EF_BASE(record)->units_used + 0x22u);
 }
 
 /* 0xbfcd8, 36 bytes. Node in the list at *EDX with dwords +0x16/+0x1a equal
@@ -255,8 +255,8 @@ ef_addr32 find_node_by_record_a(ef_addr32 record, ef_addr32 head)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        if (EF_U32(node + 0x16u) == EF_U32(record + 0x11u) &&
-            EF_U32(node + 0x1au) == EF_U32(record + 0x15u))
+        if (EF_U32(node + 0x16u) == EF_BASE(record)->position.x &&
+            EF_U32(node + 0x1au) == EF_BASE(record)->position.y)
             return node;
         node = EF_U32(node + 4u);
     }
@@ -269,10 +269,10 @@ ef_addr32 find_node_by_record_b(ef_addr32 head, ef_addr32 record)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        if (EF_U32(node + 0x11u) == EF_U32(record + 0x16u) &&
-            EF_U32(node + 0x15u) == EF_U32(record + 0x1au))
+        if (EF_BASE(node)->position.x == EF_U32(record + 0x16u) &&
+            EF_BASE(node)->position.y == EF_U32(record + 0x1au))
             return node;
-        node = EF_U32(node + 4u);
+        node = EF_BASE(node)->next;
     }
     return 0;
 }
@@ -282,9 +282,9 @@ ef_addr32 find_node_by_word_c1b8c(uint16_t key, ef_addr32 head)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        if (EF_U16(node + 0x13u) == key)
+        if (EF_MOBILE(node)->number == key)
             return node;
-        node = EF_U32(node + 4u);
+        node = EF_MOBILE(node)->next;
     }
     return 0;
 }
@@ -294,9 +294,9 @@ ef_addr32 find_node_by_word_cb5f8(uint16_t key, ef_addr32 head)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        if (EF_U16(node + 0x13u) == key)
+        if (EF_MOBILE(node)->number == key)
             return node;
-        node = EF_U32(node + 4u);
+        node = EF_MOBILE(node)->next;
     }
     return 0;
 }

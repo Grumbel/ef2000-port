@@ -89,10 +89,10 @@ ef_addr32 allocate_weighted_node_records(ef_addr32 list_addr, ef_addr32 count_ad
 
     EF_U32(count_addr) = 0;
     while (node != 0) {
-        int32_t v = (int32_t)EF_U32(node + 0x4f) >> 16;
+        int32_t v = EF_MOBILE(node)->weapon_load;
 
         EF_S32(count_addr) += (v - (v >> 31)) >> 1;
-        node = EF_U32(node + 4);
+        node = EF_MOBILE(node)->next;
     }
     if (EF_S32(count_addr) == 0) {
         EF_U32(count_addr) = 0x7d0;

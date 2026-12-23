@@ -81,16 +81,16 @@ void free_node_list_b18b8(ef_addr32 head, ef_addr32 other)
 /* 0xb1918, 91 bytes. Free the owned blocks of a record, then the record. */
 void free_record_b1918(ef_addr32 record)
 {
-    if (EF_U32(record + 0x33u) != 0)
-        guest_fn_cc768(EF_U32(record + 0x33u));
-    if (EF_U32(record + 0x37u) != 0)
-        guest_fn_cc768(EF_U32(record + 0x37u));
-    if (EF_U32(record + 0x3eu) != 0)
-        guest_fn_cc768(EF_U32(record + 0x3eu));
-    if (EF_U32(record + 0x42u) != 0)
-        guest_fn_cc768(EF_U32(record + 0x42u));
-    if (EF_U16(record + 0x48u) != 0)
-        guest_fn_cc768(EF_U32(record + 0x4au));
+    if (EF_BASE(record)->units != 0)
+        guest_fn_cc768(EF_BASE(record)->units);
+    if (EF_BASE(record)->units_used != 0)
+        guest_fn_cc768(EF_BASE(record)->units_used);
+    if (EF_BASE(record)->ground_units != 0)
+        guest_fn_cc768(EF_BASE(record)->ground_units);
+    if (EF_BASE(record)->ground_units_used != 0)
+        guest_fn_cc768(EF_BASE(record)->ground_units_used);
+    if (EF_BASE(record)->slot_count != 0)
+        guest_fn_cc768(EF_BASE(record)->slots);
     guest_fn_cc768(record);
 }
 
@@ -101,13 +101,13 @@ void free_nested_record_b19a0(ef_addr32 record)
 
     if (record == 0)
         return;
-    if (EF_U32(record + 0xfu) != 0)
-        guest_fn_cc768(EF_U32(record + 0xfu));
-    nested = EF_U32(record + 0x4du);
+    if (EF_MOBILE(record)->name != 0)
+        guest_fn_cc768(EF_MOBILE(record)->name);
+    nested = EF_MOBILE(record)->pilot;
     if (nested != 0) {
-        if (EF_U32(nested) != 0)
-            guest_fn_cc768(EF_U32(nested));
-        guest_fn_cc768(EF_U32(record + 0x4du));
+        if (EF_PILOT(nested)->name != 0)
+            guest_fn_cc768(EF_PILOT(nested)->name);
+        guest_fn_cc768(EF_MOBILE(record)->pilot);
     }
     guest_fn_cc768(record);
 }
@@ -118,9 +118,9 @@ void free_kind2_nodes_ca838(ef_addr32 head, ef_addr32 other)
     ef_addr32 node = EF_U32(head);
 
     while (node != 0) {
-        ef_addr32 next = EF_U32(node + 4u);
+        ef_addr32 next = EF_MOBILE(node)->next;
 
-        if (EF_U8(node + 0xbu) == 2) {
+        if (EF_MOBILE(node)->kind == EF_MISSION_KIND_GROUND) {
             unlink_node_bc594(node, head, other);
             free_nested_record_b19a0(node);
         }

@@ -10,9 +10,9 @@
 /* 0xb04e8, 107 bytes. Is record B (EDX) within the range limit of record A (EAX)? Distance of the integer coordinates at +0x11/+0x15 (0xf83d0) is compared with a double picked by A's kind byte +0xb: kinds 0, 2 and 5 use 0x18dddf, kinds 1, 3 and 4 use 0x18ddd7, other kinds always fail. Returns 1 when the distance is below the limit. */
 uint32_t in_kind_range_b04e8(ef_addr32 a, ef_addr32 b)
 {
-    double d = int_distance_2d_f83d0((int32_t)EF_U32(a + 0x11u), (int32_t)EF_U32(b + 0x11u), (int32_t)EF_U32(a + 0x15u), (int32_t)EF_U32(b + 0x15u));
+    double d = int_distance_2d_f83d0((int32_t)EF_BASE(a)->position.x, (int32_t)EF_BASE(b)->position.x, (int32_t)EF_BASE(a)->position.y, (int32_t)EF_BASE(b)->position.y);
     double lim;
-    switch (EF_U8(a + 0xbu)) {
+    switch (EF_BASE(a)->side) {
     case 0: case 2: case 5:
         lim = 300.0;
         return d < lim ? 1u : 0u;
@@ -31,10 +31,10 @@ uint32_t count_typed_nodes_b0b00(uint32_t kind, uint32_t head, uint32_t arg)
     uint32_t count = 0u;
     uint8_t k = (uint8_t)kind;
     while (node != 0u) {
-        if (k <= 1u && EF_U8(node + 0xcu) == 0x31u) {
+        if (k <= 1u && EF_BASE(node)->type == EF_BASE_AIRFIELD) {
             uint32_t t;
             if ((guest_fn_bc7ec(guest_fn_bfcd8_x(node, arg)) & 0xffffu) != 0u) {
-                t = EF_U16(node + 9u);
+                t = (uint16_t)EF_BASE(node)->number;
                 if (k == 0u) {
                     if ((t >= 0x11u && t <= 0x16u) || (t >= 0x18u && t <= 0x1au))
                         count++;
@@ -44,7 +44,7 @@ uint32_t count_typed_nodes_b0b00(uint32_t kind, uint32_t head, uint32_t arg)
                 }
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_BASE(node)->next;
     }
     return count;
 }
@@ -71,15 +71,15 @@ uint32_t find_paired_node_b49b4(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
     if (node == 0u)
         return 0u;
     while (node != 0u) {
-        if (EF_U8(node + 0xcu) == 0x31u
-            && (uint16_t)group_flag_negative_cc1ac(g, EF_U8(node + 0xbu), list) != 0u) {
+        if (EF_BASE(node)->type == EF_BASE_AIRFIELD
+            && (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) != 0u) {
             in = EF_U32(node + inner_off);
             if (in == 0u)
-                return EF_U16(node + 9u);
+                return (uint16_t)EF_BASE(node)->number;
             while (in != 0u) {
-                if (EF_U8(in + 0xcu) == 0x31u
-                    && (uint16_t)group_flag_positive_cc22c(g, EF_U8(in + 0xbu), list) != 0u)
-                    return EF_U16(in + 9u);
+                if (EF_BASE(in)->type == EF_BASE_AIRFIELD
+                    && (uint16_t)group_flag_positive_cc22c(g, EF_BASE(in)->side, list) != 0u)
+                    return (uint16_t)EF_BASE(in)->number;
                 in = EF_U32(in + inner_off);
             }
             /* ORIGINAL BUG: the outer step reuses the exhausted (null) inner pointer, reading the link at guest address 0 or 4 instead of the outer node's. */
@@ -100,38 +100,38 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
     if (g > 5u)
         return 0u;
     if (g == 0u || g == 2u || g == 5u) {
-        for (node = EF_U32(a); node != 0u; node = EF_U32(node + 4u)) {
-            if (EF_U8(node + 0xcu) != 0x31u || (uint16_t)group_flag_negative_cc1ac(g, EF_U8(node + 0xbu), list) == 0u)
+        for (node = EF_U32(a); node != 0u; node = EF_BASE(node)->next) {
+            if (EF_BASE(node)->type != EF_BASE_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
                 continue;
-            if (EF_U32(node) == 0u)
+            if (EF_BASE(node)->previous == 0u)
                 return node;
             for (;;) {
-                nxt = EF_U32(node);
+                nxt = EF_BASE(node)->previous;
                 if (nxt == 0u)
                     return 0u;
-                if (EF_U8(nxt + 0xbu) == g && EF_U8(nxt + 0xcu) == 0x31u)
+                if (EF_BASE(nxt)->side == g && EF_BASE(nxt)->type == EF_BASE_AIRFIELD)
                     return nxt;
-                node = EF_U32(node);
+                node = EF_BASE(node)->previous;
             }
         }
         return 0u;
     }
-    for (node = EF_U32(b); node != 0u; node = EF_U32(node)) {
-        if (EF_U8(node + 0xcu) != 0x31u || (uint16_t)group_flag_negative_cc1ac(g, EF_U8(node + 0xbu), list) == 0u)
+    for (node = EF_U32(b); node != 0u; node = EF_BASE(node)->previous) {
+        if (EF_BASE(node)->type != EF_BASE_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
             continue;
-        if (EF_U32(node + 4u) == 0u)
+        if (EF_BASE(node)->next == 0u)
             return node;
         for (;;) {
-            nxt = EF_U32(node + 4u);
+            nxt = EF_BASE(node)->next;
             if (nxt == 0u)
                 return 0u;
-            if (EF_U8(nxt + 0xbu) == g && EF_U8(nxt + 0xcu) == 0x31u)
+            if (EF_BASE(nxt)->side == g && EF_BASE(nxt)->type == EF_BASE_AIRFIELD)
                 return nxt;
-            node = EF_U32(node + 4u);
+            node = EF_BASE(node)->next;
         }
     }
-    for (node = EF_U32(a); node != 0u; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xcu) == 0x31u && (uint16_t)group_flag_positive_cc22c(g, EF_U8(node + 0xbu), list) != 0u)
+    for (node = EF_U32(a); node != 0u; node = EF_BASE(node)->next) {
+        if (EF_BASE(node)->type == EF_BASE_AIRFIELD && (uint16_t)group_flag_positive_cc22c(g, EF_BASE(node)->side, list) != 0u)
             return node;
     }
     return 0u;
@@ -153,8 +153,8 @@ uint32_t find_node_b4db0(uint32_t head_a, uint32_t head_b, uint32_t kind, uint32
         link = 0u;
     }
     while (node != 0u) {
-        if (EF_U8(node + 0xcu) == 0x31u &&
-            ((uint16_t)group_flag_negative_cc1ac(k, EF_U8(node + 0xbu), param) & 0xffffu) != 0u)
+        if (EF_BASE(node)->type == EF_BASE_AIRFIELD &&
+            ((uint16_t)group_flag_negative_cc1ac(k, EF_BASE(node)->side, param) & 0xffffu) != 0u)
             return node;
         node = EF_U32(node + link);
     }
@@ -227,19 +227,19 @@ uint8_t class_selector_code_b9e9c(uint32_t obj, uint32_t sel)
 /* 0xbef2c, 99 bytes. Sum, over up to 8 leading characters of the string returned by 0xfb87c (stopping at '%'), of the difference of two per-character byte tables at OBJ+0x33 and OBJ+0x37. */
 int32_t sum_char_table_diff_bef2c(uint32_t a, uint32_t b, uint32_t obj)
 {
-    uint32_t kind = EF_U8(obj + 0xbu);
+    uint32_t kind = EF_BASE(obj)->side;
     uint32_t str = alloc_plane_priority_fb87c(a & 0xffu, b & 0xffu, kind);
     uint32_t sum = 0u;
     int16_t i;
     for (i = 0; i < 8; i++) {
         uint32_t c = EF_U8(str + (uint32_t)(int32_t)i);
-        uint32_t t1 = EF_U32(obj + 0x33u);
+        uint32_t t1 = EF_BASE(obj)->units;
         uint32_t d;
         if (c == 0x25u)
             break;
         /* ORIGINAL BUG: only the low byte of the table pointer is replaced, so bits 16..31 of the pointer leak into the difference */
         d = (t1 & 0xffff0000u) | EF_U8(t1 + c);
-        d -= EF_U8(EF_U32(obj + 0x37u) + c);
+        d -= EF_U8(EF_BASE(obj)->units_used + c);
         sum += d;
     }
     free_checked(str);
@@ -296,13 +296,13 @@ void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 	int32_t ax;
 
 	while (node != 0u) {
-		if (EF_U8(node + 0xdu) != 7u) {
+		if (EF_MOBILE(node)->status != EF_STATUS_RESERVED) {
 			if (g_campaign_conflict != 0u) {
-				EF_U8(node + 0xdu) = 0u;
-				EF_U8(node + 0x15u) = 0x64u;
-				EF_U16(node + 9u) = 0u;
+				EF_MOBILE(node)->status = EF_STATUS_OK;
+				EF_MOBILE(node)->health = 100;
+				EF_MOBILE(node)->assigned = 0u;
 			}
-			EF_U16(node + 9u) = 0u;
+			EF_MOBILE(node)->assigned = 0u;
 			if (g_campaign_load_mode == 0u && g_campaign_conflict == 0u) {
 				p = EF_U32(head2);
 				while (p != 0u) {
@@ -314,52 +314,50 @@ void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 								continue;
 							for (ax = 0; ax < (int32_t)flight->count; ax++) {
 								ptr = flight->unit_numbers;
-								if (EF_U16(node + 0x13u) == EF_U16(ptr + (uint32_t)(ax * 2)))
-									EF_U16(node + 9u) = 1u;
+								if (EF_MOBILE(node)->number == EF_U16(ptr + (uint32_t)(ax * 2)))
+									EF_MOBILE(node)->assigned = 1u;
 							}
 						}
 					}
 					p = EF_MISSION(p)->next;
 				}
 			}
-			fill_bytes_b3fb0(node + 0x29u, 0xffffffffu, 4u);
-			fill_bytes_b3fb0(node + 0x19u, 0xffffffffu, 4u);
-			fill_bytes_b3fb0(node + 0x21u, 0xffffffffu, 4u);
-			EF_U16(node + 0x31u) = 0xffffu;
-			EF_U16(node + 0x51u) = 0u;
-			rec = EF_U32(node + 0x4du);
-			EF_U16(node + 0x53u) = 0u;
+			fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(node)->positions), 0xffffffffu, 4u);
+			fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(node)->missions), 0xffffffffu, 4u);
+			fill_bytes_b3fb0(ef_guest_address(EF_MOBILE(node)->flights), 0xffffffffu, 4u);
+			EF_MOBILE(node)->base = -1;
+			EF_MOBILE(node)->weapon_load = 0;
+			rec = EF_MOBILE(node)->pilot;
+			EF_MOBILE(node)->reserved_53 = 0u;
 			if (rec != 0u)
 				EF_U8(rec + 9u) = 0u;
-			st = EF_U8(node + 0xdu);
+			st = EF_MOBILE(node)->status;
 			if (st != 1u && st != 2u) {
 				if (st != 7u)
-					EF_U8(node + 0xdu) = 0u;
-				EF_U8(node + 0x15u) = 0x64u;
+					EF_MOBILE(node)->status = EF_STATUS_OK;
+				EF_MOBILE(node)->health = 100;
 			}
 		}
-		node = EF_U32(node + 4u);
+		node = EF_MOBILE(node)->next;
 	}
 }
 
 /* 0xcaea0, 296 bytes. Refresh the cached 18-byte blocks of a node list from a table of COUNT (EBX, signed 16 bits) 0x1b-byte entries at TABLE (EDX): for every node of the list whose head pointer is stored at HEADPTR (EAX) and every entry, test the word pairs (node +0x1f/+0x27, +0x1d/+0x25, +0x1b/+0x23, +0x19/+0x21) against the entry words +3/+5 in that order; the first pair that matches and whose cached block at node +0x3b differs from the entry's block at +9 gets the block copied over, matching blocks leave it alone and the search continues. */
 void refresh_node_blocks_caea0(ef_addr32 headptr, ef_addr32 table, uint32_t count)
 {
-    static const uint8_t pa[4] = { 0x1fu, 0x1du, 0x1bu, 0x19u };
-    static const uint8_t pb[4] = { 0x27u, 0x25u, 0x23u, 0x21u };
     ef_addr32 node = EF_U32(headptr);
     int16_t i;
     int j;
     uint32_t n;
-    for (; node != 0u; node = EF_U32(node + 4u)) {
+    for (; node != 0u; node = EF_MOBILE(node)->next) {
         for (i = 0; (int16_t)count > 0 && i < (int16_t)count; i++) {
             ef_addr32 e = table + (uint32_t)((int32_t)i * 0x1b);
-            for (j = 0; j < 4; j++) {
-                if (EF_U16(node + pa[j]) != EF_U16(e + 3u) || EF_U16(node + pb[j]) != EF_U16(e + 5u))
+            for (j = 3; j >= 0; j--) {
+                if (EF_MOBILE(node)->missions[j] != EF_S16(e + 3u) || EF_MOBILE(node)->flights[j] != EF_S16(e + 5u))
                     continue;
-                if (EF_U32(node + 0x3bu) != EF_U32(e + 9u) || EF_U32(node + 0x3fu) != EF_U32(e + 0xdu)) {
+                if (EF_MOBILE(node)->position.x != EF_U32(e + 9u) || EF_MOBILE(node)->position.y != EF_U32(e + 0xdu)) {
                     for (n = 0u; n < 18u; n++)
-                        EF_U8(node + 0x3bu + n) = EF_U8(e + 9u + n);
+                        EF_U8(ef_guest_address(&EF_MOBILE(node)->position) + n) = EF_U8(e + 9u + n);
                     break;
                 }
             }

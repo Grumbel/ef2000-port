@@ -45,15 +45,15 @@ void copy_matching_fields_cabe8(ef_addr32 list_a, ef_addr32 list_b)
     while (source != 0) {
         /* The original never reloads the target list, so only the first source node can match. */
         while (target != 0) {
-            if (EF_U32(source + 0x11u) == EF_U32(target + 0x16u) && EF_U32(source + 0x15u) == EF_U32(target + 0x1au)) {
-                EF_U16(target + 0x32u) = EF_U16(source + 0x23u);
+            if (EF_BASE(source)->position.x == EF_U32(target + 0x16u) && EF_BASE(source)->position.y == EF_U32(target + 0x1au)) {
+                EF_U16(target + 0x32u) = (uint16_t)EF_BASE(source)->supply;
                 if ((int16_t)EF_U16(target + 0x32u) < 0x3e8)
                     EF_U16(target + 0x32u) = (uint16_t)(EF_U16(target + 0x32u) + 0x3e8u);
-                EF_U16(target + 0x34u) = EF_U16(source + 0x25u);
+                EF_U16(target + 0x34u) = (uint16_t)EF_BASE(source)->supply_used;
             }
             target = EF_U32(target + 4u);
         }
-        source = EF_U32(source + 4u);
+        source = EF_BASE(source)->next;
     }
 }
 

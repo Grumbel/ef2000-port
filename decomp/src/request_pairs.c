@@ -8,24 +8,11 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define NODE_NEXT        0x04u
-#define NODE_ID          0x0bu /* byte */
-#define NODE_KIND        0x0cu /* byte */
-#define NODE_RATE        0x48u /* int16 */
-#define NODE_SPLIT       0x4eu /* word: 0 halves, 1 full, 2 quarters, 3 sixths */
-#define NODE_STATE       0x50u /* int16 */
 #define KIND_GROUP       0x31u
 
 #define RECORD_SLOTS     0x06u /* pointer to the slot sizes, bytes +2 and +3 */
 
 /* Entries of the S2 list renumbered after a fitted pair. */
-#define ENTRY_NEXT       0x04u
-#define ENTRY_STATE      0x09u /* int16 */
-#define ENTRY_FLAG_B     0x0bu
-#define ENTRY_FLAG_D     0x0du
-#define ENTRY_ID         0x19u /* int16 */
-#define ENTRY_PHASE      0x21u /* int16 */
-#define ENTRY_SECOND     0x29u /* int16 */
 #define MAX_ENTRIES      8     /* the original's stack array; a ninth match overruns its frame */
 
 #define PAIR_COUNT       EF_S16(0x0041f390u) /* kept in memory, read back every round */
@@ -66,16 +53,16 @@ static void renumber_entries(ef_addr32 list, int16_t id)
     ef_addr32 entry;
     int16_t count = 0, i;
 
-    for (entry = EF_U32(list); entry != 0u; entry = EF_U32(entry + ENTRY_NEXT)) {
-        if (EF_S16(entry + ENTRY_ID) == id && EF_S16(entry + ENTRY_PHASE) == 0 && EF_U8(entry + ENTRY_FLAG_B) == 0u &&
-            EF_S16(entry + ENTRY_STATE) == 1 && EF_U8(entry + ENTRY_FLAG_D) == 0u && count < MAX_ENTRIES)
+    for (entry = EF_U32(list); entry != 0u; entry = EF_MOBILE(entry)->next) {
+        if (EF_MOBILE(entry)->missions[0] == id && EF_MOBILE(entry)->flights[0] == 0 && EF_MOBILE(entry)->kind == EF_MISSION_KIND_PLANE &&
+            (int16_t)EF_MOBILE(entry)->assigned == 1 && EF_MOBILE(entry)->status == EF_STATUS_OK && count < MAX_ENTRIES)
             entries[count++] = entry;
     }
     for (i = 0; i < count; i++) {
         entry = entries[i];
-        EF_S16(entry + ENTRY_ID) = (int16_t)(i < 2 ? id : id + 1);
-        EF_S16(entry + ENTRY_PHASE) = 0;
-        EF_S16(entry + ENTRY_SECOND) = (int16_t)(i == 2 || i == 0 ? 0 : 1);
+        EF_MOBILE(entry)->missions[0] = (int16_t)(i < 2 ? id : id + 1);
+        EF_MOBILE(entry)->flights[0] = 0;
+        EF_MOBILE(entry)->positions[0] = (int16_t)(i == 2 || i == 0 ? 0 : 1);
     }
 }
 
@@ -92,15 +79,15 @@ uint16_t plan_request_pairs_bf444(uint16_t value, ef_addr32 list, uint32_t arg_b
     ef_addr32 node, record;
     int16_t strength, pairs, divisor, id, i;
 
-    for (node = EF_U32(list); node != 0u; node = EF_U32(node + NODE_NEXT)) {
-        if (EF_U8(node + NODE_KIND) != KIND_GROUP || EF_S16(node + NODE_STATE) != 1)
+    for (node = EF_U32(list); node != 0u; node = EF_BASE(node)->next) {
+        if (EF_BASE(node)->type != KIND_GROUP || EF_BASE(node)->active != 1)
             continue;
-        if ((uint16_t)find_node_matching_cc51c(EF_U8(node + NODE_ID), s3, 2) == 0u)
+        if ((uint16_t)find_node_matching_cc51c(EF_BASE(node)->side, s3, 2) == 0u)
             continue;
         strength = (int16_t)sum_char_table_diff_bef2c(2, 3, node);
         if (strength == 0)
             continue;
-        switch (EF_U16(node + NODE_SPLIT)) {
+        switch (EF_BASE(node)->stance) {
         case 0:
             strength /= 2;
             break;
@@ -116,14 +103,14 @@ uint16_t plan_request_pairs_bf444(uint16_t value, ef_addr32 list, uint32_t arg_b
             return 0;
         }
         pairs = pair_count(strength);
-        if (EF_U8(node + NODE_ID) == 0u && pairs > 3)
+        if (EF_BASE(node)->side == 0u && pairs > 3)
             pairs = 2;
         if (pairs == 0)
             continue;
-        record = create_slot_record_fc0ec(EF_U8(node + NODE_ID), 2);
+        record = create_slot_record_fc0ec(EF_BASE(node)->side, 2);
         if (record == 0u)
             continue;
-        divisor = (int16_t)divisor_for_rate(EF_S16(node + NODE_RATE));
+        divisor = (int16_t)divisor_for_rate(EF_BASE(node)->slot_count);
         PAIR_COUNT = 0;
         do {
             set_slot_size(record, large_groups() ? 8 : 4);

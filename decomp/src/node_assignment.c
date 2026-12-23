@@ -49,24 +49,24 @@ void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listh
     ef_addr32 src;
     int16_t i;
     while (node != 0u) {
-        if ((uint16_t)group_flag_positive_cc22c(EF_U8(obj + 0xbu), EF_U8(node + 0xbu), mask) != 0u && node != obj &&
-            EF_U8(node + 0xcu) == 0x31u) {
-            double d = int_distance_2d_f83d0((int32_t)EF_U32(obj + 0x11u), (int32_t)EF_U32(node + 0x11u),
-                                             (int32_t)EF_U32(obj + 0x15u), (int32_t)EF_U32(node + 0x15u));
+        if ((uint16_t)group_flag_positive_cc22c(EF_BASE(obj)->side, EF_BASE(node)->side, mask) != 0u && node != obj &&
+            EF_BASE(node)->type == EF_BASE_AIRFIELD) {
+            double d = int_distance_2d_f83d0((int32_t)EF_BASE(obj)->position.x, (int32_t)EF_BASE(node)->position.x,
+                                             (int32_t)EF_BASE(obj)->position.y, (int32_t)EF_BASE(node)->position.y);
             if (d < bestd) {
                 bestd = d;
                 best = node;
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_BASE(node)->next;
     }
     src = best != 0u ? best : obj;
     for (i = 0; i < EF_MISSION(rec)->flight_count; i++) {
-        ef_addr32 name = EF_U32(src + 0xdu);
+        ef_addr32 name = EF_BASE(src)->name;
         uint32_t copy = name != 0u ? alloc_checked_cc744(name) : 0u;
         ef_mission_flight *flight = EF_MISSION_FLIGHT(rec, i);
         flight->diversion = copy;
-        memcpy(&flight->diversion_position, ef_guest_memory_ptr(src + 0x11u), sizeof flight->diversion_position);
+        memcpy(&flight->diversion_position, &EF_BASE(src)->position, sizeof flight->diversion_position);
     }
 }
 
@@ -147,32 +147,30 @@ void claim_idle_nodes_be208(uint32_t owner, uint32_t target, uint32_t value, ef_
     ef_addr32 node = EF_U32(headptr);
     uint16_t k = 0u;
     while (node != 0u && (int16_t)EF_U8(rec + 3u) > (int16_t)k) {
-        if ((uint16_t)EF_U16(node + 0x31u) == (uint16_t)owner
-            && EF_U8(node + 0xbu) == 0u
-            && EF_U8(node + 0xcu) == EF_U8(rec + 8u)
-            && EF_U16(node + 9u) == 0u
-            && EF_U8(node + 0xdu) == 0u) {
+        if ((uint16_t)EF_MOBILE(node)->base == (uint16_t)owner
+            && EF_MOBILE(node)->kind == EF_MISSION_KIND_PLANE
+            && EF_MOBILE(node)->type == EF_U8(rec + 8u)
+            && EF_MOBILE(node)->assigned == 0u
+            && EF_MOBILE(node)->status == EF_STATUS_OK) {
             uint16_t flag = 1u;
             int16_t i = 0;
-            EF_U16(node + 9u) = 1u;
+            EF_MOBILE(node)->assigned = 1u;
             while ((int32_t)i < 4 && flag != 0u) {
-                ef_addr32 p = node + (uint32_t)(uint16_t)i * 2u;
-                if (((int32_t)EF_U32(p + 0x27u) >> 16) == -1
-                    && ((int32_t)EF_U32(p + 0x17u) >> 16) == -1
-                    && ((int32_t)EF_U32(p + 0x1fu) >> 16) == -1) {
-                    EF_U16(p + 0x19u) = (uint16_t)target;
-                    EF_U16(p + 0x29u) = k;
-                    EF_U16(p + 0x21u) = (uint16_t)value;
+                ef_campaign_mobile *unit = EF_MOBILE(node);
+                if (unit->positions[i] == -1 && unit->missions[i] == -1 && unit->flights[i] == -1) {
+                    unit->missions[i] = (int16_t)target;
+                    unit->positions[i] = (int16_t)k;
+                    unit->flights[i] = (int16_t)value;
                     flag = 0u;
                 }
                 i++;
             }
-            EF_U8(EF_U32(node + 0x4du) + 4u) = (uint8_t)k;
+            EF_PILOT(EF_MOBILE(node)->pilot)->position = (uint8_t)k;
             k++;
-            EF_U16(node + 0x51u) = 0u;
-            EF_U16(node + 0x53u) = 0u;
+            EF_MOBILE(node)->weapon_load = 0;
+            EF_MOBILE(node)->reserved_53 = 0u;
         }
-        node = EF_U32(node + 4u);
+        node = EF_MOBILE(node)->next;
     }
 }
 
@@ -189,7 +187,7 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 	flight->status = 0u;
 	flight->role = (uint8_t)type;
 	for (i = 0; i < 18u; i++)
-		EF_U8(ef_guest_address(&flight->start) + i) = EF_U8(src2 + 0x11u + i);
+		EF_U8(ef_guest_address(&flight->start) + i) = EF_U8(ef_guest_address(&EF_BASE(src2)->position) + i);
 	type = flight->role;
 	flight->pilots = 0u;
 	if (type == 2u || type == 0xau) {
@@ -235,32 +233,30 @@ void claim_list_nodes_f8c98(uint32_t key, uint32_t owner, uint32_t slot_value, e
 	uint16_t idx = 0u;
 
 	while (node != 0u && (int16_t)EF_U8(request + 3u) > (int16_t)idx) {
-		if (EF_U16(node + 0x31u) == (uint16_t)key
-		    && EF_U8(node + 0x0bu) == 1u
-		    && EF_U8(node + 0x0cu) == EF_U8(request + 8u)
-		    && EF_U16(node + 0x09u) == 0u) {
+		if ((uint16_t)EF_MOBILE(node)->base == (uint16_t)key
+		    && EF_MOBILE(node)->kind == EF_MISSION_KIND_SHIP
+		    && EF_MOBILE(node)->type == EF_U8(request + 8u)
+		    && EF_MOBILE(node)->assigned == 0u) {
 			uint16_t pending = 1u;
 			int16_t i;
 
-			EF_U16(node + 0x09u) = 1u;
+			EF_MOBILE(node)->assigned = 1u;
 			for (i = 0; i < 4 && pending != 0u; i++) {
-				ef_addr32 e = node + (uint32_t)(i * 2);
+				ef_campaign_mobile *unit = EF_MOBILE(node);
 
-				if ((EF_S32(e + 0x27u) >> 16) == -1
-				    && (EF_S32(e + 0x17u) >> 16) == -1
-				    && (EF_S32(e + 0x1fu) >> 16) == -1) {
-					EF_U16(e + 0x21u) = (uint16_t)slot_value;
-					EF_U16(e + 0x29u) = idx;
-					EF_U16(e + 0x19u) = (uint16_t)owner;
+				if (unit->positions[i] == -1 && unit->missions[i] == -1 && unit->flights[i] == -1) {
+					unit->flights[i] = (int16_t)slot_value;
+					unit->positions[i] = (int16_t)idx;
+					unit->missions[i] = (int16_t)owner;
 					pending = 0u;
 				}
 			}
-			EF_U8(EF_U32(node + 0x4du) + 4u) = (uint8_t)idx;
+			EF_PILOT(EF_MOBILE(node)->pilot)->position = (uint8_t)idx;
 			idx++;
-			EF_U16(node + 0x51u) = 0u;
-			EF_U16(node + 0x53u) = 0u;
+			EF_MOBILE(node)->weapon_load = 0;
+			EF_MOBILE(node)->reserved_53 = 0u;
 		}
-		node = EF_U32(node + 4u);
+		node = EF_MOBILE(node)->next;
 	}
 }
 
@@ -358,15 +354,15 @@ void copy_ids_of_colocated_records_be3f4(ef_addr32 first_list, ef_addr32 second_
     ef_addr32 rec = EF_U32(first_list);
 
     while (rec != 0) {
-        if (EF_U8(rec + 0xdu) == 0) {
+        if (EF_MOBILE(rec)->status == EF_STATUS_OK) {
             ef_addr32 other = EF_U32(second_list);
             while (other != 0) {
                 if ((uint16_t)records_share_position(other, rec) != 0)
-                    EF_U16(rec + 0x31u) = EF_U16(other + 9u);
-                other = EF_U32(other + 4u);
+                    EF_MOBILE(rec)->base = EF_BASE(other)->number;
+                other = EF_BASE(other)->next;
             }
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
 }
 
@@ -377,17 +373,17 @@ void transfer_entry_weights_be77c(ef_addr32 object, ef_addr32 list)
     int16_t pending = 1;
 
     while (rec != 0 && pending != 0) {
-        if (EF_U16(rec + 9u) == (uint16_t)EF_MISSION(object)->base) {
+        if (EF_BASE(rec)->number == EF_MISSION(object)->base) {
             int16_t i = 0;
             while (i < EF_MISSION(object)->flight_count) {
                 uint8_t w = EF_MISSION_FLIGHT(object, i)->count;
-                EF_U16(rec + 0x23u) = (uint16_t)(EF_U16(rec + 0x23u) - w);
-                EF_U16(rec + 0x25u) = (uint16_t)(EF_U16(rec + 0x25u) + w);
+                EF_BASE(rec)->supply = (int16_t)(EF_BASE(rec)->supply - w);
+                EF_BASE(rec)->supply_used = (int16_t)(EF_BASE(rec)->supply_used + w);
                 i++;
             }
             pending = 0;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_BASE(rec)->next;
     }
 }
 

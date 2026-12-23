@@ -18,13 +18,6 @@
 #define ROUTE_POINTS         8
 
 /* Station: word +9 area, byte +0xb variant, position +0x11 (ef_mission_position), word +0x48 rate. */
-#define STATION_AREA         0x09u
-#define STATION_VARIANT      0x0bu
-#define STATION_X            0x11u
-#define STATION_Y            0x15u
-#define STATION_OFFSET_X     0x1du
-#define STATION_OFFSET_Y     0x1fu
-#define STATION_RATE         0x48u
 struct orbit {
 	int16_t x;
 	int16_t y;
@@ -73,7 +66,7 @@ static void pick_orbit(ef_addr32 group, ef_addr32 station, uint16_t type, double
 
 	switch (EF_MISSION(group)->type) {
 	case EF_MISSION_AWACS_PATROL:
-		variant = EF_U8(station + STATION_VARIANT);
+		variant = EF_BASE(station)->side;
 		if (variant == 0 || variant == 2 || variant == 5) {
 			if (type == 0)
 				set_orbit(x, y, time, 186.0, 25.0, 75);
@@ -93,14 +86,14 @@ static void pick_orbit(ef_addr32 group, ef_addr32 station, uint16_t type, double
 		}
 		break;
 	case EF_MISSION_REFUELLER_PATROL:
-		area = EF_U16(station + STATION_AREA);
+		area = (uint16_t)EF_BASE(station)->number;
 		if (area < 28) {
 			o = &area_orbits[area][random_coin()];
 			set_orbit(x, y, time, (double)o->x, (double)o->y, 265);
 		}
 		break;
 	case EF_MISSION_JSTARS_PATROL:
-		if (EF_U8(station + STATION_VARIANT) == 0)
+		if (EF_BASE(station)->side == 0)
 			set_orbit(x, y, time, 76.0, 54.0, 145);
 		break;
 	}
@@ -147,7 +140,7 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 		flight->attack_route = 0;
 		init_slot_record_b5640(ef_guest_address(flight), station, (uint32_t)(int32_t)start, 1, EF_MISSION(group)->flight_count);
 
-		rate = (int16_t)divisor_for_rate(EF_S16(station + STATION_RATE));
+		rate = (int16_t)divisor_for_rate(EF_BASE(station)->slot_count);
 		run = (int32_t)truncate_9d72c(460.0 / (double)rate);
 		points = flight->waypoint_count;
 		last = EF_MISSION_WAYPOINT(flight, points - 1);
@@ -165,10 +158,10 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 		last->action = EF_ACTION_LANDING;
 		last->speed = 0;
 		last->height = 0;
-		last->x = EF_U32(station + STATION_X);
-		last->y = EF_U32(station + STATION_Y);
-		last->offset_x = EF_S16(station + STATION_OFFSET_X);
-		last->offset_y = EF_S16(station + STATION_OFFSET_Y);
+		last->x = EF_BASE(station)->position.x;
+		last->y = EF_BASE(station)->position.y;
+		last->offset_x = EF_BASE(station)->position.offset_x;
+		last->offset_y = EF_BASE(station)->position.offset_y;
 
 		/* The point before it starts twelve minutes earlier. */
 		points = flight->waypoint_count;
@@ -239,10 +232,10 @@ static void stamp_cap_recovery(ef_mission_flight *flight, ef_addr32 station, int
 	last->action = EF_ACTION_LANDING;
 	last->speed = 0u;
 	last->height = 0u;
-	last->x = EF_U32(station + STATION_X);
-	last->y = EF_U32(station + STATION_Y);
-	last->offset_x = EF_S16(station + STATION_OFFSET_X);
-	last->offset_y = EF_S16(station + STATION_OFFSET_Y);
+	last->x = EF_BASE(station)->position.x;
+	last->y = EF_BASE(station)->position.y;
+	last->offset_x = EF_BASE(station)->position.offset_x;
+	last->offset_y = EF_BASE(station)->position.offset_y;
 
 	preceding = EF_MISSION_WAYPOINT(flight, flight->waypoint_count - 2);
 	slot_minutes = last->hour * 60 + last->minute - 12;
@@ -274,8 +267,8 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 
 	memcpy(shape_x, g_cap_orbit_shape_x, sizeof shape_x);
 	memcpy(shape_y, g_cap_orbit_shape_y, sizeof shape_y);
-	heading = cap_base_heading(EF_U8(station + STATION_VARIANT),
-		EF_S16(station + STATION_AREA)) + (double)(sector * 90 +
+	heading = cap_base_heading(EF_BASE(station)->side,
+		EF_BASE(station)->number) + (double)(sector * 90 +
 		(sector >= 4 && sector < 8 ? 45 : 0));
 	heading = (double)(((int32_t)truncate_9d72c(heading) + random_below_10()) % 360);
 
@@ -290,7 +283,7 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 		ROUTE_ALLOC_SIZE);
 	flight = EF_MISSION_FLIGHT(group, 0);
 	flight->waypoints = waypoints;
-	plan_orbit_route_b59a8(ef_guest_address(flight), EF_S16(station + STATION_X), EF_S16(station + STATION_Y),
+	plan_orbit_route_b59a8(ef_guest_address(flight), (int16_t)EF_BASE(station)->position.x, (int16_t)EF_BASE(station)->position.y,
 		centre_x, centre_y, cruise, heading, ef_guest_address(shape_x),
 		ef_guest_address(shape_y), 6, 1, 7);
 
@@ -305,7 +298,7 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 	flight_count = EF_MISSION(group)->flight_count;
 	guest_fn_b5640(ef_guest_address(flight), station, (uint32_t)(int32_t)(int16_t)start_slot, 1u,
 		flight_count);
-	rate = (int16_t)divisor_for_rate(EF_S16(station + STATION_RATE));
+	rate = (int16_t)divisor_for_rate(EF_BASE(station)->slot_count);
 	stamp_cap_recovery(flight, station, rate, EF_MISSION(group)->flight_count);
 
 	set_table_entry_b4e74(EF_MISSION_WAYPOINT(flight, 0)->slot,

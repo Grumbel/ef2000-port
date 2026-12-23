@@ -15,12 +15,6 @@
 #define RECORD_KIND        0x00u /* byte */
 
 /* Contact. */
-#define CONTACT_SIDE       0x0bu /* byte, index into the group flags */
-#define CONTACT_TYPE       0x0cu /* byte */
-#define CONTACT_X          0x11u
-#define CONTACT_Y          0x15u
-#define CONTACT_STRENGTH   0x32u /* byte */
-#define CONTACT_STATE      0x50u /* int16 */
 
 #define TYPE_SEARCHED      0x31
 #define MIN_STRENGTH       4
@@ -33,17 +27,17 @@
 static int contact_matches(ef_addr32 record, ef_addr32 contact, int32_t x, int32_t y,
 		int16_t limit, ef_addr32 requirements, ef_addr32 group, ef_addr32 references)
 {
-	if (EF_U8(contact + CONTACT_TYPE) != TYPE_SEARCHED
-			|| EF_U8(contact + CONTACT_STRENGTH) <= MIN_STRENGTH)
+	if (EF_BASE(contact)->type != TYPE_SEARCHED
+			|| EF_BASE(contact)->unit_count <= MIN_STRENGTH)
 		return 0;
 	if ((uint16_t)group_flag_positive_cc22c(EF_U8(record + RECORD_KIND),
-			EF_U8(contact + CONTACT_SIDE), group) == 0)
+			EF_BASE(contact)->side, group) == 0)
 		return 0;
-	if ((int16_t)EF_U16(contact + CONTACT_STATE) != STATE_READY)
+	if (EF_BASE(contact)->active != STATE_READY)
 		return 0;
 	if ((uint16_t)contact_in_range_bd39c(record, contact, x, y, references) == 0)
 		return 0;
-	if ((int32_t)EF_U32(contact + CONTACT_X) == x && (int32_t)EF_U32(contact + CONTACT_Y) == y)
+	if ((int32_t)EF_BASE(contact)->position.x == x && (int32_t)EF_BASE(contact)->position.y == y)
 		return 0;
 	return (uint16_t)fit_slot_record_bdbf8(record, contact, limit, requirements, group) != 0;
 }

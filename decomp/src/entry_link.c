@@ -22,22 +22,22 @@ void link_matching_entries_be320(ef_addr32 listp, ef_addr32 otherp)
             if (kind != EF_MISSION_AWACS_PATROL && kind != EF_MISSION_JSTARS_PATROL && kind != EF_MISSION_REFUELLER_PATROL) {
                 other = EF_U32(otherp);
                 while (other != 0u) {
-                    if (EF_U8(other + 11u) == 0u && EF_U16(other + 9u) != 0u) {
+                    if (EF_MOBILE(other)->kind == EF_MISSION_KIND_PLANE && EF_MOBILE(other)->assigned != 0u) {
                         index = 0u;
                         while ((int32_t)(int16_t)index < EF_MISSION(node)->flight_count) {
                             flight = EF_MISSION_FLIGHT(node, (int16_t)index);
                             kind = flight->role;
                             if (kind != 6u && kind != 8u && kind != 7u && kind != 9u
-                                && EF_U16(other + 0x19u) == (uint16_t)EF_MISSION(node)->number
-                                && (uint16_t)index == EF_U16(other + 0x21u)) {
+                                && EF_MOBILE(other)->missions[0] == EF_MISSION(node)->number
+                                && (uint16_t)index == (uint16_t)EF_MOBILE(other)->flights[0]) {
                                 value = (uint16_t)guest_fn_bb7c0(ef_guest_address(flight));
-                                EF_U16(other + 0x53u) = 0u;
-                                EF_U16(other + 0x51u) = value;
+                                EF_MOBILE(other)->reserved_53 = 0u;
+                                EF_MOBILE(other)->weapon_load = value;
                             }
                             index++;
                         }
                     }
-                    other = EF_U32(other + 4u);
+                    other = EF_MOBILE(other)->next;
                 }
             }
         }

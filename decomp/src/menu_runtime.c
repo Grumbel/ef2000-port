@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_structs/campaign_nodes.h"
 
 /* 0xf8b14, 387 bytes. Maintain the requested entry's group and free slots. */
 uint32_t validate_entry_slots_f8b14(ef_addr32 list, ef_addr32 object,
@@ -15,8 +16,8 @@ uint32_t validate_entry_slots_f8b14(ef_addr32 list, ef_addr32 object,
     uint32_t saved_found;
     uint32_t result;
 
-    if ((guest_fn_cc22c(EF_U8(object + 0x0bu), EF_U8(list), group_head) & 0xffffu) == 0u ||
-        EF_U8(object + 0x0cu) != 'I' || EF_U8(object + 0x32u) <= 2u)
+    if ((guest_fn_cc22c(EF_BASE(object)->side, EF_U8(list), group_head) & 0xffffu) == 0u ||
+        EF_BASE(object)->type != EF_BASE_PORT || EF_BASE(object)->unit_count <= 2u)
         return 0;
 
     reset_slots_f8938(list);
@@ -69,7 +70,7 @@ uint32_t validate_entry_slots_f8b14(ef_addr32 list, ef_addr32 object,
                 count_slots_f88e8(list);
                 saved_found = found;
             } else {
-                saved_found = 0;
+                saved_found = result;
             }
         }
     }

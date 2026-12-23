@@ -387,8 +387,8 @@ void fill_mission_overview_9820(void)
 	widget = find_widget_checked_a78bc(dialog, 0x001805b0u /* "base" */);
 	base = g_campaign_ports.head;
 	for (i = 0; i < EF_MISSION(group)->base; i++)
-		base = EF_U32(base + 4u);
-	show_widget_a7588(widget, EF_U32(base + 0xdu));
+		base = EF_BASE(base)->next;
+	show_widget_a7588(widget, EF_BASE(base)->name);
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805b8u /* "diversion" */);
 	show_widget_a7588(widget, picked_flight(group)->diversion);

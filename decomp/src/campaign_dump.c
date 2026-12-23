@@ -113,39 +113,39 @@ void print_page_entries_ca5c(ef_addr32 fp)
  * header fields, then the trailing records via 0xb21ec / 0xb2a2c. */
 void dump_record_b1f80(ef_addr32 rec, uint32_t handle)
 {
-    uint8_t type = EF_U8(rec + 0xbu);
+    uint8_t type = EF_MOBILE(rec)->kind;
     uint32_t nameC, nameD, nameE, extra;
     ef_addr32 fmt;
 
     if (type <= 2u) {
-        nameD = EF_U32(0x0013336cu + (uint32_t)EF_U8(rec + 0xdu) * 4u);
-        nameE = EF_U32(0x00132f5cu + (uint32_t)EF_U8(rec + 0xeu) * 4u);
-        extra = EF_U32(rec + 0xfu);
+        nameD = EF_U32(0x0013336cu + (uint32_t)EF_MOBILE(rec)->status * 4u);
+        nameE = EF_U32(0x00132f5cu + (uint32_t)EF_MOBILE(rec)->side * 4u);
+        extra = EF_MOBILE(rec)->name;
         if (type == 0u) {
             fmt = 0x0018dee4u;
-            nameC = EF_U32(0x00132d34u + (uint32_t)EF_U8(rec + 0xcu) * 4u);
+            nameC = EF_U32(0x00132d34u + (uint32_t)EF_MOBILE(rec)->type * 4u);
         } else if (type == 1u) {
             fmt = 0x0018df44u;
-            nameC = EF_U32(0x001333f8u + (uint32_t)EF_U8(rec + 0xcu) * 4u);
+            nameC = EF_U32(0x001333f8u + (uint32_t)EF_MOBILE(rec)->type * 4u);
         } else {
             fmt = 0x0018dfa4u;
-            nameC = EF_U32(0x00133488u + (uint32_t)EF_U8(rec + 0xcu) * 4u);
+            nameC = EF_U32(0x00133488u + (uint32_t)EF_MOBILE(rec)->type * 4u);
         }
         print_to_handle_b1bb0(handle, fmt, nameC, nameD, nameE, extra,
-                       (uint32_t)(EF_S32(rec + 0x11u) >> 16),
-                       (uint32_t)EF_U8(rec + 0x15u), (uint32_t)EF_U8(rec + 0x16u),
-                       (uint32_t)(EF_S32(rec + 0x15u) >> 16),
-                       (uint32_t)(EF_S32(rec + 0x27u) >> 16), (uint32_t)(EF_S32(rec + 0x29u) >> 16),
-                       (uint32_t)(EF_S32(rec + 0x2bu) >> 16), (uint32_t)(EF_S32(rec + 0x2du) >> 16),
-                       (uint32_t)(EF_S32(rec + 0x17u) >> 16), (uint32_t)(EF_S32(rec + 0x19u) >> 16),
-                       (uint32_t)(EF_S32(rec + 0x1bu) >> 16), (uint32_t)(EF_S32(rec + 0x1du) >> 16),
-                       (uint32_t)(EF_S32(rec + 0x1fu) >> 16), (uint32_t)(EF_S32(rec + 0x21u) >> 16),
-                       (uint32_t)(EF_S32(rec + 0x23u) >> 16), (uint32_t)(EF_S32(rec + 0x25u) >> 16),
-                       (uint32_t)(EF_S32(rec + 0x2fu) >> 16), (uint32_t)(EF_S32(rec + 0x4fu) >> 16));
+                       (uint32_t)(int16_t)EF_MOBILE(rec)->number,
+                       (uint32_t)EF_MOBILE(rec)->health, (uint32_t)EF_MOBILE(rec)->repair,
+                       (uint32_t)(int16_t)EF_MOBILE(rec)->mission_count,
+                       (uint32_t)EF_MOBILE(rec)->positions[0], (uint32_t)EF_MOBILE(rec)->positions[1],
+                       (uint32_t)EF_MOBILE(rec)->positions[2], (uint32_t)EF_MOBILE(rec)->positions[3],
+                       (uint32_t)EF_MOBILE(rec)->missions[0], (uint32_t)EF_MOBILE(rec)->missions[1],
+                       (uint32_t)EF_MOBILE(rec)->missions[2], (uint32_t)EF_MOBILE(rec)->missions[3],
+                       (uint32_t)EF_MOBILE(rec)->flights[0], (uint32_t)EF_MOBILE(rec)->flights[1],
+                       (uint32_t)EF_MOBILE(rec)->flights[2], (uint32_t)EF_MOBILE(rec)->flights[3],
+                       (uint32_t)EF_MOBILE(rec)->base, (uint32_t)EF_MOBILE(rec)->weapon_load);
     }
-    print_record_b21ec(EF_U32(rec + 0x4du), handle);
+    print_record_b21ec(EF_MOBILE(rec)->pilot, handle);
     print_to_handle_b1bb0(handle, 0x0018e004u);
-    print_coordinate_record_b2a2c(rec + 0x3bu, handle);
+    print_coordinate_record_b2a2c(ef_guest_address(&EF_MOBILE(rec)->position), handle);
 }
 
 /* 0xb3084, 226 bytes. (ret 0x1c) Write CAMPAIGN.CG: the difficulty and

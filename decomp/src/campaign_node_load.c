@@ -92,10 +92,10 @@ static void read_target_area(ef_addr32 areas)
 
 static void read_mobile_record(ef_addr32 head, ef_addr32 tail)
 {
-    ef_addr32 address = allocate_parser_block(0x55);
-    ef_campaign_mobile *mobile = (ef_campaign_mobile *)ef_guest_memory_ptr(address);
+    ef_addr32 address = allocate_parser_block(sizeof(ef_campaign_mobile));
+    ef_campaign_mobile *mobile = EF_MOBILE(address);
 
-    mobile->details = allocate_parser_block(0x16);
+    mobile->pilot = allocate_parser_block(sizeof(ef_campaign_pilot));
     parse_record_fcf4(address);
     if (address == 0)
         stdout_printf_cd12e(ERR_MOBILE_RECORD);

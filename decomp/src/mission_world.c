@@ -16,13 +16,7 @@
 #define GROUP_LIST 0x137960u         /* list, head dword */
 #define BASE_LIST 0x137958u          /* list, head dword */
 
-#define REC_NEXT 0x4u
 #define REC_OWNER 0x9u               /* byte, 0 = own side */
-#define REC_SIDE_KIND 0xbu           /* byte */
-#define REC_KIND 0xcu                /* byte, 0x31 = base */
-#define REC_DATA 0xdu                /* dword */
-#define REC_Y 0x11u                  /* word */
-#define REC_X 0x15u                  /* word */
 
 #define BASE_KIND 0x31u
 #define NO_ID 0xffu
@@ -192,21 +186,21 @@ void setup_mission_world_49228(void)
 	for (i = 0; i < (int16_t)base_count; ++i) {
 		if (rec == 0)
 			continue;
-		if (EF_U8(rec + REC_KIND) == BASE_KIND) {
-			base_pos[0] = EF_U16(rec + REC_X);
-			base_pos[1] = EF_U16(rec + REC_Y);
+		if (EF_BASE(rec)->type == BASE_KIND) {
+			base_pos[0] = (uint16_t)EF_BASE(rec)->position.y;
+			base_pos[1] = (uint16_t)EF_BASE(rec)->position.x;
 			if (g_frontend_connection_mode == 3 && g_local_player == 0) {
-				if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(rec + REC_SIDE_KIND), 0x137980u) != 0)
+				if ((uint16_t)group_flag_negative_cc1ac(0, EF_BASE(rec)->side, 0x137980u) != 0)
 					side = 0;
-				else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(rec + REC_SIDE_KIND), 0x137980u) != 0)
+				else if ((uint16_t)group_flag_zero_cc1ec(0, EF_BASE(rec)->side, 0x137980u) != 0)
 					side = 2;
 				else
 					side = 1;
 			} else
-				side = mission_base_side(EF_U8(rec + REC_SIDE_KIND));
-			load_airbase_8748(EF_U32(rec + REC_DATA), ef_guest_address(base_pos), EF_U8(rec + REC_OWNER), side);
+				side = mission_base_side(EF_BASE(rec)->side);
+			load_airbase_8748(EF_BASE(rec)->name, ef_guest_address(base_pos), EF_U8(rec + REC_OWNER), side);
 		}
-		rec = EF_U32(rec + REC_NEXT);
+		rec = EF_BASE(rec)->next;
 	}
 
 	g_excluded_object_index = NO_ID;

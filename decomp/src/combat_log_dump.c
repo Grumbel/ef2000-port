@@ -169,11 +169,11 @@ void count_side_tallies_9b668(void)
     uint32_t idx;
     fill_bytes_b3fb0(0x0040ce70u, 0u, 0x18u);
     fill_bytes_b3fb0(0x0040cf78u, 0u, 0x18u);
-    for (node = g_campaign_mobiles.head; node != 0u; node = EF_U32(node + 4u)) {
-        t = EF_U8(node + 0xdu);
+    for (node = g_campaign_mobiles.head; node != 0u; node = EF_MOBILE(node)->next) {
+        t = EF_MOBILE(node)->status;
         if (!(t == 0u || t == 2u || t == 3u || t == 4u))
             continue;
-        idx = EF_U8(node + 0xeu);
+        idx = EF_MOBILE(node)->side;
         if ((uint16_t)group_flag_positive_cc22c(0u, idx, 0x00137980u) != 0u)
             off = 0u;
         else if ((uint16_t)group_flag_negative_cc1ac(0u, idx, 0x00137980u) != 0u)
@@ -182,7 +182,7 @@ void count_side_tallies_9b668(void)
             off = 2u;
         else
             continue;
-        row = (uint32_t)EF_U8(node + 0xbu) * 6u + off;
+        row = (uint32_t)EF_MOBILE(node)->kind * 6u + off;
         EF_U16(0x0040ce70u + row) = (uint16_t)(EF_U16(0x0040ce70u + row) + 1u);
         EF_U16(0x0040cf78u + row) = (uint16_t)(EF_U16(0x0040cf78u + row) + 1u);
     }
@@ -199,16 +199,16 @@ void uncount_side_tallies_9b780(void)
         uint32_t row;
         if (((int32_t)EF_U32(rec + 0xau) >> 16) != 1)
             continue;
-        for (node = g_campaign_mobiles.head; node != 0u && found == 0u; node = EF_U32(node + 4u)) {
-            if (EF_U16(node + 0x13u) != EF_U16(rec + 0x1au))
+        for (node = g_campaign_mobiles.head; node != 0u && found == 0u; node = EF_MOBILE(node)->next) {
+            if (EF_MOBILE(node)->number != EF_U16(rec + 0x1au))
                 continue;
             found = 1u;
             row = (uint32_t)(((int32_t)EF_U32(g_combat_results + (uint32_t)((int32_t)k * 0x36) + 0xeu) >> 16) * 6);
-            if ((uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 0xeu), 0x00137980u) != 0u)
+            if ((uint16_t)group_flag_positive_cc22c(0u, EF_MOBILE(node)->side, 0x00137980u) != 0u)
                 EF_U16(0x0040ce70u + row) = (uint16_t)(EF_U16(0x0040ce70u + row) - 1u);
-            else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 0xeu), 0x00137980u) != 0u)
+            else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_MOBILE(node)->side, 0x00137980u) != 0u)
                 EF_U16(0x0040ce74u + row) = (uint16_t)(EF_U16(0x0040ce74u + row) - 1u);
-            else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_U8(node + 0xeu), 0x00137980u) != 0u)
+            else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_MOBILE(node)->side, 0x00137980u) != 0u)
                 EF_U16(0x0040ce72u + row) = (uint16_t)(EF_U16(0x0040ce72u + row) - 1u);
         }
     }

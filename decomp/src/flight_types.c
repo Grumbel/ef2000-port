@@ -5,11 +5,8 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_structs/campaign_nodes.h"
 
-#define SQUADRON_ACTIVE 0x32u
-#define SQUADRON_STOCK 0x33u
-#define SQUADRON_USED 0x37u
-#define SQUADRON_KEY 0x09u
 #define REQUEST_FLIGHTS 0x04u
 #define REQUEST_TABLE 0x05u
 #define FLIGHT_SIZE 10u
@@ -36,7 +33,7 @@ uint32_t assign_flight_types_f8624(ef_addr32 squadron, ef_addr32 request, ef_add
     int16_t flight;
     int16_t claimed;
 
-    if (EF_U8(squadron + SQUADRON_ACTIVE) == 0u)
+    if (EF_BASE(squadron)->unit_count == 0u)
         return 0u;
     types = guest_fn_cc6c0_x(EF_U8(request + REQUEST_FLIGHTS), TYPES_ALLOC_TEXT);
     counts = guest_fn_cc6c0_x(EF_U8(request + REQUEST_FLIGHTS), COUNTS_ALLOC_TEXT);
@@ -57,13 +54,13 @@ uint32_t assign_flight_types_f8624(ef_addr32 squadron, ef_addr32 request, ef_add
             type = EF_U8(EF_U32(entry + FLIGHT_CHOICES) + choice);
             if (type == NO_TYPE)
                 break;
-            if ((int32_t)EF_U8(EF_U32(squadron + SQUADRON_STOCK) + type) -
-                (int32_t)EF_U8(EF_U32(squadron + SQUADRON_USED) + type) >=
+            if ((int32_t)EF_U8(EF_BASE(squadron)->units + type) -
+                (int32_t)EF_U8(EF_BASE(squadron)->units_used + type) >=
                 (int32_t)EF_U8(entry + FLIGHT_AIRCRAFT)) {
                 EF_U8(entry + FLIGHT_TYPE) = type;
                 EF_U8(types + flight) = type;
                 EF_U8(counts + flight) = EF_U8(entry + FLIGHT_AIRCRAFT);
-                EF_U8(EF_U32(squadron + SQUADRON_USED) + type) += EF_U8(entry + FLIGHT_AIRCRAFT);
+                EF_U8(EF_BASE(squadron)->units_used + type) += EF_U8(entry + FLIGHT_AIRCRAFT);
                 searching = 0;
             }
         }
@@ -72,7 +69,7 @@ uint32_t assign_flight_types_f8624(ef_addr32 squadron, ef_addr32 request, ef_add
 
             for (undo = 0; undo < flight; undo++) {
                 if (EF_S16(EF_U32(request + REQUEST_TABLE) + (int32_t)undo * FLIGHT_SIZE) != 0)
-                    EF_U8(EF_U32(squadron + SQUADRON_USED) + EF_U8(types + undo)) -=
+                    EF_U8(EF_BASE(squadron)->units_used + EF_U8(types + undo)) -=
                         EF_U8(counts + undo);
             }
             if (types != 0u)
@@ -87,7 +84,7 @@ uint32_t assign_flight_types_f8624(ef_addr32 squadron, ef_addr32 request, ef_add
         ef_addr32 entry = EF_U32(request + REQUEST_TABLE) + (int32_t)flight * FLIGHT_SIZE;
 
         if (EF_S16(entry) != 0) {
-            claim_list_nodes_f8c98((uint32_t)(int32_t)EF_S16(squadron + SQUADRON_KEY),
+            claim_list_nodes_f8c98((uint32_t)(int32_t)EF_BASE(squadron)->number,
                                    (uint32_t)(int32_t)owner, (uint32_t)(int32_t)claimed,
                                    entry, list);
             claimed++;

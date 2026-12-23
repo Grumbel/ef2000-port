@@ -3,33 +3,35 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_structs/campaign_nodes.h"
 
 /* 0xb2d8c, 155 bytes. EAX record, EDX output; six other registers
  * preserved, plain RET. Sole caller b2f28 advances nine-byte records. */
 void print_point_b2d8c(ef_addr32 rec, uint32_t out)
 {
-    int32_t last;
-    int32_t previous;
+    const ef_campaign_slot *slot = ef_guest_memory_ptr(rec);
+    int32_t flight;
+    int32_t mission_number;
     ef_addr32 action;
     ef_addr32 mission;
     uint32_t a, b, c;
 
-    if (EF_U8(rec + 3u) == 0u) {
-        last = EF_S32(rec + 5u) >> 16;
-        previous = EF_S32(rec + 3u) >> 16;
-        action = EF_U32(0x00132c2cu + (uint32_t)EF_U8(rec + 3u) * 4u);
-        c = EF_U8(rec + 2u);
-        b = EF_U8(rec + 1u);
-        a = EF_U8(rec);
-        print_to_handle_b1bb0(out, 0x0018e3e8u, a, b, c, action, previous, last);
+    if (slot->action == EF_ACTION_NONE) {
+        flight = slot->flight;
+        mission_number = slot->mission;
+        action = EF_U32(0x00132c2cu + (uint32_t)slot->action * 4u);
+        c = slot->minute;
+        b = slot->hour;
+        a = slot->day;
+        print_to_handle_b1bb0(out, 0x0018e3e8u, a, b, c, action, mission_number, flight);
     } else {
-        last = EF_S32(rec + 5u) >> 16;
-        previous = EF_S32(rec + 3u) >> 16;
-        mission = EF_U32(0x00132e6cu + (uint32_t)EF_U8(rec + 4u) * 4u);
-        action = EF_U32(0x00132c2cu + (uint32_t)EF_U8(rec + 3u) * 4u);
-        c = EF_U8(rec + 2u);
-        b = EF_U8(rec + 1u);
-        a = EF_U8(rec);
-        print_to_handle_b1bb0(out, 0x0018e418u, a, b, c, action, mission, previous, last);
+        flight = slot->flight;
+        mission_number = slot->mission;
+        mission = EF_U32(0x00132e6cu + (uint32_t)slot->mission_type * 4u);
+        action = EF_U32(0x00132c2cu + (uint32_t)slot->action * 4u);
+        c = slot->minute;
+        b = slot->hour;
+        a = slot->day;
+        print_to_handle_b1bb0(out, 0x0018e418u, a, b, c, action, mission, mission_number, flight);
     }
 }

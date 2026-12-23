@@ -12,11 +12,6 @@
 #include "ef_mem.h"
 
 /* target fields */
-#define TARGET_KIND      0x0b   /* byte */
-#define TARGET_X         0x11
-#define TARGET_Y         0x15
-#define TARGET_OFFSET_X  0x1d
-#define TARGET_OFFSET_Y  0x1f
 
 #define WP(flight, n)    EF_MISSION_WAYPOINT(flight, n)
 
@@ -37,11 +32,11 @@ static void jitter_midpoint(ef_mission_flight *flight, int n, ef_addr32 target,
 {
 	int32_t mid;
 
-	if (EF_U8(target + TARGET_KIND) > 5)
+	if (EF_BASE(target)->side > 5)
 		return;
-	mid = (home_x + EF_S32(target + TARGET_X)) / 2;
+	mid = (home_x + (int32_t)EF_BASE(target)->position.x) / 2;
 	WP(flight, n)->x = mid - (random_below_30() + 20);
-	mid = (home_y + EF_S32(target + TARGET_Y)) / 2;
+	mid = (home_y + (int32_t)EF_BASE(target)->position.y) / 2;
 	WP(flight, n)->y = random_below_30() + mid;
 }
 
@@ -79,10 +74,10 @@ static void finish_waypoint(ef_mission_flight *flight, int n, uint8_t action)
 
 static void copy_target_position(ef_mission_flight *flight, int n, ef_addr32 target)
 {
-	WP(flight, n)->x = EF_U32(target + TARGET_X);
-	WP(flight, n)->y = EF_U32(target + TARGET_Y);
-	WP(flight, n)->offset_x = EF_S16(target + TARGET_OFFSET_X);
-	WP(flight, n)->offset_y = EF_S16(target + TARGET_OFFSET_Y);
+	WP(flight, n)->x = EF_BASE(target)->position.x;
+	WP(flight, n)->y = EF_BASE(target)->position.y;
+	WP(flight, n)->offset_x = EF_BASE(target)->position.offset_x;
+	WP(flight, n)->offset_y = EF_BASE(target)->position.offset_y;
 }
 
 static void set_home(ef_mission_flight *flight, int n, int32_t home_x, int32_t home_y,

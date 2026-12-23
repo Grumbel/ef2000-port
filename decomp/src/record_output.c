@@ -9,23 +9,24 @@
  * preserved, plain RET. Callers b21c7/b27d0 forward record and handle. */
 void print_record_b21ec(ef_addr32 rec, uint32_t out)
 {
+    const ef_campaign_pilot *pilot = EF_PILOT(rec);
     int32_t h0, h1, h2, h3, h4, h5;
     uint32_t b0, b1, b2, b3, b4;
     ef_addr32 name;
 
     if (rec != 0u) {
-        h5 = EF_S32(rec + 0x12u) >> 16;
-        h4 = EF_S32(rec + 0x10u) >> 16;
-        h3 = EF_S32(rec + 0x0eu) >> 16;
-        h2 = EF_S32(rec + 0x0cu) >> 16;
-        h1 = EF_S32(rec + 0x0au) >> 16;
-        h0 = EF_S32(rec + 0x08u) >> 16;
-        b4 = EF_U8(rec + 9u);
-        b3 = EF_U8(rec + 8u);
-        b2 = EF_U8(rec + 7u);
-        b1 = EF_U8(rec + 6u);
-        b0 = EF_U8(rec + 5u);
-        name = EF_U32(rec);
+        h5 = pilot->results_band;
+        h4 = pilot->combined_score;
+        h3 = pilot->plane_score;
+        h2 = pilot->area_results;
+        h1 = pilot->plane_results;
+        h0 = pilot->results;
+        b4 = pilot->missions;
+        b3 = pilot->reserved_5[3];
+        b2 = pilot->reserved_5[2];
+        b1 = pilot->reserved_5[1];
+        b0 = pilot->reserved_5[0];
+        name = pilot->name;
         print_to_handle_b1bb0(out, 0x0018e008u, name,
             b0, b1, b2, b3, b4, h0, h1, h2, h3, h4, h5);
     } else {

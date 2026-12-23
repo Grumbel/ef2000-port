@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_structs/campaign_nodes.h"
 
 /* Free one slot of RECORD for another try: a valid entry is counted
  * away (0xbd86c, 0xbd6d8), otherwise unusable slots are cleared
@@ -38,9 +39,9 @@ uint32_t fit_slot_record_bdbf8(ef_addr32 record, ef_addr32 node, int16_t limit, 
     uint32_t cleared;
 
     reset_slots_bd688(record);
-    if ((uint16_t)group_flag_positive_cc22c(EF_U8(node + 0xbu), EF_U8(record), group) == 0u ||
-        EF_U8(node + 0xcu) != 0x31u || EF_U8(node + 0x32u) <= 4u ||
-        (EF_S32(node + 0x4eu) >> 16) != 1)
+    if ((uint16_t)group_flag_positive_cc22c(EF_BASE(node)->side, EF_U8(record), group) == 0u ||
+        EF_BASE(node)->type != EF_BASE_AIRFIELD || EF_BASE(node)->unit_count <= 4u ||
+        EF_BASE(node)->active != 1)
         return result;
     while ((uint16_t)value_below_word_23(node, EF_U8(record + 2u)) == 0u && (uint16_t)result != 0u) {
         if (!free_one_slot(record, &cleared))

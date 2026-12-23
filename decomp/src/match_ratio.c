@@ -83,9 +83,9 @@ double match_ratio_b0718(uint8_t type, uint32_t arg, ef_addr32 listp)
     double n2 = 0.0;
     ef_addr32 node;
 
-    for (node = EF_U32(listp); node != 0; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xbu) == 0 && (uint16_t)group_flag_negative_cc1ac(type, EF_U8(node + 0xeu), arg) != 0) {
-            if (EF_U8(node + 0xdu) == 1 || EF_U8(node + 0xdu) == 2)
+    for (node = EF_U32(listp); node != 0; node = EF_MOBILE(node)->next) {
+        if (EF_MOBILE(node)->kind == EF_MISSION_KIND_PLANE && (uint16_t)group_flag_negative_cc1ac(type, EF_MOBILE(node)->side, arg) != 0) {
+            if (EF_MOBILE(node)->status == EF_STATUS_DEAD || EF_MOBILE(node)->status == EF_STATUS_CRIPPLED)
                 n1 = 1.0 + n1;
             n2 = 1.0 + n2;
         }
@@ -102,9 +102,9 @@ double match_ratio_b07b4(uint8_t type, uint32_t arg, ef_addr32 listp)
     double n2 = 0.0;
     ef_addr32 node;
 
-    for (node = EF_U32(listp); node != 0; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xbu) == 0 && (uint16_t)guest_fn_cc22c(type, EF_U8(node + 0xeu), arg) != 0) {
-            if (EF_U8(node + 0xdu) == 1 || EF_U8(node + 0xdu) == 2)
+    for (node = EF_U32(listp); node != 0; node = EF_MOBILE(node)->next) {
+        if (EF_MOBILE(node)->kind == EF_MISSION_KIND_PLANE && (uint16_t)guest_fn_cc22c(type, EF_MOBILE(node)->side, arg) != 0) {
+            if (EF_MOBILE(node)->status == EF_STATUS_DEAD || EF_MOBILE(node)->status == EF_STATUS_CRIPPLED)
                 n1 = 1.0 + n1;
             n2 = 1.0 + n2;
         }

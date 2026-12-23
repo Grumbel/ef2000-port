@@ -14,14 +14,14 @@ uint32_t count_records_at_cell_bfb2c(int16_t x, int16_t y, ef_addr32 head)
     uint32_t n = 0;
 
     while (rec != 0) {
-        if (EF_U8(rec + 0xbu) == 0
-            && (int32_t)x == EF_S32(rec + 0x3bu)
-            && (int32_t)y == EF_S32(rec + 0x3fu)
+        if (EF_MOBILE(rec)->kind == EF_MISSION_KIND_PLANE
+            && (int32_t)x == (int32_t)EF_MOBILE(rec)->position.x
+            && (int32_t)y == (int32_t)EF_MOBILE(rec)->position.y
             && (uint16_t)guest_fn_bcf18_x(rec) != 0
-            && ((uint16_t)code_in_set_cc584(EF_U8(rec + 0xcu)) != 0
-                || (uint16_t)code_is_10_to_15(EF_U8(rec + 0xcu)) != 0))
+            && ((uint16_t)code_in_set_cc584(EF_MOBILE(rec)->type) != 0
+                || (uint16_t)code_is_10_to_15(EF_MOBILE(rec)->type) != 0))
             n++;
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
     return n;
 }
@@ -33,36 +33,36 @@ void deactivate_records_at_object_c07a0(ef_addr32 object, ef_addr32 list)
     ef_addr32 rec = EF_U32(list);
 
     while (rec != 0) {
-        if (EF_U32(rec + 0x3bu) == EF_U32(object + 0x11u)
-            && EF_U32(rec + 0x3fu) == EF_U32(object + 0x15u)
-            && EF_U32(rec + 0x43u) == EF_U32(object + 0x19u)
-            && EF_U8(rec + 0xeu) == EF_U8(object + 0xbu)
-            && EF_U8(rec + 0xdu) != 1
-            && EF_U8(rec + 0xdu) != 7) {
+        if (EF_MOBILE(rec)->position.x == EF_BASE(object)->position.x
+            && EF_MOBILE(rec)->position.y == EF_BASE(object)->position.y
+            && EF_MOBILE(rec)->position.height == EF_BASE(object)->position.height
+            && EF_MOBILE(rec)->side == EF_BASE(object)->side
+            && EF_MOBILE(rec)->status != EF_STATUS_DEAD
+            && EF_MOBILE(rec)->status != EF_STATUS_RESERVED) {
             uint32_t kind;
             int32_t v;
             int32_t c;
             ef_addr32 table;
 
-            EF_U8(rec + 0xdu) = 7;
-            EF_U8(rec + 0x15u) = 100;
-            kind = EF_U8(rec + 0xbu);
-            v = (int32_t)EF_U8(object + 0x32u) - 1;
+            EF_MOBILE(rec)->status = EF_STATUS_RESERVED;
+            EF_MOBILE(rec)->health = 100;
+            kind = EF_MOBILE(rec)->kind;
+            v = EF_BASE(object)->unit_count - 1;
             if (v < 0)
                 v = 0;
             if (kind == 0 || kind == 1) {
-                EF_U8(object + 0x32u) = (uint8_t)v;
-                table = EF_U32(object + 0x33u);
+                EF_BASE(object)->unit_count = (uint8_t)v;
+                table = EF_BASE(object)->units;
             } else {
-                EF_U8(object + 0x3du) = (uint8_t)v;
-                table = EF_U32(object + 0x3eu);
+                EF_BASE(object)->ground_count = (uint8_t)v;
+                table = EF_BASE(object)->ground_units;
             }
-            c = (int32_t)EF_U8(table + EF_U8(rec + 0xcu)) - 1;
+            c = (int32_t)EF_U8(table + EF_MOBILE(rec)->type) - 1;
             if (c < 0)
                 c = 0;
-            EF_U8(table + EF_U8(rec + 0xcu)) = (uint8_t)c;
+            EF_U8(table + EF_MOBILE(rec)->type) = (uint8_t)c;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
 }
 
@@ -71,37 +71,37 @@ void reactivate_records_at_object_c08d4(uint8_t type, ef_addr32 object, ef_addr3
 {
     ef_addr32 rec = EF_U32(list);
 
-    while (rec != 0 && EF_U8(object + 0x32u) < 0x31) {
-        if (EF_U8(rec + 0xbu) == 0) {
-            if (EF_U32(rec + 0x3bu) == EF_U32(object + 0x11u)
-                && EF_U32(rec + 0x3fu) == EF_U32(object + 0x15u)
-                && EF_U32(rec + 0x43u) == EF_U32(object + 0x19u)
-                && EF_U8(rec + 0xeu) == type
-                && EF_U8(rec + 0xdu) == 7) {
+    while (rec != 0 && EF_BASE(object)->unit_count < 0x31) {
+        if (EF_MOBILE(rec)->kind == EF_MISSION_KIND_PLANE) {
+            if (EF_MOBILE(rec)->position.x == EF_BASE(object)->position.x
+                && EF_MOBILE(rec)->position.y == EF_BASE(object)->position.y
+                && EF_MOBILE(rec)->position.height == EF_BASE(object)->position.height
+                && EF_MOBILE(rec)->side == type
+                && EF_MOBILE(rec)->status == EF_STATUS_RESERVED) {
                 uint32_t n;
                 uint32_t v;
 
-                EF_U8(rec + 0xdu) = 0;
-                EF_U8(rec + 0x15u) = 100;
-                n = (uint32_t)EF_U8(object + 0x32u) + 1u;
+                EF_MOBILE(rec)->status = EF_STATUS_OK;
+                EF_MOBILE(rec)->health = 100;
+                n = (uint32_t)EF_BASE(object)->unit_count + 1u;
                 if (n > 0x31)
                     n = 0x31;
-                EF_U8(object + 0x32u) = (uint8_t)n;
-                v = (uint32_t)EF_U8(EF_U32(object + 0x33u) + EF_U8(rec + 0xcu)) + 1u;
+                EF_BASE(object)->unit_count = (uint8_t)n;
+                v = (uint32_t)EF_U8(EF_BASE(object)->units + EF_MOBILE(rec)->type) + 1u;
                 if (v > 0x31)
                     v = 0x31;
-                EF_U8(EF_U32(object + 0x33u) + EF_U8(rec + 0xcu)) = (uint8_t)v;
+                EF_U8(EF_BASE(object)->units + EF_MOBILE(rec)->type) = (uint8_t)v;
             }
-        } else if (EF_U8(rec + 0xbu) == 2) {
-            if (EF_U32(rec + 0x3bu) == EF_U32(object + 0x11u)
-                && EF_U32(rec + 0x3fu) == EF_U32(object + 0x15u)
-                && EF_U32(rec + 0x43u) == EF_U32(object + 0x19u)
-                && EF_U8(rec + 0xeu) == type) {
-                EF_U8(rec + 0xdu) = 0;
-                EF_U8(rec + 0x15u) = 100;
+        } else if (EF_MOBILE(rec)->kind == EF_MISSION_KIND_GROUND) {
+            if (EF_MOBILE(rec)->position.x == EF_BASE(object)->position.x
+                && EF_MOBILE(rec)->position.y == EF_BASE(object)->position.y
+                && EF_MOBILE(rec)->position.height == EF_BASE(object)->position.height
+                && EF_MOBILE(rec)->side == type) {
+                EF_MOBILE(rec)->status = EF_STATUS_OK;
+                EF_MOBILE(rec)->health = 100;
             }
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
 }
 
@@ -125,16 +125,16 @@ void refill_object_cell_c09e4(ef_addr32 object, ef_addr32 list)
     if (limit < 0)
         limit = 0;
     while (rec != 0 && done < limit) {
-        if (EF_U32(rec + 0x3bu) == EF_U32(object + 0x16u)
-            && EF_U32(rec + 0x3fu) == EF_U32(object + 0x1au)
-            && EF_U8(rec + 0xeu) == EF_U8(object + 9u)
-            && EF_U8(rec + 0xdu) != 0) {
-            EF_U8(rec + 0xdu) = 0;
-            EF_U8(rec + 0x15u) = 100;
+        if (EF_MOBILE(rec)->position.x == EF_U32(object + 0x16u)
+            && EF_MOBILE(rec)->position.y == EF_U32(object + 0x1au)
+            && EF_MOBILE(rec)->side == EF_U8(object + 9u)
+            && EF_MOBILE(rec)->status != EF_STATUS_OK) {
+            EF_MOBILE(rec)->status = EF_STATUS_OK;
+            EF_MOBILE(rec)->health = 100;
             done++;
-            EF_U16(rec + 9u) = 0;
+            EF_MOBILE(rec)->assigned = 0;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
 }
 
@@ -153,7 +153,7 @@ static ef_addr32 move_record_c0b04(ef_addr32 record, ef_addr32 list, ef_addr32 n
 
     EF_U8(node + 9u) = MOVE_SIDE_BYTE;
     deactivate_records_at_object_c07a0(record, list);
-    EF_U8(record + 0x0bu) = MOVE_SIDE_BYTE;
+    EF_BASE(record)->side = MOVE_SIDE_BYTE;
     reactivate_records_at_object_c08d4(MOVE_SIDE_BYTE, record, list);
     return node;
 }
@@ -199,7 +199,7 @@ uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 li
     record = find_node_b4db0(head_a, head_b, MOVE_SIDE_BYTE, context);
     group = find_group_node_b4aec(head_a, head_b, MOVE_SIDE_BYTE, context);
 
-    switch (EF_U16(record + 9u)) {
+    switch ((uint16_t)EF_BASE(record)->number) {
     case 2: case 6: case 11:
         partner = find_sibling_b4c7c(record, MOVE_SIDE_BYTE, head_a, context);
         action = MOVE_PAIR;
@@ -218,10 +218,10 @@ uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 li
     default:
         break;
     }
-    if (g_side_to_move != 0u && (EF_U16(record + 9u) == 6u || EF_U16(record + 9u) == 8u)) {
+    if (g_side_to_move != 0u && (EF_BASE(record)->number == 6 || EF_BASE(record)->number == 8)) {
         mark_list_entry_64(2, 0, context);
         mark_list_entry_64(0, 2, context);
-    } else if (g_side_to_move == 0u && (EF_U16(record + 9u) == 11u || EF_U16(record + 9u) == 12u)) {
+    } else if (g_side_to_move == 0u && (EF_BASE(record)->number == 11 || EF_BASE(record)->number == 12)) {
         mark_list_entry_9c(3, 1, context);
     }
 
@@ -250,18 +250,18 @@ uint32_t reactivate_records_at_cell_c10c4(int16_t x, int16_t y, uint32_t count, 
     int16_t n = 0;
 
     while (rec != 0 && n < (int16_t)count) {
-        if (EF_U8(rec + 0xbu) == 0
-            && (uint16_t)group_flag_positive_cc22c(EF_U8(rec + 0xeu), (uint32_t)type, head_addr) != 0
-            && (int32_t)x == EF_S32(rec + 0x3bu)
-            && (int32_t)y == EF_S32(rec + 0x3fu)
-            && EF_U8(rec + 0xdu) == 7
-            && ((uint16_t)code_in_set_cc584(EF_U8(rec + 0xcu)) != 0
-                || (uint16_t)code_is_10_to_15(EF_U8(rec + 0xcu)) != 0)) {
-            EF_U8(rec + 0xdu) = 0;
+        if (EF_MOBILE(rec)->kind == EF_MISSION_KIND_PLANE
+            && (uint16_t)group_flag_positive_cc22c(EF_MOBILE(rec)->side, (uint32_t)type, head_addr) != 0
+            && (int32_t)x == (int32_t)EF_MOBILE(rec)->position.x
+            && (int32_t)y == (int32_t)EF_MOBILE(rec)->position.y
+            && EF_MOBILE(rec)->status == EF_STATUS_RESERVED
+            && ((uint16_t)code_in_set_cc584(EF_MOBILE(rec)->type) != 0
+                || (uint16_t)code_is_10_to_15(EF_MOBILE(rec)->type) != 0)) {
+            EF_MOBILE(rec)->status = EF_STATUS_OK;
             n++;
-            EF_U8(rec + 0x15u) = 100;
+            EF_MOBILE(rec)->health = 100;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
     return (uint32_t)(int32_t)n;
 }
@@ -269,7 +269,7 @@ uint32_t reactivate_records_at_cell_c10c4(int16_t x, int16_t y, uint32_t count, 
 /* 0xc117c, 124 bytes. Whether the record may be reactivated: its cell holds more than 12 records and reactivating at most 0x30 - count of them fails, with the count between 7 and 24. */
 int32_t can_reactivate_c117c(ef_addr32 rec, ef_addr32 list_a, ef_addr32 list_b)
 {
-    int16_t count = (int16_t)count_records_at_cell_bfb2c(EF_S16(rec + 0x11u), EF_S16(rec + 0x15u), list_a);
+    int16_t count = (int16_t)count_records_at_cell_bfb2c((int16_t)EF_BASE(rec)->position.x, (int16_t)EF_BASE(rec)->position.y, list_a);
     int32_t need;
 
     if (count > 0xc) {
@@ -277,8 +277,8 @@ int32_t can_reactivate_c117c(ef_addr32 rec, ef_addr32 list_a, ef_addr32 list_b)
         /* ORIGINAL BUG: a positive remainder is zeroed instead of being negated. */
         if (need > 0)
             need = 0;
-        if ((uint16_t)reactivate_records_at_cell_c10c4(EF_S16(rec + 0x11u), EF_S16(rec + 0x15u), (uint32_t)(int32_t)(int16_t)need,
-                                                       EF_U8(rec + 0xbu), list_b, list_a) == 0
+        if ((uint16_t)reactivate_records_at_cell_c10c4((int16_t)EF_BASE(rec)->position.x, (int16_t)EF_BASE(rec)->position.y, (uint32_t)(int32_t)(int16_t)need,
+                                                       EF_BASE(rec)->side, list_b, list_a) == 0
             && count <= 0x18 && count > 6)
             return 1;
     }
@@ -328,19 +328,19 @@ void mark_matching_records_cb184(uint32_t x, uint32_t y, uint32_t type, uint32_t
     int16_t n = 0;
 
     while (rec != 0 && n < (int16_t)count) {
-        if (EF_U8(rec + 0xbu) == 0
-            && EF_U8(rec + 0xeu) == (uint8_t)type
-            && (int32_t)(int16_t)x == EF_S32(rec + 0x3bu)
-            && (int32_t)(int16_t)y == EF_S32(rec + 0x3fu)
-            && EF_U16(rec + 9u) == 0
-            && EF_U8(rec + 0x15u) == 100
-            && EF_U8(rec + 0xdu) == 0
+        if (EF_MOBILE(rec)->kind == EF_MISSION_KIND_PLANE
+            && EF_MOBILE(rec)->side == (uint8_t)type
+            && (int32_t)(int16_t)x == (int32_t)EF_MOBILE(rec)->position.x
+            && (int32_t)(int16_t)y == (int32_t)EF_MOBILE(rec)->position.y
+            && EF_MOBILE(rec)->assigned == 0
+            && EF_MOBILE(rec)->health == 100
+            && EF_MOBILE(rec)->status == EF_STATUS_OK
             && n < (int16_t)count) {
-            EF_U8(rec + 0xdu) = 1;
+            EF_MOBILE(rec)->status = EF_STATUS_DEAD;
             n++;
-            EF_U8(rec + 0x15u) = 0;
+            EF_MOBILE(rec)->health = 0;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
 }
 
@@ -350,20 +350,20 @@ void mark_records_by_map_cell_cb55c(ef_addr32 list, ef_addr32 map, uint32_t extr
     ef_addr32 rec = EF_U32(list);
 
     while (rec != 0) {
-        uint32_t type = EF_U8(rec + 0xdu);
+        uint32_t type = EF_MOBILE(rec)->status;
         if (type != 1 && type != 7) {
-            int32_t row = 0x27 - EF_S32(rec + 0x3fu) / 10;
-            int32_t col = EF_S32(rec + 0x3bu) / 10;
+            int32_t row = 0x27 - (int32_t)EF_MOBILE(rec)->position.y / 10;
+            int32_t col = (int32_t)EF_MOBILE(rec)->position.x / 10;
             int16_t cell = (int16_t)(row * 0x28);
             cell = (int16_t)((int32_t)cell + col);
             if (cell >= 0x640)
                 cell = 0x63f;
-            if ((uint16_t)guest_fn_cc1ac_x((uint32_t)EF_U8(rec + 0xeu), (uint32_t)EF_U8(map + (uint32_t)(int32_t)cell), extra) != 0) {
-                EF_U8(rec + 0x15u) = 0;
-                EF_U8(rec + 0xdu) = 1;
+            if ((uint16_t)guest_fn_cc1ac_x((uint32_t)EF_MOBILE(rec)->side, (uint32_t)EF_U8(map + (uint32_t)(int32_t)cell), extra) != 0) {
+                EF_MOBILE(rec)->health = 0;
+                EF_MOBILE(rec)->status = EF_STATUS_DEAD;
             }
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_MOBILE(rec)->next;
     }
 }
 
@@ -398,11 +398,11 @@ uint32_t list_has_matching_entry_cb984(ef_addr32 object, ef_addr32 list, uint32_
 
     while (rec != 0) {
         const ef_mission_waypoint *ent = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(object, 0), idx);
-        if (EF_U32(rec + 0x11u) == ent->x && EF_U32(rec + 0x15u) == ent->y) {
-            if ((uint16_t)guest_fn_cc1ac_x((uint32_t)EF_MISSION(object)->side, (uint32_t)EF_U8(rec + 0xbu), extra) != 0)
+        if (EF_BASE(rec)->position.x == ent->x && EF_BASE(rec)->position.y == ent->y) {
+            if ((uint16_t)guest_fn_cc1ac_x((uint32_t)EF_MISSION(object)->side, (uint32_t)EF_BASE(rec)->side, extra) != 0)
                 return 1;
         }
-        rec = EF_U32(rec + 4u);
+        rec = EF_BASE(rec)->next;
     }
     return 0;
 }

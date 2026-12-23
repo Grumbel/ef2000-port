@@ -23,7 +23,7 @@ uint32_t reserve_requirements_bd92c(ef_addr32 obj, ef_addr32 desc, ef_addr32 own
     uint16_t flag;
     uint16_t claimed;
 
-    if (EF_U8(obj + 0x32u) == 0u)
+    if (EF_BASE(obj)->unit_count == 0u)
         return desc & 0xffff0000u;
     count = (int16_t)EF_U8(desc + 5u);
     tableA = guest_fn_cc6c0_x(EF_U8(desc + 5u), 0x0018ec30u);
@@ -42,8 +42,8 @@ uint32_t reserve_requirements_bd92c(ef_addr32 obj, ef_addr32 desc, ef_addr32 own
 
             if (ch == 0x25u)
                 break;
-            have = EF_U8(EF_U32(obj + 0x33u) + ch);
-            used = EF_U8(EF_U32(obj + 0x37u) + ch);
+            have = EF_U8(EF_BASE(obj)->units + ch);
+            used = EF_U8(EF_BASE(obj)->units_used + ch);
             need = EF_U8(entry + 3u);
             if ((int32_t)(have - used) < (int32_t)need)
                 continue;
@@ -52,7 +52,7 @@ uint32_t reserve_requirements_bd92c(ef_addr32 obj, ef_addr32 desc, ef_addr32 own
             EF_U8(entry + 8u) = (uint8_t)ch;
             EF_U8(tableA + (uint32_t)(int32_t)i) = (uint8_t)ch;
             EF_U8(tableB + (uint32_t)(int32_t)i) = EF_U8(entry + 3u);
-            EF_U8(EF_U32(obj + 0x37u) + ch) = (uint8_t)(EF_U8(EF_U32(obj + 0x37u) + ch) + EF_U8(entry + 3u));
+            EF_U8(EF_BASE(obj)->units_used + ch) = (uint8_t)(EF_U8(EF_BASE(obj)->units_used + ch) + EF_U8(entry + 3u));
             flag = 0u;
             j++;
             break;
@@ -64,8 +64,8 @@ uint32_t reserve_requirements_bd92c(ef_addr32 obj, ef_addr32 desc, ef_addr32 own
                 if (EF_U16(EF_U32(desc + 6u) + (uint32_t)((int32_t)k * 10)) != 0u) {
                     uint32_t slot = EF_U8(tableA + (uint32_t)(int32_t)k);
 
-                    EF_U8(EF_U32(obj + 0x37u) + slot) =
-                        (uint8_t)(EF_U8(EF_U32(obj + 0x37u) + slot) - EF_U8(tableB + (uint32_t)(int32_t)k));
+                    EF_U8(EF_BASE(obj)->units_used + slot) =
+                        (uint8_t)(EF_U8(EF_BASE(obj)->units_used + slot) - EF_U8(tableB + (uint32_t)(int32_t)k));
                 }
             }
             if (tableA != 0u)
@@ -80,7 +80,7 @@ uint32_t reserve_requirements_bd92c(ef_addr32 obj, ef_addr32 desc, ef_addr32 own
         ef_addr32 entry = EF_U32(desc + 6u) + (uint32_t)((int32_t)i * 10);
 
         if (EF_U16(entry) != 0u) {
-            claim_idle_nodes_be208((uint32_t)(int32_t)EF_S16(obj + 9u), (uint32_t)(int32_t)(int16_t)cx,
+            claim_idle_nodes_be208((uint32_t)(int32_t)EF_BASE(obj)->number, (uint32_t)(int32_t)(int16_t)cx,
                                    (uint32_t)(int32_t)(int16_t)claimed, entry, owner);
             claimed++;
         }
@@ -125,12 +125,12 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 				ebp = find_contact_bdd64(esi, a0, a1, EF_U32(cur + 0x16u), EF_U32(cur + 0x1au),
 				                       (int16_t)i16, a4, ctx, a2);
 				if (ebp != 0 &&
-				    (uint16_t)find_node_matching_cc51c(EF_U8(ebp + 0xbu), ctx, EF_U8(esi + 1u)) != 0) {
+				    (uint16_t)find_node_matching_cc51c(EF_BASE(ebp)->side, ctx, EF_U8(esi + 1u)) != 0) {
 					int32_t n;
 					int32_t pick;
 
 					EF_U8(cur + 0x30u) = (uint8_t)(EF_U8(cur + 0x30u) + 1);
-					n = EF_S32(ebp + 0x46u) >> 16;
+					n = EF_BASE(ebp)->slot_count;
 					pick = (int32_t)(uint16_t)step_generator_a45b3() % (n - 1);
 					value = create_request_mission_be59c(esi, cur, 0, ebp, (uint32_t)i16, 0, 1, a2, a3, a5, a4, a0, a1,
 					                       (uint32_t)(int32_t)(int16_t)pick, ctx);
@@ -157,8 +157,8 @@ uint16_t process_pending_nodes_bf81c(uint16_t acc, ef_addr32 list, uint32_t p3, 
 
     node = EF_U32(list);
     while (node != 0u) {
-        if (EF_U8(node + 0xcu) == 0x31u && ((int32_t)EF_U32(node + 0x4eu) >> 16) == 1 &&
-            (int32_t)EF_U8(node + 0x32u) > 4) {
+        if (EF_BASE(node)->type == EF_BASE_AIRFIELD && EF_BASE(node)->active == 1 &&
+            EF_BASE(node)->unit_count > 4) {
             uint16_t ok = 1;
 
             if (k < 0x10u) {
@@ -169,25 +169,25 @@ uint16_t process_pending_nodes_bf81c(uint16_t acc, ef_addr32 list, uint32_t p3, 
             } else if (k == 0x10u) {
                 if ((uint16_t)records_differ_bf980(node) == 0u)
                     ok = 0;
-                else if (((int32_t)EF_U32(node + 0x4cu) >> 16) != 2)
+                else if ((int16_t)EF_BASE(node)->stance != 2)
                     ok = 0;
             } else if (k == 0x11u) {
-                if (EF_U8(node + 0xbu) != 0u)
+                if (EF_BASE(node)->side != 0u)
                     ok = 0;
                 else if ((uint16_t)linked_records_differ(node) == 0u)
                     ok = 0;
             }
-            if (ok != 0u && (uint16_t)find_node_matching_cc51c(EF_U8(node + 0xbu), p9, k) != 0u) {
+            if (ok != 0u && (uint16_t)find_node_matching_cc51c(EF_BASE(node)->side, p9, k) != 0u) {
                 int32_t acc32;
 
-                rec = create_slot_record_fc0ec(EF_U8(node + 0xbu), k);
+                rec = create_slot_record_fc0ec(EF_BASE(node)->side, k);
                 acc32 = (int16_t)acc;
                 if ((uint16_t)fit_slot_record_bdbf8(rec, node, (int16_t)acc32, p6, p9) != 0u)
                     acc = create_request_mission_be59c(rec, 0u, 0u, node, (uint32_t)acc32, 0u, 1u, p4, p5, p7, p6, list, p3, 0u, p9);
                 free_entry_array_b16c0(rec);
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_BASE(node)->next;
     }
     return acc;
 }
@@ -198,16 +198,16 @@ uint16_t scan_nodes_bfa58(uint16_t value, ef_addr32 head, uint32_t arg_b, uint32
     uint32_t node = EF_U32(head);
 
     while (node != 0u) {
-        if (EF_U8(node + 0xcu) == 0x31u && ((int32_t)EF_U32(node + 0x4eu) >> 16) == 1 &&
-            EF_U8(node + 0x32u) > 4u) {
+        if (EF_BASE(node)->type == EF_BASE_AIRFIELD && EF_BASE(node)->active == 1 &&
+            EF_BASE(node)->unit_count > 4u) {
             int32_t hi = (int32_t)(int16_t)value;
-            uint32_t rec = create_slot_record_fc0ec(EF_U8(node + 0xbu), 1u);
+            uint32_t rec = create_slot_record_fc0ec(EF_BASE(node)->side, 1u);
 
             if ((uint16_t)fit_slot_record_bdbf8(rec, node, (int16_t)hi, s2, s3) != 0u)
                 value = create_request_mission_be59c(rec, 0u, 0u, node, (uint32_t)hi, 0u, 1u, arg_c, s1, 0u, s2, head, arg_b, 0u, s3);
             free_entry_array_b16c0(rec);
         }
-        node = EF_U32(node + 4u);
+        node = EF_BASE(node)->next;
     }
     return value;
 }
@@ -222,7 +222,7 @@ uint32_t position_in_box_bfb88(ef_addr32 obj, ef_addr32 b, ef_addr32 head)
     int32_t extra;
     int16_t cells;
     int16_t matches;
-    uint32_t first_side = (uint32_t)EF_U8(obj + 0xbu);
+    uint32_t first_side = (uint32_t)EF_BASE(obj)->side;
 
     if (first_side != 1u) {
         width = 0x24;
@@ -239,7 +239,7 @@ uint32_t position_in_box_bfb88(ef_addr32 obj, ef_addr32 b, ef_addr32 head)
             shift = -(0x1e - level) / 3;
         half = (int32_t)(int16_t)shift;
         half = half / 2;
-        if (EF_U8(obj + 0xbu) != 1u) {
+        if (EF_BASE(obj)->side != 1u) {
             width -= shift;
             height = (int32_t)(int16_t)height - half;
         } else {
@@ -249,16 +249,16 @@ uint32_t position_in_box_bfb88(ef_addr32 obj, ef_addr32 b, ef_addr32 head)
     }
     extra = 9 - (int32_t)g_combat_skill_level;
     half = extra / 2;
-    if (EF_U8(obj + 0xbu) != 1u) {
+    if (EF_BASE(obj)->side != 1u) {
         width -= extra;
         height = (int32_t)(int16_t)height - half;
     } else {
         width += extra;
         height = (int32_t)(int16_t)height + half;
     }
-    cells = (int16_t)count_records_at_cell_bfb2c((int16_t)((int32_t)EF_U32(obj + 0xfu) >> 16),
-                                                 (int16_t)((int32_t)EF_U32(obj + 0x13u) >> 16), head);
-    matches = (int16_t)count_matching_entries_fba6c(EF_U32(obj + 0x11u), EF_U32(obj + 0x15u), b);
+    cells = (int16_t)count_records_at_cell_bfb2c((int16_t)EF_BASE(obj)->position.x,
+                                                 (int16_t)EF_BASE(obj)->position.y, head);
+    matches = (int16_t)count_matching_entries_fba6c(EF_BASE(obj)->position.x, EF_BASE(obj)->position.y, b);
     return (int16_t)width > cells && matches < (int16_t)height;
 }
 
@@ -342,12 +342,12 @@ uint32_t for_each_entry_beebc(ef_addr32 a, int16_t arg2, ef_addr32 list, ef_addr
 /* 0xbf980, 82 bytes. Do the records at +0x33 and +0x37 differ in the bytes at +0x20 or +0x21? */
 uint32_t records_differ_bf980(ef_addr32 object)
 {
-    ef_addr32 first = EF_U32(object + 0x33u);
-    ef_addr32 second = EF_U32(object + 0x37u);
+    ef_addr32 first = EF_BASE(object)->units;
+    ef_addr32 second = EF_BASE(object)->units_used;
     if (EF_U8(first + 0x20u) != 0 && EF_U8(first + 0x20u) != EF_U8(second + 0x20u))
         return 1;
-    first = EF_U32(object + 0x33u);
-    if (EF_U8(first + 0x21u) != 0 && EF_U8(first + 0x21u) != EF_U8(EF_U32(object + 0x37u) + 0x21u))
+    first = EF_BASE(object)->units;
+    if (EF_U8(first + 0x21u) != 0 && EF_U8(first + 0x21u) != EF_U8(EF_BASE(object)->units_used + 0x21u))
         return 1;
     return 0;
 }
@@ -355,12 +355,12 @@ uint32_t records_differ_bf980(ef_addr32 object)
 /* 0xbf9d4, 82 bytes. As 0xbf980 for the bytes at +0x23 and +0x24. */
 uint32_t records_differ_bf9d4(ef_addr32 object)
 {
-    ef_addr32 first = EF_U32(object + 0x33u);
-    ef_addr32 second = EF_U32(object + 0x37u);
+    ef_addr32 first = EF_BASE(object)->units;
+    ef_addr32 second = EF_BASE(object)->units_used;
     if (EF_U8(first + 0x23u) != 0 && EF_U8(first + 0x23u) != EF_U8(second + 0x23u))
         return 1;
-    first = EF_U32(object + 0x33u);
-    if (EF_U8(first + 0x24u) != 0 && EF_U8(first + 0x24u) != EF_U8(EF_U32(object + 0x37u) + 0x24u))
+    first = EF_BASE(object)->units;
+    if (EF_U8(first + 0x24u) != 0 && EF_U8(first + 0x24u) != EF_U8(EF_BASE(object)->units_used + 0x24u))
         return 1;
     return 0;
 }

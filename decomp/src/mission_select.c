@@ -43,7 +43,7 @@ void fill_mission_list_94fc(void)
     for (i = 0; i < 10; ++i)
         EF_U16(PAIRS + (uint32_t)i * 4u) = 0xffffu;
     for (; mission != 0u; ++mission_index) {
-        number = (int16_t)EF_U16(mission + 9u);
+        number = EF_BASE(mission)->number;
         for (group = g_group_list_head; group != 0u; group = EF_MISSION(group)->next) {
             limit = (int16_t)((uint16_t)g_campaign_hour + 8u);
             if (EF_MISSION(group)->kind != EF_MISSION_KIND_PLANE || EF_MISSION(group)->type == EF_MISSION_INTC ||

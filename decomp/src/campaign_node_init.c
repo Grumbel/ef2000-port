@@ -86,9 +86,9 @@ static void claim_campaign_cells(uint8_t group)
     ef_addr32 address = find_group_node_b4aec(
         GUEST_ADDRESS(g_campaign_ports.head), GUEST_ADDRESS(g_campaign_ports.tail),
         group, GUEST_ADDRESS(g_campaign_sides.head));
-    const ef_campaign_port *port = (const ef_campaign_port *)ef_guest_memory_ptr(address);
+    const ef_campaign_base *base = EF_BASE(address);
 
-    claim_map_cells_cb3c4(port->x, port->y, port->group,
+    claim_map_cells_cb3c4((int32_t)base->position.x, (int32_t)base->position.y, base->side,
                          GUEST_ADDRESS(g_campaign_territory), GUEST_ADDRESS(g_campaign_sides.head));
     lookup_tiles_cbc54(GUEST_ADDRESS(g_campaign_territory), GUEST_ADDRESS(g_campaign_targets.head));
 }

@@ -39,8 +39,8 @@ void dump_entry_list_b1c34(ef_addr32 list_head, uint32_t handle, ef_addr32 fmt)
 
     print_to_handle_b1bb0(handle, fmt);
     print_to_handle_b1bb0(handle, 0x0018de5cu, (int32_t)count);
-    for (node = EF_U32(list_head); node != 0; node = EF_U32(node + 4u)) {
-        EF_U16(node + 0x13u) = (uint16_t)number;
+    for (node = EF_U32(list_head); node != 0; node = EF_MOBILE(node)->next) {
+        EF_MOBILE(node)->number = (uint16_t)number;
         guest_fn_b1f80_x(node, handle);
         number++;
     }
@@ -198,13 +198,12 @@ uint32_t count_active_entries(ef_addr32 record)
 {
     uint32_t count = 0;
     int16_t i = 0;
-    if (EF_S16(record + 0x48u) > 0) {
-        ef_addr32 entries = EF_U32(record + 0x4au);
+    if (EF_BASE(record)->slot_count > 0) {
         do {
-            if (EF_U8(entries + (uint32_t)((int32_t)i * 9) + 3u) != 0)
+            if (EF_BASE_SLOT(record, i)->action != EF_ACTION_NONE)
                 ++count;
             ++i;
-        } while (i < EF_S16(record + 0x48u));
+        } while (i < EF_BASE(record)->slot_count);
     }
     return count;
 }

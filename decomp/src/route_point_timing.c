@@ -158,11 +158,9 @@ int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need)
     int16_t first_free = 1;
     int16_t j = start;
 
-    if (start >= 0 && start < EF_S16(obj + 0x48u)) {
+    if (start >= 0 && start < EF_BASE(obj)->slot_count) {
         for (;;) {
-            ef_addr32 tbl = EF_U32(obj + 0x4au);
-
-            if (EF_U8(tbl + (uint32_t)(int32_t)j * 9u + 3u) == 0) {
+            if (EF_BASE_SLOT(obj, j)->action == EF_ACTION_NONE) {
                 int32_t half = (int32_t)need / 2;
                 int16_t end;
                 int16_t k;
@@ -176,8 +174,8 @@ int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need)
                     half = 2;
                 end = (int16_t)(half + (int32_t)need);
                 k = j;
-                while (k < end && k < EF_S16(obj + 0x48u)) {
-                    if (EF_U8(EF_U32(obj + 0x4au) + (uint32_t)(int32_t)k * 9u + 3u) == 0)
+                while (k < end && k < EF_BASE(obj)->slot_count) {
+                    if (EF_BASE_SLOT(obj, k)->action == EF_ACTION_NONE)
                         cnt++;
                     k++;
                 }
@@ -185,24 +183,24 @@ int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need)
                     return j;
             }
             j++;
-            if (j >= EF_S16(obj + 0x48u))
+            if (j >= EF_BASE(obj)->slot_count)
                 break;
         }
     }
-    if (result == -1 || result >= EF_S16(obj + 0x48u))
-        return (int32_t)EF_S16(obj + 0x48u) - 1;
+    if (result == -1 || result >= EF_BASE(obj)->slot_count)
+        return (int32_t)EF_BASE(obj)->slot_count - 1;
     return result;
 }
 
 /* 0xb4e74, 79 bytes. Fill the 9-byte entry idx of the table at +0x4a of an object. */
 void set_table_entry_b4e74(int16_t index, uint8_t byte_b, uint8_t byte_a, uint16_t word_b, uint32_t stack_word_a, ef_addr32 stack_object)
 {
-    uint32_t entry = (uint32_t)((int32_t)index * 9);
+    ef_campaign_slot *slot = EF_BASE_SLOT(stack_object, index);
 
-    EF_U8(EF_U32(stack_object + 0x4au) + entry + 3u) = byte_a;
-    EF_U8(EF_U32(stack_object + 0x4au) + entry + 4u) = byte_b;
-    EF_U16(EF_U32(stack_object + 0x4au) + entry + 5u) = (uint16_t)stack_word_a;
-    EF_U16(EF_U32(stack_object + 0x4au) + entry + 7u) = word_b;
+    slot->action = byte_a;
+    slot->mission_type = byte_b;
+    slot->mission = (int16_t)stack_word_a;
+    slot->flight = (int16_t)word_b;
 }
 
 /* 0xb55a4, 34 bytes. Random number modulo the signed high word at +0x2 of the record. */
@@ -218,7 +216,7 @@ int32_t random_modulo_b55a4(ef_addr32 record)
 /* 0xb56d0, 57 bytes. Frame index scaled by the per-row count: (column * 60 + row) / divisor. */
 int32_t frame_index_b56d0(int16_t column, int16_t row, ef_addr32 object)
 {
-    int16_t divisor = (int16_t)guest_fn_b549c((int16_t)EF_U16(object + 0x48u));
+    int16_t divisor = (int16_t)guest_fn_b549c(EF_BASE(object)->slot_count);
     int16_t offset = (int16_t)(column - g_campaign_hour);
 
     return ((int32_t)offset * 60 + (int32_t)row) / (int32_t)divisor;
@@ -229,13 +227,12 @@ int32_t frame_index_b56d0(int16_t column, int16_t row, ef_addr32 object)
 int32_t find_free_entry(int16_t start, ef_addr32 record)
 {
     int16_t i = start;
-    if (i < EF_S16(record + 0x48u)) {
-        ef_addr32 entries = EF_U32(record + 0x4au);
+    if (i < EF_BASE(record)->slot_count) {
         do {
-            if (EF_U8(entries + (uint32_t)((int32_t)i * 9) + 3u) == 0)
+            if (EF_BASE_SLOT(record, i)->action == EF_ACTION_NONE)
                 return (int32_t)i;
             ++i;
-        } while (i < EF_S16(record + 0x48u));
+        } while (i < EF_BASE(record)->slot_count);
     }
     return -1;
 }

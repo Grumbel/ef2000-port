@@ -21,12 +21,6 @@
 #define SLOT_WORDS        0x07u /* three words copied into the request key */
 
 /* Node fields. */
-#define NODE_NEXT         0x04u
-#define NODE_CLAIMED      0x09u /* word */
-#define NODE_CLASS        0x0bu
-#define NODE_TYPE         0x0cu
-#define NODE_MODE         0x0du /* 1 and 2 are never grouped */
-#define NODE_KEY          0x3bu /* two dwords */
 
 #define KEY_SIZE          0x12u /* request key: 3 dwords + 3 words */
 #define TYPE_COUNT        27
@@ -108,18 +102,18 @@ uint16_t request_slot_groups_cc90c(int16_t next_id, uint32_t arg1, uint32_t head
         fill_bytes_b3fb0(ef_guest_address(available), 0u, sizeof available);
         fill_bytes_b3fb0(ef_guest_address(requested), 0u, sizeof requested);
         total = 0;
-        for (node = EF_U32(nodes); node != 0u; node = EF_U32(node + NODE_NEXT)) {
-            if (EF_U32(node + NODE_KEY) != EF_U32(owner + OWNER_KEY) ||
-                EF_U32(node + NODE_KEY + 4u) != EF_U32(owner + OWNER_KEY + 4u))
+        for (node = EF_U32(nodes); node != 0u; node = EF_MOBILE(node)->next) {
+            if (EF_MOBILE(node)->position.x != EF_U32(owner + OWNER_KEY) ||
+                EF_MOBILE(node)->position.y != EF_U32(owner + OWNER_KEY + 4u))
                 continue;
-            if ((uint16_t)pair_matches_cc7e8(EF_U8(node + NODE_CLASS), EF_U8(node + NODE_TYPE)) == 0u &&
-                (uint16_t)pair_matches_cc81c(EF_U8(node + NODE_CLASS), EF_U8(node + NODE_TYPE)) == 0u)
+            if ((uint16_t)pair_matches_cc7e8(EF_MOBILE(node)->kind, EF_MOBILE(node)->type) == 0u &&
+                (uint16_t)pair_matches_cc81c(EF_MOBILE(node)->kind, EF_MOBILE(node)->type) == 0u)
                 continue;
-            if (EF_U8(node + NODE_MODE) == 1u || EF_U8(node + NODE_MODE) == 2u ||
-                EF_U16(node + NODE_CLAIMED) != 0u)
+            if (EF_MOBILE(node)->status == EF_STATUS_DEAD || EF_MOBILE(node)->status == EF_STATUS_CRIPPLED ||
+                EF_MOBILE(node)->assigned != 0u)
                 continue;
             total++;
-            available[EF_U8(node + NODE_TYPE)]++;
+            available[EF_MOBILE(node)->type]++;
         }
 
         if (total != 0) {
