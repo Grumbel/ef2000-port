@@ -312,7 +312,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000175d4	47	key_refresh_slots_175d4	key_handlers	compiles	game	confirmed		Request a runtime slot refresh.
 0x00017604	97	key_pan_view_left_17604	key_handlers	compiles	game	confirmed		Pan the external view one step left.
 0x00017668	97	key_pan_view_right_17668	key_handlers	compiles	game	confirmed		Pan the external view one step right.
-0x000176cc	88	key_toggle_unit_marker_176cc	key_handlers	compiles	game	confirmed		Toggle the selected unit's marker while it is not destroyed.
+0x000176cc	88	key_refuelling_probe_176cc	key_handlers	compiles	game	confirmed		Extend or retract the refuelling probe
 0x00017724	45	key_cockpit_mode6_17724	key_handlers	compiles	game	confirmed		Switch the cockpit to mode 6.
 0x00017754	517	update_trigger_hold_17754	game_helpers69	compiles	game	confirmed	decomp/tests/0x00017754.json	docs/compiler-abi.md; Track the trigger hold time for the selected station, firing the release notifications.; callers 1abbc@1ac77,5c518@5c79e; guest pending
 0x0001795c	68	key_digit0_1795c	key_handlers	compiles	game	confirmed	decomp/tests/0x0001795c.json	Open the radio menu or select a numbered row.
@@ -328,14 +328,14 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00017c68	90	handle_radio_digit	key_handlers	compiles	game	confirmed	decomp/tests/0x00017c68.json	Open the radio menu or select the highlighted command.
 0x00017cc4	162	key_toggle_left_engine_17cc4	key_handlers	compiles	game	confirmed		Toggle the left engine.
 0x00017d68	162	key_toggle_right_engine_17d68	key_handlers	compiles	game	confirmed		Toggle the right engine.
-0x00017e0c	64	key_toggle_brakes_17e0c	key_handlers	compiles	game	confirmed		Toggle the wheel brakes while airborne.
+0x00017e0c	64	key_toggle_brakes_17e0c	key_handlers	compiles	game	confirmed		Set or release the wheel brakes on the ground
 0x00017e4c	101	key_tactical_map_17e4c	key_handlers	compiles	game	confirmed		Show the tactical map page.
 0x00017eb4	92	key_map_page_17eb4	key_handlers	compiles	game	confirmed		Show the in-flight map page.
 0x00017f10	289	switch_player_mode_17f10	game_helpers66	compiles	game	confirmed	decomp/tests/0x00017f10.json	docs/compiler-abi.md; Switch the player unit's mode when no blocking state is active.; callers 601c@60d3; guest pending
 0x00017f38	248	key_next_aam_17f38	key_handlers	compiles	game	confirmed		Step to the next air-to-air weapon and show the weapon page.
 0x00018030	181	key_select_gun_18030	key_handlers	compiles	game	confirmed		Step through the air-to-air weapons until the gun is chosen.
 0x000180e8	45	key_cockpit_mode2_180e8	key_handlers	compiles	game	confirmed		Switch the cockpit to mode 2.
-0x00018118	154	toggle_hint_flag_18118	float_helpers3	compiles	game	confirmed	decomp/tests/0x00018118.json	docs/compiler-abi.md; Toggle the autopilot hint flag when the player is in the right state.; callers 7957c@79654; guest pending
+0x00018118	154	toggle_landing_gear_18118	float_helpers3	compiles	game	confirmed	decomp/tests/0x00018118.json	docs/compiler-abi.md; Raise or lower the landing gear; callers 7957c@79654; guest pending
 0x000181b4	163	key_next_agm_181b4	key_handlers	compiles	game	confirmed		Step to the next air-to-ground weapon.
 0x00018258	150	key_afterburner_on_18258	key_handlers	compiles	game	confirmed		Light the afterburner when an engine runs and the warning level is positive.
 0x000182f0	104	key_afterburner_off_182f0	key_handlers	compiles	game	confirmed		Cut the afterburner.
@@ -1554,10 +1554,10 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0007156c	1864	fly_runway_approach_7156c	link_point	compiles	game	confirmed	decomp/tests/0x0007156c.json	Line up, descend and select the exit route after landing.
 0x00071cb8	1188	integrate_ai_attitude_71cb8	ai_attitude	compiles	game	confirmed	decomp/tests/0x00071cb8.json	AI attitude step: airbrake flag, lagged pitch/roll rates (exp 0xdcb96), yaw rate from load and speed, damaged nose-down, Euler rates, integrate, fold over vertical, wrap, matrix 0x7215c
 0x0007215c	205	unit_rotation_matrix_7215c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0007215c.json	docs/compiler-abi.md; For the unit record found by 0x7489c (index in AX, sign-extended), build the 3x3 rotation matrix from the angles at +0x6; callers 6d38c@6d683,71cb8@7214a,725dc@727e5; guest pending
-0x0007222c	354	snapshot_unit_state_7222c	game_helpers67	compiles	game	confirmed	decomp/tests/0x0007222c.json	docs/compiler-abi.md; Copy the player's tracked state block into a unit record and refresh it.; callers 8d3d4@8d420; guest pending
+0x0007222c	354	store_player_attitude_7222c	game_helpers67	compiles	game	confirmed	decomp/tests/0x0007222c.json	docs/compiler-abi.md; Copy the player's tracked state block into a unit record and refresh it.; callers 8d3d4@8d420; guest pending
 0x00072390	277	move_unit_72390	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00072390.json	docs/compiler-abi.md; Move unit ID (AX) one tick: dt = word 0x127d92 * double 0x186a69 (stored at 0x1f7188); the velocity (doubles +0xa1, +0xb; callers 8d3d4@8d464; guest pending
 0x000724a8	305	advance_object_position_724a8	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000724a8.json	docs/compiler-abi.md; Advance the position of unit object OBJ (EDX; NULL or byte 0x122c5c set: nothing) by its velocity for the time since the; callers 55144@552ee,8d3d4@8d470; guest pending
-0x000725dc	787	park_on_carrier_725dc	carrier_deck	compiles	game	confirmed	decomp/tests/0x000725dc.json	Put a parked aircraft back on its carrier deck spot (rotated spot offset plus carrier position, deck heave) through 0x6d38c; refresh the flight model for the player; carrier_deck.c
+0x000725dc	787	refuel_from_tanker_725dc	tanker_refuel	compiles	game	confirmed	decomp/tests/0x000725dc.json	Hold an aircraft at its tanker and fill it up
 0x00072944	1571	update_player_unit_72944	player_update	compiles	game	confirmed	decomp/tests/0x00072944.json	Re-triaged 2026-11-26: the old "segment registers/DOS interrupts" note was wrong; objdump scan finds no segment-register, interrupt or port instructions; 2 cs: jump table(s), i.e. a plain C switch, 45 x87 instructions. Not yet attempted: x87 code (rev 5 B4).
 0x00072f68	283	predict_unit_position_72f68	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00072f68.json	docs/compiler-abi.md; Predict the position of unit UNIT (AX, sign extended) after time DT (stack double): when the turn rate +0x79 exceeds 0.0; callers 2479c@249d6,26b60@26e50; guest pending
 0x00073084	394	place_dummy_plane_73084	dummy_plane	spliced	game	confirmed	decomp/tests/0x00073084.json	Place the dummy plane object (unit 0x1f71d0) from a source record: scaled position, angles, speed and orientation matrix
@@ -1649,11 +1649,11 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00078e1c	288	draw_mission_clock_78e1c	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00078e1c.json	docs/compiler-abi.md; Draw the mission clock at (10, 0xbe) in colour 15: in mode 1 (byte 0x125846) the time is taken from the record at 0x1379; callers 78b4c@78dc3; guest pending
 0x00078f3c	489	draw_unit_info_78f3c	game_helpers130	compiles	game	confirmed	decomp/tests/0x00078f3c.json	Original 0x78f3c (489 bytes)
 0x00079128	169	update_hud_79128	game_helpers35	compiles	game	confirmed	decomp/tests/0x00079128.json	docs/compiler-abi.md; Per-frame HUD pass: latch the screen rectangle and run the overlay updates.; callers 3dd30@3e71c; guest pending
-0x000791e0	835	record_flight_snapshot_791e0	flight_snapshot	compiles	game	confirmed	decomp/tests/0x000791e0.json	Record the flight state into the packed snapshot at 0x433840 (controls unless frozen, forces copied then cleared); flight_snapshot.c
-0x00079524	87	clear_runtime_transient_counters	tactical_io	compiles	game	confirmed	decomp/tests/0x00079524.json	docs/compiler-abi.md; host model; Watcom and guest differential pending
-0x0007957c	1111	load_saved_flight_7957c	saved_flight	compiles	game	confirmed	decomp/tests/0x0007957c.json	Load the flight model from the saved flight record at 0x4330d9 and publish the cockpit view; saved_flight.c
+0x000791e0	835	send_flight_input_791e0	flight_inputs	compiles	game	confirmed	decomp/tests/0x000791e0.json	Fill the flight model's input record
+0x00079524	87	clear_flight_switches	tactical_io	compiles	game	confirmed	decomp/tests/0x00079524.json	docs/compiler-abi.md; Clear airbrake, drag chute and reheat in the flight records
+0x0007957c	1111	receive_flight_output_7957c	flight_outputs	compiles	game	confirmed	decomp/tests/0x0007957c.json	Take the output record into the player's globals
 0x000799d4	835	publish_view_799d4	view_matrix	compiles	game	confirmed	decomp/tests/0x000799d4.json	Publish the cockpit view: fixed-point attitude matrix, eye position with the model cockpit offset, scaled attitude angles; view_matrix.c
-0x00079d18	719	start_flight_79d18	flight_setup	compiles	game	confirmed	decomp/tests/0x00079d18.json	Start a flight: position/attitude/altitude into the flight start and saved state, engine/throttle by mode, model and flags from the player aircraft; flight_setup.c
+0x00079d18	719	start_flight_79d18	flight_start	compiles	game	confirmed	decomp/tests/0x00079d18.json	Start a flight: fill the start record
 0x00079ff0	420	draw_menu_box_79ff0	game_helpers130	compiles	game	confirmed	decomp/tests/0x00079ff0.json	Original 0x79ff0 (420 bytes)
 0x0007a194	251	run_choice_prompt_7a194	misc_drafts1	compiles	game	confirmed	decomp/tests/0x0007a194.json	docs/compiler-abi.md; Full-screen choice prompt: clip to the screen (0xce328, 0xcdf48), draw the page chosen by byte 0x125846 (1: 0x12aeb8, 2:; callers 7a290@7a290; guest pending
 0x0007a290	8	low_byte_7a290	leaf_helpers1	compiles	game	confirmed	decomp/tests/0x0007a290.json	docs/compiler-abi.md; Low byte of 0x7a194's result.; callers 19a80@19a86; guest pending
@@ -1959,7 +1959,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00086110	1476	update_player_weapon_86110	game_helpers130	compiles	game	confirmed	decomp/tests/0x00086110.json	Original 0x86110 (1476 bytes)
 0x000866d4	1	nop_866d4	tiny_helpers2	compiles	game	confirmed	decomp/tests/0x000866d4.json	docs/compiler-abi.md; Empty stub (single ret).; callers 87fe4@88038; guest pending
 0x000866e0	64	ui_record_current_is_active	ui_operations	compiles	game	confirmed	decomp/tests/0x000866e0.json	docs/compiler-abi.md; host model; guest differential pending
-0x00086720	146	sum_slot_weights_86720	float_helpers3	compiles	game	confirmed	decomp/tests/0x00086720.json	docs/compiler-abi.md; Sum the weighted entries of the player's slot list into two doubles.; callers 86110@866c6,8cb60@8cc35; guest pending
+0x00086720	146	sum_store_weights_86720	float_helpers3	compiles	game	confirmed	decomp/tests/0x00086720.json	docs/compiler-abi.md; Mass and drag of the stores; callers 86110@866c6,8cb60@8cc35; guest pending
 0x00086920	71	reset_ui_panel_selection	ui_grid_helpers	compiles	game	confirmed	decomp/tests/0x00086920.json	docs/compiler-abi.md; host model pass; Watcom, splice and guest differential pending
 0x00086968	886	project_gun_impact_86968	probe_impact	compiles	game	confirmed	decomp/tests/0x00086968.json	Gun round probe 0x20f1a0 fired from the muzzle along the view angles until it leaves the range (air weapon) or reaches height 0; impact added to the trail ring 0x1fd098 and projected into EDX, flight time averaged over five shots in 0x20f19c; probe_impact.c
 0x00086e44	309	offset_project_86e44	misc_drafts1	compiles	game	confirmed	decomp/tests/0x00086e44.json	docs/compiler-abi.md; Computes a scaled offset vector from globals (optionally * rotated by sin/cos of a heading) and passes it to rotate_proj; callers 5b080@5b08b; guest pending
@@ -3728,7 +3728,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000e4188	220	init_pattern_display_e4188	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000e4188.json	docs/compiler-abi.md; One-time setup of the pattern display: set view origin, latch/patch the 320x200 span, reset runtime state, load the defa; callers 3ea0c@3edb5,3ea0c@3ef5e,8b2d8@8b2e3; guest pending
 0x000e4264	116	reset_engine_e4264	runtime_helpers5	compiles	game	confirmed	decomp/tests/0x000e4264.json	docs/compiler-abi.md; Reset the engine state unless already in state 0 or 2.; callers 3ea0c@3edc9,3ea0c@3ee1d,3ea0c@3ef59; guest pending
 0x000e4304	14	flag_is_one_15f930	math_string	compiles	game	confirmed	decomp/tests/0x000e4304.json	docs/compiler-abi.md; Byte 0x15f930 equals 1.; callers ac0e0@ac0e1; guest pending
-0x000e4340	1034	save_flight_e4340	flight_save	compiles	game	confirmed	decomp/tests/0x000e4340.json	Original 0x000e4340 (1034 bytes); EAX clobbered; saves the flight model into the record at 0x4330d9 (loader 0x7957c); checked sqrt 0xa4470
+0x000e4340	1034	send_flight_output_e4340	flight_outputs	compiles	game	confirmed	decomp/tests/0x000e4340.json	Fill the output record from the flight model
 0x000e474c	56	store_args_and_shutdown_e474c	leaf_helpers3	compiles	game	confirmed	decomp/tests/0x000e474c.json	docs/compiler-abi.md; Store two arguments and run the shutdown call chain.; callers 53ecc@53f95,53ecc@53fdd; guest pending
 0x000e4c9c	1002	draw_window_background_e4c9c	window_background	compiles	game	confirmed	decomp/tests/0x000e4c9c.json	Window background bitmap; the x87 code clips by the zoomed bitmap size and truncates scroll offsets
 0x000e5088	139	draw_active_marker_e5088	leaf_helpers5	compiles	game	confirmed	decomp/tests/0x000e5088.json	docs/compiler-abi.md; Draw the active unit's marker, then flag it as refreshed.; callers 42b04@42b1c,4bec0@4bed6,4e80c@4e815; guest pending; 2026-11-15: pass bottom edge y+height as the fifth callee-clean argument to c91c8; five isolated ABI/RAM cases pass, old solid-fill case faults on return
@@ -3763,8 +3763,8 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000e6c54	289	update_atmosphere_e6c54	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000e6c54.json	docs/compiler-abi.md; Update the atmosphere model from the altitude-like double P at 0x432270. 0x432da0 = (20.0 - P) / (20.0 + P) * [0x432da8]; callers e6990@e6b7c; guest pending
 0x000e6d78	221	burn_fuel_e6d78	misc_drafts1	compiles	game	confirmed	decomp/tests/0x000e6d78.json	docs/compiler-abi.md; Burn fuel; callers e6990@e6c44; guest pending
 0x000e6e58	674	update_aero_coefficients_e6e58	aero_scales	compiles	game	confirmed	decomp/tests/0x000e6e58.json	Flight-model derived factors: half-sine ramp 0x432bd8, geometry rebuild in mode 2, default copies or pressure-scaled factors 0x432b20..0x432b78; aero_scales.c
-0x000e70fc	784	load_flight_inputs_e70fc	flight_inputs	compiles	game	confirmed	decomp/tests/0x000e70fc.json	Copy the aircraft input block into the flight model, keeping held targets; optionally restore the saved state; flight_inputs.c
-0x000e740c	698	restore_flight_state_e740c	flight_restore	compiles	game	confirmed	decomp/tests/0x000e740c.json	Restore the flight model from the saved state 0x4332d1..0x433314: model setup, rates, angles, trimmed third rate, reset of control state; flight_restore.c
+0x000e70fc	784	receive_flight_input_e70fc	flight_inputs	compiles	game	confirmed	decomp/tests/0x000e70fc.json	Take the input record into the flight model
+0x000e740c	698	start_flight_model_e740c	flight_start	compiles	game	confirmed	decomp/tests/0x000e740c.json	Take the start record into the flight model
 0x000e76c8	365	reset_working_state_e76c8	game_helpers61	compiles	game	confirmed	decomp/tests/0x000e76c8.json	docs/compiler-abi.md; Clear the 0x4322xx..0x432axx working state and set the 0.6 default scale.; callers 49228@49bca,8cd78@8cdd2,8cf10@8cf48; guest pending
 0x000e7835	14	to_lower_ascii	ascii_case	verified	game	confirmed	decomp/tests/0x000e7835.json	OpenWatcom OMF body exact 14-byte match; 263 isolated cases, 3+2 20M full-RAM replay, and repeatable menu/setup/cockpit replay pass; see docs/subsystems/decomp-batch-106.md
 0x000e7850	97	init_atmosphere_e7850	game_helpers37	compiles	game	confirmed	decomp/tests/0x000e7850.json	docs/compiler-abi.md; Constants of the standard atmosphere; callers e78b4@e7935; guest pending

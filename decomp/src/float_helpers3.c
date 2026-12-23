@@ -58,7 +58,7 @@ int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub)
 }
 
 /* 0x18118, 154 bytes. Raise or lower the landing gear in flight, unless it is damaged; it is not lowered above 150 m/s. */
-void toggle_hint_flag_18118(void)
+void toggle_landing_gear_18118(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
@@ -179,7 +179,7 @@ double unit_slot_value_84f60(int16_t unit, uint8_t slot)
 }
 
 /* 0x86720, 146 bytes. Sum the mass and the drag of the stores on the player's aircraft. */
-void sum_slot_weights_86720(void)
+void sum_store_weights_86720(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     uint8_t i;

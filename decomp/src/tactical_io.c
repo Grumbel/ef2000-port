@@ -135,7 +135,7 @@ uint16_t next_round_robin_record(void)
 
 /* 0x79524, 87 bytes. Clear the airbrake, the drag chute and the reheat in
  * the flight model's input and output records, and the ground height. */
-void clear_runtime_transient_counters(void)
+void clear_flight_switches(void)
 {
     g_flight_input.airbrake_out = 0;
     g_flight_output.airbrake_out = 0;

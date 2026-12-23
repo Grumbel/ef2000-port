@@ -71,7 +71,7 @@ void reset_cockpit_view_52f38(void)
     g_player_position[0] = EF_F64(object + GROUP_POSITION);
     g_player_position[1] = EF_F64(object + GROUP_POSITION + 8u);
     g_player_position[2] = 0.0;
-    clear_runtime_transient_counters();
+    clear_flight_switches();
     publish_view_799d4();
     g_drag_chute_fitted = 1u;
     for (i = 0u; i < 3u; ++i) {

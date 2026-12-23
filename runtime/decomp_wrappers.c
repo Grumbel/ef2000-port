@@ -170,8 +170,8 @@ void guest_fn_5ea64_w(void) { reset_range_5ea64(); }
 void guest_fn_6a538_x(ef_addr32 a0, ef_addr32 a1, int32_t a2) { mul_object_matrix_transpose_vector(a0, a1, a2); }
 uint32_t guest_fn_741f0(ef_addr32 a0) { report_tactical_object_action(a0); return 0; }
 void guest_fn_78848(void) { draw_entry_list_78848(); }
-void guest_fn_791e0_x(void) { record_flight_snapshot_791e0(); }
-void guest_fn_7957c_x(void) { load_saved_flight_7957c(); }
+void guest_fn_791e0_x(void) { send_flight_input_791e0(); }
+void guest_fn_7957c_x(void) { receive_flight_output_7957c(); }
 void guest_fn_7e8c0_w(uint32_t a0) { (void)skip_time_7e8c0(a0); }
 void guest_fn_7eccc_w(void) { wait_target_count_7eccc(); }
 void guest_fn_8516c_x(int32_t a0) { advance_grid_clock_point_8516c(a0); }
@@ -216,7 +216,7 @@ uint8_t guest_fn_5ca88_ret_x(ef_addr32 a0, ef_addr32 a1) { return (uint8_t)proje
 uint32_t guest_fn_7b7d8_w(void) { return draw_marker_line_7b7d8(); }
 void guest_fn_819b0_x(void) { update_player_controls_819b0(); }
 uint8_t guest_fn_85bc8_x(ef_addr32 a0) { return classify_cell_85bc8(a0); }
-void guest_fn_86720_w(void) { sum_slot_weights_86720(); }
+void guest_fn_86720_w(void) { sum_store_weights_86720(); }
 double guest_fn_8a6d4_x(void) { return player_weapon_range_8a6d4(); }
 void guest_fn_8ca24_w(ef_addr32 a0, int32_t a1) { init_weapon_slots_8ca24(a0, a1); }
 void guest_fn_8cae8_w(ef_addr32 a0) { reset_slot_entries_8cae8(a0); }
@@ -234,7 +234,7 @@ uint32_t guest_fn_decde_x(uint32_t a0, uint32_t a1, uint32_t a2) { return find_f
 uint32_t guest_fn_decfb_x(uint32_t a0) { return find_next_decfb(a0); }
 void guest_fn_e3170_w(uint32_t a0, uint32_t a1) { read_resource_e3170(a0, a1); }
 void guest_fn_e330c_w(uint32_t a0, uint32_t a1, uint32_t a2) { decode_run_literal_e330c(a0, a1, a2); }
-void guest_fn_e4340_w(void) { save_flight_e4340(); }
+void guest_fn_e4340_w(void) { send_flight_output_e4340(); }
 void guest_fn_e6990_w(void) { update_air_data_e6990(); }
 double guest_fn_e86f7_x(double a0) { return floor_e86f7(a0); }
 uint32_t guest_fn_106bfc_w(uint32_t a0) { return times_100_div_10(a0); }

@@ -364,7 +364,7 @@ void copy_next_text_line(void); /* 0x50ca4 */
 uint32_t count_matching_activity_slots(ef_addr32 object); /* 0x5aa10 EAX */
 uint8_t active_unit_record_contains(int16_t index); /* 0x62548 AX -> AL */
 uint16_t next_round_robin_record(void); /* 0x631bc -> AX */
-void clear_runtime_transient_counters(void); /* 0x79524 */
+void clear_flight_switches(void); /* 0x79524 */
 
 /* Caller-side state and coordinate wrappers; all remain host drafts. */
 double convert_signed_short_scale(int16_t value); /* 0x53308 AX -> ST0 */
@@ -620,7 +620,7 @@ uint8_t check_current_object_relation(void); /* 0x00023800, AL */
 void update_object_mode_239ac(void); /* 0x239ac */
 void run_attack_stage_25c98(uint8_t side); /* 0x25c98, AL */
 void update_engine_thrust_119be0(void); /* 0x119be0 */
-void save_flight_e4340(void); /* 0xe4340 */
+void send_flight_output_e4340(void); /* 0xe4340 */
 void update_lift_and_drag_6c92c(void); /* 0x6c92c */
 void integrate_ai_attitude_71cb8(void); /* 0x71cb8 */
 void adjust_view_1cfd8(void); /* 0x1cfd8 */
@@ -2214,7 +2214,7 @@ void rank_air_contacts_633ac(void); /* 0x633ac */
 void guest_fn_62b84(void); /* 0x62b84 */
 void collect_view_contacts_62b84(void);
 void guest_fn_b3d00(void); /* 0xb3d00 */
-void park_on_carrier_725dc(int16_t object); /* 0x725dc, carrier_deck.c */
+void refuel_from_tanker_725dc(int16_t object); /* 0x725dc, tanker_refuel.c */
 uint8_t guest_fn_ddbe0(void); /* 0xddbe0 -> AL */
 
 /* game_helpers7.c */
@@ -2813,9 +2813,9 @@ void release_object_878c8(ef_addr32 object);
 void update_nearest_link_90880(ef_addr32 object, ef_addr32 candidate);
 void guest_fn_78848(void); /* 0x78848 */
 void publish_view_799d4(void); /* 0x799d4, view_matrix.c */
-void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, double angle_z,
-                        double accel_scale, double altitude, uint32_t on_ground, uint32_t mode,
-                        uint32_t keep_engines); /* 0x79d18, flight_setup.c */
+void start_flight_79d18(ef_addr32 position, double heading, double pitch, double roll,
+                        double speed, double fuel, uint32_t on_ground, uint32_t mode,
+                        uint32_t keep_engines); /* 0x79d18, flight_start.c */
 #ifdef __WATCOMC__
 #pragma aux start_flight_79d18 parm routine [eax]
 #endif
@@ -2849,8 +2849,8 @@ void initialize_flight_model4_10b4e0(void);
 #ifdef __WATCOMC__
 #pragma aux initialize_flight_model4_10b4e0 parm [] modify exact [eax]
 #endif
-void restore_flight_state_e740c(void); /* 0xe740c, flight_restore.c */
-void load_flight_inputs_e70fc(void); /* 0xe70fc, flight_inputs.c */
+void start_flight_model_e740c(void); /* 0xe740c, flight_start.c */
+void receive_flight_input_e70fc(void); /* 0xe70fc, flight_inputs.c */
 void update_air_data_e6990(void); /* 0xe6990, flight_step.c */
 void reset_flight_model_e78b4(void); /* 0xe78b4 */
 void reset_cockpit_view_52f38(void); /* 0x52f38, cockpit_reset.c */
@@ -3445,14 +3445,14 @@ double guest_fn_b42b0_x(double value); /* 0xb42b0 stack double, callee cleanup, 
 double entry_distance_80f4(ef_addr32 context, uint32_t index);
 void flag_sub_entry_side_8394(uint8_t index, uint8_t sub);
 int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub);
-void toggle_hint_flag_18118(void);
+void toggle_landing_gear_18118(void);
 void init_autopilot_context_1d7a4(ef_addr32 context);
 double unit_offset_value_6a5ac(ef_addr32 position, int16_t unit);
 double unit_distance_6a66c(int16_t first, int16_t second);
 void unit_axis_difference_6a6e8(ef_addr32 out, int16_t first, int16_t second);
 void prepare_ai_limits_6bd88(void);
 double unit_slot_value_84f60(int16_t unit, uint8_t slot);
-void sum_slot_weights_86720(void);
+void sum_store_weights_86720(void);
 void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec);
 
 /* float_helpers4.c */
@@ -4082,7 +4082,7 @@ void guest_fn_7eec4_w(void); /* 0x7eec4 */
 uint16_t guest_fn_85d00_w(int32_t a); /* 0x85d00 EAX -> AX */
 
 /* game_helpers67.c */
-void snapshot_unit_state_7222c(int16_t unit);
+void store_player_attitude_7222c(int16_t unit);
 void select_cursor_mode_6697c(void);
 void select_panel_target_66548(void);
 void pick_ground_target_65e10(void); /* 0x65e10, ground_pick.c */
@@ -4113,7 +4113,7 @@ void guest_fn_53270_x(void); /* 0x53270 */
 void guest_fn_5331c_x(void); /* 0x5331c */
 void guest_fn_1cfd8_x(void); /* 0x1cfd8 */
 void guest_fn_791e0_x(void); /* 0x791e0 */
-void record_flight_snapshot_791e0(void); /* 0x791e0, flight_snapshot.c */
+void send_flight_input_791e0(void); /* 0x791e0, flight_inputs.c */
 void advance_player_frame_53ecc(void); /* 0x53ecc */
 void guest_fn_819b0_x(void); /* 0x819b0 */
 void step_replay_drift(void); /* 0x53c80 */
@@ -4125,7 +4125,7 @@ double terrain_pitch_limit_82478(int16_t unit, double depth); /* 0x82478, terrai
 #pragma aux step_replay_drift modify exact [eax]
 #endif
 void guest_fn_7957c_x(void); /* 0x7957c */
-void load_saved_flight_7957c(void); /* 0x7957c, saved_flight.c */
+void receive_flight_output_7957c(void); /* 0x7957c, flight_outputs.c */
 void guest_fn_1cd90_x(void); /* 0x1cd90 */
 
 /* game_helpers70.c */
@@ -9141,7 +9141,7 @@ void key_cycle_highlight_175ac(void);
 void key_refresh_slots_175d4(void);
 void key_pan_view_left_17604(void);
 void key_pan_view_right_17668(void);
-void key_toggle_unit_marker_176cc(void);
+void key_refuelling_probe_176cc(void);
 void key_cockpit_mode6_17724(void);
 void key_digit0_1795c(void);
 void key_digit1_179a0(void);

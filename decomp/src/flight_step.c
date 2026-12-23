@@ -52,7 +52,7 @@ void update_air_data_e6990(void)
     double horizontal;
     double mach;
 
-    load_flight_inputs_e70fc();
+    receive_flight_input_e70fc();
     sub_vectors_doubles(relative, ef_guest_address(g_flight_velocity), ef_guest_address(g_wind_velocity));
     matrix_transpose_mul_vector_b4508(ef_guest_address(g_air_velocity), relative, ef_guest_address(g_attitude_matrix));
     matrix_transpose_mul_vector_b4508(ef_guest_address(g_body_velocity), ef_guest_address(g_flight_velocity), ef_guest_address(g_attitude_matrix));

@@ -51,7 +51,7 @@ void update_unit_pass_8d3d4(int16_t unit)
     if (((const ef_world_grid_cell *)ef_guest_memory_ptr(g_group_table + (uint32_t)((int32_t)row * (int32_t)sizeof(ef_world_grid_cell))))->reset_state == 0u)
         return;
     if (unit == player_unit())
-        snapshot_unit_state_7222c(unit);
+        store_player_attitude_7222c(unit);
     mode = EF_U8(object + OBJECT_MOVE_MODE);
     if (mode != 0u && mode != 0xcu && unit != player_unit()) {
         if (locally_owned(object))

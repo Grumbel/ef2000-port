@@ -89,7 +89,7 @@ void key_pan_view_right_17668(void)
 }
 
 /* 0x176cc: extend or retract the refuelling probe. */
-void key_toggle_unit_marker_176cc(void)
+void key_refuelling_probe_176cc(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
 
@@ -424,7 +424,7 @@ static uint8_t weapon_page_for_owner(ef_addr32 owner)
 
 /* 0x18920: cut the player's fuel to what the aircraft can hold after the
  * stores changed. */
-static void clamp_speed_warning_18920(void)
+static void limit_fuel_18920(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
     double limit;
@@ -502,7 +502,7 @@ void key_release_ground_stores_185e8(void)
     EF_U16(STORES_RELEASING) = 0u;
     EF_U8(object + 0x1d7u) = first_nonignored_activity_slot(selected_object_index());
     g_cockpit_mode = weapon_page_for_owner(object);
-    clamp_speed_warning_18920();
+    limit_fuel_18920();
 }
 
 /* 0x1872c: release the wingman stores of every unit in the selected
@@ -544,7 +544,7 @@ void key_release_cell_stores_1872c(void)
         }
     }
     EF_U16(STORES_RELEASING) = 0u;
-    clamp_speed_warning_18920();
+    limit_fuel_18920();
     set_secondary_object_byte((uint8_t)selected_slot);
     if (owner_type() == OWNER_TYPE_AAM) {
         g_key_bindings_ready = 0u;

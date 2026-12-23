@@ -2658,11 +2658,11 @@ addr	size	type	name	evidence	notes
 0x001a14fc	4	int32_t	g_formation_target_z	0x38284	formation target z
 0x001a1500	4	int32_t	g_formation_target_x	0x38284	formation target x
 0x001a2de0	1	uint8_t	g_tactical_page_kind	0x5951c, 0x3bf44	0 none, 1 plain, 2 with view
-0x001a2f28	8	double	g_terrain_pitch_limit	flight_snapshot.c copy_double, 0x5f698, 0x53ecc	lowest pitch angle that clears the terrain ahead
+0x001a2f28	8	double	g_terrain_pitch_limit	flight_inputs.c copy_double, 0x5f698, 0x53ecc	lowest pitch angle that clears the terrain ahead
 0x001a35e6	2	int16_t	g_substep_clock	0x3dd30	substep clock
 0x001a3628	1	uint8_t	g_debug_taxi_slot	0x3f7fc, 0x175a4	debug taxi slot
 0x001a362d	1	uint8_t	g_drag_chute_fitted	0x52f38, 0x79d18, 0x1851c	jettisoning needs it and an open chute
-0x001a3631	1	uint8_t	g_drag_chute_open	cockpit_reset.c , flight_snapshot.c copy_double, 0x1851c	drag chute open
+0x001a3631	1	uint8_t	g_drag_chute_open	cockpit_reset.c , flight_inputs.c copy_double, 0x1851c	drag chute open
 0x001a363a	1	uint8_t	g_flight_frozen	0x52f38, 0x8e664, 0x1c780	flight frozen
 0x001a363d	1	uint8_t	g_drag_chute_released	cockpit_reset.c , 0x79d18, 0x1851c	drag chute released
 0x001a3645	1	uint8_t	g_weapons_armed	0x3cfc0, mission_loop.c run_frame, 0x8f644	weapons armed
@@ -2771,7 +2771,7 @@ addr	size	type	name	evidence	notes
 0x0042611c	2	int16_t	g_cd_first_track	cd_track_table.c fill_cd_track_starts, 0xddd48	cd first track
 0x00426122	2	int16_t	g_cd_track_count	cd_track_table.c fill_cd_track_starts, cd_track_table.c play_next_cd_track, cd_track_table.c play_previous_cd_track	cd track count
 0x00431fd0	8	double	g_flight_time	0xe6990	flight time
-0x00432f40	8	double	g_normal_load	flight_save.c copy_dwords, 0x1098f0	normal load
+0x00432f40	8	double	g_normal_load	flight_outputs.c copy_dwords, 0x1098f0	normal load
 0x0043399c	1	uint8_t	g_flight_model_frozen	0xd6090, flight_inputs.c , 0xe78b4	flight model frozen
 0x0043399d	1	uint8_t	g_flight_attitude_mode	0xd6090, 0xe740c, 0xe9c00	flight attitude mode
 0x00464370	4	uint32_t	g_line_shape_x	line_3d.c place_point, 0xe8484, 0xe8368	line shape x
@@ -2974,7 +2974,7 @@ addr	size	type	name	evidence	notes
 0x00432208	8	double	g_track_angle	0xe6990	direction of the horizontal velocity, radians
 0x00432210	8	double	g_equivalent_airspeed	0xe6990	airspeed at sea level density with the same dynamic pressure
 0x00432220	8	double	g_steep_precession_angle	0xd6090, 0xe9dcc	first of the three angles used while the nose is steep
-0x00432230	8	double	g_heading_angle	0xd6090, 0xe740c, flight_save.c	heading in radians
+0x00432230	8	double	g_heading_angle	0xd6090, 0xe740c, flight_outputs.c	heading in radians
 0x00432238	8	double	g_horizontal_speed	0xe6990	length of the horizontal velocity
 0x00432240	8	double	g_ground_height	flight_inputs.c, 0xe740c, ground_forces.c	height of the ground below the aircraft, z down
 0x00432250	8	double	g_pitch_angle_rate	0xd6090	rate of the pitch angle
@@ -2984,11 +2984,11 @@ addr	size	type	name	evidence	notes
 0x00432288	8	double	g_steep_tilt_angle	0xd6090, 0xe9dcc	angle between the body z axis and the vertical
 0x00432290	8	double	g_roll_angle_copy	0xe6990	roll angle at the start of the step
 0x004322a0	8	double	g_roll_angle_rate	0xd6090	rate of the roll angle
-0x004322a8	24	double[3]	g_flight_velocity	0xd6090, 0xe740c, flight_save.c	velocity in world axes, metres per second, z down
+0x004322a8	24	double[3]	g_flight_velocity	0xd6090, 0xe740c, flight_outputs.c	velocity in world axes, metres per second, z down
 0x004322e8	24	double[3]	g_body_velocity	0xe6990, 0x11a5c0, 0x119f88	velocity over the ground in body axes
 0x00432350	8	double	g_cable_stretch_z	ground_forces.c	z of the hook from the anchor
 0x00432360	24	double[3]	g_world_acceleration	0xd6090, 0xe76c8, 0x109a80	g_world_force over the mass
-0x00432378	24	double[3]	g_body_acceleration	flight_save.c, flight_step.c, 0x109a80	g_body_force over the mass
+0x00432378	24	double[3]	g_body_acceleration	flight_outputs.c, flight_step.c, 0x109a80	g_body_force over the mass
 0x00432390	8	double	g_stall_alpha	0xe6e58	angle of attack at the maximum lift coefficient
 0x00432398	8	double	g_roll_acceleration	0xd6090, 0xe76c8, 0x109a80	roll moment over the inertia
 0x004323a0	8	double	g_pitch_acceleration	0xd6090, 0x109a80, 0x109b20	pitch moment over the inertia
@@ -3000,7 +3000,7 @@ addr	size	type	name	evidence	notes
 0x00432400	24	double[3]	g_hook_world_offset	ground_forces.c	arrestor hook from the aircraft in world axes
 0x00432420	16	double[2]	g_cable_stretch	ground_forces.c	x and y of the hook from the anchor
 0x00432438	24	double[3]	g_hook_position	ground_forces.c	arrestor hook in body axes
-0x00432460	8	double	g_nose_wheel_angle	flight_save.c, 0x11a6e4, 0x10944c	steering angle of the nose wheel
+0x00432460	8	double	g_nose_wheel_angle	flight_outputs.c, 0x11a6e4, 0x10944c	steering angle of the nose wheel
 0x00432480	8	double	g_cable_stiffness	ground_forces.c	pull of the cable per speed
 0x00432488	24	double[3]	g_cable_moment	ground_forces.c	moment of the cable pull
 0x004324a0	24	double[3]	g_cable_pull	ground_forces.c	pull of the cable in world axes
@@ -3033,8 +3033,8 @@ addr	size	type	name	evidence	notes
 0x004327c8	8	double	g_propeller_power_max	0x119be0	full engine power of the propeller model
 0x004327d0	8	double	g_thrust_altitude_exponent	0x119be0	exponent of the thrust loss with altitude
 0x004327d8	8	double	g_dry_fuel_rate	0xe6d78	fuel flow per thrust without reheat
-0x004327e0	8	double	g_engine_spool	0x119be0, 0xe740c, flight_save.c	engine speed, follows the throttle demand
-0x004327e8	8	double	g_fuel_flow	flight_save.c, 0xe6d78	fuel used per second
+0x004327e0	8	double	g_engine_spool	0x119be0, 0xe740c, flight_outputs.c	engine speed, follows the throttle demand
+0x004327e8	8	double	g_fuel_flow	flight_outputs.c, 0xe6d78	fuel used per second
 0x004327f0	8	double	g_right_nozzle_angle	0x119be0	right thrust vector angle
 0x00432808	8	double	g_reheat_fuel_rate	0xe6d78	fuel flow per reheat thrust
 0x00432850	8	double	g_slat_position	0x3f370, 0x1196c8	leading edge flap 0..1; LE FLAP
@@ -3111,16 +3111,16 @@ addr	size	type	name	evidence	notes
 0x004335b8	64	double[8]	g_full_wing_box	0x109ec0	wing corners extended to the centre line
 0x00433690	64	double[8]	g_exposed_wing_box	0x109ec0	wing corners measured from the root
 0x00433980	1	uint8_t	g_slats_enabled	lift_coefficient.c, 0x1196c8	the leading edge flap raises the maximum lift
-0x00433986	1	uint8_t	g_arrestor_cable_present	flight_inputs.c, flight_save.c, ground_forces.c	an arrestor cable is in reach
-0x00433987	1	uint8_t	g_arrestor_hook_down	flight_inputs.c, flight_save.c, ground_forces.c	the hook is down
+0x00433986	1	uint8_t	g_arrestor_cable_present	flight_inputs.c, flight_outputs.c, ground_forces.c	an arrestor cable is in reach
+0x00433987	1	uint8_t	g_arrestor_hook_down	flight_inputs.c, flight_outputs.c, ground_forces.c	the hook is down
 0x00433989	1	uint8_t	g_arrestor_state	ground_forces.c	0 free, 1 caught, 2 braking
-0x0043398c	1	uint8_t	g_model_gear_down	flight_save.c, ground_forces.c, 0x11a6e4	landing gear down in the flight model
+0x0043398c	1	uint8_t	g_model_gear_down	flight_outputs.c, ground_forces.c, 0x11a6e4	landing gear down in the flight model
 0x0043398d	1	uint8_t	g_thrust_vectoring	0x119be0	the nozzles turn the thrust
 0x0043398f	1	uint8_t	g_engine_type	0x119be0	1 jet, 2 propeller
 0x00433990	1	uint8_t	g_reheat_available	0x119be0	the engine has reheat
-0x00433993	1	uint8_t	g_airbrake_fitted	flight_save.c, 0x10958c	the aircraft has an airbrake
-0x00433994	1	uint8_t	g_model_drag_chute_fitted	flight_save.c	the aircraft has a drag chute
-0x00433995	1	uint8_t	g_model_drag_chute_open	flight_inputs.c, flight_save.c	the drag chute is out
+0x00433993	1	uint8_t	g_airbrake_fitted	flight_outputs.c, 0x10958c	the aircraft has an airbrake
+0x00433994	1	uint8_t	g_model_drag_chute_fitted	flight_outputs.c	the aircraft has a drag chute
+0x00433995	1	uint8_t	g_model_drag_chute_open	flight_inputs.c, flight_outputs.c	the drag chute is out
 0x00433996	1	uint8_t	g_lift_limited	0x3f370, 0x1196c8	the lift coefficient reached its limit
 0x0043399e	1	uint8_t	g_flight_model_kind	0xe6e58, 0xe5114, 0xe516c	3 and 4 have their own geometry, 2 the default
 0x00464480	72	double[3][3]	g_attitude_matrix	0xe740c, 0xe4340, 0xe6990	body to world rotation, rows are world axes; the last is down in body axes

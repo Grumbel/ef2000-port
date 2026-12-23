@@ -480,7 +480,7 @@ decomp/src/avionics_info.c
 decomp/src/world_grid_neighbors.c
 decomp/src/grid_point_distances.c
 decomp/src/game_helpers41.c
-decomp/src/saved_flight.c
+decomp/src/flight_outputs.c
 decomp/src/make_group.c
 decomp/src/flight_move.c
 decomp/src/float_helpers7.c
@@ -489,7 +489,7 @@ decomp/src/group_spawn.c
 decomp/src/cockpit_geometry.c
 decomp/src/device_event_pump.c
 decomp/src/renderer_outline.c
-decomp/src/flight_snapshot.c
+decomp/src/flight_inputs.c
 decomp/src/row_target.c
 decomp/src/scene_formation.c
 decomp/src/object_geometry.c
@@ -517,13 +517,12 @@ decomp/src/unit_pass_update.c
 decomp/src/warning_lamps.c
 decomp/src/key_view_step.c
 decomp/src/unit_link_scan.c
-decomp/src/flight_save.c
 decomp/src/rate_damping.c
 decomp/src/attitude_rates.c
 decomp/src/flight_integrate.c
 decomp/src/indexed_objects.c
 decomp/src/table_switches1.c
-decomp/src/carrier_deck.c
+decomp/src/tanker_refuel.c
 decomp/src/weapon_reach.c
 decomp/src/view_matrix.c
 decomp/src/world_grid_limits.c
@@ -532,7 +531,7 @@ decomp/src/game_helpers67.c
 decomp/src/unit_packet.c
 decomp/src/camera_view_angles.c
 decomp/src/camera_view_position.c
-decomp/src/flight_setup.c
+decomp/src/flight_start.c
 decomp/src/formation_slot.c
 decomp/src/contact_report.c
 decomp/src/game_helpers23.c
@@ -549,7 +548,6 @@ decomp/src/unit_frame_update.c
 decomp/src/contact_load.c
 decomp/src/ground_forces.c
 decomp/src/fighter_target.c
-decomp/src/flight_inputs.c
 decomp/src/ground_pick.c
 decomp/src/map_entry_place.c
 decomp/src/object_place.c
@@ -568,7 +566,6 @@ decomp/src/aero_geometry.c
 decomp/src/unit_record_init.c
 decomp/src/table_interpolation.c
 decomp/src/weapon_select.c
-decomp/src/flight_restore.c
 decomp/src/ai_flight_step.c
 decomp/src/player_update.c
 decomp/src/link_contact.c

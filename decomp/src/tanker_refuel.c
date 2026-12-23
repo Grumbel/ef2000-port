@@ -33,7 +33,7 @@
  * It flies with the tanker's attitude and speed and takes 50 kg of fuel a
  * second. For the player's aircraft the attitude is taken over into the
  * view. */
-void park_on_carrier_725dc(int16_t object)
+void refuel_from_tanker_725dc(int16_t object)
 {
     ef_addr32 aircraft;
     ef_addr32 tanker;

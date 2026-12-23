@@ -236,7 +236,7 @@ void maybe_retarget_8d554(int16_t unit_id)
         return;
     if (EF_U16(unit + 0x18u) != (uint16_t)g_local_player && EF_S16(unit + 0x18u) != 0xff)
         return;
-    park_on_carrier_725dc(unit_id);
+    refuel_from_tanker_725dc(unit_id);
 }
 
 /* 0x94880, 68 bytes. */

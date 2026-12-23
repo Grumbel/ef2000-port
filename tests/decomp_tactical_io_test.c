@@ -150,7 +150,7 @@ static void test_reset(void)
 {
     memset(&g_flight_input, 9, sizeof(g_flight_input));
     memset(&g_flight_output, 9, sizeof(g_flight_output));
-    clear_runtime_transient_counters();
+    clear_flight_switches();
     assert(!g_flight_input.airbrake_out && !g_flight_output.airbrake_out);
     assert(!g_flight_input.drag_chute_open && !g_flight_output.drag_chute_open);
     assert(g_flight_input.reheat == 0.0 && g_flight_output.reheat == 0.0);

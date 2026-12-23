@@ -285,7 +285,7 @@ void mission_loop_3dd30(void)
 	set_runtime_phase_five();
 	guest_fn_52f38_x();
 	clear_tactical_accumulators();
-	clear_runtime_transient_counters();
+	clear_flight_switches();
 	reset_slots_77be0();
 	reset_tables_45ba0();
 	g_simulation_tick_step = 5;

@@ -13,7 +13,7 @@
 #define OBJ_MATRIX 0xa1u
 
 /* 0x7222c, 354 bytes. Copy the player's position, angles and attitude matrix into a unit record and refresh it. */
-void snapshot_unit_state_7222c(int16_t unit)
+void store_player_attitude_7222c(int16_t unit)
 {
     ef_addr32 obj = lookup_filtered_indexed_object(unit);
     double *position;

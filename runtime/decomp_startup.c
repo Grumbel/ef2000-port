@@ -3473,7 +3473,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x000175d4u: key_refresh_slots_175d4(); break;
     case 0x00017604u: key_pan_view_left_17604(); break;
     case 0x00017668u: key_pan_view_right_17668(); break;
-    case 0x000176ccu: key_toggle_unit_marker_176cc(); break;
+    case 0x000176ccu: key_refuelling_probe_176cc(); break;
     case 0x00017724u: key_cockpit_mode6_17724(); break;
     case 0x00017754u: update_trigger_hold_17754(); break;
     case 0x0001795cu: key_digit0_1795c(); break;
@@ -3494,7 +3494,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00017f38u: key_next_aam_17f38(); break;
     case 0x00018030u: key_select_gun_18030(); break;
     case 0x000180e8u: key_cockpit_mode2_180e8(); break;
-    case 0x00018118u: toggle_hint_flag_18118(); break;
+    case 0x00018118u: toggle_landing_gear_18118(); break;
     case 0x000181b4u: key_next_agm_181b4(); break;
     case 0x00018258u: key_afterburner_on_18258(); break;
     case 0x000182f0u: key_afterburner_off_182f0(); break;

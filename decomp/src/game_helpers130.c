@@ -6836,7 +6836,7 @@ void update_player_weapon_86110(void)
         return;
     idx = (int32_t)EF_U32(p + 0x1d4u) >> 24;
     if (idx == 0x14) {
-        sum_slot_weights_86720();
+        sum_store_weights_86720();
         return;
     }
     x = (int32_t)EF_U32(p);
@@ -6911,7 +6911,7 @@ void update_player_weapon_86110(void)
         if ((int16_t)t != 0x14)
             set_secondary_object_byte((uint8_t)t);
     }
-    sum_slot_weights_86720();
+    sum_store_weights_86720();
 }
 
 /* Original 0x5b2f0: heads-up-display heading tape (compass scale). */
