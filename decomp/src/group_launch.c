@@ -8,11 +8,7 @@
 #include "ef_mem.h"
 
 
-#define GROUP_LIST           0x00137960u  /* g_group_list_head */
-#define CAMPAIGN_LISTS       0x00137958u
-#define CAMPAIGN_NODES       0x00137970u
 #define CAMPAIGN_NODE_STORE  0x001379bcu
-#define CAMPAIGN_NODE_COUNT  0x001379a8u
 
 #define SAVE_NAME            0x00180818u  /* 12 bytes, copied to g_config_file_name */
 #define SAVE_TOKEN           0x00180824u
@@ -77,13 +73,15 @@ void launch_group_mission_b1e0(void)
     EF_U16(0x00121e92u) = g_overview_flight_role;
     if (g_reference_copy_mode == 0u && g_local_player == 0u) {
         guest_fn_ab74();
-        build_marker_rects_f918(GROUP_LIST);
+        build_marker_rects_f918(ef_guest_address(&g_campaign_groups));
     }
     release_pointer_b1a10(CAMPAIGN_NODE_STORE);
-    g_combat_results = allocate_weighted_node_records(CAMPAIGN_NODES, CAMPAIGN_NODE_COUNT);
+    g_combat_results = allocate_weighted_node_records(ef_guest_address(&g_campaign_mobiles),
+        ef_guest_address(&g_combat_result_limit));
     clear_word_41eeda();
     refresh_all_widgets_a4c84();
-    dump_lists_to_file_b3168(SAVE_NAME, GROUP_LIST, CAMPAIGN_NODES, CAMPAIGN_LISTS,
+    dump_lists_to_file_b3168(SAVE_NAME, ef_guest_address(&g_campaign_groups),
+        ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_bases),
                              (uint32_t)(int32_t)EF_S16(0x0041f320u), (uint32_t)(int32_t)g_campaign_day,
                              (uint32_t)(int32_t)g_campaign_hour, (uint32_t)(int32_t)g_campaign_minute,
                              (uint32_t)(int32_t)g_campaign_orientation_kind);
@@ -121,7 +119,7 @@ void launch_group_mission_b1e0(void)
         EF_U16(SLOT_HEIGHTS + 2u * (uint32_t)index) = DEFAULT_HEIGHT;
         EF_U16(SLOT_WIDTHS + 2u * (uint32_t)index) = DEFAULT_WIDTH;
     }
-    group = g_group_list_head;
+    group = g_campaign_groups.head;
     for (index = 0; group != 0u && index < g_target_group_index; index++)
         group = EF_MISSION(group)->next;
     if (group == 0u)

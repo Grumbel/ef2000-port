@@ -112,7 +112,7 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 			int32_t i = 0;
 
 			for (;;) {
-				uint32_t tp = EF_U32(table + 0x18u) +
+				uint32_t tp = EF_SIDE(table)->target_missions +
 				              (uint32_t)((int32_t)(int16_t)scan_code_to_function_key_beb20(EF_AREA(cur)->type) * 2);
 				uint32_t esi;
 				uint32_t ebp;

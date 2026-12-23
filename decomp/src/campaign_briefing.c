@@ -7,7 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define GROUP_LIST 0x00137960u      /* first group node, next at +4 */
 #define MISSION_NAME 0x00125828u
 
 #define TYPE_NAMES 0x00132ee4u   /* string table, by group byte +0xa */
@@ -37,15 +36,16 @@ void show_campaign_briefing_357ec(ef_addr32 root)
     if (g_reference_copy_mode == 1u)
         mirror_reference_state();
     if (g_network_host == 0u) {
-        load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&loaded[0]), 0x00137958u,
+        load_data_file_f6a8(0x001a53c2u, ef_guest_address(&g_campaign_groups), ef_guest_address(&loaded[0]),
+            ef_guest_address(&g_campaign_bases),
                             ef_guest_address(&loaded[1]), ef_guest_address(&loaded[2]),
                             ef_guest_address(&loaded[3]), ef_guest_address(&loaded[4]), MISSION_NAME);
         if (g_reference_copy_mode == 0u)
-            seek_segment_49d2c(g_group_list_head);
+            seek_segment_49d2c(g_campaign_groups.head);
     }
     flight = (int16_t)g_player_mission_flight;
     target = (int16_t)g_player_mission_target;
-    for (group = g_group_list_head; group != 0u && i < (int16_t)(uint16_t)g_player_mission_group; ++i)
+    for (group = g_campaign_groups.head; group != 0u && i < (int16_t)(uint16_t)g_player_mission_group; ++i)
         group = EF_MISSION(group)->next;
     if (group == 0u)
         return;
@@ -167,7 +167,7 @@ void fill_mission_brief_9ea0(void)
 
 	dialog = find_named_or_abort_a46cc(0x0018060cu /* "missionbrief" */);
 	file = open_stream(0x00180660u /* "campbrf.brf" */, 0x0018065cu /* "w" */);
-	for (group = g_group_list_head; group != 0u && i < g_target_group_index; i++)
+	for (group = g_campaign_groups.head; group != 0u && i < g_target_group_index; i++)
 		group = EF_MISSION(group)->next;
 	if (group == 0u)
 		return;
@@ -352,7 +352,7 @@ void fill_mission_overview_9820(void)
 		return;
 	}
 
-	for (group = g_group_list_head; group != 0u && i < g_target_group_index; i++)
+	for (group = g_campaign_groups.head; group != 0u && i < g_target_group_index; i++)
 		group = EF_MISSION(group)->next;
 	if (group == 0u)
 		return;
@@ -465,7 +465,7 @@ void draw_target_zoom_b69c(void)
 	else
 		g_target_view_mode = 0;
 
-	group = g_group_list_head;
+	group = g_campaign_groups.head;
 	if (group == 0u)
 		return;
 	for (i = 0; group != 0u && i < g_target_group_index; i++)

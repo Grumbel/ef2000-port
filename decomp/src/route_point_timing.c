@@ -203,14 +203,14 @@ void set_table_entry_b4e74(int16_t index, uint8_t byte_b, uint8_t byte_a, uint16
     slot->flight = (int16_t)word_b;
 }
 
-/* 0xb55a4, 34 bytes. Random number modulo the signed high word at +0x2 of the record. */
-int32_t random_modulo_b55a4(ef_addr32 record)
+/* 0xb55a4, 34 bytes. Pick one of the paths of the route ROUTE at random. */
+int32_t random_modulo_b55a4(ef_addr32 route)
 {
-    int32_t divisor = (int32_t)EF_U32(record + 2u) >> 16;
+    int32_t count = ((const ef_navigation_route *)ef_guest_memory_ptr(route))->path_count;
     uint32_t value = step_generator_a45b3() & 0xffffu;
 
-    /* A zero divisor faults in the original (divide error). */
-    return (int32_t)value % divisor;
+    /* A count of zero faults in the original (divide error). */
+    return (int32_t)value % count;
 }
 
 /* 0xb56d0, 57 bytes. Frame index scaled by the per-row count: (column * 60 + row) / divisor. */
@@ -246,9 +246,10 @@ int32_t divisor_for_rate(int16_t rate)
     return 0x3c / (int32_t)q;
 }
 
-/* 0xb5580, 34 bytes. Random 16-bit value modulo the signed high word of dword +0x1c. */
-int32_t random_modulo_high_word(ef_addr32 record)
+/* 0xb5580, 34 bytes. Pick one of the routes of the record NAVIGATION at random. */
+int32_t random_modulo_high_word(ef_addr32 navigation)
 {
-    int32_t modulus = EF_S32(record + 0x1cu) >> 16;
-    return (int32_t)guest_read_selector_word() % modulus;
+    int32_t count = EF_NAVIGATION(navigation)->route_count;
+
+    return (int32_t)guest_read_selector_word() % count;
 }

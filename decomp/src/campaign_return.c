@@ -64,9 +64,10 @@ void return_to_campaign_ba5c(void)
     fill_mission_overview_9820();
     fill_mission_brief_9ea0();
     release_pointer_b1a10(0x001379bcu);
-    g_combat_results = allocate_weighted_node_records(0x00137970u, 0x001379a8u);
+    g_combat_results = allocate_weighted_node_records(ef_guest_address(&g_campaign_mobiles),
+        ef_guest_address(&g_combat_result_limit));
     release_pointer_b1a3c(0x001379c0u);
-    g_completion_entries = alloc_completion_array_b00d0(0x00137960u, 0x001379acu);
+    g_completion_entries = alloc_completion_array_b00d0(ef_guest_address(&g_campaign_groups), 0x001379acu);
     enable_widget_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(NAME_MISSION_SELECT), NAME_ONE));
     clear_widget_words_a56f8(mission_select);
     apply_a5ef8_a6018(NAME_MISSION_SELECT);

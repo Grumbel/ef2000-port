@@ -9,10 +9,6 @@
 #define ROUTE_SLOT_X(i)      EF_U16(0x001a55a2u + 2u * (uint32_t)(i))  /* g_route_slot_x[i] */
 #define ROUTE_SLOT_Y(i)      EF_U16(0x001a55d6u + 2u * (uint32_t)(i))  /* g_route_slot_y[i] */
 
-#define EVENT_LIST_A         0x00137960u  /* g_group_list_head */
-#define EVENT_LIST_B         0x00137964u
-#define EVENT_LIST_C         0x00137988u
-#define EVENT_LIST_D         0x00137980u
 #define EVENT_ROLE           3
 #define EVENT_LOADOUT        4
 #define DEFAULT_ROUTE_SIDE   1
@@ -31,7 +27,8 @@ static void spawn_route_event(uint32_t code, uint32_t side, int16_t x, int16_t y
     int32_t count = pick_count_a9a8();
 
     g_last_route_event = (uint16_t)spawn_event_record_befb8(
-        EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
+        ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_groups.tail),
+        ef_guest_address(&g_campaign_targets), ef_guest_address(&g_campaign_sides),
         EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, side, EVENT_ROLE, EVENT_LOADOUT,
         S16ARG(count), S16ARG(x), S16ARG(y), S16ARG(height), S16ARG(g_last_route_event));
 }
@@ -120,7 +117,7 @@ void spawn_selected_mission_events_ab74(void)
 
     EF_U16(0x00121e88u) = g_overview_flight_code;
     EF_U16(0x00121e92u) = g_overview_flight_role;
-    mission = list_nth(EVENT_LIST_A, S16ARG(mission_index));
+    mission = list_nth(ef_guest_address(&g_campaign_groups), S16ARG(mission_index));
     if (mission == 0u) {
         guest_callptr1_x(g_gui_error_hook, 0x001807f8u);
         return;
@@ -161,13 +158,14 @@ void spawn_selected_mission_events_ab74(void)
         uint32_t code, height;
         int32_t count;
 
-        mission = list_nth(EVENT_LIST_A, S16ARG(alternate_mission));
+        mission = list_nth(ef_guest_address(&g_campaign_groups), S16ARG(alternate_mission));
         code = random_code_aa6c();
         height = random_height_a9fc();
         count = pick_count_a9a8();
         route = EF_MISSION(mission)->flights;
         g_last_route_event = (uint16_t)spawn_event_record_befb8(
-            EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
+            ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_groups.tail),
+            ef_guest_address(&g_campaign_targets), ef_guest_address(&g_campaign_sides),
             EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, DEFAULT_ROUTE_SIDE, EVENT_ROLE, EVENT_LOADOUT,
             S16ARG(count), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.x), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.y),
             S16ARG(height), S16ARG(g_last_route_event));

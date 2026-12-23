@@ -180,12 +180,12 @@ uint32_t report_message_b3374(uint32_t value)
  * missions, records and the rest, and clear their head pointers. */
 void free_campaign_lists(void)
 {
-    guest_fn_b1814(0x00137960u, 0x00137964u);
-    guest_fn_b1974(0x00137958u, 0x0013795cu);
-    guest_fn_b18b8(0x00137988u, 0x0013798cu);
-    guest_fn_b19e4(0x00137970u, 0x00137974u);
-    guest_fn_b1ae4(0x00137978u, 0x0013797cu);
-    guest_fn_b188c(0x00137980u, 0x00137984u);
+    guest_fn_b1814(ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_groups.tail));
+    guest_fn_b1974(ef_guest_address(&g_campaign_bases), ef_guest_address(&g_campaign_bases.tail));
+    guest_fn_b18b8(ef_guest_address(&g_campaign_targets), ef_guest_address(&g_campaign_targets.tail));
+    guest_fn_b19e4(ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_mobiles.tail));
+    guest_fn_b1ae4(ef_guest_address(&g_campaign_navigation), ef_guest_address(&g_campaign_navigation.tail));
+    guest_fn_b188c(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_sides.tail));
     guest_fn_b1a10(0x001379bcu);
     guest_fn_b1a3c(0x001379c0u);
     guest_fn_f8f8();

@@ -94,7 +94,7 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 				g_route_slot_x[25] = xw;
 				g_route_slot_y[25] = yw;
 				g_planner_airbase_node = node;
-				rec = find_node_by_record_b(0x00137958u, node);
+				rec = find_node_by_record_b(ef_guest_address(&g_campaign_bases), node);
 				p1 = EF_BASE(rec)->units;
 				EF_U8(0x001a5530u) = EF_U8(p1);
 				p2 = EF_BASE(rec)->units_used;

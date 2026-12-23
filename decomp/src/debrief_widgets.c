@@ -11,7 +11,9 @@
 void finish_trace_c594(void)
 {
     if (g_campaign_step_state == 0u && g_campaign_goal_one == 0u && g_campaign_goal_two == 0u) {
-        guest_fn_b3084_x(0x0018086cu, 0x00137988u, 0x00137970u, 0x00137980u, 0x00134d8au,
+        guest_fn_b3084_x(0x0018086cu, ef_guest_address(&g_campaign_targets),
+            ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_sides),
+            ef_guest_address(g_campaign_territory),
                          (uint32_t)g_campaign_day, (uint32_t)g_campaign_hour,
                          (uint32_t)g_campaign_minute, (uint32_t)g_campaign_orientation_kind,
                          (uint32_t)g_campaign_orientation_spread, (uint32_t)g_campaign_orientation_heading);

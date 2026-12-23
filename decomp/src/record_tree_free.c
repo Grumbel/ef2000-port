@@ -3,58 +3,47 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
-#include "ef_structs/record_tree.h"
 #include "ef_globals.h"
 
-/* 0xb1a68, 121 bytes. EAX record; all other registers preserved, RET.
+/* 0xb1a68, 121 bytes. Free the navigation record REC with its routes and
+ * their paths. EAX record; all other registers preserved, RET.
  * Sole caller b1af5 keeps its next-list pointer in EDX across this call. */
 void free_record_tree_b1a68(ef_addr32 rec)
 {
-    uint32_t group_index = 0u;
-    uint32_t entry_index;
-    ef_addr32 group;
-    ef_addr32 allocation;
+    int16_t i;
+    int16_t j;
 
     if (rec == 0u)
         return;
-    if (EF_S16(rec + 0x1eu) > 0) {
-        do {
-            entry_index = 0u;
-            for (;;) {
-                group = EF_U32(rec + 0x20u)
-                    + (uint32_t)(int32_t)(int16_t)group_index * 10u;
-                if ((int16_t)entry_index >= EF_S16(group + 4u))
-                    break;
-                allocation = EF_U32(EF_U32(group + 6u)
-                    + (uint32_t)(int32_t)(int16_t)entry_index * 6u + 2u);
-                if (allocation != 0u)
-                    guest_fn_cc768(allocation);
-                entry_index++;
-            }
-            allocation = EF_U32(group + 6u);
-            if (allocation != 0u)
-                guest_fn_cc768(allocation);
-            group_index++;
-        } while ((int16_t)group_index < EF_S16(rec + 0x1eu));
+    for (i = 0; i < EF_NAVIGATION(rec)->route_count; i++) {
+        const ef_navigation_route *route = EF_NAVIGATION_ROUTE(rec, i);
+
+        for (j = 0; j < route->path_count; j++) {
+            const ef_navigation_path *path = EF_NAVIGATION_PATH(route, j);
+
+            if (path->points != 0u)
+                guest_fn_cc768(path->points);
+        }
+        if (route->paths != 0u)
+            guest_fn_cc768(route->paths);
     }
-    allocation = EF_U32(rec + 0x20u);
-    if (allocation != 0u)
-        guest_fn_cc768(allocation);
+    if (EF_NAVIGATION(rec)->routes != 0u)
+        guest_fn_cc768(EF_NAVIGATION(rec)->routes);
     guest_fn_cc768(rec);
 }
 
-/* 0xb1840, 76 bytes. Free the four blocks of a record, then the record. */
-void free_campaign_side(ef_addr32 record)
+/* 0xb1840, 76 bytes. Free the side SIDE and its four arrays. */
+void free_campaign_side(ef_addr32 side)
 {
-    if (EF_U32(record + 0xcu) != 0)
-        guest_fn_cc768(EF_U32(record + 0xcu));
-    if (EF_U32(record + 0x10u) != 0)
-        guest_fn_cc768(EF_U32(record + 0x10u));
-    if (EF_U32(record + 0x14u) != 0)
-        guest_fn_cc768(EF_U32(record + 0x14u));
-    if (EF_U32(record + 0x18u) != 0)
-        guest_fn_cc768(EF_U32(record + 0x18u));
-    guest_fn_cc768(record);
+    if (EF_SIDE(side)->relations != 0)
+        guest_fn_cc768(EF_SIDE(side)->relations);
+    if (EF_SIDE(side)->relation_timers != 0)
+        guest_fn_cc768(EF_SIDE(side)->relation_timers);
+    if (EF_SIDE(side)->normal_relations != 0)
+        guest_fn_cc768(EF_SIDE(side)->normal_relations);
+    if (EF_SIDE(side)->target_missions != 0)
+        guest_fn_cc768(EF_SIDE(side)->target_missions);
+    guest_fn_cc768(side);
 }
 
 /* 0xb18b8, 93 bytes. Free every node of the list (and their three owned blocks), then clear both heads. */
@@ -216,12 +205,12 @@ void free_list_b1814(ef_addr32 head, ef_addr32 tail)
     EF_U32(tail) = 0;
 }
 
-/* 0xb188c, 41 bytes. As 0xb1814 through 0xb1840. */
+/* 0xb188c, 41 bytes. Free every side of a list and clear its head and tail. */
 void free_campaign_sides(ef_addr32 head, ef_addr32 tail)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        ef_addr32 next = EF_U32(node + 4u);
+        ef_addr32 next = EF_SIDE(node)->next;
         guest_fn_b1840(node);
         node = next;
     }
@@ -262,7 +251,7 @@ void release_pointer_b1a10(ef_addr32 slot)
     if (EF_U32(slot) != 0)
         guest_fn_cc768(EF_U32(slot));
     EF_U32(slot) = 0;
-    EF_U32(0x001379a8u) = 0;
+    g_combat_result_limit = 0;
     g_combat_result_count = 0;
 }
 
@@ -276,12 +265,13 @@ void release_pointer_b1a3c(ef_addr32 slot)
     g_completion_entry_count = 0;
 }
 
-/* 0xb1ae4, 41 bytes. As 0xb1814 through 0xb1a68. */
+/* 0xb1ae4, 41 bytes. Free every navigation record of a list and clear its
+ * head and tail. */
 void free_list_b1ae4(ef_addr32 head, ef_addr32 tail)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        ef_addr32 next = EF_U32(node + 4u);
+        ef_addr32 next = EF_NAVIGATION(node)->next;
         guest_fn_b1a68(node);
         node = next;
     }

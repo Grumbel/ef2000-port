@@ -57,23 +57,25 @@ void copy_matching_fields_cabe8(ef_addr32 list_a, ef_addr32 list_b)
     }
 }
 
-/* 0xcb688, 90 bytes. Count down the per-slot timers of every node and reload expired ones. */
-void restore_side_relations(ef_addr32 head)
+/* 0xcb688, 90 bytes. Count down the relation timers of every side in the list
+ * SIDES; a relation without a timer returns to normal. */
+void restore_side_relations(ef_addr32 sides)
 {
-    ef_addr32 node = EF_U32(head);
+    ef_addr32 node = EF_U32(sides);
 
     while (node != 0) {
         int16_t i;
 
-        for (i = 0; i < (int16_t)EF_U16(node + 9u); i++) {
-            ef_addr32 timer = EF_U32(node + 0x10u) + (uint32_t)(int32_t)i;
+        for (i = 0; i < EF_SIDE(node)->count; i++) {
+            ef_addr32 timer = EF_SIDE(node)->relation_timers + (uint32_t)(int32_t)i;
 
             if (EF_U8(timer) != 0)
                 EF_U8(timer) = (uint8_t)(EF_U8(timer) - 1);
-            if (EF_U8(EF_U32(node + 0x10u) + (uint32_t)(int32_t)i) == 0)
-                EF_U8(EF_U32(node + 0xcu) + (uint32_t)(int32_t)i) = EF_U8(EF_U32(node + 0x14u) + (uint32_t)(int32_t)i);
+            if (EF_U8(EF_SIDE(node)->relation_timers + (uint32_t)(int32_t)i) == 0)
+                EF_U8(EF_SIDE(node)->relations + (uint32_t)(int32_t)i) =
+                    EF_U8(EF_SIDE(node)->normal_relations + (uint32_t)(int32_t)i);
         }
-        node = EF_U32(node + 4u);
+        node = EF_SIDE(node)->next;
     }
 }
 

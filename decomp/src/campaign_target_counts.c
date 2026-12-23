@@ -20,16 +20,16 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
     for (node = g_campaign_targets.head; node != 0u; node = EF_AREA(node)->next) {
         if (EF_AREA(node)->type != EF_TARGET_AIRFIELD)
             continue;
-        if ((uint16_t)side_is_friendly(0u, EF_AREA(node)->side, 0x00137980u))
+        if ((uint16_t)side_is_friendly(0u, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
             EF_U16(0x0040cfd8u)++;
-        else if ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, 0x00137980u))
+        else if ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
             EF_U16(0x0040cfdcu)++;
-        else if ((uint16_t)side_is_neutral(0u, EF_AREA(node)->side, 0x00137980u))
+        else if ((uint16_t)side_is_neutral(0u, EF_AREA(node)->side, ef_guest_address(&g_campaign_sides)))
             EF_U16(0x0040cfdau)++;
     }
     selector = EF_U16(request + 0x10u);
     if (selector <= 2u) {
-        ef_addr32 entry = list_nth(0x00137960u, (uint32_t)(EF_S32(request + 0x14u) >> 16));
+        ef_addr32 entry = list_nth(ef_guest_address(&g_campaign_groups), (uint32_t)(EF_S32(request + 0x14u) >> 16));
 
         flag = EF_MISSION(entry)->side;
         if ((EF_S32(request + 0x18u) >> 16) == -1)
@@ -53,13 +53,13 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
     if ((flag & 0xffu) == 0xffu)
         return result;
     index = (uint32_t)(EF_S32(request + 0xeu) >> 16);
-    if ((uint16_t)side_is_friendly(0u, flag & 0xffu, 0x00137980u)) {
+    if ((uint16_t)side_is_friendly(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
         g_event_counter_slot = 0u;
         EF_U16(0x0040d00eu + index * 2u)++;
-    } else if ((uint16_t)side_is_neutral(0u, flag & 0xffu, 0x00137980u)) {
+    } else if ((uint16_t)side_is_neutral(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
         g_event_counter_slot = 1u;
         EF_U16(0x0040d016u + index * 2u)++;
-    } else if ((uint16_t)side_is_hostile(0u, flag & 0xffu, 0x00137980u)) {
+    } else if ((uint16_t)side_is_hostile(0u, flag & 0xffu, ef_guest_address(&g_campaign_sides))) {
         g_event_counter_slot = 2u;
         EF_U16(0x0040d01eu + index * 2u)++;
     }
@@ -89,8 +89,9 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
     } while (d == 7 || d == 10 || d == 8);
     rec = list_nth(list, (uint32_t)d);
     EF_AREA(rec)->side = 1;
-    claim_map_cells_cb3c4((int32_t)EF_AREA(rec)->position.x, (int32_t)EF_AREA(rec)->position.y, EF_AREA(rec)->side, 0x00134d8au, 0x00137980u);
-    lookup_tiles_cbc54(0x00134d8au, 0x00137988u);
+    claim_map_cells_cb3c4((int32_t)EF_AREA(rec)->position.x, (int32_t)EF_AREA(rec)->position.y,
+        EF_AREA(rec)->side, ef_guest_address(g_campaign_territory), ef_guest_address(&g_campaign_sides));
+    lookup_tiles_cbc54(ef_guest_address(g_campaign_territory), ef_guest_address(&g_campaign_targets));
     node = EF_U32(list);
     while (node != 0u) {
         uint32_t type = EF_AREA(node)->type;
@@ -183,8 +184,8 @@ void classify_entries_b059c(ef_addr32 list_holder, ef_addr32 head_a, ef_addr32 l
     ef_addr32 node = EF_U32(list_holder);
 
     while (node != 0) {
-        ef_addr32 group = find_campaign_side(EF_BASE(node)->side, head_a);
-        if (EF_U8(group + 0x2eu) == 2 && EF_BASE(node)->type == EF_TARGET_AIRFIELD) {
+        ef_addr32 side = find_campaign_side(EF_BASE(node)->side, head_a);
+        if (EF_SIDE(side)->stance == EF_STANCE_ATTACK && EF_BASE(node)->type == EF_TARGET_AIRFIELD) {
             ef_addr32 other = EF_U32(list_holder);
             int16_t free_state = 1;
             while (other != 0 && free_state != 0) {
@@ -200,7 +201,7 @@ void classify_entries_b059c(ef_addr32 list_holder, ef_addr32 head_a, ef_addr32 l
             if (free_state != 0)
                 EF_BASE(node)->stance = 1;
         } else {
-            EF_BASE(node)->stance = EF_U8(group + 0x2eu);
+            EF_BASE(node)->stance = EF_SIDE(side)->stance;
         }
         node = EF_BASE(node)->next;
     }

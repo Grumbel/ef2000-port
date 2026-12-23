@@ -74,7 +74,7 @@ void rebuild_word_map_49e00(void)
 		} while (si < g_tactical_lookup_count);
 		return;
 	}
-	p = list_nth(0x00137960u, (uint32_t)g_player_mission_group);
+	p = list_nth(ef_guest_address(&g_campaign_groups), (uint32_t)g_player_mission_group);
 	ax = 0;
 	cx = 0;
 	bx = 1;

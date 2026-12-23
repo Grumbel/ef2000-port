@@ -219,7 +219,7 @@ void load_saved_campaign_bfcc(void)
     set_word_41eeda();
     release_pointer_b1a3c(ef_guest_address(&g_completion_entries));
     g_completion_entries = alloc_completion_array_b00d0(
-        ef_guest_address(&g_group_list_head), ef_guest_address(&g_completion_entry_limit));
+        ef_guest_address(&g_campaign_groups.head), ef_guest_address(&g_completion_entry_limit));
     set_word_41eeda();
 
     if (g_target_window_open == 0 && g_runtime_input_byte_c == 0) {

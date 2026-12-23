@@ -10,6 +10,7 @@
 #define EF_U8(a)  (*(uint8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U16(a) (*(uint16_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U32(a) (*(uint32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
+#define EF_S8(a)  (*(int8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_S16(a) (*(int16_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_S32(a) (*(int32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 

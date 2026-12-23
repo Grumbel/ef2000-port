@@ -13,8 +13,6 @@
 #define SIDE_CELL_COUNT 0x1a53b0u    /* word per side */
 #define SIDE_ID 0x1a5280u            /* word per side */
 #define SIDE_CELLS 0x1a5330u         /* 8 words per side */
-#define GROUP_LIST 0x137960u         /* list, head dword */
-#define BASE_LIST 0x137958u          /* list, head dword */
 
 #define REC_OWNER 0x9u               /* byte, 0 = own side */
 
@@ -111,20 +109,25 @@ void setup_mission_world_49228(void)
 			g_campaign_sides.head = 0;
 			g_campaign_targets.tail = 0;
 			g_campaign_targets.head = 0;
-			open_resource_by_name_ad440(0x1847acu, 0x137988u);
-			sort_nodes_by_order_e6848(0x1379ceu, 0x18, 0x137988u, 0x31);
-			adjust_list_e6818(0x137988u);
-			guest_fn_1001c(ef_guest_address(&theatre_b), 0x137988u, ef_guest_address(&theatre_a),
-				0x137970u, 0x137974u, 0x137980u, 0x137984u, 0x134d8au, 0x1847b8u, 0);
-			reset_list_entries_ca874(0x137970u, GROUP_LIST);
-			init_ground_nodes(0x137988u, 0x13474au, 0x134d8au);
+			open_resource_by_name_ad440(0x1847acu, ef_guest_address(&g_campaign_targets));
+			sort_nodes_by_order_e6848(0x1379ceu, 0x18, ef_guest_address(&g_campaign_targets), 0x31);
+			adjust_list_e6818(ef_guest_address(&g_campaign_targets));
+			guest_fn_1001c(ef_guest_address(&theatre_b), ef_guest_address(&g_campaign_targets),
+				ef_guest_address(&theatre_a),
+				ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_mobiles.tail),
+				ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_sides.tail),
+				ef_guest_address(g_campaign_territory), 0x1847b8u, 0);
+			reset_list_entries_ca874(ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_groups));
+			init_ground_nodes(ef_guest_address(&g_campaign_targets),
+				ef_guest_address(g_campaign_grid_template), ef_guest_address(g_campaign_territory));
 			g_campaign_load_mode = 0;
-			lookup_tiles_cbc54(0x134d8au, 0x137988u);
+			lookup_tiles_cbc54(ef_guest_address(g_campaign_territory), ef_guest_address(&g_campaign_targets));
 		}
 		load_data_file_f6a8(GROUP_COUNT, ef_guest_address(&groups), ef_guest_address(&base_count),
 			ef_guest_address(&bases), ef_guest_address(&header0), ef_guest_address(&header1),
 			ef_guest_address(&header2), ef_guest_address(&header3), path_addr);
-		g_combat_results = alloc_record_pool_b0138(ef_guest_address(&groups), 0x1379a8u);
+		g_combat_results = alloc_record_pool_b0138(ef_guest_address(&groups),
+			ef_guest_address(&g_combat_result_limit));
 		g_campaign_hour = (uint16_t)header1;
 		g_campaign_minute = (uint16_t)header2;
 		if (g_frontend_connection_mode == 2) {
@@ -137,15 +140,15 @@ void setup_mission_world_49228(void)
 				side = 0x17;
 			g_local_hour_offset = (uint16_t)(side - (uint16_t)g_campaign_hour);
 		}
-		translate_bytes_cabb0(0x134d8au, 0x13474au);
+		translate_bytes_cabb0(ef_guest_address(g_campaign_territory), ef_guest_address(g_campaign_grid_template));
 	} else {
 		if (g_flight_world_active != 0)
 			set_handler_9854c();
 		else
 			install_allocator_hooks();
-		EF_U16(GROUP_COUNT) = (uint16_t)list_count(GROUP_LIST);
-		base_count = (uint16_t)list_count(BASE_LIST);
-		groups = g_group_list_head;
+		EF_U16(GROUP_COUNT) = (uint16_t)list_count(ef_guest_address(&g_campaign_groups));
+		base_count = (uint16_t)list_count(ef_guest_address(&g_campaign_bases));
+		groups = g_campaign_groups.head;
 		bases = g_campaign_bases.head;
 		header0 = (uint16_t)g_campaign_day;
 		header1 = (uint16_t)g_campaign_hour;
@@ -190,9 +193,9 @@ void setup_mission_world_49228(void)
 			base_pos[0] = (uint16_t)EF_BASE(rec)->position.y;
 			base_pos[1] = (uint16_t)EF_BASE(rec)->position.x;
 			if (g_frontend_connection_mode == 3 && g_local_player == 0) {
-				if ((uint16_t)side_is_hostile(0, EF_BASE(rec)->side, 0x137980u) != 0)
+				if ((uint16_t)side_is_hostile(0, EF_BASE(rec)->side, ef_guest_address(&g_campaign_sides)) != 0)
 					side = 0;
-				else if ((uint16_t)side_is_neutral(0, EF_BASE(rec)->side, 0x137980u) != 0)
+				else if ((uint16_t)side_is_neutral(0, EF_BASE(rec)->side, ef_guest_address(&g_campaign_sides)) != 0)
 					side = 2;
 				else
 					side = 1;

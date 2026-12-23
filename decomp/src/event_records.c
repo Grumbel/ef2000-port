@@ -56,7 +56,8 @@ void scatter_probe_afbc(int16_t x, int16_t y, int16_t count, int16_t w, int16_t 
 			int32_t k = (int32_t)(uint16_t)rnd % 2 + 1;
 
 			g_last_route_event = (uint16_t)spawn_event_record_befb8(
-				0x00137960u, 0x00137964u, 0x00137988u, 0x00137980u,
+				ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_groups.tail),
+				ef_guest_address(&g_campaign_targets), ef_guest_address(&g_campaign_sides),
 				EF_MISSION_ANTI_PLAYER_SAS, 6u, 1u, 3u, 4u, (uint32_t)(int32_t)(int16_t)k,
 				(uint32_t)nx, (uint32_t)(int32_t)py, 0u, (uint32_t)v);
 		}
@@ -146,7 +147,7 @@ uint32_t spawn_event_record_befb8(uint32_t head, uint32_t tail, uint32_t targets
 		waypoint->slot = 0;
 		waypoint->hour = (int16_t)g_campaign_hour;
 		waypoint->minute = (int16_t)g_campaign_minute;
-		waypoint->second = EF_S16(0x001379a4u);
+		waypoint->second = g_campaign_second;
 		waypoint->speed = 0;
 		waypoint->action = (uint16_t)side_has_enemy((uint8_t)side, sides) != 0u
 			? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;

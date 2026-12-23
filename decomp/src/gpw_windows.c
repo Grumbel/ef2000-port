@@ -167,11 +167,11 @@ void gpwRedrawTargetWindow(ef_addr32 name)
     ef_addr32 dialog;
     uint32_t i = 0;
 
-    if (g_target_group_index == -1 || g_target_window_open == 0 || g_group_list_head == 0u)
+    if (g_target_group_index == -1 || g_target_window_open == 0 || g_campaign_groups.head == 0u)
         return;
     if (guest_strcmp(name, 0x0018083cu) != 0)                  /* "targview" */
         return;
-    node = g_group_list_head;
+    node = g_campaign_groups.head;
     while (node != 0u && (int16_t)i < g_target_group_index) {
         node = EF_MISSION(node)->next;
         ++i;
@@ -291,7 +291,8 @@ void gpwClosePilots(void)
     }
     clear_word_41eeda();
     release_pointer_b1a10(0x001379bcu);
-    g_combat_results = allocate_weighted_node_records(0x00137970u, 0x001379a8u);
+    g_combat_results = allocate_weighted_node_records(ef_guest_address(&g_campaign_mobiles),
+        ef_guest_address(&g_combat_result_limit));
     g_campaign_step_state = 1u;
     apply_a4cb4_a4d90(0x00184550u);                         /* "test" */
     apply_a4cb4_a4d90(0x001844a4u);                         /* "flightinfo" */
@@ -397,11 +398,11 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
         return;
     }
     if (guest_strcmp(name, 0x001845a0u) == 0) {          /* "b" */
-        g_flightinfo_page = 0x0013474au;
+        g_flightinfo_page = ef_guest_address(g_campaign_grid_template);
         return;
     }
     if (guest_strcmp(name, 0x001845a4u) == 0) {          /* "c" */
-        g_flightinfo_page = 0x00134d8au;
+        g_flightinfo_page = ef_guest_address(g_campaign_territory);
         return;
     }
     if (guest_strcmp(name, 0x001845a8u) == 0) {          /* "d" */
@@ -450,10 +451,11 @@ void gpwUpdateMap(ef_addr32 widget)
     int16_t i;
 
     EF_U8(widget + 0xc4u) &= 0xf9u;
-    if (g_group_list_head != 0u) {
+    if (g_campaign_groups.head != 0u) {
         if (g_runtime_input_byte_c == 0u)
-            draw_map_layers(0x00137980u, 0x00137988u, 0x00137960u);
-        node = g_group_list_head;
+            draw_map_layers(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets),
+                ef_guest_address(&g_campaign_groups));
+        node = g_campaign_groups.head;
         draw_cell_grid_42568();
         if (g_flightinfo_mode != 0u) {
             for (; node != 0u; node = EF_MISSION(node)->next) {
@@ -484,7 +486,7 @@ void gpwUpdateMap(ef_addr32 widget)
                 draw_segment_records_418c4(member, 9);
         }
     }
-    if (g_group_list_head != 0u && g_campaign_step_state != 0u) {
+    if (g_campaign_groups.head != 0u && g_campaign_step_state != 0u) {
         for (i = 0; i < g_map_row_count; ++i)
             draw_map_site(i);
         for (i = 0; i < g_flight_count;) {
@@ -495,8 +497,8 @@ void gpwUpdateMap(ef_addr32 widget)
         }
         draw_map_event_markers_42004();
     }
-    guest_fn_4c120_x(0x00137980u, 0x00137960u);
-    draw_map_nodes_4c3bc(0x00137980u, 0x00137988u);
+    guest_fn_4c120_x(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_groups));
+    draw_map_nodes_4c3bc(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets));
 }
 
 /* 0xa5bc, 28 bytes. Find a named widget and hand it to 0xc868. */

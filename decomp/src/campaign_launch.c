@@ -192,8 +192,9 @@ void launch_campaign_from_planner_4fe50(void)
     spawn_route_events_e490();
     g_reference_copy_mode = 1u;
     g_last_route_event = (uint16_t)build_group_record_c1438(
-        0x00137960u, 0x00137964u, 0x00137970u, 0x00137958u,
-        0x00137980u, (uint32_t)(int32_t)(int16_t)g_last_route_event);
+        ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_groups.tail),
+        ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_bases),
+        ef_guest_address(&g_campaign_sides), (uint32_t)(int32_t)(int16_t)g_last_route_event);
 
     selected_slot = 0x001a5737u + (uint32_t)g_atc_selected_slot * 9u;
     region = EF_U8(selected_slot);
@@ -210,7 +211,8 @@ void launch_campaign_from_planner_4fe50(void)
     dump_selected_group_a3dc();
 
     selected_slot = 0x001a5737u + (uint32_t)g_atc_selected_slot * 9u;
-    dump_lists_to_file_b3168(0x00184eb8u, 0x00137960u, 0x00137970u, 0x00137958u,
+    dump_lists_to_file_b3168(0x00184eb8u, ef_guest_address(&g_campaign_groups),
+        ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_bases),
                              (uint32_t)(int32_t)EF_S16(0x0041f320u),
                              (uint32_t)(int32_t)g_campaign_day,
                              EF_U8(selected_slot), EF_U8(selected_slot + 1u),
@@ -220,6 +222,6 @@ void launch_campaign_from_planner_4fe50(void)
         EF_U8(0x0019bbf2u + (uint32_t)i) = MEMBER_GROUP(i);
         EF_U8(0x0019bbfau + (uint32_t)i) = MEMBER_POSITION(i);
     }
-    build_marker_rects_f918(0x00137960u);
+    build_marker_rects_f918(ef_guest_address(&g_campaign_groups));
     launch_group_mission_b1e0();
 }

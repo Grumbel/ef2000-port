@@ -37,7 +37,7 @@ void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
     uint32_t base;
 
     if (v != -1)
-        kind = EF_U8(guest_fn_c1b8c_w(v, 0x00137970u) + 0xcu);
+        kind = EF_U8(guest_fn_c1b8c_w(v, ef_guest_address(&g_campaign_mobiles)) + 0xcu);
     kind &= 0xff;
     if (kind == 0xff)
         return;
@@ -59,7 +59,8 @@ void count_ground_kill_9a8b4(ef_addr32 record, uint32_t kind)
 /* 0x9a998, 224 bytes. Count a destroyed air object in the statistics table by its class. */
 void count_air_kill_9a998(ef_addr32 record)
 {
-    uint32_t kind = EF_U8(guest_fn_c1b8c_w(EF_S32(record + 0x18u) >> 16, 0x00137970u) + 0xcu);
+    uint32_t kind = EF_U8(guest_fn_c1b8c_w(EF_S32(record + 0x18u) >> 16,
+        ef_guest_address(&g_campaign_mobiles)) + 0xcu);
     uint32_t base = (uint32_t)g_event_counter_slot * 2u;
 
     if ((EF_S32(record + 0xeu) >> 16) == 2) {

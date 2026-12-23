@@ -104,7 +104,7 @@ void update_marker_4bc80(ef_addr32 object)
     if ((flags & 0x1000u) != 0 || (flags & 0x10u) == 0)
         return;
     if (g_target_ship_class == 0)
-        guest_fn_4c78c(0x00137980u, 0x00137988u);
+        guest_fn_4c78c(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets));
     else
-        pick_marker_4c900(0x00137980u, 0x00137960u);
+        pick_marker_4c900(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_groups));
 }

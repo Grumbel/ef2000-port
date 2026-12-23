@@ -72,9 +72,10 @@ void rebuild_tables_ca7e0(void)
 {
     uint32_t block;
     guest_fn_f8f8();
-    purge_groups_cb9f4(0x00137960u, 0x00137964u, 0x00137958u, 0x00137980u,
+    purge_groups_cb9f4(ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_groups.tail),
+        ef_guest_address(&g_campaign_bases), ef_guest_address(&g_campaign_sides),
                        g_completion_entries, (int32_t)g_completion_entry_count);
-    guest_fn_ca874(0x00137970u, 0x00137960u);
+    guest_fn_ca874(ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_groups));
     block = g_campaign_node_scratch;
     if (block != 0)
         guest_fn_cc768(block);

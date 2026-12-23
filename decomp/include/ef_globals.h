@@ -999,7 +999,6 @@ extern ef_addr32 g_session_roster_entries[8]; /* 0x1368bc */
 extern uint8_t g_kots_home_base_choice[8]; /* 0x197090 */
 
 /* Target window, 0xb5d0. */
-extern ef_addr32 g_group_list_head; /* 0x137960, next link +4, record +0x13 */
 extern int16_t g_target_group_index; /* 0x1976a0, -1 = none */
 extern int16_t g_target_window_open; /* 0x19769a */
 extern int16_t g_target_member_index; /* 0x19769c */
@@ -1563,7 +1562,9 @@ extern char g_parser_token_text[81]; /* 0x00197abe */
 extern ef_campaign_node_list g_campaign_bases; /* 0x00137958 */
 extern ef_campaign_node_list g_campaign_groups; /* 0x00137960 */
 extern ef_campaign_node_list g_campaign_mobiles; /* 0x00137970 */
-extern ef_addr32 g_campaign_ships; /* 0x00137978 */
+extern ef_campaign_node_list g_campaign_navigation; /* 0x00137978 */
+extern int16_t g_campaign_second; /* 0x001379a4 */
+extern int32_t g_combat_result_limit; /* 0x001379a8 */
 extern ef_campaign_node_list g_campaign_sides; /* 0x00137980 */
 extern ef_campaign_node_list g_campaign_targets; /* 0x00137988 */
 extern int16_t g_campaign_selected_side; /* 0x00137996 */

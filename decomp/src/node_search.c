@@ -365,24 +365,28 @@ void refresh_node_blocks_caea0(ef_addr32 headptr, ef_addr32 table, uint32_t coun
     }
 }
 
-/* 0xcb6fc, 235 bytes. Walk the list whose head pointer is at HEAD (links at +4); for every node of kind 0 (byte +0xb) with all four group flag tests passing (0xcc1ac/0xcc1ec), the word 0x13799e above 2 and a 0xb0954 result below 7, update the group flags with 0xcc188 (twice) and 0xcc164 (twice). */
-void ally_nato_with_sweden(uint32_t head, uint32_t arg)
+/* 0xcb6fc, 235 bytes. From the fourth day on, make NATO and Sweden friends
+ * when both are enemies of Russia, neutral to each other and NATO has less
+ * than seven bases (0xb0954 over the list BASES); Sweden and Russia stay
+ * enemies. */
+void ally_nato_with_sweden(uint32_t sides, uint32_t bases)
 {
-    uint32_t node = EF_U32(head);
+    uint32_t node = EF_U32(sides);
+
     while (node != 0u) {
-        if (EF_U8(node + 0xbu) == 0u &&
-            ((uint16_t)side_is_hostile(0u, 1u, head) & 0xffffu) != 0u &&
-            ((uint16_t)side_is_hostile(2u, 1u, head) & 0xffffu) != 0u &&
-            (side_is_neutral(0u, 2u, head) & 0xffffu) != 0u &&
-            (side_is_neutral(2u, 0u, head) & 0xffffu) != 0u &&
+        if (EF_SIDE(node)->side == EF_SIDE_NATO &&
+            (uint16_t)side_is_hostile(EF_SIDE_NATO, EF_SIDE_RUSSIAN, sides) != 0u &&
+            (uint16_t)side_is_hostile(EF_SIDE_SWEDISH, EF_SIDE_RUSSIAN, sides) != 0u &&
+            (uint16_t)side_is_neutral(EF_SIDE_NATO, EF_SIDE_SWEDISH, sides) != 0u &&
+            (uint16_t)side_is_neutral(EF_SIDE_SWEDISH, EF_SIDE_NATO, sides) != 0u &&
             g_campaign_day > 2 &&
-            (int16_t)count_positive_filtered_node_matches(0u, arg, head) < 7) {
-            make_side_friendly(0u, 2u, head);
-            make_side_friendly(2u, 0u, head);
-            make_side_hostile(2u, 1u, head);
-            make_side_hostile(1u, 2u, head);
+            (int16_t)count_positive_filtered_node_matches(EF_SIDE_NATO, bases, sides) < 7) {
+            make_side_friendly(EF_SIDE_NATO, EF_SIDE_SWEDISH, sides);
+            make_side_friendly(EF_SIDE_SWEDISH, EF_SIDE_NATO, sides);
+            make_side_hostile(EF_SIDE_SWEDISH, EF_SIDE_RUSSIAN, sides);
+            make_side_hostile(EF_SIDE_RUSSIAN, EF_SIDE_SWEDISH, sides);
         }
-        node = EF_U32(node + 4u);
+        node = EF_SIDE(node)->next;
     }
 }
 

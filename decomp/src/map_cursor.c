@@ -268,7 +268,7 @@ void refresh_slot_list_69d10(void)
 
 	if (mode != 3u) {
 		i = 0;
-		for (p = g_group_list_head; p != 0u; p = EF_MISSION(p)->next, i++) {
+		for (p = g_campaign_groups.head; p != 0u; p = EF_MISSION(p)->next, i++) {
 			hi_players = g_dialog_active_index_count;
 			if (!(mode == 1u || i == 0u || (hi_players > 4 && i == 1u)))
 				continue;
@@ -280,11 +280,13 @@ void refresh_slot_list_69d10(void)
 					flight->pylons[k] = (uint8_t)tfx2_weapon_type_8ac64((int32_t)EF_U32(0x001f6ef1u + k * 3u) >> 24);
 			}
 		}
-		guest_fn_b3168_x(0x00186284u, 0x00137960u, 0x00137970u, 0x00137958u, mode == 1u ? 2u : 1u, w32, w2e, w30, w34);
+		guest_fn_b3168_x(0x00186284u, ef_guest_address(&g_campaign_groups),
+			ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_bases), mode == 1u ? 2u : 1u,
+			w32, w2e, w30, w34);
 		return;
 	}
 	i = 0;
-	p = g_group_list_head;
+	p = g_campaign_groups.head;
 	while (p != 0u && (int32_t)i < g_player_mission_group) {
 		p = EF_MISSION(p)->next;
 		i++;
@@ -298,7 +300,8 @@ void refresh_slot_list_69d10(void)
 		else
 			flight->pylons[k] = (uint8_t)tfx2_weapon_type_8ac64((int32_t)EF_U32(0x001f6ef1u + k * 3u) >> 24);
 	}
-	guest_fn_b3168_x(0x00186348u, 0x00137960u, 0x00137970u, 0x00137958u, (uint32_t)EF_S16(0x0041f320u), w32, w2e, w30, w34);
+	guest_fn_b3168_x(0x00186348u, ef_guest_address(&g_campaign_groups), ef_guest_address(&g_campaign_mobiles),
+		ef_guest_address(&g_campaign_bases), (uint32_t)EF_S16(0x0041f320u), w32, w2e, w30, w34);
 }
 
 /* 0x69fac, 227 bytes. Rebuild the tactical screen state: clear bits 2 and 6 of byte 0x159130, install the handlers (0xd1f10), clear byte 0x1f6f4f, set byte 0x137a00, reset the view (0x6900c) and reload the setup (0x69080, 0x68bf4, 0x68efc, 0x69b70), clear the paired object marks of the twenty slots (0x68c18), notify the tactical action 5 for the unit in the high half of dword 0x1282da (0x9e508), run 0x68fe0(0, 0), build the widget parameters from 0xc3670 (0x186370, stack 0x12c) and the dialog 0x18637c (0xa5b1c with 0x1e0, 0x12c, 0x1e0), clear the twenty three-byte slot records at 0x1f6eac, run 0x69094 on the name 0x125828 and, when byte 0x1f6f4e is set, copy the table (0x689f0). */

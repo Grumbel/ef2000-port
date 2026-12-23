@@ -37,14 +37,15 @@ void fill_mission_list_94fc(void)
     int16_t pilots;
     int16_t i;
 
-    if (g_group_list_head == 0u)
+    if (g_campaign_groups.head == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018055cu /* "Null mission list ptr in setmisssel" */);
-    mission = find_group_node_b4aec(0x00137958u, 0x0013795cu, 0u, 0x00137980u);
+    mission = find_group_node_b4aec(ef_guest_address(&g_campaign_bases),
+        ef_guest_address(&g_campaign_bases.tail), 0u, ef_guest_address(&g_campaign_sides));
     for (i = 0; i < 10; ++i)
         EF_U16(PAIRS + (uint32_t)i * 4u) = 0xffffu;
     for (; mission != 0u; ++mission_index) {
         number = EF_BASE(mission)->number;
-        for (group = g_group_list_head; group != 0u; group = EF_MISSION(group)->next) {
+        for (group = g_campaign_groups.head; group != 0u; group = EF_MISSION(group)->next) {
             limit = (int16_t)((uint16_t)g_campaign_hour + 8u);
             if (EF_MISSION(group)->kind != EF_MISSION_KIND_PLANE || EF_MISSION(group)->type == EF_MISSION_INTC ||
                 EF_MISSION(group)->base != number)
@@ -79,7 +80,8 @@ void fill_mission_list_94fc(void)
                 ++count;
             }
         }
-        mission = find_child_b4cdc(mission, 0u, 0x00137958u, 0x00137980u);
+        mission = find_child_b4cdc(mission, 0u, ef_guest_address(&g_campaign_bases),
+            ef_guest_address(&g_campaign_sides));
     }
 
     EF_U16(list + 0x67u) = (uint16_t)(count * 0x14);

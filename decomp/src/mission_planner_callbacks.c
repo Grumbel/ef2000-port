@@ -946,7 +946,6 @@ void mpUpdateMap(ef_addr32 widget)
  * array (+0x13, 0x7c bytes each). Each flight becomes an object at its
  * start cell with a route of 0x19-byte waypoints; in connection mode 3 the
  * positions move to the cell centre. */
-#define SIDE_GROUP_HEAD     0x00137980u
 #define EXTERNAL_ROW_SIZE   0x45u
 #define CELL_CENTRE         0x400
 
@@ -957,9 +956,9 @@ static uint8_t record_side(ef_addr32 record)
 	uint8_t kind = EF_MISSION(record)->side;
 
 	if (g_frontend_connection_mode == 3u && g_local_player == 0) {
-		if ((uint16_t)side_is_hostile(0, kind, SIDE_GROUP_HEAD) != 0)
+		if ((uint16_t)side_is_hostile(0, kind, ef_guest_address(&g_campaign_sides)) != 0)
 			return 0;
-		if ((uint16_t)side_is_neutral(0, kind, SIDE_GROUP_HEAD) == 0)
+		if ((uint16_t)side_is_neutral(0, kind, ef_guest_address(&g_campaign_sides)) == 0)
 			return 1;
 		return 2;
 	}

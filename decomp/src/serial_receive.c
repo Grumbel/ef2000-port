@@ -8,7 +8,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define EF_S8(a) (*(int8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define UART_DATA 0u
 #define UART_LSR 5u

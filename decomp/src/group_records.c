@@ -250,11 +250,13 @@ uint32_t parse_record_fcf4(ef_addr32 rec)
 	return 1u;
 }
 
-/* 0xfecc, 231 bytes. Load a resource of group records: NAME (EBX) is checked with the size hook 0x132ab4 and opened (0x9ccb8, kept in 0x197ab0), reporting through the error hook 0x132a74 when either fails. After the setup calls 0xe7dc, 0xe810 and 0xe89c the record count from 0xe95c is stored to *COUNTP (EAX); each of the records is allocated with the hook at 0x121ebc (initially 0xe764, 0x24 bytes), initialised with 0xfc54 and filled with 0xbc570(record, ARG = EDX, local state), or reported with 0xcd12e when the allocation failed. The handle is closed with 0x9ce84; returns 1. */
-uint32_t load_group_records_fecc(ef_addr32 countp, uint32_t arg, ef_addr32 name)
+/* 0xfecc, 231 bytes. Read the navigation file NAME (navig.nav): store its
+ * number of records in *COUNTP and add each to the front of the list LIST. */
+uint32_t load_group_records_fecc(ef_addr32 countp, uint32_t list, ef_addr32 name)
 {
-    uint32_t state = 0u;
+    uint32_t tail = 0u;
     int32_t i;
+
     g_parser_text_allocator = 0xe764u;
     g_parser_error_context = 0u;
     if (guest_callptr_eax_ret_x(g_resource_size_hook, name) == 0u)
@@ -267,12 +269,12 @@ uint32_t load_group_records_fecc(ef_addr32 countp, uint32_t arg, ef_addr32 name)
     read_parser_token();
     EF_U32(countp) = read_parser_integer();
     for (i = 0; i < (int32_t)EF_U32(countp); i++) {
-        ef_addr32 p = guest_callptr_eax_ret_x(g_parser_text_allocator, 0x24u);
+        ef_addr32 p = guest_callptr_eax_ret_x(g_parser_text_allocator, (uint32_t)sizeof(ef_campaign_navigation));
         if (p == 0u)
-            guest_callptr3_x(g_gui_error_hook, 0x001811ccu, 0x24u, (uint32_t)i);
+            guest_callptr3_x(g_gui_error_hook, 0x001811ccu, (uint32_t)sizeof(ef_campaign_navigation), (uint32_t)i);
         read_group_header_fc54(p);
         if (p != 0u)
-            guest_fn_bc570_x(p, arg, ef_guest_address(&state));
+            guest_fn_bc570_x(p, list, ef_guest_address(&tail));
         else
             guest_fn_cd12e(0x001811f8u, 0u, 0u);
     }
@@ -359,90 +361,82 @@ uint32_t read_record_header_f604(ef_addr32 record)
     return 1;
 }
 
-/* 0xfb10, 187 bytes. Read a list of 25-byte points and clamp the inner ones into 12..387. */
-uint32_t read_point_list_fb10(ef_addr32 list)
+/* Keep a map coordinate at least 12 from both edges of the map. */
+static void clamp_map_coordinate(uint32_t *value)
 {
-    int32_t count;
-    int32_t i = 0;
-    uint32_t offset = 0;
+    if ((int32_t)*value > 0x183)
+        *value = 0x183;
+    else if ((int32_t)*value < 0xc)
+        *value = 0xc;
+}
+
+/* 0xfb10, 187 bytes. Read the points of the path PATH_ADDRESS (NRO) and clamp
+ * all but the first and the last. */
+uint32_t read_point_list_fb10(ef_addr32 path_address)
+{
+    ef_navigation_path *path = (ef_navigation_path *)ef_guest_memory_ptr(path_address);
+    int32_t i;
 
     read_parser_line();
     read_parser_token();
-    count = (int16_t)read_parser_integer();
-    EF_U16(list) = (uint16_t)count;
-    EF_U32(list + 2u) = guest_allocate_parser_text((uint32_t)(count * 25), 0);
-    if (EF_U32(list + 2u) == 0)
-        guest_report_parser_enum_error(0x001810c0u, (uint32_t)(int32_t)(int16_t)EF_U16(list), g_parser_error_context);
-    while (i < (int16_t)EF_U16(list)) {
-        ef_addr32 point = EF_U32(list + 2u) + offset;
+    path->point_count = (int16_t)read_parser_integer();
+    path->points = guest_allocate_parser_text((uint32_t)(path->point_count * (int32_t)sizeof(ef_mission_waypoint)), 0);
+    if (path->points == 0)
+        guest_report_parser_enum_error(0x001810c0u, (uint32_t)(int32_t)path->point_count, g_parser_error_context);
+    for (i = 0; i < path->point_count; i++) {
+        ef_addr32 point = path->points + (uint32_t)i * (uint32_t)sizeof(ef_mission_waypoint);
 
         guest_fn_ed80(point);
-        if (i > 0 && i != (int16_t)EF_U16(list) - 1) {
-            if (0x183 < EF_S32(point))
-                EF_U32(point) = 0x183;
-            else if (0xc > EF_S32(point))
-                EF_U32(point) = 0xc;
-            point = EF_U32(list + 2u) + offset;
-            if (0x183 < EF_S32(point + 4u))
-                EF_U32(point + 4u) = 0x183;
-            else if (0xc > EF_S32(point + 4u))
-                EF_U32(point + 4u) = 0xc;
+        if (i > 0 && i != path->point_count - 1) {
+            ef_mission_waypoint *waypoint = (ef_mission_waypoint *)ef_guest_memory_ptr(point);
+
+            clamp_map_coordinate(&waypoint->x);
+            clamp_map_coordinate(&waypoint->y);
         }
-        offset += 0x19u;
-        i++;
     }
     return 1;
 }
 
-/* 0xfbcc, 136 bytes. Read a header and its list of point lists. */
-uint32_t read_polyline_list_fbcc(ef_addr32 record)
+/* 0xfbcc, 136 bytes. Read the route ROUTE_ADDRESS (NCO) and its paths. */
+uint32_t read_polyline_list_fbcc(ef_addr32 route_address)
 {
-    int32_t i = 0;
-    uint32_t offset = 0;
+    ef_navigation_route *route = (ef_navigation_route *)ef_guest_memory_ptr(route_address);
+    int32_t i;
 
     read_parser_line();
     read_parser_token();
     read_parser_token();
-    EF_U16(record + 4u) = (uint16_t)read_parser_integer();
-    EF_U16(record) = (uint16_t)read_parser_integer();
-    EF_U16(record + 2u) = (uint16_t)read_parser_integer();
-    EF_U32(record + 6u) = guest_allocate_parser_text((uint32_t)(((int32_t)EF_U32(record + 2u) >> 16) * 6), 0);
-    if (EF_U32(record + 6u) == 0)
-        guest_fatal_arg(0x001810ecu, EF_U32(record + 2u) >> 16);
-    while (i < ((int32_t)EF_U32(record + 2u) >> 16)) {
-        ef_addr32 entry = EF_U32(record + 6u) + offset;
-
-        i++;
-        read_point_list_fb10(entry);
-        offset += 6u;
-    }
+    route->path_count = (int16_t)read_parser_integer();
+    route->reserved_0[0] = (int16_t)read_parser_integer();
+    route->reserved_0[1] = (int16_t)read_parser_integer();
+    route->paths = guest_allocate_parser_text((uint32_t)(route->path_count * (int32_t)sizeof(ef_navigation_path)), 0);
+    if (route->paths == 0)
+        guest_fatal_arg(0x001810ecu, (uint32_t)(int32_t)route->path_count);
+    for (i = 0; i < route->path_count; i++)
+        read_point_list_fb10(route->paths + (uint32_t)i * (uint32_t)sizeof(ef_navigation_path));
     return 1;
 }
 
-/* 0xfc54, 159 bytes. Read a group header and its list of 10-byte polyline records. */
-uint32_t read_group_header_fc54(ef_addr32 group)
+/* 0xfc54, 159 bytes. Read the navigation record NAVIGATION (BNA) and its
+ * routes. */
+uint32_t read_group_header_fc54(ef_addr32 navigation)
 {
-    int32_t i = 0;
-    uint32_t offset = 0;
+    int32_t i;
 
     read_parser_line();
     read_parser_token();
-    EF_U8(group + 0x1bu) = (uint8_t)read_parser_enum_106_names();
-    EF_U16(group + 0x1cu) = (uint16_t)read_parser_integer();
-    /* ORIGINAL BUG: the byte at +0x1b is overwritten by the next number. */
-    EF_U8(group + 0x1bu) = (uint8_t)read_parser_integer();
-    EF_U16(group + 0x1eu) = (uint16_t)read_parser_integer();
+    EF_NAVIGATION(navigation)->kind = (uint8_t)read_parser_enum_106_names();
+    EF_NAVIGATION(navigation)->grid_cell = (int16_t)read_parser_integer();
+    /* ORIGINAL BUG: the kind is overwritten by the next number. */
+    EF_NAVIGATION(navigation)->kind = (uint8_t)read_parser_integer();
+    EF_NAVIGATION(navigation)->route_count = (int16_t)read_parser_integer();
     read_parser_line();
-    read_parser_six_field_record(group + 9u);
-    EF_U32(group + 0x20u) = guest_allocate_parser_text((uint32_t)(((int32_t)EF_U32(group + 0x1cu) >> 16) * 10), 0);
-    if (EF_U32(group + 0x20u) == 0)
-        guest_report_parser_enum_error(0x0018110cu, EF_U32(group + 0x1cu) >> 16, g_parser_error_context);
-    while (i < ((int32_t)EF_U32(group + 0x1cu) >> 16)) {
-        ef_addr32 entry = EF_U32(group + 0x20u) + offset;
-
-        i++;
-        read_polyline_list_fbcc(entry);
-        offset += 0xau;
-    }
+    read_parser_six_field_record(ef_guest_address(&EF_NAVIGATION(navigation)->position));
+    EF_NAVIGATION(navigation)->routes = guest_allocate_parser_text(
+        (uint32_t)(EF_NAVIGATION(navigation)->route_count * (int32_t)sizeof(ef_navigation_route)), 0);
+    if (EF_NAVIGATION(navigation)->routes == 0)
+        guest_report_parser_enum_error(0x0018110cu, (uint32_t)(int32_t)EF_NAVIGATION(navigation)->route_count, g_parser_error_context);
+    for (i = 0; i < EF_NAVIGATION(navigation)->route_count; i++)
+        read_polyline_list_fbcc(EF_NAVIGATION(navigation)->routes + (uint32_t)i * (uint32_t)sizeof(ef_navigation_route));
     return 1;
 }

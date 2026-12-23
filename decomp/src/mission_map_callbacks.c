@@ -47,7 +47,8 @@ void mp_redraw_map_4bec0(void)
 void mp_map_select_4bef0(void)
 {
     /* Original EBX/EAX/EDX: 137960, 137980, 137988. */
-    draw_map_layers_4bf1c(0x137980u, 0x137988u, 0x137960u);
+    draw_map_layers_4bf1c(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets),
+        ef_guest_address(&g_campaign_groups));
     if (g_planner_mode == 4u)
         draw_route_overlay_4e360();
 }
@@ -145,7 +146,7 @@ void check_flags_4be88(ef_addr32 object)
         return;
     if ((flags & 0x10u) == 0)
         return;
-    guest_fn_4ce4c(0x00137980u, 0x00137988u);
+    guest_fn_4ce4c(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets));
 }
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))

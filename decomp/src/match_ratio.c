@@ -130,13 +130,13 @@ uint32_t list_has_matching_node(ef_addr32 head_addr, uint8_t a, uint8_t b)
     return 0;
 }
 
-/* 0xb0850, 260 bytes. Counts list nodes (head at [list_addr], next at +4)
- * whose flag test passes and whose type (signed 16.16 high half at +7) is in
- * the set selected by kind (0: 1-6,8,9,11-14; 1: 0x11-0x16,0x18-0x1a). */
-uint32_t count_filtered_node_matches(uint8_t kind, ef_addr32 list_addr, ef_addr32 aux)
+/* 0xb0850, 260 bytes. Count the bases in the list BASES that are hostile to
+ * the side KIND and have one of these numbers: 1 to 6, 8, 9 and 11 to 14 for
+ * NATO, 17 to 22 and 24 to 26 for Russia. */
+uint32_t count_filtered_node_matches(uint8_t kind, ef_addr32 bases, ef_addr32 sides)
 {
     uint32_t count = 0;
-    ef_addr32 node = EF_U32(list_addr);
+    ef_addr32 node = EF_U32(bases);
 
     if (node == 0) {
         return 0;
@@ -145,33 +145,32 @@ uint32_t count_filtered_node_matches(uint8_t kind, ef_addr32 list_addr, ef_addr3
         return 0;
     }
     while (node != 0) {
-        if ((uint16_t)side_is_hostile(kind, EF_U8(node + 0xb), aux) != 0) {
-            int32_t type = (int32_t)EF_U32(node + 7) >> 16;
+        if ((uint16_t)side_is_hostile(kind, EF_BASE(node)->side, sides) != 0) {
+            int32_t number = EF_BASE(node)->number;
 
             if (kind == 0) {
-                if ((type >= 1 && type <= 6) || type == 8 || type == 9 ||
-                    (type >= 11 && type <= 14)) {
+                if ((number >= 1 && number <= 6) || number == 8 || number == 9 ||
+                    (number >= 11 && number <= 14)) {
                     count++;
                 }
             } else {
-                if ((type >= 0x11 && type <= 0x16) || (type >= 0x18 && type <= 0x1a)) {
+                if ((number >= 0x11 && number <= 0x16) || (number >= 0x18 && number <= 0x1a)) {
                     count++;
                 }
             }
         }
-        node = EF_U32(node + 4);
+        node = EF_BASE(node)->next;
     }
     return count;
 }
 
-/* 0xb0954, 427 bytes. Like count_filtered_node_matches but uses the
- * positive-flag test (guest_fn_cc22c) and a wider type set: nodes whose
- * word at +9 is zero always count; otherwise kind 0 counts types 1-16, 23
- * and 24, kind 1 counts types 7, 10, 15, 16 and 0x11-0x1a. */
-uint32_t count_positive_filtered_node_matches(uint8_t kind, ef_addr32 list_addr, ef_addr32 aux)
+/* 0xb0954, 427 bytes. Count the bases in the list BASES that are friendly to
+ * the side KIND and have one of these numbers: 0 to 16, 23 and 24 for NATO,
+ * 0, 7, 10 and 15 to 26 for Russia. */
+uint32_t count_positive_filtered_node_matches(uint8_t kind, ef_addr32 bases, ef_addr32 sides)
 {
     uint32_t count = 0;
-    ef_addr32 node = EF_U32(list_addr);
+    ef_addr32 node = EF_U32(bases);
 
     if (node == 0) {
         return 0;
@@ -180,17 +179,17 @@ uint32_t count_positive_filtered_node_matches(uint8_t kind, ef_addr32 list_addr,
         return 0;
     }
     while (node != 0) {
-        if ((uint16_t)guest_fn_cc22c(kind, EF_U8(node + 0xb), aux) != 0) {
-            int32_t type = (int32_t)EF_U32(node + 7) >> 16;
-            int match = EF_U16(node + 9) == 0;
+        if ((uint16_t)guest_fn_cc22c(kind, EF_BASE(node)->side, sides) != 0) {
+            int32_t number = EF_BASE(node)->number;
+            int match = EF_BASE(node)->number == 0;
 
             if (kind == 0) {
-                if ((type >= 1 && type <= 16) || type == 0x17 || type == 0x18) {
+                if ((number >= 1 && number <= 16) || number == 0x17 || number == 0x18) {
                     match = 1;
                 }
             } else {
-                if (type == 7 || type == 10 || type == 15 || type == 16 ||
-                    (type >= 0x11 && type <= 0x1a)) {
+                if (number == 7 || number == 10 || number == 15 || number == 16 ||
+                    (number >= 0x11 && number <= 0x1a)) {
                     match = 1;
                 }
             }
@@ -198,7 +197,7 @@ uint32_t count_positive_filtered_node_matches(uint8_t kind, ef_addr32 list_addr,
                 count++;
             }
         }
-        node = EF_U32(node + 4);
+        node = EF_BASE(node)->next;
     }
     return count;
 }

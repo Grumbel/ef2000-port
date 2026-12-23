@@ -24,16 +24,16 @@
 #define LABEL_ALL_PARTS    0x0018142cu
 #define ERR_MOBILE_RECORD     0x00181430u
 #define ERR_SIDE_RECORD       0x00181454u
-#define ERR_SIDE_FIRST        0x00181480u
-#define ERR_SIDE_SECOND       0x001814acu
-#define ERR_SIDE_THIRD        0x001814d8u
-#define ERR_SIDE_TYPES        0x00181504u
+#define ERR_SIDE_RELATIONS    0x00181480u
+#define ERR_SIDE_TIMERS       0x001814acu
+#define ERR_SIDE_NORMAL       0x001814d8u
+#define ERR_SIDE_MISSIONS     0x00181504u
 #define ERR_ADD_SIDE          0x00181530u
 #define ERR_PERFORMANCE_LIMIT 0x0018155cu
 
 #define TERRITORY_WIDTH 40
 #define TERRITORY_HEIGHT 40
-#define SIDE_TYPE_COUNT 24
+#define TARGET_MISSION_COUNT 24
 
 static ef_addr32 allocate_parser_block(uint32_t size)
 {
@@ -123,33 +123,34 @@ static void read_side_bytes(ef_addr32 address, int16_t count)
 static void read_side_record(int16_t count, ef_addr32 head, ef_addr32 tail)
 {
     ef_addr32 address = allocate_parser_block(sizeof(ef_campaign_side));
-    ef_campaign_side *side = (ef_campaign_side *)ef_guest_memory_ptr(address);
+    ef_campaign_side *side = EF_SIDE(address);
     ef_addr32 table;
-    uint16_t *types;
+    int16_t *missions;
     int16_t i;
 
     if (address == 0)
         guest_callptr2_x(g_gui_error_hook, ERR_SIDE_RECORD, sizeof(ef_campaign_side));
-    allocate_side_array(count, &side->first, ERR_SIDE_FIRST);
-    allocate_side_array(count, &side->second, ERR_SIDE_SECOND);
-    allocate_side_array(count, &side->third, ERR_SIDE_THIRD);
-    table = allocate_parser_block(SIDE_TYPE_COUNT * sizeof(uint16_t));
-    side->types = table;
+    allocate_side_array(count, &side->relations, ERR_SIDE_RELATIONS);
+    allocate_side_array(count, &side->relation_timers, ERR_SIDE_TIMERS);
+    allocate_side_array(count, &side->normal_relations, ERR_SIDE_NORMAL);
+    table = allocate_parser_block(TARGET_MISSION_COUNT * sizeof(int16_t));
+    side->target_missions = table;
     if (table == 0)
-        guest_callptr1_x(g_gui_error_hook, ERR_SIDE_TYPES);
+        guest_callptr1_x(g_gui_error_hook, ERR_SIDE_MISSIONS);
     side->count = count;
-    side->kind = (uint8_t)read_parser_integer();
+    side->side = (uint8_t)read_parser_integer();
 
-    read_side_bytes(side->first, count);
-    read_side_bytes(side->second, count);
-    read_side_bytes(side->third, count);
-    types = (uint16_t *)ef_guest_memory_ptr(side->types);
-    for (i = 0; i < SIDE_TYPE_COUNT; ++i)
-        types[i] = (uint16_t)read_parser_integer();
+    read_side_bytes(side->relations, count);
+    read_side_bytes(side->relation_timers, count);
+    read_side_bytes(side->normal_relations, count);
+    missions = (int16_t *)ef_guest_memory_ptr(side->target_missions);
+    for (i = 0; i < TARGET_MISSION_COUNT; ++i)
+        missions[i] = (int16_t)read_parser_integer();
     for (i = 0; i < 9; ++i)
-        side->words[i] = (uint16_t)read_parser_integer();
-    for (i = 0; i < 3; ++i)
-        side->flags[i] = (uint8_t)read_parser_integer();
+        side->reserved_1c[i] = (int16_t)read_parser_integer();
+    side->stance = (uint8_t)read_parser_integer();
+    for (i = 0; i < 2; ++i)
+        side->reserved_2f[i] = (uint8_t)read_parser_integer();
 
     if (address == 0)
         stdout_printf_cd12e(ERR_ADD_SIDE);

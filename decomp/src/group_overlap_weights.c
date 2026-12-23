@@ -71,28 +71,26 @@ void update_group_weights(ef_addr32 list_holder, ef_addr32 groups)
 		guest_fn_cc768(totals);
 }
 
-/* 0xcbf20, 126 bytes. Concatenate the data blocks (length at +9, bytes at *(+0xc)) of a record list into one new buffer; the first block's length is stored at out and defines the buffer size (length squared). */
-ef_addr32 build_side_relation_table(ef_addr32 out, ef_addr32 list)
+/* 0xcbf20, 126 bytes. Make the square table of the relations of all sides in
+ * the list SIDES, a row for each side, and store its size in *COUNT. */
+ef_addr32 build_side_relation_table(ef_addr32 count, ef_addr32 sides)
 {
-    ef_addr32 rec = EF_U32(list);
-    int16_t size = (int16_t)EF_U16(rec + 9u);
-    ef_addr32 buffer;
+    ef_addr32 node = EF_U32(sides);
+    int16_t size = EF_SIDE(node)->count;
+    ef_addr32 table;
     int16_t offset = 0;
 
-    EF_U16(out) = 0;
-    EF_U16(out) = (uint16_t)size;
-    buffer = guest_fn_cc6c0_z((uint32_t)((int32_t)size * (int32_t)size), 0x0018f354u, (uint32_t)(int32_t)size);
-    while (rec != 0) {
-        int16_t i = 0;
+    EF_U16(count) = 0;
+    EF_U16(count) = (uint16_t)size;
+    table = guest_fn_cc6c0_z((uint32_t)((int32_t)size * (int32_t)size), 0x0018f354u, (uint32_t)(int32_t)size);
+    while (node != 0) {
+        int16_t i;
 
-        if ((int16_t)EF_U16(rec + 9u) > 0) {
-            do {
-                EF_U8(buffer + (uint32_t)(int32_t)offset) = EF_U8(EF_U32(rec + 0xcu) + (uint32_t)(int32_t)i);
-                i++;
-                offset++;
-            } while (i < (int16_t)EF_U16(rec + 9u));
+        for (i = 0; i < EF_SIDE(node)->count; i++) {
+            EF_U8(table + (uint32_t)(int32_t)offset) = EF_U8(EF_SIDE(node)->relations + (uint32_t)(int32_t)i);
+            offset++;
         }
-        rec = EF_U32(rec + 4u);
+        node = EF_SIDE(node)->next;
     }
-    return buffer;
+    return table;
 }

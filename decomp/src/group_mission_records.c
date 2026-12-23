@@ -9,8 +9,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0xb4fb4, 391 bytes. Prepare the flights of a mission (0x7c bytes each,
- * count at +0x12, array at +0x13) from the target TMPL: give each a 25-byte
+/* 0xb4fb4, 391 bytes. Prepare the flights of the mission OBJ from the base TMPL: give each a 25-byte
  * waypoint of kind 0x0d at the target's position and clear its other fields. */
 void init_intercept_flights(ef_addr32 obj, ef_addr32 tmpl)
 {
@@ -24,13 +23,13 @@ void init_intercept_flights(ef_addr32 obj, ef_addr32 tmpl)
         EF_MISSION_FLIGHT(obj, i)->last_waypoint = 0;
         EF_MISSION_FLIGHT(obj, i)->waypoints = guest_alloc_fmt_cc6c0(0x19u, 0x0018e8d0u, 0x19u);
         waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
-        waypoint->x = EF_U32(tmpl + 0x11u);
+        waypoint->x = EF_BASE(tmpl)->position.x;
         waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
-        waypoint->y = EF_U32(tmpl + 0x15u);
+        waypoint->y = EF_BASE(tmpl)->position.y;
         waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
-        waypoint->offset_x = EF_S16(tmpl + 0x1du);
+        waypoint->offset_x = EF_BASE(tmpl)->position.offset_x;
         waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
-        waypoint->offset_y = EF_S16(tmpl + 0x1fu);
+        waypoint->offset_y = EF_BASE(tmpl)->position.offset_y;
         waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
         waypoint->height = 0;
         waypoint->slot = 0;
@@ -56,56 +55,64 @@ void init_intercept_flights(ef_addr32 obj, ef_addr32 tmpl)
     }
 }
 
-/* 0xb97a4, 768 bytes. Build the per-slot records for a node found by
- * 0xb55f8: derive the slot size from two random picks into its tables, then
- * for each slot allocate its buffer, initialise the record and copy the
- * leading fields back out of the buffer. */
-void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint32_t cxin, uint32_t arg)
+/* The guest address of path PATH of route ROUTE of a navigation record. */
+static ef_addr32 navigation_path(ef_addr32 navigation, int32_t route, int32_t path)
 {
-#define BASE() EF_MISSION(obj)->flights
-	uint32_t node, arr, pa, pb;
-	int32_t ra, rb, r1, r2;
-	uint16_t w20, j;
-	node = guest_fn_b55f8(arg, edxin, ebxin, 0x49u);
+	return ef_guest_address(EF_NAVIGATION_PATH(EF_NAVIGATION_ROUTE(navigation, route), path));
+}
+
+/* Set the times of the route of flight INDEX of MISSION, which starts at the
+ * base BASE in the slot START, and enter its take-off and landing there. */
+static void schedule_supply_flight(ef_addr32 mission, int16_t index, ef_addr32 base, int16_t start)
+{
+	ef_mission_flight *flight = EF_MISSION_FLIGHT(mission, index);
+	ef_addr32 address = ef_guest_address(flight);
+
+	init_slot_record_b5640(address, base, (uint32_t)(int32_t)start, 0x10u, EF_MISSION(mission)->flight_count);
+	guest_fn_b52bc_x(address, flight->role == 9u ? 0x19u : 0x23u, 0u);
+	guest_fn_b5800(address, base, EF_MISSION(mission)->flight_count);
+	guest_fn_b570c(address, base, 2u);
+	guest_fn_b4e74(EF_MISSION_WAYPOINT(flight, 0)->slot, EF_MISSION(mission)->type, 0x10u,
+	               (uint16_t)index, (uint32_t)EF_MISSION(mission)->number, base);
+	guest_fn_b4e74(EF_MISSION_WAYPOINT(flight, flight->waypoint_count - 1)->slot,
+	               EF_MISSION(mission)->type, 2u, (uint16_t)index,
+	               (uint32_t)EF_MISSION(mission)->number, base);
+}
+
+/* 0xb97a4, 768 bytes. Plan the sea supply mission MISSION from the port FROM
+ * to the port TO: pick an outbound and a return path from the routes between
+ * them in the list NAVIGATION (0xb55f8; without any nothing is done) and give
+ * each flight that route and a place in the time table from slot START on. */
+void build_slot_records_b97a4(uint32_t mission, uint32_t from, uint32_t to, uint32_t start, uint32_t navigation)
+{
+	uint32_t node = guest_fn_b55f8(navigation, from, to, EF_TARGET_PORT);
+	int32_t out_route, back_route, out_path, back_path;
+	const ef_navigation_path *out, *back;
+	int16_t count, i;
+
 	if (node == 0u)
 		return;
-	ra = (int16_t)guest_fn_b5580(node);
-	rb = (int16_t)guest_fn_b5580(node);
-	r1 = (int16_t)guest_fn_b55a4(EF_U32(node + 0x20u) + (uint32_t)(ra * 10));
-	r2 = (int16_t)guest_fn_b55a4(EF_U32(node + 0x20u) + (uint32_t)(rb * 10));
-	arr = EF_U32(node + 0x20u);
-	pa = (uint32_t)(r1 * 6) + EF_U32(arr + (uint32_t)(ra * 10) + 6u);
-	pb = (uint32_t)(r2 * 6) + EF_U32(arr + (uint32_t)(rb * 10) + 6u);
-	w20 = (uint16_t)(EF_U16(pa) + EF_U16(pb) + 4u);
-	for (j = 0; EF_MISSION(obj)->flight_count > (int16_t)j; j++) {
-		uint32_t rec = (uint32_t)((int32_t)(int16_t)j * 0x7c);
-		int32_t w;
-		uint32_t e1, e2;
-		ef_mission_flight *flight;
-		EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count = (int16_t)w20;
-		EF_MISSION_FLIGHT_AT(BASE() + rec)->speed = 0;
-		EF_MISSION_FLIGHT_AT(BASE() + rec)->last_waypoint = 0;
-		w = (int16_t)w20;
-		{
-			uint32_t t = guest_fn_cc6c0_q((uint32_t)(w * 0x19), 0x0018eaecu, (uint32_t)(w * 0x19), (uint32_t)w);
-			EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoints = t;
-		}
-		e1 = EF_U32(EF_U32(node + 0x20u) + (uint32_t)(rb * 10) + 6u) + (uint32_t)(r2 * 6);
-		e2 = EF_U32(EF_U32(node + 0x20u) + (uint32_t)(ra * 10) + 6u) + (uint32_t)(r1 * 6);
-		guest_fn_b8cf8_x(BASE() + rec, e2, e1, EF_U32(ebxin + 0x11u),
-				 EF_U32(ebxin + 0x15u), (uint32_t)(((int32_t)EF_U32(ebxin + 0x1bu)) >> 16),
-				 (uint32_t)(((int32_t)EF_U32(ebxin + 0x1du)) >> 16), 0u, EF_MISSION(obj)->kind, 0u);
-		init_slot_record_b5640(BASE() + rec, edxin, (uint32_t)(int32_t)(int16_t)cxin, 0x10u, EF_MISSION(obj)->flight_count);
-		guest_fn_b52bc_x(BASE() + rec, (uint32_t)(int32_t)(int16_t)(EF_U8(BASE() + rec + 2u) == 9u ? 0x19 : 0x23), 0u);
-		guest_fn_b5800(BASE() + rec, edxin, EF_MISSION(obj)->flight_count);
-		guest_fn_b570c(BASE() + rec, edxin, 2u);
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_MISSION(obj)->type, 0x10u, (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)EF_MISSION(obj)->number, edxin);
-		w = EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count;
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_MISSION(obj)->type, 2u,
-			       (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)EF_MISSION(obj)->number, edxin);
-		flight = EF_MISSION_FLIGHT_AT(BASE() + rec);
+	out_route = (int16_t)guest_fn_b5580(node);
+	back_route = (int16_t)guest_fn_b5580(node);
+	out_path = (int16_t)guest_fn_b55a4(ef_guest_address(EF_NAVIGATION_ROUTE(node, out_route)));
+	back_path = (int16_t)guest_fn_b55a4(ef_guest_address(EF_NAVIGATION_ROUTE(node, back_route)));
+	out = EF_NAVIGATION_PATH(EF_NAVIGATION_ROUTE(node, out_route), out_path);
+	back = EF_NAVIGATION_PATH(EF_NAVIGATION_ROUTE(node, back_route), back_path);
+	count = (int16_t)(out->point_count + back->point_count + 4);
+	for (i = 0; i < EF_MISSION(mission)->flight_count; i++) {
+		uint32_t size = (uint32_t)(count * (int32_t)sizeof(ef_mission_waypoint));
+		const ef_mission_position *target = &EF_BASE(to)->position;
+		ef_mission_flight *flight = EF_MISSION_FLIGHT(mission, i);
+
+		flight->waypoint_count = count;
+		flight->speed = 0;
+		flight->last_waypoint = 0;
+		flight->waypoints = guest_fn_cc6c0_q(size, 0x0018eaecu, size, (uint32_t)(int32_t)count);
+		guest_fn_b8cf8_x(ef_guest_address(flight), navigation_path(node, out_route, out_path),
+		                 navigation_path(node, back_route, back_path), target->x, target->y,
+		                 (uint32_t)(int32_t)target->offset_x, (uint32_t)(int32_t)target->offset_y,
+		                 0u, EF_MISSION(mission)->kind, 0u);
+		schedule_supply_flight(mission, i, from, (int16_t)start);
 		flight->start.x = EF_MISSION_WAYPOINT(flight, 0)->x;
 		flight->start.y = EF_MISSION_WAYPOINT(flight, 0)->y;
 		flight->start.height = 0u;
@@ -113,44 +120,32 @@ void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint
 		flight->start.offset_y = EF_MISSION_WAYPOINT(flight, 0)->offset_y;
 		flight->start.offset_height = 0;
 	}
-#undef BASE
 }
 
-/* 0xb9aa4, 450 bytes. As 0xb97a4 for nodes with a single path table: the
- * slot size is twice the first path word plus three, the buffer is tagged
- * 0x18eb14, 0xb8cf8 gets the path for both ends and no source position, and
- * the leading fields are not copied back out of the buffer. */
-void build_path_slot_records_b9aa4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint32_t cxin, uint32_t arg)
+/* 0xb9aa4, 450 bytes. As 0xb97a4 for a sea kill mission: every flight goes
+ * out and back along the first path, there is no end point and the start of
+ * the flights is left alone. */
+void build_path_slot_records_b9aa4(uint32_t mission, uint32_t from, uint32_t to, uint32_t start, uint32_t navigation)
 {
-#define BASE() EF_MISSION(obj)->flights
-	uint32_t node;
-	uint16_t size, j;
-	node = guest_fn_b55f8(arg, edxin, ebxin, 0x49u);
+	uint32_t node = guest_fn_b55f8(navigation, from, to, EF_TARGET_PORT);
+	int16_t count, i;
+
 	if (node == 0u)
 		return;
-	size = (uint16_t)(EF_U16(EF_U32(EF_U32(node + 0x20u) + 6u)) * 2u + 3u);
-	for (j = 0; EF_MISSION(obj)->flight_count > (int16_t)j; j++) {
-		uint32_t rec = (uint32_t)((int32_t)(int16_t)j * 0x7c);
+	count = (int16_t)(EF_NAVIGATION_PATH(EF_NAVIGATION_ROUTE(node, 0), 0)->point_count * 2 + 3);
+	for (i = 0; i < EF_MISSION(mission)->flight_count; i++) {
+		uint32_t size = (uint32_t)(count * (int32_t)sizeof(ef_mission_waypoint));
+		ef_mission_flight *flight = EF_MISSION_FLIGHT(mission, i);
 		uint32_t path;
-		int32_t w = (int16_t)size;
-		EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count = (int16_t)size;
-		EF_MISSION_FLIGHT_AT(BASE() + rec)->speed = 0;
-		EF_MISSION_FLIGHT_AT(BASE() + rec)->last_waypoint = 0;
-		EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoints = guest_fn_cc6c0_q((uint32_t)(w * 0x19), 0x0018eb14u, (uint32_t)(w * 0x19), (uint32_t)w);
-		path = EF_U32(EF_U32(node + 0x20u) + 6u);
-		guest_fn_b8cf8_x(BASE() + rec, path, path, 0u, 0u, 0u, 0u, 0u, EF_MISSION(obj)->kind, 0u);
-		init_slot_record_b5640(BASE() + rec, edxin, (uint32_t)(int32_t)(int16_t)cxin, 0x10u, EF_MISSION(obj)->flight_count);
-		guest_fn_b52bc_x(BASE() + rec, (uint32_t)(int32_t)(int16_t)(EF_U8(BASE() + rec + 2u) == 9u ? 0x19 : 0x23), 0u);
-		guest_fn_b5800(BASE() + rec, edxin, EF_MISSION(obj)->flight_count);
-		guest_fn_b570c(BASE() + rec, edxin, 2u);
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_MISSION(obj)->type, 0x10u, (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)EF_MISSION(obj)->number, edxin);
-		w = EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count;
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_MISSION(obj)->type, 2u,
-			       (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)EF_MISSION(obj)->number, edxin);
+
+		flight->waypoint_count = count;
+		flight->speed = 0;
+		flight->last_waypoint = 0;
+		flight->waypoints = guest_fn_cc6c0_q(size, 0x0018eb14u, size, (uint32_t)(int32_t)count);
+		path = navigation_path(node, 0, 0);
+		guest_fn_b8cf8_x(ef_guest_address(flight), path, path, 0u, 0u, 0u, 0u, 0u, EF_MISSION(mission)->kind, 0u);
+		schedule_supply_flight(mission, i, from, (int16_t)start);
 	}
-#undef BASE
 }
 
 /* 0xb9c68, 426 bytes. Allocate COUNT (byte 0x1a55a0) 25-byte records, fill each from the parallel tables at 0x1a55a2/0x1a55d6/0x1a560a/0x1a5672 (and a time offset from add_time_offset_b54d0), mirror x/y into the 5-byte table at 0x1a4aa1, register the first record in the table entry, and return the records. */

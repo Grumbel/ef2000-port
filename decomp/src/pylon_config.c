@@ -13,7 +13,6 @@
 #define PYLON_RECORD_SIZE 3u
 #define STORE_NAME_TABLE 0x001335a0u
 #define MISSION_NAME 0x00125828u
-#define GROUP_LIST 0x00137960u
 #define CUSTOM_CFG_TEXT 0x00186284u
 #define EMPTY_TEXT 0x00186290u
 #define CFG_DIR_TEXT 0x00186294u
@@ -54,16 +53,17 @@ void load_pylon_config_69094(ef_addr32 name)
     int32_t i;
 
     if (g_frontend_connection_mode == 3u) {
-        mission = list_nth(GROUP_LIST, (uint32_t)(int32_t)g_player_mission_group);
+        mission = list_nth(ef_guest_address(&g_campaign_groups), (uint32_t)(int32_t)g_player_mission_group);
         for (i = 0; i < PYLON_SLOTS; i++)
             set_pylon((uint32_t)i, EF_MISSION_FLIGHT(mission, g_player_mission_flight)->pylons[i]);
         return;
     }
     if (g_network_session_ready != 0u && guest_strcmp(MISSION_NAME, CUSTOM_CFG_TEXT) == 0) {
         set_handler_9854c();
-        load_data_file_f6a8(0x001a53c2u, GROUP_LIST, ef_guest_address(&header), 0x00137958u,
+        load_data_file_f6a8(0x001a53c2u, ef_guest_address(&g_campaign_groups), ef_guest_address(&header),
+            ef_guest_address(&g_campaign_bases),
                             0x001f6f34u, 0x001f6f30u, 0x001f6f32u, 0x001f6f36u, CUSTOM_CFG_TEXT);
-        mission = g_group_list_head;
+        mission = g_campaign_groups.head;
         for (i = 0; i < PYLON_SLOTS; i++)
             set_pylon((uint32_t)i, EF_MISSION_FLIGHT(mission, 0)->pylons[i]);
         return;

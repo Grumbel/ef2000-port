@@ -525,7 +525,6 @@ addr	size	type	name	evidence	notes
 0x0012584c	variable	uint8_t[]	g_kots_base_side_mirror	5144 increments, 5167 clears	advanced and reset together with g_kots_base_side
 0x00121e28	8	ef_addr32[2]	g_kots_side_labels	517a reads	side names GRUN/ROT
 0x00121e30	16	ef_kots_side_base[2]	g_kots_side_bases	51b5 reads name	home base name and coordinates per side
-0x00137960	4	ef_addr32	g_group_list_head	b5f6/b615 reads; 69d10 walks	group list, next link +4, record pointer +0x13
 0x001976a0	2	int16_t	g_target_group_index	b5d3/b61a reads	selected group, -1 none
 0x0019769a	2	int16_t	g_target_window_open	b5e8 tests; 418c4 tests	target window state word
 0x0019769c	2	int16_t	g_target_member_index	b63d read via dword 0x19769a shifted 16	selected member, 124-byte entries at record +0x51
@@ -1642,15 +1641,17 @@ addr	size	type	name	evidence	notes
 0x0041f32e	2	int16_t	g_campaign_orientation_kind	1001c	Orientation value randomized modulo 3
 0x00121ea6	2	uint16_t	g_campaign_mobile_index	1001c	Index assigned while parsing mobile records
 0x00137958	8	ef_campaign_node_list	g_campaign_bases	b0f5c	Campaign bases (airfields, ports, virtual ports), ef_campaign_base
-0x00137960	8	ef_campaign_node_list	g_campaign_groups	b0f5c	Campaign mission group list
-0x00137970	8	ef_campaign_node_list	g_campaign_mobiles	b0f5c	Campaign mobile unit list
-0x00137978	4	ef_addr32	g_campaign_ships	b0f5c	Campaign ships list
-0x00137980	8	ef_campaign_node_list	g_campaign_sides	b0f5c	Campaign allegiance list
-0x00137988	8	ef_campaign_node_list	g_campaign_targets	b0f5c	Campaign target area list
+0x00137960	8	ef_campaign_node_list	g_campaign_groups	b0f5c	Missions, ef_mission
+0x00137970	8	ef_campaign_node_list	g_campaign_mobiles	b0f5c	Mobile units, ef_campaign_mobile
+0x00137978	8	ef_campaign_node_list	g_campaign_navigation	b0f5c	Routes from bases to target areas (navig.nav), ef_campaign_navigation
+0x00137980	8	ef_campaign_node_list	g_campaign_sides	b0f5c	Sides, ef_campaign_side
+0x00137988	8	ef_campaign_node_list	g_campaign_targets	b0f5c	Target areas, ef_campaign_target_area
 0x00137996	2	int16_t	g_campaign_selected_side	b0f5c	Side chosen for map cell claims
 0x00137998	2	uint16_t	g_campaign_goal_one	b0f5c	First campaign goal met
 0x0013799a	2	uint16_t	g_campaign_goal_two	b0f5c	Second campaign goal met
 0x0013799c	2	int16_t	g_campaign_clock_aux	b0f5c	Word preceding the day, cleared for a new conflict
+0x001379a4	2	int16_t	g_campaign_second	b0f5c	Campaign clock seconds
+0x001379a8	4	int32_t	g_combat_result_limit	b0138	Size of the array g_combat_results
 0x001379c8	4	ef_addr32	g_side_relations	b0f5c	square table of signed bytes, negative = hostile
 0x001379cc	2	uint16_t	g_side_relation_count	b0f5c	rows and columns of g_side_relations
 0x001379ce	48	uint16_t[24]	g_campaign_node_order	b0f5c	Ordering table for target records

@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-#define EF_S8(a) (*(int8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define NO_OBJECT 0xff
 #define SLOT_TABLE 0x001a5c30u

@@ -120,7 +120,7 @@ void draw_map_nodes_4c3bc(uint32_t a, ef_addr32 list)
 /* 0x4e204, 347 bytes. Pick a target at the screen point (X, Y) for the slot byte at 0x1a559f: unless its state byte (0x1a5672 + slot) is 8 (done) or the latch 0x1a5709 is already set, set the state to 0x12 (state 5 first clears the latch) and scan the list at 0x137960 for type-0x10 nodes accepted by 0xcc22c whose box words (+8, 0x190 - +0xc of the record at +0x13) are within 7 of the point; the last match's words and the height at waypoint 3 in feet are stored in the slot's tables (0x1a55a2, 0x1a55d6, 0x1a560a), the state becomes 5 and the latch is set. */
 void pick_target_at_4e204(int16_t x, int16_t y)
 {
-    uint32_t node = g_group_list_head;
+    uint32_t node = g_campaign_groups.head;
     uint32_t slot = g_route_selected_slot;
     int32_t value = 0;
     uint32_t found_x = 0u;
@@ -135,7 +135,7 @@ void pick_target_at_4e204(int16_t x, int16_t y)
         return;
     for (; node != 0u; node = EF_MISSION(node)->next) {
         if (EF_MISSION(node)->type == EF_MISSION_REFUELLER_PATROL
-            && (uint16_t)side_is_friendly(0u, EF_MISSION(node)->side, 0x00137980u) != 0u) {
+            && (uint16_t)side_is_friendly(0u, EF_MISSION(node)->side, ef_guest_address(&g_campaign_sides)) != 0u) {
             const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
             int16_t bx = (int16_t)flight->start.x;
             int16_t by = (int16_t)(0x190u - (uint16_t)flight->start.y);

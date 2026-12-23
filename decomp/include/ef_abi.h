@@ -68,8 +68,8 @@ int16_t hiscore_insert_433c(ef_addr32 name); /* 0x433c */
  * flow. These C interfaces are not yet Watcom splice-verified. */
 int32_t ascii_stricmp_9d524(ef_addr32 left, ef_addr32 right);
 uint32_t strlen_ds(ef_addr32 s); /* 0xb1b8b EAX */
-uint32_t count_filtered_node_matches(uint8_t kind, ef_addr32 list_addr, ef_addr32 aux); /* 0xb0850 AL/EBX/EDX */
-uint32_t count_positive_filtered_node_matches(uint8_t kind, ef_addr32 list_addr, ef_addr32 aux); /* 0xb0954 AL/EBX/EDX */
+uint32_t count_filtered_node_matches(uint8_t kind, ef_addr32 bases, ef_addr32 sides); /* 0xb0850 AL/EBX/EDX */
+uint32_t count_positive_filtered_node_matches(uint8_t kind, ef_addr32 bases, ef_addr32 sides); /* 0xb0954 AL/EBX/EDX */
 ef_addr32 allocate_weighted_node_records(ef_addr32 list_addr, ef_addr32 count_addr); /* 0xb0018 EAX/EDX */
 int32_t guest_fn_b39ec_q(int32_t a, int32_t b, int32_t c); /* 0xb39ec EAX/EDX/EBX */
 int32_t position_delta_metric(ef_addr32 position); /* 0x23760 EAX */
@@ -1222,9 +1222,9 @@ void guest_fn_e3c20(void); /* 0xe3c20 */
 /* Small helpers. */
 uint8_t code_if_one_to_four(uint8_t code);
 void release_pointer_1379c8(void);
-void make_side_hostile(uint8_t node_index, uint8_t slot, ef_addr32 head);
-void make_side_friendly(uint8_t node_index, uint8_t slot, ef_addr32 head);
-ef_addr32 find_campaign_side(uint8_t key, ef_addr32 head);
+void make_side_hostile(uint8_t index, uint8_t other, ef_addr32 sides);
+void make_side_friendly(uint8_t index, uint8_t other, ef_addr32 sides);
+ef_addr32 find_campaign_side(uint8_t side, ef_addr32 sides);
 uint32_t code_is_10_to_15(uint8_t code);
 uint32_t code_is_18_to_1b_1d_1e(uint8_t code);
 uint32_t code_is_18_or_1c_to_1f(uint8_t code);
@@ -1998,9 +1998,9 @@ void build_default_path_9c980(ef_addr32 buffer);
 void release_mode_buffer_c3328(void);
 void free_buffers_c37ec(void);
 void clear_record_flags_ca5e4(void);
-uint32_t side_is_hostile(uint8_t group, uint32_t index, ef_addr32 head_addr);
-uint32_t side_is_neutral(uint8_t group, uint32_t index, ef_addr32 head_addr);
-uint32_t side_is_friendly(uint8_t group, uint32_t index, ef_addr32 head_addr);
+uint32_t side_is_hostile(uint8_t side, uint32_t other, ef_addr32 sides);
+uint32_t side_is_neutral(uint8_t side, uint32_t other, ef_addr32 sides);
+uint32_t side_is_friendly(uint8_t side, uint32_t other, ef_addr32 sides);
 uint32_t script_store_step_cd20c(uint32_t value);
 int32_t queue_pop_cd5f4(void);
 uint16_t mouse_button_count_cdf60(void);
@@ -2564,7 +2564,7 @@ void restore_side_relations(ef_addr32 head);
 
 /* Engine node and table helpers. */
 void lookup_tiles_cbc54(ef_addr32 grid, ef_addr32 list);
-uint32_t side_has_enemy(uint8_t kind, ef_addr32 list);
+uint32_t side_has_enemy(uint8_t side, ef_addr32 sides);
 uint32_t count_open_entries_cc840(ef_addr32 object);
 void free_texture_slots(void);
 uint32_t get_texture_slot_word(int16_t stack_value);
@@ -4525,7 +4525,7 @@ void guest_fn_11f287_x(ef_addr32 in_regs, ef_addr32 out_regs); /* 0x11f287 EAX E
 
 /* Hit testing against 0x4a-byte entries and list flattening. */
 ef_addr32 find_entry_at_point_cfa24(uint32_t count, ef_addr32 base, int32_t x, int32_t y);
-ef_addr32 build_side_relation_table(ef_addr32 out, ef_addr32 list);
+ef_addr32 build_side_relation_table(ef_addr32 count, ef_addr32 sides);
 uint32_t guest_fn_cf960_x(ef_addr32 entry, int32_t x, int32_t y); /* 0xcf960 EAX EDX EBX -> EAX */
 uint32_t guest_fn_cc6c0_z(uint32_t size, ef_addr32 tag, uint32_t n); /* 0xcc6c0 cdecl, three stack args */
 
@@ -5107,7 +5107,7 @@ int32_t report_dos_error_1101e8(uint32_t code);
 
 /* table_switches1.c */
 void notify_record_action_8c988(ef_addr32 rec);
-uint32_t side_plans_mission_type(uint32_t id, uint32_t list, uint32_t kind);
+uint32_t side_plans_mission_type(uint32_t side, uint32_t sides, uint32_t mission_type);
 
 /* dos_slots1.c */
 void release_hook_slot_7b4(uint32_t idx);
@@ -5942,7 +5942,7 @@ int32_t cd_read_track_start(uint32_t value);
 
 void set_unit_target_73734(int32_t a, int32_t b);
 
-void ally_nato_with_sweden(uint32_t head, uint32_t arg);
+void ally_nato_with_sweden(uint32_t sides, uint32_t bases);
 uint16_t guest_fn_cc1ec_x(uint32_t a, uint32_t b, uint32_t c); /* 0xcc1ec EAX/EDX/EBX -> AX */
 uint16_t guest_fn_b0954_x(uint32_t a, uint32_t b, uint32_t c); /* 0xb0954 EAX/EDX/EBX -> AX */
 void guest_fn_cc188_x(uint32_t a, uint32_t b, uint32_t c); /* 0xcc188 EAX/EDX/EBX */
@@ -6876,7 +6876,7 @@ void lock_on_target_899d8(ef_addr32 rec);
 uint8_t guest_fn_8c09c_x(ef_addr32 unit); /* 0x8c09c EAX -> AL */
 void guest_fn_8be54_x(ef_addr32 unit, ef_addr32 rec); /* 0x8be54 EAX/EDX */
 
-uint32_t load_group_records_fecc(ef_addr32 countp, uint32_t arg, ef_addr32 name);
+uint32_t load_group_records_fecc(ef_addr32 countp, uint32_t list, ef_addr32 name);
 void guest_fn_e7dc_x(void); /* 0xe7dc */
 void guest_fn_bc570_x(ef_addr32 obj, uint32_t arg, ef_addr32 state); /* 0xbc570 EAX/EDX/EBX */
 

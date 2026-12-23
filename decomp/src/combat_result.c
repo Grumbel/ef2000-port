@@ -7,7 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define RESULT_CAPACITY EF_S32(0x001379a8u)
 #define RESULT_SIZE     0x36
 
 /* Result record fields; words unless noted. */
@@ -50,7 +49,6 @@
 #define WRONG_TARGET    10
 
 /* Static objects of the campaign, linked through +4. */
-#define STATIC_LIST     EF_U32(0x00137988u)
 
 /* Scene nodes (0x8ffe8): ground units and the like. */
 #define NODE_SIDE_STRENGTH 0x32u /* word, campaign */
@@ -163,7 +161,7 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	else
 		shooter = 0;
 	target = lookup_filtered_indexed_object(unit);
-	if (target == 0u || RESULT_CAPACITY == 0)
+	if (target == 0u || g_combat_result_limit == 0)
 		return;
 
 	if (outcome == OUTCOME_HIT) {
@@ -209,7 +207,7 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	}
 
 	index = (int32_t)g_combat_result_count;
-	if (RESULT_CAPACITY - 1 > index)
+	if (g_combat_result_limit - 1 > index)
 		g_combat_result_count = index + 1;
 }
 
@@ -291,7 +289,7 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 		for (node = g_campaign_targets.head; found == 0 && node != 0u;) {
 			if ((int32_t)EF_AREA(node)->position.x == x && (int32_t)EF_AREA(node)->position.y == z) {
 				found = 1;
-				if (RESULT_CAPACITY != 0)
+				if (g_combat_result_limit != 0)
 					EF_U16(result_at((int32_t)g_combat_result_count) + RESULT_TARGET_PART) =
 						(uint16_t)find_entry_at_cursor_11014(node);
 			} else {
@@ -307,7 +305,7 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 		shooter = lookup_filtered_indexed_object((int16_t)g_hit_shooter);
 	else
 		shooter = 0;
-	if (RESULT_CAPACITY == 0)
+	if (g_combat_result_limit == 0)
 		return;
 
 	result = result_at((int32_t)g_combat_result_count);
@@ -345,7 +343,7 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 	}
 
 	count = (int32_t)g_combat_result_count;
-	if (RESULT_CAPACITY - 1 > count)
+	if (g_combat_result_limit - 1 > count)
 		g_combat_result_count = count + 1;
 }
 
@@ -402,7 +400,7 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 	else
 		shooter = 0;
 	node = lookup_scene_node(node_index);
-	if (node == 0u || RESULT_CAPACITY == 0)
+	if (node == 0u || g_combat_result_limit == 0)
 		return;
 
 	result = result_at((int32_t)g_combat_result_count);
@@ -460,7 +458,7 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 	}
 
 	index = (int32_t)g_combat_result_count;
-	if (RESULT_CAPACITY - 1 > index)
+	if (g_combat_result_limit - 1 > index)
 		g_combat_result_count = index + 1;
 }
 

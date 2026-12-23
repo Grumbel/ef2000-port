@@ -169,26 +169,91 @@ EF_STATIC_ASSERT(ef_campaign_base_size, sizeof(ef_campaign_base) == 0x53);
 #define EF_BASE_SLOT(base, index) \
     ((ef_campaign_slot *)ef_guest_memory_ptr(EF_BASE(base)->slots) + (index))
 
+/* The sides of a campaign (names in the table at 0x132f5c). Only the first
+ * six have a record. */
+enum {
+    EF_SIDE_NATO = 0,
+    EF_SIDE_RUSSIAN = 1,
+    EF_SIDE_SWEDISH = 2,
+    EF_SIDE_FINNISH = 3,
+    EF_SIDE_BALTIC = 4,
+    EF_SIDE_DANISH = 5,
+    EF_SIDE_NORWEGIAN = 6,
+    EF_SIDE_US = 7,
+    EF_SIDE_UK = 8,
+    EF_SIDE_DISPUTED = 9,
+    EF_SIDE_NONE = 10                /* NO_ALLEGIANCE */
+};
+
+/* What a side does about its enemies, see side_plans_mission_type. The game
+ * tells apart 0 (no such missions), 1 (close air support at most), 2 (all
+ * missions) and 3 (as 1). */
+enum { EF_STANCE_ATTACK = 2 };
+
+/* A side of the campaign (list g_campaign_sides). The first three arrays hold
+ * a signed byte for each side: below 0 for an enemy, 0 for a neutral side,
+ * above 0 for a friend. A changed relation lasts until its timer runs out. */
 typedef struct EF_PACKED ef_campaign_side {
-    uint8_t unknown_00[9];
-    int16_t count;
-    uint8_t kind;
-    ef_addr32 first;
-    ef_addr32 second;
-    ef_addr32 third;
-    ef_addr32 types;
-    uint16_t words[9];
-    uint8_t flags[3];
+    ef_addr32 previous;
+    ef_addr32 next;                  /* +4 */
+    uint8_t reserved_8;
+    int16_t count;                   /* +9, number of sides */
+    uint8_t side;                    /* +0xb, EF_SIDE_... */
+    ef_addr32 relations;             /* +0xc, EF_RELATION_... */
+    ef_addr32 relation_timers;       /* +0x10, campaign events left */
+    ef_addr32 normal_relations;      /* +0x14 */
+    ef_addr32 target_missions;       /* +0x18, int16_t[24], missions planned
+                                      * against an area of each kind */
+    int16_t reserved_1c[9];
+    uint8_t stance;                  /* +0x2e, EF_STANCE_... */
+    uint8_t reserved_2f[2];
 } ef_campaign_side;
 EF_STATIC_ASSERT(ef_campaign_side_size, sizeof(ef_campaign_side) == 0x31);
 EF_STATIC_ASSERT(ef_campaign_side_count_off, offsetof(ef_campaign_side, count) == 9);
-EF_STATIC_ASSERT(ef_campaign_side_kind_off, offsetof(ef_campaign_side, kind) == 0xb);
-EF_STATIC_ASSERT(ef_campaign_side_first_off, offsetof(ef_campaign_side, first) == 0xc);
-EF_STATIC_ASSERT(ef_campaign_side_second_off, offsetof(ef_campaign_side, second) == 0x10);
-EF_STATIC_ASSERT(ef_campaign_side_third_off, offsetof(ef_campaign_side, third) == 0x14);
-EF_STATIC_ASSERT(ef_campaign_side_types_off, offsetof(ef_campaign_side, types) == 0x18);
-EF_STATIC_ASSERT(ef_campaign_side_words_off, offsetof(ef_campaign_side, words) == 0x1c);
-EF_STATIC_ASSERT(ef_campaign_side_flags_off, offsetof(ef_campaign_side, flags) == 0x2e);
+EF_STATIC_ASSERT(ef_campaign_side_side_off, offsetof(ef_campaign_side, side) == 0xb);
+EF_STATIC_ASSERT(ef_campaign_side_relations_off, offsetof(ef_campaign_side, relations) == 0xc);
+EF_STATIC_ASSERT(ef_campaign_side_missions_off, offsetof(ef_campaign_side, target_missions) == 0x18);
+EF_STATIC_ASSERT(ef_campaign_side_stance_off, offsetof(ef_campaign_side, stance) == 0x2e);
+
+enum { EF_RELATION_ENEMY = -100, EF_RELATION_NEUTRAL = 0, EF_RELATION_FRIEND = 100 };
+
+/* The routes from a base to a target area (BNA in navig.nav, list
+ * g_campaign_navigation), 0x24 bytes. The offsets of its position are the map
+ * cell of the target area. */
+typedef struct EF_PACKED ef_campaign_navigation {
+    ef_addr32 previous;
+    ef_addr32 next;                  /* +4 */
+    uint8_t reserved_8;
+    ef_mission_position position;    /* +9, of the base */
+    uint8_t kind;                    /* +0x1b */
+    int16_t grid_cell;               /* +0x1c, in a grid of 10 by 10 */
+    int16_t route_count;             /* +0x1e */
+    ef_addr32 routes;                /* +0x20, array of ef_navigation_route */
+} ef_campaign_navigation;
+EF_STATIC_ASSERT(ef_campaign_navigation_kind_off, offsetof(ef_campaign_navigation, kind) == 0x1b);
+EF_STATIC_ASSERT(ef_campaign_navigation_size, sizeof(ef_campaign_navigation) == 0x24);
+
+/* A choice of paths, 10 bytes (NCO in navig.nav). */
+typedef struct EF_PACKED ef_navigation_route {
+    int16_t reserved_0[2];
+    int16_t path_count;              /* +4 */
+    ef_addr32 paths;                 /* +6, array of ef_navigation_path */
+} ef_navigation_route;
+EF_STATIC_ASSERT(ef_navigation_route_size, sizeof(ef_navigation_route) == 10);
+
+/* One path, 6 bytes (NRO in navig.nav). */
+typedef struct EF_PACKED ef_navigation_path {
+    int16_t point_count;
+    ef_addr32 points;                /* +2, array of ef_mission_waypoint */
+} ef_navigation_path;
+EF_STATIC_ASSERT(ef_navigation_path_size, sizeof(ef_navigation_path) == 6);
+
+#define EF_SIDE(address) ((ef_campaign_side *)ef_guest_memory_ptr(address))
+#define EF_NAVIGATION(address) ((ef_campaign_navigation *)ef_guest_memory_ptr(address))
+#define EF_NAVIGATION_ROUTE(navigation, index) \
+    ((ef_navigation_route *)ef_guest_memory_ptr(EF_NAVIGATION(navigation)->routes) + (index))
+#define EF_NAVIGATION_PATH(route, index) \
+    ((ef_navigation_path *)ef_guest_memory_ptr((route)->paths) + (index))
 
 typedef struct EF_PACKED ef_campaign_node_list {
     ef_addr32 head;

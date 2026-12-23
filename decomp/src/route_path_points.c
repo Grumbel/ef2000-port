@@ -8,12 +8,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Path: int16 point count, then a pointer to 25-byte points. */
-#define PATH_COUNT         0x00u
-#define PATH_POINTS        0x02u
-
+#define PATH(address) ((const ef_navigation_path *)ef_guest_memory_ptr(address))
 #define PATH_POINT(path, index) \
-    ((const ef_mission_waypoint *)ef_guest_memory_ptr(EF_U32((path) + PATH_POINTS)) + (index))
+    ((const ef_mission_waypoint *)ef_guest_memory_ptr(PATH(path)->points) + (index))
 
 static ef_mission_waypoint *point_at(ef_addr32 flight, int32_t index)
 {
@@ -31,9 +28,9 @@ static void copy_point(ef_mission_waypoint *to, const ef_mission_waypoint *from)
 static void copy_reversed(ef_addr32 flight, ef_addr32 path, int16_t first, int32_t limit, int16_t height)
 {
     int16_t j = first;
-    int16_t m = (int16_t)(EF_U16(path + PATH_COUNT) - 1u);
+    int16_t m = (int16_t)(PATH(path)->point_count - 1);
 
-    while ((int32_t)j < limit + (int32_t)(int16_t)EF_U16(path + PATH_COUNT)) {
+    while ((int32_t)j < limit + PATH(path)->point_count) {
         ef_mission_waypoint *point = point_at(flight, j);
 
         copy_point(point, PATH_POINT(path, (int32_t)m));
@@ -67,14 +64,14 @@ void build_route_points_b8cf8(ef_addr32 flight, ef_addr32 outbound, ef_addr32 re
     else
         start = (int16_t)((skip_first != 0u) + 1);
 
-    for (i = start; (int32_t)i < (int32_t)start + (int32_t)(int16_t)EF_U16(outbound + PATH_COUNT); i++) {
+    for (i = start; (int32_t)i < (int32_t)start + PATH(outbound)->point_count; i++) {
         point = point_at(flight, i);
         copy_point(point, PATH_POINT(outbound, ((int32_t)i - (int32_t)start)));
         point->action = EF_ACTION_NONE;
         point->height = height;
         if (return_direct == 1u)
             continue;
-        if ((int32_t)i == (int32_t)(int16_t)EF_U16(outbound + PATH_COUNT) + (int32_t)start - 1 &&
+        if ((int32_t)i == PATH(outbound)->point_count + (int32_t)start - 1 &&
             (EF_MISSION_FLIGHT_AT(flight)->role == 2u || EF_MISSION_FLIGHT_AT(flight)->role == 10u)) {
             point->height = 5;
             point->action = EF_ACTION_INGRESS;

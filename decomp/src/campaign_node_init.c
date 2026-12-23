@@ -12,7 +12,6 @@
 #define CAMPAIGN_FILE    0x0018de1cu
 #define MISSION_FILE     0x0018de28u
 
-#define SIDE_NONE 10
 #define CAMPAIGN_NODE_ORDER_COUNT 24
 
 #define GUEST_ADDRESS(value) (ef_guest_address(&(value)))
@@ -44,7 +43,7 @@ static void load_campaign_node_files(uint8_t load_profile)
     sort_campaign_targets();
     adjust_list_e6818(GUEST_ADDRESS(g_campaign_targets.head));
     load_group_records_fecc(GUEST_ADDRESS(g_campaign_navigation_count),
-                            GUEST_ADDRESS(g_campaign_ships), NAVIGATION_FILE);
+                            GUEST_ADDRESS(g_campaign_navigation.head), NAVIGATION_FILE);
     load_campaign_variables_1001c(&g_campaign_target_count,
                                  GUEST_ADDRESS(g_campaign_targets.head),
                                  &g_campaign_mobile_count,
@@ -98,7 +97,7 @@ static void update_campaign_port_groups(void)
                                GUEST_ADDRESS(g_campaign_sides.head));
     classify_entries_b059c(GUEST_ADDRESS(g_campaign_bases.head),
                            GUEST_ADDRESS(g_campaign_sides.head),
-                           GUEST_ADDRESS(g_campaign_ships));
+                           GUEST_ADDRESS(g_campaign_navigation.head));
 }
 
 static void rebuild_defence_sites(void)
@@ -112,7 +111,7 @@ static void rebuild_defence_sites(void)
 
 static void initialize_conflict_nodes(void)
 {
-    g_campaign_selected_side = SIDE_NONE;
+    g_campaign_selected_side = EF_SIDE_NONE;
     g_campaign_goal_one = 0;
     g_campaign_goal_two = 0;
     g_campaign_clock_aux = 0;
@@ -130,7 +129,7 @@ static void initialize_conflict_nodes(void)
                            GUEST_ADDRESS(g_campaign_targets.head),
                            GUEST_ADDRESS(g_campaign_sides.head));
     build_campaign_ports();
-    claim_campaign_cells(1);
+    claim_campaign_cells(EF_SIDE_RUSSIAN);
     rebuild_defence_sites();
     update_group_weights(GUEST_ADDRESS(g_campaign_bases.head),
                                GUEST_ADDRESS(g_campaign_sides.head));
@@ -138,7 +137,7 @@ static void initialize_conflict_nodes(void)
                                        GUEST_ADDRESS(g_campaign_bases.head));
     classify_entries_b059c(GUEST_ADDRESS(g_campaign_bases.head),
                            GUEST_ADDRESS(g_campaign_sides.head),
-                           GUEST_ADDRESS(g_campaign_ships));
+                           GUEST_ADDRESS(g_campaign_navigation.head));
     g_campaign_conflict = 0;
 }
 
@@ -158,7 +157,7 @@ static void advance_campaign_nodes(void)
         GUEST_ADDRESS(g_campaign_bases.head), GUEST_ADDRESS(g_campaign_bases.tail),
         GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_targets.head),
         GUEST_ADDRESS(g_campaign_sides.head), GUEST_ADDRESS(g_campaign_groups.head), 6);
-    if (g_campaign_selected_side == SIDE_NONE) {
+    if (g_campaign_selected_side == EF_SIDE_NONE) {
         restore_side_relations(GUEST_ADDRESS(g_campaign_sides.head));
         turn_attacked_sides_hostile(GUEST_ADDRESS(g_campaign_sides.head),
                               GUEST_ADDRESS(g_campaign_mobiles.head),
@@ -187,7 +186,7 @@ static void initialize_campaign_nodes(void)
         g_campaign_bases.head = 0;
     }
     build_campaign_ports();
-    if (g_campaign_selected_side != SIDE_NONE)
+    if (g_campaign_selected_side != EF_SIDE_NONE)
         claim_campaign_cells((uint8_t)g_campaign_selected_side);
     mark_records_by_map_cell_cb55c(GUEST_ADDRESS(g_campaign_mobiles.head),
                                    GUEST_ADDRESS(g_campaign_territory),
@@ -211,13 +210,13 @@ static void rebuild_campaign_missions(void)
         next_id = request_site_pair_missions(
             next_id, GUEST_ADDRESS(g_campaign_bases.head), GUEST_ADDRESS(g_campaign_bases.tail),
             GUEST_ADDRESS(g_campaign_groups.head), GUEST_ADDRESS(g_campaign_groups.tail),
-            GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_ships),
+            GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_navigation.head),
             GUEST_ADDRESS(g_campaign_sides.head));
     }
     g_last_route_event = run_node_passes_bc610(
         next_id, GUEST_ADDRESS(g_campaign_bases.head), GUEST_ADDRESS(g_campaign_bases.tail),
         GUEST_ADDRESS(g_campaign_groups.head), GUEST_ADDRESS(g_campaign_groups.tail),
-        GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_ships),
+        GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_navigation.head),
         GUEST_ADDRESS(g_campaign_targets.head), GUEST_ADDRESS(g_campaign_sides.head));
     copy_matching_fields_cabe8(GUEST_ADDRESS(g_campaign_bases.head),
                                GUEST_ADDRESS(g_campaign_targets.head));

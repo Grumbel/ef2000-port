@@ -49,7 +49,7 @@ uint32_t open_numbered_log_9a544(void)
     stream_printf_bc400(h, 0x00131754u);
     stream_printf_bc400(h, 0x0013177fu);
     stream_printf_bc400(h, 0x00131792u, g_campaign_day + 1);
-    stream_printf_bc400(h, 0x0018b114u, g_campaign_hour, g_campaign_minute, (int16_t)EF_U16(0x001379a4u));
+    stream_printf_bc400(h, 0x0018b114u, g_campaign_hour, g_campaign_minute, g_campaign_second);
     return h;
 }
 
@@ -174,11 +174,11 @@ void count_side_tallies_9b668(void)
         if (!(t == 0u || t == 2u || t == 3u || t == 4u))
             continue;
         idx = EF_MOBILE(node)->side;
-        if ((uint16_t)side_is_friendly(0u, idx, 0x00137980u) != 0u)
+        if ((uint16_t)side_is_friendly(0u, idx, ef_guest_address(&g_campaign_sides)) != 0u)
             off = 0u;
-        else if ((uint16_t)side_is_hostile(0u, idx, 0x00137980u) != 0u)
+        else if ((uint16_t)side_is_hostile(0u, idx, ef_guest_address(&g_campaign_sides)) != 0u)
             off = 4u;
-        else if ((uint16_t)side_is_neutral(0u, idx, 0x00137980u) != 0u)
+        else if ((uint16_t)side_is_neutral(0u, idx, ef_guest_address(&g_campaign_sides)) != 0u)
             off = 2u;
         else
             continue;
@@ -204,11 +204,11 @@ void uncount_side_tallies_9b780(void)
                 continue;
             found = 1u;
             row = (uint32_t)(((int32_t)EF_U32(g_combat_results + (uint32_t)((int32_t)k * 0x36) + 0xeu) >> 16) * 6);
-            if ((uint16_t)side_is_friendly(0u, EF_MOBILE(node)->side, 0x00137980u) != 0u)
+            if ((uint16_t)side_is_friendly(0u, EF_MOBILE(node)->side, ef_guest_address(&g_campaign_sides)) != 0u)
                 EF_U16(0x0040ce70u + row) = (uint16_t)(EF_U16(0x0040ce70u + row) - 1u);
-            else if ((uint16_t)side_is_hostile(0u, EF_MOBILE(node)->side, 0x00137980u) != 0u)
+            else if ((uint16_t)side_is_hostile(0u, EF_MOBILE(node)->side, ef_guest_address(&g_campaign_sides)) != 0u)
                 EF_U16(0x0040ce74u + row) = (uint16_t)(EF_U16(0x0040ce74u + row) - 1u);
-            else if ((uint16_t)side_is_neutral(0u, EF_MOBILE(node)->side, 0x00137980u) != 0u)
+            else if ((uint16_t)side_is_neutral(0u, EF_MOBILE(node)->side, ef_guest_address(&g_campaign_sides)) != 0u)
                 EF_U16(0x0040ce72u + row) = (uint16_t)(EF_U16(0x0040ce72u + row) - 1u);
         }
     }

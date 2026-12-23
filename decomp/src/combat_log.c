@@ -9,9 +9,6 @@
 #include "ef_mem.h"
 
 #define RESULT_SIZE       0x36u
-#define GROUP_LIST        0x00137960u /* group nodes, record pointer +0x13 (type byte +0) */
-#define UNIT_LIST         0x00137970u /* unit nodes keyed by word +0x13, type byte +0xc */
-#define STATIC_LIST       0x00137988u /* static object nodes, type byte +0xb */
 
 /* Result record fields; words unless noted. */
 #define RESULT_WEAPON           0x09u /* byte */
@@ -65,14 +62,14 @@ static ef_addr32 table_entry(ef_addr32 table, int32_t index)
 
 static int16_t group_type(int32_t group)
 {
-    return (int16_t)EF_MISSION_FLIGHT(list_nth(GROUP_LIST, (uint32_t)group), 0)->type;
+    return (int16_t)EF_MISSION_FLIGHT(list_nth(ef_guest_address(&g_campaign_groups), (uint32_t)group), 0)->type;
 }
 
 /* Type of a unit: the type byte of its node in UNIT_LIST, or that of its
  * mission's group when no node has the unit's number. */
 static int16_t unit_type(int32_t unit, int32_t mission)
 {
-    ef_addr32 node = find_node_by_word_c1b8c((uint16_t)unit, UNIT_LIST);
+    ef_addr32 node = find_node_by_word_c1b8c((uint16_t)unit, ef_guest_address(&g_campaign_mobiles));
 
     if (node != 0u)
         return EF_MOBILE(node)->type;
@@ -155,7 +152,7 @@ void write_combat_log_9b2a4(ef_addr32 stream)
             copy_string_9d749(ef_guest_address(target_name),
                               table_entry(NAMES_STATIC,
                                           EF_U8(list_nth_word((uint16_t)result_word(result, RESULT_TARGET_STATIC),
-                                                              STATIC_LIST) + 0xbu)));
+                                                              ef_guest_address(&g_campaign_targets)) + 0xbu)));
         else if (target_type == -1)
             copy_na(target_name);
 

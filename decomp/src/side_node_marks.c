@@ -1,108 +1,94 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Side node marking during global node setup (0xb0f5c). Every side node
- * that is not done yet is checked against the 0x36-byte link records: a
- * complete record whose target node is known and whose source belongs to
- * the node's side marks the node done and, depending on the two sides,
- * flags the target's side in the node's two per-side tables. */
+/* A side that is not at war yet joins it when it is attacked: every combat
+ * result (0x36 bytes each) against one of its units or target areas turns
+ * its stance to attack and may make the attacker's side its enemy. */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Side nodes (list at *nodes, next link +4). */
-#define NODE_NEXT        0x04u
-#define NODE_SIDE        0x0bu  /* byte */
-#define NODE_SIDE_VALUE  0x0cu  /* pointer to a byte per side */
-#define NODE_SIDE_FLAG   0x10u  /* pointer to a byte per side */
-#define NODE_STATE       0x2eu  /* byte */
-#define NODE_DONE        2
-
-/* Link records, 0x36 bytes each. */
+/* Combat results, 0x36 bytes each. */
 #define RECORD_SIZE      0x36
 #define RECORD_KIND      0x10u  /* word */
-#define RECORD_ENTRY     0x12u  /* int16 list_nth index, kind 3 */
-#define RECORD_SOURCE    0x1au  /* int16 source node key, kinds 0..2 */
+#define RECORD_AREA      0x12u  /* int16 index of the target area hit, kind 3 */
+#define RECORD_VICTIM    0x1au  /* int16 number of the unit hit, kinds 0..2 */
 #define RECORD_WORD_A    0x30u  /* int16, -1 unused */
 #define RECORD_WORD_B    0x32u  /* int16, -1 unused */
-#define RECORD_TARGET    0x34u  /* int16 target node key, -1 unused */
+#define RECORD_ATTACKER  0x34u  /* int16 number of the attacking unit, -1 unused */
 #define RECORD_UNUSED    (-1)
 
-#define KIND_LAST_NODE   2
-#define KIND_ENTRY       3
-
-#define SIDE_FLAGGED     1u
-#define SIDE_VALUE       0x9cu
+#define KIND_LAST_UNIT   2
+#define KIND_AREA        3
 
 static int16_t record_word(ef_addr32 record, uint32_t offset)
 {
 	return (int16_t)EF_U16(record + offset);
 }
 
-/* Whether SIDE takes notice of a target on side OTHER. Sides 4 and 5 and
- * unknown sides never do. */
-static int side_marks_side(uint8_t side, uint8_t other)
+/* Whether SIDE makes the side OTHER its enemy when attacked by it. The
+ * Baltic states and Denmark never do. */
+static int side_strikes_back(uint8_t side, uint8_t other)
 {
 	switch (side) {
-	case 0:
-		return other != 2 && other != 3;
-	case 1:
-		return other != 3;
-	case 2:
-		return other != 0 && other != 3;
-	case 3:
-		return other != 0 && other != 1 && other != 2;
+	case EF_SIDE_NATO:
+		return other != EF_SIDE_SWEDISH && other != EF_SIDE_FINNISH;
+	case EF_SIDE_RUSSIAN:
+		return other != EF_SIDE_FINNISH;
+	case EF_SIDE_SWEDISH:
+		return other != EF_SIDE_NATO && other != EF_SIDE_FINNISH;
+	case EF_SIDE_FINNISH:
+		return other != EF_SIDE_NATO && other != EF_SIDE_RUSSIAN && other != EF_SIDE_SWEDISH;
 	default:
 		return 0;
 	}
 }
 
-/* 0xcb800  size 0x181  Mark the side nodes at *NODES against the COUNT link
- * records at RECORDS; target and source nodes are looked up in the list
- * at TARGETS, kind 3 sources are entries of the list at ENTRIES. */
-void turn_attacked_sides_hostile(ef_addr32 nodes, ef_addr32 targets, ef_addr32 entries,
+/* 0xcb800, 385 bytes. Go through the COUNT combat results at RECORDS for each
+ * side of the list SIDES that is not at war yet. The units are looked up in
+ * the list MOBILES, the areas in the list AREAS. */
+void turn_attacked_sides_hostile(ef_addr32 sides, ef_addr32 mobiles, ef_addr32 areas,
 		ef_addr32 records, int32_t count)
 {
 	ef_addr32 node;
-	/* Not reset per record or node: a record whose source cannot be
+	/* Not reset per record or side: a record whose victim cannot be
 	 * checked keeps the previous verdict, as in the original. */
 	int same_side = 0;
 
-	for (node = EF_U32(nodes); node != 0; node = EF_U32(node + NODE_NEXT)) {
+	for (node = EF_U32(sides); node != 0; node = EF_SIDE(node)->next) {
+		ef_campaign_side *side = EF_SIDE(node);
 		int16_t i;
 
-		if (EF_U8(node + NODE_STATE) == NODE_DONE)
+		if (side->stance == EF_STANCE_ATTACK)
 			continue;
 		for (i = 0; i < count; i++) {
 			ef_addr32 record = records + (uint32_t)((int32_t)i * RECORD_SIZE);
-			ef_addr32 target;
+			ef_addr32 attacker;
 			uint16_t kind;
-			uint8_t other;
 
 			if (record_word(record, RECORD_WORD_A) == RECORD_UNUSED
 					|| record_word(record, RECORD_WORD_B) == RECORD_UNUSED
-					|| record_word(record, RECORD_TARGET) == RECORD_UNUSED)
+					|| record_word(record, RECORD_ATTACKER) == RECORD_UNUSED)
 				continue;
-			target = find_node_by_word_cb5f8((uint16_t)record_word(record, RECORD_TARGET), targets);
+			attacker = find_node_by_word_cb5f8((uint16_t)record_word(record, RECORD_ATTACKER), mobiles);
 			kind = EF_U16(record + RECORD_KIND);
-			if (kind <= KIND_LAST_NODE) {
-				ef_addr32 source = find_node_by_word_cb5f8((uint16_t)record_word(record, RECORD_SOURCE), targets);
+			if (kind <= KIND_LAST_UNIT) {
+				ef_addr32 victim = find_node_by_word_cb5f8((uint16_t)record_word(record, RECORD_VICTIM), mobiles);
 
-				if (source != 0)
-					same_side = EF_MOBILE(source)->side == EF_U8(node + NODE_SIDE);
-			} else if (kind == KIND_ENTRY) {
-				ef_addr32 entry = list_nth(entries, (uint32_t)(int32_t)record_word(record, RECORD_ENTRY));
+				if (victim != 0)
+					same_side = EF_MOBILE(victim)->side == side->side;
+			} else if (kind == KIND_AREA) {
+				ef_addr32 area = list_nth(areas, (uint32_t)(int32_t)record_word(record, RECORD_AREA));
 
-				same_side = EF_AREA(entry)->side == EF_U8(node + NODE_SIDE);
+				same_side = EF_AREA(area)->side == side->side;
 			}
-			if (target == 0 || !same_side)
+			if (attacker == 0 || !same_side)
 				continue;
-			EF_U8(node + NODE_STATE) = NODE_DONE;
-			other = EF_MOBILE(target)->side;
-			if (side_marks_side(EF_U8(node + NODE_SIDE), other)) {
-				EF_U8(EF_U32(node + NODE_SIDE_FLAG) + other) = SIDE_FLAGGED;
-				EF_U8(EF_U32(node + NODE_SIDE_VALUE) + EF_MOBILE(target)->side) = SIDE_VALUE;
+			side->stance = EF_STANCE_ATTACK;
+			if (side_strikes_back(side->side, EF_MOBILE(attacker)->side)) {
+				EF_U8(side->relation_timers + EF_MOBILE(attacker)->side) = 1;
+				EF_U8(side->relations + EF_MOBILE(attacker)->side) = (uint8_t)EF_RELATION_ENEMY;
 			}
 		}
 	}

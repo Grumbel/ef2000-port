@@ -8,9 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define GROUP_LIST_A         0x00137958u
-#define GROUP_LIST_B         0x0013795cu
-#define GROUP_LIST           0x00137980u
 #define NODE_KIND_REQUEST    0x31u
 #define SLOT_KIND            0x19u
 #define SLOT_COUNT           0x05u  /* byte */
@@ -33,7 +30,8 @@ uint16_t create_group_requests_c1210(int16_t value, uint8_t index, ef_addr32 rec
 	ef_addr32 node, owner = 0;
 	int16_t cells = 0, placed = 0;
 
-	node = find_group_node_b4aec(GROUP_LIST_A, GROUP_LIST_B, index, GROUP_LIST);
+	node = find_group_node_b4aec(ef_guest_address(&g_campaign_bases),
+		ef_guest_address(&g_campaign_bases.tail), index, ef_guest_address(&g_campaign_sides));
 	if (node != 0u)
 		cells = (int16_t)count_records_at_cell_bfb2c((int16_t)EF_BASE(node)->position.x, (int16_t)EF_BASE(node)->position.y, p4);
 

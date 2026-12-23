@@ -20,7 +20,7 @@ void dump_selected_group_a3dc(void)
 
     if (stream == 0u)
         return;
-    node = list_nth(0x00137960u, (uint32_t)g_player_mission_group);
+    node = list_nth(ef_guest_address(&g_campaign_groups), (uint32_t)g_player_mission_group);
     if (node == 0u)
         return;
     guest_fn_bc400(stream, 0x0018066cu, (int32_t)(int16_t)(uint16_t)g_player_mission_group + 1);
@@ -228,73 +228,48 @@ void dump_area_list_b31f0(ef_addr32 list_holder, uint32_t handle)
     }
 }
 
-/* 0xb3648, 486 bytes. Print every node of the list whose head pointer is stored at LIST_HEAD to STREAM: a header with TAG and the list count, then per node its type byte, three signed byte arrays (+0xc/+0x10/+0x14, one entry per count), the 24 words of its block at +0x18 and a second line with 9 words at +0x1c.. and the bytes at +0x2e..+0x30. */
-void dump_campaign_sides(ef_addr32 list_head, uint32_t stream, uint32_t tag)
+/* Print COUNT signed bytes from ADDRESS on. */
+static void dump_side_bytes(uint32_t handle, ef_addr32 address, int16_t count)
 {
-    ef_addr32 node = EF_U32(list_head);
-    int16_t count = (int16_t)list_count(list_head);
     int16_t i;
 
-    print_to_handle_b1bb0(stream, 0x0018e678u, tag);
-    print_to_handle_b1bb0(stream, 0x0018e680u, (int32_t)count);
-    while (node != 0u) {
-        ef_addr32 extra;
+    for (i = 0; i < count; i++)
+        print_to_handle_b1bb0(handle, 0x0018e4b0u, (int32_t)EF_S8(address + (uint32_t)(int32_t)i));
+}
 
-        print_to_handle_b1bb0(stream, 0x0018e698u, (uint32_t)EF_U8(node + 0xbu));
-        if (count > 0) {
-            i = 0;
-            do {
-                print_to_handle_b1bb0(stream, 0x0018e4b0u, (int32_t)(int8_t)EF_U8(EF_U32(node + 0xcu) + (uint32_t)i));
-                i++;
-            } while (i < count);
-        }
-        if (count > 0) {
-            i = 0;
-            do {
-                print_to_handle_b1bb0(stream, 0x0018e4b0u, (int32_t)(int8_t)EF_U8(EF_U32(node + 0x10u) + (uint32_t)i));
-                i++;
-            } while (i < count);
-        }
-        if (count > 0) {
-            i = 0;
-            do {
-                print_to_handle_b1bb0(stream, 0x0018e4b0u, (int32_t)(int8_t)EF_U8(EF_U32(node + 0x14u) + (uint32_t)i));
-                i++;
-            } while (i < count);
-        }
-        extra = EF_U32(node + 0x18u);
-        print_to_handle_b1bb0(stream, 0x0018e69cu,
-                           (int32_t)EF_S16(extra + 0x0u),
-                           (int32_t)EF_S16(extra + 0x2u),
-                           (int32_t)EF_S16(extra + 0x4u),
-                           (int32_t)EF_S16(extra + 0x6u),
-                           (int32_t)EF_S16(extra + 0x8u),
-                           (int32_t)EF_S16(extra + 0xau),
-                           (int32_t)EF_S16(extra + 0xcu),
-                           (int32_t)EF_S16(extra + 0xeu),
-                           (int32_t)EF_S16(extra + 0x10u),
-                           (int32_t)EF_S16(extra + 0x12u),
-                           (int32_t)EF_S16(extra + 0x14u),
-                           (int32_t)EF_S16(extra + 0x16u),
-                           (int32_t)EF_S16(extra + 0x18u),
-                           (int32_t)EF_S16(extra + 0x1au),
-                           (int32_t)EF_S16(extra + 0x1cu),
-                           (int32_t)EF_S16(extra + 0x1eu),
-                           (int32_t)EF_S16(extra + 0x20u),
-                           (int32_t)EF_S16(extra + 0x22u),
-                           (int32_t)EF_S16(extra + 0x24u),
-                           (int32_t)EF_S16(extra + 0x26u),
-                           (int32_t)EF_S16(extra + 0x28u),
-                           (int32_t)EF_S16(extra + 0x2au),
-                           (int32_t)EF_S16(extra + 0x2cu),
-                           (int32_t)EF_S16(extra + 0x2eu));
-        print_to_handle_b1bb0(stream, 0x0018e700u,
-                       (int32_t)EF_S16(node + 0x1cu), (int32_t)EF_S16(node + 0x1eu),
-                       (int32_t)EF_S16(node + 0x20u), (int32_t)EF_S16(node + 0x22u),
-                       (int32_t)EF_S16(node + 0x24u), (int32_t)EF_S16(node + 0x26u),
-                       (int32_t)EF_S16(node + 0x28u), (int32_t)EF_S16(node + 0x2au),
-                       (int32_t)EF_S16(node + 0x2cu), (uint32_t)EF_U8(node + 0x2eu),
-                       (uint32_t)EF_U8(node + 0x2fu), (uint32_t)EF_U8(node + 0x30u));
-        node = EF_U32(node + 4u);
+/* 0xb3648, 486 bytes. Print the list SIDES to HANDLE under the text HEADER,
+ * in the form that 0x1001c reads: for each side its number, the three
+ * relation arrays, the missions by target kind and the rest. */
+void dump_campaign_sides(ef_addr32 sides, uint32_t handle, uint32_t header)
+{
+    ef_addr32 node = EF_U32(sides);
+    int16_t count = (int16_t)list_count(sides);
+
+    print_to_handle_b1bb0(handle, 0x0018e678u, header);
+    print_to_handle_b1bb0(handle, 0x0018e680u, (int32_t)count);
+    while (node != 0u) {
+        const ef_campaign_side *side = EF_SIDE(node);
+        const int16_t *missions;
+
+        print_to_handle_b1bb0(handle, 0x0018e698u, (uint32_t)side->side);
+        dump_side_bytes(handle, side->relations, count);
+        dump_side_bytes(handle, side->relation_timers, count);
+        dump_side_bytes(handle, side->normal_relations, count);
+        missions = (const int16_t *)ef_guest_memory_ptr(side->target_missions);
+        print_to_handle_b1bb0(handle, 0x0018e69cu,
+                              (int32_t)missions[0], (int32_t)missions[1], (int32_t)missions[2], (int32_t)missions[3],
+                              (int32_t)missions[4], (int32_t)missions[5], (int32_t)missions[6], (int32_t)missions[7],
+                              (int32_t)missions[8], (int32_t)missions[9], (int32_t)missions[10], (int32_t)missions[11],
+                              (int32_t)missions[12], (int32_t)missions[13], (int32_t)missions[14], (int32_t)missions[15],
+                              (int32_t)missions[16], (int32_t)missions[17], (int32_t)missions[18], (int32_t)missions[19],
+                              (int32_t)missions[20], (int32_t)missions[21], (int32_t)missions[22], (int32_t)missions[23]);
+        print_to_handle_b1bb0(handle, 0x0018e700u,
+                              (int32_t)side->reserved_1c[0], (int32_t)side->reserved_1c[1],
+                              (int32_t)side->reserved_1c[2], (int32_t)side->reserved_1c[3],
+                              (int32_t)side->reserved_1c[4], (int32_t)side->reserved_1c[5],
+                              (int32_t)side->reserved_1c[6], (int32_t)side->reserved_1c[7],
+                              (int32_t)side->reserved_1c[8], (uint32_t)side->stance,
+                              (uint32_t)side->reserved_2f[0], (uint32_t)side->reserved_2f[1]);
+        node = side->next;
     }
 }
